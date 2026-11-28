@@ -19,6 +19,7 @@ const REVIEWED: Record<string, string> = {
   'src/ui/surface/wire.ts': 'reads the panel\'s height into the room channel; the box it observes is placed by the shell\'s numbers, which the height never changes',
   'src/scene/labels/LabelLayer.tsx': 'reads the key\'s size into the controller',
   'src/ui/case/CaseBar.tsx': 'reads the strip\'s width into a ref, for the drag',
+  'src/ui/menu/UMenu.tsx': 'watches the open row\'s box and scrolls the list to its foot; a scroll does not change the box it observes',
   'src/ui/case/StopCard.tsx': 'reads the stop sheet\'s height into the figure\'s room; the pulled-down part moves it by clip-path and transform, which do not change the box it observes',
 };
 
