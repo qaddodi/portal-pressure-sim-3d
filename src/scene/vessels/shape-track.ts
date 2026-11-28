@@ -5,7 +5,7 @@ import { type NetVessel, type PresenceFrame, collateralOpen, feederLive, recruit
 import { CoilState, LOOK_SITE, type Pin, varixGrowth, varixSize, varixSpreadK } from './coil.ts';
 /** The least beading of the esophageal varices (share of a strand's radius), at their full size; the 2D figure's own (varix-bead.js BEAD_MAX 0.35) takes over once it is larger. */
 export const VARIX_BEAD_FLOOR = 0.16;
-import { REST, type ShapeState, coursesOf, seamState, tubularOf, varixPressRamp } from './shape.ts';
+import { REST, type ShapeState, coursesOf, seamState, bodyTubularOf, varixPressRamp } from './shape.ts';
 import { type BuiltTubes, buildTubesSteps } from './tubes.ts';
 import { BEAD_SITE, varixBead } from './varix-bead.copied.js';
 import { bandsStep } from './band-ease.copied.js';
@@ -64,7 +64,7 @@ export class ShapeTracks {
       if (!obj || !p) continue;
       if (p.kind === 'coil' && !p.coils && !LOOK_SITE[v.id] && !p.strands) continue;
       if (p.kind === 'coil' && !p.coils && !p.strands) continue;
-      this.items.push({ v, obj, coil: new CoilState(), state: { ...REST }, tubular: tubularOf(v, slicesFor(v.id)), shown: 0, spread: 1, press: 0, live: 1, strandsOn: false, bead: 0, built: keyOf(REST), seam: seamKeyOf(REST), kf: null, job: null, at: 0 });
+      this.items.push({ v, obj, coil: new CoilState(), state: { ...REST }, tubular: bodyTubularOf(v, slicesFor(v.id)), shown: 0, spread: 1, press: 0, live: 1, strandsOn: false, bead: 0, built: keyOf(REST), seam: seamKeyOf(REST), kf: null, job: null, at: 0 });
     }
   }
 

@@ -1,0 +1,45 @@
+#!/usr/bin/env node
+// `npm run nightly` (the ten-out-of-ten plan, move 4): the nightly node-only check, run by one scheduled task, never in a push thread and never on Actions.
+// It runs the four core checks (the twelve core talks: no size change, nothing outside its card, every tube smooth, nothing asks unprompted), then the whole suite exactly as `npm run release:check` does
+// (scripts/tests-daily.mjs, no browser, no GPU), then records the night, GREEN or RED: tests-status.json (what the release gate reads), tests-record.json (every night) and docs/nightly-record.md (the table).
+// release:check refuses to record a red run; this records both, because "is it green" must always have an answer. A red night exits 1 after it has been committed and pushed.
+//
+//   node scripts/nightly-check.mjs                 run, record, commit, push to the branch you are on
+//   node scripts/nightly-check.mjs --no-push       run, record and commit; push nothing
+//   node scripts/nightly-check.mjs --core-only     the four core checks only, printed; records nothing (for a thread that wants to know now)
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { CORE_CHECKS, addRow, renderRecord, rowOf } from './nightly-record.mjs';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim();
+const args = new Set(process.argv.slice(2));
+
+const core = {};
+for (const c of CORE_CHECKS) {
+  const t = Date.now();
+  const r = spawnSync(process.execPath, ['--test', '--test-force-exit', c.file], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' });
+  core[c.file] = { ok: r.status === 0, seconds: Math.round((Date.now() - t) / 1000) };
+  console.log(`${core[c.file].ok ? 'pass' : 'FAIL'}  ${c.name} (${c.file}, ${core[c.file].seconds} s)`);
+  if (!core[c.file].ok) console.log(String(r.stdout).split('\n').filter((l) => /^\s*(not ok|error:|\+ |- )/.test(l)).slice(0, 30).join('\n'));
+}
+if (args.has('--core-only')) process.exit(CORE_CHECKS.every((c) => core[c.file].ok) ? 0 : 1);
+
+if (git('status', '--porcelain', '--', '.', ':!tests-status.json', ':!tests-record.json', ':!docs/nightly-record.md')) { console.error('nightly needs a clean tree: the record names a commit.'); process.exit(1); }
+const run = spawnSync(process.execPath, [fileURLToPath(new URL('./tests-daily.mjs', import.meta.url))], { cwd: root, stdio: 'inherit' });
+if (run.status !== 0) { console.error('the full run did not finish; nothing recorded'); process.exit(1); }
+const status = JSON.parse(readFileSync(`${root}tests-status.json`, 'utf8'));
+const row = rowOf(core, status);
+const rows = addRow(existsSync(`${root}tests-record.json`) ? JSON.parse(readFileSync(`${root}tests-record.json`, 'utf8')) : [], row);
+writeFileSync(`${root}tests-record.json`, `${JSON.stringify(rows, null, 2)}\n`);
+writeFileSync(`${root}docs/nightly-record.md`, renderRecord(rows));
+git('add', 'tests-status.json', 'tests-record.json', 'docs/nightly-record.md');
+git('commit', '-m', `Nightly ${row.result.toUpperCase()}: ${row.failing} failing of ${row.total}, core checks ${CORE_CHECKS.filter((c) => row.core[c.file]).length} of ${CORE_CHECKS.length}, at ${row.commit}`, '--', 'tests-status.json', 'tests-record.json', 'docs/nightly-record.md');
+if (!args.has('--no-push')) {
+  const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
+  try { git('pull', '--rebase', 'origin', branch); } catch { /* (a new branch has nothing to pull) */ }
+  git('push', 'origin', branch);
+}
+console.log(`${row.result.toUpperCase()}: ${row.failing} failing of ${row.total} (full suite), core checks ${CORE_CHECKS.filter((c) => row.core[c.file]).length} of ${CORE_CHECKS.length}, at ${row.commit}`);
+process.exit(row.result === 'green' ? 0 : 1);

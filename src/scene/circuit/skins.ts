@@ -16,7 +16,7 @@
 import type { Group, Object3D } from 'three';
 import { Matrix4 } from 'three';
 import { NETWORK, NETWORK_BY_ID, cutEnd, type NetVessel } from '../vessels/network.ts';
-import { REST, coursesOf, tubularOf } from '../vessels/shape.ts';
+import { REST, coursesOf, bodyTubularOf } from '../vessels/shape.ts';
 import { TUBE_RADIAL, buildTubes } from '../vessels/tubes.ts';
 import { indexOf } from '../../engine/vessel-data.ts';
 import { GROW_REACH, MAX_ARMS, MIN_ARMS, PHASE_2_NODES, declaredRuns, SKIN_REACH, growerEndsByNode, permanentEndsByNode } from '../vessels/skin/inventory.ts';
@@ -166,7 +166,7 @@ export function circuitReach(j: SkinJunction): number[] {
  */
 export function circuitTube(id: string): ArmTube & { radius: number } {
   const def = NETWORK_BY_ID.get(id)!, circ = COURSES.get(id)!;
-  const b = buildTubes(coursesOf(def, REST), tubularOf(def, slicesFor(id)), def.radius);
+  const b = buildTubes(coursesOf(def, REST), bodyTubularOf(def, slicesFor(id)), def.radius);
   attachRuns(b.geometry, b.runs, circ, def.radius);
   sewOnMap(id, b.geometry, b.runs);   // (a growing arm's map end is sunk and flared whether or not a skin welds it: the tube is what grows, so its rings are the live tube's, seam included)
   const run = b.runs[0]!, g = b.geometry, W = TUBE_RADIAL + 1, n = (run.tubular + 1) * W;

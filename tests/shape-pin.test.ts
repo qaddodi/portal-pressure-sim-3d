@@ -144,10 +144,11 @@ test('tubes are rebuilt within a frame budget: every collateral opening at once 
   } finally { r.done(); }
 });
 
-import { coursesOf, tubularOf } from '../src/scene/vessels/shape.ts';
+import { bodyTubularOf, coursesOf } from '../src/scene/vessels/shape.ts';
 import { slicesFor } from '../src/scene/circuit/geometry.ts';
 const armTubeCourses = (id: string, s: ShapeState) => coursesOf(NETWORK_BY_ID.get(id)!, s);
-const tubularOfId = (id: string) => tubularOf(NETWORK_BY_ID.get(id)!, slicesFor(id));
+// (the drawn body tube's rings: shape.ts bodyTubularOf, what shape-track builds with)
+const tubularOfId = (id: string) => bodyTubularOf(NETWORK_BY_ID.get(id)!, slicesFor(id));
 
 test('a collateral easing open is BLENDED between key frames of its shape, not rebuilt each frame: a handful of builds for a whole growth, the blend itself is checked against a fresh build in the next test', () => {
   const r = rig();
@@ -176,7 +177,7 @@ test('between two key frames the blend is the shape built afresh to within 0.03 
         const st: ShapeState = { ...REST, ...it.state, wig: w, spr: 1, strandsOn: true };
         it.state.wig = w; it.state.spr = 1; it.state.strandsOn = true;
         for (let k = 0; k < 3; k++) (shapes as unknown as { rebuild(i: unknown): boolean }).rebuild(it);   // (a coil's pair of key frames is built one a frame: a third try finds it whole)
-        const want = buildTubes(coursesOf(v, st), tubularOf(v, slicesFor(it.v.id)), v.radius).geometry.getAttribute('position').array as Float32Array;
+        const want = buildTubes(coursesOf(v, st), bodyTubularOf(v, slicesFor(it.v.id)), v.radius).geometry.getAttribute('position').array as Float32Array;
         const got = (r.scene.vesselObject(it.v.id) as unknown as { toonMesh: { geometry: { getAttribute(n: string): { array: Float32Array } } } }).toonMesh.geometry.getAttribute('position').array;
         let worst = 0;
         for (let i = 0; i < want.length; i += 3) worst = Math.max(worst, Math.hypot(got[i]! - want[i]!, got[i + 1]! - want[i + 1]!, got[i + 2]! - want[i + 2]!) / v.radius);

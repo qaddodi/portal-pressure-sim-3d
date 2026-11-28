@@ -74,7 +74,8 @@ export function judgeStep(step: Step, label: string, r: Reads, busyMs: number, s
   if (r.hidden) flags.push({ kind: 'tab-hidden', sev: 'fail', what: 'the tab was in the background during this step: its numbers are not valid', where: '' });
   const ins = fades.filter((f) => f.dir === 'in').map((f) => f.ms), outs = fades.filter((f) => f.dir === 'out').map((f) => f.ms);
   return {
-    group: step.group, id: step.id, label, cardH: (r.layout?.cards ?? []).map((c) => [c.id, Math.round(c.box[3] - c.box[1])] as [string, number]), busyMs: Math.round(busyMs), settled, cardsMs: tl.cardEndMs == null ? null : Math.round(tl.cardEndMs),
+    group: step.group, id: step.id, label, cardH: (r.layout?.cards ?? []).map((c) => [c.id, Math.round(c.box[3] - c.box[1])] as [string, number]),
+    busyMs: Math.round(busyMs), settled, cardsMs: tl.cardEndMs == null ? null : Math.round(tl.cardEndMs),
     fadeIn: ins.length ? Math.round(Math.max(...ins)) : null, fadeOut: outs.length ? Math.round(Math.max(...outs)) : null, frames: fs, flags,
     anims: (r.anims ?? []).slice(0, 60), animN: (r.anims ?? []).length, scan: r.scan?.counts ?? null, gpu: r.gpu ?? null,
   };

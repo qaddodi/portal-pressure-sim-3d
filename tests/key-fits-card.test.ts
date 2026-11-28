@@ -8,49 +8,12 @@ import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
 import { keyAtStop } from '../src/scene/labels/deck-link.ts';
-import { dockKey, keyFontPx, type Dock } from '../src/scene/labels/key-dock.ts';
-import { keyModel, keyLeans, KEY_LENSES, keyNameShown, type KeyModel } from '../src/scene/labels/key.ts';
-import { planLayout } from '../src/ui/layout/plan.ts';
-import { layoutOf, isSideways } from '../src/ui/layout/rules2d.ts';
-import { LABEL_NAMES } from '../src/scene/labels/names.copied.ts';
-
-const S = (top = 0, right = 0, bottom = 0, left = 0) => ({ top, right, bottom, left });
-const SCREENS = {
-  'iphone-se': { w: 375, h: 667, safe: S(20) }, 'iphone-15': { w: 393, h: 852, safe: S(59, 0, 34) }, 'iphone-max': { w: 430, h: 932, safe: S(59, 0, 34) },
-  'ipad-mini': { w: 744, h: 1133, safe: S(24, 0, 20) }, 'ipad-portrait': { w: 820, h: 1180, safe: S(24, 0, 20) },
-  'ipad-landscape': { w: 1180, h: 820, safe: S(24, 0, 20) }, mac: { w: 1440, h: 900, safe: S() }, 'mac-small': { w: 1280, h: 720, safe: S() },
-  'iphone-landscape': { w: 852, h: 393, safe: S(0, 59, 21, 59) },
-} as const;
-const K = LABEL_NAMES.LABEL_STYLE.KEY;
-
-// One line's width in px, from the key's own sizes (em of its type size) and a character width of .44 em, fitted to two phone captures (Velocity 186 px, Direction 225 px, both 12 px type).
-const CH = 0.44;
-type Form = 'full' | 'short' | 'unit' | 'bare';
-function width(m: KeyModel, fs: number, form: Form, controls: string[] = []): { w: number; h: number } {
-  const t = m.scale ? K.GRAD : K.TYPE, named = keyNameShown(m.name, controls), grad = !!m.scale;
-  const gap = t.gap * fs, text = (s: string) => s.length * CH * fs;
-  const parts: number[] = [];
-  const head = form === 'bare' ? 0 : (named ? text(m.name) : 0) + (m.unit && form !== 'unit' ? (named ? 0.4 * fs : 0) + text(m.unit) : 0);
-  if (head > 0) parts.push(head + 0.1 * fs);
-  if (m.swatches) {
-    const useShort = form === 'short' || form === 'bare';
-    parts.push(m.swatches.reduce((a, s, i) => a + (i ? 0.55 * fs : 0) + (K.SWATCH.w + 0.35) * fs + text(useShort && s.short ? s.short : s.label), 0));
-  } else parts.push(K.BAR.w * fs);
-  const w = grad ? Math.max(...parts) : parts.reduce((a, p, i) => a + p + (i ? gap : 0), 0);
-  return { w: Math.ceil(w + 2 * t.padX), h: Math.ceil(fs * K.TYPE.line + (t.padTop + t.padBottom) * fs) };
-}
-
-function dockOf(name: keyof typeof SCREENS, lens: string, look: 'dark' | 'light', lean: boolean, controls: string[] = []): { d: Dock; vp: (typeof SCREENS)[typeof name] } {
-  const vp = SCREENS[name], m = keyModel(lens, look)!, fs = keyFontPx(vp, !!m.scale), side = isSideways(vp.w, vp.h);
-  const words = side ? null : planLayout(vp, [{ id: 'teach' as const, slot: 'words' as const, h: 300 }], 'words').cards.find((c) => c.slot === 'words')?.rect ?? null;
-  const hasShort = !!m.swatches?.some((s) => s.short), lns = keyLeans(m);
-  const d = dockKey({
-    vp, words, natural: width(m, fs, 'full', controls), short: hasShort ? width(m, fs, 'short', controls) : null,
-    ...(lean ? { lean: { unit: lns.unit ? width(m, fs, 'unit', controls) : null, bare: lns.bare ? width(m, fs, 'bare', controls) : null }, leanShort: hasShort } : {}),
-  });
-  return { d, vp };
-}
-const outside = (d: Dock, vp: { w: number; h: number }) => (layoutOf(vp.w, vp.h) === 'stack' || layoutOf(vp.w, vp.h) === 'tab' ? d.at === 'above-pill' : !isSideways(vp.w, vp.h) && d.at === 'over-pill');
+import { keyModel, keyLeans, KEY_LENSES } from '../src/scene/labels/key.ts';
+import { SCREENS, dockOf, outside } from './key-dock-helpers.ts';
+import { coreBeats } from './core-walk.ts';
+import { barOf, credRow } from '../src/ui/layout/plan.ts';
+import { layoutOf } from '../src/ui/layout/rules2d.ts';
+import { PHONE_PILL_DRAWN } from '../src/scene/labels/key-dock.ts';
 
 test('the two keys from the captures stand beside the pill on a 393 px phone (they stood above the card)', () => {
   const v = dockOf('iphone-15', 'velocity', 'dark', true).d, dir = dockOf('iphone-15', 'direction', 'dark', true).d;
@@ -74,9 +37,9 @@ test('how often a key stands outside the card: every lens, every screen (almost 
     }
   }
   console.log(`keys outside the card: ${before} of ${n} before, ${after} after`);
-  // what still stands outside, pinned (a ratchet: it only shrinks): the five-dot and three-dot keys (Origin, First pass, System) on a phone or a small iPad where the data card does not hold them, and the ramp keys' two-row form on a
-  // 1280 x 720 window, whose card padding (24 px) is thinner than the key (23 px) and its gap. Every ramp and swatch key on every other screen stands in the card.
-  const known = (r: string) => /^(iphone-se|iphone-15|iphone-max|ipad-mini) \w+ (origin|firstpass|system)$/.test(r) || /^iphone-se \w+ direction$/.test(r) || /^mac-small \w+ (pressure|flow|heat|drop|delta|oxygen|since)$/.test(r);
+  // what still stands outside, pinned (a ratchet: it only shrinks): the five-dot and three-dot keys (Origin, First pass, System) on a phone or a small iPad where the data card does not hold them. Every ramp and swatch key on every
+  // other screen stands in the card (the 1280 x 720 window's ramp keys joined them on 28 Nov: key-dock.ts CARD_FOOT_GAP_MIN).
+  const known = (r: string) => /^(iphone-se|iphone-15|iphone-max|ipad-mini) \w+ (origin|firstpass|system)$/.test(r) || /^iphone-se \w+ direction$/.test(r);
   assert.deepEqual(rows.filter((r) => !known(r)), [], 'a key outside the card that is not on the known list');
   assert.ok(after < before / 1.5, `${before} outside before, ${after} after`);
 });
@@ -106,4 +69,33 @@ test('a key that gave up its name still names its swatches in words; a ramp neve
     if (keyLeans(m).bare) assert.ok(m.swatches && m.swatches.every((s) => s.label.length > 0), `${lens}: swatches carry words`);
     if (m.scale) assert.equal(keyLeans(m).bare, false, `${lens}: a bare bar says nothing`);
   }
+});
+
+// The twelve core talks (the ten-out-of-ten plan, move 4, rule 2: "nothing sits outside its card"). No known list here: every beat the figure wears a lens on, on every screen, in both looks, its key stands in the card (or, on a phone
+// on its side or a wide screen without a words card, where the pill is its place), whole on the screen and clear of the nav pill.
+test('the core twelve: every beat, every lens, every screen, both looks: the key stands in its card, on the screen, clear of the pill', async () => {
+  const beats = await coreBeats(), outsideAt: string[] = [], badBox: string[] = [];
+  let keys = 0;
+  for (const b of beats) {
+    if (!b.dockLens) continue;
+    for (const look of ['dark', 'light'] as const) {
+      if (!keyModel(b.dockLens, look)) continue;
+      for (const name of Object.keys(SCREENS) as (keyof typeof SCREENS)[]) {
+        keys++;
+        const { d, vp, words } = dockOf(name, b.dockLens, look, true), at = `${b.where} ${b.dockLens} ${look} ${name}`;
+        if (outside(d, vp)) outsideAt.push(`${at}: ${d.at}`);
+        const x = d.box;
+        if (x.x0 < -0.5 || x.y0 < -0.5 || x.x1 > vp.w + 0.5 || x.y1 > vp.h + 0.5) badBox.push(`${at}: off the screen`);
+        if (d.at === 'card-foot' && words && (x.x0 < words.x - 0.5 || x.x1 > words.x + words.w + 0.5 || x.y0 < words.y - 0.5 || x.y1 > words.y + words.h + 0.5)) badBox.push(`${at}: card-foot but past the card`);
+        // (an iPhone's pill is drawn PHONE_PILL_DRAWN wide, flush with the planner's rect's right edge: 18 px narrower than the planner's guess, the room the key takes beside it)
+        const planned = barOf(vp).rect, drawn = layoutOf(vp.w, vp.h) === 'stack' ? { ...planned, x: planned.x + planned.w - PHONE_PILL_DRAWN, w: PHONE_PILL_DRAWN } : planned, bar = drawn;
+        // (the credit line's row, under the pill on a phone and an upright iPad, is the key's floor: nothing of the key stands in it)
+        if ((d.at === 'beside-pill' || d.at === 'above-pill') && x.y1 > vp.h - credRow(vp) + 0.5) badBox.push(`${at}: in the credit line's row`);
+        if (x.x0 < bar.x + bar.w - 0.5 && x.x1 > bar.x + 0.5 && x.y0 < bar.y + bar.h - 0.5 && x.y1 > bar.y + 0.5) badBox.push(`${at}: over the nav pill`);
+      }
+    }
+  }
+  assert.ok(keys > 2500, `keys walked: ${keys}`);
+  assert.deepEqual(outsideAt.slice(0, 12), [], `${outsideAt.length} of ${keys} core keys stand outside their card`);
+  assert.deepEqual(badBox.slice(0, 12), [], `${badBox.length} core keys are off the screen, past their card or over the pill`);
 });

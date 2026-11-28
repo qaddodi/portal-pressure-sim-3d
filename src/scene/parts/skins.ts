@@ -4,7 +4,7 @@ import { whenQuiet } from '../../clock/idle.ts';
 import { NETWORK, NETWORK_BY_ID, type NetVessel } from '../vessels/network.ts';
 import { CAPUT_FAN_ID, FAN_FRONT } from '../vessels/feeder-fan.ts';
 import { SEWN_IDS, seamsFor } from '../vessels/seams.ts';
-import { coursesOf, REST, tubularOf } from '../vessels/shape.ts';
+import { coursesOf, REST, bodyTubularOf } from '../vessels/shape.ts';
 import { buildTubes } from '../vessels/tubes.ts';
 import { smoothJoinsOn, setSmoothJoins } from '../vessels/join-mode.ts';
 import { SkinSet } from '../vessels/skin/skin-set.ts';
@@ -148,7 +148,7 @@ export const skinsPart = scenePart<CelScene>()({
     for (const def of NETWORK) {
       const o = this.byEdge.get(def.id) as VesselObject | undefined;
       if (!o) continue;
-      const built = buildTubes(coursesOf(def, this.shapes.stateOf(def.id) ?? REST), tubularOf(def, slicesFor(def.id)), def.radius);
+      const built = buildTubes(coursesOf(def, this.shapes.stateOf(def.id) ?? REST), bodyTubularOf(def, slicesFor(def.id)), def.radius);
       withNeighbour(def.id, built.geometry);
       sewOnMap(def.id, built.geometry, built.runs);   // (the map's sunk and flared ends, circuit/map-sewn.ts: the rebuilt tube's `rkc` carries them again)
       o.reshape(built.geometry, built.length);
@@ -162,7 +162,7 @@ export const skinsPart = scenePart<CelScene>()({
   add(o: CelObject): void { this.objects.push(o); this.body.add(o.group); },
   addVessel(def: NetVessel): void {
     const courses = coursesOf(def, REST);
-    const built = buildTubes(courses, tubularOf(def, slicesFor(def.id)), def.radius);
+    const built = buildTubes(courses, bodyTubularOf(def, slicesFor(def.id)), def.radius);
     withNeighbour(def.id, built.geometry);
     const circ = COURSES.get(def.id);
     if (circ) { attachRuns(built.geometry, built.runs, circ, def.radius); sewOnMap(def.id, built.geometry, built.runs); }   // (the ends no skin welds are sunk and flared on the map: circuit/map-sewn.ts)

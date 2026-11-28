@@ -4,6 +4,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { boxOf, BOX_START, grewFindings, noteGrew, clearGrew, type BoxEvent, type BoxState } from '../src/ui/cards/box-lock.ts';
+import { planLayout, type CardId } from '../src/ui/layout/plan.ts';
+import { sliderStops } from '../src/decks/controls.ts';
+import { SCREENS } from './key-dock-helpers.ts';
+import { coreBeats, CORE } from './core-walk.ts';
 
 const K = 'teach:rhf|600|sig-a';
 /** Plays events through the reducer the way CardFrame does and returns the height the card is drawn at after each (what it last reported). */
@@ -19,6 +23,8 @@ function play(events: BoxEvent[], start: BoxState = BOX_START) {
   }
   return { drawnAfter, grew, state: s, drawn };
 }
+// (CardFrame is a component, which node does not load: the set is read from its source, as the test above reads the reducer's calls)
+const GROWS_BY_DESIGN: ReadonlySet<string> = new Set([...(/GROWS_BY_DESIGN: ReadonlySet<string> = new Set\(\[([^\]]*)\]\)/.exec(readFileSync('src/ui/cards/CardFrame.tsx', 'utf8'))?.[1] ?? '').matchAll(/'([^']+)'/g)].map((x) => x[1]!));
 const m = (h: number, o: { fresh?: boolean; shown?: boolean; key?: string } = {}): BoxEvent => ({ t: 'measure', key: o.key ?? K, h, fresh: !!o.fresh, shown: o.shown ?? true });
 
 test('before the card shows every measure is taken (it is still being laid out); showing locks the last one', () => {
@@ -81,4 +87,66 @@ test('CardFrame asks the reducer on every measure and shows it only once let in;
   assert.match(cf, /GROWS_BY_DESIGN: ReadonlySet<string> = new Set\(\['check'\]\)/);
   assert.match(readFileSync('src/ui/debug/audit/app.ts', 'utf8'), /grewFindings\(\)/, 'the audit reads the log');
   assert.match(readFileSync('src/ui/debug/audit/app.ts', 'utf8'), /clearGrew\(\)/);
+});
+
+
+// ---- The twelve core talks (the ten-out-of-ten plan, move 4, rule 1: "nothing changes size after it appears") ------------------------------------------------------
+// Node cannot measure a card (no page, no fonts); what it can judge is what decides one: which cards stand at each beat, whether the plan resizes a card when the other card's height arrives, and whether the lock holds through
+// the life each beat's own slide gives its card (readings that tick, a compare button, a slider, a font swap). The page's own measure of the boxes is the layout-check and the audit's `card-grew-live`.
+
+test('the cards that stand at the core beats: only the quick check is let to change size, and it is named (an open question for the owner, below)', async () => {
+  const beats = await coreBeats(), ids = new Map<string, string[]>();
+  for (const b of beats) for (const id of [b.view.words, b.view.data].filter((x): x is CardId => !!x)) if (GROWS_BY_DESIGN.has(id)) (ids.get(id) ?? ids.set(id, []).get(id)!).push(b.where);
+  // The quick check opens an answer under its question on a tap (CheckCard) and its box grows to hold it: the one card that changes size on screen, once per talk. Owner's rule (12): "a card lands at its final size and never changes size".
+  // Reserving room for every answer open up front would make it as tall as the whole list: a decision for him (asked 28 Nov), so it stays named here and nowhere else.
+  assert.deepEqual([...ids.keys()], ['check']);
+  assert.equal(ids.get('check')!.length, CORE.length, 'one quick check a talk, and no other card grows');
+});
+
+test('the plan never resizes a card when the other card\'s height arrives or changes, on any screen, unless it says the card is taller than its room (then the slide is cut, SPLIT_PAGES)', () => {
+  // A card lands at the size the plan gives it. The words card is measured first and lands; the data card's measure arrives after (0 until measured). A plan that gave the words card another size then is a card growing or
+  // shrinking on screen. The words card's room does depend on the data card's height (the column is shared), but only the room: a card that fits keeps its size, and one that does not is flagged `overflow`.
+  const silent: string[] = [];
+  let pairs = 0;
+  for (const [name, vp] of Object.entries(SCREENS)) {
+    for (const W of [90, 120, 150, 180, 220, 249, 300, 352, 420, 520, 640]) for (const D of [60, 120, 189, 250, 318, 400, 520]) {
+      const before = planLayout(vp as never, [{ id: 'teach', slot: 'words', h: W }, { id: 'ladder', slot: 'data', h: 0 }], 'words');
+      const after = planLayout(vp as never, [{ id: 'teach', slot: 'words', h: W }, { id: 'ladder', slot: 'data', h: D }], 'words');
+      const a = before.cards.find((c) => c.slot === 'words')!.rect, b = after.cards.find((c) => c.slot === 'words')!.rect;
+      pairs++;
+      if ((a.w !== b.w || a.h !== b.h) && !after.overflow.includes('teach')) silent.push(`${name}: words ${W}, data ${D}: ${a.w}x${a.h} then ${b.w}x${b.h}`);
+      // the other way: the data card lands, then the words card's measure changes (a reading arrived): the data card keeps its size unless the plan says it is too tall
+      const d0 = planLayout(vp as never, [{ id: 'teach', slot: 'words', h: 0 }, { id: 'ladder', slot: 'data', h: D }], 'words'), d1 = planLayout(vp as never, [{ id: 'teach', slot: 'words', h: W }, { id: 'ladder', slot: 'data', h: D }], 'words');
+      const c = d0.cards.find((x) => x.slot === 'data')!.rect, e = d1.cards.find((x) => x.slot === 'data')!.rect;
+      pairs++;
+      if ((c.w !== e.w || c.h !== e.h) && !d1.overflow.includes('ladder')) silent.push(`${name}: data ${D}, words ${W}: ${c.w}x${c.h} then ${e.w}x${e.h}`);
+    }
+  }
+  assert.ok(pairs > 1000, `pairs walked: ${pairs}`);
+  assert.deepEqual(silent.slice(0, 10), [], `${silent.length} plans resize a card without saying it is too tall`);
+});
+
+test('every beat of the twelve core talks lives its card\'s whole life with the box standing: readings tick, a compare button swaps the words, a slider drags, a font swaps, the screen does not change', async () => {
+  const beats = await coreBeats();
+  let lives = 0;
+  for (const b of beats) {
+    const sl = b.view.slide;
+    if (!sl || !b.view.words || GROWS_BY_DESIGN.has(b.view.words)) continue;
+    const base = 300 + (b.stop * 7) % 120, key = `${b.deck}:${sl.id}|390|${b.beat}`;
+    const compare = sl.controls?.compare?.opts.length ?? 0, slider = sl.controls?.whatIf ? sliderStops(sl.controls.whatIf).length : 0, reads = sl.tiles ? 40 : 4;
+    // what the beat's own slide can do to its card, as the heights the card measures: the words a compare button brings are shorter or longer, a slider reading is a character or two wider
+    const live: BoxEvent[] = [
+      ...Array.from({ length: reads }, (_, i) => m(i % 2 ? base - 26 : base, { key })),
+      ...Array.from({ length: compare }, (_, i) => m(base - 20 * (i + 1), { key })), m(base, { key }),
+      ...Array.from({ length: slider * 6 }, (_, i) => m(base - (i % 3) * 8, { key })), m(base, { key }),
+      m(base + 14, { key }),   // a taller measure than the box (a late font): never grows the box
+      m(base, { key }),
+    ];
+    const r = play([m(base - 40, { fresh: true, shown: false, key }), m(base, { shown: false, key }), { t: 'show', key }, ...live]);
+    const after = r.drawnAfter.slice(3);
+    lives++;
+    assert.ok(after.every((h) => h === base), `${b.where}: drawn heights after landing: ${[...new Set(after)]}`);
+    assert.ok(r.grew.every((px) => px === 14), `${b.where}: grew ${r.grew}`);
+  }
+  assert.ok(lives > 200, `beat lives walked: ${lives}`);
 });

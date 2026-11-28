@@ -34,6 +34,9 @@ for (const [name, vp] of Object.entries(SCREENS)) {
       } else if (layout === 'tab') {
         assert.equal(b.y1, d.at === 'beside-pill' ? vp.h - TAB_FOOT - vp.safe.bottom - credRow(vp) : words ? words.y - 30 : vp.h - TAB_UP_FOOT - vp.safe.bottom);
         assert.ok(b.x0 >= (words ? words.x : 0), 'inside the card\'s left edge');
+      } else if (d.at === 'card-foot') {
+        // (a key the card's foot padding holds, 1 px of air at the least: it stands inside the card, tests/key-fits-card.test.ts walks the real keys)
+        assert.ok(words && b.x0 >= words.x && b.x1 <= words.x + words.w && b.y0 >= words.y && b.y1 <= words.y + words.h, `${name} ${natural.w}: in the card's foot`);
       } else {
         assert.equal(b.x1, bar.x + bar.w, 'right-aligned with the pill');
         assert.equal(b.y1, bar.y - (d.wrap !== null && side ? GAP_ABOVE_PILL_SIDE : GAP_ABOVE_PILL), 'on top of the pill');

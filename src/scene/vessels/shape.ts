@@ -10,7 +10,7 @@ import { widthSwell } from './live-width.ts';
 import { NETWORK, NETWORK_BY_ID, NODE_Z, SEGMENT_OF, SVC_TRIBUTARY_IDS, cutEnd, type NetVessel } from './network.ts';
 import { LIVER_BRANCH_HOSTS, SPLIT_AT, TIP } from './liver-branches.ts';
 import { CAV, cavChannels, cavGrowth } from './cav.ts';
-import { BEAD_LAMBDA_FUNDAL, BEAD_SITE, beadLambda } from './varix-bead.copied.js';
+import { BEAD_LAMBDA_FUNDAL, BEAD_MAX, BEAD_SITE, beadLambda } from './varix-bead.copied.js';
 import { STRAND_FROM_2D } from './coil.copied.ts';
 import { setSmoothJoins, smoothJoinsOn } from './join-mode.ts';
 import { ATTACH_REACH, BURY, CEIL, END_SHARE, SMOOTH, isPlain } from './smooth-joins.ts';
@@ -82,7 +82,7 @@ export const strandOpen = (i: number, n: number, spr: number): number => {
 const strandLive = (banded: boolean, open: number, i: number, bands: number, cord = BANDED_CORD): number => (banded ? Math.max(cord, Math.min(1, Math.max(0, i + 1 - bands)) * open) : 1);
 /** whether a vessel beads (varix-bead.js BEAD_SITE): its strands do, and the gastrorenal shunt itself does */
 export const beadsOn = (id: string): boolean => !!(BEAD_SITE as Record<string, string>)[id];
-import { type AlongTaper, type Buried, type Course, radiusAtU, sewnAt, tubularFor } from './tubes.ts';
+import { type AlongTaper, type Buried, type Course, radiusAtU, ringsForBends, sewnAt, tubularFor } from './tubes.ts';
 import { hostOf, piecesOf } from '../anatomy/whole-pieces.ts';
 
 export interface ShapeState { wig: number; spr: number; /** how far the varix's pressure has thickened its strands, 0 to 1 (varixPressRamp, eased) */ prs: number; /** how far the collaterals are recruited, 0 to 1 (the cavernoma's channels grow with it) */ rec: number; /** the varix's beading, 0 to 0.35 (varix-bead.js) */ bead: number; /** the bands on the esophageal varices, eased (band-ease.js) */ bands: number; /** strands drawn (a closed, dotted collateral has none) */ strandsOn: boolean; /** a feeder group's 0 to 1 live share */ live: number; /** the stretch at each end (share of the course, from its start and from its end) that stays as at rest, because a junction skin stands on it: coil.ts `pinCourse`; absent: none */ pin?: Pin }
@@ -467,6 +467,8 @@ function withFanJoints(courses: Course[]): Course[] {
  *  corner of that course (a 16 unit arc) its own way, three different zig-zags over one bend with stray ink where their chords crossed (Mohammad, 22 Nov: the rectal and retroperitoneal bends). A strand is built with this many times the rings the map asks of the trunk (24 to a scene unit, circuit/geometry.ts
  *  slicesFor, 6.4 map units a ring): a ring every 3 map units or less, so a corner is 8 rings or more of arc. The trunk's own count is left as it was: the junction skins are meshed on it (the meshes depend on where its rings lie), and a skin's strand arms (braid-arm.ts) take the strands' count from here. */
 export const STRAND_RING_K = 2.2;
+/** The rings a beaded strand has to each bead (its period): the knot is a sine over its period and is drawn in rings, so it needs enough of them to be round. */
+export const BEAD_RINGS = 10;
 /** The most rings a strand is built with. */
 export const STRAND_RINGS_MAX = 600;
 
@@ -479,7 +481,26 @@ export function tubularOf(v: NetVessel, minFirst = 0): number[] {
   return rest.map((c, i) => {
     let len = 0;
     for (let i = 1; i < c.pts.length; i++) len += Math.hypot(c.pts[i]![0] - c.pts[i - 1]![0], c.pts[i]![1] - c.pts[i - 1]![1], c.pts[i]![2] - c.pts[i - 1]![2]);
-    return Math.max(i === 0 ? minFirst : Math.min(STRAND_RINGS_MAX, Math.ceil(minFirst * STRAND_RING_K)), tubularFor(len, (plan.kind === 'coil' && !(plan.coils || plan.strands) ? 1 : 2) * (DIVIDED_IDS.has(v.id) ? DIVIDED_RING_K : 1)));   // (a divided vein's round stump is built from rings a twelfth as far apart: vessels/divide.ts)
+    return Math.max(
+      i === 0 ? minFirst : Math.min(STRAND_RINGS_MAX, Math.ceil(minFirst * STRAND_RING_K)),
+      tubularFor(len, (plan.kind === 'coil' && !(plan.coils || plan.strands) ? 1 : 2) * (DIVIDED_IDS.has(v.id) ? DIVIDED_RING_K : 1)),
+    );   // (a divided vein's round stump is built from rings a twelfth as far apart: vessels/divide.ts)
+  });
+}
+/**
+ * The rings the body tubes of a vessel are built with (the scene, shape-track.ts, the Circuit's map): `tubularOf`, and more on a strand.
+ * A tight bend of a strand gets the rings that round it (tubes.ts ringsForBends), and a beaded one BEAD_RINGS to each bead
+ * (a bead had 4 to 6 rings and its flank stood in one: tests/catheter-ring-turns.test.ts). The trunk keeps its count: a junction skin is meshed on it.
+ * A skin's strand arms (braid-arm.ts) keep `tubularOf`'s counts, as a ring count that moves a skin is a skin that no longer welds.
+ */
+export function bodyTubularOf(v: NetVessel, minFirst = 0): number[] {
+  const base = tubularOf(v, minFirst);
+  if (base.length < 2) return base;
+  const rest = coursesOf(v, REST), beaded = beadsOn(v.id) ? coursesOf(v, { ...REST, bead: BEAD_MAX }) : null;
+  return base.map((n, i) => {
+    if (i === 0) return n;
+    const bd = beaded?.[i]?.bead;
+    return ringsForBends(rest[i]!.pts, rest[i]!.radius, bd ? Math.max(n, Math.ceil((bd.len / bd.lambda) * BEAD_RINGS)) : n);
   });
 }
 /** A 2D course relaxed (Laplacian, ends held): the cavernoma's channels, wound in the trunk's frame, bend no tighter than the vessels they join. */

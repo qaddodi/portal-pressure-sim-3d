@@ -15,6 +15,7 @@
     "check": "npm run typecheck && npm run lint && npm test",
     "pre-push": "node scripts/pre-push.mjs",
     "release:check": "node scripts/release-check.mjs",
+    "nightly": "node scripts/nightly-check.mjs",
     "test:time": "node scripts/test-time.mjs",
     "hooks": "git config core.hooksPath .githooks",
     "sync:engine": "node scripts/sync-engine.mjs",

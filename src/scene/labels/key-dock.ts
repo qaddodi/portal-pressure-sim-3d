@@ -36,7 +36,7 @@ export const PHONE_UP_FOOT = D.phoneUp;
 export const TAB_FOOT = D.tabRow;
 export const TAB_UP_FOOT = D.tabUp;
 export const TAB_LEFT = { share: D.tabLeftShare, px: D.tabLeftPx } as const;
-const BESIDE_GAP = 8, CARD_GAP = 6, CARD_FOOT_GAP = 4, CARD_FOOT_GAP_MIN = 2;
+const BESIDE_GAP = 8, CARD_GAP = 6, CARD_FOOT_GAP = 4, CARD_FOOT_GAP_MIN = 1;
 /** The width an iPhone's pill is drawn at (its buttons': PresenterBar gives it `width: auto`), px.
  *  plan.ts PILL_W_PHONE (190) is the planner's guess, 18 px wider, which left the key 18 px less room than it has
  *  (Mohammad's captures, 28 Nov, 393 px phone: the pill drawn from x 204 to 373, the planner's from 181). Two px over the measure. */
@@ -132,7 +132,8 @@ export function dockKey(i: DockIn): Dock {
     type Sz = { w: number; h: number } | null | undefined;
     const forms: [Sz, Dock['lean'], boolean][] = [[natural, null, false], [i.short, null, true], [i.lean?.unit, 'unit', false], [i.lean?.bare, 'bare', !!i.leanShort]];
     for (const [f, lean, short] of forms) {
-      // (4 px above the card's foot; a card whose padding is thinner by a pixel or two, a 1280 x 720 window's 24 px, takes the key 2 to 3 px above it instead of sending it out of the card)
+      // (4 px above the card's foot; a card whose padding is thinner by a pixel or two takes the key 1 to 3 px above it instead of sending it out of the card: a 1280 x 720 window's 24 px
+      //  against a ramp key's 22.4. The key's own bottom padding (.34 em, 4 px) stands inside its box, so its drawn parts are 5 px clear of the foot)
       const gap = f ? Math.min(CARD_FOOT_GAP, pad.y - f.h) : 0;
       if (f && gap >= CARD_FOOT_GAP_MIN && f.w <= w.w - 2 * pad.x) {
         return { box: { x0: w.x + pad.x, y0: w.y + w.h - gap - f.h, x1: w.x + pad.x + f.w, y1: w.y + w.h - gap }, wrap: null, minH: 0, at: 'card-foot', short, lean };
