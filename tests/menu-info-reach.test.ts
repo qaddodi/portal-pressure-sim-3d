@@ -30,3 +30,8 @@ test('a panel that grows after it opens (a talk\'s objectives come a moment late
   const first = scrollToShow(0, 500, 400, 600, 3000), grown = scrollToShow(first, 500, 400, 720, 3000);
   assert.ok(first + 500 >= 600 && grown + 500 >= 720, `fit ${first}, then ${grown}`);
 });
+
+test('a talk\'s panel opens only once its talk is read, so it lands at its final size', () => {
+  const src = readFileSync(new URL('../src/ui/menu/UMenu.tsx', import.meta.url), 'utf8');
+  assert.ok(/!builtinDeck\(id\)\) void loadBuiltin\(id\)\.then\(\(\) => setOpenRow\(k\)/.test(src));
+});

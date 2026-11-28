@@ -338,7 +338,13 @@ export function UMenu() {
     const g = groups.find((x) => x.patients.some((p) => p.id === id)); const p = g?.patients.find((x) => x.id === id);
     return g && p ? <PatientPv id={id} label={p.label} group={g.group} /> : null;
   };
-  const toggleInfo = (k: string) => setOpenRow(openRow === k ? null : k);
+  // (a talk's panel opens with its objectives already read, so it lands at its final size and the list eases to its foot once: a talk not yet read is read first, then its panel opens)
+  const toggleInfo = (k: string) => {
+    if (openRow === k) { setOpenRow(null); return; }
+    const id = k[0] === 'd' ? k.slice(2) : '';
+    if (id && !builtinDeck(id)) void loadBuiltin(id).then(() => setOpenRow(k), () => setOpenRow(k));
+    else setOpenRow(k);
+  };
 
   const deckItem = (d: DeckMeta) => {
     const k = 'd:' + d.id, r = now === d.id ? null : resumeFor(d.id, slideCount(d.id)), name = d.short || d.title;
