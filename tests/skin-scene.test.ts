@@ -45,7 +45,12 @@ test('mesh2 builds the skins, cuts every arm at its seam (a vessel that two skin
       const m = mates(s, id), b = bury(s, id), om = oldMates.get(id)!, ob = oldBury.get(id)!;
       for (const e of [0, 1]) {
         const skinned = e === 0 ? c[0] >= 0 : c[1] <= 1;
-        if (skinned) { assert.equal(m[e], -1, `${id} end ${e}: no mate where a skin has it`); assert.equal(b[e], 0, `${id} end ${e}: no burial there`); }
+        if (skinned) {
+          // no mate where a skin has it, EXCEPT where the skin runs the vein straight through its node into that same mate (2bfc811c, through.ts): the tube then keeps the mate it had
+          // (it eases to the mean of the two widths as far as the skin's cut), so the width is one across the node
+          if (m[e] !== -1) assert.equal(m[e], om[e], `${id} end ${e}: a mate kept at a skinned end is the one the vein ran into before the skin (a through run)`);
+          assert.equal(b[e], 0, `${id} end ${e}: no burial there`);
+        }
         else { assert.equal(m[e], om[e], `${id} end ${e} keeps its mate`); assert.equal(b[e], ob[e], `${id} end ${e} keeps its burial`); }
       }
     }

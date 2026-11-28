@@ -150,7 +150,7 @@ test('TIPS follow-up 7 and candidacy: "reduces", not "clears", and the share of 
     const s = at(d, 'price');
     assert.match(s.title, /reduces the ascites/); assert.ok(!/clears/.test(s.title) && !/clears the ascites/.test(s.notes));
     assert.match(s.line, /\{shunt\} of portal blood bypasses the liver/); assert.ok(s.tiles.includes('shunt'));
-    assert.match(s.notes, /shunt fraction, 92%/);
+    assert.match(s.notes, /shunt fraction, \{shunt\} here/);
   }
 });
 test('TIPS follow-up 11: a raised right atrial pressure supports a cardiac contribution, with the atrial reading on the figure', () => {

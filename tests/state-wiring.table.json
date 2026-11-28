@@ -149,6 +149,11 @@
     "file": "src/ui/timeline/index.ts",
     "follows": "local setParams(sanitizeParams(snap.params)) beside the send",
     "tick": "setParams"
+   },
+   {
+    "file": "src/ui/tests/doppler/shape-bank.ts",
+    "follows": "the page's params are not touched: the bank's own second engine (Second, never the app's worker) is given the snapshot to record a beat history, and its frames never reach the page",
+    "tick": "none"
    }
   ],
   "advance": [
