@@ -31,6 +31,7 @@ export function parseArgs(argv) {
     else if (a === '--cap') o.capMs = Math.max(10, Number(argv[++i]) || 600) * 1000;
     else if (a === '--json') o.json = true;
     else if (a === '--print') o.print = true;
+    else if (a === '--cards') o.cards = argv[++i];
   }
   const bad = o.sizes.filter((s) => !DEVICES.some((d) => d.id === s));
   if (bad.length) throw new Error(`unknown size: ${bad.join(', ')} (known: ${DEVICES.map((d) => d.id).join(', ')})`);
@@ -103,6 +104,8 @@ async function main() {
       if (!json) { console.error(`${id}: the self-test did not finish in ${o.capMs / 1000} s`); failed = true; await Promise.race([ctx.close(), new Promise((r) => setTimeout(r, 5000))]); continue; }
       const bundle = JSON.parse(json);
       const part = bundle.parts?.[0];
+      // (--cards <file>: every step's standing cards and their heights, to read card sizes in numbers)
+      if (o.cards) (await import('node:fs')).writeFileSync(o.cards, JSON.stringify((part?.rows ?? []).map((r) => ({ group: r.group, label: r.label, cards: r.cardH ?? [] }))));
       const found = layoutFindings(part).map((f) => ({ size: id, ...f }));
       all = all.concat(found);
       if (errors.length) { failed = true; console.error(`${id}: page errors: ${errors.slice(0, 3).join(' | ')}`); }
