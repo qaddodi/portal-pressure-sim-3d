@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { Gesture } from '../wallet/wallet-machine.ts';
-import { rail, followOf, commitOf, speedOf, PARALLAX, type Pt } from './rail.ts';
+import { rail, followOf, commitOf, speedOf, type Pt } from './rail.ts';
 import type { Move } from '../deck/presenter-machine.ts';
 import { ownsTouch, axisStart, axisOf, axisEnd } from './swipe-own.ts';
 
@@ -34,11 +34,12 @@ interface Opts {
   enabled?: boolean;
 }
 
-const slot = (data: boolean) => (data ? PARALLAX.data : PARALLAX.words);
+/** Every card under the finger moves with it 1:1 (the data card's lighter parallax belongs to the rail's slide in and out, not to the drag). */
+const slot = (_data: boolean) => 1;
 
 /** The finger's hold on the cards (phones and tablets: the 2D app's swipe, where the cards follow the finger and go on out from it). It is one recogniser for the whole slide: a touch that
  *  starts ANYWHERE on it (the figure, either card, the empty space between, a question that fills its card), that is not a real control's own (swipe-own.ts), and turns sideways takes every
- *  card on screen along on one soft-stopped drag (the data card a little less, so they part slightly); let go, it is judged by where the finger's speed would carry it: past 72 px of rest
+ *  card on screen along on one soft-stopped drag (all at the finger's own pace); let go, it is judged by where the finger's speed would carry it: past 72 px of rest
  *  the talk moves and the cards go on out from where they are (their own leave, on the rail), else they ease back. A second finger (a pinch, a tilt) gives the touch up; a mouse, a tap
  *  and a vertical swipe are reported through `onEnd`, as before. */
 export function useCardDrag(o: Opts) {
