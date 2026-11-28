@@ -7,3 +7,9 @@ Owner's words: "the scope instrument card sucks. Needs to use the whole space fo
 Traits: no "Endoscopy" title row, no HVPG tile, no zoom button, no readings grid, no Band button, no EUS-PPG button on the slide card (they stay in the Tests card). A slide with `readings` (Insufflation 5) keeps its three pressures in one row under the picture, because the slide teaches them.
 Code: `ScopeView fill` (src/ui/tests/endo/EndoPane.tsx), `scopeFills` (CardLayer.tsx), asked at the card's width in ToolCardBody `Instrument`. Test: tests/scope-fills-card.test.ts.
 Rejected: B full bleed (needs the shader drawn square), C disc with a ruled line (not chosen).
+
+## One size, and what was ruled (28 Nov 2026)
+
+- Mohammad: "Every scope card now has a different height... One size. All the time", then "Not even centered and... the scope render increases in size like a glitch and clips out of its card". Cause: the picture was asked at the card's width read after the card landed, so the card grew under its height lock and the disc was cut off.
+- Now: the picture is `scopeSide(w, h)` (30% of the screen's height, inside its width; 253 px on a 390x844 iPhone), known at the first render and never measured. Three fixed rows on every scope slide: the grade (left) and red signs (right) above, the whole round picture centred, below it the position line or, on a slide with `readings` (Insufflation 5), the three pressures. No word lies on the picture. Test: tests/scope-fills-card.test.ts.
+- Ruling: he stopped at the scope. The other instrument cards keep their sizes (the table in layout/card-size.ts); no per-kind or all-card height is built. Measured at iPhone, the quick walk showed heights differing inside a kind (path 296-343, curve 207-316); he declined the full walk to fix them.
