@@ -37,6 +37,11 @@ export function gradientOf(lens: string, look: LookId): string {
   return `linear-gradient(in oklab to right, ${stops.map(([c, at]) => `${c} ${+at.toFixed(1)}%`).join(', ')})`;
 }
 
+/** Short names the 2D table never gave (Mohammad, 28 Nov: "fit almost always"): a key too wide for the card's foot
+ *  wears them before it leaves it (key-dock.ts). The long word stays the screen reader's. */
+const SHORT_MORE: Record<string, Record<string, string>> = { direction: { Hepatopetal: 'To liver' }, system: { 'Collateral or shunt': 'Shunt' } };
+const shorten = (lens: string, label: string, own?: string): string | undefined => own ?? SHORT_MORE[lens]?.[label];
+
 export function keyModel(lens: string | null, look: LookId): KeyModel | null {
   if (!lens) return null;
   // (the two lenses the 2D key table never named: Since colours the vessels as Change does, so its key is Change's; System's key is the legend's three dots)
@@ -44,7 +49,8 @@ export function keyModel(lens: string | null, look: LookId): KeyModel | null {
   if (lens === 'system') {
     const dots = legendFor('system', look).dots!;
     const aria = 'Vessels colored by system: portal, systemic, and the collaterals and shunts between them';
-    return { lens, name: 'System', scale: null, swatches: dots.map((d) => ({ colour: d.colour, label: d.name })), unit: null, aria };
+    return { lens, name: 'System', scale: null, unit: null, aria,
+      swatches: dots.map((d) => ({ colour: d.colour, label: d.name, ...(shorten('system', d.name) ? { short: shorten('system', d.name)! } : {}) })) };
   }
   const spec = (LABEL_NAMES.LENS_KEY as unknown as Record<string, { name: string; ramp?: string; lo?: string; hi?: string; swatches?: { cssVar: string; label: string; short?: string }[] }>)[lens];
   if (!spec) throw new Error(`no figure key for the lens "${lens}"`);
@@ -65,7 +71,8 @@ export function keyModel(lens: string | null, look: LookId): KeyModel | null {
       const token = t[s.cssVar.replace(/^--/, '')];
       if (!token) throw new Error(`no colour for ${s.cssVar} in the key of "${lens}"`);
       const colour = vel ? vel[i === 0 ? 0 : vel.length - 1]![0] : figureHex(token, look);
-      return { colour, label: s.label, ...(s.short ? { short: s.short } : {}) };
+      const short = shorten(lens, s.label, s.short);
+      return { colour, label: s.label, ...(short ? { short } : {}) };
     }),
     aria: `Vessels colored by ${spec.name}`,
   };
