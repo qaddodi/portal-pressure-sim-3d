@@ -360,6 +360,8 @@ html.thumb-ui .sheet-layer { clip-path: inset(0 0 max(0px, calc(var(--sheet-foot
    8 px clear, inset and round like every other sheet there (--thumb-occ), and stops under the top bar; the keyboard, when up, lifts it higher.
    It used to rest on the screen's foot, over the play bar, the timeline and the tabs, and slid down over them with no cut. */
 html.thumb-ui .umenu.sheet { left: calc(var(--safe-l) + 6px) !important; right: calc(var(--safe-r) + 6px); bottom: max(var(--menu-kb, 0px), var(--thumb-occ, 0px)); height: min(var(--menu-h, 88dvh), calc(100dvh - var(--thumb-occ, 0px) - max(72px, var(--thumb-top, 0px) + 8px))); border-radius: var(--r-sheet); padding-bottom: 6px; }
+/* (The sheet is also held to the box it stands in: .sheet-layer, the same fixed frame the dock stands in. 100dvh is the screen's own height, which on iOS Safari can differ from that frame while the toolbar moves, so the foot rests on the dock and the top stays under the top bar by the frame's own height, never by a second unit.) */
+html.thumb-ui .umenu.sheet { max-height: calc(100% - max(var(--menu-kb, 0px), var(--thumb-occ, 0px)) - max(72px, var(--thumb-top, 0px) + 8px)); }
 .umenu.sheet .um-grab { display: block; flex: none; height: 16px; position: relative; touch-action: none; }
 html.thumb-ui .umenu.sheet .um-grab { display: none; }
 /* (13 Nov 2026, iPhone: "menus cannot be flying on top of" the timeline and the tab row) Over the thumb dock the sheet rests 8 px above the dock's

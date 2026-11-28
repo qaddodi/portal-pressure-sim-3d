@@ -24,3 +24,9 @@ test('a phone held sideways: the menu under its button is cut to the room above 
     assert.ok(f.y + f.maxH <= h - foot - 12 + 1e-9 && f.y >= 52, `${w}x${h} foot ${foot}: box ${f.y}..${f.y + f.maxH}`);
   }
 });
+
+test('the sheet is held to the frame it stands in as well as to the screen height (iOS toolbar), above the dock and under the top bar', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../src/ui/styles/app-07-floating.css', import.meta.url), 'utf8');
+  assert.ok(/html\.thumb-ui \.umenu\.sheet \{ max-height: calc\(100% - max\(var\(--menu-kb, 0px\), var\(--thumb-occ, 0px\)\) - max\(72px, var\(--thumb-top, 0px\) \+ 8px\)\); \}/.test(css), 'the sheet has a frame-based cap');
+});
