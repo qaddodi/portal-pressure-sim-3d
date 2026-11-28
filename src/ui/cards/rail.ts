@@ -45,12 +45,11 @@ export const throwAt = (kind: Kind, k: number, from: Pt, to: Pt): Pt => throwInt
 /** Which way a move goes: +1 forward (cards leave to the left, come in from the right), -1 back. */
 export type Dir = 1 | -1;
 
-/** The finger's drag: the card follows it the whole way, finger-true at first, easing to a stop at `max` px; it fades with the travel. */
+/** The finger's drag: the card follows it 1:1 the whole way (no resistance, no stop: it can be carried clean off screen); it dims a little over the first stretch of travel. */
 export function followOf(dx: number, w: number, out: Pt = { x: 0, o: 1 }): Pt {
-  const max = Math.min(140, Math.max(60, 0.3 * w));
-  const a = Math.abs(dx);
-  out.x = (dx < 0 ? -1 : 1) * max * (1 - Math.exp(-a / max)) || 0;
-  out.o = 1 - 0.15 * Math.min(1, Math.abs(out.x) / max);   // (a card stays a card under the finger: it only dims a little)
+  const dim = Math.min(140, Math.max(60, 0.3 * w));
+  out.x = dx || 0;
+  out.o = 1 - 0.15 * Math.min(1, Math.abs(dx) / dim);   // (a card stays a card under the finger: it only dims a little)
   return out;
 }
 

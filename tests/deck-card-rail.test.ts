@@ -82,10 +82,11 @@ test('the card is let in once: done runs on landing, and the clock sleeps after'
   assert.equal(landed, 1); assert.equal(rail.busy, 0);
 });
 
-test('the finger drags the cards the whole way with a soft stop; a data card parts a little', () => {
+test('the finger drags the cards 1:1 the whole way; a data card parts a little', () => {
   const f = followOf(-20, 393);
-  assert.ok(f.x < -15 && f.x > -20, 'finger-true at first');
-  assert.ok(Math.abs(followOf(-2000, 393).x) <= 118.0001, 'a soft stop');
+  assert.equal(f.x, -20, 'finger-true at first');
+  for (const dx of [-5, -60, -140, -393, -900, 5, 60, 140, 393, 900]) assert.equal(followOf(dx, 393).x, dx, `no resistance at ${dx}`);
+  assert.equal(followOf(-2000, 393).x, -2000, 'no stop: it can be carried clean off screen');
   assert.ok(followOf(-300, 393).o < 1 && followOf(-300, 393).o >= 0.8);
   const { rail } = world(); const w = [el()], d = [el()];
   rail.drag(w, -80, 0.8, PARALLAX.words); rail.drag(d, -80, 0.8, PARALLAX.data);
