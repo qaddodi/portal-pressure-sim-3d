@@ -280,7 +280,7 @@
 .pz.stack .pzi-l { flex: 1 1 auto; min-width: 0; }
 .pz.stack .pz-wi > .pzi-t { order: 1; }
 /* The quick check: numbered questions; a tap opens the answer under its question (it eases open, never jumps). */
-.pz-check { margin: 0; padding: 0; list-style: none; counter-reset: pzc; display: flex; flex-direction: column; min-height: 0; overflow: auto; font: 400 var(--s-body)/1.35 var(--font-display); color: var(--text); }
+.pz-check { margin: 0; padding: 0; list-style: none; counter-reset: pzc; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; overflow: auto; font: 400 var(--s-body)/1.35 var(--font-display); color: var(--text); }
 .pz.stack .pz-check { font-size: var(--s-lab); }   /* (a phone: the controls' pill sits below the card now, so the list keeps no room for it: 48 px of it left an empty band under the last question, sweep 16 Oct) */
 .pz-check li { position: relative; counter-increment: pzc; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
 .pz-check li:first-child { border-top: 0; }
@@ -300,6 +300,13 @@
 /* (An answer that has just shut is out of the layout at once, the rows below ease up over its room, and its words fade where they stood (CheckCard, content-resized.ts): it is never removed while it is still readable. Its fade is written by the card.) */
 /* (while an answer fades the list lets it show past its own foot: a last answer that has shut stands below the shorter list) */
 .pz-check.shedding { overflow: visible; }
+/* (The card is sized once, for its questions and its tallest answer: the ghost is a hidden copy of the questions with every answer stacked in one cell, spread over every row of the list's grid (CheckCard).
+   The rows above it take their own height, the last row (1fr) takes what is left to the ghost's height, so the list is as tall as the ghost whichever answer is open and an answer opening or shutting changes no size.) */
+.pz-check li.pzc-ghost { grid-column: 1; grid-row: 1 / -1; visibility: hidden; pointer-events: none; border-top: 0; counter-increment: none; counter-reset: pzc; }
+.pz-check .pzc-gq + .pzc-gq { border-top: 1px solid transparent; }
+.pz-check .pzc-gstack { display: grid; }
+.pz-check .pzc-gstack > .pzc-a { grid-area: 1 / 1; grid-template-rows: 1fr; opacity: 1; visibility: hidden; transition: none; }
+.pz-check .pzc-gstack > .pzc-a > p { padding-bottom: .7em; }
 .pz-check li.leaving .pzc-a { position: absolute; inset-inline: 0; grid-template-rows: 1fr; opacity: 1; visibility: visible; pointer-events: none; transition: none; }
 /* (A phone keeps the tap hint, shrunk to a chevron: "Show answer" does not fit beside a two-line question, but a row with no hint at all read as plain text, capture 36b7deac slide 14.
    The answer's left edge is the question words' own, 1.8em + .8em + .2em on a phone, so the revealed answer is as wide as its question.) */

@@ -6,7 +6,7 @@ import { deadClasses, BUILT_AT_RUNTIME } from '../scripts/dead-css.mjs';
 import { prune, splitSelectors, namesOutsideNot } from '../scripts/prune-dead-css.mjs';
 
 /** The classes the sheets name only inside `:not(...)` or `:is(...)` lists: the ratchet. It may only go down. */
-const ONLY_IN_NOT = 34;
+const ONLY_IN_NOT = 33;
 
 test('no stylesheet class is dead outside a :not() or :is(), and the count of those left only goes down', () => {
   const { dead } = deadClasses() as { dead: string[] };

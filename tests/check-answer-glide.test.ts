@@ -34,8 +34,8 @@ test('the reason the event exists stays true: the observer\'s own pass is a time
   assert.match(later, /clock\.after\(/);
 });
 
-test('every card that grows by design tells its frame before it reads where its parts stand', () => {
-  assert.match(frame, /GROWS_BY_DESIGN: ReadonlySet<string> = new Set\(\['check'\]\)/, 'a new card that grows by design adds its own test here');
+test('the quick check tells its frame before it reads where its parts stand (the frame no longer grows with it: the check is sized once, tests/card-box-sequences.test.ts)', () => {
+  assert.doesNotMatch(frame, /GROWS_BY_DESIGN/, 'no card grows by design any more');
   const tell = check.indexOf('tellCardResized(root)'), read = check.indexOf('getBoundingClientRect().top', check.indexOf('useLayoutEffect(() => {'));
   assert.ok(tell > 0 && read > tell, 'the frame is at its new height and place first');
   assert.doesNotMatch(check, /data-anchor/, 'the rows no longer guess the frame\'s move (the old g): they read where they stand');

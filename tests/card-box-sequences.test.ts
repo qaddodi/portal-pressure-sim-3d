@@ -23,8 +23,6 @@ function play(events: BoxEvent[], start: BoxState = BOX_START) {
   }
   return { drawnAfter, grew, state: s, drawn };
 }
-// (CardFrame is a component, which node does not load: the set is read from its source, as the test above reads the reducer's calls)
-const GROWS_BY_DESIGN: ReadonlySet<string> = new Set([...(/GROWS_BY_DESIGN: ReadonlySet<string> = new Set\(\[([^\]]*)\]\)/.exec(readFileSync('src/ui/cards/CardFrame.tsx', 'utf8'))?.[1] ?? '').matchAll(/'([^']+)'/g)].map((x) => x[1]!));
 const m = (h: number, o: { fresh?: boolean; shown?: boolean; key?: string } = {}): BoxEvent => ({ t: 'measure', key: o.key ?? K, h, fresh: !!o.fresh, shown: o.shown ?? true });
 
 test('before the card shows every measure is taken (it is still being laid out); showing locks the last one', () => {
@@ -78,13 +76,13 @@ test('above the lock the card does NOT grow on screen (25 Nov, third report); th
   assert.deepEqual(grewFindings(), []);
 });
 
-test('CardFrame asks the reducer on every measure and shows it only once let in; the quick check is the one card that grows by design', () => {
+test('CardFrame asks the reducer on every measure and shows it only once let in; no card is let to grow', () => {
   const cf = readFileSync('src/ui/cards/CardFrame.tsx', 'utf8');
-  assert.match(cf, /boxOf\(box\.current, \{ t: 'measure', key: lockKey, h, fresh, shown: gate\.current && !GROWS_BY_DESIGN\.has\(entry\.id\) \}\)/);
+  assert.match(cf, /boxOf\(box\.current, \{ t: 'measure', key: lockKey, h, fresh, shown: gate\.current \}\)/);
   assert.match(cf, /if \(out\.grew\) noteGrew\([^\n]*\n\s*if \(!out\.report\) \{/);
   assert.match(cf, /box\.current = boxOf\(box\.current, \{ t: 'show', key: lockKey \}\)\.state/);
   assert.match(cf, /report\(true, !sameStep\);/, 'the measuring effect\'s first pass is the fresh one (but for a kept data card at the same step)');
-  assert.match(cf, /GROWS_BY_DESIGN: ReadonlySet<string> = new Set\(\['check'\]\)/);
+  assert.doesNotMatch(cf, /GROWS_BY_DESIGN/, 'no card is exempt from the lock: the quick check is sized once for its tallest answer (CheckCard)');
   assert.match(readFileSync('src/ui/debug/audit/app.ts', 'utf8'), /grewFindings\(\)/, 'the audit reads the log');
   assert.match(readFileSync('src/ui/debug/audit/app.ts', 'utf8'), /clearGrew\(\)/);
 });
@@ -94,13 +92,16 @@ test('CardFrame asks the reducer on every measure and shows it only once let in;
 // Node cannot measure a card (no page, no fonts); what it can judge is what decides one: which cards stand at each beat, whether the plan resizes a card when the other card's height arrives, and whether the lock holds through
 // the life each beat's own slide gives its card (readings that tick, a compare button, a slider, a font swap). The page's own measure of the boxes is the layout-check and the audit's `card-grew-live`.
 
-test('the cards that stand at the core beats: only the quick check is let to change size, and it is named (an open question for the owner, below)', async () => {
-  const beats = await coreBeats(), ids = new Map<string, string[]>();
-  for (const b of beats) for (const id of [b.view.words, b.view.data].filter((x): x is CardId => !!x)) if (GROWS_BY_DESIGN.has(id)) (ids.get(id) ?? ids.set(id, []).get(id)!).push(b.where);
-  // The quick check opens an answer under its question on a tap (CheckCard) and its box grows to hold it: the one card that changes size on screen, once per talk. Owner's rule (12): "a card lands at its final size and never changes size".
-  // Reserving room for every answer open up front would make it as tall as the whole list: a decision for him (asked 28 Nov), so it stays named here and nowhere else.
-  assert.deepEqual([...ids.keys()], ['check']);
-  assert.equal(ids.get('check')!.length, CORE.length, 'one quick check a talk, and no other card grows');
+test('the quick check is sized once for its tallest answer: one answer open at a time, a hidden copy of the list holds the room, no card is exempt from the lock', () => {
+  const check = readFileSync('src/ui/cards/CheckCard.tsx', 'utf8'), css = readFileSync('src/ui/styles/app-05-presenter-cards.css', 'utf8');
+  // the answers stack in one cell of a ghost the list's grid spreads over every row, so the list is as tall as its tallest answer whichever one is open (nothing measured, the grid does the sum)
+  assert.match(check, /className="pzc-ghost" aria-hidden="true"/);
+  assert.match(check, /className="pzc-gstack"/);
+  assert.match(check, /gridTemplateRows: `repeat\(\$\{shown\.length\}, auto\) 1fr`/, 'the last row takes what the ghost needs over the rows');
+  assert.match(check, /new Set<number>\(open\.has\(k\) \? \[\] : \[k\]\)/, 'one answer at a time on every screen, so the room is one answer\'s');
+  assert.match(css, /\.pz-check li\.pzc-ghost \{[^}]*grid-row: 1 \/ -1;[^}]*visibility: hidden;[^}]*pointer-events: none;/);
+  assert.match(css, /\.pz-check \.pzc-gstack > \.pzc-a \{ grid-area: 1 \/ 1;/);
+  assert.match(css, /\.pz-check \{[^}]*display: grid;/);
 });
 
 test('the plan never resizes a card when the other card\'s height arrives or changes, on any screen, unless it says the card is taller than its room (then the slide is cut, SPLIT_PAGES)', () => {
@@ -131,7 +132,7 @@ test('every beat of the twelve core talks lives its card\'s whole life with the 
   let lives = 0;
   for (const b of beats) {
     const sl = b.view.slide;
-    if (!sl || !b.view.words || GROWS_BY_DESIGN.has(b.view.words)) continue;
+    if (!sl || !b.view.words) continue;
     const base = 300 + (b.stop * 7) % 120, key = `${b.deck}:${sl.id}|390|${b.beat}`;
     const compare = sl.controls?.compare?.opts.length ?? 0, slider = sl.controls?.whatIf ? sliderStops(sl.controls.whatIf).length : 0, reads = sl.tiles ? 40 : 4;
     // what the beat's own slide can do to its card, as the heights the card measures: the words a compare button brings are shorter or longer, a slider reading is a character or two wider

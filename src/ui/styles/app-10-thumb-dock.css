@@ -147,7 +147,7 @@
    (4 Nov, Mohammad) The dock is never covered: the play bar, the timeline, the readouts and the tab row stay up and live, and every card
    and menu rests 8 px above the dock's top (--sheet-foot). Only the view pill, which floats in that slot, steps aside. It comes back
    a beat late (.3 s), so between two cards, while one has gone and the next is yet to rise, it does not blink in and out.) */
-.app.thumb:is(.dock-open, .panel-open, .menu-sheet-open) .vdock:not(.mini) > .nb-views, .app.thumb:has(#treatCard:not([hidden])) .vdock:not(.mini) > .nb-views, html.thumb-ui:has(.sheet-layer > .menu, .sheet-layer > .why-pop.as-sheet.show, body > .pal-back:not([hidden])) .app.thumb .vdock:not(.mini) > .nb-views { opacity: 0; pointer-events: none; translate: 0 var(--bar-sink, 0px); transition: none; }   /* (13 Nov 2026: gone at once. The pill lies above the sheets, in the dock, so a fade let its words show over a sheet already rising past it; the sheet's top passes it in its first few frames) */
+.app.thumb:is(.dock-open, .menu-sheet-open) .vdock:not(.mini) > .nb-views, .app.thumb:has(#treatCard:not([hidden])) .vdock:not(.mini) > .nb-views, html.thumb-ui:has(.sheet-layer > .menu, .sheet-layer > .why-pop.as-sheet.show, body > .pal-back:not([hidden])) .app.thumb .vdock:not(.mini) > .nb-views { opacity: 0; pointer-events: none; translate: 0 var(--bar-sink, 0px); transition: none; }   /* (13 Nov 2026: gone at once. The pill lies above the sheets, in the dock, so a fade let its words show over a sheet already rising past it; the sheet's top passes it in its first few frames) */
 .app.thumb .vdock:not(.mini) > .nb-views { transition: opacity var(--d-small) var(--ease) .3s, translate var(--d-small) var(--ease) .3s; }
 /* (Open, the tab row's top hairline is its edge ring on the outer edge, as on a card: its own top border goes, with 1 px more padding, so no fill shows above the line.) */
 @media (prefers-reduced-motion: no-preference) { .app.thumb .vdock:not(.mini) { --bar-sink: 6px; } }   /* (the rise; with reduced motion the bar only fades) */
@@ -217,11 +217,11 @@
 /* On the nav pill's row the key is the pill's twin: the same 38 px height, bottom and centre line, its corners, its words centred,
    one line or two (Mohammad, 17 Oct: a two-line key stood taller and higher than the pill). A key with more than fits that height
    takes its own row above (presenter.js fitKey). */
-.pz.stack:not(.fk-up) .pz-fk { bottom: calc(21px + var(--pz-sb)); min-height: 38px; padding-block: 0; align-content: center; justify-content: center; line-height: 1.2; border-radius: var(--r-sheet); }
+.pz.pz.stack .pz-fk { bottom: calc(21px + var(--pz-sb)); min-height: 38px; padding-block: 0; align-content: center; justify-content: center; line-height: 1.2; border-radius: var(--r-sheet); }
 .pz.stack.tab .pz-fk { left: calc(15% + 13px); }
 /* (An upright tablet's pill stands 29 px up, 13 px inside the card's foot, so its key, the pill's twin, stands level with it: at the phone's 21 px it
    sat 8 px below the pill and 5 px from the card's edge, against it (iPad portrait, Varices 4, 1 Nov). Kept on its own row above the pill, it rises with it.) */
-.pz.stack.tab:not(.fk-up) .pz-fk { bottom: calc(29px + var(--pz-sb)); }
+.pz.pz.stack.tab .pz-fk { bottom: calc(29px + var(--pz-sb)); }
 /* Too wide for the room beside the nav pill: its own row just above the pill's row, never under it (presenter.js fitKey), one line where
    it fits, else wrapped to the card's width (never shrunk: shrunk, its words had gone under 12 px). */
 /* A phone held sideways: a key too long for the room beside the teaching card wraps there, its name over its swatches (presenter.js lowKey). */

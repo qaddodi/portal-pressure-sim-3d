@@ -8,7 +8,7 @@ how the pieces plug together.
 1. production level 2. intuitive 3. elegant 4. beautiful 5. humanized 6. performant.
 Nothing pops in or out; cards never show before their content and fonts are ready; text never shrinks to fit; nothing scrolls inside a
 card, with one narrow exception (owner, 26 Nov): a Tests pane whose declared minimum (`src/ui/tests/pane-need.ts` NEEDS) cannot fit the sheet even with Half grown to its cap
-(a 375 x 667 phone while a case's bar is up) keeps that minimum and scrolls in the card instead of clipping (`fitPlace` scrollMin, `--pane-min`; `tests/sheet-content-fits.test.ts`). Every Tests pane declares a minimum or that it scrolls; a new pane adds its entry. Clinical text is for US physicians: Baveno VIII (never VII) is the only guideline named on screen; other sources (AASLD, EASL) are named in the speaker notes only (`scripts/source-edits.mjs`, `tests/guideline-names.test.ts`).
+(a 375 x 667 phone while a case's bar is up) keeps that minimum and scrolls in the card instead of clipping (`fitPlace` scrollMin, `--pane-min`; `tests/sheet-content-fits.test.ts`). Every Tests pane declares a minimum or that it scrolls; a new pane adds its entry. Clinical text is for US physicians: Baveno VIII (never VII) is the only guideline named on screen; other sources (AASLD, EASL) are named in the speaker notes only (the deck files in `src/decks/`, `tests/guideline-names.test.ts`).
 
 ## Rules that do not bend
 - **One clock.** `requestAnimationFrame` is called in `src/clock/frame.ts` and nowhere else (lint rule `raf-outside-clock`, `scripts/lint-rules.mjs`). Ask for frames
@@ -48,6 +48,6 @@ The integration branch publishes at https://qaddodi.github.io/portal-pressure-si
 
 ## Tester guides
 `public/guides/beta-start-guide.pdf` (Letter) and `beta-start-guide-iphone.pdf` are the beta testers' start guides, served at `/guides/` and `/preview/guides/` under stable names that
-testers get as links. They are the 2D app's guides with only the 3D build's words changed: `python3 scripts/copy-guides.py --from <2D checkout>` (table: `scripts/guides-edits.json`,
-notes: `docs/guides.md`). When a change alters anything a guide shows or says (buttons, Settings rows, Send feedback, the first steps), update both PDFs in the same push and keep the
-file names. The pictures are the 3D app's own (`scripts/capture-guide-shots.mjs`, then `python3 scripts/copy-guides.py --refresh --shots <dir>`; docs/guides.md): retake them when one of the five screens they show changes. Keep Mohammad's email out of the guides: the address is a build variable only.
+testers get as links. They began as the 2D app's guides and are kept here now (28 Nov: the copy script is retired, `docs/retired-copy-scripts.md`). The words the two PDFs must carry are in `tests/fixtures/guides-edits.json` (`tests/guides.test.ts` reads them; notes: `docs/guides.md`).
+When a change alters anything a guide shows or says (buttons, Settings rows, Send feedback, the first steps), update both PDFs in the same push and keep the file names. The pictures are the 3D app's own (`scripts/capture-guide-shots.mjs`; docs/guides.md):
+retake them when one of the five screens they show changes. Keep Mohammad's email out of the guides: the address is a build variable only.

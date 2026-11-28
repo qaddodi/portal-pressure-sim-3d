@@ -63,8 +63,6 @@ interface Props {
 
 /** 2D's markLong (presenter.js): a title that sets in more than 2.4 lines is a long one and takes the smaller step (`.pz-h.long`, --s-big), so a long title never fills the card.
  *  Judged at the full size each time (the class is taken off, measured, put back), so a resize or a new title is judged afresh. A phone's stacked card has its own small title. */
-/** The one card whose box grows and shuts by design: the quick check opens an answer under its question (the card glides to it; CheckCard). Its room is not reserved up front (that would make it as tall as every answer open: a decision for the owner, Plan 45 question 1). */
-export const GROWS_BY_DESIGN: ReadonlySet<string> = new Set(['check']);
 /** The longest a leaving card waits for the cards replacing it before it goes anyway. */
 export const HOLD_OUT_MS = 700;
 
@@ -178,10 +176,10 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
       const pad = cs ? (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) : 0;
       // 2D's fit (presenter-zoom.js): a panel taller than its room zooms its contents down (--pz-fit, `.pz-panel > *`) until they fit, the words never under 12 px; only past that does the card split.
       // A pass the observer makes after the card landed fits to the box the card LANDED with when that is the smaller room (the box never grows, so what came after the lock, a late row, a title re-broken, a table's heads
-      // set again, zooms down into it instead of standing clipped: A-D1, A-D2, C-D1 of capture 3531bdfa); the check card, which opens its answers by design, is judged by the screen's room alone.
+      // set again, zooms down into it instead of standing clipped: A-D1, A-D2, C-D1 of capture 3531bdfa).
       if (card && cs && centredKind(entry.id) === 'panel') {
         const screenRoom = centredBox(vp, 'panel', panelVisual({ id: entry.id, visual })).maxH, size = () => el.getBoundingClientRect().height / scaleOf(el) + pad + 2 + heldBy(el);   // (+ what a picture held to its room still wants: the content zooms down until the picture has its height, never drawn past the panel, Plan 43)
-        const landed = !full && gate.current && box.current.key === lockKey && box.current.h > 0 && !GROWS_BY_DESIGN.has(entry.id) ? box.current.h : Infinity;
+        const landed = !full && gate.current && box.current.key === lockKey && box.current.h > 0 ? box.current.h : Infinity;
         const room = Math.min(screenRoom, landed);
         const cur = parseFloat(card.style.getPropertyValue('--pz-fit')) || 1;
         if (full) card.style.removeProperty('--pz-fit');
@@ -195,7 +193,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
       const h = Math.ceil(el.getBoundingClientRect().height / scaleOf(el) + pad) + 2;   // (a card zoom is a transform: its rect is that many times the card's own height)
       // The box is decided once (box-lock.ts, Plan 45): once the card is let in, a measure the observer makes (a reading changed its width, a chart drew, a font swapped) never shrinks it or moves it;
       // a taller one still grows it by the glide (words are never clipped) and is logged for the audit. A new key, width, step or viewport (this effect's own first pass) takes the lock again.
-      const out = boxOf(box.current, { t: 'measure', key: lockKey, h, fresh, shown: gate.current && !GROWS_BY_DESIGN.has(entry.id) });
+      const out = boxOf(box.current, { t: 'measure', key: lockKey, h, fresh, shown: gate.current });
       // (a kept card at the same step whose new slide needs more room than it landed with: no growth, a fresh card at its final size takes its place; the lock keeps what it landed with while this one leaves)
       // (and for a card whose content came after it was let in: a give-up let it in short, an instrument drew late. It grew past the box it locked and the box stands,
       //  so the rest would stand clipped for good; a fresh card at its final size takes its place, as for a kept card. CardLayer allows it twice a slide, then the lock stands)
@@ -240,11 +238,11 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   // THE HEIGHT IS LOCKED FROM THE FIRST FRAME THE CARD SHOWS (Mohammad, 25 Nov, third report: "teaching/instrument cards arrive in their final height, they do NOT grow ever"):
   // `hOn` is the height the card is drawn at. Once the card is let in it is the height it landed with for as long as its own step (lockKey) and the viewport stand: a plan that gives it more room later
   // (a words card that measured after it, a fit that settled) is not followed; a room that gets smaller is not either (a card never changes size once landed). A new step of its own (a page, a ladder step) or a new viewport takes the new height, and the plan is
-  // given a short while to catch up with it (it lags the card's own measure by a render or two). The quick check grows by design and is exempt.
+  // given a short while to catch up with it (it lags the card's own measure by a render or two).
   const fz = useRef<Frozen | null>(null);
   const fkey = `${lockKey}|${vp.w}x${vp.h}|${tuck ? 'tucked' : ''}`;   // (a card the reader tucks or brings back is a change of its own, like a page: it takes the plan's height, the strip's or its own; frozen at its landing height it stayed a tall empty pane with its words hidden, Lowering pressure 11, capture af88a9c2)
   let hOn = rect.h;
-  if (gate.current && ready && !out && !GROWS_BY_DESIGN.has(entry.id)) {
+  if (gate.current && ready && !out) {
     fz.current = freezeOf(fz.current, fkey, rect.h, box.current.key === lockKey ? box.current.h : null);
     hOn = fz.current!.h;
   }

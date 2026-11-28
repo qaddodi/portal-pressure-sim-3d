@@ -59,7 +59,7 @@ test('CardFrame draws every height from the frozen one, and only a card that has
   assert.doesNotMatch(cf, /animH \?\? rect\.h/, 'no height written from the plan\'s directly');
   assert.match(cf, /if \(prev == null \|\| prev === hOn \|\| !live\) return;/);
   assert.match(cf, /!n\.landed/, 'the measuring callback\'s glides need a landed card');
-  assert.ok(!/GROWS_BY_DESIGN\.has\(entry\.id\)\) \{[^}]*hOn = rect\.h/.test(cf));
+  assert.doesNotMatch(cf, /GROWS_BY_DESIGN/, 'every card is frozen at the height it landed with');
 });
 
 // Capture af88a9c2, Lowering pressure 11 (iPad upright): the instrument card tucked into its strip stayed as tall as it had landed, an empty frosted pane with its words hidden. A tuck is a step of the card's own,
