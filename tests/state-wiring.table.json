@@ -57,6 +57,10 @@
    "reach": "input",
    "file": "src/scene/Stage.tsx"
   },
+  "tiltMotion": {
+   "reach": "input",
+   "file": "src/scene/Stage.tsx"
+  },
   "dof": {
    "reach": "dive",
    "file": "src/scene/post-aa.ts"

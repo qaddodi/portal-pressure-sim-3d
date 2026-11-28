@@ -335,6 +335,9 @@ function SceneBridge() {
     const off = installTilt({
       rig, wake: (tag) => clock.invalidate(tag), on: () => useSettings.getState().tilt, reduced,
       onSwitch: (fn) => { let was = useSettings.getState().tilt; return useSettings.subscribe((s) => { if (s.tilt !== was) { was = s.tilt; fn(was); } }); },
+      motion: () => useSettings.getState().tiltMotion,
+      onMotion: (fn) => { let was = useSettings.getState().tiltMotion; return useSettings.subscribe((s) => { if (s.tiltMotion !== was) { was = s.tiltMotion; fn(was); } }); },
+      refused: () => useSettings.getState().set('tiltMotion', false),
     });
     return () => { off(); offFree(); rig.tiltGate = null; rig.freeGate = null; rig.wideGate = null; };
   }, []);

@@ -1,8 +1,9 @@
 // The listeners behind the gentle tilt (tilt.ts holds the numbers): the pointer over the window on a laptop, the device's orientation on a phone or tablet.
 // They only set the rig's tilt input and ask the clock for one frame when it changed enough; the easing and the frame cost are in the rig's own update, so nothing here
 // draws, nothing runs per frame, and no pointer event is stopped, captured or cancelled (src/scene/gesture/controller.ts is untouched: passive listeners on the window).
-//   iOS asks permission for motion data and only inside a tap: it is asked once, on the first tap (never on load), and a refusal leaves the figure still
-//   (28 Nov: the tap is a click, or a touch's pointerup, whichever is a user gesture first).
+//   iOS asks permission for motion data and only inside a tap. Nothing is asked unless the person turned Gentle tilt on themselves on that device
+//   (owner, 28 Nov: "It's annoying the app keeps asking"; `motion`): then it is asked at that tap, and on the first tap of a later visit (iOS forgets
+//   its answer with the page). A refusal leaves the figure still and turns the switch back off.
 //   The device's turn is read as a rotation from the held orientation (tilt.ts), so a phone held upright is as steady as one held flat.
 import type { CameraRig } from './rig.ts';
 import { DeviceBase, OneEuro, deviceUnit, pointerUnit, screenTurn, wakeStep } from './tilt.ts';
@@ -17,7 +18,19 @@ export interface TiltEnv {
   reduced(): boolean;
   /** Runs `fn` when the Tilt switch changes (zustand's subscribe, already narrowed); returns the remover. */
   onSwitch(fn: (on: boolean) => void): () => void;
+  /** Where the device must ask before it reads its motion: whether the person turned the tilt on themselves (Settings.tiltMotion). Absent: yes. */
+  motion?(): boolean;
+  /** Runs `fn` when `motion` changes; returns the remover. */
+  onMotion?(fn: (on: boolean) => void): () => void;
+  /** The person refused the motion question: the switch goes back off. */
+  refused?(): void;
 }
+
+/** Whether this device asks the person before a page may read its motion (iOS and iPadOS). */
+export function needsMotionAsk(win: Window | undefined = typeof window === 'undefined' ? undefined : window): boolean {
+  return typeof askOf(win)?.requestPermission === 'function';
+}
+const askOf = (win: Window | undefined): Ask | undefined => (win as unknown as { DeviceOrientationEvent?: Ask } | undefined)?.DeviceOrientationEvent;
 
 type Ask = { requestPermission?: () => Promise<'granted' | 'denied'> };
 /** After the screen turns the readings swing hard before it settles: the tilt is held square until this long after the last resize or turn (ms), then the held orientation is taken again. */
@@ -31,12 +44,14 @@ export function installTilt(env: TiltEnv, win: Window = window): () => void {
   const { rig } = env, tilt = rig.tilt, base = new DeviceBase(), fTop = new OneEuro(), fRight = new OneEuro();
   let lastMouse = -1e9, sensing = false, asked: 'no' | 'asking' | 'done' = 'no', tries = 0, holdUntil = -1;
   const restart = () => { base.reset(); fTop.reset(); fRight.reset(); };
+  const asksFirst = needsMotionAsk(win);
   const offs: (() => void)[] = [];
   const on = <E extends Event>(t: EventTarget, type: string, fn: (e: E) => void) => {
     t.addEventListener(type, fn as EventListener, { passive: true });
     offs.push(() => t.removeEventListener(type, fn as EventListener));
   };
   const live = () => env.on() && !env.reduced();
+  const wanted = () => env.motion?.() ?? true;
   const put = (u: { x: number; y: number } | null, src: 'pointer' | 'device' = 'pointer') => { const s = rig.stageSize; if (tilt.set(u, src, wakeStep(s.w, s.h))) env.wake('tilt'); };
   const turnOf = (): number => {
     const so = (win.screen as Screen & { orientation?: { angle: number } }).orientation;
@@ -61,6 +76,7 @@ export function installTilt(env: TiltEnv, win: Window = window): () => void {
   // a phone or tablet: the device's orientation, from where it is held; the figure turns the opposite way (parallax)
   const onOrientation = (e: DeviceOrientationEvent) => {
     if (e.beta == null || e.gamma == null || !live()) return;   // (a desktop browser sends one empty reading)
+    if (asksFirst && !wanted()) return;                         // (the person turned the tilt off on a device that asks)
     if (e.timeStamp - lastMouse < 2000) return;                 // (a pointer is in use: it leads)
     if (e.timeStamp < holdUntil) { restart(); return; }         // (the screen is turning: square until it settles, then the held orientation is taken again)
     const d = base.read(e.alpha ?? 0, e.beta, e.gamma, e.timeStamp);
@@ -71,20 +87,28 @@ export function installTilt(env: TiltEnv, win: Window = window): () => void {
   const so = (win.screen as Screen & { orientation?: EventTarget }).orientation;
   if (so) on(so, 'change', hold);
 
-  const ask = (win as unknown as { DeviceOrientationEvent?: Ask }).DeviceOrientationEvent;
-  if (typeof ask?.requestPermission !== 'function') sense();   // Android and the rest: no prompt, the events just come
+  if (!needsMotionAsk(win)) sense();   // Android and the rest: no prompt, the events just come
   else {
-    // iOS: the question is asked inside a tap (a click, or a touch's pointerup: both are user gestures), once, and only while the switch is on and motion is not reduced
+    const ask = askOf(win)!;
+    // iOS: the question is asked inside a tap (a click, or a touch's pointerup: both are user gestures), once, and only while the person has the tilt
+    // turned on for this device and motion is not reduced
     const request = () => {
-      if (asked !== 'no' || !live()) return;
+      if (asked !== 'no' || !live() || !wanted()) return;
       asked = 'asking'; tries++;
       ask.requestPermission!().then(
-        (r) => { asked = 'done'; if (r === 'granted') sense(); },
+        (r) => { asked = 'done'; if (r === 'granted') sense(); else env.refused?.(); },
         (err: unknown) => { asked = (err as { name?: string })?.name === 'NotAllowedError' && tries < MAX_ASKS ? 'no' : 'done'; },
       );
     };
     on<MouseEvent>(win, 'click', (e) => { if ((e as PointerEvent).pointerType !== 'mouse') request(); });
     on<PointerEvent>(win, 'pointerup', (e) => { if (e.pointerType === 'touch') request(); });
+    // the switch itself: turning it on is a tap, so the question is asked there and then (again after a refusal: the person asked for it);
+    // turning it off stills the figure
+    if (env.onMotion) offs.push(env.onMotion((want) => {
+      if (!want) { if (tilt.source === 'device') put(null, 'device'); restart(); return; }
+      if (asked === 'done' && !sensing) { asked = 'no'; tries = 0; }
+      request();
+    }));
   }
 
   // Settings applies live: off is the camera as it was (the rig zeroes the tilt on its next frame), on picks up the next movement

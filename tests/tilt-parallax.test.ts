@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { CameraRig } from '../src/scene/camera/rig.ts';
 import { fullRoom } from '../src/scene/camera/room.ts';
-import { installTilt, TURN_HOLD_MS } from '../src/scene/camera/tilt-input.ts';
+import { installTilt, needsMotionAsk, TURN_HOLD_MS } from '../src/scene/camera/tilt-input.ts';
 import { DEVICE_CAP_DEG, FRAMING_TILT_DEG, DEVICE_BASE_TAU, DEVICE_DEAD, DEVICE_KNEE, DEVICE_RANGE, DeviceBase, DEVICE_PITCH_MAX, DEVICE_YAW_MAX, deviceQuat, deviceUnit, screenTurn, turnBetween, wakeStep } from '../src/scene/camera/tilt.ts';
 
 const deg = (r: number) => (r * 180) / Math.PI;
@@ -359,4 +359,81 @@ test('a phone rolled about its screen (rotation lock, lying on the side) reads e
     const e = b2.readQuat(mul(rolled, axisQuat(0, 1, 0, -5)), 2 * FRAME);
     assert.ok(Math.abs(e.ry + 5) < 0.01 && Math.abs(e.rx) < 0.01, `held ${held} roll ${roll}: ${JSON.stringify(e)}`);
   }
+});
+
+// ── 28 Nov, "It's annoying the app keeps asking ... Can we get rid of that?" (his pick: tilt off unless turned on). On a device that asks before it
+// reads its motion, nothing is asked until the person turns Gentle tilt on there; the choice is kept, so a later visit asks on its first tap.
+/** An env whose `motion` is the person's switch on a device that asks; `turn(on)` is the switch being tapped. */
+const motionEnv = (rig: CameraRig, start: boolean) => {
+  const wakes: string[] = [], subs = new Set<(on: boolean) => void>(), state = { motion: start, refusals: 0 };
+  const env = {
+    rig, wake: (t: string) => { wakes.push(t); }, on: () => true, reduced: () => false, onSwitch: () => () => undefined,
+    motion: () => state.motion, onMotion: (fn: (on: boolean) => void) => { subs.add(fn); return () => { subs.delete(fn); }; },
+    refused: () => { state.refusals++; state.motion = false; },
+  };
+  return { env, wakes, state, turn: (on: boolean) => { state.motion = on; for (const f of [...subs]) f(on); } };
+};
+const taps = (win: Fake, n = 3) => { for (let i = 0; i < n; i++) { win.fire('pointerup', { pointerType: 'touch' }); win.fire('click', { pointerType: 'touch' }); } };
+
+test('a device that asks (iOS): with the switch never turned on, no tap ever asks and nothing listens; a device that does not ask listens as before', async () => {
+  const { win, asks } = fakeWindow({ ios: 'granted' });
+  assert.equal(needsMotionAsk(win as unknown as Window), true);
+  const m = motionEnv(rigAt(open), false), off = installTilt(m.env, win as unknown as Window);
+  taps(win, 20); await tick();
+  assert.equal(asks.length, 0, 'never asked');
+  assert.equal(win.count('deviceorientation'), 0);
+  off();
+  const other = fakeWindow();
+  assert.equal(needsMotionAsk(other.win as unknown as Window), false);
+  const off2 = installTilt(motionEnv(rigAt(open), false).env, other.win as unknown as Window);
+  assert.equal(other.win.count('deviceorientation'), 1, 'no question to ask: the events just come, whatever the switch for asking devices says');
+  off2();
+});
+
+test('a device that asks: turning the switch on asks there and then, once; granted, the figure tilts; turning it off stills it and asks nothing more', async () => {
+  const { win, asks } = fakeWindow({ ios: 'granted' });
+  const rig = rigAt(open), m = motionEnv(rig, false), off = installTilt(m.env, win as unknown as Window);
+  taps(win);
+  m.turn(true);
+  assert.equal(asks.length, 1, 'asked at the switch');
+  taps(win); await tick(); taps(win);
+  assert.equal(asks.length, 1, 'once');
+  assert.equal(win.count('deviceorientation'), 1);
+  let ms = 1000;
+  reading(win, 20, 62, 3, ms);
+  for (let i = 0; i < 30; i++) reading(win, 20, 62 + 6 * (i / 29), 3, (ms += 1000 / 60));
+  assert.ok(rig.tilt.unit && Math.abs(rig.tilt.unit.y) > 0.3, `the device tilts the figure: ${JSON.stringify(rig.tilt.unit)}`);
+  m.turn(false);
+  assert.equal(rig.tilt.unit, null, 'off: still');
+  for (let i = 0; i < 30; i++) reading(win, 20, 75, 3, (ms += 1000 / 60));
+  assert.equal(rig.tilt.unit, null, 'readings are not used while it is off');
+  taps(win); await tick();
+  assert.equal(asks.length, 1);
+  off();
+});
+
+test('a device that asks: the choice is kept, so a visit that starts with the switch on asks on its first tap, never on load', async () => {
+  const { win, asks } = fakeWindow({ ios: 'granted' });
+  const off = installTilt(motionEnv(rigAt(open), true).env, win as unknown as Window);
+  assert.equal(asks.length, 0, 'not on load');
+  taps(win, 1);
+  assert.equal(asks.length, 1);
+  await tick(); taps(win);
+  assert.equal(asks.length, 1);
+  off();
+});
+
+test('a device that asks: a refusal turns the switch back off and no tap asks again; turning it on again asks again', async () => {
+  const { win, asks } = fakeWindow({ ios: 'denied' });
+  const m = motionEnv(rigAt(open), false), off = installTilt(m.env, win as unknown as Window);
+  m.turn(true); await tick();
+  assert.equal(asks.length, 1);
+  assert.equal(m.state.refusals, 1);
+  assert.equal(m.state.motion, false, 'the switch is back off');
+  assert.equal(win.count('deviceorientation'), 0);
+  taps(win, 10); await tick();
+  assert.equal(asks.length, 1, 'no tap asks after a refusal');
+  m.turn(true); await tick();
+  assert.equal(asks.length, 2, 'the person asked for it again');
+  off();
 });

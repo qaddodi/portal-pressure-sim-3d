@@ -6,6 +6,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { UI } from '../strings.generated.ts';
 import { useSettings, FIGURE_DETAIL } from '../../state/settings.ts';
 import { DEPTH_ROWS, AUTO_DETAIL_ROW, LITE_ROW, BUILD_PILL_ROW } from './depth-rows.ts';
+import { needsMotionAsk } from '../../scene/camera/tilt-input.ts';
 import { buildLabel, buildNote } from '../shell/build-pill.ts';
 import { useUpdate } from '../../pwa/update-state.ts';
 import { loadNewestBuild } from '../../boot/reload.ts';
@@ -186,8 +187,16 @@ function DepthGroup() {
   );
 }
 function DepthSwitch({ row }: { row: (typeof DEPTH_ROWS)[number] }) {
-  const on = useSettings((s) => s[row.key]);
-  return <MenuToggle checked={on} icon={row.icon} label={row.label} sub={row.hint} onChange={(v) => useSettings.getState().set(row.key, v)} />;
+  // Gentle tilt on a device that asks before it reads its motion (iOS): off until the person turns it on here (owner, 28 Nov), and that tap is where iOS asks
+  const asks = row.key === 'tilt' && needsMotionAsk();
+  const on = useSettings((s) => s[row.key] && (!asks || s.tiltMotion));
+  const change = (v: boolean) => {
+    const st = useSettings.getState();
+    if (!asks) { st.set(row.key, v); return; }
+    if (v) st.set('tilt', true);
+    st.set('tiltMotion', v);
+  };
+  return <MenuToggle checked={on} icon={row.icon} label={row.label} sub={asks ? row.hintAsk ?? row.hint : row.hint} onChange={change} />;
 }
 
 /** The page behind Figure's "More" row (review R6): the nine switches the presets set, each on its own, as the sheet showed them before the presets. Changing one reads as Custom on the main page. */

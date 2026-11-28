@@ -6,7 +6,7 @@ Ask, in his words as the plan records them: when you tilt the iPhone or iPad the
 
 Picks:
 1. **Where it runs: (a)** every place the body figure shows, slides included, as well as free play. The lobule, the sinusoid and the Circuit stay still.
-2. **iOS permission: (a)** asked on the first tap anywhere (a click, or a touch's pointerup), never on load; a refusal leaves the figure still and is not asked again.
+2. **iOS permission: (a)** asked on the first tap anywhere (a click, or a touch's pointerup), never on load; a refusal leaves the figure still and is not asked again. **Replaced on 28 Nov by "Tilt off unless turned on", at the foot of this sheet.**
 3. **Strength: (a)** 3.5 degrees side to side and 2.5 degrees up and down (his 19 Nov limits).
    **28 Nov, later: "very subtle, make it more pronounced", then "It should look as if the glass of the iPhone is looking at a 3D structure when moved so it should be locked in space tilt wise".** This replaces the 3.5 by 2.5 numbers for the device: the figure counter-rotates by the device's own turn, 1:1 (past a 1 degree dead zone), the way a window onto a structure fixed in the room would. It is capped at 5 degrees each way (DEVICE_CAP_DEG), the most that holds the 40 px station margin on every slide with every vein still 8 px on an iPhone (6 degrees pulls `sites/healthy` under 8 px). Past 5 degrees of device turn the figure stops turning. The held pose follows a steady hand over 30 s (it was 6 s) so a held tilt stays locked. The Mac pointer's lean keeps 3.5 and 2.5.
    **Direction, in one sentence (flipped on the owner's word, 28 Nov, "I personally think it's flipped"; the first build and the 1:1 build had the other direction):** tipping the screen's top edge away from you lowers the camera so you see more of the figure's underside, and tipping its right edge away moves the camera left so you see more of its left side; same in portrait and both landscapes (tests/tilt-parallax.test.ts, "worked example").
@@ -58,3 +58,17 @@ Mohammad, 28 Nov 12:34 PM, after ce50a2c7 was pushed with the direction turned r
 Rejected: the viewfinder direction (right edge away shows the right side, top edge away the top). He has now tried it twice (the first build, and ce50a2c7) and turned it back both times.
 
 Kept from ce50a2c7: settle to square, the stop that never holds the figure, the cushion, the rolled phone, the 7.5 cap. This section is the ruling on the direction; every sentence above that gives the other one is history.
+
+## 28 Nov, the motion question: "Tilt off unless turned on"
+Mohammad, 28 Nov 2:17 PM: **"It's annoying the app keeps asking for my iPhone to allow the motion stuff. Can we get rid of that?"** He picked "Tilt off unless turned on" on the card. This replaces pick 2a (asked on the first tap of every visit).
+
+- On an iPhone or iPad the tilt is off and nothing is asked, until he turns on Settings > Figure depth > Gentle tilt on that device. A save from before this ruling has not turned it on.
+- Turning the switch on is where iOS asks. If he refuses, the switch goes back off and no tap asks again; turning it on again asks again.
+- The switch's state is remembered. iOS forgets its own answer with the page, so with the switch on, a later visit asks once, on its first tap, never on load.
+- Turning it off stills the figure and asks nothing more.
+- On that device the row's hint reads "The figure leans a few degrees as you tilt the device. Your device asks before it shares its motion".
+- Unchanged: the Mac pointer's lean and devices that do not ask (on by default, `tilt`), and everything about how the tilt behaves once it is on (cap, direction, settle, cushion).
+
+Rejected: asking on the first tap of every visit without his turning it on (pick 2a).
+
+Code: `tiltMotion` in `src/state/settings.ts`, `needsMotionAsk`, `motion`, `onMotion` and `refused` in `src/scene/camera/tilt-input.ts`, `DepthSwitch` in `src/ui/settings/SettingsSheet.tsx`. Tests: the last four of `tests/tilt-parallax.test.ts`, the last of `tests/depth-settings.test.ts`.

@@ -58,3 +58,12 @@ test('a save from before Blood streaks were removed still loads, and the old key
   assert.equal(old.tilt, false, 'the other switches are kept');
   assert.ok(!('particles' in old) && !('particlesV' in old), 'the removed keys are not carried');
 });
+
+test('Gentle tilt on a device that asks for its motion (owner, 28 Nov): off until the person turns it on, kept once chosen, and a save from before has not chosen', () => {
+  assert.equal(DEFAULTS.tiltMotion, false);
+  assert.equal(parseSettings(null).tiltMotion, false);
+  assert.equal(parseSettings(`{"figureV":${V},"tilt":true}`).tiltMotion, false, 'an older save with Gentle tilt on never chose the motion');
+  assert.equal(parseSettings(`{"figureV":${V},"tilt":true,"tiltMotion":true}`).tiltMotion, true);
+  assert.equal(parseSettings('{"tiltMotion":"yes"}').tiltMotion, false);
+  assert.equal(DEPTH_DEFAULTS.tilt, true, 'the laptop pointer\'s lean and devices that do not ask keep their default');
+});
