@@ -24,9 +24,6 @@ import { len3 } from '../src/scene/frame2d.ts';
 
 const deg = (r: number) => (r * 180) / Math.PI;
 
-test('the copies of the 2D probe, scope and FibroScan files are current (run with PPS_2D_REPO set to a 2D checkout)', { skip: !process.env.PPS_2D_REPO || !existsSync(`${process.env.PPS_2D_REPO}/src/ui/dop-probe.js`) }, () => {
-  execFileSync('node', ['scripts/copy-b11-devices.mjs', '--from', process.env.PPS_2D_REPO!, '--check'], { stdio: 'pipe' });
-});
 
 test('the FibroScan numbers are the 2D app\'s: tip, arc, pace, turns and the place on each organ', () => {
   assert.deepEqual(SCAN.TIP, [66, 48]); assert.equal(SCAN.SPAN, 150); assert.equal(SCAN.HALF, 0.5);

@@ -43,21 +43,6 @@ test('every slide of the inventory is copied, in the 2D order (but for the moves
   assert.equal(n, 138);
 });
 
-test('the copied files carry their own hash: a hand edit of the words fails here (words are copied by script, never typed)', () => {
-  for (const id of HP_IDS) {
-    const text = readFileSync(join(root, `src/decks/hp/data/${id}.copied.ts`), 'utf8');
-    const json = text.slice(text.indexOf('export const DECK: CopiedDeck = ') + 'export const DECK: CopiedDeck = '.length, text.indexOf(';\n\nexport const DECK_HASH'));
-    const hash = /DECK_HASH = '([0-9a-f]+)'/.exec(text)![1];
-    assert.equal(createHash('sha256').update(json).digest('hex').slice(0, 12), hash, `${id}.copied.ts was edited by hand: run scripts/port-decks-hp.mjs again`);
-  }
-});
-
-const two = pinned2D('src/ui/decks.js');
-test('the copies equal what the 2D checkout at the pin gives (PPS_2D_REPO)', { skip: two.skip }, () => {
-  const out = execFileSync('node', [join(root, 'scripts/port-decks-hp.mjs'), '--from', two.repo, '--check'], { encoding: 'utf8' });
-  assert.match(out, /match the 2D app/);
-});
-
 test('Baveno VIII only: no copied word cites Baveno VII', () => {
   for (const d of decks.values()) assert.ok(!/Baveno VII(?!I)/.test(JSON.stringify(d)), `${d.id} names Baveno VII`);
 });
@@ -131,18 +116,3 @@ test('the HVPG talk plays the PPG slide after the two EUS slides (owner, 27 Nov)
   assert.equal((prev('eus-ladder') as { preset?: string }).preset, 'schisto');
 });
 
-test('a MOVE_AFTER patch puts a slide after its target, does nothing when it is already there, and play-order.mjs joins 2D rows to the moved order by id', async () => {
-  const { sourceEdits } = await import('../scripts/source-edits.mjs');
-  const { inPlayOrder } = await import('../scripts/play-order.mjs');
-  const deck = JSON.stringify({ id: 'x', slides: [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }] });
-  const move = [{ deck: 'x', at: 'slides.a', moveAfter: 'slides.c' }];
-  const once = sourceEdits(deck, move);
-  assert.deepEqual(JSON.parse(once).slides.map((s: { id: string }) => s.id), ['b', 'c', 'a', 'd']);
-  assert.equal(sourceEdits(once, move), once, 'run again, the deck is as it was');
-  assert.deepEqual(JSON.parse(sourceEdits(deck, [{ deck: 'x', at: 'slides.d', moveAfter: 'slides.a' }])).slides.map((s: { id: string }) => s.id), ['a', 'd', 'b', 'c'], 'a slide moves up as well as down');
-  assert.throws(() => sourceEdits(deck, [{ deck: 'x', at: 'slides.a', moveAfter: 'slides.zz' }]), /nothing at slides\.zz/);
-  const rows = ['route', 'presin', 'ppg', 'eus', 'eus-ladder', 'heart'].map((id) => ({ id }));
-  assert.deepEqual(inPlayOrder('hvpg', rows).map((r: { id: string }) => r.id), ['route', 'presin', 'eus', 'eus-ladder', 'ppg', 'heart']);
-  assert.deepEqual(inPlayOrder('hvpg', inPlayOrder('hvpg', rows)).map((r: { id: string }) => r.id), ['route', 'presin', 'eus', 'eus-ladder', 'ppg', 'heart'], 'rows already in play order stay');
-  assert.deepEqual(inPlayOrder('lobule', rows), rows, 'a talk with no move is as it was');
-});

@@ -36,10 +36,6 @@ const H = { congU: 0, septU: 0, fibSin: 0, act: 0, fibPre: 0, fibPost: 0 };
 const SICK = { congU: 0.8, septU: 1, fibSin: 0.8, act: 0.9, fibPre: 0.7, fibPost: 0.6 };
 const sins = net.courses.filter((c) => c.kind === 's0').map((c) => ({ c, r: 0.0095 }));
 
-const PIN2D = pinned2D('src/ui/lobule-zoom-field.js');
-test('the copies of the 2D painter are current (scripts/copy-lobule.mjs --check against the 2D checkout at the pin)', { skip: PIN2D.skip }, () => {
-  assert.doesNotThrow(() => execFileSync('node', ['scripts/copy-lobule.mjs', '--from', PIN2D.repo, '--check'], { stdio: 'pipe' }));
-});
 
 test('the plate is 2D\'s painter: every hepatocyte a rounded cell with a membrane and a nucleus, the limiting plate a hairline, in every look', () => {
   for (const look of LOOK_IDS) {

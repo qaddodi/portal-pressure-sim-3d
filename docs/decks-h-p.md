@@ -8,7 +8,7 @@ pregnancy, prehepatic. (Split by id with B13a A to G and B13c R to W; the id is 
 
 | Piece | File | What it does |
 |---|---|---|
-| Copy | `scripts/port-decks-hp.mjs --from <2D checkout> [--check] [--numbers]` | Writes `src/decks/hp/data/<id>.copied.ts` (every field of every slide, verbatim), `regions.copied.ts`, `ids.copied.ts`; `--numbers` writes `tests/fixtures/decks-hp-numbers.json` (the 2D engine's reading of every slide and how each `{token}` prints). Words are never retyped. |
+| Words | edited directly in `src/decks/hp/data/` (the copy script is retired, 28 Nov 2026) | Holds `src/decks/hp/data/<id>.copied.ts` (every field of every slide, verbatim), `regions.copied.ts`, `ids.copied.ts`; `--numbers` writes `tests/fixtures/decks-hp-numbers.json` (the 2D engine's reading of every slide and how each `{token}` prints). Words are never retyped. |
 | Camera | `src/decks/hp/cams.ts` | A 2D `cam` (region, box, list, `fit`, lobule or sinusoid) becomes a scene `Shot` in the shared body frame; the room solver fits it into the room the cards leave. |
 | Needs | `src/decks/hp/hooks.ts` | Each slide's needs (a tool, a visual, a procedure, a lens, callouts, compare, a slider, a time-lapse…) as features with ONE owner batch and a `landed` flag. Slide is present when words, numbers and shot are here, wired when all its needs have landed. `tests/decks-hp-data.test.ts` fails a need nobody owns and a landing whose file is missing. |
 | Plan | `src/decks/hp/plan.ts` | Per slide: shot, view, lens, stations, model step, needs. All derived from the copied fields. |
@@ -16,13 +16,13 @@ pregnancy, prehepatic. (Split by id with B13a A to G and B13c R to W; the id is 
 | Claims | `src/parity/b13b.ts` | `deck:` and `slide:` rows, wired from `readiness`. Camera rows are B13c's. |
 
 Tests: `node --test tests/decks-hp-data.test.ts tests/decks-hp-numbers.test.ts` (seconds). `DECKS_HP_FULL=1` replays all 138 slides through the pinned engine (about a minute; for the Mac).
-After a 2D deck changes: `node scripts/port-decks-hp.mjs --from <2D> --numbers`, then the tests.
+To change a talk, edit its file, then run the tests.
 
 ## Playing them (phase 2)
 
 - `src/decks/hp/deck.ts` turns a copied deck into the schema's `Deck` (`numbers: 'states'`): words as copied, `scene` (camera, view, lens, labels, terms) from `plan.ts`, equations parsed, tiles spec, catheter carried over a `cathKeep` slide.
 - The other eleven decks register lazily (`registry.ts` `registerLazyDeck`, `hp/register.ts`): the menu knows their id and slide count; the data chunk loads when the talk opens (`startTalk` opens it as soon as it is in).
-- The HVPG deck is all 13 slides in the 2D order (`hvpg.ts`), but for the PPG slide, which plays after the two EUS slides (owner, 27 Nov 2026: `MOVE_AFTER` in `scripts/source-edits.mjs`; the 2D numbers, the inventory and `tests/fixtures/slide-frames-today.json` stay in the 2D order or its keys and are joined to the talk by slide id through `scripts/play-order.mjs`); the four slice slides keep their plates, and its quick check stays the slice's two questions (see hand-off).
+- The HVPG deck is all 13 slides in the 2D order (`hvpg.ts`), but for the PPG slide, which plays after the two EUS slides (owner, 27 Nov 2026: the slide order in `src/decks/hvpg.ts`; the 2D numbers, the inventory and `tests/fixtures/slide-frames-today.json` stay in the 2D order or its keys and are joined to the talk by slide id through `scripts/play-order.mjs`); the four slice slides keep their plates, and its quick check stays the slice's two questions (see hand-off).
 - Numbers: `hp/link.ts` prints the state of the slide on show (and `{key@slide}` states), and eases the live figure to that slide's snapshot.
 - Tiles card: `src/ui/cards/TilesCard.tsx` (the 2D tile: name, number and unit, rating word and colour, scale bar, "from" line; an instrument card's readings stand in its header). `tests/tiles-2d.test.ts` holds every tile of decks H to P to `tests/fixtures/tiles-2d.json` (`node scripts/gen-tiles-2d.mjs --from <2D checkout>`). A slide that needs a feature that has not landed keeps its words, shot and numbers and is listed by `hooks.ts`.
 

@@ -1,5 +1,5 @@
 // The all-patients chart (2D: visual-allpatients.js, visual: 'allpatients'): the typed face of the 2D app's own pure model (allpatients-model.js, copied by
-// scripts/copy-chart-small.mjs) and the smooth line the 2D chart draws (tool-course.js smoothPath, copied the same way), flattened to the points a frame draws.
+// the retired copy script) and the smooth line the 2D chart draws (tool-course.js smoothPath, copied the same way), flattened to the points a frame draws.
 import * as M from './allpatients-model.generated.js';
 import { smoothPath as smoothD } from './smooth.generated.js';
 

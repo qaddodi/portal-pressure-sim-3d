@@ -1,5 +1,5 @@
 // Production review, bug 3: the printed notes had no pictures. As in 2D (handout.js), each slide's block opens with the slide's picture, a file per slide under brand/handout/
-// (scripts/copy-handout.mjs), set beside its words; a table or chart slide prints its card's picture across the page. The pictures are never part of the first load or of an install.
+// (the retired copy script), set beside its words; a table or chart slide prints its card's picture across the page. The pictures are never part of the first load or of an install.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, mkdirSync, writeFileSync, statSync } from 'node:fs';
@@ -10,7 +10,6 @@ import { handoutHTML, figureSrc, withoutFigure } from '../src/ui/deck/handout.ts
 import { HANDOUT_FIGURES } from '../src/ui/deck/handout-figures.generated.ts';
 import { userDeck } from '../src/ui/deck/user-deck.ts';
 import { listFiles } from '../scripts/pwa.mjs';
-import { copyAll } from '../scripts/copy-handout.mjs';
 import { pinned2D } from './two-d-pin.ts';
 import type { Deck } from '../src/decks/schema.ts';
 import { SPLIT_PAGES, partId } from '../src/decks/overlay.ts';
@@ -63,7 +62,7 @@ test('which slides print without a picture is known exactly (106 of 516, and the
   const bare: Record<string, string[]> = {};
   let n = 0, slides = 0;
   for (const d of decks) { const w = withoutFigure(d); slides += d.slides.length; n += w.length; if (w.length) bare[d.id] = w.length === d.slides.length ? ['*'] : w.slice().sort(); }
-  assert.deepEqual(bare, Object.fromEntries(Object.entries(NO_PICTURE).map(([k, v]) => [k, v.slice().sort()] as const).sort(([a], [b]) => Object.keys(bare).indexOf(a) - Object.keys(bare).indexOf(b))), 'a slide lost its picture (a renamed slide id?) or gained one: run scripts/copy-handout.mjs and bring this list up to date');
+  assert.deepEqual(bare, Object.fromEntries(Object.entries(NO_PICTURE).map(([k, v]) => [k, v.slice().sort()] as const).sort(([a], [b]) => Object.keys(bare).indexOf(a) - Object.keys(bare).indexOf(b))), 'a slide lost its picture (a renamed slide id?) or gained one: run the retired copy script and bring this list up to date');
   assert.equal(slides - n, 410); assert.equal(n, 106 + CUT_EXTRA);
   const byId = new Map(decks.map((d) => [d.id, new Set(d.slides.map((s) => s.id))]));
   for (const [deck, ids] of Object.entries(HANDOUT_FIGURES)) for (const id of ids) assert.ok(byId.get(deck)?.has(id), `${deck}/${id}.webp is no slide's`);
@@ -88,11 +87,6 @@ test('the pictures are served but never held offline or fetched at first load (1
   assert.deepEqual(listFiles(dir), ['brand/icon-192.png', 'index.html']);
   // nothing in the app imports a picture: the notes' page asks for them by address
   assert.ok(statSync('public/brand/handout').isDirectory());
-});
-
-const pin = pinned2D('brand/handout/hvpg/route.webp');
-test('the pictures and their list are the 2D app\'s own at the pin', { skip: pin.skip }, () => {
-  assert.deepEqual(copyAll(pin.repo, true), []);
 });
 
 test('the handout carries no inline event handler (the page CSP blocks them in the notes tab); Print is wired from the opener', async () => {

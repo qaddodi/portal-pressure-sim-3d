@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import { RW_DECK_IDS } from './port-decks-rw.mjs';
+import { RW_IDS as RW_DECK_IDS } from '../src/decks/rw/copied/index.ts';
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--from');

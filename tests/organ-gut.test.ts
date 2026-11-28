@@ -19,10 +19,6 @@ const art = JSON.parse(readFileSync(new URL('../public/anatomy/organ-art.json', 
 const bin = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
 setOrganData(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
 
-const twoD = pinned2D('src/ui/organ-art.js');
-test('the copied art equals the 2D app\'s at the pin (copy-organ-art --check)', { skip: twoD.skip }, () => {
-  execFileSync('node', ['scripts/copy-organ-art.mjs', '--from', twoD.repo, '--check'], { stdio: 'pipe' });
-});
 
 const leavesOf = (kids: Art['kids']): { c: string; s: number[][]; w?: number }[] => kids.flatMap((k) => ('kids' in k ? leavesOf(k.kids) : [k]));
 

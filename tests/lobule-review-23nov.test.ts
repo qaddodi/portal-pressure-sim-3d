@@ -53,8 +53,6 @@ test('the schistosomiasis slide\'s title does not say "normal" over a gauge that
   assert.match((slide.title ?? ''), /well below the portal pressure/);
   assert.ok((f.pv as number) > 2 * (f.sin as number), 'which is true: the portal pressure is more than twice it');
   assert.match((slide.line ?? ''), /\{sin\}/); assert.match((slide.line ?? ''), /\{pv\}/);
-  const src = readFileSync(new URL('../scripts/source-edits.mjs', import.meta.url), 'utf8');
-  assert.match(src, /wedge-sinusoid\.title/, 'the edit is a source patch, so a re-copy from 2D keeps it');
 });
 
 test('the lobule\'s names keep off the slide\'s callout (Resistance lay over Hepatic arteriole and its leader, slide 4.2)', () => {

@@ -11,7 +11,6 @@ import { pulsatility } from '../src/ui/tests/copied/doppler-marks.copied.js';
 import { TIPS_DOPPLER } from '../src/decks/rw/copied/tips-doppler.ts';
 
 const reading = readFileSync(new URL('../src/ui/tests/doppler/copied/doppler-reading.copied.js', import.meta.url), 'utf8');
-const copier = readFileSync(new URL('../scripts/copy-b11-doppler.mjs', import.meta.url), 'utf8');
 const slide = (id: string) => (TIPS_DOPPLER.slides as readonly Record<string, any>[]).find((s) => s.id === id)!;
 
 const atBedside = (host as unknown as { atBedside(e: unknown): void }).atBedside;
@@ -32,10 +31,9 @@ function beatPi(id: string, patch?: Record<string, unknown>): number {
 }
 const pattern = (pi: number) => (pi > 0.5 ? 'Pulsatile' : pi > PORTAL_PHASIC_PI ? 'Phasic' : 'Monophasic');
 
-test('the reading cuts the portal vein pattern at the shared cut, not at 2D\'s 0.15 (a fresh copy from 2D keeps the departure)', () => {
+test('the reading cuts the portal vein pattern at the shared cut, not at 2D\'s 0.15 (the departure from 2D)', () => {
   assert.equal((reading.match(/pi > PORTAL_PHASIC_PI \? 'Phasic'/g) || []).length, 2, 'both portal branches use the cut');
   assert.doesNotMatch(reading, /pi > 0\.15 \? 'Phasic'/);
-  assert.match(copier, /PORTAL_PHASIC_PI/, 'scripts/copy-b11-doppler.mjs makes the same departure');
   assert.equal(pulsatility(10, 5) > PORTAL_PHASIC_PI, true);
 });
 

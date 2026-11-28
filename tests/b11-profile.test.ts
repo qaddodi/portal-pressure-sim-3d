@@ -112,10 +112,6 @@ test('a turned word glides its turn like its place (morph.ts blends rot)', () =>
   assert.equal((blend(f(undefined), f(undefined), 0.5).shapes[0] as TextShape).rot, undefined);
 });
 
-// the copied files equal the 2D app's (needs a 2D checkout: PPS_2D_REPO)
-test('the copied files are what the 2D app has', { skip: !process.env.PPS_2D_REPO || !existsSync(`${process.env.PPS_2D_REPO}/src/ui/charts.js`) }, () => {
-  execFileSync('node', ['scripts/copy-b11-profile.mjs', '--from', process.env.PPS_2D_REPO!, '--check'], { stdio: 'pipe' });
-});
 
 // ── the readouts a case leaves unmeasured (2D store.js hiddenNow) ──
 import { hiddenOf, SHOW_HVPG } from '../src/ui/tests/hidden.ts';

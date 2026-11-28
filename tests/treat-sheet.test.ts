@@ -80,8 +80,3 @@ test('the sheet is 2D\'s markup, class for class, glued to the 2D stylesheets an
   assert.match(readFileSync('src/ui/glass.css', 'utf8'), /\.tr-card > \.sheet-plate/, 'the glass is on the plate');
 });
 
-test('the copies are the 2D app\'s at the pin (skipped against any other checkout)', (t) => {
-  const two = pinned2D('src/ui/dock-sheet.js');
-  if (two.skip) return t.skip(two.skip);
-  execFileSync('node', ['scripts/copy-treat-sheet.mjs', '--from', two.repo, '--check'], { stdio: 'pipe' });
-});

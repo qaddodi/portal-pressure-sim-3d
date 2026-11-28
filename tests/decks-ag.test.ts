@@ -43,12 +43,6 @@ test('the batch is the 14 decks whose ids run A to G, all of the 2D inventory\'s
   assert.ok(isAgDeck('albumin') && !isAgDeck('hvpg'));
 });
 
-test('the copy is the 2D app\'s: with a 2D checkout at hand, scripts/copy-decks-ag.mjs --check finds no difference', (t) => {
-  // (only when asked: whatever the 2D clone beside this one happens to have checked out differs from machine to machine)
-  const two = pinned2D('src/ui/decks.js');
-  if (two.skip) { t.skip(two.skip); return; }
-  execFileSync('node', ['scripts/copy-decks-ag.mjs', '--from', two.repo, '--check', '--no-numbers'], { cwd: root, stdio: 'pipe' });
-});
 
 test('every deck has what the cards need: a title, 2 to 4 objectives, a quick check, and the 2D menu\'s names', () => {
   for (const d of decks) {

@@ -1,4 +1,4 @@
-// Paints the 2D figure's gut art and organ surface lines (data: public/anatomy/organ-art.json, copied by scripts/copy-organ-art.mjs) into a 2D canvas context, in 2D's own
+// Paints the 2D figure's gut art and organ surface lines (data: public/anatomy/organ-art.json, copied by the retired copy script) into a 2D canvas context, in 2D's own
 // classes and order, in a look's tones. The result is a texture laid on the organ's pillow (organ-art.ts). No DOM here: the context is passed in, so a test can hand it a recorder.
 // Every class below is a rule of the 2D stylesheet (styles/app-06-plate.css: .oc-*, .ob-*, .org-detail .od-*); the copy script fails when one of them changes there.
 

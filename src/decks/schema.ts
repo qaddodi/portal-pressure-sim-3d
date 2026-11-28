@@ -1,5 +1,5 @@
 // The deck shape the 3D app plays, and the check that every field is what the cards need.
-// Words and numbers come from the 2D app's deck (scripts/copy-decks.mjs); the 3D fields (shot) are added in hvpg.ts.
+// Words and numbers come from the 2D app's deck (the retired copy script); the 3D fields (shot) are added in hvpg.ts.
 
 /** Named camera shots (the scene's camera/shots.ts owns what each one frames; the deck only names them). A slide's shot is its own id. */
 export const SHOTS = ['title', 'route', 'free', 'wedge', 'hvpg'] as const;

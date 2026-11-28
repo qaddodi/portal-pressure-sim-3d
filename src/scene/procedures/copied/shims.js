@@ -1,4 +1,4 @@
-// What the copied 2D procedure modules (see scripts/copy-b5-data.mjs) take from three of the 2D app's files this repo does not carry:
+// What the copied 2D procedure modules (see the retired copy script) take from three of the 2D app's files this repo does not carry:
 // frame.js (its frame clock: here the one clock, src/clock/, drives procedures, so the 2D callers that ask for frames are not used),
 // motion.js (the move helpers: the curves are the 2D app's own, from ease.js), and shape-gl.js (only `flattenPath`, the outline polygon the balloon is fitted to).
 import { easeIn, easeMove } from './ease.js';

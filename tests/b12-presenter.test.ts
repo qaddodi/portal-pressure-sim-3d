@@ -16,7 +16,6 @@ import { lineText, handoutHTML } from '../src/ui/deck/handout.ts';
 import { viewsOf } from '../src/ui/deck/presenter-link.ts';
 import { stopsOf, catheterAt, viewAt } from '../src/ui/deck/presenter-machine.ts';
 import { commandOf, validSession, newSession, fromTalk, PROTOCOL } from '../src/ui/deck/from2d/presenter-view.js';
-import { copyAll } from '../scripts/copy-presenter.mjs';
 
 test('every deck the app has opens with an outline of 3 to 5 lines and 2 to 4 objectives of 100 characters or fewer, and is valid', () => {
   assert.ok(builtinDecks().length >= 1);
@@ -125,13 +124,6 @@ test('the presenter\'s window: a talk is one session; a command from another ses
   assert.ok(fromTalk({ v: PROTOCOL, sid, t: 'state' }, sid) && !fromTalk({ v: PROTOCOL, sid, t: 'cmd' }, sid));
   const h = builtinDeck('hvpg')!;
   assert.equal(viewsOf(h).length, stopsOf(h).length, 'one view per stop');
-});
-
-test('the files copied from the 2D app are the 2D app\'s, character for character (set P2D_CHECKOUT to a 2D checkout to compare; each copy names the commit it came from)', () => {
-  for (const f of ['import-safety.js', 'deck-source.js', 'share-link.js', 'presenter-view.js']) assert.match(readFileSync(join('src/ui/deck/from2d', f), 'utf8').split('\n')[0], /at [0-9a-f]{10}\./, f);
-  const two = process.env.P2D_CHECKOUT;
-  if (!two || !existsSync(join(two, 'src/ui/deck-source.js'))) return;
-  assert.deepEqual(copyAll(two, true), [], 'run node scripts/copy-presenter.mjs --from <2D checkout>');
 });
 
 // ── the summary table ──

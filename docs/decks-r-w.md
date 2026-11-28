@@ -10,7 +10,7 @@ Sixteen of the 2D app's decks, 207 slides, split by deck id with B13a (A to G) a
 
 | Piece | Where | How it stays true |
 |---|---|---|
-| Words, every slide field | `src/decks/rw/copied/*.ts` (generated) | `node scripts/port-decks-rw.mjs --from <2D checkout>`; `--check` fails on any difference (the test runs it when `PPS_2D_REPO` is set). Never edit. |
+| Words, every slide field | `src/decks/rw/copied/*.ts` (edited directly, 28 Nov 2026) | The 3D files are the source; no script rewrites them. |
 | Camera shot of every slide | `src/decks/rw/cams.ts` | Arithmetic on the shared frame (X = (x − 700)/300, Y = (556 − y)/300): a 2D region, box, list of regions or `{ on: [names] }` becomes a shot; `lobule*` and `sinusoid` are the scene's own shots; Circuit regions pass to B7. Shots register as `rw:<deck>/<slide>` (`registerShots`). |
 | Numbers | `src/decks/rw/numbers.ts`, `numbers-node.ts` | The 2D presenter's step chain (outline first, `withOverview`) run through the engine host's `sequence`; `{hvpg}`, `{hvpg:0}`, `{ppg@slide}`, `{>=10 mmHg}`, `{#2}`, `[term](key)` parse to pieces and print as the 2D tiles print. `tests/fixtures/rw-numbers.json` is what the 2D app reads on every slide (`scripts/gen-rw-numbers.mjs`). |
 | What each slide needs from other batches | `src/decks/hp/hooks.ts` | one readiness table for every deck (`readiness(slide)`), read from the registries; see `docs/deck-authoring.md` |

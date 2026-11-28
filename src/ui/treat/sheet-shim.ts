@@ -1,4 +1,4 @@
-// What 2D's sheet code imports from its own helpers (ease.js, layout-snap.js, rest-pass.js, motion.js), on the 3D app's: the copies in this folder (scripts/copy-treat-sheet.mjs) import only this.
+// What 2D's sheet code imports from its own helpers (ease.js, layout-snap.js, rest-pass.js, motion.js), on the 3D app's: the copies in this folder (the retired copy script) import only this.
 // Layout reads happen in events (a tap, a refit), never in a frame; the 3D app's frames are the clock's (src/clock), which none of these ask for.
 import { D_SMALL as SMALL, reduced } from '../a11y/motion.ts';
 

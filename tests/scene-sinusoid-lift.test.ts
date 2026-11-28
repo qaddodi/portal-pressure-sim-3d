@@ -1,4 +1,4 @@
-// The sinusoid's host is 2D's own model: its state, albumin traffic and palette, copied by scripts/copy-sinusoid.mjs (atlas look plan WP7). It draws nothing (everything is 3D:
+// The sinusoid's host is 2D's own model: its state, albumin traffic and palette, copied by the retired copy script (atlas look plan WP7). It draws nothing (everything is 3D:
 // micro3d/sinusoid3d.ts draws from it). These tests hold the model: the state eases, the blood runs and the albumin rides it, the dive's share, the names' places, and the lobule hidden once landed.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

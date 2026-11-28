@@ -1,4 +1,4 @@
-// A stand-in for the canvas 2D context that records what the 2D app's monitor draws (monitor.js, copied whole by scripts/copy-b11-ir.mjs) as a chart Frame, so the one
+// A stand-in for the canvas 2D context that records what the 2D app's monitor draws (monitor.js, copied whole by the retired copy script) as a chart Frame, so the one
 // pressure monitor is the 2D app's own drawing code, not a second one. It implements only what the monitor and its helper modules call: rectangles, round rectangles,
 // arcs, a closed polygon, text (set with Inter's advance widths, charts/measure.ts), the state stack, and the line the monitor inks as a chain of small round boxes
 // (trace-callouts.js inkSeg), which becomes one round-capped polyline instead of thousands of boxes.

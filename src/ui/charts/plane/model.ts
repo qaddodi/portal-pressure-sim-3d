@@ -1,4 +1,4 @@
-// The plane chart's layout (2D: visual-plane.js). Every function that decides a place, a size or a word is the 2D file's own, copied by scripts/copy-chart-plane.mjs into
+// The plane chart's layout (2D: visual-plane.js). Every function that decides a place, a size or a word is the 2D file's own, copied by the retired copy script into
 // layout.generated.js; this file adds the types and the one thing the 2D file does inside its DOM code: planeLayout(), the order in which draw() asks for the numbers, the
 // points' names, the zones' words, the lines, the trail's names and the card's words (visual-plane.js planePlot().draw), as a pure function of the box and the data.
 import { NOT_MEASURABLE, hvpgNotMeasurable } from '../../../engine/hv-flag.ts';

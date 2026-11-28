@@ -25,7 +25,6 @@
     "audit": "node scripts/audit.mjs",
     "export:lectures": "node scripts/export-lectures.mjs",
     "layout-check": "node scripts/layout-check.mjs",
-    "gen:strings": "node scripts/gen-ui-strings.mjs",
     "look:serve": "node scripts/look-serve.mjs",
     "look:diff": "node scripts/look-diff.mjs"
   },

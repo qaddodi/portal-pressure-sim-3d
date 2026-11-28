@@ -1,4 +1,4 @@
-// The copied 2D modules answer exactly what the 2D app's own do (tests/fixtures/b4-2d.json, written by scripts/copy-b4-data.mjs from the 2D source).
+// The copied 2D modules answer exactly what the 2D app's own do (tests/fixtures/b4-2d.json, written by the retired copy script from the 2D source).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

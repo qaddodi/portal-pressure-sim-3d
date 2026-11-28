@@ -85,10 +85,6 @@ test('the sheets open from the 2D buttons: each opener is in the top bar\'s tabl
 test('Send feedback stays out of this file: its row is b1.ts\'s, claimed only in a build that has the address, and no address is in the repo', () => {
   assert.ok(!byId.has('settings:Top/Send feedback'));
   assert.match(src('src/parity/b1.ts'), /row\.label === 'Send feedback' && !feedbackEmail\(\)/);
-  for (const f of ['src/parity/b12x.ts', 'src/ui/cards/gallery/catalog.generated.ts', 'scripts/copy-card-catalog.mjs']) assert.doesNotMatch(src(f), /[\w.+-]+@[\w-]+\.[a-z]{2,}/i, f);
+  for (const f of ['src/parity/b12x.ts', 'src/ui/cards/gallery/catalog.generated.ts']) assert.doesNotMatch(src(f), /[\w.+-]+@[\w-]+\.[a-z]{2,}/i, f);
 });
 
-const two = pinned2D('src/ui/gallery/catalog.js');
-test('the copied specimens are what the 2D app has at the pin (when its checkout is here)', { skip: two.skip }, () => {
-  execFileSync('node', ['scripts/copy-card-catalog.mjs', '--from', two.repo, '--check'], { stdio: 'pipe' });
-});

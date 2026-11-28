@@ -1,6 +1,6 @@
 // The place a chart is drawn in its box. A 2D instrument draws on a <canvas> that is the child of its box (.chart-box, .hvpg-box, .fibroscan-box, .pt-box), and the 2D stylesheet gives that canvas its
 // place and size (it fills the box; in the monitors' boxes it is letterboxed to their shape). The 3D charts share one GPU canvas, so the box's child here is <div class="cv">, placed by the same rules
-// (copied/cv-2d.copied.css, scripts/copy-b11-panes.mjs: `canvas` rewritten to `.cv`). The chart inside takes its width from it as every chart does, and its height from `useCv`: the size the
+// (copied/cv-2d.copied.css, the retired copy script: `canvas` rewritten to `.cv`). The chart inside takes its width from it as every chart does, and its height from `useCv`: the size the
 // stylesheet gave, read by an observer (never in a frame), so a box the card sizes (a share of the card's height, a shape) is drawn at that size and nothing is laid out twice.
 import { createContext, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { observeThenFit } from '../layout/fit-later.ts';

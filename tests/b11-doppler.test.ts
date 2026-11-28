@@ -90,11 +90,6 @@ test('the figure\'s probe can read the Doppler\'s vessel and whether it is the i
   assert.equal(dopplerOpen(), false);
 });
 
-test('the copied files are the 2D app\'s (checked where a 2D checkout is named)', () => {
-  const from = process.env.PPS_2D_REPO;
-  if (!from || !existsSync(`${from}/src/ui/doppler.js`)) return;
-  execFileSync('node', ['scripts/copy-b11-doppler.mjs', '--from', from, '--check'], { stdio: 'pipe' });
-});
 
 test('the pane keeps to the shared chart drawer: no canvas or context of its own', () => {
   for (const f of ['DopplerPane.tsx', 'model.ts', 'probe-state.ts', 'spectrum-gl.ts']) {

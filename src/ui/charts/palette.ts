@@ -1,4 +1,4 @@
-// The colours a chart draws with, for one look: the 2D app's chart tokens (copied by scripts/copy-chart-tokens.mjs), with the tokens the 3D
+// The colours a chart draws with, for one look: the 2D app's chart tokens (copied by the retired copy script), with the tokens the 3D
 // looks table owns taken from it, so a chart and the card it sits on always agree.
 import { LOOKS, type LookId } from '../../looks/looks.ts';
 import { CHART_TOKENS, TINT_RATIOS } from './tokens.generated.ts';

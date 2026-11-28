@@ -1,5 +1,5 @@
 // Add shunt (2D stage-hover.js startShunt / shuntDropOn), the part with no screen in it: which vessels a shunt from one vessel can reach, what a drop on each would make, and the change
-// it makes. The rules are the 2D app's own (shunt-rules.copied.ts, cut out of stage-hover.js by scripts/copy-b11-stent.mjs); only the places they measure from are the 3D figure's:
+// it makes. The rules are the 2D app's own (shunt-rules.copied.ts, cut out of stage-hover.js by the retired copy script); only the places they measure from are the 3D figure's:
 // a vessel's middle and a station are read off the drawn courses (the same plane as the 2D figure, up to the one linear map, so every distance compares the same way).
 import { EDGES } from '../../engine/hales/portal/topology.js';
 import { NETWORK } from '../../scene/vessels/network.ts';

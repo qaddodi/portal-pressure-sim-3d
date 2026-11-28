@@ -76,11 +76,6 @@ test('the preview words and the curve are the menu\'s patient preview', () => {
   for (const c of ['hp-prof', 'hp-chip', 'hp-facts', 'hp-cap']) assert.ok(new RegExp(`\\.${c}\\b`).test(css), c);
 });
 
-// (against the pinned 2D commit only, like every copy check: a checkout of some other 2D commit lying beside this one is not what the files were copied from; tests/two-d-pin.ts)
-const two = pinned2D('src/ui/menu.js');
-test('the copied menu files are the 2D app\'s (when a 2D checkout at the pin is beside this one)', { skip: two.skip }, () => {
-  execFileSync('node', ['scripts/copy-menu.mjs', '--from', two.repo, '--check'], { cwd: new URL('..', import.meta.url), stdio: 'pipe' });
-});
 
 test('paging between tabs: a third of the width or a quick flick goes on, a flick back springs back (2D pageGo)', () => {
   assert.equal(pageGo(-(PAGE_FAR * 300 + 1), 600, 300, 0), true);

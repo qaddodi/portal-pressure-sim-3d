@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { render } from '../scripts/gen-ui-strings.mjs';
 import { UI } from '../src/ui/strings.generated.ts';
 import { search, command, EMPTY_QUOTA } from '../src/ui/search/match.ts';
 import { isWiredCommand } from '../src/ui/search/wired.ts';
@@ -18,11 +17,6 @@ import { resetUrl } from '../src/ui/shell/reset.ts';
 import { feedbackHref } from '../src/ui/shell/feedback.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-
-test('strings.generated.ts is what the inventory generates (run npm run gen:strings after npm run sync:inventory)', () => {
-  const inv = JSON.parse(readFileSync(join(root, 'parity/inventory.json'), 'utf8'));
-  assert.equal(readFileSync(join(root, 'src/ui/strings.generated.ts'), 'utf8'), render(inv));
-});
 
 test('search: an empty field offers a few of each thing, in the placeholder\'s order; a number is the argument', () => {
   const cmds = UI.search.commands.map((c) => command(c.group, c.title, () => undefined, { kw: c.kw, num: c.num, hint: c.hint }));

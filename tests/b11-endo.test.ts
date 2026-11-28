@@ -24,8 +24,6 @@ test('the Endoscopy tab is built and its words are the 2D copy', () => {
   assert.ok(BUILT_PANES.includes('endoscopy'));
   assert.equal(ENDO_WORDS.tiles.grade, 'Grade');
   assert.ok(ENDO_WORDS.views.length === 2);
-  const copy = readFileSync(new URL('../scripts/copy-b11-endo.mjs', import.meta.url), 'utf8');
-  assert.match(copy, /--check/);
 });
 
 test('banding deflates the banded columns and cinches their knuckles, then holds the size it had', () => {
@@ -104,8 +102,6 @@ const wallAt = (size: number, v = VARIX, share = 0.8, look: 'light' | 'dark' = '
 test('Wall mechanics is built: the stub is gone and its layout, words and rules are the 2D copies', () => {
   const view = readFileSync(new URL('../src/ui/tests/endo/WallView.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(view, /not in the 3D app yet/);
-  const copy = readFileSync(new URL('../scripts/copy-b11-endo.mjs', import.meta.url), 'utf8');
-  assert.ok(copy.includes('wall-geometry.copied.js'), 'the copy script makes wall-geometry.copied.js');
   assert.equal(readFileSync(new URL('../src/ui/tests/copied/wall-geometry.copied.js', import.meta.url), 'utf8').includes("from './num.copied.js'"), true);
   assert.deepEqual([...WALL_NAMES], ['r', 'σ', 'w', 'lumen', 'muscle']);
   // the tiles' rules are the 2D stylesheet's own, reached by 2D's own markup: no re-scoped copy, no class of ours

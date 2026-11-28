@@ -1,4 +1,4 @@
-// The stent editor (B9/B5: registerPanel('stent')): the controls and the tiles' words are the 2D app's, cut out by scripts/copy-b11-stent.mjs; the editor changes the params through updateParams,
+// The stent editor (B9/B5: registerPanel('stent')): the controls and the tiles' words are the 2D app's, cut out by the retired copy script; the editor changes the params through updateParams,
 // one History entry per gesture; the panel is registered for the TIPS, DIPS and custom shunt cards.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -93,6 +93,3 @@ test('the vessel card\'s line of three numbers is the 2D list: PPG, flow, peak v
   assert.equal(VESSEL_KEYS[1].v({}, { flow: 0.9 }), 0.9);
 });
 
-test('the copied files are what the 2D app has (checked when PPS_2D_REPO names a 2D checkout)', { skip: !process.env.PPS_2D_REPO || !existsSync(`${process.env.PPS_2D_REPO}/src/ui/actions.js`) }, () => {
-  execFileSync('node', ['scripts/copy-b11-stent.mjs', '--from', process.env.PPS_2D_REPO!, '--check'], { stdio: 'pipe' });
-});

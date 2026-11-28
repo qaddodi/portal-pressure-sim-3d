@@ -1,4 +1,4 @@
-// The two tester start guides (batch B15): the 2D app's PDFs with only the 3D build's words changed (scripts/copy-guides.py, scripts/guides-edits.json). Node only: the PDF text is
+// The two tester start guides (batch B15): the 2D app's PDFs with only the 3D build's words changed (tests/fixtures/guides-edits.json says which words). Node only: the PDF text is
 // checked from the bytes (the script writes its streams uncompressed), so no PDF tool is needed to run this.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,7 +30,7 @@ const read = (f: string) => {
 const words = (f: string) => [...read(f).matchAll(/\(((?:\\.|[^\\)])*)\) Tj/g)].map((m) => m[1]!.replace(/\\([()\\])/g, '$1')).join(' ').replace(/\s+/g, ' ');
 /** The guide's words say something: a check on the PDF's text, not on source. */
 const says = (w: string, re: RegExp, why: string): void => assert.ok(re.test(w), why);
-const edits = JSON.parse(readFileSync(new URL('../scripts/guides-edits.json', import.meta.url), 'utf8'));
+const edits = JSON.parse(readFileSync(new URL('./fixtures/guides-edits.json', import.meta.url), 'utf8'));
 
 test('both guides are there under the stable names the testers get as links, as PDFs of a size a phone opens', () => {
   for (const f of FILES) {

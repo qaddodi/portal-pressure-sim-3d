@@ -1,7 +1,7 @@
 // What the Tests card tells the page around it (2D main.js setPanelTab / dock.js layout and putWidth): `.app` wears `dock-open` while the card is up, `instrument-focus` while an instrument fills the screen,
 // `tests-grad` while a pane that shows the HVPG and the PPG itself is open (the play bar then does not repeat the two: styles/app-11-deck-visuals.css), and `--side-ws-w`, the width of the card on the
 // right, so a phone held sideways has its play bar end at the card (app-09-tests.css). The 2D stylesheet also asks `:has(#dock.side)` of .app; the card is not inside .app here, so .app wears
-// `dock-side` for that (dock-side.generated.css, made from those rules by scripts/copy-b11-shell.mjs).
+// `dock-side` for that (dock-side.generated.css, made from those rules by the retired copy script).
 import { useTests } from '../store.ts';
 import { useShell } from '../../shell/store.ts';
 import { useTestsRoom } from '../room.ts';

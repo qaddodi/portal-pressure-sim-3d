@@ -51,7 +51,3 @@ test('the deck steps of a flow-time slide ask the engine for its lines (one poin
   assert.ok(tips && (stepOf(tips) as { before?: unknown }).before, 'a TIPS slide opens on its state before the stent');
 });
 
-const two = pinned2D('src/ui/lapse-graph.js');
-test('the copied lapse-graph.js and slide-instrument.js are what the 2D app has at the pin (when its checkout is here)', { skip: two.skip }, () => {
-  execFileSync('node', ['scripts/copy-chart-lapse.mjs', '--from', two.repo, '--check'], { stdio: 'pipe' });
-});

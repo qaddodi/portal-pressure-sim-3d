@@ -1,6 +1,6 @@
 // The pressure profile along the circuit (2D: tool-profile.js, host 'prof'): pure layout as a function of (width, height, type size, a word's width, the numbers).
 // The layout itself (the stations, zones, name fit, value places, pills, line names, brackets' fit, red blocks) is the 2D file's own code, copied by
-// scripts/copy-chart-profile.mjs into layout.generated.js; this file types it and adds the drawing's own numbers (the smooth line, the cuts the readings
+// the retired copy script into layout.generated.js; this file types it and adds the drawing's own numbers (the smooth line, the cuts the readings
 // make in it, the gridlines, the brace, the hatching), each lifted from the 2D tool's model builder (buildModel / paintNow).
 import { measure } from '../measure.ts';
 import { NOT_MEASURABLE, hvpgNotMeasurable } from '../../../engine/hv-flag.ts';

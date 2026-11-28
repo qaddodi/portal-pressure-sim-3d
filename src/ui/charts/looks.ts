@@ -1,5 +1,5 @@
 // The 2D app's chart looks, run as the 2D app runs them. The look tables (looks2d/chart-looks/*.js: tok, mix, param, em, scale…), their resolver and the pure files the resolver needs
-// are copied whole from the 2D app by scripts/copy-chart-tokens.mjs; this file only asks them. A chart never writes a stroke width, an alpha or a type size of its own: it asks
+// are copied whole from the 2D app by the retired copy script; this file only asks them. A chart never writes a stroke width, an alpha or a type size of its own: it asks
 // `look(c, 'trial.bar', …)` and draws what comes back, so a chart can not drift from the 2D look. The colours come from the 3D look's own palette (the card the chart sits on).
 import type { ChartCtx } from './Chart.tsx';
 import { paletteOf } from './palette.ts';

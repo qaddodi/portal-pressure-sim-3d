@@ -1,4 +1,4 @@
-// The cavernoma's channels (periportal collaterals, edge C8), as the 2D figure draws them (cavernoma-strand.js, copied by scripts/copy-b3-data.mjs): each channel leaves the clotted portal trunk at
+// The cavernoma's channels (periportal collaterals, edge C8), as the 2D figure draws them (cavernoma-strand.js, copied by the retired copy script): each channel leaves the clotted portal trunk at
 // its own place, winds about it on its own side and rejoins it at its own place; the more the collaterals are recruited, the more channels grow in and the wider they are.
 import { CAV_CHANNELS, cavGrow, cavStrand, trunkFrame } from './cavernoma.copied.js';
 import type { P2 } from './coil.ts';

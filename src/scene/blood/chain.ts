@@ -1,4 +1,4 @@
-// Parcels carried through junctions: the 2D app's own stream chain (blood.js createStreamChain, copied by scripts/copy-b3-data.mjs), run on the same items stage-blood.js chainRows
+// Parcels carried through junctions: the 2D app's own stream chain (blood.js createStreamChain, copied by the retired copy script), run on the same items stage-blood.js chainRows
 // builds. A vessel whose blood comes on from another (its parent: the largest inflow at the node where its blood enters) draws the parent's heads, carried on at its own speed: the
 // shader reads a head's place as se = A + B s along the root's stream, so a head runs out of one vessel and into the next instead of fading at each end. Each link eases its
 // weight in and out, so nothing pops. One 208 x 2 float texture goes to the GPU (row 0: root + 1, A, B, weight; row 1: the weights of a link at the vessel's from and to end,

@@ -9,7 +9,6 @@ import { DopplerModel } from '../src/ui/tests/doppler/model.ts';
 import { PROBES } from '../src/ui/tests/doppler/copied/doppler-tables.copied.js';
 import { useDopplerProbe } from '../src/ui/tests/doppler/probe-state.ts';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
-import { patchVerdict } from '../scripts/doppler-verdict-patch.mjs';
 import * as PHASIC from '../src/ui/tests/doppler/phasic-cut.js';
 
 const EN = (EDGES as unknown[]).length;
@@ -83,14 +82,6 @@ test('a portal vein\'s phasicity class is the same wherever the window ends (the
   const damped = new Set<string>();
   for (let end = 6; end < 10; end += 0.2) damped.add(read('PV_TRUNK', 18, (b) => (b % 4 === 3 ? 3 : 1), end).pattern);
   assert.deepEqual([...damped], ['Monophasic'], 'and where most beats are damped, the window reads damped');
-});
-
-test('a fresh copy from 2D keeps the departures (the kept file is the patch applied, and applying it twice is refused)', () => {
-  const kept = readFileSync(new URL('../src/ui/tests/doppler/copied/doppler-reading.copied.js', import.meta.url), 'utf8');
-  assert.match(kept, /const judged = \(o, m, normal, p\)/);
-  assert.match(kept, /BEAT_PICK\.pi = windowPi\(/);
-  assert.throws(() => patchVerdict(kept), /not where the verdict departure expects it/, 'the patch finds its places once, in 2D\'s text only');
-  assert.match(readFileSync(new URL('../scripts/copy-b11-doppler.mjs', import.meta.url), 'utf8'), /patchVerdict\(body\)/);
 });
 
 test('the Pulsatility tile and the phasicity class are one number: the tile reads what the class is cut from, so near the cut they cannot disagree', () => {

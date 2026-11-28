@@ -20,7 +20,7 @@ export interface Palette {
   tones: Record<ToneKey, string>;
   /** Picked-vessel outline: white on the dark looks, the vessel's own deep colour (× 0.5) on the light ones (section 9). */
   highlight: 'deep' | 'white';
-  /** 2D's organ painter for this look (--og-*: three tones per organ, light, dark, volume shade, the gut's opacity), copied by scripts/copy-organ-tones.mjs. */
+  /** 2D's organ painter for this look (--og-*: three tones per organ, light, dark, volume shade, the gut's opacity), copied by the retired copy script. */
   organs: OrganTones2D;
   /** The organ layer's opacity on the page (2D's #organs > .organ, Soft's own) and the kidney's own. */
   organLayer: number; kidneyLayer: number;

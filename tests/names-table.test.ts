@@ -8,7 +8,7 @@ import { ZONES as PROFILE_ZONES, ZONE_SECOND } from '../src/ui/charts/profile/la
 import { RW_IDS } from '../src/decks/rw/copied/index.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
-import { causeNames, defineFirst, namesEdits, zoneEdit, leaves, wordRe } from '../scripts/names-edits.mjs';
+import { causeNames, defineFirst, leaves, wordRe } from './names-rules.mjs';
 import { loadSource } from '../src/decks/source.ts';
 
 type Deck = { id: string; slides: Record<string, unknown>[] };
@@ -22,9 +22,6 @@ test('the zone strip over the profile reads its words from the table (PRE-HEPATI
   assert.deepEqual(PROFILE_ZONES.map((z: { one: string }) => z.one), LIVER_ZONES.map((z) => z.one.toUpperCase()));
   assert.deepEqual(PROFILE_ZONES.map((z: { top: string }) => z.top), LIVER_ZONES.map((z) => z.word.toUpperCase()));
   assert.equal(ZONE_SECOND, LIVER_ZONES[0].second.toUpperCase());
-  // (a generator and the file agree: running the edit on the file changes nothing)
-  const text = readFileSync(new URL('../src/ui/charts/profile/layout.generated.js', import.meta.url), 'utf8');
-  assert.equal(zoneEdit(text), text);
 });
 
 test('one cause, one long name and one short name: no alias survives in any copied deck', () => {
@@ -33,7 +30,7 @@ test('one cause, one long name and one short name: no alias survives in any copi
   assert.equal(names.size, CAUSES.reduce((n, c) => n + new Set([c.long, c.short, ...c.aliases]).size, 0), 'a name belongs to one cause');
   for (const d of decks) {
     const copy = structuredClone(d);
-    assert.equal(causeNames(copy), 0, `${d.id}: a chip, point or row names a cause in a spelling the table does not give (npm: node scripts/apply-names.mjs)`);
+    assert.equal(causeNames(copy), 0, `${d.id}: a chip, point or row names a cause in a spelling the table does not give (npm:)`);
   }
 });
 
@@ -55,10 +52,6 @@ test('the right heart failure, SOS and the others read one way on every chip, la
   assert.ok((seen.get('rhf')?.size ?? 0) >= 2 && seen.get('sos')!.has('short:SOS') && seen.get('sos')!.has(`name:${CAUSES[3]!.long}`));
 });
 
-test('the generators agree with the copied decks: the edit is idempotent on what is written', () => {
-  for (const d of decks) { const j = JSON.stringify(d, null, 1); assert.equal(namesEdits(j), j, d.id); }
-});
-
 // A cause's abbreviation is spelled out where its talk first uses it ("Sinusoidal obstruction syndrome (SOS)"). Three talks print an abbreviation first on a chip or a table row with no sentence naming it before;
 // those are listed, and the list only shrinks (a talk that now defines it must come off).
 const KNOWN_UNPLACED = ['choose-treatment:PVT', 'lobule:PVT', 'lobule:Rt HF'];
@@ -68,7 +61,7 @@ test('a cause abbreviation is spelled out before its first use, in every talk', 
   for (const d of decks) {
     const copy = structuredClone(d);
     assert.deepEqual(defineFirst(copy).length, KNOWN_UNPLACED.filter((k) => k.startsWith(d.id + ':')).length);
-    assert.equal(JSON.stringify(copy), JSON.stringify(d), `${d.id}: an abbreviation is used before it is spelled out (node scripts/apply-names.mjs)`);
+    assert.equal(JSON.stringify(copy), JSON.stringify(d), `${d.id}: an abbreviation is used before it is spelled out`);
   }
 });
 

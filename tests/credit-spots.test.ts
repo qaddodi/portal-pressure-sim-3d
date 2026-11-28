@@ -1,4 +1,4 @@
-// The corner credit keeps clear of bars and cards as 2D's credit.js does (copied: scripts/copy-credit-spots.mjs): a bar over its corner lifts it above the bar, and it never sits on one.
+// The corner credit keeps clear of bars and cards as 2D's credit.js does (copied: the retired copy script): a bar over its corner lifts it above the bar, and it never sits on one.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
@@ -8,10 +8,6 @@ type Spot = { x: number; y: number } | null;
 const freeSpots = free2D as (fig: unknown, obs: unknown[], w: number, h: number, o: unknown) => Record<string, Spot>;
 import { readFileSync } from 'node:fs';
 
-const TWO_D = pinned2D('src/ui/credit.js');
-test('the copy is current against the 2D checkout at the pin (skipped without one)', { skip: TWO_D.skip }, () => {
-  assert.doesNotThrow(() => execFileSync('node', ['scripts/copy-credit-spots.mjs', '--from', TWO_D.repo, '--check'], { stdio: 'pipe' }));
-});
 
 const fig = { l: 0, t: 0, r: 1440, b: 900 };
 const w = 220, h = 17;

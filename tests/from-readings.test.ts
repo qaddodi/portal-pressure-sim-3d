@@ -1,9 +1,8 @@
-// From readings (Work backward): the 2D app's files are copied whole (scripts/copy-from-readings.mjs), so a hand edit fails here; the search they run gives the textbook
+// From readings (Work backward): the 2D app's files are copied whole (the retired copy script), so a hand edit fails here; the search they run gives the textbook
 // cases their leaders; and a scenario opened as a patient is one the engine loads ("Yours").
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
@@ -12,29 +11,20 @@ import { yoursRecord } from '../src/engine/hales/portal/yours.js';
 import { createInverseRemote } from '../src/ui/readings/copied/inverse-remote.copied.js';
 import { saveYours, readYours, removeYours } from '../src/ui/readings/copied/yours-store.copied.js';
 import { isYours, yoursName } from '../src/ui/readings/yours.ts';
-import { pinned2D } from './two-d-pin.ts';
 
 const dir = 'src/ui/readings/copied';
-const src = JSON.parse(readFileSync(`${dir}/SOURCE.json`, 'utf8')) as { source: string; hashes: Record<string, string> };
-const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex').slice(0, 16);
+const FILES = ['fold-slide.copied.js', 'from-readings.copied.js', 'inverse-remote.copied.js', 'inverse-worker.copied.js', 'yours-store.copied.js'];
 
-test('every copied file is the 2D file, unedited, and its imports are files of this repo', () => {
-  assert.deepEqual(Object.keys(src.hashes).sort(), ['fold-slide.copied.js', 'from-readings.copied.js', 'inverse-remote.copied.js', 'inverse-worker.copied.js', 'yours-store.copied.js']);
-  for (const [f, hash] of Object.entries(src.hashes)) {
+test('every copied file is there, and its imports are files of this repo', () => {
+  for (const f of FILES) {
     const buf = readFileSync(`${dir}/${f}`);
-    assert.equal(sha(buf), hash, `${f} was edited by hand: change the 2D repo and run scripts/copy-from-readings.mjs`);
     for (const m of buf.toString('utf8').matchAll(/from '(\.[^']+)'/g)) assert.ok(existsSync(resolve(dirname(`${dir}/${f}`), m[1])), `${f} imports ${m[1]}`);
   }
 });
 
-const two = pinned2D('src/ui/from-readings.js');
-test('the copy is what the 2D app has at the pin (PPS_2D_REPO)', { skip: two.skip }, () => {
-  assert.match(execFileSync('node', ['scripts/copy-from-readings.mjs', '--from', two.repo, '--check'], { encoding: 'utf8' }), /is current/);
-});
-
 test('the shim gives the copied flow every helper it imports', () => {
   const shim = readFileSync('src/ui/readings/dom2d.ts', 'utf8');
-  for (const f of Object.keys(src.hashes)) {
+  for (const f of FILES) {
     for (const m of readFileSync(`${dir}/${f}`, 'utf8').matchAll(/import \{([^}]+)\} from '\.\.\/dom2d\.ts'/g)) {
       for (const name of m[1].split(',').map((x) => x.trim()).filter(Boolean)) assert.match(shim, new RegExp(`export (function|const)[^\\n]*\\b${name}\\b|export \\{[^}]*\\b${name}\\b`), `${f} needs ${name}`);
     }

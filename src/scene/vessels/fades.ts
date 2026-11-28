@@ -1,4 +1,4 @@
-// How a vessel fades at a free end, as the 2D figure does it (tables copied by scripts/copy-b3-data.mjs): the veins that end in the organ they drain (the splenic hilum, the bowel, the
+// How a vessel fades at a free end, as the 2D figure does it (tables copied by the retired copy script): the veins that end in the organ they drain (the splenic hilum, the bowel, the
 // colon, the kidney) fade in from nothing over the first part of their length; the hepatic artery fades in at its start and its branches out at their ends, where they turn into
 // sinusoids; the veins that run on out of the plate fade out down it. A fading tip is solid to its end while a collateral attaches there (TIP_CONNECT).
 import { EDGES } from '../../engine/hales/portal/topology.js';

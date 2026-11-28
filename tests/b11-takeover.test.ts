@@ -41,11 +41,6 @@ test('the EUS-PPG and the PPG by IR use the 2D takeover, not a clock of their ow
   assert.match(readFileSync(new URL('../src/ui/tests/ir/IrPane.tsx', import.meta.url), 'utf8'), /<HandOver/);
 });
 
-test('the copy of monitor-takeover.js is the 2D file (when the 2D checkout is there)', () => {
-  const two = pinned2D('src/ui/monitor-takeover.js');
-  if (two.skip) return;
-  execFileSync('node', ['scripts/copy-b11-takeover.mjs', '--from', two.repo, '--check'], { stdio: 'pipe' });
-});
 
 test('the EUS monitor waits for the needle, then follows its clock: PV, the hepatic vein, the EUS-PPG', () => {
   const S = scriptOf('eus') as { clock: { total: number; now(tk: Record<string, number>): number }; marks: number[]; keys: string[] };

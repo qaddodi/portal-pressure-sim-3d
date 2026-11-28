@@ -1,3 +1,4 @@
+// (Kept as the checker behind tests/names-table.test.ts since 28 Nov 2026: it no longer rewrites the decks, the words are edited in src/decks directly.)
 // The name table (src/decks/names.ts) put into the words and the charts, by the generators, so a re-copy from 2D keeps it. Four edits, one source:
 //   causeNames(deck)   every chip, plane point, ladder and table row that names a cause of portal hypertension says the cause's long name, and its short name where it has one
 //                      (Right heart failure was also Heart, Heart failure; Sinusoidal obstruction syndrome was also Sinusoidal obstruction and Sinusoidal obstr. synd.; Clot, PVT and

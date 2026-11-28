@@ -9,14 +9,12 @@ import { reserveOf } from '../src/ui/cards/roll-reserve.ts';
 import { parseWords } from '../src/decks/rw/numbers.ts';
 import { probeCards } from '../src/scene/devices/probes/cards.ts';
 import { setKeyRoom } from '../src/scene/labels/probe-boxes.ts';
-import { TIPS_DOPPLER_REVIEW } from '../scripts/source-edits.mjs';
 
 const slide = (id: string) => (TIPS_DOPPLER.slides as readonly Record<string, any>[]).find((s) => s.id === id)!;
 const css = readFileSync(new URL('../src/ui/deck-ui.css', import.meta.url), 'utf8');
 const nums = JSON.parse(readFileSync(new URL('./fixtures/rw-numbers.json', import.meta.url), 'utf8')).decks['tips-doppler'] as Fp[];
 
-test('the review patches are all in the copied deck (a re-copy from 2D gives the same words)', () => {
-  assert.ok(TIPS_DOPPLER_REVIEW.length >= 11);
+test('the review\'s words are in the deck', () => {
   assert.match(slide('before').line, /indigo or blue on the velocity map/, 'the portal veins are not "pale": the figure draws indigo and blue');
   assert.doesNotMatch(slide('before').line, /pale/);
   assert.equal(slide('alias').lens, 'velocity', 'the aliasing slide keeps the velocity lens the slides around it teach');

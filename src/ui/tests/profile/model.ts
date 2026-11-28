@@ -2,7 +2,7 @@
 // healthy line dashed beneath it, the compared moment dotted, each station's value placed where it stands clear of the line and the dots, the LIVER band, and the HVPG and PPG
 // brackets with their pills. Where the plot is too short for its pills the brackets take rows of their own under the names ("band"), and where even that is too short the chart
 // becomes five stations in a row ("strip"), as in 2D. A pure function of the pressures and the box: the same inputs give the same frame, and the form (plot, band or strip) is a function of the box alone (formOf), so a test reads the words
-// without a browser. The stations, names, offsets and words are the 2D app's, copied by scripts/copy-b11-profile.mjs; the drawing below is charts.js drawWith/drawStrip written as
+// without a browser. The stations, names, offsets and words are the 2D app's, copied by the retired copy script; the drawing below is charts.js drawWith/drawStrip written as
 // shapes (the GPU chart's display list) instead of canvas calls.
 import type { Frame, Shape, TextShape } from '../../charts/scene.ts';
 import type { Palette } from '../../charts/palette.ts';

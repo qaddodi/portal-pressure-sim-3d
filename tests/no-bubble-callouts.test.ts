@@ -59,11 +59,9 @@ test('no file of src/ names or builds the speech-bubble primitive: no pillGlass,
   assert.ok(code.length > 200, 'the scan saw the source');
 });
 
-test('the 2D pointer and outline are not copied and the script that copied them no longer does', () => {
+test('the 2D pointer and outline are not copied', () => {
   const dir = readdirSync('src/scene/labels/cath2d');
   assert.deepEqual(dir.filter((f) => /callout/.test(f)), []);
-  const script = readFileSync('scripts/copy-label-names.mjs', 'utf8');
-  assert.doesNotMatch(script.replace(/^\s*\/\/.*$/gm, ''), /callout-ptr|callout-outline|OUTLINE_FILE/);
 });
 
 test('the label solver has no callout mode and no tail: nothing can ask it for a pointer', () => {

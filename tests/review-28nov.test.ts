@@ -123,20 +123,3 @@ test('the owner\'s rulings of 28 Nov are in the words', async () => {
   // 10: primary SBP prophylaxis
   assert.match(await text('tipping'), /Child–Pugh ≥9\*\* and \*\*bilirubin ≥3 mg\/dL/);
 });
-
-test('every patch of the review landed in its deck (the apply script skips a patch whose text moved, so this is the check)', async () => {
-  const { REVIEW_28NOV } = await import('../scripts/review-28nov-edits.mjs') as { REVIEW_28NOV: { deck: string; at: string; from?: string; to?: string; set?: unknown; moveAfter?: string }[] };
-  const esc = (t: string) => JSON.stringify(t).slice(1, -1);
-  const decks = new Map<string, { text: string; json: Record<string, unknown> }>();
-  const step = (node: unknown, key: string): string | number => (Array.isArray(node) ? (/^\d+$/.test(key) ? +key : node.findIndex((x) => x && (x as { id?: string }).id === key)) : key);
-  for (const p of REVIEW_28NOV) {
-    if (!decks.has(p.deck)) { const j = await loadSource(p.deck, false); decks.set(p.deck, { text: JSON.stringify(j), json: j as unknown as Record<string, unknown> }); }
-    const d = decks.get(p.deck)!;
-    if (p.from !== undefined) { assert.ok(d.text.includes(esc(p.to!)), `${p.deck} ${p.at}: the new text is in the deck`); continue; }
-    let node: unknown = d.json;
-    const keys = p.at.split('.');
-    for (const k of keys.slice(0, -1)) node = (node as Record<string | number, unknown>)[step(node, k)];
-    if (p.moveAfter) { const arr = node as { id?: string }[]; const i = arr.findIndex((x) => x.id === keys.at(-1)), j = arr.findIndex((x) => x.id === p.moveAfter!.split('.').at(-1)); assert.equal(i, j + 1, `${p.deck} ${p.at} stands after ${p.moveAfter}`); continue; }
-    assert.deepEqual((node as Record<string | number, unknown>)[step(node, keys.at(-1)!)], p.set, `${p.deck} ${p.at}`);
-  }
-});

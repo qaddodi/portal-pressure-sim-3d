@@ -154,7 +154,3 @@ test('the wedge colour is drawn for the callout\'s ring, its words and the stati
   assert.match(cap, /restyle\(e\.root, \(\) => writeTone/, 'and crosses over to it');
 });
 
-test('the callout comes from a source patch, so a re-copy from 2D keeps it', () => {
-  const src = readFileSync(new URL('../scripts/source-edits.mjs', import.meta.url), 'utf8');
-  assert.match(src, /slides\.wedge-sinusoid\.callout/);
-});

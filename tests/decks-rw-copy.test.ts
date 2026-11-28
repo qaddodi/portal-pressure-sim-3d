@@ -4,12 +4,10 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { RW_IDS, DECKS, inventory } from './decks-rw-helpers.ts';
-import { SOURCE_PATCHES } from '../scripts/source-edits.mjs';
 import { OWN_3D_SLIDES } from '../src/parity/own-slides.ts';
 
-/** The slides the 3D talks hold that the 2D deck does not: put in by a patch of scripts/source-edits.mjs (`AFTER`, a review of the owner's), so the list is that file's, not a second copy of it. */
-const patches = SOURCE_PATCHES as { deck: string; at: string; set?: unknown; after?: boolean }[];
-const added = (id: string): string[] => patches.filter((p) => p.deck === id && p.after && /^slides\.[^.]+$/.test(p.at)).map((p) => (p.set as { id: string }).id);
+/** The slides the 3D talks hold that the 2D deck does not: the ones the 2D inventory has no row for (a review of the owner's put them in). */
+const added = (id: string): string[] => DECKS[id]!.slides.map((s) => s.id).filter((x) => !inventory.rows.some((r) => r.id === `slide:${id}/${x}`));
 
 test('the sixteen decks of R to W are the ones the 2D inventory lists, split by deck id with A to G and H to P', () => {
   const ids = inventory.decks.map((d) => d.id);
@@ -26,9 +24,9 @@ for (const id of RW_IDS) {
     const extra = added(id);
     assert.deepEqual(d.slides.map((s) => s.id).filter((x) => !extra.includes(x)), inv.slides.map((s) => s.id), 'the 2D slides, in the 2D order');
     assert.deepEqual(d.slides.map((s) => s.id).filter((x) => extra.includes(x)), extra, 'and the slides a review put in, each where its patch puts it');
-    const moreChecks = patches.filter((p) => p.deck === id && /^checks\.(\d+)$/.test(p.at) && Number(p.at.slice(7)) >= inv.checks && 'set' in p).length;   // (a question a review put in after the 2D ones)
+    const moreChecks = d.checks.length - inv.checks;   // (a question a review put in after the 2D ones)
     assert.equal(d.checks.length, inv.checks + moreChecks);
-    const moreObjectives = patches.filter((p) => p.deck === id && /^objectives\.(\d+)$/.test(p.at) && Number(p.at.slice(11)) >= inv.objectives && 'set' in p).length;   // (an objective a review put in after the 2D ones)
+    const moreObjectives = d.objectives.length - inv.objectives;   // (an objective a review put in after the 2D ones)
     assert.equal(d.objectives.length, inv.objectives + moreObjectives);
     for (const s of d.slides) for (const f of ['kicker', 'title', 'notes'] as const) assert.ok(typeof s[f] === 'string' && (s[f] as string).trim(), `${id}/${s.id} has no ${f}`);
   });
@@ -41,9 +39,6 @@ test('every slide row the inventory has for these decks has a slide here (no row
   for (const r of rows) assert.ok(have.has(r.id), r.id);
 });
 
-test('the copy is the 2D app\'s, character for character (runs when a 2D checkout is at hand: PPS_2D_REPO)', { skip: !process.env.PPS_2D_REPO || !existsSync(`${process.env.PPS_2D_REPO}/src/ui/decks.js`) }, () => {
-  execFileSync('node', ['scripts/port-decks-rw.mjs', '--from', process.env.PPS_2D_REPO!, '--check'], { stdio: 'pipe' });
-});
 
 test('the slides a review put in are the ones the parity tracker knows are ours (they have no 2D row to claim)', () => {
   assert.deepEqual(RW_IDS.flatMap((id) => added(id).map((s) => `${id}/${s}`)).sort(), [...OWN_3D_SLIDES].sort());

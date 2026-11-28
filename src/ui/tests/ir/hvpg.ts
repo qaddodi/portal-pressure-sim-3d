@@ -1,4 +1,4 @@
-// The HVPG catheter's pure parts, typed (copied from the 2D app's hvpg-proc.js by scripts/copy-b11-ir.mjs): its words, its steps, its abort clock, the band words and the monitor's script.
+// The HVPG catheter's pure parts, typed (copied from the 2D app's hvpg-proc.js by the retired copy script): its words, its steps, its abort clock, the band words and the monitor's script.
 import type { Frame } from '../../charts/scene.ts';
 import { FrameCtx } from './ctx-frame.ts';
 import * as C from './copied/hvpg-script.copied.js';

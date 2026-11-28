@@ -5,7 +5,7 @@
 //                  Wired = the chart is mounted by the presenter's data card (decks/charts.ts CHART_TOOLS / CHART_VISUALS, ui/talk/ToolCard.tsx).
 //   tool:<kind>    the registry has the kind done; wired = the presenter mounts it (CHART_TOOLS). The Tests instruments (doppler, trace, vitals, hvpg, reading, fibroscan, scope, abdomen, wall) are
 //                  batch B11's rows, not claimed here.
-//   card:<id>      the 2D gallery's specimen (ui/charts/gallery/catalog.generated.ts, copied by scripts/copy-chart-catalog.mjs): a slide as a 2D deck writes it. Present = its chart is done (or its
+//   card:<id>      the 2D gallery's specimen (ui/charts/gallery/catalog.generated.ts, copied by the retired copy script): a slide as a 2D deck writes it. Present = its chart is done (or its
 //                  tiles are all readings the app knows); wired = the presenter mounts that chart, the chart reads every option the specimen sets, and every other feature the slide needs has
 //                  landed (the rw hook table, the same the deck rows use: a specimen on the Circuit view waits for the Circuit view).
 // Built after the first round (the rows themselves were claimed already; what they say is now true): the data card's heading (ui/talk/tool-title.ts, drawn by ui/cards/TilesCard.tsx TilesHead for every

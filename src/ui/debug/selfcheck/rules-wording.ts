@@ -1,4 +1,4 @@
-// Words follow US and Baveno VIII usage (the 2D app's wording rules over the words on the screen). The 3D app's words come from the 2D decks (scripts/copy-decks.mjs), so
+// Words follow US and Baveno VIII usage (the 2D app's wording rules over the words on the screen). The 3D app's words come from the 2D decks (the retired copy script), so
 // the same word lists judge both; here they judge the text the cards on the screen hold. Pure over the report's cards part.
 import { registerRule } from '../core/rules.copied.js';
 

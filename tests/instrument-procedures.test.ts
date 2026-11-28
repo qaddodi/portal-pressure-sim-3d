@@ -5,7 +5,6 @@ import { INSTRUMENT_KINDS, INSTRUMENT_SPECS } from '../src/scene/procedures/inst
 import { PROCEDURE_PLAYS } from '../src/scene/procedures/plays.ts';
 import { legsOf, procPlanOf, specFor, stepsOfPlan, stopOf } from '../src/ui/deck/procs-plan.ts';
 import { procFrame, specOf, stepAt, stepMarks, GRAFTS } from '../src/scene/procedures/copied/proc-anim.js';
-import { PROCEDURE_SLIDES } from '../scripts/instrument-edits.mjs';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
@@ -13,6 +12,15 @@ import { markCards } from '../src/scene/labels/proc-marks.ts';
 import { featureOf } from '../src/decks/hp/hooks.ts';
 import { PROCEDURES } from '../src/scene/procedures/copied/procedure-names.js';
 import { loadSource } from '../src/decks/source.ts';
+
+/** The slides that play each instrument procedure (the 3D app's additions to the 2D deck, R4). */
+const PROCEDURE_SLIDES: Record<string, string> = {
+  'variceal-bleed/band': 'evl', 'next-bleed/bands': 'evl', 'ten-years/bands': 'evl',
+  'variceal-bleed/bridge': 'tamponade',
+  'tips-complete/dips': 'dips',
+  'shunts/dsrs': 'dsrs',
+  'ascites/lvp': 'paracentesis', 'kidney/tap': 'paracentesis', 'albumin/tap': 'paracentesis',
+};
 
 // R4 (22 Nov 2026): the five Treat orders that had no slide procedure (EVL, balloon tamponade, DIPS, DSRS, paracentesis) play from the slides that show their result.
 const NAMES: Record<string, string> = { evl: 'band', tamponade: 'balloon', dips: 'dips', dsrs: 'dsrs', paracentesis: 'paracentesis' };

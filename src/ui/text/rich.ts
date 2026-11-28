@@ -2,7 +2,7 @@
 // terms point at (or that names a station of the figure) in that station's colour, the slide's own key words in bold, the first mention of a
 // term students meet for the first time in bold (three at most a line), and the view a line names ("colored by origin") in that view's colour.
 // Pure: the card (cards/Line.tsx) turns the nodes into elements; tests/line-rich.test.ts judges them here. The tables are copied from 2D
-// (scripts/copy-line-words.mjs, scene/labels/figure2d.copied.ts), never retyped.
+// (the retired copy script, scene/labels/figure2d.copied.ts), never retyped.
 import { TARGETS_FIG, VAL_TONE_2D } from '../../scene/labels/figure2d.copied.ts';
 import { labelTone } from './series-tone.ts';
 import { TERMS_2D, KEYWORDS_2D, AUTO_TERMS_2D, BY_RATE_2D, LENS_WORDS_2D, LENS_TONE_2D, DISEASES_2D } from './words2d.copied.ts';

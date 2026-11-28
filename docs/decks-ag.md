@@ -8,9 +8,9 @@ doppler, encephalopathy, endoscopy, gastric-varices, gradients): 167 slides. H t
 
 | What | Where | How it is made |
 |---|---|---|
-| The decks, every slide field | `src/decks/ag/<id>.copied.ts` | `node scripts/copy-decks-ag.mjs --from <2D checkout>` (never typed; `--check` compares) |
-| The 2D camera regions | `src/decks/ag/regions.generated.ts` | the same script |
-| The engine's numbers per slide, and every `{brace}` value as 2D prints it | `tests/fixtures/deck-numbers-ag.json` | the same script (2D `tests/deck-states.js`, `valueText`) |
+| The decks, every slide field | `src/decks/ag/<id>.copied.ts` | edited directly (the 3D files are the source since 28 Nov 2026) |
+| The 2D camera regions | `src/decks/ag/regions.generated.ts` | kept here |
+| The engine's numbers per slide, and every `{brace}` value as 2D prints it | `tests/fixtures/deck-numbers-ag.json` | recorded once from the 2D app; frozen |
 | A slide's camera | `src/decks/ag/shots.ts` | derived: the 2D `cam` to a box to a Shot by `scene/frame2d.ts`; lobule cams are the lobule batch's; Circuit slides carry the circuit box (B7) |
 | What a slide needs, and who owns each need | `src/decks/hp/hooks.ts` | one readiness table for every deck (`readiness(slide)`); see `docs/deck-authoring.md` |
 | The model chain (what the engine host's `sequence` plays) | `src/decks/hp/numbers.ts` (`chainOf`) | the 2D presenter's rule, one copy for every deck |
@@ -23,4 +23,4 @@ doppler, encephalopathy, endoscopy, gastric-varices, gradients): 167 slides. H t
 
 **Checks.** `node --test tests/decks-ag.test.ts` (6 s): ids and order equal the 2D inventory, one test per slide (needs known, owned, equal to the golden list, no field of
 a 2D slide dropped), the words equal 2D when a 2D checkout is beside this one, every `{number}` equals the 2D print, and the first model step of five decks replays to the
-fixture's digits. The whole 14-deck replay is slow (about 90 s); run it on the Mac: `node scripts/copy-decks-ag.mjs --from <2D> --check`.
+fixture's digits. The whole 14-deck replay is slow (about 90 s).

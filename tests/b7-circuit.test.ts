@@ -21,13 +21,8 @@ import { VESSEL_VS } from '../src/scene/vessels/shaders.ts';
 import { circuitBounds, circuitShot } from '../src/scene/circuit/shots.ts';
 import { claims as b1 } from '../src/parity/b1.ts';
 
-// ── the copied 2D data ──
-const repo = process.env.PPS_2D_REPO;
-test('the copied circuit data is current (needs PPS_2D_REPO)', { skip: !repo }, () => {
-  execFileSync('node', ['scripts/copy-b7-data.mjs', '--from', repo!, '--check'], { stdio: 'pipe' });
-});
-test('the copied circuit data says it is generated, and has the 2D numbers the morph is judged by', () => {
-  assert.match(readFileSync('src/scene/circuit/data.copied.ts', 'utf8').slice(0, 500), /copy-b7-data|generated|do not edit/i);
+test('the copied circuit data says where it came from, and has the 2D numbers the morph is judged by', () => {
+  assert.match(readFileSync('src/scene/circuit/data.copied.ts', 'utf8').slice(0, 500), /Copied from the 2D app/);
   assert.equal(VIEW_CHANGE_MS, 1300); assert.equal(TURN_MS, 480); assert.equal(PEEL_DL, 0.4);
   assert.equal(Object.keys(MAP_LOOKS).length >= 4, true);
 });

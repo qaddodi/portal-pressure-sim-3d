@@ -4,7 +4,6 @@ import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
 import { HVPG_COPIED } from '../src/decks/hvpg.copied.ts';
-import { SOURCE_PATCHES } from '../scripts/source-edits.mjs';
 import { loadSource } from '../src/decks/source.ts';
 
 // Project rule: Baveno VIII is the only guideline the talks name on screen. Where it is silent (doses, red wale signs, recanalization rates), the claim stays and its
@@ -66,11 +65,6 @@ test('preemptive TIPS HVPG threshold is written >20 mmHg in the teaching decks (
   }
   const t = JSON.stringify(DECKS.find((d) => d.id === 'choose-treatment')!.deck);
   assert.match(t, /an HVPG >20 mmHg/);
-});
-
-test('every source patch names a talk that exists', () => {
-  const ids = new Set(DECKS.map((d) => d.id));
-  for (const p of SOURCE_PATCHES) assert.ok(ids.has(p.deck), `${p.deck} ${p.at}`);
 });
 
 // The same rule for the app's own words: About, the menu's thresholds line, the tile help, the chart gallery and the flowcharts. About's reference list keeps its

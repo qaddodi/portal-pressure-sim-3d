@@ -138,10 +138,6 @@ test('the plot keeps its height when the key needs a row: more rows only come fr
   assert.ok(G.keyH >= 1.5 * c.type.sm);
 });
 
-const two = pinned2D('src/ui/tool-curve.js');
-test('the copied 2D code is what the 2D app has at the pin (when its checkout is here)', { skip: two.skip }, () => {
-  execFileSync('node', ['scripts/copy-chart-curve.mjs', '--from', two.repo, '--check'], { stdio: 'pipe' });
-});
 
 test('the sweep is asked of the worker as the presenter asks it: the steps, from the slide\'s own state, then the dots made from a preset on fresh models', async () => {
   const calls: { steps: Any[]; from: unknown }[] = [];

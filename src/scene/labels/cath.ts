@@ -4,7 +4,7 @@
 // glass and no pointer: 2D's speech-bubble outline is not copied here at all (Mohammad, 22 and 23 Nov).
 //
 // Nothing here is a number of this file's own. The sizes, gaps, bracket, leader, delays and curves are LABEL_STYLE (names.copied.ts, read from the 2D source by
-// scripts/copy-label-names.mjs); the places of the readings are the 2D app's own code, copied whole (cath2d/*.copied.js). What is written here is the sums that
+// the retired copy script); the places of the readings are the 2D app's own code, copied whole (cath2d/*.copied.js). What is written here is the sums that
 // join them to a screen of the 3D figure: how big a tag is (worked out from the text's width, so node can judge it), where the stack's rows stand, and the leaders'
 // paths. Pure: no DOM, no three.js.
 import { LS, fontPx, rolePx, type Vp } from './type.ts';

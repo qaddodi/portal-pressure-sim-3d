@@ -102,8 +102,3 @@ test('the tiles card leaves out what the slide\'s own chart shows (2D ownKeys): 
   assert.deepEqual(tileRows(spec, { pvFlow: 1, lsm: 9 }, null, keysFor(spec, true)).map((r) => r.key), ['pvFlow', 'lsm']);
 });
 
-const two = pinned2D('src/ui/tool-menu.js');
-test('the copied 2D menu and gallery catalog are what the 2D app has at the pin (when its checkout is here)', { skip: two.skip }, () => {
-  execFileSync('node', ['scripts/copy-chart-menu.mjs', '--from', two.repo, '--check'], { stdio: 'pipe' });
-  execFileSync('node', ['scripts/copy-chart-catalog.mjs', '--from', two.repo, '--check'], { stdio: 'pipe' });
-});

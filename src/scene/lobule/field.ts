@@ -1,5 +1,5 @@
 // The neighbouring lobules, out of focus as 2D shows them (lobule-zoom-field.js, field-gl.js, tile-gl.js; atlas-look-plan.md §5.2). 2D's own field tile
-// (drawTile, copied by scripts/copy-lobule.mjs: a repeat two lobules wide and two high, each lobule warmer toward its central vein, faint sinusoids,
+// (drawTile, copied by the retired copy script: a repeat two lobules wide and two high, each lobule warmer toward its central vein, faint sinusoids,
 // soft septa, a triad at each corner) is painted once per look and tissue state, blurred as 2D's quiet copy is (blurWrapped, its Gaussian of
 // neighbourBlur(R)), and repeated on one flat plane under the lobule. A shader then does what 2D's field pass does at rest in the lobule view:
 // drains it (saturation 0.45), lays the page's colour over it (0.42, then NEIGHBOUR_FLAT), fades it into the page from 1.1 R of the lobule in focus

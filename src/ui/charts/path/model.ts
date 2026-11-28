@@ -1,7 +1,7 @@
 // The guideline path card as data: where every node, connector, word and rule of a flowchart (or of its small map, a score card, a grid, a ladder) stands in a box of a
 // given width. Lifted from the 2D app's tool-path.js (its pure half: slots, treeBoxes, treePlace, mapPlace, flow, nodeParas, treeLeadExtra, mapBodyOf and layout, line for line)
 // and text-gl.js layoutParagraph (the line breaking), with the page, the SVG model and the scaling-to-fit taken out. The algorithms themselves (path-data.generated.js,
-// algos/*.generated.js) and the score card, grid and ladder layouts (path-cards.generated.js) are copied from 2D by scripts/copy-chart-path.mjs.
+// algos/*.generated.js) and the score card, grid and ladder layouts (path-cards.generated.js) are copied from 2D by the retired copy script.
 // Pure functions of (width, phone, patient): a unit test lays any of them out without a page.
 import { measure } from '../measure.ts';
 import { PATHS, mapWordsOf, knownOf, OUTCOMES, WORST, isLive, litOf, outcomeOf, readingFor, chipsOf, patientFor } from './path-data.generated.js';

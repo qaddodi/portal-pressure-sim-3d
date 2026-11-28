@@ -10,7 +10,7 @@ room, and how to write your own.
 ## The one path
 
 ```
-a deck's source          2D copy (src/decks/*/…copied.ts, never edited by hand)
+a deck's source          the 3D file (src/decks/*/…copied.ts: edit it directly)
       │                  or your own script / imported deck file
       ▼
 loadSource(id)           src/decks/source.ts     the only place that reads a deck's loader
@@ -39,7 +39,7 @@ looks a deck or slide up by name.
 
 ## What the 3D app adds (the overlay)
 
-A built-in deck is copied word for word from the 2D app and never edited, so the 3D app's additions live in `src/decks/overlay.ts`, keyed by `"deck/slide"`, and arrive on the slide as
+A built-in deck's words live in its own 3D file (`src/decks/*/…copied.ts`; the name is from when they were copied from the 2D app, and they are edited here now). The 3D app's additions live in `src/decks/overlay.ts`, keyed by `"deck/slide"`, and arrive on the slide as
 ordinary fields:
 
 | Field | What it does |
@@ -111,22 +111,17 @@ holds all of this over the 42 decks and checks that the parity rows say the same
 | a 3D addition to one built-in slide | one line in a table in `overlay.ts` | `deck-overlay` |
 | a template | one entry in `TEMPLATES` | `deck-templates` |
 | a way of asking | one `commit` kind | `deck-interact` |
-| a deck from the 2D app | run its copy script (below); it is a source like the others | `decks-all-play` |
+| a deck's words | edit its file in `src/decks/` | `decks-all-play`, `guideline-names`, `notes-live-numbers` |
 
-## Copying decks from the 2D app
+## The words are the 3D files' own
 
-Never edit a `*.copied.ts` file. Re-copy from a 2D checkout and commit the difference:
+Since 28 Nov 2026 the 2D app is no longer the master copy of a talk's words: the `*.copied.ts` files in `src/decks/` are the source. To change a slide's words, edit its file (title, line, notes, ask, checks, objectives) in a plain commit. Nothing regenerates them, no hash guards them, and no re-copy can undo the edit.
+See also `docs/retired-copy-scripts.md`. The copy scripts (`copy-*`, `port-decks-*`), the patch tables (`source-edits`, `baveno-edits`, the 28 Nov review edits) and the `apply-*` scripts are retired. The patches were already in the files when this changed, and `npm run export:lectures -- all --notes` printed the same words before and after.
 
-```
-node scripts/copy-decks-ag.mjs --from <2D checkout>        # A to G   (add --check to compare only)
-node scripts/port-decks-hp.mjs --from <2D checkout>        # H to P
-node scripts/port-decks-rw.mjs --from <2D checkout>        # R to W
-```
+The HVPG deck's words are in the one copy every deck reads (`src/decks/hp/data/hvpg.copied.ts`); `src/decks/hvpg.copied.ts` holds the first four slides' camera plates and ladder rows (`tests/hvpg-one-words.test.ts`).
+The 2D numbers recorded in `tests/fixtures/` are frozen references for the engine tests; they are not regenerated from the 2D app.
 
-The HVPG deck is copied by the H to P script into the one copy every deck reads. `node scripts/copy-decks.mjs --from <2D checkout>` still writes `src/decks/hvpg.copied.ts` for the first four
-slides' camera plates and ladder rows, but their words are taken from the one copy (`tests/hvpg-one-words.test.ts`), so a review's edit to the words only ever needs to go in one place.
-
-After a deck changes, rebake its charts: `node scripts/bake-charts.mjs` (`--check` says which are stale).
+After a deck's words or numbers change, rebake its charts: `node scripts/bake-charts.mjs` (`--check` says which are stale). To read a talk as a person does, `npm run export:lectures -- <decks|all> --notes`.
 
 ## Checks to run
 

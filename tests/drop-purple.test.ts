@@ -25,8 +25,3 @@ test('the legend bar and its words say purple, and the menu swatch is the same f
   assert.equal(lensSwatch('drop', 'light'), `linear-gradient(90deg, ${lg.bar.stops.map(([c, p]) => `${c} ${p}%`).join(', ')})`, 'the menu swatch is the key');
 });
 
-test('the generator carries the departure, so a re-copy from 2D keeps it', () => {
-  const g = readFileSync(new URL('../scripts/copy-b3-data.mjs', import.meta.url), 'utf8');
-  assert.match(g, /DROP_PURPLE/);
-  assert.match(g, /drop: DROP_PURPLE\[/);
-});

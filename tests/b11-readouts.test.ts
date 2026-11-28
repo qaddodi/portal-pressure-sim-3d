@@ -183,12 +183,6 @@ test('the Readouts pane holds the From-readings door and opens the shared flow',
   for (const w of ['Have a patient’s numbers?', 'Work backward from readings', 'rp-fr', 'rp-fr-btn', 'rp-fr-ic', "../readings/FromReadings.tsx"]) assert.ok(pane.includes(w), w);
 });
 
-test('the copy script is current against the 2D checkout, where there is one', () => {
-  const two = pinned2D('src/ui/display-state.js');
-  if (two.skip) return;
-  const r = spawnSync('node', ['scripts/copy-b11-readouts.mjs', '--from', two.repo, '--check'], { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8' });
-  assert.equal(r.status, 0, r.stdout + r.stderr);
-});
 
 test('the pane draws numbers by the roll and the shown state, not by its own per-frame writes: no raw frame requests, the bar by transform', () => {
   for (const f of ['ReadoutsPane.tsx', 'readouts/live.ts', 'readouts/runtime.ts', 'readouts/odo.ts']) {

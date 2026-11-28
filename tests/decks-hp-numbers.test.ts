@@ -1,6 +1,6 @@
 // Batch B13b: the numbers on the slides are the 2D app's. The copied decks' steps are replayed through the 3D app's pinned engine (the same
 // 'sequence' the 2D presenter runs) and every reading is compared with what the 2D engine gave for the same slide (tests/fixtures/decks-hp-numbers.json,
-// from `node scripts/port-decks-hp.mjs --from <2D> --numbers`), and every {token} of every line must print as the 2D card prints it.
+// from `node the retired copy script --from <2D> --numbers`), and every {token} of every line must print as the 2D card prints it.
 // Fast by default: one whole deck and the first slide of two others (a few seconds). DECKS_HP_FULL=1 replays all 138 slides (about a minute: for the Mac).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

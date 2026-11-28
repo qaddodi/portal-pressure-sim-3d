@@ -43,12 +43,3 @@ test('every chart or instrument a copied deck uses has a title, and every title 
   for (const k of [...Object.keys(TITLE), ...EXT_TITLE_KINDS]) assert.equal(typeof toolTitle({ kind: k }, {}), 'string', k);
 });
 
-const two = pinned2D('src/ui/ext-charts.js');
-test('the heading words are the 2D files\' own (when the 2D checkout at the pin is here)', { skip: two.skip }, () => {
-  execFileSync('node', ['scripts/copy-tool-titles.mjs', '--from', two.repo, '--check'], { stdio: 'pipe' });
-  const ext = ['ext-charts', 'ext-teaching', 'ext-model', 'ext-instruments', 'ext-stent', 'ext-panels'].map((f) => readFileSync(`${two.repo}/src/ui/${f}.js`, 'utf8')).join('\n');
-  const mine = readFileSync('src/ui/talk/tool-title.ts', 'utf8');
-  // every quoted word the ext titles use here is in the 2D files
-  for (const m of mine.matchAll(/(?:title|short): \([^)]*\) => (?:[^'`\n]*)['`]([^'`$]+)['`]/g)) assert.ok(ext.includes(m[1]!), `not in the 2D files: ${m[1]}`);
-  for (const k of EXT_TITLE_KINDS) assert.ok(new RegExp(`\\b${k}: \\{\\s*make`).test(ext), `2D has no registered tool "${k}"`);
-});

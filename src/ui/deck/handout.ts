@@ -1,7 +1,7 @@
 // Speaker notes as a printed handout, as the 2D app's handout.js lays it out: the title, objectives and outline up front, then one block per slide (its kicker, title,
 // the line with the numbers the model gives at that slide, the equation, the notes and the question for the room), and the quick check's questions with their answers.
 // Each slide's block opens with its picture, the slide as the audience saw it (the figure with its data card, or the slide's table or chart), beside the words: 2D handout.js `fig`.
-// The pictures are files, one per slide (public/brand/handout/<deck>/<slide id>.webp, listed in handout-figures.generated.ts; scripts/copy-handout.mjs), fetched by the notes' own
+// The pictures are files, one per slide (public/brand/handout/<deck>/<slide id>.webp, listed in handout-figures.generated.ts; the retired copy script), fetched by the notes' own
 // page when it is opened: nothing is drawn or read back from the figure to print, and the app's first load never carries them. A slide with no picture prints its words alone.
 // Black on white in any look; opened as its own page to print or keep on a phone. How it works, and how the pictures are replaced: docs/handouts.md.
 import type { Deck, Slide } from '../../decks/schema.ts';

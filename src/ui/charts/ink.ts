@@ -1,4 +1,4 @@
-// Where a word's ink is, not its line box (the 2D app's glyph-measure.js inkBox, from the glyph atlas's own record of each glyph's pixels, copied by scripts/copy-chart-ink.mjs):
+// Where a word's ink is, not its line box (the 2D app's glyph-measure.js inkBox, from the glyph atlas's own record of each glyph's pixels, copied by the retired copy script):
 // the layout of a picture that names its parts (the varix cross-section's σ, r, w, lumen and muscle) keeps a name's ink clear of the lines and rings round it, so it needs the
 // ink. No canvas is drawn and read back. The word is set centred on the anchor with the middle baseline, as the text layer sets it (text-layer.ts: the anchor is the middle of a
 // line box whose height is the font size, so the baseline stands BASELINE_EM − 0.5 of the size below it).

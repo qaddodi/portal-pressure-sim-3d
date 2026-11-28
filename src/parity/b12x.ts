@@ -1,5 +1,5 @@
 // B12x (the 2D gallery's sheets, toasts, teaching-card variants and visuals): the `card:sheet/*`, `card:teaching/*` and `card:visual/*` rows the other claim files leave. The specimens are copied
-// from the 2D app (scripts/copy-card-catalog.mjs -> ui/cards/gallery/catalog.generated.ts: a slide as a 2D deck writes it, or the sheet the gallery opens), so a row is claimed only while the 3D
+// from the 2D app (the retired copy script -> ui/cards/gallery/catalog.generated.ts: a slide as a 2D deck writes it, or the sheet the gallery opens), so a row is claimed only while the 3D
 // app can do what that exact specimen asks, never from a typed list of ids. A row some other claim file already has (b12.ts: `card:sheet/menu-present`, `card:visual/table`) is left to it.
 //
 //   teaching/*, visual/*   the specimen goes through the same path a deck's slide does: hp/deck.ts slideOf (the Slide the cards draw), hp/fields.ts unclassified (every field the slide has is one the

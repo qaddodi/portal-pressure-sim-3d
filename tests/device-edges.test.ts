@@ -37,7 +37,6 @@ test('the device table carries 2D\'s scope, port and Doppler head tokens for eve
   assert.deepEqual([dark.scopeEdge, dark.dopHeadRim, dark.dopHeadInk, dark.dopFace, dark.dopGlow], ['#C9CED6', '#FFFFFF', '#000000', '#F1ECE2', '#F4F6FF']);
   for (const id of LOOK_IDS) assert.equal(DEVICE_TOKENS[id].scope, '#2B2E33', `${id}: the scope is black polymer on every look`);
   const two = pinned2D('src/ui/theme-tokens.js');
-  if (!two.skip) execFileSync('node', ['scripts/copy-b5-data.mjs', '--from', two.repo, '--check'], { stdio: 'pipe' });
 });
 
 test('the edge rules: none draws nothing, the needle is the catheter\'s dark edge at 0.8, the scope\'s hairline is its edge moved 55 % to the body at 0.26', () => {

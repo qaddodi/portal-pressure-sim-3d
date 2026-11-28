@@ -57,9 +57,6 @@ test('Baveno VIII only: no algorithm or reading names Baveno VII, and the source
   }
 });
 
-test('the copied files equal the 2D app\'s (when its checkout is there)', { skip: TWO.skip }, () => {
-  execFileSync('node', ['scripts/copy-chart-path.mjs', '--from', TWO.repo, '--check'], { stdio: 'pipe' });
-});
 
 test('the tree: leaves take slots, the boxes tile the width, a connector goes down, along and down', () => {
   const tree = (PATHS['first-visit' as keyof typeof PATHS] as any).tree;

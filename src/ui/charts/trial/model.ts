@@ -1,5 +1,5 @@
 // The trial card as data (ported from the 2D app's tool-trial.js): one landmark trial, laid out at a width and a base type size. Pure: the same trial,
-// width, size and fit always give the same drawing. The trial records and the fit rules are copied from the 2D app by scripts/copy-chart-tokens.mjs.
+// width, size and fit always give the same drawing. The trial records and the fit rules are copied from the 2D app by the retired copy script.
 import { TRIALS, type Trial, type TrialArm } from './trials.generated.ts';
 import { fitsWords, groupOf, lcFirst, possiblyWords } from './trial-fit.generated.js';
 import type { Measure } from '../flows/layout.ts';

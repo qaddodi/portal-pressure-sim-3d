@@ -1,6 +1,6 @@
 // What 2D draws on its organs that the pillows do not: the small bowel's loops (rims, edges, walls, shade and light), the colon's haustra, bands and rim shade, the
 // organs' surface lines (the stomach's rugae, the spleen's, kidney's and heart's hairlines) and the esophagus (its own tone, its top fade and the seam where its tone gives
-// way to the stomach's: stage.js esoFadeG, seamFG). The art is 2D's own paths (public/anatomy/organ-art.json, scripts/copy-organ-art.mjs), painted once per look into a small
+// way to the stomach's: stage.js esoFadeG, seamFG). The art is 2D's own paths (public/anatomy/organ-art.json, the retired copy script), painted once per look into a small
 // texture per organ (organ-art-paint.ts) and laid on the pillow by its position in the 2D frame, so it is cut to the pillow's outline, sits under the organ's ink and the
 // other organs hide it as they hide the fill. The organ painter (organ-shader.ts) is not edited: the patch below wraps its `main`, so a change there merges clean.
 import { type BufferGeometry, CanvasTexture, DataTexture, Float32BufferAttribute, LinearMipmapLinearFilter, type ShaderMaterial, type Texture, Vector2, Vector3, Vector4 } from 'three';
