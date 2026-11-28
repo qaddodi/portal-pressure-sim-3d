@@ -32,7 +32,9 @@ test('pictures beside the readings (height does not follow the size) are left al
 });
 test('every pane of the slide instrument path is drawn from the fitted size', () => {
   const src = readFileSync(new URL('../src/ui/talk/ToolCardBody.tsx', import.meta.url), 'utf8');
-  assert.match(src, /const plot = useRoomFit\(host, room, asked\)/);
+  // (the scope alone is one size from the screen, card-size.ts scopeSide; every other pane is fitted)
+  assert.match(src, /const fitted = useRoomFit\(host, kind === 'scope' \? 0 : room, asked\)/);
+  assert.match(src, /const plot = kind === 'scope' \? scopeSide\(w, vh\) : fitted/);
   const row = src.split('\n').find((l) => l.includes("kind === 'doppler' ? <DopplerPane"))!;
   assert.match(row, /<DopplerPane \{\.\.\.p\}/); assert.match(row, /<FibroPane \{\.\.\.p\}/); assert.match(row, /<EndoPane \{\.\.\.p\}/); assert.match(row, /<AbdomenPane square=\{p\.square\}/);
 });
