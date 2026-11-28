@@ -17,7 +17,10 @@ export const LEVELS: Record<string, string> = { foundation: 'Foundation', core: 
 export const slideCount = (id: string): number => { const d = builtinDeck(id); return d ? d.slides.length + 2 : id in PLAYABLE ? PLAYABLE[id]! + 2 : 0; };
 
 /** The 12 core talks, in the order the menu leads with them (Mohammad, 28 Nov 2026: core first, the other 30 unchanged under "More talks"). */
-export const CORE_TALKS: readonly string[] = ['circulation', 'hvpg', 'stiffness', 'varices', 'carvedilol', 'variceal-bleed', 'next-bleed', 'tips-candidacy', 'tips-complete', 'ascites', 'encephalopathy', 'recompensation'];
+export const CORE_TALKS: readonly string[] = [
+  'circulation', 'hvpg', 'stiffness', 'varices', 'carvedilol', 'variceal-bleed',
+  'next-bleed', 'tips-candidacy', 'tips-complete', 'ascites', 'encephalopathy', 'recompensation',
+];
 
 /** The menu's Present list: the core talks first, then every other talk that plays here under "More talks" in the 2D app's topic order, each talk once. */
 export function presentTopics(): { topic: string; label: string; decks: DeckMeta[] }[] {
