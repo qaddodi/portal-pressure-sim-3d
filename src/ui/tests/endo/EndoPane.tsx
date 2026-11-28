@@ -30,7 +30,9 @@ import { readingsOf, scopeOptions, type EndoOpt } from './readings.ts';
 type Any = any;
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function ScopeView({ square, opt, slide }: { square: number; opt: EndoOpt; slide: boolean }) {
+// fill: a slide's card (owner, 28 Nov): the picture fills the card, with the grade and the red signs as two words in its top corners and nothing else
+interface ScopeViewProps { square: number; opt: EndoOpt; slide: boolean; fill?: boolean }
+export function ScopeView({ square, opt, slide, fill = false }: ScopeViewProps) {
   useSlidePin((s) => s.n);   // (a slide's own numbers: the readings follow the state it pins)
   const pin = slide ? pinnedVarix() : null, pinRef = useRef(pin); pinRef.current = pin;
   const json = useEngine((s) => { void s.frames; return JSON.stringify(readingsOf(latest.frame, opt, slide ? pinnedVarix() : null)); });
@@ -88,6 +90,27 @@ export function ScopeView({ square, opt, slide }: { square: number; opt: EndoOpt
   const present = r?.present ?? false;
   const pal = paletteOf(look);
   void pal;
+  if (fill) {
+    const redWord = rd.redOn ? W.red.word : W.red.none;
+    return (
+      <div className={host.view} data-pane="endoscopy" data-fill="">
+        <div className="endo-stage" data-fill="">
+          <div className="chart-box square" style={{ width: square, height: square }}>
+            <Cv at={cv.ref}>
+              <Chart tag="endo-scope" painter={painter} deps={[square, look]} label={r?.label ?? W.viewAria} readings={readingRows} build={(c) => { ctx.current = c; return build(c); }} />
+            </Cv>
+          </div>
+          <span className="endo-corner endo-corner-l" data-sev={rd.sev}>{rd.grade}</span>
+          <span className="endo-corner endo-corner-r" data-on={rd.redOn}>{redWord}</span>
+        </div>
+        {opt.readings && (
+          <dl className="endo-read endo-fill-read">
+            {W.pressures.map((p, i) => <div key={p.name} className="endo-tile endo-pr" title={p.title}><dt>{p.name}</dt><dd className="endo-num">{rd.pressures[i]}</dd></div>)}
+          </dl>
+        )}
+      </div>
+    );
+  }
   return (
     <div className={host.view} data-pane="endoscopy">
       <div className="endo-stage">
@@ -143,7 +166,7 @@ export function EndoPane({ square, options }: PaneProps & { /** a slide's own op
           ))}
         </div>
       )}
-      {view === 'scope' ? <ScopeView key="scope" square={sq} opt={opt} slide={!!options} /> : <WallView key="wall" square={sq} slide={!!options} />}
+      {view === 'scope' ? <ScopeView key="scope" square={sq} opt={opt} slide={!!options} fill={!!options} /> : <WallView key="wall" square={sq} slide={!!options} />}
     </>
   );
 }

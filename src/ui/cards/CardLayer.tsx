@@ -33,6 +33,9 @@ import { TableCard } from './TableCard.tsx';
 import { VisualCard } from './VisualCard.tsx';
 import { ToolCard } from '../talk/ToolCard.tsx';
 import { hasToolChart } from '../../decks/charts.ts';
+
+/** A slide whose data card is the endoscope's picture alone (owner, 28 Nov: "use the whole space for the render"): no title row, no HVPG, no readings grid. */
+const scopeFills = (s: { tool?: unknown } | null | undefined): boolean => (s?.tool as { kind?: string } | undefined)?.kind === 'scope';
 import { copiedOf } from '../../decks/hp/deck.ts';
 import { useStates, ensureStates } from '../../decks/hp/calc.ts';
 import { mergeStates } from '../charts/baked/view.ts';
@@ -432,7 +435,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
       case 'table': return sn.dslide?.table ? <TableCard deck={sn.deck} slide={sn.dslide} /> : sn.dslide ? <ToolCard deck={sn.deck} slide={sn.dslide} /> : null;
       case 'ladder': return (
         <>
-          {sn.dslide?.tiles || (sn.dslide && hasToolChart(sn.dslide)) ? <TilesHead deckId={sn.deck.id} slideId={sn.dslide.id} onZoom={sn.dslide.tool ? zoomButton : undefined} /> : null}
+          {!scopeFills(sn.dslide) && (sn.dslide?.tiles || (sn.dslide && hasToolChart(sn.dslide)))
+            ? <TilesHead deckId={sn.deck.id} slideId={sn.dslide.id} onZoom={sn.dslide.tool ? zoomButton : undefined} /> : null}
           {sn.dkey ? <CardKey lens={sn.dkey} /> : null}
           {sn.dslide && hasToolChart(sn.dslide) ? <ToolCard deck={sn.deck} slide={sn.dslide} /> : null}
           {sn.dslide?.ladder && !sn.dslide.tool ? <LadderCard ladder={sn.dslide.ladder} readings={own} /> : sn.dslide?.tiles ? <TilesCard deckId={sn.deck.id} slideId={sn.dslide.id} /> : null}

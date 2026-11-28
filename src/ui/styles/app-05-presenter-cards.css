@@ -628,3 +628,14 @@
 .pz.pz-shuf .pz-data::after, .pz-shade.pz-shuf::after { content: attr(data-strip); position: absolute; left: var(--pz-cp, 18px); right: 44px; top: 22px; font: var(--caps-w, 700) 12px/1 var(--font-ui); letter-spacing: var(--caps-ls, .07em); text-transform: uppercase; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; }
 .pz.pz-shuf .pz-text { z-index: 2; }
 .pz.pz-shuf .pz-data { z-index: 1; }   /* (the words' card is 2: over the instrument while it comes, under it once the instrument does) */
+
+/* The scope on a slide's card (owner, 28 Nov: "use the whole space for the render"): the picture fills the card's width, with the grade and the red signs as two words in its top corners. No title row, no grid, no buttons. */
+.pz-tool[data-kind="scope"] .endo-stage[data-fill] { position: relative; width: 100% !important; margin: 0 !important; flex: none !important; }
+.pz-tool[data-kind="scope"] .endo-stage[data-fill] .chart-box.square { margin: 0 auto; }
+.pz-tool[data-kind="scope"] .endo-corner { position: absolute; top: 2px; font: 600 var(--s-body)/1.1 var(--font-ui); letter-spacing: -.02em; pointer-events: none; transition: color var(--d-small) var(--ease); }
+.pz-tool[data-kind="scope"] .endo-corner-l { left: 4px; color: var(--text); }
+.pz-tool[data-kind="scope"] .endo-corner-l[data-sev="caution"] { color: var(--caution); }
+.pz-tool[data-kind="scope"] .endo-corner-r { right: 4px; color: var(--text-3); }
+.pz-tool[data-kind="scope"] .endo-corner-r[data-on="true"] { color: var(--danger); }
+.pz-tool[data-kind="scope"] .endo-fill-read { margin-top: 8px; }
+.pz-tool[data-kind="scope"] [data-pane="endoscopy"][data-fill] { display: flex; flex-direction: column; align-items: stretch; }
