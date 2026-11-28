@@ -204,16 +204,21 @@ export function UMenu() {
   const [query, setQuery] = useState('');
   const [openRow, setOpenRow] = useState<string | null>(null);
   const [hover, setHover] = useState<{ k: string; el: HTMLElement } | null>(null);
-  // (the i button opens a panel under its row: the list eases so the whole panel, buttons and all, is in view, on every row, tab and screen; the panel is in the page a frame after the press)
+  // (the i button opens a panel under its row: the list eases so the whole panel, buttons and all, is in view, on every row, tab and screen. The panel grows after it opens, a talk's objectives
+  //  being read a moment later, so the row is watched while its panel is open and the list eases again to each new foot: the panel's own size is the one number, no guess at its final one)
   useEffect(() => {
     const el = ref.current;
     if (!openRow || !el) return;
+    let ro: ResizeObserver | null = null;
     const id = clock.after(() => {
       const li = [...el.querySelectorAll<HTMLElement>('.um-row[data-k]')].find((r) => r.dataset.k === openRow)?.closest<HTMLElement>('li');
       const scroller = sheet ? el.querySelector<HTMLElement>('.um-cols') : li?.closest<HTMLElement>('.um-col');
-      if (li && scroller) showOpenPanel(scroller, li, !reduced());
+      if (!li || !scroller) return;
+      const show = () => showOpenPanel(scroller, li, !reduced());
+      show();
+      if (typeof ResizeObserver === 'function') { ro = new ResizeObserver(show); ro.observe(li); }
     }, D_SMALL * 0.25, 'menu-info-reach');
-    return () => clock.cancel(id);
+    return () => { clock.cancel(id); ro?.disconnect(); };
   }, [openRow, sheet]);   // eslint-disable-line react-hooks/exhaustive-deps
   const hoverT = useRef<TimerId | null>(null), hideT = useRef<TimerId | null>(null);
 

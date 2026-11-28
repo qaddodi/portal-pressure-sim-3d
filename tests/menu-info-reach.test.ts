@@ -22,3 +22,11 @@ test('the menu eases to the panel on every tab through the one path, and is stil
   const scr = readFileSync(new URL('../src/ui/menu/open-scroll.ts', import.meta.url), 'utf8');
   assert.ok(/behavior: 'smooth'/.test(scr));
 });
+
+test('a panel that grows after it opens (a talk\'s objectives come a moment later) is followed: the row is watched and the list eases to each new foot', () => {
+  const src = readFileSync(new URL('../src/ui/menu/UMenu.tsx', import.meta.url), 'utf8');
+  assert.ok(/new ResizeObserver\(show\)/.test(src) && /ro\.observe\(li\)/.test(src) && /ro\?\.disconnect\(\)/.test(src));
+  // the screenshot: panel text to the list's foot, buttons 120 px below; grown by 120 after the first fit, the second fit brings the buttons in
+  const first = scrollToShow(0, 500, 400, 600, 3000), grown = scrollToShow(first, 500, 400, 720, 3000);
+  assert.ok(first + 500 >= 600 && grown + 500 >= 720, `fit ${first}, then ${grown}`);
+});
