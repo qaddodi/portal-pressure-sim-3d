@@ -16,9 +16,15 @@ export const LEVELS: Record<string, string> = { foundation: 'Foundation', core: 
 /** The talk's stops as the 2D app counts its slides (outline and quick check included). */
 export const slideCount = (id: string): number => { const d = builtinDeck(id); return d ? d.slides.length + 2 : id in PLAYABLE ? PLAYABLE[id]! + 2 : 0; };
 
-/** Topic sections of the menu's Present list, in the 2D order, holding only the talks that play here. */
+/** The 12 core talks, in the order the menu leads with them (Mohammad, 28 Nov 2026: core first, the other 30 unchanged under "More talks"). */
+export const CORE_TALKS: readonly string[] = ['circulation', 'hvpg', 'stiffness', 'varices', 'carvedilol', 'variceal-bleed', 'next-bleed', 'tips-candidacy', 'tips-complete', 'ascites', 'encephalopathy', 'recompensation'];
+
+/** The menu's Present list: the core talks first, then every other talk that plays here under "More talks" in the 2D app's topic order, each talk once. */
 export function presentTopics(): { topic: string; label: string; decks: DeckMeta[] }[] {
-  return UI.topics.map((t) => ({ topic: t.topic, label: t.label, decks: t.decks.filter((d) => isPlayable(d.id)).map((d) => meta(d.id)) })).filter((t) => t.decks.length);
+  const playable: string[] = UI.topics.flatMap((t) => t.decks.filter((d) => isPlayable(d.id)).map((d) => d.id as string));
+  const core = CORE_TALKS.filter((id) => playable.includes(id));
+  const more = playable.filter((id) => !core.includes(id));
+  return [{ topic: 'core', label: 'Core talks', decks: core.map((id) => meta(id)) }, { topic: 'more', label: 'More talks', decks: more.map((id) => meta(id)) }].filter((t) => t.decks.length);
 }
 
 /** Patients, grouped as the 2D menu groups them. */
