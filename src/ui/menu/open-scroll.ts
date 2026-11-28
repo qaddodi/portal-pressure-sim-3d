@@ -25,3 +25,22 @@ export function restOpenList(scroller: HTMLElement, list: HTMLElement): void {
   if (r.room > 0) list.style.paddingBottom = `${parseFloat(readStyle(list).paddingBottom) + r.room}px`;
   if (r.top !== scroller.scrollTop) scroller.scrollTop = r.top;
 }
+
+/** Where the list rests so a row with its panel open (`top` to `bottom`, in the list's own scroll space) is wholly in view: the panel's foot, with its buttons, clears the list's foot by `pad`;
+ *  a row taller than the view keeps its own top in view instead. Never scrolls up unless the row's top is above the view. Pure (tests/menu-info-reach.test.ts). */
+export function scrollToShow(scrollTop: number, viewH: number, top: number, bottom: number, maxScroll: number, pad = 8): number {
+  let want = scrollTop;
+  if (bottom > scrollTop + viewH - pad) want = bottom - viewH + pad;
+  if (top < want + 2) want = top - 2;
+  return Math.min(Math.max(0, want), Math.max(0, maxScroll));
+}
+
+/** The list eases to show the panel that just opened under a row (the i button): the whole panel and its buttons in view, never a jump. `scroller` scrolls, `li` is the row's item. */
+export function showOpenPanel(scroller: HTMLElement, li: HTMLElement, smooth: boolean): void {
+  const sb = readBox(scroller), lb = readBox(li);
+  const k = sb.height > 0 && scroller.clientHeight > 0 ? sb.height / scroller.clientHeight : 1;
+  const top = (lb.top - sb.top) / k + scroller.scrollTop, bottom = (lb.bottom - sb.top) / k + scroller.scrollTop;
+  const to = scrollToShow(scroller.scrollTop, scroller.clientHeight, top, bottom, scroller.scrollHeight - scroller.clientHeight);
+  if (Math.abs(to - scroller.scrollTop) < 1) return;
+  if (smooth) scroller.scrollTo({ top: to, behavior: 'smooth' }); else scroller.scrollTop = to;
+}

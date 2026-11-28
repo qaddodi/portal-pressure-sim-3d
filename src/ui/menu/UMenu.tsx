@@ -41,7 +41,7 @@ import { HistoryPv, openFromMenu } from '../histories/HistoryPv.tsx';
 import { stateLine } from '../histories/state-words.ts';
 import { lengthWords } from '../histories/state-words.ts';
 import '../histories/histories.css';
-import { restOpenList } from './open-scroll.ts';
+import { restOpenList, showOpenPanel } from './open-scroll.ts';
 
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { Fade, fadeAttrs } from '../fade.tsx';
@@ -204,6 +204,17 @@ export function UMenu() {
   const [query, setQuery] = useState('');
   const [openRow, setOpenRow] = useState<string | null>(null);
   const [hover, setHover] = useState<{ k: string; el: HTMLElement } | null>(null);
+  // (the i button opens a panel under its row: the list eases so the whole panel, buttons and all, is in view, on every row, tab and screen; the panel is in the page a frame after the press)
+  useEffect(() => {
+    const el = ref.current;
+    if (!openRow || !el) return;
+    const id = clock.after(() => {
+      const li = [...el.querySelectorAll<HTMLElement>('.um-row[data-k]')].find((r) => r.dataset.k === openRow)?.closest<HTMLElement>('li');
+      const scroller = sheet ? el.querySelector<HTMLElement>('.um-cols') : li?.closest<HTMLElement>('.um-col');
+      if (li && scroller) showOpenPanel(scroller, li, !reduced());
+    }, D_SMALL * 0.25, 'menu-info-reach');
+    return () => clock.cancel(id);
+  }, [openRow, sheet]);   // eslint-disable-line react-hooks/exhaustive-deps
   const hoverT = useRef<TimerId | null>(null), hideT = useRef<TimerId | null>(null);
 
   // a menu opened by a link carries its search (menuQuery); every other open starts empty
