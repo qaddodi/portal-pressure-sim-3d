@@ -99,7 +99,7 @@ export function LobuleCaptions() {
     /** a slide is on: its readings carry their unit */
     const onSlide = () => useLabels.getState().presenting;
     /** a pressure carries its unit on a slide unless the slide's lens key already says it (labels/unit-rule.ts) */
-    const pUnit = () => onSlide() && !keyStates(useLabels.getState().key, 'mmHg');
+    const pUnit = () => onSlide() && !keyStates(useLabels.getState().keyLean ? null : useLabels.getState().key, 'mmHg');
     const solveNow = () => {
       const { vp } = useUi.getState();
       const level = levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting);

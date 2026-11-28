@@ -88,3 +88,7 @@ export const keyPlace = (lens: string): 'card' | 'dock' => (CARD_KEY_LENSES.incl
  * where none does, the key names the lens. Pure: the names are lower case.
  */
 export const keyNameShown = (lensName: string, controls: readonly string[]): boolean => !controls.includes(lensName.trim().toLowerCase());
+
+/** What a key can give up to stand in the teaching card (Mohammad, 28 Nov: "drop cm/s and stuff"): its unit,
+ *  then (named swatches only: their words say it) its name too. A ramp keeps its name, a bar alone says nothing. */
+export const keyLeans = (m: KeyModel): { unit: boolean; bare: boolean } => ({ unit: !!m.unit, bare: !!m.swatches });

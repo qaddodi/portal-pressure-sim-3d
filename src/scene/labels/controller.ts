@@ -262,6 +262,7 @@ export class LabelController {
   private keySize: { w: number; h: number } | null = null;
   private keyNatural: { w: number; h: number } | null = null;
   private keyShort: { w: number; h: number } | null = null;
+  private keyLeanSz: { unit: { w: number; h: number } | null; bare: { w: number; h: number } | null } = { unit: null, bare: null };
   /** The room each drawn label has now (0 under a card or past the edge, 1 clear), eased over FADE.roomMs (2D roomFade). */
   private readonly room = new RoomFade();
   /** Each station ring's presence (0..1): a ring stands on its vessel only while a leader runs from it to the words; a name beside its vessel names it by standing there and needs no dot (plan 21), so
@@ -304,13 +305,20 @@ export class LabelController {
     if (this.keyShort && Math.abs(this.keyShort.w - w) < 0.5 && Math.abs(this.keyShort.h - h) < 0.5) return;
     this.keyShort = { w, h }; this.dirty = true;
   }
+  /** The key's size on one line without its unit ('unit') or without its name and unit ('bare'), each from a hidden twin; 0 for none. */
+  setKeyLean(form: 'unit' | 'bare', w: number, h: number): void {
+    const was = this.keyLeanSz[form];
+    if (w <= 0) { if (was) { this.keyLeanSz = { ...this.keyLeanSz, [form]: null }; this.dirty = true; } return; }
+    if (was && Math.abs(was.w - w) < 0.5 && Math.abs(was.h - h) < 0.5) return;
+    this.keyLeanSz = { ...this.keyLeanSz, [form]: { w, h } }; this.dirty = true;
+  }
   /** Where the key docks (key-dock.ts: the 2D app's own places), or null when it has no words or no size yet. */
   keyDock(): Dock | null {
     if (!this.state.key) return null;
     // (decided by the key on one line only: the size it is drawn at depends on this very decision, so using it would never settle)
     const natural = this.keyNatural;
     if (!natural) return null;
-    return dockKey({ vp: this.deps.vp(), words: this.deps.words(), natural, wrapped: this.keySize, short: this.keyShort });
+    return dockKey({ vp: this.deps.vp(), words: this.deps.words(), natural, wrapped: this.keySize, short: this.keyShort, lean: this.keyLeanSz, leanShort: !!this.keyShort });
   }
   keyBox(): Box | null { return this.keyDock()?.box ?? null; }
   /** Fonts or sizes changed: forms are measured again. */
@@ -757,7 +765,7 @@ export class LabelController {
       const full = new Map(metas.map((m) => [m.id, m.forms] as const));
       let at: readonly Item[] = items;
       // (where the key says no unit, a figure with any bare reading label is tried again with the unit on every one of them, when nothing is lost for it)
-      if (keyUnit(this.state.key) == null && unitCounts(at, res.placed).bare > 0) {
+      if ((keyUnit(this.state.key) == null || this.dock?.lean) && unitCounts(at, res.placed).bare > 0) {
         const withUnit: SolveInput = { ...input, items: unitItems(items, full) }, tried = solve(withUnit);
         if (tried.placed.length >= res.placed.length && unitCounts(withUnit.items, tried.placed).bare === 0) { this.solvedFrom = withUnit; res = tried; at = withUnit.items; }
       }

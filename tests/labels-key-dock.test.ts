@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { barOf, planLayout, footDrop, credRow } from '../src/ui/layout/plan.ts';
 import { layoutOf, isSideways } from '../src/ui/layout/rules2d.ts';
-import { dockKey, keyFontPx, keyVars, GAP_ABOVE_PILL, GAP_ABOVE_PILL_SIDE, PHONE_SIDE, PHONE_MIN_H, PHONE_UP_FOOT, TAB_FOOT, TAB_UP_FOOT } from '../src/scene/labels/key-dock.ts';
+import { PHONE_PILL_DRAWN, dockKey, keyFontPx, keyVars, GAP_ABOVE_PILL, GAP_ABOVE_PILL_SIDE, PHONE_SIDE, PHONE_MIN_H, PHONE_UP_FOOT, TAB_FOOT, TAB_UP_FOOT } from '../src/scene/labels/key-dock.ts';
 import { hits, type Box } from '../src/scene/labels/geometry.ts';
 import { LS } from '../src/scene/labels/type.ts';
 import { keyModel, KEY_LENSES } from '../src/scene/labels/key.ts';
@@ -29,7 +29,7 @@ for (const [name, vp] of Object.entries(SCREENS)) {
       assert.ok(!hits(b, box(bar)) || (layout === 'stack' || layout === 'tab') && d.at === 'beside-pill' && b.x1 <= bar.x - 1, `${name} ${natural.w}: never over the pill`);
       if (layout === 'stack') {
         assert.equal(b.x0, vp.safe.left + PHONE_SIDE, 'phone: 21 px in from the side');
-        if (d.at === 'beside-pill') { assert.equal(b.y1, vp.h - PHONE_SIDE - vp.safe.bottom + footDrop(vp) - credRow(vp), 'on the pill\'s row'); assert.ok(b.y1 - b.y0 >= PHONE_MIN_H, 'at least the row\'s height'); assert.ok(b.x1 <= bar.x - 8 + 0.5, 'beside the pill'); }
+        if (d.at === 'beside-pill') { assert.equal(b.y1, vp.h - PHONE_SIDE - vp.safe.bottom + footDrop(vp) - credRow(vp), 'on the pill\'s row'); assert.ok(b.y1 - b.y0 >= PHONE_MIN_H, 'at least the row\'s height'); assert.ok(b.x1 <= (layout === 'stack' ? bar.x + bar.w - PHONE_PILL_DRAWN : bar.x) - 8 + 0.5, 'beside the pill'); }
         else assert.equal(b.y1, words ? words.y - 30 : vp.h - PHONE_UP_FOOT - vp.safe.bottom + footDrop(vp), 'a row of its own above the words\' card (never over its words)');
       } else if (layout === 'tab') {
         assert.equal(b.y1, d.at === 'beside-pill' ? vp.h - TAB_FOOT - vp.safe.bottom - credRow(vp) : words ? words.y - 30 : vp.h - TAB_UP_FOOT - vp.safe.bottom);
@@ -51,7 +51,7 @@ test('on the sideways phone a key that would reach under the centred card wraps 
 });
 
 test('a key that does not fit beside the phone\'s pill takes two lines in the pill\'s row, then a row above it', () => {
-  const vp = SCREENS['iphone-portrait'], words = null, bar = barOf(vp).rect, room = bar.x - (vp.safe.left + PHONE_SIDE) - 8;
+  const vp = SCREENS['iphone-portrait'], words = null, bar = barOf(vp).rect, room = bar.x + bar.w - PHONE_PILL_DRAWN - (vp.safe.left + PHONE_SIDE) - 8;
   assert.equal(dockKey({ vp, words, natural: { w: room - 5, h: 28 } }).at, 'beside-pill');
   const two = dockKey({ vp, words, natural: { w: room * 1.6, h: 18 } });
   assert.equal(two.at, 'beside-pill'); assert.equal(two.wrap, room);
@@ -92,7 +92,7 @@ test('the key beside the phone\'s pill never stands taller than the foot the wor
   const { cardPad } = await import('../src/ui/layout/rules2d.ts');
   const { footReserve } = await import('../src/ui/layout/plan.ts');
   for (const vp of [SCREENS['iphone-portrait'], { w: 375, h: 667, safe: S(20, 0, 0, 0) }, { w: 430, h: 932, safe: S(59, 0, 34, 0) }]) {
-    const bar = barOf(vp).rect, room = bar.x - (vp.safe.left + PHONE_SIDE) - 8;
+    const bar = barOf(vp).rect, room = bar.x + bar.w - PHONE_PILL_DRAWN - (vp.safe.left + PHONE_SIDE) - 8;
     for (const h of [14, 19, 24, 30, 40]) for (const w of [room - 5, room * 1.5, room * 2.5]) {
       const d = dockKey({ vp, words: null, natural: { w, h } });
       if (d.at !== 'beside-pill') continue;
@@ -105,7 +105,7 @@ test('the key beside the phone\'s pill never stands taller than the foot the wor
 // Root cause of "the lens legend wastes space" (iPhone, 22 Nov, First pass, not ammonia): the dock went from two long lines straight to a row of its own, never trying the swatches' short names as the 2D app
 // does (presenter.js fitKey: two lines, then the short names, only then a row above the pill), so a key that fits beside the pill with Raw / Clear / HA / Sys took a whole row from the figure.
 test('a key too long beside the phone\'s pill stands there with the short names before it takes a row of its own', () => {
-  const vp = SCREENS['iphone-portrait'], bar = barOf(vp).rect, room = bar.x - (vp.safe.left + PHONE_SIDE) - 8;
+  const vp = SCREENS['iphone-portrait'], bar = barOf(vp).rect, room = bar.x + bar.w - PHONE_PILL_DRAWN - (vp.safe.left + PHONE_SIDE) - 8;
   const natural = { w: room * 2.3, h: 18 }, short = { w: room * 1.5, h: 18 };
   assert.equal(dockKey({ vp, words: null, natural }).at, 'above-pill', 'without short names: a row above');
   const d = dockKey({ vp, words: null, natural, short });

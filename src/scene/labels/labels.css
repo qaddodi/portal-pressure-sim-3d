@@ -150,6 +150,9 @@ body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0
 .lb-key .lb-ends { display: inline-flex; align-items: center; gap: .4em; white-space: nowrap; }
 .lb-key .lb-items { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .55em; min-width: 0; }
 .lb-key .lb-lk-s { display: none; }
+/* a key that gave up its unit, or its name too, to stand in the card's foot (key-dock.ts lean; the twins measure each form) */
+.lb-key-wrap[data-lean] .lb-key:not(.lb-key-twin) .lb-unit, .lb-key-lean-unit .lb-unit, .lb-key-lean-bare .lb-unit { display: none; }
+.lb-key-wrap[data-lean="bare"] .lb-key:not(.lb-key-twin) > b, .lb-key-lean-bare > b { display: none; }
 .lb-key-wrap[data-short] .lb-key:not(.lb-key-twin) .lb-lk-s, .lb-key-short .lb-lk-s { display: inline; }
 .lb-key-wrap[data-short] .lb-key:not(.lb-key-twin) .lb-lk-l, .lb-key-short .lb-lk-l { display: none; }
 /* a key on a row of its own (above the pill) is as wide as its widest row, never the room it may wrap in: a title over its swatches, no empty ends */
