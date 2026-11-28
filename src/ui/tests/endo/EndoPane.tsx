@@ -91,23 +91,27 @@ export function ScopeView({ square, opt, slide, fill = false }: ScopeViewProps) 
   const pal = paletteOf(look);
   void pal;
   if (fill) {
+    // a slide's card (owner, 28 Nov): a head line of two words, the whole round picture, a foot line.
+    // The same three rows on every scope slide, so the card is one size, and no word lies on the picture.
     const redWord = rd.redOn ? W.red.word : W.red.none;
     return (
       <div className={host.view} data-pane="endoscopy" data-fill="">
+        <div className="endo-fhead">
+          <span className="endo-corner endo-corner-l" data-sev={rd.sev}>{rd.grade}</span>
+          <span className="endo-corner endo-corner-r" data-on={rd.redOn}>{redWord}</span>
+        </div>
         <div className="endo-stage" data-fill="">
           <div className="chart-box square" style={{ width: square, height: square }}>
             <Cv at={cv.ref}>
               <Chart tag="endo-scope" painter={painter} deps={[square, look]} label={r?.label ?? W.viewAria} readings={readingRows} build={(c) => { ctx.current = c; return build(c); }} />
             </Cv>
           </div>
-          <span className="endo-corner endo-corner-l" data-sev={rd.sev}>{rd.grade}</span>
-          <span className="endo-corner endo-corner-r" data-on={rd.redOn}>{redWord}</span>
         </div>
-        {opt.readings && (
-          <dl className="endo-read endo-fill-read">
-            {W.pressures.map((p, i) => <div key={p.name} className="endo-tile endo-pr" title={p.title}><dt>{p.name}</dt><dd className="endo-num">{rd.pressures[i]}</dd></div>)}
-          </dl>
-        )}
+        <div className="endo-ffoot">
+          {opt.readings
+            ? <dl className="endo-fill-read">{W.pressures.map((p, i) => <div key={p.name} className="endo-pr" title={p.title}><dt>{p.name}</dt><dd>{rd.pressures[i]}</dd></div>)}</dl>
+            : <span className="endo-pos">{W.position}</span>}
+        </div>
       </div>
     );
   }

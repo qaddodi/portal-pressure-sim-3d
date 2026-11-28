@@ -15,3 +15,9 @@ export function chartH(w: number, h: number): number {
 }
 /** The same, for a phone on its side (its pictures keep the sideways rules of 2D: model.ts layoutHeight): false there, so no caller uses the table for it. */
 export const usesTable = (w: number, h: number): boolean => !isSideways(w, h);
+
+// The scope's picture on a slide's card (owner, 28 Nov: one size all the time, and a card never grows once it has landed): a share of the screen's height, held inside its width.
+// It is a function of the screen alone, so it is known at the first render and the same for every scope slide. A size read off the card after it landed grew the card under its height
+// lock and cut the disc off (28 Nov).
+export const SCOPE_SHARE = 0.3, SCOPE_SIDE_MARGIN = 48;
+export const scopeSide = (screenW: number, screenH: number): number => Math.max(110, Math.min(Math.round(screenH * SCOPE_SHARE), Math.round(screenW - SCOPE_SIDE_MARGIN)));

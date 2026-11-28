@@ -3,8 +3,7 @@
 // parameters, the healthy patient, the slides before it). The card is the one the chart batch built (src/ui/charts/*/…Card.tsx): this file only gives it its inputs.
 // An instrument that reads the live model (the Tests devices: Doppler, HVPG monitor, FibroScan, abdomen, readouts) is mounted in the Tests pane's own components.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { readMetric } from '../layout-snap.ts';
-import { observeThenFit } from '../layout/fit-later.ts';
+import { scopeSide } from '../layout/card-size.ts';
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { CHART_VISUALS } from '../../decks/charts.ts';
 import { copiedOf } from '../../decks/hp/deck.ts';
@@ -212,7 +211,7 @@ function refOf(cs: CopiedSlide, i: number, slides: CopiedSlide[], fpOf: (id: str
 }
 
 function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: InstrumentKind; tool: Rec; slideKey: string; fp: Fp | null; cs: CopiedSlide; whatIf?: WhatIf; own?: { base?: unknown; params?: unknown } }) {
-  const w = useUi((s) => s.vp.w);
+  const w = useUi((s) => s.vp.w), vh = useUi((s) => s.vp.h);
   const patched = useToolPatch((s) => s.patch), patchKey = useToolPatch((s) => s.key);
   const opts = useMemo(() => withPatch(tool, slideKey, { key: patchKey, patch: patched }), [tool, slideKey, patchKey, patched]);
   const plan = useMemo(() => planOf(kind, tool), [kind, tool]);
@@ -241,17 +240,10 @@ function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: Instr
   useLayoutEffect(() => { setSlidePin(fp); }, [fp]);
   useEffect(() => claimSlide('pin', () => setSlidePin(null)), []);
   const room = useToolRoomValue(), host = useRef<HTMLDivElement>(null);
-  // the scope's picture fills the card (owner, 28 Nov): it is asked at the card's inner width, and the room fit brings it down where the card's room is short
-  const [cardW, setCardW] = useState(0);
-  useLayoutEffect(() => {
-    const el = host.current;
-    if (!el || kind !== 'scope') return;
-    const put = () => setCardW(Math.round(readMetric(el, 'offsetWidth')));
-    put();
-    return observeThenFit([el], put);
-  }, [kind]);
-  const asked = kind === 'scope' && cardW > 0 ? cardW : Math.round(Math.min(220, Math.max(150, w * 0.32)));
-  const plot = useRoomFit(host, room, asked);   // (every pane on this path is fitted to the card's room, not just asked for 220 px: Endoscopy 3 ran off its card's foot)
+  const asked = Math.round(Math.min(220, Math.max(150, w * 0.32)));
+  const fitted = useRoomFit(host, kind === 'scope' ? 0 : room, asked);
+  // (the scope is one size on a screen, never fitted to the room the words leave: layout/card-size.ts scopeSide)
+  const plot = kind === 'scope' ? scopeSide(w, vh) : fitted;   // (every pane on this path is fitted to the card's room, not just asked for 220 px: Endoscopy 3 ran off its card's foot)
   const p = { narrow: w < 470, plot, square: plot, roomy: false };
   return (
     <div className="dock-pane-host" data-instrument={kind} ref={host}>

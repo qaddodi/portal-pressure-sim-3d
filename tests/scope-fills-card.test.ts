@@ -58,3 +58,23 @@ test('a slide whose instrument is the scope draws its card as the picture alone:
     await server.close();
   }
 });
+
+import { readFileSync } from 'node:fs';
+import { scopeSide } from '../src/ui/layout/card-size.ts';
+
+test('the scope picture is one size for a screen, known at the first render: a function of the screen alone, inside the card, never measured off the card', () => {
+  const screens: [number, number][] = [[390, 844], [430, 932], [375, 667], [820, 1180], [1180, 820], [1440, 900], [844, 390]];
+  for (const [w, h] of screens) {
+    const a = scopeSide(w, h), b = scopeSide(w, h);
+    assert.equal(a, b, `${w}x${h}`);
+    assert.ok(a >= 110 && a <= w - 48 + 1, `${w}x${h}: ${a} fits inside a card of the screen's width`);
+  }
+  assert.equal(scopeSide(390, 844), 253);
+  const body = readFileSync(new URL('../src/ui/talk/ToolCardBody.tsx', import.meta.url), 'utf8');
+  assert.match(body, /kind === 'scope' \? scopeSide\(w, vh\)/, 'the scope is sized from the screen');
+  assert.doesNotMatch(body, /cardW/, 'no size is read off the card after it landed (it grew the card under its height lock and cut the disc off)');
+  const pane = readFileSync(new URL('../src/ui/tests/endo/EndoPane.tsx', import.meta.url), 'utf8');
+  const fill = pane.slice(pane.indexOf('if (fill) {'), pane.indexOf('return (\n    <div className={host.view} data-pane="endoscopy">'));
+  for (const part of ['endo-fhead', 'endo-stage', 'endo-ffoot']) assert.ok(fill.includes(part), `${part} stands on every scope slide`);
+  assert.match(fill, /opt\.readings\s*\?[\s\S]*endo-fill-read[\s\S]*:\s*<span className="endo-pos"/, 'a readings slide and any other fill the same foot row');
+});

@@ -629,13 +629,20 @@
 .pz.pz-shuf .pz-text { z-index: 2; }
 .pz.pz-shuf .pz-data { z-index: 1; }   /* (the words' card is 2: over the instrument while it comes, under it once the instrument does) */
 
-/* The scope on a slide's card (owner, 28 Nov: "use the whole space for the render"): the picture fills the card's width, with the grade and the red signs as two words in its top corners. No title row, no grid, no buttons. */
-.pz-tool[data-kind="scope"] .endo-stage[data-fill] { position: relative; width: 100% !important; margin: 0 !important; flex: none !important; }
+/* The scope on a slide's card (owner, 28 Nov: "use the whole space for the render", "one size, all the time"): a head line (the grade left, the red signs right), the whole round picture, a foot line (the
+   position, or on a slide with readings its three pressures). Three rows of fixed height on every scope slide, so the card is one size; nothing lies on the picture. */
+.pz-tool[data-kind="scope"] [data-pane="endoscopy"][data-fill] { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.pz-tool[data-kind="scope"] .endo-stage[data-fill] { display: flex; justify-content: center; width: 100% !important; margin: 0 !important; flex: none !important; }
 .pz-tool[data-kind="scope"] .endo-stage[data-fill] .chart-box.square { margin: 0 auto; }
-.pz-tool[data-kind="scope"] .endo-corner { position: absolute; top: 2px; font: 600 var(--s-body)/1.1 var(--font-ui); letter-spacing: -.02em; pointer-events: none; transition: color var(--d-small) var(--ease); }
-.pz-tool[data-kind="scope"] .endo-corner-l { left: 4px; color: var(--text); }
+.pz-tool[data-kind="scope"] .endo-fhead { display: flex; justify-content: space-between; align-items: baseline; height: 22px; padding: 0 4px; }
+.pz-tool[data-kind="scope"] .endo-corner { font: 600 var(--s-body)/1.1 var(--font-ui); letter-spacing: -.02em; transition: color var(--d-small) var(--ease); }
+.pz-tool[data-kind="scope"] .endo-corner-l { color: var(--text); }
 .pz-tool[data-kind="scope"] .endo-corner-l[data-sev="caution"] { color: var(--caution); }
-.pz-tool[data-kind="scope"] .endo-corner-r { right: 4px; color: var(--text-3); }
+.pz-tool[data-kind="scope"] .endo-corner-r { color: var(--text-3); }
 .pz-tool[data-kind="scope"] .endo-corner-r[data-on="true"] { color: var(--danger); }
-.pz-tool[data-kind="scope"] .endo-fill-read { margin-top: 8px; }
-.pz-tool[data-kind="scope"] [data-pane="endoscopy"][data-fill] { display: flex; flex-direction: column; align-items: stretch; }
+.pz-tool[data-kind="scope"] .endo-ffoot { display: flex; align-items: center; justify-content: center; height: 36px; padding: 0 4px; }
+.pz-tool[data-kind="scope"] .endo-ffoot .endo-pos { position: static; font: 500 var(--s-cap)/1.2 var(--font-ui); color: var(--text-3); }
+.pz-tool[data-kind="scope"] .endo-fill-read { display: flex; width: 100%; justify-content: space-between; gap: 6px; margin: 0; }
+.pz-tool[data-kind="scope"] .endo-fill-read .endo-pr { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
+.pz-tool[data-kind="scope"] .endo-fill-read dt { font: 500 11px/1.1 var(--font-ui); letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
+.pz-tool[data-kind="scope"] .endo-fill-read dd { margin: 0; font: 600 var(--s-body)/1.1 var(--font-ui); letter-spacing: -.02em; white-space: nowrap; }
