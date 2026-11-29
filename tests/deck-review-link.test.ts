@@ -92,7 +92,7 @@ test('everything that opens a talk by id goes through the one path: no caller as
   assert.match(src('src/ui/shell/talk.ts'), /return openById\(deckId, at, /);
   const lib = src('src/ui/talk/library.ts');
   assert.ok(!/deckOf\(/.test(lib), 'Present, Print notes and the presenter view ask knownTalk / loadDeck');
-  assert.match(lib, /openHandout\(loadDeck\(id\)\)/, 'Print notes reads a talk that is read on opening');
+  assert.match(lib, /openHandout\(loadDeck\(id\), w\)/, 'Print notes reads a talk that is read on opening');
   assert.match(lib, /presenterView = .*openPresenterView\(\).*present\(id, at\)/, 'the presenter\'s window opens inside the tap, then the talk');
   assert.match(src('src/ui/DeckUi.tsx'), /landOn\(deck\.id, useUi\.getState\(\)\.startAt, stops\.length\)/);
 });
