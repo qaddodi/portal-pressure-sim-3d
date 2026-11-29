@@ -30,7 +30,7 @@ import { FlowsCard } from '../charts/flows/FlowsCard.tsx';
 import { flowsInputOf } from '../charts/flows/parts.ts';
 import { PlaneCard } from '../charts/plane/PlaneCard.tsx';
 import { loadPoints, planeRows, pointsSync, trailStops } from '../charts/plane/data.ts';
-import { TrialCard } from '../charts/trial/TrialCard.tsx';
+import { TrialCard, PressureCard } from '../charts/trial/TrialCard.tsx';
 import { ForestCard } from '../charts/forest/ForestCard.tsx';
 import { TraceCard } from '../charts/trace/TraceCard.tsx';
 import { chainFor, citedHvpg, traceProps } from '../charts/trace/data.ts';
@@ -168,9 +168,9 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
     case 'flows': return <FlowsCard of={tool.of === 'inflow' ? 'inflow' : 'portal'} input={flowsInputOf(fp as never)} healthy={flowsInputOf(healthy as never)} />;
     case 'plane': return <PlaneCard plane={tool.plane as never} ring={fp as never} stops={trailStops(tool.trail as never, fpOf as never) ?? undefined} />;
     case 'trial': {
-      if (typeof tool.id !== 'string') return null;
-      // (the carvedilol slide's HVPG scale: the slide's own HVPG, and the one its change started from)
+      // (the HVPG scale of a beta-blocker slide: the slide's own HVPG, and the one its change started from; with no trial id it stands alone)
       const pressure = tool.pressure ? { from: num(refOf(cs, i, copied.slides as CopiedSlide[], fpOf, stateOf)?.hvpg), to: num(fp?.hvpg) } : null;
+      if (typeof tool.id !== 'string') return pressure ? <PressureCard pressure={pressure} /> : null;
       return <TrialCard id={tool.id} pressure={pressure} fit={fitFor(tool, fp, params, fpOf, results, copied.slides as CopiedSlide[])} head />;
     }
     case 'flowtime': return <FlowTime fpOf={fpOf} deck={deck} slide={slide} i={i} tool={tool} trail={(results?.[i]?.trail as never) ?? null} before={(tool.delta ?? (cs as Rec).delta) != null ? flowStartOf(tool.clock === 'days' && !cs.preset, i > 0 ? fpOf((copied.slides as CopiedSlide[])[stateOf[i - 1]!]!.id) : null, refOf(cs, i, copied.slides as CopiedSlide[], fpOf, stateOf)) : null} />;

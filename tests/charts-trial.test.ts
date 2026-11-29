@@ -107,3 +107,17 @@ test('the HVPG scale over a trial (the carvedilol slide) fits the card at every 
     }
   });
 });
+
+test('the HVPG scale alone (the Treatment slides) fits at every width and look and says both pressures; with no reading it draws nothing', async () => {
+  const { pressureFrame } = await import('../src/ui/charts/trial/frame.ts');
+  eachLook((look) => {
+    for (const w of [300, 330, 430]) {
+      const c = ctxOf(look, w), f = pressureFrame({ from: 18, to: 17.5 }, c);
+      judge(f, look);
+      judge(pressureFrame({ from: null, to: 14.2 }, c), look);
+      const words = f.shapes.filter((s) => s.k === 'text').map((s) => (s as { s: string }).s).join(' | ');
+      assert.ok(words.includes('18.0') && words.includes('17.5') && words.includes('−3%'), words);
+      assert.equal(pressureFrame({ from: null, to: null }, c).h, 0);
+    }
+  });
+});

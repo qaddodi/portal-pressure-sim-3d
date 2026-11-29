@@ -116,7 +116,8 @@ export const TREATMENT: CopiedDeck = {
     "CONF"
    ],
    "tool": {
-    "kind": "hvpg"
+    "kind": "trial",
+    "pressure": true
    },
    "data": "tiles",
    "key": [
@@ -163,7 +164,8 @@ export const TREATMENT: CopiedDeck = {
     "liver"
    ],
    "tool": {
-    "kind": "hvpg"
+    "kind": "trial",
+    "pressure": true
    },
    "data": "tiles",
    "key": [
@@ -202,7 +204,8 @@ export const TREATMENT: CopiedDeck = {
     "sinusoids": "lobule:sinusoid"
    },
    "tool": {
-    "kind": "hvpg"
+    "kind": "trial",
+    "pressure": true
    },
    "data": "tiles",
    "key": [

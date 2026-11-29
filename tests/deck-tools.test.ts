@@ -190,3 +190,19 @@ test('the hold-to-strain button is carried by every slide that asks for it, and 
   const evidence = readFileSync(new URL('../src/ui/cards/SlideControls.tsx', import.meta.url), 'utf8');
   assert.ok(/strainHold\(/.test(evidence), 'SlideControls drives strainHold');
 });
+
+test('a pressure monitor never plays without its catheter: every HVPG tracing card is on a slide whose figure carries the catheter (owner, 29 Nov: the carvedilol slide)', () => {
+  const tracing = TOOLS.filter((t) => t.kind === 'hvpg');
+  assert.ok(tracing.length >= 7, `hvpg tracing slides (${tracing.length})`);
+  for (const t of tracing) {
+    assert.equal(t.tool.catheter, true, `${t.at}: an HVPG tracing with no catheter on the figure`);
+    assert.ok(['free', 'wedge', 'result'].includes(String(t.s.cath)), `${t.at}: the catheter is not on the figure (cath ${String(t.s.cath)})`);
+  }
+  // the slides that teach a drug's fall in HVPG draw the pressure scale, which needs no device
+  for (const at of ['treatment/prop', 'treatment/carv', 'treatment/carv-sin', 'varices/predesci']) {
+    const x = TOOLS.find((t) => t.at === at);
+    assert.ok(x, at);
+    assert.equal(x.kind, 'trial', at);
+    assert.equal(x.tool.pressure, true, at);
+  }
+});

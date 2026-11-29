@@ -1,6 +1,6 @@
 import { Chart } from '../Chart.tsx';
 import { trialOf, fitWords, type Fit, type TrialPressure } from './model.ts';
-import { trialFrame } from './frame.ts';
+import { trialFrame, pressureFrame } from './frame.ts';
 import { useUi } from '../../ui-store.ts';
 import '../charts.css';
 
@@ -13,6 +13,15 @@ export function TrialCard({ id, fit = null, head = true, pressure = null }: { id
   return (
     <div className="pz-trial">
       <Chart tag="chart:trial" deps={deps} label={t.name} build={(c) => trialFrame(t, fit, c, { head, compact: head && phone, pressure })} />
+    </div>
+  );
+}
+
+/** The HVPG scale on its own (a beta-blocker slide with no trial under it): the slide's HVPG, the one before, the CSPH line and the percent fall. */
+export function PressureCard({ pressure }: { pressure: TrialPressure }) {
+  return (
+    <div className="pz-trial">
+      <Chart tag="chart:trial" deps={[pressure.from, pressure.to]} label="HVPG" build={(c) => pressureFrame(pressure, c)} />
     </div>
   );
 }

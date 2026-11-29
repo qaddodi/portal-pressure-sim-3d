@@ -3,11 +3,19 @@ import type { ChartCtx } from '../Chart.tsx';
 import { measure } from '../measure.ts';
 import { look } from '../looks.ts';
 import type { Frame, Shape } from '../scene.ts';
-import { trialLayout, trialWords, TONE, type Fit, type Trial, type TrialOpts } from './model.ts';
+import { trialLayout, pressureLayout, trialWords, TONE, type TrialLayout, type Fit, type Trial, type TrialOpts, type TrialPressure } from './model.ts';
 
+/** The HVPG scale with no trial under it (the Treatment slides' beta-blocker cards). */
+export function pressureFrame(p: TrialPressure, c: ChartCtx): Frame {
+  const L = pressureLayout(p, Math.max(160, c.w), c.type.sm, measure);
+  return frameOf(L, c, `HVPG ${p.to == null ? 'not measured' : `${p.to.toFixed(1)} mmHg`}${p.from == null ? '' : `, from ${p.from.toFixed(1)}`}`);
+}
 export function trialFrame(t: Trial, fit: Fit | null, c: ChartCtx, opts: TrialOpts = {}): Frame {
-  const f = c.type.sm, W = Math.max(160, c.w);
-  const L = trialLayout(t, W, f, measure, fit, opts);
+  return frameOf(trialLayout(t, Math.max(160, c.w), c.type.sm, measure, fit, opts), c, trialWords(t, fit));
+}
+
+function frameOf(L: TrialLayout, c: ChartCtx, label: string): Frame {
+  const W = Math.max(160, c.w);
   const H = { host: 'trial' };
   const lk = (key: string, params: Record<string, string> = {}) => look(c, H, key, {}, params);
   const shapes: Shape[] = [];
@@ -23,7 +31,7 @@ export function trialFrame(t: Trial, fit: Fit | null, c: ChartCtx, opts: TrialOp
     const l = lk(s.look);
     shapes.push({ k: 'text', x: s.x, y: s.y, s: s.t, size: l.size!, weight: l.weight, color: l.fill!, anchor: s.anchor, ls: l.ls });
   }
-  return { w: W, h: L.H, shapes, label: trialWords(t, fit) };
+  return { w: W, h: L.H, shapes, label };
 }
 
 export { TONE };
