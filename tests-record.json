@@ -1,1 +1,83 @@
-[]
+[
+  {
+    "date": "2026-11-29T08:17:56.380Z",
+    "commit": "3826d00c",
+    "result": "red",
+    "core": {
+      "tests/card-box-sequences.test.ts": true,
+      "tests/key-fits-card.test.ts": true,
+      "tests/catheter-ring-turns.test.ts": true,
+      "tests/core-asks-nothing.test.ts": true
+    },
+    "total": 6805,
+    "failing": 13,
+    "minutes": 30,
+    "failures": [
+      {
+        "file": "tests/beat-bp-slides.test.ts",
+        "line": 14,
+        "name": "a beat monitor whose words give the blood pressure shows it"
+      },
+      {
+        "file": "tests/charts-ladder.test.ts",
+        "line": 124,
+        "name": "the copied files are what the 2D app gives (the script says so), and the registry marks the chart done"
+      },
+      {
+        "file": "tests/charts-stent.test.ts",
+        "line": 45,
+        "name": "the trace along the stent is the engine's, written where the 2D picture puts it"
+      },
+      {
+        "file": "tests/charts-stent.test.ts",
+        "line": 87,
+        "name": "the waist and the loss shares are the 2D app's (copied file)"
+      },
+      {
+        "file": "tests/histories.test.ts",
+        "line": 94,
+        "name": "TIPS that has narrowed: the TIPS first brings the gradient under 12; months later the stent narrows and it is back over 12 with the fluid, and Doppler picks it up"
+      },
+      {
+        "file": "tests/labels-cath.test.ts",
+        "line": 16,
+        "name": "the 2D card numbers are the copied ones, and the placing files are the 2D app's (PPS_2D_REPO compares)"
+      },
+      {
+        "file": "tests/no-pop.test.ts",
+        "line": 35,
+        "name": "(b) a 3D-owned `display: none` under a state selector has an opacity ease on that class, or is listed"
+      },
+      {
+        "file": "tests/one-time.test.ts",
+        "line": 16,
+        "name": "performance.now, setTimeout and setInterval appear only in src/clock/ (allowance 0)"
+      },
+      {
+        "file": "tests/response-rule.test.ts",
+        "line": 35,
+        "name": "a slide names the cut its tile applies: \"20%\" and \"12 mmHg\" after a bleed or in a decompensated patient, \"10%\" in primary prophylaxis"
+      },
+      {
+        "file": "tests/source-grep-ratchet.test.ts",
+        "line": 15,
+        "name": "the repo stays inside the allowance (tests/source-grep-allow.json only goes down; a listed-nowhere test file has none)"
+      },
+      {
+        "file": "tests/table-arrows-unchanged.test.ts",
+        "line": 63,
+        "name": "07.11: the EVL row's 16.4 to 15.3 is level, not a green \"better\" against the words"
+      },
+      {
+        "file": "tests/timeline-moments.test.ts",
+        "line": 81,
+        "name": "every day a baked history headlines carries the model at its end, on its last line, and the restored model reads the day record; what it re-raises keeps the future"
+      },
+      {
+        "file": "tests/treat-changes.test.ts",
+        "line": 13,
+        "name": "the Changes list reads the same as the 2D app for every preset and every branch"
+      }
+    ]
+  }
+]
