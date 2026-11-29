@@ -73,8 +73,19 @@ async function load(d: Deck): Promise<void> {
   if (useUi.getState().deck?.id === d.id) publish();
 }
 
+/** The notes window is for Macs only for now: a phone, an Android device or anything else is out.
+ *  iPadOS reports itself as a Mac but has a touch screen, so more than one touch point means a tablet. */
+export function canPresenterView(nav: { platform?: string; userAgent?: string; maxTouchPoints?: number } | null | undefined = typeof navigator === 'undefined' ? null : navigator): boolean {
+  if (!nav) return false;
+  const ua = nav.userAgent ?? '', pf = nav.platform ?? '';
+  if (/iPhone|iPad|iPod|Android/i.test(ua) || /iPhone|iPad|iPod/i.test(pf)) return false;
+  if ((nav.maxTouchPoints ?? 0) > 1) return false;
+  return /^Mac/i.test(pf) || /Macintosh/i.test(ua);
+}
+
 /** Opens (or brings forward) the notes window. Call it inside a key press or a tap, so the browser lets it open. True when it opened. */
 export function openPresenterView(): boolean {
+  if (!canPresenterView()) return false;
   const l = ensure();
   const d = useUi.getState().deck;
   const opened = l.open();

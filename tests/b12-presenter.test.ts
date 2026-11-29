@@ -208,3 +208,21 @@ test('a patient who is bleeding or has ascites fails the compensated trials; a b
   assert.equal(historyOf({ decompensated: false }, true)?.source, 'session', 'a session that saw a decompensation says so');
   assert.equal(historyOf(null), null);
 });
+
+test('the Presenter view is Macs only: a desktop Mac has it, an iPhone, an iPad (also as a touch Mac), an Android device, Windows and a bare node do not', async () => {
+  const { canPresenterView } = await import('../src/ui/deck/presenter-link.ts');
+  assert.equal(canPresenterView({ platform: 'MacIntel', userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', maxTouchPoints: 0 }), true);
+  assert.equal(canPresenterView({ platform: 'iPhone', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)', maxTouchPoints: 5 }), false);
+  assert.equal(canPresenterView({ platform: 'iPad', userAgent: 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X)', maxTouchPoints: 5 }), false);
+  assert.equal(canPresenterView({ platform: 'MacIntel', userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', maxTouchPoints: 5 }), false);
+  assert.equal(canPresenterView({ platform: 'Linux armv81', userAgent: 'Mozilla/5.0 (Linux; Android 14)', maxTouchPoints: 5 }), false);
+  assert.equal(canPresenterView({ platform: 'Win32', userAgent: 'Mozilla/5.0 (Windows NT 10.0)', maxTouchPoints: 0 }), false);
+  assert.equal(canPresenterView(null), false);
+});
+
+test('the menu entry, the P key and the library call all check the Mac gate', () => {
+  const rd = (f: string) => readFileSync(join(import.meta.dirname, '..', f), 'utf8');
+  assert.match(rd('src/ui/menu/UMenu.tsx'), /canPresenterView\(\) \? <Btn icon="projector"/);
+  assert.match(rd('src/ui/deck/useDeckInput.ts'), /case 'presenter': if \(canPresenterView\(\)/);
+  assert.match(rd('src/ui/talk/library.ts'), /if \(!canPresenterView\(\)\) return;/);
+});

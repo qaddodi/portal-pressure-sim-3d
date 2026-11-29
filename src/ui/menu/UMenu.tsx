@@ -30,6 +30,7 @@ import { readMine, type Script } from '../deck/script-library.ts';
 import { deckOf } from '../deck/deck-of.ts';
 import { openImport } from '../deck/dialogs.ts';
 import { W } from '../deck/words.ts';
+import { canPresenterView } from '../deck/presenter-link.ts';
 import { useScripts, newScript, addStep, removeScript, exportScript, shareScript, shareDeck, shareView, notes, present, presenterView } from '../talk/library.ts';
 import { UI } from '../strings.generated.ts';
 import { presentTopics, patientGroups, LEVELS, slideCount, type DeckMeta } from './library.ts';
@@ -73,7 +74,7 @@ function DeckPv({ d, close }: { d: DeckMeta; close(): void }) {
       <div className="um-acts">
         {r ? <Btn primary icon="play" label={`Resume ${r.at + 1} / ${r.n}`} onClick={() => go(r.at)} /> : null}
         <Btn primary={!r} ghost={false} icon="play" label={r ? W.fromStart : W.present} onClick={() => go()} />
-        <Btn icon="projector" label={W.presenterView} title={W.presenterViewTitle} onClick={() => { presenterView(d.id, r?.at ?? 0); close(); }} />
+        {canPresenterView() ? <Btn icon="projector" label={W.presenterView} title={W.presenterViewTitle} onClick={() => { presenterView(d.id, r?.at ?? 0); close(); }} /> : null}
         <Btn icon="share" label={W.copyLink} onClick={() => shareDeck(d.id)} />
         <Btn icon="print" label={W.printNotes} title={W.printNotesTitle} onClick={() => notes(d.id)} />
       </div>

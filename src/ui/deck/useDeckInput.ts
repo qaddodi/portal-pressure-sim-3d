@@ -5,7 +5,7 @@ import { useShell, anyShellPanel } from '../shell/store.ts';
 import { clickerKey, addDigit, DIGIT_MS, type ClickAct } from './clicker.ts';
 import { stopTalk } from '../shell/talk.ts';
 import { finishTalk } from '../cards/finish.ts';
-import { openPresenterView } from './presenter-link.ts';
+import { openPresenterView, canPresenterView } from './presenter-link.ts';
 import { W } from './words.ts';
 import { createLaser, type Laser } from './laser.ts';
 import './laser.css';
@@ -65,7 +65,7 @@ function carryOut(a: ClickAct, ui: ReturnType<typeof useUi.getState>, sh: Return
     case 'black': ui.setBlack(); break;
     case 'full': toggleFull(); break;
     case 'jump': ui.setJump(); break;
-    case 'presenter': if (!openPresenterView()) sh.say(W.noNotesWindow, 'bad'); break;
+    case 'presenter': if (canPresenterView() && !openPresenterView()) sh.say(W.noNotesWindow, 'bad'); break;
     case 'laser': laser.toggle(); break;
     case 'swallow': if (a.clear) d.clear(); break;
     case 'escape': if (ui.black) ui.setBlack(false); else if (cardZoom.on) void cardZoom.close(); else stopTalk(); break;
