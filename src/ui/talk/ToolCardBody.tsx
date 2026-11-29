@@ -43,6 +43,7 @@ import { ghostOf } from './ghost.ts';
 import { claimSlide, holdSlideDevices } from './slide-claim.ts';
 import { StiffCard } from '../charts/stiff/StiffCard.tsx';
 import { ScoresCard } from '../charts/scores/ScoresCard.tsx';
+import { scoresUnderCriteria } from '../charts/scores/slides.ts';
 import { VitalsCard } from '../charts/vitals/VitalsCard.tsx';
 import { LobuleCard } from '../charts/lobule/LobuleCard.tsx';
 import { engine } from '../../engine/index.ts';
@@ -60,6 +61,7 @@ import { useScope } from '../tests/endo/scope-state.ts';
 import { lazyRetry } from '../../boot/lazy-retry.ts';
 import { LazyBoundary } from '../shell/LazyBoundary.tsx';
 import { useUi } from '../ui-store.ts';
+import { layoutOf, isSideways } from '../layout/rules2d.ts';
 import { useToolRoomValue } from './tool-room.ts';
 import { useRoomFit } from './room-fit.ts';
 import { AbdomenPane } from '../tests/abdomen/AbdomenPane.tsx';
@@ -122,6 +124,7 @@ export function ToolCard({ deck, slide }: { deck: Deck; slide: Slide }): ReactNo
 
 function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): ReactNode {
   const env = useEnv(deck, i);
+  const vpw = useUi((x) => x.vp.w), vph = useUi((x) => x.vp.h);
   const room = useToolRoomValue() || undefined;   // (the room the data card leaves this picture, 2D --pz-room: the path card and the plane keep inside it)
   const { copied, cs, st, fp, params, healthy, results, fpOf } = env;
   const tool = (cs.tool ?? {}) as Rec;
@@ -151,7 +154,7 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
     case 'criteria': {
       // (the slides that give a case's liver function show its Child–Pugh and MELD under the criteria: charts/scores/slides.ts)
       const sc = slide.scores;
-      return sc ? <><CriteriaCard tool={tool as never} fp={fp as never} /><ScoresCard facts={sc} albumin={(fp?.salb as number | null | undefined) ?? null} note={false} /></> : <CriteriaCard tool={tool as never} fp={fp as never} />;
+      return sc && scoresUnderCriteria(layoutOf(vpw, vph), isSideways(vpw, vph)) ? <><CriteriaCard tool={tool as never} fp={fp as never} /><ScoresCard facts={sc} albumin={(fp?.salb as number | null | undefined) ?? null} note={false} /></> : <CriteriaCard tool={tool as never} fp={fp as never} />;
     }
     case 'scores': return <ScoresCard facts={(tool.facts as never) ?? {}} albumin={(fp?.salb as number | null | undefined) ?? null} />;
     case 'path': return <PathCard of={tool.of as string | undefined} patient={(tool.patient as Rec | undefined) ?? null} fp={fp as never} room={room} />;

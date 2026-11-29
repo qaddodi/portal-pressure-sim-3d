@@ -41,3 +41,13 @@ test('the Circuit resistor captions (reading 11.5, key 9.5 design sizes) draw at
   for (const [w, h] of [[320, 568], [375, 667], [390, 844], [844, 390], [820, 1180], [1440, 900]] as const) for (const s of [9.5, 11.5]) assert.ok(fontPx(s, { w, h }) >= 12, `${w}x${h}: design ${s} → ${fontPx(s, { w, h })} px`);
   assert.match(readFileSync('src/scene/circuit/captions.css', 'utf8'), /\.cc-key \{ font-weight: 500; font-size: 12px;/);
 });
+
+test('a phone shows the criteria alone: the Child–Pugh and MELD block (288 px) is not stacked under them, which zoomed Preemptive TIPS to about 8 px (29 Nov)', async () => {
+  const { scoresUnderCriteria } = await import('../src/ui/charts/scores/slides.ts');
+  assert.equal(scoresUnderCriteria('stack', false), false);   // iPhone upright
+  assert.equal(scoresUnderCriteria('short', true), false);    // iPhone on its side
+  assert.equal(scoresUnderCriteria('tab', false), true);      // iPad upright
+  assert.equal(scoresUnderCriteria('wide', false), true);     // Mac
+  const src = readFileSync('src/ui/talk/ToolCardBody.tsx', 'utf8');
+  assert.match(src, /sc && scoresUnderCriteria\(layoutOf\(vpw, vph\), isSideways\(vpw, vph\)\)/);
+});
