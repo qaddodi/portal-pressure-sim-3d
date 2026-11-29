@@ -8,8 +8,7 @@ import { join } from 'node:path';
 
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? (n === 'debug' ? [] : walk(p)) : p.endsWith('.css') ? [p] : []; });
 
-// Figure labels in the 3D scene (not cards) that predate the floor and wait on Mohammad's ruling; each is named so a new one cannot hide behind it.
-const WAIT = ['src/scene/circuit/captions.css:.lb.cc-res .cc-key'];
+const WAIT: string[] = [];
 
 test('no card style sheet sets a literal font size under 12 px outside max()/clamp()/min()', () => {
   const bad: string[] = [];
@@ -35,4 +34,10 @@ test('the insufflation ladder lettering is 12 px and the foot row stays a fixed 
   const css = readFileSync('src/ui/styles/app-05-presenter-cards.css', 'utf8');
   assert.match(css, /\.endo-fill-read dt \{ font: 500 12px\/1\.1/);
   assert.match(css, /\.endo-ffoot \{[^}]*height: 36px/);
+});
+
+import { fontPx } from '../src/scene/labels/type.ts';
+test('the Circuit resistor captions (reading 11.5, key 9.5 design sizes) draw at 12 px or more on every screen, and the key keeps no 9.5 px fallback', () => {
+  for (const [w, h] of [[320, 568], [375, 667], [390, 844], [844, 390], [820, 1180], [1440, 900]] as const) for (const s of [9.5, 11.5]) assert.ok(fontPx(s, { w, h }) >= 12, `${w}x${h}: design ${s} → ${fontPx(s, { w, h })} px`);
+  assert.match(readFileSync('src/scene/circuit/captions.css', 'utf8'), /\.cc-key \{ font-weight: 500; font-size: 12px;/);
 });

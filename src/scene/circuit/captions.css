@@ -11,7 +11,7 @@
 .lb.cc-res .cc-row > span, .lb.cc-res .cc-key { line-height: 1.1; -webkit-text-stroke: var(--lb-halo-w) var(--lb-halo); paint-order: stroke fill; stroke-linejoin: round; }
 .lb.cc-res .lb-name { font-weight: 600; color: var(--lb-name); }
 .lb.cc-res .lb-val { font-weight: 600; color: var(--lb-val); margin-left: var(--lb-g-val); }
-.lb.cc-res .cc-key { font-weight: 500; font-size: 9.5px; color: var(--lb-name); }
+.lb.cc-res .cc-key { font-weight: 500; font-size: 12px; color: var(--lb-name); }
 
 /* a zone title that opens a card (the Liver's and the Heart's, as in 2D): the one caption that takes the pointer */
 .lb.cc-zone.cc-link { pointer-events: auto; cursor: pointer; }
