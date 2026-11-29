@@ -25,6 +25,7 @@ import { skinsDigest, type BakedSkin, type BakedSkins, type PlainBake } from './
 import { sdArm, skinKOf, type Capsule } from './sdf.ts';
 import { SKIN_CUT_NONE, armR, SKIN_GROWERS, SKIN_HIDDEN, SKIN_HOLE_NONE, SkinBuildError, type SkinCut, type SkinJunction, type SkinMesh, type Vec3 } from './types.ts';
 import { partKey, partOf, partSpecs, plainOf, weldOf } from './plain.ts';
+import { embolFactorOf } from '../embolized.ts';
 import { armPresenceAt, hiWeightAt, lensUAt, liveFadeAt, uFadeOf, wedgeSeamD, type FadeState, type HiState } from './arm-twins.ts';
 import type { VesselObject } from '../vessel-object.ts';
 import type { ArmAxis, ArmColour } from './skin-object.ts';
@@ -922,17 +923,19 @@ export class SkinSet {
         const u = a.obj.toon.uniforms, v = (k: string) => u[k]!.value as { x: number; y: number; z: number; w: number };
         const fade: FadeState = { mode: u.fadeMode!.value as number, a: [v('fadeA').x, v('fadeA').y, v('fadeA').z, v('fadeA').w], line: [v('fadeLine').x, v('fadeLine').y, v('fadeLine').z, v('fadeLine').w], cavaEnd: [v('cavaEnd').x, v('cavaEnd').y], stumpCut: v('stump').x, len: u.len!.value as number, units: 300 };
         const hi: HiState = { on: u.hiOn!.value as number, dir: u.hiDir!.value as number, offset: u.hiOffset!.value as number, ahead: u.hiAhead!.value as number, behind: u.hiBehind!.value as number, ends: [v('hiEnds').x, v('hiEnds').y], fade: u.hiFade!.value as number, len: u.len!.value as number };
-        const f = liveFadeAt(fade, a.u, a.x, a.y), h = hiWeightAt(hi, a.u), l = lensUAt(a.span, a.u);
+        // (an embolized arm is faded by its own share: the skin takes the arm's alpha with it, but not its weld, so the join stays whole: embolized.ts embolFactorOf)
+        const emb = embolFactorOf(a.id);
+        const f = liveFadeAt(fade, a.u, a.x, a.y) * emb, h = hiWeightAt(hi, a.u), l = lensUAt(a.span, a.u);
         const col = u.color!.value as { r: number; g: number; b: number }, lu = (u.lensUse!.value as number) > 0.5 ? 1 : 0;
         const nar = a.obj.toonMesh.geometry.getAttribute('narrow')?.getX(a.vi) ?? 0;   // (the stenosis waist the tube has at its seam; disease/clamps.ts writes it, only for a vessel that is stenosed)
         if (a.last[0] !== f || a.last[1] !== h || a.last[2] !== l || a.last[3] !== col.r || a.last[4] !== col.g || a.last[5] !== col.b || a.last[6] !== lu || a.last[7] !== nar) {
           a.last = [f, h, l, col.r, col.g, col.b, lu, nar, a.last[8] ?? NaN, a.last[9] ?? NaN, a.last[10] ?? NaN]; both((d, k) => d.setArm(k, f, h, l, { r: col.r, g: col.g, b: col.b, a: lu }, nar)); any = true;
         }
         // the tube's fade by its length share, for an arm whose seam stands in a fade (the skin's alpha at each vertex is the tube's there, not its value at the seam)
-        { const pf = uFadeOf(fade, f), k = pf ?? [-1, -1, -1, -1];
+        { const pf0 = uFadeOf(fade, f), pf = pf0 && emb < 1 ? ([pf0[0], pf0[1], pf0[2] * emb, pf0[3] * emb] as const) : pf0, k = pf ?? [-1, -1, -1, -1];
           if (a.fk[0] !== k[0] || a.fk[1] !== k[1] || a.fk[2] !== k[2] || a.fk[3] !== k[3]) { a.fk = [k[0]!, k[1]!, k[2]!, k[3]!]; both((d, kk) => d.setFade?.(kk, pf)); any = true; } }
         // the arm's presence: the skin is there as much as its tube is (visible, drawn on, dissolved)
-        const pr = armPresenceAt(a.obj.group.visible, u.reveal!.value as number, u.fade!.value as number, a.u);
+        const pr = armPresenceAt(a.obj.group.visible, u.reveal!.value as number, (u.fade!.value as number) / emb, a.u);   // (the weld follows the vessel's presence, not its embolized fade)
         if (a.grow) {
           // a GROWING arm: the skin does not morph with it (it is one static shape with the arm whole); the arm's tube grows with its own flared end and from growth 0.9 to 1 the welded skin comes in over it (the weld, below).
           // Its presence dithers the skin as any arm's does (at most the weld's own share there, so it is never a second hole). A dotted thread (a closed potential collateral) counts 0: its tube is not cut, and the trunk is the plain trunk

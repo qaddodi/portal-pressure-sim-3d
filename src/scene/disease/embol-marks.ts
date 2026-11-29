@@ -11,7 +11,7 @@ export const EMBOL_VS = RING_VS;
 import { UNITS_PER_SCENE as U } from '../frame2d.ts';
 import { rawColor } from '../materials/cel.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
-import { VESSEL_LAYER } from '../layers.ts';
+import { VESSEL_LAYER, FAINT_ONLY_LAYER } from '../layers.ts';
 import { NETWORK } from '../vessels/network.ts';
 import { RING_K, RING_X, RING_LINE_K } from '../vessels/embolized.ts';
 
@@ -69,7 +69,10 @@ export class EmbolMarks {
           uAlpha: { value: 0 }, uRed: { value: new Color() }, uGround: { value: new Color() },
         } });
       const mesh = new Mesh(new PlaneGeometry(2, 2), mat);
-      mesh.frustumCulled = false; mesh.renderOrder = 60; mesh.layers.set(VESSEL_LAYER);
+      mesh.frustumCulled = false; mesh.renderOrder = 60;
+      this.group.add(mesh);
+      mesh.raycast = () => undefined;   // (a mark is never picked: its quad is two units wide at the origin, only its shader's ring is drawn)
+      mesh.layers.set(FAINT_ONLY_LAYER);
       this.marks.push({ id: v.id, mesh, mat, k: 0 });
     }
     this.applyLook('light');
@@ -86,12 +89,14 @@ export class EmbolMarks {
     for (const m of this.marks) {
       const a = m.k * this.fade;
       const vis = a > 0.003;
-      // (it stands in the group only while it shows: nothing of a hidden mark is drawn or walked)
-      if (vis !== (m.mesh.parent === this.group)) { if (vis) this.group.add(m.mesh); else this.group.remove(m.mesh); }
+      // (a mark is on the vessels' pass only while it shows; off it, it stays in the graph on the layer nothing is drawn from, so its program is still held and warmed)
+      if (vis !== m.mesh.layers.isEnabled(VESSEL_LAYER)) m.mesh.layers.set(vis ? VESSEL_LAYER : FAINT_ONLY_LAYER);
       if (m.mat.uniforms.uAlpha!.value !== a) m.mat.uniforms.uAlpha!.value = a;
     }
   }
   /** What is drawn, for the tests: each mark's id, alpha and whether it shows. */
-  state(): { id: string; alpha: number; visible: boolean }[] { return this.marks.map((m) => ({ id: m.id, alpha: m.mat.uniforms.uAlpha!.value as number, visible: m.mesh.parent === this.group })); }
+  state(): { id: string; alpha: number; visible: boolean }[] {
+    return this.marks.map((m) => ({ id: m.id, alpha: m.mat.uniforms.uAlpha!.value as number, visible: m.mesh.layers.isEnabled(VESSEL_LAYER) }));
+  }
   dispose(): void { for (const m of this.marks) { m.mesh.geometry.dispose(); m.mat.dispose(); } }
 }

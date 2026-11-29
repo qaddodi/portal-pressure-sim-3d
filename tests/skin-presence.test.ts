@@ -70,3 +70,30 @@ test('every skin takes its arms\' presence: whole when the arms are, only as muc
     assert.ok(pres(d0).slice(0, ids.length).every((p) => Math.abs(p - 0.5) < 1e-9), 'dissolves with its arms');
   } finally { scene.dispose(); setSmoothJoins(was); }
 });
+
+import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
+import { EMBOL_FADE, setEmbolized } from '../src/scene/vessels/embolized.ts';
+test('a faded EMBOLIZED arm keeps its weld and its presence at the junction (the join stays whole) and its skin takes the arm\'s alpha with it: every collateral that is an arm of a skin', () => {
+  const { scene, set, draws, was } = built();
+  try {
+    const seen = new Set<string>();
+    for (const d of draws) {
+      const ids = set.armIdsOf(d);
+      ids.forEach((id, i) => {
+        const o = scene.vesselObject(id) as VesselObject;
+        if (NETWORK_BY_ID.get(id)?.kind !== 'collateral') return;
+        set.sync();
+        const before = { pres: pres(d)[i]!, alpha: (d.material.uniforms.armAF!.value as Array<{ y: number }>)[i]!.y, weld: [o.skinWeld(0), o.skinWeld(1), o.skinWeld(2)] };
+        scene.embol.set([id], true); setEmbolized([id]); scene.pushFades(); set.sync();
+        const after = { pres: pres(d)[i]!, alpha: (d.material.uniforms.armAF!.value as Array<{ y: number }>)[i]!.y, weld: [o.skinWeld(0), o.skinWeld(1), o.skinWeld(2)] };
+        assert.ok(Math.abs(o.fade - EMBOL_FADE) < 1e-9, `${id}: the tube is faded`);
+        assert.ok(Math.abs(after.pres - before.pres) < 1e-9, `${id}: the skin's presence of the arm is as it was (${before.pres} -> ${after.pres}), so the weld does not drop`);
+        assert.deepEqual(after.weld, before.weld, `${id}: the tube's cut ends keep their weld`);
+        assert.ok(Math.abs(after.alpha - before.alpha * EMBOL_FADE) < 1e-6, `${id}: the skin takes the arm's alpha (${before.alpha} -> ${after.alpha})`);
+        scene.embol.set([], true); setEmbolized([]); scene.pushFades(); set.sync();
+        seen.add(id);
+      });
+    }
+    assert.ok(seen.size >= 3, `collaterals that are skin arms were checked: ${[...seen].join(' ')}`);
+  } finally { scene.dispose(); setSmoothJoins(was); }
+});

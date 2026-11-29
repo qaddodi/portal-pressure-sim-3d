@@ -38,6 +38,12 @@ let now: ReadonlySet<string> = new Set();
 /** The vessels that are embolized now (written by the scene each frame of the model; read by presence and the shapes). */
 export const setEmbolized = (ids: Iterable<string>): void => { now = new Set(ids); };
 export const isEmbolized = (id: string): boolean => now.has(id);
+const factors = new Map<string, number>();
+/**
+ * The share of its opacity vessel `id` has now for being embolized (1: none). A junction skin reads it:
+ * it takes the arm's alpha with it but keeps the arm's weld, so the join stays whole while the vessel fades.
+ */
+export const embolFactorOf = (id: string): number => factors.get(id) ?? 1;
 /** The opacity an embolized vessel has at `k` (0 whole .. 1 as faded as it goes). */
 export const embolFadeAt = (k: number): number => 1 - k * (1 - EMBOL_FADE);
 
@@ -75,9 +81,9 @@ export class EmbolTracks {
   /** The ids with anything to show now (coming, whole or going back). */
   ids(): IterableIterator<string> { return this.p.keys(); }
   private push(): void {
-    for (const [id, t] of this.p) setEmbolWidth(id, easeMove(t.p), t.goal);
+    for (const [id, t] of this.p) { setEmbolWidth(id, easeMove(t.p), t.goal); factors.set(id, embolFadeAt(easeMove(t.p))); }
     // (a vessel that has gone back to nothing is let go of: its width is the model's again)
-    for (const id of this.gone) if (!this.p.has(id)) setEmbolWidth(id, 0, false);
+    for (const id of this.gone) if (!this.p.has(id)) { setEmbolWidth(id, 0, false); factors.delete(id); }
     this.gone = new Set(this.p.keys());
   }
   private gone = new Set<string>();
