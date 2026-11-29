@@ -79,11 +79,14 @@ export interface TText { x: number; y: number; t: string; look: string; anchor: 
 export interface TRect { x: number; y: number; w: number; h: number; r: number; look: string; tone?: string }
 export interface TPath { pts: number[]; look: string }
 export interface TrialLayout { texts: TText[]; rects: TRect[]; paths: TPath[]; H: number }
-export interface TrialOpts { head?: boolean; zero?: boolean; compact?: boolean }
+/** The HVPG scale over a trial's arms (owner, 29 Nov: the carvedilol slide): the slide's own HVPG before and now, against the CSPH line. null: no reading yet. */
+export interface TrialPressure { from: number | null; to: number | null }
+export const PRESSURE_MAX = 16, CSPH_MMHG = 10;
+export interface TrialOpts { head?: boolean; zero?: boolean; compact?: boolean; pressure?: TrialPressure | null }
 
 /** The card's drawing for trial t at width W and base type size f. head false: no name or source line (the Tests card's open trial). zero: every bar at no width (the
  *  drawing a grow starts from). compact: the phone's card, the two large numbers carry the arms without their bars or their people. */
-export function trialLayout(t: Trial, W: number, f: number, meas: Measure, fit: Fit | null = null, { head = true, zero = false, compact = false }: TrialOpts = {}): TrialLayout {
+export function trialLayout(t: Trial, W: number, f: number, meas: Measure, fit: Fit | null = null, { head = true, zero = false, compact = false, pressure = null }: TrialOpts = {}): TrialLayout {
   const texts: TText[] = [], rects: TRect[] = [], paths: TPath[] = [];
   const px = (look: string) => TYPE[look]![1] * f, wt = (look: string) => TYPE[look]![0], lh = (look: string) => px(look) * 1.32;
   const mt = (s: string, look: string) => meas(s, px(look), wt(look));
@@ -95,6 +98,30 @@ export function trialLayout(t: Trial, W: number, f: number, meas: Measure, fit: 
     y += L.length * lh(look);
     return L;
   };
+  if (pressure && pressure.to != null) {
+    // the model's pressure first: a scale from 0 to 16 mmHg with the CSPH line at 10, the fall from his earlier HVPG to this one as a band, the two numbers and the percent fall
+    lines('HVPG, mmHg · model', 'trial.v', ALL_LINES);
+    y += f * 0.5;
+    const X = (v: number) => (W * Math.max(0, Math.min(PRESSURE_MAX, v))) / PRESSURE_MAX, sh = Math.max(6, Math.round(f * 0.55));
+    const ty = y + f * 1.3;
+    rects.push({ x: 0, y: ty, w: W, h: sh, r: sh / 2, look: 'trial.track' });
+    const a = pressure.from, b = pressure.to;
+    if (a != null && Math.abs(a - b) > 0.01) { const x0 = X(Math.min(a, b)), x1 = X(Math.max(a, b)); rects.push({ x: x0, y: ty, w: x1 - x0, h: sh, r: sh / 2, look: 'trial.bar', tone: 's1' }); }
+    paths.push({ pts: [X(CSPH_MMHG), ty - f * 0.25, X(CSPH_MMHG), ty + sh + f * 0.25], look: 'trialfit.x' });
+    say(X(CSPH_MMHG), ty - f * 0.4, `CSPH ${CSPH_MMHG}`, 'trial.n', 'middle');
+    y = ty + sh + f * 0.5;
+    const now = `${b.toFixed(1)}`, N2 = px('trial.pct');
+    if (a != null && Math.abs(a - b) > 0.01) {
+      say(0, y + N2 * 0.76, a.toFixed(1), 'trial.n');
+      const fall = Math.round(((a - b) / a) * 100);
+      say(W, y + N2 * 0.76, `${fall > 0 ? '−' : '+'}${Math.abs(fall)}%`, 'trial.eff', 'end');
+      const x1 = mt(a.toFixed(1), 'trial.n') + f * 0.7;
+      say(x1, y + N2 * 0.76, 'to', 'trial.n');
+      say(x1 + mt('to', 'trial.n') + f * 0.7, y + N2 * 0.76, now, 'trial.pct');
+    } else say(0, y + N2 * 0.76, now, 'trial.pct');
+    y += N2 * 0.76 + f * 1.4;
+    rects.push({ x: 0, y: y - f * 0.6, w: W, h: 1, r: 0, look: 'trial.track' });
+  }
   if (head) {
     if (!compact) { lines(t.name, 'trial.name', ALL_LINES); y += f * 0.15; }
     lines(`${trialSource(t)} · ${t.n} randomized`, 'trial.src', ALL_LINES);

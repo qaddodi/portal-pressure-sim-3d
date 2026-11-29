@@ -91,7 +91,7 @@ export const TOOL_OPTIONS: Record<string, readonly string[]> = {
   stent: ['vessel', 'show', 'to'],
   evgraph: [],
   lumen: ['vessel', 'site', 'name'],
-  trial: ['id', 'at', 'facts'],
+  trial: ['id', 'at', 'facts', 'pressure'],
   forest: ['ids'],
   saag: ['extra', 'own'],
   fluid: ['forces', 'window'],

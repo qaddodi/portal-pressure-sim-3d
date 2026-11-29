@@ -91,3 +91,19 @@ test('flow-time: the two heads\' values are the third from last and last shapes 
   assert.match(s, /shapes\.length - 3 \+ 2 \* j/);
   assert.doesNotMatch(s, /shapes\.length - 2 \+ j/);
 });
+
+test('the HVPG scale over a trial (the carvedilol slide) fits the card at every width and look, says both pressures and the percent fall, and an unmeasured slide draws none', () => {
+  const t = TRIALS.predesci!;
+  eachLook((look) => {
+    for (const w of [300, 330, 430]) {
+      const c = ctxOf(look, w);
+      const withP = trialFrame(t, null, c, { pressure: { from: 11.1, to: 8.5 } });
+      judge(withP, look);
+      judge(trialFrame(t, null, ctxOf(look, w, 'phone-portrait'), { compact: true, pressure: { from: 11.1, to: 8.5 } }), look);
+      const words = withP.shapes.filter((s) => s.k === 'text').map((s) => (s as { s: string }).s).join(' | ');
+      assert.ok(words.includes('11.1') && words.includes('8.5') && words.includes('−23%') && words.includes('CSPH 10'), words);
+      assert.ok(withP.h > trialFrame(t, null, c).h);
+      assert.equal(trialFrame(t, null, c, { pressure: { from: null, to: null } }).h, trialFrame(t, null, c).h);
+    }
+  });
+});
