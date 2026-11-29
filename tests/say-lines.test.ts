@@ -1,14 +1,15 @@
-// The "say this" line of every slide of the twelve core talks (owner, 29 Nov 2026: notes "perfect and beautiful" for every deck; src/decks/say).
+// The "say this" line of every slide of every talk (owner, 29 Nov 2026: notes "perfect and beautiful" for every deck; src/decks/say).
 // Each is short enough to say in one breath or two, names no reading of the case (the room reads those on the card), and is printed first in the notes and in the Presenter view.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadBuiltin } from '../src/decks/registry.ts';
+import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import { blocksOf, handoutHTML } from '../src/ui/deck/handout.ts';
 import { viewsOf } from '../src/ui/deck/presenter-link.ts';
 import { SAY, sayOf } from '../src/decks/say/index.ts';
 import type { Deck } from '../src/decks/schema.ts';
 
-const CORE = ['circulation', 'hvpg', 'stiffness', 'varices', 'carvedilol', 'variceal-bleed', 'next-bleed', 'tips-candidacy', 'tips-complete', 'ascites', 'encephalopathy', 'recompensation'];
+/** Every built-in talk: the core twelve (core.ts) and More talks (more.ts). */
+const TALKS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
 const deck = async (id: string): Promise<Deck> => (await loadBuiltin(id))!;
 const authored = (d: Deck) => blocksOf(d).map((b) => b.parts[0]!.id);
 const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
@@ -17,14 +18,14 @@ const BANNED = /\b(delve|crucial|pivotal|robust|leverage|landscape|tapestry|navi
 /** A model reading typed as a number ("the HVPG is 11.1 mmHg"): the card shows it, live. Thresholds carry a comparison (≥10 mmHg, <12 mmHg) and pass. */
 const TYPED = /\b(HVPG|PPG|WHVP|FHVP|MAP|gradient|ascites|varix|varices|sinusoidal flow)\b[^.;:]{0,25}?\b(?:is|was|of|at|to|reads?|now)\s+(?:about\s+)?\d+(?:\.\d+)?\s?(?:mmHg|L|mm|%)(?![\w/])/;
 
-test('every slide of the twelve core talks has a say line, and every line belongs to a slide', async () => {
+test('every slide of every talk has a say line, and every line belongs to a slide', async () => {
   const missing: string[] = [], stray: string[] = [];
-  for (const id of CORE) {
+  for (const id of TALKS) {
     const ids = authored(await deck(id));
     for (const s of ids) if (!sayOf(id, s)) missing.push(`${id}/${s}`);
     for (const k of Object.keys(SAY[id] ?? {})) if (!ids.includes(k)) stray.push(`${id}/${k}`);
   }
-  assert.deepEqual(missing, [], 'write the line in src/decks/say/core.ts');
+  assert.deepEqual(missing, [], 'write the line in src/decks/say/core.ts (the core twelve) or more.ts');
   assert.deepEqual(stray, [], 'a line whose slide is gone or renamed');
   for (const id of Object.keys(SAY)) assert.ok((await loadBuiltin(id)) != null, `${id} is not a talk`);
 });

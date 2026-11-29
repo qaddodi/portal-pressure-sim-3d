@@ -33,11 +33,11 @@ On screen (the tab that opens) the page is one readable column with a "Print or 
 
 ## The say line
 
-Every slide of the twelve core talks has a "say this" line (`src/decks/say/core.ts`): one to three spoken sentences, at most 45 words, in the
+Every slide of every talk has a "say this" line (`src/decks/say/core.ts` for the core twelve, `more.ts` for More talks): one to three spoken sentences, at most 45 words, in the
 attending's voice. It prints first, under **Say**, in larger type; the longer note follows under **Background**. The Presenter view shows it the same
 way. A line never types a reading of the case (the room reads it on the card), names only Baveno VIII among guidelines, and passes the human-writer
-word list (`tests/say-lines.test.ts`, which also fails when a core slide has no line or a line's slide is gone). The file is read only when the notes
-page or the Presenter view opens, so it is no part of the first load. The other 30 talks get theirs in `src/decks/say/` next.
+word list (`tests/say-lines.test.ts`, which also fails when any slide has no line or a line's slide is gone). The file is read only when the notes
+page or the Presenter view opens, so it is no part of the first load.
 
 ## What changed from the old page
 
