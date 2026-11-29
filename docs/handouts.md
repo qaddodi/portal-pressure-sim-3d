@@ -1,23 +1,45 @@
-# Printed notes (Present > a talk > Print notes)
+# Speaker notes on paper (Present > a talk > Print notes)
 
-`src/ui/deck/handout.ts` writes one standalone page per talk: the title, objectives and outline, then a block per slide, then the quick check. It is the 2D app's `handout.js`
-layout. Each slide's block opens with **the slide's picture** (the figure with its labels and data card; for a table or chart slide, that card, set across the page) beside its
-kicker, title, line with the model's numbers, equation, notes and question.
+Redesigned from first principles on 29 Nov 2026 (owner: "make them perfect and beautiful to print or save as pdf regardless of what slide deck").
+Code: `src/ui/deck/handout.ts`. Tests: `tests/notes-print.test.ts` (the page) and `tests/notes-match-slides.test.ts` (the notes against their slides).
 
-**How the pictures get there.** They are files, one per slide, exactly as in 2D: `public/brand/handout/<deck id>/<slide id>.webp`, listed in
-`src/ui/deck/handout-figures.generated.ts`. The notes page asks for a picture by its address when the page is opened (`<img>`; landscape ones take more of the row; one that does
-not load leaves no hole). Nothing is drawn on a canvas, nothing is read back from the 3D figure and no second WebGL context is made to print: the app's side is a string of HTML.
-The pictures (14 MB) are never part of the first load and never held offline: `scripts/pwa.mjs` leaves `brand/handout/` out of the service worker's list, so offline the notes
-print with their words only.
+## Why it can't go stale
 
-**Where the pictures come from.** `node scripts/copy-handout.mjs --from <2D checkout at the pin>` copies 2D's own pictures and rewrites the list (`--check` compares;
-`tests/deck-review-handout.test.ts` runs it when a 2D checkout at the pin is at hand). So today a picture shows the **2D app's figure**, as the tester guides do, until pictures of
-the 3D app are taken on the Mac (the cloud runs no browser).
+Nothing on the page is stored apart from the talk. Print notes writes the page from the deck the app plays at that moment, and every number is the
+model's at that slide (`slideFps`), printed the way the slide's own tile prints it (`tokens.ts` `valueText`: "4.8 L", "80,000/µL", "11.1 mmHg").
+Change a slide's words or the engine and the next print shows it. The only hand-written parts are the note and the question for the room, and
+three rules hold them to their slide on every talk:
 
-**What still prints without a picture: 102 of 512 slides.** 2D has none of them at the pin, so 2D prints them bare too: every slide of `gradients`, `same-gradient`,
-`two-lesions`, `tips-candidacy` and `tips-complete` (65), and 37 slides added to 17 other talks after 2D's pictures were last drawn. The exact list is `NO_PICTURE` in
-`tests/deck-review-handout.test.ts`; the test fails when a slide joins it by accident (a renamed id) and when a picture is added without shortening it.
+1. A note never says the same sentence twice.
+2. A note never types one of the case's readings ("in this case the HVPG is about 12 mmHg"). The case's numbers are braces (`{hvpg}`, `{hvpg@both}`)
+   read from the model at print time; a typed number is a threshold, a trial result or a curve point, listed in the test with its reason.
+3. Two slides the author wrote never carry the same note. A slide cut into several cards (`SPLIT_PAGES`) is printed as one block, with its note once.
 
-**Replacing a picture with one of the 3D app.** Put a WebP of the same name in `public/brand/handout/<deck>/` (720 px wide; 1200 px when the data card stands beside the figure),
-add its id to the list (or re-run the copy script first, then add), and take it out of `NO_PICTURE`. No scene API exists yet for taking them in the app; if one is wanted, it
-belongs in `src/scene/api.ts` as one call that returns the canvas's picture in the frame it was drawn (the scene's own renderer, never a new context), driven slide by slide on the Mac.
+`tests/notes-live-numbers.test.ts` still holds every typed quantity in a note.
+
+## What is on the page
+
+- **Opening:** "Speaker notes", the talk's title, its kind, slide count and minutes, the summary, "By the end you can" and the outline.
+- **One block per slide:** the slide number, and the minute it falls at (the talk's minutes shared evenly over its slides); the kicker and the title as
+  the room reads them; an **On screen** panel with exactly what the cards show (the case card in italics, each card's line with its readings in bold,
+  the equation, the caution, and the tiles' readings with the key ones in bold); then what to say (the note); **Ask the room** with the answer under it;
+  and the sources the note names, set apart in small type at the foot ("Source: Baveno VIII 4.6" sentences, and the slide's own source line).
+- **To close:** the quick check's questions with their answers, on a page of its own.
+- A block never breaks across a page. Any paper size (Letter or A4): the page sets only its margins. Black ink on white; the On screen panel keeps its
+  faint fill when printed.
+- Type is the app's own: Source Serif 4 for the title and slide titles, Inter for everything else, loaded from the app's `fonts/` folder.
+
+On screen (the tab that opens) the page is one readable column with a "Print or save as PDF" button; the button is not on the paper.
+
+## What changed from the old page
+
+- The pictures are gone. They were the retired 2D app's figures (`public/brand/handout/`, 14 MB, kept on disk but no longer asked for), so they showed
+  a different app from the one the room sees.
+- Readings print in their own units. The old page printed every reading as mmHg ("4800.0 mmHg" for 4.8 L of ascites, "80.0 mmHg" for platelets),
+  and so did the Presenter view's line; both now use the tile's format.
+- A slide cut into two cards printed its note and question twice; it now prints once.
+
+## Presenter view
+
+Offered on a Mac only (owner, 29 Nov: "Presenter view only for Macs please no more for phones for now"): `canPresenterView` in `src/ui/deck/presenter-link.ts`. On an
+iPhone, an iPad or any other device the menu has no Presenter view button, P does nothing in a talk and the Guide doesn't list P.

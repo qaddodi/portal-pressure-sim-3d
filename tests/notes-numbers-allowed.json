@@ -23,7 +23,6 @@
  "ncph/relation | 10 kPa": "curve",
  "ncph/relation | 5 mmHg": "curve",
  "next-bleed/relation | 12.5 mmHg": "curve",
- "next-bleed/relation | 13.3 mmHg": "curve",
  "next-bleed/relation | 17.6 mmHg": "curve",
  "next-bleed/relation | 5.0 mm": "curve",
  "next-bleed/relation | 7.3 mm": "curve",

@@ -9,6 +9,7 @@ import { MenuGroup, MenuItem } from './Menu.tsx';
 import { Menu } from '../surface/Menu.tsx';
 import { runFeature, type FeatureId } from './features.ts';
 import { keyLabel } from './platform.ts';
+import { canPresenterView } from '../deck/presenter-link.ts';
 
 const AUTHOR = 'Mohammad Almeqdadi, MD', AUTHOR_URL = 'https://qaddodi.github.io/#tools';   // 2D src/version.js
 const HELP_ICON: Record<string, string> = { Guide: 'book', 'Keyboard shortcuts': 'grid', 'About the model': 'info', References: 'case', Privacy: 'lock' };
@@ -54,7 +55,8 @@ export function Guide() {
   const open = useShell((s) => s.sheet === 'guide');
   const section = useShell((s) => s.helpSection);
   const g = UI.guide;
-  const keys = (group: string) => UI.shortcuts.filter((s) => s.group === group);
+  // (P opens the Presenter view only on a Mac: presenter-link.ts canPresenterView)
+  const keys = (group: string) => UI.shortcuts.filter((s) => s.group === group && !(group === 'While presenting' && s.keys === 'P' && !canPresenterView()));
   // (a press outside is recorded, so the tail of that press on the Guide's own opener does not open it again: store.ts closeByPress)
   const cancel = (by: CancelBy) => { if (by === 'press') useShell.getState().closeByPress(); else useShell.getState().close(); };
   return (
