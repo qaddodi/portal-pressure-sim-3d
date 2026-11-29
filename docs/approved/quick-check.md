@@ -16,3 +16,6 @@
 
 ## Why the old card looked wrong (28 Nov capture, HVPG and PPG 15/15)
 The hidden copy that sizes the card sat in column 1 of the list's grid, so the real rows were auto-placed into a second column and floated right of centre. Every row now names column 1.
+
+## Spare room (29 Nov 2026, Mohammad picked "Spread the room between the rows")
+The room kept for the longest answer is shared evenly by the four rows when nothing is open; it is no longer one empty band under question 4. Card size is unchanged, closed and open.

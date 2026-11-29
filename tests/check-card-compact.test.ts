@@ -27,3 +27,12 @@ test('a phone\'s check card is compact: title 21, line 13.5, questions 16 (answe
   assert.match(rule(`${sel} .pz-check`), /font-size:\s*16px/);
   assert.match(rule('.pzc-a > p'), /font:\s*400 \.875em/);
 });
+
+test('the spare room for the longest answer is shared by the rows, never left as a band under the last question', () => {
+  const src = readFileSync(new URL('../src/ui/cards/CheckCard.tsx', import.meta.url), 'utf8');
+  const m = /gridTemplateRows:\s*`([^`]*)`/.exec(src);
+  assert.ok(m, 'the list names its rows');
+  assert.doesNotMatch(m![1]!, /\bfr\b/, 'no flexible last row: it takes all the spare room as a band');
+  assert.match(m![1]!, /repeat\(\$\{shown\.length\}, auto\)/);
+  assert.match(rule('.pz-check li.pzc-ghost'), /grid-row:\s*1 \/ -1/);
+});

@@ -97,7 +97,7 @@ test('the quick check is sized once for its tallest answer: one answer open at a
   // the answers stack in one cell of a ghost the list's grid spreads over every row, so the list is as tall as its tallest answer whichever one is open (nothing measured, the grid does the sum)
   assert.match(check, /className="pzc-ghost" aria-hidden="true"/);
   assert.match(check, /className="pzc-gstack"/);
-  assert.match(check, /gridTemplateRows: `repeat\(\$\{shown\.length\}, auto\) 1fr`/, 'the last row takes what the ghost needs over the rows');
+  assert.match(check, /gridTemplateRows: `repeat\(\$\{shown\.length\}, auto\)`/, 'the rows share what the ghost needs over them (no 1fr band under the last question)');
   assert.match(check, /new Set<number>\(open\.has\(k\) \? \[\] : \[k\]\)/, 'one answer at a time on every screen, so the room is one answer\'s');
   assert.match(css, /\.pz-check li\.pzc-ghost \{[^}]*grid-row: 1 \/ -1;[^}]*visibility: hidden;[^}]*pointer-events: none;/);
   assert.match(css, /\.pz-check \.pzc-gstack > \.pzc-a \{ grid-area: 1 \/ 1;/);

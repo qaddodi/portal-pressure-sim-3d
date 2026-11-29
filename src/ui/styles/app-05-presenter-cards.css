@@ -301,7 +301,7 @@
 /* (while an answer fades the list lets it show past its own foot: a last answer that has shut stands below the shorter list) */
 .pz-check.shedding { overflow: visible; }
 /* (The card is sized once, for its questions and its tallest answer: the ghost is a hidden copy of the questions with every answer stacked in one cell, spread over every row of the list's grid (CheckCard).
-   The rows above it take their own height, the last row (1fr) takes what is left to the ghost's height, so the list is as tall as the ghost whichever answer is open and an answer opening or shutting changes no size.) */
+   The ghost spans every row, so the rows share its height evenly: each takes its own height and an equal part of what is left (no 1fr last row, which left it all as a band under the last question, 29 Nov), so the list is as tall as the ghost whichever answer is open and an answer opening or shutting changes no size.) */
 .pz-check li.pzc-ghost { grid-column: 1; grid-row: 1 / -1; visibility: hidden; pointer-events: none; border-top: 0; counter-increment: none; counter-reset: pzc; }
 .pz-check .pzc-gq + .pzc-gq { border-top: 1px solid transparent; }
 .pz-check .pzc-gstack { display: grid; }

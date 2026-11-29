@@ -12,6 +12,7 @@ import { tellCardResized, flipOffsets, ANSWER_IN_AT, ANSWER_OUT_BY } from './con
 /** The closing quick check, as the 2D app's: numbered questions; a tap opens the answer under its question, a second tap shuts it. One answer is open at a time.
  *  The card is sized ONCE, for its questions and its tallest answer (owner: a card never grows after it appears): a hidden copy of the questions with every answer stacked in one place (`.pzc-ghost`) stands in the list's own grid,
  *  so the list is as tall as that copy whichever answer is open, and an answer opening or shutting changes no size. Nothing is measured: the grid does the sum.
+ *  The rows share the spare room evenly, none is left as a band under the last question (29 Nov, Mohammad's pick).
  *  One change, one frame (content-resized.ts): the layout effect tells the card first, so the frame is at its new height and place before anything is read;
  *  the rows under the question then ease from where they stood to where they stand, the frame glides (CardFrame reveal / sink), and the answer's words
  *  wait for the frame's edge (opening) or are gone before it sinks (shutting): all on the one 420 ms glide (rail.ts GLIDE_MS). */
@@ -77,7 +78,7 @@ export function CheckCard({ deck, page = 0, pages = 1 }: { deck: Deck; page?: nu
         <h1 className="pz-h">{CHECK_TITLE}</h1>
         <p className="pz-line">{CHECK_LINE}{pages > 1 ? <span className="dk-pageno"> · {page + 1} of {pages}</span> : null}</p>
       </div>
-      <ol className={leaving.size ? 'pz-check shedding' : 'pz-check'} ref={list} start={first + 1} style={{ gridTemplateRows: `repeat(${shown.length}, auto) 1fr` }}>
+      <ol className={leaving.size ? 'pz-check shedding' : 'pz-check'} ref={list} start={first + 1} style={{ gridTemplateRows: `repeat(${shown.length}, auto)` }}>
         {shown.map(([q, a], j) => { const k = first + j; return (
           <li key={k} className={open.has(k) ? 'open' : shut(k) ? 'leaving' : undefined} style={{ gridRow: j + 1 }}>
             <button type="button" className="pzc-q" data-audit-select="" aria-expanded={open.has(k)} aria-controls={`pzc-a${k}`} onClick={() => toggle(k)}>
