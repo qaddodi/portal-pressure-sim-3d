@@ -24,13 +24,25 @@ export function replayOf(step: Replay['step'] | undefined, before: Own | undefin
   return step && (step.days ?? 0) > 0 && !step.sameAs && !step.restoreStep && before?.base ? { step, base: before.base } : undefined;
 }
 
+/** The answers that have arrived (a pending one is still queued). */
+const arrived = new WeakSet<Promise<Picked>>();
+/** `ctx.press`: this is a button press, which must not wait in the queue of the second engine behind the deck's own states
+ *  (the whole deck, 20 s in node and far more on a phone: "No stent" changed nothing for the first minute, tips-complete 1, 29 Nov).
+ *  An answer worked out ahead and still pending is raced by the same step worked out by `seq` (the live engine's); the first to arrive is kept. */
 export function variantStateOf(
-  seq: Seq, cache: Map<string, Promise<Picked>>, ctx: { slideKey: string; replay?: Replay }, o: CompareOpt, own: Own | undefined, other: Own | undefined,
+  seq: Seq, cache: Map<string, Promise<Picked>>, ctx: { slideKey: string; replay?: Replay; press?: boolean }, o: CompareOpt, own: Own | undefined, other: Own | undefined,
 ): Promise<Picked | null> {
   const keep = (key: string, make: () => Promise<Picked>): Promise<Picked> => {
-    let p = cache.get(key);
-    if (!p) { p = make(); cache.set(key, p); p.catch(() => cache.delete(key)); }
-    return p;
+    const p = cache.get(key);
+    if (p && (!ctx.press || arrived.has(p))) return p;
+    const q = make();
+    const mine = (x: Promise<Picked>): Promise<Picked> => { x.then(() => arrived.add(x), () => { if (cache.get(key) === x) cache.delete(key); }); return x; };
+    if (!p) { cache.set(key, mine(q)); return q; }
+    // (pending ahead of us: whichever arrives first answers, and is the one the cache keeps)
+    mine(q);
+    const first = Promise.race([p, q]);
+    first.then((r) => { cache.set(key, Promise.resolve(r)); }, () => {});
+    return first;
   };
   if (o.preset) {
     return keep(`patient|${patientKey(o as { preset: string })}`, () => seq([{ preset: o.preset!, ...(o.params ? { params: o.params } : {}), ...(o.days ? { days: o.days } : {}) }]).then((r) => ({ snap: r[0]?.snap, state: o.own ? null : asState(r[0]) })));

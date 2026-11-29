@@ -68,7 +68,7 @@ async function pickCompareRun(deck: Deck, i: number, o: CompareOpt): Promise<voi
   const lives = !!slide.controls?.compare?.opts.some((x) => x.how === 'params' && x.days);
   if (o.how === 'params' && (replay || lives)) {
     // a slide that lives days: the button's days are lived again off screen (the second engine), and the figure eases to where they end, as a patient button's does
-    const got = await variantStateOf(secondSeq, picked, { slideKey: key, ...(replay ? { replay } : {}) }, o, stateOf(deck, i), undefined);
+    const got = await variantStateOf(seq, picked, { slideKey: key, press: true, ...(replay ? { replay } : {}) }, o, stateOf(deck, i), undefined);
     if (n !== pickN) return;
     // (the slide's own button: its own state; a button without days in such a row: its change settled on the slide's own, eased in on the live model as any parameter button's)
     if (got?.snap || o.own) morph(got?.snap ?? stateOf(deck, i)?.snap); else sendParams(o.params ?? {}, { settle: false, ease: EASE_MS });
@@ -81,11 +81,11 @@ async function pickCompareRun(deck: Deck, i: number, o: CompareOpt): Promise<voi
     const w = speaks(slide.controls?.compare?.opts ?? []) ? words : null;
     // the words and the state they print are set together, once the state is in (worked out ahead of the press, warmControls, so at once): the button's words never stand over the last
     // button's numbers for the moment between (capture 3531bdfa, E-D1: "Propranolol" over carvedilol's 12.9). The charts of the slide read the patient this press makes, as for a patient button.
-    const got = await variantStateOf(seq, picked, { slideKey: key }, o, stateOf(deck, i), undefined);
+    const got = await variantStateOf(seq, picked, { slideKey: key, press: true }, o, stateOf(deck, i), undefined);
     if (n === pickN) useVariant.getState().set(key, w, got?.state ?? null);
     return;
   }
-  const got = await variantStateOf(seq, picked, { slideKey: key }, o, stateOf(deck, i), stateOf(deck, j));
+  const got = await variantStateOf(seq, picked, { slideKey: key, press: true }, o, stateOf(deck, i), stateOf(deck, j));
   if (n !== pickN) return;
   morph(got?.snap);
   useVariant.getState().set(key, words, got?.state ?? null);
@@ -150,7 +150,7 @@ export function dragWhatIf(deck: Deck, i: number, paths: readonly string[], x: n
     dragTimer = null;
     const own = stateOf(deck, i), words = variantOf(key);
     if (x === whatIfStart(deck, i, paths, NaN)) { if (n === dragN) { useVariant.getState().set(key, words, null); dragRelease(); } return; }
-    void variantStateOf((st, base) => engine().sequence(st, base), picked, { slideKey: key }, sliderOpt(paths, x), own, undefined).then((got) => {
+    void variantStateOf((st, base) => engine().sequence(st, base), picked, { slideKey: key, press: true }, sliderOpt(paths, x), own, undefined).then((got) => {
       if (n === dragN && got?.state) useVariant.getState().set(key, words, got.state);
       if (n === dragN) dragRelease();
     }, () => { if (n === dragN) dragRelease(); });

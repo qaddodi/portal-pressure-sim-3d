@@ -44,5 +44,5 @@ test('the card holds one title for every button of a slide (a press changes numb
 test('a button that names another slide still takes that arm\'s numbers: the press works the state out from that slide', () => {
   const src = readFileSync(new URL('../src/ui/talk/controls-run.ts', import.meta.url), 'utf8');
   assert.match(src, /const j = o\.slide \? deck\.slides\.findIndex\(\(s\) => s\.id === o\.slide\) : i;/);
-  assert.match(src, /variantStateOf\(seq, picked, \{ slideKey: key \}, o, stateOf\(deck, i\), stateOf\(deck, j\)\)/, 'the state is the named slide\'s');
+  assert.match(src, /variantStateOf\(seq, picked, \{ slideKey: key, press: true \}, o, stateOf\(deck, i\), stateOf\(deck, j\)\)/, 'the state is the named slide\'s');
 });
