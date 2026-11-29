@@ -40,7 +40,7 @@ export const plain = (t) => String(t ?? '').replace(/\[([^\]]+)\]\([\w:]+\)/g, '
 export function slideView(s, say = plain) {
   if (!s) return null;
   const [q, a] = Array.isArray(s.ask) ? s.ask : s.ask ? [s.ask] : [];
-  return { kicker: say(s.kicker), title: say(s.title), line: say(s.line), notes: String(s.notes ?? '').trim(), ask: q ? [say(q), a ? say(a) : ''] : null };
+  return { kicker: say(s.kicker), title: say(s.title), line: say(s.line), say: String(s.say ?? '').trim(), notes: String(s.notes ?? '').trim(), ask: q ? [say(q), a ? say(a) : ''] : null };
 }
 
 export function createPresenterLink({ onCmd, onBlocked, sid = newSession(), beatMs = BEAT_MS } = {}) {

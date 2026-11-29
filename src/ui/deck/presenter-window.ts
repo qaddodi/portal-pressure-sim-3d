@@ -21,6 +21,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .pv-line { margin: 0; font-size: 20px; line-height: 1.4; }
 .pv-next { margin: 0; padding: 10px 14px; border: 1px solid var(--text-3); border-radius: 8px; color: var(--text-2); }
 .pv-next b { color: var(--text); font-weight: 600; }
+.pv-say { margin: 0; font-size: 22px; line-height: 1.4; font-weight: 500; }
 .pv-notes { margin: 0; font-size: 17px; line-height: 1.5; white-space: pre-wrap; }
 .pv-cap { margin: 6px 0 0; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
 .pv-ask { margin: 0; padding: 10px 14px; border: 1px solid var(--text-3); border-radius: 8px; }
@@ -41,7 +42,7 @@ const mmss = (ms: number) => {
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string | null): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e;
 }
-interface View { kicker: string; title: string; line: string; notes: string; ask: [string, string] | null }
+interface View { kicker: string; title: string; line: string; say?: string; notes: string; ask: [string, string] | null }
 interface State { deck: { title: string; n: number }; i: number; beat: number; beats: number; cur: View; next: View | null; talk0: number; slide0: number }
 
 export function run(): void {
@@ -87,7 +88,8 @@ export function run(): void {
     if (cur.line) main.append(el('p', 'pv-line', cur.line));
     const nx = el('p', 'pv-next'); nx.append('Next: ', ...(next ? [el('b', '', next.title)] : ['the end']));
     main.append(nx);
-    if (cur.notes) main.append(el('p', 'pv-cap', 'Notes'), el('p', 'pv-notes', cur.notes));
+    if (cur.say) main.append(el('p', 'pv-cap', 'Say'), el('p', 'pv-say', cur.say));
+    if (cur.notes) main.append(el('p', 'pv-cap', cur.say ? 'Background' : 'Notes'), el('p', 'pv-notes', cur.notes));
     if (cur.ask) { const a = el('div', 'pv-ask'); a.append(el('p', 'q', cur.ask[0])); if (cur.ask[1]) a.append(el('p', 'a', cur.ask[1])); main.append(el('p', 'pv-cap', 'Discussion question'), a); }
     tick();
   }

@@ -1,0 +1,58 @@
+// The "say this" line of every slide of the twelve core talks (owner, 29 Nov 2026: notes "perfect and beautiful" for every deck; src/decks/say).
+// Each is short enough to say in one breath or two, names no reading of the case (the room reads those on the card), and is printed first in the notes and in the Presenter view.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { loadBuiltin } from '../src/decks/registry.ts';
+import { blocksOf, handoutHTML } from '../src/ui/deck/handout.ts';
+import { viewsOf } from '../src/ui/deck/presenter-link.ts';
+import { SAY, sayOf } from '../src/decks/say/index.ts';
+import type { Deck } from '../src/decks/schema.ts';
+
+const CORE = ['circulation', 'hvpg', 'stiffness', 'varices', 'carvedilol', 'variceal-bleed', 'next-bleed', 'tips-candidacy', 'tips-complete', 'ascites', 'encephalopathy', 'recompensation'];
+const deck = async (id: string): Promise<Deck> => (await loadBuiltin(id))!;
+const authored = (d: Deck) => blocksOf(d).map((b) => b.parts[0]!.id);
+const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
+/** The human-writer list: words a person teaching fellows would not say. */
+const BANNED = /\b(delve|crucial|pivotal|robust|leverage|landscape|tapestry|navigate|realm|multifaceted|seamless|underscores?|showcases?|let's dive|key takeaways?|in conclusion)\b/i;
+/** A model reading typed as a number ("the HVPG is 11.1 mmHg"): the card shows it, live. Thresholds carry a comparison (≥10 mmHg, <12 mmHg) and pass. */
+const TYPED = /\b(HVPG|PPG|WHVP|FHVP|MAP|gradient|ascites|varix|varices|sinusoidal flow)\b[^.;:]{0,25}?\b(?:is|was|of|at|to|reads?|now)\s+(?:about\s+)?\d+(?:\.\d+)?\s?(?:mmHg|L|mm|%)(?![\w/])/;
+
+test('every slide of the twelve core talks has a say line, and every line belongs to a slide', async () => {
+  const missing: string[] = [], stray: string[] = [];
+  for (const id of CORE) {
+    const ids = authored(await deck(id));
+    for (const s of ids) if (!sayOf(id, s)) missing.push(`${id}/${s}`);
+    for (const k of Object.keys(SAY[id] ?? {})) if (!ids.includes(k)) stray.push(`${id}/${k}`);
+  }
+  assert.deepEqual(missing, [], 'write the line in src/decks/say/core.ts');
+  assert.deepEqual(stray, [], 'a line whose slide is gone or renamed');
+  for (const id of Object.keys(SAY)) assert.ok((await loadBuiltin(id)) != null, `${id} is not a talk`);
+});
+
+test('a say line is short and spoken: at most 3 sentences and 45 words, no braces, no em dash, no AI words, Baveno VIII only', () => {
+  const bad: string[] = [];
+  for (const [d, m] of Object.entries(SAY)) for (const [s, t] of Object.entries(m)) {
+    const k = `${d}/${s}`;
+    if (words(t) > 45) bad.push(`${k}: ${words(t)} words`);
+    if (t.split(/(?<=[.?!])\s+/).length > 3) bad.push(`${k}: over 3 sentences`);
+    if (/[{}*]|—/.test(t)) bad.push(`${k}: markup or em dash`);
+    if (BANNED.test(t)) bad.push(`${k}: ${t.match(BANNED)![0]}`);
+    if (/Baveno VII\b/.test(t)) bad.push(`${k}: Baveno VII`);
+    if (TYPED.test(t)) bad.push(`${k}: typed reading "${t.match(TYPED)![0]}"`);
+    if (!/[.?!]$/.test(t)) bad.push(`${k}: no closing stop`);
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('the say line prints first in the notes and shows in the Presenter view', async () => {
+  const d = await deck('hvpg');
+  const html = handoutHTML(d, []);
+  const line = sayOf('hvpg', 'hvpg');
+  assert.ok(html.includes('class="line-say"'));
+  const esc = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  assert.ok(html.includes(esc), 'the line is on the page');
+  const v = viewsOf(d, sayOf);
+  assert.equal(v[1 + d.slides.findIndex((s) => s.id === 'hvpg')]!.say, line);
+  // (a slide cut into cards carries the line on its first card only)
+  for (const s of d.slides) if (/-\d+$/.test(s.id)) assert.equal(sayOf('hvpg', s.id), '');
+});

@@ -31,6 +31,14 @@ three rules hold them to their slide on every talk:
 
 On screen (the tab that opens) the page is one readable column with a "Print or save as PDF" button; the button is not on the paper.
 
+## The say line
+
+Every slide of the twelve core talks has a "say this" line (`src/decks/say/core.ts`): one to three spoken sentences, at most 45 words, in the
+attending's voice. It prints first, under **Say**, in larger type; the longer note follows under **Background**. The Presenter view shows it the same
+way. A line never types a reading of the case (the room reads it on the card), names only Baveno VIII among guidelines, and passes the human-writer
+word list (`tests/say-lines.test.ts`, which also fails when a core slide has no line or a line's slide is gone). The file is read only when the notes
+page or the Presenter view opens, so it is no part of the first load. The other 30 talks get theirs in `src/decks/say/` next.
+
 ## What changed from the old page
 
 - The pictures are gone. They were the retired 2D app's figures (`public/brand/handout/`, 14 MB, kept on disk but no longer asked for), so they showed

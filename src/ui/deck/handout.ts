@@ -20,6 +20,7 @@ import { slideFps, type Fp } from '../talk/slide-states.ts';
 import { plainText } from '../text/tokens.ts';
 import { TILE } from '../charts/tiles.generated.ts';
 import { download } from './download.ts';
+import { sayOf } from '../../decks/say/index.ts';
 
 const esc = (t: unknown) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 export { lineText };
@@ -129,7 +130,9 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
 .screen p { margin: 0; } .screen p + p { margin-top: 6px; } .screen b { color: var(--ink); font-weight: 600; }
 .screen .case { font-style: italic; } .screen .eq { font: 15px/1.4 'STIX Two Math', 'Cambria Math', 'Source Serif 4', serif; color: var(--ink); }
 .screen .rd { color: var(--ink-3); font-size: 12.5px; } .screen .rd b { color: var(--ink-2); }
+.line-say { margin: 16px 0 0; } .line-say p:last-child { margin: 0; font-size: 17px; line-height: 1.45; font-weight: 500; color: var(--ink); }
 .say { margin: 16px 0 0; } .say p { margin: 0; } .say p + p { margin-top: 8px; }
+.line-say + .say { margin-top: 12px; color: var(--ink-2); font-size: 14px; } .say .lbl { margin-bottom: 3px; } .say .lbl + p { margin-top: 0; }
 .ask { margin: 16px 0 0; } .ask .q { margin: 0; font-weight: 600; } .ask .a { margin: 3px 0 0; color: var(--ink-2); }
 .src { margin: 14px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--ink-3); }
 /* the quick check at the end */
@@ -156,7 +159,8 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
   .num { font-size: 17pt; } .num.two { font-size: 12pt; } .when { font-size: 7.5pt; }
   h2 { font-size: 13pt; } .kick { font-size: 8pt; }
   .screen { margin-top: 3mm; padding: 2.6mm 3.6mm; font-size: 9pt; border-radius: 2mm; } .screen .rd { font-size: 8.5pt; } .screen .eq { font-size: 10pt; }
-  .say { margin-top: 3.4mm; } .ask { margin-top: 3.2mm; } .src { margin-top: 2.8mm; font-size: 7.5pt; }
+  .line-say { margin-top: 3.4mm; } .line-say p:last-child { font-size: 11.5pt; }
+  .say { margin-top: 3.4mm; } .line-say + .say { margin-top: 2.6mm; font-size: 9pt; } .ask { margin-top: 3.2mm; } .src { margin-top: 2.8mm; font-size: 7.5pt; }
   .check { break-before: page; padding-top: 0; }
   .foot { margin-top: 8mm; font-size: 7.5pt; }
 }`;
@@ -209,13 +213,14 @@ function blockHTML(d: Deck, b: { at: number; parts: Slide[] }, fps: Fp[], fpAt: 
     sources.push(...r.sources);
   }
   if (first.cite) sources.push(first.cite);
-  const min = minuteAt(d, b.at);
+  const min = minuteAt(d, b.at), line = sayOf(d.id, first.id);
   return `<section class="slide">
 <div class="side"><span class="num n${n === m ? '' : ' two'}">${n === m ? n : `${n}–${m}`}</span>${min != null ? `<span class="when">${`At ${min} min`}</span>` : ''}</div>
 <div class="body">
 ${first.kicker ? `<p class="kick">${esc(first.kicker)}</p>` : ''}<h2>${esc(first.title || 'Slide')}</h2>
 ${screenHTML(b.parts, fpsOf, fpAt)}
-${say.length ? `<div class="say">${say.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
+${line ? `<div class="line-say"><p class="lbl">Say</p><p>${esc(line)}</p></div>` : ''}
+${say.length ? `<div class="say">${line ? '<p class="lbl">Background</p>' : ''}${say.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
 ${asks.map(([q, a]) => `<div class="ask"><p class="lbl">Ask the room</p><p class="q">${esc(q)}</p>${a ? `<p class="a">${esc(a)}</p>` : ''}</div>`).join('')}
 ${sources.length ? `<p class="src">Sources: ${esc([...new Set(sources)].join('; '))}</p>` : ''}
 </div>
