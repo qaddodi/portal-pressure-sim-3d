@@ -1,6 +1,6 @@
 # Embolized vessel (his pick, 29 Nov 2026)
 
-Reference: the mock sheet `/mnt/project-files/embolized-vessel-mocks-29nov/embolized-r5-options-light.png` (and `-closeup-light/dark.png`), panel H1c. Renderer: `/mnt/project-files/embolized-vessel-mocks-29nov/render.mts` (`ROUND=5`). Built in `src/scene/vessels/embolized.ts` (the one rule), `src/engine/embol-width.ts` (the width's ease), `src/scene/disease/embol-marks.ts` (the ring).
+Reference: the mock sheet `/mnt/project-files/embolized-vessel-mocks-29nov/embolized-r5-options-light.png` (and `-closeup-light/dark.png`), panel H1c. Renderer: `/mnt/project-files/embolized-vessel-mocks-29nov/render.mts` (`ROUND=5`). Built in `src/scene/vessels/embolized.ts` (the one rule), `src/engine/vessel-data.ts` (the width's ease), `src/scene/disease/embol-marks.ts` (the ring).
 
 ## His words
 - 29 Nov: "When we embolize a vessel I think should keep it at the smallest possible tbh pinkness size with a red (x) on it that fits the aesthetics of the app" (read "thickness").

@@ -17,7 +17,7 @@ import type { Sel } from './selection.ts';
 import type { Params } from './params.ts';
 import { EI, NI, piecesOf, STATION_OF, SIN_EDGES, ST, SPAN_HVPG, spanOfEdge, edgeValue, bedStats, vesselReads, flowNum, pressureReading, cellOf, clamp, pct, mult, weeks, lobuleOf, portalBack,
   type Edge, type Env, type Reading, type Status, type SpanDef, type LobuleState } from './read.ts';
-import { lymphDay, lymphText, LYMPH_UNIT } from './lymph-day.ts';
+import { lymphDay, lymphText, LYMPH_UNIT } from '../charts/fluid/lymph-day.generated.js';
 // The nodes a vessel's card is about: the ends of its whole vein, not of the piece the engine happens to give its id
 // (the engine cuts a vein where a shunt or a collateral joins it, so the first piece of the splenic vein
 // ends at a junction node that is on no list of portal or systemic nodes).

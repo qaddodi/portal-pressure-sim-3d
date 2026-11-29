@@ -16,7 +16,6 @@ import { easeInOutCubic } from '../clock/tween.ts';
 import { clock } from '../clock/frame.ts';
 import { cappedShuntIds, drawnShuntD } from './shunt-source.ts';
 import { drawnDiameterIds, drawnDiameterVersion, drawnWidthD, hasDrawnDiameters } from './tract-override.ts';
-import { embolDrawnD, embolWidthIds, embolWidthVersion } from './embol-width.ts';
 interface Edge { id: string; from: string; to: string }
 const edges = EDGES as Edge[];
 const nodeIndex = new Map<string, number>((NODES as { id: string }[]).map((n, i) => [n.id, i]));
@@ -37,7 +36,7 @@ const toNode = Int16Array.from(edges.map((e) => nodeIndex.get(e.to) ?? -1));
 /** Width of the data texture: one row, one texel per vessel (a few hundred at most). */
 export const TEXTURE_WIDTH = EDGE_COUNT;
 
-/** The diameter each vessel last had while it was not going embolized (mm): what a vessel thinning to its closed width eases from (embol-width.ts). */
+/** The diameter each vessel last had while it was not going embolized (mm): what a vessel thinning to its closed width eases from (below). */
 const lastOpenD = new Float32Array(EDGE_COUNT);
 /** Fill `out` (length 4 × EDGE_COUNT) from a frame. Pure, allocation-free: tests call it without a GPU. */
 export function fillVesselData(f: Pick<EngineFrame, 'Pf' | 'Qf' | 'D'>, out: Float32Array): Float32Array {
@@ -52,7 +51,7 @@ export function fillVesselData(f: Pick<EngineFrame, 'Pf' | 'Qf' | 'D'>, out: Flo
   for (const id of cappedShuntIds()) { const k = indexById.get(id); if (k !== undefined) out[k * 4 + 2] = drawnShuntD(id, out[k * 4 + 2], (e) => { const j = indexById.get(e); return j === undefined ? undefined : out[j * 4 + 2]; })!; }
   // a vessel a procedure is making is drawn from its own table until the model has it, then at the larger of the two (tract-override.ts)
   if (hasDrawnDiameters()) for (const [id] of drawnDiameterIds()) { const k = indexById.get(id); if (k !== undefined) out[k * 4 + 2] = drawnWidthD(id, out[k * 4 + 2])!; }
-  // an embolized vessel's width eases to the thinnest and back (embol-width.ts): the open width is remembered while it lasts, never read while it thins
+  // an embolized vessel's width eases to the thinnest and back (below): the open width is remembered while it lasts, never read while it thins
   const going = new Set<number>();
   for (const [id, e] of embolWidthIds()) { const k = indexById.get(id); if (k !== undefined && e.goal) going.add(k); }
   // (a closed width of 0 is never remembered: the model closes the vessel in the frame BEFORE the scene says so, and that frame must not overwrite the open width)
@@ -115,4 +114,28 @@ export class VesselData {
     return changed;
   }
   dispose() { this.texture.dispose(); }
+}
+
+// How wide an EMBOLIZED vessel is drawn while it thins (docs/approved/embolized-vessel.md). The model closes an occluded collateral at once; what is drawn eases from the width it had to the thinnest
+// the width rule allows (diameter 0), and back when the occlusion is undone, so the width never snaps. The scene (vessels/embolized-tracks.ts) writes it; the texture above reads it.
+interface Ease { /** 0 as it was, 1 as thin as it goes */ k: number; /** the vessel is embolized now (it is going to 1) */ goal: boolean }
+const m = new Map<string, Ease>();
+let version = 0;
+/** Where vessel `id` stands: `k` of the way to the thinnest width, `goal` whether it is going there (false: it is coming back). k 0 and no goal lets it go. */
+export function setEmbolWidth(id: string, k: number, goal: boolean): void {
+  const e = m.get(id);
+  if (!e) { if (k <= 0 && !goal) return; m.set(id, { k, goal }); version++; return; }
+  if (e.k === k && e.goal === goal) return;
+  e.k = k; e.goal = goal;
+  if (k <= 0 && !goal) m.delete(id);
+  version++;
+}
+/** Bumps whenever any width moved (the vessel texture refills when it does). */
+export const embolWidthVersion = (): number => version;
+export const hasEmbolWidth = (): boolean => m.size > 0;
+export const embolWidthIds = (): IterableIterator<[string, Ease]> => m.entries();
+/** The diameter drawn (mm): `d` the model's now, `open` the one the vessel last had while open. Going to thin it is `open` shrinking to 0 (the thinnest); coming back it is the model's open `d` growing from 0. */
+export function embolDrawnD(d: number, open: number, e: Ease): number {
+  if (e.k >= 1) return e.goal ? d : 0;
+  return (e.goal ? open : d) * (1 - e.k);
 }

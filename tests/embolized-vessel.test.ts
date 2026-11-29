@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { NETWORK, presenceOf, type NetVessel } from '../src/scene/vessels/network.ts';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
 import { EmbolTracks, EMBOL_FADE, EMBOL_MS, embolFadeAt, embolizedIds, isEmbolized, setEmbolized, RING_K, RING_X } from '../src/scene/vessels/embolized.ts';
-import { embolDrawnD, hasEmbolWidth, setEmbolWidth, embolWidthIds } from '../src/engine/embol-width.ts';
+import { embolDrawnD, hasEmbolWidth, setEmbolWidth, embolWidthIds } from '../src/engine/vessel-data.ts';
 import { fillVesselData, EDGE_COUNT, indexOf } from '../src/engine/vessel-data.ts';
 import { widthSwell } from '../src/scene/vessels/live-width.ts';
 import { EmbolMarks, EMBOL_FS, midOf } from '../src/scene/disease/embol-marks.ts';

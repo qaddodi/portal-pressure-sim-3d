@@ -203,7 +203,9 @@ function figureMarks(s: Slide, c: CopiedSlide, sv: Survey, fp: Fp | null, slideF
   }
   const co = c.callout as { at?: string; label?: string } | undefined;
   if (co && typeof co === 'object' && co.label) bits.push(`callout "${cardWords(co.label, fp, slideFp)}" at ${co.at ?? '?'}`);
-  for (const k of ['glow', 'tint', 'layers', 'stented', 'lapseGlow', 'spot'] as const) { const v = c[k]; if (Array.isArray(v) && v.length) bits.push(`${k}: ${v.join(', ')}`); }
+  // a glow entry may be a name or an object ({ id, tone, ... }): print its name, never "[object Object]"
+  const word = (x: unknown): string => (x && typeof x === 'object' ? String((x as { id?: unknown }).id ?? JSON.stringify(x)) : String(x));
+  for (const k of ['glow', 'tint', 'layers', 'stented', 'lapseGlow', 'spot'] as const) { const v = c[k]; if (Array.isArray(v) && v.length) bits.push(`${k}: ${v.map(word).join(', ')}`); }
   for (const k of ['ghostStent', 'wash', 'strain', 'ripple'] as const) if (c[k]) bits.push(k);
   if (c.cath) bits.push(`catheter: ${String(c.cath)}`);
   if (c.view) bits.push(`view: ${String(c.view)}`);

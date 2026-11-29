@@ -404,7 +404,6 @@
  "src/ui/action/changes.ts": 3,
  "src/ui/action/details.ts": 2,
  "src/ui/action/icons.tsx": 1,
- "src/ui/action/lymph-day.ts": 1,
  "src/ui/action/read.ts": 1,
  "src/ui/action/send.ts": 1,
  "src/ui/action/shunt.ts": 5,

@@ -2,9 +2,9 @@
 // thinnest width the
 // width rule allows (diameter 0), faded to EMBOL_FADE, with a plain red ring and a small X on it. THE ONE RULE: which vessels, and how far each has come. Presence (network.ts presenceOf),
 // the shapes (shape-track.ts),
-// the flow marks, the fade (views.ts composeFade), the width (engine/embol-width.ts) and the ring (disease/embol-marks.ts) all read it here.
+// the flow marks, the fade (views.ts composeFade), the width (engine/vessel-data.ts) and the ring (disease/embol-marks.ts) all read it here.
 import { EDGES, edgePresent } from '../../engine/hales/portal/topology.js';
-import { setEmbolWidth } from '../../engine/embol-width.ts';
+import { setEmbolWidth } from '../../engine/vessel-data.ts';
 import { easeMove } from '../gesture/ease.ts';
 
 /** What stays of an embolized vessel's opacity (his pick H1, 29 Nov: "fade the vessel"). */

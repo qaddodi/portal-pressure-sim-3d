@@ -6,7 +6,7 @@
 import type { Dir } from '../labels/geometry.ts';
 import type { Form, Item } from '../labels/solver.ts';
 import { type Measure, type Vp, boxSize, nameRun, stationRuns } from '../labels/type.ts';
-import { lymphText, LYMPH_UNIT } from '../../ui/action/lymph-day.ts';
+import { lymphText, LYMPH_UNIT } from '../../ui/charts/fluid/lymph-day.generated.js';
 import type { Course, LobuleNet, P2 } from './geometry.ts';
 import { DISC_R, RS_N } from './widths.ts';
 

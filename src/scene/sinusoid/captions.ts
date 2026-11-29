@@ -1,7 +1,7 @@
 // The sinusoid's names as the label layer writes them (SinusoidCaptions.tsx): 2D's layout (names.ts) given what the figure knows (where the plane stands on the canvas, the free room the cards leave,
 // the model's numbers, the name a tap explained), and the words, lines and sizes of each name. Pure: no DOM, no three.js, so a test reads what the layer writes.
 import { type Measure, type Vp, LS, lineSize, nameRun, valueRun } from '../labels/type.ts';
-import { LYMPH_UNIT, lymphText } from '../../ui/action/lymph-day.ts';
+import { LYMPH_UNIT, lymphText } from '../../ui/charts/fluid/lymph-day.generated.js';
 import { type NameKey, type NamePlacement, type NamesInput, type Rect, SV_NOTE } from './names.ts';
 import { MARK_GAP, MARK_PX, calloutOf } from './legend.ts';
 
