@@ -72,6 +72,11 @@ export async function checkDecks(ids: readonly string[]): Promise<Seen[]> {
       const c = controlsOf(s);
       if (!c || !(c.compare || c.whatIf)) continue;
       const where = `${id}/${s.id}`, own = res[i]!, ownFp = own.fp as Fp;
+      // (a slide cut into several by decks/overlay.ts SPLIT_PAGES carries its buttons on the last page, `jet-2`: its FIGURE_ONLY and PENDING entries are written under the slide's own id, `jet`)
+      const whole = where.replace(/-\d+$/, ''), entry = <T,>(table: Readonly<Record<string, T>>, k: string, label?: string): { key: string; v: T } | null => {
+        for (const w of [k, ...(k === whole ? [] : [whole])]) { const key = label == null ? w : `${w}/${label}`; if (table[key] !== undefined) return { key, v: table[key] as T }; }
+        return null;
+      };
       const tool = (s.tool as { kind?: string } | undefined)?.kind ?? '';
       const t = tilesAt(slides, res as never, i, false);
       const lineKeys = tokensOf(String(s.line ?? '')).flatMap(({ token }) => (token.kind === 'value' && !(token as { at?: string }).at ? [(token as { key: string }).key] : []));
@@ -81,12 +86,12 @@ export async function checkDecks(ids: readonly string[]): Promise<Seen[]> {
       const judge = (label: string, fp: Fp | undefined, params: unknown): void => {
         const at = `${where}/${label}`;
         if (!fp) { fails.push(`${at}: no state came back`); return; }
-        const p = printed(fp);
-        if (p.length) { seen.push({ where: at, what: p.join(', ') }); if (PENDING[at]) pendingHit.add(at); return; }
-        if (DRAWS_FLOWS.has(tool) && flowsMoved(fp, ownFp)) { seen.push({ where: at, what: `the ${tool} moves (flows)` }); if (PENDING[at]) pendingHit.add(at); return; }
-        const fig = FIGURE_ONLY[where];
+        const p = printed(fp), pend = entry(PENDING, where, label);
+        if (p.length) { seen.push({ where: at, what: p.join(', ') }); if (pend) pendingHit.add(pend.key); return; }
+        if (DRAWS_FLOWS.has(tool) && flowsMoved(fp, ownFp)) { seen.push({ where: at, what: `the ${tool} moves (flows)` }); if (pend) pendingHit.add(pend.key); return; }
+        const fig = entry(FIGURE_ONLY, where)?.v;
         if (fig && JSON.stringify(valueAtPath(params, fig.path)) !== JSON.stringify(valueAtPath(own.params, fig.path))) { seen.push({ where: at, what: `figure: ${fig.path}` }); return; }
-        if (PENDING[at]) { seen.push({ where: at, what: `PENDING: ${PENDING[at]}` }); return; }
+        if (pend) { seen.push({ where: at, what: `PENDING: ${pend.v}` }); return; }
         fails.push(`${at}: changes nothing the slide shows (it prints ${keys.join(', ') || 'no readings'}${tool ? `, its ${tool} card` : ''})`);
       };
       if (c.compare) {
