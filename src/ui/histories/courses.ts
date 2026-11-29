@@ -143,7 +143,8 @@ export const COURSES: readonly Course[] = [
     // as the stent narrows. 2.1, not 3.0, since hales-engine 8608956 took the beat's leak away, which had refilled it; Mohammad, 26 Nov 2026)
     start: { patch: { cirrhosis: 0.8, albumin: 2.1 } },
     // (0.65, not 0.5, since hales-engine b95ecb5: the shunts of advanced cirrhosis stay open months after a TIPS, so a stent narrowed by half left the
-    // gradient at 11.3; narrowed by about two thirds it is back over 12 at the end, as the course says. 0.7, not 0.65, since the stenosis became a taper (hales-engine, TIPS jet retune, 28 Nov): at 0.65 the fluid came back only to 1.2 L, so the stent narrows to 0.7 and it is back at about 1.8 L.)
+    // gradient at 11.3; narrowed by about two thirds it is back over 12 at the end, as the course says.)
+    // (0.7, not 0.65, since the stenosis became a taper (hales-engine, TIPS jet retune, 28 Nov): at 0.65 the fluid came back only to 1.2 L, so the stent narrows to 0.7 and it is back at about 1.8 L.)
     ramps: [{ key: 'stenosis.TIPS', from: 50, to: 185, a: 0, b: 0.7 }],
     quiet: ['sten:', 'albumin'],
     settle: 14,
