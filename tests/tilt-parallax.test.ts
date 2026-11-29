@@ -195,7 +195,7 @@ test('rotating the screen holds the tilt square until it settles, then takes the
   const off = installTilt(env, win as unknown as Window);
   for (let i = 0; i < 60; i++) reading(win, 20, 60 + (i > 30 ? 12 : 0), 3, 1000 + i * 16);
   assert.ok(rig.tilt.unit && rig.tilt.unit.y !== 0, 'tilted');
-  clock.now = 3000; win.fire('resize');
+  clock.now = 3000; win.fire('resize', { timeStamp: 3000 });
   reading(win, 20, 100, 40, 3000 + TURN_HOLD_MS - 50);   // (the swing during the turn)
   assert.equal(rig.tilt.unit, null, 'square while the screen turns');
   reading(win, 20, 100, 40, 3000 + TURN_HOLD_MS + 20);   // (the first reading after the hold is the new held pose)

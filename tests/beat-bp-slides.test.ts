@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const roots = ['src/decks/ag', 'src/decks/hp/data', 'src/decks/rw/copied'];
 const decks = roots.flatMap((r) => readdirSync(r).filter((f) => /\.ts$/.test(f)).map((f) => `${r}/${f}`)).flatMap((file) => {
-  const m = /CopiedDeck = (\{[\s\S]*?\n\});\n\nexport const/.exec(readFileSync(file, 'utf8'));
+  const m = /CopiedDeck = (\{[\s\S]*?\n\});\s*(?:export const|$)/.exec(readFileSync(file, 'utf8'));
   if (!m) return [];
   try { return [JSON.parse(m[1]) as { id: string; slides: { id: string; line?: string; tool?: { kind?: string; range?: string; bp?: boolean } }[] }]; } catch { return []; }
 });

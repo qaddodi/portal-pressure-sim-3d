@@ -652,11 +652,11 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "TIPS 8 mm"
    },
    {
-    "text": "PPG 14.4 · high",
+    "text": "PPG 15.4 · high",
     "tone": "danger"
    },
    {
-    "text": "ascites 1.2 L"
+    "text": "ascites 1.8 L"
    }
   ],
   "story": "A TIPS on Day 10 for fluid that diuretics did not control. Months later the stent narrows and the pressure and the fluid climb back; Doppler shows it on Day 140.",
@@ -680,28 +680,28 @@ export const HISTORIES: readonly HistoryMeta[] = [
    12.6,
    12.5,
    12.4,
-   12.3,
-   12.3,
-   12.3,
+   12.4,
    12.3,
    12.3,
    12.4,
+   12.4,
    12.5,
-   12.6,
-   12.8,
+   12.7,
+   12.9,
    13.1,
-   13.3,
-   13.7,
-   14.1,
-   14.5,
-   15,
-   15.6,
-   16.2,
-   16.8,
-   17.5,
-   18.1,
-   18.5,
-   18.5
+   13.4,
+   13.8,
+   14.2,
+   14.7,
+   15.3,
+   16,
+   16.6,
+   17.3,
+   17.9,
+   18.6,
+   19.3,
+   19.8,
+   19.8
   ],
   "days": 190,
   "max": 24,
@@ -742,7 +742,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
      "from": 50,
      "to": 185,
      "a": 0,
-     "b": 0.65
+     "b": 0.7
     }
    ],
    "stops": [

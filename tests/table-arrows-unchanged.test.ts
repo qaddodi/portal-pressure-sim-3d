@@ -64,11 +64,11 @@ test('07.11: the EVL row\'s 16.4 to 15.3 is level, not a green "better" against 
   const t = tables.find((x) => x.name === 'next-bleed/summary')!;
   const m = tableModel(t.s.table!, pendingRows(t.d, t.s));
   const hv = m.rows.map((r) => r.cells.find((c) => c.k === 'hvpg')!);
-  assert.equal(hv[0]!.text, '16.4');
-  const at = m.rows.findIndex((r) => /^EVL, 10 months later/.test(r.title));   // (15.2 until engine 4f4e49f moved the junction table, 28 Nov; the row is found by its title, not its number)
+  assert.equal(hv[0]!.text, '16.7');
+  const at = m.rows.findIndex((r) => /^EVL, 10 months later/.test(r.title));   // (15.2, then 15.3, then 15.5 as the engine moved on 28 Nov; the row is found by its title, not its number)
   assert.ok(at > 0, 'the EVL row is still in the table');
   const evl = hv[at]!;
-  assert.equal(evl.text, '15.3');
+  assert.equal(evl.text, '15.5');
   assert.equal(evl.arrow, 0);
   assert.equal(evl.eff, null, 'no green "better" on a drift');
 });

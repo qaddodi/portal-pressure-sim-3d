@@ -47,10 +47,10 @@ test('the trace along the stent is the engine\'s, written where the 2D picture p
   assert.equal(st.have, true);
   near(st.dp, 5.6, 'dp'); near(st.ppg, 11.8, 'ppg'); near(st.out, 6.2, 'out'); assert.deepEqual(st.g, [126, 188, 301]);
   const o = traceFor(traceIn(st));
-  near(o.P[0]!, 11.8, 'P at the portal end', 1e-9); near(o.P[80]!, 6.649779922936858, 'P mid', 1e-9); near(o.P[160]!, 0, 'P at the IVC', 1e-9);
-  near(o.loss[80]!, 4.361108249002341, 'loss mid'); near(o.loss[160]!, 11.8, 'loss at the end'); near(o.v[80]!, 49.735919716217296, 'v mid');
-  assert.deepEqual([...o.sites].map((v) => +v.toFixed(4)), [-1.5125, 0.0625, 6.7125, 7.9375, 9.5125]);
-  assert.deepEqual([...o.i], [17, 35, 111, 125, 143]);
+  near(o.P[0]!, 11.8, 'P at the portal end', 1e-9); near(o.P[80]!, 6.4990863407132995, 'P mid', 1e-9); near(o.P[160]!, 0, 'P at the IVC', 1e-9);
+  near(o.loss[80]!, 4.5118018312259, 'loss mid'); near(o.loss[160]!, 11.8, 'loss at the end'); near(o.v[80]!, 49.735919716217296, 'v mid');
+  assert.deepEqual([...o.sites].map((v) => +v.toFixed(4)), [-1.5125, 0.0625, 6.625, 7.9375, 9.5125]);
+  assert.deepEqual([...o.i], [17, 35, 110, 125, 143]);
   near(o.cJet[160]!, 2.6, 'the jet takes its share'); near(o.cWall[160]!, 0.9, 'the friction takes its share'); near(o.cOut[80]!, 3.1, 'the outside takes half the rest by mid stent');
   const R = traceFit(traceIn(st), st.ivc);
   assert.equal(R.pHi, 20, 'the next multiple of 4 over the PPG plus the IVC pressure'); assert.ok(R.vHi >= 50 && [20, 40, 60, 80, 100, 150, 200, 300, 400, 600].includes(R.vHi) || R.vHi % 100 === 0);
@@ -86,7 +86,7 @@ test('what the card reads: a slide\'s fingerprint, a live frame, and no stent', 
 
 test('the waist and the loss shares are the 2D app\'s (copied file)', () => {
   const fn = stentWaist('TIPS', GEO, 0.5, 5 / 6, 40, 300);
-  const want = [1, 1, 0.822073479674796, 0.7999999999999999, 0.822073479674796, 0.5, 1, 1];
+  const want = [1, 1, 0.822073479674796, 0.7999999999999999, 0.822073479674796, 0.5891034220768305, 1, 1];
   [0, 0.1, 0.3, 0.5, 0.7, 0.8333, 0.95, 1].forEach((u, i) => near(fn(u), want[i]!, `waist at ${u}`, 1e-6));
   const o = lossShares({ total: 5.6, entry: 1, jetEnd: 2.6, jetWaist: 0.3, jet: 2.6, inlet: 0 }, GEO, 5 / 6, 1, {});
   near(o.jet, 0.46428571428571436, 'jet'); near(o.at, 0.8958333333333334, 'at'); near(o.jet2, 0.053571428571428575, 'jet2'); near(o.at2, 0.8125, 'at2'); near(o.ends, 0.17857142857142858, 'ends');

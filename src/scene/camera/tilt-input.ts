@@ -58,7 +58,8 @@ export function installTilt(env: TiltEnv, win: Window = window): () => void {
     const old = (win as Window & { orientation?: number }).orientation;   // (older iOS: window.orientation)
     return so ? so.angle : typeof old === 'number' ? old : 0;
   };
-  const hold = () => { restart(); holdUntil = win.performance.now() + TURN_HOLD_MS; if (tilt.source === 'device') put(null, 'device'); };
+  const hold = (e?: Event) => { restart(); holdUntil = (e?.timeStamp ?? 0) + TURN_HOLD_MS;   // (the event's own time, the timebase deviceorientation events are stamped in: no timer read here)
+    if (tilt.source === 'device') put(null, 'device'); };
 
   // a laptop: the mouse, trackpad or pen over the page (a finger is a gesture, the controller's, and a phone's tilt comes from the device)
   on<PointerEvent>(win, 'pointermove', (e) => {

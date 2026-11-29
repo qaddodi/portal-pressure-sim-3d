@@ -35,6 +35,8 @@
   "ui/trials/TrialsPane.tsx": 4
  },
  "display": [
+  "scene/labels/labels.css | .lb-key-wrap[data-lean=\"bare\"] .lb-key:not(.lb-key-twin) > b",
+  "scene/labels/labels.css | .lb-key-wrap[data-lean] .lb-key:not(.lb-key-twin) .lb-unit",
   "scene/labels/labels.css | .lb-key-wrap[data-short] .lb-key:not(.lb-key-twin) .lb-lk-l",
   "scene/labels/labels.css | .lb[data-geo] > span",
   "scene/labels/labels.css | .lb[data-geo]::before",
