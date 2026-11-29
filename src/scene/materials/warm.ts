@@ -152,8 +152,14 @@ export class GeometryUploader {
     if (!g) return false;
     this.mesh.geometry = g;
     const prev = this.gl.getRenderTarget();
+    // (the buffers go to the card in the render call's own update pass, whatever is drawn. With the draw range empty
+    //  not one triangle is processed: a hidden geometry of millions of vertices costs its upload and no vertex work.
+    //  Drawn whole, 324 geometries (66 MB) went through the vertex stage back to back in the idle slices,
+    //  and the next real frame waited behind that queue: the stall a few seconds after launch)
+    const range = g.drawRange.count;
+    g.drawRange.count = 0;
     this.gl.setRenderTarget(this.target);
-    try { this.gl.render(this.scene, this.camera); } finally { this.gl.setRenderTarget(prev); }
+    try { this.gl.render(this.scene, this.camera); } finally { this.gl.setRenderTarget(prev); g.drawRange.count = range; }
     return this.queue.length > 0;
   }
   dispose(): void { this.queue = []; }   // (the material is shared with the warm-up and stays)
