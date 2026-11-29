@@ -8,10 +8,11 @@ import '../charts.css';
 export function TrialCard({ id, fit = null, head = true, pressure = null }: { id: string; fit?: Fit | null; head?: boolean; pressure?: TrialPressure | null }) {
   const t = trialOf(id);
   const phone = useUi((s) => s.device === 'phone-portrait' || s.device === 'phone-landscape');
+  const deps = [id, fitWords(fit), head, phone, pressure?.from ?? null, pressure?.to ?? null];
   if (!t) return null;
   return (
     <div className="pz-trial">
-      <Chart tag="chart:trial" deps={[id, fitWords(fit), head, phone, pressure?.from ?? null, pressure?.to ?? null]} label={t.name} build={(c) => trialFrame(t, fit, c, { head, compact: head && phone, pressure })} />
+      <Chart tag="chart:trial" deps={deps} label={t.name} build={(c) => trialFrame(t, fit, c, { head, compact: head && phone, pressure })} />
     </div>
   );
 }

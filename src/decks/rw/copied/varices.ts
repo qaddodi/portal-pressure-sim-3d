@@ -457,7 +457,7 @@ export const VARICES: CopiedDeck = {
    "kicker": "Varices",
    "site": "sin",
    "title": "Carvedilol at CSPH prevents decompensation, not only bleeding",
-   "line": "An NSBB is given for CSPH itself, to prevent decompensation, not just for large varices. Carvedilol lowers his HVPG from {hvpg@collat} to {hvpg}. In primary prophylaxis, a fall of 10% or more counts as a response.",
+   "line": "An NSBB is given for CSPH itself, to prevent decompensation, not just for large varices. Carvedilol lowers his HVPG from {hvpg@collat} to {hvpg}. A fall of ≥10% is a response.",
    "notes": "This is the largest change in practice of the last decade. In PREDESCI, patients with compensated cirrhosis and CSPH (HVPG ≥10 mmHg) but no high-risk varices were given propranolol or carvedilol, or placebo: the beta-blocker lowered decompensation or death, mostly by preventing ascites. Baveno VIII therefore recommends a nonselective beta-blocker, carvedilol preferred, for compensated cirrhosis with CSPH (3.15), and a patient who takes one needs no screening endoscopy, because what it finds would not change treatment (3.18). Carvedilol is started at 6.25 mg/day and increased to 12.5 mg/day if the systolic blood pressure stays >90 mmHg. Without CSPH an NSBB does not prevent decompensation and is not used for it. The model shows the HVPG response; the fall in decompensation is a trial result the model does not simulate. A beta-blocker does not shrink varices within days, so the varix is not shown here; in the model it follows the pressure at once.",
    "ask": [
     "A man with compensated cirrhosis has CSPH and only small varices. Does he need an NSBB?",

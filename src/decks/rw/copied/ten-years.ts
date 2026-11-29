@@ -204,7 +204,7 @@ export const TEN_YEARS: CopiedDeck = {
    "site": "sin",
    "title": "Carvedilol at CSPH prevents decompensation",
    "cite": "Baveno VIII 3.15",
-   "line": "Baveno VIII recommends carvedilol at CSPH to prevent decompensation and improve survival. It lowers his HVPG from {hvpg@d365} to {hvpg}. In primary prophylaxis, a fall of 10% or more counts as a response.",
+   "line": "Baveno VIII recommends carvedilol at CSPH to prevent decompensation and improve survival. It lowers his HVPG from {hvpg@d365} to {hvpg}. A fall of ≥10% is a response.",
    "notes": "Carvedilol acts on both flow and resistance: it lowers portal inflow and intrahepatic resistance, so it lowers the HVPG more than propranolol. Baveno VIII prefers it in compensated cirrhosis with CSPH (3.15), as in the PREDESCI trial, and it replaces the screening endoscopy for most patients who take it. The dose is titrated (6.25 mg, then 12.5 mg/day), keeping systolic blood pressure >90 mmHg. An HVPG fall of ≥10% on drug therapy predicts benefit in compensated patients; the tile shows the percent fall from the previous measurement.",
    "ask": [
     "When does Baveno VIII recommend starting carvedilol in compensated cirrhosis?",
