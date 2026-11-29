@@ -16,6 +16,7 @@ import { easeInOutCubic } from '../clock/tween.ts';
 import { clock } from '../clock/frame.ts';
 import { cappedShuntIds, drawnShuntD } from './shunt-source.ts';
 import { drawnDiameterIds, drawnDiameterVersion, drawnWidthD, hasDrawnDiameters } from './tract-override.ts';
+import { embolDrawnD, embolWidthIds, embolWidthVersion } from './embol-width.ts';
 interface Edge { id: string; from: string; to: string }
 const edges = EDGES as Edge[];
 const nodeIndex = new Map<string, number>((NODES as { id: string }[]).map((n, i) => [n.id, i]));
@@ -36,6 +37,8 @@ const toNode = Int16Array.from(edges.map((e) => nodeIndex.get(e.to) ?? -1));
 /** Width of the data texture: one row, one texel per vessel (a few hundred at most). */
 export const TEXTURE_WIDTH = EDGE_COUNT;
 
+/** The diameter each vessel last had while it was not going embolized (mm): what a vessel thinning to its closed width eases from (embol-width.ts). */
+const lastOpenD = new Float32Array(EDGE_COUNT);
 /** Fill `out` (length 4 × EDGE_COUNT) from a frame. Pure, allocation-free: tests call it without a GPU. */
 export function fillVesselData(f: Pick<EngineFrame, 'Pf' | 'Qf' | 'D'>, out: Float32Array): Float32Array {
   for (let i = 0; i < EDGE_COUNT; i++) {
@@ -49,6 +52,12 @@ export function fillVesselData(f: Pick<EngineFrame, 'Pf' | 'Qf' | 'D'>, out: Flo
   for (const id of cappedShuntIds()) { const k = indexById.get(id); if (k !== undefined) out[k * 4 + 2] = drawnShuntD(id, out[k * 4 + 2], (e) => { const j = indexById.get(e); return j === undefined ? undefined : out[j * 4 + 2]; })!; }
   // a vessel a procedure is making is drawn from its own table until the model has it, then at the larger of the two (tract-override.ts)
   if (hasDrawnDiameters()) for (const [id] of drawnDiameterIds()) { const k = indexById.get(id); if (k !== undefined) out[k * 4 + 2] = drawnWidthD(id, out[k * 4 + 2])!; }
+  // an embolized vessel's width eases to the thinnest and back (embol-width.ts): the open width is remembered while it lasts, never read while it thins
+  const going = new Set<number>();
+  for (const [id, e] of embolWidthIds()) { const k = indexById.get(id); if (k !== undefined && e.goal) going.add(k); }
+  // (a closed width of 0 is never remembered: the model closes the vessel in the frame BEFORE the scene says so, and that frame must not overwrite the open width)
+  for (let i = 0; i < EDGE_COUNT; i++) if (!going.has(i) && out[i * 4 + 2]! > 0) lastOpenD[i] = out[i * 4 + 2]!;
+  for (const [id, e] of embolWidthIds()) { const k = indexById.get(id); if (k !== undefined) out[k * 4 + 2] = embolDrawnD(out[k * 4 + 2]!, lastOpenD[k]!, e); }
   return out;
 }
 
@@ -84,7 +93,7 @@ export class VesselData {
     this.fresh = false;
     let changed = false;
     // (a drawn diameter moved: the width is refilled from the same frame; the scene is told only when a vessel comes or goes, since its presence is the one thing that needs more than the texture)
-    const ov = drawnDiameterVersion(), ovMoved = ov !== this.ovSeen && !!frame;
+    const ov = drawnDiameterVersion() + embolWidthVersion() * 4096, ovMoved = ov !== this.ovSeen && !!frame;
     if (frame) this.last = frame;
     if (frame && (version !== this.seen || ovMoved)) {
       const newer = version !== this.seen, on = hasDrawnDiameters();

@@ -104,6 +104,7 @@ const SITES: Record<string, { n: number; how: 'graph' | 'micro' | 'stand-in' | '
   'scene/disease/bleed.ts': { n: 1, how: 'stand-in', why: 'JET_INK_FLAGS' },
   'scene/disease/ascites.ts': { n: 1, how: 'graph', why: 'the pool hulls' },
   'scene/disease/scope-ring.ts': { n: 1, how: 'graph', why: 'the scope ring on the varices is in the disease group from the start (hidden until a slide asks for it)' },
+  'scene/disease/embol-marks.ts': { n: 1, how: 'graph', why: 'the ring and X on an embolized vessel: one quad per collateral in the disease group from the start (hidden until a vessel is embolized)' },
   'scene/highlight.ts': { n: 1, how: 'stand-in', why: 'HALO_FLAGS on the spleen\'s ring (the organs\' glow is a mask, organs/glow-mask.ts)' },
   'scene/organs/glow-mask.ts': { n: 1, how: 'stand-in', why: 'ORGAN_MASK_FLAGS: an organ\'s glow mask' },
   'scene/glow-fx.ts': { n: 2, how: 'pass', why: 'the glow\'s full-screen blur and lay (a pass, not a scene object): compiled under the splash with passMaterials (materials/warm.ts)' },

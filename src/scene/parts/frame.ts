@@ -75,7 +75,10 @@ export const framePart = scenePart<CelScene>()({
       } },
       { id: 'lens', step: ({ now }) => this.lens.step(now) },
       { id: 'presence', step: ({ dt }) => {
-        const presMoving = anyMoving(this.presence.step(dt), this.feeders.step(dt, () => this.pushFades()));
+        const embolMoving = this.embol.step(dt);
+        if (embolMoving) this.pushFades();   // (the faded vessel's opacity follows its thinning)
+        this.disease.embolMarks.setReach(this.embol);
+        const presMoving = anyMoving(this.presence.step(dt), this.feeders.step(dt, () => this.pushFades()), embolMoving);
         this.syncStumps();
         this.syncTipJoins();
         this.syncMateK();

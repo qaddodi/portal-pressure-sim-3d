@@ -2,6 +2,7 @@
 // Part of CelScene (scene.ts): these methods are mixed into the class, so `this` is the scene. Moved from scene.ts as they were.
 import { Vector3, Vector2, Plane } from 'three';
 import { feederLive, NETWORK, presenceOf, NETWORK_BY_ID } from '../vessels/network.ts';
+import { embolizedIds, setEmbolized, isEmbolized } from '../vessels/embolized.ts';
 import { originsOf } from '../vessels/starts.ts';
 import { PresenceTracks } from '../vessels/presence-track.ts';
 import { caudateShownFor, CAUDATE_VEIN_ID, CAUDATE_WHEN } from '../vessels/caudate-veins.ts';
@@ -78,6 +79,8 @@ export const vesselsPart = scenePart<CelScene>()({
   },
   /** Which vessels are drawn now (a collateral opens by its flow and size; the 2D figure's rules, network.ts presenceOf). */
   syncPresence(f: NonNullable<typeof latest.frame>, instant: boolean): void {
+    // the embolized vessels first: presence, the shapes, the fade, the width and the ring all read the one list (vessels/embolized.ts)
+    { const ids = embolizedIds((this.src.params() ?? null) as DiseaseParams | null); setEmbolized(ids); if (this.embol.set(ids, instant)) this.moving = true; }
     for (const v of NETWORK) this.presence.set(v.id, presenceOf(v, f, { collaterals: this.collateralsOn, circuit: this.figureView === 'circuit' }, this.healthyQ), instant);
     for (const v of NETWORK) if (v.feeder && v.feeder.when !== CAUDATE_WHEN) this.feeders.set(v.id, feederLive(v.feeder, f, this.healthyQ), instant);
     this.syncCaudate(f, instant);
@@ -85,7 +88,9 @@ export const vesselsPart = scenePart<CelScene>()({
     this.shapes.onFrame(f as never, clock.now(), this.healthyQ, instant);
     this.syncTipJoins();
     this.syncMateK();
-    this.flow.setDrawn((id) => this.presence.stateOf(id) === 'shown', (id) => this.presence.stateOf(id) === 'shown' && NETWORK.some((v) => v.id === id && v.kind === 'collateral'));
+    // (a closed, embolized vessel carries no flow marks)
+    const live = (id: string): boolean => this.presence.stateOf(id) === 'shown' && !isEmbolized(id);
+    this.flow.setDrawn(live, (id) => live(id) && NETWORK.some((v) => v.id === id && v.kind === 'collateral'));
   },
   /** The vessels a slide talks about (they carry flow marks in option A), by edge ID. The picked vessel is always included. */
   setNamedVessels(ids: readonly string[]): void {

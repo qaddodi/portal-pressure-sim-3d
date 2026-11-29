@@ -2,6 +2,7 @@
 // fan of tributaries thins and thickens as its rule comes on. The positions are rewritten in place (VesselObject.reshape), and only while a shape moves.
 import { reportShape } from './live-shape.ts';
 import { type NetVessel, type PresenceFrame, collateralOpen, feederLive, recruitFrac } from './network.ts';
+import { isEmbolized } from './embolized.ts';
 import { CoilState, LOOK_SITE, type Pin, varixGrowth, varixSize, varixSpreadK } from './coil.ts';
 /** The least beading of the esophageal varices (share of a strand's radius), at their full size; the 2D figure's own (varix-bead.js BEAD_MAX 0.35) takes over once it is larger. */
 export const VARIX_BEAD_FLOOR = 0.16;
@@ -105,7 +106,8 @@ export class ShapeTracks {
       const lookSite = LOOK_SITE[id];
       it.spread = lookSite ? varixSpreadK(varixSize(lookSite, this.mean[lookSite].m ?? undefined)) : 1;
       it.press = lookSite === 'VAR' ? varixPressRamp(this.pmean.m ?? undefined) : 0;
-      it.strandsOn = p.coils ? collateralOpen(id, f) : true;
+      // (an embolized varix keeps its strands, thin by the width rule: the fan never swaps for its trunk while it is on screen)
+      it.strandsOn = p.coils ? collateralOpen(id, f) || isEmbolized(id) : true;
     }
     if (instant) for (const it of this.items) { this.settle(it, 0, true); this.rebuild(it, true); }
   }

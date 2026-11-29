@@ -1,0 +1,97 @@
+// The ring and X on an embolized vessel (docs/approved/embolized-vessel.md; his pick H1c, 29 Nov 2026): a plain red ring with a small X in it, the ground inside, no casing, no halo, no
+// glow. One camera-facing quad per
+// collateral that can be embolized, drawn by the GPU in the figure's own units (as the scope ring is: scope-ring.ts), so it keeps its size against the vessel at every zoom and turn. It
+// stands at the middle of the vessel's
+// course and comes in with the vessel's thinning (embolized.ts EmbolTracks), never as a pop. The ring is RING_K times the vessel's open radius; its line is the larger of 3 px and 0.16 of
+// its radius; the X's arms reach RING_X of the radius.
+import { Color, Group, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
+import { RING_VS } from './scope-ring.ts';
+/** The quad's vertex stage: the scope ring's (a camera-facing quad in the figure's units). */
+export const EMBOL_VS = RING_VS;
+import { UNITS_PER_SCENE as U } from '../frame2d.ts';
+import { rawColor } from '../materials/cel.ts';
+import { LOOKS, type LookId } from '../../looks/looks.ts';
+import { VESSEL_LAYER } from '../layers.ts';
+import { NETWORK } from '../vessels/network.ts';
+import { RING_K, RING_X, RING_LINE_K } from '../vessels/embolized.ts';
+
+/** The quad's half side as a multiple of the ring's radius: the ring and its line, with room for the smoothing. */
+const HALF_K = 1.4;
+const f1 = (n: number): string => (Number.isInteger(n) ? `${n}.0` : String(n));
+
+export const EMBOL_FS = /* glsl */ `
+uniform float uR;
+uniform float uAlpha;
+uniform vec3 uRed;
+uniform vec3 uGround;
+varying vec2 vP;
+float cover(float d, float px) { return 1.0 - smoothstep(-0.5 * px, 0.5 * px, d); }
+float segD(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0)); }
+void main() {
+  vec2 p = vP;
+  float px = max(fwidth(p.x), 1e-4);
+  float lw = max(3.0, (uR / px) * 0.16) * ${f1(RING_LINE_K)} * px;   // the line's width in units: 3 px, or 0.16 of the ring's radius when that is more
+  float xs = uR * ${f1(RING_X)};
+  float ring = abs(length(p) - uR) - 0.5 * lw;
+  float x = min(segD(p, vec2(-xs, -xs), vec2(xs, xs)), segD(p, vec2(-xs, xs), vec2(xs, -xs))) - 0.5 * lw;
+  float mark = min(ring, x);
+  // paint order: the ground inside the ring, then the ring and the X in the look's red
+  vec3 col = uGround;
+  float a = cover(length(p) - uR, px);
+  float m = cover(mark, px);
+  col = mix(col, uRed, m); a = max(a, m);
+  if (a * uAlpha < 0.003) discard;
+  gl_FragColor = vec4(col, a * uAlpha);
+}`;
+
+interface Mark { id: string; mesh: Mesh; mat: ShaderMaterial; k: number }
+/** Where a vessel's mark stands: the middle of its course, by length (figure units). */
+export function midOf(pts: readonly (readonly number[])[]): [number, number, number] {
+  let total = 0; const cum = [0];
+  for (let i = 1; i < pts.length; i++) { total += Math.hypot(pts[i]![0]! - pts[i - 1]![0]!, pts[i]![1]! - pts[i - 1]![1]!, (pts[i]![2] ?? 0) - (pts[i - 1]![2] ?? 0)); cum.push(total); }
+  let i = 1; while (i < pts.length - 1 && cum[i]! < total / 2) i++;
+  const w = (total / 2 - cum[i - 1]!) / ((cum[i]! - cum[i - 1]!) || 1), a = pts[i - 1]!, b = pts[i]!;
+  return [a[0]! + (b[0]! - a[0]!) * w, a[1]! + (b[1]! - a[1]!) * w, (a[2] ?? 0) + ((b[2] ?? 0) - (a[2] ?? 0)) * w];
+}
+
+export class EmbolMarks {
+  readonly group = new Group();
+  private marks: Mark[] = [];
+  private fade = 1;
+  constructor() {
+    for (const v of NETWORK) {
+      if (v.kind !== 'collateral' || v.feeder || v.pts.length < 2) continue;
+      const r = v.radius * U * RING_K;   // (2D units: the open vessel's radius times the ring's size)
+      const c = midOf(v.pts);
+      const mat = new ShaderMaterial({ name: 'embolized ring', vertexShader: EMBOL_VS, fragmentShader: EMBOL_FS, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
+        uniforms: {
+          uC: { value: new Vector3(c[0], c[1], c[2]) }, uHalf: { value: r * HALF_K }, uR: { value: r },
+          uAlpha: { value: 0 }, uRed: { value: new Color() }, uGround: { value: new Color() },
+        } });
+      const mesh = new Mesh(new PlaneGeometry(2, 2), mat);
+      mesh.frustumCulled = false; mesh.renderOrder = 60; mesh.layers.set(VESSEL_LAYER);
+      this.marks.push({ id: v.id, mesh, mat, k: 0 });
+    }
+    this.applyLook('light');
+  }
+  applyLook(look: LookId): void {
+    const l = LOOKS[look];
+    for (const m of this.marks) { rawColor(l.danger, m.mat.uniforms.uRed!.value as Color); rawColor(l.bg, m.mat.uniforms.uGround!.value as Color); }
+  }
+  /** The body's dissolve (the dive, the Circuit): 1 whole. */
+  setFade(f: number): void { this.fade = f; this.sync(); }
+  /** How far each vessel has come to its embolized look (EmbolTracks.k). */
+  setReach(src: { k(id: string): number }): void { for (const m of this.marks) m.k = src.k(m.id); this.sync(); }
+  private sync(): void {
+    for (const m of this.marks) {
+      const a = m.k * this.fade;
+      const vis = a > 0.003;
+      // (it stands in the group only while it shows: nothing of a hidden mark is drawn or walked)
+      if (vis !== (m.mesh.parent === this.group)) { if (vis) this.group.add(m.mesh); else this.group.remove(m.mesh); }
+      if (m.mat.uniforms.uAlpha!.value !== a) m.mat.uniforms.uAlpha!.value = a;
+    }
+  }
+  /** What is drawn, for the tests: each mark's id, alpha and whether it shows. */
+  state(): { id: string; alpha: number; visible: boolean }[] { return this.marks.map((m) => ({ id: m.id, alpha: m.mat.uniforms.uAlpha!.value as number, visible: m.mesh.parent === this.group })); }
+  dispose(): void { for (const m of this.marks) { m.mesh.geometry.dispose(); m.mat.dispose(); } }
+}

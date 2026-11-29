@@ -1,5 +1,6 @@
 // Which view the figure shows (body, Circuit, lobule, sinusoid), and how the body and its vessels fade as the view changes.
 // Part of CelScene (scene.ts): these methods are mixed into the class, so `this` is the scene. Moved from scene.ts as they were.
+import { embolFadeAt } from '../vessels/embolized.ts';
 import { PLATE_BOUNDS, FIGURE_Z } from '../anatomy/placeholder.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
 import { LIVE_FLOOR } from '../vessels/feeder-live.ts';
@@ -87,6 +88,8 @@ export const viewsPart = scenePart<CelScene>()({
     if (this.leavingSet.has(o)) f = Math.min(f, this.lastFade);
     const id = this.fans.get(o);
     if (id !== undefined) f = Math.min(f, this.feeders.liveOf(id));
+    const eid = (o as { edge?: { id: string } }).edge?.id;
+    if (eid !== undefined) f *= embolFadeAt(this.embol.k(eid));   // (an embolized vessel is faded: the one `fade` the skins and the lines already follow)
     return f;
   },
   /**

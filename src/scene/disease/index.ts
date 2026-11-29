@@ -14,6 +14,7 @@ import { tearPoint } from './tear.ts';
 import { ClampLayer } from './clamps.ts';
 import { Landmarks } from './landmarks.ts';
 import { ScopeRing } from './scope-ring.ts';
+import { EmbolMarks } from './embol-marks.ts';
 import { varixWale } from './copied/varix-bead.js';
 import { ClotLayer } from './clots.ts';
 import { bloodColour } from './paint.ts';
@@ -47,6 +48,8 @@ export class DiseaseLayer {
   readonly landmarks = new Landmarks();
   /** the scope ring on the varices (the scope view's way in; the talk and the lens ask for it) */
   readonly scopeRing = new ScopeRing();
+  /** the ring and X on an embolized vessel (embol-marks.ts) */
+  readonly embolMarks = new EmbolMarks();
   private fluid = new FluidFollow();
   private bandsShown = new Eased(0, 0.2, 0.01);
   private frame: FrameData | null = null;
@@ -70,11 +73,11 @@ export class DiseaseLayer {
     for (const v of vessels) if (v.edge) this.clamps.bind(v.edge.id, v.toonMesh.geometry);
     // a clot is painted in its vein's own fragment shader (plan 26): the layer writes its uniforms to the vein's pieces
     this.clots.bindPieces(vessels);
-    this.group.add(this.organs.group, this.landmarks.group, this.scopeRing.group, this.ascites.group, this.clots.group, this.strands.group, this.bleed.group);
+    this.group.add(this.organs.group, this.landmarks.group, this.scopeRing.group, this.embolMarks.group, this.ascites.group, this.clots.group, this.strands.group, this.bleed.group);
   }
 
   applyLook(look: LookId, p: Palette): void {
-    this.organs.applyLook(p); this.organs.setBlood(bloodColour()); this.clots.applyLook(look, p); this.strands.applyLook(p, look); this.bleed.applyLook(look, p); this.landmarks.applyLook(look); this.scopeRing.applyLook(look); this.ascites.applyLook(look); this.moving = true;
+    this.organs.applyLook(p); this.organs.setBlood(bloodColour()); this.clots.applyLook(look, p); this.strands.applyLook(p, look); this.bleed.applyLook(look, p); this.landmarks.applyLook(look); this.scopeRing.applyLook(look); this.embolMarks.applyLook(look); this.ascites.applyLook(look); this.moving = true;
   }
   setPhone(phone: boolean): void { this.organs.setPhone(phone); this.clots.setPhone(phone); this.strands.setPhone(phone); this.moving = true; }
 
@@ -136,7 +139,7 @@ export class DiseaseLayer {
   setFade(f: number): void {
     this.body = f;
     this.organs.setFade(f);
-    this.landmarks.setFade(f); this.scopeRing.setFade(f); this.clamps.setFade(f);
+    this.landmarks.setFade(f); this.scopeRing.setFade(f); this.embolMarks.setFade(f); this.clamps.setFade(f);
     // everything that lies on the anatomy goes with it, and what is made while it is away stays away (the Circuit has its own schematic of the disease)
     this.strands.setFade(f); this.clots.setFade(f); this.bleed.setFade(f); this.ascites.setFade(f);
     this.moving = true;
@@ -144,5 +147,5 @@ export class DiseaseLayer {
   /** How much of the anatomy is shown now, 0..1 (the one value every overlay follows). */
   body = 1;
 
-  dispose(): void { this.landmarks.dispose(); this.scopeRing.dispose(); this.clamps.dispose(); this.organs.dispose(); this.clots.dispose(); this.strands.dispose(); this.ascites.dispose(); this.bleed.dispose(); }
+  dispose(): void { this.landmarks.dispose(); this.scopeRing.dispose(); this.embolMarks.dispose(); this.clamps.dispose(); this.organs.dispose(); this.clots.dispose(); this.strands.dispose(); this.ascites.dispose(); this.bleed.dispose(); }
 }

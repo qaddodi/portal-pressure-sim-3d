@@ -4,6 +4,7 @@ import { type FrameSystem, type FrameCtx } from './frame-systems.ts';
 import { Scene, Group, Raycaster, Vector2, Color, Vector3, WebGLRenderer, type WebGLRenderTarget } from 'three';
 import { MAPPED, NETWORK } from './vessels/network.ts';
 import { PresenceTracks } from './vessels/presence-track.ts';
+import { EmbolTracks } from './vessels/embolized.ts';
 import { FeederLives } from './vessels/feeder-live.ts';
 import { ShapeTracks } from './vessels/shape-track.ts';
 import { SkinSet } from './vessels/skin/skin-set.ts';
@@ -189,6 +190,8 @@ export class CelScene {
   readonly sinFrame = new Group();
   fadeNow = 1;
   presence!: PresenceTracks;
+  /** How far each embolized vessel has come to its thin, faded, ringed look (vessels/embolized.ts). */
+  readonly embol = new EmbolTracks();
   shapes!: ShapeTracks;
   healthyQ: ArrayLike<number> | undefined;
   collateralsOn = false;

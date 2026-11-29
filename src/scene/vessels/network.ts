@@ -4,6 +4,7 @@
 // liver's beds fixed, the arteries half, the cava three quarters, with the few named exceptions), in the same units, so it is the same width on the plate.
 import { Vector3 } from 'three';
 import { drawnDiameter } from '../../engine/tract-override.ts';
+import { isEmbolized } from './embolized.ts';
 import { registerShuntCaps, type ShuntCap } from '../../engine/shunt-source.ts';
 import { widthSwell } from './live-width.ts';
 import { EDGES, JUNCTION_PIECES, PART_OF, PORTAL_TERRITORY, dMinOf } from '../../engine/hales/portal/topology.js';
@@ -393,7 +394,8 @@ export function presenceOf(v: Pick<NetVessel, 'id' | 'kind' | 'feeder'>, f: Pres
   // and the liver tissue implies the sinusoids between (Mohammad, 20 Nov). They stay in the network (the flows, the labels and the Lobule read them), only never shown.
   // (the Circuit draws them: 2D's map shows the portal venules dividing and the sinusoids gathering, and Mohammad wants them there, 20 Nov)
   if (v.kind === 'liver') return o.circuit ? 'shown' : 'hidden';
-  if (v.kind === 'collateral') return collateralOpen(v.id, f) ? 'shown' : o.collaterals && v.id !== 'C9' && !surgicalShuntIn(f) ? 'ghost' : 'hidden';
+  // (an embolized collateral stays on the figure, thin and faded, with its ring: embolized.ts; it is not a closed potential collateral, so it is neither a dotted thread nor gone)
+  if (v.kind === 'collateral') return collateralOpen(v.id, f) || isEmbolized(v.id) ? 'shown' : o.collaterals && v.id !== 'C9' && !surgicalShuntIn(f) ? 'ghost' : 'hidden';
   if (SHUNT_IDS.has(v.id)) return f.D[k]! > 0 || drawnDiameter(v.id) > 0 ? 'shown' : 'hidden';   // a procedure's shunt is there while it has a diameter
   if (v.kind === 'shunt') return (f.Qf ?? f.Q)[k]! > AP_Q ? 'shown' : 'hidden';
   return 'shown';
