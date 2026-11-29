@@ -13,7 +13,7 @@ import { anchorPoint, placeCards, toneOf } from '../src/scene/labels/figure-card
 import { STATIONS, TERM_STATIONS, stationsOfTerms } from '../src/scene/labels/stations.ts';
 import { ORGAN_STYLE } from '../src/scene/organs/layer.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
-import { TARGETS_FIG, SETS_FIG, SITE_NODE_2D } from '../src/scene/labels/figure2d.copied.ts';
+import { TARGETS_FIG, SETS_FIG, SITE_NODE_2D, SITE_DEF_2D } from '../src/scene/labels/figure2d.copied.ts';
 import { missingStations, missingTerms } from '../src/decks/hp/hooks.ts';
 import { loadSource } from '../src/decks/source.ts';
 
@@ -72,7 +72,8 @@ test('each field lands as scene calls: the ones that draw something draw it, the
     if (has(s, 'sites')) {
       bump('sites');
       for (const k of s.sites as string[]) {
-        const shown = c.cards.some((x) => x.id === `site:${k}`) || c.res.some((r) => r === k) || (!!SITE_NODE_2D[k] && p.labels.includes(SITE_NODE_2D[k]!));
+        // (the portal blood split is a site that is deliberately not drawn on the figure: Mohammad, 29 Nov, removed; the Portal flow card says it)
+        const shown = (SITE_DEF_2D[k] as { split?: unknown } | undefined)?.split !== undefined || c.cards.some((x) => x.id === `site:${k}`) || c.res.some((r) => r === k) || (!!SITE_NODE_2D[k] && p.labels.includes(SITE_NODE_2D[k]!));
         assert.ok(shown, `${id}: site ${k} shows nowhere`);
       }
     }
@@ -144,14 +145,14 @@ test('a mark with a live word carries the reading; a clot mark follows the clot;
   assert.equal(figureCalls(figurePlan(clot), { ...reads, params: { thrombus: { PV_TRUNK: 0 } } }).cards.length, 0);
 });
 
-test('the sites: a reading on a station is that station\'s label, never a bubble; the portal blood split is a card, the resistors go to the Circuit', () => {
+test('the sites: a reading on a station is that station\'s label, never a bubble; the portal blood split is not drawn, the resistors go to the Circuit', () => {
   const s = { id: 's', line: '', sites: ['pv', 'ivc', 'ra', 'split', 'rLiver'] } as unknown as CopiedSlide;
   const p = figurePlan(s), c = figureCalls(p, reads);
   assert.deepEqual(p.sites.sort(), ['rLiver', 'split']);
   assert.deepEqual(['CONF', 'IVCS', 'RA'].filter((n) => !p.labels.includes(n)), [], 'each site on a station names that station\'s label');
   assert.ok(p.tones.IVCS && p.tones.CONF && p.tones.RA, 'and lends it its colour');
   assert.ok(!c.cards.some((k) => (k.kind as string) === 'site'), 'there is no site card kind to build one with');
-  assert.ok(c.cards.some((k) => k.kind === 'split' && k.split!.shunt === 30 && k.split!.liver === 70));
+  assert.ok(!c.cards.some((k) => k.kind === 'split'), 'the portal blood split is not a card on the figure (Mohammad, 29 Nov: removed)');
   assert.deepEqual(c.res, ['rLiver']);
 });
 
@@ -188,4 +189,13 @@ test('the cards are placed in the view, clear of the cards and of one another, e
     assert.ok(!(a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0), `${out[i]!.id} and ${out[j]!.id} overlap`);
   }
   for (const o of out) assert.ok(!(o.box.x0 < 200 && o.box.x1 > 0 && o.box.y0 < 600 && o.box.y1 > 40), `${o.id} keeps off the card`);
+});
+
+test('no site of any kind that carries the portal blood split puts a card on the figure (Mohammad, 29 Nov: removed)', () => {
+  const keys = Object.keys(SITE_DEF_2D).filter((k) => SITE_DEF_2D[k]!.split);
+  assert.ok(keys.length > 0, 'the table still names the split site');
+  for (const k of keys) {
+    const s = { id: 's', line: '', sites: [k] } as unknown as CopiedSlide;
+    assert.ok(!figureCalls(figurePlan(s), { ...reads, fp: { shunt: 0.8 } } as never).cards.some((c) => c.kind === 'split'), k);
+  }
 });

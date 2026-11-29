@@ -17,7 +17,6 @@ import type { FigCard, FigCaliper, FigSpan, Anchor } from '../../scene/labels/fi
 import type { ResKey } from '../../scene/circuit/res-model.ts';
 import { NETWORK_BY_ID } from '../../scene/vessels/network.ts';
 import { valueText, parseToken, VALUE_PENDING } from '../../decks/hp/numbers.ts';
-import { portalSplit } from './from2d/table-marks.js';
 import { tearPoint, TEAR_EDGES, type BleedSite } from '../../scene/disease/tear.ts';
 import { streamDepth } from '../../scene/disease/stream-fit.ts';
 
@@ -65,19 +64,6 @@ export interface FigureCalls {
 export const EMPTY_CALLS: FigureCalls = {
   named: [], pins: [], normalSpleen: false, marked: [], res: [], caudate: false, caudateVeins: false, focus: [], cards: [], calipers: [], spans: [], reads: [], readsTone: null, lit: [], notDrawn: [],
 };
-
-/**
- * The portal blood's split card for a site (stage-sites-paint.js SPLIT_B), or null where there is nothing to say: no reading yet, or none of
- * the blood bypasses the liver (owner W19, 27 Nov: "0% bypasses the liver" stood on the portal vein of a healthy liver, naming a thing that is
- * not there). Pure: tests/split-card.test.ts.
- */
-export function splitCardOf(key: string, d: { kicker: string; node?: string }, fp: Record<string, unknown> | null | undefined): FigCard | null {
-  const sh = fp?.shunt;
-  if (typeof sh !== 'number' || !Number.isFinite(sh)) return null;
-  const p = portalSplit(sh);
-  if (p.shunt <= 0) return null;
-  return { id: `site:${key}`, kind: 'split', text: d.kicker, tone: 'pv', anchor: { node: d.node! }, below: true, split: { liver: p.liver, shunt: p.shunt, rate: p.rate } };
-}
 
 /** The words of a clot mark that follows the model (callout-math.js clotWords). */
 export function clotWords(v: number | undefined): string | null {
@@ -144,15 +130,13 @@ export function figureCalls(plan: FigurePlan, r: Reads = {}): FigureCalls {
     else notDrawn.push(`callout ${plan.callout.at}`);
   }
 
-  // sites: the portal blood's split (every other site is its station's own label)
+  // sites: none is a card on the figure (the portal blood's split was the last; every other site is its station's own label)
   for (const k of plan.sites) {
     const d = SITE_DEF_2D[k];
     if (!d || d.res || !d.node) continue;
-    if (d.split) {
-      const c = splitCardOf(k, d, fp);
-      if (c) cards.push(c);
-      continue;
-    }
+    // (the portal blood's split is not drawn on the figure: Mohammad, 29 Nov, "The callout of shunted blood sucks. Either do better or remove", chose Remove; the Portal flow card above the figure
+    //  already says the shunted and liver shares, one source per number. docs/approved/shunt-callout.md)
+    if (d.split) continue;
     // (no other site is built: a site on a station is that station's own label, and figure-plan.ts fails a site that is neither: a reading is never a card on the figure)
   }
 
