@@ -11,35 +11,19 @@
 // Black ink on white in any look and on any paper size; one column a person can read at arm's length; no block breaks across a page.
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { parseLine, type Piece } from '../text/line.ts';
+import { reading, lineText } from './line-text.ts';
 import { outlineOf, OBJECTIVES_HEAD, OUTLINE_HEAD } from '../../decks/outline.ts';
 import { CHECK_TITLE } from '../../decks/check.ts';
 import { SPLIT_PAGES, partId } from '../../decks/overlay.ts';
 import { caseOf } from '../../decks/schema.ts';
 import { slideFps, type Fp } from '../talk/slide-states.ts';
-import { plainText, valueText, VALUE_PENDING } from '../text/tokens.ts';
+import { plainText } from '../text/tokens.ts';
 import { TILE } from '../charts/tiles.generated.ts';
 import { download } from './download.ts';
 
 const esc = (t: unknown) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
+export { lineText };
 export const slug = (t: string) => t.replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
-
-/** A reading as the slide's tile prints it, with its own unit ("4.8 L", "80,000/µL", "11.6 mmHg"); a dash for one not known (a printed page has no "still to come"). */
-function reading(key: string, at: string | undefined, whole: boolean, fp: Fp | null, fpAt: (id: string) => Fp | null): string {
-  const v = valueText(key, at ? fpAt(at) : fp, whole);
-  return v === VALUE_PENDING ? '—' : v;
-}
-
-/** A slide's line as plain text with the model's numbers in it ("the HVPG is 11.6 mmHg", "the ascites 4.8 L"); a number not known prints as a dash. */
-export function lineText(line: string, fp: Fp | null = null, fpAt: (id: string) => Fp | null = () => null): string {
-  return parseLine(line).map((p: Piece) => {
-    switch (p.t) {
-      case 'value': return reading(p.key, p.at, p.decimals === 0, fp, fpAt);
-      case 'term': return p.label;
-      case 'step': return String(p.n);
-      default: return p.text;
-    }
-  }).join('');
-}
 
 /** The same line as HTML, with the readings and the bold words in bold, as the card sets them. */
 function lineHTML(line: string, fp: Fp | null, fpAt: (id: string) => Fp | null): string {
@@ -270,11 +254,9 @@ function wirePrint(w: Window): void {
   b.removeAttribute('hidden');
 }
 
-/** Opens the notes in a new tab (at once, inside the tap, so it is not blocked) and writes them into it when the talk and its numbers are ready; where a tab is refused, saves
- *  it as a file. `deck` may be a talk still being read (one read when it is opened: deck-of.ts loadDeck). Throws when there is no such talk, with the waiting tab closed. */
-export async function openHandout(deck: Deck | Promise<Deck | null>): Promise<void> {
-  const w = window.open('', '_blank');
-  if (w) w.document.write(`<!doctype html><title>Speaker notes</title><p style="font: 15px system-ui, sans-serif; margin: 40px; color: #75716a">Preparing the notes…</p>`);
+/** Writes the notes into `w`, the tab opened inside the tap (library.ts notes: it is opened there, before this module is loaded, so it is not blocked), when the talk and its numbers
+ *  are ready; where no tab could be opened, saves them as a file. `deck` may be a talk still being read (deck-of.ts loadDeck). Throws when there is no such talk, with the tab closed. */
+export async function openHandout(deck: Deck | Promise<Deck | null>, w: Window | null = window.open('', '_blank')): Promise<void> {
   let d: Deck | null = null;
   try { d = await deck; } catch { d = null; }
   if (!d) { try { w?.close(); } catch { /* already closed */ } throw new Error('no such talk'); }

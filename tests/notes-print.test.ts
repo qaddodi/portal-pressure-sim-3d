@@ -17,9 +17,9 @@ const all = async (): Promise<Deck[]> => Promise.all(IDS.map(async (id) => (awai
 const count = (s: string, sub: string) => s.split(sub).length - 1;
 
 test('a reading prints in its own unit, as its tile prints it, never as mmHg when it is not a pressure (the old page printed "4800.0 mmHg" for 4.8 L of ascites)', () => {
-  assert.equal(lineText('ascites {asc}, platelets {plt}, HVPG {hvpg}', { asc: 4800, plt: 80, hvpg: 11.12 }), 'ascites 4.8 L, platelets 80,000/µL, HVPG 11.1 mmHg');
+  assert.equal(lineText('ascites {asc}, platelets {plt}, HVPG {hvpg}', { asc: 4800, plt: 80, hvpg: 11.12 }), 'ascites 4.8\u00a0L, platelets 80,000/µL, HVPG 11.1\u00a0mmHg');
   assert.equal(lineText('PV {pv:0}', {}), 'PV —', 'a reading not known is a dash');
-  assert.equal(lineText('was {hvpg@a}', { hvpg: 1 }, (id) => (id === 'a' ? { hvpg: 14.04 } : null)), 'was 14.0 mmHg', 'a reading at another slide');
+  assert.equal(lineText('was {hvpg@a}', { hvpg: 1 }, (id) => (id === 'a' ? { hvpg: 14.04 } : null)), 'was 14.0\u00a0mmHg', 'a reading at another slide');
 });
 
 test('every talk prints one block per slide the author wrote: a slide cut into several cards is one block, with its note and question once', async () => {

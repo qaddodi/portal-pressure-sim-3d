@@ -36,7 +36,8 @@ On screen (the tab that opens) the page is one readable column with a "Print or 
 - The pictures are gone. They were the retired 2D app's figures (`public/brand/handout/`, 14 MB, kept on disk but no longer asked for), so they showed
   a different app from the one the room sees.
 - Readings print in their own units. The old page printed every reading as mmHg ("4800.0 mmHg" for 4.8 L of ascites, "80.0 mmHg" for platelets),
-  and so did the Presenter view's line; both now use the tile's format.
+  and so did the Presenter view's line; both now use the tile's format (`src/ui/deck/line-text.ts`).
+- The notes page is its own chunk, read when Print notes is pressed, so it is no part of the first load.
 - A slide cut into two cards printed its note and question twice; it now prints once.
 
 ## Presenter view

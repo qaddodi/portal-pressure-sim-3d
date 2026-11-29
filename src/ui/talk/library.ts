@@ -11,7 +11,6 @@ import { parseDeckSource, checkDeck } from '../deck/from2d/deck-source.js';
 import { W } from '../deck/words.ts';
 import { knownTalk, loadDeck } from '../deck/deck-of.ts';
 import { startTalk } from '../shell/talk.ts';
-import { openHandout } from '../deck/handout.ts';
 import { openPresenterView, canPresenterView } from '../deck/presenter-link.ts';
 import { download } from '../deck/download.ts';
 import { shareLinkNow } from '../shell/share-wire.ts';
@@ -115,5 +114,11 @@ export function present(id: string, at = 0): boolean {
   return startTalk(id, at);
 }
 /** Print notes: the tab opens inside the tap (so it is not blocked) and the talk is read into it, when it is one read on opening. */
-export const notes = (id: string): void => { if (!knownTalk(id)) { say(W.notFound, 'bad'); return; } void openHandout(loadDeck(id)).catch(() => say(W.notFound, 'bad')); };
+export const notes = (id: string): void => {
+  if (!knownTalk(id)) { say(W.notFound, 'bad'); return; }
+  // (the tab opens now, inside the tap; the notes page is its own chunk, read once it is open: it is no part of the first load)
+  const w = window.open('', '_blank');
+  if (w) w.document.write('<!doctype html><title>Speaker notes</title><p style="font: 15px system-ui, sans-serif; margin: 40px; color: #75716a">Preparing the notes…</p>');
+  void import('../deck/handout.ts').then((h) => h.openHandout(loadDeck(id), w)).catch(() => { try { w?.close(); } catch { /* closed */ } say(W.notFound, 'bad'); });
+};
 export const presenterView = (id: string, at = 0): void => { if (!canPresenterView()) return; const ok = openPresenterView(); if (!ok) say(W.noNotesWindow, 'bad'); present(id, at); };

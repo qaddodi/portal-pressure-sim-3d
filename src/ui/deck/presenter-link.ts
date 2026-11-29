@@ -5,7 +5,7 @@ import { useShell } from '../shell/store.ts';
 import { createPresenterLink as create2d } from './from2d/presenter-view.js';
 import { CHECK_TITLE, CHECK_LINE } from '../../decks/check.ts';
 import { OUTLINE_TITLE, outlineOf } from '../../decks/outline.ts';
-import { lineText } from './handout.ts';
+import { lineText } from './line-text.ts';
 import { plainText } from '../text/tokens.ts';
 import { slideFps, type Fp } from '../talk/slide-states.ts';
 import { W } from './words.ts';
