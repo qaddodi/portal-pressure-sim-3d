@@ -19,7 +19,7 @@ import { CORE, coreBeats } from './core-walk.ts';
 /** Every call that can raise a prompt, a dialog, a new window, a share sheet or a file chooser, and the person's own tap that starts it. Debug tools (src/debug, src/ui/debug) are the author's, behind their own address flags. */
 const ASKS: Record<string, { calls: string[]; tap: string }> = {
   'src/scene/camera/tilt-input.ts': { calls: ['requestPermission'], tap: 'the Gentle tilt switch in Settings (tiltMotion), or the first tap after it was turned on; never on load, never with the switch off' },
-  'src/ui/deck/handout.ts': { calls: ['window.open'], tap: 'the Handout button' },
+  'src/ui/deck/handout.ts': { calls: ['window.open'], tap: 'Print notes of a talk (library.ts opens the tab at the tap and hands it in)' },
   'src/ui/deck/useDeckInput.ts': { calls: ['requestFullscreen'], tap: 'the full-screen key' },
   'src/ui/settings/SettingsSheet.tsx': { calls: ['requestFullscreen'], tap: 'the Full screen switch in Settings' },
   'src/ui/capture/save-files.ts': { calls: ['navigator.share'], tap: 'the Save or Share button of a capture' },
@@ -32,7 +32,7 @@ const ASKS: Record<string, { calls: string[]; tap: string }> = {
   'src/ui/shell/AppBoundary.tsx': { calls: ['navigator.clipboard'], tap: 'the Copy details button of the crash note' },
   'src/ui/shell/ErrorNote.tsx': { calls: ['navigator.clipboard'], tap: 'the Copy details button of the error note' },
   'src/ui/shell/send-feedback.ts': { calls: ['navigator.clipboard'], tap: 'Copy full report, offered after the person tapped Send feedback' },
-  'src/ui/talk/library.ts': { calls: ['navigator.clipboard'], tap: 'the Copy link button of a script' },
+  'src/ui/talk/library.ts': { calls: ['navigator.clipboard', 'window.open'], tap: 'the Copy link button of a script; Print notes of a talk (the tab opens at the tap, the notes page fills it)' },
 };
 const CALL = /\b(requestPermission|window\.open|requestFullscreen|navigator\.share|navigator\.clipboard|getUserMedia|geolocation|showModal|showPopover|Notification\.requestPermission)\b|[^\w.](alert|confirm|prompt)\(|\.click\(\)/g;
 
