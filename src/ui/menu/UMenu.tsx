@@ -148,6 +148,18 @@ export function enterCol(col: HTMLElement | null, still: boolean): void {
   col.classList.remove('um-in', 'um-in2'); col.classList.add(was ? 'um-in2' : 'um-in');
 }
 
+// The list that was open fades out over the one that comes in (a crossfade at the flip timing), not in one frame.
+// It is held in place (absolute, over the room in view, so the menu keeps its size) and taken away when its fade ends.
+function ghostCol(panel: HTMLElement, tab: MenuTab): void {
+  const cols = panel.querySelector<HTMLElement>('.um-cols'), col = cols?.querySelector<HTMLElement>(`.um-col[data-col="${tab}"]`);
+  if (!cols || !col || col.classList.contains('um-peer')) return;
+  col.style.top = `${cols.scrollTop}px`; col.style.height = `${readMetric(cols, 'clientHeight')}px`;
+  col.classList.add('um-ghost');
+  const done = () => { col.classList.remove('um-ghost'); col.style.top = ''; col.style.height = ''; };
+  col.addEventListener('animationend', done, { once: true });
+  clock.after(done, D_FLIP * 1.5 + LEAVE_SLACK_MS, 'menu-col-ghost');
+}
+
 /**
  * The menu's lists on the one tab swipe (2D menu.js swipeTabs): the list beside the open one is put over the room in view at the touch, while it is hidden, so as the drag reaches for it only
  * its class changes (.um-peer); the list that lands and the one that leaves change places in one task (the tab, the peer class and the scroll together). Returns the remover.
@@ -232,10 +244,13 @@ export function UMenu() {
     if (!shown || !el) return;
     return menuTabSwipe(el, (t) => { still.current = true; useShell.setState({ menuTab: t }); setHover(null); });
   }, [shown]);
-  const firstTab = useRef(true);
+  const firstTab = useRef(true), prevTab = useRef(tab);
   useLayoutEffect(() => {
+    const was = prevTab.current; prevTab.current = tab;
     if (firstTab.current) { firstTab.current = false; return; }
     const s = still.current; still.current = false;
+    ref.current?.querySelector<HTMLElement>(`.um-col[data-col="${tab}"].um-ghost`)?.classList.remove('um-ghost');   // (back to a list that was still leaving: it stays)
+    if (!s && was !== tab && ref.current) ghostCol(ref.current, was);
     if (ref.current) enterCol(ref.current.querySelector<HTMLElement>(`.um-col[data-col="${tab}"]`), s);
   }, [tab]);
   // a sheet stays above the keyboard (menu.js fitSheet): the keyboard's height and the room above it, written when the keyboard comes or goes, never per frame
