@@ -360,7 +360,8 @@ void main() {
         if (nbrHostM[hk].x < 0.0) continue;
         vec2 h0 = circTurnPt(vec3(nbrHostP[hk].xy, 0.0)).xy, h1 = circTurnPt(vec3(nbrHostP[hk].zw, 0.0)).xy;
         vec2 hd = normalize(h1 - h0), hq = p.xy - h0;
-        float rh = 0.5 * max(circMateWidth(nbrHostM[hk]), circMateMin(nbrHostM[hk]) * circPerPx) * CIRC_MAPK;
+        // (the host's radius and the ink's own reach, 1.5 px: a flat end cut across a bend touches the host's round cap exactly at its edge, which left a nub of the end's ink there)
+        float rh = 0.5 * max(circMateWidth(nbrHostM[hk]), circMateMin(nbrHostM[hk]) * circPerPx) * CIRC_MAPK + 1.5 * circPerPx * CIRC_MAPK;
         float hdist = dot(hq, hd) < 0.0 ? length(hq) : abs(hq.x * hd.y - hq.y * hd.x);
         if (rh - hdist > hb) { hb = rh - hdist; hn = vec3(hdist, rh, -1000.0); }
       }
