@@ -176,8 +176,10 @@ export function mapCapsulesOf(def: NetVessel): readonly [readonly MapGuest[], re
 }
 
 /**
- * A ROUND OUTER CORNER at every elbow (Mohammad, 30 Nov, "Round"; docs/approved/circuit-joins.md): where two vessels that carry on into one another turn more than ELBOW_DEG at their node, each end keeps its round cap
- * on the map (the cap of a carried-on end is drawn at the tube's own radius there), so the outer wedge of the bend is the arc of a disc of the tube's radius, not a sharp mitre. A skin's own arm is the join where a skin welds it,
+ * A ROUND OUTER CORNER at every elbow (Mohammad, 30 Nov, "Round"; docs/approved/circuit-joins.md): where two vessels that carry on into one another turn
+ * more than ELBOW_DEG at their node, each end keeps its round cap
+ * on the map (the cap of a carried-on end is drawn at the tube's own radius there), so the outer wedge of the bend is the arc of a disc of the tube's
+ * radius, not a sharp mitre. A skin's own arm is the join where a skin welds it,
  * and a sunk end closes inside its host: neither is touched. The cap's ink inside the mate is held back by the elbow's capsule (mapCapsulesOf).
  */
 export function roundElbowCaps(def: NetVessel, g: BufferGeometry, runs: readonly TubeRun[]): void {
