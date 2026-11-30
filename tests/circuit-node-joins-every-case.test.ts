@@ -58,3 +58,24 @@ test('every elbow of the map (a carried-on pair that turns more than ELBOW_DEG a
   }
   assert.ok(elbows >= 8, `${elbows} elbow ends`);
 });
+
+test('every collateral and shunt end that lands in a vessel stands in front of it at the mouth, whatever the tier order does to the rest of its course (C4 and C7 stay behind where they cross, their mouths do not)', async () => {
+  const { mouthDepthOf, mapDepthOf } = await import('../src/scene/circuit/map-depth.ts');
+  const { permanentEndsByNode } = await import('../src/scene/vessels/skin/inventory.ts');
+  const at = permanentEndsByNode(NETWORK);
+  let lifted = 0, ends = 0;
+  for (const v of NETWORK) {
+    if (!COURSES.has(v.id) || v.feeder || !(v.kind === 'collateral' || v.kind === 'shunt')) { assert.deepEqual(mouthDepthOf(v.id), [-1, -1], v.id); continue; }
+    const md = mouthDepthOf(v.id);
+    [v.from, v.to].forEach((n, e) => {
+      const hosts = (at.get(n) ?? []).filter((x) => x.v.id !== v.id && COURSES.has(x.v.id));
+      if (!hosts.length) { assert.equal(md[e], -1, `${v.id} end ${e} meets nothing`); return; }
+      ends++;
+      const top = Math.max(...hosts.map((h) => mapDepthOf(h.v.id)));
+      if (md[e] < 0) assert.ok(mapDepthOf(v.id) > top, `${v.id} end ${e} stands behind a host and is not lifted`);
+      else { assert.ok(md[e] > top, `${v.id} end ${e} is lifted over every host`); lifted++; }
+    });
+  }
+  assert.ok(ends >= 20 && lifted >= 2, `${ends} ends, ${lifted} lifted`);
+  assert.ok(mouthDepthOf('C4').some((z) => z > 0) || mouthDepthOf('C4').every((z) => z < 0));
+});

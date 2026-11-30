@@ -28,7 +28,7 @@ import { trunkJoin } from '../disease/host.ts';
 import { VESSEL_LAYER } from '../layers.ts';
 import { clock } from '../../clock/frame.ts';
 import { COURSES } from '../circuit/course.ts';
-import { mapDepthOf } from '../circuit/map-depth.ts';
+import { mapDepthOf, mouthDepthOf } from '../circuit/map-depth.ts';
 import { shadowEndsOf } from '../vessels/shadow.ts';
 import { slicesFor, attachRuns } from '../circuit/geometry.ts';
 import { sewOnMap, mapCapsulesOf, mapGuestsOf } from '../circuit/map-sewn.ts';
@@ -196,7 +196,9 @@ export const skinsPart = scenePart<CelScene>()({
     }
     if (def.lensSpan) o.setLensSpan(def.lensSpan[0], def.lensSpan[1]);
     if (def.id === CAPUT_FAN_ID) o.setFrontDepth(FAN_FRONT);   // (the caput veins lie on the abdominal wall: over every other vein)
-    if (!def.feeder) { const e = shadowEndsOf(def); o.setShadowEnds(e[0], e[1]); o.setMapDepth(mapDepthOf(def.id)); }   // (the crossing shadow's joins, and the Circuit's over and under)
+    if (!def.feeder) { const e = shadowEndsOf(def); o.setShadowEnds(e[0], e[1]); 
+      // (the crossing shadow's joins, and the Circuit's over and under, and the mouth lifted in front of the vessel it lands in)
+      o.setMapDepth(mapDepthOf(def.id)); const md = mouthDepthOf(def.id); o.setMouthDepth(md[0], md[1]); }
     o.edge = { id: def.id, from: def.from, to: def.to, length: built.length };
     o.group.traverse((c) => c.layers.set(VESSEL_LAYER));
     o.glowMesh?.layers.set(GLOW_LAYER);   // (the glow's mask has its own pass: glow-fx.ts)

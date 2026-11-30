@@ -65,3 +65,21 @@ const depth = new Map(order.map((id, i) => [id, i * MAP_DEPTH_STEP]));
 export const mapDepthOf = (id: string): number => depth.get(id) ?? 0;
 /** The same for a map-only tube: a liver branch (`PRE_R#0`) or the caudate lane (`CAUD`). */
 export const mapDepthOfTube = (id: string): number => depth.get(id) ?? 0;
+
+/** How far along its course (map units) a collateral's or shunt's mouth stands in front of the vessel it lands in: its depth eases up over this, so the host's wall line never crosses the mouth. */
+export const MOUTH_REACH = [10, 30] as const;
+/**
+ * The depth a collateral's or shunt's end stands at, over the vessels it lands in, for each end (-1: none). The over and under at a crossing is the
+ * body's tier order and stays (mapOrder keeps a vessel behind its host where it crosses
+ * a line the tier order puts over it, C4 and C7): only the last stretch at the mouth is lifted in front of the host, where nothing crosses it.
+ */
+export function mouthDepthOf(id: string): readonly [number, number] {
+  const v = NETWORK.find((x) => x.id === id);
+  if (!v || (v.kind !== 'collateral' && v.kind !== 'shunt') || v.feeder || !COURSES.has(id)) return [-1, -1];
+  const at = permanentEndsByNode(NETWORK), own = mapDepthOf(id);
+  const one = (n: string): number => {
+    const top = Math.max(-1, ...(at.get(n) ?? []).filter((e) => e.v.id !== id && COURSES.has(e.v.id)).map((e) => mapDepthOf(e.v.id)));
+    return top >= 0 && top + MAP_DEPTH_STEP > own ? top + MAP_DEPTH_STEP : -1;
+  };
+  return [one(v.from), one(v.to)];
+}
