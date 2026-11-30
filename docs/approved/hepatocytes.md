@@ -22,8 +22,8 @@ The app draws it with one plate under the marks: `src/scene/lobule/hepatocytes.t
 - Collagen is unchanged (fibrosis.md): the marks plate's ropes lie over the cells.
 
 ## 30 Nov changes
-- Dark palette: NOT changed here; he asked for palette mocks first (30 Nov 6:58 AM ET: "Do you remember the old dark pallet?").
-- The space of Disse is no longer the dark floor: from a cell's end to the vessel's wall the plate shows a deeper tone (-0.17 lightness) of the cells' own colour (fades out as zone 3 cells die). Cells still end 3.9 px from every vessel wall and never cross one.
+- Dark palette: he picked A "Old dark palette" from the mocks (30 Nov, hepatocyte-dark-mocks): OKLab lightness 0.40 at zone 3 (offset -0.116 on --og-liver-1, chroma 0.016/0.012 kept) to 0.47 at zone 1 (-0.046). Was 0.62 and 0.74. Granules, outlines, nuclei, lipofuscin and the light look unchanged.
+- The space of Disse is no longer the dark floor: from a cell's end to the vessel's wall the plate shows a deeper tone (-0.08 lightness) of the cells' own colour (fades out as zone 3 cells die). Cells still end 3.9 px from every vessel wall and never cross one.
 
 - 30 Nov 6:44 AM ET: "For budd chiari no need to create gaps between hepatocytes", widened: "anything post hepatic not just budd chiari also SOS etc". No cell shrinks back in any outflow block; congestion shows in colour (ghost tone) and the vanished nucleus only.
 

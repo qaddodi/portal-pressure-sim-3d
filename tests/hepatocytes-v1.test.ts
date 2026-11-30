@@ -122,3 +122,10 @@ test('no outflow-block state (Budd-Chiari, SOS, congestive) shrinks a cell: its 
   const m = CELLS_FS.slice(CELLS_FS.indexOf('float a = 1.0;'), CELLS_FS.indexOf('return vec4(o * a, a);'));
   assert.ok(!/smoothstep\(dead/.test(m), m);
 });
+import { cellColours } from '../src/scene/lobule/hepatocytes.ts';
+import { toOklab } from '../src/scene/lenses/oklab.ts';
+test('dark cytoplasm is his pick A (zone 3 L 0.40, zone 1 L 0.47); the light look is untouched', () => {
+  const d = cellColours('dark'), l = cellColours('light'), Lk = (c: number[]) => toOklab(c as [number, number, number])[0];
+  assert.ok(Math.abs(Lk(d.z3) - 0.4) < 0.01 && Math.abs(Lk(d.z1) - 0.47) < 0.01, `${Lk(d.z3)} ${Lk(d.z1)}`);
+  assert.ok(Math.abs(Lk(l.z1) - 0.867) < 0.01 && Math.abs(Lk(l.z3) - 0.787) < 0.01);
+});
