@@ -85,7 +85,7 @@ test('the lobule layer hands the ring to the solver as `encircled`, keeps its wa
   const lc = src('src/scene/lobule/LobuleCaptions.tsx');
   assert.match(lc, /encircled: rings\(\)/, 'the solver is given the rings');
   assert.match(lc, /calloutClaims\.rings\.map\(boxKey\)/, 'a ring that moves places the names again');
-  assert.match(lc, /boxesFit\(boxesOf\(\), ride, view\(\), \[\.\.\.blockers\(\), \.\.\.rings\(\)\]\)/, 'a carried name that comes to stand in a ring is placed again');
+  assert.match(lc, /walls: \(\) => \[\.\.\.blockers\(\), \.\.\.rings\(\)\]/, 'a carried name that comes to stand in a ring fades out whole, and every rest places the names again');
   assert.doesNotMatch(src('src/scene/labels/figure-cards.ts'), /out\.push\(\{ x0: i\.x - i\.ring/, 'cardClaims no longer makes the ring a wall for dots');
   calloutClaims.set([], [{ x0: 1, y0: 1, x1: 2, y1: 2 }]);
   assert.equal(calloutClaims.rings.length, 1);

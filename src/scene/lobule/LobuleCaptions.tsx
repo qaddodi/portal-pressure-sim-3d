@@ -1,6 +1,6 @@
 // The lobule's words over the canvas: the zone names and the stations (portal venule, sinusoids, central vein with their pressures, the arteriole, the ductule, the lymph), as DOM in the figure's one
-// label type (labels/labels.css), placed by the one label solver from the items captions.ts builds, moved by the clock (transform and opacity only). As every figure label they ride the picture while the camera pans or zooms it
-// (labels/ride.ts) and are placed again once it is still where their carried places no longer hold.
+// label type (labels/labels.css), placed by the one label solver from the items captions.ts builds, moved by the clock (transform and opacity only). As every figure label they ride the picture while the camera pans or zooms it,
+// are placed again once it is still, and each one that must move crosses over by itself (labels/ride.ts CaptionRide: the one way every view's captions stand and move).
 import { useEffect, useRef } from 'react';
 import { Vector3 } from 'three';
 import '../labels/labels.css';
@@ -16,7 +16,7 @@ import { useFigure, useLabels } from '../labels/store.ts';
 import { cel } from '../api.ts';
 import { type Box, leaderGeom, rectToBox } from '../labels/geometry.ts';
 import { makeMeasure } from '../labels/LabelLayer.tsx';
-import { type Placement, solve } from '../labels/solver.ts';
+import { type Placement, STAY, solve } from '../labels/solver.ts';
 import { restyle, writeTone } from '../labels/roll.ts';
 import { toneCss } from '../../ui/deck/figure-plan.ts';
 import { LS, baselineAt, fontPx, lookVars, typeVars } from '../labels/type.ts';
@@ -28,12 +28,13 @@ import { chromeClaims } from '../labels/chrome-claims.ts';
 import { calloutClaims } from '../labels/callout-claims.ts';
 import { lobuleLines } from '../labels/lobule-lines.ts';
 import { PAIR_AT, pinAbove } from '../labels/pair.ts';
-import { Ride, RoomFade, boxesFit } from '../labels/ride.ts';
+import { CaptionGhosts, CaptionRide, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
 import { HandWatch } from '../labels/hand-watch.ts';
 
 interface El {
   tone: string; root: HTMLElement; name: HTMLElement; val: HTMLElement | null; lead: HTMLElement | null; ring: HTMLElement | null; ringTx: string; tx: string; text: string; valText: string; size: string
 }
+const NO_WAS: ReadonlyMap<string, Placement> = new Map();
 const boxKey = (b: Box): string => `${Math.round(b.x0)},${Math.round(b.y0)},${Math.round(b.x1)},${Math.round(b.y1)}`;
 
 export function LobuleCaptions() {
@@ -49,8 +50,8 @@ export function LobuleCaptions() {
     const els = new Map<string, El>();
     const v3 = new Vector3(), pt = { x: 0, y: 0 }, w3: [number, number, number] = [0, 0, 0];
     let placed = new Map<string, Placement>(), metas = new Map<string, CapMeta>();
-    const gate = new Ride(), roomFade = new RoomFade(), pa = { x: 0, y: 0 }, pb = { x: 0, y: 0 }, pc = { x: 0, y: 0 }, pd = { x: 0, y: 0 }, rp = { x: 0, y: 0 };
-    let alpha = 0, last = -1, wasShown = false, hold: { release(): void } | null = null;
+    const gate = new CaptionRide(), ghosts = new CaptionGhosts(root), pa = { x: 0, y: 0 }, pb = { x: 0, y: 0 }, pc = { x: 0, y: 0 }, pd = { x: 0, y: 0 };
+    let alpha = 0, last = -1, hold: { release(): void } | null = null;
 
     const putVars = () => {
       const { vp } = useUi.getState();
@@ -100,7 +101,7 @@ export function LobuleCaptions() {
     const onSlide = () => useLabels.getState().presenting;
     /** a pressure carries its unit on a slide unless the slide's lens key already says it (labels/unit-rule.ts) */
     const pUnit = () => onSlide() && !keyStates(useLabels.getState().keyLean ? null : useLabels.getState().key, 'mmHg');
-    const solveNow = () => {
+    const solveNow = (was: ReadonlyMap<string, Placement> = NO_WAS): Placed => {
       const { vp } = useUi.getState();
       const level = levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting);
       const m = readModel(cel.lobule.inkContext()?.model) ?? null;
@@ -122,45 +123,51 @@ export function LobuleCaptions() {
       const above = sinIt && sinForm ? pinAbove({ x: sinIt.ax, y: sinIt.ay }, sinForm, vw, bl) : null;
       const pinned: Placement | null = above && sinIt && sinForm
         ? { id: 'sin', form: 0, dx: above.box.x0 - sinIt.ax, dy: above.box.y0 - sinIt.ay, w: sinForm.w, h: sinForm.h, leader: true, au: sinIt.au } : null;
+      // (each name that shows weighs where it stands: it moves only for a spot better by STAY, as the Anatomy's names do)
+      const withWas = (it: (typeof items)[number]) => { const w = was.get(it.id); return w ? { ...it, was: { form: w.form, dx: w.dx, dy: w.dy, au: w.au } } : it; };
       const out = solve({
-        items: pinned ? items.filter((it) => it.id !== 'sin') : items, view: vw, lines: built.lines, keep: built.keep,
-        blockers: above ? [...bl, above.claim] : bl, encircled: rings(),
+        items: (pinned ? items.filter((it) => it.id !== 'sin') : items).map(withWas), view: vw, lines: built.lines, keep: built.keep,
+        blockers: above ? [...bl, above.claim] : bl, encircled: rings(), stay: was.size ? STAY : 0,
       });
       if (pinned) out.placed.push(pinned);
       if (typeof location !== 'undefined' && /[?&]capwhy\b/.test(location.search)) console.info('[lobule-captions] solved:', JSON.stringify({ items: items.length, placed: out.placed.length, view: vw, room: cel.rig.targetRoom, fit: cel.rig.fitRoom, hand: cel.rig.handView, moving: cel.rig.isMoving, corners: [pa, pb, pc, pd], walls: bl.length }));
       lobuleLines.set(built.lines);   // (the slide's ring callout stands its words clear of these courses: figure-cards.ts placeClear)
-      placed = new Map(out.placed.map((p) => [p.id, p]));
-      metas = built.meta;
-      itemsNow = new Map(items.map((it) => [it.id, it]));
-      const stand = new Set(placed.keys());
-      for (const [id, e] of els) if (!stand.has(id)) { e.root.removeAttribute('data-on'); e.lead?.removeAttribute('data-on'); e.ring?.removeAttribute('data-on'); }
-      for (const [id, p] of placed) {
-        const mt = metas.get(id)!;
-        const e = els.get(id) ?? make(id, mt);
-        const f = mt.forms[Math.min(p.form, mt.forms.length - 1)]!;
-        // (the words first: a caption that is showing crosses over to its new words from the caption as it stood; an empty one takes no room: labels.css `:empty`)
-        if (e.text !== f.name) restyle(e.root, () => { e.text = f.name; e.name.textContent = f.name; }, e.text ? alpha : 0);   // (a caption with no words yet has nothing to cross over from)
-        const size = `${p.w}x${p.h}|${p.form}`;
-        if (e.size !== size) {
-          e.size = size;
-          e.root.style.width = `${Math.round(p.w * 100) / 100}px`; e.root.style.height = `${Math.round(p.h * 100) / 100}px`;
-          e.root.dataset.form = f.name ? '0' : '2';
-          e.root.style.setProperty('--b', `${Math.round(baselineAt(p.h, LS.PAD.y) * 100) / 100}px`);
-          if (mt.kind === 'zone') e.name.style.fontSize = `${fontPx(10.5, vp)}px`;
+      const next = new Map(out.placed.map((p) => [p.id, p]));
+      const spots = new Map<string, Spot>();
+      for (const [id, p] of next) { const it = items.find((x) => x.id === id); if (it) spots.set(id, { p, ax: it.ax, ay: it.ay }); }
+      const write = () => {
+        placed = next;
+        metas = built.meta;
+        itemsNow = new Map(items.map((it) => [it.id, it]));
+        for (const [id, p] of placed) {
+          const mt = metas.get(id)!;
+          const e = els.get(id) ?? make(id, mt);
+          const f = mt.forms[Math.min(p.form, mt.forms.length - 1)]!;
+          // (the words first: a caption that is showing crosses over to its new words from the caption as it stood; an empty one takes no room: labels.css `:empty`)
+          if (e.text !== f.name) restyle(e.root, () => { e.text = f.name; e.name.textContent = f.name; }, e.text ? alpha : 0);   // (a caption with no words yet has nothing to cross over from)
+          const size = `${p.w}x${p.h}|${p.form}`;
+          if (e.size !== size) {
+            e.size = size;
+            e.root.style.width = `${Math.round(p.w * 100) / 100}px`; e.root.style.height = `${Math.round(p.h * 100) / 100}px`;
+            e.root.dataset.form = f.name ? '0' : '2';
+            e.root.style.setProperty('--b', `${Math.round(baselineAt(p.h, LS.PAD.y) * 100) / 100}px`);
+            if (mt.kind === 'zone') e.name.style.fontSize = `${fontPx(10.5, vp)}px`;
+          }
+          // (a station the slide shows its reading for takes the colour the slide's words give it, with its leader and ring: they cross over to it, never step)
+          const tone = mt.kind === 'station' && fig.lit.includes(id) && fig.readsTone ? toneCss(fig.readsTone) : '';
+          if (e.tone !== tone) {
+            e.tone = tone;
+            restyle(e.root, () => writeTone(e.root, tone), e.text ? alpha : 0);
+            for (const part of [e.lead, e.ring]) if (part) restyle(part, () => writeTone(part, tone), Number(part.style.opacity) || 0);
+          }
+          e.root.setAttribute('aria-label', mt.label);
+          if (e.val) {
+            const v = !f.value ? '' : m ? readingText(mt.read, m, false, onSlide(), pUnit()) : '?';
+            if (e.valText !== v) { e.valText = v; e.val.textContent = v; }
+          }
         }
-        // (a station the slide shows its reading for takes the colour the slide's words give it, with its leader and ring: they cross over to it, never step)
-        const tone = mt.kind === 'station' && fig.lit.includes(id) && fig.readsTone ? toneCss(fig.readsTone) : '';
-        if (e.tone !== tone) {
-          e.tone = tone;
-          restyle(e.root, () => writeTone(e.root, tone), e.text ? alpha : 0);
-          for (const part of [e.lead, e.ring]) if (part) restyle(part, () => writeTone(part, tone), Number(part.style.opacity) || 0);
-        }
-        e.root.setAttribute('aria-label', mt.label);
-        if (e.val) {
-          const v = !f.value ? '' : m ? readingText(mt.read, m, false, onSlide(), pUnit()) : '?';
-          if (e.valText !== v) { e.valText = v; e.val.textContent = v; }
-        }
-      }
+      };
+      return { spots, write };
     };
     let itemsNow = new Map<string, import('../labels/solver.ts').Item>();
 
@@ -186,11 +193,6 @@ export function LobuleCaptions() {
         readingSig(m, onSlide(), pUnit()), onSlide(), pUnit(), figSig(),
         cel.lobule.currentLens === 'oxygen'].join('|');   // (the readings' widths, never their values: a value that moves a tenth is written in place, refreshReadings, and sends nothing through a fade)
     };
-    const boxesOf = () => {
-      const out: { ax: number; ay: number; dx: number; dy: number; w: number; h: number }[] = [];
-      for (const [id, p] of placed) { const it = itemsNow.get(id); if (it) out.push({ ax: it.ax, ay: it.ay, dx: p.dx, dy: p.dy, w: p.w, h: p.h }); }
-      return out;
-    };
     const hand = new HandWatch();
     const tick = () => {
       const now = clock.now(), dt = last < 0 ? 16 : Math.min(100, now - last);
@@ -202,42 +204,14 @@ export function LobuleCaptions() {
       // (Off: the corners stay where they were last read. They were set to 0, so a name still fading out as the view went away was carried by a collapsed quad to the screen's corner, 700 to 1300 px in one
       //  frame at half opacity: Presinusoidal stop 7, 21 Nov audit.)
       if (on) { const a = proj(0, 0), b = proj(1, 0), c = proj(1, 1), d = proj(0, 1); pa.x = a[0]; pa.y = a[1]; pb.x = b[0]; pb.y = b[1]; pc.x = c[0]; pc.y = c[1]; pd.x = d[0]; pd.y = d[1]; }
-      const g = gate.step({ now, dt, on, moving: cel.rig.isMoving, byHand: hand.step(cel.rig.handView, cel.rig.isMoving), a: pa, b: pb, c: pc, d: pd, layout: layoutSig, fits: (ride) => boxesFit(boxesOf(), ride, view(), [...blockers(), ...rings()]) });
-      if (g.solve) { solveNow(); if (typeof location !== 'undefined' && /[?&]capwhy\b/.test(location.search)) console.info('[lobule-captions] re-placed:', gate.why, gate.whySig); } else if (alpha > 0) refreshReadings();
+      const g = gate.step({
+        now, dt, on, moving: cel.rig.isMoving, byHand: hand.step(cel.rig.handView, cel.rig.isMoving), a: pa, b: pb, c: pc, d: pd, layout: layoutSig,
+        place: solveNow, snap: (id) => { const e = els.get(id); if (e) ghosts.snap(id, e); }, view, walls: () => [...blockers(), ...rings()],
+      });
+      if (g.solved) { if (typeof location !== 'undefined' && /[?&]capwhy\b/.test(location.search)) console.info('[lobule-captions] re-placed:', gate.gate.why, gate.gate.whySig); } else if (g.alpha > 0) refreshReadings();
       alpha = g.alpha;
-      if (alpha > 0 || wasShown) {
-        const walls = [...blockers(), ...rings()], room = view();
-        let any = false;
-        for (const [id, e] of els) {
-          const p = placed.get(id), it = itemsNow.get(id);
-          if (!p || !it) continue;
-          // (the dot rides the picture; the words keep their place beside it; one carried under a card or past the edge fades out whole and back once it stands clear: never seen cut)
-          gate.ride(it.ax, it.ay, rp);
-          const ax = rp.x, ay = rp.y, bx = ax + p.dx, by = ay + p.dy;
-          const a = alpha * roomFade.of(id, { x0: bx, y0: by, x1: bx + p.w, y1: by + p.h }, room, walls, dt);
-          if (a <= 0) { e.root.removeAttribute('data-on'); e.lead?.removeAttribute('data-on'); e.ring?.removeAttribute('data-on'); continue; }
-          any = true;
-          const op = String(Math.round(a * 1000) / 1000);
-          const tx = `translate3d(${Math.round(bx * 100) / 100}px,${Math.round(by * 100) / 100}px,0)`;
-          if (tx !== e.tx) { e.root.style.transform = tx; e.tx = tx; }
-          e.root.style.opacity = op;
-          e.root.setAttribute('data-on', '');
-          if (e.ring) {
-            const rt = `translate(${Math.round(ax * 100) / 100}px,${Math.round(ay * 100) / 100}px)`;
-            if (rt !== e.ringTx) { e.ring.style.transform = rt; e.ringTx = rt; }
-            e.ring.style.opacity = op; e.ring.setAttribute('data-on', '');
-          }
-          if (e.lead) {
-            if (p.leader) {
-              const gm = leaderGeom(ax, ay, { x0: bx, y0: by, x1: bx + p.w, y1: by + p.h });
-              e.lead.style.transform = `translate(${Math.round(gm.x * 100) / 100}px,${Math.round(gm.y * 100) / 100}px) rotate(${gm.angle.toFixed(4)}rad) scaleX(${Math.round(gm.len * 100) / 100})`;
-              e.lead.style.opacity = op; e.lead.setAttribute('data-on', '');
-            } else e.lead.removeAttribute('data-on');
-          }
-        }
-        wasShown = any;
-        if (alpha === 0) { for (const e of els.values()) { e.root.removeAttribute('data-on'); e.lead?.removeAttribute('data-on'); e.ring?.removeAttribute('data-on'); } roomFade.clear(); }
-      }
+      // (the dot rides the picture; the words keep their place beside it until the picture is still, then the ones that must move cross over: ride.ts CaptionRide)
+      paintFrame(g.draws, els, ghosts);
       const busy = g.busy;
       if (busy && !hold) hold = clock.hold('lobule-captions');
       else if (!busy && hold) { hold.release(); hold = null; }
@@ -256,7 +230,7 @@ export function LobuleCaptions() {
     void document.fonts?.ready.then(refont);
     return () => {
       off(); offShell(); offUi(); offUi2(); offFoot(); offClaims(); offChrome(); offReads(); lobuleLines.set([]);
-      hold?.release(); for (const e of els.values()) { e.root.remove(); e.lead?.remove(); e.ring?.remove(); } };
+      hold?.release(); ghosts.clear(); for (const e of els.values()) { e.root.remove(); e.lead?.remove(); e.ring?.remove(); } };
   }, []);
 
   return <div ref={layer} className="lb-layer cc-layer" aria-hidden="true" />;

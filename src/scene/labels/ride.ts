@@ -1,17 +1,21 @@
-// How a view's own captions (the Circuit's lane, zone and resistor words, the Lobule's zone and tract names) behave while the picture moves. They are the 2D app's labels, and a 2D label rides
-// its picture: a hand pan or a zoom carries the words with their dots and nothing blinks (Mohammad, 20 Nov: "why does panning in the circuit or lobule view make the labels hide, but not in
-// anatomy?"). Until then these two layers hid every caption the moment anything moved and brought them back FADE.settleMs after it stopped, while the Anatomy's labels (controller.ts) rode.
-// This is the one rule, pure and in one place, for both layers (and node tests it, tests/labels-ride.test.ts):
-//   - the words stay where they were solved, relative to their dots, and the dots follow the picture: two reference points of the picture, read each frame, give the turn, the scale and the shift
-//     since the solve (a similarity: a pan, a zoom, a roll), applied to every dot; with FOUR reference points (c, d given) the map is the plate's own perspective one (a homography), exact for every
-//     dot on a flat plate however the camera stands: a similarity cannot carry a tilted plate, and the carried dots drifted off what they name and were kept there at rest (Mohammad 20 Nov:
-//     "random labels", the tract's names standing in the empty field right of the lobule);
+// How a view's own captions (the Circuit's lane, zone and resistor words, the Lobule's zone and tract names, the Sinusoid's names) behave while the picture moves. A label rides its picture: a hand
+// pan or a zoom carries the words with their dots and nothing blinks (Mohammad, 20 Nov: "why does panning in the circuit or lobule view make the labels hide, but not in anatomy?").
+// This is the one rule, pure and in one place, for every caption layer (labels/ride.ts CaptionRide draws it; node tests it, tests/labels-ride.test.ts), and the same one the Anatomy's
+// labels keep (controller.ts):
+//   - while the picture moves the words stay where they were placed, relative to their dots, and the dots follow the picture: two reference points give the turn, the scale and the shift since the
+//     placement (a similarity); with FOUR (c, d given) the map is the plate's own perspective one (a homography), exact for every dot on a flat plate however the camera stands;
 //   - a dot that jumps (a cut, a view's far end: more than FOLLOW_JUMP px in one frame) is not carried: the words fade out and come back, placed again, once it is still;
-//   - once the picture is still, the words are placed again only where the carried place no longer holds (a caption under a card or past the edge, a new zoom, other words): a pure pan that keeps
-//     every box clear just keeps its places; when a new place is needed the words fade out where they stand, are placed at the fade's end, and fade in (never a pop).
+//   - once the picture has been still for FADE.followMs after a pan or a zoom, or what the words say or where they may stand changed, they are placed again AT ONCE on the picture as it stands, the
+//     place each one stands at weighing STAY in its favour, and each name that must change place crosses over to its new one by itself (ride.ts CaptionRide, fade.ts): the rest stay put and
+//     stay shown.
+//     A zoom spreads the dots and the vessels apart while the words keep their size, so the places a zoom carried were never judged again: the Lobule's names kept leaders sized for the old zoom,
+//     stood over the sinusoids the zoom had spread under them, and the tracts that came into view had no names (Mohammad 30 Nov: "especially when i zoom in they don't adjust"). The old rule judged
+//     only whether the carried boxes still stood in the view and off the cards, and a zoom in keeps them there.
 import { FADE } from './alpha.ts';
+import { LabelFader, easeMove, samePlace, type Want } from './fade.ts';
+import type { Placement } from './solver.ts';
 import { isCut } from './hand-watch.ts';
-import type { Box } from './geometry.ts';
+import { leaderGeom, type Box } from './geometry.ts';
 
 /** A jump of a dot, in px, between two frames, that is a cut and not a hand's pan (the same as the Anatomy's, controller.ts FOLLOW_JUMP). */
 export const FOLLOW_JUMP = 60;
@@ -35,12 +39,14 @@ export interface RideIn {
   c?: Pt; d?: Pt;
   /** The words' own signature: everything that changes what they say or where they may stand but the picture's place (cards, level, zoom, data). Read only at rest. */
   layout(): string;
-  /** Whether every caption, carried to where the picture is now, still stands clear (in the view, off the cards). Read only at rest, when the picture has only been shifted. */
-  fits(ride: (x: number, y: number, out: Pt) => Pt): boolean;
+  /** Called on a placement that keeps the words shown (`cross`), just before the references are moved to the picture as it stands: the last moment `ride` still maps the old placement's dots. */
+  carry?(ride: (x: number, y: number, out?: Pt) => Pt): void;
 }
 export interface RideOut {
-  /** Place the captions now (and write their words): the picture is still, they are invisible, and the layout is new. */
+  /** Place the captions now (and write their words) on the picture as it stands. */
   solve: boolean;
+  /** The placement keeps the words shown: each one that must move crosses over to its new place by itself (ride.ts CaptionRide). False: they are invisible (a first placement, or after a cut). */
+  cross: boolean;
   /** The captions' opacity this frame. */
   alpha: number;
   /** Frames are still needed (fading, or waiting for the picture to be still). */
@@ -62,20 +68,19 @@ export class Ride {
   /** The homography from the solve's picture to now's (3 x 3, row major), or null to use the similarity. */
   private H: number[] | null = null;
   private hKey = '';
-  /** The references of a carry judged to fit at rest (not judged again until the picture moves). */
-  private kept = '';
   private lastA: Pt | null = null;
   private lastRefs = '';
   private lastMove = -1e9;
   private cut = false;
   /** The carry is held at the picture before a cut while the words fade out; released when they are placed again. */
   private frozen = false;
-  private readonly out: RideOut = { solve: false, alpha: 0, busy: false };
+  private readonly out: RideOut = { solve: false, cross: false, alpha: 0, busy: false };
 
-  /** Why the last re-place was asked for (a diagnostic: 'unsolved', 'cut', 'sig' or 'fits'), and the signature or references it changed from and to. */
+  /** Why the last re-place was asked for (a diagnostic: 'unsolved', 'cut', 'sig' or 'moved'), and the signature or references it changed from and to. */
   why = ''; whySig = '';
   private readonly settleMs: number;
-  constructor(settleMs: number = FADE.settleMs) { this.settleMs = settleMs; }
+  constructor(settleMs: number = FADE.settleMs, followMs: number = FADE.followMs) { this.settleMs = settleMs; this.followMs = followMs; }
+  private readonly followMs: number;
 
   /** Ask for the words to be placed again at the next rest (a card, the level or a font changed). */
   invalidate(): void { this.sig = ''; }
@@ -102,7 +107,7 @@ export class Ride {
   private rebase(): void {
     this.refA = { ...this.nowA }; this.refB = { ...this.nowB };
     this.refC = this.nowC ? { ...this.nowC } : null; this.refD = this.nowD ? { ...this.nowD } : null;
-    this.hKey = ''; this.kept = '';
+    this.hKey = '';
   }
 
   /** The solve's picture to now's through the four references (null with only two, or a degenerate quad). */
@@ -120,7 +125,8 @@ export class Ride {
   step(i: RideIn): RideOut {
     const { now, dt, on, a, b } = i;
     // A cut (a reference point that leaps more than FOLLOW_JUMP in one frame, in this view or on its way in or out) is not carried, and the words fading out because of it are not moved by it either:
-    // the carry is frozen at the picture before the cut until the words are placed again (Mohammad's audit 21 Nov: lobule names moved 700 to 1,300 px in one frame at alpha 0.5; fade and move are tied).
+    // the carry is frozen at the picture before the cut until the words are placed again (Mohammad's audit 21 Nov: lobule names moved 700 to 1,300 px in one frame at alpha 0.5; fade and
+    // move are tied).
     const jumped = !!this.lastA && isCut(Math.hypot(a.x - this.lastA.x, a.y - this.lastA.y), FOLLOW_JUMP, !!i.byHand);
     if (jumped) this.frozen = true;
     if (!this.frozen) {
@@ -136,32 +142,39 @@ export class Ride {
     const refs = refsKey(a, b, i.c, i.d);
     if (i.moving || refs !== this.lastRefs) this.lastMove = now;
     this.lastRefs = refs;
-    const still = on && now - this.lastMove >= this.settleMs;
+    const quiet = now - this.lastMove;
+    // (a first placement or one after a cut waits for the fade out to have run, FADE.settleMs; a placement that keeps the words shown waits only for the picture to be still, FADE.followMs,
+    // as the Anatomy's)
+    const still = on && quiet >= this.settleMs, rested = on && quiet >= Math.min(this.settleMs, this.followMs);
 
-    // at rest: place the words again only where the carried place no longer holds
-    let need = false, sig = '';
-    if (still) {
+    let need = false, cross = false, sig = '';
+    if (still && (!this.solved || this.cut)) { need = true; sig = i.layout(); this.why = !this.solved ? 'unsolved' : 'cut'; this.whySig = `${this.sig} => ${sig}`; }
+    else if (rested && this.solved && !this.cut && !this.frozen) {
       sig = i.layout();
-      if (!this.solved || this.cut || sig !== this.sig) { need = true; this.why = !this.solved ? 'unsolved' : this.cut ? 'cut' : 'sig'; this.whySig = `${this.sig} => ${sig}`; }
-      // (a carry that still fits is KEPT as a carry: the references stay the solve's, so the dots keep riding from where they were solved. It used to rebase here, which made the ride the identity
-      //  while the layers' dots are still the solve's screen places: after any pan or zoom came to rest, every dot snapped back to where it stood before it, off what it names. Mohammad 20 Nov,
-      //  "random labels": the tract's names in the empty field where the tract had been before a pan.)
-      else if (refs !== this.refsAtSolve() && refs !== this.kept) { if (i.fits(this.ride)) this.kept = refs; else { need = true; this.why = 'fits'; this.whySig = `${this.refsAtSolve()} => ${refs}`; } }
+      // at rest: the words are placed again whenever the picture stands elsewhere than where they were placed (a pan, a zoom, a turn) or what they say changed. Each keeps its place unless
+      // a better one is worth more than STAY, and the ones that move cross over by themselves: nothing fades out first, nothing is kept that the picture as it stands no longer allows.
+      if (sig !== this.sig) { need = true; cross = true; this.why = 'sig'; this.whySig = `${this.sig} => ${sig}`; }
+      else if (refs !== this.refsAtSolve()) { need = true; cross = true; this.why = 'moved'; this.whySig = `${this.refsAtSolve()} => ${refs}`; }
     }
     let solve = false;
-    if (need && this.alpha <= 0) {
-      if (this.frozen) { this.frozen = false; this.nowA.x = a.x; this.nowA.y = a.y; this.nowB.x = b.x; this.nowB.y = b.y; this.nowC = i.c ? { x: i.c.x, y: i.c.y } : null; this.nowD = i.d ? { x: i.d.x, y: i.d.y } : null; }   // (the picture as it stands now: the words are placed on it)
+    if (need && (cross || this.alpha <= 0)) {
+      // (the picture as it stands now: the words are placed on it)
+      if (this.frozen) {
+        this.frozen = false; this.nowA.x = a.x; this.nowA.y = a.y; this.nowB.x = b.x; this.nowB.y = b.y;
+        this.nowC = i.c ? { x: i.c.x, y: i.c.y } : null; this.nowD = i.d ? { x: i.d.x, y: i.d.y } : null;
+      }
+      if (cross) i.carry?.(this.ride);
       solve = true; this.solved = true; this.cut = false; this.sig = sig; this.rebase();
     }
 
-    // what the words wear: in while they stand (carried or placed), out while a new place is waited for, a cut is waiting, or the view is not this one
+    // what the words wear: in while they stand (carried or placed), out while a cut's new place is waited for or the view is not this one
     const to = on && this.solved && !this.cut && !(need && !solve) ? 1 : 0;
     if (this.alpha !== to) {
       const ms = to > this.alpha ? FADE.inMs : FADE.outMs, step = dt / ms;
       this.alpha = Math.abs(to - this.alpha) <= step ? to : this.alpha + Math.sign(to - this.alpha) * step;
     }
-    this.out.solve = solve; this.out.alpha = this.alpha;
-    this.out.busy = this.alpha !== to || (on && (!still || need || !this.solved));
+    this.out.solve = solve; this.out.cross = solve && cross; this.out.alpha = this.alpha;
+    this.out.busy = this.alpha !== to || (on && (!rested || need || !this.solved || refs !== this.refsAtSolve()));
     return this.out;
   }
 
@@ -194,27 +207,6 @@ function mul3(p: number[], q: number[]): number[] {
   return o;
 }
 
-/** Whether captions' boxes, carried by `ride`, still stand in the view and off every wall (the cheap judgement a pure pan needs: the words keep their places while they hold).
- *  Nothing carried does NOT fit: a solve that placed nothing (the picture was not yet where it settled: a cold `?slide=` start solved under the boot's closer view) had no places to keep, and "every one of none
- *  stands clear" kept that empty answer for ever once the picture moved to its real place, so the slide came up with no names until a tuck made the layout change (Mohammad, 22 Nov). */
-export function boxesFit(items: Iterable<{ ax: number; ay: number; dx: number; dy: number; w: number; h: number }>, ride: (x: number, y: number, out: Pt) => Pt, view: Box, walls: readonly Box[]): boolean {
-  const p = { x: 0, y: 0 };
-  let n = 0;
-  const seen: Box[] = [];
-  for (const it of items) {
-    n++;
-    ride(it.ax, it.ay, p);
-    const x0 = p.x + it.dx, y0 = p.y + it.dy, x1 = x0 + it.w, y1 = y0 + it.h;
-    // (carried words never lie on each other: a zoom moves their dots together and their offsets stay. Lobule, Mac, 30 Nov: "Portal venule" under
-    //  "Hepatic arteriole", the other names gone, kept for ever. They are placed again.)
-    for (const o of seen) if (x0 < o.x1 && x1 > o.x0 && y0 < o.y1 && y1 > o.y0) return false;
-    seen.push({ x0, y0, x1, y1 });
-    if (x0 < view.x0 || y0 < view.y0 || x1 > view.x1 || y1 > view.y1) return false;
-    for (const w of walls) if (x0 < w.x1 && x1 > w.x0 && y0 < w.y1 && y1 > w.y0) return false;
-  }
-  return n > 0;
-}
-
 /** A label's room (2D roomFade): 1 while its box stands clear of every card and inside the view, 0 once it touches one; eased over FADE.roomMs, with the air a label needs to come back (FADE.roomAir).
  *  The one rule for every label that rides the picture (the Anatomy's, the Circuit's, the Lobule's): a caption carried under a card or past the edge fades out whole, and is never seen cut. */
 export class RoomFade {
@@ -230,7 +222,224 @@ export class RoomFade {
     this.m.set(id, a);
     return a;
   }
+  /** A label's room as another's (the picture a label leaves as it crosses over starts with the room the label had: a name faded out under a card does not come back as its own ghost). */
+  copy(from: string, to: string): void { const v = this.m.get(from); if (v === undefined) this.m.delete(to); else this.m.set(to, v); }
   /** Forget the labels not in `keep` (they start again as they stand when they come back). */
   prune(keep: { has(id: string): boolean }): void { for (const id of this.m.keys()) if (!keep.has(id)) this.m.delete(id); }
   clear(): void { this.m.clear(); }
+}
+
+// ── CaptionRide ──
+// The one way a view's captions stand, ride and move: the Circuit's, the Lobule's and the Sinusoid's layers all draw through this, as the Anatomy's labels do through the controller (controller.ts),
+// on the same three parts: the ride (ride.ts: the words ride their dots while the picture moves, and are placed again once it is still), the solver's STAY (each name keeps its place unless a
+// better one is worth more), and the fader (fade.ts: a name that must move crosses over to its new place by itself, the old picture fading out where it stood as the new one fades in; never a slide,
+// never a pop, never the whole layer blinking out and back). Mohammad 30 Nov: "the labels should be unified across the app and act similar way", "especially when i zoom in they don't adjust".
+//
+// A layer gives `place` (the solve on the picture as it stands, the words not yet written, and `write` to write them), `snap` (keep a name's picture as it stands: it is about to cross over), and
+// the view and the walls; it gets back what to draw this frame: each name's box and dot, and the picture each one is leaving while it crosses over (`ghost`), with its opacity.
+/** A name as placed: where its box stands against its dot, and its dot on the picture it was placed on. */
+export interface Spot { p: Placement; ax: number; ay: number }
+export interface Placed {
+  spots: ReadonlyMap<string, Spot>;
+  /** Write the new words and sizes into the layer's elements (called after every crossing name has been snapped). */
+  write(): void;
+}
+export interface CaptionDraw {
+  id: string;
+  /** The picture this name is leaving (drawn from its snapped copy), not the name itself. */
+  ghost: boolean;
+  /** The dot, on the canvas now. */
+  ax: number; ay: number;
+  /** The box's top-left corner, on the canvas now. */
+  bx: number; by: number;
+  p: Placement;
+  alpha: number;
+}
+export interface CaptionRideIn extends Omit<RideIn, 'carry'> {
+  /** Place the names on the picture as it stands. `was` is where each name that shows stands now (its placement: the solver's STAY keeps it there unless a better spot is worth more). */
+  place(was: ReadonlyMap<string, Placement>): Placed;
+  /** A name that shows is about to cross over to a new place or form: keep its picture as it stands (its words, its size) for the ghost that fades out there. */
+  snap?(id: string): void;
+  /** The room the names stand in, and the boxes they never stand under (a name carried there fades out whole, RoomFade). Read only while something is drawn. */
+  view(): Box;
+  walls(): readonly Box[];
+}
+export interface CaptionRideOut {
+  draws: readonly CaptionDraw[];
+  /** The layer's opacity (the ride's): 0 when it is out of sight. */
+  alpha: number;
+  /** A placement was made this frame. */
+  solved: boolean;
+  busy: boolean;
+}
+
+const NONE: ReadonlyMap<string, Placement> = new Map();
+/** The id a ghost is known by in the room fade. */
+const GHOST = '~was';
+
+export class CaptionRide {
+  readonly gate: Ride;
+  private readonly fader = new LabelFader();
+  private readonly room = new RoomFade();
+  /** Each name's dot on the picture the ride carries from (moved to the new picture on every placement that keeps the names shown). */
+  private readonly anchors = new Map<string, Pt>();
+  private wants = new Map<string, Want>();
+  /** Where the picture a name is leaving has its dot (on the picture the ride carries from). */
+  private readonly ghostAt = new Map<string, Pt>();
+  /** How many times a name's dot has become another point: its picture's key, so a new dot is crossed over to. */
+  private readonly epoch = new Map<string, number>();
+  private readonly draws: CaptionDraw[] = [];
+  private readonly rp: Pt = { x: 0, y: 0 };
+  private readonly gp: Pt = { x: 0, y: 0 };
+  private readonly out: CaptionRideOut = { draws: this.draws, alpha: 0, solved: false, busy: false };
+
+  constructor(gate: Ride = new Ride()) { this.gate = gate; }
+
+  /** Ask for the names to be placed again at the next rest (a font or the type changed). */
+  invalidate(): void { this.gate.invalidate(); }
+  /** The dot of a name on the canvas now (`id` placed), or null. */
+  dotOf(id: string, out: Pt = { x: 0, y: 0 }): Pt | null { const a = this.anchors.get(id); return a ? this.gate.ride(a.x, a.y, out) : null; }
+  /** Where a name stands now (the placement being drawn), or undefined. */
+  placementOf(id: string): Placement | undefined { return this.wants.get(id)?.p; }
+
+  step(i: CaptionRideIn): CaptionRideOut {
+    const anchors = this.anchors;
+    const ghostAt = this.ghostAt;
+    const g = this.gate.step({ ...i, carry: (ride) => { for (const a of anchors.values()) ride(a.x, a.y, a); for (const a of ghostAt.values()) ride(a.x, a.y, a); } });
+    this.out.solved = g.solve;
+    if (g.solve) {
+      const was = new Map<string, Placement>();
+      if (g.cross) for (const [id, s] of this.fader.frame) if (s.alpha > 0 && this.wants.has(id)) was.set(id, s.p);
+      const placed = i.place(g.cross ? was : NONE);
+      const wants = new Map<string, Want>();
+      for (const [id, sp] of placed.spots) {
+        // (a name whose dot is now another point (the tract it names is another one, nearer the middle) is a new picture: it crosses over from the old dot, never jumps with it)
+        const old = anchors.get(id);
+        if (g.cross && old && Math.hypot(old.x - sp.ax, old.y - sp.ay) > FADE.movePx) this.epoch.set(id, (this.epoch.get(id) ?? 0) + 1);
+        wants.set(id, { p: sp.p, dim: false, key: String(this.epoch.get(id) ?? 0) });
+      }
+      if (g.cross) {
+        for (const [id, s] of this.fader.frame) {
+          const w = wants.get(id);
+          if (!w || s.alpha <= 0.001 || (samePlace(s.p, w.p) && s.key === w.key)) continue;
+          // (the picture it leaves stays where it stood: its words, its size, its dot, its room)
+          i.snap?.(id); this.room.copy(id, id + GHOST);
+          const a = anchors.get(id);
+          if (a) this.ghostAt.set(id, { x: a.x, y: a.y });
+        }
+      } else {
+        this.fader.settle(wants);
+        this.room.clear(); this.ghostAt.clear();
+      }
+      for (const [id, sp] of placed.spots) anchors.set(id, { x: sp.ax, y: sp.ay });
+      placed.write();
+      this.wants = wants;
+    }
+    let busy = this.fader.step(i.dt, this.wants, false);
+    for (const id of anchors.keys()) if (!this.wants.has(id) && !this.fader.frame.has(id)) { anchors.delete(id); this.epoch.delete(id); }
+    for (const id of this.ghostAt.keys()) if (!this.fader.frame.get(id)?.from) this.ghostAt.delete(id);
+
+    this.draws.length = 0;
+    this.out.alpha = g.alpha;
+    if (g.alpha > 0) {
+      const view = i.view(), walls = i.walls();
+      for (const [id, s] of this.fader.frame) {
+        const an = anchors.get(id);
+        if (!an || s.alpha <= 0) continue;
+        this.gate.ride(an.x, an.y, this.rp);
+        const ax = this.rp.x, ay = this.rp.y, base = g.alpha * easeMove(s.alpha);
+        busy = this.add(id, false, ax, ay, s.p, base * s.mix, view, walls, i.dt) || busy;
+        if (s.from) {
+          const ga = this.ghostAt.get(id);
+          const gp = ga ? this.gate.ride(ga.x, ga.y, this.gp) : this.rp;
+          busy = this.add(id, true, gp.x, gp.y, s.from.p, base * s.oldMix, view, walls, i.dt) || busy;
+        }
+      }
+    } else this.room.clear();
+    this.out.busy = g.busy || busy;
+    return this.out;
+  }
+
+  private add(id: string, ghost: boolean, ax: number, ay: number, p: Placement, a: number, view: Box, walls: readonly Box[], dt: number): boolean {
+    const bx = ax + p.dx, by = ay + p.dy;
+    // (one carried under a card or past the edge fades out whole and back once it stands clear: never seen cut)
+    const ra = this.room.of(ghost ? id + GHOST : id, { x0: bx, y0: by, x1: bx + p.w, y1: by + p.h }, view, walls, dt);
+    const alpha = a * ra;
+    if (alpha > 0) this.draws.push({ id, ghost, ax, ay, bx, by, p, alpha });
+    return ra > 0 && ra < 1;
+  }
+}
+
+/** A name's elements in a layer: its words, its leader and the ring on what it names (the last two absent for a name with none). */
+export interface CaptionParts { root: HTMLElement; lead: HTMLElement | null; ring: HTMLElement | null; tx: string; ringTx: string }
+
+const r2 = (v: number): number => Math.round(v * 100) / 100;
+
+/** Draw a name (or the picture it is leaving) where the ride says, transform and opacity only. `turned`: a caption read bottom to top (the Circuit's lanes), its box the turned one. */
+export function paintCaption(e: CaptionParts, d: CaptionDraw, turned = false): void {
+  const { p, bx, by, ax, ay } = d;
+  const tx = turned
+    ? `translate3d(${r2(bx + p.w / 2 - p.h / 2)}px,${r2(by + p.h / 2 - p.w / 2)}px,0) rotate(-90deg)`
+    : `translate3d(${r2(bx)}px,${r2(by)}px,0)`;
+  if (tx !== e.tx) { e.root.style.transform = tx; e.tx = tx; }
+  const op = String(Math.round(d.alpha * 1000) / 1000);
+  e.root.style.opacity = op;
+  on(e.root);
+  if (e.ring) {
+    const rt = `translate(${r2(ax)}px,${r2(ay)}px)`;
+    if (rt !== e.ringTx) { e.ring.style.transform = rt; e.ringTx = rt; }
+    e.ring.style.opacity = op; on(e.ring);
+  }
+  if (e.lead) {
+    if (p.leader) {
+      const gm = leaderGeom(ax, ay, { x0: bx, y0: by, x1: bx + p.w, y1: by + p.h });
+      e.lead.style.transform = `translate(${r2(gm.x)}px,${r2(gm.y)}px) rotate(${gm.angle.toFixed(4)}rad) scaleX(${r2(gm.len)})`;
+      e.lead.style.opacity = op; on(e.lead);
+    } else off(e.lead);
+  }
+}
+
+/** (the shown mark is written only when it changes: a frame writes transform and opacity alone) */
+const on = (el: HTMLElement): void => { if (!el.hasAttribute('data-on')) el.setAttribute('data-on', ''); };
+const off = (el: HTMLElement | null): void => { if (el?.hasAttribute('data-on')) el.removeAttribute('data-on'); };
+/** Take a name off the screen (it is not drawn this frame). */
+export function hideCaption(e: CaptionParts): void { off(e.root); off(e.lead); off(e.ring); }
+
+/** The pictures names are leaving: a still copy of each name's elements as it stood when it began to cross over (its words, its size, its colour),
+ *  drawn where the old place stands until it has faded. */
+export class CaptionGhosts {
+  private readonly m = new Map<string, CaptionParts>();
+  private readonly host: HTMLElement;
+  constructor(host: HTMLElement) { this.host = host; }
+  snap(id: string, e: CaptionParts): void {
+    this.drop(id);
+    const copy = (el: HTMLElement | null): HTMLElement | null => {
+      if (!el) return null;
+      const c = el.cloneNode(true) as HTMLElement;
+      c.removeAttribute('data-target'); c.removeAttribute('role'); c.removeAttribute('aria-label'); c.removeAttribute('tabindex');
+      c.classList.add('lb-ghost');
+      c.removeAttribute('data-on');
+      this.host.appendChild(c);
+      return c;
+    };
+    this.m.set(id, { root: copy(e.root)!, lead: copy(e.lead), ring: copy(e.ring), tx: '', ringTx: '' });
+  }
+  get(id: string): CaptionParts | undefined { return this.m.get(id); }
+  /** Remove the copies not drawn this frame (their crossing is over). */
+  sweep(drawn: { has(id: string): boolean }): void { for (const id of [...this.m.keys()]) if (!drawn.has(id)) this.drop(id); }
+  drop(id: string): void { const g = this.m.get(id); if (!g) return; g.root.remove(); g.lead?.remove(); g.ring?.remove(); this.m.delete(id); }
+  clear(): void { for (const id of [...this.m.keys()]) this.drop(id); }
+}
+
+/** Draw a frame's names: each drawn one painted, every other hidden, and the ghosts no longer drawn removed. `turned(id)`: a caption read bottom to top. */
+export function paintFrame(draws: readonly CaptionDraw[], els: ReadonlyMap<string, CaptionParts>, ghosts: CaptionGhosts, turned?: (id: string) => boolean): void {
+  const on = new Set<string>(), ghostOn = new Set<string>();
+  for (const d of draws) {
+    const e = d.ghost ? ghosts.get(d.id) : els.get(d.id);
+    if (!e) continue;
+    paintCaption(e, d, turned?.(d.id) ?? false);
+    (d.ghost ? ghostOn : on).add(d.id);
+  }
+  for (const [id, e] of els) if (!on.has(id)) hideCaption(e);
+  ghosts.sweep(ghostOn);
 }

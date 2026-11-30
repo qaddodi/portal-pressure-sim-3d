@@ -120,6 +120,13 @@ export class LabelFader {
     return busy;
   }
 
+  /** Stand every wanted label at its place at once, shown, with nothing crossing (a placement made while the whole layer was out of sight: a first one, or one after a cut; the layer's own fade brings
+   *  it in). Labels not wanted are forgotten. */
+  settle(wants: ReadonlyMap<string, Want>): void {
+    this.st.clear();
+    for (const [id, w] of wants) this.st.set(id, { p: w.p, ref: w.p, key: keyOf(w), snap: w.snap, alpha: 1, dim: w.dim ? 1 : 0, from: null, mix: 1, oldMix: 0, u: 1 });
+  }
+
   /** Whether anything is drawn. */
   get visible(): boolean { for (const s of this.st.values()) if (s.alpha > 0) return true; return false; }
 }

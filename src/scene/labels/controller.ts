@@ -95,7 +95,7 @@ export interface LabelDeps {
 /** A dot that moves farther than this in one frame was cut (a new shot, a dive), not carried by a hand: its names leave. */
 export const FOLLOW_JUMP = 60;
 /** How long the picture must be still, after a hand on it, before the names are placed again. */
-export const FOLLOW_MS = 220;
+export const FOLLOW_MS = FADE.followMs;
 /** A step long enough to finish any fade or crossing at once: what the labels take while the loading cover is up (nothing behind it is seen easing). */
 export const COVERED_DT = 1e6;
 /** A dot that moves more than this in a frame (px) is still moving: the picture is at rest only when its dots have stopped. A projection of a still picture repeats to the last bit, so this is above float
