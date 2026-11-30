@@ -131,3 +131,23 @@ test('a collateral\'s sunk and narrowed map end survives the rebuild of its shap
     }
   } finally { scene.dispose(); setSmoothJoins(was); }
 });
+
+// Mohammad, 30 Nov: "the collaterals' and shunts' joins in the Circuit are neither seamless nor smooth/tapered". ROOT CAUSE: every carried-on join took the SAME 12 unit half taper whatever the step in width, so a varix against its drain (live
+// widths 6 to 15 units, boosted up to 1.75: a step of up to 16) turned each edge 26 degrees at the node. The half length is now at least 2.7 x the step (taperEase), up to the cap (0.6 of the shorter vessel; a skinned end up to its skin's cut).
+test('every carried-on join of the map turns its edges 10 degrees at most for the widest step a live diameter can make, wherever its vessels are long enough; both vessels of a pair take the same length', async () => {
+  const { taperEase, easeCapOf, CIRC_EASE_PER_WIDTH } = await import('../src/scene/circuit/mates.ts');
+  const worst = 16;   // (vein 15 against 6, at the zoom boost 1.75)
+  let checked = 0, capped = 0;
+  for (const [id, m] of CIRCUIT_MATES) for (const end of [0, 1] as const) {
+    const mt = m[end]; if (!mt) continue;
+    const cap = easeCapOf(id, mt.id), E = taperEase(mt.ease, cap, worst), E2 = taperEase(mt.ease, easeCapOf(mt.id, id), worst);
+    assert.equal(E, E2, `${id} and ${mt.id} take one length`);
+    checked++;
+    const slope = 0.375 * worst / E;   // (tangent of the steepest edge turn of one smoothstep)
+    if (E >= CIRC_EASE_PER_WIDTH * worst - 1e-9) assert.ok(slope <= Math.tan(10 * Math.PI / 180) + 1e-9, `${id} to ${mt.id}: ${(Math.atan(slope) * 180 / Math.PI).toFixed(1)} degrees`);
+    else capped++;
+    assert.ok(E >= mt.ease - 1e-9 && E <= Math.max(cap, mt.ease) + 1e-9, `${id}: ${E} between nominal and cap`);
+    assert.equal(taperEase(mt.ease, cap, 0), mt.ease, 'no step, the nominal taper: nothing else changes');
+  }
+  assert.ok(checked > 40 && capped < checked, `${checked} ends checked, ${capped} held by a short vessel`);
+});

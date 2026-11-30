@@ -20,7 +20,7 @@ import { BACK_EDGES } from '../anatomy/source.ts';
 import { type Centreline, centrelineOf } from '../vessels/centreline.ts';
 import { nbrMatesOf, cavaMateOf } from '../vessels/neighbour.ts';
 import { opensIntoCava, cavaJoinShare, fadeOf, cavaEndSpan, CAVA_RECEDE, CAVA_LIKE } from '../vessels/fades.ts';
-import { CIRCUIT_MATES, mateUniform, skinnedEase } from '../circuit/mates.ts';
+import { CIRCUIT_MATES, mateUniform, skinnedEase, skinnedEaseCap } from '../circuit/mates.ts';
 import { markSpeed } from '../flow.ts';
 import { CelObject } from '../materials/cel.ts';
 import { indexOf } from '../../engine/vessel-data.ts';
@@ -117,7 +117,10 @@ export const skinsPart = scenePart<CelScene>()({
       // a skin whose growing arm is closed is not drawn, and a run-on pair then met at the node at two widths, a hard step: Mohammad, 22 Nov, the SMV node)
       {
         const cm = CIRCUIT_MATES.get(def.id);
-        if (cm) o.setCircuitMates(mateUniform(cm[0]), mateUniform(cm[1]), skinnedEase(def.id, cm, this.circuitSkins?.endsOf(def.id) ?? [false, false], this.circuitSkins?.cutOf(def.id) ?? SKIN_CUT_C_NONE));
+        if (cm) {
+          const ends = this.circuitSkins?.endsOf(def.id) ?? [false, false], cut = this.circuitSkins?.cutOf(def.id) ?? SKIN_CUT_C_NONE;
+          o.setCircuitMates(mateUniform(cm[0]), mateUniform(cm[1]), skinnedEase(def.id, cm, ends, cut), skinnedEaseCap(def.id, cm, ends, cut));
+        }
       }
       // (a junction's fork: the outline of the branch and its trunk is the union's, with the switch on)
       { const nm = nbrMatesOf(def.id)[0], md = nm ? NETWORK_BY_ID.get(nm) : undefined; o.setNbrOn(!!md); if (md) o.setNbrMate(indexOf(md.lensId), md.baseD, md.widthKind); }
@@ -175,7 +178,10 @@ export const skinsPart = scenePart<CelScene>()({
     if (circ) this.circuit.attach({ id: def.id, setCourseLen: (lenC, t) => o.setCourseLen(lenC, t), circRow: o.toon.uniforms.circRow as { value: number } });
     else this.fans.set(o, def.id);   // a fan of tributaries has no map course: it never morphs, and the Circuit's shader fades it as 2D does (clamp(1 - 2 * T0))
     // (the map's own pairs and their taper, circuit/mates.ts: whatever the joins switch or a skin says)
-    { const cm = CIRCUIT_MATES.get(def.id); if (cm) o.setCircuitMates(mateUniform(cm[0]), mateUniform(cm[1]), [cm[0]?.ease ?? 0, cm[1]?.ease ?? 0]); }
+    {
+      const cm = CIRCUIT_MATES.get(def.id);
+      if (cm) o.setCircuitMates(mateUniform(cm[0]), mateUniform(cm[1]), [cm[0]?.ease ?? 0, cm[1]?.ease ?? 0], skinnedEaseCap(def.id, cm, [false, false], SKIN_CUT_C_NONE));
+    }
     { const nm = nbrMatesOf(def.id)[0], md = nm ? NETWORK_BY_ID.get(nm) : undefined; if (md) { o.setNbrOn(true); o.setNbrMate(indexOf(md.lensId), md.baseD, md.widthKind); } }
     {
       const cm = cavaMateOf(def.id);

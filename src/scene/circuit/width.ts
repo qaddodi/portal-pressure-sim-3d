@@ -21,3 +21,10 @@ export function circuitWidthMap(kind: WidthKind, d: number, boost: number, fine 
 }
 /** A liver branch's width: its host's Circuit width times the branch's share, never under 1.2 (2D: `cb.w = max(1.2, w * k)`). */
 export const circuitBranchWidth = (host: WidthKind, hostD: number, boost: number, fine: number, k: number, perPx = 0): number => Math.max(CIRC_BRANCH_MIN, MIN_PX.branch * perPx, circuitWidthMap(host, hostD, boost, fine) * k);
+
+/**
+ * A join's edges may turn at most about 10 degrees: the half length of the taper is at least CIRC_EASE_PER_WIDTH x the step in width (one smoothstep over 2E turns each edge by up to 0.375 x step / E,
+ * and 1 / 2.7 is tan 8 degrees; the 2D map's own 12 unit taper turns a vein meeting a bed about that much). A fixed 12 turned a 2.5 to 1 step (a varix against its drain, 6 against 15 units)
+ * 26 degrees: a visible kink at the node. Here so the vessel shader (vessels/shaders.ts circSwell) reads it without the course data; circuit/mates.ts re-exports it.
+ */
+export const CIRC_EASE_PER_WIDTH = 2.7;

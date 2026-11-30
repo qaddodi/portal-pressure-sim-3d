@@ -12,6 +12,7 @@
 //    (`inflate`) are the scene's own uniforms with the same meaning as in INK_VS.
 
 import { CIRCUIT_VS_CALL, CIRCUIT_VS_HEAD } from '../circuit/shader.ts';
+import { CIRC_EASE_PER_WIDTH } from '../circuit/width.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import { VEIL_DECL } from '../organ-veil/glsl.ts';
 import { WEDGE_GLSL } from './wedge-glsl.ts';
@@ -128,6 +129,7 @@ uniform float circPerPx;   // map units under one CSS pixel here
 uniform vec3 cmate0;   // the vessel this one's start and end carry on into on the MAP (circuit/mates.ts), as mate0 and mate1: x < 0 where nothing
 uniform vec3 cmate1;
 uniform vec2 cease;    // the half length (map units) of the taper at each of those ends
+uniform vec2 ceaseMax; // the most it may be lengthened to for a big step in width (circuit/mates.ts taperEase)
 uniform vec4 circW;   // the vessel's width in the Circuit, map units: (fixed width or -1 for the engine's diameter, 1 if circBoost applies, the least width, the least width on the screen in CSS px)
 ${SWELL_OF_GLSL}
 // the swell the tube has at the map's end (2D stage-tubes.js widthAt, t = 1): a vein clamp(vesselPx(D) * 0.95, 6, 15) map units, an artery 3, a liver bed 8, the boost on veins and beds;
@@ -155,8 +157,17 @@ float circSwell() {
   wc = max(wc, circW.w * circPerPx);
   float circAt = uv.x * cl.y / CIRC_MAPK;   // map units from this vessel's start
   float circTo = (1.0 - uv.x) * cl.y / CIRC_MAPK;   // and from its end
-  if (cmate0.x >= 0.0 && cease.x > 0.0) wc += (max(circMateWidth(cmate0), circMateMin(cmate0) * circPerPx) - wc) * (1.0 - smoothstep(-cease.x, cease.x, circAt));
-  if (cmate1.x >= 0.0 && cease.y > 0.0) wc += (max(circMateWidth(cmate1), circMateMin(cmate1) * circPerPx) - wc) * (1.0 - smoothstep(-cease.y, cease.y, circTo));
+  // the taper is as long as the STEP needs (taperEase: 2.7 x the step, between the nominal and the cap):
+  // both vessels of a pair read the same step, so both take the same length and the two halves meet
+  float wc0 = wc;
+  if (cmate0.x >= 0.0 && cease.x > 0.0) {
+    float wm = max(circMateWidth(cmate0), circMateMin(cmate0) * circPerPx), e0 = max(cease.x, min(ceaseMax.x, ${F(CIRC_EASE_PER_WIDTH)} * abs(wm - wc0)));
+    wc += (wm - wc) * (1.0 - smoothstep(-e0, e0, circAt));
+  }
+  if (cmate1.x >= 0.0 && cease.y > 0.0) {
+    float wm = max(circMateWidth(cmate1), circMateMin(cmate1) * circPerPx), e1 = max(cease.y, min(ceaseMax.y, ${F(CIRC_EASE_PER_WIDTH)} * abs(wm - wc0)));
+    wc += (wm - wc) * (1.0 - smoothstep(-e1, e1, circTo));
+  }
   wc = max(wc, circW.w * circPerPx);
   return 0.5 * wc * CIRC_MAPK / max(radius, 1e-6);
 }
