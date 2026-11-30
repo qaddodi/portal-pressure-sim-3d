@@ -6,6 +6,7 @@
 // Settings switch (Figure depth > Device shadows), which glides (shared.shadow) so nothing pops.
 import { Color, Mesh, ShaderMaterial, Vector2, type BufferGeometry } from 'three';
 import type { CelShared } from '../materials/cel.ts';
+import { DEPTH_PUSH_GLSL } from './depth-push.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
 
 /** How far the strip is pushed from the tube's middle, and how much wider it is, as a share of the tube's radius; and the least a thin tube is pushed and blurred on screen (device px). */
@@ -70,15 +71,17 @@ export class ContactShadow {
   readonly mesh: Mesh;
   readonly material: ShaderMaterial;
   radius: number;
-  constructor(geometry: BufferGeometry, shared: CelShared, radius: number, order: number, own: { tailFade: { value: unknown }; holeU: { value: unknown }; reveal: { value: unknown }; fade: { value: unknown } }) {
+  constructor(geometry: BufferGeometry, shared: CelShared, radius: number, order: number, own: { tailFade: { value: unknown }; holeU: { value: unknown }; reveal: { value: unknown }; fade: { value: unknown };
+    depthPush?: { value: number } }) {
     this.radius = radius;
     this.material = new ShaderMaterial({ name: 'contact shadow',
-      vertexShader: VS, fragmentShader: FS, transparent: true, depthTest: false, depthWrite: false,
+      vertexShader: own.depthPush ? 'uniform float depthPush;\n' + VS.replace('  gl_Position = gp;', '  gl_Position = gp;\n' + DEPTH_PUSH_GLSL('mv.xyz')) : VS,
+      fragmentShader: FS, transparent: true, depthTest: !!own.depthPush, depthWrite: false,
       uniforms: {
         res: shared.res, shadowAmt: shared.shadow,
         push: { value: new Vector2() }, grow: { value: 0 }, minPx: { value: new Vector2(SHADOW_MIN_PX * SHADOW_PUSH.x, SHADOW_MIN_PX * SHADOW_PUSH.y) }, blurPx: { value: SHADOW_BLUR_PX },
         shadowCol: { value: new Color(0, 0, 0) }, shadowA: { value: SHADOW_ALPHA.light }, alpha: { value: 1 },
-        tailFade: own.tailFade, holeU: own.holeU, reveal: own.reveal, fade: own.fade,
+        tailFade: own.tailFade, holeU: own.holeU, reveal: own.reveal, fade: own.fade, ...(own.depthPush ? { depthPush: own.depthPush } : {}),
       },
     });
     this.mesh = new Mesh(geometry, this.material);

@@ -23,6 +23,10 @@ import { indexOf } from '../../../engine/vessel-data.ts';
 
 const INSET = 2 / UNITS_PER_SCENE;   // the 2D draws the stent from 2 figure units in to 2 from the end (stage-transitions.js stentMesh)
 const FADE_MS = 420;
+/** The depth a stent is moved toward the camera, in the shunt tube's radii (the tube is 0.25 figure units wider than the stent): the far wires sit a stent
+    radius behind the axis, the front wall a tube radius before it. */
+export const STENT_DEPTH_PUSH = 2.1;
+export const stentDepthPush = (R: number): number => STENT_DEPTH_PUSH * (R + 0.25 / UNITS_PER_SCENE);
 const WIRE_RADIAL = WIRE_SIDES, GRAFT_RADIAL = DEVICE_SIDES, GOLD_RADIAL = WIRE_SIDES;
 /** The 2D device's own alpha for the graft: nearly clear (stent-mesh.js graftAlpha, 0.86 lit, a tenth of that in the shade; the tube is lit from every side, so the mean). */
 /** (The 2D graft is white where the light falls, 0.86, and a tenth of that in the shade; here, lit from every side, a milky sleeve over the lumen: the cover reads as a cover.) */
@@ -69,12 +73,12 @@ export class StentDevice {
     this.curve = new CatmullRomCurve3(pts, false, 'centripetal');
     this.L = this.curve.getLength();
     const empty = mergeTubes([], WIRE_RADIAL);
-    this.graft = new DeviceObject(empty.clone(), 'graft', shared, { px: 0.8, order: 1, spec: 0, shadow: 1 }, stentGraftEdge);
+    this.graft = new DeviceObject(empty.clone(), 'graft', shared, { px: 0.8, order: 1, spec: 0, shadow: 1, depthTested: true }, stentGraftEdge);
     this.graft.setGlass(STENT_GLASS.fill, STENT_GLASS.rim);
-    this.back = new DeviceObject(empty.clone(), 'stentWire', shared, { px: 0.3, order: 2 }, 'none');
-    this.wires = new DeviceObject(empty.clone(), 'stentGlint', shared, { px: 0.4, order: 3 }, stentWireEdge);
-    this.glint = new DeviceObject(empty.clone(), 'stentGlint', shared, { px: 0, order: 4, spec: 0 }, 'ink');
-    this.gold = new DeviceObject(empty.clone(), 'gold', shared, { px: 0.6, order: 5 }, stentGoldEdge);
+    this.back = new DeviceObject(empty.clone(), 'stentWire', shared, { px: 0.3, order: 2, depthTested: true }, 'none');
+    this.wires = new DeviceObject(empty.clone(), 'stentGlint', shared, { px: 0.4, order: 3, depthTested: true }, stentWireEdge);
+    this.glint = new DeviceObject(empty.clone(), 'stentGlint', shared, { px: 0, order: 4, spec: 0, depthTested: true }, 'ink');
+    this.gold = new DeviceObject(empty.clone(), 'gold', shared, { px: 0.6, order: 5, depthTested: true }, stentGoldEdge);
     this.objects = [this.graft, this.back, this.wires, this.glint, this.gold];
     for (const o of this.objects) { o.park(); this.group.add(o.group); }
   }
@@ -121,12 +125,16 @@ export class StentDevice {
     const dq = Math.round(D * 4) / 4;
     this.dq = dq;
     const spec = this.specFor(params, dq);
-    this.geom = spec.geom; this.lastR = spec.R;   // (the waist's bracket follows the params at once, as the card's picture does)
+    this.geom = spec.geom; this.lastR = spec.R; this.setDepth(spec.R);   // (the waist's bracket follows the params at once, as the card's picture does)
     const key = [dq.toFixed(2), spec.geom.len, spec.geom.waist, spec.geom.trans, spec.geom.red.toFixed(4), spec.s.toFixed(4), spec.site.toFixed(3)].join('|');
     if (goal && key !== this.key) { this.key = key; this.rebuild(spec); moved = true; }
     if (moved) this.dirty = true;
     return moved;
   }
+
+  /** The stent's depth moves toward the camera by a little over two of its tube's radii: its own far wires clear the vessel's front wall, a vessel crossing
+      in front still hides it (STENT_DEPTH_PUSH). */
+  private setDepth(R: number): void { const v = stentDepthPush(R); for (const o of this.objects) o.setDepthPush(v); }
 
   private rebuild(spec: StentSpec): void {
     const p = (this.paths = buildStent(spec));

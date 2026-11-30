@@ -17,3 +17,6 @@ Status: **approved, 25 Nov 2026 12:53 UTC** ("#2", "2 from this picture yes"). S
 
 ## Bounds any change must hold
 `tests/anatomy-placed-shunts.test.ts` (ends in both lumens, smooth, clear of every drawn vessel (the arteries 0.005), the drawn points on the course, one wide arc, the stent on it at 8 mm), `tests/skin-weld-shade.test.ts` (the portal fork and the cava's confluence under 0.5 %).
+
+## Stent depth (Mohammad, 30 Nov)
+The TIPS/DIPS stent and the vein stent hide behind any vessel nearer the camera (depth tested; depth pushed 2.1 tube radii toward the camera so its own tube never covers it). Look unchanged. Was: every device drew with the depth test off, so the stent was always on top. `tests/stent-depth.test.ts`.
