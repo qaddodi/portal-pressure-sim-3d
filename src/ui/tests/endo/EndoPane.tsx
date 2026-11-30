@@ -157,8 +157,8 @@ export function EndoPane({ square, options }: PaneProps & { /** a slide's own op
   useLayoutEffect(() => {
     if (was.current === view) return;
     setOut(was.current); was.current = view;
-    const t = setTimeout(() => setOut(null), still() ? 0 : D_SMALL + 40);
-    return () => clearTimeout(t);
+    const t = clock.after(() => setOut(null), still() ? 0 : D_SMALL + 40);
+    return () => clock.cancel(t);
   }, [view]);
   // 2D's own markup (instruments.js createEndoscopy, createVarixWall; dock.js puts the view switch, the pane's own row, above the views and writes the open view on the pane as data-sub, which the 2D
   // stylesheet shows one view by). The pane is the Tests card's own element, so its data-sub is written on it here, before the paint, and taken off when the tab is left.
