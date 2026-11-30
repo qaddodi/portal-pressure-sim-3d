@@ -5,8 +5,9 @@
 import type { AuditFinding } from '../debug/audit/judge.ts';
 
 /** One standing card as read in one frame. `el` is its identity (the element), `phase` its data-phase, `vp` the screen it stands on (a real resize is not a change). */
-export interface CardRead { el: unknown; card: string; slot: string; phase: string; h: number; vp: string; tucked: boolean }
-export interface Change { card: string; slot: string; from: number; to: number }
+export interface CardRead { el: unknown; card: string; slot: string; phase: string; h: number; vp: string; tucked: boolean;
+  /** where the page stood when it was read: the other cards' heights and this card's own style, for a finding to name */ note?: string }
+export interface Change { card: string; slot: string; from: number; to: number; note: string }
 interface Seen { h: number; vp: string }
 export interface Life { seen: Map<unknown, Seen>; log: Change[] }
 
@@ -23,7 +24,7 @@ export function stepLife(l: Life, reads: readonly CardRead[]): void {
     if (r.phase !== 'in' || r.tucked || !(r.h > 0)) { if (l.seen.has(r.el) && (r.tucked || r.phase === 'out')) l.seen.delete(r.el); continue; }
     const s = l.seen.get(r.el);
     if (!s || s.vp !== r.vp) { l.seen.set(r.el, { h: r.h, vp: r.vp }); continue; }
-    if (Math.abs(r.h - s.h) > TOLERANCE) { l.log.push({ card: r.card, slot: r.slot, from: s.h, to: r.h }); s.h = r.h; }
+    if (Math.abs(r.h - s.h) > TOLERANCE) { l.log.push({ card: r.card, slot: r.slot, from: s.h, to: r.h, note: r.note ?? '' }); s.h = r.h; }
   }
   for (const e of [...l.seen.keys()]) if (!alive.has(e)) l.seen.delete(e);
 }
@@ -33,5 +34,5 @@ export const clearLife = (l: Life): void => { l.log = []; };
 export const lifeFindings = (l: Life): AuditFinding[] => l.log.map((c) => ({
   kind: 'card-size-changed', sev: 'fail' as const,
   what: `the ${c.card} card (${c.slot}) changed size on screen, ${c.from} px to ${c.to} px (a card lands at its final size and keeps it until the screen changes)`,
-  where: `${c.card}/${c.slot}`,
+  where: `${c.card}/${c.slot} ${c.note}`.trim(),
 }));
