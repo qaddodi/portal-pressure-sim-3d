@@ -61,7 +61,9 @@ for (const s of SIZES) for (const pill of [true, false]) {
         prev = pt;
       }
     }
-    assert.equal(n, 0, `${n} segments of the drawn courses run under the name (box ${[box.x0, box.y0, box.x1, box.y1].map(Math.round)})`);
+    // (30 Nov, owner: "labels called out way out there": where no clear spot lies within CLEAR_NEAR of the vein, the name stands near it over the lines rather than 150 px away at the rim of a full-width plate)
+    const lead = Math.hypot(Math.max(box.x0 - it.ax, 0, it.ax - box.x1), Math.max(box.y0 - it.ay, 0, it.ay - box.y1)) - (it.vw ?? 0);
+    if (lead > 110) assert.equal(n, 0, `${n} segments of the drawn courses run under the name (box ${[box.x0, box.y0, box.x1, box.y1].map(Math.round)}) and the leader is ${Math.round(lead)} px`);
     assert.ok(LINE_AIR >= 2, 'with air');
     for (const b of blockers) assert.ok(!hits(box, b), 'clear of the hint pill');
     assert.ok(box.y1 <= f.view.y1 + 1e-6 && box.y0 >= f.view.y0 && box.x0 >= f.view.x0 && box.x1 <= f.view.x1, 'inside the labels\' view, over the dock');
