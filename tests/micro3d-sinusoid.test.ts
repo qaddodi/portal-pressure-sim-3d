@@ -262,16 +262,15 @@ test('the bile canaliculus is a small round lumen between each pair of hepatocyt
   }
 });
 
-test('the microvilli are the hepatocyte\'s own colour with its near-black line round each one (Mohammad 20 Nov: "outline the villi")', () => {
-  const { s3 } = scene(); s3.update(true);
+test('the microvilli keep the palette\'s cell colour with its near-black line round each one (Mohammad 20 Nov: "outline the villi"; 30 Nov: the hepatocyte look changed, the villi did not)', () => {
+  const { flat, s3 } = scene(); s3.update(true);
   const ms = meshes(s3.group);
   const toon = ms.find((o) => o.name === 'sinusoid3d/microvilli')!, ink = ms.find((o) => o.name === 'sinusoid3d/microvilli/ink');
-  const cells = ms.find((o) => o.name === 'sinusoid3d/hepatocytes')!, cellInk = ms.find((o) => o.name === 'sinusoid3d/hepatocytes/ink')!;
   assert.ok(ink, 'each villus is outlined');
   const u = (m: Mesh, k: string) => ((m.material as unknown as { uniforms: Record<string, { value: { toArray(): number[] } }> }).uniforms[k]!.value.toArray());
-  assert.deepEqual(u(toon, 'tint'), u(cells, 'tint'), 'the hepatocyte\'s fill');
-  assert.deepEqual(u(ink!, 'color'), u(cellInk, 'color'), 'the hepatocyte\'s line');
-  assert.ok(Math.max(...u(cellInk, 'color')) < 0.45, 'the cell\'s colour darkened');
+  const P = (flat as unknown as { pal: { palette(d: boolean): { cCell: number[] } } }).pal.palette(false);
+  P.cCell.forEach((v, i) => { assert.ok(Math.abs(u(toon, 'tint')[i]! - v) < 1e-6, 'the palette\'s cell colour, as before'); assert.ok(Math.abs(u(ink!, 'color')[i]! - v * 0.42) < 1e-6, 'its line, as before'); });
+  assert.ok(Math.max(...u(ink!, 'color')) < 0.45, 'the cell\'s colour darkened');
 });
 
 test('the blur starts at the middle of the first hepatocyte row and is whole by the middle of the next sinusoid, rising fast (Mohammad 20 Nov: "start earlier and be more intense quickly")', async () => {
