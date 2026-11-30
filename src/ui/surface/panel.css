@@ -19,5 +19,5 @@
 :root:root .sf-panel[data-surface="float"]:not([data-column="full"]):not([data-plate]) { opacity: 0; }
 :root:root .sf-panel[data-surface="float"]:not([data-column="full"])[data-open="true"] { visibility: visible; pointer-events: auto; transform: none; opacity: 1; transition-delay: 0s; }
 @media (prefers-reduced-motion: reduce) {
-  :root:root .sf-panel[data-surface="float"]:not([data-column="full"]) { transform: none; transition-duration: 1ms; }   /* own pace: Reduce Motion's near-instant swap */
+  :root:root .sf-panel[data-surface="float"]:not([data-column="full"]) { transform: none; transition-duration: var(--d-small); }   /* Reduce Motion: no slide, the panel still cross-fades */
 }

@@ -10,7 +10,7 @@ change is added here in the same push.
 | Never | Instead |
 |---|---|
 | A pill with a dot (`● Patent`), a status chip, a badge, a coloured dot before words | The state as plain words in its colour: "Patent" in `--ok`. A bar, a rule or the number itself carries the signal |
-| Rows of rounded tiles, segmented pill toggles, icon-per-item grids, three cards in a row | Ruled rows and typography; a choice between words is told by weight or sits in one raised two-part control, never underlined (section 3); an action is plain text or a real button |
+| Rows of rounded tiles, segmented pill toggles, icon-per-item grids, three cards in a row | Ruled rows and typography; a choice between words is told by weight or sits in one raised control of two to four parts, never underlined (section 3); an action is plain text or a real button |
 | Hint popups, coach marks, "Tip:" bubbles (owner: "don't half-ass it with popups") | Make the control say what it does. Hover hints stay as they are; nothing new pops up to explain |
 | Anything that snaps, pops in, or steps colour | It glides or fades; colours blend as gradients (section 2) |
 | Selectable text, pinch zoom | Text is not selectable (inputs are); page zoom stays disabled |
@@ -50,13 +50,13 @@ Keep it, but never add new glass surfaces or glows beyond it.
 - **An iPhone on its side: one card column** (owner, 23 Nov; `docs/approved/landscape-phone.md`): the words card centred at the left, the instrument under it bleeding off the foot; a swipe up slides both up, a swipe down brings them back; the figure fills the rest. Never one wide card, no strip.
 - A card appears only when its content is laid out and its fonts are loaded. Text never shrinks below the floor (fitted data cards may shrink
   down to 12 px, then the card pages). Nothing scrolls inside a card; no card is taller than the screen.
-- Chips on deck slides are compact like 2D's; slide choice buttons sit on one row.
+- Slide choice buttons sit on one row and are compact (no chips, section 0).
 - **Procedures use the one-row step rail** (`ProcRow.tsx`, `cards/proc-rail.ts`) for every procedure. Step names are measured and scaled to fit
   (10 px floor), wrap last, never an ellipsis. A per-step line sits under the rail and crossfades.
 - **Settings and editors are ruled sheets** (layout M1, owner 22 Nov): plain rows on hairlines (name left, value and small line right, a chevron), no tiles; a row opens in place with its controls indented under it, no band, no margin line, no
   underline. A choice between words is told by weight (the chosen word heavier and darker), never a pill, thumb or underline; Done and status are plain words. One shared editor (`src/ui/action/stent/`) serves every stent card;
   `.ac-seg` and the stent chart's switch carry the same choice look. Not a grid of toggles.
-- **A choice has two allowed looks, and no others without the owner's pick:** words told by weight (above), or one raised two-part control, as on the Over time side panel's "What to graph / What happened" (owner picked it 24 Nov, d118dc89). Never underlined tabs, underlined words or a pill with a sliding thumb.
+- **A choice has two allowed looks, and no others without the owner's pick:** words told by weight (above), or one raised control of two to four parts (owner, 30 Nov, Q2a: as the app has it today, the stent curves' "Setting to vary" and the instrument tab strips), as on the Over time side panel's "What to graph / What happened" (owner picked it 24 Nov, d118dc89). Never underlined tabs, underlined words or a pill with a sliding thumb.
 - **Tap size (rule 3a, owner's word "bigger" = visibly larger on screen):** every control a finger or pointer can press has a visible shorter side of at least **44 px on a touch screen** (iPhone, iPad) and **36 px on a mouse screen** (`--hit`). An invisible ring around a smaller control does not count toward it. Growing a control on an approved look is the owner's pick, so `tests/tap-size.test.ts` (reader: `tests/tap-size-helpers.ts`) only **reports** the controls under the rule, from the stylesheets and the source, for each device; it does not fail on them. New controls are built to the rule. `TAP_REPORT=<file> node --test tests/tap-size.test.ts` writes the full list.
 - Room first: the cards take their room and the camera frames the subject in what is left.
 - **The lens legend (key) stands where it reads best, and only when needed** (owner, 22 Nov: "just choose best location", "only use the lens legend when needed").
@@ -115,8 +115,7 @@ Note timing follows length (about 250 ms a word, 3.2-10 s) and a note stays whil
 
 ## Known places that still break these rules (fix at the root when touched)
 
-- The toast (`.sh-toast` in `src/ui/shell/shell.css`) has an accent dot: being redesigned from the notes mocks in
-  `/mnt/project-files/visual-mocks/notes/`. The error and wait notes (`ErrorNote`, `wait-cue`) go with it.
+- (The toast's accent dot is gone, 30 Nov: `.sh-toast` has none. The error and wait notes follow the toast.)
 - Taken off (22 Nov): value, term, disease, case and lens pills in slide words (`.pz-val`, `.pz-dz`, `.pz-site`, `.pz-lens-t`), the ladders rate tags,
   the patient preview's facts, the Compare badge, the Trials and stent choices, the Over time trace toggles, the findings tool's lesion tags, the
   sinusoid key ("Protein" in its colour, no frosted pill; 26 Nov the owner asked for its round swatch back, so a key swatch in the scene element's own colour is a figure mark, not a pill: `tests/legend-swatches.test.ts` fails any key entry without one), the History row's dot, and the capsules the charts drew themselves (Gut to heart's HVPG and PPG readings, the flows bar's names under narrow parts, the Path card's source, the Tests profile's bracket labels); `no-dot-pills.test.ts` fails a chart frame that draws a capsule. Also gone: the hollow rings before criteria, the numbered circles (HVPG steps, the instrument tabs' order), the trial rows' pips (now "3 of 4 rules"), the "none" ring in tables and the title card's dot bullets; the test fails any new small round mark beside words (a control or figure mark needs a listed reason). They live in `src/ui/humanized.css`, because `src/ui/styles` is

@@ -217,7 +217,7 @@ export const SAME_GRADIENT: CopiedDeck = {
    "kicker": "Collaterals",
    "site": "sin",
    "title": "The shunt decompresses the varices and spares the platelets but cuts hepatic portal perfusion",
-   "line": "The varices are {varix} and the platelets {plt}, better than in the first man. The liver gets {liver} of its normal flow, and the model's HE index (0 to 1) is in its high range.",
+   "line": "The varices are {varix} and the platelets {plt}, better than in the first man. The liver gets {liver} of its normal flow, and the model's HE risk (0 to 1) is in its high range.",
    "notes": "In the model the shunt lowers the portal vein pressure, so the spleen is smaller, the platelets higher and the varices smaller than in the first man. Those are the markers a clinic watches, and here they flatter him. The liver receives about a quarter of its normal blood flow, and the model's encephalopathy index, built from the shunt fraction and the hepatic blood flow, is the highest of the four: it is the model's index, not a clinical score. The overt encephalopathy in the case is the clue that a catheter reading would not give.",
    "ask": [
     "A man with an HVPG of 12 mmHg has small varices, a platelet count of 140,000/µL and recurrent encephalopathy. Is that reassuring?",

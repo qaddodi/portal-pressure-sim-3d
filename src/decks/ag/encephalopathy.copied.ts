@@ -466,7 +466,7 @@ export const ENCEPHALOPATHY: CopiedDeck = {
    "kicker": "After TIPS",
    "site": "sin",
    "title": "When HE persists, reduce the stent diameter",
-   "line": "Reducing the stent diameter lets the PPG rise toward the level the TIPS was placed to treat, and the model’s HE index falls a little. The bar shows less of the blood bypassing the liver than on the 8 mm stent, but still most of it.",
+   "line": "Reducing the stent diameter lets the PPG rise toward the level the TIPS was placed to treat, and the model’s HE risk falls a little. The bar shows less of the blood bypassing the liver than on the 8 mm stent, but still most of it.",
    "notes": "HE that persists after a TIPS despite lactulose and rifaximin can be treated by reducing the stent diameter, with a smaller stent placed coaxially inside it, or by occluding the stent. If a large spontaneous shunt is also found, embolizing it is another option. Baveno VIII 6.17 allows this as a weak recommendation (spontaneous shunt embolization, or reduction or occlusion of the TIPS). Either way, part of the portal hypertension that the TIPS was placed to treat returns.",
    "ask": [
     "What does reducing the stent diameter cost?",
@@ -600,7 +600,7 @@ export const ENCEPHALOPATHY: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "In this patient every shunt trades a lower gradient for less sinusoidal flow",
-   "line": "The more portal blood bypasses the liver, the lower the gradient and the higher the model's HE risk index. The healthy row is the reference; the rows below it are cirrhosis, so their differences are the shunt and the disease together.",
+   "line": "The more portal blood bypasses the liver, the lower the gradient and the higher the model's HE risk. The healthy row is the reference; the rows below it are cirrhosis, so their differences are the shunt and the disease together.",
    "notes": "Every shunt, spontaneous or placed, lowers the gradient by diverting portal blood around the liver, and the brain receives what the liver did not clear. Closing or narrowing a shunt reverses the trade. Treat the precipitant and give lactulose and rifaximin first; turn to the shunt only when HE recurs.",
    "ask": [
     "What does every portosystemic shunt trade?",
