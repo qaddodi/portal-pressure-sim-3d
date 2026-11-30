@@ -47,6 +47,8 @@ const givenBy = (one: string): string[] => {
 test('(b) a 3D-owned `display: none` under a state selector has an opacity ease on that class, or is listed', () => {
   const rules = own();
   const eased = new Set<string>(); for (const r of rules) if (r.decls.some((d) => d.prop === 'transition' && /opacity|all/.test(d.value))) for (const one of splitSel(r.sel)) for (const c of givenBy(one)) eased.add(c);
+  // (a hidden list that leaves as a held ghost, fading out where it stood: `.um-col.um-ghost`, the menu's crossfade, ui/menu/UMenu.tsx ghostCol)
+  for (const r of rules) if (r.decls.some((d) => d.prop === 'animation' && /opacity|ghost-out/.test(d.value)) && /-ghost\b/.test(r.sel)) for (const one of splitSel(r.sel)) for (const c of classesOf(subjectOf(one))) eased.add(c);
   const hits = new Set<string>();
   for (const r of rules) {
     if (!r.decls.some((d) => (d.prop === 'display' && d.value === 'none') || (d.prop === 'visibility' && d.value === 'hidden'))) continue;

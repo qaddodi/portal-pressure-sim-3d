@@ -236,6 +236,8 @@
    view, and the lists slide inside the panel without making it scroll sideways. */
 .um-cols { position: relative; overflow-x: clip; }
 .umenu[data-tab] .um-col[data-col].um-peer { display: block; position: absolute; left: 0; right: 0; overflow: hidden; animation: none; }
+.umenu[data-tab] .um-col[data-col].um-ghost { display: block; position: absolute; left: 0; right: 0; overflow: hidden; pointer-events: none; animation: um-ghost-out var(--d-flip) var(--ease-in) forwards; }
+@keyframes um-ghost-out { to { opacity: 0; } }
 .um-empty .um-other { display: inline-flex; margin-top: 6px; color: var(--accent-ink); }
 .um-empty .um-other[hidden] { display: none; }
 .umenu:has(.um-empty:not([hidden])) .um-cols { flex: 0 0 auto; }
