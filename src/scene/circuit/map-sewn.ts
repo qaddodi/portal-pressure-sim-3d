@@ -39,7 +39,8 @@ const trunkAt = (node: string): number => Math.max(0, ...(permanentEndsByNode(NE
 export function sewnEnds(def: NetVessel): { ends: readonly [ShuntEnd | null, ShuntEnd | null]; own: number } | null {
   if (!COURSES.has(def.id) || def.feeder || !(def.kind === 'collateral' || def.kind === 'shunt')) return null;
   const own = circuitRadius(def), w = weldedEnds();
-  // an end that carries on into a mate of the map (mates.ts: one lane, a run-on) is joined by the taper alone: sunk and narrowed it ended square against the mate's thin tube (the Varices node, Mohammad, 30 Nov)
+  // an end that carries on into a mate of the map (mates.ts: one lane, a run-on) is joined by the taper alone:
+  // sunk and narrowed it ended square against the mate's thin tube (the Varices node, Mohammad, 30 Nov)
   const end = (e: 0 | 1): ShuntEnd | null => (w.has(`${def.id}:${e}`) || mateIdOf(def.id, e) ? null : sunkEnd(trunkAt(e === 0 ? def.from : def.to) || own));
   const ends: readonly [ShuntEnd | null, ShuntEnd | null] = [end(0), end(1)];
   return ends[0] || ends[1] ? { ends, own } : null;
