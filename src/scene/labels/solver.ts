@@ -60,6 +60,13 @@ export interface Item {
    *  append the unclear spots after the clear ones (stage-label-solve.js `{ gap: near, leader: false }, { gap: far, leader: true }`). The Anatomy and Circuit "every far spot is clear" rule (5316a81e) does not apply to it. */
   looseFar?: boolean;
   clearLines?: boolean;
+  /**
+   * For a `clearLines` name: the longest leader (px from the dot) at which a spot wholly clear of the lines is taken. Past it the name stands by the ordinary rules,
+   * near its dot over the lines, rather than far out on a long leader (a dense plate has no clear spot near the dot:
+   *  the central vein's name stood 144 px away at the hexagon's rim, iPhone 30 Nov). */
+  clearReach?: number;
+  /** The most line crossings a box is charged for (LINE_COST each): in a dense plate every spot beside the dot crosses many, and the count must not outweigh a long leader. */
+  lineCap?: number;
   /** For a `clearLines` name: the side (a unit vector on the canvas) it prefers to go to when it must stand off, as 2D puts the central vein's name on the side away from the tract (the nearer clear spots on the other side cost more). */
   prefer?: readonly [number, number];
   /** The longest leader (px from the dot) this item may take on the ordinary passes; default LONG_LEAD + the vessel's width + 10. */
@@ -419,7 +426,7 @@ export function solve(input: SolveInput): Solved {
             if ((vx * it.face.ux + vy * it.face.uy) / l < FACE_COS) pen += FACE_CLASH;
           }
           if (!offOrgans && it.otherShare) pen += OTHER_COST * it.otherShare(box);
-          const cost = fi * FORM_COST + c.cost - bonus + pen + lineHits * (it.region ? REGION_LINE_COST : LINE_COST);
+          const cost = fi * FORM_COST + c.cost - bonus + pen + Math.min(lineHits, it.lineCap ?? Infinity) * (it.region ? REGION_LINE_COST : LINE_COST);
           if (!best || cost < best.cost) best = { cost, form: fi, c, box, leader, seg, hits: lineHits };
         }
       }
@@ -450,8 +457,8 @@ export function solve(input: SolveInput): Solved {
       if (keeps(it)) { held.add(it.id); continue; }
       if (it.optional) { if (!tryItem(it, 0, false, true, true)) skipped.push(it.id); continue; }
       if (it.region && it.onOther) { if (tryItem(it, 0, true) || tryItem(it, 0, false)) continue; dropped.push(it.id); continue; }
-      if (it.clearLines && tryItem(it, 0, false, true)) continue;
-      if (it.must && !it.region && tryItem(it, 0, false, true)) continue;
+      if (it.clearLines && tryItem(it, 0, false, true, false, false, it.clearReach)) continue;
+      if (it.must && !it.region && tryItem(it, 0, false, true, false, false, it.clearReach)) continue;
       if (tryItem(it, 0)) continue;
       if (it.must && (tryItem(it, 1) || tryItem(it, 2))) continue;
       dropped.push(it.id);
