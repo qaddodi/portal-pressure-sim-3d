@@ -1,0 +1,32 @@
+# Trichrome lens on the Lobule (D1 "Young and old collagen, under the vessels", picked by Mohammad, 30 Nov 2026, 3:58 PM ET)
+
+Reference: `trichrome-lens-mocks-v3/collagen-on-top/D-variations-dark.png` (row D1) and `trichrome-lens-mocks-v3/tiles/D-F*-dark.png` (project files), spec `trichrome-lens-mocks-v3/SPEC-D1.md`,
+rendered by `trichrome-lens-mocks-v3/source/render.mts` (option D, over 0). The app draws it in `src/scene/lobule/trichrome.ts` (the colours, one source), `hepatocytes.ts` (cells: `uTriK`, `uDisse`,
+`uInkDL`), `plate.ts` (`triStain`, the cover under the collagen, `uTri*`) and `micro3d/lobule3d.ts` (`stepStain`). `tests/trichrome.test.ts` pins it.
+
+## His words
+- 30 Nov 2026 (~9:12 PM ET, 29 Nov): asked for a few trichrome stain lenses in the Lobule. 1:45 PM: mock again "with the new design". 2:06 PM: "mock A and D again with variations including having the collagen fibers be on TOP of the vessels".
+- 3:58 PM: picked D1.
+- His 23 Nov rule stands: the collagen is UNDER every vessel (fibrosis.md "Vessels on top").
+
+## Traits (build exactly these)
+- Cytoplasm: zone 3 #B44E68 to zone 1 #D27C90 (dark look: OKLab L -0.07), per-cell tone 0.03, flat cel, the same ink outline rule (the cell's own colour, dark -0.20 / light -0.24), ink only between cells.
+- Nuclei: #2C2850 (dark L -0.035), mixed 8% toward the cytoplasm, the same N5 shape, nucleolus, rim.
+- Space of Disse: #EBD3DA (dark L -0.07).
+- Collagen: stain blue #4F7DB8; the painter's fibre streaks kept as lightness ((luma / layer mean luma - 1) x 0.42); density: loose #A8C8EA, dense #28508F by the relief height (smoothstep 0.04 to 0.45).
+  Relief, soft passes, growth, tract and vein fronts unchanged (fibrosis.md).
+- Under collagen the cells' nuclei and membranes fade out with its coverage (smoothstep 0.03 to 0.3).
+- Collagen stays UNDER every vessel. Vessels keep their live lens colours, ink and shape unchanged.
+
+## Builder's calls (his words not given; undo-able)
+- The switch is a row in the Layers menu: "Trichrome stain" (off by default, saved with the other layers). The phone's Layers sheet shows the same row.
+- The light look is the dark one without the -0.07 lightness shift: the same hexes as they are (the mock only showed dark).
+- It eases in over 0.6 s (the cells glide, the collagen's colour mixes, the tissue plate crossfades); nothing pops.
+
+## Differences from the mock (named in the push report)
+- The cells are drawn by their own plate under the collagen's, so "fade out with coverage" is done by covering them with the flat cytoplasm tone in the collagen plate's shader (same smoothstep 0.03 to 0.3), not by editing the cells. The per-cell 0.03 tone variety is therefore replaced by the zone tone under collagen, and the space of Disse sleeve is covered with it.
+- The relief height is the plate shader's own (`reliefH`, a 16 px blur), not the mock's two blurs; the density curve is on that height over `COLL_EDGE_TOP`.
+- The painter's mean collagen luma (the reference for the fibre streaks) is a measured constant per look (`TRI_REF_LUMA`).
+
+## Rejected
+A1 to A3 (pure slide), D2 (collagen on top, solid), D3 (on top, see-through), B (stained tissue, plain collagen), C (bright atlas), rounds 1 and 2.

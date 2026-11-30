@@ -52,8 +52,8 @@ export const layersOf = (s: { layers?: unknown } | CopiedSlide): string[] => (Ar
 /** The wedge's wash: only a slide that says `wash` and has no visual over the figure. */
 export const washOf = (s: { wash?: unknown; visual?: unknown }): boolean => !!s.wash && !s.visual;
 
-export type LayerKey = 'lymph' | 'zones' | 'bile';
-export const LAYER_KEYS: readonly LayerKey[] = ['lymph', 'zones', 'bile'];
+export type LayerKey = 'lymph' | 'zones' | 'bile' | 'trichrome';
+export const LAYER_KEYS: readonly LayerKey[] = ['lymph', 'zones', 'bile', 'trichrome'];
 
 /** The lobule's layers on a slide (2D slideLayers): the viewer's own, with zones off and whatever the slide names on. */
 export function layersWant(viewer: Record<LayerKey, boolean>, s: { layers?: unknown } | CopiedSlide): Record<LayerKey, boolean> {

@@ -23,6 +23,7 @@ import { lookColours } from './lz-colours.ts';
 import { fromOklab, toOklab } from '../lenses/oklab.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import type { LookId } from '../../looks/looks.ts';
+import { triPalette, TRI_NUC_MIX } from './trichrome.ts';
 
 /** The one switch: 'granular-zones' is V1 (the cell plate, the tiles hidden); 'tiles' brings back the 3D tiles exactly as they were. */
 export const HEPATOCYTE_LOOK: 'granular-zones' | 'tiles' = 'granular-zones';
@@ -326,19 +327,25 @@ export function seedTable(data: CellData): Uint8Array {
 /** How long a change of look takes to settle on the cells. */
 export const LOOK_GLIDE_MS = 160;
 
-export function cellColours(look: LookId) {
+export function cellColours(look: LookId, tri = false) {
   const L = lookColours(look), dark = L.dark;
   const sh = (c: number[], dL: number, da = 0, db = 0): [number, number, number] => {
     const o = toOklab(c as [number, number, number]), r = fromOklab([o[0] + dL, o[1] + da, o[2] + db]);
     return [clamp(r[0]), clamp(r[1]), clamp(r[2])];
   };
   const cell = L.rgb01('--og-liver-1'), nuc = L.rgb01('--lz-shade');
+  if (tri) {   // the Trichrome lens (trichrome.ts): the cytoplasm red to pink, the nuclei blue-black, the space of Disse pale pink
+    const T = triPalette(dark);
+    const lipo = (dark ? [0.86, 0.66, 0.3] : [0.7, 0.48, 0.18]) as [number, number, number];
+    return { dark, z3: T.cyto3, z1: T.cyto1, nucFill: T.nucFill, nucRim: sh(nuc, -0.1), nucleolus: sh(nuc, -0.24), lipo, disse: T.disse };
+  }
   return {
     dark,
     z3: dark ? sh(cell, -0.116, 0.016, 0.012) : sh(cell, -0.1, 0.02, 0.02),   // zone 3, by the central vein: deeper and warmer
     z1: dark ? sh(cell, -0.046) : sh(cell, -0.02),                          // zone 1, by the portal tract: paler
     nucFill: sh(nuc, dark ? 0.16 : 0.12), nucRim: sh(nuc, -0.1), nucleolus: sh(nuc, -0.24),
     lipo: (dark ? [0.86, 0.66, 0.3] : [0.7, 0.48, 0.18]) as [number, number, number],
+    disse: sh(cell, dark ? -0.116 - 0.08 : -0.1 - 0.08),   // (unused by the shader unless the stain is on)
   };
 }
 
@@ -364,6 +371,9 @@ uniform vec3 uNucFill;
 uniform vec3 uNucRim;
 uniform vec3 uNucleolus;
 uniform vec3 uLipo;
+uniform vec3 uDisse;        // the Trichrome lens's space of Disse (trichrome.ts)
+uniform float uTriK;        // the Trichrome lens, 0 off to 1 on (eased)
+uniform float uInkDL;       // its cell outline's lightness offset
 ${FADE_GLSL}
 const float PX = ${f(PX)};
 const float GAP = ${f(GAP)};
@@ -463,7 +473,8 @@ vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
   vec3 o = cy;
   float h = max(0.6, 0.7 * fw);
   if (nr > 0.05) {
-    vec3 mauve = mix(uNucFill, cy, mix(0.7, 0.35, uDark * FLAT));   // (flat finish, dark look: 35% toward the cytoplasm, so a phone-zoom nucleus still reads, Mohammad 30 Nov)
+    // (flat finish, dark look: 35% toward the cytoplasm, so a phone-zoom nucleus still reads, Mohammad 30 Nov; the stain: 8%)
+    vec3 mauve = mix(uNucFill, cy, mix(mix(0.7, 0.35, uDark * FLAT), ${f(TRI_NUC_MIX)}, uTriK));
     vec3 nc = liftL(mauve, 0.06 * (1.0 - FLAT) * clamp(-(nv.x + nv.y) * 0.7071 / nrs, -1.0, 1.0));
     nc = mix(nc, liftL(mauve, -0.28), aaw(length(nv - vec2(0.22, 0.12) * nr), max(1.0, nr * 0.19), h) * 0.95);
     float ed = (nd - nrs) * 0.97;
@@ -471,7 +482,7 @@ vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
     o = mix(o, liftL(mix(nc, cy, 0.2), mix(-0.16, mix(-0.3, -0.22, uDark), FLAT)), aaw(abs(ed), max(mix(0.32, 0.9, FLAT), FLAT * 0.5 * fw), h) * 0.9);   // (the rim never thinner than a device pixel)
   }
   // the membrane: a thin deeper line of the cell's own colour where it meets a neighbour or the space of Disse
-  o = mix(o, liftL(cy, mix(mix(-0.31, -0.27, uDark), mix(-0.3, -0.22, uDark), FLAT)), aaw(mix(bd, e, FLAT), mix(0.6, 1.0, FLAT), h) * mix(0.8, 0.95, FLAT));
+  o = mix(o, liftL(cy, mix(mix(mix(-0.31, -0.27, uDark), mix(-0.3, -0.22, uDark), FLAT), uInkDL, uTriK)), aaw(mix(bd, e, FLAT), mix(0.6, 1.0, FLAT), h) * mix(0.8, 0.95, FLAT));
   // (flat finish: ink only between cells; a vessel has its own casing, and the half-resolution wall field made a ladder of it in thin slivers)
   // a dying zone 3 cell pales toward a ghost and loses its nucleus; it does not shrink
   float a = 1.0;
@@ -493,7 +504,7 @@ void main() {
   // the space of Disse: between a cell's end and the vessel's wall the plate shows a deeper tone of the cells' own colour, never the dark floor (Mohammad 30 Nov: "yes gaps")
   float fq = hexFrac(P);
   float fa = smoothstep(-0.5, 0.5, sdNow) * (1.0 - smoothstep(0.985, 1.0, fq));
-  vec3 fc = liftL(mix(uZ3, uZ1, smoothstep(0.25, 0.85, fq)), -0.08);
+  vec3 fc = mix(liftL(mix(uZ3, uZ1, smoothstep(0.25, 0.85, fq)), -0.08), uDisse, uTriK);
   c += vec4(fc * fa, fa) * (1.0 - c.a);
   if (fadedOut()) discard;
   gl_FragColor = c * uOpacity;
@@ -520,7 +531,8 @@ export class CellPlate {
       uniforms: { uSd: { value: blank }, uIds: { value: blank }, uSeeds: { value: blank }, uMixL: { value: 0 }, uCu: { value: 0 },
         uSwell: { value: new Vector2() }, uCv: { value: new Vector3() }, uOpacity: { value: 0 }, uDark: { value: 1 },
         uZ3: { value: new Vector3() }, uZ1: { value: new Vector3() },
-        uNucFill: { value: new Vector3() }, uNucRim: { value: new Vector3() }, uNucleolus: { value: new Vector3() }, uLipo: { value: new Vector3() }, fade },
+        uNucFill: { value: new Vector3() }, uNucRim: { value: new Vector3() }, uNucleolus: { value: new Vector3() }, uLipo: { value: new Vector3() }, fade,
+        uDisse: { value: new Vector3() }, uTriK: { value: 0 }, uInkDL: { value: -0.22 } },
       transparent: true, depthWrite: false, depthTest: true, side: DoubleSide,
       blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
     });
@@ -548,9 +560,11 @@ export class CellPlate {
     return true;
   }
   private lookTo: ReturnType<typeof cellColours> | null = null;
+  private tri = false;
   /** The look's colours. The first call sets them; a later look glides to them over LOOK_GLIDE_MS (dt = ms since the last call), never snapping. True while still moving. */
-  setLook(look: LookId, dt = Infinity): boolean {
-    if (look !== this.look) { this.lookTo = cellColours(look); }
+  setLook(look: LookId, dt = Infinity, tri = false): boolean {
+    if (look !== this.look || tri !== this.tri) { this.lookTo = cellColours(look, tri); }
+    this.tri = tri;
     const first = this.look === '';
     this.look = look;
     const c = this.lookTo;
@@ -564,7 +578,10 @@ export class CellPlate {
     };
     const dk = u.uDark!, goal = c.dark ? 1 : 0;
     if (Math.abs(goal - (dk.value as number)) < 0.002) dk.value = goal; else { dk.value = (dk.value as number) + (goal - (dk.value as number)) * k; moving = true; }
-    to('uZ3', c.z3); to('uZ1', c.z1); to('uNucFill', c.nucFill); to('uNucRim', c.nucRim); to('uNucleolus', c.nucleolus); to('uLipo', c.lipo);
+    const tk = u.uTriK!, tg = tri ? 1 : 0;   // (the stain eases in with the colours: never a pop)
+    if (Math.abs(tg - (tk.value as number)) < 0.002) tk.value = tg; else { tk.value = (tk.value as number) + (tg - (tk.value as number)) * k; moving = true; }
+    const T = tri ? triPalette(c.dark) : null; if (T) (u.uInkDL as { value: number }).value = T.inkDL;
+    to('uDisse', c.disse); to('uZ3', c.z3); to('uZ1', c.z1); to('uNucFill', c.nucFill); to('uNucRim', c.nucRim); to('uNucleolus', c.nucleolus); to('uLipo', c.lipo);
     if (!moving) this.lookTo = null;
     return moving;
   }
