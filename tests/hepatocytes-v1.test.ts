@@ -112,15 +112,7 @@ test('a change of look glides the cells\' colours over several frames and ends e
 });
 
 // Mohammad 30 Nov: "Dark mode color pallet for hepatocytes is too light"; "yes gaps" (between the cells and the vessels).
-import { cellColours, CELLS_FS } from '../src/scene/lobule/hepatocytes.ts';
-import { toOklab } from '../src/scene/lenses/oklab.ts';
-test('dark cytoplasm is no lighter than 0.62 (was 0.74 in zone 1), zone 1 stays paler than zone 3, light is untouched', () => {
-  const d = cellColours('dark'), l = cellColours('light');
-  const Ld = (c: number[]) => toOklab(c as [number, number, number])[0];
-  assert.ok(Ld(d.z1) <= 0.62 && Ld(d.z3) <= 0.52, `${Ld(d.z1)} ${Ld(d.z3)}`);
-  assert.ok(Ld(d.z1) > Ld(d.z3));
-  assert.ok(Math.abs(Ld(l.z1) - 0.867) < 0.01 && Math.abs(Ld(l.z3) - 0.787) < 0.01);
-});
+import { CELLS_FS } from '../src/scene/lobule/hepatocytes.ts';
 test('the plate fills the space of Disse with a deeper cell tone, declared before use', () => {
   const m = CELLS_FS.indexOf('void main()');
   assert.ok(CELLS_FS.indexOf('float deadAmount') < m && CELLS_FS.indexOf('vec3 liftL') < m);

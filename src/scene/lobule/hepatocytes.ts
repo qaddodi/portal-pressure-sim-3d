@@ -310,9 +310,9 @@ export function cellColours(look: LookId) {
   const cell = L.rgb01('--og-liver-1'), nuc = L.rgb01('--lz-shade');
   return {
     dark,
-    z3: dark ? sh(cell, -0.02, 0.016, 0.012) : sh(cell, -0.1, 0.02, 0.02),   // zone 3, by the central vein: deeper and warmer
-    z1: dark ? sh(cell, 0.1) : sh(cell, -0.02),                          // zone 1, by the portal tract: paler
-    nucFill: sh(nuc, dark ? 0.1 : 0.12), nucRim: sh(nuc, -0.1), nucleolus: sh(nuc, -0.24),
+    z3: dark ? sh(cell, 0.1, 0.016, 0.012) : sh(cell, -0.1, 0.02, 0.02),   // zone 3, by the central vein: deeper and warmer
+    z1: dark ? sh(cell, 0.22) : sh(cell, -0.02),                          // zone 1, by the portal tract: paler
+    nucFill: sh(nuc, dark ? 0.16 : 0.12), nucRim: sh(nuc, -0.1), nucleolus: sh(nuc, -0.24),
     lipo: (dark ? [0.86, 0.66, 0.3] : [0.7, 0.48, 0.18]) as [number, number, number],
   };
 }
@@ -442,7 +442,8 @@ vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
   o = mix(o, liftL(cy, mix(-0.31, -0.27, uDark)), aaw(bd, 0.6, h) * 0.8);
   // a dying zone 3 cell pales toward a ghost and loses its nucleus; it does not shrink
   float a = 1.0;
-  if (dead > 0.0) { o = mix(o, ghostOf(o, mix(0.06, -0.06, uDark)), 0.75 * dead); }   // (it stays packed against its neighbours and the wall: no gap opens in outflow block, Mohammad 30 Nov; congestion shows in colour only)
+  // (it stays packed against its neighbours and the wall: no gap opens in outflow block, Mohammad 30 Nov; congestion shows in colour only)
+  if (dead > 0.0) o = mix(o, ghostOf(o, mix(0.06, -0.06, uDark)), 0.75 * dead);
   a *= clamp((bd + 0.5 * h) / h, 0.0, 1.0);
   return vec4(o * a, a);
 }

@@ -8,7 +8,7 @@ The app draws it with one plate under the marks: `src/scene/lobule/hepatocytes.t
 - 29 Nov 9:50 PM ET: "i still feel the hepatocytes in the lobule look bad" (ten mocks, A to J).
 - 10:16 PM: "i like the granular cytoplasm and zoned ones; can you combine them ... make sure the hepatocytes do NOT cross vessels... borders should end at vessels even in your mocks".
 - 11:07 PM: "let's implement V1; make sure we can revert if needed".
-- 30 Nov 6:41 AM ET (iPhone screenshots): "Dark mode color pallet for hepatocytes is too light"; "the hepatocytes aren't correctly overlaid ... Yes gaps" (dark bands between the cells and the vessels, dark wedges at the central vein).
+- 30 Nov 6:41 AM ET (iPhone screenshots): "Dark mode color pallet for hepatocytes is too light" (on hold, mocks first); "the hepatocytes aren't correctly overlaid ... Yes gaps" (dark bands between the cells and the vessels, dark wedges at the central vein).
 
 ## Traits
 - Polygon cells that tile the plates between the vessels: one cell thick where a plate is narrow, two where it is wide. In cirrhosis smaller cells of mixed size,
@@ -22,7 +22,7 @@ The app draws it with one plate under the marks: `src/scene/lobule/hepatocytes.t
 - Collagen is unchanged (fibrosis.md): the marks plate's ropes lie over the cells.
 
 ## 30 Nov changes
-- Dark palette lowered, hue and everything else unchanged (OKLab lightness, `cellColours`): zone 1 0.74 to 0.62, zone 3 0.62 to 0.50, nucleus fill 0.57 to 0.51. Light mode unchanged.
+- Dark palette: NOT changed here; he asked for palette mocks first (30 Nov 6:58 AM ET: "Do you remember the old dark pallet?").
 - The space of Disse is no longer the dark floor: from a cell's end to the vessel's wall the plate shows a deeper tone (-0.17 lightness) of the cells' own colour (fades out as zone 3 cells die). Cells still end 3.9 px from every vessel wall and never cross one.
 
 - 30 Nov 6:44 AM ET: "For budd chiari no need to create gaps between hepatocytes", widened: "anything post hepatic not just budd chiari also SOS etc". No cell shrinks back in any outflow block; congestion shows in colour (ghost tone) and the vanished nucleus only.
