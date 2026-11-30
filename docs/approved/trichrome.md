@@ -18,6 +18,11 @@ rendered by `trichrome-lens-mocks-v3/source/render.mts` (option D, over 0). The 
 - Under collagen the cells' nuclei and membranes fade out with its coverage (smoothstep 0.03 to 0.3).
 - Collagen stays UNDER every vessel. Vessels keep their live lens colours, ink and shape unchanged.
 
+## Added 30 Nov, 9:33 PM ET
+- "for trichrome i want the background blurred ones to also be trichromed": the neighbouring lobules behind the one in focus wear the stain too, the same D1 palette. Built: the field's tile is painted with the stain
+  (plates `cyto1` pink, sinusoid strokes and septa bands `loose` pale blue, the tract collagen `collagen` blue; `field.ts paintFieldTile(.., tri)`), they keep their colour (the quiet copy's 45% drain is off with the stain on),
+  and the two tiles crossfade over 0.6 s on a change of the stain. Blur, fade into the page and the clear discs at the corners are unchanged.
+
 ## Builder's calls (his words not given; undo-able)
 - The switch is a row in the Layers menu: "Trichrome stain" (off by default, saved with the other layers). The phone's Layers sheet shows the same row.
 - The light look is the dark one without the -0.07 lightness shift: the same hexes as they are (the mock only showed dark).
