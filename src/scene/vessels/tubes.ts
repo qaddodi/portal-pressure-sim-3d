@@ -221,7 +221,8 @@ export function* buildTubesSteps(courses: readonly Course[], tubular: readonly n
         const at = k * (RADIAL + 1) + j;
         if (f !== 1) pos.setXYZ(at, P.x + (pos.getX(at) - P.x) * f, P.y + (pos.getY(at) - P.y) * f, P.z + (pos.getZ(at) - P.z) * f);
         rks.push(open ? (c.radius * f) / radius0 : 0);
-        // (never over 1: the map's width is the engine's diameter by circSwell, so a strand the shape has engorged to twice its calibre in the body drew twice that width again on the map: C1a 17 px beside its 6 px drain)
+        // (never over 1: the map's width is the engine's diameter by circSwell, so a strand the shape has engorged to twice its calibre in the body drew twice
+        // that width again on the map: C1a 17 px beside its 6 px drain)
         rkcs.push(open ? Math.min(1, c.radius / radius0) : 0);
         tks.push(tipK(c.tipFade, u));
       }

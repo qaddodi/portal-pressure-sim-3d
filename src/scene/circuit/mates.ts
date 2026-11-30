@@ -12,6 +12,7 @@ import { SMOOTH } from '../vessels/smooth-joins.ts';
 import { isPermanent } from '../vessels/skin/inventory.ts';
 import { indexOf } from '../../engine/vessel-data.ts';
 import { COURSES } from './course.ts';
+import { registerMateIds } from './map-sewn.ts';
 import { MAP_K } from './map.ts';
 import { CIRC_EASE_PER_WIDTH } from './width.ts';
 
@@ -75,6 +76,7 @@ function otherEnd(id: string, end: 0 | 1, m: string): 0 | 1 {
 
 /** Per vessel (by id): what its two ends carry on into on the map. */
 export const CIRCUIT_MATES: ReadonlyMap<string, CircuitMates> = build();
+registerMateIds((id, end) => CIRCUIT_MATES.get(id)?.[end]?.id ?? null);
 
 /** What the vessel shader takes for one end: the mate's data texel, the diameter its tube was built at, its width rule. */
 export interface MateUniform { index: number; baseD: number; widthKind: number }

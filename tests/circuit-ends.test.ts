@@ -133,6 +133,7 @@ test('a custom shunt gets its rows when it is routed (pure numbers, no frame cos
 import { NETWORK } from '../src/scene/vessels/network.ts';
 import { COURSES } from '../src/scene/circuit/course.ts';
 import { MAP_DROPPED, sewnEnds, weldedEnds } from '../src/scene/circuit/map-sewn.ts';
+import { CIRCUIT_MATES } from '../src/scene/circuit/mates.ts';
 import { findCircuitJunctions } from '../src/scene/circuit/skins.ts';
 
 test('every collateral, shunt and stent end on the map is sunk and flared, a growing arm\'s whether or not a skin welds it (the tube is what grows, the skin comes in over it at growth 0.9 to 1); only a permanent arm\'s end is taken whole by a skin', () => {
@@ -144,6 +145,8 @@ test('every collateral, shunt and stent end on the map is sunk and flared, a gro
     for (const e of [0, 1] as const) {
       assert.ok(!w.has(`${v.id}:${e}`), `${v.id}:${e} is a growing arm's end, never a permanent arm's`);
       const x = s?.ends[e];
+      // (an end that carries on into a mate is joined by the taper alone: never sunk, circuit/map-sewn.ts)
+      if (CIRCUIT_MATES.get(v.id)?.[e]) { assert.equal(x ?? null, null, `${v.id}:${e} carries on: not sunk`); continue; }
       assert.ok(sewn(x ?? null), `${v.id}:${e} has no sewn end`);
       if (x) { assert.ok(endShareAt(x, s!.own, 0, 1) <= 0.35 * (1 + FLARE_K) + 1e-9, `${v.id}:${e} closes inside its host`); }
       nSewn++;
