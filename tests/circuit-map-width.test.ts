@@ -43,6 +43,8 @@ test('the shader draws the map with rkc, and joins a run-on\'s map width to its 
   assert.match(VESSEL_VS, /float rkE = mix\(rk, rkc, circShare\);/);
   assert.match(VESSEL_VS, /vR = radius \* rkE \* swell \* narrowK \* vU;/);
   assert.match(VESSEL_VS, /vec3 cenW = aPos - aNor \* \(radius \* rkE\);/);
-  assert.match(VESSEL_VS, /wc \+= \(max\(circMateWidth\(cmate0\), circMateMin\(cmate0\) \* circPerPx\) - wc\) \* \(1\.0 - smoothstep\(-cease\.x, cease\.x, circAt\)\);/);
-  assert.match(VESSEL_VS, /wc \+= \(max\(circMateWidth\(cmate1\), circMateMin\(cmate1\) \* circPerPx\) - wc\) \* \(1\.0 - smoothstep\(-cease\.y, cease\.y, circTo\)\);/);
+  // (the half length is the nominal, or 2.7 x the step in width up to the cap: circuit/mates.ts taperEase; one smoothstep through the node all the same)
+  assert.match(VESSEL_VS, /wc \+= \(wm - wc\) \* \(1\.0 - smoothstep\(-e0, e0, circAt\)\);/);
+  assert.match(VESSEL_VS, /wc \+= \(wm - wc\) \* \(1\.0 - smoothstep\(-e1, e1, circTo\)\);/);
+  assert.match(VESSEL_VS, /e0 = max\(cease\.x, min\(ceaseMax\.x, [0-9.]+ \* abs\(wm - wc0\)\)\)/);
 });
