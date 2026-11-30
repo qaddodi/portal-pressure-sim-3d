@@ -152,7 +152,9 @@ void main() {
   // (a home tract lies on one ground: inside its full disc the neighbours' plates give way to the gap tone, eased back in over the next quarter of its radius, so no stippled wedge shows through the tract's reveal)
   float home = 0.0;
   for (int i = 0; i < 6; i++) home = max(home, 1.0 - smoothstep(homeR, homeR * ${HOME_EASE.toFixed(4)}, length(vLob - homeC[i])));
-  // (Mohammad, 30 Nov, "glitch at the portal tracts that circle": the whole disc was cleared as soon as the first strands grew, so a dark disc showed round a few strands. The clear now lies only where the tract's collagen has arrived, the plate shader's own front, in the same arrival times)
+  // (Mohammad, 30 Nov, "glitch at the portal tracts that circle": the whole disc was cleared as soon as the first strands grew,
+  // so a dark disc showed round a few strands. The clear now lies only where the tract's collagen has arrived, the plate
+  // shader's own front, in the same arrival times)
   float tT = texture2D(homeT, vec2(0.5 + vLob.x / ${(2 * PLATE_BOX).toFixed(4)}, 0.5 - vLob.y / ${(2 * PLATE_BOX).toFixed(4)})).g * (255.0 / 254.0);
   float tCov = tT > 0.995 ? 0.0 : smoothstep(tT - ${GROW_H.toFixed(3)}, tT + ${GROW_H.toFixed(3)}, homeP);
   home *= homeK * tCov;
