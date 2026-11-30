@@ -203,7 +203,8 @@ export class NeighbourField {
     const nxf = !this.prev || reduce ? 0 : Math.max(0, xf - dt / FIELD_STAIN_MS);
     u.uXf!.value = nxf;
     const tk = this.triOn ? 1 - nxf : nxf;   // (on: the colour comes in as the old tile goes; off: it goes out as it does)
-    u.uTri!.value = this.prev || xf > 0 ? tk : this.triOn ? 1 : 0;
+    const shown = this.prev || xf > 0 ? tk : this.triOn ? 1 : 0;   // (eased by uXf above; the end state is the lens's own)
+    u.uTri!.value = shown;
     if (nxf === 0 && this.prev) { this.prev.dispose(); this.prev = null; u.tileB!.value = u.tile!.value; }
     return nxf > 0;
   }
