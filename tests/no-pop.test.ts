@@ -27,17 +27,30 @@ test('(a) hidden, style.display, style.visibility and .remove() only in fade.tsx
   assert.deepEqual(down, [], 'lower these counts in tests/pop-allow.json (the allowance only goes down)');
 });
 
-const own = () => stylesheets().filter(([p]) => !p.startsWith('ui/styles/') && !p.includes('.copied.')).flatMap(([p, css]) => parseCss(p, css));
+const own = () => stylesheets().flatMap(([p, css]) => parseCss(p, css));
 const STATE = /\[data-[\w-]+|\[aria-|\[hidden|\.on\b|\.open\b|:not\(|:hover|:active|:focus|\.is-|\.shown/;
 const subjectOf = (one: string): string => one.trim().replace(/::?[\w-]+(\([^()]*\))?$/g, '').split(/[\s>+~]+/).pop() ?? '';
 const classesOf = (s: string): string[] => [...s.matchAll(/\.([\w-]+)/g)].map((m) => m[1]!);
+// Whose transition a rule gives: the classes of its subject; a subject that is only a :where()/:is() list (the shared hover layer, `:where(.a, .b)::before`) gives each listed class; a subject with no class of its own
+// (`:is(.ib, .tab) > :not(.hc)`, the ink a control's child eases) gives its parent compound's.
+const givenBy = (one: string): string[] => {
+  const bare = one.trim().replace(/::?[\w-]+$/, '');
+  const grp = /:(?:where|is)\(([^()]*(?:\([^()]*\)[^()]*)*)\)$/.exec(bare);
+  if (grp && !/\.[\w-]+[^\s>+~]*:(?:where|is)\($/.test(bare.slice(0, grp.index))) return splitSel(grp[1]!).flatMap((x) => classesOf(subjectOf(x)));
+  const own = classesOf(subjectOf(one));
+  if (own.length) return own;
+  const parts = one.trim().split(/\s*>\s*/); if (parts.length < 2) return [];
+  const par = parts[parts.length - 2]!.trim(); const g2 = /:(?:where|is)\(([^()]*(?:\([^()]*\)[^()]*)*)\)/.exec(par);
+  return g2 ? splitSel(g2[1]!).flatMap((x) => classesOf(subjectOf(x))) : classesOf(subjectOf(par));
+};
 
 test('(b) a 3D-owned `display: none` under a state selector has an opacity ease on that class, or is listed', () => {
   const rules = own();
-  const eased = new Set<string>(); for (const r of rules) if (r.decls.some((d) => d.prop === 'transition' && /opacity|all/.test(d.value))) for (const one of splitSel(r.sel)) for (const c of classesOf(subjectOf(one))) eased.add(c);
+  const eased = new Set<string>(); for (const r of rules) if (r.decls.some((d) => d.prop === 'transition' && /opacity|all/.test(d.value))) for (const one of splitSel(r.sel)) for (const c of givenBy(one)) eased.add(c);
   const hits = new Set<string>();
   for (const r of rules) {
-    if (!r.decls.some((d) => d.prop === 'display' && d.value === 'none')) continue;
+    if (!r.decls.some((d) => (d.prop === 'display' && d.value === 'none') || (d.prop === 'visibility' && d.value === 'hidden'))) continue;
+    if (r.decls.some((d) => d.prop === 'transition' && /opacity|visibility|all/.test(d.value) && !/^none\b/.test(d.value))) continue;   // (it eases itself: an opacity fade with `visibility` stepped after it)
     for (const one of splitSel(r.sel)) {
       if (!STATE.test(one)) continue;
       const cls = classesOf(subjectOf(one));
@@ -55,7 +68,16 @@ test('(c) a 3D-owned state rule that changes colour, fill, opacity or shadow is 
   const rules = own();
   const ease = readFileSync('src/ui/shell/ease.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const listed = new Set<string>(); for (const m of ease.matchAll(/:where\(([^{]*?)\)\s*\{/g)) for (const one of splitSel(m[1]!)) for (const c of classesOf(one)) listed.add(c);
-  const transitioned = new Set<string>(listed); for (const r of rules) if (r.decls.some((d) => d.prop === 'transition' && !/^none\b/.test(d.value) && /color|background|opacity|shadow|fill|stroke|all/.test(d.value))) for (const one of splitSel(r.sel)) for (const c of classesOf(subjectOf(one))) transitioned.add(c);
+  // (ease.css's list has zero weight, so a class with a transition of its own that leaves colour out, or `transition: none`, is not covered by it; Reduce Motion's own rules do not count)
+  const COLOUR = /color|background|opacity|shadow|fill|stroke|all/;
+  const bare = (one: string): string => one.replace(/:hover|\.on\b|\.open\b|\[(aria|data)-[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();   // (a rule's own element, its state left out: `.cap > span.on` is `.cap > span`, which eases)
+  const transitioned = new Set<string>(), blocked = new Set<string>(), eased = new Set<string>();
+  for (const r of rules) for (const d of r.decls) {
+    if (d.prop !== 'transition' || r.ctx.includes('prefers-reduced-motion')) continue;
+    const ok = !/^none\b/.test(d.value) && COLOUR.test(d.value);
+    for (const one of splitSel(r.sel)) { if (ok) eased.add(bare(one)); for (const c of givenBy(one)) (ok ? transitioned : blocked).add(c); }
+  }
+  for (const c of listed) if (!blocked.has(c)) transitioned.add(c);
   const hits = new Set<string>();
   for (const r of rules) {
     const changes = r.decls.filter((d) => /^(color|background(-color)?|opacity|box-shadow|fill|stroke|border-color)$/.test(d.prop));
@@ -63,7 +85,7 @@ test('(c) a 3D-owned state rule that changes colour, fill, opacity or shadow is 
     for (const one of splitSel(r.sel)) {
       if (!/:hover|\[aria-(pressed|expanded|selected|checked)|\.on\b|\.open\b|\[data-(on|open|state|active)/.test(one)) continue;
       const cls = classesOf(subjectOf(one));
-      if (!cls.length || cls.some((c) => transitioned.has(c))) continue;
+      if (!cls.length || cls.some((c) => transitioned.has(c)) || eased.has(bare(one))) continue;
       hits.add(`${r.file} | ${one.replace(/\s+/g, ' ').slice(0, 110)}`);
     }
   }
