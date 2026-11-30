@@ -9,7 +9,8 @@ import { LOOK_IDS } from '../src/looks/looks.ts';
 import { SHADOW, SHADOW_MIN_DL, SHADOW_PX, SHADOW_FEATHER, SHADOW_DEPTH, SHADOW_DEPTH_MAP, MAP_DEPTH_STEP, celTubeBase, isDarkLook, shadowFeather, shadowEndK, shadowEndLen } from '../src/scene/vessels/cel-ink.ts';
 import { NETWORK, MAPPED } from '../src/scene/vessels/network.ts';
 import { neighboursAt, shadowEndsOf } from '../src/scene/vessels/shadow.ts';
-import { mapDepthOf, mapDepthOfTube, mapOrder } from '../src/scene/circuit/map-depth.ts';
+import { mapDepthOf, mapDepthOfTube, mapOrder, crossesOnMap } from '../src/scene/circuit/map-depth.ts';
+import { COURSES } from '../src/scene/circuit/course.ts';
 import { TIER_Z, x2d, y2d, UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
 import { TUBE_DEPTH_SHARE, VESSEL_FS, VESSEL_VS } from '../src/scene/vessels/shaders.ts';
 
@@ -120,8 +121,14 @@ test('every crossing has the front vessel\'s hull in front of the one behind, an
 test('the Circuit\'s lines each stand at a depth of their own, in the body\'s tier order, the thinner over the thicker of one tier, and the whole stack is shallower than the map\'s parallax allows', () => {
   const ids = MAPPED.map((v) => v.id), depths = ids.map(mapDepthOf);
   assert.equal(new Set(depths).size, ids.length, 'no two lines tie');
+  const cross = (a: string, b: string): boolean => (!COURSES.get(a) || !COURSES.get(b) ? true : crossesOnMap(a, b));
+  const landsIn = (host: { id: string; from: string; to: string }, v: { id: string; kind: string; from: string; to: string }): boolean =>
+    (v.kind === 'collateral' || v.kind === 'shunt') && [v.from, v.to].some((n) => host.from === n || host.to === n);
   for (let i = 0; i < MAPPED.length; i++) for (let j = 0; j < MAPPED.length; j++) {
     const a = MAPPED[i]!, b = MAPPED[j]!;
+    // (the over and under is for lines that CROSS on the map; a collateral or shunt that lands in a vessel stands in front of it instead, circuit/map-depth.ts, so its fill covers the host's wall line at the mouth)
+    if (landsIn(b, a) || landsIn(a, b)) continue;
+    if (!cross(a.id, b.id)) continue;
     if (TIER_Z[a.tier] > TIER_Z[b.tier]) assert.ok(mapDepthOf(a.id) > mapDepthOf(b.id), `${a.id} is in front of ${b.id}`);
     else if (TIER_Z[a.tier] === TIER_Z[b.tier] && a.radius < b.radius) assert.ok(mapDepthOf(a.id) > mapDepthOf(b.id), `${a.id} is thinner than ${b.id} and over it`);
   }
