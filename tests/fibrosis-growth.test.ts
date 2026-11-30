@@ -10,7 +10,7 @@ import { collagenInput, paintCollagenWorld, septaBands } from '../src/scene/lobu
 import { collagenTau } from '../src/scene/lobule/collagen-tau.ts';
 import { tractReveal } from './helpers/tract-front.ts';
 import { tractFrontPx } from '../src/scene/lobule/collagen-edge.ts';
-import { GROW_H, GROW_RATE, NEVER, TAU_LO, TAU_SPAN, easeGrow, front, growGoal, septaStrength } from '../src/scene/lobule/growth.ts';
+import { septaGrowth, GROW_H, GROW_RATE, NEVER, TAU_LO, TAU_SPAN, easeGrow, front, growGoal, septaStrength } from '../src/scene/lobule/growth.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
 import { useTokens, bandGeomInto } from '../src/scene/lobule/from2d/lobule-paint.generated.js';
 import { sinRadius, DISC_R } from '../src/scene/lobule/widths.ts';
@@ -158,7 +158,7 @@ test('no repaint: easing the model from healthy to cirrhosis 100 % and fibrosis,
 });
 
 test('the growth goals come from the lobule\'s own values with the painter\'s onsets', () => {
-  assert.deepEqual(growGoal({ septU: 0.5, fibPre: 0.03, fibPost: 0.05 }), [0.5, 0, 0]);
+  assert.deepEqual(growGoal({ septU: 0.5, fibPre: 0.03, fibPost: 0.05 }), [septaGrowth(0.5), 0, 0]);
   const g = growGoal({ septU: 1, fibPre: 1, fibPost: 1 });
   assert.deepEqual(g.map((v) => Math.round(v * 1000) / 1000), [1, 0.35, 0.3], 'Plan 31: at full cirrhosis the tracts and the vein yield to the septa');
   assert.deepEqual(growGoal({ septU: 0, fibPre: 1, fibPost: 1 }), [0, 1, 1], 'and with no cirrhosis (schisto, SOS) nothing changes');

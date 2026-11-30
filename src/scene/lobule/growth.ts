@@ -29,11 +29,35 @@ export const septaStrength = (pS: number): number => 0.75 + 0.25 * pS;
 /** Plan 31: in cirrhosis the bridging septa lead, so the portal tracts and the vein's cuff and ring yield as the septa grow (tract area to about 43 %, the vein to a thin collar). The share of each channel drawn at septa growth 1. */
 export const TRACT_YIELD = 0.65, CV_YIELD = 0.7;
 
-/** The three channels' growth goals, from the lobule's fibrosis values: the septa by cirrhosis, the portal tracts and the vein by 2D's scarGrowth (with the painter's own onsets, 0.03 and 0.05). */
+/** How much of its final collagen AREA each channel shows at growth p = 0, 0.05 .. 1 (measured on the painter's node twin, 30 Nov 2026: tests/fibrosis-staging.test.ts
+ *  re-measures it; the tracts' tail is kept strictly rising, so a whole stage is a whole growth). The tracts' bundles reach their painted extent by p 0.65 and the
+ *  septa's bands
+ *  follow an S curve, so a growth that is linear in the slider is NOT linear on screen: the staging maps below put the area, not the growth, on the slider. */
+export const TRACT_AREA: readonly number[] = [0, 0.12, 0.40, 0.55, 0.61, 0.69, 0.76, 0.83, 0.88, 0.93, 0.96, 0.98, 0.99, 0.993, 0.995, 0.997, 0.998, 0.999, 0.9995, 0.9998, 1];
+export const SEPTA_AREA: readonly number[] = [0, 0.02, 0.10, 0.20, 0.31, 0.47, 0.60, 0.67, 0.71, 0.76, 0.81, 0.84, 0.86, 0.87, 0.90, 0.92, 0.95, 0.96, 0.97, 0.99, 1];
+/** The share of a channel's final area shown at growth p (linear between the measured points). */
+export function areaAt(T: readonly number[], p: number): number {
+  const x = clamp(p, 0, 1) * (T.length - 1), k = Math.min(T.length - 2, Math.floor(x));
+  return T[k]! + (T[k + 1]! - T[k]!) * (x - k);
+}
+/** The growth that shows area share `a` of a channel's final area (the inverse of areaAt). */
+export function growthForArea(T: readonly number[], a: number): number {
+  if (a <= 0) return 0;
+  for (let k = 1; k < T.length; k++) if (a <= T[k]!) return (k - 1 + (a - T[k - 1]!) / (T[k]! - T[k - 1]! || 1)) / (T.length - 1);
+  return 1;
+}
+/** Cirrhosis's septa (owner, 30 Nov: "bridging fibrosis, that's F3, shows up at 20%"): the septa's area follows the cirrhosis slider as (c / 0.85) ^ 1.5, whole at the
+ *  decompensated tick, a strand at 10 %, about a third at the compensated tick (0.4).
+ *  It reads septU, which is (c / 0.85) ^ 0.7, so the exponent on septU is 1.5 / 0.7. The cells' nodular layout keeps reading septU itself (the presets stay nodular). */
+export const SEPTA_AREA_EXP = 1.5 / 0.7;
+export const septaGrowth = (septU: number): number => growthForArea(SEPTA_AREA, clamp(septU, 0, 1) ** SEPTA_AREA_EXP);
+
+/** The three channels' growth goals, from the lobule's fibrosis values: the septa by cirrhosis (area linear in c ^ 1.5), the portal tracts by the stage whose area is
+ *  linear in the slider, and the vein by 2D's scarGrowth (with the painter's own onsets, 0.03 and 0.05). */
 export function growGoal(s: { septU: number; fibPre: number; fibPost: number }): [number, number, number] {
   const g = (x: number) => clamp(x, 0, 1) ** 1.1;
-  const pS = clamp(s.septU, 0, 1);   // (the yield rides the same eased growth: with septU 0, schistosomiasis, NCPH, SOS and Budd-Chiari, nothing changes)
-  return [pS, s.fibPre > 0.03 ? g(s.fibPre) * (1 - TRACT_YIELD * pS) : 0, s.fibPost > 0.05 ? g(s.fibPost) * (1 - CV_YIELD * pS) : 0];
+  const pS = septaGrowth(s.septU);   // (the yield rides the same eased growth: with septU 0, schistosomiasis, NCPH, SOS and Budd-Chiari, nothing changes)
+  return [pS, s.fibPre > 0.03 ? growthForArea(TRACT_AREA, clamp(s.fibPre, 0, 1)) * (1 - TRACT_YIELD * pS) : 0, s.fibPost > 0.05 ? g(s.fibPost) * (1 - CV_YIELD * pS) : 0];
 }
 
 /** One step of a channel's growth towards its goal, dt seconds: it closes on the goal with time constant GROW_TAU, at most GROW_RATE a second (so a drag is followed live and a jump is an ease, not a pop). */
