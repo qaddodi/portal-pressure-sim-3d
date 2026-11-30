@@ -12,7 +12,8 @@ Built in `src/scene/sinusoid/hepatocyte-look.ts` (colours, grain, wobble), `micr
 ## Traits
 - Cytoplasm: the Lobule's V1 granules at half strength (strength 0.055), mid-lobule colour (dark: palette A, OKLab L 0.40 zone 3 to 0.47 zone 1, halfway; light: V1), no zone gradient along the stretch, no lipofuscin.
 - Membrane: a thin line in a deeper tone of the cell's own colour (-0.27 L dark, -0.31 light), not black ink.
-- Nucleus (N5): a calm mauve ball, nearly round with a slight wobble that differs per cell (radii within 7 %, long axis turned per cell), one nucleolus, no speckle. Its ring is the scene's one near-black ink rule (`inkOf`).
+- Nucleus (N5): a calm mauve ball, nearly round with a slight wobble that differs per cell (radii within 7 %, long axis turned per cell), one nucleolus, no speckle.
+- The nucleolus (0.17 of the nucleus radius, 0.3 off its middle) sits on the nucleus dome: it was 0.08 below the dome, hidden, before (30 Nov: "nucleoli in sinusoid hepatocytes??"). Its ring is the scene's one near-black ink rule (`inkOf`).
 - Unchanged: microvilli (still the palette's cell colour and line), space of Disse, lining, pores, canaliculi, Kupffer and stellate cells, lumen, layout, collagen and basement membrane.
 
 ## Differences from the pictures

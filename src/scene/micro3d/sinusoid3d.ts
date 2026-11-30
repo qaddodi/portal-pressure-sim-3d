@@ -88,6 +88,12 @@ const PACE = 1.35, HAZE_K = 0.45;
 export const VILLUS_R = 0.13, VILLUS_ROOT = 0.4;
 /** How far a hepatocyte's nucleus stands over the cell's top (µm): its outline at a depth of its own, never fighting the cell's face. */
 export const NUC_LIFT = 0.12;
+/** The nucleus's dome height (its z radius, in `put`) and the nucleolus: its place off the nucleus's middle and its size, as shares of the nucleus's radius,
+ *  and its own height (Mohammad 30 Nov: "nucleoli in sinusoid hepatocytes??"). */
+export const NUC_DOME = 0.42;
+export const NUCLEOLUS = { off: 0.3, r: 0.17, rz: 0.12 } as const;
+/** The nucleolus's centre height: on the nucleus's dome where it sits, so its top stands clear of the surface (it was 0.08 below it at z 0.32, and the dome hid it). */
+export const nucleolusZ = (): number => Z.cell + NUC_LIFT + NUC_DOME * Math.sqrt(1 - NUCLEOLUS.off * NUCLEOLUS.off) - 0.04;
 /** The cells' slow life: how far a Kupffer arm's tip swings and a microvillus waves (radians). */
 export const KUP_SWAY = 0.16, VILLUS_SWAY = 0.09;
 /** The Kupffer cell: its size against 2D's, and how solid it is (the stream behind shows through). */
@@ -606,10 +612,10 @@ export class Sinusoid3D {
           const put = (x: number, r: number) => {
             const yd = s * (face(x) + v);
             const wb = nucleusWobble(j, sd);
-            ellipsoid(nuc, x, Y(yd), Z.cell + NUC_LIFT, r * wb.rx, r * wb.ry, 0.42, wb.turn, undefined, far ? 14 : 28, far ? 6 : 10, true, true);   // (its rim a hair over the cell's top, so its line never shares the cell's depth)
+            ellipsoid(nuc, x, Y(yd), Z.cell + NUC_LIFT, r * wb.rx, r * wb.ry, NUC_DOME, wb.turn, undefined, far ? 14 : 28, far ? 6 : 10, true, true);   // (its rim a hair over the cell's top, so its line never shares the cell's depth)
             if (far) return;
             const a = 1.7 + 2.2 * ((j * 7 + sd) % 5) / 5;
-            ellipsoid(nol, x + r * 0.3 * Math.cos(a), Y(yd) + r * 0.3 * Math.sin(a), Z.cell + 0.32, r * 0.13, r * 0.13, 0.12, 0, undefined, 12, 6);
+            ellipsoid(nol, x + r * NUCLEOLUS.off * Math.cos(a), Y(yd) + r * NUCLEOLUS.off * Math.sin(a), nucleolusZ(), r * NUCLEOLUS.r, r * NUCLEOLUS.r, NUCLEOLUS.rz, 0, undefined, 12, 6);
           };
           if (c.bi) { const dx = (c.x1 - c.x0) * 0.17; put(xn - dx, c.nr * 0.8); put(xn + dx, c.nr * 0.8); } else put(xn, c.nr);
           // the canaliculus between this cell and the one before it: a small round lumen in the cleft at the middle of the plate, seen in cross-section as a circle (Mohammad 20 Nov 2026:
