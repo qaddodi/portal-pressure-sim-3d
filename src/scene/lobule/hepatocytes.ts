@@ -59,6 +59,8 @@ interface Wall { pts: [number, number][]; rad: number[]; swellR: number[]; share
  * Where the 3D lobule draws a disc (central vein, tract mouths): the middle sample of its 40-sample course (lobule3d mouths).
  * The first sample is 0.03 lobule radii (about 26 px) to one side; using it left the cells' hole off the drawn vein (30 Nov).
  */
+/** The central vein's narrowest radius as a share of its rest radius (view.ts cvRadiusNow: x (1 - 0.3 fibPost)). */
+export const CV_NARROWEST = 0.7;
 export const discCentre = (c: { pts: ArrayLike<number>[] }): [number, number] => {
   const p = c.pts[Math.floor(c.pts.length / 2)]!;
   return [p[0]!, p[1]!];
@@ -89,7 +91,9 @@ function* lobuleWallSteps(net: LobuleNet, box: { walls?: Wall[] }): Generator<vo
     else if (c.kind === 'pv' || c.kind === 'ha' || c.kind === 'bd' || c.kind === 'lv' || c.kind === 'cv') {
       const r = c.kind === 'ha' ? DISC_R.ha * HA_K : c.kind === 'bd' ? DISC_R.bd * BD_K : DISC_R[c.kind];
       const m = discCentre(c);
-      out.push({ pts: [toPx(m[0], m[1])], rad: [r * RPX], swellR: [0], share: [0] });
+      // (the central vein's baked wall is its narrowest live radius: fibrosis narrows it by up to 30%, and the shader's uCv hole, never smaller than that, holds the live radius,
+      //  so a narrowed vein is not ringed by bare floor out to its rest radius)
+      out.push({ pts: [toPx(m[0], m[1])], rad: [(c.kind === 'cv' ? r * CV_NARROWEST : r) * RPX], swellR: [0], share: [0] });
     }
   }
   yield;
