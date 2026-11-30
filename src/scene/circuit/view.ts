@@ -28,8 +28,9 @@ class Glide {
 
 export interface CircuitVesselHandle {
   id: string;
-  /** the vessel's `len` uniform and `circRow` uniform */
-  len: { value: number };
+  /** hands the vessel the map course's length and the change's share: the vessel owns its `len` uniform (vessels/vessel-object.ts writeLen), the body's length from its shape and this */
+  setCourseLen(lenC: number, t: number): void;
+  /** the vessel's `circRow` uniform */
   circRow: { value: number };
 }
 
@@ -56,7 +57,11 @@ export class CircuitView {
   }
 
   /** The vessels' uniforms the view writes (the scene hands them over as it builds them). */
-  attach(h: CircuitVesselHandle): void { this.handles.push(h); }
+  attach(h: CircuitVesselHandle): void {
+    this.handles.push(h);
+    const g = COURSES.get(h.id);
+    if (g) h.setCourseLen(g.lenC, this.change.value);   // (a vessel built after the view's last write is told now: the key below would not tell it)
+  }
 
   /** The change's eased share and the turn's. */
   get t(): number { return this.change.value; }
@@ -118,7 +123,7 @@ export class CircuitView {
       }
       h.circRow.value = on ? row : -1;
       // the flow marks keep their pitch in scene units: the vessel's length is its body course's, then the map course's
-      h.len.value = g.lenA + (g.lenC - g.lenA) * t;
+      h.setCourseLen(g.lenC, t);
     }
     if (wrote) this.shared.circTrack.value.needsUpdate = true;
     this.trackOn = wrote;

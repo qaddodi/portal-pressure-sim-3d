@@ -215,7 +215,24 @@ export class VesselObject extends CelObject {
     }
     geo.computeBoundingSphere();
     this.lerpPlan = null;   // (the arrays were written whole: a blend writes everything again first)
-    this.toon.uniforms.len!.value = len;
+    this.writeLen(len);
+  }
+
+  /** The `len` uniform has ONE writer, writeLen: the body course's length (a reshape or a blend of the shape sets it) eased toward the map course's by the Circuit's change.
+   *  Two writers (the Circuit view, the shape) used to overwrite one another, and a collateral or shunt reshaped after the Circuit was up had its flow marks and round ends
+   *  laid over its body length (2 to 24 times shorter than its map course): its chevrons stretched with the vessel. */
+  private bodyLen = NaN;
+  private mapLen = NaN;
+  private mapShare = 0;
+  private writeLen(body: number): void {
+    this.bodyLen = body;
+    this.toon.uniforms.len!.value = Number.isFinite(this.mapLen) ? body + (this.mapLen - body) * this.mapShare : body;
+  }
+  /** The Circuit's say in the length: the map course's length `lenC` and the change's share `t` (0 the body, 1 the map). The body's length is the one the shape last set. */
+  setCourseLen(lenC: number, t: number): void {
+    this.mapLen = lenC; this.mapShare = t;
+    if (!Number.isFinite(this.bodyLen)) this.bodyLen = this.toon.uniforms.len!.value as number;
+    this.writeLen(this.bodyLen);
   }
 
   /**
@@ -301,7 +318,7 @@ export class VesselObject extends CelObject {
       dst.needsUpdate = true;
     }
     this.lerpFull = false;
-    this.toon.uniforms.len!.value = a.length + (b.length - a.length) * t;
+    this.writeLen(a.length + (b.length - a.length) * t);
   }
 
   /** Smooth joins: the lens colour runs through the ramp along the vessel (shaders.ts `lensOf`). */
