@@ -133,8 +133,6 @@
   "ui/styles/app-08-cards.css | .instrument-workspace .dock-pane[data-pane=\"endoscopy\"] > .instrument-view:not(.wall-view) .endo-more",
   "ui/styles/app-08-cards.css | .instrument-workspace .dock-pane[data-pane=\"endoscopy\"] > .instrument-view:not(.wall-view) .endo-pos",
   "ui/styles/app-08-cards.css | .instrument-workspace .dock-pane[data-pane=\"endoscopy\"] > .instrument-view:not(.wall-view) .endo-read > div::a",
-  "ui/styles/app-08-cards.css | .instrument-workspace .dock-pane[data-pane=\"endoscopy\"]:not([data-sub=\"wall\"]) > .wall-view",
-  "ui/styles/app-08-cards.css | .instrument-workspace .dock-pane[data-pane=\"endoscopy\"][data-sub=\"wall\"] > .instrument-view:not(.wall-view)",
   "ui/styles/app-08-cards.css | .readouts:not(.all) .ro-group[data-group=\"flow\"]",
   "ui/styles/app-08-cards.css | .readouts:not(.lob) .ro-group[data-group=\"lobule\"]",
   "ui/styles/app-08-cards.css | .topbar .scenario-v:not([data-form]) .sn-l",
