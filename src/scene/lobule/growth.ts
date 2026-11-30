@@ -33,9 +33,9 @@ export const TRACT_YIELD = 0.65, CV_YIELD = 0.7;
  *  staging.test.ts re-measures it; the flat ends are kept strictly rising, so a whole stage is a whole growth).
   *  The strands are launched one after another, so a channel's area follows an S curve of the growth and is nothing for the first few percent: the staging maps below put the AREA, not
   *  the growth, on the slider. */
-export const TRACT_AREA: readonly number[] = [0, 0.0001, 0.002, 0.028, 0.118, 0.243, 0.351, 0.475, 0.622, 0.757, 0.865, 0.941, 0.980, 0.993, 0.998, 0.9993, 0.9996, 0.9998, 0.9999, 0.99995, 1];
+export const TRACT_AREA: readonly number[] = [0, 0.0001, 0.001, 0.016, 0.065, 0.138, 0.220, 0.306, 0.411, 0.533, 0.650, 0.772, 0.883, 0.957, 0.989, 0.999, 0.9999, 0.99995, 0.99999, 0.999995, 1];
 export const SEPTA_AREA: readonly number[] = [0, 0.0001, 0.0002, 0.006, 0.040, 0.133, 0.285, 0.455, 0.599, 0.706, 0.780, 0.827, 0.857, 0.885, 0.912, 0.933, 0.949, 0.962, 0.975, 0.987, 1];
-export const VEIN_AREA: readonly number[] = [0, 0.0001, 0.0002, 0.0003, 0.006, 0.039, 0.127, 0.259, 0.403, 0.540, 0.656, 0.763, 0.855, 0.912, 0.941, 0.958, 0.969, 0.978, 0.986, 0.994, 1];
+export const VEIN_AREA: readonly number[] = [0, 0.0001, 0.0002, 0.0003, 0.001, 0.015, 0.069, 0.159, 0.268, 0.394, 0.513, 0.624, 0.740, 0.842, 0.913, 0.952, 0.969, 0.978, 0.986, 0.994, 1];
 /** The share of a channel's final area shown at growth p (linear between the measured points). */
 export function areaAt(T: readonly number[], p: number): number {
   const x = clamp(p, 0, 1) * (T.length - 1), k = Math.min(T.length - 2, Math.floor(x));
