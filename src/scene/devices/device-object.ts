@@ -8,6 +8,7 @@ import { PALETTES, type LookId, type Palette } from '../palette.ts';
 import { LOOKS } from '../../looks/looks.ts';
 import { DEVICE_TOKENS, type DeviceTokens } from '../procedures/copied/device-tokens.copied.ts';
 import { resolveEdge, type EdgeRule } from './edges.ts';
+import { DEPTH_PUSH_GLSL } from './depth-push.ts';
 import { ContactShadow, TAIL_GLSL } from './contact-shadow.ts';
 import { clock, type Clock } from '../../clock/frame.ts';
 import { Ease } from '../../clock/ease.ts';
@@ -44,7 +45,7 @@ export function withAlpha(src: string, from: string, to: string): string {
 
 /** `fat`: device px the part grows by on each side (FAT_PX when left out; negative shrinks the fill, so an outline can sit half inside it as 2D's strokes do). */
 /** `shadow`: the tube's radius (scene units) when the part casts a soft contact shadow (devices/contact-shadow.ts); left out, none. */
-export interface DeviceOptions { bands?: 2 | 3; spec?: 0 | 1; px?: number; order?: number; tubeTones?: boolean; fat?: number; shadow?: number }
+export interface DeviceOptions { bands?: 2 | 3; spec?: 0 | 1; px?: number; order?: number; tubeTones?: boolean; fat?: number; shadow?: number; depthTested?: boolean }
 
 /** How long a device part takes to come or go, and a part's colour to change (the scale's D_SMALL, 240 ms): an instrument never appears or vanishes in one frame. */
 export const DEVICE_FADE_MS = D_SMALL;
@@ -75,6 +76,8 @@ export class DeviceObject extends CelObject {
   private edgeRule: EdgeRule;
   /** The soft shadow the part casts on what is beneath it (tubes only; null on a part that casts none). */
   readonly shadow: ContactShadow | null;
+  /** How far a depth-tested part's depth is moved toward the camera (scene units); null on a part that is never depth tested. */
+  private depthPush: { value: number } | null = null;
 
   constructor(geometry: BufferGeometry, deviceTone: DeviceTone, shared: CelShared, o: DeviceOptions = {}, edge: EdgeRule = 'ink') {
     super(geometry, { tone: 'cath', bands: o.bands ?? 2, spec: o.spec ?? 1, px: o.px ?? 0.9, tubeTones: o.tubeTones ?? geometry.userData.ringTube === true }, shared);
@@ -136,13 +139,29 @@ export class DeviceObject extends CelObject {
     // were drawn over the devices, which has no depth test to stand in front of them, so a catheter looked washed out or behind the vein it runs in.
     this.toon.transparent = this.ink.transparent = true;
     for (const m of [this.toon, this.ink]) { m.depthTest = false; m.depthWrite = false; m.needsUpdate = true; }
+    // DEPTH-TESTED parts (the TIPS and DIPS stent, 30 Nov: "it feels like it is ALWAYS ON TOP of other blood vessels"): they hide behind any vessel nearer
+    // the camera. They lie INSIDE their own vessel's opaque tube, whose front wall
+    // is nearer than they are, so their depth alone is moved toward the camera by `depthPush` (scene units, set from the stent's radius): clear of its own
+    // tube and of the tubes it joins at its ends, still behind a vessel that crosses in front.
+    // Only the depth moves (clip z), never the picture's x and y. No depth is written, so the parts still draw over each other in their order.
+    if (o.depthTested) {
+      this.depthPush = { value: 0 };
+      this.toon.uniforms.depthPush = this.ink.uniforms.depthPush = this.depthPush;
+      this.toon.vertexShader = 'uniform float depthPush;\n' + withAlpha(this.toon.vertexShader, '  gl_Position = gp;', '  gl_Position = gp;\n' + DEPTH_PUSH_GLSL('mv.xyz'));
+      this.ink.vertexShader = 'uniform float depthPush;\n' + withAlpha(this.ink.vertexShader, '  gl_Position = c;', '  gl_Position = c;\n' + DEPTH_PUSH_GLSL('(modelViewMatrix * vec4(p, 1.0)).xyz'));
+      for (const m of [this.toon, this.ink]) m.depthTest = true;
+    }
     // (A device draws with no depth test, so its draw order IS its picture: the ink (the back faces, grown a hairline) first and the fill over it. Left at one shared order, three sorts equal ones by material, the fill's
     //  made first, so the ink hull was drawn last and covered the whole device in its dark outline colour: a near-black catheter, probe and scope on a dark ground. Two orders a device: ink 2n, fill 2n + 1.)
     this.group.traverse((c) => { c.renderOrder = DEVICE_RENDER_ORDER + 2 * (o.order ?? 0) + (c === this.toonMesh ? 1 : 0); c.frustumCulled = false; });
     // the contact shadow: this tube once more, under every device (one order below the first), sharing the tail fade, hole, reveal and dissolve
-    this.shadow = o.shadow && o.shadow > 0 ? new ContactShadow(geometry, shared, o.shadow, DEVICE_RENDER_ORDER - 1, { tailFade: this.toon.uniforms.tailFade!, holeU: this.toon.uniforms.holeU!, reveal: this.toon.uniforms.reveal!, fade: this.toon.uniforms.fade! }) : null;
+    this.shadow = o.shadow && o.shadow > 0 ? new ContactShadow(geometry, shared, o.shadow, DEVICE_RENDER_ORDER - 1, { tailFade: this.toon.uniforms.tailFade!, holeU: this.toon.uniforms.holeU!, reveal: this.toon.uniforms.reveal!, fade: this.toon.uniforms.fade!,
+      ...(this.depthPush ? { depthPush: this.depthPush } : {}) }) : null;
     if (this.shadow) this.group.add(this.shadow.mesh);
   }
+
+  /** How far this part's depth moves toward the camera (scene units); only a part made with `depthTested`. */
+  setDepthPush(v: number): void { if (this.depthPush) this.depthPush.value = v; }
 
   /** The tube's radius (scene units) the shadow is cut to, when it changes (a stent's graft is rebuilt at the vein's width). */
   setShadowRadius(r: number): void { this.shadow?.setRadius(r); }

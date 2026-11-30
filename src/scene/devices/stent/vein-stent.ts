@@ -8,6 +8,7 @@ import { NETWORK_BY_ID, radiusOf, widthPx } from '../../vessels/network.ts';
 import { UNITS_PER_SCENE } from '../../frame2d.ts';
 import { DeviceObject } from '../device-object.ts';
 import { WIRE_SIDES, mergeTubes } from '../tube-rings.ts';
+import { stentDepthPush } from './stent-device.ts';
 import { vesselFit, type VesselFit } from './fit.ts';
 import { buildStent, WIRE_MAX_R, type StentSpec } from './stent-build.ts';
 import { STENT_DEPLOY_MS, STENT_RETRACT_MS, stentDeploy } from './stent-deploy.ts';
@@ -42,7 +43,7 @@ export class VeinStent {
     this.fitOf = vesselFit(id);
     this.curve = new CatmullRomCurve3(this.fitOf.pts.map((p) => new Vector3(...p)), false, 'centripetal');   // (the vein's own drawn course: its depth)
     this.L = this.curve.getLength();
-    this.wires = new DeviceObject(mergeTubes([], WIRE_RADIAL), 'stentWire', shared, { px: 0.7, order: 3 }, 'ink');
+    this.wires = new DeviceObject(mergeTubes([], WIRE_RADIAL), 'stentWire', shared, { px: 0.7, order: 3, depthTested: true }, 'ink');
     this.objects = [this.wires];
     this.wires.park(); this.group.add(this.wires.group);
   }
@@ -83,6 +84,7 @@ export class VeinStent {
   }
 
   private build(d: number): void {
+    this.wires.setDepthPush(stentDepthPush(this.specFor(d).R));
     this.key = d.toFixed(2);
     const p = buildStent(this.specFor(d));
     const g = mergeTubes(p.wires.map((w) => w.map((r) => ({ ...r, r: Math.min(p.wireR, WIRE_MAX_R) }))), WIRE_RADIAL);
