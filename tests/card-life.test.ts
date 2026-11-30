@@ -47,5 +47,5 @@ test('the audit reads every frame and reports what the reader found', () => {
   const app = readFileSync('src/ui/debug/audit/app.ts', 'utf8');
   assert.match(app, /lifeFindings\(life\)/);
   assert.match(app, /clearLife\(life\)/);
-  assert.match(app, /cancelAnimationFrame\(lifeRaf\)/);
+  assert.match(app, /readLife\(\); \}, sampleRealMs/, 'read on the audit\'s own sampling timer, never a frame callback of its own');
 });

@@ -18,6 +18,7 @@ import { scanPage } from './scan.ts';
 import { srOnlyMemo } from '../sr-only.ts';
 import { startLedger } from './ledger.ts';
 import { grewFindings, clearGrew } from '../../cards/box-lock.ts';
+import { readBox } from '../../layout-snap.ts';
 import { newLife, stepLife, clearLife, lifeFindings, type CardRead } from '../../cards/card-life.ts';
 import type { Step, Reads } from './run.ts';
 import type { Box, LayoutRead } from './judge.ts';
@@ -252,7 +253,7 @@ export function readLayout(doc: Document = document, win: Window = window): Layo
 export function startTaps(win: Window = window, speed = 1): Tap {
   const rec = createRecorder(domSources(win.document, win), { seconds: 120 });
   // (at speed N the page's clock runs N times faster, so the sampler ticks N times as often and its rows stay 33 ms of page time; the CSS animations are played N times faster here)
-  const timer = clock.every(() => { speedAnimations(win.document, speed); rec.sample(clock.now()); }, sampleRealMs(SAMPLE_MS, speed));
+  const timer = clock.every(() => { speedAnimations(win.document, speed); rec.sample(clock.now()); readLife(); }, sampleRealMs(SAMPLE_MS, speed));
   let gaps: number[] = [], stalls: { t: number; ms: number }[] = [], skin0 = 0, markAt = 0, sys0: Record<string, number> = {};
   // (`f.dt` is page time: at speed N the real gap is dt / N, which is what the frame rate is judged on)
   const off = clock.on('tags', (f) => { if (f.dt > 0) { gaps.push(f.dt / speed); if (f.dt > 50) stalls.push({ t: f.time - markAt, ms: f.dt }); } }, 2000);
@@ -266,20 +267,17 @@ export function startTaps(win: Window = window, speed = 1): Tap {
   const onRej = (e: PromiseRejectionEvent) => lines.push({ level: 'promise', text: text([e.reason]), at: stamp() });
   win.addEventListener('error', onErr); win.addEventListener('unhandledrejection', onRej);
   const ledger = startLedger(win.document, win);
-  // every frame, each standing card's drawn height (cards/card-life.ts): a card that is not the height it showed at, on the same screen, is a finding
+  // every sample, each standing card's drawn height (cards/card-life.ts): a card that is not the height it showed at, on the same screen, is a finding
   const life = newLife();
-  let lifeRaf = 0;
   const readLife = () => {
     const vp = `${win.innerWidth}x${win.innerHeight}`;
     const reads: CardRead[] = [];
     win.document.querySelectorAll<HTMLElement>('.dk-card[data-card]').forEach((el) => {
       const pos = el.closest<HTMLElement>('.dk-pos');
-      reads.push({ el, card: el.dataset.card ?? '', slot: pos?.dataset.slot ?? '', phase: el.dataset.phase ?? '', h: el.offsetHeight, vp, tucked: pos?.dataset.tucked === 'true' });
+      reads.push({ el, card: el.dataset.card ?? '', slot: pos?.dataset.slot ?? '', phase: el.dataset.phase ?? '', h: Math.round(readBox(el).height), vp, tucked: pos?.dataset.tucked === 'true' });
     });
     stepLife(life, reads);
-    lifeRaf = win.requestAnimationFrame(readLife);
   };
-  lifeRaf = win.requestAnimationFrame(readLife);
   let mark = 0, markLine = 0, hiddenSince = false;
   const onVis = () => { if (win.document.hidden) hiddenSince = true; };
   win.document.addEventListener('visibilitychange', onVis);
@@ -301,7 +299,7 @@ export function startTaps(win: Window = window, speed = 1): Tap {
         scan: safe(() => scanPage(win.document, win)), anims: led.anims, generic: [...led.findings, ...grewFindings(), ...lifeFindings(life)],
       };
     },
-    stop() { win.cancelAnimationFrame(lifeRaf); clock.cancel(timer); ledger.stop(); off(); cons.error = orig.error; cons.warn = orig.warn; win.removeEventListener('error', onErr); win.removeEventListener('unhandledrejection', onRej); win.document.removeEventListener('visibilitychange', onVis); void mark; },
+    stop() { clock.cancel(timer); ledger.stop(); off(); cons.error = orig.error; cons.warn = orig.warn; win.removeEventListener('error', onErr); win.removeEventListener('unhandledrejection', onRej); win.document.removeEventListener('visibilitychange', onVis); void mark; },
   };
 }
 const safe = <T,>(f: () => T): T | null => { try { return f(); } catch { return null; } };

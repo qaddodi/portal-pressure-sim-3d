@@ -1,4 +1,5 @@
-// What the page itself says about a card's size after it showed: every frame the audit reads each standing card's drawn height, and a card that is not the height it first showed at (same screen size, not tucked)
+// What the page itself says about a card's size after it showed: every frame the audit reads each standing card's drawn height, and a card that is
+// not the height it first showed at (same screen size, not tucked)
 // is a finding. This is the real card in the real page, so it also sees what the box lock cannot: a plan that hands a landed card a new height, a card swapped for another of its slot, a glide.
 // Pure (no page): the audit passes in what it read; tests/card-life.test.ts drives it.
 import type { AuditFinding } from '../debug/audit/judge.ts';
@@ -7,12 +8,12 @@ import type { AuditFinding } from '../debug/audit/judge.ts';
 export interface CardRead { el: unknown; card: string; slot: string; phase: string; h: number; vp: string; tucked: boolean }
 export interface Change { card: string; slot: string; from: number; to: number }
 interface Seen { h: number; vp: string }
-export interface Life { seen: Map<unknown, Seen>; log: Change[]; /** the card each slot showed last (a different element in the same slot, both whole, is a card swapped on screen) */ slots: Map<string, unknown> }
+export interface Life { seen: Map<unknown, Seen>; log: Change[] }
 
 /** A change of a pixel or less is a rounding of the page's measure, not a size change. */
 export const TOLERANCE = 1;
 
-export const newLife = (): Life => ({ seen: new Map(), log: [], slots: new Map() });
+export const newLife = (): Life => ({ seen: new Map(), log: [] });
 
 /** Take one frame's reads. A card is first seen when it is `in` and not tucked; from then on its height may not change while its screen stays the same. */
 export function stepLife(l: Life, reads: readonly CardRead[]): void {

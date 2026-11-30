@@ -39,7 +39,8 @@ const scopeFills = (s: { tool?: unknown } | null | undefined): boolean => (s?.to
 import { copiedOf } from '../../decks/hp/deck.ts';
 import { useStates, ensureStates } from '../../decks/hp/calc.ts';
 import { mergeStates } from '../charts/baked/view.ts';
-import { inputsIn, wordsStateIndex, GIVE_UP_MS } from './inputs-in.ts';
+import { inputsIn, wordsStateIndex } from './inputs-in.ts';
+import { NET_MS, HARD_MS, PANE_MS, SETTLE_MS, giveUpAfter } from './arrival.ts';
 import { tokensOf } from '../text/tokens.ts';
 import { Strip } from '../wallet/Strip.tsx';
 import { lapseCanSkip } from '../deck/lapse-next.ts';
@@ -74,7 +75,7 @@ function useFontsReady(): boolean {
 const liveCard = (slot: string): HTMLElement | null => [...document.querySelectorAll<HTMLElement>(`.dk-pos[data-slot="${slot}"]`)].find((p) => !p.querySelector('.dk-card[data-phase="out"]')) ?? null;
 
 /** How long a card's measured height must stand still before the card is let in (a late row or readout shows up inside this), and the longest the cards wait for it before they come in as they are. */
-export const MAX_REKEYS = 2, SETTLE_MS = 120, GIVE_UP_CARDS_MS = 8000, GIVE_UP_HARD_MS = 30000, PANE_GIVE_UP_MS = 25000;   // (the readiness gate decides when cards come in; the 8 s is only the crash net that keeps a failed piece from hiding the talk for good, the same one the engine's numbers have: inputs-in.ts GIVE_UP_MS)
+export const MAX_REKEYS = 2;   // (the readiness gate decides when cards come in; the 8 s is only the crash net that keeps a failed piece from hiding the talk for good, the same one the engine's numbers have: inputs-in.ts GIVE_UP_MS)
 const ZERO: Rect = { x: 0, y: 0, w: 0, h: 0 };
 interface Snap { /** the deck the card was drawn for: a card that is leaving as the talk changes keeps its own deck as it keeps its own slide (the table of Next bleed 11 was asked for with Next bleed's id and the Outflow slide the card still held) */ deck: Deck; /** the lens whose key is the data card's first row (cardKeyAt, asked with the stop the card came from) */ dkey: string | null; slide: Slide | null; /** the slide whose instrument the data card shows (the slide itself, or the one before it whose card stays) */ dslide: Slide | null; pages: number; at: number; trim: boolean; /** the slide's readings as they stood while the card was the current one: a card that leaves keeps its own numbers ("13 mmHg" on Ascites 12 did not turn into the next slide's as it went) */ readings: Readings }
 
@@ -147,12 +148,12 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // the layer walks its pages once, out of sight (the card is not let in until it is done), takes each page's measured height, and every page is then the tallest: `pageMax` is what the plan is given. The walk is by
   // the card's own measure at that page's signature, so it needs no clock; it is skipped for a card already on screen (a resize) and past the cards' give-up.
   const [surveyMap, setSurveyMap] = useState<Record<string, (number | undefined)[]>>({});
-  const [surveyLate, setSurveyLate] = useState('');
+  const [late, setLate] = useState('');   // (the slide whose cards have waited long enough: arrival.ts)
   const liveWords = useRef('');   // (the words card the layer last let in: its pages are not walked again under the reader's eyes)
   const surveyKey = `${pagesKey}#${pages}`;
   const got = surveyMap[surveyKey];
   const nextPage = nextToMeasure(got, pages);
-  const surveying = nextPage !== undefined && liveWords.current !== wordsBase && surveyLate !== pagesKey;
+  const surveying = nextPage !== undefined && liveWords.current !== wordsBase && late !== pagesKey;
   const pageMax = tallestPage(got, pages);
   const at = surveying ? nextPage! : clampPage(page, pages);
   const ladOn = pair && !!view && !centredKind(view.words);
@@ -254,7 +255,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
 
   // The cards come in together, whole: only when every card of the slide is measured on the page now showing, nothing is still to widen or split,
   // and the fonts are in (a card that came in on its own measure then grew, and the second card showed up after the first). A slow measure never
-  // holds a slide back for good: past GIVE_UP_CARDS_MS the cards come in as they are.
+  // holds a slide back for good: past NET_MS the cards come in as they are.
   const fonts = useFontsReady();
   const growing = ladBusy || fitBusy || wfitBusy || (tooTall && pages < (view ? capOf(view) : 1)) || tightens || surveying;
   // (and its height has stood still for SETTLE_MS: a row or a readout that mounts in the frame after the first measure, from an effect or a second render, has come by then, so the card is let in at the height it keeps)
@@ -263,7 +264,6 @@ export function CardLayer({ deck }: { deck: Deck }) {
   useEffect(() => { if (settleLeft <= 0) return; const t = clock.afterReal(() => setTick((k) => k + 1), settleLeft + 1); return () => clock.cancel(t); }, [settleLeft, heights]);   // eslint-disable-line react-hooks/exhaustive-deps
   // (and every chart in a card is drawn once at its box: `open` is how many are not, so a chart never reaches its size while its card slides in; the 320 ms give-up is the net)
   const measured = needs.length > 0 && needs.every((n) => (n.h > 0 && (n.slot === 'data' || hit(wordsKey)?.sig === sig) && (hit(n.slot === 'words' ? wordsKey : dataKey)?.open ?? 0) === 0 && hit(n.slot === 'words' ? wordsKey : dataKey)?.f !== false && settleLeft <= 0) || (plan.docked && n.slot === 'data'));
-  const [late, setLate] = useState('');
   // each page's height is taken from the card's own measure at that page, once it has stood still (the same readiness the card is let in on)
   useEffect(() => {
     if (!surveying || !wordsHit || wordsHit.sig !== sig || wordsHit.f === false || wordsHit.open !== 0 || settleLeft > 0 || wordsHit.h <= 0) return;
@@ -274,12 +274,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // its words short of their last lines and its instrument past its room (Portal day 3, Carvedilol 5, Mac, 25 Nov).
   // A hard cap keeps a card that never stops changing from hiding the talk. Real time both (tests/card-readiness-real-time.test.ts).
   const progress = [wordsHit?.h, wordsHit?.sig, dataHit?.h, dataHit?.sig, lad, fitK, wfitK, pages, tight, got?.join(',')].join('|');
-  useEffect(() => { const t = clock.afterReal(() => setSurveyLate(pagesKey), GIVE_UP_CARDS_MS); return () => clock.cancel(t); }, [pagesKey, progress]);
-  useEffect(() => { const t = clock.afterReal(() => setLate(pagesKey), GIVE_UP_CARDS_MS); return () => clock.cancel(t); }, [pagesKey, progress]);
-  useEffect(() => {
-    const t = clock.afterReal(() => { setSurveyLate(pagesKey); setLate(pagesKey); }, GIVE_UP_HARD_MS);
-    return () => clock.cancel(t);
-  }, [pagesKey]);
+  useEffect(() => giveUpAfter(setLate, pagesKey, NET_MS), [pagesKey, progress]);
+  useEffect(() => giveUpAfter(setLate, pagesKey, HARD_MS), [pagesKey]);
   // (the instrument's numbers: a card with a chart waits for its slide's step from the second engine, and asks for it again if the first run failed)
   // (the states baked at build time count as in: the cards of a slide opened first by a link or a jump no longer wait for the whole live chain to be worked out, 6 s and more on a phone: Encephalopathy 8, review bbe955e5)
   const liveStates = useStates((st) => st.results[deck.id]);
@@ -294,8 +290,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
     if (numbers) return;
     const c = copiedOf(deck.id);
     if (c) void ensureStates(c);
-    const t = clock.afterReal(() => setGaveUp(numbersKey), GIVE_UP_MS);   // (REAL time: the second engine's work is not scaled by the clock; the audit's 20x clock turned 8 s into 0.4 s and let a card in before its numbers, Ten years 13, capture f23a4c59)
-    return () => clock.cancel(t);
+    const off = giveUpAfter(setGaveUp, numbersKey, NET_MS);   // (REAL time: the second engine's work is not scaled by the clock; the audit's 20x clock turned 8 s into 0.4 s and let a card in before its numbers, Ten years 13, capture f23a4c59)
+    return off;
   }, [numbers, deck.id, numbersKey]);
   // (and the Tests pane the data card's instrument is, when it is one: its code is read in before the card is measured, never after, so the card is let in at the height the pane really has: pane-load.ts)
   const paneKind = view?.data && here?.key.startsWith('tool:') && carried ? (carried.tool as { kind?: unknown } | undefined)?.kind : undefined;
@@ -305,7 +301,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // in when the pane is drawn in it (openCharts counts a placeholder as open), or when the pane's wait is over)
   const paneUsed = paneOf(paneKind) !== null;
   const [paneLate, setPaneLate] = useState('');
-  useEffect(() => { if (!paneUsed) return; const t = clock.afterReal(() => setPaneLate(pagesKey), PANE_GIVE_UP_MS); return () => clock.cancel(t); }, [paneUsed, pagesKey]);
+  useEffect(() => (paneUsed ? giveUpAfter(setPaneLate, pagesKey, PANE_MS) : undefined), [paneUsed, pagesKey]);
   const paneWaits = paneUsed && paneLate !== pagesKey;
   const go = fonts && !growing && (numbers || gaveUp === numbersKey) && (measured || (late === pagesKey && !paneWaits)) && (panesIn || paneLate === pagesKey);
   useEffect(() => { if (go && view) liveWords.current = wordsBase; });
