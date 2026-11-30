@@ -446,7 +446,8 @@ vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
   vec2 dir = vec2(cos(ang), sin(ang)) * rn * 1.2;
   vec2 nv = P - nuc;
   if (two > 0.5) { vec2 a = P - (nuc + dir), b = P - (nuc - dir); nv = dot(a, a) < dot(b, b) ? a : b; }
-  // the nucleus: a calm mauve ball (the nuclear tone halfway to the cytoplasm), lit from the upper left, one dark nucleolus off its middle, a thin outline; no speckle, no pigment flecks (Mohammad 30 Nov: L3 with N5)
+  // the nucleus: a calm mauve ball (the nuclear tone mostly toward the cytoplasm), lit from the upper left,
+  // one dark nucleolus off its middle, a thin outline; no speckle, no pigment flecks (Mohammad 30 Nov: L3 with N5)
   // its outline is a hair off round, a little different in every cell: the 3rd and 5th harmonics of the angle, 2% and 1.2% of the radius, their phases from the cell
   float th = atan(nv.y, nv.x);
   float k = 1.0 + 0.02 * cos(3.0 * th - 6.2832 * hash2(vec2(bi, 3.0), 1.0)) + 0.012 * cos(5.0 * th - 6.2832 * hash2(vec2(bi, 5.0), 2.0));
