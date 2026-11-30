@@ -192,8 +192,10 @@ export function sdAt(sdPx: Float32Array, x: number, y: number): number {
 }
 
 /** A layout: seeds, one Lloyd step, the three nearest seeds of every id texel, and each cell's centroid, widest point, nucleus and size. */
+/** Cell size against the first build (Mohammad 30 Nov, "A 0.8x"): healthy 0.8, cirrhotic 0.88 (any smaller passes the 1,023 seeds the id map holds). 1 brings back the old sizes. */
+export const CELL_SCALE = { healthy: 0.8, cirrhosis: 0.88 };
 function* layoutSteps(sdPx: Float32Array, cir: boolean, out: { layout?: CellLayout }): Generator<void> {
-  const r0 = cir ? 32 : 38, C1 = 136, pts: [number, number][] = [], seedSalt = cir ? 77 : 7;
+  const K = cir ? CELL_SCALE.cirrhosis : CELL_SCALE.healthy, r0 = (cir ? 32 : 38) * K, C1 = 136 * K, pts: [number, number][] = [], seedSalt = cir ? 77 : 7;
   // the plate's half width about a point: the largest distance to a wall within 60 px (a max over a coarse grid of 8 px cells, 8 cells each way)
   const CN = PX / 8, coarse = new Float32Array(CN * CN), hw = new Float32Array(CN * CN);
   for (let j = 0; j < SD_N; j++) { for (let i = 0; i < SD_N; i++) { const c = (j >> 2) * CN + (i >> 2); coarse[c] = Math.max(coarse[c]!, sdPx[j * SD_N + i]!); } if (j % 256 === 255) yield; }
@@ -223,8 +225,11 @@ function* layoutSteps(sdPx: Float32Array, cir: boolean, out: { layout?: CellLayo
     const x = hash(t, 1, seedSalt) * PX, y = hash(t, 2, seedSalt) * PX, s = sdAt(sdPx, x, y);
     if (s < GAP + (cir ? r0 * 0.28 : 4)) continue;
     if (!cir) {
-      const h = hw[((y / 8) | 0) * CN + ((x / 8) | 0)]!, rows = 2 * (h - GAP) < C1 ? 1 : 2, target = rows === 1 ? h : GAP + (h - GAP) * 0.5;
-      if (Math.abs(s - target) > (rows === 1 ? 2.2 : 1.6)) continue;
+      const h = hw[((y / 8) | 0) * CN + ((x / 8) | 0)]!, wd = h - GAP, rows = Math.max(1, Math.round(2 * wd / C1));
+      // (each row's middle lies at (2j+1)/rows of the plate's half width from a wall, mirrored past the middle: one row sits on the middle, two on the quarters)
+      let on = false;
+      for (let j = 0; j < rows; j++) { const d0 = (2 * j + 1) / rows * wd; if (Math.abs(s - (GAP + Math.min(d0, 2 * wd - d0))) <= (rows === 1 ? 2.2 : 1.6)) on = true; }
+      if (!on) continue;
     }
     if (free(x, y, r0, 2)) put(x, y);
   }
@@ -280,7 +285,7 @@ function* layoutSteps(sdPx: Float32Array, cir: boolean, out: { layout?: CellLayo
     const g0 = sdAt(sdPx, s.x + 2, s.y) - sdAt(sdPx, s.x - 2, s.y), g1 = sdAt(sdPx, s.x, s.y + 2) - sdAt(sdPx, s.x, s.y - 2), a = Math.atan2(g1, g0) + Math.PI / 2;
     const bi = c.n > med * 0.7 && hash(j, 5, 3) < (cir ? 0.34 : 0.22);   // a fifth to a quarter of adult hepatocytes have two nuclei; more in regeneration
     const anis = cir ? 0.72 + 0.7 * hash(j, 9, 1) ** 1.6 : 0.93 + 0.14 * hash(j, 9, 1);
-    const rn = c.n < med * 0.3 ? 0 : Math.min(c.inr * 0.5, (cir ? 7.4 : 8.6) * anis * (bi ? 0.84 : 1));   // (slivers at a clip show no nucleus)
+    const rn = c.n < med * 0.3 ? 0 : Math.min(c.inr * 0.5, (cir ? 7.4 : 8.6) * Math.pow(K, 0.6) * anis * (bi ? 0.84 : 1));   // (slivers at a clip show no nucleus)
     const nx = c.n ? c.bx * 0.6 + cx * 0.4 : cx, ny = c.n ? c.by * 0.6 + cy * 0.4 : cy;
     const ang = (((a + Math.PI / 2) % Math.PI) + Math.PI) % Math.PI;
     return { x: s.x, y: s.y, w: s.w, tone: hash(j, 4, 5), bi, nx, ny, cx, cy, rn, Rc: Math.sqrt(area / Math.PI) * 1.15, inr: c.inr, ang, area };
