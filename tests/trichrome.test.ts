@@ -50,3 +50,31 @@ test('the switch: a Layers row, off by default, a layer key a slide may leave to
   assert.equal(layersWant({ lymph: true, zones: false, bile: true, trichrome: true }, {}).trichrome, true);
   assert.equal(layersWant({ lymph: true, zones: false, bile: true, trichrome: false }, {}).trichrome, false);
 });
+
+// ---- the neighbouring lobules, blurred behind the one in focus, wear the same stain (Mohammad, 30 Nov 2026, 9:33 PM ET) ----
+import { fieldKey, paintFieldTile, LOBULE_FIELD_FS } from '../src/scene/lobule/field.ts';
+import { hexOf } from '../src/scene/lobule/lz-colours.ts';
+
+function colourLog(): { ctx: unknown; seen: Set<string> } {
+  const seen = new Set<string>();
+  const grad = () => ({ addColorStop: (_o: number, c: string) => { seen.add(String(c).toUpperCase()); } });
+  const store: Record<string, unknown> = { canvas: { width: 64, height: 64 }, getImageData: (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }) };
+  const ctx = new Proxy(store, {
+    get: (t, p: string) => (p in t ? t[p] : p.startsWith('create') ? grad : () => undefined),
+    set: (t, p: string, v) => { if ((p === 'fillStyle' || p === 'strokeStyle') && typeof v === 'string') seen.add(v.toUpperCase()); t[p] = v; return true; },
+  });
+  return { ctx, seen };
+}
+
+test('the neighbours\' tile is painted in the stain only with the lens on, and has a key of its own', () => {
+  const fs = { su: 0.5, pre: 0.5, post: 0.5, sin: 0.5, cong: 0 };
+  assert.notEqual(fieldKey(fs, 'dark', true), fieldKey(fs, 'dark')); assert.equal(fieldKey(fs, 'dark', false), fieldKey(fs, 'dark'));
+  for (const look of ['dark', 'light'] as const) {
+    const T = triPalette(look === 'dark');
+    const on = colourLog(); paintFieldTile(look, fs, (w, h) => ({ width: w, height: h, getContext: () => on.ctx }) as unknown as HTMLCanvasElement, undefined, true);
+    const off = colourLog(); paintFieldTile(look, fs, (w, h) => ({ width: w, height: h, getContext: () => off.ctx }) as unknown as HTMLCanvasElement);
+    assert.ok(on.seen.has(hexOf(T.cyto1)) && on.seen.has(hexOf(T.loose)), 'its plates pink, its bands pale blue');
+    assert.ok(!off.seen.has(hexOf(T.cyto1)), 'untouched with the lens off');
+  }
+  for (const u of ['uTri', 'uXf', 'tileB']) assert.match(LOBULE_FIELD_FS, new RegExp(`uniform \\w+ ${u};`), u);
+});

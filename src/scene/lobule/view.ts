@@ -149,7 +149,7 @@ export class LobuleView {
   /** Every lens but Pressure (and the neutral one) greys the anatomy's organs; the neighbouring lobules take the same grey (2D: surroundGrade). */
   private greyGoal(): number { return this.lens !== 'pressure' && this.lens !== ('neutral' as LensId) ? 1 : 0; }
   /** The tissue the field should show: the model's targets (painted once per state, not every eased frame). */
-  private wantTissue(): void { this.field.want(this.look, this.fsQ(this.goal)); }
+  private wantTissue(): void { this.field.want(this.look, this.fsQ(this.goal), this.layers.trichrome); }
   /** The node pressures the Change, Congestion and `since` lenses count from (the healthy patient's, a pinned moment's, a slide's). */
   setReference(ref: ArrayLike<number> | null): void { this.ref = ref; this.dirty = true; }
   /** What the vessels' colour is worked out from now (the sinusoid view colours its lumen the same way); null before the first model. */
@@ -177,6 +177,7 @@ export class LobuleView {
     if (this.lyFade !== ly || this.bileFade !== bi || this.zoneFade !== zo) { this.lyFade = step(this.lyFade, ly); this.bileFade = step(this.bileFade, bi); this.zoneFade = step(this.zoneFade, zo); moving = true; }
     if (this.mark.step(dt, this.reduce)) moving = true;
     this.wantTissue();
+    if (this.field.step(dt, this.reduce)) moving = true;
     const gGoal = this.greyGoal();
     if (this.greyK !== gGoal) { const gk = this.reduce ? 1 : dt / GREY_MS; this.greyK = Math.abs(gGoal - this.greyK) <= gk ? gGoal : this.greyK + Math.sign(gGoal - this.greyK) * gk; this.field.setGrey(this.greyK); moving = true; }
     if (this.washOn) { const kk = washProgress(now - this.washAt, this.reduce); if (kk !== this.washK) { this.washK = kk; moving = true; } if (kk < 1) moving = true; }

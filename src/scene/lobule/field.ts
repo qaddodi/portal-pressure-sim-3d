@@ -14,7 +14,8 @@ import { LOBULE_R } from './shots.ts';
 import { PLATE_Z, blankTexture } from './plate.ts';
 import { GROW_H, TAU_LO } from './growth.ts';
 import { PX_PER_R, TRACT_REACH_PX, tractRadiusPx, tractSoftPx } from './collagen-edge.ts';
-import { lookColours, type RGB } from './lz-colours.ts';
+import { hexOf, lookColours, type RGB } from './lz-colours.ts';
+import { triPalette } from './trichrome.ts';
 import type { LookId } from '../../looks/looks.ts';
 
 /** The tile's lobule radius in pixels (2D's FIELD_RS step that a lobule on an iPad's screen uses). */
@@ -53,20 +54,25 @@ export function fieldQuantizer(): (s: { septU: number; fibPre: number; fibPost: 
   const q = (k: keyof FieldState, x: number) => { const v = x || 0, o = last[k]; return o !== undefined && Math.abs(v - o) < 0.09 ? o : (last[k] = Math.round(v * 8) / 8); };
   return (m) => ({ su: q('su', m.septU), pre: q('pre', m.fibPre), post: q('post', m.fibPost), sin: q('sin', m.fibSin), cong: q('cong', m.congU) });
 }
-export const fieldKey = (s: FieldState, look: LookId): string => `${look}|${s.su},${s.pre},${s.post},${s.sin},${s.cong}`;
+export const fieldKey = (s: FieldState, look: LookId, tri = false): string => `${look}|${s.su},${s.pre},${s.post},${s.sin},${s.cong}${tri ? '|t' : ''}`;
+/** How long the neighbours take to take on or lose the Trichrome stain (the lobule's own plates ease over trichrome.ts's; the two tiles crossfade). */
+export const FIELD_STAIN_MS = 600;
 
 /** The tile is painted and then read back (getImageData, for the blur): a canvas that is read back is kept in main memory.
  *  On a GPU canvas every read stalls the GPU (the console's "GPU stall due to ReadPixels"). */
 const READ_BACK: CanvasRenderingContext2DSettings = { willReadFrequently: true };
 
 /** Paints 2D's tile for a look and state into a canvas made by mk(w, h) (null in node: the tile's size is still worked out). Returns the canvas. */
-export function paintFieldTile(look: LookId, fs: FieldState, mk: (w: number, h: number) => HTMLCanvasElement | null, R = FIELD_TILE_R): { cv: HTMLCanvasElement | null; tw: number; th: number } {
-  const L = lookColours(look);
+export function paintFieldTile(
+  look: LookId, fs: FieldState, mk: (w: number, h: number) => HTMLCanvasElement | null, R = FIELD_TILE_R, tri = false,
+): { cv: HTMLCanvasElement | null; tw: number; th: number } {
+  const L = lookColours(look), T = tri ? triPalette(L.dark) : null;
   useTokens((n: string, a?: number | string) => L.tk(n, a));   // (the bands' fibroblast nuclei read --lz-shade through the painter's own reader)
   let cv: HTMLCanvasElement | null = null;
   const drawTile = makeDrawTile({
     tk: (n: string, a?: number | string) => L.tk(n, a),
-    cssRGB01: (n: string) => L.rgb01(n),
+    // (the Trichrome stain: the tile's collagen tract in the stain's blue; its plates and bands below in the stain's pink and pale blue)
+    cssRGB01: (n: string) => (T && n === '--lz-septum' ? T.collagen : L.rgb01(n)),
     recordPaint: (w: number, h: number, paint: (c: CanvasRenderingContext2D) => void) => {
       cv = mk(w, h);
       const ctx = cv?.getContext('2d', READ_BACK);
@@ -75,7 +81,9 @@ export function paintFieldTile(look: LookId, fs: FieldState, mk: (w: number, h: 
     },
   });
   const t: { R: number; tw?: number; th?: number } = { R };
-  drawTile(t, { cell: L.text('--og-field-1') || L.text('--og-liver-1'), gap: L.text('--og-field-2') || L.text('--og-liver-2'), cvc: L.text('--vein-systemic'), pvc: L.text('--vein-portal'), art: L.text('--artery'), duct: L.text('--bile-duct'), dark: L.dark, fs });
+  const cell = T ? hexOf(T.cyto1) : L.text('--og-field-1') || L.text('--og-liver-1');
+  const gap = T ? hexOf(T.loose) : L.text('--og-field-2') || L.text('--og-liver-2');
+  drawTile(t, { cell, gap, cvc: L.text('--vein-systemic'), pvc: L.text('--vein-portal'), art: L.text('--artery'), duct: L.text('--bile-duct'), dark: L.dark, fs });
   // 2D's quiet copy's blur (a Gaussian of neighbourBlur(R) tile pixels, wrapping round the repeat so it shows no seam)
   const c = cv as HTMLCanvasElement | null;
   const ctx = c?.getContext('2d', READ_BACK);   // (the same context: the attributes of the first getContext call stand)
@@ -106,6 +114,9 @@ void main() {
 export const LOBULE_FIELD_FS = /* glsl */ `
 ${CEL_TISSUE_GLSL}
 uniform sampler2D tile;
+uniform sampler2D tileB;   // the tile the Trichrome stain is crossfading from (the same one when none is)
+uniform float uXf;         // how much of tileB shows (1 at a change of the stain, easing to 0)
+uniform float uTri;        // the stain, 0 to 1 (eased): the quiet copy keeps its colour, it is not drained
 uniform vec3 bg;
 uniform vec2 grey;
 uniform vec3 gapCol;   // the tile's gap tone (--og-liver-2), what lies between its plates
@@ -134,8 +145,8 @@ void main() {
   float diag = 2.0 * length(sc), r0d = rd * 2.4, r1d = max(r0d + 1e-3, min(rd * 10.0, diag * 0.6));
   float bias = mix(1.6 * smoothstep(r0d, r1d, d), 0.0, wide) + 4.0 * soft * (1.0 - 0.6 * wide);   // (from afar the mips alone keep the far tiles calm: the hexes read as a pattern, then blur, then resolve as the camera lands)
   vec2 uv = vec2(vLob.x / 6.0, vLob.y / 3.4641016151377544);
-  vec3 col = texture2D(tile, uv, bias).rgb;
-  vec3 colB = texture2D(tile, uv, bias + 3.0).rgb;
+  vec3 col = mix(texture2D(tile, uv, bias).rgb, texture2D(tileB, uv, bias).rgb, uXf);
+  vec3 colB = mix(texture2D(tile, uv, bias + 3.0).rgb, texture2D(tileB, uv, bias + 3.0).rgb, uXf);
   // (a home tract lies on one ground: inside its full disc the neighbours' plates give way to the gap tone, eased back in over the next quarter of its radius, so no stippled wedge shows through the tract's reveal)
   float home = 0.0;
   for (int i = 0; i < 6; i++) home = max(home, 1.0 - smoothstep(homeR, homeR * ${HOME_EASE.toFixed(4)}, length(vLob - homeC[i])));
@@ -147,7 +158,7 @@ void main() {
   col = celTissue(col, lbN, max(fwidth(dvN) * CEL_EDGE_HALF, 1e-3) + ${FIELD_EDGE_PER_MIP.toFixed(4)} * bias);
   // the quiet copy (tile-gl.js): toward its luma by 0.45, the page's colour over it at 0.42, then NEIGHBOUR_FLAT more
   float l = dot(col, vec3(0.3, 0.59, 0.11));
-  col = mix(col, vec3(l), 0.45);
+  col = mix(col, vec3(l), 0.45 * (1.0 - uTri));
   col = mix(col, bg, 0.42);
   col = mix(col, bg, ${NEIGHBOUR_FLAT.toFixed(4)});
   // grey as the anatomy's liver is in a lens other than Pressure (surroundGrade)
@@ -175,7 +186,7 @@ export class NeighbourField {
     this.mk = mk;
     this.mat = new ShaderMaterial({ name: 'lobule field',
       vertexShader: LOBULE_FIELD_VS, fragmentShader: LOBULE_FIELD_FS,
-      uniforms: { tile: { value: blankTexture() }, bg: { value: new Color() }, grey: { value: new Vector2(1, 1) }, gapCol: { value: new Color() }, homeC: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, homeR: { value: homeRadius(0) }, homeK: { value: 0 }, ready: { value: 0 }, soft: { value: 0 }, wide: { value: 0 }, fade: { value: 1 } },
+      uniforms: { tile: { value: blankTexture() }, tileB: { value: blankTexture() }, uXf: { value: 0 }, uTri: { value: 0 }, bg: { value: new Color() }, grey: { value: new Vector2(1, 1) }, gapCol: { value: new Color() }, homeC: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, homeR: { value: homeRadius(0) }, homeK: { value: 0 }, ready: { value: 0 }, soft: { value: 0 }, wide: { value: 0 }, fade: { value: 1 } },
       transparent: true, depthWrite: false,
       userData: { fadeKind: 'ground' },   // (an alpha draw: it takes the lobule's ground fade from LobuleRoot, one-fade.ts)
     });
@@ -184,21 +195,36 @@ export class NeighbourField {
     this.mesh.position.z = FIELD_Z; this.mesh.renderOrder = -3; this.mesh.name = 'lobule/field';
   }
   get currentKey(): string { return this.key; }
+  private triOn = false;
+  private prev: CanvasTexture | null = null;
+  /** Eases the stain's crossfade on the clock (dt ms). True while it moves. */
+  step(dt: number, reduce = false): boolean {
+    const u = this.mat.uniforms, xf = u.uXf!.value as number;
+    const nxf = !this.prev || reduce ? 0 : Math.max(0, xf - dt / FIELD_STAIN_MS);
+    u.uXf!.value = nxf;
+    const tk = this.triOn ? 1 - nxf : nxf;   // (on: the colour comes in as the old tile goes; off: it goes out as it does)
+    u.uTri!.value = this.prev || xf > 0 ? tk : this.triOn ? 1 : 0;
+    if (nxf === 0 && this.prev) { this.prev.dispose(); this.prev = null; u.tileB!.value = u.tile!.value; }
+    return nxf > 0;
+  }
 
   /** The tile for a look and state (painted only when either changed). */
-  want(look: LookId, fs: FieldState): boolean {
-    const k = fieldKey(fs, look);
+  want(look: LookId, fs: FieldState, tri = false): boolean {
+    const k = fieldKey(fs, look, tri);
     if (k === this.key) return false;
-    this.key = k;
+    const stainChanged = this.triOn !== tri && this.tex !== null;
+    this.key = k; this.triOn = tri;
     const L = lookColours(look), bg: RGB = L.text('--stage-bg') ? L.rgb01('--stage-bg') : L.rgb01('--bg');
     (this.mat.uniforms.bg!.value as Color).setRGB(bg[0], bg[1], bg[2]);
     const gp = L.rgb01(L.text('--og-field-2') ? '--og-field-2' : '--og-liver-2'); (this.mat.uniforms.gapCol!.value as Color).setRGB(gp[0], gp[1], gp[2]);
     this.paints++;
-    const { cv } = paintFieldTile(look, fs, this.mk);
+    const { cv } = paintFieldTile(look, fs, this.mk, FIELD_TILE_R, tri);
     if (!cv) return true;
     if (this.tex && this.tex.image === cv) this.tex.needsUpdate = true;
     else {
-      this.tex?.dispose();
+      // (a change of the stain crossfades the old tile out; any other change swaps the tile as it always has)
+      this.prev?.dispose(); this.prev = null;
+      if (stainChanged && this.tex) { this.prev = this.tex; this.mat.uniforms.tileB!.value = this.prev; this.mat.uniforms.uXf!.value = 1; } else { this.tex?.dispose(); this.mat.uniforms.uXf!.value = 0; this.mat.uniforms.tileB!.value = this.mat.uniforms.tile!.value; }
       const t = (this.tex = new CanvasTexture(cv));
       t.wrapS = t.wrapT = RepeatWrapping; t.flipY = false; t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.anisotropy = 4;
       this.mat.uniforms.tile!.value = t;
@@ -223,5 +249,5 @@ export class NeighbourField {
     (this.mat.uniforms.grey!.value as Vector2).set(g[0], g[1]);
   }
 
-  dispose(): void { this.tex?.dispose(); this.mat.dispose(); this.mesh.geometry.dispose(); }
+  dispose(): void { this.prev?.dispose(); this.tex?.dispose(); this.mat.dispose(); this.mesh.geometry.dispose(); }
 }
