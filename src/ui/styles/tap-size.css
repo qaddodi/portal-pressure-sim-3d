@@ -1,0 +1,13 @@
+/* Tap size (owner's pick, 30 Nov, docs/HUMANIZED-DESIGN.md "Tap size"): on a touch screen the controls below are 44 px visible on their shorter side.
+   The floor is min-height, so a rule that sets a smaller height cannot win; :root lifts it over the plain per-view rules. A mouse screen is unchanged.
+   The Reset and Info marks grow their glyph (24 px in a 44 px box) as well: an invisible tap area alone is not "bigger". tests/tap-size.test.ts reports what is still under. */
+@media (pointer: coarse) {
+  :root .btn, :root .btn.sm, :root .ps-btn, :root .instr-tab, :root .instr-tab[aria-selected="true"] { min-height: 44px; }
+  :root .ps-btn { padding-inline: 14px; }
+  :root .reset-btn, :root .info-i { width: 44px; height: 44px; }
+  :root .reset-btn { margin-left: 0; }
+  :root .reset-btn::before, :root .info-i::before { display: none; }
+  :root .reset-btn :is(svg, .ic), :root .info-i :is(svg, .ic) { width: 24px; height: 24px; }
+  /* the Scope card's retry button and the Treat HVPG bar's button carry their own heights under an id; #app#app outranks them */
+  #app#app .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .chart-side > .btn, #app#app [data-pane="hvpg"] .hvpg-bar > .btn { min-height: 44px; }
+}
