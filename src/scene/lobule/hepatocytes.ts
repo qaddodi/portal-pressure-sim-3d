@@ -561,7 +561,8 @@ export class CellPlate {
   }
   private lookTo: ReturnType<typeof cellColours> | null = null;
   private tri = false;
-  /** The look's colours. A change of look is applied AT ONCE: the page and the figure cross-fade together on the one look token (looks/glide.ts GLIDE_MS, a View Transition), so the cells keep no clock of their
+  /** The look's colours. A change of look is applied AT ONCE: the page and the figure cross-fade together on the one look token (looks/glide.ts GLIDE_MS, a View Transition),
+   * so the cells keep no clock of their
    *  own (they arrived late on a different curve). The Trichrome stain still eases in and out (dt = ms since the last call) over STAIN_GLIDE_MS. True while the stain is still moving. */
   setLook(look: LookId, dt = Infinity, tri = false): boolean {
     if (look !== this.look || tri !== this.tri) { this.lookTo = cellColours(look, tri); }
