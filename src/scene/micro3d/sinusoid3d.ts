@@ -22,6 +22,7 @@ import { HCT_HEALTHY } from '../lobule/model.ts';
 import { CELL, SEED, SLOT, UM, canaliculusAt, cellOf, edgeAt, nucAt, poreAt, poreOpenness, underNucleus, type Pore } from '../sinusoid/layout.ts';
 import { TROUGH_K, WALL, buildBore, buildCut, buildNucleusSection, buildShellSteps, newWeights, phiAt, wallColumns, type Weights } from './sinusoid-wall.ts';
 import { CEL_STYLE } from '../cel-style.ts';
+import { GRAIN, hepatocyteLook, nucleusWobble } from '../sinusoid/hepatocyte-look.ts';
 import { SHAPE_NODES, SHAPE_RAMP, restDisseW, restHalfW, shapeInverse, shapeUniform } from './sinusoid-shape.ts';
 import {
   MeshBuilder, MicroMany, MicroPart, COPY_W, Pacer, meshWork, type P2, type RGB, chaikin, ellipsoid, hazeUniforms, microMaterials, rawRGB, outlineNormals, pillow, placeAt, tube, unitRbc, unitRod, unitSphere,
@@ -187,6 +188,7 @@ export class Sinusoid3D {
   /** The shapes are built (at rest, with their `dH`, `dD`, `dH2` moves): until then the scene draws nothing, and the next `prepareShapeStep` does one more pass. */
   shapeReady = false;
   private lookKey = '';
+  private look: LookId = 'light';
   private hscKey = -1;
   /** The wall's per-vertex colour weights (see sinusoid-wall.ts) and the palette they were last painted from. */
   private shellW: Weights = newWeights();
@@ -358,7 +360,7 @@ export class Sinusoid3D {
     // (the colours are the palette's: the stellate cell's activation tints only the stellate cell, `colourHsc`; before, an activation different from the one the idle priming saw repainted the whole wall's
     //  per-vertex colours inside the first shown frame, 8 ms on a laptop, 100 ms and more on an iPhone)
     const lk = `${f.look}|${P.cLumen.join(',')}|${P.cLymph.join(',')}`;
-    if (lk !== this.lookKey) { this.lookKey = lk; this.hscKey = -1; this.colour(P); }
+    if (lk !== this.lookKey) { this.lookKey = lk; this.look = f.look; this.hscKey = -1; this.colour(P); }
     if (upTo < 3) return changed;
     const ak = q(S.act);
     if (ak !== this.hscKey) { this.hscKey = ak; this.colourHsc(P, S.act); }
@@ -454,9 +456,11 @@ export class Sinusoid3D {
     this.bores.setTint(mix3(P.cEndo, P.cEndoE, 0.4));
     this.lastPal = P; this.paintWall();
     this.disse.setTint(P.cLymph);
-    this.cells.setTint(P.cCell); this.cells.setInk(cellInk);
-    this.nuclei.setTint(mix3(P.cCell, P.cNuc, 0.55)); this.nuclei.setInk(inkOf(P.cNuc));
-    this.nucleoli.setTint(mix3(P.cNuc, P.cCell, 0.15));
+    // (the hepatocytes take the Lobule's granular cytoplasm and N5's mauve nucleus: sinusoid/hepatocyte-look.ts; the villi keep the old cell colour and line)
+    const H = hepatocyteLook(this.look);
+    this.cells.setTint(H.cell); this.cells.setInk(H.line); this.cells.setGrain(GRAIN.amp, GRAIN.freq);
+    this.nuclei.setTint(H.nucleus); this.nuclei.setInk(inkOf(H.nucleus));
+    this.nucleoli.setTint(H.nucleolus);
     this.bile.setTint(P.cBile); this.bile.setInk(inkOf(P.cBile));
     this.endoNi.setTint(P.cEndoN); this.endoNi.setInk(inkOf(P.cEndoE));
     this.kup.setTint(mix3(P.cKup, P.cLumen, 0.45)); this.kup.setInk(deep(P.cKup, 0.55));   // (a little faded, outlined in its own colour, darker: Mohammad 20 Nov 2026)
@@ -601,7 +605,8 @@ export class Sinusoid3D {
           const c = cellOf(j, sd), xn = lerp(c.x0, c.x1, c.nu), v = c.nv * UM.hep;
           const put = (x: number, r: number) => {
             const yd = s * (face(x) + v);
-            ellipsoid(nuc, x, Y(yd), Z.cell + NUC_LIFT, r, r * 1.08, 0.42, 0, undefined, far ? 14 : 28, far ? 6 : 10, true, true);   // (its rim a hair over the cell's top, so its line never shares the cell's depth)
+            const wb = nucleusWobble(j, sd);
+            ellipsoid(nuc, x, Y(yd), Z.cell + NUC_LIFT, r * wb.rx, r * wb.ry, 0.42, wb.turn, undefined, far ? 14 : 28, far ? 6 : 10, true, true);   // (its rim a hair over the cell's top, so its line never shares the cell's depth)
             if (far) return;
             const a = 1.7 + 2.2 * ((j * 7 + sd) % 5) / 5;
             ellipsoid(nol, x + r * 0.3 * Math.cos(a), Y(yd) + r * 0.3 * Math.sin(a), Z.cell + 0.32, r * 0.13, r * 0.13, 0.12, 0, undefined, 12, 6);

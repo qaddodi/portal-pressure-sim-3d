@@ -125,6 +125,11 @@ float gGapW = 1e-5;    // fwidth of the gap slots' u (GAPS) and the bores' (HOLE
 float gSW = 1e-3;      // fwidth of n.L, the shade step's
 float gNvW = 1e-5;     // |grad n.v| and |grad |vRimUV|| for the rim line
 uniform float uHole;
+// the cytoplasm's grain (sinusoid/hepatocyte-look.ts): uGran.x the strength (0: none), uGran.y the frequency per local unit; fine value noise on the fill, the Lobule's granules
+uniform vec2 uGran;
+float gh(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float gn(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(gh(i), gh(i + vec2(1.0, 0.0)), u.x), mix(gh(i + vec2(0.0, 1.0)), gh(i + vec2(1.0, 1.0)), u.x), u.y); }
+float gf(vec2 p) { return (gn(p) * 0.6 + gn(p * 2.1 + 7.0) * 0.3 + gn(p * 4.3 + 13.0) * 0.1) * 2.0 - 1.0; }
 // the shape's own line, drawn in its fill (uRim CSS px wide, uMicroDpr the canvas's pixel ratio, ink uRimCol, 0: none): where the surface turns away from the eye, measured in screen pixels from the outline by the
 // rate the facing changes (a dome's facing falls as the square root of the distance to its rim, so half the facing over its screen rate is that distance). It lies inside the shape: it
 // can never fight a surface behind it or its own fill, so it is whole and smooth on every screen (the hull's line broke into dashes and specks, eyes 20 Nov).
@@ -252,6 +257,7 @@ void main() {
   float w = gSW;
   float shadeT = 1.0 - smoothstep(${F(CEL_STYLE.VESSEL_STEP_AT)} - w, ${F(CEL_STYLE.VESSEL_STEP_AT)} + w, s);
   vec3 c = tint * vC;
+  if (uGran.x > 0.0) c *= 1.0 + uGran.x * gf(vP.xy * uGran.y);
   // (a flat shape on the plate (uRimUp) is one tone: its shade fell as a thin crescent just inside its ring on the side away from the light, and read as the ring twice as thick there, eyes 20 Nov)
   c *= 1.0 - ${F(CEL_STYLE.MICRO.SHADE)} * shadeT * (1.0 - uRimUp);
 #ifdef GAPS
@@ -462,7 +468,7 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
     defines: { ...(o.flow ? { FLOW: '' } : {}), ...(o.gaps && !o.holes ? { GAPS: '' } : {}), ...(o.gaps && o.holes ? { HOLES: '' } : {}), ...(o.rimUV ? { RIM_UV: '' } : {}), ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}), ...(o.swell ? { SWELL: '' } : {}), ...(o.hug ? { HUG: '' } : {}) },
     uniforms: {
       tint: { value: rawRGB(new Color(), o.tint ?? [1, 1, 1]) }, opacity: { value: 1 }, inflate: { value: 0 }, uSwell: { value: new Vector2(0, 0) }, uHug: { value: new Vector2(0, 0) }, uShape: o.shape?.u ?? shapeUniform(), fade,
-      uHole: { value: 0 }, uRim: { value: o.rim ?? 0 }, uRimUp: { value: o.rimUp ? 1 : 0 }, uRimK: o.rimK ?? { value: 1 }, uMicroDpr: MICRO_DPR, uRimCol: { value: rawRGB(new Color(), o.ink ?? [0.1, 0.08, 0.1]) }, uWash: { value: new Vector4(0, 0, 0, 0) }, uWashCol: { value: new Color(1, 0.7, 0.2) }, uWashR: { value: 0 },
+      uHole: { value: 0 }, uGran: { value: new Vector2(0, 0.39) }, uRim: { value: o.rim ?? 0 }, uRimUp: { value: o.rimUp ? 1 : 0 }, uRimK: o.rimK ?? { value: 1 }, uMicroDpr: MICRO_DPR, uRimCol: { value: rawRGB(new Color(), o.ink ?? [0.1, 0.08, 0.1]) }, uWash: { value: new Vector4(0, 0, 0, 0) }, uWashCol: { value: new Color(1, 0.7, 0.2) }, uWashR: { value: 0 },
       uHaze: haze.uHaze, uHazeCol: haze.uHazeCol,
       uFlowT: { value: 0 }, uFlowPitch: { value: 0.12 }, uFlowK: { value: 0 }, uFlowHead: { value: 0 }, uFlowCol: { value: new Color(1, 1, 1) },
       uFlowR: { value: 0.02 }, uDpr: { value: 2 }, uFlowDark: { value: 0 }, uFlowInk: { value: rawRGB(new Color(), hexRGB(LENS_SHARED.chevron)) },
@@ -501,6 +507,8 @@ export class MicroPart {
   /** A vessel's line: `rgb` (the look's casing) taken `own` of the way to a deep tone of the part's own colour, as the Anatomy's vessels are inked. */
   setVesselInk(rgb: RGB, own: number = CEL_STYLE.TUBE.INK_OWN): void { if (!this.mats.ink) return; this.setInk(rgb); this.mats.ink.uniforms.uOwn!.value = own; }
   /** Not drawn within r (local units) of the part's origin, its ink neither; 0: drawn whole. */
+  /** The fill's grain: strength (0 none) and frequency per local unit. */
+  setGrain(amp: number, freq: number): void { (this.mats.toon.uniforms.uGran!.value as Vector2).set(amp, freq); }
   setHole(r: number): void { this.mats.toon.uniforms.uHole!.value = r; }
   /** The swelling now (SWELL parts): each vertex moves out by its radius times (whole + share x its own share). */
   setSwell(whole: number, share: number): void { (this.mats.toon.uniforms.uSwell!.value as Vector2).set(whole, share); }
