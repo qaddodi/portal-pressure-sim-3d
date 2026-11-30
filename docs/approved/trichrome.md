@@ -31,7 +31,8 @@ rendered by `trichrome-lens-mocks-v3/source/render.mts` (option D, over 0). The 
 ## Finding, 30 Nov (reference picture vs spec)
 - The mock's density line (loose/dense by relief height) sat inside a `//` comment in `render.mts`, so it never ran: `tiles/B-F4-dark.png` and `tiles/D-F4-dark.png` are the same picture pixel for pixel. The approved D1 picture is therefore the plain stain blue with the
   painter's fibre streaks, not a pale-to-deep ramp. The app first built the spec's full ramp and read much deeper than the picture (collagen mean RGB 53,73,126 against 90,102,163). Built now: the ramp at 35% (`TRI_DENSITY_STRENGTH`),
-  so the look is the picture's and thin new collagen still reads paler, thick old collagen deeper. A full ramp is one number (`1`) if he wants it.
+  so the look is the picture's and thin new collagen still reads paler, thick old collagen deeper.
+- 30 Nov, 6:00 PM ET: he saw 35% and the full ramp side by side (`trichrome-build-30nov/density-35-vs-full.png`) and said "Full ramp". `TRI_DENSITY_STRENGTH = 1`: thick septa read deep navy, thin collagen pale; this is the build, and it is darker than the D1 picture on purpose.
 
 ## Builder's calls (his words not given; undo-able)
 - The switch is a row in the Layers menu: "Trichrome stain" (off by default, saved with the other layers). The phone's Layers sheet shows the same row.
