@@ -55,8 +55,6 @@ export function fieldQuantizer(): (s: { septU: number; fibPre: number; fibPost: 
   return (m) => ({ su: q('su', m.septU), pre: q('pre', m.fibPre), post: q('post', m.fibPost), sin: q('sin', m.fibSin), cong: q('cong', m.congU) });
 }
 export const fieldKey = (s: FieldState, look: LookId, tri = false): string => `${look}|${s.su},${s.pre},${s.post},${s.sin},${s.cong}${tri ? '|t' : ''}`;
-/** How long the neighbours take to take on or lose the Trichrome stain (the lobule's own plates ease over trichrome.ts's; the two tiles crossfade). */
-export const FIELD_STAIN_MS = 600;
 
 /** The tile is painted and then read back (getImageData, for the blur): a canvas that is read back is kept in main memory.
  *  On a GPU canvas every read stalls the GPU (the console's "GPU stall due to ReadPixels"). */
@@ -115,7 +113,7 @@ export const LOBULE_FIELD_FS = /* glsl */ `
 ${CEL_TISSUE_GLSL}
 uniform sampler2D tile;
 uniform sampler2D tileB;   // the tile the Trichrome stain is crossfading from (the same one when none is)
-uniform float uXf;         // how much of tileB shows (1 at a change of the stain, easing to 0)
+uniform float uXf;         // how much of tileB shows (the stain's change still to go, setStain)
 uniform float uTri;        // the stain, 0 to 1 (eased): the quiet copy keeps its colour, it is not drained
 uniform vec3 bg;
 uniform vec2 grey;
@@ -197,16 +195,14 @@ export class NeighbourField {
   get currentKey(): string { return this.key; }
   private triOn = false;
   private prev: CanvasTexture | null = null;
-  /** Eases the stain's crossfade on the clock (dt ms). True while it moves. */
-  step(dt: number, reduce = false): boolean {
-    const u = this.mat.uniforms, xf = u.uXf!.value as number;
-    const nxf = !this.prev || reduce ? 0 : Math.max(0, xf - dt / FIELD_STAIN_MS);
-    u.uXf!.value = nxf;
-    const tk = this.triOn ? 1 - nxf : nxf;   // (on: the colour comes in as the old tile goes; off: it goes out as it does)
-    const shown = this.prev || xf > 0 ? tk : this.triOn ? 1 : 0;   // (eased by uXf above; the end state is the lens's own)
-    u.uTri!.value = shown;
-    if (nxf === 0 && this.prev) { this.prev.dispose(); this.prev = null; u.tileB!.value = u.tile!.value; }
-    return nxf > 0;
+  /** The Trichrome stain's amount now, 0 to 1: the lens's ONE eased value (lobule3d.ts stepStain), the same the cells and the collagen of the lobule in focus read, so the lobule and its neighbours go in and out together.
+   *  The quiet copy keeps its colour as the stain comes in (uTri), and the tile painted for the other state shows as much as the stain has yet to move (uXf). */
+  setStain(e: number): void {
+    const u = this.mat.uniforms;
+    u.uTri!.value = e;
+    if (!this.prev) { u.uXf!.value = 0; return; }
+    u.uXf!.value = this.triOn ? 1 - e : e;
+    if (this.triOn ? e >= 1 : e <= 0) { this.prev.dispose(); this.prev = null; u.uXf!.value = 0; u.tileB!.value = u.tile!.value; }
   }
 
   /** The tile for a look and state (painted only when either changed). */

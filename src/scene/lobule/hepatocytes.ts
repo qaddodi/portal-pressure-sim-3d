@@ -324,8 +324,6 @@ export function seedTable(data: CellData): Uint8Array {
 }
 
 /** The look's colours, from its tokens, as the mock set them (OKLab offsets of --og-liver-1 for the cytoplasm by zone, --lz-shade for the nuclei). */
-/** How long the Trichrome stain takes to ease in or out (a lens, not a look: a change of look is the page's own glide, see setLook). */
-export const STAIN_GLIDE_MS = 160;
 
 export function cellColours(look: LookId, tri = false) {
   const L = lookColours(look), dark = L.dark;
@@ -334,19 +332,16 @@ export function cellColours(look: LookId, tri = false) {
     return [clamp(r[0]), clamp(r[1]), clamp(r[2])];
   };
   const cell = L.rgb01('--og-liver-1'), nuc = L.rgb01('--lz-shade');
-  if (tri) {   // the Trichrome lens (trichrome.ts): the cytoplasm red to pink, the nuclei blue-black, the space of Disse pale pink
-    const T = triPalette(dark);
-    const lipo = (dark ? [0.86, 0.66, 0.3] : [0.7, 0.48, 0.18]) as [number, number, number];
-    return { dark, z3: T.cyto3, z1: T.cyto1, nucFill: T.nucFill, nucRim: sh(nuc, -0.1), nucleolus: sh(nuc, -0.24), lipo, disse: T.disse };
-  }
-  return {
+  const lipo = (dark ? [0.86, 0.66, 0.3] : [0.7, 0.48, 0.18]) as [number, number, number];
+  const base = {
     dark,
     z3: dark ? sh(cell, -0.116, 0.016, 0.012) : sh(cell, -0.1, 0.02, 0.02),   // zone 3, by the central vein: deeper and warmer
     z1: dark ? sh(cell, -0.046) : sh(cell, -0.02),                          // zone 1, by the portal tract: paler
-    nucFill: sh(nuc, dark ? 0.16 : 0.12), nucRim: sh(nuc, -0.1), nucleolus: sh(nuc, -0.24),
-    lipo: (dark ? [0.86, 0.66, 0.3] : [0.7, 0.48, 0.18]) as [number, number, number],
-    disse: sh(cell, dark ? -0.116 - 0.08 : -0.1 - 0.08),   // (unused by the shader unless the stain is on)
+    nucFill: sh(nuc, dark ? 0.16 : 0.12), nucRim: sh(nuc, -0.1), nucleolus: sh(nuc, -0.24), lipo,
   };
+  // the Trichrome lens (trichrome.ts): the cytoplasm red to pink, the nuclei blue-black, the space of Disse pale pink; the look's own colours stay, the shader mixes between the two by the lens's one eased value
+  const T = triPalette(dark);
+  return tri ? { ...base, z3: T.cyto3, z1: T.cyto1, nucFill: T.nucFill, disse: T.disse } : { ...base, disse: T.disse };
 }
 
 const f = (v: number) => v.toFixed(5);
@@ -372,9 +367,14 @@ uniform vec3 uNucRim;
 uniform vec3 uNucleolus;
 uniform vec3 uLipo;
 uniform vec3 uDisse;        // the Trichrome lens's space of Disse (trichrome.ts)
-uniform float uTriK;        // the Trichrome lens, 0 off to 1 on (eased)
+uniform vec3 uZ3T;          // its cytoplasm, zone 3 and zone 1, and its nuclei: the look's own (uZ3, uZ1, uNucFill) mixed toward them by uTriK
+uniform vec3 uZ1T;
+uniform vec3 uNucFillT;
+uniform float uTriK;        // the Trichrome lens, 0 off to 1 on: the ONE eased value the whole scene reads (lobule3d.ts stepStain), never glided here
 uniform float uInkDL;       // its cell outline's lightness offset
 ${FADE_GLSL}
+vec3 z3() { return mix(uZ3, uZ3T, uTriK); }
+vec3 z1() { return mix(uZ1, uZ1T, uTriK); }
 const float PX = ${f(PX)};
 const float GAP = ${f(GAP)};
 const float FLAT = ${CELL_FINISH === 'flat' ? '1.0' : '0.0'};
@@ -459,7 +459,7 @@ vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
   vec2 rel = P - cen;
   float lit = clamp(-2.0 * (rel.x + rel.y) / (Rc * Rc) * 0.7071 * (Rc / 1.15) * 0.6, -1.0, 1.0);
   float gran = fbm(P * 0.33, 5.0, fw) * 0.6 + fbm(P * 0.891, 9.0, fw * 2.7) * 0.4;
-  vec3 cy = liftL(mix(uZ3, uZ1, z), (tone - 0.5) * mix(0.025, 0.03, FLAT) + (gran * 0.045 + lit * 0.025) * (1.0 - FLAT));
+  vec3 cy = liftL(mix(z3(), z1(), z), (tone - 0.5) * mix(0.025, 0.03, FLAT) + (gran * 0.045 + lit * 0.025) * (1.0 - FLAT));
   // (two nuclei in a binucleate cell, side by side across the plate; gone in a dead cell)
   vec2 dir = vec2(cos(ang), sin(ang)) * rn * 1.2;
   vec2 nv = P - nuc;
@@ -474,7 +474,7 @@ vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
   float h = max(0.6, 0.7 * fw);
   if (nr > 0.05) {
     // (flat finish, dark look: 35% toward the cytoplasm, so a phone-zoom nucleus still reads, Mohammad 30 Nov; the stain: 8%)
-    vec3 mauve = mix(uNucFill, cy, mix(mix(0.7, 0.35, uDark * FLAT), ${f(TRI_NUC_MIX)}, uTriK));
+    vec3 mauve = mix(mix(uNucFill, uNucFillT, uTriK), cy, mix(mix(0.7, 0.35, uDark * FLAT), ${f(TRI_NUC_MIX)}, uTriK));
     vec3 nc = liftL(mauve, 0.06 * (1.0 - FLAT) * clamp(-(nv.x + nv.y) * 0.7071 / nrs, -1.0, 1.0));
     nc = mix(nc, liftL(mauve, -0.28), aaw(length(nv - vec2(0.22, 0.12) * nr), max(1.0, nr * 0.19), h) * 0.95);
     float ed = (nd - nrs) * 0.97;
@@ -504,7 +504,7 @@ void main() {
   // the space of Disse: between a cell's end and the vessel's wall the plate shows a deeper tone of the cells' own colour, never the dark floor (Mohammad 30 Nov: "yes gaps")
   float fq = hexFrac(P);
   float fa = smoothstep(-0.5, 0.5, sdNow) * (1.0 - smoothstep(0.985, 1.0, fq));
-  vec3 fc = mix(liftL(mix(uZ3, uZ1, smoothstep(0.25, 0.85, fq)), -0.08), uDisse, uTriK);
+  vec3 fc = mix(liftL(mix(z3(), z1(), smoothstep(0.25, 0.85, fq)), -0.08), uDisse, uTriK);
   c += vec4(fc * fa, fa) * (1.0 - c.a);
   if (fadedOut()) discard;
   gl_FragColor = c * uOpacity;
@@ -532,7 +532,7 @@ export class CellPlate {
         uSwell: { value: new Vector2() }, uCv: { value: new Vector3() }, uOpacity: { value: 0 }, uDark: { value: 1 },
         uZ3: { value: new Vector3() }, uZ1: { value: new Vector3() },
         uNucFill: { value: new Vector3() }, uNucRim: { value: new Vector3() }, uNucleolus: { value: new Vector3() }, uLipo: { value: new Vector3() }, fade,
-        uDisse: { value: new Vector3() }, uTriK: { value: 0 }, uInkDL: { value: -0.22 } },
+        uDisse: { value: new Vector3() }, uZ3T: { value: new Vector3() }, uZ1T: { value: new Vector3() }, uNucFillT: { value: new Vector3() }, uTriK: { value: 0 }, uInkDL: { value: -0.22 } },
       transparent: true, depthWrite: false, depthTest: true, side: DoubleSide,
       blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
     });
@@ -560,32 +560,29 @@ export class CellPlate {
     return true;
   }
   private lookTo: ReturnType<typeof cellColours> | null = null;
-  private tri = false;
   /** The look's colours. A change of look is applied AT ONCE: the page and the figure cross-fade together on the one look token (looks/glide.ts GLIDE_MS, a View Transition),
-   * so the cells keep no clock of their
-   *  own (they arrived late on a different curve). The Trichrome stain still eases in and out (dt = ms since the last call) over STAIN_GLIDE_MS. True while the stain is still moving. */
-  setLook(look: LookId, dt = Infinity, tri = false): boolean {
-    if (look !== this.look || tri !== this.tri) { this.lookTo = cellColours(look, tri); }
-    this.tri = tri;
+   *  so the cells keep no clock of their own (they arrived late on a different curve). The Trichrome stain is not a look: it eases on the lens's one value (`setStain`), the same for every part. Never moving. */
+  setLook(look: LookId): boolean {
+    if (look !== this.look) { this.lookTo = cellColours(look); this.setStainPalette(look); }
     this.look = look;
     const c = this.lookTo;
     if (!c) return false;
-    const u = this.mat.uniforms, k = !Number.isFinite(dt) ? 1 : 1 - Math.exp(-Math.max(0, dt) / STAIN_GLIDE_MS);
-    let moving = false;
-    const to = (key: string, x: number[]): void => {
-      const v = u[key]!.value as Vector3, d = Math.abs(x[0]! - v.x) + Math.abs(x[1]! - v.y) + Math.abs(x[2]! - v.z);
-      if (d < 0.002) { v.set(x[0]!, x[1]!, x[2]!); return; }
-      v.set(x[0]!, x[1]!, x[2]!);
-    };
-    const dk = u.uDark!, goal = c.dark ? 1 : 0;
-    dk.value = goal;
-    const tk = u.uTriK!, tg = tri ? 1 : 0;   // (the stain eases in with the colours: never a pop)
-    if (Math.abs(tg - (tk.value as number)) < 0.002) tk.value = tg; else { tk.value = (tk.value as number) + (tg - (tk.value as number)) * k; moving = true; }
-    const T = tri ? triPalette(c.dark) : null; if (T) (u.uInkDL as { value: number }).value = T.inkDL;
-    to('uDisse', c.disse); to('uZ3', c.z3); to('uZ1', c.z1); to('uNucFill', c.nucFill); to('uNucRim', c.nucRim); to('uNucleolus', c.nucleolus); to('uLipo', c.lipo);
-    if (!moving) this.lookTo = null;
-    return moving;
+    const u = this.mat.uniforms;
+    const to = (key: string, x: number[]): void => { (u[key]!.value as Vector3).set(x[0]!, x[1]!, x[2]!); };
+    const goal = c.dark ? 1 : 0;   // (the page's look token eases the cross-fade; this is its end state)
+    u.uDark!.value = goal;
+    to('uZ3', c.z3); to('uZ1', c.z1); to('uNucFill', c.nucFill); to('uNucRim', c.nucRim); to('uNucleolus', c.nucleolus); to('uLipo', c.lipo);
+    this.lookTo = null;
+    return false;
   }
+  /** The stain's palette for the look (laid at once: it shows only as much as `setStain` lets it). */
+  private setStainPalette(look: LookId): void {
+    const T = cellColours(look, true), u = this.mat.uniforms;
+    (u.uZ3T!.value as Vector3).set(...T.z3); (u.uZ1T!.value as Vector3).set(...T.z1); (u.uNucFillT!.value as Vector3).set(...T.nucFill); (u.uDisse!.value as Vector3).set(...T.disse);
+    (u.uInkDL as { value: number }).value = triPalette(T.dark).inkDL;
+  }
+  /** How much of the Trichrome stain the cells wear, 0 to 1: the lens's one eased value (lobule3d.ts stepStain), the same every part of the scene reads. */
+  setStain(k: number): void { this.mat.uniforms.uTriK!.value = k; }
   /** The state now: congestion, the septa's maturity (the cirrhotic layout comes in from septU 0.55 to 0.85), the sinusoids' widening. */
   setState(congU: number, septU: number, swell: { whole: number; share: number }): void {
     const u = this.mat.uniforms, t = clamp((septU - 0.55) / 0.3);

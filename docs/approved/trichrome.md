@@ -23,6 +23,11 @@ rendered by `trichrome-lens-mocks-v3/source/render.mts` (option D, over 0). The 
   (plates `cyto1` pink, sinusoid strokes and septa bands `loose` pale blue, the tract collagen `collagen` blue; `field.ts paintFieldTile(.., tri)`), they keep their colour (the quiet copy's 45% drain is off with the stain on),
   and the two tiles crossfade over 0.6 s on a change of the stain. Blur, fade into the page and the clear discs at the corners are unchanged.
 
+## 30 Nov, 9:44 PM ET: one rate for everything
+- "the one we're looking at just SNAPS into trichrome; make everything fade at same rate into trichrome and out of trichrome when i choose it". Cause: the cells' own colour glide (160 ms) and a tissue-plate crossfade of 700 ms ran on their own clocks while the neighbours took 0.6 s.
+  Now one value, `triEase` of a linear ramp over `TRI_EASE_MS` (600 ms) on the page clock (`lobule3d.ts stepStain`), is the only thing that moves: the plate shader (collagen, cover), the cells (`setStain`, palettes mixed in the shader),
+  the neighbouring lobules (`field.setStain`: their quiet copy and the crossfade of their two tiles) and the tissue plate's crossfade (it takes TRI_EASE_MS when only the stain changed). `tests/trichrome.test.ts` runs the three readers frame by frame, in and out.
+
 ## Builder's calls (his words not given; undo-able)
 - The switch is a row in the Layers menu: "Trichrome stain" (off by default, saved with the other layers). The phone's Layers sheet shows the same row.
 - The light look is the dark one without the -0.07 lightness shift: the same hexes as they are (the mock only showed dark).
