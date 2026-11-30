@@ -225,3 +225,5 @@ A sinusoid widens in congestion in the vertex shader (cel3d SWELL: each vertex o
 swollen sinusoid grew over it. The lymph part now has `hug` (cel3d HUG): per vertex the plan direction out from its sinusoid's axis, the wall radius there and the place's `congShare`, and a uniform `uHug` fed the same
 `sinSwell` the sinusoids get (`setHug` in lobule3d's step). The vertex moves out by the wall's own growth, so the gap between tube and wall stays what it is at rest. The stretch that does not stand against its
 sinusoid (the reach to the terminal lymphatic) carries a zero wall and does not move.
+
+> **Lymph under the sinusoid's outline (30 Nov 2026).** A lymph channel that hugs a sinusoid lies with its top below the sinusoids' silhouette height (`LYMPH_Z = OVER_Z - 0.0095`, was `- 0.0075`, whose top stood 0.0004 above it), so the sinusoid's outline draws over the channel instead of being painted over by it; pinned by `tests/lobule-lymph-under-ink.test.ts`.
