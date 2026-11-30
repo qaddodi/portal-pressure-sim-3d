@@ -8,7 +8,8 @@
 import { FOV } from './shots.ts';
 
 /** How long each dive takes (ms): body to lobule 1.5 s (2D's LOBULE_MS_MAX), lobule to sinusoid 1.3 s, body straight to the sinusoid 2.4 s (and back). A move that is none of those keeps `fallback`. */
-export const DIVE_BODY_MS = 1500, DIVE_SINUSOID_MS = 1300;   // (lobule <-> sinusoid 1.3 s, 30 Nov 2026 Mohammad: "feels slow" at 1.8 s, 2.4 doublings a second against anatomy to lobule 6.6; now about 3.3)
+// (lobule <-> sinusoid 1.3 s, 30 Nov 2026 Mohammad: "feels slow" at 1.8 s, 2.4 doublings a second against anatomy to lobule 6.6; now about 3.3)
+export const DIVE_BODY_MS = 1500, DIVE_SINUSOID_MS = 1300;
 /** Body straight to the sinusoid (Mohammad, 27 Nov 2026: "diving from anatomy to lobule the camera is faster to zoom than from anatomy to sinusoid???"). It was the two dives added (3.3 s): one glide
  *  of 14 doublings spread evenly over it, so it reached the lobule's depth at 2.0 s where Anatomy -> Lobule has landed at 1.5 s, at two thirds of its top speed.
  *  At 2.4 s it is at the lobule's depth at about 1.45 s, with a top speed of 11 doublings a second against the short dive's 12.5 (tests/dive-speeds.test.ts). */
