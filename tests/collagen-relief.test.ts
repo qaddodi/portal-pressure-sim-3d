@@ -26,7 +26,7 @@ test('the collagen keeps the painter\'s own colour; its alpha is a smooth curve 
   assert.match(LOBULE_PLATE_FS, /cs = softPass\(cs, uvS, 3\.0\)/);
   assert.match(LOBULE_PLATE_FS, /cu = softPass\(cu, uvT, 0\.0\)/);
   assert.equal(COLL_EDGE_LO > 0.0 && COLL_EDGE_LO < 0.2, true, 'the faint outer pass (0.12 of the painter\'s) drops out');
-  assert.match(LOBULE_PLATE_FS, /hT = TRACT_SOFT \* fT;/, 'the tract front fades, it is never a crisp circle');
+  assert.doesNotMatch(LOBULE_PLATE_FS, /TRACT_SOFT/, 'no analytic tract disc: the tracts grow strand by strand from their own arrival times');
 });
 
 test('the painted tract has no rim and reaches no further than TRACT_REACH_PX (so the front and the field\'s cleared disc cover it all)', () => {
@@ -51,7 +51,7 @@ test('the relief is read from a coarse mip before the dissolve\'s discard, and s
   assert.ok(at(/reliefSlope\(uvC, fr\)/) > 0 && at(/reliefSlope\(uvC, fr\)/) < at(/if \(fadedOut\(\)\) discard;/), 'the relief samples come before the first discard');
   assert.match(LOBULE_PLATE_FS, /float kc = smoothstep\(0\.0, 0\.2, cov\)/);
   assert.match(LOBULE_PLATE_FS, /\(1\.0 - kc\)\);/, 'the plate edge line is weighted out over the collagen');
-  assert.match(LOBULE_PLATE_FS, /cf = mix\(cf, reliefColour\(cf, rs\), kc\)/);
+  assert.match(LOBULE_PLATE_FS, /cf = mix\(cf, mix\(reliefColour\(cf, rs\), triRelief\(cf, rs\), uTri\), kc\)/);
   assert.equal(RELIEF_LOD, 4);
   assert.equal(RELIEF_D_PX, 8, 'half a mip-4 texel: the slope never aliases into stripes');
   assert.ok(COLL_RELIEF_G > 0 && COLL_RELIEF_G < 100, 'the gain is the mock\'s subtle one');

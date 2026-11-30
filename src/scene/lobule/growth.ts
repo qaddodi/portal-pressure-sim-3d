@@ -29,12 +29,13 @@ export const septaStrength = (pS: number): number => 0.75 + 0.25 * pS;
 /** Plan 31: in cirrhosis the bridging septa lead, so the portal tracts and the vein's cuff and ring yield as the septa grow (tract area to about 43 %, the vein to a thin collar). The share of each channel drawn at septa growth 1. */
 export const TRACT_YIELD = 0.65, CV_YIELD = 0.7;
 
-/** How much of its final collagen AREA each channel shows at growth p = 0, 0.05 .. 1 (measured on the painter's node twin, 30 Nov 2026: tests/fibrosis-staging.test.ts
- *  re-measures it; the tracts' tail is kept strictly rising, so a whole stage is a whole growth). The tracts' bundles reach their painted extent by p 0.65 and the
- *  septa's bands
- *  follow an S curve, so a growth that is linear in the slider is NOT linear on screen: the staging maps below put the area, not the growth, on the slider. */
-export const TRACT_AREA: readonly number[] = [0, 0.12, 0.40, 0.55, 0.61, 0.69, 0.76, 0.83, 0.88, 0.93, 0.96, 0.98, 0.99, 0.993, 0.995, 0.997, 0.998, 0.999, 0.9995, 0.9998, 1];
-export const SEPTA_AREA: readonly number[] = [0, 0.02, 0.10, 0.20, 0.31, 0.47, 0.60, 0.67, 0.71, 0.76, 0.81, 0.84, 0.86, 0.87, 0.90, 0.92, 0.95, 0.96, 0.97, 0.99, 1];
+/** How much of its final collagen AREA each channel shows at growth p = 0, 0.05 .. 1 (measured on the painters' node twin, 30 Nov 2026, strand by strand: tests/fibrosis-
+ *  staging.test.ts re-measures it; the flat ends are kept strictly rising, so a whole stage is a whole growth).
+  *  The strands are launched one after another, so a channel's area follows an S curve of the growth and is nothing for the first few percent: the staging maps below put the AREA, not
+  *  the growth, on the slider. */
+export const TRACT_AREA: readonly number[] = [0, 0.0001, 0.002, 0.028, 0.118, 0.243, 0.351, 0.475, 0.622, 0.757, 0.865, 0.941, 0.980, 0.993, 0.998, 0.9993, 0.9996, 0.9998, 0.9999, 0.99995, 1];
+export const SEPTA_AREA: readonly number[] = [0, 0.0001, 0.0002, 0.006, 0.040, 0.133, 0.285, 0.455, 0.599, 0.706, 0.780, 0.827, 0.857, 0.885, 0.912, 0.933, 0.949, 0.962, 0.975, 0.987, 1];
+export const VEIN_AREA: readonly number[] = [0, 0.0001, 0.0002, 0.0003, 0.006, 0.039, 0.127, 0.259, 0.403, 0.540, 0.656, 0.763, 0.855, 0.912, 0.941, 0.958, 0.969, 0.978, 0.986, 0.994, 1];
 /** The share of a channel's final area shown at growth p (linear between the measured points). */
 export function areaAt(T: readonly number[], p: number): number {
   const x = clamp(p, 0, 1) * (T.length - 1), k = Math.min(T.length - 2, Math.floor(x));
@@ -57,7 +58,7 @@ export const septaGrowth = (septU: number): number => growthForArea(SEPTA_AREA, 
 export function growGoal(s: { septU: number; fibPre: number; fibPost: number }): [number, number, number] {
   const g = (x: number) => clamp(x, 0, 1) ** 1.1;
   const pS = septaGrowth(s.septU);   // (the yield rides the same eased growth: with septU 0, schistosomiasis, NCPH, SOS and Budd-Chiari, nothing changes)
-  return [pS, s.fibPre > 0.03 ? growthForArea(TRACT_AREA, clamp(s.fibPre, 0, 1)) * (1 - TRACT_YIELD * pS) : 0, s.fibPost > 0.05 ? g(s.fibPost) * (1 - CV_YIELD * pS) : 0];
+  return [pS, s.fibPre > 0.03 ? growthForArea(TRACT_AREA, clamp(s.fibPre, 0, 1)) * (1 - TRACT_YIELD * pS) : 0, s.fibPost > 0.05 ? growthForArea(VEIN_AREA, g(s.fibPost)) * (1 - CV_YIELD * pS) : 0];
 }
 
 /** One step of a channel's growth towards its goal, dt seconds: it closes on the goal with time constant GROW_TAU, at most GROW_RATE a second (so a drag is followed live and a jump is an ease, not a pop). */

@@ -3,36 +3,22 @@
 // and cirrhosis's septa were 75 % drawn at 20 %. The stage now follows the slider's position and the area, not the growth, is put on the slider. Judged on the painter's node twin.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rasterCtx } from './helpers/raster-ctx.ts';
-import { buildLobule } from '../src/scene/lobule/geometry.ts';
-import { PLATE_BOX, PLATE_S, plateShape } from '../src/scene/lobule/plate.ts';
-import { collagenInput, paintCollagenWorld } from '../src/scene/lobule/collagen-paint.ts';
-import { collagenTau } from '../src/scene/lobule/collagen-tau.ts';
-import { tractReveal } from './helpers/tract-front.ts';
-import { SEPTA_AREA, TRACT_AREA, front, growGoal, septaGrowth, septaStrength } from '../src/scene/lobule/growth.ts';
+import { strandTwin } from './helpers/strand-areas.ts';
+import { SEPTA_AREA, TRACT_AREA, VEIN_AREA, growGoal, septaGrowth } from '../src/scene/lobule/growth.ts';
 import { cirrhosisStages, sliderStage } from '../src/scene/lobule/model.ts';
-import { lookColours } from '../src/scene/lobule/lz-colours.ts';
-import { useTokens } from '../src/scene/lobule/from2d/lobule-paint.generated.js';
-import { DISC_R } from '../src/scene/lobule/widths.ts';
 
-const net = buildLobule(), shape = { ...plateShape(net), cells: [] };
-const look = 'dark' as never, L = lookColours(look);
-useTokens((n: string, a?: number | string) => L.tk(n, a));
-const N = 300, B = PLATE_BOX * PLATE_S, sc = N / (2 * B), cv = DISC_R.cv;
-const tau = collagenTau(shape, cv * PLATE_S, N, B), tractAt = tractReveal(N, B);
-const lT = (() => { const r = rasterCtx(N); paintCollagenWorld(r.ctx, N, sc, -B, -B, collagenInput(shape, cv, look), 'tracts'); return r; })();
-const lS = (() => { const r = rasterCtx(N); paintCollagenWorld(r.ctx, N, sc, -B, -B, collagenInput(shape, cv, look), 'septa'); return r; })();
-const tractArea = (p: number): number => { let t = 0; for (let i = 0; i < N * N; i++) t += lT.alpha[i]! * tractAt(i, p); return t; };
-const septaArea = (p: number): number => { let s = 0; for (let i = 0; i < N * N; i++) s += lS.alpha[i]! * front(tau[4 * i]!, p) * septaStrength(p); return s; };
+// (Strand by strand since 30 Nov, "D Reach and thicken": the areas are of the painted bundles revealed by their own arrival times, per channel.)
+const T = strandTwin(300);
+const tractArea = (p: number): number => T.area(1, p), veinArea = (p: number): number => T.area(2, p), septaArea = (p: number): number => T.area(0, p);
 
 test('the measured area tables (growth.ts) are what the painters show, within 0.04', () => {
-  const tFull = tractArea(1), sFull = septaArea(1);
+  const full = [septaArea(1), tractArea(1), veinArea(1)];
   for (let k = 0; k <= 20; k += 2) {
     const p = k / 20;
-    assert.ok(Math.abs(tractArea(p) / tFull - TRACT_AREA[k]!) <= 0.04, `tracts at p ${p}: ${(tractArea(p) / tFull).toFixed(3)} vs ${TRACT_AREA[k]}`);
-    assert.ok(Math.abs(septaArea(p) / sFull - SEPTA_AREA[k]!) <= 0.04, `septa at p ${p}: ${(septaArea(p) / sFull).toFixed(3)} vs ${SEPTA_AREA[k]}`);
+    for (const [i, name, area, table] of [[0, 'septa', septaArea, SEPTA_AREA], [1, 'tracts', tractArea, TRACT_AREA], [2, 'vein', veinArea, VEIN_AREA]] as const)
+      assert.ok(Math.abs(area(p) / full[i]! - table[k]!) <= 0.04, `${name} at p ${p}: ${(area(p) / full[i]!).toFixed(3)} vs ${table[k]}`);
   }
-  for (const T of [TRACT_AREA, SEPTA_AREA]) for (let k = 1; k < T.length; k++) assert.ok(T[k]! > T[k - 1]! || (k === 1 && T[0] === 0), 'strictly rising, so every stage has a growth');
+  for (const t of [TRACT_AREA, SEPTA_AREA, VEIN_AREA]) for (let k = 1; k < t.length; k++) assert.ok(t[k]! > t[k - 1]!, 'strictly rising, so every stage has a growth');
 });
 
 test('Fibrosis · portal tract: its collagen area rises by at least 5 % of the final in every 10 % of the slider, and is whole at the top', () => {
@@ -48,8 +34,10 @@ test('Fibrosis · portal tract: its collagen area rises by at least 5 % of the f
   assert.ok(tractArea(growGoal({ septU: 0, fibPre: sliderStage(1 + 79 * 0.2), fibPost: 0 })[1]!) / full < 0.4, 'portal fibrosis is not F3 at 20 % (under 40 % of its final area)');
 });
 
-test('Fibrosis · central vein and sinusoids: the stage rises in every 10 % of the slider (no 10 % step under 0.05) and reaches 1 at the top', () => {
+test('Fibrosis · central vein and sinusoids: the stage rises in every 10 % of the slider (no 10 % step under 0.05) and reaches 1 at the top; the vein\'s collagen area rises with it', () => {
   for (let s = 10; s <= 100; s += 10) assert.ok(sliderStage(1 + 79 * s / 100) - sliderStage(1 + 79 * (s - 10) / 100) >= 0.05, `${s} %`);
+  const vfull = veinArea(growGoal({ septU: 0, fibPre: 0, fibPost: 1 })[2]!); let last = 0;
+  for (let s = 10; s <= 100; s += 10) { const a = veinArea(growGoal({ septU: 0, fibPre: 0, fibPost: sliderStage(1 + 79 * s / 100) })[2]!) / vfull; assert.ok(a - last >= 0.04, `vein ${s} %: ${a.toFixed(3)} after ${last.toFixed(3)}`); last = a; }
   assert.equal(sliderStage(80), 1); assert.equal(sliderStage(1), 0);
 });
 

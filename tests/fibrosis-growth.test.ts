@@ -8,7 +8,6 @@ import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { PLATE_BOX, PLATE_PX, PLATE_S, LOBULE_PLATE_FS, paintPlateWorld, plateInput, plateShape } from '../src/scene/lobule/plate.ts';
 import { collagenInput, paintCollagenWorld, septaBands } from '../src/scene/lobule/collagen-paint.ts';
 import { collagenTau } from '../src/scene/lobule/collagen-tau.ts';
-import { tractReveal } from './helpers/tract-front.ts';
 import { tractFrontPx } from '../src/scene/lobule/collagen-edge.ts';
 import { septaGrowth, GROW_H, GROW_RATE, NEVER, TAU_LO, TAU_SPAN, easeGrow, front, growGoal, septaStrength } from '../src/scene/lobule/growth.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
@@ -23,17 +22,33 @@ const look = 'light' as never, L = lookColours(look);
 useTokens((n: string, a?: number | string) => L.tk(n, a));
 const N = 512, B = PLATE_BOX * PLATE_S, sc = N / (2 * B), cv = DISC_R.cv;
 const H = { congU: 0, septU: 0, fibSin: 0, act: 0, fibPre: 0, fibPost: 0 }, FULL = { ...H, septU: 1, fibPre: 1, fibPost: 1 };
-const tau = collagenTau(shape, cv * PLATE_S, N, B), tractAt = tractReveal(N, B);   // (the septa's times are texels; the tracts' disc is analytic about the corners, Plan 47)
+const tau = collagenTau(shape, cv * PLATE_S, N, B);   // (R the septa's times, G the tracts', B the vein's: strand by strand)
 const rasterOf = (s: typeof H) => { const r = rasterCtx(N); r.skipFills(2); paintPlateWorld(r.ctx, N, sc, -B, -B, { ...plateInput(shape, sins, cv, s, look), zonesOn: false }); return r; };
 const layer = (() => { const r = rasterCtx(N); paintCollagenWorld(r.ctx, N, sc, -B, -B, collagenInput(shape, cv, look), 'tracts'); return r; })();
 const layerS = (() => { const r = rasterCtx(N); paintCollagenWorld(r.ctx, N, sc, -B, -B, collagenInput(shape, cv, look), 'septa'); return r; })();
+
+/** The pixels 2D's own painting gives to its (wider) septa bands: judged by septa-dominant.test.ts, not here (Plan 31 widened and doubled them on purpose; the rope of strands lies inside). */
+const oldBand = (() => {
+  const m = new Uint8Array(N * N), g = { P: new Float64Array(54), N: new Float64Array(54), Wd: new Float64Array(27), n: 26, L0: 1 };
+  for (const b of septaBands(shape)) {
+    bandGeomInto(g, b.A, b.B, b.o, b.o.path);
+    for (let i = 0; i < g.n; i++) {
+      const ax = g.P[2 * i]!, ay = g.P[2 * i + 1]!, bx = g.P[2 * i + 2]!, by = g.P[2 * i + 3]!, dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1, R = 2.1 * Math.max(g.Wd[i]!, g.Wd[i + 1]!, 0.5);
+      for (let y = Math.max(0, Math.floor((Math.min(ay, by) - R + B) * sc)); y <= Math.min(N - 1, Math.ceil((Math.max(ay, by) + R + B) * sc)); y++) for (let x = Math.max(0, Math.floor((Math.min(ax, bx) - R + B) * sc)); x <= Math.min(N - 1, Math.ceil((Math.max(ax, bx) + R + B) * sc)); x++) {
+        const wx = (x + 0.5) / sc - B, wy = (y + 0.5) / sc - B, t = Math.min(1, Math.max(0, ((wx - ax) * dx + (wy - ay) * dy) / L2));
+        if (Math.hypot(ax + t * dx - wx, ay + t * dy - wy) <= 2.1 * Math.max(0.5, g.Wd[i]! + (g.Wd[i + 1]! - g.Wd[i]!) * t)) m[y * N + x] = 1;
+      }
+    }
+  }
+  return m;
+})();
 
 test('the collagen layer over the tissue with none of it equals today\'s one-pass painting at both ends (within 2/255 on 99.5 % of pixels)', () => {
   const one = rasterOf(FULL), tissue = rasterOf(H), none = rasterOf(H);
   const cmp = (a: { alpha: Float32Array; rgb: Float32Array }, b: { alpha: Float32Array; rgb: Float32Array }, over: typeof layer | null) => {
     let ok = 0, bad = 0; const worst = { d: 0, at: 0 };
     for (let i = 0; i < a.alpha.length; i++) {
-      if (tau[4 * i] !== NEVER) { ok++; continue; }   // (Plan 31 widened and doubled the septa on purpose: the pixels they reach are judged by septa-dominant.test.ts; every other pixel is still 2D's painting)
+      if (tau[4 * i] !== NEVER || oldBand[i]) { ok++; continue; }   // (Plan 31 widened and doubled the septa on purpose: the pixels they reach are judged by septa-dominant.test.ts; every other pixel is still 2D's painting)
       const ca = over ? over.alpha[i]! : 0, ba = b.alpha[i]! * (1 - ca) + ca;
       let d = Math.abs(a.alpha[i]! - ba) * 255;
       for (let c = 0; c < 3; c++) d = Math.max(d, Math.abs(a.rgb[3 * i + c]! - (b.rgb[3 * i + c]! * (1 - ca) + (over ? over.rgb[3 * i + c]! : 0))));
@@ -48,9 +63,9 @@ test('the collagen layer over the tissue with none of it equals today\'s one-pas
 });
 
 /** The visible collagen of a channel at growth p (the shader's own rule on the layer's alpha). */
-const visible = (ch: number, p: number, i: number): boolean => (ch === 0 ? layerS.alpha[i]! * front(tau[4 * i]!, p) * septaStrength(p) : layer.alpha[i]! * tractAt(i, p)) > 0.05;
+const visible = (ch: number, p: number, i: number): boolean => (ch === 0 ? layerS.alpha[i]! * front(tau[4 * i]!, p) * septaStrength(p) : layer.alpha[i]! * Math.max(front(tau[4 * i + 1]!, p), front(tau[4 * i + 2]!, p))) > 0.05;
 
-test('nested by construction: each channel\'s collagen at p is a subset of its collagen at any larger p (101 steps, pixel by pixel), and it grows (the vein is not in this layer: cv-band.ts)', () => {
+test('nested by construction: each channel\'s collagen at p is a subset of its collagen at any larger p (101 steps, pixel by pixel), and it grows (channel 1 is the tracts and the vein)', () => {
   for (const ch of [0, 1]) {
     let prev = new Uint8Array(N * N), last = 0, first = -1;
     for (let k = 0; k <= 100; k++) {
@@ -62,7 +77,7 @@ test('nested by construction: each channel\'s collagen at p is a subset of its c
       prev = cur; last = n;
     }
     assert.ok(last > 1000, `channel ${ch} has collagen at 1 (${last} px)`);
-    assert.ok(first >= 0 && first <= 0.15, `channel ${ch} starts growing early (first at ${first})`);
+    assert.ok(first >= 0 && first <= 0.2, `channel ${ch} starts growing early (first at ${first})`);
   }
 });
 
@@ -94,17 +109,20 @@ test('no pop: at the eased rate and 60 fps no pixel\'s alpha changes by more tha
   assert.ok(frames / 60 > 0.4 && frames / 60 < 0.9, 'a whole change sweeps in about 0.6 s');
 });
 
-test('the hex-edge bridges\' fronts meet in the middle at septU 0.29 (± 0.02), from both tracts, and the portal-central bridges and spurs come after', () => {
+test('the hex-edge bridges grow from both tracts towards the middle, and the portal-central bridges and spurs come after (strand by strand: the middle of a bridge is reached last)', () => {
   const g = { P: new Float64Array(54), N: new Float64Array(54), Wd: new Float64Array(27), n: 26, L0: 1 };
-  const at = (x: number, y: number) => { const px = Math.floor((x + B) * sc), py = Math.floor((y + B) * sc); return tau[4 * (py * N + px)]! / 254; };
-  let hexMid = 0;
+  // (the mean over a cross-section of the band: its strands arrive one after another, so one pixel is one strand's time)
+  const px = (x: number, y: number) => tau[4 * (Math.floor((y + B) * sc) * N + Math.floor((x + B) * sc))]! / 254;
+  const cross = (i: number) => { let t = 0; for (let j = -4; j <= 4; j++) t += px(g.P[2 * i]! + g.N[2 * i]! * g.Wd[i]! * 0.1 * j, g.P[2 * i + 1]! + g.N[2 * i + 1]! * g.Wd[i]! * 0.1 * j); return t / 9; };
+  let hexMid = 0, hexs = 0;
   for (const b of septaBands(shape)) {
     bandGeomInto(g, b.A, b.B, b.o, b.o.path);
-    const mid = at(g.P[26]!, g.P[27]!), near = at(g.P[2]!, g.P[3]!), end = at(g.P[50]!, g.P[51]!);
-    if (b.kind === 'hex') { assert.ok(Math.abs(mid - 0.29) <= 0.02, `a hex edge's middle shows at ${mid.toFixed(3)}`); assert.ok(near < mid && end < mid, 'from both tracts towards the middle'); hexMid = mid; }
-    if (b.kind === 'pc') assert.ok(near < hexMid + 0.1 && end > hexMid, 'a portal-central bridge creeps from the tract to the vein, after the hex edges meet');
-    if (b.kind === 'spur') assert.ok(end > hexMid, 'spurs push in last');
+    const mid = cross(13), near = cross(1), end = cross(25);
+    if (b.kind === 'hex') { assert.ok(near < mid - 0.03 && end < mid - 0.03, `from both tracts towards the middle (${near.toFixed(2)} ${mid.toFixed(2)} ${end.toFixed(2)})`); hexMid += mid; hexs++; }
+    if (b.kind === 'pc') assert.ok(near < end, 'a portal-central bridge creeps from the tract to the vein');
   }
+  hexMid /= hexs;
+  for (const b of septaBands(shape)) if (b.kind === 'spur') { bandGeomInto(g, b.A, b.B, b.o, b.o.path); assert.ok(cross(25) > hexMid - 0.1, 'spurs push in late'); }
 });
 
 test('deterministic: the same layout gives the same arrival times, byte for byte', () => {

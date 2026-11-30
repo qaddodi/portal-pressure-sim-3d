@@ -115,11 +115,10 @@ test('the scar mesh is told the vein\'s scale, and both pieces share the band nu
 
 test('shader text: the vein\'s growth is the one front over its painted bundles, read in the one collagen function, and the shader parses', async () => {
   const fs = LOBULE_PLATE_FS;
-  assert.match(fs, /float veinFront\(float rv\)/);
+  assert.match(fs, /float veinInner\(float rv\)/);
   assert.match(fs, /vec2 veinUv\(vec2 uv\)/);
-  assert.match(fs, /veinFront\(length\(uv - 0\.5\) \* CV_SPAN\)/);
+  assert.match(fs, /front\(tt\.y, uP\.z\) \* veinInner\(length\(uv - 0\.5\) \* CV_SPAN\)/);
   assert.doesNotMatch(fs, /float cvA = CV_A/, 'no analytic flat band any more: the vein is bundles');
-  assert.doesNotMatch(fs, /front\(t\.b/, 'channel B is not read');
   const name = '@shaderfrog/glsl-parser'; let parse: ((s: string) => unknown) | null = null;
   try { const m = await import(name); parse = (s) => m.parser.parse(s, { quiet: true }); } catch { /* not installed */ }
   if (parse) parse(fs.replace(/^\n/, '').replace(/^#include.*$/gm, ''));

@@ -56,83 +56,116 @@ export function tractCorners(G: CollagenShape): [number, number, number][] {
 }
 
 const TAU = Math.PI * 2;
-const rgba = (c: ArrayLike<number>, a: number): string => `rgba(${Math.round(c[0]! * 255)},${Math.round(c[1]! * 255)},${Math.round(c[2]! * 255)},${a.toFixed(3)})`;
+/** One bundle of the collagen layer, in its painter's frame: the arguments of fibrousBand (A, B, o), and the order it grows in (q, 0 to 1: Mohammad's pick of 30 Nov, "D Reach and
+ *  thicken": strand by strand from the tract) and whether it grows from both ends (a hex bridge, from both tracts). */
+export interface Strand { A: P2; B: P2; o: BandOpt; q: number; two: boolean }
+/** The three channels of the layer (the growth channels of growth.ts): their bundles, each list in its painter's own drawing order, and the frame the painter draws it in (a tract is
+ *  drawn about its corner, turned toward the centre; the vein about the centre). */
+export interface StrandSet { ch: 0 | 1 | 2; x: number; y: number; angle: number; list: Strand[] }
+const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 /** One bundle of a tract or its cuff: the painter's fibrousBand along a curved path round the tract's centre (the painter's tractPath and cuffPath: a wavy arc of radius r0 and span about the centre). */
 interface ArcOpt extends BandOpt { a0: number; span: number; r0: number; phase: number; rx: number; th: number }
 function arcPath(o: BandOpt, u: number, out: number[]): void {
   const q = o as ArcOpt, a = q.a0 + q.span * u, r = q.r0 + q.th * (0.09 * Math.sin(5 * a + q.phase) + 0.12 * Math.sin(Math.PI * u));
   out[0] = Math.cos(a) * q.rx * r; out[1] = Math.sin(a) * q.rx * r;
 }
-function bundle(c: CanvasRenderingContext2D, rgb: ArrayLike<number>, rx: number, a0: number, span: number, r0: number, phase: number, w: number, a: number, seed: number, e0: number, e1: number, th = 1): void {
+function bundle(rgb: ArrayLike<number>, rx: number, a0: number, span: number, r0: number, phase: number, w: number, a: number, seed: number, e0: number, e1: number, th: number, q: number): Strand {
   const o: ArcOpt = { w, rgb, a, e0, e1, amp: 0, seed, pts: null, path: arcPath, a0, span, r0, phase, rx, th };
-  const A: [number, number] = [0, 0], B: [number, number] = [0, 0], t = [0, 0];
+  const A: P2 = [0, 0], B: P2 = [0, 0], t = [0, 0];
   arcPath(o, 0, t); A[0] = t[0]!; A[1] = t[1]!; arcPath(o, 1, t); B[0] = t[0]!; B[1] = t[1]!;
-  fibrousBand(c, A, B, o);
+  return { A, B, o, q: clamp01(q), two: false };
+}
+/** The septa's bundles: a rope of 4 to 8 along each septum's centre line. They grow in the septa's order (the hex bridges from both tracts first, the portal-central bridges after, the
+ *  spurs last), the middle bundles of a rope first. */
+export function septaStrands(G: CollagenShape, PRE: ArrayLike<number>): Strand[] {
+  const out: Strand[] = [], g = { P: new Float64Array(54), N: new Float64Array(54), Wd: new Float64Array(27), n: 26, L0: 1 };
+  for (const b of septaBands(G, PRE)) {
+    bandGeomInto(g, b.A, b.B, b.o, b.o.path);
+    const gP = Float64Array.from(g.P), gN = Float64Array.from(g.N), gW = Float64Array.from(g.Wd);   // (this band's own copy: the path closures below outlive the loop)
+    const nb = b.kind === 'hex' ? 8 : b.kind === 'pc' ? 6 : 4;
+    for (let j = 0; j < nb; j++) {
+      const sd = b.o.seed * 13 + j * 7, off0 = ((j + 0.5) / nb - 0.5) * 0.95, ph = fibHash(sd + 1) * TAU;
+      const path = (_o: BandOpt, u: number, out2: number[]): void => {
+        const f = Math.min(1, Math.max(0, u)) * 26, i = Math.min(25, Math.floor(f)), t = f - i, m = (k: number): number => lerp(gP[2 * i + k]!, gP[2 * i + 2 + k]!, t), nn = (k: number): number => lerp(gN[2 * i + k]!, gN[2 * i + 2 + k]!, t);
+        const wd = lerp(gW[i]!, gW[i + 1]!, t), off = off0 + 0.07 * Math.sin(TAU * 1.3 * u + ph);
+        out2[0] = m(0) + nn(0) * off * wd; out2[1] = m(1) + nn(1) * off * wd;
+      };
+      const A: P2 = [0, 0], B: P2 = [0, 0], t2 = [0, 0];
+      path(b.o, 0, t2); A[0] = t2[0]!; A[1] = t2[1]!; path(b.o, 1, t2); B[0] = t2[0]!; B[1] = t2[1]!;
+      const base = b.kind === 'hex' ? 0.28 * fibHash(b.o.seed) : b.kind === 'pc' ? 0.3 + 0.35 * fibHash(b.o.seed) : 0.72 + 0.25 * fibHash(b.o.seed);
+      const q = base + 0.1 * Math.abs((j + 0.5) / nb - 0.5) * 2 + 0.03 * fibHash(sd + 8);
+      out.push({ A, B, q: clamp01(q), two: b.kind === 'hex', o: { w: b.o.w * (1.25 / nb) * (0.8 + 0.5 * fibHash(sd + 2)), rgb: PRE, a: 0.7 + 0.3 * fibHash(sd + 3), e0: 0.5, e1: 0.5, amp: 0, seed: sd, pts: null, path } });
+    }
+  }
+  return out;
 }
 /** The septa at their fullest (Mohammad, 23 Nov 2026: "the cirrhosis needs to look kinda like [the periportal fibrosis]"): each septum is a rope of the same curving bundles the tracts are made of, not one wide band: 3 to 6 bundles lying side by side along its smooth
  *  centre line, each with its own width, intensity, waviness and fibres, tapering at their ends, so a septum has the periportal bundles' character, fade and variation. Painted on a layer of their own (Plan 31: see paintCollagenWorld). Every bundle lies within the
  *  band's body, so the arrival times (collagen-tau.ts, the whole band) still cover every pixel. */
 export function paintSepta(c: CanvasRenderingContext2D, P: CollagenInput): void {
-  const { G, dark } = P, PRE = dark ? PRE_DARK : PRE_LIGHT, g = { P: new Float64Array(54), N: new Float64Array(54), Wd: new Float64Array(27), n: 26, L0: 1 };
-  for (const b of septaBands(G, PRE)) {
-    bandGeomInto(g, b.A, b.B, b.o, b.o.path);
-    const nb = b.kind === 'hex' ? 8 : b.kind === 'pc' ? 6 : 4;
-    for (let j = 0; j < nb; j++) {
-      const sd = b.o.seed * 13 + j * 7, off0 = ((j + 0.5) / nb - 0.5) * 0.95, ph = fibHash(sd + 1) * TAU;
-      const path = (_o: BandOpt, u: number, out: number[]): void => {
-        const f = Math.min(1, Math.max(0, u)) * 26, i = Math.min(25, Math.floor(f)), t = f - i, m = (k: number): number => lerp(g.P[2 * i + k]!, g.P[2 * i + 2 + k]!, t), nn = (k: number): number => lerp(g.N[2 * i + k]!, g.N[2 * i + 2 + k]!, t);
-        const wd = lerp(g.Wd[i]!, g.Wd[i + 1]!, t), off = off0 + 0.07 * Math.sin(TAU * 1.3 * u + ph);
-        out[0] = m(0) + nn(0) * off * wd; out[1] = m(1) + nn(1) * off * wd;
-      };
-      const A: [number, number] = [0, 0], B: [number, number] = [0, 0], t2 = [0, 0];
-      path(b.o, 0, t2); A[0] = t2[0]!; A[1] = t2[1]!; path(b.o, 1, t2); B[0] = t2[0]!; B[1] = t2[1]!;
-      fibrousBand(c, A, B, { w: b.o.w * (1.25 / nb) * (0.8 + 0.5 * fibHash(sd + 2)), rgb: PRE, a: 0.7 + 0.3 * fibHash(sd + 3), e0: 0.5, e1: 0.5, amp: 0, seed: sd, pts: null, path });
-    }
-  }
+  const { G, dark } = P;
+  for (const b of septaStrands(G, dark ? PRE_DARK : PRE_LIGHT)) fibrousBand(c, b.A, b.B, b.o);
   c.globalAlpha = 1;
 }
 
-/** One portal tract at its fullest (Mohammad, 23 Nov 2026: "a hard-edged pale disc ... clipped straight where it meets the hepatocytes"): the painter's curving bundles (fibrousTract's own, 10 crossing the tract and 18 in a collar round it), but with NO flat disc under them and NO clip, so the tract has no rim and no bundle is cut at a circle. The shader's front fades over this (collagen-edge.ts TRACT_FRONT_K). */
-export function paintTract(c: CanvasRenderingContext2D, x: number, y: number, radius: number, angle: number, rgb: ArrayLike<number>, seed: number): void {
-  c.save(); c.translate(x, y); c.rotate(angle);
-  const phase = fibHash(seed) * TAU;
-  // (a few long bundles sweep across the tract, thin and sparse: they are what makes it a tract and not a round ring; the rings below do the filling, so it reads as layered bands and not a tangle)
+/** One portal tract's bundles in the tract's own frame (rx its radius): five sweepers, a floor of three rings, four rings of wide ropes; they grow from the core outward (the rings'
+ *  own order, a little different for every tract). */
+export function tractStrands(radius: number, seed: number, rgb: ArrayLike<number>): Strand[] {
+  const out: Strand[] = [], phase = fibHash(seed) * TAU, off = 0.18 * fibHash(seed + 3);
   for (let k = 0; k < 5; k++) {
-    const sd = seed + k * 37, w = radius * 0.1 * (0.7 + 0.6 * fibHash(sd + 3));
-    bundle(c, rgb, radius, fibHash(sd) * TAU, 1.2 + 1.6 * fibHash(sd + 1), 0.25 + 0.65 * fibHash(sd + 2), phase, w, 0.55 + 0.4 * fibHash(sd + 4), sd, 0.2, 0.25);
+    const sd = seed + k * 37, w = radius * 0.1 * (0.7 + 0.6 * fibHash(sd + 3)), r0 = 0.25 + 0.65 * fibHash(sd + 2);
+    out.push(bundle(rgb, radius, fibHash(sd) * TAU, 1.2 + 1.6 * fibHash(sd + 1), r0, phase, w, 0.55 + 0.4 * fibHash(sd + 4), sd, 0.2, 0.25, 1, 0.08 + 0.7 * (r0 - 0.25) / 0.65 + off + 0.1 * fibHash(sd + 9)));
   }
-  // (a floor: two rings of wide, light bundles that overlap their neighbours, so no part of a tract is bare and the tissue never shows through as a hole; Mohammad 23 Nov: "the fibrosis bands are sometimes missing in portal areas")
   for (let ring = 0; ring < 3; ring++) for (let k = 0; k < 7; k++) {
     const sd = 311 + ring * 19 + k;
-    bundle(c, rgb, radius, TAU * k / 7 + ring * 0.45 + phase, TAU / 7 * (1.7 + 0.4 * fibHash(sd)), 0.28 + 0.28 * ring, fibHash(sd + 5) * TAU, radius * (ring === 1 ? 0.36 : ring ? 0.27 : 0.3), (ring === 2 ? 0.42 : 0.64) + 0.14 * fibHash(sd + 4), sd, 0.8, 0.8, 0.5);
+    out.push(bundle(rgb, radius, TAU * k / 7 + ring * 0.45 + phase, TAU / 7 * (1.7 + 0.4 * fibHash(sd)), 0.28 + 0.28 * ring, fibHash(sd + 5) * TAU, radius * (ring === 1 ? 0.36 : ring ? 0.27 : 0.3), (ring === 2 ? 0.42 : 0.64) + 0.14 * fibHash(sd + 4), sd, 0.8, 0.8, 0.5, 0.02 + 0.6 * ring / 2 + off + 0.15 * fibHash(sd + 9)));
   }
-  // (the bands: wide ropes on the floor, concentric about the tract as the periportal fibrosis lies, each ring with its own start, length, width and intensity. They are wide (about a sixth of the tract, past the relief's coarse mip), so each band has a lit and a shade side and the tract reads as bands and not as a ball of hairlines; the outer ring is partial, so the tract frays by its bands; Mohammad 23 Nov: "wide bands", capture bbe955e5, treatment 10)
   for (let ring = 0; ring < 4; ring++) {
     const n = ring === 3 ? 2 : 3;
     for (let k = 0; k < n; k++) {
       const sd = 211 + ring * 17 + k, len = TAU / n * ((ring === 3 ? 0.55 : 0.85) + 0.3 * fibHash(sd + 1));
-      bundle(c, rgb, radius, TAU * k / n + ring * 0.83 + phase, len, 0.2 + 0.24 * ring, fibHash(sd + 5) * TAU, radius * (0.15 + 0.06 * fibHash(sd + 3)), 0.8 + 0.2 * fibHash(sd + 4) - (ring === 3 ? 0.15 : 0), sd, 0.45, 0.5, 0.3);
+      out.push(bundle(rgb, radius, TAU * k / n + ring * 0.83 + phase, len, 0.2 + 0.24 * ring, fibHash(sd + 5) * TAU, radius * (0.15 + 0.06 * fibHash(sd + 3)), 0.8 + 0.2 * fibHash(sd + 4) - (ring === 3 ? 0.15 : 0), sd, 0.45, 0.5, 0.3, 0.1 + 0.75 * ring / 3 + off + 0.1 * fibHash(sd + 9)));
     }
   }
+  return out;
+}
+/** One portal tract at its fullest (Mohammad, 23 Nov 2026: "a hard-edged pale disc ... clipped straight where it meets the hepatocytes"): the painter's curving bundles (fibrousTract's own, 10 crossing the tract and 18 in a collar round it), but with NO flat disc under them and NO clip, so the tract has no rim and no bundle is cut at a circle. The shader's front fades over this (collagen-edge.ts TRACT_FRONT_K). */
+export function paintTract(c: CanvasRenderingContext2D, x: number, y: number, radius: number, angle: number, rgb: ArrayLike<number>, seed: number): void {
+  c.save(); c.translate(x, y); c.rotate(angle);
+  for (const b of tractStrands(radius, seed, rgb)) fibrousBand(c, b.A, b.B, b.o);
   c.restore();
 }
 
-/** The central vein's collagen at its fullest, the same bundles round the vein (Mohammad, 23 Nov 2026: "the central vein fibrosis is just bad", "unify the fibrosis"): rings of curving bundles from the scar's innermost edge (CV_FILL of the lumen) out to the collar's outer edge, as
- *  round as the vein, painted into the tracts' plate about the vein's centre. The shader (plate.ts) shows the part of it that has grown: from the lumen's edge to the collar's, on the live wall radius. */
-export function paintVein(c: CanvasRenderingContext2D, P: CollagenInput): void {
-  const { G, dark } = P, PRE = dark ? PRE_DARK : PRE_LIGHT, rw = P.cvIn;
-  if (rw <= 0) return;
+/** The central vein's bundles in the vein's own frame (about the centre): rings from the scar's innermost edge out to the collar's, the inner rings first. Empty with no vein (cvIn 0). */
+export function veinStrands(G: CollagenShape, cvIn: number, rgb: ArrayLike<number>): Strand[] {
+  const out: Strand[] = [], rw = cvIn;
+  if (rw <= 0) return out;
   const rMin = rw * (1 - CV_FILL), rMax = rw + G.rcv0 * (CV_COLLAR0 + CV_COLLAR_K), nR = 5, nB = 6;
-  c.save(); c.translate(G.cx, G.cy);
   for (let ring = 0; ring < nR; ring++) {
     const r = rMin + (rMax - rMin) * (ring + 0.5) / nR, wr = (rMax - rMin) / nR;
     for (let k = 0; k < nB; k++) {
       // (the collar thins outward: the outer rings are shorter and lighter, so its edge is the ends of bundles fraying into the tissue and not a round plateau or a glow)
-      const sd = 600 + ring * 31 + k, out = ring / (nR - 1), span = TAU / nB * (1.55 + 0.35 * fibHash(sd) - 0.6 * out * out);
-      bundle(c, PRE, 1, TAU * k / nB + ring * 0.37, span, r, fibHash(sd + 5) * TAU, wr * (0.95 + 0.4 * fibHash(sd + 3)), (0.8 + 0.2 * fibHash(sd + 4)) * (1 - 0.45 * out * out), sd, 0.85, 0.85, r * 0.04);
+      const sd = 600 + ring * 31 + k, o = ring / (nR - 1), span = TAU / nB * (1.55 + 0.35 * fibHash(sd) - 0.6 * o * o);
+      out.push(bundle(rgb, 1, TAU * k / nB + ring * 0.37, span, r, fibHash(sd + 5) * TAU, wr * (0.95 + 0.4 * fibHash(sd + 3)), (0.8 + 0.2 * fibHash(sd + 4)) * (1 - 0.45 * o * o), sd, 0.85, 0.85, r * 0.04, 0.7 * ring / (nR - 1) + 0.3 * fibHash(sd + 9)));
     }
   }
+  return out;
+}
+/** The central vein's collagen at its fullest, the same bundles round the vein (Mohammad, 23 Nov 2026: "the central vein fibrosis is just bad", "unify the fibrosis"): rings of curving bundles from the scar's innermost edge (CV_FILL of the lumen) out to the collar's outer edge, as
+ *  round as the vein, painted into the tracts' plate about the vein's centre. The shader (plate.ts) shows the part of it that has grown: from the lumen's edge to the collar's, on the live wall radius. */
+export function paintVein(c: CanvasRenderingContext2D, P: CollagenInput): void {
+  const { G, dark } = P;
+  c.save(); c.translate(G.cx, G.cy);
+  for (const b of veinStrands(G, P.cvIn, dark ? PRE_DARK : PRE_LIGHT)) fibrousBand(c, b.A, b.B, b.o);
   c.restore();
+}
+
+/** Every bundle of the layer by channel, with the frame each is drawn in (the arrival times, collagen-tau.ts, read these: one list for the painter and the times). */
+export function strandSets(G: CollagenShape, dark: boolean, cvIn: number): StrandSet[] {
+  const PRE = dark ? PRE_DARK : PRE_LIGHT, out: StrandSet[] = [{ ch: 0, x: 0, y: 0, angle: 0, list: septaStrands(G, PRE) }];
+  for (const [x, y, ci] of tractCorners(G)) out.push({ ch: 1, x, y, angle: Math.atan2(y - G.cy, x - G.cx), list: tractStrands(G.rt * 1.7, 900 + ci * 71, PRE) });
+  out.push({ ch: 2, x: G.cx, y: G.cy, angle: 0, list: veinStrands(G, cvIn, PRE) });
+  return out;
 }
 
 /** The portal tracts at their fullest, in the painter's order. The central vein's collagen is NOT painted: cv-band.ts draws it from its radius (the painted fibres made a second, see-through ring round the solid one). */

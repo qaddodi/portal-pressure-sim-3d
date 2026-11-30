@@ -4,7 +4,6 @@
 import { CEL_TISSUE_GLSL } from './cel.ts';
 import { CEL_LIGHT_GLSL } from '../cel-glsl.ts';
 import { COLL_EDGE_LO, COLL_LOD_SEPTA, COLL_LOD_TRACT, COLL_EDGE_TOP, COLL_RELIEF_G, RELIEF_D_PX, RELIEF_GLSL, RELIEF_LOD } from './relief.ts';
-import { COLL_EDGE_GLSL } from './collagen-edge.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import { DataTexture } from 'three';
 import { paintWorldInto, useTokens } from './from2d/lobule-paint.generated.js';
@@ -123,7 +122,6 @@ const float PLATE_EDGE_K = ${PLATE_EDGE_K.toFixed(3)};
 ${FADE_GLSL}
 varying vec2 vL;   // the world light in the plate's own x and y (PLATE_LIGHT_GLSL)
 ${RELIEF_GLSL}
-${COLL_EDGE_GLSL}
 ${cvBandGlsl(2 * PLATE_BOX)}
 uniform sampler2D map;
 uniform sampler2D mapB;   // the plate being crossfaded in, mixB of the way (0: none): one sampling of both, so the mix of two premultiplied plates is whole at every step (alpha (1-e)A + eB, never a gap)
@@ -131,7 +129,7 @@ uniform float mixB;
 uniform float opacity;
 uniform sampler2D mapC;    // the collagen atlas (collagen-paint.ts: the tracts on the left plate, the septa on the right): the painter's three soft passes and its fibres
 uniform sampler2D mapCB;   // its twin for a crossfade (the same texture when only the tissue changed); sampled in collagenAt, so it must be declared (Plan 28: it was not, and the device refused the program)
-uniform sampler2D mapT;    // the septa's arrival times (collagen-tau.ts): R arrival (255 never)
+uniform sampler2D mapT;    // the arrival times (collagen-tau.ts): R the septa's, G the tracts', B the vein's (255 never)
 uniform vec3 uP;           // the growth of the three channels now (growth.ts: eased on the clock, so a change of fibrosis shows more or less of the one layer and repaints nothing)
 uniform vec3 uBase;     // the tissue the plate lies on (the cells' tone): the scar of the central vein, which lies over a pool and not over cells, takes the band over it
 uniform float uBaseK;   // 1: the central vein's scar mesh (cv-band.ts inside the wall, over uBase), 0: the marks plate (the tissue and the collagen layer, then cv-band.ts past the wall)
@@ -182,10 +180,10 @@ vec2 veinUv(vec2 uv) {
   float kz = 1.0 - smoothstep(0.45, 0.55, length(uv - 0.5) * CV_SPAN);
   return 0.5 + (uv - 0.5) * mix(1.0, CV_NOM / max(uCv.y, 1e-4), kz);
 }
-// how much of the vein's collagen has grown at a point rv lobule radii from its centre: from the lumen's edge out to the collar's, soft at both ends (it frays into the bundles' own ends, never a glow)
-float veinFront(float rv) {
+// where the vein's collagen may lie: from the live lumen's edge outward (the lumen closes in as the cuff grows out, cv-band.ts), soft at the edge; its growth is the arrival times' (strand by strand), not a radius
+float veinInner(float rv) {
   float h = 0.012;
-  return smoothstep(uCv.x - h, uCv.x + h, rv) * (1.0 - smoothstep(uCv.y + 0.75 * (uCv.z - uCv.y), uCv.z, rv)) * uCv.w;
+  return smoothstep(uCv.x - h, uCv.x + h, rv) * uCv.w;
 }
 vec4 collagenAt(vec2 uv) {
   gCov = 0.0; gFr = vec2(0.0);
@@ -197,16 +195,9 @@ vec4 collagenAt(vec2 uv) {
   cs = softPass(cs, uvS, ${COLL_LOD_SEPTA.toFixed(1)});
   cu = softPass(cu, uvT, ${COLL_LOD_TRACT.toFixed(1)});
   float fs = front(texture2D(mapT, uv).r * (255.0 / 254.0), uP.x) * (0.75 + 0.25 * uP.x);
-  // the tracts: the nearest hexagon corner (the lobule's corners are at cos and sin of k pi/3, in lobule radii; v is up, y is down)
-  float rT = 1e9;
-  for (int i = 0; i < 6; i++) {
-    float an = float(i) * 1.0471975512;
-    rT = min(rT, length((uv - vec2(0.5 + cos(an) / ${(2 * PLATE_BOX).toFixed(2)}, 0.5 - sin(an) / ${(2 * PLATE_BOX).toFixed(2)})) * PLATE_PXF));
-  }
-  float tp = (uP.y - TRACT_TAU_LO) * TRACT_TAU_K;   // (the front's tau in the painter's units: the disc is whole to 0.8 rt + 0.9 tp rt)
-  float fT = TRACT_FRONT_K * TRACT_RT_PX * (0.8 + 0.9 * tp);   // (the front's radius; it fades over TRACT_SOFT of itself either side, so no bundle is cut)
-  float eT = fT - rT, hT = TRACT_SOFT * fT;
-  float ft = max(smoothstep(-hT, hT, eT) * smoothstep(TRACT_TAU_LO - TRACT_RAMP_H, TRACT_TAU_LO + TRACT_RAMP_H, uP.y), veinFront(length(uv - 0.5) * CV_SPAN));   // (the first arrival eases in: its disc never pops at its first radius)
+  // the tracts and the vein: each bundle's strands arrive one after another from its anchor (collagen-tau.ts G and B, read where the collagen is: the vein's own scale), the first arrival easing in, so nothing pops
+  vec2 tt = texture2D(mapT, uvV).gb * (255.0 / 254.0);
+  float ft = max(front(tt.x, uP.y), front(tt.y, uP.z) * veinInner(length(uv - 0.5) * CV_SPAN));
   gCov = max(cs.a * fs, cu.a * ft); gFr = vec2(fs, ft);
   gWs = cs.a * fs / max(cs.a * fs + cu.a * ft, 1e-4);
   // (the septa first, the tracts over them, as the painter lays them)
