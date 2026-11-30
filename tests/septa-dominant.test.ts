@@ -142,7 +142,8 @@ test('Plan 31c: the cleared home disc follows the drawn tract collagen: Healthy 
   const { homeRadius, homeK, HOME_TRACT_R, HOME_EASE, LOBULE_FIELD_FS } = await import('../src/scene/lobule/field.ts');
   const { easeGrow, GROW_H } = await import('../src/scene/lobule/growth.ts');
   assert.equal(homeK(0), 0, 'Healthy: nothing cleared, the field is untouched');
-  assert.match(LOBULE_FIELD_FS, /home \*= homeK;/);
+  assert.match(LOBULE_FIELD_FS, /home \*= homeK \* tCov;/, 'the clear lies only where the tract collagen has arrived (no dark disc round a few strands, 30 Nov)');
+  assert.match(LOBULE_FIELD_FS, /smoothstep\(tT - 0\.065, tT \+ 0\.065, homeP\)/, 'the plate shader\'s own front');
   assert.ok(Math.abs(homeRadius(1) - HOME_TRACT_R) < 1e-12, 'growth 1 is the tract\'s full reach');
   for (const p of [0.25, 0.5, 0.75, 1]) assert.ok(homeRadius(p) >= net.rt * (0.8 + 0.9 * Math.min(1, p + GROW_H)) * 1.06 - 1e-12, `p ${p}: the disc reaches the front's outer edge, cuff swell included`);
   // no pop: the clear share at a pixel just outside the disc, at every frame of an eased 0 to 1 and back
