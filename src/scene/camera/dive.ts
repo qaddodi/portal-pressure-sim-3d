@@ -7,13 +7,16 @@
 //     so going in and coming out is the same picture run both ways, and reversing mid-move is the same picture run back.
 import { FOV } from './shots.ts';
 
-/** How long each dive takes (ms): body to lobule 1.5 s (2D's LOBULE_MS_MAX), lobule to sinusoid 1.3 s, body straight to the sinusoid 2.4 s (and back). A move that is none of those keeps `fallback`. */
-// (lobule <-> sinusoid 1.0 s, 30 Nov 2026 Mohammad: "still slow" at 1.8 s, then at 1.3 s; now about 4.3 doublings a second, first 200 ms moves about 8 %)
-export const DIVE_BODY_MS = 1500, DIVE_SINUSOID_MS = 1000;
-/** Body straight to the sinusoid (Mohammad, 27 Nov 2026: "diving from anatomy to lobule the camera is faster to zoom than from anatomy to sinusoid???"). It was the two dives added (3.3 s): one glide
- *  of 14 doublings spread evenly over it, so it reached the lobule's depth at 2.0 s where Anatomy -> Lobule has landed at 1.5 s, at two thirds of its top speed.
- *  At 2.4 s it is at the lobule's depth at about 1.45 s, with a top speed of 11 doublings a second against the short dive's 12.5 (tests/dive-speeds.test.ts). */
-export const DIVE_THROUGH_MS = 2400;
+/** ONE zoom speed for every dive (Mohammad, 30 Nov 2026, Q4a: "one zoom speed ... so every dive feels like the same hand"): Anatomy -> Lobule's own pace, 6.66 doublings of the camera's distance a
+ *  second on average (1.5 s for its 10 doublings on a Mac). Every dive's time is its zoom size over this, through `diveMsOfZoom`: Anatomy <-> Lobule, Lobule <-> Sinusoid, Anatomy <-> Sinusoid and the
+ *  Circuit <-> either, both ways, on every screen. The ease and the crossfades are shares of the move, so they scale with the time. */
+export const DIVE_SPEED = 6.66;
+/** A dive's time (ms) for a zoom of `doublings` (the camera's distance halving or doubling that many times), at the one speed. Never under 300 ms. */
+export const diveMsOfZoom = (doublings: number): number => Math.max(300, Math.round((1000 * Math.abs(doublings)) / DIVE_SPEED));
+/** The zoom of each dive on a Mac in doublings (measured: tests/dive-speeds.test.ts): the time `diveMs` gives when the caller cannot measure its own room's. The rig's `diveMsTo` measures the real one
+ *  (a phone's lobule is framed further out: 9.0 doublings, and its sinusoid nearer: 5.2). */
+export const DIVE_ZOOM_BODY = 10, DIVE_ZOOM_SINUSOID = 4.3, DIVE_ZOOM_THROUGH = 14.4;
+export const DIVE_BODY_MS = diveMsOfZoom(DIVE_ZOOM_BODY), DIVE_SINUSOID_MS = diveMsOfZoom(DIVE_ZOOM_SINUSOID), DIVE_THROUGH_MS = diveMsOfZoom(DIVE_ZOOM_THROUGH);
 export type DiveView = 'body' | 'circuit' | 'lobule' | 'sinusoid';
 /** How deep a view stands in the figure: the body and the Circuit outside (0), the lobule in the liver (1), the sinusoid in the lobule (2). */
 const inside = (v: DiveView): number => v === 'lobule' ? 1 : v === 'sinusoid' ? 2 : 0;
@@ -27,10 +30,12 @@ export function passedThrough(from: DiveView, to: DiveView): DiveView[] {
 }
 /** How long the hold on a passed-through view eases in or out when a move is turned mid-flight (a move from rest, or a landing, switches it where nothing shows it: see scene setView). */
 export const PASS_HOLD_MS = 350;
-export function diveMs(from: DiveView, to: DiveView, fallback?: number): number | undefined {
+/** A dive's time: `doublings` its measured zoom (rig.diveMsTo), else the Mac's nominal zoom of that dive. `fallback` for a move that is no dive. */
+export function diveMs(from: DiveView, to: DiveView, fallback?: number, doublings?: number): number | undefined {
   if (from === to) return fallback;
   const a = inside(from), b = inside(to);
   if (a === b) return fallback;   // body and Circuit (the map's own length is the caller's)
+  if (doublings != null && doublings > 0) return diveMsOfZoom(doublings);
   if (Math.min(a, b) === 0) return Math.abs(a - b) === 2 ? DIVE_THROUGH_MS : DIVE_BODY_MS;
   return DIVE_SINUSOID_MS;
 }

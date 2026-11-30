@@ -112,8 +112,9 @@ export const sceneApi = {
     cel.setView(v);
     // the body and the map change places on the camera's own length (the circuit's clock says how long is left of it), so they land together; body, lobule and sinusoid
     // are one dive through the liver (camera/rig.ts blends it geometrically) that takes the dive's time
-    const ms = (v === 'body' || v === 'circuit' ? cel.circuit.changeMs() : 0) || diveMs(from, v);
-    this.goTo(v === 'body' ? 'play' : v === 'circuit' ? circuitShot(cel.circuit.upright) : v === 'sinusoid' ? sinusoidShot(stagePortrait(), shortSide(stagePortrait(), room)) : lobuleShot(cam), room, ms);
+    const shot = v === 'body' ? 'play' : v === 'circuit' ? circuitShot(cel.circuit.upright) : v === 'sinusoid' ? sinusoidShot(stagePortrait(), shortSide(stagePortrait(), room)) : lobuleShot(cam);
+    const ms = (v === 'body' || v === 'circuit' ? cel.circuit.changeMs() : 0) || diveMs(from, v, undefined, cel.rig.diveZoomTo(shot, room));
+    this.goTo(shot, room, ms);
     clock.invalidate('circuit');
   },
   /** Show the Circuit framed on a part of the map (a slide's region: a box in map units, `kMax` its closest zoom), or the whole map; the resistors and the caudate lane that the slide asks for come with it. */
@@ -137,7 +138,7 @@ export const sceneApi = {
     const to = v === 'sinusoid' && typeof shot !== 'string' ? sinusoidShot(stagePortrait(), shortSide(stagePortrait(), room)) : shot;
     // a slide's move takes 2D's 800 to 1400 ms (planSlide: rig.slideMs); a catheter step's close-up (slide false) keeps the hand's glide. A slide that changes view through the liver takes the
     // dive's own time, as the view buttons do (diveMs): slideMs gave every dive 1.5 s, so a slide's Anatomy -> Sinusoid ran 14 doublings in it, faster than the button (owner, 27 Nov)
-    const dive = slide && from !== v ? diveMs(from, v) : undefined;
+    const dive = slide && from !== v ? diveMs(from, v, undefined, cel.rig.diveZoomTo(to, room)) : undefined;
     const glide = dive ?? (slide ? cel.rig.slideMs(to) : undefined);
     this.goTo(to, room, from !== v && (v === 'body' || from === 'circuit') ? cel.circuit.changeMs() || glide : glide);
   },
