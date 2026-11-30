@@ -66,6 +66,11 @@ export const easeCarry = (t: number, c: number): number => {
   const w = Math.min(1, m / 0.8);   // (a carry of 0.8 or more is all Hermite; a smaller one eases in from the quintic)
   return Math.min(1, Math.max(0, easeMove(t) * (1 - w) + hermite * w));
 };
+/** The ease of a dive inside the liver, lobule <-> sinusoid (30 Nov 2026, Mohammad: "zooming from lobule to sinusoid it seems is a linear motion;
+ *  it shouldn't be"). The zoom is already on a log scale; the plain cubic it ran on left the first and last tenth of the move at 3 % and 2 % of the zoom
+ *  and a top speed of 1.5 times the average, which reads as an even glide. Halfway between the cubic and 2D's quintic (easeMove): both ends at rest,
+ *  top speed about 1.7 times the average, and the crossfade (share 0.42 to 0.86) still gets about 0.5 s, not the quintic's 0.4 s. tests/dive-ease.test.ts. */
+export const easeInside = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : 0.5 * (k * k * (3 - 2 * k)) + 0.5 * easeMove(k));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /** Shortest way round between two angles, so a turn never spins the long way. */
@@ -586,7 +591,7 @@ export class CameraRig {
     // a dive between the lobule and the sinusoid from a standstill takes the gentler cubic ease: the quintic packs its middle (where the sinusoid crossfades over the lobule, share 0.42 to
     // 0.86) into a quarter of the move, which read as a cut; the cubic spends a third of it there (with DIVE_SINUSOID_MS, about 0.6 s). Judged on THIS move's two ends: it was read before
     // they were set, off the move before (most often the plunge in from the body, 1000 to 1), so the lobule's dive to the sinusoid almost never had it (27 Nov, tests/dive-speeds.test.ts)
-    if (!ease && carry === 0 && !hv && isDive(this.from, this.to) && Math.max(this.from.shot.r, this.to.shot.r) / Math.max(1e-12, Math.min(this.from.shot.r, this.to.shot.r)) < PLUNGE_RATIO) this.easeFn = (k: number) => k * k * (3 - 2 * k);
+    if (!ease && carry === 0 && !hv && isDive(this.from, this.to) && Math.max(this.from.shot.r, this.to.shot.r) / Math.max(1e-12, Math.min(this.from.shot.r, this.to.shot.r)) < PLUNGE_RATIO) this.easeFn = easeInside;
     this.scaleFrom = { ...this.scaleNow };
     if (!this.keepScale || !(this.scaleTo.w > 1)) this.scaleTo = { w: room.w, h: room.h };
     if (!(this.scaleFrom.w > 1)) this.scaleFrom = { ...this.scaleTo };

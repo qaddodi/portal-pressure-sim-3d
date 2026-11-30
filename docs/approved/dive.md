@@ -34,3 +34,6 @@ Now the move's two ends decide which views it only passes through (`camera/dive.
 Over those the scene's `passHold` keeps the blur at its peak and the field soft until the sinusoid's own band is stronger and takes over (render draws the stronger of the
 two), both ways. The hold is set at once from rest (where nothing shows it) and eases over `PASS_HOLD_MS` when a move is turned mid-flight. Pinned by
 `tests/dive-pass-through.test.ts`.
+
+## 30 Nov 2026: lobule <-> sinusoid eases harder (Mohammad: "zooming from lobule to sinusoid it seems is a linear motion; it shouldn't be")
+Traced on a Mac: the camera's zoom was already on a log scale, but its ease was the plain cubic (log-progress at each tenth of the 1.8 s: 0.03 0.11 0.22 0.35 0.51 0.65 0.79 0.90 0.98), a top speed of only 1.5 times the average, which reads as an even glide. Now `easeInside` (rig.ts): half cubic, half 2D's quintic; both ends at rest, top speed about 1.7 times the average, crossfade still about 0.5 s. Durations and end framings unchanged. Every other dive already ran the quintic. Tests: `tests/dive-ease.test.ts`, `tests/dive-speeds.test.ts`.
