@@ -36,3 +36,7 @@ Why: "we should look for opportunity for zooming in further when we can (like wh
 
 ## Rejected
 Nothing yet.
+
+## 30 Nov: camera pass on the core talks (Mohammad: "Top picks and good picks (10 slides)")
+Report and pictures: /mnt/project-files/reviews/2026-11-30-camera/RECS.md. Frames (`FRAME_FIXES`, overlay/frames.ts), each rendered beside today's on a Mac before it was chosen: tips-complete/jet and /dysfunction and carvedilol/tips on the stent (`on TIPS`, floor 0.55); varices/collat on the whole figure (the words name four sites); varices/nograd on the route's stations (the plain `route` left a vein under 8 px on an iPhone, F6); stiffness/heart on the route; carvedilol/scope on the varices; next-bleed/bands and /slough on the gastroesophageal junction. Teaching changes: none.
+Rule from the review: a slide with a procedure or catheter keeps its wide frame (a closer frame cut the EUS needle and the shunt embolization catheter). Tried and rejected: hvpg/eus, encephalopathy/plug, /embolize, /embolize-flows, tips-candidacy/heart, tips-complete/heart, next-bleed/gastric, stiffness/a5.

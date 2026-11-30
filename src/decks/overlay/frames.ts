@@ -51,3 +51,16 @@ FRAME_FIXES['doppler/meal'] = { was: 'gut', cam: [360, 360, 1070, 900], floor: C
  *  and left the veins 7.3 px; the slide is now cut into two slides, decks/overlay.ts, each with half the words, so the exemption is gone.)
  *  Nothing named is cropped for it; the test fails if one no longer needs the exemption. (varices/umbilical's recap of two routes was the other; Mohammad dropped that view, 25 Nov: scripts/source-edits.mjs VARICES_REVIEW.) */
 export const WIDE_ROUTES: readonly string[] = ['circulation/series'];
+// Camera pass on the core talks (Mohammad, 30 Nov, "Top picks and good picks"; docs/approved/framing-rules.md): each frame was rendered beside today's before it was chosen.
+const TIPS_ONLY: CopiedSlide['cam'] = { on: ['TIPS'] };
+Object.assign(FRAME_FIXES, {
+  'tips-complete/jet': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
+  'tips-complete/dysfunction': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
+  'carvedilol/tips': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
+  'varices/collat': { was: 'gej', cam: 'fit', floor: 0 },
+  'varices/nograd': { was: 'varices', cam: ROUTE_TO_STATIONS, floor: CONTEXT_FLOOR },
+  'stiffness/heart': { was: 'liver', cam: 'route', floor: CONTEXT_FLOOR },
+  'carvedilol/scope': { was: 'liver', cam: 'varices', floor: CONTEXT_FLOOR },
+  'next-bleed/bands': { was: 'varices', cam: 'gej', floor: CONTEXT_FLOOR },
+  'next-bleed/slough': { was: 'varices', cam: 'gej', floor: CONTEXT_FLOOR },
+} satisfies Record<string, FrameFix>);
