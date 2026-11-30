@@ -14,5 +14,6 @@ export function pathFingerprint(m: { lsm?: number | null; ssm?: number | null; s
 /** The patient a slide's tool names (tool.patient) with the model's readings over it. */
 export const pathPatient = (of: string, patient: Record<string, unknown> | null | undefined, fp?: Fingerprint | null) => patientOf(of, patient, fp);
 
-/** Whether this device draws the small map (2D: the phone layout, a phone or an iPad held upright; a phone held sideways has the wallet column and draws the chart a Mac does). */
-export const phoneLayout = (d: DeviceClass) => d === 'phone-portrait' || d === 'tablet-portrait';
+/** Whether this device draws the small map whatever the room (a phone held upright). An iPad held upright and a phone held sideways take the width rule like a Mac:
+ *  the whole chart where the card is wide enough for its leaves (owner, 30 Nov 2026, V1 of the path-card variations: docs/approved/path-card.md). */
+export const phoneLayout = (d: DeviceClass) => d === 'phone-portrait';

@@ -40,7 +40,7 @@ test('the model\'s readings replace the slide\'s own as the tiles print them (2D
   assert.deepEqual(p, { lsm: 19, plt: 132, bmi: true, ant: false, ssm: true });
   assert.deepEqual(pathFingerprint({ lsm: 12.5, ssm: null, spleen: { platelets: 140 }, whvp: 18, fhvp: 6 }), { lsm: 12.5, plt: 140, ssm: null, hvpg: 12 });
   assert.equal(pathFingerprint(null), null);
-  assert.equal(phoneLayout('phone-portrait') && phoneLayout('tablet-portrait'), true);
+  assert.equal(phoneLayout('phone-portrait') && !phoneLayout('tablet-portrait'), true);
   assert.equal(phoneLayout('desktop') || phoneLayout('phone-landscape'), false);
 });
 

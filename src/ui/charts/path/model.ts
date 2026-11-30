@@ -153,6 +153,38 @@ export function mapPlace(tree: Node, W: number, k = 1, oy = 0, wordsOf: (id: str
   return { nodes, paths, H: 12 + maxd * unit + 44 * k };
 }
 
+/** The small map with each node's real words under its dot (owner, 30 Nov 2026, V2 of the path-card variations: docs/approved/path-card.md). A condition says its own words, an end-point its action,
+ *  in the 12 px type of the map, wrapped to the room between its neighbours of the same row. The picture is today's map (dots, branches, the lit path); only its words and the rows' heights change.
+ *  Null where a word cannot stand whole in its room (five end-points on a 344 px phone): the map keeps its short words there, as it always did. */
+export function mapPlaceWords(tree: Node, W: number, k = 1, oy = 0, tight = false) {
+  const { at, n, maxd } = slots(tree), pad = 10, slot = (W - 2 * pad) / n, X = (id: string) => pad + at.get(id)!.x * slot;
+  const all = flat(tree), byDepth = new Map<number, string[]>();
+  for (const { n: nd, d } of all) byDepth.set(d, [...(byDepth.get(d) || []), nd.id]);
+  const wordsOf = (nd: Node) => nd.id === tree.id ? '' : nd.kids ? nd.t : (nd.r || nd.t);
+  const role = { word: { weight: 500, size: 12 * k, lh: 12.5 * k } } as Record<string, Role>;
+  const nodes = new Map<string, { x: number; y: number; words: string[] | null }>(), lines = new Map<string, number>(), depthOf = new Map<string, number>();
+  for (const { n: nd, d } of all) {
+    depthOf.set(nd.id, d);
+    const text = wordsOf(nd), x = X(nd.id);
+    if (!text) { nodes.set(nd.id, { x, y: 0, words: null }); lines.set(nd.id, 0); continue; }
+    const dist = Math.min(...byDepth.get(d)!.filter((id) => id !== nd.id).map((id) => Math.abs(X(id) - x)), 170), w = Math.max(56, Math.min(dist - 6, 150));
+    if (text.split(' ').some((wd) => textWidth(wd, { weight: 500, size: 12 * k }) > w * 0.97 - 1)) return null;
+    const ls = flow([[{ text, face: 'word' }]], w, { align: 'center', roles: role }).items.map((i) => i.text);
+    nodes.set(nd.id, { x, y: 0, words: ls }); lines.set(nd.id, ls.length);
+  }
+  const base = tight ? 50 : maxd >= 3 ? 56 : MAP_UNIT, rowMax: number[] = [], yOf: number[] = [];
+  for (const { n: nd, d } of all) rowMax[d] = Math.max(rowMax[d] || 0, lines.get(nd.id)!);
+  let y = oy + 12;
+  for (let d = 0; d <= maxd; d++) { yOf[d] = y; y += base + Math.max(0, (rowMax[d] || 0) - 2) * 12.5 * k; }
+  for (const { n: nd, d } of all) nodes.get(nd.id)!.y = yOf[d]!;
+  const paths = new Map<string, number[]>();
+  for (const e of edgesOf(tree)) {
+    const a = nodes.get(e.from)!, b = nodes.get(e.to)!, y0 = a.y + (a.words ? (8 + a.words.length * 12.5) * k : 0);
+    paths.set(e.to, [a.x, y0, a.x, y0 + 12, b.x, y0 + 12, b.x, b.y]);
+  }
+  return { nodes, paths, H: 12 + (yOf[maxd]! - (oy + 12)) + 44 * k + Math.max(0, (rowMax[maxd] || 0) - 2) * 12.5 * k };
+}
+
 // ── paragraphs ──
 export interface Item { text: string; face: string; x: number; y: number }
 export interface ParaRun { text: string; face: string }
@@ -245,7 +277,7 @@ export function helpersAt(k: number): typeof CARD_HELPERS {
 }
 
 export function mapBodyOf(of: string, spec: Spec, patient: any, Wv: number, W = Wv, oy = 0, tight = false, headOnly = false, roles: Record<string, Role> = ROLE) {
-  const k = mapType(W) / 12, worst = (WORST as any)[of], map = mapPlace(spec.tree, Wv, k, oy, (id) => mapWordsOf(of, id), tight);
+  const k = mapType(W) / 12, worst = (WORST as any)[of], map = mapPlaceWords(spec.tree, Wv, k, oy, tight) ?? mapPlace(spec.tree, Wv, k, oy, (id) => mapWordsOf(of, id), tight);
   const own = isLive(of) ? null : outcomeOf(of, litOf(of, patient));
   const rd = (key: string, p: any) => flow(readParas(readingFor(of, key, p), headOnly), Wv, { gap: 4, roles }).h;
   const readH = own ? rd(own, patient) : Math.max(...(OUTCOMES as any)[of].flatMap((key: string) => [patient, worst].map((p) => rd(key, p))));

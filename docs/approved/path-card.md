@@ -20,4 +20,8 @@ Also rejected (30 Nov 2026, each took the tree away or changed the card too much
 - D, "Branches down a rail"; E, "The tree sideways"; F, "The branching map, then every branch in words".
 - Owner (30 Nov, 1:53 AM): "no go back to what we had, can we just improve it a bit? mock variations".
 
-Open: small improvements to today's card (variations V1 to V3 mocked 30 Nov, in /mnt/project-files/mocks/path-card-rule/improve-*.png; pick pending).
+Approved 30 Nov 2026, 1:57 AM: **V3, both** (mock: /mnt/project-files/mocks/path-card-rule/improve-*.png; built check: built-v3-*.png).
+- V1: an iPad held upright takes the width rule like a Mac (the whole chart where the card is wide enough for its leaves). Only a phone held upright always gets the small map (`phoneLayout` in charts/path/data.ts). A phone held sideways and the Mac are unchanged.
+- V2: the small map keeps today's look (dots, branches, the lit path, the reading under it) but says each node's real words under its dot: a condition its own words, an end-point its action (`mapPlaceWords` in model.ts). Where a word cannot stand whole in its room (the five-end-point first-visit path on a 344 px phone), the map keeps today's short words.
+- Score, grid and ladder cards follow the same width rule (420 px), so the iPad upright gets their full form too.
+Test: tests/path-card-words-and-ipad.test.ts.
