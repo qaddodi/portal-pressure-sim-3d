@@ -9,7 +9,8 @@ import { collagenInput, paintCollagenWorld, septaBands } from '../src/scene/lobu
 import { collagenTau } from '../src/scene/lobule/collagen-tau.ts';
 import { tractReveal } from './helpers/tract-front.ts';
 import { tractFrontPx } from '../src/scene/lobule/collagen-edge.ts';
-import { front, growGoal, septaStrength } from '../src/scene/lobule/growth.ts';
+import { TRACT_AREA, front, growGoal, growthForArea, septaStrength } from '../src/scene/lobule/growth.ts';
+import { cirrhosisStages } from '../src/scene/lobule/model.ts';
 import { cvGeom } from '../src/scene/lobule/cv-band.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
 import { useTokens } from '../src/scene/lobule/from2d/lobule-paint.generated.js';
@@ -48,15 +49,15 @@ test('Decomp. cirrhosis: the septa are at least 55 % of the visible collagen, th
   assert.ok(r.septa >= 0.55 && r.tracts <= 0.38 && r.cv <= 0.1, fmt(r));
 });
 
-test('Compensated cirrhosis: the septa are at least 45 %', () => {
-  const r = shares({ septU: 0.5, fibPre: 1, fibPost: 0.4 });
+test('Compensated cirrhosis (0.4): the septa are at least 45 %', () => {
+  const c = cirrhosisStages(0.4), r = shares({ septU: c.septU, fibPre: c.pre, fibPost: c.post });
   console.log(`# compensated: ${fmt(r)}`);
   assert.ok(r.septa >= 0.45, fmt(r));
 });
 
 test('with no cirrhosis the tracts and the vein are untouched (schisto pipestem, SOS ring)', () => {
   assert.deepEqual(growGoal({ septU: 0, fibPre: 1, fibPost: 0.6 }), [0, 1, 0.6 ** 1.1]);
-  assert.deepEqual(growGoal({ septU: 0, fibPre: 0.5, fibPost: 1 }), [0, 0.5 ** 1.1, 1]);
+  assert.deepEqual(growGoal({ septU: 0, fibPre: 0.5, fibPost: 1 }), [0, growthForArea(TRACT_AREA, 0.5), 1]);
 });
 
 test('the hex-edge septa show beside the border vessels: at least 30 % of each band lies outside every drawn vessel', () => {

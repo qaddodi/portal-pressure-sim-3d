@@ -35,3 +35,9 @@ analytic band (cv-band.ts: opaque tan ring, polygonal edge, glow collar) is reti
 
 
 **Anatomy cut-over (25 Nov 2026):** approved on the 2D figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+
+## Staging against the sliders (Mohammad, 30 Nov 2026: "i like all except cirrhosis; shift it a little bit more to the right ... portal fibrosis should not develop quickly; that's essentially F3, and here it's showing up at 20%")
+Reference: `fibrosis-staging/strips-*.png` (before and after, slider 0 to 100 % in tens). Root cause: the three zone sliders run linearly x1 to x80 but every visual read ln(resistance), so the tracts' collagen area was 98 % of final at 10 % of the slider and the sinusoid lining whole at 30 %; the tracts' painted area is whole by growth 0.65; cirrhosis's septa were 75 % drawn at 20 %.
+- Zone sliders (portal tract, sinusoids, central vein): the stage is the slider's POSITION, ((v - 1) / 79) ^ 0.7, whole at the top (`model.ts sliderStage`), joined with cirrhosis's own part as 1 - (1 - a)(1 - b). The tracts' stage is in collagen AREA (`growth.ts TRACT_AREA`), so their area is 19, 32, 44, 53, 61, 69, 77, 85, 93, 100 % at 10 to 100 % of the slider.
+- Cirrhosis: the septa's area is (c / 0.85) ^ 1.5 (`growth.ts septaGrowth`): 4, 12, 21, 33, 45, 59 % at c 10 to 60 %, whole at the decompensated tick 0.85. Its tracts and vein come in as late as its septa (`cirrhosisStages`), so the septa still lead. The cells' nodular layout still reads septU (presets stay nodular).
+- Presets move: SOS (post x34) shows a lighter ring, PSVD (pre x50) lighter tracts, compensated and CSPH show fewer septa than before.

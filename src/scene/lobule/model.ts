@@ -4,6 +4,7 @@
 import { EDGES, NODES } from '../../engine/hales/portal/topology.js';
 import { LYMPH, sinusoidPull, tissueP } from '../../engine/hales/portal/lymph.js';
 import { ORIGIN_N, originFractions, oxygenSat } from '../lenses/blood-model.ts';
+import { TRACT_AREA, areaAt } from './growth.ts';
 
 const NI: Record<string, number> = Object.fromEntries((NODES as { id: string }[]).map((n, i) => [n.id, i]));
 const EI: Record<string, number> = Object.fromEntries((EDGES as { id: string }[]).map((e, i) => [e.id, i]));
@@ -64,6 +65,26 @@ export interface LobuleModel {
   hct?: number;
 }
 
+/** A zone slider's stage (owner, 30 Nov: the second half of the fibrosis sliders did nothing): the slider runs linearly from x1 to x80 and the stage follows its
+ *  POSITION, ((v - 1) / 79) ^ 0.7, whole at the top.
+ *  The resistance's logarithm saturated the visuals at 10 to 30 % of the slider. Cirrhosis's own part is joined as 1 - (1 - a)(1 - b), so cirrhosis alone reads as it did. */
+export const sliderStage = (v: number): number => clamp((v - 1) / 79, 0, 1) ** 0.7;
+const joinStage = (a: number, b: number): number => 1 - (1 - a) * (1 - b);
+
+/** What cirrhosis alone shows (0..1 each): the sinusoids' capillarization, the tracts' stage (in collagen AREA, growth.ts), the vein's, and the septa's maturity (which
+ *  the cells' nodular layout reads). Its tracts and vein come in as late as its septa do
+ *  (the septa's area is (c / 0.85) ^ 1.5, growth.ts SEPTA_AREA_EXP), so the septa lead at every stage (docs/pathology-spec.md); the tracts' stage is the area their own
+  *  growth shows, so at full cirrhosis they are as they were. */
+export function cirrhosisStages(sc: number): { sin: number; pre: number; post: number; septU: number } {
+  const late = clamp(sc / 0.85, 0, 1) ** 1.5;
+  return {
+    sin: clamp(Math.log(1 + 20 * sc ** 2.5) / 3.2, 0, 1),
+    pre: late * areaAt(TRACT_AREA, (clamp(Math.log(1 + 2 * sc) / 5.4, 0, 1) ** 0.6) ** 1.1),
+    post: late * clamp(Math.log(1 + 2 * sc) / 4.8, 0, 1) ** 0.6,
+    septU: clamp(sc / 0.85, 0, 1) ** 0.7,   // (complete bridging septa at every stage: they lead from the first of it; docs/pathology-spec.md)
+  };
+}
+
 const revOf = (q: number, q0: number | undefined) => q < -Math.max(0.12, 0.02 * Math.abs(q0 ?? 1));
 
 /** The sinusoids' blood as one beat has it: the live frame's sinusoid flow against the healthy patient's (signed), and whether it runs backwards at this instant. */
@@ -99,7 +120,8 @@ export function lobuleModel(f: LobuleFrame, healthy?: HealthyRef | null, params?
     sin: revOf(Q[EI[LOBE.q]!]!, HQ?.[EI[LOBE.q]!]),
     post: revOf(Q[EI[LOBE.post]!]!, HQ?.[EI[LOBE.post]!]),
   };
-  const fibSin = clamp(Math.log(zone.sin) / 3.2, 0, 1);
+  const cs = cirrhosisStages(sc);
+  const fibSin = joinStage(sliderStage(fib.sin), cs.sin);
   const bed = (id: string) => Q[EI[id]!]!, bed0 = (id: string) => HQ?.[EI[id]!] ?? bed(id);
   const ox = oxygenSat(Q, P).node;
   return {
@@ -109,10 +131,10 @@ export function lobuleModel(f: LobuleFrame, healthy?: HealthyRef | null, params?
     oxy: [ox[NI[LOBE.pv]!]!, ox[NI[LOBE.sin]!]!, ox[NI[LOBE.cv]!]!],
     flow: ratio(LOBE.q), portal: ratio(LOBE.pre), art: ratio(LOBE.a), rev,
     lymph: asc?.hepLymph ?? 0, lymph0: healthy?.hepLymph || 0.8, lyProt: asc?.lymphProt ?? 0.88, sigma: asc?.lymphSigma ?? 0.15, iap: asc?.iap ?? 5, alb: p.albumin ?? 4,
+    // (cirrhosis is complete bridging septa at every stage: they lead from the first of it, not from c 0.3; docs/pathology-spec.md)
     s: sc, cong, fibSin,
-    fibPre: clamp(Math.log(zone.pre) / 5.4, 0, 1) ** 0.6,
-    fibPost: clamp(Math.log(zone.post) / 4.8, 0, 1) ** 0.6,
-    congU: clamp(cong / 12, 0, 1), shuntU: clamp((sc - 0.45) / 0.35, 0, 1), septU: clamp(sc / 0.85, 0, 1) ** 0.7,   // (cirrhosis is complete bridging septa at every stage: they lead from the first of it, not from c 0.3; docs/pathology-spec.md)
+    fibPre: joinStage(sliderStage(fib.pre), cs.pre), fibPost: joinStage(sliderStage(fib.post), cs.post),
+    congU: clamp(cong / 12, 0, 1), shuntU: clamp((sc - 0.45) / 0.35, 0, 1), septU: cs.septU,
     act: clamp(Math.max(fibSin, sc * 0.9), 0, 1),
     hct: ((f.metrics ?? {}) as FrameMetrics).blood?.hct ?? HCT_HEALTHY,
   };
