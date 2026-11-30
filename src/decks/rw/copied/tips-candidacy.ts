@@ -276,7 +276,8 @@ export const TIPS_CANDIDACY: CopiedDeck = {
    "tiles": [
     "asc",
     "shunt",
-    "liver"
+    "liver",
+    "ppg"
    ],
    "key": [
     "asc"

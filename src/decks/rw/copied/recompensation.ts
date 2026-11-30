@@ -71,6 +71,10 @@ export const RECOMPENSATION: CopiedDeck = {
      "rc": false
     }
    },
+   "data": "tiles",
+   "tiles": [
+    "hvpg"
+   ],
    "kicker": "Compensated",
    "site": "sin",
    "title": "He is at the second of four stages",
@@ -276,6 +280,10 @@ export const RECOMPENSATION: CopiedDeck = {
      "lf": 0
     }
    },
+   "data": "tiles",
+   "tiles": [
+    "salb"
+   ],
    "kicker": "Recompensation",
    "site": "sin",
    "title": "Two of three criteria are met: not yet recompensated",
@@ -332,6 +340,10 @@ export const RECOMPENSATION: CopiedDeck = {
      "hv": "high"
     }
    },
+   "data": "tiles",
+   "tiles": [
+    "hvpg"
+   ],
    "kicker": "Recompensation",
    "site": "sin",
    "title": "Recompensating, but CSPH has not resolved",
@@ -449,6 +461,12 @@ export const RECOMPENSATION: CopiedDeck = {
      }
     ]
    },
+   "data": "tiles",
+   "tiles": [
+    "lsm",
+    "plt",
+    "hvpg"
+   ],
    "kicker": "Summary",
    "site": "sin",
    "title": "He is recompensating, but his HVPG stays ≥10 mmHg",

@@ -248,6 +248,8 @@ export const SCALE = {
   // drop them within 8 px). A pregnancy's 7.1 L rests against the end, as a platelet count of 380 does.)
   bv: [4.1, 7, [4.5, 5.5]], co: [2, 11, [4, 8]],
   he: [0, 1, [0.2, 0.45]],
+  // (the abdominal pressure of tense ascites and the ascitic albumin: plain tracks, as the abdominal perfusion pressure; no cut-off is given to either here, the SAAG and the APP are the rated readings. 30 Nov 2026: cited numbers on tiles)
+  iap: [0, 30, []], aalb: [0, 4, []],
   hvpgFall: [0, 40, [10]],
 };
 // A bar's bands: each from a to b (shown units), and m, its middle in the model's units (what the rating reads).

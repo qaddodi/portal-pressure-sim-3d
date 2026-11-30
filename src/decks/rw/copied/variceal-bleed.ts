@@ -171,7 +171,8 @@ export const VARICEAL_BLEED: CopiedDeck = {
    "tiles": [
     "map",
     "hb",
-    "hbTo"
+    "hbTo",
+    "hr"
    ],
    "key": [
     "hb",
@@ -478,7 +479,8 @@ export const VARICEAL_BLEED: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "map",
-    "hb"
+    "hb",
+    "hr"
    ],
    "key": [
     "map"
@@ -520,7 +522,8 @@ export const VARICEAL_BLEED: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "map",
-    "hb"
+    "hb",
+    "hr"
    ],
    "key": [
     "map"
@@ -561,7 +564,8 @@ export const VARICEAL_BLEED: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "map",
-    "hb"
+    "hb",
+    "hr"
    ],
    "key": [
     "map"

@@ -81,7 +81,8 @@ export const ENCEPHALOPATHY: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "he",
-    "ppg"
+    "ppg",
+    "shunt"
    ],
    "key": [
     "he"
@@ -211,7 +212,8 @@ export const ENCEPHALOPATHY: CopiedDeck = {
    "tiles": [
     "he",
     "ppg",
-    "pvVel"
+    "pvVel",
+    "liver"
    ],
    "key": [
     "he"
@@ -255,7 +257,8 @@ export const ENCEPHALOPATHY: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "he",
-    "ppg"
+    "ppg",
+    "liver"
    ],
    "key": [
     "ppg"
@@ -322,7 +325,8 @@ export const ENCEPHALOPATHY: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "he",
-    "ppg"
+    "ppg",
+    "asc"
    ],
    "key": [
     "ppg"
@@ -412,7 +416,8 @@ export const ENCEPHALOPATHY: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "he",
-    "ppg"
+    "ppg",
+    "liver"
    ],
    "key": [
     "he"
@@ -524,6 +529,11 @@ export const ENCEPHALOPATHY: CopiedDeck = {
      12
     ]
    },
+   "data": "tiles",
+   "tiles": [
+    "ppg",
+    "liver"
+   ],
    "kicker": "Summary",
    "site": "sin",
    "title": "A wider stent lowers the PPG and diverts more sinusoidal flow",
