@@ -46,6 +46,6 @@ test('the empty picture is exactly as tall as the drawn one in the same box', { 
 test('the wait for a slide\'s numbers runs in real time', async () => {
   const { readFileSync } = await import('node:fs');
   const layer = readFileSync(new URL('../src/ui/cards/CardLayer.tsx', import.meta.url), 'utf8');
-  assert.match(layer, /clock\.afterReal\(\(\) => setGaveUp\(numbersKey\), GIVE_UP_MS\)/);
+  assert.match(layer, /giveUpAfter\(setGaveUp, numbersKey, NET_MS\)/);
   assert.doesNotMatch(layer, /clock\.after\(\(\) => setGaveUp/);
 });

@@ -5,7 +5,8 @@
 export const MIN_MS = 200;      // never sooner than this after the press: the camera and the cards have not yet been told at the press itself
 export const SEEN_MS = 120;     // the camera still and every card in, for this long (2D CARDS_SEEN: the cards are in sight)
 export const POLL_MS = 40;
-export const GIVE_UP_MS = 6000; // a landing that never settles (a follow that never ends) lands anyway: nothing waits for good
+import { LANDING_MS } from '../cards/arrival.ts';
+export const GIVE_UP_MS = LANDING_MS; // a landing that never settles (a follow that never ends) lands anyway: nothing waits for good
 
 export interface LandingEnv {
   /** The camera is still (no glide, no follow under way). */

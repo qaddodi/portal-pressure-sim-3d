@@ -64,10 +64,11 @@ test('a kept card whose new slide needs a taller box is replaced by a fresh card
 
 test('a card is let in only once its measured height has stood still, so a late row or readout cannot grow it on screen', () => {
   const layer = read('src/ui/cards/CardLayer.tsx');
-  assert.match(layer, /SETTLE_MS = 120, GIVE_UP_CARDS_MS = 8000/);
+  assert.match(read('src/ui/cards/arrival.ts'), /SETTLE_MS = 120/);
+  assert.match(layer, /NET_MS/);
   assert.match(layer, /t: clock\.nowReal\(\) \}/, 'the time of the last change of each measure (real time: tests/card-readiness-real-time.test.ts)');
   assert.match(layer, /&& settleLeft <= 0\)/, 'the gate (`measured`) waits for it');
-  assert.match(layer, /clock\.afterReal\(\(\) => setLate\(pagesKey\), GIVE_UP_CARDS_MS\)/, 'the give-up leaves room for it');
+  assert.match(layer, /giveUpAfter\(setLate, pagesKey, NET_MS\)/, 'the give-up leaves room for it');
 });
 
 test('the instrument panes render their final content on the first paint (audit 24 Nov: the Doppler report, the slide options, the lazy panes)', () => {
@@ -100,7 +101,7 @@ test('the settle wait is declared before the gate that reads it (a use before it
   assert.ok(decl > 0 && use > 0 && decl < use, 'settleLeft must be declared above `measured`');
   // and a card is admitted whatever the fonts and the settle say once the give-up passes
   assert.match(layer, /\(measured \|\| \(late === pagesKey && !paneWaits\)\)/);
-  assert.match(layer, /clock\.afterReal\(\(\) => setLate\(pagesKey\), GIVE_UP_CARDS_MS\)/);
+  assert.match(layer, /giveUpAfter\(setLate, pagesKey, NET_MS\)/);
 });
 
 test('a control row of the action card is one column by specificity, whichever stylesheet loads last (a lone slider filled half the card)', () => {
@@ -111,16 +112,16 @@ test('a control row of the action card is one column by specificity, whichever s
 
 test('the reveal is a readiness gate, not a clock: a card comes in when the fonts, the charts, the slide\'s numbers and the height are all ready, and the time only guards a failed piece', () => {
   const layer = read('src/ui/cards/CardLayer.tsx');
-  const gate = layer.slice(layer.indexOf('const measured ='), layer.indexOf('const [late, setLate]'));
+  const gate = layer.slice(layer.indexOf('const measured ='), layer.indexOf('const go ='));
   for (const ready of [/\.f !== false/, /\.open \?\? 0\) === 0/, /settleLeft <= 0/, /\.n\.h > 0|n\.h > 0/]) assert.match(gate, ready);
   assert.match(layer, /const go = fonts && !growing && \(numbers \|\| gaveUp === numbersKey\) && \(measured \|\| \(late === pagesKey && !paneWaits\)\)/);
-  assert.match(layer, /GIVE_UP_CARDS_MS = 8000/);
+  assert.match(read('src/ui/cards/arrival.ts'), /NET_MS = 8000/);
 });
 
 test('a pane\'s wait is real time and longer than the cards\' own (Stiffness 2: the audit\'s 20x clock cut 8 s to a third of a second and the card came in at the placeholder\'s height)', () => {
   const layer = readFileSync(new URL('../src/ui/cards/CardLayer.tsx', import.meta.url), 'utf8');
-  assert.match(layer, /PANE_GIVE_UP_MS = 25000/);
-  assert.match(layer, /clock\.afterReal\(\(\) => setPaneLate\(pagesKey\), PANE_GIVE_UP_MS\)/);
+  assert.match(readFileSync(new URL('../src/ui/cards/arrival.ts', import.meta.url), 'utf8'), /PANE_MS = 25000/);
+  assert.match(layer, /giveUpAfter\(setPaneLate, pagesKey, PANE_MS\)/);
   assert.match(layer, /\(panesIn \|\| paneLate === pagesKey\)/);
   assert.doesNotMatch(layer, /\(panesIn \|\| late === pagesKey\)/);
   // while a pane's wait runs the cards' own give-up may not let the card in at the placeholder's height: only the pane's own (real, 25 s) give-up may
