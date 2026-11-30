@@ -144,7 +144,7 @@ test('the Circuit\'s lines each stand at a depth of their own, in the body\'s ti
 test('both programs carry the rule: SHADOW widens the tube, lays it behind its own depth, takes the tube\'s fades and the join fade, and the main program applies the Circuit\'s depth offset', () => {
   assert.match(VESSEL_VS, /#ifdef SHADOW\s+shW = shadowPx \* wpcV \/ vU;/);
   assert.match(VESSEL_VS, /c\.z \+= mix\(shadowDepth, shadowDepthC, circT\)/);
-  assert.match(VESSEL_VS, /c\.z -= mapDepth \* circT/);
+  assert.match(VESSEL_VS, /c\.z -= mapD \* circT/);
   assert.match(VESSEL_VS, /\* \(1\.0 - circT\)\) \* c\.w;/);   // (a flat line has no bulge in depth)
   assert.match(VESSEL_FS, /#ifdef SHADOW[\s\S]*gl_FragColor = vec4\(shadowCol, aS\)/);
   assert.match(VESSEL_FS, /fadeHere \*= max\(solidK, veilK\)/);

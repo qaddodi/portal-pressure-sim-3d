@@ -10,6 +10,7 @@ attribute float rk;   // this vertex's tube radius as a share of the vessel's ow
 attribute float rkc;   // the same on the Circuit's map: the course's own share only (a strand is thinner than its trunk), without the body's tapers, collars and beads, which belong to the 3D figure (the map draws a vessel one width along its length)
 uniform float inflate;
 uniform float frontDepth;   // how far toward the viewer this vessel is drawn in the depth buffer, scene units (the caput fan over every other vein): a depth offset only
+uniform vec2 mouthDepth;   // the depth each end's last stretch stands at over the vessel it lands in (circuit/map-depth.ts mouthDepthOf, -1: none)
 uniform float mapDepth;   // the Circuit's over and under: how far toward the viewer this line stands on the map's plate, scene units (circuit/map-depth.ts); applied as a depth offset only, scaled by the change's share
 uniform float shadowPx;   // the crossing shadow's band beyond the line, CSS px (cel-ink.ts SHADOW_PX): the SHADOW program's hull is the tube this much wider
 uniform float shadowDepth;   // and how far behind its own tube it lies, scene units: on the body and on the map
@@ -386,7 +387,10 @@ void main() {
   vec4 c = projectionMatrix * mv;
   c.z = mix(cc.z / cc.w, c.z / c.w, 0.15 * (1.0 - circT)) * c.w;   // depth by the tier of the axis (TUBE_DEPTH_SHARE): a fat tube at a lower tier never bulges over a thin one above it; on the Circuit's plate none at all (a flat line has no bulge: the lines' own depths, mapDepth, decide a crossing)
   // the Circuit's lines lie on one plate: each stands its own mapDepth in front of it (a depth offset, nothing moves), so a crossing has an over and an under (circuit/map-depth.ts)
-  c.z -= mapDepth * circT * (-projectionMatrix[3][2]) / c.w;
+  float mapD = mapDepth;
+  if (mouthDepth.x >= 0.0) mapD = mix(mapD, mouthDepth.x, 1.0 - smoothstep(10.0, 30.0, uv.x * cl.y / CIRC_MAPK));
+  if (mouthDepth.y >= 0.0) mapD = mix(mapD, mouthDepth.y, 1.0 - smoothstep(10.0, 30.0, (1.0 - uv.x) * cl.y / CIRC_MAPK));
+  c.z -= mapD * circT * (-projectionMatrix[3][2]) / c.w;
   c.z -= frontDepth * (-projectionMatrix[3][2]) / c.w;
 #ifdef SHADOW
   c.z += mix(shadowDepth, shadowDepthC, circT) * (-projectionMatrix[3][2]) / c.w;   // (the hull lies behind its own tube: a neighbour at the same tier is nearer, so it is never shadowed)
