@@ -9,6 +9,7 @@ import { EmbolTracks, EMBOL_FADE, EMBOL_MS, embolFadeAt, embolizedIds, isEmboliz
 import { embolDrawnD, hasEmbolWidth, setEmbolWidth, embolWidthIds } from '../src/engine/vessel-data.ts';
 import { fillVesselData, EDGE_COUNT, indexOf } from '../src/engine/vessel-data.ts';
 import { widthSwell } from '../src/scene/vessels/live-width.ts';
+import { shaderText } from './shader-text.ts';
 import { EmbolMarks, EMBOL_FS, midOf } from '../src/scene/disease/embol-marks.ts';
 
 const cols = (EDGES as { id: string; kind: string }[]).filter((e) => e.kind === 'collateral').map((e) => e.id);
@@ -118,7 +119,7 @@ test('the ring: one mark for each embolizable collateral, in with the thinning, 
   t.set([], true);
   assert.equal(RING_K, 1.9); assert.equal(RING_X, 0.38);
   // the shader: a plain red ring and X, the ground inside; no halo, no casing, no glow
-  assert.match(EMBOL_FS, /uRed/); assert.match(EMBOL_FS, /uGround/);
+  assert.match(shaderText(EMBOL_FS), /uRed/); assert.match(shaderText(EMBOL_FS), /uGround/);
   assert.ok(!/halo|glow|uInk/i.test(EMBOL_FS), 'no halo, glow or ink casing');
 });
 

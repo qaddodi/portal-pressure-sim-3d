@@ -17,6 +17,7 @@ test('an eased patient change builds the tiles once, and no frame of it takes mo
   const flat = new LobuleView(createShared()), l3 = new Lobule3D(flat, createShared());
   flat.snapModel(model()); flat.setVisible(true);
   l3.buildForTest('light');
+  while (!l3.primeCells()) { /* (the idle priming builds the cell plate once, before the first shown frame: the ease below is measured after it, as in the app) */ }
   flat.update(1000); l3.update(true, 0, 1000, 1, true);
   const gens = { n: 0 };
   const priv = l3 as unknown as { cellSteps: (...a: unknown[]) => Generator<void> };
