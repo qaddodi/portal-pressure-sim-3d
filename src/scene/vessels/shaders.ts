@@ -72,6 +72,9 @@ uniform vec3 mate1;
 // the skin's cut (u) where a skin takes the tube's end and carries the same eased width on through the node
 uniform vec2 mateCut;
 uniform vec2 mateK;   // how far each mate counts (1: always, the tube beside it is there; a mate that is drawn on and off, the ascending lumbar vein into the azygos's start, counts as far as it is drawn)
+uniform vec2 nbrHostOn;   // a sunk end's host on the MAP (circuit/map-sewn.ts), the start's then the end's: 1 where this vessel has one
+uniform vec2 nbrHostP[2];   // its node point, the map's own frame
+uniform vec3 nbrHostM[2];   // its data index, built diameter and width kind: its width is read as drawn now
 uniform float nbrMap;   // 1 on a map-only tube (circuit/tubes.ts: a liver branch): its nbr is the host it lies in on the MAP, so the union rule holds there too; 0 on every vessel of the figure (their map joins are skins)
 uniform vec4 nbrW0;   // a map-only tube's two tubes' width rules (the circW of the lane or branch each lies in): nbr.x is its distance from the first axis, nbr.y from the second (1000: none)
 uniform vec4 nbrW1;
@@ -250,6 +253,19 @@ ${HIGHLIGHT_ALONG_GLSL}
   float runOn = RUN_ON_PX * smoothstep(0.97, 1.0, fa);
   if (uv.x < 0.0001 && mate0.x >= 0.0) p -= aTan * (runOn * wpcV / vU);
   if (uv.x > 0.9999 && mate1.x >= 0.0) p += aTan * (runOn * wpcV / vU);
+  // A SUNK END'S UNION ON THE MAP (circuit/map-sewn.ts): the end's ink is held back where this vertex lies inside the host,
+  // a disc of the widest vessel's radius (as drawn now) round the end's node point. Every other
+  // vertex of such a vessel has none on the map, so a body nbr of its own (a fork mate in the figure) is never read against the map's hosts.
+  if (nbrHostOn.x + nbrHostOn.y > 0.0 && circT > 0.9) {
+    int he = uv.x > 0.5 ? 1 : 0;
+    vec3 hn = vec3(0.0);
+    if ((he == 1 ? nbrHostOn.y : nbrHostOn.x) > 0.5) {
+      vec3 hm = nbrHostM[he];
+      float rh = 0.5 * max(circMateWidth(hm), circMateMin(hm) * circPerPx) * CIRC_MAPK;
+      hn = vec3(length(p.xy - circTurnPt(vec3(nbrHostP[he], 0.0)).xy), rh, -1000.0);
+    }
+    vNbr = hn;
+  }
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vN = normalize(normalMatrix * aNor);
   vT = normalize(normalMatrix * aTan);
@@ -348,6 +364,9 @@ uniform vec2 skinHole2; // a vessel has at most two
 uniform vec2 skinWeldC;  // the same weld on the Circuit's MAP cut (circuit/skins.ts): per end, 1 the cut is whole (the map's skin has taken it), less and a growing arm's cut end is drawn at the pixels the skin does not draw
 uniform vec3 skinWeld;  // how much of the tube's CUT end the skin has taken over, per end (x the start's, y the end's, z a hole's): 1 the cut is whole (every skinned end but a growing one's), less and the cut part is still drawn at the pixels the skin does not draw (the same screen pattern: a pixel is the skin's where the pattern is under this), so a growing arm's flared end goes as its welded skin comes in
 uniform float nbrMap;   // 1 on a map-only tube: the union's rule holds on the map for it (nbr is its host's there)
+uniform vec2 nbrHostOn;   // a sunk end of the network's own vessel has its host on the MAP (vertex stage: circuit/map-sewn.ts): the union holds there at rest
+// how far the union's rule holds at this circT: whole on the map for a map-only tube, at rest on the map for a sunk end's host, and only off the map for a body fork
+#define NBR_FAC mix(1.0 - circT, 1.0, max(nbrMap, step(0.5, nbrHostOn.x + nbrHostOn.y) * smoothstep(0.9, 1.0, circT)))
 uniform float nbrOn;   // 1 on the two tubes of a fork: the outline is the union's (neighbour.ts), so the buried end does not hold the ink back
 uniform sampler2D streamTex;
 uniform sampler2D chainTex;
@@ -543,7 +562,7 @@ void main() {
   // lumen opens there, lit). nbrK: how far inside, in device px, from 0 (on the other's wall) to 1 (half a pixel in).
   float nbrK = 0.0;
   // (past the other tube's open end nothing of it is drawn: the ink and the drop give way over half a pixel either side of its end plane, by vNbr.z, which the GPU blends exactly where the radius ramped to 0 over a whole triangle)
-  if (vNbr.y > 0.0) nbrK = smoothstep(-0.5, 0.5, (vNbr.y - abs(vNbr.x)) / max(vW * 2.0 / (res.y * projY), 1e-9) * dpr) * mix(1.0 - circT, 1.0, nbrMap) * (1.0 - smoothstep(-0.5, 0.5, vNbr.z / max(vW * 2.0 / (res.y * projY), 1e-9) * dpr));
+  if (vNbr.y > 0.0) nbrK = smoothstep(-0.5, 0.5, (vNbr.y - abs(vNbr.x)) / max(vW * 2.0 / (res.y * projY), 1e-9) * dpr) * NBR_FAC * (1.0 - smoothstep(-0.5, 0.5, vNbr.z / max(vW * 2.0 / (res.y * projY), 1e-9) * dpr));
   // THE CLOT'S OWN PIXELS (plan 34b): coverage and shape are computed here, before the cava opacity ramp and the fade discards, so the ramp is lifted under the clot (a thrombus is not the cava: it stays as solid as the vein's own fade, with no screen dither on its caps).
   float rDevC = vR / max(${wpcGlsl('vCen.z', 'projY', 'vU')}, 1e-6) * dpr;
   vec3 ct = vec3(0.0);
@@ -622,7 +641,7 @@ void main() {
   }
   // (the shade band is not cut off at the other tube's wall: two tubes of a fork are one surface that blends, so the band thins and is gone by the time it reaches the other's lumen, over 0.8 of the other's radius: no ledge and no dash where the band would otherwise end)
   float nbrT = nbrK;
-  if (vNbr.y > 0.0) nbrT = max(nbrK, smoothstep(-0.8, 0.0, (vNbr.y - abs(vNbr.x)) / vNbr.y) * mix(1.0 - circT, 1.0, nbrMap) * (1.0 - smoothstep(0.0, 0.8 * vNbr.y, vNbr.z)));   // (and the pull ends at the other's end plane, easing out over 0.8 of its radius past it: no pale step along the band where the other has ended)
+  if (vNbr.y > 0.0) nbrT = max(nbrK, smoothstep(-0.8, 0.0, (vNbr.y - abs(vNbr.x)) / vNbr.y) * NBR_FAC * (1.0 - smoothstep(0.0, 0.8 * vNbr.y, vNbr.z)));   // (and the pull ends at the other's end plane, easing out over 0.8 of its radius past it: no pale step along the band where the other has ended)
   vec3 c = celTubeToneArt(base, mix(sT, 1.0, nbrT), fwSt * (1.0 - nbrT), rDev, 1.0 - lensUse);   // two flat tones, matte and opaque: no highlight, no rim light
   c = mix(c, pageCol, ${QUIET_BACK.toFixed(3)} * quietK);   // (0 for every tier but the back one)
 #ifdef VDBG

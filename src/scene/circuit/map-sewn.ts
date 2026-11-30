@@ -11,6 +11,7 @@ import type { TubeRun } from '../vessels/tubes.ts';
 import type { ShuntEnd } from '../vessels/shunt-ends.ts';
 import { COURSES } from './course.ts';
 import { circuitRadius, findCircuitJunctions } from './skins.ts';
+import { indexOf } from '../../engine/vessel-data.ts';
 import { ringShare, sunkEnd } from './map-ends.ts';
 
 /** The arms a skin of the map refuses, as `CircuitSkinSet.dropped` names them (`node:vessel`), none now: REX and DIPS are welded (21 Nov, static full-size skins). They would keep a tube end, as every growing arm does. */
@@ -69,4 +70,29 @@ export function sewOnMap(id: string, g: BufferGeometry, runs: readonly TubeRun[]
     }
   }
   rkc.needsUpdate = true;
+}
+
+// ---- WHERE A SUNK END LIES IN THE VESSEL IT JOINS (the union's host, formerly circuit/map-hosts.ts) ----
+
+/**
+ * The host of one sewn end: the map point its end stands at (scene units, the map's own frame) and the width rule of the widest vessel that meets there (its data index, built diameter and width kind:
+ * the shader reads its width as it draws it now). The union is a disc of that vessel's radius round the point: it covers the lumen of every piece that meets at the node (a confluence has up to
+ * three), and a sunk end never reaches farther than one radius in.
+ */
+export interface MapHost { x: number; y: number; mate: { index: number; baseD: number; widthKind: number } }
+
+/** The hosts of a vessel's two sewn ends (null where an end is welded, meets no permanent vessel, or the vessel has no map course). */
+export function mapHostsOf(def: NetVessel): readonly [MapHost | null, MapHost | null] {
+  const s = sewnEnds(def), c = COURSES.get(def.id);
+  if (!s || !c) return [null, null];
+  const at = permanentEndsByNode(NETWORK);
+  const one = (e: 0 | 1): MapHost | null => {
+    if (!s.ends[e]) return null;
+    let best: NetVessel | null = null;
+    for (const h of at.get(e ? def.to : def.from) ?? []) if (h.v.id !== def.id && COURSES.has(h.v.id) && (!best || circuitRadius(h.v) > circuitRadius(best))) best = h.v;
+    if (!best) return null;
+    const p = c.curveC.getPointAt(e);
+    return { x: p.x, y: p.y, mate: { index: indexOf(best.lensId), baseD: best.baseD, widthKind: best.widthKind } };
+  };
+  return [one(0), one(1)];
 }
