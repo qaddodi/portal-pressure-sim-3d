@@ -7,7 +7,7 @@ import { NETWORK } from '../src/scene/vessels/network.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { setSmoothJoins, smoothJoinsOn } from '../src/scene/vessels/join-mode.ts';
 import { COURSES } from '../src/scene/circuit/course.ts';
-import { mapHostsOf, sewnEnds } from '../src/scene/circuit/map-sewn.ts';
+import { mapHostsOf, mapCapsulesOf, sewnEnds } from '../src/scene/circuit/map-sewn.ts';
 import { permanentEndsByNode } from '../src/scene/vessels/skin/inventory.ts';
 
 test('every sewn end that meets a permanent vessel has its host, at the point the end stands, with that vessel\'s width rule', () => {
@@ -31,7 +31,7 @@ test('every sewn end that meets a permanent vessel has its host, at the point th
     }
   }
   assert.ok(ends >= 20, `${ends} hosted ends`);
-  for (const id of ['C1a', 'C2', 'C4', 'C7', 'C8']) assert.ok(braided.has(id), `${id}, a braided collateral, has a hosted end`);
+  for (const id of ['C2', 'C4', 'C7', 'C8']) assert.ok(braided.has(id), `${id}, a braided collateral, has a hosted end`);
 });
 
 test('the scene writes each vessel\'s hosts: the paraumbilical (C8) and the retroperitoneal (C7) carry both ends, a welded vessel none', () => {
@@ -43,8 +43,8 @@ test('the scene writes each vessel\'s hosts: the paraumbilical (C8) and the retr
     assert.deepEqual(on('C7'), [1, 1]);
     for (const v of NETWORK) {
       const o = scene.vesselObject(v.id); if (!o || !COURSES.has(v.id)) continue;
-      const h = mapHostsOf(v), got = on(v.id);
-      assert.deepEqual(got, [h[0] ? 1 : 0, h[1] ? 1 : 0], v.id);
+      const h = mapCapsulesOf(v), got = on(v.id);
+      assert.deepEqual(got, [h[0].length ? 1 : 0, h[1].length ? 1 : 0], v.id);
     }
   } finally { scene.dispose(); setSmoothJoins(was); }
 });

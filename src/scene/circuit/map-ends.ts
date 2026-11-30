@@ -14,6 +14,8 @@ const smooth = (u: number): number => u * u * (3 - 2 * u);
 
 /** An end sewn onto a host of radius `hostR` (scene units, on the map) the way the body sews every generated end (shunt-ends.ts `sewnEndAt`): narrowed to the host's width, closing to 0.35 of it inside the wall (so no round cap shows past it: a sphere there was the bulge), flared at the heel but never wider than the host. */
 export const sunkEnd = (hostR: number): ShuntEnd => ({ hostR, inside: true, sink: false, flare: true, capped: true });
+/** A collateral's or shunt's end that lands in a vessel on the map: narrowed to the host's caliber and flared at the heel, but NOT closed to a point inside the wall: it stands in front of its host (map-depth.ts), where a closing end drew a spike over the host's lumen (the Iliac node, Mohammad, 30 Nov). Its ink is held back inside the host (shaders.ts). */
+export const landedEnd = (hostR: number): ShuntEnd => ({ hostR, inside: true, sink: true, flare: true, capped: true });
 /** A start that carries on from the end of another tube of the map (a sinusoid branch from the tip of a portal venule): sunk in it without narrowing or flare, so the two run on at one width with no waist. */
 export const runOnEnd = (hostR: number): ShuntEnd => ({ hostR, inside: true, sink: true, flare: false });
 
