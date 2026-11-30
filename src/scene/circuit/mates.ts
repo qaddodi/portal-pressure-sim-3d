@@ -13,6 +13,7 @@ import { isPermanent } from '../vessels/skin/inventory.ts';
 import { indexOf } from '../../engine/vessel-data.ts';
 import { COURSES } from './course.ts';
 import { MAP_K } from './map.ts';
+import { CIRC_EASE_PER_WIDTH } from './width.ts';
 
 /** How far each way from the node (map units) two vessels of different calibre are joined by one smoothstep: 12 map units each way, 24 in all, a taper of about 8 degrees for a vein meeting a bed. The 2D fillet's blend runs for about this long. */
 export const CIRC_EASE = 12;
@@ -26,6 +27,11 @@ export const mapLen = (id: string): number => { const c = COURSES.get(id); retur
 
 /** The share of the shorter of two vessels the half length of their taper may be (so a 20 unit stretch still takes the whole 12 and a shorter one is never all taper). Where a short vessel has a taper at both ends the two overlap a little: their changes of width add, still smooth. */
 export const EASE_SHARE = 0.6;
+/** The longest half length the taper between two vessels may take: EASE_SHARE of the shorter of the two (the shader lengthens a taper for a big step in width, up to this). */
+export const easeCapOf = (a: string, b: string): number => EASE_SHARE * Math.min(mapLen(a), mapLen(b));
+export { CIRC_EASE_PER_WIDTH };
+/** The half length the taper really has for two widths: the nominal, longer for a bigger step, never past the cap (and never under the nominal). */
+export const taperEase = (nominal: number, cap: number, step: number): number => Math.max(nominal, Math.min(cap, CIRC_EASE_PER_WIDTH * step));
 /** The half length of the taper between two vessels: CIRC_EASE, held to EASE_SHARE of the shorter of the two. */
 export const easeOf = (a: string, b: string): number => Math.min(CIRC_EASE, EASE_SHARE * mapLen(a), EASE_SHARE * mapLen(b));
 
@@ -75,6 +81,13 @@ export interface MateUniform { index: number; baseD: number; widthKind: number }
 export function mateUniform(m: CircuitMate | null): MateUniform | null {
   const v = m ? NETWORK_BY_ID.get(m.id) : undefined;
   return v ? { index: indexOf(v.lensId), baseD: v.baseD, widthKind: v.widthKind } : null;
+}
+
+/** The longest each end's taper may be (see easeCapOf): the same as skinnedEase, so a skinned end still ends its taper at its skin's cut. */
+export function skinnedEaseCap(id: string, mates: CircuitMates, ends: readonly [boolean, boolean], cut: readonly [number, number]): [number, number] {
+  const len = mapLen(id);
+  const reach = [Math.max(0, cut[0]) * len, Math.max(0, 1 - cut[1]) * len];
+  return [0, 1].map((e) => { const m = mates[e]; if (!m) return 0; const cap = easeCapOf(id, m.id); return ends[e] ? Math.min(cap, reach[e]!) : cap; }) as [number, number];
 }
 
 /** The map's width at a vessel's two ends against its mate's, for a test: the shader's own rule (circSwell) in JS. `own` and `mate` are the two widths (map units, floors already applied), `s` the map distance from the node along this vessel,
