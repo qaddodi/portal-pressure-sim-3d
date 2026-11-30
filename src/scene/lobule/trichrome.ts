@@ -20,6 +20,9 @@ export const TRI_DARK_DL = -0.07;
 export const TRI_STREAK = 0.42;
 /** The collagen's density, from its relief height (0 to 1): loose at 0.04 and below, dense at 0.45 and above. */
 export const TRI_DENSITY: readonly [number, number] = [0.04, 0.45];
+/** The relief height (over its top) is scaled by this before the density curve: the plate's one 16 px read runs higher than the mock's two blurs (mean 0.86 against 0.66 over the septa at F4,
+ *  measured in node 30 Nov 2026), which made the app's collagen deep everywhere where D1 is mid blue with deep cores. */
+export const TRI_DENSITY_GAIN = 0.77;
 /** How far the cells' nuclei and membranes fade out as collagen covers them (its coverage). */
 export const TRI_COVER: readonly [number, number] = [0.03, 0.3];
 /** The nucleus fill mixed this far toward the cytoplasm. */
