@@ -19,9 +19,10 @@ three rules hold them to their slide on every talk:
 
 ## What is on the page
 
-- **Opening:** "Speaker notes", the talk's title, its kind, slide count and minutes, the summary, "By the end you can" and the outline.
-- **One block per slide:** the slide number, and the minute it falls at (the talk's minutes shared evenly over its slides); the kicker and the title as
-  the room reads them; an **On screen** panel with exactly what the cards show (the case card in italics, each card's line with its readings in bold,
+- **Opening:** "Speaker notes", the talk's title, its kind, slide count and minutes, the summary, "By the end you can" and the outline, and the
+  talk's first figure, large.
+- **One page per slide:** the slide number, and the minute it falls at (the talk's minutes shared evenly over its slides); the kicker and the title as
+  the room reads them; the slide's own figure (below); an **On screen** panel with exactly what the cards show (the case card in italics, each card's line with its readings in bold,
   the equation, the caution, and the tiles' readings with the key ones in bold); then what to say (the note); **Ask the room** with the answer under it;
   and the sources the note names, set apart in small type at the foot ("Source: Baveno VIII 4.6" sentences, and the slide's own source line).
 - **To close:** the quick check's questions with their answers, on a page of its own.
@@ -30,6 +31,17 @@ three rules hold them to their slide on every talk:
 - Type is the app's own: Source Serif 4 for the title and slide titles, Inter for everything else, loaded from the app's `fonts/` folder.
 
 On screen (the tab that opens) the page is one readable column with a "Print or save as PDF" button; the button is not on the paper.
+
+## The pictures
+
+Each slide's picture is the app's own 3D figure at that slide, with its labels and readings, without the cards, the bars or the key: photographed
+from the running app by `scripts/capture-notes-figures.mjs` (headless Chromium on software GL, reduced motion, light look, a Mac-size window; each
+page boots once and steps through the talks with `window.__look.talk`, `src/debug/look-app.ts`), trimmed to the figure by
+`scripts/notes-figure-trim.py`, and kept as `public/notes/<talk>/<slide id>.webp` (about 30 KB each). `src/ui/deck/notes-figures.generated.ts`
+lists them (written from the files on disk by `scripts/notes-figures-index.mjs`), so the page asks only for pictures that exist. They are files of the deploy, asked for only when a person prints; never part of the
+first load or the offline install (`scripts/pwa.mjs`). A slide that changes how the figure looks needs its talk captured again
+(`node scripts/capture-notes-figures.mjs <talk>`, a headless run, so it needs the owner's OK); `tests/notes-print.test.ts` fails when a core talk, or any talk that has
+pictures, is missing one for a slide.
 
 ## The say line
 
@@ -41,7 +53,7 @@ page or the Presenter view opens, so it is no part of the first load.
 
 ## What changed from the old page
 
-- The pictures are gone. They were the retired 2D app's figures (`public/brand/handout/`, 14 MB, kept on disk but no longer asked for), so they showed
+- The pictures are the 3D app's own. The old ones were the retired 2D app's figures (`public/brand/handout/`, 14 MB, now deleted), so they showed
   a different app from the one the room sees.
 - Readings print in their own units. The old page printed every reading as mmHg ("4800.0 mmHg" for 4.8 L of ascites, "80.0 mmHg" for platelets),
   and so did the Presenter view's line; both now use the tile's format (`src/ui/deck/line-text.ts`).

@@ -2,10 +2,11 @@
 // nothing on it can be older than the slides: these tests hold that for every talk.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
+import { NOTES_FIGURES } from '../src/ui/deck/notes-figures.generated.ts';
 import { handoutHTML, lineText, splitSources, blocksOf, minuteAt, CSS } from '../src/ui/deck/handout.ts';
 import { SPLIT_PAGES } from '../src/decks/overlay.ts';
 import { userDeck } from '../src/ui/deck/user-deck.ts';
@@ -40,10 +41,15 @@ test('every talk prints one block per slide the author wrote: a slide cut into s
   }
 });
 
-test('the page shows no picture of the retired 2D app, carries the app\'s own two faces, and no inline handler', async () => {
+test('the page shows only the app\'s own figures (one per slide that has one, from notes/), carries the app\'s own two faces, and no inline handler', async () => {
   const d = (await loadBuiltin('varices'))!;
   const html = handoutHTML(d, [], 'https://x.test/app/');
-  assert.doesNotMatch(html, /<img|<figure|brand\/handout/);
+  assert.doesNotMatch(html, /brand\/handout/, 'no picture of the retired 2D app');
+  const imgs = [...html.matchAll(/<img src="([^"]+)"/g)].map((m) => m[1]!);
+  const want = blocksOf(d).map((b) => b.parts[0]!.id).filter((id) => NOTES_FIGURES.varices?.includes(id));
+  assert.ok(want.length > 0, 'the varices talk has its pictures');
+  // (the opening carries the talk's first figure, large, then one per slide)
+  assert.deepEqual(imgs, [want[0]!, ...want].map((id) => `https://x.test/app/notes/varices/${id}.webp`), 'one picture per slide that has one, in order');
   assert.match(html, /font-family: 'Inter'; [^}]*url\(https:\/\/x\.test\/app\/fonts\/inter-latin\.woff2\)/);
   assert.match(html, /font-family: 'Source Serif 4'; [^}]*source-serif-4-latin\.woff2/);
   assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
@@ -80,9 +86,21 @@ test('the print rules: no block breaks across a page, any paper size, ink on whi
   assert.match(CSS, /print-color-adjust: exact/);
 });
 
-test('the old pictures stay out of the offline list (the files are kept, nothing asks for them now)', () => {
+const CORE = ['circulation', 'hvpg', 'stiffness', 'varices', 'carvedilol', 'variceal-bleed', 'next-bleed', 'tips-candidacy', 'tips-complete', 'ascites', 'encephalopathy', 'recompensation'];
+
+test('a talk with pictures has one for every slide the author wrote, the core twelve all have them, and the list the page reads is the files on disk', async () => {
+  for (const d of await all()) {
+    const ids = blocksOf(d).map((b) => b.parts[0]!.id);
+    if (!NOTES_FIGURES[d.id] && !CORE.includes(d.id)) continue;
+    const missing = ids.filter((id) => !existsSync(`public/notes/${d.id}/${id}.webp`));
+    assert.deepEqual(missing, [], `${d.id}: slides with no picture (node scripts/capture-notes-figures.mjs ${d.id})`);
+    assert.deepEqual(NOTES_FIGURES[d.id], ids, `${d.id}: notes-figures.generated.ts is behind the files (node scripts/notes-figures-index.mjs)`);
+  }
+});
+
+test('the notes pictures stay out of the offline list (asked for only when a person prints)', () => {
   const dir = mkdtempSync(join(tmpdir(), 'pwa-'));
-  mkdirSync(join(dir, 'brand/handout/hvpg'), { recursive: true });
-  for (const f of ['index.html', 'brand/icon-192.png', 'brand/handout/hvpg/route.webp']) writeFileSync(join(dir, f), 'x');
+  mkdirSync(join(dir, 'notes/hvpg'), { recursive: true }); mkdirSync(join(dir, 'brand'), { recursive: true });
+  for (const f of ['index.html', 'brand/icon-192.png', 'notes/hvpg/route.webp']) writeFileSync(join(dir, f), 'x');
   assert.deepEqual(listFiles(dir), ['brand/icon-192.png', 'index.html']);
 });
