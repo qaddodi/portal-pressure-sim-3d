@@ -26,6 +26,8 @@ import type { LookId } from '../../looks/looks.ts';
 
 /** The one switch: 'granular-zones' is V1 (the cell plate, the tiles hidden); 'tiles' brings back the 3D tiles exactly as they were. */
 export const HEPATOCYTE_LOOK: 'granular-zones' | 'tiles' = 'granular-zones';
+/** The cytoplasm's finish (Mohammad 30 Nov, C1 "Flat cel"). 'granular' brings back the grain, the dome light and the thin membranes of commit 7064975e. */
+export const CELL_FINISH: 'flat' | 'granular' = 'flat';
 
 /** The plate's side in px (the marks plate's): every length below is in these px, y down from the plate's top left, as the plate's canvas. */
 export const PX = PLATE_PX;
@@ -360,6 +362,7 @@ uniform vec3 uLipo;
 ${FADE_GLSL}
 const float PX = ${f(PX)};
 const float GAP = ${f(GAP)};
+const float FLAT = ${CELL_FINISH === 'flat' ? '1.0' : '0.0'};
 const float SEED_W = ${f(SEED_W)};
 const float SEED_ROWS = ${f(SEED_ROWS)};
 const float ID_N = ${f(ID_N)};
@@ -441,7 +444,7 @@ vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
   vec2 rel = P - cen;
   float lit = clamp(-2.0 * (rel.x + rel.y) / (Rc * Rc) * 0.7071 * (Rc / 1.15) * 0.6, -1.0, 1.0);
   float gran = fbm(P * 0.33, 5.0, fw) * 0.6 + fbm(P * 0.891, 9.0, fw * 2.7) * 0.4;
-  vec3 cy = liftL(mix(uZ3, uZ1, z), (tone - 0.5) * 0.025 + gran * 0.045 + lit * 0.025);
+  vec3 cy = liftL(mix(uZ3, uZ1, z), (tone - 0.5) * mix(0.025, 0.03, FLAT) + (gran * 0.045 + lit * 0.025) * (1.0 - FLAT));
   // (two nuclei in a binucleate cell, side by side across the plate; gone in a dead cell)
   vec2 dir = vec2(cos(ang), sin(ang)) * rn * 1.2;
   vec2 nv = P - nuc;
@@ -456,14 +459,14 @@ vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
   float h = max(0.6, 0.7 * fw);
   if (nr > 0.05) {
     vec3 mauve = mix(uNucFill, cy, 0.7);
-    vec3 nc = liftL(mauve, 0.06 * clamp(-(nv.x + nv.y) * 0.7071 / nrs, -1.0, 1.0));
+    vec3 nc = liftL(mauve, 0.06 * (1.0 - FLAT) * clamp(-(nv.x + nv.y) * 0.7071 / nrs, -1.0, 1.0));
     nc = mix(nc, liftL(mauve, -0.28), aaw(length(nv - vec2(0.22, 0.12) * nr), max(1.0, nr * 0.19), h) * 0.95);
     float ed = (nd - nrs) * 0.97;
     o = mix(o, nc, 1.0 - smoothstep(-h, h, ed));
-    o = mix(o, liftL(mix(nc, cy, 0.2), -0.16), aaw(abs(ed), 0.32, h) * 0.9);
+    o = mix(o, liftL(mix(nc, cy, 0.2), mix(-0.16, mix(-0.3, -0.22, uDark), FLAT)), aaw(abs(ed), mix(0.32, 0.9, FLAT), h) * 0.9);
   }
   // the membrane: a thin deeper line of the cell's own colour where it meets a neighbour or the space of Disse
-  o = mix(o, liftL(cy, mix(-0.31, -0.27, uDark)), aaw(bd, 0.6, h) * 0.8);
+  o = mix(o, liftL(cy, mix(mix(-0.31, -0.27, uDark), mix(-0.3, -0.22, uDark), FLAT)), aaw(bd, mix(0.6, 1.0, FLAT), h) * mix(0.8, 0.95, FLAT));
   // a dying zone 3 cell pales toward a ghost and loses its nucleus; it does not shrink
   float a = 1.0;
   // (it stays packed against its neighbours and the wall: no gap opens in outflow block, Mohammad 30 Nov; congestion shows in colour only)

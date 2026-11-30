@@ -34,6 +34,10 @@ The app draws it with one plate under the marks: `src/scene/lobule/hepatocytes.t
 - 30 Nov 10:34 to 10:48 AM ET (nucleus): "they all suck ... nothing noisy that much"; "the cytoplasm can have the noise; but the nucleus no. see the nucleus nucleoli here. no need for golgi and other organelles"; "L but variations without the yellow stuff"; "L3 variations (nuclei slight not 100% circular)"; "N5 let's build it" (`hepatocyte-crisp-mocks/L-variations-dark-2x.png`, `L3-shapes-dark-2x.png`).
   Built: the nucleus is a calm mauve ball (the nuclear tone mixed 70% to the cytoplasm), lit from the upper left, one dark nucleolus off its middle, a thin outline (0.32 px), no speckle, outline a hair off round (3rd and 5th harmonics, 2% and 1.2% of the radius, phases from the cell). The golden lipofuscin flecks are gone. The cytoplasm grain is unchanged.
 
+- 30 Nov 4:31 PM ET (Lobule screenshot): "i think the hepatocytes look too real and less cartoony; mock better? maybe without the texture". Mocks C1 to C4 (`hepatocyte-cartoon-mocks/`); 4:39 PM he picked **C1 "Flat cel"** (`01-closeups-dark-healthy.png`).
+  Built: `CELL_FINISH = 'flat'` in hepatocytes.ts. Each cell is one flat zone tone (a hair of per-cell variety, 0.03), no grain, no dome light; ink outline 1.0 px half-width (was 0.6) at 95% in a deeper tone of the cell's own colour (dark -0.22, light -0.30 OKLab lightness); the nucleus keeps its shape, mauve fill and nucleolus, flat (no lit ball), its outline 0.9 px in the same ink. Zones, palette A, vessel fit, dead-cell ghosts unchanged.
+  Rejected for now: C2 soft form shade, C3 cushion, C4 round grains (kept in the mock folder). Revert: `CELL_FINISH = 'granular'` brings back the grain, dome light and thin membranes exactly as at commit 7064975e.
+
 ## Revert
 `HEPATOCYTE_LOOK` in `src/scene/lobule/hepatocytes.ts`: `'tiles'` brings back the 3D tiles exactly as they were (commit 21a6ac4d); nothing else changes.
 
