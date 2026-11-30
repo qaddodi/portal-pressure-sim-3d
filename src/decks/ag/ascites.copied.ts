@@ -293,7 +293,9 @@ export const ASCITES: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "saag",
-    "tp"
+    "tp",
+    "salb",
+    "aalb"
    ],
    "key": [
     "saag"
@@ -481,7 +483,8 @@ export const ASCITES: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "asc",
-    "rpp"
+    "rpp",
+    "iap"
    ],
    "key": [
     "asc"
@@ -590,6 +593,10 @@ export const ASCITES: CopiedDeck = {
       "diuretics": true
      }
     }
+   ],
+   "data": "tiles",
+   "tiles": [
+    "asc"
    ],
    "kicker": "Treatment",
    "title": "Diuretics counter renal sodium retention",
@@ -840,6 +847,10 @@ export const ASCITES: CopiedDeck = {
     },
     "zones": false
    },
+   "data": "tiles",
+   "tiles": [
+    "asc"
+   ],
    "kicker": "Summary",
    "title": "Ascites reaccumulates after LVP unless it is treated",
    "line": "LVP empties the abdomen, but the ascites is back to {asc@back} by week 2. Diuretics reduce it to {asc@diuretics} by week 6, and adding a TIPS reduces it further, to {asc} at the end of the chart.",

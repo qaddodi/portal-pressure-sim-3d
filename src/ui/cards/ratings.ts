@@ -36,6 +36,8 @@ const STENT_WHY = 'a stent\'s readings change with the stent: neither better nor
  */
 export const NO_NORMAL: Readonly<Record<string, string>> = {
   tp: 'the protein of ascitic fluid is a risk marker (below 1.5 g/dL it no longer guards against infection), not a reading with a normal range',
+  iap: 'the intra-abdominal pressure of tense ascites is shown as it is: this app gives it no cut-off, the abdominal perfusion pressure beside it is the reading the slide draws on',
+  aalb: 'the albumin of ascitic fluid has no normal range: the serum–ascites gradient (SAAG, with its own cut-off) is the rated reading',
   rpp: 'no guideline gives the abdominal perfusion pressure a cut-off (kidney-cuts.js)',
   // (the five readings of each stent, TIPS and DIPS)
   ...Object.fromEntries(['tips', 'dips'].flatMap((s) => ['Flow', 'Dp', 'Bench', 'Lumen', 'LocalPct'].map((x) => [s + x, STENT_WHY]))),

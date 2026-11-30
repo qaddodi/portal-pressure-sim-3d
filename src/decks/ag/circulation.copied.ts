@@ -268,6 +268,10 @@ export const CIRCULATION: CopiedDeck = {
      "rc": false
     }
    },
+   "data": "tiles",
+   "tiles": [
+    "hvpg"
+   ],
    "kicker": "Definition",
    "site": "sin",
    "title": "CSPH is the second stage of compensated cirrhosis",
@@ -338,6 +342,10 @@ export const CIRCULATION: CopiedDeck = {
     ],
     "oneScale": true
    },
+   "data": "tiles",
+   "tiles": [
+    "hvpg"
+   ],
    "kicker": "Summary",
    "site": "sin",
    "title": "The HVPG crosses 5, then 10 mmHg, as fibrosis progresses",

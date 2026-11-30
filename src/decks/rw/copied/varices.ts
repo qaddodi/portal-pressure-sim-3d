@@ -602,6 +602,11 @@ export const VARICES: CopiedDeck = {
      }
     ]
    },
+   "data": "tiles",
+   "tiles": [
+    "hvpg",
+    "varix"
+   ],
    "kicker": "Summary",
    "site": "sin",
    "title": "Varices grow once the HVPG exceeds 10 mmHg",

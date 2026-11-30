@@ -499,7 +499,8 @@ export const STIFFNESS: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "ssm",
-    "hvpg"
+    "hvpg",
+    "spleen"
    ],
    "key": [
     "ssm",
@@ -611,6 +612,11 @@ export const STIFFNESS: CopiedDeck = {
      25
     ]
    },
+   "data": "tiles",
+   "tiles": [
+    "lsm",
+    "plt"
+   ],
    "kicker": "Summary",
    "title": "LSM follows the HVPG only in cirrhosis",
    "line": "Along the line, LSM rises with the HVPG as platelets fall. Case 5 lies far off it: an LSM of {lsm} with platelets of {plt}.",

@@ -364,7 +364,8 @@ export const TIPS_COMPLETE: CopiedDeck = {
    "tiles": [
     "asc",
     "shunt",
-    "liver"
+    "liver",
+    "ppg"
    ],
    "key": [
     "asc"
@@ -1327,6 +1328,10 @@ export const TIPS_COMPLETE: CopiedDeck = {
      12
     ]
    },
+   "data": "tiles",
+   "tiles": [
+    "ppg"
+   ],
    "kicker": "After the stent",
    "title": "As the stent narrows, the PPG climbs back and the original indication returns",
    "line": "As the stent narrows the PPG climbs back past the {12 mmHg} variceal reference, and the indication returns. At 65% stenosis it is {ppg}. Doppler screens; venography confirms.",
