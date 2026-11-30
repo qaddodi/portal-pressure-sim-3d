@@ -18,6 +18,7 @@ import { scanPage } from './scan.ts';
 import { srOnlyMemo } from '../sr-only.ts';
 import { startLedger } from './ledger.ts';
 import { grewFindings, clearGrew } from '../../cards/box-lock.ts';
+import { inkBox } from './ink-box.ts';
 import { readBox } from '../../layout-snap.ts';
 import { newLife, stepLife, clearLife, lifeFindings, type CardRead } from '../../cards/card-life.ts';
 import type { Step, Reads } from './run.ts';
@@ -203,10 +204,11 @@ function chartsOf(win: Window, card: HTMLElement, vis: (el: Element) => number):
   return out;
 }
 
+const cls = (e: Element | null): string => e?.className.toString().replace(/\s+/g, '.') ?? '';
 /** Words, pills, axis labels and data points of one card, each with its box and the box that clips it. */
-function kidsOf(win: Window, card: HTMLElement, vis: (el: Element) => number): { what: string; box: Box; clip: Box | null }[] {
+function kidsOf(win: Window, card: HTMLElement, vis: (el: Element) => number): { what: string; box: Box; clip: Box | null; at: string }[] {
   const styles = new Map<Element, CSSStyleDeclaration>(), styleOf = (el: Element) => { let c = styles.get(el); if (!c) { c = win.getComputedStyle(el); styles.set(el, c); } return c; };
-  const out: { what: string; box: Box; clip: Box | null }[] = [], forReader = srOnlyMemo(styleOf, card);
+  const out: { what: string; box: Box; clip: Box | null; at: string }[] = [], forReader = srOnlyMemo(styleOf, card);
   for (const el of Array.from(card.querySelectorAll<HTMLElement>('*')).slice(0, 600)) {
     if (el.closest('[aria-hidden="true"], .dk-roll-sizer, .dk-roll-out') || el.closest(BAR_SEL)) continue;
     if (forReader(el)) continue;   // (the chart's hidden table, a cell's spoken words: nobody sees them, so they are not cut off)
@@ -217,7 +219,9 @@ function kidsOf(win: Window, card: HTMLElement, vis: (el: Element) => number): {
     const cs = styleOf(el);
     if (cs.visibility === 'hidden' || cs.display === 'none' || vis(el) < 0.05) continue;
     const what = ((el.textContent ?? '').replace(/\s+/g, ' ').trim() || el.className.toString()).slice(0, 40);
-    out.push({ what, box: [r1(b.left), r1(b.top), r1(b.right), r1(b.bottom)], clip: clipBox(win, el, card) });
+    const at = `${el.tagName.toLowerCase()}.${cls(el)} in ${cls(el.parentElement)} fs ${cs.fontSize} lh ${cs.lineHeight} ov ${cs.overflowY}`;
+    const ink = inkBox([r1(b.left), r1(b.top), r1(b.right), r1(b.bottom)], parseFloat(cs.lineHeight), cs.display);
+    out.push({ what, box: ink, clip: clipBox(win, el, card), at });
   }
   return out;
 }
