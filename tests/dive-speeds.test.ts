@@ -77,6 +77,7 @@ for (const [W, H] of [[1440, 900], [393, 852]] as const) {
   test(`${W}x${H}: Lobule -> Sinusoid, reached from Anatomy, runs the inside ease (top speed 1.6 to 1.8 times the average: not the cubic's 1.5, not the quintic's 1.875)`, async () => {
     for (const [a, b] of [['lobule', 'sinusoid'], ['sinusoid', 'lobule']] as const) {
       const p = pace(await dive(W, H, a, b));
+      assert.ok(p.avg >= 3, `${a} -> ${b}: ${p.avg.toFixed(2)} doublings a second on average (30 Nov: 2.4 felt slow, Anatomy -> Lobule runs 6.6)`);
       assert.ok(p.peak / p.avg < 1.8 && p.peak / p.avg > 1.6, `${a} -> ${b}: top ${p.peak.toFixed(2)}, average ${p.avg.toFixed(2)} doublings a second`);
     }
   });

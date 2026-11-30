@@ -37,3 +37,5 @@ two), both ways. The hold is set at once from rest (where nothing shows it) and 
 
 ## 30 Nov 2026: lobule <-> sinusoid eases harder (Mohammad: "zooming from lobule to sinusoid it seems is a linear motion; it shouldn't be")
 Traced on a Mac: the camera's zoom was already on a log scale, but its ease was the plain cubic (log-progress at each tenth of the 1.8 s: 0.03 0.11 0.22 0.35 0.51 0.65 0.79 0.90 0.98), a top speed of only 1.5 times the average, which reads as an even glide. Now `easeInside` (rig.ts): half cubic, half 2D's quintic; both ends at rest, top speed about 1.7 times the average, crossfade still about 0.5 s. Durations and end framings unchanged. Every other dive already ran the quintic. Tests: `tests/dive-ease.test.ts`, `tests/dive-speeds.test.ts`.
+
+Later 30 Nov (Mohammad: "still feels off ... like slow", then "YES" to the fix): the cause was the time, not the curve. 1.82 s for 4.3 doublings is 2.4 a second (peak 4.1) against Anatomy -> Lobule's 6.6 (peak 12.5). Lobule <-> Sinusoid is now 1.3 s (`DIVE_SINUSOID_MS`): about 3.3 a second, peak about 5.6, the crossfade about 0.35 s. The ease (`easeInside`) is kept.
