@@ -463,12 +463,12 @@ vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
   vec3 o = cy;
   float h = max(0.6, 0.7 * fw);
   if (nr > 0.05) {
-    vec3 mauve = mix(uNucFill, cy, 0.7);
+    vec3 mauve = mix(uNucFill, cy, mix(0.7, 0.35, uDark * FLAT));   // (flat finish, dark look: 35% toward the cytoplasm, so a phone-zoom nucleus still reads, Mohammad 30 Nov)
     vec3 nc = liftL(mauve, 0.06 * (1.0 - FLAT) * clamp(-(nv.x + nv.y) * 0.7071 / nrs, -1.0, 1.0));
     nc = mix(nc, liftL(mauve, -0.28), aaw(length(nv - vec2(0.22, 0.12) * nr), max(1.0, nr * 0.19), h) * 0.95);
     float ed = (nd - nrs) * 0.97;
     o = mix(o, nc, 1.0 - smoothstep(-h, h, ed));
-    o = mix(o, liftL(mix(nc, cy, 0.2), mix(-0.16, mix(-0.3, -0.22, uDark), FLAT)), aaw(abs(ed), mix(0.32, 0.9, FLAT), h) * 0.9);
+    o = mix(o, liftL(mix(nc, cy, 0.2), mix(-0.16, mix(-0.3, -0.22, uDark), FLAT)), aaw(abs(ed), max(mix(0.32, 0.9, FLAT), FLAT * 0.5 * fw), h) * 0.9);   // (the rim never thinner than a device pixel)
   }
   // the membrane: a thin deeper line of the cell's own colour where it meets a neighbour or the space of Disse
   o = mix(o, liftL(cy, mix(mix(-0.31, -0.27, uDark), mix(-0.3, -0.22, uDark), FLAT)), aaw(mix(bd, e, FLAT), mix(0.6, 1.0, FLAT), h) * mix(0.8, 0.95, FLAT));
