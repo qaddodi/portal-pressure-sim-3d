@@ -1,7 +1,7 @@
 // The Circuit's words: zone titles, station names with their readings, lane captions and the resistors' readings, as DOM over the canvas in the one label type (labels.css), moved by the clock.
 // What stands where is decided by the one label solver (labels/solver.ts) from the items captions.ts builds; this file only feeds it the map as the camera shows it and writes the answer.
-// The words ride the picture while the camera pans or zooms it (labels/ride.ts, as the Anatomy's labels do), are placed again once it is still where their carried places no longer hold, and
-// fade out while the map itself changes (the turn, the morph).
+// The words ride the picture while the camera pans or zooms it, are placed again once it is still, each one that must move crossing over by itself (labels/ride.ts CaptionRide: the one way every
+// view's captions stand and move, as the Anatomy's labels do), and fade out while the map itself changes (the turn, the morph).
 import { useEffect, useRef } from 'react';
 import '../labels/labels.css';
 import './captions.css';
@@ -21,7 +21,7 @@ import { makeMeasure } from '../labels/LabelLayer.tsx';
 import { useLabels } from '../labels/store.ts';
 import { calloutClaims } from '../labels/callout-claims.ts';
 import { creditClaim } from '../labels/credit-claim.ts';
-import { type Placement, solve } from '../labels/solver.ts';
+import { type Placement, STAY, solve } from '../labels/solver.ts';
 import { restyle } from '../labels/roll.ts';
 import { LS, baselineAt, fontPx, lookVars, typeVars } from '../labels/type.ts';
 import { COURSES } from './course.ts';
@@ -33,7 +33,7 @@ import { halfWidthOfVessel, halfWidthPx } from './cap-width.ts';
 import { chromeClaims } from '../labels/chrome-claims.ts';
 import { resSig, resText } from './res-model.ts';
 import { selectStructure } from '../../ui/action/selection.ts';
-import { Ride, RoomFade, boxesFit } from '../labels/ride.ts';
+import { CaptionGhosts, CaptionRide, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
 import { HandWatch } from '../labels/hand-watch.ts';
 
 const NODE_AT = new Map<string, number>((NODES as unknown as { id: string }[]).map((n, i) => [n.id, i]));
@@ -41,7 +41,8 @@ const NODE_AT = new Map<string, number>((NODES as unknown as { id: string }[]).m
 const LEADER_LINE_COST = 10;
 const VALUE_EVERY_MS = 250;
 
-interface El { root: HTMLElement; name: HTMLElement | null; val: HTMLElement | null; key: HTMLElement | null; lead: HTMLElement | null; tx: string; text: string; valText: string; form: number; size: string }
+interface El { root: HTMLElement; name: HTMLElement | null; val: HTMLElement | null; key: HTMLElement | null; lead: HTMLElement | null; ring: null; tx: string; ringTx: string; text: string; valText: string; form: number; size: string }
+const NO_WAS: ReadonlyMap<string, Placement> = new Map();
 
 export function CircuitCaptions() {
   const layer = useRef<HTMLDivElement>(null);
@@ -57,7 +58,7 @@ export function CircuitCaptions() {
     const tmp = { x: 0, y: 0 };
     let placed = new Map<string, Placement>();
     let metas = new Map<string, CapMeta>();
-    const gate = new Ride(), roomFade = new RoomFade(), pa = { x: 0, y: 0 }, pb = { x: 0, y: 0 }, pc = { x: 0, y: 0 }, pd = { x: 0, y: 0 }, rp = { x: 0, y: 0 };
+    const gate = new CaptionRide(), ghosts = new CaptionGhosts(root), pa = { x: 0, y: 0 }, pb = { x: 0, y: 0 }, pc = { x: 0, y: 0 }, pd = { x: 0, y: 0 };
     let alpha = 0, last = -1, lastValues = 0, hold: { release(): void } | null = null;
 
     const putVars = () => {
@@ -91,7 +92,7 @@ export function CircuitCaptions() {
         root_.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selectStructure({ type: 'organ', id: organ }); } });
       }
       root.appendChild(root_);
-      const e: El = { root: root_, name, val, key, lead, tx: '', text: '', valText: '', form: -1, size: '' };
+      const e: El = { root: root_, name, val, key, lead, ring: null, tx: '', ringTx: '', text: '', valText: '', form: -1, size: '' };
       els.set(id, e);
       return e;
     };
@@ -104,7 +105,7 @@ export function CircuitCaptions() {
     const offClaims = calloutClaims.subscribe(() => { clock.invalidate('circuit-captions'); });
     const offCredit = creditClaim.subscribe(() => { clock.invalidate('circuit-captions'); });
 
-    const solveNow = () => {
+    const solveNow = (was: ReadonlyMap<string, Placement> = NO_WAS): Placed => {
       const { vp, boxes } = useUi.getState();
       const level = levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting);
       const picked = usePick.getState().picked;
@@ -162,43 +163,50 @@ export function CircuitCaptions() {
         clear,
         halfW: (id) => halfWidthPx(id, cel.mapScale()),
       });
-      const out = solve({ items: level === 'none' ? built.items.filter((it) => !it.id.startsWith('lane:') && (it.id.startsWith('res:') || it.id.startsWith('z:') || must.has(it.id))) : built.items, view: view(), blockers: blockers(), lines, leaderLineCost: LEADER_LINE_COST });
-      placed = new Map(out.placed.map((p) => [p.id, p]));
-      metas = built.meta;
-      itemsNow = new Map(built.items.map((it) => [it.id, it]));
-      // what stands: write each element's words and size (while it is invisible: the layer fades in after this)
-      const stand = new Set(placed.keys());
-      for (const [id, e] of els) if (!stand.has(id)) { e.root.removeAttribute('data-on'); if (e.lead) e.lead.removeAttribute('data-on'); }
-      for (const [id, p] of placed) {
-        const m = metas.get(id)!, it = itemsNow.get(id)!;
-        const e = els.get(id) ?? make(id, m);
-        const f = m.forms[Math.min(p.form, m.forms.length - 1)]!;
-        const rot = !!m.rot;
-        // (the words first: a caption that is showing crosses over to new words or a new key, from the caption as it stood; an empty one takes no room: labels.css `:empty`)
-        const keyText = f.key ?? '';
-        if (e.text !== f.name || (e.key && e.key.textContent !== keyText)) {
-          restyle(e.root, () => { e.text = f.name; e.name!.textContent = f.name; if (e.key) e.key.textContent = keyText; }, e.text ? alpha : 0);   // (a caption with no words yet has nothing to cross over from)
+      const shown = level === 'none' ? built.items.filter((it) => !it.id.startsWith('lane:') && (it.id.startsWith('res:') || it.id.startsWith('z:') || must.has(it.id))) : built.items;
+      // (each name that shows weighs where it stands: it moves only for a spot better by STAY, as the Anatomy's names do)
+      const withWas = (it: (typeof shown)[number]) => { const w = was.get(it.id); return w ? { ...it, was: { form: w.form, dx: w.dx, dy: w.dy, au: w.au } } : it; };
+      const out = solve({ items: shown.map(withWas), view: view(), blockers: blockers(), lines, leaderLineCost: LEADER_LINE_COST, stay: was.size ? STAY : 0 });
+      const next = new Map(out.placed.map((p) => [p.id, p]));
+      const byId = new Map(built.items.map((it) => [it.id, it]));
+      const spots = new Map<string, Spot>();
+      for (const [id, p] of next) { const it = byId.get(id); if (it) spots.set(id, { p, ax: it.ax, ay: it.ay }); }
+      const write = () => {
+        placed = next;
+        metas = built.meta;
+        itemsNow = byId;
+        // what stands: write each element's words and size
+        for (const [id, p] of placed) {
+          const m = metas.get(id)!;
+          const e = els.get(id) ?? make(id, m);
+          const f = m.forms[Math.min(p.form, m.forms.length - 1)]!;
+          const rot = !!m.rot;
+          // (the words first: a caption that is showing crosses over to new words or a new key, from the caption as it stood; an empty one takes no room: labels.css `:empty`)
+          const keyText = f.key ?? '';
+          if (e.text !== f.name || (e.key && e.key.textContent !== keyText)) {
+            restyle(e.root, () => { e.text = f.name; e.name!.textContent = f.name; if (e.key) e.key.textContent = keyText; }, e.text ? alpha : 0);   // (a caption with no words yet has nothing to cross over from)
+          }
+          const size = `${p.w}x${p.h}|${p.form}|${rot ? 'r' : ''}`;
+          if (e.size !== size) {
+            e.size = size;
+            // (a turned caption's element is the text's own box, turned about its middle: the placed box is the turned one, so its width and height swap)
+            const ow = rot ? p.h : p.w, oh = rot ? p.w : p.h;
+            e.root.style.width = `${Math.round(ow * 100) / 100}px`; e.root.style.height = `${Math.round(oh * 100) / 100}px`;
+            e.root.dataset.form = f.name ? '0' : '2';
+            e.root.style.setProperty('--b', `${Math.round(baselineAt(oh, LS.PAD.y) * 100) / 100}px`);
+            if (m.kind === 'zone') { e.name!.style.fontSize = `${fontPx(ZONE_PX, vp)}px`; }
+            else if (m.kind === 'lane') { e.name!.style.fontSize = `${fontPx(10, vp)}px`; }
+            else if (m.kind === 'res') { e.name!.style.fontSize = `${fontPx(11.5, vp)}px`; e.val!.style.fontSize = `${fontPx(11.5, vp)}px`; if (e.key) { e.key.style.fontSize = `${fontPx(9.5, vp)}px`; } }
+          }
+          if (m.kind === 'res') {
+            const v = resText(cel.resistorsNow[m.res!] ?? 1);
+            if (e.valText !== v) { e.valText = v; e.val!.textContent = v; }
+            e.root.setAttribute('aria-label', m.label ?? '');
+          }
         }
-        const size = `${p.w}x${p.h}|${p.form}|${rot ? 'r' : ''}`;
-        if (e.size !== size) {
-          e.size = size;
-          // (a turned caption's element is the text's own box, turned about its middle: the placed box is the turned one, so its width and height swap)
-          const ow = rot ? p.h : p.w, oh = rot ? p.w : p.h;
-          e.root.style.width = `${Math.round(ow * 100) / 100}px`; e.root.style.height = `${Math.round(oh * 100) / 100}px`;
-          e.root.dataset.form = f.name ? '0' : '2';
-          e.root.style.setProperty('--b', `${Math.round(baselineAt(oh, LS.PAD.y) * 100) / 100}px`);
-          if (m.kind === 'zone') { e.name!.style.fontSize = `${fontPx(ZONE_PX, vp)}px`; }
-          else if (m.kind === 'lane') { e.name!.style.fontSize = `${fontPx(10, vp)}px`; }
-          else if (m.kind === 'res') { e.name!.style.fontSize = `${fontPx(11.5, vp)}px`; e.val!.style.fontSize = `${fontPx(11.5, vp)}px`; if (e.key) { e.key.style.fontSize = `${fontPx(9.5, vp)}px`; } }
-        }
-        if (m.kind === 'res') {
-          const v = resText(cel.resistorsNow[m.res!] ?? 1);
-          if (e.valText !== v) { e.valText = v; e.val!.textContent = v; }
-          e.root.setAttribute('aria-label', m.label ?? '');
-        }
-        void it;
-      }
-      writeValues(true);
+        writeValues(true);
+      };
+      return { spots, write };
     };
     let itemsNow = new Map<string, import('../labels/solver.ts').Item>();
 
@@ -244,54 +252,15 @@ export function CircuitCaptions() {
       cel.mapPoint(700, 500, tmp); pd.x = tmp.x; pd.y = tmp.y;
       const g = gate.step({
         now, dt, on: onMap, moving: cel.rig.isMoving, byHand: hand.step(cel.rig.handView, cel.rig.isMoving), a: pa, b: pb, c: pc, d: pd, layout: layoutSig,
-        fits: (ride) => boxesFit(boxesOf(), ride, view(), blockers()),
+        place: solveNow, snap: (id) => { const e = els.get(id); if (e) ghosts.snap(id, e); }, view, walls: blockers,
       });
-      if (g.solve) solveNow();
       alpha = g.alpha;
       if (alpha > 0) writeValues(false, now);
-      if (alpha > 0 || wasShown) {
-        const walls = blockers(), room = view();
-        let any = false;
-        for (const [id, e] of els) {
-          const p = placed.get(id);
-          if (!p) continue;
-          const it = itemsNow.get(id);
-          if (!it) continue;
-          gate.ride(it.ax, it.ay, rp);
-          const bx = rp.x + p.dx, by = rp.y + p.dy, ax = rp.x, ay = rp.y;
-          // (a caption carried under a card or past the edge fades out whole and back once it stands clear: never seen cut)
-          const ra = roomFade.of(id, { x0: bx, y0: by, x1: bx + p.w, y1: by + p.h }, room, walls, dt), a = alpha * ra;
-          if (a <= 0) { e.root.removeAttribute('data-on'); e.lead?.removeAttribute('data-on'); continue; }
-          any = true;
-          const turned = !!metas.get(id)?.rot;
-          const tx = turned
-            ? `translate3d(${Math.round((bx + p.w / 2 - p.h / 2) * 100) / 100}px,${Math.round((by + p.h / 2 - p.w / 2) * 100) / 100}px,0) rotate(-90deg)`
-            : `translate3d(${Math.round(bx * 100) / 100}px,${Math.round(by * 100) / 100}px,0)`;
-          if (tx !== e.tx) { e.root.style.transform = tx; e.tx = tx; }
-          const op = String(Math.round(a * 1000) / 1000);
-          e.root.style.opacity = op;
-          e.root.setAttribute('data-on', '');
-          if (e.lead) {
-            if (p.leader) {
-              const gm = leaderGeom(ax, ay, { x0: bx, y0: by, x1: bx + p.w, y1: by + p.h });
-              e.lead.style.transform = `translate(${Math.round(gm.x * 100) / 100}px,${Math.round(gm.y * 100) / 100}px) rotate(${gm.angle.toFixed(4)}rad) scaleX(${Math.round(gm.len * 100) / 100})`;
-              e.lead.style.opacity = op; e.lead.setAttribute('data-on', '');
-            } else { e.lead.removeAttribute('data-on'); }
-          }
-        }
-        wasShown = any;
-        if (alpha === 0) { for (const e of els.values()) { e.root.removeAttribute('data-on'); e.lead?.removeAttribute('data-on'); } roomFade.clear(); }
-      }
+      // (the dot rides the picture; the words keep their place beside it until the picture is still, then the ones that must move cross over: ride.ts CaptionRide)
+      paintFrame(g.draws, els, ghosts, (id) => !!metas.get(id)?.rot);
       const busy = g.busy;
       if (busy && !hold) hold = clock.hold('circuit-captions');
       else if (!busy && hold) { hold.release(); hold = null; }
-    };
-    let wasShown = false;
-    /** The placed captions as boxes about their dots (what a carried place is judged by). */
-    const boxesOf = () => {
-      const out: { ax: number; ay: number; dx: number; dy: number; w: number; h: number }[] = [];
-      for (const [id, p] of placed) { const it = itemsNow.get(id); if (it) out.push({ ax: it.ax, ay: it.ay, dx: p.dx, dy: p.dy, w: p.w, h: p.h }); }
-      return out;
     };
     const off = clock.on('tags', tick, 1);
     // (a store change only asks for a frame: everything these captions depend on is in the layout signature, which is compared at rest. They used to force a new placement on ANY change of the shell
@@ -302,7 +271,7 @@ export function CircuitCaptions() {
     const offUi2 = useUi.subscribe((s, p) => { if (s.boxes !== p.boxes) { clock.invalidate('circuit-captions'); } });
     void document.fonts?.ready.then(() => { measureReset(); });
     const measureReset = () => { gate.invalidate(); clock.invalidate('circuit-captions'); };
-    return () => { off(); offClaims(); offCredit(); offLabels(); offPick(); offShell(); offUi(); offUi2(); offChrome(); hold?.release(); for (const e of els.values()) { e.root.remove(); e.lead?.remove(); } };
+    return () => { off(); offClaims(); offCredit(); offLabels(); offPick(); offShell(); offUi(); offUi2(); offChrome(); hold?.release(); ghosts.clear(); for (const e of els.values()) { e.root.remove(); e.lead?.remove(); } };
   }, []);
 
   return <div ref={layer} className="lb-layer cc-layer" aria-hidden="true" />;

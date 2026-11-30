@@ -15,7 +15,7 @@ test('a fading name stays on its dot when its view goes away: the corners are ne
 test('ride with the last real corners (the view gone) leaves every dot where it is; a leap of the corners is held, not carried', () => {
   const r = new Ride();
   const a = { x: 100, y: 100 }, b = { x: 300, y: 100 }, c = { x: 300, y: 300 }, d = { x: 100, y: 300 };
-  const base = { now: 0, dt: 16, moving: false, layout: () => 'x', fits: () => true } as const;
+  const base = { now: 0, dt: 16, moving: false, layout: () => 'x' } as const;
   for (let i = 0; i < 40; i++) r.step({ ...base, now: i * 100, on: true, a, b, c, d });
   const keep = r.ride(150, 150);
   r.step({ ...base, now: 5000, on: false, a, b, c, d });
@@ -28,7 +28,7 @@ test('ride with the last real corners (the view gone) leaves every dot where it 
 test('a cut while the names are half faded moves nothing: the carry is held until they are placed again on the new picture', () => {
   const r = new Ride();
   const A = (x: number, y: number) => ({ a: { x, y }, b: { x: x + 200, y }, c: { x: x + 200, y: y + 200 }, d: { x, y: y + 200 } });
-  const base = { dt: 16, moving: false, layout: () => 'x', fits: () => true, on: true } as const;
+  const base = { dt: 16, moving: false, layout: () => 'x', on: true } as const;
   let t = 0, solves = 0;
   const step = (x: number, y: number, o: { on?: boolean } = {}) => { t += 16; const out = r.step({ ...base, ...o, now: t, ...A(x, y) }); if (out.solve) solves++; return out; };
   for (let i = 0; i < 120; i++) step(100, 100);

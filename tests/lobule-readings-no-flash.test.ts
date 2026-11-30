@@ -19,7 +19,7 @@ test('the caption layer reads no pressure into its layout signature, and writes 
   const src = readFileSync('src/scene/lobule/LobuleCaptions.tsx', 'utf8');
   assert.doesNotMatch(src, /toFixed\(1\)/);
   assert.match(src, /readingSig\(m, onSlide\(\), pUnit\(\)\)/);
-  assert.match(src, /else if \(alpha > 0\) refreshReadings\(\)/);
+  assert.match(src, /else if \(g\.alpha > 0\) refreshReadings\(\)/);
 });
 
 // The Circuit's captions had the same cause: resistor ratios rounded to a tenth, and the drawn widths as raw floats, in the layout signature.
@@ -43,7 +43,7 @@ test('the sinusoid signature holds the readings\' widths, never their values, an
   assert.equal(readingOf('hep', b, 0.5, false), null);
   const src = readFileSync('src/scene/sinusoid/SinusoidCaptions.tsx', 'utf8');
   assert.doesNotMatch(src, /toFixed\(1\)/);
-  assert.match(src, /else refreshReadings\(\)/);
+  assert.match(src, /if \(!g\.solved && g\.alpha > 0\) refreshReadings\(\)/);
 });
 
 // The real trigger of the flash (measured on the preview with ?capwhy: every re-place logged `sig  => ...`, an EMPTY old signature): the captions' store subscriptions called gate.invalidate() /

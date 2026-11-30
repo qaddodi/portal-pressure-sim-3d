@@ -23,6 +23,9 @@ export const FADE = {
   inMs: MOTION.tagBackMs,
   /** After the camera (or a card) has stopped moving the picture, labels wait this long before they come back (look-and-feel section 7): never less than the fade-out, so a cut label has gone before it returns at its new spot. */
   settleMs: Math.max(MOTION.tagBackMs, 240 + 32),
+  /** How long the picture must be still after a pan, a zoom or a glide before the names are placed again where they must change (the one rest every view's names keep: the Anatomy's,
+   *  the Circuit's, the Lobule's and the Sinusoid's; Mohammad 30 Nov: "the labels should be unified across the app and act similar way"). */
+  followMs: 220,
   /** Bright to dim and back. */
   dimMs: MOTION.tagBackMs,
 } as const;

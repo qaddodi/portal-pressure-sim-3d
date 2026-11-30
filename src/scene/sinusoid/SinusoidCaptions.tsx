@@ -1,6 +1,10 @@
-// The sinusoid's words over the canvas: the two ends' names with their pressures, the sinusoid, the Kupffer cell, the stellate cell, the fenestrae, the space of Disse, the lymph, the hepatocyte (and the
-// bile canaliculus when a slide points at it), in 2D's own layout (sinusoid/names.ts: wide across the screen, tall top to bottom with every name level) and the figure's one label type. They come in once
-// the picture is still and go the moment anything moves, as every figure label does; only transform and opacity are written per frame. A tap on one, in a talk, explains it (explain-store.ts).
+// The sinusoid's words over the canvas: the two ends' names with their pressures, the sinusoid, the Kupffer cell, the stellate cell, the fenestrae, the space of Disse, the lymph, the
+// hepatocyte (and the
+// bile canaliculus when a slide points at it), in 2D's own layout (sinusoid/names.ts: wide across the screen, tall top to bottom with every name level) and the figure's one label type. They ride the
+// picture while the camera pans or zooms it, are laid out again once it is still, and each one that must move crosses over by itself (labels/ride.ts CaptionRide: the one way every view's
+// captions stand
+// and move; they used to hide the moment anything moved, which the Circuit's and the Lobule's stopped doing on 20 Nov). Only transform and opacity are written per frame. A tap on one, in a
+// talk, explains it (explain-store.ts).
 import { useEffect, useRef } from 'react';
 import { Vector3 } from 'three';
 import '../labels/labels.css';
@@ -16,8 +20,9 @@ import { levelFor } from '../labels/free-set.ts';
 import { useShell } from '../../ui/shell/store.ts';
 import { useLabels } from '../labels/store.ts';
 import { cel } from '../api.ts';
-import { leaderGeom } from '../labels/geometry.ts';
 import { DIM_ALPHA, labelOpacity } from '../labels/alpha.ts';
+import { CaptionGhosts, CaptionRide, paintCaption, hideCaption, type Spot } from '../labels/ride.ts';
+import { HandWatch } from '../labels/hand-watch.ts';
 import { makeMeasure } from '../labels/LabelLayer.tsx';
 import { LS, lookVars, typeVars } from '../labels/type.ts';
 import { sinusoidWorld } from '../lobule/frames.ts';
@@ -35,8 +40,11 @@ import { MARK_PX, calloutOf } from './legend.ts';
 export const END_ARROW_D = 'M-0.58 -0.17 L0 -0.17 L0 -0.46 L0.52 0 L0 0.46 L0 0.17 L-0.58 0.17 Z';
 import { setSinusoidPlaced, useSinusoidNames } from './explain-store.ts';
 
-const SETTLE_MS = 180, FADE_MS = 180;
 interface El { root: HTMLElement; lead: HTMLElement | null; ring: HTMLElement | null; ringTx: string; tx: string; words: string }
+/** The four corners of a patch of the plane (µm along, µm across) the names ride by: its perspective carries every dot on it exactly (labels/ride.ts). */
+const REF_UM: readonly (readonly [number, number])[] = [[0, -10], [40, -10], [40, 10], [0, 10]];
+/** A name's dot: the end of its leader on what it names, or its box's middle when it stands on it. */
+const dotOf = (p: NamePlacement): [number, number] => (p.leader ? [p.leader.x2, p.leader.y2] : [p.cx, p.cy]);
 
 export function SinusoidCaptions() {
   const layer = useRef<HTMLDivElement>(null);
@@ -50,14 +58,15 @@ export function SinusoidCaptions() {
     const measure = makeMeasure();
     const els = new Map<string, El>();
     const v3 = new Vector3(), pt = { x: 0, y: 0 }, f3: [number, number, number] = [0, 0, 0];
-    let placed: NamePlacement[] = [], sig = '', lastMove = -1e9, lastRefs = '', alpha = 0, last = -1, hold: { release(): void } | null = null;
+    let placed: NamePlacement[] = [], alpha = 0, last = -1, hold: { release(): void } | null = null;
+    const gate = new CaptionRide(), ghosts = new CaptionGhosts(root), hand = new HandWatch(), corners = REF_UM.map(() => ({ x: 0, y: 0 }));
 
     const putVars = () => {
       const { vp } = useUi.getState();
       for (const [k, v] of Object.entries({ ...typeVars(vp), ...lookVars(lookRef.current, vp) })) root.style.setProperty(k, v);
       { const d = dotCss(); root.style.setProperty('--sv-dot', `${d.size}px`); root.style.setProperty('--sv-dot-w', `${d.ring}px`); root.style.setProperty('--sv-dot-halo', `${d.halo}px`); }
       root.style.setProperty('--cc-ink', (LS.LOOKS as Record<string, Record<string, string>>)[lookRef.current]!['text-3']!);
-      sig = '';
+      gate.invalidate();
     };
     putVars();
     retype.current = putVars;
@@ -143,15 +152,23 @@ export function SinusoidCaptions() {
         view: cel.sinus, proj, vp, measure, size, stage: { w: vp.w, h: vp.h }, free, insTop: vp.safe.top + BAR, edge: edgeOf(vp), walls: wallsOf(useUi.getState().boxes),
         model: m ? { P1: m.P1, P2: m.P2, P3: m.P3, lymph: m.lymph, lyProt: m.lyProt } : null, explain: st.explain, lit: st.lit,
       });
-      placed = level === 'none' ? [] : built;
-      setSinusoidPlaced(placed);
-      const stand = new Set<string>(placed.map(key));
-      for (const [id, e] of els) if (!stand.has(id)) { e.root.removeAttribute('data-on'); e.lead?.removeAttribute('data-on'); e.ring?.removeAttribute('data-on'); }
-      for (const p of placed) {
-        const e = els.get(p.key) ?? make(p.key);
-        fill(e, p.name, p.value, p.key, st.explain);
-        e.root.toggleAttribute('data-inline', !!p.inline);
+      const next = level === 'none' ? [] : built;
+      // (2D's layout is the place; the ride carries each name by its dot, the box standing where the layout put it against that dot)
+      const spots = new Map<string, Spot>();
+      for (const p of next) {
+        const [ax, ay] = dotOf(p), b = placeOf(p);
+        spots.set(p.key, { p: { id: p.key, form: p.inline ? 1 : 0, dx: b.x - ax, dy: b.y - ay, w: b.w, h: b.h, leader: !!p.leader, au: 0.5 }, ax, ay });
       }
+      const write = () => {
+        placed = next;
+        setSinusoidPlaced(placed);
+        for (const p of placed) {
+          const e = els.get(p.key) ?? make(p.key);
+          fill(e, p.name, p.value, p.key, st.explain);
+          e.root.toggleAttribute('data-inline', !!p.inline);
+        }
+      };
+      return { spots, write };
     };
 
     /** The readings as the model has them now, written in place into the names that stand (no solve, no jump): the numbers move with the pulse and the treatments, the places do not. */
@@ -166,76 +183,63 @@ export function SinusoidCaptions() {
       }
     };
 
+    /** Everything that decides what the names say and where they may stand but the plane's place on the screen (a pan or a zoom only carries them until it is still). */
+    const layoutSig = (): string => {
+      const { vp } = useUi.getState(), st = useSinusoidNames.getState();
+      const m = readModel(cel.lobule.inkContext()?.model);
+      const fr = namesFree(cel.rig.targetRoom, { w: vp.w, h: vp.h }, useFootNote.getState().rect);
+      return [vp.w, vp.h, wallsOf(useUi.getState().boxes).map((b) => `${b.x},${b.y},${b.w},${b.h}`).join(';'), cel.sinus.isPortrait,
+        levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), [fr.l, fr.t, fr.r, fr.b].join(','), lookRef.current, st.explain, [...st.lit].join(' '),
+        Math.round(cel.sinus.porosity * 100), readingsSig(m ? { P1: m.P1, P2: m.P2, P3: m.P3, lymph: m.lymph, lyProt: m.lyProt } : null)].join('|');
+    };
+    const view = () => { const { vp } = useUi.getState(); return { x0: 0, y0: vp.safe.top + BAR, x1: vp.w, y1: vp.h }; };
+    const walls = () => wallsOf(useUi.getState().boxes).map((r) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h }));
+
     const tick = () => {
       const now = clock.now(), dt = last < 0 ? 16 : Math.min(100, now - last);
       last = now;
       const on = namesOn(cel.view, cel.sinus.group.visible, cel.diveHeld);
-      const a = on ? proj(0, 0) : [0, 0], b = on ? proj(1, 0) : [0, 0];
-      const refs = `${Math.round(a[0]! * 2)},${Math.round(a[1]! * 2)},${Math.round(b[0]! * 2)},${Math.round(b[1]! * 2)}`;
-      if (cel.rig.isMoving || cel.sinus.diveShareNow != null || refs !== lastRefs) lastMove = now;
-      lastRefs = refs;
-      const still = on && now - lastMove >= SETTLE_MS;
-      if (still) {
-        const { vp } = useUi.getState(), st = useSinusoidNames.getState();
-        const m = readModel(cel.lobule.inkContext()?.model);
-        const fr = namesFree(cel.rig.targetRoom, { w: vp.w, h: vp.h }, useFootNote.getState().rect);
-        const s = [vp.w, vp.h, wallsOf(useUi.getState().boxes).map((b) => `${b.x},${b.y},${b.w},${b.h}`).join(';'), refs, cel.sinus.isPortrait, levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), [fr.l, fr.t, fr.r, fr.b].join(','), lookRef.current, st.explain, [...st.lit].join(' '),
-          Math.round(cel.sinus.porosity * 100), readingsSig(m ? { P1: m.P1, P2: m.P2, P3: m.P3, lymph: m.lymph, lyProt: m.lyProt } : null)].join('|');
-        if (s !== sig) { sig = s; solveNow(); } else refreshReadings();
+      // (the corners keep their last real read while the names are off: a name still fading out is never carried by a collapsed quad, the Lobule's rule)
+      if (on) REF_UM.forEach(([x, y], i) => { const q = proj(x, y); corners[i]!.x = q[0]; corners[i]!.y = q[1]; });
+      const g = gate.step({
+        now, dt, on, moving: cel.rig.isMoving || cel.sinus.diveShareNow != null, byHand: hand.step(cel.rig.handView, cel.rig.isMoving),
+        a: corners[0]!, b: corners[1]!, c: corners[2]!, d: corners[3]!, layout: layoutSig,
+        place: solveNow, snap: (id) => { const e = els.get(id); if (e) ghosts.snap(id, e); }, view, walls,
+      });
+      if (!g.solved && g.alpha > 0) refreshReadings();
+      alpha = g.alpha;
+      const ex = useSinusoidNames.getState().explain;
+      const shown = new Set<string>(), ghostOn = new Set<string>();
+      for (const d of g.draws) {
+        const e = d.ghost ? ghosts.get(d.id) : els.get(d.id);
+        if (!e) continue;
+        // (the name's end arrows follow it: a name that is dimmed or gone takes its arrow with it)
+        paintCaption(e, { ...d, alpha: labelOpacity(d.alpha, ex && ex !== d.id ? 1 : 0) });
+        (d.ghost ? ghostOn : shown).add(d.id);
       }
-      const to = still ? 1 : 0, wasAlpha = alpha;
-      if (alpha !== to) alpha = Math.abs(to - alpha) <= dt / FADE_MS ? to : alpha + Math.sign(to - alpha) * (dt / FADE_MS);
-      if (alpha > 0 || wasAlpha > 0) {
-        const ex = useSinusoidNames.getState().explain;
-        for (const p of placed) {
-          const e = els.get(p.key);
-          if (!e) continue;
-          const box = placeOf(p);
-          // (the name's end arrows follow it: a name that is dimmed or gone takes its arrow with it)
-          const o = labelOpacity(alpha, ex && ex !== p.key ? 1 : 0);
-          const tx = `translate3d(${Math.round(box.x * 100) / 100}px,${Math.round(box.y * 100) / 100}px,0)`;
-          if (tx !== e.tx) { e.root.style.transform = tx; e.tx = tx; }
-          e.root.style.opacity = String(Math.round(o * 1000) / 1000);
-          e.root.setAttribute('data-on', '');
-          if (e.lead) {
-            if (p.leader) {
-              const g = leaderGeom(p.leader.x2, p.leader.y2, { x0: box.x, y0: box.y, x1: box.x + box.w, y1: box.y + box.h });
-              e.lead.style.transform = `translate(${Math.round(g.x * 100) / 100}px,${Math.round(g.y * 100) / 100}px) rotate(${g.angle.toFixed(4)}rad) scaleX(${Math.round(g.len * 100) / 100})`;
-              e.lead.style.opacity = String(Math.round(o * 1000) / 1000); e.lead.setAttribute('data-on', '');
-            } else e.lead.removeAttribute('data-on');
-          }
-          if (e.ring) {
-            if (p.leader) {
-              const rt = `translate(${Math.round(p.leader.x2 * 100) / 100}px,${Math.round(p.leader.y2 * 100) / 100}px)`;
-              if (rt !== e.ringTx) { e.ring.style.transform = rt; e.ringTx = rt; }
-              e.ring.style.opacity = String(Math.round(o * 1000) / 1000); e.ring.setAttribute('data-on', '');
-            } else e.ring.removeAttribute('data-on');
-          }
-        }
-        if (alpha === 0) {
-          for (const e of els.values()) { e.root.removeAttribute('data-on'); e.lead?.removeAttribute('data-on'); e.ring?.removeAttribute('data-on'); }
-        }
-      }
+      for (const [id, e] of els) if (!shown.has(id)) hideCaption(e);
+      ghosts.sweep(ghostOn);
       // the end arrows follow their names (2D: a presenter slide that is not about an end dims both; outside a talk, 1)
       const endA = on ? Math.max(0, Math.min(1, alpha)) : 0;
       cel.sinus.setEndShown(alpha > 0 || !on ? 1 : endA, alpha > 0 || !on ? 1 : endA);
-      const busy = alpha !== to || (on && !still);
+      const busy = g.busy;
       if (busy && !hold) hold = clock.hold('sinusoid-captions');
       else if (!busy && hold) { hold.release(); hold = null; }
     };
     const off = clock.on('tags', tick, 1);
     // (a store change only asks for a frame: the signature holds everything the names depend on; forcing a new solve on any shell change made them jump, 20 Nov. A font forces one.)
     const wake = () => { clock.invalidate('sinusoid-captions'); };
-    const refont = () => { sig = ''; clock.invalidate('sinusoid-captions'); };
+    const refont = () => { gate.invalidate(); clock.invalidate('sinusoid-captions'); };
     const offShell = useShell.subscribe(wake);
     const offLab = useLabels.subscribe((s, p) => { if (s.presenting !== p.presenting) wake(); });
     const offFoot = useFootNote.subscribe(wake);
-    const offUi2 = useUi.subscribe((s, p) => { if (s.boxes !== p.boxes) wake(); });   // (the room itself is read each frame in the signature: it moves with the camera's room, which the cards and the shell set)
+    // (the room itself is read each frame in the signature: it moves with the camera's room, which the cards and the shell set)
+    const offUi2 = useUi.subscribe((s, p) => { if (s.boxes !== p.boxes) wake(); });
     const offEx = useSinusoidNames.subscribe((s, p) => { if (s.explain !== p.explain || s.lit !== p.lit) wake(); });
     void document.fonts?.ready.then(refont);
     void DIM_ALPHA; void SINUSOID_L;
     return () => {
-      off(); offShell(); offLab(); offFoot(); offUi(); offUi2(); offEx(); hold?.release();
+      off(); offShell(); offLab(); offFoot(); offUi(); offUi2(); offEx(); hold?.release(); ghosts.clear();
       for (const e of els.values()) { e.root.remove(); e.lead?.remove(); e.ring?.remove(); }
     };
   }, []);

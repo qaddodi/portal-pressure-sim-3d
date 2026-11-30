@@ -98,7 +98,7 @@ test('HandWatch: a frame is the hand\'s when the hand\'s view changed and no sho
 
 test('the Lobule\'s and the Circuit\'s captions (Ride) do not take a hand\'s jump for a cut either, and a true cut still hides them', () => {
   const r = new Ride(); let t = 1000, ax = 200, moving = false;
-  const go = (byHand: boolean) => { t += 16; return r.step({ now: t, dt: 16, on: true, moving, byHand, a: { x: ax, y: 400 }, b: { x: ax + 100, y: 400 }, layout: () => 'a', fits: () => true }); };
+  const go = (byHand: boolean) => { t += 16; return r.step({ now: t, dt: 16, on: true, moving, byHand, a: { x: ax, y: 400 }, b: { x: ax + 100, y: 400 }, layout: () => 'a' }); };
   for (let i = 0; i < 80; i++) go(false);
   assert.equal(r.alpha, 1);
   moving = true;

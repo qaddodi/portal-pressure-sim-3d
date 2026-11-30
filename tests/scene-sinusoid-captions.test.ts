@@ -95,5 +95,5 @@ test('a leader ends in 2D\'s ringed dot on the part it names: the layer draws on
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../src/scene/sinusoid/SinusoidCaptions.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /className = 'lb-anchor'/, 'no ring at the leader\'s end (it read as a white circle on the Kupffer cell, Mohammad 20 Nov)');
-  assert.match(src, /translate\(\$\{Math\.round\(p\.leader\.x2/, 'put at the leader\'s end');
+  assert.match(src, /p\.leader \? \[p\.leader\.x2, p\.leader\.y2\]/, 'the dot is the leader\'s end: the ride carries it, the leader is drawn to it');
 });
