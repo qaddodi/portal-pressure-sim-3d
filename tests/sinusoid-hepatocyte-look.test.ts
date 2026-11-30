@@ -57,3 +57,11 @@ test('only the hepatocytes\' fill, line and nuclei took the look: every other pa
     assert.ok(near(tint('disse'), P.cLymph), `${look}: the space of Disse keeps its colour`);
   }
 });
+
+test('the nucleolus stands clear of the nucleus\'s dome where it sits (it was hidden under it) and sits well inside the ball', async () => {
+  const { NUCLEOLUS, NUC_DOME, NUC_LIFT, Z, nucleolusZ } = await import('../src/scene/micro3d/sinusoid3d.ts');
+  const dome = Z.cell + NUC_LIFT + NUC_DOME * Math.sqrt(1 - NUCLEOLUS.off ** 2);
+  assert.ok(nucleolusZ() + NUCLEOLUS.rz > dome + 0.05, 'its top clears the dome');
+  assert.ok(nucleolusZ() < dome, 'its centre is on the surface, so it reads as set in it');
+  assert.ok(NUCLEOLUS.off + NUCLEOLUS.r < 0.6, 'wholly inside the nucleus, off its middle');
+});
