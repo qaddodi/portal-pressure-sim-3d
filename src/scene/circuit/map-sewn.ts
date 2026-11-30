@@ -169,8 +169,11 @@ export function mapCapsulesOf(def: NetVessel): readonly [readonly MapGuest[], re
     }
     const mid = mateIdOf(def.id, e), m = mid ? NETWORK_BY_ID.get(mid) : undefined;
     if (!m || weldedEnds().has(`${def.id}:${e}`) || elbowOf(def, e, m) <= ELBOW_DEG) return [];
-    const c = capsule(m, node, own, e);
-    return c ? [c.g] : [];
+    // (the round cap an elbow keeps lies across every vessel that meets at the node, the mate first: a collateral landing there too)
+    const out: { r: number; g: MapGuest }[] = [];
+    for (const h of at.get(node) ?? []) { if (h.v.id === def.id) continue; const c = capsule(h.v, node, own, e); if (c) out.push(c); }
+    const cm = capsule(m, node, own, e);
+    return [...(cm ? [cm.g] : []), ...out.filter((o) => o.g.mate.index !== cm?.g.mate.index).sort((a, b) => b.r - a.r).map((o) => o.g)].slice(0, MAP_CAPSULES);
   };
   return [one(0), one(1)];
 }
