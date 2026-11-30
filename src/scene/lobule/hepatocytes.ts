@@ -310,9 +310,9 @@ export function cellColours(look: LookId) {
   const cell = L.rgb01('--og-liver-1'), nuc = L.rgb01('--lz-shade');
   return {
     dark,
-    z3: dark ? sh(cell, 0.1, 0.016, 0.012) : sh(cell, -0.1, 0.02, 0.02),   // zone 3, by the central vein: deeper and warmer
-    z1: dark ? sh(cell, 0.22) : sh(cell, -0.02),                          // zone 1, by the portal tract: paler
-    nucFill: sh(nuc, dark ? 0.16 : 0.12), nucRim: sh(nuc, -0.1), nucleolus: sh(nuc, -0.24),
+    z3: dark ? sh(cell, -0.02, 0.016, 0.012) : sh(cell, -0.1, 0.02, 0.02),   // zone 3, by the central vein: deeper and warmer
+    z1: dark ? sh(cell, 0.1) : sh(cell, -0.02),                          // zone 1, by the portal tract: paler
+    nucFill: sh(nuc, dark ? 0.1 : 0.12), nucRim: sh(nuc, -0.1), nucleolus: sh(nuc, -0.24),
     lipo: (dark ? [0.86, 0.66, 0.3] : [0.7, 0.48, 0.18]) as [number, number, number],
   };
 }
@@ -456,6 +456,12 @@ void main() {
   vec4 c = vec4(0.0);
   if (uMixL < 0.999) c += cellAt(P, 0.0, sdNow, fw) * (1.0 - uMixL);
   if (uMixL > 0.001) c += cellAt(P, 1.0, sdNow, fw) * uMixL;
+  // the space of Disse: between a cell's end and the vessel's wall the plate shows a deeper tone of the cells' own colour, never the dark floor (Mohammad 30 Nov: "yes gaps")
+  float fq = hexFrac(P);
+  vec2 fl = (P - 0.5 * PX) / HEX_R;
+  float fa = smoothstep(-0.5, 0.5, sdNow) * (1.0 - smoothstep(0.985, 1.0, fq)) * (1.0 - deadAmount(uCu, fq, atan(fl.y, fl.x)));
+  vec3 fc = liftL(mix(uZ3, uZ1, smoothstep(0.25, 0.85, fq)), -0.17);
+  c += vec4(fc * fa, fa) * (1.0 - c.a);
   if (fadedOut()) discard;
   gl_FragColor = c * uOpacity;
 }`;
