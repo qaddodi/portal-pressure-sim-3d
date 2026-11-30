@@ -120,7 +120,7 @@ export interface LayoutRead {
   /** cards standing whole (phase in, opaque), with the boxes of every run of words and pill inside */
   cards: { id: string; /** the card's heading, to name it in a finding */ title?: string; box: Box;
     /** `clip`: the box the nearest clipping ancestors leave visible (overflow hidden, auto, scroll or clip), when there is one */
-    kids: { what: string; box: Box; clip?: Box | null }[];
+    kids: { what: string; box: Box; clip?: Box | null; /** the element and its type (tag.class, size/line height), for a finding to name */ at?: string }[];
     /** a chart or plot (an svg or a canvas of some size), with the visible box its clipping ancestors leave it */
     charts?: { what: string; box: Box; clip: Box | null }[] }[];
   /** the footer, the dock, the presenter bar, the top bar: whatever floats over the stage */
@@ -147,7 +147,10 @@ export function layoutFindings(r: LayoutRead): AuditFinding[] {
       if (k.clip && overlap(k.box, k.clip) <= 0) continue;   // (wholly outside what clips it: a collapsed part, as scan-judge reads it)
       if (k.clip && !within(k.box, k.clip, SPILL_PX)) {
         const by = Math.max(k.box[2] - k.clip[2], k.box[3] - k.clip[3], k.clip[0] - k.box[0], k.clip[1] - k.box[1]);
-        out.push({ kind: 'clipped', sev: 'fail', what: `"${k.what}" in card ${name} is cut off by its container: ${r0(by)} px hidden`, where: `card ${c.id}, ${k.what}` });
+        out.push({
+          kind: 'clipped', sev: 'fail', what: `"${k.what}" in card ${name} is cut off by its container: ${r0(by)} px hidden`,
+          where: `card ${c.id}, ${k.what} [${k.at ?? ''} box ${k.box.join(',')} clip ${(k.clip ?? []).join(',')}]`,
+        });
       } else if (!within(k.box, c.box, SPILL_PX)) {
         const by = Math.max(k.box[2] - c.box[2], k.box[3] - c.box[3], c.box[0] - k.box[0], c.box[1] - k.box[1]);
         out.push({ kind: 'spill', sev: 'fail', what: `"${k.what}" in card ${name} runs ${r0(by)} px past the card's edge`, where: `card ${c.id}, ${k.what}` });
