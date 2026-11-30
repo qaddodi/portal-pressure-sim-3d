@@ -227,3 +227,6 @@ swollen sinusoid grew over it. The lymph part now has `hug` (cel3d HUG): per ver
 sinusoid (the reach to the terminal lymphatic) carries a zero wall and does not move.
 
 > **Lymph under the sinusoid's outline (30 Nov 2026).** A lymph channel that hugs a sinusoid lies with its top below the sinusoids' silhouette height (`LYMPH_Z = OVER_Z - 0.0095`, was `- 0.0075`, whose top stood 0.0004 above it), so the sinusoid's outline draws over the channel instead of being painted over by it; pinned by `tests/lobule-lymph-under-ink.test.ts`.
+
+## Bolder vessel ink (30 Nov 2026, Mohammad: "Lobule only")
+Lobule vessels' outline: floor `VESSEL_LINE` 2.2 CSS px and deep tone `LOBULE_INK_TONE` 0.22 (near black). Circuit and Anatomy keep the 2 px / 0.32 line. Test: tests/lobule-ink-bolder.test.ts.
