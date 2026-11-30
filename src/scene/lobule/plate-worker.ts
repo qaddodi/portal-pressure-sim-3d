@@ -10,6 +10,7 @@ import { sinRadius } from './widths.ts';
 import type { LookId } from '../../looks/looks.ts';
 
 export interface PlateAsk { id: number; look: LookId; s: PlateState; zones: boolean; skip: number; cvR: number;
+  /** the Trichrome lens is on: the tissue is painted in its stain (trichrome.ts) */ tri?: boolean;
   /** also paint the collagen layer (the look changed: collagen-paint.ts) */ collagen?: boolean;
   /** also give the arrival times (the first painting: collagen-tau.ts) */ tau?: boolean }
 
@@ -20,7 +21,7 @@ let canvas: OffscreenCanvas | null = null;
 const ctxOf = (c: OffscreenCanvas) => c.getContext('2d') as unknown as CanvasRenderingContext2D;
 
 self.onmessage = async (e: MessageEvent<PlateAsk>) => {
-  const { id, look, s, zones, skip, cvR, collagen, tau } = e.data;
+  const { id, look, s, zones, skip, cvR, collagen, tau, tri } = e.data;
   const post = (m: unknown, t?: Transferable[]) => (self as unknown as { postMessage(m: unknown, t?: Transferable[]): void }).postMessage(m, t);
   try {
     canvas ??= new OffscreenCanvas(PLATE_PX, PLATE_PX);
@@ -37,7 +38,7 @@ self.onmessage = async (e: MessageEvent<PlateAsk>) => {
       set(t, p, v) { return Reflect.set(t, p, v, t); },
     });
     const B = PLATE_BOX * PLATE_S, sc = PLATE_PX / (2 * B);
-    paintPlateWorld(wrapped, PLATE_PX, sc, -B, -B, { ...plateInput(shape, sins, cvR, s, look), zonesOn: zones });
+    paintPlateWorld(wrapped, PLATE_PX, sc, -B, -B, { ...plateInput(shape, sins, cvR, s, look, tri === true), zonesOn: zones });
     const bmp = await createImageBitmap(canvas, { imageOrientation: 'flipY', premultiplyAlpha: 'premultiply' });
     const out: { id: number; bmp: ImageBitmap; cbmp?: ImageBitmap; tau?: Uint8Array } = { id, bmp }, tr: Transferable[] = [bmp];
     if (collagen) {

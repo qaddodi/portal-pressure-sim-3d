@@ -44,7 +44,7 @@ const BILE_ID = 2_000_000;
 /** 2D's lymphatic caliber against the healthy flow (lobule-zoom-field.js lyWr): 1 at a normal rate. */
 const lyWr = (lr: number, k: number) => 1 + k * smooth(1, 4, lr) - 0.12 * (1 - smooth(0.3, 1, lr));
 
-export interface LobuleLayers { lymph: boolean; zones: boolean; bile: boolean }
+export interface LobuleLayers { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean }
 export interface LobuleViewOptions { look?: LookId; reduceMotion?: boolean; canvas?: MakeCanvas }
 /** How long the surround takes to grey (or come back) when the lens changes (2D: the lens crossfade). */
 const GREY_MS = 350;
@@ -69,7 +69,7 @@ export class LobuleView {
   /** The state the model asks for (what `cur` eases toward): the micro 3D lobule builds its tiles and marks for THIS once, and eases between the two builds, instead of rebuilding for every eased step. */
   get goalState(): Readonly<Cur> { return this.goal; }
   private goal: Cur = { ...REST };
-  private layers: LobuleLayers = { lymph: true, zones: false, bile: true };
+  private layers: LobuleLayers = { lymph: true, zones: false, bile: true, trichrome: false };
   /** The layers' fades, 0..1 (each eases over FLOW_FADE_MS: nothing pops). */
   lyFade = 1;
   bileFade = 0;

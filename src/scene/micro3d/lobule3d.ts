@@ -28,6 +28,7 @@ import { LensFade } from '../lenses/fade.ts';
 import type { LensId } from '../lenses/model.ts';
 import { type InkContext, type Seg, inkAcross, inkAt, inkSignature, laneShares, sinW } from '../lobule/ink.ts';
 import { lookColours } from '../lobule/lz-colours.ts';
+import { triPalette } from '../lobule/trichrome.ts';
 import { LOBULE_PALETTES } from '../lobule/tones.ts';
 import { cordToneInto } from '../lobule/from2d/lobule-look.generated.js';
 import { useTokens } from '../lobule/from2d/lobule-paint.generated.js';
@@ -112,7 +113,7 @@ interface Flat {
   group: Group & { setFade(detail: number, ground: number): void };
   goalState: { congU: number; septU: number; fibSin: number; act: number; fibPre: number; fibPost: number };
   cur: { fibSin: number; fibPre: number; fibPost: number; congU: number; septU: number; act: number; lum: number; flow: number; portal: number; art: number; lymphRate: number; seal: number };
-  layers: { lymph: boolean; zones: boolean; bile: boolean };
+  layers: { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean };
   lyFade: number; bileFade: number; zoneFade: number;
   look: LookId;
   isVisible: boolean;
@@ -142,6 +143,8 @@ const quant = (s: PlateState): PlateState => { const q = (x: number) => Math.rou
 /** Whether two builds of one attribute differ anywhere (exactly: a single float). */
 const differs = (a: Float32Array, b: Float32Array): boolean => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return true; return false; };
 const CELL_EASE_MS = 900, MARKS_DIP_MS = 260, PLATE_CROSS_MS = 700;
+/** The Trichrome lens eases in and out over this (the cells' colours glide on hepatocytes.ts LOOK_GLIDE_MS; the tissue plate crossfades PLATE_CROSS_MS). */
+const TRI_EASE_MS = 600;
 
 /** The scene's fade below which a waiting weld plan may be laid in (nothing of it can be told). */
 const WELD_SWAP_FADE = 0.02;
@@ -311,7 +314,7 @@ export class Lobule3D {
     if (this.tex) { this.tex.flipY = true; this.tex.premultiplyAlpha = true; this.tex.generateMipmaps = true; this.tex.minFilter = LinearMipmapLinearFilter; this.tex.magFilter = LinearFilter; this.tex.anisotropy = 4; }
     const blank = new DataTexture(new Uint8Array(4), 1, 1); blank.needsUpdate = true; this.blankColl = blank;
     this.marksMat = new ShaderMaterial({ name: 'lobule marks',
-      vertexShader: LOBULE_PLATE_VS, fragmentShader: LOBULE_PLATE_FS, uniforms: { map: { value: this.tex ?? blank }, mapB: { value: blank }, mapC: { value: blank }, mapCB: { value: blank }, mapT: { value: never }, uP: { value: new Vector3() }, mixB: { value: 0 }, opacity: { value: 1 }, uDpr: MICRO_DPR, fade: this.fade, uBase: { value: new Vector3() }, uBaseK: { value: 0 }, uCv: { value: new Vector4() }, uCvCol: { value: new Vector3() }, uScarK: { value: 1 }, uSide: { value: 2 * PLATE_BOX * R } },   // (a new plate is MIXED in by the one shader, mapB at mixB, never drawn as a second layer: two see-through layers at 1-e and e leave a quarter of the page showing at the middle of the fade, a flash on every swap)
+      vertexShader: LOBULE_PLATE_VS, fragmentShader: LOBULE_PLATE_FS, uniforms: { map: { value: this.tex ?? blank }, mapB: { value: blank }, mapC: { value: blank }, mapCB: { value: blank }, mapT: { value: never }, uP: { value: new Vector3() }, mixB: { value: 0 }, opacity: { value: 1 }, uDpr: MICRO_DPR, fade: this.fade, uBase: { value: new Vector3() }, uBaseK: { value: 0 }, uCv: { value: new Vector4() }, uCvCol: { value: new Vector3() }, uScarK: { value: 1 }, uSide: { value: 2 * PLATE_BOX * R }, uTri: { value: 0 }, uTriLoose: { value: new Vector3() }, uTriBase: { value: new Vector3() }, uTriDense: { value: new Vector3() }, uTriRef: { value: new Vector2(0.5, 0.5) }, uTriCyto3: { value: new Vector3() }, uTriCyto1: { value: new Vector3() } },   // (a new plate is MIXED in by the one shader, mapB at mixB, never drawn as a second layer: two see-through layers at 1-e and e leave a quarter of the page showing at the middle of the fade, a flash on every swap)
       transparent: false, depthWrite: false, depthTest: true, side: DoubleSide,   // (depth-TESTED, writing none: the vessels still draw over it, and the sinusoid scene that stands over the lobule at the dive's landing hides it; it was depth-blind, so Disse's lining, the septa and the tracts were painted over the whole sinusoid until the lobule dropped out, then popped off: 23 Nov)
       blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
     });
@@ -667,7 +670,7 @@ export class Lobule3D {
     const f = this.flat, c = f.cur;
     const dt = this.hepAt < 0 ? 0 : Math.max(0, now - this.hepAt);
     this.hepAt = now;
-    const glide = h.setLook(look, unseen || force ? Infinity : dt); h.setState(c.congU, c.septU, f.sinSwell); h.setCv(f.cvRadiusNow);
+    const glide = h.setLook(look, unseen || force ? Infinity : dt, f.layers.trichrome); h.setState(c.congU, c.septU, f.sinSwell); h.setCv(f.cvRadiusNow);
     if (h.opacity >= 1) return glide;
     h.opacity = unseen || force ? 1 : Math.min(1, h.opacity + dt / 450);
     if (h.opacity >= 1) { this.cells.group.visible = false; this.nuclei.group.visible = false; }
@@ -791,8 +794,25 @@ export class Lobule3D {
     const nowMs = clock.now(), dt = this.marksAt < 0 ? 0 : Math.min(100, nowMs - this.marksAt);
     this.marksAt = nowMs;
     const growing = this.stepGrow(dt / 1000, unseen);
-    return this.stepPlates(unseen, dt) || growing;
+    const staining = this.stepStain(dt, unseen);
+    return this.stepPlates(unseen, dt) || growing || staining;
   }
+  /** The Trichrome lens (trichrome.ts), eased in and out on the clock (never a pop) and its palette handed to the plate shader. True while it moves. */
+  private stepStain(dt: number, unseen: boolean): boolean {
+    const u = this.marksMat.uniforms, goal = this.flat.layers.trichrome ? 1 : 0, was = this.triK;
+    this.triK = unseen ? goal : goal > was ? Math.min(goal, was + dt / TRI_EASE_MS) : Math.max(goal, was - dt / TRI_EASE_MS);
+    u.uTri!.value = this.triK;
+    const dark = lookColours(this.flat.look).dark;
+    if (this.triDark !== dark) {
+      this.triDark = dark;
+      const T = triPalette(dark);
+      (u.uTriLoose!.value as Vector3).set(...T.loose); (u.uTriBase!.value as Vector3).set(...T.collagen); (u.uTriDense!.value as Vector3).set(...T.dense);
+      (u.uTriCyto3!.value as Vector3).set(...T.cyto3); (u.uTriCyto1!.value as Vector3).set(...T.cyto1); (u.uTriRef!.value as Vector2).set(T.refS, T.refT);
+    }
+    return this.triK !== goal;
+  }
+  private triK = 0;
+  private triDark: boolean | null = null;
   /** The growth of the septa, the portal tracts and the vein's wall, eased at a fixed rate on the clock towards what the model asks (growth.ts): the collagen layer shows more or less, nothing is painted. True while any is moving. */
   private stepGrow(dtS: number, unseen: boolean): boolean {
     const goal = growGoal(this.flat.goalState), u = this.marksMat.uniforms.uP!.value as Vector3;
@@ -808,8 +828,8 @@ export class Lobule3D {
     // (the key comes from the goal through ONE quantiser with hysteresis, plate.ts plateQuantizer: a goal sitting on a step of 1/32, as a live model's does, held one key; with none it flipped
     //  between two and the plate was repainted and crossfaded back and forth, Mohammad 22 Nov: "the fibrosis bands around the portal tract are flashing")
     const s: PlateState = { ...this.plateQ(f.goalState), septU: 0, fibPre: 0, fibPost: 0 };   // (the tissue plate has none of the collagen that grows: it is repainted for the look, the congestion, the stellate cells and the Disse lining only)
-    const zones = f.layers.zones;
-    const key = `${plateKey(s, f.look)}|${zones ? 'z' : ''}`;
+    const zones = f.layers.zones, tri = f.layers.trichrome;
+    const key = `${plateKey(s, f.look)}|${zones ? 'z' : ''}${tri ? 't' : ''}`;   // (the stain repaints the tissue: a plate of its own, crossfaded in like any other)
     // A new state is painted ONCE, for where the model is going, in a worker (the 2048 px repaint is 100 to 300 ms on a phone: never on this thread), and the new plate crossfades over the old when it arrives.
     // The first plate, and a page with no worker, are painted here (the old plate dips while the new is painted).
     if (key !== this.marksKey && this.marksKey !== '' && this.plates.available) {
@@ -818,7 +838,7 @@ export class Lobule3D {
       if (key !== this.askedKey && !this.plateReady) {
         this.askedKey = key;
         const look = f.look;
-        this.plates.ask({ look, s: quant(s), zones, skip: 2, cvR: DISC_R.cv, collagen: this.collLook !== look, tau: !this.tauTex }, (bmp, extra?: PlateExtra) => {
+        this.plates.ask({ look, s: quant(s), zones, tri, skip: 2, cvR: DISC_R.cv, collagen: this.collLook !== look, tau: !this.tauTex }, (bmp, extra?: PlateExtra) => {
           if (extra?.tau && !this.tauTex) this.installTau(extra.tau);
           if (!bmp) { this.askedKey = ''; return; }   // (no worker after all: the next step paints here)
           if (this.askedKey !== key) { bmp.close(); extra?.collagen?.close(); return; }
@@ -871,7 +891,7 @@ export class Lobule3D {
     return t;
   }
   private paintMarks(key: string, s: PlateState): void {
-    const f = this.flat, zones = f.layers.zones;
+    const f = this.flat, zones = f.layers.zones, tri = f.layers.trichrome;
     this.marksKey = key;
     this.paints++;
     if (!this.canvas || !this.tex) return;
@@ -880,7 +900,7 @@ export class Lobule3D {
     const L = lookColours(f.look);
     useTokens((name: string, a?: number | string) => L.tk(name, a));
     const q = (x: number) => Math.round(clamp(x, 0, 1) * 32) / 32;
-    const input = { ...plateInput(this.shape, this.sins, DISC_R.cv, { congU: q(s.congU), septU: 0, fibSin: q(s.fibSin), act: q(s.act), fibPre: 0, fibPost: 0 }, f.look), zonesOn: zones };
+    const input = { ...plateInput(this.shape, this.sins, DISC_R.cv, { congU: q(s.congU), septU: 0, fibSin: q(s.fibSin), act: q(s.act), fibPre: 0, fibPost: 0 }, f.look, tri), zonesOn: zones };
     const B = PLATE_BOX * PLATE_S, n = PLATE_PX, sc = n / (2 * B);
     paintPlateWorld(skipFirstFills(ctx, 2), n, sc, -B, -B, input);
     this.tex.needsUpdate = true;

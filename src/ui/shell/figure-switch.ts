@@ -8,7 +8,7 @@ import { talkOn } from '../../state/deck.ts';
 import { useShell } from './store.ts';
 
 export const BLOOD_SWITCHES = ['chevrons', 'keyChevrons', 'chips', 'collaterals', 'labels'] as const satisfies readonly (keyof BloodChoice)[];
-export const LAYER_SWITCHES = ['zones', 'lymph', 'bile'] as const;
+export const LAYER_SWITCHES = ['zones', 'lymph', 'bile', 'trichrome'] as const;
 export type BloodSwitch = (typeof BLOOD_SWITCHES)[number];
 export type LayerSwitch = (typeof LAYER_SWITCHES)[number];
 export type FigureSwitch = BloodSwitch | LayerSwitch;
@@ -34,5 +34,5 @@ export function setFigureSwitch(key: string, on: boolean): boolean {
 /** Every switch as it stands now, read from its owner. */
 export function figureSwitches(): Record<FigureSwitch, boolean> {
   const b = useBlood.getState(), f = useShell.getState().figure;
-  return { chevrons: b.chevrons, keyChevrons: b.keyChevrons, chips: b.chips, collaterals: b.collaterals, labels: b.labels, zones: f.zones, lymph: f.lymph, bile: f.bile };
+  return { chevrons: b.chevrons, keyChevrons: b.keyChevrons, chips: b.chips, collaterals: b.collaterals, labels: b.labels, zones: f.zones, lymph: f.lymph, bile: f.bile, trichrome: f.trichrome };
 }

@@ -14,6 +14,8 @@ import { cvBandGlsl } from './cv-band.ts';
 import { DISC_R } from './widths.ts';
 import { GROW_H } from './growth.ts';
 import type { LookId } from '../../looks/looks.ts';
+import { OKLAB_GLSL } from './oklab-glsl.ts';
+import { TRI_COVER, TRI_DENSITY, TRI_STREAK, triPlateRgb } from './trichrome.ts';
 
 /** The painting's world units per lobule radius: the 2D app's lobule is about this many CSS px across on an iPad, so every pixel rule in its painter
  *  (a 0.6 px membrane, a 0.9 px nucleus at least, the fibres' widths) lands as it does in 2D. */
@@ -65,13 +67,14 @@ export function plateShape(net: LobuleNet) {
 }
 
 /** What paintLobule reads for a state and a look (lobule-zoom.js worldInput). */
-export function plateInput(G: ReturnType<typeof plateShape>, sins: readonly SinCourse[], cvR: number, s: PlateState, look: LookId) {
+export function plateInput(G: ReturnType<typeof plateShape>, sins: readonly SinCourse[], cvR: number, s: PlateState, look: LookId, tri = false) {
   const L = lookColours(look), S = PLATE_S;
   const bg = L.text('--stage-bg') ? L.rgb01('--stage-bg') : L.rgb01('--bg');
   return {
     m: { congU: s.congU, septU: s.septU, fibSin: s.fibSin, act: s.act, fibPre: s.fibPre, fibPost: s.fibPost },
     G, dark: L.dark, zonesOn: false,   // (the Zones layer is its own overlay, so it eases in and out with no new painting: zones.ts)
-    rgb: { bg, gap: L.rgb01('--og-liver-2'), cell: L.rgb01('--og-liver-1'), col: L.rgb01('--lz-septum'), dis: L.rgb01('--collagen') },
+    // (the Trichrome lens: its collagen, Disse's lining and gap, trichrome.ts)
+    rgb: { bg, gap: L.rgb01('--og-liver-2'), cell: L.rgb01('--og-liver-1'), col: L.rgb01('--lz-septum'), dis: L.rgb01('--collagen'), ...(tri ? triPlateRgb(L.dark) : null) },
     sin: s.fibSin > 0.05 ? sins.map(({ c, r }) => ({ pts: c.pts.map((p) => [p[0] * S, p[1] * S]), r: r * S })) : [],
     cvIn: s.fibPost > 0.05 ? cvR * S : 0,
   };
@@ -114,6 +117,7 @@ void main() { vUv = uv; vL = plateLight(); gl_Position = projectionMatrix * mode
 export const PLATE_EDGE_SHADE = 0.8, PLATE_EDGE_K = 0.6;
 export const LOBULE_PLATE_FS = /* glsl */ `
 ${CEL_TISSUE_GLSL}
+${OKLAB_GLSL}
 const float PLATE_EDGE_SHADE = ${PLATE_EDGE_SHADE.toFixed(3)};
 const float PLATE_EDGE_K = ${PLATE_EDGE_K.toFixed(3)};
 ${FADE_GLSL}
@@ -131,6 +135,13 @@ uniform sampler2D mapT;    // the septa's arrival times (collagen-tau.ts): R arr
 uniform vec3 uP;           // the growth of the three channels now (growth.ts: eased on the clock, so a change of fibrosis shows more or less of the one layer and repaints nothing)
 uniform vec3 uBase;     // the tissue the plate lies on (the cells' tone): the scar of the central vein, which lies over a pool and not over cells, takes the band over it
 uniform float uBaseK;   // 1: the central vein's scar mesh (cv-band.ts inside the wall, over uBase), 0: the marks plate (the tissue and the collagen layer, then cv-band.ts past the wall)
+uniform float uTri;       // the Trichrome lens, 0 off to 1 on (eased; trichrome.ts): the collagen takes the stain's blues by its density, and covers the cells under it
+uniform vec3 uTriLoose;   // its young, loose collagen
+uniform vec3 uTriBase;    // its collagen's own blue
+uniform vec3 uTriDense;   // its old, dense collagen
+uniform vec2 uTriRef;     // the painter's mean collagen luma (septa, tracts): the fibre streaks are measured against it
+uniform vec3 uTriCyto3;   // the cytoplasm under the collagen (zone 3 and zone 1), so the nuclei and membranes fade out with its coverage
+uniform vec3 uTriCyto1;
 uniform float uDpr;   // the renderer's pixel ratio (micro3d/cel3d.ts MICRO_DPR): the clean line is LINE_MIN CSS px on every screen
 varying vec2 vUv;
 const float GROW_H = ${GROW_H.toFixed(3)};   // the front's half width (growth.ts)
@@ -151,6 +162,7 @@ vec4 plateTexLod(vec2 uv, float bias) { return plateAt(uv, bias); }
 //   septa: how much of a band shows is its arrival time (front) at the pixel; tracts: the disc is round about each hexagon corner, so its reveal is the pixel's distance from the nearest corner against the front's radius at this growth
 float gCov = 0.0;     // what collagenAt found: its coverage here (the layers' alpha as laid over the tissue, 0 with none grown) and the share of each layer that has grown (x septa, y tracts)
 vec2 gFr = vec2(0.0);
+float gWs = 1.0;      // the septa's share of the collagen here (the tracts have the rest)
 vec4 collAt(vec2 uvx, float bias) {
   vec4 b = texture2D(mapC, uvx, bias);
   return mixB > 0.0 ? mix(b, texture2D(mapCB, uvx, bias), mixB) : b;
@@ -196,6 +208,7 @@ vec4 collagenAt(vec2 uv) {
   float eT = fT - rT, hT = TRACT_SOFT * fT;
   float ft = max(smoothstep(-hT, hT, eT) * smoothstep(TRACT_TAU_LO - TRACT_RAMP_H, TRACT_TAU_LO + TRACT_RAMP_H, uP.y), veinFront(length(uv - 0.5) * CV_SPAN));   // (the first arrival eases in: its disc never pops at its first radius)
   gCov = max(cs.a * fs, cu.a * ft); gFr = vec2(fs, ft);
+  gWs = cs.a * fs / max(cs.a * fs + cu.a * ft, 1e-4);
   // (the septa first, the tracts over them, as the painter lays them)
   return cu * ft + cs * fs * (1.0 - cu.a * ft);
 }
@@ -221,6 +234,20 @@ float plateEdge(vec2 uv, vec2 uvPerPx, float dpr) {
   float c = celLight(plateTex(uv + vec2(0.0, o.y)).rgb), d = celLight(plateTex(uv - vec2(0.0, o.y)).rgb);
   return length(vec2(a - b, c - d));
 }
+// The Trichrome stain (docs/approved/trichrome.md): the painter's fibre streaks kept as lightness on the stain's blue, loose collagen pale and dense deep by the relief's height (0 to 1)
+vec3 triStain(vec3 c, float hb, float ws) {
+  float ref = max(mix(uTriRef.y, uTriRef.x, ws), 0.05);
+  vec3 base = liftL(uTriBase, (dot(c, vec3(0.299, 0.587, 0.114)) / ref - 1.0) * ${TRI_STREAK.toFixed(3)});
+  float k = smoothstep(${TRI_DENSITY[0].toFixed(3)}, ${TRI_DENSITY[1].toFixed(3)}, hb);
+  return k < 0.5 ? mix(uTriLoose, base, k * 2.0) : mix(base, uTriDense, (k - 0.5) * 2.0);
+}
+// how far out across the hexagon (0 centre, 1 edge): the cytoplasm's zone
+float triHex(vec2 uv) {
+  vec2 l = (uv - 0.5) * ${(2 * PLATE_BOX).toFixed(4)}; float m = 0.0;
+  for (int k = 0; k < 6; k++) { float a = 0.5235988 + float(k) * 1.0471976; m = max(m, (l.x * cos(a) + l.y * sin(a)) / 0.8660254); }
+  return m;
+}
+vec3 triRelief(vec3 c, float s) { return liftL(c, s > 0.0 ? 0.09 * s : 0.12 * s); }
 void main() {
   // (every derivative first, before the dissolve's discard and the empty-texel return: a quad whose other pixels were dropped gives a garbage fwidth on a device that drops the lane,
   // tests/no-derivative-after-discard.test.ts)
@@ -239,11 +266,18 @@ void main() {
   // the collagen's relief: the slope of its height against the world light (0 on a flat band and on healthy tissue, where no sample is taken); explicit levels, so no derivative, but read here with the rest, before the discard
   float rs = 0.0;
   if (cov > 0.002) rs = clamp(-COLL_RELIEF_G * dot(reliefSlope(uvC, fr), vL), -1.0, 1.0);
+  // the stain: the collagen's blue by its density (the relief's height over its top), as much as the lens is on (explicit levels: no derivative)
+  if (uTri > 0.0 && kl.a > 0.002) {
+    float hb = cov > 0.002 ? reliefH(uvC, fr) / ${COLL_EDGE_TOP.toFixed(3)} : 0.0;
+    vec3 k0 = kl.rgb / kl.a;
+    kl = vec4(mix(k0, triStain(k0, hb, gWs), uTri) * kl.a, kl.a);
+  }
   // (the dive's ONE dissolve, the same screen pattern as every tube, tile and mark of the scene: the marks go with the lobule, never before or after it)
   if (fadedOut()) discard;
   if (uBaseK > 0.5) {   // the scar mesh (it holds no tissue: p is clear): the vein's own collagen over the pool, as much of it as has grown (the pool shows between the bundles); the same collagen as outside the wall, one system
     float kcm = smoothstep(0.0, 0.2, cov);
-    gl_FragColor = vec4(mix(kl.rgb / max(kl.a, 1e-4), reliefColour(kl.rgb / max(kl.a, 1e-4), rs), kcm) * kl.a, kl.a) * opacity;
+    vec3 kc1 = kl.rgb / max(kl.a, 1e-4);
+    gl_FragColor = vec4(mix(kc1, mix(reliefColour(kc1, rs), triRelief(kc1, rs), uTri), kcm) * kl.a, kl.a) * opacity;
     return;
   }
   if (p.a < 0.002 && kl.a < 0.002) { gl_FragColor = vec4(0.0); return; }
@@ -255,10 +289,14 @@ void main() {
   // the plate's edges (Mohammad 20 Nov: "fibrosis shouldn't be outlined with black ink"): what it holds is soft tissue (nutmeg, the Zones), so a strong edge takes a faint, deeper shade of the tissue's OWN colour, LINE_MIN CSS px across,
   // never the cells' dark casing; none on the collagen (the tissue's edge is measured without it, and its weight goes with the collagen's coverage)
   c = mix(c, c * PLATE_EDGE_SHADE, PLATE_EDGE_K * smoothstep(CEL_EDGE_LO, CEL_EDGE_HI, edge) * (1.0 - kc));
-  vec4 oc = kl + vec4(c * p.a, p.a) * (1.0 - kl.a);        // (the collagen over the tissue after its cel step)
-  vec4 orw = kl + vec4(c0 * p.a, p.a) * (1.0 - kl.a);      // (and over the painted tissue itself, before it: the cells show through the faint passes as painted)
+  // the stain: under the collagen the cells' nuclei and membranes fade out with its coverage, the cytoplasm's flat tone staying (the cell plate is under this one, so it is covered, not edited)
+  float kCell = uTri * smoothstep(${TRI_COVER[0].toFixed(3)}, ${TRI_COVER[1].toFixed(3)}, cov);
+  vec4 cyto = vec4(mix(uTriCyto3, uTriCyto1, smoothstep(0.25, 0.85, triHex(uvC))), 1.0);
+  vec4 pT = mix(vec4(c * p.a, p.a), cyto, kCell), pR = mix(vec4(c0 * p.a, p.a), cyto, kCell);
+  vec4 oc = kl + pT * (1.0 - kl.a);        // (the collagen over the tissue after its cel step)
+  vec4 orw = kl + pR * (1.0 - kl.a);      // (and over the painted tissue itself, before it: the cells show through the faint passes as painted)
   vec3 cf = mix(oc.rgb / max(oc.a, 1e-4), orw.rgb / max(orw.a, 1e-4), kc);
-  cf = mix(cf, reliefColour(cf, rs), kc);
+  cf = mix(cf, mix(reliefColour(cf, rs), triRelief(cf, rs), uTri), kc);
   vec4 o = vec4(cf * oc.a, oc.a);
   gl_FragColor = o * opacity;
 }`;

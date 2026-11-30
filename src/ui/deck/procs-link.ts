@@ -371,7 +371,11 @@ export function linkProcs(): () => void {
     if (key) { leaveEvRun(key); sceneApi.setStented([]); sceneApi.setStentGhost(false); }
     if (washKey) { sceneApi.setWash(false); washKey = ''; }
     if (ringKey) { sceneApi.setCatheterRing(null); ringKey = ''; }
-    if (layersOn && !keepLayers) { clock.cancel(layerTimer); const f = useShell.getState().figure; sceneApi.setLobuleLayers({ lymph: f.lymph, zones: f.zones, bile: f.bile }); layersOn = false; }
+    if (layersOn && !keepLayers) {
+      clock.cancel(layerTimer);
+      const { zones, lymph, bile, trichrome } = useShell.getState().figure;
+      sceneApi.setLobuleLayers({ zones, lymph, bile, trichrome }); layersOn = false;
+    }
     plan = null; key = ''; auto = null; after.key = ''; after.fp = null;
   }
 
@@ -391,7 +395,7 @@ export function linkProcs(): () => void {
       sceneApi.setStented(ask.stented);
       sceneApi.setStentGhost(ask.ghostStent);
       // the lobule's layers: the viewer's own, zones off, and the slide's on; where the slide leaves the lobule they wait for the way out (2D slideLayers)
-      const f = useShell.getState().figure, want = layersWant({ lymph: f.lymph, zones: f.zones, bile: f.bile }, s);
+      const f = useShell.getState().figure, want = layersWant({ lymph: f.lymph, zones: f.zones, bile: f.bile, trichrome: f.trichrome }, s);
       layersOn = true;
       clock.cancel(layerTimer);
       const apply = () => sceneApi.setLobuleLayers(want);

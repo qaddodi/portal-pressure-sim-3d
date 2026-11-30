@@ -549,6 +549,12 @@ export const UI = {
     "section": "Show on the lobule",
     "label": "Bile",
     "hint": "Where bile forms and drains"
+   },
+   {
+    "menu": "Layers",
+    "section": "Show on the lobule",
+    "label": "Trichrome stain",
+    "hint": "Collagen blue, young pale and old deep"
    }
   ],
   "layersPhone": [
