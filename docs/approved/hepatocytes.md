@@ -27,6 +27,8 @@ The app draws it with one plate under the marks: `src/scene/lobule/hepatocytes.t
 
 - 30 Nov 6:44 AM ET: "For budd chiari no need to create gaps between hepatocytes", widened: "anything post hepatic not just budd chiari also SOS etc". No cell shrinks back in any outflow block; congestion shows in colour (ghost tone) and the vanished nucleus only.
 
+- Cells' hole around the central vein and tract mouths now centred where the scene draws them (middle sample of the course, `discCentre`); it was the first sample, 26 px to one side, which made the wedges.
+
 ## Revert
 `HEPATOCYTE_LOOK` in `src/scene/lobule/hepatocytes.ts`: `'tiles'` brings back the 3D tiles exactly as they were (commit 21a6ac4d); nothing else changes.
 
