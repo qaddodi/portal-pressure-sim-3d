@@ -27,3 +27,22 @@ test('every name stands within a short leader of its dot, at every size, zoom, l
     }
   }
 });
+
+// Desktop (Mac, 30 Nov capture): the plate fills the height, not the width. Every name that has its dot in view is placed (none missing), none on another, all near.
+const DESK: [string, number, number][] = [['Mac 1440', 1440, 900], ['Mac 1512', 1512, 982], ['HD', 1920, 1080], ['Mac capture', 2000, 1125], ['wide', 2560, 1440], ['short', 1280, 720]];
+test('desktop: every name is placed, none lies on another, each stands near its dot', () => {
+  for (const [nm, w, h] of DESK) for (const rf of [0.4, 0.44, 0.48]) for (const mir of [1, -1]) for (const lymph of [false, true]) for (const dock of [60, 100]) {
+    const R = rf * h, cx = w / 2, cy = h * 0.475, vw = { x0: 0, y0: 60, x1: w, y1: h - dock };
+    const proj = (x: number, y: number): [number, number] => [cx + mir * x * R, cy + y * R];
+    const inView = (x: number, y: number) => x > vw.x0 + 64 && x < vw.x1 - 64 && y > vw.y0 + 64 && y < vw.y1 - 64;
+    const c = buildLobuleCaptions({ proj, vp: { w, h }, measure: (t: string) => t.length * 7, net, layers: { zones: false, lymph }, unit: false, inView });
+    const out = solve({ items: c.items, view: vw, blockers: [], lines: c.lines, keep: c.keep });
+    const tag = `${nm} rf ${rf} mir ${mir} lymph ${lymph} dock ${dock}`;
+    assert.deepEqual(c.items.filter((i) => !out.placed.some((p) => p.id === i.id)).map((i) => i.id), [], `${tag}: names missing`);
+    const bx = out.placed.map((p) => { const i = c.items.find((x) => x.id === p.id)!; return { id: p.id, x0: i.ax + p.dx, y0: i.ay + p.dy, x1: i.ax + p.dx + p.w, y1: i.ay + p.dy + p.h, gap: Math.hypot(Math.max(i.ax + p.dx - i.ax, 0, i.ax - (i.ax + p.dx + p.w)), Math.max(p.dy, 0, -(p.dy + p.h))) - (i.vw ?? 0) }; });
+    for (let i = 0; i < bx.length; i++) {
+      assert.ok(bx[i]!.gap <= (LEAD_MAX[bx[i]!.id] ?? 140), `${tag}: ${bx[i]!.id} stands ${Math.round(bx[i]!.gap)} px away`);
+      for (let j = i + 1; j < bx.length; j++) { const a = bx[i]!, b = bx[j]!; assert.ok(a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0, `${tag}: ${a.id} and ${b.id} overlap`); }
+    }
+  }
+});
