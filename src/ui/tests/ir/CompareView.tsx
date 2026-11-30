@@ -6,14 +6,14 @@ import { compareHeads, compareNote, compareRows } from './compare-model.ts';
 import type { StentId } from './store.ts';
 
 type M = Record<string, unknown>;
-export function CompareView({ which }: { which: StentId }) {
+export function CompareView({ which, out }: { which: StentId; out?: boolean }) {
   const snap = useCompare((c) => c.snap);
   // the table follows the live frame: a re-render only when a printed word changes
   useEngine((s) => { void s.frames; return compareRows({ then: (snap?.metrics ?? null) as M | null, now: (latest.frame?.metrics ?? null) as M | null, which }).map((r) => `${r.b}|${r.txt}`).join(); });
   const rows = compareRows({ then: (snap?.metrics ?? null) as M | null, now: (latest.frame?.metrics ?? null) as M | null, which });
   const [thenW, nowW] = compareHeads(snap);
   return (
-    <div className="ir-compare ir-fade" data-sub-view="compare">
+    <div className={out ? 'ir-compare ir-fade ir-out' : 'ir-compare ir-fade'} inert={out || undefined} data-sub-view="compare">
       <p className="ctl-sub ir-note">{compareNote(snap)}</p>
       <table className="cmp-table">
         <thead><tr><th>Reading</th><th>{thenW}</th><th>{nowW}</th><th>Change</th></tr></thead>
