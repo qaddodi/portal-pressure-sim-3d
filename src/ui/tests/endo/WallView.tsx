@@ -23,7 +23,7 @@ const none: Frame = { w: 0, h: 0, shapes: [], label: W.aria };
 const Name = ({ long, short }: { long: string; short: string }) => <dt><span className="wall-long">{long}</span><span className="wall-short">{short}</span></dt>;
 const Num = ({ v, unit }: { v: string; unit: string }) => <dd className="endo-num"><span>{v}</span><small>{unit ? ` ${unit}` : ''}</small></dd>;
 
-export function WallView({ square, slide = false }: { square: number; slide?: boolean }) {
+export function WallView({ square, slide = false, ghost = false }: { square: number; slide?: boolean; /** on its way out of the view switch: it fades over the new view */ ghost?: boolean }) {
   useSlidePin((s) => s.n);   // (a slide's own state: the stress it shows is the settled one, eased as the slide's state changes)
   const json = useEngine((s) => { void s.frames; const v = metricsOf(latest.frame)?.varix; return v ? JSON.stringify(wallReadings(v as WallVarix, slide ? pinnedWall() : NaN)) : ''; });
   const r = useMemo(() => (json ? JSON.parse(json) as ReturnType<typeof wallReadings> : null), [json]);
@@ -46,7 +46,7 @@ export function WallView({ square, slide = false }: { square: number; slide?: bo
   useEffect(() => { key.current = ''; }, [look, square]);
 
   return (
-    <div className={`${host.view} wall-view`} data-pane="varixwall">
+    <div className={`${host.view} wall-view${ghost ? ' endo-ghost' : ''}`} data-pane="varixwall">
       <div className="endo-stage">
         <div className="chart-box square wall-box" style={host.slide ? { width: square, height: square } : undefined}>
           <Cv at={cv.ref}>

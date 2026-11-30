@@ -726,8 +726,8 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
    readings leave, with its caption under it (never over it). Wider than tall: picture beside the readings;
    taller: picture above them. */
 .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view { flex: 1 1 auto; min-height: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(360px, 50%)); grid-template-rows: minmax(auto, 1fr) auto auto; gap: 10px 18px; animation: crossfade var(--d-small) var(--ease); }
-.instrument-workspace .dock-pane[data-pane="endoscopy"][data-sub="wall"] > .instrument-view:not(.wall-view),
-.instrument-workspace .dock-pane[data-pane="endoscopy"]:not([data-sub="wall"]) > .wall-view { display: none; }
+/* (the view on its way out: it lies over the pane at its own padding edge, fades out, takes no room and no touch; the card never changes size) */
+.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view.endo-ghost { position: absolute; inset: 0; z-index: 1; padding: inherit; pointer-events: none; animation: crossfade-out var(--d-small) var(--ease) forwards; }
 .instrument-workspace .dock-pane[data-pane="endoscopy"] .chart-side { display: contents; }
 .endo-stage { --stage-min: 150px; grid-column: 1; grid-row: 1; align-self: stretch; justify-self: stretch; min-width: 0; min-height: var(--stage-min); container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
 /* A stage held at its min-height (a short card, the comparison row showing) can report 0 for cqh, so its min stands in. */

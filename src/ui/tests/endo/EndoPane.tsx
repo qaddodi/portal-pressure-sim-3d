@@ -1,7 +1,8 @@
 // Tests > Endoscopy (2D instruments.js createEndoscopy, dock.js): the endoscopic view of the distal esophagus: the varices as the model has them (size, red wale and cherry-red marks, the bleed),
 // the bands placed and the Band (EVL) button, five readings (bands placed, grade, diameter, wall thickness, stigmata), EUS-PPG (EusPpg.tsx), and Wall mechanics as the second view (WallView.tsx).
 // The picture is a frame on the charts' shared GPU drawer (frame.ts, built from the 2D shader's own columns); it eases as the 2D scope does (motion.ts) on the one clock.
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { D_SMALL } from '../../motion.ts';
 import { clock } from '../../../clock/frame.ts';
 import { latest, onFrame, useEngine } from '../../../engine/index.ts';
 import { Chart, useLookId, type ChartCtx } from '../../charts/Chart.tsx';
@@ -31,8 +32,8 @@ type Any = any;
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // fill: a slide's card (owner, 28 Nov): the picture fills the card, with the grade and the red signs as two words in its top corners and nothing else
-interface ScopeViewProps { square: number; opt: EndoOpt; slide: boolean; fill?: boolean }
-export function ScopeView({ square, opt, slide, fill = false }: ScopeViewProps) {
+interface ScopeViewProps { square: number; opt: EndoOpt; slide: boolean; fill?: boolean; /** the view on its way out of the Tests card's view switch: it fades over the new one */ ghost?: boolean }
+export function ScopeView({ square, opt, slide, fill = false, ghost = false }: ScopeViewProps) {
   useSlidePin((s) => s.n);   // (a slide's own numbers: the readings follow the state it pins)
   const pin = slide ? pinnedVarix() : null, pinRef = useRef(pin); pinRef.current = pin;
   const json = useEngine((s) => { void s.frames; return JSON.stringify(readingsOf(latest.frame, opt, slide ? pinnedVarix() : null)); });
@@ -95,7 +96,7 @@ export function ScopeView({ square, opt, slide, fill = false }: ScopeViewProps) 
     // The same three rows on every scope slide, so the card is one size, and no word lies on the picture.
     const redWord = rd.redOn ? W.red.word : W.red.none;
     return (
-      <div className={host.view} data-pane="endoscopy" data-fill="">
+      <div className={host.view + (ghost ? ' endo-ghost' : '')} data-pane="endoscopy" data-fill="">
         <div className="endo-fhead">
           <span className="endo-corner endo-corner-l" data-sev={rd.sev}>{rd.grade}</span>
           <span className="endo-corner endo-corner-r" data-on={rd.redOn}>{redWord}</span>
@@ -116,7 +117,7 @@ export function ScopeView({ square, opt, slide, fill = false }: ScopeViewProps) 
     );
   }
   return (
-    <div className={host.view} data-pane="endoscopy">
+    <div className={host.view + (ghost ? ' endo-ghost' : '')} data-pane="endoscopy">
       <div className="endo-stage">
         <div className="chart-box square" style={host.slide ? { width: square, height: square } : undefined}>
           <Cv at={cv.ref}>
@@ -152,6 +153,13 @@ export function EndoPane({ square, options }: PaneProps & { /** a slide's own op
   const opt = useMemo(() => ({ air, red, readings }), [air, red, readings]);
   useEffect(() => { useScope.getState().setActive(true); return () => useScope.getState().setActive(false); }, []);
   const sq = Math.max(150, Math.round(square));
+  const [out, setOut] = useState<'scope' | 'wall' | null>(null), was = useRef(view);
+  useLayoutEffect(() => {
+    if (was.current === view) return;
+    setOut(was.current); was.current = view;
+    const t = setTimeout(() => setOut(null), still() ? 0 : D_SMALL + 40);
+    return () => clearTimeout(t);
+  }, [view]);
   // 2D's own markup (instruments.js createEndoscopy, createVarixWall; dock.js puts the view switch, the pane's own row, above the views and writes the open view on the pane as data-sub, which the 2D
   // stylesheet shows one view by). The pane is the Tests card's own element, so its data-sub is written on it here, before the paint, and taken off when the tab is left.
   const host = usePaneHost(), slide = host.slide;
@@ -170,6 +178,9 @@ export function EndoPane({ square, options }: PaneProps & { /** a slide's own op
           ))}
         </div>
       )}
+      {/* (the view that was open stays for one fade over the new one, then goes: the swap never pops) */}
+      {out === 'scope' && <ScopeView key="scope-out" ghost square={sq} opt={opt} slide={!!options} fill={!!options} />}
+      {out === 'wall' && <WallView key="wall-out" ghost square={sq} slide={!!options} />}
       {view === 'scope' ? <ScopeView key="scope" square={sq} opt={opt} slide={!!options} fill={!!options} /> : <WallView key="wall" square={sq} slide={!!options} />}
     </>
   );
