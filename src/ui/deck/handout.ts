@@ -21,7 +21,6 @@ import { plainText } from '../text/tokens.ts';
 import { TILE } from '../charts/tiles.generated.ts';
 import { download } from './download.ts';
 import { sayOf } from '../../decks/say/index.ts';
-import { NOTES_FIGURES } from './notes-figures.generated.ts';
 
 const esc = (t: unknown) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 export { lineText };
@@ -126,10 +125,6 @@ button { font: 600 13px/1 Inter, system-ui, sans-serif; padding: 11px 18px; bord
 .when { display: block; margin-top: 8px; font-size: 11px; line-height: 1.3; color: var(--ink-3); }
 .kick { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--ink-3); }
 h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
-.fig { margin: 16px 0 0; border-radius: 10px; overflow: hidden; background: #f4f2ee; border: 1px solid var(--rule);
-  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.fig img { display: block; width: 100%; height: auto; max-height: 420px; object-fit: contain; }
-.fig.hero { margin-top: 28px; } .fig.hero img { max-height: 520px; }
 .screen { margin: 14px 0 0; padding: 12px 16px 13px; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px;
   color: var(--ink-2); font-size: 13.5px; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .screen p { margin: 0; } .screen p + p { margin-top: 6px; } .screen b { color: var(--ink); font-weight: 600; }
@@ -165,8 +160,6 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
   h2 { font-size: 13pt; } .kick { font-size: 8pt; }
   .screen { margin-top: 3mm; padding: 2.6mm 3.6mm; font-size: 9pt; border-radius: 2mm; } .screen .rd { font-size: 8.5pt; } .screen .eq { font-size: 10pt; }
   .line-say { margin-top: 3.4mm; } .line-say p:last-child { font-size: 11.5pt; }
-  .fig { margin-top: 3.2mm; border-radius: 2.4mm; } .fig img { max-height: 112mm; } .fig.hero { margin-top: 9mm; } .fig.hero img { max-height: 130mm; }
-  .cover { border-bottom: 0; } .slide { break-before: page; border-bottom: 0; padding-top: 0; }
   .say { margin-top: 3.4mm; } .line-say + .say { margin-top: 2.6mm; font-size: 9pt; } .ask { margin-top: 3.2mm; } .src { margin-top: 2.8mm; font-size: 7.5pt; }
   .check { break-before: page; padding-top: 0; }
   .foot { margin-top: 8mm; font-size: 7.5pt; }
@@ -207,13 +200,7 @@ export function minuteAt(d: Pick<Deck, 'minutes' | 'slides'>, at: number): numbe
   return d.minutes && d.slides.length ? Math.floor((d.minutes * at) / d.slides.length) : null;
 }
 
-/** The slide's own figure, photographed from the app (scripts/capture-notes-figures.mjs): none when the slide has no picture yet. */
-function figureHTML(deck: string, slide: string, base: string): string {
-  if (!base || !NOTES_FIGURES[deck]?.includes(slide)) return '';
-  return `<figure class="fig"><img src="${esc(`${base}notes/${deck}/${slide}.webp`)}" alt="" loading="eager" decoding="async"></figure>`;
-}
-
-function blockHTML(d: Deck, b: { at: number; parts: Slide[] }, fps: Fp[], fpAt: At, base = ''): string {
+function blockHTML(d: Deck, b: { at: number; parts: Slide[] }, fps: Fp[], fpAt: At): string {
   const first = b.parts[0]!, n = b.at + 1, m = n + b.parts.length - 1;
   const fpsOf = b.parts.map((_, i) => fps[b.at + i] ?? null);
   // (a slide cut into cards carries one note and one question: the first card's, printed once; a later card's own, if it ever has one, follows it)
@@ -231,7 +218,6 @@ function blockHTML(d: Deck, b: { at: number; parts: Slide[] }, fps: Fp[], fpAt: 
 <div class="side"><span class="num n${n === m ? '' : ' two'}">${n === m ? n : `${n}–${m}`}</span>${min != null ? `<span class="when">${`At ${min} min`}</span>` : ''}</div>
 <div class="body">
 ${first.kicker ? `<p class="kick">${esc(first.kicker)}</p>` : ''}<h2>${esc(first.title || 'Slide')}</h2>
-${figureHTML(d.id, first.id, base)}
 ${screenHTML(b.parts, fpsOf, fpAt)}
 ${line ? `<div class="line-say"><p class="lbl">Say</p><p>${esc(line)}</p></div>` : ''}
 ${say.length ? `<div class="say">${line ? '<p class="lbl">Background</p>' : ''}${say.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
@@ -249,9 +235,7 @@ export function handoutHTML(d: Deck, fps: Fp[] = [], app = ''): string {
   // (the notes read the model through the same braces as the slide's words: {hvpg}, {asc}, {pv@clot}; P-20)
   const byId = new Map(d.slides.map((s, i) => [s.id, i]));
   const fpAt = (id: string): Fp | null => { const j = byId.get(id); return j == null ? null : fps[j] ?? null; };
-  const base = app ? app.replace(/[^/]*$/, '') : '', fonts = base ? `${base}fonts/` : '';
-  // (the opening carries the talk's first picture, large: the room's first view of the figure)
-  const hero = blocksOf(d).map((b) => figureHTML(d.id, b.parts[0]!.id, base)).find(Boolean) ?? '';
+  const fonts = app ? `${app.replace(/[^/]*$/, '')}fonts/` : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(d.title)} · speaker notes</title><style>${fontFaces(fonts)}${CSS}</style></head><body><main>
 <header class="cover"><div class="cover-top"><div><p class="eyebrow">Speaker notes</p><h1>${esc(d.title)}</h1><p class="meta">${esc(meta)}</p></div>
@@ -259,9 +243,8 @@ export function handoutHTML(d: Deck, fps: Fp[] = [], app = ''): string {
 ${d.summary ? `<p class="sum">${esc(d.summary)}</p>` : ''}
 <div class="plan">${d.objectives.length ? `<section><p class="lbl">${esc(OBJECTIVES_HEAD)}</p><ul>${d.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></section>` : ''}${
   outline.length ? `<section><p class="lbl">${esc(OUTLINE_HEAD)}</p><ol>${outline.map((k) => `<li>${esc(k)}</li>`).join('')}</ol></section>` : ''}</div>
-${hero ? hero.replace('class="fig"', 'class="fig hero"') : ''}
 </header>
-${blocksOf(d).map((b) => blockHTML(d, b, fps, fpAt, base)).join('\n')}
+${blocksOf(d).map((b) => blockHTML(d, b, fps, fpAt)).join('\n')}
 ${d.checks.length ? `<section class="check"><p class="lbl">To close</p><h2>${esc(CHECK_TITLE)}</h2><ol>${
   d.checks.map(([q, a]) => `<li><p class="q">${esc(q)}</p><p class="a">${esc(a)}</p></li>`).join('')}</ol></section>` : ''}
 <p class="foot">The numbers are the model's at each slide, as the app showed them when these notes were made. Educational simulation; not for clinical decisions.</p>

@@ -16,8 +16,6 @@ export interface LookApi {
   apply(s: Partial<LookState> & { chevrons?: boolean }): Promise<{ settled: boolean; ms: number }>;
   capture(): Promise<{ blob: Blob; info: CaptureInfo }>;
   ready: Promise<{ settled: boolean; ms: number }>;
-  /** A talk at one stop (0 the outline, k the slide k), settled: what the printed notes picture (scripts/capture-notes-figures.mjs). */
-  talk(deck: string, stop: number): Promise<{ settled: boolean; ms: number; stop: number }>;
 }
 
 const sleep = (ms: number) => new Promise<void>((ok) => clock.after(ok, ms));
@@ -56,23 +54,6 @@ async function apply(s: Partial<LookState> & { chevrons?: boolean }) {
   return settle({ timeoutMs: 30000, quietMs: 900 });
 }
 
-async function talk(deck: string, stop: number): Promise<{ settled: boolean; ms: number; stop: number }> {
-  const { startTalk } = await import('../ui/shell/talk.ts');
-  const { useUi } = await import('../ui/ui-store.ts');
-  const { settle } = await import('../ui/debug/page/live.ts');
-  const on = () => useUi.getState().deck?.id === deck && useUi.getState().stops.length > 0;
-  const opened = !on();
-  if (opened) { startTalk(deck, stop); await until(on, 90000); await sleep(1500); }
-  if (useUi.getState().pos.stop !== stop) useUi.getState().go(stop);
-  await until(() => useUi.getState().pos.stop === stop, 15000);
-  await sleep(600);
-  clock.invalidate('look-talk');
-  // (a talk just opened lifts its cover and loads its fonts first: wait that out once more)
-  if (opened) { await settle({ timeoutMs: 15000, quietMs: 600 }); await sleep(1500); }
-  const r = await settle({ timeoutMs: 10000, quietMs: 600 });
-  return { ...r, stop: useUi.getState().pos.stop };
-}
-
 function capture(): Promise<{ blob: Blob; info: CaptureInfo }> {
   return new Promise((ok, no) => {
     const give = clock.after(() => { no(new Error('no frame was drawn to read')); }, 8000);
@@ -80,7 +61,10 @@ function capture(): Promise<{ blob: Blob; info: CaptureInfo }> {
       canvas.toBlob((blob) => {
         clock.cancel(give);
         if (!blob) { no(new Error('the canvas gave no picture')); return; }
-        ok({ blob, info: { settled: true, ms: 0, w: canvas.width, h: canvas.height, look: document.documentElement.dataset.look ?? '', view: useShell.getState().view, preset: useEngine.getState().presetId ?? '', build: String(import.meta.env.VITE_BUILD ?? 'dev') } });
+        ok({ blob, info: {
+          settled: true, ms: 0, w: canvas.width, h: canvas.height, look: document.documentElement.dataset.look ?? '', view: useShell.getState().view,
+          preset: useEngine.getState().presetId ?? '', build: String(import.meta.env.VITE_BUILD ?? 'dev'),
+        } });
       }, 'image/png');
     });
     clock.invalidate('look-capture');
@@ -92,5 +76,5 @@ export function mountLookCapture(search: string): void {
   const st = parseState(search);
   if (!st) return;
   const ready = apply(st);
-  (window as unknown as { __look: LookApi }).__look = { apply, capture, ready, talk };
+  (window as unknown as { __look: LookApi }).__look = { apply, capture, ready };
 }
