@@ -74,8 +74,10 @@ const BILE_ID = 2_000_000;
  *  crossed and showed only in the gaps, as short pieces floating between the cords (Mohammad, 20 Nov: "disconnected vessels in the middle"). */
 export const OVER_Z = LZ.cellTop + 0.002;
 /** How deep a lymph channel lies where it passes under a blood vessel (below the vessel's own underside, above the ground). */
-/** Beside a sinusoid the tube lies low enough that its top never stands above the sinusoid's own surface where the two overlap (it stands 0.55 of its radius off the wall: its inner 45 % is under the vessel). */
-export const LYMPH_Z = OVER_Z - 0.0075;
+/** Beside a sinusoid the tube lies low enough that its top stands below the sinusoid's silhouette height (OVER_Z, where the sinusoid's outline is drawn): at OVER_Z - 0.0075 its top was
+ *  0.0284 against the outline's 0.0280, so the lymph's pale body, drawn after the sinusoid, covered the outline's inner 2 CSS px and a sinusoid beside its lymph had no dark edge there
+ *  (Mohammad 30 Nov, "I don't see the outline between vessel and lymph vessel"; measured in tests/lobule-lymph-under-ink.test.ts). */
+export const LYMPH_Z = OVER_Z - 0.0095;
 export const LYMPH_UNDER_Z = LZ.disse - 0.01;
 /** The scene's fade is taken as whole from here up (FADE_GLSL's screen pattern drops pixels below 0.999). */
 /** Where the bile is drawn: before every blood vessel and the lymph (all -1), writing no depth. */
