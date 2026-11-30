@@ -82,7 +82,8 @@ export const LYMPH_UNDER_Z = LZ.disse - 0.01;
 /** The scene's fade is taken as whole from here up (FADE_GLSL's screen pattern drops pixels below 0.999). */
 /** Where the bile is drawn: before every blood vessel and the lymph (all -1), writing no depth. */
 export const BILE_ORDER = -1.8;
-/** The lymph channels beside a sinusoid are drawn just after the bile and before every blood vessel, and write no depth: the sinusoid's outline (hull behind its wall) is drawn over them, never lost to them (Mohammad 30 Nov 2026, "no outline between vessel and lymph vessel"). */
+/** The lymph channels beside a sinusoid are drawn just after the bile and before every blood vessel, and write no depth:
+ *  the sinusoid's outline (its hull behind the wall) is drawn over them, never lost to them (Mohammad 30 Nov 2026, "no outline between vessel and lymph vessel"). */
 export const LYMPH_ORDER = -1.7;
 /** The distances from the centre (lobule radii) the dive's view of the lobule spans round the sinusoid's station (rho 0.45): diveTopZ. */
 export const DIVE_RHO: readonly [number, number] = [0.3, 0.6];
