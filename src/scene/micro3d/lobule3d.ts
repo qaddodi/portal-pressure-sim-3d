@@ -61,8 +61,8 @@ const R = LOBULE_R;
 /** Heights (local units, toward the viewer; R = 3): the hexagon's ground, the tiles' tops and bottoms, the tubes' centre line, Disse's sleeve, the mouths' lips and depth, the marks' plate.
  *  The plate stands over the tallest nucleus crown (0.0436 at septU 1) and 0.017 (3.8 µm) under the sinusoid scene's lowest surface (0.0634): it is depth-TESTED, so the sinusoid, standing over the lobule at the dive's landing, hides it (23 Nov, the dive's flash). */
 export const LZ = { ground: -0.03, cellTop: 0.026, cellBot: -0.026, tube: 0.008, disse: -0.012, lip: 0.03, mouthDepth: 0.22, marks: 0.046 } as const;   // (cellBot a hair over the ground: a tile's wall ended under it, and its line, drawn down the wall, dipped in and out of the ground in dashes, eyes 20 Nov)
-/** The lobule vessels' line (CSS px): the Anatomy's vessels' weight (about 2 px at the fit). */
-export const VESSEL_LINE = 2;
+/** The lobule vessels' line (CSS px): a hair over the Anatomy's vessels' weight (2 px; 2.2 so it holds at phone zoom, 30 Nov 2026). */
+export const VESSEL_LINE = 2.2;
 /** Segments round a tube and round a mouth. */
 export const TUBE_SEG = 10, MOUTH_SEG = 64;
 /** The thin lymph tubes (terminal lymphatics and channels, a third of a sinusoid's width or less, a few pixels across under their outline) take 6 sides, as the bile's tubes do: the channels were 190k of the Lobule's 715k triangles, ink hull included. */

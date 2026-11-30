@@ -389,11 +389,14 @@ ${SHAPE_VS_APPLY}
   gl_Position = c;
 }`;
 
+/** The Lobule vessels' deep tone: nearer black than the Anatomy's (CEL_STYLE.TUBE.INK_TONE 0.32), so the line holds at phone zoom (Mohammad 30 Nov 2026, "Lobule only"). */
+export const LOBULE_INK_TONE = 0.22;
+
 export const MICRO_INK_FS = /* glsl */ `
 ${FADE_GLSL}
 uniform vec3 color;
 uniform float opacity;
-// a vessel's line is the Anatomy's (vessels/shaders.ts): the look's casing taken uOwn of the way to a deep tone (x ${F(CEL_STYLE.TUBE.INK_TONE)}) of the part's own colour (Mohammad 20 Nov: "lobule
+// a vessel's line is the Anatomy's (vessels/shaders.ts): the look's casing taken uOwn of the way to a deep tone (x ${F(LOBULE_INK_TONE)}) of the part's own colour (Mohammad 20 Nov: "lobule
 // vessels should have black outlines just like other vessels"); uOwn 0: the flat ink colour (the tissue's)
 uniform float uOwn;
 varying vec3 vOwnC;
@@ -405,7 +408,7 @@ varying float vHy;
 float hazeK() { return uHaze.z * smoothstep(uHaze.x, uHaze.y, abs(vHy)); }
 uniform float uHole;
 varying vec2 vXY;
-void main() { if (fadedOut()) discard; if (uHole > 0.0 && length(vXY) < uHole) discard; vec3 c = mix(color, vOwnC * ${F(CEL_STYLE.TUBE.INK_TONE)}, uOwn); float o = opacity; gl_FragColor = vec4(mix(c, uHazeCol, hazeK()) * o, o); }`;
+void main() { if (fadedOut()) discard; if (uHole > 0.0 && length(vXY) < uHole) discard; vec3 c = mix(color, vOwnC * ${F(LOBULE_INK_TONE)}, uOwn); float o = opacity; gl_FragColor = vec4(mix(c, uHazeCol, hazeK()) * o, o); }`;
 
 export type RGB = readonly [number, number, number] | readonly number[];
 
