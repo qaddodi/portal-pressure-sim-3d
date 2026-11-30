@@ -4,7 +4,7 @@ import { type Mesh, type Object3D } from 'three';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { SinusoidView } from '../src/scene/sinusoid/view.ts';
 import { Sinusoid3D } from '../src/scene/micro3d/sinusoid3d.ts';
-import { GRAIN, WOBBLE, hepatocyteLook, nucleusWobble } from '../src/scene/sinusoid/hepatocyte-look.ts';
+import { GRAIN, WOBBLE, hepatocyteLook, nucleusWobble } from '../src/scene/sinusoid/lens.ts';
 import { toOklab } from '../src/scene/lenses/oklab.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
 
