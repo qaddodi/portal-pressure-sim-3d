@@ -18,6 +18,7 @@ import { scanPage } from './scan.ts';
 import { srOnlyMemo } from '../sr-only.ts';
 import { startLedger } from './ledger.ts';
 import { grewFindings, clearGrew } from '../../cards/box-lock.ts';
+import { newLife, stepLife, clearLife, lifeFindings, type CardRead } from '../../cards/card-life.ts';
 import type { Step, Reads } from './run.ts';
 import type { Box, LayoutRead } from './judge.ts';
 import type { ConsoleLine, Coverage, RowGpu } from './report.ts';
@@ -265,11 +266,25 @@ export function startTaps(win: Window = window, speed = 1): Tap {
   const onRej = (e: PromiseRejectionEvent) => lines.push({ level: 'promise', text: text([e.reason]), at: stamp() });
   win.addEventListener('error', onErr); win.addEventListener('unhandledrejection', onRej);
   const ledger = startLedger(win.document, win);
+  // every frame, each standing card's drawn height (cards/card-life.ts): a card that is not the height it showed at, on the same screen, is a finding
+  const life = newLife();
+  let lifeRaf = 0;
+  const readLife = () => {
+    const vp = `${win.innerWidth}x${win.innerHeight}`;
+    const reads: CardRead[] = [];
+    win.document.querySelectorAll<HTMLElement>('.dk-card[data-card]').forEach((el) => {
+      const pos = el.closest<HTMLElement>('.dk-pos');
+      reads.push({ el, card: el.dataset.card ?? '', slot: pos?.dataset.slot ?? '', phase: el.dataset.phase ?? '', h: el.offsetHeight, vp, tucked: pos?.dataset.tucked === 'true' });
+    });
+    stepLife(life, reads);
+    lifeRaf = win.requestAnimationFrame(readLife);
+  };
+  lifeRaf = win.requestAnimationFrame(readLife);
   let mark = 0, markLine = 0, hiddenSince = false;
   const onVis = () => { if (win.document.hidden) hiddenSince = true; };
   win.document.addEventListener('visibilitychange', onVis);
   return {
-    mark() { rec.clear(); ledger.mark(); clearGrew(); gaps = []; stalls = []; clock.resetStats(); skin0 = cel.skinStats?.rebuilds ?? 0; sys0 = { ...(cel.systemMs ?? {}) }; markAt = clock.now(); markLine = lines.length; hiddenSince = win.document.hidden; mark = clock.now(); return mark; },
+    mark() { rec.clear(); ledger.mark(); clearGrew(); clearLife(life); gaps = []; stalls = []; clock.resetStats(); skin0 = cel.skinStats?.rebuilds ?? 0; sys0 = { ...(cel.systemMs ?? {}) }; markAt = clock.now(); markLine = lines.length; hiddenSince = win.document.hidden; mark = clock.now(); return mark; },
     read(t0) {
       const st = clock.stats(), led = ledger.read();
       const rs = renderStats();
@@ -283,10 +298,10 @@ export function startTaps(win: Window = window, speed = 1): Tap {
         stalls: stalls.slice(), gpu,
         samples: rec.samples().filter((s) => s.t >= t0).map((s) => ({ ...s, t: s.t - t0 })), gaps: gaps.slice(), work: { p95: st.p95 / speed, max: st.max / speed },
         layout: safe(() => readLayout(win.document, win)), problems: safe(() => problems()) ?? [], console: lines.slice(markLine), hidden: hiddenSince || win.document.hidden,
-        scan: safe(() => scanPage(win.document, win)), anims: led.anims, generic: [...led.findings, ...grewFindings()],
+        scan: safe(() => scanPage(win.document, win)), anims: led.anims, generic: [...led.findings, ...grewFindings(), ...lifeFindings(life)],
       };
     },
-    stop() { clock.cancel(timer); ledger.stop(); off(); cons.error = orig.error; cons.warn = orig.warn; win.removeEventListener('error', onErr); win.removeEventListener('unhandledrejection', onRej); win.document.removeEventListener('visibilitychange', onVis); void mark; },
+    stop() { win.cancelAnimationFrame(lifeRaf); clock.cancel(timer); ledger.stop(); off(); cons.error = orig.error; cons.warn = orig.warn; win.removeEventListener('error', onErr); win.removeEventListener('unhandledrejection', onRej); win.document.removeEventListener('visibilitychange', onVis); void mark; },
   };
 }
 const safe = <T,>(f: () => T): T | null => { try { return f(); } catch { return null; } };
