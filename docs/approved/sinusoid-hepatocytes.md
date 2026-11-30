@@ -16,6 +16,9 @@ Built in `src/scene/sinusoid/hepatocyte-look.ts` (colours, grain, wobble), `micr
 - The nucleolus (0.17 of the nucleus radius, 0.3 off its middle) sits on the nucleus dome: it was 0.08 below the dome, hidden, before (30 Nov: "nucleoli in sinusoid hepatocytes??"). Its ring is the scene's one near-black ink rule (`inkOf`).
 - Unchanged: microvilli (still the palette's cell colour and line), space of Disse, lining, pores, canaliculi, Kupffer and stellate cells, lumen, layout, collagen and basement membrane.
 
+## Bile canaliculus (30 Nov 12:29 PM ET)
+- "the bile canaliculus should be a cylinder going through not a sphere": it was a flat dome, a lid on the gap. It is now a cylinder (`canaliculus()` in sinusoid3d.ts): a flat top a hair over the cells' tops with a rounded rim, a vertical wall down through the plate to the cells' floor, wholly inside the round gap (0.72 µm in a 1.05 µm hole). Place, size and colour are as before (20 Nov: a circle between each pair of hepatocytes).
+
 ## Differences from the pictures
 - The light look's N5 colours are derived from the dark mock's recipe (mauve = the cytoplasm turned toward the nucleus purple); the lobule's own light N5 was not on file.
 - The nucleus ring is darker than the N5 mock's red-brown ring (the scene's near-black rule).

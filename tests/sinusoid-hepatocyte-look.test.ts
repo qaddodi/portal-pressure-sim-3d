@@ -65,3 +65,19 @@ test('the nucleolus stands clear of the nucleus\'s dome where it sits (it was hi
   assert.ok(nucleolusZ() < dome, 'its centre is on the surface, so it reads as set in it');
   assert.ok(NUCLEOLUS.off + NUCLEOLUS.r < 0.6, 'wholly inside the nucleus, off its middle');
 });
+
+test('the bile canaliculus is a cylinder running through the plate, not a dome: a flat top, a round wall down to the cells\' floor, wholly inside its round gap', async () => {
+  const { canaliculus, CANAL_R, CANAL_UP, CANAL_HOLE, Z } = await import('../src/scene/micro3d/sinusoid3d.ts');
+  const { MeshBuilder } = await import('../src/scene/micro3d/cel3d.ts');
+  const b = new MeshBuilder(); canaliculus(b, 10, -4);
+  let zmin = Infinity, zmax = -Infinity, rmax = 0, flat = 0, walled = 0;
+  for (let i = 0; i < b.count; i++) {
+    const x = b.p[3 * i]! - 10, y = b.p[3 * i + 1]! + 4, z = b.p[3 * i + 2]!, nz = b.n[3 * i + 2]!;
+    zmin = Math.min(zmin, z); zmax = Math.max(zmax, z); rmax = Math.max(rmax, Math.hypot(x, y));
+    if (Math.abs(nz - 1) < 1e-9 && Math.abs(z - (Z.cell + CANAL_UP)) < 1e-9) flat++;
+    if (Math.abs(nz) < 1e-9 && Math.hypot(x, y) > CANAL_R - 1e-9) walled++;
+  }
+  assert.ok(Math.abs(zmax - (Z.cell + CANAL_UP)) < 1e-9 && Math.abs(zmin - Z.cellBot) < 1e-9, 'from a hair over the cells\' tops down to their floor');
+  assert.ok(rmax <= CANAL_R + 1e-9 && CANAL_R < CANAL_HOLE, 'wholly inside the round gap');
+  assert.ok(flat >= 2 * 25 && walled >= 25, 'a flat top and a vertical wall');
+});
