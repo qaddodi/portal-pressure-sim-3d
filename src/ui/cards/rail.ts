@@ -4,7 +4,7 @@
 // holds them together. A card already moving is taken from wherever it is (Next pressed mid-entrance, a swipe let go): its next move
 // starts from there, never from a jump.
 //
-// 2D's rules kept: the old cards ride out along one rail, a card's width and a gap (24 px) away, 560 ms on cubic-bezier(.32,.72,0,1),
+// 2D's rules kept: the old cards ride out along one rail, a card's width and a gap (24 px) away, OUT_MS (340 ms) on cubic-bezier(.32,.72,0,1),
 // gone from sight by 85 % of their way; the new cards come in from THROW_IN px to the side the talk comes from, whole by 40 % of their
 // way, the second card 40 ms behind the first. Forward goes right to left, back goes left to right.
 // Refined on top of 2D: a data card travels a little less far than the words (a slight parallax, so the two never move as one slab),

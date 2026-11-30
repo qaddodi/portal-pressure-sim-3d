@@ -1,6 +1,6 @@
 import { Component, useState, type ReactNode } from 'react';
 import './shell.css';
-import { APP_CRASH, NO_WEBGL } from './words.ts';
+import { APP_CRASH, CRASH_2D_HREF } from './words.ts';
 import { reloadKeepingState } from '../../boot/reload.ts';
 import { crashDetails, detailsNow, noteFault } from '../../boot/crash-net.ts';
 
@@ -22,7 +22,7 @@ export function CrashCard({ layer, message, onReload = () => { void reloadKeepin
         <p className="sh-nogl-why selectable">{message}</p>
         <button type="button" onClick={onReload}>{APP_CRASH.reload}</button>{' '}
         <CopyDetails text={detailsNow(message)} />{' '}
-        <a className="sh-crash-alt" href={NO_WEBGL.href}>{APP_CRASH.twoD}</a>
+        <a className="sh-crash-alt" href={CRASH_2D_HREF}>{APP_CRASH.twoD}</a>
       </div>
     </main>
   );

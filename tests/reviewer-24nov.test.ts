@@ -228,7 +228,7 @@ test('no gauge, tile or chart axis prints a clinical ascites grade from a volume
 });
 test('the suggestions Mohammad picked: PVT velocities by case, the embolization site, the Doppler velocities and the HVPG before and after in the words', () => {
   assert.match(at(DECK_PREHEPATIC, 'anticoag-lumen').line, /who has a normal liver, the portal flow velocity is \{pvVel\}/); assert.match(at(DECK_PREHEPATIC, 'pvt-anticoag-lumen').line, /who has cirrhosis.*\{pvVel\}/);
-  assert.deepEqual(at(ENCEPHALOPATHY, 'embolize').mark, { edges: ['C6'], label: 'Embolized splenorenal shunt', kind: 'treat' }); assert.equal(TILE.he!.n, 'Model HE index');
+  assert.deepEqual(at(ENCEPHALOPATHY, 'embolize').mark, { edges: ['C6'], label: 'Embolized splenorenal shunt', kind: 'treat' }); assert.equal(TILE.he!.n, 'HE risk (model)');
   assert.match(at(TIPS_DOPPLER, 'backup').line, /\{pvVel\}.*\{pvVel@mpv\}.*\{pvVel@before\}/);
   assert.match(at(TREATMENT, 'carv-sin').line, /\{hvpg@target\} to \{hvpg\}/);
 });
@@ -249,5 +249,5 @@ test('round 6 (fourth review): the tables compare each row with the state before
   const a = at(ALBUMIN, 'summary') as Slide & { of: { id: string; vs?: string; ref?: boolean }[] };
   assert.deepEqual(a.of.map((r) => r.vs ?? (r.ref ? 'ref' : null)), ['ref', 'ind', 'ind', 'ref', 'terli', 'terli-alb']);   // each scenario against its own start
   assert.match(at(HVPG, 'wedge').line as string, /triplicate.*time-compressed/);
-  assert.equal(COLS.he, 'Model HE index'); assert.equal(TILE.he!.t, 'Model HE index');
+  assert.equal(COLS.he, 'HE risk (model)'); assert.equal(TILE.he!.t, 'HE risk (model)');
 });

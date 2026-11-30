@@ -1,7 +1,7 @@
 /* ── Buttons & basic controls ───────────────────── */
 .ib {
   display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: var(--r-control);
-  background: transparent; color: var(--text-2); cursor: pointer; transition: scale var(--d-flip) var(--ease);
+  background: transparent; color: var(--text-2); cursor: pointer; transition: scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease), color var(--d-small) var(--ease);
 }
 @media (hover: hover) { .ib { --hv-bg: var(--surface-3); } .ib:hover::before { opacity: 1 } .ib:hover { color: var(--text); } }
 .ib:disabled { opacity: .35; cursor: default; background: transparent; }
@@ -11,7 +11,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 12px;
   border: 1px solid var(--border); background: var(--surface); border-radius: var(--r-control); cursor: pointer;
   font-weight: 500; font-size: var(--fs-14); white-space: nowrap; color: var(--text);
-  transition: scale var(--d-flip) var(--ease);
+  transition: scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease), border-color var(--d-small) var(--ease), color var(--d-small) var(--ease);
 }
 @media (hover: hover) { .btn { --hv-bg: var(--surface-2); --hv-bd: var(--border-strong); --hv-bw: 1px; } .btn:hover::before { opacity: 1 } }
 .btn :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); }
@@ -186,9 +186,9 @@
 .ac-info p { margin: 0; padding: 4px 0 2px; font-size: var(--fs-12); line-height: 1.4; color: var(--text-2); }
 .info-open > .ac-info { grid-template-rows: 1fr; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .ac-info { transition: none; } }
-.reset-btn { width: 18px; height: 18px; border: 0; background: transparent; padding: 0; cursor: pointer; color: var(--accent); display: none; place-items: center; border-radius: 4px; }
+.reset-btn { width: 18px; height: 18px; border: 0; background: transparent; padding: 0; cursor: pointer; color: var(--accent); display: grid; place-items: center; border-radius: 4px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
 .reset-btn :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .reset-btn .ic { -webkit-mask-image: url("../brand/icons/icons-s.png"); mask-image: url("../brand/icons/icons-s.png"); background-color: currentColor; }
-.ctl.changed .reset-btn { display: grid; }
+.ctl.changed .reset-btn { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
 /* (The info button's invisible ring reaches 14 px, over the left 10 px of Reset, so a tap on Reset's left half opened the explanation: Reset starts clear of the ring and has a ring of its own.) */
 @media (pointer: coarse) {
   .reset-btn { position: relative; z-index: 1; margin-left: 10px; }

@@ -53,5 +53,5 @@ html .treat-card.tr-card.has-plate { clip-path: none !important; }
 .treat-pane > .tp-cut { transition: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .treat-card.tr-card, .treat-card.tr-card > .tr-in, .treat-card.tr-card > .sheet-plate { transition-duration: 1ms !important; }   /* own pace: Reduce Motion's near-instant swap */
+  .treat-card.tr-card, .treat-card.tr-card > .tr-in, .treat-card.tr-card > .sheet-plate { transition-duration: var(--d-small) !important; }   /* Reduce Motion: the card still cross-fades (the guide, section 2), never a one-frame swap */
 }

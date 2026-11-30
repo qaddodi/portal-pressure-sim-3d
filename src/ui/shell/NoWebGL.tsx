@@ -5,7 +5,7 @@ import { NO_WEBGL } from './words.ts';
 export function NoWebGL() {
   return (
     <main className="sh-nogl" role="alert">
-      <div><h1>{NO_WEBGL.title}</h1><p>{NO_WEBGL.body}</p><a href={NO_WEBGL.href}>{NO_WEBGL.link}</a></div>
+      <div><h1>{NO_WEBGL.title}</h1><p>{NO_WEBGL.body}</p></div>
     </main>
   );
 }
