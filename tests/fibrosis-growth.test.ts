@@ -131,6 +131,7 @@ test('no repaint: easing the model from healthy to cirrhosis 100 % and fibrosis,
   const flat = new LobuleView(createShared()), l3 = new Lobule3D(flat, createShared());
   flat.snapModel(model()); flat.setVisible(true);
   l3.buildForTest('light');
+  while (!l3.primeCells());   // (V1's cells built in the priming, as Scene's idle slices do, so no frame below builds them and reads the fake clock more than a shown frame does)
   flat.update(1000); l3.update(true, 0, 1000, 1, true);
   let asked = 0;
   const a = l3 as unknown as { plates: unknown; grow: number[] };

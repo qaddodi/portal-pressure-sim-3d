@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
-import { deadAmount, deadEdge } from '../src/scene/lobule/dead-cells.ts';
+import { deadAmount, deadEdge } from '../src/scene/lobule/hepatocytes.ts';
 
 const net = buildLobule(7), cells = net.cells;
 const dk = (cu: number) => cells.map((k) => deadAmount(cu, k.q, Math.atan2(k.y, k.x)));

@@ -325,7 +325,7 @@ uniform sampler2D uSd;      // px to the nearest wall x4, that wall's congestion
 uniform sampler2D uIds;     // three nearest seeds a texel, 10 bits each; healthy rows 0-511, cirrhotic 512-1023
 uniform sampler2D uSeeds;   // the seed table (seedTable)
 uniform float uMixL;        // 0 the healthy layout, 1 the cirrhotic (crossfaded with the septa's maturity)
-uniform float uCu;          // congestion now: zone 3's cells die (dead-cells.ts)
+uniform float uCu;          // congestion now: zone 3's cells die (deadAmount, below)
 uniform vec3 uCv;          // the central vein now: its centre and its live wall radius (px), which widens in outflow block
 uniform vec2 uSwell;        // the sinusoids' widening now (view.ts sinSwell: whole, share), the cells pushed back with it
 uniform float uOpacity;
@@ -387,7 +387,7 @@ float hexFrac(vec2 p) {
   for (int k = 0; k < 6; k++) { float a = 0.5235988 + float(k) * 1.0471976; m = max(m, (l.x * cos(a) + l.y * sin(a)) / 0.8660254); }
   return m;
 }
-// dead-cells.ts deadAmount: zone 3's cells in congestion, a continuous amount from the vein
+// deadAmount (below, in TypeScript): zone 3's cells in congestion, a continuous amount from the vein
 float deadAmount(float cu, float q, float th) {
   float e = 0.34 + 0.03 * sin(3.0 * th + 1.1) + 0.02 * sin(5.0 * th + 0.4);
   return min(1.0, 1.25 * cu) * smoothstep(0.08, 0.16, cu) * (1.0 - smoothstep(e - 0.26, e + 0.06, q));
@@ -525,4 +525,24 @@ export class CellPlate {
     this.mesh.geometry.dispose(); this.mat.dispose();
     for (const k of ['uSd', 'uIds', 'uSeeds']) (this.mat.uniforms[k]!.value as DataTexture).dispose();
   }
+}
+
+// ---- the dead cells (was dead-cells.ts, merged here with the hepatocytes it kills; the tiles and CELLS_FS both use it) ----
+// Zone 3's dead hepatocytes in congestion (SOS, Budd-Chiari, heart failure), as a CONTINUOUS amount, never a coin toss per cell (Mohammad, 23 Nov 2026, the SOS slide: the ghost tiles mottled zone 3).
+// Root cause: 2D's rule (lobule-paint.js) is dead = q < 0.4 && cu > 0.12 && drop < cu x (1.25 - 1.6 q), with `drop` an independent random number per cell, so at SOS (cu 0.73) 73 % of the cells
+// at q 0.1-0.2 were
+// ghosts (a different colour, 70 % of the size, no nucleus, alpha 0.6) and the rest were live, side by side: salt and pepper with a hard edge at q 0.4 (37 % of neighbouring zone-3 pairs were
+// one dead beside one live).
+// Confluent perivenular necrosis is graded from the vein, so the amount is a smooth function of q (the distance from the vein) and cu, with an organic edge (a few lobes round the vein). Fill,
+// alpha, size and nucleus
+// all interpolate by it; the vertex count never changes, so the tiles' existing tween eases every change.
+const smooth = (e0: number, e1: number, x: number): number => { const t = clamp((x - e0) / (e1 - e0)); return t * t * (3 - 2 * t); };
+
+/** The necrosis front's radius round the vein, in q, at angle theta: 0.34 with two soft lobes (seeded, never random, so it never flickers). */
+export const deadEdge = (theta: number): number => 0.34 + 0.03 * Math.sin(3 * theta + 1.1) + 0.02 * Math.sin(5 * theta + 0.4);
+/** How dead a cell is, 0 (live) to 1 (a ghost): cu the congestion (0..1), q the cell's place from the vein (0) to the portal tract (1), theta its angle round the vein. 0 with no congestion, 0
+ *  from q 0.45 out. */
+export function deadAmount(cu: number, q: number, theta: number): number {
+  const e = deadEdge(theta);
+  return Math.min(1, 1.25 * cu) * smooth(0.08, 0.16, cu) * (1 - smooth(e - 0.26, e + 0.06, q));
 }

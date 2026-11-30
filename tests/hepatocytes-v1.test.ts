@@ -75,12 +75,12 @@ test('the build is stepped (no one step lays the whole field), and the seed tabl
 test('today\'s tiles are one constant away: HEPATOCYTE_LOOK = \'tiles\' builds no cell plate and leaves the tiles shown', () => {
   assert.equal(HEPATOCYTE_LOOK, 'granular-zones');
   const src = readFileSync(new URL('../src/scene/micro3d/lobule3d.ts', import.meta.url), 'utf8');
-  assert.match(src, /if \(this\.disposed \|\| m\.HEPATOCYTE_LOOK !== 'granular-zones'\) return;\n\s+\/\/[^\n]*\n\s+const h = new m\.CellPlate\(/, 'the plate is made only with the switch on');
-  assert.match(src, /if \(!h\) return this\.hepState === 1;/, 'no plate, nothing stepped');
+  assert.match(src, /this\.hep = HEPATOCYTE_LOOK === 'granular-zones' \? new CellPlate\(/, 'the plate is made only with the switch on');
+  assert.match(src, /if \(!h\) return false;/, 'no plate, nothing stepped');
   assert.match(src, /if \(h\.opacity >= 1\) \{ this\.cells\.group\.visible = false; this\.nuclei\.group\.visible = false; \}/, 'the tiles hide only under a whole plate');
 });
 
-test('in the lobule: the plate loads on first use, builds in steps, fades in, then the tiles hide under it', async () => {
+test('in the lobule: the idle priming builds the plate with the tiles, so the first shown frame is V1 whole and the tiles never show', async () => {
   const { createShared } = await import('../src/scene/materials/cel.ts');
   const { LobuleView } = await import('../src/scene/lobule/view.ts');
   const { Lobule3D } = await import('../src/scene/micro3d/lobule3d.ts');
@@ -90,14 +90,15 @@ test('in the lobule: the plate loads on first use, builds in steps, fades in, th
   } as never;
   const flat = new LobuleView(createShared()), l3 = new Lobule3D(flat, createShared());
   flat.snapModel(m); flat.setVisible(true);
-  l3.buildForTest('light');
-  let t = 1000;
-  flat.update(t); l3.update(true, 0, t, 1, false);
-  for (let i = 0; i < 20 && !l3.hep; i++) await new Promise((r) => setImmediate(r));
-  assert.ok(l3.hep, 'the module loaded and the plate was made');
+  assert.ok(l3.hep && l3.group.children.includes(l3.hep.mesh), 'the plate is made with the lobule');
+  let steps = 0;
+  while (!l3.primeCells()) steps++;
+  assert.ok(steps > 20 && l3.hep!.ready, `built in ${steps} idle steps`);
+  // (Scene's priming: the first frame, forced, hidden; then the first frame shown)
+  flat.update(1000); l3.update(true, 0, 1000, 1, true);
+  flat.update(1016); l3.update(true, 0, 1016, 1, false);
   const tiles = l3.partsForTest.find((p) => p.toonMesh.name === 'lobule3d/hepatocytes')!;
-  for (let i = 0; i < 3000 && l3.hep!.opacity < 1; i++) { t += 16; flat.update(t); l3.update(true, 0, t, 1, false); }
-  assert.ok(l3.hep!.ready && l3.hep!.opacity >= 1, 'built and whole');
-  assert.equal(tiles.group.visible, false, 'the tiles are hidden under it');
-  assert.ok(l3.hep!.mesh.visible && l3.group.children.includes(l3.hep!.mesh), 'the plate is in the lobule and shown');
+  assert.equal(l3.hep!.opacity, 1, 'V1 whole on the first shown frame, no fade over the tiles');
+  assert.equal(tiles.group.visible, false, 'the tiles are hidden from the first frame');
+  assert.ok(l3.hep!.mesh.visible);
 });

@@ -17,7 +17,7 @@ The app draws it with one plate under the marks: `src/scene/lobule/hepatocytes.t
 - Zone 3 (by the central vein) deeper and warmer with a little golden lipofuscin; zone 1 (by the portal tract) paler. Fine granular cytoplasm, a gentle dome lit from the upper left.
 - One round speckled nucleus with an off-centre nucleolus; about a fifth of the cells binucleate (a third in cirrhosis); slivers at a clip show none.
 - Thin membranes in a deeper tone of the cell's own colour, not black ink.
-- Congestion: zone 3's cells die continuously from the vein (dead-cells.ts), shrinking off the sinusoid and fading to a grey ghost without a nucleus.
+- Congestion: zone 3's cells die continuously from the vein (`deadAmount` in hepatocytes.ts), shrinking off the sinusoid and fading to a grey ghost without a nucleus.
 - Collagen is unchanged (fibrosis.md): the marks plate's ropes lie over the cells.
 
 ## Revert
