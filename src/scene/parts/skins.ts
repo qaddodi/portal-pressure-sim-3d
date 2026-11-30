@@ -31,7 +31,7 @@ import { COURSES } from '../circuit/course.ts';
 import { mapDepthOf } from '../circuit/map-depth.ts';
 import { shadowEndsOf } from '../vessels/shadow.ts';
 import { slicesFor, attachRuns } from '../circuit/geometry.ts';
-import { sewOnMap, mapHostsOf } from '../circuit/map-sewn.ts';
+import { sewOnMap, mapHostsOf, mapGuestsOf } from '../circuit/map-sewn.ts';
 import { GLOW_LAYER } from '../glow.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
@@ -178,7 +178,7 @@ export const skinsPart = scenePart<CelScene>()({
     if (circ) this.circuit.attach({ id: def.id, setCourseLen: (lenC, t) => o.setCourseLen(lenC, t), circRow: o.toon.uniforms.circRow as { value: number } });
     else this.fans.set(o, def.id);   // a fan of tributaries has no map course: it never morphs, and the Circuit's shader fades it as 2D does (clamp(1 - 2 * T0))
     // (the map's own pairs and their taper, circuit/mates.ts: whatever the joins switch or a skin says)
-    { const mh = mapHostsOf(def); o.setMapHosts(mh[0], mh[1]); }
+    { const mh = mapHostsOf(def); o.setMapHosts(mh[0], mh[1]); o.setMapGuests(mapGuestsOf(def)); }
     {
       const cm = CIRCUIT_MATES.get(def.id);
       if (cm) o.setCircuitMates(mateUniform(cm[0]), mateUniform(cm[1]), [cm[0]?.ease ?? 0, cm[1]?.ease ?? 0], skinnedEaseCap(def.id, cm, [false, false], SKIN_CUT_C_NONE));

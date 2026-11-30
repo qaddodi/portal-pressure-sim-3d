@@ -190,9 +190,10 @@ uniform vec2 skinHole2; // a vessel has at most two
 uniform vec2 skinWeldC;  // the same weld on the Circuit's MAP cut (circuit/skins.ts): per end, 1 the cut is whole (the map's skin has taken it), less and a growing arm's cut end is drawn at the pixels the skin does not draw
 uniform vec3 skinWeld;  // how much of the tube's CUT end the skin has taken over, per end (x the start's, y the end's, z a hole's): 1 the cut is whole (every skinned end but a growing one's), less and the cut part is still drawn at the pixels the skin does not draw (the same screen pattern: a pixel is the skin's where the pattern is under this), so a growing arm's flared end goes as its welded skin comes in
 uniform float nbrMap;   // 1 on a map-only tube: the union's rule holds on the map for it (nbr is its host's there)
+uniform float nbrGuestOn;
 uniform vec2 nbrHostOn;   // a sunk end of the network's own vessel has its host on the MAP (vertex stage: circuit/map-sewn.ts): the union holds there at rest
 // how far the union's rule holds at this circT: whole on the map for a map-only tube, at rest on the map for a sunk end's host, and only off the map for a body fork
-#define NBR_FAC mix(1.0 - circT, 1.0, max(nbrMap, step(0.5, nbrHostOn.x + nbrHostOn.y) * smoothstep(0.9, 1.0, circT)))
+#define NBR_FAC mix(1.0 - circT, 1.0, max(nbrMap, step(0.5, nbrHostOn.x + nbrHostOn.y + nbrGuestOn) * smoothstep(0.9, 1.0, circT)))
 uniform float nbrOn;   // 1 on the two tubes of a fork: the outline is the union's (neighbour.ts), so the buried end does not hold the ink back
 uniform sampler2D streamTex;
 uniform sampler2D chainTex;

@@ -79,7 +79,7 @@ export function sewOnMap(id: string, g: BufferGeometry, runs: readonly TubeRun[]
  * the shader reads its width as it draws it now). The union is a disc of that vessel's radius round the point: it covers the lumen of every piece that meets at the node (a confluence has up to
  * three), and a sunk end never reaches farther than one radius in.
  */
-export interface MapHost { x: number; y: number; mate: { index: number; baseD: number; widthKind: number } }
+export interface MapHost { x: number; y: number; id: string; mate: { index: number; baseD: number; widthKind: number } }
 
 /** The hosts of a vessel's two sewn ends (null where an end is welded, meets no permanent vessel, or the vessel has no map course). */
 export function mapHostsOf(def: NetVessel): readonly [MapHost | null, MapHost | null] {
@@ -92,7 +92,29 @@ export function mapHostsOf(def: NetVessel): readonly [MapHost | null, MapHost | 
     for (const h of at.get(e ? def.to : def.from) ?? []) if (h.v.id !== def.id && COURSES.has(h.v.id) && (!best || circuitRadius(h.v) > circuitRadius(best))) best = h.v;
     if (!best) return null;
     const p = c.curveC.getPointAt(e);
-    return { x: p.x, y: p.y, mate: { index: indexOf(best.lensId), baseD: best.baseD, widthKind: best.widthKind } };
+    return { x: p.x, y: p.y, id: best.id, mate: { index: indexOf(best.lensId), baseD: best.baseD, widthKind: best.widthKind } };
   };
   return [one(0), one(1)];
+}
+
+/** A sewn end that lands in this vessel, seen from the host: its node point, a second point one step up its own course (the way it leaves), and its own width rule. */
+export interface MapGuest { x: number; y: number; x2: number; y2: number; mate: { index: number; baseD: number; widthKind: number } }
+
+/** Most guests one host holds at a time (the shader's arrays). */
+export const MAP_GUESTS = 3;
+
+/** The vessels whose sunk ends land in this one on the map: the host's own ink is held back inside each one's mouth (shaders.ts hostGuest). */
+export function mapGuestsOf(def: NetVessel): readonly MapGuest[] {
+  const out: MapGuest[] = [];
+  for (const g of NETWORK) {
+    if (g.id === def.id || !COURSES.has(g.id)) continue;
+    const hs = mapHostsOf(g), c = COURSES.get(g.id)!;
+    for (const e of [0, 1] as const) {
+      const h = hs[e];
+      if (!h || h.id !== def.id) continue;
+      const t = c.curveC.getTangentAt(e), sg = e === 0 ? 1 : -1;
+      out.push({ x: h.x, y: h.y, x2: h.x + sg * t.x * 0.01, y2: h.y + sg * t.y * 0.01, mate: { index: indexOf(g.lensId), baseD: g.baseD, widthKind: g.widthKind } });
+    }
+  }
+  return out.slice(0, MAP_GUESTS);
 }

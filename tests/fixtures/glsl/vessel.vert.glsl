@@ -35,7 +35,9 @@ uniform vec2 mateCut;
 uniform vec2 mateK;   // how far each mate counts (1: always, the tube beside it is there; a mate that is drawn on and off, the ascending lumbar vein into the azygos's start, counts as far as it is drawn)
 uniform vec2 nbrHostOn;   // a sunk end's host on the MAP (circuit/map-sewn.ts), the start's then the end's: 1 where this vessel has one
 uniform vec2 nbrHostP[2];   // its node point, the map's own frame
-uniform vec3 nbrHostM[2];   // its data index, built diameter and width kind: its width is read as drawn now
+uniform vec3 nbrHostM[2];
+uniform vec4 hostGP[3];   // the sunk ends that land in THIS vessel on the map: node point and a second point up their course
+uniform vec3 hostGM[3];   // their own width rule (index -1: none)   // its data index, built diameter and width kind: its width is read as drawn now
 uniform float nbrMap;   // 1 on a map-only tube (circuit/tubes.ts: a liver branch): its nbr is the host it lies in on the MAP, so the union rule holds there too; 0 on every vessel of the figure (their map joins are skins)
 uniform vec4 nbrW0;   // a map-only tube's two tubes' width rules (the circW of the lane or branch each lies in): nbr.x is its distance from the first axis, nbr.y from the second (1000: none)
 uniform vec4 nbrW1;
@@ -356,6 +358,17 @@ void main() {
       hn = vec3(length(p.xy - circTurnPt(vec3(nbrHostP[he], 0.0)).xy), rh, -1000.0);
     }
     vNbr = hn;
+  }
+  // THE HOST'S SIDE: where a sunk end lands in this vessel, its ink is held back inside the mouth too (the guest's tube from the node outward)
+  if (circT > 0.9 && vNbr.y <= 0.0) {
+    for (int gi = 0; gi < 3; gi++) {
+      if (hostGM[gi].x < 0.0) continue;
+      vec2 g0 = circTurnPt(vec3(hostGP[gi].xy, 0.0)).xy, g1 = circTurnPt(vec3(hostGP[gi].zw, 0.0)).xy;
+      vec2 gd = normalize(g1 - g0), gq = p.xy - g0;
+      float rg = 0.5 * max(circMateWidth(hostGM[gi]), circMateMin(hostGM[gi]) * circPerPx) * CIRC_MAPK;
+      float lat = abs(gq.x * gd.y - gq.y * gd.x), al = dot(gq, gd);
+      if (rg - lat > vNbr.y - abs(vNbr.x) || vNbr.y <= 0.0) vNbr = vec3(lat, rg, -al);
+    }
   }
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vN = normalize(normalMatrix * aNor);
