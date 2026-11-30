@@ -17,7 +17,7 @@ import { clock } from '../../../clock/frame.ts';
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const NOTE = `Solid: the stent in this patient, each point settled. Dashed: the same shunt on a bench (the stent with its tract into the veins), with a fixed ${BENCH_DP} mmHg from its portal end to its hepatic end and no circulation to answer. The lines are worked out for the patient as they stand when this view opens, and again when the patient, the stent or the day changes; the dashed line stands at the stent as it is now, and moves as you edit it.`;
 
-export function CurvesView({ which, h: h0 }: { which: StentId; h: number }) {
+export function CurvesView({ which, h: h0, out }: { which: StentId; h: number; out?: boolean }) {
   // the chart takes the height the 2D stylesheet leaves it (.ir-chart: what is left of the card, 150 px at least), read by an observer
   const box = useCv(h0), h = box.h;
   const [sweep, setSweep] = useState<string>('diameter');
@@ -62,7 +62,7 @@ export function CurvesView({ which, h: h0 }: { which: StentId; h: number }) {
     [slide, pid, sweep, which, Math.round((st?.flow ?? 0) * 1000), Math.round((st?.bench ?? 0) * 1000)]);
   const state = drawn && running === 0 ? 'ready' : drawn ? 'working' : st ? 'working' : 'idle';
   return (
-    <div className="ir-curves ir-fade" data-sub-view="curves" data-flat={matters ? '' : '1'} data-state={state}>
+    <div className={out ? 'ir-curves ir-fade ir-out' : 'ir-curves ir-fade'} inert={out || undefined} data-sub-view="curves" data-flat={matters ? '' : '1'} data-state={state}>
       <div className="pressure-switch ir-sweep" role="group" aria-label="Setting to vary">
         {(SWEEPS as string[]).map((s) => <button key={s} type="button" className="ps-btn" data-sweep={s} aria-pressed={s === sweep} onClick={() => setSweep(s)}>{(LABEL as Record<string, string>)[s]}</button>)}
       </div>

@@ -3,4 +3,9 @@
    fades up where the other was (2D ir-tips.js setSub does it with the Web Animations API; opacity only, and Reduce Motion takes it off as 2D's fadeIn does). */
 .ir-fade { animation: ir-fade var(--d-small) var(--ease-arrive) both; }
 @keyframes ir-fade { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .ir-fade { animation: none; } }
+/* The sub-view going out (TipsView): out of the flow where it stood (top is written), fading to nothing while the new one fades up, so the swap is a cross-fade and the card keeps its size. */
+.ir-tips { position: relative; }
+.ir-tips[data-swap] { overflow-y: hidden; }
+.ir-out { position: absolute; left: 0; right: 0; pointer-events: none; animation: ir-fade-out var(--d-small) var(--ease) both; }
+@keyframes ir-fade-out { from { opacity: 1; } to { opacity: 0; } }
+/* (Reduce Motion keeps the cross-fade: opacity only, never a snap.) */

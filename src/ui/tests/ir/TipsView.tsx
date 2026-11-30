@@ -1,7 +1,7 @@
 // The TIPS view of Tests > IR (2D ir-tips.js, 17 Nov 2026, the approved mock tips-cards-elegant.html): its title (the stent, its state, Pressure | Velocity, and a menu for Tube vs patient and Compare), one
 // line of numbers (no tiles), the stent drawn to scale with its chart under it on the same x (tips-figure.ts, a frame on the shared chart GL), and the three rows that edit it (the stent editor, whose
 // tray unrolls under the tiles, under the chart). Tube vs patient is CurvesView, Compare is CompareView. The words, the numbers and the rules are the 2D file's own (copied/tips-parts.copied.js).
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { latest, shownParams, useEngine } from '../../../engine/index.ts';
 import { useParamsTick } from '../../action/params.ts';
 import { StentEditor } from '../../action/stent/StentPanel.tsx';
@@ -17,6 +17,8 @@ import { stentsNow, useIr, type IrLens, type IrSub, type StentId } from './store
 import { MEASURE_TABS } from '../../../scene/lenses/measure.ts';
 import { useMeasureLens } from '../../charts/useMeasureLens.ts';
 import { useState } from 'react';
+import { clock } from '../../../clock/frame.ts';
+import { readPlace } from '../../layout-snap.ts';
 import { useOutsidePress } from '../../surface/outside.ts';
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -60,8 +62,20 @@ export function TipsView({ h }: { h: number }) {
   useEffect(() => { if (open) (menu.current?.querySelector(`[data-sub="${sub}"]`) as HTMLElement | null)?.focus({ preventScroll: true }); }, [open, sub]);
   // the menu and the lens are shut with the view they belong to
   useEffect(() => { if (sub !== 'inside') setOpen(false); }, [sub]);
+  // The sub-views cross-fade (Tests > IR, rule 12: nothing pops): the one going out stays mounted, takes no room (out of the flow, at the spot it stood) and fades to 0 over --d-small while the
+  // one coming in fades up; then it goes. The card's size is the live view's alone, so it never changes on screen.
+  const root = useRef<HTMLDivElement>(null);
+  const [gone, setGone] = useState<IrSub | null>(null), was = useRef<IrSub>(sub);
+  if (was.current !== sub) { const p = was.current; was.current = sub; setGone(p); }
+  useEffect(() => { if (!gone) return; const t = clock.after(() => setGone(null), 260, 'ir-sub-swap'); return () => clock.cancel(t); }, [gone, sub]);
+  useLayoutEffect(() => {
+    const r = root.current; if (!r || !gone) return;
+    const live = r.querySelector<HTMLElement>('[data-sub-view]:not(.ir-out)'), out = r.querySelector<HTMLElement>('.ir-out');
+    if (live && out) out.style.top = `${readPlace(live).top}px`;
+  }, [gone, sub]);
+  const shown = (k: IrSub) => sub === k || gone === k, out = (k: IrSub) => gone === k && sub !== k;
   return (
-    <div className="ir-tips" data-pane-view="tips" data-sub={sub}>
+    <div className="ir-tips" data-pane-view="tips" data-sub={sub} data-swap={gone ? '' : undefined} ref={root}>
       <div className="ir-top">
         <div className="ir-chips" role="group" aria-label="Stent" data-n={ids.length}>
           {(ids.length ? ids : ['TIPS' as StentId]).map((id) => <button key={id} type="button" className="ir-chip" data-id={id} aria-pressed={id === at} onClick={() => pick(id)}>{id}</button>)}
@@ -79,8 +93,8 @@ export function TipsView({ h }: { h: number }) {
           ))}
         </div>
       </div>
-      {sub === 'inside' && (
-        <div className="ir-inside ir-fade" data-sub-view="inside">
+      {shown('inside') && (
+        <div className={out('inside') ? 'ir-inside ir-fade ir-out' : 'ir-inside ir-fade'} data-sub-view="inside" inert={out('inside') || undefined}>
           <div className="ir-keys">
             {(KEYS as { id: string; k: string; u: string; d: number; title: string; v(m: unknown, st: unknown): number | null }[]).map((t) => {
               const raw = m && (st || t.id === 'ppg') ? t.v(m, st) : null, v = raw == null || !Number.isFinite(raw) ? null : raw;
@@ -93,8 +107,8 @@ export function TipsView({ h }: { h: number }) {
           </div>
         </div>
       )}
-      {sub === 'curves' && <CurvesView which={at} h={h} />}
-      {sub === 'compare' && <CompareView which={at} />}
+      {shown('curves') && <CurvesView which={at} h={h} out={out('curves')} />}
+      {shown('compare') && <CompareView which={at} out={out('compare')} />}
     </div>
   );
 }

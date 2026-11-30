@@ -365,9 +365,7 @@
 .stent-editor .se-sum-ic { flex: none; width: 14px; height: 14px; color: var(--text-3); }   /* (a child rule: the rows going out are in the leaving view's ghost, leave-fade.js, which stays) */
 .stent-editor[data-fold="true"] > .se-summary { display: flex; animation: crossfade var(--d-small) var(--ease); }   /* (the line going out fades in the ghost where it stood, leave-fade.js) */   /* (a leaving view's ghost: it stands where the view stood and takes no room, leave-fade.js) */
 .ir-inside { flex: none; display: flex; flex-direction: column; gap: 8px; }
-.ir-tips:is([data-sub="compare"], [data-sub="curves"]) > .ir-inside { display: none; }   /* (one sub-view at a time; the one that comes in fades up, ir-tips.js setSub) */
-.ir-tips:not([data-sub="compare"]) > .ir-compare { display: none; }
-.ir-tips:not([data-sub="curves"]) > .ir-curves { display: none; }
+/* (one sub-view at a time: TipsView mounts only the live one and, for a moment, the one going out, which cross-fades with it (ir.css .ir-out); no display swap) */
 .ir-compare, .ir-curves { display: flex; flex-direction: column; gap: 8px; }
 .ir-curves { flex: 1 1 0; min-height: 0; }
 /* The curves (ir-curves.js): the deck's own chart, given a height here (its deck sizes come from the slide card); the note about a stent with no narrowing fades, never pops. */
