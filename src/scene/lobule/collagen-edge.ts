@@ -1,7 +1,6 @@
 // The numbers the collagen's growth shares between the arrival times (collagen-tau.ts), the plate shader and the tests. Plan 49b (Mohammad, 23 Nov 2026: "this looks 3D", "the fibrosis should look like ropes, not like a big blob", "it has to maintain the cel shadedness"):
 // the septa and the tracts are painted as CORDS (collagen-cords.ts), flat fill, one flat shade band, a thin deeper edge line, so the analytic edge, fade and rope relief that Plans 47 to 49 computed for a filled band are gone; what is left is where a band's arrival time reaches and how a tract's disc grows.
 // Pure numbers, no three: the arrival times (node) and the shader read the same ones.
-import { glslNum as F } from '../cel-glsl.ts';
 import { GROW_H, TAU_LO, TAU_MAX, TAU_SPAN } from './growth.ts';
 
 /** The plate's side in pixels and its half side in lobule radii (plate.ts PLATE_PX and PLATE_BOX: tests/collagen-cords.test.ts holds them equal; not imported here so the arrival times stay free of three). */
@@ -31,13 +30,3 @@ export const tractRadiusPx = (p: number): number => TRACT_FRONT_K * tractFrontPx
 export const tractSoftPx = (p: number): number => TRACT_SOFT * tractRadiusPx(p);
 /** The tract's signed edge distance (plate px, + inside) of a pixel r plate px from the tract's centre. */
 export const tractEdge = (p: number, r: number): number => tractRadiusPx(p) - r;
-
-/** GLSL twin of the numbers the plate shader reads. */
-export const COLL_EDGE_GLSL = /* glsl */ `
-const float TRACT_RT_PX = ${F(TRACT_RT_PX)};
-const float TRACT_FRONT_K = ${F(TRACT_FRONT_K)};
-const float TRACT_SOFT = ${F(TRACT_SOFT)};
-const float TRACT_TAU_LO = ${F(TAU_LO)};
-const float TRACT_TAU_K = ${F(TAU_MAX / TAU_SPAN)};
-const float TRACT_RAMP_H = ${F(GROW_H)};
-`;

@@ -7,9 +7,8 @@ import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { PLATE_BOX, PLATE_S, plateShape } from '../src/scene/lobule/plate.ts';
 import { collagenInput, paintCollagenWorld, septaBands } from '../src/scene/lobule/collagen-paint.ts';
 import { collagenTau } from '../src/scene/lobule/collagen-tau.ts';
-import { tractReveal } from './helpers/tract-front.ts';
 import { tractFrontPx } from '../src/scene/lobule/collagen-edge.ts';
-import { TRACT_AREA, front, growGoal, growthForArea, septaStrength } from '../src/scene/lobule/growth.ts';
+import { TRACT_AREA, VEIN_AREA, front, growGoal, growthForArea, septaStrength } from '../src/scene/lobule/growth.ts';
 import { cirrhosisStages } from '../src/scene/lobule/model.ts';
 import { cvGeom } from '../src/scene/lobule/cv-band.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
@@ -20,15 +19,16 @@ const net = buildLobule(), shape = { ...plateShape(net), cells: [] };
 const look = 'light' as never, L = lookColours(look);
 useTokens((n: string, a?: number | string) => L.tk(n, a));
 const N = 512, B = PLATE_BOX * PLATE_S, sc = N / (2 * B), cv = DISC_R.cv;
-const tau = collagenTau(shape, cv * PLATE_S, N, B), tractAt = tractReveal(N, B);   // (the tracts' reveal is analytic about the hexagon's corners, Plan 47; the vein is not in this layer: its reveal here is 0)
+const tau = collagenTau(shape, cv * PLATE_S, N, B);   // (R the septa's times, G the tracts', B the vein's)
 const layerT = (() => { const r = rasterCtx(N); paintCollagenWorld(r.ctx, N, sc, -B, -B, collagenInput(shape, cv, look), 'tracts'); return r; })();
 const layer = (() => { const r = rasterCtx(N); paintCollagenWorld(r.ctx, N, sc, -B, -B, collagenInput(shape, cv, look), 'septa'); return r; })();   // (the septa's own plate)
 
-/** The vein's reveal at pixel i at its channel's growth p (plate.ts veinFront: from the lumen's edge to the collar's, soft at both ends). */
+/** The vein's reveal at pixel i at its channel's growth p (plate.ts: its strands' own arrival times, inside the live lumen's edge). */
 const veinAt = (i: number, p: number): number => {
   const gm = cvGeom(cv, net.rcv0, p), rv = Math.hypot(((i % N) + 0.5) - N / 2, (Math.floor(i / N) + 0.5) - N / 2) / (N / (2 * PLATE_BOX)), sm = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  return sm(gm.rL - 0.012, gm.rL + 0.012, rv) * (1 - sm(gm.rw + 0.75 * (gm.rC - gm.rw), gm.rC, rv)) * gm.k;
+  return front(tau[4 * i + 2]!, p) * sm(gm.rL - 0.012, gm.rL + 0.012, rv) * gm.k;
 };
+const tractAt = (i: number, p: number): number => front(tau[4 * i + 1]!, p);
 /** The visible collagen's alpha-weighted area by the last-painted channel that shows it (septa, tracts, vein), at the goals of a state. */
 function shares(s: { septU: number; fibPre: number; fibPost: number }) {
   const g = growGoal(s), area = [0, 0, 0];
@@ -56,7 +56,7 @@ test('Compensated cirrhosis (0.4): the septa are at least 45 %', () => {
 });
 
 test('with no cirrhosis the tracts and the vein are untouched (schisto pipestem, SOS ring)', () => {
-  assert.deepEqual(growGoal({ septU: 0, fibPre: 1, fibPost: 0.6 }), [0, 1, 0.6 ** 1.1]);
+  assert.deepEqual(growGoal({ septU: 0, fibPre: 1, fibPost: 0.6 }), [0, 1, growthForArea(VEIN_AREA, 0.6 ** 1.1)]);
   assert.deepEqual(growGoal({ septU: 0, fibPre: 0.5, fibPost: 1 }), [0, growthForArea(TRACT_AREA, 0.5), 1]);
 });
 
