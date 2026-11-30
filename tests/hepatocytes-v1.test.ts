@@ -129,3 +129,6 @@ test('dark cytoplasm is his pick A (zone 3 L 0.40, zone 1 L 0.47); the light loo
   assert.ok(Math.abs(Lk(d.z3) - 0.4) < 0.01 && Math.abs(Lk(d.z1) - 0.47) < 0.01, `${Lk(d.z3)} ${Lk(d.z1)}`);
   assert.ok(Math.abs(Lk(l.z1) - 0.867) < 0.01 && Math.abs(Lk(l.z3) - 0.787) < 0.01);
 });
+test('the space of Disse stays hair-thin: no strip along a vessel (30 Nov, GAP was 3.9 and opened dark strips and wedges)', () => {
+  assert.ok(GAP <= 1.5, String(GAP));
+});
