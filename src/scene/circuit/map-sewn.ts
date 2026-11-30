@@ -67,6 +67,7 @@ export function foldStrandsOnMap(id: string, g: BufferGeometry, runs: readonly T
 export function sewOnMap(id: string, g: BufferGeometry, runs: readonly TubeRun[]): void {
   const def = NETWORK_BY_ID.get(id), course = COURSES.get(id), rkc = g.getAttribute('rkc');
   foldStrandsOnMap(id, g, runs);
+  if (def && rkc) roundElbowCaps(def, g, runs);
   const s = def && course && rkc ? sewnEnds(def) : null;
   if (!s || !course || !rkc) return;
   for (const run of runs) {
@@ -172,4 +173,26 @@ export function mapCapsulesOf(def: NetVessel): readonly [readonly MapGuest[], re
     return c ? [c.g] : [];
   };
   return [one(0), one(1)];
+}
+
+/**
+ * A ROUND OUTER CORNER at every elbow (Mohammad, 30 Nov, "Round"; docs/approved/circuit-joins.md): where two vessels that carry on into one another turn more than ELBOW_DEG at their node, each end keeps its round cap
+ * on the map (the cap of a carried-on end is drawn at the tube's own radius there), so the outer wedge of the bend is the arc of a disc of the tube's radius, not a sharp mitre. A skin's own arm is the join where a skin welds it,
+ * and a sunk end closes inside its host: neither is touched. The cap's ink inside the mate is held back by the elbow's capsule (mapCapsulesOf).
+ */
+export function roundElbowCaps(def: NetVessel, g: BufferGeometry, runs: readonly TubeRun[]): void {
+  const rkc = g.getAttribute('rkc');
+  if (!rkc || !COURSES.has(def.id)) return;
+  const w = weldedEnds(), sewn = sewnEnds(def);
+  let changed = false;
+  for (const e of [0, 1] as const) {
+    const mid = mateIdOf(def.id, e), m = mid ? NETWORK_BY_ID.get(mid) : undefined;
+    if (!m || w.has(`${def.id}:${e}`) || sewn?.ends[e] || elbowOf(def, e, m) <= ELBOW_DEG) continue;
+    for (const run of runs) {
+      const W = run.radial + 1, share = rkc.getX(run.tubeStart + (e ? run.tubular * W : 0));
+      if (!(share > 0)) continue;
+      for (let q = 0; q < run.capCount; q++) { rkc.setX(run.capStart + e * run.capCount + q, share); changed = true; }
+    }
+  }
+  if (changed) rkc.needsUpdate = true;
 }

@@ -79,3 +79,24 @@ test('every collateral and shunt end that lands in a vessel stands in front of i
   assert.ok(ends >= 20 && lifted >= 2, `${ends} ends, ${lifted} lifted`);
   assert.ok(mouthDepthOf('C4').some((z) => z > 0) || mouthDepthOf('C4').every((z) => z < 0));
 });
+
+test('every elbow keeps a round cap at each unwelded end (the outer corner is an arc of the tube\'s own radius), and no other end of any vessel gains or loses a cap', async () => {
+  const { roundElbowCaps } = await import('../src/scene/circuit/map-sewn.ts');
+  let round = 0, other = 0;
+  for (const v of NETWORK) {
+    if (!COURSES.has(v.id) || !v.plan) continue;
+    const b = buildTubes(coursesOf(v, REST), bodyTubularOf(v, 0), v.radius), rkc = b.geometry.getAttribute('rkc');
+    const before = Array.from({ length: rkc.count }, (_, i) => rkc.getX(i));
+    roundElbowCaps(v, b.geometry, b.runs);
+    const m = CIRCUIT_MATES.get(v.id), s = sewnEnds(v), run = b.runs[0]!;
+    for (const e of [0, 1] as const) {
+      const at = run.capStart + e * run.capCount, mate = m?.[e] ? NETWORK_BY_ID.get(m[e]!.id) : undefined;
+      const isElbow = !!mate && !weldedEnds().has(`${v.id}:${e}`) && !s?.ends[e] && elbowOf(v, e, mate) > ELBOW_DEG;
+      if (isElbow) {
+        const tube = rkc.getX(run.tubeStart + (e ? run.tubular * (run.radial + 1) : 0));
+        if (tube > 0) { assert.equal(rkc.getX(at), tube, `${v.id} end ${e}: the cap is the tube's own radius`); round++; }
+      } else { assert.equal(rkc.getX(at), before[at], `${v.id} end ${e}: not an elbow, its cap is as it was`); other++; }
+    }
+  }
+  assert.ok(round >= 3 && other >= 20, `${round} round, ${other} untouched`);
+});
