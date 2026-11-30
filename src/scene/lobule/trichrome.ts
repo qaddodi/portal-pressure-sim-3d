@@ -26,7 +26,8 @@ export const TRI_COVER: readonly [number, number] = [0.03, 0.3];
 export const TRI_NUC_MIX = 0.08;
 /** The cell outline's lightness offset (OKLab) in the stain: dark, light. */
 export const TRI_INK_DL = { dark: -0.2, light: -0.24 } as const;
-/** The mean luma of the painter's own collagen (alpha over 0.5) in each look, which the fibre streaks are measured against: [septa, tracts] (measured in node from collagen-paint.ts at 1024 px, 30 Nov 2026). */
+/** The mean luma of the painter's own collagen (alpha over 0.5) in each look, which the fibre streaks are measured against: [septa, tracts].
+ *  Measured in node from collagen-paint.ts at 1024 px, 30 Nov 2026. */
 export const TRI_REF_LUMA: Record<'dark' | 'light', readonly [number, number]> = { dark: [0.783, 0.782], light: [0.669, 0.667] };
 
 export interface TriPalette { dark: boolean; collagen: V3; loose: V3; dense: V3; cyto1: V3; cyto3: V3; nucFill: V3; disse: V3; refS: number; refT: number; inkDL: number }
