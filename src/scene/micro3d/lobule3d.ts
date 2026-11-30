@@ -143,7 +143,7 @@ const quant = (s: PlateState): PlateState => { const q = (x: number) => Math.rou
 /** Whether two builds of one attribute differ anywhere (exactly: a single float). */
 const differs = (a: Float32Array, b: Float32Array): boolean => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return true; return false; };
 const CELL_EASE_MS = 900, MARKS_DIP_MS = 260, PLATE_CROSS_MS = 700;
-/** The Trichrome lens eases in and out over this (the cells' colours glide on hepatocytes.ts LOOK_GLIDE_MS; the tissue plate crossfades PLATE_CROSS_MS). */
+/** The Trichrome lens eases in and out over this (the cells change look at once, with the page; the stain eases on hepatocytes.ts STAIN_GLIDE_MS; the tissue plate crossfades PLATE_CROSS_MS). */
 const TRI_EASE_MS = 600;
 
 /** The scene's fade below which a waiting weld plan may be laid in (nothing of it can be told). */

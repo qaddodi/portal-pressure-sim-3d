@@ -324,8 +324,8 @@ export function seedTable(data: CellData): Uint8Array {
 }
 
 /** The look's colours, from its tokens, as the mock set them (OKLab offsets of --og-liver-1 for the cytoplasm by zone, --lz-shade for the nuclei). */
-/** How long a change of look takes to settle on the cells. */
-export const LOOK_GLIDE_MS = 160;
+/** How long the Trichrome stain takes to ease in or out (a lens, not a look: a change of look is the page's own glide, see setLook). */
+export const STAIN_GLIDE_MS = 160;
 
 export function cellColours(look: LookId, tri = false) {
   const L = lookColours(look), dark = L.dark;
@@ -561,23 +561,23 @@ export class CellPlate {
   }
   private lookTo: ReturnType<typeof cellColours> | null = null;
   private tri = false;
-  /** The look's colours. The first call sets them; a later look glides to them over LOOK_GLIDE_MS (dt = ms since the last call), never snapping. True while still moving. */
+  /** The look's colours. A change of look is applied AT ONCE: the page and the figure cross-fade together on the one look token (looks/glide.ts GLIDE_MS, a View Transition), so the cells keep no clock of their
+   *  own (they arrived late on a different curve). The Trichrome stain still eases in and out (dt = ms since the last call) over STAIN_GLIDE_MS. True while the stain is still moving. */
   setLook(look: LookId, dt = Infinity, tri = false): boolean {
     if (look !== this.look || tri !== this.tri) { this.lookTo = cellColours(look, tri); }
     this.tri = tri;
-    const first = this.look === '';
     this.look = look;
     const c = this.lookTo;
     if (!c) return false;
-    const u = this.mat.uniforms, k = first || !Number.isFinite(dt) ? 1 : 1 - Math.exp(-Math.max(0, dt) / LOOK_GLIDE_MS);
+    const u = this.mat.uniforms, k = !Number.isFinite(dt) ? 1 : 1 - Math.exp(-Math.max(0, dt) / STAIN_GLIDE_MS);
     let moving = false;
     const to = (key: string, x: number[]): void => {
       const v = u[key]!.value as Vector3, d = Math.abs(x[0]! - v.x) + Math.abs(x[1]! - v.y) + Math.abs(x[2]! - v.z);
       if (d < 0.002) { v.set(x[0]!, x[1]!, x[2]!); return; }
-      v.set(v.x + (x[0]! - v.x) * k, v.y + (x[1]! - v.y) * k, v.z + (x[2]! - v.z) * k); moving = true;
+      v.set(x[0]!, x[1]!, x[2]!);
     };
     const dk = u.uDark!, goal = c.dark ? 1 : 0;
-    if (Math.abs(goal - (dk.value as number)) < 0.002) dk.value = goal; else { dk.value = (dk.value as number) + (goal - (dk.value as number)) * k; moving = true; }
+    dk.value = goal;
     const tk = u.uTriK!, tg = tri ? 1 : 0;   // (the stain eases in with the colours: never a pop)
     if (Math.abs(tg - (tk.value as number)) < 0.002) tk.value = tg; else { tk.value = (tk.value as number) + (tg - (tk.value as number)) * k; moving = true; }
     const T = tri ? triPalette(c.dark) : null; if (T) (u.uInkDL as { value: number }).value = T.inkDL;
