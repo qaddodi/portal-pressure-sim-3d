@@ -200,10 +200,15 @@ function mul3(p: number[], q: number[]): number[] {
 export function boxesFit(items: Iterable<{ ax: number; ay: number; dx: number; dy: number; w: number; h: number }>, ride: (x: number, y: number, out: Pt) => Pt, view: Box, walls: readonly Box[]): boolean {
   const p = { x: 0, y: 0 };
   let n = 0;
+  const seen: Box[] = [];
   for (const it of items) {
     n++;
     ride(it.ax, it.ay, p);
     const x0 = p.x + it.dx, y0 = p.y + it.dy, x1 = x0 + it.w, y1 = y0 + it.h;
+    // (carried words never lie on each other: a zoom moves their dots together and their offsets stay. Lobule, Mac, 30 Nov: "Portal venule" under
+    //  "Hepatic arteriole", the other names gone, kept for ever. They are placed again.)
+    for (const o of seen) if (x0 < o.x1 && x1 > o.x0 && y0 < o.y1 && y1 > o.y0) return false;
+    seen.push({ x0, y0, x1, y1 });
     if (x0 < view.x0 || y0 < view.y0 || x1 > view.x1 || y1 > view.y1) return false;
     for (const w of walls) if (x0 < w.x1 && x1 > w.x0 && y0 < w.y1 && y1 > w.y0) return false;
   }
