@@ -37,6 +37,8 @@ uniform vec2 uSwell;
 // (a part that hugs a swelling vessel moves with that vessel's wall: hug = (the unit direction, in the plan, from its vessel's axis to the part, the vessel's wall radius there, the vessel's share of the swelling), uHug = (the vessel's whole widening, its share's): the part moves out by the wall's own growth, so the lymph stays on the sinusoid's wall in congestion)
 attribute vec4 hug;
 uniform vec2 uHug;
+uniform float uHugGap;
+uniform vec2 uRes;
 #endif
 ${SHAPE_VS_DECL}
 varying vec3 vN;
@@ -104,6 +106,10 @@ ${SHAPE_VS_APPLY}
   vec4 mvR = modelViewMatrix * vec4(p + normal * infl, 1.0);
   vVD = cameraPosition - (modelMatrix * vec4(p, 1.0)).xyz;   // (toward the eye in WORLD axes, beside the world normal vN: the rim's n.v needs no view-space normal)
   gl_Position = projectionMatrix * mvR;
+#ifdef HUG
+  // (a part hugging a vessel stands uHugGap px out from its wall, screen-space like the wall's outline, so the outline lies BETWEEN the vessel and the part instead of under it)
+  { vec2 gd = (projectionMatrix * modelViewMatrix * vec4(hug.xy, 0.0, 0.0)).xy; float gl = length(gd); if (gl > 1e-6 && hug.z > 0.0) gl_Position.xy += gd / gl * uHugGap * 2.0 / uRes * gl_Position.w; }
+#endif
 }`;
 
 export const MICRO_FS = /* glsl */ `
@@ -330,6 +336,7 @@ uniform vec2 uSwell;
 // (a part that hugs a swelling vessel moves with that vessel's wall: hug = (the unit direction, in the plan, from its vessel's axis to the part, the vessel's wall radius there, the vessel's share of the swelling), uHug = (the vessel's whole widening, its share's): the part moves out by the wall's own growth, so the lymph stays on the sinusoid's wall in congestion)
 attribute vec4 hug;
 uniform vec2 uHug;
+uniform float uHugGap;
 #endif
 ${SHAPE_VS_DECL}
 varying float vHy;
@@ -386,6 +393,9 @@ ${SHAPE_VS_APPLY}
   w *= smoothstep(${F(INK_FADE_LO)}, ${F(INK_FADE_HI)}, w / ${F(MIN_LINE)});
 #endif
   c.xy += nd * w * smoothstep(0.2, 0.6, length(vn.xy)) * 2.0 / res * c.w;
+#ifdef HUG
+  { vec2 gd = (projectionMatrix * modelViewMatrix * vec4(hug.xy, 0.0, 0.0)).xy; float gl = length(gd); if (gl > 1e-6 && hug.z > 0.0) c.xy += gd / gl * uHugGap * 2.0 / res * c.w; }
+#endif
   gl_Position = c;
 }`;
 
@@ -445,6 +455,8 @@ export interface MicroOptions {
   inkR?: boolean;
   /** The part moves with its vessel's wall as the vessel swells (the geometry carries `hug`, see MICRO_VS), set with setHug. */
   hug?: boolean;
+  /** A HUG part stands this many px (the line's unit) out from its vessel's wall on screen, so the vessel's outline lies between them. */
+  hugGap?: number;
   /** The part's shape follows the sinusoid's state on the GPU (the geometry carries `dH` and `dD`, and with `second` also `dH2`; sinusoid-shape.ts): `u` is the scene's one shape uniform. */
   shape?: { u: { value: Vector4 }; second?: boolean; anchored?: boolean };
 }
@@ -470,7 +482,7 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
     vertexShader: MICRO_VS, fragmentShader: MICRO_FS, vertexColors: !!o.vertexColors,
     defines: { ...(o.flow ? { FLOW: '' } : {}), ...(o.gaps && !o.holes ? { GAPS: '' } : {}), ...(o.gaps && o.holes ? { HOLES: '' } : {}), ...(o.rimUV ? { RIM_UV: '' } : {}), ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}), ...(o.swell ? { SWELL: '' } : {}), ...(o.hug ? { HUG: '' } : {}) },
     uniforms: {
-      tint: { value: rawRGB(new Color(), o.tint ?? [1, 1, 1]) }, opacity: { value: 1 }, inflate: { value: 0 }, uSwell: { value: new Vector2(0, 0) }, uHug: { value: new Vector2(0, 0) }, uShape: o.shape?.u ?? shapeUniform(), fade,
+      tint: { value: rawRGB(new Color(), o.tint ?? [1, 1, 1]) }, opacity: { value: 1 }, inflate: { value: 0 }, uSwell: { value: new Vector2(0, 0) }, uHug: { value: new Vector2(0, 0) }, uHugGap: { value: o.hugGap ?? 0 }, uRes: res, uShape: o.shape?.u ?? shapeUniform(), fade,
       uHole: { value: 0 }, uGran: { value: new Vector2(0, 0.39) }, uRim: { value: o.rim ?? 0 }, uRimUp: { value: o.rimUp ? 1 : 0 }, uRimK: o.rimK ?? { value: 1 }, uMicroDpr: MICRO_DPR, uRimCol: { value: rawRGB(new Color(), o.ink ?? [0.1, 0.08, 0.1]) }, uWash: { value: new Vector4(0, 0, 0, 0) }, uWashCol: { value: new Color(1, 0.7, 0.2) }, uWashR: { value: 0 },
       uHaze: haze.uHaze, uHazeCol: haze.uHazeCol,
       uFlowT: { value: 0 }, uFlowPitch: { value: 0.12 }, uFlowK: { value: 0 }, uFlowHead: { value: 0 }, uFlowCol: { value: new Color(1, 1, 1) },
@@ -482,7 +494,7 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
   });
   const ink = o.ink === null ? null : new ShaderMaterial({ name: 'micro ink',
     vertexShader: MICRO_INK_VS, fragmentShader: MICRO_INK_FS, vertexColors: !!o.vertexColors, defines: { ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}), ...(o.swell ? { SWELL: '' } : {}), ...(o.inkR ? { INKR: '' } : {}), ...(o.hug ? { HUG: '' } : {}) },
-    uniforms: { uSwell: toon.uniforms.uSwell!, uHug: toon.uniforms.uHug!, uShape: toon.uniforms.uShape!, color: { value: rawRGB(new Color(), o.ink ?? [0.1, 0.08, 0.1]) }, opacity: toon.uniforms.opacity!, tint: toon.uniforms.tint!, inflate: toon.uniforms.inflate!, uHole: toon.uniforms.uHole!, uOwn: { value: 0 }, px: { value: Math.max(MIN_LINE, o.px ?? CEL_STYLE.MICRO.LINE) }, res, fade, uHaze: haze.uHaze, uHazeCol: haze.uHazeCol },
+    uniforms: { uSwell: toon.uniforms.uSwell!, uHug: toon.uniforms.uHug!, uHugGap: toon.uniforms.uHugGap!, uShape: toon.uniforms.uShape!, color: { value: rawRGB(new Color(), o.ink ?? [0.1, 0.08, 0.1]) }, opacity: toon.uniforms.opacity!, tint: toon.uniforms.tint!, inflate: toon.uniforms.inflate!, uHole: toon.uniforms.uHole!, uOwn: { value: 0 }, px: { value: Math.max(MIN_LINE, o.px ?? CEL_STYLE.MICRO.LINE) }, res, fade, uHaze: haze.uHaze, uHazeCol: haze.uHazeCol },
     side: DoubleSide, transparent: !!o.transparent, depthWrite: !o.transparent,
     // (the hull's faces toward the viewer sit INK_BACK behind the shape's own in the vertex shader, but that is a share of the eye's distance: where the depth buffer cannot tell the two apart, a flat top such as the
     //  central vein's pool, the line won and the fill drew black. The hardware's own offset is in the smallest step the buffer resolves, so it holds at any precision: the line is never nearer than its fill)
