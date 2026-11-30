@@ -8,7 +8,7 @@ import { PRESETS } from '../src/engine/hales/portal/scenario.js';
 import { ACUTE_CLOT_RECRUITMENT } from '../src/engine/hales/portal/topology.js';
 import { bodyTargets, type DiseaseFrame, type DiseaseParams } from '../src/scene/disease/targets.ts';
 import { lobuleModel, type HealthyRef } from '../src/scene/lobule/model.ts';
-import { growGoal } from '../src/scene/lobule/growth.ts';
+import { SEPTA_AREA, TRACT_AREA, VEIN_AREA, areaAt, growGoal } from '../src/scene/lobule/growth.ts';
 import { CAV } from '../src/scene/vessels/cav.ts';
 import { cavGrowth } from '../src/scene/vessels/cav.ts';
 import { collateralOpen, feederLive, recruitFrac, type PresenceFrame } from '../src/scene/vessels/network.ts';
@@ -59,8 +59,9 @@ for (const id of ids) {
     assert.deepEqual(Object.keys(params.stenosis ?? {}).filter((k) => (params.stenosis![k] ?? 0) > 0).sort(), [...(row.stenosis ?? [])].sort(), why('stenosis veins'));
     // which fibrosis channel leads
     const m = lobuleModel({ P: frame.P, Q: frame.Q, metrics: frame.metrics } as never, healthy, params);
-    const [sep, tract, cv] = growGoal(m);
-    const note = `septa ${sep.toFixed(2)}, tract ${tract.toFixed(2)}, CV ${cv.toFixed(2)}`;
+    // (the leader is judged by the collagen's drawn AREA, not the growth number: the three tables differ by design, growth.ts)
+    const [g0, g1, g2] = growGoal(m), sep = areaAt(SEPTA_AREA, g0), tract = areaAt(TRACT_AREA, g1), cv = areaAt(VEIN_AREA, g2);
+    const note = `septa ${sep.toFixed(2)}, tract ${tract.toFixed(2)}, CV ${cv.toFixed(2)} (area)`;
     if (row.lead === 'septa') assert.ok(sep > Math.max(tract, cv) + 0.1, why(`septa lead: ${note}`));
     else if (row.lead === 'tract') assert.ok(tract > Math.max(sep, cv) && sep === 0, why(`tract leads: ${note}`));
     else if (row.lead === 'cv') assert.ok(cv > Math.max(sep, tract), why(`CV leads: ${note}`));

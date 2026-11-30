@@ -107,7 +107,7 @@ const at3 = (p: LP2, z: number): [number, number, number] => [p[0] * R, -p[1] * 
 /** What this scene reads of the lobule's host (lobule/view.ts: the network, the eased state, the layers' fades, the look, the field). */
 interface Flat {
   net: LobuleNet;
-  field: { readonly wideNow: number; setHome(p: number): void; setStain(e: number): void };
+  field: { readonly wideNow: number; setHome(p: number): void; setTau(t: Texture): void; setStain(e: number): void };
   /** The lobule root's one fade (lobule/one-fade.ts): this scene reads its `detail` uniform and writes both values through `group.setFade`. */
   fade: { readonly detail: { value: number } };
   group: Group & { setFade(detail: number, ground: number): void };
@@ -884,7 +884,7 @@ export class Lobule3D {
   /** The arrival times (collagen-tau.ts, bottom row first), once: a texture of their own, read with a linear filter and no mips. */
   private installTau(data: Uint8Array): void {
     const t = new DataTexture(data, PLATE_PX, PLATE_PX); t.flipY = false; t.generateMipmaps = false; t.minFilter = LinearFilter; t.magFilter = LinearFilter; t.needsUpdate = true;
-    this.tauTex = t; this.marksMat.uniforms.mapT!.value = t;
+    this.tauTex = t; this.marksMat.uniforms.mapT!.value = t; this.flat.field.setTau(t);
   }
   private newPlateTexture(): Texture {
     const t = new Texture();

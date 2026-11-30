@@ -6,12 +6,12 @@
 // (FADE_MID halfway, never more than EDGE_FADE at any screen corner) and softens it with distance (fieldDof's mip bias). One draw, no dither of its own: its alpha is scaled by the lobule's ground fade (one-fade.ts).
 // The page shows through where it fades (the clear colour is the page's), so on the dive in it never stands as an opaque square inside the liver.
 import { CEL_TISSUE_GLSL, FIELD_EDGE_PER_MIP } from './cel.ts';
-import { CanvasTexture, Color, Mesh, PlaneGeometry, RepeatWrapping, LinearFilter, LinearMipmapLinearFilter, ShaderMaterial, Vector2 } from 'three';
+import { CanvasTexture, Color, Mesh, PlaneGeometry, RepeatWrapping, LinearFilter, Texture, DataTexture, LinearMipmapLinearFilter, ShaderMaterial, Vector2 } from 'three';
 import { makeDrawTile } from './from2d/field-tile.generated.js';
 import { useTokens } from './from2d/lobule-paint.generated.js';
 import { EDGE_FADE, FADE_MID, FADE_SPAN, NEIGHBOUR_FLAT, blurWrapped, neighbourBlur, surroundGrade } from './from2d/lobule-look.generated.js';
 import { LOBULE_R } from './shots.ts';
-import { PLATE_Z, blankTexture } from './plate.ts';
+import { PLATE_BOX, PLATE_Z, blankTexture } from './plate.ts';
 import { GROW_H, TAU_LO } from './growth.ts';
 import { PX_PER_R, TRACT_REACH_PX, tractRadiusPx, tractSoftPx } from './collagen-edge.ts';
 import { hexOf, lookColours, type RGB } from './lz-colours.ts';
@@ -93,6 +93,8 @@ export function paintFieldTile(
   return { cv: c, tw: t.tw ?? 0, th: t.th ?? 0 };
 }
 
+/** One texel that is "never" in every channel (arrival time 255): before the plate's times are in, no tract collagen has arrived anywhere. */
+const neverTexture = (): Texture => { const t = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; };
 export const LOBULE_FIELD_VS = /* glsl */ `
 varying vec2 vLob;
 varying vec4 vClip;
@@ -121,6 +123,8 @@ uniform vec3 gapCol;   // the tile's gap tone (--og-liver-2), what lies between 
 uniform vec2 homeC[6];   // this lobule's six corners (lobule radii)
 uniform float homeR;   // the radius of the tract's drawn collagen there, cuff swell included (lobule radii, homeRadius)
 uniform float homeK;   // 0 with no tract collagen: nothing is cleared (Healthy is untouched)
+uniform sampler2D homeT;   // the collagen's arrival times (collagen-tau.ts; G the tracts'): the clear lies only where the collagen has been drawn
+uniform float homeP;   // the tracts' eased growth (the plate shader's uP.y)
 uniform float ready;
 uniform float wide;   // the dive's breadth (fieldWide): 0 at the lobule's framing (the field fades into the page past the lobule), 1 from afar (lobules to every edge of the screen)
 uniform float fade;   // the dive's one dissolve of the lobule going under the sinusoid (lobule3d.ts: 1 whole, 0 gone), the same value every tile, tube and mark of the lobule is dropping pixels at
@@ -148,7 +152,10 @@ void main() {
   // (a home tract lies on one ground: inside its full disc the neighbours' plates give way to the gap tone, eased back in over the next quarter of its radius, so no stippled wedge shows through the tract's reveal)
   float home = 0.0;
   for (int i = 0; i < 6; i++) home = max(home, 1.0 - smoothstep(homeR, homeR * ${HOME_EASE.toFixed(4)}, length(vLob - homeC[i])));
-  home *= homeK;
+  // (Mohammad, 30 Nov, "glitch at the portal tracts that circle": the whole disc was cleared as soon as the first strands grew, so a dark disc showed round a few strands. The clear now lies only where the tract's collagen has arrived, the plate shader's own front, in the same arrival times)
+  float tT = texture2D(homeT, vec2(0.5 + vLob.x / ${(2 * PLATE_BOX).toFixed(4)}, 0.5 - vLob.y / ${(2 * PLATE_BOX).toFixed(4)})).g * (255.0 / 254.0);
+  float tCov = tT > 0.995 ? 0.0 : smoothstep(tT - ${GROW_H.toFixed(3)}, tT + ${GROW_H.toFixed(3)}, homeP);
+  home *= homeK * tCov;
   col = mix(col, gapCol, home); colB = mix(colB, gapCol, home);
   // the neighbours in the same three flat tones as the lobule (cel.ts), about their own local lightness; the blur they are drawn at softens the edge, and they carry no ink: they stay quiet
   float lbN = celLight(colB);
@@ -184,7 +191,7 @@ export class NeighbourField {
     this.mk = mk;
     this.mat = new ShaderMaterial({ name: 'lobule field',
       vertexShader: LOBULE_FIELD_VS, fragmentShader: LOBULE_FIELD_FS,
-      uniforms: { tile: { value: blankTexture() }, tileB: { value: blankTexture() }, uXf: { value: 0 }, uTri: { value: 0 }, bg: { value: new Color() }, grey: { value: new Vector2(1, 1) }, gapCol: { value: new Color() }, homeC: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, homeR: { value: homeRadius(0) }, homeK: { value: 0 }, ready: { value: 0 }, soft: { value: 0 }, wide: { value: 0 }, fade: { value: 1 } },
+      uniforms: { tile: { value: blankTexture() }, tileB: { value: blankTexture() }, uXf: { value: 0 }, uTri: { value: 0 }, bg: { value: new Color() }, grey: { value: new Vector2(1, 1) }, gapCol: { value: new Color() }, homeC: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, homeR: { value: homeRadius(0) }, homeK: { value: 0 }, homeP: { value: 0 }, homeT: { value: neverTexture() }, ready: { value: 0 }, soft: { value: 0 }, wide: { value: 0 }, fade: { value: 1 } },
       transparent: true, depthWrite: false,
       userData: { fadeKind: 'ground' },   // (an alpha draw: it takes the lobule's ground fade from LobuleRoot, one-fade.ts)
     });
@@ -243,7 +250,9 @@ export class NeighbourField {
   get wideNow(): number { return this.mat.uniforms.wide!.value as number; }
   get softNow(): number { return this.mat.uniforms.soft!.value as number; }
   /** The tract collagen's eased growth now (the plate shader's uP.y): the cleared discs follow it. */
-  setHome(p: number): void { this.mat.uniforms.homeR!.value = homeRadius(p); this.mat.uniforms.homeK!.value = homeK(p); }
+  setHome(p: number): void { this.mat.uniforms.homeR!.value = homeRadius(p); this.mat.uniforms.homeK!.value = homeK(p); this.mat.uniforms.homeP!.value = p; }
+  /** The collagen's arrival times (the plate's own texture): the clear lies where the tracts have grown. */
+  setTau(t: Texture): void { this.mat.uniforms.homeT!.value = t; }
   setGrey(k: number): void {
     const g = surroundGrade(k) as [number, number];
     (this.mat.uniforms.grey!.value as Vector2).set(g[0], g[1]);
