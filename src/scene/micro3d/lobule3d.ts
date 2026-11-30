@@ -82,6 +82,8 @@ export const LYMPH_UNDER_Z = LZ.disse - 0.01;
 /** The scene's fade is taken as whole from here up (FADE_GLSL's screen pattern drops pixels below 0.999). */
 /** Where the bile is drawn: before every blood vessel and the lymph (all -1), writing no depth. */
 export const BILE_ORDER = -1.8;
+/** The lymph channels beside a sinusoid are drawn just after the bile and before every blood vessel, and write no depth: the sinusoid's outline (hull behind its wall) is drawn over them, never lost to them (Mohammad 30 Nov 2026, "no outline between vessel and lymph vessel"). */
+export const LYMPH_ORDER = -1.7;
 /** The distances from the centre (lobule radii) the dive's view of the lobule spans round the sinusoid's station (rho 0.45): diveTopZ. */
 export const DIVE_RHO: readonly [number, number] = [0.3, 0.6];
 export const FADE_SNAP = 0.98;
@@ -292,7 +294,7 @@ export class Lobule3D {
     this.inlets = mk('inlets', { inkR: true, px: VESSEL_LINE, flow: true });
     this.twigs = mk('arteriole-twigs', { inkR: true, px: S.LINE_SMALL * 0.8, flow: true });
     this.lt = mk('terminal-lymphatics', { inkR: true, px: S.LINE_SMALL * 0.8, flow: true });
-    this.duct = mk('lymph-channels', { inkR: true, px: S.LINE_SMALL * 0.8, flow: true, swell: true, hug: true });
+    this.duct = mk('lymph-channels', { inkR: true, px: S.LINE_SMALL * 0.8, flow: true, swell: true, hug: true, hugGap: VESSEL_LINE * 1.5 });
     this.bile = mk('canaliculi', { inkR: true, px: S.LINE_SMALL * 0.7, flow: true });
     this.mouthPv = mk('portal-venules', { px: VESSEL_LINE });
     this.mouthHa = mk('arterioles', { px: VESSEL_LINE * 0.8 });
@@ -343,6 +345,8 @@ export class Lobule3D {
     //  writes no depth, so wherever a canal of Hering, a duct or a canaliculus meets a sinusoid, an inlet or a cross-link, the vessel is drawn over it, never the other way round. Its line goes first, its body over it)
     this.bile.inkMesh!.renderOrder = BILE_ORDER - 0.05; this.bile.toonMesh.renderOrder = BILE_ORDER;
     for (const m of [this.bile.inkMesh!, this.bile.toonMesh]) (m.material as ShaderMaterial).depthWrite = false;
+    this.duct.inkMesh!.renderOrder = LYMPH_ORDER - 0.05; this.duct.toonMesh.renderOrder = LYMPH_ORDER;
+    for (const m of [this.duct.inkMesh!, this.duct.toonMesh]) (m.material as ShaderMaterial).depthWrite = false;
     this.cvScar.renderOrder = 0;
     for (const p of [this.ground, this.cells, this.nuclei, ...vessels, this.cvScar]) this.group.add(p.group);
     this.group.add(this.marks);

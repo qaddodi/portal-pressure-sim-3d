@@ -230,3 +230,6 @@ sinusoid (the reach to the terminal lymphatic) carries a zero wall and does not 
 
 ## Bolder vessel ink (30 Nov 2026, Mohammad: "Lobule only")
 Lobule vessels' outline: floor `VESSEL_LINE` 2.2 CSS px and deep tone `LOBULE_INK_TONE` 0.22 (near black). Circuit and Anatomy keep the 2 px / 0.32 line. Test: tests/lobule-ink-bolder.test.ts.
+
+## Outline between sinusoid and lymph (30 Nov 2026)
+Proven by headless shoot: the lymph channel's band was drawn over the sinusoid's outline (hide it and the line returns). Now the channel draws after the bile and before every vessel, writes no depth (`LYMPH_ORDER`), and stands `hugGap` px out from the wall on screen, so the order reads blue, dark line, green. Test: tests/lobule-lymph-outline-between.test.ts.
