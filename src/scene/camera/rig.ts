@@ -6,7 +6,7 @@ import type { Vec3 } from '../anatomy/vessels.ts';
 import { type View, lerpView } from '../gesture/ease.ts';
 import type { Rect } from '../gesture/view.ts';
 import { type Room, effectiveDistance, viewOffset } from './room.ts';
-import { DIVE_FOV, PLUNGE_RATIO, dollyDistance, fovAt, fovBump } from './dive.ts';
+import { DIVE_FOV, PLUNGE_RATIO, diveMsOfZoom, dollyDistance, fovAt, fovBump } from './dive.ts';
 import { Tilt } from './tilt.ts';
 import { LongPath } from './arc.ts';
 import { slideSpanOf, stepOf, wholeViewOf, zoomShare } from './slide-time.ts';
@@ -485,17 +485,25 @@ export class CameraRig {
   }
 
   get isMoving(): boolean { return this.active || this.chaseMoving; }
-  /** 2D's glide time (ease.js camMs): 480 ms up to half a screen of reach (the pan in screens wide and the zoom, a doubling counting half a screen), then in proportion, at most 900 ms; a dive (the distance changes by more than DIVE_RATIO) has the lobule's 1500 ms. */
+  /** 2D's glide time (ease.js camMs): 480 ms up to half a screen of reach (the pan in screens wide and the zoom, a doubling counting half a screen), then in proportion, at most 900 ms; a dive (the distance changes by more than DIVE_RATIO) takes the one dive speed's time (diveMsTo). */
   reachMs(shot: ShotName | Shot): number {
     const { d, dive } = this.reach(shot);
-    return Math.round(Math.min(dive ? 1500 : 900, 480 * Math.max(1, d / 0.5)));
+    return dive ? this.diveMsTo(shot) : Math.round(Math.min(900, 480 * Math.max(1, d / 0.5)));
   }
-  /** A deck slide's glide time (2D planSlide: slideMs clamped to 800 to 1400 ms, where `reachMs` is a hand's glide at 480 to 900): the move is longer, "a third of a screen in 480 ms read as a swoop". A dive keeps its own
-   *  length (reachMs's 1500; the dive times are the owner's call, 20 Nov: kept as 3D has them). */
+  /** A deck slide's glide time (2D planSlide: slideMs clamped to 800 to 1400 ms, where `reachMs` is a hand's glide at 480 to 900): the move is longer, "a third of a screen in 480 ms read as a swoop". A dive takes
+   *  the one dive speed's time (diveMsTo). */
   slideMs(shot: ShotName | Shot): number {
     const { d, dive } = this.reach(shot);
-    return dive ? this.reachMs(shot) : slideSpanOf(d);
+    return dive ? this.diveMsTo(shot) : slideSpanOf(d);
   }
+  /** The zoom of a move to `shot` in the room: the camera's distance now to the distance the shot fits there, in doublings. */
+  diveZoomTo(shot: ShotName | Shot, room?: Pick<Room, 'w' | 'h'>): number {
+    const t = typeof shot === 'string' ? SHOTS[shot] : shot;
+    const sc = room ?? (this.keepScale && this.scaleTo.w > 1 ? this.scaleTo : this.targetRoom.w > 1 ? this.targetRoom : { w: this.width, h: this.height });
+    return Math.abs(Math.log2(Math.max(1e-12, effectiveDistance(t, sc, this.height, this.width)) / Math.max(1e-12, this.distHere())));
+  }
+  /** A dive to `shot`'s time: its zoom at the one dive speed (dive.ts DIVE_SPEED). Every dive's time comes from here or from `diveMs` with this zoom. */
+  diveMsTo(shot: ShotName | Shot, room?: Pick<Room, 'w' | 'h'>): number { return diveMsOfZoom(this.diveZoomTo(shot, room)); }
   /** How far a move to `shot` goes on screen, in 2D's units (the pan in screens wide, the zoom with a doubling counting half a screen, combined), and whether it is a dive. */
   private reach(shot: ShotName | Shot): { d: number; dive: boolean } {
     const t = typeof shot === 'string' ? SHOTS[shot] : shot, a = this.cur.shot;

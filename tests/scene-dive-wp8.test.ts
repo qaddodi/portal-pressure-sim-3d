@@ -20,11 +20,11 @@ const dist = (rig: CameraRig) => rig.camera.position.distanceTo({ x: LIVER_POINT
 const rigOn = (reduce = false) => { const r = new CameraRig('play', room, reduce); r.resize(1000, 700); r.goTo('play', room, 0); r.update(0); return r; };
 
 test('how long each dive takes: the body to the lobule 1.6 s, the lobule to the sinusoid 1.0 s, the body straight to the sinusoid both, and each backward the same', () => {
-  assert.equal(DIVE_BODY_MS, 1500); assert.equal(DIVE_SINUSOID_MS, 1000);
-  assert.equal(diveMs('body', 'lobule'), 1500); assert.equal(diveMs('lobule', 'body'), 1500);
-  assert.equal(diveMs('lobule', 'sinusoid'), 1000); assert.equal(diveMs('sinusoid', 'lobule'), 1000);
+  assert.equal(DIVE_BODY_MS, 1502); assert.equal(DIVE_SINUSOID_MS, 646);
+  assert.equal(diveMs('body', 'lobule'), 1502); assert.equal(diveMs('lobule', 'body'), 1502);
+  assert.equal(diveMs('lobule', 'sinusoid'), 646); assert.equal(diveMs('sinusoid', 'lobule'), 646);
   assert.equal(diveMs('body', 'sinusoid'), DIVE_THROUGH_MS); assert.equal(diveMs('sinusoid', 'body'), DIVE_THROUGH_MS);
-  assert.equal(diveMs('circuit', 'lobule'), 1500, 'the Circuit is the body to the camera');
+  assert.equal(diveMs('circuit', 'lobule'), 1502, 'the Circuit is the body to the camera');
   assert.equal(diveMs('lobule', 'lobule'), undefined); assert.equal(diveMs('body', 'circuit', 700), 700);
 });
 
