@@ -28,7 +28,6 @@ import { syncTransport } from './transport.ts';
 import { viewRoom, layoutVars, layoutClass, sheetFoot, topBarH } from './room.ts';
 import { M } from './metrics.ts';
 import { sceneApi } from '../../scene/api.ts';
-import { applyDeepLink } from './open-link.ts';
 import { showView } from './view-actions.ts';
 import { useBlood } from '../../scene/blood/options.ts';
 import { useLabels } from '../../scene/labels/store.ts';
@@ -167,7 +166,8 @@ export function Shell() {
   useEffect(() => { const f = useShell.getState().figure; sceneApi.setLobuleLayers({ lymph: f.lymph, zones: f.zones, bile: f.bile, trichrome: f.trichrome }); }, []);
   // what the Blood menu remembers goes to the scene and the labels once at boot (the menu then tells them itself)
   useEffect(() => { const b = useBlood.getState(); sceneApi.setBlood({}); useLabels.getState().set({ organNames: b.labels }); }, []);
-  useEffect(() => { void applyDeepLink(location.search); }, []);
+  // (the deep link's code (open-link.ts: the talk, patient and share readers it opens) is its own chunk, read at once behind the first picture: boot-entry file budget)
+  useEffect(() => { void import('./open-link.ts').then((m) => m.applyDeepLink(location.search)); }, []);
   const thumb = useThumb();
   const cardOver = useActionRoom((s) => s.over);   // (an action card is up over the dock's view pill slot: the pill fades out under it)
   // (a view with one lens to show locks its lens button: the lens table's rule, lenses/in-view.ts)
