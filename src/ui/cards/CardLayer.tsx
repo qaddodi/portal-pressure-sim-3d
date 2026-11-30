@@ -303,7 +303,10 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const [paneLate, setPaneLate] = useState('');
   useEffect(() => (paneUsed ? giveUpAfter(setPaneLate, pagesKey, PANE_MS) : undefined), [paneUsed, pagesKey]);
   const paneWaits = paneUsed && paneLate !== pagesKey;
-  const go = fonts && !growing && (numbers || gaveUp === numbersKey) && (measured || (late === pagesKey && !paneWaits)) && (panesIn || paneLate === pagesKey);
+  // Every card of the slide has its place (a box above 0 px) in the same render that lets the first one in. A card latches `in` the render it is let in AND placed, so one still unplaced then
+  // came in later, and the pair was laid out again around it: the words card showed at 314 px, then 290 px, with the instrument still waiting (iPhone, Presinusoidal portal hypertension 9, 30 Nov).
+  const placed = [[wordsWanted, wordsShown], [dataWanted, dataShown]].every(([w, c]) => !w || ((c as { rect: Rect } | undefined)?.rect.h ?? 0) > 0);
+  const go = fonts && !growing && (numbers || gaveUp === numbersKey) && (measured || (late === pagesKey && !paneWaits)) && (panesIn || paneLate === pagesKey) && (placed || late === pagesKey);
   useEffect(() => { if (go && view) liveWords.current = wordsBase; });
   // the first cards of a talk fade in where they stand; every later one slides in from the side the talk comes from (2D's first card has no way to come from)
   const seen = useRef(false);

@@ -272,9 +272,15 @@ export function startTaps(win: Window = window, speed = 1): Tap {
   const readLife = () => {
     const vp = `${win.innerWidth}x${win.innerHeight}`;
     const reads: CardRead[] = [];
-    win.document.querySelectorAll<HTMLElement>('.dk-card[data-card]').forEach((el) => {
+    const all = [...win.document.querySelectorAll<HTMLElement>('.dk-card[data-card]')];
+    const one = (c: HTMLElement) => `${c.dataset.card}:${c.dataset.phase}:${Math.round(readBox(c).height)}/${c.style.height}/plan${c.closest<HTMLElement>('.dk-pos')?.dataset.rectH ?? ''}`;
+    const peers = all.map(one).join(' ');
+    all.forEach((el) => {
       const pos = el.closest<HTMLElement>('.dk-pos');
-      reads.push({ el, card: el.dataset.card ?? '', slot: pos?.dataset.slot ?? '', phase: el.dataset.phase ?? '', h: Math.round(readBox(el).height), vp, tucked: pos?.dataset.tucked === 'true' });
+      reads.push({
+        el, card: el.dataset.card ?? '', slot: pos?.dataset.slot ?? '', phase: el.dataset.phase ?? '', h: Math.round(readBox(el).height), vp,
+        tucked: pos?.dataset.tucked === 'true', note: `at ${Math.round(clock.now())} ms, cards ${peers}`,
+      });
     });
     stepLife(life, reads);
   };
