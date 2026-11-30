@@ -13,7 +13,7 @@ The app draws it with one plate under the marks: `src/scene/lobule/hepatocytes.t
 ## Traits
 - Polygon cells that tile the plates between the vessels: one cell thick where a plate is narrow, two where it is wide. In cirrhosis smaller cells of mixed size,
   two to three thick and out of order (the cirrhotic layout crossfades in from septa 0.55 to 0.85).
-- Every cell ends at a vessel wall, a thin space of Disse (3.9 px on the 2048 px plate) from the vessel's surface: sinusoids, inlets, twigs, lymph, bile and the
+- Every cell ends at a vessel wall, a thin space of Disse (1.2 px on the 2048 px plate) from the vessel's surface: sinusoids, inlets, twigs, lymph, bile and the
   tract mouths at the widths the 3D lobule draws them. A congested sinusoid pushes its cells back as it widens, and so does a widening central vein.
 - Zone 3 (by the central vein) deeper and warmer with a little golden lipofuscin; zone 1 (by the portal tract) paler. Fine granular cytoplasm, a gentle dome lit from the upper left.
 - One round speckled nucleus with an off-centre nucleolus; about a fifth of the cells binucleate (a third in cirrhosis); slivers at a clip show none.
@@ -23,7 +23,7 @@ The app draws it with one plate under the marks: `src/scene/lobule/hepatocytes.t
 
 ## 30 Nov changes
 - Dark palette: he picked A "Old dark palette" from the mocks (30 Nov, hepatocyte-dark-mocks): OKLab lightness 0.40 at zone 3 (offset -0.116 on --og-liver-1, chroma 0.016/0.012 kept) to 0.47 at zone 1 (-0.046). Was 0.62 and 0.74. Granules, outlines, nuclei, lipofuscin and the light look unchanged.
-- The space of Disse is no longer the dark floor: from a cell's end to the vessel's wall the plate shows a deeper tone (-0.08 lightness) of the cells' own colour (fades out as zone 3 cells die). Cells still end 3.9 px from every vessel wall and never cross one.
+- The space of Disse is no longer the dark floor: from a cell's end to the vessel's wall the plate shows a deeper tone (-0.08 lightness) of the cells' own colour (fades out as zone 3 cells die). Cells still end 1.2 px from every vessel wall and never cross one.
 
 - 30 Nov 6:44 AM ET: "For budd chiari no need to create gaps between hepatocytes", widened: "anything post hepatic not just budd chiari also SOS etc". No cell shrinks back in any outflow block; congestion shows in colour (ghost tone) and the vanished nucleus only.
 

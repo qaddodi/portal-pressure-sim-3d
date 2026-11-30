@@ -31,8 +31,12 @@ export const HEPATOCYTE_LOOK: 'granular-zones' | 'tiles' = 'granular-zones';
 export const PX = PLATE_PX;
 /** The distance field's side (2 px a texel) and the cell-id map's (4 px a texel, three nearest seeds each). */
 export const SD_N = PX / 2, ID_N = PX / 4;
-/** The space of Disse: a cell stops this far from a vessel's surface (px). */
-export const GAP = 3.9;
+/**
+ * The space of Disse: a cell stops this far from a vessel's surface (px). 1.2 since 30 Nov (was 3.9).
+ * At 3.9, the lymph, bile and twigs beside each sinusoid left 3 to 10 px dark strips along one side of every
+ * sinusoid and wedges at the central vein (75% of that area came from the thin vessels alone).
+ */
+export const GAP = 1.2;
 /** The most seeds a layout may have (ids are packed in 10 bits, 1023 meaning none). */
 export const MAX_SEEDS = 1023;
 /** Texels per seed in the seed table, and its rows (two layouts of 1024). */
