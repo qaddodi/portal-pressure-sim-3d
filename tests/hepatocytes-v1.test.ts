@@ -132,3 +132,15 @@ test('dark cytoplasm is his pick A (zone 3 L 0.40, zone 1 L 0.47); the light loo
 test('the space of Disse stays hair-thin: no strip along a vessel (30 Nov, GAP was 3.9 and opened dark strips and wedges)', () => {
   assert.ok(GAP <= 1.5, String(GAP));
 });
+import { discCentre } from '../src/scene/lobule/hepatocytes.ts';
+test('every disc wall (central vein, tract mouths) is centred where the scene draws it: the middle sample, not the first', () => {
+  const ws = lobuleWalls(net);
+  let n = 0;
+  for (const c of net.courses) {
+    if (!['cv', 'pv', 'ha', 'bd', 'lv'].includes(c.kind)) continue;
+    const m = c.pts[Math.floor(c.pts.length / 2)]!, d = discCentre(c);
+    assert.equal(d[0], m[0]); assert.equal(d[1], m[1]);
+    n++;
+  }
+  assert.ok(n > 10 && ws.length > n);
+});

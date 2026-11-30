@@ -55,6 +55,15 @@ function hash(x: number, y: number, s: number): number {
 /** A vessel as the cells see it: its samples (px), its radius at each (px), and how its wall moves in congestion (the radius of the sinusoid it is or hugs, px; 0 for none). */
 interface Wall { pts: [number, number][]; rad: number[]; swellR: number[]; share: number[] }
 
+/**
+ * Where the 3D lobule draws a disc (central vein, tract mouths): the middle sample of its 40-sample course (lobule3d mouths).
+ * The first sample is 0.03 lobule radii (about 26 px) to one side; using it left the cells' hole off the drawn vein (30 Nov).
+ */
+export const discCentre = (c: { pts: ArrayLike<number>[] }): [number, number] => {
+  const p = c.pts[Math.floor(c.pts.length / 2)]!;
+  return [p[0]!, p[1]!];
+};
+
 /** Every vessel of the lobule at rest, at the widths the 3D lobule draws it. */
 export function lobuleWalls(net: LobuleNet): Wall[] {
   const box: { walls?: Wall[] } = {}, it = lobuleWallSteps(net, box);
@@ -79,7 +88,8 @@ function* lobuleWallSteps(net: LobuleNet, box: { walls?: Wall[] }): Generator<vo
     } else if (c.kind === 'lt') out.push({ pts: c.pts.map((p) => toPx(p[0], p[1])), rad: c.pts.map(() => LT_R * RPX), swellR: c.pts.map(() => 0), share: c.pts.map(() => 0) });
     else if (c.kind === 'pv' || c.kind === 'ha' || c.kind === 'bd' || c.kind === 'lv' || c.kind === 'cv') {
       const r = c.kind === 'ha' ? DISC_R.ha * HA_K : c.kind === 'bd' ? DISC_R.bd * BD_K : DISC_R[c.kind];
-      out.push({ pts: [toPx(c.pts[0]![0], c.pts[0]![1])], rad: [r * RPX], swellR: [0], share: [0] });
+      const m = discCentre(c);
+      out.push({ pts: [toPx(m[0], m[1])], rad: [r * RPX], swellR: [0], share: [0] });
     }
   }
   yield;
@@ -499,7 +509,7 @@ export class CellPlate {
     this.mesh.position.z = z; this.mesh.name = 'lobule3d/hepatocytes-v1'; this.mesh.frustumCulled = false;
     this.gen = cellDataSteps(net, this.box);
     const cv = net.courses.find((c) => c.kind === 'cv');
-    this.cvAt = cv ? toPx(cv.pts[0]![0], cv.pts[0]![1]) : [PX / 2, PX / 2];
+    this.cvAt = cv ? toPx(discCentre(cv)[0], discCentre(cv)[1]) : [PX / 2, PX / 2];
   }
   private readonly cvAt: [number, number];
   /** The central vein's live wall radius (lobule radii, view.ts cvRadiusNow). */
