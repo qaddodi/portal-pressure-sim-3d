@@ -16,6 +16,7 @@ import { tokensOf } from '../src/decks/hp/numbers.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { pinned2D } from './two-d-pin.ts';
 import { playOrder } from '../scripts/play-order.mjs';
+import { OWN_3D_SLIDES } from '../src/parity/own-slides.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 interface Inv { decks: { id: string; title: string; slides: { id: string }[]; checks: number; objectives: number }[]; rows: { id: string }[] }
@@ -35,12 +36,14 @@ test('every slide of the inventory is copied, in the 2D order (but for the moves
   for (const inv of mine) {
     const d = decks.get(inv.id)!;
     assert.equal(d.title, inv.title);
-    assert.deepEqual(d.slides.map((s) => s.id), playOrder(inv.id, inv.slides.map((s) => s.id)), `${inv.id}: the slide ids and order are the 2D app's, with the moves a review put in`);
+    // (the slides a review of the owner's added have no 2D row: own-slides.ts)
+    const ours = (s: { id: string }) => OWN_3D_SLIDES.includes(`${inv.id}/${s.id}`);
+    assert.deepEqual(d.slides.filter((s) => !ours(s)).map((s) => s.id), playOrder(inv.id, inv.slides.map((s) => s.id)), `${inv.id}: the slide ids and order are the 2D app's, with the moves a review put in`);
     assert.equal(d.checks.length, inv.checks, `${inv.id}: the quick check`);
     assert.equal(d.objectives.length, inv.objectives, `${inv.id}: the objectives`);
-    for (const s of d.slides) { n++; assert.ok(inventory.rows.some((r) => r.id === `slide:${inv.id}/${s.id}`), `slide:${inv.id}/${s.id} is an inventory row`); }
+    for (const s of d.slides) { n++; if (ours(s)) continue; assert.ok(inventory.rows.some((r) => r.id === `slide:${inv.id}/${s.id}`), `slide:${inv.id}/${s.id} is an inventory row`); }
   }
-  assert.equal(n, 138);
+  assert.equal(n, 138 + 5);   // (and the five trichrome slides, 30 Nov)
 });
 
 test('Baveno VIII only: no copied word cites Baveno VII', () => {
@@ -95,7 +98,7 @@ test('every slide is planned; every need has an owner batch; a landed feature ha
       if (readiness(d.slides[p.index]!).wired) wired++;
     }
   }
-  assert.equal(total, 138);
+  assert.equal(total, 138 + 5);
   console.log(`B13b: ${total} slides planned, ${wired} wired now; open needs by batch ${[...owners].filter(([, n]) => n).map(([b, n]) => `${b} ${n}`).join(', ')}`);
 });
 

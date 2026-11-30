@@ -6,7 +6,7 @@ export const DECK: CopiedDeck = {
  "id": "lobule",
  "level": "advanced",
  "title": "Inside the lobule: the site of each disease",
- "minutes": 7,
+ "minutes": 9,
  "sections": [
   [
    "The lobule",
@@ -116,6 +116,32 @@ export const DECK: CopiedDeck = {
    ]
   },
   {
+   "id": "stain",
+   "preset": "healthy",
+   "cam": "lobule",
+   "layers": [
+    "trichrome"
+   ],
+   "compare": [
+    {
+     "label": "Healthy",
+     "own": true
+    },
+    {
+     "label": "Cirrhosis",
+     "preset": "cirr-decomp"
+    }
+   ],
+   "kicker": "The lobule",
+   "title": "Trichrome stains collagen blue",
+   "line": "Masson's trichrome colors hepatocyte cytoplasm red and collagen blue, so a biopsy shows where in the lobule the fibrosis lies.",
+   "notes": "Masson's trichrome is the routine stain for fibrosis on a liver biopsy. Cytoplasm stains red, nuclei blue-black and collagen blue; thin new collagen stains pale and dense old collagen deep blue. In a normal liver the blue is limited to the portal tract stroma and the wall of the central vein. The model draws only collagen added by disease, so the healthy lobule here shows none. Fibrosis is staged on this stain. METAVIR: F0 no fibrosis, F1 portal fibrosis without septa, F2 portal fibrosis with few septa, F3 numerous septa without cirrhosis, F4 cirrhosis. The slides that follow show where each disease lays the collagen down, not a stage.",
+   "ask": [
+    "What does a trichrome stain show that H&E does not?",
+    "Collagen, in blue, so the stage and the pattern of fibrosis can be read."
+   ]
+  },
+  {
    "id": "schisto",
    "terms": {
     "portal venules": "lobule:triad",
@@ -141,6 +167,28 @@ export const DECK: CopiedDeck = {
    "ask": [
     "Why do patients with schistosomiasis bleed from varices but rarely have ascites?",
     "The resistance is presinusoidal: the portal pressure is high, but the sinusoidal pressure, which drives ascites formation, is not."
+   ]
+  },
+  {
+   "id": "schisto-stain",
+   "preset": "schisto",
+   "cam": "lobule",
+   "layers": [
+    "trichrome"
+   ],
+   "data": "tiles",
+   "tiles": [
+    "pv",
+    "hvpg"
+   ],
+   "kicker": "Presinusoidal",
+   "site": "presin",
+   "title": "On trichrome the collagen cuffs the portal tracts",
+   "line": "The blue stays around the portal venules, with little in the sinusoids, so the resistance sits upstream of them. The HVPG is {hvpg}.",
+   "notes": "This is Symmers pipestem fibrosis: broad collagen around the portal tracts, the lobular architecture kept, no nodules. The sinusoids carry no excess collagen, so the sinusoidal pressure and the WHVP stay near normal and liver function is preserved. On biopsy the granulomas, sometimes with eggs, sit in the portal tracts. A needle core can miss the large tracts, and ultrasound grades periportal fibrosis better than biopsy does.",
+   "ask": [
+    "A trichrome shows broad portal fibrosis without nodules. Why is the HVPG normal?",
+    "The collagen surrounds the portal venules, upstream of the sinusoids, and the wedged pressure reflects the sinusoids."
    ]
   },
   {
@@ -204,6 +252,37 @@ export const DECK: CopiedDeck = {
    ]
   },
   {
+   "id": "cirr-stain",
+   "preset": "cirr-decomp",
+   "cam": "lobule",
+   "layers": [
+    "trichrome"
+   ],
+   "data": "tiles",
+   "tiles": [
+    "hvpg"
+   ],
+   "compare": [
+    {
+     "label": "Compensated",
+     "preset": "cirr-comp"
+    },
+    {
+     "label": "Decompensated",
+     "own": true
+    }
+   ],
+   "kicker": "Sinusoidal",
+   "site": "sin",
+   "title": "Broad septa come with a higher HVPG",
+   "line": "Blue septa link the portal tracts and ring nodules of hepatocytes. Thin pale septa are young collagen; broad deep blue septa are older. The HVPG is {hvpg}.",
+   "notes": "In cirrhosis the trichrome shows septa joining portal tracts and central veins around regenerative nodules. Young septa are thin and stain pale; mature septa are broad, dense and deep blue. Septal thickness and small nodule size on biopsy each correlate with the HVPG (Nagula, J Hepatol 2006), which is why the Laennec system splits F4 into 4A to 4C by septal width. Histology is still not how CSPH is found: Baveno VIII defines it as an HVPG ≥10 mmHg, and in most patients an LSM ≥25 kPa rules it in without a catheter. In the model the septa run between portal tracts, and the stain shows how far the collagen has matured from compensated to decompensated disease.",
+   "ask": [
+    "Two biopsies are both F4. Which patient likely has the higher HVPG?",
+    "The one with broad septa and small nodules: septal thickness tracks the HVPG."
+   ]
+  },
+  {
    "id": "sos",
    "terms": {
     "central veins": "lobule:central",
@@ -229,6 +308,27 @@ export const DECK: CopiedDeck = {
    "ask": [
     "Why does the HVPG rise in sinusoidal obstruction syndrome, but not in Budd–Chiari syndrome?",
     "The resistance lies upstream of the hepatic veins, between the wedged and free positions; in Budd–Chiari the resistance is downstream of both."
+   ]
+  },
+  {
+   "id": "sos-stain",
+   "preset": "sos",
+   "cam": "lobule:central",
+   "layers": [
+    "trichrome"
+   ],
+   "data": "tiles",
+   "tiles": [
+    "hvpg"
+   ],
+   "kicker": "Postsinusoidal",
+   "site": "postsin",
+   "title": "On trichrome, collagen narrows the small central veins",
+   "line": "Collagen rings the central vein and reaches into zone 3, downstream of the sinusoids. The wedged pressure sees it, and the HVPG is {hvpg}.",
+   "notes": "As sinusoidal obstruction syndrome evolves, the occluded central veins and the zone 3 sinusoids lay down loose collagen, first under the venular endothelium and then out into zone 3. Trichrome shows it best: the vein lumen narrows to a slit inside a blue collar. Early disease is mostly sinusoidal dilatation, congestion and hemorrhage in zone 3, with little collagen. When the diagnosis is unclear and the platelet count is low, a transjugular biopsy gives the histology and the HVPG in one procedure.",
+   "ask": [
+    "Where is the collagen in established SOS?",
+    "In and around the small central veins and in zone 3, downstream of the sinusoids."
    ]
   },
   {

@@ -4,6 +4,7 @@
 // the HVPG talk, on the numbers of this app's own engine replaying the talk. No browser.
 import { loadSource } from '../src/decks/source.ts';
 import { test } from 'node:test';
+import { OWN_3D_SLIDES } from '../src/parity/own-slides.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
@@ -85,7 +86,9 @@ async function check(d: CopiedDeck, results: { fp: Fp }[], where: string, live =
 for (const id of HP_IDS) {
   test(`${id}: every tile of every slide is the 2D app's (name, number, unit, rating word and colour, scale bar, "from" line), on the 2D engine's numbers`, async () => {
     // (the 2D deck's own slides: the numbers fixture is 2D's, slide for slide; a slide cut into several, decks/overlay.ts, reads the same numbers on each part)
-    const d = await loadSource(id, false) as Awaited<ReturnType<typeof loadHpDeck>>;
+    const d0 = await loadSource(id, false) as Awaited<ReturnType<typeof loadHpDeck>>;
+    // (the slides a review of the owner's added have no 2D numbers: own-slides.ts)
+    const d = { ...d0, slides: d0.slides.filter((s) => !OWN_3D_SLIDES.includes(`${id}/${s.id}`)) };
     const g = nums.decks[id]!;
     assert.equal(g.length, d.slides.length);
     // (the 2D engine's parameters are not in the numbers fixture: a slide on a TIPS reads its PPG against the 12 mmHg line, which the fixture rows say)

@@ -5,9 +5,13 @@ export const SAY_MORE: Record<string, Record<string, string>> = {
   lobule: {
     lobule: 'Blood enters the lobule at the portal tracts and leaves by the central vein. Every disease in this talk sits somewhere along that path.',
     zones: 'Oxygen is extracted along the sinusoid, so zone 3 runs closest to hypoxia. That is why ischemia and congestion hit it first.',
+    stain: 'Trichrome turns collagen blue and hepatocytes red. Press Cirrhosis and blue septa appear between the portal tracts.',
     schisto: 'Eggs lodge in the portal venules and heal as pipestem fibrosis. Read the card: the portal pressure is high, the HVPG barely moves.',
+    'schisto-stain': 'Stain the same liver. The blue cuffs the portal tracts and barely reaches the sinusoids, so the wedge reads normal.',
     cirr: 'Collagen fills the space of Disse, the fenestrae close and stellate cells contract. The resistance is in the sinusoid itself.',
+    'cirr-stain': 'Thin pale septa are young collagen, broad deep blue ones are old. Press Compensated, then Decompensated, and watch the HVPG climb with them.',
     sos: 'Conditioning injures the sinusoidal endothelium, and the cells slough into the small central veins. The resistance sits between the wedge and the free hepatic vein, so the HVPG rises.',
+    'sos-stain': 'Later in SOS the small central veins scar. On trichrome the lumen is a slit inside a blue collar, downstream of the sinusoids.',
     cong: 'Right atrial pressure travels back to the central veins, and zone 3 sinusoids dilate: the nutmeg liver. Portal and wedged pressures rise together.',
     wedge: 'The wedged column ends at the sinusoids. In cirrhosis that is the portal pressure; in schistosomiasis it is not, so the WHVP stays normal.',
     'wedge-sinusoid': 'Point to the two numbers on the card. The portal pressure is high, the sinusoids are not, and the wedge reads the sinusoids.',
@@ -43,6 +47,7 @@ export const SAY_MORE: Record<string, Record<string, string>> = {
     stiff: 'Her LSM stays <10 kPa despite portal hypertension. Varices with a normal LSM point to a noncirrhotic cause.',
     psvd: 'A different patient, never outside Europe, with a big spleen and an LSM of 5.6 kPa.'
       + ' Porto-sinusoidal vascular disorder: the portal venules narrow and disappear, and a biopsy makes the diagnosis.',
+    'psvd-stain': 'Read this trichrome for what is missing: no septa ringing nodules. Without cirrhosis on an adequate core, the diagnosis holds.',
     'path-psvdscope': 'The stiffness and platelet rules that spare a screening EGD in cirrhosis do not apply here. Screen with EGD at diagnosis.',
     'path-psvdscore': 'PSVD needs a specific sign, such as varices or collaterals, or histology, with cirrhosis excluded on an adequate biopsy. Spleen stiffness alone is not specific.',
     'psvd-care': 'If he bleeds, manage it as in cirrhosis: acute care and secondary prophylaxis are the same. TIPS for recurrent or refractory bleeding.',

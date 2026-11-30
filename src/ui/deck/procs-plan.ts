@@ -55,9 +55,14 @@ export const washOf = (s: { wash?: unknown; visual?: unknown }): boolean => !!s.
 export type LayerKey = 'lymph' | 'zones' | 'bile' | 'trichrome';
 export const LAYER_KEYS: readonly LayerKey[] = ['lymph', 'zones', 'bile', 'trichrome'];
 
-/** The lobule's layers on a slide (2D slideLayers): the viewer's own, with zones off and whatever the slide names on. */
+/** The layers a slide owns outright: off unless the slide names them, whatever the viewer has on.
+ *  (The trichrome stain: Mohammad, 30 Nov, "make sure the slides know when to turn on and off trichrome".) */
+export const SLIDE_OWNED_LAYERS: readonly LayerKey[] = ['zones', 'trichrome'];
+
+/** The lobule's layers on a slide (2D slideLayers): the viewer's own lymph and bile, the slide-owned layers off, and whatever the slide names on. */
 export function layersWant(viewer: Record<LayerKey, boolean>, s: { layers?: unknown } | CopiedSlide): Record<LayerKey, boolean> {
-  const want = { ...viewer, zones: false };
+  const want = { ...viewer };
+  for (const k of SLIDE_OWNED_LAYERS) want[k] = false;
   for (const k of layersOf(s)) if ((LAYER_KEYS as readonly string[]).includes(k)) want[k as LayerKey] = true;
   return want;
 }

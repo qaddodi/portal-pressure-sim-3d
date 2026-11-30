@@ -79,6 +79,7 @@ const TABLE: Feature[] = [
   done('ripple', 'B3', 'Pulse ripples along the vessels (2D draws no halo either: the slide\'s glow is what shows)', 'src/ui/deck/figure-link.ts'),
   done('calipers', 'B11', 'Calipers on a varix or the spleen', 'src/ui/deck/figure-link.ts'),
   done('layers:zones', 'B8', 'The lobule\'s zone bands', 'src/ui/deck/procs-link.ts'),
+  done('layers:trichrome', 'B8', 'The lobule\'s trichrome stain, eased on by the slide', 'src/ui/deck/procs-link.ts'),
   done('scales', 'B12', 'The Anatomy / Lobule / Sinusoid scale switch on the slide', 'src/ui/cards/SlideControls.tsx'),
   done('view:circuit', 'B7', 'The Circuit view', 'src/scene/circuit/geometry.ts'),
   // what the person can do on the slide
@@ -160,6 +161,7 @@ export function needsOf(s: CopiedSlide): string[] {
   if (s.calipers) need.add('calipers');
   if (s.wash) need.add('wash');
   if (Array.isArray(s.layers) && s.layers.includes('zones')) need.add('layers:zones');
+  if (Array.isArray(s.layers) && s.layers.includes('trichrome')) need.add('layers:trichrome');
   if (s.scales) need.add('scales');
   if (s.view === 'circuit') need.add('view:circuit');
   if (s.compare?.length) need.add('compare');

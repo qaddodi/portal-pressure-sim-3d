@@ -249,6 +249,28 @@ export const DECK: CopiedDeck = {
    ]
   },
   {
+   "id": "psvd-stain",
+   "preset": "psvd",
+   "cam": "lobule",
+   "layers": [
+    "trichrome"
+   ],
+   "data": "tiles",
+   "tiles": [
+    "hvpg",
+    "lsm"
+   ],
+   "kicker": "Another patient",
+   "site": "presin",
+   "title": "On trichrome, PSVD has no cirrhosis",
+   "line": "The collagen stays in the portal tracts, with no septa ringing nodules. That absence is part of the diagnosis, and it is why the LSM is only {lsm}.",
+   "notes": "Porto-sinusoidal vascular disorder is diagnosed on an adequate biopsy without cirrhosis, so the trichrome is read for what is missing: no nodules surrounded by fibrous septa. Thin, incomplete septa can occur and are one of the specific lesions (incomplete septal cirrhosis). The portal venules are narrowed or absent (obliterative portal venopathy), and a reticulin stain shows nodular regenerative hyperplasia better than the trichrome does. The model draws only the portal tract collagen. A core of ≥20 mm, or a shorter one that is conclusive, counts as adequate.",
+   "ask": [
+    "Why must the biopsy be adequate to diagnose PSVD?",
+    "The diagnosis requires the absence of cirrhosis, and a short or fragmented core can miss it."
+   ]
+  },
+  {
    "id": "path-psvdscope",
    "cam": "liver",
    "glow": [

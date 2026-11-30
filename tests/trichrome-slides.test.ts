@@ -1,0 +1,42 @@
+// Each slide owns the trichrome stain (Mohammad, 30 Nov 2026: "make sure the slides know when to turn on and off trichrome cuz I saw that if I have it on then all lobule slides have it").
+// Every slide of every deck, as the talk plays it (the overlay and the cut slides laid on): the stain is on exactly where the slide names it, whatever the viewer has on in the Layers menu,
+// and the slides that name it are the trichrome teaching slides. Node only: the scene's own ease (TRI_EASE_MS, tests/trichrome.test.ts) carries every change, so nothing snaps.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
+import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
+import { loadSource } from '../src/decks/source.ts';
+import { withOverlay } from '../src/decks/overlay.ts';
+import type { CopiedDeck } from '../src/decks/hp/types.ts';
+import { layersOf, layersWant } from '../src/ui/deck/procs-plan.ts';
+import { readiness } from '../src/decks/hp/hooks.ts';
+
+const decks: CopiedDeck[] = [];
+for (const id of AG_IDS) decks.push(withOverlay((await loadAgDeck(id)) as never));
+for (const id of RW_IDS) decks.push(withOverlay((await loadSource(id)) as never));
+for (const id of HP_IDS) decks.push(withOverlay(await loadHpDeck(id)));
+const rows = decks.flatMap((d) => d.slides.map((s) => ({ key: `${d.id}/${s.id}`, s })));
+
+/** The trichrome teaching slides (30 Nov 2026). */
+const STAINED = ['lobule/stain', 'lobule/schisto-stain', 'lobule/cirr-stain', 'lobule/sos-stain', 'ncph/psvd-stain'];
+
+test('the stain is on exactly on the slides that name it, with the viewer\'s switch on or off', () => {
+  assert.ok(rows.length > 400, `only ${rows.length} slides read`);
+  for (const viewerOn of [true, false]) {
+    for (const { key, s } of rows) {
+      const want = layersWant({ lymph: true, zones: false, bile: true, trichrome: viewerOn }, s);
+      assert.equal(want.trichrome, layersOf(s).includes('trichrome'), `${key} (viewer ${viewerOn ? 'on' : 'off'})`);
+    }
+  }
+});
+
+test('the slides that name the stain are the trichrome teaching slides, each in the lobule, each wired', () => {
+  const named = rows.filter((r) => layersOf(r.s).includes('trichrome')).map((r) => r.key).sort();
+  assert.deepEqual(named, [...STAINED].sort());
+  for (const k of STAINED) {
+    const { s } = rows.find((r) => r.key === k)!;
+    assert.match(String(s.cam), /^lobule/, `${k} is framed in the lobule`);
+    assert.ok(readiness(s as never).wired, `${k} plays whole`);
+  }
+});
