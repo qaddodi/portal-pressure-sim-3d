@@ -3,7 +3,6 @@
 // health, smaller and more crowded cells in cirrhosis; about a fifth binucleate; and today's tiles one constant away.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { GAP, HEPATOCYTE_LOOK, SD_N, cellDataSteps, lobuleWalls, sdAt, seedTable, type CellData } from '../src/scene/lobule/hepatocytes.ts';
 
@@ -72,12 +71,8 @@ test('the build is stepped (no one step lays the whole field), and the seed tabl
   assert.ok(Math.abs(x0 - data.healthy.seeds[0]!.x) < 0.07, 'the first seed\'s x, 16-bit');
 });
 
-test('today\'s tiles are one constant away: HEPATOCYTE_LOOK = \'tiles\' builds no cell plate and leaves the tiles shown', () => {
+test('the look switch is on V1 (the in-lobule test below checks the plate is built, whole on the first shown frame, and hides the tiles)', () => {
   assert.equal(HEPATOCYTE_LOOK, 'granular-zones');
-  const src = readFileSync(new URL('../src/scene/micro3d/lobule3d.ts', import.meta.url), 'utf8');
-  assert.match(src, /this\.hep = HEPATOCYTE_LOOK === 'granular-zones' \? new CellPlate\(/, 'the plate is made only with the switch on');
-  assert.match(src, /if \(!h\) return false;/, 'no plate, nothing stepped');
-  assert.match(src, /if \(h\.opacity >= 1\) \{ this\.cells\.group\.visible = false; this\.nuclei\.group\.visible = false; \}/, 'the tiles hide only under a whole plate');
 });
 
 test('in the lobule: the idle priming builds the plate with the tiles, so the first shown frame is V1 whole and the tiles never show', async () => {
@@ -101,4 +96,17 @@ test('in the lobule: the idle priming builds the plate with the tiles, so the fi
   assert.equal(l3.hep!.opacity, 1, 'V1 whole on the first shown frame, no fade over the tiles');
   assert.equal(tiles.group.visible, false, 'the tiles are hidden from the first frame');
   assert.ok(l3.hep!.mesh.visible);
+});
+
+test('a change of look glides the cells\' colours over several frames and ends exactly on the new look (no one-frame switch)', async () => {
+  const { createShared } = await import('../src/scene/materials/cel.ts');
+  const { LobuleView } = await import('../src/scene/lobule/view.ts');
+  const { Lobule3D } = await import('../src/scene/micro3d/lobule3d.ts');
+  const p = new Lobule3D(new LobuleView(createShared()), createShared()).hep!, u = (p as unknown as { mat: { uniforms: Record<string, { value: unknown }> } }).mat.uniforms;
+  p.setLook('light'); assert.equal(u.uDark!.value, 0);
+  const trace: number[] = []; let moving = true, n = 0;
+  while (moving && n++ < 200) { moving = p.setLook('dark', 16); trace.push(u.uDark!.value as number); }
+  assert.ok(trace.filter((v) => v > 0.05 && v < 0.95).length >= 4, `middle values over frames: ${trace.map((v) => v.toFixed(2))}`);
+  assert.equal(u.uDark!.value, 1);
+  assert.equal(p.setLook('dark', 16), false, 'nothing moves once settled');
 });

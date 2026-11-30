@@ -298,6 +298,9 @@ export function seedTable(data: CellData): Uint8Array {
 }
 
 /** The look's colours, from its tokens, as the mock set them (OKLab offsets of --og-liver-1 for the cytoplasm by zone, --lz-shade for the nuclei). */
+/** How long a change of look takes to settle on the cells. */
+export const LOOK_GLIDE_MS = 160;
+
 export function cellColours(look: LookId) {
   const L = lookColours(look), dark = L.dark;
   const sh = (c: number[], dL: number, da = 0, db = 0): [number, number, number] => {
@@ -436,10 +439,10 @@ vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
     o = mix(o, uNucRim, aaw(abs(nd - nr), 0.6, h) * 0.95);
   }
   // the membrane: a thin deeper line of the cell's own colour where it meets a neighbour or the space of Disse
-  o = mix(o, liftL(cy, uDark > 0.5 ? -0.27 : -0.31), aaw(bd, 0.6, h) * 0.8);
+  o = mix(o, liftL(cy, mix(-0.31, -0.27, uDark)), aaw(bd, 0.6, h) * 0.8);
   // a dying zone 3 cell: it shrinks off its widened sinusoid and pales toward a ghost
   float a = 1.0;
-  if (dead > 0.0) { o = mix(o, ghostOf(o, uDark > 0.5 ? -0.06 : 0.06), 0.75 * dead); a = smoothstep(dead * 7.0 - h, dead * 7.0 + h, bd); }
+  if (dead > 0.0) { o = mix(o, ghostOf(o, mix(0.06, -0.06, uDark)), 0.75 * dead); a = smoothstep(dead * 7.0 - h, dead * 7.0 + h, bd); }
   a *= clamp((bd + 0.5 * h) / h, 0.0, 1.0);
   return vec4(o * a, a);
 }
@@ -483,7 +486,7 @@ export class CellPlate {
       blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
     });
     this.mesh = new Mesh(new PlaneGeometry(side, side), this.mat);
-    this.mesh.position.z = z; this.mesh.name = 'lobule3d/hepatocytes-v1'; this.mesh.frustumCulled = false; this.mesh.visible = false;
+    this.mesh.position.z = z; this.mesh.name = 'lobule3d/hepatocytes-v1'; this.mesh.frustumCulled = false;
     this.gen = cellDataSteps(net, this.box);
     const cv = net.courses.find((c) => c.kind === 'cv');
     this.cvAt = cv ? toPx(cv.pts[0]![0], cv.pts[0]![1]) : [PX / 2, PX / 2];
@@ -505,19 +508,33 @@ export class CellPlate {
     this.ready = true;
     return true;
   }
-  /** The look's colours (once per look). */
-  setLook(look: LookId): void {
-    if (look === this.look) return;
+  private lookTo: ReturnType<typeof cellColours> | null = null;
+  /** The look's colours. The first call sets them; a later look glides to them over LOOK_GLIDE_MS (dt = ms since the last call), never snapping. True while still moving. */
+  setLook(look: LookId, dt = Infinity): boolean {
+    if (look !== this.look) { this.lookTo = cellColours(look); }
+    const first = this.look === '';
     this.look = look;
-    const c = cellColours(look), u = this.mat.uniforms, v3 = (k: string, x: number[]) => (u[k]!.value as Vector3).set(x[0]!, x[1]!, x[2]!);
-    u.uDark!.value = c.dark ? 1 : 0; v3('uZ3', c.z3); v3('uZ1', c.z1); v3('uNucFill', c.nucFill); v3('uNucRim', c.nucRim); v3('uNucleolus', c.nucleolus); v3('uLipo', c.lipo);
+    const c = this.lookTo;
+    if (!c) return false;
+    const u = this.mat.uniforms, k = first || !Number.isFinite(dt) ? 1 : 1 - Math.exp(-Math.max(0, dt) / LOOK_GLIDE_MS);
+    let moving = false;
+    const to = (key: string, x: number[]): void => {
+      const v = u[key]!.value as Vector3, d = Math.abs(x[0]! - v.x) + Math.abs(x[1]! - v.y) + Math.abs(x[2]! - v.z);
+      if (d < 0.002) { v.set(x[0]!, x[1]!, x[2]!); return; }
+      v.set(v.x + (x[0]! - v.x) * k, v.y + (x[1]! - v.y) * k, v.z + (x[2]! - v.z) * k); moving = true;
+    };
+    const dk = u.uDark!, goal = c.dark ? 1 : 0;
+    if (Math.abs(goal - (dk.value as number)) < 0.002) dk.value = goal; else { dk.value = (dk.value as number) + (goal - (dk.value as number)) * k; moving = true; }
+    to('uZ3', c.z3); to('uZ1', c.z1); to('uNucFill', c.nucFill); to('uNucRim', c.nucRim); to('uNucleolus', c.nucleolus); to('uLipo', c.lipo);
+    if (!moving) this.lookTo = null;
+    return moving;
   }
   /** The state now: congestion, the septa's maturity (the cirrhotic layout comes in from septU 0.55 to 0.85), the sinusoids' widening. */
   setState(congU: number, septU: number, swell: { whole: number; share: number }): void {
     const u = this.mat.uniforms, t = clamp((septU - 0.55) / 0.3);
     u.uCu!.value = congU; u.uMixL!.value = t * t * (3 - 2 * t); (u.uSwell!.value as Vector2).set(swell.whole, swell.share);
   }
-  set opacity(v: number) { this.mat.uniforms.uOpacity!.value = v; this.mesh.visible = v > 0.001; }
+  set opacity(v: number) { this.mat.uniforms.uOpacity!.value = v; }
   get opacity(): number { return this.mat.uniforms.uOpacity!.value as number; }
   /** The built data (tests). */
   get data(): CellData | undefined { return this.box.data; }

@@ -454,7 +454,8 @@ export class Lobule3D {
     const lyF = f.lyFade, biF = f.bileFade;
     inf(this.lt, -LT_R * R * (1 - lyF)); this.duct.setSwell(-(1 - lyF), 0); this.duct.setHug(f.sinSwell.whole, f.sinSwell.share); inf(this.bile, -BILE_BC_R * R * (1 - biF));
     const lymphOn = lyF > 0.002, bileOn = biF > 0.002;
-    this.lt.group.visible = lymphOn; this.duct.group.visible = lymphOn; this.mouthLv.group.visible = lymphOn; this.bile.group.visible = bileOn;
+    for (const g of [this.lt, this.duct, this.mouthLv]) g.group.visible = lymphOn;
+    this.bile.group.visible = bileOn;
     // the central vein opens and narrows with congestion and its collagen (the flat view's radius)
     const kcv = f.cvRadiusNow / DISC_R.cv;
     this.mouthCv.group.scale.set(kcv, kcv, 1);
@@ -657,13 +658,13 @@ export class Lobule3D {
     if (!h) return false;
     if (!h.ready && !h.step(unseen || force ? 10 : 4, () => clock.now())) return true;
     const f = this.flat, c = f.cur;
-    h.setLook(look); h.setState(c.congU, c.septU, f.sinSwell); h.setCv(f.cvRadiusNow);
-    if (h.opacity >= 1) return false;
     const dt = this.hepAt < 0 ? 0 : Math.max(0, now - this.hepAt);
     this.hepAt = now;
+    const glide = h.setLook(look, unseen || force ? Infinity : dt); h.setState(c.congU, c.septU, f.sinSwell); h.setCv(f.cvRadiusNow);
+    if (h.opacity >= 1) return glide;
     h.opacity = unseen || force ? 1 : Math.min(1, h.opacity + dt / 450);
     if (h.opacity >= 1) { this.cells.group.visible = false; this.nuclei.group.visible = false; }
-    return h.opacity < 1;
+    return glide || h.opacity < 1;
   }
 
   /** Every hepatocyte as 2D paints it (lobule-paint.js paintLobule): its colour by zone and tone, zone 3's cells dead in congestion, the plates thickening and losing order in cirrhosis. */

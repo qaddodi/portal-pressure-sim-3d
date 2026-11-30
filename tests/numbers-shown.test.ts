@@ -19,6 +19,8 @@ const PRINTS: Record<string, readonly string[]> = {
 const shownOf = (s: Record<string, unknown>): Set<string> => new Set([
   ...(tileKeys(s, false) as string[]), ...(tileKeys(s, true) as string[]), ...((s.key as string[] | undefined) ?? []), ...(shownBy(s) as string[]),
   ...PRINTS[(s.tool as { kind?: string } | undefined)?.kind ?? ''] ?? [],
+  // (a trial card with `pressure` draws the HVPG scale and prints the slide's HVPG and the one before it: charts/trial pressureLayout, 29 Nov)
+  ...((s.tool as { kind?: string; pressure?: boolean } | undefined)?.kind === 'trial' && (s.tool as { pressure?: boolean }).pressure ? ['hvpg'] : []),
 ]);
 
 test('every reading a slide\'s title or line cites from its own state is shown with it, but for the listed slides', async () => {

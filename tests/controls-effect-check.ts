@@ -80,7 +80,8 @@ export async function checkDecks(ids: readonly string[]): Promise<Seen[]> {
       const tool = (s.tool as { kind?: string } | undefined)?.kind ?? '';
       const t = tilesAt(slides, res as never, i, false);
       const lineKeys = tokensOf(String(s.line ?? '')).flatMap(({ token }) => (token.kind === 'value' && !(token as { at?: string }).at ? [(token as { key: string }).key] : []));
-      const inst = tool === 'hvpg' ? ['whvp', 'fhvp', 'hvpg'] : tool === 'fibroscan' ? ['lsm', 'ssm'] : [];
+      const inst = tool === 'hvpg' ? ['whvp', 'fhvp', 'hvpg'] : tool === 'trial' && (s.tool as { pressure?: boolean }).pressure ? ['hvpg'] :   // (a trial card with `pressure` draws the HVPG scale, 29 Nov: it prints the slide's HVPG and the one before)
+         tool === 'fibroscan' ? ['lsm', 'ssm'] : [];
       const keys = [...new Set([...lineKeys, ...((s.tiles as string[] | undefined) ?? []), ...((s.key as string[] | undefined) ?? []), ...(t?.keys ?? []), ...(t?.head ?? []), ...inst])].filter((k) => k in TILE);
       const printed = (fp: Fp) => keys.filter((k) => valueText(k, fp as never) !== valueText(k, ownFp as never)).map((k) => `${k} ${valueText(k, ownFp as never)} → ${valueText(k, fp as never)}`);
       const judge = (label: string, fp: Fp | undefined, params: unknown): void => {
