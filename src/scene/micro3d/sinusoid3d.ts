@@ -22,7 +22,7 @@ import { HCT_HEALTHY } from '../lobule/model.ts';
 import { CELL, SEED, SLOT, UM, canaliculusAt, cellOf, edgeAt, nucAt, poreAt, poreOpenness, underNucleus, type Pore } from '../sinusoid/layout.ts';
 import { TROUGH_K, WALL, buildBore, buildCut, buildNucleusSection, buildShellSteps, newWeights, phiAt, wallColumns, type Weights } from './sinusoid-wall.ts';
 import { CEL_STYLE } from '../cel-style.ts';
-import { GRAIN, hepatocyteLook, nucleusWobble } from '../sinusoid/hepatocyte-look.ts';
+import { GRAIN, hepatocyteLook, nucleusWobble } from '../sinusoid/lens.ts';
 import { SHAPE_NODES, SHAPE_RAMP, restDisseW, restHalfW, shapeInverse, shapeUniform } from './sinusoid-shape.ts';
 import {
   MeshBuilder, MicroMany, MicroPart, COPY_W, Pacer, meshWork, type P2, type RGB, chaikin, ellipsoid, hazeUniforms, microMaterials, rawRGB, outlineNormals, pillow, placeAt, tube, unitRbc, unitRod, unitSphere,
@@ -456,7 +456,7 @@ export class Sinusoid3D {
     this.bores.setTint(mix3(P.cEndo, P.cEndoE, 0.4));
     this.lastPal = P; this.paintWall();
     this.disse.setTint(P.cLymph);
-    // (the hepatocytes take the Lobule's granular cytoplasm and N5's mauve nucleus: sinusoid/hepatocyte-look.ts; the villi keep the old cell colour and line)
+    // (the hepatocytes take the Lobule's granular cytoplasm and N5's mauve nucleus: sinusoid/lens.ts; the villi keep the old cell colour and line)
     const H = hepatocyteLook(this.look);
     this.cells.setTint(H.cell); this.cells.setInk(H.line); this.cells.setGrain(GRAIN.amp, GRAIN.freq);
     this.nuclei.setTint(H.nucleus); this.nuclei.setInk(inkOf(H.nucleus));
