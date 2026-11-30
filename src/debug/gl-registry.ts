@@ -20,6 +20,7 @@ import { SPECTRUM_FS, SPECTRUM_VS } from '../ui/tests/doppler/spectrum-gl.ts';
 import { ENDO_VS } from '../ui/tests/copied/endo-shader.copied.js';
 import { endoShaderSource } from '../ui/tests/endo/endo-under.ts';
 import { LOBULE_PLATE_FS, LOBULE_PLATE_VS } from '../scene/lobule/plate.ts';
+import { CELLS_FS, CELLS_VS } from '../scene/lobule/hepatocytes.ts';
 import { LOBULE_FIELD_FS, LOBULE_FIELD_VS } from '../scene/lobule/field.ts';
 import { AA_FS, AA_VS } from '../scene/post-aa.ts';
 import { DOF_COPY_FS, DOF_GATHER_FS, DOF_MIX_FS, DOF_VS } from '../scene/post-dof.ts';
@@ -62,7 +63,7 @@ export const GL_FILES: Record<string, string> = {
 export function namedSources(): Map<string, string> {
   return new Map<string, string>([
     [VESSEL_VS, 'vessel'], [VESSEL_FS, 'vessel'], [SKIN_VS, 'skin'], [SKIN_FS, 'skin'], [TOON_VS, 'toon'], [TOON_FS, 'toon'], [INK_VS, 'ink'], [INK_FS, 'ink'],
-    [ORGAN_VS, 'organ wash'], [ORGAN_FS, 'organ wash'], [JET_INK_VS, 'bleed jet ink'], [JET_INK_FS, 'bleed jet ink'], [RES_VS, 'circuit resistors'], [RES_FS, 'circuit resistors'], [PLATE_VS, 'circuit plate'], [PLATE_FS, 'circuit plate'], [LOBULE_PLATE_VS, 'lobule plate'], [LOBULE_PLATE_FS, 'lobule plate'], [LOBULE_FIELD_VS, 'lobule field'], [LOBULE_FIELD_FS, 'lobule field'], [DOT_VS, 'circuit dots'], [DOT_FS, 'circuit dots'], [DOF_GATHER_FS, 'post dof'], [DOF_MIX_FS, 'post dof mix'], [DOF_COPY_FS, 'post dof copy'], [MICRO_VS, 'micro3d toon'], [MICRO_FS, 'micro3d toon'], [MICRO_INK_VS, 'micro3d ink'], [MICRO_INK_FS, 'micro3d ink'],
+    [ORGAN_VS, 'organ wash'], [ORGAN_FS, 'organ wash'], [JET_INK_VS, 'bleed jet ink'], [JET_INK_FS, 'bleed jet ink'], [RES_VS, 'circuit resistors'], [RES_FS, 'circuit resistors'], [PLATE_VS, 'circuit plate'], [PLATE_FS, 'circuit plate'], [LOBULE_PLATE_VS, 'lobule plate'], [LOBULE_PLATE_FS, 'lobule plate'], [CELLS_VS, 'lobule cells'], [CELLS_FS, 'lobule cells'], [LOBULE_FIELD_VS, 'lobule field'], [LOBULE_FIELD_FS, 'lobule field'], [DOT_VS, 'circuit dots'], [DOT_FS, 'circuit dots'], [DOF_GATHER_FS, 'post dof'], [DOF_MIX_FS, 'post dof mix'], [DOF_COPY_FS, 'post dof copy'], [MICRO_VS, 'micro3d toon'], [MICRO_FS, 'micro3d toon'], [MICRO_INK_VS, 'micro3d ink'], [MICRO_INK_FS, 'micro3d ink'],
   ]);
 }
 
@@ -98,6 +99,8 @@ export function rawPrograms(fibroText: string): Program[] {
     // the inspector's vessel program (?inspect: scene/vessels/debug-view.ts): the same sources with the VDBG hooks
     lateMaterialProgram('vessel (inspector)', VESSEL_VS, VESSEL_FS, { VDBG: 1 }),
     lateMaterialProgram('lobule plate', LOBULE_PLATE_VS, LOBULE_PLATE_FS),   // (the plate is mounted only with the lobule view: Plan 28, an undeclared mapCB reached a phone because no node run ever held this program)
+    // (V1's hepatocytes, lobule/hepatocytes.ts: mounted only with the lobule view and only once its data stands)
+    lateMaterialProgram('lobule cells', CELLS_VS, CELLS_FS),
     lateMaterialProgram('organ wash', ORGAN_VS, ORGAN_FS),
     ...organArtPrograms(),
     lateMaterialProgram('post aa', AA_VS, AA_FS),

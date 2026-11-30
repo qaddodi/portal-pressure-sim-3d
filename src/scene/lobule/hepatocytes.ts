@@ -1,0 +1,528 @@
+// The hepatocytes, look V1 "Granular zones" (Mohammad, 29 Nov 2026, 11:07 PM ET: "let's implement V1; make sure we can revert if needed"; the approved sheet is
+// docs/approved/hepatocytes.md, the mock /mnt/project-files/hepatocyte-mocks/granular-zoned/V1-granular-zones-*.png).
+//
+// The cells are polygons that tile the plates between the vessels (a power diagram of seeds laid along each plate: one cell thick where the plate is narrow, two where it is
+// wide; in cirrhosis smaller cells of mixed size, two to three thick and out of order). Every cell ends at a vessel wall: the seeds and the cells' extent come from the
+// distance to the 3D lobule's own vessels at their own widths (weld-courses.ts, the lymph hugging each sinusoid, the bile, the tract mouths), and a congested sinusoid's
+// widening pushes the cells back with it ("hepatocytes do NOT cross vessels... borders should end at vessels"). The look (zone 3 deeper and warmer with lipofuscin, zone 1
+// paler, fine granules, speckled nuclei with a nucleolus, a fifth of the cells binucleate, thin membranes) is drawn per pixel by CELLS_FS on one plate under the marks plate.
+//
+// REVERT: set HEPATOCYTE_LOOK to 'tiles' below. The 3D tiles (micro3d/lobule3d.ts cellSteps) are untouched and come back exactly as before this change (commit 21a6ac4d).
+import {
+  CustomBlending, DataTexture, DoubleSide, LinearFilter, Mesh, NearestFilter, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, RGBAFormat, ShaderMaterial, UnsignedByteType, Vector2, Vector3,
+} from 'three';
+import type { LobuleNet } from './geometry.ts';
+import { hexFrac } from './geometry.ts';
+import { DISC_R, LT_R, congShare, sinRadius } from './widths.ts';
+import { DUCT_R } from './sizes.ts';
+import { endTaper, lyTaper } from './lymph.ts';
+import { bileWeldCourses, bloodWeldCourses } from './weld-courses.ts';
+import { HA_K, BD_K } from './weld-bend.ts';
+import { PLATE_BOX, PLATE_PX, PLATE_S } from './plate.ts';
+import { lookColours } from './lz-colours.ts';
+import { fromOklab, toOklab } from '../lenses/oklab.ts';
+import { FADE_GLSL } from '../materials/shaders.ts';
+import type { LookId } from '../../looks/looks.ts';
+
+/** The one switch: 'granular-zones' is V1 (the cell plate, the tiles hidden); 'tiles' brings back the 3D tiles exactly as they were. */
+export const HEPATOCYTE_LOOK: 'granular-zones' | 'tiles' = 'granular-zones';
+
+/** The plate's side in px (the marks plate's): every length below is in these px, y down from the plate's top left, as the plate's canvas. */
+export const PX = PLATE_PX;
+/** The distance field's side (2 px a texel) and the cell-id map's (4 px a texel, three nearest seeds each). */
+export const SD_N = PX / 2, ID_N = PX / 4;
+/** The space of Disse: a cell stops this far from a vessel's surface (px). */
+export const GAP = 3.9;
+/** The most seeds a layout may have (ids are packed in 10 bits, 1023 meaning none). */
+export const MAX_SEEDS = 1023;
+/** Texels per seed in the seed table, and its rows (two layouts of 1024). */
+export const SEED_W = 5, SEED_ROWS = 2048;
+const SD_MAX = 63.75;
+
+const B = PLATE_BOX * PLATE_S, SC = PX / (2 * B), RPX = PLATE_S * SC;   // (lobule radii to px)
+const toPx = (lx: number, ly: number): [number, number] => [(lx * PLATE_S + B) * SC, (ly * PLATE_S + B) * SC];
+const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+function hash(x: number, y: number, s: number): number {
+  let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+}
+
+/** A vessel as the cells see it: its samples (px), its radius at each (px), and how its wall moves in congestion (the radius of the sinusoid it is or hugs, px; 0 for none). */
+interface Wall { pts: [number, number][]; rad: number[]; swellR: number[]; share: number[] }
+
+/** Every vessel of the lobule at rest, at the widths the 3D lobule draws it. */
+export function lobuleWalls(net: LobuleNet): Wall[] {
+  const box: { walls?: Wall[] } = {}, it = lobuleWallSteps(net, box);
+  while (!it.next().done);
+  return box.walls!;
+}
+function* lobuleWallSteps(net: LobuleNet, box: { walls?: Wall[] }): Generator<void> {
+  const out: Wall[] = [], H = { R: 1, over: 0, tube: 0, bile: 0 }, SG = { vessel: 8, bile: 6 };
+  const byKey = new Map(net.courses.map((c) => [`${c.kind}${c.id}`, c]));
+  const rhoOf = (p: [number, number]) => Math.hypot(p[0], p[1]);
+  for (const w of bloodWeldCourses(net, H, SG)) {
+    const c = byKey.get(w.key)!, sin = c.kind === 's0' || c.kind === 's1' || c.kind === 's2' || c.kind === 'an';
+    const lp = w.pts.map((p): [number, number] => [p[0]!, -p[1]!]);
+    out.push({ pts: lp.map((p) => toPx(p[0], p[1])), rad: w.rad.map((r) => r * RPX), swellR: w.rad.map((r) => (sin ? r * RPX : 0)), share: lp.map((p) => congShare(rhoOf(p))) });
+  }
+  yield;
+  for (const c of net.courses) {
+    if (c.kind === 'ly') {
+      const sib = net.courses[c.sib!]!;
+      out.push({ pts: c.pts.map((p) => toPx(p[0], p[1])), rad: c.pts.map((_, i) => DUCT_R * lyTaper(c.rho[i]!) * endTaper(c, i) * RPX),
+        swellR: c.rho.map((r) => sinRadius(sib.kind as 's0', r) * RPX), share: c.rho.map((r) => congShare(r)) });
+    } else if (c.kind === 'lt') out.push({ pts: c.pts.map((p) => toPx(p[0], p[1])), rad: c.pts.map(() => LT_R * RPX), swellR: c.pts.map(() => 0), share: c.pts.map(() => 0) });
+    else if (c.kind === 'pv' || c.kind === 'ha' || c.kind === 'bd' || c.kind === 'lv' || c.kind === 'cv') {
+      const r = c.kind === 'ha' ? DISC_R.ha * HA_K : c.kind === 'bd' ? DISC_R.bd * BD_K : DISC_R[c.kind];
+      out.push({ pts: [toPx(c.pts[0]![0], c.pts[0]![1])], rad: [r * RPX], swellR: [0], share: [0] });
+    }
+  }
+  yield;
+  for (const w of bileWeldCourses(net, H, SG)) out.push({ pts: w.pts.map((p) => toPx(p[0]!, -p[1]!)), rad: w.rad.map((r) => r * RPX), swellR: w.rad.map(() => 0), share: w.rad.map(() => 0) });
+  box.walls = out;
+}
+
+/** One seed of a layout, with what the shader needs of its cell. */
+export interface CellSeed { x: number; y: number; w: number; tone: number; bi: boolean; nx: number; ny: number; cx: number; cy: number; rn: number; Rc: number; inr: number; ang: number; area: number }
+export interface CellLayout { seeds: CellSeed[]; ids: Uint8Array }
+/** What the cell plate draws from: the distance field (R: px to the nearest wall x4, G: that wall's congestion radius x8, B: its share of the widening x255) and two layouts. */
+export interface CellData { sd: Uint8Array; sdPx: Float32Array; healthy: CellLayout; cirrhosis: CellLayout }
+
+/** Exact euclidean distance transform of a mask (Felzenszwalb), in texels. */
+function* edt(mask: Uint8Array, n: number, out: { d?: Float32Array }): Generator<void> {
+  const INF = 1e20, f = new Float64Array(n * n);
+  for (let i = 0; i < n * n; i++) f[i] = mask[i] ? 0 : INF;
+  const v = new Int32Array(n), z = new Float64Array(n + 1), g = new Float64Array(n), o = new Float64Array(n);
+  const pass = (off: number, stride: number) => {
+    for (let q = 0; q < n; q++) g[q] = f[off + q * stride]!;
+    let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
+    for (let q = 1; q < n; q++) {
+      let s = 0;
+      for (;;) { const p = v[k]!; s = (g[q]! + q * q - (g[p]! + p * p)) / (2 * q - 2 * p); if (s <= z[k]! && k > 0) k--; else break; }
+      if (s <= z[k]!) { v[0] = q; z[0] = -INF; z[1] = INF; k = 0; continue; }
+      k++; v[k] = q; z[k] = s; z[k + 1] = INF;
+    }
+    k = 0;
+    for (let q = 0; q < n; q++) { while (z[k + 1]! < q) k++; const p = v[k]!; o[q] = (q - p) * (q - p) + g[p]!; }
+    for (let q = 0; q < n; q++) f[off + q * stride] = o[q]!;
+  };
+  for (let x = 0; x < n; x++) { pass(x, n); if (x % 96 === 95) yield; }
+  for (let y = 0; y < n; y++) { pass(y * n, 1); if (y % 96 === 95) yield; }
+  const d = new Float32Array(n * n); for (let i = 0; i < n * n; i++) d[i] = Math.sqrt(f[i]!);
+  out.d = d;
+}
+
+/** The distance field, a row band at a time: px from each texel's centre to the nearest vessel surface or the hexagon's edge (0.975 of it, where the plates end). */
+function* distanceSteps(net: LobuleNet, out: { sdPx?: Float32Array; sd?: Uint8Array }): Generator<void> {
+  const n = SD_N, T = PX / n, near = new Float32Array(n * n), gR = new Float32Array(n * n), gB = new Float32Array(n * n), mask = new Uint8Array(n * n);
+  const inr = 0.975 * 0.8660254 * RPX, c0 = PX / 2;
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const x = (i + 0.5) * T - c0, y = (j + 0.5) * T - c0; let m = -1e9;
+      for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + (k * Math.PI) / 3; m = Math.max(m, x * Math.cos(a) + y * Math.sin(a)); }
+      const d = inr - m, id = j * n + i; near[id] = d; if (d <= 0) mask[id] = 1;
+    }
+    if (j % 32 === 31) yield;
+  }
+  const wb: { walls?: Wall[] } = {};
+  yield* lobuleWallSteps(net, wb);
+  const walls = wb.walls!, REACH = 16;
+  let segs = 0;
+  const cap = (ax: number, ay: number, bx: number, by: number, ra: number, rb: number, sa: number, sb: number, ha: number, hb: number) => {
+    const r = Math.max(ra, rb) + REACH, i0 = Math.max(0, Math.floor((Math.min(ax, bx) - r) / T)), i1 = Math.min(n - 1, Math.ceil((Math.max(ax, bx) + r) / T));
+    const j0 = Math.max(0, Math.floor((Math.min(ay, by) - r) / T)), j1 = Math.min(n - 1, Math.ceil((Math.max(ay, by) + r) / T));
+    const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const px = (i + 0.5) * T, py = (j + 0.5) * T, t = L2 > 0 ? clamp(((px - ax) * dx + (py - ay) * dy) / L2) : 0;
+      const d = Math.hypot(px - ax - dx * t, py - ay - dy * t) - (ra + (rb - ra) * t), id = j * n + i;
+      if (d < near[id]!) { near[id] = d; gR[id] = sa + (sb - sa) * t; gB[id] = ha + (hb - ha) * t; }
+      if (d <= 0) mask[id] = 1;
+    }
+  };
+  for (const w of walls) {
+    if (w.pts.length === 1) { const [x, y] = w.pts[0]!; cap(x, y, x, y, w.rad[0]!, w.rad[0]!, 0, 0, 0, 0); }
+    for (let k = 0; k + 1 < w.pts.length; k++) {
+      const a = w.pts[k]!, b = w.pts[k + 1]!;
+      cap(a[0], a[1], b[0], b[1], w.rad[k]!, w.rad[k + 1]!, w.swellR[k]!, w.swellR[k + 1]!, w.share[k]!, w.share[k + 1]!);
+      if (++segs % 200 === 0) yield;
+    }
+  }
+  const fo: { d?: Float32Array } = {};
+  yield* edt(mask, n, fo);
+  const far = fo.d!;
+  yield;
+  const sdPx = new Float32Array(n * n), sd = new Uint8Array(n * n * 4);
+  for (let id = 0; id < n * n; id++) {
+    // (exact near a wall; past the reach of the exact pass, the distance to the nearest wall texel, which is within a texel of the surface)
+    const v = near[id]! < REACH - 2 ? near[id]! : Math.min(near[id]!, far[id]! * T);
+    const s = mask[id] ? 0 : Math.max(0, v);
+    sdPx[id] = s;
+    sd[4 * id] = Math.round(clamp(s, 0, SD_MAX) * 4); sd[4 * id + 1] = Math.round(clamp(gR[id]! * 8, 0, 255)); sd[4 * id + 2] = Math.round(clamp(gB[id]!) * 255); sd[4 * id + 3] = 255;
+    if (id % 131072 === 131071) yield;
+  }
+  out.sdPx = sdPx; out.sd = sd;
+}
+
+/** The distance field at a point (px), bilinear. */
+export function sdAt(sdPx: Float32Array, x: number, y: number): number {
+  const n = SD_N, fx = clamp(x / 2 - 0.5, 0, n - 1.001), fy = clamp(y / 2 - 0.5, 0, n - 1.001), i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j;
+  const a = sdPx[j * n + i]!, b = sdPx[j * n + i + 1]!, c = sdPx[(j + 1) * n + i]!, d = sdPx[(j + 1) * n + i + 1]!;
+  return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+}
+
+/** A layout: seeds, one Lloyd step, the three nearest seeds of every id texel, and each cell's centroid, widest point, nucleus and size. */
+function* layoutSteps(sdPx: Float32Array, cir: boolean, out: { layout?: CellLayout }): Generator<void> {
+  const r0 = cir ? 32 : 38, C1 = 136, pts: [number, number][] = [], seedSalt = cir ? 77 : 7;
+  // the plate's half width about a point: the largest distance to a wall within 60 px (a max over a coarse grid of 8 px cells, 8 cells each way)
+  const CN = PX / 8, coarse = new Float32Array(CN * CN), hw = new Float32Array(CN * CN);
+  for (let j = 0; j < SD_N; j++) { for (let i = 0; i < SD_N; i++) { const c = (j >> 2) * CN + (i >> 2); coarse[c] = Math.max(coarse[c]!, sdPx[j * SD_N + i]!); } if (j % 256 === 255) yield; }
+  const tmp = new Float32Array(CN * CN);
+  for (let j = 0; j < CN; j++) {
+    for (let i = 0; i < CN; i++) { let m = 0; for (let k = Math.max(0, i - 8); k <= Math.min(CN - 1, i + 8); k++) m = Math.max(m, coarse[j * CN + k]!); tmp[j * CN + i] = m; }
+    if (j % 64 === 63) yield;
+  }
+  for (let j = 0; j < CN; j++) {
+    for (let i = 0; i < CN; i++) { let m = 0; for (let k = Math.max(0, j - 8); k <= Math.min(CN - 1, j + 8); k++) m = Math.max(m, tmp[k * CN + i]!); hw[j * CN + i] = m; }
+    if (j % 64 === 63) yield;
+  }
+  yield;
+  const cs = r0 / Math.SQRT2, gw = Math.ceil(PX / cs), occ = new Int32Array(gw * gw).fill(-1);
+  const free = (x: number, y: number, rr: number, reach: number) => {
+    const gx = (x / cs) | 0, gy = (y / cs) | 0;
+    for (let oy = -reach; oy <= reach; oy++) for (let ox = -reach; ox <= reach; ox++) {
+      const xx = gx + ox, yy = gy + oy; if (xx < 0 || yy < 0 || xx >= gw || yy >= gw) continue;
+      const q = occ[yy * gw + xx]!; if (q >= 0 && Math.hypot(pts[q]![0] - x, pts[q]![1] - y) < rr) return false;
+    }
+    return true;
+  };
+  const put = (x: number, y: number) => { occ[((y / cs) | 0) * gw + ((x / cs) | 0)] = pts.length; pts.push([x, y]); };
+  // healthy: each row's seeds on the level of the distance where that row's middle is (one row when the plate is narrow, two when wide); cirrhosis: an even scatter
+  for (let t = 0; t < 900000 && pts.length < MAX_SEEDS; t++) {
+    if (t % 12000 === 11999) yield;
+    const x = hash(t, 1, seedSalt) * PX, y = hash(t, 2, seedSalt) * PX, s = sdAt(sdPx, x, y);
+    if (s < GAP + (cir ? r0 * 0.28 : 4)) continue;
+    if (!cir) {
+      const h = hw[((y / 8) | 0) * CN + ((x / 8) | 0)]!, rows = 2 * (h - GAP) < C1 ? 1 : 2, target = rows === 1 ? h : GAP + (h - GAP) * 0.5;
+      if (Math.abs(s - target) > (rows === 1 ? 2.2 : 1.6)) continue;
+    }
+    if (free(x, y, r0, 2)) put(x, y);
+  }
+  // (the holes the rows leave where a plate forks or ends, filled at a wider spacing)
+  if (!cir) for (let t = 0; t < 400000 && pts.length < MAX_SEEDS; t++) {
+    if (t % 12000 === 11999) yield;
+    const x = hash(t, 8, 9) * PX, y = hash(t, 9, 9) * PX; if (sdAt(sdPx, x, y) < GAP + 9) continue;
+    if (free(x, y, r0 * 1.5, 4)) put(x, y);
+  }
+  const rr = r0 * 0.55;
+  const seeds = pts.map(([x, y], i) => ({ x, y, w: cir ? (hash(i, 3, 11) - 0.45) * 1.6 * rr * rr : (hash(i, 3, 11) - 0.5) * 0.2 * rr * rr, i }));
+  // assignment on the id grid: the three nearest seeds (power distance) of each tissue texel
+  const G = 64, gn = Math.ceil(PX / G), T = PX / ID_N, nId = ID_N * ID_N;
+  const l1 = new Int32Array(nId), l2 = new Int32Array(nId), l3 = new Int32Array(nId), eA = new Float32Array(nId), sA = new Float32Array(nId);
+  const assign = function* (): Generator<void> {
+    const grid: number[][] = Array.from({ length: gn * gn }, () => []);
+    seeds.forEach((s, i) => grid[Math.min(gn - 1, Math.floor(s.y / G)) * gn + Math.min(gn - 1, Math.floor(s.x / G))]!.push(i));
+    l1.fill(-1); l2.fill(-1); l3.fill(-1);
+    for (let j = 0; j < ID_N; j++) {
+      for (let i = 0; i < ID_N; i++) {
+        const x = (i + 0.5) * T, y = (j + 0.5) * T, id = j * ID_N + i, s = sdAt(sdPx, x, y); sA[id] = s;
+        if (s <= GAP - 2) continue;
+        const gx = Math.floor(x / G), gy = Math.floor(y / G);
+        let b1 = -1, b2 = -1, b3 = -1, d1 = 1e18, d2 = 1e18, d3 = 1e18;
+        for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
+          const cx = gx + ox, cy = gy + oy; if (cx < 0 || cy < 0 || cx >= gn || cy >= gn) continue;
+          for (const k of grid[cy * gn + cx]!) {
+            const q = seeds[k]!, d = (x - q.x) ** 2 + (y - q.y) ** 2 - q.w;
+            if (d < d1) { d3 = d2; b3 = b2; d2 = d1; b2 = b1; d1 = d; b1 = k; } else if (d < d2) { d3 = d2; b3 = b2; d2 = d; b2 = k; } else if (d < d3) { d3 = d; b3 = k; }
+          }
+        }
+        l1[id] = b1; l2[id] = b2; l3[id] = b3;
+        eA[id] = b2 < 0 ? 99 : (d2 - d1) / (2 * Math.hypot(seeds[b2]!.x - seeds[b1]!.x, seeds[b2]!.y - seeds[b1]!.y));
+      }
+      if (j % 24 === 23) yield;
+    }
+  };
+  yield* assign();
+  { const sx = new Float64Array(seeds.length), sy = new Float64Array(seeds.length), sn = new Float64Array(seeds.length);
+    for (let id = 0; id < nId; id++) { const l = l1[id]!; if (l < 0 || sA[id]! <= GAP) continue; sx[l] += (id % ID_N + 0.5) * T; sy[l] += (Math.floor(id / ID_N) + 0.5) * T; sn[l]++; }
+    seeds.forEach((s, j) => { if (sn[j]) { s.x = sx[j]! / sn[j]!; s.y = sy[j]! / sn[j]!; } }); }
+  yield* assign();
+  // each cell's area, centroid, widest point (its in-radius) and nucleus
+  const cells = seeds.map(() => ({ n: 0, cx: 0, cy: 0, inr: 0, bx: 0, by: 0 }));
+  for (let id = 0; id < nId; id++) {
+    const l = l1[id]!; if (l < 0 || sA[id]! <= GAP) continue;
+    const c = cells[l]!, x = (id % ID_N + 0.5) * T, y = (Math.floor(id / ID_N) + 0.5) * T, bd = Math.min(eA[id]!, sA[id]! - GAP);
+    c.n++; c.cx += x; c.cy += y; if (bd > c.inr) { c.inr = bd; c.bx = x; c.by = y; }
+  }
+  const areas = cells.map((c) => c.n).filter((v) => v > 0).sort((a, b) => a - b), med = areas[areas.length >> 1] ?? 1;
+  const out2: CellSeed[] = seeds.map((s, j) => {
+    const c = cells[j]!, n = Math.max(c.n, 1), cx = c.n ? c.cx / n : s.x, cy = c.n ? c.cy / n : s.y, area = c.n * T * T;
+    const g0 = sdAt(sdPx, s.x + 2, s.y) - sdAt(sdPx, s.x - 2, s.y), g1 = sdAt(sdPx, s.x, s.y + 2) - sdAt(sdPx, s.x, s.y - 2), a = Math.atan2(g1, g0) + Math.PI / 2;
+    const bi = c.n > med * 0.7 && hash(j, 5, 3) < (cir ? 0.34 : 0.22);   // a fifth to a quarter of adult hepatocytes have two nuclei; more in regeneration
+    const anis = cir ? 0.72 + 0.7 * hash(j, 9, 1) ** 1.6 : 0.93 + 0.14 * hash(j, 9, 1);
+    const rn = c.n < med * 0.3 ? 0 : Math.min(c.inr * 0.5, (cir ? 7.4 : 8.6) * anis * (bi ? 0.84 : 1));   // (slivers at a clip show no nucleus)
+    const nx = c.n ? c.bx * 0.6 + cx * 0.4 : cx, ny = c.n ? c.by * 0.6 + cy * 0.4 : cy;
+    const ang = (((a + Math.PI / 2) % Math.PI) + Math.PI) % Math.PI;
+    return { x: s.x, y: s.y, w: s.w, tone: hash(j, 4, 5), bi, nx, ny, cx, cy, rn, Rc: Math.sqrt(area / Math.PI) * 1.15, inr: c.inr, ang, area };
+  });
+  // the id map: three 10-bit ids a texel (1023: none)
+  const ids = new Uint8Array(nId * 4), enc = (v: number) => (v < 0 ? 1023 : v);
+  for (let id = 0; id < nId; id++) {
+    const a = enc(l1[id]!), b = enc(l2[id]!), c = enc(l3[id]!);
+    ids[4 * id] = a & 255; ids[4 * id + 1] = (a >> 8) | ((b & 63) << 2); ids[4 * id + 2] = (b >> 6) | ((c & 15) << 4); ids[4 * id + 3] = c >> 4;
+  }
+  out.layout = { seeds: out2, ids };
+}
+
+/** The whole of the cell plate's data, in steps (each `yield` is a place a frame's share may end): the distance field, then the healthy and the cirrhotic layouts. */
+export function* cellDataSteps(net: LobuleNet, out: { data?: CellData }): Generator<void> {
+  const d: { sdPx?: Float32Array; sd?: Uint8Array } = {};
+  yield* distanceSteps(net, d);
+  const h: { layout?: CellLayout } = {}, c: { layout?: CellLayout } = {};
+  yield* layoutSteps(d.sdPx!, false, h);
+  yield* layoutSteps(d.sdPx!, true, c);
+  out.data = { sd: d.sd!, sdPx: d.sdPx!, healthy: h.layout!, cirrhosis: c.layout! };
+}
+
+/** The seed table: five texels a seed (position, nucleus, centroid, weight and nucleus size and tone, cell size), the healthy layout in rows 0-1023, the cirrhotic in 1024-2047. */
+export function seedTable(data: CellData): Uint8Array {
+  const t = new Uint8Array(SEED_W * SEED_ROWS * 4);
+  const u16 = (o: number, v: number) => { const q = Math.round(clamp(v, 0, 65535)); t[o] = q >> 8; t[o + 1] = q & 255; };
+  [data.healthy, data.cirrhosis].forEach((L, li) => L.seeds.forEach((s, k) => {
+    const o = ((li * 1024 + k) * SEED_W) * 4;
+    u16(o, s.x * 16); u16(o + 2, s.y * 16); u16(o + 4, s.nx * 16); u16(o + 6, s.ny * 16); u16(o + 8, s.cx * 16); u16(o + 10, s.cy * 16);
+    u16(o + 12, (s.w / 1024 + 0.5) * 65535); t[o + 14] = Math.round(clamp(s.rn * 16, 0, 255)); t[o + 15] = (s.bi ? 128 : 0) + Math.round(s.tone * 127);
+    t[o + 16] = Math.round(clamp(s.Rc * 2, 0, 255)); t[o + 17] = Math.round(clamp(s.inr * 4, 0, 255)); t[o + 18] = Math.round((s.ang / Math.PI) * 255); t[o + 19] = 255;
+  }));
+  return t;
+}
+
+/** The look's colours, from its tokens, as the mock set them (OKLab offsets of --og-liver-1 for the cytoplasm by zone, --lz-shade for the nuclei). */
+export function cellColours(look: LookId) {
+  const L = lookColours(look), dark = L.dark;
+  const sh = (c: number[], dL: number, da = 0, db = 0): [number, number, number] => {
+    const o = toOklab(c as [number, number, number]), r = fromOklab([o[0] + dL, o[1] + da, o[2] + db]);
+    return [clamp(r[0]), clamp(r[1]), clamp(r[2])];
+  };
+  const cell = L.rgb01('--og-liver-1'), nuc = L.rgb01('--lz-shade');
+  return {
+    dark,
+    z3: dark ? sh(cell, 0.1, 0.016, 0.012) : sh(cell, -0.1, 0.02, 0.02),   // zone 3, by the central vein: deeper and warmer
+    z1: dark ? sh(cell, 0.22) : sh(cell, -0.02),                          // zone 1, by the portal tract: paler
+    nucFill: sh(nuc, dark ? 0.16 : 0.12), nucRim: sh(nuc, -0.1), nucleolus: sh(nuc, -0.24),
+    lipo: (dark ? [0.86, 0.66, 0.3] : [0.7, 0.48, 0.18]) as [number, number, number],
+  };
+}
+
+const f = (v: number) => v.toFixed(5);
+export const CELLS_VS = /* glsl */ `
+varying vec2 vUv;
+void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+
+export const CELLS_FS = /* glsl */ `
+varying vec2 vUv;
+uniform sampler2D uSd;      // px to the nearest wall x4, that wall's congestion radius x8, its share of the widening
+uniform sampler2D uIds;     // three nearest seeds a texel, 10 bits each; healthy rows 0-511, cirrhotic 512-1023
+uniform sampler2D uSeeds;   // the seed table (seedTable)
+uniform float uMixL;        // 0 the healthy layout, 1 the cirrhotic (crossfaded with the septa's maturity)
+uniform float uCu;          // congestion now: zone 3's cells die (dead-cells.ts)
+uniform vec3 uCv;          // the central vein now: its centre and its live wall radius (px), which widens in outflow block
+uniform vec2 uSwell;        // the sinusoids' widening now (view.ts sinSwell: whole, share), the cells pushed back with it
+uniform float uOpacity;
+uniform float uDark;
+uniform vec3 uZ3;
+uniform vec3 uZ1;
+uniform vec3 uNucFill;
+uniform vec3 uNucRim;
+uniform vec3 uNucleolus;
+uniform vec3 uLipo;
+${FADE_GLSL}
+const float PX = ${f(PX)};
+const float GAP = ${f(GAP)};
+const float SEED_W = ${f(SEED_W)};
+const float SEED_ROWS = ${f(SEED_ROWS)};
+const float ID_N = ${f(ID_N)};
+const float HEX_R = ${f(RPX)};
+float b255(float v) { return floor(v * 255.0 + 0.5); }
+float u16(vec2 hl) { return b255(hl.x) * 256.0 + b255(hl.y); }
+vec4 seedTx(float id, float lay, float j) { return texture2D(uSeeds, vec2((j + 0.5) / SEED_W, (lay * 1024.0 + id + 0.5) / SEED_ROWS)); }
+// OKLab (Ottosson), so a lightness offset keeps the hue as the mock's did
+vec3 toLin(vec3 c) { return pow(max(c, 0.0), vec3(2.2)); }
+vec3 toSrgb(vec3 c) { return pow(max(c, 0.0), vec3(1.0 / 2.2)); }
+vec3 okFrom(vec3 c) {
+  vec3 l = toLin(c);
+  vec3 lms = vec3(0.4122214708 * l.r + 0.5363325363 * l.g + 0.0514459929 * l.b, 0.2119034982 * l.r + 0.6806995451 * l.g + 0.1073969566 * l.b,
+    0.0883024619 * l.r + 0.2817188376 * l.g + 0.6299787005 * l.b);
+  lms = pow(max(lms, 0.0), vec3(1.0 / 3.0));
+  return vec3(0.2104542553 * lms.x + 0.7936177850 * lms.y - 0.0040720468 * lms.z, 1.9779984951 * lms.x - 2.4285922050 * lms.y + 0.4505937099 * lms.z,
+    0.0259040371 * lms.x + 0.7827717662 * lms.y - 0.8086757660 * lms.z);
+}
+vec3 okTo(vec3 o) {
+  vec3 lms = vec3(o.x + 0.3963377774 * o.y + 0.2158037573 * o.z, o.x - 0.1055613458 * o.y - 0.0638541728 * o.z, o.x - 0.0894841775 * o.y - 1.2914855480 * o.z);
+  lms = lms * lms * lms;
+  vec3 l = vec3(4.0767416621 * lms.x - 3.3077115913 * lms.y + 0.2309699292 * lms.z, -1.2684380046 * lms.x + 2.6097574011 * lms.y - 0.3413193965 * lms.z,
+    -0.0041960863 * lms.x - 0.7034186147 * lms.y + 1.7076147010 * lms.z);
+  return clamp(toSrgb(l), 0.0, 1.0);
+}
+vec3 liftL(vec3 c, float dL) { vec3 o = okFrom(c); o.x += dL; return okTo(o); }
+vec3 ghostOf(vec3 c, float dL) { vec3 o = okFrom(c); o.x += dL; o.yz *= 0.35; return okTo(o); }
+// (a hash with no sin of a large number, which some phones' GPUs round into bands: Hoskins' hash12)
+float hash2(vec2 p, float s) { vec3 q = fract(vec3(p.xyx + s * 17.31) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float vnoise(vec2 p, float s) {
+  vec2 i = floor(p), q = fract(p), u = q * q * (3.0 - 2.0 * q);
+  float a = hash2(i, s), b = hash2(i + vec2(1.0, 0.0), s), c = hash2(i + vec2(0.0, 1.0), s), d = hash2(i + vec2(1.0, 1.0), s);
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+// fbm in -1..1, its finest octaves held back when a feature is under a screen pixel (fw: px a screen pixel), so the granules never shimmer
+float fbm(vec2 p, float s, float fw) {
+  float k2 = 1.0 - smoothstep(0.35, 0.7, fw * 2.1), k3 = 1.0 - smoothstep(0.35, 0.7, fw * 4.3);
+  float n = vnoise(p, s) * 0.6 + (vnoise(p * 2.1, s + 7.0) * 0.3 * k2 + 0.15 * (1.0 - k2)) + (vnoise(p * 4.3, s + 13.0) * 0.1 * k3 + 0.05 * (1.0 - k3));
+  return n * 2.0 - 1.0;
+}
+// a line of half width w at distance d, antialiased over a screen pixel (h), its ink kept when it is thinner than a pixel
+float aaw(float d, float w, float h) { return (1.0 - smoothstep(w - h, w + h, d)) * min(1.0, (w + 0.6) / (h + 0.6)); }
+// how far out across the hexagon (0 centre, 1 edge), geometry.ts hexFrac
+float hexFrac(vec2 p) {
+  vec2 l = (p - 0.5 * PX) / HEX_R; float m = 0.0;
+  for (int k = 0; k < 6; k++) { float a = 0.5235988 + float(k) * 1.0471976; m = max(m, (l.x * cos(a) + l.y * sin(a)) / 0.8660254); }
+  return m;
+}
+// dead-cells.ts deadAmount: zone 3's cells in congestion, a continuous amount from the vein
+float deadAmount(float cu, float q, float th) {
+  float e = 0.34 + 0.03 * sin(3.0 * th + 1.1) + 0.02 * sin(5.0 * th + 0.4);
+  return min(1.0, 1.25 * cu) * smoothstep(0.08, 0.16, cu) * (1.0 - smoothstep(e - 0.26, e + 0.06, q));
+}
+// one layout's cell at P (px, y down): premultiplied colour and alpha
+vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
+  vec4 it = texture2D(uIds, vec2(P.x / PX, (lay * ID_N + P.y / 4.0) / (2.0 * ID_N)));
+  float r0 = b255(it.r), r1 = b255(it.g), r2 = b255(it.b), r3 = b255(it.a);
+  float i0 = r0 + mod(r1, 4.0) * 256.0, i1 = floor(r1 / 4.0) + mod(r2, 16.0) * 64.0, i2 = floor(r2 / 16.0) + r3 * 16.0;
+  if (i0 > 1022.5) return vec4(0.0);
+  float best = 1e9, next = 1e9, bi = -1.0; vec2 bp = vec2(0.0), np = vec2(0.0);
+  for (int k = 0; k < 3; k++) {
+    float id = k == 0 ? i0 : k == 1 ? i1 : i2;
+    if (id > 1022.5) continue;
+    vec4 t0 = seedTx(id, lay, 0.0), t3 = seedTx(id, lay, 3.0);
+    vec2 s = vec2(u16(t0.rg), u16(t0.ba)) / 16.0;
+    float w = (u16(t3.rg) / 65535.0 - 0.5) * 1024.0, d = dot(P - s, P - s) - w;
+    if (d < best) { next = best; np = bp; best = d; bp = s; bi = id; } else if (d < next) { next = d; np = s; }
+  }
+  float e = next > 1e8 ? 99.0 : (next - best) / (2.0 * max(length(np - bp), 1e-3));
+  float bd = min(e, sdNow - GAP);
+  if (bd < -1.0) return vec4(0.0);
+  vec4 t1 = seedTx(bi, lay, 1.0), t2 = seedTx(bi, lay, 2.0), t3 = seedTx(bi, lay, 3.0), t4 = seedTx(bi, lay, 4.0);
+  vec2 nuc = vec2(u16(t1.rg), u16(t1.ba)) / 16.0, cen = vec2(u16(t2.rg), u16(t2.ba)) / 16.0;
+  float rn = b255(t3.b) / 16.0, fl = b255(t3.a), two = step(127.5, fl), tone = mod(fl, 128.0) / 127.0;
+  float Rc = max(b255(t4.r) / 2.0, 1.0), inr = max(b255(t4.g) / 4.0, 1.0), ang = t4.b * 3.14159265;
+  vec2 lc = (cen - 0.5 * PX) / HEX_R;
+  float q = hexFrac(cen), z = smoothstep(0.25, 0.85, q), dead = deadAmount(uCu, q, atan(lc.y, lc.x));
+  // the cytoplasm: zone 3 deeper and warmer, zone 1 paler; the cell's own tone, fine granules, a gentle dome lit from the upper left
+  vec2 rel = P - cen;
+  float lit = clamp(-2.0 * (rel.x + rel.y) / (Rc * Rc) * 0.7071 * (Rc / 1.15) * 0.6, -1.0, 1.0);
+  float gran = fbm(P * 0.33, 5.0, fw) * 0.6 + fbm(P * 0.891, 9.0, fw * 2.7) * 0.4;
+  vec3 cy = liftL(mix(uZ3, uZ1, z), (tone - 0.5) * 0.025 + gran * 0.045 + lit * 0.025);
+  // the nucleus (two in a binucleate cell, side by side across the plate), speckled, its nucleolus off its middle; gone in a dead cell
+  vec2 dir = vec2(cos(ang), sin(ang)) * rn * 1.2;
+  vec2 nv = P - nuc;
+  if (two > 0.5) { vec2 a = P - (nuc + dir), b = P - (nuc - dir); nv = dot(a, a) < dot(b, b) ? a : b; }
+  float nd = length(nv), nr = rn * (1.0 - smoothstep(0.25, 0.75, dead)), hb = clamp(bd / inr, 0.0, 1.0);
+  float lip = 0.8 * (1.0 - z) * smoothstep(0.52, 0.74, vnoise(P * 0.42, 23.0)) * smoothstep(0.3, 0.6, hb) * (1.0 - smoothstep(rn, rn + 4.0, nd));
+  vec3 o = mix(cy, uLipo, lip);
+  float h = max(0.6, 0.7 * fw);
+  if (nr > 0.05) {
+    vec3 nc = liftL(uNucFill, 0.06 * clamp(-(nv.x + nv.y) * 0.7071 / nr, -1.0, 1.0) + 0.168 * fbm(P * 0.55 + bi * 13.1, 17.0, fw));
+    nc = mix(nc, uNucleolus, aaw(length(nv - vec2(0.3, 0.22) * nr), max(0.9, nr * 0.16), h) * 0.85);
+    o = mix(o, nc, 1.0 - smoothstep(-h, h, nd - nr));
+    o = mix(o, uNucRim, aaw(abs(nd - nr), 0.6, h) * 0.95);
+  }
+  // the membrane: a thin deeper line of the cell's own colour where it meets a neighbour or the space of Disse
+  o = mix(o, liftL(cy, uDark > 0.5 ? -0.27 : -0.31), aaw(bd, 0.6, h) * 0.8);
+  // a dying zone 3 cell: it shrinks off its widened sinusoid and pales toward a ghost
+  float a = 1.0;
+  if (dead > 0.0) { o = mix(o, ghostOf(o, uDark > 0.5 ? -0.06 : 0.06), 0.75 * dead); a = smoothstep(dead * 7.0 - h, dead * 7.0 + h, bd); }
+  a *= clamp((bd + 0.5 * h) / h, 0.0, 1.0);
+  return vec4(o * a, a);
+}
+void main() {
+  vec2 P = vec2(vUv.x, 1.0 - vUv.y) * PX;
+  float fw = max(length(fwidth(P)), 1e-3);
+  vec4 sd = texture2D(uSd, P / PX);
+  // the wall where the cells stop, pushed back as the sinusoid it is (or hugs) widens: its radius there x (whole + share x its place's share), view.ts sinSwell
+  float sdNow = sd.r * 255.0 / 4.0 - sd.g * 255.0 / 8.0 * (uSwell.x + uSwell.y * sd.b);
+  sdNow = min(sdNow, length(P - uCv.xy) - uCv.z);
+  vec4 c = vec4(0.0);
+  if (uMixL < 0.999) c += cellAt(P, 0.0, sdNow, fw) * (1.0 - uMixL);
+  if (uMixL > 0.001) c += cellAt(P, 1.0, sdNow, fw) * uMixL;
+  if (fadedOut()) discard;
+  gl_FragColor = c * uOpacity;
+}`;
+
+const dataTex = (data: Uint8Array, w: number, h: number, linear: boolean): DataTexture => {
+  const t = new DataTexture(data, w, h, RGBAFormat, UnsignedByteType);
+  t.minFilter = linear ? LinearFilter : NearestFilter; t.magFilter = linear ? LinearFilter : NearestFilter; t.generateMipmaps = false; t.flipY = false; t.needsUpdate = true;
+  return t;
+};
+
+/** The cell plate: one plane the size of the marks plate, under it, drawing CELLS_FS from the data above. */
+export class CellPlate {
+  readonly mesh: Mesh;
+  readonly mat: ShaderMaterial;
+  private gen: Generator<void> | null;
+  private readonly box: { data?: CellData } = {};
+  private look = '';
+  ready = false;
+  constructor(net: LobuleNet, side: number, fade: { value: number }, z: number) {
+    const blank = dataTex(new Uint8Array(4), 1, 1, false);
+    this.mat = new ShaderMaterial({ name: 'lobule cells',
+      vertexShader: CELLS_VS, fragmentShader: CELLS_FS,
+      uniforms: { uSd: { value: blank }, uIds: { value: blank }, uSeeds: { value: blank }, uMixL: { value: 0 }, uCu: { value: 0 },
+        uSwell: { value: new Vector2() }, uCv: { value: new Vector3() }, uOpacity: { value: 0 }, uDark: { value: 1 },
+        uZ3: { value: new Vector3() }, uZ1: { value: new Vector3() },
+        uNucFill: { value: new Vector3() }, uNucRim: { value: new Vector3() }, uNucleolus: { value: new Vector3() }, uLipo: { value: new Vector3() }, fade },
+      transparent: true, depthWrite: false, depthTest: true, side: DoubleSide,
+      blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
+    });
+    this.mesh = new Mesh(new PlaneGeometry(side, side), this.mat);
+    this.mesh.position.z = z; this.mesh.name = 'lobule3d/hepatocytes-v1'; this.mesh.frustumCulled = false; this.mesh.visible = false;
+    this.gen = cellDataSteps(net, this.box);
+    const cv = net.courses.find((c) => c.kind === 'cv');
+    this.cvAt = cv ? toPx(cv.pts[0]![0], cv.pts[0]![1]) : [PX / 2, PX / 2];
+  }
+  private readonly cvAt: [number, number];
+  /** The central vein's live wall radius (lobule radii, view.ts cvRadiusNow). */
+  setCv(r: number): void { (this.mat.uniforms.uCv!.value as Vector3).set(this.cvAt[0], this.cvAt[1], r * RPX); }
+  /** A few ms of the data's build; true once it stands (the textures are sent then). */
+  step(budgetMs: number, now: () => number): boolean {
+    if (this.ready) return true;
+    const t0 = now();
+    while (this.gen && now() - t0 < budgetMs) if (this.gen.next().done) this.gen = null;
+    if (this.gen) return false;
+    const d = this.box.data!, u = this.mat.uniforms;
+    u.uSd!.value = dataTex(d.sd, SD_N, SD_N, true);
+    const ids = new Uint8Array(ID_N * ID_N * 8); ids.set(d.healthy.ids, 0); ids.set(d.cirrhosis.ids, ID_N * ID_N * 4);
+    u.uIds!.value = dataTex(ids, ID_N, ID_N * 2, false);
+    u.uSeeds!.value = dataTex(seedTable(d), SEED_W, SEED_ROWS, false);
+    this.ready = true;
+    return true;
+  }
+  /** The look's colours (once per look). */
+  setLook(look: LookId): void {
+    if (look === this.look) return;
+    this.look = look;
+    const c = cellColours(look), u = this.mat.uniforms, v3 = (k: string, x: number[]) => (u[k]!.value as Vector3).set(x[0]!, x[1]!, x[2]!);
+    u.uDark!.value = c.dark ? 1 : 0; v3('uZ3', c.z3); v3('uZ1', c.z1); v3('uNucFill', c.nucFill); v3('uNucRim', c.nucRim); v3('uNucleolus', c.nucleolus); v3('uLipo', c.lipo);
+  }
+  /** The state now: congestion, the septa's maturity (the cirrhotic layout comes in from septU 0.55 to 0.85), the sinusoids' widening. */
+  setState(congU: number, septU: number, swell: { whole: number; share: number }): void {
+    const u = this.mat.uniforms, t = clamp((septU - 0.55) / 0.3);
+    u.uCu!.value = congU; u.uMixL!.value = t * t * (3 - 2 * t); (u.uSwell!.value as Vector2).set(swell.whole, swell.share);
+  }
+  set opacity(v: number) { this.mat.uniforms.uOpacity!.value = v; this.mesh.visible = v > 0.001; }
+  get opacity(): number { return this.mat.uniforms.uOpacity!.value as number; }
+  /** The built data (tests). */
+  get data(): CellData | undefined { return this.box.data; }
+  dispose(): void {
+    this.mesh.geometry.dispose(); this.mat.dispose();
+    for (const k of ['uSd', 'uIds', 'uSeeds']) (this.mat.uniforms[k]!.value as DataTexture).dispose();
+  }
+}

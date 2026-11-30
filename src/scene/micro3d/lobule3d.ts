@@ -39,6 +39,7 @@ import { easeGrow, growGoal } from '../lobule/growth.ts';
 import { CV_FILL, CV_MESH_IN, CV_WALL, cvScarGrowth } from '../lobule/cv-intima.ts';
 import { cvGeom } from '../lobule/cv-band.ts';
 import { deadAmount } from '../lobule/dead-cells.ts';
+import { CellPlate, HEPATOCYTE_LOOK } from '../lobule/hepatocytes.ts';
 import { LOBULE_PLATE_FS, LOBULE_PLATE_VS, LOBULE_SCAR_VS, PLATE_BOX, paintPlateWorld, defaultCanvas, PLATE_PX, PLATE_S, type PlateState, plateInput, plateKey, plateQuantizer, plateShape } from '../lobule/plate.ts';
 import { tissueInk } from '../lobule/cel.ts';
 import { hexToRgb01 } from '../lenses/oklab.ts';
@@ -270,6 +271,9 @@ export class Lobule3D {
   private readonly sins: { c: Course; r: number }[];
   /** How many times the marks were painted (tests: a state change paints once). */
   paints = 0;
+  /** The hepatocytes, look V1 (lobule/hepatocytes.ts), when HEPATOCYTE_LOOK has it; null with 'tiles'. The tiles stay built under it (picking and tests read them) and hide once it is whole. */
+  readonly hep: CellPlate | null;
+  private hepAt = -1;
 
   /** `lazy`: Scene's way, the vessels' meshes are left to its idle slices (prepareVessels); built here otherwise (tests, the debug page). */
   constructor(flat: LobuleView, shared: CelShared, lazy = false) {
@@ -319,6 +323,9 @@ export class Lobule3D {
     this.marks = new Mesh(new PlaneGeometry(side, side), this.marksMat);
     this.marks.position.z = LZ.marks; this.marks.name = 'lobule3d/marks'; this.marks.frustumCulled = false;
     this.texFront = this.tex;
+    // (V1's cells lie just over the tiles' tops, so while they fade in they cover the tiles; they write no depth, so every vessel and the marks still draw over them. The neighbours' field is -3)
+    this.hep = HEPATOCYTE_LOOK === 'granular-zones' ? new CellPlate(this.flat.net, side, this.fade, LZ.cellTop + 0.004) : null;
+    if (this.hep) { this.hep.mesh.renderOrder = -2.5; this.group.add(this.hep.mesh); }
     // draw order: the ground and the tiles, then the marks over them, then every vessel (depth-tested against the tiles)
     this.ground.renderOrder = -6; this.cells.renderOrder = -5; this.nuclei.renderOrder = -5;
     const vessels = [this.sin.s0, this.sin.s1, this.sin.s2, this.sin.an, this.inlets, this.twigs, this.lt, this.duct, this.bile, this.mouthPv, this.mouthHa, this.mouthBd, this.mouthLv, this.mouthCv];
@@ -436,6 +443,7 @@ export class Lobule3D {
     if (look !== this.cellLook) { this.cellLook = look; this.cellKey = ck; this.cellGen = null; this.cellTween = null; this.buildCells(look, goal.congU, goal.septU); }
     else if (ck !== this.cellKey) { this.cellKey = ck; this.cellGen = this.cellSteps(look, goal.congU, goal.septU); }
     const cellsBusy = this.stepCells(unseen);
+    const hepBusy = this.stepHep(look, unseen, now, force);
     if (look !== this.lookKey) { this.lookKey = look; this.applyLook(look); }
     const inkBusy = this.stepInk(now);
     const marksBusy = this.stepMarks(unseen);
@@ -458,7 +466,7 @@ export class Lobule3D {
     this.buildGround(kcv, lymphOn);
     const washing = this.stepWash(now);
     const flowing = this.stepFlow(now, rate, lymphOn, bileOn);
-    return flowing || washing || changed || cellsBusy || marksBusy || inkBusy;
+    return flowing || washing || changed || cellsBusy || marksBusy || inkBusy || hepBusy;
   }
 
   // ---- the flow marks (quiet chevrons inside each vessel; they stop at the central vein's mouth and with the simulation) ------------------------
@@ -628,6 +636,7 @@ export class Lobule3D {
   /** The first cell build in steps (`primeCells`), so the idle priming of the lobule never lays every tile inside one slice: false while there is more, true once the tiles for the model's state stand (update() then finds
    *  them built and builds nothing). */
   primeCells(): boolean {
+    if (this.hep && !this.hep.step(6, () => clock.now())) return false;
     const look = this.flat.look, goal = this.flat.goalState;
     if (look === this.cellLook) return true;
     this.cellPrime ??= this.cellSteps(look, goal.congU, goal.septU);
@@ -638,6 +647,21 @@ export class Lobule3D {
     this.cells.setTint([1, 1, 1]); this.nuclei.setTint([1, 1, 1]);
     this.cellLook = look; this.cellKey = cellKeyOf(goal); this.cellGen = null; this.cellTween = null;
     return true;
+  }
+
+  /** V1's cells: their data built a few ms a frame, then faded in over the tiles (or laid at once while the lobule is unseen), then the tiles hidden; their state each frame. True while it moves. */
+  private stepHep(look: LookId, unseen: boolean, now: number, force: boolean): boolean {
+    const h = this.hep;
+    if (!h) return false;
+    if (!h.ready && !h.step(force ? 12 : 4, () => clock.now())) return true;
+    const f = this.flat, c = f.cur;
+    h.setLook(look); h.setState(c.congU, c.septU, f.sinSwell); h.setCv(f.cvRadiusNow);
+    if (h.opacity >= 1) return false;
+    const dt = this.hepAt < 0 ? 0 : Math.max(0, now - this.hepAt);
+    this.hepAt = now;
+    h.opacity = unseen || force ? 1 : Math.min(1, h.opacity + dt / 450);
+    if (h.opacity >= 1) { this.cells.group.visible = false; this.nuclei.group.visible = false; }
+    return h.opacity < 1;
   }
 
   /** Every hepatocyte as 2D paints it (lobule-paint.js paintLobule): its colour by zone and tone, zone 3's cells dead in congestion, the plates thickening and losing order in cirrhosis. */
@@ -1127,6 +1151,7 @@ export class Lobule3D {
   dispose(): void {
     this.disposed = true;
     for (const p of this.partsForTest) p.dispose();
+    this.hep?.dispose();
     this.marks.geometry.dispose(); this.marksMat.dispose(); this.tex?.dispose(); this.texSpare?.dispose(); this.atlas.dispose(); this.tauTex?.dispose(); this.plates.dispose(); this.plateReady?.bmp.close(); this.plateReady?.coll?.close();
   }
 }
