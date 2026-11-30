@@ -33,6 +33,9 @@ uniform vec3 mate1;
 // the skin's cut (u) where a skin takes the tube's end and carries the same eased width on through the node
 uniform vec2 mateCut;
 uniform vec2 mateK;   // how far each mate counts (1: always, the tube beside it is there; a mate that is drawn on and off, the ascending lumbar vein into the azygos's start, counts as far as it is drawn)
+uniform vec2 nbrHostOn;   // a sunk end's host on the MAP (circuit/map-sewn.ts), the start's then the end's: 1 where this vessel has one
+uniform vec2 nbrHostP[2];   // its node point, the map's own frame
+uniform vec3 nbrHostM[2];   // its data index, built diameter and width kind: its width is read as drawn now
 uniform float nbrMap;   // 1 on a map-only tube (circuit/tubes.ts: a liver branch): its nbr is the host it lies in on the MAP, so the union rule holds there too; 0 on every vessel of the figure (their map joins are skins)
 uniform vec4 nbrW0;   // a map-only tube's two tubes' width rules (the circW of the lane or branch each lies in): nbr.x is its distance from the first axis, nbr.y from the second (1000: none)
 uniform vec4 nbrW1;
@@ -341,6 +344,19 @@ void main() {
   float runOn = RUN_ON_PX * smoothstep(0.97, 1.0, fa);
   if (uv.x < 0.0001 && mate0.x >= 0.0) p -= aTan * (runOn * wpcV / vU);
   if (uv.x > 0.9999 && mate1.x >= 0.0) p += aTan * (runOn * wpcV / vU);
+  // A SUNK END'S UNION ON THE MAP (circuit/map-sewn.ts): the end's ink is held back where this vertex lies inside the host,
+  // a disc of the widest vessel's radius (as drawn now) round the end's node point. Every other
+  // vertex of such a vessel has none on the map, so a body nbr of its own (a fork mate in the figure) is never read against the map's hosts.
+  if (nbrHostOn.x + nbrHostOn.y > 0.0 && circT > 0.9) {
+    int he = uv.x > 0.5 ? 1 : 0;
+    vec3 hn = vec3(0.0);
+    if ((he == 1 ? nbrHostOn.y : nbrHostOn.x) > 0.5) {
+      vec3 hm = nbrHostM[he];
+      float rh = 0.5 * max(circMateWidth(hm), circMateMin(hm) * circPerPx) * CIRC_MAPK;
+      hn = vec3(length(p.xy - circTurnPt(vec3(nbrHostP[he], 0.0)).xy), rh, -1000.0);
+    }
+    vNbr = hn;
+  }
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vN = normalize(normalMatrix * aNor);
   vT = normalize(normalMatrix * aTan);

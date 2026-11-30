@@ -1,0 +1,50 @@
+// Mohammad, 30 Nov: "the collaterals' joins in the Circuit are neither seamless nor smooth", the paraumbilical top (flat end, two ink horns) and the retroperitoneal tip (a point inside the IVC). ROOT CAUSE: a collateral or shunt end that no
+// junction skin welds (the braided collaterals C1a, C2, C4, C7, C8 are not skin arms) is sunk to the axis of the vessel it joins, and the map had no outline rule for it, so the end's own ink was drawn inside the host's lumen. Now each such end carries
+// its host (circuit/map-sewn.ts) and the vertex stage holds the ink back inside it. This pins it for EVERY sewn end of every vessel: it has its host, the host point is where the end stands, and the scene writes it on the vessel.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { NETWORK } from '../src/scene/vessels/network.ts';
+import { CelScene } from '../src/scene/scene.ts';
+import { setSmoothJoins, smoothJoinsOn } from '../src/scene/vessels/join-mode.ts';
+import { COURSES } from '../src/scene/circuit/course.ts';
+import { mapHostsOf, sewnEnds } from '../src/scene/circuit/map-sewn.ts';
+import { permanentEndsByNode } from '../src/scene/vessels/skin/inventory.ts';
+
+test('every sewn end that meets a permanent vessel has its host, at the point the end stands, with that vessel\'s width rule', () => {
+  const at = permanentEndsByNode(NETWORK);
+  let ends = 0;
+  const braided = new Set<string>();
+  for (const v of NETWORK) {
+    const s = sewnEnds(v), hosts = mapHostsOf(v);
+    if (!s) { assert.deepEqual(hosts, [null, null], `${v.id}: nothing sewn, nothing hosted`); continue; }
+    for (const e of [0, 1] as const) {
+      if (!s.ends[e]) { assert.equal(hosts[e], null, `${v.id} end ${e} is welded: no host`); continue; }
+      const meets = (at.get(e ? v.to : v.from) ?? []).filter((h) => h.v.id !== v.id && COURSES.has(h.v.id));
+      if (!meets.length) { assert.equal(hosts[e], null, `${v.id} end ${e} meets nothing`); continue; }
+      const h = hosts[e]!;
+      assert.ok(h, `${v.id} end ${e} has a host`);
+      const p = COURSES.get(v.id)!.curveC.getPointAt(e);
+      assert.ok(Math.hypot(h.x - p.x, h.y - p.y) < 1e-9, `${v.id} end ${e}: the host point is the end`);
+      assert.ok(meets.some((m) => m.v.baseD === h.mate.baseD && m.v.widthKind === h.mate.widthKind), `${v.id} end ${e}: the host is one of the vessels there`);
+      ends++;
+      if ((v as { plan?: { strands?: unknown } }).plan?.strands) braided.add(v.id);
+    }
+  }
+  assert.ok(ends >= 20, `${ends} hosted ends`);
+  for (const id of ['C1a', 'C2', 'C4', 'C7', 'C8']) assert.ok(braided.has(id), `${id}, a braided collateral, has a hosted end`);
+});
+
+test('the scene writes each vessel\'s hosts: the paraumbilical (C8) and the retroperitoneal (C7) carry both ends, a welded vessel none', () => {
+  const was = smoothJoinsOn(); setSmoothJoins(true);
+  const scene = new CelScene({ joins: 'mesh2' });
+  try {
+    const on = (id: string) => { const u = scene.vesselObject(id)!.toon.uniforms; const o = u.nbrHostOn!.value as { x: number; y: number }; return [o.x, o.y]; };
+    assert.deepEqual(on('C8'), [1, 1]);
+    assert.deepEqual(on('C7'), [1, 1]);
+    for (const v of NETWORK) {
+      const o = scene.vesselObject(v.id); if (!o || !COURSES.has(v.id)) continue;
+      const h = mapHostsOf(v), got = on(v.id);
+      assert.deepEqual(got, [h[0] ? 1 : 0, h[1] ? 1 : 0], v.id);
+    }
+  } finally { scene.dispose(); setSmoothJoins(was); }
+});
