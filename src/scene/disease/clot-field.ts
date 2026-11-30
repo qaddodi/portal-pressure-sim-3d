@@ -43,10 +43,16 @@ const smooth = (a: number, b: number, x: number): number => { const t = clamp((x
 
 export interface ClotUniform { f0: number; df: number; /** side * v (0: no clot) */ sv: number; /** figure units */ length: number; p1: number; p2: number }
 
+/** The veins whose clot lies on the wall OPPOSITE the one 2D's seed picks (Mohammad, 30 Nov: "make the clot grow from the opposite wall of PV").
+ *  The portal trunk's clot grew from the wall beside the hepatic artery; it now grows from the other wall, the side of the portal vein's label.
+ *  Only the wall changes: lumps, size, tones and growth are the seed's, as before. The wall is the tube's screen-lateral, so it is the same wall from every camera.
+ *  docs/approved/pv-clot-wall.md. */
+export const CLOT_WALL_FLIPPED: ReadonlySet<string> = new Set(['PV_TRUNK']);
+
 /** The two lump phases of a vein's seed (2D's clotRadius draws them from the seed). */
 export function clotPhases(id: string): { p1: number; p2: number; seed: number; side: number } {
   const seed = hashSeed(id), r = rng(seed ^ 0x9E3779B9), p1 = r() * 6.283, p2 = r() * 6.283;
-  return { p1, p2, seed, side: clotSide(seed) };
+  return { p1, p2, seed, side: CLOT_WALL_FLIPPED.has(id) ? -clotSide(seed) : clotSide(seed) };
 }
 
 /** The clot's half width and centre at share `f` along it, in lumen units: 2D's clotRadius and clotShift on a lumen of width 2 * CLOT_INSIDE. */
