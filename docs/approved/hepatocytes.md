@@ -29,6 +29,8 @@ The app draws it with one plate under the marks: `src/scene/lobule/hepatocytes.t
 
 - Cells' hole around the central vein and tract mouths now centred where the scene draws them (middle sample of the course, `discCentre`); it was the first sample, 26 px to one side, which made the wedges.
 
+- Fit checked against the vessels the scene draws (`tests/hepatocytes-fit.test.ts`: healthy, Budd-Chiari, SOS, heart failure, cirrhosis). Found and fixed: the central vein's baked wall was its rest radius, so fibrosis (vein narrowed up to 30%) left an 18 px bare ring around it; the baked wall is now its narrowest radius and the live hole does the rest.
+
 ## Revert
 `HEPATOCYTE_LOOK` in `src/scene/lobule/hepatocytes.ts`: `'tiles'` brings back the 3D tiles exactly as they were (commit 21a6ac4d); nothing else changes.
 
