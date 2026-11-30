@@ -10,13 +10,18 @@ import { NETWORK } from '../vessels/network.ts';
 import type { TubeRun } from '../vessels/tubes.ts';
 import type { ShuntEnd } from '../vessels/shunt-ends.ts';
 import { COURSES } from './course.ts';
-import { CIRCUIT_MATES } from './mates.ts';
 import { circuitRadius, findCircuitJunctions } from './skins.ts';
 import { indexOf } from '../../engine/vessel-data.ts';
-import { ringShare, landedEnd } from './map-ends.ts';
+import { ringShare, sunkEnd } from './map-ends.ts';
 
 /** The arms a skin of the map refuses, as `CircuitSkinSet.dropped` names them (`node:vessel`), none now: REX and DIPS are welded (21 Nov, static full-size skins). They would keep a tube end, as every growing arm does. */
 export const MAP_DROPPED: readonly string[] = [];
+
+/**
+ * What each end carries on into on the map (circuit/mates.ts registers it when it loads: this file is in the first picture's graph and mates.ts is not, and a sunk or capsuled end needs only the mate's id).
+ */
+let mateIdOf: (id: string, end: 0 | 1) => string | null = () => null;
+export const registerMateIds = (f: (id: string, end: 0 | 1) => string | null): void => { mateIdOf = f; };
 
 let welded: ReadonlySet<string> | null = null;
 /** The ends (`vessel:end`) that are PERMANENT arms of a skin of the map: nothing grows there, the skin is the whole join. A growing arm's end is never one: its tube is what grows, so it is sunk and flared like every end the skin leaves (the welded skin comes in over it from growth 0.9 to 1, skin/plain.ts), whether or not a skin takes it. */
@@ -33,9 +38,9 @@ const trunkAt = (node: string): number => Math.max(0, ...(permanentEndsByNode(NE
 /** A vessel's sewn ends on the map (null at an end a skin welds or that nothing meets), and its own radius there; null for a vessel with no sewn end. Collaterals, shunts and stents only: the trunk vessels run into one another. */
 export function sewnEnds(def: NetVessel): { ends: readonly [ShuntEnd | null, ShuntEnd | null]; own: number } | null {
   if (!COURSES.has(def.id) || def.feeder || !(def.kind === 'collateral' || def.kind === 'shunt')) return null;
-  const own = circuitRadius(def), w = weldedEnds(), mates = CIRCUIT_MATES.get(def.id);
+  const own = circuitRadius(def), w = weldedEnds();
   // an end that carries on into a mate of the map (mates.ts: one lane, a run-on) is joined by the taper alone: sunk and narrowed it ended square against the mate's thin tube (the Varices node, Mohammad, 30 Nov)
-  const end = (e: 0 | 1): ShuntEnd | null => (w.has(`${def.id}:${e}`) || mates?.[e] ? null : landedEnd(trunkAt(e === 0 ? def.from : def.to) || own));
+  const end = (e: 0 | 1): ShuntEnd | null => (w.has(`${def.id}:${e}`) || mateIdOf(def.id, e) ? null : sunkEnd(trunkAt(e === 0 ? def.from : def.to) || own));
   const ends: readonly [ShuntEnd | null, ShuntEnd | null] = [end(0), end(1)];
   return ends[0] || ends[1] ? { ends, own } : null;
 }
@@ -54,7 +59,10 @@ export function foldStrandsOnMap(id: string, g: BufferGeometry, runs: readonly T
   rkc.needsUpdate = true;
 }
 
-/** Lays the sewn ends of vessel `id` on the map's radius share (`rkc`) of its built geometry: every ring of every tube and the caps, multiplied by the share at its place along the MAP course. A no-op for a vessel with none. */
+/**
+ * Lays the sewn ends of vessel `id` on the map's radius share (`rkc`) of its built geometry: every ring of every tube and the caps, multiplied by the
+ * share at its place along the MAP course. A no-op for a vessel with none.
+ */
 export function sewOnMap(id: string, g: BufferGeometry, runs: readonly TubeRun[]): void {
   const def = NETWORK_BY_ID.get(id), course = COURSES.get(id), rkc = g.getAttribute('rkc');
   foldStrandsOnMap(id, g, runs);
@@ -122,11 +130,16 @@ export function mapGuestsOf(def: NetVessel): readonly MapGuest[] {
 }
 
 /**
- * The lumen a sunk end lies in, as the vessels meeting at its node draw it: each permanent vessel there is a capsule along its own course from the node (a round end at the node, then straight on), not one disc of the widest radius.
- * The disc held the end's ink back across ground no vessel covered where the widest one ENDS at the node (the Iliac node: the cava's cut end, with the rectal curve landing beside it, Mohammad, 30 Nov). At most MAP_CAPSULES a node, widest first.
+ * The lumen a sunk end lies in, as the vessels meeting at its node draw it: each permanent vessel there is a capsule along its own course from the node
+ * (a round end at the node, then straight on), not one disc of the widest radius.
+ * The disc held the end's ink back across ground no vessel covered where the widest one ENDS at the node (the Iliac node: the cava's cut end, with the
+ * rectal curve landing beside it, Mohammad, 30 Nov). At most MAP_CAPSULES a node, widest first.
  */
 export const MAP_CAPSULES = 3;
-/** A carried-on pair whose two courses meet at more than this (degrees off straight on) is an ELBOW: each end's round cap lies across the other's lumen, so the end holds its ink back inside its mate (the Iliac node, 90 degrees). */
+/**
+ * A carried-on pair whose two courses meet at more than this (degrees off straight on) is an ELBOW: each end's round cap lies across the other's lumen,
+ * so the end holds its ink back inside its mate (the Iliac node, 90 degrees).
+ */
 export const ELBOW_DEG = 15;
 /** How far off straight on the pair `a`'s end `e` and its mate turn at their node, in degrees (0: they run on in one line). */
 export function elbowOf(a: NetVessel, e: 0 | 1, m: NetVessel): number {
@@ -137,7 +150,7 @@ export function elbowOf(a: NetVessel, e: 0 | 1, m: NetVessel): number {
   return Math.acos(Math.max(-1, Math.min(1, -(da * dm) * (ta.x * tm.x + ta.y * tm.y)))) * 180 / Math.PI;
 }
 export function mapCapsulesOf(def: NetVessel): readonly [readonly MapGuest[], readonly MapGuest[]] {
-  const s = sewnEnds(def), at = permanentEndsByNode(NETWORK), mates = CIRCUIT_MATES.get(def.id);
+  const s = sewnEnds(def), at = permanentEndsByNode(NETWORK);
   const capsule = (h: NetVessel, node: string, own: NonNullable<ReturnType<typeof COURSES.get>>, e: 0 | 1): { r: number; g: MapGuest } | null => {
     const c = COURSES.get(h.id);
     if (!c) return null;
@@ -152,7 +165,7 @@ export function mapCapsulesOf(def: NetVessel): readonly [readonly MapGuest[], re
       for (const h of at.get(node) ?? []) { if (h.v.id === def.id) continue; const c = capsule(h.v, node, own, e); if (c) out.push(c); }
       return out.sort((a, b) => b.r - a.r).slice(0, MAP_CAPSULES).map((o) => o.g);
     }
-    const m = mates?.[e] ? NETWORK_BY_ID.get(mates[e]!.id) : undefined;
+    const mid = mateIdOf(def.id, e), m = mid ? NETWORK_BY_ID.get(mid) : undefined;
     if (!m || weldedEnds().has(`${def.id}:${e}`) || elbowOf(def, e, m) <= ELBOW_DEG) return [];
     const c = capsule(m, node, own, e);
     return c ? [c.g] : [];

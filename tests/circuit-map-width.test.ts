@@ -19,7 +19,7 @@ test('every tube carries the map\'s own radius share (rkc): the course\'s radius
     // every tube vertex carries its course's own share; a cap is that share or none (an end that carries on has no cap)
     let at = 0;
     courses.forEach((c, i) => {
-      const run = b.runs[i]!, want = c.radius > 0 ? c.radius / def.radius : 0;
+      const run = b.runs[i]!, want = c.radius > 0 ? Math.min(1, c.radius / def.radius) : 0;   // (never over 1: the width rule is circSwell's, tubes.ts)
       for (let k = 0; k < run.tubeCount; k++) assert.ok(Math.abs(rkc.getX(at + k) - want) < 1e-6, `${def.id} course ${i}: rkc ${rkc.getX(at + k)} against ${want}`);
       for (let k = 0; k < 2 * run.capCount; k++) { const v = rkc.getX(at + run.tubeCount + k); assert.ok(v === 0 || Math.abs(v - want) < 1e-6, `${def.id} course ${i}: cap rkc ${v}`); }
       at += run.tubeCount + 2 * run.capCount;
