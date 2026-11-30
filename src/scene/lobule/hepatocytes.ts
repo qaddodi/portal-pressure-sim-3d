@@ -442,19 +442,24 @@ vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
   float lit = clamp(-2.0 * (rel.x + rel.y) / (Rc * Rc) * 0.7071 * (Rc / 1.15) * 0.6, -1.0, 1.0);
   float gran = fbm(P * 0.33, 5.0, fw) * 0.6 + fbm(P * 0.891, 9.0, fw * 2.7) * 0.4;
   vec3 cy = liftL(mix(uZ3, uZ1, z), (tone - 0.5) * 0.025 + gran * 0.045 + lit * 0.025);
-  // the nucleus (two in a binucleate cell, side by side across the plate), speckled, its nucleolus off its middle; gone in a dead cell
+  // (two nuclei in a binucleate cell, side by side across the plate; gone in a dead cell)
   vec2 dir = vec2(cos(ang), sin(ang)) * rn * 1.2;
   vec2 nv = P - nuc;
   if (two > 0.5) { vec2 a = P - (nuc + dir), b = P - (nuc - dir); nv = dot(a, a) < dot(b, b) ? a : b; }
-  float nd = length(nv), nr = rn * (1.0 - smoothstep(0.25, 0.75, dead)), hb = clamp(bd / inr, 0.0, 1.0);
-  float lip = 0.8 * (1.0 - z) * smoothstep(0.52, 0.74, vnoise(P * 0.42, 23.0)) * smoothstep(0.3, 0.6, hb) * (1.0 - smoothstep(rn, rn + 4.0, nd));
-  vec3 o = mix(cy, uLipo, lip);
+  // the nucleus: a calm mauve ball (the nuclear tone halfway to the cytoplasm), lit from the upper left, one dark nucleolus off its middle, a thin outline; no speckle, no pigment flecks (Mohammad 30 Nov: L3 with N5)
+  // its outline is a hair off round, a little different in every cell: the 3rd and 5th harmonics of the angle, 2% and 1.2% of the radius, their phases from the cell
+  float th = atan(nv.y, nv.x);
+  float k = 1.0 + 0.02 * cos(3.0 * th - 6.2832 * hash2(vec2(bi, 3.0), 1.0)) + 0.012 * cos(5.0 * th - 6.2832 * hash2(vec2(bi, 5.0), 2.0));
+  float nd = length(nv), nr = rn * (1.0 - smoothstep(0.25, 0.75, dead)), nrs = nr * k;
+  vec3 o = cy;
   float h = max(0.6, 0.7 * fw);
   if (nr > 0.05) {
-    vec3 nc = liftL(uNucFill, 0.06 * clamp(-(nv.x + nv.y) * 0.7071 / nr, -1.0, 1.0) + 0.168 * fbm(P * 0.55 + bi * 13.1, 17.0, fw));
-    nc = mix(nc, uNucleolus, aaw(length(nv - vec2(0.3, 0.22) * nr), max(0.9, nr * 0.16), h) * 0.85);
-    o = mix(o, nc, 1.0 - smoothstep(-h, h, nd - nr));
-    o = mix(o, uNucRim, aaw(abs(nd - nr), 0.6, h) * 0.95);
+    vec3 mauve = mix(uNucFill, cy, 0.7);
+    vec3 nc = liftL(mauve, 0.06 * clamp(-(nv.x + nv.y) * 0.7071 / nrs, -1.0, 1.0));
+    nc = mix(nc, liftL(mauve, -0.28), aaw(length(nv - vec2(0.22, 0.12) * nr), max(1.0, nr * 0.19), h) * 0.95);
+    float ed = (nd - nrs) * 0.97;
+    o = mix(o, nc, 1.0 - smoothstep(-h, h, ed));
+    o = mix(o, liftL(mix(nc, cy, 0.2), -0.16), aaw(abs(ed), 0.32, h) * 0.9);
   }
   // the membrane: a thin deeper line of the cell's own colour where it meets a neighbour or the space of Disse
   o = mix(o, liftL(cy, mix(-0.31, -0.27, uDark)), aaw(bd, 0.6, h) * 0.8);

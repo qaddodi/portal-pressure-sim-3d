@@ -144,3 +144,9 @@ test('every disc wall (central vein, tract mouths) is centred where the scene dr
   }
   assert.ok(n > 10 && ws.length > n);
 });
+test('the nucleus is a calm mauve ball a hair off round (N5), with one nucleolus, no speckle and no golden flecks (Mohammad 30 Nov)', () => {
+  const body = CELLS_FS.slice(CELLS_FS.indexOf('vec4 cellAt'), CELLS_FS.indexOf('void main()'));
+  assert.ok(!/uLipo/.test(body) && !/uNucFill, [^;]*fbm/.test(body), 'no flecks or nuclear speckle');
+  assert.match(body, /cos\(3\.0 \* th/); assert.match(body, /cos\(5\.0 \* th/);
+  assert.equal((body.match(/liftL\(mauve, -0\.28\)/g) ?? []).length, 1, 'one nucleolus');
+});

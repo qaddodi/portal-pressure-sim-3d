@@ -15,8 +15,8 @@ The app draws it with one plate under the marks: `src/scene/lobule/hepatocytes.t
   two to three thick and out of order (the cirrhotic layout crossfades in from septa 0.55 to 0.85).
 - Every cell ends at a vessel wall, a thin space of Disse (1.2 px on the 2048 px plate) from the vessel's surface: sinusoids, inlets, twigs, lymph, bile and the
   tract mouths at the widths the 3D lobule draws them. A congested sinusoid pushes its cells back as it widens, and so does a widening central vein.
-- Zone 3 (by the central vein) deeper and warmer with a little golden lipofuscin; zone 1 (by the portal tract) paler. Fine granular cytoplasm, a gentle dome lit from the upper left.
-- One round speckled nucleus with an off-centre nucleolus; about a fifth of the cells binucleate (a third in cirrhosis); slivers at a clip show none.
+- Zone 3 (by the central vein) deeper and warmer (the golden lipofuscin flecks were removed 30 Nov); zone 1 (by the portal tract) paler. Fine granular cytoplasm, a gentle dome lit from the upper left.
+- One smooth mauve nucleus, a hair off round, with an off-centre nucleolus (30 Nov, see below); about a fifth of the cells binucleate (a third in cirrhosis); slivers at a clip show none.
 - Thin membranes in a deeper tone of the cell's own colour, not black ink.
 - Congestion: zone 3's cells die continuously from the vein (`deadAmount` in hepatocytes.ts), fading to a grey ghost without a nucleus. They no longer shrink (30 Nov, below).
 - Collagen is unchanged (fibrosis.md): the marks plate's ropes lie over the cells.
@@ -30,6 +30,9 @@ The app draws it with one plate under the marks: `src/scene/lobule/hepatocytes.t
 - Cells' hole around the central vein and tract mouths now centred where the scene draws them (middle sample of the course, `discCentre`); it was the first sample, 26 px to one side, which made the wedges.
 
 - Fit checked against the vessels the scene draws (`tests/hepatocytes-fit.test.ts`: healthy, Budd-Chiari, SOS, heart failure, cirrhosis). Found and fixed: the central vein's baked wall was its rest radius, so fibrosis (vein narrowed up to 30%) left an 18 px bare ring around it; the baked wall is now its narrowest radius and the live hole does the rest.
+
+- 30 Nov 10:34 to 10:48 AM ET (nucleus): "they all suck ... nothing noisy that much"; "the cytoplasm can have the noise; but the nucleus no. see the nucleus nucleoli here. no need for golgi and other organelles"; "L but variations without the yellow stuff"; "L3 variations (nuclei slight not 100% circular)"; "N5 let's build it" (`hepatocyte-crisp-mocks/L-variations-dark-2x.png`, `L3-shapes-dark-2x.png`).
+  Built: the nucleus is a calm mauve ball (the nuclear tone mixed 70% to the cytoplasm), lit from the upper left, one dark nucleolus off its middle, a thin outline (0.32 px), no speckle, outline a hair off round (3rd and 5th harmonics, 2% and 1.2% of the radius, phases from the cell). The golden lipofuscin flecks are gone. The cytoplasm grain is unchanged.
 
 ## Revert
 `HEPATOCYTE_LOOK` in `src/scene/lobule/hepatocytes.ts`: `'tiles'` brings back the 3D tiles exactly as they were (commit 21a6ac4d); nothing else changes.
