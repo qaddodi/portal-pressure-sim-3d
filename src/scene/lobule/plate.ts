@@ -15,7 +15,7 @@ import { DISC_R } from './widths.ts';
 import { GROW_H } from './growth.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { OKLAB_GLSL } from './oklab-glsl.ts';
-import { TRI_COVER, TRI_DENSITY, TRI_DENSITY_GAIN, TRI_STREAK, triPlateRgb } from './trichrome.ts';
+import { TRI_COVER, TRI_DENSITY, TRI_DENSITY_GAIN, TRI_DENSITY_STRENGTH, TRI_STREAK, triPlateRgb } from './trichrome.ts';
 
 /** The painting's world units per lobule radius: the 2D app's lobule is about this many CSS px across on an iPad, so every pixel rule in its painter
  *  (a 0.6 px membrane, a 0.9 px nucleus at least, the fibres' widths) lands as it does in 2D. */
@@ -239,7 +239,8 @@ vec3 triStain(vec3 c, float hb, float ws) {
   float ref = max(mix(uTriRef.y, uTriRef.x, ws), 0.05);
   vec3 base = liftL(uTriBase, (dot(c, vec3(0.299, 0.587, 0.114)) / ref - 1.0) * ${TRI_STREAK.toFixed(3)});
   float k = smoothstep(${TRI_DENSITY[0].toFixed(3)}, ${TRI_DENSITY[1].toFixed(3)}, hb);
-  return k < 0.5 ? mix(uTriLoose, base, k * 2.0) : mix(base, uTriDense, (k - 0.5) * 2.0);
+  vec3 aged = k < 0.5 ? mix(uTriLoose, base, k * 2.0) : mix(base, uTriDense, (k - 0.5) * 2.0);
+  return mix(base, aged, ${TRI_DENSITY_STRENGTH.toFixed(3)});
 }
 // how far out across the hexagon (0 centre, 1 edge): the cytoplasm's zone
 float triHex(vec2 uv) {

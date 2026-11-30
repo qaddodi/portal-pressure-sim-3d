@@ -24,6 +24,11 @@ export const triEase = (k: number): number => { const t = Math.min(1, Math.max(0
 export const TRI_STREAK = 0.42;
 /** The collagen's density, from its relief height (0 to 1): loose at 0.04 and below, dense at 0.45 and above. */
 export const TRI_DENSITY: readonly [number, number] = [0.04, 0.45];
+/** How much of the loose and dense colours the density shows: 0 the plain stain blue, 1 the spec's full pale-to-deep.
+ *  The mock that made the approved picture never ran its density line (it sat inside a comment: tiles B and D are the same picture), so the approved picture is the plain blue with the fibre streaks.
+ *  At 1 the app's collagen read much deeper (mean RGB 53,73,126 against the picture's 90,102,163); this keeps the picture's look
+ *  and still lets thin new collagen read paler and thick old collagen deeper. */
+export const TRI_DENSITY_STRENGTH = 0.35;
 /** The relief height (over its top) is scaled by this before the density curve: the plate's one 16 px read runs higher than the mock's two blurs (mean 0.86 against 0.66 over the septa at F4,
  *  measured in node 30 Nov 2026), which made the app's collagen deep everywhere where D1 is mid blue with deep cores. */
 export const TRI_DENSITY_GAIN = 0.77;

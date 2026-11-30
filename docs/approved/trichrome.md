@@ -28,6 +28,11 @@ rendered by `trichrome-lens-mocks-v3/source/render.mts` (option D, over 0). The 
   Now one value, `triEase` of a linear ramp over `TRI_EASE_MS` (600 ms) on the page clock (`lobule3d.ts stepStain`), is the only thing that moves: the plate shader (collagen, cover), the cells (`setStain`, palettes mixed in the shader),
   the neighbouring lobules (`field.setStain`: their quiet copy and the crossfade of their two tiles) and the tissue plate's crossfade (it takes TRI_EASE_MS when only the stain changed). `tests/trichrome.test.ts` runs the three readers frame by frame, in and out.
 
+## Finding, 30 Nov (reference picture vs spec)
+- The mock's density line (loose/dense by relief height) sat inside a `//` comment in `render.mts`, so it never ran: `tiles/B-F4-dark.png` and `tiles/D-F4-dark.png` are the same picture pixel for pixel. The approved D1 picture is therefore the plain stain blue with the
+  painter's fibre streaks, not a pale-to-deep ramp. The app first built the spec's full ramp and read much deeper than the picture (collagen mean RGB 53,73,126 against 90,102,163). Built now: the ramp at 35% (`TRI_DENSITY_STRENGTH`),
+  so the look is the picture's and thin new collagen still reads paler, thick old collagen deeper. A full ramp is one number (`1`) if he wants it.
+
 ## Builder's calls (his words not given; undo-able)
 - The switch is a row in the Layers menu: "Trichrome stain" (off by default, saved with the other layers). The phone's Layers sheet shows the same row.
 - The light look is the dark one without the -0.07 lightness shift: the same hexes as they are (the mock only showed dark).
