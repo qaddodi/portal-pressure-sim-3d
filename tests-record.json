@@ -1,5 +1,61 @@
 [
   {
+    "date": "2026-11-30T08:17:30.334Z",
+    "commit": "fe6dc465",
+    "result": "red",
+    "core": {
+      "tests/card-box-sequences.test.ts": true,
+      "tests/key-fits-card.test.ts": true,
+      "tests/catheter-ring-turns.test.ts": true,
+      "tests/core-asks-nothing.test.ts": true
+    },
+    "total": 6865,
+    "failing": 8,
+    "minutes": 30,
+    "failures": [
+      {
+        "file": "tests/controls-effect-g.test.ts",
+        "line": 6,
+        "name": "share 7: every button and slider changes what the slide shows (where-resistance, treatment, circuit, gastric-varices)"
+      },
+      {
+        "file": "tests/device-presence.test.ts",
+        "line": 146,
+        "name": "raw `.visible =` writes under src/scene only go down (scripts/visible-allowance.json; node scripts/visible-ratchet.mjs --update lowers it)"
+      },
+      {
+        "file": "tests/lobule-ease-no-rebuild.test.ts",
+        "line": 16,
+        "name": "an eased patient change builds the tiles once, and no frame of it takes more than a few ms of building"
+      },
+      {
+        "file": "tests/no-pop.test.ts",
+        "line": 17,
+        "name": "(a) hidden, style.display, style.visibility and .remove() only in fade.tsx or the listed files, and the counts only go down"
+      },
+      {
+        "file": "tests/no-snap-scene.test.ts",
+        "line": 14,
+        "name": "a ternary uniform, opacity or alpha write in src/scene has a named driver (tests/snap-allow.json)"
+      },
+      {
+        "file": "tests/numbers-shown.test.ts",
+        "line": 24,
+        "name": "every reading a slide's title or line cites from its own state is shown with it, but for the listed slides"
+      },
+      {
+        "file": "tests/response-rule.test.ts",
+        "line": 35,
+        "name": "a slide names the cut its tile applies: \"20%\" and \"12 mmHg\" after a bleed or in a decompensated patient, \"10%\" in primary prophylaxis"
+      },
+      {
+        "file": "tests/source-grep-ratchet.test.ts",
+        "line": 15,
+        "name": "the repo stays inside the allowance (tests/source-grep-allow.json only goes down; a listed-nowhere test file has none)"
+      }
+    ]
+  },
+  {
     "date": "2026-11-29T08:17:56.380Z",
     "commit": "3826d00c",
     "result": "red",
