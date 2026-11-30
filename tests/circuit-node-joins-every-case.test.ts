@@ -1,0 +1,60 @@
+// Mohammad, 30 Nov, "not seamless" at the Varices node and the Iliac node. ROOT CAUSES, each pinned for every vessel the same cause reaches:
+//   1. A lane's map radius share (`rkc`, tubes.ts) carried the body's LIVE radius (a varix the shape engorges to twice its calibre) on top of the width circSwell already takes from the engine's diameter: C1a drew 17 px wide beside its drain's 6 px and stopped
+//      square at the node. The share is never over 1 now.
+//   2. A carried-on end was also sunk and narrowed as if it landed in a host (map-sewn.ts): never, the taper alone joins it.
+//   3. An elbow (the Iliac node: the cava's cut end, the Umbilicus vein arriving at 90 degrees) drew each end's round cap across the other's lumen, ink horns: the end holds its ink back inside its mate (mapCapsulesOf).
+//   4. The union's host was one disc of the widest radius, covering ground no vessel covers where that vessel ends at the node: now one capsule per meeting vessel.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { NETWORK } from '../src/scene/vessels/network.ts';
+import { COURSES } from '../src/scene/circuit/course.ts';
+import { CIRCUIT_MATES } from '../src/scene/circuit/mates.ts';
+import { ELBOW_DEG, MAP_CAPSULES, elbowOf, mapCapsulesOf, sewnEnds, weldedEnds } from '../src/scene/circuit/map-sewn.ts';
+import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
+import { REST, coursesOf, bodyTubularOf } from '../src/scene/vessels/shape.ts';
+import { buildTubes } from '../src/scene/vessels/tubes.ts';
+
+test('a lane\'s map radius share is never over 1, whatever the shape does to its body radius (every vessel with a map course, a strand engorged to twice its calibre)', () => {
+  let checked = 0;
+  for (const v of NETWORK) {
+    if (!COURSES.has(v.id) || !v.plan) continue;
+    for (const s of [REST, { ...REST, spr: 1.6, prs: 1, bead: 0.3 }]) {
+      const b = buildTubes(coursesOf(v, s), bodyTubularOf(v, 0), v.radius), rkc = b.geometry.getAttribute('rkc');
+      let max = 0;
+      for (let i = 0; i < rkc.count; i++) max = Math.max(max, rkc.getX(i));
+      assert.ok(max <= 1 + 1e-9, `${v.id}: map radius share ${max}`);
+      checked++;
+    }
+  }
+  assert.ok(checked >= 30, `${checked} builds`);
+});
+
+test('no end that carries on into a mate is sunk, and every sewn end has a lumen to hold its ink inside, whichever vessels meet there', () => {
+  let ends = 0;
+  for (const v of NETWORK) {
+    if (!COURSES.has(v.id)) continue;
+    const m = CIRCUIT_MATES.get(v.id), s = sewnEnds(v), caps = mapCapsulesOf(v);
+    for (const e of [0, 1] as const) {
+      if (m?.[e]) assert.equal(s?.ends[e] ?? null, null, `${v.id} end ${e} carries on into ${m[e]!.id}: never sunk`);
+      if (s?.ends[e]) { assert.ok(caps[e].length <= MAP_CAPSULES); ends++; }
+      else if (!m?.[e]) assert.equal(caps[e].length, 0, `${v.id} end ${e}: nothing sewn, nothing carried on: no capsule`);
+    }
+  }
+  assert.ok(ends >= 10, `${ends} sewn ends`);
+});
+
+test('every elbow of the map (a carried-on pair that turns more than ELBOW_DEG at its node) holds each end\'s ink back inside its mate, both ends of the pair', () => {
+  let elbows = 0;
+  for (const [id, m] of CIRCUIT_MATES) {
+    const v = NETWORK_BY_ID.get(id)!, caps = mapCapsulesOf(v);
+    for (const e of [0, 1] as const) {
+      const mm = m[e]; if (!mm) continue;
+      const turn = elbowOf(v, e, NETWORK_BY_ID.get(mm.id)!);
+      if (turn <= ELBOW_DEG) continue;
+      elbows++;
+      if (sewnEnds(v)?.ends[e] || weldedEnds().has(`${id}:${e}`)) continue;   // (a skin's own arm is the join there)
+      assert.ok(caps[e].length >= 1, `${id} end ${e}: an elbow of ${turn.toFixed(0)} degrees with ${mm.id} has its lumen to hide the cap in`);
+    }
+  }
+  assert.ok(elbows >= 8, `${elbows} elbow ends`);
+});

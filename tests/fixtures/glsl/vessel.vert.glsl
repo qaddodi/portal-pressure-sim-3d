@@ -34,8 +34,8 @@ uniform vec3 mate1;
 uniform vec2 mateCut;
 uniform vec2 mateK;   // how far each mate counts (1: always, the tube beside it is there; a mate that is drawn on and off, the ascending lumbar vein into the azygos's start, counts as far as it is drawn)
 uniform vec2 nbrHostOn;   // a sunk end's host on the MAP (circuit/map-sewn.ts), the start's then the end's: 1 where this vessel has one
-uniform vec2 nbrHostP[2];   // its node point, the map's own frame
-uniform vec3 nbrHostM[2];
+uniform vec4 nbrHostP[6];   // the vessels that meet at each sunk end's node, three an end: the node point and a second point up their own course, the map's own frame
+uniform vec3 nbrHostM[6];
 uniform vec4 hostGP[3];   // the sunk ends that land in THIS vessel on the map: node point and a second point up their course
 uniform vec3 hostGM[3];   // their own width rule (index -1: none)   // its data index, built diameter and width kind: its width is read as drawn now
 uniform float nbrMap;   // 1 on a map-only tube (circuit/tubes.ts: a liver branch): its nbr is the host it lies in on the MAP, so the union rule holds there too; 0 on every vessel of the figure (their map joins are skins)
@@ -353,9 +353,16 @@ void main() {
     int he = uv.x > 0.5 ? 1 : 0;
     vec3 hn = vec3(0.0);
     if ((he == 1 ? nbrHostOn.y : nbrHostOn.x) > 0.5) {
-      vec3 hm = nbrHostM[he];
-      float rh = 0.5 * max(circMateWidth(hm), circMateMin(hm) * circPerPx) * CIRC_MAPK;
-      hn = vec3(length(p.xy - circTurnPt(vec3(nbrHostP[he], 0.0)).xy), rh, -1000.0);
+      float hb = -1e9;
+      for (int hi = 0; hi < 3; hi++) {
+        int hk = he * 3 + hi;
+        if (nbrHostM[hk].x < 0.0) continue;
+        vec2 h0 = circTurnPt(vec3(nbrHostP[hk].xy, 0.0)).xy, h1 = circTurnPt(vec3(nbrHostP[hk].zw, 0.0)).xy;
+        vec2 hd = normalize(h1 - h0), hq = p.xy - h0;
+        float rh = 0.5 * max(circMateWidth(nbrHostM[hk]), circMateMin(nbrHostM[hk]) * circPerPx) * CIRC_MAPK;
+        float hdist = dot(hq, hd) < 0.0 ? length(hq) : abs(hq.x * hd.y - hq.y * hd.x);
+        if (rh - hdist > hb) { hb = rh - hdist; hn = vec3(hdist, rh, -1000.0); }
+      }
     }
     vNbr = hn;
   }

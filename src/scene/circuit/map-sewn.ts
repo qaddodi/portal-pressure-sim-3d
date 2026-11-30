@@ -10,9 +10,10 @@ import { NETWORK } from '../vessels/network.ts';
 import type { TubeRun } from '../vessels/tubes.ts';
 import type { ShuntEnd } from '../vessels/shunt-ends.ts';
 import { COURSES } from './course.ts';
+import { CIRCUIT_MATES } from './mates.ts';
 import { circuitRadius, findCircuitJunctions } from './skins.ts';
 import { indexOf } from '../../engine/vessel-data.ts';
-import { ringShare, sunkEnd } from './map-ends.ts';
+import { ringShare, landedEnd } from './map-ends.ts';
 
 /** The arms a skin of the map refuses, as `CircuitSkinSet.dropped` names them (`node:vessel`), none now: REX and DIPS are welded (21 Nov, static full-size skins). They would keep a tube end, as every growing arm does. */
 export const MAP_DROPPED: readonly string[] = [];
@@ -32,8 +33,9 @@ const trunkAt = (node: string): number => Math.max(0, ...(permanentEndsByNode(NE
 /** A vessel's sewn ends on the map (null at an end a skin welds or that nothing meets), and its own radius there; null for a vessel with no sewn end. Collaterals, shunts and stents only: the trunk vessels run into one another. */
 export function sewnEnds(def: NetVessel): { ends: readonly [ShuntEnd | null, ShuntEnd | null]; own: number } | null {
   if (!COURSES.has(def.id) || def.feeder || !(def.kind === 'collateral' || def.kind === 'shunt')) return null;
-  const own = circuitRadius(def), w = weldedEnds();
-  const end = (e: 0 | 1): ShuntEnd | null => (w.has(`${def.id}:${e}`) ? null : sunkEnd(trunkAt(e === 0 ? def.from : def.to) || own));
+  const own = circuitRadius(def), w = weldedEnds(), mates = CIRCUIT_MATES.get(def.id);
+  // an end that carries on into a mate of the map (mates.ts: one lane, a run-on) is joined by the taper alone: sunk and narrowed it ended square against the mate's thin tube (the Varices node, Mohammad, 30 Nov)
+  const end = (e: 0 | 1): ShuntEnd | null => (w.has(`${def.id}:${e}`) || mates?.[e] ? null : landedEnd(trunkAt(e === 0 ? def.from : def.to) || own));
   const ends: readonly [ShuntEnd | null, ShuntEnd | null] = [end(0), end(1)];
   return ends[0] || ends[1] ? { ends, own } : null;
 }
@@ -117,4 +119,43 @@ export function mapGuestsOf(def: NetVessel): readonly MapGuest[] {
     }
   }
   return out.slice(0, MAP_GUESTS);
+}
+
+/**
+ * The lumen a sunk end lies in, as the vessels meeting at its node draw it: each permanent vessel there is a capsule along its own course from the node (a round end at the node, then straight on), not one disc of the widest radius.
+ * The disc held the end's ink back across ground no vessel covered where the widest one ENDS at the node (the Iliac node: the cava's cut end, with the rectal curve landing beside it, Mohammad, 30 Nov). At most MAP_CAPSULES a node, widest first.
+ */
+export const MAP_CAPSULES = 3;
+/** A carried-on pair whose two courses meet at more than this (degrees off straight on) is an ELBOW: each end's round cap lies across the other's lumen, so the end holds its ink back inside its mate (the Iliac node, 90 degrees). */
+export const ELBOW_DEG = 15;
+/** How far off straight on the pair `a`'s end `e` and its mate turn at their node, in degrees (0: they run on in one line). */
+export function elbowOf(a: NetVessel, e: 0 | 1, m: NetVessel): number {
+  const ca = COURSES.get(a.id), cm = COURSES.get(m.id);
+  if (!ca || !cm) return 0;
+  const node = e ? a.to : a.from, me: 0 | 1 = m.from === node ? 0 : 1, ta = ca.curveC.getTangentAt(e), tm = cm.curveC.getTangentAt(me);
+  const da = e === 0 ? 1 : -1, dm = me === 0 ? 1 : -1;
+  return Math.acos(Math.max(-1, Math.min(1, -(da * dm) * (ta.x * tm.x + ta.y * tm.y)))) * 180 / Math.PI;
+}
+export function mapCapsulesOf(def: NetVessel): readonly [readonly MapGuest[], readonly MapGuest[]] {
+  const s = sewnEnds(def), at = permanentEndsByNode(NETWORK), mates = CIRCUIT_MATES.get(def.id);
+  const capsule = (h: NetVessel, node: string, own: NonNullable<ReturnType<typeof COURSES.get>>, e: 0 | 1): { r: number; g: MapGuest } | null => {
+    const c = COURSES.get(h.id);
+    if (!c) return null;
+    const he: 0 | 1 = h.from === node ? 0 : 1, p = own.curveC.getPointAt(e), t = c.curveC.getTangentAt(he), sg = he === 0 ? 1 : -1;
+    return { r: circuitRadius(h), g: { x: p.x, y: p.y, x2: p.x + sg * t.x * 0.01, y2: p.y + sg * t.y * 0.01, mate: { index: indexOf(h.lensId), baseD: h.baseD, widthKind: h.widthKind } } };
+  };
+  const one = (e: 0 | 1): MapGuest[] => {
+    const own = COURSES.get(def.id), node = e ? def.to : def.from;
+    if (!own) return [];
+    if (s?.ends[e]) {
+      const out: { r: number; g: MapGuest }[] = [];
+      for (const h of at.get(node) ?? []) { if (h.v.id === def.id) continue; const c = capsule(h.v, node, own, e); if (c) out.push(c); }
+      return out.sort((a, b) => b.r - a.r).slice(0, MAP_CAPSULES).map((o) => o.g);
+    }
+    const m = mates?.[e] ? NETWORK_BY_ID.get(mates[e]!.id) : undefined;
+    if (!m || weldedEnds().has(`${def.id}:${e}`) || elbowOf(def, e, m) <= ELBOW_DEG) return [];
+    const c = capsule(m, node, own, e);
+    return c ? [c.g] : [];
+  };
+  return [one(0), one(1)];
 }

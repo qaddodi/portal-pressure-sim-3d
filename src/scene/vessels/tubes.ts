@@ -221,7 +221,8 @@ export function* buildTubesSteps(courses: readonly Course[], tubular: readonly n
         const at = k * (RADIAL + 1) + j;
         if (f !== 1) pos.setXYZ(at, P.x + (pos.getX(at) - P.x) * f, P.y + (pos.getY(at) - P.y) * f, P.z + (pos.getZ(at) - P.z) * f);
         rks.push(open ? (c.radius * f) / radius0 : 0);
-        rkcs.push(open ? c.radius / radius0 : 0);
+        // (never over 1: the map's width is the engine's diameter by circSwell, so a strand the shape has engorged to twice its calibre in the body drew twice that width again on the map: C1a 17 px beside its 6 px drain)
+        rkcs.push(open ? Math.min(1, c.radius / radius0) : 0);
         tks.push(tipK(c.tipFade, u));
       }
     }
@@ -266,7 +267,7 @@ export function* buildTubesSteps(courses: readonly Course[], tubular: readonly n
     for (const e of [1, 2]) group[e]!.setAttribute('lensR', new Float32BufferAttribute(Array.from({ length: group[e]!.attributes.position!.count }, () => lensRange).flat(), 2));
     for (const e of [1, 2]) group[e]!.setAttribute('tipK', new Float32BufferAttribute(new Float32Array(group[e]!.attributes.position!.count).fill(tipK(c.tipFade, e - 1)), 1));
     for (const e of [1, 2]) group[e]!.setAttribute('rk', new Float32BufferAttribute(new Float32Array(group[e]!.attributes.position!.count).fill(open && !c.capless?.[e - 1] ? capRadius(e - 1) / radius0 : 0), 1));
-    for (const e of [1, 2]) group[e]!.setAttribute('rkc', new Float32BufferAttribute(new Float32Array(group[e]!.attributes.position!.count).fill(open && !c.capless?.[e - 1] ? c.radius / radius0 : 0), 1));
+    for (const e of [1, 2]) group[e]!.setAttribute('rkc', new Float32BufferAttribute(new Float32Array(group[e]!.attributes.position!.count).fill(open && !c.capless?.[e - 1] ? Math.min(1, c.radius / radius0) : 0), 1));
     const tubeCount = tube.attributes.position!.count, capCount = group[1]!.attributes.position!.count;
     runs.push({ curve, tubular: seg, radial: RADIAL, tubeStart: at, tubeCount, capStart: at + tubeCount, capCount });
     at += tubeCount + 2 * capCount;

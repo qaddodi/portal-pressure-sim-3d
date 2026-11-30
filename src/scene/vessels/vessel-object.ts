@@ -9,7 +9,7 @@ import { PALETTES, type Palette } from '../palette.ts';
 import { VESSEL_FS, VESSEL_VS } from './shaders.ts';
 import type { BloodShared } from '../blood/field.ts';
 import { CLOT_TONES } from '../disease/clot-uniforms.ts';
-import type { MapHost, MapGuest } from '../circuit/map-sewn.ts';
+import type { MapGuest } from '../circuit/map-sewn.ts';
 import { LENS_SHARED, LENS_TOKENS } from '../lenses/tokens.copied.ts';
 import type { LookId } from '../palette.ts';
 import { CIRCUIT_ATTRIBUTES, withCircuitAttributes } from '../circuit/geometry.ts';
@@ -120,7 +120,7 @@ export class VesselObject extends CelObject {
         inkColor: { value: new Color() }, shadeK: { value: 0.62 }, dotted: { value: 0 }, inkOn: { value: 1 },
         mapDepth: { value: 0 }, frontDepth: { value: 0 }, shadowPx: { value: SHADOW_PX }, shadowDepth: { value: SHADOW_DEPTH }, shadowDepthC: { value: SHADOW_DEPTH_MAP }, shadowA: { value: SHADOW.light.a }, shadowCol: { value: new Color() }, shadowEnd: { value: new Vector2(0, 0) },
         clotA: { value: new Vector4() }, clotP: { value: new Vector4() }, ...CLOT_TONES,
-        liveW: { value: 1 }, skinWeld: { value: new Vector3(1, 1, 1) }, skinWeldC: { value: new Vector2(1, 1) }, lensSmooth: { value: 0 }, lensSpan: { value: new Vector2(0, 1) }, mateK: { value: new Vector2(1, 1) }, mateCut: { value: new Vector2(0, 1) }, mate0: { value: new Vector3(-1, 1, 0) }, mate1: { value: new Vector3(-1, 1, 0) }, cmate0: { value: new Vector3(-1, 1, 0) }, cmate1: { value: new Vector3(-1, 1, 0) }, nbrHostOn: { value: new Vector2(0, 0) }, nbrHostP: { value: [new Vector2(), new Vector2()] }, nbrHostM: { value: [new Vector3(-1, 1, 0), new Vector3(-1, 1, 0)] }, hostGP: { value: [new Vector4(), new Vector4(), new Vector4()] }, hostGM: { value: [new Vector3(-1, 1, 0), new Vector3(-1, 1, 0), new Vector3(-1, 1, 0)] }, nbrGuestOn: { value: 0 }, cease: { value: new Vector2(0, 0) }, ceaseMax: { value: new Vector2(0, 0) }, bury: { value: new Vector2(0, 0) }, skinCut: { value: new Vector2(SKIN_CUT_NONE[0], SKIN_CUT_NONE[1]) }, skinCutC: { value: new Vector2(SKIN_CUT_C_NONE[0], SKIN_CUT_C_NONE[1]) }, skinHole: { value: new Vector2(SKIN_HOLE_NONE[0], SKIN_HOLE_NONE[1]) }, skinHole2: { value: new Vector2(SKIN_HOLE_NONE[0], SKIN_HOLE_NONE[1]) }, nbrOn: { value: 0 }, nbrMap: { value: 0 }, nbrW0: { value: new Vector4() }, nbrW1: { value: new Vector4() }, nbrMate: { value: new Vector3(-1, 1, 0) }, stump: { value: new Vector3(0, 0, 0) }, stentU: { value: new Vector4(0, 0, 1, 0) }, stentRev: { value: 1 }, stentT0: { value: 0 }, stentWire: { value: new Vector4(0.9, 0.8, 0.5, 0) }, stentGoldC: { value: new Vector4(0.7, 0.5, 0.1, 0) }, seamA: { value: [new Vector4(), new Vector4()] }, seamB: { value: [new Vector4(), new Vector4()] }, px: { value: opts.px }, res: shared.res, hiColor: { value: new Color() }, hiOn: { value: 0 }, hiDir: { value: 0 }, hiOffset: { value: 0 }, hiAhead: { value: 1 }, hiBehind: { value: 1 }, hiEnds: { value: new Vector2(HI_NONE, HI_NONE) }, hiFade: { value: 1 }, hiPx: { value: 1.6 },
+        liveW: { value: 1 }, skinWeld: { value: new Vector3(1, 1, 1) }, skinWeldC: { value: new Vector2(1, 1) }, lensSmooth: { value: 0 }, lensSpan: { value: new Vector2(0, 1) }, mateK: { value: new Vector2(1, 1) }, mateCut: { value: new Vector2(0, 1) }, mate0: { value: new Vector3(-1, 1, 0) }, mate1: { value: new Vector3(-1, 1, 0) }, cmate0: { value: new Vector3(-1, 1, 0) }, cmate1: { value: new Vector3(-1, 1, 0) }, nbrHostOn: { value: new Vector2(0, 0) }, nbrHostP: { value: Array.from({ length: 6 }, () => new Vector4()) }, nbrHostM: { value: Array.from({ length: 6 }, () => new Vector3(-1, 1, 0)) }, hostGP: { value: [new Vector4(), new Vector4(), new Vector4()] }, hostGM: { value: [new Vector3(-1, 1, 0), new Vector3(-1, 1, 0), new Vector3(-1, 1, 0)] }, nbrGuestOn: { value: 0 }, cease: { value: new Vector2(0, 0) }, ceaseMax: { value: new Vector2(0, 0) }, bury: { value: new Vector2(0, 0) }, skinCut: { value: new Vector2(SKIN_CUT_NONE[0], SKIN_CUT_NONE[1]) }, skinCutC: { value: new Vector2(SKIN_CUT_C_NONE[0], SKIN_CUT_C_NONE[1]) }, skinHole: { value: new Vector2(SKIN_HOLE_NONE[0], SKIN_HOLE_NONE[1]) }, skinHole2: { value: new Vector2(SKIN_HOLE_NONE[0], SKIN_HOLE_NONE[1]) }, nbrOn: { value: 0 }, nbrMap: { value: 0 }, nbrW0: { value: new Vector4() }, nbrW1: { value: new Vector4() }, nbrMate: { value: new Vector3(-1, 1, 0) }, stump: { value: new Vector3(0, 0, 0) }, stentU: { value: new Vector4(0, 0, 1, 0) }, stentRev: { value: 1 }, stentT0: { value: 0 }, stentWire: { value: new Vector4(0.9, 0.8, 0.5, 0) }, stentGoldC: { value: new Vector4(0.7, 0.5, 0.1, 0) }, seamA: { value: [new Vector4(), new Vector4()] }, seamB: { value: [new Vector4(), new Vector4()] }, px: { value: opts.px }, res: shared.res, hiColor: { value: new Color() }, hiOn: { value: 0 }, hiDir: { value: 0 }, hiOffset: { value: 0 }, hiAhead: { value: 1 }, hiBehind: { value: 1 }, hiEnds: { value: new Vector2(HI_NONE, HI_NONE) }, hiFade: { value: 1 }, hiPx: { value: 1.6 },
         markDark: { value: rawColor(LENS_SHARED.chevron) }, markLight: { value: rawColor(LENS_SHARED.chevronLight) }, markRev: { value: rawColor(LENS_TOKENS.light.flowReversed) },
         circT: circuit.circT, circRot: circuit.circRot, circM: circuit.circM, circTrack: circuit.circTrack, circTrackSize: circuit.circTrackSize, circRow: { value: -1 }, circFlat: { value: 0 }, circAnchA: { value: new Vector3() }, circAnchC: { value: new Vector3() }, circBoost: circuit.circBoost, circPerPx: circuit.circPerPx, circW: { value: new Vector4(...(opts.circW ?? circuitWidth(opts.widthKind))) }, circCap: { value: new Vector2(opts.circCap?.[0] ?? 0, opts.circCap?.[1] ?? 0) },
         glowK: { value: 1 }, fadeMode: { value: 0 }, fadeA: { value: new Vector4(0, 1, 1, 1) }, fadeLine: { value: new Vector4(0, 0, 0, 1) }, fadeKeep: { value: 0 }, mapFade: { value: new Vector3(0, 1, 0) }, cavaEnd: { value: new Vector2(0, 1) }, cavaCut: { value: 0 }, cavaA: { value: 1 }, solidK: { value: 1 }, veilK: { value: 1 }, cavaRef: { value: new Vector2(0, 1) },
@@ -419,10 +419,15 @@ export class VesselObject extends CelObject {
     (u.ceaseMax!.value as Vector2).set(start ? Math.max(cap[0], ease[0]) : 0, end ? Math.max(cap[1], ease[1]) : 0);
   }
   /** The vessels each SUNK end lies in on the map (circuit/map-sewn.ts): the union's outline there, the end's ink held back inside the host's lumen (shaders.ts nbrHost). null: that end has none. */
-  setMapHosts(start: MapHost | null, end: MapHost | null): void {
-    const u = this.toon.uniforms, P = u.nbrHostP!.value as Vector2[], M = u.nbrHostM!.value as Vector3[];
-    [start, end].forEach((h, i) => { P[i]!.set(h?.x ?? 0, h?.y ?? 0); M[i]!.set(h ? h.mate.index : -1, h ? h.mate.baseD : 1, h ? h.mate.widthKind : 0); });
-    (u.nbrHostOn!.value as Vector2).set(start ? 1 : 0, end ? 1 : 0);
+  setMapHosts(start: readonly MapGuest[], end: readonly MapGuest[]): void {
+    const u = this.toon.uniforms, P = u.nbrHostP!.value as Vector4[], M = u.nbrHostM!.value as Vector3[];
+    [start, end].forEach((l, e) => {
+      for (let i = 0; i < 3; i++) {
+        const g = l[i], k = e * 3 + i;
+        P[k]!.set(g?.x ?? 0, g?.y ?? 0, g?.x2 ?? 0, g?.y2 ?? 0); M[k]!.set(g ? g.mate.index : -1, g ? g.mate.baseD : 1, g ? g.mate.widthKind : 0);
+      }
+    });
+    (u.nbrHostOn!.value as Vector2).set(Math.min(1, start.length), Math.min(1, end.length));
   }
   /** The sunk ends that land in THIS vessel on the map: its ink is held back inside each one's mouth (shaders.ts). */
   setMapGuests(guests: readonly MapGuest[]): void {
@@ -432,7 +437,7 @@ export class VesselObject extends CelObject {
       P[i]!.set(g?.x ?? 0, g?.y ?? 0, g?.x2 ?? 0, g?.y2 ?? 0);
       M[i]!.set(g ? g.mate.index : -1, g ? g.mate.baseD : 1, g ? g.mate.widthKind : 0);
     }
-    u.nbrGuestOn!.value = guests.length > 0 ? 1 : 0;
+    u.nbrGuestOn!.value = Math.min(1, guests.length);
   }
   /** How far each end's mate counts in the live width (1 whole, 0 not at all): a mate that is drawn on and off eases the width with its drawing. Returns whether it changed. */
   setMateK(k0: number, k1: number): boolean {
