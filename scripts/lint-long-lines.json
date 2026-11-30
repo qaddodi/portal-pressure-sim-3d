@@ -26,7 +26,7 @@
  "src/debug/gl-programs.ts": 13,
  "src/debug/gl-ref.ts": 1,
  "src/debug/gl-registry.ts": 8,
- "src/debug/look-app.ts": 2,
+ "src/debug/look-app.ts": 1,
  "src/debug/look-board.ts": 8,
  "src/debug/look-pixels.ts": 1,
  "src/debug/look-states.ts": 2,

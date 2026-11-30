@@ -8,11 +8,12 @@ const list = JSON.parse(execFileSync(process.execPath, ['scripts/notes-figure-li
 const rows = [];
 for (const d of [...list].sort((a, b) => a.id.localeCompare(b.id))) {
   const have = d.slides.map((s) => s.id).filter((s) => existsSync(`public/notes/${d.id}/${s}.webp`));
-  if (have.length) rows.push(`  ${JSON.stringify(d.id)}: [${have.map((s) => JSON.stringify(s)).join(', ')}],`);
+  // (a talk is listed only once every slide has its picture: a capture cut short leaves no half talk on paper)
+  if (have.length === d.slides.length) rows.push(`  ${JSON.stringify(d.id)}: [${have.map((s) => JSON.stringify(s)).join(', ')}],`);
 }
 writeFileSync('src/ui/deck/notes-figures.generated.ts', `// Written by scripts/notes-figures-index.mjs: the slides that have a picture in public/notes/<deck>/<slide id>.webp. Do not edit by hand.
 export const NOTES_FIGURES: Readonly<Record<string, readonly string[]>> = {
 ${rows.join('\n')}
 };
 `);
-console.log(`${rows.length} talk(s) with pictures`);
+console.log(`${rows.length} talk(s) with every picture`);

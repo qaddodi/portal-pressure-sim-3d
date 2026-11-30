@@ -1,11 +1,13 @@
 // Written by scripts/notes-figures-index.mjs: the slides that have a picture in public/notes/<deck>/<slide id>.webp. Do not edit by hand.
 export const NOTES_FIGURES: Readonly<Record<string, readonly string[]>> = {
+  "albumin": ["ind", "tap", "long", "path", "answer", "macht", "attire", "terli", "terli-alb", "confirm", "more", "summary"],
   "ascites": ["start", "lymph", "fill", "overrun", "balance", "saag", "walls", "hf", "bc", "map", "tense", "lvp", "back", "diuretics", "refractory", "path-asc", "tips", "complications", "frailty", "path-hold", "relation", "summary"],
   "carvedilol": ["first", "rise", "rise-path", "start", "scope", "ascites", "mapbleed", "low", "restart", "evl", "tips", "cure", "stop", "summary"],
   "circulation": ["inflow", "series", "ladder", "lobule", "wall", "define", "path-ladder", "flowres", "relation"],
   "encephalopathy": ["firstpass", "collat", "grade", "trigger", "srs", "plug", "embolize", "embolize-flows", "tips", "narrow", "menu", "relation", "summary"],
   "hvpg": ["route", "free", "wedge", "wedge-sinusoid", "hvpg", "presin", "eus", "eus-ladder", "ppg", "heart", "bc", "plane", "summary"],
   "hyperdynamic": ["rest", "dilate", "resist", "volume", "forward", "full", "loss", "over", "relation", "summary"],
+  "kidney": ["arteries", "pressure", "tense", "tap", "carv", "path-carv", "hold", "terli", "confirm", "staging", "summary"],
   "lobule": ["lobule", "zones", "schisto", "cirr", "sos", "cong", "wedge", "wedge-sinusoid", "relation", "summary"],
   "masld": ["under", "parts", "still", "bmi", "start", "regress", "regress-lobule", "surgery", "drugs", "alcohol", "summary"],
   "meso-rex": ["child", "cavernoma", "gradients", "stiff", "recess", "bypass", "flows", "months", "alternative", "summary"],
