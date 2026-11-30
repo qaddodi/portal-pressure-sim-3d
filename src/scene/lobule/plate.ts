@@ -15,7 +15,7 @@ import { DISC_R } from './widths.ts';
 import { GROW_H } from './growth.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { OKLAB_GLSL } from './oklab-glsl.ts';
-import { TRI_COVER, TRI_DENSITY, TRI_STREAK, triPlateRgb } from './trichrome.ts';
+import { TRI_COVER, TRI_DENSITY, TRI_DENSITY_GAIN, TRI_STREAK, triPlateRgb } from './trichrome.ts';
 
 /** The painting's world units per lobule radius: the 2D app's lobule is about this many CSS px across on an iPad, so every pixel rule in its painter
  *  (a 0.6 px membrane, a 0.9 px nucleus at least, the fibres' widths) lands as it does in 2D. */
@@ -268,7 +268,7 @@ void main() {
   if (cov > 0.002) rs = clamp(-COLL_RELIEF_G * dot(reliefSlope(uvC, fr), vL), -1.0, 1.0);
   // the stain: the collagen's blue by its density (the relief's height over its top), as much as the lens is on (explicit levels: no derivative)
   if (uTri > 0.0 && kl.a > 0.002) {
-    float hb = cov > 0.002 ? reliefH(uvC, fr) / ${COLL_EDGE_TOP.toFixed(3)} : 0.0;
+    float hb = cov > 0.002 ? reliefH(uvC, fr) * ${(TRI_DENSITY_GAIN / COLL_EDGE_TOP).toFixed(4)} : 0.0;
     vec3 k0 = kl.rgb / kl.a;
     kl = vec4(mix(k0, triStain(k0, hb, gWs), uTri) * kl.a, kl.a);
   }
