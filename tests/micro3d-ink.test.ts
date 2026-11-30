@@ -64,7 +64,7 @@ test('a flat lens with a line in its fill has its rings even seen from above, so
   }
   const src = (await import('node:fs')).readFileSync(new URL('../src/scene/micro3d/sinusoid3d.ts', import.meta.url), 'utf8');
   assert.match(src, /ellipsoid\(nuc,[^;]*, true\);/, 'the hepatocyte nuclei');
-  assert.match(src, /ellipsoid\(bile,[^;]*, true\);/, 'the canaliculi');
+  assert.match(src, /canaliculus\(bile, x, Y\(/, 'the canaliculi are cylinders now (30 Nov), not flat lenses: their line is the rounded top edge');
 });
 
 test('a flat shape on the plate measures its line against the plate\'s up, so its ring is as thick on every side wherever the eye stands (eyes 20 Nov: the nucleus ring 3 px on one side, 6-7 on the other)', async () => {

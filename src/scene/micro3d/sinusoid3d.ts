@@ -104,6 +104,23 @@ const HAZE_RUN = BLUR_RUN;
 const END_BLUR = [95, 55] as const;
 /** The bile canaliculus's radius (µm): a round lumen about 1.6 µm across between two hepatocytes. */
 export const CANAL_R = 0.72;
+/** The canaliculus's top stands this far over the cells' tops, its rounded rim this wide, and it runs down through the whole plate to the cells' floor (µm). */
+export const CANAL_UP = 0.05;
+export const CANAL_FILLET = 0.14;
+/** A bile canaliculus: a CYLINDER running through the plate between two hepatocytes, from a flat top (a hair over the cells') down to the cells' floor,
+ *  its top edge rounded so the line round it
+ *  reads as a ring from above and the wall shows when the view tilts (Mohammad 30 Nov: "the bile canaliculus should be a cylinder going through, not a sphere"; it was a flat dome, a lid on
+ *  the gap). Rows: the cap's middle, the cap's rim, three steps round the edge, the wall's foot. */
+export function canaliculus(b: MeshBuilder, x: number, y: number, seg = 24): void {
+  const R = CANAL_R, f = CANAL_FILLET, zt = Z.cell + CANAL_UP, base = b.count;
+  const rows: { r: number; z: number; nr: number; nz: number }[] = [{ r: 0, z: zt, nr: 0, nz: 1 }, { r: R - f, z: zt, nr: 0, nz: 1 }];
+  for (const t of [Math.PI / 6, Math.PI / 3, Math.PI / 2]) rows.push({ r: R - f + f * Math.sin(t), z: zt - f * (1 - Math.cos(t)), nr: Math.sin(t), nz: Math.cos(t) });
+  rows.push({ r: R, z: Z.cellBot, nr: 1, nz: 0 });
+  for (const row of rows) {
+    for (let i = 0; i <= seg; i++) { const ph = (i / seg) * Math.PI * 2, c = Math.cos(ph), s = Math.sin(ph); b.v(x + row.r * c, y + row.r * s, row.z, row.nr * c, row.nr * s, row.nz); }
+  }
+  for (let k = 0; k < rows.length - 1; k++) for (let i = 0; i < seg; i++) { const a0 = base + k * (seg + 1) + i, b0 = a0 + seg + 1; b.quad(a0, b0, b0 + 1, a0 + 1); }
+}
 /** A red cell's radius (µm). Mohammad 26 Nov 2026: "don't make the RBCs any bigger than they are now", so the blood is thickened or thinned by how many cells there are, never by their size:
  *  this number is the size, and tests/sinusoid-rbc-density.test.ts pins it. */
 export const RBC_R = 1.05;
@@ -622,7 +639,7 @@ export class Sinusoid3D {
           // "the bile ductule should be like a circle in between each hepatocyte"; it was a long tapering channel down the border)
           if (!beyond) {
             const v = UM.hep * 0.5, x = edgeAt(j, sd, v);
-            ellipsoid(bile, x, Y(s * (face(x) + v)), Z.cell + 0.1, CANAL_R, CANAL_R, 0.3, 0, undefined, 24, 6, true, true);
+            canaliculus(bile, x, Y(s * (face(x) + v)));
           }
         }
       };
