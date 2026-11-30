@@ -18,12 +18,14 @@ The app draws it with one plate under the marks: `src/scene/lobule/hepatocytes.t
 - Zone 3 (by the central vein) deeper and warmer with a little golden lipofuscin; zone 1 (by the portal tract) paler. Fine granular cytoplasm, a gentle dome lit from the upper left.
 - One round speckled nucleus with an off-centre nucleolus; about a fifth of the cells binucleate (a third in cirrhosis); slivers at a clip show none.
 - Thin membranes in a deeper tone of the cell's own colour, not black ink.
-- Congestion: zone 3's cells die continuously from the vein (`deadAmount` in hepatocytes.ts), shrinking off the sinusoid and fading to a grey ghost without a nucleus.
+- Congestion: zone 3's cells die continuously from the vein (`deadAmount` in hepatocytes.ts), fading to a grey ghost without a nucleus. They no longer shrink (30 Nov, below).
 - Collagen is unchanged (fibrosis.md): the marks plate's ropes lie over the cells.
 
 ## 30 Nov changes
 - Dark palette lowered, hue and everything else unchanged (OKLab lightness, `cellColours`): zone 1 0.74 to 0.62, zone 3 0.62 to 0.50, nucleus fill 0.57 to 0.51. Light mode unchanged.
 - The space of Disse is no longer the dark floor: from a cell's end to the vessel's wall the plate shows a deeper tone (-0.17 lightness) of the cells' own colour (fades out as zone 3 cells die). Cells still end 3.9 px from every vessel wall and never cross one.
+
+- 30 Nov 6:44 AM ET: "For budd chiari no need to create gaps between hepatocytes", widened: "anything post hepatic not just budd chiari also SOS etc". No cell shrinks back in any outflow block; congestion shows in colour (ghost tone) and the vanished nucleus only.
 
 ## Revert
 `HEPATOCYTE_LOOK` in `src/scene/lobule/hepatocytes.ts`: `'tiles'` brings back the 3D tiles exactly as they were (commit 21a6ac4d); nothing else changes.

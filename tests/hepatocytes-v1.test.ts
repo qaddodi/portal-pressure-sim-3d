@@ -126,3 +126,7 @@ test('the plate fills the space of Disse with a deeper cell tone, declared befor
   assert.ok(CELLS_FS.indexOf('float deadAmount') < m && CELLS_FS.indexOf('vec3 liftL') < m);
   assert.match(CELLS_FS.slice(m), /fc \* fa, fa\) \* \(1\.0 - c\.a\)/);
 });
+test('no outflow-block state (Budd-Chiari, SOS, congestive) shrinks a cell: its alpha never depends on the dead amount', () => {
+  const m = CELLS_FS.slice(CELLS_FS.indexOf('float a = 1.0;'), CELLS_FS.indexOf('return vec4(o * a, a);'));
+  assert.ok(!/smoothstep\(dead/.test(m), m);
+});

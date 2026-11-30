@@ -440,9 +440,9 @@ vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
   }
   // the membrane: a thin deeper line of the cell's own colour where it meets a neighbour or the space of Disse
   o = mix(o, liftL(cy, mix(-0.31, -0.27, uDark)), aaw(bd, 0.6, h) * 0.8);
-  // a dying zone 3 cell: it shrinks off its widened sinusoid and pales toward a ghost
+  // a dying zone 3 cell pales toward a ghost and loses its nucleus; it does not shrink
   float a = 1.0;
-  if (dead > 0.0) { o = mix(o, ghostOf(o, mix(0.06, -0.06, uDark)), 0.75 * dead); a = smoothstep(dead * 7.0 - h, dead * 7.0 + h, bd); }
+  if (dead > 0.0) { o = mix(o, ghostOf(o, mix(0.06, -0.06, uDark)), 0.75 * dead); }   // (it stays packed against its neighbours and the wall: no gap opens in outflow block, Mohammad 30 Nov; congestion shows in colour only)
   a *= clamp((bd + 0.5 * h) / h, 0.0, 1.0);
   return vec4(o * a, a);
 }
@@ -458,8 +458,7 @@ void main() {
   if (uMixL > 0.001) c += cellAt(P, 1.0, sdNow, fw) * uMixL;
   // the space of Disse: between a cell's end and the vessel's wall the plate shows a deeper tone of the cells' own colour, never the dark floor (Mohammad 30 Nov: "yes gaps")
   float fq = hexFrac(P);
-  vec2 fl = (P - 0.5 * PX) / HEX_R;
-  float fa = smoothstep(-0.5, 0.5, sdNow) * (1.0 - smoothstep(0.985, 1.0, fq)) * (1.0 - deadAmount(uCu, fq, atan(fl.y, fl.x)));
+  float fa = smoothstep(-0.5, 0.5, sdNow) * (1.0 - smoothstep(0.985, 1.0, fq));
   vec3 fc = liftL(mix(uZ3, uZ1, smoothstep(0.25, 0.85, fq)), -0.17);
   c += vec4(fc * fa, fa) * (1.0 - c.a);
   if (fadedOut()) discard;
