@@ -98,18 +98,15 @@ test('in the lobule: the idle priming builds the plate with the tiles, so the fi
   assert.ok(l3.hep!.mesh.visible);
 });
 
-test('a change of look lands on the cells at once (the page\'s one look token cross-fades it); only the Trichrome stain eases', async () => {
+test('a change of look lands on the cells at once (the page\'s one look token cross-fades it); the Trichrome stain follows the lens\'s one value', async () => {
   const { createShared } = await import('../src/scene/materials/cel.ts');
   const { LobuleView } = await import('../src/scene/lobule/view.ts');
   const { Lobule3D } = await import('../src/scene/micro3d/lobule3d.ts');
   const p = new Lobule3D(new LobuleView(createShared()), createShared()).hep!, u = (p as unknown as { mat: { uniforms: Record<string, { value: unknown }> } }).mat.uniforms;
   p.setLook('light'); assert.equal(u.uDark!.value, 0);
-  assert.equal(p.setLook('dark', 16), false, 'no cell clock of its own: nothing left moving');
+  assert.equal(p.setLook('dark'), false, 'no cell clock of its own: nothing left moving');
   assert.equal(u.uDark!.value, 1);
-  let moving = p.setLook('dark', 16, true), n = 0; const trace: number[] = [u.uTriK!.value as number];
-  while (moving && n++ < 200) { moving = p.setLook('dark', 16, true); trace.push(u.uTriK!.value as number); }
-  assert.ok(trace.filter((v) => v > 0.05 && v < 0.95).length >= 4, `the stain eases over frames: ${trace.map((v) => v.toFixed(2))}`);
-  assert.equal(u.uTriK!.value, 1);
+  p.setStain(0.4); assert.equal(u.uTriK!.value, 0.4, 'the stain is the scene\'s one eased value, written as it is (tests/trichrome.test.ts holds the ease)');
 });
 
 // Mohammad 30 Nov: "Dark mode color pallet for hepatocytes is too light"; "yes gaps" (between the cells and the vessels).

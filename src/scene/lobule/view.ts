@@ -177,7 +177,6 @@ export class LobuleView {
     if (this.lyFade !== ly || this.bileFade !== bi || this.zoneFade !== zo) { this.lyFade = step(this.lyFade, ly); this.bileFade = step(this.bileFade, bi); this.zoneFade = step(this.zoneFade, zo); moving = true; }
     if (this.mark.step(dt, this.reduce)) moving = true;
     this.wantTissue();
-    if (this.field.step(dt, this.reduce)) moving = true;
     const gGoal = this.greyGoal();
     if (this.greyK !== gGoal) { const gk = this.reduce ? 1 : dt / GREY_MS; this.greyK = Math.abs(gGoal - this.greyK) <= gk ? gGoal : this.greyK + Math.sign(gGoal - this.greyK) * gk; this.field.setGrey(this.greyK); moving = true; }
     if (this.washOn) { const kk = washProgress(now - this.washAt, this.reduce); if (kk !== this.washK) { this.washK = kk; moving = true; } if (kk < 1) moving = true; }

@@ -28,7 +28,7 @@ import { LensFade } from '../lenses/fade.ts';
 import type { LensId } from '../lenses/model.ts';
 import { type InkContext, type Seg, inkAcross, inkAt, inkSignature, laneShares, sinW } from '../lobule/ink.ts';
 import { lookColours } from '../lobule/lz-colours.ts';
-import { triPalette } from '../lobule/trichrome.ts';
+import { TRI_EASE_MS, triEase, triPalette } from '../lobule/trichrome.ts';
 import { LOBULE_PALETTES } from '../lobule/tones.ts';
 import { cordToneInto } from '../lobule/from2d/lobule-look.generated.js';
 import { useTokens } from '../lobule/from2d/lobule-paint.generated.js';
@@ -107,7 +107,7 @@ const at3 = (p: LP2, z: number): [number, number, number] => [p[0] * R, -p[1] * 
 /** What this scene reads of the lobule's host (lobule/view.ts: the network, the eased state, the layers' fades, the look, the field). */
 interface Flat {
   net: LobuleNet;
-  field: { readonly wideNow: number; setHome(p: number): void };
+  field: { readonly wideNow: number; setHome(p: number): void; setStain(e: number): void };
   /** The lobule root's one fade (lobule/one-fade.ts): this scene reads its `detail` uniform and writes both values through `group.setFade`. */
   fade: { readonly detail: { value: number } };
   group: Group & { setFade(detail: number, ground: number): void };
@@ -143,8 +143,6 @@ const quant = (s: PlateState): PlateState => { const q = (x: number) => Math.rou
 /** Whether two builds of one attribute differ anywhere (exactly: a single float). */
 const differs = (a: Float32Array, b: Float32Array): boolean => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return true; return false; };
 const CELL_EASE_MS = 900, MARKS_DIP_MS = 260, PLATE_CROSS_MS = 700;
-/** The Trichrome lens eases in and out over this (the cells change look at once, with the page; the stain eases on hepatocytes.ts STAIN_GLIDE_MS; the tissue plate crossfades PLATE_CROSS_MS). */
-const TRI_EASE_MS = 600;
 
 /** The scene's fade below which a waiting weld plan may be laid in (nothing of it can be told). */
 const WELD_SWAP_FADE = 0.02;
@@ -670,7 +668,7 @@ export class Lobule3D {
     const f = this.flat, c = f.cur;
     const dt = this.hepAt < 0 ? 0 : Math.max(0, now - this.hepAt);
     this.hepAt = now;
-    const glide = h.setLook(look, unseen || force ? Infinity : dt, f.layers.trichrome); h.setState(c.congU, c.septU, f.sinSwell); h.setCv(f.cvRadiusNow);
+    const glide = h.setLook(look); h.setState(c.congU, c.septU, f.sinSwell); h.setCv(f.cvRadiusNow);
     if (h.opacity >= 1) return glide;
     h.opacity = unseen || force ? 1 : Math.min(1, h.opacity + dt / 450);
     if (h.opacity >= 1) { this.cells.group.visible = false; this.nuclei.group.visible = false; }
@@ -801,7 +799,8 @@ export class Lobule3D {
   private stepStain(dt: number, unseen: boolean): boolean {
     const u = this.marksMat.uniforms, goal = this.flat.layers.trichrome ? 1 : 0, was = this.triK;
     this.triK = unseen ? goal : goal > was ? Math.min(goal, was + dt / TRI_EASE_MS) : Math.max(goal, was - dt / TRI_EASE_MS);
-    u.uTri!.value = this.triK;
+    const e = triEase(this.triK);   // (the ONE value: the plate shader, the cells and the neighbouring lobules all read it)
+    u.uTri!.value = e; this.hep?.setStain(e); this.flat.field.setStain(e);
     const dark = lookColours(this.flat.look).dark;
     if (this.triDark !== dark) {
       this.triDark = dark;
@@ -861,7 +860,9 @@ export class Lobule3D {
         }
         this.syncColl();
       }
-      this.crossT = unseen ? 1 : Math.min(1, this.crossT + dt / PLATE_CROSS_MS);
+      // (a plate that only changes the stain crosses over the stain's own time, so the tissue goes with the cells and the collagen)
+      const ms = rd.key.endsWith('t') !== this.marksKey.endsWith('t') && rd.key.replace(/t$/, '') === this.marksKey.replace(/t$/, '') ? TRI_EASE_MS : PLATE_CROSS_MS;
+      this.crossT = unseen ? 1 : Math.min(1, this.crossT + dt / ms);
       const e = this.crossT * this.crossT * (3 - 2 * this.crossT);
       this.marksMat.uniforms.mixB!.value = e;
       if (this.crossT >= 1) {

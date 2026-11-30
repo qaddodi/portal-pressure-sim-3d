@@ -78,3 +78,40 @@ test('the neighbours\' tile is painted in the stain only with the lens on, and h
   }
   for (const u of ['uTri', 'uXf', 'tileB']) assert.match(LOBULE_FIELD_FS, new RegExp(`uniform \\w+ ${u};`), u);
 });
+
+// ---- Mohammad 30 Nov 9:44 PM ET: "the one we're looking at just SNAPS into trichrome; make everything fade at same rate into and out of trichrome" ----
+import { TRI_EASE_MS, triEase } from '../src/scene/lobule/trichrome.ts';
+import { createShared } from '../src/scene/materials/cel.ts';
+import { LobuleView } from '../src/scene/lobule/view.ts';
+import { Lobule3D } from '../src/scene/micro3d/lobule3d.ts';
+
+test('every part the stain touches eases on the one clock, in and out, at the neighbours\' rate', () => {
+  const flat = new LobuleView(createShared()), l3 = new Lobule3D(flat, createShared());
+  flat.setVisible(true); l3.buildForTest('dark');
+  const marks = (l3 as unknown as { marksMat: { uniforms: Record<string, { value: number }> } }).marksMat.uniforms;
+  const cells = (l3.hep as unknown as { mat: { uniforms: Record<string, { value: number }> } }).mat.uniforms;
+  const field = (flat.field as unknown as { mat: { uniforms: Record<string, { value: number }> } }).mat.uniforms;
+  const real = performance.now.bind(performance); let fake = real(), t = 1000;
+  // (the page clock reads performance.now: it stands still inside a frame and moves 50 ms between frames)
+  const frame = () => { t += 50; fake += 50; flat.update(t); l3.update(true, 0, t, 1, false); };
+  performance.now = () => fake;
+  try {
+    frame();
+    const run = (on: boolean) => {
+      flat.setLayers({ trichrome: on });
+      const seen: number[][] = [];
+      for (let i = 0; i < 20; i++) { frame(); seen.push([marks.uTri!.value, cells.uTriK!.value, field.uTri!.value]); }
+      return seen;
+    };
+    for (const on of [true, false]) {
+      const seen = run(on), end = on ? 1 : 0;
+      for (const [i, row] of seen.entries()) assert.ok(row.every((v) => v === row[0]), `frame ${i}: the plate, the cells and the neighbours read one value ${row}`);
+      const mid = seen.map((r) => r[0]!).filter((v) => v > 0.02 && v < 0.98);
+      assert.ok(mid.length >= 6, `${on ? 'in' : 'out'}: eased over frames, not a snap (${mid.length} frames between)`);
+      assert.equal(seen[seen.length - 1]![0], end);
+      // the rate: the value is triEase of a linear ramp over TRI_EASE_MS (12 frames of 50 ms)
+      const k = (on ? seen.findIndex((r) => r[0]! > 0) : seen.findIndex((r) => r[0]! < 1)) + 1;
+      assert.ok(Math.abs(seen[k + 3]![0]! - triEase(on ? (4 * 50) / TRI_EASE_MS : 1 - (4 * 50) / TRI_EASE_MS)) < 0.12, `${on ? 'in' : 'out'}: at the rate of TRI_EASE_MS`);
+    }
+  } finally { performance.now = real; }
+});
