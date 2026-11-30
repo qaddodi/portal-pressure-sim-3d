@@ -14,7 +14,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { groundStays, lobuleStays } from '../src/scene/micro3d/lobule3d.ts';
 import { veilShare } from '../src/scene/organ-veil/config.ts';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { Vector3, type Object3D } from 'three';
 import { FIGURE_FRONT_Z } from '../src/scene/parts/shared.ts';
@@ -129,7 +129,7 @@ test('the two curves: the ground is what the body leaves (no dip to the page); t
   assert.equal(veilShare(1, 1), 1); assert.equal(veilShare(0.4, 1), 0.4); assert.ok(Math.abs(veilShare(1, 0.3) - 0.3) < 1e-12); assert.equal(veilShare(0, 0), 0);
 });
 
-test('the figure\'s front plane is the organs\' own: every organ by the dive\'s line lies behind it (the body is gone before the camera reaches it)', async () => {
+test('the figure\'s front plane is the organs\' own: every organ by the dive\'s line lies behind it (the body is gone before the camera reaches it)', { skip: !existsSync(new URL('../public/anatomy/organs-baked.bin', import.meta.url)) && 'the baked organs are made by the bakes (npm test bakes them first)' }, async () => {
   // (the organs as the page draws them: the baked file, decoded as the boot decodes it)
   const { decodeOrgans } = await import('../src/scene/organs/baked.ts');
   const { LIVER_POINT: [lx, ly] } = await import('../src/scene/lobule/frames.ts');
