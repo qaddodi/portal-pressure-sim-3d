@@ -8,6 +8,7 @@ The app draws it with one plate under the marks: `src/scene/lobule/hepatocytes.t
 - 29 Nov 9:50 PM ET: "i still feel the hepatocytes in the lobule look bad" (ten mocks, A to J).
 - 10:16 PM: "i like the granular cytoplasm and zoned ones; can you combine them ... make sure the hepatocytes do NOT cross vessels... borders should end at vessels even in your mocks".
 - 11:07 PM: "let's implement V1; make sure we can revert if needed".
+- 30 Nov 6:41 AM ET (iPhone screenshots): "Dark mode color pallet for hepatocytes is too light"; "the hepatocytes aren't correctly overlaid ... Yes gaps" (dark bands between the cells and the vessels, dark wedges at the central vein).
 
 ## Traits
 - Polygon cells that tile the plates between the vessels: one cell thick where a plate is narrow, two where it is wide. In cirrhosis smaller cells of mixed size,
@@ -19,6 +20,10 @@ The app draws it with one plate under the marks: `src/scene/lobule/hepatocytes.t
 - Thin membranes in a deeper tone of the cell's own colour, not black ink.
 - Congestion: zone 3's cells die continuously from the vein (`deadAmount` in hepatocytes.ts), shrinking off the sinusoid and fading to a grey ghost without a nucleus.
 - Collagen is unchanged (fibrosis.md): the marks plate's ropes lie over the cells.
+
+## 30 Nov changes
+- Dark palette lowered, hue and everything else unchanged (OKLab lightness, `cellColours`): zone 1 0.74 to 0.62, zone 3 0.62 to 0.50, nucleus fill 0.57 to 0.51. Light mode unchanged.
+- The space of Disse is no longer the dark floor: from a cell's end to the vessel's wall the plate shows a deeper tone (-0.17 lightness) of the cells' own colour (fades out as zone 3 cells die). Cells still end 3.9 px from every vessel wall and never cross one.
 
 ## Revert
 `HEPATOCYTE_LOOK` in `src/scene/lobule/hepatocytes.ts`: `'tiles'` brings back the 3D tiles exactly as they were (commit 21a6ac4d); nothing else changes.
