@@ -6,7 +6,6 @@
 // Settings switch (Figure depth > Device shadows), which glides (shared.shadow) so nothing pops.
 import { Color, Mesh, ShaderMaterial, Vector2, type BufferGeometry } from 'three';
 import type { CelShared } from '../materials/cel.ts';
-import { DEPTH_PUSH_GLSL } from './depth-push.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
 
 /** How far the strip is pushed from the tube's middle, and how much wider it is, as a share of the tube's radius; and the least a thin tube is pushed and blurred on screen (device px). */
@@ -64,6 +63,10 @@ export function shadowColour(look: LookId, out = new Color()): Color {
   const [r, g, b] = LOOKS[look].shadowRgb.split(/\s+/).map(Number) as [number, number, number];
   return out.setRGB(r / 255, g / 255, b / 255);
 }
+
+// The vertex code of a depth-tested device part (the stent): the clip depth of the point `viewPos` moved `depthPush` toward the camera (view space looks down -z), the screen position kept.
+export const DEPTH_PUSH_GLSL = (viewPos: string): string =>
+  `  { vec4 dz = projectionMatrix * vec4(${viewPos} + vec3(0.0, 0.0, depthPush), 1.0); gl_Position.z = dz.z / dz.w * gl_Position.w; }`;
 
 export const GL_PROGRAMS = [{ name: 'device contact shadow', vs: VS, fs: FS }] as const;
 
