@@ -90,7 +90,7 @@ function lastCompound(sel: string): { anc: string; c: Compound } | null {
   const m = /(?:^|[\s>+~])([^\s>+~]+)$/.exec(s.replace(/\s*([>+~])\s*/g, ' $1 '));
   if (!m) return null;
   const last = m[1]!;
-  const anc = s.slice(0, s.lastIndexOf(last)).replace(/\s+/g, ' ').trim();
+  const anc = s.slice(0, s.lastIndexOf(last)).replace(/\s+/g, ' ').trim().replace(/^(:root|html)\s*/, '');
   const pe = /::?(before|after)\b/.exec(last);
   let core = last.replace(/::?(before|after)\b/g, '').replace(/:(is|where)\(([^()]*)\)/g, '').replace(/:not\([^()]*\)/g, '').replace(/:[\w-]+(\([^()]*\))?/g, '');
   const bad = /\[/.test(core);
