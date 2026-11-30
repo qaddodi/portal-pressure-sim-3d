@@ -41,5 +41,5 @@ test('every slide row the inventory has for these decks has a slide here (no row
 
 
 test('the slides a review put in are the ones the parity tracker knows are ours (they have no 2D row to claim)', () => {
-  assert.deepEqual(RW_IDS.flatMap((id) => added(id).map((s) => `${id}/${s}`)).sort(), [...OWN_3D_SLIDES].sort());
+  assert.deepEqual(RW_IDS.flatMap((id) => added(id).map((s) => `${id}/${s}`)).sort(), OWN_3D_SLIDES.filter((k) => RW_IDS.includes(k.split('/')[0]!)).sort());
 });

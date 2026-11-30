@@ -13,7 +13,7 @@ export const HP_DECKS: readonly { id: string; short: string; head: string; topic
   "short": "Inside the lobule",
   "head": "Lobule",
   "topic": "more",
-  "slides": 10
+  "slides": 14
  },
  {
   "id": "prehepatic",
@@ -27,7 +27,7 @@ export const HP_DECKS: readonly { id: string; short: string; head: string; topic
   "short": "Presinusoidal PH",
   "head": "Presinusoidal PH",
   "topic": "more",
-  "slides": 12
+  "slides": 13
  },
  {
   "id": "outflow",

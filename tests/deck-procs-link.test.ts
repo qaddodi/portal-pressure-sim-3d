@@ -87,13 +87,13 @@ test('every stented vein is one the scene can stent, and the stent covers the ve
   assert.deepEqual([...VEIN_STENT_SPAN], [0.25, 0.75]);
 });
 
-test('every layer a slide names is one the lobule has; zones are off unless a slide names them, the viewer\'s others are kept', () => {
+test('every layer a slide names is one the lobule has; zones and the trichrome stain are off unless a slide names them, the viewer\'s others are kept', () => {
   const viewer = { lymph: true, zones: false, bile: false, trichrome: false };
   const named = new Set(asking.flatMap((r) => askOf(r.slide).layers));
   assert.ok(named.has('zones') && named.has('lymph'));
   for (const k of named) assert.ok((LAYER_KEYS as readonly string[]).includes(k), k);
   assert.deepEqual(layersWant(viewer, { layers: ['zones'] }), { lymph: true, zones: true, bile: false, trichrome: false });
-  assert.deepEqual(layersWant({ lymph: false, zones: true, bile: true, trichrome: true }, {}), { lymph: false, zones: false, bile: true, trichrome: true });
+  assert.deepEqual(layersWant({ lymph: false, zones: true, bile: true, trichrome: true }, {}), { lymph: false, zones: false, bile: true, trichrome: false });
   assert.deepEqual(layersWant({ ...viewer, lymph: false }, { layers: ['lymph'] }), { lymph: true, zones: false, bile: false, trichrome: false });
 });
 

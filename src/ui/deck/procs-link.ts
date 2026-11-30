@@ -365,17 +365,23 @@ export function linkProcs(): () => void {
     auto = null; start();
   }
 
+  /** The lobule's layers between a talk's slides and after it. Inside a talk (its title and check pages) the slide-owned layers (zones, the trichrome stain) stay off, as on a slide that
+   *  does not name them; once the talk is closed the viewer's own come back. Both ease (the scene's own fades), nothing pops. */
+  function restoreLayers(): void {
+    clock.cancel(layerTimer);
+    const { zones, lymph, bile, trichrome } = useShell.getState().figure, viewer = { zones, lymph, bile, trichrome };
+    const talk = !!useUi.getState().deck;
+    sceneApi.setLobuleLayers(talk ? layersWant(viewer, {}) : viewer);
+    layersOn = talk;
+  }
+
   /** Take a slide's features off the figure. `keepLayers`: moving to another slide, which sets its own (the zone bands stay through a way out of the lobule). */
   function release(keepLayers = false): void {
     stopPlay(); stopProbe(); clearProc();
     if (key) { leaveEvRun(key); sceneApi.setStented([]); sceneApi.setStentGhost(false); }
     if (washKey) { sceneApi.setWash(false); washKey = ''; }
     if (ringKey) { sceneApi.setCatheterRing(null); ringKey = ''; }
-    if (layersOn && !keepLayers) {
-      clock.cancel(layerTimer);
-      const { zones, lymph, bile, trichrome } = useShell.getState().figure;
-      sceneApi.setLobuleLayers({ zones, lymph, bile, trichrome }); layersOn = false;
-    }
+    if (layersOn && !keepLayers) restoreLayers();
     plan = null; key = ''; auto = null; after.key = ''; after.fp = null;
   }
 
@@ -385,6 +391,8 @@ export function linkProcs(): () => void {
     const v = stops.length ? viewAt(stops, pos) : null;
     const s = deck && v?.slide && v.words === 'teach' ? slideNow() : null;
     const k = s && deck && v?.slide ? `${deck.id}/${v.slide.id}` : '';
+    // (the talk closed between its slides: the viewer's own layers come back)
+    if (!deck && !key && layersOn) restoreLayers();
     if (k !== key) {
       const wasView = lastView;
       release(!!k);
