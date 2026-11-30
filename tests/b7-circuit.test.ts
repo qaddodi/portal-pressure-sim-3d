@@ -186,7 +186,10 @@ test('the change runs 1300 ms from the body to the map and the turn 480 ms; a tu
 
 test('the view writes a track only for the vessels that need one, only mid-change, and each vessel\'s length follows the change', () => {
   const c = new CircuitView();
-  const handles = MAPPED.map((v) => ({ id: v.id, len: { value: 1 }, circRow: { value: -1 } }));
+  const handles = MAPPED.map((v) => {
+    const h = { id: v.id, len: { value: 1 }, circRow: { value: -1 }, setCourseLen(lenC: number, t: number) { const a = COURSES.get(v.id)!.lenA; h.len.value = a + (lenC - a) * t; } };
+    return h;
+  });
   handles.forEach((h) => c.attach(h));
   c.go(true, 0); c.update(0);
   assert.ok(handles.every((h) => h.circRow.value === -1), 'none at rest');
