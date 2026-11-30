@@ -339,7 +339,8 @@ export function cellColours(look: LookId, tri = false) {
     z1: dark ? sh(cell, -0.046) : sh(cell, -0.02),                          // zone 1, by the portal tract: paler
     nucFill: sh(nuc, dark ? 0.16 : 0.12), nucRim: sh(nuc, -0.1), nucleolus: sh(nuc, -0.24), lipo,
   };
-  // the Trichrome lens (trichrome.ts): the cytoplasm red to pink, the nuclei blue-black, the space of Disse pale pink; the look's own colours stay, the shader mixes between the two by the lens's one eased value
+  // the Trichrome lens (trichrome.ts): the cytoplasm red to pink, the nuclei blue-black, the space of Disse pale pink;
+  // the look's own colours stay and the shader mixes between the two by the lens's one eased value
   const T = triPalette(dark);
   return tri ? { ...base, z3: T.cyto3, z1: T.cyto1, nucFill: T.nucFill, disse: T.disse } : { ...base, disse: T.disse };
 }
@@ -561,7 +562,8 @@ export class CellPlate {
   }
   private lookTo: ReturnType<typeof cellColours> | null = null;
   /** The look's colours. A change of look is applied AT ONCE: the page and the figure cross-fade together on the one look token (looks/glide.ts GLIDE_MS, a View Transition),
-   *  so the cells keep no clock of their own (they arrived late on a different curve). The Trichrome stain is not a look: it eases on the lens's one value (`setStain`), the same for every part. Never moving. */
+   *  so the cells keep no clock of their own (they arrived late on a different curve). The Trichrome stain is not a look: it eases on the lens's one value
+   *  (`setStain`), the same for every part. Never moving. */
   setLook(look: LookId): boolean {
     if (look !== this.look) { this.lookTo = cellColours(look); this.setStainPalette(look); }
     this.look = look;

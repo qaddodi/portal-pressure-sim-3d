@@ -221,7 +221,10 @@ export class NeighbourField {
     else {
       // (a change of the stain crossfades the old tile out; any other change swaps the tile as it always has)
       this.prev?.dispose(); this.prev = null;
-      if (stainChanged && this.tex) { this.prev = this.tex; this.mat.uniforms.tileB!.value = this.prev; this.mat.uniforms.uXf!.value = 1; } else { this.tex?.dispose(); this.mat.uniforms.uXf!.value = 0; this.mat.uniforms.tileB!.value = this.mat.uniforms.tile!.value; }
+      if (stainChanged && this.tex) {
+        this.prev = this.tex; this.mat.uniforms.tileB!.value = this.prev;
+        this.mat.uniforms.uXf!.value = this.triOn ? 1 : 0;   // (the old tile shows as much as the stain has yet to move, setStain)
+      } else { this.tex?.dispose(); this.mat.uniforms.uXf!.value = 0; this.mat.uniforms.tileB!.value = this.mat.uniforms.tile!.value; }
       const t = (this.tex = new CanvasTexture(cv));
       t.wrapS = t.wrapT = RepeatWrapping; t.flipY = false; t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.anisotropy = 4;
       this.mat.uniforms.tile!.value = t;
