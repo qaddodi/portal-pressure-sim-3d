@@ -249,7 +249,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .switch input:focus-visible + span { box-shadow: 0 0 0 2px var(--focus); }
 .drug {
   display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 12px 12px; border-radius: var(--r-card); border: 1px solid var(--border); background: var(--surface); cursor: pointer;
-  transition: scale var(--d-flip) var(--ease);
+  transition: scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease-arrive), color var(--d-small) var(--ease-arrive), border-color var(--d-small) var(--ease-arrive), box-shadow var(--d-small) var(--ease-arrive), opacity var(--d-small) var(--ease-arrive);
 }
 @media (hover: hover) { .drug:hover { border-color: var(--border-strong); } }
 .drug .dn { font-weight: 600; font-size: var(--fs-14); display: flex; justify-content: space-between; align-items: center; }
@@ -274,7 +274,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 @keyframes spin { to { transform: rotate(360deg); } }
 .card {
   border: 1px solid var(--border); border-radius: var(--r-card); padding: 16px; cursor: pointer; background: var(--surface); text-align: left;
-  display: flex; flex-direction: column; gap: 4px; transition: transform var(--d-flip) var(--ease), scale var(--d-flip) var(--ease);
+  display: flex; flex-direction: column; gap: 4px; transition: transform var(--d-flip) var(--ease), scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease-arrive), color var(--d-small) var(--ease-arrive), border-color var(--d-small) var(--ease-arrive), box-shadow var(--d-small) var(--ease-arrive), opacity var(--d-small) var(--ease-arrive);
 }
 @media (hover: hover) { .card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-2); transform: translateY(-1px); } }
 .card .t { font-weight: 600; font-size: var(--fs-14); line-height: 1.35; }
