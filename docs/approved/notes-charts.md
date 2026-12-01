@@ -34,3 +34,7 @@ and 47 criteria or table cards printed as words (`tests/notes-charts.test.ts` wa
 
 ## Not built yet (his "figures": read as these chart pictures)
 - An atlas plate of the 3D figure from the scene's own geometry (RECS rec 9). It is a mock first, built only after he picks one.
+
+## Placement (1 Dec 2026)
+- On paper each chart fills its column of the two-column full notes, at the width it always printed (`notes-pdf-layout.md`). The six-patient ladders print each patient's
+  profile once (no phone strip, no stations line).

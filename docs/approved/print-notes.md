@@ -24,7 +24,7 @@ Code: `src/ui/deck/notes-model.ts` (one notes model: blocks, Do lines, sections,
 - Run sheet: one ruled row a slide, under the talk's outline parts; each row has the number, the minute ("Start", "4 min"), the title in the serif, the say line, a **Do** line when
   the slide takes more than one Next, and **Ask** on the two or three picked slides. Hairlines and type only, black on white, the app's two fonts. HVPG prints on 2 Letter pages,
   TIPS complete on 3. A part's heading sits in its first row, so it never stands alone at the foot of a page. "To close" names the quick check and points to the full notes.
-- Full notes: the page as it was (cover, On screen, the chart, Say, Background, sources), plus the Do line under the title, "Ask the room" only on the picked slides, and every other
+- Full notes (laid out on paper as a two-column journal page since 1 Dec: `notes-pdf-layout.md`): the page as it was (cover, On screen, the chart, Say, Background, sources), plus the Do line under the title, "Ask the room" only on the picked slides, and every other
   slide's question with its answer under **Questions you may get** ("After the talk", each with its slide number), before the quick check.
 - Do line: read from the slide itself, never written by hand: a case or question card first, the procedure's steps (one Next a step), the HVPG card's own steps, extra views of
   the figure, a time-lapse that plays by itself, the buttons by name (separated by " / "), the slider, the hold button.

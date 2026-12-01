@@ -22,7 +22,7 @@ test('every chart card of every slide of every talk prints its own picture on th
     const { mergeStates } = await server.ssrLoadModule('/src/ui/charts/baked/view.ts');
     const IDS: string[] = [...new Set([...reg.builtinDecks().map((x: { id: string }) => x.id), ...reg.lazyDecks().map((x: { id: string }) => x.id)])];
     const kinds: Record<string, [number, number]> = {};
-    const missing: string[] = [], live: string[] = [], twice: string[] = [], clash: string[] = [], ppg: string[] = [];
+    const missing: string[] = [], live: string[] = [], twice: string[] = [], clash: string[] = [], ppg: string[] = [], order: string[] = [], again: string[] = [];
     let pictures = 0, live0 = 0, profiles = 0;
     const empty: string[] = [];
     for (const id of IDS) {
@@ -56,7 +56,18 @@ test('every chart card of every slide of every talk prints its own picture on th
       for (const block of page.split('<section class="slide">').slice(1)) {
         const svgs = block.match(/<svg[\s\S]*?<\/svg>/g) ?? [];
         const keys = svgs.map((x) => x.replace(/pn\d+x/g, ''));
-        if (new Set(keys).size !== keys.length) twice.push(`${id}: ${block.match(/<h2>([^<]*)/)?.[1]}`);
+        const title = `${id}: ${block.match(/<h2><span class="hn n">[^<]*<\/span>([^<]*)/)?.[1]}`;
+        if (new Set(keys).size !== keys.length) twice.push(title);
+        // (the journal page, owner 1 Dec 2026, "Two columns, recs 2 to 6": the block's top holds the small line, the numbered title, Do, the line to say, On screen and the chart;
+        //  the line to say comes before On screen and the chart; a slide of several pictures lets them flow after the top, each whole)
+        const top = block.slice(0, block.indexOf('\n</div>\n'));   // (the top's own closing tag stands on its own line)
+        const at = (k: string) => block.indexOf(k), say = at('class="line-say"'), scr = at('class="screen"'), pic = at('<figure class="pic');
+        if (!block.startsWith('\n<div class="top">') || !/<h2><span class="hn n">\d+(–\d+)?<\/span>/.test(block)) order.push(`${title} (no block top or no number in the title)`);
+        else if (say >= 0 && ((scr >= 0 && scr < say) || (pic >= 0 && pic < say))) order.push(`${title} (the line to say is not under the title)`);
+        else if (svgs.length === 1 && !top.includes('<figure class="pic">')) order.push(`${title} (its one chart is not in the block's top)`);
+        // (each patient once: a ladder's phone strip repeats the profile above it, and the stations line names nothing on a wide page)
+        const labels = svgs.map((x) => x.match(/aria-label="([^"]*)"/)?.[1] ?? '');
+        if (labels.some((l, k) => l.startsWith('Stations from gut') || labels.some((m, j) => j !== k && m.length > l.length && m.startsWith(l.replace(/\.$/, ''))))) again.push(title);
       }
       const ids = [...page.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]!);
       const dup = ids.filter((x, k) => ids.indexOf(x) !== k);
@@ -69,6 +80,8 @@ test('every chart card of every slide of every talk prints its own picture on th
     assert.deepEqual(twice, [], 'a picture printed twice in one block (a cut slide carries its first part\'s card)');
     assert.deepEqual(clash, [], 'two pictures on one page share a clip or gradient name');
     assert.deepEqual(ppg, [], 'the picture\'s numbers are the On screen panel\'s');
+    assert.deepEqual(order, [], 'a full-notes block out of the approved order (docs/approved/notes-pdf-layout.md)');
+    assert.deepEqual(again, [], 'a patient printed twice, or the bare stations line printed, on a ladder slide');
     assert.ok(IDS.length >= 40 && pictures >= 350 && profiles >= 30 && live0 >= 80, `the walk is not vacuous (${pictures} pictures, ${profiles} profiles, ${live0} live cards)`);
   } finally { await server.close(); }
 });
