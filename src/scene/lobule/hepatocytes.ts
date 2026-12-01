@@ -29,6 +29,11 @@ import { triPalette, TRI_NUC_MIX } from './trichrome.ts';
 export const HEPATOCYTE_LOOK: 'granular-zones' | 'tiles' = 'granular-zones';
 /** The cytoplasm's finish (Mohammad 30 Nov, C1 "Flat cel"). 'granular' brings back the grain, the dome light and the thin membranes of commit 7064975e. */
 export const CELL_FINISH: 'flat' | 'granular' = 'flat';
+/**
+ * The borders between cells wander a little (Mohammad 1 Dec, mock A "Soft wander": "not 100% straight, more organic").
+ * The line's place moves with smooth noise, 1.6 px over about 20 px plus 0.5 px over 7. 'straight' brings back the straight bisectors.
+ */
+export const CELL_BORDER: 'wander' | 'straight' = 'wander';
 
 /** The plate's side in px (the marks plate's): every length below is in these px, y down from the plate's top left, as the plate's canvas. */
 export const PX = PLATE_PX;
@@ -378,6 +383,7 @@ vec3 z3() { return mix(uZ3, uZ3T, uTriK); }
 vec3 z1() { return mix(uZ1, uZ1T, uTriK); }
 const float PX = ${f(PX)};
 const float GAP = ${f(GAP)};
+const float WANDER = ${CELL_BORDER === 'wander' ? '1.0' : '0.0'};
 const float FLAT = ${CELL_FINISH === 'flat' ? '1.0' : '0.0'};
 const float SEED_W = ${f(SEED_W)};
 const float SEED_ROWS = ${f(SEED_ROWS)};
@@ -438,17 +444,21 @@ vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
   float r0 = b255(it.r), r1 = b255(it.g), r2 = b255(it.b), r3 = b255(it.a);
   float i0 = r0 + mod(r1, 4.0) * 256.0, i1 = floor(r1 / 4.0) + mod(r2, 16.0) * 64.0, i2 = floor(r2 / 16.0) + r3 * 16.0;
   if (i0 > 1022.5) return vec4(0.0);
-  float best = 1e9, next = 1e9, bi = -1.0; vec2 bp = vec2(0.0), np = vec2(0.0);
+  float best = 1e9, next = 1e9, bi = -1.0, ni = -1.0; vec2 bp = vec2(0.0), np = vec2(0.0);
   for (int k = 0; k < 3; k++) {
     float id = k == 0 ? i0 : k == 1 ? i1 : i2;
     if (id > 1022.5) continue;
     vec4 t0 = seedTx(id, lay, 0.0), t3 = seedTx(id, lay, 3.0);
     vec2 s = vec2(u16(t0.rg), u16(t0.ba)) / 16.0;
     float w = (u16(t3.rg) / 65535.0 - 0.5) * 1024.0, d = dot(P - s, P - s) - w;
-    if (d < best) { next = best; np = bp; best = d; bp = s; bi = id; } else if (d < next) { next = d; np = s; }
+    if (d < best) { next = best; np = bp; ni = bi; best = d; bp = s; bi = id; } else if (d < next) { next = d; np = s; ni = id; }
   }
   float e = next > 1e8 ? 99.0 : (next - best) / (2.0 * max(length(np - bp), 1e-3));
   float bd = min(e, sdNow - GAP);
+  // the ink's own edge distance: signed by seed order so both cells of a pair see the same shifted line, then moved by smooth noise (one field for the plate, so it joins at every corner)
+  float eInk = e;
+  float wob = 1.6 * (vnoise(P / 20.0, 3.0) * 2.0 - 1.0) + 0.5 * (vnoise(P / 7.0, 8.0) * 2.0 - 1.0);
+  if (WANDER > 0.5 && e < 98.0) eInk = abs((bi < ni ? e : -e) + wob);
   if (bd < -1.0) return vec4(0.0);
   vec4 t1 = seedTx(bi, lay, 1.0), t2 = seedTx(bi, lay, 2.0), t3 = seedTx(bi, lay, 3.0), t4 = seedTx(bi, lay, 4.0);
   vec2 nuc = vec2(u16(t1.rg), u16(t1.ba)) / 16.0, cen = vec2(u16(t2.rg), u16(t2.ba)) / 16.0;
@@ -488,7 +498,7 @@ vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
   float far = FLAT * smoothstep(0.7, 2.2, fw);
   float inkL = mix(mix(mix(-0.31, -0.27, uDark), mix(-0.3, -0.22, uDark), FLAT), uInkDL, uTriK) - 0.07 * far;
   float inkW = max(mix(0.6, 1.0, FLAT), FLAT * 0.85 * fw);
-  o = mix(o, liftL(cy, inkL), aaw(mix(bd, e, FLAT), inkW, h) * mix(0.8, 0.95, FLAT));
+  o = mix(o, liftL(cy, inkL), aaw(mix(bd, eInk, FLAT), inkW, h) * mix(0.8, 0.95, FLAT));
   // (flat finish: ink only between cells; a vessel has its own casing, and the half-resolution wall field made a ladder of it in thin slivers)
   // a dying zone 3 cell pales toward a ghost and loses its nucleus; it does not shrink
   float a = 1.0;
