@@ -141,6 +141,11 @@
   ],
   "restore": [
    {
+    "file": "src/ui/charts/baked/notes-make.ts",
+    "follows": "the page's params are not touched: the build's own engine core in node (historyEngine) is given the snapshot to record a history for the printed notes, and its frames never reach a page",
+    "tick": "none"
+   },
+   {
     "file": "src/ui/histories/open.ts",
     "follows": "local setParams(sanitizeParams(snap.params)) beside the send; the baked days are laid in by the feed on the jump frame",
     "tick": "setParams"
