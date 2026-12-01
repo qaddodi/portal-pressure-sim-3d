@@ -33,10 +33,12 @@ import { PlanePicture, SaagPicture, ThenNowPicture } from './pictures.tsx';
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const NO_TOOL = {};
 const FROM_MODEL = { model: true };
-/** The Starling card reads the live frame's fluid terms, so it follows the model's frames (the others read the fingerprint, which changes only when a printed number does). */
+/** The lymph card reads the live frame's fluid terms, so it follows the model's frames (the others read the fingerprint, which changes only when a printed number does).
+ *  It is the Ascites talk's own card (ascites/start, lymph, overrun, balance: `{ kind: 'fluid', window: true, forces: true }`): the day's lymph against the lymphatics'
+ *  capacity, the leak, what the peritoneum takes back, and the forces across the sinusoid wall (owner, 1 Dec: "the one we have now sucks; there is one i see in ascites slides that's good"). */
 function Fluid() {
   useEngine((s) => s.frames);
-  return <FluidCard frame={latest.frame} params={isParams(patient.params) ? patient.params : null} />;
+  return <FluidCard frame={latest.frame} params={isParams(patient.params) ? patient.params : null} window forces />;
 }
 
 const INSTRUMENTS: readonly string[] = ['overtime', 'trend', 'doppler', 'fibroscan', 'endoscopy', 'trials'] satisfies InstrumentId[];
