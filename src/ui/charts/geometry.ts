@@ -186,28 +186,38 @@ export function fillPolygon(out: Out, raw: readonly number[], c: Rgba): void {
   const idx = Array.from({ length: n }, (_, i) => i);
   if (area < 0) idx.reverse();
   const X = (i: number) => p[i * 2]!, Y = (i: number) => p[i * 2 + 1]!;
-  let guard = n * n + 10;
-  while (idx.length > 3 && guard-- > 0) {
-    let clipped = false;
-    for (let k = 0; k < idx.length; k++) {
-      const a = idx[(k + idx.length - 1) % idx.length]!, b = idx[k]!, d = idx[(k + 1) % idx.length]!;
-      const cr = (X(b) - X(a)) * (Y(d) - Y(a)) - (Y(b) - Y(a)) * (X(d) - X(a));
-      if (cr <= 1e-9) continue;
-      let inside = false;
-      for (const q of idx) {
-        if (q === a || q === b || q === d) continue;
-        const s1 = (X(b) - X(a)) * (Y(q) - Y(a)) - (Y(b) - Y(a)) * (X(q) - X(a));
-        const s2 = (X(d) - X(b)) * (Y(q) - Y(b)) - (Y(d) - Y(b)) * (X(q) - X(b));
-        const s3 = (X(a) - X(d)) * (Y(q) - Y(d)) - (Y(a) - Y(d)) * (X(q) - X(d));
-        if (s1 >= -1e-9 && s2 >= -1e-9 && s3 >= -1e-9) { inside = true; break; }
-      }
-      if (inside) continue;
-      out.tri(X(a), Y(a), X(b), Y(b), X(d), Y(d), c);
-      idx.splice(k, 1);
-      clipped = true;
-      break;
+  // A vertex with no turn (a repeat, or on the line between its neighbours: a clot's top edge that rides the wall) has no ear: it is dropped, never drawn and never a reason to stop.
+  const turn = (a: number, b: number, d: number) => (X(b) - X(a)) * (Y(d) - Y(a)) - (Y(b) - Y(a)) * (X(d) - X(a));
+  const eps = 1e-7;
+  // how many other vertices are strictly inside the ear a, b, d (one on its edge or at its corner does not block it)
+  const blockers = (a: number, b: number, d: number): number => {
+    let m = 0;
+    for (const q of idx) {
+      if (q === a || q === b || q === d) continue;
+      const s1 = (X(b) - X(a)) * (Y(q) - Y(a)) - (Y(b) - Y(a)) * (X(q) - X(a));
+      const s2 = (X(d) - X(b)) * (Y(q) - Y(b)) - (Y(d) - Y(b)) * (X(q) - X(b));
+      const s3 = (X(a) - X(d)) * (Y(q) - Y(d)) - (Y(a) - Y(d)) * (X(q) - X(d));
+      if (s1 > eps && s2 > eps && s3 > eps) m++;
     }
-    if (!clipped) break;   // (a degenerate polygon: what is left is not drawn)
+    return m;
+  };
+  let guard = 4 * n * n + 10;
+  while (idx.length > 3 && guard-- > 0) {
+    const m = idx.length;
+    let flat = -1;
+    for (let k = 0; k < m && flat < 0; k++) if (Math.abs(turn(idx[(k + m - 1) % m]!, idx[k]!, idx[(k + 1) % m]!)) <= eps) flat = k;
+    if (flat >= 0) { idx.splice(flat, 1); continue; }
+    // the first ear nothing sits inside; failing that (a polygon that touches itself) the convex corner with the fewest vertices inside it, so the fill never stops short
+    let best = -1, least = Infinity;
+    for (let k = 0; k < m; k++) {
+      const a = idx[(k + m - 1) % m]!, b = idx[k]!, d = idx[(k + 1) % m]!;
+      if (turn(a, b, d) <= eps) continue;
+      const c = blockers(a, b, d);
+      if (c < least) { least = c; best = k; if (c === 0) break; }
+    }
+    if (best < 0) break;   // (a degenerate polygon: what is left is not drawn)
+    out.tri(X(idx[(best + m - 1) % m]!), Y(idx[(best + m - 1) % m]!), X(idx[best]!), Y(idx[best]!), X(idx[(best + 1) % m]!), Y(idx[(best + 1) % m]!), c);
+    idx.splice(best, 1);
   }
   if (idx.length === 3) out.tri(X(idx[0]!), Y(idx[0]!), X(idx[1]!), Y(idx[1]!), X(idx[2]!), Y(idx[2]!), c);
 }
