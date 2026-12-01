@@ -15,6 +15,7 @@ import { newWave } from '../tests/copied/hvpg-clock.copied.js';
 import { CriteriaCard, type CriteriaTool } from '../charts/criteria/CriteriaCard.tsx';
 import { STIFFNESS } from '../../decks/rw/copied/stiffness.ts';
 import type { Fp } from './live.ts';
+import { useWidgets } from './store.ts';
 
 const DopplerPane = lazyRetry(() => LOADERS.doppler().then((m) => ({ default: m.DopplerPane })));
 const EndoPane = lazyRetry(() => LOADERS.endoscopy().then((m) => ({ default: m.EndoPane })));
@@ -27,11 +28,12 @@ export type InstrumentId = 'overtime' | 'doppler' | 'fibroscan' | 'endoscopy' | 
 export function InstrumentPicture({ id, square }: { id: InstrumentId; square: number }): ReactNode {
   // (the panes read the model's record, fed for the page once anything wants it)
   useEffect(() => { startFeed(); }, []);
+  const tune = useWidgets((s) => s.tune.doppler), setTune = useWidgets((s) => s.setTune);
   const plot = Math.round(Math.min(200, Math.max(150, square))), p = { narrow: true, plot, square: plot };
   let pane: ReactNode;
   switch (id) {
     case 'overtime': pane = <OverTimePane plot={plot} />; break;
-    case 'doppler': pane = <LazyBoundary height={plot}><DopplerPane {...p} /></LazyBoundary>; break;
+    case 'doppler': pane = <LazyBoundary height={plot}><DopplerPane {...p} tune={tune} onTune={(t) => setTune('doppler', t)} /></LazyBoundary>; break;
     case 'fibroscan': pane = <LazyBoundary height={plot}><FibroPane {...p} /></LazyBoundary>; break;
     case 'endoscopy': pane = <LazyBoundary height={plot}><EndoPane {...p} /></LazyBoundary>; break;
     case 'trials': pane = <LazyBoundary><TrialsPane /></LazyBoundary>; break;

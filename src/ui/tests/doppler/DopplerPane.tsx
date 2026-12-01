@@ -27,11 +27,19 @@ import { useSlidePin } from '../slide/pin.ts';
 import { observeThenFit } from '../../layout/fit-later.ts';
 import { fadeAttrs } from '../../fade.tsx';
 
+/** A widget card's kept settings: the display, the flow direction (invert) and the sweep window in seconds. */
+export interface DopTune { mode: DopMode; invert: boolean; sweep: number }
+function applyTune(m: DopplerModel, t: DopTune): void {
+  m.mode = t.mode; m.invert = t.invert;
+  const i = WINDOWS.indexOf(t.sweep);
+  if (i >= 0 && i !== m.sweepIndex) { m.sweepIndex = i; m.manualSweep = true; }
+}
+
 const same = (a: Report | null, b: Report) => !!a && JSON.stringify(a) === JSON.stringify(b);
 
-export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose beats the trace reshapes with (shape-bank.ts) */ bank?: BankSpec | null; /** a slide's own options (2D tool: mode, calipers, pair, scale, baseline, waves); the next slide returns to the defaults unless it names them */ options?: Record<string, unknown>; /** a slide's data card: the slide's own steady reading (slide/pin.ts), the stent's three places named but not picked (2D createDoppler pickGate: false) */ slide?: boolean }) {
+export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose beats the trace reshapes with (shape-bank.ts) */ bank?: BankSpec | null; /** a slide's own options (2D tool: mode, calipers, pair, scale, baseline, waves); the next slide returns to the defaults unless it names them */ options?: Record<string, unknown>; /** a slide's data card: the slide's own steady reading (slide/pin.ts), the stent's three places named but not picked (2D createDoppler pickGate: false) */ slide?: boolean; /** a widget card's own settings (widgets/store.ts): the display, the flow direction and the sweep window in seconds, kept with the card */ tune?: DopTune; onTune?(t: DopTune): void }) {
   const model = useRef<DopplerModel | null>(null);
-  if (!model.current) { model.current = new DopplerModel(); model.current.gpu = typeof WebGL2RenderingContext !== 'undefined'; model.current.slide = !!p.slide; if (p.options) model.current.configure(p.options); }
+  if (!model.current) { model.current = new DopplerModel(); model.current.gpu = typeof WebGL2RenderingContext !== 'undefined'; model.current.slide = !!p.slide; if (p.options) model.current.configure(p.options); if (p.tune) applyTune(model.current, p.tune); }
   const m = model.current;
   m.slide = !!p.slide;
   m.setBank(p.bank ?? null);
@@ -40,6 +48,12 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
   const [mode, setMode] = useState<DopMode>(m.mode);
   const [invert, setInvert] = useState(m.invert);
   const [sweepIndex, setSweepIndex] = useState(m.sweepIndex);
+  // a widget card's settings changed on its back: the same state the pane's own buttons write
+  const tuneKey = p.tune ? `${p.tune.mode}|${p.tune.invert}|${p.tune.sweep}` : '';
+  useEffect(() => { if (!p.tune) return; applyTune(m, p.tune); setMode(m.mode); setInvert(m.invert); setSweepIndex(m.sweepIndex); }, [tuneKey]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const tuned = () => p.onTune?.({ mode: m.mode, invert: m.invert, sweep: WINDOWS[m.sweepIndex]! });
+  // (a widget card with no kept settings yet reports the ones it opened with, so its back says what the card shows)
+  useEffect(() => { if (!p.tune) tuned(); }, []);  // eslint-disable-line react-hooks/exhaustive-deps
   // (the report is the pane's first render, not an effect's: tiles, note and gauge empty on the first paint made the card grow when they came, 24 Nov)
   const [rep, setRep] = useState<Report | null>(() => { if (latest.frame) m.ingest(latest.frame); return m.report(); });
   const probe = useDopplerProbe((s) => s.probe);
@@ -174,10 +188,10 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
         </select>
         <div className="dop-btns">
           <div className="dop-modes" role="group" aria-label="Doppler display">
-            {modes.map((x) => <button key={x.id} type="button" className="dop-mode-opt" data-mode={x.id} aria-pressed={mode === x.id} title={`Doppler display: ${x.label}`} onClick={() => { m.mode = x.id; setMode(x.id); }}>{x.short}</button>)}
+            {modes.map((x) => <button key={x.id} type="button" className="dop-mode-opt" data-mode={x.id} aria-pressed={mode === x.id} title={`Doppler display: ${x.label}`} onClick={() => { m.mode = x.id; setMode(x.id); tuned(); }}>{x.short}</button>)}
           </div>
-          <button type="button" className="dop-tint dop-inv" aria-pressed={invert} title="Invert the display: show flow away from the probe above the baseline; swaps the toward/away colors" onClick={() => { m.invert = !m.invert; setInvert(m.invert); }}><i aria-hidden="true">⇅</i><span className="dop-lbl">Invert</span></button>
-          <button type="button" className="dop-tint dop-sweep" title={`Sweep window: ${WINDOWS[sweepIndex]} seconds. Tap to cycle.`} aria-label={`Doppler sweep duration: ${WINDOWS[sweepIndex]} seconds. Activate to cycle.`} onClick={() => { m.cycleSweep(); setSweepIndex(m.sweepIndex); }}><I n="clock" /><span className="dop-sweep-label">{WINDOWS[sweepIndex]} s</span></button>
+          <button type="button" className="dop-tint dop-inv" aria-pressed={invert} title="Invert the display: show flow away from the probe above the baseline; swaps the toward/away colors" onClick={() => { m.invert = !m.invert; setInvert(m.invert); tuned(); }}><i aria-hidden="true">⇅</i><span className="dop-lbl">Invert</span></button>
+          <button type="button" className="dop-tint dop-sweep" title={`Sweep window: ${WINDOWS[sweepIndex]} seconds. Tap to cycle.`} aria-label={`Doppler sweep duration: ${WINDOWS[sweepIndex]} seconds. Activate to cycle.`} onClick={() => { m.cycleSweep(); setSweepIndex(m.sweepIndex); tuned(); }}><I n="clock" /><span className="dop-sweep-label">{WINDOWS[sweepIndex]} s</span></button>
         </div>
       </div>
       <div className="dop-main">

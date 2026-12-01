@@ -1,0 +1,76 @@
+// The flip button and the back of a widget card (docs/approved/card-edit.md, owner's pick D1, 1 Dec 2026): the card stays the plain card it is, a small button in its head turns it over
+// (on its vertical axis, out then in) to the card's own settings, in the same box, and the same button turns it back. The back replaces the picture's place only: the picture stays
+// mounted and keeps its size under it, so the card never changes size. Only a card with a choice has the button (HAS_BACK).
+import { useState, type AnimationEvent, type ReactNode } from 'react';
+import { useDopplerProbe, setDopplerProbe } from '../tests/doppler/probe-state.ts';
+import { PROBES, EI } from '../tests/doppler/copied/doppler-tables.copied.js';
+import { EDGES } from '../../engine/hales/portal/topology.js';
+import { DOPPLER_MODES } from '../tests/doppler/copied/doppler-colours.copied.js';
+import { Tabs } from '../surface/Tabs.tsx';
+import { hasBack, type CardId } from './catalogue-list.ts';
+import { DEFAULT_TUNE, useWidgets } from './store.ts';
+import type { DopMode } from '../tests/doppler/model.ts';
+import './flip.css';
+
+/** The two-halves turn: out (the face turns edge-on), the face changes, in. `end` is the animation's end on the body. */
+export function useFlip(id: CardId) {
+  const [face, setFace] = useState<'front' | 'back'>('front');
+  const [turn, setTurn] = useState<'out' | 'in' | null>(null);
+  const can = hasBack(id);
+  return {
+    can, face, turn,
+    flip: () => { if (can && !turn) setTurn('out'); },
+    end: (e: AnimationEvent<HTMLElement>) => {
+      if (e.target !== e.currentTarget) return;
+      if (turn === 'out') { setFace((f) => (f === 'front' ? 'back' : 'front')); setTurn('in'); } else if (turn === 'in') setTurn(null);
+    },
+  };
+}
+
+const GLYPH = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.5-5.8L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.5 5.8L4 15.5M4 20v-4.5h4.5" /></svg>;
+export function FlipButton({ face, onFlip }: { face: 'front' | 'back'; onFlip(): void }): ReactNode {
+  return (
+    <button
+      type="button" className="wg-flip" aria-label={face === 'front' ? 'Flip the card to its settings' : 'Flip the card back'}
+      onClick={onFlip} onPointerDown={(e) => e.stopPropagation()}
+    >{GLYPH}</button>
+  );
+}
+
+const WINDOWS = [3, 6, 12] as const;
+const row = (name: string, ctl: ReactNode) => <div className="wg-row"><span className="wg-rn">{name}</span><span className="wg-rc">{ctl}</span></div>;
+
+/** The Doppler card's settings: the vessel (the model's one probe, as the card's own menu sets it), the display, the sweep window and the flow direction. */
+function DopplerBack(): ReactNode {
+  const probe = useDopplerProbe((s) => s.probe);
+  const tune = useWidgets((s) => s.tune.doppler) ?? DEFAULT_TUNE.doppler, setTune = useWidgets((s) => s.setTune);
+  const modes = DOPPLER_MODES as { id: DopMode; label: string }[];
+  return (
+    <>
+      {row('Vessel', (
+        <select className="select wg-sel" aria-label="Vessel" value={probe} onChange={(e) => setDopplerProbe(e.target.value)}>
+          {(PROBES as { id: string; short: string }[]).map((x) => <option key={x.id} value={x.id} title={EDGES[EI[x.id]!].label}>{x.short}</option>)}
+        </select>
+      ))}
+      {row('Display', (
+        <Tabs variant="text" className="wg-tabs" label="Doppler display" value={tune.mode} items={modes.map((x) => ({ id: x.id, label: x.label }))}
+          onPick={(id) => setTune('doppler', { ...tune, mode: id as DopMode })} />
+      ))}
+      {row('Window', (
+        <Tabs variant="text" className="wg-tabs" label="Sweep window" value={String(tune.sweep)} items={WINDOWS.map((w) => ({ id: String(w), label: `${w} s` }))}
+          onPick={(id) => setTune('doppler', { ...tune, sweep: Number(id) })} />
+      ))}
+      {row('Flow above the line', (
+        <span className="wg-words" role="group" aria-label="Flow above the line">
+          <button type="button" aria-pressed={!tune.invert} onClick={() => setTune('doppler', { ...tune, invert: false })}>Toward</button>
+          <button type="button" aria-pressed={tune.invert} onClick={() => setTune('doppler', { ...tune, invert: true })}>Away</button>
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** The back of a card: its settings, laid over the picture's place (the picture keeps its size under it). */
+export function CardBack({ id }: { id: CardId }): ReactNode {
+  return <div className="wg-back" role="group" aria-label={`${id} settings`}>{id === 'doppler' ? <DopplerBack /> : null}</div>;
+}

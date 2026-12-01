@@ -44,3 +44,7 @@ export const SLIDE_KIND: Record<CardId, string> = {
   stiffness: 'stiffness', spleen: 'stiffness', abdomen: 'abdomen', lumen: 'lumen', doppler: 'doppler', fibroscan: 'fibroscan', endoscopy: 'scope',
   path: 'path', stopcarv: 'path', holdcarv: 'path', zones: 'criteria', trials: 'trial', vitals: 'vitals', fluid: 'fluid',
 };
+
+/** The cards with a back (docs/approved/card-edit.md): a choice of their own to keep, so a flip button in the head turns them over to it. */
+export const HAS_BACK: readonly CardId[] = ['doppler'];
+export const hasBack = (id: CardId): boolean => HAS_BACK.includes(id);
