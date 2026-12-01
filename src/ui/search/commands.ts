@@ -23,6 +23,17 @@ import { commandWork, commandOffered } from '../treat/palette-orders.ts';
 import { appEnv } from '../treat/env.ts';
 import { goTo, GO_TO } from './goto.ts';
 import { shareView } from '../talk/library.ts';
+import { CARDS, type CardId } from '../widgets/catalogue-list.ts';
+import { useWidgets } from '../widgets/store.ts';
+import { useReadings } from '../widgets/readings-store.ts';
+
+/** Open Cards on one card (owner's pick 18, 1 Dec: "Search finds every card by name and opens the gallery, the sheet on a phone, on it"):
+ *  the search closes, the gallery comes up on its Cards section. */
+export function openCard(id: CardId): void {
+  useShell.getState().set({ sheet: null });
+  useReadings.getState().setSection('cards');
+  useWidgets.getState().show(id);
+}
 
 export interface Extra extends Command { wired: boolean }
 
@@ -82,6 +93,9 @@ export function buildCommands(start: (deckId: string) => void): Extra[] {
     if (!out.some((c) => c.group === 'View' && c.title === title)) add('View', title, work('View', title), VIEW_WORDS[v.id], null, '');
   }
   if (!out.some((c) => c.group === 'Go to' && c.title === 'Ascites')) add('Go to', 'Ascites', work('Go to', 'Ascites'), 'organ select', null, '');   // (2D lists it; the inventory's Go to rows stop at the spleen)
+  // Cards: every card by its name (and its group's), and Cards itself (the C key)
+  add('View', 'Cards', () => { useShell.getState().set({ sheet: null }); useWidgets.getState().toggle(); }, 'cards widgets gallery instruments pin', null, 'C');
+  for (const c of CARDS) add('Cards', c.name, () => openCard(c.id), `card ${c.group} ${c.kind}`, null, '');
   for (const p of UI.presets) add('Patient', p.label, () => { void loadPatient(p.id); }, `scenario preset ${p.group}`, null, '');
   for (const d of UI.decks) if (d.id in PLAYABLE) add('Present', d.short, () => start(d.id), `${d.title} ${d.summary} present presentation deck talk slides`, null, '');
   return out;

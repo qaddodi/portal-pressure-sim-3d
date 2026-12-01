@@ -45,7 +45,7 @@ test('an update is offered once, as a toast with a Reload button, and only to a 
 test('Shift C is the lens key too, ? in a talk opens the guide at While presenting, Esc in the sinusoid backs out to the lobule, and the zoom keys are the page\'s (2D keyboard.js)', () => {
   const ctx = { target: 'page' as const, searchOpen: false, sheetOpen: false, talk: false, keysOn: true };
   assert.deepEqual(decideKey({ key: 'C', code: 'KeyC', shiftKey: true }, ctx), { type: 'lens', dir: 1 });
-  assert.equal(decideKey({ key: 'c', code: 'KeyC' }, ctx), null, 'plain C is nothing');
+  assert.deepEqual(decideKey({ key: 'c', code: 'KeyC' }, ctx), { type: 'cards' }, 'plain C opens Cards (owner\'s pick 18, 1 Dec)');
   const keys = src('src/ui/keys/useKeys.ts');
   assert.match(keys, /case 'help': openGuide\(talkOn\(\) \? 'present' : null\)/);
   // Esc in the sinusoid (2D keyboard.js): with nothing else up it is the sinusoid step, which the key handler answers by going to the lobule; a selected structure's card goes first
