@@ -63,7 +63,7 @@ test('menus and dialogs close on a press outside, panels never do', () => {
   const users = ui.filter(([, s]) => /useOutsidePress\(/.test(s)).map(([p]) => p).filter((p) => p !== 'src/ui/surface/outside.ts').sort();
   // (and the figure's right-click menu, which stands at the pointer and not by an opener: shell/context-menu/ContextMenu.tsx, a lint exception with its reason)
   // (and the phone's Cards sheet, which closes on a press on the figure as the menus' sheets do: owner's pick Q2, docs/approved/widget-cards.md)
-  assert.deepEqual(users, ['src/ui/shell/context-menu/ContextMenu.tsx', 'src/ui/surface/Menu.tsx', 'src/ui/tests/ir/TipsView.tsx', 'src/ui/widgets/WidgetsUi.tsx']);
+  assert.deepEqual(users, ['src/ui/shell/context-menu/ContextMenu.tsx', 'src/ui/surface/Menu.tsx', 'src/ui/tests/ir/TipsView.tsx', 'src/ui/widgets/VesselMenu.tsx', 'src/ui/widgets/WidgetsUi.tsx']);
   assert.match(code('src/ui/surface/Menu.tsx'), /useOutsidePress\(open, \[ref\], pressClose, `\[data-opens="\$\{id\}"\]`\)/);
   assert.match(code('src/ui/surface/dialog-stack.ts'), /window\.addEventListener\('pointerdown', onPress, true\)/);
   // no file that draws a panel closes it on a press: not the shell, not a panel of its own markup
