@@ -20,13 +20,13 @@ test('portal-portal septa reach out but do not bridge before about 55%', () => {
   assert.ok(hexReach(0.4) > 0.2, 'septa reach out at F2');
 });
 
-test('cirrhosis bridges from F3 (20 %) and is fully bridged at the compensated tick', () => {
+test('cirrhosis stages spread over the slider: bridges about half way, whole at 90% (owner, 1 Dec)', () => {
   const G = (c: number): number => septaG(septaGrowth(cirrhosisStages(c).septU));
-  assert.ok(2 * hexReach(G(0.1)) < 1, `no bridge at 10 % (G ${G(0.1).toFixed(2)})`);
-  assert.ok(hexReach(G(0.1)) > 0.2, 'strands reach out at 10 %');
-  assert.ok(2 * hexReach(G(0.25)) >= 1, `bridged by 25 % (G ${G(0.25).toFixed(2)})`);
-  assert.ok(G(0.4) >= 0.8, `compensated cirrhosis fully bridged (G ${G(0.4).toFixed(2)})`);
-  assert.ok(G(0.85) > 0.99, 'whole at the decompensated tick');
+  for (const c of [0.1, 0.25, 0.38, 0.45]) assert.ok(2 * hexReach(G(c)) < 1, `no bridge at ${c} (G ${G(c).toFixed(2)})`);
+  assert.ok(hexReach(G(0.25)) > 0.2, 'septa reach out by 25%');
+  assert.ok(2 * hexReach(G(0.6)) >= 1, `bridged by 60% (G ${G(0.6).toFixed(2)})`);
+  assert.ok(G(0.75) < 0.95, `not yet whole at 75% (G ${G(0.75).toFixed(2)})`);
+  assert.ok(G(0.85) > 0.98 && G(0.9) > 0.98, `whole from 85-90% (G ${G(0.85).toFixed(2)})`);
   let last = 0;
   for (let c = 0.01; c <= 1; c += 0.01) { const g = G(c); assert.ok(g >= last - 1e-9, `G rises with the slider at ${c.toFixed(2)}`); last = g; }
 });
@@ -38,7 +38,7 @@ test('the portal tracts are ringed whenever there is fibrosis (owner, 1 Dec: "no
     const st = cirrhosisStages(c), [pS, pT] = growGoal({ septU: st.septU, fibPre: st.pre, fibPost: st.post }), sG = septaG(pS), tg = tractRingG(pT, sG);
     assert.ok(tg > 0, `tracts ringed at cirrhosis ${c.toFixed(2)}`);
     assert.ok(tg >= Math.min(1, sG / TRACT_BY_SEPTA_G) - 1e-9, `rings keep up with the septa at ${c.toFixed(2)}`);
-    if (c >= 0.4) assert.ok(tg >= 0.99, `whole rings in cirrhosis at ${c.toFixed(2)} (tract channel alone: ${pT.toFixed(2)})`);
+    if (c >= 0.6) assert.ok(tg >= 0.99, `whole rings in cirrhosis at ${c.toFixed(2)} (tract channel alone: ${pT.toFixed(2)})`);
   }
   // portal fibrosis without septa (the tract channel alone) keeps its own growth
   assert.equal(tractRingG(0.4, 0), 0.4 / CUFF_FULL);
