@@ -265,7 +265,7 @@ export const GASTRIC_VARICES: CopiedDeck = {
    "kicker": "After a bleed",
    "site": "sin",
    "title": "BRTO occludes the shunt retrograde, from the left renal vein",
-   "line": "When a TIPS is not suitable and the varix drains through a gastrorenal shunt, balloon-occluded retrograde transvenous obliteration (BRTO) closes it from the left renal vein: the varix reads {gv}, but the PPG rises to {ppg}. Esophageal varices can grow as the PPG rises; repeat endoscopy follows.",
+   "line": "When a TIPS is not suitable and the varix drains through a suitable gastrorenal shunt, balloon-occluded retrograde transvenous obliteration (BRTO) closes it from the left renal vein: the varix reads {gv}, but the PPG rises to {ppg}. Esophageal varices can grow as the PPG rises; repeat endoscopy follows.",
    "notes": "Source: Baveno VIII 5.41; AASLD 45. A balloon in the left renal vein occludes the shunt, and sclerosant fills the fundal varix. In balloon-occluded retrograde transvenous obliteration (BRTO) the shunt and the varices behind it thrombose. Baveno VIII keeps transvenous obliteration for patients in whom a TIPS is contraindicated, after a team discussion; AASLD 45 lists it with cyanoacrylate and TIPS as a first-line option, prefers retrograde obliteration when a TIPS is contraindicated, and favors it with HE, a MELD-Na >20 or a FIPS >0.92. A TIPS is favored instead with ascites, large esophageal varices or portal vein thrombosis, so for her, with ascites, BRTO is the second choice. The variants occlude the shunt differently: in classic BRTO the balloon stays inflated for hours while the sclerosant sets; plug-assisted retrograde transvenous obliteration (PARTO) leaves a vascular plug and coil-assisted retrograde transvenous obliteration (CARTO) leaves coils in the shunt, so no indwelling balloon is needed. Occluding the shunt raises the portal pressure, so ascites and esophageal varices can worsen and surveillance endoscopy follows. In case series esophageal varices worsen in about a third, over months to years; the model shows the end state at once. The buttons compare the shunt open and closed.",
    "ask": [
     "A patient with HE bleeds from an IGV1 that drains through a gastrorenal shunt. Which treatment fits, and what do you watch for afterward?",
@@ -278,7 +278,7 @@ export const GASTRIC_VARICES: CopiedDeck = {
     "label": "Gastrorenal shunt",
     "kind": "note"
    },
-   "lineAhead": "When a TIPS is not suitable and the varix drains through a gastrorenal shunt, balloon-occluded retrograde transvenous obliteration (BRTO) will close it from the left renal vein. The fundal varix will shrink, but the PPG will rise. Esophageal varices can grow as the PPG rises; repeat endoscopy follows."
+   "lineAhead": "When a TIPS is not suitable and the varix drains through a suitable gastrorenal shunt, balloon-occluded retrograde transvenous obliteration (BRTO) will close it from the left renal vein: the varix will shrink, but the PPG will rise. Esophageal varices can grow as the PPG rises; repeat endoscopy follows."
   },
   {
    "id": "bato",
