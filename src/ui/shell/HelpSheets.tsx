@@ -10,8 +10,9 @@ import { Menu } from '../surface/Menu.tsx';
 import { runFeature, type FeatureId } from './features.ts';
 import { keyLabel } from './platform.ts';
 import { canPresenterView } from '../deck/presenter-link.ts';
+import { AUTHOR } from './words.ts';
 
-const AUTHOR = 'Mohammad Almeqdadi, MD', AUTHOR_URL = 'https://qaddodi.github.io/#tools';   // 2D src/version.js
+const AUTHOR_URL = 'https://qaddodi.github.io/#tools';   // 2D src/version.js
 const HELP_ICON: Record<string, string> = { Guide: 'book', 'Keyboard shortcuts': 'grid', 'About the model': 'info', References: 'case', Privacy: 'lock' };
 const HELP_FEATURE: Record<string, FeatureId> = { 'About the model': 'guide-about', References: 'guide-references', Privacy: 'guide-privacy' };
 

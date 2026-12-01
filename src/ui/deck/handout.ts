@@ -25,7 +25,8 @@ import { sayOf } from '../../decks/say/index.ts';
 import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
-import { SHEET, paginate } from './notes-pages.ts';
+import { SHEET, RUN_SHEET, paginate, paginateRun } from './notes-pages.ts';
+import { AUTHOR } from '../shell/words.ts';
 
 const esc = (t: unknown) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 export { lineText, blocksOf, minuteAt, splitSources };
@@ -98,7 +99,8 @@ const fontFaces = (fonts: string): string => (fonts && /^https?:\/\/[^"'()\s]+$/
 const paper = (S: string): string => `
   ${S} { font-size: 8.8pt; line-height: 1.42; }
   ${S} .cover { padding-bottom: 4mm; margin-bottom: 1mm; }
-  ${S} .cover h1 { font-size: 20pt; } ${S} .sum { margin-top: 2mm; font-size: 9pt; max-width: none; } ${S} .plan { margin-top: 3mm; gap: 2mm 10mm; font-size: 8.5pt; }
+  ${S} .cover h1 { font-size: 20pt; } ${S} .by { margin-top: 1.2mm; font-size: 9.5pt; }
+  ${S} .sum { margin-top: 2mm; font-size: 9pt; max-width: none; } ${S} .plan { margin-top: 3mm; gap: 2mm 10mm; font-size: 8.5pt; }
   ${S} .plan { grid-template-columns: 1fr 1fr; } ${S} .plan li { margin-top: .6mm; }
   ${S} .slide { padding: 3.2mm 0 3mm; border-bottom-width: .5pt; }
   ${S} h2 { font-size: 11.5pt; line-height: 1.22; } ${S} .kick { margin: 0 0 .8mm; font-size: 7.5pt; letter-spacing: .02em; }
@@ -115,15 +117,32 @@ const paper = (S: string): string => `
   ${S} .check { padding-top: 4mm; } ${S} .check ol { margin-top: 1.5mm; } ${S} .check li { margin-top: 2mm; } ${S} .check h2 { font-size: 12pt; }
   ${S} .foot { margin-top: 4mm; font-size: 7pt; }`;
 
-/** A sheet of the full notes (notes-pages.ts SHEET): two columns of fixed height; a block cut between columns drops its top space where it goes on and its rule where it stops. */
+/** The run sheet's type and spacing on paper (docs/approved/print-notes.md), under a scope: '.run' when printed, '.run.paged' on screen too, for the copy the notes tab lays out
+ *  as printed sheets (notes-pages.ts paginateRun), so it is measured in the type it prints in. The phone's narrow-screen rules are undone here: paper is never a phone. */
+const runPaper = (S: string): string => `
+  ${S} { font-size: 10pt; line-height: 1.5; }
+  ${S} .r-head { padding-bottom: 2.5mm; } ${S} h1 { font-size: 19pt; } ${S} .by { margin-top: 1.2mm; font-size: 9.5pt; } ${S} .meta { font-size: 8.5pt; margin-top: 1.4mm; }
+  ${S} .r-sec { margin: 4mm 0 1.6mm; font-size: 7.5pt; }
+  ${S} .r-row { padding: 2.3mm 0 2.2mm; border-bottom-width: .5pt; } ${S} .r-grid { grid-template-columns: 13mm 1fr; column-gap: 4mm; }
+  ${S} .side { display: block; margin-bottom: 0; }
+  ${S} .num { font-size: 14pt; } ${S} .num.two { font-size: 10.5pt; } ${S} .when { display: block; margin: 1mm 0 0; font-size: 7pt; }
+  ${S} .r-t { font-size: 10.5pt; } ${S} .r-say { margin-top: .9mm; font-size: 10pt; line-height: 1.42; } ${S} .r-do { margin-top: 1mm; font-size: 8.5pt; }
+  ${S} .r-ask { margin-top: 1.4mm; font-size: 9pt; } ${S} .r-close { margin-top: 4mm; font-size: 9pt; }`;
+
+/** A printed sheet (notes-pages.ts): the full notes' two columns (SHEET), the run sheet's one (RUN_SHEET), each of fixed height and closed by the copyright line; a block cut
+ *  between columns drops its top space where it goes on and its rule where it stops. The sheet's box is its content (no padding inside it), on paper and in the tab alike. */
 const SHEETS = `
-.full.paged .sheet { display: flex; flex-direction: column; width: ${SHEET.w}mm; height: ${SHEET.h}mm; }
-.full.paged .band { flex: none; }
-.full.paged .cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); column-gap: ${SHEET.gap}mm; }
-.full.paged .col { min-width: 0; min-height: 0; overflow: hidden; }
+.paged .sheet { box-sizing: content-box; display: flex; flex-direction: column; }
+.full.paged .sheet { width: ${SHEET.w}mm; height: ${SHEET.h}mm; } .run.paged .sheet { width: ${RUN_SHEET.w}mm; height: ${RUN_SHEET.h}mm; }
+.paged .band, .paged .sheet-foot { flex: none; }
+.paged .cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
+.full.paged .cols { grid-template-columns: 1fr 1fr; column-gap: ${SHEET.gap}mm; } .run.paged .cols { grid-template-columns: minmax(0, 1fr); }
+.paged .col { min-width: 0; min-height: 0; overflow: hidden; }
+.paged .sheet-foot { margin: 2.4mm 0 0; font-size: 6.8pt; line-height: 1.3; color: var(--ink-3); }
 .full.paged .slide.cont, .full.paged .check.cont { padding-top: 0; } .full.paged .slide.open { padding-bottom: 0; border-bottom: 0; }
 .full.paged .pic + .pic { margin-top: 1.6mm; } .full.paged .check ol + ol { margin-top: 0; } .full.paged .say.cont { margin-top: 0; }
 ${paper('.full.paged')}
+${runPaper('.run.paged')}
 @media screen {
   body.sheets[data-show="full"] main { max-width: none; }
   .sheets { zoom: var(--sheet-fit, 1); }
@@ -145,6 +164,7 @@ h1, h2, .num { font-family: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
 .cover { padding-bottom: 28px; margin-bottom: 8px; border-bottom: 1.5px solid var(--ink); }
 .cover-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; } .cover-top > div { flex: 1 1 auto; min-width: 0; }
 h1 { margin: 0; font-size: 34px; line-height: 1.12; letter-spacing: -.005em; }
+.by { margin: 8px 0 0; font-size: 15px; font-weight: 500; color: var(--ink-2); }
 .meta { margin: 10px 0 0; color: var(--ink-3); font-size: 13px; }
 .sum { margin: 16px 0 0; color: var(--ink-2); max-width: 62ch; }
 .plan { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 40px; margin-top: 24px; }
@@ -189,6 +209,8 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
   transition: background-color .2s ease, color .2s ease, box-shadow .2s ease; }
 .seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 4px -1px rgb(0 0 0 / .22); }
 body[data-show="run"] #full, body[data-show="full"] #run { display: none; }
+/* the run sheet laid out as its printed sheets (notes-pages.ts paginateRun): shown only on paper */
+#run-pages { display: none; }
 @keyframes notes-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) { body[data-show] .layout { animation: notes-in .24s ease-out; } }
 /* the run sheet: one ruled row a slide, under the talk's parts */
@@ -221,15 +243,14 @@ body[data-show="run"] #full, body[data-show="full"] #run { display: none; }
   /* the full notes on paper (paper('.full')); a saved file, which lays out no sheets, asks the browser for the columns (Chrome keeps them; Safari prints one column) */
   ${paper('.full')}
   .full:not(.paged) { columns: 2; column-gap: 7mm; column-fill: auto; } .full:not(.paged) .cover, .full:not(.paged) .foot { column-span: all; }
-  .full.paged .sheet { break-after: page; page-break-after: always; } .full.paged .sheet:last-child { break-after: auto; page-break-after: auto; }
+  /* one sheet a page, from the top of the page box: nothing above the first sheet (the bar, the screen's spacing between the two layouts), no padding, no scaling */
+  body[data-show] main, body[data-show] .layout { margin: 0; padding: 0; }
+  .paged .sheet { break-inside: avoid; page-break-inside: avoid; break-after: page; page-break-after: always; overflow: hidden; }
+  .paged .sheet:last-child { break-after: auto; page-break-after: auto; }
+  body.sheets[data-show="run"] #run { display: none; } body.sheets[data-show="run"] #run-pages { display: block; }
   .run { page: run; } @page run { margin: 15mm 16mm 14mm; @bottom-right { content: counter(page); font: 7.5pt Inter, sans-serif; color: #75716a; } }
   .bar { display: none; } body:not([data-show]) .full { break-before: page; margin-top: 0; } body[data-show] .layout { animation: none; }
-  .r-head { padding-bottom: 2.5mm; } .run h1 { font-size: 19pt; } .run .meta { font-size: 8.5pt; margin-top: 1.4mm; }
-  .r-sec { margin: 4mm 0 1.6mm; font-size: 7.5pt; }
-  .r-row { padding: 2.3mm 0 2.2mm; border-bottom-width: .5pt; } .r-grid { grid-template-columns: 13mm 1fr; column-gap: 4mm; }
-  .run .num { font-size: 14pt; } .run .num.two { font-size: 10.5pt; } .run .when { margin-top: 1mm; font-size: 7pt; }
-  .r-t { font-size: 10.5pt; } .r-say { margin-top: .9mm; font-size: 10pt; line-height: 1.42; } .r-do { margin-top: 1mm; font-size: 8.5pt; }
-  .r-ask { margin-top: 1.4mm; font-size: 9pt; } .r-close { margin-top: 4mm; font-size: 9pt; }
+  ${runPaper('.run')}
 }
 ${SHEETS}`;
 
@@ -317,7 +338,7 @@ function runSheetHTML(d: Deck, blocks: NoteBlock[]): string {
   const parts = outlineOf(d).length;
   const meta = [d.minutes ? `About ${d.minutes} min` : '', `${d.slides.length} slides`, blocks.some((b) => b.section) ? `${parts} parts` : ''].filter(Boolean).join(' · ');
   return `<section class="layout run" id="run">
-<header class="r-head"><p class="eyebrow">${NW.runSheet}</p><h1>${esc(d.title)}</h1><p class="meta">${esc(meta)}</p></header>
+<header class="r-head"><p class="eyebrow">${NW.runSheet}</p><h1>${esc(d.title)}</h1><p class="by">${esc(AUTHOR)}</p><p class="meta">${esc(meta)}</p></header>
 ${rows}
 ${d.checks.length ? `<p class="r-close"><b>To close:</b> ${esc(CHECK_TITLE)}, ${d.checks.length} questions. The answers, the background and the sources are in ${NW.fullNotes}.</p>` : ''}
 </section>`;
@@ -344,7 +365,7 @@ export function handoutHTML(d: Deck, fps: Fp[] = [], app = '', charts?: Readonly
 <button type="button" id="print" hidden>Print or save as PDF</button></div>
 ${runSheetHTML(d, blocks)}
 <section class="layout full" id="full">
-<header class="cover"><div class="cover-top"><div><p class="eyebrow">Speaker notes</p><h1>${esc(d.title)}</h1><p class="meta">${esc(meta)}</p></div></div>
+<header class="cover"><div class="cover-top"><div><p class="eyebrow">Speaker notes</p><h1>${esc(d.title)}</h1><p class="by">${esc(AUTHOR)}</p><p class="meta">${esc(meta)}</p></div></div>
 ${d.summary ? `<p class="sum">${esc(d.summary)}</p>` : ''}
 <div class="plan">${d.objectives.length ? `<section><p class="lbl">${esc(OBJECTIVES_HEAD)}</p><ul>${d.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></section>` : ''}${
   outline.length ? `<section><p class="lbl">${esc(OUTLINE_HEAD)}</p><ol>${outline.map((k) => `<li>${esc(k)}</li>`).join('')}</ol></section>` : ''}</div>
@@ -380,13 +401,14 @@ function wirePage(w: Window): void {
 /** The full notes as sheets of two columns (notes-pages.ts: Safari prints CSS columns as one column), laid out once the page's own fonts are in, so they are measured in the
  *  type they print in. A narrow screen shows the sheets scaled to its width; paper prints them at their size. */
 function layOutSheets(w: Window): void {
-  const doc = w.document, full = doc.getElementById('full');
+  const doc = w.document, full = doc.getElementById('full'), run = doc.getElementById('run');
   if (!full) return;
   const faces = ['400 10pt Inter', '600 10pt Inter', '600 12pt "Source Serif 4"'];
   const loaded = doc.fonts ? Promise.all(faces.map((f) => doc.fonts.load(f).catch(() => []))).then(() => doc.fonts.ready) : Promise.resolve();
   void loaded.catch(() => undefined).then(() => {
     if (full.classList.contains('paged')) return;
     paginate(doc, full);
+    if (run) paginateRun(doc, run);
     doc.body.classList.add('sheets');
     // (a sheet with its screen margins, 26 mm, at 96 px an inch; a phone shows it scaled down to fit, never wider than its screen)
     const px = ((SHEET.w + 26) * 96) / 25.4, fit = () => full.style.setProperty('--sheet-fit', String(Math.min(1, (w.innerWidth - 24) / px)));
