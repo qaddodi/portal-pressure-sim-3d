@@ -8,7 +8,7 @@
 - The pressure line in the pressure ramp's colours with the ladder's soft fill under it.
 - Two brackets in the ladder's way (ticks up at the ends, the bar broken round "name value"): **Across stent** over the stent, **PPG** across the veins and the stent, the PPG in its rating's colour. No readings on the line: the numbers under the stent already give them.
 - The chart is 190 px (196 on a wide card): the three settings below it got 46 px shorter, so the card keeps its size.
-- Velocity lens is unchanged (its own plot 18 px under the chart top, 118 px tall, 128 wide; the card keeps the extra room below it empty). Pinned by `tests/tips-figure-clear.test.ts`.
+- Velocity lens is unchanged except its plot runs to the foot of the taller box: top 18 px under the chart top as before, 168 px tall (174 wide). Pinned by `tests/tips-figure-clear.test.ts`.
 
 ## Rejected
 - P2 (readings on the line, no tints), P3 (red hatched block at the drop) and keeping today's graph. Round 1 G1 to G4 (owner: "none").
