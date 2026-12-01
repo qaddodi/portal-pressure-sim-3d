@@ -162,7 +162,9 @@ export const CAUSE_TREATED: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "hvpg",
-    "ssm"
+    "ssm",
+    "lsm",
+    "plt"
    ],
    "key": [
     "hvpg"
@@ -259,6 +261,10 @@ export const CAUSE_TREATED: CopiedDeck = {
      "hv": "low"
     }
    },
+   "data": "tiles",
+   "tiles": [
+    "hvpg"
+   ],
    "kicker": "Hepatitis C cured",
    "site": "sin",
    "title": "With CSPH resolved, carvedilol may be stopped",
@@ -331,7 +337,8 @@ export const CAUSE_TREATED: CopiedDeck = {
    ],
    "tiles": [
     "hvpg",
-    "ssm"
+    "ssm",
+    "lsm"
    ],
    "delta": "high",
    "kicker": "A higher start",
@@ -607,6 +614,10 @@ export const CAUSE_TREATED: CopiedDeck = {
      }
     ]
    },
+   "data": "tiles",
+   "tiles": [
+    "hvpg"
+   ],
    "kicker": "Summary",
    "site": "sin",
    "title": "A higher starting HVPG can leave CSPH after cure",

@@ -506,6 +506,10 @@ export const GASTRIC_VARICES: CopiedDeck = {
      }
     ]
    },
+   "data": "tiles",
+   "tiles": [
+    "gv"
+   ],
    "kicker": "Summary",
    "site": "sin",
    "title": "Occluding the gastrorenal shunt can worsen esophageal varices",

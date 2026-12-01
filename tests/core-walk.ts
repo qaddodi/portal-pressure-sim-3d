@@ -12,16 +12,18 @@ export const CORE = [
   'circulation', 'hvpg', 'stiffness', 'varices', 'carvedilol', 'variceal-bleed', 'next-bleed', 'tips-candidacy', 'tips-complete', 'ascites', 'encephalopathy', 'recompensation',
 ] as const;
 export type CoreId = (typeof CORE)[number];
+/** Every talk the app plays, core first then the other talks in the menu's order (Mohammad lifted the core-only freeze, 1 Dec 2026: every rule test walks all of them). */
+export const ALL_TALKS: readonly string[] = Object.keys(UI.decks.reduce<Record<string, 1>>((m, d) => { m[d.id] = 1; return m; }, Object.fromEntries(CORE.map((c) => [c, 1 as const]))));
 
 /** What stands on screen at one stop and beat of a core talk. */
-export interface Beat { deck: CoreId; stop: number; beat: number; stopOf: Stop; view: View; where: string; /** the lens the figure wears here (its key is somewhere) */ lens: string | null; /** the lens whose key stands in the dock (a pill on the figure), null when none or when the data card holds it */ dockLens: string | null }
+export interface Beat { deck: string; stop: number; beat: number; stopOf: Stop; view: View; where: string; /** the lens the figure wears here (its key is somewhere) */ lens: string | null; /** the lens whose key stands in the dock (a pill on the figure), null when none or when the data card holds it */ dockLens: string | null }
 
 /** Every beat of every core talk (the title and the quick check included), once. */
-export async function coreBeats(ids: readonly CoreId[] = CORE): Promise<Beat[]> {
+export async function coreBeats(ids: readonly string[] = ALL_TALKS): Promise<Beat[]> {
   const out: Beat[] = [];
   for (const deck of ids) {
     const d = await loadBuiltin(deck);
-    if (!d) throw new Error(`core talk "${deck}" does not load`);
+    if (!d) throw new Error(`talk "${deck}" does not load`);
     const stops = stopsOf(d), shot = lastSlideShot(stops), data = dataKeys(d, stops);
     stops.forEach((stopOf, stop) => {
       const n = stopOf.kind === 'slide' ? stopOf.beats : 1;

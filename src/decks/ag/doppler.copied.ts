@@ -283,6 +283,10 @@ export const DOPPLER: CopiedDeck = {
    "cite": "Baveno VIII 9.2",
    "vignette": "A 41-year-old woman with a JAK2-positive myeloproliferative neoplasm has had 5 days of constant abdominal pain. Her liver tests are normal.",
    "caseQ": "What will the portal vein waveform show?",
+   "data": "tiles",
+   "tiles": [
+    "hvpg"
+   ],
    "kicker": "Portal inflow",
    "site": "pre",
    "title": "No signal: occlusive portal vein thrombosis",
@@ -364,6 +368,11 @@ export const DOPPLER: CopiedDeck = {
    },
    "vignette": "A 72-year-old woman with severe tricuspid regurgitation has ascites and lower-extremity edema. Her liver tests are mildly elevated.",
    "caseQ": "What will her portal vein waveform look like?",
+   "data": "tiles",
+   "tiles": [
+    "ra",
+    "hvpg"
+   ],
    "kicker": "Outflow",
    "site": "cardiac",
    "title": "Pulsatile portal flow points to the right heart",
@@ -452,6 +461,11 @@ export const DOPPLER: CopiedDeck = {
      "pvFlow"
     ]
    },
+   "data": "tiles",
+   "tiles": [
+    "hvpg",
+    "pvVel"
+   ],
    "kicker": "Summary",
    "site": "sin",
    "title": "A normal portal velocity does not rule out CSPH",

@@ -97,6 +97,10 @@ export const DECK: CopiedDeck = {
     ]
    },
    "vignette": "A 50-year-old man has compensated cirrhosis with small esophageal varices. He has never had ascites, variceal bleeding or hepatic encephalopathy.",
+   "data": "tiles",
+   "tiles": [
+    "hvpg"
+   ],
    "kicker": "Compensated, with CSPH",
    "site": "sin",
    "title": "CSPH and small varices: the patient PREDESCI enrolled",
@@ -354,7 +358,8 @@ export const DECK: CopiedDeck = {
    },
    "data": "tiles",
    "tiles": [
-    "ppg"
+    "ppg",
+    "hvpg"
    ],
    "key": [
     "ppg"

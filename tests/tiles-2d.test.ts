@@ -25,7 +25,26 @@ nums.decks = inPlayDecks(nums.decks as never) as never;
 
 /** The tiles whose rating is not the 2D table's (src/ui/cards/ratings.ts). */
 /** Tiles the owner asked for beyond the 2D slide's (W14, 27 Nov 2026): deck/slide -> tile keys. */
-const ADDED_TILES: Record<string, string[]> = { 'outflow/web': ['ivc'] };
+const ADDED_TILES: Record<string, string[]> = {
+  'outflow/web': ['ivc'],
+  // (1 Dec 2026, the freeze lifted: every number a slide's words cite is a tile on every talk; tests/numbers-shown.test.ts)
+  'prehepatic/anticoag-lumen': ['pvVel'],
+  'prehepatic/pvt-anticoag-lumen': ['pvVel'],
+  'prehepatic/relation': ['ppg', 'hvpg'],
+  'ncph/path-psvdscope': ['ssm'],
+  'ncph/path-psvdscore': ['ssm'],
+  'ncph/relation': ['ppg', 'spleen', 'lsm'],
+  'outflow/relation': ['lsm', 'hvpg'],
+  'hyperdynamic/rest': ['co', 'bv'],
+  'hyperdynamic/relation': ['hvpg', 'co', 'map'],
+  'meso-rex/flows': ['shunt'],
+  'meso-rex/alternative': ['shunt'],
+  'kidney/tense': ['iap'],
+  'kidney/tap': ['iap'],
+  'landmark-trials/predesci': ['hvpg'],
+  'landmark-trials/who-tips': ['hvpg'],
+  'kidney/pressure': ['map', 'iap'],
+};
 const OWN_RATING: ReadonlySet<string> = new Set(['pv', 'whvp', 'sin', 'plt', 'pvFlow', 'fhvp', 'ra', 'ivc', 'hvpgFall', 'hvpg', 'eus']);
 
 /** Equal, but for the positions on a bar (percent of its width): the fixture keeps the 2D numbers to six digits, so a position may differ in the fourth decimal. */

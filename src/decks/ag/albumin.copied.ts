@@ -356,7 +356,8 @@ export const ALBUMIN: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "map",
-    "pv"
+    "pv",
+    "salb"
    ],
    "key": [
     "map"

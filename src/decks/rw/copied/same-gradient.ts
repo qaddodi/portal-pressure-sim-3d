@@ -52,7 +52,8 @@ export const SAME_GRADIENT: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "hvpg",
-    "ppg"
+    "ppg",
+    "pvFlow"
    ],
    "key": [
     "hvpg",
@@ -179,7 +180,8 @@ export const SAME_GRADIENT: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "pvFlow",
-    "liver"
+    "liver",
+    "ppg"
    ],
    "key": [
     "pvFlow"
@@ -208,7 +210,9 @@ export const SAME_GRADIENT: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "he",
-    "varix"
+    "varix",
+    "plt",
+    "liver"
    ],
    "key": [
     "he"

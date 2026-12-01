@@ -123,7 +123,7 @@ export const TREATMENT: CopiedDeck = {
    "key": [
     "hvpgFall"
    ],
-   "tiles": [],
+   "tiles": ["pvFlow"],
    "delta": "target",
    "hvpgResp": "target",
    "whatIf": {
@@ -171,7 +171,7 @@ export const TREATMENT: CopiedDeck = {
    "key": [
     "hvpgFall"
    ],
-   "tiles": [],
+   "tiles": ["map"],
    "delta": "target",
    "hvpgResp": "target",
    "whatIf": {
@@ -238,7 +238,7 @@ export const TREATMENT: CopiedDeck = {
    "kicker": "Nonselective beta-blocker",
    "site": "sin",
    "title": "Carvedilol lowers the HVPG more than propranolol in cirrhosis",
-   "line": "Resistance is mostly sinusoidal. Carvedilol’s α1 blockade may relax stellate cells, so the HVPG falls from {hvpg@target} to {hvpg}. In primary prophylaxis, ≥10% or ≤12 mmHg responds.",
+   "line": "Resistance is mostly sinusoidal. Carvedilol’s α1 blockade may relax stellate cells, so the HVPG falls from {hvpg@target} to {hvpg}. In primary prophylaxis, a 10% fall or an HVPG of 12 mmHg or less is a response.",
    "notes": "Switch between the two drugs: carvedilol acts on both flow and resistance, so it lowers the HVPG more; in trials, by about 2 mmHg more than propranolol. In the model the difference between the two widens as the sinusoidal resistance grows, from under 1 mmHg in mild cirrhosis to about 2 mmHg in advanced disease. Baveno VIII prefers carvedilol in compensated cirrhosis with clinically significant portal hypertension, to prevent decompensation, and it remains a choice with ascites and varices. Whenever systolic BP stays <90 mmHg, MAP <65 mmHg, or AKI develops, reduce the dose or stop the drug, and restart it once these resolve (Baveno VIII 3.15, 4.6).",
    "ask": [
     "Why does carvedilol lower the HVPG more than propranolol in cirrhosis?",
@@ -570,6 +570,10 @@ export const TREATMENT: CopiedDeck = {
     },
     "title": "HVPG on the drug by HVPG before it"
    },
+   "data": "tiles",
+   "tiles": [
+    "hvpg"
+   ],
    "kicker": "Summary",
    "site": "sin",
    "title": "Carvedilol lowers the HVPG further from any starting point",

@@ -361,7 +361,8 @@ export const TIPPING: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "hvpg",
-    "asc"
+    "asc",
+    "tp"
    ],
    "key": [
     "asc"

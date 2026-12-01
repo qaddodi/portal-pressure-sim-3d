@@ -285,6 +285,10 @@ export const DECK: CopiedDeck = {
      "v": "small"
     }
    },
+   "data": "tiles",
+   "tiles": [
+    "ssm"
+   ],
    "kicker": "Another patient",
    "site": "presin",
    "title": "In PSVD the cirrhosis stiffness rules do not apply: screen with EGD",
@@ -312,6 +316,10 @@ export const DECK: CopiedDeck = {
      "cc": 1
     }
    },
+   "data": "tiles",
+   "tiles": [
+    "ssm"
+   ],
    "kicker": "Another patient",
    "site": "presin",
    "title": "PSVD is diagnosed by specific signs or histology, not by a score",
@@ -394,6 +402,12 @@ export const DECK: CopiedDeck = {
      }
     ]
    },
+   "data": "tiles",
+   "tiles": [
+    "ppg",
+    "spleen",
+    "lsm"
+   ],
    "kicker": "Summary",
    "site": "presin",
    "title": "Liver stiffness and the PPG rise together only in cirrhosis",

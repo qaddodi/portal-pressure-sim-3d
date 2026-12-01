@@ -244,7 +244,8 @@ export const DECK: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "ppg",
-    "liver"
+    "liver",
+    "shunt"
    ],
    "key": [
     "liver"
@@ -345,7 +346,8 @@ export const DECK: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "ppg",
-    "liver"
+    "liver",
+    "shunt"
    ],
    "key": [
     "ppg"
