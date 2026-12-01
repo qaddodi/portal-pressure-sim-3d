@@ -118,10 +118,12 @@ export interface CellLayout { seeds: CellSeed[]; ids: Uint8Array }
  * one to one), or, for the cirrhotic cells with no healthy partner, a zero-area bud sitting on the nearest healthy cell (it divides off it). The ONE layout drawn at a state t between is the
  * power diagram of the seeds lerped t of the way from `from[j]` to cirrhosis[j]; `frames[k]` (k 1..7, t = k/8) are its cell-id maps. Nothing is ever drawn twice.
  */
-export interface MorphData { from: CellSeed[]; bud: boolean[]; frames: Uint8Array[] }
+export interface MorphData { from: CellSeed[]; bud: boolean[]; frames: Uint8Array[]; done: boolean }
 export const MORPH_FRAMES = 8;
-export const BUD_W = -480;
-export interface CellData { sd: Uint8Array; sdPx: Float32Array; healthy: CellLayout; cirrhosis: CellLayout; morph: MorphData }
+/** The seed weight's range in the table (plus and minus half): 4096 px2. */
+export const W_RANGE = 4096;
+export const BUD_W = -1500;
+export interface CellData { sd: Uint8Array; sdPx: Float32Array; healthy: CellLayout; cirrhosis: CellLayout; morph?: MorphData }
 
 /** Exact euclidean distance transform of a mask (Felzenszwalb), in texels. */
 function* edt(mask: Uint8Array, n: number, out: { d?: Float32Array }): Generator<void> {
@@ -318,7 +320,7 @@ function* layoutSteps(sdPx: Float32Array, cir: boolean, out: { layout?: CellLayo
  * One keyframe of the morph: the cell-id map (three nearest seeds a texel, 10 bits each) of the power diagram of seeds (x, y, w).
  * Seeds that own no texel are left out of the lists (a bud not yet born).
  */
-function* frameSteps(sdPx: Float32Array, X: Float64Array, Y: Float64Array, W: Float64Array, out: { ids?: Uint8Array }): Generator<void> {
+function* frameSteps(tissue: Uint8Array, X: Float64Array, Y: Float64Array, W: Float64Array, out: { ids?: Uint8Array }): Generator<void> {
   const G = 64, gn = Math.ceil(PX / G), T = PX / ID_N, nId = ID_N * ID_N, n = X.length;
   const near = (grid: number[][], x: number, y: number, res: number[]): void => {
     const gx = Math.floor(x / G), gy = Math.floor(y / G);
@@ -337,13 +339,11 @@ function* frameSteps(sdPx: Float32Array, X: Float64Array, Y: Float64Array, W: Fl
     for (let k = 0; k < n; k++) if (!alive || alive[k]) g[Math.min(gn - 1, Math.floor(Y[k]! / G)) * gn + Math.min(gn - 1, Math.floor(X[k]! / G))]!.push(k);
     return g;
   };
-  const tissue = new Uint8Array(nId), res = [0, 0, 0];
-  for (let id = 0; id < nId; id++) tissue[id] = sdAt(sdPx, (id % ID_N + 0.5) * T, (Math.floor(id / ID_N) + 0.5) * T) > GAP - 2 ? 1 : 0;
-  yield;
+  const res = [0, 0, 0];
   const owned = new Uint8Array(n), g0 = gridOf(null);
   for (let j = 0; j < ID_N; j++) {
     for (let i = 0; i < ID_N; i++) { if (!tissue[j * ID_N + i]) continue; near(g0, (i + 0.5) * T, (j + 0.5) * T, res); if (res[0]! >= 0) owned[res[0]!] = 1; }
-    if (j % 48 === 47) yield;
+    if (j % 16 === 15) yield;
   }
   const g1 = gridOf(owned), ids = new Uint8Array(nId * 4), enc = (v: number) => (v < 0 ? 1023 : v);
   for (let j = 0; j < ID_N; j++) {
@@ -352,13 +352,18 @@ function* frameSteps(sdPx: Float32Array, X: Float64Array, Y: Float64Array, W: Fl
       if (tissue[id]) { near(g1, (i + 0.5) * T, (j + 0.5) * T, res); a = enc(res[0]!); b = enc(res[1]!); c = enc(res[2]!); }
       ids[4 * id] = a & 255; ids[4 * id + 1] = (a >> 8) | ((b & 63) << 2); ids[4 * id + 2] = (b >> 6) | ((c & 15) << 4); ids[4 * id + 3] = c >> 4;
     }
-    if (j % 48 === 47) yield;
+    if (j % 16 === 15) yield;
   }
   out.ids = ids;
 }
 
 /** The healthy-side twin of every cirrhotic seed (matched one to one nearest first, the rest bud off the nearest healthy cell), then the keyframes between. */
 function* morphSteps(sdPx: Float32Array, H: CellLayout, C: CellLayout, out: { morph?: MorphData }): Generator<void> {
+  const tissue = new Uint8Array(ID_N * ID_N), T0 = PX / ID_N;
+  for (let id = 0; id < tissue.length; id++) {
+    tissue[id] = sdAt(sdPx, (id % ID_N + 0.5) * T0, (Math.floor(id / ID_N) + 0.5) * T0) > GAP - 2 ? 1 : 0;
+    if (id % 16384 === 16383) yield;
+  }
   const nH = H.seeds.length, nC = C.seeds.length, mate = new Int32Array(nC).fill(-1), taken = new Uint8Array(nH);
   const pairs: [number, number][] = [];   // (the nearest cirrhotic seed of each healthy one, shortest first)
   const near = H.seeds.map((h) => { let b = -1, bd = 1e18; C.seeds.forEach((c, j) => { const d = (c.x - h.x) ** 2 + (c.y - h.y) ** 2; if (d < bd) { bd = d; b = j; } }); return [bd, b] as const; });
@@ -375,18 +380,22 @@ function* morphSteps(sdPx: Float32Array, H: CellLayout, C: CellLayout, out: { mo
     if (mate[j]! >= 0) { from.push(H.seeds[mate[j]!]!); bud.push(false); continue; }
     let b = 0, bd = 1e18; H.seeds.forEach((h, i) => { const d = (c.x - h.x) ** 2 + (c.y - h.y) ** 2; if (d < bd) { bd = d; b = i; } });
     const p = H.seeds[b]!;
+    // (a bud waits ON its parent with a weight so low it owns nothing; as the weight rises it is born, beside the parent, once the two have drawn apart)
     from.push({ ...p, w: BUD_W, rn: 0, bi: false, area: 0 }); bud.push(true);
   }
   yield;
-  const frames: Uint8Array[] = [new Uint8Array(0)];
-  for (let k = 1; k < MORPH_FRAMES; k++) {
+  // (frames 0 to 8 in the morph's own index space, the cirrhotic seeds'; 8 is the cirrhotic layout's own map; the plate uses each as it lands)
+  const frames: Uint8Array[] = [], mo: MorphData = { from, bud, frames, done: false };
+  out.morph = mo;
+  for (let k = 0; k <= MORPH_FRAMES; k++) {
+    if (k === MORPH_FRAMES) { frames.push(C.ids); break; }
     const t = k / MORPH_FRAMES, X = new Float64Array(nC), Y = new Float64Array(nC), W = new Float64Array(nC);
     for (let j = 0; j < nC; j++) { const a = from[j]!, c = C.seeds[j]!; X[j] = a.x + (c.x - a.x) * t; Y[j] = a.y + (c.y - a.y) * t; W[j] = a.w + (c.w - a.w) * t; }
     const o: { ids?: Uint8Array } = {};
-    yield* frameSteps(sdPx, X, Y, W, o);
+    yield* frameSteps(tissue, X, Y, W, o);
     frames.push(o.ids!);
   }
-  out.morph = { from, bud, frames };
+  mo.done = true;
 }
 
 /** The seeds of the one morphing layout at t (0 healthy to 1 cirrhotic), as CellSeeds with `sep` the second nucleus's share (0 one nucleus, 1 a pair). */
@@ -398,22 +407,24 @@ export function morphSeeds(data: CellData, t: number): (CellSeed & { sep: number
     return (((a + d * t) % Math.PI) + Math.PI) % Math.PI;
   };
   return data.cirrhosis.seeds.map((c, j) => {
-    const a = data.morph.from[j]!, sa = a.bi ? 1 : 0, sb = c.bi ? 1 : 0;
+    const a = data.morph!.from[j]!, sa = a.bi ? 1 : 0, sb = c.bi ? 1 : 0;
     return { x: lerp(a.x, c.x), y: lerp(a.y, c.y), w: lerp(a.w, c.w), tone: lerp(a.tone, c.tone), bi: false, nx: lerp(a.nx, c.nx), ny: lerp(a.ny, c.ny), cx: lerp(a.cx, c.cx), cy: lerp(a.cy, c.cy),
       rn: lerp(a.rn, c.rn), Rc: lerp(a.Rc, c.Rc), inr: lerp(a.inr, c.inr), ang: wrapA(a.ang, c.ang), area: lerp(a.area, c.area), sep: lerp(sa, sb) };
   });
 }
 
 /** The whole of the cell plate's data, in steps (each `yield` is a place a frame's share may end): the distance field, then the healthy and the cirrhotic layouts. */
-export function* cellDataSteps(net: LobuleNet, out: { data?: CellData }): Generator<void> {
+export function* cellDataSteps(net: LobuleNet, out: { data?: CellData; lazy?: Generator<void> }, withMorph = true): Generator<void> {
   const d: { sdPx?: Float32Array; sd?: Uint8Array } = {};
   yield* distanceSteps(net, d);
   const h: { layout?: CellLayout } = {}, c: { layout?: CellLayout } = {};
   yield* layoutSteps(d.sdPx!, false, h);
   yield* layoutSteps(d.sdPx!, true, c);
   const m: { morph?: MorphData } = {};
-  yield* morphSteps(d.sdPx!, h.layout!, c.layout!, m);
-  out.data = { sd: d.sd!, sdPx: d.sdPx!, healthy: h.layout!, cirrhosis: c.layout!, morph: m.morph! };
+  out.data = { sd: d.sd!, sdPx: d.sdPx!, healthy: h.layout!, cirrhosis: c.layout! };
+  // (the plate asks for the morph lazily, a few ms a frame after it stands; a test asks for it whole)
+  const run = function* (): Generator<void> { yield* morphSteps(d.sdPx!, h.layout!, c.layout!, m); out.data!.morph = m.morph; };
+  if (withMorph) yield* run(); else out.lazy = run();
 }
 
 /** The seed table: five texels a seed (position, nucleus, centroid, weight and nucleus size and tone, cell size), the healthy layout in rows 0-1023, the cirrhotic in 1024-2047. */
@@ -427,7 +438,7 @@ function writeSeed(t: Uint8Array, row: number, s: CellSeed, sep: number): void {
   const u16 = (o: number, v: number) => { const q = Math.round(clamp(v, 0, 65535)); t[o] = q >> 8; t[o + 1] = q & 255; };
   const o = (row * SEED_W) * 4;
   u16(o, s.x * 16); u16(o + 2, s.y * 16); u16(o + 4, s.nx * 16); u16(o + 6, s.ny * 16); u16(o + 8, s.cx * 16); u16(o + 10, s.cy * 16);
-  u16(o + 12, (s.w / 1024 + 0.5) * 65535); t[o + 14] = Math.round(clamp(s.rn * 16, 0, 255)); t[o + 15] = Math.round(s.tone * 127);
+  u16(o + 12, (s.w / W_RANGE + 0.5) * 65535); t[o + 14] = Math.round(clamp(s.rn * 16, 0, 255)); t[o + 15] = Math.round(s.tone * 127);
   t[o + 16] = Math.round(clamp(s.Rc * 2, 0, 255)); t[o + 17] = Math.round(clamp(s.inr * 4, 0, 255)); t[o + 18] = Math.round((s.ang / Math.PI) * 255); t[o + 19] = Math.round(clamp(sep) * 255);
 }
 /** The morphing layout at t, laid in the seed table's third block. */
@@ -465,10 +476,11 @@ void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(
 export const CELLS_FS = /* glsl */ `
 varying vec2 vUv;
 uniform sampler2D uSd;      // px to the nearest wall x4, that wall's congestion radius x8, its share of the widening
-uniform sampler2D uIds;     // three nearest seeds a texel, 10 bits each: nine 512 px maps in a 3 x 3 grid, 0 the healthy layout, 8 the cirrhotic, 1 to 7 the morph's keyframes
+uniform sampler2D uIds;     // three nearest seeds a texel, 10 bits each: 512 px maps in a 3 x 4 grid, 0 the healthy layout, 8 the cirrhotic, 1 to 7 the morph's keyframes
 uniform sampler2D uSeeds;   // the seed table (seedTable)
 uniform float uMixL;        // 0 the healthy layout, 1 the cirrhotic, between them the ONE morphing layout (the septa's maturity), never both drawn
-uniform float uFrame;       // the morph's nearest keyframe, 1 to 7
+uniform float uFrameA;      // the morph's two keyframes either side of the state now (slots in the map grid): both lists are read, so the diagram is exact between them
+uniform float uFrameB;
 uniform float uCu;          // congestion now: zone 3's cells die (deadAmount, below)
 uniform vec3 uCv;          // the central vein now: its centre and its live wall radius (px), which widens in outflow block
 uniform vec2 uSwell;        // the sinusoids' widening now (view.ts sinSwell: whole, share), the cells pushed back with it
@@ -499,6 +511,8 @@ const float ID_N = ${f(ID_N)};
 const float HEX_R = ${f(RPX)};
 float b255(float v) { return floor(v * 255.0 + 0.5); }
 float u16(vec2 hl) { return b255(hl.x) * 256.0 + b255(hl.y); }
+// one of the twelve 512 px id maps in the 3 x 4 grid
+vec4 idTx(vec2 P, float fr) { return texture2D(uIds, vec2((mod(fr, 3.0) * ID_N + P.x / 4.0) / (3.0 * ID_N), (floor(fr / 3.0) * ID_N + P.y / 4.0) / (4.0 * ID_N))); }
 vec4 seedTx(float id, float lay, float j) { return texture2D(uSeeds, vec2((j + 0.5) / SEED_W, (lay * 1024.0 + id + 0.5) / SEED_ROWS)); }
 // OKLab (Ottosson), so a lightness offset keeps the hue as the mock's did
 vec3 toLin(vec3 c) { return pow(max(c, 0.0), vec3(2.2)); }
@@ -548,18 +562,26 @@ float deadAmount(float cu, float q, float th) {
 }
 // one layout's cell at P (px, y down): premultiplied colour and alpha
 vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
-  float fr = lay < 0.5 ? 0.0 : lay < 1.5 ? 8.0 : uFrame;
-  vec4 it = texture2D(uIds, vec2((mod(fr, 3.0) * ID_N + P.x / 4.0) / (3.0 * ID_N), (floor(fr / 3.0) * ID_N + P.y / 4.0) / (3.0 * ID_N)));
+  float fr = lay < 0.5 ? 0.0 : lay < 1.5 ? 8.0 : uFrameA;
+  vec4 it = idTx(P, fr);
   float r0 = b255(it.r), r1 = b255(it.g), r2 = b255(it.b), r3 = b255(it.a);
   float i0 = r0 + mod(r1, 4.0) * 256.0, i1 = floor(r1 / 4.0) + mod(r2, 16.0) * 64.0, i2 = floor(r2 / 16.0) + r3 * 16.0;
   if (i0 > 1022.5) return vec4(0.0);
+  // (the morph reads the next keyframe's three as well: six candidates, so the nearest cells are found whatever the state between the two)
+  float j0 = 1023.0, j1 = 1023.0, j2 = 1023.0;
+  if (lay > 1.5) {
+    vec4 jt = idTx(P, uFrameB);
+    float q0 = b255(jt.r), q1 = b255(jt.g), q2 = b255(jt.b), q3 = b255(jt.a);
+    j0 = q0 + mod(q1, 4.0) * 256.0; j1 = floor(q1 / 4.0) + mod(q2, 16.0) * 64.0; j2 = floor(q2 / 16.0) + q3 * 16.0;
+  }
   float best = 1e9, next = 1e9, third = 1e9, bi = -1.0, ni = -1.0; vec2 bp = vec2(0.0), np = vec2(0.0), tp = vec2(0.0);
-  for (int k = 0; k < 3; k++) {
-    float id = k == 0 ? i0 : k == 1 ? i1 : i2;
+  for (int k = 0; k < 6; k++) {
+    float id = k == 0 ? i0 : k == 1 ? i1 : k == 2 ? i2 : k == 3 ? j0 : k == 4 ? j1 : j2;
     if (id > 1022.5) continue;
+    if (k > 2 && (id == i0 || id == i1 || id == i2)) continue;
     vec4 t0 = seedTx(id, lay, 0.0), t3 = seedTx(id, lay, 3.0);
     vec2 s = vec2(u16(t0.rg), u16(t0.ba)) / 16.0;
-    float w = (u16(t3.rg) / 65535.0 - 0.5) * 1024.0, d = dot(P - s, P - s) - w;
+    float w = (u16(t3.rg) / 65535.0 - 0.5) * ${f(W_RANGE)}, d = dot(P - s, P - s) - w;
     if (d < best) { third = next; tp = np; next = best; np = bp; ni = bi; best = d; bp = s; bi = id; }
     else if (d < next) { third = next; tp = np; next = d; np = s; ni = id; }
     else if (d < third) { third = d; tp = s; }
@@ -649,14 +671,14 @@ export class CellPlate {
   readonly mesh: Mesh;
   readonly mat: ShaderMaterial;
   private gen: Generator<void> | null;
-  private readonly box: { data?: CellData } = {};
+  private readonly box: { data?: CellData; lazy?: Generator<void> } = {};
   private look = '';
   ready = false;
   constructor(net: LobuleNet, side: number, fade: { value: number }, z: number) {
     const blank = dataTex(new Uint8Array(4), 1, 1, false);
     this.mat = new ShaderMaterial({ name: 'lobule cells',
       vertexShader: CELLS_VS, fragmentShader: CELLS_FS,
-      uniforms: { uSd: { value: blank }, uIds: { value: blank }, uSeeds: { value: blank }, uMixL: { value: 0 }, uFrame: { value: 1 }, uCu: { value: 0 },
+      uniforms: { uSd: { value: blank }, uIds: { value: blank }, uSeeds: { value: blank }, uMixL: { value: 0 }, uFrameA: { value: 1 }, uFrameB: { value: 2 }, uCu: { value: 0 },
         uSwell: { value: new Vector2() }, uCv: { value: new Vector3() }, uOpacity: { value: 0 }, uDark: { value: 1 },
         uZ3: { value: new Vector3() }, uZ1: { value: new Vector3() },
         uNucFill: { value: new Vector3() }, uNucRim: { value: new Vector3() }, uNucleolus: { value: new Vector3() }, uLipo: { value: new Vector3() }, fade,
@@ -666,7 +688,7 @@ export class CellPlate {
     });
     this.mesh = new Mesh(new PlaneGeometry(side, side), this.mat);
     this.mesh.position.z = z; this.mesh.name = 'lobule3d/hepatocytes-v1'; this.mesh.frustumCulled = false;
-    this.gen = cellDataSteps(net, this.box);
+    this.gen = cellDataSteps(net, this.box, false);
     const cv = net.courses.find((c) => c.kind === 'cv');
     this.cvAt = cv ? toPx(discCentre(cv)[0], discCentre(cv)[1]) : [PX / 2, PX / 2];
   }
@@ -681,17 +703,14 @@ export class CellPlate {
     if (this.gen) return false;
     const d = this.box.data!, u = this.mat.uniforms;
     u.uSd!.value = dataTex(d.sd, SD_N, SD_N, true);
-    // (nine maps in a 3 x 3 grid: 0 healthy, 1 to 7 the morph's keyframes, 8 cirrhotic)
-    const W = ID_N * 3, ids = new Uint8Array(W * W * 4);
-    [d.healthy.ids, ...d.morph.frames.slice(1), d.cirrhosis.ids].forEach((m, k) => {
-      for (let y = 0; y < ID_N; y++) ids.set(m.subarray(y * ID_N * 4, (y + 1) * ID_N * 4), (((Math.floor(k / 3) * ID_N + y) * W) + (k % 3) * ID_N) * 4);
-    });
-    u.uIds!.value = dataTex(ids, W, W, false);
+    // (twelve map slots in a 3 x 4 grid: 0 healthy, 1 to 7 the morph's keyframes, 8 cirrhotic, 9 the morph's keyframe 0; the morph's maps come lazily, stepMorph)
+    this.idGrid = new Uint8Array(ID_N * 3 * ID_N * 4 * 4);
+    this.putMap(0, d.healthy.ids); this.putMap(8, d.cirrhosis.ids);
+    u.uIds!.value = dataTex(this.idGrid, ID_N * 3, ID_N * 4, false);
     this.seedBytes = seedTable(d);
     this.laidT = -1;
     u.uSeeds!.value = dataTex(this.seedBytes, SEED_W, SEED_ROWS, false);
     this.ready = true;
-    this.layMorph((this.mat.uniforms.uMixL as { value: number }).value);
     return true;
   }
   private lookTo: ReturnType<typeof cellColours> | null = null;
@@ -723,10 +742,36 @@ export class CellPlate {
   setState(congU: number, septU: number, swell: { whole: number; share: number }): void {
     const u = this.mat.uniforms, t = clamp((septU - 0.55) / 0.3), m = t * t * (3 - 2 * t);
     u.uCu!.value = congU; u.uMixL!.value = m; (u.uSwell!.value as Vector2).set(swell.whole, swell.share);
-    u.uFrame!.value = Math.min(MORPH_FRAMES - 1, Math.max(1, Math.round(m * MORPH_FRAMES)));
+    const q = Math.min(MORPH_FRAMES - 1e-6, m * MORPH_FRAMES), fa = Math.floor(q);
+    u.uFrameA!.value = fa === 0 ? 9 : fa; u.uFrameB!.value = fa + 1;
+    this.goal = m;
+    if (m > 0.0005 && m < 0.9995 && this.box.lazy) this.finishMorph();   // (a state between the two before the morph is built: build the rest now, once)
     this.layMorph(m);
   }
-  private seedBytes: Uint8Array | null = null;
+  private idGrid: Uint8Array | null = null;
+  private goal = 0;
+  private framesPut = 0;
+  /** One 512 px map into slot k of the grid. */
+  private putMap(k: number, m: Uint8Array): void {
+    const W = ID_N * 3, g = this.idGrid!;
+    for (let y = 0; y < ID_N; y++) g.set(m.subarray(y * ID_N * 4, (y + 1) * ID_N * 4), (((Math.floor(k / 3) * ID_N + y) * W) + (k % 3) * ID_N) * 4);
+  }
+  /** The morph's maps, a few ms of a frame each, after the layouts stand (the page's first seconds stay free of it). True once all are laid. */
+  stepMorph(budgetMs: number, now: () => number): boolean {
+    if (!this.ready) return false;
+    const lazy = this.box.lazy, d = this.box.data!;
+    if (lazy) {
+      const t0 = now();
+      while (now() - t0 < budgetMs) if (lazy.next().done) { this.box.lazy = undefined; break; }
+    }
+    const fr = d.morph?.frames ?? [];
+    let put = false;
+    while (this.framesPut < fr.length) { const k = this.framesPut++; if (k < MORPH_FRAMES) { this.putMap(k === 0 ? 9 : k, fr[k]!); put = true; } }
+    if (put) (this.mat.uniforms.uIds!.value as DataTexture).needsUpdate = true;
+    return !this.box.lazy && this.framesPut >= MORPH_FRAMES + 1;
+  }
+  private finishMorph(): void { while (!this.stepMorph(1e9, () => 0)) { /* the rest at once */ } }
+  private seedBytes: Uint8Array | null = null;   // (the morph block of the seed table)
   private laidT = -1;
   /** The morphing layout's seeds at m, laid in the seed table (only while it is between the two). */
   private layMorph(m: number): void {

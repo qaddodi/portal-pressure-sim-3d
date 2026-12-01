@@ -9,7 +9,7 @@ import { createShared } from '../src/scene/materials/cel.ts';
 
 const box: { data?: CellData } = {};
 for (const _ of cellDataSteps(new LobuleView(createShared()).net, box)) { /* build */ }
-const D = box.data!;
+const D = box.data! as CellData & { morph: NonNullable<CellData['morph']> };
 
 test('the shader draws ONE layout a pixel: no sum of two layouts weighted by the state, no cellAt of layout 0 and 1 together', () => {
   const m = CELLS_FS.slice(CELLS_FS.indexOf('void main()'));
@@ -36,7 +36,7 @@ test('the ends of the morph are the two layouts exactly', () => {
 
 test('each keyframe is a single power diagram: the first id of every texel is its nearest seed, and the cells move smoothly from one frame to the next', () => {
   let prevOwner: Int32Array | null = null;
-  for (let k = 1; k < MORPH_FRAMES; k++) {
+  for (let k = 0; k < MORPH_FRAMES; k++) {
     const t = k / MORPH_FRAMES, S = morphSeeds(D, t), ids = D.morph.frames[k]!, owner = new Int32Array(ID_N * ID_N).fill(-1);
     let bad = 0, n = 0;
     for (let id = 0; id < ID_N * ID_N; id += 7) {   // (every 7th texel)
@@ -58,7 +58,7 @@ test('no frame leaves a hole or doubles a cell: the same tissue texels hold a ce
   for (let id = 0; id < ID_N * ID_N; id += 3) {
     const x = (id % ID_N + 0.5) * 4, y = (Math.floor(id / ID_N) + 0.5) * 4, h = has(D.healthy.ids, id);
     if (hexFrac(x, y) > 0.97) continue;   // (inside the hexagon only: outside it no cell is shown)
-    for (let k = 1; k < MORPH_FRAMES; k++) assert.equal(has(D.morph.frames[k]!, id), h, `texel ${id} frame ${k}`);
+    for (let k = 0; k <= MORPH_FRAMES; k++) assert.equal(has(D.morph.frames[k]!, id), h, `texel ${id} frame ${k}`);
   }
 });
 
@@ -67,4 +67,38 @@ test('the morph lays into the seed table block the shader reads, and a half-way 
   const row = 2048 + 10, o = row * 5 * 4, x = (t[o]! * 256 + t[o + 1]!) / 16, a = D.morph.from[10]!, c = D.cirrhosis.seeds[10]!;
   assert.ok(Math.abs(x - (a.x + c.x) / 2) < 0.1, `${x} vs ${(a.x + c.x) / 2}`);
   assert.ok(PX === 2048);
+});
+
+// Mohammad's standing rule: every change of shape is smooth, never a snap. The shader reads the two keyframes either side of the state (six candidates), so the diagram is exact between them.
+// This twin does the same on the real maps and moves the state in steps of a slider notch (1/200): no cell edge moves by more than a fraction of a pixel, and where the nearest cell changes the point is at an edge.
+const ids3 = (m: Uint8Array, id: number) => { const o = 4 * id; return [m[o]! + (m[o + 1]! & 3) * 256, (m[o + 1]! >> 2) + (m[o + 2]! & 15) * 64, (m[o + 2]! >> 4) + m[o + 3]! * 16]; };
+function edgeAt(t: number, id: number): { who: number; e: number } {
+  const x = (id % ID_N + 0.5) * 4, y = (Math.floor(id / ID_N) + 0.5) * 4, q = Math.min(MORPH_FRAMES - 1e-9, t * MORPH_FRAMES), fa = Math.floor(q);
+  const S = morphSeeds(D, t), c = new Set([...ids3(D.morph.frames[fa]!, id), ...ids3(D.morph.frames[fa + 1]!, id)].filter((v) => v <= 1022));
+  let best = 1e18, next = 1e18, b = -1, n = -1;
+  for (const j of c) { const s = S[j]!, d = (x - s.x) ** 2 + (y - s.y) ** 2 - s.w; if (d < best) { next = best; n = b; best = d; b = j; } else if (d < next) { next = d; n = j; } }
+  const e = n < 0 ? 99 : (next - best) / (2 * Math.max(Math.hypot(S[n]!.x - S[b]!.x, S[n]!.y - S[b]!.y), 1e-3));
+  return { who: b, e };
+}
+test('smooth: stepping the state by a slider notch moves 99.9% of cell edges by under 1.5 px (the fastest, a cell being born, under 6; a snap would be tens), and the nearest cell only changes at an edge', () => {
+  const pts: number[] = [];
+  for (let id = 0; id < ID_N * ID_N; id += 29) { const x = (id % ID_N + 0.5) * 4, y = (Math.floor(id / ID_N) + 0.5) * 4; if (hexFrac(x, y) < 0.9 && D.morph.frames[0]![4 * id]! + (D.morph.frames[0]![4 * id + 1]! & 3) * 256 <= 1022) pts.push(id); }
+  assert.ok(pts.length > 1500, `${pts.length} points`);
+  let worst = 0, worstAt = '';
+  const all: number[] = [];
+  for (const id of pts) {
+    let prev = edgeAt(0, id);
+    for (let k = 1; k <= 200; k++) {
+      const t = k / 200, cur = edgeAt(t, id);
+      if (cur.who === prev.who) { const dv = Math.abs(Math.min(cur.e, 6) - Math.min(prev.e, 6)); all.push(dv); if (dv > worst) { worst = dv; worstAt = `texel ${id} t ${t}`; } }
+      else assert.ok(prev.e < 2.5 && cur.e < 2.5, `texel ${id} t ${t}: the nearest cell changed away from an edge (${prev.e.toFixed(2)}, ${cur.e.toFixed(2)})`);
+      prev = cur;
+    }
+  }
+  all.sort((a, b) => a - b);
+  const p999 = all[Math.floor(all.length * 0.999)]!;
+  console.log('edge move per notch: p99.9', p999.toFixed(2), 'worst', worst.toFixed(2), worstAt);
+  // (only edges the ink can show count, within 6 px; a new cell is born from nothing beside its parent, so its first edge may run a pixel or two a notch; everywhere else an edge moves a fraction of a pixel)
+  assert.ok(p999 < 1.5, `99.9% of edge moves: ${p999.toFixed(2)} px`);
+  assert.ok(worst < 6, `an edge moved ${worst.toFixed(2)} px in one notch at ${worstAt}`);
 });
