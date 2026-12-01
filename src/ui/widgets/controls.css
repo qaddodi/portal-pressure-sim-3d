@@ -35,3 +35,18 @@
 .wg-wn b { font: 500 var(--s-body, 14.5px)/1.25 var(--font-ui); color: var(--text-2); transition: color var(--d-small) var(--ease); }
 .wg-wr[data-on] .wg-wn b { font-weight: 600; color: var(--text); }
 .wg-wn > span { font: 500 var(--s-cap, 12px)/1.3 var(--font-ui); color: var(--text-3); }
+
+/* TIPS stent test: the lens tabs, then one room holding the Inside view and the Compare table (the taller sizes it; the one not chosen is hidden, not removed), Tube vs patient drawn over
+   that room when chosen, and the words for a patient with no stent in the same room. The foot line names the stent and its state. */
+.wg-stent { display: flex; flex-direction: column; gap: 8px; }
+.wg-slens { align-self: flex-start; }
+.wg-sroom { position: relative; display: grid; }
+.wg-slayer { grid-area: 1 / 1; min-width: 0; visibility: hidden; opacity: 0; transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
+.wg-stent[data-has] .wg-slayer[data-on] { visibility: visible; opacity: 1; transition: opacity var(--d-small) var(--ease), visibility 0s; }
+.wg-slayer.ir-tips { overflow: visible; }
+.wg-sover { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.wg-sover .ir-curves, .wg-sover [data-sub-view] { flex: 1; min-height: 0; }
+.wg-snone { grid-area: 1 / 1; align-self: center; justify-self: center; max-width: 30ch; margin: 0; text-align: center; font: 500 var(--s-lab, 13.5px)/1.45 var(--font-ui); color: var(--text-2);
+  opacity: 0; transition: opacity var(--d-small) var(--ease); }
+.wg-snone[data-on] { opacity: 1; }
+.wg-sfoot { margin: 0; font: 500 var(--s-cap, 12px)/1.3 var(--font-ui); color: var(--text-3); }

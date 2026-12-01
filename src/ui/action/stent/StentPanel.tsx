@@ -38,6 +38,31 @@ function RowGlyph({ id }: { id: string }) {
   return d ? <svg className="sr-g" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg> : null;
 }
 
+/** The T3 row as it reads, for a card that shows it and does not edit it (the TIPS stent test card, docs/approved/card-controls.md): the same three columns, drawings, names, values and
+ *  lines as the editor's row, not pressable, so the card never opens an editor under it and never grows. */
+export function StentTiles({ id }: { id: string }) {
+  useParamsTick((s) => s.tick);
+  const p = currentParams();
+  return (
+    <div className="stent-editor" data-static="">
+      <div className="sr-rows">
+        {EDITOR_ROWS.map((r) => {
+          const w = tileWords(r.id, id, p) as [string, string, string];
+          return (
+            <div key={r.id} className="sr-item" data-row={r.id}>
+              <div className="sr-row" role="group" aria-label={`${r.name}: ${rowValue(r.id, id, p)}`}>
+                <span className="sr-n"><RowGlyph id={r.id} /><span>{r.name}</span></span>
+                <span className="sr-v"><b>{w[0]}</b><u>{w[1] ? ` ${w[1]}` : ''}</u></span>
+                <span className="sr-ts">{w[2]}</span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 /** One editor on screen at a time (play-test F39): the Tests view's (`lead`) is the one that shows; a vessel card's for the same stent folds to the line of its narrowings. */
 export const useStentLeads = create<{ shown: readonly string[]; focus: string | null }>(() => ({ shown: [], focus: null }));
 export const setStentLead = (id: string, on: boolean): void => useStentLeads.setState((s) => ({ shown: on ? (s.shown.includes(id) ? s.shown : [...s.shown, id]) : s.shown.filter((x) => x !== id) }));
