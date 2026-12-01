@@ -30,6 +30,7 @@ import { fadeAttrs } from '../fade.tsx';
 import { isCustomCase } from '../action/case-name.ts';
 import { currentParams, useParamsTick } from '../action/params.ts';
 import { RecordStop } from '../capture/RecordIndicator.tsx';
+import { useWidgets } from '../widgets/store.ts';
 
 interface Tb { id: string; label: string | null; title: string | null; text: string | null }
 export const tb = (id: string): Tb => UI.topbar.find((t) => t.id === id) as unknown as Tb;
@@ -123,6 +124,16 @@ function Act({ id, icon, feature, extra, className = '' }: { id: string; icon: s
   );
 }
 
+/** Cards: the gallery of widget cards (docs/approved/widget-cards.md), pressed while it is up. */
+function CardsAct() {
+  const open = useWidgets((s) => s.open);
+  return (
+    <button type="button" className="tb-act" id="btnCards" aria-pressed={open} aria-label="Cards: add a card beside the figure" title="Cards" onClick={() => useWidgets.getState().toggle()}>
+      <I n="chart" /><span>Cards</span>
+    </button>
+  );
+}
+
 /** The top bar as index.html has it. A phone or an upright iPad (the 2D "thumb" layout) keeps the patient and the colour key here, the rest in the dock's tab row. */
 export function TopBar() {
   const mode = useTalkOn() ? 'deck' : 'free';
@@ -162,6 +173,7 @@ export function TopBar() {
       <div className="top-right float-pill stage-blocker">
         <Act id="btnTreat" icon="pill" feature="treat" />
         <Act id="tabInstruments" icon="gauge" feature="tests" className="measure-launch" />
+        <CardsAct />
         <Act id="btnHistory" icon="clock" feature="history" extra={<b className="tb-hc" aria-hidden="true" />} />
         <span className="tb-sep" aria-hidden="true" />
         <RecordStop />

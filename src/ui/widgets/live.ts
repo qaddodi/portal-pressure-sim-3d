@@ -1,0 +1,70 @@
+// The patient on screen, as the cards read it: the live model's fingerprint (decks/hp/figure-engine.ts liveFp, the same function a slide's state is built with) and the healthy
+// patient's. One reader for every widget card. The fingerprint is handed out again only when a number a card prints (one decimal) has changed, so a card whose inputs are the
+// same object never redraws for a beat-to-beat wobble, and it is worked out at most four times a second, never per frame.
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { liveFp } from '../../decks/hp/figure-engine.ts';
+import { onFrame, useEngine } from '../../engine/index.ts';
+import { healthyFp, healthyNow } from '../charts/profile/data.ts';
+import { clock } from '../../clock/frame.ts';
+
+import type { LumenParams } from '../charts/lumen/model.ts';
+import type { FluidParams } from '../charts/fluid/data.ts';
+
+export type Fp = Record<string, number | null | undefined>;
+/** The same fingerprint as the profile, the ladder and the flows read it: the readings and the model's pressures and flows (`at`). */
+export type ChartFp = Record<string, unknown> & { at?: { P: ArrayLike<number>; Q?: ArrayLike<number> } | null; shunt?: number | null };
+
+/** A fingerprint seen as the charts read it (liveFp's object carries `at` beside the readings). */
+export function isChartFp(x: unknown): x is ChartFp { return !!x && typeof x === 'object'; }
+/** The live patient's parameters as the lumen and Starling cards read them. */
+export function isParams(x: unknown): x is LumenParams & FluidParams { return !!x && typeof x === 'object'; }
+
+/** What a card prints of a fingerprint, as one string: every top-level number to one decimal, and the flows' shares to a whole percent. */
+export function printedKey(fp: Fp | null): string {
+  if (!fp) return '';
+  let s = '';
+  for (const k of Object.keys(fp).sort()) { const v = fp[k]; if (typeof v === 'number' && Number.isFinite(v)) s += `${k}:${Math.round(v * 10)},`; }
+  const q = (fp as { at?: { Q?: ArrayLike<number> } }).at?.Q;
+  if (q) for (let i = 0; i < q.length; i++) s += `${Math.round((q[i] ?? 0) * 100)},`;
+  return s;
+}
+
+const MIN_MS = 250;
+let shown: Fp | null = null, key = '', last = -Infinity, wanted = 0;
+const subs = new Set<() => void>();
+function read(force = false): void {
+  const now = clock.now();
+  if (!force && now - last < MIN_MS) return;
+  last = now;
+  const fp = liveFp(), k = printedKey(fp);
+  if (k === key) return;
+  shown = fp; key = k;
+  for (const s of subs) s();
+}
+let off: (() => void) | null = null;
+function subscribe(cb: () => void): () => void {
+  subs.add(cb);
+  if (!wanted++) { off = onFrame(() => read()); read(true); }
+  return () => { subs.delete(cb); if (!--wanted) { off?.(); off = null; } };
+}
+
+// (a card's first render, before its subscription, reads the model now: a card lands with its numbers, never empty first)
+const snap = (): Fp | null => { if (!wanted) read(); return shown; };
+
+/** The live patient's fingerprint: a new object only when a printed number changed. Null before the first frame. */
+export function useLiveFp(): Fp | null {
+  useEngine((s) => s.presetId);
+  return useSyncExternalStore(subscribe, snap, snap);
+}
+
+/** The healthy patient's fingerprint (baked at build time, else worked out once by the engine). */
+export function useHealthyFp(): ChartFp | null {
+  const [h, setH] = useState<unknown>(() => healthyNow());
+  useEffect(() => {
+    if (h) return;
+    let on = true;
+    void healthyFp().then((x) => { if (on) setH(x); }, () => undefined);
+    return () => { on = false; };
+  }, [h]);
+  return isChartFp(h) ? h : null;
+}

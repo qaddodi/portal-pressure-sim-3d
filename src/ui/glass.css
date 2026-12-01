@@ -24,7 +24,9 @@
        dock's face (the one glass of the dock) steps aside for the bar (owner, 26 Nov: "the blur is messed up", the case's panels were solid and the tab row showed the figure unblurred) */
     .case-bar, .cs-card, .cs-pass, .cs-own, .app.thumb.case-on .vdock:not(.mini) > .thumb-bar,
     /* the wait cue ("Preparing the lobule...") and the presenter's jump list */
-    .sh-waitcue, .pz-jump
+    .sh-waitcue, .pz-jump,
+    /* the widget cards (widgets.css): a pinned card, the gallery, the phone's foot card, a card being dragged */
+    .wg-col > .wg-card, .wg-gallery, .wg-foot .wg-card, .wg-card.dragging
   ) {
     background: var(--glass-tint) !important;
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) !important;
@@ -76,7 +78,8 @@ html[data-noglass] :where(
     .tr-card > .sheet-plate, .ac-card > .ac-plate, .t-card, .cmp-banner, .dk-card, .dk-strip, .pz-shade, .pz-data:not(.pz-sheet), .pz-case, .pz-scales, .pz-fk,
     .lb-key,
     .case-bar, .cs-card, .cs-pass, .cs-own, .app.thumb.case-on .vdock:not(.mini) > .thumb-bar,
-    .sh-waitcue, .pz-jump
+    .sh-waitcue, .pz-jump,
+    .wg-col > .wg-card, .wg-gallery, .wg-foot .wg-card, .wg-card.dragging
 ) { background: var(--glass-tint) !important; }
 @media (prefers-reduced-transparency: reduce) {
   html[data-noglass] :where(
@@ -85,7 +88,9 @@ html[data-noglass] :where(
     .tr-card > .sheet-plate, .ac-card > .ac-plate, .t-card, .cmp-banner, .dk-card, .dk-strip, .pz-shade, .pz-data:not(.pz-sheet), .pz-case, .pz-scales, .pz-fk,
     .lb-key,
     .case-bar, .cs-card, .cs-pass, .cs-own, .app.thumb.case-on .vdock:not(.mini) > .thumb-bar,
-    .sh-waitcue, .pz-jump
+    .sh-waitcue, .pz-jump,
+    /* the widget cards (widgets.css): a pinned card, the gallery, the phone's foot card, a card being dragged */
+    .wg-col > .wg-card, .wg-gallery, .wg-foot .wg-card, .wg-card.dragging
   ) { background: var(--surface) !important; }
 }
 /* where there is no backdrop blur the vdock keeps the lifted sheet's own fill, and its face is empty */
