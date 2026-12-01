@@ -3,7 +3,7 @@
 // parameters, the healthy patient, the slides before it). The card is the one the chart batch built (src/ui/charts/*/…Card.tsx): this file only gives it its inputs.
 // An instrument that reads the live model (the Tests devices: Doppler, HVPG monitor, FibroScan, abdomen, readouts) is mounted in the Tests pane's own components.
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { slidePlot } from '../cards/picture-size.ts';
+import { slidePlot } from '../layout/card-size.ts';
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { CHART_VISUALS } from '../../decks/charts.ts';
 import { ChartEnv } from '../charts/Chart.tsx';
@@ -254,7 +254,7 @@ function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: Instr
   useLayoutEffect(() => { setSlidePin(fp); }, [fp]);
   useEffect(() => claimSlide('pin', () => setSlidePin(null)), []);
   const room = useToolRoomValue(), host = useRef<HTMLDivElement>(null);
-  const asked = slidePlot(w, vh);   // (the one picture size rule, cards/picture-size.ts)
+  const asked = slidePlot(w, vh);   // (the one picture size rule, layout/card-size.ts)
   const fitted = useRoomFit(host, kind === 'scope' ? 0 : room, asked);
   // (the scope is one size on a screen, never fitted to the room the words leave: layout/card-size.ts scopeSide)
   const plot = kind === 'scope' ? slidePlot(w, vh, true) : fitted;   // (every pane on this path is fitted to the card's room, not just asked for 220 px: Endoscopy 3 ran off its card's foot)

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { pictureSize, slidePlot, widgetPlot } from '../src/ui/cards/picture-size.ts';
+import { pictureSize, slidePlot, widgetPlot } from '../src/ui/layout/card-size.ts';
 import { scopeSide } from '../src/ui/layout/card-size.ts';
 import { columnRect, footPlace, pinsHere } from '../src/ui/widgets/place.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
