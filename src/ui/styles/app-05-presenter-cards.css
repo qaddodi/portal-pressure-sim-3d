@@ -256,29 +256,14 @@
   .pz.stack .pz-text > .pz-ab { --abz: max(var(--pz-fit, 1), calc(1 / var(--ts, 1))); zoom: var(--abz); padding: calc(3px * var(--pz-fit, 1) / var(--abz)) 3px; }
   .pz.stack .pz-abb { font-size: var(--s-lab); min-height: calc(34px * var(--pz-fit, 1) / var(--abz)); padding-block: 0; }   /* (its gap above the pill in its own zoom) */
 }
-/* A what-if slider: the same frosted pill as the treatment buttons, its name, the track between its two ends, and the value. */
-/* A what-if sits on the card with no box of its own (the card is its ground, as for the choice buttons, DG4): "What if" and its name
-   on the first row, with the value at the right where it has one; the track on a line of its own at the card's width, and
-   its end words small under its two ends, on every screen (Mohammad's pick B, 17 Oct). */
-.pz-wi { display: flex; align-items: baseline; gap: .35em .7em; flex-wrap: wrap; padding: 0; width: 100%; box-sizing: border-box; pointer-events: auto; font: 600 var(--s-lab)/1.15 var(--font-ui); color: var(--text); }
-.pzi-l { display: flex; align-items: baseline; gap: .5em; flex: 1 1 auto; min-width: 0; white-space: nowrap; }
-.pzi-k { font: 600 var(--s-cap)/1 var(--font-ui); color: var(--text-2); }   /* (a label, so ink: the slider beside it carries the accent, DG3) */
-.pzi-t { flex: 1 0 100%; order: 1; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; align-items: center; row-gap: .25em; }
-.pzi-t .range-wrap { grid-column: 1 / -1; grid-row: 1; min-width: 0; }
-.pzi-e { grid-row: 2; justify-self: start; font: 500 var(--s-cap)/1 var(--font-ui); color: var(--text-2); white-space: nowrap; }
-.pzi-e:last-child { grid-column: 2; justify-self: end; }
-.pzi-v { min-width: 3.6em; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* A what-if is the one slider row (slider-row.css, Mohammad's pick U1, 1 Dec 2026): "What if" and its name, a 140 px track, the value. It sits on the card with no box of its own. */
+.pz-wi { width: 100%; box-sizing: border-box; pointer-events: auto; }   /* (a what-if is the one slider row, slider-row.css) */
 /* Words that change while they show (a what-if value, a time-lapse's day count) stand in a box as wide as the widest words they will take: a hidden
    copy of them (.pzv-s) and the live ones (.pzv-t) in one grid cell, so a digit coming or going never changes the line they stand on (live-text.js). */
 .pzv { display: grid; font-variant-numeric: tabular-nums; }
 .pzv > .pzv-t { grid-area: 1 / 1; white-space: nowrap; }
-.pz.stack .pz-wi { gap: .3em .7em; }
-.pz.stack .pzi-l { flex-direction: row; align-items: baseline; gap: .5em; }
 /* (A phone: the slider takes a line of its own at the card's width, its end words at the track's ends; on one line with the label the track was a stub.) */
-.pz.stack .pzi-t { flex: 1 0 100%; }
 /* (Its value sits at the right of the label's row, near the eye, and the track takes the line under both: one row fewer, C2 17 Oct.) */
-.pz.stack .pzi-l { flex: 1 1 auto; min-width: 0; }
-.pz.stack .pz-wi > .pzi-t { order: 1; }
 /* The quick check: numbered questions; a tap opens the answer under its question (it eases open, never jumps). */
 .pz-check { margin: 0; padding: 0; list-style: none; counter-reset: pzc; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; overflow: auto; font: 400 var(--s-body)/1.35 var(--font-display); color: var(--text); }
 .pz.stack .pz-check { font-size: var(--s-lab); }   /* (a phone: the controls' pill sits below the card now, so the list keeps no room for it: 48 px of it left an empty band under the last question, sweep 16 Oct) */

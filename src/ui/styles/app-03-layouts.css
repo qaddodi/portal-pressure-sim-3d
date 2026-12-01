@@ -222,9 +222,6 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .ac-c .ctl-val { margin-left: auto; color: var(--text); font-variant-numeric: tabular-nums; }
 .ac-ic { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; color: var(--text-2); flex: none; }
 .ac-c .ac-ic { width: 16px; height: 16px; }
-.ac-c .range-wrap { margin: -6px 0 -8px; }
-.ac-ticks { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
-.ac-tick { position: absolute; top: calc(50% + 5px); width: 1px; height: 5px; margin-left: -.5px; background: var(--text-3); left: calc(var(--tw) / 2 + (100% - var(--tw)) * var(--t, 0)); }
 .ac-meter { position: relative; height: 6px; margin: 5px 0; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--text) 10%, transparent); }
 .ac-meter-fill { position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--accent) 60%, transparent); transform-origin: 0 50%; transform: scaleX(0); }
 .ac-toggle { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }

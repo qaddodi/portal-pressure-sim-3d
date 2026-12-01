@@ -135,3 +135,7 @@ Each is a rule for every deck and device, with the test that pins it. Where an a
 - **L9 No pills, no badge.** The answers of a score card (04.10, the recompensation checklist) are plain words in a row; the scope ring on the varix is a ring with no icon badge (`src/ui/charts/path/frame.ts`, `src/scene/disease/scope-ring.ts`; `tests/charts-path.test.ts`, `tests/no-dot-pills.test.ts`).
 - **L11 Rail names.** The six level names under the rail read straight at 12 px, breaking at a hyphen ("Pre-" over "sinusoidal"); only a card under 396 px keeps the tilt (`tests/rail-names-straight.test.ts`).
 - **L13 One colour per number.** A reading wears its series colour (the charts' `READING_COLOUR`) in the words, on its tile and its header, in the chart and on the figure's label; its rating is told by the rating word, the bar and the arrow, never by the number's colour (`src/ui/text/series-tone.ts`; `tests/one-colour-per-number.test.ts`).
+
+## Sliders
+
+Every slider is the one row of `src/ui/controls/SliderRow.tsx`: name, a 140 px track, value (owner's pick U1, 1 Dec 2026; `docs/approved/sliders.md`). Never write an `<input type="range">` anywhere else, and never let a track span the card.

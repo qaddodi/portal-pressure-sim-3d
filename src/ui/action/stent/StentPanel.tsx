@@ -24,6 +24,7 @@ import { newKeep, tipsFigureFrame } from '../../tests/ir/tips-figure.ts';
 import { stentControls } from './stent-controls.copied.ts';
 import { EDITOR_ROWS, CAPTION, LUMEN, lumLo, mm1, rowValue, tileWords } from './stent-rows.copied.ts';
 import { VESSEL_KEYS } from './vessel-keys.copied.ts';
+import { SliderRow } from '../../controls/SliderRow.tsx';
 
 const reduced = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -48,15 +49,11 @@ function SliderCtl({ v, d, p }: { v: Ctl; d: number; p: unknown }) {
   const text = lum ? (shown > 0.004 ? `${mm1(y)} mm` : v.id === 'waistD' ? 'No waist' : 'Open') : v.id === 'diameter' ? `${mm1(shown)} mm` : splitFirst(v.format(shown));
   const name = v.id === 'diameter' ? 'Diameter' : CAPTION[v.id as keyof typeof CAPTION] || v.label;
   return (
-    <div className="sr-ctl" data-ctl={v.id}>
-      <div className="sr-cap"><span>{name}</span><b className="sr-cv"><SwitchNum text={text} /></b></div>
-      <div className="range-wrap" style={{ '--p': Math.min(1, Math.max(0, (y - lo) / (hi - lo || 1))) } as CSSProperties}>
-        <input type="range" min={lo} max={hi} step={step} value={y} aria-label={name} aria-valuetext={lum ? (shown > 0.004 ? `${mm1(y)} mm` : 'open') : v.format(shown)}
-          onPointerDown={() => { fresh.current = true; }} onKeyDown={() => { fresh.current = true; }}
-          onInput={(e) => { const s = fromIn(parseFloat((e.target as HTMLInputElement).value)); setDrag(s); updateParams((q) => { v.set(q, s); return q; }, { history: fresh.current, label: v.hist || v.label }); fresh.current = false; }}
-          onPointerUp={() => setDrag(null)} onBlur={() => setDrag(null)} onChange={() => { /* (the input event carries it) */ }} />
-      </div>
-    </div>
+    <SliderRow id={v.id} name={name} value={<SwitchNum text={text} />} frac={(y - lo) / (hi - lo || 1)}
+      input={{ min: lo, max: hi, step, value: y, 'aria-label': name, 'aria-valuetext': lum ? (shown > 0.004 ? `${mm1(y)} mm` : 'open') : v.format(shown),
+        onPointerDown: () => { fresh.current = true; }, onKeyDown: () => { fresh.current = true; },
+        onInput: (e) => { const s = fromIn(parseFloat((e.target as HTMLInputElement).value)); setDrag(s); updateParams((q) => { v.set(q, s); return q; }, { history: fresh.current, label: v.hist || v.label }); fresh.current = false; },
+        onPointerUp: () => setDrag(null), onBlur: () => setDrag(null), onChange: () => { /* (the input event carries it) */ } }} />
   );
 }
 /** "40% · 6.0 mm" → the part the slider's caption prints (the millimetres first, as the tile does). */

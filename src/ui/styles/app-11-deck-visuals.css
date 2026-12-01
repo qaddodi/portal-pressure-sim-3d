@@ -281,8 +281,8 @@ html .pzc-g .pzb-now { transition: translate var(--d-small) var(--ease-move), op
 .pz-int-ask, .pz-int-said { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: .5em; }
 .pz-int-ask[inert], .pz-int-said[aria-hidden="true"] { visibility: hidden; }
 .pz-int-opts { justify-content: center; }
-.pz-int-guess { display: flex; align-items: center; gap: .6em; width: 100%; justify-content: center; }
-.pz-int-guess .range-wrap { flex: 1 1 8em; max-width: 16em; }   /* (the shared slider look: the wrapper draws the track and fill, as on every other slider) */
+.pz-int-guess { display: flex; flex-direction: column; align-items: center; gap: .3em; width: 100%; }
+.pz-int-guess .sl-row { width: 100%; }
 .pz-int-p { margin: 0; text-align: center; }
 .pz-int-said[data-right="false"] .pz-int-p:first-child { color: var(--ink-mid, inherit); }
 
