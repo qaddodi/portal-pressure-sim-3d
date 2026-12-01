@@ -7,13 +7,17 @@ then "rethink it; shouldn't be too many menus; if something can go to settings a
 1. **1B: one menu for Blood and Layers, called Show.** The colour button (the lens: "Pressure" and its key) stays its own menu. Show is one button on the top bar in every view
    (Circuit, Anatomy, Lobule, Sinusoid); in the lobule it holds the lobule's layers. The old Layers button is gone.
 2. **2a: set-once choices move to Settings > Labels**: label detail (Key / All / None), Organ names, Pressures (the number beside each vessel's name). Settings, under the Figure presets.
-3. **3a: Flow arrows is one three-way choice: Off / Main routes / All vessels** (was two switches, Chevrons and Key chevrons only). Under it: "Orange where the flow is reversed".
+3. **3a: Flow arrows is one three-way choice: Off / Main routes / All vessels** (in Settings since 3:28 PM, below) (was two switches, Chevrons and Key chevrons only). Under it: "Orange where the flow is reversed".
 4. **4a: names.** Chevrons → Flow arrows. Potential collaterals → Collateral routes ("Dotted, closed until pressure opens them"). Zones → Zones 1 to 3 ("Portal tract to central vein").
    Trichrome stain → Collagen stain (trichrome). Pressure values → Pressures. Lymph and Bile unchanged.
 5. **5a: the phone's bottom tab Layers → Figure** (Fit to screen, Turn upright on Circuit, then the Show rows). The right-click menu's empty-figure group LAYERS → **Figure**; its row opens Show.
 
+## 1 Dec 2026, 3:28 PM ET: flow arrows to Settings
+His words: "For flow arrows, just keep main routes as default, and move the selection to settings". Flow arrows (Off / Main routes / All vessels) left Show for
+**Settings > Flow arrows**, above Settings > Labels. **Main routes is the default**; a choice saved before this moves to Main routes once (a `flowMain` mark in the saved
+blob), and a choice made in Settings since is kept. The right-click row now reads "Collateral routes" (Anatomy, Circuit) and "Zones, Lymph, Bile, Stain" (lobule).
+
 ## What Show holds
-- Every view: FLOW ARROWS, Off / Main routes / All vessels.
 - Anatomy, Circuit: ON THE FIGURE, Collateral routes.
 - Lobule, Sinusoid: ON THE LOBULE, Zones 1 to 3, Lymph, Bile, Collagen stain (trichrome).
 

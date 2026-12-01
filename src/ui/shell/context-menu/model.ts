@@ -20,7 +20,7 @@ export const CM_WORDS = {
   doppler: 'Doppler', hvpg: 'HVPG', fibroscan: 'FibroScan', spleenStiff: 'Spleen stiffness', endoscope: 'Endoscopy', ir: 'Test in IR',
   lobule: 'Open the lobule', sinusoid: 'Open the sinusoid', upToLobule: 'Back to the lobule', upToAnatomy: 'Back to the anatomy', reset: 'Reset the view', on: 'on',
   // (the row opens the one Show menu, owner 1 Dec "5a": its head is Figure; the words say what the Show menu holds in this view)
-  layers: 'Flow arrows, Zones, Lymph, Bile, Stain', blood: 'Flow arrows, Collateral routes',
+  layers: 'Zones, Lymph, Bile, Stain', blood: 'Collateral routes',
   measure: 'Measure', disease: 'Disease', treat: 'Treat', go: 'Go', layersHead: 'Figure', figureView: 'Figure view',
   goTo: (place: string) => `Go to ${place.charAt(0).toLowerCase()}${place.slice(1)}`,
   views: { anatomic: 'Anatomy', circuit: 'Circuit', lobule: 'Lobule', sinusoid: 'Sinusoid' } as Record<string, string>,

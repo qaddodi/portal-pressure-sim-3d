@@ -86,8 +86,8 @@ test('an organ, a lobule part and empty space: their own rows; empty space leads
     const empty = groupsFor({ kind: 'empty', view, verbs: new Set(), lobuleLayers: view === 'lobule' || view === 'sinusoid' });
     assert.deepEqual(ids(empty), want[view], view);
   }
-  assert.equal(flatRows(groupsFor({ kind: 'empty', view: 'lobule', verbs: new Set(), lobuleLayers: true }))[1]!.label, 'Flow arrows, Zones, Lymph, Bile, Stain');
-  assert.equal(flatRows(groupsFor({ kind: 'empty', view: 'anatomic', verbs: new Set() }))[1]!.label, 'Flow arrows, Collateral routes');
+  assert.equal(flatRows(groupsFor({ kind: 'empty', view: 'lobule', verbs: new Set(), lobuleLayers: true }))[1]!.label, 'Zones, Lymph, Bile, Stain');
+  assert.equal(flatRows(groupsFor({ kind: 'empty', view: 'anatomic', verbs: new Set() }))[1]!.label, 'Collateral routes');
 });
 
 test('every view, every thing: Open card first, Measure before Disease before Treat before Go, a chevron only on Layers, no row twice; HVPG on the hepatic veins and the liver only', () => {

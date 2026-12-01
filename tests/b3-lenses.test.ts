@@ -143,8 +143,8 @@ test('the vessel shader parses as GLSL and reads the lens, the flow marks and th
   for (const t of ['lensMix', 'dotted', 'markRev', 'smokeOn', 'reveal']) assert.match(VESSEL_FS, new RegExp(t));
 });
 
-test('the Blood menu\'s defaults are the 2D app\'s: chevrons on, key-only off, potential collaterals off', () => {
-  assert.deepEqual({ ...BLOOD_DEFAULT }, { chevrons: true, keyChevrons: false, chips: true, collaterals: false, labels: true });
+test('the flow and label defaults: flow arrows on the main routes (owner, 1 Dec), pressures and organ names on, collateral routes off', () => {
+  assert.deepEqual({ ...BLOOD_DEFAULT }, { chevrons: true, keyChevrons: true, chips: true, collaterals: false, labels: true });
   assert.equal(BLOOD_MENU.reduce((n, s) => n + s.rows.length, 0), 5);
 });
 

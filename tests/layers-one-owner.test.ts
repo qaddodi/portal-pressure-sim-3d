@@ -49,7 +49,21 @@ test('the flow arrows are one three-way choice over the two stored switches', as
   assert.equal(flowOf({ chevrons: true, keyChevrons: true }), 'main');
   assert.equal(flowOf({ chevrons: true, keyChevrons: false }), 'all');
   const { UI } = await import('../src/ui/strings.generated.ts');
-  assert.deepEqual(UI.menus.blood.filter((r) => r.section === 'Flow arrows').map((r) => r.label), ['Off', 'Main routes', 'All vessels']);
+  assert.deepEqual(UI.menus.flow.map((r) => r.label), ['Off', 'Main routes', 'All vessels'], 'the flow arrows live in Settings');
+  assert.ok(!UI.menus.blood.some((r) => /Off|Main routes|All vessels/.test(r.label)), 'and no longer in the Show menu');
   assert.deepEqual(UI.menus.labels.map((r) => r.label), ['Key', 'All', 'None', 'Organ names', 'Pressures'], 'the labels live in Settings > Labels');
   assert.ok(!UI.menus.blood.some((r) => /Organ names|Pressure|Key|None/.test(r.label)), 'and no longer in the Show menu');
+});
+
+test('flow arrows start on Main routes, and a save from before that default moves to it once (owner, 1 Dec 2026, 3:28 PM ET)', async () => {
+  const store: Record<string, string> = { 'pps3d.blood': JSON.stringify({ chevrons: true, keyChevrons: false, chips: false, collaterals: true, labels: true }) };
+  Object.assign(globalThis, { localStorage: { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } } });
+  const before = '../src/scene/blood/options.ts?before-main', after = '../src/scene/blood/options.ts?after-main';   // (a query makes node evaluate the module again)
+  const old = (await import(before)) as typeof import('../src/scene/blood/options.ts');
+  const b = old.useBlood.getState();
+  assert.deepEqual([b.chevrons, b.keyChevrons, b.chips, b.collaterals], [true, true, false, true], 'Main routes; the other choices kept');
+  old.useBlood.getState().set({ keyChevrons: false });
+  assert.equal(JSON.parse(store['pps3d.blood']!).flowMain, true);
+  const again = (await import(after)) as typeof import('../src/scene/blood/options.ts');
+  assert.equal(again.useBlood.getState().keyChevrons, false, 'a choice made since is kept');
 });

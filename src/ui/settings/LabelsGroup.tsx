@@ -1,13 +1,31 @@
-// Settings > Labels (owner, 1 Dec 2026, "2a"; docs/approved/show-menu.md): how many labels the figure carries, the organ names and the pressures beside the vessel names.
+// Settings > Flow arrows and Settings > Labels (owner, 1 Dec 2026, "2a", then the flow arrows at 3:28 PM;
+// docs/approved/show-menu.md): how many labels the figure carries, the organ names and the pressures beside the vessel names.
 // Set once, so they left the figure's Show menu for Settings. Same owners as before: the label level in the shell's figure, the two switches in the scene's blood store,
 // both written through figure-switch.ts, so a link, a talk and a bug packet read them exactly as before.
 import { UI } from '../strings.generated.ts';
 import { useShell } from '../shell/store.ts';
 import { useBlood } from '../../scene/blood/options.ts';
-import { setFigureSwitch } from '../shell/figure-switch.ts';
+import { setFigureSwitch, flowOf, setFlow, type FlowArrows } from '../shell/figure-switch.ts';
 import { MenuGroup, MenuToggle } from '../shell/Menu.tsx';
 
 export const LABELS_TITLE = 'Labels';
+export const FLOW_TITLE = 'Flow arrows';
+const FLOW_ID: Record<string, FlowArrows> = { Off: 'off', 'Main routes': 'main', 'All vessels': 'all' };
+
+/** Settings > Flow arrows (owner, 1 Dec 2026, 3:28 PM ET: "just keep main routes as default, and move the selection to settings"): Off / Main routes / All vessels. */
+export function FlowGroup() {
+  const at = useBlood((s) => flowOf(s));
+  const rows = UI.menus.flow;
+  const note = rows.map((r) => ('hint' in r ? r.hint : undefined)).find(Boolean);
+  return (
+    <MenuGroup title={FLOW_TITLE}>
+      <div className="seg full menu-seg fig-flow" role="group" aria-label={FLOW_TITLE}>
+        {rows.map((r) => <button key={r.label} type="button" aria-pressed={at === FLOW_ID[r.label]} onClick={() => setFlow(FLOW_ID[r.label]!)}>{r.label}</button>)}
+      </div>
+      {note ? <small className="fs-hint">{note}</small> : null}
+    </MenuGroup>
+  );
+}
 const SWITCH: Record<string, { key: 'labels' | 'chips'; icon: string }> = { 'Organ names': { key: 'labels', icon: 'liver' }, Pressures: { key: 'chips', icon: 'tag' } };
 
 function LabelSwitch({ label, hint }: { label: string; hint?: string }) {

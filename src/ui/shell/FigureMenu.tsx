@@ -9,10 +9,10 @@ import { refitFigure } from './view-actions.ts';
 import { runFeature } from './features.ts';
 import { figureRowsOwner } from './room.ts';
 import { useUi } from '../ui-store.ts';
-import { setFigureSwitch, flowOf, setFlow, type FlowArrows } from './figure-switch.ts';
+import { setFigureSwitch } from './figure-switch.ts';
 
-// One Show menu in every view (owner, 1 Dec 2026, "1B 2a 3a 4a 5a"; docs/approved/show-menu.md): the flow arrows as one three-way choice, the collateral routes in Anatomy and Circuit,
-// the lobule's overlays in Lobule and Sinusoid. The labels (detail, organ names, pressures) are set once in Settings > Labels (settings/LabelsGroup.tsx). The switches keep their owners (figure-switch.ts).
+// One Show menu in every view (owner, 1 Dec 2026, "1B 2a 3a 4a 5a"; docs/approved/show-menu.md): the collateral routes in Anatomy and Circuit,
+// the lobule's overlays in Lobule and Sinusoid. The flow arrows and the labels are set once in Settings (settings/LabelsGroup.tsx). The switches keep their owners (figure-switch.ts).
 const ICON: Record<string, string> = { 'Collateral routes': 'route', 'Zones 1 to 3': 'zones', Lymph: 'lymph', Bile: 'bile', 'Collagen stain (trichrome)': 'zones' };
 const KEY: Record<string, string> = { 'Collateral routes': 'collaterals', 'Zones 1 to 3': 'zones', Lymph: 'lymph', Bile: 'bile', 'Collagen stain (trichrome)': 'trichrome' };
 
@@ -35,35 +35,15 @@ function Switch({ label, hint }: Row) {
   );
 }
 
-const FLOW_ID: Record<string, FlowArrows> = { Off: 'off', 'Main routes': 'main', 'All vessels': 'all' };
-
-function FlowRow() {
-  const at = useBlood((s) => flowOf(s));
-  const rows = UI.menus.blood.filter((r) => r.section === 'Flow arrows');
-  const note = rows.map(hintOf).find(Boolean);
-  return (
-    <div>
-      <div className="sh-title">Flow arrows</div>
-      <div className="sh-seg-row" role="group" aria-label="Flow arrows">
-        {rows.map((r) => <button key={r.label} type="button" aria-pressed={at === FLOW_ID[r.label]} onClick={() => setFlow(FLOW_ID[r.label])}>{r.label}</button>)}
-      </div>
-      {note && <small className="fs-hint">{note}</small>}
-    </div>
-  );
-}
-
-/** The rows of the Show menu for a view: the flow arrows everywhere, then the collateral routes (Anatomy, Circuit) or the lobule's overlays (Lobule, Sinusoid). */
+/** The rows of the Show menu for a view: the collateral routes (Anatomy, Circuit) or the lobule's overlays (Lobule, Sinusoid). The flow arrows are set in Settings (owner, 1 Dec 3:28 PM). */
 export function FigureRows({ lobule }: { lobule: boolean }) {
-  const rows: readonly Row[] = lobule ? UI.menus.lobule : UI.menus.blood.filter((r) => r.section !== 'Flow arrows');
+  const rows: readonly Row[] = lobule ? UI.menus.lobule : UI.menus.blood;
   const title = lobule ? UI.menus.lobule[0].section : 'On the figure';
   return (
-    <>
-      <FlowRow />
-      <div>
-        <div className="sh-title">{title}</div>
-        {rows.map((r) => <Switch key={r.label} label={r.label} hint={hintOf(r)} />)}
-      </div>
-    </>
+    <div>
+      <div className="sh-title">{title}</div>
+      {rows.map((r) => <Switch key={r.label} label={r.label} hint={hintOf(r)} />)}
+    </div>
   );
 }
 
