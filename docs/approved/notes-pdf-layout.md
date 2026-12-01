@@ -3,17 +3,25 @@
 Reference: `notes-pdf-layout.png` (this folder), page 2 of the Collaterals and varices full notes as built. In project files: `reviews/2026-12-01-notes-pdf/RECS.md`
 (rec 1, the top pick, with recs 2 to 6), the mock PDFs `mocks/*-option1-two-columns.pdf` and the side by sides `*-today-vs-option1.png`.
 
-Code: `src/ui/deck/handout.ts` (`blockHTML`, `picturesHTML` and the `@media print` rules), `src/ui/charts/ladder/LaddersCard.tsx` (on paper, no phone strip and no stations line).
-Tests: `tests/notes-print.test.ts` (the print rules) and `tests/notes-charts.test.ts` (every block of every talk: its top, the order, each patient once).
+Code: `src/ui/deck/handout.ts` (`blockHTML`, `picturesHTML`, `paper()` and the sheet rules), `src/ui/deck/notes-pages.ts` (the sheets: `pack`, `paginate`),
+`src/ui/charts/ladder/LaddersCard.tsx` (on paper, no phone strip and no stations line).
+Tests: `tests/notes-print.test.ts` (the print rules), `tests/notes-pages.test.ts` (the filling rule, the sheet against Letter and A4) and `tests/notes-charts.test.ts` (every
+block of every talk: its top, the order, each patient once).
 
 ## His words
 - 1 Dec 9:30 AM ET: "i'm sure those can be better in terms of making them use the space better and not 10000 pages per deck; even the distribution of the figures can be better
   somehow ... need to rethink it to be so much better. have him give us recs"
 - 1 Dec 9:57 AM ET, on the decision card "Which full notes layout should we build?": "Two columns, recs 2 to 6". The option read: "Journal page: 580 to 260 pages, charts at
   today's size, Say under the title, each patient once."
+- 1 Dec 10:34 AM ET, on a8b1a930: "hmmm i don't think it worked 2 columns". Cause: Safari prints CSS columns as one column (WebKit bugs 122214, 156300, 187610). Since then the
+  notes tab lays the two columns out itself, as sheets.
 
 ## Traits (the spec)
 - The full notes print in **two columns** (13 mm margins, 7 mm between them). The paper is the reader's (Letter or A4); the page sets only its margins.
+- **The notes tab lays the columns out itself**, never with CSS columns: it fills two fixed columns on a 182 x 250 mm sheet (inside both Letter and A4) and prints one sheet a
+  page. On screen, Full notes shows the same sheets, so what the tab shows is what prints (scaled to fit on a phone). A saved file, which runs no script, falls back to CSS
+  columns.
+- A paragraph of background breaks between sentences at a column foot; the rest starts the next column.
 - **A chart fills its column**, at the width it always printed (82 mm is a column). No chart is shrunk and nothing stands empty beside one.
 - The cover is a band across both columns at the top of page 1. Slide 1 starts under it.
 - Each block: a small line with the kicker and the minute ("Varices · 2 min"); the title in the serif with the **slide number in the title line**, in the soft ink ("3 Esophageal
@@ -37,8 +45,9 @@ Tests: `tests/notes-print.test.ts` (the print rules) and `tests/notes-charts.tes
   and the quick check on a page of its own.
 
 ## Differences from the mock
-- None in what prints: the built page renders the same as the mock on all 42 talks. In the mock the strip and the stations line were taken out of the page afterwards; in the
-  build the ladder card does not draw them on paper.
+- a8b1a930 rendered the same as the mock on all 42 talks in WeasyPrint, but Safari printed it as one column. The sheets print the mock's columns, type and order; a column
+  breaks a paragraph between sentences, not between lines, so a talk can take one page more than the mock (Collaterals 7 against 6).
+- In the mock the strip and the stations line were taken out of the page afterwards; in the build the ladder card does not draw them on paper.
 
 ## Not built
 - The Background trim (print notes 3A; this review's rec 7, question 4): his call, not yet answered.
