@@ -2,12 +2,21 @@
    a choice you set is on the card's back (Flip.tsx). The card's frame and size are widgets.css's; nothing here changes a card's box. */
 .wg-actline { display: flex; align-items: center; gap: 10px; min-height: var(--hit, 36px); margin-top: 8px; }
 .wg-actw { flex: 1; min-width: 0; font: 500 var(--s-cap, 12px)/1.3 var(--font-ui); color: var(--text-3); }
-.wg-actb { flex: none; display: inline-grid; min-height: var(--hit, 36px); }
+/* The foot action is a word, not a button (rec 78, owner-approved 1 Dec): the accent word at the end of the foot line, the same weight and colour as Pin, Remove, Edit and Done (.wg-act), the tap
+   size of a row. No fill, no ring, no shadow. One rule for Measure, Place a TIPS, Band (a widget card and a slide's scope card) and Drain; Tests' own panes keep their buttons. */
+.wg-actb, .wg-card .btn.endo-band, .pz-tool[data-kind="scope"] .btn.endo-band, .wg-card .ab-drain {
+  appearance: none; flex: none; display: inline-grid; align-items: center; min-width: 0; height: auto; min-height: var(--hit, 36px); margin: 0 -6px 0 0; padding: 0 6px;
+  border: 0; border-radius: 8px; background: none; box-shadow: none; font: 600 var(--t-lab) var(--ui); color: var(--accent); cursor: pointer; touch-action: manipulation;
+  transition: color var(--d-flip) var(--ease-move);
+}
+.wg-actb::before, .wg-actb::after, .wg-card .btn.endo-band::before, .wg-card .btn.endo-band::after, .pz-tool[data-kind="scope"] .btn.endo-band::before, .pz-tool[data-kind="scope"] .btn.endo-band::after { content: none; }
+.wg-actb:active:not(:disabled), .wg-card .btn.endo-band:active:not(:disabled), .pz-tool[data-kind="scope"] .btn.endo-band:active:not(:disabled), .wg-card .ab-drain:active:not(:disabled) { scale: 1; color: var(--accent-ink); }
+@media (hover: hover) { .wg-actb:hover:not(:disabled), .wg-card .btn.endo-band:hover:not(:disabled), .pz-tool[data-kind="scope"] .btn.endo-band:hover:not(:disabled), .wg-card .ab-drain:hover:not(:disabled) { color: var(--accent-ink); filter: none; } }
+.wg-actb:disabled, .wg-card .btn.endo-band:disabled, .pz-tool[data-kind="scope"] .btn.endo-band:disabled, .wg-card .ab-drain:disabled { color: var(--text-3); opacity: 1; cursor: default; }
 .wg-actb > span { grid-area: 1 / 1; text-align: center; }
 .wg-actb > span[aria-hidden] { visibility: hidden; }
 /* Endoscopy's foot line: the position, then Band at its end */
 .wg-card .pz-tool[data-kind="scope"] .endo-ffoot { justify-content: space-between; gap: 10px; height: auto; min-height: var(--hit, 36px); }
-.wg-card .endo-ffoot .endo-band { flex: none; min-height: var(--hit, 36px); }
 
 /* Watch a procedure (card-controls.md B1): the top's one room, then the procedures as ruled rows. The idle words and the playing rail are stacked in the room and fade between them; the room
    is sized by the longest line it can say (laid under the live one, unseen), so the card never grows. */
@@ -48,6 +57,7 @@
 .wg-sover .ir-curves, .wg-sover [data-sub-view] { flex: 1; min-height: 0; }
 .wg-snone { grid-area: 1 / 1; align-self: center; justify-self: center; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 30ch; text-align: center;
   opacity: 0; pointer-events: none; transition: opacity var(--d-small) var(--ease); }
+.wg-snone .wg-actb { margin: 0; }
 .wg-snone > p { margin: 0; font: 500 var(--s-lab, 13.5px)/1.45 var(--font-ui); color: var(--text-2); }
 .wg-snone[data-on] { opacity: 1; pointer-events: auto; }
 .wg-sfoot { margin: 0; font: 500 var(--s-cap, 12px)/1.3 var(--font-ui); color: var(--text-3); }

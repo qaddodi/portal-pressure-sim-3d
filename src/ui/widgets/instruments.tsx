@@ -85,7 +85,7 @@ export function HvpgPicture({ fp }: { fp: Fp }): ReactNode {
       <div className="wg-actline">
         <span className="wg-actw">Catheter from the neck to the right hepatic vein.</span>
         {/* (the button keeps the width of its longest word, so the line never moves: a card never changes size) */}
-        <button type="button" className="btn primary sm wg-actb" disabled={off} onClick={startHvpg}>
+        <button type="button" className="wg-actb" disabled={off} onClick={startHvpg}>
           <span>{running ? 'Measuring' : R.result ? 'Measure again' : 'Measure'}</span><span aria-hidden="true">Measure again</span>
         </button>
       </div>
