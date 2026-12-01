@@ -364,10 +364,9 @@ def chrome(S, patient, view, lens='Pressure', layers=False, ring=()):
           f'<path d="M{w0 - 14},38 l6,6 l6,-6" fill="none" stroke="{INK2}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
     S.box('name', 22, 21, w0 - 8, 40, 'right')
     x = 690
-    if layers:
-        S.add(text(x - 76, 48, 'Layers', 16, 500, INK2)); S.box('layers', x - 82, 28, 62, 28, 'below')
-    S.add(text(x, 48, 'Blood', 16, 500, INK2), text(x + 64, 48, lens, 16, 600, INK))
-    S.box('blood', x - 6, 28, 56, 28, 'below')
+    # (one Show menu in every view since 1 Dec 2026: in the lobule it holds the lobule's layers)
+    S.add(text(x, 48, 'Show', 16, 500, INK2), text(x + 64, 48, lens, 16, 600, INK))
+    S.box('layers' if layers else 'blood', x - 6, 28, 56, 28, 'below')
     lx = x + 64 + tw(lens, 16, 600) + 10
     S.add('<defs><linearGradient id="rg">' + ''.join(f'<stop offset="{p / 30:.3f}" stop-color="{c}"/>' for c, p in RAMP) + '</linearGradient></defs>', rect(lx, 35, 70, 10, 5, 'url(#rg)'))
     S.box('lens', x + 58, 26, lx + 76 - (x + 58), 32, 'below')
@@ -407,7 +406,7 @@ def phone_chrome(S, patient, view='Circuit', tab=None):
         if on: S.add(rect(67 + i * 76, 721, 74, 24, 7, PAPER, RULE, 1))
         S.add(text(104 + i * 76, 738, v, 12.5, 600 if on else 500, INK if on else INK2, 'middle'))
     S.box('views', 64, 718, 310, 30, 'above')
-    for i, t in enumerate(['Treat', 'Tests', 'Cards', 'Search', 'Layers', 'Settings']):
+    for i, t in enumerate(['Treat', 'Tests', 'Cards', 'Search', 'Figure', 'Settings']):
         cx = 33 + i * 64.8
         S.add(text(cx, 790, t, 12, 600 if t == tab else 500, INK if t == tab else INK2, 'middle'))
         S.box('tab-' + t.lower(), cx - tw(t, 12) / 2 - 6, 774, tw(t, 12) + 12, 24, 'below')
@@ -436,7 +435,7 @@ def mac(kind, d):
         return S.svg([(1, 'lens'), (2, 'lens-row')])
     if kind == 'lobule':
         chrome(S, 'Compensated cirrhosis', 'Lobule', layers=True); lobule(S, 420, 470, 250, True)
-        popover(S, 820, 76, 300, 'Show on the lobule', [('Zones', 'Zones 1 to 3, portal to central vein'), ('Lymph', 'Where lymph forms and drains'), ('Bile', 'Where bile forms and drains'), ('Trichrome stain', 'Collagen blue, young pale and old deep')], 'Zones', 'zones')
+        popover(S, 820, 76, 300, 'On the lobule', [('Zones 1 to 3', 'Portal tract to central vein'), ('Lymph', 'Where lymph forms and drains'), ('Bile', 'Where bile forms and drains'), ('Collagen stain (trichrome)', 'Collagen blue, young pale and old deep')], 'Zones 1 to 3', 'zones')
         return S.svg([(1, 'layers'), (2, 'zones'), (3, 'fig-triad')])
     if kind == 'tests':
         chrome(S, 'Clinically significant PH', 'Circuit'); circuit(S, 70, 250, 1.12, csph)
@@ -536,9 +535,9 @@ def phone(kind, d):
         popover(S, 60, 104, 316, 'Color the vessels by', d['lensGrid'][:7], 'Pressure drop', 'lens-row')
         return S.svg([(1, 'lens'), (2, 'lens-row')], 20)
     if kind == 'lobule':
-        phone_chrome(S, 'Compensated cirrhosis', 'Lobule', 'Layers'); lobule(S, 195, 280, 140, True)
-        popover(S, 40, 460, 330, 'Show on the lobule', [('Zones', 'Zones 1 to 3, portal to central vein'), ('Lymph', 'Where lymph forms and drains'), ('Trichrome stain', 'Collagen blue')], 'Zones', 'zones')
-        return S.svg([(1, 'tab-layers'), (2, 'zones')], 20)
+        phone_chrome(S, 'Compensated cirrhosis', 'Lobule', 'Figure'); lobule(S, 195, 280, 140, True)
+        popover(S, 40, 460, 330, 'On the lobule', [('Zones 1 to 3', 'Portal tract to central vein'), ('Lymph', 'Where lymph forms and drains'), ('Collagen stain (trichrome)', 'Collagen blue')], 'Zones 1 to 3', 'zones')
+        return S.svg([(1, 'tab-figure'), (2, 'zones')], 20)
     if kind in ('tests', 'ir'):
         phone_chrome(S, 'Clinically significant PH', tab='Tests'); circuit(S, 6, 140, .45, csph)
         y = sheet(480)

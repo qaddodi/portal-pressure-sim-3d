@@ -37,11 +37,11 @@
           "do": [
             "Open the link in Safari, Chrome, Edge or Firefox. Nothing installs. On iPhone or iPad, tap Share, then Add to Home Screen, and open the app from its icon for the full screen.",
             "Top left is the patient’s name, **Healthy** at first. It opens the menu: **Present**, **Patients** and **Histories**.",
-            "Beside it, over the figure: **Blood** (the moving blood and the labels) and the lens name with its color bar, **Pressure** at first.",
+            "Beside it, over the figure: **Show** (the flow arrows and what the figure draws) and the lens name with its color bar, **Pressure** at first.",
             "Top right: **Treat**, **Tests**, **Cards** and **History**, then the gear for **Settings** and **Search**.",
             "At the foot: the play bar on the left, and the view switch: **Circuit**, **Anatomy**, **Lobule** and **Sinusoid**."
           ],
-          "phoneNote": "On iPhone and on an upright iPad, the patient and the color key stay at the top, and the rest moves to the bar along the bottom: **Treat**, **Tests**, **Cards**, **Search**, **Layers** and **Settings**. A second tap on a tab closes it.",
+          "phoneNote": "On iPhone and on an upright iPad, the patient and the color key stay at the top, and the rest moves to the bar along the bottom: **Treat**, **Tests**, **Cards**, **Search**, **Figure** and **Settings**. A second tap on a tab closes it.",
           "teach": "There is one model under every control. A number on a label, a tile, a chart and a slide is the same number, read from the same patient.",
           "next": "Press **Search** (⌘K or Ctrl K on a Mac) and type “tips 8”. Search reaches every vessel, patient, treatment and talk by name."
         },
@@ -55,7 +55,7 @@
           "do": [
             "With **Healthy** loaded, open **Tests**, then **Readouts**. Each reading is a tile, with its rating in words.",
             "Read the **Portal pressure**, the **HVPG** and the **PPG**.",
-            "Open the **Blood** menu and turn on **Pressure values**. Each vessel’s name on the figure now carries its pressure; find the right atrium.",
+            "Open **Settings**, and under **Labels** turn on **Pressures**. Each vessel’s name on the figure now carries its pressure; find the right atrium.",
             "Open the menu, choose **Patients**, and under Sinusoidal choose **Clinically significant PH**. Read the same four numbers again."
           ],
           "see": {
@@ -89,7 +89,7 @@
             "unit": "mmHg"
           },
           "teach": "Portal hypertension is defined by a gradient, not by the portal pressure alone. The HVPG tile reads Normal at {healthy.hvpg} and CSPH at {csph.hvpg}: past the 10 mmHg line, where Baveno VIII calls portal hypertension clinically significant.",
-          "next": "Switch the view to **Circuit** with **Pressure values** on. The ladder from portal vein to right atrium reads left to right, and the biggest step is across the liver."
+          "next": "Switch the view to **Circuit** with **Pressures** on. The ladder from portal vein to right atrium reads left to right, and the biggest step is across the liver."
         },
         {
           "id": "views",
@@ -121,14 +121,14 @@
           "lead": "A lens colors every vessel by one quantity. Pick it by what you want to know.",
           "draw": "lens",
           "do": [
-            "Press the lens name beside **Blood** on the top bar. It reads **Pressure** at first.",
+            "Press the lens name beside **Show** on the top bar. It reads **Pressure** at first.",
             "Choose a lens. The figure fades to it, and the key at the foot of the card beside the figure says what the colors mean.",
             "On a Mac, press L to go through the lenses in turn, Shift L to go back."
           ],
           "table": "lenses",
           "teach": "Pressure and pressure drop answer different questions. A patient with PVT and one with cirrhosis can share a portal pressure; the drop shows the first loses it before the liver and the second across the sinusoids. That is the HVPG’s blind spot, drawn.",
           "next": "Load **Acute portal vein thrombosis**, then **Compensated cirrhosis**, on **Pressure drop**. Then load **Cirrhosis with reversed portal flow** on **Flow direction**.",
-          "extra": "The **Blood** menu holds the rest: **Chevrons** point the way blood moves, orange where it is reversed; **Potential collaterals** shows the dotted routes that open with pressure; **Labels** shows **Key**, **All** or **None**."
+          "extra": "The **Show** menu holds the rest: **Flow arrows** point the way blood moves (**Off**, **Main routes** or **All vessels**), orange where it is reversed; **Collateral routes** shows the dotted routes that open with pressure. **Settings** sets the **Labels**: **Key**, **All** or **None**."
         },
         {
           "id": "lobule",
@@ -138,8 +138,8 @@
           "lead": "Presinusoidal, sinusoidal and postsinusoidal resistance, at the scale where each one sits.",
           "draw": "lobule",
           "do": [
-            "Press **Lobule**. The **Layers** button appears beside **Blood**.",
-            "In **Layers**, turn on **Zones**: zones 1 to 3, from portal tract to central vein. Then **Lymph**, **Bile** and **Trichrome stain**.",
+            "Press **Lobule**. The **Show** menu now holds the lobule’s own layers.",
+            "In **Show**, turn on **Zones 1 to 3**, from portal tract to central vein. Then **Lymph**, **Bile** and **Collagen stain (trichrome)**.",
             "Tap a portal triad, a sinusoid and the central vein. Each opens a card that says what it is and what the patient is doing to it."
           ],
           "seeText": "On **Compensated cirrhosis** with the trichrome on, collagen stains blue, young collagen pale and old deep, and the sinusoid’s card names capillarization: the fenestrae close and collagen fills the space of Disse.",

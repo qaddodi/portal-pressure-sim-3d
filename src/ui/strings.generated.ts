@@ -10,16 +10,10 @@ export const UI = {
    "text": "Healthy"
   },
   {
-   "id": "btnLobuleLayers",
-   "label": "Layers",
-   "title": "Layers: what to show on the lobule",
-   "text": "Layers"
-  },
-  {
    "id": "btnBlood",
-   "label": "Blood",
-   "title": "Moving blood: chevrons",
-   "text": "Blood"
+   "label": "Show",
+   "title": "Show: flow arrows and what the figure draws",
+   "text": "Show"
   },
   {
    "id": "btnLayers",
@@ -486,84 +480,91 @@ export const UI = {
  "menus": {
   "blood": [
    {
-    "menu": "Blood",
-    "section": "Moving blood",
-    "label": "Chevrons",
-    "hint": "Flow arrows, orange where reversed"
+    "menu": "Show",
+    "section": "Flow arrows",
+    "label": "Off"
    },
    {
-    "menu": "Blood",
-    "section": "Moving blood",
-    "label": "Key chevrons only",
-    "hint": "Just the main routes, not every vessel"
+    "menu": "Show",
+    "section": "Flow arrows",
+    "label": "Main routes"
    },
    {
-    "menu": "Blood",
-    "section": "Show on the figure",
-    "label": "Pressure values",
-    "hint": "The number beside each vessel’s name"
+    "menu": "Show",
+    "section": "Flow arrows",
+    "label": "All vessels",
+    "hint": "Orange where the flow is reversed"
    },
    {
-    "menu": "Blood",
-    "section": "Show on the figure",
-    "label": "Potential collaterals",
-    "hint": "Dotted routes that open with pressure"
-   },
-   {
-    "menu": "Blood",
-    "section": "Show on the figure",
-    "label": "Organ names",
-    "hint": "The caption on each organ"
-   },
-   {
-    "menu": "Blood",
-    "section": "Labels",
-    "label": "Key"
-   },
-   {
-    "menu": "Blood",
-    "section": "Labels",
-    "label": "All"
-   },
-   {
-    "menu": "Blood",
-    "section": "Labels",
-    "label": "None"
+    "menu": "Show",
+    "section": "On the figure",
+    "label": "Collateral routes",
+    "hint": "Dotted, closed until pressure opens them"
    }
   ],
   "lobule": [
    {
-    "menu": "Layers",
-    "section": "Show on the lobule",
-    "label": "Zones",
-    "hint": "Zones 1 to 3, portal to central vein"
+    "menu": "Show",
+    "section": "On the lobule",
+    "label": "Zones 1 to 3",
+    "hint": "Portal tract to central vein"
    },
    {
-    "menu": "Layers",
-    "section": "Show on the lobule",
+    "menu": "Show",
+    "section": "On the lobule",
     "label": "Lymph",
     "hint": "Where lymph forms and drains"
    },
    {
-    "menu": "Layers",
-    "section": "Show on the lobule",
+    "menu": "Show",
+    "section": "On the lobule",
     "label": "Bile",
     "hint": "Where bile forms and drains"
    },
    {
-    "menu": "Layers",
-    "section": "Show on the lobule",
-    "label": "Trichrome stain",
+    "menu": "Show",
+    "section": "On the lobule",
+    "label": "Collagen stain (trichrome)",
     "hint": "Collagen blue, young pale and old deep"
+   }
+  ],
+  "labels": [
+   {
+    "menu": "Settings",
+    "section": "Labels",
+    "label": "Key",
+    "hint": "Main vessels and organs only"
+   },
+   {
+    "menu": "Settings",
+    "section": "Labels",
+    "label": "All"
+   },
+   {
+    "menu": "Settings",
+    "section": "Labels",
+    "label": "None"
+   },
+   {
+    "menu": "Settings",
+    "section": "Labels",
+    "label": "Organ names",
+    "hint": "The caption on each organ"
+   },
+   {
+    "menu": "Settings",
+    "section": "Labels",
+    "label": "Pressures",
+    "hint": "The number beside each vessel’s name"
    }
   ],
   "layersPhone": [
    {
-    "menu": "Layers (phone)",
+    "menu": "Figure (phone)",
     "label": "Fit to screen"
    },
    {
-    "menu": "Layers (phone)",
+    "menu": "Figure (phone)",
     "label": "Turn upright"
    }
   ],
@@ -624,7 +625,7 @@ export const UI = {
    },
    {
     "id": "layers",
-    "label": "Layers"
+    "label": "Figure"
    },
    {
     "id": "settings",
@@ -657,9 +658,8 @@ export const UI = {
    "view pills: Sinusoid shows only while the lobule is open, and keeps the full view pill",
    "view pills: Anatomy and Circuit turn the figure between the two views",
    "zoom: Zoom in is off inside the sinusoid view",
-   "Layers button shows only in the lobule view",
-   "Blood button dims when the moving blood is off",
-   "phone bottom bar: Treat, Tests, Search, Layers, Settings; a second tap on a tab closes it",
+   "one Show menu in every view: flow arrows, then collateral routes or the lobule's overlays",
+   "phone bottom bar: Treat, Tests, Search, Figure, Settings; a second tap on a tab closes it",
    "colour legend and lens name show on the top bar and open the lens menu",
    "play button: press and hold opens the speed menu",
    "Esc closes one thing at a time"

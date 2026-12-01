@@ -12,7 +12,7 @@ const claim = (id: string, wired: boolean) => { out.push({ id, wired }); };
 const yes = new Set<string>();   // helper sets read as "these are wired"
 
 // ── top bar, view pills, zoom group ──
-const TOP_WIRED = new Set(['btnMenu', 'btnBlood', 'btnLayers', 'legend', 'btnSettings', 'btnPalette', 'btnHistory', 'btnTreat', 'tabInstruments', 'btnLobuleLayers']);   // (Treat and Tests: registered by ui/action/boot.ts and ui/tests/TestsLayer.tsx; Layers: the lobule's switches reach the scene)
+const TOP_WIRED = new Set(['btnMenu', 'btnBlood', 'btnLayers', 'legend', 'btnSettings', 'btnPalette', 'btnHistory', 'btnTreat', 'tabInstruments']);   // (Treat and Tests: registered by ui/action/boot.ts and ui/tests/TestsLayer.tsx; Layers: the lobule's switches reach the scene)
 for (const t of UI.topbar) claim(`topbar:${t.id}`, TOP_WIRED.has(t.id));
 for (const v of UI.views) claim(`view:${v.id}`, true);   // (the Circuit pill: B7)
 for (const z of UI.zoomGroup) claim(`zoom:${z.id}`, true);   // (Turn upright: B7)
@@ -55,10 +55,11 @@ claim('platform:installable PWA', false);
 claim('platform:works offline', false);
 
 // ── figure menus: Blood, Layers, Lens, the phone's Layers page ──
-const BLOOD_WIRED = new Set(['Chevrons', 'Key chevrons only', 'Potential collaterals', 'Organ names']);
-for (const r of UI.menus.blood) claim(`menu:Blood/${r.label}`, BLOOD_WIRED.has(r.label));
-for (const r of UI.menus.lobule) claim(`menu:Layers/${r.label}`, r.label !== 'Bile');
-for (const r of UI.menus.layersPhone) claim(`menu:Layers (phone)/${r.label}`, r.label === 'Fit to screen' || r.label === 'Turn upright');
+// (one Show menu since 1 Dec 2026, docs/approved/show-menu.md; the labels moved to Settings > Labels)
+for (const r of UI.menus.blood) claim(`menu:Show/${r.label}`, true);
+for (const r of UI.menus.lobule) claim(`menu:Show/${r.label}`, r.label !== 'Bile');
+for (const r of UI.menus.labels) claim(`settings:Labels/${r.label}`, true);
+for (const r of UI.menus.layersPhone) claim(`menu:Figure (phone)/${r.label}`, r.label === 'Fit to screen' || r.label === 'Turn upright');
 for (const l of UI.lenses) claim(`menu:Lens/${l.name}`, true);
 
 // ── phone bottom bar and the main menu's tabs ──

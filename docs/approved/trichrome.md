@@ -36,6 +36,7 @@ rendered by `trichrome-lens-mocks-v3/source/render.mts` (option D, over 0). The 
 
 ## Builder's calls (his words not given; undo-able)
 - The switch is a row in the Layers menu: "Trichrome stain" (off by default, saved with the other layers). The phone's Layers sheet shows the same row.
+  Renamed 1 Dec 2026 (his "4a", docs/approved/show-menu.md): the row is "Collagen stain (trichrome)" in the one Show menu, and the phone's Figure sheet.
 - The light look is the dark one without the -0.07 lightness shift: the same hexes as they are (the mock only showed dark).
 - It eases in over 0.6 s (the cells glide, the collagen's colour mixes, the tissue plate crossfades); nothing pops.
 

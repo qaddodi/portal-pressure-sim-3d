@@ -19,8 +19,9 @@ export const CM_WORDS = {
   open: 'Open card', openHint: 'click', narrow: 'Narrow', clot: 'Clot', cirrhosis: 'Cirrhosis', fibrosis: 'Fibrosis', shunt: 'Add shunt from here',
   doppler: 'Doppler', hvpg: 'HVPG', fibroscan: 'FibroScan', spleenStiff: 'Spleen stiffness', endoscope: 'Endoscopy', ir: 'Test in IR',
   lobule: 'Open the lobule', sinusoid: 'Open the sinusoid', upToLobule: 'Back to the lobule', upToAnatomy: 'Back to the anatomy', reset: 'Reset the view', on: 'on',
-  layers: 'Zones, Lymph, Bile, Trichrome', blood: 'Chevrons, Pressure values, Collaterals, Organ names',
-  measure: 'Measure', disease: 'Disease', treat: 'Treat', go: 'Go', layersHead: 'Layers', figureView: 'Figure view',
+  // (the row opens the one Show menu, owner 1 Dec "5a": its head is Figure; the words say what the Show menu holds in this view)
+  layers: 'Flow arrows, Zones, Lymph, Bile, Stain', blood: 'Flow arrows, Collateral routes',
+  measure: 'Measure', disease: 'Disease', treat: 'Treat', go: 'Go', layersHead: 'Figure', figureView: 'Figure view',
   goTo: (place: string) => `Go to ${place.charAt(0).toLowerCase()}${place.slice(1)}`,
   views: { anatomic: 'Anatomy', circuit: 'Circuit', lobule: 'Lobule', sinusoid: 'Sinusoid' } as Record<string, string>,
 } as const;
@@ -48,8 +49,8 @@ export interface CmInput {
   /** the vessel's id, for a vessel */ edge?: string;
   /** the organ's id, for an organ */ organ?: string;
   /** a finger made it: "click" means nothing there */ touch?: boolean;
-  /** a talk is up: no Layers row (the talk sets its own layers) */ talk?: boolean;
-  /** the top-bar menu the empty figure's Layers row opens has words of its own */ lobuleLayers?: boolean;
+  /** a talk is up: no Figure row (the talk sets its own layers) */ talk?: boolean;
+  /** the lobule's Show rows (zones, lymph, bile, stain) in place of the collateral routes */ lobuleLayers?: boolean;
 }
 
 /** The groups of the menu, in order (owner, 1 Dec "all yes": look before you touch): Open card with no heading; then Measure, Disease, Treat, Go. Empty groups are left out.

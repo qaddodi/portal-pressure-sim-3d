@@ -140,7 +140,6 @@ export function TopBar() {
   const sheet = useShell((s) => s.sheet);
   const view = useShell((s) => s.view);
   const patientId = useShell((s) => s.patientId);
-  const lobule = view === 'lobule' || view === 'sinusoid';
   useParamsTick((s) => s.tick);   // (the name follows the settings: a disease put on the case renames it)
   const patient = isCustomCase(patientId, currentParams()) ? 'Custom' : (UI.presets.find((p) => p.id === patientId)?.label ?? yoursName(patientId)) || historyName(patientId);
   const menu = tb('btnMenu');
@@ -165,8 +164,7 @@ export function TopBar() {
         <div className="sb-left" />
         <div className="sb-right has-face">
           <span className="tb-face" aria-hidden="true" />
-          <FigureMenu kind="layers" hidden={!lobule} />
-          <FigureMenu kind="blood" />
+          <FigureMenu />
           <LensButton />
         </div>
       </div>
