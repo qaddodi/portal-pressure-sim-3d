@@ -1,4 +1,3 @@
-import { chartH } from './layout/card-size.ts';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { mark } from '../clock/blocks.ts';
 import './styles/index.css';   // the app's base stylesheets (src/ui/styles, begun as the 2D app's); the shell imports the same file, loaded once
@@ -6,8 +5,8 @@ import './deck-ui.css';
 import { useEngine } from '../engine/index.ts';
 import { useUi } from './ui-store.ts';
 import { stopsOf } from './deck/presenter-machine.ts';
-import { typeFor } from './layout/device.ts';
-import { layoutOf, isSideways, cardPad, radius } from './layout/rules2d.ts';
+import { layoutOf, isSideways } from './layout/rules2d.ts';
+import { slideClasses, slideVars } from './layout/slide-scale.ts';
 import { CardLayer } from './cards/CardLayer.tsx';
 import { CardBoundary } from './cards/CardBoundary.tsx';
 import { PresenterBar } from './deck/PresenterBar.tsx';
@@ -98,18 +97,9 @@ export function DeckUi() {
   useEffect(() => { mark('deck-ui:effects'); }, []);
 
   const layout = layoutOf(vp.w, vp.h), sideways = isSideways(vp.w, vp.h);
-  const t = typeFor(vp.w, vp.h);
-  // the 2D app's card padding (--pz-cp; a stacked card's words 13 px in from its 8 px margin) and corner radius (--pz-r)
-  const pad = cardPad(vp.w, vp.h);
-  const vars = {
-    '--fs-deck': `${t.deckTitle}px`, '--lh-deck': t.deckTitleLead, '--fs-title': `${t.slideTitle}px`, '--fs-title-trim': `${t.slideTitleTrim}px`, '--lh-title': t.slideTitleLead,
-    '--fs-body': `${t.body}px`, '--lh-body': t.bodyLead, '--fs-data': `${t.data}px`, '--fs-kicker': `${t.kicker}px`, '--fs-big': `${t.bigNumber}px`,
-    '--pz-tk-trim': t.slideTitle ? t.slideTitleTrim / t.slideTitle : 1, '--pz-chart-px': `${chartH(vp.w, vp.h)}px`, '--pad-x': `${pad.x}px`, '--pad-y': `${pad.y}px`, '--r': `${Math.round(radius(vp.w, vp.h, layout))}px`,
-  } as CSSProperties;
-  // the 2D app's own root classes: `pz` is its card layer, `stack` a phone or an upright iPad, `tab` the iPad, `short` a wide screen under 860 px, `pz-card` every screen with floating cards,
-  // `pz-wide` the same with the data card stacked under the words. The lifted 2D stylesheet (src/ui/styles) keys its type, colour and glass on these.
-  const stacked = layout === 'stack' || layout === 'tab';
-  const cls = ['deck-ui', 'pz', stacked && 'stack', layout === 'tab' && 'tab', layout === 'short' && 'short', !stacked && 'pz-card pz-wide'].filter(Boolean).join(' ');
+  // (the card layer's root classes and type variables: layout/slide-scale.ts, the one place a widget card reads them too)
+  const vars = slideVars(vp.w, vp.h);
+  const cls = `deck-ui ${slideClasses(vp.w, vp.h)}`;
   return (
     <div ref={root} className={cls} tabIndex={-1} data-device={device} data-layout={layout} data-sideways={sideways || undefined} style={{ position: 'fixed', zIndex: 'var(--z-cards)' as unknown as number, ...vars }}>
       <div ref={probe} aria-hidden="true" style={{ position: 'absolute', visibility: 'hidden', pointerEvents: 'none', paddingTop: 'var(--safe-t)', paddingRight: 'var(--safe-r)', paddingBottom: 'var(--safe-b)', paddingLeft: 'var(--safe-l)' }} />

@@ -10,7 +10,6 @@ import { LobuleCard } from '../charts/lobule/LobuleCard.tsx';
 import { StiffCard } from '../charts/stiff/StiffCard.tsx';
 import { AbdomenPane } from '../tests/abdomen/AbdomenPane.tsx';
 import { LumenCard } from '../charts/lumen/LumenCard.tsx';
-import { WallsCard } from '../charts/walls/WallsCard.tsx';
 import { PathCard } from '../charts/path/PathCard.tsx';
 import { VitalsCard } from '../charts/vitals/VitalsCard.tsx';
 import { FluidCard } from '../charts/fluid/FluidCard.tsx';
@@ -29,15 +28,14 @@ function Fluid() {
 
 const INSTRUMENTS: readonly string[] = ['overtime', 'readouts', 'doppler', 'fibroscan', 'endoscopy', 'trials'] satisfies InstrumentId[];
 const isInstrument = (id: CardId): id is InstrumentId => INSTRUMENTS.includes(id);
-type Still = 'walls' | 'vitals' | 'abdomen' | 'fluid' | InstrumentId;
-const isStill = (id: CardId): id is Still => id === 'walls' || id === 'vitals' || id === 'abdomen' || id === 'fluid' || isInstrument(id);
+type Still = 'vitals' | 'abdomen' | 'fluid' | InstrumentId;
+const isStill = (id: CardId): id is Still => id === 'vitals' || id === 'abdomen' || id === 'fluid' || isInstrument(id);
 
 /** The cards that do not read the fingerprint (their own engine reads, or none). */
 function still(id: Still, square: number): ReactNode {
   if (isInstrument(id)) return <InstrumentPicture id={id} square={square} />;
   switch (id) {
     case 'abdomen': return <AbdomenPane square={square} />;
-    case 'walls': return <WallsCard />;
     case 'vitals': return <VitalsCard tool={NO_TOOL} />;
     case 'fluid': return <Fluid />;
   }
@@ -53,10 +51,15 @@ export function CardPicture({ id, square }: { id: CardId; square: number }): Rea
     case 'profile': return <ProfileCard fp={chart} healthy={healthy} height={0} />;
     case 'ladder': return <LadderStrip fp={chart} healthy={healthy} id="widget" />;
     case 'flows': return <FlowsCard of="portal" input={flowsInputOf(chart)} healthy={flowsInputOf(healthy)} />;
+    case 'inflow': return <FlowsCard of="inflow" input={flowsInputOf(chart)} healthy={flowsInputOf(healthy)} />;
     case 'lobule': return <LobuleCard p={{ pv: num(f.pv), sin: num(f.sin), cv: num(f.cv) }} />;
     case 'stiffness': return <StiffCard lsm={num(f.lsm)} plt={num(f.plt)} note />;
+    case 'spleen': return <StiffCard lsm={num(f.ssm)} organ="spleen" note />;
     case 'lumen': return <LumenCard params={isParams(patient.params) ? patient.params : null} vessel="PV_TRUNK" />;
     case 'path': return <PathCard of="first-visit" patient={{ lsm: num(f.lsm), plt: num(f.plt), bmi: false, ant: false }} fp={f} />;
+    // (the two carvedilol paths read the live patient themselves: stiffness for stopping it, blood pressure for holding it; path-algos patientFor)
+    case 'stopcarv': return <PathCard of="stopcarv" fp={f} />;
+    case 'holdcarv': return <PathCard of="holdcarv" fp={f} />;
     case 'hvpg': return <HvpgPicture fp={f} />;
     case 'zones': return <ZonesPicture fp={f} />;
   }

@@ -24,8 +24,10 @@ test('the pill is 2D markup (.pz-bar .pzb-pill / .phone, .ib, .pzb-n > .pzb-nt) 
 });
 
 test('the deck UI is the 2D root (.pz, stack, tab, short, pz-card) and loads the lifted stylesheet before its own', () => {
-  const t = src('src/ui/DeckUi.tsx');
-  assert.ok(t.includes("'pz'") && t.includes("'stack'") && t.includes("'tab'") && t.includes("'short'") && t.includes('pz-card'), 'root classes');
+  const t = src('src/ui/DeckUi.tsx'), k = src('src/ui/layout/slide-scale.ts');
+  // (the root classes are layout/slide-scale.ts's, the one place the card layer and the widget cards read them)
+  assert.match(t, /`deck-ui \$\{slideClasses\(vp\.w, vp\.h\)\}`/);
+  assert.ok(k.includes("'pz'") && k.includes("'stack'") && k.includes("'tab'") && k.includes("'short'") && k.includes('pz-card'), 'root classes');
   assert.ok(t.indexOf("./styles/index.css") > -1 && t.indexOf("./styles/index.css") < t.indexOf("./deck-ui.css"), 'the base styles are imported before deck-ui.css');
 });
 

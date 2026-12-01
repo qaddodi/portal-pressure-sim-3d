@@ -28,7 +28,9 @@ test('no 3D rule sizes an instrument\'s box by the card\'s width or adds the Dop
   for (const box of ['dop-box', 'fibroscan-box', 'vitals-box', 'hvpg-box', 'pt-box']) assert.match(plan, new RegExp(`\\.${box}[ ,]`), box);
   assert.match(plan, /--pz-chart-h: var\(--pz-chart-px\)/, 'the stacked talk, shift and flow-time pictures');
   assert.match(plan, /\.pze-plot\.pze-incard/, 'the plane');
-  assert.match(readFileSync('src/ui/DeckUi.tsx', 'utf8'), /'--pz-chart-px': `\$\{chartH\(vp\.w, vp\.h\)\}px`/);
+  // (the card layer's variables are layout/slide-scale.ts's, the one place DeckUi and the widget cards read them)
+  assert.match(readFileSync('src/ui/layout/slide-scale.ts', 'utf8'), /'--pz-chart-px': `\$\{chartH\(w, h\)\}px`/);
+  assert.match(readFileSync('src/ui/DeckUi.tsx', 'utf8'), /const vars = slideVars\(vp\.w, vp\.h\);/);
   for (const [f, re] of [
     ['src/ui/charts/profile/ProfileCard.tsx', /tableH\(\) \?\? layoutHeight\(/], ['src/ui/charts/curve/frame.ts', /const t = tableH\(\); return t == null \? [^;]*17 \* f\)\) : Math\.round\(Math\.max\(t, 17 \* f\)\)/],
     ['src/ui/charts/curve/course-frame.ts', /curveHeight\(w, f\)/], ['src/ui/charts/menu/frame.ts', /curveHeight\(w, f\)/],
