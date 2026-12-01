@@ -16,6 +16,7 @@ import { AbdomenPane } from '../tests/abdomen/AbdomenPane.tsx';
 import { StentBack } from './stent.tsx';
 import { HE_CHOICES, LAB_BANDS, LAB_CHOICES, type ScoreLabs } from './scores-live.ts';
 import { SWEEPS } from './decide-tools.ts';
+import { CardFault } from '../cards/CardBoundary.tsx';
 import './flip.css';
 import './controls.css';
 
@@ -142,11 +143,12 @@ function WhatIfBack(): ReactNode {
   return row('Setting to vary', <Words label="Setting to vary" items={SWEEPS} value={sweep} onPick={(v) => setTune({ sweep: v })} />);
 }
 
-/** The back of a card: its settings, laid over the picture's place (the picture keeps its size under it). */
+/** The back of a card: its settings, laid over the picture's place (the picture keeps its size under it). The settings stand under the card's own boundary (Fable rec 60): a back that
+ *  throws says so in the card's words and leaves the flip button, so the card can be turned back, here and on a slide card (talk/SlideFlip.tsx). */
 export function CardBack({ id }: { id: CardId }): ReactNode {
   const body = id === 'doppler' ? <DopplerBack /> : id === 'fibroscan' ? <FibroBack /> : id === 'endoscopy' ? <EndoBack />
     // (the ascites card's back: serum albumin and diuretics, the Tests pane's own two rows; its face keeps the belly, the tap and the drain)
     : id === 'abdomen' ? <AbdomenPane part="back" /> : id === 'lumen' ? <LumenBack /> : id === 'stent' ? <StentBack />
     : id === 'scores' ? <ScoresBack /> : id === 'whatif' ? <WhatIfBack /> : null;
-  return <div className="wg-back" role="group" aria-label={`${nameOf(id)} settings`}><p className="wg-bs">Settings for this card</p>{body}</div>;
+  return <div className="wg-back" role="group" aria-label={`${nameOf(id)} settings`}><p className="wg-bs">Settings for this card</p><CardFault id={id}>{body}</CardFault></div>;
 }

@@ -32,6 +32,7 @@ import { isCustomCase } from '../action/case-name.ts';
 import { currentParams, useParamsTick } from '../action/params.ts';
 import { RecordStop } from '../capture/RecordIndicator.tsx';
 import { useWidgets } from '../widgets/store.ts';
+import { warmWidgets } from '../widgets/WidgetsLayer.tsx';
 
 interface Tb { id: string; label: string | null; title: string | null; text: string | null }
 export const tb = (id: string): Tb => UI.topbar.find((t) => t.id === id) as unknown as Tb;
@@ -125,11 +126,12 @@ function Act({ id, icon, feature, extra, className = '' }: { id: string; icon: s
   );
 }
 
-/** Cards: the gallery of widget cards (docs/approved/widget-cards.md), pressed while it is up. */
+/** Cards: the gallery of widget cards (docs/approved/widget-cards.md), pressed while it is up. The pointer coming onto it reads the cards' code in ahead (rec 63). */
 function CardsAct() {
   const open = useWidgets((s) => s.open);
   return (
-    <button type="button" className="tb-act" id="btnCards" aria-pressed={open} aria-label="Cards: add a card beside the figure" title="Cards" onClick={() => useWidgets.getState().toggle()}>
+    <button type="button" className="tb-act" id="btnCards" aria-pressed={open} aria-label="Cards: add a card beside the figure" title="Cards"
+      onPointerEnter={warmWidgets} onFocus={warmWidgets} onClick={() => useWidgets.getState().toggle()}>
       <I n="chart" /><span>Cards</span>
     </button>
   );

@@ -1,9 +1,10 @@
 // The widget cards' place in the shell (docs/approved/widget-cards.md). Only this file is in the boot entry: the cards, the gallery and every chart they draw are their own chunk
-// (WidgetsUi.tsx), read in the first time the gallery opens or when a card was pinned on an earlier visit, and read in ahead while the page is idle (warm), so a press opens a drawn card.
+// (WidgetsUi.tsx), read in the first time the gallery opens or when a card was pinned on an earlier visit, and read in ahead when the pointer comes onto Cards or a finger first touches
+// its tab (warm), so a press opens a drawn card. It is never read in for a visit that does not go near Cards (Fable second card review, rec 63: it was read in 4 s after every start,
+// a phone's included; the chunk is 38 kB of its own, 10 kB of styles, and the chart families it reads in with it).
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { talkOn, useTalkOn } from '../../state/deck.ts';
 import { lazyRetry } from '../../boot/lazy-retry.ts';
-import { clock } from '../../clock/frame.ts';
 import { bindGalleryRoom, bindOneSheet, gateCards, useWidgets } from './store.ts';
 import { sheetMode } from '../surface/mode.ts';
 import { isPanel } from '../surface/kinds.ts';
@@ -12,6 +13,8 @@ import { useTests } from '../tests/store.ts';
 import { useTreat } from '../treat/store.ts';
 import { usePanelRoom } from '../surface/room.ts';
 import { useShell } from '../shell/store.ts';
+import { useEngine } from '../../engine/index.ts';
+import { CardBoundary } from '../cards/CardBoundary.tsx';
 
 /** The gallery and the foot card share their place with the panels (Tests, Treat, History, Compare, Why): opening the cards shuts Tests and Treat. Another right-hand box that opens (the
  *  liver or vessel card, which stands left of the gallery while cards are pinned; History, Compare, Why) leaves the gallery open while at least 320 px of figure stays clear between the
@@ -32,12 +35,20 @@ gateCards(() => !talkOn() && useShell.getState().sheet !== 'timeline');
 
 const load = () => import('./WidgetsUi.tsx');
 const WidgetsUi = lazyRetry(() => load().then((m) => ({ default: m.WidgetsUi })));
-/** Read the cards' code in ahead (the shell asks once the page is idle). */
-export const warmWidgets = (): void => { void load().catch(() => undefined); };
+let warmed = false;
+/** Read the cards' code in ahead: the pointer has come onto Cards, or a finger has touched its tab (shell/TopBar.tsx, shell/ThumbBar.tsx). Once per visit. */
+export const warmWidgets = (): void => { if (warmed) return; warmed = true; void load().catch(() => { warmed = false; }); };
+
+/** Whether the cards stand aside: a talk is on, or the full-width timeline chart stands over the band the pinned cards hold. One answer for the layer (the cards ease out) and for each
+ *  card's rest gate (widgets/catalogue.tsx: a card away draws nothing; Fable rec 61, the pins drew on under the chart). */
+export function useCardsAway(): boolean {
+  const talk = useTalkOn(), chart = useShell((s) => s.sheet === 'timeline');
+  return talk || chart;
+}
 
 export function WidgetsLayer({ thumb }: { thumb: boolean }): ReactNode {
   // (a talk, or the full-width timeline chart, which stands over the band the pinned cards hold: the cards ease out and come back after it, as in a talk; card review H, 1 Dec)
-  const talk = useTalkOn(), chart = useShell((s) => s.sheet === 'timeline'), away = talk || chart;
+  const away = useCardsAway();
   const want = useWidgets((s) => s.open || s.pinned.length > 0);
   // Esc shuts the gallery or the foot card, in the one Esc order (keys/escape.ts: a dialog, then a menu, then a panel): a menu or dialog standing over the gallery goes first, as it
   // does over every panel (before, Esc shut the gallery under an open menu and left the menu up)
@@ -56,9 +67,10 @@ export function WidgetsLayer({ thumb }: { thumb: boolean }): ReactNode {
   useEffect(() => bindOneSheet(useShell, sheetMode), []);
   // a talk shuts the gallery (the pinned cards ease out and come back after it)
   useEffect(() => { if (away) useWidgets.getState().close(); }, [away]);
-  useEffect(() => { const t = clock.after(warmWidgets, 4000, 'widgets-warm'); return () => clock.cancel(t); }, []);
   // (once in, it stays mounted, so a gallery or card that shuts leaves on its own ease rather than being cut away)
   const [seen, setSeen] = useState(false);
   if (want && !seen) setSeen(true);
-  return seen ? <Suspense fallback={null}><WidgetsUi thumb={thumb} away={away} /></Suspense> : null;
+  // (the cards' code failing as a whole (the gallery itself, rec 60) takes the cards away and leaves the figure and the app; a new patient tries again)
+  const who = useEngine((s) => s.presetId) ?? '';
+  return seen ? <CardBoundary resetKey={who}><Suspense fallback={null}><WidgetsUi thumb={thumb} away={away} /></Suspense></CardBoundary> : null;
 }

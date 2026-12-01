@@ -1,13 +1,15 @@
 // The gallery's Readings section and the readings pinned in the Mac's left column (owner's pick, 1 Dec 2026 3:14 PM; readings-list.ts). Each reading is the slide's own tile
 // (cards/TilesCard.tsx Tile, cards/tiles-2d.ts), live for the patient on screen, three to one card's width on a Mac and two on a phone, so a row of tiles lines up with the cards.
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Tile, useTileFit } from '../cards/TilesCard.tsx';
 import { useUi } from '../ui-store.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { readBox } from '../layout-snap.ts';
 import { EASE_MOVE } from '../motion.ts';
 import { cardVars } from '../layout/slide-scale.ts';
-import { useLiveFp } from './live.ts';
+import { useLiveFp, usePatientKey } from './live.ts';
+import { PartFault, RestCtx, useBoxGate } from '../cards/CardBoundary.tsx';
+import { useCardsAway } from './WidgetsLayer.tsx';
 import { PIC_CLASSES, widgetCardW } from './place.ts';
 import { READING_GROUPS, maxReadings, tilesAcross, type ReadingKey } from './readings-list.ts';
 import { readingTile } from './reading-tile.ts';
@@ -23,11 +25,16 @@ export function SectionWords({ value, onPick }: { value: Section; onPick(s: Sect
   );
 }
 
-/** A row of tiles in the slide card's own boxes (`.pz .pz-data.tiles-only .pz-tiles`), so the tile's lifted type and fit reach it; widgets.css takes away the boxes' own frame. */
-function TileGrid({ keys, across, children }: { keys: readonly ReadingKey[]; across: number; children(k: ReadingKey): ReactNode }) {
+/** A row of tiles in the slide card's own boxes (`.pz .pz-data.tiles-only .pz-tiles`), so the tile's lifted type and fit reach it; widgets.css takes away the boxes' own frame.
+ *  The row has the cards' rest gate (Fable rec 61): its tiles read the model only while the cards are not away (a talk, the timeline chart) and the row is on screen. */
+function TileGrid(props: { keys: readonly ReadingKey[]; across: number; children(k: ReadingKey): ReactNode }) {
+  const row = useRef<HTMLDivElement>(null);
+  const gate = useBoxGate(useCardsAway(), row);
+  return <RestCtx.Provider value={gate}><TileRow {...props} row={row} /></RestCtx.Provider>;
+}
+function TileRow({ keys, across, children, row }: { keys: readonly ReadingKey[]; across: number; children(k: ReadingKey): ReactNode; row: RefObject<HTMLDivElement | null> }) {
   const w = useUi((s) => s.vp.w), h = useUi((s) => s.vp.h), cardW = useUi((s) => widgetCardW(s.vp));
   const fp = useLiveFp();
-  const row = useRef<HTMLDivElement>(null);
   useTileFit(row, fp ? keys.map((k) => `${k}${readingTile(k, fp).text}`).join('|') : keys.join());
   return (
     <div className={`wg-tiles ${PIC_CLASSES}`} style={cardVars(w, h, cardW)}>
@@ -40,7 +47,18 @@ function TileGrid({ keys, across, children }: { keys: readonly ReadingKey[]; acr
   );
 }
 
+/** The words of a reading tile that could not draw: the card's own, in the tile's place (rec 60). */
+const TILE_FAULT = "This reading couldn't draw.";
+/** One reading's tile, under its own boundary (rec 60): a tile that throws leaves its place in the row with the card's words, the other tiles go on, and a new patient tries it again. */
 function ReadingTile({ k }: { k: ReadingKey }) {
+  const who = usePatientKey();
+  return (
+    <PartFault tag={`the ${k} reading`} resetKey={who} fallback={() => <p className="wg-fault-words wg-tile-fault" role="alert">{TILE_FAULT}</p>}>
+      <ReadingTileFace k={k} />
+    </PartFault>
+  );
+}
+function ReadingTileFace({ k }: { k: ReadingKey }) {
   const fp = useLiveFp();
   return fp ? <Tile t={readingTile(k, fp)} live /> : null;
 }

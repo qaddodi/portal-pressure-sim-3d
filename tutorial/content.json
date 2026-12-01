@@ -243,7 +243,7 @@
           ],
           "seeText": "Every card is live for the patient on screen: the HVPG and PPG ladder, the pressure along the circuit, the Doppler, the algorithm path, the bedside monitor and more.",
           "teach": "Seeing the ladder move while you narrow a vein is the cause and the effect on one screen.",
-          "next": "Pin **HVPG and PPG ladder** and **Algorithm path**, then load four patients in turn from **Patients**."
+          "next": "Pin **HVPG and PPG ladder** and **First visit path**, then load four patients in turn from **Patients**."
         }
       ]
     },

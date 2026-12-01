@@ -19,7 +19,8 @@ import { I } from '../shell/icons.tsx';
 import { D_FLIP, D_SMALL, D_SURFACE, EASE_IN, EASE_MOVE, LEAVE_SLACK_MS } from '../motion.ts';
 import { usePresence, usePresentList } from '../surface/presence.ts';
 import { GROUPS, SLIDE_KIND, cardsOf, groupOf, nameOf, type CardId, type Group } from './catalogue-list.ts';
-import { CardPicture } from './catalogue.tsx';
+import { CardFault, CardPicture } from './catalogue.tsx';
+import { usePatientKey } from './live.ts';
 import { placeInGroup, stepCard, useWidgets } from './store.ts';
 import { PIC_CLASSES, columnRect, footPlace, galleryRect, pinsHere, pinsThatFit, waitingWords, widgetCardW } from './place.ts';
 import { readBox, readMetric } from '../layout-snap.ts';
@@ -107,6 +108,8 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
     return () => { live = false; clock.cancel(t); off(); el.removeEventListener('pz-chart-built', look); };
   }, [key, near]);  // eslint-disable-line react-hooks/exhaustive-deps
   const ref = (el: HTMLElement | null) => { own.current = el; boxRef?.(el); };
+  // (the whole card is under its own boundary, its head and back included, not only its picture: Fable rec 60; a new patient tries it again)
+  const who = usePatientKey();
   const flip = fl.can ? <FlipButton face={fl.face} onFlip={fl.flip} /> : null;
   const action = act ? (
     <button type="button" className={`wg-act${actHidden ? ' hid' : ''}`} onClick={onAct}
@@ -117,6 +120,7 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
       ref={ref} className={`wg-card ${cls}`.trim()} data-card={id} data-wait={shown && near ? undefined : ''} data-near={near ? '' : undefined} data-in-use={using || undefined}
       style={{ ...cardVars(w, h, cardW), minHeight: CARD_MIN_H, height: lockH || undefined, ...style }} onPointerDown={onPointerDown} aria-label={nameOf(id)}
       inert={waiting || undefined} aria-hidden={waiting || undefined}>
+      <CardFault id={id} resetKey={who}>
       {count != null ? (
         // the phone's card (Q2, approved): its group and "1 of 7" over its name
         <>
@@ -139,6 +143,7 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
           {near && fl.face === 'back' ? <CardBack id={id} /> : null}
         </CardWidth.Provider>
       </div>
+      </CardFault>
     </article>
   );
 }
