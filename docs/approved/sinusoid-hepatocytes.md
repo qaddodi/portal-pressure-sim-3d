@@ -1,7 +1,7 @@
 # Hepatocytes in the Sinusoid view (D "Soft twin" with N5 nuclei, approved by Mohammad, 30 Nov 2026)
 
 Reference: `sinusoid-hepatocyte-mocks/real-app/` (project files): today beside A to D rendered from the real scene, dark and light, F0, compensated and decompensated cirrhosis.
-Built in `src/scene/sinusoid/hepatocyte-look.ts` (colours, grain, wobble), `micro3d/cel3d.ts` (the grain, `uGran` / `setGrain`) and `micro3d/sinusoid3d.ts` (`colour()`, the nuclei's `put`). `tests/sinusoid-hepatocyte-look.test.ts` pins it.
+Built in `src/scene/sinusoid/lens.ts` `hepatocyteLook` (colours, grain, wobble; moved there from `hepatocyte-look.ts` in 604329df), `micro3d/cel3d.ts` (the grain, `uGran` / `setGrain`) and `micro3d/sinusoid3d.ts` (`colour()`, the nuclei's `put`). `tests/sinusoid-hepatocyte-look.test.ts` pins it.
 
 ## His words
 - 30 Nov 8:05 AM ET: "Mock the sinusoid view hepatocytes nuclei and cytoplasm to resemble the lobule one, few variations".

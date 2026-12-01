@@ -11,7 +11,7 @@ doppler, encephalopathy, endoscopy, gastric-varices, gradients): 167 slides. H t
 | The decks, every slide field | `src/decks/ag/<id>.copied.ts` | edited directly (the 3D files are the source since 28 Nov 2026) |
 | The 2D camera regions | `src/decks/ag/regions.generated.ts` | kept here |
 | The engine's numbers per slide, and every `{brace}` value as 2D prints it | `tests/fixtures/deck-numbers-ag.json` | recorded once from the 2D app; frozen |
-| A slide's camera | `src/decks/ag/shots.ts` | derived: the 2D `cam` to a box to a Shot by `scene/frame2d.ts`; lobule cams are the lobule batch's; Circuit slides carry the circuit box (B7) |
+| A slide's camera | `src/decks/hp/cams.ts` `camPlan` | the one live planner, on the placed anatomy's boxes (the 2D helper `ag/shots.ts` was retired in 05e570ce) |
 | What a slide needs, and who owns each need | `src/decks/hp/hooks.ts` | one readiness table for every deck (`readiness(slide)`); see `docs/deck-authoring.md` |
 | The model chain (what the engine host's `sequence` plays) | `src/decks/hp/numbers.ts` (`chainOf`) | the 2D presenter's rule, one copy for every deck |
 | `{pv}`, `{pv:0}`, `{co@slide}`, `{6 to 8 g}`, `{>=10 mmHg}`, `{#2}` | `src/ui/text/tokens.ts` | `valueText` = the 2D formatter |

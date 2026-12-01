@@ -5,16 +5,20 @@ Two PDFs for the beta testers of the 3D app, served under stable names that test
 - `/guides/beta-start-guide.pdf` (Letter, 2 pages) and `/guides/beta-start-guide-iphone.pdf` (iPhone, 6 pages), and the same under `/preview/guides/`.
 - Their source is `public/guides/` (Vite copies `public/` into the build). The offline worker does not hold them (`scripts/pwa.mjs`: two 2.6 MB files testers open from a link).
 
-## Lifted from 2D, not redrawn
+> **Since 28 Nov 2026 the 2D app is retired as the source, and so is `scripts/copy-guides.py`** (`docs/retired-copy-scripts.md`). The two PDFs in `public/guides/` are this repo's own
+> and are changed directly; the words they must carry are in `tests/fixtures/guides-edits.json` (moved from `scripts/`), which `tests/guides.test.ts` reads. The sections below that
+> name `copy-guides.py`, the 2D checkout or "match 2D 1:1" are history. `scripts/capture-guide-shots.mjs` still takes the pictures (it is a headless run: the owner's OK first).
 
-They are the 2D app's guides (`guides/` in `qaddodi/portal-pressure-simulator`), copied by a script with only the words that differ for the 3D build changed. The 3D shell is the 2D shell, so every sentence about buttons, menus, Tests, Treat, Settings and Send feedback stays the 2D guide's unless the table below says otherwise. The pictures are the 3D app's own (next section).
+## Lifted from 2D, not redrawn (history, before 28 Nov)
+
+They were the 2D app's guides (`guides/` in `qaddodi/portal-pressure-simulator`), copied by a script with only the words that differ for the 3D build changed. The 3D shell is the 2D shell, so every sentence about buttons, menus, Tests, Treat, Settings and Send feedback stays the 2D guide's unless the table below says otherwise. The pictures are the 3D app's own (next section).
 
 ```
 python3 scripts/copy-guides.py --from <2D checkout>            # writes public/guides/*.pdf
 python3 scripts/copy-guides.py --from <2D checkout> --check    # fails when a guide is not what the script makes from the 2D one
 ```
 
-Needs `pip install pypdf pymupdf`. Re-run it after any change to the 2D guides. The words that change are in `scripts/guides-edits.json`:
+Needs `pip install pypdf pymupdf`. The words that change were in `scripts/guides-edits.json` (now `tests/fixtures/guides-edits.json`):
 
 | What | 2D guide | 3D guide |
 |---|---|---|
@@ -47,7 +51,7 @@ python3 scripts/copy-guides.py --refresh --shots /tmp/shots     # lays the shots
 
 ## What is not done
 
-- **The words follow what the 3D app does today.** Where the 3D app does not yet do what the 2D guide says (Treat, the Tests tabs for the instruments not built yet), the guide still says what the 2D app does, because the owner's rule is to match 2D 1:1. Check each sentence against the app before the guide goes to a tester, and change `guides-edits.json` for any that is not true yet.
+- **The words follow what the 3D app does today.** The 2D app is no longer the reference (28 Nov), so a sentence the 3D app makes untrue is changed in the PDF. Check each sentence against the app before the guide goes to a tester, and change `guides-edits.json` for any that is not true yet.
 - No fonts are embedded: the guides use the PDF's own Helvetica, as the 2D guides do.
 
 ## When to update them

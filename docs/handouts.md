@@ -43,8 +43,8 @@ On screen (the tab that opens) the page is one readable column with a "Print or 
 ## The say line
 
 Every slide of every talk has a "say this" line (`src/decks/say/core.ts` for the core twelve, `more.ts` for More talks): one to three spoken sentences, at most 45 words, in the
-attending's voice. It prints first, under **Say**, in larger type; the longer note follows under **Background**. The Presenter view shows it the same
-way. A line never types a reading of the case (the room reads it on the card), names only Baveno VIII among guidelines, and passes the human-writer
+attending's voice. On the learner's paper (since 1 Dec) it prints as the slide's key line, with no label telling anyone to say it; the longer note follows. The Presenter view
+(Prompter C1, `docs/approved/presenter-view.md`) shows the line alone, very large. A line never types a reading of the case (the room reads it on the card), names only Baveno VIII among guidelines, and passes the human-writer
 word list (`tests/say-lines.test.ts`, which also fails when any slide has no line or a line's slide is gone). The file is read only when the notes
 page or the Presenter view opens, so it is no part of the first load.
 
@@ -71,7 +71,7 @@ questions are in `src/decks/say/asked.ts`; every other question moves to "More q
 
 Each slide's own chart prints under its On screen panel. It is the picture its data card draws, built by the card's own code from the slide's numbers and written as SVG
 (`src/ui/charts/svg.ts`, ChartEnv `print` in `Chart.tsx`, `src/ui/deck/notes-charts.ts`). The HVPG and procedure monitors print their tracing finished and the FibroScan its
-stiffness bar. The Doppler, the beat record, procedure graphs, the scope and the abdominal ultrasound, lists and tables print as words. Every Baveno algorithm prints whole on paper, never the small map (`tests/path-paper.test.ts`). The page stays text everywhere else.
+stiffness bar. The Doppler, the beat record and the procedure graphs print as pictures baked by the build (`scripts/bake-charts.mjs`, `notes-charts.md`); the scope and the abdominal ultrasound, lists and tables print as words. Every Baveno algorithm prints whole on paper, never the small map (`tests/path-paper.test.ts`). The page stays text everywhere else.
 
 ## Pictures: tried and turned down (30 Nov 2026)
 
