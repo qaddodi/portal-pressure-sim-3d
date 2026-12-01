@@ -12,16 +12,14 @@
 // The units that fill a sheet are the
 // approved ones (docs/approved/notes-pdf-layout.md): a block's top (title, Do, the line to say, On screen, its chart) is one unit and never splits; the background flows by
 // paragraph, then the question and the sources; a slide of more than two pictures gives each picture its own unit; the questions after the talk flow by question.
-//
-// The run sheet keeps its one flowing column on screen; for print the tab lays a copy of it out the same way, as one-column sheets with its own margins.
 
 import { CREDIT } from '../shell/words.ts';
 
 export type Paper = 'letter' | 'a4';
 /** The two papers, mm. */
 export const PAPERS: Record<Paper, { readonly w: number; readonly h: number }> = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210, h: 297 } };
-/** Each layout's margins inside its page, mm: top, sides, foot (the run sheet keeps the margins it was approved with). */
-export const MARGINS = { full: [13, 13, 14], run: [15, 16, 14] } as const;
+/** The margins inside a page, mm: top, sides, foot. */
+export const MARGINS = [13, 13, 14] as const;
 /** A sheet is this much shorter than its paper, mm, so a rounding in the browser never spills a sheet onto a page of its own. */
 export const SPARE = 0.6;
 /** The full notes' two columns: the space between them, mm. */
@@ -32,9 +30,9 @@ export const DIALOG_SHEET = { w: 186, h: 212, pad: 2 } as const;
 /** A sheet's box, mm: its size and its padding (top, sides, foot); `paper` is the paper the page asks for, null where the print dialog sets it. */
 export interface Box { w: number; h: number; pad: readonly [number, number, number]; paper: Paper | null }
 
-export function sheetBox(layout: 'full' | 'run', paper: Paper, dialog: boolean): Box {
+export function sheetBox(paper: Paper, dialog: boolean): Box {
   if (dialog) { const p = DIALOG_SHEET.pad; return { w: DIALOG_SHEET.w, h: DIALOG_SHEET.h, pad: [p, p, p], paper: null }; }
-  return { w: PAPERS[paper].w, h: PAPERS[paper].h - SPARE, pad: MARGINS[layout], paper };
+  return { w: PAPERS[paper].w, h: PAPERS[paper].h - SPARE, pad: MARGINS, paper };
 }
 
 /** The regions that print on Letter (the rest of the world prints on A4). */
@@ -55,7 +53,7 @@ export function printsInDialog(nav: { userAgent?: string; platform?: string; max
 /** The page rules the notes tab adds: the paper, and no margin, so the browser has nowhere to print a header or a footer of its own; the sheet carries its own. */
 export const pageCSS = (paper: Paper): string => {
   const { w, h } = PAPERS[paper];
-  return `@page { size: ${w}mm ${h}mm; margin: 0; } @page run { size: ${w}mm ${h}mm; margin: 0; @bottom-right { content: none; } }`;
+  return `@page { size: ${w}mm ${h}mm; margin: 0; }`;
 };
 
 /** A sheet's box as the CSS custom properties the sheet rules read (handout.ts SHEETS). */
@@ -83,8 +81,8 @@ export interface Columns<U> {
 }
 
 /** Fills the columns in order. A unit that runs over a column that already holds something breaks there if it may (its head stays, the rest starts the next column) or else goes
- *  whole to the next column; one too tall for an empty column under the cover band tries the next column; one taller than a whole sheet's column breaks between its parts (a
- *  block's top: its words in one column, its chart in the next), or, with no parts, stands alone in its own column (it is never dropped and never loops). */
+ *  whole to the next column; one too tall for its empty column breaks between its parts (a block's top: its words in this column, its chart in the next), or, with no parts,
+ *  waits for a whole column (under the cover band) or stands alone in its own column (it is never dropped and never loops). */
 export function pack<U>(units: readonly U[], cols: Columns<U>): void {
   for (const unit of units) {
     let u: U | null = unit;
@@ -93,12 +91,14 @@ export function pack<U>(units: readonly U[], cols: Columns<U>): void {
       cols.put(u);
       if (!cols.over()) break;
       if (fresh) {
-        if (!cols.whole()) { cols.undo(u); cols.next(); continue; }
-        // (taller than a whole column: it breaks between its parts if it has parts, else it stands alone; nothing is dropped and nothing loops)
+        // (taller than its empty column: it breaks between its parts if it has parts (a block's words here, its chart heading the next column), so a column under the cover
+        // band is never left empty for a block that will not fit it whole (his Carvedilol print, 1 Dec: page 1 was the cover alone); a unit with no parts waits for a whole
+        // column, or, taller than a whole column, stands alone. Nothing is dropped and nothing loops.)
         cols.undo(u);
         const rest: U | null = cols.split?.(u, true) ?? null;
-        if (!rest) { cols.put(u); cols.next(); break; }
-        cols.next(); u = rest; continue;
+        if (rest) { cols.next(); u = rest; continue; }
+        if (!cols.whole()) { cols.next(); continue; }
+        cols.put(u); cols.next(); break;
       }
       cols.undo(u);
       const rest: U | null = cols.split?.(u) ?? null;
@@ -216,7 +216,9 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
           if (cont) el.classList.add('cont');
           return { ...u, el, first: u.first && !cont, last: cont ? u.last : false };
         };
-        for (let k = kids.length - 1; k > 0; k--) {
+        // (the head keeps at least the title, so a title never stands alone at a column's foot)
+        const least = Math.max(1, kids.findIndex((k) => k.tagName === 'H2') + 1);
+        for (let k = kids.length - 1; k >= least; k--) {
           const head = part(0, k, u.el.classList.contains('cont'));
           this.put(head);
           if (!this.over()) return part(k, kids.length, true);
@@ -281,19 +283,4 @@ export function paginate(doc: Document, full: HTMLElement, o: SheetsOf): number 
   full.classList.add('paged');
   boxVars(full, o.box);
   return host.children.length;
-}
-
-/** The run sheet for print: a copy of it (`run` itself keeps flowing on screen) laid out as one-column sheets, row by row. The copy has the id `run-pages` and the classes of the
- *  run sheet plus `paged`; the page shows it only in print. Returns the copy, placed after the last layout. */
-export function paginateRun(doc: Document, run: HTMLElement, o: SheetsOf): HTMLElement {
-  const copy = run.cloneNode(true) as HTMLElement;
-  copy.id = 'run-pages';
-  copy.setAttribute('aria-hidden', 'true');
-  const units: Unit[] = ([...copy.children] as HTMLElement[]).map((el) => ({ el, from: null, first: true, last: true }));
-  const host = lay(doc, run, null, units, 1, o);
-  copy.replaceChildren(host);
-  copy.classList.add('paged');
-  boxVars(copy, o.box);
-  (run.parentElement ?? doc.body).append(copy);
-  return copy;
 }

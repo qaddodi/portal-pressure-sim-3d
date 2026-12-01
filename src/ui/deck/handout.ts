@@ -25,7 +25,7 @@ import { sayOf } from '../../decks/say/index.ts';
 import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
-import { GAP, pageCSS, paperOf, printsInDialog, sheetBox, paginate, paginateRun } from './notes-pages.ts';
+import { GAP, pageCSS, paperOf, printsInDialog, sheetBox, paginate } from './notes-pages.ts';
 import { AUTHOR } from '../shell/words.ts';
 
 const esc = (t: unknown) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
@@ -117,18 +117,6 @@ const paper = (S: string): string => `
   ${S} .check { padding-top: 4mm; } ${S} .check ol { margin-top: 1.5mm; } ${S} .check li { margin-top: 2mm; } ${S} .check h2 { font-size: 12pt; }
   ${S} .foot { margin-top: 4mm; font-size: 7pt; }`;
 
-/** The run sheet's type and spacing on paper (docs/approved/print-notes.md), under a scope: '.run' when printed, '.run.paged' on screen too, for the copy the notes tab lays out
- *  as printed sheets (notes-pages.ts paginateRun), so it is measured in the type it prints in. The phone's narrow-screen rules are undone here: paper is never a phone. */
-const runPaper = (S: string): string => `
-  ${S} { font-size: 10pt; line-height: 1.5; }
-  ${S} .r-head { padding-bottom: 2.5mm; } ${S} h1 { font-size: 19pt; } ${S} .by { margin-top: 1.2mm; font-size: 9.5pt; } ${S} .meta { font-size: 8.5pt; margin-top: 1.4mm; }
-  ${S} .r-sec { margin: 4mm 0 1.6mm; font-size: 7.5pt; }
-  ${S} .r-row { padding: 2.3mm 0 2.2mm; border-bottom-width: .5pt; } ${S} .r-grid { grid-template-columns: 13mm 1fr; column-gap: 4mm; }
-  ${S} .side { display: block; margin-bottom: 0; }
-  ${S} .num { font-size: 14pt; } ${S} .num.two { font-size: 10.5pt; } ${S} .when { display: block; margin: 1mm 0 0; font-size: 7pt; }
-  ${S} .r-t { font-size: 10.5pt; } ${S} .r-say { margin-top: .9mm; font-size: 10pt; line-height: 1.42; } ${S} .r-do { margin-top: 1mm; font-size: 8.5pt; }
-  ${S} .r-ask { margin-top: 1.4mm; font-size: 9pt; } ${S} .r-close { margin-top: 4mm; font-size: 9pt; }`;
-
 /** A printed sheet (notes-pages.ts): a whole page, its margins as padding (the box is set by the notes tab: --sheet-w, --sheet-h, --sheet-pad), a running head from page 2,
  *  the full notes' two columns or the run sheet's one, of fixed height, and a foot with the copyright line and the page number. A block cut between columns drops its top
  *  space where it goes on and its rule where it stops. On screen the page is outlined by a shadow, never a border, so its box is the same size there as on paper. */
@@ -136,7 +124,7 @@ const SHEETS = `
 .paged .sheet { box-sizing: border-box; display: flex; flex-direction: column; width: var(--sheet-w); height: var(--sheet-h); padding: var(--sheet-pad); background: var(--paper); }
 .paged .band, .paged .sheet-head, .paged .sheet-foot { flex: none; }
 .paged .cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
-.full.paged .cols { grid-template-columns: 1fr 1fr; column-gap: ${GAP}mm; } .run.paged .cols { grid-template-columns: minmax(0, 1fr); }
+.full.paged .cols { grid-template-columns: 1fr 1fr; column-gap: ${GAP}mm; }
 .paged .col { min-width: 0; min-height: 0; overflow: hidden; }
 .paged .sheet-head, .paged .sheet-foot { display: flex; justify-content: space-between; gap: 4mm; font-size: 6.8pt; line-height: 1.3; color: var(--ink-3); }
 .paged .sheet-head { margin: 0 0 3.2mm; } .paged .sheet-foot { margin: 2.4mm 0 0; } .paged .sheet-head span, .paged .sheet-foot span { white-space: nowrap; }
@@ -144,9 +132,8 @@ const SHEETS = `
 .full.paged .slide.cont, .full.paged .check.cont { padding-top: 0; } .full.paged .slide.open { padding-bottom: 0; border-bottom: 0; }
 .full.paged .pic + .pic { margin-top: 1.6mm; } .full.paged .check ol + ol { margin-top: 0; } .full.paged .say.cont { margin-top: 0; }
 ${paper('.full.paged')}
-${runPaper('.run.paged')}
 @media screen {
-  body.sheets[data-show="full"] main { max-width: none; }
+  body.sheets main { max-width: none; }
   .sheets { zoom: var(--sheet-fit, 1); }
   .full.paged .sheet { margin: 0 auto 24px; box-shadow: 0 0 0 1px var(--rule); }
 }`;
@@ -158,7 +145,7 @@ html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; padding: 40px 20px 64px; background: var(--paper);
   color: var(--ink); font: 15px/1.55 Inter, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-feature-settings: 'cv11', 'ss01'; }
 main { max-width: 720px; margin: 0 auto; }
-h1, h2, .num { font-family: 'Source Serif 4', 'Iowan Old Style', Georgia, serif; font-weight: 600; }
+h1, h2 { font-family: 'Source Serif 4', 'Iowan Old Style', Georgia, serif; font-weight: 600; }
 .n { font-variant-numeric: tabular-nums; } b.n, .rd .n { white-space: nowrap; }
 .eyebrow { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
 .lbl { margin: 0 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
@@ -178,9 +165,6 @@ button { font: 600 13px/1 Inter, system-ui, sans-serif; padding: 11px 18px; bord
 /* the top of a block stays whole on paper: the title, the Do line, the line to say, On screen and the chart (a slide of several charts lets them flow one by one, each whole) */
 .top { break-inside: avoid; page-break-inside: avoid; } .pic.many svg { break-inside: avoid; }
 h2 .hn { margin-right: .3em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.side { padding-top: 2px; }
-.num { display: block; font-size: 26px; line-height: 1; color: var(--ink); white-space: nowrap; } .num.two { font-size: 19px; letter-spacing: -.02em; }
-.when { display: block; margin-top: 8px; font-size: 11px; line-height: 1.3; color: var(--ink-3); }
 .kick { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--ink-3); }
 h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
 .screen { margin: 14px 0 0; padding: 12px 16px 13px; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px;
@@ -206,53 +190,29 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
 /* the two layouts and the one raised control of two parts that shows one (HUMANIZED-DESIGN.md section 3: the instrument tab strips' look, on paper's colours) */
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 28px; }
 .bar[hidden] { display: none; }
-.seg { display: flex; gap: 2px; padding: 3px; border-radius: 11px; background: #ebe6dc; }
-.seg button { padding: 9px 16px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-2); font-weight: 600;
-  transition: background-color .2s ease, color .2s ease, box-shadow .2s ease; }
-.seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 4px -1px rgb(0 0 0 / .22); }
-body[data-show="run"] #full, body[data-show="full"] #run { display: none; }
-/* the run sheet laid out as its printed sheets (notes-pages.ts paginateRun): shown only on paper */
-#run-pages { display: none; }
 @keyframes notes-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: no-preference) { body[data-show] .layout { animation: notes-in .24s ease-out; } }
-/* the run sheet: one ruled row a slide, under the talk's parts */
-.r-head { padding-bottom: 18px; border-bottom: 1.5px solid var(--ink); }
-.r-sec { margin: 22px 0 10px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
-.r-row { padding: 14px 0 13px; border-bottom: 1px solid var(--rule); break-inside: avoid; page-break-inside: avoid; }
-.r-grid { display: grid; grid-template-columns: 56px 1fr; column-gap: 20px; }
-.r-t { margin: 0; font: 600 17px/1.3 'Source Serif 4', 'Iowan Old Style', Georgia, serif; }
-.r-say { margin: 4px 0 0; font-size: 15px; line-height: 1.45; }
-.r-do { margin: 5px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
-.r-ask { margin: 6px 0 0; font-size: 14px; line-height: 1.45; font-style: italic; color: var(--ink-2); }
-.r-do span, .r-ask span { font-style: normal; font-weight: 600; color: var(--ink); margin-right: 5px; }
-.r-close { margin: 18px 0 0; font-size: 13px; color: var(--ink-2); }
-.run + .full { margin-top: 56px; }
+@media (prefers-reduced-motion: no-preference) { .layout { animation: notes-in .24s ease-out; } }
 @media screen and (pointer: coarse) { button { min-height: 44px; } }
 @media (max-width: 560px) {
   body { padding-top: 24px; }
   h1 { font-size: 28px; }
   .plan { grid-template-columns: 1fr; }
-  .side { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
   .when { margin: 0; }
-  .r-grid { grid-template-columns: 1fr; }
 }
 @media print {
   @page { margin: 13mm 13mm 14mm; }
   body { padding: 0; font-size: 10pt; line-height: 1.5; }
   main { max-width: none; }
   button { display: none; }
-  h1 { font-size: 24pt; } .num { font-size: 17pt; } .num.two { font-size: 12pt; } .when { font-size: 7.5pt; }
+  h1 { font-size: 24pt; }
   /* the full notes on paper (paper('.full')); a saved file, which lays out no sheets, asks the browser for the columns (Chrome keeps them; Safari prints one column) */
   ${paper('.full')}
   .full:not(.paged) { columns: 2; column-gap: 7mm; column-fill: auto; } .full:not(.paged) .cover, .full:not(.paged) .foot { column-span: all; }
   /* one sheet a page, from the top of the page box: nothing above the first sheet (the bar, the screen's spacing between the two layouts), no padding, no scaling */
-  body[data-show] main, body[data-show] .layout { margin: 0; padding: 0; }
+  main, .layout { margin: 0; padding: 0; }
   .paged .sheet { break-inside: avoid; page-break-inside: avoid; break-after: page; page-break-after: always; overflow: hidden; }
   .paged .sheet:last-child { break-after: auto; page-break-after: auto; }
-  body.sheets[data-show="run"] #run { display: none; } body.sheets[data-show="run"] #run-pages { display: block; }
-  .run { page: run; } @page run { margin: 15mm 16mm 14mm; @bottom-right { content: counter(page); font: 7.5pt Inter, sans-serif; color: #75716a; } }
-  .bar { display: none; } body:not([data-show]) .full { break-before: page; margin-top: 0; } body[data-show] .layout { animation: none; }
-  ${runPaper('.run')}
+  .bar { display: none; } .layout { animation: none; }
 }
 ${SHEETS}`;
 
@@ -297,52 +257,38 @@ function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly strin
 
 const askHTML = ([q, a]: [string, string]): string => `<p class="q">${esc(q)}</p>${a ? `<p class="a">${esc(a)}</p>` : ''}`;
 const numText = (b: NoteBlock): string => (b.n === b.m ? String(b.n) : `${b.n}–${b.m}`);
-const numHTML = (b: NoteBlock): string => `<span class="num n${b.n === b.m ? '' : ' two'}">${numText(b)}</span>`;
-/** "4 min" over a full-notes block; on the run sheet "4 min" too, and "Start" for the first slide (the approved mock's) */
-const whenOf = (b: NoteBlock, run = false): string => (b.minute == null ? '' : run && b.minute === 0 ? 'Start' : `${b.minute} min`);
-/** The questions a talk keeps for after it: every question but the picked ones, which are asked aloud. A talk with no picks (your own script) keeps each under its slide. */
+/** The questions a talk keeps for the end of the notes: every question but the picked ones, which stand under their slide. A talk with no picks (your own script) keeps each under its
+ *  slide. */
 const laterOf = (d: Deck, b: NoteBlock): boolean => !b.asked && !!ASKED[d.id]?.length;
 
-/** One slide of the full notes (docs/approved/notes-pdf-layout.md): the small line (the kicker and the minute), the title with the slide's number in it, the Do line, the line to say,
- *  On screen and the chart, held together as the block's top; then the background, the question and the sources, which may flow on into the next column. */
+
+
+/** The notes are for the learner, not the speaker (owner, 1 Dec 2026: "those PDF notes are NOT presenter facing, but they're LEARNER facing ... change the wording as such",
+ *  "forget about 0 min and before and DO case first etc etc"). Their words, here only: the Presenter view keeps the speaker's (notes-model.ts NOTE_WORDS). */
+export const LEARNER = {
+  name: 'Lecture notes', ask: 'Question', later: 'More questions', laterKick: 'Check yourself', check: 'To close',
+} as const;
+/** A note's sentence that tells the speaker what to press ("Step through it with Next.", "Press Next to step through it: ..."): left off the learner's page. */
+const forSpeaker = (t: string): boolean => /\bNext\b/.test(t) || /^Press\b/.test(t);
+const forLearner = (t: string): string => t.split(/(?<=[.?!])\s+/).filter((x) => !forSpeaker(x)).join(' ');
+
+/** One slide of the notes (docs/approved/notes-pdf-layout.md): the small line (its part of the talk), the title with the slide's number in it, the slide's key line, what is on the
+ *  slide and its chart, held together as the block's top; then the background, the question with its answer and the sources, which may flow on into the next column. Nothing that
+ *  is the speaker's: no minute, no Do line, no label telling the speaker what to say. */
 function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: ReadonlyMap<string, readonly string[]>): string {
-  const fpsOf = b.parts.map((_, i) => fps[b.at + i] ?? null), kick = [b.kicker, whenOf(b)].filter(Boolean).join(' · ');
-  const pics = picturesHTML(b.parts, charts);
+  const fpsOf = b.parts.map((_, i) => fps[b.at + i] ?? null), kick = b.kicker ?? '';
+  const pics = picturesHTML(b.parts, charts), say = b.say ? forLearner(b.say) : '', bg = b.background.map(forLearner).filter(Boolean);
   return `<section class="slide">
 <div class="top">
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
-${b.do.length ? `<p class="do"><span class="lbl">${NW.do}</span> ${esc(b.do.join(' · '))}</p>` : ''}
-${b.say ? `<div class="line-say"><p class="lbl">${NW.say}</p><p>${esc(b.say)}</p></div>` : ''}
+${say ? `<div class="line-say"><p>${esc(say)}</p></div>` : ''}
 ${screenHTML(b.parts, fpsOf, fpAt)}
 ${pics.many ? '' : pics.html}
 </div>
 ${pics.many ? pics.html : ''}
-${b.background.length ? `<div class="say">${b.say ? `<p class="lbl">${NW.background}</p>` : ''}${b.background.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
-${laterOf(d, b) ? '' : b.asks.map((x) => `<div class="ask"><p class="lbl">${NW.ask}</p>${askHTML(x)}</div>`).join('')}
+${bg.length ? `<div class="say">${bg.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
+${laterOf(d, b) ? '' : b.asks.map((x) => `<div class="ask"><p class="lbl">${LEARNER.ask}</p>${askHTML(x)}</div>`).join('')}
 ${b.sources.length ? `<p class="src">${NW.sources}: ${esc(b.sources.join('; '))}</p>` : ''}
-</section>`;
-}
-
-/** The run sheet (owner, 1 Dec 2026, print notes 1 A; docs/approved/print-notes.md): one ruled row a slide under the talk's outline parts, with the number, the minute, the title, the
- *  say line, the Do line and, on the two or three picked slides, the question to ask. The whole talk on two or three pages, for learning it and for the lectern. */
-function runSheetHTML(d: Deck, blocks: NoteBlock[]): string {
-  let sec: string | null = null;
-  const rows = blocks.map((b) => {
-    // (a part's heading sits in its first row, so it never stands alone at the foot of a page)
-    const head = b.section && b.section !== sec ? `<p class="r-sec">${esc(b.section)}</p>` : '';
-    sec = b.section ?? sec;
-    const when = whenOf(b, true);
-    const ask = b.asked && b.asks[0] ? `<p class="r-ask"><span>Ask</span> ${esc(b.asks[0][0])}</p>` : '';
-    return `<div class="r-row">${head}<div class="r-grid"><div class="side">${numHTML(b)}${when ? `<span class="when">${when}</span>` : ''}</div>
-<div><p class="r-t">${esc(b.title)}</p>${b.say ? `<p class="r-say">${esc(b.say)}</p>` : ''}${
-  b.do.length ? `<p class="r-do"><span>${NW.do}</span> ${esc(b.do.join('. '))}</p>` : ''}${ask}</div></div></div>`;
-  }).join('\n');
-  const parts = outlineOf(d).length;
-  const meta = [d.minutes ? `About ${d.minutes} min` : '', `${d.slides.length} slides`, blocks.some((b) => b.section) ? `${parts} parts` : ''].filter(Boolean).join(' · ');
-  return `<section class="layout run" id="run">
-<header class="r-head"><p class="eyebrow">${NW.runSheet}</p><h1>${esc(d.title)}</h1><p class="by">${esc(AUTHOR)}</p><p class="meta">${esc(meta)}</p></header>
-${rows}
-${d.checks.length ? `<p class="r-close"><b>To close:</b> ${esc(CHECK_TITLE)}, ${d.checks.length} questions. The answers, the background and the sources are in ${NW.fullNotes}.</p>` : ''}
 </section>`;
 }
 
@@ -360,41 +306,29 @@ export function handoutHTML(d: Deck, fps: Fp[] = [], app = '', charts?: Readonly
   const blocks = notesOf(d, sayOf, (t, at) => plainText(t, fps[at] ?? null, fpAt));
   const later = blocks.filter((b) => laterOf(d, b) && b.asks.length);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(d.title)} · speaker notes</title><style>${fontFaces(fonts)}${CSS}</style></head><body><main>
-<div class="bar" id="bar" hidden><div class="seg" role="group" aria-label="Which notes">
-<button type="button" data-show="run" aria-pressed="true">${NW.runSheet}</button>
-<button type="button" data-show="full" aria-pressed="false">${NW.fullNotes}</button></div>
-<button type="button" id="print" hidden>Print or save as PDF</button></div>
-${runSheetHTML(d, blocks)}
+<title>${esc(d.title)} · ${LEARNER.name.toLowerCase()}</title><style>${fontFaces(fonts)}${CSS}</style></head><body><main>
+<div class="bar" id="bar" hidden><button type="button" id="print" hidden>Print or save as PDF</button></div>
 <section class="layout full" id="full">
-<header class="cover"><div class="cover-top"><div><p class="eyebrow">Speaker notes</p><h1>${esc(d.title)}</h1><p class="by">${esc(AUTHOR)}</p><p class="meta">${esc(meta)}</p></div></div>
+<header class="cover"><div class="cover-top"><div><p class="eyebrow">${LEARNER.name}</p><h1>${esc(d.title)}</h1><p class="by">${esc(AUTHOR)}</p><p class="meta">${esc(meta)}</p></div></div>
 ${d.summary ? `<p class="sum">${esc(d.summary)}</p>` : ''}
 <div class="plan">${d.objectives.length ? `<section><p class="lbl">${esc(OBJECTIVES_HEAD)}</p><ul>${d.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></section>` : ''}${
   outline.length ? `<section><p class="lbl">${esc(OUTLINE_HEAD)}</p><ol>${outline.map((k) => `<li>${esc(k)}</li>`).join('')}</ol></section>` : ''}</div>
 </header>
 ${blocks.map((b) => blockHTML(d, b, fps, fpAt, charts)).join('\n')}
-${later.length ? `<section class="check later"><p class="lbl">After the talk</p><h2>${NW.later}</h2><ol>${
+${later.length ? `<section class="check later"><p class="lbl">${LEARNER.laterKick}</p><h2>${LEARNER.later}</h2><ol>${
   later.flatMap((b) => b.asks.map((x) => `<li><p class="from">Slide ${b.n}</p>${askHTML(x)}</li>`)).join('')}</ol></section>` : ''}
-${d.checks.length ? `<section class="check"><p class="lbl">To close</p><h2>${esc(CHECK_TITLE)}</h2><ol>${
+${d.checks.length ? `<section class="check"><p class="lbl">${LEARNER.check}</p><h2>${esc(CHECK_TITLE)}</h2><ol>${
   d.checks.map(([q, a]) => `<li><p class="q">${esc(q)}</p><p class="a">${esc(a)}</p></li>`).join('')}</ol></section>` : ''}
 <p class="foot">The numbers are the model's at each slide, as the app showed them when these notes were made. Educational simulation; not for clinical decisions.</p>
 </section>
 </main></body></html>`;
 }
 
-/** The page's CSP blocks inline handlers in the new tab, so its buttons are wired from here and shown only once they work. A saved file has no buttons and prints both layouts,
- *  the run sheet first. The control shows one layout (the run sheet first) and Print prints the one showing. */
+/** The page's CSP blocks inline handlers in the new tab, so its Print button is wired from here and shown only once it works. A saved file has no button. */
 function wirePage(w: Window): void {
   const doc = w.document, bar = doc.getElementById('bar'), print = doc.getElementById('print');
   if (!bar || !print) return;
-  const parts = [...doc.querySelectorAll<HTMLButtonElement>('.seg button')];
-  const show = (which: string) => {
-    doc.body.dataset.show = which;
-    for (const b of parts) b.setAttribute('aria-pressed', String(b.dataset.show === which));
-  };
-  for (const b of parts) b.addEventListener('click', () => { if (doc.body.dataset.show !== b.dataset.show) { show(b.dataset.show!); w.scrollTo(0, 0); } });
   print.addEventListener('click', () => w.print());
-  show('run');
   print.removeAttribute('hidden');
   bar.removeAttribute('hidden');
   layOutSheets(w);
@@ -403,7 +337,7 @@ function wirePage(w: Window): void {
 /** The full notes as sheets of two columns (notes-pages.ts: Safari prints CSS columns as one column), laid out once the page's own fonts are in, so they are measured in the
  *  type they print in. A narrow screen shows the sheets scaled to its width; paper prints them at their size. */
 function layOutSheets(w: Window): void {
-  const doc = w.document, full = doc.getElementById('full'), run = doc.getElementById('run');
+  const doc = w.document, full = doc.getElementById('full');
   if (!full) return;
   const faces = ['400 10pt Inter', '600 10pt Inter', '600 12pt "Source Serif 4"'];
   const loaded = doc.fonts ? Promise.all(faces.map((f) => doc.fonts.load(f).catch(() => []))).then(() => doc.fonts.ready) : Promise.resolve();
@@ -412,9 +346,8 @@ function layOutSheets(w: Window): void {
     // (the reader's paper, and no page margin, so the browser prints no header or footer of its own; iOS sets the page in its print dialog, and gets a smaller sheet)
     const nav = w.navigator, dialog = printsInDialog(nav), paper = paperOf(nav?.language);
     if (!dialog) { const st = doc.createElement('style'); st.id = 'page-box'; st.textContent = pageCSS(paper); doc.head.append(st); }
-    const head = full.querySelector('h1')?.textContent ?? '', box = sheetBox('full', paper, dialog);
-    paginate(doc, full, { box, head, label: 'Speaker notes' });
-    if (run) paginateRun(doc, run, { box: sheetBox('run', paper, dialog), head, label: NW.runSheet });
+    const head = full.querySelector('h1')?.textContent ?? '', box = sheetBox(paper, dialog);
+    paginate(doc, full, { box, head, label: LEARNER.name });
     doc.body.classList.add('sheets');
     // (a page at 96 px an inch with room around it; a phone shows it scaled down to fit, never wider than its screen)
     const px = (box.w * 96) / 25.4 + 24, fit = () => full.style.setProperty('--sheet-fit', String(Math.min(1, (w.innerWidth - 24) / px)));
@@ -434,5 +367,5 @@ export async function openHandout(deck: Deck | Promise<Deck | null>, w: Window |
   const charts = await import('./notes-charts.ts').then((m) => m.deckCharts(d!)).catch(() => undefined);
   const html = handoutHTML(d, fps, new URL('./', location.href).href, charts);
   if (w && !w.closed) { w.document.open(); w.document.write(html); w.document.close(); wirePage(w); }
-  else download(`${slug(d.title)}-speaker-notes.html`, html, 'text/html');
+  else download(`${slug(d.title)}-lecture-notes.html`, html, 'text/html');
 }

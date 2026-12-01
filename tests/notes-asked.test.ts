@@ -1,11 +1,11 @@
-// The print notes redesign (owner, 1 Dec 2026: print notes recommendations, all A; docs/approved/print-notes.md): the run sheet beside the full notes, the Do line read from each slide,
+// The print notes redesign (owner, 1 Dec 2026: print notes recommendations, all A; docs/approved/print-notes.md; the run sheet was taken out the same day), the Do line read from each slide,
 // two or three questions asked aloud a talk (src/decks/say/asked.ts) with the rest gathered for after the talk, and one notes model (src/ui/deck/notes-model.ts) for the paper and
 // the Presenter view. Over every slide of every talk.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
-import { handoutHTML } from '../src/ui/deck/handout.ts';
+import { handoutHTML, LEARNER } from '../src/ui/deck/handout.ts';
 import { notesOf, doOf, NOTE_WORDS } from '../src/ui/deck/notes-model.ts';
 import { viewsOf } from '../src/ui/deck/presenter-link.ts';
 import { ASKED } from '../src/decks/say/asked.ts';
@@ -30,25 +30,26 @@ test('every talk picks two or three questions to ask aloud, each the question of
   assert.deepEqual(Object.keys(ASKED).filter((k) => !IDS.includes(k)), [], 'no pick names a talk the app does not have');
 });
 
-test('the run sheet has one row a slide, the say line, the Do line and Ask on the picked slides only; a part\'s heading never stands apart from its first row', async () => {
+// (owner, 1 Dec 2026: "those PDF notes are NOT presenter facing, but they're LEARNER facing ... change the wording as such", "forget about 0 min and before and DO case first etc
+// etc", "forget about the run sheet; who cares")
+test('the notes are the learner\'s: no run sheet, no minute, no Do line, no label telling the speaker what to say, no sentence telling the speaker what to press', async () => {
   for (const d of await all()) {
-    const html = handoutHTML(d, []), run = part(html, 'run'), blocks = notesOf(d, sayOf);
-    assert.equal(count(run, '<div class="r-row">'), blocks.length, `${d.id}: a row a slide`);
-    assert.equal(count(run, '<p class="r-ask">'), ASKED[d.id]!.length, `${d.id}: Ask on the picked slides only`);
-    for (const b of blocks) {
-      if (b.say) assert.ok(run.includes(`<p class="r-say">${esc(b.say)}</p>`), `${d.id}/${b.parts[0]!.id}: its say line`);
-      if (b.do.length) assert.ok(run.includes(esc(b.do.join('. '))), `${d.id}/${b.parts[0]!.id}: its Do line`);
-    }
-    assert.equal(count(run, '<p class="r-sec">'), count(run, '<div class="r-row"><p class="r-sec">'), `${d.id}: every heading opens its row`);
+    const html = handoutHTML(d, []);
+    assert.doesNotMatch(html, /id="run"|class="r-row"|data-show=|class="do"|class="seg"/, `${d.id}: the speaker's parts are gone`);
+    assert.doesNotMatch(html, /class="kick">[^<]*\d min<|>Ask the room<|>Say<|>Background<|Speaker notes|speaker notes|Questions you may get/, `${d.id}: the speaker's words are gone`);
+    assert.ok(html.includes(`<p class="eyebrow">${LEARNER.name}</p>`) && html.includes(`· ${LEARNER.name.toLowerCase()}</title>`), d.id);
+    for (const m of html.matchAll(/<div class="(?:say|line-say)">([\s\S]*?)<\/div>/g)) assert.doesNotMatch(m[1]!, /\bNext\b|>Press\b/, `${d.id}: no press of Next on the learner's page`);
+    // (the picked questions stand under their slide as a question with its answer)
+    assert.equal(count(html, `<div class="ask"><p class="lbl">${LEARNER.ask}</p>`), ASKED[d.id]!.length, `${d.id}: the picked questions under their slides`);
   }
 });
 
-test('the full notes ask the picked questions under their slides and gather every other one, once, under "Questions you may get"', async () => {
+test('the notes ask the picked questions under their slides and gather every other one, once, under "More questions"', async () => {
   for (const d of await all()) {
     // (the quick check after it may ask a slide's question again: it is the talk's own closing test, not the slide's)
-    const page = part(handoutHTML(d, []), 'full'), full = page.slice(0, page.indexOf('<section class="check"><p class="lbl">To close')), blocks = notesOf(d);
+    const page = part(handoutHTML(d, []), 'full'), full = page.slice(0, page.indexOf(`<section class="check"><p class="lbl">${LEARNER.check}`)), blocks = notesOf(d);
     const later = full.slice(full.indexOf('<section class="check later">'));
-    assert.ok(full.includes(`<h2>${NOTE_WORDS.later}</h2>`), d.id);
+    assert.ok(full.includes(`<h2>${LEARNER.later}</h2>`), d.id);
     for (const b of blocks) for (const [q] of b.asks) {
       assert.equal(count(full, `<p class="q">${esc(q)}</p>`), 1, `${d.id}/${b.parts[0]!.id}: its question prints once`);
       assert.equal(later.includes(`<p class="q">${esc(q)}</p>`), !b.asked, `${d.id}/${b.parts[0]!.id}: ${b.asked ? 'asked under its slide' : 'kept for after the talk'}`);

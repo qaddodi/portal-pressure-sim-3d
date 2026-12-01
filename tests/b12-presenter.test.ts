@@ -102,7 +102,7 @@ test('the handout fills a slide\'s line with the model\'s numbers, prints a dash
   assert.equal(lineText('PV {pv:0}', {}), 'PV —');
   const h = builtinDeck('hvpg')!;
   const html = handoutHTML(h, [{ hvpg: 11.6, whvp: 16.4, fhvp: 4.8 }]);
-  assert.match(html, /<h1>/); assert.ok(html.includes('Speaker notes'));
+  assert.match(html, /<h1>/); assert.ok(html.includes('Lecture notes'));
   for (const o of h.objectives) assert.ok(html.includes(o.replace(/"/g, '&quot;')), o);
   for (const o of outlineOf(h)) assert.ok(html.includes(o.replace(/&/g, '&amp;')), o);
   for (const [q] of h.checks) assert.ok(html.includes(q.replace(/&/g, '&amp;').replace(/"/g, '&quot;')));

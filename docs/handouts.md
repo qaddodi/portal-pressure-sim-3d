@@ -1,4 +1,8 @@
-# Speaker notes on paper (Present > a talk > Print notes)
+# Lecture notes on paper (Present > a talk > Print notes)
+
+Since 1 Dec 2026 the printed notes are the learner's, not the speaker's (owner: "those PDF notes are NOT presenter facing, but they're LEARNER facing"): they
+are called Lecture notes, carry no minute, no Do line and no sentence telling the speaker what to press, and the run sheet is gone. The Presenter view keeps the speaker's words
+(`notes-model.ts` NOTE_WORDS); the paper's are `handout.ts` LEARNER.
 
 Redesigned from first principles on 29 Nov 2026 (owner: "make them perfect and beautiful to print or save as pdf regardless of what slide deck").
 Code: `src/ui/deck/handout.ts`. Tests: `tests/notes-print.test.ts` (the page) and `tests/notes-match-slides.test.ts` (the notes against their slides).
@@ -19,17 +23,17 @@ three rules hold them to their slide on every talk:
 
 ## What is on the page
 
-- **Opening:** "Speaker notes", the talk's title, its kind, slide count and minutes, the summary, "By the end you can" and the outline.
-- **One block per slide:** the slide number, and the minute it falls at (the talk's minutes shared evenly over its slides); the kicker and the title as
+- **Opening:** "Lecture notes", the talk's title, the author, its kind, slide count and minutes, the summary, "By the end you can" and the outline.
+- **One block per slide:** the slide number; the kicker and the title as
   the room reads them; an **On screen** panel with exactly what the cards show (the case card in italics, each card's line with its readings in bold,
-  the equation, the caution, and the tiles' readings with the key ones in bold); then what to say (the note); **Ask the room** with the answer under it;
+  the equation, the caution, and the tiles' readings with the key ones in bold); then the slide's key line and the note; on the picked slides a **Question** with the answer under it;
   and the sources the note names, set apart in small type at the foot ("Source: Baveno VIII 4.6" sentences, and the slide's own source line).
 - **To close:** the quick check's questions with their answers.
 - On paper the full notes are a two-column journal page (1 Dec 2026, approved: `docs/approved/notes-pdf-layout.md`): the number in the title line, the say line under the
   title, a chart filling its column, and only the top of a block kept whole. Any paper size (Letter or A4): the page sets only its margins.
   The notes tab lays the two columns out itself as sheets (`src/ui/deck/notes-pages.ts`), because Safari prints CSS columns as one column. A sheet is the whole page: the tab
   asks for the reader's paper (Letter or A4) with no margin, so no browser prints its own header or footer, and the sheet draws its margins, running head and foot; iOS, which
-  ignores page rules, gets a smaller sheet. The run sheet prints as one-column sheets the same way. Every sheet ends with the copyright line (words.ts CREDIT) and the page
+  ignores page rules, gets a smaller sheet. Every sheet ends with the copyright line (words.ts CREDIT) and the page
   number, and both title blocks name the author (words.ts AUTHOR). Black ink on white; the On screen panel keeps its
   faint fill when printed.
 - Type is the app's own: Source Serif 4 for the title and slide titles, Inter for everything else, loaded from the app's `fonts/` folder.
@@ -60,15 +64,14 @@ iPhone, an iPad or any other device the menu has no Presenter view button, P doe
 
 ## Run sheet, Do lines, asked questions (1 Dec 2026, approved: `docs/approved/print-notes.md`)
 
-Print notes opens on a run sheet (one row a slide: number, minute, title, say line, Do line, and Ask on the two or three picked slides of the talk), with a two-part control
-to show the full notes instead; Print prints the one showing. Both are written from one notes model (`src/ui/deck/notes-model.ts`), which the Presenter view reads too. The picked
-questions are in `src/decks/say/asked.ts`; every other question moves to "Questions you may get" at the end of the full notes.
+The run sheet and its two-part control were taken out on 1 Dec ("forget about the run sheet"; last in b5e6193d); Print notes opens on the notes, without the Do lines. Both are written from one notes model (`src/ui/deck/notes-model.ts`), which the Presenter view reads too. The picked
+questions are in `src/decks/say/asked.ts`; every other question moves to "More questions" at the end of the notes.
 
 ## Charts (1 Dec 2026, approved: `docs/approved/notes-charts.md`)
 
 Each slide's own chart prints under its On screen panel. It is the picture its data card draws, built by the card's own code from the slide's numbers and written as SVG
 (`src/ui/charts/svg.ts`, ChartEnv `print` in `Chart.tsx`, `src/ui/deck/notes-charts.ts`). Cards that play live (monitors, procedure graphs, the beat record), lists, tables
-and the Tests devices print as words. The page stays text everywhere else.
+and the Tests devices print as words. Every Baveno algorithm prints whole on paper, never the small map (`tests/path-paper.test.ts`). The page stays text everywhere else.
 
 ## Pictures: tried and turned down (30 Nov 2026)
 
