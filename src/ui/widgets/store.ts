@@ -16,10 +16,12 @@ export interface Tunes {
   doppler?: DopTune; fibroscan?: { organ: 'liver' | 'spleen' }; endoscopy?: { view: 'scope' | 'wall' }; lumen?: { vessel: string };
   stent?: { stent: 'TIPS' | 'DIPS'; view: 'inside' | 'curves' | 'compare' };
   scores?: ScoreLabs;
+  /** the What if card's setting to vary (widgets/decide-tools.ts SWEEPS) */
+  whatif?: { sweep: 'stent' | 'cirrhosis' };
 }
 export const DEFAULT_TUNE: Required<Tunes> = {
   doppler: { mode: 'spectrum', invert: false, sweep: 3 }, fibroscan: { organ: 'liver' }, endoscopy: { view: 'scope' }, lumen: { vessel: 'PV_TRUNK' },
-  stent: { stent: 'TIPS', view: 'inside' }, scores: {},
+  stent: { stent: 'TIPS', view: 'inside' }, scores: {}, whatif: { sweep: 'stent' },
 };
 interface Saved { pinned?: string[]; tune?: Tunes }
 function load(): Saved { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}') as Saved; return o && typeof o === 'object' ? o : {}; } catch { return {}; } }

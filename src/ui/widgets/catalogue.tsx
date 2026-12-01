@@ -22,6 +22,12 @@ import { DEFAULT_TUNE, useWidgets } from './store.ts';
 import { HvpgPicture, InstrumentPicture, ZonesPicture, type InstrumentId } from './instruments.tsx';
 import { WatchPicture } from './watch.tsx';
 import { StentPicture } from './stent.tsx';
+import { lazyRetry } from '../../boot/lazy-retry.ts';
+import { LazyBoundary } from '../shell/LazyBoundary.tsx';
+
+// (the two Decide cards that ask the engine "what next": read in when one is first shown, as the Closest trial card is)
+const Treatments = lazyRetry(() => import('./decide.tsx').then((m) => ({ default: m.TreatmentsPicture })));
+const WhatIf = lazyRetry(() => import('./decide.tsx').then((m) => ({ default: m.WhatIfPicture })));
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const NO_TOOL = {};
@@ -34,8 +40,9 @@ function Fluid() {
 
 const INSTRUMENTS: readonly string[] = ['overtime', 'trend', 'doppler', 'fibroscan', 'endoscopy', 'trials'] satisfies InstrumentId[];
 const isInstrument = (id: CardId): id is InstrumentId => INSTRUMENTS.includes(id);
-type Still = 'vitals' | 'abdomen' | 'fluid' | 'watch' | 'stent' | InstrumentId;
-const isStill = (id: CardId): id is Still => id === 'vitals' || id === 'abdomen' || id === 'fluid' || id === 'watch' || id === 'stent' || isInstrument(id);
+type Still = 'vitals' | 'abdomen' | 'fluid' | 'watch' | 'stent' | 'treat' | 'whatif' | InstrumentId;
+const STILLS: readonly string[] = ['vitals', 'abdomen', 'fluid', 'watch', 'stent', 'treat', 'whatif'];
+const isStill = (id: CardId): id is Still => STILLS.includes(id) || isInstrument(id);
 
 /** The cards that do not read the fingerprint (their own engine reads, or none). */
 function still(id: Still, square: number): ReactNode {
@@ -47,6 +54,8 @@ function still(id: Still, square: number): ReactNode {
     case 'fluid': return <Fluid />;
     case 'watch': return <WatchPicture />;
     case 'stent': return <StentPicture />;
+    case 'treat': return <LazyBoundary><Treatments /></LazyBoundary>;
+    case 'whatif': return <LazyBoundary><WhatIf /></LazyBoundary>;
   }
 }
 
