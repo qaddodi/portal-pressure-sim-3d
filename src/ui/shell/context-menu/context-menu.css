@@ -28,6 +28,10 @@
 .fcm[data-mode="sheet"] { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-width: none; border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: 0 -6px 24px var(--glass-drop), inset 0 0 0 1px var(--hairline);
   max-height: calc(100dvh - var(--top-safe, 64px) - 12px); padding-bottom: var(--safe-b, 0px); font-size: 16px; animation: mn-sheet-in var(--d-small) var(--sheet-ease) both; transition: none; }
 html.thumb-ui .sh-clip-in > .fcm[data-mode="sheet"] { z-index: var(--z-sheet-phone); }
+/* Over the thumb dock the sheet rests where every menu sheet rests (app-10-thumb-dock.css `.menu.as-sheet`): one gap above the dock and its view switch (--thumb-occ), 6 px in from the sides, and held to the room
+   between that and the top bar, scrolling past it. Resting at the screen's foot put its last rows under the view switch and the timeline bar (owner's iPhone, 1 Dec: "Open the lobule" cut off by the switcher). */
+html.thumb-ui .fcm[data-mode="sheet"] { --thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); left: calc(var(--safe-l) + 6px); right: calc(var(--safe-r) + 6px); bottom: var(--thumb-bot); padding-bottom: 0;
+  max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); border-radius: var(--r-sheet); box-shadow: 0 8px 24px var(--glass-drop), inset 0 0 0 1px var(--hairline); }
 .fcm[data-mode="sheet"].leaving { opacity: 1; animation: mn-sheet-out var(--d-small) var(--sheet-ease) forwards; }
 .fcm[data-mode="sheet"] .fcm-head { padding: 6px 14px 10px; }
 .fcm[data-mode="sheet"] .fcm-name { font-size: 20px; }
