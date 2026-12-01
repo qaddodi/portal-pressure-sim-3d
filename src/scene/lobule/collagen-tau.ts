@@ -14,6 +14,8 @@ import { EDGE_PLATE_PX, TRACT_FRONT_K, TRACT_RT_PX } from './collagen-edge.ts';
 import { TAU_LO, TAU_MAX, TAU_SPAN } from './growth.ts';
 
 const clamp = (x: number, a: number, b: number): number => Math.min(b, Math.max(a, x));
+/** The squared pre-test's margin (far above any rounding of hypot against a square root). */
+const OUT_MARGIN = 1 + 1e-6;
 /** A bundle's own share of its channel's growth (the rest is the order the bundles start in), and how far its strands' heads are ahead of the pixel they have just reached. */
 export const STRAND_SPAN = 0.5, STRAND_TIP = 0.07, RING_SPAN = 0.2, RING_ORDER = 0.3, RING_RADIAL = 0.35;
 /** Two bundles whose depth at a pixel (d / half) differs by less than this are tied there: the earlier arrival shows (Mohammad, 23 Nov: the black speckle at the portal corner). */
@@ -63,8 +65,12 @@ export function collagenTau(G: CollagenShape, cvIn: number, n: number, box: numb
         const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1;
         for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
           const wx = (x + 0.5) / sc - box, wy = (y + 0.5) / sc - box;
-          const t = clamp(((wx - ax) * dx + (wy - ay) * dy) / L2, 0, 1), ex = ax + t * dx - wx, ey = ay + t * dy - wy, d = Math.hypot(ex, ey);
-          const wd = Wd[i]! + (Wd[i + 1]! - Wd[i]!) * t, half = 2.1 * Math.max(0.5, wd), k = y * n + x;
+          const t = clamp(((wx - ax) * dx + (wy - ay) * dy) / L2, 0, 1), ex = ax + t * dx - wx, ey = ay + t * dy - wy;
+          const wd = Wd[i]! + (Wd[i + 1]! - Wd[i]!) * t, half = 2.1 * Math.max(0.5, wd);
+          // (most of a segment's box lies outside its band: those pixels are dropped on the squared distance, with a margin, before the exact test below; the
+          //  times are the same to the byte, about half the work gone: the freeze after load, 1 Dec)
+          if (ex * ex + ey * ey > half * half * OUT_MARGIN) continue;
+          const d = Math.hypot(ex, ey), k = y * n + x;
           if (d > half) continue;
           const nd = d / half, body = nd <= BODY;
           if (!body && (ht[k] || nd > bs[k]! + TIE)) continue;   // (a pixel under a bundle's body is only ever judged against other bodies)
