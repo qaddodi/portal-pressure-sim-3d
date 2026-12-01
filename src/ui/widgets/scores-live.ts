@@ -4,10 +4,12 @@
 import type { ScoresIn, Level } from '../charts/scores/model.ts';
 
 /** The labs the card's back sets (undefined: not given). */
-export interface ScoreLabs { bili?: number; inr?: number; creatinine?: number; na?: number; he?: Level }
-/** The back's choices: one value in each Child–Pugh band (bilirubin < 2, 2 to 3, > 3 mg/dL; INR < 1.7, 1.7 to 2.3, > 2.3), and creatinine and sodium across the MELD's range. */
-export const LAB_CHOICES = {
-  bili: [1.0, 2.5, 4.0], inr: [1.2, 2.0, 2.6], creatinine: [0.8, 1.5, 2.5], na: [125, 132, 140],
+export interface ScoreLabs { bili?: number; inr?: number; he?: Level }
+/** The back picks a Child–Pugh band in words (Fable rec 68, owner 1 Dec 2026): bilirubin < 2, 2 to 3, > 3 mg/dL; INR < 1.7, 1.7 to 2.3, > 2.3. Each band is held as one value inside it, which scores
+ *  that band's points and is never shown as a measurement; the card makes no MELD from them (it needs measured values, and the back gives none). */
+export const LAB_CHOICES = { bili: [1.0, 2.5, 4.0], inr: [1.2, 2.0, 2.6] } as const;
+export const LAB_BANDS = {
+  bili: ['< 2 mg/dL', '2 to 3 mg/dL', '> 3 mg/dL'], inr: ['< 1.7', '1.7 to 2.3', '> 2.3'],
 } as const;
 export const HE_CHOICES = [['none', 'None'], ['mild', 'Grade 1 to 2'], ['severe', 'Grade 3 to 4']] as const;
 
@@ -18,4 +20,8 @@ export function ascitesLevel(ml: number | null | undefined): Level | undefined {
 }
 
 /** The card's input: the labs from its back, the ascites from the model (the albumin is passed on its own, as a slide passes it). */
-export const liveScoreFacts = (labs: ScoreLabs | undefined, ascMl: number | null | undefined): ScoresIn => ({ ...(labs ?? {}), ascites: ascitesLevel(ascMl) });
+/** `onDiuretics`: ascites controlled on diuretics scores 2 even where no fluid shows (Child–Pugh's convention, rec 67). */
+export function liveScoreFacts(labs: ScoreLabs | undefined, ascMl: number | null | undefined, onDiuretics = false): ScoresIn {
+  const level = ascitesLevel(ascMl), controlled = onDiuretics && level === 'none';
+  return { bili: labs?.bili, inr: labs?.inr, he: labs?.he, banded: true, ascites: controlled ? 'mild' : level, ...(controlled ? { ascitesNote: 'controlled on diuretics' } : {}) };
+}

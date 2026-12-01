@@ -68,7 +68,8 @@ function still(id: Still, square: number): ReactNode {
 /** Child–Pugh and MELD: the model's albumin and ascites, the labs its back sets (scores-live.ts). */
 function ScoresPicture({ f }: { f: Record<string, number | null | undefined> }): ReactNode {
   const labs = useWidgets((s) => s.tune.scores);
-  return <ScoresCard facts={liveScoreFacts(labs, num(f.asc))} albumin={num(f.salb)} />;
+  const diur = !!(isParams(patient.params) && (patient.params as { diuretics?: boolean }).diuretics);
+  return <ScoresCard facts={liveScoreFacts(labs, num(f.asc), diur)} albumin={num(f.salb)} />;
 }
 
 /** The ascites path: the model's grade, diuretics and daily balance (the abdomen card's own reads) with the fingerprint's fluid and TIPS. The patient object is kept while those are the same. */
@@ -78,6 +79,13 @@ function AscitesPath({ fp }: { fp: Fp }) {
   const diur = !!(isParams(patient.params) && (patient.params as { diuretics?: boolean }).diuretics);
   const p = useMemo(() => ({ model: true, grade, diur, rate }), [grade, diur, rate]);
   return <PathCard of="ascites" patient={p} fp={fp} />;
+}
+
+/** The two carvedilol paths in the gallery: they read who the patient is first (the model on carvedilol or not), then the live numbers (Fable rec 66). */
+const CARV_ON = { model: true, carv: true }, CARV_OFF = { model: true, carv: false };
+function CarvPath({ of, fp }: { of: string; fp: Fp }) {
+  const on = !!(isParams(patient.params) && (patient.params as { drugs?: { carvedilol?: boolean } }).drugs?.carvedilol);
+  return <PathCard of={of} patient={on ? CARV_ON : CARV_OFF} fp={fp} />;
 }
 
 /** The cross-section card: the vessel its back chose (docs/approved/card-edit.md), the main portal vein until then. */
@@ -168,8 +176,8 @@ export function Picture({ id, square }: { id: CardId; square: number }): ReactNo
     case 'lumen': return <LumenCardPicture />;
     case 'path': return <PathCard of="first-visit" patient={{ lsm: num(f.lsm), plt: num(f.plt), bmi: false, ant: false }} fp={f} />;
     // (the two carvedilol paths read the live patient themselves: stiffness for stopping it, blood pressure for holding it; path-algos patientFor)
-    case 'stopcarv': return <PathCard of="stopcarv" fp={f} />;
-    case 'holdcarv': return <PathCard of="holdcarv" fp={f} />;
+    case 'stopcarv': return <CarvPath of="stopcarv" fp={f} />;
+    case 'holdcarv': return <CarvPath of="holdcarv" fp={f} />;
     // (the model's own ascites and clot light these two: the card's patient carries `model`, and the path's patientFor reads the fingerprint's ascites, TIPS and clot)
     case 'ascites': return <AscitesPath fp={f} />;
     case 'pvtocc': return <PathCard of="pvtocc" patient={FROM_MODEL} fp={f} />;

@@ -31,12 +31,14 @@ export default {
   lit(p) {
     const q = p || {};
     const L = new Set(['root']);
+    if (q.state === 'off') { L.add('off'); return L; }
     if (bad(q)) L.add('low'); else L.add(q.held ? 'back' : 'okk');
     return L;
   },
-  outcomes: ['low', 'okk', 'back'],
-  outcomeOf: (L) => ['low', 'okk', 'back'].find((k) => L.has(k)) || null,
+  outcomes: ['low', 'okk', 'back', 'off'],
+  outcomeOf: (L) => ['off', 'low', 'okk', 'back'].find((k) => L.has(k)) || null,
   reading(key, p) {
+    if (key === 'off') return { head: 'Not on carvedilol', tone: 'n', stmt: '4.6', why: 'The model is not on carvedilol.', next: 'This path starts when a patient on it decompensates.' };
     if (key === 'low') {
       const why = [lowSbp(p) && `SBP ${p.sbp} mmHg is <90`, lowMap(p) && `MAP ${p.map} mmHg is <65`, p.hrs && 'there is HRS-AKI'].filter(Boolean).join(' and ');
       return { head: p.held ? 'Stay off carvedilol' : 'Reduce or stop carvedilol', tone: 'bad', stmt: '4.6', why: `${why.charAt(0).toUpperCase()}${why.slice(1)}.`, next: 'Restart when the HRS-AKI has resolved and the BP has recovered.' };
@@ -45,9 +47,11 @@ export default {
     if (key === 'back') return { head: 'Restart and re-titrate', tone: 'ok', stmt: '4.7', why: `The BP has recovered (SBP ${p.sbp} mmHg${Number.isFinite(p.map) ? `, MAP ${p.map} mmHg` : ''}) and there is no HRS-AKI.`, next: 'Re-titrate to the dose the patient tolerates.' };
     return { head: 'Continue carvedilol', tone: 'ok', stmt: '4.6', why: `SBP ${p.sbp} mmHg is ≥90${Number.isFinite(p.map) ? `, MAP ${p.map} mmHg is ≥65` : ''} and there is no HRS-AKI.`, next: 'Monitor BP and renal function at every visit.' };
   },
-  chips: (p, tiled = NONE) => [p.held ? 'Carvedilol held' : 'On carvedilol', !tiled.has('sbp') && `SBP ${p.sbp}`, Number.isFinite(p.map) && !tiled.has('map') && `MAP ${p.map}`, p.hrs ? 'HRS-AKI' : 'No HRS-AKI'].filter(Boolean),
+  chips: (p, tiled = NONE) => p.state === 'off' ? ['Not on carvedilol'] : [p.held ? 'Carvedilol held' : 'On carvedilol', !tiled.has('sbp') && `SBP ${p.sbp}`, Number.isFinite(p.map) && !tiled.has('map') && `MAP ${p.map}`, p.hrs ? 'HRS-AKI' : 'No HRS-AKI'].filter(Boolean),
   patientFor(tool, fp, shown = (k, v) => v) {
     const t = tool?.patient || {}, b = { ...DEFAULT, ...t };
+    // (the gallery card: `patient.model`; the model off carvedilol is not on this path, owner 1 Dec 2026, Fable rec 66. A slide's patient never carries `model`.)
+    if (b.model && !b.carv) return { state: 'off', held: false, sbp: DEFAULT.sbp, hrs: false };
     const typed = Number.isFinite(t.sbp) || Number.isFinite(t.map), live = !typed && fp && Number.isFinite(fp.sbp) && Number.isFinite(fp.map);
     const p = { held: !!b.held, sbp: live ? Math.round(shown('sbp', fp.sbp)) : Number.isFinite(b.sbp) ? b.sbp : DEFAULT.sbp, hrs: !!b.hrs };
     if (live) p.map = Math.round(shown('map', fp.map));

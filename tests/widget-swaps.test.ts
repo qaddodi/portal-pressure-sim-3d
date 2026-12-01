@@ -122,7 +122,7 @@ test('T1: the Closest trial card never leaves a big empty box: with no trial nea
 test('the gallery\'s new live cards (1 Dec): the stiffness and platelets plane, Child–Pugh and MELD with the labs from its back', async () => {
   const cat = read('src/ui/widgets/catalogue.tsx');
   assert.match(cat, /case 'plane': return <PlaneCard plane="csph" ring=\{f\} \/>;/);
-  assert.match(cat, /<ScoresCard facts=\{liveScoreFacts\(labs, num\(f\.asc\)\)\} albumin=\{num\(f\.salb\)\} \/>/);
+  assert.match(cat, /<ScoresCard facts=\{liveScoreFacts\(labs, num\(f\.asc\), diur\)\} albumin=\{num\(f\.salb\)\} \/>/);
   const { ascitesLevel, liveScoreFacts, LAB_CHOICES } = await import('../src/ui/widgets/scores-live.ts');
   const { scoresOf } = await import('../src/ui/charts/scores/model.ts');
   const { cpBilirubin, cpInr } = await import('../src/engine/hales/portal/risk-scores.js');
@@ -132,10 +132,34 @@ test('the gallery\'s new live cards (1 Dec): the stiffness and platelets plane, 
   assert.deepEqual([0, 149, 150, 1499, 1500, 6000].map(ascitesLevel), ['none', 'none', 'mild', 'mild', 'moderate', 'moderate']);
   // nothing made up: no labs given, no total
   assert.equal(scoresOf(liveScoreFacts({}, 3000), 2.3).total, null);
-  const s = scoresOf(liveScoreFacts({ bili: 2.5, inr: 2.0, he: 'none', creatinine: 1.5, na: 132 }, 3000), 2.3);
+  const s = scoresOf(liveScoreFacts({ bili: 2.5, inr: 2.0, he: 'none' }, 3000), 2.3);
   assert.equal(s.total, 2 + 3 + 2 + 3 + 1);
   assert.equal(s.cls, 'C');
-  assert.ok(s.meld != null);
+  // (Fable rec 68: the back's bands are said in words and never make a MELD)
+  assert.equal(s.meld, null);
+  assert.deepEqual([s.rows[0]!.value, s.rows[2]!.value], ['2 to 3 mg/dL', '1.7 to 2.3']);
+  // (rec 67: no fluid but diuretics on is ascites controlled on diuretics, 2 points; no diuretics, none, 1 point)
+  const base = { bili: 1.0, inr: 1.2, he: 'none' as const };
+  const on = scoresOf(liveScoreFacts(base, 0, true), 4.0), off = scoresOf(liveScoreFacts(base, 0, false), 4.0);
+  assert.equal(on.rows[3]!.pts, 2); assert.equal(on.rows[3]!.value, 'controlled on diuretics');
+  assert.equal(off.rows[3]!.pts, 1); assert.equal(off.rows[3]!.value, 'none');
+  assert.equal(scoresOf(liveScoreFacts(base, 3000, true), 4.0).rows[3]!.pts, 3);
+});
+
+test('the gallery\'s carvedilol paths read who the patient is first (Fable rec 66); a slide\'s patient is unchanged', async () => {
+  const { patientOf, litOf, outcomeOf, readingFor, chipsOf } = await import('../src/ui/charts/path/model.ts');
+  for (const [of, word] of [['stopcarv', 'recompensates'], ['holdcarv', 'decompensates']] as const) {
+    const off = patientOf(of, { model: true, carv: false }, { lsm: 5, ssm: 20, sbp: 120, map: 90 });
+    const out = outcomeOf(of, litOf(of, off))!;
+    assert.equal(out, 'off');
+    const r = readingFor(of, out, off);
+    assert.equal(r.head, 'Not on carvedilol');
+    assert.match(r.next, new RegExp(`starts when a patient on it ${word}`));
+    assert.deepEqual(chipsOf(of, off), ['Not on carvedilol']);
+    const on = patientOf(of, { model: true, carv: true }, { lsm: 5, ssm: 20, sbp: 120, map: 90 });
+    assert.notEqual(outcomeOf(of, litOf(of, on)), 'off');
+    assert.notEqual(outcomeOf(of, litOf(of, patientOf(of, undefined, { lsm: 5, ssm: 20, sbp: 120, map: 90 }))), 'off');
+  }
 });
 
 test('the gallery\'s lymph card is the Ascites talk\'s own card (window and forces, as ascites/start, lymph and balance draw it; owner, 1 Dec: "the one we have now sucks")', () => {
