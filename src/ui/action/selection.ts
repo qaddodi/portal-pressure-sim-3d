@@ -51,5 +51,10 @@ export function scenePicked(id: string | null): void {
   if (!(cur?.type === 'edge' && cur.id === id)) useSelection.setState({ sel: { type: 'edge', id } });
 }
 
+/** A tap on the figure while a mode holds the taps (the shunt waiting for its target): handed to the mode at once. It never goes through the scene's pick: the shunt's targets are lit,
+ *  and while vessels are lit the reconciler does not apply a pick (reconcile.ts), so a pick sent that way never came back and a tap on a target did nothing (owner, 1 Dec:
+ *  "i click add shunt from here, and when i click on a good target nothing happens"). True when a mode took it. */
+export function passScenePick(id: string | null): boolean { if (!pickHold) return false; pickHold(id); return true; }
+
 /** Whether a mode holds the scene's taps (the shunt waiting for its target). */
 export const scenePicksHeld = (): boolean => pickHold != null;
