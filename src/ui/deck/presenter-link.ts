@@ -1,6 +1,6 @@
 // The talk's side of the Presenter view (2D presenter-view.js, copied as from2d/presenter-view.js): while a talk is on show, every position it reaches is published to a second
 // window (?presenter-view=<session>, presenter-window.ts), and that window's Next, Back and jump come back here. One talk, one session, so a second tab never takes this one's keys.
-import { useUi } from '../ui-store.ts';
+import { useUi, atEnd } from '../ui-store.ts';
 import { useShell } from '../shell/store.ts';
 import { createPresenterLink as create2d } from './from2d/presenter-view.js';
 import { CHECK_TITLE, CHECK_LINE } from '../../decks/check.ts';
@@ -17,7 +17,8 @@ interface Link {
   open(): boolean; end(): void; close(): void;
   publish(deck: { id: string; title: string }, slides: unknown[], i: number, beat?: number, beats?: number, sayFor?: (i: number) => (t: string) => string): void;
 }
-const createPresenterLink = create2d as unknown as (o: { onCmd(c: { c: 'next' | 'prev' | 'go'; i?: number }): void; onBlocked(): void }) => Link;
+type Cmd = { c: 'next' | 'prev' | 'go'; i?: number } | { c: 'key'; k: string; code: string; shift: boolean };
+const createPresenterLink = create2d as unknown as (o: { onCmd(c: Cmd): void; onBlocked(): void }) => Link;
 let link: Link | null = null;
 let off: (() => void) | null = null;
 let numbers: { deck: string; fps: Fp[] } | null = null;
@@ -75,10 +76,7 @@ function publish(): void {
 function ensure(): Link {
   if (link) return link;
   link = createPresenterLink({
-    onCmd: (c: { c: 'next' | 'prev' | 'go'; i?: number }) => {
-      const ui = useUi.getState();
-      if (c.c === 'next') ui.move('next'); else if (c.c === 'prev') ui.move('back'); else if (c.i != null) ui.go(c.i);
-    },
+    onCmd: (c: Cmd) => runCmd(c),
     onBlocked: () => useShell.getState().say(W.noNotesWindow, 'bad'),
   });
   let at = useUi.getState();
@@ -86,6 +84,17 @@ function ensure(): Link {
     if (s.deck !== at.deck || s.pos !== at.pos || s.stops !== at.stops) { at = s; if (s.deck && numbers?.deck !== s.deck.id) void load(s.deck); publish(); }
   });
   return link;
+}
+
+/** What the notes window asks of the talk, carried out by the talk's own paths (1 Dec 2026, "presenter view is just broken"): its Next is the pill's Next (on the last slide it finishes the talk,
+ *  where it used to do nothing), and a key pressed in it is the same key pressed here (useDeckInput reads it: clicker.ts), so B, a number and Enter, G and L work from either window. */
+export function runCmd(c: Cmd, win: Pick<Window, 'dispatchEvent'> | null = typeof window === 'undefined' ? null : window): void {
+  const ui = useUi.getState();
+  // (finish.ts comes when it is first needed: the boot entry holds its file count, tests/boot-entry.test.ts)
+  if (c.c === 'next') { if (atEnd(ui)) void import('../cards/finish.ts').then((m) => m.finishTalk()); else ui.move('next'); }
+  else if (c.c === 'prev') ui.move('back');
+  else if (c.c === 'go') { if (c.i != null) ui.go(c.i); }
+  else if (c.c === 'key' && win && typeof KeyboardEvent === 'function') win.dispatchEvent(new KeyboardEvent('keydown', { key: c.k, code: c.code, shiftKey: c.shift, bubbles: true, cancelable: true }));
 }
 
 async function load(d: Deck): Promise<void> {

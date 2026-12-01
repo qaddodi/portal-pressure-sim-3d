@@ -10,7 +10,7 @@
 export const CHANNEL = 'pps-presenter-view';
 export const VIEW_QUERY = 'presenter-view';
 export const PROTOCOL = 1;
-export const COMMANDS = Object.freeze(['next', 'prev', 'go']);
+export const COMMANDS = Object.freeze(['next', 'prev', 'go', 'key']);
 export const BEAT_MS = 2000;       // (the talk's heartbeat while a notes window is open: a window that hears nothing for STALE_MS says it is disconnected)
 export const STALE_MS = 3 * BEAT_MS + 500;
 const SID = /^[0-9a-z]{12,64}$/;
@@ -27,6 +27,8 @@ export const channelOf = (sid) => `${CHANNEL}:${sid}`;
 export function commandOf(m, sid) {
   if (!m || typeof m !== 'object' || m.v !== PROTOCOL || m.sid !== sid || m.t !== 'cmd' || !COMMANDS.includes(m.c)) return null;
   if (m.c === 'go') return Number.isInteger(m.i) && m.i >= 0 && m.i < 10000 ? { c: 'go', i: m.i } : null;
+  // (a clicker key pressed while the notes window has the focus, 1 Dec 2026: B, a number and Enter, G and L reach the talk as they would in its own window; the talk's clicker.ts decides what each does)
+  if (m.c === 'key') return typeof m.k === 'string' && /^[\w .,]{1,12}$/.test(m.k) && (m.code == null || (typeof m.code === 'string' && /^\w{0,24}$/.test(m.code))) ? { c: 'key', k: m.k, code: m.code ?? '', shift: m.shift === true } : null;
   return { c: m.c };
 }
 /** Whether a message from the talk is one this notes window follows. */
@@ -76,7 +78,8 @@ export function createPresenterLink({ onCmd, onBlocked, sid = newSession(), beat
     // Opens (or brings forward) the window; call it inside a key press or a tap so the browser lets it open.
     open() {
       try {
-        if (!win || win.closed) win = window.open(new URL(`?${VIEW_QUERY}=${sid}`, location.href.split('#')[0]).href, channelOf(sid), 'popup=yes,width=1000,height=680');
+        // (one window name for every talk, 1 Dec 2026: a talk restarted after a reload takes over the notes window still open from before, instead of leaving it "Disconnected" and opening a second one)
+        if (!win || win.closed) win = window.open(new URL(`?${VIEW_QUERY}=${sid}`, location.href.split('#')[0]).href, CHANNEL, 'popup=yes,width=1000,height=680');
         else win.focus();
       } catch { win = null; }
       if (!win) onBlocked?.(); else startBeat();

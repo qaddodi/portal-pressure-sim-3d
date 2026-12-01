@@ -226,3 +226,24 @@ test('the menu entry, the P key and the library call all check the Mac gate', ()
   assert.match(rd('src/ui/deck/useDeckInput.ts'), /case 'presenter': if \(canPresenterView\(\)/);
   assert.match(rd('src/ui/talk/library.ts'), /if \(!canPresenterView\(\)\) return;/);
 });
+
+test('the Presenter view works (1 Dec 2026, "presenter view is just broken"): its window lifts the cover by the cover\'s own path, its keys are the talk\'s keys, its Next is the pill\'s, a reopened talk takes over its window', async () => {
+  const rd = (f: string) => readFileSync(join(import.meta.dirname, '..', f), 'utf8');
+  const win = rd('src/ui/deck/presenter-window.ts');
+  assert.doesNotMatch(win, /getElementById\('boot'\)\?\.remove\(\)/, 'the cover is never taken off by hand (that left #root inert: the buttons did nothing)');
+  assert.match(win, /ppsBootLift\?\.\(\)/);
+  for (const m of win.matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)) assert.ok(Number(m[1]) >= 12, `no text under the 12 px floor (type.md): ${m[0]}`);
+  assert.doesNotMatch(win, /letter-spacing:\s*\.08em/, 'caps use the one caps tracking, --caps-ls');
+  const { forwards } = await import('../src/ui/deck/presenter-window.ts');
+  const k = (key: string, code = '') => forwards({ key, code, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false });
+  for (const key of ['ArrowRight', 'ArrowLeft', ' ', 'Enter', 'PageDown', 'PageUp', 'Home', 'End', '5', '.']) assert.ok(k(key), `${key} goes to the talk`);
+  for (const [key, code] of [['b', 'KeyB'], ['g', 'KeyG'], ['l', 'KeyL'], ['w', 'KeyW']]) assert.ok(k(key, code), `${key} goes to the talk`);
+  for (const [key, code] of [['Escape', ''], ['f', 'KeyF'], ['p', 'KeyP'], ['Tab', ''], ['x', 'KeyX']]) assert.equal(k(key, code), false, `${key} stays in the notes window`);
+  assert.equal(forwards({ key: 'ArrowRight', code: '', ctrlKey: false, metaKey: true, altKey: false, shiftKey: false }), false, 'a shortcut with Cmd is the browser\'s');
+  const sid = newSession();
+  assert.deepEqual(commandOf({ v: PROTOCOL, sid, t: 'cmd', c: 'key', k: 'b', code: 'KeyB', shift: false }, sid), { c: 'key', k: 'b', code: 'KeyB', shift: false });
+  assert.equal(commandOf({ v: PROTOCOL, sid, t: 'cmd', c: 'key', k: '<script>' }, sid), null, 'a key is a key name, nothing else');
+  const link = rd('src/ui/deck/presenter-link.ts');
+  assert.match(link, /if \(c\.c === 'next'\) \{ if \(atEnd\(ui\)\) void import\('..\/cards\/finish.ts'\)\.then\(\(m\) => m\.finishTalk\(\)\); else ui\.move\('next'\); \}/, 'Next on the last slide finishes the talk, as the pill\'s does');
+  assert.match(rd('src/ui/deck/from2d/presenter-view.js'), /window\.open\([^;]*, CHANNEL, 'popup=yes/, 'one window name for every talk');
+});
