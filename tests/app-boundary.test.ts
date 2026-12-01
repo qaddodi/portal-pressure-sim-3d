@@ -30,16 +30,16 @@ function caught(B: unknown, props: unknown, err: unknown): { state: unknown; ren
 }
 const html = (n: unknown) => renderToStaticMarkup(n as never);
 
-test('figure layer: the fallback says the figure stopped, with Reload, Copy details and the 2D link', () => {
+test('figure layer: the fallback says the figure stopped, with Reload and Copy details, and no 2D link', () => {
   const b = caught(m.AppBoundary, { layer: 'figure', children: 'KID' }, new Error('three exploded'));
   const h = html(b.render());
   assert.match(h, /role="alert"/); assert.match(h, /The figure stopped drawing/); assert.match(h, /three exploded/);
-  assert.match(h, />Reload</); assert.match(h, />Copy details</); assert.match(h, /href="https:\/\/qaddodi\.github\.io\/portal-pressure-simulator\/"/);
+  assert.match(h, />Reload</); assert.match(h, />Copy details</); assert.ok(!/portal-pressure-simulator|2D simulator/.test(h), 'no link to the retired 2D app (owner, 1 Dec: "Yes remove")');
   assert.ok(!/KID/.test(h), 'the failed child is gone');
 });
-test('root layer: a full card with Reload, Copy details and the 2D link', () => {
+test('root layer: a full card with Reload and Copy details, and no 2D link', () => {
   const h = html(caught(m.AppBoundary, { layer: 'root', children: 'KID' }, new Error('shell threw')).render());
-  assert.match(h, /Something went wrong/); assert.match(h, /sh-crash-root/); assert.match(h, />Reload</); assert.match(h, />Copy details</); assert.match(h, /2D simulator/);
+  assert.match(h, /Something went wrong/); assert.match(h, /sh-crash-root/); assert.match(h, />Reload</); assert.match(h, />Copy details</); assert.ok(!/2D simulator/.test(h), 'no 2D link');
 });
 test('with no error a boundary renders its children untouched', () => {
   const b = new (m.AppBoundary as never as new (p: unknown) => { render(): unknown })({ layer: 'figure', children: 'KID' });
