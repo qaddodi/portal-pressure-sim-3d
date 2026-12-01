@@ -5,7 +5,7 @@ import type { Deck, Slide } from '../../decks/schema.ts';
 import type { Stop } from '../deck/presenter-machine.ts';
 import { copiedSlideOf } from '../../scene/labels/deck-link.ts';
 import { hasToolChart, hasVisualChart } from '../../decks/charts.ts';
-import { SPLIT_PAGES } from '../../decks/overlay.ts';
+import { SPLIT_PAGES, FIRST } from '../../decks/overlay.ts';
 
 type F = Record<string, unknown> & { tool?: { kind?: string; range?: string; catheter?: unknown } | null };
 
@@ -38,16 +38,17 @@ export const isNextPart = (deckId: string, prevId: string, nextId: string): bool
   return base !== nextId && SPLIT_PAGES[`${deckId}/${base}`] != null && (prevId === base || prevId.startsWith(`${base}-`));
 };
 
-// 2D keepData for a slide pair. `part`: next is the next part of prev's slide. The procedure prev owns does not stop the
-// card being kept: the later part has none of its own, and the card goes on with the graph it drew.
+// 2D keepData for a slide pair. `part`: next is the next part of prev's slide. What the cut gives the first part only (FIRST:
+// a procedure, a time-lapse, a question, the patient) does not stop the card being kept: the later part has none of it, and the
+// card goes on with the instrument it drew.
 export function keepData(prev: F, next: F, part = false): boolean {
   const from = dataPlan(prev), to = dataPlan(next);
-  const own = (s: F | null) => (part && s === prev ? ownData(s && { ...s, procedure: undefined }) : ownData(s));
-  if (!from || !to || from !== to || own(prev) || ownData(next)) return false;
+  const rest = part ? (Object.fromEntries(Object.entries(prev).filter(([k]) => !(FIRST as readonly string[]).includes(k))) as F) : prev;
+  if (!from || !to || from !== to || ownData(rest) || ownData(next)) return false;
   const swap = swaps(next);
   // (a time-lapse slide whose instrument rides a change of patient keeps the card too: the chart draws the days into it; Mohammad 28 Nov, Hyperdynamic 2 to 3)
   if (next.lapse && !eases(next.tool)) return false;
-  if (prev.lapse && !eases(prev.tool)) return false;
+  if (rest.lapse && !eases(prev.tool)) return false;
   return !swap || eases(next.tool);
 }
 

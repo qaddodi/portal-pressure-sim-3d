@@ -23,9 +23,6 @@ test('a procedure on the first part does not stop the card being kept for the la
   assert.equal(keepData(a, b, false), false, 'two unrelated slides: the procedure owns the screen');
 });
 
-// (a first part that owns the screen by a time-lapse or a held question has its own card for the later part: unchanged here, listed in the report as a suggestion)
-const OWN_BY_FIRST = new Set(['carvedilol/ascites', 'tips-complete/waist', 'tips-complete/jet', 'treatment/carv']);
-
 test('every later part of every cut slide, in every deck, is on its first part\'s card (a procedure never stops it)', async () => {
   let checked = 0;
   for (const k of Object.keys(SPLIT_PAGES)) {
@@ -34,7 +31,6 @@ test('every later part of every cut slide, in every deck, is on its first part\'
     const idx = (id: string) => stops.findIndex((s) => s.kind === 'slide' && s.slide.id === id);
     const first = idx(base);
     assert.ok(first >= 0, k);
-    if (OWN_BY_FIRST.has(k)) continue;
     for (let i = 1; i < SPLIT_PAGES[k]!; i++) {
       const j = idx(partId(base, i));
       assert.ok(j > first, `${k} part ${i + 1} exists`);
