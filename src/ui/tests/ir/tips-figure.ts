@@ -30,7 +30,7 @@ const W12 = 12, W11 = 12;
 const SLICES = 64, VEIN_SLICES = 14;
 
 /** What the figure's SVG held in fixed pieces and the 2D file kept in closures: the usual-range word's spot and the PPG word's spot are kept between frames so a word never hops about as a slider moves. */
-export interface FigKeep { usualPick: number; ppgPick: number }
+export interface FigKeep { usualPick: number; /** the y the PPG word stands at (0: not placed yet) */ ppgPick: number }
 export const newKeep = (): FigKeep => ({ usualPick: 0, ppgPick: 0 });
 
 /** The wires of the cut stent in the order the 2D piece draws them. */
@@ -102,7 +102,7 @@ export function tipsFigureFrame(st: StentState, c: ChartCtx, o: FigOpts): Frame 
     const w = (xb - xa) / VEIN_SLICES;
     for (let i = 0; i < VEIN_SLICES; i++) {
       const xi = xa + (i + 0.5) * w, q = ex ? presAt(ivc + t.P[sampleAt(xi, len, L)]!) : ([0, 0, 0, 1] as Rgba);
-      p.rectFill(xa + i * w, y, w + 0.4, hh, mul(q, cm * ex * 0.7));
+      p.rectFill(xa + i * w, y, Math.min(w + 0.4, xb - (xa + i * w)), hh, mul(q, cm * ex * 0.7));   // (the overlap that hides the seam stops at the box's edge)
     }
   };
   vein(0, x0 + 2, cy - L.pvH! / 2, L.pvH!);
@@ -240,15 +240,30 @@ function paintChart(p: Pic, st: StentState, o: ReturnType<typeof traceFor>, L: R
   p.line([xs - 4, yP(pIn), xs, yP(pIn), xs, yP(pOut), xs - 4, yP(pOut)], 'tf.brk.stent', ap);
   p.text(xs - 8, yP(pIn) + 12, dpWord(st.dp) as string, 'tf.lab.stent', W12, 'end', ap);
   p.line([xg + 4, yP(pv), xg, yP(pv), xg, yP(ivc), xg + 4, yP(ivc)], 'tf.brk.ppg', ap);
-  // its words beside it, halfway down (under the portal vein's flat line); a bracket too short for them puts them just under its foot
-  const bh = yP(ivc) - yP(pv);
-  // (Its words stand where the trace is not: halfway down, else just above the IVC's guide, else under it. The trace's own drop ran through them on a phone, play-test F10.)
+  // its words beside it, in the clear (no word on a line). The lines are the chart's rules, the two dashed guides and the trace; the word stands halfway down the bracket, else at the nearest
+  // height above or below that where none of them runs through it. The spot it has stays while it is clear, so it never hops about as a slider moves.
+  const bh = yP(ivc) - yP(pv), yIvc = yP(ivc);
   const pw = ppgWord(st.ppg) as string, tx0 = xg + 8, tx1 = tx0 + pw.length * 7.2 + 4;
-  const hitsTrace = (y: number) => { for (let i = 0; i <= TRACE_N; i++) { const x = pLine[2 * i]!; if (x < tx0 - 2 || x > tx1) continue; if (Math.abs(pLine[2 * i + 1]! - y) < 9) return true; } return false; };
-  const yIvc = yP(ivc), cand = [(yP(pv) + yIvc) / 2, yIvc - 9, yIvc + 10];
-  const kept = keep.ppgPick < cand.length && !hitsTrace(cand[keep.ppgPick]!) ? keep.ppgPick : cand.findIndex((y) => !hitsTrace(y));   // (the spot it has stays while it is clear, so it never hops about as a slider moves)
-  keep.ppgPick = kept < 0 ? 0 : kept;
-  p.text(tx0, bh < 28 ? yIvc + 10 : cand[keep.ppgPick]!, pw, 'tf.lab.ppg', W12, 'start', ap);
+  const rules = [yP(pIn), yIvc]; for (let i = 0; i < 4; i++) rules.push(bot - ((bot - top) * i) / (3 * HEAD));
+  // (the trace is walked segment by segment in small steps, so a steep drop between two samples is never stepped over)
+  const clearAt = (y: number) => {
+    for (const r of rules) if (Math.abs(r - y) < 9) return false;
+    for (let i = 0; i < TRACE_N; i++) {
+      const xa = pLine[2 * i]!, xb = pLine[2 * i + 2]!, ya = pLine[2 * i + 1]!, yb = pLine[2 * i + 3]!;
+      if (Math.max(xa, xb) < tx0 - 2 || Math.min(xa, xb) > tx1) continue;
+      const n = Math.max(1, Math.ceil(Math.abs(yb - ya) / 3));
+      for (let q = 0; q <= n; q++) { const x = xa + ((xb - xa) * q) / n; if (x >= tx0 - 2 && x <= tx1 && Math.abs(ya + ((yb - ya) * q) / n - y) < 9) return false; }
+    }
+    return true;
+  };
+  let ppgY = keep.ppgPick > 0 && clearAt(keep.ppgPick) ? keep.ppgPick : 0;
+  if (!ppgY) {
+    const mid = bh < 28 ? yIvc + 10 : (yP(pv) + yIvc) / 2, lo = bh < 28 ? yIvc + 4 : yP(pv) + 8, hi = bot - 6;   // (inside the bracket first, then under its foot)
+    for (let d = 0; d <= 60 && !ppgY; d += 2) for (const y of d ? [mid - d, mid + d] : [mid]) if (y >= lo && y <= hi && clearAt(y)) { ppgY = y; break; }
+    if (!ppgY) ppgY = mid;
+  }
+  keep.ppgPick = ppgY;
+  p.text(tx0, ppgY, pw, 'tf.lab.ppg', W12, 'start', ap);
   p.text(0, L.titleY!, 'Pressure, mmHg', 'stent.cap', W11, 'start', ap);
   for (let i = 0; i < 3; i++) p.text(0, bot - ((bot - top) * (i + 1)) / (3 * HEAD) - 7, int((pHi * (i + 1)) / 3), 'stent.cap', W11, 'start', ap);
 }
