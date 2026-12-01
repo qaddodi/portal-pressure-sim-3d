@@ -14,17 +14,18 @@ import { parseLine, type Piece } from '../text/line.ts';
 import { reading, lineText } from './line-text.ts';
 import { outlineOf, OBJECTIVES_HEAD, OUTLINE_HEAD } from '../../decks/outline.ts';
 import { CHECK_TITLE } from '../../decks/check.ts';
-import { SPLIT_PAGES, partId } from '../../decks/overlay.ts';
 import { caseOf } from '../../decks/schema.ts';
 import { slideFps, type Fp } from '../talk/slide-states.ts';
 import { plainText } from '../text/tokens.ts';
 import { TILE } from '../charts/tiles.generated.ts';
 import { download } from './download.ts';
 import { sayOf } from '../../decks/say/index.ts';
+import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
+import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 
 const esc = (t: unknown) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
-export { lineText };
+export { lineText, blocksOf, minuteAt, splitSources };
 export const slug = (t: string) => t.replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
 
 /** The same line as HTML, with the readings and the bold words in bold, as the card sets them. */
@@ -52,29 +53,6 @@ export function eqHTML(parts: readonly EqPart[]): string {
     }
     return p.sub ? `${esc(p.text)}<sub>${esc(p.sub)}</sub>` : esc(p.text);
   }).join(' ');
-}
-
-/** A note's own sentences and the ones that only name its sources ("Source: Baveno VIII 4.6; AASLD 2024."), which print apart, small, at the foot of the block. */
-export function splitSources(notes: string): { say: string; sources: string[] } {
-  const parts = notes.split(/(?<=[.?!])\s+(?=[A-Z(])/);
-  const sources: string[] = [], say: string[] = [];
-  for (const p of parts) {
-    const m = /^Sources?:\s*(.+?)\.?$/.exec(p.trim());
-    if (m) sources.push(m[1]!); else say.push(p);
-  }
-  return { say: say.join(' ').trim(), sources };
-}
-
-/** The slides of a deck as the page prints them: one block per slide the author wrote, a slide that was cut into several cards (its parts `<id>-2`, `<id>-3`) gathered back into one. */
-export function blocksOf(d: Pick<Deck, 'id' | 'slides'>): { at: number; parts: Slide[] }[] {
-  const out: { at: number; parts: Slide[] }[] = [];
-  d.slides.forEach((s, i) => {
-    const last = out.at(-1), base = last?.parts[0];
-    const n = base ? SPLIT_PAGES[`${d.id}/${base.id}`] ?? 0 : 0;
-    if (base && n > 1 && last!.parts.length < n && s.id === partId(base.id, last!.parts.length)) last!.parts.push(s);
-    else out.push({ at: i, parts: [s] });
-  });
-  return out;
 }
 
 // (the app's own faces and ranges, as public/fonts/fonts.css declares them; tests/notes-print.test.ts holds the two lists the same)
@@ -157,6 +135,31 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
 .check ol { margin: 10px 0 0; padding-left: 1.3em; } .check li { margin-top: 12px; } .check li::marker { color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .check .q { margin: 0; font-weight: 600; } .check .a { margin: 3px 0 0; color: var(--ink-2); }
 .foot { margin-top: 36px; font-size: 11px; color: var(--ink-3); }
+/* what the speaker presses beyond one Next, under the title (notes-model.ts doOf) */
+.do { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); } .do .lbl { display: inline; margin: 0 6px 0 0; }
+.later ol { list-style: none; padding-left: 0; } .later .from { margin: 0 0 2px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+/* the two layouts and the one raised control of two parts that shows one (HUMANIZED-DESIGN.md section 3: the instrument tab strips' look, on paper's colours) */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 28px; }
+.bar[hidden] { display: none; }
+.seg { display: flex; gap: 2px; padding: 3px; border-radius: 11px; background: #ebe6dc; }
+.seg button { padding: 9px 16px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-2); font-weight: 600;
+  transition: background-color .2s ease, color .2s ease, box-shadow .2s ease; }
+.seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 4px -1px rgb(0 0 0 / .22); }
+body[data-show="run"] #full, body[data-show="full"] #run { display: none; }
+@keyframes notes-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) { body[data-show] .layout { animation: notes-in .24s ease-out; } }
+/* the run sheet: one ruled row a slide, under the talk's parts */
+.r-head { padding-bottom: 18px; border-bottom: 1.5px solid var(--ink); }
+.r-sec { margin: 22px 0 10px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.r-row { padding: 14px 0 13px; border-bottom: 1px solid var(--rule); break-inside: avoid; page-break-inside: avoid; }
+.r-grid { display: grid; grid-template-columns: 56px 1fr; column-gap: 20px; }
+.r-t { margin: 0; font: 600 17px/1.3 'Source Serif 4', 'Iowan Old Style', Georgia, serif; }
+.r-say { margin: 4px 0 0; font-size: 15px; line-height: 1.45; }
+.r-do { margin: 5px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.r-ask { margin: 6px 0 0; font-size: 14px; line-height: 1.45; font-style: italic; color: var(--ink-2); }
+.r-do span, .r-ask span { font-style: normal; font-weight: 600; color: var(--ink); margin-right: 5px; }
+.r-close { margin: 18px 0 0; font-size: 13px; color: var(--ink-2); }
+.run + .full { margin-top: 56px; }
 @media screen and (pointer: coarse) { button { min-height: 44px; } }
 @media (max-width: 560px) {
   body { padding-top: 24px; }
@@ -165,6 +168,7 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
   .slide { grid-template-columns: 1fr; }
   .side { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
   .when { margin: 0; }
+  .r-grid { grid-template-columns: 1fr; }
 }
 @media print {
   @page { margin: 16mm 17mm 16mm; }
@@ -181,6 +185,15 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
   .say { margin-top: 3.4mm; } .line-say + .say { margin-top: 2.6mm; font-size: 9pt; } .ask { margin-top: 3.2mm; } .src { margin-top: 2.8mm; font-size: 7.5pt; }
   .check { break-before: page; padding-top: 0; }
   .foot { margin-top: 8mm; font-size: 7.5pt; }
+  .run { page: run; } @page run { margin: 15mm 16mm 14mm; @bottom-right { content: counter(page); font: 7.5pt Inter, sans-serif; color: #75716a; } }
+  .bar { display: none; } body:not([data-show]) .full { break-before: page; margin-top: 0; } body[data-show] .layout { animation: none; }
+  .do { margin-top: 1.6mm; font-size: 8.5pt; }
+  .r-head { padding-bottom: 2.5mm; } .run h1 { font-size: 19pt; } .run .meta { font-size: 8.5pt; margin-top: 1.4mm; }
+  .r-sec { margin: 4mm 0 1.6mm; font-size: 7.5pt; }
+  .r-row { padding: 2.3mm 0 2.2mm; border-bottom-width: .5pt; } .r-grid { grid-template-columns: 13mm 1fr; column-gap: 4mm; }
+  .run .num { font-size: 14pt; } .run .num.two { font-size: 10.5pt; } .run .when { margin-top: 1mm; font-size: 7pt; }
+  .r-t { font-size: 10.5pt; } .r-say { margin-top: .9mm; font-size: 10pt; line-height: 1.42; } .r-do { margin-top: 1mm; font-size: 8.5pt; }
+  .r-ask { margin-top: 1.4mm; font-size: 9pt; } .r-close { margin-top: 4mm; font-size: 9pt; }
 }`;
 
 type At = (id: string) => Fp | null;
@@ -212,11 +225,6 @@ function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At): string {
   return rows.length ? `<div class="screen">${rows.join('')}</div>` : '';
 }
 
-/** Where a slide falls in the talk's time: the minute it starts at, the talk's minutes shared evenly over its slides. */
-export function minuteAt(d: Pick<Deck, 'minutes' | 'slides'>, at: number): number | null {
-  return d.minutes && d.slides.length ? Math.floor((d.minutes * at) / d.slides.length) : null;
-}
-
 /** The slide's own chart pictures (notes-charts.ts), under the On screen panel: a cut slide's parts carry the first part's card, so each picture prints once. */
 function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly string[]> | undefined): string {
   if (!charts) return '';
@@ -225,36 +233,56 @@ function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly strin
   return svgs.length ? `<figure class="pic">${svgs.join('')}</figure>` : '';
 }
 
-function blockHTML(d: Deck, b: { at: number; parts: Slide[] }, fps: Fp[], fpAt: At, charts?: ReadonlyMap<string, readonly string[]>): string {
-  const first = b.parts[0]!, n = b.at + 1, m = n + b.parts.length - 1;
-  const fpsOf = b.parts.map((_, i) => fps[b.at + i] ?? null);
-  // (a slide cut into cards carries one note and one question: the first card's, printed once; a later card's own, if it ever has one, follows it)
-  const notes = [...new Set(b.parts.map((s) => s.notes).filter(Boolean))];
-  const asks = b.parts.map((s) => s.ask).filter((a): a is [string, string] => !!a && !!a[0]).filter((a, i, all) => all.findIndex((x) => x[0] === a[0]) === i);
-  const say: string[] = [], sources: string[] = [];
-  for (const t of notes) {
-    const r = splitSources(plainText(t, fpsOf[0] ?? null, fpAt));
-    if (r.say) say.push(r.say);
-    sources.push(...r.sources);
-  }
-  if (first.cite) sources.push(first.cite);
-  const min = minuteAt(d, b.at), line = sayOf(d.id, first.id);
+const askHTML = ([q, a]: [string, string]): string => `<p class="q">${esc(q)}</p>${a ? `<p class="a">${esc(a)}</p>` : ''}`;
+const numHTML = (b: NoteBlock): string => `<span class="num n${b.n === b.m ? '' : ' two'}">${b.n === b.m ? b.n : `${b.n}–${b.m}`}</span>`;
+/** "At 4 min"; on the run sheet "4 min", and "Start" for the first slide (the approved mock's) */
+const whenOf = (b: NoteBlock, run = false): string => (b.minute == null ? '' : !run ? `At ${b.minute} min` : b.minute === 0 ? 'Start' : `${b.minute} min`);
+/** The questions a talk keeps for after it: every question but the picked ones, which are asked aloud. A talk with no picks (your own script) keeps each under its slide. */
+const laterOf = (d: Deck, b: NoteBlock): boolean => !b.asked && !!ASKED[d.id]?.length;
+
+function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: ReadonlyMap<string, readonly string[]>): string {
+  const fpsOf = b.parts.map((_, i) => fps[b.at + i] ?? null), when = whenOf(b);
   return `<section class="slide">
-<div class="side"><span class="num n${n === m ? '' : ' two'}">${n === m ? n : `${n}–${m}`}</span>${min != null ? `<span class="when">${`At ${min} min`}</span>` : ''}</div>
+<div class="side">${numHTML(b)}${when ? `<span class="when">${when}</span>` : ''}</div>
 <div class="body">
-${first.kicker ? `<p class="kick">${esc(first.kicker)}</p>` : ''}<h2>${esc(first.title || 'Slide')}</h2>
+${b.kicker ? `<p class="kick">${esc(b.kicker)}</p>` : ''}<h2>${esc(b.title)}</h2>
+${b.do.length ? `<p class="do"><span class="lbl">${NW.do}</span> ${esc(b.do.join(' · '))}</p>` : ''}
 ${screenHTML(b.parts, fpsOf, fpAt)}
 ${picturesHTML(b.parts, charts)}
-${line ? `<div class="line-say"><p class="lbl">Say</p><p>${esc(line)}</p></div>` : ''}
-${say.length ? `<div class="say">${line ? '<p class="lbl">Background</p>' : ''}${say.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
-${asks.map(([q, a]) => `<div class="ask"><p class="lbl">Ask the room</p><p class="q">${esc(q)}</p>${a ? `<p class="a">${esc(a)}</p>` : ''}</div>`).join('')}
-${sources.length ? `<p class="src">Sources: ${esc([...new Set(sources)].join('; '))}</p>` : ''}
+${b.say ? `<div class="line-say"><p class="lbl">${NW.say}</p><p>${esc(b.say)}</p></div>` : ''}
+${b.background.length ? `<div class="say">${b.say ? `<p class="lbl">${NW.background}</p>` : ''}${b.background.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
+${laterOf(d, b) ? '' : b.asks.map((x) => `<div class="ask"><p class="lbl">${NW.ask}</p>${askHTML(x)}</div>`).join('')}
+${b.sources.length ? `<p class="src">${NW.sources}: ${esc(b.sources.join('; '))}</p>` : ''}
 </div>
 </section>`;
 }
 
-/** The notes for a deck as one standalone HTML page; fps: the numbers at each slide (what the model reads there); app: the app's own address, for its fonts (none without it);
- *  charts: each slide's own chart pictures, by slide id (notes-charts.ts deckCharts). */
+/** The run sheet (owner, 1 Dec 2026, print notes 1 A; docs/approved/print-notes.md): one ruled row a slide under the talk's outline parts, with the number, the minute, the title, the
+ *  say line, the Do line and, on the two or three picked slides, the question to ask. The whole talk on two or three pages, for learning it and for the lectern. */
+function runSheetHTML(d: Deck, blocks: NoteBlock[]): string {
+  let sec: string | null = null;
+  const rows = blocks.map((b) => {
+    // (a part's heading sits in its first row, so it never stands alone at the foot of a page)
+    const head = b.section && b.section !== sec ? `<p class="r-sec">${esc(b.section)}</p>` : '';
+    sec = b.section ?? sec;
+    const when = whenOf(b, true);
+    const ask = b.asked && b.asks[0] ? `<p class="r-ask"><span>Ask</span> ${esc(b.asks[0][0])}</p>` : '';
+    return `<div class="r-row">${head}<div class="r-grid"><div class="side">${numHTML(b)}${when ? `<span class="when">${when}</span>` : ''}</div>
+<div><p class="r-t">${esc(b.title)}</p>${b.say ? `<p class="r-say">${esc(b.say)}</p>` : ''}${
+  b.do.length ? `<p class="r-do"><span>${NW.do}</span> ${esc(b.do.join('. '))}</p>` : ''}${ask}</div></div></div>`;
+  }).join('\n');
+  const parts = outlineOf(d).length;
+  const meta = [d.minutes ? `About ${d.minutes} min` : '', `${d.slides.length} slides`, blocks.some((b) => b.section) ? `${parts} parts` : ''].filter(Boolean).join(' · ');
+  return `<section class="layout run" id="run">
+<header class="r-head"><p class="eyebrow">${NW.runSheet}</p><h1>${esc(d.title)}</h1><p class="meta">${esc(meta)}</p></header>
+${rows}
+${d.checks.length ? `<p class="r-close"><b>To close:</b> ${esc(CHECK_TITLE)}, ${d.checks.length} questions. The answers, the background and the sources are in ${NW.fullNotes}.</p>` : ''}
+</section>`;
+}
+
+/** The notes for a deck as one standalone HTML page, in its two layouts (the run sheet, then the full notes; the page's control shows one, and Print prints the one showing);
+ *  fps: the numbers at each slide (what the model reads there); app: the app's own address, for its fonts (none without it); charts: each slide's own chart pictures, by slide id
+ *  (notes-charts.ts deckCharts). */
 export function handoutHTML(d: Deck, fps: Fp[] = [], app = '', charts?: ReadonlyMap<string, readonly string[]>): string {
   const kind = d.mine ? 'Your script' : d.level ? `${d.level[0]!.toUpperCase()}${d.level.slice(1)} talk` : '';
   const meta = [kind, `${d.slides.length} slides`, d.minutes ? `about ${d.minutes} min` : ''].filter(Boolean).join(' · ');
@@ -263,27 +291,46 @@ export function handoutHTML(d: Deck, fps: Fp[] = [], app = '', charts?: Readonly
   const byId = new Map(d.slides.map((s, i) => [s.id, i]));
   const fpAt = (id: string): Fp | null => { const j = byId.get(id); return j == null ? null : fps[j] ?? null; };
   const fonts = app ? `${app.replace(/[^/]*$/, '')}fonts/` : '';
+  const blocks = notesOf(d, sayOf, (t, at) => plainText(t, fps[at] ?? null, fpAt));
+  const later = blocks.filter((b) => laterOf(d, b) && b.asks.length);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(d.title)} · speaker notes</title><style>${fontFaces(fonts)}${CSS}</style></head><body><main>
-<header class="cover"><div class="cover-top"><div><p class="eyebrow">Speaker notes</p><h1>${esc(d.title)}</h1><p class="meta">${esc(meta)}</p></div>
+<div class="bar" id="bar" hidden><div class="seg" role="group" aria-label="Which notes">
+<button type="button" data-show="run" aria-pressed="true">${NW.runSheet}</button>
+<button type="button" data-show="full" aria-pressed="false">${NW.fullNotes}</button></div>
 <button type="button" id="print" hidden>Print or save as PDF</button></div>
+${runSheetHTML(d, blocks)}
+<section class="layout full" id="full">
+<header class="cover"><div class="cover-top"><div><p class="eyebrow">Speaker notes</p><h1>${esc(d.title)}</h1><p class="meta">${esc(meta)}</p></div></div>
 ${d.summary ? `<p class="sum">${esc(d.summary)}</p>` : ''}
 <div class="plan">${d.objectives.length ? `<section><p class="lbl">${esc(OBJECTIVES_HEAD)}</p><ul>${d.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></section>` : ''}${
   outline.length ? `<section><p class="lbl">${esc(OUTLINE_HEAD)}</p><ol>${outline.map((k) => `<li>${esc(k)}</li>`).join('')}</ol></section>` : ''}</div>
 </header>
-${blocksOf(d).map((b) => blockHTML(d, b, fps, fpAt, charts)).join('\n')}
+${blocks.map((b) => blockHTML(d, b, fps, fpAt, charts)).join('\n')}
+${later.length ? `<section class="check later"><p class="lbl">After the talk</p><h2>${NW.later}</h2><ol>${
+  later.flatMap((b) => b.asks.map((x) => `<li><p class="from">Slide ${b.n}</p>${askHTML(x)}</li>`)).join('')}</ol></section>` : ''}
 ${d.checks.length ? `<section class="check"><p class="lbl">To close</p><h2>${esc(CHECK_TITLE)}</h2><ol>${
   d.checks.map(([q, a]) => `<li><p class="q">${esc(q)}</p><p class="a">${esc(a)}</p></li>`).join('')}</ol></section>` : ''}
 <p class="foot">The numbers are the model's at each slide, as the app showed them when these notes were made. Educational simulation; not for clinical decisions.</p>
+</section>
 </main></body></html>`;
 }
 
-/** The page's CSP blocks inline handlers in the new tab, so the Print button is wired from here and shown only once it works (a saved file has no button). */
-function wirePrint(w: Window): void {
-  const b = w.document.getElementById('print');
-  if (!b) return;
-  b.addEventListener('click', () => w.print());
-  b.removeAttribute('hidden');
+/** The page's CSP blocks inline handlers in the new tab, so its buttons are wired from here and shown only once they work. A saved file has no buttons and prints both layouts,
+ *  the run sheet first. The control shows one layout (the run sheet first) and Print prints the one showing. */
+function wirePage(w: Window): void {
+  const doc = w.document, bar = doc.getElementById('bar'), print = doc.getElementById('print');
+  if (!bar || !print) return;
+  const parts = [...doc.querySelectorAll<HTMLButtonElement>('.seg button')];
+  const show = (which: string) => {
+    doc.body.dataset.show = which;
+    for (const b of parts) b.setAttribute('aria-pressed', String(b.dataset.show === which));
+  };
+  for (const b of parts) b.addEventListener('click', () => { if (doc.body.dataset.show !== b.dataset.show) { show(b.dataset.show!); w.scrollTo(0, 0); } });
+  print.addEventListener('click', () => w.print());
+  show('run');
+  print.removeAttribute('hidden');
+  bar.removeAttribute('hidden');
 }
 
 /** Writes the notes into `w`, the tab opened inside the tap (library.ts notes: it is opened there, before this module is loaded, so it is not blocked), when the talk and its numbers
@@ -296,6 +343,6 @@ export async function openHandout(deck: Deck | Promise<Deck | null>, w: Window |
   // (each slide's own chart, from its card's own build; a talk whose charts can't be drawn prints its words alone)
   const charts = await import('./notes-charts.ts').then((m) => m.deckCharts(d!)).catch(() => undefined);
   const html = handoutHTML(d, fps, new URL('./', location.href).href, charts);
-  if (w && !w.closed) { w.document.open(); w.document.write(html); w.document.close(); wirePrint(w); }
+  if (w && !w.closed) { w.document.open(); w.document.write(html); w.document.close(); wirePage(w); }
   else download(`${slug(d.title)}-speaker-notes.html`, html, 'text/html');
 }

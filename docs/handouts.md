@@ -53,6 +53,12 @@ page or the Presenter view opens, so it is no part of the first load.
 Offered on a Mac only (owner, 29 Nov: "Presenter view only for Macs please no more for phones for now"): `canPresenterView` in `src/ui/deck/presenter-link.ts`. On an
 iPhone, an iPad or any other device the menu has no Presenter view button, P does nothing in a talk and the Guide doesn't list P.
 
+## Run sheet, Do lines, asked questions (1 Dec 2026, approved: `docs/approved/print-notes.md`)
+
+Print notes opens on a run sheet (one row a slide: number, minute, title, say line, Do line, and Ask on the two or three picked slides of the talk), with a two-part control
+to show the full notes instead; Print prints the one showing. Both are written from one notes model (`src/ui/deck/notes-model.ts`), which the Presenter view reads too. The picked
+questions are in `src/decks/say/asked.ts`; every other question moves to "Questions you may get" at the end of the full notes.
+
 ## Charts (1 Dec 2026, approved: `docs/approved/notes-charts.md`)
 
 Each slide's own chart prints under its On screen panel. It is the picture its data card draws, built by the card's own code from the slide's numbers and written as SVG

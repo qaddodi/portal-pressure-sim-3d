@@ -10,6 +10,8 @@ import { plainText } from '../text/tokens.ts';
 import { slideFps, type Fp } from '../talk/slide-states.ts';
 import { W } from './words.ts';
 import type { Deck } from '../../decks/schema.ts';
+import { notesOf, NOTE_WORDS } from './notes-model.ts';
+import { ASKED } from '../../decks/say/asked.ts';
 
 interface Link {
   open(): boolean; end(): void; close(): void;
@@ -20,16 +22,29 @@ let link: Link | null = null;
 let off: (() => void) | null = null;
 let numbers: { deck: string; fps: Fp[] } | null = null;
 
-type View = { kicker: string; title: string; line: string; say?: string; notes: string; ask?: [string, string] | undefined };
+type View = {
+  kicker: string; title: string; line: string; say?: string; notes: string; ask?: [string, string] | undefined;
+  /** what to press beyond one Next, the sources, and the question's label: "Ask the room" when it is asked aloud, "Questions you may get" when it waits for after the talk */
+  do?: string; sources?: string; askLabel?: string;
+};
 /** The say lines (src/decks/say), read when the Presenter view first publishes, so the boot never carries them. */
 let sayOf: ((deck: string, slide: string) => string) | null = null;
 let sayLoading = false;
 
-/** What the notes window shows for each stop: the outline, each slide, the quick check (the same stops the talk plays). */
-export function viewsOf(d: Deck, sayOf: (deck: string, slide: string) => string = () => ''): View[] {
+/** What the notes window shows for each stop: the outline, each slide, the quick check (the same stops the talk plays). Each slide reads the one notes model the printed notes read
+ *  (notes-model.ts), so the two say the same: a slide cut into cards shows its slide's notes on each card. `text` reads a note's braces at its slide. */
+export function viewsOf(d: Deck, sayOf: (deck: string, slide: string) => string = () => '', text: (t: string, at: number) => string = (t) => t): View[] {
+  const blocks = notesOf(d, sayOf, text), picked = !!ASKED[d.id]?.length;
+  const blockAt = d.slides.map((_, i) => blocks.findLast((b) => b.at <= i)!);
   return [
     { kicker: '', title: OUTLINE_TITLE, line: outlineOf(d).join(' · '), notes: '' },
-    ...d.slides.map((s) => ({ kicker: s.kicker, title: s.title, line: s.line, say: sayOf(d.id, s.id), notes: s.notes, ask: s.ask })),
+    ...d.slides.map((s, i) => {
+      const b = blockAt[i]!;
+      return {
+        kicker: s.kicker, title: s.title, line: s.line, say: b.say, notes: b.background.join('\n\n'), ask: b.asks[0],
+        do: b.do.join(' · '), sources: b.sources.join('; '), askLabel: b.asked || !picked ? NOTE_WORDS.ask : NOTE_WORDS.later,
+      };
+    }),
     { kicker: '', title: CHECK_TITLE, line: CHECK_LINE, notes: d.checks.map(([q, a]) => `${q}\n${a}`).join('\n\n') },
   ];
 }
@@ -52,7 +67,7 @@ function publish(): void {
   const fpAt = (id: string): Fp | null => { const j = byId.get(id); return j == null ? null : fps[j] ?? null; };
   // (the notes read the model through the same braces as the slide's words, P-20; stop 0 is the outline, stop k the slide k, whose numbers are fps[k - 1])
   if (!sayOf && !sayLoading) { sayLoading = true; void import('../../decks/say/index.ts').then((m) => { sayOf = m.sayOf; publish(); }, () => { sayLoading = false; }); }
-  const views = viewsOf(deck, sayOf ?? undefined).map((v, k) => (k >= 1 && k <= deck.slides.length ? { ...v, notes: plainText(v.notes, fps[k - 1] ?? null, fpAt) } : v));
+  const views = viewsOf(deck, sayOf ?? undefined, (t, at) => plainText(t, fps[at] ?? null, fpAt));
   const beats = stops[pos.stop]?.kind === 'slide' ? (stops[pos.stop] as { beats: number }).beats : 1;
   link.publish({ id: deck.id, title: deck.title }, views, pos.stop, pos.beat, beats, (i: number) => say(fps[i - 1] ?? null));
 }
