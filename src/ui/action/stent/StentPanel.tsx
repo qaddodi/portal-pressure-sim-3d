@@ -14,7 +14,6 @@ import { fmt } from '../../charts/fmt.ts';
 import { D_SURFACE, D_SMALL, EASE_ARRIVE } from '../../tests/copied/ease.copied.js';
 import { currentParams, updateParams, useParamsTick } from '../params.ts';
 import { OrderIcon } from '../icons.tsx';
-import { Icon } from '../../shell/icons.tsx';
 import { runFeature } from '../../shell/features.ts';
 import './stent-editor.css';
 import { registerPanel, registerHead } from '../panels.ts';
@@ -27,6 +26,17 @@ import { VESSEL_KEYS } from './vessel-keys.copied.ts';
 import { SliderRow } from '../../controls/SliderRow.tsx';
 
 const reduced = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** A row's own small drawing of what it sets (owner's T3, 1 Dec 2026): a tube with its width measured, a tube narrowing at its end, a tube pinched in the middle. Stroke only, in the row's colour. */
+const GLYPH: Record<string, string> = {
+  dia: 'M3 5.5H21M3 18.5H21M12 8.5V15.5M9.5 10.5L12 8L14.5 10.5M9.5 13.5L12 16L14.5 13.5',
+  end: 'M3 5.5H15C17 5.5 18 8 21 8M3 18.5H15C17 18.5 18 16 21 16',
+  waist: 'M3 5.5H7.5C10 5.5 10 9.5 12 9.5C14 9.5 14 5.5 16.5 5.5H21M3 18.5H7.5C10 18.5 10 14.5 12 14.5C14 14.5 14 18.5 16.5 18.5H21',
+};
+function RowGlyph({ id }: { id: string }) {
+  const d = GLYPH[id];
+  return d ? <svg className="sr-g" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg> : null;
+}
 
 /** One editor on screen at a time (play-test F39): the Tests view's (`lead`) is the one that shows; a vessel card's for the same stent folds to the line of its narrowings. */
 export const useStentLeads = create<{ shown: readonly string[]; focus: string | null }>(() => ({ shown: [], focus: null }));
@@ -169,9 +179,9 @@ export function StentEditor({ id, lead = false }: StentEditorProps) {
             return (
               <div key={r.id} className="sr-item" data-row={r.id}>
                 <button ref={(el) => { if (el) rowEls.current.set(r.id, el); else rowEls.current.delete(r.id); }} type="button" className="sr-row" data-audit-select="" aria-expanded={open === r.id} aria-label={`Edit ${r.name}: ${t}`} onClick={() => choose(r.id)}>
-                  <span className="sr-n">{r.name}</span>
-                  <span className="sr-vv"><span className="sr-v"><b>{w[0]}</b><u>{w[1] ? ` ${w[1]}` : ''}</u></span><span className="sr-ts">{w[2]}</span></span>
-                  <Icon n="chev-down" className="sr-c" />
+                  <span className="sr-n"><RowGlyph id={r.id} /><span>{r.name}</span></span>
+                  <span className="sr-v"><b>{w[0]}</b><u>{w[1] ? ` ${w[1]}` : ''}</u></span>
+                  <span className="sr-ts">{w[2]}</span>
                 </button>
                 {open === r.id ? editor(r, false) : leaving === r.id ? editor(r, true) : null}
               </div>

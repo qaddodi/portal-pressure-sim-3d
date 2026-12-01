@@ -21,17 +21,17 @@ test('no tile, band, margin line, underline, thumb or dot is left in the editor\
   for (const bad of ['se-tfill', 'se-paper', 'se-thumb', 'se-join', 'se-bg', 'se-tin', 'se-tc']) assert.ok(!panel.includes(bad), `${bad} is gone from StentPanel.tsx`);
 });
 
-test('the rows keep the app\'s own type: the name 12 px, the value 16 px, the small line 12 px', () => {
-  assert.match(bodyOf(editorCss, '.stent-editor .sr-n'), /font: 500 var\(--fs-12\)/);
-  assert.match(bodyOf(editorCss, '.stent-editor .sr-v b'), /font: 500 var\(--fs-16\)/);
+test('the rows keep the app\'s own type (owner\'s T3, 1 Dec): the name the 12 px kicker style, the value 20 px, the unit and the small line 12 px', () => {
+  assert.match(bodyOf(editorCss, '.stent-editor .sr-n'), /font: 600 var\(--fs-12\)[^;]*;[^}]*letter-spacing: var\(--caps-ls\); text-transform: uppercase/);
+  assert.match(bodyOf(editorCss, '.stent-editor .sr-v b'), /font: 600 var\(--fs-20\)/);
   assert.match(bodyOf(editorCss, '.stent-editor .sr-ts'), /font: 500 var\(--fs-12\)/);
   assert.match(bodyOf(editorCss, '.sr-panel .sr-done'), /font: 600 var\(--fs-14\)/);
 });
 
-test('the open row takes the accent on its name and its chevron turns up (eased); the editor is indented under it, with no fill', () => {
+test('the open row takes the accent on its drawing and name (eased); the editor stands under all three columns, with no fill', () => {
   assert.match(bodyOf(editorCss, '.stent-editor .sr-row[aria-expanded="true"] .sr-n'), /color: var\(--accent-ink\)/);
-  assert.match(bodyOf(editorCss, '.stent-editor .sr-row[aria-expanded="true"] .sr-c'), /rotate\(180deg\)/);
-  assert.match(bodyOf(editorCss, '.stent-editor .sr-c'), /transition: transform var\(--d-surface\)/);
+  assert.match(bodyOf(editorCss, '.stent-editor .sr-n'), /transition: color var\(--d-small\)/);
+  assert.match(bodyOf(editorCss, '.sr-panel'), /grid-column: 1 \/ -1/);
   const p = bodyOf(editorCss, '.sr-panel');
   assert.match(p, /padding: 0 0 4px 14px/);
   assert.doesNotMatch(p, /background/);
@@ -77,7 +77,7 @@ test('one editor serves every stent card: the vessel card (TIPS, DIPS, custom sh
   assert.match(read('src/ui/tests/ir/TipsView.tsx'), /<StentEditor id=\{at\} lead \/>/);
   const cards = read('src/ui/action/cards.ts');
   assert.equal([...cards.matchAll(/type: 'panel', id: '([a-z]+)'/g)].map((m) => m[1]).filter((x, i, a) => a.indexOf(x) === i).join(), 'stent', 'the stent panel is the only pop-out editor a card has');
-  assert.match(editorCss, /\.ir-zone \.sr-item:last-child/);
+  assert.match(editorCss, /\.ir-zone \.stent-editor \.sr-rows \{ border-bottom/);
 });
 
 test('every card\'s two-way choice has the same look: the action card\'s .ac-seg and the stent chart\'s switch are plain words told by weight, no pill', () => {
@@ -116,4 +116,12 @@ test('the action card\'s height glides when its content changes height: the pape
 });
 test('the editor\'s rows ride relative to the editor itself, so a sheet\'s own ride is not counted twice', () => {
   assert.match(panel, /box\(el\)\.top - box\(root\.current!\)\.top/);
+});
+
+test('the three settings stand side by side in one row, each with the drawing of what it sets (owner\'s T3, 1 Dec 2026)', () => {
+  assert.match(bodyOf(editorCss, '.stent-editor .sr-rows'), /grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\) minmax\(0, 1fr\)/);
+  assert.match(bodyOf(editorCss, '.stent-editor .sr-item'), /display: contents/);
+  assert.match(panel, /<RowGlyph id=\{r\.id\} \/>/);
+  for (const id of ['dia', 'end', 'waist']) assert.match(panel, new RegExp(`\\b${id}: '`), `${id} has a drawing`);
+  assert.doesNotMatch(panel, /chev-down/, 'no chevron: the open row is told by its colour');
 });

@@ -3,23 +3,25 @@
    line at the right, a chevron; a hairline over each row. The open row's name takes the accent and its chevron turns up, and its controls stand indented right under it, no band, no margin line, no
    underline; a two-way choice is told by weight (the chosen word is heavier and darker), Done is plain accent words. The card's actions stay under it. The type is the app's own (12 and 16 px).
    The rows below an opening editor ride to their places by a transform (StentPanel.tsx: FLIP), the editor fades up, so nothing pops. The same editor serves the TIPS, the DIPS, a custom shunt's card and Tests > IR. */
-.stent-editor .sr-rows { display: flex; flex-direction: column; position: relative; z-index: 1; }
-.stent-editor .sr-item { position: relative; border-top: 1px solid var(--hairline); }
-.stent-editor .sr-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto 14px; align-items: center; column-gap: 10px; width: 100%; min-width: 0; min-height: 46px; padding: 4px 2px; border: 0; background: none; color: var(--text); cursor: pointer; text-align: left; font: inherit; -webkit-tap-highlight-color: transparent; }
+.stent-editor .sr-rows { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); position: relative; z-index: 1; container-type: inline-size; border-top: 1px solid var(--hairline); }
+.stent-editor .sr-item { display: contents; }
+/* The three settings stand side by side (owner's T3, 1 Dec 2026, mocks round-2 T3): each a column, centred, with the kicker line of its drawing and name, the value big, its unit small and one small line under; a hairline between columns. */
+.stent-editor .sr-row { position: relative; grid-row: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; min-width: 0; min-height: 92px; padding: 10px 8px; border: 0; background: none; color: var(--text); cursor: pointer; text-align: center; font: inherit; -webkit-tap-highlight-color: transparent; }
+.stent-editor .sr-row::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 1px; background: var(--hairline); }
+.stent-editor .sr-item:first-child .sr-row::before { display: none; }
 .stent-editor .sr-row:active { opacity: .6; transition-duration: 0s; }
 .stent-editor .sr-row:focus-visible, .sr-panel .sr-done:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
-.stent-editor .sr-n { font: 500 var(--fs-12)/16px var(--font-ui); color: var(--text-2); white-space: nowrap; transition: color var(--d-small) var(--ease); }
+.stent-editor .sr-n { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: 600 var(--fs-12)/16px var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-2); white-space: nowrap; transition: color var(--d-small) var(--ease); }
+.stent-editor .sr-g { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .stent-editor .sr-row[aria-expanded="true"] .sr-n { color: var(--accent-ink); }
-.stent-editor .sr-vv { display: flex; flex-direction: column; align-items: flex-end; min-width: 0; text-align: right; }
-.stent-editor .sr-v { min-width: 0; font: 500 var(--fs-12)/22px var(--font-ui); color: var(--text-2); white-space: nowrap; }
-.stent-editor .sr-v b { font: 500 var(--fs-16)/22px var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text); }
+/* (a narrow card: the drawing stands over the name, so no name is clipped) */
+@container (max-width: 440px) { .stent-editor .sr-n { flex-direction: column; gap: 2px; } }
+.stent-editor .sr-v { min-width: 0; font: 500 var(--fs-12)/28px var(--font-ui); color: var(--text-3); white-space: nowrap; }
+.stent-editor .sr-v b { font: 600 var(--fs-20)/28px var(--font-ui); font-variant-numeric: tabular-nums; letter-spacing: var(--ls-tight); color: var(--text); }
 .stent-editor .sr-v u { text-decoration: none; }
 .stent-editor .sr-ts { min-width: 0; font: 500 var(--fs-12)/16px var(--font-ui); color: var(--text-3); white-space: nowrap; }
-.stent-editor .sr-c { width: 14px; height: 14px; color: var(--text-3); transform: rotate(-90deg); transition: transform var(--d-surface) var(--ease), color var(--d-small) var(--ease); }
-.stent-editor .sr-row[aria-expanded="true"] .sr-c { transform: rotate(180deg); color: var(--accent-ink); }
-@media (hover: hover) { .stent-editor .sr-row:not([aria-expanded="true"]):hover .sr-c { color: var(--text-2); } }
 /* The editor of the open row: in the card's flow right under its row, indented 14 px (never over the stent or its chart). A row it replaces fades where it stood (it takes no room then). */
-.sr-panel { position: relative; padding: 0 0 4px 14px; container-type: inline-size; }
+.sr-panel { position: relative; grid-column: 1 / -1; grid-row: 2; padding: 0 0 4px 14px; container-type: inline-size; }
 .sr-panel[data-leaving] { position: absolute; left: 0; right: 0; pointer-events: none; }
 .sr-panel .sr-pb { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 22px; row-gap: 0; padding: 2px 0 0; }
 @container (min-width: 460px) { .sr-panel .sr-pb { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } }
@@ -40,6 +42,6 @@
 .sr-panel .sr-seg button[aria-pressed="true"] { color: var(--text); font-weight: 600; }
 
 .stent-editor[data-fold="true"] > .sr-rows { display: none; }   /* (the folded line, F39: the Tests view's editor is on screen; its rules are 2D's .se-summary) */
-.ir-zone .sr-item:last-child { border-bottom: 1px solid var(--hairline); }   /* (the Tests view has no actions under its rows: the last one is closed by its own rule) */
+.ir-zone .stent-editor .sr-rows { border-bottom: 1px solid var(--hairline); }   /* (the Tests view has no actions under its rows: the last one is closed by its own rule) */
 /* The card stands a little taller than the others while it holds the editor (its figure, three rows, the open row's controls and the actions all stay in view: nothing scrolls inside it, 22 Nov 2026). A phone's sheet has its own room (data-bottom). */
 .ac-card:not([data-bottom]):has(.stent-editor) { max-height: min(560px, calc(100% - var(--sh-pad-top, 8px) - 52px - 84px)); }
