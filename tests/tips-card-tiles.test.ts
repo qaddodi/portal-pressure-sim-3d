@@ -11,10 +11,10 @@ const editorCss = readFileSync(new URL('../src/ui/action/stent/stent-editor.css'
 const panel = readFileSync(new URL('../src/ui/action/stent/StentPanel.tsx', import.meta.url), 'utf8');
 const rule = (css: string, sel: string): string => css.split('\n').find((l) => l.startsWith(sel + ' {')) ?? '';
 
-test('the editor\'s rows are plain ruled rows on one baseline grid (layout M1): a name, its value and small line at the right, no tile box', () => {
+test('the editor\'s three settings are one ruled row of columns (T3): a name, its value and small line, no tile box', () => {
   const r = rule(editorCss, '.stent-editor .sr-row');
-  assert.ok(r && /display: grid/.test(r) && /align-items: center/.test(r) && /background: none/.test(r) && !/border-radius/.test(r), 'one grid row, no tile fill, no rounded box');
-  assert.match(rule(editorCss, '.stent-editor .sr-item'), /border-top: 1px solid var\(--hairline\)/);
+  assert.ok(r && /display: flex/.test(r) && /align-items: center/.test(r) && /background: none/.test(r) && !/border-radius/.test(r), 'one grid row, no tile fill, no rounded box');
+  assert.match(rule(editorCss, '.stent-editor .sr-rows'), /border-top: 1px solid var\(--hairline\)/);
   assert.match(rule(cards, '.ab-tile'), /align-content: start/);
 });
 test('the numbers line shares its slack between the readings and never clips', () => {
