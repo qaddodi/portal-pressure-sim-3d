@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Chart } from '../Chart.tsx';
 import { engineRun } from '../curve/run.ts';
-import type { Fp, RunFn, SlideState } from '../curve/data.ts';
+import type { Fp, SlideState } from '../curve/data.ts';
 import { baseName, menuPoints, menuSteps } from './menu-pure.generated.js';
 import { menuOptionsOf } from './menu-types.ts';
 import { menuFrame, type MenuBase, type MenuDot } from './frame.ts';
@@ -30,9 +30,7 @@ export function menuWork(key: string, rows: readonly string[] | null, slide: Sli
 }
 
 /** Every treatment option for the patient on the slide (2D `tool: { kind: 'menu', rows? }`). Until the numbers are there the frame shows alone and the dots come in over it. */
-/** `run`: where the steps run (the engine's own 'sequence' when absent; the gallery's card hands its own engines, widgets/decide-run.ts). */
-type MenuProps = { rows?: readonly string[] | null; slide: { fp: Fp; params?: unknown; base?: unknown; snap?: unknown } | null; id: string; height?: number; run?: RunFn };
-export function MenuCard({ rows, slide, id, height, run }: MenuProps) {
+export function MenuCard({ rows, slide, id, height }: { rows?: readonly string[] | null; slide: { fp: Fp; params?: unknown; base?: unknown; snap?: unknown } | null; id: string; height?: number }) {
   const key = useMemo(() => JSON.stringify([id, rows ?? null]), [id, rows]);
   const [work, setWork] = useState<Work | null>(() => ready.get(key) ?? null);
   useEffect(() => {
@@ -40,7 +38,7 @@ export function MenuCard({ rows, slide, id, height, run }: MenuProps) {
     if (!slide) return;
     let on = true;
     if (!ready.has(key)) waiting.add(key);
-    void menuWork(key, rows ?? null, slide as SlideState, run ?? engineRun(slide as SlideState)).then((w) => { if (on && w) setWork(w); waiting.delete(key); }, () => { waiting.delete(key); });
+    void menuWork(key, rows ?? null, slide as SlideState).then((w) => { if (on && w) setWork(w); waiting.delete(key); }, () => { waiting.delete(key); });
     return () => { on = false; waiting.delete(key); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, !!slide]);

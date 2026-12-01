@@ -13,7 +13,7 @@ import { engine, latest, patient } from '../../engine/index.ts';
 import { liveFp } from '../../decks/hp/figure-engine.ts';
 import { MenuCard } from '../charts/menu/MenuCard.tsx';
 import { CurveCard } from '../charts/curve/CurveCard.tsx';
-import type { Fp, SlideState } from '../charts/curve/data.ts';
+import type { Fp, RunFn, SlideState } from '../charts/curve/data.ts';
 import { paramsId } from '../tests/ir/curves-model.ts';
 import { SETTLE_MS } from '../tests/ir/copied/curves-parts.copied.js';
 import { useParamsTick } from '../action/params.ts';
@@ -21,7 +21,7 @@ import { useLiveFp } from './live.ts';
 import { useEngineAwake } from '../cards/CardBoundary.tsx';
 import { DEFAULT_TUNE, useWidgets } from './store.ts';
 import { sweepTool, type Sweep } from './decide-tools.ts';
-import { cardsRun } from './decide-run.ts';
+import { sideRun } from '../charts/curve/side-run.ts';
 
 /** Which patient a worked-out answer belongs to: the preset, the settings and the disease clock's day (a new one asks the engine again). */
 function patientKey(presetId: string | null | undefined, params: unknown, f: { clock?: string; day?: number } | null | undefined): string {
@@ -55,8 +55,7 @@ function useLiveSlide(): { id: string; slide: SlideState } | null {
 /** Rec 31: every treatment this patient could get (the menu's own rules on the patient's settings), each a dot the engine worked out from the patient as they stand. */
 export function TreatmentsPicture(): ReactNode {
   const live = useLiveSlide();
-  const run = useMemo(() => (live ? cardsRun(live.slide.snap) : undefined), [live]);
-  return <MenuCard slide={live?.slide ?? null} id={live?.id ?? 'widget|waiting'} run={run} />;
+  return <MenuCard slide={live?.slide ?? null} id={live?.id ?? 'widget|waiting'} />;
 }
 
 /** Rec 36: one setting swept for this patient, the others as they stand; the setting is the card's back's (Flip.tsx WhatIfBack). The tick follows the patient while the sweep stands. */
@@ -65,6 +64,10 @@ export function WhatIfPicture(): ReactNode {
   const live = useLiveSlide(), fp = useLiveFp();
   const tool = useMemo(() => sweepTool(sweep, live?.slide.params ?? patient.params), [sweep, live]);
   const now = useMemo(() => (fp ? { params: patient.params, fp: fp as Fp } : null), [fp]);
-  const run = useMemo(() => (live ? cardsRun(live.slide.snap) : undefined), [live]);
+  // (each point starts again from the patient's own snapshot, so the sweep is cut over the three sweep engines; the slide decks' chained sweeps keep their chain, side-run.ts)
+  const run = useMemo<RunFn | undefined>(() => {
+    if (!live) return undefined;
+    return (steps, from) => sideRun(steps.map((s) => ({ ...(s as object), restart: true })), from === undefined ? live.slide.snap : from);
+  }, [live]);
   return <CurveCard tool={tool} slide={live?.slide ?? null} live={now} id={live ? `${live.id}|${sweep}` : undefined} run={run} />;
 }
