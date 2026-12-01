@@ -83,3 +83,14 @@ test('the earlier line and its name are drawn at the fade\'s opacity, and at ful
   assert.equal(a.length, b.length);
   assert.ok(a.some((x, i) => Math.abs(b[i]! - x * 0.5) < 1e-6 && x > 0), 'the earlier line\'s dashes at half');
 });
+
+test('every gallery chart that draws Compare\'s Then takes the last change the same way: the Pressure card\'s dotted line and the Pressure and flow plane\'s stop, the pin first', () => {
+  const pic = readFileSync(new URL('../src/ui/widgets/pictures.tsx', import.meta.url), 'utf8');
+  assert.match(pic, /const stops = pinned \? \[\{ f: pinned as Fp, name: pinnedName \}\] : last \? \[\{ f: last\.fp, name: LAST_NAME \}\] : \[\];/);
+  // (the charts that draw a pinned moment: each reads the last change too, so none is left out)
+  const cat = readFileSync(new URL('../src/ui/widgets/catalogue.tsx', import.meta.url), 'utf8');
+  const drawsPin = [...cat.matchAll(/case '([\w-]+)': return <(\w+)[^\n]*pinned=\{pinned\}/g)].map((m) => m[2]!);
+  const reads = (c: string) => (c === 'ProfileLive' ? cat : pic).includes('useLastChange()');
+  for (const c of drawsPin.filter((x) => x !== 'ThenNowPicture')) assert.ok(reads(c), `${c} keeps the last change`);
+  assert.ok(drawsPin.includes('ProfileLive') && drawsPin.includes('PlanePicture'), drawsPin.join());
+});

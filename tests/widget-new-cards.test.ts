@@ -90,9 +90,13 @@ test('Pressure and flow plane: a trail from the pinned moment changes no height'
     const none = planeFrame({ plane: pl, ring: base, stops: [], walk: { walk: [], armed: false } }, c);
     const trail = planeFrame({ plane: pl, ring: base, stops: [{ f: { ...base, pvFlow: 1.9, ppg: 6 }, name: 'Then' }], walk: { walk: [], armed: false } }, c);
     assert.equal(trail.frame.h, none.frame.h, `${look} ${w}: the same height with the trail`);
+    const before = planeFrame({ plane: pl, ring: base, stops: [{ f: { ...base, pvFlow: 1.9, ppg: 6 }, name: 'Before' }], walk: { walk: [], armed: false } }, c);
+    assert.equal(before.frame.h, none.frame.h, `${look} ${w}: the same height with the last change's stop (rec 83)`);
     judge(trail.frame, look);
   }
-  assert.match(read('src/ui/widgets/pictures.tsx'), /plane="flow-ppg" ring=\{fp\} stops=\{pinned \? \[\{ f: pinned as Fp, name: pinnedName \}\] : \[\]\}/);
+  // (with none pinned, the last change is the stop for a few seconds, rec 83: the pin first, one stop at most)
+  assert.match(read('src/ui/widgets/pictures.tsx'), /const stops = pinned \? \[\{ f: pinned as Fp, name: pinnedName \}\] : last \? \[\{ f: last\.fp, name: LAST_NAME \}\] : \[\];/);
+  assert.match(read('src/ui/widgets/pictures.tsx'), /plane="flow-ppg" ring=\{fp\} stops=\{stops\}/);
 });
 
 test('Then and now (rec 86): the empty line ends with "Pin this moment", which calls Compare\'s own pin, and only while nothing is pinned', () => {
