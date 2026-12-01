@@ -50,7 +50,8 @@ const text = (x: number, y: number, s: string, k: Look, o: Partial<TextShape> = 
 };
 
 
-export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { cell?: CellOpts | null } = {}): Frame {
+/** `bfA`: the earlier line's opacity, 0 to 1 (a live card's last change eases it in and out: rec 83); absent, 1. */
+export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { cell?: CellOpts | null; bfA?: number } = {}): Frame {
   const { G, f, tw, w, spans } = plan, sh = view.shown, top = sh.top, lk = profileLooks(c, f, o.cell);
   const shapes: Shape[] = [];
   const xs: number[] = [], py: number[] = [];
@@ -113,13 +114,14 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
   }
 
   // The lines stop NUM_PAD px short of each reading: cut where they enter and leave its box.
-  const dashed = (p: Prof | null, key: string) => {
+  const bfA = Math.min(1, Math.max(0, o.bfA ?? 1));
+  const dashed = (p: Prof | null, key: string, a = 1) => {
     if (!p) return;
     const k = lk(key), hy = p.v.map((v) => yOf(G, top, v));
-    for (const run of cutRuns(smooth(xs, hy), holes)) shapes.push({ k: 'path', pts: run, pen: { color: k.stroke!, w: k.width ?? 1, dash: k.dash, cap: k.cap ?? 'round' } });
+    for (const run of cutRuns(smooth(xs, hy), holes)) shapes.push({ k: 'path', pts: run, pen: { color: fade(k.stroke, a)!, w: k.width ?? 1, dash: k.dash, cap: k.cap ?? 'round' } });
   };
   dashed(plan.hl, 'prof.hl');
-  dashed(plan.bf, 'prof.bf');
+  dashed(plan.bf, 'prof.bf', bfA);
   const ax = lk('prof.axis');
   shapes.push({ k: 'line', x1: G.L, x2: G.R, y1: G.B, y2: G.B, pen: { color: ax.stroke!, w: ax.width ?? 1 } });
   const ln = lk('prof.line');
@@ -135,7 +137,7 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
   const nk = lk('prof.name');
   // (a line that is the healthy one needs no "Healthy" on it: the dashed line lies under it)
   const same = !!plan.hl && plan.hl.v.every((v, i) => Math.abs(v - plan.goal.v[i]!) < 0.05);
-  for (const n of view.names) if (!(same && n.c === 'hl')) shapes.push(text(n.x, n.y, n.t, nk, { halo: vk.halo }));
+  for (const n of view.names) if (!(same && n.c === 'hl')) shapes.push(text(n.x, n.y, n.t, nk, { halo: vk.halo, ...(n.c === 'bf' && bfA < 1 ? { alpha: bfA } : {}) }));
   // The stations' names under the axis, and the brace named sinusoidal under the liver's three.
   // (each name links its station's vessels on the figure: rec 84, ../link.ts)
   STATIONS.forEach((st, i) => {

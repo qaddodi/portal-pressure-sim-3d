@@ -19,7 +19,8 @@ import { FluidCard } from '../charts/fluid/FluidCard.tsx';
 import { PlaneCard } from '../charts/plane/PlaneCard.tsx';
 import { ScoresCard } from '../charts/scores/ScoresCard.tsx';
 import { liveScoreFacts } from './scores-live.ts';
-import { isChartFp, isParams, type Fp, useHealthyFp, useLiveFp, usePatientKey, usePinnedFp, usePinnedName } from './live.ts';
+import { isChartFp, isParams, type ChartFp, type Fp, useHealthyFp, useLastChange, useLiveFp, usePatientKey, usePinnedFp, usePinnedName } from './live.ts';
+import { LAST_NAME } from './last-change.ts';
 import type { CardId } from './catalogue-list.ts';
 import { DEFAULT_TUNE, useWidgets } from './store.ts';
 import { HvpgPicture, InstrumentPicture, ZonesPicture, type InstrumentId } from './instruments.tsx';
@@ -153,6 +154,14 @@ export function CardPicture({ id, square }: { id: CardId; square: number }): Rea
   );
 }
 
+/** Pressure along the circuit, live: the moment Compare pinned as its dotted earlier line, else the patient before your last change, eased in and out over a few seconds (rec 83,
+ *  his pick 1: gallery and pinned cards only; a slide's card shows that slide's values). Never two earlier lines: the pinned moment wins. */
+function ProfileLive({ fp, healthy, pinned, pinnedName }: { fp: ChartFp; healthy: ChartFp | null; pinned: ChartFp | null; pinnedName: string }): ReactNode {
+  const last = useLastChange();
+  const before = pinned ?? (last?.fp as ChartFp | undefined) ?? null;
+  return <ProfileCard fp={fp} healthy={healthy} before={before} fromLabel={pinned ? pinnedName : LAST_NAME} beforeFade={pinned ? null : last?.fade ?? null} height={0} />;
+}
+
 /** The picture itself, under its card's gate (exported for the node mount test). */
 export function Picture({ id, square }: { id: CardId; square: number }): ReactNode {
   const f = useLiveFp(), healthy = useHealthyFp(), pinned = usePinnedFp(), pinnedName = usePinnedName();
@@ -161,7 +170,7 @@ export function Picture({ id, square }: { id: CardId; square: number }): ReactNo
   if (!f || !chart) return null;
   switch (id) {
     // (the moment Compare has pinned: the slide chart's own dotted earlier line, named as Tests' legend names it; owner's pick P1, 1 Dec 2026, docs/approved/widget-cards.md)
-    case 'profile': return <ProfileCard fp={chart} healthy={healthy} before={pinned} fromLabel={pinnedName} height={0} />;
+    case 'profile': return <ProfileLive fp={chart} healthy={healthy} pinned={pinned} pinnedName={pinnedName} />;
     // (one card, FlowsCard's two views: where the portal blood goes, or where the liver's blood comes from, as its back chose, rec 80b)
     case 'flows': return <FlowsPicture chart={chart} healthy={healthy} />;
     case 'lobule': return <LobuleCard p={{ pv: num(f.pv), sin: num(f.sin), cv: num(f.cv) }} />;
