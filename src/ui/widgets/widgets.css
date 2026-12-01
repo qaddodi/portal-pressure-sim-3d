@@ -79,15 +79,20 @@
 .wg-gallery {
   position: absolute; z-index: var(--z-panel); box-sizing: border-box; display: flex; flex-direction: column; border-radius: var(--r-sheet);
   background: var(--glass-tint, var(--surface)); box-shadow: var(--shadow-2), 0 0 0 .5px var(--hairline);
-  animation: wg-panel-in var(--d-surface) var(--ease-arrive) both;
+  /* (one of the right column's panels, so it moves as they do: in from the column's edge by --panel-in over a panel's time, out the same way; surface/panel.css, card rec 11) */
+  animation: wg-panel-in var(--d-small) var(--ease-arrive) both;
 }
-.wg-gallery.leaving { animation: wg-panel-out var(--d-surface) var(--ease-in) both; pointer-events: none; }
-@keyframes wg-panel-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
-@keyframes wg-panel-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(12px); } }
+.wg-gallery.leaving { animation: wg-panel-out var(--d-small) var(--ease-arrive) both; pointer-events: none; }
+@keyframes wg-panel-in { from { opacity: 0; transform: translateX(var(--panel-in, 12px)); } to { opacity: 1; transform: none; } }
+@keyframes wg-panel-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(var(--panel-in, 12px)); } }
 .wg-gh { display: flex; align-items: center; gap: 10px; padding: 14px 16px 6px; flex: none; }
 .wg-gt { flex: 1; margin: 0; font: 600 var(--t-val) var(--display); letter-spacing: var(--ls-tight); color: var(--text); }
 .wg-done { min-height: var(--hit, 36px); padding: 0 4px; border: 0; background: none; font: 600 var(--t-lab) var(--ui); color: var(--accent); cursor: pointer; }
-.wg-full { margin: 0 16px 8px; font: 500 var(--t-cap)/1.45 var(--ui); color: var(--text-2); }
+.wg-full { margin: 0 16px 8px; font: 500 var(--t-cap)/1.45 var(--ui); color: var(--text-2); opacity: 0; transition: opacity var(--d-small) var(--ease); }
+.wg-full[data-on] { opacity: 1; }
+/* Remove and Edit fade in and out (card rec 8): faded, they take no press */
+.wg-act, .wg-edit { transition: color var(--d-flip) var(--ease-move), opacity var(--d-small) var(--ease); }
+.wg-act.hid, .wg-edit.hid { opacity: 0; pointer-events: none; }
 .wg-gallery .wg-tabs { margin: 4px 16px 10px; flex: none; }
 .wg-list {
   flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 48px; display: flex; flex-direction: column; align-items: center; gap: 12px;
