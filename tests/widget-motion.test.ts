@@ -33,3 +33,23 @@ test('a drag opens a slot its height, lands by a glide, glides home when let go 
   assert.doesNotMatch(CSS, /0 0 0 2px var\(--accent\)/, 'no ring');
   assert.match(CSS, /\.wg-card\.dragging \{[^}]*box-shadow: var\(--glass-shadow\);/);
 });
+
+test('the gallery never cuts: a group change fades the list out and in, a card holds the height it showed at, the note keeps its room, Remove and Edit fade (rec 8)', async () => {
+  const { heldHeight, holdHeight } = await import('../src/ui/widgets/card-lock.ts');
+  assert.equal(heldHeight('profile|1440x900'), 0);
+  holdHeight('profile|1440x900', 320); holdHeight('profile|1440x900', 300);
+  assert.equal(heldHeight('profile|1440x900'), 320, 'a held height only rises');
+  assert.match(UI, /const h0 = heldHeight\(key\);\n\s*lock\.current = h0 \? \{ key, h: h0 \} : null; setLockH\(h0\);/, 'a card that comes back stands at its height from the first frame');
+  assert.match(UI, /groupTabs\(group, pickGroupFaded\)/);
+  assert.match(UI, /<p className="wg-full" data-on=\{free < CARD_MIN_H \+ 12 \|\| undefined\}>/);
+  assert.match(CSS, /\.wg-full \{[^}]*opacity: 0; transition: opacity var\(--d-small\)/);
+  assert.match(CSS, /\.wg-act\.hid, \.wg-edit\.hid \{ opacity: 0; pointer-events: none; \}/);
+  assert.match(UI, /act="Remove" actHidden=\{!open \|\| leaving\}/);
+});
+
+test('the gallery moves as the right column\'s panels do: in from --panel-in over a panel\'s time, out the same way (rec 11)', () => {
+  assert.match(CSS, /animation: wg-panel-in var\(--d-small\) var\(--ease-arrive\) both;/);
+  assert.match(CSS, /\.wg-gallery\.leaving \{ animation: wg-panel-out var\(--d-small\) var\(--ease-arrive\) both;/);
+  assert.match(CSS, /translateX\(var\(--panel-in, 12px\)\)/);
+  assert.match(UI, /usePresence\(open, leaveMs\('panel', 'float'\)\)/);
+});
