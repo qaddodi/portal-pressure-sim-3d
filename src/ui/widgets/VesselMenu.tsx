@@ -16,10 +16,33 @@ export function VesselMenu({ value, onPick }: { value: string; onPick(id: string
   useOutsidePress(open, [btn, pop], () => setOpen(false));
   useEffect(() => {
     if (!open) return;
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); e.stopPropagation(); } };
+    const items = () => [...(pop.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? [])];
+    const shut = (back: boolean) => { setOpen(false); if (back) btn.current?.focus({ preventScroll: true }); };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { shut(true); e.stopPropagation(); return; }
+      if (e.key === 'Tab') { shut(false); return; }
+      // (the arrows walk the list, Home and End go to its ends; Enter and Space press the option focused, as any button)
+      const to = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : e.key === 'Home' ? 'first' : e.key === 'End' ? 'last' : 0;
+      if (!to) return;
+      const list = items(), at = list.indexOf(document.activeElement as HTMLButtonElement);
+      if (!list.length) return;
+      e.preventDefault(); e.stopPropagation();
+      list[to === 'first' ? 0 : to === 'last' ? list.length - 1 : Math.min(list.length - 1, Math.max(0, at < 0 ? (to === 1 ? 0 : list.length - 1) : at + to))]!.focus({ preventScroll: false });
+    };
+    // The menu is laid where the button was when it opened: if the page moves under it (the gallery scrolls, the window changes size) it would stand where nothing is, so it closes. A scroll inside
+    // the menu's own list is the list's.
+    const away = (e: Event) => { if (e.type === 'scroll' && pop.current && e.target instanceof Node && pop.current.contains(e.target)) return; setOpen(false); };
     window.addEventListener('keydown', key, true);
-    return () => window.removeEventListener('keydown', key, true);
+    window.addEventListener('scroll', away, true);
+    window.addEventListener('resize', away);
+    return () => { window.removeEventListener('keydown', key, true); window.removeEventListener('scroll', away, true); window.removeEventListener('resize', away); };
   }, [open]);
+  // (the chosen vessel, or the first, takes the focus when the menu opens, so the keys work at once)
+  useEffect(() => {
+    if (!open || !p.shown) return;
+    const list = [...(pop.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? [])];
+    (list.find((b) => b.getAttribute('aria-selected') === 'true') ?? list[0])?.focus({ preventScroll: false });
+  }, [open, p.shown]);
   const toggle = () => {
     if (!open && btn.current) {
       const r = readBox(btn.current), room = window.innerHeight - r.bottom - 12, above = r.top - 12;

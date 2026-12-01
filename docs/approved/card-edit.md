@@ -31,3 +31,8 @@ Mohammad, 1 Dec: "also i should be able to choose which vessel i'm looking at pe
 - 15: the rows stand in the middle of the back's room.
 - 16: the flip glyph is 24 px on touch, and its hover title is "Card settings".
 - 26: on a slide a back's choice lasts for that slide only and is never kept (`talk/slide-tune.ts`); the printed notes skip the button, and the presenter view does not draw data cards.
+
+## Fable review two, 1 Dec 2026 (recs 57, 58, 59; fixes to the sheet's own rules)
+- 57: a slide card's flip button shows only where that slide's own tool offers the choice (`slideOffers` in `talk/slide-tune.ts`). Doppler: every slide but the EUS one. Cross-section: unless the slide names its place (`name`, `site`) or its before (`was`). FibroScan: only where the tiles name both the liver's and the spleen's stiffness. Scope and wall: none (each has its own slide). A back starts from what the slide shows, Doppler's display included; the Doppler back's Vessel moves the model's one probe, and it goes back to the slide's own vessel when the slide is left.
+- 58: the Child–Pugh and MELD back uses the words control and the one tune path, no browser select. Encephalopathy grades read "1 to 2", "3 to 4" under "Encephalopathy, grade".
+- 59: the Vessel menu closes on scroll or resize, takes the focus and the arrow, Home and End keys, and keeps a crisp edge (the 28 px fade is gone).

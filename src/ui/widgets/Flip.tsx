@@ -113,26 +113,25 @@ function LumenBack(): ReactNode {
   return row('Vessel', <VesselMenu value={vessel} onPick={(id) => setTune({ vessel: id })} />);
 }
 
-/** Child–Pugh and MELD's back: the labs the model does not hold (the albumin and the ascites are the model's). "Not given" leaves it out, and the card names it. */
+// Child–Pugh and MELD's back: the labs the model does not hold (the albumin and the ascites are the model's). "Not given" leaves it out, and the card names it. Each is the words control of the other
+// backs (the chosen one told by weight, never the browser's own select) and writes through the one path every back does (`useTuneOf`).
 function ScoresBack(): ReactNode {
-  const labs = useWidgets((s) => s.tune.scores) ?? DEFAULT_TUNE.scores, setTune = useWidgets((s) => s.setTune);
-  const pick = (k: 'bili' | 'inr', name: string) => row(name, (
-    <select className="select wg-sel" aria-label={name} value={labs[k] == null ? '' : String(labs[k])}
-      onChange={(e) => setTune('scores', { ...labs, [k]: e.target.value === '' ? undefined : Number(e.target.value) })}>
-      <option value="">Not given</option>
-      {LAB_CHOICES[k].map((v, i) => <option key={v} value={String(v)}>{LAB_BANDS[k][i]}</option>)}
-    </select>
-  ));
+  const [labs, setLabs] = useTuneOf('scores');
+  // (the bands in words, as the card's own rows say them; the unit is told once, on the row's name)
+  const lab = (k: 'bili' | 'inr', name: string, unit: string) => row(`${name}${unit}`, (
+    <Words label={name} value={labs[k] == null ? '' : String(labs[k])}
+      items={[['', 'Not given'], ...LAB_CHOICES[k].map((v, i) => [String(v), LAB_BANDS[k][i]!.replace(' mg/dL', '')] as const)] as readonly (readonly [string, string])[]}
+      onPick={(v) => setLabs({ ...labs, [k]: v === '' ? undefined : Number(v) })} />
+  ), true);
   return (
     <>
-      {pick('bili', 'Bilirubin')}
-      {pick('inr', 'INR')}
-      {row('Encephalopathy', (
-        <select className="select wg-sel" aria-label="Encephalopathy" value={labs.he ?? ''} onChange={(e) => setTune('scores', { ...labs, he: (e.target.value || undefined) as ScoreLabs['he'] })}>
-          <option value="">Not given</option>
-          {HE_CHOICES.map(([v, name]) => <option key={v} value={v}>{name}</option>)}
-        </select>
-      ))}
+      {lab('bili', 'Bilirubin', ', mg/dL')}
+      {lab('inr', 'INR', '')}
+      {row('Encephalopathy, grade', (
+        <Words label="Encephalopathy" value={labs.he ?? ''}
+          items={[['', 'Not given'], ...HE_CHOICES.map(([v, name]) => [v, name.replace('Grade ', '')] as const)] as readonly (readonly [string, string])[]}
+          onPick={(v) => setLabs({ ...labs, he: (v || undefined) as ScoreLabs['he'] })} />
+      ), true)}
     </>
   );
 }
