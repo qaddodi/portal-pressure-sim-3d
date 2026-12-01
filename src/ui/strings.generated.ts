@@ -455,7 +455,7 @@ export const UI = {
   {
    "group": "While presenting",
    "keys": "P",
-   "what": "Presenter view: notes, next slide and clocks in a second window"
+   "what": "Presenter view: the line to say, the next slide and the talk clock in a second window"
   },
   {
    "group": "While presenting",

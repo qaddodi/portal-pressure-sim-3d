@@ -6,7 +6,7 @@ Status: **feature approved by Mohammad, 25 Nov 2026** (item 9, "Do: 3,9,11,12,13
 - Settings, Display group: a title **Figure**, then one raised three-part control, **Cool · Balanced · Rich** (the same `.seg.full.menu-seg` the old Figure detail steps used, so no new control look), the chosen one raised and heavier. Under it one plain line saying what the chosen preset does; the four lines (three presets and Custom) share one grid cell and cross-fade, so the sheet never changes height or snaps. Then one row, **More**, that opens a page of the individual switches. Keyboard shortcuts stay in Display after it.
 - **Custom:** no part of the control is raised and the line reads "Your own mix, set under More." A preset is stored nowhere: it is read back by comparing the nine switches, so changing one under More reads as Custom, and any preset can be picked again from Custom.
 - **More** (page title "Figure, switch by switch", back to Settings): a line saying where the switches stand now, then Display (Blur effect, the Figure detail steps, Auto detail, Sharp while moving) and Figure depth (3D only: Organ depth, Gentle tilt, Depth of field, Living fluid, Device shadows), exactly the rows the sheet showed before.
-- **Room for the Lite figure switch** (item 3, another thread): its row goes first in the Display group, above the Figure title; the presets stay directly under it.
+- **No Lite figure row** (removed 1 Dec 2026, his ask: `docs/approved/lite-figure.md`): the Display group opens on the Figure title, with the presets directly under it.
 
 ## What each preset sets (`src/state/figure-presets.ts`, nine switches)
 | | Blur | Figure detail | Auto detail | Sharp while moving | Organ depth, Tilt, Depth of field, Living fluid, Device shadows |

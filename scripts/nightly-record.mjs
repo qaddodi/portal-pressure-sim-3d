@@ -5,7 +5,7 @@
 export const KEEP_ROWS = 90;
 /** Rows shown in docs/nightly-record.md. */
 export const SHOW_ROWS = 30;
-/** The four checks of the twelve core talks, as test files: what a row's `core` names, in the order they are shown. */
+/** The four checks (every talk since 1 Dec, tests/core-walk.ts ALL_TALKS), as test files: what a row's `core` names, in the order they are shown. */
 export const CORE_CHECKS = [
   { file: 'tests/card-box-sequences.test.ts', name: 'No size change' },
   { file: 'tests/key-fits-card.test.ts', name: 'Nothing outside its card' },
@@ -48,7 +48,7 @@ export function easternOf(iso) {
 /** docs/nightly-record.md: is it green, one table, and what failed in the newest night. */
 export function renderRecord(rows) {
   const out = ['# Nightly record', '',
-    'One line a night from `npm run nightly` (node only: the four core checks, then the whole suite). Green means the four checks of the twelve core talks passed and the full suite had 0 failing. A red night is one thread. Times are Eastern.', ''];
+    'One line a night from `npm run nightly` (node only: the four core checks, then the whole suite). Green means the four checks passed (every talk since 1 Dec: the core twelve and the other thirty) and the full suite had 0 failing. A red night is one thread. Times are Eastern.', ''];
   if (!rows.length) return [...out, 'No night has run yet.', ''].join('\n');
   const head = rows[0];
   out.push(`**Latest: ${head.result.toUpperCase()}** at ${head.commit || '(no commit)'}, ${easternOf(head.date)}.`, '');

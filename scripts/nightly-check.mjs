@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // `npm run nightly` (the ten-out-of-ten plan, move 4): the nightly node-only check, run by one scheduled task, never in a push thread and never on Actions.
-// It runs the four core checks (the twelve core talks: no size change, nothing outside its card, every tube smooth, nothing asks unprompted), then the whole suite exactly as `npm run release:check` does
+// It runs the four core checks (every talk since the freeze was lifted on 1 Dec: no size change, nothing outside its card, every tube smooth, nothing asks unprompted), then the whole suite exactly as `npm run release:check` does
 // (scripts/tests-daily.mjs, no browser, no GPU), then records the night, GREEN or RED: tests-status.json (what the release gate reads), tests-record.json (every night) and docs/nightly-record.md (the table).
 // release:check refuses to record a red run; this records both, because "is it green" must always have an answer. A red night exits 1 after it has been committed and pushed.
 //
