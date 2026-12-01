@@ -74,3 +74,19 @@ test('the view: the Bile layer\'s vessels are tapped only while it is on, and a 
   const rc = new Raycaster(); rc.setFromCamera(new Vector2(0, 0), cam);
   assert.equal(v.hitRay(rc.ray, cam, { w: 800, h: 800 })?.part, 'cv');
 });
+
+test('zoomed out, a tap lands on the hepatocytes unless the finger is on a vessel as drawn (sweep over zooms and the whole hexagon)', () => {
+  // 1 Dec 2026: with a flat 10 px slack round every vessel, at 40 to 120 px a radius the hair-fine bile channels and lymphatics took 65% of the hexagon and the hepatocytes none.
+  const v = new LobuleView(createShared()); v.setVisible(true); v.update(16);
+  for (const ppr of [40, 80, 120, 200, 400, 800]) {
+    const c: Record<string, number> = {}; let n = 0;
+    for (let x = -1; x <= 1; x += 0.02) for (let y = -1; y <= 1; y += 0.02) {
+      if (hexFrac(x, y) >= 1) continue;
+      n++; const p = v.hit(x, y, ppr)?.part ?? 'null'; c[p] = (c[p] ?? 0) + 1;
+    }
+    const share = (k: string) => (c[k] ?? 0) / n;
+    assert.ok(share('hep') > 0.4, `${ppr} px/R: the cells are the biggest thing under a finger (${(100 * share('hep')).toFixed(0)}%)`);
+    assert.ok(share('bs') + share('bh') < 0.15, `${ppr} px/R: the bile is not taken for what lies near it (${(100 * (share('bs') + share('bh'))).toFixed(0)}%)`);
+    if (ppr <= 80) assert.ok(share('bs') + share('bh') + share('lv') === 0, `${ppr} px/R: hairs thinner than 1.5 px are not tapped`);
+  }
+});
