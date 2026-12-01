@@ -7,10 +7,10 @@ export const GASTRIC_VARICES: CopiedDeck = {
  "level": "core",
  "title": "Gastric varices",
  "minutes": 9,
- "summary": "The Sarin classes, carvedilol before a first bleed, cyanoacrylate and TIPS after one, what BRTO does to the portal pressure, and splenic vein thrombosis: EUS-guided coils and cyanoacrylate for the varix, then splenectomy cures it.",
+ "summary": "The Sarin classes, carvedilol before a first bleed, cyanoacrylate and TIPS after one, what balloon-occluded retrograde transvenous obliteration (BRTO) does to the portal pressure, and splenic vein thrombosis: EUS-guided coils and cyanoacrylate for the varix, then splenectomy cures it.",
  "objectives": [
   "Name the four Sarin classes of gastric varices",
-  "Treat fundal varices that have not bled with carvedilol, not cyanoacrylate, BRTO or a TIPS",
+  "Treat fundal varices that have not bled with carvedilol, not glue, shunt obliteration or a TIPS",
   "Recognize left-sided portal hypertension, and why a TIPS is preferred after a fundal bleed"
  ],
  "checks": [
@@ -72,7 +72,7 @@ export const GASTRIC_VARICES: CopiedDeck = {
    "site": "sin",
    "title": "The Sarin classification sorts gastric varices into four types",
    "line": "Gastric varices are classified by location and by continuity with esophageal varices. This one, isolated in the fundus (IGV1), measures {gv}; there are no esophageal varices.",
-   "notes": "Source: Baveno VIII 5.38; AASLD 40 to 42. She starts carvedilol to prevent a first bleed; cyanoacrylate glue, BRTO and a TIPS are not used for that. AASLD calls a cardiofundal varix high risk at ≥10 mm, with red wale signs, or in Child–Pugh B or C. Her varix is just <10 mm, but her ascites makes her Child–Pugh B (9, as the bleed algorithm later in this talk says), so she is high risk. That does not change the plan: she can take an NSBB, and cyanoacrylate is reserved for high-risk varices when an NSBB cannot be taken. The model's endoscope stays in the esophagus, so the fundal varix shows only as its tile. Baveno VIII recommends the Sarin classification for every gastric varix, to report them the same way, judge the bleeding risk and choose the treatment. GOV1 extend along the lesser curvature from the esophagus and are managed like esophageal varices. GOV2 and IGV1 are the cardiofundal varices: they bleed less often than esophageal varices, but when they bleed, treatment failure, rebleeding and death are more common. Gastric varices are more common in prehepatic portal hypertension, above all with splenic vein thrombosis, so finding one calls for contrast-enhanced CT or MRI. Before a first bleed (Baveno VIII 3.21, written for compensated cirrhosis; AASLD 40 to 42, which covers her ascites too): patients with gastric varices have CSPH and benefit from an NSBB, particularly carvedilol. Local therapy (endoscopic cyanoacrylate, EUS-guided therapy or transvenous obliteration) may be considered for high-risk GOV2 or IGV1 varices only when an NSBB cannot be taken, in centers with expertise; there is little evidence for adding it to an NSBB. AASLD recommends neither TIPS nor BRTO to prevent a first bleed. In the model the varix shrinks with the gradient within seconds; in patients it does not, so this slide shows the pressures.",
+   "notes": "Source: Baveno VIII 5.38; AASLD 40 to 42. She starts carvedilol to prevent a first bleed; cyanoacrylate glue, balloon-occluded retrograde transvenous obliteration (BRTO) and a TIPS are not used for that. AASLD calls a cardiofundal varix high risk at ≥10 mm, with red wale signs, or in Child–Pugh B or C. Her varix is just <10 mm, but her ascites makes her Child–Pugh B (9, as the bleed algorithm later in this talk says), so she is high risk. That does not change the plan: she can take an NSBB, and cyanoacrylate is reserved for high-risk varices when an NSBB cannot be taken. The model's endoscope stays in the esophagus, so the fundal varix shows only as its tile. Baveno VIII recommends the Sarin classification for every gastric varix, to report them the same way, judge the bleeding risk and choose the treatment. GOV1 extend along the lesser curvature from the esophagus and are managed like esophageal varices. GOV2 and IGV1 are the cardiofundal varices: they bleed less often than esophageal varices, but when they bleed, treatment failure, rebleeding and death are more common. Gastric varices are more common in prehepatic portal hypertension, above all with splenic vein thrombosis, so finding one calls for contrast-enhanced CT or MRI. Before a first bleed (Baveno VIII 3.21, written for compensated cirrhosis; AASLD 40 to 42, which covers her ascites too): patients with gastric varices have CSPH and benefit from an NSBB, particularly carvedilol. Local therapy (endoscopic cyanoacrylate, EUS-guided therapy or transvenous obliteration) may be considered for high-risk GOV2 or IGV1 varices only when an NSBB cannot be taken, in centers with expertise; there is little evidence for adding it to an NSBB. AASLD recommends neither TIPS nor BRTO to prevent a first bleed. In the model the varix shrinks with the gradient within seconds; in patients it does not, so this slide shows the pressures.",
    "ask": [
     "Which gastric varices behave like esophageal varices?",
     "GOV1, along the lesser curvature."
@@ -156,7 +156,7 @@ export const GASTRIC_VARICES: CopiedDeck = {
    "notes": "Source: Baveno VIII 5.30, 5.39; AASLD 43, 44. She was already taking carvedilol when she bled, which is why her heart rate rises so little for the volume lost; a normal heart rate can mask a large bleed. Baveno VIII calls a bleed from GOV2 or IGV1 a high-risk event that needs a team: one phase stops the bleeding, the other gives lasting control, and the two start in parallel or as close together as possible. Hold the beta-blocker while the bleeding is active and the blood pressure is low. Every variceal bleed warrants contrast-enhanced CT or MRI (Baveno VIII 5.30, a strong recommendation; AASLD 44) to map the shunts and look for thrombosis, which guides the choice of treatment. If the first measures fail, a gastric balloon (Linton–Nachlas or the gastric balloon of a Minnesota tube) bridges to definitive treatment. The strip over the pressures is a schematic rhythm timed to the model's heartbeat, not a modeled ECG.",
    "ask": [
     "Why image the abdomen with contrast after a fundal variceal bleed?",
-    "To map the shunts and look for portal or splenic vein thrombosis; the anatomy decides between TIPS and BRTO."
+    "To map the shunts and look for portal or splenic vein thrombosis; the anatomy decides between a TIPS and shunt obliteration."
    ]
   },
   {
@@ -265,8 +265,8 @@ export const GASTRIC_VARICES: CopiedDeck = {
    "kicker": "After a bleed",
    "site": "sin",
    "title": "BRTO occludes the shunt retrograde, from the left renal vein",
-   "line": "When a TIPS is not suitable and the varix drains through a suitable gastrorenal shunt, a balloon in the left renal vein occludes the shunt and the fundal varix reads {gv} afterward, but the PPG rises to {ppg}. Esophageal varices can grow as the PPG rises; repeat endoscopy follows.",
-   "notes": "Source: Baveno VIII 5.41; AASLD 45. A balloon in the left renal vein occludes the shunt, and sclerosant fills the fundal varix. In balloon-occluded retrograde transvenous obliteration (BRTO) the shunt and the varices behind it thrombose. Baveno VIII keeps transvenous obliteration for patients in whom a TIPS is contraindicated, after a team discussion; AASLD 45 lists it with cyanoacrylate and TIPS as a first-line option, prefers retrograde obliteration when a TIPS is contraindicated, and favors it with HE, a MELD-Na >20 or a FIPS >0.92. A TIPS is favored instead with ascites, large esophageal varices or portal vein thrombosis, so for her, with ascites, BRTO is the second choice. The variants occlude the shunt differently: in classic BRTO the balloon stays inflated for hours while the sclerosant sets; PARTO leaves a vascular plug and CARTO leaves coils in the shunt, so no indwelling balloon is needed. Occluding the shunt raises the portal pressure, so ascites and esophageal varices can worsen and surveillance endoscopy follows. In case series esophageal varices worsen in about a third, over months to years; the model shows the end state at once. The buttons compare the shunt open and closed.",
+   "line": "When a TIPS is not suitable and the varix drains through a gastrorenal shunt, balloon-occluded retrograde transvenous obliteration (BRTO) closes it from the left renal vein: the varix reads {gv}, but the PPG rises to {ppg}. Esophageal varices can grow as the PPG rises; repeat endoscopy follows.",
+   "notes": "Source: Baveno VIII 5.41; AASLD 45. A balloon in the left renal vein occludes the shunt, and sclerosant fills the fundal varix. In balloon-occluded retrograde transvenous obliteration (BRTO) the shunt and the varices behind it thrombose. Baveno VIII keeps transvenous obliteration for patients in whom a TIPS is contraindicated, after a team discussion; AASLD 45 lists it with cyanoacrylate and TIPS as a first-line option, prefers retrograde obliteration when a TIPS is contraindicated, and favors it with HE, a MELD-Na >20 or a FIPS >0.92. A TIPS is favored instead with ascites, large esophageal varices or portal vein thrombosis, so for her, with ascites, BRTO is the second choice. The variants occlude the shunt differently: in classic BRTO the balloon stays inflated for hours while the sclerosant sets; plug-assisted retrograde transvenous obliteration (PARTO) leaves a vascular plug and coil-assisted retrograde transvenous obliteration (CARTO) leaves coils in the shunt, so no indwelling balloon is needed. Occluding the shunt raises the portal pressure, so ascites and esophageal varices can worsen and surveillance endoscopy follows. In case series esophageal varices worsen in about a third, over months to years; the model shows the end state at once. The buttons compare the shunt open and closed.",
    "ask": [
     "A patient with HE bleeds from an IGV1 that drains through a gastrorenal shunt. Which treatment fits, and what do you watch for afterward?",
     "BRTO; then worsening ascites and enlarging esophageal varices."
@@ -278,7 +278,7 @@ export const GASTRIC_VARICES: CopiedDeck = {
     "label": "Gastrorenal shunt",
     "kind": "note"
    },
-   "lineAhead": "When a TIPS is not suitable and the varix drains through a suitable gastrorenal shunt, a balloon in the left renal vein will occlude the shunt. The fundal varix will shrink, but the PPG will rise. Esophageal varices can grow as the PPG rises; repeat endoscopy follows."
+   "lineAhead": "When a TIPS is not suitable and the varix drains through a gastrorenal shunt, balloon-occluded retrograde transvenous obliteration (BRTO) will close it from the left renal vein. The fundal varix will shrink, but the PPG will rise. Esophageal varices can grow as the PPG rises; repeat endoscopy follows."
   },
   {
    "id": "bato",
@@ -315,13 +315,13 @@ export const GASTRIC_VARICES: CopiedDeck = {
    "kicker": "After a bleed",
    "site": "sin",
    "title": "BATO obliterates the varices antegrade, from the portal side",
-   "line": "Obliterated from the portal side, the fundal varix reads {gv} afterward, as after BRTO. The PPG rises to {ppg} and esophageal varices can grow as it does.",
+   "line": "Balloon-occluded antegrade transvenous obliteration (BATO) works from the portal side, and the fundal varix reads {gv} afterward, as after BRTO. The PPG rises to {ppg} and esophageal varices can grow as it does.",
    "notes": "Source: AASLD 2024. AASLD names balloon-occluded antegrade transvenous obliteration (BATO) among the variants of BRTO, with CARTO and PARTO, and refers to Abraldes et al. for the techniques. BATO reaches the varices from the portal side. Here the catheter is passed transhepatically into the right portal vein, along the portal and splenic veins and into the feeding short gastric vein; a balloon occludes the feeding vein and sclerosant fills the varices. It is used when the gastrorenal shunt cannot be catheterized retrograde, because it is too large, too tortuous or has no usable outflow. The model shows a patient whose shunt is present but treated as inaccessible retrograde. The result matches BRTO: the shunt and the varices are obliterated, portal flow stays in the portal system, and the PPG rises. Ascites and esophageal varices can worsen, so a surveillance endoscopy follows.",
    "ask": [
     "Why choose BATO over BRTO, and what does it do to the portal pressure?",
     "BATO is for a shunt that cannot be catheterized retrograde; the catheter reaches the feeding vein transhepatically through the portal vein. Like BRTO it occludes an outflow for portal blood, so the PPG rises."
    ],
-   "lineAhead": "Obliterated from the portal side, the fundal varix will shrink, as after BRTO. The PPG will rise and esophageal varices can grow as it does."
+   "lineAhead": "Balloon-occluded antegrade transvenous obliteration (BATO) works from the portal side, and the fundal varix will shrink, as after BRTO. The PPG will rise and esophageal varices can grow as it does."
   },
   {
    "id": "svt",

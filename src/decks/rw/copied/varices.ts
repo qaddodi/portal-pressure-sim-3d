@@ -273,7 +273,7 @@ export const VARICES: CopiedDeck = {
    "site": "sin",
    "title": "Gastric varices bleed less often than esophageal ones, but harder",
    "line": "Gastric varices continue the esophageal ones down the lesser curve (GOV1) or reach the fundus (GOV2 and IGV1); IGV2 lie elsewhere in the stomach. Fundal varices drain through a gastrorenal shunt to the left renal vein.",
-   "notes": "GOV1 lie along the lesser curve and are managed like esophageal varices. GOV2 and IGV1 reach the fundus, bleed less often but more severely, and drain through a gastrorenal shunt. Treatment of a bleeding fundal varix is cyanoacrylate injection or a TIPS, with or without embolization; BRTO is used where available (Baveno VIII; AASLD 2024).",
+   "notes": "GOV1 lie along the lesser curve and are managed like esophageal varices. GOV2 and IGV1 reach the fundus, bleed less often but more severely, and drain through a gastrorenal shunt. Treatment of a bleeding fundal varix is cyanoacrylate injection or a TIPS, with or without embolization; balloon-occluded retrograde transvenous obliteration (BRTO) is used where available (Baveno VIII; AASLD 2024).",
    "ask": [
     "Which gastric varices are managed like esophageal varices?",
     "GOV1, which continue along the lesser curve."

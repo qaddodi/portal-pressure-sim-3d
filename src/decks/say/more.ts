@@ -245,14 +245,15 @@ export const SAY_MORE: Record<string, Record<string, string>> = {
     relation: 'As insufflation rises, the visible varix narrows and the transmural pressure falls 1 mmHg for every 1 mmHg. The HVPG stays flat.',
   },
   'gastric-varices': {
-    classes: 'A 9 mm isolated fundal varix, IGV1, and no esophageal varices. She has never bled, so carvedilol; glue, BRTO and TIPS are not for primary prophylaxis.',
+    classes: 'A 9 mm isolated fundal varix, IGV1, and no esophageal varices. She has never bled, so carvedilol; glue, shunt obliteration and TIPS are not for primary prophylaxis.',
     shunt: 'Most fundal varices drain through a gastrorenal shunt into the left renal vein. That shunt also takes portal blood away from the liver.',
     bleed: 'Treat it like any variceal bleed: vasoactive drug, ceftriaxone, restrictive transfusion, endoscopy within 12 hours.'
       + ' Carvedilol blunts her heart rate, so a normal pulse can hide a large bleed.',
     gastric: 'A GOV2 or IGV1 bleed is a high-risk event. Cyanoacrylate, with or without EUS-guided coils, controls it; at Child–Pugh B 9 the algorithm leads to an early TIPS.',
     tips: 'Glue controls the bleeding, and the TIPS prevents the next one. The PPG falls and the fundal varix shrinks.',
-    brto: 'When a TIPS is not suitable and there is a gastrorenal shunt, BRTO occludes it from the left renal vein. The fundal varix closes, but the PPG rises, so repeat endoscopy.',
-    bato: 'BATO reaches the same varices from the portal side. Same result: the varix closes and the PPG rises.',
+    brto: 'When a TIPS is not suitable and there is a gastrorenal shunt,'
+      + ' balloon-occluded retrograde transvenous obliteration (BRTO) closes it from the left renal vein. The fundal varix closes, but the PPG rises, so repeat endoscopy.',
+    bato: 'Balloon-occluded antegrade transvenous obliteration (BATO) reaches the same varices from the portal side. Same result: the varix closes and the PPG rises.',
     svt: 'A soft liver, a pancreatic pseudocyst and a bleeding fundal varix. Splenic vein thrombosis: left-sided portal hypertension with a normal portal pressure.',
     eusglue: 'EUS-guided coils and cyanoacrylate obliterate the bleeding varix. Step through it with Next; the splenic vein is still blocked.',
     splenectomy: 'Glue treated the varix, not the cause. Splenectomy or partial splenic embolization decompresses the splenic bed, and the platelets rise.',

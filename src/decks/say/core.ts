@@ -100,7 +100,8 @@ export const SAY_CORE: Record<string, Record<string, string>> = {
   },
   'next-bleed': {
     after: 'The bleed is controlled; the portal hypertension is not. Without secondary prophylaxis up to 60% rebleed within a year, most in the first 6 weeks.',
-    gastric: 'Had the varix been fundal, it would be glue for hemostasis, then TIPS or BRTO to prevent the next bleed.',
+    gastric: 'Had the varix been fundal, it would be glue for hemostasis, then TIPS or'
+      + ' balloon-occluded retrograde transvenous obliteration (BRTO) to prevent the next bleed.',
     bands: 'Banding every 1 to 4 weeks to eradication shrinks the varices. The HVPG on the card does not fall.',
     slough: 'Ask the room: will they come back on banding alone? Yes; the pressure behind them never fell. Endoscopy 3 to 6 months after eradication, then every 6 to 12.',
     nsbb: 'Carvedilol lowers the pressure behind the varices. After a bleed, a response is a fall of ≥20% or an HVPG ≤12 mmHg.',
@@ -148,7 +149,8 @@ export const SAY_CORE: Record<string, Record<string, string>> = {
     jet: 'Ascites is back. Ask where to look: a stenosed stent shows low velocity with a focal jet, and venography with a gradient decides.',
     dysfunction: 'As the stent narrows, the PPG climbs back past 12 mmHg and the original indication returns. Doppler screens; venography confirms.',
     dips: 'No usable hepatic vein, so no TIPS. A DIPS runs from the IVC through the caudate to the portal vein.',
-    gastric: 'Glue controls the gastric bleed. Then TIPS lowers the pressure, while BRTO closes the gastrorenal shunt and raises it; liver function, HE and ascites decide.',
+    gastric: 'Glue controls the gastric bleed. Then TIPS lowers the pressure, while'
+      + ' balloon-occluded retrograde transvenous obliteration (BRTO) closes the gastrorenal shunt and raises it; liver function, HE and ascites decide.',
     summary: 'A stent trades PPG for sinusoidal flow, and every later decision, wider, narrower or reduced, moves one against the other.',
   },
   ascites: {

@@ -30,7 +30,7 @@ export const TIPS_COMPLETE: CopiedDeck = {
    "TIPS venography with the portosystemic gradient. Doppler can miss a stenosis."
   ]
  ],
- "summary": "TIPS from the indication to the follow-up: preemptive, rescue, salvage and elective stents, who should be prepared or turned away, the placement and the PPG after it, the width, encephalopathy and its reduction, the follow-up Doppler, a stent that narrows, the DIPS and TIPS against BRTO. Ends on a table of what each state does to the PPG and the liver.",
+ "summary": "TIPS from the indication to the follow-up: preemptive, rescue, salvage and elective stents, who should be prepared or turned away, the placement and the PPG after it, the width, encephalopathy and its reduction, the follow-up Doppler, a stent that narrows, the DIPS and TIPS against balloon-occluded retrograde transvenous obliteration (BRTO). Ends on a table of what each state does to the PPG and the liver.",
  "sections": [
   [
    "Choosing the patient",
@@ -410,7 +410,7 @@ export const TIPS_COMPLETE: CopiedDeck = {
    "site": "sin",
    "title": "TIPS also treats refractory hydrothorax, Budd–Chiari syndrome, selected portal vein thrombosis and fundal bleeding",
    "line": "Baveno VIII considers TIPS for refractory hydrothorax, Budd–Chiari syndrome when recanalization fails, main portal vein thrombosis that does not improve on anticoagulation, and a fundal bleed.",
-   "notes": "Baveno VIII 6.7: hepatic hydrothorax refractory to standard medical treatment (the model draws no chest). 8.34: in Budd–Chiari syndrome, when medical management is not enough and recanalization is not an option or has failed, TIPS is the recommended next step; the Budd–Chiari talk shows the DIPS used when no hepatic vein can be reached. 9.26: in cirrhosis with main portal vein thrombosis that does not improve on anticoagulation and who have complications of portal hypertension or are potential transplant candidates; 9.27: TIPS may be first-line in main portal vein thrombosis with complications and a contraindication to anticoagulation (weak). 5.41: TIPS with or without variceal embolization as soon as possible after a GOV2 or IGV1 bleed; the last slides compare it with BRTO. 5.44 adds severe or refractory bleeding from portal hypertensive gastropathy, where TIPS is the most effective rescue therapy.",
+   "notes": "Baveno VIII 6.7: hepatic hydrothorax refractory to standard medical treatment (the model draws no chest). 8.34: in Budd–Chiari syndrome, when medical management is not enough and recanalization is not an option or has failed, TIPS is the recommended next step; the Budd–Chiari talk shows the DIPS used when no hepatic vein can be reached. 9.26: in cirrhosis with main portal vein thrombosis that does not improve on anticoagulation and who have complications of portal hypertension or are potential transplant candidates; 9.27: TIPS may be first-line in main portal vein thrombosis with complications and a contraindication to anticoagulation (weak). 5.41: TIPS with or without variceal embolization as soon as possible after a GOV2 or IGV1 bleed; the last slides compare it with balloon-occluded retrograde transvenous obliteration (BRTO). 5.44 adds severe or refractory bleeding from portal hypertensive gastropathy, where TIPS is the most effective rescue therapy.",
    "ask": [
     "Name three indications for TIPS other than a variceal bleed or ascites.",
     "Refractory hepatic hydrothorax, Budd–Chiari syndrome when recanalization fails, and main portal vein thrombosis that does not improve on anticoagulation."
@@ -1454,7 +1454,7 @@ export const TIPS_COMPLETE: CopiedDeck = {
    "kicker": "Other shunts",
    "site": "sin",
    "title": "For a bleeding gastric varix, TIPS or BRTO depends on the liver and the shunt",
-   "line": "Cyanoacrylate controls the bleed; then a TIPS lowers the PPG to {ppg} and the fundal varix to {gv}. BRTO shrinks the varix but raises the PPG, and needs an accessible gastrorenal shunt. Liver function, encephalopathy and ascites decide.",
+   "line": "Cyanoacrylate stops the bleed. A TIPS lowers the PPG to {ppg} and the varix to {gv}; balloon-occluded retrograde transvenous obliteration (BRTO) shrinks the varix but raises the PPG. The shunt, liver function, encephalopathy and ascites decide.",
    "notes": "Sources: Baveno VIII 5.41; AASLD 2024. A TIPS, with or without embolization of the varix, as soon as possible after a bleed from a GOV2 or IGV1 varix is the preferred definitive treatment in Baveno VIII; transvenous obliteration is kept for patients in whom a TIPS is not suitable. AASLD 2024: a TIPS may be preferred with preserved liver function (MELD-sodium under 20) and large esophageal varices, significant ascites or portal vein thrombosis, without encephalopathy; BRTO may be preferred with encephalopathy, a MELD-sodium above 20 or a Freiburg index of post-TIPS survival above 0.92. Occluding the gastrorenal shunt raises the portal pressure, so ascites and esophageal varices can worsen and surveillance endoscopy follows. The Gastric varices talk plays both procedures. The buttons compare the two in the same patient.",
    "ask": [
     "A patient with encephalopathy bleeds from an IGV1 that drains through a gastrorenal shunt. Which treatment may fit, and why?",

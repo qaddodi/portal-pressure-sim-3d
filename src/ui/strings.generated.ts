@@ -860,7 +860,7 @@ export const UI = {
    {
     "group": "Treat",
     "title": "BRTO",
-    "kw": "occlude gastrorenal",
+    "kw": "occlude gastrorenal balloon-occluded retrograde transvenous obliteration",
     "num": null,
     "hint": ""
    },
@@ -2171,7 +2171,7 @@ export const UI = {
    "id": "gastric-varices",
    "title": "Gastric varices",
    "short": "Gastric varices",
-   "summary": "The Sarin classes, carvedilol before a first bleed, cyanoacrylate and TIPS after one, what BRTO does to the portal pressure, and splenic vein thrombosis: EUS-guided coils and cyanoacrylate for the varix, then splenectomy cures it.",
+   "summary": "The Sarin classes, carvedilol before a first bleed, cyanoacrylate and TIPS after one, what balloon-occluded retrograde transvenous obliteration (BRTO) does to the portal pressure, and splenic vein thrombosis: EUS-guided coils and cyanoacrylate for the varix, then splenectomy cures it.",
    "topic": "more",
    "level": "core",
    "minutes": 9,
@@ -2391,7 +2391,7 @@ export const UI = {
    "id": "tips-complete",
    "title": "TIPS: indication to follow-up",
    "short": "TIPS: indication to follow-up",
-   "summary": "TIPS from the indication to the follow-up: preemptive, rescue, salvage and elective stents, who should be prepared or turned away, the placement and the PPG after it, the width, encephalopathy and its reduction, the follow-up Doppler, a stent that narrows, the DIPS and TIPS against BRTO. Ends on a table of what each state does to the PPG and the liver.",
+   "summary": "TIPS from the indication to the follow-up: preemptive, rescue, salvage and elective stents, who should be prepared or turned away, the placement and the PPG after it, the width, encephalopathy and its reduction, the follow-up Doppler, a stent that narrows, the DIPS and TIPS against balloon-occluded retrograde transvenous obliteration (BRTO). Ends on a table of what each state does to the PPG and the liver.",
    "topic": "more",
    "level": "advanced",
    "minutes": 24,
