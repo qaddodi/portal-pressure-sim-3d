@@ -4,6 +4,7 @@
 //   enginePool.live()      the worker the figure's clock runs on (the EngineClient owns it: client.ts, boot.ts)
 //   enginePool.sequence    a second engine of its own: a deck's states, one 'sequence' at a time (decks/hp/calc.ts)
 //   enginePool.whatIf      a third: the Model line's "settled with this treatment" questions (ui/trials/what-if.ts)
+//   enginePool.cards       three more for the Decide cards' sweeps (ui/widgets/decide-run.ts): each takes a third of a sweep's points at once, so the live worker never pauses for them
 //
 // A second engine starts on its first message, paused (no live clock on a model nobody looks at), and is dropped when it fails: its subscriber is told
 // `{ type: 'crash', message }` once (every request waiting on it settles with that), and the next message starts a fresh one.
@@ -87,4 +88,5 @@ export const enginePool = {
   live: (): WorkerLike => { const w = early; early = null; return w ?? startWorker(); },
   sequence: new Second(),
   whatIf: new Second(),
+  cards: [new Second(), new Second(), new Second()] as const,
 };

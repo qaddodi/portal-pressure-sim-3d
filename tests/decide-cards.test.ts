@@ -9,8 +9,16 @@ import { INSTRUMENT_CARDS } from '../src/decks/overlay/instruments.ts';
 import { SWEEPS, sweepTool } from '../src/ui/widgets/decide-tools.ts';
 import { DEFAULT_TUNE } from '../src/ui/widgets/store.ts';
 import { HAS_BACK, SLIDE_KIND, groupOf } from '../src/ui/widgets/catalogue-list.ts';
+import { cut } from '../src/ui/widgets/decide-run.ts';
 
 type Msg = { type: string; reqId?: number; snap?: unknown; params?: unknown; fp?: Record<string, number> };
+
+test('a sweep is cut in at most three runs of neighbours, as even as they come, none empty', () => {
+  assert.deepEqual(cut(7, 3), [[0, 2], [2, 4], [4, 7]]);
+  assert.deepEqual(cut(11, 3), [[0, 3], [3, 7], [7, 11]]);
+  assert.deepEqual(cut(2, 3), [[0, 1], [1, 2]]);
+  for (let n = 1; n < 30; n++) { const c = cut(n, 3); assert.equal(c[0]![0], 0); assert.equal(c.at(-1)![1], n); c.forEach(([a, b], j) => { assert.ok(b > a); if (j) assert.equal(a, c[j - 1]![1]); }); }
+});
 
 test('the two cards are Decide cards with the slide kinds that draw them; only What if has a back, and its default sweep is one of its choices', () => {
   assert.equal(groupOf('treat'), 'Decide');
@@ -28,7 +36,7 @@ test('the stent sweep is the slide decks\' own stent-width curve; with no stent 
   assert.equal(P.ringAt(sweepTool('stent', { tips: { on: false, d: 8 } }), { tips: { on: false, d: 8 } }, { ppg: 13 }).x, null);
   const c = sweepTool('cirrhosis', {});
   assert.deepEqual(P.curveLines(c), ['hvpg']);
-  assert.equal(P.curveSteps(c).length, 21);
+  assert.equal(P.curveSteps(c).length, 11);
   // (the cirrhosis sweep is the patient with the slider moved and settled, never a year from a fresh patient: the case then sits on its own curve)
   assert.equal(P.patientOf(c), null);
   assert.ok(!(Number(c.days) > 0));
@@ -56,5 +64,11 @@ test('on a patient with CSPH, from a snapshot: every treatment is a finite dot a
   const [ppg, liver] = ser.ys as [number[], number[]];
   assert.equal(ppg.length, 7);
   assert.ok(ppg[0]! > ppg.at(-1)! && liver[0]! > liver.at(-1)!, `6 mm ${ppg[0]}/${liver[0]}, 12 mm ${ppg.at(-1)}/${liver.at(-1)}`);
+  // the cards cut a sweep in three runs, one per engine (decide-run.ts): each run starts from the snapshot, and the numbers are one chain's
+  let r = 20;
+  const parts = await Promise.all(cut(P.curveSteps(tool).length, 3).map(([a, b]) => run(P.curveSteps(tool).slice(a, b), r++)));
+  const split = P.curveSeries(tool, parts.flat()) as { ys: number[][] };
+  const r6 = (ys: number[][]) => ys.map((l) => l.map((v) => Math.round(v * 1e6) / 1e6));
+  assert.deepEqual(r6(split.ys), r6(ser.ys), 'three runs give the one chain\'s numbers (to a millionth: the last float bits of a settle differ)');
   core.dispose();
 });
