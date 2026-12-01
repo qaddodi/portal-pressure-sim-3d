@@ -9,14 +9,30 @@ import { refitFigure } from './view-actions.ts';
 import { runFeature } from './features.ts';
 import { figureRowsOwner } from './room.ts';
 import { useUi } from '../ui-store.ts';
-import { setFigureSwitch } from './figure-switch.ts';
+import { setFigureSwitch, setStainPick, stainOfFigure, type StainPick } from './figure-switch.ts';
 
 // One Show menu in every view (owner, 1 Dec 2026, "1B 2a 3a 4a 5a"; docs/approved/show-menu.md): the collateral routes in Anatomy and Circuit,
 // the lobule's overlays in Lobule and Sinusoid. The flow arrows and the labels are set once in Settings (settings/LabelsGroup.tsx). The switches keep their owners (figure-switch.ts).
-const ICON: Record<string, string> = { 'Collateral routes': 'route', 'Zones 1 to 3': 'zones', Lymph: 'lymph', Bile: 'bile', 'Collagen stain (trichrome)': 'zones',
-  'Reticulin stain (silver)': 'zones' };
-const KEY: Record<string, string> = { 'Collateral routes': 'collaterals', 'Zones 1 to 3': 'zones', Lymph: 'lymph', Bile: 'bile', 'Collagen stain (trichrome)': 'trichrome',
-  'Reticulin stain (silver)': 'reticulin' };
+// The lobule's stain is one pick under them, H&E, Trichrome or Reticulin (owner, 1 Dec 3:55 PM; docs/approved/reticulin.md).
+const ICON: Record<string, string> = { 'Collateral routes': 'route', 'Zones 1 to 3': 'zones', Lymph: 'lymph', Bile: 'bile' };
+const KEY: Record<string, string> = { 'Collateral routes': 'collaterals', 'Zones 1 to 3': 'zones', Lymph: 'lymph', Bile: 'bile' };
+const STAIN_ID: Record<string, StainPick> = { 'H&E': 'he', Trichrome: 'trichrome', Reticulin: 'reticulin' };
+export const STAIN_TITLE = 'Stain';
+
+/** The lobule's stain: one pick of three, the hint of the one picked below it (as Settings > Flow arrows). */
+function StainRow() {
+  const at = useShell((s) => stainOfFigure(s.figure));
+  const rows = UI.menus.stain, hint = rows.find((r) => STAIN_ID[r.label] === at)?.hint;
+  return (
+    <>
+      <div className="sh-title">{STAIN_TITLE}</div>
+      <div className="seg full menu-seg fig-stain" role="group" aria-label={STAIN_TITLE}>
+        {rows.map((r) => <button key={r.label} type="button" aria-pressed={at === STAIN_ID[r.label]} onClick={() => setStainPick(STAIN_ID[r.label]!)}>{r.label}</button>)}
+      </div>
+      {hint ? <small className="fs-hint">{hint}</small> : null}
+    </>
+  );
+}
 
 const BLOOD_KEYS = new Set(['chevrons', 'keyChevrons', 'chips', 'collaterals', 'labels']);
 type Row = { label: string; hint?: string };
@@ -45,6 +61,7 @@ export function FigureRows({ lobule }: { lobule: boolean }) {
     <div>
       <div className="sh-title">{title}</div>
       {rows.map((r) => <Switch key={r.label} label={r.label} hint={hintOf(r)} />)}
+      {lobule ? <StainRow /> : null}
     </div>
   );
 }

@@ -17,7 +17,7 @@ import { PX_PER_R, TRACT_REACH_PX, tractRadiusPx, tractSoftPx } from './collagen
 import { hexOf, lookColours, type RGB } from './lz-colours.ts';
 import { triPalette } from './trichrome.ts';
 import { retPalette } from './trichrome.ts';
-import { stainSuffix, type StainKind } from './trichrome.ts';
+import { stainSuffix, stainVessels, type StainKind } from './trichrome.ts';
 import type { LookId } from '../../looks/looks.ts';
 
 /** The tile's lobule radius in pixels (2D's FIELD_RS step that a lobule on an iPad's screen uses). */
@@ -74,7 +74,7 @@ export function paintFieldTile(
   const drawTile = makeDrawTile({
     tk: (n: string, a?: number | string) => L.tk(n, a),
     // (the Trichrome stain: the tile's collagen tract in the stain's blue; its plates and bands below in the stain's pink and pale blue)
-    // (the Reticulin: the collagen golden brown, the cords pale pink, the strokes between them the blurred black lattice, reticulin.ts)
+    // (the Reticulin: the collagen pale mauve-grey, the cords pale pink, the strokes between them the blurred black lattice, reticulin.ts)
     cssRGB01: (n: string) => (T && n === '--lz-septum' ? T.collagen : Rt && n === '--lz-septum' ? Rt.collM : L.rgb01(n)),
     recordPaint: (w: number, h: number, paint: (c: CanvasRenderingContext2D) => void) => {
       cv = mk(w, h);
@@ -86,7 +86,9 @@ export function paintFieldTile(
   const t: { R: number; tw?: number; th?: number } = { R };
   const cell = T ? hexOf(T.cyto1) : Rt ? hexOf(Rt.cyto1) : L.text('--og-field-1') || L.text('--og-liver-1');
   const gap = T ? hexOf(T.loose) : Rt ? hexOf(Rt.fieldGap) : L.text('--og-field-2') || L.text('--og-liver-2');
-  drawTile(t, { cell, gap, cvc: L.text('--vein-systemic'), pvc: L.text('--vein-portal'), art: L.text('--artery'), duct: L.text('--bile-duct'), dark: L.dark, fs });
+  // (the vessels wear what the lobule in focus wears under the stain: their live colours, or under silver the pale empty lumen, stainVessels; Mohammad, 1 Dec: the blue central vein)
+  const V = stainVessels(kind, { cv: L.text('--vein-systemic'), pv: L.text('--vein-portal'), art: L.text('--artery'), duct: L.text('--bile-duct') });
+  drawTile(t, { cell, gap, cvc: V.cv, pvc: V.pv, art: V.art, duct: V.duct, dark: L.dark, fs });
   // 2D's quiet copy's blur (a Gaussian of neighbourBlur(R) tile pixels, wrapping round the repeat so it shows no seam)
   const c = cv as HTMLCanvasElement | null;
   const ctx = c?.getContext('2d', READ_BACK);   // (the same context: the attributes of the first getContext call stand)
@@ -208,15 +210,20 @@ export class NeighbourField {
   }
   get currentKey(): string { return this.key; }
   private triOn = false;
+  /** The stain the tile is painted in, and whether the old tile is the other stain's (a straight switch: it crosses by the Reticulin's share, not by the amount). */
+  private kind: StainKind | null = null;
+  private swap = false;
   private prev: CanvasTexture | null = null;
-  /** The Trichrome stain's amount now, 0 to 1: the lens's ONE eased value (lobule3d.ts stepStain), the same the cells and the collagen of the lobule in focus read, so the lobule and its neighbours go in and out together.
+  /** The stain's amount now, 0 to 1: the ONE eased value (lobule3d.ts stepStain), the same the cells and the collagen of the lobule in focus read, so the lobule and its neighbours go in
+   *  and out together, and `share` the Reticulin's part of it (a straight switch from one stain to the other crosses by it, with the lobule in focus).
    *  The quiet copy keeps its colour as the stain comes in (uTri), and the tile painted for the other state shows as much as the stain has yet to move (uXf). */
-  setStain(e: number): void {
+  setStain(e: number, share = this.kind === 'reticulin' ? 1 : 0): void {
     const u = this.mat.uniforms;
     u.uTri!.value = e;
     if (!this.prev) { u.uXf!.value = 0; return; }
-    u.uXf!.value = this.triOn ? 1 - e : e;
-    if (this.triOn ? e >= 1 : e <= 0) { this.prev.dispose(); this.prev = null; u.uXf!.value = 0; u.tileB!.value = u.tile!.value; }
+    const done = this.swap ? (this.kind === 'reticulin' ? share : 1 - share) : this.triOn ? e : 1 - e;
+    u.uXf!.value = 1 - done;
+    if (done >= 1) { this.prev.dispose(); this.prev = null; this.swap = false; u.uXf!.value = 0; u.tileB!.value = u.tile!.value; }
   }
 
   /** The tile for a look and state (painted only when either changed). */
@@ -224,8 +231,8 @@ export class NeighbourField {
     const kind = stainOf(stain), tri = kind !== null;
     const k = fieldKey(fs, look, kind);
     if (k === this.key) return false;
-    const stainChanged = this.triOn !== tri && this.tex !== null;
-    this.key = k; this.triOn = tri;
+    const stainChanged = this.kind !== kind && this.tex !== null, swap = stainChanged && this.kind !== null && kind !== null;
+    this.key = k; this.triOn = tri; this.kind = kind;
     const L = lookColours(look), bg: RGB = L.text('--stage-bg') ? L.rgb01('--stage-bg') : L.rgb01('--bg');
     (this.mat.uniforms.bg!.value as Color).setRGB(bg[0], bg[1], bg[2]);
     const gp = L.rgb01(L.text('--og-field-2') ? '--og-field-2' : '--og-liver-2'); (this.mat.uniforms.gapCol!.value as Color).setRGB(gp[0], gp[1], gp[2]);
@@ -237,7 +244,7 @@ export class NeighbourField {
       // (a change of the stain crossfades the old tile out; any other change swaps the tile as it always has)
       this.prev?.dispose(); this.prev = null;
       if (stainChanged && this.tex) {
-        this.prev = this.tex; this.mat.uniforms.tileB!.value = this.prev;
+        this.prev = this.tex; this.mat.uniforms.tileB!.value = this.prev; this.swap = swap;
         this.mat.uniforms.uXf!.value = this.triOn ? 1 : 0;   // (the old tile shows as much as the stain has yet to move, setStain)
       } else { this.tex?.dispose(); this.mat.uniforms.uXf!.value = 0; this.mat.uniforms.tileB!.value = this.mat.uniforms.tile!.value; }
       const t = (this.tex = new CanvasTexture(cv));

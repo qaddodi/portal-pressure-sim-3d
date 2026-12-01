@@ -51,3 +51,12 @@ export function setFlow(v: FlowArrows) {
   setFigureSwitch('keyChevrons', v === 'main');
   setFigureSwitch('chevrons', true);
 }
+
+/** The Lobule's stain, one pick (Mohammad, 1 Dec 2026, 3:55 PM ET: "just make it a pick between H&E, Trichrome, Reticulin"): H&E is no stain. Stored as the two switches as before
+ *  (one on at most), so a link, a talk and a slide read the same keys; the figure crosses straight from one stain to the other (lobule3d.ts stepStain). */
+export type StainPick = 'he' | 'trichrome' | 'reticulin';
+export const stainOfFigure = (f: { trichrome: boolean; reticulin?: boolean }): StainPick => (f.reticulin ? 'reticulin' : f.trichrome ? 'trichrome' : 'he');
+export function setStainPick(v: StainPick): void {
+  if (v === 'he') { const p = { trichrome: false, reticulin: false }; useShell.getState().setFigure(p); sceneApi.setLobuleLayers(p); return; }
+  setFigureSwitch(v, true);
+}

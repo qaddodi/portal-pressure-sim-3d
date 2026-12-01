@@ -30,7 +30,7 @@ import { type InkContext, type Seg, inkAcross, inkAt, inkSignature, laneShares, 
 import { lookColours } from '../lobule/lz-colours.ts';
 import { TRI_EASE_MS, triEase, triPalette } from '../lobule/trichrome.ts';
 import { RET_LINE_CSS, retPalette } from '../lobule/trichrome.ts';
-import { stainGoal, stainSuffix, stepStainState, type StainKind } from '../lobule/trichrome.ts';
+import { stainGoal, stainSuffix, stepStainState, retShare, type StainKind } from '../lobule/trichrome.ts';
 import { LOBULE_PALETTES } from '../lobule/tones.ts';
 import { cordToneInto } from '../lobule/from2d/lobule-look.generated.js';
 import { useTokens } from '../lobule/from2d/lobule-paint.generated.js';
@@ -111,7 +111,7 @@ const at3 = (p: LP2, z: number): [number, number, number] => [p[0] * R, -p[1] * 
 /** What this scene reads of the lobule's host (lobule/view.ts: the network, the eased state, the layers' fades, the look, the field). */
 interface Flat {
   net: LobuleNet;
-  field: { readonly wideNow: number; setHome(p: number): void; setTau(t: Texture): void; setStain(e: number): void };
+  field: { readonly wideNow: number; setHome(p: number): void; setTau(t: Texture): void; setStain(e: number, share?: number): void };
   /** The lobule root's one fade (lobule/one-fade.ts): this scene reads its `detail` uniform and writes both values through `group.setFade`. */
   fade: { readonly detail: { value: number } };
   group: Group & { setFade(detail: number, ground: number): void };
@@ -815,37 +815,45 @@ export class Lobule3D {
     const staining = this.stepStain(dt, unseen);
     return this.stepPlates(unseen, dt) || growing || staining;
   }
-  /** The stain (stain.ts: the Trichrome, trichrome.ts, or the Reticulin, reticulin.ts, one at a time), eased in and out on the clock (never a pop) and its palette handed to the
-   *  plate shader, the cells, the vessels and the
-   *  neighbouring lobules. From one stain to the other the shown one eases out to 0 first. A stain waits at 0 until the strands wear its colours (their right half, `strandStain`).
-   * True while it moves. */
+  /** The stain (trichrome.ts: the Trichrome or the Reticulin, one at a time), eased in and out on the clock (never a pop) and handed to the plate shader, the cells, the vessels and the
+   *  neighbouring lobules. A stain waits until the strands wear its colours (their right half, `strandStain`). From one stain straight to the other the amount stays and every part
+   *  crosses with the tissue plate that brings the new stain's strands: the Reticulin's share on screen (retShare) follows that plate's fade. True while it moves. */
   private stepStain(dt: number, unseen: boolean): boolean {
-    const u = this.marksMat.uniforms, goal = stainGoal(this.flat.layers), was = this.stainShown;
+    const u = this.marksMat.uniforms, goal = stainGoal(this.flat.layers);
     const ready = (k: StainKind): boolean => k === this.strandStain;
     const st = unseen ? (goal === null ? { shown: null, k: 0 } : { shown: goal, k: ready(goal) ? 1 : 0 }) : stepStainState(this.stainShown, this.triK, goal, dt / TRI_EASE_MS, ready);
     this.stainShown = st.shown; this.triK = st.k;
-    const kind = this.stainShown, e = triEase(this.triK);   // (the ONE value: the plate shader, the cells, the vessels and the neighbouring lobules all read it)
-    u.uTri!.value = e; u.uStainRet!.value = kind === 'reticulin' ? 1 : 0;
-    this.hep?.setStain(e, kind); this.flat.field.setStain(e); this.flat.setStainShown(kind);
-    this.retU.uRet.value = kind === 'reticulin' ? e : 0;
+    const e = triEase(this.triK);   // (the ONE amount: the plate shader, the cells, the vessels and the neighbouring lobules all read it)
+    // (what the screen shows: the strands laid now, crossing to the plate fading in when that plate brings the other stain's)
+    const rd = this.plateReady, to = rd && this.crossing ? rd.strandStain : this.strandStain;
+    const share = retShare(this.strandStain, to, rd && this.crossing ? (u.mixB!.value as number) : 0);
+    u.uTri!.value = e; u.uStainRet!.value = share;
+    this.hep?.setStain(e, share); this.flat.field.setStain(e, share); this.flat.setStainShown(this.stainShown);
+    this.retU.uRet.value = e * share;
     // (the reticulin line thickens as the sinusoids capillarise: eased on the same clock, never a snap)
     const wGoal = RET_LINE_CSS[0] + (RET_LINE_CSS[1] - RET_LINE_CSS[0]) * clamp(this.flat.goalState.fibSin ?? 0, 0, 1), w0 = this.retU.uRetW.value;
     const wStep = (RET_LINE_CSS[1] - RET_LINE_CSS[0]) * dt / TRI_EASE_MS;
     this.retU.uRetW.value = unseen ? wGoal : Math.abs(wGoal - w0) <= wStep ? wGoal : w0 + Math.sign(wGoal - w0) * wStep;
     const dark = lookColours(this.flat.look).dark;
-    if (this.triDark !== dark || was !== kind) {
-      this.triDark = dark;
-      const T = triPalette(dark), R = retPalette(), cy: { cyto1: [number, number, number]; cyto3: [number, number, number] } = kind === 'reticulin' ? R : T;
-      (u.uTriLoose!.value as Vector3).set(...T.loose); (u.uTriBase!.value as Vector3).set(...T.collagen); (u.uTriDense!.value as Vector3).set(...T.dense);
-      (u.uTriCyto3!.value as Vector3).set(...cy.cyto3); (u.uTriCyto1!.value as Vector3).set(...cy.cyto1); (u.uTriRef!.value as Vector2).set(T.refS, T.refT);
-      const mid = R.cyto1.map((v, i) => (v + R.cyto3[i]!) / 2) as [number, number, number];
-      this.retU.uRetLumen.value.setRGB(...R.lumen, LinearSRGBColorSpace); this.retU.uRetCyto.value.setRGB(...mid, LinearSRGBColorSpace); this.retU.uRetFibre.value.setRGB(...R.fibre,
-        LinearSRGBColorSpace);
-      this.retU.hullCyto.setRGB(...mid, LinearSRGBColorSpace); this.retU.hullWall.setRGB(...R.fibre, LinearSRGBColorSpace);
+    if (this.triDark !== dark || this.triShare !== share) {
+      const first = this.triDark !== dark;
+      this.triDark = dark; this.triShare = share;
+      const T = triPalette(dark), R = retPalette(), mx = (a: readonly number[], b: readonly number[]): [number, number, number] => [0, 1,
+        2].map((i) => a[i]! + (b[i]! - a[i]!) * share) as [number, number, number];
+      (u.uTriCyto3!.value as Vector3).set(...mx(T.cyto3, R.cyto3)); (u.uTriCyto1!.value as Vector3).set(...mx(T.cyto1, R.cyto1));
+      if (first) {
+        (u.uTriLoose!.value as Vector3).set(...T.loose); (u.uTriBase!.value as Vector3).set(...T.collagen); (u.uTriDense!.value as Vector3).set(...T.dense);
+          (u.uTriRef!.value as Vector2).set(T.refS, T.refT);
+        const mid = R.cyto1.map((v, i) => (v + R.cyto3[i]!) / 2) as [number, number, number];
+        this.retU.uRetLumen.value.setRGB(...R.lumen, LinearSRGBColorSpace); this.retU.uRetCyto.value.setRGB(...mid, LinearSRGBColorSpace);
+        this.retU.uRetFibre.value.setRGB(...R.fibre, LinearSRGBColorSpace);
+        this.retU.hullCyto.setRGB(...mid, LinearSRGBColorSpace); this.retU.hullWall.setRGB(...R.fibre, LinearSRGBColorSpace);
+      }
     }
-    return this.stainShown !== goal || this.triK !== (goal ? 1 : 0) || this.retU.uRetW.value !== wGoal;
+    return this.stainShown !== goal || this.triK !== (goal ? 1 : 0) || this.retU.uRetW.value !== wGoal || (goal !== null && this.strandStain !== goal);
   }
   private triK = 0;
+  private triShare = -1;
   private triDark: boolean | null = null;
   /** The stain shown now (stain.ts) and the one the strands' right half is painted in (the first painting: the Trichrome's). */
   private stainShown: StainKind | null = null;
@@ -914,8 +922,8 @@ export class Lobule3D {
         }
         if (rd.strands) {
           const st = this.newPlateTexture(); st.image = rd.strands; st.needsUpdate = true;
-          // (only the stain's half changed, the look the same: laid at once, as no stain is shown while the strands change colours (stain.ts waits at 0 for them), so nothing on screen moves)
-          if (!rd.coll && rd.look === this.collLook && rd.strandStain !== this.strandStain) { this.strNow?.dispose(); this.strNow = st; this.strandStain = rd.strandStain; }
+          // (only the stain's half changed, the look the same, and no stain on screen: laid at once, nothing on screen moves; with a stain on screen they cross with the plate, stepStain)
+          if (!rd.coll && rd.look === this.collLook && rd.strandStain !== this.strandStain && this.triK === 0) { this.strNow?.dispose(); this.strNow = st; this.strandStain = rd.strandStain; }
           else { this.strNext?.dispose(); this.strNext = st; }
         }
         this.syncColl();

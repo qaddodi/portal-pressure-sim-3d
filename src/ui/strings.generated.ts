@@ -527,18 +527,26 @@ export const UI = {
     "section": "On the lobule",
     "label": "Bile",
     "hint": "Where bile forms and drains"
+   }
+  ],
+  "stain": [
+   {
+    "menu": "Show",
+    "section": "Stain",
+    "label": "H&E",
+    "hint": "The tissue as it stands"
    },
    {
     "menu": "Show",
-    "section": "On the lobule",
-    "label": "Collagen stain (trichrome)",
+    "section": "Stain",
+    "label": "Trichrome",
     "hint": "Collagen blue, young pale and old deep"
    },
    {
     "menu": "Show",
-    "section": "On the lobule",
-    "label": "Reticulin stain (silver)",
-    "hint": "The plates' fine framework black, scars golden brown"
+    "section": "Stain",
+    "label": "Reticulin",
+    "hint": "Silver: the plates' fine framework black, scars pale"
    }
   ],
   "labels": [

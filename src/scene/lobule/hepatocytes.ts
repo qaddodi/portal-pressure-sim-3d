@@ -738,17 +738,22 @@ export class CellPlate {
     return false;
   }
   /** The stain's palette for the look and the stain shown (laid at once: it shows only as much as `setStain` lets it, and the kind changes only at 0, stain.ts). */
-  private stainKind: StainKind = 'trichrome';
+  /** The Reticulin's share of the stain the cells wear (0 the Trichrome, 1 the Reticulin; between, a straight switch crossing, lobule3d.ts stepStain). */
+  private stainShare = 0;
   private setStainPalette(): void {
     if (!this.look) return;
-    const T = cellColours(this.look as LookId, this.stainKind), u = this.mat.uniforms;
-    u.uMemT!.value = this.stainKind === 'reticulin' ? 0 : 1;
-    (u.uZ3T!.value as Vector3).set(...T.z3); (u.uZ1T!.value as Vector3).set(...T.z1); (u.uNucFillT!.value as Vector3).set(...T.nucFill); (u.uDisse!.value as Vector3).set(...T.disse);
+    const T = cellColours(this.look as LookId, 'trichrome'), R = cellColours(this.look as LookId, 'reticulin'), s = this.stainShare, u = this.mat.uniforms;
+    const mx = (a: readonly number[], b: readonly number[]): [number, number, number] => [0, 1, 2].map((i) => a[i]! + (b[i]! - a[i]!) * s) as [number, number, number];
+    u.uMemT!.value = 1 - s;
+    (u.uZ3T!.value as Vector3).set(...mx(T.z3, R.z3)); (u.uZ1T!.value as Vector3).set(...mx(T.z1, R.z1)); (u.uNucFillT!.value as Vector3).set(...mx(T.nucFill, R.nucFill));
+    (u.uDisse!.value as Vector3).set(...mx(T.disse, R.disse));
     (u.uInkDL as { value: number }).value = triPalette(T.dark).inkDL;
   }
-  /** How much of the Trichrome stain the cells wear, 0 to 1: the lens's one eased value (lobule3d.ts stepStain), the same every part of the scene reads. */
-  setStain(k: number, kind: StainKind | null = 'trichrome'): void {
-    if (kind && kind !== this.stainKind) { this.stainKind = kind; this.setStainPalette(); }
+  /** How much stain the cells wear, 0 to 1: the ONE eased value (lobule3d.ts stepStain), the same every part of the scene reads; `share` the Reticulin's part of it
+   *  (or the kind: the Trichrome 0, the Reticulin 1). */
+  setStain(k: number, share: number | StainKind | null = 0): void {
+    const s = share === 'reticulin' ? 1 : typeof share === 'number' ? share : 0;
+    if (s !== this.stainShare) { this.stainShare = s; this.setStainPalette(); }
     this.mat.uniforms.uTriK!.value = k;
   }
   /** The state now: congestion, the septa's maturity (the cirrhotic layout comes in from septU 0.55 to 0.85), the sinusoids' widening. */
