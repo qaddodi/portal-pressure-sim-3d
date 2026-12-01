@@ -8,7 +8,9 @@ import { talkOn } from '../../state/deck.ts';
 import { useShell } from './store.ts';
 
 export const BLOOD_SWITCHES = ['chevrons', 'keyChevrons', 'chips', 'collaterals', 'labels'] as const satisfies readonly (keyof BloodChoice)[];
-export const LAYER_SWITCHES = ['zones', 'lymph', 'bile', 'trichrome', 'reticulin'] as const;
+export const LAYER_SWITCHES = ['zones', 'lymph', 'bile', 'trichrome', 'reticulin', 'hne'] as const;
+/** The stains, one on at most (trichrome.ts STAIN_KINDS). */
+const STAIN_SWITCHES = ['hne', 'trichrome', 'reticulin'] as const;
 export type BloodSwitch = (typeof BLOOD_SWITCHES)[number];
 export type LayerSwitch = (typeof LAYER_SWITCHES)[number];
 export type FigureSwitch = BloodSwitch | LayerSwitch;
@@ -25,8 +27,8 @@ export function setFigureSwitch(key: string, on: boolean): boolean {
   }
   if (isLayerSwitch(key)) {
     // (one stain at a time, stain.ts: turning one on turns the other off; the figure eases the shown one out before the other comes in)
-    const other = key === 'trichrome' ? 'reticulin' : key === 'reticulin' ? 'trichrome' : null;
-    const p = { [key]: on, ...(other && on ? { [other]: false } : {}) };
+    const stain = (STAIN_SWITCHES as readonly string[]).includes(key);
+    const p = { ...(stain && on ? Object.fromEntries(STAIN_SWITCHES.map((s) => [s, false])) : {}), [key]: on };
     useShell.getState().setFigure(p);
     sceneApi.setLobuleLayers(p);
     return true;
@@ -38,7 +40,7 @@ export function setFigureSwitch(key: string, on: boolean): boolean {
 export function figureSwitches(): Record<FigureSwitch, boolean> {
   const b = useBlood.getState(), f = useShell.getState().figure;
   return { chevrons: b.chevrons, keyChevrons: b.keyChevrons, chips: b.chips, collaterals: b.collaterals, labels: b.labels, zones: f.zones, lymph: f.lymph, bile: f.bile,
-    trichrome: f.trichrome, reticulin: f.reticulin };
+    trichrome: f.trichrome, reticulin: f.reticulin, hne: f.hne };
 }
 
 // The Show menu's flow arrows (owner, 1 Dec 2026, "3a"): one three-way choice over the two stored switches.
@@ -54,9 +56,10 @@ export function setFlow(v: FlowArrows) {
 
 /** The Lobule's stain, one pick (Mohammad, 1 Dec 2026, 3:55 PM ET: "just make it a pick between H&E, Trichrome, Reticulin"): H&E is no stain. Stored as the two switches as before
  *  (one on at most), so a link, a talk and a slide read the same keys; the figure crosses straight from one stain to the other (lobule3d.ts stepStain). */
-export type StainPick = 'he' | 'trichrome' | 'reticulin';
-export const stainOfFigure = (f: { trichrome: boolean; reticulin?: boolean }): StainPick => (f.reticulin ? 'reticulin' : f.trichrome ? 'trichrome' : 'he');
+export type StainPick = 'gross' | 'hne' | 'trichrome' | 'reticulin';
+export const stainOfFigure = (f: { trichrome: boolean; reticulin?: boolean; hne?: boolean }): StainPick =>
+  (f.reticulin ? 'reticulin' : f.trichrome ? 'trichrome' : f.hne ? 'hne' : 'gross');
 export function setStainPick(v: StainPick): void {
-  if (v === 'he') { const p = { trichrome: false, reticulin: false }; useShell.getState().setFigure(p); sceneApi.setLobuleLayers(p); return; }
+  if (v === 'gross') { const p = { trichrome: false, reticulin: false, hne: false }; useShell.getState().setFigure(p); sceneApi.setLobuleLayers(p); return; }
   setFigureSwitch(v, true);
 }

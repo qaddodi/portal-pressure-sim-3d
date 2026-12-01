@@ -7,7 +7,7 @@ rendered by `trichrome-lens-mocks-v3/source/render.mts` (option D, over 0). The 
 ## His words
 - 30 Nov 2026 (~9:12 PM ET, 29 Nov): asked for a few trichrome stain lenses in the Lobule. 1:45 PM: mock again "with the new design". 2:06 PM: "mock A and D again with variations including having the collagen fibers be on TOP of the vessels".
 - 3:58 PM: picked D1.
-- 1 Dec 3:55 PM: the switch is now one pick, Show > Stain: H&E / Trichrome / Reticulin, and a change between the two stains crosses straight over (docs/approved/reticulin.md).
+- 1 Dec 3:55 PM: the switch is now one pick, Show > Stain: Gross / H&E / Trichrome / Reticulin, and a change between the two stains crosses straight over (docs/approved/reticulin.md).
 - His 23 Nov rule stands: the collagen is UNDER every vessel (fibrosis.md "Vessels on top").
 
 ## Traits (build exactly these)

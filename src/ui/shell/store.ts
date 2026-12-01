@@ -28,9 +28,9 @@ export type LabelLevel = 'key' | 'all' | 'none';
 export interface Figure {
   labelLevel: LabelLevel;
   /** Layers (the lobule view) */
-  zones: boolean; lymph: boolean; bile: boolean; trichrome: boolean; reticulin: boolean;
+  zones: boolean; lymph: boolean; bile: boolean; trichrome: boolean; reticulin: boolean; hne: boolean;
 }
-export const FIGURE_DEFAULTS: Figure = { labelLevel: 'key', zones: false, lymph: true, bile: true, trichrome: false, reticulin: false };
+export const FIGURE_DEFAULTS: Figure = { labelLevel: 'key', zones: false, lymph: true, bile: true, trichrome: false, reticulin: false, hne: false };
 
 export interface ToastAction { label: string; run(): void }
 export interface Toast { id: number; text: string; tone: 'info' | 'bad'; action?: ToastAction }
@@ -99,7 +99,7 @@ export function loadFigure(): Figure {
     const b = (k: keyof Figure) => (typeof o[k] === 'boolean' ? o[k] : (FIGURE_DEFAULTS[k] as boolean));
     const labelLevel = ['key', 'all', 'none'].includes(o.labelLevel) ? o.labelLevel : 'key';
     return { labelLevel, zones: b('zones'), lymph: b('lymph'), bile: b('bile'), trichrome: o.triDefaultOff === true ? b('trichrome') : false,
-      reticulin: b('reticulin') && !(o.triDefaultOff === true && b('trichrome')) };
+      reticulin: b('reticulin') && !(o.triDefaultOff === true && b('trichrome')), hne: b('hne') && !b('reticulin') && !(o.triDefaultOff === true && b('trichrome')) };
   } catch { return { ...FIGURE_DEFAULTS }; }
 }
 const saveFigure = (f: Figure) => { try { localStorage.setItem(KEY, JSON.stringify({ ...f, triDefaultOff: true })); } catch { /* kept for this visit */ } };

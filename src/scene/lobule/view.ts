@@ -45,7 +45,7 @@ const BILE_ID = 2_000_000;
 /** 2D's lymphatic caliber against the healthy flow (lobule-zoom-field.js lyWr): 1 at a normal rate. */
 const lyWr = (lr: number, k: number) => 1 + k * smooth(1, 4, lr) - 0.12 * (1 - smooth(0.3, 1, lr));
 
-export interface LobuleLayers { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean; reticulin?: boolean }
+export interface LobuleLayers { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean; reticulin?: boolean; hne?: boolean }
 export interface LobuleViewOptions { look?: LookId; reduceMotion?: boolean; canvas?: MakeCanvas }
 /** How long the surround takes to grey (or come back) when the lens changes (2D: the lens crossfade). */
 const GREY_MS = 350;
@@ -70,7 +70,7 @@ export class LobuleView {
   /** The state the model asks for (what `cur` eases toward): the micro 3D lobule builds its tiles and marks for THIS once, and eases between the two builds, instead of rebuilding for every eased step. */
   get goalState(): Readonly<Cur> { return this.goal; }
   private goal: Cur = { ...REST };
-  private layers: LobuleLayers = { lymph: true, zones: false, bile: true, trichrome: false, reticulin: false };
+  private layers: LobuleLayers = { lymph: true, zones: false, bile: true, trichrome: false, reticulin: false, hne: false };
   /** The stain the figure shows now (stain.ts): the Lobule3D's stepStain sets it, one kind at a time; the neighbouring lobules' tile is painted in it. */
   private stainShown: StainKind | null = null;
   setStainShown(s: StainKind | null): void { if (s !== this.stainShown) { this.stainShown = s; this.dirty = true; } }

@@ -170,7 +170,10 @@ export function Shell() {
   useEffect(() => syncTransport(), []);
   useEffect(() => { const offs = [startTimeline(), startCompare(), startHistory()]; return () => offs.forEach((o) => o()); }, []);
   useEffect(() => startActions(), []);
-  useEffect(() => { const f = useShell.getState().figure; sceneApi.setLobuleLayers({ lymph: f.lymph, zones: f.zones, bile: f.bile, trichrome: f.trichrome, reticulin: f.reticulin }); }, []);
+  useEffect(() => {
+    const f = useShell.getState().figure;
+    sceneApi.setLobuleLayers({ lymph: f.lymph, zones: f.zones, bile: f.bile, trichrome: f.trichrome, reticulin: f.reticulin, hne: f.hne });
+  }, []);
   // what the Blood menu remembers goes to the scene and the labels once at boot (the menu then tells them itself)
   useEffect(() => { const b = useBlood.getState(); sceneApi.setBlood({}); useLabels.getState().set({ organNames: b.labels }); }, []);
   // (the deep link's code (open-link.ts: the talk, patient and share readers it opens) is its own chunk, read at once behind the first picture: boot-entry file budget)

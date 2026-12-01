@@ -24,7 +24,7 @@ import { fromOklab, toOklab } from '../lenses/oklab.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { triPalette, TRI_NUC_MIX } from './trichrome.ts';
-import { retPalette } from './trichrome.ts';
+import { retPalette, hnePalette, mixByStain, type StainWeights } from './trichrome.ts';
 import type { StainKind } from './trichrome.ts';
 
 /** The one switch: 'granular-zones' is V1 (the cell plate, the tiles hidden); 'tiles' brings back the 3D tiles exactly as they were. */
@@ -470,6 +470,8 @@ export function cellColours(look: LookId, stain: StainKind | boolean | null = nu
   const T = triPalette(dark);
   // (the Reticulin, reticulin.ts: the cords pale pink, the nuclei a touch deeper pink, barely seen)
   if (kind === 'reticulin') { const R = retPalette(); return { ...base, z3: R.cyto3, z1: R.cyto1, nucFill: R.nucFill, disse: R.disse }; }
+  // (H&E, trichrome.ts: eosin pink cytoplasm, haematoxylin blue-purple nuclei)
+  if (kind === 'hne') { const H = hnePalette(); return { ...base, z3: H.cyto3, z1: H.cyto1, nucFill: H.nucFill, disse: H.disse }; }
   return kind === 'trichrome' ? { ...base, z3: T.cyto3, z1: T.cyto1, nucFill: T.nucFill, disse: T.disse } : { ...base, disse: T.disse };
 }
 
@@ -738,22 +740,23 @@ export class CellPlate {
     return false;
   }
   /** The stain's palette for the look and the stain shown (laid at once: it shows only as much as `setStain` lets it, and the kind changes only at 0, stain.ts). */
-  /** The Reticulin's share of the stain the cells wear (0 the Trichrome, 1 the Reticulin; between, a straight switch crossing, lobule3d.ts stepStain). */
-  private stainShare = 0;
+  /** Each stain's share of the stain the cells wear (stainWeights: one stain 1, or a straight switch crossing, lobule3d.ts stepStain). */
+  private stainW: StainWeights = { hne: 0, trichrome: 1, reticulin: 0 };
   private setStainPalette(): void {
     if (!this.look) return;
-    const T = cellColours(this.look as LookId, 'trichrome'), R = cellColours(this.look as LookId, 'reticulin'), s = this.stainShare, u = this.mat.uniforms;
-    const mx = (a: readonly number[], b: readonly number[]): [number, number, number] => [0, 1, 2].map((i) => a[i]! + (b[i]! - a[i]!) * s) as [number, number, number];
-    u.uMemT!.value = 1 - s;
-    (u.uZ3T!.value as Vector3).set(...mx(T.z3, R.z3)); (u.uZ1T!.value as Vector3).set(...mx(T.z1, R.z1)); (u.uNucFillT!.value as Vector3).set(...mx(T.nucFill, R.nucFill));
-    (u.uDisse!.value as Vector3).set(...mx(T.disse, R.disse));
-    (u.uInkDL as { value: number }).value = triPalette(T.dark).inkDL;
+    const look = this.look as LookId, w = this.stainW, u = this.mat.uniforms;
+    const C = { hne: cellColours(look, 'hne'), trichrome: cellColours(look, 'trichrome'), reticulin: cellColours(look, 'reticulin') };
+    const by = (k: 'z3' | 'z1' | 'nucFill' | 'disse') => mixByStain(w, { hne: C.hne[k], trichrome: C.trichrome[k], reticulin: C.reticulin[k] });
+    // (silver outlines the plate on its sinusoid faces, never cell from cell: the cells' own outline goes with the Reticulin's share)
+    u.uMemT!.value = 1 - w.reticulin;
+    (u.uZ3T!.value as Vector3).set(...by('z3')); (u.uZ1T!.value as Vector3).set(...by('z1')); (u.uNucFillT!.value as Vector3).set(...by('nucFill'));
+    (u.uDisse!.value as Vector3).set(...by('disse'));
+    (u.uInkDL as { value: number }).value = triPalette(C.trichrome.dark).inkDL;
   }
-  /** How much stain the cells wear, 0 to 1: the ONE eased value (lobule3d.ts stepStain), the same every part of the scene reads; `share` the Reticulin's part of it
-   *  (or the kind: the Trichrome 0, the Reticulin 1). */
-  setStain(k: number, share: number | StainKind | null = 0): void {
-    const s = share === 'reticulin' ? 1 : typeof share === 'number' ? share : 0;
-    if (s !== this.stainShare) { this.stainShare = s; this.setStainPalette(); }
+  /** How much stain the cells wear, 0 to 1: the ONE eased value (lobule3d.ts stepStain), the same every part of the scene reads; `w` each stain's share of it (or one kind). */
+  setStain(k: number, w: StainWeights | StainKind | null = 'trichrome'): void {
+    const ws: StainWeights = typeof w === 'object' && w ? w : { hne: 0, trichrome: 0, reticulin: 0, ...(w ? { [w]: 1 } : { trichrome: 1 }) };
+    if (ws.hne !== this.stainW.hne || ws.trichrome !== this.stainW.trichrome || ws.reticulin !== this.stainW.reticulin) { this.stainW = ws; this.setStainPalette(); }
     this.mat.uniforms.uTriK!.value = k;
   }
   /** The state now: congestion, the septa's maturity (the cirrhotic layout comes in from septU 0.55 to 0.85), the sinusoids' widening. */

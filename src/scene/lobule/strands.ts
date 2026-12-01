@@ -9,7 +9,7 @@
 import { bandGeomInto } from './from2d/lobule-paint.generated.js';
 import { septaBands, tractCorners, type CollagenShape } from './collagen-paint.ts';
 import { SEPTA_AREA, areaAt } from './growth.ts';
-import { retPalette } from './trichrome.ts';
+import { retPalette, hnePalette } from './trichrome.ts';
 import type { StainKind } from './trichrome.ts';
 
 type P2 = [number, number];
@@ -273,6 +273,9 @@ function palette(dark: boolean, tri: boolean, stain: StainKind = 'trichrome'): P
   // (the Reticulin's silver, reticulin.ts: the septa's type I collagen pale mauve-grey, docs/approved/reticulin.md)
   if (tri && stain === 'reticulin') { const R = retPalette(); return { y: R.collY.map((v) => v * 255), m: R.collM.map((v) => v * 255), d: R.collD.map((v) => v * 255),
     floor: R.collFloor.map((v) => v * 255) }; }
+  // (H&E: the collagen eosin's paler pink, trichrome.ts hnePalette)
+  if (tri && stain === 'hne') { const H = hnePalette(); return { y: H.collY.map((v) => v * 255), m: H.collM.map((v) => v * 255), d: H.collD.map((v) => v * 255),
+    floor: H.collFloor.map((v) => v * 255) }; }
   if (tri) return { y: hex('#A8C8EA'), m: hex('#4F7DB8'), d: hex('#28508F'), floor: hex(dark ? '#7E96C4' : '#C3D3EC') };
   return dark
     ? { y: hex('#EBDDBB'), m: hex('#DBC799'), d: hex('#BFA573'), floor: hex('#835B46') }

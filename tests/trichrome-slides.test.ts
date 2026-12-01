@@ -25,7 +25,7 @@ test('the stain is on exactly on the slides that name it, with the viewer\'s swi
   assert.ok(rows.length > 400, `only ${rows.length} slides read`);
   for (const viewerOn of [true, false]) {
     for (const { key, s } of rows) {
-      const want = layersWant({ lymph: true, zones: false, bile: true, trichrome: viewerOn, reticulin: false }, s);
+      const want = layersWant({ lymph: true, zones: false, bile: true, trichrome: viewerOn, reticulin: false, hne: false }, s);
       assert.equal(want.trichrome, layersOf(s).includes('trichrome'), `${key} (viewer ${viewerOn ? 'on' : 'off'})`);
     }
   }

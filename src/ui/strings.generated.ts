@@ -533,8 +533,14 @@ export const UI = {
    {
     "menu": "Show",
     "section": "Stain",
+    "label": "Gross",
+    "hint": "The tissue as it stands, no stain"
+   },
+   {
+    "menu": "Show",
+    "section": "Stain",
     "label": "H&E",
-    "hint": "The tissue as it stands"
+    "hint": "Cytoplasm pink, nuclei blue-purple"
    },
    {
     "menu": "Show",

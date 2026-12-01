@@ -58,15 +58,16 @@ export function triPlateRgb(dark: boolean): { col: V3; dis: V3; gap: V3 } {
 }
 
 // ---- The Lobule's stains, one at a time (kept in this file: the boot entry's file ceiling, tests/boot-entry.test.ts) ----
-// The Lobule's stains (Trichrome, trichrome.ts; Reticulin, reticulin.ts): one at a time (Mohammad, 1 Dec 2026, reticulin build).
-// The figure shows one stain kind at an amount 0 to 1. A change from one stain to the other eases the shown one out to 0 first, then the other in, on the ONE rate and curve
-// (trichrome.ts TRI_EASE_MS, triEase),
-// so every part (cells, vessels, collagen, tissue plate, neighbouring lobules) reads one kind and one amount, and nothing snaps between two palettes.
-export type StainKind = 'trichrome' | 'reticulin';
+// The Lobule's stains: H&E, the Trichrome and the Reticulin, one at a time; none is the Gross look (Mohammad, 1 Dec 2026: "H&E is NOT H&E. can we actually make a 4th one H&E
+// and the first one keep it Gross"). The figure shows one stain at an amount 0 to 1, eased on the ONE rate and curve (TRI_EASE_MS, triEase), and crosses from one stain straight
+// to another with the tissue plate that brings the new stain's strands (stainWeights): every part (cells, vessels, collagen, tissue plate, neighbouring lobules) reads one amount
+// and one set of weights, so nothing snaps between two palettes.
+export type StainKind = 'hne' | 'trichrome' | 'reticulin';
+export const STAIN_KINDS: readonly StainKind[] = ['hne', 'trichrome', 'reticulin'];
 
-export interface StainLayers { trichrome: boolean; reticulin?: boolean }
-/** The stain the layers ask for (the Reticulin wins if both are set: the switch turns the other off, figure-switch.ts). */
-export const stainGoal = (l: StainLayers): StainKind | null => (l.reticulin ? 'reticulin' : l.trichrome ? 'trichrome' : null);
+export interface StainLayers { trichrome: boolean; reticulin?: boolean; hne?: boolean }
+/** The stain the layers ask for (one is on at most: the pick turns the others off, figure-switch.ts; if several are set the Reticulin, then the Trichrome, wins). */
+export const stainGoal = (l: StainLayers): StainKind | null => (l.reticulin ? 'reticulin' : l.trichrome ? 'trichrome' : l.hne ? 'hne' : null);
 
 /** One step of the stain toward the goal: the kind asked for and the stain's amount (linear, 0 to 1; read through triEase). `dk` is the step's share of the ease (dt / TRI_EASE_MS).
  *  `ready(kind)` says whether everything that kind needs is in place (the strands painted in its colours): until then its amount waits where it is.
@@ -78,8 +79,16 @@ export function stepStainState(shown: StainKind | null, k: number, goal: StainKi
   if (!ready(shown)) return { shown, k };
   return { shown, k: Math.min(1, k + dk) };
 }
-/** The Reticulin's share of the stain on screen, 0 to 1: the strands on screen are `from`'s, crossing to `to`'s by the plate's fade p (0 to 1, eased). Every part reads it. */
-export const retShare = (from: StainKind, to: StainKind, p: number): number => (from === 'reticulin' ? 1 - p : 0) + (to === 'reticulin' ? p : 0);
+/** Each stain's share of the stain on screen (they add to 1): the strands on screen are `from`'s, crossing to `to`'s by the plate's fade p (0 to 1, eased). Every part reads them. */
+export type StainWeights = Record<StainKind, number>;
+export function stainWeights(from: StainKind, to: StainKind, p: number): StainWeights {
+  const w: StainWeights = { hne: 0, trichrome: 0, reticulin: 0 };
+  w[from] += 1 - p; w[to] += p;
+  return w;
+}
+/** A colour mixed by the weights. */
+export const mixByStain = (w: StainWeights, c: Record<StainKind, readonly number[]>): [number, number, number] =>
+  [0, 1, 2].map((i) => STAIN_KINDS.reduce((s, k) => s + w[k] * c[k][i]!, 0)) as [number, number, number];
 /** The vessels' colours under a stain, one rule for the lobule in focus and its neighbours: the Trichrome keeps the live colours (docs/approved/trichrome.md: vessels keep their live lens
  *  colours); the Reticulin draws every lumen pale and empty (docs/approved/reticulin.md; cel3d.ts MICRO_FS uRetCh), so its neighbours' veins are its pale lumen, never the live blue. */
 export interface VesselHexes { cv: string; pv: string; art: string; duct: string }
@@ -89,7 +98,7 @@ export function stainVessels(kind: StainKind | null, live: VesselHexes): VesselH
   return { cv: l, pv: l, art: l, duct: l };
 }
 /** The plate key's suffix for a stain (the tissue is painted in it: a plate of its own). */
-export const stainSuffix = (s: StainKind | null): string => (s === 'trichrome' ? 't' : s === 'reticulin' ? 'r' : '');
+export const stainSuffix = (s: StainKind | null): string => (s === 'trichrome' ? 't' : s === 'reticulin' ? 'r' : s === 'hne' ? 'h' : '');
 
 // ---- The Reticulin (silver) stain ----
 // The Reticulin (silver) stain on the Lobule (Mohammad picked mock 2 "Light pink", 1 Dec 2026, 3:13 PM ET; docs/approved/reticulin.md).
@@ -129,4 +138,25 @@ export function retPalette(): RetPalette {
 export function retPlateRgb(): { col: V3; dis: V3; gap: V3 } {
   const p = retPalette();
   return { col: hex('#3A2C26'), dis: p.collM, gap: p.disse };
+}
+
+// ---- H&E (haematoxylin and eosin) ----
+// Mohammad, 1 Dec 2026, 4:11 PM ET: a real H&E as a stain of its own, the first pick kept as the Gross look. Eosin: the cytoplasm pink (zone 3 a touch deeper), collagen paler pink;
+// haematoxylin: the nuclei blue-purple; the space of Disse and the sinusoid gaps pale. The vessels keep their live colours, as under the Trichrome (stainVessels).
+export const HNE_HEX = {
+  cyto1: '#EFA3C0', cyto3: '#E58DB1', nucleus: '#4A2C7A', disse: '#F7DCE6',
+  collY: '#F8D3E0', collM: '#F0B8CC', collD: '#DE95B2', collFloor: '#F4CAD8', fieldGap: '#F9E6EE',
+} as const;
+export interface HnePalette { cyto1: V3; cyto3: V3; nucFill: V3; disse: V3; collY: V3; collM: V3; collD: V3; collFloor: V3; fieldGap: V3 }
+export function hnePalette(): HnePalette {
+  const H = HNE_HEX, cy = hex(H.cyto1), nu = hex(H.nucleus);
+  return {
+    cyto1: cy, cyto3: hex(H.cyto3), nucFill: nu.map((v, i) => v + (cy[i]! - v) * 0.08) as V3, disse: hex(H.disse),
+    collY: hex(H.collY), collM: hex(H.collM), collD: hex(H.collD), collFloor: hex(H.collFloor), fieldGap: hex(H.fieldGap),
+  };
+}
+/** The tissue painter's colours under H&E: its collagen, Disse's lining and the gap. */
+export function hnePlateRgb(): { col: V3; dis: V3; gap: V3 } {
+  const p = hnePalette();
+  return { col: p.collD, dis: p.collM, gap: p.disse };
 }
