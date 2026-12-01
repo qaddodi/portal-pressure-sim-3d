@@ -272,7 +272,8 @@ function build(G: CollagenShape, sc: number, B: number, cvRpx: number): Built {
     sts.push(...ringStrands(tx, ty, 4.2 * f.U, 19 * f.U, 120, 400 + k * 31, 1, f.U), ...spokeStrands(tx, ty, 8 * f.U, 8 * f.U, 26 * f.U, 34, 400 + k * 31, 1, f.U));
   });
   const vr = cvRpx * sc;
-  sts.push(...ringStrands(f.vein[0], f.vein[1], vr + 0.6 * f.U, vr + 12 * f.U, 80, 900, 2, f.U), ...spokeStrands(f.vein[0], f.vein[1], vr + 5 * f.U, 8 * f.U, 30 * f.U, 30, 900, 2, f.U));
+  // (SOS, 1 Dec: the vein's cuff read small and pale under the sinusoids at +12 U; it is as broad as a tract's now, with longer perivenular spurs)
+  sts.push(...ringStrands(f.vein[0], f.vein[1], vr + 0.6 * f.U, vr + 19 * f.U, 120, 900, 2, f.U), ...spokeStrands(f.vein[0], f.vein[1], vr + 6 * f.U, 10 * f.U, 40 * f.U, 44, 900, 2, f.U));
   return { f, curves, sts };
 }
 /** The floor (a faint matrix between the strands) at slider G: where 3 or more core strands run abreast, bounded by the outermost centre lines; round each tract a disc. */
