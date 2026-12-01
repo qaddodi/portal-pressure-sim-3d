@@ -52,6 +52,8 @@ import { circuitShot } from './circuit/shots.ts';
 import { type GestureTarget, createGestures } from './gesture/controller.ts';
 import { type Sel, scenePicksHeld, selectStructure, useSelection } from '../ui/action/selection.ts';
 import { openContextMenu } from '../ui/shell/context-menu/store.ts';
+import { isPhone as phoneDevice } from '../ui/layout/device.ts';
+import { useUi } from '../ui/ui-store.ts';
 import { tapSelect } from '../ui/action/tap-select.ts';
 import { labelHit } from '../ui/action/label-tap.ts';
 import { labelAt } from './labels/hit.ts';
@@ -311,6 +313,14 @@ function SceneBridge() {
       context: (x, y, touch) => {
         if (scenePicksHeld()) return;   // (the shunt waiting for its target takes the pointer)
         const none = { sel: null, open: () => undefined };
+        // a phone has no menu (owner, 1 Dec: "Skip menu on phone"): a long press that lifts opens the card of what is under the finger, as before the menu existed
+        if (phoneDevice(useUi.getState().device)) {
+          if (talkOn() || cel.view === 'sinusoid') return;
+          if (cel.view === 'lobule') { const h = cel.pickLobule(x, y, raycaster.current); if (h) lobulePicked(lobuleSel(h), h); return; }
+          const hit = cel.pickTargetAt(x, y, raycaster.current, !!touch);
+          if (hit) tapSelect(hit, { picked: cel.highlight.picked, pick: (id) => sceneApi.pick(id), body: true }, false);
+          return;
+        }
         if (talkOn()) { openContextMenu(x, y, !!touch, none); return; }   // (a talk: the figure's own menu, Copy and Save figure; nothing is picked)
         if (cel.view === 'sinusoid') { openContextMenu(x, y, !!touch, none); return; }
         if (cel.view === 'lobule') {
