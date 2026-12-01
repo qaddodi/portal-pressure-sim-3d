@@ -28,6 +28,7 @@ import { endoRows } from '../readings-rows.ts';
 import { readingsOf, scopeOptions, type EndoOpt } from './readings.ts';
 import { useUi } from '../../ui-store.ts';
 import { scopeBeside } from '../../layout/card-size.ts';
+import { useEngineAwake, useRest } from '../../cards/rest.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -42,7 +43,9 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, ban
   const beside = useUi((s) => scopeBeside(s.vp.w, s.vp.h));
   useSlidePin((s) => s.n);   // (a slide's own numbers: the readings follow the state it pins)
   const pin = slide ? pinnedVarix() : null, pinRef = useRef(pin); pinRef.current = pin;
-  const json = useEngine((s) => { void s.frames; return JSON.stringify(readingsOf(latest.frame, opt, slide ? pinnedVarix() : null)); });
+  // (a widget card's gate, cards/rest.ts: an unseen card's scope stands still and holds no clock; a Tests pane or a slide's card never rests)
+  const rest = useRest();
+  const json = useEngineAwake((s) => { void s.frames; return JSON.stringify(readingsOf(latest.frame, opt, slide ? pinnedVarix() : null)); });
   const r = useMemo(() => (json && json !== 'null' ? JSON.parse(json) as NonNullable<ReturnType<typeof readingsOf>> : null), [json]);
   // (the readings column stands from the first render, its numbers as dashes until the model has a varix to read: a column that came in with the first frame grew the card on screen, 24 Nov)
   const rd: NonNullable<ReturnType<typeof readingsOf>> = r ?? { present: false, grade: '—', sev: 'ok', diam: '—', wall: '—', red: W.red.none, redOn: false, bands: 0, pressures: ['—', '—', '—'], label: '' };
@@ -63,6 +66,13 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, ban
   };
   // one tick of the clock: take the model's newest state in, ease, and draw the frame when it differs from the one shown
   const tick = (now: number) => {
+    // (resting: the field holds where it stands, drawn once more only when something it is given changed)
+    if (rest.resting) {
+      if (hold.current) { hold.current.release(); hold.current = null; }
+      const c = ctx.current, p = painter.current;
+      if (dirty.current && c && p && latest.frame) { dirty.current = false; key.current = ''; p.show(build(c), false); }
+      return;
+    }
     const f = latest.frame as Any, m = metricsOf(f), c = ctx.current, p = painter.current;
     if (!f || !m?.varix || !c || !p) return;
     const vx = m.varix;
@@ -78,10 +88,11 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, ban
     if (want && !hold.current) hold.current = clock.hold('endo-scope'); else if (!want && hold.current) { hold.current.release(); hold.current = null; }
   };
   useEffect(() => {
-    const off = onFrame(() => { dirty.current = false; clock.invalidate('endo-scope'); });
+    const off = onFrame(() => { if (rest.resting) return; dirty.current = false; clock.invalidate('endo-scope'); });
     const t = clock.on('tween', (fr) => tick(fr.time));
+    const wake = rest.listen(() => clock.invalidate('endo-scope'));
     clock.invalidate('endo-scope');
-    return () => { off(); t(); hold.current?.release(); hold.current = null; };
+    return () => { off(); t(); wake(); hold.current?.release(); hold.current = null; };
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   // a new patient lands where the model is (nothing eases across a jump)
   useEffect(() => { field.current.reset(); dirty.current = true; key.current = ''; clock.invalidate('endo-scope'); }, [preset]);

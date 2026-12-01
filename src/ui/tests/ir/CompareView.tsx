@@ -1,6 +1,7 @@
 // The Compare view of Tests > IR > TIPS (2D ir-compare.js): what the stent changed since the moment pinned with Compare (the app's own pin, useCompare). A Then | Now | Change table for the stent's own
 // readings in the compare table's own look (.cmp-table, lifted from the 2D stylesheet); with nothing pinned the table is there with dashes and one line says how to pin, so pinning fills it in and nothing shifts.
-import { latest, useEngine } from '../../../engine/index.ts';
+import { latest } from '../../../engine/index.ts';
+import { useEngineAwake } from '../../cards/rest.ts';
 import { useCompare } from '../../compare/store.ts';
 import { compareHeads, compareNote, compareRows } from './compare-model.ts';
 import type { StentId } from './store.ts';
@@ -9,7 +10,9 @@ type M = Record<string, unknown>;
 export function CompareView({ which, out }: { which: StentId; out?: boolean }) {
   const snap = useCompare((c) => c.snap);
   // the table follows the live frame: a re-render only when a printed word changes
-  useEngine((s) => { void s.frames; return compareRows({ then: (snap?.metrics ?? null) as M | null, now: (latest.frame?.metrics ?? null) as M | null, which }).map((r) => `${r.b}|${r.txt}`).join(); });
+  useEngineAwake((s) => {
+    void s.frames;
+    return compareRows({ then: (snap?.metrics ?? null) as M | null, now: (latest.frame?.metrics ?? null) as M | null, which }).map((r) => `${r.b}|${r.txt}`).join(); });
   const rows = compareRows({ then: (snap?.metrics ?? null) as M | null, now: (latest.frame?.metrics ?? null) as M | null, which });
   const [thenW, nowW] = compareHeads(snap);
   return (

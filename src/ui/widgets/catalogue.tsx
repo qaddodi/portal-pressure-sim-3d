@@ -1,7 +1,10 @@
 // Each widget card's picture: the chart family's own Card (the one a slide's data card mounts, ui/talk/ToolCardBody.tsx), fed the patient on screen instead of a slide's state.
 // The list, names and groups are catalogue-list.ts's.
-import { useMemo, type ReactNode } from 'react';
-import { latest, patient, useEngine } from '../../engine/index.ts';
+import { Component, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { latest, patient } from '../../engine/index.ts';
+import { noteFault } from '../../boot/crash-net.ts';
+import { useTalkOn } from '../../state/deck.ts';
+import { RestCtx, RestGate, restOf, useEngineAwake } from '../cards/rest.ts';
 import { ProfileCard } from '../charts/profile/ProfileCard.tsx';
 import { LadderNames, LadderStrip } from '../charts/ladder/LaddersCard.tsx';
 import { FlowsCard } from '../charts/flows/FlowsCard.tsx';
@@ -37,7 +40,7 @@ const FROM_MODEL = { model: true };
  *  It is the Ascites talk's own card (ascites/start, lymph, overrun, balance: `{ kind: 'fluid', window: true, forces: true }`): the day's lymph against the lymphatics'
  *  capacity, the leak, what the peritoneum takes back, and the forces across the sinusoid wall (owner, 1 Dec: "the one we have now sucks; there is one i see in ascites slides that's good"). */
 function Fluid() {
-  useEngine((s) => s.frames);
+  useEngineAwake((s) => s.frames);
   return <FluidCard frame={latest.frame} params={isParams(patient.params) ? patient.params : null} window forces />;
 }
 
@@ -83,8 +86,68 @@ function LumenCardPicture(): ReactNode {
   return <LumenCard params={isParams(patient.params) ? patient.params : null} vessel={vessel} />;
 }
 
-/** The picture of one card for the patient on screen; while the first frame has not come, nothing (the card waits). `square`: the abdomen's side, px. */
+/** The picture of one card for the patient on screen; while the first frame has not come, nothing (the card waits). `square`: the abdomen's side, px.
+ *  Each card fails alone (Fable rec 20): a picture that throws says so in its own card, and the rest of the cards, the gallery and the app go on. Each card draws only while it is seen
+ *  (rec 21, cards/rest.ts): its live parts rest while a talk is on, while it is off screen, while its back is up, and while it is the gallery's twin of a pinned card. */
 export function CardPicture({ id, square }: { id: CardId; square: number }): ReactNode {
+  const away = useTalkOn(), pinned = useWidgets((s) => s.pinned.includes(id));
+  const gate = useMemo(() => { const g = new RestGate(); g.set(away); return g; }, []);  // eslint-disable-line react-hooks/exhaustive-deps
+  // (seen and the face are read off the card around the picture: its box on screen, and its body's face, set by Flip.tsx)
+  const [seen, setSeen] = useState(true), [back, setBack] = useState(false), [twin, setTwin] = useState(false);
+  const probe = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const card = probe.current?.closest<HTMLElement>('[data-card]'), body = probe.current?.closest<HTMLElement>('[data-face]');
+    setTwin(!!card?.classList.contains('in-gallery'));
+    const offs: (() => void)[] = [];
+    if (body) {
+      const face = () => setBack(body.dataset.face === 'back');
+      face();
+      if (typeof MutationObserver === 'function') { const mo = new MutationObserver(face); mo.observe(body, { attributes: true, attributeFilter: ['data-face'] }); offs.push(() => mo.disconnect()); }
+    }
+    // (the browser's own clip: a card scrolled out of the gallery or the column, or the column faded off screen, is not intersecting)
+    if (card && typeof IntersectionObserver === 'function') {
+      const io = new IntersectionObserver((es) => { const e = es[es.length - 1]; if (e) setSeen(e.isIntersecting); });
+      io.observe(card); offs.push(() => io.disconnect());
+    }
+    return () => offs.forEach((o) => o());
+  }, []);
+  // (set after the render, before the parts' own effects run: a part never draws a frame it should have rested on, and the render never tells another component to render)
+  const resting = restOf({ away, seen, back, twin: twin && pinned });
+  useLayoutEffect(() => { gate.set(resting); }, [gate, resting]);
+  return (
+    <RestCtx.Provider value={gate}>
+      <CardFault id={id}><Picture id={id} square={square} /></CardFault>
+      <i ref={probe} hidden className="sh-lazymark" />
+    </RestCtx.Provider>
+  );
+}
+
+/** The words of a card that could not draw (rec 20, its own words). */
+export const CARD_FAULT = { text: "This card couldn't draw.", again: 'Try again', remove: 'Remove', hint: 'Try again, or remove it.' } as const;
+/** One card's own boundary: its picture throwing (at the start, a patient later, a setting) leaves the card standing, at its size, with Try again, and Remove when it is pinned. */
+export class CardFault extends Component<{ id: CardId; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(e: unknown) { noteFault('react:widget-card', e); console.error(`[widgets] the ${this.props.id} card failed to draw; the other cards go on`, e); }
+  again = () => { this.setState({ failed: false }); };
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <CardFaultNote id={this.props.id} onAgain={this.again} />;
+  }
+}
+export function CardFaultNote({ id, onAgain }: { id: CardId; onAgain(): void }): ReactNode {
+  const pinned = useWidgets((s) => s.pinned.includes(id)), unpin = useWidgets((s) => s.unpin);
+  return (
+    <div className="sh-lazyfail wg-fault" role="alert">
+      <span>{pinned ? `${CARD_FAULT.text} ${CARD_FAULT.hint}` : CARD_FAULT.text}</span>
+      <button type="button" onClick={onAgain}>{CARD_FAULT.again}</button>
+      {pinned ? <button type="button" onClick={() => unpin(id)}>{CARD_FAULT.remove}</button> : null}
+    </div>
+  );
+}
+
+/** The picture itself, under its card's gate (exported for the node mount test). */
+export function Picture({ id, square }: { id: CardId; square: number }): ReactNode {
   const f = useLiveFp(), healthy = useHealthyFp(), pinned = usePinnedFp(), pinnedName = usePinnedName();
   const raw: unknown = f, chart = isChartFp(raw) ? raw : null;
   if (isStill(id)) return still(id, square);
