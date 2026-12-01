@@ -19,7 +19,8 @@ import type { Fp } from './live.ts';
 import { DEFAULT_TUNE, useWidgets } from './store.ts';
 import { hvpgSource } from '../tests/ir/sources.ts';
 import { R, busy, hvpgRunning, startHvpg, useRun } from '../tests/ir/run.ts';
-import { widgetPlot } from '../layout/card-size.ts';
+import { pictureSize, widgetPlot } from '../layout/card-size.ts';
+import { useUi } from '../ui-store.ts';
 
 const DopplerPane = lazyRetry(() => LOADERS.doppler().then((m) => ({ default: m.DopplerPane })));
 const EndoPane = lazyRetry(() => LOADERS.endoscopy().then((m) => ({ default: m.EndoPane })));
@@ -36,6 +37,7 @@ export function InstrumentPicture({ id, square }: { id: InstrumentId; square: nu
   // (the back's own choices, docs/approved/card-controls.md A1: the organ and the view are the card's, not the Tests card's)
   const organ = useWidgets((s) => s.tune.fibroscan?.organ) ?? DEFAULT_TUNE.fibroscan.organ, view = useWidgets((s) => s.tune.endoscopy?.view) ?? DEFAULT_TUNE.endoscopy.view;
   const plot = widgetPlot(square), p = { narrow: true, plot, square: plot };   // (the one picture size rule, layout/card-size.ts)
+  const vp = useUi((v) => v.vp), scope = pictureSize('slide', vp, 0, true).plot;
   let pane: ReactNode;
   switch (id) {
     // (the slide's beat card, live: owner's pick B2, 1 Dec 2026; no pinned moment on it)
@@ -43,7 +45,9 @@ export function InstrumentPicture({ id, square }: { id: InstrumentId; square: nu
     case 'doppler': pane = <LazyBoundary height={plot}><DopplerPane {...p} tune={tune} onTune={(t) => setTune('doppler', t)} /></LazyBoundary>; break;
     case 'fibroscan': pane = <LazyBoundary height={plot}><FibroPane {...p} organ={organ} /></LazyBoundary>; break;
     // (the slide card's whole round picture, live, with Band at the end of its foot line: A1)
-    case 'endoscopy': pane = <LazyBoundary height={plot}><EndoPane {...p} card view={view} /></LazyBoundary>; break;
+    // (the scope's disc is the slide card's own size, a function of the screen: layout/card-size.ts pictureSize 'slide' with scope, as ToolCardBody asks it; owner 1 Dec "whenever we fix a card
+    // here, should fix it in slides too", so the two are one picture at one size)
+    case 'endoscopy': pane = <LazyBoundary height={scope}><EndoPane narrow plot={scope} square={scope} card view={view} /></LazyBoundary>; break;
     // (the slide's trial card for the trial closest to the patient on screen: owner's pick T1, 1 Dec 2026)
     case 'trials': pane = <LazyBoundary><ClosestTrial /></LazyBoundary>; break;
   }

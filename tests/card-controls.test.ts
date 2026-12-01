@@ -53,7 +53,7 @@ test('a pinned card is never the card in use on a Mac: pinning a worked card cle
 test('A1: actions on the face (Measure, Band; no EUS-PPG), choices on the back (Organ, View)', () => {
   const ins = read('src/ui/widgets/instruments.tsx'), flip = read('src/ui/widgets/Flip.tsx'), endo = read('src/ui/tests/endo/EndoPane.tsx');
   assert.match(ins, /onClick=\{startHvpg\}/, 'HVPG tracing: Measure runs the catheter');
-  assert.match(ins, /<EndoPane \{\.\.\.p\} card view=\{view\}/, 'Endoscopy: the slide card\'s round picture with Band');
+  assert.match(ins, /<EndoPane narrow plot=\{scope\} square=\{scope\} card view=\{view\}/, 'Endoscopy: the slide card\'s round picture with Band');
   assert.match(endo, /band \? \(\s*<button[^>]*endo-band/, 'Band at the end of the foot line');
   assert.doesNotMatch(ins, /EusPpg|EUS-PPG/, 'no EUS-PPG on the card (1 Dec 2:23 PM)');
   assert.match(flip, /row\('Organ'/); assert.match(flip, /row\('View'/);
