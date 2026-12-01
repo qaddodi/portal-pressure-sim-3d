@@ -154,9 +154,9 @@ test('nothing on the phone\'s card is clipped: a card taller than the room over 
   const ui = readFileSync(`${ROOT}src/ui/widgets/WidgetsUi.tsx`, 'utf8');
   const foot = ui.slice(ui.indexOf('function FootWidgets'));
   // (or the readings, which are always taller than the room: widget-readings.test.ts)
-  assert.match(foot, /const scrolls = !side && \(fit\.h > p\.maxH( \|\| readings)?\);/, 'the measured card against the room');
+  assert.match(foot, /const scrolls = !side && \(hOf\(card\) > p\.maxH( \|\| readings)?\);/, 'the measured card against the room');
   assert.match(foot, /wg-stage\$\{scrolls \? ' scrolls' : ''\}/);
-  assert.match(foot, /boxRef: fit\.ref/, 'the card on screen is the one measured');
+  assert.match(foot, /m\.set\(c\.dataset\.card \?\? '', readMetric\(c, 'offsetHeight'\)\)/, 'every card in the stage is measured as it stands');
   // (a scrolling card's vertical swipe is its scroll first: the shared pull scrolls a card back to its top before it moves the sheet, shell/sheet-swipe.ts)
   // and the room is a real room at every phone size and on an upright iPad, so a card scrolls only when it is truly taller than a short phone's room
   for (const s of SIZES) {
@@ -314,7 +314,7 @@ test('the Mac gallery and column and the phone\'s foot card render every card fo
       useWidgets.setState({ open: true, group: list.groupOf(card), card, pinned: [] });
       try {
         const html = renderToString(createElement(WidgetsUi, { thumb: false, away: false }));
-        assert.ok(/^<div class="wg-side" style="left:12px;top:\d+px;width:321px;height:\d+px"><section class="wg-foot side"/.test(html), `sideways ${card}: the left column (${html.slice(0, 160)})`);
+        assert.ok(/^<div class="wg-side" style="left:12px;top:\d+px;width:321px;height:\d+px"><section class="wg-foot side[ "]/.test(html), `sideways ${card}: the left column (${html.slice(0, 160)})`);
         assert.ok(html.includes(`data-card="${card}"`) && !html.includes('sh-grabbar'), `sideways ${card}: drawn, no grab bar`);
       } catch (e) { if (threw.length < 12) threw.push(`sideways ${card}: ${String(e).slice(0, 240)}`); }
     }

@@ -118,20 +118,28 @@
 .wg-stage { position: relative; display: flex; flex-direction: column; overflow-x: clip; overflow-y: visible; transition: height var(--d-small) var(--ease-move); }
 .wg-stage.scrolls { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
 .wg-stage.scrolls .wg-card { flex: none; }
-.wg-stage .wg-card { width: 100%; padding-top: 0; background: none; box-shadow: none; }
-.wg-stage .wg-card.from-right { animation: wg-from-right var(--d-surface) var(--ease-arrive) var(--wg-in-wait, 0ms) both; }
-.wg-stage .wg-card.from-left { animation: wg-from-left var(--d-surface) var(--ease-arrive) var(--wg-in-wait, 0ms) both; }
-/* (the leaving card stands where it stood, at the stage's top, which holds its height until it has gone: it never hangs above the glass) */
-.wg-stage .wg-card.leaving { position: absolute; left: 0; right: 0; top: 0; }
-/* (a card the finger took out goes on from where the finger left it, foot-swipe.ts: no entrance or exit of the stylesheet's own) */
-.wg-stage .wg-card[data-flung] { animation: none; }
-.wg-stage .wg-card.leaving.to-left { animation: wg-to-left var(--d-surface) var(--ease-in) both; }
-.wg-stage .wg-card.leaving.to-right { animation: wg-to-right var(--d-surface) var(--ease-in) both; }
+/* The cards slide like cards (owner, 1 Dec 3:59 PM: "i want it to be like swiping cards, no fade please"): the card on screen stands in the stage, the card before and the card after
+   beside it past the sheet's edges (the stage clips sideways), drawn and waiting (WidgetsUi.tsx FootWidgets slots). A step moves each card to its new slot by one transform
+   transition, so the next card slides in beside the one sliding out; the finger's own offset is the cards' `translate` (foot-swipe.ts), which adds to it. Nothing here fades:
+   no entrance or exit of the card's own (the base .wg-card rise is off in the stage; the sheet's rise is the only one on opening). */
+.wg-stage .wg-card { width: 100%; padding-top: 0; background: none; box-shadow: none; animation: none; transition: transform var(--d-small) var(--ease-move); }
+.wg-stage .wg-card.slot-prev, .wg-stage .wg-card.slot-next, .wg-stage .wg-card.out { position: absolute; left: 0; right: 0; top: 0; }
+.wg-stage .wg-card.slot-prev { transform: translateX(calc(-100% - 12px)); }
+.wg-stage .wg-card.slot-next { transform: translateX(calc(100% + 12px)); }
+.wg-stage .wg-card:not(.cur) { pointer-events: none; }
+.wg-stage .wg-card.still { transition: none; }
+/* a jump to a card that was not beside the one on screen (a group further on): the old card slides out and the new one in, side by side, on the slide's own time and curve */
+.wg-stage .wg-card.jump-in-right { animation: wg-jin-r var(--d-small) var(--ease-move) both; }
+.wg-stage .wg-card.jump-in-left { animation: wg-jin-l var(--d-small) var(--ease-move) both; }
+.wg-stage .wg-card.out.jump-out-left { animation: wg-jout-l var(--d-small) var(--ease-move) both; }
+.wg-stage .wg-card.out.jump-out-right { animation: wg-jout-r var(--d-small) var(--ease-move) both; }
+@keyframes wg-jin-r { from { transform: translateX(calc(100% + 12px)); } to { transform: none; } }
+@keyframes wg-jin-l { from { transform: translateX(calc(-100% - 12px)); } to { transform: none; } }
+@keyframes wg-jout-l { from { transform: none; } to { transform: translateX(calc(-100% - 12px)); } }
+@keyframes wg-jout-r { from { transform: none; } to { transform: translateX(calc(100% + 12px)); } }
+/* Opening: the sheet rises once its card has drawn (the card is never seen arriving after its glass, AGENTS.md: cards never show before their content); at most the card lock's wait */
+.wg-foot.opening:has(> .wg-stage > .wg-card.cur[data-wait]) { visibility: hidden; animation-play-state: paused; }
 .wg-count { flex: none; font: 600 var(--t-lab)/1.2 var(--ui); font-variant-numeric: tabular-nums; color: var(--text-2); }
-@keyframes wg-from-right { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
-@keyframes wg-from-left { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
-@keyframes wg-to-left { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-40px); } }
-@keyframes wg-to-right { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(40px); } }
 /* ── A phone held sideways (Fable rec 5): the card is the left column's one card (docs/approved/landscape-phone.md), centred top to bottom in the band the left-column panels stand in
    (foot-swipe.ts sidePlace); taller than that room, the whole sheet scrolls up and down under the finger. No grab bar: it is a side card, not a sheet. ── */
 .wg-side { position: absolute; z-index: var(--z-panel); display: flex; flex-direction: column; justify-content: center; pointer-events: none; }
@@ -142,15 +150,21 @@
 @keyframes wg-side-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
 @keyframes wg-side-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-12px); } }
 /* the groups' raised control at the card's foot, under a hairline, inside the one glass (the Q2 mock's .mk-seg.in-card) */
-.wg-groups { flex: none; padding: 6px 10px 0; border-top: .5px solid var(--hairline); }
+.wg-groups {
+  flex: none; display: grid; grid-template-rows: 1fr; padding: 6px 10px 0; border-top: .5px solid var(--hairline);
+  transition: grid-template-rows var(--d-small) var(--ease-move), padding var(--d-small) var(--ease-move), opacity var(--d-small) var(--ease-move), border-color var(--d-small) var(--ease-move);
+}
+.wg-groups-in { min-height: 0; overflow: clip; }
+/* (under the readings the groups' row eases away, and back with the cards: the sheet's height eases with it, never a snap) */
+.wg-groups[data-off] { grid-template-rows: 0fr; padding-top: 0; opacity: 0; border-top-color: transparent; }
 
 @media (prefers-reduced-motion: reduce) {
-  .wg-card, .wg-card.leaving, .wg-gallery, .wg-gallery.leaving, .wg-foot, .wg-foot.leaving, .wg-foot.side, .wg-foot.side.leaving, .wg-stage .wg-card.from-right, .wg-stage .wg-card.from-left, .wg-stage .wg-card.leaving.to-left, .wg-stage .wg-card.leaving.to-right, .wg-edit {
+  .wg-card, .wg-card.leaving, .wg-gallery, .wg-gallery.leaving, .wg-foot, .wg-foot.leaving, .wg-foot.side, .wg-foot.side.leaving, .wg-edit {
     animation-name: wg-fade; animation-duration: var(--d-small);
   }
-  .wg-card.leaving, .wg-gallery.leaving, .wg-foot.leaving, .wg-stage .wg-card.leaving { animation-direction: reverse; }
+  .wg-card.leaving, .wg-gallery.leaving, .wg-foot.leaving { animation-direction: reverse; }
 }
-@media (prefers-reduced-motion: reduce) { .wg-stage { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .wg-stage, .wg-stage .wg-card, .wg-groups { transition: none; } .wg-stage .wg-card { animation: none; } }
 @keyframes wg-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* ── Readings (owner's pick, 1 Dec 3:14 PM; ReadingsUi.tsx): every reading as the slide's own tile, three to one card's width on a Mac and two on a phone, the gap between them the gap
