@@ -2,10 +2,11 @@
 // evgraph, stiffness) or its `visual` (plane, ladders, allpatients) mounted as the chart Card that draws it, from the slide's own state in the talk (the 2D `ctx`: its fingerprint,
 // parameters, the healthy patient, the slides before it). The card is the one the chart batch built (src/ui/charts/*/…Card.tsx): this file only gives it its inputs.
 // An instrument that reads the live model (the Tests devices: Doppler, HVPG monitor, FibroScan, abdomen, readouts) is mounted in the Tests pane's own components.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { scopeSide } from '../layout/card-size.ts';
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { CHART_VISUALS } from '../../decks/charts.ts';
+import { ChartEnv } from '../charts/Chart.tsx';
 import { copiedOf } from '../../decks/hp/deck.ts';
 import { useStates } from '../../decks/hp/calc.ts';
 import { changes } from '../../decks/hp/numbers.ts';
@@ -132,7 +133,8 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
   const forward = useRef(useUi.getState().dir > 0).current;   // (stepped onto from the slide before: a tracing that takes its readings one Next at a time starts at the first)
   // (only the charts of the live model follow its frames: any other kind re-rendered on every frame for nothing, and every fresh object it handed down redrew its chart)
   useEngine((s) => (FRAMED.has(kind) ? s.frames : 0));
-  const frame = latest.frame;
+  // (on paper, the slide's own state alone: never the live model's frame, which is whatever the screen shows when Print is pressed)
+  const frame = useContext(ChartEnv)?.print ? null : latest.frame;
   // The slide's state as a chart takes it: ONE object while the state is the same. The body re-renders on every engine frame (the live model's charts follow its frames), and a state object made
   // fresh each time made the curve work out its goal again and the chart redraw on every one of them: the card flickered and the main thread never rested (Mohammad, 20 Nov: slide 10/11).
   const slideState = useMemo(() => (fp ? { fp: fp as never, params, base: st?.base, snap: st?.snap, pending: !!(st as { baked?: boolean } | undefined)?.baked } : null), [fp, params, st?.base, st?.snap, st]);  // eslint-disable-line react-hooks/exhaustive-deps

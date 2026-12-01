@@ -88,7 +88,8 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
     // (readings not worked out yet: the empty box at the height the drawn chart takes, so the card is measured and locked at its full height, pendingFrame)
     if (!inp) { plan.current = null; planKey.current = ''; return pendingFrame(`profile|${cellKey}`, c.w, own ?? base ?? 0, ''); }
     const m = motion.current!, now = clock.now();
-    m.reduce = reduced();
+    // (on paper the chart stands at rest: its red blocks in, its numbers at their goal, nothing mid-fade)
+    m.reduce = reduced() || !!c.still;
     const key = [c.w, f, own ?? '', cellKey, spans.map(([k]) => k).join(), fromLabel, inp.goal.v.join(), inp.goal.hvpg, inp.goal.ppg, inp.goal.eus, inp.goal.top, inp.hl?.v.join() ?? '', inp.bf?.v.join() ?? ''].join('|');
     if (key !== planKey.current) {
       planKey.current = key;
