@@ -8,6 +8,7 @@ import { Words, row } from './back-parts.tsx';
 import { clock } from '../../clock/frame.ts';
 import { DOPPLER_MODES } from '../tests/doppler/copied/doppler-colours.copied.js';
 import { Tabs } from '../surface/Tabs.tsx';
+import { useSegGlide } from './glide.ts';
 import { D_SURFACE, EASE_ARRIVE, EASE_IN } from '../motion.ts';
 import { hasBack, nameOf, type CardId } from './catalogue-list.ts';
 import { DEFAULT_TUNE, useWidgets, type Tunes } from './store.ts';
@@ -74,15 +75,16 @@ function DopplerBack(): ReactNode {
   const probe = useDopplerProbe((s) => s.probe);
   const [tune, setTuneOf] = useTuneOf('doppler'), setTune = (_: 'doppler', t: typeof tune) => setTuneOf(t);
   const modes = DOPPLER_MODES as { id: DopMode; label: string }[];
+  const glideMode = useSegGlide(), glideSweep = useSegGlide();
   return (
     <>
       {row('Vessel', <VesselMenu value={probe} onPick={setDopplerProbe} />)}
       {row('Display', (
-        <Tabs variant="text" className="wg-tabs" label="Doppler display" value={tune.mode} items={modes.map((x) => ({ id: x.id, label: x.label }))}
+        <Tabs ref={glideMode} variant="text" className="wg-tabs" label="Doppler display" value={tune.mode} items={modes.map((x) => ({ id: x.id, label: x.label }))}
           onPick={(id) => setTune('doppler', { ...tune, mode: id as DopMode })} />
       ))}
       {row('Window', (
-        <Tabs variant="text" className="wg-tabs" label="Sweep window" value={String(tune.sweep)} items={WINDOWS.map((w) => ({ id: String(w), label: `${w} s` }))}
+        <Tabs ref={glideSweep} variant="text" className="wg-tabs" label="Sweep window" value={String(tune.sweep)} items={WINDOWS.map((w) => ({ id: String(w), label: `${w} s` }))}
           onPick={(id) => setTune('doppler', { ...tune, sweep: Number(id) })} />
       ))}
       {row('Flow above the line', (

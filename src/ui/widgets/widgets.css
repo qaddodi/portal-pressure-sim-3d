@@ -169,6 +169,8 @@ html .sh-clip-in > .um-scrim.wg-scrim { position: absolute; z-index: calc(var(--
   transition: grid-template-rows var(--d-small) var(--ease-move), padding var(--d-small) var(--ease-move), opacity var(--d-small) var(--ease-move), border-color var(--d-small) var(--ease-move);
 }
 .wg-groups-in { min-height: 0; overflow: clip; }
+/* the groups' control stands on the same 16 px edge as the switch over it and the card's words (the sheet's 10 px and 6 px here; the strip's own 12 px margin had set it 22 px in) */
+.wg-groups .wg-tabs { margin: 2px 6px 0; }
 /* (under the readings the groups' row eases away, and back with the cards: the sheet's height eases with it, never a snap) */
 .wg-groups[data-off] { grid-template-rows: 0fr; padding-top: 0; opacity: 0; border-top-color: transparent; }
 
@@ -194,14 +196,15 @@ html .sh-clip-in > .um-scrim.wg-scrim { position: absolute; z-index: calc(var(--
    Treat's and Tests' look, below), in the head beside Done on a Mac and across the sheet's top on a phone. The chosen half is the raised piece. */
 .wg-gh > .wg-sec { flex: 0 1 260px; margin: 0; }
 .wg-fh > .wg-sec { flex: 1; margin: 0; }
-/* On a Mac the lifted Tests row is plain words (app-08-cards.css, Mac block); the cards' two strips wear the segmented look Treat's and Tests' tabs wear there instead, the same values. */
+/* On a Mac the lifted Tests row is plain words (app-08-cards.css, Mac block); the cards' strips (Cards / Readings, the groups, and a back's raised control: the Doppler's Display and
+   Window, card-edit.md "the raised control") wear the segmented look Treat's and Tests' tabs wear there instead, the same values. */
 @media (min-width: 1024px) and (pointer: fine) {
-  .wg-gallery .wg-tabs, .instr-tabs.wg-sec { gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface-2); }
-  :is(.wg-gallery .wg-tabs, .wg-sec) .instr-tab, :is(.wg-gallery .wg-tabs, .wg-sec) .instr-tab[aria-selected="true"] {
+  .instr-tabs:is(.wg-tabs, .wg-sec) { gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface-2); }
+  :is(.wg-tabs, .wg-sec) .instr-tab, :is(.wg-tabs, .wg-sec) .instr-tab[aria-selected="true"] {
     flex: 1 1 0; justify-content: center; height: 30px; margin-left: 0; padding: 0 8px; border-radius: 7px; font-weight: 600; color: var(--text-2);
   }
-  :is(.wg-gallery .wg-tabs, .wg-sec) .instr-tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); }
-  @media (hover: hover) { :is(.wg-gallery .wg-tabs, .wg-sec) .instr-tab:not([aria-selected="true"]):hover { color: var(--text); } }
+  :is(.wg-tabs, .wg-sec) .instr-tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); }
+  @media (hover: hover) { :is(.wg-tabs, .wg-sec) .instr-tab:not([aria-selected="true"]):hover { color: var(--text); } }
   /* the raised half is the one gliding piece (glide.ts), as Treat's is here (app-08-cards.css turns the piece off on the Mac's plain Tests row) */
   @media (forced-colors: none) {
     .instr-tabs:is(.wg-tabs, .wg-sec).seg-glide::before { display: block; }
