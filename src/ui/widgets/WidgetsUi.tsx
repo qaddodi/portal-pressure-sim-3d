@@ -13,7 +13,7 @@ import { CARD_MIN_H, pictureSize } from '../layout/card-size.ts';
 import { publishPanel } from '../surface/room.ts';
 import { useBox } from '../bigtime/use-box.ts';
 import { I } from '../shell/icons.tsx';
-import { D_SURFACE, LEAVE_SLACK_MS } from '../motion.ts';
+import { D_SMALL, D_SURFACE, EASE_MOVE, LEAVE_SLACK_MS } from '../motion.ts';
 import { usePresence, usePresentList } from '../surface/presence.ts';
 import { GROUPS, SLIDE_KIND, cardsOf, groupOf, nameOf, type CardId, type Group } from './catalogue-list.ts';
 import { CardPicture } from './catalogue.tsx';
@@ -25,6 +25,7 @@ import { openCharts } from '../cards/card-want.ts';
 import { clock } from '../../clock/frame.ts';
 import { LOCK_WAIT_MS, SWAP_MS, lockOf, mayShow, type Lock } from './card-lock.ts';
 import { noteGrew } from '../cards/box-lock.ts';
+import { columnGlide } from './column-glide.ts';
 import { CardBack, FlipButton, useFlip } from './Flip.tsx';
 import { PinnedReadings, ReadingsList, SectionWords } from './ReadingsUi.tsx';
 import { useReadings } from './readings-store.ts';
@@ -126,7 +127,13 @@ const groupTabs = (value: Group, onPick: (g: Group) => void) => (
 );
 
 /** A card being dragged out of the gallery: where the pointer is, and where in the column it would land (null: outside the column). */
-interface Drag { id: CardId; x: number; y: number; dx: number; dy: number; at: number | null; fits: boolean }
+interface Drag {
+  id: CardId; x: number; y: number; dx: number; dy: number; at: number | null; fits: boolean;
+  /** the dragged card's height (the slot the column opens for it) and the gallery card's place it came from (where a cancelled drag glides home) */
+  h: number; home: { x: number; y: number };
+  /** let go: the card glides to `to` (its slot, the card it swaps, or home), then lands */
+  to?: { x: number; y: number };
+}
 
 /** The room the column keeps round its cards for their lift (the glass shadow, 0 10px 24px -8px: 16 px aside, 26 below, 6 above), so its scroll box never cuts the shadow off
  *  (owner, 1 Dec 3:19 PM: "definitely some weird clipping of the shadows going on in the widgets pinned"). The cards stand where they did: the box grows out by it. */
@@ -165,6 +172,23 @@ function MacWidgets({ away }: { away: boolean }) {
     return observeThenFit([el, ...el.children], look);
   }, [shown.length, col.h]);
   const square = pictureSize('pinned', vp, col.w).square;   // (the gallery's cards share the pinned column's: a pinned card is the card you picked)
+  // the column's one glide (card rec 6): after every render and every change of a card's height, a card that moved eases from where it stood (column-glide.ts)
+  const glide = useRef<ReturnType<typeof columnGlide> | null>(null);
+  useLayoutEffect(() => {
+    const el = colRef.current;
+    if (!el) return;
+    glide.current ??= columnGlide(el);
+    glide.current.look();
+  });
+  const order = shown.map((s) => s.id).join(',');
+  useLayoutEffect(() => {
+    const el = colRef.current;
+    if (!el || typeof ResizeObserver !== 'function') return;
+    // (an upper card that takes a new height moves the ones under it: the look runs in the observer's delivery, before the paint; it writes only an animation, never a size)
+    const ro = new ResizeObserver(() => glide.current?.look());
+    for (const c of el.children) ro.observe(c);
+    return () => ro.disconnect();
+  }, [order]);
 
   // whether card `id` stands in what is left of the column: its height is its gallery card's (the same width, the same face), plus one gap
   const galRef = useRef<HTMLDivElement>(null);
@@ -174,11 +198,14 @@ function MacWidgets({ away }: { away: boolean }) {
     return !!g && readBox(g).height + (pinned.length ? 12 : 0) <= free;
   };
   // where a drop at height y lands: before the first pinned card whose middle is below it; with the column full, onto the card under the pointer (a swap)
-  const atOf = (x: number, y: number, fits: boolean): number | null => {
+  // (the slot the column has opened for the card, card rec 7, is left out: each card is read where it would stand without it)
+  const atOf = (x: number, y: number, fits: boolean, h: number): number | null => {
     if (x > col.x + col.w + LIFT_X) return null;
-    const cards = [...(colRef.current?.querySelectorAll<HTMLElement>(':scope > .wg-card:not(.leaving)') ?? [])];
-    if (!fits && cards.length) { const i = cards.findIndex((c) => { const r = readBox(c); return y >= r.top && y <= r.bottom; }); return i >= 0 ? i : cards.length - 1; }
-    const i = cards.findIndex((c) => { const r = readBox(c); return y < r.top + r.height / 2; });
+    const kids = [...(colRef.current?.querySelectorAll<HTMLElement>(':scope > .wg-card:not(.leaving), :scope > .wg-slot') ?? [])];
+    const slotAt = kids.findIndex((c) => c.classList.contains('wg-slot')), cards = kids.filter((c) => !c.classList.contains('wg-slot'));
+    const boxOf = (c: HTMLElement, i: number) => { const r = readBox(c), up = slotAt >= 0 && i >= slotAt ? h + 12 : 0; return { top: r.top - up, bottom: r.bottom - up }; };
+    if (!fits && cards.length) { const i = cards.findIndex((c, k) => { const r = boxOf(c, k); return y >= r.top && y <= r.bottom; }); return i >= 0 ? i : cards.length - 1; }
+    const i = cards.findIndex((c, k) => { const r = boxOf(c, k); return y < (r.top + r.bottom) / 2; });
     return i < 0 ? cards.length : i;
   };
   const startDrag = (id: CardId) => (e: RPointerEvent<HTMLElement>) => {
@@ -188,11 +215,19 @@ function MacWidgets({ away }: { away: boolean }) {
     const move = (ev: PointerEvent) => {
       if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
       moved = true;
-      setDrag({ id, x: ev.clientX, y: ev.clientY, dx: x0 - box.left, dy: y0 - box.top, at: atOf(ev.clientX, ev.clientY, fits), fits });
+      const h = box.height, home = { x: box.left, y: box.top };
+      setDrag({ id, x: ev.clientX, y: ev.clientY, dx: x0 - box.left, dy: y0 - box.top, at: atOf(ev.clientX, ev.clientY, fits, h), fits, h, home });
     };
     const up = (ev: PointerEvent) => {
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
-      if (moved) { const at = ev.type === 'pointerup' ? atOf(ev.clientX, ev.clientY, fits) : null; if (at != null) pin(id, at, fits); setDrag(null); }
+      if (!moved) return;
+      // let go: the card glides to its slot (or onto the card it swaps), then lands there; let go anywhere else (or a cancelled drag) and it glides home (card rec 7)
+      const at = ev.type === 'pointerup' ? atOf(ev.clientX, ev.clientY, fits, box.height) : null;
+      const kids = [...(colRef.current?.querySelectorAll<HTMLElement>(':scope > .wg-card:not(.leaving)') ?? [])];
+      const target = at == null ? null : fits ? colRef.current?.querySelector<HTMLElement>(':scope > .wg-slot') : kids[at];
+      const r = target ? readBox(target) : null, to = r ? { x: r.left, y: r.top } : { x: box.left, y: box.top };
+      setDrag((d) => (d ? { ...d, to } : d));
+      clock.after(() => { if (at != null && r) pin(id, at, fits); setDrag(null); }, D_SMALL, 'widget-drop');
     };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   };
@@ -222,8 +257,11 @@ function MacWidgets({ away }: { away: boolean }) {
         <PinnedReadings open={open} />
         {shown.map(({ id, leaving }) => {
           const swap = !!drag && !drag.fits && drag.at === pinned.indexOf(id);
-          return <WidgetCard key={id} id={id} square={square} cls={`${leaving ? 'leaving' : ''}${swap ? ' swap' : ''}`} act={open && !leaving ? 'Remove' : null} onAct={() => unpin(id)} />;
+          // (the column parts where the dragged card would land: a slot its height opens, and the cards under it glide down; card rec 7)
+          const slot = !!drag && drag.fits && drag.at != null && drag.at === pinned.indexOf(id) ? <div key="slot" className="wg-slot" style={{ height: drag.h }} aria-hidden="true" /> : null;
+          return [slot, <WidgetCard key={id} id={id} square={square} cls={`${leaving ? 'leaving' : ''}${swap ? ' swap' : ''}`} act={open && !leaving ? 'Remove' : null} onAct={() => unpin(id)} />];
         })}
+        {drag && drag.fits && drag.at != null && drag.at >= pinned.length ? <div key="slot" className="wg-slot" style={{ height: drag.h }} aria-hidden="true" /> : null}
         {(pinned.length || nReadings) && !open ? <button type="button" className="wg-edit" onClick={toggle}>Edit</button> : null}
       </div>
       {panel.shown ? (
@@ -251,7 +289,11 @@ function MacWidgets({ away }: { away: boolean }) {
       ) : null}
       {drag ? (
         <WidgetCard id={drag.id} square={square} cls="dragging"
-          style={{ width: col.w, transform: `translate(${Math.round(drag.x - drag.dx)}px, ${Math.round(drag.y - drag.dy)}px)` }} />
+          style={{
+            width: col.w,
+            transform: `translate(${Math.round(drag.to ? drag.to.x : drag.x - drag.dx)}px, ${Math.round(drag.to ? drag.to.y : drag.y - drag.dy)}px)`,
+            transition: drag.to ? `transform ${D_SMALL}ms ${EASE_MOVE}` : undefined,
+          }} />
       ) : null}
     </>
   );
