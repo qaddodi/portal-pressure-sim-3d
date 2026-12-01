@@ -24,6 +24,8 @@ import { openCharts } from '../cards/card-want.ts';
 import { clock } from '../../clock/frame.ts';
 import { LOCK_WAIT_MS, SWAP_MS, lockOf, mayShow, type Lock } from './card-lock.ts';
 import { CardBack, FlipButton, useFlip } from './Flip.tsx';
+import { PinnedReadings, ReadingsList, SectionWords } from './ReadingsUi.tsx';
+import { useReadings } from './readings-store.ts';
 import './widgets.css';
 
 /** One card: the group over its name, an action in the head, the picture for the patient on screen. The same box in the gallery, the column and the phone's foot, so a pinned card
@@ -128,6 +130,7 @@ const LIFT_X = 24, LIFT_TOP = 8;
 function MacWidgets({ away }: { away: boolean }) {
   const vp = useUi((s) => s.vp), device = useUi((s) => s.device);
   const open = useWidgets((s) => s.open) && !away, pinned = useWidgets((s) => s.pinned), group = useWidgets((s) => s.group);
+  const section = useReadings((s) => s.section), nReadings = useReadings((s) => s.readings.length), setSection = useReadings((s) => s.setSection);
   const { pin, unpin, pickGroup, close, toggle, setWorked, setInUse } = useWidgets.getState();
   // the card in use (2.1): the gallery card last worked while the gallery is up; a pinned card never is
   const worked = useWidgets((s) => s.worked);
@@ -192,30 +195,41 @@ function MacWidgets({ away }: { away: boolean }) {
     <>
       <div className="wg-col" ref={colRef} data-away={hideCol || undefined} data-drop={drag?.at != null || undefined} data-scrolls={scrolls || undefined}
         style={{ left: col.x - LIFT_X, top: col.y - LIFT_TOP, width: col.w + 2 * LIFT_X, maxHeight: col.h + LIFT_TOP }} aria-label="Pinned cards">
+        {/* the pinned readings, three to the cards' width, over the pinned cards (ReadingsUi.tsx) */}
+        <PinnedReadings open={open} />
         {shown.map(({ id, leaving }) => {
           const swap = !!drag && !drag.fits && drag.at === pinned.indexOf(id);
           return <WidgetCard key={id} id={id} square={square} cls={`${leaving ? 'leaving' : ''}${swap ? ' swap' : ''}`} act={open && !leaving ? 'Remove' : null} onAct={() => unpin(id)} />;
         })}
-        {pinned.length && !open ? <button type="button" className="wg-edit" onClick={toggle}>Edit</button> : null}
+        {(pinned.length || nReadings) && !open ? <button type="button" className="wg-edit" onClick={toggle}>Edit</button> : null}
       </div>
       {panel.shown ? (
         <section key="gallery" className={`wg-gallery${panel.leaving ? ' leaving' : ''}`} style={{ left: gal.x, top: gal.y, width: gal.w, height: gal.h }} aria-label="Add a card">
-          <div className="wg-gh"><h2 className="wg-gt">Add a card</h2><button type="button" className="wg-done" onClick={close}>Done</button></div>
-          {pinned.length && free < CARD_MIN_H + 12 ? <p className="wg-full">The column is full. Pin swaps the lowest card; drop a card onto one to swap it.</p> : null}
-          {groupTabs(group, pickGroup)}
-          {/* (a press anywhere on a gallery card makes it the card in use: its device, if it has one, stands on the figure; docs/approved/card-controls.md 2.1) */}
-          <div className="wg-list" ref={galRef} onPointerDownCapture={(e) => {
-            const c = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-card]') : null;
-            if (c) setWorked(c.dataset.card as CardId);
-          }}>
-            {cardsOf(group).map((id) => (
-              <WidgetCard key={id} id={id} square={square} act={pinned.includes(id) ? 'Pinned' : 'Pin'} onAct={() => pin(id, undefined, fitsIn(id))}
-                onPointerDown={pinned.includes(id) ? undefined : startDrag(id)} cls="in-gallery" />
-            ))}
-          </div>
+          <div className="wg-gh"><SectionWords value={section} onPick={setSection} /><button type="button" className="wg-done" onClick={close}>Done</button></div>
+          {section === 'readings' ? (
+            <div className="wg-list wg-rlist"><ReadingsList phone={false} /></div>
+          ) : (
+            <>
+              {pinned.length && free < CARD_MIN_H + 12 ? <p className="wg-full">The column is full. Pin swaps the lowest card; drop a card onto one to swap it.</p> : null}
+              {groupTabs(group, pickGroup)}
+              {/* (a press anywhere on a gallery card makes it the card in use: its device, if it has one, stands on the figure; docs/approved/card-controls.md 2.1) */}
+              <div className="wg-list" ref={galRef} onPointerDownCapture={(e) => {
+                const c = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-card]') : null;
+                if (c) setWorked(c.dataset.card as CardId);
+              }}>
+                {cardsOf(group).map((id) => (
+                  <WidgetCard key={id} id={id} square={square} act={pinned.includes(id) ? 'Pinned' : 'Pin'} onAct={() => pin(id, undefined, fitsIn(id))}
+                    onPointerDown={pinned.includes(id) ? undefined : startDrag(id)} cls="in-gallery" />
+                ))}
+              </div>
+            </>
+          )}
         </section>
       ) : null}
-      {drag ? <WidgetCard id={drag.id} square={square} cls="dragging" style={{ width: col.w, transform: `translate(${Math.round(drag.x - drag.dx)}px, ${Math.round(drag.y - drag.dy)}px)` }} /> : null}
+      {drag ? (
+        <WidgetCard id={drag.id} square={square} cls="dragging"
+          style={{ width: col.w, transform: `translate(${Math.round(drag.x - drag.dx)}px, ${Math.round(drag.y - drag.dy)}px)` }} />
+      ) : null}
     </>
   );
 }
@@ -226,9 +240,10 @@ function MacWidgets({ away }: { away: boolean }) {
 function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
   const vp = useUi((s) => s.vp);
   const open = useWidgets((s) => s.open) && !away, card = useWidgets((s) => s.card), dir = useWidgets((s) => s.dir), group = useWidgets((s) => s.group);
+  const readings = useReadings((s) => s.section) === 'readings', setSection = useReadings((s) => s.setSection);
   const { step, pickGroup, close, setInUse } = useWidgets.getState();
-  // the card in use (2.1): the card the sheet shows, while it is up
-  useEffect(() => { setInUse(open ? card : null); }, [open, card, setInUse]);
+  // the card in use (2.1): the card the sheet shows, while it is up (none while the sheet shows the readings)
+  useEffect(() => { setInUse(open && !readings ? card : null); }, [open, card, readings, setInUse]);
   useEffect(() => () => setInUse(null), [setInUse]);
   const p = footPlace(vp, thumb);
   const sheet = usePresence(open, D_SURFACE + LEAVE_SLACK_MS);
@@ -254,28 +269,31 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
     const s = swipe.current; swipe.current = null;
     if (!s) return;
     const dx = e.clientX - s.x, dy = e.clientY - s.y;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) { if (!readings) step(dx < 0 ? 1 : -1); }
     else if (!scrolls && dy > 60 && dy > Math.abs(dx) * 1.4) close();
   };
   const square = pictureSize('sheet', vp, p.w).square;
   // Nothing is clipped (owner's standing rule): a card as tall as what it holds stands whole in the room over the dock; one taller than that room (a short phone, a tall card) keeps its size
   // and scrolls in the sheet, as a Tests pane that cannot fit does (AGENTS.md, 26 Nov), and only then does the sheet give the vertical pan to the browser (a fitting card's swipe down closes it).
   const fit = useBox<HTMLElement>();
-  const scrolls = fit.h > p.maxH;
+  // (the readings always scroll in the sheet: eighteen tiles are taller than the room)
+  const scrolls = fit.h > p.maxH || readings;
   return (
     <>
       {sheet.shown ? (
         <section key="foot" ref={box} className={`wg-foot${sheet.leaving ? ' leaving' : ''}`} style={{ left: p.x, width: p.w, bottom: p.bottom }} aria-label="Cards"
           onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => { swipe.current = null; }}>
           <GrabBar />
+          {/* Cards or Readings, the two words over the sheet (ReadingsUi.tsx); the Readings section is browse only here, two tiles to the card's width */}
+          <div className="wg-gh wg-fh"><SectionWords value={readings ? 'readings' : 'cards'} onPick={setSection} /></div>
           <div className={`wg-stage${scrolls ? ' scrolls' : ''}`} style={{ maxHeight: p.maxH }}>
-            {cards.map(({ id, leaving: out }) => {
+            {readings ? <ReadingsList phone /> : cards.map(({ id, leaving: out }) => {
               const cls = out ? (dir > 0 ? 'leaving to-left' : 'leaving to-right') : dir > 0 ? 'from-right' : 'from-left';
               const now = out ? {} : { count: `${at.at} of ${at.of}`, boxRef: fit.ref };
               return <WidgetCard key={id} id={id as CardId} square={square} cls={cls} {...now} />;
             })}
           </div>
-          <div className="wg-groups">{groupTabs(group, pickGroup)}</div>
+          {readings ? null : <div className="wg-groups">{groupTabs(group, pickGroup)}</div>}
         </section>
       ) : null}
     </>

@@ -4,7 +4,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { latest, patient, useEngine } from '../../engine/index.ts';
 import { PRESETS } from '../../engine/hales/portal/scenario.js';
-import { TrialCard } from '../charts/trial/TrialCard.tsx';
+import { NoTrialCard, TrialCard } from '../charts/trial/TrialCard.tsx';
 import { TRIAL_IDS, closestOf, historyOf, patientFacts, sortTrials } from '../trials/trials-model.ts';
 
 /** The trial closest to this patient and its fit, or null when no trial is near (every trial needs history the model lacks, or none fits). */
@@ -14,9 +14,6 @@ export function closestTrial(m: Record<string, unknown> | null, params: unknown,
   return closestOf(sortTrials(TRIAL_IDS, m, params, facts, historyOf(preset?.facts))).closest[0] ?? null;
 }
 
-/** What the card says when no landmark trial is near the patient on screen. */
-export const NO_TRIAL = 'No landmark trial enrolled a patient like this one. The trials studied cirrhosis with portal hypertension; pick such a patient to see the closest.';
-
 export default function ClosestTrial(): ReactNode {
   // (read again when the patient's numbers change, as the Trials pane does: the HVPG, the preset)
   const hvpg = useEngine((s) => s.hvpg);
@@ -25,6 +22,7 @@ export default function ClosestTrial(): ReactNode {
   const params = patient.params;
   const near = useMemo(() => closestTrial(m, params, presetId), [hvpg, presetId, params]);  // eslint-disable-line react-hooks/exhaustive-deps
   // (the full layout on every screen: a slide's phone card drops the trial's name because the slide's title carries it, and this card's title does not)
-  // (no trial near this patient, a healthy liver for one: a plain line says so, never an empty card; owner, 1 Dec 3:21 PM: "closest trial is just empty; shouldn't be")
-  return near ? <TrialCard id={near.t.id} fit={near.fit} head compact={false} /> : <p className="wg-none">{NO_TRIAL}</p>;
+  // (it stands at the tallest any trial can need on this screen, so it never grows when another trial becomes closest)
+  // (no trial near, a healthy patient: the card says so and what would bring one near, at the same height; owner, 1 Dec 3:21 PM)
+  return near ? <TrialCard id={near.t.id} fit={near.fit} head compact={false} tallestOf={TRIAL_IDS} /> : <NoTrialCard ids={TRIAL_IDS} />;
 }

@@ -1,6 +1,7 @@
 // The patient on screen, as the cards read it: the live model's fingerprint (decks/hp/figure-engine.ts liveFp, the same function a slide's state is built with) and the healthy
 // patient's. One reader for every widget card. The fingerprint is handed out again only when a number a card prints (one decimal) has changed, so a card whose inputs are the
 // same object never redraws for a beat-to-beat wobble, and it is worked out at most four times a second, never per frame.
+import { CMP } from '../compare/words.ts';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { frameFp, liveFp } from '../../decks/hp/figure-engine.ts';
 import { useCompare } from '../compare/store.ts';
@@ -72,6 +73,10 @@ export function useHealthyFp(): ChartFp | null {
 
 /** The moment Compare has pinned, as the cards read a patient (its frame and settings through the same fingerprint as the live one), or null with none pinned. The Pressure chart draws it as its
  *  dotted earlier line, named as the Tests legend names it (owner's pick P1, 1 Dec 2026). */
+/** The pinned moment's name, the one Compare gives it (its banner and its first card): the talk's own name for it, else "Then". */
+export function usePinnedName(): string {
+  return useCompare((s) => s.snap?.names?.[0] ?? CMP.then);
+}
 export function usePinnedFp(): ChartFp | null {
   const snap = useCompare((s) => s.snap);
   return useMemo(() => {

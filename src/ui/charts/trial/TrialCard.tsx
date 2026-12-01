@@ -1,11 +1,13 @@
 import { Chart } from '../Chart.tsx';
 import { trialOf, fitWords, type Fit, type TrialPressure } from './model.ts';
-import { trialFrame, pressureFrame } from './frame.ts';
+import { trialFrame, trialFrameAtTallest, noTrialFrame, pressureFrame } from './frame.ts';
 import { useUi } from '../../ui-store.ts';
 import '../charts.css';
 
 /** One landmark trial (tool kind 'trial', id): arms and their shares, the trial's own effect, and (on a slide) whether the slide's patient fits it. */
-export function TrialCard({ id, fit = null, head = true, pressure = null, compact }: { id: string; fit?: Fit | null; head?: boolean; pressure?: TrialPressure | null;
+export function TrialCard({ id, fit = null, head = true, pressure = null, compact, tallestOf }: { id: string; fit?: Fit | null; head?: boolean; pressure?: TrialPressure | null;
+  /** stand at the tallest any of these trials can need, so the card never grows when it shows another (the widget's Closest trial) */
+  tallestOf?: readonly string[];
   /** the phone's short layout, which leaves the trial's name to the slide's title; absent: on a phone with a head.
    *  A card with no slide title (the widget's Closest trial) says false. */
   compact?: boolean;
@@ -17,7 +19,10 @@ export function TrialCard({ id, fit = null, head = true, pressure = null, compac
   if (!t) return null;
   return (
     <div className="pz-trial">
-      <Chart tag="chart:trial" deps={deps} label={t.name} build={(c) => trialFrame(t, fit, c, { head, compact: phone, pressure })} />
+      <Chart tag="chart:trial" deps={deps} label={t.name} build={(c) => {
+        const o = { head, compact: phone, pressure };
+        return tallestOf ? trialFrameAtTallest(t, fit, c, tallestOf, o) : trialFrame(t, fit, c, o);
+      }} />
     </div>
   );
 }
@@ -27,6 +32,15 @@ export function PressureCard({ pressure }: { pressure: TrialPressure }) {
   return (
     <div className="pz-trial">
       <Chart tag="chart:trial" deps={[pressure.from, pressure.to]} label="HVPG" build={(c) => pressureFrame(pressure, c)} />
+    </div>
+  );
+}
+
+/** The Closest trial card when no trial is near: says so and what would bring one near, at the height a trial's card takes (`ids`: the trials it would show). */
+export function NoTrialCard({ ids }: { ids: readonly string[] }) {
+  return (
+    <div className="pz-trial">
+      <Chart tag="chart:trial" deps={['none', ids.length]} label="No trial is close to this patient yet" build={(c) => noTrialFrame(c, ids, { head: true, compact: false })} />
     </div>
   );
 }

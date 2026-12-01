@@ -82,7 +82,11 @@ export interface TrialLayout { texts: TText[]; rects: TRect[]; paths: TPath[]; H
 /** The HVPG scale over a trial's arms (owner, 29 Nov: the carvedilol slide): the slide's own HVPG before and now, against the CSPH line. null: no reading yet. */
 export interface TrialPressure { from: number | null; to: number | null }
 export const PRESSURE_MAX = 16, CSPH_MMHG = 10;
-export interface TrialOpts { head?: boolean; zero?: boolean; compact?: boolean; pressure?: TrialPressure | null }
+export interface TrialOpts {
+  head?: boolean; zero?: boolean; compact?: boolean; pressure?: TrialPressure | null;
+  /** the least height the card stands at (the widget's Closest trial: the tallest any trial can need, so the card never grows when another trial becomes closest) */
+  minH?: number;
+}
 
 /** The HVPG scale alone (owner, 29 Nov): a scale from 0 to 16 mmHg with the CSPH line at 10, the fall from the earlier HVPG to this one as a band, the two numbers and the percent fall.
  *  rule: a hairline under it, where a trial's arms follow. Drawn from the slide's own readings, so it moves with the slide's controls. */
@@ -119,7 +123,8 @@ export function pressureLayout(pressure: TrialPressure, W: number, f: number, me
 
 /** The card's drawing for trial t at width W and base type size f. head false: no name or source line (the Tests card's open trial). zero: every bar at no width (the
  *  drawing a grow starts from). compact: the phone's card, the two large numbers carry the arms without their bars or their people. */
-export function trialLayout(t: Trial, W: number, f: number, meas: Measure, fit: Fit | null = null, { head = true, zero = false, compact = false, pressure = null }: TrialOpts = {}): TrialLayout {
+export function trialLayout(t: Trial, W: number, f: number, meas: Measure, fit: Fit | null = null,
+  { head = true, zero = false, compact = false, pressure = null, minH = 0 }: TrialOpts = {}): TrialLayout {
   const texts: TText[] = [], rects: TRect[] = [], paths: TPath[] = [];
   const px = (look: string) => TYPE[look]![1] * f, wt = (look: string) => TYPE[look]![0], lh = (look: string) => px(look) * 1.32;
   const mt = (s: string, look: string) => meas(s, px(look), wt(look));
@@ -198,11 +203,53 @@ export function trialLayout(t: Trial, W: number, f: number, meas: Measure, fit: 
     else paths.push({ pts: fit!.verdict === 'fits' ? [cx - r * 0.34, cy + r * 0.02, cx - r * 0.08, cy + r * 0.28, cx + r * 0.36, cy - r * 0.24] : [cx - q, cy, cx + q, cy], look: 'trialfit.x' });
     y = Math.max(y, cy + r);
   }
-  return { texts, rects, paths, H: Math.ceil(y + f * 0.35) };
+  return { texts, rects, paths, H: Math.max(minH, Math.ceil(y + f * 0.35)) };
 }
 
 /** The card's spoken summary (and whether the patient fits). */
 export function trialWords(t: Trial, fit: Fit | null = null): string {
   const eff = effectOf(t), fw = fitWords(fit);
   return `${t.name}, ${trialSource(t)}. ${t.setting}. ${t.endpoint}: ${t.arms.map((a) => `${a.label} ${a.rate}%`).join(', ')}${t.km ? ' (Kaplan–Meier)' : ''}.${eff ? ` ${eff}.` : ''}${fw ? ` ${fw}.` : ''}${t.status === 'checked' ? '' : ` ${UNCHECKED}.`}`;
+}
+
+/** A value the model gives in words, as long as the longest it gives ("No ascites; earlier decompensation not in the model"), for the tallest fit line. */
+const LONG_VALUE = 'No ascites; earlier decompensation not in the model, as recorded';
+/** Every fit line a trial can carry, at its longest: none, each rule that can keep the patient out (with the longest value), a full match naming every rule
+ *  still open and every rule from a case history, a partial match and cannot tell. */
+export function fitsOf(t: Trial): (Fit | null)[] {
+  const entry = (t as { entry?: { rule?: string; minor?: boolean }[] }).entry ?? [];
+  const rule = (e: { rule?: string }) => String(e.rule ?? '');
+  const no = entry.map((e) => ({ verdict: 'no' as const, rows: [{ rule: rule(e), state: 'no', value: LONG_VALUE }] }));
+  const rows = entry.map((e) => (e.minor ? { rule: rule(e), state: 'na', defining: false } : { rule: rule(e), state: 'yes', source: 'case', defining: true }));
+  return [null, ...no, { verdict: 'fits', rows, met: entry.length, of: entry.length }, { verdict: 'unknown', rows: [], met: 9, of: 9 }, { verdict: 'unknown', rows: [], met: 0, of: 0 }];
+}
+/** The tallest any trial card can stand at this width and size, over every trial and every fit line it can carry (the widget's Closest trial lands at this height). */
+export function tallestTrialH(ids: readonly string[], W: number, f: number, meas: Measure, opts: TrialOpts = {}): number {
+  let h = 0;
+  for (const id of ids) {
+    const t = trialOf(id);
+    if (t) for (const fit of fitsOf(t)) h = Math.max(h, trialLayout(t, W, f, meas, fit, { ...opts, minH: 0 }).H);
+  }
+  return h;
+}
+
+/** The words of the Closest trial card when no trial is near the patient (owner, 1 Dec 3:21 PM: "closest trial is just empty; shouldn't be"). */
+export const NO_TRIAL = {
+  head: 'No trial is close to this patient yet',
+  body: 'The landmark trials enrolled patients with cirrhosis and clinically significant portal hypertension, or after a decompensation. Choose a patient with cirrhosis to see the closest one.',
+} as const;
+/** That card's layout: its two lines, standing at `minH` (the height a trial's card takes on that screen, so the card never changes size when a trial comes near). */
+export function noTrialLayout(W: number, f: number, meas: Measure, minH = 0): TrialLayout {
+  const texts: TText[] = [];
+  const px = (look: string) => TYPE[look]![1] * f, wt = (look: string) => TYPE[look]![0], lh = (look: string) => px(look) * 1.32;
+  let y = 0;
+  const lines = (s: string, look: string) => {
+    for (const l of wrapWords(s, W, px(look), wt(look), meas, ALL_LINES)) { texts.push({ x: 0, y: y + px(look), t: l, look, anchor: 'start' }); y += lh(look); }
+  };
+  lines(NO_TRIAL.head, 'trial.name');
+  y += f * 0.35;
+  lines(NO_TRIAL.body, 'trial.v');
+  // (the words stand in the middle of the card's height, never over an empty band under them)
+  const H = Math.max(minH, Math.ceil(y + f * 0.35)), dy = Math.max(0, Math.round((H - y) / 2 - f * 0.1));
+  return { texts: texts.map((t) => ({ ...t, y: t.y + dy })), rects: [], paths: [], H };
 }
