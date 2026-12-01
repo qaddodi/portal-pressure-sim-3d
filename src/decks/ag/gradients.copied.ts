@@ -355,6 +355,10 @@ export const GRADIENTS: CopiedDeck = {
     "kind": "reading"
    },
    "vignette": "A 66-year-old man with severe tricuspid regurgitation has leg edema, pulsatile hepatomegaly and ascites.",
+   "data": "tiles",
+   "tiles": [
+    "ra"
+   ],
    "kicker": "Reading fails",
    "site": "cardiac",
    "title": "In right heart failure the FHVP and WHVP are both high",

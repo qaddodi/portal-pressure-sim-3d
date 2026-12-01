@@ -111,6 +111,10 @@ export const TIPS_DOPPLER: CopiedDeck = {
      "gate": "distal"
     }
    ],
+   "data": "tiles",
+   "tiles": [
+    "ppg"
+   ],
    "kicker": "A patent TIPS",
    "title": "The stent is sampled at three points",
    "line": "The stent lowers the PPG from {ppg@before} to {ppg}. Sample it at three points: {<90 cm/s} or {>190 cm/s} at any one suggests stenosis.",
@@ -222,7 +226,8 @@ export const TIPS_DOPPLER: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "ppg",
-    "asc"
+    "asc",
+    "tipsVel"
    ],
    "key": [
     "ppg"
@@ -331,6 +336,10 @@ export const TIPS_DOPPLER: CopiedDeck = {
     "vessel": "PV_TRUNK",
     "delta": "mpv"
    },
+   "data": "tiles",
+   "tiles": [
+    "pvVel"
+   ],
    "kicker": "TIPS stenosis",
    "title": "Main portal vein velocity falls again",
    "line": "Upstream of the stenosed stent, main portal vein velocity falls again, to {pvVel}: it was {pvVel@mpv} with the patent stent and {pvVel@before} before the TIPS, and the varices refill.",
@@ -440,6 +449,10 @@ export const TIPS_DOPPLER: CopiedDeck = {
     },
     "days": 30
    },
+   "data": "tiles",
+   "tiles": [
+    "ppg"
+   ],
    "kicker": "Summary",
    "title": "Progressive TIPS stenosis raises the PPG and lowers portal vein velocity",
    "line": "The PPG exceeds 12 mmHg at about 40% stenosis, and main portal vein velocity drops {<30 cm/s} at about 50%. At 65% stenosis the PPG is {ppg}.",

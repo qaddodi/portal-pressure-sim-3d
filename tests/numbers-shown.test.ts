@@ -9,7 +9,6 @@ import { tokensOf } from '../src/ui/text/tokens.ts';
 import { tileKeys, shownBy } from '../src/ui/deck/from2d/card-tiles.js';
 import { copiedDecks } from './helpers-deck-chain.ts';
 import { AT_FP } from '../src/ui/charts/profile/layout.generated.js';
-import { CORE_TALKS } from '../src/ui/menu/library.ts';
 import { toolPlane, readKeys } from '../src/ui/charts/plane/model.ts';
 
 /** The readings an instrument prints as numbers of its own, by the instrument's kind (those the review's reading of the pictures confirms; every other kind is judged by its tiles alone). */
@@ -54,8 +53,8 @@ test('the five slides of the review (03.10, 05.9.2, 06.3, 06.4, 07.2.2) show eve
   }
 });
 
-// Finish the core (RECS 2026-11-30 item 19): none of the 12 core talks keeps a slide on the list. Each number its words cite is a tile (one source: the engine's reading) or a number its instrument prints.
-test('no slide of a core talk is on the exceptions list: every number its words cite is shown with it', () => {
+// Every talk (Mohammad lifted the core-only freeze, 1 Dec 2026): no slide of any of the 42 talks keeps a slide on the list. Each number its words cite is a tile (one source: the engine's reading) or a number its instrument prints.
+test('no slide of any talk is on the exceptions list: every number its words cite is shown with it', () => {
   const listed: string[] = JSON.parse(readFileSync(new URL('./numbers-shown-exceptions.json', import.meta.url), 'utf8'));
-  assert.deepEqual(listed.filter((e) => CORE_TALKS.includes(e.split('/')[0]!)), [], 'a core talk\'s slide cites a number nothing shows');
+  assert.deepEqual(listed, [], 'a slide cites a number nothing shows');
 });

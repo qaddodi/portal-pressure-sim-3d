@@ -45,7 +45,8 @@ export const ENDOSCOPY: CopiedDeck = {
    "site": "sin",
    "data": "tiles",
    "tiles": [
-    "hvpg"
+    "hvpg",
+    "varix"
    ],
    "key": [
     "hvpg"

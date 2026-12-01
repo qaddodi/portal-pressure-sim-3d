@@ -67,7 +67,9 @@ export const DECK: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "asc",
-    "rpp"
+    "rpp",
+    "map",
+    "iap"
    ],
    "key": [
     "rpp"
@@ -118,7 +120,8 @@ export const DECK: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "asc",
-    "rpp"
+    "rpp",
+    "iap"
    ],
    "key": [
     "rpp"
@@ -148,7 +151,8 @@ export const DECK: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "asc",
-    "rpp"
+    "rpp",
+    "iap"
    ],
    "key": [
     "rpp"

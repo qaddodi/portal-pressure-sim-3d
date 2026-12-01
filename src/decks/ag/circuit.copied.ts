@@ -453,6 +453,11 @@ export const CIRCUIT: CopiedDeck = {
      "own": "Cirrhosis"
     }
    },
+   "data": "tiles",
+   "tiles": [
+    "pvFlow",
+    "ppg"
+   ],
    "kicker": "Summary",
    "site": "sin",
    "title": "The slope of each line is its resistance",

@@ -118,7 +118,8 @@ export const TWO_LESIONS: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "varix",
-    "plt"
+    "plt",
+    "pv"
    ],
    "key": [
     "varix"
@@ -170,7 +171,10 @@ export const TWO_LESIONS: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "pv",
-    "hvpg"
+    "hvpg",
+    "ra",
+    "fhvp",
+    "whvp"
    ],
    "key": [
     "hvpg"
@@ -214,7 +218,9 @@ export const TWO_LESIONS: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "ppg",
-    "pv"
+    "pv",
+    "pvFlow",
+    "ra"
    ],
    "key": [
     "ppg"
@@ -266,7 +272,8 @@ export const TWO_LESIONS: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "hvpg",
-    "asc"
+    "asc",
+    "ra"
    ],
    "key": [
     "hvpg"

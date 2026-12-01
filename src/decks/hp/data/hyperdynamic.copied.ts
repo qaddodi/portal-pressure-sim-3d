@@ -45,7 +45,9 @@ export const DECK: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "hr",
-    "map"
+    "map",
+    "co",
+    "bv"
    ],
    "tick": "Healthy",
    "eq": [
@@ -346,6 +348,12 @@ export const DECK: CopiedDeck = {
      "map"
     ]
    },
+   "data": "tiles",
+   "tiles": [
+    "hvpg",
+    "co",
+    "map"
+   ],
    "kicker": "Summary",
    "site": "sin",
    "title": "The cardiac output rises and the arterial pressure falls as the HVPG rises",

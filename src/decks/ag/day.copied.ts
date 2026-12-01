@@ -110,7 +110,8 @@ export const DAY: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "pvFlow",
-    "lsm"
+    "lsm",
+    "pv"
    ],
    "key": [
     "pvFlow"

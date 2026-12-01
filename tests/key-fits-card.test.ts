@@ -10,7 +10,7 @@ import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
 import { keyAtStop } from '../src/scene/labels/deck-link.ts';
 import { keyModel, keyLeans, KEY_LENSES } from '../src/scene/labels/key.ts';
 import { SCREENS, dockOf, outside } from './key-dock-helpers.ts';
-import { coreBeats } from './core-walk.ts';
+import { coreBeats, CORE } from './core-walk.ts';
 import { barOf, credRow } from '../src/ui/layout/plan.ts';
 import { layoutOf } from '../src/ui/layout/rules2d.ts';
 import { PHONE_PILL_DRAWN } from '../src/scene/labels/key-dock.ts';
@@ -73,7 +73,7 @@ test('a key that gave up its name still names its swatches in words; a ramp neve
 
 // The twelve core talks (the ten-out-of-ten plan, move 4, rule 2: "nothing sits outside its card"). No known list here: every beat the figure wears a lens on, on every screen, in both looks, its key stands in the card (or, on a phone
 // on its side or a wide screen without a words card, where the pill is its place), whole on the screen and clear of the nav pill.
-test('the core twelve: every beat, every lens, every screen, both looks: the key stands in its card, on the screen, clear of the pill', async () => {
+test('every talk (the core twelve and the other thirty): every beat, every lens, every screen, both looks: the key stands in its card, on the screen, clear of the pill', async () => {
   const beats = await coreBeats(), outsideAt: string[] = [], badBox: string[] = [];
   let keys = 0;
   for (const b of beats) {
@@ -95,7 +95,10 @@ test('the core twelve: every beat, every lens, every screen, both looks: the key
       }
     }
   }
-  assert.ok(keys > 2500, `keys walked: ${keys}`);
-  assert.deepEqual(outsideAt.slice(0, 12), [], `${outsideAt.length} of ${keys} core keys stand outside their card`);
+  assert.ok(keys > 8000, `keys walked: ${keys}`);
+  // The core twelve stand in their card on every screen. The other thirty carry the same pinned exceptions as the ratchet above (the five-dot and three-dot keys on a phone, Direction on an iPhone SE), and nothing else.
+  const known = (r: string) => / (origin|firstpass|system) (dark|light) (iphone-se|iphone-15|iphone-max|ipad-mini): /.test(r) || / direction (dark|light) iphone-se: /.test(r);
+  assert.deepEqual(outsideAt.filter((r) => (CORE as readonly string[]).includes(r.split('#')[0]!)), [], 'a core key stands outside its card');
+  assert.deepEqual(outsideAt.filter((r) => !known(r)).slice(0, 12), [], `${outsideAt.length} of ${keys} keys stand outside their card, not all on the known list`);
   assert.deepEqual(badBox.slice(0, 12), [], `${badBox.length} core keys are off the screen, past their card or over the pill`);
 });

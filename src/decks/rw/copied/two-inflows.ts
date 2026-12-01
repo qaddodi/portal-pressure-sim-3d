@@ -364,6 +364,10 @@ export const TWO_INFLOWS: CopiedDeck = {
     },
     "ends": true
    },
+   "data": "tiles",
+   "tiles": [
+    "liver"
+   ],
    "kicker": "Summary",
    "site": "pre",
    "title": "Without the buffer, hepatic blood flow falls below half of normal",

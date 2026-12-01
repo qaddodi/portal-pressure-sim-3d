@@ -227,7 +227,8 @@ export const DECK: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "pv",
-    "ppg"
+    "ppg",
+    "pvVel"
    ],
    "key": [
     "ppg"
@@ -585,7 +586,8 @@ export const DECK: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "pv",
-    "ppg"
+    "ppg",
+    "pvVel"
    ],
    "key": [
     "pv"
@@ -659,6 +661,11 @@ export const DECK: CopiedDeck = {
     "oneScale": true,
     "ends": true
    },
+   "data": "tiles",
+   "tiles": [
+    "ppg",
+    "hvpg"
+   ],
    "kicker": "Summary",
    "site": "pre",
    "title": "PVT raises the PPG, not the HVPG",

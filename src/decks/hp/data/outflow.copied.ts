@@ -427,6 +427,11 @@ export const DECK: CopiedDeck = {
      }
     ]
    },
+   "data": "tiles",
+   "tiles": [
+    "lsm",
+    "hvpg"
+   ],
    "kicker": "Summary",
    "site": "post",
    "title": "Congestion raises liver stiffness while the HVPG stays normal",

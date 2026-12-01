@@ -119,7 +119,8 @@ export const SHUNTS: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "ppg",
-    "liver"
+    "liver",
+    "pvVel"
    ],
    "delta": "own",
    "kicker": "Spontaneous",
