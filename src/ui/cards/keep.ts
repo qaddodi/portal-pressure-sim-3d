@@ -5,6 +5,7 @@ import type { Deck, Slide } from '../../decks/schema.ts';
 import type { Stop } from '../deck/presenter-machine.ts';
 import { copiedSlideOf } from '../../scene/labels/deck-link.ts';
 import { hasToolChart, hasVisualChart } from '../../decks/charts.ts';
+import { SPLIT_PAGES } from '../../decks/overlay.ts';
 
 type F = Record<string, unknown> & { tool?: { kind?: string; range?: string; catheter?: unknown } | null };
 
@@ -29,10 +30,20 @@ export function dataPlan(s: F | null): string | null {
 /** The patient changes with this slide (it names a preset or its own parameters): 2D's `swap`. */
 const swaps = (s: F) => !!(s.preset || s.params);
 
-/** 2D keepData for a slide pair. */
-export function keepData(prev: F, next: F): boolean {
+// `next` is the next part of the slide that `prev` is a part of (a slide cut into several, decks/overlay.ts: `brto`, `brto-2`).
+// A slide's later parts stand on the same figure and keep the same instrument card; what the first part owns (a procedure
+// and its words) has played, and the later part continues it. Pure.
+export const isNextPart = (deckId: string, prevId: string, nextId: string): boolean => {
+  const base = nextId.replace(/-\d+$/, '');
+  return base !== nextId && SPLIT_PAGES[`${deckId}/${base}`] != null && (prevId === base || prevId.startsWith(`${base}-`));
+};
+
+// 2D keepData for a slide pair. `part`: next is the next part of prev's slide. The procedure prev owns does not stop the
+// card being kept: the later part has none of its own, and the card goes on with the graph it drew.
+export function keepData(prev: F, next: F, part = false): boolean {
   const from = dataPlan(prev), to = dataPlan(next);
-  if (!from || !to || from !== to || ownData(prev) || ownData(next)) return false;
+  const own = (s: F | null) => (part && s === prev ? ownData(s && { ...s, procedure: undefined }) : ownData(s));
+  if (!from || !to || from !== to || own(prev) || ownData(next)) return false;
   const swap = swaps(next);
   // (a time-lapse slide whose instrument rides a change of patient keeps the card too: the chart draws the days into it; Mohammad 28 Nov, Hyperdynamic 2 to 3)
   if (next.lapse && !eases(next.tool)) return false;
@@ -48,9 +59,9 @@ export interface DataAt { key: string; kind: 'ladder' | 'table'; from: number }
  *  and only the words change (the 2D app clears it; the 3D app is allowed to be better). */
 export function dataKeys(deck: Deck, stops: Stop[]): (DataAt | null)[] {
   const out: (DataAt | null)[] = [];
-  let prev: F | null = null, held: DataAt | null = null;
+  let prev: F | null = null, prevSlide: Slide | null = null, held: DataAt | null = null;
   stops.forEach((st, i) => {
-    if (st.kind !== 'slide') { out.push(null); prev = null; held = null; return; }
+    if (st.kind !== 'slide') { out.push(null); prev = null; prevSlide = null; held = null; return; }
     const f = fieldsOf(deck, st.slide), s = st.slide;
     const kind = s.ladder || s.tiles || hasToolChart(s) ? 'ladder' : s.table || hasVisualChart(s) ? 'table' : null;
     if (!kind) {
@@ -59,9 +70,9 @@ export function dataKeys(deck: Deck, stops: Stop[]): (DataAt | null)[] {
       if (held && !needs) { out.push(held); return; }
       out.push(null); prev = null; held = null; return;
     }
-    const kept = prev && held && keepData(prev, f) ? held : null;
+    const kept = prev && held && keepData(prev, f, !!prevSlide && isNextPart(deck.id, prevSlide.id, s.id)) ? held : null;
     const at: DataAt = kept ? { ...kept, from: i } : { key: kind === 'table' ? `table:${s.id}` : hasToolChart(s) ? `tool:${s.id}` : 'ladder', kind, from: i };
-    out.push(at); prev = f; held = at;
+    out.push(at); prev = f; prevSlide = s; held = at;
   });
   return out;
 }
