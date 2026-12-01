@@ -43,8 +43,10 @@
 .wg-vi[aria-selected="true"] { font-weight: 600; }
 
 /* A card part that could not draw (Fable recs 20 and 60, cards/CardBoundary.tsx CardFault): the card's own words and its head's own buttons, in the card's box, easing in. */
-.wg-fault { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: var(--hit, 36px); padding: 8px 0; animation: sh-fade-in var(--d-small) var(--ease-arrive) both; }
+.wg-fault { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; min-height: var(--hit, 36px); padding: 8px 0; animation: sh-fade-in var(--d-small) var(--ease-arrive) both; }
 .wg-back > .wg-fault { flex: 1; }
 .wg-fault-words { margin: 0; font: 500 var(--t-lab)/1.35 var(--ui); color: var(--text-2); }
-.wg-fault-acts { display: flex; gap: 16px; }
-.wg-fault-acts .wg-act { margin: 0 0 0 -6px; }
+.wg-fault-acts { display: flex; justify-content: center; gap: 16px; }
+.wg-fault-acts .wg-act { margin: 0; }
+/* (a card or a reading that could not draw says so in the middle of its own box, centred, as the cards' other empty words do: "No trial is close", "No TIPS"; owner, 1 Dec 5:52 PM) */
+.wg-tile-fault { display: grid; place-items: center; min-height: 100%; margin: 0; padding: 8px; text-align: center; }
