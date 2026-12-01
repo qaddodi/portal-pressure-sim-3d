@@ -5,7 +5,7 @@
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { talkOn, useTalkOn } from '../../state/deck.ts';
 import { lazyRetry } from '../../boot/lazy-retry.ts';
-import { bindGalleryRoom, bindOneSheet, gateCards, giveCardsBack, putCardsAway, useWidgets } from './store.ts';
+import { bindGalleryRoom, bindOneSheet, gateCards, gateGiveBack, giveCardsBack, putCardsAway, useWidgets } from './store.ts';
 import { sheetMode } from '../surface/mode.ts';
 import { isPanel } from '../surface/kinds.ts';
 import { dialogOpen } from '../surface/dialog-stack.ts';
@@ -13,6 +13,7 @@ import { useTests } from '../tests/store.ts';
 import { useTreat } from '../treat/store.ts';
 import { usePanelRoom } from '../surface/room.ts';
 import { useShell } from '../shell/store.ts';
+import { useSelection } from '../action/selection.ts';
 import { useEngine } from '../../engine/index.ts';
 import { CardBoundary } from '../cards/CardBoundary.tsx';
 
@@ -23,9 +24,13 @@ import { CardBoundary } from '../cards/CardBoundary.tsx';
 function bindNeighbours(): () => void {
   const offs = [
     useWidgets.subscribe((s, p) => { if (s.open && !p.open) { if (useTests.getState().open) useTests.getState().close(); if (useTreat.getState().open) useTreat.getState().setOpen(false); } }),
-    // (on a phone Cards comes back when Treat or Tests closes, if it was theirs that put it away: store.ts putCardsAway, rec 87)
-    useTests.subscribe((s, p) => { if (s.open && !p.open) putCardsAway(sheetMode); else if (!s.open && p.open && !useTreat.getState().open) giveCardsBack(sheetMode); }),
-    useTreat.subscribe((s, p) => { if (s.open && !p.open) putCardsAway(sheetMode); else if (!s.open && p.open && !useTests.getState().open) giveCardsBack(sheetMode); }),
+    // (rec 87, 1 Dec: on a phone Cards comes back when Tests, Treat or the vessel's or organ's card, whichever put it away, goes, once none stands: store.ts putCardsAway, giveCardsBack)
+    useTests.subscribe((s, p) => { if (s.open && !p.open) putCardsAway(sheetMode); else if (!s.open && p.open) giveCardsBack(sheetMode); }),
+    useTreat.subscribe((s, p) => { if (s.open && !p.open) putCardsAway(sheetMode); else if (!s.open && p.open) giveCardsBack(sheetMode); }),
+    useSelection.subscribe((s, p) => {
+      if (!!s.sel === !!p.sel) return;
+      if (s.sel) { if (sheetMode()) putCardsAway(sheetMode); } else giveCardsBack(sheetMode);
+    }),
     bindGalleryRoom(usePanelRoom),
   ];
   return () => offs.forEach((o) => o());
@@ -33,6 +38,10 @@ function bindNeighbours(): () => void {
 
 // (Cards cannot show during a talk or under the full-width timeline chart: opening it then does nothing, store.ts gateCards, Fable rec 50)
 gateCards(() => !talkOn() && useShell.getState().sheet !== 'timeline');
+gateGiveBack(() => {
+  const sh = useShell.getState();
+  return !!sh.sheet || sh.panels.history || sh.panels.compare || sh.panels.why || useTests.getState().open || useTreat.getState().open || !!useSelection.getState().sel;
+});
 
 const load = () => import('./WidgetsUi.tsx');
 const WidgetsUi = lazyRetry(() => load().then((m) => ({ default: m.WidgetsUi })));

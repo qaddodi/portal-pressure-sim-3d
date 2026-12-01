@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { bindOneSheet, useWidgets, type SheetSlot } from '../src/ui/widgets/store.ts';
+import { bindOneSheet, gateGiveBack, giveCardsBack, putCardsAway, useWidgets, type SheetSlot } from '../src/ui/widgets/store.ts';
 
 const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const css = src('src/ui/widgets/widgets.css').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -106,8 +106,34 @@ test('rec 87: the sheet that put Cards away gives it back when it closes, and on
 
 test('rec 87: Treat and Tests give Cards back by the same two calls; rec 77: the phone\'s head is one line', () => {
   const layer = src('src/ui/widgets/WidgetsLayer.tsx');
-  assert.match(layer, /useTreat\.subscribe\(\(s, p\) => \{ if \(s\.open && !p\.open\) putCardsAway\(sheetMode\); else if \(!s\.open && p\.open && !useTests\.getState\(\)\.open\) giveCardsBack\(sheetMode\); \}\)/);
+  assert.match(layer, /useTreat\.subscribe\(\(s, p\) => \{ if \(s\.open && !p\.open\) putCardsAway\(sheetMode\); else if \(!s\.open && p\.open\) giveCardsBack\(sheetMode\); \}\)/);
+  assert.match(layer, /useSelection\.subscribe\(\(s, p\) => \{\n\s+if \(!!s\.sel === !!p\.sel\) return;\n\s+if \(s\.sel\) \{ if \(sheetMode\(\)\) putCardsAway\(sheetMode\); \} else giveCardsBack\(sheetMode\);/, 'the vessel card');
   const ui = src('src/ui/widgets/WidgetsUi.tsx');
   assert.ok(!ui.includes('wg-kick'), 'no group line over the phone card\'s name');
   assert.match(ui, /<div className="wg-head one"><h3 className="wg-name">\{nameOf\(id\)\}<\/h3><span className="wg-count" aria-live="polite">\{count\}<\/span>\{flip\}\{action\}<\/div>/);
+});
+
+test('rec 87: the vessel\'s card (a selection) puts Cards away and gives it back, but not while another sheet or card still stands', () => {
+  let up = false;
+  gateGiveBack(() => up);
+  try {
+    useWidgets.setState({ open: true });
+    putCardsAway(() => true);
+    assert.equal(useWidgets.getState().open, false);
+    up = true;
+    giveCardsBack(() => true);
+    assert.equal(useWidgets.getState().open, false, 'Treat or a menu still stands: Cards waits');
+    up = false;
+    giveCardsBack(() => true);
+    assert.equal(useWidgets.getState().open, true, 'the last one went: Cards rises');
+    giveCardsBack(() => true);
+    useWidgets.getState().close();
+    giveCardsBack(() => true);
+    assert.equal(useWidgets.getState().open, false, 'only once per putting away');
+    // a wide screen: it was never put away by a sheet
+    useWidgets.setState({ open: true });
+    putCardsAway(() => false);
+    giveCardsBack(() => false);
+    assert.equal(useWidgets.getState().open, false, 'no sheets on a wide screen: nothing is brought back');
+  } finally { gateGiveBack(() => false); useWidgets.setState({ open: false }); }
 });
