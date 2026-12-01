@@ -15,7 +15,7 @@ import { ASKED } from '../../decks/say/asked.ts';
 
 interface Link {
   open(): boolean; end(): void; close(): void;
-  publish(deck: { id: string; title: string }, slides: unknown[], i: number, beat?: number, beats?: number, sayFor?: (i: number) => (t: string) => string): void;
+  publish(deck: { id: string; title: string; minutes?: number }, slides: unknown[], i: number, beat?: number, beats?: number, sayFor?: (i: number) => (t: string) => string): void;
 }
 type Cmd = { c: 'next' | 'prev' | 'go'; i?: number } | { c: 'key'; k: string; code: string; shift: boolean };
 const createPresenterLink = create2d as unknown as (o: { onCmd(c: Cmd): void; onBlocked(): void }) => Link;
@@ -70,7 +70,7 @@ function publish(): void {
   if (!sayOf && !sayLoading) { sayLoading = true; void import('../../decks/say/index.ts').then((m) => { sayOf = m.sayOf; publish(); }, () => { sayLoading = false; }); }
   const views = viewsOf(deck, sayOf ?? undefined, (t, at) => plainText(t, fps[at] ?? null, fpAt));
   const beats = stops[pos.stop]?.kind === 'slide' ? (stops[pos.stop] as { beats: number }).beats : 1;
-  link.publish({ id: deck.id, title: deck.title }, views, pos.stop, pos.beat, beats, (i: number) => say(fps[i - 1] ?? null));
+  link.publish({ id: deck.id, title: deck.title, minutes: deck.minutes }, views, pos.stop, pos.beat, beats, (i: number) => say(fps[i - 1] ?? null));
 }
 
 function ensure(): Link {
