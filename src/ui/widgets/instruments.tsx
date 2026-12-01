@@ -16,7 +16,9 @@ import { newWave } from '../tests/copied/hvpg-clock.copied.js';
 import { CriteriaCard, type CriteriaTool } from '../charts/criteria/CriteriaCard.tsx';
 import { STIFFNESS } from '../../decks/rw/copied/stiffness.ts';
 import type { Fp } from './live.ts';
-import { useWidgets } from './store.ts';
+import { DEFAULT_TUNE, useWidgets } from './store.ts';
+import { hvpgSource } from '../tests/ir/sources.ts';
+import { R, busy, hvpgRunning, startHvpg, useRun } from '../tests/ir/run.ts';
 import { widgetPlot } from '../layout/card-size.ts';
 
 const DopplerPane = lazyRetry(() => LOADERS.doppler().then((m) => ({ default: m.DopplerPane })));
@@ -31,22 +33,28 @@ export function InstrumentPicture({ id, square }: { id: InstrumentId; square: nu
   // (the panes read the model's record, fed for the page once anything wants it)
   useEffect(() => { startFeed(); }, []);
   const tune = useWidgets((s) => s.tune.doppler), setTune = useWidgets((s) => s.setTune);
+  // (the back's own choices, docs/approved/card-controls.md A1: the organ and the view are the card's, not the Tests card's)
+  const organ = useWidgets((s) => s.tune.fibroscan?.organ) ?? DEFAULT_TUNE.fibroscan.organ, view = useWidgets((s) => s.tune.endoscopy?.view) ?? DEFAULT_TUNE.endoscopy.view;
   const plot = widgetPlot(square), p = { narrow: true, plot, square: plot };   // (the one picture size rule, layout/card-size.ts)
   let pane: ReactNode;
   switch (id) {
     // (the slide's beat card, live: owner's pick B2, 1 Dec 2026; no pinned moment on it)
     case 'overtime': pane = <BeatCard fp={null} />; break;
     case 'doppler': pane = <LazyBoundary height={plot}><DopplerPane {...p} tune={tune} onTune={(t) => setTune('doppler', t)} /></LazyBoundary>; break;
-    case 'fibroscan': pane = <LazyBoundary height={plot}><FibroPane {...p} /></LazyBoundary>; break;
-    case 'endoscopy': pane = <LazyBoundary height={plot}><EndoPane {...p} /></LazyBoundary>; break;
+    case 'fibroscan': pane = <LazyBoundary height={plot}><FibroPane {...p} organ={organ} /></LazyBoundary>; break;
+    // (the slide card's whole round picture, live, with Band at the end of its foot line: A1)
+    case 'endoscopy': pane = <LazyBoundary height={plot}><EndoPane {...p} card view={view} /></LazyBoundary>; break;
     // (the slide's trial card for the trial closest to the patient on screen: owner's pick T1, 1 Dec 2026)
     case 'trials': pane = <LazyBoundary><ClosestTrial /></LazyBoundary>; break;
   }
   return <div className="dock-pane-host" data-instrument={id}>{pane}</div>;
 }
 
-/** The HVPG catheter's tracing, finished: the free pressure, the balloon up and the wedge, the gradient, at the patient's own levels. It is not a measurement: nothing travels on the figure. */
+/** The HVPG catheter's tracing: finished at the patient's own free and wedged pressures until you press Measure, which runs the catheter on the figure and draws the tracing as it is
+ *  taken (the IR measurement the Tests card runs, tests/ir/run.ts: one run, one tracing); its result stays until the patient changes. Measure stands at the end of the card's foot
+ *  line (docs/approved/card-controls.md, A1). */
 export function HvpgPicture({ fp }: { fp: Fp }): ReactNode {
+  useRun((s) => s.n);
   const lv = levelsOf(fp);
   const key = lv ? `${lv.fhvp.toFixed(1)}|${lv.whvp.toFixed(1)}` : '';
   const src = useMemo<MonSource>(() => {
@@ -55,7 +63,24 @@ export function HvpgPicture({ fp }: { fp: Fp }): ReactNode {
     return { id: 'widget-hvpg', label: () => `HVPG catheter tracing${said}`, active: () => false, frame: (w, h) => hvpgFrame(k, st, w, h, `HVPG catheter tracing${said}`) };
   }, [key]);  // eslint-disable-line react-hooks/exhaustive-deps
   if (!lv) return null;
-  return <div className="pz-mon pz-hvpg dock-pane-host" data-instrument="hvpg"><Monitor src={src} h={170} deps={[key]} className="chart-box hvpg-box" /></div>;
+  // (a run that has started, or its result: the measurement's own tracing; otherwise the finished one)
+  const measuring = R.t0 != null || !!R.result, running = hvpgRunning(), off = busy();
+  return (
+    <>
+      <div className="pz-mon pz-hvpg dock-pane-host" data-instrument="hvpg">
+        {measuring
+          ? <Monitor key="run" src={hvpgSource} h={170} deps={[R.result, R.blocked]} className="chart-box hvpg-box" />
+          : <Monitor key="still" src={src} h={170} deps={[key]} className="chart-box hvpg-box" />}
+      </div>
+      <div className="wg-actline">
+        <span className="wg-actw">Catheter from the neck to the right hepatic vein.</span>
+        {/* (the button keeps the width of its longest word, so the line never moves: a card never changes size) */}
+        <button type="button" className="btn primary sm wg-actb" disabled={off} onClick={startHvpg}>
+          <span>{running ? 'Measuring' : R.result ? 'Measure again' : 'Measure'}</span><span aria-hidden="true">Measure again</span>
+        </button>
+      </div>
+    </>
+  );
 }
 
 // the Stiffness talk's "rules" slide: Baveno VIII 1.15, 1.16, 1.19 as the zones of LSM and platelets

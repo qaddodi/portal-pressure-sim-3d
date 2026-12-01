@@ -8,8 +8,8 @@ import { DEFAULT_TUNE, useWidgets } from '../src/ui/widgets/store.ts';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('only a card with a choice of its own has a back: today the Doppler card', () => {
-  assert.deepEqual([...HAS_BACK], ['doppler']);
+test('only a card with a choice of its own has a back: Doppler, FibroScan, Endoscopy and the ascites card (card-controls.md A1)', () => {
+  assert.deepEqual([...HAS_BACK], ['doppler', 'fibroscan', 'endoscopy', 'abdomen']);
   for (const id of CARD_IDS) assert.equal(hasBack(id), HAS_BACK.includes(id));
 });
 

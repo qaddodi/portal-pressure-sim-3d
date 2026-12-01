@@ -48,7 +48,11 @@ function Stepper({ label, less, more, unit, value, min, max, step, dp, onSet, cl
   );
 }
 
-export function AbdomenPane({ square }: { square?: number }) {
+export function AbdomenPane({ square, part = 'all' }: {
+  square?: number;
+  /** a widget card's face (no serum albumin or diuretics rows) or its back (only those rows); unset: the whole pane */
+  part?: 'all' | 'face' | 'back';
+}) {
   const json = useEngine((s) => { void s.frames; return JSON.stringify(viewNow()); });
   const v = useMemo(() => (json ? JSON.parse(json) as AbView : null), [json]);
   const [L, setL] = useState(5);
@@ -96,6 +100,22 @@ export function AbdomenPane({ square }: { square?: number }) {
 
   if (!v) return <p className="ctl-sub">The model is not running yet.</p>;
   const fluid = v.fluid;
+  const ctl = (
+    <div className="ab-ctl">
+      <div className="ab-row">
+        <I n="drop" />
+        <span className="ab-txt"><b>{WORDS.serumAlbumin}</b></span>
+        <span className="ab-end">{v.serum != null && <Stepper label={WORDS.serumAlbumin} less={`${WORDS.serumAlbumin}: less`} more={`${WORDS.serumAlbumin}: more`} unit="g/dL" value={v.serum} min={1.5} max={5} step={0.1} dp={1} cls="ab-sa" onSet={(x) => updateParams((p) => { p.albumin = x; return p; }, { label: WORDS.serumAlbumin })} />}</span>
+      </div>
+      <button type="button" className="ab-row ab-tg" role="switch" aria-checked={v.diuretics} title={WORDS.diureticsTip} onClick={() => updateParams((p) => { p.diuretics = !p.diuretics; return p; }, { label: WORDS.diuretics })}>
+        <I n="pill" />
+        <span className="ab-txt"><b>{WORDS.diuretics}</b><small>{WORDS.diureticsSub}</small></span>
+        <span className="switch-vis" aria-hidden="true"><i /></span>
+      </button>
+    </div>
+  );
+  // (a widget card's back: the two rows alone, in the pane's own class so the stylesheet dresses them as it does in the pane)
+  if (part === 'back') return <div className={`ab ${host.view}`} data-pane="abdomen" data-part="back">{ctl}</div>;
   // (A slide's card has no 2D wrapper yet, so its belly keeps the size it is handed; in the Tests card the 2D stylesheet sizes it.)
   // 2D's own markup (instruments.js createAbdomen), laid out and dressed by the 2D stylesheet (.instrument-view.ab: the belly between the dial and the drain, the tap's tiles, then the two rows; two
   // columns on a wide sheet). The belly is 2D's element: the fluid rises by sliding up inside it (translate, whole percents), the litres, the grade and the daily balance written in it.
@@ -144,18 +164,7 @@ export function AbdomenPane({ square }: { square?: number }) {
             <div className="ab-why">{v.why}</div>
           </div>
         </div>
-        <div className="ab-ctl">
-          <div className="ab-row">
-            <I n="drop" />
-            <span className="ab-txt"><b>{WORDS.serumAlbumin}</b></span>
-            <span className="ab-end">{v.serum != null && <Stepper label={WORDS.serumAlbumin} less={`${WORDS.serumAlbumin}: less`} more={`${WORDS.serumAlbumin}: more`} unit="g/dL" value={v.serum} min={1.5} max={5} step={0.1} dp={1} cls="ab-sa" onSet={(x) => updateParams((p) => { p.albumin = x; return p; }, { label: WORDS.serumAlbumin })} />}</span>
-          </div>
-          <button type="button" className="ab-row ab-tg" role="switch" aria-checked={v.diuretics} title={WORDS.diureticsTip} onClick={() => updateParams((p) => { p.diuretics = !p.diuretics; return p; }, { label: WORDS.diuretics })}>
-            <I n="pill" />
-            <span className="ab-txt"><b>{WORDS.diuretics}</b><small>{WORDS.diureticsSub}</small></span>
-            <span className="switch-vis" aria-hidden="true"><i /></span>
-          </button>
-        </div>
+        {part === 'all' ? ctl : null}
       </div>
     </div>
   );

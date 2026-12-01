@@ -124,7 +124,11 @@ interface Drag { id: CardId; x: number; y: number; dx: number; dy: number; at: n
 function MacWidgets({ away }: { away: boolean }) {
   const vp = useUi((s) => s.vp), device = useUi((s) => s.device);
   const open = useWidgets((s) => s.open) && !away, pinned = useWidgets((s) => s.pinned), group = useWidgets((s) => s.group);
-  const { pin, unpin, pickGroup, close, toggle } = useWidgets.getState();
+  const { pin, unpin, pickGroup, close, toggle, setWorked, setInUse } = useWidgets.getState();
+  // the card in use (2.1): the gallery card last worked while the gallery is up; a pinned card never is
+  const worked = useWidgets((s) => s.worked);
+  useEffect(() => { setInUse(open ? worked : null); }, [open, worked, setInUse]);
+  useEffect(() => () => setInUse(null), [setInUse]);
   const col = columnRect(vp, device), gal = galleryRect(vp, device);
   const shown = usePresentList(pinned, D_SURFACE + LEAVE_SLACK_MS);
   const panel = usePresence(open, D_SURFACE + LEAVE_SLACK_MS);
@@ -182,7 +186,11 @@ function MacWidgets({ away }: { away: boolean }) {
           <div className="wg-gh"><h2 className="wg-gt">Add a card</h2><button type="button" className="wg-done" onClick={close}>Done</button></div>
           {pinned.length >= MAX_PINNED ? <p className="wg-full">Two pinned, the most there can be. Pin swaps the lower one; drop a card onto either to swap it.</p> : null}
           {groupTabs(group, pickGroup)}
-          <div className="wg-list">
+          {/* (a press anywhere on a gallery card makes it the card in use: its device, if it has one, stands on the figure; docs/approved/card-controls.md 2.1) */}
+          <div className="wg-list" onPointerDownCapture={(e) => {
+            const c = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-card]') : null;
+            if (c) setWorked(c.dataset.card as CardId);
+          }}>
             {cardsOf(group).map((id) => (
               <WidgetCard key={id} id={id} square={square} act={pinned.includes(id) ? 'Pinned' : 'Pin'} onAct={() => pin(id)}
                 onPointerDown={pinned.includes(id) ? undefined : startDrag(id)} cls="in-gallery" />
@@ -201,7 +209,10 @@ function MacWidgets({ away }: { away: boolean }) {
 function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
   const vp = useUi((s) => s.vp);
   const open = useWidgets((s) => s.open) && !away, card = useWidgets((s) => s.card), dir = useWidgets((s) => s.dir), group = useWidgets((s) => s.group);
-  const { step, pickGroup, close } = useWidgets.getState();
+  const { step, pickGroup, close, setInUse } = useWidgets.getState();
+  // the card in use (2.1): the card the sheet shows, while it is up
+  useEffect(() => { setInUse(open ? card : null); }, [open, card, setInUse]);
+  useEffect(() => () => setInUse(null), [setInUse]);
   const p = footPlace(vp, thumb);
   const sheet = usePresence(open, D_SURFACE + LEAVE_SLACK_MS);
   const cards = usePresentList([card], D_SURFACE + LEAVE_SLACK_MS);

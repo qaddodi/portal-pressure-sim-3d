@@ -10,8 +10,8 @@ export const MAX_PINNED = 2;
 
 const KEY = `${STORAGE_PREFIX}widgets.v1`;
 /** The settings a card's back keeps (docs/approved/card-edit.md), one set per card, on this device. */
-export interface Tunes { doppler?: DopTune }
-export const DEFAULT_TUNE: { doppler: DopTune } = { doppler: { mode: 'spectrum', invert: false, sweep: 3 } };
+export interface Tunes { doppler?: DopTune; fibroscan?: { organ: 'liver' | 'spleen' }; endoscopy?: { view: 'scope' | 'wall' } }
+export const DEFAULT_TUNE: Required<Tunes> = { doppler: { mode: 'spectrum', invert: false, sweep: 3 }, fibroscan: { organ: 'liver' }, endoscopy: { view: 'scope' } };
 interface Saved { pinned?: string[]; tune?: Tunes }
 function load(): Saved { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}') as Saved; return o && typeof o === 'object' ? o : {}; } catch { return {}; } }
 function save(s: Saved) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* kept for this visit */ } }
@@ -50,6 +50,12 @@ interface WidgetStore {
   dir: 1 | -1;
   pinned: CardId[];
   tune: Tunes;
+  /** the gallery card last worked on a Mac (a press anywhere on it); a pinned card is never it (docs/approved/card-controls.md, 2.1) */
+  worked: CardId | null;
+  /** the card in use: the only card whose device stands on the figure (WidgetsUi publishes it: a Mac's worked gallery card, a phone's sheet card; null when shut) */
+  inUse: CardId | null;
+  setWorked(id: CardId | null): void;
+  setInUse(id: CardId | null): void;
   setTune<K extends keyof Tunes>(id: K, t: NonNullable<Tunes[K]>): void;
   toggle(): void;
   close(): void;
@@ -66,11 +72,15 @@ export const useWidgets = create<WidgetStore>((set, get) => ({
   dir: 1,
   pinned: known(load().pinned),
   tune: load().tune ?? {},
+  worked: null,
+  inUse: null,
+  setWorked: (id) => { if (get().worked !== id) set({ worked: id }); },
+  setInUse: (id) => { if (get().inUse !== id) set({ inUse: id }); },
   setTune: (id, t) => { const tune = { ...get().tune, [id]: t }; save({ pinned: get().pinned, tune }); set({ tune }); },
-  toggle: () => set({ open: !get().open }),
-  close: () => set({ open: false }),
+  toggle: () => set({ open: !get().open, worked: null }),
+  close: () => set({ open: false, worked: null }),
   pickGroup: (g) => { const s = get(); if (g === s.group) return; const first = cardsOf(g)[0]!; set({ group: g, card: first, dir: GROUPS.indexOf(g) > GROUPS.indexOf(s.group) ? 1 : -1 }); },
   step: (dir) => { const next = stepCard(get().card, dir); set({ card: next, group: groupOf(next), dir }); },
-  pin: (id, at) => { const pinned = pinInto(get().pinned, id, at); save({ pinned, tune: get().tune }); set({ pinned }); },
+  pin: (id, at) => { const pinned = pinInto(get().pinned, id, at); save({ pinned, tune: get().tune }); set({ pinned, worked: get().worked === id ? null : get().worked }); },
   unpin: (id) => { const pinned = get().pinned.filter((x) => x !== id); save({ pinned, tune: get().tune }); set({ pinned }); },
 }));
