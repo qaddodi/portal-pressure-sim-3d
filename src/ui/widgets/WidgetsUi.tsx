@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { useUi } from '../ui-store.ts';
 import { Tabs } from '../surface/Tabs.tsx';
 import { GrabBar } from '../surface/parts.tsx';
+import { SheetClip } from '../shell/SheetClip.tsx';
 import { useOutsidePress } from '../surface/outside.ts';
 import { slideVars } from '../layout/slide-scale.ts';
 import { CARD_MIN_H, pictureSize } from '../layout/card-size.ts';
@@ -341,7 +342,8 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
   useEffect(() => { setInUse(open && !readings ? card : null); }, [open, card, readings, setInUse]);
   useEffect(() => () => setInUse(null), [setInUse]);
   const p = footPlace(vp, thumb), sp = sidePlace(vp);
-  const sheet = usePresence(open, D_SURFACE + LEAVE_SLACK_MS);
+  // (upright it is one of the phone's sheets: it stays for a menu sheet's leave, surface/motion.ts, the one time every menu leaves by; on its side, the side card's own)
+  const sheet = usePresence(open, side ? D_SURFACE + LEAVE_SLACK_MS : leaveMs('menu', 'sheet'));
   const box = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null);
   // (a press on the figure closes it, as it does every phone sheet; a press on the Cards tab is the tab's own: it toggles)
   useOutsidePress(open, [box], close, '[data-tab="cards"]');
@@ -475,7 +477,11 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
     </section>
   ) : null;
   // (on its side: the left column's room, the card centred in it top to bottom, as the talk's one column centres its card)
-  return side ? <div className="wg-side" style={{ left: sp.x, top: sp.y, width: sp.w, height: sp.h }}>{section}</div> : <>{section}</>;
+  // Upright it is a phone sheet as every menu is (owner, 1 Dec: "the menus are unified so they should act the same including the cards"): it stands in the sheets' one clip, so rising,
+  // leaving or pulled down it tucks behind the dock and the timeline and is never drawn under them (shell/SheetClip.tsx), over the menus' clear scrim, so a press on the figure
+  // shuts it and does nothing else, as it does for a menu (surface/Menu.tsx); its rise and leave are the menus' own (widgets.css, menu-motion.css mn-sheet-in and mn-sheet-out).
+  if (side) return <div className="wg-side" style={{ left: sp.x, top: sp.y, width: sp.w, height: sp.h }}>{section}</div>;
+  return section ? <SheetClip id="cards"><div className={`um-scrim wg-scrim${sheet.leaving ? ' out' : ''}`} onPointerDown={close} />{section}</SheetClip> : null;
 }
 
 /** The widget cards' screen part (read in once the gallery is first opened or a card is pinned: WidgetsLayer.tsx). `away`: a talk is on. */
