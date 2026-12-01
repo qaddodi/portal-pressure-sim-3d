@@ -1,0 +1,68 @@
+// The widget cards' own state (docs/approved/widget-cards.md): whether the gallery is up, which group it shows, the card the phone browses, and the cards pinned on a Mac's left
+// column (at most two, kept on this device, one set for every patient). Pure rules (pinInto, stepCard) are exported so node judges them; nothing here is per-frame.
+import { create } from 'zustand';
+import { STORAGE_PREFIX } from '../../state/settings.ts';
+import { CARD_IDS, GROUPS, cardsOf, groupOf, type CardId, type Group } from './catalogue-list.ts';
+
+/** The most cards the left column holds (owner, 1 Dec: "can't have more than 2 pinned cards"). */
+export const MAX_PINNED = 2;
+
+const KEY = `${STORAGE_PREFIX}widgets.v1`;
+interface Saved { pinned?: string[] }
+function load(): Saved { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}') as Saved; return o && typeof o === 'object' ? o : {}; } catch { return {}; } }
+function save(s: Saved) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* kept for this visit */ } }
+const known = (ids: readonly unknown[] | undefined): CardId[] => (ids ?? []).filter((x): x is CardId => typeof x === 'string' && (CARD_IDS as readonly string[]).includes(x)).slice(0, MAX_PINNED);
+
+/** Pin `id` into `pinned`: at `at` (0 top, 1 under it) when given, else at the foot. A card already pinned moves; with the column full the card at `at` (or the lower one) is swapped out. */
+export function pinInto(pinned: readonly CardId[], id: CardId, at?: number): CardId[] {
+  const rest = pinned.filter((x) => x !== id);
+  if (rest.length < MAX_PINNED) {
+    const i = at == null ? rest.length : Math.max(0, Math.min(rest.length, at));
+    return [...rest.slice(0, i), id, ...rest.slice(i)];
+  }
+  const i = at == null ? MAX_PINNED - 1 : Math.max(0, Math.min(MAX_PINNED - 1, at));
+  const out = rest.slice(0, MAX_PINNED);
+  out[i] = id;
+  return out;
+}
+
+/** One step through every card, group after group (the phone's swipe and arrows): it carries on into the next group, and wraps at the ends. */
+export function stepCard(id: CardId, dir: 1 | -1): CardId {
+  const i = CARD_IDS.indexOf(id), n = CARD_IDS.length;
+  return CARD_IDS[(i + dir + n) % n]!;
+}
+/** "3 of 9": the card's place in its own group. */
+export function placeInGroup(id: CardId): { at: number; of: number } {
+  const g = cardsOf(groupOf(id));
+  return { at: g.indexOf(id) + 1, of: g.length };
+}
+
+interface WidgetStore {
+  /** the gallery (Mac) or the foot card (phone) is up */
+  open: boolean;
+  group: Group;
+  /** the card the phone shows, and the way it came (1: from the right, the next one; -1: from the left) */
+  card: CardId;
+  dir: 1 | -1;
+  pinned: CardId[];
+  toggle(): void;
+  close(): void;
+  pickGroup(g: Group): void;
+  step(dir: 1 | -1): void;
+  pin(id: CardId, at?: number): void;
+  unpin(id: CardId): void;
+}
+
+export const useWidgets = create<WidgetStore>((set, get) => ({
+  open: false,
+  group: GROUPS[0],
+  card: CARD_IDS[0]!,
+  dir: 1,
+  pinned: known(load().pinned),
+  toggle: () => set({ open: !get().open }),
+  close: () => set({ open: false }),
+  pickGroup: (g) => { const s = get(); if (g === s.group) return; const first = cardsOf(g)[0]!; set({ group: g, card: first, dir: GROUPS.indexOf(g) > GROUPS.indexOf(s.group) ? 1 : -1 }); },
+  step: (dir) => { const next = stepCard(get().card, dir); set({ card: next, group: groupOf(next), dir }); },
+  pin: (id, at) => { const pinned = pinInto(get().pinned, id, at); save({ pinned }); set({ pinned }); },
+  unpin: (id) => { const pinned = get().pinned.filter((x) => x !== id); save({ pinned }); set({ pinned }); },
+}));

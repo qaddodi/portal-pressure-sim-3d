@@ -8,9 +8,23 @@ import { useTests } from '../tests/store.ts';
 import { useTreat } from '../treat/store.ts';
 import { RecordStop } from '../capture/RecordIndicator.tsx';
 import { Fragment } from 'react';
+import { useWidgets } from '../widgets/store.ts';
 
 const ICON: Record<string, string> = { treat: 'pill', tests: 'gauge', search: 'search', layers: 'layers', settings: 'gear' };
 const FEATURE: Record<string, FeatureId> = { treat: 'treat', tests: 'tests' };
+
+/** Cards: one card at the foot to browse (docs/approved/widget-cards.md, P1); a second tap shuts it. It shuts what else stands over the foot first. */
+function CardsTab() {
+  const open = useWidgets((s) => s.open);
+  return (
+    <button type="button" className="nb-tab" data-tab="cards" aria-pressed={open} onClick={() => {
+      if (!open) useShell.getState().close();
+      useWidgets.getState().toggle();
+    }}>
+      <I n="chart" /><span className="nb-l">Cards</span>
+    </button>
+  );
+}
 
 export function ThumbBar() {
   const sheet = useShell((s) => s.sheet);
@@ -23,6 +37,7 @@ export function ThumbBar() {
         const sheetId = t.id === 'search' ? 'search' : t.id === 'settings' ? 'settings' : t.id === 'layers' ? 'layers' : null;
         return (
           <Fragment key={t.id}>
+          {t.id === 'search' ? <CardsTab /> : null}
           {t.id === 'settings' ? <RecordStop tab /> : null}
           <button type="button" className="nb-tab" data-tab={t.id} data-opens={sheetId ?? undefined} aria-expanded={sheetId ? sheet === sheetId : undefined} aria-haspopup={sheetId ? 'dialog' : undefined} aria-pressed={t.id === 'tests' ? testsOpen : t.id === 'treat' ? treatOpen : undefined}
             onClick={() => {

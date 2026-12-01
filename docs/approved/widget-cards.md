@@ -1,0 +1,22 @@
+# Widget cards (a gallery of instrument cards, two pinned on a Mac)
+
+Approved 1 Dec 2026, 12:22 PM: **"let's build M3/P1"**. Mocks: `/mnt/project-files/mocks/2026-12-01-widget-cards/round-2/M3-mac.png` and `P1-iphone.png` (copies here: `widget-cards-M3.jpg`, `widget-cards-P1.jpg`); round 1 and README beside them.
+
+Owner's words:
+- 11:50 AM: "mock it up like a widget menu and we see all the available cards and then pick one (or drag it) and we're able to place it on the left side of the figure and obviously it stays there (and doesn't change the view pan or zoom."
+- 12:06 PM: "no need to pin on iphone perhaps, just browse not full screen but like it's a gallery with tabs and swipe to the right to go from card to card? I like W2 kinda it seems good, but also can't have more than 2 pinned cards perhaps also tabbed."
+
+Traits, Mac (M3, built on W2 "Edit the column"):
+- Cards in the top bar opens the gallery in the right-hand column (420 px, the panels' standard width): "Add a card", Done, the four group names (Pressure, Look inside, Decide, Course) in the app's one raised control, and the chosen group's cards in one column you scroll, each live for the patient on screen, each with Pin in its head.
+- Pin, or drag a card across the figure into the left column. At most **two** pinned, stacked in the left column (340 px cards). With two pinned, Pin swaps the lower one and a drop onto a pinned card swaps that one.
+- While the gallery is open the pinned cards are in edit: Remove in each head. With it shut, Edit under the column opens the gallery.
+- Pinning, removing and the gallery never pan or zoom the figure: neither the column nor the gallery takes the figure's room (src/ui/widgets/place.ts, `tests/widget-cards.test.ts`).
+- The column scrolls as one when the two cards are taller than the room, its foot fading out; a card never scrolls inside.
+
+Traits, iPhone and upright iPad (P1): browse only, no pinning.
+- The Cards tab opens one card at the foot, over the dock, not a full-screen sheet. Under it the four groups in the raised control and "3 of 9" with arrows; the tabs and count stay put, each card stands on them at its own size; the figure above does not move.
+- Swipe sideways (or the arrows) to go card to card; it carries on into the next group and the tab follows. Tap a group to jump. A second tap on Cards, Esc or Done closes it.
+
+Built-in choices (small, told in the push report): the pinned set is kept on this device and is one set for every patient (each card reads the patient on screen); the pinned cards ease out during a talk and while a left-column card (the liver or vessel card, a case's stop card) is up, and come back after.
+
+Rejected: W1 gallery drawer, W3 names list (round 1); M1 one-card-at-a-time gallery, M2 two cards tabbed in one place, P2 strip with the next card in view, P3 stack (round 2). Dropped before he saw them: tile grids, dashed drop slots, a + badge.

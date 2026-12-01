@@ -36,6 +36,7 @@ import { useActionRoom } from '../action/action-room.ts';
 import { probeShift } from '../tests/place.ts';
 import { useProbes } from '../../scene/devices/probes/state.ts';
 import { TestsLayer } from '../tests/TestsLayer.tsx';
+import { WidgetsLayer } from '../widgets/WidgetsLayer.tsx';
 import { useTestsAppClasses } from '../tests/dock/app-classes.ts';
 import { CompareBanner } from '../compare/CompareUi.tsx';
 import { startCompare } from '../compare/bind.ts';
@@ -200,6 +201,8 @@ export function Shell() {
           </main>
           {/* the Tests dock is a child of .app, as in 2D: the lifted stylesheets reach it through `.app.dock-open` (shell/InApp.tsx) */}
           <TestsLayer away={mode === 'deck'} />
+          {/* the widget cards: the gallery and the two pinned cards (Mac), one card at the foot (phone); they take none of the figure's room (widgets/place.ts) */}
+          <WidgetsLayer thumb={thumb} />
         </div>
         <CompareBanner />
         <SheetsSlot />
