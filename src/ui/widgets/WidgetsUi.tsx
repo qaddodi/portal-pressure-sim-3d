@@ -9,7 +9,7 @@ import { usePanelRoom } from '../surface/room.ts';
 import { Tabs } from '../surface/Tabs.tsx';
 import { GrabBar } from '../surface/parts.tsx';
 import { useOutsidePress } from '../surface/outside.ts';
-import { slideClasses, slideVars } from '../layout/slide-scale.ts';
+import { slideVars } from '../layout/slide-scale.ts';
 import { useBox } from '../bigtime/use-box.ts';
 import { I } from '../shell/icons.tsx';
 import { D_SURFACE, LEAVE_SLACK_MS } from '../motion.ts';
@@ -17,7 +17,7 @@ import { usePresence, usePresentList } from '../surface/presence.ts';
 import { GROUPS, SLIDE_KIND, cardsOf, groupOf, nameOf, type CardId, type Group } from './catalogue-list.ts';
 import { CardPicture } from './catalogue.tsx';
 import { MAX_PINNED, placeInGroup, useWidgets } from './store.ts';
-import { columnRect, footPlace, galleryRect, pinsHere } from './place.ts';
+import { PIC_CLASSES, columnRect, footPlace, galleryRect, pinsHere } from './place.ts';
 import { readBox } from '../layout-snap.ts';
 import './widgets.css';
 
@@ -29,27 +29,26 @@ interface CardProps {
   onPointerDown?(e: RPointerEvent<HTMLElement>): void;
   /** the card's box, for whoever measures it (the phone's sheet: does it fit, or scroll) */ boxRef?: (el: HTMLElement | null) => void;
 }
-/** The card's picture in a slide's data card's own boxes, with the slide cards' classes and type on this screen (layout/slide-scale.ts), so it is drawn as that slide's card is. */
 function SlidePicture({ id, square }: { id: CardId; square: number }) {
-  const w = useUi((s) => s.vp.w), h = useUi((s) => s.vp.h);
   return (
-    <div className={`wg-pic ${slideClasses(w, h)}`} style={slideVars(w, h)}>
+    <div className={`wg-pic ${PIC_CLASSES}`}>
       <div className="pz-data has-tool"><div className="pz-tool" data-kind={SLIDE_KIND[id]}><CardPicture id={id} square={square} /></div></div>
     </div>
   );
 }
 
 function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, count, boxRef }: CardProps) {
+  // (the slide cards' padding, corner and type on this screen, layout/slide-scale.ts: a Mac card's frame is a slide card's, widgets.css)
+  const w = useUi((s) => s.vp.w), h = useUi((s) => s.vp.h);
   return (
-    <article ref={boxRef} className={`wg-card ${cls}`.trim()} data-card={id} style={style} onPointerDown={onPointerDown} aria-label={nameOf(id)}>
+    <article ref={boxRef} className={`wg-card ${cls}`.trim()} data-card={id} style={{ ...slideVars(w, h), ...style }} onPointerDown={onPointerDown} aria-label={nameOf(id)}>
       <div className="wg-head">
         <span className="wg-kick">{groupOf(id)}</span>
         {count ? <span className="wg-count" aria-live="polite">{count}</span> : null}
         {act ? <button type="button" className={`wg-act${act === 'Pinned' ? ' off' : ''}`} disabled={act === 'Pinned'} onClick={onAct} onPointerDown={(e) => e.stopPropagation()}>{act}</button> : null}
       </div>
       <h3 className="wg-name">{nameOf(id)}</h3>
-      {/* the picture in a stacked data card's own boxes (.pz.stack > .pz-data.has-tool > .pz-tool[data-kind], ToolCard.tsx), so the lifted rules that size each picture on a slide size it here;
-          widgets.css takes away those boxes' own frame (the card is the widget's) */}
+      {/* the picture in a stacked data card's own boxes (PIC_CLASSES), so the lifted rules that size each picture to what it draws size it here; widgets.css takes away those boxes' own frame */}
       <SlidePicture id={id} square={square} />
     </article>
   );

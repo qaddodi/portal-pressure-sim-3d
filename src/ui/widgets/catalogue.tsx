@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { latest, patient, useEngine } from '../../engine/index.ts';
 import { ProfileCard } from '../charts/profile/ProfileCard.tsx';
-import { LadderStrip } from '../charts/ladder/LaddersCard.tsx';
+import { LadderNames, LadderStrip } from '../charts/ladder/LaddersCard.tsx';
 import { FlowsCard } from '../charts/flows/FlowsCard.tsx';
 import { flowsInputOf } from '../charts/flows/parts.ts';
 import { LobuleCard } from '../charts/lobule/LobuleCard.tsx';
@@ -26,7 +26,7 @@ function Fluid() {
   return <FluidCard frame={latest.frame} params={isParams(patient.params) ? patient.params : null} />;
 }
 
-const INSTRUMENTS: readonly string[] = ['overtime', 'readouts', 'doppler', 'fibroscan', 'endoscopy', 'trials'] satisfies InstrumentId[];
+const INSTRUMENTS: readonly string[] = ['overtime', 'doppler', 'fibroscan', 'endoscopy', 'trials'] satisfies InstrumentId[];
 const isInstrument = (id: CardId): id is InstrumentId => INSTRUMENTS.includes(id);
 type Still = 'vitals' | 'abdomen' | 'fluid' | InstrumentId;
 const isStill = (id: CardId): id is Still => id === 'vitals' || id === 'abdomen' || id === 'fluid' || isInstrument(id);
@@ -49,7 +49,8 @@ export function CardPicture({ id, square }: { id: CardId; square: number }): Rea
   if (!f || !chart) return null;
   switch (id) {
     case 'profile': return <ProfileCard fp={chart} healthy={healthy} height={0} />;
-    case 'ladder': return <LadderStrip fp={chart} healthy={healthy} id="widget" />;
+    // (the phone's ladder for one patient: the stations named over the patient's line, as the six-case grid draws them; widgets.css shows both strips, which the lifted rules show only in a grid)
+    case 'ladder': return <><LadderNames /><LadderStrip fp={chart} healthy={healthy} id="widget" /></>;
     case 'flows': return <FlowsCard of="portal" input={flowsInputOf(chart)} healthy={flowsInputOf(healthy)} />;
     case 'inflow': return <FlowsCard of="inflow" input={flowsInputOf(chart)} healthy={flowsInputOf(healthy)} />;
     case 'lobule': return <LobuleCard p={{ pv: num(f.pv), sin: num(f.sin), cv: num(f.cv) }} />;

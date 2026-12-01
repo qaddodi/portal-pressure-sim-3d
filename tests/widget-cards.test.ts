@@ -9,10 +9,11 @@ import { renderToString } from 'react-dom/server';
 import { createServer, type Plugin } from 'vite';
 import { CARD_IDS, GROUPS, SLIDE_KIND, cardsOf, groupOf, type CardId } from '../src/ui/widgets/catalogue-list.ts';
 import { MAX_PINNED, pinInto, placeInGroup, stepCard } from '../src/ui/widgets/store.ts';
-import { columnRect, footPlace, galleryRect, pinsHere, FOOT_UNDER, GALLERY_PAD } from '../src/ui/widgets/place.ts';
-import { slideCardW, slideClasses } from '../src/ui/layout/slide-scale.ts';
+import { columnRect, footPlace, galleryRect, pinsHere, FOOT_UNDER, GALLERY_PAD, PIC_CLASSES } from '../src/ui/widgets/place.ts';
+import { slideCardW } from '../src/ui/layout/slide-scale.ts';
 import { layoutOf } from '../src/ui/layout/rules2d.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
+import { heightFor, layoutHeight } from '../src/ui/charts/profile/model.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const SIZES = [
@@ -138,18 +139,54 @@ test('the profile card in a widget is as tall as its chart: height 0 is the char
   assert.match(readFileSync(`${ROOT}src/ui/charts/profile/ProfileCard.tsx`, 'utf8'), /own === 0 \? heightFor\(c\.w, f, spans\)/);
 });
 
-test('every card\'s picture stands in a stacked data card\'s boxes with the kind a slide gives it, so the slide rules size it', () => {
+test('every card\'s picture stands in a stacked data card\'s boxes with the kind a slide gives it, so the rules that size a picture to what it draws size it here', () => {
   const ui = readFileSync(`${ROOT}src/ui/widgets/WidgetsUi.tsx`, 'utf8');
-  assert.match(ui, /<div className=\{`wg-pic \$\{slideClasses\(w, h\)\}`\} style=\{slideVars\(w, h\)\}>/, 'the slide cards\' classes and type on this screen');
+  assert.equal(PIC_CLASSES, 'pz stack', 'the content-sized boxes on every screen, never the wide slide card\'s window-sized ones (owner, 1 Dec 2:29 PM)');
+  assert.match(ui, /<div className=\{`wg-pic \$\{PIC_CLASSES\}`\}>/);
   assert.match(ui, /<div className="pz-data has-tool"><div className="pz-tool" data-kind=\{SLIDE_KIND\[id\]\}>/);
-  // the card layer itself reads the same one place
+  // the card itself carries the slide cards' padding, corner and type on this screen; the card layer reads the same one place
+  assert.match(ui, /style=\{\{ \.\.\.slideVars\(w, h\), \.\.\.style \}\}/);
   assert.match(readFileSync(`${ROOT}src/ui/DeckUi.tsx`, 'utf8'), /const cls = `deck-ui \$\{slideClasses\(vp\.w, vp\.h\)\}`;/);
   assert.ok(!(CARD_IDS as readonly string[]).includes('walls'), 'The two walls is no card (owner, 1 Dec)');
+  assert.ok(!(CARD_IDS as readonly string[]).includes('readouts'), 'Readouts is a Tests card, not a slide\'s instrument card (owner, 1 Dec 2:34 PM)');
   const tool = readFileSync(`${ROOT}src/ui/talk/ToolCardBody.tsx`, 'utf8');
   for (const id of CARD_IDS) {
     const k = SLIDE_KIND[id];
-    assert.ok(new RegExp(`case '${k}'|'${k}'`).test(tool) || ['ladder', 'readouts', 'trace', 'walls'].includes(k), `${id}: '${k}' is a kind a slide's data card draws`);
+    assert.ok(new RegExp(`case '${k}'|'${k}'`).test(tool) || ['ladder', 'trace', 'walls'].includes(k), `${id}: '${k}' is a kind a slide's data card draws`);
   }
+});
+
+// The classes the lifted sheets hide on their own (`.x { display: none }`, no context), and those widgets.css shows again inside a widget's picture.
+const sheets = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? sheets(`${dir}${d.name}/`) : d.name.endsWith('.css') ? [`${dir}${d.name}`] : []));
+const LIFTED = sheets(`${ROOT}src/ui/`).filter((f) => !f.endsWith('widgets.css')).map((f) => readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n');
+const WCSS = readFileSync(`${ROOT}src/ui/widgets/widgets.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const HIDDEN = new Set([...LIFTED.matchAll(/(?:^|[}\s])\.([\w-]+)\s*\{[^}]*display:\s*none/g)].map((m) => m[1]!));
+const SHOWN = new Set([...WCSS.matchAll(/\.wg-pic[^{]*\.([\w-]+)\s*\{[^}]*display:\s*(?!none)\w+/g)].map((m) => m[1]!));
+
+test('a widget card is sized by what it draws: the profile\'s box is the chart\'s height, the picture the card\'s full width, the ladder\'s strips shown', () => {
+  assert.ok(HIDDEN.has('pz-pstrip'), 'the premise: the lifted sheets hide the ladder\'s strips outside a grid');
+  assert.ok(SHOWN.has('pz-pstrip'), 'the ladder card shows its strips');
+  assert.match(readFileSync(`${ROOT}src/ui/widgets/catalogue.tsx`, 'utf8'), /case 'ladder': return <><LadderNames \/><LadderStrip /, 'the stations named over the patient\'s line');
+  assert.match(WCSS, /\.wg-card \.wg-pic \.pz-tool > \.pz-prof \{ height: auto; min-height: 0; max-height: none; \}/, 'one source for the profile\'s height, the chart\'s');
+  assert.match(WCSS, /\.wg-card \.wg-pic\.pz > \.pz-data \{[^}]*width: 100% !important; min-width: 0 !important; max-width: none !important;/, 'no lifted rule narrows the picture');
+  // the numbers behind the owner's screenshot: in a wide slide card's boxes the profile's box (2D `min(max(62cqi, 28 pzh), 40 pzh) - 1.6em`) stood taller than the chart it holds on every Mac
+  for (const [w, h] of [[2560, 1440], [1728, 1117], [1512, 982], [1440, 900]] as const) {
+    const inner = slideCardW({ w, h }) - 32, wide = layoutHeight(inner, 12, 'wide', false, h / 100)!, drawn = heightFor(inner, 12, []);
+    assert.ok(wide - drawn > 10 || w === 1440, `${w}x${h}: the wide box ${wide} px round a ${drawn} px chart (the empty band)`);
+  }
+});
+
+test('on a Mac a widget card wears a slide card\'s frame, and the column\'s fading foot never lies on a card', () => {
+  const frame = /\.wg-col > \.wg-card, \.wg-list \.wg-card, \.wg-card\.dragging \{([^}]*)\}/.exec(WCSS)?.[1] ?? '';
+  assert.match(frame, /padding: var\(--pad-y\) var\(--pad-x\)/, 'the slide card\'s padding');
+  assert.match(frame, /border-radius: var\(--r\)/, 'the slide card\'s corner');
+  assert.match(frame, /border: 1px solid color-mix\(in srgb, var\(--text\) 22%, transparent\)/, 'the slide card\'s edge (2D .pz-shade.pz-card)');
+  assert.match(LIFTED, /\.pz-shade\.pz-card:not\(\.stack\) \{[^}]*border: 1px solid color-mix\(in srgb, var\(--text\) 22%, transparent\)/, 'the premise: that is the slide card\'s edge');
+  assert.match(WCSS, /\.wg-col > \.wg-card \{ box-shadow: inset 0 0 0 1px var\(--glass-edge\), var\(--glass-shadow\); \}/);
+  const col = /\.wg-col \{([^}]*)\}/.exec(WCSS)?.[1] ?? '', list = /\.wg-list \{([^}]*)\}/.exec(WCSS)?.[1] ?? '';
+  const fade = (r: string) => Number(/calc\(100% - (\d+)px\)/.exec(r)?.[1] ?? NaN), foot = (r: string) => Number(/padding-bottom: (\d+)px|padding: \d+ \d+px (\d+)px/.exec(r)?.slice(1).find(Boolean) ?? 0);
+  assert.ok(foot(col) >= fade(col) && /box-sizing: border-box/.test(col), `the column's foot ${foot(col)} px under its ${fade(col)} px fade`);
+  assert.ok(foot(list) >= fade(list), `the gallery's list ends ${foot(list)} px under its ${fade(list)} px fade, so its last card reads whole`);
 });
 
 // (the live patient comes from the model; in node the model's fingerprint is the engine's own, run once for decompensated cirrhosis)
@@ -185,9 +222,14 @@ test('the Mac gallery and column and the phone\'s foot card render every card fo
           const html = renderToString(createElement(WidgetsUi, { thumb, away: false }));
           const shown = [...html.matchAll(/data-card="([^"]+)"/g)].map((m) => m[1]);
           assert.ok(shown.includes(card), `${s.name} ${card}: the card is drawn (${shown.join(',')})`);
-          const lazy = /^(overtime|readouts|doppler|fibroscan|endoscopy|trials)$/.test(card);
+          const lazy = /^(overtime|doppler|fibroscan|endoscopy|trials)$/.test(card);
           const pic = lazy ? 'drawn' : new RegExp(`data-card="${card}"[\\s\\S]*?class="pz-tool"[^>]*>([\\s\\S]{0,40})`).exec(html)?.[1] ?? '';
-          assert.ok(html.includes(`class="wg-pic ${slideClasses(s.w, s.h)}"`), `${s.name}: the picture wears the slide cards' classes`);
+          assert.ok(html.includes('class="wg-pic pz stack"') && !/class="wg-pic[^"]*pz-wide/.test(html), `${s.name}: the picture stands in the content-sized boxes`);
+          // nothing in the picture is hidden by a lifted rule the widget does not undo (the ladder's strips stood hidden on every screen: they show only in a grid's cell)
+          const top = new RegExp(`data-card="${card}"[\\s\\S]*?class="pz-tool"[^>]*>((?:<div class="[^"]*"[^>]*>)?)`).exec(html)?.[1] ?? '';
+          for (const c of (/class="([^"]*)"/.exec(top)?.[1] ?? '').split(/\s+/).filter(Boolean)) {
+            if (HIDDEN.has(c)) assert.ok(SHOWN.has(c), `${s.name} ${card}: .${c} is display: none in the lifted sheets and widgets.css never shows it`);
+          }
           assert.ok(pic.length > 0 && !pic.startsWith('</div>'), `${s.name} ${card}: the card has its picture`);
           if (mac) assert.ok(html.includes('Add a card') && html.includes('Remove'), `${s.name}: the gallery and Remove`);
           else {

@@ -25,7 +25,7 @@ Superseded (P1, browse only, no pinning):
 - Swipe sideways (or the arrows) to go card to card; it carries on into the next group and the tab follows. Tap a group to jump. A second tap on Cards, Esc or Done closes it.
 
 The cards (1 Dec 1:51 PM, "more cards to work in?": every card that reads the patient on screen is in, 19):
-- Pressure: Pressure along the circuit, HVPG and PPG ladder, Where the blood goes, Where the liver's blood comes from (1 Dec, 2:17 PM), Across the lobule, Pressures over time, HVPG tracing (finished, at the patient's free and wedged pressures), Readouts.
+- Pressure: Pressure along the circuit, HVPG and PPG ladder, Where the blood goes, Where the liver's blood comes from (1 Dec, 2:17 PM), Across the lobule, Pressures over time, HVPG tracing (finished, at the patient's free and wedged pressures). ~~Readouts~~ (removed 2:34 PM).
 - Look inside: Stiffness bar, Spleen stiffness (2:17 PM), Abdomen and ascites, Portal vein cross-section, ~~The two walls~~ (removed 2:17 PM), Doppler ultrasound, FibroScan, Endoscopy (the Tests card's own panes).
 - Decide: Algorithm path, Can carvedilol be stopped?, Hold or restart carvedilol (2:17 PM), Baveno VIII at a first visit (the Stiffness talk's zones slide with the patient's point), Trials.
 - Course: Bedside monitor, Starling forces.
@@ -38,5 +38,10 @@ Ruled 1 Dec, 2:17 PM (Mac screenshot):
 - Still left on slides (they need a slide's own story, not the live patient): the bleed, gastric, ascites, PSVD and PVT paths, the scores card, the TIPS stent card, the pressure plane, the curves, forests and event graphs.
 
 Built-in choices (small, told in the push report): the pinned set is kept on this device and is one set for every patient (each card reads the patient on screen); the pinned cards ease out during a talk and while a left-column card (the liver or vessel card, a case's stop card) is up, and come back after.
+
+Ruled 1 Dec, 2:29 to 2:34 PM (Mac screenshot after e0d6b5ec: "holyshit. insane."; "the proportions SUCK, and the card on the left is weird not really looking like a card/widget"):
+- Root cause: e0d6b5ec put each picture in the wide slide card's boxes (`.pz.pz-card.pz-wide`), which size a picture by the window and the deck planner's room. On a 2560 x 1440 Mac the profile's box was 384 px tall round its 251 px chart (the empty band), `.pz:not(.stack):not(.port) .pz-data.has-tool` held the picture to 540 px of a 608 px card (the band on the right), and the ladder's strips are hidden outside a grid's cell on every screen (the blank ladder card, phone too).
+- Now: the picture stands in the content-sized boxes (`.pz.stack`) on every screen, the chart's own height is the box's (one source), the picture is the card's full width, the ladder card shows the stations over the patient's line. The card keeps the slide card's width and now wears the slide card's frame on a Mac: its 1 px edge, glass edge and shadow, corner (--r) and padding (--pad-x/y). The column's fade lies under the last card, never on it.
+- "the readouts is a test card NOT a widget instrument card that we use in the slide decks; the cards in the widget/cards section are the same ones in slide decks": Readouts is out. Not drawn as a slide draws them yet (listed to him, not removed): Pressures over time and Trials (the Tests card's panes; slides draw TraceCard and TrialCard), HVPG and PPG ladder (one patient's strip; a slide draws six).
 
 Rejected: W1 gallery drawer, W3 names list (round 1); M1 one-card-at-a-time gallery, M2 two cards tabbed in one place, P2 strip with the next card in view, P3 stack (round 2). Dropped before he saw them: tile grids, dashed drop slots, a + badge.

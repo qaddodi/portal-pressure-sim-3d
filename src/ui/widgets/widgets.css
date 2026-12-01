@@ -25,14 +25,30 @@
    holds the one glass (glass is never nested: glass.css). */
 .wg-card .wg-pic.pz { position: relative; inset: auto; z-index: auto; pointer-events: auto; }
 .wg-card .wg-pic.pz > .pz-data {
-  position: relative; inset: auto; width: auto; max-height: none; margin: 0 !important; padding: 0 !important; border: 0; border-radius: 0; box-shadow: none; transition: none;
-  /* (a wide screen's slide card pads its data card by --pz-cp, `.pz.pz-card:not(.stack) .pz-data`: here the widget card pads it) */
+  position: relative; inset: auto; max-height: none; margin: 0 !important; padding: 0 !important; border: 0; border-radius: 0; box-shadow: none; transition: none;
+  /* the card's width, always: a lifted rule that sizes a data card by its instrument never takes it back (as deck-ui.css does for a slide's data card) */
+  width: 100% !important; min-width: 0 !important; max-width: none !important;
   background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
+/* One source for a chart's height, the chart's (as deck-ui.css `.deck-ui.pz .pz-tool > .pz-prof`): the lifted CSS height of the profile's box is a second figure for the same thing, and where it
+   was taller than the chart the card kept an empty band under it (owner, 1 Dec 2:29 PM). */
+.wg-card .wg-pic .pz-tool > .pz-prof { height: auto; min-height: 0; max-height: none; }
+/* The ladder card: the stations named over the patient's line. The lifted rules show these strips only in the six-case grid's cells (`.pz.stack .pz-cell > .pz-pstrip`), so the card
+   stood empty under its name on every screen (owner, 1 Dec 2:29 PM). */
+.wg-card .wg-pic .pz-tool[data-kind="ladder"] > .pz-pstrip { display: block; }
+.wg-card .wg-pic .pz-tool[data-kind="ladder"] > .pz-pstrip.names { margin-bottom: 4px; }
+
+/* ── Mac (and an iPad on its side): a widget card's frame is a slide card's (2D .pz-shade.pz-card, app-04-presenter.css): its 1 px edge, the glass edge and shadow, its corner (--r) and
+   padding (--pad-x/y), all on this screen (layout/slide-scale.ts slideVars, on the card). Pinned on the figure it reads as a card; in the gallery it is the card it pins as. ── */
+.wg-col > .wg-card, .wg-list .wg-card, .wg-card.dragging {
+  padding: var(--pad-y) var(--pad-x); border-radius: var(--r); border: 1px solid color-mix(in srgb, var(--text) 22%, transparent);
+}
+.wg-col > .wg-card { box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow); }
 
 /* ── Mac: the left column of pinned cards ── */
 .wg-col {
-  position: absolute; z-index: var(--z-panel); display: flex; flex-direction: column; align-items: flex-start; gap: 12px; overflow-y: auto; overscroll-behavior: contain;
+  /* (40 px under the last card: the foot's fade lies on that, never on a card; owner, 1 Dec 2:29 PM: the pinned card faded into the figure at its foot) */
+  position: absolute; z-index: var(--z-panel); box-sizing: border-box; padding-bottom: 40px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; overflow-y: auto; overscroll-behavior: contain;
   scrollbar-width: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent);
   pointer-events: none; transition: opacity var(--d-surface) var(--ease-move), transform var(--d-surface) var(--ease-move);
 }
@@ -45,7 +61,7 @@
 .wg-col[data-away] > * { pointer-events: none; }
 /* every card is a slide card's width on this screen (place.ts columnRect, galleryRect: layout/slide-scale.ts) */
 .wg-col > .wg-card { width: 100%; }
-.wg-col .wg-card.swap { box-shadow: var(--shadow-2), 0 0 0 2px var(--accent); }
+.wg-col .wg-card.swap { box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow), 0 0 0 2px var(--accent); }
 .wg-edit {
   min-height: var(--hit, 36px); padding: 0 4px; border: 0; background: none; font: 600 var(--t-lab) var(--ui); color: var(--accent); cursor: pointer;
   animation: wg-in var(--d-surface) var(--ease-arrive) both;
@@ -66,11 +82,11 @@
 .wg-full { margin: 0 16px 8px; font: 500 var(--t-cap)/1.45 var(--ui); color: var(--text-2); }
 .wg-gallery .wg-tabs { margin: 4px 16px 10px; flex: none; }
 .wg-list {
-  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 48px; display: flex; flex-direction: column; align-items: center; gap: 12px;
   -webkit-mask-image: linear-gradient(#000 calc(100% - 48px), transparent); mask-image: linear-gradient(#000 calc(100% - 48px), transparent);
 }
-.wg-list .wg-card { flex: none; width: 100%; background: var(--surface); box-shadow: 0 0 0 .5px var(--hairline); cursor: grab; touch-action: pan-y; }
-.wg-card.dragging { position: fixed; left: 0; top: 0; z-index: var(--z-popover); pointer-events: none; animation: none; box-shadow: 0 18px 40px rgb(0 0 0 / .35), 0 0 0 .5px var(--hairline); }
+.wg-list .wg-card { flex: none; width: 100%; background: var(--surface); box-shadow: inset 0 0 0 1px var(--glass-edge); cursor: grab; touch-action: pan-y; }
+.wg-card.dragging { position: fixed; left: 0; top: 0; z-index: var(--z-popover); pointer-events: none; animation: none; box-shadow: inset 0 0 0 1px var(--glass-edge), 0 18px 40px rgb(0 0 0 / .35); }
 
 /* ── Phone and upright iPad: the card is the sheet (owner's pick Q2, 1 Dec): one glass rising from the dock as every phone sheet does (6 px in from the sides, the sheet's radius,
    shadow and hairline), the grab bar on its top edge, the card's group and "1 of 7" in its head, the four groups in the raised control at its foot. No arrows: it swipes. ── */
