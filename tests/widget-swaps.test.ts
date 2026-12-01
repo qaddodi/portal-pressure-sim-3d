@@ -54,7 +54,10 @@ test('P1: the gallery\'s Pressure chart takes the pinned moment as its earlier l
 test('B2: Pressures over time is the slide\'s beat card, live, with no pinned moment and its HVPG header', () => {
   const src = read('src/ui/widgets/instruments.tsx');
   assert.match(src, /case 'overtime': pane = <BeatCard fp=\{null\} \/>/);
-  assert.ok(!/OverTimePane/.test(src), 'the Tests pane is no longer the card');
+  // (rec 34: Tests' long Over time view has its own card, Trend since you started; rec 39: both in Course)
+  assert.match(src, /case 'trend': pane = <OverTimePane plot=\{plot\} \/>/);
+  assert.match(read('src/ui/widgets/catalogue-list.ts'), /id: 'overtime', group: 'Course',[^\n]*\n\s*\{ id: 'trend', group: 'Course', name: 'Trend since you started'/);
+  assert.doesNotMatch(src, /case 'overtime': pane = <OverTimePane/, 'the Tests pane is not the beat card');
   // (the slide's box kind is the trace's, as a slide's beat card stands in: the lifted rule that hides the header is keyed on "beats", which no box carries)
   assert.equal((read('src/ui/widgets/catalogue-list.ts').match(/id: 'overtime',[^}]*kind: '(\w+)'/) ?? [])[1], 'trace');
   assert.match(read('src/ui/talk/tool-box.ts'), /slide\.tool\.kind/);

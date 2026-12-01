@@ -18,11 +18,12 @@ interface ReadingsStore {
   /** the readings pinned at the top of the Mac's left column, in the order pinned */
   readings: ReadingKey[];
   setSection(s: Section): void;
-  toggleReading(k: ReadingKey): void;
+  /** pin or take off; `max`: the most this screen holds (readings-list.ts maxReadings) */
+  toggleReading(k: ReadingKey, max: number): void;
 }
 export const useReadings = create<ReadingsStore>((set, get) => ({
   section: 'cards',
   readings: load(),
   setSection: (section) => set({ section }),
-  toggleReading: (k) => { const readings = toggleReading(get().readings, k); save(readings); set({ readings }); },
+  toggleReading: (k, max) => { const readings = toggleReading(get().readings, k, max); save(readings); set({ readings }); },
 }));

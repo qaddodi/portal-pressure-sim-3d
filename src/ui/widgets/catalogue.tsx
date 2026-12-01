@@ -32,7 +32,7 @@ function Fluid() {
   return <FluidCard frame={latest.frame} params={isParams(patient.params) ? patient.params : null} />;
 }
 
-const INSTRUMENTS: readonly string[] = ['overtime', 'doppler', 'fibroscan', 'endoscopy', 'trials'] satisfies InstrumentId[];
+const INSTRUMENTS: readonly string[] = ['overtime', 'trend', 'doppler', 'fibroscan', 'endoscopy', 'trials'] satisfies InstrumentId[];
 const isInstrument = (id: CardId): id is InstrumentId => INSTRUMENTS.includes(id);
 type Still = 'vitals' | 'abdomen' | 'fluid' | 'watch' | 'stent' | InstrumentId;
 const isStill = (id: CardId): id is Still => id === 'vitals' || id === 'abdomen' || id === 'fluid' || id === 'watch' || id === 'stent' || isInstrument(id);

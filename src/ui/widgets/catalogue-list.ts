@@ -15,7 +15,6 @@ export const REGISTRY = [
   { id: 'flows', group: 'Pressure', name: 'Where the blood goes', kind: 'flows', pane: null },
   { id: 'inflow', group: 'Pressure', name: "Where the liver's blood comes from", kind: 'flows', pane: null },
   { id: 'lobule', group: 'Pressure', name: 'Across the lobule', kind: 'lobule', pane: null },
-  { id: 'overtime', group: 'Pressure', name: 'Pressures over time', kind: 'trace', pane: 'scope' },
   { id: 'hvpg', group: 'Pressure', name: 'HVPG tracing', kind: 'hvpg', pane: 'hvpg' },
   { id: 'stiffness', group: 'Look inside', name: 'Stiffness bar', kind: 'stiffness', pane: null },
   { id: 'spleen', group: 'Look inside', name: 'Spleen stiffness', kind: 'stiffness', pane: null },
@@ -38,6 +37,10 @@ export const REGISTRY = [
   { id: 'trials', group: 'Decide', name: 'Closest trial', kind: 'trial', pane: 'trials' },
   // (the Tests card's IR Watch row and its PPG by IR as a card, owner's pick B1, docs/approved/card-controls.md; a slide's procedure is the deck's step rail, not a data card)
   { id: 'watch', group: 'Decide', name: 'Watch a procedure', kind: 'watch', pane: null },
+  // (Course holds the cards of time, Fable rec 39, 1 Dec: the beat card moves here; rec 34: the long view of the record since the page began, with every change marked, is Tests' own
+  // Over time pane, the only home of that view outside Tests)
+  { id: 'overtime', group: 'Course', name: 'Pressures over time', kind: 'trace', pane: null },
+  { id: 'trend', group: 'Course', name: 'Trend since you started', kind: 'trace', pane: 'scope' },
   { id: 'vitals', group: 'Course', name: 'Bedside monitor', kind: 'vitals', pane: null },
   { id: 'fluid', group: 'Course', name: 'Starling forces', kind: 'fluid', pane: null },
   // (a Tests pane with no slide card: not in the gallery, owner 1 Dec 2:34 PM, "the readouts is a test card NOT a widget instrument card")
