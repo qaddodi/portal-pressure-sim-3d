@@ -23,7 +23,7 @@ import { GROUPS, SLIDE_KIND, cardsOf, groupOf, nameOf, type CardId, type Group }
 import { CardFault, CardPicture } from './catalogue.tsx';
 import { usePatientKey } from './live.ts';
 import { placeInGroup, stepCard, useWidgets } from './store.ts';
-import { COL_FOOT, PIC_CLASSES, columnRect, footPlace, galleryRect, pinsHere, pinsThatFit, waitingWords, widgetCardW } from './place.ts';
+import { COL_FOOT, PIC_CLASSES, bodyTopIn, seenBody, columnRect, footPlace, galleryRect, pinsHere, pinsThatFit, waitingWords, widgetCardW } from './place.ts';
 import { readBox, readMetric } from '../layout-snap.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { openCharts } from '../cards/card-want.ts';
@@ -602,6 +602,8 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
   // Each card's height as it stands, read by one observer (the slots' too: they are drawn), 0 while a card still waits for its pictures (card-lock.ts data-wait), so the glass knows a
   // card's height before it slides in, and never takes a waiting card's height for its own.
   const [heights, setHeights] = useState<ReadonlyMap<string, number>>(new Map());
+  // (and where the card on screen's body starts under its head, so a card that scrolls knows how much of its body the eye sees first: widgets.css --wg-see, card review #2, #3)
+  const [bodyAt, setBodyAt] = useState(0);
   useEffect(() => {
     const el = stage.current;
     if (!el || readings) return;
@@ -609,6 +611,8 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
       const m = new Map<string, number>();
       for (const c of el.querySelectorAll<HTMLElement>(':scope > .wg-card')) m.set(c.dataset.card ?? '', c.hasAttribute('data-wait') ? 0 : readMetric(c, 'offsetHeight'));
       setHeights((o) => (o.size === m.size && [...m].every(([k, v]) => o.get(k) === v) ? o : m));
+      const cur = el.querySelector<HTMLElement>(':scope > .wg-card.cur'), body = cur?.querySelector<HTMLElement>('.wg-body');
+      if (cur && body) setBodyAt(bodyTopIn(readMetric(cur, 'offsetTop'), readMetric(body, 'offsetTop'), body.offsetParent === cur));
     };
     look();
     const off = observeThenFit([el, ...el.querySelectorAll(':scope > .wg-card')], look);
@@ -632,7 +636,10 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
   }, [moving]);
   // (while cards slide or a finger holds them, the stage clips to the glass: a taller card coming in stands under the groups' row's edge until the glass has grown to it)
   const sliding = !!moving || toward !== 0;
-  const stageStyle: CSSProperties = { ...(side ? {} : { maxHeight: p.maxH }), ...(stageH > 0 ? { height: stageH } : {}) };
+  const see = scrolls && !readings ? seenBody(stageH, bodyAt) : 0;
+  const stageStyle: CSSProperties = {
+    ...(side ? {} : { maxHeight: p.maxH }), ...(stageH > 0 ? { height: stageH } : {}), ...(see > 0 ? ({ '--wg-see': `${see}px` } as CSSProperties) : {}),
+  };
   const slot = (id: CardId, at: 'prev' | 'cur' | 'next') => {
     const place = placeInGroup(id);
     // (while a change slides, only the two cards in it move; a card changing sides out of sight takes its new place at once, never across the sheet)

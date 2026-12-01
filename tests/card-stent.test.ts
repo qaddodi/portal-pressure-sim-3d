@@ -24,7 +24,7 @@ test('the face is the stent view and the T3 row as it reads; the back holds Sten
   assert.doesNotMatch(tiles, /<button|onClick|sr-panel/, 'the card\'s T3 row opens no editor');
   for (const r of ["row('Stent'", "row('View'"]) assert.ok(src.includes(r), r);
   assert.match(src, /Place a TIPS/, 'rec 23: the empty card offers its action');
-  assert.match(css, /@container \(max-width: 380px\) \{\s*\.wg-row-wide \{ flex-direction: column;/, 'rec 24: the View words go under its name on a narrow phone');
+  assert.match(css, /@container \(max-width: 380px\) \{\s*\.wg-row-wide \{ [^}]*flex-direction: column;/, 'rec 24: the View words go under its name on a narrow phone');
   assert.match(css, /\.wg-slayer \{ grid-area: 1 \/ 1;[^}]*opacity: 0;/, 'views share one room; the one not chosen is hidden, not removed');
   assert.match(css, /\.wg-sover \{ position: absolute; inset: 0;/, 'Tube vs patient is drawn into the room, never sizing it');
   assert.match(css, /\.wg-slayer\.ir-tips \{ overflow: visible; \}/, 'nothing scrolls inside the card');
