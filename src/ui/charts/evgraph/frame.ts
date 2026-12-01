@@ -120,7 +120,11 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
     valIdx.push(shapes.length);
     shapes.push({ k: 'text', x: hx + (left ? -0.6 : 0.6) * f, y: hy - 0.7 * f, s: txt, size: vl.size!, weight: vl.weight, color: vl.fill!, anchor: left ? 'end' : 'start', ...(vl.halo ? { halo: vl.halo } : {}) });
   });
-  // (Two heads close together: the lower band's value goes under its head, clear of the other.)
-  if (Math.abs(heads[0]!.hy - heads[1]!.hy) < 1.4 * f) { const s = shapes[valIdx[0]!] as TextShape; shapes[valIdx[0]!] = { ...s, y: heads[0]!.hy + 1.5 * f }; }
+  // (Two heads close together: the lower head's value goes under its head, clear of the other. The two values stand on one side of the same spot, so they are kept a line apart whichever
+  //  head is higher: the upper one's value stays beside its head, the lower one's goes under it and never nearer than a line: "33%" ran into "11.3 mmHg" in the notes, 1 Dec.)
+  if (Math.abs(heads[0]!.hy - heads[1]!.hy) < 1.4 * f) {
+    const [hi, lo] = heads[0]!.hy <= heads[1]!.hy ? [0, 1] as const : [1, 0] as const, up = shapes[valIdx[hi]!] as TextShape, dn = shapes[valIdx[lo]!] as TextShape;
+    shapes[valIdx[lo]!] = { ...dn, y: Math.max(heads[lo]!.hy + 1.5 * f, up.y + 1.3 * f) };
+  }
   return { w, h, shapes, label: evLabel(spec, before, heads.map((q) => q.v), on, t) };
 }
