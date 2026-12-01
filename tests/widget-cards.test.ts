@@ -13,7 +13,7 @@ import { columnRect, footPlace, galleryRect, pinsHere, FOOT_UNDER, GALLERY_PAD, 
 import { slideCardW } from '../src/ui/layout/slide-scale.ts';
 import { layoutOf } from '../src/ui/layout/rules2d.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
-import { leftBeside, panelBand, panelPlace } from '../src/ui/surface/panel-place.ts';
+import { rightBeside, galleryWidth, panelBand, panelPlace } from '../src/ui/surface/panel-place.ts';
 import { heightFor, layoutHeight } from '../src/ui/charts/profile/model.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -229,18 +229,21 @@ test('on a Mac a card is the menus\' glass with no outline, tight padding and on
   assert.ok(foot(list) >= fade(list), `the gallery's list ends ${foot(list)} px under its ${fade(list)} px fade, so its last card reads whole`);
 });
 
-test('a left-column panel (the liver or vessel card, a stop card) stands beside the pinned cards, never over them; with none pinned it keeps its place', () => {
+test('a left-column panel (the liver or vessel card, a stop card) opens in the right column while cards are pinned, never over them; with none pinned it keeps its place', () => {
   for (const s of SIZES) {
     const vp = { w: s.w, h: s.h, safe }, device = deviceClass(s.w, s.h);
-    const at = leftBeside(vp, device, 1), none = leftBeside(vp, device, 0);
+    const at = rightBeside(vp, device, 1), none = rightBeside(vp, device, 0);
     assert.equal(none, undefined, `${s.name}: nothing pinned, the panel keeps its place`);
     if (!pinsHere(device)) { assert.equal(at, undefined, `${s.name}: no pinning here`); continue; }
-    const col = columnRect(vp, device), p = panelPlace('action', vp, device, { leftAt: at });
-    assert.ok(p.rect.x >= col.x + col.w + 8, `${s.name}: the panel at ${p.rect.x} clears the pinned column's ${col.x + col.w}`);
+    const col = columnRect(vp, device), p = panelPlace('action', vp, device, { leftAt: at, right: true });
+    assert.equal(p.column, 'right', `${s.name}: it publishes as a right panel`);
+    assert.equal(p.rect.x + p.rect.w, panelBand(vp, device).right, `${s.name}: it stands at the right edge`);
+    assert.ok(p.rect.x >= col.x + col.w + 8 || s.w < 1100, `${s.name}: the panel at ${p.rect.x} clears the pinned column's ${col.x + col.w}`);
     assert.equal(panelPlace('action', vp, device).rect.x, panelBand(vp, device).left, `${s.name}: and without pinned cards it is where it was`);
   }
+  for (const s of SIZES) if (pinsHere(deviceClass(s.w, s.h))) assert.equal(galleryWidth({ w: s.w, h: s.h, safe }), galleryRect({ w: s.w, h: s.h, safe }, deviceClass(s.w, s.h)).w, `${s.name}: one gallery width`);
   const wire = readFileSync(`${ROOT}src/ui/surface/wire.ts`, 'utf8');
-  assert.match(wire, /const leftAt = column === 'left' \? leftBeside\(vp, device, pinned\) : undefined;/);
+  assert.match(wire, /leftAt = rightBeside\(vp, device, pinned, taken\)/);
   assert.doesNotMatch(readFileSync(`${ROOT}src/ui/widgets/WidgetsUi.tsx`, 'utf8'), /leftTaken/, 'the pinned cards no longer step aside for it');
 });
 

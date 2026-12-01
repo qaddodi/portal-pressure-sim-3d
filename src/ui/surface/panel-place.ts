@@ -95,19 +95,23 @@ export interface PanelPlaceOpts {
   step?: number;
   /** the Tests card's place now (tests/room.ts) */
   tests?: TestsPlace | null;
-  /** px from the screen's left edge a left-column panel stands at instead of the band's left: the pinned widget cards hold the left column (leftBeside) */
+  /** px from the screen's left edge a left-column panel stands at instead of the band's left: pinned widget cards hold the left column, so it stands in the right one (rightBeside) */
   leftAt?: number;
+  /** with leftAt set: the panel stands in the right column, so it publishes as a right panel */
+  right?: boolean;
 }
 
-/** The gap between the pinned widget cards and a left-column panel beside them (the column's own gap between cards, widgets.css .wg-col). */
-export const BESIDE_GAP = 12;
-/** Where a left-column panel (the liver or vessel card, a case's stop card) stands while widget cards are pinned on a Mac: beside them, never over them (owner, 1 Dec 2:44 PM: "the liver card or
- *  vessel card when we click on it is hiding the cards/widget that's pinned. can't do that; just show it somewhere else"). The pinned column is a slide card's width from the band's left
- *  (widgets/place.ts columnRect). undefined: no card pinned, the panel keeps the band's left. */
-export function leftBeside(vp: Viewport, device: DeviceClass, pinned: number): number | undefined {
-  if (!pinned || device !== 'desktop') return undefined;
-  // (a slide card's width, layout/slide-scale.ts slideCardW, read from its source here so the boot entry takes no new file)
-  return panelBand(vp, device).left + Math.round(cardWidth(vp.w, vp.h, layoutOf(vp.w, vp.h))) + BESIDE_GAP;
+/** The open gallery's width on a Mac, px (a slide card's width and the gallery's 16 px padding each side: widgets/place.ts galleryRect, read from its source here so the boot entry takes no new file). */
+export const galleryWidth = (vp: Viewport): number => Math.round(cardWidth(vp.w, vp.h, layoutOf(vp.w, vp.h))) + 32;
+
+/** Whether the left-column panel (the liver or vessel card, a case's stop card) moves to the right column: a Mac with widget cards pinned. */
+export const takesRight = (device: DeviceClass, pinned: number): boolean => pinned > 0 && device === 'desktop';
+/** Where a left-column panel stands while widget cards are pinned on a Mac: in the right column, left of whatever stands there (`taken` px: the right panels and the open gallery, with their
+ *  gaps), never over the pinned cards and never panning the figure (owner, 1 Dec 3:35 PM, Fable rec 1: the card opens in the right column, not mid-figure). undefined: it keeps the band's left. */
+export function rightBeside(vp: Viewport, device: DeviceClass, pinned: number, taken = 0): number | undefined {
+  if (!takesRight(device, pinned)) return undefined;
+  const b = panelBand(vp, device);
+  return b.right - M.sideCardW - taken;
 }
 
 /** Where panel `id` stands in float mode. Tests' own rule is tests/place.ts (the right column's wide tier); the timeline chart spans the band. */
@@ -119,7 +123,7 @@ export function panelPlace(id: PanelId, vp: Viewport, device: DeviceClass, o: Pa
   }
   const maxH = Math.max(0, Math.min(room, CAP[id] ?? room)), tall = TALL.has(id);
   if (column === 'full') return { column, rect: { x: b.left, y: b.top, w: Math.max(0, b.right - b.left), h: room }, maxH: room, tall: true, step: 0 };
-  if (column === 'left') return { column, rect: { x: o.leftAt ?? b.left, y: b.top, w: M.sideCardW, h: maxH }, maxH, tall, step: 0 };
+  if (column === 'left') return { column: o.leftAt !== undefined && o.right ? 'right' : column, rect: { x: o.leftAt ?? b.left, y: b.top, w: M.sideCardW, h: maxH }, maxH, tall, step: 0 };
   const w = stdWidth(vp.w);
   return { column, rect: { x: b.right - w, y: b.top, w, h: maxH }, maxH, tall, step };
 }
