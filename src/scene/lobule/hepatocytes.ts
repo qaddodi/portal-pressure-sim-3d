@@ -483,11 +483,11 @@ vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
     o = mix(o, liftL(mix(nc, cy, 0.2), mix(-0.16, mix(-0.3, -0.22, uDark), FLAT)), aaw(abs(ed), max(mix(0.32, 0.9, FLAT), FLAT * 0.5 * fw), h) * 0.9);   // (the rim never thinner than a device pixel)
   }
   // the membrane: a thin deeper line of the cell's own colour where it meets a neighbour or the space of Disse
-  // (zoomed out the border grows with the screen pixel: half width at least 1.1 px of it, a deeper ink as the pixel grows)
+  // (zoomed out the border grows with the screen pixel: half width at least 0.85 px of it, a deeper ink as the pixel grows)
   // (Mohammad 30 Nov: border between each hepatocyte more prominent when zoomed out; flat finish only, near zoom unchanged)
   float far = FLAT * smoothstep(0.7, 2.2, fw);
-  float inkL = mix(mix(mix(-0.31, -0.27, uDark), mix(-0.3, -0.22, uDark), FLAT), uInkDL, uTriK) - 0.09 * far;
-  float inkW = max(mix(0.6, 1.0, FLAT), FLAT * 1.1 * fw);
+  float inkL = mix(mix(mix(-0.31, -0.27, uDark), mix(-0.3, -0.22, uDark), FLAT), uInkDL, uTriK) - 0.07 * far;
+  float inkW = max(mix(0.6, 1.0, FLAT), FLAT * 0.85 * fw);
   o = mix(o, liftL(cy, inkL), aaw(mix(bd, e, FLAT), inkW, h) * mix(0.8, 0.95, FLAT));
   // (flat finish: ink only between cells; a vessel has its own casing, and the half-resolution wall field made a ladder of it in thin slivers)
   // a dying zone 3 cell pales toward a ghost and loses its nucleus; it does not shrink
