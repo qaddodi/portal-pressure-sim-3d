@@ -49,5 +49,6 @@ The integration branch publishes at https://qaddodi.github.io/portal-pressure-si
 ## Tester guides
 `public/guides/beta-start-guide.pdf` (Letter) and `beta-start-guide-iphone.pdf` are the beta testers' start guides, served at `/guides/` and `/preview/guides/` under stable names that
 testers get as links. They began as the 2D app's guides and are kept here now (28 Nov: the copy script is retired, `docs/retired-copy-scripts.md`). The words the two PDFs must carry are in `tests/fixtures/guides-edits.json` (`tests/guides.test.ts` reads them; notes: `docs/guides.md`).
+The tutorial (`public/guides/tutorial.pdf` and `tutorial-iphone.pdf`, Settings › Help › Tutorial) is built from `tutorial/content.json` by `npm run tutorial` (docs/tutorial.md); `tests/tutorial.test.ts` fails when a control it names is renamed or the model's numbers move.
 When a change alters anything a guide shows or says (buttons, Settings rows, Send feedback, the first steps), update both PDFs in the same push and keep the file names. The pictures are the 3D app's own (`scripts/capture-guide-shots.mjs`; docs/guides.md):
 retake them when one of the five screens they show changes. Keep Mohammad's email out of the guides: the address is a build variable only.

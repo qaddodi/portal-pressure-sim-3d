@@ -32,6 +32,7 @@ const ASKS: Record<string, { calls: string[]; tap: string }> = {
   'src/ui/shell/AppBoundary.tsx': { calls: ['navigator.clipboard'], tap: 'the Copy details button of the crash note' },
   'src/ui/shell/ErrorNote.tsx': { calls: ['navigator.clipboard'], tap: 'the Copy details button of the error note' },
   'src/ui/shell/send-feedback.ts': { calls: ['navigator.clipboard'], tap: 'Copy full report, offered after the person tapped Send feedback' },
+  'src/ui/shell/tutorial-link.ts': { calls: ['window.open'], tap: 'the Tutorial row of Settings › Help (opens the tutorial PDF in a new tab)' },
   'src/ui/talk/library.ts': { calls: ['navigator.clipboard', 'window.open'], tap: 'the Copy link button of a script; Print notes of a talk (the tab opens at the tap, the notes page fills it)' },
 };
 const CALL = /\b(requestPermission|window\.open|requestFullscreen|navigator\.share|navigator\.clipboard|getUserMedia|geolocation|showModal|showPopover|Notification\.requestPermission)\b|[^\w.](alert|confirm|prompt)\(|\.click\(\)/g;

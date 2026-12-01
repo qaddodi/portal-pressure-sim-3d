@@ -1,0 +1,802 @@
+{
+ "note": "Written by scripts/tutorial/data.mjs (npm run tutorial). Do not edit.",
+ "engine": "2cbe7177809b54be28b553235d790eee440ee766",
+ "author": "Mohammad Almeqdadi, MD",
+ "credit": "© 2026 Mohammad Almeqdadi, MD",
+ "numbers": {
+  "healthy": {
+   "pv": 8.1,
+   "whvp": 6.9,
+   "fhvp": 4.6,
+   "hvpg": 2.3,
+   "ppg": 4.1,
+   "ra": 3.5,
+   "ivc": 4,
+   "map": 91.2,
+   "lsm": 5,
+   "pvVel": 27.3
+  },
+  "postprandial": {
+   "pv": 9.1,
+   "whvp": 7.5,
+   "fhvp": 4.5,
+   "hvpg": 3,
+   "ppg": 5.4,
+   "ra": 3.1,
+   "ivc": 3.7,
+   "map": 88.8,
+   "lsm": 5,
+   "pvVel": 39.8
+  },
+  "pvt-acute": {
+   "pv": 30.9,
+   "whvp": 6,
+   "fhvp": 4.1,
+   "hvpg": 1.9,
+   "ppg": 27.4,
+   "ra": 3.1,
+   "ivc": 3.5,
+   "map": 89.9,
+   "lsm": 5,
+   "pvVel": 0
+  },
+  "pvt-chronic": {
+   "pv": 19.3,
+   "whvp": 7.5,
+   "fhvp": 5.5,
+   "hvpg": 2,
+   "ppg": 14.3,
+   "ra": 4.4,
+   "ivc": 5,
+   "map": 85,
+   "lsm": 5,
+   "pvVel": 0
+  },
+  "svt": {
+   "pv": 7.2,
+   "whvp": 6.3,
+   "fhvp": 4.1,
+   "hvpg": 2.2,
+   "ppg": 3.6,
+   "ra": 3.1,
+   "ivc": 3.6,
+   "map": 89.4,
+   "lsm": 5,
+   "pvVel": 16.5
+  },
+  "schisto": {
+   "pv": 20.4,
+   "whvp": 8.7,
+   "fhvp": 5.3,
+   "hvpg": 3.4,
+   "ppg": 15.6,
+   "ra": 4.3,
+   "ivc": 4.8,
+   "map": 82.8,
+   "lsm": 5.9,
+   "pvVel": 16.6
+  },
+  "psvd": {
+   "pv": 19.5,
+   "whvp": 8.5,
+   "fhvp": 5.2,
+   "hvpg": 3.3,
+   "ppg": 14.8,
+   "ra": 4.2,
+   "ivc": 4.7,
+   "map": 83.6,
+   "lsm": 5.7,
+   "pvVel": 18.9
+  },
+  "cirr-comp": {
+   "pv": 11.9,
+   "whvp": 10.6,
+   "fhvp": 4.4,
+   "hvpg": 6.2,
+   "ppg": 8,
+   "ra": 3.4,
+   "ivc": 3.9,
+   "map": 88.8,
+   "lsm": 12.4,
+   "pvVel": 25.2
+  },
+  "csph": {
+   "pv": 17.6,
+   "whvp": 16.2,
+   "fhvp": 5.1,
+   "hvpg": 11.1,
+   "ppg": 13.1,
+   "ra": 4,
+   "ivc": 4.5,
+   "map": 85.5,
+   "lsm": 23.7,
+   "pvVel": 23.5
+  },
+  "masld-csph": {
+   "pv": 18.6,
+   "whvp": 15.7,
+   "fhvp": 5.1,
+   "hvpg": 10.6,
+   "ppg": 13.9,
+   "ra": 4.2,
+   "ivc": 4.7,
+   "map": 84.8,
+   "lsm": 23.7,
+   "pvVel": 21.5
+  },
+  "cirr-decomp": {
+   "pv": 23.6,
+   "whvp": 23,
+   "fhvp": 6.6,
+   "hvpg": 16.4,
+   "ppg": 17.8,
+   "ra": 5.3,
+   "ivc": 5.8,
+   "map": 83.2,
+   "lsm": 40.2,
+   "pvVel": 15.9
+  },
+  "cirr-decomp-tips": {
+   "pv": 14.1,
+   "whvp": 14,
+   "fhvp": 5.3,
+   "hvpg": 8.7,
+   "ppg": 9.7,
+   "ra": 3.9,
+   "ivc": 4.4,
+   "map": 87.8,
+   "lsm": 48,
+   "pvVel": 24.9
+  },
+  "cirr-hepatofugal": {
+   "pv": 16.2,
+   "whvp": 16.2,
+   "fhvp": 4.8,
+   "hvpg": 11.4,
+   "ppg": 11.6,
+   "ra": 4,
+   "ivc": 4.6,
+   "map": 85.8,
+   "lsm": 38.4,
+   "pvVel": -8.4
+  },
+  "gastric-varix": {
+   "pv": 23.2,
+   "whvp": 22.8,
+   "fhvp": 5.9,
+   "hvpg": 16.9,
+   "ppg": 17.7,
+   "ra": 5,
+   "ivc": 5.5,
+   "map": 82.4,
+   "lsm": 42,
+   "pvVel": 13.3
+  },
+  "pregnancy": {
+   "pv": 21.1,
+   "whvp": 19.7,
+   "fhvp": 6.4,
+   "hvpg": 13.3,
+   "ppg": 15.3,
+   "ra": 5.2,
+   "ivc": 5.8,
+   "map": 86.8,
+   "lsm": 27.5,
+   "pvVel": 28.5
+  },
+  "sos": {
+   "pv": 15.9,
+   "whvp": 15,
+   "fhvp": 4.9,
+   "hvpg": 10.1,
+   "ppg": 12.4,
+   "ra": 3,
+   "ivc": 3.5,
+   "map": 87,
+   "lsm": 20.6,
+   "pvVel": 22.8
+  },
+  "budd-chiari": {
+   "pv": 25.7,
+   "whvp": 25.1,
+   "fhvp": 24.7,
+   "hvpg": 0.4,
+   "ppg": 21.6,
+   "ra": 3.7,
+   "ivc": 4.1,
+   "map": 80.8,
+   "lsm": 42.5,
+   "pvVel": 15.6
+  },
+  "ivc-web": {
+   "pv": 17.6,
+   "whvp": 16.8,
+   "fhvp": 15.9,
+   "hvpg": 0.9,
+   "ppg": 2.1,
+   "ra": 3.6,
+   "ivc": 15.5,
+   "map": 92.2,
+   "lsm": 24.8,
+   "pvVel": 22.2
+  },
+  "rhf": {
+   "pv": 21.1,
+   "whvp": 20.6,
+   "fhvp": 20,
+   "hvpg": 0.6,
+   "ppg": 1.4,
+   "ra": 19.6,
+   "ivc": 19.7,
+   "map": 84,
+   "lsm": 33.1,
+   "pvVel": 15.6
+  },
+  "constrictive": {
+   "pv": 18.2,
+   "whvp": 17.5,
+   "fhvp": 16.7,
+   "hvpg": 0.8,
+   "ppg": 1.8,
+   "ra": 16.2,
+   "ivc": 16.4,
+   "map": 88.5,
+   "lsm": 26.5,
+   "pvVel": 19.3
+  },
+  "csph-carvedilol": {
+   "pv": 14.7,
+   "whvp": 13.7,
+   "fhvp": 5,
+   "hvpg": 8.7,
+   "ppg": 10.1,
+   "ra": 4.1,
+   "ivc": 4.6,
+   "map": 79.7,
+   "lsm": 23.7,
+   "pvVel": 16.2
+  },
+  "csph-propranolol": {
+   "pv": 16.5,
+   "whvp": 15.4,
+   "fhvp": 5.2,
+   "hvpg": 10.2,
+   "ppg": 11.7,
+   "ra": 4.3,
+   "ivc": 4.8,
+   "map": 85.6,
+   "lsm": 23.7,
+   "pvVel": 18.6
+  },
+  "healthy-pv-clot": {
+   "pv": 28.9,
+   "whvp": 4.7,
+   "fhvp": 2.5,
+   "hvpg": 2.2,
+   "ppg": 26.9,
+   "ra": 1.5,
+   "ivc": 2,
+   "map": 83.4,
+   "lsm": 5,
+   "pvVel": 0
+  }
+ },
+ "presets": [
+  {
+   "id": "healthy",
+   "group": "Normal",
+   "label": "Healthy"
+  },
+  {
+   "id": "postprandial",
+   "group": "Normal",
+   "label": "Postprandial"
+  },
+  {
+   "id": "pvt-acute",
+   "group": "Pre-hepatic",
+   "label": "Acute portal vein thrombosis"
+  },
+  {
+   "id": "pvt-chronic",
+   "group": "Pre-hepatic",
+   "label": "Chronic PVT (cavernous transformation)"
+  },
+  {
+   "id": "svt",
+   "group": "Pre-hepatic",
+   "label": "Splenic vein thrombosis (sinistral PH)"
+  },
+  {
+   "id": "schisto",
+   "group": "Presinusoidal",
+   "label": "Schistosomiasis / NCPH"
+  },
+  {
+   "id": "psvd",
+   "group": "Presinusoidal",
+   "label": "Porto-sinusoidal vascular disorder"
+  },
+  {
+   "id": "cirr-comp",
+   "group": "Sinusoidal",
+   "label": "Compensated cirrhosis"
+  },
+  {
+   "id": "csph",
+   "group": "Sinusoidal",
+   "label": "Clinically significant PH"
+  },
+  {
+   "id": "masld-csph",
+   "group": "Sinusoidal",
+   "label": "MASLD cirrhosis, HVPG underestimates"
+  },
+  {
+   "id": "cirr-decomp",
+   "group": "Sinusoidal",
+   "label": "Decompensated cirrhosis"
+  },
+  {
+   "id": "cirr-decomp-tips",
+   "group": "Sinusoidal",
+   "label": "Decompensated cirrhosis + TIPS"
+  },
+  {
+   "id": "cirr-hepatofugal",
+   "group": "Sinusoidal",
+   "label": "Cirrhosis with reversed portal flow"
+  },
+  {
+   "id": "gastric-varix",
+   "group": "Sinusoidal",
+   "label": "Cirrhosis with gastrorenal shunt"
+  },
+  {
+   "id": "pregnancy",
+   "group": "Sinusoidal",
+   "label": "Cirrhosis in pregnancy"
+  },
+  {
+   "id": "sos",
+   "group": "Postsinusoidal",
+   "label": "Sinusoidal obstruction syndrome"
+  },
+  {
+   "id": "budd-chiari",
+   "group": "Post-hepatic",
+   "label": "Budd–Chiari (hepatic vein occlusion)"
+  },
+  {
+   "id": "ivc-web",
+   "group": "Post-hepatic",
+   "label": "IVC web"
+  },
+  {
+   "id": "rhf",
+   "group": "Cardiac",
+   "label": "Right heart failure + TR"
+  },
+  {
+   "id": "constrictive",
+   "group": "Cardiac",
+   "label": "Constrictive pericarditis"
+  }
+ ],
+ "decks": {
+  "count": 42,
+  "core": 14
+ },
+ "talks": [
+  {
+   "label": "Foundations",
+   "talks": [
+    "The portal circulation",
+    "Portal pressure as a circuit"
+   ]
+  },
+  {
+   "label": "Causes",
+   "talks": [
+    "Sites and causes"
+   ]
+  },
+  {
+   "label": "Measuring",
+   "talks": [
+    "Measuring HVPG and PPG",
+    "Doppler of the portal system",
+    "Stiffness and the first visit"
+   ]
+  },
+  {
+   "label": "Complications",
+   "talks": [
+    "Collaterals and varices",
+    "Acute variceal bleeding",
+    "Ascites and its treatment",
+    "Encephalopathy and shunting"
+   ]
+  },
+  {
+   "label": "Treatment",
+   "talks": [
+    "Preventing the next bleed"
+   ]
+  },
+  {
+   "label": "More talks",
+   "talks": [
+    "Dual hepatic blood supply",
+    "The circulation in cirrhosis",
+    "Portal vein thrombosis",
+    "Presinusoidal PH",
+    "Postsinusoidal and posthepatic",
+    "Inside the lobule",
+    "Where is the resistance?",
+    "The varix and insufflation",
+    "Gastric varices",
+    "Decompensation and recovery",
+    "Cirrhosis in pregnancy",
+    "One patient, ten years",
+    "The kidney in cirrhosis",
+    "Carvedilol, start to stopping",
+    "Albumin: when to give it",
+    "Budd–Chiari syndrome",
+    "MASLD and portal hypertension",
+    "Lowering portal pressure",
+    "Choose the treatment",
+    "Treating the cause",
+    "TIPS and shunts",
+    "Doppler after TIPS",
+    "Pediatric PVT: Meso-Rex bypass",
+    "Precipitants of decompensation",
+    "A day in the portal vein",
+    "Landmark trials replayed",
+    "HVPG, PPG and EUS-PPG compared",
+    "Same gradient, different patient",
+    "Two lesions, one circulation",
+    "Who should get a TIPS",
+    "TIPS: indication to follow-up"
+   ]
+  }
+ ],
+ "histories": [
+  {
+   "id": "hist-bleed",
+   "name": "Cirrhosis, first bleed",
+   "group": "After a bleed"
+  },
+  {
+   "id": "hist-ascites",
+   "name": "Refractory ascites",
+   "group": "Ascites"
+  },
+  {
+   "id": "hist-pvt",
+   "name": "Acute portal vein thrombosis",
+   "group": "Clots and outflow"
+  },
+  {
+   "id": "hist-bcs",
+   "name": "Budd-Chiari syndrome",
+   "group": "Clots and outflow"
+  },
+  {
+   "id": "hist-tips-narrowed",
+   "name": "TIPS that has narrowed",
+   "group": "After a TIPS"
+  },
+  {
+   "id": "hist-bleed-tips",
+   "name": "Bleed, TIPS in 24 hours",
+   "group": "After a bleed"
+  },
+  {
+   "id": "hist-hcv",
+   "name": "Hepatitis C cured, pressure persists",
+   "group": "Cause removed"
+  },
+  {
+   "id": "hist-alcohol",
+   "name": "Alcohol cirrhosis, recompensated",
+   "group": "Cause removed"
+  },
+  {
+   "id": "hist-psvd",
+   "name": "PSVD: a bleed with a normal HVPG",
+   "group": "Without cirrhosis"
+  },
+  {
+   "id": "hist-brto",
+   "name": "Gastric varix bleed, BRTO",
+   "group": "After a bleed"
+  },
+  {
+   "id": "hist-pregnancy",
+   "name": "Cirrhosis in pregnancy",
+   "group": "Pregnancy"
+  },
+  {
+   "id": "hist-cardiac",
+   "name": "Cardiac cirrhosis",
+   "group": "Clots and outflow"
+  }
+ ],
+ "lenses": [
+  {
+   "id": "pressure",
+   "name": "Pressure",
+   "note": "Venous pressure in each vessel"
+  },
+  {
+   "id": "delta",
+   "name": "Change",
+   "note": "Higher or lower than healthy"
+  },
+  {
+   "id": "heat",
+   "name": "Congestion",
+   "note": "Venous pressure above the reference"
+  },
+  {
+   "id": "drop",
+   "name": "Pressure drop",
+   "note": "Where pressure is lost across resistance"
+  },
+  {
+   "id": "flow",
+   "name": "Flow volume",
+   "note": "Width shows how much blood flows"
+  },
+  {
+   "id": "velocity",
+   "name": "Velocity",
+   "note": "Against each vessel’s own normal"
+  },
+  {
+   "id": "direction",
+   "name": "Flow direction",
+   "note": "Toward the liver or away"
+  },
+  {
+   "id": "oxygen",
+   "name": "Oxygen",
+   "note": "How much oxygen the blood carries"
+  },
+  {
+   "id": "origin",
+   "name": "Blood origin",
+   "note": "Where each vessel’s blood comes from"
+  },
+  {
+   "id": "firstpass",
+   "name": "First pass",
+   "note": "Hepatic first-pass extraction"
+  }
+ ],
+ "shortcuts": [
+  {
+   "group": "Run the model",
+   "keys": "Space",
+   "what": "Play / pause"
+  },
+  {
+   "group": "Run the model",
+   "keys": "[ ]",
+   "what": "Slower / faster"
+  },
+  {
+   "group": "Run the model",
+   "keys": ".",
+   "what": "Step"
+  },
+  {
+   "group": "Run the model",
+   "keys": "Z",
+   "what": "Settle to equilibrium"
+  },
+  {
+   "group": "Run the model",
+   "keys": "Ctrl/⌘ Z",
+   "what": "Back one change on the timeline (Shift: forward)"
+  },
+  {
+   "group": "Run the model",
+   "keys": "P",
+   "what": "Compare from here / stop comparing"
+  },
+  {
+   "group": "Change the view",
+   "keys": "A",
+   "what": "Anatomy ⇄ circuit"
+  },
+  {
+   "group": "Change the view",
+   "keys": "L",
+   "what": "Next vessel coloring (Shift: previous)"
+  },
+  {
+   "group": "Change the view",
+   "keys": "I",
+   "what": "Open / close Tests"
+  },
+  {
+   "group": "Change the view",
+   "keys": "T",
+   "what": "Open / close Treat"
+  },
+  {
+   "group": "Change the view",
+   "keys": "+ / − / 0",
+   "what": "Zoom in / out / fit the figure"
+  },
+  {
+   "group": "Change the view",
+   "keys": "Ctrl/⌘ K or /",
+   "what": "Search"
+  },
+  {
+   "group": "Change the view",
+   "keys": "?",
+   "what": "This guide"
+  },
+  {
+   "group": "Reach and act",
+   "keys": "Click",
+   "what": "Open the actions for a vessel or organ"
+  },
+  {
+   "group": "Reach and act",
+   "keys": "1 – 9",
+   "what": "Run an action on the open card"
+  },
+  {
+   "group": "Reach and act",
+   "keys": "Tab · Enter",
+   "what": "Reach a vessel, open its actions"
+  },
+  {
+   "group": "Reach and act",
+   "keys": "← → ↑ ↓",
+   "what": "Step through the stations, mesenteric veins to heart"
+  },
+  {
+   "group": "Reach and act",
+   "keys": "Shift ← →",
+   "what": "Follow the vessel in focus along the flow"
+  },
+  {
+   "group": "Reach and act",
+   "keys": "Esc",
+   "what": "Cancel · close the card · close"
+  },
+  {
+   "group": "While presenting",
+   "keys": "→ · Space · Enter",
+   "what": "Next slide (during a time-lapse, run it to its end)"
+  },
+  {
+   "group": "While presenting",
+   "keys": "← · Backspace",
+   "what": "Previous slide"
+  },
+  {
+   "group": "While presenting",
+   "keys": "↑ · ↓",
+   "what": "Change the card (where the two cards share one place: a phone on its side, a short window)"
+  },
+  {
+   "group": "While presenting",
+   "keys": "Home · End",
+   "what": "First / last slide"
+  },
+  {
+   "group": "While presenting",
+   "keys": "Number, then Enter",
+   "what": "Jump to that slide"
+  },
+  {
+   "group": "While presenting",
+   "keys": "G",
+   "what": "The slide list"
+  },
+  {
+   "group": "While presenting",
+   "keys": "P",
+   "what": "Presenter view: the line to say, the next slide and the talk clock in a second window"
+  },
+  {
+   "group": "While presenting",
+   "keys": "B or .",
+   "what": "Black screen"
+  },
+  {
+   "group": "While presenting",
+   "keys": "F",
+   "what": "Full screen"
+  },
+  {
+   "group": "While presenting",
+   "keys": "L",
+   "what": "Laser pointer on / off (iPad: press and hold)"
+  },
+  {
+   "group": "While presenting",
+   "keys": "?",
+   "what": "This guide"
+  },
+  {
+   "group": "While presenting",
+   "keys": "Esc",
+   "what": "Put an enlarged card back, then stop presenting"
+  }
+ ],
+ "abbreviations": [
+  [
+   "SOS",
+   "sinusoidal obstruction syndrome"
+  ],
+  [
+   "PVT",
+   "portal vein thrombosis"
+  ],
+  [
+   "Rt HF",
+   "right heart failure"
+  ],
+  [
+   "PV",
+   "portal vein"
+  ],
+  [
+   "RHV",
+   "right hepatic vein"
+  ],
+  [
+   "IVC",
+   "inferior vena cava"
+  ],
+  [
+   "RA",
+   "right atrium"
+  ],
+  [
+   "HVPG",
+   "hepatic venous pressure gradient"
+  ],
+  [
+   "PPG",
+   "portal pressure gradient"
+  ],
+  [
+   "WHVP",
+   "wedged hepatic venous pressure"
+  ],
+  [
+   "FHVP",
+   "free hepatic venous pressure"
+  ],
+  [
+   "SAAG",
+   "serum–ascites albumin gradient"
+  ],
+  [
+   "CSPH",
+   "clinically significant portal hypertension"
+  ],
+  [
+   "TIPS",
+   "transjugular intrahepatic portosystemic shunt"
+  ],
+  [
+   "PSVD",
+   "porto-sinusoidal vascular disorder"
+  ],
+  [
+   "LSM",
+   "liver stiffness measurement"
+  ]
+ ],
+ "disclaimer": "Educational simulation. The model is simplified and its values are illustrative; do not use it for diagnosis or treatment decisions."
+}

@@ -1,0 +1,95 @@
+// The tutorial (docs/tutorial.md): its words name only controls the app still has, its numbers are the model's own, and the two PDFs are built from the
+// sources in the repo as they stand. Node only; the facts check re-runs the engine on every patient (about 20 s).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { facts, content } from '../scripts/tutorial/data.mjs';
+import { sourceHash } from '../scripts/tutorial/build.mjs';
+import { AUTHOR, CREDIT } from '../src/ui/shell/words.ts';
+import { tutorialHref, TUTORIAL_FILES } from '../src/ui/shell/tutorial-link.ts';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
+const C = content();
+const D = JSON.parse(read('tutorial/data.json'));
+const ALL = JSON.stringify(C);
+
+/** Every string in the content, with where it sits. */
+function strings(v: unknown, at = '', out: [string, string][] = []): [string, string][] {
+  if (typeof v === 'string') out.push([at, v]);
+  else if (Array.isArray(v)) v.forEach((x, i) => strings(x, `${at}[${i}]`, out));
+  else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) strings(x, at ? `${at}.${k}` : k, out);
+  return out;
+}
+
+function srcText(): string {
+  const out: string[] = [];
+  const walk = (d: string) => {
+    for (const f of readdirSync(d)) {
+      const p = join(d, f);
+      if (statSync(p).isDirectory()) { if (f !== 'engine') walk(p); } else if (/\.(ts|tsx|js|json)$/.test(f)) out.push(readFileSync(p, 'utf8'));
+    }
+  };
+  walk(join(ROOT, 'src'));
+  return out.join('\n');
+}
+
+test('every number placeholder resolves to a reading of the model', () => {
+  for (const [at, s] of strings(C)) {
+    for (const m of s.matchAll(/\{([a-z0-9-]+)\.([a-zA-Z]+)\}/g)) {
+      const v = m[1] === 'decks' ? D.decks[m[2]] : D.numbers[m[1]]?.[m[2]];
+      assert.ok(Number.isFinite(v), `${at}: {${m[1]}.${m[2]}} has no value in tutorial/data.json`);
+    }
+  }
+});
+
+test('every control the steps name in bold is a word the app still shows', () => {
+  const src = srcText();
+  const missing = new Set<string>();
+  for (const [, s] of strings(C)) {
+    for (const m of s.matchAll(/\*\*(.+?)\*\*/g)) {
+      const w = m[1].replace(/\{[^}]+\}/g, '');
+      if (!src.includes(w) && !src.includes(JSON.stringify(w).slice(1, -1))) missing.add(w);
+    }
+  }
+  assert.deepEqual([...missing], [], 'words in tutorial/content.json the app no longer has (rename them there, then npm run tutorial)');
+});
+
+test('the equations the pages print add up', () => {
+  for (const id of ['healthy', 'csph']) {
+    const n = D.numbers[id];
+    assert.ok(Math.abs(n.whvp - n.fhvp - n.hvpg) <= 0.15, `${id}: WHVP − FHVP ≠ HVPG`);
+    assert.ok(Math.abs(n.pv - n.ivc - n.ppg) <= 0.15, `${id}: PV − IVC ≠ PPG`);
+  }
+});
+
+test('the pages carry the author and the copyright, and no email address', () => {
+  assert.equal(D.author, AUTHOR);
+  assert.equal(D.credit, CREDIT);
+  const render = read('scripts/tutorial/render.py');
+  assert.equal(render.match(/content: "\{D\["credit"\]\}"/g)?.length, 2, 'the credit is in the foot of every page of both sizes');
+  assert.match(render, /D\["author"\]/);
+  for (const f of ['tutorial/content.json', 'tutorial/data.json', 'scripts/tutorial/render.py', 'scripts/tutorial/draw.py']) {
+    assert.doesNotMatch(read(f), /[\w.+-]+@[\w-]+\.[\w.]+/, `${f} has an email address`);
+  }
+});
+
+test('the two PDFs are built from the sources as they stand', () => {
+  for (const f of Object.values(TUTORIAL_FILES)) assert.ok(existsSync(join(ROOT, 'public', f)), `public/${f} is missing: npm run tutorial`);
+  assert.equal(JSON.parse(read('tutorial/build.json')).sources, sourceHash(), 'the tutorial sources changed since the PDFs were built: npm run tutorial');
+});
+
+test('Help leads a phone to the iPhone tutorial and everything else to Letter', () => {
+  assert.equal(tutorialHref(390, 844, '/x/'), `/x/${TUTORIAL_FILES.phone}`);
+  assert.equal(tutorialHref(1440, 900, '/x/'), `/x/${TUTORIAL_FILES.letter}`);
+  assert.match(read('src/ui/shell/HelpSheets.tsx'), /label="Tutorial"/);
+});
+
+test('the numbers in tutorial/data.json are what the model gives now', async () => {
+  const now = await facts(C);
+  assert.deepEqual(now.numbers, D.numbers, 'the model moved: npm run tutorial');
+  assert.equal(now.engine, D.engine);
+  assert.ok(ALL.length > 0);
+});
