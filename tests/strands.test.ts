@@ -2,7 +2,7 @@
 // staging he asked for ("doesn't bridge between portal tracts early %"): no portal-portal bridge before F3.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CIRR_VEIN_MAX, CUFF_FULL, INTIMA_ON, INTIMA_WIN, STRAND_T_LAST, STRAND_T_MAX, TRACT_BY_SEPTA_G, hexReach, septaG, tractRingG, veinRingG } from '../src/scene/lobule/strands.ts';
+import { CIRR_VEIN_MAX, CUFF_FULL, FIBRO_ALPHA, FIBRO_EVERY, FIBRO_SHARE, INTIMA_ON, INTIMA_WIN, STRAND_T_LAST, STRAND_T_MAX, TRACT_BY_SEPTA_G, hexReach, septaG, tractRingG, veinRingG } from '../src/scene/lobule/strands.ts';
 import { cirrhosisStages } from '../src/scene/lobule/model.ts';
 import { growGoal, septaGrowth } from '../src/scene/lobule/growth.ts';
 import { LOBULE_PLATE_FS } from '../src/scene/lobule/plate.ts';
@@ -77,4 +77,8 @@ test('the lumen\'s scar is SOS\'s only, and grows in (owner, 1 Dec: "Only SOS"; 
   // SOS (vein stage 0.53) reaches it, and it is laid over a span of growth, not at one step
   assert.ok(veinRingG(growGoal({ septU: 0, fibPre: 0, fibPost: 0.53 })[2], 0) > INTIMA_ON + 0.1);
   assert.ok(INTIMA_WIN >= 0.15 && INTIMA_ON + 0.03 + INTIMA_WIN <= STRAND_T_LAST);
+});
+
+test('the fibroblasts are few and faint (owner, 1 Dec, pick D)', () => {
+  assert.ok(FIBRO_SHARE <= 0.15 && FIBRO_EVERY >= 30 && FIBRO_ALPHA <= 0.6, 'no more, no closer, no darker than his pick');
 });
