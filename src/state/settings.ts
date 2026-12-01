@@ -2,7 +2,7 @@
 // Settings rows (Display: Blur effect, Figure detail, Sharp while moving, Keyboard shortcuts; Diagnostics: frame rate, frame breakdown).
 import { create } from 'zustand';
 import { LOOK_IDS, type LookChoice } from '../looks/looks.ts';
-import { LITE_KEYS, liteBy, withLite, type LiteBy, type LiteOwn } from './lite.ts';
+import { LITE_KEYS, withLite, type LiteBy, type LiteOwn } from './lite.ts';
 
 /** Settings › Figure detail: the figure's pixel-ratio cap (parity plan section 6: the 2D megapixel steps become 1x, 1.5x and 2x). Names follow the 2D app's words
  *  (fig-detail-words.js): Standard is the default, one step below is Soft, one above Sharp. */
@@ -49,8 +49,8 @@ export interface Settings {
 }
 interface Store extends Settings {
   setLook(l: LookChoice): void; setBlur(on: boolean): void;
-  /** Turn lite on or off, as the device (chosen for this device) or the person (Settings). A person's choice stands: the device never undoes it. */
-  setLite(on: boolean, by: 'device' | 'person'): void;
+  /** The device's own fallback (a machine with no GPU): lite for this visit. No Settings switch, and it is never saved. */
+  setLite(on: boolean, by: 'device'): void;
   set<K extends keyof Settings>(key: K, value: Settings[K]): void;
   /** Several settings in one change and one save (a Figure preset writes ten). */
   setMany(patch: Partial<Settings>): void;
@@ -84,12 +84,12 @@ export function parseSettings(raw: string | null): Settings {
       sharpMoving: bool(o.sharpMoving, DEFAULTS.sharpMoving), autoDetail: bool(o.autoDetail, DEFAULTS.autoDetail), keys: bool(o.keys, true), showFps: bool(o.showFps, false), showBreakdown: bool(o.showBreakdown, false), showBuildPill: bool(o.showBuildPill, DEFAULTS.showBuildPill),
       organDepth: bool(fig.organDepth, DEPTH_DEFAULTS.organDepth), tilt: bool(fig.tilt, DEPTH_DEFAULTS.tilt), dof: bool(fig.dof, DEPTH_DEFAULTS.dof), fluidSurface: bool(fig.fluidSurface, DEPTH_DEFAULTS.fluidSurface), deviceShadow: bool(fig.deviceShadow, DEPTH_DEFAULTS.deviceShadow),
       tiltMotion: bool(o.tiltMotion, false),
-      lite: bool(o.lite, false), liteBy: liteBy(o.liteBy),
+      lite: false, liteBy: null,   // (never read from a save: the Lite figure switch is gone, so anyone who had it saved gets the full figure; the device's own fallback lasts the visit only)
     };
   } catch { return { ...DEFAULTS }; }
 }
 const read = (): Settings => { try { return parseSettings(localStorage.getItem(KEY)); } catch { return parseSettings(null); } };
-const pick = (s: Settings): Settings => ({ look: s.look, lookChosen: s.lookChosen, blur: s.blur, figureDetail: s.figureDetail, sharpMoving: s.sharpMoving, autoDetail: s.autoDetail, keys: s.keys, showFps: s.showFps, showBreakdown: s.showBreakdown, showBuildPill: s.showBuildPill, organDepth: s.organDepth, tilt: s.tilt, dof: s.dof, fluidSurface: s.fluidSurface, deviceShadow: s.deviceShadow, tiltMotion: s.tiltMotion, lite: s.lite, liteBy: s.liteBy });
+const pick = (s: Settings): Settings => ({ look: s.look, lookChosen: s.lookChosen, blur: s.blur, figureDetail: s.figureDetail, sharpMoving: s.sharpMoving, autoDetail: s.autoDetail, keys: s.keys, showFps: s.showFps, showBreakdown: s.showBreakdown, showBuildPill: s.showBuildPill, organDepth: s.organDepth, tilt: s.tilt, dof: s.dof, fluidSurface: s.fluidSurface, deviceShadow: s.deviceShadow, tiltMotion: s.tiltMotion, lite: false, liteBy: null });   // (lite is never saved: only the device's visit-long fallback sets it)
 /** The person's own values of the switches lite quiets (LITE_KEYS), whatever the figure reads while lite stands. Saved in place of the quiet ones, so a reload in lite still holds them. */
 const ownOf = (s: Settings): LiteOwn => Object.fromEntries(LITE_KEYS.map((k) => [k, s[k]])) as LiteOwn;
 const isLiteKey = (k: string): k is (typeof LITE_KEYS)[number] => (LITE_KEYS as readonly string[]).includes(k);
