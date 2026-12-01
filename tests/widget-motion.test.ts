@@ -58,7 +58,9 @@ test('the gallery moves as the right column\'s panels do: in from --panel-in ove
 
 test('the full-width timeline chart never stands over the pinned cards: they ease away for it, as in a talk, and the gallery shuts (review H)', () => {
   const layer = readFileSync(new URL('../src/ui/widgets/WidgetsLayer.tsx', import.meta.url), 'utf8');
-  assert.match(layer, /chart = useShell\(\(s\) => s\.sheet === 'timeline'\), away = talk \|\| chart;/);
+  // (one away for the layer and every card's gate: Fable rec 61)
+  assert.match(layer, /chart = useShell\(\(s\) => s\.sheet === 'timeline'\);\s*return talk \|\| chart;/);
+  assert.match(layer, /const away = useCardsAway\(\);/);
   assert.match(layer, /useEffect\(\(\) => \{ if \(away\) useWidgets\.getState\(\)\.close\(\); \}, \[away\]\);/);
   assert.match(layer, /<WidgetsUi thumb=\{thumb\} away=\{away\} \/>/);
 });
