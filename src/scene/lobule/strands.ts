@@ -445,15 +445,18 @@ export function paintStrandTimes(c: Ctx, n: number, sc: number, B: number, G0: C
   }
   c.restore();
 }
-/** The septa's slider value from the plate's septa growth (the shader's twin). */
-/** The strands' stage G at each step of the cirrhosis slider c (0, 0.1 .. 0.9): a few short strands at 10 %, the first portal-portal bridges at 20 % (the owner, 30 Nov:
- *  "bridging fibrosis, that's F3, shows up at 20%"), every septum bridged by the compensated tick (0.4, F4), whole from 80 % (the decompensated tick is 0.85). */
-export const SEPTA_G_BY_C: readonly number[] = [0, 0.4, 0.62, 0.72, 0.84, 0.9, 0.94, 0.97, 1, 1];
+/** The strands' stage G at ten even steps of the cirrhosis slider c from 0 to 0.85
+ *  (the decompensated tick, where the septa's area is whole), spread evenly.
+ *  Owner, 1 Dec: "Fibrosis is already at F3 bridging at 25% cirrhosis and completely fibrotic
+ *  by 38% ... Shift to [about] 90% or so to be completely fibrotic". Septa reach out through
+ *  the first half, the first portal-portal bridges come about half way (G 0.55), every septum
+ *  is bridged by about 70%, and the scar is whole at 85%. */
+export const SEPTA_G_BY_C: readonly number[] = [0, 0.2, 0.32, 0.42, 0.5, 0.58, 0.68, 0.78, 0.9, 1];
 /** The septa's stage G from the septa channel's eased growth (uP.x): the growth gives back its share of the septa's area (growth.ts SEPTA_AREA), the area gives back the
  *  cirrhosis slider (area = (c / 0.85) ^ 1.5), and the slider gives G. Set once a frame as the shader's uSG, so the shader holds no table. */
 export function septaG(growth: number): number {
   if (!(growth > 0)) return 0;
-  const c = 0.85 * areaAt(SEPTA_AREA, growth) ** (1 / 1.5), x = Math.min(1, c / 0.9) * (SEPTA_G_BY_C.length - 1), k = Math.min(SEPTA_G_BY_C.length - 2, Math.floor(x));
+  const c = 0.85 * areaAt(SEPTA_AREA, growth) ** (1 / 1.5), x = Math.min(1, c / 0.85) * (SEPTA_G_BY_C.length - 1), k = Math.min(SEPTA_G_BY_C.length - 2, Math.floor(x));
   return Math.max(SEPTA_G0, SEPTA_G_BY_C[k]! + (SEPTA_G_BY_C[k + 1]! - SEPTA_G_BY_C[k]!) * (x - k));
 }
 /** The tract rings' growth (the shader's uTG): the tract channel's own growth, or as far as the septa have gone, whichever is more (owner, 1 Dec: "the fibrosis
