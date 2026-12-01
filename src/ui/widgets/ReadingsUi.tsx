@@ -6,7 +6,7 @@ import { useUi } from '../ui-store.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { readBox } from '../layout-snap.ts';
 import { EASE_MOVE } from '../motion.ts';
-import { cardVars } from '../layout/slide-scale.ts';
+import { cardTokens, cardVars } from '../layout/slide-scale.ts';
 import { useLiveFp, usePatientKey } from './live.ts';
 import { PartFault, RestCtx, useBoxGate } from '../cards/CardBoundary.tsx';
 import { useCardsAway } from './WidgetsLayer.tsx';
@@ -37,7 +37,7 @@ function TileRow({ keys, across, children, row }: { keys: readonly ReadingKey[];
   const fp = useLiveFp();
   useTileFit(row, fp ? keys.map((k) => `${k}${readingTile(k, fp).text}`).join('|') : keys.join());
   return (
-    <div className={`wg-tiles ${PIC_CLASSES}`} style={cardVars(w, h, cardW)}>
+    <div className={`wg-tiles ${PIC_CLASSES}`} style={{ ...cardVars(w, h, cardW), ...cardTokens(w, h, cardW) }}>
       <div className="pz-data has-tool tiles-only">
         <div className="pz-tiles" ref={row} data-n={keys.length} style={{ gridTemplateColumns: `repeat(${across}, minmax(0, 1fr))` }}>
           {keys.map((k) => children(k))}

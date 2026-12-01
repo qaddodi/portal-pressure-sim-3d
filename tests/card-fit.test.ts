@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { typeFor, checkTypeScale } from '../src/ui/layout/device.ts';
-import { cardVars, slideCardW, slideVars } from '../src/ui/layout/slide-scale.ts';
+import { cardTokens, cardVars, slideCardW, slideVars } from '../src/ui/layout/slide-scale.ts';
 import { scopeFit, scopeSide, widgetSquare, widgetPlot, SCOPE_CARD_PAD, SCOPE_WORD_W, SCOPE_WORD_GAP, WIDGET_CARD_PAD, SCOPE_LEAST } from '../src/ui/layout/card-size.ts';
 import { widgetCardW, WIDGET_MAX_W, pinsThatFit, waitingWords, COL_GAP, COL_PAD } from '../src/ui/widgets/place.ts';
 
@@ -60,7 +60,7 @@ test('the widget hosts read the card\'s own width: the card, the tiles, the scop
   assert.match(ui, /<CardWidth\.Provider value=\{cardW\}>/);
   assert.doesNotMatch(ui, /slideVars\(/);
   const tiles = readFileSync(`${ROOT}src/ui/widgets/ReadingsUi.tsx`, 'utf8');
-  assert.match(tiles, /style=\{cardVars\(w, h, cardW\)\}/);
+  assert.match(tiles, /style=\{\{ \.\.\.cardVars\(w, h, cardW\), \.\.\.cardTokens\(w, h, cardW\) \}\}/);
   assert.doesNotMatch(tiles, /slideVars\(/);
   assert.doesNotMatch(readFileSync(`${ROOT}src/ui/widgets/instruments.tsx`, 'utf8'), /pictureSize\('slide'/);
 });
@@ -94,4 +94,18 @@ test('the column never scrolls and never cuts: waiting cards stand off its flow,
   assert.match(ui, /className="wg-wait".*\{waitingWords\(waiting \|\| saidWaiting\.current\)\}/);
   // the glide leaves a waiting card alone (it has no place in the column to glide from)
   assert.match(readFileSync(`${ROOT}src/ui/widgets/column-glide.ts`, 'utf8'), /!h\.classList\.contains\('off'\)/);
+});
+
+test('a Readings tile\'s number is sized from its card\'s width: one size on every Mac, a phone unchanged', () => {
+  const css = readFileSync(`${ROOT}src/ui/styles/tokens.css`, 'utf8');
+  // the tokens mirrored here are tokens.css's own (a change there must change cardTokens too)
+  for (const line of ['--t-lab: clamp(12px, calc(12px + (100vmin - 390px) * .00392), 14px)', '--t-title: clamp(28px, calc(28px + (100vmin - 390px) * .03137), 44px)',
+    '--t-big: clamp(20px, calc(20px + (100vmin - 390px) * .02353), 32px)']) assert.ok(css.includes(line), line);
+  const title = (w: number, h: number) => parseFloat(String((cardTokens(w, h, widgetCardW({ w, h })) as Record<string, string>)['--t-title']));
+  const macs = SCREENS.filter(([w, h]) => w > h && w >= 1280);
+  for (const [w, h] of macs) assert.ok(Math.abs(title(w, h) - title(1440, 900)) <= 0.3, `${w}x${h}: ${title(w, h)} against ${title(1440, 900)}`);
+  assert.ok(title(1440, 900) >= 29 && title(1440, 900) <= 32, `Mac tile number ${title(1440, 900)} (the mock's was about 32 in a wider card)`);
+  // a phone: its card is a stacked slide card, so the screen's own tokens
+  assert.equal(title(390, 844), 28);
+  assert.equal(title(430, 932), Math.round((28 + 40 * 0.03137) * 100) / 100);
 });
