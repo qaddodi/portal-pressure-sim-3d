@@ -2,8 +2,10 @@
 //  - What each treatment would do: the slide decks' treatment menu (charts/menu MenuCard), every treatment this patient could get as a dot at the PPG it reaches against the liver flow it costs,
 //    the patient as the ring;
 //  - What if, one setting swept: the slide decks' curve card (charts/curve CurveCard), PPG and liver flow against the stent's diameter, or HVPG against cirrhosis, the setting chosen on its back.
-// Both are the slide's own card fed the live patient (owner 1 Dec 2:34 PM: a gallery card IS the slide's instrument card): the engine works each dot and each point out on its worker from a snapshot of the
-// model as it stands, the same 'sequence' a slide's card runs from the slide's state (curve/run.ts), so every number is the engine's and has one source. A sweep is asked for once the patient has stood still
+// Both are the slide's own card fed the live patient (owner 1 Dec 2:34 PM: a gallery card IS the slide's instrument card): the engine works each dot and each point out on
+// its worker from a snapshot of the
+// model as it stands, the same 'sequence' a slide's card runs from the slide's state (curve/run.ts), so every number is the engine's and has one source. A sweep is asked
+// for once the patient has stood still
 // for SETTLE_MS (Tests' Tube vs patient, tests/ir/CurvesView.tsx), and again only when the patient, the preset or the day changes. Read in only when one of them is first shown (catalogue.tsx).
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { clock } from '../../clock/frame.ts';

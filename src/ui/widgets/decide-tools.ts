@@ -1,4 +1,5 @@
-// The What if card's sweeps (Fable cards review rec 36, owner 1 Dec 2026), as slide curve tools: pure, so node reads them. Each is a slide deck's own curve on the live patient with only the one setting moved
+// The What if card's sweeps (Fable cards review rec 36, owner 1 Dec 2026), as slide curve tools: pure, so node reads them. Each is a slide deck's own curve on the live
+// patient with only the one setting moved
 // and settled (the steps start from a snapshot of the patient, curve-pure curveSteps):
 //  - the stent's diameter: the slide decks' stent-width curve, PPG and liver flow (decks/overlay/instruments.ts STENT_CURVE, shunts/wide, tips-complete/diameter);
 //  - cirrhosis: HVPG across the cirrhosis slider, as the outflow and NCPH decks sweep it (there on a fresh healthy patient over a year; here on this patient as they stand).
