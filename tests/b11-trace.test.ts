@@ -275,3 +275,18 @@ test('the freewheel replays the last beat while the model stands still, and the 
   assert.ok(f.off !== 0, 'and their time is moved to follow the sweep');
   assert.ok(f.t.every((t, i) => i === 0 || t > f.t[i - 1]!), 'in order');
 });
+
+test('the HVPG lane\'s name never touches the pressure lane\'s bottom tick, at any size (owner\'s Mac, 1 Dec 5:40 PM: "HVPG, mmHg" over the "0")', () => {
+  const rec = asRec(filled());
+  for (const fs of [12, 13, 15.5, 18]) for (const [w, h] of [[440, 200], [460, 250], [330, 180], [900, 300]] as const) for (const range of ['beats', 'minutes'] as const) {
+    const o = traceFrame(rec, view({ range }), { ...box(), w, h, fs });
+    const t = o.frame.shapes.filter((s) => s.k === 'text') as { s: string; y: number; x: number }[];
+    const name = t.find((s) => s.s === 'HVPG, mmHg');
+    if (!name) continue;
+    const lanes = o.lanes.filter((l) => l.key !== 'ekg');
+    assert.equal(lanes.length, 2);
+    // the pressure lane's lowest tick label is centred on its foot; text is drawn centred on y, fs tall
+    const tickY = lanes[0]!.bot;
+    assert.ok(name.y - tickY >= fs + 2 - 1e-9, `${w}x${h} ${range} at ${fs} px: the name's centre is ${name.y - tickY} px under the tick's, needs ${fs + 2}`);
+  }
+});

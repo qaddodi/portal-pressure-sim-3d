@@ -43,19 +43,20 @@
 
 /* ── Mac: the left column of pinned cards ── */
 .wg-col {
-  /* (40 px under the last card: the foot's fade lies on that, never on a card; owner, 1 Dec 2:29 PM: the pinned card faded into the figure at its foot) */
+  /* (8 px under the last row, the Edit line: the column never scrolls now, rec 43, so the 40 px foot its fade lay on is the cards' room again; widgets/place.ts COL_FOOT) */
   /* (24 px each side and 8 above: the cards' lift has room inside the scroll box, WidgetsUi.tsx LIFT_X, LIFT_TOP; the cards stand where they did) */
-  position: absolute; z-index: var(--z-panel); box-sizing: border-box; padding: 8px 24px 40px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; overflow-y: hidden; overscroll-behavior: contain;
+  position: absolute; z-index: var(--z-panel); box-sizing: border-box; padding: 8px 24px 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; overflow-y: hidden; overscroll-behavior: contain;
   scrollbar-width: none;
   pointer-events: none; transition: opacity var(--d-surface) var(--ease-move), transform var(--d-surface) var(--ease-move);
 }
-/* the foot fades only while the two cards are taller than the room (WidgetsUi.tsx `data-scrolls`): a mask makes the column a backdrop root, and a card's glass under it blurs nothing (glass.css) */
-.wg-col[data-scrolls] { -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent); }
+/* (no fade on the column's foot: it never scrolls, rec 43, and a mask would make it a backdrop root, so the cards' glass would blur nothing; glass.css) */
 /* The shell's .app takes no presses (chrome-3d.css: `.sh-root > .app { pointer-events: none }`, so the figure under it gets them): each layer of its own opts back in, as the top bar, the dock and
    the Tests card do. The gallery and the phone's foot card did not, and every press on them went through to the figure (owner, 1 Dec: "Can't interact with them"). */
 .wg-gallery, .wg-foot { pointer-events: auto; }
 .wg-col::-webkit-scrollbar { display: none; }
-.wg-col > * { pointer-events: auto; flex: none; }
+/* every row spans the column, the cards' width (the column lays its rows from the start, align-items: flex-start, so a row with no width of its own shrank to its content: the pinned
+   readings' row, a plain wrapper, stood 220 px wide and squeezed three tiles into it, 1 Dec 5:40 PM) */
+.wg-col > * { pointer-events: auto; flex: none; width: 100%; }
 .wg-col[data-away] { opacity: 0; transform: translateX(-12px); }
 .wg-col[data-away] > * { pointer-events: none; }
 /* every card is a slide card's width on this screen (place.ts columnRect, galleryRect: layout/slide-scale.ts) */

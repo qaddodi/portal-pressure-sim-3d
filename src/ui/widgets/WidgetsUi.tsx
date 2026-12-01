@@ -22,7 +22,7 @@ import { GROUPS, SLIDE_KIND, cardsOf, groupOf, nameOf, type CardId, type Group }
 import { CardFault, CardPicture } from './catalogue.tsx';
 import { usePatientKey } from './live.ts';
 import { placeInGroup, stepCard, useWidgets } from './store.ts';
-import { PIC_CLASSES, columnRect, footPlace, galleryRect, pinsHere, pinsThatFit, waitingWords, widgetCardW } from './place.ts';
+import { COL_FOOT, PIC_CLASSES, columnRect, footPlace, galleryRect, pinsHere, pinsThatFit, waitingWords, widgetCardW } from './place.ts';
 import { readBox, readMetric } from '../layout-snap.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { openCharts } from '../cards/card-want.ts';
@@ -217,8 +217,6 @@ function MacWidgets({ away }: { away: boolean }) {
   // (ends the drag under way: its window listeners, its drop timer and its still go; rec 48)
   const dragEnd = useRef<(() => void) | null>(null);
   const colRef = useRef<HTMLDivElement>(null);
-  // (the column's foot fades only while its cards are taller than the room: widgets.css `.wg-col[data-scrolls]`, so the cards' glass blurs the figure the rest of the time)
-  const [scrolls, setScrolls] = useState(false);
   // (what is left of the column's height under its cards, px: another card is pinned under them only when it stands in it, else Pin swaps the lowest; 3:19 PM)
   const [free, setFree] = useState(0);
   // (the cards' own height in the column, px, for the still box it publishes: card rec 4)
@@ -234,11 +232,11 @@ function MacWidgets({ away }: { away: boolean }) {
       const cards = kids.filter((c) => isCard(c) && !c.classList.contains('leaving') && !c.classList.contains('lifted'));
       const rows = kids.filter((c) => !isCard(c) && !c.classList.contains('wg-slot'));
       setStand(pinsThatFit(rows.map((c) => readMetric(c, 'offsetHeight')), cards.map((c) => readMetric(c, 'offsetHeight')), col.h + LIFT_TOP));
-      // (the column's height is its rows' as they stand in it: a card waiting off the column, absolute and unseen, takes none; its 40 px foot under the last)
-      const sh = kids.filter((c) => !c.classList.contains('off') && !c.classList.contains('lifted')).reduce((m, c) => Math.max(m, readMetric(c, 'offsetTop') + readMetric(c, 'offsetHeight')), 0) + 40;
-      setScrolls(sh > readMetric(el, 'clientHeight') + 1);
+      // (the column's height is its rows' as they stand in it: a card waiting off the column, absolute and unseen, takes none; its foot under the last, place.ts COL_FOOT)
+      const flow = kids.filter((c) => !c.classList.contains('off') && !c.classList.contains('lifted'));
+      const sh = flow.reduce((m, c) => Math.max(m, readMetric(c, 'offsetTop') + readMetric(c, 'offsetHeight')), 0) + COL_FOOT;
       setFree(Math.max(0, Math.round(col.h + LIFT_TOP - sh)));
-      setStackH(Math.max(0, Math.min(col.h, Math.round(sh - LIFT_TOP - 40))));
+      setStackH(Math.max(0, Math.min(col.h, Math.round(sh - LIFT_TOP - COL_FOOT))));
     };
     look();
     return observeThenFit([el, ...el.children], look);
@@ -470,7 +468,7 @@ function MacWidgets({ away }: { away: boolean }) {
   return (
     <>
       {/* (a press anywhere on a pinned card makes it the card in use, as on a gallery card: rec 12) */}
-      <div className="wg-col" ref={colRef} data-away={hideCol || undefined} data-drop={drag?.at != null || undefined} data-scrolls={scrolls || undefined}
+      <div className="wg-col" ref={colRef} data-away={hideCol || undefined} data-drop={drag?.at != null || undefined}
         onPointerDownCapture={(e) => {
           const c = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-card]') : null;
           if (c) setWorked(c.dataset.card as CardId);
