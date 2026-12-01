@@ -33,7 +33,8 @@ test('every host reads the one rule: no picture size is written anywhere else', 
   assert.match(body, /const asked = slidePlot\(w, vh\);/);
   const ui = readFileSync(`${ROOT}src/ui/widgets/WidgetsUi.tsx`, 'utf8');
   assert.match(ui, /const square = pictureSize\('pinned', vp, col\.w\)\.square;/);
-  assert.match(ui, /const square = pictureSize\('sheet', vp, p\.w\)\.square;/);
+  // (the phone's sheet at its width: over the dock, or the left column's on a phone held sideways, foot-swipe.ts sidePlace)
+  assert.match(ui, /const w = side \? sp\.w : p\.w;\n  const square = pictureSize\('sheet', vp, w\)\.square;/);
   assert.match(readFileSync(`${ROOT}src/ui/widgets/instruments.tsx`, 'utf8'), /const plot = widgetPlot\(square\)/);
   for (const f of ['src/ui/talk/ToolCardBody.tsx', 'src/ui/widgets/WidgetsUi.tsx', 'src/ui/widgets/instruments.tsx']) {
     assert.doesNotMatch(readFileSync(`${ROOT}${f}`, 'utf8'), /Math\.min\((200|220|260), /, `${f}: a picture size of its own`);
