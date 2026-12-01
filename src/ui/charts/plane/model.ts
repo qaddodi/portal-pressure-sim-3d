@@ -79,7 +79,8 @@ export function planeReading(pl: PlaneDef, fp: Fp | null | undefined, ctx: strin
 }
 /** The stiffness and platelets plane (any plane whose axes are the liver stiffness and the platelets): the one that is read against Baveno VIII's rules, so the one where their context matters. */
 export const isStiffPlane = (pl: PlaneDef | null | undefined): boolean => !!pl && pl.x.key === 'lsm' && pl.y.key === 'plt';
-/** The context of a case on this plane (a slide that already says in its own words that the criteria do not apply, zoneNote, keeps them): 'congested' or 'vascular' where the rules do not apply to it (charts/stiff/context.ts), else null. A plane of other readings has none. */
+/** The context of a case on this plane: 'congested' or 'vascular' where Baveno VIII's rules do not apply to it (charts/stiff/context.ts). */
+// (a slide that already says in its own words that the criteria do not apply, zoneNote, keeps them)
 export const planeCtx = (pl: PlaneDef | null | undefined, fp: Fp | null | undefined): string | null => (isStiffPlane(pl) && !pl!.zoneNote ? ctxOfFp(fp) : null);
 /** A tool's plane: its plane field, its own x, y and zones, or the CSPH plane (2D toolPlane). */
 export const toolPlane = (t: { plane?: PlaneSpec; x?: Axis | string; y?: Axis | string; zones?: Zone[] | string; base?: string } | null | undefined): PlaneDef | null =>
@@ -91,9 +92,10 @@ export function planeWords(pl: PlaneDef, pts0: readonly { f: Fp; name: string }[
   const pts = pts0.map((p) => ({ ...p, f: plotted(p.f) })), ring = plotted(ring0);
   const left = pts0.filter((p) => hvpgNotMeasurable(p.f) && (pl.x.key === 'hvpg' || pl.y.key === 'hvpg')).map((p) => p.name);
   const rg = ring ? shownReading(pl, ring) : null;
+  const caseZone = ctx ? ctxLine(ctx) : (rg ? zoneOf(pl, rg)?.t : '') || '';
   return `${pl.y.name} against ${pl.x.name}` + (pts.length ? ': ' + pts.filter((p) => Number.isFinite(p.f?.[pl.x.key]) && Number.isFinite(p.f?.[pl.y.key])).map((p) => { const f = shownReading(pl, p.f); return `${p.name}, ${valOf(pl.x.key, f[pl.x.key])} and ${valOf(pl.y.key, f[pl.y.key])}, ${zoneOf(pl, f)?.t || ''}`; }).join('; ') : '')
     + (rg && Number.isFinite(rg[pl.x.key]) && Number.isFinite(rg[pl.y.key])
-      ? `; this case ${valOf(pl.x.key, rg[pl.x.key])} ${unitOf(pl.x.key)} and ${valOf(pl.y.key, rg[pl.y.key])} ${unitOf(pl.y.key)}, ${ctx ? ctxLine(ctx) : zoneOf(pl, rg)?.t || ''}` : '')
+      ? `; this case ${valOf(pl.x.key, rg[pl.x.key])} ${unitOf(pl.x.key)} and ${valOf(pl.y.key, rg[pl.y.key])} ${unitOf(pl.y.key)}, ${caseZone}` : '')
     + (left.length ? `; ${left.join(', ')}: HVPG ${NOT_MEASURABLE.toLowerCase()}, so not plotted` : '');
 }
 

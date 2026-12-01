@@ -516,6 +516,7 @@
  "src/ui/charts/plane/entry.ts": 4,
  "src/ui/charts/plane/frame.ts": 7,
  "src/ui/charts/plane/iso-names.ts": 1,
+ "src/ui/charts/plane/model.ts": 19,
  "src/ui/charts/plot/labels.ts": 3,
  "src/ui/charts/profile/ProfileCard.tsx": 3,
  "src/ui/charts/profile/entry.ts": 1,
