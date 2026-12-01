@@ -133,7 +133,8 @@ test('a chart wrapper that the 2D sheets give a height is held to its picture (c
   const walk = (d: URL) => { for (const e of readdirSync(d, { withFileTypes: true })) { const u = new URL(e.name + (e.isDirectory() ? '/' : ''), d); if (e.isDirectory()) walk(u); else if (e.name.endsWith('Card.tsx')) for (const m of readFileSync(u, 'utf8').matchAll(/<div className="(pz-[a-z]+)[" ]/g)) wrappers.add(m[1]!); } };
   walk(new URL('../src/ui/charts/', import.meta.url));
   assert.ok(wrappers.has('pz-flowtime') && wrappers.has('pz-curve'), 'the wrapper scan finds the chart cards');
-  const sized = [...wrappers].filter((c) => new RegExp(`(^|\\n)[^{}]*\\.${c}(?![\\w-])[^{}]*\\{[^}]*(?<![\\w-])height:`).test(sheets));
+  // (the wrapper itself is the rule's subject: `.pz-table .pz-arr .pz-ag { height }` sizes an arrow inside it, not the wrapper)
+  const sized = [...wrappers].filter((c) => new RegExp(`(^|\\n)[^{}]*\\.${c}(?![\\w-])(?:[:[][^\\s,{]*)*\\s*[,{][^}]*?(?<![\\w-])height:`).test(sheets));
   const unheld = sized.filter((c) => !heldBy.includes(`.${c}`) && c !== 'pz-prof');
   assert.deepEqual(unheld, [], `2D gives ${unheld.join(', ')} a height of its own and charts.css does not hold it to the picture`);
   assert.match(readFileSync(new URL('../src/ui/deck-ui.css', import.meta.url), 'utf8'), /\.pz-tool > \.pz-prof \{ height: auto;/, 'the profile is held in deck-ui.css');
