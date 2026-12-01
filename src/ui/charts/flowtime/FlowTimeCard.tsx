@@ -13,9 +13,13 @@ import { layoutOf } from '../../layout/rules2d.ts';
 import '../charts.css';
 
 /** Two readings over a time-lapse (or around a meal). k (0 to 1) is how far along the time-lapse it is: the heads glide after it, never jump. A new trail dissolves in over the old chart. */
-export function FlowTimeCard({ trail, k = 1, lines = MEAL_LINES, clock: ck = 'meal', given = null, view = null, rx = [], height, refs = [] }: { trail: Trail | null | undefined; k?: number; lines?: readonly string[]; clock?: 'meal' | 'days'; given?: Record<string, number> | null; view?: FlowView | null; rx?: readonly string[]; height?: number; /** reference ticks (model.ts refsOf) */ refs?: readonly FlowRef[] }) {
-  const key = JSON.stringify([ck, lines, given, view, trail?.[0], trail?.at(-1), trail?.length]);
-  const ser = useMemo(() => flowTimeSeries(trail, ck, lines, given, view), [key]);  // eslint-disable-line react-hooks/exhaustive-deps
+export function FlowTimeCard({ trail, k = 1, lines = MEAL_LINES, clock: ck = 'meal', given = null, view = null, rx = [], height, refs = [], ghost = null }: { trail: Trail | null | undefined; k?: number;
+  /** another patient's trail of the same lines, drawn whole and dotted under these (the After a meal card's healthy adult) */
+  ghost?: Trail | null; lines?: readonly string[]; clock?: 'meal' | 'days'; given?: Record<string, number> | null; view?: FlowView | null; rx?: readonly string[]; height?: number;
+  /** reference ticks (model.ts refsOf) */
+  refs?: readonly FlowRef[] }) {
+  const key = JSON.stringify([ck, lines, given, view, trail?.[0], trail?.at(-1), trail?.length, ghost?.[0], ghost?.at(-1), ghost?.length]);
+  const ser = useMemo(() => flowTimeSeries(trail, ck, lines, given, view, ghost), [key]);  // eslint-disable-line react-hooks/exhaustive-deps
   const painter = useRef<ChartPainter | null>(null);
   const ctx = useRef<ChartCtx | null>(null);
   const shown = useRef(0), seen = useRef<unknown>(null);

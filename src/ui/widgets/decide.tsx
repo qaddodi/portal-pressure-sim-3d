@@ -48,7 +48,7 @@ function snapFor(want: string): Promise<{ id: string; slide: SlideState } | null
 /** The live patient as a slide's state (its fingerprint, settings and a snapshot of the model to start each step from), once it has stood still for SETTLE_MS; null until then. `id` names it in the
  *  cards' kept results, so the same patient is never worked out twice. Nothing is asked while the card rests (rec 61): a card below the fold, turned over, or away asks for nothing, and
  *  so starts no sweep, until it is seen. */
-function useLiveSlide(): { id: string; slide: SlideState } | null {
+export function useLiveSlide(): { id: string; slide: SlideState } | null {
   useParamsTick((s) => s.tick);
   // (the frames are watched for the disease clock's day only: the key is a string, so a beat that changes nothing it names renders nothing)
   const want = useEngineAwake((s) => { void s.frames; return patientKey(s.presetId, patient.params, latest.frame); });

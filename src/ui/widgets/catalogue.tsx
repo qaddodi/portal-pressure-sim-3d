@@ -32,6 +32,8 @@ import { LazyBoundary } from '../shell/LazyBoundary.tsx';
 const Treatments = lazyRetry(() => import('./decide.tsx').then((m) => ({ default: m.TreatmentsPicture })));
 const Around = lazyRetry(() => import('./around.tsx').then((m) => ({ default: m.AroundPicture })));
 const WhatIf = lazyRetry(() => import('./decide.tsx').then((m) => ({ default: m.WhatIfPicture })));
+// (After a meal: the slide's flow-time card with the meal run for this patient on the sweep engines, read in when it is first shown: rec 88)
+const Meal = lazyRetry(() => import('./meal.tsx').then((m) => ({ default: m.MealPicture })));
 import { PlanePicture, SaagPicture, ThenNowPicture } from './pictures.tsx';
 export { CARD_FAULT, CardFault, CardFaultNote } from '../cards/CardBoundary.tsx';
 
@@ -51,8 +53,8 @@ function Fluid() {
 
 const INSTRUMENTS: readonly string[] = ['overtime', 'trend', 'doppler', 'fibroscan', 'endoscopy', 'trials'] satisfies InstrumentId[];
 const isInstrument = (id: CardId): id is InstrumentId => INSTRUMENTS.includes(id);
-type Still = 'vitals' | 'abdomen' | 'fluid' | 'watch' | 'around' | 'stent' | 'treat' | 'whatif' | InstrumentId;
-const STILLS: readonly string[] = ['vitals', 'abdomen', 'fluid', 'watch', 'around', 'stent', 'treat', 'whatif'];
+type Still = 'vitals' | 'abdomen' | 'fluid' | 'watch' | 'around' | 'stent' | 'treat' | 'whatif' | 'meal' | InstrumentId;
+const STILLS: readonly string[] = ['vitals', 'abdomen', 'fluid', 'watch', 'around', 'stent', 'treat', 'whatif', 'meal'];
 const isStill = (id: CardId): id is Still => STILLS.includes(id) || isInstrument(id);
 
 /** The cards that do not read the fingerprint (their own engine reads, or none). */
@@ -68,6 +70,7 @@ function still(id: Still, square: number): ReactNode {
     case 'stent': return <StentPicture />;
     case 'treat': return <LazyBoundary><Treatments /></LazyBoundary>;
     case 'whatif': return <LazyBoundary><WhatIf /></LazyBoundary>;
+    case 'meal': return <LazyBoundary><Meal /></LazyBoundary>;
   }
 }
 

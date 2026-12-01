@@ -44,31 +44,42 @@ export const trailKeys = (tool: { lines?: readonly string[] } | null | undefined
 export const withUnit = (v: number, d: number, unit: string) => `${v.toFixed(d)}${unit[0] === '%' ? '%' : ` ${unit}`}`;
 
 export type Trail = readonly (readonly number[])[];
-export interface FlowSeries { min: number[]; pv: number[]; flow: number[]; pScale: Scale; fScale: Scale; ax: Axis }
+export interface FlowSeries {
+  min: number[]; pv: number[]; flow: number[]; pScale: Scale; fScale: Scale; ax: Axis;
+  /** another patient's same lines, drawn dotted under these (the After a meal card's healthy adult); none: no such line */
+  ghost?: { pv: number[]; flow: number[] } | null;
+}
 export interface FlowView { scales?: Record<string, readonly [number, number, number]>; before?: Record<string, number> }
 
 /** trail: [[day, ...the model's lines], ...] → the series one value a step from ax.from to ax.end, each one's scale, and the axis. */
-export function flowTimeSeries(trail: Trail | null | undefined, clock: 'meal' | 'days' = 'meal', lines: readonly string[] = MEAL_LINES, given: Record<string, number> | null = null, view: FlowView | null = null): FlowSeries | null {
+export function flowTimeSeries(trail: Trail | null | undefined, clock: 'meal' | 'days' = 'meal', lines: readonly string[] = MEAL_LINES, given: Record<string, number> | null = null, view: FlowView | null = null,
+  ghost: Trail | null = null): FlowSeries | null {
   const model = modelLines(lines), col = (k: string) => 1 + model.indexOf(k);
-  const pts = (trail || []).filter((r) => r && model.every((k) => Number.isFinite(r[col(k)])));
+  const rows = (t: Trail | null | undefined) => (t || []).filter((r) => r && model.every((k) => Number.isFinite(r[col(k)])));
+  const pts = rows(trail), gpts = rows(ghost);
   if (pts.length < 2 || lines.some((k) => opt(k).given && !Number.isFinite(given?.[k]))) return null;
   const d0 = pts[0]![0]!, span = Math.max(1e-6, pts.at(-1)![0]! - d0);
   const ax: Axis = clock === 'days' ? { from: 0, rise: Math.max(1, Math.round(span)), end: Math.max(1, Math.round(span)) } : MINUTES;
   const x = lines.map((k) => LINE[k]?.[4] ?? 1);
-  const at = (j: number, m: number) => {
-    const p = clamp(m / ax.rise, 0, 1), k = lines[j]!;
+  // (a trail's value of line j at minute m: its days spread over the rise, as the slide's time-lapse plays them)
+  const along = (ps: (readonly number[])[], j: number, m: number) => {
+    const p = clamp(m / ax.rise, 0, 1), k = lines[j]!, e0 = ps[0]![0]!, sp = Math.max(1e-6, ps.at(-1)![0]! - e0);
     if (opt(k).given) return (((opt(k).base || 0) - (opt(k).base ? 1 : -1) * given![k]! * p) * x[j]!);
-    const d = d0 + span * p, i = clamp(pts.findIndex((r) => r[0]! >= d), 1, pts.length - 1);
-    const f = clamp((d - pts[i - 1]![0]!) / Math.max(1e-9, pts[i]![0]! - pts[i - 1]![0]!), 0, 1);
-    return (pts[i - 1]![col(k)]! + (pts[i]![col(k)]! - pts[i - 1]![col(k)]!) * f) * x[j]!;
+    const d = e0 + sp * p, i = clamp(ps.findIndex((r) => r[0]! >= d), 1, ps.length - 1);
+    const f = clamp((d - ps[i - 1]![0]!) / Math.max(1e-9, ps[i]![0]! - ps[i - 1]![0]!), 0, 1);
+    return (ps[i - 1]![col(k)]! + (ps[i]![col(k)]! - ps[i - 1]![col(k)]!) * f) * x[j]!;
   };
   const min = Array.from({ length: ax.end - ax.from + 1 }, (_, k) => ax.from + k);
   const lead = clock === 'days' && view?.before && lines.every((k) => Number.isFinite(view.before![k])) ? 1 : 0;
-  const col0 = (j: number) => Array.from({ length: min.length }, (_, k) => (k < lead ? view!.before![lines[j]!]! * x[j]! : at(j, min[k]!)));
+  const col0 = (j: number) => Array.from({ length: min.length }, (_, k) => (k < lead ? view!.before![lines[j]!]! * x[j]! : along(pts, j, min[k]!)));
   const pv = col0(0), flow = col0(1);
+  // (the dotted lines: the other trail on the same clock; a model line only, never a given one)
+  const g = gpts.length >= 2 && !lines.some((k) => opt(k).given) ? { pv: min.map((m) => along(gpts, 0, m)), flow: min.map((m) => along(gpts, 1, m)) } : null;
   const o = (j: number): LineOpt => (view?.scales?.[lines[j]!] ? { ...opt(lines[j]!), scale: view.scales[lines[j]!] } : opt(lines[j]!));
-  const [pScale, fScale] = pairScales(pv, flow, o(0), o(1), !opt(lines[0]!).given && !opt(lines[1]!).given && LINE[lines[0]!]?.[1] === LINE[lines[1]!]?.[1]);
-  return { min, pv, flow, pScale, fScale, ax };
+  // (each axis is fitted to its line and, when there is one, the dotted line beside it, so both stand inside the plot)
+  const same = !opt(lines[0]!).given && !opt(lines[1]!).given && LINE[lines[0]!]?.[1] === LINE[lines[1]!]?.[1];
+  const [pScale, fScale] = pairScales(g ? [...pv, ...g.pv] : pv, g ? [...flow, ...g.flow] : flow, o(0), o(1), same);
+  return { min, pv, flow, pScale, fScale, ax, ...(g ? { ghost: g } : {}) };
 }
 /** The chart's own reading of each model line at share p (0 to 1) of its time-lapse: the trail's value there, the number its head prints. */
 export function trailReading(trail: Trail | null | undefined, lines: readonly string[], p: number): Record<string, number> | null {
