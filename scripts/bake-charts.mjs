@@ -14,25 +14,29 @@ process.env.PPS_NO_BAKED = '1';   // (the bake works live: it must never read th
 const dir = fileURLToPath(new URL('../public/baked/', import.meta.url));
 const { bakeDecks, allCopiedDecks, encodeDeck } = await import('../src/ui/charts/baked/make.ts');
 const { deckSig, engineKey } = await import('../src/ui/charts/baked/key.ts');
+const { notesKey } = await import('../src/ui/charts/baked/notes.ts');
 const file = (id) => `${dir}charts-${engineKey()}-${id}.json`;
+const nfile = (id) => `${dir}notes-${notesKey()}-${id}.json`;   // (what only the printed notes read: a file of its own, fetched when Print notes is pressed)
 
 if (!isMainThread) {
   const done = {};
   let t = Date.now();
-  await bakeDecks(workerData.ids, (d, b) => { const text = encodeDeck(b); writeFileSync(file(d.id), text); done[d.id] = { ms: Date.now() - t, bytes: text.length, gz: gzipSync(text, { level: 9 }).length }; t = Date.now(); });
+  await bakeDecks(workerData.ids, (d, b) => { const text = encodeDeck(b); writeFileSync(file(d.id), text); done[d.id] = { ms: Date.now() - t, bytes: text.length, gz: gzipSync(text, { level: 9 }).length }; t = Date.now(); },
+    (d, n) => { writeFileSync(nfile(d.id), JSON.stringify(n)); });
   parentPort.postMessage(done);
   process.exit(0);
 }
 
 const t0 = Date.now();
 const decks = await allCopiedDecks();
-const current = (d) => { try { const j = JSON.parse(readFileSync(file(d.id), 'utf8')); return j.key === engineKey() && j.sig === deckSig(d); } catch { return false; } };
+const fresh = (f, d, key) => { try { const j = JSON.parse(readFileSync(f, 'utf8')); return j.key === key && j.sig === deckSig(d); } catch { return false; } };
+const current = (d) => fresh(file(d.id), d, engineKey()) && fresh(nfile(d.id), d, notesKey());
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
 const todo = decks.filter((d) => (!only || only.includes(d.id)) && !current(d)).map((d) => d.id);
 if (process.argv.includes('--check')) { console.log(todo.length ? `baked charts: ${todo.length} deck(s) missing or for other numbers` : 'baked charts: current'); process.exit(todo.length ? 1 : 0); }
 mkdirSync(dir, { recursive: true });
 // (files of another engine key are of no use any more)
-for (const f of existsSync(dir) ? readdirSync(dir) : []) if (/^charts-/.test(f) && !f.startsWith(`charts-${engineKey()}-`)) rmSync(`${dir}${f}`);
+for (const f of existsSync(dir) ? readdirSync(dir) : []) if ((/^charts-/.test(f) && !f.startsWith(`charts-${engineKey()}-`)) || (/^notes-/.test(f) && !f.startsWith(`notes-${notesKey()}-`))) rmSync(`${dir}${f}`);
 const n = Math.max(1, Math.min(todo.length, cpus().length, 4)), lanes = Array.from({ length: n }, () => []);
 // (the longest first, dealt round the lanes, so the threads end together: a deck's time follows its slide count)
 const weight = new Map(decks.map((d) => [d.id, d.slides.length]));

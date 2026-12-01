@@ -15,6 +15,8 @@ import { WAVE_SECS, packTrace, waveVessel, type Trace } from '../../talk/table-w
 import { ownStepOf } from '../../talk/table-own.ts';
 import { encodeResults, type BakedDeck, type BakedState } from './store.ts';
 import { flagStep } from '../../../engine/hv-flag.ts';
+import { bakeNotesDeck, historyEngine } from './notes-make.ts';
+import type { NotesDeck } from './notes.ts';
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -45,7 +47,8 @@ const light = (st: StepResult | undefined): BakedState | null => (st ? { fp: st.
 const toolOf = (s: CopiedSlide) => ((s as Any).tool ?? {}) as Record<string, Any>;
 
 /** One deck's states and charts. `patients` collects the patients no slide shows (the plane's rows). */
-export async function bakeDeck(deck: CopiedDeck, eng: ReturnType<typeof nodeEngine>, healthy: BakedDeck['healthy']): Promise<BakedDeck> {
+type NotesOut = { hist: ReturnType<typeof historyEngine>; on(n: NotesDeck): void };
+export async function bakeDeck(deck: CopiedDeck, eng: ReturnType<typeof nodeEngine>, healthy: BakedDeck['healthy'], notes?: NotesOut): Promise<BakedDeck> {
   const seq = sequencer(1), steps = chainOf(deck.slides);
   const out: (StepResult | undefined)[] = [];
   const core = createCore((m: Any) => { seq.message(m); if (m.type === 'seqStep' && m.i >= 1) out[m.i - 1] = seq.results[m.i]; });
@@ -110,19 +113,20 @@ export async function bakeDeck(deck: CopiedDeck, eng: ReturnType<typeof nodeEngi
       }
     }
   }
+  if (notes) notes.on(await bakeNotesDeck(deck, out, notes.hist));   // (what only the printed notes read, from the same chain: notes-make.ts)
   return b;
 }
 
 /** Every deck's file (a test, or one thread of the script). `only`: deck ids. */
-export async function bakeDecks(only?: readonly string[], on?: (d: CopiedDeck, b: BakedDeck) => void): Promise<Record<string, BakedDeck>> {
-  const eng = nodeEngine(), out: Record<string, BakedDeck> = {};
+export async function bakeDecks(only?: readonly string[], on?: (d: CopiedDeck, b: BakedDeck) => void, onNotes?: (d: CopiedDeck, n: NotesDeck) => void): Promise<Record<string, BakedDeck>> {
+  const eng = nodeEngine(), hist = onNotes ? historyEngine() : null, out: Record<string, BakedDeck> = {};
   const healthy = ((await eng.sequence([{ preset: 'healthy' }]))[0]?.fp ?? null) as BakedDeck['healthy'];
   for (const d of await allCopiedDecks()) {
     if (only && !only.includes(d.id)) continue;
-    out[d.id] = await bakeDeck(d, eng, healthy);
+    out[d.id] = await bakeDeck(d, eng, healthy, hist ? { hist, on: (n) => onNotes!(d, n) } : undefined);
     on?.(d, out[d.id]!);
   }
-  eng.dispose();
+  eng.dispose(); hist?.dispose();
   return out;
 }
 

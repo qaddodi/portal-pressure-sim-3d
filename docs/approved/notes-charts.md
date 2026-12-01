@@ -24,9 +24,16 @@ renders each slide's data card to markup with its charts set to print. `src/ui/d
   bedside's black (coordinator's call, 1 Dec: one piece on the page, less ink; `ir-shims.js onPaper`). The FibroScan (`fibroscan`): its stiffness bar from the slide's own reading, with the
   platelets when the slide's tiles name them. Its elastogram is drawn on the GPU and has no picture on paper. `notes-charts.ts PRINTS_AT_END`.
 
+## Printed from the model's recording (1 Dec 2026: "every card we can add" goes in the learner notes)
+- The Doppler (all 42 slides) and the beat-by-beat record (12 slides). The build (`scripts/bake-charts.mjs`, `src/ui/charts/baked/notes-make.ts`) runs the engine's own `history` on each slide's snap and saves the
+  record in `public/baked/notes-<key>-<deck>.json`, a file of its own that only the notes fetch (`notes.ts`, lazy; the talk's charts file and the first load are unchanged).
+- The Doppler picture is drawn by the card's own `DopplerModel.frameFor`, given a feed and a source of its own (`DopplerSource`: probe, gate, parameters), so printing never reads or writes the live record, probe or stores
+  (`tests/notes-recorded.test.ts`). The beat card takes `recorded` (`BeatCard.tsx recordedOf`). Monitors print on the app's light paper: the black plate takes the panel colour, the white ink the text colour (`print.tsx onPaperFrame`).
+- A slide with no recording in the file stays off the paper as before.
+- Not yet: a procedure's graph (9 slides): its line is the live model's frames after the change, which need the worker's clock replayed in node.
+
 ## Left off, on purpose
-- The other Tests devices (`INSTRUMENT_TOOLS` in `src/decks/charts.ts`, one list: the Doppler, the abdominal ultrasound, the scope and its wall view), a procedure's graph (`evgraph`)
-  and the beat-by-beat record (`trace` with `range: 'beats'`). Their trace is the model's own seconds recorded live, or a picture drawn on the GPU. At rest they are an empty
+- The other Tests devices (`INSTRUMENT_TOOLS` in `src/decks/charts.ts`, one list: the abdominal ultrasound, the scope and its wall view) and, until its recording is baked, a procedure's graph (`evgraph`). Their trace is the model's own seconds recorded live, or a picture drawn on the GPU. At rest they are an empty
   monitor ("Acquiring…") or a graph stopped at its start. `notes-charts.ts playsLive`.
   (1 Dec: f299cd7f kept its own short list and printed empty Doppler and FibroScan pictures, 5 of them on the Stiffness core talk; it now reads the one list.)
 - Criteria lists and tables print as words (their words are in On screen), except the criteria cards that draw a chart (the Child–Pugh score, the Baveno rule chart).

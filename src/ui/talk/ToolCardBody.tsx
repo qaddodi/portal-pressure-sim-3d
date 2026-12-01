@@ -54,6 +54,8 @@ import { refsOf } from '../charts/flowtime/model.ts';
 import type { FlowView } from '../charts/flowtime/model.ts';
 import { SaagCard } from '../charts/saag/SaagCard.tsx';
 import { EvGraphCard } from '../charts/evgraph/EvGraphCard.tsx';
+import { paperOf } from './paper-cards.ts';
+import { notesOf } from '../charts/baked/notes.ts';
 import { evRunFor, restoreEvRun } from '../charts/evgraph/live.ts';
 import { partBaseOf } from '../../decks/overlay.ts';
 import { eventGraphOf } from '../charts/evgraph/model.ts';
@@ -136,7 +138,7 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
   // (only the charts of the live model follow its frames: any other kind re-rendered on every frame for nothing, and every fresh object it handed down redrew its chart)
   useEngine((s) => (FRAMED.has(kind) ? s.frames : 0));
   // (on paper, the slide's own state alone: never the live model's frame, which is whatever the screen shows when Print is pressed)
-  const frame = useContext(ChartEnv)?.print ? null : latest.frame;
+  const onPaper = !!useContext(ChartEnv)?.print, frame = onPaper ? null : latest.frame;
   // The slide's state as a chart takes it: ONE object while the state is the same. The body re-renders on every engine frame (the live model's charts follow its frames), and a state object made
   // fresh each time made the curve work out its goal again and the chart redraw on every one of them: the card flickered and the main thread never rested (Mohammad, 20 Nov: slide 10/11).
   const slideState = useMemo(() => (fp ? { fp: fp as never, params, base: st?.base, snap: st?.snap, pending: !!(st as { baked?: boolean } | undefined)?.baked } : null), [fp, params, st?.base, st?.snap, st]);  // eslint-disable-line react-hooks/exhaustive-deps
@@ -187,7 +189,7 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
     case 'stiffness': return <StiffCard lsm={(fp?.lsm as number | null | undefined) ?? null} plt={(fp?.plt as number | null | undefined) ?? null} note />;
     case 'trace':
       // beat by beat: the live record on EKG paper, the numbers the slide's own, the state before its event as two dotted lines (2D pressure-time.js on a slide)
-      if (tool.range === 'beats') return <BeatCard fp={fp as never} before={(refOf(cs as never, i, copied.slides as never, fpOf, stateOf) as never) ?? null} deltaLabel={typeof tool.deltaLabel === 'string' ? tool.deltaLabel : undefined} ekg={tool.ekg !== false} bp={tool.bp === true} />;
+      if (tool.range === 'beats') return <BeatCard fp={fp as never} before={(refOf(cs as never, i, copied.slides as never, fpOf, stateOf) as never) ?? null} deltaLabel={typeof tool.deltaLabel === 'string' ? tool.deltaLabel : undefined} ekg={tool.ekg !== false} bp={tool.bp === true} recorded={onPaper ? notesOf(deck.id)?.beats[slide.id] ?? null : null} />;
       return (
         <TraceCard
           chain={chainFor(copied.slides as never, stateOf, (results ?? []).map((r) => r && { fp: r.fp as never, params: r.params }), i, tool as never)} {...traceProps(tool as never)}
@@ -260,6 +262,8 @@ function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: Instr
   // On paper (the lecture notes, rendered to markup): the FibroScan's stiffness bar, the chart the pane draws under its elastogram, from the slide's own reading (the pane's slide pin:
   // the liver's or the spleen's, the platelets when the slide's tiles name them). The elastogram is drawn on the GPU and has no picture on paper.
   if (paper) {
+    // (the Doppler: the spectrum the model draws on the recording the build made of this slide's own state, registered by the notes: ui/tests/doppler/print.tsx)
+    if (kind === 'doppler') { const [deckId, ...rest] = slideKey.split('/'); return paperOf('doppler')?.({ deckId: deckId!, slideId: rest.join('/'), tool, fp: fp as Rec | null }) ?? null; }
     if (kind !== 'fibroscan' || tool.bar === false) return null;
     const organ = plan.organ ?? 'liver', f = (fp ?? {}) as Rec, v = Number(f[organ === 'liver' ? 'lsm' : 'ssm']), plt = Number(f.plt);
     const platelets = ((cs.tiles as string[] | undefined) ?? []).includes('plt');
