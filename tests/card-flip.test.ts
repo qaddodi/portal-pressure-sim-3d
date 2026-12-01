@@ -9,7 +9,7 @@ import { DEFAULT_TUNE, useWidgets } from '../src/ui/widgets/store.ts';
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 test('only a card with a choice of its own has a back: Doppler, FibroScan, Endoscopy, the ascites card (card-controls.md A1) and the vessel cross-section', () => {
-  assert.deepEqual([...HAS_BACK], ['doppler', 'fibroscan', 'endoscopy', 'abdomen', 'lumen']);
+  assert.deepEqual([...HAS_BACK], ['doppler', 'fibroscan', 'endoscopy', 'abdomen', 'lumen', 'stent']);
   for (const id of CARD_IDS) assert.equal(hasBack(id), HAS_BACK.includes(id));
 });
 

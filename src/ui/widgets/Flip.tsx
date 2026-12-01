@@ -11,6 +11,7 @@ import { hasBack, type CardId } from './catalogue-list.ts';
 import { DEFAULT_TUNE, useWidgets } from './store.ts';
 import type { DopMode } from '../tests/doppler/model.ts';
 import { AbdomenPane } from '../tests/abdomen/AbdomenPane.tsx';
+import { StentBack } from './stent.tsx';
 import './flip.css';
 import './controls.css';
 
@@ -108,6 +109,6 @@ function LumenBack(): ReactNode {
 export function CardBack({ id }: { id: CardId }): ReactNode {
   const body = id === 'doppler' ? <DopplerBack /> : id === 'fibroscan' ? <FibroBack /> : id === 'endoscopy' ? <EndoBack />
     // (the ascites card's back: serum albumin and diuretics, the Tests pane's own two rows; its face keeps the belly, the tap and the drain)
-    : id === 'abdomen' ? <AbdomenPane part="back" /> : id === 'lumen' ? <LumenBack /> : null;
+    : id === 'abdomen' ? <AbdomenPane part="back" /> : id === 'lumen' ? <LumenBack /> : id === 'stent' ? <StentBack /> : null;
   return <div className="wg-back" role="group" aria-label={`${id} settings`}>{body}</div>;
 }

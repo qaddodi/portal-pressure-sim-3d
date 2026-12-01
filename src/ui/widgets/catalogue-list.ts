@@ -21,6 +21,8 @@ export const REGISTRY = [
   { id: 'spleen', group: 'Look inside', name: 'Spleen stiffness', kind: 'stiffness', pane: null },
   { id: 'abdomen', group: 'Look inside', name: 'Abdomen and ascites', kind: 'abdomen', pane: 'abdomen' },
   { id: 'lumen', group: 'Look inside', name: 'Vessel cross-section', kind: 'lumen', pane: null },
+  // (the Tests card's TIPS view as a card: the stent view and the T3 row on its face, docs/approved/card-controls.md)
+  { id: 'stent', group: 'Look inside', name: 'TIPS stent test', kind: 'stent', pane: null },
   { id: 'doppler', group: 'Look inside', name: 'Doppler ultrasound', kind: 'doppler', pane: 'doppler' },
   { id: 'fibroscan', group: 'Look inside', name: 'FibroScan', kind: 'fibroscan', pane: 'fibroscan' },
   { id: 'endoscopy', group: 'Look inside', name: 'Endoscopy', kind: 'scope', pane: 'endoscopy' },
@@ -61,5 +63,5 @@ export const cardsOf = (g: Group): CardId[] => CARDS.filter((c) => c.group === g
 export const SLIDE_KIND = Object.fromEntries(CARDS.map((c) => [c.id, c.kind])) as Record<CardId, string>;
 
 /** The cards with a back (docs/approved/card-edit.md): a choice of their own to keep, so a flip button in the head turns them over to it. */
-export const HAS_BACK: readonly CardId[] = ['doppler', 'fibroscan', 'endoscopy', 'abdomen', 'lumen'];
+export const HAS_BACK: readonly CardId[] = ['doppler', 'fibroscan', 'endoscopy', 'abdomen', 'lumen', 'stent'];
 export const hasBack = (id: CardId): boolean => HAS_BACK.includes(id);
