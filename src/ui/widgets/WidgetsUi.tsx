@@ -9,14 +9,14 @@ import { Tabs } from '../surface/Tabs.tsx';
 import { GrabBar } from '../surface/parts.tsx';
 import { useOutsidePress } from '../surface/outside.ts';
 import { slideVars } from '../layout/slide-scale.ts';
-import { pictureSize } from '../layout/card-size.ts';
+import { CARD_MIN_H, pictureSize } from '../layout/card-size.ts';
 import { useBox } from '../bigtime/use-box.ts';
 import { I } from '../shell/icons.tsx';
 import { D_SURFACE, LEAVE_SLACK_MS } from '../motion.ts';
 import { usePresence, usePresentList } from '../surface/presence.ts';
 import { GROUPS, SLIDE_KIND, cardsOf, groupOf, nameOf, type CardId, type Group } from './catalogue-list.ts';
 import { CardPicture } from './catalogue.tsx';
-import { MAX_PINNED, placeInGroup, useWidgets } from './store.ts';
+import { placeInGroup, useWidgets } from './store.ts';
 import { PIC_CLASSES, columnRect, footPlace, galleryRect, pinsHere } from './place.ts';
 import { readBox, readMetric } from '../layout-snap.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
@@ -90,7 +90,7 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
   return (
     <article
       ref={ref} className={`wg-card ${cls}`.trim()} data-card={id} data-wait={shown ? undefined : ''}
-      style={{ ...slideVars(w, h), height: lockH || undefined, ...style }} onPointerDown={onPointerDown} aria-label={nameOf(id)}>
+      style={{ ...slideVars(w, h), minHeight: CARD_MIN_H, height: lockH || undefined, ...style }} onPointerDown={onPointerDown} aria-label={nameOf(id)}>
       {count != null ? (
         // the phone's card (Q2, approved): its group and "1 of 7" over its name
         <>
@@ -119,7 +119,11 @@ const groupTabs = (value: Group, onPick: (g: Group) => void) => (
 );
 
 /** A card being dragged out of the gallery: where the pointer is, and where in the column it would land (null: outside the column). */
-interface Drag { id: CardId; x: number; y: number; dx: number; dy: number; at: number | null }
+interface Drag { id: CardId; x: number; y: number; dx: number; dy: number; at: number | null; fits: boolean }
+
+/** The room the column keeps round its cards for their lift (the glass shadow, 0 10px 24px -8px: 16 px aside, 26 below, 6 above), so its scroll box never cuts the shadow off
+ *  (owner, 1 Dec 3:19 PM: "definitely some weird clipping of the shadows going on in the widgets pinned"). The cards stand where they did: the box grows out by it. */
+const LIFT_X = 24, LIFT_TOP = 8;
 
 function MacWidgets({ away }: { away: boolean }) {
   const vp = useUi((s) => s.vp), device = useUi((s) => s.device);
@@ -136,35 +140,48 @@ function MacWidgets({ away }: { away: boolean }) {
   const colRef = useRef<HTMLDivElement>(null);
   // (the column's foot fades only while its cards are taller than the room: widgets.css `.wg-col[data-scrolls]`, so the cards' glass blurs the figure the rest of the time)
   const [scrolls, setScrolls] = useState(false);
+  // (what is left of the column's height under its cards, px: another card is pinned under them only when it stands in it, else Pin swaps the lowest; 3:19 PM)
+  const [free, setFree] = useState(0);
   useEffect(() => {
     const el = colRef.current;
     if (!el) return;
-    const look = () => setScrolls(readMetric(el, 'scrollHeight') > readMetric(el, 'clientHeight') + 1);
+    const look = () => {
+      const sh = readMetric(el, 'scrollHeight');
+      setScrolls(sh > readMetric(el, 'clientHeight') + 1);
+      setFree(Math.max(0, Math.round(col.h + LIFT_TOP - sh)));
+    };
     look();
     return observeThenFit([el, ...el.children], look);
   }, [shown.length, col.h]);
   const square = pictureSize('pinned', vp, col.w).square;   // (the gallery's cards share the pinned column's: a pinned card is the card you picked)
 
+  // whether card `id` stands in what is left of the column: its height is its gallery card's (the same width, the same face), plus one gap
+  const galRef = useRef<HTMLDivElement>(null);
+  const fitsIn = (id: CardId): boolean => {
+    if (pinned.includes(id)) return true;
+    const g = galRef.current?.querySelector<HTMLElement>(`[data-card="${id}"]`);
+    return !!g && readBox(g).height + (pinned.length ? 12 : 0) <= free;
+  };
   // where a drop at height y lands: before the first pinned card whose middle is below it; with the column full, onto the card under the pointer (a swap)
-  const atOf = (x: number, y: number): number | null => {
-    if (x > col.x + col.w + 24) return null;
+  const atOf = (x: number, y: number, fits: boolean): number | null => {
+    if (x > col.x + col.w + LIFT_X) return null;
     const cards = [...(colRef.current?.querySelectorAll<HTMLElement>(':scope > .wg-card:not(.leaving)') ?? [])];
-    if (pinned.length >= MAX_PINNED) { const i = cards.findIndex((c) => { const r = readBox(c); return y >= r.top && y <= r.bottom; }); return i >= 0 ? i : MAX_PINNED - 1; }
+    if (!fits && cards.length) { const i = cards.findIndex((c) => { const r = readBox(c); return y >= r.top && y <= r.bottom; }); return i >= 0 ? i : cards.length - 1; }
     const i = cards.findIndex((c) => { const r = readBox(c); return y < r.top + r.height / 2; });
     return i < 0 ? cards.length : i;
   };
   const startDrag = (id: CardId) => (e: RPointerEvent<HTMLElement>) => {
     if (e.button !== 0) return;
-    const box = readBox(e.currentTarget), x0 = e.clientX, y0 = e.clientY;
+    const box = readBox(e.currentTarget), x0 = e.clientX, y0 = e.clientY, fits = fitsIn(id);
     let moved = false;
     const move = (ev: PointerEvent) => {
       if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
       moved = true;
-      setDrag({ id, x: ev.clientX, y: ev.clientY, dx: x0 - box.left, dy: y0 - box.top, at: atOf(ev.clientX, ev.clientY) });
+      setDrag({ id, x: ev.clientX, y: ev.clientY, dx: x0 - box.left, dy: y0 - box.top, at: atOf(ev.clientX, ev.clientY, fits), fits });
     };
     const up = (ev: PointerEvent) => {
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
-      if (moved) { const at = ev.type === 'pointerup' ? atOf(ev.clientX, ev.clientY) : null; if (at != null) pin(id, at); setDrag(null); }
+      if (moved) { const at = ev.type === 'pointerup' ? atOf(ev.clientX, ev.clientY, fits) : null; if (at != null) pin(id, at, fits); setDrag(null); }
     };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   };
@@ -174,9 +191,9 @@ function MacWidgets({ away }: { away: boolean }) {
   return (
     <>
       <div className="wg-col" ref={colRef} data-away={hideCol || undefined} data-drop={drag?.at != null || undefined} data-scrolls={scrolls || undefined}
-        style={{ left: col.x, top: col.y, width: col.w, maxHeight: col.h }} aria-label="Pinned cards">
+        style={{ left: col.x - LIFT_X, top: col.y - LIFT_TOP, width: col.w + 2 * LIFT_X, maxHeight: col.h + LIFT_TOP }} aria-label="Pinned cards">
         {shown.map(({ id, leaving }) => {
-          const swap = !!drag && drag.at === pinned.indexOf(id) && pinned.length >= MAX_PINNED;
+          const swap = !!drag && !drag.fits && drag.at === pinned.indexOf(id);
           return <WidgetCard key={id} id={id} square={square} cls={`${leaving ? 'leaving' : ''}${swap ? ' swap' : ''}`} act={open && !leaving ? 'Remove' : null} onAct={() => unpin(id)} />;
         })}
         {pinned.length && !open ? <button type="button" className="wg-edit" onClick={toggle}>Edit</button> : null}
@@ -184,15 +201,15 @@ function MacWidgets({ away }: { away: boolean }) {
       {panel.shown ? (
         <section key="gallery" className={`wg-gallery${panel.leaving ? ' leaving' : ''}`} style={{ left: gal.x, top: gal.y, width: gal.w, height: gal.h }} aria-label="Add a card">
           <div className="wg-gh"><h2 className="wg-gt">Add a card</h2><button type="button" className="wg-done" onClick={close}>Done</button></div>
-          {pinned.length >= MAX_PINNED ? <p className="wg-full">Two pinned, the most there can be. Pin swaps the lower one; drop a card onto either to swap it.</p> : null}
+          {pinned.length && free < CARD_MIN_H + 12 ? <p className="wg-full">The column is full. Pin swaps the lowest card; drop a card onto one to swap it.</p> : null}
           {groupTabs(group, pickGroup)}
           {/* (a press anywhere on a gallery card makes it the card in use: its device, if it has one, stands on the figure; docs/approved/card-controls.md 2.1) */}
-          <div className="wg-list" onPointerDownCapture={(e) => {
+          <div className="wg-list" ref={galRef} onPointerDownCapture={(e) => {
             const c = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-card]') : null;
             if (c) setWorked(c.dataset.card as CardId);
           }}>
             {cardsOf(group).map((id) => (
-              <WidgetCard key={id} id={id} square={square} act={pinned.includes(id) ? 'Pinned' : 'Pin'} onAct={() => pin(id)}
+              <WidgetCard key={id} id={id} square={square} act={pinned.includes(id) ? 'Pinned' : 'Pin'} onAct={() => pin(id, undefined, fitsIn(id))}
                 onPointerDown={pinned.includes(id) ? undefined : startDrag(id)} cls="in-gallery" />
             ))}
           </div>

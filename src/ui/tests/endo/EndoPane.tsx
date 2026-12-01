@@ -26,6 +26,8 @@ import { useScope } from './scope-state.ts';
 import { useSlidePin, pinnedVarix } from '../slide/pin.ts';
 import { endoRows } from '../readings-rows.ts';
 import { readingsOf, scopeOptions, type EndoOpt } from './readings.ts';
+import { useUi } from '../../ui-store.ts';
+import { scopeBeside } from '../../layout/card-size.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -37,6 +39,7 @@ interface ScopeViewProps {
   band?: boolean;
   square: number; opt: EndoOpt; slide: boolean; fill?: boolean; /** the view on its way out of the Tests card's view switch: it fades over the new one */ ghost?: boolean }
 export function ScopeView({ square, opt, slide, fill = false, ghost = false, band = false }: ScopeViewProps) {
+  const beside = useUi((s) => scopeBeside(s.vp.w, s.vp.h));
   useSlidePin((s) => s.n);   // (a slide's own numbers: the readings follow the state it pins)
   const pin = slide ? pinnedVarix() : null, pinRef = useRef(pin); pinRef.current = pin;
   const json = useEngine((s) => { void s.frames; return JSON.stringify(readingsOf(latest.frame, opt, slide ? pinnedVarix() : null)); });
@@ -97,19 +100,21 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, ban
   if (fill) {
     // a slide's card (owner, 28 Nov): a head line of two words, the whole round picture, a foot line.
     // The same three rows on every scope slide, so the card is one size, and no word lies on the picture.
+    // Where the card is wide enough (layout/card-size.ts scopeBeside, a function of the screen), the two words stand beside the disc instead and the head line goes (owner, 1 Dec: "Words beside
+    // the picture"); the slide card and the Endoscopy widget are this one markup.
     const redWord = rd.redOn ? W.red.word : W.red.none;
+    const left = <span className="endo-corner endo-corner-l" data-sev={rd.sev}>{rd.grade}</span>, right = <span className="endo-corner endo-corner-r" data-on={rd.redOn}>{redWord}</span>;
     return (
-      <div className={host.view + (ghost ? ' endo-ghost' : '')} data-pane="endoscopy" data-fill="">
-        <div className="endo-fhead">
-          <span className="endo-corner endo-corner-l" data-sev={rd.sev}>{rd.grade}</span>
-          <span className="endo-corner endo-corner-r" data-on={rd.redOn}>{redWord}</span>
-        </div>
+      <div className={host.view + (ghost ? ' endo-ghost' : '')} data-pane="endoscopy" data-fill="" data-beside={beside || undefined}>
+        {beside ? null : <div className="endo-fhead">{left}{right}</div>}
         <div className="endo-stage" data-fill="">
+          {beside ? left : null}
           <div className="chart-box square" style={{ width: square, height: square }}>
             <Cv at={cv.ref}>
               <Chart tag="endo-scope" painter={painter} deps={[square, look]} label={r?.label ?? W.viewAria} readings={readingRows} build={(c) => { ctx.current = c; return build(c); }} />
             </Cv>
           </div>
+          {beside ? right : null}
         </div>
         <div className="endo-ffoot">
           {opt.readings

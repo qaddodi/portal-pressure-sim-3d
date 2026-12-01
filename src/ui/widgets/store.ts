@@ -1,12 +1,13 @@
 // The widget cards' own state (docs/approved/widget-cards.md): whether the gallery is up, which group it shows, the card the phone browses, and the cards pinned on a Mac's left
-// column (at most two, kept on this device, one set for every patient). Pure rules (pinInto, stepCard) are exported so node judges them; nothing here is per-frame.
+// column (as many as stand in the column's height, kept on this device, one set for every patient). Pure rules (pinInto, stepCard) are exported so node judges them; nothing here is per-frame.
 import { create } from 'zustand';
 import { STORAGE_PREFIX } from '../../state/settings.ts';
 import type { DopTune } from '../tests/doppler/DopplerPane.tsx';
 import { CARD_IDS, GROUPS, cardsOf, groupOf, type CardId, type Group } from './catalogue-list.ts';
 
-/** The most cards the left column holds (owner, 1 Dec: "can't have more than 2 pinned cards"). */
-export const MAX_PINNED = 2;
+/** The most cards the store keeps pinned: every card. How many stand in the column is the column's height (owner, 1 Dec 3:19 PM: "allow me to pin more as long as there is space on the
+ *  screen vertically"; it replaced 'can't have more than 2 pinned cards'): WidgetsUi.tsx asks pinInto with the room it has. */
+export const MAX_PINNED = CARD_IDS.length;
 
 const KEY = `${STORAGE_PREFIX}widgets.v1`;
 /** The settings a card's back keeps (docs/approved/card-edit.md), one set per card, on this device. */
@@ -23,14 +24,15 @@ function load(): Saved { try { const o = JSON.parse(localStorage.getItem(KEY) ||
 function save(s: Saved) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* kept for this visit */ } }
 const known = (ids: readonly unknown[] | undefined): CardId[] => (ids ?? []).filter((x): x is CardId => typeof x === 'string' && (CARD_IDS as readonly string[]).includes(x)).slice(0, MAX_PINNED);
 
-/** Pin `id` into `pinned`: at `at` (0 top, 1 under it) when given, else at the foot. A card already pinned moves; with the column full the card at `at` (or the lower one) is swapped out. */
-export function pinInto(pinned: readonly CardId[], id: CardId, at?: number): CardId[] {
+/** Pin `id` into `pinned`: at `at` (0 top, 1 under it) when given, else at the foot. A card already pinned moves; with the column full (`fits` false: the card does not stand in what is
+ *  left of the column's height) the card at `at` (or the lowest one) is swapped out. */
+export function pinInto(pinned: readonly CardId[], id: CardId, at?: number, fits = true): CardId[] {
   const rest = pinned.filter((x) => x !== id);
-  if (rest.length < MAX_PINNED) {
+  if (pinned.includes(id) || (fits && rest.length < MAX_PINNED) || rest.length === 0) {
     const i = at == null ? rest.length : Math.max(0, Math.min(rest.length, at));
     return [...rest.slice(0, i), id, ...rest.slice(i)];
   }
-  const i = at == null ? MAX_PINNED - 1 : Math.max(0, Math.min(MAX_PINNED - 1, at));
+  const i = at == null ? rest.length - 1 : Math.max(0, Math.min(rest.length - 1, at));
   const out = rest.slice(0, MAX_PINNED);
   out[i] = id;
   return out;
@@ -67,7 +69,7 @@ interface WidgetStore {
   close(): void;
   pickGroup(g: Group): void;
   step(dir: 1 | -1): void;
-  pin(id: CardId, at?: number): void;
+  pin(id: CardId, at?: number, fits?: boolean): void;
   unpin(id: CardId): void;
 }
 
@@ -87,6 +89,6 @@ export const useWidgets = create<WidgetStore>((set, get) => ({
   close: () => set({ open: false, worked: null }),
   pickGroup: (g) => { const s = get(); if (g === s.group) return; const first = cardsOf(g)[0]!; set({ group: g, card: first, dir: GROUPS.indexOf(g) > GROUPS.indexOf(s.group) ? 1 : -1 }); },
   step: (dir) => { const next = stepCard(get().card, dir); set({ card: next, group: groupOf(next), dir }); },
-  pin: (id, at) => { const pinned = pinInto(get().pinned, id, at); save({ pinned, tune: get().tune }); set({ pinned, worked: get().worked === id ? null : get().worked }); },
+  pin: (id, at, fits) => { const pinned = pinInto(get().pinned, id, at, fits); save({ pinned, tune: get().tune }); set({ pinned, worked: get().worked === id ? null : get().worked }); },
   unpin: (id) => { const pinned = get().pinned.filter((x) => x !== id); save({ pinned, tune: get().tune }); set({ pinned }); },
 }));

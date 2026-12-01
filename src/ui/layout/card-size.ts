@@ -2,7 +2,7 @@
 // The height of an instrument's picture (the profile, the plane, the curve, the Doppler box, FibroScan, HVPG, the beats, the vitals…) comes from the SCREEN's height, never from the card's width
 // (a stacked card's `60cqi` made an upright iPad's Doppler a third of the screen) and never from the words above it (the chart used to grow into whatever room the words left, so a longer line
 // of words shrank it). It is decided once per viewport; a card's room can only hold it DOWN (heldToRoom, never under 11 em).
-import { layoutOf, isSideways } from './rules2d.ts';
+import { layoutOf, isSideways, cardWidth } from './rules2d.ts';
 
 export const CHART_MIN = 150, CHART_MAX = 300;
 /** Share of the screen's height: a stacked screen (phone, upright iPad) has two cards in one column, a floating one has the pair beside the figure. */
@@ -46,4 +46,19 @@ export function pictureSize(host: PictureHost, vp: { w: number; h: number }, car
   if (host === 'slide') { const p = slidePlot(vp.w, vp.h, scope); return { square: p, plot: p }; }
   const square = widgetSquare(cardW);
   return { square, plot: widgetPlot(square) };
+}
+
+/** The least height of any card, px: a reading tile's (owner, 1 Dec 3:21 PM: "height should be at least as much as the readout tile height (that should be our standard minimum
+ *  height"). The tile is the readings grid's (mocks/2026-12-01-cards-unify 6-readings-grid: 155 x 140 on a 1440 Mac, a third of a card). Every widget card (pinned, gallery, phone sheet)
+ *  and every slide data card stands at least this tall: widgets.css `.wg-card` and the slide's `.pz-data` read it as --card-min-h (WidgetsUi.tsx, CardFrame). */
+export const CARD_MIN_H = 140;
+
+/** The scope card's words stand beside the disc, not over it (owner, 1 Dec 3:11 PM on the Endoscopy card: "lots of wasted space"; he took "Words beside the picture"): when a slide card's
+ *  width on this screen, less its padding (18 px a side) and the disc, leaves a word column of 76 px and a 12 px gap on each side of it. A function of the screen alone, as the disc is
+ *  (scopeSide), so the card is one size from its first render: true on a 1440 Mac (489 px card, 270 px disc), a 1920 screen and an upright iPad; false on a phone, which keeps the
+ *  grade and the red signs on one line above the disc. The slide's card and the Endoscopy widget read the same answer (tests/endo/EndoPane.tsx ScopeView). */
+export const SCOPE_WORD_W = 76, SCOPE_WORD_GAP = 12, SCOPE_CARD_PAD = 18;
+export function scopeBeside(vw: number, vh: number): boolean {
+  const inner = Math.round(cardWidth(vw, vh, layoutOf(vw, vh))) - 2 * SCOPE_CARD_PAD;
+  return inner - scopeSide(vw, vh) >= 2 * (SCOPE_WORD_W + SCOPE_WORD_GAP);
 }

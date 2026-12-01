@@ -14,6 +14,9 @@ export function closestTrial(m: Record<string, unknown> | null, params: unknown,
   return closestOf(sortTrials(TRIAL_IDS, m, params, facts, historyOf(preset?.facts))).closest[0] ?? null;
 }
 
+/** What the card says when no landmark trial is near the patient on screen. */
+export const NO_TRIAL = 'No landmark trial enrolled a patient like this one. The trials studied cirrhosis with portal hypertension; pick such a patient to see the closest.';
+
 export default function ClosestTrial(): ReactNode {
   // (read again when the patient's numbers change, as the Trials pane does: the HVPG, the preset)
   const hvpg = useEngine((s) => s.hvpg);
@@ -22,5 +25,6 @@ export default function ClosestTrial(): ReactNode {
   const params = patient.params;
   const near = useMemo(() => closestTrial(m, params, presetId), [hvpg, presetId, params]);  // eslint-disable-line react-hooks/exhaustive-deps
   // (the full layout on every screen: a slide's phone card drops the trial's name because the slide's title carries it, and this card's title does not)
-  return near ? <TrialCard id={near.t.id} fit={near.fit} head compact={false} /> : null;
+  // (no trial near this patient, a healthy liver for one: a plain line says so, never an empty card; owner, 1 Dec 3:21 PM: "closest trial is just empty; shouldn't be")
+  return near ? <TrialCard id={near.t.id} fit={near.fit} head compact={false} /> : <p className="wg-none">{NO_TRIAL}</p>;
 }

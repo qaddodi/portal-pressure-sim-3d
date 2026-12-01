@@ -47,3 +47,18 @@ test('the Endoscopy widget card draws the slide card\'s disc at the slide\'s siz
   assert.match(src, /<EndoPane narrow plot=\{scope\} square=\{scope\} card/);
   assert.match(readFileSync(new URL('../src/ui/talk/ToolCardBody.tsx', import.meta.url), 'utf8'), /kind === 'scope' \? slidePlot\(w, vh, true\)/);
 });
+
+test('the scope card\'s words stand beside the disc where the card has the room, from the screen alone; a phone keeps them above (owner, 1 Dec: "Words beside the picture")', async () => {
+  const { scopeBeside, scopeSide, SCOPE_WORD_W, SCOPE_WORD_GAP, SCOPE_CARD_PAD } = await import('../src/ui/layout/card-size.ts');
+  const { slideCardW } = await import('../src/ui/layout/slide-scale.ts');
+  const want: [number, number, boolean][] = [[1440, 900, true], [1920, 1080, true], [820, 1180, true], [390, 844, false], [430, 932, false], [375, 667, false], [844, 390, false], [1280, 800, false], [1728, 1117, true]];
+  for (const [w, h, b] of want) {
+    assert.equal(scopeBeside(w, h), b, `${w}x${h}`);
+    const spare = slideCardW({ w, h }) - 2 * SCOPE_CARD_PAD - scopeSide(w, h);
+    if (scopeBeside(w, h)) assert.ok(spare / 2 - SCOPE_WORD_GAP >= SCOPE_WORD_W, `${w}x${h}: each word has its column (${spare})`);
+  }
+  const { readFileSync } = await import('node:fs');
+  const pane = readFileSync(new URL('../src/ui/tests/endo/EndoPane.tsx', import.meta.url), 'utf8');
+  assert.match(pane, /const beside = useUi\(\(s\) => scopeBeside\(s\.vp\.w, s\.vp\.h\)\);/, 'the slide card and the widget read one answer');
+  assert.match(pane, /\{beside \? null : <div className="endo-fhead">\{left\}\{right\}<\/div>\}/);
+});

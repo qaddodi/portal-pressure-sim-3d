@@ -61,3 +61,12 @@ Ruled 1 Dec, 2:51 PM (mocks `/mnt/project-files/mocks/2026-12-01-cards-unify/pre
 ## The tap-anything card never moves the view (1 Dec, 3:05 PM)
 - His words: "don't let the card like liver card or vessel card move/pan the view".
 - Rule: the action card (liver, vessel, any part) is a still panel (surface/kinds.ts `still`, takesRoom false). On a Mac or iPad on its side it no longer pushes the figure's room right; on a phone or upright iPad its sheet height is no longer taken off the room's foot. Its box is still published so the names and floating controls step aside. Test: tests/action-card-still.test.ts (12 screens, pinned 0 to 2, beside a right panel, under a case cut).
+
+## Rulings 1 Dec, 3:11 to 3:21 PM
+- "whenever we fix a card here, should fix it in slides too": a card fix goes through the one shared code path, slide card and widget alike.
+- Endoscopy "lots of wasted space": the widget's disc is the slide card's own size (3e4aa4fb), and where the card is wide enough the words stand beside the disc (see scope-card.md).
+- Pinned shadows "weird clipping": the column's scroll box now keeps 24 px each side and 8 px above for the cards' lift (WidgetsUi.tsx LIFT_X, LIFT_TOP); the cards stand where they did.
+- "allow me to pin more as long as there is space on the screen vertically": REPLACES Mac M3's "max 2 pinned". Pin adds a card under the others when it stands in what is left of the column's height; when it does not, Pin swaps the lowest card (a drop onto a card swaps that one).
+- Pinch on a card zoomed the browser, right-click showed the browser's menu ("annoying", "also bad"): both are blocked everywhere in the app now (shell/no-page-zoom.ts), cards included; typing fields keep their menu.
+- "closest trial is just empty; shouldn't be": with no trial near the patient the card says so in one line.
+- "height should be at least as much as the readout tile height (that should be our standard minimum height)": every widget card stands at least 140 px tall (layout/card-size.ts CARD_MIN_H, the readings grid tile). Slide data cards are already taller (picture 150 px and up).
