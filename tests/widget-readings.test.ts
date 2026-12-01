@@ -18,7 +18,7 @@ test('three tiles to a card on a Mac, two on a phone, at the cards\' own gap', (
   const colGap = /\.wg-col \{[^}]*?gap: (\d+)px/s.exec(css)?.[1];
   assert.equal(/\.wg-tiles \.pz-tiles \{ gap: (\d+)px; \}/.exec(css)?.[1], colGap, 'tiles stand as far apart as the cards do');
   const ui = read('src/ui/widgets/WidgetsUi.tsx');
-  assert.ok(ui.indexOf('<PinnedReadings') < ui.indexOf('{shown.map'), 'the pinned readings stand over the pinned cards');
+  assert.ok(ui.indexOf('<PinnedReadings') < ui.indexOf('{shown.flatMap'), 'the pinned readings stand over the pinned cards');
   assert.match(read('src/ui/widgets/ReadingsUi.tsx'), /gridTemplateColumns: `repeat\(\$\{across\}, minmax\(0, 1fr\)\)`/);
 });
 
