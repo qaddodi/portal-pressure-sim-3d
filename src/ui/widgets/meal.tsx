@@ -63,7 +63,7 @@ export function MealPicture(): ReactNode {
       <div className="wg-actline">
         <span className="wg-actw">{mealLine(lines)}</span>
         {/* (the button keeps the width of its longest word, so the line never moves: a card never changes size) */}
-        <button type="button" className="btn primary sm wg-actb" disabled={!ready} onClick={() => setGoal(eaten ? 0 : MEAL_STEPS)}>
+        <button type="button" className="wg-actb" disabled={!ready} onClick={() => setGoal(eaten ? 0 : MEAL_STEPS)}>
           <span>{eaten ? MEAL_WORDS.fast : MEAL_WORDS.eat}</span><span aria-hidden="true">{MEAL_WORDS.longest}</span>
         </button>
       </div>
