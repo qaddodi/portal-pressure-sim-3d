@@ -33,7 +33,10 @@ async function states(): Promise<{ fp: Fp; params: unknown }[]> {
 
 test('P1: the gallery\'s Pressure chart takes the pinned moment as its earlier line, named as Compare names it; with none pinned it is the chart it was', async () => {
   const src = read('src/ui/widgets/catalogue.tsx');
-  assert.match(src, /case 'profile': return <ProfileCard fp=\{chart\} healthy=\{healthy\} before=\{pinned\} fromLabel=\{pinnedName\} height=\{0\} \/>/);
+  // (since rec 83 the live card is ProfileLive: the pinned moment wins over the last change, named as Compare names it, and stands at full)
+  assert.match(src, /case 'profile': return <ProfileLive fp=\{chart\} healthy=\{healthy\} pinned=\{pinned\} pinnedName=\{pinnedName\} \/>/);
+  assert.match(src, /const before = pinned \?\? /);
+  assert.match(src, /fromLabel=\{pinned \? pinnedName : LAST_NAME\} beforeFade=\{pinned \? null : last\?\.fade \?\? null\} height=\{0\}/);
   // (one name per thing: the chart's line carries Compare's own name for the moment, as its banner and first card do)
   assert.match(read('src/ui/widgets/live.ts'), /s\.snap\?\.names\?\.\[0\] \?\? CMP\.then/);
   assert.match(read('src/ui/compare/CompareUi.tsx'), /snap\?\.names \?\? \[CMP\.then, CMP\.now\]/);

@@ -133,8 +133,8 @@ test('on the scene: a card\'s station lights its whole vein exactly as a pick do
 });
 
 test('a chart\'s text layer writes the key on a shown linked word, wears the mark while its vessel is pointed at or picked, and drops the key when the word is hidden', async () => {
-  const { TextLayer } = await import('../src/ui/charts/text-layer.ts');
   const { syncMarks } = await import('../src/ui/charts/link-wire.ts');
+  const { TextLayer } = await import('../src/ui/charts/text-layer.ts');
   const all: Record<string, unknown>[] = [];
   const mk = (): Record<string, unknown> => {
     const attrs = new Map<string, string>(), cls = new Set<string>();
