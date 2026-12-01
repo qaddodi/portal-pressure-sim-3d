@@ -1,4 +1,5 @@
 import type { Frame } from './scene.ts';
+import { ROLL_GLIDE } from '../../clock/tween.ts';
 // The zoom a chart's box lives under (the card's fit), so a chart sizes itself in its own pixels, not the screen's.
 
 /** The zoom a box lives under: the product of its ancestors' CSS `zoom` (the card's fit puts `zoom: var(--pz-fit)` on the card's contents, and a ladder grid its own), 1 when there is none.
@@ -54,3 +55,24 @@ export const pendingFrame = (memo: string, w: number, fallback: number, label = 
   const h = drawn.get(`${memo}|${Math.round(w)}`) ?? fallback;
   return { w: Math.max(160, w), h: Math.max(1, Math.round(h)), shapes: [], label };
 };
+
+// A rolling number's box eases to its new width over the roll's own time (rec 74 follow-up, 1 Dec: "the half-digit move when the roll lands is a snap"). A reading with a reserve
+// (cards/roll-reserve.ts) never changes width; one without takes the new number's width when it changes, and the words beside it would step by the difference. The box starts at the width it
+// showed and eases to the new one with the roll (MOTION.rollMs, the arrive curve), the same time and curve the chart's words use (charts/text-layer.ts `ends`), so a number in a card
+// and a number in a chart move as one. Read once per change, never per frame.
+const isWidth = (a: Animation) => (a as Animation & { id?: string }).id === 'roll-width';
+
+/** Ease `box` from the width it showed to the width it has now. `last` is the width it had when it last settled, in its own pixels (ownWidth: the card's fit and zoom
+ *  are left out, so a card zoomed between two changes never starts it from a stale width), or 0 before it has one; returns the width it settles at. A change that comes while the box is still
+ *  easing starts from where it is (the running ease is read, then let go), so it never jumps back. */
+export function easeWidth(box: HTMLElement, last: number, reduce: boolean): number {
+  const running = (box.getAnimations?.() ?? []).filter(isWidth);
+  const from = running.length ? ownWidth(box) : last;
+  running.forEach((a) => a.cancel());
+  const to = ownWidth(box);
+  if (!reduce && from > 0 && Math.abs(from - to) > 0.5 && typeof box.animate === 'function') {
+    const a = box.animate([{ width: `${from}px` }, { width: `${to}px` }], ROLL_GLIDE);
+    (a as Animation & { id?: string }).id = 'roll-width';
+  }
+  return to;
+}

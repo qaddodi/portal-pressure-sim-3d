@@ -40,6 +40,9 @@ export const easeInOutCubic: Ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 
 /** 2D's --ease-arrive (tokens.css, ease.js EASE_ARRIVE), the one curve for what comes in: the CSS string and the function are the same curve. */
 export const ARRIVE_CSS = EASE_ARRIVE;
 export const easeArrive: Ease = cubicBezier(0.2, 0.8, 0.2, 1);
+/** The roll's glide: one time and one curve for everything that moves because a number rolled (a card's Roll box easing to its new width, Roll.tsx easeWidth; a chart's words beside
+ *  a rolling number, charts/text-layer.ts ends; rec 74). */
+export const ROLL_GLIDE = { duration: MOTION.rollMs, easing: ARRIVE_CSS } as const;
 export const linear: Ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t);
 
 interface Move { from: number; to: number; t0: number; ms: number; ease: Ease; done?: () => void }
