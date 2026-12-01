@@ -18,6 +18,10 @@
   --z-stage: 1; --z-cards: 10; --z-tags: 5; --z-chrome: 20; --z-perf: 100;
 }
 *, *::before, *::after { box-sizing: border-box; }
+/* Cards carry one face, the app's UI face, Inter (owner, 1 Dec 2026 5:52 PM: the card titles and Readings in the serif read as an "AI font": "just use the unified font"). Every card surface
+   (the widget cards, the Mac gallery and pinned column, the phone's sheet, a card in flight) and every slide data card, the widget cards' twin, takes the display face back to the UI face at
+   its root, so nothing inside a card can draw in the serif whatever rule it lifts (docs/approved/type.md; tests/card-one-face.test.ts). Slide titles and printed notes keep theirs. */
+:is(.pz-data, .wg-card, .wg-gallery, .wg-foot, .wg-col, .wg-fly, .wg-side) { --display: var(--ui); --font-display: var(--font-ui, var(--ui)); }
 html, body, #root { height: 100%; margin: 0; }
 body {
   background: var(--bg); color: var(--text);

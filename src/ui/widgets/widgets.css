@@ -17,7 +17,7 @@
   min-height: var(--hit, 36px); margin: -8px -6px -8px 0; padding: 0 6px; border: 0; background: none; border-radius: 8px;
   font: 600 var(--t-lab) var(--ui); color: var(--accent); cursor: pointer; transition: color var(--d-flip) var(--ease-move);
 }
-.wg-name { margin: 2px 0 8px; font: 600 var(--t-name)/1.25 var(--display); color: var(--text); }
+.wg-name { margin: 2px 0 8px; font: 600 var(--t-name)/1.25 var(--ui); color: var(--text); }
 .wg-pic { width: 100%; }
 /* The picture's boxes are a slide's data card's on this screen (layout/slide-scale.ts: .pz.stack on a phone, .pz.pz-card.pz-wide on a Mac > .pz-data.has-tool > .pz-tool, WidgetsUi.tsx): their scale (the role tokens, app-04-presenter.css .pz.stack) and every lifted rule
    keyed on them reach the picture. Their own frame goes: .pz is the talk's full-screen layer and .pz-data a card of its own (placed, padded, glass); here the widget card is the card and
@@ -92,7 +92,6 @@
 @keyframes wg-panel-in { from { opacity: 0; transform: translateX(var(--panel-in, 12px)); } to { opacity: 1; transform: none; } }
 @keyframes wg-panel-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(var(--panel-in, 12px)); } }
 .wg-gh { display: flex; align-items: center; gap: 10px; padding: 14px 16px 6px; flex: none; }
-.wg-gt { flex: 1; margin: 0; font: 600 var(--t-val) var(--display); letter-spacing: var(--ls-tight); color: var(--text); }
 .wg-done { min-height: var(--hit, 36px); padding: 0 4px; border: 0; background: none; font: 600 var(--t-lab) var(--ui); color: var(--accent); cursor: pointer; }
 .wg-full { margin: 0 16px 8px; font: 500 var(--t-cap)/1.45 var(--ui); color: var(--text-2); opacity: 0; transition: opacity var(--d-small) var(--ease); }
 .wg-full[data-on] { opacity: 1; }
@@ -191,9 +190,22 @@ html .sh-clip-in > .um-scrim.wg-scrim { position: absolute; z-index: calc(var(--
 
 /* ── Readings (owner's pick, 1 Dec 3:14 PM; ReadingsUi.tsx): every reading as the slide's own tile, three to one card's width on a Mac and two on a phone, the gap between them the gap
    between cards (12 px), so a row of tiles lines up with the cards. The gallery head's two words: the chosen one darker, never a fifth tab, never underlined. ── */
-.wg-sw { flex: 1; display: flex; align-items: baseline; gap: 18px; }
-.wg-sw > button { min-height: var(--hit, 36px); padding: 0; border: 0; background: none; font: 500 var(--t-val) var(--display); letter-spacing: var(--ls-tight); color: var(--text-3); cursor: pointer; transition: color var(--d-flip) var(--ease-move); }
-.wg-sw > button[aria-pressed="true"] { font-weight: 600; color: var(--text); cursor: default; }
+/* Cards or Readings (owner, 1 Dec 5:52 PM: the two words "don't even look like a button"): the app's one segmented control, the Tabs strip every panel wears (surface/Tabs.tsx,
+   Treat's and Tests' look, below), in the head beside Done on a Mac and across the sheet's top on a phone. The chosen half is the raised piece. */
+.wg-gh > .wg-sec { flex: 0 1 260px; margin: 0; }
+.wg-fh > .wg-sec { flex: 1; margin: 0; }
+/* On a Mac the lifted Tests row is plain words (app-08-cards.css, Mac block); the cards' two strips wear the segmented look Treat's and Tests' tabs wear there instead, the same values. */
+@media (min-width: 1024px) and (pointer: fine) {
+  .wg-gallery .wg-tabs, .wg-sec { gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface-2); }
+  :is(.wg-gallery .wg-tabs, .wg-sec) .instr-tab, :is(.wg-gallery .wg-tabs, .wg-sec) .instr-tab[aria-selected="true"] {
+    flex: 1 1 0; justify-content: center; height: 30px; margin-left: 0; padding: 0 8px; border-radius: 7px; font-weight: 600; color: var(--text-2);
+  }
+  :is(.wg-gallery .wg-tabs, .wg-sec) .instr-tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); }
+  @media (hover: hover) { :is(.wg-gallery .wg-tabs, .wg-sec) .instr-tab:not([aria-selected="true"]):hover { color: var(--text); } }
+}
+.wg-gh { justify-content: space-between; }
+/* (the chosen piece changes by a short crossfade, never in one frame: the one gliding piece, seg-glide, is Treat's alone) */
+:is(.wg-sec, .wg-tabs) .instr-tab { transition: background-color var(--d-small) var(--ease), color var(--d-small) var(--ease), box-shadow var(--d-small) var(--ease); }
 .wg-fh { padding: 2px 16px 4px; }
 /* the tiles' boxes are a slide data card's (as the card picture's, above), their own frame taken away */
 .wg-tiles.pz { position: relative; inset: auto; z-index: auto; pointer-events: auto; width: 100%; }
