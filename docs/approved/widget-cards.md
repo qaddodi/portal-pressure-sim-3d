@@ -101,3 +101,4 @@ Built from the slide cards, fed the patient on screen; they use the existing reg
 - Slide versions: unchanged (the new options on the SAAG card, `say` and `reserve`, are off on a slide).
 - Rec 8: a group change fades the list out and the new group in; a card that comes back stands at the height it showed at from its first frame (card-lock.ts heldHeight; a card met for the first time still waits unseen at the least height); the "column is full" note fades in a room kept for it; Remove and Edit fade.
 - Rec 11: the gallery comes in and leaves as the right column's panels do (from --panel-in, a panel's time, ease-arrive). Panels take no focus, so neither does the gallery; Esc already closes it.
+- Review H: the full-width timeline chart stands over the band the pinned cards hold, so the pinned cards ease away while it is open and come back after it, as in a talk; the gallery shuts (WidgetsLayer.tsx).
