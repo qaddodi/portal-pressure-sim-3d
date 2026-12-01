@@ -8,7 +8,7 @@ import { sceneApi } from '../../scene/api.ts';
 import type { LensId } from '../../scene/lenses/model.ts';
 import { lensNoteIn, lensPickable, lensesFor, shownLens } from '../../scene/lenses/in-view.ts';
 import { Menu, menuDomId } from '../surface/Menu.tsx';
-import { I } from './icons.tsx';
+import { I, Icon } from './icons.tsx';
 import { useUpdate } from '../../pwa/update-state.ts';
 import { lensSwatch } from './lens-art.ts';
 import { useLook } from '../../scene/lenses/Legend.tsx';
@@ -132,7 +132,7 @@ function CardsAct() {
   return (
     <button type="button" className="tb-act" id="btnCards" aria-pressed={open} aria-label="Cards: add a card beside the figure" title="Cards"
       onPointerEnter={warmWidgets} onFocus={warmWidgets} onClick={() => useWidgets.getState().toggle()}>
-      <I n="grid" /><span>Cards</span>
+      <Icon n="cards" /><span>Cards</span>
     </button>
   );
 }

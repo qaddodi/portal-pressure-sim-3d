@@ -1,7 +1,7 @@
 // The thumb dock's tab row (2D main.js wireThumbBar): Treat, Tests, Search, Layers, Settings as .nb-tab buttons in nav#thumbBar. A second tap on a tab closes it. Layers is always live: in Anatomy and Circuit it holds Fit to screen, Turn upright (Circuit) and the Blood rows, in the lobule its own layers (2D openLayersMenu; 2D dims no tab).
 import { UI } from '../strings.generated.ts';
 import { useShell } from './store.ts';
-import { I } from './icons.tsx';
+import { I, Icon } from './icons.tsx';
 import { runFeature, type FeatureId } from './features.ts';
 import { goToView } from './view-actions.ts';
 import { useTests } from '../tests/store.ts';
@@ -24,7 +24,7 @@ function CardsTab() {
       if (!open) useShell.getState().close();
       useWidgets.getState().toggle();
     }}>
-      <I n="grid" /><span className="nb-l">Cards</span>
+      <Icon n="cards" /><span className="nb-l">Cards</span>
     </button>
   );
 }

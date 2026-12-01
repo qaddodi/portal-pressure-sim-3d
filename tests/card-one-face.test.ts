@@ -32,10 +32,16 @@ test('Cards or Readings is the segmented Tabs control, raised on a Mac as Treat\
   assert.match(css, /:is\(\.wg-gallery \.wg-tabs, \.wg-sec\) \.instr-tab\[aria-selected="true"\] \{ background: var\(--surface\);/);
 });
 
-test('the Cards button wears the widget grid, never the Chart button\'s line chart', () => {
+test('the Cards button wears its own stacked cards, never the Chart button\'s line chart nor Keyboard shortcuts\' grid', () => {
+  assert.match(read('src/ui/shell/icons.tsx'), /\n  cards: 'M9\.5 3\.5h7\.5/, 'the stroke family has a cards glyph');
   for (const f of ['src/ui/shell/TopBar.tsx', 'src/ui/shell/ThumbBar.tsx']) {
     const s = read(f);
-    assert.match(s, /<I n="grid" \/><span[^>]*>Cards<\/span>/, `${f}: Cards wears the grid`);
-    assert.doesNotMatch(s, /<I n="chart" \/><span[^>]*>Cards<\/span>/, `${f}: not the chart`);
+    assert.match(s, /<Icon n="cards" \/><span[^>]*>Cards<\/span>/, `${f}: Cards wears the stacked cards`);
+    assert.doesNotMatch(s, /<I n="(?:chart|grid)" \/><span[^>]*>Cards<\/span>/, `${f}: not the chart, not the grid`);
   }
+});
+
+test('a card\'s own right-click menu names the card in the UI face', () => {
+  assert.match(read('src/ui/shell/context-menu/ContextMenu.tsx'), /className=\{`fcm-name\$\{own \? ' fcm-card' : ''\}`\}/);
+  assert.match(read('src/ui/shell/context-menu/context-menu.css'), /\.fcm-name\.fcm-card \{ font-family: var\(--font-ui\); \}/);
 });
