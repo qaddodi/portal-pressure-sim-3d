@@ -22,6 +22,7 @@ test('Measure, Place a TIPS, Band (card and slide) and Drain share the one accen
   assert.match(rule[2], /min-height: var\(--hit, 36px\)/, 'the same tap size');
   assert.match(read('src/ui/widgets/instruments.tsx'), /className="wg-actb"/);
   assert.match(read('src/ui/widgets/stent.tsx'), /className="wg-actb"/);
+  assert.match(read('src/ui/widgets/meal.tsx'), /className="wg-actb"/, 'Eat a meal and Back to fasting are accent words');
 });
 
 test('rec 90: the base card has no ring; the gallery keeps the menus\' own hairline', () => {
