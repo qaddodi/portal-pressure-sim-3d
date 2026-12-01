@@ -29,6 +29,8 @@ export const REGISTRY = [
   { id: 'holdcarv', group: 'Decide', name: 'Hold or restart carvedilol', kind: 'path', pane: null },
   { id: 'zones', group: 'Decide', name: 'Baveno VIII at a first visit', kind: 'criteria', pane: null },
   { id: 'trials', group: 'Decide', name: 'Closest trial', kind: 'trial', pane: 'trials' },
+  // (the Tests card's IR Watch row and its PPG by IR as a card, owner's pick B1, docs/approved/card-controls.md; a slide's procedure is the deck's step rail, not a data card)
+  { id: 'watch', group: 'Decide', name: 'Watch a procedure', kind: 'watch', pane: null },
   { id: 'vitals', group: 'Course', name: 'Bedside monitor', kind: 'vitals', pane: null },
   { id: 'fluid', group: 'Course', name: 'Starling forces', kind: 'fluid', pane: null },
   // (a Tests pane with no slide card: not in the gallery, owner 1 Dec 2:34 PM, "the readouts is a test card NOT a widget instrument card")

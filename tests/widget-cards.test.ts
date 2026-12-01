@@ -153,7 +153,7 @@ test('every card\'s picture stands in a stacked data card\'s boxes with the kind
   const tool = readFileSync(`${ROOT}src/ui/talk/ToolCardBody.tsx`, 'utf8');
   for (const id of CARD_IDS) {
     const k = SLIDE_KIND[id];
-    assert.ok(new RegExp(`case '${k}'|'${k}'`).test(tool) || ['ladder', 'trace', 'walls'].includes(k), `${id}: '${k}' is a kind a slide's data card draws`);
+    assert.ok(new RegExp(`case '${k}'|'${k}'`).test(tool) || ['ladder', 'trace', 'walls', 'watch'].includes(k), `${id}: '${k}' is a kind a slide's data card draws`);
   }
 });
 
