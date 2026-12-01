@@ -444,20 +444,24 @@ vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
   float r0 = b255(it.r), r1 = b255(it.g), r2 = b255(it.b), r3 = b255(it.a);
   float i0 = r0 + mod(r1, 4.0) * 256.0, i1 = floor(r1 / 4.0) + mod(r2, 16.0) * 64.0, i2 = floor(r2 / 16.0) + r3 * 16.0;
   if (i0 > 1022.5) return vec4(0.0);
-  float best = 1e9, next = 1e9, bi = -1.0, ni = -1.0; vec2 bp = vec2(0.0), np = vec2(0.0);
+  float best = 1e9, next = 1e9, third = 1e9, bi = -1.0, ni = -1.0; vec2 bp = vec2(0.0), np = vec2(0.0), tp = vec2(0.0);
   for (int k = 0; k < 3; k++) {
     float id = k == 0 ? i0 : k == 1 ? i1 : i2;
     if (id > 1022.5) continue;
     vec4 t0 = seedTx(id, lay, 0.0), t3 = seedTx(id, lay, 3.0);
     vec2 s = vec2(u16(t0.rg), u16(t0.ba)) / 16.0;
     float w = (u16(t3.rg) / 65535.0 - 0.5) * 1024.0, d = dot(P - s, P - s) - w;
-    if (d < best) { next = best; np = bp; ni = bi; best = d; bp = s; bi = id; } else if (d < next) { next = d; np = s; ni = id; }
+    if (d < best) { third = next; tp = np; next = best; np = bp; ni = bi; best = d; bp = s; bi = id; }
+    else if (d < next) { third = next; tp = np; next = d; np = s; ni = id; }
+    else if (d < third) { third = d; tp = s; }
   }
   float e = next > 1e8 ? 99.0 : (next - best) / (2.0 * max(length(np - bp), 1e-3));
   float bd = min(e, sdNow - GAP);
   // the ink's own edge distance: signed by seed order so both cells of a pair see the same shifted line, then moved by smooth noise (one field for the plate, so it joins at every corner)
   float eInk = e;
-  float wob = 1.6 * (vnoise(P / 20.0, 3.0) * 2.0 - 1.0) + 0.5 * (vnoise(P / 7.0, 8.0) * 2.0 - 1.0);
+  // (the shift fades to nothing within 8 px of a corner, where three cells meet: the three lines are shifted by different amounts and would leave a gap there; measured 1 Dec)
+  float jn = third > 1e8 ? 99.0 : min((third - best) / (2.0 * max(length(tp - bp), 1e-3)), (third - next) / (2.0 * max(length(tp - np), 1e-3)));
+  float wob = (1.6 * (vnoise(P / 20.0, 3.0) * 2.0 - 1.0) + 0.5 * (vnoise(P / 7.0, 8.0) * 2.0 - 1.0)) * smoothstep(0.0, 8.0, jn);
   if (WANDER > 0.5 && e < 98.0) eInk = abs((bi < ni ? e : -e) + wob);
   if (bd < -1.0) return vec4(0.0);
   vec4 t1 = seedTx(bi, lay, 1.0), t2 = seedTx(bi, lay, 2.0), t3 = seedTx(bi, lay, 3.0), t4 = seedTx(bi, lay, 4.0);
