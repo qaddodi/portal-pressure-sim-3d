@@ -12,6 +12,7 @@
 // A phone held sideways is float mode (owner, 27 Nov, section 6 question 5): its right column ends left of the toolbar's rail, as the Tests card does.
 // Pure numbers, so node judges every screen (tests/panel-place.test.ts).
 import type { DeviceClass, Rect, Viewport } from '../layout/device.ts';
+import { cardWidth, layoutOf } from '../layout/rules2d.ts';
 import { M } from '../shell/metrics.ts';
 import { footHeight, layoutClass, topBarH } from '../shell/room.ts';
 import { RAIL_W, SIDEWAYS_GAP, testsPlace, type TestsPlace } from '../tests/place.ts';
@@ -94,6 +95,19 @@ export interface PanelPlaceOpts {
   step?: number;
   /** the Tests card's place now (tests/room.ts) */
   tests?: TestsPlace | null;
+  /** px from the screen's left edge a left-column panel stands at instead of the band's left: the pinned widget cards hold the left column (leftBeside) */
+  leftAt?: number;
+}
+
+/** The gap between the pinned widget cards and a left-column panel beside them (the column's own gap between cards, widgets.css .wg-col). */
+export const BESIDE_GAP = 12;
+/** Where a left-column panel (the liver or vessel card, a case's stop card) stands while widget cards are pinned on a Mac: beside them, never over them (owner, 1 Dec 2:44 PM: "the liver card or
+ *  vessel card when we click on it is hiding the cards/widget that's pinned. can't do that; just show it somewhere else"). The pinned column is a slide card's width from the band's left
+ *  (widgets/place.ts columnRect). undefined: no card pinned, the panel keeps the band's left. */
+export function leftBeside(vp: Viewport, device: DeviceClass, pinned: number): number | undefined {
+  if (!pinned || device !== 'desktop') return undefined;
+  // (a slide card's width, layout/slide-scale.ts slideCardW, read from its source here so the boot entry takes no new file)
+  return panelBand(vp, device).left + Math.round(cardWidth(vp.w, vp.h, layoutOf(vp.w, vp.h))) + BESIDE_GAP;
 }
 
 /** Where panel `id` stands in float mode. Tests' own rule is tests/place.ts (the right column's wide tier); the timeline chart spans the band. */
@@ -105,7 +119,7 @@ export function panelPlace(id: PanelId, vp: Viewport, device: DeviceClass, o: Pa
   }
   const maxH = Math.max(0, Math.min(room, CAP[id] ?? room)), tall = TALL.has(id);
   if (column === 'full') return { column, rect: { x: b.left, y: b.top, w: Math.max(0, b.right - b.left), h: room }, maxH: room, tall: true, step: 0 };
-  if (column === 'left') return { column, rect: { x: b.left, y: b.top, w: M.sideCardW, h: maxH }, maxH, tall, step: 0 };
+  if (column === 'left') return { column, rect: { x: o.leftAt ?? b.left, y: b.top, w: M.sideCardW, h: maxH }, maxH, tall, step: 0 };
   const w = stdWidth(vp.w);
   return { column, rect: { x: b.right - w, y: b.top, w, h: maxH }, maxH, tall, step };
 }

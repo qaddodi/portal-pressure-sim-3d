@@ -13,6 +13,7 @@ import { columnRect, footPlace, galleryRect, pinsHere, FOOT_UNDER, GALLERY_PAD, 
 import { slideCardW } from '../src/ui/layout/slide-scale.ts';
 import { layoutOf } from '../src/ui/layout/rules2d.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
+import { leftBeside, panelBand, panelPlace } from '../src/ui/surface/panel-place.ts';
 import { heightFor, layoutHeight } from '../src/ui/charts/profile/model.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -176,17 +177,44 @@ test('a widget card is sized by what it draws: the profile\'s box is the chart\'
   }
 });
 
-test('on a Mac a widget card wears a slide card\'s frame, and the column\'s fading foot never lies on a card', () => {
+test('on a Mac a card is the menus\' glass with no outline, tight padding and one head line; the column\'s fade never lies on a card or takes its blur', () => {
+  // (owner, 1 Dec 2:42 PM: "i hate the outline surrounding the cards"; 2:43 PM: "the cards should use the cards glass blur like all menus"; 2:44 PM: "two lines for title and subtitle wtf")
   const frame = /\.wg-col > \.wg-card, \.wg-list \.wg-card, \.wg-card\.dragging \{([^}]*)\}/.exec(WCSS)?.[1] ?? '';
-  assert.match(frame, /padding: var\(--pad-y\) var\(--pad-x\)/, 'the slide card\'s padding');
-  assert.match(frame, /border-radius: var\(--r\)/, 'the slide card\'s corner');
-  assert.match(frame, /border: 1px solid color-mix\(in srgb, var\(--text\) 22%, transparent\)/, 'the slide card\'s edge (2D .pz-shade.pz-card)');
-  assert.match(LIFTED, /\.pz-shade\.pz-card:not\(\.stack\) \{[^}]*border: 1px solid color-mix\(in srgb, var\(--text\) 22%, transparent\)/, 'the premise: that is the slide card\'s edge');
-  assert.match(WCSS, /\.wg-col > \.wg-card \{ box-shadow: inset 0 0 0 1px var\(--glass-edge\), var\(--glass-shadow\); \}/);
-  const col = /\.wg-col \{([^}]*)\}/.exec(WCSS)?.[1] ?? '', list = /\.wg-list \{([^}]*)\}/.exec(WCSS)?.[1] ?? '';
+  assert.match(frame, /border: 0/, 'no outline');
+  assert.match(frame, /border-radius: var\(--r-sheet\)/, 'the menus\' corner');
+  assert.match(frame, /padding: 10px 14px 12px/, 'tight padding');
+  for (const sel of ['.wg-col > .wg-card', '.wg-list .wg-card', '.wg-card.dragging', '.wg-col .wg-card.swap']) {
+    const body = new RegExp(`${sel.replace(/[.>]/g, (c) => `\\${c}`)} \\{([^}]*)\\}`).exec(WCSS)?.[1] ?? '';
+    assert.doesNotMatch(body, /hairline|glass-edge|border: [1-9]/, `${sel}: no edge drawn round the card (${body})`);
+  }
+  const glass = readFileSync(`${ROOT}src/ui/glass.css`, 'utf8');
+  assert.ok(glass.includes('.wg-col > .wg-card, .wg-gallery, .wg-foot, .wg-card.dragging'), 'the pinned card is in the one glass list the menus are in');
+  // the column's mask is a backdrop root: on all the time, the pinned cards' glass blurred nothing; it is on only while the cards are taller than the room
+  const col = /\.wg-col \{([^}]*)\}/.exec(WCSS)?.[1] ?? '';
+  assert.doesNotMatch(col, /mask-image/);
+  assert.match(WCSS, /\.wg-col\[data-scrolls\] \{[^}]*mask-image/);
+  const ui = readFileSync(`${ROOT}src/ui/widgets/WidgetsUi.tsx`, 'utf8');
+  assert.match(ui, /data-scrolls=\{scrolls \|\| undefined\}/);
+  assert.match(ui, /<div className="wg-head one"><h3 className="wg-name">\{nameOf\(id\)\}<\/h3>\{flip\}\{action\}<\/div>/, 'a Mac card\'s head is one line');
+  const list = /\.wg-list \{([^}]*)\}/.exec(WCSS)?.[1] ?? '';
   const fade = (r: string) => Number(/calc\(100% - (\d+)px\)/.exec(r)?.[1] ?? NaN), foot = (r: string) => Number(/padding-bottom: (\d+)px|padding: \d+ \d+px (\d+)px/.exec(r)?.slice(1).find(Boolean) ?? 0);
-  assert.ok(foot(col) >= fade(col) && /box-sizing: border-box/.test(col), `the column's foot ${foot(col)} px under its ${fade(col)} px fade`);
+  assert.ok(foot(col) >= 40 && /box-sizing: border-box/.test(col), `the column's foot ${foot(col)} px under its 40 px fade`);
   assert.ok(foot(list) >= fade(list), `the gallery's list ends ${foot(list)} px under its ${fade(list)} px fade, so its last card reads whole`);
+});
+
+test('a left-column panel (the liver or vessel card, a stop card) stands beside the pinned cards, never over them; with none pinned it keeps its place', () => {
+  for (const s of SIZES) {
+    const vp = { w: s.w, h: s.h, safe }, device = deviceClass(s.w, s.h);
+    const at = leftBeside(vp, device, 1), none = leftBeside(vp, device, 0);
+    assert.equal(none, undefined, `${s.name}: nothing pinned, the panel keeps its place`);
+    if (!pinsHere(device)) { assert.equal(at, undefined, `${s.name}: no pinning here`); continue; }
+    const col = columnRect(vp, device), p = panelPlace('action', vp, device, { leftAt: at });
+    assert.ok(p.rect.x >= col.x + col.w + 8, `${s.name}: the panel at ${p.rect.x} clears the pinned column's ${col.x + col.w}`);
+    assert.equal(panelPlace('action', vp, device).rect.x, panelBand(vp, device).left, `${s.name}: and without pinned cards it is where it was`);
+  }
+  const wire = readFileSync(`${ROOT}src/ui/surface/wire.ts`, 'utf8');
+  assert.match(wire, /const leftAt = column === 'left' \? leftBeside\(vp, device, pinned\) : undefined;/);
+  assert.doesNotMatch(readFileSync(`${ROOT}src/ui/widgets/WidgetsUi.tsx`, 'utf8'), /leftTaken/, 'the pinned cards no longer step aside for it');
 });
 
 // (the live patient comes from the model; in node the model's fingerprint is the engine's own, run once for decompensated cirrhosis)

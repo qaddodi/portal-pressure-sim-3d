@@ -13,7 +13,8 @@ import { useUi } from '../ui-store.ts';
 import { surfaceModeNow, useSurfaceMode } from './mode.ts';
 import { putsAway, SLOT_PANELS, type ColumnFits, type SlotPanel } from './slots.ts';
 import { create } from 'zustand';
-import { columnSteps, columnWidth, fitsTogether, panelBand, panelPlace, placedBox, PANEL_IN } from './panel-place.ts';
+import { columnSteps, columnWidth, fitsTogether, leftBeside, panelBand, panelPlace, placedBox, PANEL_IN } from './panel-place.ts';
+import { useWidgets } from '../widgets/store.ts';
 import { testsPlace } from '../tests/place.ts';
 import { PANEL_ROLE, SURFACES, type PanelId } from './kinds.ts';
 import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
@@ -139,7 +140,10 @@ export function usePanelShell(id: PanelId, open: boolean, own: RefObject<HTMLEle
   const z = usePanelOrder((s) => (s.order as readonly string[]).indexOf(id));
   // (the full-width chart covers the figure: its box is its own card's, bigtime.css, and there is no room beside it to pan the figure to, so it is neither placed nor published)
   const column = SURFACES[id].column;
-  const place = float && column !== 'full' ? panelPlace(id, vp, device, { step }) : null, placed = !!place;
+  // (a left-column panel stands beside the pinned widget cards, never over them: panel-place.ts leftBeside)
+  const pinned = useWidgets((s) => s.pinned.length);
+  const leftAt = column === 'left' ? leftBeside(vp, device, pinned) : undefined;
+  const place = float && column !== 'full' ? panelPlace(id, vp, device, { step, leftAt }) : null, placed = !!place;
   // the box's own height, from an observer (never read in a frame): a fitted panel publishes as much of the room as it takes
   const [h, setH] = useState(0);
   useLayoutEffect(() => {

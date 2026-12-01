@@ -29,7 +29,7 @@ test('the back never sizes the card: it is laid over the picture\'s place and th
   assert.match(css, /\.wg-body\[data-face="back"\] > \.wg-pic \{ visibility: hidden; \}/, 'the picture is hidden, not removed');
   const ui = read('src/ui/widgets/WidgetsUi.tsx');
   assert.match(ui, /<SlidePicture id=\{id\} square=\{square\} \/>\n\s*\{fl\.face === 'back'/, 'the picture is always rendered; the back is added over it');
-  assert.match(ui, /\{fl\.can \? <FlipButton/, 'the button is only on a card with a back');
+  assert.match(ui, /fl\.can \? <FlipButton/, 'the button is only on a card with a back');
 });
 
 test('the turn eases and is a fade under Reduce Motion; it ends on animationend, never a timer', () => {
