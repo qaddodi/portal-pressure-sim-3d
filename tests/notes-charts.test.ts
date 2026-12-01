@@ -74,7 +74,8 @@ test('every chart card of every slide of every talk prints its own picture on th
           if (Number.isFinite(small) && small * mmPx * PT < MIN_PT) words.push(`${at}: ${(small * mmPx * PT).toFixed(1)} pt`);
         }
         // (in the app's light look, as every chart prints, never the bedside's black: ir-shims.js onPaper)
-        if (MONITORS.has(kind) && got.some((g) => g.includes('rgba(7,9,12,'))) dark.push(`${id}/${s.id}`);
+        // (every card: the vital signs drew the bedside's black too, until the paper palette read its tokens as light ones: charts/paper-ink.ts)
+        if (got.some((g) => /rgba\((7,9,12|28,33,40),/.test(g))) dark.push(`${id}/${s.id} (${kind})`);
         // (only a card that prints the PPG bracket: tool.spans absent means HVPG and PPG; spans [] or without 'ppg' prints none, as gradients/where)
         const showsPpg = !c.tool?.spans || c.tool.spans.includes('ppg');
         if (kind === 'profile' && showsPpg && got.length && Number.isFinite(fps[i]?.ppg)) {
@@ -109,7 +110,7 @@ test('every chart card of every slide of every talk prints its own picture on th
     if (process.env.NOTES_CHARTS_COUNT) console.log(JSON.stringify({ decks: IDS.length, slides: Object.values(kinds).reduce((a, [n]) => a + n, 0), withPicture: Object.values(kinds).reduce((a, [, y]) => a + y, 0), kinds }));
     assert.deepEqual(empty, [], 'a picture caught before its run (an empty monitor: "Acquiring…", a "–" reading)');
     assert.deepEqual(missing, [], 'a chart card that printed no picture');
-    assert.deepEqual(dark, [], 'a monitor printed in the bedside\'s black');
+    assert.deepEqual(dark, [], 'a card printed in the bedside monitor\'s black');
     assert.deepEqual(shape, [], 'a picture whose printed shape is not its card\'s own (stretched or squashed)');
     assert.deepEqual(scale, [], 'a picture laid out at another width than the rest, so it prints at another scale');
     assert.deepEqual(fit, [], 'a picture taller than the shortest column it can print in');

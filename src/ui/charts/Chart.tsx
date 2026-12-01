@@ -6,6 +6,7 @@ import type { DeviceClass } from '../layout/device.ts';
 import { chartType, panelType, toolType, type ChartType } from './type.ts';
 import { fitOf, ownWidth, rememberBox, sizeStyleMoved } from './fit.ts';
 import { paletteOf, type Palette } from './palette.ts';
+import { paperPalette } from './paper-ink.ts';
 import { ChartPainter } from './painter.ts';
 import type { Frame } from './scene.ts';
 import { frameTable, tableKey, type DataTable } from './table.ts';
@@ -102,9 +103,9 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [w, fit, look, type, device, ...deps]);
 
-  // On paper (rendered to markup, no effect runs): the frame the card would draw, at the print width, as one SVG picture.
+  // On paper (rendered to markup, no effect runs): the frame the card would draw, at the print width, as one SVG picture, in the light look throughout (a monitor's bedside black too: paper-ink.ts).
   if (env?.print) {
-    const pw = env.print.w, frame = build({ w: pw, pal: paletteOf(look), type: chartType(device), look, fit: 1, still: true });
+    const pw = env.print.w, frame = build({ w: pw, pal: paperPalette(paletteOf(look)), type: chartType(device), look, fit: 1, still: true });
     return frame.shapes.length ? <div data-print-chart="" dangerouslySetInnerHTML={{ __html: frameSvg(frame, `p${uid.replace(/\W+/g, '')}`) }} /> : null;
   }
   // The picture is one image with a sentence; its numbers are in a hidden table beside it (table.ts): the image role would hide them from a screen reader, so the table is its sibling, out of the way, never in the Tab order.
