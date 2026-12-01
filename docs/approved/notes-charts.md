@@ -43,6 +43,12 @@ renders each slide's data card to markup with its charts set to print. `src/ui/d
 Every chart card on every slide of every talk prints its picture: 366 of 553 slides (336 before the monitors and the FibroScan bar). The rest are 80 live devices,
 monitors and graphs, 60 slides with no data card and 47 criteria or table cards printed as words (`tests/notes-charts.test.ts` walks every talk).
 
+## Proportions (1 Dec 2026, his words: "For the printed notes make sure the proportion of the cards make sense")
+- Every picture keeps its card's own shape: the SVG's box, its viewBox and an explicit aspect ratio say the same, and the page sets only its width (its column), never a height.
+- One scale: every card is laid out at 330 px, so every picture prints at the same millimetres a pixel and words of one size in two cards print the same size.
+  The wide algorithm cards (score, grid, ladder: 420 px) are the exception, drawn whole and scaled to 330 (words about 7 pt).
+- Every picture fits its column on Letter, A4 and the iPhone/iPad sheet, and no word in it prints under 7 pt (`tests/notes-charts.test.ts`).
+
 ## Rejected
 - Screenshots of the 3D figure per slide (eb1a327c, 30 Nov: "those captures suck").
 

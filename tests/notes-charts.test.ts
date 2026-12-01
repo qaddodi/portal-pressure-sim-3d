@@ -6,6 +6,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { ensureChartsBaked } from './baked-decks.ts';
+import { sheetBox, GAP, type Box } from '../src/ui/deck/notes-pages.ts';
+
+// (owner, 1 Dec 2026: "For the printed notes make sure the proportion of the cards make sense": every picture keeps its card's own shape, prints at one scale, fits its column and keeps its
+// words readable, on every page box the notes print in: Letter, A4, and the smaller sheet of an iPhone's or iPad's print dialog)
+const BOXES: Box[] = [sheetBox('letter', false), sheetBox('a4', false), sheetBox('letter', true)];
+/** A column of the two-column page, mm: its width, and its height under the running head and above the foot (their two lines and gaps, about 12 mm). */
+const colOf = (b: Box) => ({ w: (b.w - 2 * b.pad[1] - GAP) / 2, h: b.h - b.pad[0] - b.pad[2] - 12 });
+const NARROW = Math.min(...BOXES.map((b) => colOf(b).w));
+const PT = 72 / 25.4;
+/** The smallest word a printed picture may carry, pt (the page's own small print, the sources, is 6.8 pt). */
+const MIN_PT = 7;
 
 /** The cards that draw a chart frame (the rest are words, tables or a Tests device, and print as words). */
 const DRAWN = new Set(['path', 'profile', 'curve', 'course', 'trace', 'flows', 'fluid', 'plane', 'trial', 'stent', 'vitals', 'menu', 'saag', 'lobule', 'flowtime', 'shift',
@@ -30,7 +41,7 @@ test('every chart card of every slide of every talk prints its own picture on th
     const kinds: Record<string, [number, number]> = {};
     const missing: string[] = [], live: string[] = [], twice: string[] = [], clash: string[] = [], ppg: string[] = [], order: string[] = [], again: string[] = [];
     let pictures = 0, live0 = 0, profiles = 0;
-    const empty: string[] = [], dark: string[] = [];
+    const empty: string[] = [], dark: string[] = [], shape: string[] = [], scale: string[] = [], fit: string[] = [], words: string[] = [];
     for (const id of IDS) {
       const d = await reg.loadBuiltin(id);
       const charts: Map<string, string[]> = await nc.deckCharts(d);
@@ -50,6 +61,18 @@ test('every chart card of every slide of every talk prints its own picture on th
         // (and a monitor caught before its first reading, "Ready" with no tracing: on paper it is finished, HvpgTool and ReadingTool)
         if (got.some((g) => /Acquiring|>[–—-]<\/text>|>Ready<|tracing starts/.test(g))) empty.push(`${id}/${s.id} (${kind})`);
         if (MONITORS.has(kind) && got.length && !/<path /.test(got[0]!)) empty.push(`${id}/${s.id} (${kind}: no tracing)`);
+        for (const g of got) {
+          const box = g.match(/^<svg [^>]*viewBox="0 0 ([\d.]+) ([\d.]+)" width="([\d.]+)" height="([\d.]+)" style="aspect-ratio: ([\d.]+) \/ ([\d.]+)"/);
+          const at = `${id}/${s.id} (${kind})`;
+          if (!box) { shape.push(`${at}: no box or no aspect ratio`); continue; }
+          const [w, hh, aw, ah, rw, rh] = box.slice(1).map(Number) as [number, number, number, number, number, number];
+          if (aw !== w || ah !== hh || rw !== w || rh !== hh) shape.push(`${at}: ${w}x${hh} drawn as ${aw}x${ah}, ratio ${rw}/${rh}`);
+          if (w !== nc.PRINT_CHART_W) scale.push(`${at}: laid out ${w} px wide`);
+          const mmPx = NARROW / w;
+          for (const b of BOXES) { const c = colOf(b), tall = hh * c.w / w; if (tall > c.h) fit.push(`${at}: ${Math.round(tall)} mm tall in a ${Math.round(c.h)} mm column`); }
+          const small = Math.min(...[...g.matchAll(/font-size="([\d.]+)"/g)].map((m) => Number(m[1])));
+          if (Number.isFinite(small) && small * mmPx * PT < MIN_PT) words.push(`${at}: ${(small * mmPx * PT).toFixed(1)} pt`);
+        }
         // (in the app's light look, as every chart prints, never the bedside's black: ir-shims.js onPaper)
         if (MONITORS.has(kind) && got.some((g) => g.includes('rgba(7,9,12,'))) dark.push(`${id}/${s.id}`);
         // (only a card that prints the PPG bracket: tool.spans absent means HVPG and PPG; spans [] or without 'ppg' prints none, as gradients/where)
@@ -87,6 +110,14 @@ test('every chart card of every slide of every talk prints its own picture on th
     assert.deepEqual(empty, [], 'a picture caught before its run (an empty monitor: "Acquiring…", a "–" reading)');
     assert.deepEqual(missing, [], 'a chart card that printed no picture');
     assert.deepEqual(dark, [], 'a monitor printed in the bedside\'s black');
+    assert.deepEqual(shape, [], 'a picture whose printed shape is not its card\'s own (stretched or squashed)');
+    assert.deepEqual(scale, [], 'a picture laid out at another width than the rest, so it prints at another scale');
+    assert.deepEqual(fit, [], 'a picture taller than the shortest column it can print in');
+    assert.deepEqual(words, [], `a picture whose smallest word prints under ${MIN_PT} pt in the narrowest column`);
+    // (the page sets each picture to its column's width and lets its height follow its shape: never a fixed height)
+    const css: string = h.CSS;
+    assert.match(css, /\.pic svg \{[^}]*width: 100%;[^}]*height: auto/);
+    assert.doesNotMatch(css, /\.pic svg \{[^}]*height: \d/);
     assert.deepEqual(live, [], 'a card that plays live (the abdominal ultrasound, the scope) printed a still picture of its start');
     assert.deepEqual(twice, [], 'a picture printed twice in one block (a cut slide carries its first part\'s card)');
     assert.deepEqual(clash, [], 'two pictures on one page share a clip or gradient name');

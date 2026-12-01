@@ -77,7 +77,9 @@ export function frameSvg(f: Frame, id = 'c'): string {
     }
   }
   while (open-- > 0) out.push('</g>');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(f.w)} ${n(f.h)}" width="${n(f.w)}" height="${n(f.h)}" role="img" aria-label="${esc(f.label)}">${out.join('')}</svg>`;
+  // (its shape is the frame's own wherever the page sizes it: the box and its aspect ratio say the same, so a picture set to its column's width is never stretched or squashed)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(f.w)} ${n(f.h)}" width="${n(f.w)}" height="${n(f.h)}" style="aspect-ratio: ${n(f.w)} / ${n(f.h)}"`
+    + ` role="img" aria-label="${esc(f.label)}">${out.join('')}</svg>`;
 }
 
 /** Each slide's pictures on one page name their clips and gradients under the slide's own prefix (React's identifierPrefix, read by Chart's useId), so no two share a name. */
