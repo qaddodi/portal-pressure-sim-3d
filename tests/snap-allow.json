@@ -7,7 +7,6 @@
     "lenses/field.ts | lensRawB": "written to side B only; side A keeps its own lensRawA until lensMix reaches 1 (onFrame copies B to A at the start of a fade), so the two sides never share it",
     "vessels/vessel-object.ts | lensSmooth": "a Settings switch (Smooth vessel joins), set for every vessel when the setting changes; it is read by the pressure ramp only and is not written during a lens crossfade",
     "lobule/field.ts | uXf": "the START of the stain's ramp (setStain): the old tile is shown whole at the change's first frame so the picture does not move, and update() then eases it to the end state over the stain's 0.6 s ease",
-    "vessels/vessel-object.ts | nbrGuestOn": "set once when the vessel is built (setMapGuests, called only from parts/skins.ts addVessel: the sunk ends that land in it are fixed by the anatomy), never changed in play",
     "vessels/vessel-object.ts | nbrOn": "set when the vessel is built (a fork's partner is fixed by the anatomy), never changed in play",
     "vessels/vessel-object.ts | fadeKeep": "written with fadeMode by the fade driver (vessels/fades.ts) at the same moment as the eased fade amount's own ramp; the flag only picks which end the fade keeps",
     "vessels/vessel-object.ts | dotted": "presence-track.ts swaps it only at presence amount 0 (the vessel is not drawn at that moment): a closed collateral's ghost",

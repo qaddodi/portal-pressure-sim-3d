@@ -39,7 +39,8 @@ test('no vessel changes calibre faster than SLOPE_MAX along its length, as drawn
 
 test('a vein into the cava takes the cava\'s opacity at its wall and is cut along it; every hepatic and renal vein is wired the same way', () => {
   assert.match(VESSEL_FS, /fadeHere = mix\(vFade, cavaA, wA\);/);
-  assert.match(VESSEL_FS, /gl_FragColor = vec4\(c, fadeHere \* cavA\);/);
+  // (the alpha is named aOut since da2035b3, which squares it over the outline band of a tip that fades to nothing; the cava's opacity is still its factor)
+  assert.match(VESSEL_FS, /float aOut = fadeHere \* cavA;\n[^]*gl_FragColor = vec4\(c, aOut \*/);
   assert.doesNotMatch(VESSEL_FS, /smoothstep\(-0\.8 \* vNbr\.y, 0\.0, cd\)/, 'no dissolve before the wall');
   const s = new CelScene();
   try {

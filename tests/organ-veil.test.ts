@@ -56,8 +56,15 @@ test('every program that draws a vessel\'s body takes the veil through the one c
     assert.ok(fs.includes(VEIL_DECL), `${name} holds the chunk`);
     assert.equal((fs.match(/ovlAmount\(gl_FragCoord\.z, gl_FragCoord\.xy\)/g) ?? []).length, 1, `${name} asks for the veil once, from the pixel and its own depth`);
   }
-  assert.match(VESSEL_FS, /c = ovlMix\(c, ovlAmount\(gl_FragCoord\.z, gl_FragCoord\.xy\) \* \(1\.0 - circT\) \* \(1\.0 - clamp\(vHi, 0\.0, 1\.0\)\), gl_FragCoord\.xy\);\n  gl_FragColor = vec4\(c, fadeHere \* cavA\);/, 'the tube: the veil is the last colour step before the output');
-  assert.match(SKIN_FS, /\(1\.0 - clamp\(circT, 0\.0, 1\.0\)\) \* \(1\.0 - clamp\(hi, 0\.0, 1\.0\)\), gl_FragCoord\.xy\);\n  gl_FragColor = vec4\(c, alpha\);/, 'the skin: the same rule, same place');
+  // (the veil stays the last COLOUR step: since da2035b3 a tip that fades to nothing also squares the alpha over its outline band, so only alpha lines may stand between the veil and the output)
+  assert.match(VESSEL_FS, /c = ovlMix\(c, ovlAmount\(gl_FragCoord\.z, gl_FragCoord\.xy\) \* \(1\.0 - circT\) \* \(1\.0 - clamp\(vHi, 0\.0, 1\.0\)\), gl_FragCoord\.xy\);/, 'the tube: the veil');
+  const tail = VESSEL_FS.slice(VESSEL_FS.indexOf('c = ovlMix(c, ovlAmount(')).split('\n').filter((l) => !/^\s*\/\//.test(l)).slice(1).join('\n');
+  assert.doesNotMatch(tail.slice(0, tail.indexOf('gl_FragColor')), /\bc\s*[-+*\/]?=[^=]/, 'the tube: no colour step between the veil and the output');
+  assert.match(tail, /gl_FragColor = vec4\(c, /, 'the tube: the veil is the last colour step before the output');
+  assert.match(SKIN_FS, /\(1\.0 - clamp\(circT, 0\.0, 1\.0\)\) \* \(1\.0 - clamp\(hi, 0\.0, 1\.0\)\), gl_FragCoord\.xy\);/, 'the skin: the veil, same factors');
+  const skinTail = SKIN_FS.slice(SKIN_FS.indexOf('c = ovlMix(c, ovlAmount(')).split('\n').filter((l) => !/^\s*\/\//.test(l)).slice(1).join('\n');
+  assert.doesNotMatch(skinTail.slice(0, skinTail.indexOf('gl_FragColor')), /\bc\s*[-+*\/]?=[^=]/, 'the skin: no colour step between the veil and the output');
+  assert.match(skinTail, /gl_FragColor = vec4\(c, alpha/, 'the skin: the same rule, same place');
   assert.ok(ORGAN_FS.includes(SEE_DECL) && /lay \*= 1\.0 - seeAmount\(gl_FragCoord\.xy\);/.test(ORGAN_FS), 'the organ fill takes its own opacity down by the mask');
   // the chunk reads the pixel and the depth only: no uniform that differs per vessel, so a tube and its skin cannot differ
   for (const u of [...VEIL_DECL.matchAll(/uniform \w+ (\w+)/g)].map((m) => m[1]!)) assert.ok(u in ORGAN_VEIL_U, `${u} is one shared uniform`);

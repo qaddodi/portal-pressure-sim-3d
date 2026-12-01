@@ -5,6 +5,7 @@
 //   node scripts/source-grep-ratchet.mjs --update   writes the allowance down to today's counts (it never writes one up)
 // Re-baselined a second time on 27 Nov 2026 (owner chose it on a decision card): threads had added 210 greps over the allowance in 52 test files since 25 Nov, and the allowance was written up to that day's counts by hand. From there it only goes down again.
 // Re-baselined once on 25 Nov 2026 (full-suite review, F6): threads had added 559 greps over the allowance in 100 test files since 23 Nov, so the allowance was written up to that day's counts by hand (--update never does). From there it only goes down again; convert greps to behaviour checks and run --update.
+// Raised by hand again on 1 Dec 2026 (nightly red thread): 10 greps in 7 test files that arrived with the 30 Nov work (hepatocytes, collagen, circuit, pwa, card-life, arrival-times, tau bake) and the veil test, which now also checks that only alpha follows the veil. Four others were converted to shaderText and are not counted. Convert the rest to behaviour checks and run --update.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';

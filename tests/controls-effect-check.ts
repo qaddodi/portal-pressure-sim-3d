@@ -23,6 +23,7 @@ type Fp = Record<string, unknown> & { at?: { P?: ArrayLike<number>; Q?: ArrayLik
 
 /** Buttons and sliders whose whole effect is drawn on the figure, not printed: `deck/slide` → the parameter path the figure draws. */
 export const FIGURE_ONLY: Readonly<Record<string, { path: string; why: string }>> = {
+  'lobule/stain': { path: 'cirrhosis', why: 'the Cirrhosis button swaps the lobule for a cirrhotic one, and the trichrome stain is the whole point of the slide: the blue is the collagen the cirrhosis lays down (it prints no number; the later stain slides carry the HVPG)' },
   'tips-doppler/narrow': { path: 'stenosisSite', why: 'the narrowing moves along the stent, so the Doppler\'s jet moves with it; the gradient is the same' },
   'tips-complete/jet': { path: 'stenosisSite', why: 'the narrowing moves along the stent, so the Doppler\'s jet moves with it; the gradient is the same' },
 };
