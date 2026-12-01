@@ -39,3 +39,11 @@ test('every host reads the one rule: no picture size is written anywhere else', 
     assert.doesNotMatch(readFileSync(`${ROOT}${f}`, 'utf8'), /Math\.min\((200|220|260), /, `${f}: a picture size of its own`);
   }
 });
+
+test('the Endoscopy widget card draws the slide card\'s disc at the slide\'s size (owner, 1 Dec: a card fixed here is fixed in slides too)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/ui/widgets/instruments.tsx', import.meta.url), 'utf8');
+  assert.match(src, /scope = pictureSize\('slide', vp, 0, true\)\.plot/);
+  assert.match(src, /<EndoPane narrow plot=\{scope\} square=\{scope\} card/);
+  assert.match(readFileSync(new URL('../src/ui/talk/ToolCardBody.tsx', import.meta.url), 'utf8'), /kind === 'scope' \? slidePlot\(w, vh, true\)/);
+});
