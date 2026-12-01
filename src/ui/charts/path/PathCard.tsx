@@ -35,7 +35,8 @@ export function PathCard({ of = 'first-visit', patient = null, fp = null, tiled,
   const key = JSON.stringify([of, p, phone, room, formRoom, tiled ? [...tiled] : null, paper, stand ?? null]);
   return (
     <div className="pz-path">
-      <Chart tag="chart:path" deps={[key]} label={pathWords(of, p)} build={(c) => pathFrame({ of, patient: p, opts: paper ? { tiled, paper } : { phone, tiled, room, formRoom, ...(stand ? { stand } : {}) } }, c)} />
+      <Chart tag="chart:path" deps={[key]} label={pathWords(of, p)}
+        build={(c) => pathFrame({ of, patient: p, opts: paper ? { tiled, paper } : { phone, tiled, room, formRoom, ...(stand ? { stand } : {}) } }, c)} />
     </div>
   );
 }
