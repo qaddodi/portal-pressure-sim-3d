@@ -2,7 +2,8 @@
 // same tiles and meter as the scope view. The picture is a frame on the charts' shared GPU drawer (wall.ts, laid out by the 2D wall-geometry.js by the names' ink); the tiles are the 2D markup,
 // styled by the 2D stylesheet's own rules (the view is 2D's `.instrument-view.wall-view` in the Endoscopy pane). It follows the model: each frame of the engine draws the picture again where a number moved, and a tile's words change only when they print differently.
 import { useEffect, useMemo, useRef } from 'react';
-import { latest, onFrame, useEngine } from '../../../engine/index.ts';
+import { latest, onFrame } from '../../../engine/index.ts';
+import { useEngineAwake, useRest } from '../../cards/rest.ts';
 import { NODES } from '../../../engine/hales/portal/topology.js';
 import { wallRows } from '../readings-rows.ts';
 import { Chart, useLookId, type ChartCtx } from '../../charts/Chart.tsx';
@@ -25,7 +26,8 @@ const Num = ({ v, unit }: { v: string; unit: string }) => <dd className="endo-nu
 
 export function WallView({ square, slide = false, ghost = false }: { square: number; slide?: boolean; /** on its way out of the view switch: it fades over the new view */ ghost?: boolean }) {
   useSlidePin((s) => s.n);   // (a slide's own state: the stress it shows is the settled one, eased as the slide's state changes)
-  const json = useEngine((s) => { void s.frames; const v = metricsOf(latest.frame)?.varix; return v ? JSON.stringify(wallReadings(v as WallVarix, slide ? pinnedWall() : NaN)) : ''; });
+  const rest = useRest();
+  const json = useEngineAwake((s) => { void s.frames; const v = metricsOf(latest.frame)?.varix; return v ? JSON.stringify(wallReadings(v as WallVarix, slide ? pinnedWall() : NaN)) : ''; });
   const r = useMemo(() => (json ? JSON.parse(json) as ReturnType<typeof wallReadings> : null), [json]);
   const painter = useRef<ChartPainter | null>(null), ctx = useRef<ChartCtx | null>(null);
   const geom = useRef(createWallGeometry()), key = useRef('');
@@ -42,7 +44,12 @@ export function WallView({ square, slide = false, ghost = false }: { square: num
     key.current = k;
     return wallFrame({ v, pVar, share }, size, fs, c.pal, c.look, geom.current).frame;
   };
-  useEffect(() => onFrame(() => { const c = ctx.current, p = painter.current; if (!c || !p) return; const fr = frameNow(c, false); if (fr) p.show(fr, false); }), []);   // eslint-disable-line react-hooks/exhaustive-deps
+  // (a widget card's gate, cards/rest.ts: unseen, the wall takes no frames; it draws the model as it stands on waking)
+  useEffect(() => {
+    const show = () => { if (rest.resting) return; const c = ctx.current, p = painter.current; if (!c || !p) return; const fr = frameNow(c, false); if (fr) p.show(fr, false); };
+    const off = onFrame(show), wake = rest.listen(show);
+    return () => { off(); wake(); };
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { key.current = ''; }, [look, square]);
 
   return (

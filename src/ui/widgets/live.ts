@@ -2,7 +2,8 @@
 // patient's. One reader for every widget card. The fingerprint is handed out again only when a number a card prints (one decimal) has changed, so a card whose inputs are the
 // same object never redraws for a beat-to-beat wobble, and it is worked out at most four times a second, never per frame.
 import { CMP } from '../compare/words.ts';
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useResting } from '../cards/rest.ts';
 import { frameFp, liveFp } from '../../decks/hp/figure-engine.ts';
 import { useCompare } from '../compare/store.ts';
 import { onFrame, useEngine } from '../../engine/index.ts';
@@ -53,10 +54,17 @@ function subscribe(cb: () => void): () => void {
 // (a card's first render, before its subscription, reads the model now: a card lands with its numbers, never empty first)
 const snap = (): Fp | null => { if (!wanted) read(); return shown; };
 
-/** The live patient's fingerprint: a new object only when a printed number changed. Null before the first frame. */
+const still = (): (() => void) => () => undefined;
+/** The live patient's fingerprint: a new object only when a printed number changed. Null before the first frame. While its card rests (cards/rest.ts) it is the one it last
+ *  read and nothing is read for it; on waking, the model's as it stands. */
 export function useLiveFp(): Fp | null {
   useEngine((s) => s.presetId);
-  return useSyncExternalStore(subscribe, snap, snap);
+  const resting = useResting();
+  const held = useRef<{ fp: Fp | null } | null>(null);
+  const kept = (): Fp | null => (held.current ??= { fp: snap() }).fp;
+  const fp = useSyncExternalStore(resting ? still : subscribe, resting ? kept : snap, resting ? kept : snap);
+  if (!resting) held.current = { fp };
+  return fp;
 }
 
 /** The healthy patient's fingerprint (baked at build time, else worked out once by the engine). */

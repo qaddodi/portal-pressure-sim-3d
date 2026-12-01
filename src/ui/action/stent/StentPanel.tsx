@@ -9,7 +9,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { create } from 'zustand';
 import { SwitchNum } from '../../patients/SwitchNum.tsx';
 import { LUMEN_STEP, lumenShown, shareFor } from '../../../engine/hales/portal/stent-geom.js';
-import { latest, useEngine } from '../../../engine/index.ts';
+import { latest } from '../../../engine/index.ts';
+import { useEngineAwake } from '../../cards/rest.ts';
 import { fmt } from '../../charts/fmt.ts';
 import { D_SURFACE, D_SMALL, EASE_ARRIVE } from '../../tests/copied/ease.copied.js';
 import { currentParams, updateParams, useParamsTick } from '../params.ts';
@@ -221,7 +222,7 @@ export function StentEditor({ id, lead = false }: StentEditorProps) {
 
 /** The TIPS and DIPS vessel card's three numbers (2D tips-vessel.js): the PPG, the flow, the peak velocity, as the engine's frame has them. */
 function VesselKeys({ id }: { id: string }) {
-  useEngine((s) => s.frames);
+  useEngineAwake((s) => s.frames);
   const m = (latest.frame?.metrics ?? null) as Record<string, any> | null;   // eslint-disable-line @typescript-eslint/no-explicit-any
   const st = m ? (id === 'DIPS' ? m.dips : m.tips) : null;
   return (
@@ -237,7 +238,7 @@ function VesselKeys({ id }: { id: string }) {
 /** The stent drawn to scale in the vessel card (2D tips-vessel.js): its lumen coloured by velocity, the waist's and the end stenosis's brackets, the three Doppler gates' numbers and the two ends'. It
  *  follows the engine's frame and the params as they are edited (a slider drag moves it at once; the brackets fade with their narrowing). The chart under it is Tests > IR's alone (`chart: false`). */
 function CardFigure({ id }: { id: string }) {
-  useEngine((s) => s.frames);
+  useEngineAwake((s) => s.frames);
   useParamsTick((s) => s.tick);
   const keep = useRef(newKeep());
   const sid = id === 'DIPS' ? 'DIPS' : 'TIPS';

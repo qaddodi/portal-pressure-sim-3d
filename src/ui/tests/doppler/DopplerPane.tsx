@@ -26,6 +26,7 @@ import { Cv, useCv, usePaneHost } from '../Cv.tsx';
 import { useSlidePin } from '../slide/pin.ts';
 import { observeThenFit } from '../../layout/fit-later.ts';
 import { fadeAttrs } from '../../fade.tsx';
+import { useRest } from '../../cards/rest.ts';
 
 /** A widget card's kept settings: the display, the flow direction (invert) and the sweep window in seconds. */
 export interface DopTune { mode: DopMode; invert: boolean; sweep: number }
@@ -39,6 +40,8 @@ const same = (a: Report | null, b: Report) => !!a && JSON.stringify(a) === JSON.
 
 export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose beats the trace reshapes with (shape-bank.ts) */ bank?: BankSpec | null; /** a slide's own options (2D tool: mode, calipers, pair, scale, baseline, waves); the next slide returns to the defaults unless it names them */ options?: Record<string, unknown>; /** a slide's data card: the slide's own steady reading (slide/pin.ts), the stent's three places named but not picked (2D createDoppler pickGate: false) */ slide?: boolean; /** a widget card's own settings (widgets/store.ts): the display, the flow direction and the sweep window in seconds, kept with the card */ tune?: DopTune; onTune?(t: DopTune): void }) {
   const model = useRef<DopplerModel | null>(null);
+  // (a widget card's gate, cards/rest.ts: while its card is unseen the spectrum keeps the model's record but draws nothing and holds no clock; a Tests pane or a slide's card never rests)
+  const rest = useRest();
   if (!model.current) { model.current = new DopplerModel(); model.current.gpu = typeof WebGL2RenderingContext !== 'undefined'; model.current.slide = !!p.slide; if (p.options) model.current.configure(p.options); if (p.tune) applyTune(model.current, p.tune); }
   const m = model.current;
   m.slide = !!p.slide;
@@ -100,15 +103,21 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
     if (latest.frame) { m.ingest(latest.frame); refresh(); }
     if (!feed.n || feed.last - feed.t[0]! < 14) void feed.backfill(14).then(() => { m.reset(); if (latest.frame) m.ingest(latest.frame); dirty.current = true; refresh(); clock.invalidate('doppler'); });
     let hold: { release(): void } | null = null;
-    const off = onFrame((f) => {
-      m.ingest(f); refresh(); dirty.current = true;
-      const live = m.live;
+    const sync = () => {
+      const live = m.live && !rest.resting;
       if (live && !hold) hold = clock.hold('doppler', { steady: true }); else if (!live && hold) { hold.release(); hold = null; }
+    };
+    const off = onFrame((f) => {
+      m.ingest(f);
+      if (rest.resting) { sync(); return; }
+      refresh(); dirty.current = true;
+      sync();
       clock.invalidate('doppler');
     });
     const tick = clock.on('tween', () => { if (dirty.current || hold) { dirty.current = false; draw(); } });
-    if (m.live) hold = clock.hold('doppler', { steady: true });
-    return () => { off(); tick(); hold?.release(); };
+    const wake = rest.listen(() => { sync(); if (!rest.resting) { refresh(); dirty.current = true; clock.invalidate('doppler'); } });
+    sync();
+    return () => { off(); tick(); wake(); hold?.release(); };
   }, []);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { dirty.current = true; clock.invalidate('doppler'); }, [mode, invert, sweepIndex, h, probe, gate]);
   // a card zoom opened or went home: the canvas has a new pixel ratio, so the spectrum's grid is built again at it (the trace is rebuilt from time each frame, model.ts)

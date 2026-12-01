@@ -15,6 +15,7 @@ import { hiddenNow } from '../hidden.ts';
 import { OverTimePane } from '../trace/OverTimePane.tsx';
 import { beatFrame, beatReadings, BEAT_CARD_S, type BeatReadings } from './beat-frame.ts';
 import { setBeatCard } from './beat-agree.ts';
+import { useRest } from '../../cards/rest.ts';
 
 type Fp = Record<string, unknown> | null;
 const NOT_SHOWN = '—';
@@ -48,6 +49,8 @@ export function BeatCard({ fp, before = null, deltaLabel, ekg = true, bp = false
   useEffect(() => { startFeed(); }, []);
   const hid = hiddenNow();
   const painter = useRef<ChartPainter | null>(null), ctx = useRef<ChartCtx | null>(null);
+  // (a widget card's gate, cards/rest.ts: an unseen card's strip stands still and holds no clock, the record kept; a slide's card never rests)
+  const rest = useRest();
   const wall = useRef(0), dirty = useRef(true);
   const inp = useRef({ fp, before, deltaLabel, ekg, bp });
   inp.current = { fp, before, deltaLabel, ekg, bp };
@@ -64,18 +67,19 @@ export function BeatCard({ fp, before = null, deltaLabel, ekg = true, bp = false
   };
   const draw = () => { const c = ctx.current, p = painter.current; if (c && p) p.show(frame(c), false); };
   const sync = () => {
-    const run = !!latest.frame?.running;
+    const run = !!latest.frame?.running && !rest.resting;
     if (run && !hold.current) hold.current = clock.hold('beat-card', { steady: true }); else if (!run && hold.current) { hold.current.release(); hold.current = null; }
   };
   useEffect(() => {
     if (!feed.n || feed.last - feed.t[0]! < BEAT_CARD_S + 1) void feed.backfill(BEAT_CARD_S + 2).then(() => { dirty.current = true; clock.invalidate('beat-card'); });
-    const want = feed.want('beat-card', BEAT_CARD_S + 2, () => { dirty.current = true; clock.invalidate('beat-card'); });
-    const off = onFrame(() => { wall.current = clock.now(); dirty.current = true; sync(); clock.invalidate('beat-card'); });
+    const want = feed.want('beat-card', BEAT_CARD_S + 2, () => { if (rest.resting) return; dirty.current = true; clock.invalidate('beat-card'); });
+    const off = onFrame(() => { wall.current = clock.now(); sync(); if (rest.resting) return; dirty.current = true; clock.invalidate('beat-card'); });
+    const wake = rest.listen(() => { wall.current = clock.now(); sync(); if (!rest.resting) { dirty.current = true; clock.invalidate('beat-card'); } });
     const tick = clock.on('tween', () => { if (dirty.current || hold.current) { dirty.current = false; draw(); } });
     wall.current = clock.now(); sync();
     const me = { pin: () => (inp.current.fp ? beatReadings(inp.current.fp) : null), noPv: () => !!hiddenNow()?.has('pv'), rec: record, span: BEAT_CARD_S };
     setBeatCard(me);   // (a capture waits until the strip agrees with the numbers: beat-agree.ts)
-    return () => { off(); tick(); want(); hold.current?.release(); hold.current = null; setBeatCard(me, true); };
+    return () => { off(); tick(); want(); wake(); hold.current?.release(); hold.current = null; setBeatCard(me, true); };
   }, [h]);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { dirty.current = true; clock.invalidate('beat-card'); }, [fp, before, deltaLabel, ekg, bp, h]);
 

@@ -2,7 +2,8 @@
 // line of numbers (no tiles), the stent drawn to scale with its chart under it on the same x (tips-figure.ts, a frame on the shared chart GL), and the three rows that edit it (the stent editor, whose
 // tray unrolls under the tiles, under the chart). Tube vs patient is CurvesView, Compare is CompareView. The words, the numbers and the rules are the 2D file's own (copied/tips-parts.copied.js).
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { latest, shownParams, useEngine } from '../../../engine/index.ts';
+import { latest, shownParams } from '../../../engine/index.ts';
+import { useEngineAwake } from '../../cards/rest.ts';
 import { useParamsTick } from '../../action/params.ts';
 import { StentEditor } from '../../action/stent/StentPanel.tsx';
 import { Chart } from '../../charts/Chart.tsx';
@@ -31,7 +32,7 @@ function stentSig(id: StentId): string {
 
 /** The stent drawn to scale with its chart under it (also the TIPS stent test card's picture, widgets/stent.tsx). */
 export function Figure({ id, lens }: { id: StentId; lens: IrLens }) {
-  useEngine((s) => { void s.frames; return stentSig(id); });
+  useEngineAwake((s) => { void s.frames; return stentSig(id); });
   useParamsTick((s) => s.tick);
   const keep = useRef(newKeep());
   const sig = stentSig(id);
@@ -44,7 +45,7 @@ export function Figure({ id, lens }: { id: StentId; lens: IrLens }) {
 }
 
 export function TipsView({ h }: { h: number }) {
-  useEngine((s) => { void s.frames; const m = latest.frame?.metrics as { ppg?: number } | undefined; return `${Math.round((m?.ppg ?? 0) * 10)}`; });
+  useEngineAwake((s) => { void s.frames; const m = latest.frame?.metrics as { ppg?: number } | undefined; return `${Math.round((m?.ppg ?? 0) * 10)}`; });
   useParamsTick((s) => s.tick);
   const stent = useIr((s) => s.stent), pick = useIr((s) => s.pick), sub = useIr((s) => s.sub), setSub = useIr((s) => s.setSub);
   // (the tab is the figure's lens: Pressure when it opens, and a tap on Velocity or Pressure sets the figure's lens, src/scene/lenses/measure.ts)

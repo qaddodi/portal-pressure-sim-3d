@@ -3,7 +3,8 @@
 // The card never changes size: the Inside view and the Compare table are laid in one room (the room is the taller of the two; the one not chosen is hidden, not removed), Tube vs patient
 // is drawn into that room when chosen, and with no stent in the patient the same room says so (the figure under it eases its stent out, so nothing jumps when one is put in).
 import type { ReactNode } from 'react';
-import { latest, useEngine } from '../../engine/index.ts';
+import { latest } from '../../engine/index.ts';
+import { useEngineAwake } from '../cards/rest.ts';
 import { useParamsTick } from '../action/params.ts';
 import { StentTiles } from '../action/stent/StentPanel.tsx';
 import { useMeasureLens } from '../charts/useMeasureLens.ts';
@@ -40,7 +41,7 @@ function Lens(): ReactNode {
 export function StentPicture(): ReactNode {
   const { at, ids, view } = useStent();
   const [lens] = useMeasureLens();
-  useEngine((s) => {
+  useEngineAwake((s) => {
     void s.frames;
     const m = latest.frame?.metrics as Record<string, { still?: boolean } | undefined> | undefined;
     return `${!!latest.frame}|${!!m?.[at === 'DIPS' ? 'dips' : 'tips']?.still}`;
