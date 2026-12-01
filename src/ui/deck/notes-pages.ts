@@ -3,23 +3,70 @@
 // 156300 "Printing does not respect multi-column layouts", 187610 "Webkit Columns Broken on Print View"). So the page does not ask the browser for columns at all: it measures
 // its own blocks in the tab, fills two fixed columns a sheet, and prints one sheet a page. What the tab shows is what prints.
 //
-// A sheet is 182 x 210 mm. The page box it prints in is the reader's, and it is smaller than the paper's margins say: Safari, with its headers and footers on (as it prints by
-// default), keeps about 18 mm above and below the page's own margins for them (his print preview, 1 Dec: the text of every page starts 31 mm down a Letter page whose margin is
-// 13 mm), so a Letter page holds 216 mm and A4 234 mm; Chrome and a PDF hold 252 and 270. 210 mm fits them all, so every sheet is one page and a page is one sheet. The width,
-// 182 mm, fits inside the side margins of Letter (190 mm) and A4 (184 mm). The units that fill it are the
+// A sheet is a whole page. The page asks the browser for its paper and no margins (@page { size; margin: 0 }), so no browser adds a header or a footer of its own (they need a
+// margin to print in), and the sheet draws its own inside the page box: its margins as padding, a running head from page 2 (the talk's title), and at its foot the owner's
+// copyright line with the page number. Chrome, Safari on a Mac and a saved PDF all fill the page the same way, on Letter or on A4: the paper is chosen from the reader's
+// language (Letter in the US, Canada, Mexico, the Philippines and the countries that print on Letter, A4 elsewhere).
+// iOS and iPadOS ignore @page: they print in the area their print dialog gives, with Safari's footer (caniuse PR 7605). There a sheet is a smaller box that fits the smallest
+// such area known (216 mm high: Safari on a Mac with its headers on, his print preview of 1 Dec), with the same head and foot.
+// The units that fill a sheet are the
 // approved ones (docs/approved/notes-pdf-layout.md): a block's top (title, Do, the line to say, On screen, its chart) is one unit and never splits; the background flows by
 // paragraph, then the question and the sources; a slide of more than two pictures gives each picture its own unit; the questions after the talk flow by question.
-// Every sheet ends with the owner's copyright line, in the sheet itself, so it is on every printed page in every browser (Safari prints no @page margin boxes).
 //
-// The run sheet keeps its one flowing column on screen; for print the tab lays a copy of it out the same way, as one-column sheets of 178 x 208 mm (inside A4's 16 mm side
-// margins and Safari's page box under the run sheet's own margins), each with the copyright line.
+// The run sheet keeps its one flowing column on screen; for print the tab lays a copy of it out the same way, as one-column sheets with its own margins.
 
 import { CREDIT } from '../shell/words.ts';
 
-/** The sheet and its two columns, mm. */
-export const SHEET = { w: 182, h: 210, gap: 7 } as const;
-/** The run sheet's printed sheet: one column, mm. */
-export const RUN_SHEET = { w: 178, h: 208 } as const;
+export type Paper = 'letter' | 'a4';
+/** The two papers, mm. */
+export const PAPERS: Record<Paper, { readonly w: number; readonly h: number }> = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210, h: 297 } };
+/** Each layout's margins inside its page, mm: top, sides, foot (the run sheet keeps the margins it was approved with). */
+export const MARGINS = { full: [13, 13, 14], run: [15, 16, 14] } as const;
+/** A sheet is this much shorter than its paper, mm, so a rounding in the browser never spills a sheet onto a page of its own. */
+export const SPARE = 0.6;
+/** The full notes' two columns: the space between them, mm. */
+export const GAP = 7;
+/** A sheet where the print dialog sets the page (iOS, iPadOS), mm: inside the smallest page area known, 216 mm high and 197 mm wide (A4 less a quarter inch a side). */
+export const DIALOG_SHEET = { w: 186, h: 212, pad: 2 } as const;
+
+/** A sheet's box, mm: its size and its padding (top, sides, foot); `paper` is the paper the page asks for, null where the print dialog sets it. */
+export interface Box { w: number; h: number; pad: readonly [number, number, number]; paper: Paper | null }
+
+export function sheetBox(layout: 'full' | 'run', paper: Paper, dialog: boolean): Box {
+  if (dialog) { const p = DIALOG_SHEET.pad; return { w: DIALOG_SHEET.w, h: DIALOG_SHEET.h, pad: [p, p, p], paper: null }; }
+  return { w: PAPERS[paper].w, h: PAPERS[paper].h - SPARE, pad: MARGINS[layout], paper };
+}
+
+/** The regions that print on Letter (the rest of the world prints on A4). */
+const LETTER = new Set(['US', 'CA', 'MX', 'PH', 'PR', 'CL', 'CO', 'VE', 'GT', 'CR', 'PA', 'DO', 'SV', 'NI', 'HN', 'BZ']);
+/** The reader's paper, from their language tag ("en-US" Letter, "en-GB" A4); a tag with no region is A4, except English alone, which is Letter (the talks are for US physicians). */
+export function paperOf(lang: string | undefined): Paper {
+  const [l = '', r = ''] = (lang ?? '').split(/[-_]/);
+  if (r) return LETTER.has(r.toUpperCase()) ? 'letter' : 'a4';
+  return l.toLowerCase() === 'en' || !l ? 'letter' : 'a4';
+}
+
+/** iOS and iPadOS (an iPad says it is a Mac, with touch). */
+export function printsInDialog(nav: { userAgent?: string; platform?: string; maxTouchPoints?: number } | undefined): boolean {
+  if (!nav) return false;
+  return /iPhone|iPad|iPod/.test(nav.userAgent ?? '') || (nav.platform === 'MacIntel' && (nav.maxTouchPoints ?? 0) > 1);
+}
+
+/** The page rules the notes tab adds: the paper, and no margin, so the browser has nowhere to print a header or a footer of its own; the sheet carries its own. */
+export const pageCSS = (paper: Paper): string => {
+  const { w, h } = PAPERS[paper];
+  return `@page { size: ${w}mm ${h}mm; margin: 0; } @page run { size: ${w}mm ${h}mm; margin: 0; @bottom-right { content: none; } }`;
+};
+
+/** A sheet's box as the CSS custom properties the sheet rules read (handout.ts SHEETS). */
+export function boxVars(el: HTMLElement, b: Box): void {
+  el.style.setProperty('--sheet-w', `${b.w}mm`);
+  el.style.setProperty('--sheet-h', `${b.h}mm`);
+  el.style.setProperty('--sheet-pad', `${b.pad[0]}mm ${b.pad[1]}mm ${b.pad[2]}mm`);
+}
+
+/** How the sheets of one layout are made: their box, the running head from page 2 (the talk's title, then the layout's name), and the line at every foot. */
+export interface SheetsOf { box: Box; head?: string; label?: string; foot?: string }
 
 /** The column a unit is put in: put it, take it back, ask whether the column now runs over, whether it holds nothing, and move on to the next column. `split`, for a unit that may
  *  break (a paragraph of background), puts the longest head of it that fits in the column and returns the rest, or returns null when no head fits; `alone` asks it of a unit
@@ -109,17 +156,26 @@ function unitsOf(full: HTMLElement): { band: HTMLElement | null; units: Unit[] }
 
 /** The columns of real sheets in the tab: a unit goes into its section's fragment when the column's last fragment is that section's (so a block stays one block in a column);
  *  a fragment that continues a section drops its top space, one the section goes on from drops its rule. A column runs over when its content is taller than the column. */
-function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null, n: number, foot: string): Columns<Unit> {
+function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null, n: number, o: SheetsOf, pages: HTMLElement[]): Columns<Unit> {
   let col!: HTMLElement, sheets = 0;
+  const line = (cls: string, tag: string, left: string): HTMLElement => {
+    const e = doc.createElement(tag), a = doc.createElement('span'), b = doc.createElement('span');
+    e.className = cls; a.textContent = left; b.className = 'n'; e.append(a, b);
+    return e;
+  };
   const fromOf = new WeakMap<HTMLElement, HTMLElement>();   // (a fragment, and the section it is a piece of)
   const newSheet = (): void => {
     const sheet = doc.createElement('div'), cols = doc.createElement('div');
     sheet.className = 'sheet'; cols.className = 'cols';
+    // (the running head, from page 2: page 1 opens with the title itself)
+    if (sheets > 0 && o.head) { const h = line('sheet-head', 'div', o.head); h.lastElementChild!.textContent = o.label ?? ''; sheet.append(h); }
     if (band && sheets === 0) { const b = doc.createElement('div'); b.className = 'band'; b.append(band); sheet.append(b); }
     for (let i = 0; i < n; i++) { const c = doc.createElement('div'); c.className = 'col'; cols.append(c); }
     sheet.append(cols);
-    // (the copyright line closes every sheet, so it is on every printed page)
-    if (foot) { const f = doc.createElement('p'); f.className = 'sheet-foot'; f.textContent = foot; sheet.append(f); }
+    // (the copyright line and the page number close every sheet, so they are on every printed page; the number is filled in once the sheets are counted)
+    const f = line('sheet-foot', 'p', o.foot ?? CREDIT);
+    pages.push(f.lastElementChild as HTMLElement);
+    sheet.append(f);
     host.append(sheet);
     sheets++;
     col = cols.firstElementChild as HTMLElement;
@@ -197,42 +253,47 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
   };
 }
 
-/** Packs units into sheets inside a copy of `scope` shown off screen (so nothing moves on screen while it is measured, and the copy carries the classes the sheets are styled by),
- *  and returns the host holding the sheets. */
-function lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units: Unit[], n: number, foot: string): HTMLElement {
+/** Packs units into sheets inside a copy of `scope` shown off screen (so nothing moves on screen while it is measured, and the copy carries the classes and the box the sheets
+ *  are styled by), numbers the pages, and returns the host holding the sheets. */
+function lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units: Unit[], n: number, o: SheetsOf): HTMLElement {
   const probe = doc.createElement('section');
   probe.className = `${scope.className} paged`;
   probe.setAttribute('aria-hidden', 'true');
   probe.style.cssText = 'position:absolute;left:-10000px;top:0;visibility:hidden;display:block;';
+  boxVars(probe, o.box);
   const host = doc.createElement('div');
   host.className = 'sheets';
   probe.append(host);
   doc.body.append(probe);
-  pack(units, sheetColumns(doc, host, band, n, foot));
+  const pages: HTMLElement[] = [];
+  pack(units, sheetColumns(doc, host, band, n, o, pages));
+  pages.forEach((p, i) => { p.textContent = `${i + 1} of ${pages.length}`; });
   probe.remove();
   return host;
 }
 
-/** Lays the full notes out as sheets of two columns, in place: `full` keeps its id and classes and gains `paged`; its flowing contents move into the sheets. `foot` closes every
- *  sheet (the owner's copyright line, words.ts CREDIT). Returns the number of sheets. */
-export function paginate(doc: Document, full: HTMLElement, foot = CREDIT): number {
+/** Lays the full notes out as sheets of two columns, in place: `full` keeps its id and classes and gains `paged` and the sheets' box; its flowing contents move into the
+ *  sheets. Returns the number of sheets. */
+export function paginate(doc: Document, full: HTMLElement, o: SheetsOf): number {
   const { band, units } = unitsOf(full);
-  const host = lay(doc, full, band, units, 2, foot);
+  const host = lay(doc, full, band, units, 2, o);
   full.replaceChildren(host);
   full.classList.add('paged');
+  boxVars(full, o.box);
   return host.children.length;
 }
 
-/** The run sheet for print: a copy of it (`run` itself keeps flowing on screen) laid out as one-column sheets, row by row, each sheet closed by `foot`. The copy has the id
- *  `run-pages` and the classes of the run sheet plus `paged`; the page shows it only in print. Returns the copy, placed after the last layout. */
-export function paginateRun(doc: Document, run: HTMLElement, foot = CREDIT): HTMLElement {
+/** The run sheet for print: a copy of it (`run` itself keeps flowing on screen) laid out as one-column sheets, row by row. The copy has the id `run-pages` and the classes of the
+ *  run sheet plus `paged`; the page shows it only in print. Returns the copy, placed after the last layout. */
+export function paginateRun(doc: Document, run: HTMLElement, o: SheetsOf): HTMLElement {
   const copy = run.cloneNode(true) as HTMLElement;
   copy.id = 'run-pages';
   copy.setAttribute('aria-hidden', 'true');
   const units: Unit[] = ([...copy.children] as HTMLElement[]).map((el) => ({ el, from: null, first: true, last: true }));
-  const host = lay(doc, run, null, units, 1, foot);
+  const host = lay(doc, run, null, units, 1, o);
   copy.replaceChildren(host);
   copy.classList.add('paged');
+  boxVars(copy, o.box);
   (run.parentElement ?? doc.body).append(copy);
   return copy;
 }

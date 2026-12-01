@@ -17,20 +17,24 @@ block of every talk: its top, the order, each patient once).
   notes tab lays the two columns out itself, as sheets.
 - 1 Dec 10:52 AM ET, on 1a0b1119: "when i try to print the notes, they don't really appear exactly like the preview in the website? you know?" (his Safari print preview: 12 pages for
   6 sheets). Cause: Safari, with its headers and footers on, keeps about 18 mm above and below the page margins for them, so a Letter page holds 216 mm, and a 250 mm sheet ran
-  onto a second page; page 1 also kept the screen's 56 px between the run sheet and the full notes. Since then a sheet is 210 mm and nothing sits above it on paper.
+  onto a second page; page 1 also kept the screen's 56 px between the run sheet and the full notes. 14c7f3eb made a sheet 210 mm; since the follow-up a sheet is the whole page
+  (the page asks for its paper and no margin, so no browser prints a header or footer of its own) and carries its own margins, head and foot.
 - 1 Dec 10:53 AM ET: "the slide print outs should have my copyright", "and me as author", "Mohammad Almeqdadi, MD".
 
 ## Traits (the spec)
-- The full notes print in **two columns** (13 mm margins, 7 mm between them). The paper is the reader's (Letter or A4); the page sets only its margins.
-- **The notes tab lays the columns out itself**, never with CSS columns: it fills two fixed columns on a 182 x 210 mm sheet and prints **one sheet a page**. 210 mm fits the
-  smallest page box it meets (Safari on Letter with its headers and footers: 216 mm), so Chrome and a PDF show more white under the sheet. On paper nothing sits above a sheet
+- The full notes print in **two columns** (13 mm margins, 7 mm between them) on the reader's paper: Letter where the reader's language is from the US, Canada, Mexico and the
+  other Letter countries, A4 elsewhere.
+- **The notes tab lays the columns out itself**, never with CSS columns: it fills two fixed columns on a sheet that **is the page**: the page asks for its paper and no margin
+  (`@page { size; margin: 0 }`), so no browser has room for a header or a footer of its own, and the sheet draws its margins, a running head from page 2 (the talk's title and
+  "Speaker notes") and its foot itself. Chrome, Safari on a Mac and a saved PDF fill the page the same way. iPhone and iPad ignore page rules and print in their dialog's page:
+  there a sheet is a smaller box (186 x 212 mm) inside it. On paper nothing sits above a sheet
   and nothing scales it. On screen, Full notes shows the same sheets, so what the tab shows is what prints (scaled to fit on a phone). A saved file, which runs no script, falls back to CSS
   columns.
 - A paragraph of background breaks between sentences at a column foot; the rest starts the next column.
 - **A chart fills its column**, at the width it always printed (82 mm is a column). No chart is shrunk and nothing stands empty beside one.
 - The cover is a band across both columns at the top of page 1. Slide 1 starts under it. Under the title, the author: **Mohammad Almeqdadi, MD** (words.ts AUTHOR, the
   name the menu credits), then the kind of talk, the slides and the minutes.
-- **Every sheet ends with his copyright line**, "© 2026 Mohammad Almeqdadi, MD" (words.ts CREDIT, the app's own credit), in small soft type at its foot, on screen and on
+- **Every sheet ends with his copyright line**, "© 2026 Mohammad Almeqdadi, MD" (words.ts CREDIT, the app's own credit), with the page number ("2 of 5") on the right, in small soft type at its foot, on screen and on
   every printed page (inside the sheet, since Safari prints no page-margin text of ours).
 - Each block: a small line with the kicker and the minute ("Varices · 2 min"); the title in the serif with the **slide number in the title line**, in the soft ink ("3 Esophageal
   varices drain to the azygos vein"); the Do line; the **line to say right under the title** (10 pt), as on the run sheet; then On screen and the chart; then the background
@@ -44,7 +48,7 @@ block of every talk: its top, the order, each patient once).
 - Type: title 11.5 pt serif, say line 10 pt, On screen 8.2 pt, background 8.3 pt, Do 7.8 pt, small line 7.5 pt.
 - Page counts as built (WeasyPrint, which gave today's code 13 and 16 pages where Safari gave 15 and 16): all 42 talks 580 to 260 pages; Collaterals 13 to 6, Sites 16 to 7,
   HVPG 13 to 6, TIPS complete 25 to 12. All 42 talks render the same as the mock.
-- The run sheet looks as before on screen (`print-notes.md`); on paper it prints as one-column sheets of 178 x 208 mm laid out the same way, each with the copyright line.
+- The run sheet looks as before on screen (`print-notes.md`); on paper it prints as one-column whole-page sheets laid out the same way, with its own margins (15, 16, 14 mm), each with the head, the copyright line and the page number.
 
 ## Rejected
 - B, the chart beside the words in one column (lines about 130 characters; Sites 13 pages).

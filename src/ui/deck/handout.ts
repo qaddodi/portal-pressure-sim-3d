@@ -25,7 +25,7 @@ import { sayOf } from '../../decks/say/index.ts';
 import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
-import { SHEET, RUN_SHEET, paginate, paginateRun } from './notes-pages.ts';
+import { GAP, pageCSS, paperOf, printsInDialog, sheetBox, paginate, paginateRun } from './notes-pages.ts';
 import { AUTHOR } from '../shell/words.ts';
 
 const esc = (t: unknown) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
@@ -129,16 +129,18 @@ const runPaper = (S: string): string => `
   ${S} .r-t { font-size: 10.5pt; } ${S} .r-say { margin-top: .9mm; font-size: 10pt; line-height: 1.42; } ${S} .r-do { margin-top: 1mm; font-size: 8.5pt; }
   ${S} .r-ask { margin-top: 1.4mm; font-size: 9pt; } ${S} .r-close { margin-top: 4mm; font-size: 9pt; }`;
 
-/** A printed sheet (notes-pages.ts): the full notes' two columns (SHEET), the run sheet's one (RUN_SHEET), each of fixed height and closed by the copyright line; a block cut
- *  between columns drops its top space where it goes on and its rule where it stops. The sheet's box is its content (no padding inside it), on paper and in the tab alike. */
+/** A printed sheet (notes-pages.ts): a whole page, its margins as padding (the box is set by the notes tab: --sheet-w, --sheet-h, --sheet-pad), a running head from page 2,
+ *  the full notes' two columns or the run sheet's one, of fixed height, and a foot with the copyright line and the page number. A block cut between columns drops its top
+ *  space where it goes on and its rule where it stops. On screen the page is outlined by a shadow, never a border, so its box is the same size there as on paper. */
 const SHEETS = `
-.paged .sheet { box-sizing: content-box; display: flex; flex-direction: column; }
-.full.paged .sheet { width: ${SHEET.w}mm; height: ${SHEET.h}mm; } .run.paged .sheet { width: ${RUN_SHEET.w}mm; height: ${RUN_SHEET.h}mm; }
-.paged .band, .paged .sheet-foot { flex: none; }
+.paged .sheet { box-sizing: border-box; display: flex; flex-direction: column; width: var(--sheet-w); height: var(--sheet-h); padding: var(--sheet-pad); background: var(--paper); }
+.paged .band, .paged .sheet-head, .paged .sheet-foot { flex: none; }
 .paged .cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
-.full.paged .cols { grid-template-columns: 1fr 1fr; column-gap: ${SHEET.gap}mm; } .run.paged .cols { grid-template-columns: minmax(0, 1fr); }
+.full.paged .cols { grid-template-columns: 1fr 1fr; column-gap: ${GAP}mm; } .run.paged .cols { grid-template-columns: minmax(0, 1fr); }
 .paged .col { min-width: 0; min-height: 0; overflow: hidden; }
-.paged .sheet-foot { margin: 2.4mm 0 0; font-size: 6.8pt; line-height: 1.3; color: var(--ink-3); }
+.paged .sheet-head, .paged .sheet-foot { display: flex; justify-content: space-between; gap: 4mm; font-size: 6.8pt; line-height: 1.3; color: var(--ink-3); }
+.paged .sheet-head { margin: 0 0 3.2mm; } .paged .sheet-foot { margin: 2.4mm 0 0; } .paged .sheet-head span, .paged .sheet-foot span { white-space: nowrap; }
+.paged .sheet-head span:first-child { overflow: hidden; text-overflow: ellipsis; } .paged .sheet-foot .n { font-variant-numeric: tabular-nums; }
 .full.paged .slide.cont, .full.paged .check.cont { padding-top: 0; } .full.paged .slide.open { padding-bottom: 0; border-bottom: 0; }
 .full.paged .pic + .pic { margin-top: 1.6mm; } .full.paged .check ol + ol { margin-top: 0; } .full.paged .say.cont { margin-top: 0; }
 ${paper('.full.paged')}
@@ -146,7 +148,7 @@ ${runPaper('.run.paged')}
 @media screen {
   body.sheets[data-show="full"] main { max-width: none; }
   .sheets { zoom: var(--sheet-fit, 1); }
-  .full.paged .sheet { padding: 13mm 13mm 14mm; margin: 0 auto 24px; border: 1px solid var(--rule); }
+  .full.paged .sheet { margin: 0 auto 24px; box-shadow: 0 0 0 1px var(--rule); }
 }`;
 
 export const CSS = `
@@ -407,11 +409,15 @@ function layOutSheets(w: Window): void {
   const loaded = doc.fonts ? Promise.all(faces.map((f) => doc.fonts.load(f).catch(() => []))).then(() => doc.fonts.ready) : Promise.resolve();
   void loaded.catch(() => undefined).then(() => {
     if (full.classList.contains('paged')) return;
-    paginate(doc, full);
-    if (run) paginateRun(doc, run);
+    // (the reader's paper, and no page margin, so the browser prints no header or footer of its own; iOS sets the page in its print dialog, and gets a smaller sheet)
+    const nav = w.navigator, dialog = printsInDialog(nav), paper = paperOf(nav?.language);
+    if (!dialog) { const st = doc.createElement('style'); st.id = 'page-box'; st.textContent = pageCSS(paper); doc.head.append(st); }
+    const head = full.querySelector('h1')?.textContent ?? '', box = sheetBox('full', paper, dialog);
+    paginate(doc, full, { box, head, label: 'Speaker notes' });
+    if (run) paginateRun(doc, run, { box: sheetBox('run', paper, dialog), head, label: NW.runSheet });
     doc.body.classList.add('sheets');
-    // (a sheet with its screen margins, 26 mm, at 96 px an inch; a phone shows it scaled down to fit, never wider than its screen)
-    const px = ((SHEET.w + 26) * 96) / 25.4, fit = () => full.style.setProperty('--sheet-fit', String(Math.min(1, (w.innerWidth - 24) / px)));
+    // (a page at 96 px an inch with room around it; a phone shows it scaled down to fit, never wider than its screen)
+    const px = (box.w * 96) / 25.4 + 24, fit = () => full.style.setProperty('--sheet-fit', String(Math.min(1, (w.innerWidth - 24) / px)));
     fit();
     w.addEventListener('resize', fit);
   });
