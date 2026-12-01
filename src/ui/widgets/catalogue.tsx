@@ -16,6 +16,7 @@ import { VitalsCard } from '../charts/vitals/VitalsCard.tsx';
 import { FluidCard } from '../charts/fluid/FluidCard.tsx';
 import { isChartFp, isParams, useHealthyFp, useLiveFp } from './live.ts';
 import type { CardId } from './catalogue-list.ts';
+import { HvpgPicture, InstrumentPicture, ZonesPicture, type InstrumentId } from './instruments.tsx';
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const NO_TOOL = {};
@@ -26,8 +27,14 @@ function Fluid() {
   return <FluidCard frame={latest.frame} params={isParams(patient.params) ? patient.params : null} />;
 }
 
+const INSTRUMENTS: readonly string[] = ['overtime', 'readouts', 'doppler', 'fibroscan', 'endoscopy', 'trials'] satisfies InstrumentId[];
+const isInstrument = (id: CardId): id is InstrumentId => INSTRUMENTS.includes(id);
+type Still = 'walls' | 'vitals' | 'abdomen' | 'fluid' | InstrumentId;
+const isStill = (id: CardId): id is Still => id === 'walls' || id === 'vitals' || id === 'abdomen' || id === 'fluid' || isInstrument(id);
+
 /** The cards that do not read the fingerprint (their own engine reads, or none). */
-function still(id: 'walls' | 'vitals' | 'abdomen' | 'fluid', square: number): ReactNode {
+function still(id: Still, square: number): ReactNode {
+  if (isInstrument(id)) return <InstrumentPicture id={id} square={square} />;
   switch (id) {
     case 'abdomen': return <AbdomenPane square={square} />;
     case 'walls': return <WallsCard />;
@@ -40,17 +47,17 @@ function still(id: 'walls' | 'vitals' | 'abdomen' | 'fluid', square: number): Re
 export function CardPicture({ id, square }: { id: CardId; square: number }): ReactNode {
   const f = useLiveFp(), healthy = useHealthyFp();
   const raw: unknown = f, chart = isChartFp(raw) ? raw : null;
-  if (!f || !chart) return id === 'walls' || id === 'vitals' || id === 'abdomen' || id === 'fluid' ? still(id, square) : null;
+  if (isStill(id)) return still(id, square);
+  if (!f || !chart) return null;
   switch (id) {
     case 'profile': return <ProfileCard fp={chart} healthy={healthy} />;
     case 'ladder': return <LadderStrip fp={chart} healthy={healthy} id="widget" />;
     case 'flows': return <FlowsCard of="portal" input={flowsInputOf(chart)} healthy={flowsInputOf(healthy)} />;
     case 'lobule': return <LobuleCard p={{ pv: num(f.pv), sin: num(f.sin), cv: num(f.cv) }} />;
     case 'stiffness': return <StiffCard lsm={num(f.lsm)} plt={num(f.plt)} note />;
-    case 'abdomen': return still(id, square);
     case 'lumen': return <LumenCard params={isParams(patient.params) ? patient.params : null} vessel="PV_TRUNK" />;
-    case 'walls': return still(id, square);
     case 'path': return <PathCard of="first-visit" patient={{ lsm: num(f.lsm), plt: num(f.plt), bmi: false, ant: false }} fp={f} />;
-    case 'vitals': case 'fluid': return still(id, square);
+    case 'hvpg': return <HvpgPicture fp={f} />;
+    case 'zones': return <ZonesPicture fp={f} />;
   }
 }

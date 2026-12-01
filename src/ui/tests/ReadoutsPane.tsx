@@ -64,7 +64,9 @@ function useSwapped<T>(target: T, ref: RefObject<HTMLElement | null>, instant: b
 /** One tile, in the 2D markup. */
 function Tile({ s }: { s: Static }) {
   const live = liveReadouts();
-  const out = useSyncExternalStore((cb) => live.subscribe(s.id, cb), () => live.get(s.id));
+  // (the same reading for a render with no page: a widget card drawn in node, tests/widget-cards.test.ts)
+  const read = () => live.get(s.id);
+  const out = useSyncExternalStore((cb) => live.subscribe(s.id, cb), read, read);
   const show = useTests((x) => x.show);
   const valRef = useRef<HTMLSpanElement>(null), statusRef = useRef<HTMLSpanElement>(null), trRef = useRef<HTMLSpanElement>(null);
   const sev = useSwapped(out.sev, valRef, !out.bandFade);
