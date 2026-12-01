@@ -52,11 +52,11 @@ for (const [w, h] of [[1440, 900], [1920, 1080], [1366, 1024]] as const) {
 
 test('every panel publishes through the shell or its own layer, and the figure, the names and the pill read the one channel', () => {
   const wire = read('src/ui/surface/wire.ts');
-  assert.match(wire, /publishPanel\(id, rect && place \? \{ rect, side: place\.column === 'left' \? 'left' : 'right' \} : null\)/, 'the shell publishes a float panel\'s box');
+  assert.match(wire, /publishPanel\(id, rect && place \? \{ rect, side: place\.column === 'left' \? 'left' : 'right', \.\.\.\(takesRoom\(id\) \? \{\} : \{ still: true \}\) \} : null\)/, 'the shell publishes a float panel\'s box');
   for (const [f, id] of [['src/ui/treat/TreatCard.tsx', 'treat'], ['src/ui/action/ActionCard.tsx', 'action']] as const) assert.match(read(f), new RegExp(`usePanelShell\\('${id}', open, ref, true\\)`), `${id}`);
   for (const [f, id] of [['src/ui/history/HistorySheet.tsx', 'history'], ['src/ui/compare/DifferencesSheet.tsx', 'compare'], ['src/ui/why/WhySheet.tsx', 'why']] as const) assert.match(read(f), new RegExp(`<ShellPanel id="${id}"`));
   assert.match(read('src/ui/tests/TestsLayer.tsx'), /publishPanel\('tests', up \?/);
-  assert.match(read('src/ui/shell/Shell.tsx'), /figureRoom\(base, boxesOf\(panels\), caseCut, actionH\)/, 'the camera\'s room');
+  assert.match(read('src/ui/shell/Shell.tsx'), /figureRoom\(base, boxesOf\(panels\), caseCut\)/, 'the camera\'s room');
   assert.match(read('src/ui/shell/Shell.tsx'), /panelReach\(vp\.w, boxesOf\(s\.boxes\)\)/, 'the zoom pill\'s reach');
   assert.match(read('src/scene/labels/chrome-claims.ts'), /panels/, 'the names\' walls');
 });

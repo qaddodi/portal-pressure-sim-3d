@@ -79,7 +79,7 @@ function useFreeCamera() {
   const vp = useUi((s) => s.vp);
   const thumb = useThumb();
   const testsPlace = useTestsRoom((s) => s.place);   // (the Tests card's place: the probe's shift below reads it)
-  const actionH = useActionRoom((s) => s.h);   // (an action card over the bottom of the figure takes its height from the room)
+  // (the action card, a phone's sheet or a Mac's left card, never moves the figure: surface/room.ts figureRoom, owner 1 Dec)
   // (a case's bar makes the foot taller, its stop card takes room as a panel does: case/room.ts)
   const caseUp = useCase((s) => caseBarUp(s.phase)), caseCut = useCaseRoom((s) => s.cut);
   // (every open panel's box, from the one room channel: the figure's room is the screen less all of them, surface/room.ts)
@@ -89,7 +89,7 @@ function useFreeCamera() {
   const bias = useRef({ x: 0, y: 0 });
   const probe = useProbes((s) => `${s.doppler.on ? `${s.doppler.edge}|${s.doppler.seg}` : ''}/${s.fibro.on ? s.fibro.organ : ''}`);
   const roomNow = () => {
-    const base = viewRoom(useShell.getState().view, vp, layoutClass(thumb)), r = figureRoom(base, boxesOf(panels), caseCut, actionH), b = bias.current;
+    const base = viewRoom(useShell.getState().view, vp, layoutClass(thumb)), r = figureRoom(base, boxesOf(panels), caseCut), b = bias.current;
     return { base, room: { x: r.x + b.x, y: r.y + b.y, w: r.w, h: r.h } };
   };
   const lastScreen = useRef('');
@@ -102,7 +102,7 @@ function useFreeCamera() {
     const screen = `${vp.w}x${vp.h}:${thumb}`, refit = screen !== lastScreen.current; lastScreen.current = screen;
     if (!entered.current) { entered.current = true; showView(useShell.getState().view); } else sceneApi.setRoom(room, undefined, false, refit);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, vp, thumb, testsPlace, actionH, caseUp, caseCut, panels]);
+  }, [mode, vp, thumb, testsPlace, caseUp, caseCut, panels]);
   useEffect(() => {
     if (mode !== 'free' || vp.w <= 0 || !entered.current) return;
     // once the probe has landed (it waits for the camera and fades in), move the figure so the probe stands in the middle of what the card leaves

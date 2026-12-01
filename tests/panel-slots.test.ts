@@ -24,7 +24,7 @@ test('the kind decides the rules: panels never close on a press outside and take
   for (const id of Object.keys(SURFACES) as SurfaceId[]) {
     const panel = kindOf(id) === 'panel';
     assert.equal(closesOnOutsidePress(id), !panel, id);
-    assert.equal(takesRoom(id), panel, id);
+    assert.equal(takesRoom(id), panel && id !== 'action', id);   // (the action card stands over the figure and never moves it: owner, 1 Dec)
   }
 });
 

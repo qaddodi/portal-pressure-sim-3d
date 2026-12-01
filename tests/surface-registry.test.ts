@@ -60,7 +60,7 @@ test('every surface of the table is drawn through its kind\'s shell, and by no s
 
 test('menus and dialogs close on a press outside, panels never do', () => {
   for (const id of IDS) assert.equal(closesOnOutsidePress(id), kindOf(id) !== 'panel', id);
-  for (const id of IDS) assert.equal(takesRoom(id), kindOf(id) === 'panel', id);
+  for (const id of IDS) assert.equal(takesRoom(id), kindOf(id) === 'panel' && id !== 'action', id);
   // the one outside press (surface/outside.ts) is the menu shell's, and the inline TIPS views menu's; a dialog cancels on a press off its box (surface/dialog-stack.ts)
   const users = ui.filter(([, s]) => /useOutsidePress\(/.test(s)).map(([p]) => p).filter((p) => p !== 'src/ui/surface/outside.ts').sort();
   // (and the figure's right-click menu, which stands at the pointer and not by an opener: shell/context-menu/ContextMenu.tsx, a lint exception with its reason)

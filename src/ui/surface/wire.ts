@@ -16,7 +16,7 @@ import { create } from 'zustand';
 import { columnSteps, columnWidth, fitsTogether, leftBeside, panelBand, panelPlace, placedBox, PANEL_IN } from './panel-place.ts';
 import { useWidgets } from '../widgets/store.ts';
 import { testsPlace } from '../tests/place.ts';
-import { PANEL_ROLE, SURFACES, type PanelId } from './kinds.ts';
+import { PANEL_ROLE, SURFACES, takesRoom, type PanelId } from './kinds.ts';
 import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
 import { publishPanel } from './room.ts';
 import { leaveCss } from './motion.ts';
@@ -158,7 +158,8 @@ export function usePanelShell(id: PanelId, open: boolean, own: RefObject<HTMLEle
   const key = rect ? `${rect.x},${rect.y},${rect.w},${rect.h}` : '';
   useEffect(() => {
     if (!float) return;
-    publishPanel(id, rect && place ? { rect, side: place.column === 'left' ? 'left' : 'right' } : null);
+    // (a still panel, the action card, publishes its box for the names and the floating controls but takes no room: the camera never moves for it, kinds.ts takesRoom)
+    publishPanel(id, rect && place ? { rect, side: place.column === 'left' ? 'left' : 'right', ...(takesRoom(id) ? {} : { still: true }) } : null);
     return () => publishPanel(id, null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [float, id, key]);
