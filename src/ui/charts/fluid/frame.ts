@@ -36,6 +36,20 @@ function ellip(s: string, w: number, size: number, weight: number): string {
 }
 
 
+/** The widest numbers the card can print (mL/day, mmHg), for the room its words take: a card keeps the line count of its longest wording at its width, so it never changes size
+ *  when the patient moves (owner's rule "grow": a card never changes size on screen; 1 Dec, the lymph card was 18 px shorter on an iPhone once ascites built). */
+const ML = '88,888', MM = '88.8';
+const DAY_TITLES = ['Ascites accumulating', 'Ascites decreasing', 'Ascites stable', 'No ascites'];
+const DAY_DETAILS = [`Transudation ${ML}; peritoneal reabsorption ${ML}.`, `Transudation ${ML}; no peritoneal reabsorption.`, `No transudation; peritoneal reabsorption ${ML}.`,
+  `Liver ${ML} + gut ${ML}, all drained; ${ML} capacity unused.`];
+const DAY_FOOTS = [`Capacity ${ML} · full`, `ΔP ${MM} − σΔπ ${MM}`];
+const FLOW_WORDS = [`Ascites accumulates at about ${ML} mL/day.`, `Ascites decreases by about ${ML} mL/day.`, 'Ascites is stable: peritoneal reabsorption matches transudation.',
+  `No ascites: the lymphatics drain all the lymph made, with ${ML} mL/day of capacity unused.`];
+const FORCES_NET = `Hydrostatic ${MM} − oncotic ${MM} = net ${MM} outward`;
+/** The most lines any of `all` takes at this width (and never fewer than `now` takes). */
+const mostLines = (all: readonly string[], w: number, size: number, wt: number, max: number, now: number, meas: (t: string, sz: number, wt?: number) => number = measure) =>
+  Math.max(now, ...all.map((t) => wrapWords(t, w, size, wt, meas, max).length));
+
 /** The fluid balance card for a width: f the balance, forces the sinusoid wall's pressures (null: none yet). Pure. */
 export function fluidFrame(f: Fluid | null, forces: Forces | null, c: ChartCtx, o: FluidOpts = {}): Frame {
   const W = Math.max(220, c.w), pal = c.pal;
@@ -99,7 +113,7 @@ export function fluidFrame(f: Fluid | null, forces: Forces | null, c: ChartCtx, 
     const fw2 = two && forces ? forcesWords(forces.out, forces.pull) : null;
     const specs = [{ cap: 'Liver + gut lymph', foot: sw.limit }, ...(two ? [{ cap: 'Net filtration', foot: fw2 ? fw2.wFoot : '' }] : [])];
     const capLines = specs.map((t) => wrapWords(t.cap.toUpperCase(), inner, em, 500, spaced, Infinity)), footLines = specs.map((t) => wrapWords(t.foot, inner, em, 500, measure, Infinity));
-    const capN = Math.max(1, ...capLines.map((l) => l.length)), footN = Math.max(1, ...footLines.map((l) => l.length));
+    const capN = Math.max(1, ...capLines.map((l) => l.length)), footN = mostLines(DAY_FOOTS, inner, em, 500, Infinity, Math.max(1, ...footLines.map((l) => l.length)));
     const tileH = 0.6 * em + capN * capH + tg + nH + tg + plateH + tg + footN * footH + 0.65 * em;
     const tileBg = a(text, 0.055);
     const tile = (x: number, at: number, num: string, unit: string, gauge: ((gx: number, gy: number, gw: number) => void) | null) => {
@@ -141,10 +155,11 @@ export function fluidFrame(f: Fluid | null, forces: Forces | null, c: ChartCtx, 
     say(W, ansBase, sw.net, ns, 600, nc, 'end', { baseline: 'alphabetic' });
     const titleLines = wrapWords(sw.title, W - nw - 0.6 * em, ts, 500, measure, Infinity);
     titleLines.forEach((ln, q) => say(0, ansBase + q * ansH, ln, ts, 500, text, 'start', { baseline: 'alphabetic' }));
-    y += titleLines.length * ansH + 0.3 * em;
+    const worstNw = measure(`▲ ${ML}`, ns, 600);
+    y += mostLines(DAY_TITLES, W - Math.max(nw, worstNw) - 0.6 * em, ts, 500, Infinity, titleLines.length) * ansH + 0.3 * em;
     const detailLines = wrapWords(sw.detail, W, em, 500, measure, Infinity);
     detailLines.forEach((ln, q) => say(0, y + row * (q + 0.5), ln, em, 500, text3));
-    y += row * detailLines.length;
+    y += row * mostLines(DAY_DETAILS, W, em, 500, Infinity, detailLines.length);
     label = `Fluid balance, mL/day: ${sw.title}${d.net ? `, ${mlInt(Math.abs(d.net))}` : ''}. Lymph formation ${mlInt(d.made)} (hepatic ${mlInt(d.liver)}, splanchnic ${mlInt(d.gut)}); thoracic duct and lymphatic drainage ${mlInt(d.carried)}, capacity ${mlInt(d.limit)}${d.room > 0 ? `, ${mlInt(d.room)} unused` : ''}. ${sw.detail}`;
   } else {
     // ── the flow picture ──
@@ -182,7 +197,7 @@ export function fluidFrame(f: Fluid | null, forces: Forces | null, c: ChartCtx, 
     y += 2;
     const bs = c.type.name, lines = wrapWords(fluidWords(f), W, bs, 600, measure, 4);
     lines.forEach((l, i) => say(0, y + (i + 0.5) * bs * LH, l, bs, 600, text));
-    y += lines.length * bs * LH + 2;
+    y += mostLines(FLOW_WORDS, W, bs, 600, 4, lines.length) * bs * LH + 2;
     if (o.forces && forces) {
       y += 4;
       const fw = forcesWords(forces.out, forces.pull), fr = em * 1.25;
@@ -190,11 +205,14 @@ export function fluidFrame(f: Fluid | null, forces: Forces | null, c: ChartCtx, 
       y += 0.1 * em;
       shapes.push({ k: 'line', x1: 0, y1: y + 0.5, x2: W, y2: y + 0.5, pen: { color: pal.tok('border'), w: 1 } });
       y += 1 + 0.3 * em;
-      const w1 = measure(fw.caption, em, 500), w2 = measure(fw.net, em, 600), wrap = w1 + w2 + 0.6 * em > W;
+      // (laid out for the widest numbers, so the card keeps its height as they change; the words drawn are the patient's)
+      const w1 = measure(fw.caption, em, 500), w2 = measure(FORCES_NET, em, 600), wrap = w1 + w2 + 0.6 * em > W;
       say(0, y + fr / 2, fw.caption, em, 500, text3);
       if (wrap) y += fr;
       // (the answer is a sentence: on a card narrower than it, it wraps to its own lines, each ending at the right edge, never past the box)
-      for (const ln of w2 <= W ? [fw.net] : wrapWords(fw.net, W, em, 600, measure, 3)) { say(W, y + fr / 2, ln, em, 600, text, 'end'); y += fr; }
+      const netLines = measure(fw.net, em, 600) <= W ? [fw.net] : wrapWords(fw.net, W, em, 600, measure, 3), y0 = y;
+      for (const ln of netLines) { say(W, y + fr / 2, ln, em, 600, text, 'end'); y += fr; }
+      y = y0 + fr * mostLines([FORCES_NET], W, em, 600, 3, netLines.length);
       y += 0.3 * em;
       tug(0, y, W, forces, false);
       y += 1.25 * em;
