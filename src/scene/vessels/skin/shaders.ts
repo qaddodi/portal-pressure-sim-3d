@@ -35,7 +35,7 @@ import { VDBG_GLSL } from '../debug-view.ts';
 import { CEL_LIGHT_GLSL, CEL_TUBE_GLSL } from '../../cel-glsl.ts';
 import { FADE_GLSL } from '../../materials/shaders.ts';
 import { TUBE_DEPTH_SHARE } from '../shaders.ts';
-import { HEAD_FORE_MIN, HEAD_FORE_FROM, HEAD_FORE_TO, LENS_OF_AT_GLSL, CHEV_ONE_GLSL, CHEV_CREAM_GLSL, FLOW_MARKS_GLSL, SWELL_OF_GLSL, inkColourGlsl, inkPxGlsl, wpcGlsl, glowWeightGlsl, glowToneGlsl } from '../glsl-shared.ts';
+import { VANISH_BELOW, HEAD_FORE_MIN, HEAD_FORE_FROM, HEAD_FORE_TO, LENS_OF_AT_GLSL, CHEV_ONE_GLSL, CHEV_CREAM_GLSL, FLOW_MARKS_GLSL, SWELL_OF_GLSL, inkColourGlsl, inkPxGlsl, wpcGlsl, glowWeightGlsl, glowToneGlsl } from '../glsl-shared.ts';
 import { CHEVRON_GLSL } from '../../blood/chevron-glsl.ts';
 import { glslNum as F } from '../../cel-glsl.ts';
 import { CIRC_INK_K, CIRC_INNER } from '../cel-ink.ts';
@@ -125,7 +125,7 @@ uniform vec4 armArc[${SKIN_ARMS}];   // (as the fragment stage's) the arc at the
 uniform vec4 armColor[${SKIN_ARMS}];   // (as the fragment stage's; here only its .a, the arm's lens flag: 0 an artery) the share of the junction that is an artery sets the wall's line (cel-style ARTERY)
 uniform vec4 armAxisP[${SKIN_ARMS * SKIN_AXIS_PTS}];   // (as the fragment stage's)
 varying vec4 vFadeA;     // each arm's fade at this vertex (arms 0 to 3), -1 where the arm has no u-fade: the seam's value stands
-varying vec2 vFadeB;
+varying vec3 vFadeB;     // arms 4 and 5, and in z the share of this vertex's weight in arms whose fade goes to nothing (an end alpha under VANISH_BELOW)
 varying vec3 vN;
 varying vec3 vV;
 varying float vW;        // the surface's clip depth
@@ -218,8 +218,13 @@ void main() {
     float uAt = clamp((armArc[i].x + armArc[i].y * dot(pos - seamP, toNode / tn) * SKIN_U) / max(armArc[i].z, 1e-6), 0.0, 1.0);
     fdA[i] = mix(armFade[i].z, armFade[i].w, clamp((uAt - armFade[i].x) * armFade[i].y, 0.0, 1.0));
   }
+  float vanA = 0.0;
+  for (int i = 0; i < ${SKIN_ARMS}; i++) {
+    if (armData[i].x < 0.0 || armFade[i].z < 0.0 || min(armFade[i].z, armFade[i].w) >= ${F(VANISH_BELOW)}) continue;
+    vanA += i < 4 ? wA[i] : wB[i - 4];
+  }
   vFadeA = vec4(fdA[0], fdA[1], fdA[2], fdA[3]);
-  vFadeB = vec2(fdA[4], fdA[5]);
+  vFadeB = vec3(fdA[4], fdA[5], clamp(vanA, 0.0, 1.0));
   vPos = pos;   // (the rest position NOW, the morph's: an absent growing arm's mesh is moved off the other arms, and every arc, lateral gate and union gradient the fragment stage reads from this must be taken where the pixel is drawn, not at the full-grown shape's vertex it was moved from)
   gl_Position = c;
 }`;
@@ -319,7 +324,7 @@ varying vec4 vSwell;
 varying vec2 vSwell2;
 varying vec3 vPos;
 varying vec4 vFadeA;
-varying vec2 vFadeB;
+varying vec3 vFadeB;
 // THE WEIGHTS OF THE ARMS THAT ARE THERE (Mohammad, 21 Nov, Budd-Chiari: a gap with a hatched edge in the cava below the liver). A growing arm that is not there (a closed shunt or collateral: its tube hidden or a dotted thread) is kept 0 (the armFlow bits): its weight goes to
 // the arms that stay, so the skin at the pixels it owned is the host's own lumen. Before, its weight stayed in the blend with presence 0: the presence dither (pres, below) threw away every pixel it owned, and the host's tube is cut away under the skin
 // (a hole), so the cava was missing there with a screen-door edge. Kept arms: the weights as the mesh has them (the sum of the weights is 1, so nothing changes where every arm is kept).
@@ -749,5 +754,7 @@ void main() {
   }
   // THE ORGAN VEIL, the tube's own rule (vessels/shaders.ts): one function of the pixel, so the skin and its arms agree at the seam
   c = ovlMix(c, ovlAmount(gl_FragCoord.z, gl_FragCoord.xy) * (1.0 - clamp(circT, 0.0, 1.0)) * (1.0 - clamp(hi, 0.0, 1.0)), gl_FragCoord.xy);
-  gl_FragColor = vec4(c, alpha);
+  // a fade to nothing takes the outline with it (vessels/shaders.ts): over the line the alpha is squared
+  // where an arm's fade ends under VANISH_BELOW, so the casing ink never outlasts the body
+  gl_FragColor = vec4(c, alpha * mix(1.0, alpha, inkT * vFadeB.z));
 }`;
