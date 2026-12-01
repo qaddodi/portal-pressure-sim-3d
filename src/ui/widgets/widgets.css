@@ -215,6 +215,8 @@ html .sh-clip-in > .um-scrim.wg-scrim { position: absolute; z-index: calc(var(--
   background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
 .wg-tiles .pz-tiles { gap: 12px; }
+/* a reading's name breaks between words only, balanced over two lines, never mid-word (his 5:40 PM screenshot: "PORTA / L", "SPLEE / N"); the longest name, is about 90 px in a tile 155 px wide */
+.wg-tiles .pzt-k { overflow-wrap: normal; hyphens: manual; text-wrap: balance; }
 .wg-rt { position: relative; display: flex; min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; border-radius: var(--r-sheet); }
 .wg-rt > .pz-tile { flex: 1; border-radius: var(--r-sheet); transition: opacity var(--d-flip) var(--ease-move); }
 button.wg-rt { cursor: pointer; }
