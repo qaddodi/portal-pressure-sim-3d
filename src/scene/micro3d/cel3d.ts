@@ -17,6 +17,7 @@ import { CEL_STYLE } from '../cel-style.ts';
 import { CHEV, CHEVRON_GLSL, CHEV_LEVEL_MIN } from '../blood/chevron-glsl.ts';
 import { LENS_SHARED } from '../lenses/tokens.copied.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
+import { PREMULT_OVER } from '../materials/premult.ts';
 import { CEL_LIGHT_UNIT } from '../cel-glsl.ts';
 import { SHAPE_VS_APPLY, SHAPE_VS_DECL, shapeUniform } from './sinusoid-shape.ts';
 
@@ -490,12 +491,12 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
       // (every toon carries the gaps' uniforms too, a blank texture and no slots where it has none, so a program read without GAPS still finds each one)
       uGaps: { value: o.gaps?.tex ?? NO_GAPS }, uGapX: { value: o.gaps?.x ?? new Vector4(0, 0, 0, 0) }, uHoleP: { value: new Vector2(o.holes?.s ?? 0, o.holes?.dx ?? 0) },
     },
-    side: o.doubleSide ? 2 : FrontSide, transparent: !!o.transparent, depthWrite: !o.transparent,
+    side: o.doubleSide ? 2 : FrontSide, transparent: !!o.transparent, depthWrite: !o.transparent, ...PREMULT_OVER,   // (the fragment writes c * opacity, opacity: materials/premult.ts)
   });
   const ink = o.ink === null ? null : new ShaderMaterial({ name: 'micro ink',
     vertexShader: MICRO_INK_VS, fragmentShader: MICRO_INK_FS, vertexColors: !!o.vertexColors, defines: { ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}), ...(o.swell ? { SWELL: '' } : {}), ...(o.inkR ? { INKR: '' } : {}), ...(o.hug ? { HUG: '' } : {}) },
     uniforms: { uSwell: toon.uniforms.uSwell!, uHug: toon.uniforms.uHug!, uHugGap: toon.uniforms.uHugGap!, uShape: toon.uniforms.uShape!, color: { value: rawRGB(new Color(), o.ink ?? [0.1, 0.08, 0.1]) }, opacity: toon.uniforms.opacity!, tint: toon.uniforms.tint!, inflate: toon.uniforms.inflate!, uHole: toon.uniforms.uHole!, uOwn: { value: 0 }, px: { value: Math.max(MIN_LINE, o.px ?? CEL_STYLE.MICRO.LINE) }, res, fade, uHaze: haze.uHaze, uHazeCol: haze.uHazeCol },
-    side: DoubleSide, transparent: !!o.transparent, depthWrite: !o.transparent,
+    side: DoubleSide, transparent: !!o.transparent, depthWrite: !o.transparent, ...PREMULT_OVER,
     // (the hull's faces toward the viewer sit INK_BACK behind the shape's own in the vertex shader, but that is a share of the eye's distance: where the depth buffer cannot tell the two apart, a flat top such as the
     //  central vein's pool, the line won and the fill drew black. The hardware's own offset is in the smallest step the buffer resolves, so it holds at any precision: the line is never nearer than its fill)
     polygonOffset: true, polygonOffsetFactor: INK_DEPTH_FACTOR, polygonOffsetUnits: INK_DEPTH_UNITS,
