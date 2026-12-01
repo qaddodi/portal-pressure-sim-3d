@@ -270,7 +270,7 @@ function ribbon(s: St, ta: number, tb: number, U: number, step: number, ws = 1):
 
 interface Pal { y: number[]; m: number[]; d: number[]; floor: number[] }
 function palette(dark: boolean, tri: boolean, stain: StainKind = 'trichrome'): Pal {
-  // (the Reticulin's silver, reticulin.ts: the septa's type I collagen golden brown, docs/approved/reticulin.md)
+  // (the Reticulin's silver, reticulin.ts: the septa's type I collagen pale mauve-grey, docs/approved/reticulin.md)
   if (tri && stain === 'reticulin') { const R = retPalette(); return { y: R.collY.map((v) => v * 255), m: R.collM.map((v) => v * 255), d: R.collD.map((v) => v * 255),
     floor: R.collFloor.map((v) => v * 255) }; }
   if (tri) return { y: hex('#A8C8EA'), m: hex('#4F7DB8'), d: hex('#28508F'), floor: hex(dark ? '#7E96C4' : '#C3D3EC') };
@@ -280,12 +280,25 @@ function palette(dark: boolean, tri: boolean, stain: StainKind = 'trichrome'): P
 }
 const ramp = (P: Pal, v: number): number[] => v < 0.5 ? mix(P.y, P.m, v * 2) : mix(P.m, P.d, (v - 0.5) * 2);
 
+/** Under silver the reticulin condenses at each nodule's edge (docs/approved/reticulin.md): along both edges of every septum a continuous black line (layer NOD_RIM_LAYER),
+ *  painted only in the Reticulin's half of the colour layer. It is laid with the septum's LAST strand, so in the time map it is the earliest arrival only where no other
+ *  strand lies (pixels the look's own half leaves empty): the look and the Trichrome grow exactly as before. NOD_RIM_U: how far out on the septum's half width it runs. */
+export const NOD_RIM_LAYER = 3, NOD_RIM_U = 0.9, NOD_RIM_W = 0.8, NOD_RIM_ALPHA = 0.9;
+function rimStrands(mine: St[], U: number): St[] {
+  const core = mine.filter((s) => s.layer === 1); if (!core.length) return [];
+  const last = core.reduce((a, b) => (b.launch > a.launch ? b : a)), latest = Math.max(...mine.map((s) => s.launch));
+  // (ph2 0.66 TAU: the strand's own reach factor in grown() is 1.0, the septum's whole front)
+  return [-1, 1].map((sg) => ({ ...last, launch: latest, u: sg * NOD_RIM_U, dA: 0.03, dL: last.dL, e0: 0, e1: 1, w0: NOD_RIM_W * U, amp: 0.15 * U, ph2: 0.66 * TAU, al: NOD_RIM_ALPHA,
+    layer: NOD_RIM_LAYER, hue: 0, v: 1 }));
+}
+
 /** Everything the painters need, built once per plate size. */
 interface Built { f: Frame; curves: Curve[]; sts: St[]; vr: number }
 function build(G: CollagenShape, sc: number, B: number, cvRpx: number): Built {
   const f: Frame = { sc, B, U: G.R * sc / 100, vein: [(G.cx + B) * sc, (G.cy + B) * sc], R: G.R };
   const main = septaCurves(G, f), curves = [...main, ...thinSepta(main, f)], sts: St[] = [];
-  for (const cv of curves) sts.push(...septumStrands(cv, f.U));
+  // (the rim only on the main septa that close the nodules; the thin incomplete ones stay brown wisps)
+  for (const cv of curves) { const mine = septumStrands(cv, f.U); sts.push(...mine, ...(main.includes(cv) ? rimStrands(mine, f.U) : [])); }
   tractCorners(G).forEach(([x, y], k) => {
     const tx = (x + B) * sc, ty = (y + B) * sc;
     sts.push(...ringStrands(tx, ty, 4.2 * f.U, 19 * f.U, 120, 400 + k * 31, 1, f.U), ...spokeStrands(tx, ty, 8 * f.U, 8 * f.U, 26 * f.U, 34, 400 + k * 31, 1, f.U));
@@ -382,13 +395,15 @@ export function paintStrands(c: Ctx, n: number, sc: number, B: number, G0: Colla
     c.beginPath(); floorPath(c, bt, 1, G0); tractFloor(c, G0, bt, 1 - 0.08); c.fill('nonzero');
     c.beginPath(); veinFloor(c, bt, 1); c.fill('nonzero');
     for (const s of sts) {
+      // (the nodule's rim is the silver's alone)
+      if (s.layer === NOD_RIM_LAYER && !ret) continue;
       const e = grown(s, gOf(s, 1), 1, bt.f); if (!e) continue;
-      let col = ramp(P, s.v);
+      let col = s.layer === NOD_RIM_LAYER ? retPalette().fibre.map((v) => v * 255) : ramp(P, s.v);
       // (the fine bright fibres on top; under silver they are the reticulin in the septa: black)
       if (s.layer === 2) col = ret ? retPalette().fibre.map((v) => v * 255) : mix(P.y, [255, 255, 250], 0.25);
       if (s.hue) col = [col[0]! * (1 + 0.035 * s.hue), col[1]!, col[2]! * (1 - 0.05 * s.hue)];
       const r = ribbon(s, e[0], e[1], bt.f.U, 2);
-      c.globalAlpha = s.al * STRAND_FADE; c.fillStyle = rgb(col); fillPoly(c, r.L, r.R);
+      c.globalAlpha = s.layer === NOD_RIM_LAYER ? s.al : s.al * STRAND_FADE; c.fillStyle = rgb(col); fillPoly(c, r.L, r.R);
     }
     fibroblasts(c, sts, bt.f, dark, tri && !ret);
     c.restore();

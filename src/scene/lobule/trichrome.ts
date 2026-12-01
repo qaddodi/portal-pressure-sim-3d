@@ -68,17 +68,25 @@ export interface StainLayers { trichrome: boolean; reticulin?: boolean }
 /** The stain the layers ask for (the Reticulin wins if both are set: the switch turns the other off, figure-switch.ts). */
 export const stainGoal = (l: StainLayers): StainKind | null => (l.reticulin ? 'reticulin' : l.trichrome ? 'trichrome' : null);
 
-/** One step of the stain toward the goal: the kind shown and its amount (linear, 0 to 1; read through triEase). `dk` is the step's share of the ease (dt / TRI_EASE_MS).
- *  `ready(kind)` says whether everything that kind needs is in place (the strands painted in its colours): until then its amount waits at 0. */
+/** One step of the stain toward the goal: the kind asked for and the stain's amount (linear, 0 to 1; read through triEase). `dk` is the step's share of the ease (dt / TRI_EASE_MS).
+ *  `ready(kind)` says whether everything that kind needs is in place (the strands painted in its colours): until then its amount waits where it is.
+ *  From one stain straight to the other (Mohammad, 1 Dec 2026, 3:55 PM ET: "should be able to switch from reticulin to trichrome directly, not go back to normal view first") the amount
+ *  stays and the kind changes at once: what the screen shows crosses from the one stain to the other with the tissue plate that brings the new stain's strands (stainShare, lobule3d.ts). */
 export function stepStainState(shown: StainKind | null, k: number, goal: StainKind | null, dk: number, ready: (s: StainKind) => boolean): { shown: StainKind | null; k: number } {
-  if (shown !== goal) {
-    if (shown !== null && k > 0) return { shown, k: Math.max(0, k - dk) };
-    // (from one stain to the other through none, one step: the neighbouring lobules' tile and the tissue plate go back to unstained before the other stain comes in)
-    return { shown: shown === null ? goal : null, k: 0 };
-  }
-  if (shown === null) return { shown, k: 0 };
+  if (goal === null) return k > 0 ? { shown, k: Math.max(0, k - dk) } : { shown: null, k: 0 };
+  if (shown !== goal) return { shown: goal, k };
   if (!ready(shown)) return { shown, k };
   return { shown, k: Math.min(1, k + dk) };
+}
+/** The Reticulin's share of the stain on screen, 0 to 1: the strands on screen are `from`'s, crossing to `to`'s by the plate's fade p (0 to 1, eased). Every part reads it. */
+export const retShare = (from: StainKind, to: StainKind, p: number): number => (from === 'reticulin' ? 1 - p : 0) + (to === 'reticulin' ? p : 0);
+/** The vessels' colours under a stain, one rule for the lobule in focus and its neighbours: the Trichrome keeps the live colours (docs/approved/trichrome.md: vessels keep their live lens
+ *  colours); the Reticulin draws every lumen pale and empty (docs/approved/reticulin.md; cel3d.ts MICRO_FS uRetCh), so its neighbours' veins are its pale lumen, never the live blue. */
+export interface VesselHexes { cv: string; pv: string; art: string; duct: string }
+export function stainVessels(kind: StainKind | null, live: VesselHexes): VesselHexes {
+  if (kind !== 'reticulin') return live;
+  const l = RET_HEX.lumen;
+  return { cv: l, pv: l, art: l, duct: l };
 }
 /** The plate key's suffix for a stain (the tissue is painted in it: a plate of its own). */
 export const stainSuffix = (s: StainKind | null): string => (s === 'trichrome' ? 't' : s === 'reticulin' ? 'r' : '');
@@ -86,7 +94,7 @@ export const stainSuffix = (s: StainKind | null): string => (s === 'trichrome' ?
 // ---- The Reticulin (silver) stain ----
 // The Reticulin (silver) stain on the Lobule (Mohammad picked mock 2 "Light pink", 1 Dec 2026, 3:13 PM ET; docs/approved/reticulin.md).
 // Gordon and Sweet's silver: reticulin fibres (type III collagen in the space of Disse) black, outlining each plate on its sinusoid faces (not each cell);
-// the cords pale pink with faint nuclei; the sinusoids pale empty channels; the septa's type I collagen golden brown with black fibres in it.
+// the cords pale pink with faint nuclei; the sinusoids pale empty channels; the septa's type I collagen pale mauve-grey with black fibres in it.
 // Only the colours live here, one source for the cells (hepatocytes.ts), the vessels (cel3d.ts MICRO_FS), the strands (strands.ts), the plate (plate.ts) and the neighbouring lobules (field.ts).
 // The stain eases on the same clock and curve as the Trichrome (trichrome.ts TRI_EASE_MS, triEase): only one stain is on at a time (stain.ts).
 
@@ -95,8 +103,8 @@ export const stainSuffix = (s: StainKind | null): string => (s === 'trichrome' ?
 export const RET_HEX = {
   cyto1: '#EBB4C8', cyto3: '#E5A5BD', nucleus: '#DE9BB4', disse: '#F4D9E3',
   lumen: '#FAF0F3', fibre: '#14110F',
-  // the septa's collagen (strands.ts): pale, mid and deep golden brown; their fine fibres black
-  collY: '#D8BC86', collM: '#B08A52', collD: '#7A5A34', collFloor: '#C2A578',
+  // the septa's collagen (strands.ts): pale mauve-grey at low contrast, so the black reticulin leads (Mohammad, 1 Dec 3:54 PM ET: the pale mauve-grey "should be pale"); their fine fibres black
+  collY: '#E2D5D4', collM: '#CBBAB8', collD: '#A69290', collFloor: '#D8CACA',
   // the neighbouring lobules' blurred lattice (field.ts): the cords and the sinusoid strokes between them
   fieldGap: '#7A5C66',
 } as const;

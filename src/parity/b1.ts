@@ -58,6 +58,7 @@ claim('platform:works offline', false);
 // (one Show menu since 1 Dec 2026, docs/approved/show-menu.md; the labels moved to Settings > Labels)
 for (const r of UI.menus.blood) claim(`menu:Show/${r.label}`, true);
 for (const r of UI.menus.lobule) claim(`menu:Show/${r.label}`, r.label !== 'Bile');
+for (const r of UI.menus.stain) claim(`menu:Show/Stain/${r.label}`, true);
 for (const r of UI.menus.labels) claim(`settings:Labels/${r.label}`, true);
 for (const r of UI.menus.flow) claim(`settings:Flow arrows/${r.label}`, true);
 for (const r of UI.menus.layersPhone) claim(`menu:Figure (phone)/${r.label}`, r.label === 'Fit to screen' || r.label === 'Turn upright');

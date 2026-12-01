@@ -19,7 +19,7 @@ blob), and a choice made in Settings since is kept. The right-click row now read
 
 ## What Show holds
 - Anatomy, Circuit: ON THE FIGURE, Collateral routes.
-- Lobule, Sinusoid: ON THE LOBULE, Zones 1 to 3, Lymph, Bile, Collagen stain (trichrome), Reticulin stain (silver) (added 1 Dec with the reticulin build, docs/approved/reticulin.md; one stain at a time).
+- Lobule, Sinusoid: ON THE LOBULE, Zones 1 to 3, Lymph, Bile, then Stain: one pick H&E / Trichrome / Reticulin (his 1 Dec 3:55 PM, replacing the Collagen stain (trichrome) and Reticulin stain (silver) switch rows; docs/approved/reticulin.md).
 
 ## Rejected
 - 1A: one menu for everything, the colour lens folded into Show.

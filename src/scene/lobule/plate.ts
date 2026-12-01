@@ -138,7 +138,7 @@ uniform vec3 uP;           // the growth of the three channels now (growth.ts: e
 uniform vec3 uBase;     // the tissue the plate lies on (the cells' tone): the scar of the central vein, which lies over a pool and not over cells, takes the band over it
 uniform float uBaseK;   // 1: the central vein's scar mesh (cv-band.ts inside the wall, over uBase), 0: the marks plate (the tissue and the collagen layer, then cv-band.ts past the wall)
 uniform float uTri;       // the Trichrome lens, 0 off to 1 on (eased; trichrome.ts): the collagen takes the stain's blues by its density, and covers the cells under it
-// uStainRet 1: the stain shown is the Reticulin (stain.ts, reticulin.ts): the strands' right half is its golden brown and black, uTri its amount;
+// uStainRet 1: the stain shown is the Reticulin (stain.ts, reticulin.ts): the strands' right half is its pale mauve-grey and black, uTri its amount;
 // the Trichrome's own relief and density are not used
 uniform float uStainRet;
 uniform vec3 uTriLoose;   // its young, loose collagen

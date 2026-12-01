@@ -133,16 +133,16 @@
         {
           "id": "lobule",
           "title": "Inside the lobule",
-          "toc": "Zones, lymph, bile and a trichrome stain",
+          "toc": "Zones, lymph, bile and two stains",
           "minutes": 10,
           "lead": "Presinusoidal, sinusoidal and postsinusoidal resistance, at the scale where each one sits.",
           "draw": "lobule",
           "do": [
             "Press **Lobule**. The **Show** menu now holds the lobule’s own layers.",
-            "In **Show**, turn on **Zones 1 to 3**, from portal tract to central vein. Then **Lymph**, **Bile** and **Collagen stain (trichrome)**.",
+            "In **Show**, turn on **Zones 1 to 3**, from portal tract to central vein. Then **Lymph** and **Bile**. Under **Stain**, pick **Trichrome**, then **Reticulin**, then **H&E** again.",
             "Tap a portal triad, a sinusoid and the central vein. Each opens a card that says what it is and what the patient is doing to it."
           ],
-          "seeText": "On **Compensated cirrhosis** with the trichrome on, collagen stains blue, young collagen pale and old deep, and the sinusoid’s card names capillarization: the fenestrae close and collagen fills the space of Disse.",
+          "seeText": "On **Compensated cirrhosis** with the trichrome on, collagen stains blue, young collagen pale and old deep; with the reticulin the plates’ fine framework turns black and the nodules gain a black rim; and the sinusoid’s card names capillarization: the fenestrae close and collagen fills the space of Disse.",
           "teach": "Raised outflow pressure congests zone 3 first, which is why the nutmeg liver is centrilobular. Portal fibrosis narrows the venules before the sinusoids and leaves the wedged pressure near normal.",
           "next": "Load **Sinusoidal obstruction syndrome** and tap the central vein. Then load **Schistosomiasis / NCPH** and tap the portal triad."
         }
