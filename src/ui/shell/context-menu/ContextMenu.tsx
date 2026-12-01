@@ -167,6 +167,7 @@ export function ContextMenu() {
           {sub && <div className="fcm-sub">{sub}</div>}
           {reads.length > 0 && <div className="fcm-sub">{reads.map((r, i) => <span key={r.u}>{i > 0 && ' · '}<b>{r.v}</b> {r.u}</span>)}</div>}
         </div>
+        <div className="fcm-list">
         {groups.map((g, gi) => (
           <div key={gi} className="fcm-group" role="group" aria-label={g.title ?? undefined}>
             {g.title && <div className="fcm-title">{g.title}</div>}
@@ -181,6 +182,7 @@ export function ContextMenu() {
             })}
           </div>
         ))}
+        </div>
       </div>
     </>,
     root,

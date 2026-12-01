@@ -314,7 +314,11 @@ test('on the thumb dock the sheet rests above the dock and its view switch, as e
   const dock = src('src/ui/styles/app-10-thumb-dock.css');
   assert.ok(dock.includes('--thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); bottom: var(--thumb-bot); max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px))'), 'the same numbers as the menu sheets');
   // the rows scroll inside it when the room is short (a menu, not a card)
-  assert.match(css, /\.fcm \{[^}]*overflow-y: auto/);
+  assert.match(css, /\.fcm-list \{[^}]*overflow-y: auto/);
+  // and the glass is never its own scroller: a scrolling glass draws no blur (owner, 1 Dec: "right click menu should be glass/blur too"); it stands as the Search menu does
+  const menu = /\.fcm \{([^}]*)\}/.exec(css)?.[1] ?? '';
+  assert.match(menu, /overflow: hidden/); assert.ok(!/overflow-y: (auto|scroll)/.test(menu), 'the glass itself does not scroll');
+  assert.match(src('src/ui/glass.css'), /\.menu, \.fcm, \.umenu/, 'it wears the one glass, the same list as every menu');
 });
 
 test('a phone has no menu: the long press opens the card as before; Mac and iPad keep the menu', () => {
