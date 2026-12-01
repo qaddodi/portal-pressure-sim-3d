@@ -211,11 +211,15 @@ function centre(s: St, t: number, U: number): [number, number, number, number] {
   const o = (s.u + s.dA * Math.sin(t / s.dL * TAU + s.dP)) * W + s.amp * crimpK * Math.sin(t / s.lam * TAU + s.ph);
   return [x + nx * o, y + ny * o, nx, ny];
 }
+/** The stage at which every nodule is closed by thin septa (Laennec 4A), and the share of a septum's strands laid by then. */
+export const SEPTA_THIN_G = 0.78, SEPTA_THIN_SHARE = 0.22;
 /** A channel's own growth at slider G (septa: per kind, so the edges bridge first). */
 function chG(cv: Curve, G: number): number {
   const k = cv.kind;
   if (k === 'thin') return clamp((G - 0.45) / 0.55);
-  return clamp((G - 0.08) / 0.6);   // (every septum that leaves a tract begins with the others: see front)
+  // (every septum that leaves a tract begins with the others: see front. The septa close the nodules thin, with their core strands, by
+  //  SEPTA_THIN_G, and their flank strands come in after it, so the septa thicken from compensated to decompensated: owner, 1 Dec)
+  return SEPTA_THIN_SHARE * clamp((G - 0.08) / (SEPTA_THIN_G - 0.28)) + (1 - SEPTA_THIN_SHARE) * clamp((G - SEPTA_THIN_G) / (1 - SEPTA_THIN_G));
 }
 /** How far (share of the septum) fibrosis has reached from an end at slider G: septa reach out partway (F2) and bridge tract to tract only from about
  *  55% (F3); portal-central bridges later, growing from the tract first. */
@@ -223,12 +227,12 @@ function front(cv: Curve, G: number, end: 0 | 1, f: Frame): number {
   const k = cv.kind;
   if (k === 'pc') {
     const [x, y] = cv.at(end ? cv.len : 0);
-    if (Math.hypot(x - f.vein[0], y - f.vein[1]) < 0.3 * f.R * f.sc) return 0.6 * sst(0.62, 0.9, G);
+    if (Math.hypot(x - f.vein[0], y - f.vein[1]) < 0.3 * f.R * f.sc) return 0.6 * sst(0.58, 0.95, G);
   }
   if (k === 'hex') return hexReach(G);
   // (a portal-central septum or a spur leaves its tract as early as the portal-portal ones do, and reaches far only later: begun later, their strands crossing
   //  the portal-portal fan by the tract showed inside the fan's earlier reveal and were cut flat at its flank, owner, 1 Dec: "segments fading")
-  if (k === 'pc') return 0.3 * sst(0.1, 0.5, G) + 0.75 * sst(0.66, 0.9, G);
+  if (k === 'pc') return 0.3 * sst(0.1, 0.5, G) + 0.75 * sst(0.6, 0.96, G);
   if (k === 'spur') return 0.25 * sst(0.1, 0.5, G) + 0.8 * sst(0.55, 0.92, G);
   if (k === 'thin') return sst(0.62, 1, G);
   return 1;
@@ -445,19 +449,23 @@ export function paintStrandTimes(c: Ctx, n: number, sc: number, B: number, G0: C
   }
   c.restore();
 }
-/** The strands' stage G at ten even steps of the cirrhosis slider c from 0 to 0.85
- *  (the decompensated tick, where the septa's area is whole), spread evenly.
- *  Owner, 1 Dec: "Fibrosis is already at F3 bridging at 25% cirrhosis and completely fibrotic
- *  by 38% ... Shift to [about] 90% or so to be completely fibrotic". Septa reach out through
- *  the first half, the first portal-portal bridges come about half way (G 0.55), every septum
- *  is bridged by about 70%, and the scar is whole at 85%. */
-export const SEPTA_G_BY_C: readonly number[] = [0, 0.2, 0.32, 0.42, 0.5, 0.58, 0.68, 0.78, 0.9, 1];
+/** The strands' stage G along the cirrhosis slider c (knots SEPTA_C, stages SEPTA_G_BY_C; the septa's area is whole at
+ *  0.85, so the stage is too). Owner, 1 Dec: "Fibrosis is already at F3 bridging at 25% cirrhosis and completely fibrotic
+ *  by 38% ... Shift to [about] 90% or so to be completely fibrotic", then his pick "Picture only: nodules ~45%, thick 90%":
+ *  the engine's 40% is HVPG 6 to 9, compensated and usually already cirrhotic. Septa reach out through the first third
+ *  (F1, F2), the first portal-portal bridges come at about 35% (F3), every nodule is closed by thin septa at 45% (Laennec
+ *  4A, G 0.78), and from there the septa thicken and the thin septa split the nodules (4B, 4C) to the whole scar at 85-90%. */
+export const SEPTA_C: readonly number[] = [0, 0.1, 0.2, 0.3, 0.4, 0.45, 0.55, 0.65, 0.75, 0.85];
+export const SEPTA_G_BY_C: readonly number[] = [0, 0.2, 0.35, 0.5, 0.66, 0.78, 0.84, 0.9, 0.95, 1];
 /** The septa's stage G from the septa channel's eased growth (uP.x): the growth gives back its share of the septa's area (growth.ts SEPTA_AREA), the area gives back the
  *  cirrhosis slider (area = (c / 0.85) ^ 1.5), and the slider gives G. Set once a frame as the shader's uSG, so the shader holds no table. */
 export function septaG(growth: number): number {
   if (!(growth > 0)) return 0;
-  const c = 0.85 * areaAt(SEPTA_AREA, growth) ** (1 / 1.5), x = Math.min(1, c / 0.85) * (SEPTA_G_BY_C.length - 1), k = Math.min(SEPTA_G_BY_C.length - 2, Math.floor(x));
-  return Math.max(SEPTA_G0, SEPTA_G_BY_C[k]! + (SEPTA_G_BY_C[k + 1]! - SEPTA_G_BY_C[k]!) * (x - k));
+  const c = Math.min(0.85, 0.85 * areaAt(SEPTA_AREA, growth) ** (1 / 1.5));
+  let k = 0;
+  while (k < SEPTA_C.length - 2 && c > SEPTA_C[k + 1]!) k++;
+  const x = (c - SEPTA_C[k]!) / (SEPTA_C[k + 1]! - SEPTA_C[k]!);
+  return Math.max(SEPTA_G0, SEPTA_G_BY_C[k]! + (SEPTA_G_BY_C[k + 1]! - SEPTA_G_BY_C[k]!) * x);
 }
 /** The tract rings' growth (the shader's uTG): the tract channel's own growth, or as far as the septa have gone, whichever is more (owner, 1 Dec: "the fibrosis
  *  100% ... no longer goes around the portal triad. It should!!!"). The tract channel yields as cirrhosis grows (growth.ts TRACT_YIELD, to about a third of
