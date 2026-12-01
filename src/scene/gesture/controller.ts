@@ -129,6 +129,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   let lastTap: { t: number; x: number; y: number; sel: unknown } | null = null;
   let animId = 0, cancelFlick: (() => void) | null = null, flicking = false, orbitId = 0;
   const touchesDown = new Set<number>();
+  let menuAt: { x: number; y: number; t: number } | null = null;   // where a right press just opened the menu
   let holdT = 0, tapT = 0;   // tapT: a finger's tap waits out the double-tap window before it picks
   const holdClear = () => { if (holdT) env.clearTimer(holdT); holdT = 0; };
   const offs: (() => void)[] = [];
@@ -332,7 +333,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   on(win, 'pointercancel', touchUp, { capture: true, passive: true });
 
   // ── touch and mouse ────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  interface PtrEv { pointerId: number; pointerType: string; isPrimary: boolean; button: number; shiftKey: boolean; clientX: number; clientY: number; preventDefault?(): void }
+  interface PtrEv { pointerId: number; pointerType: string; isPrimary: boolean; button: number; shiftKey: boolean; ctrlKey?: boolean; clientX: number; clientY: number; preventDefault?(): void }
   const trail = (x: number, y: number): number[] => [env.now(), x, y];
   const startPan = (x: number, y: number, touch: boolean, moved = false, noFling = false): Drag => ({ type: 'pan', x, y, v0: { ...host.hand() }, moved, trail: trail(x, y), noFling, touch });
   function startPinch(): Drag {
@@ -355,7 +356,15 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     if (env.locked?.()) { if (pointers.size < 2) drag = { type: 'rotate', x: ev.clientX, y: ev.clientY, orbit0: host.orbit(), moved: false, trail: trail(ev.clientX, ev.clientY), touch: ev.pointerType === 'touch' }; else if (drag && drag.type === 'rotate') drag.moved = true; return; }   // (a talk: the touch is a tap or nothing)
     holdClear();
     if (pointers.size >= 2) { drag = pointers.size === 2 ? startPinch() : drag; return; }
-    if (ev.button === 2) { drag = { type: 'ignore' }; return; }   // the context menu is the pick's
+    // The context menu is the pick's: a right press, a trackpad's two-finger click, and a Mac's Control-click (a left press with Control,
+    // which Mac browsers also send as a context menu). It opens on the press itself, so a browser that is slow to send the contextmenu
+    // event, or never sends it, cannot leave a right click doing nothing; the event that follows only keeps the browser's own menu away.
+    if (ev.button === 2 || (ev.button === 0 && ev.ctrlKey && ev.pointerType !== 'touch')) {
+      drag = { type: 'ignore' };
+      menuAt = { x: ev.clientX, y: ev.clientY, t: env.now() };
+      host.context(ev.clientX, ev.clientY, false);
+      return;
+    }
     const touch = ev.pointerType === 'touch';
     // a finger that comes down again right after a tap, close to it: the double tap's second touch. Held and slid up or down it zooms about that point; lifted without sliding it is an ordinary tap
     if (touch && lastTap && env.now() - lastTap.t < DOUBLE_TAP_MS && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < DOUBLE_TAP_PX) {
@@ -483,7 +492,15 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     }
     host.tap(ev.clientX, ev.clientY, ev.pointerType === 'touch');
   }
-  const onContext = (ev: PtrEv) => { ev.preventDefault?.(); if (env.locked?.() || ev.pointerType === 'touch') return; host.context(ev.clientX, ev.clientY, ev.pointerType === 'touch'); };
+  const onContext = (ev: PtrEv) => {
+    ev.preventDefault?.();
+    if (env.locked?.() || ev.pointerType === 'touch') return;
+    // (the press that began this context menu has opened it already: the same place, in the last second)
+    const m = menuAt;
+    menuAt = null;
+    if (m && env.now() - m.t < 1000 && Math.hypot(ev.clientX - m.x, ev.clientY - m.y) < 6) return;
+    host.context(ev.clientX, ev.clientY, false);
+  };
   on(el, 'pointerdown', onDown);
   on(el, 'pointermove', onMove);
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) on(el, t, onUp);

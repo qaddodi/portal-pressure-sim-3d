@@ -128,7 +128,7 @@ function rig() {
   const el = new Target(), win = new Target();
   createGestures(el, host, env, win);
   const advance = (ms: number) => { t += ms; const q = [...asks]; asks.clear(); for (const [, cb] of q) cb(t); for (const [i, x] of [...timers]) if (x.at <= t) { timers.delete(i); x.fn(); } };
-  const ptr = (type: string, x: number, y: number, pointerType = 'touch', button = 0) => { const e = { type, pointerId: 1, pointerType, isPrimary: true, clientX: x, clientY: y, button }; win.emit(type, e); el.emit(type, e); };
+  const ptr = (type: string, x: number, y: number, pointerType = 'touch', button = 0, ctrlKey = false) => { const e = { type, pointerId: 1, pointerType, isPrimary: true, clientX: x, clientY: y, button, ctrlKey }; win.emit(type, e); el.emit(type, e); };
   return { el, win, ptr, advance, taps, ctx, get hand() { return hand; }, get orbit() { return orbit; } };
 }
 
@@ -210,4 +210,28 @@ test('the menu\'s rows are the card\'s verbs: Narrow and Clot ask for the card\'
   for (const id of ['narrow', 'clot']) assert.ok(card.verbs.some((v) => v.type === 'slider' && v.id === id), `${id} is a slider of the card`);
   for (const id of ['shunt', 'doppler']) assert.ok(card.verbs.some((v) => v.type === 'button' && v.id === id), `${id} is a button of the card`);
   assert.ok(rows.length);
+});
+
+test('every way of right-clicking on a Mac or a PC opens the menu once, on the press, and picks nothing: right button, trackpad two-finger click, Control-click, with or without the contextmenu event', () => {
+  // right button / two-finger click: a press with button 2, then the browser's contextmenu event (Windows sends it after the release)
+  const a = rig();
+  a.ptr('pointerdown', 300, 200, 'mouse', 2); a.el.emit('contextmenu', { clientX: 300, clientY: 200, pointerType: 'mouse' }); a.ptr('pointerup', 300, 200, 'mouse', 2); a.advance(1000);
+  assert.deepEqual(a.ctx, [[300, 200, false]], 'once'); assert.deepEqual(a.taps, []);
+  const w = rig();
+  w.ptr('pointerdown', 300, 200, 'mouse', 2); w.ptr('pointerup', 300, 200, 'mouse', 2); w.el.emit('contextmenu', { clientX: 300, clientY: 200 }); w.advance(1000);
+  assert.deepEqual(w.ctx, [[300, 200, false]], 'once, the event after the release');
+  // no contextmenu event at all (a browser that never sends it): the press opens it
+  const n = rig();
+  n.ptr('pointerdown', 300, 200, 'mouse', 2); n.ptr('pointerup', 300, 200, 'mouse', 2); n.advance(1000);
+  assert.deepEqual(n.ctx, [[300, 200, false]]);
+  // Control-click: a left press with Control, then the contextmenu event, then the release; it never picks or opens the card
+  const c = rig();
+  c.ptr('pointerdown', 300, 200, 'mouse', 0, true); c.el.emit('contextmenu', { clientX: 300, clientY: 200 }); c.ptr('pointerup', 300, 200, 'mouse', 0, true); c.advance(1000);
+  assert.deepEqual(c.ctx, [[300, 200, false]]); assert.deepEqual(c.taps, [], 'no pick');
+  // a second right click somewhere else opens again; the figure never moved
+  a.ptr('pointerdown', 500, 300, 'mouse', 2); a.ptr('pointerup', 500, 300, 'mouse', 2); a.advance(1000);
+  assert.equal(a.ctx.length, 2); assert.deepEqual(a.hand, { k: 1, x: 0, y: 0 }); assert.equal(a.orbit, 0);
+  // a plain left click still picks
+  const l = rig(); l.ptr('pointerdown', 300, 200, 'mouse'); l.ptr('pointerup', 300, 200, 'mouse'); l.advance(1000);
+  assert.deepEqual(l.taps, [[300, 200]]); assert.deepEqual(l.ctx, []);
 });
