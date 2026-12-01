@@ -29,6 +29,9 @@ export const CAVITY = {
   FLOOR_AXIS: 775, FLOOR_PULL: 0.6,
   /** The floor's two Bezier handles as shares of the drop under the wall and of the way across (0.55 is an ellipse's quarter). */
   FLOOR_DOWN: 0.55, FLOOR_ACROSS: 0.55,
+  /** Each side of the wall pulled in by this (2D units) after the wall above is made; the rounded floor is then built from the narrowed walls (30 Nov 2026, Mohammad picked "A2", round glass narrower:
+   *  docs/approved/ascites-surface.md "Round glass, narrower"). The hull's depth keeps the slice's width before this (ascites-hull.ts hullSlice). */
+  INSET: 55,
 } as const;
 
 type Ring = readonly (readonly [number, number])[];
@@ -73,7 +76,7 @@ export function gutEdges(rings: GutRings): { left: number[]; right: number[] } {
 const ease = (t: number): number => { const c = Math.min(1, Math.max(0, t)); return 1 - Math.cos((Math.PI / 2) * c); };
 
 export function placedCavity(step: number, edges: { left: number[]; right: number[] }): [number, number][] {
-  const { TOP, DY, M0, M1, LEAN, LEAN_FROM, TOP_FLARE, GUT_FROM, BOW, BOW_TO, JOIN_Y, FLOOR_PAD, GUT_BOTTOM, FLOOR_AXIS, FLOOR_PULL, FLOOR_DOWN, FLOOR_ACROSS } = CAVITY;
+  const { TOP, DY, M0, M1, LEAN, LEAN_FROM, TOP_FLARE, GUT_FROM, BOW, BOW_TO, JOIN_Y, FLOOR_PAD, GUT_BOTTOM, FLOOR_AXIS, FLOOR_PULL, FLOOR_DOWN, FLOOR_ACROSS, INSET } = CAVITY;
   const u = Math.min(1, Math.max(0, step / 68)), m = M0 + (M1 - M0) * u;
   const side = (g: readonly number[], sgn: -1 | 1): [number, number][] => {
     const out: [number, number][] = []; let prev = NaN;
@@ -83,7 +86,8 @@ export function placedCavity(step: number, edges: { left: number[]; right: numbe
       if (!Number.isNaN(prev)) { const k = LEAN * (1 - ease((y - LEAN_FROM) / (JOIN_Y - LEAN_FROM))) * DY; x = sgn < 0 ? Math.min(x, prev + k) : Math.max(x, prev - k); }   // never closes in faster than LEAN going down, and less and less toward the join, so the flank is a curve that stands upright where it meets the floor, not a straight line
       out.push([x, y]); prev = x;
     }
-    return out;
+    // the narrower glass: the whole side pulled in (the lean limit above is on the unshifted wall, so the shift keeps it)
+    return out.map(([x, y]): [number, number] => [x - sgn * INSET, y]);
   };
   const L = side(edges.left, -1), R = side(edges.right, 1);
   const a = L[L.length - 1]!, b = R[R.length - 1]!, yb = GUT_BOTTOM + FLOOR_PAD;

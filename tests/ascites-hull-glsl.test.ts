@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { ABDOMEN_OUTLINES } from '../src/scene/disease/copied/anatomy-b4.ts';
 import { outlinePolygon, wallDistance, fluidTone } from '../src/scene/disease/ascites.ts';
+import { hullProfile, hullSlice } from '../src/scene/disease/ascites-hull.ts';
+import { CAVITY } from '../src/scene/disease/ascites-cavity.ts';
 import { GRAZE_CAP, HEADON_FORM, OUTLINE_A, OUTLINE_DARK, OUTLINE_PX, HI_ALPHA, HULL_FS, HULL_MID, HULL_TB_MAX, HULL_TF_MAX, HULL_VS, hullAlpha, hullVertex, type HullUniforms } from '../src/scene/disease/ascites-hull-glsl.ts';
 import { FEATHER_PX } from '../src/scene/disease/ascites-pool.ts';
 import { FOV, SHOTS } from '../src/scene/camera/shots.ts';
@@ -36,22 +38,24 @@ test('head-on is 2D: every front, back and lid vertex projects onto its flat 2D 
   for (const ml of [800, 5000, 8500]) {
     const pts = samples(), R = Math.max(...pts.map((p) => p.aW)), u = uniforms(cam, ml, R);
     for (const p of pts) for (const [aK, aLid] of [[1, 0], [-1, 0], [-1, 1], [0, 1], [1, 1]] as const) {
-      const v = { x: p.x, y: p.y, aW: p.aW, aD: 12, aK, aLid };
+      const v = { x: p.x, y: p.y, aW: p.aW, aD: 12, aK, aLid, aE: hullProfile(p.aW / R) };
       const flat = hullVertex(v, { ...u, Tf: 0, Tb: 0 });   // thickness 0 = the plane itself
       const got = hullVertex(v, u), a = px(cam, got), b = px(cam, flat);
       assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.1, `${ml} mL (${p.x.toFixed(2)}, ${p.y.toFixed(2)}) aK ${aK} lid ${aLid}: ${a} vs ${b}`);
     }
     // the lid: the same 2D point at every aK lands on one screen point
-    const p = pts[40]!, ends = [-1, 0, 1].map((aK) => px(cam, hullVertex({ x: p.x, y: p.y, aW: p.aW, aD: 0, aK, aLid: 1 }, u)));
+    const p = pts[40]!, ends = [-1, 0, 1].map((aK) => px(cam, hullVertex({ x: p.x, y: p.y, aW: p.aW, aD: 0, aK, aLid: 1, aE: hullProfile(p.aW / R) }, u)));
     assert.ok(Math.hypot(ends[0]![0] - ends[2]![0], ends[0]![1] - ends[2]![1]) < 0.1, 'the lid collapses to the surface line');
   }
 });
 
-test('the body is round: elliptic from the wall, the sheets meet on the wall at the middle plane, no plateau', () => {
+test('the body is round (the round glass, 30 Nov): a half ellipse across a slice, the sheets meet on the wall at the middle plane, no plateau', () => {
   const cam = camera(), R = 400, u = uniforms(cam, 8500, R);
   let last = HULL_MID - 1, firstRise = 0;
   for (let i = 0; i <= 64; i++) {
-    const aW = (R * i) / 64, z = hullVertex({ x: 0, y: 0, aW, aD: 99, aK: 1, aLid: 0 }, { ...u, restEye: [0, 0, 1e6] })[2], zb = hullVertex({ x: 0, y: 0, aW, aD: 99, aK: -1, aLid: 0 }, u)[2];
+    // (a slice -R..R of the widest half width: the share runs from 0 on its wall to 1 in its middle)
+    const aW = (R * i) / 64, aE = hullSlice(-R, R, -R + aW, R + CAVITY.INSET);
+    const z = hullVertex({ x: 0, y: 0, aW, aD: 99, aK: 1, aLid: 0, aE }, { ...u, restEye: [0, 0, 1e6] })[2], zb = hullVertex({ x: 0, y: 0, aW, aD: 99, aK: -1, aLid: 0, aE }, u)[2];
     if (i === 0) { assert.equal(z, HULL_MID); assert.equal(zb, HULL_MID); }
     assert.ok(z > last, `front z rises strictly with the wall distance (step ${i})`);
     if (i === 1) firstRise = z - HULL_MID;
@@ -65,7 +69,7 @@ test('the body is round: elliptic from the wall, the sheets meet on the wall at 
 test('Living fluid off is flat: thickness 0 puts every vertex on the middle plane, and the back sheet and lid have no alpha', () => {
   const cam = camera(), u = uniforms(cam, 8500, 400, 0);
   assert.equal(u.Tf, 0); assert.equal(u.Tb, 0);
-  for (const aK of [-1, 1]) assert.equal(hullVertex({ x: 0.2, y: 0.1, aW: 300, aD: 50, aK, aLid: 0 }, u)[2], HULL_MID);
+  for (const aK of [-1, 1]) assert.equal(hullVertex({ x: 0.2, y: 0.1, aW: 300, aD: 50, aK, aLid: 0, aE: 1 }, u)[2], HULL_MID);
   assert.equal(hullAlpha(0.4, 'back', 'back', 0), 0); assert.equal(hullAlpha(0.4, 'lid', 'front', 0), 0);
   assert.equal(hullAlpha(0.4, 'front', 'front', 0, 0), 0.4, 'the front sheet is 2D\'s whole alpha');
 });
@@ -98,7 +102,7 @@ test('the programs: the world light, no rim, no hard step of colour, the rest ey
   assert.match(HULL_FS, /\* uOff/, 'the grazing depth scales with uOff: none at rest');
   assert.match(HULL_FS, /if \(!lid\) \{[^}]*uOff/s);
   assert.match(HULL_VS, /uniform vec3 uRestEye;/); assert.match(HULL_VS, /\(uRestEye\.z - z\) \/ \(uRestEye\.z - /);
-  assert.match(HULL_VS, /sqrt\(w \* \(2\.0 - w\)\)/); assert.match(HULL_VS, /uOff \* uLiving/);
+  assert.match(HULL_VS, /float prof = aE;/); assert.match(HULL_VS, /uOff \* uLiving/);
   assert.ok(GRAZE_CAP >= 1);
   assert.match(HULL_FS, /#ifdef HULL_BACK/); assert.match(HULL_FS, /liverKeep\(vW2d/, 'the highlight is kept off a congested liver');
 });

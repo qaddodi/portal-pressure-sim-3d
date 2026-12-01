@@ -1,7 +1,8 @@
 // The ascites hull's program (21 Nov 2026, organic ascites package B; plan: docs in /mnt/project-files/rebuild-3d/ascites-organic-design.md sections 2 to 4). The water is ONE closed inflated hull, not a box:
 // every vertex is a 2D point of the pool (position.xy, z = HULL_MID) with the pool's own attributes (aD depth under the surface, aW distance to the wall) plus aG (the unit 2D direction away from the wall,
 // scene axes), aK (-1 back sheet, +1 front sheet; on the lid -1..1 from back to front) and aLid (1 on the lid).
-//   - Thickness is elliptic from the wall: prof = sqrt(w (2 - w)), w = aW / uR, so the sheets meet on the wall line with a vertical tangent and there is no plateau and no flat face: zF = MID + uTf prof, zB = MID - uTb prof.
+//   - Thickness is the round glass (30 Nov 2026, A2): prof = aE, a half ellipse across each horizontal slice (ascites-hull.ts hullSlice), so the sheets meet on the wall line with a vertical tangent and the floor is round
+//     from the side as well: zF = MID + uTf prof, zB = MID - uTb prof (it was sqrt(w (2 - w)) from the wall distance: a plateau and a slab side).
 //   - REST-RAY SLIDE: every vertex is slid along the ray from the rest eye (uRestEye, the shot's own camera with no turn and no tilt) through its 2D point, so head-on it projects exactly onto 2D's pool whatever its
 //     thickness (the lid collapses to the surface line). Turned or tilted, the true rounded body shows.
 //   - The lid's two edges curl up like a meniscus by today's wall climb, scaled by uOff (0 head-on, 1 at the turn limit), and the front sheet's top row climbs with them so the two stay joined.
@@ -28,6 +29,7 @@ attribute float aW;
 attribute vec2 aG;
 attribute float aK;
 attribute float aLid;
+attribute float aE;
 uniform float uR;
 uniform float uTf;
 uniform float uTb;
@@ -47,9 +49,8 @@ void main() {
   float pxu = poolPxu(position);
   float wx = position.x * 300.0 + 700.0;
   bool lid = aLid > 0.5;
-  float R = max(uR, 1e-3);
-  float w = clamp(aW / R, 0.0, 1.0);
-  float prof = sqrt(w * (2.0 - w));
+  // the round glass: the body's share of its reach, a half ellipse across each horizontal slice (hullSlice, laid on the CPU with its slope in aG)
+  float prof = aE;
   float zF = ${f(HULL_MID)} + uTf * prof;
   float zB = ${f(HULL_MID)} - uTb * prof;
   float z = lid ? mix(zB, zF, (aK + 1.0) * 0.5) : (aK > 0.0 ? zF : zB);
@@ -62,9 +63,8 @@ void main() {
   // the rest-ray slide: along the ray from the rest eye through the 2D point to the hull's depth
   float s = (uRestEye.z - z) / (uRestEye.z - ${f(HULL_MID)});
   vec3 p = vec3(uRestEye.xy + (p0.xy - uRestEye.xy) * s, z);
-  // the normal (scene axes): the profile's slope along the direction away from the wall; the lid takes the ripple's slope
-  float dprof = min((1.0 - w) / max(prof, 1e-3), 8.0);
-  vec2 slope = (aK > 0.0 ? uTf : uTb) * dprof / R * 300.0 * aG;
+  // the normal (scene axes): the reach's slope (aG, the share's gradient per scene unit, capped on the wall); the lid takes the ripple's slope
+  vec2 slope = (aK > 0.0 ? uTf : uTb) * aG;
   float boost = mix(1.0, clamp(${f(RIPPLE_PX)} / (${f(RIPPLE_AMP2D)} * max(pxu, 1e-3)), 1.0, 5.0), uLiving);
   float rs = (cos(wx / 38.0 + uPhase) * 0.7 / 38.0 + cos(wx / 23.0 - uPhase * 1.3) * 0.3 / 23.0) * uAmp * boost;
   vec3 n = lid ? normalize(vec3(-rs, 1.0, 0.0)) : normalize(vec3(-slope, aK > 0.0 ? 1.0 : -1.0));
@@ -140,11 +140,11 @@ export const GL_PROGRAMS = [
 ];
 
 // ---- the JS twin (the tests' view of the vertex program, from the same constants) ----
-export interface HullVertexIn { x: number; y: number; aW: number; aD: number; aK: number; aLid: number }
+export interface HullVertexIn { x: number; y: number; aW: number; aD: number; aK: number; aLid: number; /** the body's share of its reach (the layout's aE) */ aE: number }
 export interface HullUniforms { R: number; Tf: number; Tb: number; off: number; restEye: readonly [number, number, number]; living: number; phase: number; amp: number; slosh: number; pxu: number }
 /** The vertex program's position (scene units): the 2D point (x, y scene) lifted by the pool's lift and the curl, put at the hull's depth, and slid along the rest eye's ray. */
 export function hullVertex(v: HullVertexIn, u: HullUniforms): [number, number, number] {
-  const R = Math.max(u.R, 1e-3), w = Math.min(1, Math.max(0, v.aW / R)), prof = Math.sqrt(w * (2 - w));
+  const prof = v.aE;
   const zF = HULL_MID + u.Tf * prof, zB = HULL_MID - u.Tb * prof, lid = v.aLid > 0.5;
   const z = lid ? zB + (zF - zB) * ((v.aK + 1) / 2) : v.aK > 0 ? zF : zB;
   const dEdge = lid ? Math.min(zF - z, z - zB) * 300 : 0;

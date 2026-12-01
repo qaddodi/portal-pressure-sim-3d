@@ -32,3 +32,16 @@ Floor ruling (25 Nov, Mohammad on capture 349aee92: "make the ascites start a li
 
 
 **Anatomy cut-over (25 Nov 2026):** approved on the 2D figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+
+## Round glass, narrower (30 Nov 2026)
+Approved look: **A2** of `/mnt/project-files/ascites-shapes-1dec/round4-A-narrower-5L.png` (third column). Mohammad picked it ("A2") on 30 Nov at 10:25 PM ET, after rounds 1 to 4 of 3D shape mocks.
+His words: "What it is now but organic", filling the peritoneal cavity "like a glass with a rounded bottom", then "A variations less wide perhaps".
+Complaint it answers: his Budd-Chiari front and side screenshots (30 Nov 8:54 PM). Turned, the water was a hard slab: flat walls, a flat back and a flat-topped block from the side.
+Traits (keep every one):
+- From the front, the wall is the round-belly wall above with each side pulled in 55 units (`CAVITY.INSET`, ascites-cavity.ts). The rounded floor is rebuilt from the narrowed walls to the same depth under the rectum.
+- Every horizontal slice of the water is a half ellipse front and back. Its front reach is 0.42 and its back reach 0.30 of the slice's half width before the inset, and it is 0 at the wall. As the slices narrow toward the floor, the floor is round from the side as well as from the front (`hullSlice`, ascites-hull.ts).
+- The top stays a level with the approved mock C meniscus (climb 20 over 28, sag 5), and the lid joins the sheets at the wall line. Nothing else changes: ink, colour, ripple, the rest-ray slide (head-on is the 2D outline) and the low-fill flare.
+Replaced (its code is at commit 447611e5): the depth profile sqrt(w (2 - w)) from the distance to the wall, which made a flat plateau and a slab side.
+Rejected: round 1 (the hull reshaped: settled pool, soft crown, gutters, pillow), round 2 (the water shaped round each organ: round the loops, smooth belly, coat and lake, lying flat): "Oh god no". Also A (today's width), A1 (in 30) and A3 (in 80, on the colon's edge).
+Change from before: at 1.5 L the waterline stands about 24 units out past the colon's lower flank. It was 79.
+Tests: `tests/ascites-cavity.test.ts`, `tests/ascites-hull.test.ts`, `tests/ascites-hull-integration.test.ts`.
