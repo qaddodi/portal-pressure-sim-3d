@@ -37,7 +37,8 @@ export function distTo(pts: readonly P2[], x: number, y: number): { d: number; u
 /** The part under the point (x, y) (lobule radii, y down), or null. `tubes`: every vessel that may be tapped (the net's courses and the Bile layer's). */
 export function lobuleHit(net: LobuleNet, tubes: readonly PickTube[], st: PickState, x: number, y: number): LobuleHit | null {
   const px = (n: number) => n / st.pxPerR;
-  const near = Math.max(0.03, px(10));
+  // zoomed out, 10 px is most of the triad: the fine vessels inside it keep the 10 px only up to a share of the triad's own size, so the rest of the triad is the triad
+  const near = Math.min(Math.max(0.03, px(10)), net.rt * 0.35);
   for (const tr of net.triads) if (Math.hypot(x - tr.x, y - tr.y) < net.rt * 1.2) {
     if (Math.hypot(x - tr.ha[0], y - tr.ha[1]) < near) return { part: 'ha', tri: tr.i };
     if (Math.hypot(x - tr.bd[0], y - tr.bd[1]) < near) return { part: 'bd', tri: tr.i };
@@ -50,7 +51,11 @@ export function lobuleHit(net: LobuleNet, tubes: readonly PickTube[], st: PickSt
     if (t.kind === 'pv' || t.kind === 'cv' || t.kind === 'ha' || t.kind === 'bd') continue;
     const bile = t.kind === 'bs' || t.kind === 'bh', lymph = t.kind === 'ly' || t.kind === 'lt' || t.kind === 'lv';
     if (bile ? !st.bileOn : lymph && !st.lymphOn) continue;
-    const { d, u } = distTo(t.pts, x, y), r = st.radius(t, Math.round(u * (t.pts.length - 1))), tol = Math.max(r + px(t.kind === 'tw' ? 6 : 5), px(10));
+    // Outside its wall a vessel is tapped only as far as it is visible: the forgiveness is as wide as the vessel is drawn (up to 5 px), not a flat 10 px.
+    // Zoomed out (a lobule radius of 100 px) 10 px is a tenth of the lobule round every hair-fine bile channel and lymphatic, and left the hepatocytes nowhere to land (Mohammad, 1 Dec 2026).
+    const { d, u } = distTo(t.pts, x, y), r = st.radius(t, Math.round(u * (t.pts.length - 1)));
+    if (2 * r * st.pxPerR < 1.5) continue; // drawn thinner than a pixel and a half it is a hair on the picture, not what a finger meant: the cell under it is
+    const slack = Math.min(t.kind === 'tw' ? 6 : 5, Math.max(0, 2 * r * st.pxPerR)), tol = r + px(slack);
     const score = pickRank(d, r, (Z_OF as Record<string, number>)[t.kind] ?? 0, t.kind === 'tw' ? px(2) : 0, tierOf(t.kind)) as number;
     if (d < tol && score < bs) { bs = score; best = t; }
   }
