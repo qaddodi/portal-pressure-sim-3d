@@ -6,6 +6,7 @@ import { collagenTau, flipRows } from './collagen-tau.ts';
 import { buildLobule } from './geometry.ts';
 import { PLATE_BOX, PLATE_PX, PLATE_S, paintPlateWorld, plateInput, plateShape, type PlateState } from './plate.ts';
 import { lookColours } from './lz-colours.ts';
+import { paintStrands, paintStrandTimes } from './strands.ts';
 import { sinRadius } from './widths.ts';
 import type { LookId } from '../../looks/looks.ts';
 
@@ -40,12 +41,26 @@ self.onmessage = async (e: MessageEvent<PlateAsk>) => {
     const B = PLATE_BOX * PLATE_S, sc = PLATE_PX / (2 * B);
     paintPlateWorld(wrapped, PLATE_PX, sc, -B, -B, { ...plateInput(shape, sins, cvR, s, look, tri === true), zonesOn: zones });
     const bmp = await createImageBitmap(canvas, { imageOrientation: 'flipY', premultiplyAlpha: 'premultiply' });
-    const out: { id: number; bmp: ImageBitmap; cbmp?: ImageBitmap; tau?: Uint8Array } = { id, bmp }, tr: Transferable[] = [bmp];
+    const out: { id: number; bmp: ImageBitmap; cbmp?: ImageBitmap; sbmp?: ImageBitmap; stbmp?: ImageBitmap; tau?: Uint8Array } = { id, bmp }, tr: Transferable[] = [bmp];
     if (collagen) {
       // (the atlas's canvas is 32 MB and is used once per look: made here, let go once its bitmap is taken, never kept for the session: Plan 31c)
       let cCanvas: OffscreenCanvas | null = new OffscreenCanvas(PLATE_PX * ATLAS_W, PLATE_PX);
       paintCollagenWorld(ctxOf(cCanvas), PLATE_PX, sc, -B, -B, collagenInput(shape, cvR, look));
       try { out.cbmp = await createImageBitmap(cCanvas, { imageOrientation: 'flipY', premultiplyAlpha: 'premultiply' }); tr.push(out.cbmp); } finally { cCanvas.width = 1; cCanvas.height = 1; cCanvas = null; }
+    }
+    if (collagen) {
+      // the strands (strands.ts): the look's colours and the stain's, two plates wide, once per look
+      let sCanvas: OffscreenCanvas | null = new OffscreenCanvas(PLATE_PX * 2, PLATE_PX);
+      paintStrands(ctxOf(sCanvas), PLATE_PX, sc, B, shape, cvR * PLATE_S, L.dark);
+      try { out.sbmp = await createImageBitmap(sCanvas, { imageOrientation: 'flipY', premultiplyAlpha: 'premultiply' }); tr.push(out.sbmp); }
+      finally { sCanvas.width = 1; sCanvas.height = 1; sCanvas = null; }
+    }
+    if (tau) {
+      // the strands' arrival times, once (opaque: no premultiplying can touch them)
+      let tCanvas: OffscreenCanvas | null = new OffscreenCanvas(PLATE_PX, PLATE_PX);
+      paintStrandTimes(ctxOf(tCanvas), PLATE_PX, sc, B, shape, cvR * PLATE_S);
+      try { out.stbmp = await createImageBitmap(tCanvas, { imageOrientation: 'flipY', premultiplyAlpha: 'none' }); tr.push(out.stbmp); }
+      finally { tCanvas.width = 1; tCanvas.height = 1; tCanvas = null; }
     }
     if (tau) { out.tau = flipRows(collagenTau(shape, cvR * PLATE_S, PLATE_PX, B), PLATE_PX); tr.push(out.tau.buffer); }
     post(out, tr);
