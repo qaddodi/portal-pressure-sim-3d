@@ -12,8 +12,11 @@ import { legible } from './legible.ts';
 import { paletteOf } from './palette.ts';
 import type { LookId } from '../../looks/looks.ts';
 
-/** Whether a frame is blended in from the one shown: asked to, motion not reduced, something shown, and the new frame is not one laid out on time (scene.ts `scrolls`). */
-export const glides = (shown: Frame | null, next: Frame, glide: boolean, reduce: boolean): boolean => glide && !reduce && !!shown && !next.scrolls;
+/** Whether a frame is blended in from the one shown: asked to, motion not reduced, something shown, the new frame is not one laid out on time (scene.ts `scrolls`), and it is laid out in the
+ *  SAME box. A frame for a box of another size is set at once (owner, 1 Dec: the profile chart flickered as a Tests card opened full size): the box's own size change is eased by the card
+ *  (figure-glide.ts), and blending shapes laid out for the old size (or for another form of the chart) into the new one moved them a second time, once per size the card passed through. */
+export const glides = (shown: Frame | null, next: Frame, glide: boolean, reduce: boolean): boolean =>
+  glide && !reduce && !!shown && !next.scrolls && Math.abs(shown.w - next.w) < 0.5 && Math.abs(shown.h - next.h) < 0.5;
 
 export class ChartPainter {
   readonly box: HTMLDivElement;
