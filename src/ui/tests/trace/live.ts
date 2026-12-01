@@ -8,6 +8,9 @@ const NOT_SHOWN = '—';
 
 export { headOf };
 
+/** The window the trace draws, in words (the chart's accessible name says the same: traceLabel). */
+export const plotWindow = (range: Range): string => (range === 'beats' ? 'Plotted: last 10 s' : range === 'minutes' ? 'Plotted: last 2 min' : 'Plotted: disease days');
+
 /** The header's readings as words: the HVPG, its band and its change over the range on screen (2D updateHero). */
 export function heroOf(hvpg: number, range: Range = 'beats', hidden: ReadonlySet<string> | null = null, measured: number | null = null) {
   // an HVPG the case leaves unmeasured: the number of the measurement if there is one, else the dash (2D updateHero)
@@ -33,7 +36,7 @@ export function heroOf(hvpg: number, range: Range = 'beats', hidden: ReadonlySet
       if (binT[q]! < t0 + 1) { a += m; an++; }
       if (binT[q]! >= lastT - 1) { b += m; bn++; }
     }
-    if (an && bn) { d = b / bn - a / an; over = lastT - t0 > 100 ? 'in 2 min' : `in ${Math.round(lastT - t0)} s`; }
+    if (an && bn) { d = b / bn - a / an; over = lastT - t0 > 100 ? 'over the last 2 min' : `over the last ${Math.round(lastT - t0)} s`; }
   }
   const flat = d == null || Math.abs(d) < 0.4;
   const delta = d == null ? '' : flat ? `Steady ${over}` : `${d > 0 ? '▲' : '▼'} ${fmt(Math.abs(d), 1)} ${over}`;

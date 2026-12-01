@@ -111,7 +111,7 @@ test('rec 87: Treat and Tests give Cards back by the same two calls; rec 77: the
   assert.match(layer, /useSelection\.subscribe\(\(s, p\) => \{\n\s+if \(!!s\.sel === !!p\.sel\) return;\n\s+if \(s\.sel\) \{ if \(sheetMode\(\)\) putCardsAway\(sheetMode\); \} else giveCardsBack\(sheetMode\);/, 'the vessel card');
   const ui = src('src/ui/widgets/WidgetsUi.tsx');
   assert.ok(!ui.includes('wg-kick'), 'no group line over the phone card\'s name');
-  assert.match(ui, /<div className="wg-head one"><h3 className="wg-name">\{nameOf\(id\)\}<\/h3><span className="wg-count" aria-live="polite">\{count\}<\/span>\{flip\}\{action\}<\/div>/);
+  assert.match(ui, /<div className="wg-head one"><h3 className="wg-name">\{title\}<\/h3><span className="wg-count" aria-live="polite">\{count\}<\/span>\{flip\}\{action\}<\/div>/);
 });
 
 test('rec 87: the vessel\'s card (a selection) puts Cards away and gives it back, but not while another sheet or card still stands', () => {

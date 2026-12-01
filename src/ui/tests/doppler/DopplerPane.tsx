@@ -16,7 +16,7 @@ import { onZoomK } from '../../cards/zoom-k.ts';
 import type { ChartPainter } from '../../charts/painter.ts';
 import { feed } from '../feed.ts';
 import type { PaneProps } from '../TestsLayer.tsx';
-import { DopplerModel, WINDOWS, usualSpeed, type DopMode, type Gauge, type Report } from './model.ts';
+import { DopplerModel, WINDOWS, dopplerChartName, usualSpeed, type DopMode, type Gauge, type Report } from './model.ts';
 import { PROBES, EI, PAD_L, PAD_R, probeName } from './copied/doppler-tables.copied.js';
 import { DOPPLER_MODES } from './copied/doppler-colours.copied.js';
 import { setDopplerProbe, useDopplerProbe, type Gate } from './probe-state.ts';
@@ -67,7 +67,7 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
   // the spectrum is drawn at the size the 2D stylesheet gives its box (.dop-box: 1.6 to 1 beside the report, the height left on a sheet), read by an observer (Cv.tsx)
   const h0 = Math.max(150, Math.round(p.plot)), cv = useCv(h0), h = cv.h, host = usePaneHost();
   const ctxRef = useRef<ChartCtx | null>(null);
-  const aria = useRef('Spectral Doppler');
+  const aria = useRef(dopplerChartName(m.mode));
   // (the box's height as the layout gives it now: the clock's draw is registered once, so it must read it here and not from the render it was made in; a draw at the first render's height drew a
   //  trace 150 px tall in a panel laid out 226 px, Mohammad's phone, 20 Nov)
   const hRef = useRef(h);
@@ -81,7 +81,7 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
 
   const refresh = () => {
     const r = m.report();
-    aria.current = r.aria || 'Spectral Doppler';
+    aria.current = r.aria || dopplerChartName(m.mode);
     if (!same(lastRep.current, r)) { lastRep.current = r; setRep(r); }
   };
   const draw = () => {
@@ -210,7 +210,7 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
       )}
       <div className="dop-main">
         <div className="chart-box dark dop-box" style={host.box(h0)}>
-          <Cv at={cv.ref}><Chart tag="doppler" painter={painter} glide={false} deps={[mode, invert, sweepIndex, h, probe, gate, optKey, ovTop]} label={rep?.aria || 'Spectral Doppler'}
+          <Cv at={cv.ref}><Chart tag="doppler" painter={painter} glide={false} deps={[mode, invert, sweepIndex, h, probe, gate, optKey, ovTop]} label={rep?.aria || dopplerChartName(mode)}
             readings={readingRows}
             build={(c) => {
               ctxRef.current = c;

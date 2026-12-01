@@ -5,6 +5,7 @@ import { createContext, useContext, useRef, useState, type ReactNode } from 'rea
 import { useDopplerProbe, setDopplerProbe } from '../tests/doppler/probe-state.ts';
 import { VesselMenu } from './VesselMenu.tsx';
 import { Words, row } from './back-parts.tsx';
+import { Icon } from '../shell/icons.tsx';
 import { clock } from '../../clock/frame.ts';
 import { DOPPLER_MODES } from '../tests/doppler/copied/doppler-colours.copied.js';
 import { Tabs } from '../surface/Tabs.tsx';
@@ -59,13 +60,12 @@ export function useFlip(id: CardId, target: () => HTMLElement | null) {
   return { can, face, flip };
 }
 
-const GLYPH = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.5-5.8L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.5 5.8L4 15.5M4 20v-4.5h4.5" /></svg>;
 export function FlipButton({ face, onFlip }: { face: 'front' | 'back'; onFlip(): void }): ReactNode {
   return (
     <button
       type="button" className="wg-flip" title="Card settings" aria-label={face === 'front' ? 'Card settings' : 'Back to the card'}
       onClick={onFlip} onPointerDown={(e) => e.stopPropagation()}
-    >{GLYPH}</button>
+    ><Icon n={face === 'front' ? 'sliders' : 'arrow-left'} /></button>
   );
 }
 

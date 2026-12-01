@@ -4,7 +4,7 @@
   border-radius: 8px; color: var(--text-3); cursor: pointer; transition: color var(--d-flip) var(--ease-move);
 }
 .wg-flip:hover { color: var(--text); }
-.wg-flip svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.wg-flip :is(svg, .sh-ic, .ic) { width: 18px; height: 18px; }   /* (the app's own icon set: Settings sliders on the face, the left arrow on the back; not a refresh arrow, external review #11) */
 .wg-flip + .wg-act { margin-left: 4px; }
 
 .wg-body { position: relative; }
@@ -26,8 +26,8 @@
 .wg-bs { margin: 0 0 4px; font: 500 var(--s-cap, 12.5px)/1.4 var(--ui); color: var(--text-2); }
 
 /* a glyph button is 24 px on a touch screen (the tap-size sheet) */
-@media (pointer: coarse) { .wg-flip svg { width: 24px; height: 24px; } }
-.thumb .wg-flip svg { width: 24px; height: 24px; }
+@media (pointer: coarse) { .wg-flip :is(svg, .sh-ic, .ic) { width: 24px; height: 24px; } }
+.thumb .wg-flip :is(svg, .sh-ic, .ic) { width: 24px; height: 24px; }
 
 /* the Vessel row: the full name and a chevron, and the grouped glass menu over the card */
 .wg-vbtn { display: inline-flex; align-items: center; gap: 4px; min-height: var(--hit, 36px); padding: 0; border: 0; background: none; font: 600 var(--t-lab) var(--ui); color: var(--text); cursor: pointer; text-align: right; }
