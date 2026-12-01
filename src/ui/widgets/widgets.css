@@ -136,6 +136,9 @@ html .sh-clip-in > .um-scrim.wg-scrim { position: absolute; z-index: calc(var(--
 /* the stage clips only sideways (the card sliding in and out); upright it never clips: a card taller than the room scrolls (.scrolls, WidgetsUi.tsx FootWidgets) */
 /* (its height is the tallest card on screen, the leaving one included, and eases to the next card's: WidgetsUi.tsx stageHeight, Fable rec 9; never a snap) */
 .wg-stage { position: relative; display: flex; flex-direction: column; overflow-x: clip; overflow-y: visible; transition: height var(--d-small) var(--ease-move); }
+/* (while cards slide or a finger holds them the stage clips to the glass both ways: a taller card coming in stands under the groups' row's edge while the glass grows to it, never over
+   the tabs; at rest the glass is the card's height and nothing is clipped. WidgetsUi.tsx `sliding`) */
+.wg-stage.sliding:not(.scrolls) { overflow-y: clip; }
 .wg-stage.scrolls { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
 .wg-stage.scrolls .wg-card { flex: none; }
 /* The cards slide like cards (owner, 1 Dec 3:59 PM: "i want it to be like swiping cards, no fade please"): the card on screen stands in the stage, the card before and the card after
