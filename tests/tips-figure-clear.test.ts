@@ -47,3 +47,28 @@ test('the PPG word stands clear of every rule, guide and the trace; nothing is d
   });
   assert.ok(seen > 100);
 });
+
+test('at every panel width from a phone to a wide Mac the figure stays inside its box, and a vein fades out at its outer end instead of stopping at the edge', () => {
+  const fp = CASES[0]!;
+  for (const look of ['black', 'light'] as const) {
+    for (let w = 200; w <= 760; w += 8) {
+      for (const card of [false, true]) {
+        const st = stentState(fp, 'TIPS', null);
+        const f = tipsFigureFrame(st, ctxOf(look, w), card ? { lens: 'velocity', labels: true, card: true } : { lens: 'pressure', labels: true, chart: true });
+        const at = `${look} ${w}${card ? ' card' : ''}`;
+        for (const s of f.shapes) {
+          if (s.k === 'rect') { assert.ok(s.x >= -1e-6 && s.x + s.w <= f.w + 1e-6, `${at}: a rect leaves the box`); }
+          else if (s.k === 'path') { for (let q = 0; q < s.pts.length; q += 2) assert.ok(s.pts[q]! >= -1e-6 && s.pts[q]! <= f.w + 1e-6, `${at}: a path leaves the box at x=${s.pts[q]}`); }
+          else if (s.k === 'text' && (s.alpha ?? 1) > 0.05) {
+            const wd = s.s.length * s.size * 0.56, x0 = s.anchor === 'end' ? s.x - wd : s.anchor === 'middle' ? s.x - wd / 2 : s.x;
+            assert.ok(x0 >= -1.5 && x0 + wd <= f.w + 1.5, `${at}: "${s.s}" leaves the box (${x0.toFixed(0)}..${(x0 + wd).toFixed(0)} of ${f.w})`);
+          }
+        }
+        // the outermost slice of each vein is (nearly) nothing: the end fades, it is never cut
+        const veins = f.shapes.filter((s): s is RectShape => s.k === 'rect' && !!s.fill && (s.x === 0 || Math.abs(s.x + s.w - f.w) < 1e-6) && s.h > 20 && s.y < 60);
+        assert.ok(veins.length >= 2, `${at}: both veins' outer slices are there`);
+        for (const v of veins) assert.ok(v.fill![3] < 0.1, `${at}: a vein ends at the box's edge at strength ${v.fill![3]}`);
+      }
+    }
+  }
+});

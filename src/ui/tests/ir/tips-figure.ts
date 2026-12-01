@@ -27,10 +27,14 @@ const mul = (c: Rgba, k: number): Rgba => [c[0], c[1], c[2], c[3] * k];
 const mix = (a: Rgba, b: Rgba, t: number): Rgba => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t];
 /** The 2D figure's word sizes: the gates' and the brackets' numbers 12, the veins' names and the chart's captions 11 (the chart type's floor is 12 px, looks.ts MIN_WORD). */
 const W12 = 12, W11 = 12;
-const SLICES = 64, VEIN_SLICES = 14;
+const SLICES = 64, VEIN_SLICES = 28;
 
 /** What the figure's SVG held in fixed pieces and the 2D file kept in closures: the usual-range word's spot and the PPG word's spot are kept between frames so a word never hops about as a slider moves. */
-export interface FigKeep { usualPick: number; /** the y the PPG word stands at (0: not placed yet) */ ppgPick: number }
+export interface FigKeep {
+  usualPick: number;
+  /** the y the PPG word stands at (0: not placed yet) */
+  ppgPick: number;
+}
 export const newKeep = (): FigKeep => ({ usualPick: 0, ppgPick: 0 });
 
 /** The wires of the cut stent in the order the 2D piece draws them. */
@@ -95,29 +99,45 @@ export function tipsFigureFrame(st: StentState, c: ChartCtx, o: FigOpts): Frame 
   const band = o.gate ? STENT_SPANS[o.gate] : null;
   if (band) p.rect(x0 + band[0] * span, L.brY! + 5, (band[1] - band[0]) * span, L.gateY! - 8 - (L.brY! + 5), 'stent.gate.band', ex);
 
-  // the veins either side, neutral; in the pressure lens their own pressure fades in over them
-  p.rect(0, cy - L.pvH! / 2, x0 + 2, L.pvH!, 'stent.vein.p');
-  p.rect(x1 - 2, cy - L.hvH! / 2, W - x1 + 2, L.hvH!, 'stent.vein.h');
-  const vein = (xa: number, xb: number, y: number, hh: number) => {
+  // the veins either side, neutral; in the pressure lens their own pressure fades in over them. Each vein's OUTER end fades to nothing over FADE px (an open end just fades, no cap: a vein that
+  // stopped at the box's edge read as cut off, owner 1 Dec 2026); the end at the stent stays whole.
+  const FADE = 22, FS = 8;
+  const fadeAt = (x: number, left: boolean): number => { const t = clamp((left ? x : W - x) / FADE, 0, 1); return t * t * (3 - 2 * t); };
+  /** A vein's box as one solid part and FS thin slices at its outer end, each at the strength the fade gives it there (the count never changes, so a Chart still pairs the frame's pieces). */
+  const veinRect = (xa: number, xb: number, y: number, hh: number, key: string, left: boolean) => {
+    const sw = FADE / FS;
+    if (left) { for (let i = 0; i < FS; i++) p.rect(i * sw, y, sw + 0.4, hh, key, fadeAt((i + 0.5) * sw, true)); p.rect(FADE, y, xb - FADE, hh, key); }
+    else {
+      for (let i = 0; i < FS; i++) { const xi = W - FADE + i * sw; p.rect(xi, y, Math.min(sw + 0.4, W - xi), hh, key, fadeAt(xi + sw / 2, false)); }
+      p.rect(xa, y, W - FADE - xa, hh, key);
+    }
+  };
+  veinRect(0, x0 + 2, cy - L.pvH! / 2, L.pvH!, 'stent.vein.p', true);
+  veinRect(x1 - 2, W, cy - L.hvH! / 2, L.hvH!, 'stent.vein.h', false);
+  const vein = (xa: number, xb: number, y: number, hh: number, left: boolean) => {
     const w = (xb - xa) / VEIN_SLICES;
     for (let i = 0; i < VEIN_SLICES; i++) {
       const xi = xa + (i + 0.5) * w, q = ex ? presAt(ivc + t.P[sampleAt(xi, len, L)]!) : ([0, 0, 0, 1] as Rgba);
-      p.rectFill(xa + i * w, y, Math.min(w + 0.4, xb - (xa + i * w)), hh, mul(q, cm * ex * 0.7));   // (the overlap that hides the seam stops at the box's edge)
+      p.rectFill(xa + i * w, y, Math.min(w + 0.4, xb - (xa + i * w)), hh, mul(q, cm * ex * 0.7 * fadeAt(xi, left)));   // (the overlap that hides the seam stops at the box's edge)
     }
   };
-  vein(0, x0 + 2, cy - L.pvH! / 2, L.pvH!);
-  vein(x1 - 2, W, cy - L.hvH! / 2, L.hvH!);
+  vein(0, x0 + 2, cy - L.pvH! / 2, L.pvH!, true);
+  vein(x1 - 2, W, cy - L.hvH! / 2, L.hvH!, false);
   if (o.card) {   // (the cel veins: each a tube in its own tone, a pale band along its top and a faint shade under it, inked on both walls)
     const tone = (n: string, fb: string): Rgba => c.pal.tok(c.pal.has(n) ? n : fb);
-    const tube = (xa: number, xb: number, hh: number, col: Rgba) => {
-      const y0 = cy - hh / 2, y1 = cy + hh / 2;
-      p.fillPoly([xa, y0, xb, y0, xb, y1, xa, y1], mul(col, 0.34));
-      p.fillPoly([xa, y0, xb, y0, xb, y0 + hh * 0.38, xa, y0 + hh * 0.38], [1, 1, 1, 0.16]);
-      p.fillPoly([xa, y1, xb, y1, xb, y1 - hh * 0.3, xa, y1 - hh * 0.3], [0, 0, 0, 0.07]);
-      for (const y of [y0, y1]) p.line([xa, y, xb, y], 'stent.lumen', 1);
+    const tube = (xa: number, xb: number, hh: number, col: Rgba, left: boolean) => {
+      const y0 = cy - hh / 2, y1 = cy + hh / 2, sw = FADE / FS;
+      const part = (a: number, b: number, al: number) => {
+        p.fillPoly([a, y0, b, y0, b, y1, a, y1], mul(col, 0.34 * al));
+        p.fillPoly([a, y0, b, y0, b, y0 + hh * 0.38, a, y0 + hh * 0.38], [1, 1, 1, 0.16 * al]);
+        p.fillPoly([a, y1, b, y1, b, y1 - hh * 0.3, a, y1 - hh * 0.3], [0, 0, 0, 0.07 * al]);
+        for (const y of [y0, y1]) p.line([a, y, b, y], 'stent.lumen', al);
+      };
+      if (left) { for (let i = 0; i < FS; i++) part(i * sw, (i + 1) * sw + 0.4, fadeAt((i + 0.5) * sw, true)); part(FADE, xb, 1); }
+      else { for (let i = 0; i < FS; i++) part(W - FADE + i * sw, Math.min(W, W - FADE + (i + 1) * sw + 0.4), fadeAt(W - FADE + (i + 0.5) * sw, false)); part(xa, W - FADE, 1); }
     };
-    tube(0, x0 + 2, L.pvH!, tone('tour-portal', 'text-3'));
-    tube(x1 - 2, W, L.hvH!, tone('tour-sys', 'text-3'));
+    tube(0, x0 + 2, L.pvH!, tone('tour-portal', 'text-3'), true);
+    tube(x1 - 2, W, L.hvH!, tone('tour-sys', 'text-3'), false);
   }
 
   // the lumen, to scale; its colours along the picture's width (velocity: the scanner's against the stent's range; pressure: absolute)
