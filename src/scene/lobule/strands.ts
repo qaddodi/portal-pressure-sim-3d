@@ -8,6 +8,7 @@
 // The shader (plate.ts) shows each pixel once its time has come, so the strands lengthen one by one and the bridges close only at F3.
 import { bandGeomInto } from './from2d/lobule-paint.generated.js';
 import { septaBands, tractCorners, type CollagenShape } from './collagen-paint.ts';
+import { SEPTA_AREA, areaAt } from './growth.ts';
 
 type P2 = [number, number];
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -20,7 +21,7 @@ const mix = (a: number[], b: number[], t: number): number[] => a.map((v, i) => v
 const hex = (s: string): number[] => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
 const rgb = (c: number[]): string => `rgb(${c.map((v) => Math.round(clamp(v, 0, 255))).join(',')})`;
 
-/** The septa's arrival G from the slider's septa growth (uP.x): G = SEPTA_G0 + (1 - SEPTA_G0) x growth; the shader uses the same numbers. */
+/** The least septa G shown once any septum has begun (septaG below). */
 export const SEPTA_G0 = 0.08;
 /** An arrival time v is stored as v x STRAND_T_MAX (so 'never', 255, reads past 1 and an arrival of exactly 1 still shows); the shader divides it back. */
 export const STRAND_T_MAX = 0.97;
@@ -355,6 +356,15 @@ export function paintStrandTimes(c: Ctx, n: number, sc: number, B: number, G0: C
   c.restore();
 }
 /** The septa's slider value from the plate's septa growth (the shader's twin). */
-export const septaG = (growth: number): number => growth > 0 ? SEPTA_G0 + (1 - SEPTA_G0) * growth : 0;
+/** The strands' stage G at each step of the cirrhosis slider c (0, 0.1 .. 0.9): a few short strands at 10 %, the first portal-portal bridges at 20 % (the owner, 30 Nov:
+ *  "bridging fibrosis, that's F3, shows up at 20%"), every septum bridged by the compensated tick (0.4, F4), whole from 80 % (the decompensated tick is 0.85). */
+export const SEPTA_G_BY_C: readonly number[] = [0, 0.4, 0.62, 0.72, 0.84, 0.9, 0.94, 0.97, 1, 1];
+/** The septa's stage G from the septa channel's eased growth (uP.x): the growth gives back its share of the septa's area (growth.ts SEPTA_AREA), the area gives back the
+ *  cirrhosis slider (area = (c / 0.85) ^ 1.5), and the slider gives G. Set once a frame as the shader's uSG, so the shader holds no table. */
+export function septaG(growth: number): number {
+  if (!(growth > 0)) return 0;
+  const c = 0.85 * areaAt(SEPTA_AREA, growth) ** (1 / 1.5), x = Math.min(1, c / 0.9) * (SEPTA_G_BY_C.length - 1), k = Math.min(SEPTA_G_BY_C.length - 2, Math.floor(x));
+  return Math.max(SEPTA_G0, SEPTA_G_BY_C[k]! + (SEPTA_G_BY_C[k + 1]! - SEPTA_G_BY_C[k]!) * (x - k));
+}
 export const STRAND_TRACT_G = TRACT_G;
 export const STRAND_VEIN_G0 = VEIN_G0;

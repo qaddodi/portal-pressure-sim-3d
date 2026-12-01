@@ -146,6 +146,7 @@ uniform sampler2D uStr;
 uniform sampler2D uStrB;
 uniform sampler2D uStrT;
 uniform float uStrK;
+uniform float uSG;          // the septa's stage G (strands.ts septaG of uP.x, set each frame)
 uniform float uDpr;   // the renderer's pixel ratio (micro3d/cel3d.ts MICRO_DPR): the clean line is LINE_MIN CSS px on every screen
 varying vec2 vUv;
 const float GROW_H = ${GROW_H.toFixed(3)};   // the front's half width (growth.ts)
@@ -255,10 +256,9 @@ void main() {
   vec4 kl = collagenAt(uvC);   // (the collagen over the tissue, premultiplied, the painter's soft passes; it also sets gCov and gFr)
   float cov = gCov; vec2 fr = gFr;
   if (uStrK > 0.5) {
-    // (strands.ts: SEPTA_G0 0.08, STRAND_T_MAX 0.97; tests/strands.test.ts pins the twins)
+    // (strands.ts: STRAND_T_MAX 0.97; tests/strands.test.ts pins the twin)
     vec3 at = texture2D(uStrT, uvC).rgb / 0.97;
-    float gs = uP.x > 0.0 ? 0.08 + 0.92 * uP.x : 0.0;
-    float vis = max(max(front(at.r, gs), front(at.g, uP.y)), front(at.b, uP.z));
+    float vis = max(max(front(at.r, uSG), front(at.g, uP.y)), front(at.b, uP.z));
     vec2 uvL = vec2(uvC.x * 0.5, uvC.y), uvR = vec2(0.5 + uvC.x * 0.5, uvC.y);
     vec4 sn = texture2D(uStr, uvL), st = texture2D(uStr, uvR);
     if (mixB > 0.0) { sn = mix(sn, texture2D(uStrB, uvL), mixB); st = mix(st, texture2D(uStrB, uvR), mixB); }
