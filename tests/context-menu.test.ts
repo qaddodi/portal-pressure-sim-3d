@@ -267,3 +267,15 @@ test('the menu\'s class names are its own: no other stylesheet declares one (".c
   // and the old name is not in use by the menu
   assert.ok(!/className="cm|className=\{`cm/.test(tsx));
 });
+
+test('on the thumb dock the sheet rests above the dock and its view switch, as every menu sheet does, and is held to the room under the top bar (it stood at the screen\'s foot, under the switcher)', () => {
+  const css = src('src/ui/shell/context-menu/context-menu.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rule = /html\.thumb-ui \.fcm\[data-mode="sheet"\] \{([^}]*)\}/.exec(css)?.[1] ?? '';
+  assert.match(rule, /--thumb-bot: max\(var\(--thumb-occ, 0px\), calc\(var\(--safe-b\) \+ 6px\)\)/);
+  assert.match(rule, /bottom: var\(--thumb-bot\)/);
+  assert.match(rule, /max-height: calc\(100dvh - var\(--thumb-bot\) - max\(72px, var\(--thumb-top, 0px\) \+ 8px\)\)/);
+  const dock = src('src/ui/styles/app-10-thumb-dock.css');
+  assert.ok(dock.includes('--thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); bottom: var(--thumb-bot); max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px))'), 'the same numbers as the menu sheets');
+  // the rows scroll inside it when the room is short (a menu, not a card)
+  assert.match(css, /\.fcm \{[^}]*overflow-y: auto/);
+});
