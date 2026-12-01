@@ -8,53 +8,70 @@ import type { PaneId } from '../tests/panes.ts';
 export const GROUPS = ['Pressure', 'Look inside', 'Decide', 'Course'] as const;
 export type Group = (typeof GROUPS)[number];
 
+/** Where a gallery card is, or is not, its slide card (Fable rec 70; tests/card-twins.test.ts). `shares`: the modules (under src/ui/) whose component both this card and its slide's
+ *  data card render, so a fix there is a fix in both. `differs`: in words, how the two still part (or that there is no slide card);
+ *  a row with no `shares` must say it. A new card fails the test until its row says. */
+export type Twin = { readonly shares: readonly string[]; readonly differs?: string };
+
 /** A gallery card is a slide deck's instrument card fed the live patient (owner, 1 Dec 2:34 PM: "the cards in the widget/cards section are the same ones in slide decks"). */
 export const REGISTRY = [
-  { id: 'profile', group: 'Pressure', name: 'Pressure along the circuit', kind: 'profile', pane: 'profile' },
-  { id: 'ladder', group: 'Pressure', name: 'HVPG and PPG ladder', kind: 'ladder', pane: null },
-  { id: 'flows', group: 'Pressure', name: 'Where the blood goes', kind: 'flows', pane: null },
-  { id: 'inflow', group: 'Pressure', name: "Where the liver's blood comes from", kind: 'flows', pane: null },
-  { id: 'lobule', group: 'Pressure', name: 'Across the lobule', kind: 'lobule', pane: null },
-  { id: 'hvpg', group: 'Pressure', name: 'HVPG tracing', kind: 'hvpg', pane: 'hvpg' },
+  { id: 'profile', group: 'Pressure', name: 'Pressure along the circuit', kind: 'profile', pane: 'profile', twin: { shares: ['charts/profile/ProfileCard.tsx'] } },
+  { id: 'ladder', group: 'Pressure', name: 'HVPG and PPG ladder', kind: 'ladder', pane: null,
+    twin: { shares: ['charts/ladder/LaddersCard.tsx'], differs: "One patient: the names over one strip here; a slide draws the six-case grid (LaddersCard)" },
+  },
+  { id: 'flows', group: 'Pressure', name: 'Where the blood goes', kind: 'flows', pane: null, twin: { shares: ['charts/flows/FlowsCard.tsx'] } },
+  { id: 'inflow', group: 'Pressure', name: "Where the liver's blood comes from", kind: 'flows', pane: null, twin: { shares: ['charts/flows/FlowsCard.tsx'] } },
+  { id: 'lobule', group: 'Pressure', name: 'Across the lobule', kind: 'lobule', pane: null, twin: { shares: ['charts/lobule/LobuleCard.tsx'] } },
+  { id: 'hvpg', group: 'Pressure', name: 'HVPG tracing', kind: 'hvpg', pane: 'hvpg',
+    twin: { shares: [], differs: "Three pictures of one tracing: this card (HvpgPicture), a slide (HvpgTool) and Tests (IrPane); only the catheter run is shared" },
+  },
   // (the plane with this patient as the point and a trail from the pinned moment: owner's rec 35, 1 Dec 2026)
-  { id: 'flowplane', group: 'Pressure', name: 'Pressure and flow plane', kind: 'plane', pane: null },
-  { id: 'stiffness', group: 'Look inside', name: 'Stiffness bar', kind: 'stiffness', pane: null },
-  { id: 'spleen', group: 'Look inside', name: 'Spleen stiffness', kind: 'stiffness', pane: null },
-  { id: 'abdomen', group: 'Look inside', name: 'Abdomen and ascites', kind: 'abdomen', pane: 'abdomen' },
-  { id: 'plane', group: 'Look inside', name: 'Stiffness and platelets plane', kind: 'plane', pane: null },
+  { id: 'flowplane', group: 'Pressure', name: 'Pressure and flow plane', kind: 'plane', pane: null, twin: { shares: ['charts/plane/PlaneCard.tsx'] } },
+  { id: 'stiffness', group: 'Look inside', name: 'Stiffness bar', kind: 'stiffness', pane: null, twin: { shares: ['charts/stiff/StiffCard.tsx'] } },
+  { id: 'spleen', group: 'Look inside', name: 'Spleen stiffness', kind: 'stiffness', pane: null, twin: { shares: ['charts/stiff/StiffCard.tsx'] } },
+  { id: 'abdomen', group: 'Look inside', name: 'Abdomen and ascites', kind: 'abdomen', pane: 'abdomen',
+    twin: { shares: ['tests/abdomen/AbdomenPane.tsx'], differs: "The back here holds albumin and diuretics as two rows; on a slide they stand on the face" },
+  },
+  { id: 'plane', group: 'Look inside', name: 'Stiffness and platelets plane', kind: 'plane', pane: null, twin: { shares: ['charts/plane/PlaneCard.tsx'] } },
   // (the SAAG plane with this patient's own tap as its point, the belly card's own numbers: rec 33)
-  { id: 'saag', group: 'Look inside', name: 'SAAG and ascitic protein', kind: 'saag', pane: null },
-  { id: 'lumen', group: 'Look inside', name: 'Vessel cross-section', kind: 'lumen', pane: null },
+  { id: 'saag', group: 'Look inside', name: 'SAAG and ascitic protein', kind: 'saag', pane: null, twin: { shares: ['charts/saag/SaagCard.tsx'] } },
+  { id: 'lumen', group: 'Look inside', name: 'Vessel cross-section', kind: 'lumen', pane: null, twin: { shares: ['charts/lumen/LumenCard.tsx'] } },
   // (the Tests card's TIPS view as a card: the stent view and the T3 row on its face, docs/approved/card-controls.md)
-  { id: 'stent', group: 'Look inside', name: 'TIPS stent test', kind: 'stent', pane: null },
-  { id: 'doppler', group: 'Look inside', name: 'Doppler ultrasound', kind: 'doppler', pane: 'doppler' },
-  { id: 'fibroscan', group: 'Look inside', name: 'FibroScan', kind: 'fibroscan', pane: 'fibroscan' },
-  { id: 'endoscopy', group: 'Look inside', name: 'Endoscopy', kind: 'scope', pane: 'endoscopy' },
-  { id: 'path', group: 'Decide', name: 'Algorithm path', kind: 'path', pane: null },
-  { id: 'stopcarv', group: 'Decide', name: 'Can carvedilol be stopped?', kind: 'path', pane: null },
-  { id: 'holdcarv', group: 'Decide', name: 'Hold or restart carvedilol', kind: 'path', pane: null },
+  { id: 'stent', group: 'Look inside', name: 'TIPS stent test', kind: 'stent', pane: null,
+    twin: { shares: [], differs: "The gallery draws Tests' TIPS view (StentPicture); a slide's stent kind is StentCard, a different card under the same name" },
+  },
+  { id: 'doppler', group: 'Look inside', name: 'Doppler ultrasound', kind: 'doppler', pane: 'doppler', twin: { shares: ['tests/doppler/DopplerPane.tsx'] } },
+  { id: 'fibroscan', group: 'Look inside', name: 'FibroScan', kind: 'fibroscan', pane: 'fibroscan', twin: { shares: ['tests/fibro/FibroPane.tsx'] } },
+  { id: 'endoscopy', group: 'Look inside', name: 'Endoscopy', kind: 'scope', pane: 'endoscopy', twin: { shares: ['tests/endo/EndoPane.tsx'] } },
+  { id: 'path', group: 'Decide', name: 'Algorithm path', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
+  { id: 'stopcarv', group: 'Decide', name: 'Can carvedilol be stopped?', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
+  { id: 'holdcarv', group: 'Decide', name: 'Hold or restart carvedilol', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
   // (the model's own ascites and portal vein clot light their Baveno VIII paths; owner 1 Dec 2026, Fable rec 37. The other paths stay on slides: they need a history the model lacks.)
-  { id: 'ascites', group: 'Decide', name: 'Ascites path', kind: 'path', pane: null },
-  { id: 'pvtocc', group: 'Decide', name: 'Portal vein clot path', kind: 'path', pane: null },
-  { id: 'zones', group: 'Decide', name: 'Baveno VIII at a first visit', kind: 'criteria', pane: null },
-  { id: 'scores', group: 'Decide', name: 'Child–Pugh and MELD', kind: 'scores', pane: null },
-  { id: 'trials', group: 'Decide', name: 'Closest trial', kind: 'trial', pane: 'trials' },
+  { id: 'ascites', group: 'Decide', name: 'Ascites path', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
+  { id: 'pvtocc', group: 'Decide', name: 'Portal vein clot path', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
+  { id: 'zones', group: 'Decide', name: 'Baveno VIII at a first visit', kind: 'criteria', pane: null, twin: { shares: ['charts/criteria/CriteriaCard.tsx'] } },
+  { id: 'scores', group: 'Decide', name: 'Child–Pugh and MELD', kind: 'scores', pane: null, twin: { shares: ['charts/scores/ScoresCard.tsx'] } },
+  { id: 'trials', group: 'Decide', name: 'Closest trial', kind: 'trial', pane: 'trials', twin: { shares: ['charts/trial/TrialCard.tsx'] } },
   // (the Tests card's IR Watch row and its PPG by IR as a card, owner's pick B1, docs/approved/card-controls.md; a slide's procedure is the deck's step rail, not a data card)
-  { id: 'watch', group: 'Decide', name: 'Watch a procedure', kind: 'watch', pane: null },
+  { id: 'watch', group: 'Decide', name: 'Watch a procedure', kind: 'watch', pane: null, twin: { shares: [], differs: "No slide twin: a slide's procedure is the deck's step rail, not a data card" } },
   // (the slide decks' treatment menu and curve card on the live patient: Fable cards review recs 31 and 36, owner 1 Dec 2026; widgets/decide.tsx)
-  { id: 'treat', group: 'Decide', name: 'What each treatment would do', kind: 'menu', pane: null },
-  { id: 'whatif', group: 'Decide', name: 'What if, one setting swept', kind: 'curve', pane: null },
+  { id: 'treat', group: 'Decide', name: 'What each treatment would do', kind: 'menu', pane: null, twin: { shares: ['charts/menu/MenuCard.tsx'] } },
+  { id: 'whatif', group: 'Decide', name: 'What if, one setting swept', kind: 'curve', pane: null, twin: { shares: ['charts/curve/CurveCard.tsx'] } },
   // (Course holds the cards of time, Fable rec 39, 1 Dec: the beat card moves here; rec 34: the long view of the record since the page began, with every change marked, is Tests' own
   // Over time pane, the only home of that view outside Tests)
-  { id: 'overtime', group: 'Course', name: 'Pressures over time', kind: 'trace', pane: null },
-  { id: 'trend', group: 'Course', name: 'Trend since you started', kind: 'trace', pane: 'scope' },
+  { id: 'overtime', group: 'Course', name: 'Pressures over time', kind: 'trace', pane: null, twin: { shares: ['tests/slide/BeatCard.tsx'] } },
+  { id: 'trend', group: 'Course', name: 'Trend since you started', kind: 'trace', pane: 'scope',
+    twin: { shares: [], differs: "No slide twin: Tests' own Over time pane (OverTimePane), not a slide's trace card" },
+  },
   // (the approved arrow table between the moment Compare pinned and now: rec 32)
-  { id: 'thennow', group: 'Course', name: 'Then and now', kind: 'thennow', pane: null },
-  { id: 'vitals', group: 'Course', name: 'Bedside monitor', kind: 'vitals', pane: null },
-  { id: 'fluid', group: 'Course', name: 'Lymph and ascites', kind: 'fluid', pane: null },
+  { id: 'thennow', group: 'Course', name: 'Then and now', kind: 'thennow', pane: null,
+    twin: { shares: [], differs: "No slide twin: no slide's data card draws ThenNowCard (the test found it; the kind 'thennow' names none)" },
+  },
+  { id: 'vitals', group: 'Course', name: 'Bedside monitor', kind: 'vitals', pane: null, twin: { shares: ['charts/vitals/VitalsCard.tsx'] } },
+  { id: 'fluid', group: 'Course', name: 'Lymph and ascites', kind: 'fluid', pane: null, twin: { shares: ['charts/fluid/FluidCard.tsx'] } },
   // (a Tests pane with no slide card: not in the gallery, owner 1 Dec 2:34 PM, "the readouts is a test card NOT a widget instrument card")
-  { id: 'readouts', group: null, name: 'Readouts', kind: null, pane: 'readouts' },
-] as const satisfies readonly { id: string; group: Group | null; name: string; kind: string | null; pane: PaneId | null }[];
+  { id: 'readouts', group: null, name: 'Readouts', kind: null, pane: 'readouts', twin: { shares: [], differs: "A Tests pane with no slide card" } },
+] as const satisfies readonly { id: string; group: Group | null; name: string; kind: string | null; pane: PaneId | null; twin: Twin }[];
 
 type Row = (typeof REGISTRY)[number];
 export type EntryId = Row['id'];
