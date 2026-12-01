@@ -279,3 +279,13 @@ test('on the thumb dock the sheet rests above the dock and its view switch, as e
   // the rows scroll inside it when the room is short (a menu, not a card)
   assert.match(css, /\.fcm \{[^}]*overflow-y: auto/);
 });
+
+test('a phone has no menu: the long press opens the card as before; Mac and iPad keep the menu', () => {
+  const stage = src('src/scene/Stage.tsx');
+  const ctx = stage.slice(stage.indexOf('context: (x, y, touch) => {'));
+  const phone = ctx.indexOf('phoneDevice(useUi.getState().device)'), menu = ctx.indexOf('openContextMenu(');
+  assert.ok(phone > 0 && phone < menu, 'the phone branch comes before any menu');
+  assert.match(ctx.slice(phone, menu), /tapSelect\(hit, \{[^}]*\}, false\)/, 'it opens the card');
+  const dev = src('src/ui/layout/device.ts');
+  assert.match(dev, /isPhone = \(c: DeviceClass\) => c === 'phone-portrait' \|\| c === 'phone-landscape'/, 'a tablet is not a phone');
+});

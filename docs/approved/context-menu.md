@@ -9,6 +9,9 @@ Approved 1 Dec 2026, 11:54 AM, by Mohammad: "1A, 2. yes, 4 nah". Spec: `/mnt/pro
 - 3 and 5: he did not follow them; the thread decided: leave out Name on the figure and Focus (nobody asked), and a long press that lifts without moving opens the same list as a sheet at the foot.
 - Copy figure and Save figure do not belong in Layers (his ask, 1 Dec): they live in the menu's Figure group, in every lens, view and device size.
 
+## Phone: no menu (1 Dec 2026, 1:24 PM, "Skip menu on phone")
+His iPhone screenshot showed the foot sheet sitting over the view switcher, and he chose to skip the menu on a phone. On a phone (`phone-portrait`, `phone-landscape`) a long press that lifts, or a tap, opens the card of what is under the finger straight away, as before the menu existed; no menu shows. Mac and iPad keep the menu (the touch sheet below, and the float menu on an iPad on its side). The iPad in portrait uses the same thumb dock as a phone; the sheet there rests above the dock and its view switch (59a29293), so it cannot cover the switcher. Open: Copy figure and Save figure left Layers, so a phone has no home for them until he says where (RECS Q6).
+
 ## Traits (the target)
 - Ruled list on the app's glass (`glass.css`, `.cm`), 236 px wide, 10 px corners, the card's soft lift as the only shadow. Display face 17 px for the name, 12 px readings under it (value in ink, unit in grey): `16 mmHg · 1.0 L/min · 12 mm`.
 - Rows 36 px (mouse) on hairlines, 14 px; small uppercase headings 12 px. Words only: no icons, pills, dots, chips, badges or underlines. The hot row (first row at the start, then the pointer or the arrow keys) is the accent wash (`--accent-soft`).
