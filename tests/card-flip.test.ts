@@ -30,7 +30,8 @@ test('the back never sizes the card: it is laid over the picture\'s place and th
   // no part of a picture may set visibility: visible in the widget sheets: it would stand through the back (the TIPS card's chart did, 1 Dec)
   for (const f of ['src/ui/widgets/widgets.css', 'src/ui/widgets/controls.css']) assert.doesNotMatch(read(f).replace(/\/\*[\s\S]*?\*\//g, ''), /visibility:\s*visible/, f);
   const ui = read('src/ui/widgets/WidgetsUi.tsx');
-  assert.match(ui, /<SlidePicture id=\{id\} square=\{square\} \/>\n\s*\{fl\.face === 'back'/, 'the picture is always rendered; the back is added over it');
+  // (a gallery card far from the view draws neither yet, Fable rec 47; once near, the picture is always rendered and the back is added over it)
+  assert.match(ui, /\{near \? <SlidePicture id=\{id\} square=\{square\} \/> : null\}\n\s*\{near && fl\.face === 'back'/, 'the picture is always rendered; the back is added over it');
   assert.match(ui, /fl\.can \? <FlipButton/, 'the button is only on a card with a back');
 });
 

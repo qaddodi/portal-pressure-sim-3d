@@ -27,9 +27,11 @@ test('the column runs its glide after every render and in the delivery of a card
 
 test('a drag opens a slot its height, lands by a glide, glides home when let go elsewhere; the swap target dims; the lift is the glass shadow', () => {
   assert.match(UI, /className="wg-slot" style=\{\{ height: drag\.h \}\}/);
-  assert.match(UI, /transition: drag\.to \? `transform \$\{D_SMALL\}ms \$\{EASE_MOVE\}` : undefined/);
-  assert.match(UI, /clock\.after\(\(\) => \{ if \(at != null && r\) pin\(id, at, fits\); setDrag\(null\); \}, D_SMALL, 'widget-drop'\);/);
-  assert.match(CSS, /\.wg-col \.wg-card\.swap \{ opacity: \.45; \}/);
+  // (the dragged card is a still moved by its transform, Fable rec 48; it lands by the same glide)
+  assert.match(UI, /if \(s\) s\.style\.transition = `transform \$\{D_SMALL\}ms \$\{EASE_MOVE\}`;\n\s*put\(to\.x, to\.y\);/);
+  assert.match(UI, /timer = clock\.after\(\(\) => \{ if \(at != null && r\) pin\(id, at, fits\); end\(\); \}, D_SMALL, 'widget-drop'\);/);
+  // (a filter: the rise-in's fill holds opacity at 1, so an opacity dim never showed; rec 48)
+  assert.match(CSS, /\.wg-col \.wg-card\.swap, \.wg-list \.wg-card\.src \{ filter: opacity\(\.45\); \}/);
   assert.doesNotMatch(CSS, /0 0 0 2px var\(--accent\)/, 'no ring');
   assert.match(CSS, /\.wg-card\.dragging \{[^}]*box-shadow: var\(--glass-shadow\);/);
 });
@@ -40,7 +42,7 @@ test('the gallery never cuts: a group change fades the list out and in, a card h
   holdHeight('profile|1440x900', 320); holdHeight('profile|1440x900', 300);
   assert.equal(heldHeight('profile|1440x900'), 320, 'a held height only rises');
   assert.match(UI, /const h0 = heldHeight\(key\);\n\s*lock\.current = h0 \? \{ key, h: h0 \} : null; setLockH\(h0\);/, 'a card that comes back stands at its height from the first frame');
-  assert.match(UI, /groupTabs\(group, pickGroupFaded\)/);
+  assert.match(UI, /groupTabs\(aim \?\? group, pickGroupFaded\)/);
   assert.match(UI, /<p className="wg-full" data-on=\{free < CARD_MIN_H \+ 12 \|\| undefined\}>/);
   assert.match(CSS, /\.wg-full \{[^}]*opacity: 0; transition: opacity var\(--d-small\)/);
   assert.match(CSS, /\.wg-act\.hid, \.wg-edit\.hid \{ opacity: 0; pointer-events: none; \}/);
