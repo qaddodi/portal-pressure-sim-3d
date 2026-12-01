@@ -4,6 +4,7 @@
 import { clock } from '../../../clock/frame.ts';
 import { BAKE_VERSION, engineKey, deckSig } from './key.ts';
 import type { Trace } from '../../talk/table-wave.ts';
+import type { BakedResults } from './results.ts';
 
 /** One state of a deck as a chart reads it (the engine's seqStep, without the snapshots). */
 export interface BakedState { fp: Record<string, number | null | undefined>; params?: unknown; trail?: unknown; start?: unknown; before?: unknown }
@@ -14,6 +15,8 @@ export interface BakedDeck {
   sig: string;
   /** results[i] of the deck's chain (calc.ts): slide i's state */
   states: (BakedState | null)[];
+  /** the whole of each slide's chain result, snapshots and all (results.ts): the talk opens on them with no wait on the second engine */
+  results?: BakedResults;
   /** curveKey(tool, `${deck}/${slide}`) → the curve's (or course's) worked out result */
   curves: Record<string, unknown>;
   /** the all-patients series, by slide id */

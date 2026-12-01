@@ -5,6 +5,8 @@ import { create } from 'zustand';
 import { chainOf, sequencer, type Fp, type Step, type StepResult } from './numbers.ts';
 import { enginePool } from '../../engine/pool.ts';
 import type { CopiedDeck } from './types.ts';
+import { bakedById } from '../../ui/charts/baked/store.ts';
+import { decodeResults } from '../../ui/charts/baked/results.ts';
 
 import { clock } from '../../clock/frame.ts';
 // (the second engine, its start, its crash and its stall rule: engine/pool.ts)
@@ -24,6 +26,12 @@ export function ensureStates(deck: CopiedDeck): Promise<void> {
   if (started.has(deck.id)) return queue;
   started.add(deck.id);
   const steps = chainOf(deck.slides);
+  // the talk's file from the build holds every slide's result the chain would make (baked/results.ts): the states are in at once, with no wait on the second engine
+  const baked = decodeResults(bakedById(deck.id)?.results, steps, deck.slides.length);
+  if (baked) {
+    useStates.setState((s) => ({ results: { ...s.results, [deck.id]: baked } }));
+    return queue;
+  }
   queue = queue.then(async () => {
     const c = calc;
     const reqId = nextReq++;
