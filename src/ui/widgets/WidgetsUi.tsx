@@ -4,7 +4,7 @@
 //   Phone and upright iPad: the Cards tab opens one card at the foot, the groups and "3 of 9" under it; swipe sideways or press the arrows to go card to card.
 // Nothing here publishes a box to the figure's room (surface/room.ts): the figure never pans or zooms for a widget card (place.ts).
 import { flushSync } from 'react-dom';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { useUi } from '../ui-store.ts';
 import { Tabs } from '../surface/Tabs.tsx';
 import { GrabBar } from '../surface/parts.tsx';
@@ -29,7 +29,8 @@ import { openCharts } from '../cards/card-want.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { LOCK_WAIT_MS, SWAP_MS, heldHeight, holdHeight, lockOf, mayShow, type Lock } from './card-lock.ts';
 import { noteGrew } from '../cards/box-lock.ts';
-import { LAND_MAX_MS, columnGlide, flyStill, pinAim, reducedNow, watchTree, whenDrawn } from './column-glide.ts';
+import { LAND_MAX_MS, cardMenu, columnGlide, flyStill, moveAim, pinAim, reducedNow, watchTree, whenDrawn } from './column-glide.ts';
+import { openContextMenu } from '../shell/context-menu/store.ts';
 import { CardBack, FlipButton, useFlip } from './Flip.tsx';
 import { PinnedReadings, ReadingsList, SectionWords } from './ReadingsUi.tsx';
 import { useReadings } from './readings-store.ts';
@@ -47,6 +48,10 @@ interface CardProps {
   /** the card waits out of sight beside the one on screen (the phone's slots): nothing in it takes focus, a reader skips it, its "1 of 7" is not announced (rec 54) */ waiting?: boolean;
   /** the card's box, for whoever measures it (the phone's sheet: does it fit, or scroll) */ boxRef?: (el: HTMLElement | null) => void;
   /** false: the card is far from the gallery's view, so its picture is not drawn yet; it stands unseen at the height it last showed at (Fable rec 47) */ near?: boolean;
+  /** a right-click on the card (rec 85): where, and the card's turn to its back (whether it has one, which face shows, the turn) */
+  onMenu?(x: number, y: number, flip: { can: boolean; face: 'front' | 'back'; flip(): void }): void;
+  /** a key on the card while it has the focus (a pinned card: Alt and the arrow keys move it, rec 85); it takes the focus when given */
+  onKey?(e: ReactKeyboardEvent<HTMLElement>): void;
 }
 function SlidePicture({ id, square }: { id: CardId; square: number }) {
   return (
@@ -56,7 +61,7 @@ function SlidePicture({ id, square }: { id: CardId; square: number }) {
   );
 }
 
-function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, count, boxRef, actHidden = false, waiting = false, near = true }: CardProps) {
+function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, count, boxRef, actHidden = false, waiting = false, near = true, onMenu, onKey }: CardProps) {
   // (the slide cards' padding and corner on this screen, and the type of a slide card this card's width, layout/slide-scale.ts cardVars: rec 42, a 440 px card carries a 440 px card's
   // type on every screen; its width is widgetCardW on every host, the phone's sheet aside, whose card is a slide card's width and type already)
   const w = useUi((s) => s.vp.w), h = useUi((s) => s.vp.h), cardW = useUi((s) => widgetCardW(s.vp));
@@ -119,7 +124,9 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
     <article
       ref={ref} className={`wg-card ${cls}`.trim()} data-card={id} data-wait={shown && near ? undefined : ''} data-near={near ? '' : undefined} data-in-use={using || undefined}
       style={{ ...cardVars(w, h, cardW), minHeight: CARD_MIN_H, height: lockH || undefined, ...style }} onPointerDown={onPointerDown} aria-label={nameOf(id)}
-      inert={waiting || undefined} aria-hidden={waiting || undefined}>
+      inert={waiting || undefined} aria-hidden={waiting || undefined}
+      onContextMenu={onMenu ? (e) => { e.preventDefault(); onMenu(e.clientX, e.clientY, fl); } : undefined}
+      tabIndex={onKey ? 0 : undefined} onKeyDown={onKey}>
       <CardFault id={id} resetKey={who}>
       {count != null ? (
         // the phone's card, one head line (rec 77, 1 Dec): its name on the left, "1 of 7", the flip and the action on the right;
@@ -332,7 +339,8 @@ function MacWidgets({ away }: { away: boolean }) {
   // Drag a gallery card into the column, or a pinned card up or down it (Fable rec 49: the same slot and glide) or out of it to remove it. The still under the pointer is moved by its
   // transform alone; a drag ends cleanly when its gallery shuts, a talk starts or the cards go (rec 48: before, its listeners and drop timer outlived the gallery).
   const startDrag = (id: CardId, from: Drag['from']) => (e: RPointerEvent<HTMLElement>) => {
-    if (e.button !== 0 || (e.target instanceof Element && e.target.closest(NO_DRAG))) return;
+    // (a Control-click is a Mac's right-click: the card's menu, never a drag; rec 85)
+    if (e.button !== 0 || e.ctrlKey || (e.target instanceof Element && e.target.closest(NO_DRAG))) return;
     dragEnd.current?.();
     const src = e.currentTarget, box = readBox(src), x0 = e.clientX, y0 = e.clientY, fits = from === 'pinned' || fitsIn(id);
     const skip = from === 'pinned' ? id : undefined, dx = x0 - box.left, dy = y0 - box.top;
@@ -402,6 +410,39 @@ function MacWidgets({ away }: { away: boolean }) {
     stop = flyStill(s, box, readBox(target), D_SURFACE, EASE_MOVE, () => { settle(); setLanded(id); pin(id, at, fits); landOn(id, s); });
     dragEnd.current = cut;
   };
+  // A card's own menu and keys (Opus card review, rec 85): a right-click on a card, in the gallery or the column, opens the app's menu (the approved look, shell/context-menu) with its
+  // rows: Card settings where it has a back, Pin or Remove, Move up and Move down where a pinned card can go. A pinned card with the focus moves with Alt and the arrow keys; the focus stays on it.
+  const standing = Math.min(stand, pinned.length);
+  const moveBy = (id: CardId, dir: -1 | 1): boolean => {
+    // (the store's pins as they are now: a menu row runs after the render that opened it)
+    const to = moveAim(useWidgets.getState().pinned.indexOf(id), dir, standing);
+    if (to == null) return false;
+    flushSync(() => pin(id, to, true));
+    // (the card's element is moved in the column, which takes its focus away: it is given back, where it now stands)
+    colRef.current?.querySelector<HTMLElement>(`:scope > .wg-card[data-card="${id}"]`)?.focus({ preventScroll: true });
+    return true;
+  };
+  const menuOf = (id: CardId) => (x: number, y: number, f: { can: boolean; face: 'front' | 'back'; flip(): void }) => {
+    setWorked(id);
+    const index = pinned.indexOf(id);
+    openContextMenu(x, y, false, {
+      sel: null, open: () => undefined,
+      own: {
+        name: nameOf(id), groups: cardMenu({ back: f.can, face: f.face, index, standing }),
+        run: (row) => {
+          if (row === 'card-back') f.flip();
+          else if (row === 'card-pin') flyPin(id);
+          else if (row === 'card-remove') unpin(id);
+          else if (row === 'card-up' || row === 'card-down') moveBy(id, row === 'card-up' ? -1 : 1);
+        },
+      },
+    });
+  };
+  const keyOf = (id: CardId) => (e: ReactKeyboardEvent<HTMLElement>) => {
+    if (!e.altKey || e.metaKey || e.ctrlKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.target !== e.currentTarget) return;
+    e.preventDefault();
+    moveBy(id, e.key === 'ArrowUp' ? -1 : 1);
+  };
   // (a gallery card's drag ends when the gallery shuts; any drag ends when a talk or the timeline chart takes the column, or the cards go)
   const dragFrom = drag?.from;
   useEffect(() => { if (dragFrom === 'gallery' && !open) dragEnd.current?.(); }, [open, dragFrom]);
@@ -434,6 +475,8 @@ function MacWidgets({ away }: { away: boolean }) {
           const c = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-card]') : null;
           if (c) setWorked(c.dataset.card as CardId);
         }}
+        // (a pinned card given the keyboard's focus is the card in use too, its name told by weight: rec 12; the focus has no ring of its own, cards carry no outline)
+        onFocusCapture={(e) => { const c = e.target instanceof HTMLElement && e.target.matches('.wg-card[data-card]') ? e.target : null; if (c) setWorked(c.dataset.card as CardId); }}
         style={{ left: col.x - LIFT_X, top: col.y - LIFT_TOP, width: col.w + 2 * LIFT_X, maxHeight: col.h + LIFT_TOP }} aria-label="Pinned cards">
         {/* the pinned readings, three to the cards' width, over the pinned cards (ReadingsUi.tsx) */}
         <PinnedReadings open={open} />
@@ -447,7 +490,7 @@ function MacWidgets({ away }: { away: boolean }) {
           const slot = !!drag && drag.fits && drag.at != null && !lifted && drag.at === at ? <div key="slot" className="wg-slot" style={{ height: drag.h }} aria-hidden="true" /> : null;
           const cls = `${leaving ? 'leaving' : ''}${swap ? ' swap' : ''}${lifted ? ' lifted' : ''}${off ? ' off' : ''}${landed === id ? ' landed' : ''}`;
           return [slot, <WidgetCard key={id} id={id} square={square} cls={cls} act="Remove" actHidden={!open || leaving} onAct={() => unpin(id)}
-            onPointerDown={leaving ? undefined : startDrag(id, 'pinned')} />];
+            onPointerDown={leaving ? undefined : startDrag(id, 'pinned')} onMenu={leaving || off ? undefined : menuOf(id)} onKey={leaving || off ? undefined : keyOf(id)} />];
         })}
         {drag && drag.fits && drag.at != null && drag.at >= rest.length ? <div key="slot" className="wg-slot" style={{ height: drag.h }} aria-hidden="true" /> : null}
         {pinned.length || nReadings ? (
@@ -475,7 +518,7 @@ function MacWidgets({ away }: { away: boolean }) {
               }}>
                 {cardsOf(group).map((id) => (
                   <WidgetCard key={id} id={id} square={square} act={pinned.includes(id) ? 'Remove' : 'Pin'} onAct={() => (pinned.includes(id) ? unpin(id) : flyPin(id))}
-                    onPointerDown={pinned.includes(id) ? undefined : startDrag(id, 'gallery')} near={near.has(id)}
+                    onPointerDown={pinned.includes(id) ? undefined : startDrag(id, 'gallery')} near={near.has(id)} onMenu={menuOf(id)}
                     cls={`in-gallery${drag?.from === 'gallery' && drag.id === id ? ' src' : ''}`} />
                 ))}
               </div>

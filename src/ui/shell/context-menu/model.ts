@@ -6,7 +6,9 @@ import type { ViewId } from '../views.ts';
 /** What the pointer was on: a vessel, an organ, a part of the lobule, or nothing. */
 export type CmKind = 'edge' | 'organ' | 'lobule' | 'empty';
 export type CmRowId = 'open' | 'narrow' | 'clot' | 'cirrhosis' | 'fibrosis' | 'shunt' | 'stent' | 'band' | 'balloon-gas' | 'balloon' | 'occlude' | 'remove'
-  | 'doppler' | 'hvpg' | 'fibroscan' | 'spleen-stiff' | 'endoscope' | 'ir' | 'lobule' | 'sinusoid' | 'up' | 'reset' | 'layers' | `link:${number}`;
+  | 'doppler' | 'hvpg' | 'fibroscan' | 'spleen-stiff' | 'endoscope' | 'ir' | 'lobule' | 'sinusoid' | 'up' | 'reset' | 'layers' | `link:${number}`
+  /** a widget card's own rows (rec 85, widgets/column-glide.ts cardMenu) */
+  | 'card-back' | 'card-pin' | 'card-remove' | 'card-up' | 'card-down';
 export interface CmRow {
   id: CmRowId; label: string;
   /** a small word at the right (Open card: "click"; a switch that is on: "on") */ hint?: string;
@@ -22,6 +24,8 @@ export const CM_WORDS = {
   // (the row opens the one Show menu, owner 1 Dec "5a": its head is Figure; the words say what the Show menu holds in this view)
   layers: 'Zones, Lymph, Bile, Stain', blood: 'Collateral routes',
   measure: 'Measure', disease: 'Disease', treat: 'Treat', go: 'Go', layersHead: 'Figure', figureView: 'Figure view',
+  // a widget card's own rows (rec 85): its back, Pin or Remove, and its place in the pinned column (Alt and the arrow keys do the same on a focused pinned card)
+  cardBack: 'Card settings', cardFront: 'Back to the card', cardPin: 'Pin', cardRemove: 'Remove', cardUp: 'Move up', cardDown: 'Move down', upKeys: '⌥↑', downKeys: '⌥↓',
   goTo: (place: string) => `Go to ${place.charAt(0).toLowerCase()}${place.slice(1)}`,
   views: { anatomic: 'Anatomy', circuit: 'Circuit', lobule: 'Lobule', sinusoid: 'Sinusoid' } as Record<string, string>,
 } as const;
