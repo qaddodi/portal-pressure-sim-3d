@@ -1,7 +1,8 @@
 // Each widget card's picture: the chart family's own Card (the one a slide's data card mounts, ui/talk/ToolCardBody.tsx), fed the patient on screen instead of a slide's state.
 // The list, names and groups are catalogue-list.ts's.
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { latest, patient } from '../../engine/index.ts';
+import { latest, patient, useEngine } from '../../engine/index.ts';
+import { decompensatedOf } from '../charts/stiff/decompensated.ts';
 import { CardFault, RestCtx, RestGate, restOf, useEngineAwake } from '../cards/CardBoundary.tsx';
 import { useCardsAway } from './WidgetsLayer.tsx';
 import { checkTunes } from './kept-check.ts';
@@ -11,6 +12,7 @@ import { FlowsCard } from '../charts/flows/FlowsCard.tsx';
 import { flowsInputOf } from '../charts/flows/parts.ts';
 import { LobuleCard } from '../charts/lobule/LobuleCard.tsx';
 import { StiffCard } from '../charts/stiff/StiffCard.tsx';
+import { ctxOfFp } from '../charts/stiff/context.ts';
 import { AbdomenPane } from '../tests/abdomen/AbdomenPane.tsx';
 import { LumenCard } from '../charts/lumen/LumenCard.tsx';
 import { PathCard } from '../charts/path/PathCard.tsx';
@@ -86,6 +88,15 @@ function AscitesPath({ fp }: { fp: Fp }) {
   return <PathCard of="ascites" patient={p} fp={fp} />;
 }
 
+/** The first visit path in the gallery: a patient who has already decompensated (the preset's own fact, or the model's ascites at grade 2 or more) is not a first visit with cACLD (rec 72). */
+function FirstVisitPath({ fp }: { fp: Fp }) {
+  const presetId = useEngine((s) => s.presetId);
+  const grade = (latest.frame?.metrics as { ascites?: { grade?: number } } | undefined)?.ascites?.grade ?? 0;
+  const decomp = decompensatedOf(presetId, grade);
+  const p = useMemo(() => ({ lsm: num(fp.lsm), plt: num(fp.plt), bmi: false, ant: false, decomp }), [fp.lsm, fp.plt, decomp]);
+  return <PathCard of="first-visit" patient={p} fp={fp} />;
+}
+
 /** The two carvedilol paths in the gallery: they read who the patient is first (the model on carvedilol or not), then the live numbers (Fable rec 66). */
 const CARV_ON = { model: true, carv: true }, CARV_OFF = { model: true, carv: false };
 function CarvPath({ of, fp }: { of: string; fp: Fp }) {
@@ -156,10 +167,10 @@ export function Picture({ id, square }: { id: CardId; square: number }): ReactNo
     // (the patient as the ring on the Baveno VIII stiffness and platelets plane, as the stiffness talk's data card draws it)
     case 'plane': return <PlaneCard plane="csph" ring={f} />;
     case 'scores': return <ScoresPicture f={f} />;
-    case 'stiffness': return <StiffCard lsm={num(f.lsm)} plt={num(f.plt)} note />;
-    case 'spleen': return <StiffCard lsm={num(f.ssm)} organ="spleen" note />;
+    case 'stiffness': return <StiffCard lsm={num(f.lsm)} plt={num(f.plt)} ctx={ctxOfFp(f)} note />;
+    case 'spleen': return <StiffCard lsm={num(f.ssm)} organ="spleen" ctx={ctxOfFp(f)} note />;
     case 'lumen': return <LumenCardPicture />;
-    case 'path': return <PathCard of="first-visit" patient={{ lsm: num(f.lsm), plt: num(f.plt), bmi: false, ant: false }} fp={f} />;
+    case 'path': return <FirstVisitPath fp={f} />;
     // (the two carvedilol paths read the live patient themselves: stiffness for stopping it, blood pressure for holding it; path-algos patientFor)
     case 'stopcarv': return <CarvPath of="stopcarv" fp={f} />;
     case 'holdcarv': return <CarvPath of="holdcarv" fp={f} />;

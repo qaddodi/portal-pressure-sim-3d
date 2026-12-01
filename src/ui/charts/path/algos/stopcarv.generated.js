@@ -28,13 +28,16 @@ export default {
   lit(p) {
     const L = new Set(['root']);
     if (p?.state === 'off') { L.add('off'); return L; }
+    // (stiffness is the only test here when no HVPG was measured off carvedilol; in a congested or a vascular liver it says nothing of CSPH, charts/stiff/context.ts, rec 71)
+    if (p?.ctx && p.hv === 'none') { L.add('ctx'); return L; }
     if (resolved(p || {})) { L.add('res'); L.add('stop'); } else { L.add('open'); L.add('keep'); }
     return L;
   },
-  outcomes: ['stop', 'keep', 'off'],
-  outcomeOf: (L) => (L.has('off') ? 'off' : L.has('stop') ? 'stop' : L.has('keep') ? 'keep' : null),
+  outcomes: ['stop', 'keep', 'off', 'ctx'],
+  outcomeOf: (L) => (L.has('off') ? 'off' : L.has('ctx') ? 'ctx' : L.has('stop') ? 'stop' : L.has('keep') ? 'keep' : null),
   reading(key, p) {
     if (key === 'off') return { head: 'Not on carvedilol', tone: 'n', stmt: '7.18', why: 'The model is not on carvedilol.', next: 'This path starts when a patient on it recompensates.' };
+    if (key === 'ctx') return { head: p.ctxHead || 'CSPH rules do not apply', tone: 'warn', stmt: '7.19', why: p.ctx === 'vascular' ? `LSM ${p.lsm} kPa: no sinusoidal fibrosis here, so stiffness does not show that CSPH resolved.` : `LSM ${p.lsm} kPa reflects congestion, not fibrosis.`, next: 'Stiffness cannot show that CSPH resolved here: keep carvedilol, or measure HVPG off it.' };
     if (key === 'stop') return { head: 'Carvedilol may be stopped', tone: 'ok', stmt: '7.18', why: p.hv === 'low' ? 'HVPG is <10 mmHg off carvedilol, which confirms that CSPH has resolved.' : p.lsm < 10 ? `LSM ${p.lsm} kPa is <10, which may rule CSPH out.` : `LSM ${p.lsm} kPa is <15 and SSM ${p.ssm} kPa is <25, which may rule CSPH out.`, next: 'Persistent varices or collaterals do not mean CSPH persists.' };
     return { head: 'Keep carvedilol', tone: 'warn', stmt: '7.19', why: p.hv === 'high' ? 'HVPG is ≥10 mmHg off carvedilol, so CSPH persists.' : p.lsm > 25 ? `LSM ${p.lsm} kPa is >25, which may rule CSPH in.` : 'No test has shown that CSPH resolved.', next: 'Measure HVPG off carvedilol if the decision depends on it, or repeat LSM and SSM later.' };
   },

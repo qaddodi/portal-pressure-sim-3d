@@ -13,6 +13,7 @@ import { fullIsoNames } from './iso-names.ts';
 import { leadTogether } from './close-leads.ts';
 import { TILE } from '../tiles.generated.ts';
 import { fmt } from '../fmt.ts';
+import { ctxLine, ctxOfFp, ctxShort } from '../stiff/context.ts';
 import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
 
 export type Box = [number, number, number, number];
@@ -64,7 +65,7 @@ export const unitOf = (k: string) => TILE[k]?.u || '';
 export const plotted = <T extends Fp | null | undefined>(f: T): T => (f && hvpgNotMeasurable(f) ? ({ ...f, hvpg: null } as T) : f);
 const word = (a: Axis) => (a.short || a.name || a.key).split(',')[0]!;
 /** The case's reading under the card's plot: its two values and the zone they fall in (2D planeReading). */
-export function planeReading(pl: PlaneDef, fp: Fp | null | undefined): string {
+export function planeReading(pl: PlaneDef, fp: Fp | null | undefined, ctx: string | null = null): string {
   // (a case whose HVPG cannot be measured has no point on a plane that plots it: its other reading is still told, the HVPG says why it is not drawn)
   if (fp && hvpgNotMeasurable(fp) && (pl.x.key === 'hvpg' || pl.y.key === 'hvpg')) {
     const one = (a: Axis) => (a.key === 'hvpg' ? NOT_MEASURABLE : `${valOf(a.key, fp[a.key])}${unitOf(a.key) ? ` ${unitOf(a.key)}` : ''}`);
@@ -73,21 +74,26 @@ export function planeReading(pl: PlaneDef, fp: Fp | null | undefined): string {
   if (!fp || !Number.isFinite(fp[pl.x.key]) || !Number.isFinite(fp[pl.y.key])) return '';
   // (The zone of the numbers printed beside it, as the tiles print them: "25.0 kPa" never reads "Indeterminate".)
   const f = shownReading(pl, fp), z = zoneOf(pl, f), u = (k: string) => (unitOf(k) ? ` ${unitOf(k)}` : '');
-  return `${word(pl.x)} ${valOf(pl.x.key, f[pl.x.key])}${u(pl.x.key)} · ${word(pl.y)} ${valOf(pl.y.key, f[pl.y.key])}${u(pl.y.key)}${pl.zoneNote ? ` · ${pl.zoneNote}` : z ? ` · ${z.t}` : ''}`;
+  const tail = ctx ? ` · ${ctxShort(ctx)}` : pl.zoneNote ? ` · ${pl.zoneNote}` : z ? ` · ${z.t}` : '';
+  return `${word(pl.x)} ${valOf(pl.x.key, f[pl.x.key])}${u(pl.x.key)} · ${word(pl.y)} ${valOf(pl.y.key, f[pl.y.key])}${u(pl.y.key)}${tail}`;
 }
+/** The stiffness and platelets plane (any plane whose axes are the liver stiffness and the platelets): the one that is read against Baveno VIII's rules, so the one where their context matters. */
+export const isStiffPlane = (pl: PlaneDef | null | undefined): boolean => !!pl && pl.x.key === 'lsm' && pl.y.key === 'plt';
+/** The context of a case on this plane (a slide that already says in its own words that the criteria do not apply, zoneNote, keeps them): 'congested' or 'vascular' where the rules do not apply to it (charts/stiff/context.ts), else null. A plane of other readings has none. */
+export const planeCtx = (pl: PlaneDef | null | undefined, fp: Fp | null | undefined): string | null => (isStiffPlane(pl) && !pl!.zoneNote ? ctxOfFp(fp) : null);
 /** A tool's plane: its plane field, its own x, y and zones, or the CSPH plane (2D toolPlane). */
 export const toolPlane = (t: { plane?: PlaneSpec; x?: Axis | string; y?: Axis | string; zones?: Zone[] | string; base?: string } | null | undefined): PlaneDef | null =>
   planeOf(t?.plane ?? (t?.x || t?.y || t?.zones ? ({ x: t.x, y: t.y, zones: t.zones, base: t.base } as PlaneSpec) : 'csph'));
 /** The words of a plane's heading: "Stiffness and platelets" (2D planeTitle). */
 export const planeTitle = (p: PlaneDef | null) => (p ? `${word(p.x)} and ${lcFirst(word(p.y))}` : 'Two readings');
 /** The chart in a sentence (2D aria-label). */
-export function planeWords(pl: PlaneDef, pts0: readonly { f: Fp; name: string }[], ring0: Fp | null | undefined): string {
+export function planeWords(pl: PlaneDef, pts0: readonly { f: Fp; name: string }[], ring0: Fp | null | undefined, ctx: string | null = null): string {
   const pts = pts0.map((p) => ({ ...p, f: plotted(p.f) })), ring = plotted(ring0);
   const left = pts0.filter((p) => hvpgNotMeasurable(p.f) && (pl.x.key === 'hvpg' || pl.y.key === 'hvpg')).map((p) => p.name);
   const rg = ring ? shownReading(pl, ring) : null;
   return `${pl.y.name} against ${pl.x.name}` + (pts.length ? ': ' + pts.filter((p) => Number.isFinite(p.f?.[pl.x.key]) && Number.isFinite(p.f?.[pl.y.key])).map((p) => { const f = shownReading(pl, p.f); return `${p.name}, ${valOf(pl.x.key, f[pl.x.key])} and ${valOf(pl.y.key, f[pl.y.key])}, ${zoneOf(pl, f)?.t || ''}`; }).join('; ') : '')
     + (rg && Number.isFinite(rg[pl.x.key]) && Number.isFinite(rg[pl.y.key])
-      ? `; this case ${valOf(pl.x.key, rg[pl.x.key])} ${unitOf(pl.x.key)} and ${valOf(pl.y.key, rg[pl.y.key])} ${unitOf(pl.y.key)}, ${zoneOf(pl, rg)?.t || ''}` : '')
+      ? `; this case ${valOf(pl.x.key, rg[pl.x.key])} ${unitOf(pl.x.key)} and ${valOf(pl.y.key, rg[pl.y.key])} ${unitOf(pl.y.key)}, ${ctx ? ctxLine(ctx) : zoneOf(pl, rg)?.t || ''}` : '')
     + (left.length ? `; ${left.join(', ')}: HVPG ${NOT_MEASURABLE.toLowerCase()}, so not plotted` : '');
 }
 

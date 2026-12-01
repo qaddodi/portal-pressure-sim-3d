@@ -25,6 +25,8 @@ export interface PlaneIn {
   stops?: readonly Stop[];
   /** the way the dot went since the slide came up (kept by the card between its frames: this frame moves it on to the dot where it stands now, stepWalk) */
   walk?: WalkState;
+  /** where Baveno VIII's rules do not apply to the case ('congested' or 'vascular': charts/stiff/context.ts): the dot stays, dimmed, and the reading says so instead of naming a zone */
+  ctx?: string | null;
   /** the room the card leaves the chart, px (2D --pz-room): the guideline card's graph is never taller than it less the key and the reading */
   room?: number;
   /** the plot's height, px; the default is the 2D one at this width */
@@ -126,7 +128,7 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
     for (const cw of L.cardWords) lines(cw.x, cw.y, cw.lines, lk(L.guide ? 'plane.gzt' : 'plane.zt', { tone: cw.z.tone || 'none', cw: true, onl: !!cw.onLine }), cw.fs ?? fs, 'middle');
     if (dot) {
       shapes.push({ k: 'circle', cx: dot.x, cy: dot.y, r: dot.r + dot.g, fill: lk('plane.halo').fill });
-      shapes.push({ k: 'circle', cx: dot.x, cy: dot.y, r: dot.r, fill: lk('plane.dot').fill });
+      shapes.push({ k: 'circle', cx: dot.x, cy: dot.y, r: dot.r, fill: fade(lk('plane.dot').fill, spec.ctx ? 0.4 : undefined) });
     }
   }
 
@@ -195,7 +197,7 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
       say(x0 + 22 + 0.5 * fs + lw, y + rh / 2 + 0.35 * fs, rest, { fill: text2, weight: 500 } as Look);
       y += rh;
     }
-    const reading = spec.ring ? planeReading(pl, spec.ring) : '';
+    const reading = spec.ring ? planeReading(pl, spec.ring, spec.ctx) : '';
     if (reading) {
       y += 4;
       const rl = wrapWords(reading, W, fs, 400, measure, 3);
@@ -207,7 +209,7 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
   else if (pl.key !== false) { fullKey(); source(); }
   else { fullKey(); source(); }
   const pts = (spec.points ?? []).map((p) => ({ f: p.f, name: p.name }));
-  const label = planeWords(pl, pts, spec.ring);
+  const label = planeWords(pl, pts, spec.ring, spec.ctx);
   return { frame: { w: W, h: Math.ceil(y), shapes, label }, layout: L, plotH };
 }
 
