@@ -24,7 +24,7 @@ function CardsTab() {
       if (!open) useShell.getState().close();
       useWidgets.getState().toggle();
     }}>
-      <I n="chart" /><span className="nb-l">Cards</span>
+      <I n="grid" /><span className="nb-l">Cards</span>
     </button>
   );
 }

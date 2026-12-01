@@ -132,7 +132,7 @@ function CardsAct() {
   return (
     <button type="button" className="tb-act" id="btnCards" aria-pressed={open} aria-label="Cards: add a card beside the figure" title="Cards"
       onPointerEnter={warmWidgets} onFocus={warmWidgets} onClick={() => useWidgets.getState().toggle()}>
-      <I n="chart" /><span>Cards</span>
+      <I n="grid" /><span>Cards</span>
     </button>
   );
 }

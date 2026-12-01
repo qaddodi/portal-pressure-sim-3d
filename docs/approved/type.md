@@ -11,6 +11,8 @@
 - **Symbols are Inter's own:** `→ ← ≥ ≤ ≈ ≠ ▲ ▼ ✓ ⌘ ⌥ ⇧ ⁴ ₂ √ ∞` come from `inter-symbols.woff2` and `source-serif-4-symbols.woff2` (cut from Inter 4.1 and Source Serif 4.005), so they are never drawn in Arial. The first card waits for them (`src/boot/fonts.ts`).
 - **Floor 12 px** for any text. Fitted data cards shrink to 12 where that fits them; where even 12 leaves the card taller than its room (Recompensation 7 on an iPhone, 24 Nov) the half-size last resort of 2D's dataFloor applies, so no row is ever cut off. Other text never shrinks below it.
 
+- **Cards carry no serif (owner, 1 Dec 2026 5:52 PM):** "The font choice for these, where it says card readings and the card actual fonts, it's AI. You can't use AI fonts. Just use the unified font that we chose, like normal font." Every card surface (widget cards, the Mac gallery and pinned column, the phone's Cards sheet) and every slide data card, the cards' twin, sets in Inter only: global.css points `--display` and `--font-display` at the UI face on those roots, so a card's name is Inter 600 at `--t-name`. Slide titles, deck words cards and printed notes keep the serif. Rejected: Source Serif 4 on card titles and on the Cards / Readings words. Test: `tests/card-one-face.test.ts`.
+
 ## The sheet ladder (dock, sheets, menus, History, Histories, Settings, toasts, dialogs and the dense tool cards: Over time, Treat, stent). Tokens in `global.css` and `styles/tokens.css`.
 
 | Role | Face, weight | Token | Mac | iPad | iPhone, both ways |

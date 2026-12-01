@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { Tile, useTileFit } from '../cards/TilesCard.tsx';
+import { Tabs } from '../surface/Tabs.tsx';
 import { useUi } from '../ui-store.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { readBox } from '../layout-snap.ts';
@@ -17,13 +18,12 @@ import { readingTile } from './reading-tile.ts';
 import { flyStill, reducedNow } from './column-glide.ts';
 import { useReadings, type Section } from './readings-store.ts';
 
-/** The gallery head's two words, Cards and Readings: the chosen one darker (no fifth tab, no underline). */
+/** Cards or Readings, over the gallery and the phone's sheet: the app's one segmented control (surface/Tabs.tsx, as every panel's tabs), so it reads as a control (owner, 1 Dec 5:52 PM:
+ *  the two plain words "don't even look like a button"). Still never a fifth group tab and never underlined. */
 export function SectionWords({ value, onPick }: { value: Section; onPick(s: Section): void }) {
   return (
-    <div className="wg-sw" role="group" aria-label="Cards or readings">
-      <button type="button" aria-pressed={value === 'cards'} onClick={() => onPick('cards')}>Cards</button>
-      <button type="button" aria-pressed={value === 'readings'} onClick={() => onPick('readings')}>Readings</button>
-    </div>
+    <Tabs variant="text" className="wg-sec" label="Cards or readings" value={value} onPick={(id) => onPick(id as Section)}
+      items={[{ id: 'cards', label: 'Cards' }, { id: 'readings', label: 'Readings' }]} />
   );
 }
 
