@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import { blocksOf, handoutHTML } from '../src/ui/deck/handout.ts';
-import { viewsOf } from '../src/ui/deck/presenter-link.ts';
+import { viewsOf } from '../src/ui/deck/presenter-views.ts';
 import { SAY, sayOf } from '../src/decks/say/index.ts';
 import type { Deck } from '../src/decks/schema.ts';
 

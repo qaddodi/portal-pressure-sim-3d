@@ -7,7 +7,7 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useUi } from '../ui-store.ts';
 import { W } from './words.ts';
-import { viewsOf, jumpGroups } from './presenter-link.ts';
+import { viewsOf, jumpGroups } from './presenter-views.ts';
 import { Menu, useMenu, type MenuState } from '../surface/Menu.tsx';
 
 export function JumpList() {

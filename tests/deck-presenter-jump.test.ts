@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { jumpGroups, viewsOf } from '../src/ui/deck/presenter-link.ts';
+import { jumpGroups, viewsOf } from '../src/ui/deck/presenter-views.ts';
 import { builtinDeck } from '../src/decks/registry.ts';
 import { clickerKey } from '../src/ui/deck/clicker.ts';
 import { stopsOf } from '../src/ui/deck/presenter-machine.ts';

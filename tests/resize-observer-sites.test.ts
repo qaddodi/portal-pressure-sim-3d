@@ -13,6 +13,7 @@ const REVIEWED: Record<string, string> = {
   'src/ui/search/SearchSheet.tsx': 'queues a rest pass',
   'src/ui/shell/Credit.tsx': 'observes the obstacles; moves the credit (translate), which is not observed',
   'src/ui/shell/context-menu/ContextMenu.tsx': 'reads the floating menu\'s size to stand it at the pointer inside the room; it writes `translate`, which does not change the box it observes',
+  'src/ui/shell/Shell.tsx': 'observes the page\'s root box and only reads its size into the viewport store (viewport-watch.ts); nothing it writes changes the root\'s box',
   'src/ui/shell/Toast.tsx': 'reads the note\'s box into state',
   'src/ui/shell/use-bar-fit.ts': 'fits from a timer (`soon`)',
   'src/ui/cards/SlideControls.tsx': 'fits only when the host\'s width changed, and the fit writes inside it',

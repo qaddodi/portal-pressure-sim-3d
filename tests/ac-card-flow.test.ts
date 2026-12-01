@@ -27,8 +27,10 @@ test('the card\'s sliders are 2D\'s .range-wrap (a visible track and fill) and t
   const { readFileSync } = await import('node:fs');
   for (const f of ['src/ui/action/ActionCard.tsx', 'src/ui/action/stent/StentPanel.tsx']) {
     const src = readFileSync(f, 'utf8');
-    assert.ok(src.includes('className="range-wrap"') && !/ac-range/.test(src), `${f} uses range-wrap`);
+    assert.ok(src.includes('SliderRow') && !/ac-range/.test(src), `${f} draws its sliders with SliderRow`);
   }
+  // SliderRow (one row everywhere, 8c5e78d7) is what owns 2D's .range-wrap
+  assert.ok(readFileSync('src/ui/controls/SliderRow.tsx', 'utf8').includes('className="range-wrap"'), 'SliderRow uses range-wrap');
   const css = readFileSync('src/ui/action/action.css', 'utf8');
   assert.ok(!/\.ac-range/.test(css), 'no second slider look that 2D\'s input[type=range] rules override');
   assert.match(css, /\.ac-card \[data-key\]::after \{ display: none; \}/);
