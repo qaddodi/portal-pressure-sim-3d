@@ -53,7 +53,7 @@ test('the pinned column keeps room round its cards for their shadow: its scroll 
   // the glass shadow 0 10px 24px -8px reaches 16 px aside and 6 px above: the room holds it
   assert.ok(x >= 24 - 8 && top >= 24 - 8 - 10, `${x} x ${top}`);
   assert.match(ui, /left: col\.x - LIFT_X, top: col\.y - LIFT_TOP, width: col\.w \+ 2 \* LIFT_X/);
-  assert.match(css, new RegExp(`padding: ${top}px ${x}px 40px;`), 'the column\'s padding is the same room, so a card\'s left edge is col.x');
+  assert.match(css, new RegExp(`padding: ${top}px ${x}px 8px;`), 'the column\'s padding is the same room, so a card\'s left edge is col.x');
 });
 
 test('no card is shorter than a reading tile, on every host; Closest trial is never empty', () => {
@@ -239,16 +239,16 @@ test('on a Mac a card is the menus\' glass with no outline, tight padding and on
   const glass = readFileSync(`${ROOT}src/ui/glass.css`, 'utf8');
   const glassList = (glass.split('\n').find((l) => l.includes('.wg-col > .wg-card,')) ?? '').split(',').map((x) => x.trim());   // the list's members, not its exact words
   for (const m of ['.wg-col > .wg-card', '.wg-gallery', '.wg-foot', '.wg-card.dragging']) assert.ok(glassList.includes(m), `${m} is in the one glass list the menus are in`);
-  // the column's mask is a backdrop root: on all the time, the pinned cards' glass blurred nothing; it is on only while the cards are taller than the room
+  // the column's mask is a backdrop root: on, the pinned cards' glass blurred nothing; the column never scrolls now (rec 43), so it never wears one
   const col = /\.wg-col \{([^}]*)\}/.exec(WCSS)?.[1] ?? '';
   assert.doesNotMatch(col, /mask-image/);
-  assert.match(WCSS, /\.wg-col\[data-scrolls\] \{[^}]*mask-image/);
+  assert.doesNotMatch(WCSS, /\.wg-col\[[^\]]*\] \{[^}]*mask-image/);
+  assert.match(col, /overflow-y: hidden/);
   const ui = readFileSync(`${ROOT}src/ui/widgets/WidgetsUi.tsx`, 'utf8');
-  assert.match(ui, /data-scrolls=\{scrolls \|\| undefined\}/);
   assert.match(ui, /<div className="wg-head one"><h3 className="wg-name">\{nameOf\(id\)\}<\/h3>\{flip\}\{action\}<\/div>/, 'a Mac card\'s head is one line');
   const list = /\.wg-list \{([^}]*)\}/.exec(WCSS)?.[1] ?? '';
   const fade = (r: string) => Number(/calc\(100% - (\d+)px\)/.exec(r)?.[1] ?? NaN), foot = (r: string) => Number(/padding-bottom: (\d+)px|padding: \d+(?:px)? \d+px (\d+)px/.exec(r)?.slice(1).find(Boolean) ?? 0);
-  assert.ok(foot(col) >= 40 && /box-sizing: border-box/.test(col), `the column's foot ${foot(col)} px under its 40 px fade`);
+  assert.ok(/box-sizing: border-box/.test(col), 'the column\'s box');
   assert.ok(foot(list) >= fade(list), `the gallery's list ends ${foot(list)} px under its ${fade(list)} px fade, so its last card reads whole`);
 });
 

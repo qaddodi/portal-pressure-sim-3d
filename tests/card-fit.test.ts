@@ -109,3 +109,22 @@ test('a Readings tile\'s number is sized from its card\'s width: one size on eve
   assert.equal(title(390, 844), 28);
   assert.equal(title(430, 932), Math.round((28 + 40 * 0.03137) * 100) / 100);
 });
+
+test('every row of the pinned column spans it, the pinned readings\' row included (owner\'s Mac, 1 Dec 5:40 PM: three tiles squeezed into 220 px, labels broken, the HVPG number cut)', () => {
+  const css = readFileSync(`${ROOT}src/ui/widgets/widgets.css`, 'utf8');
+  const col = css.match(/\n\.wg-col \{([^}]*)\}/)?.[1] ?? '';
+  // the column lays its rows from the start (align-items: flex-start), so a row without a width of its own would shrink to its content
+  assert.match(col, /align-items: flex-start/);
+  assert.match(css, /\n\.wg-col > \* \{[^}]*width: 100%;/);
+  // the foot under the last row is the one place.ts counts with
+  assert.match(col, /padding: 8px 24px 8px;/);
+  assert.equal(COL_PAD, 16);
+});
+
+test('the room the column counts is the room on screen: a 2560 x 1440 Mac with two rows of readings, two chart cards and the Edit line has room for a third card up to its free height', () => {
+  // the column's height (columnRect 1258 + the 8 px lift room above) and the rows as the owner's screen drew them, at full width: readings 282, two cards 298, the Edit line 36
+  const max = 1258 + 8, rows = [282, 36], two = [298, 298];
+  const free = max - COL_PAD - rows.reduce((a, b) => a + b, 0) - two.reduce((a, b) => a + b, 0) - COL_GAP * 3 - COL_GAP;
+  assert.equal(pinsThatFit(rows, [...two, free], max), 3, `a third card ${free} px tall stands`);
+  assert.equal(pinsThatFit(rows, [...two, free + 1], max), 2, 'a pixel taller waits');
+});

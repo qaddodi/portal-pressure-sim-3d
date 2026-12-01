@@ -298,7 +298,9 @@ export function traceFrame(rec: Record_, view: TraceView, box: TraceBox, ease: E
   const traces = activeTraces(view);
   const centred = (s: string, y: number, key: string) => shapes.push({ k: 'text', x: w / 2, y, s, size: fs, weight: 500, color: faint, anchor: 'middle', baseline: 'middle', key });
   const narrow = w < 460, tiny = w < 300 && (h - 52) * 0.55 >= traces.length * 27;   // (tiny: a tablet's card with its tiles beside; each end's name goes under its value)
-  const L = 36, R = tiny ? 62 : narrow ? 94 : 104, B = 24, GAP = 16, EGAP = 16;
+  // GAP holds the HVPG lane's own name ("HVPG, mmHg", centred 10 px over its lane) clear of the pressure lane's bottom tick ("0", centred on that lane's foot): the name's centre is
+  // at least a line of text and 2 px below the tick's (owner's Mac, 1 Dec 5:40 PM: they overlapped; at 16 px they always did, whatever the size)
+  const L = 36, R = tiny ? 62 : narrow ? 94 : 104, B = 24, GAP = Math.max(16, Math.ceil(fs) + 12), EGAP = 16;
   const plotW = Math.max(40, w - L - R);
   let x0: number, x1: number, xNow: number;
   if (days) {

@@ -52,8 +52,9 @@ export function footPlace(vp: Viewport, thumb: boolean): { x: number; w: number;
  *  `.pz:not(.stack):not(.port) .pz-data.has-tool { width: clamp(320px, 27vw, 540px) }`). The card's width and frame are the slide card's (slide-scale.ts, on the card itself). */
 export const PIC_CLASSES = 'pz stack';
 
-/** The pinned column's gap between its rows, px, and its padding above and below them (widgets.css `.wg-col`: gap 12, padding 8 and 40; the 40 is the room under the last card). */
-export const COL_GAP = 12, COL_PAD = 8 + 40;
+/** The pinned column's gap between its rows, px, its foot under the last row and its padding above and below them (widgets.css `.wg-col`: gap 12, padding 8 and 8). The foot was 40 px,
+ *  kept for the fade a scrolling column wore; the column never scrolls now (rec 43), and its last row is the Edit line, which has no shadow to keep room for (1 Dec 5:40 PM). */
+export const COL_GAP = 12, COL_FOOT = 8, COL_PAD = 8 + COL_FOOT;
 /** How many pinned cards stand in the column (Fable card review 2, rec 43, his pick 1, 1 Dec 2026): the first ones, in their order, that fit the column's height `max` with the column's
  *  other rows (`rows`: the pinned readings, the Edit line) and the gaps. The rest wait off the column, still pinned, and the Edit line says how many: nothing scrolls, nothing is cut.
  *  Pure, so node judges it. `cards`: each pinned card's height as it stands, in order. */
