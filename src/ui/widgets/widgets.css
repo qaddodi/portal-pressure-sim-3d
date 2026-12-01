@@ -80,7 +80,10 @@
 .wg-foot.leaving { animation: wg-foot-out var(--d-surface) var(--ease-in) both; pointer-events: none; }
 @keyframes wg-foot-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @keyframes wg-foot-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(24px); } }
-.wg-stage { position: relative; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+/* the stage clips only sideways (the card sliding in and out); upright it never clips: a card taller than the room scrolls (.scrolls, WidgetsUi.tsx FootWidgets) */
+.wg-stage { position: relative; display: flex; flex-direction: column; overflow-x: clip; overflow-y: visible; }
+.wg-stage.scrolls { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
+.wg-stage.scrolls .wg-card { flex: none; }
 .wg-stage .wg-card { width: 100%; padding-top: 0; background: none; box-shadow: none; }
 .wg-stage .wg-card.from-right { animation: wg-from-right var(--d-surface) var(--ease-arrive) both; }
 .wg-stage .wg-card.from-left { animation: wg-from-left var(--d-surface) var(--ease-arrive) both; }

@@ -9,7 +9,7 @@ import { renderToString } from 'react-dom/server';
 import { createServer, type Plugin } from 'vite';
 import { CARD_IDS, GROUPS, SLIDE_KIND, cardsOf, groupOf, type CardId } from '../src/ui/widgets/catalogue-list.ts';
 import { MAX_PINNED, pinInto, placeInGroup, stepCard } from '../src/ui/widgets/store.ts';
-import { columnRect, footPlace, galleryRect, pinsHere, FOOT_MAX_W } from '../src/ui/widgets/place.ts';
+import { columnRect, footPlace, galleryRect, pinsHere, FOOT_MAX_W, FOOT_UNDER } from '../src/ui/widgets/place.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -102,6 +102,32 @@ test('the phone\'s card is the sheet (Q2): one glass round card and groups, a sw
   }
 });
 
+test('nothing on the phone\'s card is clipped: a card taller than the room over the dock scrolls in the sheet; the stage clips only sideways', () => {
+  const css = readFileSync(`${ROOT}src/ui/widgets/widgets.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const stage = /\.wg-stage \{([^}]*)\}/.exec(css)?.[1] ?? '';
+  assert.ok(!/overflow: hidden/.test(stage) && /overflow-x: clip/.test(stage) && /overflow-y: visible/.test(stage), `the stage never clips upright (${stage})`);
+  assert.match(css, /\.wg-stage\.scrolls \{[^}]*overflow-y: auto[^}]*touch-action: pan-y/, 'a card taller than the room scrolls, and the browser pans it');
+  for (const sel of ['.wg-card', '.wg-pic', '.wg-foot']) {
+    const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter((m) => m[1]!.split(',').some((x) => x.trim().endsWith(sel)) && /overflow: hidden|overflow-y: hidden/.test(m[2]!));
+    assert.deepEqual(rules.map((m) => m[1]!.trim()), [], `${sel} hides nothing`);
+  }
+  const ui = readFileSync(`${ROOT}src/ui/widgets/WidgetsUi.tsx`, 'utf8');
+  const foot = ui.slice(ui.indexOf('function FootWidgets'));
+  assert.match(foot, /const scrolls = fit\.h > p\.maxH;/, 'the measured card against the room');
+  assert.match(foot, /wg-stage\$\{scrolls \? ' scrolls' : ''\}/);
+  assert.match(foot, /boxRef: fit\.ref/, 'the card on screen is the one measured');
+  assert.match(foot, /!scrolls && dy > 60/, 'a scrolling card\'s vertical swipe is its scroll, not a close');
+  // and the room is a real room at every phone size and on an upright iPad, so a card scrolls only when it is truly taller than a short phone's room
+  for (const s of SIZES) {
+    if (pinsHere(deviceClass(s.w, s.h))) continue;
+    for (const thumb of [true, false]) {
+      const f = footPlace({ w: s.w, h: s.h, safe }, thumb);
+      assert.ok(f.maxH >= 300, `${s.name}: ${f.maxH} px for the card`);
+      assert.ok(f.bottom + f.maxH + FOOT_UNDER <= s.h, `${s.name}: the sheet stays on screen`);
+    }
+  }
+});
+
 test('the profile card in a widget is as tall as its chart: height 0 is the chart\'s own height, and its waiting box stands at it', () => {
   assert.match(readFileSync(`${ROOT}src/ui/widgets/catalogue.tsx`, 'utf8'), /<ProfileCard [^>]*height=\{0\}/);
   assert.match(readFileSync(`${ROOT}src/ui/charts/profile/ProfileCard.tsx`, 'utf8'), /own === 0 \? heightFor\(c\.w, f, spans\)/);
@@ -158,6 +184,9 @@ test('the Mac gallery and column and the phone\'s foot card render every card fo
             const at = placeInGroup(card as CardId);
             assert.ok(html.includes('sh-grabbar') && html.includes(`class="wg-count" aria-live="polite">${at.at} of ${at.of}<`), `${s.name}: the grab bar and the count in the head`);
             assert.ok(!html.includes('Previous card') && !html.includes('wg-pager'), `${s.name}: no arrows, it swipes`);
+            // every card, every phone size: it stands in the stage that scrolls rather than clips, bounded by the room over the dock
+            const room = footPlace({ w: s.w, h: s.h, safe }, thumb).maxH;
+            assert.ok(new RegExp(`class="wg-stage[^"]*" style="max-height:${room}px"`).test(html), `${s.name} ${card}: the stage at the room (${room})`);
           }
         } catch (e) { if (threw.length < 12) threw.push(`${s.name} ${card}: ${String(e).slice(0, 240)}`); }
       }
