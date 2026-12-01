@@ -674,10 +674,12 @@ export class Lobule3D {
     const dt = this.hepAt < 0 ? 0 : Math.max(0, now - this.hepAt);
     this.hepAt = now;
     const glide = h.setLook(look); h.setState(c.congU, c.septU, f.sinSwell); h.setCv(f.cvRadiusNow);
-    if (h.opacity >= 1) return glide;
+    // (the morph's maps for cirrhosis come a little a frame once the lobule is shown, so the page's first seconds stay free of them)
+    const morphing = !unseen && !h.stepMorph(1.5, () => clock.now());
+    if (h.opacity >= 1) return glide || morphing;
     h.opacity = unseen || force ? 1 : Math.min(1, h.opacity + dt / 450);
     if (h.opacity >= 1) { this.cells.group.visible = false; this.nuclei.group.visible = false; }
-    return glide || h.opacity < 1;
+    return glide || morphing || h.opacity < 1;
   }
 
   /** Every hepatocyte as 2D paints it (lobule-paint.js paintLobule): its colour by zone and tone, zone 3's cells dead in congestion, the plates thickening and losing order in cirrhosis. */
