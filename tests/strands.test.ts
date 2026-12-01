@@ -2,14 +2,14 @@
 // staging he asked for ("doesn't bridge between portal tracts early %"): no portal-portal bridge before F3.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STRAND_T_MAX, TRACT_BY_SEPTA_G, hexReach, septaG, tractRingG } from '../src/scene/lobule/strands.ts';
+import { CUFF_FULL, STRAND_T_MAX, TRACT_BY_SEPTA_G, hexReach, septaG, tractRingG, veinRingG } from '../src/scene/lobule/strands.ts';
 import { cirrhosisStages } from '../src/scene/lobule/model.ts';
 import { growGoal, septaGrowth } from '../src/scene/lobule/growth.ts';
 import { LOBULE_PLATE_FS } from '../src/scene/lobule/plate.ts';
 
 test('the plate shader reads the strands with the painter\'s own numbers', () => {
   assert.ok(LOBULE_PLATE_FS.includes(`/ ${STRAND_T_MAX.toFixed(2)}`), 'arrival times divided by STRAND_T_MAX');
-  assert.ok(LOBULE_PLATE_FS.includes('front(at.r, uSG)'), 'septa revealed by uSG, set from septaG');
+  assert.ok(LOBULE_PLATE_FS.includes('frontS(at.r, uSG)'), 'septa revealed by uSG, set from septaG');
   assert.equal(septaG(0), 0);
   assert.equal(septaG(1), 1);
 });
@@ -32,7 +32,7 @@ test('cirrhosis bridges from F3 (20 %) and is fully bridged at the compensated t
 });
 
 test('the portal tracts are ringed whenever there is fibrosis (owner, 1 Dec: "no longer goes around the portal triad")', () => {
-  assert.ok(LOBULE_PLATE_FS.includes('front(at.g, uTG)'), 'the tract rings are revealed by uTG (tractRingG), not the yielding tract channel alone');
+  assert.ok(LOBULE_PLATE_FS.includes('frontS(at.g, uTG)'), 'the tract rings are revealed by uTG (tractRingG), not the yielding tract channel alone');
   // the root cause: cirrhosis yields the tract channel (TRACT_YIELD), so rings riding it alone vanished at 100 %; uTG is never below the septa's own reach
   for (let c = 0.05; c <= 1.0001; c += 0.05) {
     const st = cirrhosisStages(c), [pS, pT] = growGoal({ septU: st.septU, fibPre: st.pre, fibPost: st.post }), sG = septaG(pS), tg = tractRingG(pT, sG);
@@ -41,6 +41,16 @@ test('the portal tracts are ringed whenever there is fibrosis (owner, 1 Dec: "no
     if (c >= 0.4) assert.ok(tg >= 0.99, `whole rings in cirrhosis at ${c.toFixed(2)} (tract channel alone: ${pT.toFixed(2)})`);
   }
   // portal fibrosis without septa (the tract channel alone) keeps its own growth
-  assert.equal(tractRingG(0.4, 0), 0.4);
+  assert.equal(tractRingG(0.4, 0), 0.4 / CUFF_FULL);
   assert.equal(tractRingG(0, 0), 0);
+});
+
+test('portal and central cuffs are pronounced (owner, 1 Dec: "schisto and SOS must be better pronounced")', () => {
+  // Schistosomiasis (tract stage 0.91) and SOS (vein stage 0.53) show their whole cuff, rings and spurs; cirrhosis rings its veins too
+  const sch = growGoal({ septU: 0, fibPre: 0.91, fibPost: 0 })[1], sos = growGoal({ septU: 0, fibPre: 0, fibPost: 0.53 })[2];
+  assert.ok(tractRingG(sch, 0) >= 0.95, `Schistosomiasis cuff ${tractRingG(sch, 0).toFixed(2)}`);
+  assert.ok(veinRingG(sos, 0) >= 0.85, `SOS cuff ${veinRingG(sos, 0).toFixed(2)}`);
+  const st = cirrhosisStages(1), g = growGoal({ septU: st.septU, fibPre: st.pre, fibPost: st.post });
+  assert.ok(veinRingG(g[2], septaG(g[0])) >= 0.7, 'cirrhosis rings its central vein');
+  assert.ok(LOBULE_PLATE_FS.includes('frontS(at.b, uVG)'), 'the vein rings are revealed by uVG');
 });
