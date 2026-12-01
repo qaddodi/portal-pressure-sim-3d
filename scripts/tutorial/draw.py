@@ -283,7 +283,7 @@ def panel_treat(S, x, y, w, n):
 def panel_gallery(S, x, y, w, h):
     S.add(rect(x, y, w, h, 20, PAPER, RULE, extra='fill-opacity=".97"'), text(x + 22, y + 42, 'Add a card', 22, 600, INK, fam='AppSerif'), text(x + w - 22, y + 42, 'Done', 15, 600, INK, 'end'))
     seg(S, x + 18, y + 64, w - 36, ['Pressure', 'Look inside', 'Decide', 'Course'], 0, 'groups')
-    for i, t in enumerate(['Pressure along the circuit', 'HVPG and PPG ladder', 'Where the blood goes']):
+    for i, t in enumerate(['Pressure along the circuit', 'Where the blood goes', 'Across the lobule']):
         cy = y + 128 + i * 170
         S.add(rect(x + 18, cy, w - 36, 150, 14, GROUND, RULE), text(x + 36, cy + 30, t, 16, 600, INK, fam='AppSerif'), text(x + w - 36, cy + 30, 'Pin', 14, 600, ACCENT, 'end'))
         if i == 1: S.box('pin', x + w - 70, cy + 12, 40, 26, 'left')
@@ -459,10 +459,10 @@ def mac(kind, d):
         return S.svg([(1, 'tile-hvpg')])
     if kind == 'cards':
         chrome(S, 'Clinically significant PH', 'Circuit'); circuit(S, 400, 300, .78, csph)
-        S.add(rect(18, 92, 340, 300, 20, PAPER, RULE), text(40, 134, 'HVPG and PPG ladder', 19, 600, fam='AppSerif'))
+        S.add(rect(18, 92, 340, 300, 20, PAPER, RULE), text(40, 134, 'Pressure along the circuit', 19, 600, fam='AppSerif'))
         for k, (lab, v) in enumerate([('HVPG', csph['hvpg']), ('PPG', csph['ppg'])]):
             S.add(text(40, 186 + k * 70, lab, 14, 600, INK3), rect(110, 172 + k * 70, 220 * v / 25, 18, 4, ramp(v + 6)), text(116 + 220 * v / 25, 187 + k * 70, f'{v:.1f}', 15, 600))
-        S.add(rect(18, 408, 340, 300, 20, PAPER, RULE), text(40, 450, 'First visit path', 19, 600, fam='AppSerif'))
+        S.add(rect(18, 408, 340, 300, 20, PAPER, RULE), text(40, 450, 'Baveno VIII path', 19, 600, fam='AppSerif'))
         for k in range(3):
             S.add(rect(60 + k * 90, 500 + k * 40, 120, 34, 6, PANEL, RULE, 1))
         panel_gallery(S, 1002, 82, 420, 716)
@@ -546,11 +546,11 @@ def phone(kind, d):
     if kind == 'cards':
         phone_chrome(S, 'Clinically significant PH', tab='Cards'); circuit(S, 6, 150, .45, csph)
         y = sheet(330)
-        S.add(text(32, y + 42, 'HVPG and PPG ladder', 19, 600, fam='AppSerif'))
+        S.add(text(32, y + 42, 'Pressure along the circuit', 19, 600, fam='AppSerif'))
         for k, (lab, v) in enumerate([('HVPG', csph['hvpg']), ('PPG', csph['ppg'])]):
             S.add(text(32, y + 100 + k * 64, lab, 14, 600, INK3), rect(96, y + 86 + k * 64, 220 * v / 25, 18, 4, ramp(v + 6)), text(102 + 220 * v / 25, y + 101 + k * 64, f'{v:.1f}', 15, 600))
         seg(S, 20, y + 238, 350, ['Pressure', 'Look inside', 'Decide', 'Course'], 0, 'groups', 36)
-        S.add(text(195, y + 304, '2 of 7', 14, 600, INK2, 'middle'))
+        S.add(text(195, y + 304, '1 of 5', 14, 600, INK2, 'middle'))
         return S.svg([(3, 'tab-cards'), (3, 'groups')], 20)
     if kind in ('patients', 'histories', 'present', 'notes'):
         phone_chrome(S, {'patients': 'Clinically significant PH', 'histories': 'Cirrhosis, first bleed'}.get(kind, 'Healthy'))

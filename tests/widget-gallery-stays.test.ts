@@ -101,10 +101,10 @@ test('rec 50: while Cards cannot show, opening it does nothing (no pressed butto
 });
 
 test('rec 49: a pinned card dragged to a place lands there among the others, every order reachable; out of the column it is removed', () => {
-  const p = ['profile', 'ladder', 'flows', 'zones'] as const;
-  assert.deepEqual(pinInto([...p], 'profile', 2), ['ladder', 'flows', 'profile', 'zones'], 'down two places');
-  assert.deepEqual(pinInto([...p], 'zones', 0), ['zones', 'profile', 'ladder', 'flows'], 'to the top');
-  assert.deepEqual(pinInto([...p], 'ladder', 3), ['profile', 'flows', 'zones', 'ladder'], 'to the foot');
+  const p = ['profile', 'lobule', 'flows', 'zones'] as const;
+  assert.deepEqual(pinInto([...p], 'profile', 2), ['lobule', 'flows', 'profile', 'zones'], 'down two places');
+  assert.deepEqual(pinInto([...p], 'zones', 0), ['zones', 'profile', 'lobule', 'flows'], 'to the top');
+  assert.deepEqual(pinInto([...p], 'lobule', 3), ['profile', 'flows', 'zones', 'lobule'], 'to the foot');
   for (const id of p) for (let at = 0; at < p.length; at++) {
     const out = pinInto([...p], id, at, true);
     assert.equal(out.indexOf(id), at, `${id} to ${at}`);

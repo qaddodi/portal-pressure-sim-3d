@@ -9,6 +9,7 @@ import { HE_CHOICES, LAB_CHOICES, type ScoreLabs } from './scores-live.ts';
 import { SWEEPS } from './decide-tools.ts';
 import { STENT_VIEWS } from './stent.tsx';
 import { DEFAULT_TUNE, type Tunes } from './store.ts';
+import { LIVE_PATHS } from '../charts/path/model.ts';
 
 const obj = (x: unknown): Record<string, unknown> | null => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : null);
 /** `v` when it is one of `ok`, else `d`. */
@@ -24,7 +25,7 @@ export function checkTunes(raw: unknown): Tunes {
   if (!t) return {};
   const out: Tunes = {};
   const d = DEFAULT_TUNE;
-  const dop = obj(t.doppler), fib = obj(t.fibroscan), endo = obj(t.endoscopy), lum = obj(t.lumen), st = obj(t.stent), sc = obj(t.scores), wi = obj(t.whatif);
+  const dop = obj(t.doppler), fib = obj(t.fibroscan), endo = obj(t.endoscopy), lum = obj(t.lumen), st = obj(t.stent), sc = obj(t.scores), wi = obj(t.whatif), fl = obj(t.flows), pa = obj(t.path);
   if (dop) {
     out.doppler = {
       mode: oneOf(dop.mode, MODES, d.doppler.mode),
@@ -42,6 +43,8 @@ export function checkTunes(raw: unknown): Tunes {
     if (HE_CHOICES.some(([v]) => v === sc.he)) labs.he = sc.he as ScoreLabs['he'];
     out.scores = labs;
   }
+  if (fl) out.flows = { show: oneOf(fl.show, ['goes', 'comes'] as const, d.flows.show) };
+  if (pa) out.path = { of: oneOf(pa.of, ['auto', ...LIVE_PATHS] as const, d.path.of) };
   if (wi) out.whatif = { sweep: oneOf(wi.sweep, SWEEPS.map((s) => s[0]), d.whatif.sweep) };
   return JSON.stringify(out) === JSON.stringify(t) ? (t as Tunes) : out;
 }

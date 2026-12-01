@@ -53,7 +53,9 @@ export default {
     // (the gallery card: `patient.model`; the model off carvedilol is not on this path, owner 1 Dec 2026, Fable rec 66. A slide's patient never carries `model`.)
     if (b.model && !b.carv) return { state: 'off', held: false, sbp: DEFAULT.sbp, hrs: false };
     const typed = Number.isFinite(t.sbp) || Number.isFinite(t.map), live = !typed && fp && Number.isFinite(fp.sbp) && Number.isFinite(fp.map);
-    const p = { held: !!b.held, sbp: live ? Math.round(shown('sbp', fp.sbp)) : Number.isFinite(b.sbp) ? b.sbp : DEFAULT.sbp, hrs: !!b.hrs };
+    // (the model has no creatinine and so no HRS-AKI: its patient has none, never the slide default's. Before, the gallery card took DEFAULT.hrs and said "there is HRS-AKI" for every
+    // patient on carvedilol, 1 Dec 2026)
+    const p = { held: !!b.held, sbp: live ? Math.round(shown('sbp', fp.sbp)) : Number.isFinite(b.sbp) ? b.sbp : DEFAULT.sbp, hrs: b.model ? false : !!b.hrs };
     if (live) p.map = Math.round(shown('map', fp.map));
     else if (Number.isFinite(b.map)) p.map = b.map;
     return p;

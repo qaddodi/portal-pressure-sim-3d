@@ -128,8 +128,8 @@ test('rec 63: the cards\' code is read in near Cards, never on a timer', () => {
   assert.match(src('src/ui/shell/ThumbBar.tsx'), /onPointerDown=\{warmWidgets\}/);
 });
 
-test('pick 52: "First visit path" everywhere it shows, and Decide ordered by use with the three "what next" cards first', () => {
-  assert.equal(nameOf('path'), 'First visit path');
+test('pick 52, then rec 80d: the path card is "Baveno VIII path" (it holds every live path now, the first visit one of five), and Decide ordered by use with the three "what next" cards first', () => {
+  assert.equal(nameOf('path'), 'Baveno VIII path');
   assert.deepEqual(cardsOf('Decide').slice(0, 3), ['treat', 'whatif', 'path']);
   const hits: string[] = [];
   const walk = (d: string) => {

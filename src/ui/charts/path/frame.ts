@@ -108,7 +108,9 @@ export function pathFrame(spec: PathSpec, c: ChartCtx): Frame {
   const fy = L.y.foot, px = W - L.pillW, py = fy + (L.footH - PILL_H) / 2;
   place(L.foot.items, 0, fy + (L.footH - L.foot.h) / 2, false, 'text');
   word('kick', px + PILL_PAD, py + (PILL_H - ROLE.kick!.lh) / 2 + 12.5, L.spec.kick, false, 'text');
-  return { w: W, h: L.H, shapes, label: pathWords(of, patient) };
+  // (the gallery's one path card stands at the tallest of the paths its face can turn to: content that needs less leaves its foot clear, and the card never changes size, rec 80d)
+  const stand = spec.opts?.stand, H = stand?.length ? Math.max(L.H, ...stand.map((o) => pathLayout(o, null, W, { ...spec.opts, stand: undefined }).H)) : L.H;
+  return { w: W, h: H, shapes, label: pathWords(of, patient) };
 }
 
 /** The root of a tree whose children are all leaves and odd in number: its dot would stand straight over the middle leaf. */

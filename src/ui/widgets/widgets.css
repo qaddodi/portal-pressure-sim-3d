@@ -32,10 +32,6 @@
 /* One source for a chart's height, the chart's (as deck-ui.css `.deck-ui.pz .pz-tool > .pz-prof`): the lifted CSS height of the profile's box is a second figure for the same thing, and where it
    was taller than the chart the card kept an empty band under it (owner, 1 Dec 2:29 PM). */
 .wg-card .wg-pic .pz-tool > .pz-prof { height: auto; min-height: 0; max-height: none; }
-/* The ladder card: the stations named over the patient's line. The lifted rules show these strips only in the six-case grid's cells (`.pz.stack .pz-cell > .pz-pstrip`), so the card
-   stood empty under its name on every screen (owner, 1 Dec 2:29 PM). */
-.wg-card .wg-pic .pz-tool[data-kind="ladder"] > .pz-pstrip { display: block; }
-.wg-card .wg-pic .pz-tool[data-kind="ladder"] > .pz-pstrip.names { margin-bottom: 4px; }
 
 /* ── Mac (and an iPad on its side): a card is the menus' glass (glass.css, the one list: the blur, the tint), their corner and their lift, and no outline at all (owner, 1 Dec 2:42 PM:
    "i hate the outline surrounding the cards; they're cards"; 2:43 PM: "the cards should use the cards glass blur like all menus"). Tight padding and one head line, the card's name with
