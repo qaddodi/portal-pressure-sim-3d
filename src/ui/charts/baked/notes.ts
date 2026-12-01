@@ -6,7 +6,7 @@ import { clock } from '../../../clock/frame.ts';
 import { BAKE_VERSION, engineKey, deckSig, fnv } from './key.ts';
 
 /** The notes file's format (with the engine key and BAKE_VERSION it names the file; 2: ...). */
-export const NOTES_VERSION = 1;
+export const NOTES_VERSION = 3;
 export const notesKey = (): string => fnv(`${engineKey()}|notes|${NOTES_VERSION}|${BAKE_VERSION}`);
 export const notesFile = (deckId: string): string => `baked/notes-${notesKey()}-${deckId}.json`;
 
@@ -71,3 +71,10 @@ export function trustNotes(deck: { id: string; slides: readonly unknown[] }): bo
 }
 /** A trusted deck's notes data (null: none, or not for these words). */
 export const notesOf = (id: string): NotesDeck | null => held.get(id) ?? null;
+
+/** A recording as the engine's own samples (the time of each, and each channel the recording holds), for a feed of the notes' own. */
+export function samplesOf(p: RecPack): Record<string, number[]> {
+  const n = Object.values(p.ch).find((a) => a)?.length ?? 0, out: Record<string, number[]> = { t: Array.from({ length: n }, (_, i) => Math.round((p.t0 + i * p.dt) * 1e6) / 1e6) };
+  for (const [k, a] of Object.entries(p.ch)) if (a) out[k] = a;
+  return out;
+}

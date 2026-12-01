@@ -8,7 +8,7 @@ import type { Rgba } from '../../charts/colour.ts';
 import { SampleFeed } from '../feed.ts';
 import { DopplerModel } from './model.ts';
 import { PAD_L, PAD_R } from './copied/doppler-tables.copied.js';
-import type { DopNote } from '../../charts/baked/notes.ts';
+import { samplesOf, type DopNote } from '../../charts/baked/notes.ts';
 
 /** The picture's height at the notes' chart width (the card's 1.6 to 1 box), and the room over the trace the card gives its words (2D --dop-ov: the strip). */
 const BOX_H = 200, TOP = 12;
@@ -16,9 +16,8 @@ type Tool = Parameters<DopplerModel['configure']>[0];
 
 /** A recording back as the engine's own samples: the first one's time, a step between. */
 function feedOf(n: DopNote): SampleFeed {
-  const { t0, dt, ch } = n.rec, len = ch.vel?.length ?? ch.ph?.length ?? 0, f = new SampleFeed();
-  const t = Array.from({ length: len }, (_, i) => Math.round((t0 + i * dt) * 1e6) / 1e6);
-  f.adopt({ jump: false, probe: n.probe, samples: { t, ph: ch.ph, vel: ch.vel, pvVel: ch.pvVel, hvVel: ch.hvVel } } as never);
+  const f = new SampleFeed();
+  f.adopt({ jump: false, probe: n.probe, samples: samplesOf(n.rec) });
   return f;
 }
 

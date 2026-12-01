@@ -113,7 +113,7 @@ export async function bakeDeck(deck: CopiedDeck, eng: ReturnType<typeof nodeEngi
       }
     }
   }
-  if (notes) notes.on(await bakeNotesDeck(deck, out, notes.hist));   // (what only the printed notes read, from the same chain: notes-make.ts)
+  if (notes) notes.on(await bakeNotesDeck(deck, out, (steps, base) => eng.sequence(steps, base), notes.hist));   // (what only the printed notes read, from the same chain: notes-make.ts)
   return b;
 }
 

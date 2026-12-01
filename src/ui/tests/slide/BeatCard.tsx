@@ -7,7 +7,7 @@ import { latest, onFrame, useEngine } from '../../../engine/index.ts';
 import { Chart, type ChartCtx } from '../../charts/Chart.tsx';
 import type { ChartPainter } from '../../charts/painter.ts';
 import { SampleFeed, feed, record, recordOf, startFeed } from '../feed.ts';
-import type { RecPack } from '../../charts/baked/notes.ts';
+import { samplesOf, type RecPack } from '../../charts/baked/notes.ts';
 import { metricsOf } from '../frame.ts';
 import { hvpgWordOf, sevTok } from '../trace/model.ts';
 import { fmt } from '../../charts/fmt.ts';
@@ -38,8 +38,8 @@ export interface BeatCardProps {
 
 /** A recording as the card reads a record: its samples in a feed of their own, and the head at the newest. */
 export function recordedOf(p: RecPack): { rec: ReturnType<typeof recordOf>; head: number } {
-  const f = new SampleFeed(), n = p.ch.ph?.length ?? 0;
-  f.adopt({ jump: false, samples: { t: Array.from({ length: n }, (_, i) => Math.round((p.t0 + i * p.dt) * 1e6) / 1e6), ...p.ch } } as never);
+  const f = new SampleFeed();
+  f.adopt({ jump: false, samples: samplesOf(p) });
   return { rec: recordOf(f), head: f.last };
 }
 

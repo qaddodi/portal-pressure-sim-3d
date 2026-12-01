@@ -16,7 +16,7 @@ import '../charts.css';
 export function EvGraphCard({ spec, before, end = null, run = null, height }: { spec: EvSpec; /** null: the slide's numbers are not in yet; the box stands, empty, at the height the graph takes (a card is locked at the height it lands with) */ before: readonly [number, number] | null; end?: readonly [number, number] | null; run?: EvRun | null; height?: number }) {
   const painter = useRef<ChartPainter | null>(null);
   const ctx = useRef<ChartCtx | null>(null);
-  const shown = useRef(0);
+  const shown = useRef(run?.on ? run.goal : 0);   // (a run already played, as the printed notes draw it, is shown whole from the first frame)
   const input: EvInput | null = before ? { spec, before, end, run, height } : null;
   const inRef = useRef(input);
   inRef.current = input;
