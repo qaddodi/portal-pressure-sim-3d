@@ -9,7 +9,9 @@ import { renderToString } from 'react-dom/server';
 import { createServer, type Plugin } from 'vite';
 import { CARD_IDS, GROUPS, SLIDE_KIND, cardsOf, groupOf, type CardId } from '../src/ui/widgets/catalogue-list.ts';
 import { MAX_PINNED, pinInto, placeInGroup, stepCard } from '../src/ui/widgets/store.ts';
-import { columnRect, footPlace, galleryRect, pinsHere, FOOT_MAX_W, FOOT_UNDER } from '../src/ui/widgets/place.ts';
+import { columnRect, footPlace, galleryRect, pinsHere, FOOT_UNDER, GALLERY_PAD } from '../src/ui/widgets/place.ts';
+import { slideCardW, slideClasses } from '../src/ui/layout/slide-scale.ts';
+import { layoutOf } from '../src/ui/layout/rules2d.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -50,12 +52,15 @@ test('where the boxes stand: the column on the left and the gallery on the right
     const vp = { w: s.w, h: s.h, safe }, device = deviceClass(s.w, s.h);
     if (pinsHere(device)) {
       const col = columnRect(vp, device), gal = galleryRect(vp, device);
-      assert.ok(col.x >= 0 && col.w === 340 && col.h > 300, `${s.name}: the column ${JSON.stringify(col)}`);
+      // every card is a slide card's own width on this screen (owner, 1 Dec: "the cards proportions isn't correct, should be wider"): pinned, and in the gallery less its padding
+      assert.ok(col.x >= 0 && col.w === slideCardW(vp) && col.w > 340 && col.h > 300, `${s.name}: the column ${JSON.stringify(col)}`);
+      assert.equal(gal.w - 2 * GALLERY_PAD, slideCardW(vp), `${s.name}: a gallery card is a slide card's width`);
       assert.ok(gal.x + gal.w <= s.w && gal.x > col.x + col.w + 100, `${s.name}: the gallery clears the column with the figure between (${JSON.stringify(gal)})`);
     } else {
       for (const thumb of [true, false]) {
         const f = footPlace(vp, thumb);
-        assert.ok(f.x >= 0 && f.x + f.w <= s.w && f.w <= FOOT_MAX_W && f.w >= 300, `${s.name}: the foot card's width ${f.w}`);
+        const wide = layoutOf(s.w, s.h) === 'stack' ? s.w - 12 : Math.min(s.w - 12, slideCardW(vp));
+        assert.ok(f.x >= 0 && f.x + f.w <= s.w && f.w === wide && f.w >= 300, `${s.name}: the foot card's width ${f.w} (${wide})`);
         assert.ok(f.bottom > 0 && f.maxH > 300, `${s.name}: room over the dock (${JSON.stringify(f)})`);
       }
     }
@@ -135,7 +140,11 @@ test('the profile card in a widget is as tall as its chart: height 0 is the char
 
 test('every card\'s picture stands in a stacked data card\'s boxes with the kind a slide gives it, so the slide rules size it', () => {
   const ui = readFileSync(`${ROOT}src/ui/widgets/WidgetsUi.tsx`, 'utf8');
-  assert.match(ui, /<div className="wg-pic pz stack"><div className="pz-data has-tool"><div className="pz-tool" data-kind=\{SLIDE_KIND\[id\]\}>/);
+  assert.match(ui, /<div className=\{`wg-pic \$\{slideClasses\(w, h\)\}`\} style=\{slideVars\(w, h\)\}>/, 'the slide cards\' classes and type on this screen');
+  assert.match(ui, /<div className="pz-data has-tool"><div className="pz-tool" data-kind=\{SLIDE_KIND\[id\]\}>/);
+  // the card layer itself reads the same one place
+  assert.match(readFileSync(`${ROOT}src/ui/DeckUi.tsx`, 'utf8'), /const cls = `deck-ui \$\{slideClasses\(vp\.w, vp\.h\)\}`;/);
+  assert.ok(!(CARD_IDS as readonly string[]).includes('walls'), 'The two walls is no card (owner, 1 Dec)');
   const tool = readFileSync(`${ROOT}src/ui/talk/ToolCardBody.tsx`, 'utf8');
   for (const id of CARD_IDS) {
     const k = SLIDE_KIND[id];
@@ -176,8 +185,10 @@ test('the Mac gallery and column and the phone\'s foot card render every card fo
           const html = renderToString(createElement(WidgetsUi, { thumb, away: false }));
           const shown = [...html.matchAll(/data-card="([^"]+)"/g)].map((m) => m[1]);
           assert.ok(shown.includes(card), `${s.name} ${card}: the card is drawn (${shown.join(',')})`);
-          const pic = /^(overtime|readouts|doppler|fibroscan|endoscopy|trials)$/.test(card) ? 'drawn' : new RegExp(`data-card="${card}"[\\s\\S]*?class="wg-pic">([\\s\\S]{0,40})`).exec(html)?.[1] ?? '';
-          assert.ok(!pic.startsWith('</div>'), `${s.name} ${card}: the card has its picture`);
+          const lazy = /^(overtime|readouts|doppler|fibroscan|endoscopy|trials)$/.test(card);
+          const pic = lazy ? 'drawn' : new RegExp(`data-card="${card}"[\\s\\S]*?class="pz-tool"[^>]*>([\\s\\S]{0,40})`).exec(html)?.[1] ?? '';
+          assert.ok(html.includes(`class="wg-pic ${slideClasses(s.w, s.h)}"`), `${s.name}: the picture wears the slide cards' classes`);
+          assert.ok(pic.length > 0 && !pic.startsWith('</div>'), `${s.name} ${card}: the card has its picture`);
           if (mac) assert.ok(html.includes('Add a card') && html.includes('Remove'), `${s.name}: the gallery and Remove`);
           else {
             // the card is the sheet (Q2): the grab bar on its edge, "n of N" in the card's head, the groups at its foot, no arrows

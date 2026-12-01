@@ -20,12 +20,13 @@
 .wg-act.off { color: var(--text-3); font-weight: 500; cursor: default; }
 .wg-name { margin: 2px 0 8px; font: 600 var(--t-name)/1.25 var(--display); color: var(--text); }
 .wg-pic { width: 100%; }
-/* The picture's boxes are a stacked data card's (.pz.stack > .pz-data.has-tool > .pz-tool, WidgetsUi.tsx): their scale (the role tokens, app-04-presenter.css .pz.stack) and every lifted rule
+/* The picture's boxes are a slide's data card's on this screen (layout/slide-scale.ts: .pz.stack on a phone, .pz.pz-card.pz-wide on a Mac > .pz-data.has-tool > .pz-tool, WidgetsUi.tsx): their scale (the role tokens, app-04-presenter.css .pz.stack) and every lifted rule
    keyed on them reach the picture. Their own frame goes: .pz is the talk's full-screen layer and .pz-data a card of its own (placed, padded, glass); here the widget card is the card and
    holds the one glass (glass is never nested: glass.css). */
 .wg-card .wg-pic.pz { position: relative; inset: auto; z-index: auto; pointer-events: auto; }
 .wg-card .wg-pic.pz > .pz-data {
-  position: relative; inset: auto; width: auto; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; transition: none;
+  position: relative; inset: auto; width: auto; max-height: none; margin: 0 !important; padding: 0 !important; border: 0; border-radius: 0; box-shadow: none; transition: none;
+  /* (a wide screen's slide card pads its data card by --pz-cp, `.pz.pz-card:not(.stack) .pz-data`: here the widget card pads it) */
   background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
 
@@ -42,6 +43,8 @@
 .wg-col > * { pointer-events: auto; flex: none; }
 .wg-col[data-away] { opacity: 0; transform: translateX(-12px); }
 .wg-col[data-away] > * { pointer-events: none; }
+/* every card is a slide card's width on this screen (place.ts columnRect, galleryRect: layout/slide-scale.ts) */
+.wg-col > .wg-card { width: 100%; }
 .wg-col .wg-card.swap { box-shadow: var(--shadow-2), 0 0 0 2px var(--accent); }
 .wg-edit {
   min-height: var(--hit, 36px); padding: 0 4px; border: 0; background: none; font: 600 var(--t-lab) var(--ui); color: var(--accent); cursor: pointer;
@@ -66,7 +69,7 @@
   flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px;
   -webkit-mask-image: linear-gradient(#000 calc(100% - 48px), transparent); mask-image: linear-gradient(#000 calc(100% - 48px), transparent);
 }
-.wg-list .wg-card { flex: none; width: 100%; max-width: 340px; background: var(--surface); box-shadow: 0 0 0 .5px var(--hairline); cursor: grab; touch-action: pan-y; }
+.wg-list .wg-card { flex: none; width: 100%; background: var(--surface); box-shadow: 0 0 0 .5px var(--hairline); cursor: grab; touch-action: pan-y; }
 .wg-card.dragging { position: fixed; left: 0; top: 0; z-index: var(--z-popover); pointer-events: none; animation: none; box-shadow: 0 18px 40px rgb(0 0 0 / .35), 0 0 0 .5px var(--hairline); }
 
 /* ── Phone and upright iPad: the card is the sheet (owner's pick Q2, 1 Dec): one glass rising from the dock as every phone sheet does (6 px in from the sides, the sheet's radius,

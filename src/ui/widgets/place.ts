@@ -3,32 +3,38 @@
 import type { DeviceClass, Rect, Viewport } from '../layout/device.ts';
 import { M } from '../shell/metrics.ts';
 import { layoutClass, sheetFoot, topBarH } from '../shell/room.ts';
-import { panelBand, stdWidth } from '../surface/panel-place.ts';
+import { panelBand } from '../surface/panel-place.ts';
+import { slideCardW } from '../layout/slide-scale.ts';
+import { layoutOf } from '../layout/rules2d.ts';
 
 /** Pinning is a Mac's (and an iPad's on its side): a phone or an upright iPad browses one card at the foot (owner, 1 Dec: "no need to pin on iphone"). */
 export const pinsHere = (device: DeviceClass): boolean => device === 'desktop';
 
-/** The left column the pinned cards stand in: the action card's column (340 px), from under the top bar to the foot's band. */
+/** The left column the pinned cards stand in, a slide card's own width (layout/slide-scale.ts: owner, 1 Dec, "the cards proportions isn't correct, should be wider"), from under the
+ *  top bar to the foot's band. */
 export function columnRect(vp: Viewport, device: DeviceClass): Rect {
   const b = panelBand(vp, device);
-  return { x: b.left, y: b.top, w: M.sideCardW, h: Math.max(0, b.bottom - b.top) };
+  return { x: b.left, y: b.top, w: slideCardW(vp), h: Math.max(0, b.bottom - b.top) };
 }
 
-/** The gallery: the right column at the panels' standard width (420 px, narrower only where the screen is). */
+/** The gallery's side padding: its cards stand 16 px in from its edges (widgets.css .wg-list). */
+export const GALLERY_PAD = 16;
+
+/** The gallery: the right column, as wide as a slide card and its padding, so each card in it is the card it pins as. */
 export function galleryRect(vp: Viewport, device: DeviceClass): Rect {
-  const b = panelBand(vp, device), w = stdWidth(vp.w);
+  const b = panelBand(vp, device), w = slideCardW(vp) + 2 * GALLERY_PAD;
   return { x: b.right - w, y: b.top, w, h: Math.max(0, b.bottom - b.top) };
 }
 
 /** What the phone's card sheet holds besides its card: its top (the grab bar's 18), the groups' raised control (44) with its gaps, and its foot (widgets.css .wg-foot, Q2). */
 export const FOOT_UNDER = 18 + 4 + 6 + 44 + 10;
-/** The most a phone's foot card is wide (an upright iPad keeps it a card, not a band). */
-export const FOOT_MAX_W = 440;
 /** The phone's card sheet: over the dock (the sheets' foot), the screen's width less the sheets' side insets, centred. `bottom`: px from the screen's foot to its lower edge. */
 export function footPlace(vp: Viewport, thumb: boolean): { x: number; w: number; bottom: number; maxH: number } {
   // (6 px in from the sides, as every phone sheet stands: shell.css .sh-sheet on a phone, M.phoneInset)
   const d = layoutClass(thumb), pad = M.phoneInset;
-  const w = Math.min(FOOT_MAX_W, vp.w - vp.safe.left - vp.safe.right - pad * 2);
+  // (a phone's sheet spans the screen less its insets; an upright iPad's is a slide card's width, so it stays a card and not a band)
+  const full = vp.w - vp.safe.left - vp.safe.right - pad * 2;
+  const w = layoutOf(vp.w, vp.h) === 'stack' ? full : Math.min(full, slideCardW(vp));
   const bottom = vp.safe.bottom + sheetFoot(d);
   // (the card's most: the sheet less its grab bar and groups (FOOT_UNDER) to one gap under the top bar)
   const top = vp.safe.top + topBarH(vp, d) + M.sheetGap;

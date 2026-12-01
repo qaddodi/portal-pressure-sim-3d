@@ -9,6 +9,7 @@ import { usePanelRoom } from '../surface/room.ts';
 import { Tabs } from '../surface/Tabs.tsx';
 import { GrabBar } from '../surface/parts.tsx';
 import { useOutsidePress } from '../surface/outside.ts';
+import { slideClasses, slideVars } from '../layout/slide-scale.ts';
 import { useBox } from '../bigtime/use-box.ts';
 import { I } from '../shell/icons.tsx';
 import { D_SURFACE, LEAVE_SLACK_MS } from '../motion.ts';
@@ -28,6 +29,16 @@ interface CardProps {
   onPointerDown?(e: RPointerEvent<HTMLElement>): void;
   /** the card's box, for whoever measures it (the phone's sheet: does it fit, or scroll) */ boxRef?: (el: HTMLElement | null) => void;
 }
+/** The card's picture in a slide's data card's own boxes, with the slide cards' classes and type on this screen (layout/slide-scale.ts), so it is drawn as that slide's card is. */
+function SlidePicture({ id, square }: { id: CardId; square: number }) {
+  const w = useUi((s) => s.vp.w), h = useUi((s) => s.vp.h);
+  return (
+    <div className={`wg-pic ${slideClasses(w, h)}`} style={slideVars(w, h)}>
+      <div className="pz-data has-tool"><div className="pz-tool" data-kind={SLIDE_KIND[id]}><CardPicture id={id} square={square} /></div></div>
+    </div>
+  );
+}
+
 function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, count, boxRef }: CardProps) {
   return (
     <article ref={boxRef} className={`wg-card ${cls}`.trim()} data-card={id} style={style} onPointerDown={onPointerDown} aria-label={nameOf(id)}>
@@ -39,7 +50,7 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
       <h3 className="wg-name">{nameOf(id)}</h3>
       {/* the picture in a stacked data card's own boxes (.pz.stack > .pz-data.has-tool > .pz-tool[data-kind], ToolCard.tsx), so the lifted rules that size each picture on a slide size it here;
           widgets.css takes away those boxes' own frame (the card is the widget's) */}
-      <div className="wg-pic pz stack"><div className="pz-data has-tool"><div className="pz-tool" data-kind={SLIDE_KIND[id]}><CardPicture id={id} square={square} /></div></div></div>
+      <SlidePicture id={id} square={square} />
     </article>
   );
 }
@@ -62,7 +73,7 @@ function MacWidgets({ away }: { away: boolean }) {
   const panel = usePresence(open, D_SURFACE + LEAVE_SLACK_MS);
   const [drag, setDrag] = useState<Drag | null>(null);
   const colRef = useRef<HTMLDivElement>(null);
-  const square = Math.min(220, col.w - 32);
+  const square = Math.min(260, col.w - 32);
 
   // where a drop at height y lands: before the first pinned card whose middle is below it; with the column full, onto the card under the pointer (a swap)
   const atOf = (x: number, y: number): number | null => {
@@ -112,7 +123,7 @@ function MacWidgets({ away }: { away: boolean }) {
           </div>
         </section>
       ) : null}
-      {drag ? <WidgetCard id={drag.id} square={square} cls="dragging" style={{ transform: `translate(${Math.round(drag.x - drag.dx)}px, ${Math.round(drag.y - drag.dy)}px)` }} /> : null}
+      {drag ? <WidgetCard id={drag.id} square={square} cls="dragging" style={{ width: col.w, transform: `translate(${Math.round(drag.x - drag.dx)}px, ${Math.round(drag.y - drag.dy)}px)` }} /> : null}
     </>
   );
 }
@@ -151,7 +162,7 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1);
     else if (!scrolls && dy > 60 && dy > Math.abs(dx) * 1.4) close();
   };
-  const square = Math.min(240, p.w - 32);
+  const square = Math.min(260, p.w - 32);
   // Nothing is clipped (owner's standing rule): a card as tall as what it holds stands whole in the room over the dock; one taller than that room (a short phone, a tall card) keeps its size
   // and scrolls in the sheet, as a Tests pane that cannot fit does (AGENTS.md, 26 Nov), and only then does the sheet give the vertical pan to the browser (a fitting card's swipe down closes it).
   const fit = useBox<HTMLElement>();

@@ -25,11 +25,17 @@ Superseded (P1, browse only, no pinning):
 - Swipe sideways (or the arrows) to go card to card; it carries on into the next group and the tab follows. Tap a group to jump. A second tap on Cards, Esc or Done closes it.
 
 The cards (1 Dec 1:51 PM, "more cards to work in?": every card that reads the patient on screen is in, 19):
-- Pressure: Pressure along the circuit, HVPG and PPG ladder, Where the blood goes, Across the lobule, Pressures over time, HVPG tracing (finished, at the patient's free and wedged pressures), Readouts.
-- Look inside: Stiffness bar, Abdomen and ascites, Portal vein cross-section, The two walls, Doppler ultrasound, FibroScan, Endoscopy (the Tests card's own panes).
-- Decide: Algorithm path, Baveno VIII at a first visit (the Stiffness talk's zones slide with the patient's point), Trials.
+- Pressure: Pressure along the circuit, HVPG and PPG ladder, Where the blood goes, Where the liver's blood comes from (1 Dec, 2:17 PM), Across the lobule, Pressures over time, HVPG tracing (finished, at the patient's free and wedged pressures), Readouts.
+- Look inside: Stiffness bar, Spleen stiffness (2:17 PM), Abdomen and ascites, Portal vein cross-section, ~~The two walls~~ (removed 2:17 PM), Doppler ultrasound, FibroScan, Endoscopy (the Tests card's own panes).
+- Decide: Algorithm path, Can carvedilol be stopped?, Hold or restart carvedilol (2:17 PM), Baveno VIII at a first visit (the Stiffness talk's zones slide with the patient's point), Trials.
 - Course: Bedside monitor, Starling forces.
 Left on their slides: cards that compare several patients or play a slide's own course (the all-patients table, the plane of a talk's patients, curves, forests, the event graphs). An instrument card puts no device on the figure.
+
+Ruled 1 Dec, 2:17 PM (Mac screenshot):
+- "the cards proportions isn't correct, should be wider I believe": every widget card is now a slide card's own width and type on that screen (`src/ui/layout/slide-scale.ts`, the one place the card layer reads too): the pinned column is that width, the gallery is that width plus its 16 px padding, an upright iPad's sheet is that width. The phone keeps Q2's 6 px insets. Before: 340 px cards and phone-stacked type on every screen.
+- "two walls should not be a card here, not necessary": The two walls is out of the gallery (it stays on its slides).
+- "There are way more cards available I believe still": added the cards that read the patient on screen and were missing: Where the liver's blood comes from (the flows card's inflow view), Spleen stiffness, Can carvedilol be stopped? (Baveno VIII 7.15 to 7.19, reads LSM and SSM), Hold or restart carvedilol (4.6, 4.7, reads the model's blood pressure). 1:55 PM: "Do not drop anything yet. Let me test everything then we talk": nothing else is dropped.
+- Still left on slides (they need a slide's own story, not the live patient): the bleed, gastric, ascites, PSVD and PVT paths, the scores card, the TIPS stent card, the pressure plane, the curves, forests and event graphs.
 
 Built-in choices (small, told in the push report): the pinned set is kept on this device and is one set for every patient (each card reads the patient on screen); the pinned cards ease out during a talk and while a left-column card (the liver or vessel card, a case's stop card) is up, and come back after.
 
