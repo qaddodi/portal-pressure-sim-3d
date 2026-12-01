@@ -102,3 +102,20 @@ export const useWidgets = create<WidgetStore>((set, get) => ({
   pin: (id, at, fits) => { const pinned = pinInto(get().pinned, id, at, fits); save({ pinned, tune: get().tune }); set({ pinned, worked: get().worked === id ? null : get().worked }); },
   unpin: (id) => { const pinned = get().pinned.filter((x) => x !== id); save({ pinned, tune: get().tune }); set({ pinned }); },
 }));
+
+/** The shell's sheet slot as the cards see it (shell/store.ts useShell): which menu or sheet is up, and whether a shell panel is. */
+export interface SheetSlot { sheet: string | null; panels: { history: boolean; compare: boolean; why: boolean } }
+interface SlotStore { getState(): SheetSlot & { closeAll(): void }; subscribe(fn: (s: SheetSlot, p: SheetSlot) => void): () => void }
+const slotUp = (s: SheetSlot): boolean => !!s.sheet || s.panels.history || s.panels.compare || s.panels.why;
+/** Cards is one of the phone's sheets (owner, 1 Dec: "the menus are unified so they should act the same including the cards"): where surfaces are sheets (a phone, an upright iPad),
+ *  one sheet stands at a time, so opening Cards puts away the menu or sheet that was up, and a menu or sheet that opens puts Cards away, whichever opener did it (its tab, the C key,
+ *  Search). Before, only the Cards tab shut a menu, and Settings, Show or Search opened over the Cards sheet. On a wide screen the gallery is a right-column panel and a floating menu
+ *  stands over it, as over every panel. */
+export function bindOneSheet(shell: SlotStore, sheetNow: () => boolean): () => void {
+  const a = useWidgets.subscribe((s, p) => { if (s.open && !p.open && sheetNow() && slotUp(shell.getState())) shell.getState().closeAll(); });
+  const b = shell.subscribe((s, p) => {
+    const opened = (!!s.sheet && s.sheet !== p.sheet) || (['history', 'compare', 'why'] as const).some((k) => s.panels[k] && !p.panels[k]);
+    if (opened && sheetNow() && useWidgets.getState().open) useWidgets.getState().close();
+  });
+  return () => { a(); b(); };
+}

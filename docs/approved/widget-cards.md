@@ -114,3 +114,9 @@ Built from the slide cards, fed the patient on screen; they use the existing reg
 - Search finds every card by its name (group "Cards") and opens Cards on it: on a Mac the gallery on that card's group, the card in use, eased into view in the list; on a phone the sheet on that card. "Cards" itself is a View row.
 - The C key opens and closes Cards (Shift C stays the lens key); the guide's shortcuts list it under Change the view.
 - The right-click menu's Measure rows and the liver card's buttons keep opening Tests until he says Tests can go. Rec 19 (right-click "Show in a card") is for later.
+
+## The phone's Cards sheet acts as every menu does (1 Dec 2026, 4:06 PM ET: "the menus are unified so they should act the same including the cards")
+- Upright on a phone or iPad, Cards is one of the menus' sheets: it rises and leaves by the one phone-sheet motion (menu-motion.css mn-sheet-in and mn-sheet-out: fade and a 24 px rise in 240 ms on the arrive curve, both ways; before, its own 420 ms rise and a leave on the ease-in curve), stays on screen for a menu's leave time, stands in the sheets' clip so rising, leaving or pulled down it tucks behind the dock and the timeline, and lies over the menus' clear scrim, so a press on the figure shuts it and does nothing else.
+- One sheet at a time: opening Cards (its tab, the C key, Search) puts away the menu or sheet that was up, and Settings, Show, Search, History, Compare or Why put Cards away (before, only the Cards tab shut a menu, and menus opened over the Cards sheet). On a Mac the gallery stays a right-column panel and a floating menu stands over it, as over every panel.
+- Esc keeps the one order on a Mac: a dialog or menu over the gallery goes first, then the gallery.
+- Its own, unchanged: the sideways card swipe (cards slide side by side), the stage's height, the slots, the side card on a phone held sideways. Test: tests/widget-sheet-parity.test.ts.

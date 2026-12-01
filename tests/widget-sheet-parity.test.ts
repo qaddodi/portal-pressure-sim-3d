@@ -1,0 +1,70 @@
+// The phone's Cards sheet is one of the menus (owner, 1 Dec 2026: "the menus are unified so they should act the same including the cards"): the same rise and leave, the same time on
+// screen after a close, the same clip behind the dock, the same clear scrim, one sheet at a time, and the one Esc order. Only the sideways card swipe is its own (foot-swipe.ts).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { bindOneSheet, useWidgets, type SheetSlot } from '../src/ui/widgets/store.ts';
+
+const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+const css = src('src/ui/widgets/widgets.css').replace(/\/\*[\s\S]*?\*\//g, '');
+
+test('the Cards sheet rises and leaves by the one phone-sheet motion of the menus (menu-motion.css), never its own', () => {
+  const base = /\n\.wg-foot \{([^}]*)\}/.exec(css)?.[1] ?? '';
+  assert.match(base, /animation: mn-sheet-in var\(--d-small\) var\(--sheet-ease\) both;/, base);
+  assert.match(css, /\.wg-foot\.leaving \{ animation: mn-sheet-out var\(--d-small\) var\(--sheet-ease\) forwards;/);
+  assert.ok(!/wg-foot-in|wg-foot-out/.test(css), 'no motion of its own');
+  // (its pull is the shared one: sheet-swipe.css stills the animation while a finger has it, on the same `translate` the menus ride)
+  assert.match(src('src/ui/widgets/WidgetsUi.tsx'), /useSheetSwipe\(box, close,/);
+  // the reduced-motion fade is the menus' (--sheet-rise 0), not the cards' own fade
+  const reduced = css.slice(css.indexOf('prefers-reduced-motion'));
+  assert.ok(!/\.wg-foot(\.leaving)?,/.test(reduced), 'the upright sheet takes the menus\' reduced motion');
+});
+
+test('it stays on screen for a menu sheet\'s leave, stands in the sheets\' clip behind the dock, and over the menus\' clear scrim', () => {
+  const ui = src('src/ui/widgets/WidgetsUi.tsx');
+  const foot = ui.slice(ui.indexOf('function FootWidgets'));
+  assert.match(foot, /usePresence\(open, side \? D_SURFACE \+ LEAVE_SLACK_MS : leaveMs\('menu', 'sheet'\)\)/);
+  assert.match(foot, /<SheetClip id="cards"><div className=\{`um-scrim wg-scrim\$\{sheet\.leaving \? ' out' : ''\}`\} onPointerDown=\{close\} \/>\{section\}<\/SheetClip>/);
+  // the scrim is under the sheet (the cards' clip draws its scrim at the panel layer less one; the sheet is at the panel layer)
+  assert.match(css, /html \.sh-clip-in > \.um-scrim\.wg-scrim \{ position: absolute; z-index: calc\(var\(--z-panel, 10\) - 1\); \}/);
+  assert.match(css, /\n\.wg-foot \{[^}]*z-index: var\(--z-panel\)/);
+  // on its side it is a side card, not a sheet: no clip, no scrim, its own place (Fable rec 5)
+  assert.match(foot, /if \(side\) return <div className="wg-side"/);
+});
+
+test('one sheet at a time where surfaces are sheets: Cards puts the menu away, and a menu or sheet puts Cards away', () => {
+  let slot: SheetSlot = { sheet: null, panels: { history: false, compare: false, why: false } };
+  const subs = new Set<(s: SheetSlot, p: SheetSlot) => void>();
+  const set = (n: Partial<SheetSlot>) => { const p = slot; slot = { ...slot, ...n }; subs.forEach((f) => f(slot, p)); };
+  const shell = { getState: () => ({ ...slot, closeAll: () => set({ sheet: null, panels: { history: false, compare: false, why: false } }) }), subscribe: (f: (s: SheetSlot, p: SheetSlot) => void) => { subs.add(f); return () => subs.delete(f); } };
+  let sheetMode = true;
+  const off = bindOneSheet(shell, () => sheetMode);
+  try {
+    for (const opener of ['settings', 'search', 'layers', 'help']) {
+      useWidgets.setState({ open: true });
+      set({ sheet: opener });
+      assert.equal(useWidgets.getState().open, false, `${opener} puts Cards away`);
+      useWidgets.setState({ open: true });
+      assert.equal(slot.sheet, null, `Cards (the C key, Search) puts ${opener} away`);
+    }
+    useWidgets.setState({ open: false });
+    set({ panels: { history: true, compare: false, why: false } });
+    useWidgets.setState({ open: true });
+    assert.equal(slot.panels.history, false, 'and a shell sheet (History)');
+    set({ panels: { history: false, compare: true, why: false } });
+    assert.equal(useWidgets.getState().open, false, 'Compare puts Cards away');
+    // a wide screen: the gallery is a right-column panel, and a floating menu stands over it as over every panel
+    sheetMode = false;
+    useWidgets.setState({ open: true });
+    set({ sheet: 'settings' });
+    assert.equal(useWidgets.getState().open, true, 'a Mac menu leaves the gallery up');
+    useWidgets.setState({ open: false }); useWidgets.setState({ open: true });
+    assert.equal(slot.sheet, 'settings', 'and the gallery leaves the menu up');
+  } finally { off(); useWidgets.setState({ open: false }); }
+});
+
+test('Esc keeps the one order: a dialog or menu over the gallery goes first, then the gallery (keys/escape.ts)', () => {
+  const layer = src('src/ui/widgets/WidgetsLayer.tsx');
+  assert.match(layer, /if \(dialogOpen\(\) \|\| sh\.dialog \|\| \(sh\.sheet && !isPanel\(sh\.sheet\)\)\) return;/);
+  assert.match(layer, /useEffect\(\(\) => bindOneSheet\(useShell, sheetMode\), \[\]\);/);
+});

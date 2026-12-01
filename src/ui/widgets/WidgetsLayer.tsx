@@ -4,7 +4,10 @@ import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useTalkOn } from '../../state/deck.ts';
 import { lazyRetry } from '../../boot/lazy-retry.ts';
 import { clock } from '../../clock/frame.ts';
-import { useWidgets } from './store.ts';
+import { bindOneSheet, useWidgets } from './store.ts';
+import { sheetMode } from '../surface/mode.ts';
+import { isPanel } from '../surface/kinds.ts';
+import { dialogOpen } from '../surface/dialog-stack.ts';
 import { useTests } from '../tests/store.ts';
 import { useTreat } from '../treat/store.ts';
 import { usePanelRoom } from '../surface/room.ts';
@@ -35,13 +38,21 @@ export function WidgetsLayer({ thumb }: { thumb: boolean }): ReactNode {
   // (a talk, or the full-width timeline chart, which stands over the band the pinned cards hold: the cards ease out and come back after it, as in a talk; card review H, 1 Dec)
   const talk = useTalkOn(), chart = useShell((s) => s.sheet === 'timeline'), away = talk || chart;
   const want = useWidgets((s) => s.open || s.pinned.length > 0);
-  // Esc shuts the gallery or the foot card first
+  // Esc shuts the gallery or the foot card, in the one Esc order (keys/escape.ts: a dialog, then a menu, then a panel): a menu or dialog standing over the gallery goes first, as it
+  // does over every panel (before, Esc shut the gallery under an open menu and left the menu up)
   useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && useWidgets.getState().open) { useWidgets.getState().close(); e.stopPropagation(); } };
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !useWidgets.getState().open) return;
+      const sh = useShell.getState();
+      if (dialogOpen() || sh.dialog || (sh.sheet && !isPanel(sh.sheet))) return;
+      useWidgets.getState().close(); e.stopPropagation();
+    };
     window.addEventListener('keydown', key, true);
     return () => window.removeEventListener('keydown', key, true);
   }, []);
   useEffect(() => bindNeighbours(), []);
+  // (one sheet at a time where surfaces are sheets: Cards is one of them; store.ts bindOneSheet)
+  useEffect(() => bindOneSheet(useShell, sheetMode), []);
   // a talk shuts the gallery (the pinned cards ease out and come back after it)
   useEffect(() => { if (away) useWidgets.getState().close(); }, [away]);
   useEffect(() => { const t = clock.after(warmWidgets, 4000, 'widgets-warm'); return () => clock.cancel(t); }, []);
