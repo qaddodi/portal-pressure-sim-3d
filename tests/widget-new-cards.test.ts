@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { REGISTRY, cardsOf, SLIDE_KIND } from '../src/ui/widgets/catalogue-list.ts';
-import { thenNow, COLS, LEGEND, NOT_PINNED } from '../src/ui/charts/thennow/model.ts';
+import { thenNow, COLS, LEGEND, NOT_PINNED, PIN_WORDS, responseLine, RESPONSE_MAX, TIPS_TARGET } from '../src/ui/charts/thennow/model.ts';
 import { saagFrame } from '../src/ui/charts/saag/frame.ts';
 import { pointsOf } from '../src/ui/charts/saag/model.ts';
 import { planeFrame } from '../src/ui/charts/plane/frame.ts';
@@ -93,4 +93,30 @@ test('Pressure and flow plane: a trail from the pinned moment changes no height'
     judge(trail.frame, look);
   }
   assert.match(read('src/ui/widgets/pictures.tsx'), /plane="flow-ppg" ring=\{fp\} stops=\{pinned \? \[\{ f: pinned as Fp, name: pinnedName \}\] : \[\]\}/);
+});
+
+test('Then and now (rec 86): the empty line ends with "Pin this moment", which calls Compare\'s own pin, and only while nothing is pinned', () => {
+  assert.equal(PIN_WORDS, 'Pin this moment');
+  const card = read('src/ui/charts/thennow/ThenNowCard.tsx');
+  assert.match(card, /runFeature\('compare', 'Compare'\)/, "Compare's own pin (registerFeature('compare', togglePin)), one source");
+  assert.match(card, /inert=\{t\.then \|\| undefined\}/, 'the button is out of reach once a moment is pinned');
+  assert.match(card, /className="link"/, 'accent words, no chip');
+  assert.match(read('src/ui/compare/bind.ts'), /registerFeature\('compare', togglePin\)/);
+});
+
+test('Then and now (rec 73): the response line reads the decks\' own targets, and keeps its room', () => {
+  assert.equal(TIPS_TARGET, 12);
+  const tips = { ...base, ppg: 8.5, tipsFlow: 1.1, hvpg: null };
+  assert.match(responseLine({ ...base, ppg: 17 }, tips)!, /PPG 17\.0 to 8\.5 mmHg: under the <12 mmHg target/);
+  assert.match(responseLine({ ...base, ppg: 17 }, { ...tips, ppg: 13 })!, /not under the <12/);
+  assert.match(responseLine(base, { ...base, hvpg: 13 })!, /fell 28% \(18\.0 to 13\.0 mmHg\): a response/);
+  assert.match(responseLine(base, { ...base, hvpg: 16 })!, /fell 11%.*a response before a bleed \(≥10%\), not after one/);
+  assert.match(responseLine(base, { ...base, hvpg: 17 })!, /fell 6%.*not a response/);
+  assert.equal(responseLine(base, { ...base, hvpg: 19 }), null, 'a rise has no response');
+  assert.equal(responseLine(null, base), null);
+  assert.equal(responseLine(base, base), null, 'nothing changed: nothing said');
+  for (const h of [17.9, 17, 16, 14.4, 13, 10, 6]) for (const t of [30.5, 18, 12.3]) { const l = responseLine({ ...base, hvpg: t }, { ...base, hvpg: h }); if (l) assert.ok(l.length <= RESPONSE_MAX, l); }
+  assert.ok(responseLine({ ...base, ppg: 30.5 }, { ...tips, ppg: 12.5 })!.length <= RESPONSE_MAX);
+  assert.match(read('src/ui/charts/charts.css'), /\.pz-tn-resp \{[^}]*min-height: 2\.9em/, 'two lines of room, always kept');
+  assert.match(read('src/ui/charts/thennow/ThenNowCard.tsx'), /pz-tn-resp" data-on=/, 'the line is always in the card');
 });

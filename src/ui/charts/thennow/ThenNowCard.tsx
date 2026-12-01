@@ -1,12 +1,14 @@
 import { useMemo } from 'react';
 import { Arrow, withArrows } from '../../cards/TableCard.tsx';
 import type { Fp } from '../../talk/table-model.ts';
-import { LEGEND, NOT_PINNED, thenNow } from './model.ts';
+import { runFeature } from '../../shell/features.ts';
+import { LEGEND, NOT_PINNED, PIN_WORDS, responseLine, thenNow } from './model.ts';
 import '../charts.css';
 
 /** The approved arrow table between the pinned moment and now (docs/approved/widget-cards.md, Then and now). */
 export function ThenNowCard({ then, now, thenName, nowName }: { then: Fp | null; now: Fp | null; thenName: string; nowName: string }) {
   const t = useMemo(() => thenNow(then, now, thenName, nowName), [then, now, thenName, nowName]);
+  const line = useMemo(() => responseLine(then, now), [then, now]);
   return (
     <div className="pz-thennow">
       <div className="pz-table">
@@ -27,8 +29,11 @@ export function ThenNowCard({ then, now, thenName, nowName }: { then: Fp | null;
       {/* (both lines stand in one place, one of them hidden: the card is as tall as the longer, so pinning a moment never changes its height) */}
       <p className="pz-foot pz-tn-foot">
         <span data-on={t.then ? '1' : '0'} aria-hidden={!t.then}>{withArrows(LEGEND)}</span>
-        <span data-on={t.then ? '0' : '1'} aria-hidden={t.then}>{NOT_PINNED}</span>
+        <span data-on={t.then ? '0' : '1'} aria-hidden={t.then} inert={t.then || undefined}>{NOT_PINNED}{' '}
+          <button type="button" className="link" onClick={() => { runFeature('compare', 'Compare'); }}>{PIN_WORDS}</button></span>
       </p>
+      {/* (the room for the response line is always kept, a line high: a change that answers "did it work?" fills it and the card never grows) */}
+      <p className="pz-foot pz-tn-resp" data-on={line ? '1' : '0'} aria-hidden={!line}>{line ?? '\u00a0'}</p>
     </div>
   );
 }
