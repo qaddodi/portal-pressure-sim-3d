@@ -15,6 +15,7 @@ import type { DopMode } from '../tests/doppler/model.ts';
 import { AbdomenPane } from '../tests/abdomen/AbdomenPane.tsx';
 import { StentBack } from './stent.tsx';
 import { HE_CHOICES, LAB_CHOICES, type ScoreLabs } from './scores-live.ts';
+import { SWEEPS } from './decide-tools.ts';
 import './flip.css';
 import './controls.css';
 
@@ -138,11 +139,17 @@ function ScoresBack(): ReactNode {
   );
 }
 
+/** The What if card's back: the setting swept (the others stay as the patient has them). */
+function WhatIfBack(): ReactNode {
+  const [{ sweep }, setTune] = useTuneOf('whatif');
+  return row('Setting to vary', <Words label="Setting to vary" items={SWEEPS} value={sweep} onPick={(v) => setTune({ sweep: v })} />);
+}
+
 /** The back of a card: its settings, laid over the picture's place (the picture keeps its size under it). */
 export function CardBack({ id }: { id: CardId }): ReactNode {
   const body = id === 'doppler' ? <DopplerBack /> : id === 'fibroscan' ? <FibroBack /> : id === 'endoscopy' ? <EndoBack />
     // (the ascites card's back: serum albumin and diuretics, the Tests pane's own two rows; its face keeps the belly, the tap and the drain)
     : id === 'abdomen' ? <AbdomenPane part="back" /> : id === 'lumen' ? <LumenBack /> : id === 'stent' ? <StentBack />
-    : id === 'scores' ? <ScoresBack /> : null;
+    : id === 'scores' ? <ScoresBack /> : id === 'whatif' ? <WhatIfBack /> : null;
   return <div className="wg-back" role="group" aria-label={`${nameOf(id)} settings`}><p className="wg-bs">Settings for this card</p>{body}</div>;
 }

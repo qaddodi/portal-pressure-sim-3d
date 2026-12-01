@@ -37,6 +37,9 @@ export const REGISTRY = [
   { id: 'trials', group: 'Decide', name: 'Closest trial', kind: 'trial', pane: 'trials' },
   // (the Tests card's IR Watch row and its PPG by IR as a card, owner's pick B1, docs/approved/card-controls.md; a slide's procedure is the deck's step rail, not a data card)
   { id: 'watch', group: 'Decide', name: 'Watch a procedure', kind: 'watch', pane: null },
+  // (the slide decks' treatment menu and curve card on the live patient: Fable cards review recs 31 and 36, owner 1 Dec 2026; widgets/decide.tsx)
+  { id: 'treat', group: 'Decide', name: 'What each treatment would do', kind: 'menu', pane: null },
+  { id: 'whatif', group: 'Decide', name: 'What if, one setting swept', kind: 'curve', pane: null },
   // (Course holds the cards of time, Fable rec 39, 1 Dec: the beat card moves here; rec 34: the long view of the record since the page began, with every change marked, is Tests' own
   // Over time pane, the only home of that view outside Tests)
   { id: 'overtime', group: 'Course', name: 'Pressures over time', kind: 'trace', pane: null },
@@ -71,5 +74,5 @@ export const cardsOf = (g: Group): CardId[] => CARDS.filter((c) => c.group === g
 export const SLIDE_KIND = Object.fromEntries(CARDS.map((c) => [c.id, c.kind])) as Record<CardId, string>;
 
 /** The cards with a back (docs/approved/card-edit.md): a choice of their own to keep, so a flip button in the head turns them over to it. */
-export const HAS_BACK: readonly CardId[] = ['doppler', 'fibroscan', 'endoscopy', 'abdomen', 'lumen', 'stent', 'scores'];
+export const HAS_BACK: readonly CardId[] = ['doppler', 'fibroscan', 'endoscopy', 'abdomen', 'lumen', 'stent', 'scores', 'whatif'];
 export const hasBack = (id: CardId): boolean => HAS_BACK.includes(id);
