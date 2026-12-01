@@ -237,7 +237,8 @@ test('on a Mac a card is the menus\' glass with no outline, tight padding and on
     assert.doesNotMatch(body, /hairline|glass-edge|border: [1-9]/, `${sel}: no edge drawn round the card (${body})`);
   }
   const glass = readFileSync(`${ROOT}src/ui/glass.css`, 'utf8');
-  assert.ok(glass.includes('.wg-col > .wg-card, .wg-gallery, .wg-foot, .wg-card.dragging'), 'the pinned card is in the one glass list the menus are in');
+  const glassList = (glass.split('\n').find((l) => l.includes('.wg-col > .wg-card,')) ?? '').split(',').map((x) => x.trim());   // the list's members, not its exact words
+  for (const m of ['.wg-col > .wg-card', '.wg-gallery', '.wg-foot', '.wg-card.dragging']) assert.ok(glassList.includes(m), `${m} is in the one glass list the menus are in`);
   // the column's mask is a backdrop root: on all the time, the pinned cards' glass blurred nothing; it is on only while the cards are taller than the room
   const col = /\.wg-col \{([^}]*)\}/.exec(WCSS)?.[1] ?? '';
   assert.doesNotMatch(col, /mask-image/);

@@ -79,5 +79,5 @@
 .pz-thennow .pz-table thead th.num span { display: block; white-space: normal; line-height: 1.15; }
 .pz-thennow .pz-table tbody th { white-space: nowrap; }
 .pz-tn-foot { display: grid; margin: .6em 0 0; }
-.pz-tn-foot > span { grid-area: 1 / 1; transition: opacity var(--d-flip, .2s) var(--ease-move, ease); }
+.pz-tn-foot > span { grid-area: 1 / 1; transition: opacity var(--d-flip) var(--ease); }
 .pz-tn-foot > span[data-on="0"] { opacity: 0; pointer-events: none; }
