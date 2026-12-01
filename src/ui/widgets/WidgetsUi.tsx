@@ -189,7 +189,7 @@ function MacWidgets({ away }: { away: boolean }) {
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   };
 
-  // (a left-column panel, the liver or vessel card or a case's stop card, stands beside the pinned cards: surface/panel-place.ts leftBeside; they stay)
+  // (a left-column panel, the liver or vessel card or a case's stop card, opens in the right column: surface/panel-place.ts rightBeside; the pinned cards stay)
   const hideCol = away;
   return (
     <>

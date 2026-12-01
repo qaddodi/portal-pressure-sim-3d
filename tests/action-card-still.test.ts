@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { deviceClass, type Viewport } from '../src/ui/layout/device.ts';
-import { panelPlace, placedBox, leftBeside } from '../src/ui/surface/panel-place.ts';
+import { panelPlace, placedBox, rightBeside } from '../src/ui/surface/panel-place.ts';
 import { figureRoom, liveFigureRoom, publishPanel, usePanelRoom, type PanelBox } from '../src/ui/surface/room.ts';
 import { takesRoom, SURFACES, type PanelId } from '../src/ui/surface/kinds.ts';
 import { surfaceModeOf } from '../src/ui/surface/mode.ts';
@@ -29,8 +29,8 @@ for (const [w, h] of SCREENS) {
     // a floating card (a Mac, an iPad on its side, a phone on its side): its box, beside the pinned cards or not, at any height, alone or with a right panel or a case cut
     if (mode === 'float') {
       for (const pinned of [0, 1, 2]) for (const ch of CARD_HEIGHTS) {
-        const place = panelPlace('action', vp, d, { leftAt: leftBeside(vp, d, pinned) });
-        const card: PanelBox = { rect: placedBox(place, ch), side: 'left', still: !takesRoom('action') };
+        const place = panelPlace('action', vp, d, { leftAt: rightBeside(vp, d, pinned), right: pinned > 0 });
+        const card: PanelBox = { rect: placedBox(place, ch), side: pinned > 0 && d === 'desktop' ? 'right' : 'left', still: !takesRoom('action') };
         const right: PanelBox = { rect: placedBox(panelPlace('history', vp, d), 480), side: 'right' };
         assert.deepEqual(figureRoom(room, [card]), figureRoom(room, []), `pinned ${pinned}, card ${ch} px`);
         assert.deepEqual(figureRoom(room, [right, card]), figureRoom(room, [right]), `beside History, pinned ${pinned}, card ${ch} px`);
