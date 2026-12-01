@@ -37,7 +37,8 @@ test('the recompensation quick checks match the teaching slide and Baveno VIII 7
   for (const needle of ['all three for >6 consecutive months', 'if bleeding was the decompensating event', 'Child–Pugh A5 or A6']) {
     assert.ok(t.split(needle).length - 1 >= 2, `${needle} appears in the check answers and the summary`);
   }
-  const slide = /Baveno VIII requires all of:[^"]*/.exec(t)![0];
-  assert.match(slide, /the cause, the ascites and the HE criteria each for >6 consecutive months/);
+  // (the teaching slide's line gives the >6 months and Child-Pugh A; since 1 Dec its note gives only the rest of the criteria, tests/notes-no-repeats.test.ts)
+  const slide = /"line": "[^"]*the cause, the ascites and the HE criteria must each last >6 consecutive months[^"]*"[\s\S]*?Baveno VIII requires all of the criteria:[^"]*/.exec(t)?.[0] ?? '';
   assert.match(slide, /Child–Pugh A5 or A6/);
+  assert.match(slide, /no clinical HE off lactulose, rifaximin or LOLA/);
 });

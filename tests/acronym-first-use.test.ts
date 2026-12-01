@@ -45,7 +45,11 @@ test('every talk spells out BRTO, BATO, PARTO and CARTO at first use: on screen,
       ...d.slides.map((s) => ({ at: `slide ${String(s.id)}`, text: screen(s).join('\n') })),
       { at: 'quick check', text: screen(d.checks).join('\n') },
     ];
-    const notes = d.slides.map((s) => ({ at: `notes of ${String(s.id)}`, text: typeof s.notes === 'string' ? s.notes : '' }));
+    // (a note prints under its slide's card, which may spell the acronym out: the note then does not say it again, 1 Dec "NO repetitions", tests/notes-no-repeats.test.ts)
+    const notes = d.slides.map((s) => {
+      const text = typeof s.notes === 'string' ? s.notes : '', card = screen(s).join('\n');
+      return { at: `notes of ${String(s.id)}`, text: Object.keys(SPELLED).reduce((t, ac) => (uses(t, ac) && spells(card, ac) ? `${t}\n${SPELLED[ac]} (${ac})` : t), text) };
+    });
     const say = d.slides.map((s) => ({ at: `say of ${String(s.id)}`, text: SAY[id]?.[String(s.id)] ?? '' }));
     for (const ac of Object.keys(SPELLED)) {
       for (const [where, units] of [['on screen', onScreen], ['notes', notes], ['say', say]] as const) {
