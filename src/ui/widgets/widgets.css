@@ -154,7 +154,7 @@ button.wg-rt:disabled { cursor: default; }
 /* in the gallery: a faint tile of the gallery's glass (glass is never nested); a pinned one is dimmed and says Pinned */
 .wg-readings .wg-rt > .pz-tile { background: color-mix(in srgb, var(--text) 5%, transparent); }
 .wg-rt.is-pinned > .pz-tile { opacity: .45; }
-.wg-rt-word, .wg-rt-act { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 600 var(--t-cap) var(--ui); color: var(--text); }
+.wg-rt-word, .wg-rt-act { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 600 var(--t-cap) var(--ui); color: var(--accent); }
 .wg-rt-act { bottom: 2px; min-height: var(--hit, 36px); border: 0; background: none; color: var(--accent); cursor: pointer; }
 .wg-readings { width: 100%; }
 .wg-rlist { align-items: stretch; }

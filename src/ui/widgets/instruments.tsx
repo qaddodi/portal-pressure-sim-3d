@@ -9,6 +9,7 @@ import { lazyRetry } from '../../boot/lazy-retry.ts';
 import { LazyBoundary } from '../shell/LazyBoundary.tsx';
 import { LOADERS } from '../tests/dock/lazy.ts';
 import { BeatCard } from '../tests/slide/BeatCard.tsx';
+import { OverTimePane } from '../tests/trace/OverTimePane.tsx';
 import { startFeed } from '../tests/feed.ts';
 import { Monitor, type MonSource } from '../tests/ir/Monitor.tsx';
 import { hvpgFrame, type TraceSt } from '../tests/ir/hvpg.ts';
@@ -28,7 +29,7 @@ const EndoPane = lazyRetry(() => LOADERS.endoscopy().then((m) => ({ default: m.E
 const FibroPane = lazyRetry(() => LOADERS.fibroscan().then((m) => ({ default: m.FibroPane })));
 const ClosestTrial = lazyRetry(() => import('./ClosestTrial.tsx'));
 
-export type InstrumentId = 'overtime' | 'doppler' | 'fibroscan' | 'endoscopy' | 'trials';
+export type InstrumentId = 'overtime' | 'trend' | 'doppler' | 'fibroscan' | 'endoscopy' | 'trials';
 
 /** A Tests pane as a card: the plot's height and the square from the card's width (a slide's data card asks the same, ui/talk/ToolCardBody.tsx Instrument). */
 export function InstrumentPicture({ id, square }: { id: InstrumentId; square: number }): ReactNode {
@@ -43,6 +44,8 @@ export function InstrumentPicture({ id, square }: { id: InstrumentId; square: nu
   switch (id) {
     // (the slide's beat card, live: owner's pick B2, 1 Dec 2026; no pinned moment on it)
     case 'overtime': pane = <BeatCard fp={null} />; break;
+    // (the record since the page began, HVPG, PPG and the pressures against time with each change marked: Tests' Over time pane, Fable rec 34)
+    case 'trend': pane = <OverTimePane plot={plot} />; break;
     case 'doppler': pane = <LazyBoundary height={plot}><DopplerPane {...p} tune={tune} onTune={(t) => setTune('doppler', t)} /></LazyBoundary>; break;
     case 'fibroscan': pane = <LazyBoundary height={plot}><FibroPane {...p} organ={organ} /></LazyBoundary>; break;
     // (the slide card's whole round picture, live, with Band at the end of its foot line: A1)

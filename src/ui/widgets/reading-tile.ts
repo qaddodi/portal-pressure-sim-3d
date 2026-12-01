@@ -8,5 +8,5 @@ export function readingTile(k: ReadingKey, fp: Fp): TileView {
   const t = tileView(k, fp);
   const m = k === 'map' ? /^(\d+\/\d+) \((\d+)\)$/.exec(t.text) : null;
   if (!m) return t;
-  return { ...t, name: 'Mean BP', short: null, text: m[2]!, word: t.word ? `${m[1]}, ${t.word.toLowerCase()}` : m[1]! };
+  return { ...t, name: 'MAP', short: null, text: m[2]!, word: t.word ? `${m[1]}, ${t.word.toLowerCase()}` : m[1]! };
 }
