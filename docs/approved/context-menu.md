@@ -15,6 +15,19 @@ His iPhone screenshot showed the foot sheet sitting over the view switcher, and 
 ## Copy figure and Save figure removed (1 Dec 2026, 1:27 PM)
 "It seems those figure options save and capture aren't necessary." They are in no menu now: not in Layers or Blood (moved out earlier), and not in this menu on Mac or iPad (the Figure group is gone), and not in a talk. Settings > Capture screen stays as it is and covers them. The menu in a talk shows nothing (as before the menu existed). Empty figure on Mac or iPad shows only the Layers row. The code behind them (`figure-image-dom.ts`) stays, unused by any menu. Everything below that mentions a Figure group, Copy figure or Save figure, panel D's Figure rows, or "in a talk" is superseded by this.
 
+## Second look: Measure, Disease, Treat, Go (1 Dec 2026, 2:37 PM, "ok fix the right menu all yes")
+He approved all eight recommendations of `/mnt/project-files/reviews/2026-12-01-context-menu-opus/RECS.md`. This section supersedes the Order line under Traits and the "Narrow and Clot keep the mock's chevron" difference. Code: `model.ts` `groupsFor`, `ContextMenu.tsx` `run`.
+1. **Measure** replaces Look: the test a clinician uses on the thing. Doppler where the card has it; HVPG on the hepatic veins (RHV, MHV, LHV) and the liver; FibroScan on the liver; Spleen stiffness on the spleen; Endoscopy on the varices; Test in IR on a TIPS or DIPS.
+2. Measure rows open today's instrument for that exact thing (Doppler on the vessel pointed at; HVPG is the IR card measuring with the catheter wedged, as a case's Look closer asks it; FibroScan on the liver or on the spleen). They move to the unified instrument card when that plan lands (`reviews/2026-12-01-cards-unify/PLAN.md`).
+3. Change is split. **Disease**: Narrow, Clot, Cirrhosis, Fibrosis (the card's sliders). **Treat**: Stent open, Edit stent, Add shunt from here, Band (EVL), Gastric balloon, Esophageal balloon, Occlude or BRTO, Remove (the card's own words; a switch says "on" at the right while it is on).
+4. No chevron on Narrow and Clot (a chevron promises a menu of its own; only Layers keeps one). A Disease row opens the card with that slider ready. When the card's flip edit side (D1) lands, it opens on that side.
+5. Order: Open card, Measure, Disease, Treat, Go. Look before you touch.
+6. Up as well as down. In the lobule every menu ends with "Back to the anatomy"; in the sinusoid, "Back to the lobule". The sinusoid view is never an empty menu: anywhere on it is the lobule's Sinusoid (Open card, Cirrhosis, Fibrosis, Back to the lobule).
+7. Organs and varices carry their own card's rows: the liver (HVPG, FibroScan, Cirrhosis, Open the lobule), the spleen (Spleen stiffness, Clot, Go to splenic vein), the varices (Endoscopy, Band, balloons, BRTO, Go to left gastric vein or short gastric veins). A card's links read "Go to …".
+8. Empty figure: **Reset the view** first (the same as Fit and the 0 key, eased home), then Layers, then Go. Not in the sinusoid, where Fit is the way back to the lobule and Back to the lobule says it.
+- A row is never clipped: a card word longer than 26 characters is said by the card's short word ("BRTO" for "Occlude the gastrorenal shunt (BRTO)").
+- Rejected in the same review: adding the wedge pressure to a hepatic vein's head (the approved head stays).
+
 ## Traits (the target)
 - Ruled list on the app's glass (`glass.css`, `.cm`), 236 px wide, 10 px corners, the card's soft lift as the only shadow. Display face 17 px for the name, 12 px readings under it (value in ink, unit in grey): `16 mmHg · 1.0 L/min · 12 mm`.
 - Rows 36 px (mouse) on hairlines, 14 px; small uppercase headings 12 px. Words only: no icons, pills, dots, chips, badges or underlines. The hot row (first row at the start, then the pointer or the arrow keys) is the accent wash (`--accent-soft`).

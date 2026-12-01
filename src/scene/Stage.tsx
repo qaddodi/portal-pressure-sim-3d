@@ -322,7 +322,12 @@ function SceneBridge() {
           return;
         }
         if (talkOn()) return;   // (a talk's figure has no menu: nothing is picked)
-        if (cel.view === 'sinusoid') { openContextMenu(x, y, !!touch, none); return; }
+        // the sinusoid view is one sinusoid: anywhere on it is the lobule's Sinusoid (its card, its fibrosis, and Back to the lobule; owner, 1 Dec "all yes")
+        if (cel.view === 'sinusoid') {
+          const sel: Sel = { type: 'lobule', part: 'sin' };
+          openContextMenu(x, y, !!touch, { sel, open: () => { const cur = useSelection.getState().sel; if (!(cur?.type === 'lobule' && cur.part === 'sin')) selectStructure(sel); } });
+          return;
+        }
         if (cel.view === 'lobule') {
           const h = cel.pickLobule(x, y, raycaster.current), sel = h ? lobuleSel(h) : null;
           openContextMenu(x, y, !!touch, sel ? { sel, open: () => { const cur = useSelection.getState().sel; if (!(cur?.type === 'lobule' && cur.part === sel.part && cur.zone === sel.zone)) lobulePicked(sel, h); } } : none);

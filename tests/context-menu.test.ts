@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
 import { cardFor, normalizeSel } from '../src/ui/action/cards.ts';
-import { CM_WORDS, LIVER_VESSELS, flatRows, groupsFor, placeFloat, type CmInput, type CmKind } from '../src/ui/shell/context-menu/model.ts';
+import { CM_WORDS, LIVER_VESSELS, ROW_CHARS, flatRows, groupsFor, menuLabel, placeFloat, type CmInput, type CmKind } from '../src/ui/shell/context-menu/model.ts';
 import { createGestures, HOLD_MS, type GestureEnv, type GestureHost } from '../src/scene/gesture/controller.ts';
 import { cardKeys, focusCardVerb } from '../src/ui/action/card-keys.ts';
 import { openContextMenu, closeContextMenu, useContextMenu } from '../src/ui/shell/context-menu/store.ts';
@@ -14,11 +14,22 @@ const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'ut
 const VIEWS = ['anatomic', 'circuit', 'lobule', 'sinusoid'];
 const ids = (g: ReturnType<typeof groupsFor>) => flatRows(g).map((r) => r.id);
 
+/** What the menu is given for an organ: its card's verbs, words, links, as the menu reads them (switches off). */
+function organInput(id: string, view: string): CmInput {
+  return { kind: 'organ', view, ...readCard(cardFor({ type: 'organ', id })), organ: id };
+}
+
 /** What the menu is given for a vessel, read from the card catalogue the way the menu reads it. */
 function inputFor(edgeId: string, view: string, touch = false): CmInput {
   const sel = normalizeSel({ type: 'edge', id: edgeId }), card = sel ? cardFor(sel) : null;
   const kind: CmKind = !card ? 'empty' : card.sel.type === 'edge' ? 'edge' : card.sel.type === 'lobule' ? 'lobule' : 'organ';
-  return { kind, view, verbs: new Set((card?.verbs ?? []).flatMap((v) => (v.id ? [v.id] : []))), edge: card?.edge, touch };
+  return { kind, view, ...readCard(card), edge: card?.edge, organ: card?.sel.type === 'organ' ? card.sel.id : undefined, touch };
+}
+/** A card's verbs, words and links, as the menu reads them (ContextMenu.tsx `shows`; every verb shown, switches off). */
+function readCard(card: ReturnType<typeof cardFor>): Pick<CmInput, 'verbs' | 'labels' | 'links'> {
+  const verbs = new Set<string>(), labels: Record<string, string> = {}, links: string[] = [];
+  for (const v of card?.verbs ?? []) { if (v.type === 'link') links.push(v.label ?? ''); else if (v.id) { verbs.add(v.id); labels[v.id] ??= menuLabel(v.label ?? '', v.short); } }
+  return { verbs, labels, links };
 }
 
 test('every vessel, in every view: Open card is the first row and the rows in between are the card\'s own verbs', () => {
@@ -32,22 +43,19 @@ test('every vessel, in every view: Open card is the first row and the rows in be
       assert.equal(rows[0], 'open', `${e.id}/${view}: Open card first`);
       assert.ok(!rows.includes('copy' as never) && !rows.includes('save' as never), 'no Copy or Save figure');
       const has = (id: string): boolean => card.verbs.some((v) => v.id === id);
-      assert.equal(rows.includes('narrow'), card.sel.type === 'edge' && has('narrow'), `${e.id}: Narrow only where the card has the Stenosis slider`);
-      assert.equal(rows.includes('clot'), card.sel.type === 'edge' && has('clot'), `${e.id}: Clot only where the card has the Thrombus slider`);
-      assert.equal(rows.includes('doppler'), card.sel.type === 'edge' && has('doppler'));
-      assert.equal(rows.includes('ir'), card.sel.type === 'edge' && has('ir'));
+      for (const id of ['narrow', 'clot', 'cirrhosis', 'doppler', 'ir', 'endoscope', 'band', 'shunt', 'occlude']) assert.equal(rows.includes(id as never), has(id), `${e.id}/${view}: ${id} only where the card has it`);
       assert.equal(new Set(rows).size, rows.length, 'no row twice');
     }
   }
   assert.ok(vessels > 40, `read ${vessels} vessels`);
 });
 
-test('the portal vein reads as the mock does: Open card, Change (Narrow, Clot, Add shunt), Look (Doppler); no Figure group, no Name on the figure and no Focus', () => {
+test('the portal vein (owner, 1 Dec "all yes"): Open card, Measure (Doppler), Disease (Narrow, Clot), Treat (Add shunt); no chevrons on rows that open the card', () => {
   const g = groupsFor(inputFor('PV_TRUNK', 'anatomic'));
-  assert.deepEqual(g.map((x) => x.title), [null, 'Change', 'Look']);
-  assert.deepEqual(g.map((x) => x.rows.map((r) => r.label)), [['Open card'], ['Narrow', 'Clot', 'Add shunt from here'], ['Doppler']]);
+  assert.deepEqual(g.map((x) => x.title), [null, 'Measure', 'Disease', 'Treat']);
+  assert.deepEqual(g.map((x) => x.rows.map((r) => r.label)), [['Open card'], ['Doppler'], ['Narrow', 'Clot'], ['Add shunt from here']]);
   assert.equal(g[0]!.rows[0]!.hint, 'click');
-  assert.ok(g[1]!.rows[0]!.chev && g[1]!.rows[1]!.chev && !g[1]!.rows[2]!.chev, 'Narrow and Clot go to the card: a chevron; Add shunt does not');
+  assert.ok(g.every((x) => x.rows.every((r) => !r.chev)), 'a chevron promises a menu of its own: only Layers has one');
   const all = JSON.stringify(g);
   assert.ok(!/Name on the figure|Focus on this vessel|Put back|None|25%|50%/.test(all), 'nothing he did not ask for, and no preset steps');
 });
@@ -62,17 +70,49 @@ test('a finger sees no "click" hint; a TIPS shows Test in IR and no Narrow or Cl
 });
 
 test('an organ, a lobule part and empty space: their own rows; empty space leads to Layers', () => {
-  const liver = groupsFor({ kind: 'organ', view: 'anatomic', verbs: new Set(['lobule']) });
-  assert.deepEqual(ids(liver), ['open', 'lobule']);
-  const heart = groupsFor({ kind: 'organ', view: 'anatomic', verbs: new Set() });
-  assert.deepEqual(ids(heart), ['open']);
+  const liver = groupsFor(organInput('liver', 'anatomic'));
+  assert.deepEqual(ids(liver), ['open', 'hvpg', 'fibroscan', 'cirrhosis', 'lobule']);
+  assert.deepEqual(liver.map((g) => g.title), [null, 'Measure', 'Disease', 'Go']);
+  assert.deepEqual(ids(groupsFor(organInput('spleen', 'anatomic'))), ['open', 'spleen-stiff', 'clot', 'link:0']);
+  assert.equal(flatRows(groupsFor(organInput('spleen', 'anatomic'))).at(-1)!.label, 'Go to splenic vein');
+  assert.deepEqual(ids(groupsFor(organInput('varices', 'anatomic'))), ['open', 'endoscope', 'band', 'balloon-gas', 'balloon', 'link:0']);
+  assert.deepEqual(ids(groupsFor(organInput('gastric', 'anatomic'))), ['open', 'endoscope', 'balloon-gas', 'occlude', 'link:0']);
+  assert.deepEqual(ids(groupsFor(organInput('heart', 'anatomic'))), ['open']);
   const part = groupsFor({ kind: 'lobule', view: 'lobule', verbs: new Set() });
-  assert.deepEqual(ids(part), ['open', 'sinusoid']);
+  assert.deepEqual(ids(part), ['open', 'sinusoid', 'up']);
+  assert.equal(flatRows(part).at(-1)!.label, 'Back to the anatomy');
+  const want: Record<string, string[]> = { anatomic: ['reset', 'layers'], circuit: ['reset', 'layers'], lobule: ['reset', 'layers', 'up'], sinusoid: ['layers', 'up'] };
   for (const view of VIEWS) {
     const empty = groupsFor({ kind: 'empty', view, verbs: new Set(), lobuleLayers: view === 'lobule' || view === 'sinusoid' });
-    assert.deepEqual(ids(empty), ['layers'], view);
+    assert.deepEqual(ids(empty), want[view], view);
   }
-  assert.equal(groupsFor({ kind: 'empty', view: 'lobule', verbs: new Set(), lobuleLayers: true })[0]!.rows[0]!.label, 'Zones, Lymph, Bile, Trichrome');
+  assert.equal(flatRows(groupsFor({ kind: 'empty', view: 'lobule', verbs: new Set(), lobuleLayers: true }))[1]!.label, 'Zones, Lymph, Bile, Trichrome');
+});
+
+test('every view, every thing: Open card first, Measure before Disease before Treat before Go, a chevron only on Layers, no row twice; HVPG on the hepatic veins and the liver only', () => {
+  const ORDER = [null, 'Measure', 'Disease', 'Treat', 'Go'];
+  const inputs: CmInput[] = [];
+  for (const view of VIEWS) {
+    for (const e of EDGES as { id: string }[]) if (cardFor(normalizeSel({ type: 'edge', id: e.id }))) inputs.push(inputFor(e.id, view));
+    for (const o of ['liver', 'spleen', 'heart', 'varices', 'gastric']) inputs.push(organInput(o, view));
+  }
+  for (const i of inputs) {
+    const g = groupsFor(i), t = g.map((x) => x.title);
+    assert.deepEqual(t, ORDER.filter((x) => t.includes(x)), `${i.edge ?? i.organ}/${i.view}: ${t.join()}`);
+    const rows = ids(g);
+    assert.equal(new Set(rows).size, rows.length);
+    assert.ok(flatRows(g).every((r) => !r.chev));
+    for (const r of flatRows(g)) assert.ok(r.label.length <= ROW_CHARS, `${r.label}: longer than the menu holds`);
+    assert.equal(rows.includes('hvpg'), (i.kind === 'edge' && ['RHV_IVC', 'MHV_IVC', 'LHV_IVC'].includes(i.edge ?? '')) || (i.kind === 'organ' && i.organ === 'liver'), `${i.edge ?? i.organ}`);
+  }
+  assert.ok(inputs.length > 150);
+  // the sinusoid view: anywhere on it is the lobule's Sinusoid, with Back to the lobule; never an empty menu
+  const stage = src('src/scene/Stage.tsx');
+  assert.match(stage, /if \(cel\.view === 'sinusoid'\) \{\s+const sel: Sel = \{ type: 'lobule', part: 'sin' \};\s+openContextMenu/);
+  const sin = cardFor({ type: 'lobule', part: 'sin' })!;
+  const g = groupsFor({ kind: 'lobule', view: 'sinusoid', verbs: new Set(sin.verbs.flatMap((v) => (v.id ? [v.id] : []))) });
+  assert.deepEqual(ids(g), ['open', 'cirrhosis', 'fibrosis', 'up']);
+  assert.equal(flatRows(g).at(-1)!.label, 'Back to the lobule');
 });
 
 test('Copy figure and Save figure are in no menu: not Layers or Blood, not the figure\'s menu (owner, 1 Dec: "those figure options aren\'t necessary"; Settings > Capture screen covers them)', () => {
@@ -100,7 +140,9 @@ test('the menu is a ruled list in the app\'s tokens: no icons, pills, dots or un
   assert.match(src('src/ui/glass.css'), /\.menu, \.fcm,/, 'it wears the one glass');
   const tsx = src('src/ui/shell/context-menu/ContextMenu.tsx');
   assert.ok(!/<Icon|<I /.test(tsx), 'words only');
-  assert.ok(!/setHand|setOrbit|sceneApi\.(zoom|pan|camera)|refitFigure/.test(tsx), 'the menu never touches pan or zoom');
+  assert.ok(!/setHand|setOrbit|sceneApi\.(zoom|pan|camera)/.test(tsx), 'the menu never touches pan or zoom');
+  assert.equal([...tsx.matchAll(/refitFigure\(\)/g)].length, 1, 'only its Reset the view row (owner, 1 Dec "all yes") brings the view home');
+  assert.match(tsx, /if \(id === 'reset'\) \{ refitFigure\(\); return; \}/);
 });
 
 // ── the gesture: a finger that holds and lifts asks for the menu; a hold that moves still turns; a click still opens the card ──
