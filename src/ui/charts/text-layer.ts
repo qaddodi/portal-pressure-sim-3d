@@ -57,7 +57,9 @@ export function ends(anchor: TextShape['anchor'], d: number): { pre: number; suf
   return { pre: 0, suf: -d };
 }
 
-interface Slot { fresh: boolean; el: HTMLSpanElement; txt: HTMLSpanElement; halo: HTMLSpanElement | null; style: string; text: string; t: string; o: string; c: string; h: string; turn: number; link: string }
+interface Slot {
+  fresh: boolean; el: HTMLSpanElement; txt: HTMLSpanElement; halo: HTMLSpanElement | null; style: string; text: string; t: string; o: string; c: string; h: string; turn: number; link: string;
+}
 
 /** A word's link to a vessel (rec 84, link.ts): the key on the word's box (`data-link`, read by link-wire.ts's listeners), the class that lets it take the pointer, and the mark when its vessel is
  *  pointed at now. Written when the key changes; the mark itself is kept by link-wire.ts as the pointing changes. */
