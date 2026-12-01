@@ -54,3 +54,22 @@ test('the menu opens from every widget card on a Mac, through the one app menu; 
   assert.match(cm, /const groups = useMemo\(\(\) => \(own \? own\.groups :/);
   assert.match(css, /\.wg-col > \.wg-card:focus-visible \{ outline: none; \}/, 'no ring: cards carry no outline');
 });
+
+test('a pinned card keeps its element (and so its focus and its drawn pictures) when it moves: the column is one flat list keyed by card', async () => {
+  const { Children, createElement } = await import('react');
+  const ui = src('src/ui/widgets/WidgetsUi.tsx');
+  const col = ui.slice(ui.indexOf('{shown.flatMap(({ id, leaving }) => {'), ui.indexOf('{drag && drag.fits && drag.at != null && drag.at >= rest.length'));
+  assert.ok(col.length > 0, 'the column is built by flatMap');
+  assert.match(col, /return slot \? \[slot, card\] : \[card\];/);
+  assert.doesNotMatch(col, /return \[slot, <WidgetCard/, 'no unkeyed pair per card');
+  // React's own keys for the two shapes: the pair is matched by its place, the flat list by the card
+  const card = (id: string) => createElement('article', { key: id });
+  const keysOf = (kids: Parameters<typeof Children.toArray>[0]) => Children.toArray(kids).map((k) => (k as { key: string }).key);
+  const flat = (ids: string[]) => keysOf(ids.flatMap((id) => [card(id)]));
+  const pairs = (ids: string[]) => keysOf(ids.map((id) => [null, card(id)]));
+  assert.deepEqual(flat(['a', 'b']).sort(), flat(['b', 'a']).sort(), 'flat: the card keeps its key at any place');
+  assert.equal(pairs(['a', 'b'])[0], '.0:$a');
+  assert.equal(pairs(['b', 'a'])[1], '.1:$a', 'pairs: card a moved down is a new key, so a new element (focus lost, pictures drawn again)');
+  assert.equal(flat(['a', 'b'])[0], '.$a');
+  assert.equal(flat(['b', 'a'])[1], '.$a', 'flat: the same key, the same element');
+});

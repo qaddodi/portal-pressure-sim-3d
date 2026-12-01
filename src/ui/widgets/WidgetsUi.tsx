@@ -478,7 +478,9 @@ function MacWidgets({ away }: { away: boolean }) {
         style={{ left: col.x - LIFT_X, top: col.y - LIFT_TOP, width: col.w + 2 * LIFT_X, maxHeight: col.h + LIFT_TOP }} aria-label="Pinned cards">
         {/* the pinned readings, three to the cards' width, over the pinned cards (ReadingsUi.tsx) */}
         <PinnedReadings open={open} />
-        {shown.map(({ id, leaving }) => {
+        {/* One flat list keyed by card (rec 85): each card keeps its element wherever it moves (Alt and an arrow, the menu, a drag), so it is never torn down and drawn again
+            and keeps the focus. Before, each card stood in an unkeyed pair [slot, card], which React matches by place: a card moved to another place was a new card. */}
+        {shown.flatMap(({ id, leaving }) => {
           // (a pinned card being dragged stands lifted out of the column, unseen and taking no room, while its still moves; the places are the other cards')
           const lifted = (drag?.from === 'pinned' && drag.id === id) || gone === id, at = rest.indexOf(id);
           // (a card past the ones that stand waits off the column: unseen, out of its flow, measured, so it comes back once there is room; rec 43)
@@ -487,8 +489,9 @@ function MacWidgets({ away }: { away: boolean }) {
           // (the column parts where the dragged card would land: a slot its height opens, and the cards under it glide down; card rec 7)
           const slot = !!drag && drag.fits && drag.at != null && !lifted && drag.at === at ? <div key="slot" className="wg-slot" style={{ height: drag.h }} aria-hidden="true" /> : null;
           const cls = `${leaving ? 'leaving' : ''}${swap ? ' swap' : ''}${lifted ? ' lifted' : ''}${off ? ' off' : ''}${landed === id ? ' landed' : ''}`;
-          return [slot, <WidgetCard key={id} id={id} square={square} cls={cls} act="Remove" actHidden={!open || leaving} onAct={() => unpin(id)}
-            onPointerDown={leaving ? undefined : startDrag(id, 'pinned')} onMenu={leaving || off ? undefined : menuOf(id)} onKey={leaving || off ? undefined : keyOf(id)} />];
+          const card = <WidgetCard key={id} id={id} square={square} cls={cls} act="Remove" actHidden={!open || leaving} onAct={() => unpin(id)}
+            onPointerDown={leaving ? undefined : startDrag(id, 'pinned')} onMenu={leaving || off ? undefined : menuOf(id)} onKey={leaving || off ? undefined : keyOf(id)} />;
+          return slot ? [slot, card] : [card];
         })}
         {drag && drag.fits && drag.at != null && drag.at >= rest.length ? <div key="slot" className="wg-slot" style={{ height: drag.h }} aria-hidden="true" /> : null}
         {pinned.length || nReadings ? (
