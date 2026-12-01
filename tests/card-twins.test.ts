@@ -57,5 +57,5 @@ test('the declared differences stay few: a row that shares and differs names wha
   for (const r of both) assert.ok(r.twin.differs!.length < 200, `${r.id}: say it in one line`);
   // today's differences (rec 70): ladder, abdomen (shared pane, different back), HVPG, stent, Trend, Watch, Then and now (found by this test), Readouts
   const differing = REGISTRY.filter((r) => r.twin.differs).map((r) => r.id).sort().join(' ');
-  assert.equal(differing, 'abdomen hvpg ladder readouts stent thennow trend watch');
+  assert.equal(differing, 'abdomen around hvpg ladder readouts stent thennow trend watch');
 });
