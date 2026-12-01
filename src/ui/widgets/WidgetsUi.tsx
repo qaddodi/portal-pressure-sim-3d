@@ -9,6 +9,7 @@ import { usePanelRoom } from '../surface/room.ts';
 import { Tabs } from '../surface/Tabs.tsx';
 import { GrabBar } from '../surface/parts.tsx';
 import { useOutsidePress } from '../surface/outside.ts';
+import { useBox } from '../bigtime/use-box.ts';
 import { I } from '../shell/icons.tsx';
 import { D_SURFACE, LEAVE_SLACK_MS } from '../motion.ts';
 import { usePresence, usePresentList } from '../surface/presence.ts';
@@ -25,10 +26,11 @@ interface CardProps {
   id: CardId; square: number; act?: string | null; onAct?(): void; cls?: string; style?: CSSProperties;
   /** the card's place in its group, in its head ("1 of 7": the phone's card, Q2) */ count?: string;
   onPointerDown?(e: RPointerEvent<HTMLElement>): void;
+  /** the card's box, for whoever measures it (the phone's sheet: does it fit, or scroll) */ boxRef?: (el: HTMLElement | null) => void;
 }
-function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, count }: CardProps) {
+function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, count, boxRef }: CardProps) {
   return (
-    <article className={`wg-card ${cls}`.trim()} data-card={id} style={style} onPointerDown={onPointerDown} aria-label={nameOf(id)}>
+    <article ref={boxRef} className={`wg-card ${cls}`.trim()} data-card={id} style={style} onPointerDown={onPointerDown} aria-label={nameOf(id)}>
       <div className="wg-head">
         <span className="wg-kick">{groupOf(id)}</span>
         {count ? <span className="wg-count" aria-live="polite">{count}</span> : null}
@@ -147,19 +149,24 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
     if (!s) return;
     const dx = e.clientX - s.x, dy = e.clientY - s.y;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1);
-    else if (dy > 60 && dy > Math.abs(dx) * 1.4) close();
+    else if (!scrolls && dy > 60 && dy > Math.abs(dx) * 1.4) close();
   };
   const square = Math.min(240, p.w - 32);
+  // Nothing is clipped (owner's standing rule): a card as tall as what it holds stands whole in the room over the dock; one taller than that room (a short phone, a tall card) keeps its size
+  // and scrolls in the sheet, as a Tests pane that cannot fit does (AGENTS.md, 26 Nov), and only then does the sheet give the vertical pan to the browser (a fitting card's swipe down closes it).
+  const fit = useBox<HTMLElement>();
+  const scrolls = fit.h > p.maxH;
   return (
     <>
       {sheet.shown ? (
         <section key="foot" ref={box} className={`wg-foot${sheet.leaving ? ' leaving' : ''}`} style={{ left: p.x, width: p.w, bottom: p.bottom }} aria-label="Cards"
           onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => { swipe.current = null; }}>
           <GrabBar />
-          <div className="wg-stage" style={{ maxHeight: p.maxH }}>
+          <div className={`wg-stage${scrolls ? ' scrolls' : ''}`} style={{ maxHeight: p.maxH }}>
             {cards.map(({ id, leaving: out }) => {
               const cls = out ? `leaving to-${dir > 0 ? 'left' : 'right'}` : `from-${dir > 0 ? 'right' : 'left'}`;
-              return <WidgetCard key={id} id={id as CardId} square={square} cls={cls} count={out ? undefined : `${at.at} of ${at.of}`} />;
+              const now = out ? {} : { count: `${at.at} of ${at.of}`, boxRef: fit.ref };
+              return <WidgetCard key={id} id={id as CardId} square={square} cls={cls} {...now} />;
             })}
           </div>
           <div className="wg-groups">{groupTabs(group, pickGroup)}</div>
