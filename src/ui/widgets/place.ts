@@ -40,3 +40,9 @@ export function footPlace(vp: Viewport, thumb: boolean): { x: number; w: number;
   const top = vp.safe.top + topBarH(vp, d) + M.sheetGap;
   return { x: Math.round((vp.w - w) / 2), w, bottom, maxH: Math.max(0, vp.h - top - bottom - FOOT_UNDER) };
 }
+
+/** The picture's boxes on every screen: a stacked data card's (`.pz.stack > .pz-data.has-tool > .pz-tool[data-kind]`), the boxes that size each picture to what it draws.
+ *  Not the wide slide card's (`.pz.pz-card.pz-wide`, e0d6b5ec): those size a picture by the window and by the room the deck's planner leaves it, which a widget card never has
+ *  (owner, 1 Dec 2:29 PM, Mac: the profile's box stood 384 px tall round a 251 px chart, `.pz:not(.stack) .pz-prof` 28 % of the window; the chart held to 540 px of a 608 px card,
+ *  `.pz:not(.stack):not(.port) .pz-data.has-tool { width: clamp(320px, 27vw, 540px) }`). The card's width and frame are the slide card's (slide-scale.ts, on the card itself). */
+export const PIC_CLASSES = 'pz stack';

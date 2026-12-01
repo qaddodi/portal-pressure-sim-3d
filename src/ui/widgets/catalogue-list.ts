@@ -14,7 +14,6 @@ export const CARDS = [
   { id: 'lobule', group: 'Pressure', name: 'Across the lobule' },
   { id: 'overtime', group: 'Pressure', name: 'Pressures over time' },
   { id: 'hvpg', group: 'Pressure', name: 'HVPG tracing' },
-  { id: 'readouts', group: 'Pressure', name: 'Readouts' },
   { id: 'stiffness', group: 'Look inside', name: 'Stiffness bar' },
   { id: 'spleen', group: 'Look inside', name: 'Spleen stiffness' },
   { id: 'abdomen', group: 'Look inside', name: 'Abdomen and ascites' },
@@ -41,7 +40,7 @@ export const cardsOf = (g: Group): CardId[] => CARDS.filter((c) => c.group === g
 /** The kind a slide's data card gives the same picture (ui/talk/ToolCard.tsx `.pz-tool[data-kind]`): the lifted card rules size and fit each picture by it, so a widget card's picture
  *  stands in the box a slide's data card gives it, never bare (owner, 1 Dec: the cards were "not at the right height or placement or proportions"). */
 export const SLIDE_KIND: Record<CardId, string> = {
-  profile: 'profile', ladder: 'ladder', flows: 'flows', inflow: 'flows', lobule: 'lobule', overtime: 'trace', hvpg: 'hvpg', readouts: 'readouts',
+  profile: 'profile', ladder: 'ladder', flows: 'flows', inflow: 'flows', lobule: 'lobule', overtime: 'trace', hvpg: 'hvpg',
   stiffness: 'stiffness', spleen: 'stiffness', abdomen: 'abdomen', lumen: 'lumen', doppler: 'doppler', fibroscan: 'fibroscan', endoscopy: 'scope',
   path: 'path', stopcarv: 'path', holdcarv: 'path', zones: 'criteria', trials: 'trial', vitals: 'vitals', fluid: 'fluid',
 };

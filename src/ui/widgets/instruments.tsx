@@ -1,4 +1,4 @@
-// The widget cards that are instruments (docs/approved/widget-cards.md): the Tests card's own panes (Readouts, Pressures over time, Doppler, FibroScan, Endoscopy, Trials), each read in
+// The widget cards that are instruments (docs/approved/widget-cards.md): the Tests card's own panes (Pressures over time, Doppler, FibroScan, Endoscopy, Trials), each read in
 // by the same loader the Tests card uses (tests/dock/lazy.ts), and two pictures made here from the chart families' parts: the HVPG catheter's finished tracing at the patient's own
 // free and wedged pressures, and the Baveno VIII first-visit zones with the patient's point (the Stiffness talk's "rules" slide, its own words: one source).
 // None of them puts a device on the figure or moves its camera: the devices follow the Tests card and a slide's instrument only (scene/devices/probes/bind-tests.ts).
@@ -6,7 +6,6 @@ import { useEffect, useMemo, type ReactNode } from 'react';
 import { lazyRetry } from '../../boot/lazy-retry.ts';
 import { LazyBoundary } from '../shell/LazyBoundary.tsx';
 import { LOADERS } from '../tests/dock/lazy.ts';
-import { ReadoutsPane } from '../tests/ReadoutsPane.tsx';
 import { OverTimePane } from '../tests/trace/OverTimePane.tsx';
 import { startFeed } from '../tests/feed.ts';
 import { Monitor, type MonSource } from '../tests/ir/Monitor.tsx';
@@ -22,7 +21,7 @@ const EndoPane = lazyRetry(() => LOADERS.endoscopy().then((m) => ({ default: m.E
 const FibroPane = lazyRetry(() => LOADERS.fibroscan().then((m) => ({ default: m.FibroPane })));
 const TrialsPane = lazyRetry(() => LOADERS.trials().then((m) => ({ default: m.TrialsPane })));
 
-export type InstrumentId = 'overtime' | 'readouts' | 'doppler' | 'fibroscan' | 'endoscopy' | 'trials';
+export type InstrumentId = 'overtime' | 'doppler' | 'fibroscan' | 'endoscopy' | 'trials';
 
 /** A Tests pane as a card: the plot's height and the square from the card's width (a slide's data card asks the same, ui/talk/ToolCardBody.tsx Instrument). */
 export function InstrumentPicture({ id, square }: { id: InstrumentId; square: number }): ReactNode {
@@ -31,7 +30,6 @@ export function InstrumentPicture({ id, square }: { id: InstrumentId; square: nu
   const plot = Math.round(Math.min(200, Math.max(150, square))), p = { narrow: true, plot, square: plot };
   let pane: ReactNode;
   switch (id) {
-    case 'readouts': pane = <ReadoutsPane narrow />; break;
     case 'overtime': pane = <OverTimePane plot={plot} />; break;
     case 'doppler': pane = <LazyBoundary height={plot}><DopplerPane {...p} /></LazyBoundary>; break;
     case 'fibroscan': pane = <LazyBoundary height={plot}><FibroPane {...p} /></LazyBoundary>; break;
