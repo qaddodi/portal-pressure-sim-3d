@@ -33,6 +33,7 @@ Rejected: A2 (everything on the face), A3 (everything on the back), 2.2 (the Dop
 - Rec 24: where the back is narrower than 380 px (a 375 px phone), the stent's View words go under the row's name.
 - The flipped back stands alone: the face under it is hidden by opacity, which no part of a picture can undo (the TIPS card's Tube vs patient chart stood through the back, e9888ef3).
 - Watch a procedure: the play glyph alone, no disc behind it (the mock's round fill was a pill with a fill, G2).
+- Watch a procedure on a short phone (his pick 1 of 3, 1 Dec 2026, 6:57 PM ET, "Step line under the rows"): on the phone's upright sheet under 700 px tall the four rows come first and the rail and step line sit under them, so all four rows show without scrolling (at 375 x 667 PPG by IR began 11 px under the fold). Rejected: dropping the rows' descriptions; keeping it as is. Larger phones, the side card, the Mac and slides keep B1's order.
 
 ## 6. The foot action as a word (Opus first-principles review rec 78, all yes 1 Dec 2026)
 - Option 1 (recommended, approved): the foot action is the accent word at the end of the foot line, in A1's place, same tap size. No filled button inside a card. Measure, Place a TIPS, Band and Drain share one rule (`.wg-actb` and its siblings in `controls.css`): weight 600, the label size, `--accent`, no fill, ring or shadow; disabled reads `--text-3`. The slide's scope card Band goes the same way (`.pz-tool[data-kind="scope"] .btn.endo-band`). Tests' own panes keep their buttons (untouched, his order). Rejected: 2, keep the filled buttons.

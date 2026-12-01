@@ -33,6 +33,11 @@
 .wg-wt-line > span { grid-area: 1 / 1; }
 .wg-wt-line > span[aria-hidden] { visibility: hidden; }
 .wg-wl { list-style: none; margin: 0; padding: 0; }
+/* On a short phone (under 700 px tall, the phone's upright sheet only) the rows come first and the rail's room under them (his pick 1, 1 Dec 2026, card-controls.md): at 375 x 667 the PPG by
+   IR row started 11 px under the stage's fold (the fold sweep). Same room, same rows, same words; only the order and the room's rule (above it now, not under it) change. */
+@media (max-height: 699.98px) {
+  .wg-foot:not(.side) .wg-watch > .wg-wtop { order: 1; padding: 10px 0 0; border-bottom: 0; border-top: 1px solid var(--hairline); }
+}
 .wg-wr { display: flex; align-items: center; gap: 12px; min-height: calc(var(--hit, 36px) + 6px); border-top: 1px solid var(--hairline); transition: opacity var(--d-small) var(--ease); }
 .wg-wr:first-child { border-top: 0; }
 .wg-wr[data-quiet] { opacity: .55; }
