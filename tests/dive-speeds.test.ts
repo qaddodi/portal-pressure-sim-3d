@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import type { Vector3 } from 'three';
 import type { Room } from '../src/scene/camera/room.ts';
-import { DIVE_BODY_MS, DIVE_SINUSOID_MS, DIVE_SPEED, DIVE_THROUGH_MS, diveMs, diveMsOfZoom } from '../src/scene/camera/dive.ts';
+import { DIVE_BODY_MS, DIVE_SINUSOID_MS, DIVE_SPEED, DIVE_THROUGH_MS, INNER_SLOWER, diveMs, diveMsOfZoom } from '../src/scene/camera/dive.ts';
 
 type S = {
   resize(w: number, h: number): void; update(t: number): boolean; dispose(): void; microStep(): boolean; setView(v: string, now?: number): void; buildMicroIdle: () => void;
@@ -68,7 +68,7 @@ test('the dives\' own times: Anatomy <-> Sinusoid is its own, shorter than the t
 // ONE zoom speed (30 Nov 2026, Q4a): every dive, both ways, on every screen, averages DIVE_SPEED doublings a second (the time is its zoom over the speed, camera/dive.ts diveMsOfZoom).
 test('the one speed: a dive\'s time is its zoom over DIVE_SPEED, and the Mac\'s nominal times follow from it', () => {
   assert.equal(diveMsOfZoom(10), Math.round(10000 / DIVE_SPEED)); assert.ok(Math.abs(DIVE_BODY_MS - 1500) <= 20, 'Anatomy -> Lobule keeps its 1.5 s on a Mac');
-  assert.ok(DIVE_SINUSOID_MS > 600 && DIVE_SINUSOID_MS < 700, `Lobule -> Sinusoid ${DIVE_SINUSOID_MS} ms`);
+  assert.ok(DIVE_SINUSOID_MS > 780 && DIVE_SINUSOID_MS < 830, `Lobule -> Sinusoid ${DIVE_SINUSOID_MS} ms`);
   assert.equal(diveMs('body', 'lobule', undefined, 9), diveMsOfZoom(9)); assert.equal(diveMs('lobule', 'lobule', 77, 9), 77); assert.equal(diveMs('body', 'circuit', 700, 9), 700);
 });
 for (const [W, H] of [[1440, 900], [393, 852], [820, 1180], [1180, 820]] as const) {
@@ -76,7 +76,8 @@ for (const [W, H] of [[1440, 900], [393, 852], [820, 1180], [1180, 820]] as cons
     const PAIRS: [View, View][] = [['body', 'lobule'], ['lobule', 'body'], ['lobule', 'sinusoid'], ['sinusoid', 'lobule'], ['body', 'sinusoid'], ['sinusoid', 'body']];
     for (const [a, b] of PAIRS) {
       const ds = await dive(W, H, a, b), doublings = Math.abs(Math.log2(ds[0]! / ds.at(-1)!)), took = ds.length * FRAME / 1000, speed = doublings / took;
-      assert.ok(Math.abs(speed / DIVE_SPEED - 1) <= 0.06, `${a} -> ${b}: ${speed.toFixed(2)} doublings a second (${doublings.toFixed(1)} in ${took.toFixed(2)} s), the one speed is ${DIVE_SPEED}`);
+      const want = (a === 'lobule' && b === 'sinusoid') || (a === 'sinusoid' && b === 'lobule') ? DIVE_SPEED / INNER_SLOWER : DIVE_SPEED;   // (1 Dec: Lobule <-> Sinusoid 25 % longer)
+      assert.ok(Math.abs(speed / want - 1) <= 0.06, `${a} -> ${b}: ${speed.toFixed(2)} doublings a second (${doublings.toFixed(1)} in ${took.toFixed(2)} s), the one speed is ${DIVE_SPEED}`);
     }
   });
 }
@@ -93,7 +94,7 @@ for (const [W, H] of [[1440, 900], [393, 852]] as const) {
   test(`${W}x${H}: Lobule -> Sinusoid, reached from Anatomy, runs the inside ease (top speed 1.6 to 1.8 times the average: not the cubic's 1.5, not the quintic's 1.875)`, async () => {
     for (const [a, b] of [['lobule', 'sinusoid'], ['sinusoid', 'lobule']] as const) {
       const p = pace(await dive(W, H, a, b));
-      assert.ok(p.avg >= 6, `${a} -> ${b}: ${p.avg.toFixed(2)} doublings a second on average (30 Nov: 2.4 and 3.3 felt slow, Anatomy -> Lobule runs 6.6)`);
+      assert.ok(p.avg >= 5, `${a} -> ${b}: ${p.avg.toFixed(2)} doublings a second on average (30 Nov: 2.4 and 3.3 felt slow, Anatomy -> Lobule runs 6.6)`);
       assert.ok(p.peak / p.avg < 1.8 && p.peak / p.avg > 1.6, `${a} -> ${b}: top ${p.peak.toFixed(2)}, average ${p.avg.toFixed(2)} doublings a second`);
     }
   });
