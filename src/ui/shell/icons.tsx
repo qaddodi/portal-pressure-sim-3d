@@ -1,6 +1,8 @@
 // The shell's icons: one stroke family (24 px grid, 1.8 stroke, round caps), drawn as inline paths so nothing loads and nothing flashes in.
 const P: Record<string, string> = {
   menu: 'M4 7h16M4 12h16M4 17h10',
+  // Cards (owner, 1 Dec 2026 5:55 PM: the line chart "doesn't make any sense"): two stacked cards, the front one whole and the back one's edge peeking out at its left and foot
+  cards: 'M9.5 3.5h7.5a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5H9.5A2.5 2.5 0 0 1 7 15V6a2.5 2.5 0 0 1 2.5-2.5zM4.5 7.5v10a2.5 2.5 0 0 0 2.5 2.5h9',
   // (the case bar's stop to stop, and its Look closer rows: a view or a Tests card, ui/case)
   'skip-back': 'M6 5v14M19 5.5v13L9 12z', 'skip-next': 'M18 5v14M5 5.5v13L15 12z', 'scope-ring': 'M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   'lobule-hex': 'M12 3.5l7.4 4.25v8.5L12 20.5l-7.4-4.25v-8.5zM12 10.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z',

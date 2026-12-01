@@ -166,7 +166,7 @@ export function ContextMenu() {
         data-open={open} inert={!open} onContextMenu={(e) => { e.preventDefault(); }} key={n}>
         {sheet && <i className="fcm-grab" aria-hidden="true" />}
         <div className="fcm-head">
-          <div className="fcm-name">{name}</div>
+          <div className={`fcm-name${own ? ' fcm-card' : ''}`}>{name}</div>
           {sub && <div className="fcm-sub">{sub}</div>}
           {reads.length > 0 && <div className="fcm-sub">{reads.map((r, i) => <span key={r.u}>{i > 0 && ' · '}<b>{r.v}</b> {r.u}</span>)}</div>}
         </div>
