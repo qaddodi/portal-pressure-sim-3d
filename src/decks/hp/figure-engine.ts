@@ -20,9 +20,13 @@ export const latestMetrics = (): unknown => latest.frame?.metrics ?? null;
 /** The live model's numbers in the fingerprint's terms (2D presenter-cards.js liveFp: the same function the second engine builds a slide's state with): a time-lapse plays on the live figure and its tiles read this.
  *  Null before a frame. The lymph's overflow, take-back and net stay unset (the engine's starling() is the worker's), as in 2D. */
 export function liveFp(): Record<string, number | null | undefined> | null {
-  const f = latest.frame;
+  return frameFp(latest.frame, patient.params);
+}
+
+/** Any frame of the model in the fingerprint's terms, with the parameters it was made with (a moment Compare pinned: its frame and its settings). One function with liveFp. */
+export function frameFp(f: typeof latest.frame | undefined, params: unknown): Record<string, number | null | undefined> | null {
   if (!f?.metrics) return null;
-  return flagFp(fingerprintOf(f.metrics, { P: f.Pf || f.P, Q: f.Qf || f.Q, D: f.D, params: patient.params }), patient.params) as unknown as Record<string, number | null | undefined>;
+  return flagFp(fingerprintOf(f.metrics, { P: f.Pf || f.P, Q: f.Qf || f.Q, D: f.D, params }), params) as unknown as Record<string, number | null | undefined>;
 }
 
 /** Tells the engine something (the procedures that are engine actions: a morph to a slide's state or back). The talk's folder sends through here, as it reads through here. */

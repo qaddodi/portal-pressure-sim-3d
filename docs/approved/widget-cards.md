@@ -51,3 +51,9 @@ Ruled 1 Dec, 2:42 to 2:54 PM (Mac screenshots of b6b0952b):
 - 2:54 PM, for after the card system is done: "the cards ould all be compacted including the buttons they have tbh".
 
 Rejected: W1 gallery drawer, W3 names list (round 1); M1 one-card-at-a-time gallery, M2 two cards tabbed in one place, P2 strip with the next card in view, P3 stack (round 2). Dropped before he saw them: tile grids, dashed drop slots, a + badge.
+
+Ruled 1 Dec, 2:51 PM (mocks `/mnt/project-files/mocks/2026-12-01-cards-unify/pressure-and-swaps/`, his words "1. P1 yes 2 B2, 3. T1, implement those"):
+- **P1, Pressure along the circuit**: the slide's chart is the gallery's one Pressure chart. The moment Compare has pinned is its own dotted earlier line, named "Snapshot A" on the chart (the Tests legend's word, `LEGEND[2]`), as a slide names Before TIPS. No line key and no readings strip under it. Nothing pinned: the chart as before. Rejected: P2 (a line key under the chart), P3 (key and Tests' three readings).
+- **B2, Pressures over time**: the slide's beat card (`BeatCard`), live, HVPG and its word over the beat-by-beat strip and the EKG. No pinned moment on it. Rejected: B1 (the pinned moment drawn as dotted lines). The Tests Over time pane is no longer the card (Tests itself is unchanged).
+- **T1, Closest trial** (was "Trials"): the slide's trial card for the one trial closest to the patient on screen, by the Trials list's own sort (`trials-model.ts` closestOf), with whether the patient fits; its name drawn on every screen (`TrialCard compact={false}`). Rejected: T2 (the two closest stacked); dropped before he saw it: T3 (a card per fitting trial).
+- Readings (rec 7): R1, R2 and R3 (slide tiles in one card) rejected: "rethink the entire card; perhaps those readouts should be a section and I pick any card and can pin it as its own tile on the left side". Remock pending.
