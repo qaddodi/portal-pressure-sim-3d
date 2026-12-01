@@ -61,7 +61,7 @@ test('the esophageal varix floor (the vein\'s own caliber, under 2.5 mm) is "Non
   for (const id of SOURCE_IDS) {
     const md = await lecture(id);
     if (!md) continue;
-    assert.ok(!/\bVarix 2\.[0-4] mm/.test(md) && !/\bFundal 2\.[0-4] mm/.test(md), `${id}: a floor varix is printed as a size`);
+    assert.ok(!/\bvarix 2\.[0-4] mm/i.test(md) && !/\bFundal 2\.[0-4] mm/.test(md), `${id}: a floor varix is printed as a size`);
     assert.ok(!/\| 2\.[0-4] mm \|/.test(md), `${id}: a table prints a floor varix as a size`);
   }
 });
