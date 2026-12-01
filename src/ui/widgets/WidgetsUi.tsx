@@ -33,7 +33,7 @@ import { CardBack, FlipButton, useFlip } from './Flip.tsx';
 import { PinnedReadings, ReadingsList, SectionWords } from './ReadingsUi.tsx';
 import { useReadings } from './readings-store.ts';
 import { useSheetSwipe } from '../shell/use-sheet-swipe.ts';
-import { attachCardSwipe, roomMs, sidePlace, sidewaysHere, stageHeight } from './foot-swipe.ts';
+import { attachCardSwipe, ownsArrows, roomMs, sidePlace, sidewaysHere, stageHeight } from './foot-swipe.ts';
 import './widgets.css';
 
 /** One card: the group over its name, an action in the head, the picture for the patient on screen. The same box in the gallery, the column and the phone's foot, so a pinned card
@@ -43,6 +43,7 @@ interface CardProps {
   /** the action stands faded out (a pinned card's Remove while the gallery is shut): it fades in and out rather than popping (card rec 8) */ actHidden?: boolean;
   /** the card's place in its group, in its head ("1 of 7": the phone's card, Q2) */ count?: string;
   onPointerDown?(e: RPointerEvent<HTMLElement>): void;
+  /** the card waits out of sight beside the one on screen (the phone's slots): nothing in it takes focus, a reader skips it, its "1 of 7" is not announced (rec 54) */ waiting?: boolean;
   /** the card's box, for whoever measures it (the phone's sheet: does it fit, or scroll) */ boxRef?: (el: HTMLElement | null) => void;
 }
 function SlidePicture({ id, square }: { id: CardId; square: number }) {
@@ -53,7 +54,7 @@ function SlidePicture({ id, square }: { id: CardId; square: number }) {
   );
 }
 
-function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, count, boxRef, actHidden = false }: CardProps) {
+function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, count, boxRef, actHidden = false, waiting = false }: CardProps) {
   // (the slide cards' padding, corner and type on this screen, layout/slide-scale.ts: a Mac card's frame is a slide card's, widgets.css)
   const w = useUi((s) => s.vp.w), h = useUi((s) => s.vp.h);
   // (the card in use is told by its name's weight on a Mac, rec 12; the phone's one card is always the one in use)
@@ -110,7 +111,8 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
   return (
     <article
       ref={ref} className={`wg-card ${cls}`.trim()} data-card={id} data-wait={shown ? undefined : ''} data-in-use={using || undefined}
-      style={{ ...slideVars(w, h), minHeight: CARD_MIN_H, height: lockH || undefined, ...style }} onPointerDown={onPointerDown} aria-label={nameOf(id)}>
+      style={{ ...slideVars(w, h), minHeight: CARD_MIN_H, height: lockH || undefined, ...style }} onPointerDown={onPointerDown} aria-label={nameOf(id)}
+      inert={waiting || undefined} aria-hidden={waiting || undefined}>
       {count != null ? (
         // the phone's card (Q2, approved): its group and "1 of 7" over its name
         <>
@@ -358,7 +360,9 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
   // (the arrow keys go card to card, the same slide as the swipe)
   useEffect(() => {
     if (!open) return;
-    const key = (e: KeyboardEvent) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { step(e.key === 'ArrowRight' ? 1 : -1); e.preventDefault(); } };
+    const key = (e: KeyboardEvent) => {
+      if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !ownsArrows(e.target instanceof Element ? e.target : null)) { step(e.key === 'ArrowRight' ? 1 : -1); e.preventDefault(); }
+    };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [open, step]);
@@ -457,7 +461,7 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
     const still = moving && at !== 'cur' && id !== moving.out ? ' still' : '';
     return (
       <WidgetCard key={id} id={id} square={square} cls={`slot slot-${at}${at === 'cur' ? ' cur' : still}`}
-        count={`${place.at} of ${place.of}`} {...(at === 'cur' ? {} : { actHidden: true })} />
+        count={`${place.at} of ${place.of}`} {...(at === 'cur' ? {} : { actHidden: true, waiting: true })} />
     );
   };
   // (a card going out that is not beside the new one: it slides out to the far side, then goes)
@@ -473,7 +477,7 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
           <>
             {slot(prev, 'prev')}{slot(vis, 'cur')}{slot(next, 'next')}
             {moving && outSide ? (
-              <WidgetCard key={moving.out} id={moving.out} square={square} cls={`out slot-${outSide}`} count={`${placeInGroup(moving.out).at} of ${placeInGroup(moving.out).of}`} actHidden />
+              <WidgetCard key={moving.out} id={moving.out} square={square} cls={`out slot-${outSide}`} count={`${placeInGroup(moving.out).at} of ${placeInGroup(moving.out).of}`} actHidden waiting />
             ) : null}
           </>
         )}

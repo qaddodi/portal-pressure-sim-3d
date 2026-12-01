@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FLICK_PX, FLICK_SPEED, GLASS_MS, SLIDE_GAP, STEP_PX, heldOffset, roomMs, sidePlace, sidewaysHere, stageHeight, stepOf } from '../src/ui/widgets/foot-swipe.ts';
+import { ownsArrows, FLICK_PX, FLICK_SPEED, GLASS_MS, SLIDE_GAP, STEP_PX, heldOffset, roomMs, sidePlace, sidewaysHere, stageHeight, stepOf } from '../src/ui/widgets/foot-swipe.ts';
 // @ts-ignore plain JS copied from the 2D app
 import { cssCurve, D_SMALL } from '../src/ui/tests/copied/ease.copied.js';
 import { EASE_MOVE } from '../src/ui/motion.ts';
@@ -62,7 +62,8 @@ test('cards slide like cards, never fading (owner, 1 Dec 3:59 PM: "like swiping 
   assert.ok(!/usePresentList\(\[card\]/.test(foot), 'no crossfade of a leaving card and a new one');
   assert.match(foot, /useSheetSwipe\(box, close, \(\) => useWidgets\.getState\(\)\.open && !side, sheet\.shown\)/, 'the pull down is the shared one');
   assert.match(foot, /const want = \[hOf\(vis\), pending \? hOf\(card\) : 0, moving \? hOf\(moving\.out\) : 0, hOf\(dragIn\)\];/, 'the glass holds every card the eye may see');
-  const css = read('src/ui/widgets/widgets.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  // (Reduce Motion's crossfade, rec 55, is the one place a phone card's opacity moves: its own test below)
+  const css = read('src/ui/widgets/widgets.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media \(prefers-reduced-motion: reduce\) \{(?:[^{}]*\{[^}]*\})*\s*\}/g, '');
   // every rule that moves a phone card (the stage's) moves it by transform alone: no opacity in its keyframes, no fading animation on it
   const stageRules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter((m) => m[1]!.includes('.wg-stage .wg-card'));
   assert.ok(stageRules.length >= 6);
@@ -126,4 +127,25 @@ test('a finger bringing in a taller card holds the cards within the gap until th
     last = eff;
   }
   assert.equal(heldOffset(-150, 0, t0), -150, 'no wait: the finger\'s own offset');
+});
+
+test('Reduce Motion on the phone\'s cards is a short crossfade, nothing slides and nothing changes in one frame (owner, 1 Dec: pick 1 of rec 55)', () => {
+  const raw = read('src/ui/widgets/widgets.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const reduced = [...raw.matchAll(/@media \(prefers-reduced-motion: reduce\) \{((?:[^{}]*\{[^}]*\})*)\s*\}/g)].map((m) => m[1]!).join('\n');
+  assert.match(reduced, /\.wg-stage \.wg-card \{ transition: opacity var\(--d-small\) var\(--ease-move\); \}/, 'the cards ease their opacity');
+  assert.match(reduced, /\.slot-prev, \.wg-stage \.wg-card\.slot-next, \.wg-stage \.wg-card\.out \{ transform: none; opacity: 0; \}/, 'the waiting cards stand clear over the one on screen');
+  assert.match(reduced, /\.wg-stage \.wg-card\.cur \{ opacity: 1; \}/);
+  // normal motion: the base rules never write opacity (checked above); the finger's ease-out is skipped under Reduce Motion
+  const sw = read('src/ui/widgets/foot-swipe.ts');
+  assert.match(sw, /if \(reducedNow\(\)\) \{ for \(const c of els\) put\(c, 0\); return; \}/);
+});
+
+test('the cards waiting beside the one on screen are inert, and the arrows stay a control\'s own (rec 54)', () => {
+  const ui = read('src/ui/widgets/WidgetsUi.tsx');
+  assert.match(ui, /inert=\{waiting \|\| undefined\} aria-hidden=\{waiting \|\| undefined\}/);
+  assert.match(ui, /\{\.\.\.\(at === 'cur' \? \{\} : \{ actHidden: true, waiting: true \}\)\}/, 'every slot but the current is waiting');
+  assert.match(ui, /actHidden waiting \/>/, 'the card going out too');
+  const hit = (sels: string[]) => ({ closest: (q: string) => (sels.some((s) => q.split(',').map((x) => x.trim()).includes(s)) ? {} : null) });
+  for (const s of ['input', 'select', '[role="slider"]', '[role="listbox"]', '[role="option"]', '[data-popup]']) assert.ok(ownsArrows(hit([s])), s);
+  assert.ok(!ownsArrows(hit(['button'])) && !ownsArrows(null), 'a plain button or the page: the arrows step the card');
 });

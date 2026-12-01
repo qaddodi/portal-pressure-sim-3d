@@ -113,3 +113,19 @@ test('the source rules that keep a surface in its shell are lint rules', () => {
   const allow = JSON.parse(read('scripts/lint-allow.json')) as Record<string, number>;
   for (const r of ['surface-outside-shell', 'one-sheet-rule', 'surface-motion-tokens']) assert.equal(allow[r], 0, `${r}: no allowance`);
 });
+
+test('a menu drawn on the body counts as inside the surface of the control that opened it, for every surface (Fable cards review 2, rec 53)', async () => {
+  const { inPopupOf } = await import('../src/ui/surface/outside.ts');
+  const box = { contains: (n: unknown) => n === opener || n === inner } as unknown as Element;
+  const inner = {} as Element, opener = {} as Element;
+  const pop = { closest: () => null } as unknown as Element;
+  const press = { closest: (q: string) => (q === '[data-popup]' ? pop : null) } as unknown as Element;
+  // an unregistered popup is outside; the press target is the popup itself here
+  assert.equal(inPopupOf(press, [{ current: box }]), false);
+  const vm = code('src/ui/widgets/VesselMenu.tsx');
+  assert.match(vm, /usePopupOf\(pop, btn\)/);
+  assert.match(vm, /<div ref=\{pop\} data-popup /);
+  assert.match(code('src/ui/surface/outside.ts'), /if \(inPopupOf\(t, l\.inside\)\) return;/, 'the one outside press asks, so every surface gets it');
+  // every portal to the body that draws a menu says whose it is
+  for (const [p, s] of ui) if (/createPortal\([\s\S]{0,400}document\.body/.test(s) && /role="listbox"/.test(s)) assert.match(s, /data-popup/, `${p}: a portalled menu says it is a popup`);
+});

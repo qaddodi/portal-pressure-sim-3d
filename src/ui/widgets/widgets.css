@@ -158,6 +158,13 @@ html .sh-clip-in > .um-scrim.wg-scrim { position: absolute; z-index: calc(var(--
   .wg-card.leaving, .wg-gallery.leaving, .wg-foot.side.leaving { animation-direction: reverse; }
 }
 @media (prefers-reduced-motion: reduce) { .wg-stage, .wg-stage .wg-card, .wg-groups { transition: none; } .wg-stage .wg-card { animation: none; } }
+/* Reduce Motion on the phone's cards (owner's pick 1, 1 Dec; Fable review 2 rec 55): no slide, a short crossfade where the cards stand (the guide: Reduce Motion cross-fades, never a
+   change in one frame). The waiting cards stand over the one on screen, clear; a step fades one out and the next in. Normal motion is the side by side slide, with no fade. */
+@media (prefers-reduced-motion: reduce) {
+  .wg-stage .wg-card { transition: opacity var(--d-small) var(--ease-move); }
+  .wg-stage .wg-card.slot-prev, .wg-stage .wg-card.slot-next, .wg-stage .wg-card.out { transform: none; opacity: 0; }
+  .wg-stage .wg-card.cur { opacity: 1; }
+}
 @keyframes wg-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* ── Readings (owner's pick, 1 Dec 3:14 PM; ReadingsUi.tsx): every reading as the slide's own tile, three to one card's width on a Mac and two on a phone, the gap between them the gap

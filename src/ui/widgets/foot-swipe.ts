@@ -66,6 +66,14 @@ export interface CardSwipe {
   tag?: string;
 }
 
+/** Whether the focus is in a control or a menu that uses the arrow keys itself (a slider, a field, a list of choices, the Vessel menu), so the sheet's card-to-card arrows leave it alone (rec 54). */
+export const ARROW_OWNERS = [
+  'input', 'select', 'textarea', '[role="slider"]', '[role="listbox"]', '[role="option"]', '[role="tablist"]', '[role="tab"]',
+  '[role="radiogroup"]', '[role="menu"]', '[contenteditable]', '[data-popup]',
+].join(', ');
+export function ownsArrows(t: { closest?(s: string): unknown } | null): boolean { return !!t?.closest?.(ARROW_OWNERS); }
+
+const reducedNow = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const put = (el: HTMLElement, x: number) => { el.style.translate = x ? `${x.toFixed(2)}px 0px` : ''; };
 const move = (STEP_CURVE_CSS: string) => cssCurve(STEP_CURVE_CSS) as (u: number) => number;
 
@@ -148,6 +156,8 @@ export function attachCardSwipe(el: HTMLElement, api: CardSwipe): () => void {
       // the slots move on now (each card's transform eases to its new place on --ease-move over --d-small, widgets.css) while the finger's offset eases out on the same curve and time
       api.step(dir);
       const curve = move(EASE_MOVE);
+      // (Reduce Motion: the cards crossfade where they stand, so the finger's offset does not ease out across the sheet; widgets.css)
+      if (reducedNow()) { for (const c of els) put(c, 0); return; }
       run({ ms: D_SMALL, curve, tag, apply: (k) => { for (const c of els) put(c, from * (1 - k)); }, done: () => { for (const c of els) put(c, 0); } });
       return;
     }

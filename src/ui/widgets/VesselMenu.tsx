@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { VESSEL_GROUPS, vesselName } from './vessel-groups.ts';
 import { usePresence } from '../surface/presence.ts';
-import { useOutsidePress } from '../surface/outside.ts';
+import { useOutsidePress, usePopupOf } from '../surface/outside.ts';
 import { D_SMALL, LEAVE_SLACK_MS } from '../motion.ts';
 import { readBox } from '../layout-snap.ts';
 
@@ -14,6 +14,8 @@ export function VesselMenu({ value, onPick }: { value: string; onPick(id: string
   const btn = useRef<HTMLButtonElement>(null), pop = useRef<HTMLDivElement>(null);
   const p = usePresence(open, D_SMALL + LEAVE_SLACK_MS);
   useOutsidePress(open, [btn, pop], () => setOpen(false));
+  // (drawn on the body, but the card's: a press on it is a press inside the surface that holds the card, surface/outside.ts)
+  usePopupOf(pop, btn);
   useEffect(() => {
     if (!open) return;
     const items = () => [...(pop.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? [])];
@@ -58,7 +60,7 @@ export function VesselMenu({ value, onPick }: { value: string; onPick(id: string
         <span>{vesselName(value)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
       </button>
       {p.shown ? createPortal(
-        <div ref={pop} className={`wg-vmenu${p.leaving ? ' leaving' : ''}`} role="listbox" aria-label="Vessel" style={{ top: at.top, right: at.right, maxHeight: at.maxH }}>
+        <div ref={pop} data-popup className={`wg-vmenu${p.leaving ? ' leaving' : ''}`} role="listbox" aria-label="Vessel" style={{ top: at.top, right: at.right, maxHeight: at.maxH }}>
           {VESSEL_GROUPS.map((g) => (
             <div key={g.group} role="group" aria-label={g.group}>
               <div className="wg-vg">{g.group}</div>
