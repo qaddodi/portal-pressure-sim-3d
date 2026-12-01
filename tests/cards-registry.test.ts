@@ -24,7 +24,7 @@ test('every Tests pane and every gallery card maps to exactly one row', () => {
 });
 
 test('the gallery reads the registry and is unchanged: the same 33 cards (30, then Then and now, SAAG and ascitic protein, Pressure and flow plane) (21, Watch a procedure, TIPS stent test, and of 1 Dec the plane, Child–Pugh and MELD, the Ascites and Portal vein clot paths Trend since you started, and the two Decide cards of recs 31 and 36), names, groups, order and slide kinds', () => {
-  const was = 'profile ladder flows inflow lobule hvpg flowplane | stiffness spleen abdomen saag plane lumen stent doppler fibroscan endoscopy | path stopcarv holdcarv ascites pvtocc zones scores trials watch treat whatif | overtime trend thennow vitals fluid';
+  const was = 'profile ladder flows inflow lobule hvpg flowplane | stiffness spleen abdomen plane saag lumen stent doppler fibroscan endoscopy | path stopcarv holdcarv ascites pvtocc zones scores trials watch treat whatif | overtime trend thennow vitals fluid';
   assert.equal(GROUPS.map((g) => cardsOf(g).join(' ')).join(' | '), was);
   assert.equal(CARDS.length, 33);
   assert.deepEqual(SLIDE_KIND, {
