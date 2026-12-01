@@ -4,7 +4,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FLICK_PX, FLICK_SPEED, STEP_PX, sidePlace, sidewaysHere, stageHeight, stepOf } from '../src/ui/widgets/foot-swipe.ts';
+import { FLICK_PX, FLICK_SPEED, GLASS_MS, SLIDE_GAP, STEP_PX, heldOffset, roomMs, sidePlace, sidewaysHere, stageHeight, stepOf } from '../src/ui/widgets/foot-swipe.ts';
+// @ts-ignore plain JS copied from the 2D app
+import { cssCurve, D_SMALL } from '../src/ui/tests/copied/ease.copied.js';
+import { EASE_MOVE } from '../src/ui/motion.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
 import { slideCardW } from '../src/ui/layout/slide-scale.ts';
 import { panelBand } from '../src/ui/surface/panel-place.ts';
@@ -53,21 +56,17 @@ test('cards slide like cards, never fading (owner, 1 Dec 3:59 PM: "like swiping 
   assert.match(sw, /api\.step\(dir\);\n\s*const curve = move\(EASE_MOVE\);/, 'on a step the finger\'s offset eases out on the slots\' own curve');
   const ui = read('src/ui/widgets/WidgetsUi.tsx');
   const foot = ui.slice(ui.indexOf('function FootWidgets'), ui.indexOf('/** The widget cards\' screen part'));
-  assert.match(foot, /const prev = stepCard\(card, -1\), next = stepCard\(card, 1\);/, 'the neighbours are the swipe\'s own steps');
-  assert.match(foot, /\{slot\(prev, 'prev'\)\}\{slot\(card, 'cur'\)\}\{slot\(next, 'next'\)\}/, 'drawn beside the card on screen, so the next one is ready under the finger');
+  assert.match(foot, /let prev = stepCard\(vis, -1\), next = stepCard\(vis, 1\);/, 'the neighbours are the swipe\'s own steps');
+  assert.match(foot, /\{slot\(prev, 'prev'\)\}\{slot\(vis, 'cur'\)\}\{slot\(next, 'next'\)\}/, 'drawn beside the card on screen, so the next one is ready under the finger');
   assert.match(foot, /flushSync\(\(\) => live\.current\.step\(d\)\)/, 'the slots move in the let-go\'s own task');
   assert.ok(!/usePresentList\(\[card\]/.test(foot), 'no crossfade of a leaving card and a new one');
   assert.match(foot, /useSheetSwipe\(box, close, \(\) => useWidgets\.getState\(\)\.open && !side, sheet\.shown\)/, 'the pull down is the shared one');
-  assert.match(foot, /stageHeight\(\[hOf\(card\), hOf\(held\), hOf\(dragIn\)\]/, 'the glass holds the card going out and the one a finger brings in');
+  assert.match(foot, /const want = \[hOf\(vis\), pending \? hOf\(card\) : 0, moving \? hOf\(moving\.out\) : 0, hOf\(dragIn\)\];/, 'the glass holds every card the eye may see');
   const css = read('src/ui/widgets/widgets.css').replace(/\/\*[\s\S]*?\*\//g, '');
   // every rule that moves a phone card (the stage's) moves it by transform alone: no opacity in its keyframes, no fading animation on it
   const stageRules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter((m) => m[1]!.includes('.wg-stage .wg-card'));
   assert.ok(stageRules.length >= 6);
   for (const m of stageRules) assert.ok(!/opacity/.test(m[2]!), `${m[1]!.trim()} does not fade`);
-  for (const k of ['wg-jin-r', 'wg-jin-l', 'wg-jout-l', 'wg-jout-r']) {
-    const kf = new RegExp(`@keyframes ${k} \\{([^]*?)\\}\\s*\\}`).exec(css)?.[1] ?? '';
-    assert.ok(kf && /transform/.test(kf) && !/opacity/.test(kf), `${k} slides, never fades`);
-  }
   assert.ok(!/wg-from-right|wg-to-left|data-flung/.test(css), 'the old fading entrances and exits are gone');
   assert.match(css, /\.wg-stage \.wg-card \{[^}]*animation: none; transition: transform var\(--d-small\) var\(--ease-move\);/, 'no card rise in the stage; slot changes slide');
   assert.match(css, /\.wg-stage \.wg-card\.slot-prev \{ transform: translateX\(calc\(-100% - 12px\)\); \}/);
@@ -85,4 +84,46 @@ test('the rest of the phone sheet\'s motion: it rises once its card has drawn, t
   assert.ok(!/\{readings \? null : <div className="wg-groups">/.test(foot), 'the groups\' row is never cut from the sheet');
   assert.match(css, /\.wg-foot\.side \{[^}]*overflow-y: auto[^}]*touch-action: pan-y/, 'on its side the sheet scrolls up and down under the finger');
   assert.match(css, /\.wg-side \{[^}]*justify-content: center; pointer-events: none;/, 'centred top to bottom, the band itself takes no presses');
+});
+
+// The glass over time, as the stylesheet runs it: given `to` at `at`, from `from`, D_SMALL on --ease-move.
+const ease = cssCurve(EASE_MOVE) as (u: number) => number;
+const glassAt = (from: number, to: number, at: number, t: number) => (t <= at ? from : from + (to - from) * ease(Math.min(1, (t - at) / D_SMALL)));
+
+test('a card is never seen taller than the glass, so never over the groups\' row: an arrow or a group to a taller card waits for the glass, then slides', () => {
+  for (const [hA, hB] of [[200, 420], [140, 141], [300, 600], [420, 200]] as const) {
+    const cap = 520, t0 = 1000;
+    // the change: the glass is given the taller of the two at t0 (want), the slide starts after roomMs
+    const target = stageHeight([hA, hB], cap);
+    const given = { h: target, at: t0 };
+    const wait = roomMs(given, hB, cap, t0);
+    if (hB <= hA) assert.equal(roomMs({ h: hA, at: t0 - 1000 }, hB, cap, t0), 0, 'a shorter card slides in at once');
+    const start = t0 + wait;
+    for (let t = t0; t <= start + 2 * D_SMALL; t += 4) {
+      const glass = glassAt(hA, target, t0, t);
+      // the incoming card is in sight once its slide has begun (it moves in from beyond the edge)
+      if (t > start) assert.ok(glass + 0.5 >= Math.min(hB, cap), `${hA}->${hB} at ${t - t0} ms: the card (${hB}) stands over a ${glass.toFixed(1)} px glass`);
+      // the going card is in sight until its slide ends: the glass holds it (moving.out in want)
+      if (t <= start + D_SMALL) assert.ok(glass + 0.5 >= Math.min(hA, cap) || t <= t0, `${hA}->${hB}: the going card stands over the glass`);
+    }
+  }
+});
+
+test('a finger bringing in a taller card holds the cards within the gap until the glass stands its height, then catches the finger up', () => {
+  const hA = 200, hB = 460, cap = 600, t0 = 5000, W = 378;
+  const wait = roomMs({ h: hA, at: t0 - 2000 }, hB, cap, t0);
+  assert.equal(wait, GLASS_MS, 'the glass needs its whole settle');
+  const until = t0 + wait;
+  let last = 0;
+  for (let t = t0; t <= t0 + 900; t += 4) {
+    const dx = -Math.min(W, (t - t0) * 0.9);   // (a quick finger)
+    const eff = heldOffset(dx, until, t);
+    const glass = glassAt(hA, hB, t0, t);
+    // the incoming card (beside, SLIDE_GAP past the edge) is in sight once the cards stand further out than the gap
+    if (Math.abs(eff) > SLIDE_GAP) assert.ok(glass + 0.5 >= hB, `at ${t - t0} ms the card shows over a ${glass.toFixed(1)} px glass`);
+    if (t > until + D_SMALL) assert.equal(eff, dx, 'then it is the finger\'s again');
+    assert.ok(Math.abs(eff - last) < 40, 'and it never jumps to catch up');
+    last = eff;
+  }
+  assert.equal(heldOffset(-150, 0, t0), -150, 'no wait: the finger\'s own offset');
 });

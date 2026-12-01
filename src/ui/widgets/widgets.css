@@ -123,20 +123,12 @@
    transition, so the next card slides in beside the one sliding out; the finger's own offset is the cards' `translate` (foot-swipe.ts), which adds to it. Nothing here fades:
    no entrance or exit of the card's own (the base .wg-card rise is off in the stage; the sheet's rise is the only one on opening). */
 .wg-stage .wg-card { width: 100%; padding-top: 0; background: none; box-shadow: none; animation: none; transition: transform var(--d-small) var(--ease-move); }
+/* (a card going out that is not beside the new one slides to the far side the same way, then goes: .out) */
 .wg-stage .wg-card.slot-prev, .wg-stage .wg-card.slot-next, .wg-stage .wg-card.out { position: absolute; left: 0; right: 0; top: 0; }
 .wg-stage .wg-card.slot-prev { transform: translateX(calc(-100% - 12px)); }
 .wg-stage .wg-card.slot-next { transform: translateX(calc(100% + 12px)); }
 .wg-stage .wg-card:not(.cur) { pointer-events: none; }
 .wg-stage .wg-card.still { transition: none; }
-/* a jump to a card that was not beside the one on screen (a group further on): the old card slides out and the new one in, side by side, on the slide's own time and curve */
-.wg-stage .wg-card.jump-in-right { animation: wg-jin-r var(--d-small) var(--ease-move) both; }
-.wg-stage .wg-card.jump-in-left { animation: wg-jin-l var(--d-small) var(--ease-move) both; }
-.wg-stage .wg-card.out.jump-out-left { animation: wg-jout-l var(--d-small) var(--ease-move) both; }
-.wg-stage .wg-card.out.jump-out-right { animation: wg-jout-r var(--d-small) var(--ease-move) both; }
-@keyframes wg-jin-r { from { transform: translateX(calc(100% + 12px)); } to { transform: none; } }
-@keyframes wg-jin-l { from { transform: translateX(calc(-100% - 12px)); } to { transform: none; } }
-@keyframes wg-jout-l { from { transform: none; } to { transform: translateX(calc(-100% - 12px)); } }
-@keyframes wg-jout-r { from { transform: none; } to { transform: translateX(calc(100% + 12px)); } }
 /* Opening: the sheet rises once its card has drawn (the card is never seen arriving after its glass, AGENTS.md: cards never show before their content); at most the card lock's wait */
 .wg-foot.opening:has(> .wg-stage > .wg-card.cur[data-wait]) { visibility: hidden; animation-play-state: paused; }
 .wg-count { flex: none; font: 600 var(--t-lab)/1.2 var(--ui); font-variant-numeric: tabular-nums; color: var(--text-2); }

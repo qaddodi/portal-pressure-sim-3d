@@ -154,9 +154,9 @@ test('nothing on the phone\'s card is clipped: a card taller than the room over 
   const ui = readFileSync(`${ROOT}src/ui/widgets/WidgetsUi.tsx`, 'utf8');
   const foot = ui.slice(ui.indexOf('function FootWidgets'));
   // (or the readings, which are always taller than the room: widget-readings.test.ts)
-  assert.match(foot, /const scrolls = !side && \(hOf\(card\) > p\.maxH( \|\| readings)?\);/, 'the measured card against the room');
+  assert.match(foot, /const scrolls = !side && \(Math\.max\(\.\.\.want\) > p\.maxH( \|\| readings)?\);/, 'every card in sight measured against the room');
   assert.match(foot, /wg-stage\$\{scrolls \? ' scrolls' : ''\}/);
-  assert.match(foot, /m\.set\(c\.dataset\.card \?\? '', readMetric\(c, 'offsetHeight'\)\)/, 'every card in the stage is measured as it stands');
+  assert.match(foot, /m\.set\(c\.dataset\.card \?\? '', c\.hasAttribute\('data-wait'\) \? 0 : readMetric\(c, 'offsetHeight'\)\)/, 'every card in the stage is measured as it stands, a waiting one as unknown');
   // (a scrolling card's vertical swipe is its scroll first: the shared pull scrolls a card back to its top before it moves the sheet, shell/sheet-swipe.ts)
   // and the room is a real room at every phone size and on an upright iPad, so a card scrolls only when it is truly taller than a short phone's room
   for (const s of SIZES) {
