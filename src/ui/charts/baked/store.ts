@@ -113,7 +113,7 @@ export const chainSig = (steps: readonly unknown[]): string => fnv(JSON.stringif
 /** The baked part: each slide's result as text (the same text shared), and which text each slide reads. */
 export interface BakedResults { chain: string; blobs: string[]; at: number[] }
 
-const enc = (_k: string, v: unknown) => (ArrayBuffer.isView(v) && !(v instanceof DataView) ? { $t: v.constructor.name, a: Array.from(v as unknown as ArrayLike<number>) } : v);
+const enc = (_k: string, v: unknown) => (ArrayBuffer.isView(v) && !(v instanceof DataView) ? { $t: v.constructor.name, a: Array.from(v as Float64Array) } : v);
 const dec = (_k: string, v: Any) => (v && typeof v === 'object' && typeof v.$t === 'string' && Array.isArray(v.a) && KINDS[v.$t] ? new KINDS[v.$t]!(v.a) : v);
 
 /** `results[i]` is slide i's result (null: none). */
