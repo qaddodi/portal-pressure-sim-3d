@@ -57,8 +57,8 @@ test('the shader carries the fade into both the body and the ink, and lets go of
   assert.match(VESSEL_VS, /vFade = fa;/);
   assert.doesNotMatch(VESSEL_VS, /swell \*= mix\([^;]*fa\)/, 'a fade never thins the tube: full width to the end');
   assert.match(VESSEL_VS, /fa = mix\(fa, mapFa, circT\)/, "the Circuit lets go of every fade but the lobar arteries' ends (mapFade): no other vessel is faint on the map");
-  assert.match(VESSEL_FS, /gl_FragColor = vec4\(c, fadeHere \* cavA\);/, 'the body fades by its alpha');
-  assert.match(VESSEL_FS, /c = mix\(c, mix\(inkH, inkColorCirc, circT\), inkT\);[\s\S]*gl_FragColor = vec4\(c, fadeHere \* cavA\);/, 'the outline is painted into the body\'s colour, so it has the body\'s alpha: no ink ring floats at a faded end');
+  assert.match(VESSEL_FS, /float aOut = fadeHere \* cavA;[\s\S]*gl_FragColor = vec4\(c, aOut \* mix\(1\.0, fadeHere, inkT \* vanishK\)\);/, 'the body fades by its alpha, and its line by the same alpha twice over where the fade goes to nothing (vanishK)');
+  assert.match(VESSEL_FS, /c = mix\(c, mix\(inkH, inkColorCirc, circT\), inkT\);[\s\S]*gl_FragColor = vec4\(c, aOut \* mix/, 'the outline is painted into the body\'s colour, so it has the body\'s alpha: no ink ring floats at a faded end');
 });
 
 test('the superior cava runs into the right atrium as solid as the inferior cava meets it: no fade to 0.3 at the atrium (a hard step in colour there)', () => {

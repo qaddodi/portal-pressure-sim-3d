@@ -59,3 +59,22 @@ test('every shader that writes colour x alpha is drawn with One factors (no seco
   assert.ok(seen >= 3, `the scan found only ${seen} premultiplied writers: the pattern is stale`);
   assert.deepEqual(bad, [], 'a premultiplied writer with the default blend darkens as it fades');
 });
+
+// A tip that fades to nothing: its dark casing ink used to stay at the body's alpha, so over a lighter backdrop the faded end read as a dark line (the hepatic artery "goes to black", 1 Dec).
+// The line now leaves at alpha squared. The rule in numbers: the line's darkening under the backdrop (backdrop - result) is a x (b - ink) before and a x a x (b - ink) now, so it is always below the body's own pull and gone at 0.
+import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
+import { VANISH_BELOW } from '../src/scene/vessels/glsl-shared.ts';
+
+test('a vessel end that fades to nothing takes its outline down faster than its body, and a faint-but-held vessel is left alone', () => {
+  const backdrop = 0.45, ink = 0.12;
+  let prev = Infinity;
+  for (const a of [0.9, 0.7, 0.5, 0.3, 0.1, 0.02]) {
+    const before = a * (backdrop - ink), after = a * a * (backdrop - ink);
+    assert.ok(after < before, `a=${a}`);
+    assert.ok(after <= prev, 'the dark pull falls steadily to nothing');
+    prev = after;
+  }
+  assert.equal(0 * 0 * (backdrop - ink), 0, 'alpha 0: no line left');
+  assert.match(VESSEL_FS, new RegExp(`min\\(fadeA\\.z, fadeA\\.w\\) < ${VANISH_BELOW.toFixed(2).replace(/0+$/, '')}`), 'only a fade whose end goes under VANISH_BELOW is touched');
+  assert.ok(0.45 > VANISH_BELOW && 0.55 > VANISH_BELOW, 'the cava (held at 0.45 to 0.55) keeps its approved line');
+});
