@@ -13,6 +13,7 @@ import { CurvesView } from '../tests/ir/CurvesView.tsx';
 import { Figure } from '../tests/ir/TipsView.tsx';
 import { stentsNow, type StentId } from '../tests/ir/store.ts';
 import { DEFAULT_TUNE, useWidgets } from './store.ts';
+import { Words, row } from './back-parts.tsx';
 
 type View = 'inside' | 'curves' | 'compare';
 export const STENT_VIEWS: readonly (readonly [View, string])[] = [['inside', 'Inside the stent'], ['curves', 'Tube vs patient'], ['compare', 'Compare']];
@@ -69,15 +70,6 @@ export function StentPicture(): ReactNode {
   );
 }
 
-/** Two or more words, the chosen one told by weight (the backs' one control, Flip.tsx). */
-function Words<T extends string>({ label, items, value, onPick }: { label: string; items: readonly (readonly [T, string])[]; value: T; onPick(v: T): void }): ReactNode {
-  return (
-    <span className="wg-words" role="group" aria-label={label}>
-      {items.map(([v, name]) => <button key={v} type="button" aria-pressed={v === value} onClick={() => onPick(v)}>{name}</button>)}
-    </span>
-  );
-}
-const row = (name: string, ctl: ReactNode) => <div className="wg-row"><span className="wg-rn">{name}</span><span className="wg-rc">{ctl}</span></div>;
 
 /** The back (A1: a choice you set is on the card's back): the stent, the view and what it shows. */
 export function StentBack(): ReactNode {

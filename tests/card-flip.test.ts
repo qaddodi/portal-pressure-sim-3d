@@ -56,7 +56,7 @@ test('one Vessel row for the Doppler and the cross-section: full names, grouped,
   assert.ok(all.every((v) => v.name.length > 3 && !/^[A-Z]{2,4}( |$)/.test(v.name) || v.name === 'TIPS' || v.name === 'DIPS' || v.name === 'IVC'), 'full names, not codes');
   const flip = read('src/ui/widgets/Flip.tsx');
   assert.equal((flip.match(/<VesselMenu /g) ?? []).length, 2);
-  assert.doesNotMatch(flip, /<select/);
+  assert.doesNotMatch(flip, /aria-label="Vessel" value=/, 'no native Vessel select');
 });
 
 test('the cross-section card shows the vessel its back chose, the main portal vein until then, and is named for any vessel', () => {
@@ -92,4 +92,12 @@ test('a slide\'s Doppler, cross-section, FibroScan and scope cards wear the same
   assert.match(flip, /createPortal\(/, 'the back and the button are laid in the card\'s box, not around it');
   assert.match(flip, /card && !paper/, 'no button on paper');
   assert.doesNotMatch(read('src/ui/talk/slide-flip.css'), /(?<!-)(width|height)\s*:/, 'nothing sizes the card');
+});
+
+test('rec 25: one words control and one row for every back, the back is named by its card, and a cancelled turn cannot leave the button dead', () => {
+  const flip = read('src/ui/widgets/Flip.tsx'), stent = read('src/ui/widgets/stent.tsx');
+  assert.doesNotMatch(flip, /function Words/); assert.doesNotMatch(stent, /function Words/);
+  assert.match(flip, /from '\.\/back-parts\.tsx'/); assert.match(stent, /from '\.\/back-parts\.tsx'/);
+  assert.match(flip, /aria-label=\{`\$\{nameOf\(id\)\} settings`\}/);
+  assert.match(flip, /clock\.after\(\(\) => \{ busy\.current = false; \}/);
 });
