@@ -8,8 +8,8 @@ import { DEFAULT_TUNE, useWidgets } from '../src/ui/widgets/store.ts';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('only a card with a choice of its own has a back: Doppler, FibroScan, Endoscopy and the ascites card (card-controls.md A1)', () => {
-  assert.deepEqual([...HAS_BACK], ['doppler', 'fibroscan', 'endoscopy', 'abdomen']);
+test('only a card with a choice of its own has a back: Doppler, FibroScan, Endoscopy, the ascites card (card-controls.md A1) and the vessel cross-section', () => {
+  assert.deepEqual([...HAS_BACK], ['doppler', 'fibroscan', 'endoscopy', 'abdomen', 'lumen']);
   for (const id of CARD_IDS) assert.equal(hasBack(id), HAS_BACK.includes(id));
 });
 
@@ -38,4 +38,14 @@ test('the turn eases and is a fade under Reduce Motion; it ends on animationend,
   assert.match(css, /prefers-reduced-motion: reduce[\s\S]*wg-turn-fade-out/);
   assert.doesNotMatch(tsx, /setTimeout|requestAnimationFrame/);
   assert.match(tsx, /onAnimationEnd|AnimationEvent/);
+});
+
+test('the cross-section card shows the vessel its back chose, the main portal vein until then, and is named for any vessel', () => {
+  assert.equal(DEFAULT_TUNE.lumen.vessel, 'PV_TRUNK');
+  useWidgets.getState().setTune('lumen', { vessel: 'RHV_IVC' });
+  assert.equal(useWidgets.getState().tune.lumen?.vessel, 'RHV_IVC');
+  const cat = read('src/ui/widgets/catalogue.tsx'), flip = read('src/ui/widgets/Flip.tsx');
+  assert.match(cat, /<LumenCard params=\{[^}]*\} vessel=\{vessel\} \/>/);
+  assert.match(flip, /setTune\('lumen', \{ vessel: e\.target\.value \}\)/);
+  assert.match(read('src/ui/widgets/catalogue-list.ts'), /name: 'Vessel cross-section'/);
 });

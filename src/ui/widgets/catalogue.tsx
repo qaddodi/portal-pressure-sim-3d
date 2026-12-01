@@ -16,6 +16,7 @@ import { FluidCard } from '../charts/fluid/FluidCard.tsx';
 import { isChartFp, isParams, useHealthyFp, useLiveFp, usePinnedFp } from './live.ts';
 import { LEGEND } from '../tests/profile/copied/consts.copied.js';
 import type { CardId } from './catalogue-list.ts';
+import { DEFAULT_TUNE, useWidgets } from './store.ts';
 import { HvpgPicture, InstrumentPicture, ZonesPicture, type InstrumentId } from './instruments.tsx';
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -45,6 +46,12 @@ function still(id: Still, square: number): ReactNode {
   }
 }
 
+/** The cross-section card: the vessel its back chose (docs/approved/card-edit.md), the main portal vein until then. */
+function LumenCardPicture(): ReactNode {
+  const vessel = useWidgets((s) => s.tune.lumen?.vessel) ?? DEFAULT_TUNE.lumen.vessel;
+  return <LumenCard params={isParams(patient.params) ? patient.params : null} vessel={vessel} />;
+}
+
 /** The picture of one card for the patient on screen; while the first frame has not come, nothing (the card waits). `square`: the abdomen's side, px. */
 export function CardPicture({ id, square }: { id: CardId; square: number }): ReactNode {
   const f = useLiveFp(), healthy = useHealthyFp(), pinned = usePinnedFp();
@@ -61,7 +68,7 @@ export function CardPicture({ id, square }: { id: CardId; square: number }): Rea
     case 'lobule': return <LobuleCard p={{ pv: num(f.pv), sin: num(f.sin), cv: num(f.cv) }} />;
     case 'stiffness': return <StiffCard lsm={num(f.lsm)} plt={num(f.plt)} note />;
     case 'spleen': return <StiffCard lsm={num(f.ssm)} organ="spleen" note />;
-    case 'lumen': return <LumenCard params={isParams(patient.params) ? patient.params : null} vessel="PV_TRUNK" />;
+    case 'lumen': return <LumenCardPicture />;
     case 'path': return <PathCard of="first-visit" patient={{ lsm: num(f.lsm), plt: num(f.plt), bmi: false, ant: false }} fp={f} />;
     // (the two carvedilol paths read the live patient themselves: stiffness for stopping it, blood pressure for holding it; path-algos patientFor)
     case 'stopcarv': return <PathCard of="stopcarv" fp={f} />;

@@ -94,10 +94,20 @@ function EndoBack(): ReactNode {
   return row('View', <Words label="View" items={VIEWS} value={view} onPick={(v) => setTune('endoscopy', { view: v })} />);
 }
 
+/** The cross-section's back: the vessel the picture shows, from the vessels the Doppler probe can sample (each has its own lumen, a stent's included). */
+function LumenBack(): ReactNode {
+  const vessel = useWidgets((s) => s.tune.lumen?.vessel) ?? DEFAULT_TUNE.lumen.vessel, setTune = useWidgets((s) => s.setTune);
+  return row('Vessel', (
+    <select className="select wg-sel" aria-label="Vessel" value={vessel} onChange={(e) => setTune('lumen', { vessel: e.target.value })}>
+      {(PROBES as { id: string }[]).map((x) => <option key={x.id} value={x.id}>{EDGES[EI[x.id]!].label}</option>)}
+    </select>
+  ));
+}
+
 /** The back of a card: its settings, laid over the picture's place (the picture keeps its size under it). */
 export function CardBack({ id }: { id: CardId }): ReactNode {
   const body = id === 'doppler' ? <DopplerBack /> : id === 'fibroscan' ? <FibroBack /> : id === 'endoscopy' ? <EndoBack />
     // (the ascites card's back: serum albumin and diuretics, the Tests pane's own two rows; its face keeps the belly, the tap and the drain)
-    : id === 'abdomen' ? <AbdomenPane part="back" /> : null;
+    : id === 'abdomen' ? <AbdomenPane part="back" /> : id === 'lumen' ? <LumenBack /> : null;
   return <div className="wg-back" role="group" aria-label={`${id} settings`}>{body}</div>;
 }
