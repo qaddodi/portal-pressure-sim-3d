@@ -19,3 +19,15 @@ Tests: `tests/card-flip.test.ts`. Code: `src/ui/widgets/Flip.tsx`, `flip.css`.
 Mohammad, 1 Dec: "also i should be able to choose which vessel i'm looking at perhaps in this card as a setting from the back of it". Built as the Doppler's D1: the same flip button and turn, the card's box never changes.
 - Back: one ruled row, Vessel, the app's own select over the vessels the Doppler probe can sample (the portal tree, hepatic veins, IVC, arteries, TIPS, DIPS, collaterals), named as the model names them. Kept with the card (`tune.lumen.vessel`); the main portal vein until chosen.
 - The card is now called "Vessel cross-section" (it was "Portal vein cross-section"); the picture already names its vessel inside. The drawing of the clot fill is the "portal vein clot fill glitch" thread's, untouched here.
+
+## The same backs on a slide's data cards (1 Dec 2026, his standing rule: "whenever we fix a card here, should fix it in slides too")
+- A slide's Doppler, Vessel cross-section, FibroScan and scope or wall card has the same flip button (top right of the picture's box) and the same back as the widget card (`ui/talk/SlideFlip.tsx`; the backs are `widgets/Flip.tsx`'s). The card's box never changes: the back is laid over the picture's place and the picture stays under it.
+- A slide's own state wins: a back starts from what the slide says (its vessel, organ, view) and what it sets lives for that slide only (`talk/slide-tune.ts`), gone when the slide is left. It never touches the widget cards' kept settings. Doppler's Vessel is the model's one probe, as the card's own menu sets it; the slide sets it again when it is shown.
+- The ascites card has no back on a slide: its two rows (serum albumin, diuretics) are already on its face there. No button on paper (the notes).
+
+## Fable review, 1 Dec 2026 (Mohammad: all recs approved, "Everything")
+- 10: the flip turns the whole card (head, name and picture), as D1 shows, in widgets and on slide cards (`rotate: y` on the card's element, Web Animations; Reduce Motion fades). The back says "Settings for this card" under the name (D1's line). Neither was listed as a difference before; both now match D1.
+- 14: one Vessel row for the Doppler and the cross-section backs (`VesselMenu.tsx`): the vessel's full name, grouped (Portal, Hepatic veins and IVC, Arteries, Shunts and collaterals), in a glass menu over the card.
+- 15: the rows stand in the middle of the back's room.
+- 16: the flip glyph is 24 px on touch, and its hover title is "Card settings".
+- 26: on a slide a back's choice lasts for that slide only and is never kept (`talk/slide-tune.ts`); the printed notes skip the button, and the presenter view does not draw data cards.

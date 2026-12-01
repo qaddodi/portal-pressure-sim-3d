@@ -34,12 +34,29 @@ test('the back never sizes the card: it is laid over the picture\'s place and th
   assert.match(ui, /fl\.can \? <FlipButton/, 'the button is only on a card with a back');
 });
 
-test('the turn eases and is a fade under Reduce Motion; it ends on animationend, never a timer', () => {
-  const css = read('src/ui/widgets/flip.css'), tsx = read('src/ui/widgets/Flip.tsx');
-  assert.match(css, /rotateY\(90deg\)/);
-  assert.match(css, /prefers-reduced-motion: reduce[\s\S]*wg-turn-fade-out/);
+test('the whole card turns (D1), eased, and fades under Reduce Motion; it is written with the Web Animations API, never a timer; the back says what it is', () => {
+  const tsx = read('src/ui/widgets/Flip.tsx'), ui = read('src/ui/widgets/WidgetsUi.tsx');
+  assert.match(tsx, /rotate: 'y 90deg'/);
+  assert.match(tsx, /prefers-reduced-motion: reduce/);
   assert.doesNotMatch(tsx, /setTimeout|requestAnimationFrame/);
-  assert.match(tsx, /onAnimationEnd|AnimationEvent/);
+  assert.match(ui, /useFlip\(id, \(\) => own\.current\)/, 'the target is the card itself, not its picture');
+  assert.match(read('src/ui/talk/SlideFlip.tsx'), /closest<HTMLElement>\('\.pz-data'\)/, 'on a slide, the whole data card');
+  assert.match(tsx, /Settings for this card/);
+  assert.match(tsx, /title="Card settings"/);
+  const css = read('src/ui/widgets/flip.css');
+  assert.match(css, /pointer: coarse[^}]*\.wg-flip svg \{ width: 24px/);
+  assert.match(css, /\.wg-back \{[^}]*justify-content: center/, 'the rows stand in the middle of the back\'s room');
+});
+
+test('one Vessel row for the Doppler and the cross-section: full names, grouped, in a glass menu', async () => {
+  const { VESSEL_GROUPS } = await import('../src/ui/widgets/vessel-groups.ts');
+  assert.deepEqual(VESSEL_GROUPS.map((g) => g.group), ['Portal', 'Hepatic veins and IVC', 'Arteries', 'Shunts and collaterals']);
+  const all = VESSEL_GROUPS.flatMap((g) => g.vessels);
+  assert.equal(all.length, 19, 'every vessel the probe can sample, once');
+  assert.ok(all.every((v) => v.name.length > 3 && !/^[A-Z]{2,4}( |$)/.test(v.name) || v.name === 'TIPS' || v.name === 'DIPS' || v.name === 'IVC'), 'full names, not codes');
+  const flip = read('src/ui/widgets/Flip.tsx');
+  assert.equal((flip.match(/<VesselMenu /g) ?? []).length, 2);
+  assert.doesNotMatch(flip, /<select/);
 });
 
 test('the cross-section card shows the vessel its back chose, the main portal vein until then, and is named for any vessel', () => {
@@ -48,6 +65,31 @@ test('the cross-section card shows the vessel its back chose, the main portal ve
   assert.equal(useWidgets.getState().tune.lumen?.vessel, 'RHV_IVC');
   const cat = read('src/ui/widgets/catalogue.tsx'), flip = read('src/ui/widgets/Flip.tsx');
   assert.match(cat, /<LumenCard params=\{[^}]*\} vessel=\{vessel\} \/>/);
-  assert.match(flip, /setTune\('lumen', \{ vessel: e\.target\.value \}\)/);
+  assert.match(flip, /setTune\(\{ vessel: id \}\)/);
   assert.match(read('src/ui/widgets/catalogue-list.ts'), /name: 'Vessel cross-section'/);
+});
+
+test('a slide\'s Doppler, cross-section, FibroScan and scope cards wear the same backs; a slide\'s choice lives for that slide only', async () => {
+  const { SLIDE_BACK, slideDefaults } = await import('../src/ui/talk/slide-tune.ts');
+  const { useSlideTune } = await import('../src/ui/talk/slide-tune.ts');
+  assert.deepEqual({ ...SLIDE_BACK }, { doppler: 'doppler', lumen: 'lumen', fibroscan: 'fibroscan', scope: 'endoscopy', wall: 'endoscopy' });
+  for (const id of Object.values(SLIDE_BACK)) assert.ok(hasBack(id), `${id} has a back`);
+  assert.deepEqual(slideDefaults({ kind: 'lumen', vessel: 'TIPS' }).lumen, { vessel: 'TIPS' });
+  assert.deepEqual(slideDefaults({ kind: 'fibroscan', organ: 'spleen' }).fibroscan, { organ: 'spleen' });
+  assert.deepEqual(slideDefaults({ kind: 'wall' }).endoscopy, { view: 'wall' });
+  assert.deepEqual(slideDefaults({ kind: 'scope' }).endoscopy, { view: 'scope' });
+  const st = useSlideTune.getState();
+  st.set('a/1', 'lumen', { vessel: 'RHV_IVC' });
+  assert.deepEqual(useSlideTune.getState().tunes.lumen, { vessel: 'RHV_IVC' });
+  useSlideTune.getState().set('a/2', 'fibroscan', { organ: 'spleen' });
+  assert.equal(useSlideTune.getState().tunes.lumen, undefined, 'another slide starts clean');
+  useSlideTune.getState().reset('a/1');
+  assert.equal(useSlideTune.getState().key, 'a/2', 'a slide that is not up resets nothing');
+  useSlideTune.getState().reset('a/2');
+  assert.deepEqual(useSlideTune.getState().tunes, {});
+  const body = read('src/ui/talk/ToolCardBody.tsx'), flip = read('src/ui/talk/SlideFlip.tsx');
+  assert.match(body, /<SlideFlip deck=\{deck\} slide=\{slide\}><ToolBody/, 'every slide card is wrapped');
+  assert.match(flip, /createPortal\(/, 'the back and the button are laid in the card\'s box, not around it');
+  assert.match(flip, /card && !paper/, 'no button on paper');
+  assert.doesNotMatch(read('src/ui/talk/slide-flip.css'), /(?<!-)(width|height)\s*:/, 'nothing sizes the card');
 });
