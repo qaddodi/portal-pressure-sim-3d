@@ -1,5 +1,5 @@
 /* The widget cards (docs/approved/widget-cards.md). The card is the app's card: the one glass (glass.css lists .wg-col > .wg-card, .wg-gallery, .wg-foot, .wg-card.dragging),
-   the sheet radius, the soft lift. A card inside the gallery is no glass of its own (glass is never nested): it sits on the surface. Everything eases; nothing here changes a card's size. */
+   the sheet radius, the soft lift. A card inside the gallery is no glass of its own (glass is never nested): it is a faint tile of the gallery's. Everything eases; nothing here changes a card's size. */
 
 .wg-card {
   box-sizing: border-box; width: 340px; padding: 12px 16px 14px; border-radius: var(--r-sheet);
@@ -38,20 +38,23 @@
 .wg-card .wg-pic .pz-tool[data-kind="ladder"] > .pz-pstrip { display: block; }
 .wg-card .wg-pic .pz-tool[data-kind="ladder"] > .pz-pstrip.names { margin-bottom: 4px; }
 
-/* ── Mac (and an iPad on its side): a widget card's frame is a slide card's (2D .pz-shade.pz-card, app-04-presenter.css): its 1 px edge, the glass edge and shadow, its corner (--r) and
-   padding (--pad-x/y), all on this screen (layout/slide-scale.ts slideVars, on the card). Pinned on the figure it reads as a card; in the gallery it is the card it pins as. ── */
-.wg-col > .wg-card, .wg-list .wg-card, .wg-card.dragging {
-  padding: var(--pad-y) var(--pad-x); border-radius: var(--r); border: 1px solid color-mix(in srgb, var(--text) 22%, transparent);
-}
-.wg-col > .wg-card { box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow); }
+/* ── Mac (and an iPad on its side): a card is the menus' glass (glass.css, the one list: the blur, the tint), their corner and their lift, and no outline at all (owner, 1 Dec 2:42 PM:
+   "i hate the outline surrounding the cards; they're cards"; 2:43 PM: "the cards should use the cards glass blur like all menus"). Tight padding and one head line, the card's name with
+   its action (2:44 PM: "The widget themselves don't need that many height space and like two lines for title and subtitle wtf"). ── */
+.wg-col > .wg-card, .wg-list .wg-card, .wg-card.dragging { padding: 10px 14px 12px; border: 0; border-radius: var(--r-sheet); }
+.wg-col > .wg-card { box-shadow: var(--glass-shadow); }
+.wg-head.one { min-height: 28px; margin-bottom: 6px; gap: 8px; }
+.wg-head.one > .wg-name { flex: 1; min-width: 0; margin: 0; }
 
 /* ── Mac: the left column of pinned cards ── */
 .wg-col {
   /* (40 px under the last card: the foot's fade lies on that, never on a card; owner, 1 Dec 2:29 PM: the pinned card faded into the figure at its foot) */
   position: absolute; z-index: var(--z-panel); box-sizing: border-box; padding-bottom: 40px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; overflow-y: auto; overscroll-behavior: contain;
-  scrollbar-width: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent);
+  scrollbar-width: none;
   pointer-events: none; transition: opacity var(--d-surface) var(--ease-move), transform var(--d-surface) var(--ease-move);
 }
+/* the foot fades only while the two cards are taller than the room (WidgetsUi.tsx `data-scrolls`): a mask makes the column a backdrop root, and a card's glass under it blurs nothing (glass.css) */
+.wg-col[data-scrolls] { -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent); }
 /* The shell's .app takes no presses (chrome-3d.css: `.sh-root > .app { pointer-events: none }`, so the figure under it gets them): each layer of its own opts back in, as the top bar, the dock and
    the Tests card do. The gallery and the phone's foot card did not, and every press on them went through to the figure (owner, 1 Dec: "Can't interact with them"). */
 .wg-gallery, .wg-foot { pointer-events: auto; }
@@ -61,7 +64,7 @@
 .wg-col[data-away] > * { pointer-events: none; }
 /* every card is a slide card's width on this screen (place.ts columnRect, galleryRect: layout/slide-scale.ts) */
 .wg-col > .wg-card { width: 100%; }
-.wg-col .wg-card.swap { box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow), 0 0 0 2px var(--accent); }
+.wg-col .wg-card.swap { box-shadow: var(--glass-shadow), 0 0 0 2px var(--accent); }
 .wg-edit {
   min-height: var(--hit, 36px); padding: 0 4px; border: 0; background: none; font: 600 var(--t-lab) var(--ui); color: var(--accent); cursor: pointer;
   animation: wg-in var(--d-surface) var(--ease-arrive) both;
@@ -85,8 +88,9 @@
   flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 48px; display: flex; flex-direction: column; align-items: center; gap: 12px;
   -webkit-mask-image: linear-gradient(#000 calc(100% - 48px), transparent); mask-image: linear-gradient(#000 calc(100% - 48px), transparent);
 }
-.wg-list .wg-card { flex: none; width: 100%; background: var(--surface); box-shadow: inset 0 0 0 1px var(--glass-edge); cursor: grab; touch-action: pan-y; }
-.wg-card.dragging { position: fixed; left: 0; top: 0; z-index: var(--z-popover); pointer-events: none; animation: none; box-shadow: inset 0 0 0 1px var(--glass-edge), 0 18px 40px rgb(0 0 0 / .35); }
+/* (in the gallery, one glass like a menu, glass is never nested: a card is a faint tile of it, no outline) */
+.wg-list .wg-card { flex: none; width: 100%; background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: none; cursor: grab; touch-action: pan-y; }
+.wg-card.dragging { position: fixed; left: 0; top: 0; z-index: var(--z-popover); pointer-events: none; animation: none; box-shadow: 0 18px 40px rgb(0 0 0 / .35); }
 
 /* ── Phone and upright iPad: the card is the sheet (owner's pick Q2, 1 Dec): one glass rising from the dock as every phone sheet does (6 px in from the sides, the sheet's radius,
    shadow and hairline), the grab bar on its top edge, the card's group and "1 of 7" in its head, the four groups in the raised control at its foot. No arrows: it swipes. ── */

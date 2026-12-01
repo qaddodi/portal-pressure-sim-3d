@@ -5,7 +5,6 @@
 // Nothing here publishes a box to the figure's room (surface/room.ts): the figure never pans or zooms for a widget card (place.ts).
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { useUi } from '../ui-store.ts';
-import { usePanelRoom } from '../surface/room.ts';
 import { Tabs } from '../surface/Tabs.tsx';
 import { GrabBar } from '../surface/parts.tsx';
 import { useOutsidePress } from '../surface/outside.ts';
@@ -19,7 +18,8 @@ import { GROUPS, SLIDE_KIND, cardsOf, groupOf, nameOf, type CardId, type Group }
 import { CardPicture } from './catalogue.tsx';
 import { MAX_PINNED, placeInGroup, useWidgets } from './store.ts';
 import { PIC_CLASSES, columnRect, footPlace, galleryRect, pinsHere } from './place.ts';
-import { readBox } from '../layout-snap.ts';
+import { readBox, readMetric } from '../layout-snap.ts';
+import { observeThenFit } from '../layout/fit-later.ts';
 import { CardBack, FlipButton, useFlip } from './Flip.tsx';
 import './widgets.css';
 
@@ -43,15 +43,26 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
   // (the slide cards' padding, corner and type on this screen, layout/slide-scale.ts: a Mac card's frame is a slide card's, widgets.css)
   const w = useUi((s) => s.vp.w), h = useUi((s) => s.vp.h);
   const fl = useFlip(id);
+  const flip = fl.can ? <FlipButton face={fl.face} onFlip={fl.flip} /> : null;
+  const action = act ? (
+    <button type="button" className={`wg-act${act === 'Pinned' ? ' off' : ''}`} disabled={act === 'Pinned'} onClick={onAct} onPointerDown={(e) => e.stopPropagation()}>{act}</button>
+  ) : null;
   return (
     <article ref={boxRef} className={`wg-card ${cls}`.trim()} data-card={id} style={{ ...slideVars(w, h), ...style }} onPointerDown={onPointerDown} aria-label={nameOf(id)}>
-      <div className="wg-head">
-        <span className="wg-kick">{groupOf(id)}</span>
-        {count ? <span className="wg-count" aria-live="polite">{count}</span> : null}
-        {fl.can ? <FlipButton face={fl.face} onFlip={fl.flip} /> : null}
-        {act ? <button type="button" className={`wg-act${act === 'Pinned' ? ' off' : ''}`} disabled={act === 'Pinned'} onClick={onAct} onPointerDown={(e) => e.stopPropagation()}>{act}</button> : null}
-      </div>
-      <h3 className="wg-name">{nameOf(id)}</h3>
+      {count != null ? (
+        // the phone's card (Q2, approved): its group and "1 of 7" over its name
+        <>
+          <div className="wg-head">
+            <span className="wg-kick">{groupOf(id)}</span>
+            <span className="wg-count" aria-live="polite">{count}</span>
+            {flip}{action}
+          </div>
+          <h3 className="wg-name">{nameOf(id)}</h3>
+        </>
+      ) : (
+        // a Mac's card: one head line, its name and its action (owner, 1 Dec 2:44 PM: "like two lines for title and subtitle wtf"); the gallery's tab already names the group
+        <div className="wg-head one"><h3 className="wg-name">{nameOf(id)}</h3>{flip}{action}</div>
+      )}
       {/* the picture in a stacked data card's own boxes (PIC_CLASSES), so the lifted rules that size each picture to what it draws size it here; widgets.css takes away those boxes' own frame */}
       <div className={`wg-body${fl.turn ? ` turn-${fl.turn}` : ''}`} data-face={fl.face} onAnimationEnd={fl.end}>
         <SlidePicture id={id} square={square} />
@@ -72,13 +83,20 @@ function MacWidgets({ away }: { away: boolean }) {
   const vp = useUi((s) => s.vp), device = useUi((s) => s.device);
   const open = useWidgets((s) => s.open) && !away, pinned = useWidgets((s) => s.pinned), group = useWidgets((s) => s.group);
   const { pin, unpin, pickGroup, close, toggle } = useWidgets.getState();
-  // (a card in the left column of its own, the liver or vessel card or a case's stop card, has the column: the pinned cards ease out under it and come back after)
-  const leftTaken = usePanelRoom((s) => Object.values(s.boxes).some((b) => b?.side === 'left'));
   const col = columnRect(vp, device), gal = galleryRect(vp, device);
   const shown = usePresentList(pinned, D_SURFACE + LEAVE_SLACK_MS);
   const panel = usePresence(open, D_SURFACE + LEAVE_SLACK_MS);
   const [drag, setDrag] = useState<Drag | null>(null);
   const colRef = useRef<HTMLDivElement>(null);
+  // (the column's foot fades only while its cards are taller than the room: widgets.css `.wg-col[data-scrolls]`, so the cards' glass blurs the figure the rest of the time)
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const el = colRef.current;
+    if (!el) return;
+    const look = () => setScrolls(readMetric(el, 'scrollHeight') > readMetric(el, 'clientHeight') + 1);
+    look();
+    return observeThenFit([el, ...el.children], look);
+  }, [shown.length, col.h]);
   const square = pictureSize('pinned', vp, col.w).square;   // (the gallery's cards share the pinned column's: a pinned card is the card you picked)
 
   // where a drop at height y lands: before the first pinned card whose middle is below it; with the column full, onto the card under the pointer (a swap)
@@ -105,10 +123,11 @@ function MacWidgets({ away }: { away: boolean }) {
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   };
 
-  const hideCol = away || leftTaken;
+  // (a left-column panel, the liver or vessel card or a case's stop card, stands beside the pinned cards: surface/panel-place.ts leftBeside; they stay)
+  const hideCol = away;
   return (
     <>
-      <div className="wg-col" ref={colRef} data-away={hideCol || undefined} data-drop={drag?.at != null || undefined}
+      <div className="wg-col" ref={colRef} data-away={hideCol || undefined} data-drop={drag?.at != null || undefined} data-scrolls={scrolls || undefined}
         style={{ left: col.x, top: col.y, width: col.w, maxHeight: col.h }} aria-label="Pinned cards">
         {shown.map(({ id, leaving }) => {
           const swap = !!drag && drag.at === pinned.indexOf(id) && pinned.length >= MAX_PINNED;
