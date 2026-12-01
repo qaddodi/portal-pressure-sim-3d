@@ -47,8 +47,8 @@ test('the file is named for what it shows', () => {
   assert.equal(figureFileName('Circuit view', null), 'portal-pressure-circuit-view.png');
 });
 
-test('wired: the Figure menu has Copy and Save; the stage is drawn at 2x in the one task and put back; the key, cards and probes are all read; nothing runs per frame', () => {
-  const menu = readFileSync('src/ui/shell/FigureMenu.tsx', 'utf8');
+test('wired: the figure\'s right-click menu has Copy and Save (they left Layers, 1 Dec); the stage is drawn at 2x in the one task and put back; the key, cards and probes are all read; nothing runs per frame', () => {
+  const menu = readFileSync('src/ui/shell/context-menu/ContextMenu.tsx', 'utf8');
   assert.match(menu, /copyFigure\(\)/); assert.match(menu, /saveFigure\(\)/);
   const dom = readFileSync('src/ui/shell/figure-image-dom.ts', 'utf8');
   assert.match(dom, /PICTURE_SCALE = 2/);

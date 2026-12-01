@@ -32,7 +32,7 @@ test('every vessel, in every view: Open card is the first row, the Figure group 
       assert.equal(rows[0], 'open', `${e.id}/${view}: Open card first`);
       assert.deepEqual(rows.slice(-2), ['copy', 'save'], `${e.id}/${view}: Copy and Save figure last`);
       assert.equal(g[g.length - 1]!.title, CM_WORDS.figure);
-      const has = (id: string) => card.verbs.some((v) => v.id === id);
+      const has = (id: string): boolean => card.verbs.some((v) => v.id === id);
       assert.equal(rows.includes('narrow'), card.sel.type === 'edge' && has('narrow'), `${e.id}: Narrow only where the card has the Stenosis slider`);
       assert.equal(rows.includes('clot'), card.sel.type === 'edge' && has('clot'), `${e.id}: Clot only where the card has the Thrombus slider`);
       assert.equal(rows.includes('doppler'), card.sel.type === 'edge' && has('doppler'));
