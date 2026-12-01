@@ -24,6 +24,7 @@ import { observeThenFit } from '../layout/fit-later.ts';
 import { openCharts } from '../cards/card-want.ts';
 import { clock } from '../../clock/frame.ts';
 import { LOCK_WAIT_MS, SWAP_MS, lockOf, mayShow, type Lock } from './card-lock.ts';
+import { noteGrew } from '../cards/box-lock.ts';
 import { CardBack, FlipButton, useFlip } from './Flip.tsx';
 import { PinnedReadings, ReadingsList, SectionWords } from './ReadingsUi.tsx';
 import { useReadings } from './readings-store.ts';
@@ -71,6 +72,8 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
       el.style.height = was;
       lock.current = next.lock;
       if (!next.fresh) { setLockH(next.lock.h); setShown(true); return; }
+      // (the growth is logged with the slide cards' own, so a widget that outgrew its lock is found and fixed at its root: cards/box-lock.ts noteGrew, the audit's card-grew-live; rec 25)
+      noteGrew({ card: `widget:${id}`, slide: key, px: next.grew });
       // a taller need is a fresh card, never a card growing on screen: out, the new height unseen, in (card-lock.ts)
       swapping = true;
       const fade = (from: number, to: number): Promise<void> => {

@@ -42,3 +42,9 @@ test('the card is wired to the lock: unseen while it waits, its min-height the l
   assert.match(ui, /clock\.afterReal\(/);
   assert.match(readFileSync(`${ROOT}src/ui/widgets/widgets.css`, 'utf8'), /\.wg-card\[data-wait\] \{ visibility: hidden; animation-play-state: paused; \}/);
 });
+
+test('a widget that outgrew its lock is logged with the slide cards\' own (rec 25)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../src/ui/widgets/WidgetsUi.tsx', import.meta.url), 'utf8');
+  assert.match(ui, /noteGrew\(\{ card: `widget:\$\{id\}`, slide: key, px: next\.grew \}\);/);
+});

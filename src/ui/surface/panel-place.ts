@@ -101,8 +101,9 @@ export interface PanelPlaceOpts {
   right?: boolean;
 }
 
-/** The open gallery's width on a Mac, px (a slide card's width and the gallery's 16 px padding each side: widgets/place.ts galleryRect, read from its source here so the boot entry takes no new file). */
-export const galleryWidth = (vp: Viewport): number => Math.round(cardWidth(vp.w, vp.h, layoutOf(vp.w, vp.h))) + 32;
+/** The open gallery's width on a Mac, px: a widget card's width (a slide card's, at most 440: widgets/place.ts widgetCardW, card rec 2) and the gallery's 16 px padding each side
+ *  (widgets/place.ts galleryRect, read from its source here so the boot entry takes no new file; tests/widget-cards.test.ts holds the two equal). */
+export const galleryWidth = (vp: Viewport): number => Math.min(440, Math.round(cardWidth(vp.w, vp.h, layoutOf(vp.w, vp.h)))) + 32;
 
 /** Whether the left-column panel (the liver or vessel card, a case's stop card) moves to the right column: a Mac with widget cards pinned. */
 export const takesRight = (device: DeviceClass, pinned: number): boolean => pinned > 0 && device === 'desktop';
