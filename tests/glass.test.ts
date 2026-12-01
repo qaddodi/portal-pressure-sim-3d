@@ -125,3 +125,12 @@ test('playing a case: on a phone the tab row keeps the glass while the dock\'s f
   assert.doesNotMatch(caseCss.replace(/\/\*[\s\S]*?\*\//g, ''), /\.cs-passing\[data-on="true"\] \{[^}]*opacity/, 'the notes\' wrapper never fades (the notes fade themselves)');
 });
 
+
+test('blur off keeps the tint, never an opaque slab: every surface in the glass list wears the 66 % tint with no blur (reduced transparency keeps the solid)', () => {
+  const main = /html:not\(\[data-noglass\]\) :where\(([\s\S]*?)\n  \) \{/.exec(bare)![1]!.replace(/\s+/g, '');
+  const off = /\nhtml\[data-noglass\] :where\(([\s\S]*?)\n\) \{ background: var\(--glass-tint\) !important; \}/.exec(bare);
+  assert.ok(off, 'a blur-off rule restores the tint');
+  assert.equal(off![1]!.replace(/\s+/g, ''), main, 'the blur-off list is the glass list');
+  assert.ok(!/html\[data-noglass\] :where\([\s\S]*?\) \{[^}]*backdrop-filter: blur/.test(bare), 'blur off draws no blur');
+  assert.match(bare, /@media \(prefers-reduced-transparency: reduce\) \{\s*html\[data-noglass\] :where\([\s\S]*?background: var\(--surface\) !important/);
+});
