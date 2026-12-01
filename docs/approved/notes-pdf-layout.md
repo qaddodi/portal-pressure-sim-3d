@@ -15,19 +15,27 @@ block of every talk: its top, the order, each patient once).
   today's size, Say under the title, each patient once."
 - 1 Dec 10:34 AM ET, on a8b1a930: "hmmm i don't think it worked 2 columns". Cause: Safari prints CSS columns as one column (WebKit bugs 122214, 156300, 187610). Since then the
   notes tab lays the two columns out itself, as sheets.
+- 1 Dec 10:52 AM ET, on 1a0b1119: "when i try to print the notes, they don't really appear exactly like the preview in the website? you know?" (his Safari print preview: 12 pages for
+  6 sheets). Cause: Safari, with its headers and footers on, keeps about 18 mm above and below the page margins for them, so a Letter page holds 216 mm, and a 250 mm sheet ran
+  onto a second page; page 1 also kept the screen's 56 px between the run sheet and the full notes. Since then a sheet is 210 mm and nothing sits above it on paper.
+- 1 Dec 10:53 AM ET: "the slide print outs should have my copyright", "and me as author", "Mohammad Almeqdadi, MD".
 
 ## Traits (the spec)
 - The full notes print in **two columns** (13 mm margins, 7 mm between them). The paper is the reader's (Letter or A4); the page sets only its margins.
-- **The notes tab lays the columns out itself**, never with CSS columns: it fills two fixed columns on a 182 x 250 mm sheet (inside both Letter and A4) and prints one sheet a
-  page. On screen, Full notes shows the same sheets, so what the tab shows is what prints (scaled to fit on a phone). A saved file, which runs no script, falls back to CSS
+- **The notes tab lays the columns out itself**, never with CSS columns: it fills two fixed columns on a 182 x 210 mm sheet and prints **one sheet a page**. 210 mm fits the
+  smallest page box it meets (Safari on Letter with its headers and footers: 216 mm), so Chrome and a PDF show more white under the sheet. On paper nothing sits above a sheet
+  and nothing scales it. On screen, Full notes shows the same sheets, so what the tab shows is what prints (scaled to fit on a phone). A saved file, which runs no script, falls back to CSS
   columns.
 - A paragraph of background breaks between sentences at a column foot; the rest starts the next column.
 - **A chart fills its column**, at the width it always printed (82 mm is a column). No chart is shrunk and nothing stands empty beside one.
-- The cover is a band across both columns at the top of page 1. Slide 1 starts under it.
+- The cover is a band across both columns at the top of page 1. Slide 1 starts under it. Under the title, the author: **Mohammad Almeqdadi, MD** (words.ts AUTHOR, the
+  name the menu credits), then the kind of talk, the slides and the minutes.
+- **Every sheet ends with his copyright line**, "© 2026 Mohammad Almeqdadi, MD" (words.ts CREDIT, the app's own credit), in small soft type at its foot, on screen and on
+  every printed page (inside the sheet, since Safari prints no page-margin text of ours).
 - Each block: a small line with the kicker and the minute ("Varices · 2 min"); the title in the serif with the **slide number in the title line**, in the soft ink ("3 Esophageal
   varices drain to the azygos vein"); the Do line; the **line to say right under the title** (10 pt), as on the run sheet; then On screen and the chart; then the background
   (8.3 pt), "Ask the room" on the picked slides, and the sources.
-- **The top of a block stays whole** (small line, title, Do, say line, On screen, chart). The background, the question and the sources flow on into the next column. A block is
+- **The top of a block stays whole** (small line, title, Do, say line, On screen, chart). Only a top taller than a whole column (an algorithm chart under a long On screen, about 1 in 40 sheets) breaks, between its parts: its words end the column and its chart heads the next, rather than run off the page. The background, the question and the sources flow on into the next column. A block is
   a plain block, never a grid with a number gutter.
 - A slide of **more than two pictures** (the six-patient ladders: Sites 10, Where is the resistance 7, Same gradient 6) lets them flow one by one after its top, each whole.
   **Each patient prints once**: the profile only, without the phone's one-line ladder and without the bare stations line.
@@ -36,7 +44,7 @@ block of every talk: its top, the order, each patient once).
 - Type: title 11.5 pt serif, say line 10 pt, On screen 8.2 pt, background 8.3 pt, Do 7.8 pt, small line 7.5 pt.
 - Page counts as built (WeasyPrint, which gave today's code 13 and 16 pages where Safari gave 15 and 16): all 42 talks 580 to 260 pages; Collaterals 13 to 6, Sites 16 to 7,
   HVPG 13 to 6, TIPS complete 25 to 12. All 42 talks render the same as the mock.
-- The run sheet is unchanged (`print-notes.md`).
+- The run sheet looks as before on screen (`print-notes.md`); on paper it prints as one-column sheets of 178 x 208 mm laid out the same way, each with the copyright line.
 
 ## Rejected
 - B, the chart beside the words in one column (lines about 130 characters; Sites 13 pages).
