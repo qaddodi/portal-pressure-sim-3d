@@ -26,7 +26,10 @@ test('every merged card has a home that shows what it showed, and no old id is s
     assert.ok(CARD_IDS.includes(m.into), `${old} goes into ${m.into}, a card`);
   }
   assert.deepEqual(Object.keys(MERGED).sort(), ['ascites', 'holdcarv', 'inflow', 'ladder', 'pvtocc', 'spleen', 'stiffness', 'stopcarv']);
-  assert.equal(CARD_IDS.length, 26, 'the four merges take eight cards of 34 (the rec counted from 33 to 27; rec 89 added Around the last procedure)');
+  // (the merges themselves, not a count: new cards land beside these from other recs; cards-registry.test.ts holds the gallery's full list)
+  const into = new Set(Object.values(MERGED).map((m) => m.into));
+  assert.deepEqual([...into].sort(), ['fibroscan', 'flows', 'path', 'profile']);
+  for (const id of into) assert.equal(CARD_IDS.filter((c) => c === id).length, 1, `${id}: one card`);
   // a: the bar and the spleen are FibroScan's: the pane draws the stiffness bar under the map for the organ its back chose, with the platelets on the liver and the note
   const fibro = read('src/ui/tests/fibro/FibroPane.tsx');
   assert.match(fibro, /<StiffCard lsm=\{[^}]+\} plt=\{organ === 'liver'[^}]+\} organ=\{organ\} ctx=\{r\.ctx\} note=\{!isSlide && !noteAside\} \/>/);
