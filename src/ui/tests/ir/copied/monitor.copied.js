@@ -176,7 +176,9 @@ function monOn({ ctx, w, h: hh }, S, st) {
     ctx.globalAlpha = fadeK;
   }
   ctx.font = FONT(700, FS + 2); ctx.fillStyle = ST.col === 'text' ? C.bright : col; ctx.fillText(ST.label, x, y + 15 * HK);
-  if (ST.num) { ctx.font = FONT(700, big); ctx.fillStyle = ST.col === 'text' ? C.bright : col; ctx.textAlign = 'right'; ctx.fillText(ST.num, x + W, y + 14 + big); ctx.textAlign = 'left'; }
+  // (A reading stands once in a card, rec 76, 1 Dec 2026: the gradient's tag stands on the trace, nearest the picture, so the header gives its number to that tag and keeps the word.)
+  const gTag = rs && t >= rs.show && Number.isFinite(v[rs.lo]) && Number.isFinite(v[rs.hi]) && Number.isFinite(v[rs.key]) ? fmt(v[rs.key], 1) : null;
+  if (ST.num && ST.num !== gTag) { ctx.font = FONT(700, big); ctx.fillStyle = ST.col === 'text' ? C.bright : col; ctx.textAlign = 'right'; ctx.fillText(ST.num, x + W, y + 14 + big); ctx.textAlign = 'left'; }
   ctx.globalAlpha = 1;
   // (The trace takes the monitor's whole width, its axis numbers inside it and each reading's tag at the right end of its dashed line: Mohammad, 13 Nov 2026, option C.)
   const { top, bot } = traceRoom(W, H, y), L = x, R = x + W;
