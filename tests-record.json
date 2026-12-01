@@ -1,5 +1,81 @@
 [
   {
+    "date": "2026-12-01T08:21:16.005Z",
+    "commit": "ded4d3a1",
+    "result": "red",
+    "core": {
+      "tests/card-box-sequences.test.ts": true,
+      "tests/key-fits-card.test.ts": true,
+      "tests/catheter-ring-turns.test.ts": true,
+      "tests/core-asks-nothing.test.ts": true
+    },
+    "total": 6842,
+    "failing": 12,
+    "minutes": 33,
+    "failures": [
+      {
+        "file": "tests/b11-endo.test.ts",
+        "line": 102,
+        "name": "Wall mechanics is built: the stub is gone and its layout, words and rules are the 2D copies"
+      },
+      {
+        "file": "tests/b11-panes-2d.test.ts",
+        "line": 40,
+        "name": "every pane's view is 2D's .instrument-view with its data-pane, and its switch is 2D's .pressure-switch of .ps-btn, before the view"
+      },
+      {
+        "file": "tests/controls-effect-c.test.ts",
+        "line": 6,
+        "name": "share 3: every button and slider changes what the slide shows (tips-complete, lobule)"
+      },
+      {
+        "file": "tests/css-cascade.test.ts",
+        "line": 24,
+        "name": "an absolute or fixed element with left and right both set and width auto stretches across: only the listed bars may"
+      },
+      {
+        "file": "tests/labels-everywhere.test.ts",
+        "line": 83,
+        "name": "organ names on a vessel line: the count of the approved placement may only go down (a question for Mohammad whether they give way)"
+      },
+      {
+        "file": "tests/no-snap-scene.test.ts",
+        "line": 14,
+        "name": "a ternary uniform, opacity or alpha write in src/scene has a named driver (tests/snap-allow.json)"
+      },
+      {
+        "file": "tests/organ-veil.test.ts",
+        "line": 54,
+        "name": "every program that draws a vessel's body takes the veil through the one chunk, the same way; no program of the figure blends the veil"
+      },
+      {
+        "file": "tests/smooth-calibre.test.ts",
+        "line": 40,
+        "name": "a vein into the cava takes the cava's opacity at its wall and is cut along it; every hepatic and renal vein is wired the same way"
+      },
+      {
+        "file": "tests/source-grep-ratchet.test.ts",
+        "line": 15,
+        "name": "the repo stays inside the allowance (tests/source-grep-allow.json only goes down; a listed-nowhere test file has none)"
+      },
+      {
+        "file": "tests/state-wiring.test.ts",
+        "line": 105,
+        "name": "G4: the shell Figure has no write-only key, and none of its keys is a twin of a Blood switch (W2)"
+      },
+      {
+        "file": "tests/tiles-2d.test.ts",
+        "line": 87,
+        "name": "landmark-trials: every tile of every slide is the 2D app's (name, number, unit, rating word and colour, scale bar, \"from\" line), on the 2D engine's numbers"
+      },
+      {
+        "file": "tests/vessels-opaque.test.ts",
+        "line": 36,
+        "name": "a fade zone is an opacity ramp 1 to 0 at the end, the outline fading with it, and the tube keeps its full width (no taper)"
+      }
+    ]
+  },
+  {
     "date": "2026-11-30T08:17:30.334Z",
     "commit": "fe6dc465",
     "result": "red",
