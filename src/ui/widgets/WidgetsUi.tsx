@@ -30,6 +30,8 @@ import { columnGlide } from './column-glide.ts';
 import { CardBack, FlipButton, useFlip } from './Flip.tsx';
 import { PinnedReadings, ReadingsList, SectionWords } from './ReadingsUi.tsx';
 import { useReadings } from './readings-store.ts';
+import { useSheetSwipe } from '../shell/use-sheet-swipe.ts';
+import { attachCardSwipe, sidePlace, sidewaysHere, stageHeight } from './foot-swipe.ts';
 import './widgets.css';
 
 /** One card: the group over its name, an action in the head, the picture for the patient on screen. The same box in the gallery, the column and the phone's foot, so a pinned card
@@ -320,16 +322,17 @@ function MacWidgets({ away }: { away: boolean }) {
 
 /** The phone's card (owner's pick Q2, 1 Dec 1:48 PM, "The card is the sheet"): the card itself rises from the dock as every phone sheet does, one glass with the grab bar on its top
  *  edge, its group and "1 of 7" in its head, the four groups in the raised control at its foot. Swipe it sideways, from anywhere on it, for the card before or after (carrying on into the next
- *  group); swipe it down, press Cards again, Esc or press the figure to close. The card is as tall as what it holds. */
+ *  group): it follows the finger (foot-swipe.ts, Fable rec 9). Pull it down (the one pull every sheet shares), press Cards again, Esc or press the figure to close. The glass eases to each
+ *  card's height and holds a taller card on its way out inside it. On a phone held sideways (rec 5) it is the left column's one card, centred top to bottom, scrolling up and down when taller. */
 function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
-  const vp = useUi((s) => s.vp);
+  const vp = useUi((s) => s.vp), side = sidewaysHere(useUi((s) => s.device));
   const open = useWidgets((s) => s.open) && !away, card = useWidgets((s) => s.card), dir = useWidgets((s) => s.dir), group = useWidgets((s) => s.group);
   const readings = useReadings((s) => s.section) === 'readings', setSection = useReadings((s) => s.setSection);
   const { step, pickGroup, close, setInUse } = useWidgets.getState();
   // the card in use (2.1): the card the sheet shows, while it is up (none while the sheet shows the readings)
   useEffect(() => { setInUse(open && !readings ? card : null); }, [open, card, readings, setInUse]);
   useEffect(() => () => setInUse(null), [setInUse]);
-  const p = footPlace(vp, thumb);
+  const p = footPlace(vp, thumb), sp = sidePlace(vp);
   const sheet = usePresence(open, D_SURFACE + LEAVE_SLACK_MS);
   const cards = usePresentList([card], D_SURFACE + LEAVE_SLACK_MS);
   const at = placeInGroup(card);
@@ -343,45 +346,61 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [open, step]);
-  const swipe = useRef<{ x: number; y: number } | null>(null);
-  // (a swipe starts anywhere on the card, its picture included; only a press on a control of its own (a button, a slider, a field) is the control's)
-  const onDown = (e: RPointerEvent<HTMLElement>) => {
-    const t = e.target instanceof Element ? e.target : null;
-    swipe.current = t?.closest('button, input, select, [role="slider"], [role="tab"]') ? null : { x: e.clientX, y: e.clientY };
-  };
-  const onUp = (e: RPointerEvent<HTMLElement>) => {
-    const s = swipe.current; swipe.current = null;
-    if (!s) return;
-    const dx = e.clientX - s.x, dy = e.clientY - s.y;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) { if (!readings) step(dx < 0 ? 1 : -1); }
-    else if (!scrolls && dy > 60 && dy > Math.abs(dx) * 1.4) close();
-  };
-  const square = pictureSize('sheet', vp, p.w).square;
+  // The pull down is the one every sheet shares (shell/sheet-swipe.ts: it follows the finger, a short pull eases back, a scrolled card scrolls back first). Not on a phone held sideways:
+  // there the card is a side card, and up and down is its scroll.
+  useSheetSwipe(box, close, () => useWidgets.getState().open && !side, sheet.shown);
+  // The sideways swipe card to card, the card under the finger (foot-swipe.ts); not over the readings, which only scroll.
+  const live = useRef({ readings, step });
+  live.current = { readings, step };
+  useEffect(() => {
+    const el = box.current;
+    if (!el || !sheet.shown) return;
+    return attachCardSwipe(el, {
+      enabled: () => useWidgets.getState().open && !live.current.readings,
+      card: () => el.querySelector<HTMLElement>('.wg-stage > .wg-card:not(.leaving)'),
+      step: (d) => live.current.step(d),
+    });
+  }, [sheet.shown, side]);
+  const w = side ? sp.w : p.w;
+  const square = pictureSize('sheet', vp, w).square;
   // Nothing is clipped (owner's standing rule): a card as tall as what it holds stands whole in the room over the dock; one taller than that room (a short phone, a tall card) keeps its size
   // and scrolls in the sheet, as a Tests pane that cannot fit does (AGENTS.md, 26 Nov), and only then does the sheet give the vertical pan to the browser (a fitting card's swipe down closes it).
+  // On its side the whole sheet scrolls in the column instead (its head and groups with it), so the card is never a slit.
   const fit = useBox<HTMLElement>();
   // (the readings always scroll in the sheet: eighteen tiles are taller than the room)
-  const scrolls = fit.h > p.maxH || readings;
-  return (
-    <>
-      {sheet.shown ? (
-        <section key="foot" ref={box} className={`wg-foot${sheet.leaving ? ' leaving' : ''}`} style={{ left: p.x, width: p.w, bottom: p.bottom }} aria-label="Cards"
-          onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => { swipe.current = null; }}>
-          <GrabBar />
-          {/* Cards or Readings, the two words over the sheet (ReadingsUi.tsx); the Readings section is browse only here, two tiles to the card's width */}
-          <div className="wg-gh wg-fh"><SectionWords value={readings ? 'readings' : 'cards'} onPick={setSection} /></div>
-          <div className={`wg-stage${scrolls ? ' scrolls' : ''}`} style={{ maxHeight: p.maxH }}>
-            {readings ? <ReadingsList phone /> : cards.map(({ id, leaving: out }) => {
-              const cls = out ? (dir > 0 ? 'leaving to-left' : 'leaving to-right') : dir > 0 ? 'from-right' : 'from-left';
-              const now = out ? {} : { count: `${at.at} of ${at.of}`, boxRef: fit.ref };
-              return <WidgetCard key={id} id={id as CardId} square={square} cls={cls} {...now} />;
-            })}
-          </div>
-          {readings ? null : <div className="wg-groups">{groupTabs(group, pickGroup)}</div>}
-        </section>
-      ) : null}
-    </>
-  );
+  const scrolls = !side && (fit.h > p.maxH || readings);
+  // The glass's height (rec 9): each card's height as it stood on screen, and the stage at the tallest card present, the leaving one included, so a taller card on its way out stays inside
+  // the glass; once it has gone the stage eases to the new card's (widgets.css .wg-stage transition). A card that needs more than the glass has now waits for the glass to grow
+  // before it comes in (--wg-in-wait), so it never stands over the groups under it.
+  const heights = useRef(new Map<string, number>());
+  if (fit.h > 0 && !readings) heights.current.set(card, fit.h);
+  const stageH = readings ? (side ? 0 : p.maxH) : stageHeight(cards.map(({ id }) => heights.current.get(id) ?? 0), side ? Infinity : p.maxH);
+  const shownH = useRef(0), growFor = useRef<string | null>(null);
+  if (growFor.current !== null && growFor.current !== card) growFor.current = null;
+  if (!readings && shownH.current > 0 && stageH > shownH.current + 1 && cards.some((c) => c.leaving)) growFor.current = card;
+  useEffect(() => { shownH.current = stageH; });
+  const stageStyle: CSSProperties = {
+    ...(side ? {} : { maxHeight: p.maxH }), ...(stageH > 0 ? { height: stageH } : {}),
+    ...(growFor.current === card ? ({ '--wg-in-wait': 'var(--d-small)' } as CSSProperties) : {}),
+  };
+  const section = sheet.shown ? (
+    <section key="foot" ref={box} className={`wg-foot${side ? ' side' : ''}${sheet.leaving ? ' leaving' : ''}`} aria-label="Cards"
+      style={side ? { width: sp.w, maxHeight: sp.h } : { left: p.x, width: p.w, bottom: p.bottom }}>
+      {side ? null : <GrabBar />}
+      {/* Cards or Readings, the two words over the sheet (ReadingsUi.tsx); the Readings section is browse only here, two tiles to the card's width */}
+      <div className="wg-gh wg-fh"><SectionWords value={readings ? 'readings' : 'cards'} onPick={setSection} /></div>
+      <div className={`wg-stage${scrolls ? ' scrolls' : ''}`} style={stageStyle}>
+        {readings ? <ReadingsList phone /> : cards.map(({ id, leaving: out }) => {
+          const cls = out ? (dir > 0 ? 'leaving to-left' : 'leaving to-right') : dir > 0 ? 'from-right' : 'from-left';
+          const now = out ? {} : { count: `${at.at} of ${at.of}`, boxRef: fit.ref };
+          return <WidgetCard key={id} id={id as CardId} square={square} cls={cls} {...now} />;
+        })}
+      </div>
+      {readings ? null : <div className="wg-groups">{groupTabs(group, pickGroup)}</div>}
+    </section>
+  ) : null;
+  // (on its side: the left column's room, the card centred in it top to bottom, as the talk's one column centres its card)
+  return side ? <div className="wg-side" style={{ left: sp.x, top: sp.y, width: sp.w, height: sp.h }}>{section}</div> : <>{section}</>;
 }
 
 /** The widget cards' screen part (read in once the gallery is first opened or a card is pinned: WidgetsLayer.tsx). `away`: a talk is on. */

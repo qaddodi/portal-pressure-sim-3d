@@ -114,13 +114,17 @@
 @keyframes wg-foot-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @keyframes wg-foot-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(24px); } }
 /* the stage clips only sideways (the card sliding in and out); upright it never clips: a card taller than the room scrolls (.scrolls, WidgetsUi.tsx FootWidgets) */
-.wg-stage { position: relative; display: flex; flex-direction: column; overflow-x: clip; overflow-y: visible; }
+/* (its height is the tallest card on screen, the leaving one included, and eases to the next card's: WidgetsUi.tsx stageHeight, Fable rec 9; never a snap) */
+.wg-stage { position: relative; display: flex; flex-direction: column; overflow-x: clip; overflow-y: visible; transition: height var(--d-small) var(--ease-move); }
 .wg-stage.scrolls { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
 .wg-stage.scrolls .wg-card { flex: none; }
 .wg-stage .wg-card { width: 100%; padding-top: 0; background: none; box-shadow: none; }
-.wg-stage .wg-card.from-right { animation: wg-from-right var(--d-surface) var(--ease-arrive) both; }
-.wg-stage .wg-card.from-left { animation: wg-from-left var(--d-surface) var(--ease-arrive) both; }
-.wg-stage .wg-card.leaving { position: absolute; left: 0; right: 0; bottom: 0; }
+.wg-stage .wg-card.from-right { animation: wg-from-right var(--d-surface) var(--ease-arrive) var(--wg-in-wait, 0ms) both; }
+.wg-stage .wg-card.from-left { animation: wg-from-left var(--d-surface) var(--ease-arrive) var(--wg-in-wait, 0ms) both; }
+/* (the leaving card stands where it stood, at the stage's top, which holds its height until it has gone: it never hangs above the glass) */
+.wg-stage .wg-card.leaving { position: absolute; left: 0; right: 0; top: 0; }
+/* (a card the finger took out goes on from where the finger left it, foot-swipe.ts: no entrance or exit of the stylesheet's own) */
+.wg-stage .wg-card[data-flung] { animation: none; }
 .wg-stage .wg-card.leaving.to-left { animation: wg-to-left var(--d-surface) var(--ease-in) both; }
 .wg-stage .wg-card.leaving.to-right { animation: wg-to-right var(--d-surface) var(--ease-in) both; }
 .wg-count { flex: none; font: 600 var(--t-lab)/1.2 var(--ui); font-variant-numeric: tabular-nums; color: var(--text-2); }
@@ -128,15 +132,25 @@
 @keyframes wg-from-left { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
 @keyframes wg-to-left { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-40px); } }
 @keyframes wg-to-right { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(40px); } }
+/* ── A phone held sideways (Fable rec 5): the card is the left column's one card (docs/approved/landscape-phone.md), centred top to bottom in the band the left-column panels stand in
+   (foot-swipe.ts sidePlace); taller than that room, the whole sheet scrolls up and down under the finger. No grab bar: it is a side card, not a sheet. ── */
+.wg-side { position: absolute; z-index: var(--z-panel); display: flex; flex-direction: column; justify-content: center; pointer-events: none; }
+.wg-foot.side { position: relative; flex: none; padding-top: 8px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; animation-name: wg-side-in; }
+.wg-foot.side::-webkit-scrollbar { display: none; }
+.wg-foot.side.leaving { animation-name: wg-side-out; }
+.wg-foot.side .wg-stage .wg-card { flex: none; }
+@keyframes wg-side-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+@keyframes wg-side-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-12px); } }
 /* the groups' raised control at the card's foot, under a hairline, inside the one glass (the Q2 mock's .mk-seg.in-card) */
 .wg-groups { flex: none; padding: 6px 10px 0; border-top: .5px solid var(--hairline); }
 
 @media (prefers-reduced-motion: reduce) {
-  .wg-card, .wg-card.leaving, .wg-gallery, .wg-gallery.leaving, .wg-foot, .wg-foot.leaving, .wg-stage .wg-card.from-right, .wg-stage .wg-card.from-left, .wg-stage .wg-card.leaving.to-left, .wg-stage .wg-card.leaving.to-right, .wg-edit {
+  .wg-card, .wg-card.leaving, .wg-gallery, .wg-gallery.leaving, .wg-foot, .wg-foot.leaving, .wg-foot.side, .wg-foot.side.leaving, .wg-stage .wg-card.from-right, .wg-stage .wg-card.from-left, .wg-stage .wg-card.leaving.to-left, .wg-stage .wg-card.leaving.to-right, .wg-edit {
     animation-name: wg-fade; animation-duration: var(--d-small);
   }
   .wg-card.leaving, .wg-gallery.leaving, .wg-foot.leaving, .wg-stage .wg-card.leaving { animation-direction: reverse; }
 }
+@media (prefers-reduced-motion: reduce) { .wg-stage { transition: none; } }
 @keyframes wg-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* ── Readings (owner's pick, 1 Dec 3:14 PM; ReadingsUi.tsx): every reading as the slide's own tile, three to one card's width on a Mac and two on a phone, the gap between them the gap
