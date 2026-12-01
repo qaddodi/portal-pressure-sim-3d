@@ -301,7 +301,9 @@ void main() {
   // never the cells' dark casing; none on the collagen (the tissue's edge is measured without it, and its weight goes with the collagen's coverage)
   c = mix(c, c * PLATE_EDGE_SHADE, PLATE_EDGE_K * smoothstep(CEL_EDGE_LO, CEL_EDGE_HI, edge) * (1.0 - kc));
   // the stain: under the collagen the cells' nuclei and membranes fade out with its coverage, the cytoplasm's flat tone staying (the cell plate is under this one, so it is covered, not edited)
-  float kCell = uTri * smoothstep(${TRI_COVER[0].toFixed(3)}, ${TRI_COVER[1].toFixed(3)}, cov);
+  // (only where there is tissue, p.a: outside the lobule the strands' cuffs and spurs lie over the field, and the stain laid an opaque pink cytoplasm under them
+  //  there, so the blue fibres read pink, owner, 1 Dec: "Why is trichrome of collagen here pink? Wrong")
+  float kCell = uTri * smoothstep(${TRI_COVER[0].toFixed(3)}, ${TRI_COVER[1].toFixed(3)}, cov) * smoothstep(0.0, 0.5, p.a);
   vec4 cyto = vec4(mix(uTriCyto3, uTriCyto1, smoothstep(0.25, 0.85, triHex(uvC))), 1.0);
   vec4 pT = mix(vec4(c * p.a, p.a), cyto, kCell), pR = mix(vec4(c0 * p.a, p.a), cyto, kCell);
   vec4 oc = kl + pT * (1.0 - kl.a);        // (the collagen over the tissue after its cel step)

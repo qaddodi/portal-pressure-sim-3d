@@ -25,6 +25,9 @@ const rgb = (c: number[]): string => `rgb(${c.map((v) => Math.round(clamp(v, 0, 
 export const SEPTA_G0 = 0.08;
 /** An arrival time v is stored as v x STRAND_T_MAX (so 'never', 255, reads past 1 and an arrival of exactly 1 still shows); the shader divides it back. */
 export const STRAND_T_MAX = 0.97;
+/** The latest arrival a lagged flank or floor may take: the shader reads a time over 0.995 as never, so a flank lagged to 0.999 never showed and left dark
+ *  slashes through a whole cuff (owner, 1 Dec, SOS at x80). */
+export const STRAND_T_LAST = 0.97;
 /** How much of the tracts' own growth a tract ring needs before its septa's G scale starts (the tract channel holds its own growth, 0 to 1). */
 const TRACT_G = 0.38;
 const VEIN_G0 = 0.55;
@@ -254,7 +257,7 @@ function ribbon(s: St, ta: number, tb: number, U: number, step: number, ws = 1):
 
 interface Pal { y: number[]; m: number[]; d: number[]; floor: number[] }
 function palette(dark: boolean, tri: boolean): Pal {
-  if (tri) return { y: hex('#A8C8EA'), m: hex('#4F7DB8'), d: hex('#28508F'), floor: hex(dark ? '#8B90A8' : '#C9CFE4') };
+  if (tri) return { y: hex('#A8C8EA'), m: hex('#4F7DB8'), d: hex('#28508F'), floor: hex(dark ? '#7E96C4' : '#C3D3EC') };
   return dark
     ? { y: hex('#EBDDBB'), m: hex('#DBC799'), d: hex('#BFA573'), floor: hex('#835B46') }
     : { y: hex('#D9BE92'), m: hex('#C8A572'), d: hex('#A98450'), floor: hex('#DCAE94') };
@@ -262,7 +265,7 @@ function palette(dark: boolean, tri: boolean): Pal {
 const ramp = (P: Pal, v: number): number[] => v < 0.5 ? mix(P.y, P.m, v * 2) : mix(P.m, P.d, (v - 0.5) * 2);
 
 /** Everything the painters need, built once per plate size. */
-interface Built { f: Frame; curves: Curve[]; sts: St[] }
+interface Built { f: Frame; curves: Curve[]; sts: St[]; vr: number }
 function build(G: CollagenShape, sc: number, B: number, cvRpx: number): Built {
   const f: Frame = { sc, B, U: G.R * sc / 100, vein: [(G.cx + B) * sc, (G.cy + B) * sc], R: G.R };
   const main = septaCurves(G, f), curves = [...main, ...thinSepta(main, f)], sts: St[] = [];
@@ -272,9 +275,14 @@ function build(G: CollagenShape, sc: number, B: number, cvRpx: number): Built {
     sts.push(...ringStrands(tx, ty, 4.2 * f.U, 19 * f.U, 120, 400 + k * 31, 1, f.U), ...spokeStrands(tx, ty, 8 * f.U, 8 * f.U, 26 * f.U, 34, 400 + k * 31, 1, f.U));
   });
   const vr = cvRpx * sc;
-  // (SOS, 1 Dec: the vein's cuff read small and pale under the sinusoids at +12 U; it is as broad as a tract's now, with longer perivenular spurs)
-  sts.push(...ringStrands(f.vein[0], f.vein[1], vr + 0.6 * f.U, vr + 19 * f.U, 120, 900, 2, f.U), ...spokeStrands(f.vein[0], f.vein[1], vr + 6 * f.U, 10 * f.U, 40 * f.U, 44, 900, 2, f.U));
-  return { f, curves, sts };
+  // (the vein's scar, owner, 1 Dec: "for SOS or like central vein fibrosis the fibrosis shouldn't spread that much around it and we should see some fibrosis inside
+  //  the central vein"): a tight dense cuff (+8 U, was +19), a few short perivenular wisps, and fibrous intimal rings inside the wall narrowing the lumen, the wall's first)
+  sts.push(
+    ...ringStrands(f.vein[0], f.vein[1], vr + 0.4 * f.U, vr + 8 * f.U, 90, 900, 2, f.U),
+    ...spokeStrands(f.vein[0], f.vein[1], vr + 4 * f.U, 4 * f.U, 11 * f.U, 14, 900, 2, f.U),
+    ...ringStrands(f.vein[0], f.vein[1], vr, 0.5 * vr, 50, 950, 2, f.U),
+  );
+  return { f, curves, sts, vr };
 }
 /** The floor (a faint matrix between the strands) at slider G: where 3 or more core strands run abreast, bounded by the outermost centre lines; round each tract a disc. */
 function floorPath(c: Ctx, bt: Built, G: number, G0: CollagenShape): void {
@@ -296,6 +304,19 @@ function floorPath(c: Ctx, bt: Built, G: number, G0: CollagenShape): void {
     }
   }
   void G0;
+}
+/** The vein's floor at its growth g: a faint matrix filling the lumen's fibrous lining and the tight cuff, so the gaps between its rings read as tissue and
+ *  never as dark slashes through the scar (owner, 1 Dec, SOS at x80). */
+function veinFloor(c: Ctx, bt: Built, g: number): void {
+  const { f } = bt; if (g <= 0.15 || bt.vr <= 0) return;
+  const cx = f.vein[0], cy = f.vein[1], r1 = bt.vr + (1 + 6 * clamp((g - 0.15) / 0.7)) * f.U, r0 = bt.vr * (1 - 0.4 * clamp((g - 0.3) / 0.6));
+  for (const [r, cw] of [[r1, true], [r0, false]] as const) {
+    for (let i = 0; i <= 72; i++) {
+      const k = cw ? i : 72 - i, a = k / 72 * TAU, rr = r * (1 + 0.06 * Math.sin(3 * a + 900) + 0.03 * Math.sin(5 * a + 1800));
+      if (i) c.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); else c.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+    }
+    c.closePath();
+  }
 }
 function tractFloor(c: Ctx, G0: CollagenShape, bt: Built, gt: number): void {
   const { f } = bt; if (gt <= 0.25) return;
@@ -342,6 +363,7 @@ export function paintStrands(c: Ctx, n: number, sc: number, B: number, G0: Colla
     c.save(); c.translate(tri ? n : 0, 0);
     c.globalAlpha = FLOOR_ALPHA; c.fillStyle = rgb(P.floor);
     c.beginPath(); floorPath(c, bt, 1, G0); tractFloor(c, G0, bt, 1 - 0.08); c.fill('nonzero');
+    c.beginPath(); veinFloor(c, bt, 1); c.fill('nonzero');
     for (const s of sts) {
       const e = grown(s, gOf(s, 1), 1, bt.f); if (!e) continue;
       let col = ramp(P, s.v);
@@ -374,9 +396,10 @@ export function paintStrandTimes(c: Ctx, n: number, sc: number, B: number, G0: C
   // the floor, level by level (the latest first, so each earlier level darkens it), FLOOR_STEPS levels and FLOOR_LAG behind the strands: with 10 levels it came in
   // as broad segments fading in ahead of the fibres (owner, 1 Dec: "segments fading ... rather than organic growth of fibers"); now the fibres lead and the matrix follows
   for (let k = FLOOR_STEPS; k >= 1; k--) {
-    const G = k / FLOOR_STEPS, at = Math.min(1, G + FLOOR_LAG);
+    const G = k / FLOOR_STEPS, at = Math.min(STRAND_T_LAST, G + FLOOR_LAG);
     c.fillStyle = grey(0, Math.max(SEPTA_G0, at)); c.beginPath(); floorPath(c, bt, G, G0); c.fill('nonzero');
     c.fillStyle = grey(1, at); c.beginPath(); tractFloor(c, G0, bt, G - 0.08); c.fill('nonzero');
+    c.fillStyle = grey(2, at); c.beginPath(); veinFloor(c, bt, G); c.fill('nonzero');
   }
   for (const s of bt.sts) {
     const full = grown(s, gOf(s, 1), 1, f); if (!full) continue;
@@ -403,7 +426,7 @@ export function paintStrandTimes(c: Ctx, n: number, sc: number, B: number, G0: C
       for (let i = 0; i + 1 < n;) {
         let e = i + 1; while (e + 1 < n && vs[e] === vs[i]) e++;
         const j = Math.min(n - 1, e + 1), v = vs[i]!;
-        c.fillStyle = grey(s.ch, v >= 1 ? 1 : Math.min(0.999, v + lag));
+        c.fillStyle = grey(s.ch, v >= 1 ? 1 : Math.min(STRAND_T_LAST, v + lag));
         c.beginPath(); c.moveTo(Lx(i), Ly(i));
         for (let q = i + 1; q <= j; q++) c.lineTo(Lx(q), Ly(q));
         for (let q = j; q >= i; q--) c.lineTo(Rx(q), Ry(q));

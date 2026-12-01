@@ -2,7 +2,7 @@
 // staging he asked for ("doesn't bridge between portal tracts early %"): no portal-portal bridge before F3.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CUFF_FULL, STRAND_T_MAX, TRACT_BY_SEPTA_G, hexReach, septaG, tractRingG, veinRingG } from '../src/scene/lobule/strands.ts';
+import { CUFF_FULL, STRAND_T_LAST, STRAND_T_MAX, TRACT_BY_SEPTA_G, hexReach, septaG, tractRingG, veinRingG } from '../src/scene/lobule/strands.ts';
 import { cirrhosisStages } from '../src/scene/lobule/model.ts';
 import { growGoal, septaGrowth } from '../src/scene/lobule/growth.ts';
 import { LOBULE_PLATE_FS } from '../src/scene/lobule/plate.ts';
@@ -53,4 +53,16 @@ test('portal and central cuffs are pronounced (owner, 1 Dec: "schisto and SOS mu
   const st = cirrhosisStages(1), g = growGoal({ septU: st.septU, fibPre: st.pre, fibPost: st.post });
   assert.ok(veinRingG(g[2], septaG(g[0])) >= 0.7, 'cirrhosis rings its central vein');
   assert.ok(LOBULE_PLATE_FS.includes('frontS(at.b, uVG)'), 'the vein rings are revealed by uVG');
+});
+
+test('the Trichrome stain lays the cells\' pink only where there is tissue (owner, 1 Dec: "Why is trichrome of collagen here pink?")', () => {
+  // outside the lobule the cuffs and spurs lie over the field: an opaque pink cytoplasm under them turned the blue fibres pink
+  assert.match(LOBULE_PLATE_FS, /float kCell = uTri \* smoothstep\([^;]*\* smoothstep\(0\.0, 0\.5, p\.a\);/);
+});
+
+test('a lagged flank or floor still arrives by the end of growth (no dark slashes through a whole cuff)', () => {
+  // the shader's front reads a time over 0.995 as never; the stored byte is round(v x STRAND_T_MAX x 255), read back / STRAND_T_MAX
+  const back = Math.round(STRAND_T_LAST * STRAND_T_MAX * 255) / 255 / STRAND_T_MAX;
+  assert.ok(back < 0.995 - 0.022, `latest arrival reads ${back.toFixed(3)}, revealed at growth 1`);
+  assert.ok(LOBULE_PLATE_FS.includes('t > 0.995 ? 0.0'), 'the shader\'s never threshold');
 });
