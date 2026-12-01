@@ -1,5 +1,5 @@
 // The figure's right-click menu (owner, 1 Dec; docs/approved/context-menu.md; mock menu-mocks.png A, T, D). A ruled list: the name and its live readings, Open card first, then
-// Narrow, Clot, Add shunt, Doppler, Test in IR, Open the lobule where each applies, and a Figure group (Copy figure, Save figure) in every view. On a mouse it stands at the
+// Narrow, Clot, Add shunt, Doppler, Test in IR, Open the lobule where each applies. On a mouse it stands at the
 // pointer; made by a finger it is a sheet at the foot with 44 px rows. It never moves, turns or zooms the figure, and every row is a shortcut to a verb the card has.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -13,7 +13,6 @@ import { useTalkOn } from '../../../state/deck.ts';
 import { useUi } from '../../ui-store.ts';
 import { figureRowsOwner } from '../room.ts';
 import { runFeature } from '../features.ts';
-import { copyFigure, saveFigure } from '../figure-image-dom.ts';
 import { cardFor, normalizeSel } from '../../action/cards.ts';
 import { snapOf, sameSnap, type Snap } from '../../action/snap.ts';
 import { appAct } from '../../action/act.ts';
@@ -111,12 +110,10 @@ export function ContextMenu() {
   const root = sheetRoot();
   if (!shown || !k || !root) return null;
 
-  /** Every row but the Figure ones begins with what a click would do (the thing is selected, its card follows); the verb is then the card's own. */
+  /** Every row but Layers begins with what a click would do (the thing is selected, its card follows); the verb is then the card's own. */
   function run(id: CmRowId): void {
     const t = k!.target;
     close();
-    if (id === 'copy') { void copyFigure(); return; }
-    if (id === 'save') { void saveFigure(); return; }
     if (id === 'layers') { const kind = figureRowsOwner(device) === 'sheet' ? 'layers' : view === 'lobule' || view === 'sinusoid' ? 'layers' : 'blood'; useShell.getState().open(kind); return; }
     if (id === 'lobule') { runFeature('view:lobule', 'Lobule view'); return; }
     if (id === 'sinusoid') { runFeature('view:sinusoid', 'Sinusoid view'); return; }

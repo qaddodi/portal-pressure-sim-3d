@@ -21,7 +21,7 @@ function inputFor(edgeId: string, view: string, touch = false): CmInput {
   return { kind, view, verbs: new Set((card?.verbs ?? []).flatMap((v) => (v.id ? [v.id] : []))), edge: card?.edge, touch };
 }
 
-test('every vessel, in every view: Open card is the first row, the Figure group is the last, and the rows in between are the card\'s own verbs', () => {
+test('every vessel, in every view: Open card is the first row and the rows in between are the card\'s own verbs', () => {
   let vessels = 0;
   for (const e of EDGES as { id: string }[]) {
     const card = cardFor(normalizeSel({ type: 'edge', id: e.id }));
@@ -30,8 +30,7 @@ test('every vessel, in every view: Open card is the first row, the Figure group 
     for (const view of VIEWS) {
       const g = groupsFor(inputFor(e.id, view)), rows = ids(g);
       assert.equal(rows[0], 'open', `${e.id}/${view}: Open card first`);
-      assert.deepEqual(rows.slice(-2), ['copy', 'save'], `${e.id}/${view}: Copy and Save figure last`);
-      assert.equal(g[g.length - 1]!.title, CM_WORDS.figure);
+      assert.ok(!rows.includes('copy' as never) && !rows.includes('save' as never), 'no Copy or Save figure');
       const has = (id: string): boolean => card.verbs.some((v) => v.id === id);
       assert.equal(rows.includes('narrow'), card.sel.type === 'edge' && has('narrow'), `${e.id}: Narrow only where the card has the Stenosis slider`);
       assert.equal(rows.includes('clot'), card.sel.type === 'edge' && has('clot'), `${e.id}: Clot only where the card has the Thrombus slider`);
@@ -43,10 +42,10 @@ test('every vessel, in every view: Open card is the first row, the Figure group 
   assert.ok(vessels > 40, `read ${vessels} vessels`);
 });
 
-test('the portal vein reads as the mock does: Open card, Change (Narrow, Clot, Add shunt), Look (Doppler), Figure; no Name on the figure and no Focus', () => {
+test('the portal vein reads as the mock does: Open card, Change (Narrow, Clot, Add shunt), Look (Doppler); no Figure group, no Name on the figure and no Focus', () => {
   const g = groupsFor(inputFor('PV_TRUNK', 'anatomic'));
-  assert.deepEqual(g.map((x) => x.title), [null, 'Change', 'Look', 'Figure']);
-  assert.deepEqual(g.map((x) => x.rows.map((r) => r.label)), [['Open card'], ['Narrow', 'Clot', 'Add shunt from here'], ['Doppler'], ['Copy figure', 'Save figure']]);
+  assert.deepEqual(g.map((x) => x.title), [null, 'Change', 'Look']);
+  assert.deepEqual(g.map((x) => x.rows.map((r) => r.label)), [['Open card'], ['Narrow', 'Clot', 'Add shunt from here'], ['Doppler']]);
   assert.equal(g[0]!.rows[0]!.hint, 'click');
   assert.ok(g[1]!.rows[0]!.chev && g[1]!.rows[1]!.chev && !g[1]!.rows[2]!.chev, 'Narrow and Clot go to the card: a chevron; Add shunt does not');
   const all = JSON.stringify(g);
@@ -62,27 +61,24 @@ test('a finger sees no "click" hint; a TIPS shows Test in IR and no Narrow or Cl
   assert.ok(!ids(groupsFor(inputFor('SV_CONF', 'anatomic'))).includes('lobule'));
 });
 
-test('an organ, a lobule part and empty space: their own rows and the same Figure group; empty space also leads to Layers', () => {
+test('an organ, a lobule part and empty space: their own rows; empty space leads to Layers', () => {
   const liver = groupsFor({ kind: 'organ', view: 'anatomic', verbs: new Set(['lobule']) });
-  assert.deepEqual(ids(liver), ['open', 'lobule', 'copy', 'save']);
+  assert.deepEqual(ids(liver), ['open', 'lobule']);
   const heart = groupsFor({ kind: 'organ', view: 'anatomic', verbs: new Set() });
-  assert.deepEqual(ids(heart), ['open', 'copy', 'save']);
+  assert.deepEqual(ids(heart), ['open']);
   const part = groupsFor({ kind: 'lobule', view: 'lobule', verbs: new Set() });
-  assert.deepEqual(ids(part), ['open', 'sinusoid', 'copy', 'save']);
+  assert.deepEqual(ids(part), ['open', 'sinusoid']);
   for (const view of VIEWS) {
     const empty = groupsFor({ kind: 'empty', view, verbs: new Set(), lobuleLayers: view === 'lobule' || view === 'sinusoid' });
-    assert.deepEqual(ids(empty), ['copy', 'save', 'layers'], view);
-    assert.equal(empty[1]!.title ?? '', 'Layers'.length ? empty[1]!.title : '');
+    assert.deepEqual(ids(empty), ['layers'], view);
   }
-  assert.equal(groupsFor({ kind: 'empty', view: 'lobule', verbs: new Set(), lobuleLayers: true })[1]!.rows[0]!.label, 'Zones, Lymph, Bile, Trichrome');
+  assert.equal(groupsFor({ kind: 'empty', view: 'lobule', verbs: new Set(), lobuleLayers: true })[0]!.rows[0]!.label, 'Zones, Lymph, Bile, Trichrome');
 });
 
-test('Copy figure and Save figure left Layers and Blood, in every lens: only the figure menu holds them', () => {
-  const layers = src('src/ui/shell/FigureMenu.tsx');
-  assert.ok(!/copyFigure|saveFigure|FIGURE_IMAGE|Copy figure|Save figure/.test(layers), 'FigureMenu.tsx (Blood, Layers, the Layers sheet) holds no image rows');
-  const menu = src('src/ui/shell/context-menu/ContextMenu.tsx');
-  assert.match(menu, /copyFigure\(\)/); assert.match(menu, /saveFigure\(\)/);
-  assert.match(src('src/ui/shell/Sheets.tsx'), /<ContextMenu \/>/, 'it is mounted with the sheets, in every view');
+test('Copy figure and Save figure are in no menu: not Layers or Blood, not the figure\'s menu (owner, 1 Dec: "those figure options aren\'t necessary"; Settings > Capture screen covers them)', () => {
+  for (const f of ['src/ui/shell/FigureMenu.tsx', 'src/ui/shell/context-menu/ContextMenu.tsx', 'src/ui/shell/context-menu/model.ts']) assert.ok(!/copyFigure|saveFigure|FIGURE_IMAGE|Copy figure|Save figure/.test(src(f)), f);
+  assert.match(src('src/ui/shell/Sheets.tsx'), /<ContextMenu \/>/, 'the menu is mounted with the sheets, in every view');
+  assert.match(src('src/ui/settings/SettingsSheet.tsx'), /CAPTURE\.row/, 'Capture screen stays in Settings');
 });
 
 test('a floating menu stands at the pointer and is moved back inside the room, never past an edge', () => {
@@ -236,7 +232,7 @@ test('every way of right-clicking on a Mac or a PC opens the menu once, on the p
   assert.deepEqual(l.taps, [[300, 200]]); assert.deepEqual(l.ctx, []);
 });
 
-test('in a talk the menu still opens (Copy and Save figure live there now): a right click, and a held finger that lifts; it has no Layers row and picks nothing', () => {
+test('in a talk the gestures still ask the host (which opens no menu there) and a right press or held finger picks nothing', () => {
   const m = rig(true);
   m.ptr('pointerdown', 300, 200, 'mouse', 2); m.ptr('pointerup', 300, 200, 'mouse', 2); m.advance(1000);
   assert.deepEqual(m.ctx, [[300, 200, false]]); assert.deepEqual(m.taps, []);
@@ -246,9 +242,8 @@ test('in a talk the menu still opens (Copy and Save figure live there now): a ri
   const q = rig(true);
   q.ptr('pointerdown', 300, 200); q.advance(60); q.ptr('pointerup', 300, 200); q.advance(1000);
   assert.deepEqual(q.ctx, []); assert.deepEqual(q.taps, [[300, 200]], 'a quick tap in a talk is still the explain tap');
-  assert.deepEqual(ids(groupsFor({ kind: 'empty', view: 'anatomic', verbs: new Set(), talk: true })), ['copy', 'save']);
-  assert.match(src('src/ui/shell/Sheets.tsx'), /<ContextMenu \/>/); assert.ok(!/!talk && <ContextMenu/.test(src('src/ui/shell/Sheets.tsx')));
-  assert.match(src('src/scene/Stage.tsx'), /if \(talkOn\(\)\) \{ openContextMenu/);
+  assert.deepEqual(ids(groupsFor({ kind: 'empty', view: 'anatomic', verbs: new Set(), talk: true })), [], 'a talk has no menu rows');
+  assert.match(src('src/scene/Stage.tsx'), /if \(talkOn\(\)\) return;\s+\/\/ \(a talk's figure has no menu/);
 });
 
 test('the menu\'s class names are its own: no other stylesheet declares one (".cm" was the figure\'s chevron-mark label, hidden at 0 by 0, and swallowed the menu: found 1 Dec in a real page, height 0, text hidden)', async () => {
