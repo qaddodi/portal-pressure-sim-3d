@@ -17,25 +17,28 @@ test('every Doppler and beat-by-beat slide prints from its recording, and leaves
     const IDS: string[] = [...new Set([...reg.builtinDecks().map((x: { id: string }) => x.id), ...reg.lazyDecks().map((x: { id: string }) => x.id)])];
     const before = JSON.stringify([probe.useDopplerProbe.getState().probe, probe.useDopplerProbe.getState().gate, fd.feed.t.length]);
     const miss: string[] = [], bad: string[] = [];
-    let dop = 0, beats = 0;
+    let dop = 0, beats = 0, ev = 0;
     for (const id of IDS) {
       const d = await reg.loadBuiltin(id), charts: Map<string, string[]> = await nc.deckCharts(d);
       const cs = copiedOf(id).slides as { tool?: { kind?: string; range?: string } }[];
       d.slides.forEach((s: { id: string }, i: number) => {
-        const t = cs[i]!.tool, k = t?.kind === 'doppler' ? 'doppler' : t?.kind === 'trace' && t.range === 'beats' ? 'beats' : '';
+        const t = cs[i]!.tool, k = t?.kind === 'doppler' ? 'doppler' : t?.kind === 'trace' && t.range === 'beats' ? 'beats' : t?.kind === 'evgraph' ? 'evgraph' : '';
         if (!k) return;
-        k === 'doppler' ? dop++ : beats++;
+        if (k === 'doppler') dop++; else if (k === 'beats') beats++; else ev++;
+        // (a later part of a cut slide has no run of its own: the block prints its first part's)
+        if (k === 'evgraph' && !(cs[i] as { procedure?: unknown }).procedure) return;
         const g = (charts.get(s.id) ?? [])[0];
         if (!g) { miss.push(`${id}/${s.id} (${k})`); return; }
         if (/Acquiring/.test(g)) bad.push(`${id}/${s.id}: caught before its record`);
         if (g.includes('rgba(0,0,0,1)') && /<rect[^>]*width="330"[^>]*rgba\(0,0,0,1\)/.test(g)) bad.push(`${id}/${s.id}: the bedside's black plate`);
         if (k === 'doppler' && !/cm\/s/.test(g)) bad.push(`${id}/${s.id}: no velocity scale`);
+        if (k === 'evgraph' && !/<path /.test(g)) bad.push(`${id}/${s.id}: no line drawn`);
         if (k === 'beats' && !/WHVP/.test(g)) bad.push(`${id}/${s.id}: no wedged pressure`);
       });
     }
     assert.deepEqual(miss, [], 'a recorded card with no picture');
     assert.deepEqual(bad, []);
-    assert.ok(dop >= 40 && beats >= 12, `the walk is not vacuous (${dop} Doppler, ${beats} beat slides)`);
+    assert.ok(dop >= 40 && beats >= 12 && ev >= 9, `the walk is not vacuous (${dop} Doppler, ${beats} beat, ${ev} procedure graph slides)`);
     assert.equal(JSON.stringify([probe.useDopplerProbe.getState().probe, probe.useDopplerProbe.getState().gate, fd.feed.t.length]), before, 'printing changed the live probe, gate or record');
   } finally { await server.close(); }
 });

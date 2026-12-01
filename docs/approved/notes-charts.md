@@ -30,10 +30,11 @@ renders each slide's data card to markup with its charts set to print. `src/ui/d
 - The Doppler picture is drawn by the card's own `DopplerModel.frameFor`, given a feed and a source of its own (`DopplerSource`: probe, gate, parameters), so printing never reads or writes the live record, probe or stores
   (`tests/notes-recorded.test.ts`). The beat card takes `recorded` (`BeatCard.tsx recordedOf`). Monitors print on the app's light paper: the black plate takes the panel colour, the white ink the text colour (`print.tsx onPaperFrame`).
 - A slide with no recording in the file stays off the paper as before.
-- Not yet: a procedure's graph (9 slides): its line is the live model's frames after the change, which need the worker's clock replayed in node.
+- A procedure's graph (8 of the 9 slides; the ninth is the later part of a cut slide, which prints its first part's): the build replays the worker's own core on a virtual clock (`notes-make.ts onVirtualClock`), 33 ms a tick, from the state the slide lands on before the procedure (`before.snap`) through the page's own change, and keeps the readings every 0.1 s for 20 s as the live graph takes them. The run is the same every build.
+- Flat Doppler pictures are slides about no flow (hepatic artery thrombosis, acute portal clot, Budd-Chiari, an occluded stent), checked against each slide's words.
 
 ## Left off, on purpose
-- The other Tests devices (`INSTRUMENT_TOOLS` in `src/decks/charts.ts`, one list: the abdominal ultrasound, the scope and its wall view) and, until its recording is baked, a procedure's graph (`evgraph`). Their trace is the model's own seconds recorded live, or a picture drawn on the GPU. At rest they are an empty
+- The other Tests devices (`INSTRUMENT_TOOLS` in `src/decks/charts.ts`, one list: the abdominal ultrasound, the scope and its wall view) . Their trace is the model's own seconds recorded live, or a picture drawn on the GPU. At rest they are an empty
   monitor ("Acquiring…") or a graph stopped at its start. `notes-charts.ts playsLive`.
   (1 Dec: f299cd7f kept its own short list and printed empty Doppler and FibroScan pictures, 5 of them on the Stiffness core talk; it now reads the one list.)
 - Criteria lists and tables print as words (their words are in On screen), except the criteria cards that draw a chart (the Child–Pugh score, the Baveno rule chart).

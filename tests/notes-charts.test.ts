@@ -12,8 +12,8 @@ const DRAWN = new Set(['path', 'profile', 'curve', 'course', 'trace', 'flows', '
   'forest', 'stiffness', 'lumen', 'visual:plane', 'visual:walls', 'visual:ladders', 'visual:allpatients',
   // (the Tests devices that print as the slide leaves them, 1 Dec: "whatever cards we can add to the notes would be perfect to follow along": notes-charts.ts PRINTS_AT_END)
   'hvpg', 'reading', 'fibroscan',
-  // (the cards that print from the recording the build made of the slide's own state, 1 Dec: notes-charts.ts RECORDED; the procedure graph's is not made yet)
-  'doppler']);
+  // (the cards that print from the recording the build made of the slide's own state, 1 Dec: notes-charts.ts RECORDED)
+  'doppler', 'evgraph']);
 /** The monitors: on paper their tracing is finished, every reading the slide takes on it. */
 const MONITORS = new Set(['hvpg', 'reading']);
 

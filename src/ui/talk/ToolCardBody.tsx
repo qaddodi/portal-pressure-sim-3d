@@ -58,7 +58,7 @@ import { paperOf } from './paper-cards.ts';
 import { notesOf } from '../charts/baked/notes.ts';
 import { evRunFor, restoreEvRun } from '../charts/evgraph/live.ts';
 import { partBaseOf } from '../../decks/overlay.ts';
-import { eventGraphOf } from '../charts/evgraph/model.ts';
+import { eventGraphOf, EvRun } from '../charts/evgraph/model.ts';
 import { evBounds } from '../charts/evgraph/data.ts';
 import { fitTrial, metricsOfFp, trialOf } from '../charts/trial/model.ts';
 import { useLapse } from '../../decks/hp/lapse.ts';
@@ -292,7 +292,17 @@ export function EvGraph({ runKey, cs, fp, before, opened }: { runKey: string; cs
   const b = spec && fp ? evBounds(spec, opened as never, { fp: fp as never, before: before as never }) : null;
   // (a later part of a cut slide draws the first part's run: one graph across the cut, and its line comes back whole when the part is reached)
   const part = useMemo(() => { const [d, ...rest] = runKey.split('/'), b = partBaseOf(d!, rest.join('/')); return b ? `${d}/${b}` : null; }, [runKey]);
-  const run = useMemo(() => (spec ? evRunFor(part ?? runKey, spec) : null), [runKey, part, spec]);
+  // (on paper: the run the build made of this procedure's graph, in a run of its own: never the live one the procedure link feeds)
+  const paper = !!useContext(ChartEnv)?.print, noted = paper ? notesOf((part ?? runKey).split('/')[0]!)?.ev[(part ?? runKey).split('/').slice(1).join('/')] : undefined;
+  const run = useMemo(() => {
+    if (!spec) return null;
+    if (!paper) return evRunFor(part ?? runKey, spec);
+    if (!noted) return null;
+    const r = new EvRun(spec.lines);
+    r.start();
+    for (const [t, a, b] of noted.pts) r.push(t!, a!, b!);
+    return r;
+  }, [runKey, part, spec, paper, noted]);
   useEffect(() => { if (part && spec) restoreEvRun(part, spec); }, [part, spec]);
   // (the procedure link feeds the run once the change is made: ui/deck/procs-link.ts)
   // The picture's box stands from the first frame, drawn or not: the card is measured and locked with whatever it holds when it lands, and a graph whose numbers had not come (the second engine still working
