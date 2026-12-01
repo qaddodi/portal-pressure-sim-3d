@@ -33,7 +33,7 @@ import { noteGrew } from '../cards/box-lock.ts';
 import { LAND_MAX_MS, cardMenu, columnGlide, flyStill, moveAim, pinAim, reducedNow, watchTree, whenDrawn } from './column-glide.ts';
 import { openContextMenu } from '../shell/context-menu/store.ts';
 import { CardBack, FlipButton, useFlip } from './Flip.tsx';
-import { PinnedReadings, ReadingsList, SectionWords } from './ReadingsUi.tsx';
+import { PinnedReadings, ReadingsFull, ReadingsList, SectionWords } from './ReadingsUi.tsx';
 import { useReadings } from './readings-store.ts';
 import { useSheetSwipe } from '../shell/use-sheet-swipe.ts';
 import { attachCardSwipe, ownsArrows, sidePlace, sidewaysHere, stageHeight } from './foot-swipe.ts';
@@ -509,7 +509,7 @@ function MacWidgets({ away }: { away: boolean }) {
         <section key="gallery" className={`wg-gallery${panel.leaving ? ' leaving' : ''}`} style={{ left: gal.x, top: gal.y, width: gal.w, height: gal.h }} aria-label="Add a card">
           <div className="wg-gh"><SectionWords value={section} onPick={setSection} /><button type="button" className="wg-done" onClick={close}>Done</button></div>
           {section === 'readings' ? (
-            <div className="wg-list wg-rlist"><ReadingsList phone={false} /></div>
+            <><div className="wg-list wg-rlist"><ReadingsList phone={false} /></div><ReadingsFull /></>
           ) : (
             <>
               {/* (the note's room is kept while a card is pinned, and the note fades in and out in it: it never shoves the tabs and the list; card rec 8) */}
