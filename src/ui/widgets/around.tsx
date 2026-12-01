@@ -23,7 +23,7 @@ export function AroundPicture(): ReactNode {
           <span aria-hidden="true">{aroundWords('brto')}</span><span>{said}</span>
         </span>
         {/* (a real button at the foot line's end, as the other cards' actions: it takes you to the card that plays one) */}
-        <button type="button" className="btn primary sm wg-actb" onClick={() => useWidgets.getState().show('watch')}><span>Watch a procedure</span></button>
+        <button type="button" className="wg-actb" onClick={() => useWidgets.getState().show('watch')}><span>Watch a procedure</span></button>
       </div>
     </>
   );
