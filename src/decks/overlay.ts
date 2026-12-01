@@ -103,7 +103,7 @@ export const splitExtra = (deckId: string, table: Readonly<Record<string, number
 /** The id of slide `i` (0-based) of a slide that became several. */
 export const partId = (id: string, i: number): string => (i === 0 ? id : `${id}-${i + 1}`);
 
-const FIRST = ['eq', 'eqLegend', 'vignette', 'caseQ', 'question', 'preset', 'presetDays', 'params', 'action', 'days', 'relax', 'sameAs', 'ramp', 'lapse', 'procedure', 'lineAhead'] as const;
+export const FIRST = ['eq', 'eqLegend', 'vignette', 'caseQ', 'question', 'preset', 'presetDays', 'params', 'action', 'days', 'relax', 'sameAs', 'ramp', 'lapse', 'procedure', 'lineAhead'] as const;
 const LAST = ['caveat', 'cite', 'controls', 'compare', 'whatIf', 'sides', 'rail', 'causes', 'causesHead'] as const;
 
 type Loose = Record<string, any>;   // eslint-disable-line @typescript-eslint/no-explicit-any
