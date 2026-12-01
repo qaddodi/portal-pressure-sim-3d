@@ -1,6 +1,6 @@
 // Each widget card's picture: the chart family's own Card (the one a slide's data card mounts, ui/talk/ToolCardBody.tsx), fed the patient on screen instead of a slide's state.
 // The list, names and groups are catalogue-list.ts's.
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { latest, patient, useEngine } from '../../engine/index.ts';
 import { ProfileCard } from '../charts/profile/ProfileCard.tsx';
 import { LadderNames, LadderStrip } from '../charts/ladder/LaddersCard.tsx';
@@ -16,7 +16,7 @@ import { FluidCard } from '../charts/fluid/FluidCard.tsx';
 import { PlaneCard } from '../charts/plane/PlaneCard.tsx';
 import { ScoresCard } from '../charts/scores/ScoresCard.tsx';
 import { liveScoreFacts } from './scores-live.ts';
-import { isChartFp, isParams, useHealthyFp, useLiveFp, usePinnedFp, usePinnedName } from './live.ts';
+import { isChartFp, isParams, type Fp, useHealthyFp, useLiveFp, usePinnedFp, usePinnedName } from './live.ts';
 import type { CardId } from './catalogue-list.ts';
 import { DEFAULT_TUNE, useWidgets } from './store.ts';
 import { HvpgPicture, InstrumentPicture, ZonesPicture, type InstrumentId } from './instruments.tsx';
@@ -56,6 +56,15 @@ function ScoresPicture({ f }: { f: Record<string, number | null | undefined> }):
   return <ScoresCard facts={liveScoreFacts(labs, num(f.asc))} albumin={num(f.salb)} />;
 }
 
+/** The ascites path: the model's grade, diuretics and daily balance (the abdomen card's own reads) with the fingerprint's fluid and TIPS. The patient object is kept while those are the same. */
+function AscitesPath({ fp }: { fp: Fp }) {
+  const a = (latest.frame?.metrics as { ascites?: { grade?: number; ratePerDay?: number } } | undefined)?.ascites;
+  const grade = a?.grade ?? 0, rate = Math.round((a?.ratePerDay ?? 0) / 10) * 10;
+  const diur = !!(isParams(patient.params) && (patient.params as { diuretics?: boolean }).diuretics);
+  const p = useMemo(() => ({ model: true, grade, diur, rate }), [grade, diur, rate]);
+  return <PathCard of="ascites" patient={p} fp={fp} />;
+}
+
 /** The cross-section card: the vessel its back chose (docs/approved/card-edit.md), the main portal vein until then. */
 function LumenCardPicture(): ReactNode {
   const vessel = useWidgets((s) => s.tune.lumen?.vessel) ?? DEFAULT_TUNE.lumen.vessel;
@@ -87,7 +96,7 @@ export function CardPicture({ id, square }: { id: CardId; square: number }): Rea
     case 'stopcarv': return <PathCard of="stopcarv" fp={f} />;
     case 'holdcarv': return <PathCard of="holdcarv" fp={f} />;
     // (the model's own ascites and clot light these two: the card's patient carries `model`, and the path's patientFor reads the fingerprint's ascites, TIPS and clot)
-    case 'ascites': return <PathCard of="ascites" patient={FROM_MODEL} fp={f} />;
+    case 'ascites': return <AscitesPath fp={f} />;
     case 'pvtocc': return <PathCard of="pvtocc" patient={FROM_MODEL} fp={f} />;
     case 'hvpg': return <HvpgPicture fp={f} />;
     case 'zones': return <ZonesPicture fp={f} />;
