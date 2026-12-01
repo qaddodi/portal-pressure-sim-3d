@@ -282,7 +282,7 @@ html .pzc-g .pzb-now { transition: translate var(--d-small) var(--ease-move), op
 .pz-int-ask[inert], .pz-int-said[aria-hidden="true"] { visibility: hidden; }
 .pz-int-opts { justify-content: center; }
 .pz-int-guess { display: flex; align-items: center; gap: .6em; width: 100%; justify-content: center; }
-.pz-int-guess input[type="range"] { flex: 1 1 8em; max-width: 16em; }
+.pz-int-guess .range-wrap { flex: 1 1 8em; max-width: 16em; }   /* (the shared slider look: the wrapper draws the track and fill, as on every other slider) */
 .pz-int-p { margin: 0; text-align: center; }
 .pz-int-said[data-right="false"] .pz-int-p:first-child { color: var(--ink-mid, inherit); }
 
