@@ -168,3 +168,8 @@ test('the scope ring carries no badge: its shader draws the dashed ring alone, a
   assert.equal(res.br, 0, 'no badge radius');
   r.dispose();
 });
+
+test('the design guide names the Readings tiles as the one exception to the tile ban (Fable rec 29)', () => {
+  const g = readFileSync('docs/HUMANIZED-DESIGN.md', 'utf8');
+  assert.match(g, /The one exception[^|]*Readings section's tiles/);
+});

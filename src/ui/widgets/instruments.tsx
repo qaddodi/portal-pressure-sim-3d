@@ -2,7 +2,7 @@
 // by the same loader the Tests card uses (tests/dock/lazy.ts); the slide's beat card (Pressures over time) and trial card (Closest trial, read in on first show); and two
 // pictures made here from the chart families' parts: the HVPG catheter's finished tracing at the patient's own
 // free and wedged pressures, and the Baveno VIII first-visit zones with the patient's point (the Stiffness talk's "rules" slide, its own words: one source).
-// None of them puts a device on the figure or moves its camera: the devices follow the Tests card and a slide's instrument only (scene/devices/probes/bind-tests.ts).
+// A card puts its device on the figure only while it is the card in use (docs/approved/card-controls.md 2.1: the pressed card, a phone's sheet card); none moves the camera (scene/devices/probes/bind-tests.ts).
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { lazyRetry } from '../../boot/lazy-retry.ts';
 import { LazyBoundary } from '../shell/LazyBoundary.tsx';
