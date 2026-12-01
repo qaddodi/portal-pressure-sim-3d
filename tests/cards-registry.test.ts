@@ -23,14 +23,14 @@ test('every Tests pane and every gallery card maps to exactly one row', () => {
   assert.ok(!(CARD_IDS as readonly string[]).includes('readouts'));
 });
 
-test('the gallery reads the registry and is unchanged: the same 33 cards (30, then Then and now, SAAG and ascitic protein, Pressure and flow plane) (21, Watch a procedure, TIPS stent test, and of 1 Dec the plane, Child–Pugh and MELD, the Ascites and Portal vein clot paths Trend since you started, and the two Decide cards of recs 31 and 36; Decide by use, his pick 52), names, groups, order and slide kinds', () => {
-  const was = 'profile ladder flows inflow lobule hvpg flowplane | stiffness spleen abdomen plane saag lumen stent doppler fibroscan endoscopy | treat whatif path zones scores ascites pvtocc stopcarv holdcarv trials watch | overtime trend thennow vitals fluid';
+test('the gallery reads the registry and is unchanged: the same 34 cards (30, then Then and now, SAAG and ascitic protein, Pressure and flow plane) (21, Watch a procedure, TIPS stent test, and of 1 Dec the plane, Child–Pugh and MELD, the Ascites and Portal vein clot paths Trend since you started, and the two Decide cards of recs 31 and 36; Decide by use, his pick 52), names, groups, order and slide kinds', () => {
+  const was = 'profile ladder flows inflow lobule hvpg flowplane | stiffness spleen abdomen plane saag lumen stent doppler fibroscan endoscopy | treat whatif path zones scores ascites pvtocc stopcarv holdcarv trials watch around | overtime trend thennow vitals fluid';
   assert.equal(GROUPS.map((g) => cardsOf(g).join(' ')).join(' | '), was);
-  assert.equal(CARDS.length, 33);
+  assert.equal(CARDS.length, 34);
   assert.deepEqual(SLIDE_KIND, {
     profile: 'profile', ladder: 'ladder', flows: 'flows', inflow: 'flows', lobule: 'lobule', overtime: 'trace', hvpg: 'hvpg',
     stiffness: 'stiffness', spleen: 'stiffness', abdomen: 'abdomen', plane: 'plane', lumen: 'lumen', stent: 'stent', doppler: 'doppler', fibroscan: 'fibroscan', endoscopy: 'scope',
-    path: 'path', stopcarv: 'path', holdcarv: 'path', ascites: 'path', pvtocc: 'path', zones: 'criteria', scores: 'scores', trials: 'trial', watch: 'watch', treat: 'menu', whatif: 'curve',
+    path: 'path', stopcarv: 'path', holdcarv: 'path', ascites: 'path', pvtocc: 'path', zones: 'criteria', scores: 'scores', trials: 'trial', watch: 'watch', around: 'evgraph', treat: 'menu', whatif: 'curve',
     trend: 'trace', flowplane: 'plane', saag: 'saag', thennow: 'thennow', vitals: 'vitals', fluid: 'fluid',
   });
 });

@@ -22,7 +22,8 @@ const bump = () => useParamsTick.setState((s) => ({ tick: s.tick + 1 }));
 const MAX_HISTORY = 200;
 let past: Entry[] = [];
 let future: Entry[] = [];
-type Hook = (a: { label: string; history: boolean }) => void;
+/** `prev` and `next`: the settings before and after a change (not given for an undo, a redo or a new patient, which are not the learner's own change of settings). */
+type Hook = (a: { label: string; history: boolean; prev?: Params; next?: Params }) => void;
 const hooks = new Set<Hook>();
 
 /** The patient's settings now (the 2D `store.get().params`). Empty until the first patient is loaded. */
@@ -31,7 +32,10 @@ export function currentParams(): Params { return (patient.params ?? null) as Par
 let base: { id: string; params: Params } | null = null;
 /** A patient was loaded (a preset, a restart, a deep link): what it came with is a fact about the patient, not a change to undo, and the history starts again from there,
  *  as the 2D app's loadPreset does. `params` are the patient's own settings (the worker's `presetLoaded`). */
-export function presetStarted(id: string, params: Params): void { base = { id, params: structuredClone(params) }; past = []; future = []; bump(); }
+export function presetStarted(id: string, params: Params): void {
+  base = { id, params: structuredClone(params) }; past = []; future = []; bump();
+  for (const h of hooks) h({ label: '', history: false });
+}
 /** The loaded patient's own settings (the 2D `presetBase`), or null when there is none yet. */
 /** The patient as it stands now becomes the base: a slide's state, a link's or a restored patient's is a fact about the patient, not a change of the learner's. Treat's "Your changes" counts from
  *  here, Clear all returns here, and Undo does not walk back through what came before it. */
@@ -55,7 +59,7 @@ export function updateParams(patchOrFn: Record<string, unknown> | ((p: Params) =
   if (history && !opts.base) { past.push({ params: prev, label }); if (past.length > MAX_HISTORY) past.shift(); future = []; }
   sendParams(next, { settle: opts.settle ?? false, replace: true });
   if (opts.base) rebase(); else bump();
-  for (const h of hooks) h({ label, history });
+  for (const h of hooks) h({ label, history, prev, next });
   return true;
 }
 
@@ -70,7 +74,7 @@ export const historyNow = (): readonly Entry[] => past;
 export const canUndo = (): boolean => past.length > 0;
 export const canRedo = (): boolean => future.length > 0;
 
-function jump(params: Params): void { sendParams(migratePieceKeys(params), { replace: true }); bump(); }
+function jump(params: Params): void { sendParams(migratePieceKeys(params), { replace: true }); bump(); for (const h of hooks) h({ label: '', history: false }); }
 /** Back one change; returns its label (or true when it had none), false when there is nothing to undo. */
 export function undo(): string | true | false {
   const q = caseAsk('undo');

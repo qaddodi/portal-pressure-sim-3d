@@ -58,6 +58,10 @@ export const REGISTRY = [
   { id: 'trials', group: 'Decide', name: 'Closest trial', kind: 'trial', pane: 'trials', twin: { shares: ['charts/trial/TrialCard.tsx'] } },
   // (the Tests card's IR Watch row and its PPG by IR as a card, owner's pick B1, docs/approved/card-controls.md; a slide's procedure is the deck's step rail, not a data card)
   { id: 'watch', group: 'Decide', name: 'Watch a procedure', kind: 'watch', pane: null, twin: { shares: [], differs: "No slide twin: a slide's procedure is the deck's step rail, not a data card" } },
+  // (the slides' procedure graph on the live patient: the two readings around the last procedure played, Opus review rec 89; widgets/around.tsx)
+  { id: 'around', group: 'Decide', name: 'Around the last procedure', kind: 'evgraph', pane: null, 
+    twin: { shares: ['charts/evgraph/EvGraphCard.tsx'], differs: "A slide's graph is fed by the slide's own procedure; this one by the last procedure played on the live patient" },
+  },
   // (Course holds the cards of time, Fable rec 39, 1 Dec: the beat card moves here; rec 34: the long view of the record since the page began, with every change marked, is Tests' own
   // Over time pane, the only home of that view outside Tests)
   { id: 'overtime', group: 'Course', name: 'Pressures over time', kind: 'trace', pane: null, twin: { shares: ['tests/slide/BeatCard.tsx'] } },
