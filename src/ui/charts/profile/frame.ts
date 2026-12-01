@@ -15,6 +15,7 @@ import {
   yOf, zoneSize, zoneSpans, hatchLines, PATH, type Prof, type ProfilePlan,
 } from './model.ts';
 import { pressureColour } from './pressure-colour.ts';
+import { stationLink } from '../link.ts';
 import { restView, type View } from './glide.ts';
 
 /** The ladder's cell variant (2D: in 'cell', the instrument drawn once at its own size): the looks that differ there (thicker pens, em of --ch-cap) and the scale the cell sets. */
@@ -136,7 +137,11 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
   const same = !!plan.hl && plan.hl.v.every((v, i) => Math.abs(v - plan.goal.v[i]!) < 0.05);
   for (const n of view.names) if (!(same && n.c === 'hl')) shapes.push(text(n.x, n.y, n.t, nk, { halo: vk.halo }));
   // The stations' names under the axis, and the brace named sinusoidal under the liver's three.
-  STATIONS.forEach((_, i) => { const nm = G.fit.names[i]!, half = measure(nm, nk.size!, nk.weight ?? 500) / 2; shapes.push(text(Math.min(Math.max(G.nameX(i), half + 2), w - half - 2), G.nameY(i), nm, nk)); });
+  // (each name links its station's vessels on the figure: rec 84, ../link.ts)
+  STATIONS.forEach((st, i) => {
+    const nm = G.fit.names[i]!, half = measure(nm, nk.size!, nk.weight ?? 500) / 2, link = stationLink(st);
+    shapes.push(text(Math.min(Math.max(G.nameX(i), half + 2), w - half - 2), G.nameY(i), nm, nk, link ? { link } : {}));
+  });
   // "sinusoidal" stands in a bracket under the liver's three names, in the bracket style of HVPG and PPG: ticks up at the ends, the bar broken round the word.
   const i0 = STATIONS.indexOf(PATH.liver[0]), i1 = STATIONS.indexOf(PATH.liver[1]);
   if (i0 >= 0) {

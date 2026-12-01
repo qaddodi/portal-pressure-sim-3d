@@ -274,4 +274,5 @@ export const stopReconciler = startReconciler({
   setCaudatePin: (on, veins) => sceneApi.setCaudatePin(on, veins),
   setSlideFocus: (ids) => { cel.setSlideFocus(ids); clock.invalidate('focus'); },
   pick: (id) => { cel.pick(id); clock.invalidate('pick'); },   // (usePick follows through highlight.onPicked)
+  pointVessels: (ids) => { cel.pointVessels(ids); clock.invalidate('point'); },
 });

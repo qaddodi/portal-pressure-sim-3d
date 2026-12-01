@@ -65,6 +65,7 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
   useLayoutEffect(() => {
     const el = host.current;
     if (!el) return;
+    void import('./link-wire.ts').then((m) => m.startLinks(), () => undefined);   // (rec 84: the card and the figure point at each other; once, for every chart)
     const p = new ChartPainter(tag);
     painter.current = p;
     if (painterOut) painterOut.current = p;

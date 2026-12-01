@@ -16,6 +16,8 @@ export interface ReconcileTarget {
   setCaudatePin(on: boolean, veins?: boolean): void;
   /** the foci the slide is about (focus-reveal/config.ts) */
   setSlideFocus(ids: readonly string[]): void;
+  /** light these vessels as a pick lights them, beside the pick (a card's station pointed at, rec 84); [] puts them out */
+  pointVessels(ids: readonly string[]): void;
 }
 
 const same = (a: readonly string[], b: readonly string[]): boolean => a === b || (a.length === b.length && a.every((x, i) => x === b[i]));
@@ -28,6 +30,7 @@ export function reconcile(prev: FigureIntent, next: FigureIntent, to: ReconcileT
   if (!same(prev.resistors, next.resistors)) to.setResistors(next.resistors);
   if (prev.caudate !== next.caudate || prev.caudateVeins !== next.caudateVeins) to.setCaudatePin(next.caudate, next.caudateVeins);
   if (!same(prev.focus, next.focus)) to.setSlideFocus(next.focus);
+  if (!same(prev.pointed, next.pointed)) to.pointVessels(next.pointed);
   // The lit vessels and the pick share one highlight: lighting vessels replaces the pick in the scene (and putting them out leaves none), so the pick the intent holds is put back
   // whenever nothing is lit and either the lit set just ended or the pick changed. While vessels are lit the pick is hidden, not lost.
   const litChanged = !same(prev.marked, next.marked);

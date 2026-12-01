@@ -153,6 +153,7 @@ export class Highlight {
     u.hiBehind.value = this.range.behind;
     u.hiPx.value = HI_PX;
     if (this.wanted === id) this.set(id);
+    else if (this.pointIds.length) this.point(this.pointIds);   // (a tube that comes after a card pointed at it lights the moment it arrives)
   }
 
   /** Let go of a vessel object that is being disposed (only if it is still the one registered for its id: a shunt closed and opened again has a newer tube). */
@@ -164,24 +165,38 @@ export class Highlight {
     if (this.picked === id && !this.expect(id)) { this.picked = null; this.onPicked(null); }   // (its tube is gone: nothing is picked; `wanted` keeps it for a tube that comes back)
   }
 
-  set(id: string | null): void {
-    const was = this.picked;
-    this.wanted = id;
-    this.picked = id && (this.tracks.has(id) || this.expect(id)) ? id : null;
-    const spec = this.picked && this.tracks.has(this.picked) ? computeHighlight(this.group(this.picked), this.edges, this.range) : new Map<string, HighlightSpec>();
+  /** What the pick or the lit set lights (set / setOnly), and what a card's station points at (point): each track is lit by the first that holds it. */
+  private baseSpec = new Map<string, HighlightSpec>();
+  private pointSpec = new Map<string, HighlightSpec>();
+  private pointIds: readonly string[] = [];
+  /** The vessels a card's station name points at now (rec 84). */
+  get pointed(): readonly string[] { return this.pointIds; }
+
+  /** Lights each track by the pick (or the lit set) first, then by what a card points at; the rest fade out. Writes a lit track's uniforms only from the spec that lights it. */
+  private apply(): void {
     for (const [eid, t] of this.tracks) {
-      const s = spec.get(eid);
+      const s = this.baseSpec.get(eid) ?? this.pointSpec.get(eid);
       t.spec = s ?? t.spec;
       t.target = s ? 1 : 0;
-      t.boostTarget = 0;
       if (s) {
         const u = t.obj.ink.uniforms;
         u.hiDir.value = s.dir;
         u.hiOffset.value = s.offset;
         (u.hiEnds!.value as { set(x: number, y: number): void }).set(s.start ?? HI_NONE, s.end ?? HI_NONE);
-        u.hiFade!.value = s.fade ?? 1;
+        if (s.fade !== undefined) u.hiFade!.value = s.fade;
       }
     }
+  }
+
+  set(id: string | null): void {
+    const was = this.picked;
+    this.wanted = id;
+    this.picked = id && (this.tracks.has(id) || this.expect(id)) ? id : null;
+    const spec = this.picked && this.tracks.has(this.picked) ? computeHighlight(this.group(this.picked), this.edges, this.range) : new Map<string, HighlightSpec>();
+    for (const s of spec.values()) if (s.fade === undefined) s.fade = 1;   // (the pick's uniforms as they always were: a spec with no fade wrote 1)
+    this.baseSpec = spec;
+    for (const t of this.tracks.values()) t.boostTarget = 0;
+    this.apply();
     this.tellPicked(was);
   }
 
@@ -192,13 +207,26 @@ export class Highlight {
     this.tellPicked(was);
     this.wanted = null;
     const hosts = new Set(ids.map((id) => this.hostOf.get(id) ?? id));
-    for (const [eid, t] of this.tracks) {
-      const on = hosts.has(this.hostOf.get(eid) ?? eid);
-      t.target = on ? 1 : 0;
-      t.boostTarget = 0;
-      if (on) t.spec = { dir: 0, offset: 0 };
-      if (on) { const u = t.obj.ink.uniforms; u.hiDir.value = 0; u.hiOffset.value = 0; (u.hiEnds!.value as { set(x: number, y: number): void }).set(HI_NONE, HI_NONE); }
+    const spec = new Map<string, HighlightSpec>();
+    for (const eid of this.tracks.keys()) if (hosts.has(this.hostOf.get(eid) ?? eid)) spec.set(eid, { dir: 0, offset: 0, start: HI_NONE, end: HI_NONE });
+    this.baseSpec = spec;
+    for (const t of this.tracks.values()) t.boostTarget = 0;
+    this.apply();
+  }
+
+  /** A card's station name points at these vessels (rec 84): each is lit exactly as a pick lights it (its own glow, fading at the vein's two ends), beside the pick and never
+   *  replacing it: `picked` is untouched, so no card opens and none closes, and the camera never moves. [] puts them out. */
+  point(ids: readonly string[]): void {
+    this.pointIds = [...ids];
+    const spec = new Map<string, HighlightSpec>();
+    const hosts = [...new Set(ids.map((id) => this.hostOf.get(id) ?? id))];
+    for (const h of hosts) {
+      const first = this.edges.find((e) => (this.hostOf.get(e.id) ?? e.id) === h);
+      if (!first) continue;
+      for (const [eid, s] of computeHighlight(this.group(first.id), this.edges, this.range)) if (!spec.has(eid)) spec.set(eid, { ...s, fade: s.fade ?? 1 });
     }
+    this.pointSpec = spec;
+    this.apply();
   }
 
   /** The shunt's target under the pointer (the lit ones stay lit): its glow is stronger (2D shuntGlow); null lets it go. */

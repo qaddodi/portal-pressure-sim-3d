@@ -59,7 +59,7 @@ test('every slide that labels the varices is about the junction (figure plan to 
   }
   assert.ok(about >= 5, `the bleed talk is about the junction on ${about} slides`);
   const got: string[][] = [];
-  const to = { setNamedVessels() {}, pinOrgans() {}, setSinceRef() {}, markVessels() {}, pick() {}, setResistors() {}, setCaudatePin() {}, setSlideFocus(ids: readonly string[]) { got.push([...ids]); } } as ReconcileTarget;
+  const to = { setNamedVessels() {}, pinOrgans() {}, setSinceRef() {}, markVessels() {}, pick() {}, setResistors() {}, setCaudatePin() {}, pointVessels() {}, setSlideFocus(ids: readonly string[]) { got.push([...ids]); } } as ReconcileTarget;
   const a = reconcile(EMPTY_INTENT, { ...EMPTY_INTENT, focus: ['gej'] }, to);
   reconcile(a, { ...a, named: ['x'] }, to);
   reconcile(a, { ...EMPTY_INTENT }, to);

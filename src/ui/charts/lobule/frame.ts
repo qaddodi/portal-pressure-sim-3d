@@ -7,6 +7,7 @@ import { parseColour, type Rgba } from '../colour.ts';
 import type { Frame, Shape } from '../scene.ts';
 import { rampStops, LG_MAX } from '../../../scene/lenses/legend.ts';
 import type { LookId } from '../../../looks/looks.ts';
+import { LOBULE_LINK } from '../link.ts';
 import { lobuleLayout, lobuleWords, sizeOf, TYPE, type LobuleIn, type LText } from './model.ts';
 
 /** Slices the strip's gradient is drawn in (each a rect, laid a little over the next so no seam shows). */
@@ -66,7 +67,10 @@ export function lobuleFrame(a: LobuleIn, c: ChartCtx): Frame {
   };
   for (const t of L.texts) {
     const on = t.only == null || t.only === a.view;
-    shapes.push({ k: 'text', x: t.x, y: t.y, s: t.t, size: sizeOf(t.word, f), weight: TYPE[t.word][0], color: colourOf(t), anchor: t.anchor, baseline: 'top', alpha: on ? 1 : 0 });
+    const link = t.word === 'name' ? LOBULE_LINK[t.t] : undefined;   // (the two ends' names link their vessels on the figure: rec 84)
+    shapes.push({
+      k: 'text', x: t.x, y: t.y, s: t.t, size: sizeOf(t.word, f), weight: TYPE[t.word][0], color: colourOf(t), anchor: t.anchor, baseline: 'top', alpha: on ? 1 : 0, ...(link ? { link } : {}),
+    });
   }
   return { w: W, h: L.H, shapes, label: lobuleWords(a) };
 }
