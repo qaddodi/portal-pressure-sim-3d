@@ -43,6 +43,7 @@ import { WallsCard } from '../charts/walls/WallsCard.tsx';
 import { ghostOf } from './ghost.ts';
 import { claimSlide, holdSlideDevices } from './slide-claim.ts';
 import { StiffCard } from '../charts/stiff/StiffCard.tsx';
+import { ctxOf as stiffCtxOf } from '../tests/fibro/ctx.ts';
 import { ScoresCard } from '../charts/scores/ScoresCard.tsx';
 import { scoresUnderCriteria } from '../charts/scores/slides.ts';
 import { VitalsCard } from '../charts/vitals/VitalsCard.tsx';
@@ -222,7 +223,7 @@ function refOf(cs: CopiedSlide, i: number, slides: CopiedSlide[], fpOf: (id: str
 }
 
 function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: InstrumentKind; tool: Rec; slideKey: string; fp: Fp | null; cs: CopiedSlide; whatIf?: WhatIf; own?: { base?: unknown; params?: unknown } }) {
-  const w = useUi((s) => s.vp.w), vh = useUi((s) => s.vp.h);
+  const w = useUi((s) => s.vp.w), vh = useUi((s) => s.vp.h), paper = !!useContext(ChartEnv)?.print;
   const patched = useToolPatch((s) => s.patch), patchKey = useToolPatch((s) => s.key);
   const opts = useMemo(() => withPatch(tool, slideKey, { key: patchKey, patch: patched }), [tool, slideKey, patchKey, patched]);
   const plan = useMemo(() => planOf(kind, tool), [kind, tool]);
@@ -256,6 +257,14 @@ function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: Instr
   // (the scope is one size on a screen, never fitted to the room the words leave: layout/card-size.ts scopeSide)
   const plot = kind === 'scope' ? scopeSide(w, vh) : fitted;   // (every pane on this path is fitted to the card's room, not just asked for 220 px: Endoscopy 3 ran off its card's foot)
   const p = { narrow: w < 470, plot, square: plot, roomy: false };
+  // On paper (the lecture notes, rendered to markup): the FibroScan's stiffness bar, the chart the pane draws under its elastogram, from the slide's own reading (the pane's slide pin:
+  // the liver's or the spleen's, the platelets when the slide's tiles name them). The elastogram is drawn on the GPU and has no picture on paper.
+  if (paper) {
+    if (kind !== 'fibroscan' || tool.bar === false) return null;
+    const organ = plan.organ ?? 'liver', f = (fp ?? {}) as Rec, v = Number(f[organ === 'liver' ? 'lsm' : 'ssm']), plt = Number(f.plt);
+    const platelets = ((cs.tiles as string[] | undefined) ?? []).includes('plt');
+    return <StiffCard lsm={Number.isFinite(v) ? v : null} plt={organ === 'liver' && platelets && Number.isFinite(plt) ? plt : null} organ={organ} ctx={stiffCtxOf(f, null)} />;
+  }
   return (
     <div className="dock-pane-host" data-instrument={kind} ref={host}>
       <LazyBoundary height={p.plot}>

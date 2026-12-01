@@ -1,22 +1,28 @@
 // The measurement card of a procedure slide (2D tool-reading.js, `tool: { kind: 'reading' }`): the one pressure monitor on the slide's measuring procedure (HVPG catheter, EUS-PPG, PPG by IR, PPG through a TIPS),
 // following the procedure's own clock as the figure plays it: before the tip is in the monitor waits, each reading is a live trace the clock records, and the numbers are the ones the figure's callouts print.
 // Pure parts: reading-plan.ts. The clock is the scene's procedure player (`sceneApi.procedure.playing`: kind and ms), the same one the IR pane's Watch row and the presenter's Play button start. 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { clock } from '../../clock/frame.ts';
 import { latest } from '../../engine/index.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { Monitor, type MonSource } from '../tests/ir/Monitor.tsx';
+import { ChartEnv } from '../charts/Chart.tsx';
 import { monitorFrame, type MonitorState } from '../tests/ir/monitor.ts';
 import { readingPlan, readingAt, type Script } from './reading-plan.ts';
 import { newWave, syncWave } from '../tests/copied/hvpg-clock.copied.js';
 
 type Rec = Record<string, unknown>;
+/** A procedure time past every script's end, ms (a clock is held at its end: reading-scripts clockOf). */
+const PAST_END = 1e9;
 export function ReadingTool({ procedure, fp, of }: { procedure: unknown; fp: Rec | null; of?: unknown }) {
   const { script } = useMemo(() => readingPlan(procedure, of), [procedure, of]);
   const [n, setN] = useState(0);
   const fpRef = useRef(fp); fpRef.current = fp;
+  // (on paper, the lecture notes: the procedure played through, every reading taken, as the slide leaves it; each kind's clock past its end holds the script at its end: reading-scripts clockOf)
+  const paper = !!useContext(ChartEnv)?.print;
   const run = useMemo(() => {
-    const tk: Record<string, number> = {}, key = {}, wave = newWave(), v: Record<string, number> = { a: NaN, b: NaN, g: NaN };
+    const tk: Record<string, number> = paper && script ? Object.fromEntries(script.kinds.map((k) => [k, PAST_END])) : {};
+    const key = {}, wave = newWave(), v: Record<string, number> = { a: NaN, b: NaN, g: NaN };
     const st: MonitorState = { ph: 'idle', t: 0, v, running: true, wave, probing: false };
     let playing = false;
     const src: MonSource = {
@@ -27,12 +33,12 @@ export function ReadingTool({ procedure, fp, of }: { procedure: unknown; fp: Rec
         script.vals(fpRef.current, v);
         const r = readingAt(script, tk, v);
         st.ph = r.ph as MonitorState['ph']; st.t = r.t;
-        if (st.ph === 'run') syncWave(wave, latest.frame, st.t, clock.now());
+        if (st.ph === 'run' && !paper) syncWave(wave, latest.frame, st.t, clock.now());
         return monitorFrame(key, script, st, w, h, r.words);
       },
     };
     return { tk, src, set: (p: boolean) => { playing = p; } };
-  }, [script]);
+  }, [script, paper]);
   // the procedure's clock: each frame the figure plays one of this script's kinds, its time is the card's; a first kind starting again sets the later ones back (2D `procAt`)
   useEffect(() => {
     if (!script) return;

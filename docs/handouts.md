@@ -70,8 +70,8 @@ questions are in `src/decks/say/asked.ts`; every other question moves to "More q
 ## Charts (1 Dec 2026, approved: `docs/approved/notes-charts.md`)
 
 Each slide's own chart prints under its On screen panel. It is the picture its data card draws, built by the card's own code from the slide's numbers and written as SVG
-(`src/ui/charts/svg.ts`, ChartEnv `print` in `Chart.tsx`, `src/ui/deck/notes-charts.ts`). Cards that play live (monitors, procedure graphs, the beat record), lists, tables
-and the Tests devices print as words. Every Baveno algorithm prints whole on paper, never the small map (`tests/path-paper.test.ts`). The page stays text everywhere else.
+(`src/ui/charts/svg.ts`, ChartEnv `print` in `Chart.tsx`, `src/ui/deck/notes-charts.ts`). The HVPG and procedure monitors print their tracing finished and the FibroScan its
+stiffness bar. The Doppler, the beat record, procedure graphs, the scope and the abdominal ultrasound, lists and tables print as words. Every Baveno algorithm prints whole on paper, never the small map (`tests/path-paper.test.ts`). The page stays text everywhere else.
 
 ## Pictures: tried and turned down (30 Nov 2026)
 

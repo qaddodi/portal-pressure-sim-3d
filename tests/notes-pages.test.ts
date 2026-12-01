@@ -232,3 +232,21 @@ test('every sheet the notes tab lays out carries its page number and the copyrig
   assert.equal((full.style as unknown as Record<string, string>)['--sheet-h'], `${box.h}mm`, 'the notes carry the box they were measured in');
   assert.equal(doc.body.children.length, 1, 'the off-screen copy used to measure is gone');
 });
+
+test('the closing line never stands alone on a sheet: it goes with the last question before it (Gradients printed a page that held it alone)', () => {
+  const doc = new Doc();
+  // (columns of 100 and no cover: a slide and the two questions fill the first column to the brim, so the line alone would start the next)
+  const full = el(doc, 'section', 'layout full', 0,
+    el(doc, 'section', 'slide', 0, el(doc, 'div', 'top', 60)),
+    el(doc, 'section', 'check', 0, el(doc, 'h2', '', 5), el(doc, 'ol', '', 0, el(doc, 'li', '', 30), el(doc, 'li', '', 5))),
+    Object.assign(para(doc, 'The numbers are the model\'s.'), { className: 'foot' }));
+  doc.body.append(el(doc, 'main', '', 0, full));
+  paginate(doc as unknown as Document, full as unknown as HTMLElement, { box: sheetBox('letter', false) });
+  const cols = full.children[0]!.children.flatMap((s) => s.children.find((k) => k.className === 'cols')?.children ?? []);
+  const withFoot = cols.filter(hasFoot);
+  assert.equal(withFoot.length, 1);
+  const col = withFoot[0]!, items = all(col).filter((e) => e.tagName === 'li');
+  assert.ok(items.length >= 1, 'the closing line shares its column with the last question');
+});
+const all = (e: El): El[] => [e, ...e.children.flatMap(all)];
+const hasFoot = (c: El): boolean => all(c).some((e) => e.className === 'foot');

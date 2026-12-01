@@ -149,6 +149,15 @@ function unitsOf(full: HTMLElement): { band: HTMLElement | null; units: Unit[] }
       });
       continue;
     }
+    // (the closing line goes with the last question before it: alone it took a page of its own, one line on a blank sheet, Gradients 8 of 8)
+    const prev = units[units.length - 1];
+    if (sec.classList.contains('foot') && prev) {
+      const both = sec.ownerDocument.createElement('div');
+      both.className = 'with-foot';
+      both.append(prev.el, sec);
+      prev.el = both;
+      continue;
+    }
     units.push({ el: sec, from: null, first: true, last: true });
   }
   return { band, units };

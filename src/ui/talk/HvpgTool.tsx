@@ -4,10 +4,11 @@
 //   no catheter: stepped onto going forward it shows the free pressure and waits; each Next takes the next reading (the balloon up and the pressure riding it to the wedge, then the HVPG); Back
 //     takes them back. Jumped to, or gone back to, it shows the finished tracing at once. `hvpgSteps` (ui/talk/tool-step.ts) is the Next and Back the presenter hands it.
 // The trace is recorded as the clock passes (trace-tape, in the copied monitor): a jump writes the finished tape at once, a step writes it as time runs. Pure parts: stepsOf, targetOf.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { clock } from '../../clock/frame.ts';
 import { latest } from '../../engine/index.ts';
 import { Monitor, type MonSource } from '../tests/ir/Monitor.tsx';
+import { ChartEnv } from '../charts/Chart.tsx';
 import { hvpgFrame, type TraceSt } from '../tests/ir/hvpg.ts';
 import { T, newWave, syncWave } from '../tests/copied/hvpg-clock.copied.js';
 import { HVPG_STEPS, STEP_T, stepsOf, levelsOf, startAt } from './hvpg-plan.ts';
@@ -30,9 +31,11 @@ export function HvpgTool({ fp, cath, catheter, forward }: { fp: Rec | null; cath
   const follow = stepsOf({ catheter }, cath);
   const lv = useMemo(() => levelsOf(fp), [fp]);
   const first = useRef(true);
-  const [at, setAt] = useState<number>(() => (follow ? HVPG_STEPS.indexOf(follow) : forward ? 0 : 2));
+  // (on paper, the lecture notes: the tracing as the slide leaves it, finished, its own step taken; rendered to markup, no effect runs, so it starts there: notes-charts.ts)
+  const paper = !!useContext(ChartEnv)?.print;
+  const [at, setAt] = useState<number>(() => (follow ? HVPG_STEPS.indexOf(follow) : forward && !paper ? 0 : 2));
   const [n, setN] = useState(0);
-  const L = useRef({ lv, t: 0, to: 0, running: false, easing: false, at: -1, follow: false, off: null as null | (() => void) });
+  const L = useRef({ lv, t: paper ? STEP_T[HVPG_STEPS[at]!] : 0, to: 0, running: false, easing: false, at: -1, follow: false, off: null as null | (() => void) });
   L.current.follow = !!follow;
   // a new state on the slide (a control pressed: the beta-blocker's response, a what-if) eases the levels from where they stand to the new ones, and the tracing redraws as they move
   // (the levels were set and never drawn: the chart's deps did not hold them, so "None" left the trace at the slide's own HVPG; Landmark trials 3, 26 Nov)
