@@ -13,7 +13,7 @@ import { columnRect, footPlace, galleryRect, pinsHere, widgetCardW, FOOT_UNDER, 
 import { slideCardW } from '../src/ui/layout/slide-scale.ts';
 import { layoutOf } from '../src/ui/layout/rules2d.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
-import { rightBeside, galleryWidth, panelBand, panelPlace } from '../src/ui/surface/panel-place.ts';
+import { rightBeside, panelBand, panelPlace } from '../src/ui/surface/panel-place.ts';
 import { heightFor, layoutHeight } from '../src/ui/charts/profile/model.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -246,7 +246,6 @@ test('a left-column panel (the liver or vessel card, a stop card) opens in the r
     assert.ok(p.rect.x >= col.x + col.w + 8 || s.w < 1100, `${s.name}: the panel at ${p.rect.x} clears the pinned column's ${col.x + col.w}`);
     assert.equal(panelPlace('action', vp, device).rect.x, panelBand(vp, device).left, `${s.name}: and without pinned cards it is where it was`);
   }
-  for (const s of SIZES) if (pinsHere(deviceClass(s.w, s.h))) assert.equal(galleryWidth({ w: s.w, h: s.h, safe }), galleryRect({ w: s.w, h: s.h, safe }, deviceClass(s.w, s.h)).w, `${s.name}: one gallery width`);
   const wire = readFileSync(`${ROOT}src/ui/surface/wire.ts`, 'utf8');
   assert.match(wire, /leftAt = rightBeside\(vp, device, pinned, taken\)/);
   assert.doesNotMatch(readFileSync(`${ROOT}src/ui/widgets/WidgetsUi.tsx`, 'utf8'), /leftTaken/, 'the pinned cards no longer step aside for it');

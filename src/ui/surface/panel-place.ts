@@ -12,7 +12,6 @@
 // A phone held sideways is float mode (owner, 27 Nov, section 6 question 5): its right column ends left of the toolbar's rail, as the Tests card does.
 // Pure numbers, so node judges every screen (tests/panel-place.test.ts).
 import type { DeviceClass, Rect, Viewport } from '../layout/device.ts';
-import { cardWidth, layoutOf } from '../layout/rules2d.ts';
 import { M } from '../shell/metrics.ts';
 import { footHeight, layoutClass, topBarH } from '../shell/room.ts';
 import { RAIL_W, SIDEWAYS_GAP, testsPlace, type TestsPlace } from '../tests/place.ts';
@@ -100,10 +99,6 @@ export interface PanelPlaceOpts {
   /** with leftAt set: the panel stands in the right column, so it publishes as a right panel */
   right?: boolean;
 }
-
-/** The open gallery's width on a Mac, px: a widget card's width (a slide card's, at most 440: widgets/place.ts widgetCardW, card rec 2) and the gallery's 16 px padding each side
- *  (widgets/place.ts galleryRect, read from its source here so the boot entry takes no new file; tests/widget-cards.test.ts holds the two equal). */
-export const galleryWidth = (vp: Viewport): number => Math.min(440, Math.round(cardWidth(vp.w, vp.h, layoutOf(vp.w, vp.h)))) + 32;
 
 /** Whether the left-column panel (the liver or vessel card, a case's stop card) moves to the right column: a Mac with widget cards pinned. */
 export const takesRight = (device: DeviceClass, pinned: number): boolean => pinned > 0 && device === 'desktop';
