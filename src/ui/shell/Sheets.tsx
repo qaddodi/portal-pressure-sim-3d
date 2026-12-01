@@ -56,7 +56,7 @@ export function Sheets() {
       </InApp>
       <SheetClip id="sheets">
         <UMenu />
-        {!talk && <ContextMenu />}
+        <ContextMenu />
         {figureRowsOwner(device) === 'sheet' && !talk && <LayersSheet />}
         {!talk && <SettingsSheet place="top" />}
         <TimelineSheet />

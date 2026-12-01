@@ -311,6 +311,7 @@ function SceneBridge() {
       context: (x, y, touch) => {
         if (scenePicksHeld()) return;   // (the shunt waiting for its target takes the pointer)
         const none = { sel: null, open: () => undefined };
+        if (talkOn()) { openContextMenu(x, y, !!touch, none); return; }   // (a talk: the figure's own menu, Copy and Save figure; nothing is picked)
         if (cel.view === 'sinusoid') { openContextMenu(x, y, !!touch, none); return; }
         if (cel.view === 'lobule') {
           const h = cel.pickLobule(x, y, raycaster.current), sel = h ? lobuleSel(h) : null;

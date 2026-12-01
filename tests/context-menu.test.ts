@@ -115,11 +115,11 @@ class Target {
   removeEventListener(t: string, f: Fn) { this.l.get(t)?.delete(f); }
   emit(t: string, e: object) { for (const f of [...(this.l.get(t) ?? [])]) f({ preventDefault() {}, isTrusted: true, ctrlKey: false, metaKey: false, shiftKey: false, button: 0, ...e } as never); }
 }
-function rig() {
+function rig(locked = false) {
   let t = 1000, id = 0, hand = { k: 1, x: 0, y: 0 }, orbit = 0;
   const timers = new Map<number, { at: number; fn: () => void }>(), asks = new Map<number, (n: number) => void>();
   const taps: [number, number][] = [], ctx: [number, number, boolean | undefined][] = [];
-  const env: GestureEnv = { now: () => t, ask: (cb) => { asks.set(++id, cb); return id; }, cancel: (i) => { asks.delete(i); }, timer: (fn, ms) => { timers.set(++id, { at: t + ms, fn }); return id; }, clearTimer: (i) => { timers.delete(i); }, reduceMotion: () => false, viewport: () => ({ w: 800, h: 600 }) };
+  const env: GestureEnv = { now: () => t, ask: (cb) => { asks.set(++id, cb); return id; }, cancel: (i) => { asks.delete(i); }, timer: (fn, ms) => { timers.set(++id, { at: t + ms, fn }); return id; }, clearTimer: (i) => { timers.delete(i); }, reduceMotion: () => false, viewport: () => ({ w: 800, h: 600 }), locked: () => locked };
   const host: GestureHost = {
     hand: () => hand, setHand: (v) => { hand = { ...v }; }, holdHand: () => {}, centre: () => ({ x: 400, y: 300 }), fitRect: () => ({ x0: 100, y0: 50, x1: 700, y1: 550 }),
     orbit: () => orbit, setOrbit: (r) => { const c = r !== orbit; orbit = r; return c; }, tap: (x, y) => { taps.push([x, y]); }, picked: () => null, setPicked: () => {},
@@ -234,4 +234,19 @@ test('every way of right-clicking on a Mac or a PC opens the menu once, on the p
   // a plain left click still picks
   const l = rig(); l.ptr('pointerdown', 300, 200, 'mouse'); l.ptr('pointerup', 300, 200, 'mouse'); l.advance(1000);
   assert.deepEqual(l.taps, [[300, 200]]); assert.deepEqual(l.ctx, []);
+});
+
+test('in a talk the menu still opens (Copy and Save figure live there now): a right click, and a held finger that lifts; it has no Layers row and picks nothing', () => {
+  const m = rig(true);
+  m.ptr('pointerdown', 300, 200, 'mouse', 2); m.ptr('pointerup', 300, 200, 'mouse', 2); m.advance(1000);
+  assert.deepEqual(m.ctx, [[300, 200, false]]); assert.deepEqual(m.taps, []);
+  const t = rig(true);
+  t.ptr('pointerdown', 300, 200); t.advance(HOLD_MS + 20); t.ptr('pointerup', 300, 200); t.advance(1000);
+  assert.deepEqual(t.ctx, [[300, 200, true]]);
+  const q = rig(true);
+  q.ptr('pointerdown', 300, 200); q.advance(60); q.ptr('pointerup', 300, 200); q.advance(1000);
+  assert.deepEqual(q.ctx, []); assert.deepEqual(q.taps, [[300, 200]], 'a quick tap in a talk is still the explain tap');
+  assert.deepEqual(ids(groupsFor({ kind: 'empty', view: 'anatomic', verbs: new Set(), talk: true })), ['copy', 'save']);
+  assert.match(src('src/ui/shell/Sheets.tsx'), /<ContextMenu \/>/); assert.ok(!/!talk && <ContextMenu/.test(src('src/ui/shell/Sheets.tsx')));
+  assert.match(src('src/scene/Stage.tsx'), /if \(talkOn\(\)\) \{ openContextMenu/);
 });
