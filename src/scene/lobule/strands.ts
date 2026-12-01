@@ -36,6 +36,8 @@ interface Curve { len: number; at(s: number): [number, number, number, number]; 
 interface St {
   cv: Curve; u: number; dA: number; dL: number; dP: number; w0: number; e0: number; e1: number; origin: 0 | 1; launch: number; v: number; al: number;
   lam: number; amp: number; ph: number; ph2: number; ch: 0 | 1 | 2; layer: number; hue: number;
+  /** The share of its channel's growth over which the strand is laid (0.35 unless set). */
+  win?: number;
 }
 interface Frame { sc: number; B: number; U: number; vein: P2; R: number }
 
@@ -195,6 +197,11 @@ function spokeStrands(cx: number, cy: number, r0: number, l0: number, l1: number
   }
   return out;
 }
+/** The lumen's scar (SOS only, owner, 1 Dec: "I don't think we need fibrosis inside central vein for cirrhosis. Only SOS"; "appears to pop in suddenly"): its rings
+ *  come in only past INTIMA_ON of the vein's ring growth, which cirrhosis never reaches (veinRingG caps it at CIRR_VEIN_MAX), the wall's first, each laid slowly
+ *  round its arc over INTIMA_WIN; the whole lining arrives by 0.9, so SOS (0.89) shows it nearly whole. */
+export const INTIMA_ON = 0.72, INTIMA_WIN = 0.15, CIRR_VEIN_MAX = 0.65;
+const intima = (sts: St[]): St[] => sts.map((s, i) => ({ ...s, launch: INTIMA_ON + 0.03 * ((i * 0.618) % 1), win: INTIMA_WIN }));
 /** A strand's centre line at t: the curve, its place across the septum (with a slow drift), the crimp. */
 function centre(s: St, t: number, U: number): [number, number, number, number] {
   const [x, y, nx, ny] = s.cv.at(t), cv = s.cv;
@@ -230,7 +237,7 @@ function front(cv: Curve, G: number, end: 0 | 1, f: Frame): number {
 export function hexReach(G: number): number { return 0.4 * sst(0.1, 0.5, G) + 0.65 * sst(0.55, 0.78, G); }
 /** The grown extent [sa, sb] of a strand (arc length) at its channel's growth g and slider G, or null. */
 function grown(s: St, g: number, G: number, f: Frame): [number, number] | null {
-  const prog = easeOut(clamp((g - s.launch) / 0.35)); if (prog <= 0) return null;
+  const prog = easeOut(clamp((g - s.launch) / (s.win ?? 0.35))); if (prog <= 0) return null;
   const cv = s.cv, a = s.e0 * cv.len, b = s.e1 * cv.len, L = (b - a) * prog;
   let sa = s.origin === 0 ? a : b - L, sb = s.origin === 0 ? a + L : b;
   if (s.ch === 0) {
@@ -280,7 +287,7 @@ function build(G: CollagenShape, sc: number, B: number, cvRpx: number): Built {
   sts.push(
     ...ringStrands(f.vein[0], f.vein[1], vr + 0.4 * f.U, vr + 8 * f.U, 90, 900, 2, f.U),
     ...spokeStrands(f.vein[0], f.vein[1], vr + 4 * f.U, 4 * f.U, 11 * f.U, 14, 900, 2, f.U),
-    ...ringStrands(f.vein[0], f.vein[1], vr, 0.5 * vr, 50, 950, 2, f.U),
+    ...intima(ringStrands(f.vein[0], f.vein[1], vr, 0.5 * vr, 50, 950, 2, f.U)),
   );
   return { f, curves, sts, vr };
 }
@@ -309,7 +316,7 @@ function floorPath(c: Ctx, bt: Built, G: number, G0: CollagenShape): void {
  *  never as dark slashes through the scar (owner, 1 Dec, SOS at x80). */
 function veinFloor(c: Ctx, bt: Built, g: number): void {
   const { f } = bt; if (g <= 0.15 || bt.vr <= 0) return;
-  const cx = f.vein[0], cy = f.vein[1], r1 = bt.vr + (1 + 6 * clamp((g - 0.15) / 0.7)) * f.U, r0 = bt.vr * (1 - 0.4 * clamp((g - 0.3) / 0.6));
+  const cx = f.vein[0], cy = f.vein[1], r1 = bt.vr + (1 + 6 * clamp((g - 0.15) / 0.7)) * f.U, r0 = bt.vr * (1 - 0.4 * clamp((g - INTIMA_ON) / (INTIMA_ON + 0.03 + INTIMA_WIN - INTIMA_ON)));
   for (const [r, cw] of [[r1, true], [r0, false]] as const) {
     for (let i = 0; i <= 72; i++) {
       const k = cw ? i : 72 - i, a = k / 72 * TAU, rr = r * (1 + 0.06 * Math.sin(3 * a + 900) + 0.03 * Math.sin(5 * a + 1800));
@@ -460,6 +467,6 @@ export const CUFF_FULL = 0.65, VEIN_CUFF_FULL = 0.55;
 export const tractRingG = (tractGrowth: number, sG: number): number => Math.max(clamp(tractGrowth / CUFF_FULL), clamp(sG / TRACT_BY_SEPTA_G));
 /** The vein's rings in cirrhosis: the vein channel yields too (growth.ts CV_YIELD, to about a tenth), yet bridging cirrhosis rings its central veins (owner, 1 Dec:
  *  "and cirrhosis central and portal areas"): from G 0.3 the septa bring the vein's ring in, to three quarters of its growth by G 0.8. */
-export const veinRingG = (veinGrowth: number, sG: number): number => Math.max(clamp(veinGrowth / VEIN_CUFF_FULL), 0.75 * clamp((sG - 0.3) / 0.5));
+export const veinRingG = (veinGrowth: number, sG: number): number => Math.max(clamp(veinGrowth / VEIN_CUFF_FULL), CIRR_VEIN_MAX * clamp((sG - 0.3) / 0.5));
 export const STRAND_TRACT_G = TRACT_G;
 export const STRAND_VEIN_G0 = VEIN_G0;
