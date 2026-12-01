@@ -57,3 +57,7 @@ Ruled 1 Dec, 2:51 PM (mocks `/mnt/project-files/mocks/2026-12-01-cards-unify/pre
 - **B2, Pressures over time**: the slide's beat card (`BeatCard`), live, HVPG and its word over the beat-by-beat strip and the EKG. No pinned moment on it. Rejected: B1 (the pinned moment drawn as dotted lines). The Tests Over time pane is no longer the card (Tests itself is unchanged).
 - **T1, Closest trial** (was "Trials"): the slide's trial card for the one trial closest to the patient on screen, by the Trials list's own sort (`trials-model.ts` closestOf), with whether the patient fits; its name drawn on every screen (`TrialCard compact={false}`). Rejected: T2 (the two closest stacked); dropped before he saw it: T3 (a card per fitting trial).
 - Readings (rec 7): R1, R2 and R3 (slide tiles in one card) rejected: "rethink the entire card; perhaps those readouts should be a section and I pick any card and can pin it as its own tile on the left side". Remock pending.
+
+## The tap-anything card never moves the view (1 Dec, 3:05 PM)
+- His words: "don't let the card like liver card or vessel card move/pan the view".
+- Rule: the action card (liver, vessel, any part) is a still panel (surface/kinds.ts `still`, takesRoom false). On a Mac or iPad on its side it no longer pushes the figure's room right; on a phone or upright iPad its sheet height is no longer taken off the room's foot. Its box is still published so the names and floating controls step aside. Test: tests/action-card-still.test.ts (12 screens, pinned 0 to 2, beside a right panel, under a case cut).

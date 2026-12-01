@@ -9,7 +9,14 @@ export type SurfaceKind = 'menu' | 'panel' | 'dialog';
 /** Where a panel stands on a wide screen: the left column holds what you are looking at, the right the tools you opened, `full` spans the figure (the timeline chart). */
 export type Column = 'left' | 'right' | 'full';
 
-export interface SurfaceDef { kind: SurfaceKind; column?: Column; /** the right column's wide tier (Tests' own 500 to 600 px rule) */ wide?: boolean }
+export interface SurfaceDef {
+  kind: SurfaceKind; column?: Column;
+  /** the right column's wide tier (Tests' own 500 to 600 px rule) */
+  wide?: boolean;
+  /** the panel never moves the figure: it stands over it and the camera stays where it is
+   *  (the tap-anything card, owner 1 Dec: "don't let the card like liver card or vessel card move/pan the view") */
+  still?: boolean;
+}
 
 export const SURFACES = {
   // menus (useShell.sheet's one slot: one menu at a time)
@@ -19,7 +26,7 @@ export const SURFACES = {
   // panels
   tests: { kind: 'panel', column: 'right', wide: true }, treat: { kind: 'panel', column: 'right' },
   history: { kind: 'panel', column: 'right' }, compare: { kind: 'panel', column: 'right' }, why: { kind: 'panel', column: 'right' },
-  timeline: { kind: 'panel', column: 'full' }, action: { kind: 'panel', column: 'left' }, stop: { kind: 'panel', column: 'left' },
+  timeline: { kind: 'panel', column: 'full' }, action: { kind: 'panel', column: 'left', still: true }, stop: { kind: 'panel', column: 'left' },
   // dialogs
   search: { kind: 'dialog' }, guide: { kind: 'dialog' }, reset: { kind: 'dialog' }, about: { kind: 'dialog' }, privacy: { kind: 'dialog' },
   'deck-dialog': { kind: 'dialog' }, 'case-guard': { kind: 'dialog' },
@@ -44,4 +51,4 @@ export const PANEL_ROLE = 'dialog';
 export const ESC_ORDER: readonly SurfaceKind[] = ['dialog', 'menu', 'panel'];
 
 /** Whether the surface takes room from the figure (the camera frames the figure in what the panels leave). */
-export const takesRoom = (id: SurfaceId): boolean => kindOf(id) === 'panel';
+export const takesRoom = (id: SurfaceId): boolean => kindOf(id) === 'panel' && !(SURFACES[id] as SurfaceDef).still;

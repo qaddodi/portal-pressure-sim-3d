@@ -41,16 +41,16 @@ test('the reserved figure height is the card figure\'s own: 20 + hvH + 13 + 8 = 
   assert.ok(Math.abs((13 / (10 * (8 + 2 * 1.3))) * 100 - 12.264) < 0.001);
   assert.match(readFileSync(new URL('../src/ui/action/stent/StentPanel.tsx', import.meta.url), 'utf8'), /chart: false, card: true/);
 });
-test('an open action card sheet takes its height off the figure\'s room, so the camera frames the stent above it', async () => {
+// (21 Nov the sheet's height came off the figure's room so the camera panned the stent above it; 1 Dec the owner ruled the other way, newest word wins: "don't let the card
+// like liver card or vessel card move/pan the view". The card's height is still kept for the view pill and the note, never for the camera: tests/action-card-still.test.ts.)
+test('an open action card sheet keeps its height for the pill and the note, and the camera\'s room ignores it', async () => {
   const { roomAbove, takenBy } = await import('../src/ui/action/action-room.ts');
   const room = { x: 0, y: 100, w: 390, h: 600 };
   assert.deepEqual(roomAbove(room, 0), room, 'no card, no change');
-  assert.equal(roomAbove(room, 300).h, 600 - (300 + 12 - 8 + 6), 'the card\'s height, its gap over the dock (12) less the pill slot\'s 8 px, and a 6 px breath');
   assert.equal(takenBy(1000, room), 330, 'a tall card never takes more than 55 % of the room');
   const shell = readFileSync(new URL('../src/ui/shell/Shell.tsx', import.meta.url), 'utf8');
-  // (the one room function: the case's cards and every panel first, then the docked card's share of the foot, surface/room.ts figureRoom)
-  assert.match(shell, /figureRoom\(base, boxesOf\(panels\), caseCut, actionH\)/);
-  assert.match(readFileSync(new URL('../src/ui/surface/room.ts', import.meta.url), 'utf8'), /return roomAbove\(\{ x: f\.x \+ f\.w \/ 2 - room\.w \/ 2, y: f\.y \+ f\.h \/ 2 - room\.h \/ 2, w: room\.w, h: room\.h \}, actionH\);/);
+  assert.match(shell, /figureRoom\(base, boxesOf\(panels\), caseCut\)/);
+  assert.doesNotMatch(readFileSync(new URL('../src/ui/surface/room.ts', import.meta.url), 'utf8'), /roomAbove\(/);
 });
 
 test('the bracket row eases the card figure\'s height and slides the picture with it, and the readings sit above it', () => {
