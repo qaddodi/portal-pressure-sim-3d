@@ -66,8 +66,10 @@ test('the HVPG headline waits for the subtraction on the trace, and eases in', a
     assert.equal(has(T.sum - 1, running, '11.1'), false, 'until the result time');
     assert.equal(has(T.sum - 1, running, '16.3'), true, 'the wedge reading stands in the headline');
   }
-  assert.equal(draw(T.sum, false).some((x) => x.s === '11.1' && x.a < 0.1), true, 'the HVPG starts at nothing');
-  assert.equal(draw(T.sum + 225, false).some((x) => x.s === '11.1' && x.a > 0 && x.a < 1), true, 'part way: the HVPG eases in');
+  // (a reading stands once, rec 76, 1 Dec 2026: the HVPG's number is the tag on the subtraction's bracket, nearest the trace; the headline keeps the word)
+  assert.equal(draw(T.sum, false).some((x) => x.s === 'HVPG 11.1' && x.a < 0.1), true, 'the HVPG starts at nothing');
+  assert.equal(draw(T.sum + 225, false).some((x) => x.s === 'HVPG 11.1' && x.a > 0 && x.a < 1), true, 'part way: the HVPG eases in');
+  assert.equal(draw(T.sum + 225, false).some((x) => x.s === '11.1'), false, 'the headline does not say it again');
   assert.equal(draw(T.sum + 225, false).some((x) => x.s === '16.3' && x.a > 0 && x.a < 1), true, 'while the wedge reading eases out');
-  assert.equal(draw(STEP_T.result, false).some((x) => x.s === '11.1' && x.a === 1), true, 'the finished tracing: the HVPG, whole');
+  assert.equal(draw(STEP_T.result, false).some((x) => x.s === 'HVPG 11.1' && x.a === 1), true, 'the finished tracing: the HVPG, whole');
 });

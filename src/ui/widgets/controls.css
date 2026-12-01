@@ -30,7 +30,7 @@
 .wg-wt-line > span { grid-area: 1 / 1; }
 .wg-wt-line > span[aria-hidden] { visibility: hidden; }
 .wg-wl { list-style: none; margin: 0; padding: 0; }
-.wg-wr { display: flex; align-items: center; gap: 12px; min-height: 50px; border-top: 1px solid var(--hairline); transition: opacity var(--d-small) var(--ease); }
+.wg-wr { display: flex; align-items: center; gap: 12px; min-height: calc(var(--hit, 36px) + 6px); border-top: 1px solid var(--hairline); transition: opacity var(--d-small) var(--ease); }
 .wg-wr:first-child { border-top: 0; }
 .wg-wr[data-quiet] { opacity: .55; }
 .wg-wp { appearance: none; flex: none; display: grid; place-items: center; width: var(--hit, 44px); height: var(--hit, 44px); padding: 0; border: 0; background: none;
