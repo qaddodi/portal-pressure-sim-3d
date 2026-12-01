@@ -9,6 +9,7 @@ import type { LensId } from '../../scene/lenses/model.ts';
 import { lensNoteIn, lensPickable, lensesFor, shownLens } from '../../scene/lenses/in-view.ts';
 import { Menu, menuDomId } from '../surface/Menu.tsx';
 import { I } from './icons.tsx';
+import { useUpdate } from '../../pwa/update-state.ts';
 import { lensSwatch } from './lens-art.ts';
 import { useLook } from '../../scene/lenses/Legend.tsx';
 import { VIEWS, pillViews, tapView, type ViewId } from './views.ts';
@@ -137,6 +138,7 @@ function CardsAct() {
 /** The top bar as index.html has it. A phone or an upright iPad (the 2D "thumb" layout) keeps the patient and the colour key here, the rest in the dock's tab row. */
 export function TopBar() {
   const mode = useTalkOn() ? 'deck' : 'free';
+  const settingsNewer = useUpdate((u) => u.commit) !== null;   // (a newer build is out: the gear turns accent, nothing added)
   const sheet = useShell((s) => s.sheet);
   const view = useShell((s) => s.view);
   const patientId = useShell((s) => s.patientId);
@@ -175,7 +177,7 @@ export function TopBar() {
         <Act id="btnHistory" icon="clock" feature="history" extra={<b className="tb-hc" aria-hidden="true" />} />
         <span className="tb-sep" aria-hidden="true" />
         <RecordStop />
-        <button type="button" className="ib" id="btnSettings" data-opens="settings" aria-haspopup="dialog" aria-expanded={sheet === 'settings'} aria-label={tb('btnSettings').label ?? undefined} title={tb('btnSettings').title ?? undefined} onClick={() => useShell.getState().toggle('settings')}><I n="gear" /></button>
+        <button type="button" className={settingsNewer ? 'ib upd-ready' : 'ib'} id="btnSettings" data-opens="settings" aria-haspopup="dialog" aria-expanded={sheet === 'settings'} aria-label={tb('btnSettings').label ?? undefined} title={tb('btnSettings').title ?? undefined} onClick={() => useShell.getState().toggle('settings')}><I n="gear" /></button>
         <button type="button" className="pal-btn" id="btnPalette" data-opens="search" aria-expanded={sheet === 'search'} aria-label={tb('btnPalette').label ?? undefined} title={tb('btnPalette').title ?? undefined} onClick={() => useShell.getState().toggle('search')}>
           <I n="search" /><span className="pal-l">Search</span><kbd>{keyLabel('Ctrl/⌘ K')}</kbd>
         </button>

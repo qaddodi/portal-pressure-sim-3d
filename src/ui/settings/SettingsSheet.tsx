@@ -80,7 +80,7 @@ function BuildPillRow() {
   return (<>
     <MenuToggle checked={on} icon={BUILD_PILL_ROW.icon} label={BUILD_PILL_ROW.label} sub={BUILD_PILL_ROW.hint} onChange={(v) => useSettings.getState().set('showBuildPill', v)} />
     <small className="fs-hint">{note}</small>
-    <MenuItem icon="reset" label={busy ? BUILD_PILL_ROW.reloading : newer !== null ? BUILD_PILL_ROW.updateNow : BUILD_PILL_ROW.update} title={BUILD_PILL_ROW.updateHint} onClick={reload} />
+    <MenuItem icon="reset" className={newer !== null ? 'upd-ready' : undefined} label={busy ? BUILD_PILL_ROW.reloading : newer !== null ? BUILD_PILL_ROW.updateNow : BUILD_PILL_ROW.update} title={BUILD_PILL_ROW.updateHint} onClick={reload} />
   </>);
 }
 

@@ -9,3 +9,7 @@
 .transport .play, .timeline .play, .btn.hvpg-proc-btn, .ib.chg-x {
   transition: scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease-arrive), color var(--d-small) var(--ease-arrive), border-color var(--d-small) var(--ease-arrive), box-shadow var(--d-small) var(--ease-arrive), opacity var(--d-small) var(--ease-arrive);
 }
+
+/* A newer build is out: Settings > Diagnostics > Update now, and the Settings gear / tab, take the accent (colour only: no glow, dot or badge); it eases in and back like every colour. */
+.menu-item.upd-ready { color: var(--accent); font-weight: 600; transition: color var(--d-small) var(--ease-arrive); }
+.ib.upd-ready, .nb-tab.upd-ready { color: var(--accent); transition: color var(--d-small) var(--ease-arrive); }

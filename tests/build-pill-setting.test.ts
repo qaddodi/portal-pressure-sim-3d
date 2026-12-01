@@ -61,3 +61,13 @@ test('Settings › Diagnostics has the reload row beside the pill switch, on pre
   assert.match(row, /<MenuItem icon="reset"[^>]*onClick=\{reload\}/);
   assert.ok(!/if \(!on\)|on \?/.test(row), 'the row does not depend on the pill switch');
 });
+
+test('a newer build turns Update now and the Settings gear/tab accent, colour only, and never reloads by itself', () => {
+  assert.match(src('../src/ui/settings/SettingsSheet.tsx'), /newer !== null \? 'upd-ready'/);
+  assert.match(src('../src/ui/shell/TopBar.tsx'), /settingsNewer \? 'ib upd-ready'/);
+  assert.match(src('../src/ui/shell/ThumbBar.tsx'), /settings' && newer \? 'nb-tab upd-ready'/);
+  const css = src('../src/ui/styles/ease-states.css');
+  const rule = css.slice(css.indexOf('.menu-item.upd-ready'));
+  assert.match(rule, /color: var\(--accent\)/);
+  assert.doesNotMatch(rule, /box-shadow|text-shadow|::before|::after|border-radius/, 'no glow, dot or badge');
+});

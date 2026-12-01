@@ -8,6 +8,7 @@ import { useTests } from '../tests/store.ts';
 import { useTreat } from '../treat/store.ts';
 import { RecordStop } from '../capture/RecordIndicator.tsx';
 import { Fragment } from 'react';
+import { useUpdate } from '../../pwa/update-state.ts';
 import { useWidgets } from '../widgets/store.ts';
 
 const ICON: Record<string, string> = { treat: 'pill', tests: 'gauge', search: 'search', layers: 'layers', settings: 'gear' };
@@ -30,6 +31,7 @@ export function ThumbBar() {
   const sheet = useShell((s) => s.sheet);
   const view = useShell((s) => s.view);
   // (2D main.js wireThumbBar's sync: Treat is pressed while its card is open and Tests while the Tests card is; the stylesheet gives a pressed tab its pill and accent. Nothing here set it, so the open tab did not show.)
+  const newer = useUpdate((u) => u.commit) !== null;   // (a newer build is out: the Settings tab turns accent, nothing added)
   const testsOpen = useTests((s) => s.open), treatOpen = useTreat((s) => s.open);
   return (
     <nav className="thumb-bar" id="thumbBar" aria-label="Patient tools">
@@ -39,7 +41,7 @@ export function ThumbBar() {
           <Fragment key={t.id}>
           {t.id === 'search' ? <CardsTab /> : null}
           {t.id === 'settings' ? <RecordStop tab /> : null}
-          <button type="button" className="nb-tab" data-tab={t.id} data-opens={sheetId ?? undefined} aria-expanded={sheetId ? sheet === sheetId : undefined} aria-haspopup={sheetId ? 'dialog' : undefined} aria-pressed={t.id === 'tests' ? testsOpen : t.id === 'treat' ? treatOpen : undefined}
+          <button type="button" className={t.id === 'settings' && newer ? 'nb-tab upd-ready' : 'nb-tab'} data-tab={t.id} data-opens={sheetId ?? undefined} aria-expanded={sheetId ? sheet === sheetId : undefined} aria-haspopup={sheetId ? 'dialog' : undefined} aria-pressed={t.id === 'tests' ? testsOpen : t.id === 'treat' ? treatOpen : undefined}
             onClick={() => {
               // (Treat, Tests and Layers belong to the lobule and the anatomy: from the sinusoid view they first go back out to the lobule, and open there: 2D wireThumbBar outOfSin)
               if (view === 'sinusoid' && (t.id === 'treat' || t.id === 'tests' || t.id === 'layers')) goToView('lobule');
