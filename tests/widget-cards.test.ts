@@ -197,6 +197,21 @@ const LIFTED = sheets(`${ROOT}src/ui/`).filter((f) => !f.endsWith('widgets.css')
 const WCSS = readFileSync(`${ROOT}src/ui/widgets/widgets.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const HIDDEN = new Set([...LIFTED.matchAll(/(?:^|[}\s])\.([\w-]+)\s*\{[^}]*display:\s*none/g)].map((m) => m[1]!));
 const SHOWN = new Set([...WCSS.matchAll(/\.wg-pic[^{]*\.([\w-]+)\s*\{[^}]*display:\s*(?!none)\w+/g)].map((m) => m[1]!));
+// (every class a sheet hides on its own, in a list of selectors too: `.ab-dial-box, .ab-dp { display: none }`)
+const HIDDEN_ALL = new Set([...LIFTED.matchAll(/(?:^|})\s*([^{}@]+)\{[^}]*display:\s*none/g)].flatMap((m) => m[1]!.split(',').map((x) => /^\s*\.([\w-]+)\s*$/.exec(x)?.[1]).filter((x): x is string => !!x)));
+/** The charts in `html` that stand inside an element a sheet hides (display: none, and widgets.css does not show it again): such a chart has no width, never draws, and the card waits its longest
+ *  for it, unseen (card-lock.ts LOCK_WAIT_MS: the Abdomen and ascites card took 1.2 s to come in, owner 1 Dec "sooo laggy to load"). */
+function chartsHidden(html: string): string[] {
+  const stack: string[][] = [], out: string[] = [];
+  for (const m of html.matchAll(/<(\/?)([a-zA-Z][\w-]*)([^>]*?)(\/?)>/g)) {
+    const [, close, tag, attrs, self] = m;
+    if (close) { stack.pop(); continue; }
+    const cls = (/class="([^"]*)"/.exec(attrs!)?.[1] ?? '').split(/\s+/).filter(Boolean);
+    if (/\bdata-chart=""/.test(attrs!)) { const by = [...stack.flat(), ...cls].find((c) => HIDDEN_ALL.has(c) && !SHOWN.has(c)); if (by) out.push(by); }
+    if (!self && !/^(area|br|col|embed|hr|img|input|link|meta|source|track|wbr|path|circle|rect|line|polyline|polygon|stop|use)$/i.test(tag!)) stack.push(cls);
+  }
+  return out;
+}
 
 test('a widget card is sized by what it draws: the profile\'s box is the chart\'s height, the picture the card\'s full width, the ladder\'s strips shown', () => {
   assert.ok(HIDDEN.has('pz-pstrip'), 'the premise: the lifted sheets hide the ladder\'s strips outside a grid');
@@ -271,6 +286,20 @@ test('the Mac gallery and column and the phone\'s foot card render every card fo
     const [fp] = await runStepsNode([{ preset: 'cirr-decomp' }]);
     assert.ok(fp && typeof fp.hvpg === 'number', 'the engine gave a fingerprint');
     (globalThis as { __wgFp?: unknown }).__wgFp = fp;
+    // (the cards that read the model's newest frame (Abdomen and ascites, Lymph and ascites, the monitor) draw from a real one: the engine run a moment on decompensated cirrhosis)
+    const { createCore } = await server.ssrLoadModule('/src/engine/hales/host/worker-core.js');
+    const posted: { type: string; params?: unknown }[] = [];
+    const core = createCore((m: never) => posted.push(m));
+    await core.handle({ type: 'init' });
+    await core.handle({ type: 'preset', id: 'cirr-decomp', reqId: 1 });
+    await core.handle({ type: 'run', running: true, clock: 'hemo', speed: 1 });
+    for (let i = 0; i < 100 && !posted.some((m) => m.type === 'frame'); i++) await new Promise((r) => setImmediate(r));
+    await core.handle({ type: 'run', running: false });
+    core.dispose();
+    const store = await server.ssrLoadModule('/src/engine/store.ts');
+    store.latest.frame = posted.filter((m) => m.type === 'frame').at(-1);
+    store.patient.params = posted.filter((m) => m.type === 'presetLoaded').at(-1)?.params;
+    assert.ok(store.latest.frame, 'the engine gave a frame');
     const { WidgetsUi } = await server.ssrLoadModule('/src/ui/widgets/WidgetsUi.tsx');
     const { useUi } = await server.ssrLoadModule('/src/ui/ui-store.ts');
     const { useWidgets } = await server.ssrLoadModule('/src/ui/widgets/store.ts');
@@ -295,6 +324,7 @@ test('the Mac gallery and column and the phone\'s foot card render every card fo
             if (HIDDEN.has(c)) assert.ok(SHOWN.has(c), `${s.name} ${card}: .${c} is display: none in the lifted sheets and widgets.css never shows it`);
           }
           assert.ok(pic.length > 0 && !pic.startsWith('</div>'), `${s.name} ${card}: the card has its picture`);
+          assert.deepEqual(chartsHidden(html), [], `${s.name} ${card}: no chart stands in a box the sheets hide (it never draws and the card waits its longest)`);
           if (mac) assert.ok(html.includes('Add a card') && html.includes('Remove'), `${s.name}: the gallery and Remove`);
           else {
             // the card is the sheet (Q2): the grab bar on its edge, "n of N" in the card's head, the groups at its foot, no arrows
