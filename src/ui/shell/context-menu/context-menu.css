@@ -1,11 +1,16 @@
 /* The figure's right-click menu (docs/approved/context-menu.md; mock menu-mocks.png A, T, D). A ruled list on the card's own glass (glass.css): the name in the display face, its readings
    under it, plain rows on hairlines under small headings. Words only: no icons, pills, dots or underlines. The chosen row is told by the accent wash, as in the mock. It fades in over
    --d-small and out over --d-flip; a sheet rises as every phone sheet does (menu-motion.css). The only shadow is the card's soft lift. */
-.fcm { position: absolute; left: 0; top: 0; z-index: var(--z-popover); width: 236px; max-width: calc(100vw - 16px); max-height: calc(100dvh - var(--top-safe, 64px) - 16px); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+.fcm { position: absolute; left: 0; top: 0; z-index: var(--z-popover); width: 236px; max-width: calc(100vw - 16px); max-height: calc(100dvh - var(--top-safe, 64px) - 16px); overflow: hidden; display: flex; flex-direction: column;
   border-radius: var(--r-card); background: var(--glass); box-shadow: 0 8px 24px var(--glass-drop), inset 0 0 0 1px var(--hairline); font: 400 14px/1.2 var(--font-ui); color: var(--text);
-  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; animation: fcm-in var(--d-small) var(--ease-arrive) both; transition: opacity var(--d-flip) var(--ease-in); }
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; animation: fcm-in var(--d-small) var(--ease-arrive); transition: opacity var(--d-flip) var(--ease-in); }
 .fcm.leaving { opacity: 0; pointer-events: none; }
-@keyframes fcm-in { from { opacity: 0; } to { opacity: 1; } }
+/* The menu itself is never a scroller: a glass that is its own scroll container is drawn with no blur (owner, 1 Dec: "right click menu should be glass/blur too", an unblurred panel
+   over a crisp figure), so it stands as the Search menu does (.umenu: overflow hidden, its list scrolls inside). The name stays put; the rows scroll when the room is short. */
+.fcm-list { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+.fcm-head, .fcm-grab { flex: none; }
+/* (no fill after the entrance, as the other menus' slide-from-edge: an opacity animation held in effect keeps the glass on its own opacity layer, and its blur must see the figure) */
+@keyframes fcm-in { from { opacity: 0; } }
 .sh-clip-in > .fcm, .sh-clip-in > .fcm-scrim { pointer-events: auto; }
 .sh-clip-in > .fcm.leaving { pointer-events: none; }
 .fcm-scrim { position: absolute; inset: 0; z-index: calc(var(--z-popover) - 1); background: none; animation: crossfade var(--d-small) var(--ease); }
@@ -41,6 +46,6 @@ html.thumb-ui .fcm[data-mode="sheet"] { --thumb-bot: max(var(--thumb-occ, 0px), 
 .fcm-grab { display: block; width: 44px; height: 4px; border-radius: 2px; background: var(--border-strong); margin: 8px auto 0; }
 /* a finger on a wide screen (an iPad on its side): no dock to rest on, so the sheet stands at the foot as a card, centred */
 @media not all and (max-width: 1100px) and (orientation: portrait) {
-  .fcm[data-mode="sheet"] { left: 50%; right: auto; width: min(440px, calc(100vw - 16px)); translate: -50% 0; bottom: 8px; border-radius: var(--r-sheet); animation: fcm-in var(--d-small) var(--ease-arrive) both; }
+  .fcm[data-mode="sheet"] { left: 50%; right: auto; width: min(440px, calc(100vw - 16px)); translate: -50% 0; bottom: 8px; border-radius: var(--r-sheet); animation: fcm-in var(--d-small) var(--ease-arrive); }
   .fcm[data-mode="sheet"].leaving { animation: none; opacity: 0; transition: opacity var(--d-flip) var(--ease-in); }
 }
