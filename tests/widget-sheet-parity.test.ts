@@ -68,3 +68,46 @@ test('Esc keeps the one order: a dialog or menu over the gallery goes first, the
   assert.match(layer, /if \(dialogOpen\(\) \|\| sh\.dialog \|\| \(sh\.sheet && !isPanel\(sh\.sheet\)\)\) return;/);
   assert.match(layer, /useEffect\(\(\) => bindOneSheet\(useShell, sheetMode\), \[\]\);/);
 });
+
+test('rec 87: the sheet that put Cards away gives it back when it closes, and only that sheet', () => {
+  let slot: SheetSlot = { sheet: null, panels: { history: false, compare: false, why: false } };
+  const subs = new Set<(s: SheetSlot, p: SheetSlot) => void>();
+  const set = (n: Partial<SheetSlot>) => { const p = slot; slot = { ...slot, ...n }; subs.forEach((f) => f(slot, p)); };
+  const shell = { getState: () => ({ ...slot, closeAll: () => set({ sheet: null, panels: { history: false, compare: false, why: false } }) }), subscribe: (f: (s: SheetSlot, p: SheetSlot) => void) => { subs.add(f); return () => subs.delete(f); } };
+  let sheetMode = true;
+  const off = bindOneSheet(shell, () => sheetMode);
+  try {
+    useWidgets.setState({ open: true, card: useWidgets.getState().card });
+    const card = useWidgets.getState().card;
+    set({ sheet: 'settings' });
+    assert.equal(useWidgets.getState().open, false);
+    set({ sheet: 'layers' });
+    assert.equal(useWidgets.getState().open, false, 'from one menu to another it stays away');
+    set({ sheet: null });
+    assert.equal(useWidgets.getState().open, true, 'Cards rises again');
+    assert.equal(useWidgets.getState().card, card, 'on the same card');
+    // shut by the owner: a menu opening and closing never brings it
+    useWidgets.getState().close();
+    set({ sheet: 'settings' }); set({ sheet: null });
+    assert.equal(useWidgets.getState().open, false, 'a Cards the owner shut stays shut');
+    // Cards opened over the menu (it puts the menu away) clears the mark
+    useWidgets.setState({ open: true });
+    set({ sheet: 'help' });
+    useWidgets.setState({ open: true });
+    useWidgets.getState().close();
+    assert.equal(useWidgets.getState().open, false, 'opened and shut again, it is not brought back');
+    // a wide screen has no sheets: nothing is brought back
+    sheetMode = false;
+    useWidgets.setState({ open: true });
+    set({ sheet: 'settings' }); set({ sheet: null });
+    assert.equal(useWidgets.getState().open, true, 'the gallery never went');
+  } finally { off(); useWidgets.setState({ open: false }); }
+});
+
+test('rec 87: Treat and Tests give Cards back by the same two calls; rec 77: the phone\'s head is one line', () => {
+  const layer = src('src/ui/widgets/WidgetsLayer.tsx');
+  assert.match(layer, /useTreat\.subscribe\(\(s, p\) => \{ if \(s\.open && !p\.open\) putCardsAway\(sheetMode\); else if \(!s\.open && p\.open && !useTests\.getState\(\)\.open\) giveCardsBack\(sheetMode\); \}\)/);
+  const ui = src('src/ui/widgets/WidgetsUi.tsx');
+  assert.ok(!ui.includes('wg-kick'), 'no group line over the phone card\'s name');
+  assert.match(ui, /<div className="wg-head one"><h3 className="wg-name">\{nameOf\(id\)\}<\/h3><span className="wg-count" aria-live="polite">\{count\}<\/span>\{flip\}\{action\}<\/div>/);
+});

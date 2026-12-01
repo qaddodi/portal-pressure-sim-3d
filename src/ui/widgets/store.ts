@@ -151,11 +151,29 @@ const slotUp = (s: SheetSlot): boolean => !!s.sheet || s.panels.history || s.pan
  *  one sheet stands at a time, so opening Cards puts away the menu or sheet that was up, and a menu or sheet that opens puts Cards away, whichever opener did it (its tab, the C key,
  *  Search). Before, only the Cards tab shut a menu, and Settings, Show or Search opened over the Cards sheet. On a wide screen the gallery is a right-column panel and a floating menu
  *  stands over it, as over every panel. */
+let putAway = false;
+/** Another sheet or panel is putting Cards away (rec 87, 1 Dec): shut it and remember that it was that sheet's doing, so the card comes back when the sheet goes. */
+export function putCardsAway(sheetNow: () => boolean): void {
+  const w = useWidgets.getState();
+  if (!w.open) return;
+  w.close();
+  putAway = sheetNow();
+}
+/** The sheet that put Cards away has closed and nothing else stands: Cards rises again on the same card, by the sheets' own rise. Only if that sheet put it away: a Cards shut by the
+ *  owner, or opened since (any opener clears the mark in bindOneSheet), is never brought back. */
+export function giveCardsBack(sheetNow: () => boolean): void {
+  if (!putAway) return;
+  putAway = false;
+  if (sheetNow() && !useWidgets.getState().open) useWidgets.getState().toggle();
+}
 export function bindOneSheet(shell: SlotStore, sheetNow: () => boolean): () => void {
-  const a = useWidgets.subscribe((s, p) => { if (s.open && !p.open && sheetNow() && slotUp(shell.getState())) shell.getState().closeAll(); });
+  const a = useWidgets.subscribe((s, p) => {
+    if (s.open && !p.open) { putAway = false; if (sheetNow() && slotUp(shell.getState())) shell.getState().closeAll(); }
+  });
   const b = shell.subscribe((s, p) => {
     const opened = (!!s.sheet && s.sheet !== p.sheet) || (['history', 'compare', 'why'] as const).some((k) => s.panels[k] && !p.panels[k]);
-    if (opened && sheetNow() && useWidgets.getState().open) useWidgets.getState().close();
+    if (opened && sheetNow() && useWidgets.getState().open) putCardsAway(sheetNow);
+    else if (slotUp(p) && !slotUp(s)) giveCardsBack(sheetNow);
   });
   return () => { a(); b(); };
 }

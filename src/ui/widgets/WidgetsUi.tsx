@@ -122,15 +122,8 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
       inert={waiting || undefined} aria-hidden={waiting || undefined}>
       <CardFault id={id} resetKey={who}>
       {count != null ? (
-        // the phone's card (Q2, approved): its group and "1 of 7" over its name
-        <>
-          <div className="wg-head">
-            <span className="wg-kick">{groupOf(id)}</span>
-            <span className="wg-count" aria-live="polite">{count}</span>
-            {flip}{action}
-          </div>
-          <h3 className="wg-name">{nameOf(id)}</h3>
-        </>
+        // the phone's card, one head line (rec 77, 1 Dec): its name on the left, "1 of 7" and the flip and the action on the right; the group's raised control at the sheet's foot already names the group
+        <div className="wg-head one"><h3 className="wg-name">{nameOf(id)}</h3><span className="wg-count" aria-live="polite">{count}</span>{flip}{action}</div>
       ) : (
         // a Mac's card: one head line, its name and its action (owner, 1 Dec 2:44 PM: "like two lines for title and subtitle wtf"); the gallery's tab already names the group
         <div className="wg-head one"><h3 className="wg-name">{nameOf(id)}</h3>{flip}{action}</div>
