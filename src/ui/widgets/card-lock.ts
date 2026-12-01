@@ -2,7 +2,8 @@
 // The slide cards' lock (cards/box-lock.ts, CardFrame) in the widget card's own frame: the card waits, unseen, until every picture in it has drawn (cards/card-want.ts openCharts, the
 // same test a slide card waits on), then shows at that height, and from then on its height never changes on screen, either way: content that needs less leaves its foot as it is,
 // content that needs more (words are never clipped) is shown on a fresh card at its new size, as a slide's outgrown data card is (CardFrame onOutgrown):
-// the card fades out, takes the new height unseen, and fades in. A new screen size is a new card box, judged afresh. Pure parts here, so node drives them (tests/widget-card-lock.test.ts); WidgetsUi.tsx WidgetCard wires them to the DOM.
+// the card fades out, takes the new height unseen, and fades in.
+// A new screen size is a new card box, judged afresh. Pure parts here, so node drives them (tests/widget-card-lock.test.ts); WidgetsUi.tsx WidgetCard wires them to the DOM.
 
 export interface Lock { key: string; h: number }
 

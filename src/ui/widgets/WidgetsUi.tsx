@@ -69,8 +69,12 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
       if (!next.fresh) { setLockH(next.lock.h); setShown(true); return; }
       // a taller need is a fresh card, never a card growing on screen: out, the new height unseen, in (card-lock.ts)
       swapping = true;
-      const fade = (from: number, to: number) => (typeof el.animate === 'function' ? el.animate([{ opacity: from }, { opacity: to }], { duration: SWAP_MS, easing: 'ease', fill: 'forwards' }).finished.then(() => undefined) : Promise.resolve());
-      void fade(1, 0).then(() => { if (!live) return undefined; el.style.height = `${next.lock.h}px`; setLockH(next.lock.h); return fade(0, 1); }).catch(() => undefined).finally(() => { swapping = false; });
+      const fade = (from: number, to: number): Promise<void> => {
+        if (typeof el.animate !== 'function') return Promise.resolve();
+        return el.animate([{ opacity: from }, { opacity: to }], { duration: SWAP_MS, easing: 'ease', fill: 'forwards' }).finished.then(() => undefined);
+      };
+      void fade(1, 0).then(() => { if (!live) return undefined; el.style.height = `${next.lock.h}px`; setLockH(next.lock.h); return fade(0, 1); })
+        .catch(() => undefined).finally(() => { swapping = false; });
     };
     const t = clock.afterReal(() => { out = true; look(); }, LOCK_WAIT_MS, 'widget-lock');
     look();
@@ -102,7 +106,7 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
         <div className="wg-head one"><h3 className="wg-name">{nameOf(id)}</h3>{flip}{action}</div>
       )}
       {/* the picture in a stacked data card's own boxes (PIC_CLASSES), so the lifted rules that size each picture to what it draws size it here; widgets.css takes away those boxes' own frame */}
-      <div className={`wg-body${fl.turn ? ` turn-${fl.turn}` : ''}`} data-face={fl.face} onAnimationEnd={fl.end}>
+      <div className={`wg-body${fl.turn === 'out' ? ' turn-out' : fl.turn === 'in' ? ' turn-in' : ''}`} data-face={fl.face} onAnimationEnd={fl.end}>
         <SlidePicture id={id} square={square} />
         {fl.face === 'back' ? <CardBack id={id} /> : null}
       </div>
@@ -238,7 +242,7 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
           <GrabBar />
           <div className={`wg-stage${scrolls ? ' scrolls' : ''}`} style={{ maxHeight: p.maxH }}>
             {cards.map(({ id, leaving: out }) => {
-              const cls = out ? `leaving to-${dir > 0 ? 'left' : 'right'}` : `from-${dir > 0 ? 'right' : 'left'}`;
+              const cls = out ? (dir > 0 ? 'leaving to-left' : 'leaving to-right') : dir > 0 ? 'from-right' : 'from-left';
               const now = out ? {} : { count: `${at.at} of ${at.of}`, boxRef: fit.ref };
               return <WidgetCard key={id} id={id as CardId} square={square} cls={cls} {...now} />;
             })}
