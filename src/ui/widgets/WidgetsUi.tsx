@@ -10,7 +10,7 @@ import { Tabs } from '../surface/Tabs.tsx';
 import { I } from '../shell/icons.tsx';
 import { D_SURFACE, LEAVE_SLACK_MS } from '../motion.ts';
 import { usePresence, usePresentList } from '../surface/presence.ts';
-import { GROUPS, cardsOf, groupOf, nameOf, type CardId, type Group } from './catalogue-list.ts';
+import { GROUPS, SLIDE_KIND, cardsOf, groupOf, nameOf, type CardId, type Group } from './catalogue-list.ts';
 import { CardPicture } from './catalogue.tsx';
 import { MAX_PINNED, placeInGroup, useWidgets } from './store.ts';
 import { columnRect, footPlace, galleryRect, pinsHere } from './place.ts';
@@ -31,7 +31,9 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown }: 
         {act ? <button type="button" className={`wg-act${act === 'Pinned' ? ' off' : ''}`} disabled={act === 'Pinned'} onClick={onAct} onPointerDown={(e) => e.stopPropagation()}>{act}</button> : null}
       </div>
       <h3 className="wg-name">{nameOf(id)}</h3>
-      <div className="wg-pic"><CardPicture id={id} square={square} /></div>
+      {/* the picture in a stacked data card's own boxes (.pz.stack > .pz-data.has-tool > .pz-tool[data-kind], ToolCard.tsx), so the lifted rules that size each picture on a slide size it here;
+          widgets.css takes away those boxes' own frame (the card is the widget's) */}
+      <div className="wg-pic pz stack"><div className="pz-data has-tool"><div className="pz-tool" data-kind={SLIDE_KIND[id]}><CardPicture id={id} square={square} /></div></div></div>
     </article>
   );
 }

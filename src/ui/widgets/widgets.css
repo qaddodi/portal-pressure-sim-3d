@@ -20,6 +20,14 @@
 .wg-act.off { color: var(--text-3); font-weight: 500; cursor: default; }
 .wg-name { margin: 2px 0 8px; font: 600 var(--t-name)/1.25 var(--display); color: var(--text); }
 .wg-pic { width: 100%; }
+/* The picture's boxes are a stacked data card's (.pz.stack > .pz-data.has-tool > .pz-tool, WidgetsUi.tsx): their scale (the role tokens, app-04-presenter.css .pz.stack) and every lifted rule
+   keyed on them reach the picture. Their own frame goes: .pz is the talk's full-screen layer and .pz-data a card of its own (placed, padded, glass); here the widget card is the card and
+   holds the one glass (glass is never nested: glass.css). */
+.wg-card .wg-pic.pz { position: relative; inset: auto; z-index: auto; pointer-events: auto; }
+.wg-card .wg-pic.pz > .pz-data {
+  position: relative; inset: auto; width: auto; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; transition: none;
+  background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
 
 /* ── Mac: the left column of pinned cards ── */
 .wg-col {
@@ -27,6 +35,9 @@
   scrollbar-width: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent);
   pointer-events: none; transition: opacity var(--d-surface) var(--ease-move), transform var(--d-surface) var(--ease-move);
 }
+/* The shell's .app takes no presses (chrome-3d.css: `.sh-root > .app { pointer-events: none }`, so the figure under it gets them): each layer of its own opts back in, as the top bar, the dock and
+   the Tests card do. The gallery and the phone's foot card did not, and every press on them went through to the figure (owner, 1 Dec: "Can't interact with them"). */
+.wg-gallery, .wg-foot { pointer-events: auto; }
 .wg-col::-webkit-scrollbar { display: none; }
 .wg-col > * { pointer-events: auto; flex: none; }
 .wg-col[data-away] { opacity: 0; transform: translateX(-12px); }
