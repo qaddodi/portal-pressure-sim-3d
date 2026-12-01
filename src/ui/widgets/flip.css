@@ -18,7 +18,9 @@
 @keyframes wg-turn-fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes wg-turn-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
-.wg-body[data-face="back"] > .wg-pic { visibility: hidden; }
+/* (the face under the back is hidden by opacity, which no part of a picture can undo: a hidden ancestor's visibility is undone by any child that sets visibility: visible, and the TIPS card's
+   Tube vs patient chart and the ascites card's empty-tiles words did, so they stood through the back, 1 Dec) */
+.wg-body[data-face="back"] > .wg-pic { visibility: hidden; opacity: 0; pointer-events: none; }
 .wg-back { position: absolute; inset: 0; display: flex; flex-direction: column; }
 .wg-row { flex: 1 1 0; max-height: 64px; min-height: var(--hit, 36px); display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--hairline); }
 .wg-rn { flex: 1; min-width: 0; font: 500 var(--t-lab)/1.2 var(--ui); color: var(--text-3); }

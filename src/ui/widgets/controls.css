@@ -41,8 +41,8 @@
 .wg-stent { display: flex; flex-direction: column; gap: 8px; }
 .wg-slens { align-self: flex-start; }
 .wg-sroom { position: relative; display: grid; }
-.wg-slayer { grid-area: 1 / 1; min-width: 0; visibility: hidden; opacity: 0; transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
-.wg-stent[data-has] .wg-slayer[data-on] { visibility: visible; opacity: 1; transition: opacity var(--d-small) var(--ease), visibility 0s; }
+.wg-slayer { grid-area: 1 / 1; min-width: 0; opacity: 0; pointer-events: none; transition: opacity var(--d-small) var(--ease); }
+.wg-stent[data-has] .wg-slayer[data-on] { opacity: 1; pointer-events: auto; }
 .wg-slayer.ir-tips { overflow: visible; }
 .wg-sover { position: absolute; inset: 0; display: flex; flex-direction: column; }
 .wg-sover .ir-curves, .wg-sover [data-sub-view] { flex: 1; min-height: 0; }

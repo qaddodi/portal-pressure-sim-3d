@@ -23,7 +23,7 @@ test('the face is the stent view and the T3 row as it reads; the back holds Sten
   const tiles = panel.slice(panel.indexOf('export function StentTiles'), panel.indexOf('/** One editor on screen'));
   assert.doesNotMatch(tiles, /<button|onClick|sr-panel/, 'the card\'s T3 row opens no editor');
   for (const r of ["row('Stent'", "row('View'", "row('Shows'"]) assert.ok(src.includes(r), r);
-  assert.match(css, /\.wg-slayer \{ grid-area: 1 \/ 1;[^}]*visibility: hidden;/, 'views share one room; the one not chosen is hidden, not removed');
+  assert.match(css, /\.wg-slayer \{ grid-area: 1 \/ 1;[^}]*opacity: 0;/, 'views share one room; the one not chosen is hidden, not removed');
   assert.match(css, /\.wg-sover \{ position: absolute; inset: 0;/, 'Tube vs patient is drawn into the room, never sizing it');
   assert.match(css, /\.wg-slayer\.ir-tips \{ overflow: visible; \}/, 'nothing scrolls inside the card');
 });
