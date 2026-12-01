@@ -9,7 +9,7 @@ export const VEIN_CM = 1.3, REF_CM = 8;
 export const GATES = [STENT_SITES.proximal, STENT_SITES.mid, STENT_SITES.distal];
 /** The chart's gutter for its tick numbers (px), and its height (px) on a narrow and a wide card. */
 export const HEAD = 1.2;
-export const GUTTER = 24, CHART_H = 190, CHART_H_WIDE = 196, WIDE = 460;
+export const GUTTER = 24, CHART_H = 190, CHART_H_WIDE = 196, VEL_H = 140, VEL_H_WIDE = 150, WIDE = 460;
 
 /** The figure's rows for a card W px wide: px a cm along, px a mm across, the stent's two ends, the axis, the rows of words and the heights. Written into o. */
 export function figLayout(W, { labels = true, chart = false } = {}, o = {}) {
@@ -25,8 +25,9 @@ export function figLayout(W, { labels = true, chart = false } = {}, o = {}) {
   o.chart = !!chart;
   o.chH = chart ? (W > WIDE ? CHART_H_WIDE : CHART_H) : 0;
   o.cTop = o.heroH + (chart ? 6 : 0);
-  o.titleY = o.cTop + 6; o.plotTop = o.cTop + 22; o.plotBot = o.cTop + o.chH - 4;
-  o.pZero = o.plotBot - 52;   // (the pressure ladder's zero line: its two brackets stand under it)
+  // (the velocity plot is the one it always was: 18 px under the chart's top, 140 px (150 wide) tall; the pressure ladder, owner's P1 1 Dec 2026, has the taller box: its top, zero line and two brackets)
+  o.titleY = o.cTop + 6; o.plotTop = o.cTop + 18; o.plotBot = o.cTop + (W > WIDE ? VEL_H_WIDE : VEL_H) - 4;
+  o.ladTop = o.cTop + 22; o.pZero = o.cTop + o.chH - 4 - 52;
   o.h = o.heroH + (chart ? 6 + o.chH : 0);
   return o;
 }

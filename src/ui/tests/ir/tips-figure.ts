@@ -264,7 +264,7 @@ const OUTLINE = 2.5;
 
 function paintLadder(p: Pic, st: StentState, o: ReturnType<typeof traceFor>, L: Record<string, number>, q: ChartIn, X: (cm: number) => number): void {
   const { ivc } = q, ap = q.ex * q.cm, c = p.c, W = L.W!, G = GUTTER;
-  const { pHi } = axesOf(st), top = L.plotTop!, Z = L.pZero!, B = L.cTop! + L.chH! - 2;
+  const { pHi } = axesOf(st), top = L.ladTop!, Z = L.pZero!, B = L.cTop! + L.chH! - 2;
   const pl = (key: string, state?: Record<string, unknown>) => look(c, PROF, key, state);
   const yP = (v: number) => clamp(Z - ((Z - top) * v) / pHi, top - 2, Z);
   const fade = (col: Rgba | undefined, k = 1): Rgba => mul(col ?? [0, 0, 0, 0], ap * k);
