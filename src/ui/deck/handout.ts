@@ -25,8 +25,11 @@ import { sayOf } from '../../decks/say/index.ts';
 import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
-import { GAP, pageCSS, paperOf, printsInDialog, sheetBox, paginate } from './notes-pages.ts';
+import { GAP, pageCSS, paperOf, printsInDialog, sheetBox, paginate, type Box } from './notes-pages.ts';
 import { AUTHOR } from '../shell/words.ts';
+
+/** The page's side padding on screen, in px, and the room a scaled sheet keeps from the screen's edge besides it (sheetFit). */
+const SIDE = 20, FIT_ROOM = 8;
 
 const esc = (t: unknown) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 export { lineText, blocksOf, minuteAt, splitSources };
@@ -134,7 +137,8 @@ const SHEETS = `
 ${paper('.full.paged')}
 @media screen {
   body.sheets main { max-width: none; }
-  .sheets { zoom: var(--sheet-fit, 1); }
+  /* (on the element that holds --sheet-fit, sheetFit: set on #full, a rule on body read it unset and never scaled, so a phone showed the page cut off at its right edge, 1 Dec) */
+  .sheets .full.paged { zoom: var(--sheet-fit, 1); }
   .full.paged .sheet { margin: 0 auto 24px; box-shadow: 0 0 0 1px var(--rule); }
 }`;
 
@@ -142,7 +146,7 @@ export const CSS = `
 :root { color-scheme: light; --ink: #1b1a18; --ink-2: #45423d; --ink-3: #75716a; --rule: #d8d3c9; --panel: #f6f3ed; --paper: #fff; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; padding: 40px 20px 64px; background: var(--paper);
+body { margin: 0; padding: 40px ${SIDE}px 64px; background: var(--paper);
   color: var(--ink); font: 15px/1.55 Inter, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-feature-settings: 'cv11', 'ss01'; }
 main { max-width: 720px; margin: 0 auto; }
 h1, h2 { font-family: 'Source Serif 4', 'Iowan Old Style', Georgia, serif; font-weight: 600; }
@@ -218,32 +222,51 @@ ${SHEETS}`;
 
 type At = (id: string) => Fp | null;
 
-/** The readings a slide's tiles show, as they print them; the slide's key readings in bold. */
-function tilesHTML(s: Slide, fp: Fp | null): string {
+/** The scale a screen shows a sheet at (`--sheet-fit` on #full, whose zoom reads it): the whole sheet, at 96 px an inch, within the screen's width less the page's side padding
+ *  and a little room; never above 1. Paper ignores it (@media screen). */
+export const sheetFit = (screenW: number, box: Box): number => Math.min(1, (screenW - 2 * SIDE - FIT_ROOM) / ((box.w * 96) / 25.4));
+
+/** The readings a slide's tiles show, as they print them; the slide's key readings in bold. A reading the block's words already print (`{hvpg}` in its line, "5.6 kPa" in its
+ *  case) is not printed again. */
+function tilesHTML(s: Slide, fp: Fp | null, said: ReadonlySet<string> = new Set(), printed = ''): string {
   const keys = s.tiles?.keys ?? [];
   if (!keys.length || !fp) return '';
   const key = new Set(s.tiles?.key ?? []);
-  const rows = keys.filter((k) => TILE[k]).map((k) => {
+  const rows = keys.filter((k) => TILE[k] && !said.has(k)).flatMap((k) => {
     const v = reading(k, undefined, false, fp, () => null);
-    return key.has(k) ? `${esc(TILE[k]!.t)} <b class="n">${esc(v)}</b>` : `${esc(TILE[k]!.t)} <span class="n">${esc(v)}</span>`;
+    if (/\d/.test(v) && printed.includes(esc(v).replace(/\s/g, ' '))) return [];
+    return [key.has(k) ? `${esc(TILE[k]!.t)} <b class="n">${esc(v)}</b>` : `${esc(TILE[k]!.t)} <span class="n">${esc(v)}</span>`];
   });
   return rows.length ? `<p class="rd">${rows.join(' &nbsp;·&nbsp; ')}</p>` : '';
 }
 
-/** "On screen": what the room sees on the slide's cards, in their order (the case card, then each card's line), with the readings of the moment. */
+/** The readings a line prints at its own slide (`{hvpg}`, `{pv:0}`; not `{hvpg@other}`, another slide's). */
+const readingsIn = (line: string | undefined): string[] =>
+  line ? parseLine(line).flatMap((p: Piece) => (p.t === 'value' && !p.at ? [p.key] : [])) : [];
+
+/** "On screen": the rest of what the room sees on the slide's cards, in their order (the case card, then each card's line but the first, which is the block's key line: keyHTML),
+ *  with the readings of the moment that no line already prints. Each line prints once on the page (owner, 1 Dec 2026: "NO repetitions. At all.") */
 function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At): string {
   const rows: string[] = [];
   const c = caseOf(parts[0]!);
   if (c) rows.push(`<p class="case">${esc(c.text)}${parts[0]!.caseQ ? ` ${esc(parts[0]!.caseQ)}` : ''}</p>`);
+  // (a slide cut into cards can carry the same line on each: it prints once)
   parts.forEach((s, i) => {
-    if (s.line) rows.push(`<p>${lineHTML(s.line, fps[i] ?? null, fpAt)}</p>`);
+    if (s.line && i > 0 && !parts.slice(0, i).some((p) => p.line === s.line)) rows.push(`<p>${lineHTML(s.line, fps[i] ?? null, fpAt)}</p>`);
     if (s.eq?.length) rows.push(`<p class="eq">${eqHTML(s.eq)}</p>`);
     if (s.caveat) rows.push(`<p>${lineHTML(s.caveat, fps[i] ?? null, fpAt)}</p>`);
   });
-  const t = tilesHTML(parts.at(-1)!, fps[parts.length - 1] ?? null);
+  // (a reading in an earlier card's words is that card's moment: only the last card's own words stand for the tiles, which are the last card's)
+  const last = parts.at(-1)!, said = new Set([...readingsIn(last.line), ...readingsIn(last.caveat)]);
+  const key = parts[0]!.line ? lineHTML(parts[0]!.line, fps[0] ?? null, fpAt) : '';
+  const t = tilesHTML(last, fps[parts.length - 1] ?? null, said, (key + rows.join('')).replace(/<[^>]+>/g, '').replace(/\s/g, ' '));
   if (t) rows.push(t);
   return rows.length ? `<div class="screen">${rows.join('')}</div>` : '';
 }
+
+/** The block's key line, under its title: the slide's own line, as its card sets it, with its readings. One source for the slide's statement: the speaker's say line, which
+ *  told the same in spoken words, is the Presenter view's and not the learner's (1 Dec 2026: the page printed the say line, the card and the background, three tellings of one fact). */
+const keyHTML = (parts: Slide[], fps: (Fp | null)[], fpAt: At): string => (parts[0]!.line ? lineHTML(parts[0]!.line, fps[0] ?? null, fpAt) : '');
 
 /** The slide's own chart pictures (notes-charts.ts), under the On screen panel: a cut slide's parts carry the first part's card, so each picture prints once. A slide of several
  *  pictures (more than two: the six patients of a ladder) is `many`: its pictures flow on into the next column one by one, each kept whole, rather than holding the block's top together. */
@@ -277,11 +300,11 @@ const forLearner = (t: string): string => t.split(/(?<=[.?!])\s+/).filter((x) =>
  *  is the speaker's: no minute, no Do line, no label telling the speaker what to say. */
 function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: ReadonlyMap<string, readonly string[]>): string {
   const fpsOf = b.parts.map((_, i) => fps[b.at + i] ?? null), kick = b.kicker ?? '';
-  const pics = picturesHTML(b.parts, charts), say = b.say ? forLearner(b.say) : '', bg = b.background.map(forLearner).filter(Boolean);
+  const pics = picturesHTML(b.parts, charts), key = keyHTML(b.parts, fpsOf, fpAt), bg = b.background.map(forLearner).filter(Boolean);
   return `<section class="slide">
 <div class="top">
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
-${say ? `<div class="line-say"><p>${esc(say)}</p></div>` : ''}
+${key ? `<div class="line-say"><p>${key}</p></div>` : ''}
 ${screenHTML(b.parts, fpsOf, fpAt)}
 ${pics.many ? '' : pics.html}
 </div>
@@ -350,7 +373,7 @@ function layOutSheets(w: Window): void {
     paginate(doc, full, { box, head, label: LEARNER.name });
     doc.body.classList.add('sheets');
     // (a page at 96 px an inch with room around it; a phone shows it scaled down to fit, never wider than its screen)
-    const px = (box.w * 96) / 25.4 + 24, fit = () => full.style.setProperty('--sheet-fit', String(Math.min(1, (w.innerWidth - 24) / px)));
+    const fit = () => full.style.setProperty('--sheet-fit', String(sheetFit(w.innerWidth, box)));
     fit();
     w.addEventListener('resize', fit);
   });

@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
-import { handoutHTML, lineText, splitSources, blocksOf, minuteAt, CSS, eqHTML } from '../src/ui/deck/handout.ts';
+import { handoutHTML, lineText, splitSources, blocksOf, minuteAt, CSS, eqHTML, sheetFit } from '../src/ui/deck/handout.ts';
+import { sheetBox } from '../src/ui/deck/notes-pages.ts';
 import type { EqPart } from '../src/decks/schema.ts';
 import { SPLIT_PAGES } from '../src/decks/overlay.ts';
 import { userDeck } from '../src/ui/deck/user-deck.ts';
@@ -87,6 +88,25 @@ test('the print rules: a block\'s top never breaks, the full notes print in two 
   assert.match(CSS, /@page \{ margin: [^}]*\}/);
   assert.doesNotMatch(CSS, /@page \{[^}]*size:/, 'the paper is the reader\'s (Letter or A4)');
   assert.match(CSS, /print-color-adjust: exact/);
+});
+
+test('on screen the whole sheet fits the screen\'s width at every size, scaled on the element that holds the scale (a phone showed the page cut off at its right edge, 1 Dec)', async () => {
+  // (the zoom read --sheet-fit on body while the notes set it on #full, so it stayed unset there and the sheet showed at full size on a 375 px phone)
+  const rules = [...CSS.matchAll(/([^{}]+)\{[^}]*var\(--sheet-fit/g)].map((m) => m[1]!.replace(/\/\*[^]*?\*\//g, '').trim());
+  assert.deepEqual(rules, ['.sheets .full.paged'], 'the one rule that reads the scale styles the notes section, where it is set');
+  const html = handoutHTML((await loadBuiltin(IDS[0]!))!, []);
+  assert.match(html, /<section class="layout full" id="full">/, 'the section the scale is set on is the one the rule styles');
+  const side = Number(/body \{ margin: 0; padding: 40px (\d+)px/.exec(CSS)?.[1]);
+  assert.ok(side > 0, 'the page\'s side padding');
+  for (const box of [sheetBox('letter', false), sheetBox('a4', false), sheetBox('letter', true)]) {
+    const px = (box.w * 96) / 25.4;
+    for (let w = 300; w <= 2000; w += 5) {
+      const f = sheetFit(w, box);
+      assert.ok(f > 0 && f <= 1, `${box.w} mm at ${w} px: scale ${f}`);
+      assert.ok(px * f + 2 * side <= w, `${box.w} mm at ${w} px: ${(px * f + 2 * side).toFixed(1)} px wide`);
+      if (w >= px + 2 * side + 8) assert.equal(f, 1, `${box.w} mm at ${w} px: a screen it fits shows it at its size`);
+    }
+  }
 });
 
 test('every equation of every talk prints each subscript the card sets under its term (the page printed "PPG = P − P" and "SAAG = Albumin − Albumin" on eight slides)', async () => {
