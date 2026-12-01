@@ -109,3 +109,22 @@ test('T1: with no trial near (a healthy patient) the Closest trial card says so 
     assert.ok(Math.max(...fr.shapes.map((s) => (s as { y: number }).y)) < fr.h, `${w}: the words inside the card`);
   }
 });
+
+test('the gallery\'s new live cards (1 Dec): the stiffness and platelets plane, Child–Pugh and MELD with the labs from its back', async () => {
+  const cat = read('src/ui/widgets/catalogue.tsx');
+  assert.match(cat, /case 'plane': return <PlaneCard plane="csph" ring=\{f\} \/>;/);
+  assert.match(cat, /<ScoresCard facts=\{liveScoreFacts\(labs, num\(f\.asc\)\)\} albumin=\{num\(f\.salb\)\} \/>/);
+  const { ascitesLevel, liveScoreFacts, LAB_CHOICES } = await import('../src/ui/widgets/scores-live.ts');
+  const { scoresOf } = await import('../src/ui/charts/scores/model.ts');
+  const { cpBilirubin, cpInr } = await import('../src/engine/hales/portal/risk-scores.js');
+  // (one choice in each Child–Pugh band)
+  assert.deepEqual(LAB_CHOICES.bili.map((v) => cpBilirubin(v)), [1, 2, 3]);
+  assert.deepEqual(LAB_CHOICES.inr.map((v) => cpInr(v)), [1, 2, 3]);
+  assert.deepEqual([0, 149, 150, 1499, 1500, 6000].map(ascitesLevel), ['none', 'none', 'mild', 'mild', 'moderate', 'moderate']);
+  // nothing made up: no labs given, no total
+  assert.equal(scoresOf(liveScoreFacts({}, 3000), 2.3).total, null);
+  const s = scoresOf(liveScoreFacts({ bili: 2.5, inr: 2.0, he: 'none', creatinine: 1.5, na: 132 }, 3000), 2.3);
+  assert.equal(s.total, 2 + 3 + 2 + 3 + 1);
+  assert.equal(s.cls, 'C');
+  assert.ok(s.meld != null);
+});

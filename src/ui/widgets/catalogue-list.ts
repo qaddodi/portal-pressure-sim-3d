@@ -20,6 +20,7 @@ export const REGISTRY = [
   { id: 'stiffness', group: 'Look inside', name: 'Stiffness bar', kind: 'stiffness', pane: null },
   { id: 'spleen', group: 'Look inside', name: 'Spleen stiffness', kind: 'stiffness', pane: null },
   { id: 'abdomen', group: 'Look inside', name: 'Abdomen and ascites', kind: 'abdomen', pane: 'abdomen' },
+  { id: 'plane', group: 'Look inside', name: 'Stiffness and platelets plane', kind: 'plane', pane: null },
   { id: 'lumen', group: 'Look inside', name: 'Vessel cross-section', kind: 'lumen', pane: null },
   // (the Tests card's TIPS view as a card: the stent view and the T3 row on its face, docs/approved/card-controls.md)
   { id: 'stent', group: 'Look inside', name: 'TIPS stent test', kind: 'stent', pane: null },
@@ -30,6 +31,7 @@ export const REGISTRY = [
   { id: 'stopcarv', group: 'Decide', name: 'Can carvedilol be stopped?', kind: 'path', pane: null },
   { id: 'holdcarv', group: 'Decide', name: 'Hold or restart carvedilol', kind: 'path', pane: null },
   { id: 'zones', group: 'Decide', name: 'Baveno VIII at a first visit', kind: 'criteria', pane: null },
+  { id: 'scores', group: 'Decide', name: 'Child–Pugh and MELD', kind: 'scores', pane: null },
   { id: 'trials', group: 'Decide', name: 'Closest trial', kind: 'trial', pane: 'trials' },
   // (the Tests card's IR Watch row and its PPG by IR as a card, owner's pick B1, docs/approved/card-controls.md; a slide's procedure is the deck's step rail, not a data card)
   { id: 'watch', group: 'Decide', name: 'Watch a procedure', kind: 'watch', pane: null },
@@ -63,5 +65,5 @@ export const cardsOf = (g: Group): CardId[] => CARDS.filter((c) => c.group === g
 export const SLIDE_KIND = Object.fromEntries(CARDS.map((c) => [c.id, c.kind])) as Record<CardId, string>;
 
 /** The cards with a back (docs/approved/card-edit.md): a choice of their own to keep, so a flip button in the head turns them over to it. */
-export const HAS_BACK: readonly CardId[] = ['doppler', 'fibroscan', 'endoscopy', 'abdomen', 'lumen', 'stent'];
+export const HAS_BACK: readonly CardId[] = ['doppler', 'fibroscan', 'endoscopy', 'abdomen', 'lumen', 'stent', 'scores'];
 export const hasBack = (id: CardId): boolean => HAS_BACK.includes(id);
