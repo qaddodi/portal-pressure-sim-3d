@@ -54,3 +54,12 @@ test('the switch and the groups glide their chosen half, as Treat\'s tabs do, ea
   assert.match(read('src/ui/widgets/WidgetsUi.tsx'), /const glide = useSegGlide\(\);\s*return <Tabs ref=\{glide\} variant="text" className="wg-tabs"/);
   assert.match(read('src/ui/widgets/widgets.css'), /\.instr-tabs:is\(\.wg-tabs, \.wg-sec\)\.seg-glide::before \{ display: block; \}/);
 });
+
+test('the phone sheet\'s room for its card leaves out every row the sheet stands: the switch\'s row too', async () => {
+  const { FOOT_UNDER } = await import('../src/ui/widgets/place.ts');
+  const css = read('src/ui/widgets/widgets.css');
+  assert.match(css, /\.wg-fh \{ padding: 2px 16px 8px; \}/);
+  assert.match(css, /\.wg-groups \.wg-tabs \{ margin: 2px 6px 10px; \}/);
+  // top 18, the switch's row 2 + 50 + 8, two 4 px gaps, the groups' row 6 + 2 + 50 + 10, the foot 10 (a 44 px tab in a 3 px inset)
+  assert.equal(FOOT_UNDER, 18 + 60 + 8 + 68 + 10);
+});

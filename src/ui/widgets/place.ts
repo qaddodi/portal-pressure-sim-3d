@@ -31,8 +31,12 @@ export function galleryRect(vp: Viewport, device: DeviceClass): Rect {
   return { x: b.right - w, y: b.top, w, h: Math.max(0, b.bottom - b.top) };
 }
 
-/** What the phone's card sheet holds besides its card: its top (the grab bar's 18), the groups' raised control (44) with its gaps, and its foot (widgets.css .wg-foot, Q2). */
-export const FOOT_UNDER = 18 + 4 + 6 + 44 + 10;
+/** A segmented control's height on a touch screen: a 44 px tab (tap-size.css) in the strip's 3 px inset each side (app-07-floating.css .instr-tabs). */
+const SEG_H = 44 + 3 * 2;
+/** What the phone's card sheet holds besides its card (widgets.css .wg-foot, Q2): its top (the grab bar's 18), the Cards / Readings switch's row (.wg-fh: 2 above, the switch, 8 under),
+ *  the sheet's two 4 px gaps, the groups' row (.wg-groups: 6 and the strip's 2 above, the strip, its 10 under) and its foot (10). The switch's row was left out (it came with Readings,
+ *  1 Dec), so the card's room was 60 px more than the sheet had and a tall card took the sheet up under the top bar; the strips were counted 44 px tall, without their inset. */
+export const FOOT_UNDER = 18 + (2 + SEG_H + 8) + 4 + 4 + (6 + 2 + SEG_H + 10) + 10;
 /** The phone's card sheet: over the dock (the sheets' foot), the screen's width less the sheets' side insets, centred. `bottom`: px from the screen's foot to its lower edge. */
 export function footPlace(vp: Viewport, thumb: boolean): { x: number; w: number; bottom: number; maxH: number } {
   // (6 px in from the sides, as every phone sheet stands: shell.css .sh-sheet on a phone, M.phoneInset)

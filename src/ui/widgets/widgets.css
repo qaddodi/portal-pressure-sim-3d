@@ -17,7 +17,7 @@
   min-height: var(--hit, 36px); margin: -8px -6px -8px 0; padding: 0 6px; border: 0; background: none; border-radius: 8px;
   font: 600 var(--t-lab) var(--ui); color: var(--accent); cursor: pointer; transition: color var(--d-flip) var(--ease-move);
 }
-.wg-name { margin: 2px 0 8px; font: 600 var(--t-name)/1.25 var(--ui); color: var(--text); }
+.wg-name { margin: 2px 0 8px; font: 600 var(--t-name)/1.25 var(--ui); color: var(--text); text-wrap: balance; }
 .wg-pic { width: 100%; }
 /* The picture's boxes are a slide's data card's on this screen (layout/slide-scale.ts: .pz.stack on a phone, .pz.pz-card.pz-wide on a Mac > .pz-data.has-tool > .pz-tool, WidgetsUi.tsx): their scale (the role tokens, app-04-presenter.css .pz.stack) and every lifted rule
    keyed on them reach the picture. Their own frame goes: .pz is the talk's full-screen layer and .pz-data a card of its own (placed, padded, glass); here the widget card is the card and
@@ -171,7 +171,7 @@ html .sh-clip-in > .um-scrim.wg-scrim { position: absolute; z-index: calc(var(--
 }
 .wg-groups-in { min-height: 0; overflow: clip; }
 /* the groups' control stands on the same 16 px edge as the switch over it and the card's words (the sheet's 10 px and 6 px here; the strip's own 12 px margin had set it 22 px in) */
-.wg-groups .wg-tabs { margin: 2px 6px 0; }
+.wg-groups .wg-tabs { margin: 2px 6px 10px; }
 /* (under the readings the groups' row eases away, and back with the cards: the sheet's height eases with it, never a snap) */
 .wg-groups[data-off] { grid-template-rows: 0fr; padding-top: 0; opacity: 0; border-top-color: transparent; }
 
@@ -215,7 +215,7 @@ html .sh-clip-in > .um-scrim.wg-scrim { position: absolute; z-index: calc(var(--
 .wg-gh { justify-content: space-between; }
 /* (the words' colour eases as the piece glides under them; before the glide has placed its piece, the chosen half's own fill eases in, never in one frame) */
 :is(.wg-sec, .wg-tabs) .instr-tab { transition: background-color var(--d-small) var(--ease), color var(--d-small) var(--ease), box-shadow var(--d-small) var(--ease); }
-.wg-fh { padding: 2px 16px 4px; }
+.wg-fh { padding: 2px 16px 8px; }   /* (place.ts FOOT_UNDER counts this row) */
 /* the tiles' boxes are a slide data card's (as the card picture's, above), their own frame taken away */
 .wg-tiles.pz { position: relative; inset: auto; z-index: auto; pointer-events: auto; width: 100%; }
 .wg-tiles.pz > .pz-data {
