@@ -45,13 +45,13 @@ test('a say line is short and spoken: at most 3 sentences and 45 words, no brace
   assert.deepEqual(bad, []);
 });
 
-test('the say line prints first in the notes and shows in the Presenter view', async () => {
+test('the say line shows in the Presenter view and not on the learner\'s page, whose key line is the card\'s own (1 Dec 2026, "NO repetitions")', async () => {
   const d = await deck('hvpg');
   const html = handoutHTML(d, []);
   const line = sayOf('hvpg', 'hvpg');
   assert.ok(html.includes('class="line-say"'));
   const esc = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  assert.ok(html.includes(esc), 'the line is on the page');
+  assert.ok(!html.includes(esc), 'the speaker\'s line is not on the learner\'s page');
   const v = viewsOf(d, sayOf);
   assert.equal(v[1 + d.slides.findIndex((s) => s.id === 'hvpg')]!.say, line);
   // (a slide cut into cards carries the line on its first card only)

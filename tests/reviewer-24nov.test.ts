@@ -105,7 +105,8 @@ test('Dual blood supply: the chart is the clot slide\'s own patient, so its end 
   const [withB, noB, chartWith, chartNo] = await runStepsNode([{ preset: 'pvt-acute' }, { preset: 'pvt-acute', params: { habrStrength: 0 } }, { preset: s.tool.patient.preset, params: { thrombus: { PV_TRUNK: 1 } } }, { preset: s.tool.patient.preset, params: { thrombus: { PV_TRUNK: 1 }, habrStrength: 0 } }]);
   assert.equal(Math.round(withB!.liver as number), 79); assert.equal(Math.round(noB!.liver as number), 44);
   assert.ok(Math.abs((chartWith!.liver as number) - (withB!.liver as number)) < 1e-6); assert.ok(Math.abs((chartNo!.liver as number) - (noB!.liver as number)) < 1e-6);
-  assert.match(s.notes, /79% with the buffer and 44% without/);
+  // (the line gives the two shares; since 1 Dec the note does not repeat them, tests/notes-no-repeats.test.ts)
+  assert.match(s.line, /maintains \{liver\} of normal[\s\S]*about 44%/, "the line gives the 79% (its reading) and the 44%");
 });
 test('Choose the treatment: homozygous factor V Leiden means long-term anticoagulation (Baveno VIII 9.10a)', () => {
   assert.match(at(CHOOSE_TREATMENT, 'a4').line, /permanent major risk factor, so it continues long term/);
@@ -150,7 +151,8 @@ test('TIPS follow-up 7 and candidacy: "reduces", not "clears", and the share of 
     const s = at(d, 'price');
     assert.match(s.title, /reduces the ascites/); assert.ok(!/clears/.test(s.title) && !/clears the ascites/.test(s.notes));
     assert.match(s.line, /\{shunt\} of portal blood bypasses the liver/); assert.ok(s.tiles.includes('shunt'));
-    assert.match(s.notes, /shunt fraction, \{shunt\} here/);
+    // (the line gives {shunt}; the note names it without repeating it, 1 Dec: tests/notes-no-repeats.test.ts)
+    assert.match(s.notes, /shunt fraction/);
   }
 });
 test('TIPS follow-up 11: a raised right atrial pressure supports a cardiac contribution, with the atrial reading on the figure', () => {
