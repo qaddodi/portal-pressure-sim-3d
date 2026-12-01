@@ -20,16 +20,17 @@ export function galleryRect(vp: Viewport, device: DeviceClass): Rect {
   return { x: b.right - w, y: b.top, w, h: Math.max(0, b.bottom - b.top) };
 }
 
-/** What stands under the phone's card: the groups' raised control, the count with its arrows, and the gaps between (widgets.css .wg-foot). */
-export const FOOT_UNDER = 8 + 44 + 8 + 44;
+/** What the phone's card sheet holds besides its card: its top (the grab bar's 18), the groups' raised control (44) with its gaps, and its foot (widgets.css .wg-foot, Q2). */
+export const FOOT_UNDER = 18 + 4 + 6 + 44 + 10;
 /** The most a phone's foot card is wide (an upright iPad keeps it a card, not a band). */
 export const FOOT_MAX_W = 440;
-/** The phone's foot card: over the dock (the sheets' foot), the screen's width less the side gaps, centred. `bottom`: px from the screen's foot to its lower edge. */
+/** The phone's card sheet: over the dock (the sheets' foot), the screen's width less the sheets' side insets, centred. `bottom`: px from the screen's foot to its lower edge. */
 export function footPlace(vp: Viewport, thumb: boolean): { x: number; w: number; bottom: number; maxH: number } {
-  const d = layoutClass(thumb), pad = M.sidePad;
+  // (6 px in from the sides, as every phone sheet stands: shell.css .sh-sheet on a phone, M.phoneInset)
+  const d = layoutClass(thumb), pad = M.phoneInset;
   const w = Math.min(FOOT_MAX_W, vp.w - vp.safe.left - vp.safe.right - pad * 2);
   const bottom = vp.safe.bottom + sheetFoot(d);
-  // (the card's most: from over the groups and the count (FOOT_UNDER) to one gap under the top bar)
+  // (the card's most: the sheet less its grab bar and groups (FOOT_UNDER) to one gap under the top bar)
   const top = vp.safe.top + topBarH(vp, d) + M.sheetGap;
   return { x: Math.round((vp.w - w) / 2), w, bottom, maxH: Math.max(0, vp.h - top - bottom - FOOT_UNDER) };
 }

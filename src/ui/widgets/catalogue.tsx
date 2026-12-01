@@ -50,7 +50,7 @@ export function CardPicture({ id, square }: { id: CardId; square: number }): Rea
   if (isStill(id)) return still(id, square);
   if (!f || !chart) return null;
   switch (id) {
-    case 'profile': return <ProfileCard fp={chart} healthy={healthy} />;
+    case 'profile': return <ProfileCard fp={chart} healthy={healthy} height={0} />;
     case 'ladder': return <LadderStrip fp={chart} healthy={healthy} id="widget" />;
     case 'flows': return <FlowsCard of="portal" input={flowsInputOf(chart)} healthy={flowsInputOf(healthy)} />;
     case 'lobule': return <LobuleCard p={{ pv: num(f.pv), sin: num(f.sin), cv: num(f.cv) }} />;

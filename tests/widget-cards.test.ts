@@ -1,4 +1,4 @@
-// The widget cards (docs/approved/widget-cards.md, owner's picks M3 and P1, 1 Dec 2026): the pure rules (two pinned at most, a full column swaps, the phone's swipe carries on
+// The widget cards (docs/approved/widget-cards.md, owner's picks M3 and P1, then Q2 on the phone, 1 Dec 2026): the pure rules (two pinned at most, a full column swaps, the phone's swipe carries on
 // from group to group and wraps), where the boxes stand on every screen, that nothing in the widgets publishes room to the figure (pinning never pans or zooms it), and a
 // real server render of the Mac gallery and column and the phone's foot card with a live patient, every card, without throwing.
 import test from 'node:test';
@@ -7,7 +7,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import React, { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { createServer, type Plugin } from 'vite';
-import { CARD_IDS, GROUPS, SLIDE_KIND, cardsOf, groupOf } from '../src/ui/widgets/catalogue-list.ts';
+import { CARD_IDS, GROUPS, SLIDE_KIND, cardsOf, groupOf, type CardId } from '../src/ui/widgets/catalogue-list.ts';
 import { MAX_PINNED, pinInto, placeInGroup, stepCard } from '../src/ui/widgets/store.ts';
 import { columnRect, footPlace, galleryRect, pinsHere, FOOT_MAX_W } from '../src/ui/widgets/place.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
@@ -82,6 +82,31 @@ test('the shell\'s layer takes no presses, so each widget layer opts back in: th
   assert.match(readFileSync(`${ROOT}src/ui/shell/Shell.tsx`, 'utf8'), /const sheetUp = useShell\([^\n]*\) \|\| cardsUp;/);
 });
 
+test('the phone\'s card is the sheet (Q2): one glass round card and groups, a swipe from anywhere on it (its picture too) steps, down closes', () => {
+  const glass = readFileSync(`${ROOT}src/ui/glass.css`, 'utf8');
+  assert.ok(glass.includes('.wg-foot,') && !glass.includes('.wg-foot .wg-card'), 'the sheet itself wears the glass, not the card inside it');
+  const ui = readFileSync(`${ROOT}src/ui/widgets/WidgetsUi.tsx`, 'utf8');
+  const foot = ui.slice(ui.indexOf('function FootWidgets'));
+  const skip = /closest\('([^']+)'\) \? null/.exec(foot)?.[1] ?? '';
+  assert.ok(skip && !/canvas|\.cv/.test(skip), `a swipe that starts on the chart steps the card (skipped only on: ${skip})`);
+  assert.match(foot, /<GrabBar \/>/);
+  assert.match(foot, /dy > 60[^\n]*close\(\)/, 'a swipe down closes it');
+  const css = readFileSync(`${ROOT}src/ui/widgets/widgets.css`, 'utf8');
+  assert.match(css, /\.wg-foot \{[^}]*touch-action: none/, 'the browser leaves the swipe to the card');
+  assert.match(css, /\.wg-foot > \.sh-grabbar \{ display: block; \}/);
+  for (const s of SIZES) {
+    const vp = { w: s.w, h: s.h, safe };
+    if (pinsHere(deviceClass(s.w, s.h))) continue;
+    const f = footPlace(vp, true);
+    assert.ok(s.w > 600 || f.x === 6, `${s.name}: 6 px in from the sides, as every phone sheet (${f.x})`);
+  }
+});
+
+test('the profile card in a widget is as tall as its chart: height 0 is the chart\'s own height, and its waiting box stands at it', () => {
+  assert.match(readFileSync(`${ROOT}src/ui/widgets/catalogue.tsx`, 'utf8'), /<ProfileCard [^>]*height=\{0\}/);
+  assert.match(readFileSync(`${ROOT}src/ui/charts/profile/ProfileCard.tsx`, 'utf8'), /own === 0 \? heightFor\(c\.w, f, spans\)/);
+});
+
 test('every card\'s picture stands in a stacked data card\'s boxes with the kind a slide gives it, so the slide rules size it', () => {
   const ui = readFileSync(`${ROOT}src/ui/widgets/WidgetsUi.tsx`, 'utf8');
   assert.match(ui, /<div className="wg-pic pz stack"><div className="pz-data has-tool"><div className="pz-tool" data-kind=\{SLIDE_KIND\[id\]\}>/);
@@ -128,7 +153,12 @@ test('the Mac gallery and column and the phone\'s foot card render every card fo
           const pic = /^(overtime|readouts|doppler|fibroscan|endoscopy|trials)$/.test(card) ? 'drawn' : new RegExp(`data-card="${card}"[\\s\\S]*?class="wg-pic">([\\s\\S]{0,40})`).exec(html)?.[1] ?? '';
           assert.ok(!pic.startsWith('</div>'), `${s.name} ${card}: the card has its picture`);
           if (mac) assert.ok(html.includes('Add a card') && html.includes('Remove'), `${s.name}: the gallery and Remove`);
-          else assert.ok(/\d+ of \d+/.test(html) && html.includes('Previous card'), `${s.name}: the count and arrows`);
+          else {
+            // the card is the sheet (Q2): the grab bar on its edge, "n of N" in the card's head, the groups at its foot, no arrows
+            const at = placeInGroup(card as CardId);
+            assert.ok(html.includes('sh-grabbar') && html.includes(`class="wg-count" aria-live="polite">${at.at} of ${at.of}<`), `${s.name}: the grab bar and the count in the head`);
+            assert.ok(!html.includes('Previous card') && !html.includes('wg-pager'), `${s.name}: no arrows, it swipes`);
+          }
         } catch (e) { if (threw.length < 12) threw.push(`${s.name} ${card}: ${String(e).slice(0, 240)}`); }
       }
     }

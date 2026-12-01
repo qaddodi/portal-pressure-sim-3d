@@ -13,7 +13,14 @@ Traits, Mac (M3, built on W2 "Edit the column"):
 - Pinning, removing and the gallery never pan or zoom the figure: neither the column nor the gallery takes the figure's room (src/ui/widgets/place.ts, `tests/widget-cards.test.ts`).
 - The column scrolls as one when the two cards are taller than the room, its foot fading out; a card never scrolls inside.
 
-Traits, iPhone and upright iPad (P1): browse only, no pinning.
+Traits, iPhone and upright iPad: **Q2 "The card is the sheet"** (picked 1 Dec 1:48 PM on the decision card; mock `/mnt/project-files/mocks/2026-12-01-widget-cards/round-3/Q2*.png`, README beside it). It supersedes P1's foot layout below (P1 built in 2e6c0edc and fad0e3a1).
+- His words that led to it (1:42 PM): "The card menu is not opening. Like other menus on phone at least. Also it's wasting space. The cards should look more cards-y?"; "Also need to be able to swipe between cards".
+- The card itself rises from the dock as every phone sheet does: one glass, 6 px in from the sides, the sheet's radius, shadow and hairline, the grab bar on its top edge.
+- Its head: the group on the left, "1 of 7" on the right. Then the card's name and picture, sized to what it draws (no empty room under the chart). The four groups sit in the raised control at its foot, inside the same glass. No arrows.
+- Swipe sideways from anywhere on the card, its chart included, for the card before or after (carrying on into the next group, the tab follows); the arrow keys do the same. Swipe down, Cards again, Esc or a press on the figure closes it.
+- Rejected in round 3: Q1 (a sheet holding a card), Q3. 
+
+Superseded (P1, browse only, no pinning):
 - The Cards tab opens one card at the foot, over the dock, not a full-screen sheet. Under it the four groups in the raised control and "3 of 9" with arrows; the tabs and count stay put, each card stands on them at its own size; the figure above does not move.
 - Swipe sideways (or the arrows) to go card to card; it carries on into the next group and the tab follows. Tap a group to jump. A second tap on Cards, Esc or Done closes it.
 
