@@ -47,9 +47,10 @@ function SlidePicture({ id, square }: { id: CardId; square: number }) {
 function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, count, boxRef }: CardProps) {
   // (the slide cards' padding, corner and type on this screen, layout/slide-scale.ts: a Mac card's frame is a slide card's, widgets.css)
   const w = useUi((s) => s.vp.w), h = useUi((s) => s.vp.h);
-  const fl = useFlip(id);
   // the card's size is decided once and stands (card-lock.ts): unseen until its pictures have drawn, then that size for this card on this screen, either way
   const own = useRef<HTMLElement | null>(null), lock = useRef<Lock | null>(null);
+  // (the whole card turns, as D1 shows: its head, name and picture together)
+  const fl = useFlip(id, () => own.current);
   // (a card being dragged is the gallery card already drawn, under the pointer at once)
   const [shown, setShown] = useState(cls.includes('dragging')), [lockH, setLockH] = useState(0);
   const key = `${id}|${w}x${h}`;
@@ -108,7 +109,7 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
         <div className="wg-head one"><h3 className="wg-name">{nameOf(id)}</h3>{flip}{action}</div>
       )}
       {/* the picture in a stacked data card's own boxes (PIC_CLASSES), so the lifted rules that size each picture to what it draws size it here; widgets.css takes away those boxes' own frame */}
-      <div className={`wg-body${fl.turn === 'out' ? ' turn-out' : fl.turn === 'in' ? ' turn-in' : ''}`} data-face={fl.face} onAnimationEnd={fl.end}>
+      <div className="wg-body" data-face={fl.face}>
         <SlidePicture id={id} square={square} />
         {fl.face === 'back' ? <CardBack id={id} /> : null}
       </div>

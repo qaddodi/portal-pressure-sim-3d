@@ -1,0 +1,6 @@
+/* A slide data card's flip button and back (docs/approved/card-edit.md): the tool box is the card's box; nothing here sizes it. */
+.pz-tool[data-flip] { position: relative; }
+.pz-tool[data-flip][data-face="back"] > :not(.wg-back):not(.wg-flip) { visibility: hidden; opacity: 0; pointer-events: none; }
+.pz-tool[data-flip] > .wg-flip { position: absolute; top: 0; right: 0; z-index: 4; margin: 0; }
+.pz-tool[data-flip] > .wg-back { z-index: 3; }
+.pz-tool[data-flip] .wg-row { min-height: 0; }

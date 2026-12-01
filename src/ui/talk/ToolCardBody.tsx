@@ -25,6 +25,7 @@ import { MenuCard } from '../charts/menu/MenuCard.tsx';
 import { CurveCard, warmCurve } from '../charts/curve/CurveCard.tsx';
 import { FluidCard } from '../charts/fluid/FluidCard.tsx';
 import { StentCard } from '../charts/stent/StentCard.tsx';
+import { SlideFlip, useSlideTunes, useSlideTuneSet } from './SlideFlip.tsx';
 import { LumenCard } from '../charts/lumen/LumenCard.tsx';
 import { ghostThrombus } from '../charts/lumen/model.ts';
 import { FlowsCard } from '../charts/flows/FlowsCard.tsx';
@@ -121,7 +122,12 @@ function useEnv(deck: Deck, i: number) {
   return { copied, cs, st, fp: (st?.fp ?? null) as Fp | null, params: st?.params, healthy, results, fpOf };
 }
 
+/** A slide's data card: its chart, and for the cards with a choice of their own (Doppler, vessel cross-section, FibroScan, the scope) a flip button that turns it over to its back (SlideFlip.tsx). */
 export function ToolCard({ deck, slide }: { deck: Deck; slide: Slide }): ReactNode {
+  return <SlideFlip deck={deck} slide={slide}><ToolBody deck={deck} slide={slide} /></SlideFlip>;
+}
+
+function ToolBody({ deck, slide }: { deck: Deck; slide: Slide }): ReactNode {
   const i = deck.slides.findIndex((s) => s.id === slide.id);
   if (i < 0 || !copiedOf(deck.id)) return null;
   return <Mounted deck={deck} slide={slide} i={i} />;
@@ -139,6 +145,8 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
   useEngine((s) => (FRAMED.has(kind) ? s.frames : 0));
   // (on paper, the slide's own state alone: never the live model's frame, which is whatever the screen shows when Print is pressed)
   const onPaper = !!useContext(ChartEnv)?.print, frame = onPaper ? null : latest.frame;
+  // (what a back on this slide's card has set: the vessel the cross-section shows)
+  const tuned = useSlideTunes();
   // The slide's state as a chart takes it: ONE object while the state is the same. The body re-renders on every engine frame (the live model's charts follow its frames), and a state object made
   // fresh each time made the curve work out its goal again and the chart redraw on every one of them: the card flickered and the main thread never rested (Mohammad, 20 Nov: slide 10/11).
   const slideState = useMemo(() => (fp ? { fp: fp as never, params, base: st?.base, snap: st?.snap, pending: !!(st as { baked?: boolean } | undefined)?.baked } : null), [fp, params, st?.base, st?.snap, st]);  // eslint-disable-line react-hooks/exhaustive-deps
@@ -169,7 +177,7 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
     case 'menu': return <MenuCard rows={Array.isArray(tool.rows) ? (tool.rows as string[]) : null} slide={slideState} id={`${deck.id}/${slide.id}`} />;
     case 'fluid': return <FluidCard fp={fp as never} frame={frame as never} params={(params ?? patient.params) as never} window={!!tool.window} forces={!!tool.forces} caveat={!!tool.caveat} compare={(cs.compare as never) ?? null} />;
     case 'stent': return <StentCard vessel={tool.vessel as never} show={tool.show as never} lens={tool.lens as never} color={tool.color as never} colorSwitch={tool.colorSwitch !== false} pick={tool.pick as never} panels={tool.panels as never} to={tool.to as never} max={tool.max as number | undefined} gate={tool.gate as never} fp={fp as never} frame={frame as never} params={params ?? patient.params} />;
-    case 'lumen': return <LumenCard params={(params ?? patient.params ?? null) as never} vessel={(tool.vessel as string | undefined) ?? 'PV_TRUNK'} site={(tool.site as string | undefined) ?? null} name={(tool.name as string | undefined) ?? null} ghost={typeof tool.was === 'string' ? ghostThrombus(results?.[copied.slides.findIndex((x) => x.id === tool.was)]?.params, (tool.vessel as string | undefined) ?? 'PV_TRUNK') : null} />;
+    case 'lumen': return <LumenCard params={(params ?? patient.params ?? null) as never} vessel={tuned.lumen?.vessel ?? (tool.vessel as string | undefined) ?? 'PV_TRUNK'} site={(tool.site as string | undefined) ?? null} name={(tool.name as string | undefined) ?? null} ghost={typeof tool.was === 'string' ? ghostThrombus(results?.[copied.slides.findIndex((x) => x.id === tool.was)]?.params, tuned.lumen?.vessel ?? (tool.vessel as string | undefined) ?? 'PV_TRUNK') : null} />;
     // (the slide's own fingerprint, as 2D's tool-flows reads it (fp.at.Q): never the live frame, whose flows pulse with every beat and made the bar jump between 57 % and 81 %)
     case 'flows': return <FlowsCard of={tool.of === 'inflow' ? 'inflow' : 'portal'} input={flowsInputOf(fp as never)} healthy={flowsInputOf(healthy as never)} />;
     case 'plane': return <PlaneCard plane={tool.plane as never} ring={fp as never} stops={trailStops(tool.trail as never, fpOf as never) ?? undefined} />;
@@ -226,6 +234,8 @@ function refOf(cs: CopiedSlide, i: number, slides: CopiedSlide[], fpOf: (id: str
 
 function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: InstrumentKind; tool: Rec; slideKey: string; fp: Fp | null; cs: CopiedSlide; whatIf?: WhatIf; own?: { base?: unknown; params?: unknown } }) {
   const w = useUi((s) => s.vp.w), vh = useUi((s) => s.vp.h), paper = !!useContext(ChartEnv)?.print;
+  // (what a back on this slide's card has set: Doppler's display, window and flow, FibroScan's organ, the scope's view)
+  const tuned = useSlideTunes(), setTuned = useSlideTuneSet();
   const patched = useToolPatch((s) => s.patch), patchKey = useToolPatch((s) => s.key);
   const opts = useMemo(() => withPatch(tool, slideKey, { key: patchKey, patch: patched }), [tool, slideKey, patchKey, patched]);
   const plan = useMemo(() => planOf(kind, tool), [kind, tool]);
@@ -272,7 +282,7 @@ function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: Instr
   return (
     <div className="dock-pane-host" data-instrument={kind} ref={host}>
       <LazyBoundary height={p.plot}>
-        {kind === 'doppler' ? <DopplerPane {...p} options={opts} bank={bank} slide /> : kind === 'fibroscan' ? <FibroPane {...p} slide bar={tool.bar !== false} platelets={((cs.tiles as string[] | undefined) ?? []).includes('plt')} /> : kind === 'scope' || kind === 'wall' ? <EndoPane {...p} options={opts} /> : kind === 'abdomen' ? <AbdomenPane square={p.square} /> : null}
+        {kind === 'doppler' ? <DopplerPane {...p} options={opts} bank={bank} slide tune={tuned.doppler} onTune={setTuned ? (t) => setTuned('doppler', t) : undefined} /> : kind === 'fibroscan' ? <FibroPane {...p} slide organ={tuned.fibroscan?.organ} bar={tool.bar !== false} platelets={((cs.tiles as string[] | undefined) ?? []).includes('plt')} /> : kind === 'scope' || kind === 'wall' ? <EndoPane {...p} options={opts} view={tuned.endoscopy?.view} /> : kind === 'abdomen' ? <AbdomenPane square={p.square} /> : null}
       </LazyBoundary>
     </div>
   );
