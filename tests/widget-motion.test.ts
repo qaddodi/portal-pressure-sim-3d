@@ -53,3 +53,10 @@ test('the gallery moves as the right column\'s panels do: in from --panel-in ove
   assert.match(CSS, /translateX\(var\(--panel-in, 12px\)\)/);
   assert.match(UI, /usePresence\(open, leaveMs\('panel', 'float'\)\)/);
 });
+
+test('the full-width timeline chart never stands over the pinned cards: they ease away for it, as in a talk, and the gallery shuts (review H)', () => {
+  const layer = readFileSync(new URL('../src/ui/widgets/WidgetsLayer.tsx', import.meta.url), 'utf8');
+  assert.match(layer, /chart = useShell\(\(s\) => s\.sheet === 'timeline'\), away = talk \|\| chart;/);
+  assert.match(layer, /useEffect\(\(\) => \{ if \(away\) useWidgets\.getState\(\)\.close\(\); \}, \[away\]\);/);
+  assert.match(layer, /<WidgetsUi thumb=\{thumb\} away=\{away\} \/>/);
+});

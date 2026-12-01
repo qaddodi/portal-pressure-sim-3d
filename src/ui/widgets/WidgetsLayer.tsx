@@ -8,6 +8,7 @@ import { useWidgets } from './store.ts';
 import { useTests } from '../tests/store.ts';
 import { useTreat } from '../treat/store.ts';
 import { usePanelRoom } from '../surface/room.ts';
+import { useShell } from '../shell/store.ts';
 
 /** The gallery and the foot card share their place with the panels (Tests, Treat, History, Compare, Why): opening the cards shuts Tests and Treat, and a panel that opens shuts the cards,
  *  so two never stand over each other. Neither ever moves the figure for the cards' sake (they take no room). */
@@ -31,7 +32,8 @@ const WidgetsUi = lazyRetry(() => load().then((m) => ({ default: m.WidgetsUi }))
 export const warmWidgets = (): void => { void load().catch(() => undefined); };
 
 export function WidgetsLayer({ thumb }: { thumb: boolean }): ReactNode {
-  const away = useTalkOn();
+  // (a talk, or the full-width timeline chart, which stands over the band the pinned cards hold: the cards ease out and come back after it, as in a talk; card review H, 1 Dec)
+  const talk = useTalkOn(), chart = useShell((s) => s.sheet === 'timeline'), away = talk || chart;
   const want = useWidgets((s) => s.open || s.pinned.length > 0);
   // Esc shuts the gallery or the foot card first
   useEffect(() => {
