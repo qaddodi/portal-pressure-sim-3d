@@ -28,8 +28,9 @@ Code: `src/ui/deck/notes-model.ts` (one notes model: blocks, Do lines, sections,
   slide's question with its answer under **Questions you may get** ("After the talk", each with its slide number), before the quick check.
 - Do line: read from the slide itself, never written by hand: a case or question card first, the procedure's steps (one Next a step), the HVPG card's own steps, extra views of
   the figure, a time-lapse that plays by itself, the buttons by name (separated by " / "), the slider, the hold button.
-- One notes model for the paper and the Presenter view: the Presenter view shows the same say line, Do line, background, sources and question, with the same labels ("Ask the
-  room", never "Discussion question"; "Questions you may get" for an unpicked one). A slide cut into cards shows its slide's notes on each card.
+- One notes model for the paper and the Presenter view: the Presenter view reads the same say line and question from it (since 1 Dec 2026 it shows only those, Prompter C1:
+  docs/approved/presenter-view.md; the Do line, background and sources stay on paper). Labels: "Ask the room", never "Discussion question"; "Questions you may get" for an
+  unpicked one. A slide cut into cards shows its slide's notes on each card.
 - A talk with no picks (your own script) keeps its question under each slide, as before.
 
 ## Differences from the mock (told in the push report)

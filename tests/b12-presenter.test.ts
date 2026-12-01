@@ -247,3 +247,20 @@ test('the Presenter view works (1 Dec 2026, "presenter view is just broken"): it
   assert.match(link, /if \(c\.c === 'next'\) \{ if \(atEnd\(ui\)\) void import\('..\/cards\/finish.ts'\)\.then\(\(m\) => m\.finishTalk\(\)\); else ui\.move\('next'\); \}/, 'Next on the last slide finishes the talk, as the pill\'s does');
   assert.match(rd('src/ui/deck/from2d/presenter-view.js'), /window\.open\([^;]*, CHANNEL, 'popup=yes/, 'one window name for every talk');
 });
+
+test('the Presenter view is Prompter C1 (owner, 1 Dec 2026; docs/approved/presenter-view.md): the line to say, the asked question, the next title, the clock and the pace, no buttons', async () => {
+  const win = readFileSync(join(import.meta.dirname, '..', 'src/ui/deck/presenter-window.ts'), 'utf8');
+  assert.doesNotMatch(win, /el\('button'/, 'no Back and Next buttons: the clicker and the keys move the talk');
+  assert.doesNotMatch(win, /cur\.(notes|do|sources|line|kicker)\b/, 'the background, Do line, sources, slide line and kicker stay on paper');
+  assert.match(win, /=== 'Ask the room'\) \{/, 'a question shows only when it is asked aloud');
+  assert.match(win, /LOOKS\[look\]\.scheme === 'dark' \? look : 'dark'/, 'a dark page');
+  const { paceOf } = await import('../src/ui/deck/presenter-window.ts');
+  // (15 slides of 1 min in a 15-min talk: 17 stops with the outline and the quick check)
+  assert.equal(paceOf(6.5 * 60000, 7, 17, 15), 'On time', 'slide 7 is planned for minute 6 to 7');
+  assert.equal(paceOf(8.2 * 60000, 7, 17, 15), '1 min behind');
+  assert.equal(paceOf(9.1 * 60000, 7, 17, 15), '2 min behind');
+  assert.equal(paceOf(4.5 * 60000, 7, 17, 15), '1 min ahead');
+  assert.equal(paceOf(0, 0, 17, 15), 'On time', 'the outline');
+  assert.equal(paceOf(60000, 3, 17, 0), null, 'a talk with no length shows no pace');
+  assert.match(readFileSync(join(import.meta.dirname, '..', 'src/ui/deck/from2d/presenter-view.js'), 'utf8'), /minutes: Number\(deck\.minutes\) \|\| 0/, 'the talk sends its length');
+});

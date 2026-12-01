@@ -71,7 +71,7 @@ export function createPresenterLink({ onCmd, onBlocked, sid = newSession(), beat
       const now = Date.now();
       if (deck.id !== deckId) { deckId = deck.id; talk0 = now; at = -1; }
       if (i !== at) { at = i; slide0 = now; }
-      last = { t: 'state', deck: { id: deck.id, title: plain(deck.title), n: slides.length }, i, beat, beats, cur: slideView(slides[i], sayFor(i)), next: slideView(slides[i + 1], sayFor(i + 1)), talk0, slide0 };
+      last = { t: 'state', deck: { id: deck.id, title: plain(deck.title), n: slides.length, minutes: Number(deck.minutes) || 0 }, i, beat, beats, cur: slideView(slides[i], sayFor(i)), next: slideView(slides[i + 1], sayFor(i + 1)), talk0, slide0 };
       post(last);
     },
     end() { last = null; deckId = null; at = -1; post({ t: 'end' }); },
