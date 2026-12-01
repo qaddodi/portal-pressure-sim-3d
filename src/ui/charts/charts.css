@@ -81,3 +81,5 @@
 .pz-tn-foot { display: grid; margin: .6em 0 0; }
 .pz-tn-foot > span { grid-area: 1 / 1; transition: opacity var(--d-flip) var(--ease); }
 .pz-tn-foot > span[data-on="0"] { opacity: 0; pointer-events: none; }
+.pz-tn-resp { margin: .4em 0 0; min-height: 2.9em; transition: opacity var(--d-flip) var(--ease); }
+.pz-tn-resp[data-on="0"] { opacity: 0; }

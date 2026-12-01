@@ -28,6 +28,8 @@ export const PLT_RULE_OUT = 150;
 /** The HVPG fall that marks a response, by use: primary prophylaxis (and the acute IV propranolol test) ≥10%, secondary prophylaxis after a bleed ≥20%. */
 export const RESPONSE_CUT = { primary: 10, acute: 10, secondary: 20 } as const;
 export type ResponseRule = keyof typeof RESPONSE_CUT;
+/** An HVPG at or under this (mmHg) is a response after a bleed whatever the fall (Baveno VIII); the Then and now card's response line reads it too. */
+export const RESPONSE_HVPG_AT = 12;
 
 const STENT_WHY = 'a stent\'s readings change with the stent: neither better nor worse (table-marks.js NEUTRAL_CHANGE)';
 /**
@@ -68,7 +70,7 @@ export function rateOf(k: string, f: Fp | null | undefined): Rating {
   }
   if (k === 'hvpgFall') {
     const cut = typeof f?.respCut === 'number' ? f.respCut : RESPONSE_CUT.primary;
-    return v == null ? NONE : v >= cut ? ['ok', `≥${cut}%`] : f?.respAt != null && f.respAt <= 12 ? ['ok', '≤12 mmHg'] : ['hi', `<${cut}%`];
+    return v == null ? NONE : v >= cut ? ['ok', `≥${cut}%`] : f?.respAt != null && f.respAt <= RESPONSE_HVPG_AT ? ['ok', '≤12 mmHg'] : ['hi', `<${cut}%`];
   }
   const r = rateOf2d(k, f) as Rating;
   // (a scar-free liver's HVPG at 10 or more is portal hypertension, not CSPH: the word, and its red, stay off)
