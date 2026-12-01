@@ -20,10 +20,16 @@ interface ReadingsStore {
   setSection(s: Section): void;
   /** pin or take off; `max`: the most this screen holds (readings-list.ts maxReadings) */
   toggleReading(k: ReadingKey, max: number): void;
+  /** the reading flying from the gallery to its place in the column (rec 82): its tile there stands unseen until the still lands on it */
+  landing: ReadingKey | null;
+  /** the reading that came into the column under a still: it does not rise in again */
+  landed: ReadingKey | null;
 }
 export const useReadings = create<ReadingsStore>((set, get) => ({
   section: 'cards',
   readings: load(),
+  landing: null,
+  landed: null,
   setSection: (section) => set({ section }),
   toggleReading: (k, max) => { const readings = toggleReading(get().readings, k, max); save(readings); set({ readings }); },
 }));

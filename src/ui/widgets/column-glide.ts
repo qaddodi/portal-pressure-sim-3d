@@ -16,7 +16,7 @@ const keyOf = (c: HTMLElement): string | null => c.dataset.card ?? c.dataset.gli
 
 /** Watches column `el`: `look()` reads its children's tops (offsetTop, which a transform never changes) and eases every one that moved from where it stood. Call it from a layout effect and from
  *  a resize observer's delivery (both run before the paint, so the jump is never drawn). An animation already running is added to, never cut: the card carries on from where it is drawn. */
-const reducedNow = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const reducedNow = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function columnGlide(el: HTMLElement, reduced: () => boolean = reducedNow): { look(): void } {
   let tops = new Map<string, number>();
   return {
@@ -37,4 +37,53 @@ export function columnGlide(el: HTMLElement, reduced: () => boolean = reducedNow
       tops = now;
     },
   };
+}
+
+// ── Pin flies to its place (Opus card review, rec 82, 1 Dec 2026). A drop glides into the slot the column opens (card rec 7); Pin takes the same path, so the card is never found
+// across the screen from where it was pressed: a still of the gallery card (WidgetsUi.tsx stillOf) lifts off it, glides to the slot and lands. A reading pinned from the gallery flies
+// to its tile's place in the column the same way (ReadingsUi.tsx). The still is moved by `transform` alone; nothing reads layout while it moves.
+
+/** A box on screen, px (a DOMRect's left, top, width, height). */
+export interface FlyBox { left: number; top: number; width: number; height: number }
+/** The still's path from the box it was lifted off to the box it lands in: a translate there, scaled by the two widths (a pinned card is its gallery card's width, so 1; a reading tile
+ *  may differ by a pixel or two). The still's transform-origin is its top left. Pure. */
+export function flyFrames(from: FlyBox, to: FlyBox): Keyframe[] {
+  const s = from.width > 0 && to.width > 0 ? Math.round((to.width / from.width) * 1000) / 1000 : 1;
+  return [
+    { transform: `translate(${Math.round(from.left)}px, ${Math.round(from.top)}px) scale(1)` },
+    { transform: `translate(${Math.round(to.left)}px, ${Math.round(to.top)}px) scale(${s})` },
+  ];
+}
+/** Where Pin lands a card in the column: under the last card that stands in it (the cards waiting off the column, rec 43, stay under it, so the card pinned is the one you see), or,
+ *  with no room, onto the lowest standing card (a swap, as the gallery's note says: "Pin swaps the lowest card"). `stand`: how many pinned cards stand in the column. Pure. */
+export function pinAim(pinnedCount: number, stand: number, fits: boolean): number {
+  const standing = Math.max(0, Math.min(stand, pinnedCount));
+  return fits ? standing : Math.max(0, standing - 1);
+}
+/** Glides `still` (position fixed at 0,0, transform-origin top left) from box `from` to box `to` over `ms`, then calls `done` once. Returns a cancel, which also calls nothing. */
+export function flyStill(still: HTMLElement, from: FlyBox, to: FlyBox, ms: number, easing: string, done: () => void): () => void {
+  const [a, b] = flyFrames(from, to) as [Keyframe, Keyframe];
+  still.style.transformOrigin = '0 0';
+  still.style.transform = String(a.transform);
+  if (typeof still.animate !== 'function') { still.style.transform = String(b.transform); done(); return () => undefined; }
+  let live = true;
+  const run = still.animate([a, b], { duration: ms, easing, fill: 'forwards' });
+  const end = () => { if (live) { live = false; done(); } };
+  run.finished.then(end).catch(() => undefined);
+  return () => { live = false; run.cancel(); };
+}
+/** Calls `done` once the element `find()` returns is in the page and drawn (no `data-wait`: its pictures have drawn, card-lock.ts), or after `maxMs`, whichever is first: the still that
+ *  flew to it stands over its place until then, so the card is never seen missing between the still going and the card showing. Returns a cancel. */
+export function whenDrawn(root: HTMLElement, find: () => HTMLElement | null, maxMs: number, done: () => void, after: (fn: () => void, ms: number) => () => void): () => void {
+  let live = true, mo: MutationObserver | null = null, stopT: () => void = () => undefined;
+  const finish = () => { if (!live) return; live = false; mo?.disconnect(); stopT(); done(); };
+  const look = () => { const el = find(); if (el && !el.hasAttribute('data-wait')) finish(); };
+  look();
+  if (!live) return () => undefined;
+  if (typeof MutationObserver === 'function') {
+    mo = new MutationObserver(look);
+    mo.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-wait', 'class'] });
+  }
+  stopT = after(finish, maxMs);
+  return () => { live = false; mo?.disconnect(); stopT(); };
 }

@@ -39,7 +39,9 @@ test('as many pinned as the column\'s height holds (owner, 1 Dec 3:19 PM); a car
     assert.ok(out.length <= MAX_PINNED && new Set(out).size === out.length && out.includes(c), `${a},${b} then ${c}@${at}: ${out}`);
   }
   const ui = readFileSync(new URL('../src/ui/widgets/WidgetsUi.tsx', import.meta.url), 'utf8');
-  assert.match(ui, /onAct=\{\(\) => \(pinned\.includes\(id\) \? unpin\(id\) : pin\(id, undefined, fitsIn\(id\)\)\)\}/, 'Pin asks whether the card stands in what is left of the column');
+  // (Pin flies to its place, rec 82: it asks whether the card stands in what is left of the column, then lands it under the cards that stand, tests/pin-fly.test.ts)
+  assert.match(ui, /onAct=\{\(\) => \(pinned\.includes\(id\) \? unpin\(id\) : flyPin\(id\)\)\}/);
+  assert.match(ui, /const fits = fitsIn\(id\), at = pinAim\(pinned\.length, stand, fits\);/, 'Pin asks whether the card stands in what is left of the column');
 });
 
 test('the pinned column keeps room round its cards for their shadow: its scroll box never cuts the lift off, and the cards stand where they did', () => {

@@ -29,7 +29,8 @@ test('a drag opens a slot its height, lands by a glide, glides home when let go 
   assert.match(UI, /className="wg-slot" style=\{\{ height: drag\.h \}\}/);
   // (the dragged card is a still moved by its transform, Fable rec 48; it lands by the same glide)
   assert.match(UI, /if \(s\) s\.style\.transition = `transform \$\{D_SMALL\}ms \$\{EASE_MOVE\}`;\n\s*put\(to\.x, to\.y\);/);
-  assert.match(UI, /timer = clock\.after\(\(\) => \{ if \(at != null && r\) pin\(id, at, fits\); end\(\); \}, D_SMALL, 'widget-drop'\);/);
+  // (it lands, and its still stands over its place until the card there has drawn: rec 82, tests/pin-fly.test.ts)
+  assert.match(UI, /if \(at != null && r\) \{ setLanded\(id\); pin\(id, at, fits\); if \(s\) \{ still = null; landOn\(id, s\); \} \}\s*end\(\);\s*\}, D_SMALL, 'widget-drop'\);/);
   // (a filter: the rise-in's fill holds opacity at 1, so an opacity dim never showed; rec 48)
   assert.match(CSS, /\.wg-col \.wg-card\.swap, \.wg-list \.wg-card\.src \{ filter: opacity\(\.45\); \}/);
   assert.doesNotMatch(CSS, /0 0 0 2px var\(--accent\)/, 'no ring');

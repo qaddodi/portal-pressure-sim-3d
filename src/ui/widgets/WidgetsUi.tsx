@@ -29,7 +29,7 @@ import { openCharts } from '../cards/card-want.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { LOCK_WAIT_MS, SWAP_MS, heldHeight, holdHeight, lockOf, mayShow, type Lock } from './card-lock.ts';
 import { noteGrew } from '../cards/box-lock.ts';
-import { columnGlide } from './column-glide.ts';
+import { columnGlide, flyStill, pinAim, reducedNow, whenDrawn } from './column-glide.ts';
 import { CardBack, FlipButton, useFlip } from './Flip.tsx';
 import { PinnedReadings, ReadingsList, SectionWords } from './ReadingsUi.tsx';
 import { useReadings } from './readings-store.ts';
@@ -189,6 +189,23 @@ function MacWidgets({ away }: { away: boolean }) {
   // (a pinned card dragged out of the column: taken off at once and kept unseen while it leaves, so it is never on screen twice)
   const [gone, setGone] = useState<CardId | null>(null);
   const ghostHost = useRef<HTMLDivElement>(null);
+  // (the card that came into the column under a still, by a drop or by Pin: it lands where the still stands, so it does not rise in again; rec 82)
+  const [landed, setLanded] = useState<CardId | null>(null);
+  // (the stills standing over the place their card lands in, until that card has drawn: each one's cancel, so none outlives the cards)
+  const landing = useRef(new Set<() => void>());
+  useEffect(() => () => { for (const c of landing.current) c(); landing.current.clear(); }, []);
+  /** The still `s` stands over card `id`'s place in the column until the card there has drawn (or the cards' own wait), then goes: the card is never seen missing as it lands (rec 82). */
+  const landOn = (id: CardId, s: HTMLElement) => {
+    const col0 = colRef.current;
+    if (!col0) { s.remove(); return; }
+    const find = () => col0.querySelector<HTMLElement>(`:scope > .wg-card[data-card="${id}"]:not(.leaving):not(.lifted)`);
+    const stop = whenDrawn(col0, find, LOCK_WAIT_MS, () => { landing.current.delete(cancel); s.remove(); }, (fn, ms) => {
+      const t = clock.afterReal(fn, ms, 'widget-land');
+      return () => clock.cancel(t);
+    });
+    const cancel = () => { stop(); s.remove(); };
+    landing.current.add(cancel);
+  };
   // (ends the drag under way: its window listeners, its drop timer and its still go; rec 48)
   const dragEnd = useRef<(() => void) | null>(null);
   const colRef = useRef<HTMLDivElement>(null);
@@ -353,10 +370,36 @@ function MacWidgets({ away }: { away: boolean }) {
       const r = target ? readBox(target) : null, to = r ? { x: r.left, y: r.top } : { x: box.left, y: box.top };
       if (s) s.style.transition = `transform ${D_SMALL}ms ${EASE_MOVE}`;
       put(to.x, to.y);
-      timer = clock.after(() => { if (at != null && r) pin(id, at, fits); end(); }, D_SMALL, 'widget-drop');
+      timer = clock.after(() => {
+        // (landed in the column: the still stands over its place until the card there has drawn, rec 82; sent home, it goes with the drag)
+        if (at != null && r) { setLanded(id); pin(id, at, fits); if (s) { still = null; landOn(id, s); } }
+        end();
+      }, D_SMALL, 'widget-drop');
     };
     dragEnd.current = end;
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  };
+  // Pin takes the drop's path (Opus card review, rec 82, 1 Dec): the column opens its slot (or dims the card it swaps), a still lifts off the gallery card, glides there and lands,
+  // so the card is seen going to its place, never found across the screen from where Pin was pressed. Reduce Motion: it is pinned at once and fades in where it lands.
+  const flyPin = (id: CardId) => {
+    const fits = fitsIn(id), at = pinAim(pinned.length, stand, fits);
+    const src = galRef.current?.querySelector<HTMLElement>(`:scope > .wg-card[data-card="${id}"]`), host = ghostHost.current;
+    if (!src || !host || reducedNow()) { pin(id, at, fits); return; }
+    dragEnd.current?.();
+    const box = readBox(src);
+    // (the slot opens now, before the paint, so its place is read where it will stand)
+    flushSync(() => setDrag({ id, from: 'gallery', at, fits, h: box.height }));
+    const kids = [...(colRef.current?.querySelectorAll<HTMLElement>(':scope > .wg-card:not(.leaving)') ?? [])];
+    const target = fits ? colRef.current?.querySelector<HTMLElement>(':scope > .wg-slot') : kids[at];
+    if (!target) { setDrag(null); pin(id, at, fits); return; }
+    const s = stillOf(src, col.w, box.height);
+    host.append(s);
+    let stop: () => void = () => undefined;
+    const settle = () => { if (dragEnd.current === cut) dragEnd.current = null; setDrag(null); };
+    // (cut short, by Done, a talk or the cards going: it is pinned all the same, as pressed, without the rest of its flight)
+    const cut = () => { stop(); s.remove(); settle(); pin(id, at, fits); };
+    stop = flyStill(s, box, readBox(target), D_SURFACE, EASE_MOVE, () => { settle(); setLanded(id); pin(id, at, fits); landOn(id, s); });
+    dragEnd.current = cut;
   };
   // (a gallery card's drag ends when the gallery shuts; any drag ends when a talk or the timeline chart takes the column, or the cards go)
   const dragFrom = drag?.from;
@@ -401,7 +444,7 @@ function MacWidgets({ away }: { away: boolean }) {
           const swap = !!drag && !drag.fits && !lifted && drag.at === at;
           // (the column parts where the dragged card would land: a slot its height opens, and the cards under it glide down; card rec 7)
           const slot = !!drag && drag.fits && drag.at != null && !lifted && drag.at === at ? <div key="slot" className="wg-slot" style={{ height: drag.h }} aria-hidden="true" /> : null;
-          const cls = `${leaving ? 'leaving' : ''}${swap ? ' swap' : ''}${lifted ? ' lifted' : ''}${off ? ' off' : ''}`;
+          const cls = `${leaving ? 'leaving' : ''}${swap ? ' swap' : ''}${lifted ? ' lifted' : ''}${off ? ' off' : ''}${landed === id ? ' landed' : ''}`;
           return [slot, <WidgetCard key={id} id={id} square={square} cls={cls} act="Remove" actHidden={!open || leaving} onAct={() => unpin(id)}
             onPointerDown={leaving ? undefined : startDrag(id, 'pinned')} />];
         })}
@@ -430,7 +473,7 @@ function MacWidgets({ away }: { away: boolean }) {
                 if (c) setWorked(c.dataset.card as CardId);
               }}>
                 {cardsOf(group).map((id) => (
-                  <WidgetCard key={id} id={id} square={square} act={pinned.includes(id) ? 'Remove' : 'Pin'} onAct={() => (pinned.includes(id) ? unpin(id) : pin(id, undefined, fitsIn(id)))}
+                  <WidgetCard key={id} id={id} square={square} act={pinned.includes(id) ? 'Remove' : 'Pin'} onAct={() => (pinned.includes(id) ? unpin(id) : flyPin(id))}
                     onPointerDown={pinned.includes(id) ? undefined : startDrag(id, 'gallery')} near={near.has(id)}
                     cls={`in-gallery${drag?.from === 'gallery' && drag.id === id ? ' src' : ''}`} />
                 ))}

@@ -113,6 +113,13 @@
 .wg-list[data-hold] { opacity: 0; transition: none; }
 .wg-list .wg-card { flex: none; width: 100%; background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: none; cursor: grab; touch-action: pan-y; }
 .wg-card.dragging { position: fixed; left: 0; top: 0; z-index: var(--z-popover); pointer-events: none; animation: none; box-shadow: var(--glass-shadow); }   /* (the card's own lift, card rec 7) */
+/* Pin flies to its place (rec 82): a card or a reading that came into the column under a still lands where the still stands, so it does not rise in again (a drop's too); a reading's
+   tile there stands unseen while its still flies to it. The flying reading is the pinned tile's glass and lift. */
+.wg-col > .wg-card.landed:not(.leaving), .wg-rt.pinned.landed:not(.leaving) { animation: none; }
+.wg-rt.pinned.landing { visibility: hidden; }
+.wg-fly { position: fixed; left: 0; top: 0; z-index: var(--z-popover); pointer-events: none; }
+.wg-fly .wg-tiles.pz { width: 100%; }
+.wg-fly .wg-rt > .pz-tile { box-shadow: var(--glass-shadow); }
 
 /* ── Phone and upright iPad: the card is the sheet (owner's pick Q2, 1 Dec): one glass rising from the dock as every phone sheet does (6 px in from the sides, the sheet's radius,
    shadow and hairline), the grab bar on its top edge, the card's group and "1 of 7" in its head, the four groups in the raised control at its foot. No arrows: it swipes. ── */
