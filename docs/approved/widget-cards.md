@@ -159,3 +159,8 @@ Rec 80 and 81 (1 Dec 2026, Opus first-principles card review, every rec approved
 - d. The five path cards are one **Baveno VIII path** card (docs/approved/path-card.md).
 - 81. Pressures over time is now **Beat by beat**, beside Trend since you started in Course.
 Groups now: Pressure 5, Look inside 8, Decide 8 (with Around the last procedure), Course 5. Slides are unchanged.
+
+
+## Right-click and keys on a card (Opus card review, rec 85, approved 1 Dec 2026)
+- Rec (his yes): "on a Mac, right-click on a card opens the app's menu (`.cm`, the approved context-menu look) with the card's own rows: Card settings (where it has a back), Pin or Remove, Move up, Move down. A focused pinned card moves with Alt and the arrow keys."
+- Built: a right-click (or Control-click) on any card, in the gallery or the pinned column, opens the figure's own menu look (docs/approved/context-menu.md) headed by the card's name, one group with no heading: Card settings (Back to the card while its back shows), Pin (it flies, rec 82) or Remove, Move up and Move down where a pinned card can go (their keys, ⌥↑ and ⌥↓, at the right). A pinned card takes the keyboard's focus (Tab); Alt and the up or down arrow move it one place among the cards that stand, it glides there and keeps the focus. The focused card is the card in use (its name's weight); no focus ring, cards carry no outline. A card waiting off the column has no menu and does not move.

@@ -4,6 +4,7 @@
 import { readMetric } from '../layout-snap.ts';
 import { D_SMALL, D_SURFACE, EASE_MOVE } from '../motion.ts';
 import { LOCK_WAIT_MS } from './card-lock.ts';
+import { CM_WORDS, type CmGroup, type CmRow } from '../shell/context-menu/model.ts';
 
 /** How far each card moved since the last look, px (down is positive), for the cards in both looks that moved a pixel or more. Pure. */
 export function glideDeltas(was: ReadonlyMap<string, number>, now: ReadonlyMap<string, number>): [string, number][] {
@@ -96,3 +97,22 @@ export const watchTree = (root: HTMLElement) => (look: () => void): (() => void)
   mo.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-wait', 'class'] });
   return () => mo.disconnect();
 };
+
+// ── A card's own menu and keys (Opus card review, rec 85, 1 Dec 2026). A right-click on a card (Mac) opens the app's menu (shell/context-menu, the approved look) with the card's own
+// rows; a focused pinned card moves up and down the column with Alt and the arrow keys. Pure: which rows, and where a move lands.
+
+/** Where a pinned card at `index` lands moved by `dir` (-1 up, 1 down) among the `standing` cards that stand in the column, as pinInto's place counted without it; null: it cannot go that way. */
+export function moveAim(index: number, dir: -1 | 1, standing: number): number | null {
+  const to = index + dir;
+  return index < 0 || index >= standing || to < 0 || to >= standing ? null : to;
+}
+/** A widget card's rows, in the menu's one group: Card settings (where the card has a back; Back to the card while it shows it), Pin or Remove, then Move up and Move down where a pinned card can
+ *  go that way (their keys at the right). `index`: the card's place among the pinned cards (-1: not pinned); `standing`: how many stand in the column. */
+export function cardMenu(o: { back: boolean; face: 'front' | 'back'; index: number; standing: number }): CmGroup[] {
+  const rows: CmRow[] = [];
+  if (o.back) rows.push({ id: 'card-back', label: o.face === 'back' ? CM_WORDS.cardFront : CM_WORDS.cardBack });
+  rows.push(o.index >= 0 ? { id: 'card-remove', label: CM_WORDS.cardRemove } : { id: 'card-pin', label: CM_WORDS.cardPin });
+  if (moveAim(o.index, -1, o.standing) != null) rows.push({ id: 'card-up', label: CM_WORDS.cardUp, hint: CM_WORDS.upKeys });
+  if (moveAim(o.index, 1, o.standing) != null) rows.push({ id: 'card-down', label: CM_WORDS.cardDown, hint: CM_WORDS.downKeys });
+  return [{ title: null, rows }];
+}

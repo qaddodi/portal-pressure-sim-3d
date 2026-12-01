@@ -113,6 +113,8 @@
    tile there stands unseen while its still flies to it. The flying reading is the pinned tile's glass and lift. */
 .wg-col > .wg-card.landed:not(.leaving), .wg-rt.pinned.landed:not(.leaving) { animation: none; }
 .wg-rt.pinned.landing { visibility: hidden; }
+/* a pinned card takes the keyboard's focus to move with Alt and the arrows (rec 85): no ring, cards carry no outline ("i hate the outline"); the card in use is told by its name's weight */
+.wg-col > .wg-card:focus-visible { outline: none; }
 .wg-fly { position: fixed; left: 0; top: 0; z-index: var(--z-popover); pointer-events: none; }
 .wg-fly .wg-tiles.pz { width: 100%; }
 .wg-fly .wg-rt > .pz-tile { box-shadow: var(--glass-shadow); }
