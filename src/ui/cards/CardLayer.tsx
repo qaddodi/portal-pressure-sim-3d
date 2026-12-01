@@ -456,16 +456,17 @@ export function CardLayer({ deck }: { deck: Deck }) {
     const rect = placed ?? last.current[e.key] ?? ZERO;
     // Each card is drawn from what it was let in with (frame-props.ts): a card on its way out keeps its own step, visual and signature, never the new slide's, so it is not re-spaced or measured while it goes
     const isCurrent = e.phase === 'in' && e.key === wantedKey;
-    const live: FrameLive = { vars: (slot === 'data' ? dataVars : wordsVars) as CSSProperties | undefined, visual: view.slide?.visual, sig, tight };
+    const cap = slot === 'data' ? (alone || !(wordsHit && wordsHit.h > 0) ? 0 : plan.maxH.data) : alone === 'panel' && e.id === 'visual' ? plan.maxH.words : 0;
+    const live: FrameLive = { vars: (slot === 'data' ? dataVars : wordsVars) as CSSProperties | undefined, visual: view.slide?.visual, sig, tight, cap };
     if (isCurrent) frameSnap.current[e.key] = live;
     const fp = frameProps(isCurrent, live, frameSnap.current[e.key]);
     // a card showing for the first time on a phone measures first (it is at height 0 until then)
     return (
       <CardFrame key={e.key} entry={e} rect={{ ...rect, w: rect.w || wide }} onHeight={onHeight} onOutgrown={alone ? undefined : outgrown} onGone={stack.gone} label={labelOf(e.id)}
         pointer={swipe} go={go} data={slot === 'data'} vars={fp.vars as never} remeasure={fp.sig} paged={pages > 1} fresh={fresh} swap={slot === 'data' && swapping} tuck={slot === 'data' && plan.docked} lift={plan.scrolled ? plan.scrollDy : undefined} zoomable={zoomsHere && e.phase === 'in'} onTap={plan.sideways && plan.scrollDy > 0 && e.phase === 'in' && (slot === 'data' ? !plan.scrolled : plan.scrolled) ? () => { if (!justDocked() && !justDragged()) goColumn(slot === 'data' ? 1 : 0, plan.scrollDy, setDocked); } : slot === 'data' && plan.docked && e.phase === 'in' ? () => { if (!justDocked()) openDock(setDocked); } : e.id === 'case' && e.phase === 'in' ? () => { if (!justDragged()) move('next'); } : zoomsOn(plan.layout, plan.sideways) && e.phase === 'in' && (zoomsHere || view.slide?.visual === 'ladders') ? zoomTap : undefined} visual={fp.visual} overflow={plan.overflow.includes(e.id) && e.phase === 'in'} extra={slot === 'data' ? [dataClass(e), zoomableData && e.phase === 'in' ? 'pz-zoomable' : ''].filter(Boolean).join(' ') || undefined : wordsClasses(e.id, fp.visual, !!nameTabOf(deck))}>
-        {slot === 'data' ? <DataCap.Provider value={alone || !(wordsHit && wordsHit.h > 0) ? 0 : plan.maxH.data}>{content(e)}</DataCap.Provider>
+        {slot === 'data' ? <DataCap.Provider value={fp.cap ?? 0}>{content(e)}</DataCap.Provider>
           // (a chart in a centred panel keeps inside what the panel leaves it, as one in a data card does: only past its floor does the panel's fit zoom take over)
-          : alone === 'panel' && e.id === 'visual' ? <DataCap.Provider value={plan.maxH.words}>{content(e)}</DataCap.Provider> : content(e)}
+          : alone === 'panel' && e.id === 'visual' ? <DataCap.Provider value={fp.cap ?? 0}>{content(e)}</DataCap.Provider> : content(e)}
       </CardFrame>
     );
   });
