@@ -31,7 +31,7 @@ export type PictureHost = 'slide' | 'pinned' | 'gallery' | 'sheet';
 
 /** The picture's height a slide's instrument card asks for, before its room holds it down (useRoomFit): a third of the screen's width, 150 to 220 px. The scope is one size on a screen. */
 export function slidePlot(vw: number, vh: number, scope = false): number {
-  return scope ? scopeSide(vw, vh) : Math.round(Math.min(220, Math.max(150, vw * 0.32)));
+  return scope ? scopeFit(vw, vh).side : Math.round(Math.min(220, Math.max(150, vw * 0.32)));
 }
 
 /** A widget card's square (the abdomen's side, and what its instrument plot is taken from): the card's width less 32 px, at most 260. `cardW`: the pinned column's width on a Mac
@@ -58,7 +58,23 @@ export const CARD_MIN_H = 140;
  *  (scopeSide), so the card is one size from its first render: true on a 1440 Mac (489 px card, 270 px disc), a 1920 screen and an upright iPad; false on a phone, which keeps the
  *  grade and the red signs on one line above the disc. The slide's card and the Endoscopy widget read the same answer (tests/endo/EndoPane.tsx ScopeView). */
 export const SCOPE_WORD_W = 76, SCOPE_WORD_GAP = 12, SCOPE_CARD_PAD = 18;
-export function scopeBeside(vw: number, vh: number): boolean {
-  const inner = Math.round(cardWidth(vw, vh, layoutOf(vw, vh))) - 2 * SCOPE_CARD_PAD;
-  return inner - scopeSide(vw, vh) >= 2 * (SCOPE_WORD_W + SCOPE_WORD_GAP);
+/** A widget card's side padding: the larger of a Mac card's 14 (widgets.css `.wg-col > .wg-card`) and the phone sheet card's 16 (`.wg-card`), so the words fit in either. */
+export const WIDGET_CARD_PAD = 16;
+/** The least disc the scope is drawn at (tests/endo/EndoPane.tsx: `Math.max(150, square)`). */
+export const SCOPE_LEAST = 150;
+export function scopeBeside(vw: number, vh: number): boolean { return scopeFit(vw, vh).beside; }
+
+/** The scope's disc and whether its words stand beside it, from the width of the card that holds it (Fable card review 2, rec 42; one rule for the slide card and the Endoscopy widget).
+ *  `cardW`: the card's width, a slide card's on this screen when not given; `pad`: its side padding.
+ *  - The screen's disc (scopeSide) with room for both word columns beside it: words beside (a slide card on a 1440 Mac and up, an upright iPad; unchanged).
+ *  - A card held under its slide's width (a widget card, 440 px) keeps the words beside, as he took them for this card (scope-card.md, 1 Dec: "Words beside the picture"; rejected "a bigger
+ *    disc filling the width"), and the disc is what the card holds beside them, never under SCOPE_LEAST: 228 px in a 440 px card. Before, the disc was the screen's (432 px at 2560, wider
+ *    than the 412 px inside) with the words squeezed into 77 to 142 px where they need 176.
+ *  - Otherwise the head line keeps the words and the disc is the screen's, never wider than the card's inside (a phone, a 1280 Mac, an iPad on its side; unchanged). */
+export function scopeFit(vw: number, vh: number, cardW?: number, pad = SCOPE_CARD_PAD): { side: number; beside: boolean } {
+  const slideW = Math.round(cardWidth(vw, vh, layoutOf(vw, vh))), w = Math.round(cardW ?? slideW);
+  const s = scopeSide(vw, vh), inner = w - 2 * pad, words = 2 * (SCOPE_WORD_W + SCOPE_WORD_GAP);
+  if (inner - s >= words) return { side: s, beside: true };
+  if (w < slideW && inner - words >= SCOPE_LEAST) return { side: inner - words, beside: true };
+  return { side: Math.min(s, inner), beside: false };
 }

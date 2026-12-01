@@ -10,7 +10,7 @@ import { Tabs } from '../surface/Tabs.tsx';
 import { GrabBar } from '../surface/parts.tsx';
 import { SheetClip } from '../shell/SheetClip.tsx';
 import { useOutsidePress } from '../surface/outside.ts';
-import { slideVars } from '../layout/slide-scale.ts';
+import { CardWidth, cardVars } from '../layout/slide-scale.ts';
 import { CARD_MIN_H, pictureSize } from '../layout/card-size.ts';
 import { publishPanel } from '../surface/room.ts';
 import { leaveMs } from '../surface/motion.ts';
@@ -21,7 +21,7 @@ import { usePresence, usePresentList } from '../surface/presence.ts';
 import { GROUPS, SLIDE_KIND, cardsOf, groupOf, nameOf, type CardId, type Group } from './catalogue-list.ts';
 import { CardPicture } from './catalogue.tsx';
 import { placeInGroup, stepCard, useWidgets } from './store.ts';
-import { PIC_CLASSES, columnRect, footPlace, galleryRect, pinsHere } from './place.ts';
+import { PIC_CLASSES, columnRect, footPlace, galleryRect, pinsHere, pinsThatFit, waitingWords, widgetCardW } from './place.ts';
 import { readBox, readMetric } from '../layout-snap.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { openCharts } from '../cards/card-want.ts';
@@ -56,8 +56,9 @@ function SlidePicture({ id, square }: { id: CardId; square: number }) {
 }
 
 function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, count, boxRef, actHidden = false, waiting = false, near = true }: CardProps) {
-  // (the slide cards' padding, corner and type on this screen, layout/slide-scale.ts: a Mac card's frame is a slide card's, widgets.css)
-  const w = useUi((s) => s.vp.w), h = useUi((s) => s.vp.h);
+  // (the slide cards' padding and corner on this screen, and the type of a slide card this card's width, layout/slide-scale.ts cardVars: rec 42, a 440 px card carries a 440 px card's
+  // type on every screen; its width is widgetCardW on every host, the phone's sheet aside, whose card is a slide card's width and type already)
+  const w = useUi((s) => s.vp.w), h = useUi((s) => s.vp.h), cardW = useUi((s) => widgetCardW(s.vp));
   // (the card in use is told by its name's weight on a Mac, rec 12; the phone's one card is always the one in use)
   const using = useWidgets((s) => s.inUse === id) && count == null && !cls.includes('dragging');
   // the card's size is decided once and stands (card-lock.ts): unseen until its pictures have drawn, then that size for this card on this screen, either way
@@ -114,7 +115,7 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
   return (
     <article
       ref={ref} className={`wg-card ${cls}`.trim()} data-card={id} data-wait={shown && near ? undefined : ''} data-near={near ? '' : undefined} data-in-use={using || undefined}
-      style={{ ...slideVars(w, h), minHeight: CARD_MIN_H, height: lockH || undefined, ...style }} onPointerDown={onPointerDown} aria-label={nameOf(id)}
+      style={{ ...cardVars(w, h, cardW), minHeight: CARD_MIN_H, height: lockH || undefined, ...style }} onPointerDown={onPointerDown} aria-label={nameOf(id)}
       inert={waiting || undefined} aria-hidden={waiting || undefined}>
       {count != null ? (
         // the phone's card (Q2, approved): its group and "1 of 7" over its name
@@ -132,8 +133,11 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
       )}
       {/* the picture in a stacked data card's own boxes (PIC_CLASSES), so the lifted rules that size each picture to what it draws size it here; widgets.css takes away those boxes' own frame */}
       <div className="wg-body" data-face={fl.face}>
-        {near ? <SlidePicture id={id} square={square} /> : null}
-        {near && fl.face === 'back' ? <CardBack id={id} /> : null}
+        {/* (the pictures that size themselves by their card read its width here: the scope's disc and its words, layout/card-size.ts scopeFit) */}
+        <CardWidth.Provider value={cardW}>
+          {near ? <SlidePicture id={id} square={square} /> : null}
+          {near && fl.face === 'back' ? <CardBack id={id} /> : null}
+        </CardWidth.Provider>
       </div>
     </article>
   );
@@ -195,11 +199,19 @@ function MacWidgets({ away }: { away: boolean }) {
   const [free, setFree] = useState(0);
   // (the cards' own height in the column, px, for the still box it publishes: card rec 4)
   const [stackH, setStackH] = useState(0);
+  // How many pinned cards stand in the column (rec 43, his pick 1, 1 Dec): the first ones that fit its height with the readings and the Edit line; the rest wait off the column, still
+  // pinned, and the Edit line says how many. Pins saved on a taller screen, a smaller window or a card pinned at its least height never make the column scroll or cut a card.
+  const [stand, setStand] = useState(Number.POSITIVE_INFINITY);
   useEffect(() => {
     const el = colRef.current;
     if (!el) return;
     const look = () => {
-      const sh = readMetric(el, 'scrollHeight');
+      const kids = [...el.children] as HTMLElement[], isCard = (c: HTMLElement) => c.classList.contains('wg-card');
+      const cards = kids.filter((c) => isCard(c) && !c.classList.contains('leaving') && !c.classList.contains('lifted'));
+      const rows = kids.filter((c) => !isCard(c) && !c.classList.contains('wg-slot'));
+      setStand(pinsThatFit(rows.map((c) => readMetric(c, 'offsetHeight')), cards.map((c) => readMetric(c, 'offsetHeight')), col.h + LIFT_TOP));
+      // (the column's height is its rows' as they stand in it: a card waiting off the column, absolute and unseen, takes none; its 40 px foot under the last)
+      const sh = kids.filter((c) => !c.classList.contains('off') && !c.classList.contains('lifted')).reduce((m, c) => Math.max(m, readMetric(c, 'offsetTop') + readMetric(c, 'offsetHeight')), 0) + 40;
       setScrolls(sh > readMetric(el, 'clientHeight') + 1);
       setFree(Math.max(0, Math.round(col.h + LIFT_TOP - sh)));
       setStackH(Math.max(0, Math.min(col.h, Math.round(sh - LIFT_TOP - 40))));
@@ -208,6 +220,9 @@ function MacWidgets({ away }: { away: boolean }) {
     return observeThenFit([el, ...el.children], look);
   }, [shown.length, col.h]);
   const square = pictureSize('pinned', vp, col.w).square;   // (the gallery's cards share the pinned column's: a pinned card is the card you picked)
+  // (the pinned cards waiting off the column; the words keep the last count while they fade out, so they never change as they go)
+  const waiting = Math.max(0, pinned.length - stand), saidWaiting = useRef(0);
+  if (waiting > 0) saidWaiting.current = waiting;
   // the column's one glide (card rec 6): after every render and every change of a card's height, a card that moved eases from where it stood (column-glide.ts)
   const glide = useRef<ReturnType<typeof columnGlide> | null>(null);
   useLayoutEffect(() => {
@@ -382,16 +397,22 @@ function MacWidgets({ away }: { away: boolean }) {
         {shown.map(({ id, leaving }) => {
           // (a pinned card being dragged stands lifted out of the column, unseen and taking no room, while its still moves; the places are the other cards')
           const lifted = (drag?.from === 'pinned' && drag.id === id) || gone === id, at = rest.indexOf(id);
+          // (a card past the ones that stand waits off the column: unseen, out of its flow, measured, so it comes back once there is room; rec 43)
+          const off = !leaving && !lifted && pinned.indexOf(id) >= stand;
           const swap = !!drag && !drag.fits && !lifted && drag.at === at;
           // (the column parts where the dragged card would land: a slot its height opens, and the cards under it glide down; card rec 7)
           const slot = !!drag && drag.fits && drag.at != null && !lifted && drag.at === at ? <div key="slot" className="wg-slot" style={{ height: drag.h }} aria-hidden="true" /> : null;
-          const cls = `${leaving ? 'leaving' : ''}${swap ? ' swap' : ''}${lifted ? ' lifted' : ''}`;
+          const cls = `${leaving ? 'leaving' : ''}${swap ? ' swap' : ''}${lifted ? ' lifted' : ''}${off ? ' off' : ''}`;
           return [slot, <WidgetCard key={id} id={id} square={square} cls={cls} act="Remove" actHidden={!open || leaving} onAct={() => unpin(id)}
             onPointerDown={leaving ? undefined : startDrag(id, 'pinned')} />];
         })}
         {drag && drag.fits && drag.at != null && drag.at >= rest.length ? <div key="slot" className="wg-slot" style={{ height: drag.h }} aria-hidden="true" /> : null}
         {pinned.length || nReadings ? (
-          <button type="button" className={`wg-edit${open ? ' hid' : ''}`} onClick={toggle} tabIndex={open ? -1 : undefined} aria-hidden={open || undefined}>Edit</button>
+          // (the Edit line: Edit, and the pinned cards waiting off the column, told in words that fade in and out; rec 43)
+          <div className="wg-editline">
+            <button type="button" className={`wg-edit${open ? ' hid' : ''}`} onClick={toggle} tabIndex={open ? -1 : undefined} aria-hidden={open || undefined}>Edit</button>
+            <span className="wg-wait" data-on={waiting > 0 || undefined} aria-live="polite">{waitingWords(waiting || saidWaiting.current)}</span>
+          </div>
         ) : null}
       </div>
       {panel.shown ? (

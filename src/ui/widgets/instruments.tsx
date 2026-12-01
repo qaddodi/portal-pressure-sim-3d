@@ -4,7 +4,7 @@
 // free and wedged pressures, and the Baveno VIII first-visit zones with the patient's point (the Stiffness talk's "rules" slide, its own words: one source).
 // A card puts its device on the figure only while it is the card in use (docs/approved/card-controls.md 2.1: the pressed card, a phone's sheet card);
 // none moves the camera (scene/devices/probes/bind-tests.ts).
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { lazyRetry } from '../../boot/lazy-retry.ts';
 import { LazyBoundary } from '../shell/LazyBoundary.tsx';
 import { LOADERS } from '../tests/dock/lazy.ts';
@@ -21,7 +21,8 @@ import type { Fp } from './live.ts';
 import { DEFAULT_TUNE, useWidgets } from './store.ts';
 import { hvpgSource } from '../tests/ir/sources.ts';
 import { R, busy, hvpgRunning, startHvpg, useRun } from '../tests/ir/run.ts';
-import { pictureSize, widgetPlot } from '../layout/card-size.ts';
+import { WIDGET_CARD_PAD, scopeFit, widgetPlot } from '../layout/card-size.ts';
+import { CardWidth } from '../layout/slide-scale.ts';
 import { useUi } from '../ui-store.ts';
 
 const DopplerPane = lazyRetry(() => LOADERS.doppler().then((m) => ({ default: m.DopplerPane })));
@@ -39,7 +40,8 @@ export function InstrumentPicture({ id, square }: { id: InstrumentId; square: nu
   // (the back's own choices, docs/approved/card-controls.md A1: the organ and the view are the card's, not the Tests card's)
   const organ = useWidgets((s) => s.tune.fibroscan?.organ) ?? DEFAULT_TUNE.fibroscan.organ, view = useWidgets((s) => s.tune.endoscopy?.view) ?? DEFAULT_TUNE.endoscopy.view;
   const plot = widgetPlot(square), p = { narrow: true, plot, square: plot };   // (the one picture size rule, layout/card-size.ts)
-  const vp = useUi((v) => v.vp), scope = pictureSize('slide', vp, 0, true).plot;
+  // (the scope's disc from the width of the card it stands in, as the slide card's is from its own: layout/card-size.ts scopeFit, rec 42)
+  const vp = useUi((v) => v.vp), cardW = useContext(CardWidth), scope = scopeFit(vp.w, vp.h, cardW ?? undefined, cardW == null ? undefined : WIDGET_CARD_PAD).side;
   let pane: ReactNode;
   switch (id) {
     // (the slide's beat card, live: owner's pick B2, 1 Dec 2026; no pinned moment on it)
@@ -49,8 +51,8 @@ export function InstrumentPicture({ id, square }: { id: InstrumentId; square: nu
     case 'doppler': pane = <LazyBoundary height={plot}><DopplerPane {...p} tune={tune} onTune={(t) => setTune('doppler', t)} /></LazyBoundary>; break;
     case 'fibroscan': pane = <LazyBoundary height={plot}><FibroPane {...p} organ={organ} /></LazyBoundary>; break;
     // (the slide card's whole round picture, live, with Band at the end of its foot line: A1)
-    // (the scope's disc is the slide card's own size, a function of the screen: layout/card-size.ts pictureSize 'slide' with scope, as ToolCardBody asks it; owner 1 Dec "whenever we fix a card
-    // here, should fix it in slides too", so the two are one picture at one size)
+    // (the scope's disc and its words by the one rule the slide card's are (layout/card-size.ts scopeFit, as ToolCardBody asks it), at this card's own width; owner 1 Dec "whenever we fix a
+    // card here, should fix it in slides too")
     case 'endoscopy': pane = <LazyBoundary height={scope}><EndoPane narrow plot={scope} square={scope} card view={view} /></LazyBoundary>; break;
     // (the slide's trial card for the trial closest to the patient on screen: owner's pick T1, 1 Dec 2026)
     case 'trials': pane = <LazyBoundary><ClosestTrial /></LazyBoundary>; break;
