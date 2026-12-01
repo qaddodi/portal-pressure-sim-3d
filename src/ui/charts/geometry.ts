@@ -188,16 +188,16 @@ export function fillPolygon(out: Out, raw: readonly number[], c: Rgba): void {
   const X = (i: number) => p[i * 2]!, Y = (i: number) => p[i * 2 + 1]!;
   // A vertex with no turn (a repeat, or on the line between its neighbours: a clot's top edge that rides the wall) has no ear: it is dropped, never drawn and never a reason to stop.
   const turn = (a: number, b: number, d: number) => (X(b) - X(a)) * (Y(d) - Y(a)) - (Y(b) - Y(a)) * (X(d) - X(a));
-  const eps = 1e-7;
-  // how many other vertices are strictly inside the ear a, b, d (one on its edge or at its corner does not block it)
+  const eps = 1e-7, same = (p: number, q: number) => Math.abs(X(p) - X(q)) < eps && Math.abs(Y(p) - Y(q)) < eps;
+  // how many other vertices are inside the ear a, b, d or on its edge (one at the same spot as a corner does not block it)
   const blockers = (a: number, b: number, d: number): number => {
     let m = 0;
     for (const q of idx) {
-      if (q === a || q === b || q === d) continue;
+      if (q === a || q === b || q === d || same(q, a) || same(q, b) || same(q, d)) continue;
       const s1 = (X(b) - X(a)) * (Y(q) - Y(a)) - (Y(b) - Y(a)) * (X(q) - X(a));
       const s2 = (X(d) - X(b)) * (Y(q) - Y(b)) - (Y(d) - Y(b)) * (X(q) - X(b));
       const s3 = (X(a) - X(d)) * (Y(q) - Y(d)) - (Y(a) - Y(d)) * (X(q) - X(d));
-      if (s1 > eps && s2 > eps && s3 > eps) m++;
+      if (s1 >= -eps && s2 >= -eps && s3 >= -eps) m++;
     }
     return m;
   };

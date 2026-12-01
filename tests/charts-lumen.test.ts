@@ -139,7 +139,12 @@ test('the clot fill covers its whole outline at every occlusion from 0 to 100%',
   for (const st of [0, 0.1, 0.2, 0.4, 0.6]) for (let k = 0; k <= 100; k++) {
     const pts = clotPoints(lumenShape({ stenosis: st, thrombus: k / 100 }));
     let tris = 0;
-    const out = { tri: (ax: number, ay: number, bx: number, by: number, cx: number, cy: number) => { tris += Math.abs((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) / 2; } };
+    const inside = (x: number, y: number) => { let c = false; const n = pts.length / 2; for (let i = 0, j = n - 1; i < n; j = i++) { const xi = pts[2 * i]!, yi = pts[2 * i + 1]!, xj = pts[2 * j]!, yj = pts[2 * j + 1]!; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+    const out = { tri: (ax: number, ay: number, bx: number, by: number, cx: number, cy: number) => {
+      const a = Math.abs((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) / 2;
+      tris += a;
+      if (a > 0.05) assert.ok(inside((ax + bx + cx) / 3, (ay + by + cy) / 3), `stenosis ${st}, clot ${k}%: a filled triangle lies outside the outline`);
+    } };
     fillPolygon(out as never, pts, [1, 1, 1, 1]);
     const want = shoelace(pts);
     assert.ok(Math.abs(want - tris) <= 0.005 * Math.max(want, 1) + 0.01, `stenosis ${st}, clot ${k}%: outline ${want.toFixed(2)}, filled ${tris.toFixed(2)}`);
