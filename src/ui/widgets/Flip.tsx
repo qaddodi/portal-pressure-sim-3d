@@ -10,7 +10,9 @@ import { Tabs } from '../surface/Tabs.tsx';
 import { hasBack, type CardId } from './catalogue-list.ts';
 import { DEFAULT_TUNE, useWidgets } from './store.ts';
 import type { DopMode } from '../tests/doppler/model.ts';
+import { AbdomenPane } from '../tests/abdomen/AbdomenPane.tsx';
 import './flip.css';
+import './controls.css';
 
 /** The two-halves turn: out (the face turns edge-on), the face changes, in. `end` is the animation's end on the body. */
 export function useFlip(id: CardId) {
@@ -70,7 +72,32 @@ function DopplerBack(): ReactNode {
   );
 }
 
+/** Two or more words, the chosen one told by weight (HUMANIZED-DESIGN.md section 3). */
+function Words<T extends string>({ label, items, value, onPick }: { label: string; items: readonly (readonly [T, string])[]; value: T; onPick(v: T): void }): ReactNode {
+  return (
+    <span className="wg-words" role="group" aria-label={label}>
+      {items.map(([v, name]) => <button key={v} type="button" aria-pressed={v === value} onClick={() => onPick(v)}>{name}</button>)}
+    </span>
+  );
+}
+
+const ORGANS = [['liver', 'Liver'], ['spleen', 'Spleen']] as const;
+const VIEWS = [['scope', 'Scope'], ['wall', 'Wall']] as const;
+/** FibroScan's back (docs/approved/card-controls.md, A1): the organ the exam reads. */
+function FibroBack(): ReactNode {
+  const organ = useWidgets((s) => s.tune.fibroscan?.organ) ?? DEFAULT_TUNE.fibroscan.organ, setTune = useWidgets((s) => s.setTune);
+  return row('Organ', <Words label="Organ" items={ORGANS} value={organ} onPick={(o) => setTune('fibroscan', { organ: o })} />);
+}
+/** Endoscopy's back (A1): the scope's view or the varix wall. */
+function EndoBack(): ReactNode {
+  const view = useWidgets((s) => s.tune.endoscopy?.view) ?? DEFAULT_TUNE.endoscopy.view, setTune = useWidgets((s) => s.setTune);
+  return row('View', <Words label="View" items={VIEWS} value={view} onPick={(v) => setTune('endoscopy', { view: v })} />);
+}
+
 /** The back of a card: its settings, laid over the picture's place (the picture keeps its size under it). */
 export function CardBack({ id }: { id: CardId }): ReactNode {
-  return <div className="wg-back" role="group" aria-label={`${id} settings`}>{id === 'doppler' ? <DopplerBack /> : null}</div>;
+  const body = id === 'doppler' ? <DopplerBack /> : id === 'fibroscan' ? <FibroBack /> : id === 'endoscopy' ? <EndoBack />
+    // (the ascites card's back: serum albumin and diuretics, the Tests pane's own two rows; its face keeps the belly, the tap and the drain)
+    : id === 'abdomen' ? <AbdomenPane part="back" /> : null;
+  return <div className="wg-back" role="group" aria-label={`${id} settings`}>{body}</div>;
 }

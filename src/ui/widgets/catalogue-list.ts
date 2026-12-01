@@ -59,5 +59,5 @@ export const cardsOf = (g: Group): CardId[] => CARDS.filter((c) => c.group === g
 export const SLIDE_KIND = Object.fromEntries(CARDS.map((c) => [c.id, c.kind])) as Record<CardId, string>;
 
 /** The cards with a back (docs/approved/card-edit.md): a choice of their own to keep, so a flip button in the head turns them over to it. */
-export const HAS_BACK: readonly CardId[] = ['doppler'];
+export const HAS_BACK: readonly CardId[] = ['doppler', 'fibroscan', 'endoscopy', 'abdomen'];
 export const hasBack = (id: CardId): boolean => HAS_BACK.includes(id);

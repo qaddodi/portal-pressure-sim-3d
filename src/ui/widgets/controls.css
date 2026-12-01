@@ -1,0 +1,10 @@
+/* The controls inside the widget cards (docs/approved/card-controls.md, owner's pick A1, 1 Dec 2026): an action you take while watching is a real button at the end of the card's foot line;
+   a choice you set is on the card's back (Flip.tsx). The card's frame and size are widgets.css's; nothing here changes a card's box. */
+.wg-actline { display: flex; align-items: center; gap: 10px; min-height: var(--hit, 36px); margin-top: 8px; }
+.wg-actw { flex: 1; min-width: 0; font: 500 var(--s-cap, 12px)/1.3 var(--font-ui); color: var(--text-3); }
+.wg-actb { flex: none; display: inline-grid; min-height: var(--hit, 36px); }
+.wg-actb > span { grid-area: 1 / 1; text-align: center; }
+.wg-actb > span[aria-hidden] { visibility: hidden; }
+/* Endoscopy's foot line: the position, then Band at its end */
+.wg-card .pz-tool[data-kind="scope"] .endo-ffoot { justify-content: space-between; gap: 10px; height: auto; min-height: var(--hit, 36px); }
+.wg-card .endo-ffoot .endo-band { flex: none; min-height: var(--hit, 36px); }

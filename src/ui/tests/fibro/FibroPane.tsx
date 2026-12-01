@@ -52,9 +52,9 @@ function readingNow(slide = false): Reading {
   };
 }
 
-export function FibroPane({ plot, noteAside = false, slide = false, bar = true, platelets = false }: PaneProps & { /** a slide's data card: the slide's own numbers (slide/pin.ts), no Liver/Spleen switch (2D createFibroScan switcher: false) */ slide?: boolean; /** a slide's tool.bar === false leaves the stiffness bar out; platelets: the slide's tiles name `plt` (the bar then says the platelets too) */ bar?: boolean; platelets?: boolean }) {
+export function FibroPane({ plot, noteAside = false, slide = false, bar = true, platelets = false, organ: organAs }: PaneProps & { /** a widget card's own organ (its back's choice, docs/approved/card-controls.md); unset: the Tests card's */ organ?: OrganId; /** a slide's data card: the slide's own numbers (slide/pin.ts), no Liver/Spleen switch (2D createFibroScan switcher: false) */ slide?: boolean; /** a slide's tool.bar === false leaves the stiffness bar out; platelets: the slide's tiles name `plt` (the bar then says the platelets too) */ bar?: boolean; platelets?: boolean }) {
   useSlidePin((s) => s.n);
-  const organ = useTests((s) => s.fibro), setFibro = useTests((s) => s.setFibro);
+  const testsOrgan = useTests((s) => s.fibro), setFibro = useTests((s) => s.setFibro), organ = organAs ?? testsOrgan;
   // the reading, as text: the pane re-renders only when a number or a word changes
   const json = useEngine((s) => { void s.frames; return JSON.stringify(readingNow(slide)); });
   const r = useMemo(() => JSON.parse(json) as Reading, [json]);

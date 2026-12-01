@@ -38,7 +38,8 @@ const isStill = (id: CardId): id is Still => id === 'vitals' || id === 'abdomen'
 function still(id: Still, square: number): ReactNode {
   if (isInstrument(id)) return <InstrumentPicture id={id} square={square} />;
   switch (id) {
-    case 'abdomen': return <AbdomenPane square={square} />;
+    // (the face: the belly, the tap and the drain; serum albumin and diuretics are on its back, Flip.tsx)
+    case 'abdomen': return <AbdomenPane square={square} part="face" />;
     case 'vitals': return <VitalsCard tool={NO_TOOL} />;
     case 'fluid': return <Fluid />;
   }

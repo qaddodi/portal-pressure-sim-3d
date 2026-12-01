@@ -32,8 +32,11 @@ type Any = any;
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // fill: a slide's card (owner, 28 Nov): the picture fills the card, with the grade and the red signs as two words in its top corners and nothing else
-interface ScopeViewProps { square: number; opt: EndoOpt; slide: boolean; fill?: boolean; /** the view on its way out of the Tests card's view switch: it fades over the new one */ ghost?: boolean }
-export function ScopeView({ square, opt, slide, fill = false, ghost = false }: ScopeViewProps) {
+interface ScopeViewProps {
+  /** a widget card's Band button at the end of the foot line (docs/approved/card-controls.md, A1) */
+  band?: boolean;
+  square: number; opt: EndoOpt; slide: boolean; fill?: boolean; /** the view on its way out of the Tests card's view switch: it fades over the new one */ ghost?: boolean }
+export function ScopeView({ square, opt, slide, fill = false, ghost = false, band = false }: ScopeViewProps) {
   useSlidePin((s) => s.n);   // (a slide's own numbers: the readings follow the state it pins)
   const pin = slide ? pinnedVarix() : null, pinRef = useRef(pin); pinRef.current = pin;
   const json = useEngine((s) => { void s.frames; return JSON.stringify(readingsOf(latest.frame, opt, slide ? pinnedVarix() : null)); });
@@ -112,6 +115,9 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false }: S
           {opt.readings
             ? <dl className="endo-fill-read">{W.pressures.map((p, i) => <div key={p.name} className="endo-pr" title={p.title}><dt>{p.name}</dt><dd>{rd.pressures[i]}</dd></div>)}</dl>
             : <span className="endo-pos">{W.position}</span>}
+          {band ? (
+            <button type="button" className="btn sm endo-band" disabled={!present} title={present ? '' : W.noBand} onClick={() => { appEnv.action({ kind: 'band' }); }}>{procLabel('band')}</button>
+          ) : null}
         </div>
       </div>
     );
@@ -147,8 +153,10 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false }: S
 }
 void scopeTear;
 
-export function EndoPane({ square, options }: PaneProps & { /** a slide's own options (2D tool: air, red, readings); given, the pane is a slide's data card and reads the slide's own numbers (slide/pin.ts) */ options?: Record<string, unknown> | null }) {
-  const view = useScope((s) => s.view);
+export function EndoPane({ square, options, card = false, view: viewAs }: PaneProps & {
+  /** a widget card (docs/approved/card-controls.md, A1): the slide card's whole round picture with the live patient's numbers, Band at the end of its foot line, and the view its back chose */
+  card?: boolean; view?: 'scope' | 'wall'; /** a slide's own options (2D tool: air, red, readings); given, the pane is a slide's data card and reads the slide's own numbers (slide/pin.ts) */ options?: Record<string, unknown> | null }) {
+  const scopeView = useScope((s) => s.view), view = viewAs ?? scopeView;
   const air = scopeOptions(options).air, red = scopeOptions(options).red, readings = scopeOptions(options).readings;
   const opt = useMemo(() => ({ air, red, readings }), [air, red, readings]);
   useEffect(() => { useScope.getState().setActive(true); return () => useScope.getState().setActive(false); }, []);
@@ -179,9 +187,9 @@ export function EndoPane({ square, options }: PaneProps & { /** a slide's own op
         </div>
       )}
       {/* (the view that was open stays for one fade over the new one, then goes: the swap never pops) */}
-      {out === 'scope' && <ScopeView key="scope-out" ghost square={sq} opt={opt} slide={!!options} fill={!!options} />}
+      {out === 'scope' && <ScopeView key="scope-out" ghost square={sq} opt={opt} slide={!!options} fill={!!options || card} />}
       {out === 'wall' && <WallView key="wall-out" ghost square={sq} slide={!!options} />}
-      {view === 'scope' ? <ScopeView key="scope" square={sq} opt={opt} slide={!!options} fill={!!options} /> : <WallView key="wall" square={sq} slide={!!options} />}
+      {view === 'scope' ? <ScopeView key="scope" square={sq} opt={opt} slide={!!options} fill={!!options || card} band={card} /> : <WallView key="wall" square={sq} slide={!!options} />}
     </>
   );
 }
