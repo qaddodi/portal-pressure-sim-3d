@@ -5,6 +5,7 @@
 // A card puts its device on the figure only while it is the card in use (docs/approved/card-controls.md 2.1: the pressed card, a phone's sheet card);
 // none moves the camera (scene/devices/probes/bind-tests.ts).
 import { useContext, useEffect, useMemo, type ReactNode } from 'react';
+import { RestCtx, RestGate } from '../cards/CardBoundary.tsx';
 import { lazyRetry } from '../../boot/lazy-retry.ts';
 import { LazyBoundary } from '../shell/LazyBoundary.tsx';
 import { LOADERS } from '../tests/dock/lazy.ts';
@@ -30,6 +31,11 @@ const EndoPane = lazyRetry(() => LOADERS.endoscopy().then((m) => ({ default: m.E
 const FibroPane = lazyRetry(() => LOADERS.fibroscan().then((m) => ({ default: m.FibroPane })));
 const ClosestTrial = lazyRetry(() => import('./ClosestTrial.tsx'));
 
+/** the plot the beat card gives the trace pane it turns into (BeatCard h, 250): the reserve's ghost is that pane exactly */
+const BEAT_PLOT = 250;
+// (a resting gate for a reserve's ghost: it takes no frames and holds no clock)
+const ASLEEP = new RestGate(); ASLEEP.set(true);
+
 export type InstrumentId = 'overtime' | 'trend' | 'doppler' | 'fibroscan' | 'endoscopy' | 'trials';
 
 /** A Tests pane as a card: the plot's height and the square from the card's width (a slide's data card asks the same, ui/talk/ToolCardBody.tsx Instrument). */
@@ -45,7 +51,8 @@ export function InstrumentPicture({ id, square }: { id: InstrumentId; square: nu
   let pane: ReactNode;
   switch (id) {
     // (the slide's beat card, live: owner's pick B2, 1 Dec 2026; no pinned moment on it)
-    case 'overtime': pane = <BeatCard fp={null} />; break;
+    // (the card swaps to the trace pane's own layout where the true HVPG is not measurable, Budd–Chiari: the taller of the two stands unseen under it, so the card never changes height, rec 75)
+    case 'overtime': pane = <div className="wg-twin"><div><BeatCard fp={null} /></div><div aria-hidden="true" inert><RestCtx.Provider value={ASLEEP}><OverTimePane plot={BEAT_PLOT} /></RestCtx.Provider></div></div>; break;
     // (the record since the page began, HVPG, PPG and the pressures against time with each change marked: Tests' Over time pane, Fable rec 34)
     case 'trend': pane = <OverTimePane plot={plot} />; break;
     case 'doppler': pane = <LazyBoundary height={plot}><DopplerPane {...p} tune={tune} onTune={(t) => setTune('doppler', t)} /></LazyBoundary>; break;

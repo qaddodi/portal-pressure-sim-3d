@@ -13,7 +13,7 @@ import { LAST_NAME } from './last-change.ts';
 export function PlanePicture({ fp, pinned, pinnedName }: { fp: Fp | null; pinned: ChartFp | null; pinnedName: string }): ReactNode {
   const last = useLastChange();
   const stops = pinned ? [{ f: pinned as Fp, name: pinnedName }] : last ? [{ f: last.fp, name: LAST_NAME }] : [];
-  return <PlaneCard plane="flow-ppg" ring={fp} stops={stops} stopsFade={pinned ? null : last?.fade ?? null} />;
+  return <PlaneCard plane="flow-ppg" ring={fp} stops={stops} stopsFade={pinned ? null : last?.fade ?? null} reserve />;
 }
 
 /** The SAAG plane with this patient's tap: the SAAG and protein the belly card prints (tapOf, one source), a point only while there is fluid to sample, else the belly card's own words. */

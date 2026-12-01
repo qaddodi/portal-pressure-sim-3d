@@ -82,3 +82,10 @@
 .wg-aw { display: grid; }
 .wg-aw > span { grid-area: 1 / 1; }
 .wg-aw > span[aria-hidden] { visibility: hidden; }
+
+/* A card that stands at the taller of two layouts (rec 75): the one shown and the other, unseen, in one grid cell. */
+.wg-twin { display: grid; }
+.wg-twin > * { grid-area: 1 / 1; min-width: 0; }
+.wg-twin > [aria-hidden="true"] { visibility: hidden; pointer-events: none; }
+/* The Over time header wraps its status under the number on a narrow card where the change's words are long; the card stands at the wrapped header so it never grows when it wraps (rec 75). */
+@media (max-width: 600px) { .wg-card [data-pane="scope"] .pt-head { min-height: calc(var(--fs-28) + 6px + var(--fs-12) * 2.4 + 2px); } }

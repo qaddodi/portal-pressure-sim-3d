@@ -24,18 +24,18 @@ function useHeld(next: Part[] | null): Part[] | null {
 }
 
 /** Where the portal blood goes (tool kind 'flows'), or the liver's inflow (of: 'inflow'): one bar that is all of it, the Healthy split marked over it. */
-export function FlowsCard({ of = 'portal', input, healthy }: { of?: 'portal' | 'inflow'; input: FlowsInput | null; healthy?: FlowsInput | null }) {
+export function FlowsCard({ of = 'portal', input, healthy, reserve = false }: { of?: 'portal' | 'inflow'; input: FlowsInput | null; healthy?: FlowsInput | null; reserve?: boolean }) {
   const live = input ? flowParts(input, of) : null;
   const parts = useHeld(live);
   const hParts = healthy ? flowParts(healthy, of) : null;
   const tiers = useRef<Tiers | null>(null);
-  const key = `${of}|${(parts ?? []).map((p) => `${p.id}:${p.pct}`).join(',')}|${(hParts ?? []).map((p) => `${p.id}:${p.pct}`).join(',')}`;
+  const key = `${of}|${reserve ? 'r' : ''}|${(parts ?? []).map((p) => `${p.id}:${p.pct}`).join(',')}|${(hParts ?? []).map((p) => `${p.id}:${p.pct}`).join(',')}`;
   return (
     <div className="pz-flows" data-of={of}>
       <Chart tag="chart:flows" deps={[key]} memo={`flows|${of}`} label={of === 'inflow' ? 'Hepatic inflow' : 'Distribution of portal venous flow'}
         build={(c) => {
           if (!parts) return pendingFrame(`flows|${of}`, c.w, Math.round(8 * c.type.sm));
-          const o = flowsFrame({ of, parts, healthy: hParts, tiers: tiers.current }, c); tiers.current = o.tiers; return o.frame; }} />
+          const o = flowsFrame({ of, parts, healthy: hParts, tiers: tiers.current, reserve }, c); tiers.current = o.tiers; return o.frame; }} />
     </div>
   );
 }

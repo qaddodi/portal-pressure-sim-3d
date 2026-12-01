@@ -27,6 +27,8 @@ export interface PlaneIn {
   walk?: WalkState;
   /** where Baveno VIII's rules do not apply to the case ('congested' or 'vascular': charts/stiff/context.ts): the dot stays, dimmed, and the reading says so instead of naming a zone */
   ctx?: string | null;
+  /** a widget card stands at the tallest the reading under the plot can need (three lines), whatever the patient (rec 75) */
+  reserve?: boolean;
   /** the room the card leaves the chart, px (2D --pz-room): the guideline card's graph is never taller than it less the key and the reading */
   room?: number;
   /** the plot's height, px; the default is the 2D one at this width */
@@ -200,12 +202,14 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
       y += rh;
     }
     const reading = spec.ring ? planeReading(pl, spec.ring, spec.ctx) : '';
+    let lines3 = 0;
     if (reading) {
       y += 4;
       const rl = wrapWords(reading, W, fs, 400, measure, 3);
       rl.forEach((t, i) => say(W / 2, y + fs * (1 + i * 1.3), t, { fill: text2, weight: 400 } as Look, { anchor: 'middle' }));
-      y += rl.length * fs * 1.3;
+      y += rl.length * fs * 1.3; lines3 = rl.length;
     }
+    if (spec.reserve && lines3 < 3) y += (lines3 ? 0 : 4) + (3 - lines3) * fs * 1.3;
   } else if (pl.noWords) { ckey(); source(); }
   else if (pl.key === 'never') source();
   else if (pl.key !== false) { fullKey(); source(); }

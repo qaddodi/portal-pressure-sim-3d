@@ -5,7 +5,6 @@ import { measure } from '../measure.ts';
 import { contrast, withAlpha, type Rgba } from '../colour.ts';
 import { look } from '../looks.ts';
 import type { Frame, Shape } from '../scene.ts';
-import { flowsLink } from '../link.ts';
 import { LIVER, OTHER, ROUTES, INFLOW, barOrder, flowsSummary, type Part } from './parts.ts';
 import { inflowGeo, inflowLabels, inflowMarker, inflowSpans, routeGeo, routeLayout, routeHeight, INFLOW_SHORT, VAL_W, type Tiers } from './layout.ts';
 
@@ -15,7 +14,7 @@ const TONE = new Map<string, string>([...PORTAL_IDS, ...INFLOW].map(([id, , tone
 /** Pill rows the card allows (a card is never taller than the screen): the smallest routes join Other past this. */
 export const MAX_PILL_ROWS = 2;
 
-export interface FlowsArgs { of: 'portal' | 'inflow'; parts: readonly Part[]; healthy: readonly Part[] | null; tiers: Tiers | null }
+export interface FlowsArgs { of: 'portal' | 'inflow'; parts: readonly Part[]; healthy: readonly Part[] | null; tiers: Tiers | null; /** a widget card stands at the tallest the bar can need (every pill row), so it never changes height as the patient moves: rec 75 */ reserve?: boolean }
 export interface FlowsOut { frame: Frame; tiers: Tiers; parts: Part[] }
 
 export function flowsFrame(a: FlowsArgs, c: ChartCtx): FlowsOut {
@@ -34,7 +33,7 @@ function routesFrame(a: FlowsArgs, c: ChartCtx): FlowsOut {
   const geo0 = routeGeo(f), hh = geo0.pillsT + MAX_PILL_ROWS * geo0.ph + (MAX_PILL_ROWS - 1) * geo0.pg;
   const lay = routeLayout(a.parts, w, hh, f, measure, a.healthy, a.tiers);
   const { geo, spans, tiers, pills, mark } = lay;
-  const h = Math.ceil(routeHeight(lay.rows, geo)) + 2, yT = geo.barT;
+  const h = Math.ceil(routeHeight(a.reserve ? MAX_PILL_ROWS : lay.rows, geo)) + 2, yT = geo.barT;
   const nameL = lk('flows.lab.n'), valL = lk('flows.lab.v'), mkLine = lk('flows.mk.line'), mkText = lk('flows.mk.text'), pillText = lk('flows.pill.text'), lead = lk('flows.lead');
   const surface = c.pal.tok('surface');
   const by = new Map(spans.map((s, i) => [s.id, { s, tier: tiers[i]!, pill: pills.find((p) => p.id === s.id) }]));
@@ -56,14 +55,13 @@ function routesFrame(a: FlowsArgs, c: ChartCtx): FlowsOut {
     const cx = e ? (e.s.a + e.s.b) / 2 : w / 2, ink = barInk(lk('flows.seg', TONE.get(id)!).fill!, surface);
     const full = !!e && e.tier === 0;
     // on the segment: its name and percent, solid ink, no halo; the same weights for every part (name 500, percent 600)
-    const link = flowsLink(id), on = link ? { link, linkQuiet: true } : {}, under = link ? { link } : {};   // (rec 84: a part's name lights its vessels; on the bar it is never retinted)
-    shapes.push({ k: 'text', x: cx, y: yT + geo.n1, s: full ? NAME.get(id)! : '', size: nameL.size!, weight: nameL.weight, color: ink, alpha: full ? 1 : 0, anchor: 'middle', ...on });
+    shapes.push({ k: 'text', x: cx, y: yT + geo.n1, s: full ? NAME.get(id)! : '', size: nameL.size!, weight: nameL.weight, color: ink, alpha: full ? 1 : 0, anchor: 'middle' });
     shapes.push({ k: 'text', x: cx, y: full ? yT + geo.n2 : yT + geo.mid, s: full && e ? `${e.s.pct}%` : '', size: valL.size!, weight: VAL_W, color: ink, alpha: full ? 1 : 0, anchor: 'middle' });
     // a part too narrow for its name: name and percent under the bar in the card's text colour, on a thin leader from the part (docs/HUMANIZED-DESIGN.md: plain words, no capsule).
     // (the slot's leader stays, clear, so two frames still pair up and the words glide)
     const pill = e?.pill, py = pill ? geo.pillsT + pill.row * (geo.ph + geo.pg) : geo.pillsT, lx = pill ? pill.lx : cx;
     shapes.push({ k: 'line', x1: lx, y1: geo.barB + 0.15 * f, x2: lx, y2: pill ? py - 0.1 * f : geo.barB + 0.15 * f, pen: { color: withAlpha(lead.stroke!, pill ? 1 : 0), w: lead.width!, cap: 'round' } });
-    shapes.push({ k: 'text', x: pill ? pill.cx : cx, y: py + geo.ph / 2 + 0.36 * f, s: pill && e ? `${NAME.get(id)} ${e.s.pct}%` : '', size: pillText.size!, weight: VAL_W, color: pillText.fill!, alpha: pill ? 1 : 0, anchor: 'middle', ...under });
+    shapes.push({ k: 'text', x: pill ? pill.cx : cx, y: py + geo.ph / 2 + 0.36 * f, s: pill && e ? `${NAME.get(id)} ${e.s.pct}%` : '', size: pillText.size!, weight: VAL_W, color: pillText.fill!, alpha: pill ? 1 : 0, anchor: 'middle' });
   }
   const frame: Frame = { w, h, shapes, label: flowsSummary(lay.parts, a.healthy, 'portal') };
   return { frame, tiers: Object.fromEntries(spans.map((s, i) => [s.id, tiers[i]!])), parts: lay.parts };
@@ -97,9 +95,8 @@ function inflowFrame(a: FlowsArgs, c: ChartCtx): FlowsOut {
       continue;
     }
     const { s, l } = e, d = l.tier, ink = barInk(lk('flows.seg', TONE.get(id)!).fill!, surface);
-    const link = flowsLink(id), on = link ? { link, linkQuiet: true } : {}, under = link ? { link } : {};   // (rec 84: a part's name lights its vessels; on the bar it is never retinted)
     if (d <= 1) {
-      shapes.push({ k: 'text', x: l.cx, y: yT + geo.n1, s: d ? INFLOW_SHORT[id]! : NAME.get(id)!, size: nameL.size!, weight: nameL.weight, color: ink, anchor: 'middle', ...on },
+      shapes.push({ k: 'text', x: l.cx, y: yT + geo.n1, s: d ? INFLOW_SHORT[id]! : NAME.get(id)!, size: nameL.size!, weight: nameL.weight, color: ink, anchor: 'middle' },
         { k: 'text', x: l.cx, y: yT + geo.n2, s: `${s.pct}%`, size: valL.size!, weight: valW, color: ink, anchor: 'middle' },
         { k: 'line', x1: l.cx, y1: yT, x2: l.cx, y2: yT, pen: { color: withAlpha(text, 0), w: 1 } });
     } else if (d === 2) {
@@ -108,7 +105,7 @@ function inflowFrame(a: FlowsArgs, c: ChartCtx): FlowsOut {
         { k: 'line', x1: l.cx, y1: yT, x2: l.cx, y2: yT, pen: { color: withAlpha(text, 0), w: 1 } });
     } else if (d === 3) {
       const half = (l.tw ?? 0) / 2, cx = Math.min(Math.max((s.a + s.b) / 2, l.cx - half), l.cx + half);
-      shapes.push({ k: 'text', x: l.cx, y: geo.base, s: l.text ?? '', size: nameL.size!, weight: lk('flows.pill.k').weight, color: text, anchor: 'middle', halo, ...under },
+      shapes.push({ k: 'text', x: l.cx, y: geo.base, s: l.text ?? '', size: nameL.size!, weight: lk('flows.pill.k').weight, color: text, anchor: 'middle', halo },
         { k: 'text', x: l.cx, y: yT + geo.n2, s: '', size: valL.size!, weight: valW, color: text, alpha: 0, anchor: 'middle', halo },
         { k: 'line', x1: cx, y1: yT, x2: cx, y2: geo.base + 0.3 * f, pen: { color: lead.stroke!, w: lead.width! } });
     } else {
@@ -116,6 +113,6 @@ function inflowFrame(a: FlowsArgs, c: ChartCtx): FlowsOut {
         { k: 'line', x1: l.cx, y1: yT, x2: l.cx, y2: yT, pen: { color: withAlpha(text, 0), w: 1 } });
     }
   }
-  const frame: Frame = { w, h: Math.ceil(geo.h) + 2, shapes, label: flowsSummary(a.parts, a.healthy, 'inflow') };
+  const frame: Frame = { w, h: Math.max(Math.ceil(geo.h) + 2, a.reserve ? Math.ceil(routeHeight(MAX_PILL_ROWS, routeGeo(f))) + 2 : 0), shapes, label: flowsSummary(a.parts, a.healthy, 'inflow') };
   return { frame, tiers: Object.fromEntries(spans.map((s, i) => [s.id, labs[i]!.tier])), parts: [...a.parts] };
 }
