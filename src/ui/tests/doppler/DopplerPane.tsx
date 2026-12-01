@@ -191,18 +191,23 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
   );
   return (
     <div className="dop instrument-view" data-pane="doppler" data-kind={kind}>
-      <div className="dop-head">
-        <select className="select dop-vessel" aria-label="Vessel" value={probe} style={{ width: vesselW }} onChange={(e) => setDopplerProbe(e.target.value)}>
-          {(PROBES as { id: string }[]).map((x) => <option key={x.id} value={x.id} title={EDGES[EI[x.id]!].label}>{probeName(x)}</option>)}
-        </select>
-        <div className="dop-btns">
-          <div className="dop-modes" role="group" aria-label="Doppler display">
-            {modes.map((x) => <button key={x.id} type="button" className="dop-mode-opt" data-mode={x.id} aria-pressed={mode === x.id} title={`Doppler display: ${x.label}`} onClick={() => { m.mode = x.id; setMode(x.id); tuned(); }}>{x.short}</button>)}
+      {p.tune ? (
+        // a widget card's face names its vessel and nothing else: the display, the flow direction and the window are on its back (rec 13, docs/approved/card-controls.md A1)
+        <div className="dop-head wg-dop-head"><span className="dop-vname">{EDGES[EI[probe]!].label}</span></div>
+      ) : (
+        <div className="dop-head">
+          <select className="select dop-vessel" aria-label="Vessel" value={probe} style={{ width: vesselW }} onChange={(e) => setDopplerProbe(e.target.value)}>
+            {(PROBES as { id: string }[]).map((x) => <option key={x.id} value={x.id} title={EDGES[EI[x.id]!].label}>{probeName(x)}</option>)}
+          </select>
+          <div className="dop-btns">
+            <div className="dop-modes" role="group" aria-label="Doppler display">
+              {modes.map((x) => <button key={x.id} type="button" className="dop-mode-opt" data-mode={x.id} aria-pressed={mode === x.id} title={`Doppler display: ${x.label}`} onClick={() => { m.mode = x.id; setMode(x.id); tuned(); }}>{x.short}</button>)}
+            </div>
+            <button type="button" className="dop-tint dop-inv" aria-pressed={invert} title="Invert the display: show flow away from the probe above the baseline; swaps the toward/away colors" onClick={() => { m.invert = !m.invert; setInvert(m.invert); tuned(); }}><i aria-hidden="true">⇅</i><span className="dop-lbl">Invert</span></button>
+            <button type="button" className="dop-tint dop-sweep" title={`Sweep window: ${WINDOWS[sweepIndex]} seconds. Tap to cycle.`} aria-label={`Doppler sweep duration: ${WINDOWS[sweepIndex]} seconds. Activate to cycle.`} onClick={() => { m.cycleSweep(); setSweepIndex(m.sweepIndex); tuned(); }}><I n="clock" /><span className="dop-sweep-label">{WINDOWS[sweepIndex]} s</span></button>
           </div>
-          <button type="button" className="dop-tint dop-inv" aria-pressed={invert} title="Invert the display: show flow away from the probe above the baseline; swaps the toward/away colors" onClick={() => { m.invert = !m.invert; setInvert(m.invert); tuned(); }}><i aria-hidden="true">⇅</i><span className="dop-lbl">Invert</span></button>
-          <button type="button" className="dop-tint dop-sweep" title={`Sweep window: ${WINDOWS[sweepIndex]} seconds. Tap to cycle.`} aria-label={`Doppler sweep duration: ${WINDOWS[sweepIndex]} seconds. Activate to cycle.`} onClick={() => { m.cycleSweep(); setSweepIndex(m.sweepIndex); tuned(); }}><I n="clock" /><span className="dop-sweep-label">{WINDOWS[sweepIndex]} s</span></button>
         </div>
-      </div>
+      )}
       <div className="dop-main">
         <div className="chart-box dark dop-box" style={host.box(h0)}>
           <Cv at={cv.ref}><Chart tag="doppler" painter={painter} glide={false} deps={[mode, invert, sweepIndex, h, probe, gate, optKey, ovTop]} label={rep?.aria || 'Spectral Doppler'}

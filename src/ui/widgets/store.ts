@@ -62,7 +62,7 @@ interface WidgetStore {
   dir: 1 | -1;
   pinned: CardId[];
   tune: Tunes;
-  /** the gallery card last worked on a Mac (a press anywhere on it); a pinned card is never it (docs/approved/card-controls.md, 2.1) */
+  /** the card last pressed on a Mac, pinned or in the gallery (docs/approved/card-controls.md, rec 12, which replaced 2.1): it stays while it is on screen */
   worked: CardId | null;
   /** the card in use: the only card whose device stands on the figure (WidgetsUi publishes it: a Mac's worked gallery card, a phone's sheet card; null when shut) */
   inUse: CardId | null;
@@ -94,13 +94,18 @@ export const useWidgets = create<WidgetStore>((set, get) => ({
   setWorked: (id) => { if (get().worked !== id) set({ worked: id }); },
   setInUse: (id) => { if (get().inUse !== id) set({ inUse: id }); },
   setTune: (id, t) => { const tune = { ...get().tune, [id]: t }; save({ pinned: get().pinned, tune }); set({ tune }); },
-  toggle: () => set({ open: !get().open, worked: null }),
-  close: () => set({ open: false, worked: null }),
+  // (shutting the gallery lets go a gallery card in use; a pinned one stays in use)
+  toggle: () => { const s = get(); set({ open: !s.open, worked: s.worked && s.pinned.includes(s.worked) ? s.worked : null }); },
+  close: () => { const s = get(); set({ open: false, worked: s.worked && s.pinned.includes(s.worked) ? s.worked : null }); },
   show: (id) => { const s = get(); set({ open: true, group: groupOf(id), card: id, dir: CARD_IDS.indexOf(id) >= CARD_IDS.indexOf(s.card) ? 1 : -1, worked: id, seek: id }); },
   pickGroup: (g) => { const s = get(); if (g === s.group) return; const first = cardsOf(g)[0]!; set({ group: g, card: first, dir: GROUPS.indexOf(g) > GROUPS.indexOf(s.group) ? 1 : -1 }); },
   step: (dir) => { const next = stepCard(get().card, dir); set({ card: next, group: groupOf(next), dir }); },
-  pin: (id, at, fits) => { const pinned = pinInto(get().pinned, id, at, fits); save({ pinned, tune: get().tune }); set({ pinned, worked: get().worked === id ? null : get().worked }); },
-  unpin: (id) => { const pinned = get().pinned.filter((x) => x !== id); save({ pinned, tune: get().tune }); set({ pinned }); },
+  pin: (id, at, fits) => { const pinned = pinInto(get().pinned, id, at, fits); save({ pinned, tune: get().tune }); set({ pinned }); },
+  unpin: (id) => {
+    const s = get(), pinned = s.pinned.filter((x) => x !== id);
+    save({ pinned, tune: s.tune });
+    set({ pinned, worked: s.worked === id && !s.open ? null : s.worked });
+  },
 }));
 
 /** The shell's sheet slot as the cards see it (shell/store.ts useShell): which menu or sheet is up, and whether a shell panel is. */

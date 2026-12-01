@@ -46,7 +46,23 @@
 .wg-slayer.ir-tips { overflow: visible; }
 .wg-sover { position: absolute; inset: 0; display: flex; flex-direction: column; }
 .wg-sover .ir-curves, .wg-sover [data-sub-view] { flex: 1; min-height: 0; }
-.wg-snone { grid-area: 1 / 1; align-self: center; justify-self: center; max-width: 30ch; margin: 0; text-align: center; font: 500 var(--s-lab, 13.5px)/1.45 var(--font-ui); color: var(--text-2);
-  opacity: 0; transition: opacity var(--d-small) var(--ease); }
-.wg-snone[data-on] { opacity: 1; }
+.wg-snone { grid-area: 1 / 1; align-self: center; justify-self: center; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 30ch; text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity var(--d-small) var(--ease); }
+.wg-snone > p { margin: 0; font: 500 var(--s-lab, 13.5px)/1.45 var(--font-ui); color: var(--text-2); }
+.wg-snone[data-on] { opacity: 1; pointer-events: auto; }
 .wg-sfoot { margin: 0; font: 500 var(--s-cap, 12px)/1.3 var(--font-ui); color: var(--text-3); }
+
+/* The card in use (rec 12): the card last pressed, pinned or in the gallery; its device is on the figure, and its name is told by weight. */
+.wg-card .wg-name { transition: font-weight var(--d-small) var(--ease); }
+.wg-card[data-in-use] .wg-name { font-weight: 700; }   /* (Source Serif 4 is served 400 to 700: the heaviest it has, over the 600 of every other name) */
+
+/* A back row whose words need more room than beside its name (the stent's View, rec 24): the words go under the name when the back is narrower than they need (a 375 px phone). */
+.wg-back { container-type: inline-size; }
+@container (max-width: 380px) {
+  .wg-row-wide { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; max-height: none; }
+  .wg-row-wide > .wg-rc { justify-content: flex-start; }
+}
+
+/* The Doppler card's face names its vessel (rec 13): its choices are on the back. */
+.wg-dop-head { align-items: center; min-height: var(--hit, 36px); }
+.dop-vname { font: 600 var(--t-lab, 14px)/1.2 var(--ui, var(--font-ui)); color: var(--text); }
