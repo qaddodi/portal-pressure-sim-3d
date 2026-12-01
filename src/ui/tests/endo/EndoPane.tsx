@@ -28,7 +28,7 @@ import { endoRows } from '../readings-rows.ts';
 import { readingsOf, scopeOptions, type EndoOpt } from './readings.ts';
 import { useUi } from '../../ui-store.ts';
 import { scopeBeside } from '../../layout/card-size.ts';
-import { useEngineAwake, useRest } from '../../cards/rest.ts';
+import { useEngineAwake, useRest } from '../../cards/CardBoundary.tsx';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -43,7 +43,7 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, ban
   const beside = useUi((s) => scopeBeside(s.vp.w, s.vp.h));
   useSlidePin((s) => s.n);   // (a slide's own numbers: the readings follow the state it pins)
   const pin = slide ? pinnedVarix() : null, pinRef = useRef(pin); pinRef.current = pin;
-  // (a widget card's gate, cards/rest.ts: an unseen card's scope stands still and holds no clock; a Tests pane or a slide's card never rests)
+  // (a widget card's gate, cards/CardBoundary.tsx: an unseen card's scope stands still and holds no clock; a Tests pane or a slide's card never rests)
   const rest = useRest();
   const json = useEngineAwake((s) => { void s.frames; return JSON.stringify(readingsOf(latest.frame, opt, slide ? pinnedVarix() : null)); });
   const r = useMemo(() => (json && json !== 'null' ? JSON.parse(json) as NonNullable<ReturnType<typeof readingsOf>> : null), [json]);

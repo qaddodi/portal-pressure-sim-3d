@@ -3,7 +3,7 @@
 // styled by the 2D stylesheet's own rules (the view is 2D's `.instrument-view.wall-view` in the Endoscopy pane). It follows the model: each frame of the engine draws the picture again where a number moved, and a tile's words change only when they print differently.
 import { useEffect, useMemo, useRef } from 'react';
 import { latest, onFrame } from '../../../engine/index.ts';
-import { useEngineAwake, useRest } from '../../cards/rest.ts';
+import { useEngineAwake, useRest } from '../../cards/CardBoundary.tsx';
 import { NODES } from '../../../engine/hales/portal/topology.js';
 import { wallRows } from '../readings-rows.ts';
 import { Chart, useLookId, type ChartCtx } from '../../charts/Chart.tsx';
@@ -44,7 +44,7 @@ export function WallView({ square, slide = false, ghost = false }: { square: num
     key.current = k;
     return wallFrame({ v, pVar, share }, size, fs, c.pal, c.look, geom.current).frame;
   };
-  // (a widget card's gate, cards/rest.ts: unseen, the wall takes no frames; it draws the model as it stands on waking)
+  // (a widget card's gate, cards/CardBoundary.tsx: unseen, the wall takes no frames; it draws the model as it stands on waking)
   useEffect(() => {
     const show = () => { if (rest.resting) return; const c = ctx.current, p = painter.current; if (!c || !p) return; const fr = frameNow(c, false); if (fr) p.show(fr, false); };
     const off = onFrame(show), wake = rest.listen(show);

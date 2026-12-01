@@ -4,7 +4,7 @@
 // is kept by the card, and only a changed patient, setting, stent or day makes another. After a TIPS nothing here says HVPG.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { engine, latest, patient, shownParams } from '../../../engine/index.ts';
-import { useEngineAwake } from '../../cards/rest.ts';
+import { useEngineAwake } from '../../cards/CardBoundary.tsx';
 import { BENCH_DP } from '../../../engine/hales/portal/stent-geom.js';
 import { CurveCard } from '../../charts/curve/CurveCard.tsx';
 import type { RunFn, SlideState, State } from '../../charts/curve/data.ts';

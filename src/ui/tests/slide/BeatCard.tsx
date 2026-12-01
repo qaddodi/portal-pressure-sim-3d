@@ -15,7 +15,7 @@ import { hiddenNow } from '../hidden.ts';
 import { OverTimePane } from '../trace/OverTimePane.tsx';
 import { beatFrame, beatReadings, BEAT_CARD_S, type BeatReadings } from './beat-frame.ts';
 import { setBeatCard } from './beat-agree.ts';
-import { useRest } from '../../cards/rest.ts';
+import { useRest } from '../../cards/CardBoundary.tsx';
 
 type Fp = Record<string, unknown> | null;
 const NOT_SHOWN = '—';
@@ -49,7 +49,7 @@ export function BeatCard({ fp, before = null, deltaLabel, ekg = true, bp = false
   useEffect(() => { startFeed(); }, []);
   const hid = hiddenNow();
   const painter = useRef<ChartPainter | null>(null), ctx = useRef<ChartCtx | null>(null);
-  // (a widget card's gate, cards/rest.ts: an unseen card's strip stands still and holds no clock, the record kept; a slide's card never rests)
+  // (a widget card's gate, cards/CardBoundary.tsx: an unseen card's strip stands still and holds no clock, the record kept; a slide's card never rests)
   const rest = useRest();
   const wall = useRef(0), dirty = useRef(true);
   const inp = useRef({ fp, before, deltaLabel, ekg, bp });

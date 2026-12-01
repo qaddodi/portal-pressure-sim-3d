@@ -4,7 +4,7 @@
 // is drawn into that room when chosen, and with no stent in the patient the same room says so (the figure under it eases its stent out, so nothing jumps when one is put in).
 import type { ReactNode } from 'react';
 import { latest } from '../../engine/index.ts';
-import { useEngineAwake } from '../cards/rest.ts';
+import { useEngineAwake } from '../cards/CardBoundary.tsx';
 import { useParamsTick } from '../action/params.ts';
 import { StentTiles } from '../action/stent/StentPanel.tsx';
 import { useMeasureLens } from '../charts/useMeasureLens.ts';

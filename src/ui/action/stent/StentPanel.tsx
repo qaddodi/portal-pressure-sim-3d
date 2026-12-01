@@ -10,7 +10,7 @@ import { create } from 'zustand';
 import { SwitchNum } from '../../patients/SwitchNum.tsx';
 import { LUMEN_STEP, lumenShown, shareFor } from '../../../engine/hales/portal/stent-geom.js';
 import { latest } from '../../../engine/index.ts';
-import { useEngineAwake } from '../../cards/rest.ts';
+import { useEngineAwake } from '../../cards/CardBoundary.tsx';
 import { fmt } from '../../charts/fmt.ts';
 import { D_SURFACE, D_SMALL, EASE_ARRIVE } from '../../tests/copied/ease.copied.js';
 import { currentParams, updateParams, useParamsTick } from '../params.ts';

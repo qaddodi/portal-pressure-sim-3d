@@ -3,7 +3,7 @@
 // same object never redraws for a beat-to-beat wobble, and it is worked out at most four times a second, never per frame.
 import { CMP } from '../compare/words.ts';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { useResting } from '../cards/rest.ts';
+import { useResting } from '../cards/CardBoundary.tsx';
 import { frameFp, liveFp } from '../../decks/hp/figure-engine.ts';
 import { useCompare } from '../compare/store.ts';
 import { onFrame, useEngine } from '../../engine/index.ts';
@@ -55,7 +55,7 @@ function subscribe(cb: () => void): () => void {
 const snap = (): Fp | null => { if (!wanted) read(); return shown; };
 
 const still = (): (() => void) => () => undefined;
-/** The live patient's fingerprint: a new object only when a printed number changed. Null before the first frame. While its card rests (cards/rest.ts) it is the one it last
+/** The live patient's fingerprint: a new object only when a printed number changed. Null before the first frame. While its card rests (cards/CardBoundary.tsx) it is the one it last
  *  read and nothing is read for it; on waking, the model's as it stands. */
 export function useLiveFp(): Fp | null {
   useEngine((s) => s.presetId);
