@@ -101,3 +101,55 @@ test('rec 25: one words control and one row for every back, the back is named by
   assert.match(flip, /aria-label=\{`\$\{nameOf\(id\)\} settings`\}/);
   assert.match(flip, /clock\.after\(\(\) => \{ busy\.current = false; \}/);
 });
+
+// Fable recs 57, 58 and 59 (1 Dec 2026): backs on slide cards only where the slide offers the choice, from what the slide shows; the Child–Pugh and MELD back on the one words control and path; the Vessel menu.
+test('rec 57: a slide card has a back only where its own tool offers the choice, and the back starts from what the slide shows (every slide of every deck)', async () => {
+  const { AG_IDS, loadAgDeck } = await import('../src/decks/ag/index.ts');
+  const { HP_IDS, loadHpDeck } = await import('../src/decks/hp/index.ts');
+  const { RW_IDS } = await import('../src/decks/rw/copied/index.ts');
+  const { loadSource } = await import('../src/decks/source.ts');
+  const { SLIDE_BACK, slideDefaults, slideOffers } = await import('../src/ui/talk/slide-tune.ts');
+  type Rec = Record<string, unknown>;
+  const slides: { at: string; s: Rec }[] = [];
+  for (const id of AG_IDS) for (const s of (await loadAgDeck(id)).slides) slides.push({ at: `${id}/${s.id}`, s: s as unknown as Rec });
+  for (const id of HP_IDS) for (const s of (await loadHpDeck(id)).slides) slides.push({ at: `${id}/${s.id}`, s: s as unknown as Rec });
+  for (const id of RW_IDS) for (const s of (await loadSource(id)).slides) slides.push({ at: `${id}/${s.id}`, s: s as unknown as Rec });
+  const offered: Record<string, number> = {};
+  for (const { at, s } of slides) {
+    const tool = s.tool as Rec | undefined, kind = tool ? String(tool.kind) : null;
+    if (!tool || !kind || !(kind in SLIDE_BACK)) { assert.equal(slideOffers(kind, tool, s.tiles), false, `${at}: no back on a slide with no such tool`); continue; }
+    const yes = slideOffers(kind, tool, s.tiles), d = slideDefaults(tool);
+    if (yes) offered[kind] = (offered[kind] ?? 0) + 1;
+    if (kind === 'fibroscan') {
+      const both = Array.isArray(s.tiles) && s.tiles.includes('lsm') && s.tiles.includes('ssm');
+      assert.equal(yes, both, `${at}: FibroScan's organ is offered only where the tiles name both organs`);
+      assert.equal(d.fibroscan?.organ, tool.organ === 'spleen' ? 'spleen' : 'liver', `${at}: the back starts from the slide's organ`);
+    }
+    if (kind === 'doppler') {
+      assert.equal(yes, tool.probe !== 'scope', `${at}: the EUS slide (the scope is the probe) has no Doppler back`);
+      assert.equal(d.doppler?.mode, tool.mode === 'color' ? 'velocity' : tool.mode ?? 'spectrum', `${at}: the Doppler back starts from the slide's display, not the widget's Spectrum`);
+    }
+    if (kind === 'lumen') {
+      assert.equal(yes, tool.name == null && tool.site == null && tool.was == null, `${at}: a cross-section that names its place or its before has no vessel choice`);
+      assert.equal(d.lumen?.vessel, (tool.vessel as string | undefined) ?? 'PV_TRUNK');
+    }
+    if (kind === 'scope' || kind === 'wall') assert.equal(yes, false, `${at}: no slide offers both the scope and the wall`);
+  }
+  assert.ok(offered.doppler! > 30 && offered.lumen! >= 4 && offered.fibroscan === 2, JSON.stringify(offered));
+  // (the probe a back moved goes back to the slide's own vessel when the slide is left)
+  assert.match(read('src/ui/talk/SlideFlip.tsx'), /setDopplerProbe\(ownVessel\)/);
+});
+
+test('rec 58: the Child–Pugh and MELD back is the words control of every other back, through the one tune path, with no browser select', () => {
+  const flip = read('src/ui/widgets/Flip.tsx'), a = flip.indexOf('function ScoresBack'), body = flip.slice(a, flip.indexOf('function WhatIfBack'));
+  assert.doesNotMatch(body, /<select|<option|useWidgets|setTune\(/, 'no select and no straight write to the kept settings');
+  assert.match(body, /useTuneOf\('scores'\)/);
+  assert.equal((body.match(/<Words/g) ?? []).length, 2, 'the labs and the encephalopathy are the words control');
+});
+
+test('rec 59: the Vessel menu closes when the page moves under it, takes the focus and the arrow keys, and keeps a crisp edge', () => {
+  const tsx = read('src/ui/widgets/VesselMenu.tsx'), css = read('src/ui/widgets/flip.css');
+  assert.match(tsx, /addEventListener\('scroll', away, true\)/); assert.match(tsx, /addEventListener\('resize', away\)/);
+  assert.match(tsx, /'ArrowDown'/); assert.match(tsx, /'ArrowUp'/); assert.match(tsx, /\.focus\(/);
+  assert.doesNotMatch(css, /\.wg-vmenu[^}]*mask-image/, 'no fade to nothing over the menu\'s foot');
+});
