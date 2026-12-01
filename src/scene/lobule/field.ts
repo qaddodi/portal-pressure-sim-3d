@@ -16,6 +16,8 @@ import { GROW_H, TAU_LO } from './growth.ts';
 import { PX_PER_R, TRACT_REACH_PX, tractRadiusPx, tractSoftPx } from './collagen-edge.ts';
 import { hexOf, lookColours, type RGB } from './lz-colours.ts';
 import { triPalette } from './trichrome.ts';
+import { retPalette } from './trichrome.ts';
+import { stainSuffix, type StainKind } from './trichrome.ts';
 import type { LookId } from '../../looks/looks.ts';
 
 /** The tile's lobule radius in pixels (2D's FIELD_RS step that a lobule on an iPad's screen uses). */
@@ -54,7 +56,9 @@ export function fieldQuantizer(): (s: { septU: number; fibPre: number; fibPost: 
   const q = (k: keyof FieldState, x: number) => { const v = x || 0, o = last[k]; return o !== undefined && Math.abs(v - o) < 0.09 ? o : (last[k] = Math.round(v * 8) / 8); };
   return (m) => ({ su: q('su', m.septU), pre: q('pre', m.fibPre), post: q('post', m.fibPost), sin: q('sin', m.fibSin), cong: q('cong', m.congU) });
 }
-export const fieldKey = (s: FieldState, look: LookId, tri = false): string => `${look}|${s.su},${s.pre},${s.post},${s.sin},${s.cong}${tri ? '|t' : ''}`;
+export const fieldKey = (s: FieldState, look: LookId, stain: StainKind | boolean | null = null): string =>
+  `${look}|${s.su},${s.pre},${s.post},${s.sin},${s.cong}${stainOf(stain) ? `|${stainSuffix(stainOf(stain))}` : ''}`;
+const stainOf = (s: StainKind | boolean | null): StainKind | null => (s === true ? 'trichrome' : s === false ? null : s);
 
 /** The tile is painted and then read back (getImageData, for the blur): a canvas that is read back is kept in main memory.
  *  On a GPU canvas every read stalls the GPU (the console's "GPU stall due to ReadPixels"). */
@@ -62,15 +66,16 @@ const READ_BACK: CanvasRenderingContext2DSettings = { willReadFrequently: true }
 
 /** Paints 2D's tile for a look and state into a canvas made by mk(w, h) (null in node: the tile's size is still worked out). Returns the canvas. */
 export function paintFieldTile(
-  look: LookId, fs: FieldState, mk: (w: number, h: number) => HTMLCanvasElement | null, R = FIELD_TILE_R, tri = false,
+  look: LookId, fs: FieldState, mk: (w: number, h: number) => HTMLCanvasElement | null, R = FIELD_TILE_R, stain: StainKind | boolean | null = null,
 ): { cv: HTMLCanvasElement | null; tw: number; th: number } {
-  const L = lookColours(look), T = tri ? triPalette(L.dark) : null;
+  const kind = stainOf(stain), L = lookColours(look), T = kind === 'trichrome' ? triPalette(L.dark) : null, Rt = kind === 'reticulin' ? retPalette() : null;
   useTokens((n: string, a?: number | string) => L.tk(n, a));   // (the bands' fibroblast nuclei read --lz-shade through the painter's own reader)
   let cv: HTMLCanvasElement | null = null;
   const drawTile = makeDrawTile({
     tk: (n: string, a?: number | string) => L.tk(n, a),
     // (the Trichrome stain: the tile's collagen tract in the stain's blue; its plates and bands below in the stain's pink and pale blue)
-    cssRGB01: (n: string) => (T && n === '--lz-septum' ? T.collagen : L.rgb01(n)),
+    // (the Reticulin: the collagen golden brown, the cords pale pink, the strokes between them the blurred black lattice, reticulin.ts)
+    cssRGB01: (n: string) => (T && n === '--lz-septum' ? T.collagen : Rt && n === '--lz-septum' ? Rt.collM : L.rgb01(n)),
     recordPaint: (w: number, h: number, paint: (c: CanvasRenderingContext2D) => void) => {
       cv = mk(w, h);
       const ctx = cv?.getContext('2d', READ_BACK);
@@ -79,8 +84,8 @@ export function paintFieldTile(
     },
   });
   const t: { R: number; tw?: number; th?: number } = { R };
-  const cell = T ? hexOf(T.cyto1) : L.text('--og-field-1') || L.text('--og-liver-1');
-  const gap = T ? hexOf(T.loose) : L.text('--og-field-2') || L.text('--og-liver-2');
+  const cell = T ? hexOf(T.cyto1) : Rt ? hexOf(Rt.cyto1) : L.text('--og-field-1') || L.text('--og-liver-1');
+  const gap = T ? hexOf(T.loose) : Rt ? hexOf(Rt.fieldGap) : L.text('--og-field-2') || L.text('--og-liver-2');
   drawTile(t, { cell, gap, cvc: L.text('--vein-systemic'), pvc: L.text('--vein-portal'), art: L.text('--artery'), duct: L.text('--bile-duct'), dark: L.dark, fs });
   // 2D's quiet copy's blur (a Gaussian of neighbourBlur(R) tile pixels, wrapping round the repeat so it shows no seam)
   const c = cv as HTMLCanvasElement | null;
@@ -215,8 +220,9 @@ export class NeighbourField {
   }
 
   /** The tile for a look and state (painted only when either changed). */
-  want(look: LookId, fs: FieldState, tri = false): boolean {
-    const k = fieldKey(fs, look, tri);
+  want(look: LookId, fs: FieldState, stain: StainKind | boolean | null = null): boolean {
+    const kind = stainOf(stain), tri = kind !== null;
+    const k = fieldKey(fs, look, kind);
     if (k === this.key) return false;
     const stainChanged = this.triOn !== tri && this.tex !== null;
     this.key = k; this.triOn = tri;
@@ -224,7 +230,7 @@ export class NeighbourField {
     (this.mat.uniforms.bg!.value as Color).setRGB(bg[0], bg[1], bg[2]);
     const gp = L.rgb01(L.text('--og-field-2') ? '--og-field-2' : '--og-liver-2'); (this.mat.uniforms.gapCol!.value as Color).setRGB(gp[0], gp[1], gp[2]);
     this.paints++;
-    const { cv } = paintFieldTile(look, fs, this.mk, FIELD_TILE_R, tri);
+    const { cv } = paintFieldTile(look, fs, this.mk, FIELD_TILE_R, kind);
     if (!cv) return true;
     if (this.tex && this.tex.image === cv) this.tex.needsUpdate = true;
     else {

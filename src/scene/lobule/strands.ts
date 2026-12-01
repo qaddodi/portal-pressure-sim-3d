@@ -9,6 +9,8 @@
 import { bandGeomInto } from './from2d/lobule-paint.generated.js';
 import { septaBands, tractCorners, type CollagenShape } from './collagen-paint.ts';
 import { SEPTA_AREA, areaAt } from './growth.ts';
+import { retPalette } from './trichrome.ts';
+import type { StainKind } from './trichrome.ts';
 
 type P2 = [number, number];
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -267,7 +269,10 @@ function ribbon(s: St, ta: number, tb: number, U: number, step: number, ws = 1):
 }
 
 interface Pal { y: number[]; m: number[]; d: number[]; floor: number[] }
-function palette(dark: boolean, tri: boolean): Pal {
+function palette(dark: boolean, tri: boolean, stain: StainKind = 'trichrome'): Pal {
+  // (the Reticulin's silver, reticulin.ts: the septa's type I collagen golden brown, docs/approved/reticulin.md)
+  if (tri && stain === 'reticulin') { const R = retPalette(); return { y: R.collY.map((v) => v * 255), m: R.collM.map((v) => v * 255), d: R.collD.map((v) => v * 255),
+    floor: R.collFloor.map((v) => v * 255) }; }
   if (tri) return { y: hex('#A8C8EA'), m: hex('#4F7DB8'), d: hex('#28508F'), floor: hex(dark ? '#7E96C4' : '#C3D3EC') };
   return dark
     ? { y: hex('#EBDDBB'), m: hex('#DBC799'), d: hex('#BFA573'), floor: hex('#835B46') }
@@ -365,12 +370,13 @@ const built = (G: CollagenShape, sc: number, B: number, cvR: number): Built => {
   return cache.bt;
 };
 
-/** The colour layer at full growth, premultiplied by the canvas, in a canvas two plates wide (n px each): the look's colours left, the Trichrome stain's right.
+/** The colour layer at full growth, premultiplied by the canvas, in a canvas two plates wide (n px each): the look's colours left, the stain's right (the Trichrome's, or the Reticulin's
+ *  when `stain` says so: the right half is repainted when the stain shown changes, lobule3d.ts).
  *  cvR: the vein's wall radius in plate units (x PLATE_S = world px). */
-export function paintStrands(c: Ctx, n: number, sc: number, B: number, G0: CollagenShape, cvRpx: number, dark: boolean): void {
+export function paintStrands(c: Ctx, n: number, sc: number, B: number, G0: CollagenShape, cvRpx: number, dark: boolean, stain: StainKind = 'trichrome'): void {
   const bt = built(G0, sc, B, cvRpx), sts = order(bt.sts);
   for (const tri of [false, true]) {
-    const P = palette(dark, tri);
+    const P = palette(dark, tri, stain), ret = tri && stain === 'reticulin';
     c.save(); c.translate(tri ? n : 0, 0);
     c.globalAlpha = FLOOR_ALPHA; c.fillStyle = rgb(P.floor);
     c.beginPath(); floorPath(c, bt, 1, G0); tractFloor(c, G0, bt, 1 - 0.08); c.fill('nonzero');
@@ -378,12 +384,13 @@ export function paintStrands(c: Ctx, n: number, sc: number, B: number, G0: Colla
     for (const s of sts) {
       const e = grown(s, gOf(s, 1), 1, bt.f); if (!e) continue;
       let col = ramp(P, s.v);
-      if (s.layer === 2) col = mix(P.y, [255, 255, 250], 0.25);
+      // (the fine bright fibres on top; under silver they are the reticulin in the septa: black)
+      if (s.layer === 2) col = ret ? retPalette().fibre.map((v) => v * 255) : mix(P.y, [255, 255, 250], 0.25);
       if (s.hue) col = [col[0]! * (1 + 0.035 * s.hue), col[1]!, col[2]! * (1 - 0.05 * s.hue)];
       const r = ribbon(s, e[0], e[1], bt.f.U, 2);
       c.globalAlpha = s.al * STRAND_FADE; c.fillStyle = rgb(col); fillPoly(c, r.L, r.R);
     }
-    fibroblasts(c, sts, bt.f, dark, tri);
+    fibroblasts(c, sts, bt.f, dark, tri && !ret);
     c.restore();
   }
   c.globalAlpha = 1;

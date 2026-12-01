@@ -10,9 +10,12 @@ import { paintStrands, paintStrandTimes } from './strands.ts';
 import { sinRadius } from './widths.ts';
 import { decodeTau, readBakedTau } from './tau-baked.ts';
 import type { LookId } from '../../looks/looks.ts';
+import type { StainKind } from './trichrome.ts';
 
 export interface PlateAsk { id: number; look: LookId; s: PlateState; zones: boolean; skip: number; cvR: number;
-  /** the Trichrome lens is on: the tissue is painted in its stain (trichrome.ts) */ tri?: boolean;
+  /** the stain shown (stain.ts): the tissue is painted in it (trichrome.ts, reticulin.ts) */ stain?: StainKind | null;
+  /** also paint the strands (the stain their right half wears changed, strandStain) */ strands?: boolean;
+  /** the stain the strands' right half is painted in (the Trichrome's unless the Reticulin is shown) */ strandStain?: StainKind;
   /** also paint the collagen layer (the look changed: collagen-paint.ts) */ collagen?: boolean;
   /** also give the arrival times (the first painting: collagen-tau.ts) */ tau?: boolean;
   /** where the build's baked arrival times are (tau-baked.ts): read instead of worked out, when there */ tauUrl?: string }
@@ -24,7 +27,7 @@ let canvas: OffscreenCanvas | null = null;
 const ctxOf = (c: OffscreenCanvas) => c.getContext('2d') as unknown as CanvasRenderingContext2D;
 
 self.onmessage = async (e: MessageEvent<PlateAsk>) => {
-  const { id, look, s, zones, skip, cvR, collagen, tau, tri, tauUrl } = e.data;
+  const { id, look, s, zones, skip, cvR, collagen, tau, stain, strands, strandStain, tauUrl } = e.data;
   // (the baked times are read while the plate is painted)
   const baked = tau ? readBakedTau(tauUrl) : null;
   const post = (m: unknown, t?: Transferable[]) => (self as unknown as { postMessage(m: unknown, t?: Transferable[]): void }).postMessage(m, t);
@@ -43,7 +46,7 @@ self.onmessage = async (e: MessageEvent<PlateAsk>) => {
       set(t, p, v) { return Reflect.set(t, p, v, t); },
     });
     const B = PLATE_BOX * PLATE_S, sc = PLATE_PX / (2 * B);
-    paintPlateWorld(wrapped, PLATE_PX, sc, -B, -B, { ...plateInput(shape, sins, cvR, s, look, tri === true), zonesOn: zones });
+    paintPlateWorld(wrapped, PLATE_PX, sc, -B, -B, { ...plateInput(shape, sins, cvR, s, look, stain ?? null), zonesOn: zones });
     const bmp = await createImageBitmap(canvas, { imageOrientation: 'flipY', premultiplyAlpha: 'premultiply' });
     const out: { id: number; bmp: ImageBitmap; cbmp?: ImageBitmap; sbmp?: ImageBitmap; stbmp?: ImageBitmap; tau?: Uint8Array } = { id, bmp }, tr: Transferable[] = [bmp];
     if (collagen) {
@@ -52,10 +55,10 @@ self.onmessage = async (e: MessageEvent<PlateAsk>) => {
       paintCollagenWorld(ctxOf(cCanvas), PLATE_PX, sc, -B, -B, collagenInput(shape, cvR, look));
       try { out.cbmp = await createImageBitmap(cCanvas, { imageOrientation: 'flipY', premultiplyAlpha: 'premultiply' }); tr.push(out.cbmp); } finally { cCanvas.width = 1; cCanvas.height = 1; cCanvas = null; }
     }
-    if (collagen) {
+    if (collagen || strands) {
       // the strands (strands.ts): the look's colours and the stain's, two plates wide, once per look
       let sCanvas: OffscreenCanvas | null = new OffscreenCanvas(PLATE_PX * 2, PLATE_PX);
-      paintStrands(ctxOf(sCanvas), PLATE_PX, sc, B, shape, cvR * PLATE_S, L.dark);
+      paintStrands(ctxOf(sCanvas), PLATE_PX, sc, B, shape, cvR * PLATE_S, L.dark, strandStain ?? 'trichrome');
       try { out.sbmp = await createImageBitmap(sCanvas, { imageOrientation: 'flipY', premultiplyAlpha: 'premultiply' }); tr.push(out.sbmp); }
       finally { sCanvas.width = 1; sCanvas.height = 1; sCanvas = null; }
     }

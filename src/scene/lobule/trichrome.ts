@@ -56,3 +56,69 @@ export function triPlateRgb(dark: boolean): { col: V3; dis: V3; gap: V3 } {
   const p = triPalette(dark);
   return { col: p.collagen, dis: liftL(p.collagen, 0.12, 0.7), gap: p.disse };
 }
+
+// ---- The Lobule's stains, one at a time (kept in this file: the boot entry's file ceiling, tests/boot-entry.test.ts) ----
+// The Lobule's stains (Trichrome, trichrome.ts; Reticulin, reticulin.ts): one at a time (Mohammad, 1 Dec 2026, reticulin build).
+// The figure shows one stain kind at an amount 0 to 1. A change from one stain to the other eases the shown one out to 0 first, then the other in, on the ONE rate and curve
+// (trichrome.ts TRI_EASE_MS, triEase),
+// so every part (cells, vessels, collagen, tissue plate, neighbouring lobules) reads one kind and one amount, and nothing snaps between two palettes.
+export type StainKind = 'trichrome' | 'reticulin';
+
+export interface StainLayers { trichrome: boolean; reticulin?: boolean }
+/** The stain the layers ask for (the Reticulin wins if both are set: the switch turns the other off, figure-switch.ts). */
+export const stainGoal = (l: StainLayers): StainKind | null => (l.reticulin ? 'reticulin' : l.trichrome ? 'trichrome' : null);
+
+/** One step of the stain toward the goal: the kind shown and its amount (linear, 0 to 1; read through triEase). `dk` is the step's share of the ease (dt / TRI_EASE_MS).
+ *  `ready(kind)` says whether everything that kind needs is in place (the strands painted in its colours): until then its amount waits at 0. */
+export function stepStainState(shown: StainKind | null, k: number, goal: StainKind | null, dk: number, ready: (s: StainKind) => boolean): { shown: StainKind | null; k: number } {
+  if (shown !== goal) {
+    if (shown !== null && k > 0) return { shown, k: Math.max(0, k - dk) };
+    // (from one stain to the other through none, one step: the neighbouring lobules' tile and the tissue plate go back to unstained before the other stain comes in)
+    return { shown: shown === null ? goal : null, k: 0 };
+  }
+  if (shown === null) return { shown, k: 0 };
+  if (!ready(shown)) return { shown, k };
+  return { shown, k: Math.min(1, k + dk) };
+}
+/** The plate key's suffix for a stain (the tissue is painted in it: a plate of its own). */
+export const stainSuffix = (s: StainKind | null): string => (s === 'trichrome' ? 't' : s === 'reticulin' ? 'r' : '');
+
+// ---- The Reticulin (silver) stain ----
+// The Reticulin (silver) stain on the Lobule (Mohammad picked mock 2 "Light pink", 1 Dec 2026, 3:13 PM ET; docs/approved/reticulin.md).
+// Gordon and Sweet's silver: reticulin fibres (type III collagen in the space of Disse) black, outlining each plate on its sinusoid faces (not each cell);
+// the cords pale pink with faint nuclei; the sinusoids pale empty channels; the septa's type I collagen golden brown with black fibres in it.
+// Only the colours live here, one source for the cells (hepatocytes.ts), the vessels (cel3d.ts MICRO_FS), the strands (strands.ts), the plate (plate.ts) and the neighbouring lobules (field.ts).
+// The stain eases on the same clock and curve as the Trichrome (trichrome.ts TRI_EASE_MS, triEase): only one stain is on at a time (stain.ts).
+
+
+/** The stain's hexes (mock 2, /mnt/project-files/mocks/2026-12-01-reticulin/v2 S2 and v3-cirrhosis S2). The same in both looks (the mock had no lightness shift). */
+export const RET_HEX = {
+  cyto1: '#EBB4C8', cyto3: '#E5A5BD', nucleus: '#DE9BB4', disse: '#F4D9E3',
+  lumen: '#FAF0F3', fibre: '#14110F',
+  // the septa's collagen (strands.ts): pale, mid and deep golden brown; their fine fibres black
+  collY: '#D8BC86', collM: '#B08A52', collD: '#7A5A34', collFloor: '#C2A578',
+  // the neighbouring lobules' blurred lattice (field.ts): the cords and the sinusoid strokes between them
+  fieldGap: '#7A5C66',
+} as const;
+
+/** How far in from a channel's outline its lumen starts, as the facing |n.v| of the tube's surface: the outer share of the tube is the plate's cytoplasm (the space of Disse and the cord's edge),
+ *  the reticulin line lies where the lumen begins. 0.835 is 45% of the radius in from the outline, the mock's 5.5 plate px of a 12 px tube. */
+export const RET_LUMEN_NV = 0.835;
+/** The reticulin line's half width in CSS px: healthy, and at full sinusoidal fibrosis (the fibres thicken as the sinusoids capillarise). */
+export const RET_LINE_CSS: readonly [number, number] = [0.75, 1.4];
+/** The ink hull round a portal or central vein's mouth, a duct or a lymph channel under the stain: black, the denser framework about the larger vessels. */
+export const RET_WALL = RET_HEX.fibre;
+
+export interface RetPalette { cyto1: V3; cyto3: V3; nucFill: V3; disse: V3; lumen: V3; fibre: V3; collY: V3; collM: V3; collD: V3; collFloor: V3; fieldGap: V3 }
+/** The stain's colours (the same in both looks). */
+export function retPalette(): RetPalette {
+  return {
+    cyto1: hex(RET_HEX.cyto1), cyto3: hex(RET_HEX.cyto3), nucFill: hex(RET_HEX.nucleus), disse: hex(RET_HEX.disse), lumen: hex(RET_HEX.lumen), fibre: hex(RET_HEX.fibre),
+    collY: hex(RET_HEX.collY), collM: hex(RET_HEX.collM), collD: hex(RET_HEX.collD), collFloor: hex(RET_HEX.collFloor), fieldGap: hex(RET_HEX.fieldGap),
+  };
+}
+/** The tissue painter's colours in the stain: its collagen (the perisinusoidal strokes, black-brown under silver), Disse's lining and the gap. */
+export function retPlateRgb(): { col: V3; dis: V3; gap: V3 } {
+  const p = retPalette();
+  return { col: hex('#3A2C26'), dis: p.collM, gap: p.disse };
+}
