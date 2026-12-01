@@ -8,7 +8,7 @@ import { Words, row } from './back-parts.tsx';
 import { clock } from '../../clock/frame.ts';
 import { DOPPLER_MODES } from '../tests/doppler/copied/doppler-colours.copied.js';
 import { Tabs } from '../surface/Tabs.tsx';
-import { D_SURFACE } from '../motion.ts';
+import { D_SURFACE, EASE_ARRIVE, EASE_IN } from '../motion.ts';
 import { hasBack, nameOf, type CardId } from './catalogue-list.ts';
 import { DEFAULT_TUNE, useWidgets, type Tunes } from './store.ts';
 import type { DopMode } from '../tests/doppler/model.ts';
@@ -42,13 +42,13 @@ export function useFlip(id: CardId, target: () => HTMLElement | null) {
     if (!el || typeof el.animate !== 'function') { swap(); busy.current = false; return; }
     const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, ms = Math.round(D_SURFACE * 0.62);
     const away = calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ rotate: 'y 0deg', opacity: 1 }, { rotate: 'y 90deg', opacity: 0.4 }];
-    const out = el.animate(away, { duration: ms, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' });
+    const out = el.animate(away, { duration: ms, easing: EASE_IN, fill: 'forwards' });
     // (a turn that is cancelled from outside never finishes: the clock lets the button go after the turn's own time and a margin)
     const guard = clock.after(() => { busy.current = false; }, ms * 2 + 300, 'card-flip');
     void out.finished.then(() => {
       swap();
       const round = calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ rotate: 'y -90deg', opacity: 0.4 }, { rotate: 'y 0deg', opacity: 1 }];
-      const back = el.animate(round, { duration: ms, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+      const back = el.animate(round, { duration: ms, easing: EASE_ARRIVE });
       out.cancel();
       return back.finished;
     }).catch(() => { out.cancel(); }).finally(() => { clock.cancel(guard); busy.current = false; });
