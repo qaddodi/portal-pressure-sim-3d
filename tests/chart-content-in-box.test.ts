@@ -70,9 +70,8 @@ export function collisions(f: Frame): string[] {
 
 /** Collisions that are known and not yet fixed, by chart and words (`kind/specimen "a" "b"`). The list only shrinks: a collision fixed is taken off it (the test says so), a new one fails. */
 // Not yet fixed, all at the narrowest widths (a Mac card of 300 px, an iPhone SE sideways at 280) except the 3 px of the profile's unit and its top reading on the clot slide at 330:
-// the all-patients key's label column (small), the path chart's step names, the saag plane's two labels, the stent's markers and waist label, the flow-time head readings, the after-procedure graph's 55 and 32%.
+// the all-patients key's label column (small), the path chart's step names, the saag plane's two labels, the stent's markers and waist label, the flow-time head readings.
 const KNOWN_COLLISIONS: string[] = [
-  'evgraph/tips-done "55" over "32%"',
   'path/first-visit "Repeat LSM" over "Model or"',
   'path/first-visit "Repeat" over "Repeat LSM"',
   'small/four "HVPG" over "11.2"',
