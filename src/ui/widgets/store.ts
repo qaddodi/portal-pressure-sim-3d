@@ -10,8 +10,8 @@ export const MAX_PINNED = 2;
 
 const KEY = `${STORAGE_PREFIX}widgets.v1`;
 /** The settings a card's back keeps (docs/approved/card-edit.md), one set per card, on this device. */
-export interface Tunes { doppler?: DopTune; fibroscan?: { organ: 'liver' | 'spleen' }; endoscopy?: { view: 'scope' | 'wall' } }
-export const DEFAULT_TUNE: Required<Tunes> = { doppler: { mode: 'spectrum', invert: false, sweep: 3 }, fibroscan: { organ: 'liver' }, endoscopy: { view: 'scope' } };
+export interface Tunes { doppler?: DopTune; fibroscan?: { organ: 'liver' | 'spleen' }; endoscopy?: { view: 'scope' | 'wall' }; lumen?: { vessel: string } }
+export const DEFAULT_TUNE: Required<Tunes> = { doppler: { mode: 'spectrum', invert: false, sweep: 3 }, fibroscan: { organ: 'liver' }, endoscopy: { view: 'scope' }, lumen: { vessel: 'PV_TRUNK' } };
 interface Saved { pinned?: string[]; tune?: Tunes }
 function load(): Saved { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}') as Saved; return o && typeof o === 'object' ? o : {}; } catch { return {}; } }
 function save(s: Saved) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* kept for this visit */ } }

@@ -14,3 +14,8 @@ Differences from the picture (told in the push report): the picture's "Figures: 
 
 Rejected (never rebuild): A "The card turns over" with a live trace strip, an Edit word in the head and Done; B an Edit panel beside the figure; C a menu of the card's choices; D2 the flip button at the foot line.
 Tests: `tests/card-flip.test.ts`. Code: `src/ui/widgets/Flip.tsx`, `flip.css`.
+
+## The vessel cross-section card's back (1 Dec 2026, directive)
+Mohammad, 1 Dec: "also i should be able to choose which vessel i'm looking at perhaps in this card as a setting from the back of it". Built as the Doppler's D1: the same flip button and turn, the card's box never changes.
+- Back: one ruled row, Vessel, the app's own select over the vessels the Doppler probe can sample (the portal tree, hepatic veins, IVC, arteries, TIPS, DIPS, collaterals), named as the model names them. Kept with the card (`tune.lumen.vessel`); the main portal vein until chosen.
+- The card is now called "Vessel cross-section" (it was "Portal vein cross-section"); the picture already names its vessel inside. The drawing of the clot fill is the "portal vein clot fill glitch" thread's, untouched here.
