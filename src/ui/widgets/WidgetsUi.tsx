@@ -104,7 +104,7 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
   const ref = (el: HTMLElement | null) => { own.current = el; boxRef?.(el); };
   const flip = fl.can ? <FlipButton face={fl.face} onFlip={fl.flip} /> : null;
   const action = act ? (
-    <button type="button" className={`wg-act${act === 'Pinned' ? ' off' : ''}${actHidden ? ' hid' : ''}`} disabled={act === 'Pinned'} onClick={onAct}
+    <button type="button" className={`wg-act${actHidden ? ' hid' : ''}`} onClick={onAct}
       onPointerDown={(e) => e.stopPropagation()} tabIndex={actHidden ? -1 : undefined} aria-hidden={actHidden || undefined}>{act}</button>
   ) : null;
   return (
