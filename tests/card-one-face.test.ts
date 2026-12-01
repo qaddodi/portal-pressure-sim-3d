@@ -28,8 +28,8 @@ test('Cards or Readings is the segmented Tabs control, raised on a Mac as Treat\
   const ui = read('src/ui/widgets/ReadingsUi.tsx'), css = read('src/ui/widgets/widgets.css');
   assert.match(ui, /<Tabs ref=\{glide\} variant="text" className="wg-sec" label="Cards or readings"/);
   assert.doesNotMatch(css, /\.wg-sw\b/, 'the two plain words are gone');
-  assert.match(css, /@media \(min-width: 1024px\) and \(pointer: fine\) \{\s*\.wg-gallery \.wg-tabs, \.instr-tabs\.wg-sec \{ gap: 2px; padding: 3px; border-radius: 10px; background: var\(--surface-2\); \}/);
-  assert.match(css, /:is\(\.wg-gallery \.wg-tabs, \.wg-sec\) \.instr-tab\[aria-selected="true"\] \{ background: var\(--surface\);/);
+  assert.match(css, /@media \(min-width: 1024px\) and \(pointer: fine\) \{\s*\.instr-tabs:is\(\.wg-tabs, \.wg-sec\) \{ gap: 2px; padding: 3px; border-radius: 10px; background: var\(--surface-2\); \}/);
+  assert.match(css, /:is\(\.wg-tabs, \.wg-sec\) \.instr-tab\[aria-selected="true"\] \{ background: var\(--surface\);/);
 });
 
 test('the Cards button wears its own stacked cards, never the Chart button\'s line chart nor Keyboard shortcuts\' grid', () => {

@@ -16,6 +16,8 @@
 .wg-rn { flex: 1; min-width: 0; font: 500 var(--t-lab)/1.2 var(--ui); color: var(--text-3); }
 .wg-rc { display: flex; justify-content: flex-end; }
 .wg-row .wg-tabs { margin: 0; }
+/* (a back's raised control is as wide as its words: each half its own name's width, never an even share that squeezes Variance below its name) */
+.wg-row .wg-tabs .instr-tab { flex: none; }
 .wg-sel { font: 600 var(--t-lab) var(--ui); color: var(--text); }
 .wg-words { display: inline-flex; gap: 14px; }
 .wg-words button { min-height: var(--hit, 36px); padding: 0; border: 0; background: none; font: 600 var(--t-lab) var(--ui); color: var(--text-3); cursor: pointer; transition: color var(--d-flip) var(--ease-move); }
