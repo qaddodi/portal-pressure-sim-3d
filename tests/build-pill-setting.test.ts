@@ -1,4 +1,4 @@
-// Settings › Diagnostics › Preview pill: the orange build tab is shown by default, the choice is kept on the device, and the build stays readable in Settings with the pill hidden.
+// Settings › Diagnostics › Preview pill: the orange build tab is hidden by default, the choice is kept on the device, and the build stays readable in Settings with the pill hidden.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,24 +7,26 @@ import { buildNote } from '../src/ui/shell/build-pill.ts';
 
 const src = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
-test('the pill shows by default, with no saved choice, a damaged one, or a save from before the setting existed', () => {
-  assert.equal(DEFAULTS.showBuildPill, true);
-  assert.equal(parseSettings(null).showBuildPill, true);
-  assert.equal(parseSettings('{not json').showBuildPill, true);
-  assert.equal(parseSettings(JSON.stringify({ look: 'dark', lookChosen: true })).showBuildPill, true);
-  assert.equal(parseSettings(JSON.stringify({ showBuildPill: 'no' })).showBuildPill, true, 'only a real boolean counts');
+test('the pill is hidden by default, with no saved choice, a damaged one, or a save from before the setting existed', () => {
+  assert.equal(DEFAULTS.showBuildPill, false);
+  assert.equal(parseSettings(null).showBuildPill, false);
+  assert.equal(parseSettings('{not json').showBuildPill, false);
+  assert.equal(parseSettings(JSON.stringify({ look: 'dark', lookChosen: true })).showBuildPill, false);
+  assert.equal(parseSettings(JSON.stringify({ showBuildPill: 'no' })).showBuildPill, false, 'only a real boolean counts');
+  assert.equal(parseSettings(JSON.stringify({ showBuildPill: true })).showBuildPill, false, 'an old save\'s "on" was only the old default');
+  assert.equal(parseSettings(JSON.stringify({ showBuildPill: true, pillV: 1 })).showBuildPill, true, 'a choice made since is kept');
 });
 
 test('hiding it is saved and read back on reload; showing it again is saved too', () => {
   const store = new Map<string, string>();
   (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); } };
-  useSettings.getState().set('showBuildPill', false);
-  assert.equal(parseSettings(store.get('pps3d.settings.v1') ?? null).showBuildPill, false);
   useSettings.getState().set('showBuildPill', true);
   assert.equal(parseSettings(store.get('pps3d.settings.v1') ?? null).showBuildPill, true);
   useSettings.getState().set('showBuildPill', false);
+  assert.equal(parseSettings(store.get('pps3d.settings.v1') ?? null).showBuildPill, false);
+  useSettings.getState().set('showBuildPill', true);
   useSettings.getState().reset();
-  assert.equal(useSettings.getState().showBuildPill, true, 'Reset everything brings the pill back');
+  assert.equal(useSettings.getState().showBuildPill, false, 'Reset everything hides the pill again');
 });
 
 test('the build note names the commit (no checks), and a newer build when one is out', () => {
