@@ -72,3 +72,13 @@ test('at every panel width from a phone to a wide Mac the figure stays inside it
     }
   }
 });
+
+test('the velocity lens keeps the layout it always had: the plot 18 px under the chart top, 118 px tall (128 wide), the title at 6', async () => {
+  const { figLayout } = await import('../src/ui/tests/ir/copied/figure-parts.copied.js');
+  for (const [w, h] of [[240, 118], [330, 118], [460, 118], [461, 128], [544, 128], [760, 128]] as const) {
+    const L = figLayout(w, { labels: true, chart: true }) as Record<string, number>;
+    assert.ok(Math.abs(L.plotTop! - L.cTop! - 18) < 1e-9, `${w}: plot top`);
+    assert.ok(Math.abs(L.plotBot! - L.plotTop! - h) < 1e-9, `${w}: plot height`);
+    assert.ok(Math.abs(L.titleY! - L.cTop! - 6) < 1e-9, `${w}: title`);
+  }
+});
