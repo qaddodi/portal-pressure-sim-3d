@@ -15,6 +15,7 @@ import { WAVE_SECS, packTrace, waveVessel, type Trace } from '../../talk/table-w
 import { ownStepOf } from '../../talk/table-own.ts';
 import type { BakedDeck, BakedState } from './store.ts';
 import { flagStep } from '../../../engine/hv-flag.ts';
+import { encodeResults } from './results.ts';
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -55,7 +56,9 @@ export async function bakeDeck(deck: CopiedDeck, eng: ReturnType<typeof nodeEngi
   await seq.done;
   const states = out.map(light);
   const patients: BakedDeck['patients'] = {};
-  const b: BakedDeck = { v: BAKE_VERSION, key: engineKey(), sig: deckSig(deck), states, curves: {}, cohort: {}, ladders: {}, tables: {}, waves: {}, healthy, patients };
+  const results = encodeResults(steps, out);
+  const b: BakedDeck = {
+    v: BAKE_VERSION, key: engineKey(), sig: deckSig(deck), states, results, curves: {}, cohort: {}, ladders: {}, tables: {}, waves: {}, healthy, patients };
   const run = (slide: SlideState): RunFn => (st, from) => eng.sequence(st, from === undefined ? slide.base ?? slide.snap ?? undefined : from ?? undefined).then((r) => r ?? null, () => null);
   const fpOf = (id: string) => (out[deck.slides.findIndex((x) => x.id === id)]?.fp ?? null) as Any;
   const fpsLike = out.map((r) => (r?.fp ?? {}) as Any);
