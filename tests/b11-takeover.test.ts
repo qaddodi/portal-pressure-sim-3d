@@ -70,3 +70,9 @@ test('the panel keeps the 2D ratio and the words follow the phase', () => {
   assert.match(captionOf('idle', -1, rd), /EUS-guided portal pressure gradient/);
   assert.ok(captionOf('run', 1, rd).length > 0);
 });
+
+test('the EUS-PPG button is gone from the Scope card (the panel stays for the slides that play the run)', () => {
+  const eusView = readFileSync(new URL('../src/ui/tests/endo/EusPpg.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(eusView, /<button|hvpg-proc-btn|playEus|hvpg-procs/);
+  assert.match(eusView, /className="eus-panel"/);
+});

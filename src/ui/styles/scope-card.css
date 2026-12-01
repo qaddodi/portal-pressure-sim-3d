@@ -45,7 +45,7 @@
 #app:not(.thumb) .instrument-workspace.float-ui.side .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .endo-more { display: none; }
 
 /* The actions: banding and the EUS-PPG player, one row, one height, a column each. ("Watch" is the player's play icon and its title.) */
-#app:not(.thumb) .instrument-workspace.float-ui.side .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .chart-side > .btn { grid-column: 1; grid-row: 3; justify-self: stretch; width: 100%; margin: 0; min-width: 0; max-width: none; min-height: 40px; padding-inline: 10px; white-space: nowrap; }
+#app:not(.thumb) .instrument-workspace.float-ui.side .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .chart-side > .btn { grid-column: 1 / -1; grid-row: 3; justify-self: stretch; width: 100%; margin: 0; min-width: 0; max-width: none; min-height: 40px; padding-inline: 10px; white-space: nowrap; }
 #app:not(.thumb) .instrument-workspace.float-ui.side .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .eus-ppg { display: contents; }
 #app:not(.thumb) .instrument-workspace.float-ui.side .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .eus-ppg .hvpg-procs { grid-column: 2; grid-row: 3; display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; }
 #app:not(.thumb) .instrument-workspace.float-ui.side .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .eus-ppg .hvpg-procs-k { display: none; }
@@ -88,7 +88,7 @@
 #app.thumb .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) :is(.endo-num, .endo-chip-v, .endo-grade b, .endo-grade b:empty + span) { font: 600 15px/1.2 var(--font-ui); letter-spacing: 0; }
 #app.thumb .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .endo-more { display: none; }
 /* The actions: banding and the EUS-PPG player, one row, one height. ("Watch" is the player's play icon and its title.) */
-#app.thumb .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .chart-side > .btn { grid-column: 1; grid-row: 3; justify-self: stretch; width: 100%; min-width: 0; max-width: none; min-height: 40px; padding-inline: 10px; white-space: nowrap; }
+#app.thumb .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .chart-side > .btn { grid-column: 1 / -1; grid-row: 3; justify-self: stretch; width: 100%; min-width: 0; max-width: none; min-height: 40px; padding-inline: 10px; white-space: nowrap; }
 #app.thumb .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .chart-side > .ctl-sub { display: none; }
 #app.thumb .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .eus-ppg { display: contents; }
 #app.thumb .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .eus-ppg .hvpg-procs { grid-column: 2; grid-row: 3; display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -134,7 +134,7 @@
   #app.thumb .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .endo-read > .endo-red { grid-column: 1 / -1; }
   #app.thumb .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .endo-read dd { text-align: center; }
   #app.thumb .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .endo-grade { text-align: center; }
-  #app.thumb .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .chart-side > .btn { grid-column: 2; grid-row: 2; min-height: 40px; }
+  #app.thumb .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .chart-side > .btn { grid-column: 2 / -1; grid-row: 2; min-height: 40px; }
   #app.thumb .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .eus-ppg .hvpg-procs { grid-column: 3; grid-row: 2; }
   #app.thumb .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .eus-panel { grid-column: 1 / -1; grid-row: 1 / span 2; }
 }

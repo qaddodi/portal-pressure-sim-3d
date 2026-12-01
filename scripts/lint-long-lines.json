@@ -730,7 +730,7 @@
  "src/ui/tests/doppler/model.ts": 33,
  "src/ui/tests/doppler/spectrum-gl.ts": 5,
  "src/ui/tests/endo/EndoPane.tsx": 5,
- "src/ui/tests/endo/EusPpg.tsx": 3,
+ "src/ui/tests/endo/EusPpg.tsx": 2,
  "src/ui/tests/endo/WallView.tsx": 3,
  "src/ui/tests/endo/bleed.ts": 4,
  "src/ui/tests/endo/endo-under.ts": 3,
