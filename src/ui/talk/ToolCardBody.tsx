@@ -3,7 +3,7 @@
 // parameters, the healthy patient, the slides before it). The card is the one the chart batch built (src/ui/charts/*/…Card.tsx): this file only gives it its inputs.
 // An instrument that reads the live model (the Tests devices: Doppler, HVPG monitor, FibroScan, abdomen, readouts) is mounted in the Tests pane's own components.
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { scopeSide } from '../layout/card-size.ts';
+import { slidePlot } from '../cards/picture-size.ts';
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { CHART_VISUALS } from '../../decks/charts.ts';
 import { ChartEnv } from '../charts/Chart.tsx';
@@ -254,10 +254,10 @@ function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: Instr
   useLayoutEffect(() => { setSlidePin(fp); }, [fp]);
   useEffect(() => claimSlide('pin', () => setSlidePin(null)), []);
   const room = useToolRoomValue(), host = useRef<HTMLDivElement>(null);
-  const asked = Math.round(Math.min(220, Math.max(150, w * 0.32)));
+  const asked = slidePlot(w, vh);   // (the one picture size rule, cards/picture-size.ts)
   const fitted = useRoomFit(host, kind === 'scope' ? 0 : room, asked);
   // (the scope is one size on a screen, never fitted to the room the words leave: layout/card-size.ts scopeSide)
-  const plot = kind === 'scope' ? scopeSide(w, vh) : fitted;   // (every pane on this path is fitted to the card's room, not just asked for 220 px: Endoscopy 3 ran off its card's foot)
+  const plot = kind === 'scope' ? slidePlot(w, vh, true) : fitted;   // (every pane on this path is fitted to the card's room, not just asked for 220 px: Endoscopy 3 ran off its card's foot)
   const p = { narrow: w < 470, plot, square: plot, roomy: false };
   // On paper (the lecture notes, rendered to markup): the FibroScan's stiffness bar, the chart the pane draws under its elastogram, from the slide's own reading (the pane's slide pin:
   // the liver's or the spleen's, the platelets when the slide's tiles name them). The elastogram is drawn on the GPU and has no picture on paper.
