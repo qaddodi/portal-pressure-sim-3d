@@ -1,11 +1,12 @@
 // The gallery's Readings section and the readings pinned in the Mac's left column (owner's pick, 1 Dec 2026 3:14 PM; readings-list.ts). Each reading is the slide's own tile
 // (cards/TilesCard.tsx Tile, cards/tiles-2d.ts), live for the patient on screen, three to one card's width on a Mac and two on a phone, so a row of tiles lines up with the cards.
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
 import { Tile, useTileFit } from '../cards/TilesCard.tsx';
 import { useUi } from '../ui-store.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { readBox } from '../layout-snap.ts';
-import { EASE_MOVE } from '../motion.ts';
+import { D_SURFACE, EASE_MOVE } from '../motion.ts';
 import { cardTokens, cardVars } from '../layout/slide-scale.ts';
 import { useLiveFp, usePatientKey } from './live.ts';
 import { PartFault, RestCtx, useBoxGate } from '../cards/CardBoundary.tsx';
@@ -13,6 +14,7 @@ import { useCardsAway } from './WidgetsLayer.tsx';
 import { PIC_CLASSES, widgetCardW } from './place.ts';
 import { READING_GROUPS, maxReadings, tilesAcross, type ReadingKey } from './readings-list.ts';
 import { readingTile } from './reading-tile.ts';
+import { flyStill, reducedNow } from './column-glide.ts';
 import { useReadings, type Section } from './readings-store.ts';
 
 /** The gallery head's two words, Cards and Readings: the chosen one darker (no fifth tab, no underline). */
@@ -116,6 +118,7 @@ export function PinnedReadings({ open }: { open: boolean }) {
   const hidden = Math.max(0, all.length - max), lastHidden = useRef(0);
   if (hidden) lastHidden.current = hidden;
   const row = useRef<HTMLDivElement>(null);
+  const landing = useReadings((s) => s.landing), landed = useReadings((s) => s.landed);
   useGlide(row, kept.map((x) => x.k + (x.gone ? '-' : '')).join());
   if (!kept.length && !hidden) return null;
   return (
@@ -125,7 +128,7 @@ export function PinnedReadings({ open }: { open: boolean }) {
           {(k) => {
             const gone = kept.find((x) => x.k === k)?.gone;
             return (
-              <div key={k} className={`wg-rt pinned${gone ? ' leaving' : ''}`} data-reading={k}>
+              <div key={k} className={`wg-rt pinned${gone ? ' leaving' : ''}${landed === k ? ' landed' : ''}${landing === k && !gone ? ' landing' : ''}`} data-reading={k}>
                 <ReadingTile k={k} />
                 <button
                   type="button" className="wg-rt-act" data-on={(open && !gone) || undefined} tabIndex={open && !gone ? undefined : -1}
@@ -141,6 +144,47 @@ export function PinnedReadings({ open }: { open: boolean }) {
       </div>
     </div>
   );
+}
+
+/** A still of gallery tile `btn` (rec 82): its row's boxes copied with only this tile in them, one across at its width, worn as a pinned tile (the glass), so the slide tile's lifted
+ *  type still reaches it; its canvases' pixels copied in. Fixed at 0,0, moved by its transform alone (column-glide.ts flyStill). */
+export function tileStill(btn: HTMLElement): HTMLElement | null {
+  const grid = btn.closest<HTMLElement>('.wg-tiles'), row = btn.parentElement;
+  if (!grid || !row) return null;
+  const i = [...row.children].indexOf(btn), g = grid.cloneNode(true) as HTMLElement;
+  const tiles = g.querySelector<HTMLElement>('.pz-tiles');
+  if (!tiles) return null;
+  [...tiles.children].forEach((c, j) => { if (j !== i) c.remove(); });
+  const t = tiles.firstElementChild as HTMLElement | null;
+  if (!t) return null;
+  t.className = 'wg-rt pinned landed';
+  t.querySelector('.wg-rt-word')?.remove();
+  tiles.style.gridTemplateColumns = '1fr';
+  const from = btn.querySelectorAll('canvas'), to = t.querySelectorAll('canvas');
+  from.forEach((c, j) => { try { to[j]?.getContext('2d')?.drawImage(c, 0, 0); } catch { /* a canvas it cannot read stays blank in the still */ } });
+  for (const n of g.querySelectorAll('[id]')) n.removeAttribute('id');
+  const fly = btn.ownerDocument.createElement('div');
+  fly.className = 'wg-fly';
+  fly.setAttribute('aria-hidden', 'true');
+  fly.inert = true;
+  fly.style.width = `${readBox(btn).width}px`;
+  fly.append(g);
+  return fly;
+}
+/** Pin reading `k` from its gallery tile `btn` and fly a still of the tile to its place in the column (rec 82: as a card's Pin does). The tile there stands unseen until the still lands
+ *  on it, then shows where the still stood, with no rise of its own. Reduce Motion: pinned at once, it fades in. */
+function flyReading(k: ReadingKey, btn: HTMLElement, max: number) {
+  const { toggleReading } = useReadings.getState();
+  const host = btn.ownerDocument.querySelector<HTMLElement>('.wg-ghosts'), s = host && !reducedNow() ? tileStill(btn) : null;
+  if (!host || !s) { toggleReading(k, max); return; }
+  flushSync(() => { useReadings.setState({ landing: k, landed: k }); toggleReading(k, max); });
+  const target = btn.ownerDocument.querySelector<HTMLElement>(`.wg-col .wg-rt.pinned[data-reading="${k}"]`);
+  if (!target) { useReadings.setState({ landing: null }); return; }
+  host.append(s);
+  flyStill(s, readBox(btn), readBox(target), D_SURFACE, EASE_MOVE, () => {
+    if (useReadings.getState().landing === k) useReadings.setState({ landing: null });
+    s.remove();
+  });
 }
 
 /** The Readings section: every reading by group, as the tile it pins as. On a Mac a press pins it, or takes it off (a pinned one says Remove, Fable rec 17);
@@ -160,7 +204,8 @@ export function ReadingsList({ phone }: { phone: boolean }) {
               const on = pinned.includes(k);
               if (phone) return <div key={k} className="wg-rt"><ReadingTile k={k} /></div>;
               return (
-                <button key={k} type="button" className={`wg-rt${on ? ' is-pinned' : ''}`} aria-pressed={on} disabled={!on && full} onClick={() => toggle(k, max)}>
+                <button key={k} type="button" className={`wg-rt${on ? ' is-pinned' : ''}`} aria-pressed={on} disabled={!on && full}
+                  onClick={(e) => (on ? toggle(k, max) : flyReading(k, e.currentTarget, max))}>
                   <ReadingTile k={k} />
                   <span className="wg-rt-word" data-on={on || undefined} aria-hidden={!on || undefined}>Remove</span>
                 </button>
