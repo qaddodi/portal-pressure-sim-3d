@@ -25,6 +25,7 @@ import { StentPicture } from './stent.tsx';
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const NO_TOOL = {};
+const FROM_MODEL = { model: true };
 /** The Starling card reads the live frame's fluid terms, so it follows the model's frames (the others read the fingerprint, which changes only when a printed number does). */
 function Fluid() {
   useEngine((s) => s.frames);
@@ -85,6 +86,9 @@ export function CardPicture({ id, square }: { id: CardId; square: number }): Rea
     // (the two carvedilol paths read the live patient themselves: stiffness for stopping it, blood pressure for holding it; path-algos patientFor)
     case 'stopcarv': return <PathCard of="stopcarv" fp={f} />;
     case 'holdcarv': return <PathCard of="holdcarv" fp={f} />;
+    // (the model's own ascites and clot light these two: the card's patient carries `model`, and the path's patientFor reads the fingerprint's ascites, TIPS and clot)
+    case 'ascites': return <PathCard of="ascites" patient={FROM_MODEL} fp={f} />;
+    case 'pvtocc': return <PathCard of="pvtocc" patient={FROM_MODEL} fp={f} />;
     case 'hvpg': return <HvpgPicture fp={f} />;
     case 'zones': return <ZonesPicture fp={f} />;
   }
