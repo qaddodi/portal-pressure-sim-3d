@@ -4,7 +4,7 @@ import type { PlateAsk } from './plate-worker.ts';
 
 export type PlateAskIn = Omit<PlateAsk, 'id'>;
 /** What a painting brings besides the tissue bitmap: the collagen layer (when asked for) and the arrival times (the first time, collagen-tau.ts: bottom row first, as a texture reads them). */
-export interface PlateExtra { collagen?: ImageBitmap; tau?: Uint8Array }
+export interface PlateExtra { collagen?: ImageBitmap; tau?: Uint8Array; strands?: ImageBitmap; strandTimes?: ImageBitmap }
 type Done = (b: ImageBitmap | null, extra?: PlateExtra) => void;
 
 export class PlateClient {
@@ -18,11 +18,13 @@ export class PlateClient {
     try {
       if (!this.w) {
         this.w = new Worker(new URL('./plate-worker.ts', import.meta.url), { type: 'module' });
-        this.w.onmessage = (e: MessageEvent<{ id: number; bmp?: ImageBitmap; cbmp?: ImageBitmap; tau?: Uint8Array; error?: string }>) => {
+        this.w.onmessage = (e: MessageEvent<{ id: number; bmp?: ImageBitmap; cbmp?: ImageBitmap; sbmp?: ImageBitmap; stbmp?: ImageBitmap; tau?: Uint8Array; error?: string }>) => {
           const p = this.pending;
-          if (!p || e.data.id !== p.id) { e.data.bmp?.close(); e.data.cbmp?.close(); return; }
+          if (!p || e.data.id !== p.id) { e.data.bmp?.close(); e.data.cbmp?.close(); e.data.sbmp?.close(); e.data.stbmp?.close(); return; }
           this.pending = null;
-          if (e.data.bmp) p.done(e.data.bmp, { ...(e.data.cbmp ? { collagen: e.data.cbmp } : {}), ...(e.data.tau ? { tau: e.data.tau } : {}) }); else { this.dead = true; p.done(null); }
+          const d = e.data;
+          const extra: PlateExtra = { ...(d.cbmp ? { collagen: d.cbmp } : {}), ...(d.tau ? { tau: d.tau } : {}), ...(d.sbmp ? { strands: d.sbmp } : {}), ...(d.stbmp ? { strandTimes: d.stbmp } : {}) };
+          if (d.bmp) p.done(d.bmp, extra); else { this.dead = true; p.done(null); }
         };
         this.w.onerror = () => { this.dead = true; const p = this.pending; this.pending = null; p?.done(null); };
       }

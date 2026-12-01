@@ -140,6 +140,12 @@ uniform vec3 uTriDense;   // its old, dense collagen
 uniform vec2 uTriRef;     // the painter's mean collagen luma (septa, tracts): the fibre streaks are measured against it
 uniform vec3 uTriCyto3;   // the cytoplasm under the collagen (zone 3 and zone 1), so the nuclei and membranes fade out with its coverage
 uniform vec3 uTriCyto1;
+// The collagen strand by strand (strands.ts, Mohammad's pick of 30 Nov 2026, "richer B"): the colour layer two plates wide (the look's left, the stain's right),
+// its twin for a look's crossfade, and the arrival times (R septa as G, G tracts, B vein; stored x 0.97). uStrK 1: these replace the painter's collagen.
+uniform sampler2D uStr;
+uniform sampler2D uStrB;
+uniform sampler2D uStrT;
+uniform float uStrK;
 uniform float uDpr;   // the renderer's pixel ratio (micro3d/cel3d.ts MICRO_DPR): the clean line is LINE_MIN CSS px on every screen
 varying vec2 vUv;
 const float GROW_H = ${GROW_H.toFixed(3)};   // the front's half width (growth.ts)
@@ -248,6 +254,16 @@ void main() {
   vec2 uvC = uBaseK > 0.5 ? 0.5 + (vUv - 0.5) * uScarK : vUv;   // (the scar mesh is scaled by the vein's own scale, its uv is not: the plate's own place of this pixel)
   vec4 kl = collagenAt(uvC);   // (the collagen over the tissue, premultiplied, the painter's soft passes; it also sets gCov and gFr)
   float cov = gCov; vec2 fr = gFr;
+  if (uStrK > 0.5) {
+    // (strands.ts: SEPTA_G0 0.08, STRAND_T_MAX 0.97; tests/strands.test.ts pins the twins)
+    vec3 at = texture2D(uStrT, uvC).rgb / 0.97;
+    float gs = uP.x > 0.0 ? 0.08 + 0.92 * uP.x : 0.0;
+    float vis = max(max(front(at.r, gs), front(at.g, uP.y)), front(at.b, uP.z));
+    vec2 uvL = vec2(uvC.x * 0.5, uvC.y), uvR = vec2(0.5 + uvC.x * 0.5, uvC.y);
+    vec4 sn = texture2D(uStr, uvL), st = texture2D(uStr, uvR);
+    if (mixB > 0.0) { sn = mix(sn, texture2D(uStrB, uvL), mixB); st = mix(st, texture2D(uStrB, uvR), mixB); }
+    kl = mix(sn, st, uTri) * vis; cov = kl.a; fr = vec2(0.0); gWs = 1.0;
+  }
   vec3 c = p.rgb / max(p.a, 1e-4);
   vec4 m = plateTexLod(vUv, 3.0);
   float lb = celLight(m.rgb / max(m.a, 1e-3));
@@ -259,7 +275,7 @@ void main() {
   float rs = 0.0;
   if (cov > 0.002) rs = clamp(-COLL_RELIEF_G * dot(reliefSlope(uvC, fr), vL), -1.0, 1.0);
   // the stain: the collagen's blue by its density (the relief's height over its top), as much as the lens is on (explicit levels: no derivative)
-  if (uTri > 0.0 && kl.a > 0.002) {
+  if (uTri > 0.0 && kl.a > 0.002 && uStrK < 0.5) {
     float hb = cov > 0.002 ? reliefH(uvC, fr) * ${(TRI_DENSITY_GAIN / COLL_EDGE_TOP).toFixed(4)} : 0.0;
     vec3 k0 = kl.rgb / kl.a;
     kl = vec4(mix(k0, triStain(k0, hb, gWs), uTri) * kl.a, kl.a);
