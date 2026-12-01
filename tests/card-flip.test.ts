@@ -26,7 +26,9 @@ test('the back never sizes the card: it is laid over the picture\'s place and th
   const rule = (sel: string) => css.match(new RegExp(`${sel.replace(/[.\[\]="> ]/g, (c) => `\\${c}`)}\\s*\\{([^}]*)\\}`))?.[1] ?? '';
   for (const sel of ['.wg-body', '.wg-back']) assert.doesNotMatch(rule(sel), /(?<!-)(width|height)\s*:/, `${sel} sets no size`);
   assert.match(rule('.wg-back'), /position:\s*absolute;\s*inset:\s*0/);
-  assert.match(css, /\.wg-body\[data-face="back"\] > \.wg-pic \{ visibility: hidden; \}/, 'the picture is hidden, not removed');
+  assert.match(css, /\.wg-body\[data-face="back"\] > \.wg-pic \{ visibility: hidden; opacity: 0; pointer-events: none; \}/, 'the picture is hidden, not removed, by an opacity no child can undo');
+  // no part of a picture may set visibility: visible in the widget sheets: it would stand through the back (the TIPS card's chart did, 1 Dec)
+  for (const f of ['src/ui/widgets/widgets.css', 'src/ui/widgets/controls.css']) assert.doesNotMatch(read(f).replace(/\/\*[\s\S]*?\*\//g, ''), /visibility:\s*visible/, f);
   const ui = read('src/ui/widgets/WidgetsUi.tsx');
   assert.match(ui, /<SlidePicture id=\{id\} square=\{square\} \/>\n\s*\{fl\.face === 'back'/, 'the picture is always rendered; the back is added over it');
   assert.match(ui, /fl\.can \? <FlipButton/, 'the button is only on a card with a back');
