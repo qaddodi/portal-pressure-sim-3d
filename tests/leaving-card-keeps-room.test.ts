@@ -43,3 +43,23 @@ test('CardLayer hands each card its own frame cap, never the live plan, so no in
   assert.equal(providers.length, 2);
   for (const p of providers) assert.equal(p, '<DataCap.Provider value={fp.cap ?? 0}>', 'a provider reads the plan');
 });
+
+// A path card that STAYS across slides (kept data card): its room is latched to only get smaller (room-latch.ts), but a smaller room used to pick the small map as soon as it was a few px shorter than the chart
+// (ascites at 420: the chart stands 442 px, 440 px of room gave the 336 px map). Now the room the card landed with picks the form once, and a smaller room only tightens it.
+test('a kept path card never changes form as its room shrinks while the chart can still be fitted (every algorithm, every width, every landing room)', () => {
+  const OFS = ['first-visit', 'bleed', 'gastric', 'ascites', 'stopcarv', 'holdcarv', 'secprop', 'psvdscope', 'pvtocc', 'pvtdur', 'psvdscore', 'recomp', 'pvtgrid', 'ladder'];
+  const patients: Record<string, unknown> = { pvtgrid: { r: 'no', c: 'maj' } };
+  let walks = 0;
+  for (const algo of OFS) for (const W of [345, 420, 520]) for (let landed = 700; landed >= 260; landed -= 60) {
+    const form0 = pathLayout(algo, patients[algo] ?? null, W, { room: landed }).compact;
+    for (let r = landed; r >= 150; r -= 15) {
+      const L = pathLayout(algo, patients[algo] ?? null, W, { room: r, formRoom: landed });
+      // (the small map is the last resort once the chart at its least still stands past the room)
+      const least = Math.min(...[1, 0.85, 0.7, 0.57].map((k) => pathLayout(algo, patients[algo] ?? null, W, {}, true, false, k).H));
+      if (!form0 && L.compact && least <= r) assert.fail(`${algo} W${W} landed ${landed}: room ${r} flipped to the map though the chart fits (${least})`);
+      if (form0) assert.equal(L.compact, true, `${algo} W${W} landed ${landed}: a map card became a chart at ${r}`);
+    }
+    walks++;
+  }
+  assert.ok(walks > 80, `walks: ${walks}`);
+});

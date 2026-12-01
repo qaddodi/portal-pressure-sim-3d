@@ -27,3 +27,4 @@ Approved 30 Nov 2026, 1:57 AM: **V3, both** (mock: /mnt/project-files/mocks/path
 Test: tests/path-card-words-and-ipad.test.ts.
 
 - Leaving card (1 Dec): a card sliding out keeps the room (DataCap) it was let in with (frame-props `cap`), so the chart never flips to the small map on the way out (tests/leaving-card-keeps-room.test.ts).
+- Kept card (1 Dec): the room a path card LANDED with picks chart or small map once (`formRoom`); a smaller room only tightens that form; the map is the last resort only when the chart at its least still stands past the room.
