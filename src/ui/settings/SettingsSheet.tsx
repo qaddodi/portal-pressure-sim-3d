@@ -76,11 +76,12 @@ function BuildPillRow() {
   const newer = useUpdate((u) => u.commit);
   const [busy, setBusy] = useState(false);
   const reload = () => { if (busy) return; setBusy(true); void loadNewestBuild(); };
+  const rowLabel = busy ? BUILD_PILL_ROW.reloading : newer !== null ? BUILD_PILL_ROW.updateNow : BUILD_PILL_ROW.update;
   const note = buildNote(buildLabel(import.meta.env.VITE_BUILD as string | undefined), newer);
   return (<>
     <MenuToggle checked={on} icon={BUILD_PILL_ROW.icon} label={BUILD_PILL_ROW.label} sub={BUILD_PILL_ROW.hint} onChange={(v) => useSettings.getState().set('showBuildPill', v)} />
     <small className="fs-hint">{note}</small>
-    <MenuItem icon="reset" className={newer !== null ? 'upd-ready' : undefined} label={busy ? BUILD_PILL_ROW.reloading : newer !== null ? BUILD_PILL_ROW.updateNow : BUILD_PILL_ROW.update} title={BUILD_PILL_ROW.updateHint} onClick={reload} />
+    <MenuItem icon="reset" className={newer !== null ? 'upd-ready' : undefined} label={rowLabel} title={BUILD_PILL_ROW.updateHint} onClick={reload} />
   </>);
 }
 
