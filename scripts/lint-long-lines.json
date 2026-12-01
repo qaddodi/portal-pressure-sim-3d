@@ -476,7 +476,7 @@
  "src/ui/charts/evgraph/live.ts": 1,
  "src/ui/charts/evgraph/model.ts": 5,
  "src/ui/charts/fit.ts": 4,
- "src/ui/charts/flows/frame.ts": 8,
+ "src/ui/charts/flows/frame.ts": 7,
  "src/ui/charts/flows/layout.ts": 3,
  "src/ui/charts/flows/parts.ts": 1,
  "src/ui/charts/flowtime/FlowTimeCard.tsx": 2,

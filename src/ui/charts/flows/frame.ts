@@ -60,8 +60,14 @@ function routesFrame(a: FlowsArgs, c: ChartCtx): FlowsOut {
     // a part too narrow for its name: name and percent under the bar in the card's text colour, on a thin leader from the part (docs/HUMANIZED-DESIGN.md: plain words, no capsule).
     // (the slot's leader stays, clear, so two frames still pair up and the words glide)
     const pill = e?.pill, py = pill ? geo.pillsT + pill.row * (geo.ph + geo.pg) : geo.pillsT, lx = pill ? pill.lx : cx;
-    shapes.push({ k: 'line', x1: lx, y1: geo.barB + 0.15 * f, x2: lx, y2: pill ? py - 0.1 * f : geo.barB + 0.15 * f, pen: { color: withAlpha(lead.stroke!, pill ? 1 : 0), w: lead.width!, cap: 'round' } });
-    shapes.push({ k: 'text', x: pill ? pill.cx : cx, y: py + geo.ph / 2 + 0.36 * f, s: pill && e ? `${NAME.get(id)} ${e.s.pct}%` : '', size: pillText.size!, weight: VAL_W, color: pillText.fill!, alpha: pill ? 1 : 0, anchor: 'middle' });
+    shapes.push({
+      k: 'line', x1: lx, y1: geo.barB + 0.15 * f, x2: lx, y2: pill ? py - 0.1 * f : geo.barB + 0.15 * f,
+      pen: { color: withAlpha(lead.stroke!, pill ? 1 : 0), w: lead.width!, cap: 'round' },
+    });
+    shapes.push({
+      k: 'text', x: pill ? pill.cx : cx, y: py + geo.ph / 2 + 0.36 * f, s: pill && e ? `${NAME.get(id)} ${e.s.pct}%` : '',
+      size: pillText.size!, weight: VAL_W, color: pillText.fill!, alpha: pill ? 1 : 0, anchor: 'middle',
+    });
   }
   const frame: Frame = { w, h, shapes, label: flowsSummary(lay.parts, a.healthy, 'portal') };
   return { frame, tiers: Object.fromEntries(spans.map((s, i) => [s.id, tiers[i]!])), parts: lay.parts };

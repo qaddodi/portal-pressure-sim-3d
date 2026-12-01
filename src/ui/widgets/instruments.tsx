@@ -52,7 +52,14 @@ export function InstrumentPicture({ id, square }: { id: InstrumentId; square: nu
   switch (id) {
     // (the slide's beat card, live: owner's pick B2, 1 Dec 2026; no pinned moment on it)
     // (the card swaps to the trace pane's own layout where the true HVPG is not measurable, Budd–Chiari: the taller of the two stands unseen under it, so the card never changes height, rec 75)
-    case 'overtime': pane = <div className="wg-twin"><div><BeatCard fp={null} /></div><div aria-hidden="true" inert><RestCtx.Provider value={ASLEEP}><OverTimePane plot={BEAT_PLOT} /></RestCtx.Provider></div></div>; break;
+    case 'overtime':
+      pane = (
+        <div className="wg-twin">
+          <div><BeatCard fp={null} /></div>
+          <div aria-hidden="true" inert><RestCtx.Provider value={ASLEEP}><OverTimePane plot={BEAT_PLOT} /></RestCtx.Provider></div>
+        </div>
+      );
+      break;
     // (the record since the page began, HVPG, PPG and the pressures against time with each change marked: Tests' Over time pane, Fable rec 34)
     case 'trend': pane = <OverTimePane plot={plot} />; break;
     case 'doppler': pane = <LazyBoundary height={plot}><DopplerPane {...p} tune={tune} onTune={(t) => setTune('doppler', t)} /></LazyBoundary>; break;
