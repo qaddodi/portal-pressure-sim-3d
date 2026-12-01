@@ -1,8 +1,9 @@
 // The one pressure monitor on the card: the 2D monitor's frame (monitor.ts) in a box, redrawn on the clock's tween phase while its measurement plays and when its words change. The recorded trace
 // belongs to the source, not to this component, so the pane coming and going never redraws a trace differently.
-import { useEffect, useRef, type Ref } from 'react';
+import { useContext, useEffect, useRef, type Ref } from 'react';
 import { clock } from '../../../clock/frame.ts';
-import { Chart, type ChartCtx } from '../../charts/Chart.tsx';
+import { Chart, ChartEnv, type ChartCtx } from '../../charts/Chart.tsx';
+import { onPaper } from './ir-shims.js';
 import type { ChartPainter } from '../../charts/painter.ts';
 import type { Frame } from '../../charts/scene.ts';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
@@ -25,7 +26,7 @@ export interface MonSource {
  *  `boxRef`: the box's element, for a hand-over's fade. */
 export function Monitor({ src, h: h0, deps, onClick, className = 'chart-box hvpg-box', boxRef }: { src: MonSource; h: number; deps: readonly unknown[]; onClick?: () => void; className?: string; boxRef?: Ref<HTMLDivElement> }) {
   const painter = useRef<ChartPainter | null>(null), ctx = useRef<ChartCtx | null>(null);
-  const cv = useCv(h0), h = cv.h, host = usePaneHost();
+  const cv = useCv(h0), h = cv.h, host = usePaneHost(), paper = !!useContext(ChartEnv)?.print;
   useEffect(() => clock.on('tween', () => {
     const c = ctx.current, p = painter.current;
     if (c && p && src.active()) p.show(onTime(src.frame(c.w, h, true)), false);
@@ -34,7 +35,7 @@ export function Monitor({ src, h: h0, deps, onClick, className = 'chart-box hvpg
     <div ref={boxRef} className={className} style={host.box(h0)} onClick={onClick}>
       <Cv at={cv.ref}>
         <Chart tag={src.id} painter={painter} deps={[h, ...deps]} label={src.label()}
-          build={(c) => { ctx.current = c; return onTime(src.frame(c.w, h, false)); }} />
+          build={(c) => { ctx.current = c; return onTime(paper ? onPaper(() => src.frame(c.w, h, false)) : src.frame(c.w, h, false)); }} />
       </Cv>
     </div>
   );

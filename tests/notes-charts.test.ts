@@ -28,7 +28,7 @@ test('every chart card of every slide of every talk prints its own picture on th
     const kinds: Record<string, [number, number]> = {};
     const missing: string[] = [], live: string[] = [], twice: string[] = [], clash: string[] = [], ppg: string[] = [], order: string[] = [], again: string[] = [];
     let pictures = 0, live0 = 0, profiles = 0;
-    const empty: string[] = [];
+    const empty: string[] = [], dark: string[] = [];
     for (const id of IDS) {
       const d = await reg.loadBuiltin(id);
       const charts: Map<string, string[]> = await nc.deckCharts(d);
@@ -48,6 +48,8 @@ test('every chart card of every slide of every talk prints its own picture on th
         // (and a monitor caught before its first reading, "Ready" with no tracing: on paper it is finished, HvpgTool and ReadingTool)
         if (got.some((g) => /Acquiring|>[–—-]<\/text>|>Ready<|tracing starts/.test(g))) empty.push(`${id}/${s.id} (${kind})`);
         if (MONITORS.has(kind) && got.length && !/<path /.test(got[0]!)) empty.push(`${id}/${s.id} (${kind}: no tracing)`);
+        // (in the app's light look, as every chart prints, never the bedside's black: ir-shims.js onPaper)
+        if (MONITORS.has(kind) && got.some((g) => g.includes('rgba(7,9,12,'))) dark.push(`${id}/${s.id}`);
         // (only a card that prints the PPG bracket: tool.spans absent means HVPG and PPG; spans [] or without 'ppg' prints none, as gradients/where)
         const showsPpg = !c.tool?.spans || c.tool.spans.includes('ppg');
         if (kind === 'profile' && showsPpg && got.length && Number.isFinite(fps[i]?.ppg)) {
@@ -82,6 +84,7 @@ test('every chart card of every slide of every talk prints its own picture on th
     if (process.env.NOTES_CHARTS_COUNT) console.log(JSON.stringify({ decks: IDS.length, slides: Object.values(kinds).reduce((a, [n]) => a + n, 0), withPicture: Object.values(kinds).reduce((a, [, y]) => a + y, 0), kinds }));
     assert.deepEqual(empty, [], 'a picture caught before its run (an empty monitor: "Acquiring…", a "–" reading)');
     assert.deepEqual(missing, [], 'a chart card that printed no picture');
+    assert.deepEqual(dark, [], 'a monitor printed in the bedside\'s black');
     assert.deepEqual(live, [], 'a card that plays live (a monitor, a procedure graph, the beat record) printed a still picture of its start');
     assert.deepEqual(twice, [], 'a picture printed twice in one block (a cut slide carries its first part\'s card)');
     assert.deepEqual(clash, [], 'two pictures on one page share a clip or gradient name');
