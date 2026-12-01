@@ -25,3 +25,5 @@ Approved 30 Nov 2026, 1:57 AM: **V3, both** (mock: /mnt/project-files/mocks/path
 - V2: the small map keeps today's look (dots, branches, the lit path, the reading under it) but says each node's real words under its dot: a condition its own words, an end-point its action (`mapPlaceWords` in model.ts). Where a word cannot stand whole in its room (the five-end-point first-visit path on a 344 px phone), the map keeps today's short words.
 - Score, grid and ladder cards follow the same width rule (420 px), so the iPad upright gets their full form too.
 Test: tests/path-card-words-and-ipad.test.ts.
+
+- Leaving card (1 Dec): a card sliding out keeps the room (DataCap) it was let in with (frame-props `cap`), so the chart never flips to the small map on the way out (tests/leaving-card-keeps-room.test.ts).

@@ -12,6 +12,8 @@ export interface FrameLive {
   sig: string;
   /** a phone on its side whose table card still stood past its room after every step: its rows sit closer (`pz-tight`) */
   tight?: boolean;
+  /** the height cap the instrument in this card sizes its picture against (DataCap): a leaving card keeps the one it was let in with, so a card sliding out never re-fits to the next slide's room */
+  cap?: number;
 }
 
 /** The values a card draws with: the live ones while it is the current card, its own snapshot (the last it was current with) once it is leaving. A card with no snapshot yet takes the live ones. */
