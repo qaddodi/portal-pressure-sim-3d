@@ -32,7 +32,7 @@
 .wg-vbtn svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--text-3); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .wg-vmenu {
   position: fixed; z-index: var(--z-popover); box-sizing: border-box; width: min(260px, calc(100vw - 16px)); overflow-y: auto; overscroll-behavior: contain; padding: 4px 0 28px;
-  border-radius: var(--r-sheet); background: var(--glass-tint, var(--surface)); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+  border-radius: var(--r-sheet);
   box-shadow: var(--shadow-3), 0 0 0 .5px var(--hairline); -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
   animation: wg-in var(--d-small) var(--ease-arrive) both; -webkit-user-select: none; user-select: none;
 }
