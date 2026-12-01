@@ -2,7 +2,8 @@
 // for a drag, an upper card taking a new height), the card is drawn where it stood and eases to where it stands now: the layout moves at once, the picture follows by `transform`
 // alone (the one per-frame write the app allows), so nothing ever jumps. A card that is new to the column has no place to come from and fades in on its own.
 import { readMetric } from '../layout-snap.ts';
-import { D_SMALL, EASE_MOVE } from '../motion.ts';
+import { D_SMALL, D_SURFACE, EASE_MOVE } from '../motion.ts';
+import { LOCK_WAIT_MS } from './card-lock.ts';
 
 /** How far each card moved since the last look, px (down is positive), for the cards in both looks that moved a pixel or more. Pure. */
 export function glideDeltas(was: ReadonlyMap<string, number>, now: ReadonlyMap<string, number>): [string, number][] {
@@ -72,18 +73,26 @@ export function flyStill(still: HTMLElement, from: FlyBox, to: FlyBox, ms: numbe
   run.finished.then(end).catch(() => undefined);
   return () => { live = false; run.cancel(); };
 }
+/** The longest a still waits over its landing place, ms: past the card lock's own wait (LOCK_WAIT_MS, by when a card always shows) by a surface's time. */
+export const LAND_MAX_MS = LOCK_WAIT_MS + D_SURFACE;
 /** Calls `done` once the element `find()` returns is in the page and drawn (no `data-wait`: its pictures have drawn, card-lock.ts), or after `maxMs`, whichever is first: the still that
- *  flew to it stands over its place until then, so the card is never seen missing between the still going and the card showing. Returns a cancel. */
-export function whenDrawn(root: HTMLElement, find: () => HTMLElement | null, maxMs: number, done: () => void, after: (fn: () => void, ms: number) => () => void): () => void {
-  let live = true, mo: MutationObserver | null = null, stopT: () => void = () => undefined;
-  const finish = () => { if (!live) return; live = false; mo?.disconnect(); stopT(); done(); };
+ *  flew to it stands over its place until then, so the card is never seen missing between the still going and the card showing. `watch(look)` calls `look` on every change under the
+ *  column (a MutationObserver in the page; node's tests pass their own) and returns its stop. `maxMs` is longer than the card lock's own wait, so the card always shows first. Returns a cancel. */
+export function whenDrawn(find: () => HTMLElement | null, watch: (look: () => void) => () => void, maxMs: number, done: () => void,
+  after: (fn: () => void, ms: number) => () => void): () => void {
+  let live = true, unwatch: () => void = () => undefined, stopT: () => void = () => undefined;
+  const finish = () => { if (!live) return; live = false; unwatch(); stopT(); done(); };
   const look = () => { const el = find(); if (el && !el.hasAttribute('data-wait')) finish(); };
   look();
   if (!live) return () => undefined;
-  if (typeof MutationObserver === 'function') {
-    mo = new MutationObserver(look);
-    mo.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-wait', 'class'] });
-  }
+  unwatch = watch(look);
   stopT = after(finish, maxMs);
-  return () => { live = false; mo?.disconnect(); stopT(); };
+  return () => { live = false; unwatch(); stopT(); };
 }
+/** The page's watch for whenDrawn: every child, class and data-wait change under `root`. */
+export const watchTree = (root: HTMLElement) => (look: () => void): (() => void) => {
+  if (typeof MutationObserver !== 'function') return () => undefined;
+  const mo = new MutationObserver(look);
+  mo.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-wait', 'class'] });
+  return () => mo.disconnect();
+};

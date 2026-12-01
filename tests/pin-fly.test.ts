@@ -47,3 +47,31 @@ test("every pin from the gallery flies (cards and readings), and what lands unde
   assert.match(css, /\.wg-rt\.pinned\.landing \{ visibility: hidden; \}/);
   assert.equal(glass.split('.wg-col .wg-rt.pinned > .pz-tile, .wg-fly .wg-rt > .pz-tile').length - 1, glass.split('.wg-col .wg-rt.pinned > .pz-tile').length - 1, 'every glass list carries the flying tile');
 });
+
+test('the still stands over its place until the card there has drawn, and the cap is past the card lock, so the card always shows first', async () => {
+  const { whenDrawn, LAND_MAX_MS } = await import('../src/ui/widgets/column-glide.ts');
+  const { LOCK_WAIT_MS } = await import('../src/ui/widgets/card-lock.ts');
+  assert.ok(LAND_MAX_MS > LOCK_WAIT_MS, `the still's wait ${LAND_MAX_MS} ms outlasts the card lock's ${LOCK_WAIT_MS} ms`);
+  // a card as the column holds it: absent, then present and waiting (data-wait), then drawn
+  const attrs = new Set<string>(['data-wait']);
+  let present = false, looks: (() => void) | null = null, capFn: (() => void) | null = null, capMs = 0, gone = 0;
+  const card = { hasAttribute: (a: string) => attrs.has(a) } as unknown as HTMLElement;
+  whenDrawn(() => (present ? card : null), (look) => { looks = look; return () => { looks = null; }; }, LAND_MAX_MS, () => { gone++; },
+    (fn, ms) => { capFn = fn; capMs = ms; return () => { capFn = null; }; });
+  assert.equal(capMs, LAND_MAX_MS);
+  assert.equal(gone, 0, 'the card is not in the column yet: the still stays');
+  present = true; looks!();
+  assert.equal(gone, 0, 'the card is in, still drawing (unseen): the still stays');
+  attrs.delete('data-wait'); looks!();
+  assert.equal(gone, 1, 'drawn: the still goes in the same change, before the paint');
+  assert.equal(looks, null, 'it stops watching'); assert.equal(capFn, null, 'its cap is cancelled');
+  // already drawn when it lands: the still goes at once, nothing watched
+  let g2 = 0;
+  whenDrawn(() => card, () => { throw new Error('never watches'); }, LAND_MAX_MS, () => { g2++; }, () => () => undefined);
+  assert.equal(g2, 1);
+});
+
+test("a reading's tile is shown in the same frame its still goes", () => {
+  const rd = src('src/ui/widgets/ReadingsUi.tsx');
+  assert.match(rd, /flushSync\(\(\) => useReadings\.setState\(\{ landing: null \}\)\);\s*s\.remove\(\);/);
+});
