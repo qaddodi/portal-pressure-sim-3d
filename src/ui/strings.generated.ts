@@ -2293,7 +2293,7 @@ export const UI = {
    "id": "pregnancy",
    "title": "Cirrhosis in pregnancy",
    "short": "Cirrhosis in pregnancy",
-   "summary": "One woman with compensated cirrhosis through pregnancy: increased blood volume and portal inflow, enlarging varices, second-trimester EGD, band ligation and propranolol, and delivery.",
+   "summary": "One woman with compensated cirrhosis through pregnancy: increased blood volume and portal inflow, enlarging varices, second-trimester EGD, propranolol, and delivery.",
    "topic": "more",
    "level": "advanced",
    "minutes": 10,

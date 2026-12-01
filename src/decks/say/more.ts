@@ -49,7 +49,7 @@ export const SAY_MORE: Record<string, Record<string, string>> = {
       + ' Porto-sinusoidal vascular disorder: the portal venules narrow and disappear, and a biopsy makes the diagnosis.',
     'psvd-stain': 'Read this trichrome for what is missing: no septa ringing nodules. Without cirrhosis on an adequate core, the diagnosis holds.',
     'path-psvdscope': 'The stiffness and platelet rules that spare a screening EGD in cirrhosis do not apply here. Screen with EGD at diagnosis.',
-    'path-psvdscore': 'PSVD needs a specific sign, such as varices or collaterals, or histology, with cirrhosis excluded on an adequate biopsy. Spleen stiffness alone is not specific.',
+    'path-psvdscore': 'PSVD needs a specific sign, such as varices or collaterals, or histology, with cirrhosis excluded on an adequate biopsy. A spleen stiffness above 40 kPa counts as specific.',
     'psvd-care': 'If he bleeds, manage it as in cirrhosis: acute care and secondary prophylaxis are the same. TIPS for recurrent or refractory bleeding.',
     relation: 'In cirrhosis, LSM, the PPG and the spleen rise together along the line. The schistosomiasis patient sits far off it: a high PPG with a soft liver.',
     summary: 'Both have a high PPG and a big spleen. Only cirrhosis raises the HVPG and the liver stiffness.',

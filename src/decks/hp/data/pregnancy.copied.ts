@@ -12,7 +12,7 @@ export const DECK: CopiedDeck = {
   "Plan screening EGD and treatment: band ligation or a beta-blocker",
   "Describe delivery management in a patient with varices"
  ],
- "summary": "One woman with compensated cirrhosis through pregnancy: increased blood volume and portal inflow, enlarging varices, second-trimester EGD, band ligation and propranolol, and delivery.",
+ "summary": "One woman with compensated cirrhosis through pregnancy: increased blood volume and portal inflow, enlarging varices, second-trimester EGD, propranolol, and delivery.",
  "checks": [
   [
    "When is variceal bleeding most likely in pregnancy?",
@@ -187,9 +187,6 @@ export const DECK: CopiedDeck = {
      "propranolol": true
     }
    },
-   "action": {
-    "kind": "band"
-   },
    "cam": "gej",
    "labels": [
     "VAR"
@@ -219,7 +216,7 @@ export const DECK: CopiedDeck = {
    "title": "Red wale signs mark a high-risk varix, and propranolol lowers the HVPG",
    "cite": "Baveno VIII 8.18",
    "line": "Red wale signs mark a varix at high risk of bleeding. In primary prophylaxis she has a beta-blocker or band ligation, not both. Propranolol, which her CSPH calls for, lowers the HVPG to {hvpg} and heart rate to {hr}.",
-   "notes": "AASLD 2024 prefers band ligation when red wale signs are present, so the varix here is banded. Baveno VIII 8.18, written for vascular liver disease, says prophylaxis in pregnancy follows the same principles as outside it, including propranolol, and 3.15 recommends a nonselective beta-blocker for CSPH whatever the varices; the drug is for her CSPH and the banding is for the red wale signs, so the case uses both. Propranolol is titrated to a resting heart rate of 55 to 60 beats/min, as outside pregnancy. Fetal growth is monitored by ultrasound. AASLD 2024 notes weak evidence, from studies in cardiac patients, that carvedilol causes less fetal growth restriction than propranolol. Neither Baveno VIII nor AASLD 2024 lists neonatal monitoring for bradycardia and hypoglycemia; it is standard practice after in utero beta-blocker exposure. A beta-blocker does not shrink varices within days, so the varix is not shown here; in the model it follows the pressure at once.",
+   "notes": "Baveno VIII 8.18, written for vascular liver disease, says prophylaxis in pregnancy follows the same principles as outside it, including propranolol, and 3.15 recommends a nonselective beta-blocker for CSPH whatever the varices, so the beta-blocker is her one treatment and the varix is not banded. Propranolol is titrated to a resting heart rate of 55 to 60 beats/min, as outside pregnancy. Fetal growth is monitored by ultrasound. AASLD 2024 notes weak evidence, from studies in cardiac patients, that carvedilol causes less fetal growth restriction than propranolol. Neither Baveno VIII nor AASLD 2024 lists neonatal monitoring for bradycardia and hypoglycemia; it is standard practice after in utero beta-blocker exposure. A beta-blocker does not shrink varices within days, so the varix is not shown here; in the model it follows the pressure at once.",
    "ask": [
     "What is monitored in the fetus and neonate when the mother takes propranolol?",
     "Fetal growth before delivery and, in standard practice, neonatal heart rate and glucose after it."
@@ -326,7 +323,7 @@ export const DECK: CopiedDeck = {
     },
     {
      "id": "propranolol",
-     "title": "24 weeks, banded, propranolol"
+     "title": "24 weeks, propranolol"
     },
     {
      "id": "delivery",
@@ -340,7 +337,7 @@ export const DECK: CopiedDeck = {
    "kicker": "Summary",
    "title": "Pregnancy raises portal inflow against a fixed resistance",
    "line": "Blood volume and portal inflow rise through the second trimester and the varices enlarge; propranolol lowers the portal pressure again.",
-   "notes": "Cardiac output rises as well. A normal liver accommodates the extra flow; in cirrhosis it raises portal pressure. Screen in the second trimester, treat medium or large varices with band ligation (preferred with red wale signs) or propranolol, and shorten the second stage of labor.",
+   "notes": "Cardiac output rises as well. A normal liver accommodates the extra flow; in cirrhosis it raises portal pressure. Screen in the second trimester, treat medium or large varices with propranolol or band ligation, not both, and shorten the second stage of labor.",
    "ask": [
     "Which two periods carry the highest risk of variceal bleeding?",
     "The second trimester and labor."

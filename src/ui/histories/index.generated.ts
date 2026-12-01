@@ -1644,8 +1644,8 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "on propranolol"
    }
   ],
-  "story": "Compensated cirrhosis; pregnant on Day 30. The varices are first scoped in the second trimester, Day 114: propranolol that day and bands on Day 128 and 156. The pressure climbs again from Day 191, with no scope until after the delivery on Day 254.",
-  "path": "Pregnancy, scope, propranolol, bands, delivery",
+  "story": "Compensated cirrhosis; pregnant on Day 30. The varices are first scoped in the second trimester, Day 114: propranolol that day, and no bands. The pressure climbs again from Day 191, with no scope until after the delivery on Day 254.",
+  "path": "Pregnancy, scope, propranolol, delivery",
   "pv": [
    18.9,
    18.8,
@@ -1664,22 +1664,22 @@ export const HISTORIES: readonly HistoryMeta[] = [
    21.2,
    19.4,
    19.3,
-   19.4,
+   19.3,
+   19.3,
+   19.3,
    19.3,
    19.4,
    19.5,
    19.6,
-   19.6,
    19.7,
    19.8,
    19.9,
-   19.9,
    20.1,
-   20.1,
+   20.2,
    20.3,
    20.4,
    20.5,
-   20.6,
+   17.8,
    17.7,
    17.7,
    17.7,
@@ -1710,11 +1710,6 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "tone": "change"
    },
    {
-    "day": 128,
-    "word": "Banded",
-    "tone": "change"
-   },
-   {
     "day": 191,
     "word": "Pressure up",
     "tone": "danger"
@@ -1736,7 +1731,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
    },
    {
     "from": 86,
-    "label": "Second trimester: scope, propranolol, bands"
+    "label": "Second trimester: scope, propranolol"
    },
    {
     "from": 184,
