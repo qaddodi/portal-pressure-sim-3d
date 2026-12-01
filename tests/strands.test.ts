@@ -2,9 +2,9 @@
 // staging he asked for ("doesn't bridge between portal tracts early %"): no portal-portal bridge before F3.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STRAND_T_MAX, hexReach, septaG } from '../src/scene/lobule/strands.ts';
+import { STRAND_T_MAX, TRACT_BY_SEPTA_G, hexReach, septaG, tractRingG } from '../src/scene/lobule/strands.ts';
 import { cirrhosisStages } from '../src/scene/lobule/model.ts';
-import { septaGrowth } from '../src/scene/lobule/growth.ts';
+import { growGoal, septaGrowth } from '../src/scene/lobule/growth.ts';
 import { LOBULE_PLATE_FS } from '../src/scene/lobule/plate.ts';
 
 test('the plate shader reads the strands with the painter\'s own numbers', () => {
@@ -29,4 +29,18 @@ test('cirrhosis bridges from F3 (20 %) and is fully bridged at the compensated t
   assert.ok(G(0.85) > 0.99, 'whole at the decompensated tick');
   let last = 0;
   for (let c = 0.01; c <= 1; c += 0.01) { const g = G(c); assert.ok(g >= last - 1e-9, `G rises with the slider at ${c.toFixed(2)}`); last = g; }
+});
+
+test('the portal tracts are ringed whenever there is fibrosis (owner, 1 Dec: "no longer goes around the portal triad")', () => {
+  assert.ok(LOBULE_PLATE_FS.includes('front(at.g, uTG)'), 'the tract rings are revealed by uTG (tractRingG), not the yielding tract channel alone');
+  // the root cause: cirrhosis yields the tract channel (TRACT_YIELD), so rings riding it alone vanished at 100 %; uTG is never below the septa's own reach
+  for (let c = 0.05; c <= 1.0001; c += 0.05) {
+    const st = cirrhosisStages(c), [pS, pT] = growGoal({ septU: st.septU, fibPre: st.pre, fibPost: st.post }), sG = septaG(pS), tg = tractRingG(pT, sG);
+    assert.ok(tg > 0, `tracts ringed at cirrhosis ${c.toFixed(2)}`);
+    assert.ok(tg >= Math.min(1, sG / TRACT_BY_SEPTA_G) - 1e-9, `rings keep up with the septa at ${c.toFixed(2)}`);
+    if (c >= 0.4) assert.ok(tg >= 0.99, `whole rings in cirrhosis at ${c.toFixed(2)} (tract channel alone: ${pT.toFixed(2)})`);
+  }
+  // portal fibrosis without septa (the tract channel alone) keeps its own growth
+  assert.equal(tractRingG(0.4, 0), 0.4);
+  assert.equal(tractRingG(0, 0), 0);
 });

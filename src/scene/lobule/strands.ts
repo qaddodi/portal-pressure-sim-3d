@@ -370,5 +370,11 @@ export function septaG(growth: number): number {
   const c = 0.85 * areaAt(SEPTA_AREA, growth) ** (1 / 1.5), x = Math.min(1, c / 0.9) * (SEPTA_G_BY_C.length - 1), k = Math.min(SEPTA_G_BY_C.length - 2, Math.floor(x));
   return Math.max(SEPTA_G0, SEPTA_G_BY_C[k]! + (SEPTA_G_BY_C[k + 1]! - SEPTA_G_BY_C[k]!) * (x - k));
 }
+/** The tract rings' growth (the shader's uTG): the tract channel's own growth, or as far as the septa have gone, whichever is more (owner, 1 Dec: "the fibrosis
+ *  100% ... no longer goes around the portal triad. It should!!!"). The tract channel yields as cirrhosis grows (growth.ts TRACT_YIELD, to about a third of
+ *  its growth), so the rings that ride it alone faded out exactly when the septa were whole; septa grow out of the tracts, so a tract is ringed whenever any
+ *  septum has begun, wholly from G 0.6 (F3). */
+export const TRACT_BY_SEPTA_G = 0.6;
+export const tractRingG = (tractGrowth: number, sG: number): number => Math.max(tractGrowth, clamp(sG / TRACT_BY_SEPTA_G));
 export const STRAND_TRACT_G = TRACT_G;
 export const STRAND_VEIN_G0 = VEIN_G0;
