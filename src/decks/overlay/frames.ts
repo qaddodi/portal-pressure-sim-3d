@@ -63,4 +63,10 @@ Object.assign(FRAME_FIXES, {
   'carvedilol/scope': { was: 'liver', cam: 'varices', floor: CONTEXT_FLOOR },
   'next-bleed/bands': { was: 'varices', cam: 'gej', floor: CONTEXT_FLOOR },
   'next-bleed/slough': { was: 'varices', cam: 'gej', floor: CONTEXT_FLOOR },
+  // 1 Dec 2026, the freeze lifted: the same rule (a slide on the stent is framed on the stent) on the slides of the other talks that read the stent, and on the core's jet-2
+  'tips-doppler/narrow': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
+  'tips-doppler/fix': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
+  'tips-doppler/relation': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
+  'encephalopathy/narrow': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
+  'shunts/wide': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
 } satisfies Record<string, FrameFix>);
