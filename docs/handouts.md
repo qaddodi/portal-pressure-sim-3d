@@ -24,8 +24,9 @@ three rules hold them to their slide on every talk:
   the room reads them; an **On screen** panel with exactly what the cards show (the case card in italics, each card's line with its readings in bold,
   the equation, the caution, and the tiles' readings with the key ones in bold); then what to say (the note); **Ask the room** with the answer under it;
   and the sources the note names, set apart in small type at the foot ("Source: Baveno VIII 4.6" sentences, and the slide's own source line).
-- **To close:** the quick check's questions with their answers, on a page of its own.
-- A block never breaks across a page. Any paper size (Letter or A4): the page sets only its margins. Black ink on white; the On screen panel keeps its
+- **To close:** the quick check's questions with their answers.
+- On paper the full notes are a two-column journal page (1 Dec 2026, approved: `docs/approved/notes-pdf-layout.md`): the number in the title line, the say line under the
+  title, a chart filling its column, and only the top of a block kept whole. Any paper size (Letter or A4): the page sets only its margins. Black ink on white; the On screen panel keeps its
   faint fill when printed.
 - Type is the app's own: Source Serif 4 for the title and slide titles, Inter for everything else, loaded from the app's `fonts/` folder.
 

@@ -8,7 +8,9 @@
 // The page, per slide: its number and where it falls in the talk's time, the title as the room reads it, a quiet "On screen" panel (the case card, the line with its readings in bold,
 // the equation and the tiles' readings), then what to say (the notes), the question for the room with its answer, and the sources the note names, set apart in small type.
 // A slide that was cut into several cards (overlay.ts SPLIT_PAGES) is one block: its cards' words in order, its note and question once.
-// Black ink on white in any look and on any paper size; one column a person can read at arm's length; no block breaks across a page.
+// Black ink on white in any look and on any paper size. On paper the full notes are a journal page (owner, 1 Dec 2026, "Two columns, recs 2 to 6"; docs/approved/notes-pdf-layout.md):
+// two columns, the slide number in the title line and the minute in the small line over it, the line to say under the title, and only the top of a block (title, Do, say line,
+// On screen, chart) kept whole; the background, the question and the sources flow on into the next column.
 import type { Deck, Slide, EqPart } from '../../decks/schema.ts';
 import { parseLine, type Piece } from '../text/line.ts';
 import { reading, lineText } from './line-text.ts';
@@ -112,7 +114,10 @@ h1 { margin: 0; font-size: 34px; line-height: 1.12; letter-spacing: -.005em; }
 button { font: 600 13px/1 Inter, system-ui, sans-serif; padding: 11px 18px; border-radius: 8px; border: 1px solid var(--ink);
   background: var(--ink); color: var(--paper); cursor: pointer; white-space: nowrap; }
 /* one slide */
-.slide { display: grid; grid-template-columns: 56px 1fr; column-gap: 20px; padding: 26px 0 24px; border-bottom: 1px solid var(--rule); break-inside: avoid; page-break-inside: avoid; }
+.slide { padding: 26px 0 24px; border-bottom: 1px solid var(--rule); }
+/* the top of a block stays whole on paper: the title, the Do line, the line to say, On screen and the chart (a slide of several charts lets them flow one by one, each whole) */
+.top { break-inside: avoid; page-break-inside: avoid; } .pic.many svg { break-inside: avoid; }
+h2 .hn { margin-right: .3em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .side { padding-top: 2px; }
 .num { display: block; font-size: 26px; line-height: 1; color: var(--ink); white-space: nowrap; } .num.two { font-size: 19px; letter-spacing: -.02em; }
 .when { display: block; margin-top: 8px; font-size: 11px; line-height: 1.3; color: var(--ink-3); }
@@ -127,7 +132,7 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
 .pic { margin: 14px 0 0; max-width: 340px; } .pic svg { display: block; width: 100%; height: auto; } .pic svg + svg { margin-top: 10px; }
 .line-say { margin: 16px 0 0; } .line-say p:last-child { margin: 0; font-size: 17px; line-height: 1.45; font-weight: 500; color: var(--ink); }
 .say { margin: 16px 0 0; } .say p { margin: 0; } .say p + p { margin-top: 8px; }
-.line-say + .say { margin-top: 12px; color: var(--ink-2); font-size: 14px; } .say .lbl { margin-bottom: 3px; } .say .lbl + p { margin-top: 0; }
+.slide:has(.line-say) .say { margin-top: 12px; color: var(--ink-2); font-size: 14px; } .say .lbl { margin-bottom: 3px; } .say .lbl + p { margin-top: 0; }
 .ask { margin: 16px 0 0; } .ask .q { margin: 0; font-weight: 600; } .ask .a { margin: 3px 0 0; color: var(--ink-2); }
 .src { margin: 14px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--ink-3); }
 /* the quick check at the end */
@@ -165,29 +170,38 @@ body[data-show="run"] #full, body[data-show="full"] #run { display: none; }
   body { padding-top: 24px; }
   h1 { font-size: 28px; }
   .plan { grid-template-columns: 1fr; }
-  .slide { grid-template-columns: 1fr; }
   .side { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
   .when { margin: 0; }
   .r-grid { grid-template-columns: 1fr; }
 }
 @media print {
-  @page { margin: 16mm 17mm 16mm; }
+  @page { margin: 13mm 13mm 14mm; }
   body { padding: 0; font-size: 10pt; line-height: 1.5; }
   main { max-width: none; }
   button { display: none; }
-  h1 { font-size: 24pt; } .sum { font-size: 10pt; } .plan { font-size: 9.5pt; }
-  .slide { grid-template-columns: 13mm 1fr; column-gap: 5mm; padding: 5mm 0 4.5mm; }
-  .num { font-size: 17pt; } .num.two { font-size: 12pt; } .when { font-size: 7.5pt; }
-  h2 { font-size: 13pt; } .kick { font-size: 8pt; }
-  .screen { margin-top: 3mm; padding: 2.6mm 3.6mm; font-size: 9pt; border-radius: 2mm; } .screen .rd { font-size: 8.5pt; } .screen .eq { font-size: 10pt; }
-  .pic { margin-top: 3.4mm; width: 82mm; max-width: none; } .pic svg + svg { margin-top: 2.5mm; }
-  .line-say { margin-top: 3.4mm; } .line-say p:last-child { font-size: 11.5pt; }
-  .say { margin-top: 3.4mm; } .line-say + .say { margin-top: 2.6mm; font-size: 9pt; } .ask { margin-top: 3.2mm; } .src { margin-top: 2.8mm; font-size: 7.5pt; }
-  .check { break-before: page; padding-top: 0; }
-  .foot { margin-top: 8mm; font-size: 7.5pt; }
+  h1 { font-size: 24pt; } .num { font-size: 17pt; } .num.two { font-size: 12pt; } .when { font-size: 7.5pt; }
+  /* the full notes: a journal page of two columns; a chart fills its column at the width it always printed (82 mm is a column), the words run about 60 characters a line */
+  .full { font-size: 8.8pt; line-height: 1.42; columns: 2; column-gap: 7mm; column-fill: auto; }
+  .full .cover { column-span: all; padding-bottom: 4mm; margin-bottom: 1mm; }
+  .full .cover h1 { font-size: 20pt; } .full .sum { margin-top: 2mm; font-size: 9pt; max-width: none; } .full .plan { margin-top: 3mm; gap: 2mm 10mm; font-size: 8.5pt; }
+  .full .plan li { margin-top: .6mm; }
+  .slide { padding: 3.2mm 0 3mm; border-bottom-width: .5pt; }
+  .full h2 { font-size: 11.5pt; line-height: 1.22; } .kick { margin: 0 0 .8mm; font-size: 7.5pt; letter-spacing: .02em; }
+  h2 .hn { margin-right: 2.2mm; }
+  .screen { margin-top: 2mm; padding: 1.8mm 2.6mm; font-size: 8.2pt; line-height: 1.4; border-radius: 2mm; } .screen .rd { font-size: 7.6pt; } .screen .eq { font-size: 10pt; }
+  .screen p + p { margin-top: 1mm; }
+  .pic { width: 100%; max-width: none; margin-top: 2.2mm; } .pic svg + svg { margin-top: 1.6mm; }
+  .line-say { margin-top: 1.6mm; } .line-say p:last-child { font-size: 10pt; line-height: 1.36; }
+  .full .slide .say { margin-top: 2mm; font-size: 8.3pt; line-height: 1.42; color: var(--ink-2); }
+  /* (the type tells the line to say from the background, so neither carries a label on paper; "Ask the room" keeps its own, on two or three slides a talk) */
+  .line-say .lbl, .say .lbl { display: none; }
+  .ask { margin-top: 2mm; } .ask .lbl { margin-bottom: .4mm; } .src { margin-top: 1.6mm; font-size: 7pt; }
+  .full .lbl { font-size: 6.8pt; } .later .from { font-size: 6.8pt; }
+  .check { padding-top: 4mm; } .check ol { margin-top: 1.5mm; } .check li { margin-top: 2mm; } .full .check h2 { font-size: 12pt; }
+  .foot { column-span: all; margin-top: 4mm; font-size: 7pt; }
   .run { page: run; } @page run { margin: 15mm 16mm 14mm; @bottom-right { content: counter(page); font: 7.5pt Inter, sans-serif; color: #75716a; } }
   .bar { display: none; } body:not([data-show]) .full { break-before: page; margin-top: 0; } body[data-show] .layout { animation: none; }
-  .do { margin-top: 1.6mm; font-size: 8.5pt; }
+  .do { margin-top: 1mm; font-size: 7.8pt; }
   .r-head { padding-bottom: 2.5mm; } .run h1 { font-size: 19pt; } .run .meta { font-size: 8.5pt; margin-top: 1.4mm; }
   .r-sec { margin: 4mm 0 1.6mm; font-size: 7.5pt; }
   .r-row { padding: 2.3mm 0 2.2mm; border-bottom-width: .5pt; } .r-grid { grid-template-columns: 13mm 1fr; column-gap: 4mm; }
@@ -225,35 +239,41 @@ function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At): string {
   return rows.length ? `<div class="screen">${rows.join('')}</div>` : '';
 }
 
-/** The slide's own chart pictures (notes-charts.ts), under the On screen panel: a cut slide's parts carry the first part's card, so each picture prints once. */
-function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly string[]> | undefined): string {
-  if (!charts) return '';
+/** The slide's own chart pictures (notes-charts.ts), under the On screen panel: a cut slide's parts carry the first part's card, so each picture prints once. A slide of several
+ *  pictures (more than two: the six patients of a ladder) is `many`: its pictures flow on into the next column one by one, each kept whole, rather than holding the block's top together. */
+function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly string[]> | undefined): { html: string; many: boolean } {
+  if (!charts) return { html: '', many: false };
   const seen = new Set<string>(), svgs: string[] = [];
   for (const svg of parts.flatMap((s) => charts.get(s.id) ?? [])) { const k = samePicture(svg); if (!seen.has(k)) { seen.add(k); svgs.push(svg); } }
-  return svgs.length ? `<figure class="pic">${svgs.join('')}</figure>` : '';
+  const many = svgs.length > 2;
+  return { html: svgs.length ? `<figure class="pic${many ? ' many' : ''}">${svgs.join('')}</figure>` : '', many };
 }
 
 const askHTML = ([q, a]: [string, string]): string => `<p class="q">${esc(q)}</p>${a ? `<p class="a">${esc(a)}</p>` : ''}`;
-const numHTML = (b: NoteBlock): string => `<span class="num n${b.n === b.m ? '' : ' two'}">${b.n === b.m ? b.n : `${b.n}–${b.m}`}</span>`;
-/** "At 4 min"; on the run sheet "4 min", and "Start" for the first slide (the approved mock's) */
-const whenOf = (b: NoteBlock, run = false): string => (b.minute == null ? '' : !run ? `At ${b.minute} min` : b.minute === 0 ? 'Start' : `${b.minute} min`);
+const numText = (b: NoteBlock): string => (b.n === b.m ? String(b.n) : `${b.n}–${b.m}`);
+const numHTML = (b: NoteBlock): string => `<span class="num n${b.n === b.m ? '' : ' two'}">${numText(b)}</span>`;
+/** "4 min" over a full-notes block; on the run sheet "4 min" too, and "Start" for the first slide (the approved mock's) */
+const whenOf = (b: NoteBlock, run = false): string => (b.minute == null ? '' : run && b.minute === 0 ? 'Start' : `${b.minute} min`);
 /** The questions a talk keeps for after it: every question but the picked ones, which are asked aloud. A talk with no picks (your own script) keeps each under its slide. */
 const laterOf = (d: Deck, b: NoteBlock): boolean => !b.asked && !!ASKED[d.id]?.length;
 
+/** One slide of the full notes (docs/approved/notes-pdf-layout.md): the small line (the kicker and the minute), the title with the slide's number in it, the Do line, the line to say,
+ *  On screen and the chart, held together as the block's top; then the background, the question and the sources, which may flow on into the next column. */
 function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: ReadonlyMap<string, readonly string[]>): string {
-  const fpsOf = b.parts.map((_, i) => fps[b.at + i] ?? null), when = whenOf(b);
+  const fpsOf = b.parts.map((_, i) => fps[b.at + i] ?? null), kick = [b.kicker, whenOf(b)].filter(Boolean).join(' · ');
+  const pics = picturesHTML(b.parts, charts);
   return `<section class="slide">
-<div class="side">${numHTML(b)}${when ? `<span class="when">${when}</span>` : ''}</div>
-<div class="body">
-${b.kicker ? `<p class="kick">${esc(b.kicker)}</p>` : ''}<h2>${esc(b.title)}</h2>
+<div class="top">
+${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
 ${b.do.length ? `<p class="do"><span class="lbl">${NW.do}</span> ${esc(b.do.join(' · '))}</p>` : ''}
-${screenHTML(b.parts, fpsOf, fpAt)}
-${picturesHTML(b.parts, charts)}
 ${b.say ? `<div class="line-say"><p class="lbl">${NW.say}</p><p>${esc(b.say)}</p></div>` : ''}
+${screenHTML(b.parts, fpsOf, fpAt)}
+${pics.many ? '' : pics.html}
+</div>
+${pics.many ? pics.html : ''}
 ${b.background.length ? `<div class="say">${b.say ? `<p class="lbl">${NW.background}</p>` : ''}${b.background.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
 ${laterOf(d, b) ? '' : b.asks.map((x) => `<div class="ask"><p class="lbl">${NW.ask}</p>${askHTML(x)}</div>`).join('')}
 ${b.sources.length ? `<p class="src">${NW.sources}: ${esc(b.sources.join('; '))}</p>` : ''}
-</div>
 </section>`;
 }
 

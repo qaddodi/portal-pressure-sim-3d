@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Chart } from '../Chart.tsx';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Chart, ChartEnv } from '../Chart.tsx';
 import { engine } from '../../../engine/index.ts';
 import type { CopiedDeck } from '../../../decks/rw/types.ts';
 import type { RunSteps } from '../../../decks/rw/numbers.ts';
@@ -114,14 +114,17 @@ export function LaddersCard({ slide, deck, data: given, run = engineRun, chart =
     return () => { live = false; };
   }, [slide, deck, given, run, baked]);
   const data = given !== undefined ? given : baked ?? got;
+  // On paper the page is a wide one, so each cell holds its profile chart. The phone's one-line strip and the stations line over the six are the phone's alone (hidden on a wide
+  // screen: app-11-deck-visuals.css .pz-pstrip, app-04 .pz-grid-head), so the notes don't print them: each patient once (owner, 1 Dec 2026, notes PDF layout rec 5).
+  const paper = !!useContext(ChartEnv)?.print;
   return (
     <div className="pz-grid">
-      <div className="pz-grid-head" aria-hidden="true"><LadderNames /><LadderNames /></div>
+      {paper ? null : <div className="pz-grid-head" aria-hidden="true"><LadderNames /><LadderNames /></div>}
       {(data?.rows ?? []).map((r, i) => (
         <div className="pz-cell" key={`${r.id ?? r.name}-${i}`}>
           <CellHead r={r} />
           <LadderChart r={r} healthy={data!.healthy} chart={chart} />
-          <LadderStrip fp={r.f} healthy={data!.healthy} id={`${r.id ?? r.name}`} />
+          {paper ? null : <LadderStrip fp={r.f} healthy={data!.healthy} id={`${r.id ?? r.name}`} />}
         </div>
       ))}
     </div>

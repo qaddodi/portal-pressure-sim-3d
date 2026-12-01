@@ -13,6 +13,7 @@ import type { Deck } from '../src/decks/schema.ts';
 const IDS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
 const all = async (): Promise<Deck[]> => Promise.all(IDS.map(async (id) => (await loadBuiltin(id))!));
 const count = (s: string, sub: string) => s.split(sub).length - 1;
+const part = (html: string, id: string) => html.slice(html.indexOf(`id="${id}"`), id === 'run' ? html.indexOf('id="full"') : undefined);
 
 test('a reading prints in its own unit, as its tile prints it, never as mmHg when it is not a pressure (the old page printed "4800.0 mmHg" for 4.8 L of ascites)', () => {
   assert.equal(lineText('ascites {asc}, platelets {plt}, HVPG {hvpg}', { asc: 4800, plt: 80, hvpg: 11.12 }), 'ascites 4.8\u00a0L, platelets 80,000/µL, HVPG 11.1\u00a0mmHg');
@@ -65,14 +66,23 @@ test('the cover carries the title, the objectives and the outline; each block it
   for (const o of d.objectives) assert.ok(html.includes(o.replace(/"/g, '&quot;')), o);
   for (const [q] of d.checks) assert.ok(html.includes(q.replace(/&/g, '&amp;').replace(/"/g, '&quot;')));
   assert.equal(minuteAt({ minutes: 20, slides: new Array(10) as never }, 5), 10);
-  assert.match(html, /<span class="num n">1<\/span><span class="when">At 0 min<\/span>/);
+  // (the full notes carry the number in the title line and the minute in the small line over it; the run sheet keeps its own number column, "Start" for the first slide)
+  assert.match(part(html, 'full'), /<p class="kick">[^<]* · 0 min<\/p><h2><span class="hn n">1<\/span>/);
+  assert.match(part(html, 'run'), /<span class="num n">1<\/span><span class="when">Start<\/span>/);
   assert.ok(!handoutHTML({ ...d, title: '<img src=x onerror=alert(1)>' }, []).includes('<img src=x'), 'a title is escaped');
   const mine = userDeck({ id: 'm1', title: 'Mine', summary: 's', steps: [{ title: 'One', preset: 'healthy', notes: 'n' }] } as never);
   assert.match(handoutHTML(mine, []), /Your script/);
 });
 
-test('the print rules: no block breaks across a page, any paper size, ink on white with the panel kept', () => {
-  assert.match(CSS, /\.slide \{[^}]*break-inside: avoid/);
+test('the print rules: a block\'s top never breaks, the full notes print in two columns, any paper size, ink on white with the panel kept', () => {
+  // (owner, 1 Dec 2026, "Two columns, recs 2 to 6": docs/approved/notes-pdf-layout.md)
+  assert.match(CSS, /\.top \{[^}]*break-inside: avoid/);
+  assert.doesNotMatch(CSS, /\.slide \{[^}]*display: grid/, 'a block is a plain block: no number gutter (and WebKit pages a grid box badly)');
+  const print = CSS.slice(CSS.indexOf('@media print'));
+  assert.match(print, /\.full \{[^}]*columns: 2;/);
+  assert.match(print, /\.full \.cover \{[^}]*column-span: all/);
+  assert.match(print, /\.pic \{[^}]*width: 100%/, 'a chart fills its column');
+  assert.doesNotMatch(print, /\.check \{[^}]*break-before: page/, 'the questions after the talk run on in the columns');
   assert.match(CSS, /@page \{ margin: [^}]*\}/);
   assert.doesNotMatch(CSS, /@page \{[^}]*size:/, 'the paper is the reader\'s (Letter or A4)');
   assert.match(CSS, /print-color-adjust: exact/);
