@@ -16,7 +16,7 @@ import { publishPanel } from '../surface/room.ts';
 import { leaveMs } from '../surface/motion.ts';
 import { useBox } from '../bigtime/use-box.ts';
 import { I } from '../shell/icons.tsx';
-import { D_FLIP, D_SMALL, D_SURFACE, EASE_ARRIVE, EASE_IN, EASE_MOVE, LEAVE_SLACK_MS } from '../motion.ts';
+import { D_FLIP, D_SMALL, D_SURFACE, EASE_IN, EASE_MOVE, LEAVE_SLACK_MS } from '../motion.ts';
 import { usePresence, usePresentList } from '../surface/presence.ts';
 import { GROUPS, SLIDE_KIND, cardsOf, groupOf, nameOf, type CardId, type Group } from './catalogue-list.ts';
 import { CardPicture } from './catalogue.tsx';
@@ -25,7 +25,7 @@ import { PIC_CLASSES, columnRect, footPlace, galleryRect, pinsHere } from './pla
 import { readBox, readMetric } from '../layout-snap.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { openCharts } from '../cards/card-want.ts';
-import { clock } from '../../clock/frame.ts';
+import { clock, type TimerId } from '../../clock/frame.ts';
 import { LOCK_WAIT_MS, SWAP_MS, heldHeight, holdHeight, lockOf, mayShow, type Lock } from './card-lock.ts';
 import { noteGrew } from '../cards/box-lock.ts';
 import { columnGlide } from './column-glide.ts';
@@ -45,6 +45,7 @@ interface CardProps {
   onPointerDown?(e: RPointerEvent<HTMLElement>): void;
   /** the card waits out of sight beside the one on screen (the phone's slots): nothing in it takes focus, a reader skips it, its "1 of 7" is not announced (rec 54) */ waiting?: boolean;
   /** the card's box, for whoever measures it (the phone's sheet: does it fit, or scroll) */ boxRef?: (el: HTMLElement | null) => void;
+  /** false: the card is far from the gallery's view, so its picture is not drawn yet; it stands unseen at the height it last showed at (Fable rec 47) */ near?: boolean;
 }
 function SlidePicture({ id, square }: { id: CardId; square: number }) {
   return (
@@ -54,7 +55,7 @@ function SlidePicture({ id, square }: { id: CardId; square: number }) {
   );
 }
 
-function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, count, boxRef, actHidden = false, waiting = false }: CardProps) {
+function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, count, boxRef, actHidden = false, waiting = false, near = true }: CardProps) {
   // (the slide cards' padding, corner and type on this screen, layout/slide-scale.ts: a Mac card's frame is a slide card's, widgets.css)
   const w = useUi((s) => s.vp.w), h = useUi((s) => s.vp.h);
   // (the card in use is told by its name's weight on a Mac, rec 12; the phone's one card is always the one in use)
@@ -72,6 +73,8 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
     // (a height this card already showed at on this screen stands from the first frame: card-lock.ts heldHeight, card rec 8)
     const h0 = heldHeight(key);
     lock.current = h0 ? { key, h: h0 } : null; setLockH(h0);
+    // (not drawn yet: nothing to measure; it waits unseen at its kept height, or the least, until it nears the view)
+    if (!near) return undefined;
     let out = false, live = true;
     let swapping = false;
     const look = () => {
@@ -101,7 +104,7 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
     const off = observeThenFit([el, ...el.querySelectorAll('[data-chart]')], look);
     el.addEventListener('pz-chart-built', look);
     return () => { live = false; clock.cancel(t); off(); el.removeEventListener('pz-chart-built', look); };
-  }, [key]);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key, near]);  // eslint-disable-line react-hooks/exhaustive-deps
   const ref = (el: HTMLElement | null) => { own.current = el; boxRef?.(el); };
   const flip = fl.can ? <FlipButton face={fl.face} onFlip={fl.flip} /> : null;
   const action = act ? (
@@ -110,7 +113,7 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
   ) : null;
   return (
     <article
-      ref={ref} className={`wg-card ${cls}`.trim()} data-card={id} data-wait={shown ? undefined : ''} data-in-use={using || undefined}
+      ref={ref} className={`wg-card ${cls}`.trim()} data-card={id} data-wait={shown && near ? undefined : ''} data-near={near ? '' : undefined} data-in-use={using || undefined}
       style={{ ...slideVars(w, h), minHeight: CARD_MIN_H, height: lockH || undefined, ...style }} onPointerDown={onPointerDown} aria-label={nameOf(id)}
       inert={waiting || undefined} aria-hidden={waiting || undefined}>
       {count != null ? (
@@ -129,8 +132,8 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
       )}
       {/* the picture in a stacked data card's own boxes (PIC_CLASSES), so the lifted rules that size each picture to what it draws size it here; widgets.css takes away those boxes' own frame */}
       <div className="wg-body" data-face={fl.face}>
-        <SlidePicture id={id} square={square} />
-        {fl.face === 'back' ? <CardBack id={id} /> : null}
+        {near ? <SlidePicture id={id} square={square} /> : null}
+        {near && fl.face === 'back' ? <CardBack id={id} /> : null}
       </div>
     </article>
   );
@@ -140,13 +143,25 @@ const groupTabs = (value: Group, onPick: (g: Group) => void) => (
   <Tabs variant="text" className="wg-tabs" label="Card groups" value={value} onPick={(id) => onPick(id as Group)} items={GROUPS.map((g) => ({ id: g, label: g }))} />
 );
 
-/** A card being dragged out of the gallery: where the pointer is, and where in the column it would land (null: outside the column). */
-interface Drag {
-  id: CardId; x: number; y: number; dx: number; dy: number; at: number | null; fits: boolean;
-  /** the dragged card's height (the slot the column opens for it) and the gallery card's place it came from (where a cancelled drag glides home) */
-  h: number; home: { x: number; y: number };
-  /** let go: the card glides to `to` (its slot, the card it swaps, or home), then lands */
-  to?: { x: number; y: number };
+/** A card being dragged, out of the gallery or up and down the pinned column (Fable rec 49): where in the column it would land (null: outside the column, so a pinned card is removed
+ *  there), whether it stands in the room left (a gallery card; a pinned card always does, it only moves), and its height (the slot the column opens for it). Where the pointer is goes
+ *  straight to the dragged still's transform, never through React (rec 48). */
+interface Drag { id: CardId; from: 'gallery' | 'pinned'; at: number | null; fits: boolean; h: number }
+/** A press here works the control, never drags its card. */
+const NO_DRAG = 'button, input, select, textarea, a, label, [role="slider"], [role="switch"], [contenteditable]';
+/** The dragged card is a still of the card (Fable rec 48): a copy of its drawn box (its canvases' pixels copied in), so no third live copy of the card runs its charts while it moves. */
+export function stillOf(src: HTMLElement, w: number, h: number): HTMLElement {
+  const g = src.cloneNode(true) as HTMLElement;
+  g.classList.remove('in-gallery', 'swap', 'src', 'lifted', 'leaving');
+  g.classList.add('dragging');
+  for (const a of ['data-card', 'data-in-use', 'data-wait', 'aria-label']) g.removeAttribute(a);
+  for (const n of g.querySelectorAll('[id]')) n.removeAttribute('id');
+  g.setAttribute('aria-hidden', 'true');
+  g.inert = true;
+  g.style.width = `${w}px`; g.style.height = `${h}px`;
+  const from = src.querySelectorAll('canvas'), to = g.querySelectorAll('canvas');
+  from.forEach((c, i) => { try { to[i]?.getContext('2d')?.drawImage(c, 0, 0); } catch { /* a canvas it cannot read stays blank in the still */ } });
+  return g;
 }
 
 /** The room the column keeps round its cards for their lift (the glass shadow, 0 10px 24px -8px: 16 px aside, 26 below, 6 above), so its scroll box never cuts the shadow off
@@ -168,6 +183,11 @@ function MacWidgets({ away }: { away: boolean }) {
   // (the gallery leaves over a panel's time, as Treat and Tests do: surface/motion.ts leaveMs; card rec 11)
   const panel = usePresence(open, leaveMs('panel', 'float'));
   const [drag, setDrag] = useState<Drag | null>(null);
+  // (a pinned card dragged out of the column: taken off at once and kept unseen while it leaves, so it is never on screen twice)
+  const [gone, setGone] = useState<CardId | null>(null);
+  const ghostHost = useRef<HTMLDivElement>(null);
+  // (ends the drag under way: its window listeners, its drop timer and its still go; rec 48)
+  const dragEnd = useRef<(() => void) | null>(null);
   const colRef = useRef<HTMLDivElement>(null);
   // (the column's foot fades only while its cards are taller than the room: widgets.css `.wg-col[data-scrolls]`, so the cards' glass blurs the figure the rest of the time)
   const [scrolls, setScrolls] = useState(false);
@@ -208,15 +228,51 @@ function MacWidgets({ away }: { away: boolean }) {
 
   // whether card `id` stands in what is left of the column: its height is its gallery card's (the same width, the same face), plus one gap
   const galRef = useRef<HTMLDivElement>(null);
-  // a new group: the list fades out, the group changes unseen, the new cards fade in (card rec 8: the old cards no longer vanish in one frame)
+  // The list waits unseen (`hold`) until every card near the view has drawn at its own height, then fades in once, together (Fable rec 46: before, a card met for the first time waited at
+  // the least height and then took its own, shoving the cards under it); never longer than the cards' own wait (card-lock.ts LOCK_WAIT_MS). Cards already seen on this screen stand at their
+  // kept height from the first frame, so the list comes in at once.
+  const [hold, setHold] = useState(true);
+  // the tab the press asked for: the highlight moves at once and the list fades under it (Fable rec 51); a second press while the list is fading only changes where it lands
+  const [aim, setAim] = useState<Group | null>(null);
+  const fading = useRef<{ to: Group } | null>(null);
+  // a new group: the list fades out, the group changes unseen, the new cards fade in when they have drawn (card rec 8: the old cards no longer vanish in one frame)
   const pickGroupFaded = (g: Group) => {
     const el = galRef.current;
-    if (g === group || !el || typeof el.animate !== 'function') { pickGroup(g); return; }
+    if (fading.current) { fading.current.to = g; setAim(g); return; }
+    if (g === group) { setAim(null); return; }
+    if (!el || typeof el.animate !== 'function') { pickGroup(g); setHold(true); return; }
+    setAim(g);
+    fading.current = { to: g };
     const out = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D_FLIP, easing: EASE_IN, fill: 'forwards' });
-    // (the fade in starts before the fade out's hold is let go, so the list never shows a frame at full strength between them)
-    out.finished.then(() => { pickGroup(g); el.scrollTop = 0; el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D_SMALL, easing: EASE_ARRIVE }); out.cancel(); })
-      .catch(() => { pickGroup(g); });
+    // (the list's hold takes over before the fade out's own is let go, so it never shows a frame at full strength between them)
+    const land = () => { const to = fading.current?.to ?? g; fading.current = null; flushSync(() => { pickGroup(to); setHold(true); setAim(null); }); el.scrollTop = 0; out.cancel(); };
+    out.finished.then(land).catch(land);
   };
+  // the cards near the gallery's view (Fable rec 47): only those draw their pictures; the rest stand unseen at their kept height until the list scrolls them near (one screen ahead)
+  const [near, setNear] = useState<ReadonlySet<CardId>>(() => new Set(typeof IntersectionObserver === 'function' ? cardsOf(group).slice(0, 2) : cardsOf(group)));
+  useLayoutEffect(() => { setNear((n) => new Set([...n, ...cardsOf(group).slice(0, 2)])); }, [group]);
+  useEffect(() => {
+    const list = galRef.current;
+    if (!panel.shown || !list || typeof IntersectionObserver !== 'function') return;
+    const io = new IntersectionObserver((es) => {
+      const add = es.filter((e) => e.isIntersecting).map((e) => (e.target as HTMLElement).dataset.card as CardId);
+      if (add.length) setNear((n) => (add.every((id) => n.has(id)) ? n : new Set([...n, ...add])));
+    }, { root: list, rootMargin: `${Math.round(vp.h)}px 0px` });
+    for (const c of list.querySelectorAll(':scope > .wg-card')) io.observe(c);
+    return () => io.disconnect();
+  }, [panel.shown, group, section, vp.h]);
+  useEffect(() => {
+    const list = galRef.current;
+    if (!hold || !panel.shown || !list) return;
+    const ready = () => !list.querySelector(':scope > .wg-card[data-near][data-wait]');
+    if (ready()) { setHold(false); return; }
+    const mo = typeof MutationObserver === 'function' ? new MutationObserver(() => { if (ready()) setHold(false); }) : null;
+    mo?.observe(list, { subtree: true, attributes: true, attributeFilter: ['data-wait', 'data-near'] });
+    const t = clock.afterReal(() => setHold(false), LOCK_WAIT_MS, 'widget-list-hold');
+    return () => { mo?.disconnect(); clock.cancel(t); };
+  }, [hold, panel.shown, group, section]);
+  // (the gallery coming back holds its list again until its cards have drawn)
+  useEffect(() => { if (!panel.shown) setHold(true); }, [panel.shown]);
   // the card Search opened Cards on (owner's pick 18): eased into view in the gallery's list, once
   const seek = useWidgets((s) => s.seek);
   useEffect(() => {
@@ -231,38 +287,68 @@ function MacWidgets({ away }: { away: boolean }) {
   };
   // where a drop at height y lands: before the first pinned card whose middle is below it; with the column full, onto the card under the pointer (a swap)
   // (the slot the column has opened for the card, card rec 7, is left out: each card is read where it would stand without it)
-  const atOf = (x: number, y: number, fits: boolean, h: number): number | null => {
+  // (`skip`: the pinned card being dragged, which stands lifted out of the column; the places are counted among the others, as pinInto counts them)
+  const atOf = (x: number, y: number, fits: boolean, h: number, skip?: CardId): number | null => {
     if (x > col.x + col.w + LIFT_X) return null;
-    const kids = [...(colRef.current?.querySelectorAll<HTMLElement>(':scope > .wg-card:not(.leaving), :scope > .wg-slot') ?? [])];
+    const kids = [...(colRef.current?.querySelectorAll<HTMLElement>(':scope > .wg-card:not(.leaving), :scope > .wg-slot') ?? [])].filter((c) => !skip || c.dataset.card !== skip);
     const slotAt = kids.findIndex((c) => c.classList.contains('wg-slot')), cards = kids.filter((c) => !c.classList.contains('wg-slot'));
     const boxOf = (c: HTMLElement, i: number) => { const r = readBox(c), up = slotAt >= 0 && i >= slotAt ? h + 12 : 0; return { top: r.top - up, bottom: r.bottom - up }; };
     if (!fits && cards.length) { const i = cards.findIndex((c, k) => { const r = boxOf(c, k); return y >= r.top && y <= r.bottom; }); return i >= 0 ? i : cards.length - 1; }
     const i = cards.findIndex((c, k) => { const r = boxOf(c, k); return y < (r.top + r.bottom) / 2; });
     return i < 0 ? cards.length : i;
   };
-  const startDrag = (id: CardId) => (e: RPointerEvent<HTMLElement>) => {
-    if (e.button !== 0) return;
-    const box = readBox(e.currentTarget), x0 = e.clientX, y0 = e.clientY, fits = fitsIn(id);
-    let moved = false;
+  // Drag a gallery card into the column, or a pinned card up or down it (Fable rec 49: the same slot and glide) or out of it to remove it. The still under the pointer is moved by its
+  // transform alone; a drag ends cleanly when its gallery shuts, a talk starts or the cards go (rec 48: before, its listeners and drop timer outlived the gallery).
+  const startDrag = (id: CardId, from: Drag['from']) => (e: RPointerEvent<HTMLElement>) => {
+    if (e.button !== 0 || (e.target instanceof Element && e.target.closest(NO_DRAG))) return;
+    dragEnd.current?.();
+    const src = e.currentTarget, box = readBox(src), x0 = e.clientX, y0 = e.clientY, fits = from === 'pinned' || fitsIn(id);
+    const skip = from === 'pinned' ? id : undefined, dx = x0 - box.left, dy = y0 - box.top;
+    let moved = false, still: HTMLElement | null = null, timer: TimerId | null = null, lastAt: number | null = null;
+    const put = (x: number, y: number) => { if (still) still.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; };
+    const off = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+    const end = () => { off(); if (timer != null) clock.cancel(timer); timer = null; still?.remove(); still = null; if (dragEnd.current === end) dragEnd.current = null; setDrag(null); };
     const move = (ev: PointerEvent) => {
       if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
-      moved = true;
-      const h = box.height, home = { x: box.left, y: box.top };
-      setDrag({ id, x: ev.clientX, y: ev.clientY, dx: x0 - box.left, dy: y0 - box.top, at: atOf(ev.clientX, ev.clientY, fits, h), fits, h, home });
+      const at = atOf(ev.clientX, ev.clientY, fits, box.height, skip);
+      if (!moved) {
+        moved = true;
+        still = stillOf(src, col.w, box.height);
+        ghostHost.current?.append(still);
+        lastAt = at;
+        setDrag({ id, from, at, fits, h: box.height });
+      } else if (at !== lastAt) { lastAt = at; setDrag((d) => (d ? { ...d, at } : d)); }
+      put(ev.clientX - dx, ev.clientY - dy);
     };
     const up = (ev: PointerEvent) => {
-      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
-      if (!moved) return;
-      // let go: the card glides to its slot (or onto the card it swaps), then lands there; let go anywhere else (or a cancelled drag) and it glides home (card rec 7)
-      const at = ev.type === 'pointerup' ? atOf(ev.clientX, ev.clientY, fits, box.height) : null;
-      const kids = [...(colRef.current?.querySelectorAll<HTMLElement>(':scope > .wg-card:not(.leaving)') ?? [])];
+      off();
+      if (!moved) { if (dragEnd.current === end) dragEnd.current = null; return; }
+      const at = ev.type === 'pointerup' ? atOf(ev.clientX, ev.clientY, fits, box.height, skip) : null;
+      const s = still;
+      if (from === 'pinned' && at == null && ev.type === 'pointerup') {
+        // let go off the column: the card comes off, its still fades where it was let go, the cards under it glide up
+        unpin(id); setGone(id);
+        if (s) { s.style.transition = `opacity ${D_SMALL}ms ${EASE_IN}`; s.style.opacity = '0'; }
+        timer = clock.after(end, D_SMALL, 'widget-drop');
+        clock.after(() => setGone((g) => (g === id ? null : g)), D_SURFACE + LEAVE_SLACK_MS + D_SMALL, 'widget-gone');
+        return;
+      }
+      // let go: the still glides to its slot (or onto the card it swaps), then the card lands there; let go anywhere else (or a cancelled drag) and it glides home (card rec 7)
+      const kids = [...(colRef.current?.querySelectorAll<HTMLElement>(':scope > .wg-card:not(.leaving)') ?? [])].filter((c) => !skip || c.dataset.card !== skip);
       const target = at == null ? null : fits ? colRef.current?.querySelector<HTMLElement>(':scope > .wg-slot') : kids[at];
       const r = target ? readBox(target) : null, to = r ? { x: r.left, y: r.top } : { x: box.left, y: box.top };
-      setDrag((d) => (d ? { ...d, to } : d));
-      clock.after(() => { if (at != null && r) pin(id, at, fits); setDrag(null); }, D_SMALL, 'widget-drop');
+      if (s) s.style.transition = `transform ${D_SMALL}ms ${EASE_MOVE}`;
+      put(to.x, to.y);
+      timer = clock.after(() => { if (at != null && r) pin(id, at, fits); end(); }, D_SMALL, 'widget-drop');
     };
+    dragEnd.current = end;
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   };
+  // (a gallery card's drag ends when the gallery shuts; any drag ends when a talk or the timeline chart takes the column, or the cards go)
+  const dragFrom = drag?.from;
+  useEffect(() => { if (dragFrom === 'gallery' && !open) dragEnd.current?.(); }, [open, dragFrom]);
+  useEffect(() => { if (away) dragEnd.current?.(); }, [away]);
+  useEffect(() => () => dragEnd.current?.(), []);
 
   // (a left-column panel, the liver or vessel card or a case's stop card, opens in the right column: surface/panel-place.ts rightBeside; the pinned cards stay)
   const hideCol = away;
@@ -281,6 +367,7 @@ function MacWidgets({ away }: { away: boolean }) {
     publishPanel('gallery', { rect: { x, y, w, h }, side: 'right', still: true });
   }, [galBox]);
   useEffect(() => () => { publishPanel('pins', null); publishPanel('gallery', null); }, []);
+  const rest = drag?.from === 'pinned' ? pinned.filter((x) => x !== drag.id) : pinned;
   return (
     <>
       {/* (a press anywhere on a pinned card makes it the card in use, as on a gallery card: rec 12) */}
@@ -293,12 +380,16 @@ function MacWidgets({ away }: { away: boolean }) {
         {/* the pinned readings, three to the cards' width, over the pinned cards (ReadingsUi.tsx) */}
         <PinnedReadings open={open} />
         {shown.map(({ id, leaving }) => {
-          const swap = !!drag && !drag.fits && drag.at === pinned.indexOf(id);
+          // (a pinned card being dragged stands lifted out of the column, unseen and taking no room, while its still moves; the places are the other cards')
+          const lifted = (drag?.from === 'pinned' && drag.id === id) || gone === id, at = rest.indexOf(id);
+          const swap = !!drag && !drag.fits && !lifted && drag.at === at;
           // (the column parts where the dragged card would land: a slot its height opens, and the cards under it glide down; card rec 7)
-          const slot = !!drag && drag.fits && drag.at != null && drag.at === pinned.indexOf(id) ? <div key="slot" className="wg-slot" style={{ height: drag.h }} aria-hidden="true" /> : null;
-          return [slot, <WidgetCard key={id} id={id} square={square} cls={`${leaving ? 'leaving' : ''}${swap ? ' swap' : ''}`} act="Remove" actHidden={!open || leaving} onAct={() => unpin(id)} />];
+          const slot = !!drag && drag.fits && drag.at != null && !lifted && drag.at === at ? <div key="slot" className="wg-slot" style={{ height: drag.h }} aria-hidden="true" /> : null;
+          const cls = `${leaving ? 'leaving' : ''}${swap ? ' swap' : ''}${lifted ? ' lifted' : ''}`;
+          return [slot, <WidgetCard key={id} id={id} square={square} cls={cls} act="Remove" actHidden={!open || leaving} onAct={() => unpin(id)}
+            onPointerDown={leaving ? undefined : startDrag(id, 'pinned')} />];
         })}
-        {drag && drag.fits && drag.at != null && drag.at >= pinned.length ? <div key="slot" className="wg-slot" style={{ height: drag.h }} aria-hidden="true" /> : null}
+        {drag && drag.fits && drag.at != null && drag.at >= rest.length ? <div key="slot" className="wg-slot" style={{ height: drag.h }} aria-hidden="true" /> : null}
         {pinned.length || nReadings ? (
           <button type="button" className={`wg-edit${open ? ' hid' : ''}`} onClick={toggle} tabIndex={open ? -1 : undefined} aria-hidden={open || undefined}>Edit</button>
         ) : null}
@@ -312,29 +403,24 @@ function MacWidgets({ away }: { away: boolean }) {
             <>
               {/* (the note's room is kept while a card is pinned, and the note fades in and out in it: it never shoves the tabs and the list; card rec 8) */}
               {pinned.length ? <p className="wg-full" data-on={free < CARD_MIN_H + 12 || undefined}>The column is full. Pin swaps the lowest card; drop a card onto one to swap it.</p> : null}
-              {groupTabs(group, pickGroupFaded)}
+              {groupTabs(aim ?? group, pickGroupFaded)}
               {/* (a press anywhere on a gallery card makes it the card in use: its device, if it has one, stands on the figure; docs/approved/card-controls.md 2.1) */}
-              <div className="wg-list" ref={galRef} onPointerDownCapture={(e) => {
+              <div className="wg-list" ref={galRef} data-hold={hold || undefined} onPointerDownCapture={(e) => {
                 const c = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-card]') : null;
                 if (c) setWorked(c.dataset.card as CardId);
               }}>
                 {cardsOf(group).map((id) => (
                   <WidgetCard key={id} id={id} square={square} act={pinned.includes(id) ? 'Remove' : 'Pin'} onAct={() => (pinned.includes(id) ? unpin(id) : pin(id, undefined, fitsIn(id)))}
-                    onPointerDown={pinned.includes(id) ? undefined : startDrag(id)} cls="in-gallery" />
+                    onPointerDown={pinned.includes(id) ? undefined : startDrag(id, 'gallery')} near={near.has(id)}
+                    cls={`in-gallery${drag?.from === 'gallery' && drag.id === id ? ' src' : ''}`} />
                 ))}
               </div>
             </>
           )}
         </section>
       ) : null}
-      {drag ? (
-        <WidgetCard id={drag.id} square={square} cls="dragging"
-          style={{
-            width: col.w,
-            transform: `translate(${Math.round(drag.to ? drag.to.x : drag.x - drag.dx)}px, ${Math.round(drag.to ? drag.to.y : drag.y - drag.dy)}px)`,
-            transition: drag.to ? `transform ${D_SMALL}ms ${EASE_MOVE}` : undefined,
-          }} />
-      ) : null}
+      {/* (the dragged card's still stands here, moved by its transform: rec 48) */}
+      <div ref={ghostHost} className="wg-ghosts" aria-hidden="true" />
     </>
   );
 }

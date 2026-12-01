@@ -24,7 +24,7 @@ export function columnGlide(el: HTMLElement, reduced: () => boolean = reducedNow
       const now = new Map<string, number>(), els = new Map<string, HTMLElement>();
       for (const c of el.children) {
         const h = c as HTMLElement, k = keyOf(h);
-        if (k && !h.classList.contains('leaving')) { now.set(k, readMetric(h, 'offsetTop')); els.set(k, h); }
+        if (k && !h.classList.contains('leaving') && !h.classList.contains('lifted')) { now.set(k, readMetric(h, 'offsetTop')); els.set(k, h); }
       }
       if (!reduced()) {
         for (const [k, dy] of glideDeltas(tops, now)) {
