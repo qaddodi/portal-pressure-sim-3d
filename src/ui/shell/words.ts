@@ -20,10 +20,8 @@ export const RESET = { title: 'Reset everything?', body: 'This clears the timeli
 
 // ---- the 3D app's own lines -------------------------------------------------------------------------------------------------
 /** A view or feature the 3D app does not have yet (the control is there, as in the 2D app; it says so when tapped). */
-export const notYet = (what: string) => `${what} isn’t in the 3D version yet. The 2D simulator has it.`;
+export const notYet = (what: string) => `${what} isn’t in the 3D version yet.`;
 export const NO_WEBGL = { title: 'This browser can’t draw the figure', body: 'The simulator needs a browser with WebGL 2. Try a recent Safari, Chrome, Edge or Firefox, or another device.' } as const;
-/** The crash card's link to the retired 2D simulator (the no-WebGL note no longer has one: Mohammad, 30 Nov, Q1a). */
-export const CRASH_2D_HREF = 'https://qaddodi.github.io/portal-pressure-simulator/';
 /** The engine could not start (src/main.tsx, BootCrash.tsx). 2D says "The model stopped. Reload, or restart this patient." once it runs; at start there is no patient to restart. */
 /** Figure menu > Image: the figure as a picture (figure-image-dom.ts). */
 export const FIGURE_IMAGE = { section: 'Image', copy: 'Copy figure', copyHint: 'As a picture, with its labels', save: 'Save figure', saveHint: 'A PNG file', copied: 'Figure copied, labels included.', saved: 'Figure saved', failed: 'Couldn’t make a picture of the figure. Try again in a moment.' } as const;
@@ -52,7 +50,7 @@ export const APP_CRASH = {
   title: 'Something went wrong', body: 'Reload and you’ll be back where you were.',
   figureTitle: 'The figure stopped drawing', figureBody: 'Everything else still works. Reload to bring it back, right where you left off.',
   engineTitle: 'The model stopped', engineBody: 'The figure isn’t following the patient now. Reload to pick up where you were.',
-  reload: 'Reload', copy: 'Copy details', copied: 'Copied', twoD: 'Open the 2D simulator',
+  reload: 'Reload', copy: 'Copy details', copied: 'Copied',
 } as const;
 /** The figure's graphics context was lost after the first picture (scene/context-loss.ts, ContextNote.tsx). */
 export const GL_LOSS = { redrawing: 'Redrawing the figure…', stuck: 'The figure couldn’t be redrawn. Reload to bring it back.', reload: 'Reload' } as const;

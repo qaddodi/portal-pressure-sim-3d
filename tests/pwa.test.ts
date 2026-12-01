@@ -10,7 +10,8 @@ import { isUpdate, mayRegister, persistOnce, PERSIST_KEY, CHECK_MS, CHECK_GAP_MS
 import { lowData } from '../src/boot/data-saver.ts';
 import { cachePrefix } from '../src/ui/shell/build-pill.ts';
 import { hasWebGL2 } from '../src/boot/webgl.ts';
-import { NO_WEBGL, CRASH_2D_HREF } from '../src/ui/shell/words.ts';
+import * as WORDS from '../src/ui/shell/words.ts';
+const { NO_WEBGL } = WORDS;
 
 test('listFiles gives every built file, slash-separated, without the worker or the build note', () => {
   const d = mkdtempSync(join(tmpdir(), 'pwa-'));
@@ -43,7 +44,7 @@ test('where the browser has no WebGL 2 the page says so in plain words and sends
   assert.equal(hasWebGL2(() => ({ getContext: (id) => (id === 'webgl2' ? {} : null) })), true);
   assert.deepEqual(Object.keys(NO_WEBGL), ['title', 'body']);
   assert.doesNotMatch(JSON.stringify(NO_WEBGL), /2D|http/);
-  assert.match(CRASH_2D_HREF, /^https:\/\/qaddodi\.github\.io\/portal-pressure-simulator\/$/);
+  assert.ok(!('CRASH_2D_HREF' in WORDS), 'no link to the retired 2D app anywhere (owner, 1 Dec: "Yes remove")');
 });
 
 // ---- the order the files are held in, the order old caches go in, and the registration ---------------------------------------------------------------------------
