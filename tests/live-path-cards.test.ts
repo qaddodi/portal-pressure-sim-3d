@@ -10,13 +10,23 @@ const M = { model: true };
 const fp = (o: Record<string, number | null>) => ({ asc: 0, tipsFlow: null, clot: 0, ...o });
 const outOf = (of: string, patient: unknown) => outcomeOf(of, litOf(of, patient));
 
-test('the ascites path: the model\'s fluid and TIPS pick the branch', () => {
-  assert.equal(outOf('ascites', patientOf('ascites', M, fp({ asc: 3200 }))), 'tips', 'ascites, no TIPS: TIPS first (6.3)');
-  assert.equal(outOf('ascites', patientOf('ascites', M, fp({ asc: 3200, tipsFlow: 1.2 }))), 'lt', 'a TIPS in place and the ascites still there: TIPS not enough (6.10)');
-  assert.equal(outOf('ascites', patientOf('ascites', M, fp({ asc: 100 }))), 'none', 'under the tap\'s 150 mL: no ascites');
-  assert.deepEqual([...litOf('ascites', patientOf('ascites', M, fp({})))], ['root', 'none']);
-  assert.match(chipsOf('ascites', patientOf('ascites', M, fp({ asc: 3200 }))).join(' '), /Ascites 3\.2 L/);
-  assert.match(chipsOf('ascites', patientOf('ascites', M, fp({ asc: 3200, tipsFlow: 1 }))).join(' '), /TIPS in place, ascites persists.*assumed/);
+const asc = (o: Record<string, unknown>, f: Record<string, number | null>) => patientOf('ascites', { model: true, ...o }, fp(f));
+test('the ascites path: the model\'s grade, diuretics, fluid balance and TIPS pick the state (Baveno VIII 6.3 starts at recurrent or refractory ascites)', () => {
+  const o = (p: object) => outOf('ascites', p);
+  assert.equal(o(asc({ grade: 0 }, { asc: 100 })), 'none');
+  assert.equal(o(asc({ grade: 1, diur: false }, { asc: 1000 })), 'g1', 'grade 1: no specific treatment');
+  assert.equal(o(asc({ grade: 2, diur: false, rate: 100 }, { asc: 3000 })), 'first', 'grade 2, no diuretics: first line, not TIPS');
+  assert.equal(o(asc({ grade: 3, diur: false, rate: 100 }, { asc: 9000 })), 'first');
+  assert.equal(o(asc({ grade: 3, diur: true, rate: -100 }, { asc: 9000 })), 'resp', 'on diuretics and falling: responding');
+  assert.equal(o(asc({ grade: 3, diur: true, rate: 0 }, { asc: 9000 })), 'resp');
+  assert.equal(o(asc({ grade: 3, diur: true, rate: 100 }, { asc: 9000 })), 'tips', 'on diuretics and still building: TIPS first (6.3, 6.5)');
+  assert.equal(o(asc({ grade: 3, diur: true, rate: 100 }, { asc: 9000, tipsFlow: 1.2 })), 'lt', 'a TIPS in place and still building: TIPS not enough (6.10)');
+  for (const k of ['none', 'g1', 'first', 'resp']) assert.deepEqual([...litOf('ascites', asc({ grade: k === 'g1' ? 1 : 3, diur: k === 'resp' }, { asc: k === 'none' ? 0 : 5000 }))].filter((x) => x !== 'root').length <= 1, true);
+  const open = asc({ grade: 3, diur: true, rate: 100 }, { asc: 3200 });
+  assert.match(chipsOf('ascites', open).join(' '), /Grade 3 ascites, 3\.2 L.*Diuretics on.*No TIPS/);
+  assert.match(readingFor('ascites', 'tips', open)!.why, /one diuretic switch and no doses/);
+  assert.match(readingFor('ascites', 'lt', open)!.why, /no transplant list/);
+  assert.doesNotMatch(readingFor('ascites', 'tips', patientOf('ascites', null, null))!.why, /switch/, 'a slide\'s words are as they were');
 });
 
 test('the clot path: the remnant lumen is what the clot leaves of the diameter (9.3)', () => {
@@ -45,8 +55,8 @@ test('the card never changes size: every state of the model, every width, the ph
   for (const id of ['ascites', 'pvtocc']) {
     for (const W of [320, 380, 420, 560]) for (const phone of [true, false]) {
       const hs = new Set<number>();
-      for (const f of [fp({}), fp({ asc: 500, clot: 0.1 }), fp({ asc: 9000, tipsFlow: 2, clot: 0.7 }), fp({ asc: 99000, clot: 1 })]) {
-        hs.add(pathLayout(id, patientOf(id, M, f), W, { phone }).H);
+      for (const [f, x] of [[fp({}), { grade: 0 }], [fp({ asc: 500, clot: 0.1 }), { grade: 1 }], [fp({ asc: 9000, tipsFlow: 2, clot: 0.7 }), { grade: 3, diur: true, rate: 90 }], [fp({ asc: 6000, clot: 1 }), { grade: 3, diur: false }], [fp({ asc: 4000 }), { grade: 2, diur: true, rate: -50 }]] as const) {
+        hs.add(pathLayout(id, patientOf(id, { ...M, ...x }, f), W, { phone }).H);
       }
       assert.equal(hs.size, 1, `${id} ${W} ${phone ? 'map' : 'chart'}: ${[...hs].join(', ')}`);
     }
