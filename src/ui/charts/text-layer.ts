@@ -1,9 +1,10 @@
 // A chart's words: real text over the picture (crisp at any zoom, selectable by a screen reader's virtual cursor via the chart's own label, in the app's
 // fonts), placed with transform and opacity only. Spans are made when the number of words changes, never per frame; a frame only moves them.
 import { toCss } from './colour.ts';
-import { ARRIVE_CSS, MOTION } from '../../clock/tween.ts';
+import { ARRIVE_CSS, ROLL_GLIDE } from '../../clock/tween.ts';
 import { clock } from '../../clock/frame.ts';
 import { D_SMALL } from '../motion.ts';
+import { measure } from './measure.ts';
 import type { Shape, TextShape } from './scene.ts';
 
 /** Inter's baseline sits this far down a line box whose height is the font size (ascent .969, descent .241, line-height 1). */
@@ -35,6 +36,18 @@ export function changeOf(was: string, now: string): Change {
   const a = was.slice(p, was.length - e), b = now.slice(p, now.length - e);
   if (NUMBER.test(a.trim()) && NUMBER.test(b.trim())) return { pre: was.slice(0, p), a, b, suf: was.slice(was.length - e), roll: true };
   return { pre: '', a: was, b: now, suf: '', roll: false };
+}
+
+/** A part of a word's width, px, as the chart's own layout measures it (measure.ts: Inter's advances, with the word's letter spacing and capitals). */
+export const wordWidth = (s: string, w: Pick<TextShape, 'size' | 'weight' | 'upper' | 'ls'>): number =>
+  measure(w.upper ? s.toUpperCase() : s, w.size, w.weight ?? 500) + (w.ls ? w.ls * w.size * [...s].length : 0);
+
+/** Where the shared words start, px from where they end, when the changing part grows by `d` px: they stood there with the old part and ease to their new place (nothing steps).
+ *  A word set from its start keeps its start, so only the words after the number move; one set from its end keeps its end; a centred word's two sides move half each. */
+export function ends(anchor: TextShape['anchor'], d: number): { pre: number; suf: number } {
+  if (anchor === 'end') return { pre: d, suf: 0 };
+  if (anchor === 'middle') return { pre: d / 2, suf: -d / 2 };
+  return { pre: 0, suf: -d };
 }
 
 interface Slot { fresh: boolean; el: HTMLSpanElement; txt: HTMLSpanElement; halo: HTMLSpanElement | null; style: string; text: string; t: string; o: string; c: string; h: string; turn: number }
@@ -92,7 +105,7 @@ export class TextLayer {
       if (w.s !== sl.text) {
         // (a word the glide is leaving, still on screen and still what this slot shows: it rolls or crosses over; anything else, a count that runs in place included, is written where it stood)
         const moves = w.was !== undefined && w.was === sl.text && sl.text !== '' && !sl.fresh && !w.tab && (w.alpha ?? 1) > 0.05 && typeof sl.txt.animate === 'function';
-        if (moves) this.change(sl, changeOf(sl.text, w.s), w.anchor, w.s);
+        if (moves) this.change(sl, changeOf(sl.text, w.s), w);
         else { sl.turn++; sl.txt.textContent = w.s; if (sl.halo) sl.halo.textContent = w.s; }
         sl.text = w.s;
       }
@@ -109,33 +122,42 @@ export class TextLayer {
     this.shown = words.length > 0;
   }
 
-  /** Roll a number (or cross words over) inside a word: its letters and its halo's are written as the shared words and one cell holding the old and the new part, stacked in place (a grid
-   *  cell is as wide as the wider of the two, so the words round it never move while it rolls: Roll.tsx's reserve). Transform and opacity only, on the compositor. When it lands the word is
-   *  written back as plain text. A change that comes before the last one has landed starts from the words now showing, and the older roll's end is ignored. */
-  private change(sl: Slot, c: Change, anchor: TextShape['anchor'], full: string) {
+  /** Roll a number (or cross words over) inside a word: its letters and its halo's are written as the shared words and a cell holding the new part, with the old part laid over it
+   *  where it stood (anchored as the word is). The cell takes the new part's width at once, and the shared words that it moves start where they stood and ease to their new place over
+   *  the same time (`ends`), so nothing shifts in a step, at the start or when the roll lands. Transform and opacity only, on the compositor. When it lands the word is written back as plain
+   *  text, already where it ends. A change that comes before the last one has landed starts from the words now showing, and the older roll's end is ignored. */
+  private change(sl: Slot, c: Change, w: TextShape) {
     const turn = ++sl.turn, doc = this.root.ownerDocument;
-    const self = anchor === 'end' ? 'end' : anchor === 'middle' ? 'center' : 'start';
-    const ms = c.roll ? MOTION.rollMs : D_SMALL;
+    const ms = c.roll ? ROLL_GLIDE.duration : D_SMALL;
     const out = c.roll ? [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-0.55em)' }] : [{ opacity: 1 }, { opacity: 0 }];
     const inn = c.roll ? [{ opacity: 0, transform: 'translateY(0.55em)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 0 }, { opacity: 1 }];
-    const opts = { duration: ms, easing: c.roll ? ARRIVE_CSS : 'linear', fill: 'both' } as const;
+    const opts = { duration: ms, easing: c.roll ? ROLL_GLIDE.easing : 'linear', fill: 'both' } as const;
+    // (the words beside the number glide on the roll's own time and curve, the time a card's Roll box eases its width on: Roll.tsx easeWidth, one glide for a number in a card or a chart)
+    const glide = { ...ROLL_GLIDE, duration: ms, fill: 'both' } as const;
+    const { pre, suf } = ends(w.anchor, wordWidth(c.b, w) - wordWidth(c.a, w));
+    // (the old part over the cell, at the edge that does not move: the start of a word set from its start, the end of one set from its end, the middle of a centred one)
+    const at = w.anchor === 'end' ? 'right:0;' : w.anchor === 'middle' ? 'left:-50em;right:-50em;text-align:center;' : 'left:0;';
     const part = (s: string, css: string) => { const e = doc.createElement('span'); e.style.cssText = css; e.textContent = s; return e; };
     const lay = (host: HTMLSpanElement) => {
       host.textContent = '';
-      const cell = part('', 'display:inline-grid;');
-      const css = `grid-area:1/1;justify-self:${self};white-space:pre;`;
-      const was = part(c.a, css), now = part(c.b, css);
+      const cell = part('', 'display:inline-block;position:relative;');
+      const was = part(c.a, `position:absolute;top:0;${at}white-space:pre;`), now = part(c.b, 'display:inline-block;white-space:pre;');
       // (the new part is held unseen by its own style until its animation takes over: a busy first frame never shows the two stacked, scene/labels/roll.ts)
       now.style.opacity = '0';
-      cell.append(was, now);
-      if (c.pre) host.append(part(c.pre, ''));
+      cell.append(now, was);
+      const side = (s: string, dx: number) => {
+        const e = part(s, 'display:inline-block;white-space:pre;');
+        host.append(e);
+        if (Math.abs(dx) > 0.05) e.animate([{ transform: `translateX(${Math.round(dx * 100) / 100}px)` }, { transform: 'none' }], glide);
+      };
+      if (c.pre) side(c.pre, pre);
       host.append(cell);
-      if (c.suf) host.append(part(c.suf, ''));
+      if (c.suf) side(c.suf, suf);
       was.animate(out, opts);
       return now.animate(inn, opts);
     };
     const runs = [lay(sl.txt), ...(sl.halo ? [lay(sl.halo)] : [])];
-    const land = () => { if (sl.turn !== turn) return; sl.turn++; sl.txt.textContent = full; if (sl.halo) sl.halo.textContent = full; };
+    const land = () => { if (sl.turn !== turn) return; sl.turn++; sl.txt.textContent = w.s; if (sl.halo) sl.halo.textContent = w.s; };
     runs[0]!.onfinish = land;
     clock.after(land, ms * 4);
   }

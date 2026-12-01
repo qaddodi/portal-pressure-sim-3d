@@ -146,7 +146,8 @@
 /* Reduce Motion: src/ui/a11y/reduced.css (nothing travels, nothing pops: everything cross-fades) */
 
 /* ── a number rolling (400 ms, transform and opacity) ── */
-.dk-roll { position: relative; display: inline-block; overflow: hidden; vertical-align: bottom; line-height: inherit; }
+/* (the roll is clipped top and bottom only: a wider old number leaving while the box eases to a narrower new one shows whole, never cut at the side; a browser without `clip` keeps hidden) */
+.dk-roll { position: relative; display: inline-block; box-sizing: border-box; overflow: hidden; overflow: visible clip; vertical-align: bottom; line-height: inherit; }
 .dk-roll-sizer { visibility: hidden; display: block; height: 0; overflow: hidden; }
 .dk-roll-alts { display: grid; }
 .dk-roll-alts > span { grid-area: 1 / 1; white-space: nowrap; }
