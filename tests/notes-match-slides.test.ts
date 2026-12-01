@@ -21,7 +21,6 @@ const CASE_READING = new RegExp(`${READING}[^.;:{}]{0,30}?\\b(?:is|was|of|at|to|
 const ABOUT_CASE = /\b(in this case|this patient|here|his|her|the model's|in the model|now)\b/i;
 /** Typed on purpose, with the reason. */
 const TYPED_OK: Record<string, string> = {
-  'carvedilol/mapbleed | MAP of 65 mmHg': 'guideline: Baveno VIII 4.6 threshold',
   'stiffness/fibrosis | HVPG up to about 12 mmHg': 'literature: where LSM stops tracking the HVPG',
   'gastric-varices/relation | varix falls to about 2.4 mm': 'curve: the chart\'s own BRTO line, the same at every HVPG',
 };

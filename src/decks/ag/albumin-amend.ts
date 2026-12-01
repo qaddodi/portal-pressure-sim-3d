@@ -2,7 +2,7 @@
 // and tests/lvp-albumin.test.ts fails if a re-copy moves the words they anchor on).
 //
 // Albumin 3 is titled large-volume paracentesis, and the owner asked it to drain 6 L so the slide shows the dose rule at work (36 to 48 g, 26 Nov). ONE number says how much: LVP_ML.
-// The model's tap, the litres in the line, the grams in the line and in the notes are all made from it and from the shared dose rule (decks/lvp-albumin.ts); the Tests card's
+// The model's tap, the litres in the line and the grams in the line are all made from it and from the shared dose rule (decks/lvp-albumin.ts); the Tests card's
 // "L removed" count reads the model's own two states (ui/tests/abdomen/model.ts tapDrainL), so it says the same.
 //
 // In the model tense ascites settles at about 5.9 L at a serum albumin of 2.4 g/dL, too little to take 6 L from. The case's albumin falls to 2.2 g/dL instead (owner's choice, 26 Nov):
@@ -28,7 +28,6 @@ export const AMEND = {
     from: 'LVP drains the ascites to {asc}. After a paracentesis of more than 5 L, albumin is recommended at {6 to 8 g} per liter removed.',
     to: `LVP drains ${L} L, leaving {asc}. Above 5 L, albumin is recommended at {${PER_L_TEXT}} per liter removed: ${dose} here.`,
   },
-  notes: { slide: 'tap', from: 'which is about 30 to 40 g after the 5.1 L drained here;', to: `which is ${dose} after the ${L} L drained here;` },
 } as const;
 
 /** The deck with the amendments laid on a copy (the copied module is never changed). A slide or an anchor that is not there is left alone. */
@@ -43,7 +42,7 @@ export function amendAlbumin<D extends { slides: readonly unknown[] }>(deck: D):
   const t = by(AMEND.tap.slide);
   if (t?.action?.kind === 'paracentesis') t.action.mL = AMEND.tap.mL;
 
-  for (const [w, field] of [[AMEND.vignette, 'vignette'], [AMEND.line, 'line'], [AMEND.notes, 'notes']] as const) {
+  for (const [w, field] of [[AMEND.vignette, 'vignette'], [AMEND.line, 'line']] as const) {
     const s = by(w.slide);
     if (s && typeof s[field] === 'string' && s[field].includes(w.from)) s[field] = s[field].replace(w.from, w.to);
   }

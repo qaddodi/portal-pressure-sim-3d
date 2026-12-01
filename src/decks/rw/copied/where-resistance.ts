@@ -88,7 +88,7 @@ export const WHERE_RESISTANCE: CopiedDeck = {
    "site": "sin",
    "title": "Case 1: small varices and high liver stiffness",
    "line": "Cirrhosis after hepatitis C. The pressure drop is in the sinusoids, inside the HVPG bracket, so the HVPG, {hvpg}, accounts for almost the whole PPG.",
-   "notes": "Tap Pressure drop: the sinusoids light up and the veins upstream and downstream of them stay pale. In cirrhosis the wedged pressure tracks the portal pressure, so the HVPG is a reliable estimate of the whole gradient. The thrombocytopenia, the high liver stiffness and the varices all follow from that one level.",
+   "notes": "Tap Pressure drop: the sinusoids light up and the veins upstream and downstream of them stay pale. The thrombocytopenia, the high liver stiffness and the varices all follow from that one level.",
    "ask": [
     "Why does the wedged pressure track the portal pressure in cirrhosis?",
     "The resistance is in the sinusoids, which the WHVP reflects."
@@ -133,7 +133,7 @@ export const WHERE_RESISTANCE: CopiedDeck = {
    "site": "pre",
    "title": "Case 2: varices after neonatal umbilical vein catheterization",
    "line": "Portal vein thrombosis (PVT) with a cavernoma. The pressure drop is at the thrombus, upstream of the wedged position, so the HVPG stays at {hvpg}.",
-   "notes": "Neonatal umbilical vein catheterization is a classic cause of portal vein thrombosis in childhood. The cavernoma carries some portal flow to the liver but does not decompress the portal system. The liver parenchyma is normal, so liver tests are normal and ascites is rare.",
+   "notes": "Neonatal umbilical vein catheterization is a classic cause of portal vein thrombosis in childhood. The cavernoma carries some portal flow to the liver but does not decompress the portal system. The liver parenchyma is normal, so ascites is rare.",
    "ask": [
     "Why does portal vein thrombosis leave the HVPG normal?",
     "The WHVP reflects the sinusoids, which are normal; the pressure drop is upstream of them, at the thrombus."
@@ -173,7 +173,7 @@ export const WHERE_RESISTANCE: CopiedDeck = {
    "site": "cardiac",
    "title": "Case 3: ascites, and a JVP that rises on inspiration",
    "line": "Constrictive pericarditis. The noncompliant pericardium raises the [right atrial pressure](ra), and every venous pressure upstream rises with it.",
-   "notes": "Tap Pressure drop: nothing lights up, because no vessel between the splanchnic bed and the heart carries the resistance. Diastolic filling is restricted, so the right atrial pressure is high and the liver is congested. The ascites is protein-rich. Varices are rare, because the portal and systemic venous pressures are both high.",
+   "notes": "Tap Pressure drop: nothing lights up, because no vessel between the splanchnic bed and the heart carries the resistance. Diastolic filling is restricted, and the liver is congested. The ascites is protein-rich. Varices are rare, because the portal and systemic venous pressures are both high.",
    "ask": [
     "Why are varices rare in this case?",
     "Varices require a portal pressure gradient, and the portal and systemic venous pressures are both high."
@@ -211,7 +211,7 @@ export const WHERE_RESISTANCE: CopiedDeck = {
    "site": "postsin",
    "title": "Case 4: tender hepatomegaly and ascites after comfrey tea",
    "line": "Sinusoidal obstruction syndrome (SOS). Pyrrolizidine alkaloids in comfrey injure the sinusoids and small central veins, upstream of the catheter tip, so the HVPG rises.",
-   "notes": "Pyrrolizidine alkaloids in some herbal and bush teas injure the sinusoidal endothelium, as myeloablative conditioning does. The congested sinusoids leak protein-rich fluid. The WHVP is still measured upstream of the resistance, so the HVPG rises as it does in cirrhosis.",
+   "notes": "The same alkaloids are in some herbal and bush teas, and myeloablative conditioning injures the sinusoidal endothelium in the same way. The congested sinusoids leak protein-rich fluid. The HVPG behaves as it does in cirrhosis.",
    "ask": [
     "What distinguishes this case from case 1?",
     "A short history after a toxin exposure and protein-rich ascites; on the ladder the pressure drop is one station further downstream."
@@ -250,7 +250,7 @@ export const WHERE_RESISTANCE: CopiedDeck = {
    "site": "presin",
    "title": "Case 5: large varices and normal liver stiffness",
    "line": "Schistosomiasis. Eggs lodge in the portal venules, upstream of the sinusoids, so the HVPG stays at {hvpg} with a patent portal vein.",
-   "notes": "Schistosoma mansoni is endemic around Lake Victoria. Its eggs reach the portal venules, and periportal fibrosis follows. Hepatocytes are spared, so liver tests, liver stiffness and albumin stay near normal. Cases 2 and 5 both have a low HVPG and a raised PPG; at catheterization the pattern is the same, and only portal vein patency distinguishes them. The ladder shows the difference: the pressure drop is at the thrombus in case 2 and in the portal venules in case 5.",
+   "notes": "Schistosoma mansoni is endemic around Lake Victoria. The eggs cause periportal fibrosis. Hepatocytes are spared, so liver tests, liver stiffness and albumin stay near normal. Cases 2 and 5 both have a low HVPG and a raised PPG; at catheterization the pattern is the same, and only portal vein patency distinguishes them. The ladder shows the difference: the pressure drop is at the thrombus in case 2 and in the portal venules in case 5.",
    "ask": [
     "Cases 2 and 5 both have a low HVPG and a raised PPG. What distinguishes them?",
     "The portal vein: occluded in case 2, patent in case 5. On the ladder the pressure drop is at the thrombus in case 2 and in the portal venules in case 5."
@@ -382,7 +382,7 @@ export const WHERE_RESISTANCE: CopiedDeck = {
    "kicker": "Telling them apart",
    "title": "Doppler of the portal vein tells cases 2 and 5 apart",
    "line": "Cases 2 and 5 both have a low HVPG and a raised PPG. The portal vein has flow in case 5 (schistosomiasis) and none in case 2 (portal vein thrombosis).",
-   "notes": "Source: Baveno VIII 9.2; AASLD 2024 Table 1. Doppler ultrasound is the first-line test for portal vein thrombosis: solid material in the vein, or a network of porto-portal collaterals that suggests a cavernoma (Baveno VIII 9.2). In case 2 the trunk is thrombosed, so Doppler shows no flow and a cavernoma carries portal flow around it. In case 5 the trunk is patent and the resistance lies in the portal venules. AASLD 2024 Table 1 places portal vein thrombosis at the prehepatic level and schistosomiasis at the presinusoidal level. Neither Baveno VIII nor AASLD 2024 gives Doppler cut-offs for this.",
+   "notes": "Source: Baveno VIII 9.2; AASLD 2024 Table 1. Doppler ultrasound is the first-line test for portal vein thrombosis: solid material in the vein, or a network of porto-portal collaterals that suggests a cavernoma (Baveno VIII 9.2). In case 2 a cavernoma carries portal flow around the thrombosed trunk. In case 5 the resistance lies in the portal venules. AASLD 2024 Table 1 places portal vein thrombosis at the prehepatic level and schistosomiasis at the presinusoidal level. Neither Baveno VIII nor AASLD 2024 gives Doppler cut-offs for this.",
    "ask": [
     "Cases 2 and 5 both have a low HVPG and a raised PPG. What does portal vein Doppler show in each?",
     "Case 2: no flow in the trunk, thrombosis with a cavernoma. Case 5: a patent vein with flow, so the resistance lies in the portal venules."
@@ -441,7 +441,7 @@ export const WHERE_RESISTANCE: CopiedDeck = {
    "kicker": "Telling them apart",
    "title": "The pressure falls in a different place in each case",
    "line": "The pressure falls where the resistance lies. In the IVC web and constrictive pericarditis the raised IVC pressure is subtracted, so the PPG misses them.",
-   "notes": "Tap a case to see its pressure from gut to heart. The line falls steeply where the resistance is: in the sinusoids in cirrhosis, just after them in sinusoidal obstruction, in the portal venules in schistosomiasis, and across the thrombus in portal vein thrombosis. The IVC web and constrictive pericarditis raise the IVC pressure that the PPG subtracts, so the PPG is normal. AASLD 2024 Table 1 sorts portal hypertension by where the resistance lies.",
+   "notes": "Tap a case to see its pressure from gut to heart. The line falls steeply in the sinusoids in cirrhosis, just after them in sinusoidal obstruction, in the portal venules in schistosomiasis, and across the thrombus in portal vein thrombosis. AASLD 2024 Table 1 sorts portal hypertension by where the resistance lies.",
    "ask": [
     "Where does the pressure fall in cirrhosis, and which cases will the PPG miss?",
     "It falls in the sinusoids. The PPG misses the IVC web and constrictive pericarditis: the elevated pressure downstream of the liver is subtracted from the portal pressure."
@@ -601,7 +601,7 @@ export const WHERE_RESISTANCE: CopiedDeck = {
    "kicker": "Summary",
    "title": "The largest pressure drop on the ladder identifies the level",
    "line": "The HVPG detects only sinusoidal and postsinusoidal resistance. A high portal pressure with a normal PPG points to the IVC or the heart.",
-   "notes": "The HVPG measures the pressure drop across the sinusoids and central veins. The PPG adds the portal vein and the portal venules but ends at the IVC. When both are normal and the portal pressure is high, compare the IVC pressure with the right atrial pressure. The SAAG and Prot. columns add one more clue: protein-rich ascites comes from sinusoidal congestion caused by downstream resistance. A row with no ascites shows None. The Sites and causes talk teaches the same six sites in order, one per slide; this talk is its case-based counterpart.",
+   "notes": "The PPG also spans the portal vein and the portal venules but ends at the IVC. When the HVPG and the PPG are both normal and the portal pressure is high, compare the IVC pressure with the right atrial pressure. The SAAG and Prot. columns add one more clue: protein-rich ascites comes from sinusoidal congestion caused by downstream resistance. A row with no ascites shows None. The Sites and causes talk teaches the same six sites in order, one per slide; this talk is its case-based counterpart.",
    "ask": [
     "A patient has varices, a normal HVPG and a high PPG. What test comes next?",
     "Portal vein Doppler: thrombosis means prehepatic, a patent vein means presinusoidal."

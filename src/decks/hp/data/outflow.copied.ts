@@ -81,7 +81,7 @@ export const DECK: CopiedDeck = {
     "Thiopurines",
     "Pyrrolizidine alkaloids"
    ],
-   "notes": "Sinusoidal obstruction syndrome (SOS, also called veno-occlusive disease) begins with injury to the sinusoidal endothelium from conditioning with busulfan, cyclophosphamide or total body irradiation, from oxaliplatin, from thiopurines or from pyrrolizidine alkaloids in herbal teas. It presents with jaundice, painful hepatomegaly, ascites and weight gain, usually within 3 weeks of HSCT, although late-onset forms occur.",
+   "notes": "Sinusoidal obstruction syndrome (SOS, also called veno-occlusive disease) begins with injury to the sinusoidal endothelium from conditioning with busulfan, cyclophosphamide or total body irradiation, from oxaliplatin, from thiopurines or from pyrrolizidine alkaloids in herbal teas. It usually presents within 3 weeks of HSCT, although late-onset forms occur.",
    "ask": [
     "Two weeks after HSCT a patient has gained 5 kg and has tender hepatomegaly. What is the likely diagnosis?",
     "SOS: weight gain, tender hepatomegaly and the timing after conditioning fit."
@@ -102,7 +102,7 @@ export const DECK: CopiedDeck = {
    "site": "postsin",
    "title": "In SOS the HVPG can be measured",
    "line": "The hepatic veins are patent, so the catheter wedges and the HVPG is {hvpg}, above the {10 mmHg} cut-off. An elevated HVPG supports SOS but does not prove it alone.",
-   "notes": "In SOS a transjugular catheter can enter the hepatic veins and wedge, and the resistance lies between the wedged and free hepatic venous pressures (WHVP, FHVP), so the HVPG rises. An elevated HVPG supports the diagnosis after HSCT; the 10 mmHg line on the chart is the CSPH cut-off (Baveno VIII Table 3), and neither Baveno VIII nor AASLD 2024 gives a separate cut-off for SOS. A transjugular liver biopsy can be obtained in the same procedure without puncturing the liver capsule, which matters with thrombocytopenia and ascites.",
+   "notes": "The resistance lies between the wedged and free hepatic venous pressures (WHVP, FHVP). The chart's line is the CSPH cut-off (Baveno VIII Table 3), and neither Baveno VIII nor AASLD 2024 gives a separate cut-off for SOS. A transjugular liver biopsy can be obtained in the same procedure without puncturing the liver capsule, which matters with thrombocytopenia and ascites.",
    "ask": [
     "Why can the WHVP be measured here but not when the hepatic veins are thrombosed?",
     "Here the veins are patent, so the catheter can wedge, and the resistance lies between the WHVP and the FHVP."
@@ -176,7 +176,7 @@ export const DECK: CopiedDeck = {
    "site": "cardiac",
    "title": "Normal hepatic vein flow reflects right atrial pressure",
    "line": "Antegrade flow toward the heart forms two waves each cardiac cycle (S and D). Atrial contraction briefly reverses it (a), with a small v wave between S and D.",
-   "notes": "The hepatic veins drain into the right atrium through a short segment of IVC, so their Doppler waveform reflects right atrial pressure. Flow away from the transducer, toward the heart, is displayed below the baseline: the S wave as the atrium relaxes and the tricuspid annulus descends in ventricular systole, then the D wave as the tricuspid valve opens. Between them the small v wave moves toward the baseline as the atrium fills against a closed tricuspid valve. The a wave above the baseline is retrograde flow from atrial contraction. The pattern is called triphasic.",
+   "notes": "The hepatic veins drain into the right atrium through a short segment of IVC, so their Doppler waveform reflects right atrial pressure. Flow away from the transducer, toward the heart, is displayed below the baseline: the S wave as the atrium relaxes and the tricuspid annulus descends in ventricular systole, then the D wave as the tricuspid valve opens. The v wave moves toward the baseline as the atrium fills against a closed tricuspid valve. The a wave lies above the baseline. The pattern is called triphasic.",
    "ask": [
     "Which wave of the hepatic vein waveform goes above the baseline, and why?",
     "The a wave: atrial contraction causes brief retrograde flow toward the liver."
@@ -222,7 +222,7 @@ export const DECK: CopiedDeck = {
    "title": "Tricuspid regurgitation reverses the S wave",
    "vignette": "A 72-year-old woman with long-standing atrial fibrillation has lower-extremity edema, ascites and an elevated JVP with large v waves. Her liver is pulsatile on palpation.",
    "line": "Severe tricuspid regurgitation drives systolic flow back into the hepatic veins; pressure in the [right atrium](ra) is {ra}, and the venous system is congested back to the splanchnic bed.",
-   "notes": "In tricuspid regurgitation the right ventricle ejects backward into the right atrium and hepatic veins as well as into the pulmonary artery, so the S wave diminishes, then reverses. At the bedside: large v waves in the JVP and a pulsatile liver. An elevated right atrial pressure without regurgitation makes the waveform more pulsatile, with a tall a wave; a flat (monophasic) waveform points to the liver, not the heart.",
+   "notes": "In tricuspid regurgitation the right ventricle ejects into the right atrium as well as the pulmonary artery, so the S wave diminishes, then reverses. An elevated right atrial pressure without regurgitation makes the waveform more pulsatile, with a tall a wave; a flat (monophasic) waveform points to the liver, not the heart.",
    "ask": [
     "What happens to the S wave of the hepatic vein in severe tricuspid regurgitation?",
     "It reverses: systolic flow is retrograde, toward the liver."
@@ -264,7 +264,7 @@ export const DECK: CopiedDeck = {
    "site": "cardiac",
    "title": "Elevated right atrial pressure makes portal flow pulsatile",
    "line": "With normal sinusoids, right atrial pressure is transmitted back to the portal vein. Pulsatile portal flow usually points to the heart, not the liver.",
-   "notes": "Normal portal flow is continuous, with mild respiratory variation. When right atrial pressure is elevated and the sinusoids are normal, its pulsations are transmitted to the portal vein: the waveform pulses with each cardiac cycle and may briefly reverse. In cirrhosis the noncompliant sinusoids dampen these pulsations, so a pulsatile portal vein argues against cirrhosis. The pulsatility index falls as the heart failure is treated.",
+   "notes": "Normal portal flow is continuous, with mild respiratory variation. With an elevated right atrial pressure, the portal waveform pulses with each cardiac cycle and may briefly reverse. In cirrhosis the noncompliant sinusoids dampen the pulsations. The pulsatility index falls as the heart failure is treated.",
    "ask": [
     "Pulsatile portal venous flow on Doppler. Where do you look next?",
     "The right heart: tricuspid regurgitation or an elevated right atrial pressure."
@@ -307,7 +307,7 @@ export const DECK: CopiedDeck = {
    "title": "Constrictive pericarditis congests the liver with a normal-sized heart",
    "vignette": "A 58-year-old man who had mediastinal radiation for Hodgkin lymphoma 20 years ago has abdominal distension and fatigue. His JVP is elevated and rises further on inspiration.",
    "line": "Diastolic filling is restricted, and the [right atrial pressure](ra) rises to {ra}. Ascites often precedes peripheral edema.",
-   "notes": "Constrictive pericarditis follows tuberculosis, cardiac surgery, radiation therapy or viral pericarditis. It often presents as ascites or an elevated liver stiffness and is mistaken for cirrhosis; liver stiffness rises with the congestion. The JVP is elevated and rises on inspiration (Kussmaul sign); there may be a pericardial knock. On Doppler, hepatic vein flow reversal increases in expiration; drag Respiratory depth to see the waveform vary with each breath. Echocardiography, CT or MRI of the pericardium and right heart catheterization make the diagnosis; pericardiectomy is the treatment.",
+   "notes": "Constrictive pericarditis follows tuberculosis, cardiac surgery, radiation therapy or viral pericarditis. It is often mistaken for cirrhosis when it presents with an elevated liver stiffness, which rises with the congestion. That inspiratory rise in the JVP is the Kussmaul sign, and there may be a pericardial knock. On Doppler, hepatic vein flow reversal increases in expiration; drag Respiratory depth to see the waveform vary with each breath. Echocardiography, CT or MRI of the pericardium and right heart catheterization make the diagnosis; pericardiectomy is the treatment.",
    "ask": [
     "Ascites with a high SAAG and high total protein, a JVP that rises on inspiration and a normal ejection fraction. What is the likely cause, and how do you confirm it?",
     "Constrictive pericarditis: a thickened pericardium on CT or MRI."
@@ -361,7 +361,7 @@ export const DECK: CopiedDeck = {
    "vignette": "A 36-year-old man who grew up in Nepal has ascites, lower-extremity edema and dilated veins over his back and flanks. His JVP is normal.",
    "caseQ": "Where is the resistance?",
    "line": "A membranous web in the IVC above the hepatic veins adds outflow resistance: IVC pressure below it is {ivc}, but the right atrium stays at {ra}.",
-   "notes": "Membranous obstruction of the IVC is a form of Budd–Chiari syndrome, common in South and East Asia and southern Africa. The liver is congested as in heart failure, but the JVP and the echocardiogram are normal. Doppler shows high-velocity or turbulent flow at the web and slow or reversed flow below it. The PPG, measured against the IVC below the web, appears normal; portal pressure minus right atrial pressure shows the full gradient. Angioplasty, with or without stenting, is the treatment. On the figure, colored by congestion, the veins below the web are congested, while the upper-body veins are not.",
+   "notes": "Membranous obstruction of the IVC is a form of Budd–Chiari syndrome, common in South and East Asia and southern Africa. The liver is congested as in heart failure, but the echocardiogram is normal. Doppler shows high-velocity or turbulent flow at the web and slow or reversed flow below it. The PPG, measured against the IVC below the web, appears normal; portal pressure minus right atrial pressure shows the full gradient. Angioplasty, with or without stenting, is the treatment. On the figure, colored by congestion, the veins below the web are congested, while the upper-body veins are not.",
    "ask": [
     "Congested liver, ascites, normal JVP and a normal echocardiogram. Where does the resistance lie?",
     "Between the liver and the heart: the hepatic veins or the IVC."
@@ -436,7 +436,7 @@ export const DECK: CopiedDeck = {
    "site": "post",
    "title": "Congestion raises liver stiffness while the HVPG stays normal",
    "line": "In cirrhosis the HVPG rises with liver stiffness. Congestion raises stiffness without raising the HVPG: with the IVC web, LSM is {lsm} and the HVPG {hvpg}.",
-   "notes": "The line is the model's cirrhosis from none to severe, each point settled for a year: liver stiffness (LSM) on the x axis, the HVPG against it. In cirrhosis the two rise together (the CSPH point lies on the line): the HVPG passes 10 mmHg at about 20 kPa, and an LSM ≥25 kPa rules in CSPH in viral or alcohol-related cACLD and in MASLD-related cACLD with a BMI <30 (Baveno VIII 1.16; other cases follow the stiffness pathway). Heart failure, constrictive pericarditis and the IVC web lie far below the line. Congestion raises the FHVP and WHVP together, so the HVPG stays <2 mmHg, while sinusoidal congestion raises LSM beyond 15 and even 25 kPa without fibrosis. In the model LSM rises about 2 kPa for each mmHg of FHVP above about 6 mmHg, whatever the cause; that slope is the model's own estimate, not a published figure. In a congested liver, LSM overestimates portal hypertension: check the JVP and an echocardiogram before diagnosing cirrhosis. Baveno VIII gives no figure for how much congestion raises LSM. (Baveno VIII Table 3; AASLD 2024 Table 1 lists congestive hepatopathy and Budd–Chiari syndrome as posthepatic.) One model patient per point; real patients vary far more.",
+   "notes": "The line is the model's cirrhosis from none to severe, each point settled for a year: liver stiffness (LSM) on the x axis, the HVPG against it. The CSPH point lies on the line: the HVPG passes 10 mmHg at about 20 kPa, and an LSM ≥25 kPa rules in CSPH in viral or alcohol-related cACLD and in MASLD-related cACLD with a BMI <30 (Baveno VIII 1.16; other cases follow the stiffness pathway). Heart failure, constrictive pericarditis and the IVC web lie far below the line. Congestion raises the FHVP and WHVP together, which holds the HVPG <2 mmHg, and it can take LSM beyond 15 and even 25 kPa without fibrosis. In the model LSM rises about 2 kPa for each mmHg of FHVP above about 6 mmHg, whatever the cause; that slope is the model's own estimate, not a published figure. In a congested liver, LSM overestimates portal hypertension: check the JVP and an echocardiogram before diagnosing cirrhosis. Baveno VIII gives no figure for how much congestion raises LSM. (Baveno VIII Table 3; AASLD 2024 Table 1 lists congestive hepatopathy and Budd–Chiari syndrome as posthepatic.) One model patient per point; real patients vary far more.",
    "ask": [
     "LSM is 30 kPa and the HVPG 1 mmHg. What do you check before diagnosing cirrhosis?",
     "The JVP and right atrial pressure, and an echocardiogram: congestion raises liver stiffness without raising the HVPG."
@@ -491,7 +491,7 @@ export const DECK: CopiedDeck = {
    "kicker": "Summary",
    "title": "What the HVPG shows after the sinusoids",
    "line": "SOS raises the HVPG. Heart failure and constrictive pericarditis raise the WHVP and FHVP together, so the HVPG stays normal.",
-   "notes": "With thrombosed hepatic veins (Budd–Chiari syndrome) the WHVP and FHVP are both measured upstream of the same resistance, so the HVPG is not valid; the PPG and imaging make the diagnosis. With resistance at the central veins (SOS) the hepatic veins are patent, the resistance lies between the WHVP and FHVP, and the HVPG is elevated. Recanalizing one hepatic vein, or a shunt to the IVC, decompresses the liver. Each cardiac cause congests the liver from downstream: liver stiffness rises and the ascites has a high total protein, while the HVPG stays normal. Right atrial pressure and the JVP distinguish a cardiac cause from resistance in the IVC or the hepatic veins. Doppler adds the waveform: S-wave reversal in tricuspid regurgitation, and pulsatile portal flow when right atrial pressure is elevated.",
+   "notes": "With thrombosed hepatic veins (Budd–Chiari syndrome) the WHVP and FHVP are both measured upstream of the same resistance, so the HVPG is not valid; the PPG and imaging make the diagnosis. In SOS the hepatic veins are patent and the resistance, at the central veins, lies between the WHVP and FHVP. Recanalizing one hepatic vein, or a shunt to the IVC, decompresses the liver. Each cardiac cause congests the liver from downstream: liver stiffness rises and the ascites has a high total protein. Right atrial pressure and the JVP distinguish a cardiac cause from resistance in the IVC or the hepatic veins. Doppler adds the waveform: S-wave reversal in tricuspid regurgitation, and pulsatile portal flow when right atrial pressure is elevated.",
    "ask": [
     "Which bedside sign distinguishes heart failure from an IVC web?",
     "The JVP: elevated in heart failure, normal with a web."

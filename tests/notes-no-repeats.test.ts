@@ -3,11 +3,13 @@
 // the say line stays with the Presenter view, and the background carries only what the card does not say. This test reads every block of every talk as it prints, with the
 // build's numbers, and fails on any sentence or clause of the background or the readings that repeats the card or another one (tests/notes-repeats.ts says how).
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { deckOrder, loadBuiltin } from '../src/decks/registry.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
 import { repeatsOfDeck, repeatsOf, factsOf, piecesOf } from './notes-repeats.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
+import { inflowMarker } from '../src/ui/charts/flows/layout.ts';
 
 ensureChartsBaked();
 
@@ -30,14 +32,29 @@ test('the portal circulation, slide 1 (his screenshot): the key line is the card
   assert.match(b1, /<div class="line-say"><p>The splenic and superior mesenteric veins join behind the pancreas to form the portal vein/);
   assert.equal(b1.split('join behind the pancreas').length - 1, 1, 'the joining of the veins is told once');
   assert.doesNotMatch(b1, /Each color on the figure is a source/, 'the speaker\'s say line is not the learner\'s');
+  // (the inflow bar's Healthy mark printed "Healthy portal 72%" over the bar's own "Portal vein 72%": at the healthy share it says "Healthy" alone, the bar gives the share)
+  const healthy = [{ id: 'portal', pct: 72 }, { id: 'artery', pct: 28 }] as never, measure = (t: string) => t.length * 6;
+  assert.equal(inflowMarker(healthy, 300, 12, measure, 72)?.text, 'Healthy');
+  assert.equal(inflowMarker(healthy, 300, 12, measure, 41)?.text, 'Healthy portal 72%', 'away from it, the mark names the healthy share');
 });
 
+/** Pairs the check flags that are not repeats (two different facts in shared words), each with why. The list only shrinks: an entry that no longer matches must leave it. */
+const ALLOWED: Record<string, string> = JSON.parse(readFileSync(new URL('./notes-repeats-allowed.json', import.meta.url), 'utf8'));
+const keyOf = (id: string, slide: string, a: string, b: string) => `${id} · ${slide.split(' ')[0]} · ${a.slice(0, 40)} | ${b.slice(0, 40)}`;
+
 test('no talk\'s notes say anything twice within a slide', async () => {
-  const all: string[] = [];
+  const all: string[] = [], used = new Set<string>();
   for (const id of deckOrder()) {
     const d = await loadBuiltin(id);
     if (!d) continue;
-    for (const r of repeatsOfDeck(d)) all.push(`${id} · slide ${r.slide} · ${r.why}\n   [${r.a.where}] ${r.a.text}\n   [${r.b.where}] ${r.b.text}`);
+    for (const r of repeatsOfDeck(d)) {
+      const k = keyOf(id, r.slide, r.a.text, r.b.text);
+      if (ALLOWED[k]) { used.add(k); continue; }
+      all.push(`${k}\n   ${r.why}\n   [${r.a.where}] ${r.a.text}\n   [${r.b.where}] ${r.b.text}`);
+    }
   }
   assert.equal(all.length, 0, `${all.length} repeats (node tests/notes-repeats.ts <talk> lists one talk's):\n${all.slice(0, 40).join('\n')}`);
+  const stale = Object.keys(ALLOWED).filter((k) => !used.has(k));
+  assert.deepEqual(stale, [], 'an allowed pair no longer flagged leaves tests/notes-repeats-allowed.json');
+  for (const [k, why] of Object.entries(ALLOWED)) assert.ok(why.length > 20, `${k}: says why it is not a repeat`);
 });

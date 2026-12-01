@@ -116,7 +116,7 @@ export const CHOOSE_TREATMENT: CopiedDeck = {
    "site": "sin",
    "title": "Controlled variceal bleed in Child–Pugh B cirrhosis",
    "line": "Child–Pugh B 8 without active bleeding at endoscopy does not meet the criteria. She starts carvedilol, which lowers the PPG to {ppg}, with banding every 1 to 4 weeks until eradication.",
-   "notes": "A preemptive TIPS, placed within 72 hours and ideally within 24, lowers rebleeding and death only in the highest-risk patients. All other patients receive secondary prophylaxis: a nonselective beta-blocker, carvedilol preferred, with banding until variceal eradication. TIPS follows if she rebleeds despite both. The Preventing the next bleed talk follows this plan step by step. Both options lower portal pressure, TIPS much more, at the cost of hepatic portal perfusion; the question is which she qualifies for. (Baveno VIII 4.8, 5.31.)",
+   "notes": "A preemptive TIPS, placed within 72 hours and ideally within 24, lowers rebleeding and death only in the highest-risk patients. All other patients receive secondary prophylaxis, in which carvedilol is the preferred nonselective beta-blocker. TIPS follows if she rebleeds despite both. The Preventing the next bleed talk follows this plan step by step. Both options lower portal pressure, TIPS much more, at the cost of hepatic portal perfusion. (Baveno VIII 4.8, 5.31.)",
    "ask": [
     "Name the three criteria for a preemptive TIPS.",
     "Child–Pugh C 10 to 13; Child–Pugh B >7 with active bleeding at endoscopy; an HVPG >20 mmHg."
@@ -199,7 +199,7 @@ export const CHOOSE_TREATMENT: CopiedDeck = {
    "site": "sin",
    "title": "Lymph formation against lymphatic drainage",
    "line": "With sinusoidal pressure lower, hepatic lymph formation falls below lymphatic drainage capacity. Almost no lymph leaks into the peritoneal cavity, so ascites stops accumulating.",
-   "notes": "The same man as the slide before, four weeks after the TIPS. The fluid card divides hepatic lymph formation into lymphatic drainage and the net leak into the peritoneal cavity. After TIPS, lymph formation falls within lymphatic drainage capacity, so ascites no longer accumulates and repeat LVP is no longer needed. These are the model's own terms.",
+   "notes": "The same man as the slide before, four weeks after the TIPS. The fluid card divides hepatic lymph formation into lymphatic drainage and the net leak into the peritoneal cavity. Repeat LVP is no longer needed. These are the model's own terms.",
    "ask": [
     "Why does ascites stop reaccumulating after a TIPS?",
     "It lowers sinusoidal pressure, so hepatic lymph formation falls below lymphatic drainage capacity."
@@ -252,7 +252,7 @@ export const CHOOSE_TREATMENT: CopiedDeck = {
    "site": "pre",
    "title": "New portal vein thrombus in cirrhosis",
    "line": "In cirrhosis, anticoagulate recent thrombosis occluding >50% of the main portal vein for ≥6 months. He is anticoagulated, and the vein recanalizes: portal flow now {pvFlow}, PPG {ppg}.",
-   "notes": "Portal vein thrombosis (PVT) is far more common in cirrhosis than without it; Baveno VIII advises looking for it at each 6-month HCC surveillance ultrasound (9.16). Contrast-enhanced imaging first excludes tumor invasion, which enhances in the arterial phase and expands the vein (9.17). Anticoagulation should be considered for recent PVT that is complete or occludes >50% of the main portal vein, for symptomatic PVT, and for non-tumoral PVT with HCC (9.19); it is recommended in any potential transplant candidate with PVT (9.18). Started early, anticoagulation achieves recanalization far more often than no treatment. Low-molecular-weight heparin, a vitamin K antagonist or a direct oral anticoagulant (DOAC) may be used; a DOAC is safe in Child–Pugh A, used with caution in B and not in C (9.23, 9.24). Banding can be done without stopping heparin or a vitamin K antagonist (8.11). Anticoagulation is continued until transplant in a candidate, and otherwise for ≥6 months, with long-term use considered whether or not the vein recanalizes (9.20). Here the thrombus raised the PPG well above an HVPG that barely changed, because it lies upstream of the sinusoids. In the model the thrombus always resolves; in patients it does not always.",
+   "notes": "Portal vein thrombosis (PVT) is far more common in cirrhosis than without it; Baveno VIII advises looking for it at each 6-month HCC surveillance ultrasound (9.16). Contrast-enhanced imaging first excludes tumor invasion, which enhances in the arterial phase and expands the vein (9.17). Anticoagulation should also be considered for symptomatic PVT and for non-tumoral PVT with HCC (9.19), and it is recommended in any potential transplant candidate with PVT (9.18). Started early, anticoagulation achieves recanalization far more often than no treatment. Low-molecular-weight heparin, a vitamin K antagonist or a direct oral anticoagulant (DOAC) may be used; a DOAC is safe in Child–Pugh A, used with caution in B and not in C (9.23, 9.24). Banding can be done without stopping heparin or a vitamin K antagonist (8.11). Anticoagulation is continued until transplant in a candidate, and long-term use is considered whether or not the vein recanalizes (9.20). Here the thrombus raised the PPG well above an HVPG that barely changed, because it lies upstream of the sinusoids. In the model the thrombus always resolves; in patients it does not always.",
    "ask": [
     "Which PVT in cirrhosis is anticoagulated?",
     "Any PVT in a transplant candidate; otherwise recent PVT that is complete or occludes >50% of the main portal vein, symptomatic PVT, or non-tumoral PVT with HCC."
@@ -281,7 +281,7 @@ export const CHOOSE_TREATMENT: CopiedDeck = {
    "site": "pre",
    "title": "Six months later, the portal vein in cross-section",
    "line": "In cross-section, the thrombus that occluded >50% of the lumen has resolved. Anticoagulation continues after recanalization while the prothrombotic cause persists, with follow-up imaging to decide the rest.",
-   "notes": "The same man as the slide before, six months after anticoagulation started. The card shows the main portal vein in cross-section.",
+   "notes": "The same man as the slide before, six months after anticoagulation started.",
    "ask": [
     "After six months of anticoagulation the vein has recanalized. Should anticoagulation be stopped?",
     "Not on that basis alone. Continue for ≥6 months, and consider long-term use whether or not the vein recanalizes (Baveno VIII 9.20)."
@@ -328,7 +328,7 @@ export const CHOOSE_TREATMENT: CopiedDeck = {
    "site": "pre",
    "title": "Acute portal vein thrombosis without liver disease",
    "line": "Start therapeutic-dose anticoagulation at diagnosis; the earlier it starts, the likelier the vein recanalizes. A transient risk factor means ≥6 months, but her homozygous factor V Leiden is a permanent major risk factor, so it continues long term. Portal flow is now {pvFlow}, the PPG {ppg}.",
-   "notes": "Recent PVT without cirrhosis threatens the bowel, through extension into the mesenteric veins, and hepatic portal perfusion. The OCP is stopped. Baveno VIII advises a workup for permanent and reversible risk factors, because several often coexist (9.5). Recent PVT rarely resolves spontaneously, and recanalization is more likely the earlier anticoagulation is started, so it is started at diagnosis at a therapeutic dose (9.6) and continued for ≥6 months (9.8). When the thrombus extends to the SMV, the bowel is assessed for ischemia (9.7); endovascular treatment is considered, in experienced centers, only if ischemia persists or worsens after 24 to 48 hours of anticoagulation (9.14). Neither thrombolysis nor TIPS is first-line. Her factor V Leiden is homozygous, a permanent major risk factor, so anticoagulation is then continued long term at a therapeutic dose (9.10a, Fig. 5); the next slide shows the chart. In the model the thrombus always resolves on anticoagulation; in patients the vein recanalizes in only some. (Baveno VIII 9.5 to 9.10, 9.14.)",
+   "notes": "Recent PVT without cirrhosis threatens the bowel, through extension into the mesenteric veins, and hepatic portal perfusion. The OCP is stopped. Baveno VIII advises a workup for permanent and reversible risk factors, because several often coexist (9.5). Recent PVT rarely resolves spontaneously. The start at diagnosis is statement 9.6, and the ≥6 months is 9.8. When the thrombus extends to the SMV, the bowel is assessed for ischemia (9.7); endovascular treatment is considered, in experienced centers, only if ischemia persists or worsens after 24 to 48 hours of anticoagulation (9.14). Neither thrombolysis nor TIPS is first-line. The long-term dose stays therapeutic (9.10a, Fig. 5); the next slide shows the chart. In the model the thrombus always resolves on anticoagulation; in patients the vein recanalizes in only some. (Baveno VIII 9.5 to 9.10, 9.14.)",
    "ask": [
     "How long is anticoagulation given after recent PVT?",
     "≥6 months (Baveno VIII 9.8), and long term when a permanent major risk factor is found (9.10)."
@@ -356,7 +356,7 @@ export const CHOOSE_TREATMENT: CopiedDeck = {
    "site": "pre",
    "title": "Six months later, the lumen in cross-section",
    "line": "In cross-section, the acute thrombus has resolved and the vein is fully patent.",
-   "notes": "The same woman as the slide before, six months after anticoagulation started. The card shows the main portal vein in cross-section.",
+   "notes": "The same woman as the slide before, six months after anticoagulation started.",
    "ask": [
     "Why is recanalization more frequent when anticoagulation is started early?",
     "Recent PVT rarely resolves spontaneously, and recanalization is more frequent the earlier anticoagulation is started (Baveno VIII 9.6)."
@@ -382,7 +382,7 @@ export const CHOOSE_TREATMENT: CopiedDeck = {
    "site": "pre",
    "title": "Her risk factors on the Baveno VIII grid",
    "line": "OCP use was a reversible risk factor, but homozygous factor V Leiden is a permanent major one. In that column the answer is long-term therapeutic-dose anticoagulation.",
-   "notes": "Source: Baveno VIII Fig. 5, 9.5, 9.10. For PVT without cirrhosis, two questions place the patient in one cell: was the thrombosis provoked, by a reversible risk factor in the last 3 months, and is there a permanent risk factor, and if so is it major? A permanent major factor, such as a homozygous or combined thrombophilia or a myeloproliferative neoplasm, calls for long-term anticoagulation at a therapeutic dose (9.10a, strong). Isolated heterozygous factor V Leiden is a permanent factor that is not major (supplement Table S4); with the trigger removed the cell reads: a lower-dose DOAC can be considered (9.10b, weak). Her homozygous genotype puts her in the red cell.",
+   "notes": "Source: Baveno VIII Fig. 5, 9.5, 9.10. For PVT without cirrhosis, two questions place the patient in one cell: was the thrombosis provoked, by a reversible risk factor in the last 3 months, and is there a permanent risk factor, and if so is it major? Permanent major factors include a homozygous or combined thrombophilia and a myeloproliferative neoplasm (9.10a, strong). Isolated heterozygous factor V Leiden is a permanent factor that is not major (supplement Table S4); with the trigger removed the cell reads: a lower-dose DOAC can be considered (9.10b, weak). She sits in the red cell.",
    "ask": [
     "The same woman had isolated heterozygous factor V Leiden instead. What does Baveno VIII Fig. 5 offer?",
     "A permanent factor that is not major, with the OCP stopped: a lower-dose DOAC can be considered for the long term (weak recommendation)."
@@ -439,7 +439,7 @@ export const CHOOSE_TREATMENT: CopiedDeck = {
    "site": "post",
    "title": "Budd–Chiari syndrome with ascites despite medical treatment",
    "line": "With the hepatic veins thrombosed, the shunt runs from the portal vein directly to the IVC. Two months later, the PPG is {ppg} and the ascites {asc}.",
-   "notes": "Treatment of Budd–Chiari syndrome is stepwise (Baveno VIII 8.31): anticoagulation for everyone, started as soon as possible and continued long term, including after a transplant (8.32); angioplasty or stenting of a suitable stenosis, which is actively sought (8.33); a TIPS when medical treatment is not enough and recanalization is not possible or has failed (8.34); and liver transplant. Here the first two steps are done or not possible. With the hepatic veins thrombosed, a standard TIPS has no vein to start from, so the stent runs from the IVC through the caudate lobe to the portal vein: a direct intrahepatic portosystemic shunt, DIPS. The model leaves the anticoagulant off here, so the change is due to the shunt alone. (Baveno VIII 8.31 to 8.34.)",
+   "notes": "Treatment of Budd–Chiari syndrome is stepwise (Baveno VIII 8.31): anticoagulation for everyone, started as soon as possible and continued long term, including after a transplant (8.32); angioplasty or stenting of a suitable stenosis, which is actively sought (8.33); a TIPS when medical treatment is not enough and recanalization is not possible or has failed (8.34); and liver transplant. A standard TIPS has no hepatic vein to start from, so the stent runs through the caudate lobe: a direct intrahepatic portosystemic shunt, DIPS. The model leaves the anticoagulant off here, so the change is due to the shunt alone. (Baveno VIII 8.31 to 8.34.)",
    "ask": [
     "Why is a DIPS often needed in Budd–Chiari syndrome?",
     "The hepatic veins are thrombosed, so a standard TIPS has no vein to drain into; the DIPS drains directly into the IVC."
@@ -464,7 +464,7 @@ export const CHOOSE_TREATMENT: CopiedDeck = {
    "site": "sin",
    "title": "Each treatment against the sinusoidal flow it costs",
    "line": "From {ppg}, the drugs preserve most sinusoidal flow, carvedilol lowering the PPG most. A TIPS or surgical shunt lowers it further but diverts the most flow.",
-   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current state. Carvedilol lowers the gradient and preserves almost all sinusoidal flow, because it also lowers intrahepatic resistance. Propranolol lowers it less and reduces flow more. A TIPS and the surgical shunts lower it most and divert the most flow, so they are reserved for patients whom drugs and banding cannot control. Dot size increases with the fraction of portal blood that bypasses the liver.",
+   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current state. Carvedilol spares flow because it also lowers intrahepatic resistance. Propranolol lowers the gradient less and reduces flow more. The shunts are therefore reserved for patients whom drugs and banding cannot control. Dot size increases with the fraction of portal blood that bypasses the liver.",
    "ask": [
     "Why is carvedilol the first choice among the drugs here?",
     "Of the drugs it lowers the PPG the most and preserves the most sinusoidal flow."
@@ -532,7 +532,7 @@ export const CHOOSE_TREATMENT: CopiedDeck = {
    "kicker": "Summary",
    "title": "What each treatment does to the two gradients",
    "line": "Each ring is a patient before treatment and each dot the same patient after. Carvedilol and a TIPS lower both gradients. Anticoagulation and a DIPS lower the PPG alone.",
-   "notes": "The HVPG runs across and the PPG up, with the app's cut-offs (HVPG 5 and 10, PPG 6 and 12 mmHg). The HVPG 10 line marks clinically significant portal hypertension (CSPH: an HVPG of 10 mmHg or more, Baveno VIII and AASLD 2024), and an HVPG to its right is CSPH, whatever the PPG. The PPG 12 line marks the risk of bleeding, and a TIPS aims under it; it is not a CSPH cut-off. The two patients with cirrhosis start from their own rings, the man with tense ascites slightly higher. Carvedilol lowers inflow, so both gradients fall a little; the TIPS creates a channel that bypasses the sinusoids and lowers both much further. The two patients with PVT and the patient with Budd–Chiari syndrome start with a high PPG for their HVPG, and treatment lowers the PPG while the HVPG barely changes; in cirrhosis the thrombus adds to a sinusoidal HVPG, so the HVPG alone would miss the pressure it adds. In Budd–Chiari syndrome the hepatic veins cannot be wedged, so the HVPG shown is the model's value and cannot be measured by catheter. (AASLD 2024 Table 1; Baveno VIII 6.3, TIPS for recurrent ascites, and 9.19, anticoagulation for portal vein thrombosis.)",
+   "notes": "The HVPG runs across and the PPG up, with the app's cut-offs (HVPG 5 and 10, PPG 6 and 12 mmHg). The HVPG 10 line marks clinically significant portal hypertension (CSPH: an HVPG of 10 mmHg or more, Baveno VIII and AASLD 2024), and an HVPG to its right is CSPH, whatever the PPG. The PPG 12 line marks the risk of bleeding, and a TIPS aims under it; it is not a CSPH cut-off. The two patients with cirrhosis start from their own rings, the man with tense ascites slightly higher. Carvedilol lowers inflow, so the fall is small; the TIPS creates a channel that bypasses the sinusoids, so its fall is much larger. The two patients with PVT and the patient with Budd–Chiari syndrome start with a high PPG for their HVPG; in cirrhosis the thrombus adds to a sinusoidal HVPG, so the HVPG alone would miss the pressure it adds. In Budd–Chiari syndrome the hepatic veins cannot be wedged, so the HVPG shown is the model's value and cannot be measured by catheter. (AASLD 2024 Table 1; Baveno VIII 6.3, TIPS for recurrent ascites, and 9.19, anticoagulation for portal vein thrombosis.)",
    "ask": [
     "A patient with PVT starts anticoagulation. Which gradient shows whether it worked?",
     "The PPG. The HVPG is normal before and after, because the thrombus lies upstream of the sinusoids."
@@ -620,7 +620,7 @@ export const CHOOSE_TREATMENT: CopiedDeck = {
    "kicker": "Summary",
    "title": "Match the treatment to where the pressure builds",
    "line": "The choice follows the case: the preemptive TIPS criteria after a bleed, the source of the ascites, where the thrombus raises the pressure, and where a shunt can drain.",
-   "notes": "Each row shows the case as it presents, before the treatment in the last column. Each choice treats the site where the pressure builds. A TIPS cannot drain into a thrombosed hepatic vein; a DIPS reaches the IVC instead. Prehepatic thrombosis is treated by recanalizing the vein, with or without cirrhosis.",
+   "notes": "Each row shows the case as it presents, before the treatment in the last column. A TIPS cannot drain into a thrombosed hepatic vein; a DIPS reaches the IVC instead. Prehepatic thrombosis is treated by recanalizing the vein, with or without cirrhosis.",
    "ask": [
     "Two patients have recent PVT, one with cirrhosis. What is the same, and what differs?",
     "Both are anticoagulated early. In cirrhosis tumor thrombus is excluded first, and variceal prophylaxis proceeds alongside."

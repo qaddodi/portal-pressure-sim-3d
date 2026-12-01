@@ -72,7 +72,7 @@ export const TIPPING: CopiedDeck = {
    "site": "sin",
    "title": "With CSPH, a second hit can precipitate decompensation",
    "line": "His HVPG is {hvpg}, which is {>=10 mmHg}. He has no ascites today, but a second hit can precipitate ascites, variceal bleeding or overt hepatic encephalopathy.",
-   "notes": "CSPH means the portal pressure is high enough for varices and decompensation to develop: an HVPG ≥10 mmHg. This man is compensated: no ascites, no variceal bleeding, no overt hepatic encephalopathy. Compensated cirrhosis with CSPH can stay stable for years; a further insult to the liver or the circulation often precipitates decompensation. The next slides cover what Baveno VIII names: a second liver injury, an infection and surgery, then the mouth and the antibiotic question.",
+   "notes": "CSPH means the portal pressure is high enough for varices and decompensation to develop. Compensated cirrhosis with CSPH can stay stable for years. The next slides cover what Baveno VIII names: a second liver injury, an infection and surgery, then the mouth and the antibiotic question.",
    "ask": [
     "What does an HVPG of 11 mmHg tell you about a man with no ascites?",
     "He has CSPH, so he is at risk of decompensation, but he is still compensated today."
@@ -125,7 +125,7 @@ export const TIPPING: CopiedDeck = {
    "site": "sin",
    "title": "A second liver injury raises the HVPG and brings on ascites",
    "line": "A hepatitis B flare raises resistance in his already fibrotic sinusoids. Two weeks later, his HVPG is {hvpg} and {asc} of ascites has formed.",
-   "notes": "Baveno VIII 3.7: a superimposed acute liver injury (alcohol-associated hepatitis, acute viral hepatitis, an HBV flare, autoimmune hepatitis or drug-induced liver injury) can precipitate decompensation or acute-on-chronic liver failure in compensated cirrhosis. In the model the injury is more fibrosis and a falling serum albumin over two weeks. Sinusoidal resistance rises, the same portal inflow meets it at a higher pressure, and with a lower oncotic pressure, fluid leaves the sinusoids and accumulates as ascites. The model does not distinguish a viral flare from alcohol-associated or drug-induced injury.",
+   "notes": "Baveno VIII 3.7: a superimposed acute liver injury (alcohol-associated hepatitis, acute viral hepatitis, an HBV flare, autoimmune hepatitis or drug-induced liver injury) can precipitate decompensation or acute-on-chronic liver failure in compensated cirrhosis. In the model the injury is more fibrosis and a falling serum albumin over two weeks. The same portal inflow meets the higher resistance at a higher pressure, and with a lower oncotic pressure, fluid leaves the sinusoids and accumulates as ascites. The model does not tell these causes apart.",
    "ask": [
     "A compensated man with CSPH has a flare of hepatitis B. Why can he develop ascites within weeks?",
     "The injury raises sinusoidal resistance and lowers the serum albumin, so the portal pressure rises and ascites accumulates."
@@ -201,7 +201,7 @@ export const TIPPING: CopiedDeck = {
    "title": "Bacterial infection causes vasodilation and raises the portal pressure",
    "cite": "Baveno VIII 3.10",
    "line": "In the same man, before the flare, a bacterial infection causes vasodilation. His heart rate rises to {hr}, his blood pressure falls to {map} and the HVPG rises to {hvpg}.",
-   "notes": "Baveno VIII 3.10: a bacterial infection in compensated cirrhosis with CSPH can precipitate decompensation or ACLF, and so worsen the natural history. Infection dilates the splanchnic and systemic arteries. Splanchnic inflow into the portal vein increases, the heart rate rises to maintain the blood pressure, and the HVPG rises. The model has no infection and no inflammation: it shows only the vasodilation, as a lower arterial tone, and the model's reflexes keep the MAP >65 mmHg. A real infection can take the MAP lower and cause AKI, which the model does not show.",
+   "notes": "Baveno VIII 3.10: a bacterial infection in compensated cirrhosis with CSPH can precipitate decompensation or ACLF, and so worsen the natural history. Infection dilates the splanchnic and systemic arteries. Splanchnic inflow into the portal vein increases, and the faster heart rate maintains the blood pressure. The model has no infection and no inflammation: it shows only the vasodilation, as a lower arterial tone, and the model's reflexes keep the MAP >65 mmHg. A real infection can take the MAP lower and cause AKI, which the model does not show.",
    "ask": [
     "What does a bacterial infection do to the circulation of a man with CSPH?",
     "It causes arterial vasodilation, so the heart rate rises, the MAP falls, and the portal inflow and the HVPG rise."
@@ -240,7 +240,7 @@ export const TIPPING: CopiedDeck = {
    "site": "sin",
    "title": "Infection can precipitate decompensation with CSPH; without CSPH its effect is unclear",
    "line": "Baveno VIII ties infection to decompensation in patients with CSPH. In compensated cirrhosis without CSPH, its effect on the course is unclear.",
-   "notes": "Baveno VIII 3.10 covers patients with CSPH: a bacterial infection can precipitate decompensation or ACLF. Baveno VIII 3.11 says the prognostic impact of infections in compensated cirrhosis without CSPH is unclear (LoE 5). The first patient has an HVPG of {hvpg}, so the first rule applies to him. The model keeps the vasodilated state of the last slide.",
+   "notes": "With CSPH the statement is Baveno VIII 3.10, which names ACLF as well as decompensation; without CSPH it is 3.11 (LoE 5). This man has CSPH, so 3.10 applies to him. The model keeps the vasodilated state of the last slide.",
    "ask": [
     "Does a bacterial infection precipitate decompensation in a compensated patient without CSPH?",
     "Its effect on the course is unclear (Baveno VIII 3.11); the evidence that it precipitates decompensation is in patients with CSPH (3.10)."
@@ -297,7 +297,7 @@ export const TIPPING: CopiedDeck = {
    "site": "sin",
    "title": "The higher the HVPG, the riskier the surgery",
    "line": "Surgery, especially major surgery, can precipitate decompensation. After abdominal surgery, short-term mortality is higher once the HVPG is {>=16 mmHg}.",
-   "notes": "Baveno VIII 3.13: surgery, especially major surgery, can precipitate decompensation or ACLF in compensated cirrhosis with CSPH, and the risk rises with the severity of portal hypertension. Table 3 (a statement of an earlier report that remains valid): in candidates for non-hepatic abdominal surgery, an HVPG ≥16 mmHg is associated with a higher short-term mortality after the operation. Baveno VIII 3.20, part b: a preoperative TIPS may be considered before major surgery to reduce the risk of postoperative decompensation (low-quality evidence, weak recommendation). The slider increases the fibrosis, so the HVPG rises toward 16 mmHg; it also produces some ascites, as in patients.",
+   "notes": "Baveno VIII 3.13 names ACLF as well as decompensation, in compensated cirrhosis with CSPH, and says the risk rises with the severity of portal hypertension. The HVPG threshold is from Table 3 (a statement of an earlier report that remains valid), in candidates for non-hepatic abdominal surgery. Baveno VIII 3.20, part b: a preoperative TIPS may be considered before major surgery to reduce the risk of postoperative decompensation (low-quality evidence, weak recommendation). The slider increases the fibrosis, so the HVPG rises toward 16 mmHg; it also produces some ascites, as in patients.",
    "ask": [
     "At what HVPG does short-term mortality after abdominal surgery rise, and what can be considered before major surgery?",
     "An HVPG ≥16 mmHg (Baveno VIII Table 3). A preoperative TIPS may be considered, on weak evidence (3.20)."
@@ -331,7 +331,7 @@ export const TIPPING: CopiedDeck = {
    "site": "sin",
    "title": "Periodontal disease is associated with decompensation, and dental care may help",
    "line": "Periodontal disease is associated with a higher risk of decompensation in compensated cirrhosis. Regular dental and periodontal care may lower the risk, but the recommendation is weak.",
-   "notes": "Baveno VIII 3.12: periodontal disease is associated with a higher risk of decompensation in compensated cirrhosis (LoE 4, new). Baveno VIII 3.23: regular dental and periodontal care may decrease the risk (LoE 3, weak recommendation, 81% agreement). The panel lists whether preventing infections, including oral and dental health, changes the rate of decompensation as a question for research. The model has no oral cavity, so the values are unchanged.",
+   "notes": "The association is Baveno VIII 3.12 (LoE 4, new); the advice on dental care is 3.23 (LoE 3, weak recommendation, 81% agreement). The panel lists whether preventing infections, including oral and dental health, changes the rate of decompensation as a question for research. The model has no oral cavity, so the values are unchanged.",
    "ask": [
     "What does Baveno VIII say about dental care in compensated cirrhosis?",
     "Periodontal disease is associated with a higher risk of decompensation, and regular dental and periodontal care may lower it (weak recommendation)."
@@ -382,7 +382,7 @@ export const TIPPING: CopiedDeck = {
    "site": "sin",
    "title": "After the first decompensation, long-term antibiotics are not given to prevent the next",
    "line": "Five months later, {asc} of ascites has formed, with a protein of {tp}. The next slide gives the Baveno VIII advice, and the question his protein raises.",
-   "notes": "Baveno VIII 4.12: after the first decompensating event, long-term primary antibiotic prophylaxis is not recommended to prevent further decompensation (LoE 2, strong recommendation, new). The statement is about a long-term antibiotic given to prevent further decompensation. It does not stop the usual treatment of an infection when one occurs. In the model fibrosis progresses and the serum albumin falls over five months, and the first ascites forms, with a low ascitic protein: that is a separate question from 4.12, taken up on the next slide. The question his ascitic protein raises, primary SBP prophylaxis, is covered by AASLD 2021 and is taken up on the next slide.",
+   "notes": "Baveno VIII 4.12: after the first decompensating event, long-term primary antibiotic prophylaxis is not recommended to prevent further decompensation (LoE 2, strong recommendation, new). It does not stop the usual treatment of an infection when one occurs. In the model fibrosis progresses and the serum albumin falls over five months. The question his ascitic protein raises, primary SBP prophylaxis, is separate from 4.12, covered by AASLD 2021 and taken up on the next slide.",
    "ask": [
     "A man has had his first episode of ascites. Should he start a long-term antibiotic to prevent further decompensation?",
     "No. Long-term primary antibiotic prophylaxis is not recommended after the first decompensating event (Baveno VIII 4.12, strong)."
@@ -423,7 +423,7 @@ export const TIPPING: CopiedDeck = {
    "site": "sin",
    "title": "No long-term antibiotic to prevent further decompensation",
    "line": "Baveno VIII advises against long-term antibiotics to prevent further decompensation. His ascitic protein is {tp}, {<1.5 g/dL}, so primary SBP prophylaxis may be considered in selected patients with poor liver or kidney function.",
-   "notes": "Baveno VIII 4.12: after the first decompensating event, long-term primary antibiotic prophylaxis is not recommended to prevent further decompensation (LoE 2, strong recommendation). The same man as the slide before, five months on. The statement covers only that preventive use: it does not stop the treatment of an infection, and it leaves other indications for prophylaxis, such as secondary prophylaxis after an episode of SBP, as they are. His ascitic protein, from the model, is below 1.5 g/dL. AASLD 2021 (SBP prophylaxis) says that without a prior SBP or gastrointestinal bleed, antibiotic prophylaxis may be considered in selected patients with low-protein ascites (<1.5 g/dL) and advanced liver failure (Child–Pugh score >9 with bilirubin >3 mg/dL) or impaired renal function (creatinine >1.2 mg/dL, BUN >25 mg/dL or sodium <130 mEq/L); in the trial behind this, norfloxacin cut first SBP at one year from 60% to 7%. That is a different question from 4.12: whether this ascites puts him at high risk of a first SBP. Norfloxacin is not sold in the US, where ciprofloxacin is the reasonable alternative (AASLD 2021). The model has no bilirubin or kidney function, so it cannot say whether he meets the second part.",
+   "notes": "Baveno VIII 4.12 applies after the first decompensating event (LoE 2, strong recommendation). The same man as the slide before, five months on. The statement covers only that preventive use: it does not stop the treatment of an infection, and it leaves other indications for prophylaxis, such as secondary prophylaxis after an episode of SBP, as they are. The selection is from AASLD 2021 (SBP prophylaxis): no prior SBP or gastrointestinal bleed, low-protein ascites, and advanced liver failure (Child–Pugh score >9 with bilirubin >3 mg/dL) or impaired renal function (creatinine >1.2 mg/dL, BUN >25 mg/dL or sodium <130 mEq/L); in the trial behind this, norfloxacin cut first SBP at one year from 60% to 7%. That is a different question from 4.12: whether this ascites puts him at high risk of a first SBP. Norfloxacin is not sold in the US, where ciprofloxacin is the reasonable alternative (AASLD 2021). The model has no bilirubin or kidney function, so it cannot say whether he meets the second part.",
    "ask": [
     "Does a man with his first ascites start a long-term antibiotic to prevent the next decompensation?",
     "No. It is not recommended (Baveno VIII 4.12, strong). An infection is still treated when it occurs."
@@ -466,7 +466,7 @@ export const TIPPING: CopiedDeck = {
    "kicker": "Summary",
    "title": "What precipitates decompensation",
    "line": "A second liver injury, an infection or surgery can precipitate decompensation with CSPH. Dental care may help. No long-term antibiotic is started just to prevent the next decompensation.",
-   "notes": "Decompensation in compensated cirrhosis with CSPH often follows a second hit. Baveno VIII names a superimposed liver injury (3.7), a bacterial infection (3.10) and surgery, especially major surgery (3.13). The risk of surgery rises with the HVPG, and an HVPG ≥16 mmHg carries a higher short-term mortality (Table 3). Regular dental care may lower the risk (3.12, 3.23). After the first decompensating event, long-term primary antibiotic prophylaxis is not recommended to prevent further decompensation (4.12); other indications are unchanged.",
+   "notes": "Decompensation in compensated cirrhosis with CSPH often follows a second hit. The statements are 3.7 (liver injury), 3.10 (infection) and 3.13 (surgery, especially major surgery). The risk of surgery rises with the HVPG, and an HVPG ≥16 mmHg carries a higher short-term mortality (Table 3). The dental statements are 3.12 and 3.23. The antibiotic statement, 4.12, applies after the first decompensating event; other indications for prophylaxis are unchanged.",
    "ask": [
     "Name three events that can precipitate decompensation in a compensated patient with CSPH.",
     "A second liver injury, a bacterial infection and surgery, especially major surgery."

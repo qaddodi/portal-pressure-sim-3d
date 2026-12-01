@@ -34,9 +34,13 @@ const QTY = /(?<![\w.])(\d+(?:\.\d+)?)(?:\s*(?:to|–|-|and)\s*(\d+(?:\.\d+)?))?
 const SHARE = /\b(three quarters|two thirds|one third|a third|a quarter|one quarter|half|twice|double|tenfold|threefold|fourfold|twofold)\b/gi;
 export function factsOf(t: string): Set<string> {
   const out = new Set<string>();
-  for (const m of t.replace(/,(?=\d{3})/g, '').matchAll(QTY)) {
+  const plain = t.replace(/,(?=\d{3})/g, '');
+  for (const m of plain.matchAll(QTY)) {
     const u = m[3]!.replace(/^(minute|hour|day|week|month|year)s$/, '$1').replace(/^minute$/, 'min');
-    out.add(`${m[1]} ${u}`);
+    // (the side of a cut-off is part of the fact: her "<75%" is not the rule's "≥75%", an LSM "<10 kPa" not one "≥10 kPa")
+    const before = plain.slice(Math.max(0, m.index! - 14), m.index), after = plain.slice(m.index! + m[0].length, m.index! + m[0].length + 9);
+    const side = /(?:[<≤]|under|below|less than|up to)\s*(?:about\s*)?$/i.test(before) ? '<' : /(?:[>≥]|above|over|more than|at least|beyond|exceeds?)\s*(?:about\s*)?$/i.test(before) || /^\s*or (?:more|higher|above)/i.test(after) ? '>' : '';
+    out.add(`${side}${m[1]} ${u}`);
     if (m[2]) out.add(`${m[2]} ${u}`);
   }
   for (const m of t.matchAll(SHARE)) out.add(m[1]!.toLowerCase().replace(/^(a|one) /, 'one '));
@@ -125,8 +129,7 @@ export const repeatsOfDeck = (d: Deck): Repeat[] => blocksOfDeck(d).flatMap((b) 
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { loadBuiltin, deckOrder } = await import('../src/decks/registry.ts');
-  const { ensureChartsBaked } = await import('./baked-decks.ts');
-  ensureChartsBaked();
+  // (no bake here: fpsOf reads the baked files whatever words they were baked from, so editing a note never waits on a bake)
   const show = process.argv.includes('--blocks'), want = process.argv.slice(2).filter((a) => !a.startsWith('--'));
   let n = 0;
   for (const id of want.length ? want : deckOrder()) {
