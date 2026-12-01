@@ -19,6 +19,7 @@ import { CardPicture } from './catalogue.tsx';
 import { MAX_PINNED, placeInGroup, useWidgets } from './store.ts';
 import { PIC_CLASSES, columnRect, footPlace, galleryRect, pinsHere } from './place.ts';
 import { readBox } from '../layout-snap.ts';
+import { CardBack, FlipButton, useFlip } from './Flip.tsx';
 import './widgets.css';
 
 /** One card: the group over its name, an action in the head, the picture for the patient on screen. The same box in the gallery, the column and the phone's foot, so a pinned card
@@ -40,16 +41,21 @@ function SlidePicture({ id, square }: { id: CardId; square: number }) {
 function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, count, boxRef }: CardProps) {
   // (the slide cards' padding, corner and type on this screen, layout/slide-scale.ts: a Mac card's frame is a slide card's, widgets.css)
   const w = useUi((s) => s.vp.w), h = useUi((s) => s.vp.h);
+  const fl = useFlip(id);
   return (
     <article ref={boxRef} className={`wg-card ${cls}`.trim()} data-card={id} style={{ ...slideVars(w, h), ...style }} onPointerDown={onPointerDown} aria-label={nameOf(id)}>
       <div className="wg-head">
         <span className="wg-kick">{groupOf(id)}</span>
         {count ? <span className="wg-count" aria-live="polite">{count}</span> : null}
+        {fl.can ? <FlipButton face={fl.face} onFlip={fl.flip} /> : null}
         {act ? <button type="button" className={`wg-act${act === 'Pinned' ? ' off' : ''}`} disabled={act === 'Pinned'} onClick={onAct} onPointerDown={(e) => e.stopPropagation()}>{act}</button> : null}
       </div>
       <h3 className="wg-name">{nameOf(id)}</h3>
       {/* the picture in a stacked data card's own boxes (PIC_CLASSES), so the lifted rules that size each picture to what it draws size it here; widgets.css takes away those boxes' own frame */}
-      <SlidePicture id={id} square={square} />
+      <div className={`wg-body${fl.turn ? ` turn-${fl.turn}` : ''}`} data-face={fl.face} onAnimationEnd={fl.end}>
+        <SlidePicture id={id} square={square} />
+        {fl.face === 'back' ? <CardBack id={id} /> : null}
+      </div>
     </article>
   );
 }

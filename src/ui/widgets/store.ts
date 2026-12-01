@@ -2,13 +2,17 @@
 // column (at most two, kept on this device, one set for every patient). Pure rules (pinInto, stepCard) are exported so node judges them; nothing here is per-frame.
 import { create } from 'zustand';
 import { STORAGE_PREFIX } from '../../state/settings.ts';
+import type { DopTune } from '../tests/doppler/DopplerPane.tsx';
 import { CARD_IDS, GROUPS, cardsOf, groupOf, type CardId, type Group } from './catalogue-list.ts';
 
 /** The most cards the left column holds (owner, 1 Dec: "can't have more than 2 pinned cards"). */
 export const MAX_PINNED = 2;
 
 const KEY = `${STORAGE_PREFIX}widgets.v1`;
-interface Saved { pinned?: string[] }
+/** The settings a card's back keeps (docs/approved/card-edit.md), one set per card, on this device. */
+export interface Tunes { doppler?: DopTune }
+export const DEFAULT_TUNE: { doppler: DopTune } = { doppler: { mode: 'spectrum', invert: false, sweep: 3 } };
+interface Saved { pinned?: string[]; tune?: Tunes }
 function load(): Saved { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}') as Saved; return o && typeof o === 'object' ? o : {}; } catch { return {}; } }
 function save(s: Saved) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* kept for this visit */ } }
 const known = (ids: readonly unknown[] | undefined): CardId[] => (ids ?? []).filter((x): x is CardId => typeof x === 'string' && (CARD_IDS as readonly string[]).includes(x)).slice(0, MAX_PINNED);
@@ -45,6 +49,8 @@ interface WidgetStore {
   card: CardId;
   dir: 1 | -1;
   pinned: CardId[];
+  tune: Tunes;
+  setTune<K extends keyof Tunes>(id: K, t: NonNullable<Tunes[K]>): void;
   toggle(): void;
   close(): void;
   pickGroup(g: Group): void;
@@ -59,10 +65,12 @@ export const useWidgets = create<WidgetStore>((set, get) => ({
   card: CARD_IDS[0]!,
   dir: 1,
   pinned: known(load().pinned),
+  tune: load().tune ?? {},
+  setTune: (id, t) => { const tune = { ...get().tune, [id]: t }; save({ pinned: get().pinned, tune }); set({ tune }); },
   toggle: () => set({ open: !get().open }),
   close: () => set({ open: false }),
   pickGroup: (g) => { const s = get(); if (g === s.group) return; const first = cardsOf(g)[0]!; set({ group: g, card: first, dir: GROUPS.indexOf(g) > GROUPS.indexOf(s.group) ? 1 : -1 }); },
   step: (dir) => { const next = stepCard(get().card, dir); set({ card: next, group: groupOf(next), dir }); },
-  pin: (id, at) => { const pinned = pinInto(get().pinned, id, at); save({ pinned }); set({ pinned }); },
-  unpin: (id) => { const pinned = get().pinned.filter((x) => x !== id); save({ pinned }); set({ pinned }); },
+  pin: (id, at) => { const pinned = pinInto(get().pinned, id, at); save({ pinned, tune: get().tune }); set({ pinned }); },
+  unpin: (id) => { const pinned = get().pinned.filter((x) => x !== id); save({ pinned, tune: get().tune }); set({ pinned }); },
 }));
