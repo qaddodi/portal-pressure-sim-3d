@@ -202,9 +202,14 @@ html .sh-clip-in > .um-scrim.wg-scrim { position: absolute; z-index: calc(var(--
   }
   :is(.wg-gallery .wg-tabs, .wg-sec) .instr-tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); }
   @media (hover: hover) { :is(.wg-gallery .wg-tabs, .wg-sec) .instr-tab:not([aria-selected="true"]):hover { color: var(--text); } }
+  /* the raised half is the one gliding piece (glide.ts), as Treat's is here (app-08-cards.css turns the piece off on the Mac's plain Tests row) */
+  @media (forced-colors: none) {
+    .instr-tabs:is(.wg-tabs, .wg-sec).seg-glide::before { display: block; }
+    .instr-tabs:is(.wg-tabs, .wg-sec).seg-glide .instr-tab[aria-selected="true"] { background: none; box-shadow: none; }
+  }
 }
 .wg-gh { justify-content: space-between; }
-/* (the chosen piece changes by a short crossfade, never in one frame: the one gliding piece, seg-glide, is Treat's alone) */
+/* (the words' colour eases as the piece glides under them; before the glide has placed its piece, the chosen half's own fill eases in, never in one frame) */
 :is(.wg-sec, .wg-tabs) .instr-tab { transition: background-color var(--d-small) var(--ease), color var(--d-small) var(--ease), box-shadow var(--d-small) var(--ease); }
 .wg-fh { padding: 2px 16px 4px; }
 /* the tiles' boxes are a slide data card's (as the card picture's, above), their own frame taken away */
