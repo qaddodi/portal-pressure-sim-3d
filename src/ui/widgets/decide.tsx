@@ -20,6 +20,7 @@ import { useParamsTick } from '../action/params.ts';
 import { useLiveFp } from './live.ts';
 import { DEFAULT_TUNE, useWidgets } from './store.ts';
 import { sweepTool, type Sweep } from './decide-tools.ts';
+import { cardsRun } from './decide-run.ts';
 
 /** Which patient a worked-out answer belongs to: the preset, the settings and the disease clock's day (a new one asks the engine again). */
 function patientKey(presetId: string | null | undefined, params: unknown, f: { clock?: string; day?: number } | null | undefined): string {
@@ -52,7 +53,8 @@ function useLiveSlide(): { id: string; slide: SlideState } | null {
 /** Rec 31: every treatment this patient could get (the menu's own rules on the patient's settings), each a dot the engine worked out from the patient as they stand. */
 export function TreatmentsPicture(): ReactNode {
   const live = useLiveSlide();
-  return <MenuCard slide={live?.slide ?? null} id={live?.id ?? 'widget|waiting'} />;
+  const run = useMemo(() => (live ? cardsRun(live.slide.snap) : undefined), [live]);
+  return <MenuCard slide={live?.slide ?? null} id={live?.id ?? 'widget|waiting'} run={run} />;
 }
 
 /** Rec 36: one setting swept for this patient, the others as they stand; the setting is the card's back's (Flip.tsx WhatIfBack). The tick follows the patient while the sweep stands. */
@@ -61,5 +63,6 @@ export function WhatIfPicture(): ReactNode {
   const live = useLiveSlide(), fp = useLiveFp();
   const tool = useMemo(() => sweepTool(sweep, live?.slide.params ?? patient.params), [sweep, live]);
   const now = useMemo(() => (fp ? { params: patient.params, fp: fp as Fp } : null), [fp]);
-  return <CurveCard tool={tool} slide={live?.slide ?? null} live={now} id={live ? `${live.id}|${sweep}` : undefined} />;
+  const run = useMemo(() => (live ? cardsRun(live.slide.snap) : undefined), [live]);
+  return <CurveCard tool={tool} slide={live?.slide ?? null} live={now} id={live ? `${live.id}|${sweep}` : undefined} run={run} />;
 }
