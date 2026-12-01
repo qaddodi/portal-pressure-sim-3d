@@ -56,7 +56,8 @@ test('P1: the gallery\'s Pressure chart takes the pinned moment as its earlier l
 
 test('B2: Pressures over time is the slide\'s beat card, live, with no pinned moment and its HVPG header', () => {
   const src = read('src/ui/widgets/instruments.tsx');
-  assert.match(src, /case 'overtime': pane = <BeatCard fp=\{null\} \/>/);
+  // (rec 75: the beat card stands over the trace pane's twin so the card never changes height; the beat card is the visible one)
+  assert.match(src, /case 'overtime':\s*pane = \(\s*<div className="wg-twin">\s*<div><BeatCard fp=\{null\} \/><\/div>/);
   // (rec 34: Tests' long Over time view has its own card, Trend since you started; rec 39: both in Course)
   assert.match(src, /case 'trend': pane = <OverTimePane plot=\{plot\} \/>/);
   assert.match(read('src/ui/widgets/catalogue-list.ts'), /id: 'overtime', group: 'Course',[^\n]*\n\s*\{ id: 'trend', group: 'Course', name: 'Trend since you started'/);
@@ -124,7 +125,7 @@ test('T1: the Closest trial card never leaves a big empty box: with no trial nea
 
 test('the gallery\'s new live cards (1 Dec): the stiffness and platelets plane, Child–Pugh and MELD with the labs from its back', async () => {
   const cat = read('src/ui/widgets/catalogue.tsx');
-  assert.match(cat, /case 'plane': return <PlaneCard plane="csph" ring=\{f\} \/>;/);
+  assert.match(cat, /case 'plane': return <PlaneCard plane="csph" ring=\{f\} reserve \/>;/);
   assert.match(cat, /<ScoresCard facts=\{liveScoreFacts\(labs, num\(f\.asc\), diur\)\} albumin=\{num\(f\.salb\)\} \/>/);
   const { ascitesLevel, liveScoreFacts, LAB_CHOICES } = await import('../src/ui/widgets/scores-live.ts');
   const { scoresOf } = await import('../src/ui/charts/scores/model.ts');

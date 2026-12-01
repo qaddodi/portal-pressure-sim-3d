@@ -28,7 +28,8 @@ test('the free sweep reads FHVP, then the balloon and the wedge, then HVPG with 
   }
   const w = words(f);
   assert.ok(w.includes('HVPG'), w.join('|'));
-  assert.ok(w.includes('14.4'), `the HVPG number: ${w.join('|')}`);
+  // (rec 76: the HVPG is printed once, in the band's own line, never as a second loose number: tests/monitor-reading-once.test.ts)
+  assert.ok(w.includes('HVPG 14.4'), `the HVPG number: ${w.join('|')}`);
   assert.ok(w.includes('8.2') && w.includes('22.6'), `both levels' tags: ${w.join('|')}`);
   assert.ok(f.shapes.some((s) => s.k === 'path'), 'the trace is a line');
   assert.ok(f.shapes.length < 1500, `the frame stays small (${f.shapes.length} shapes)`);
