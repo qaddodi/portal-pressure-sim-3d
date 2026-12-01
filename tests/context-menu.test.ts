@@ -1,0 +1,213 @@
+// The figure's right-click menu (owner, 1 Dec; docs/approved/context-menu.md): which rows a pointed-at thing carries, in every view, for every vessel; that the rows are the card's own verbs;
+// that Copy and Save figure left Layers; that a finger's hold-and-lift asks for the menu and a hold-and-move still turns the figure; that the menu never changes pan or zoom.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { EDGES } from '../src/engine/hales/portal/topology.js';
+import { cardFor, normalizeSel } from '../src/ui/action/cards.ts';
+import { CM_WORDS, LIVER_VESSELS, flatRows, groupsFor, placeFloat, type CmInput, type CmKind } from '../src/ui/shell/context-menu/model.ts';
+import { createGestures, HOLD_MS, type GestureEnv, type GestureHost } from '../src/scene/gesture/controller.ts';
+import { cardKeys, focusCardVerb } from '../src/ui/action/card-keys.ts';
+import { openContextMenu, closeContextMenu, useContextMenu } from '../src/ui/shell/context-menu/store.ts';
+
+const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+const VIEWS = ['anatomic', 'circuit', 'lobule', 'sinusoid'];
+const ids = (g: ReturnType<typeof groupsFor>) => flatRows(g).map((r) => r.id);
+
+/** What the menu is given for a vessel, read from the card catalogue the way the menu reads it. */
+function inputFor(edgeId: string, view: string, touch = false): CmInput {
+  const sel = normalizeSel({ type: 'edge', id: edgeId }), card = sel ? cardFor(sel) : null;
+  const kind: CmKind = !card ? 'empty' : card.sel.type === 'edge' ? 'edge' : card.sel.type === 'lobule' ? 'lobule' : 'organ';
+  return { kind, view, verbs: new Set((card?.verbs ?? []).flatMap((v) => (v.id ? [v.id] : []))), edge: card?.edge, touch };
+}
+
+test('every vessel, in every view: Open card is the first row, the Figure group is the last, and the rows in between are the card\'s own verbs', () => {
+  let vessels = 0;
+  for (const e of EDGES as { id: string }[]) {
+    const card = cardFor(normalizeSel({ type: 'edge', id: e.id }));
+    if (!card) continue;
+    vessels++;
+    for (const view of VIEWS) {
+      const g = groupsFor(inputFor(e.id, view)), rows = ids(g);
+      assert.equal(rows[0], 'open', `${e.id}/${view}: Open card first`);
+      assert.deepEqual(rows.slice(-2), ['copy', 'save'], `${e.id}/${view}: Copy and Save figure last`);
+      assert.equal(g[g.length - 1]!.title, CM_WORDS.figure);
+      const has = (id: string) => card.verbs.some((v) => v.id === id);
+      assert.equal(rows.includes('narrow'), card.sel.type === 'edge' && has('narrow'), `${e.id}: Narrow only where the card has the Stenosis slider`);
+      assert.equal(rows.includes('clot'), card.sel.type === 'edge' && has('clot'), `${e.id}: Clot only where the card has the Thrombus slider`);
+      assert.equal(rows.includes('doppler'), card.sel.type === 'edge' && has('doppler'));
+      assert.equal(rows.includes('ir'), card.sel.type === 'edge' && has('ir'));
+      assert.equal(new Set(rows).size, rows.length, 'no row twice');
+    }
+  }
+  assert.ok(vessels > 40, `read ${vessels} vessels`);
+});
+
+test('the portal vein reads as the mock does: Open card, Change (Narrow, Clot, Add shunt), Look (Doppler), Figure; no Name on the figure and no Focus', () => {
+  const g = groupsFor(inputFor('PV_TRUNK', 'anatomic'));
+  assert.deepEqual(g.map((x) => x.title), [null, 'Change', 'Look', 'Figure']);
+  assert.deepEqual(g.map((x) => x.rows.map((r) => r.label)), [['Open card'], ['Narrow', 'Clot', 'Add shunt from here'], ['Doppler'], ['Copy figure', 'Save figure']]);
+  assert.equal(g[0]!.rows[0]!.hint, 'click');
+  assert.ok(g[1]!.rows[0]!.chev && g[1]!.rows[1]!.chev && !g[1]!.rows[2]!.chev, 'Narrow and Clot go to the card: a chevron; Add shunt does not');
+  const all = JSON.stringify(g);
+  assert.ok(!/Name on the figure|Focus on this vessel|Put back|None|25%|50%/.test(all), 'nothing he did not ask for, and no preset steps');
+});
+
+test('a finger sees no "click" hint; a TIPS shows Test in IR and no Narrow or Clot; a liver vessel goes down to the lobule, a gut vessel does not', () => {
+  assert.equal(groupsFor(inputFor('PV_TRUNK', 'anatomic', true))[0]!.rows[0]!.hint, undefined);
+  const tips = ids(groupsFor(inputFor('TIPS', 'anatomic')));
+  assert.ok(tips.includes('ir') && !tips.includes('narrow') && !tips.includes('clot'), tips.join());
+  for (const id of LIVER_VESSELS) assert.ok(ids(groupsFor(inputFor(id, 'anatomic'))).includes('lobule') || normalizeSel({ type: 'edge', id })?.type === 'organ' || !cardFor(normalizeSel({ type: 'edge', id })), id);
+  assert.ok(ids(groupsFor(inputFor('RHV_IVC', 'circuit'))).includes('lobule'));
+  assert.ok(!ids(groupsFor(inputFor('SV_CONF', 'anatomic'))).includes('lobule'));
+});
+
+test('an organ, a lobule part and empty space: their own rows and the same Figure group; empty space also leads to Layers', () => {
+  const liver = groupsFor({ kind: 'organ', view: 'anatomic', verbs: new Set(['lobule']) });
+  assert.deepEqual(ids(liver), ['open', 'lobule', 'copy', 'save']);
+  const heart = groupsFor({ kind: 'organ', view: 'anatomic', verbs: new Set() });
+  assert.deepEqual(ids(heart), ['open', 'copy', 'save']);
+  const part = groupsFor({ kind: 'lobule', view: 'lobule', verbs: new Set() });
+  assert.deepEqual(ids(part), ['open', 'sinusoid', 'copy', 'save']);
+  for (const view of VIEWS) {
+    const empty = groupsFor({ kind: 'empty', view, verbs: new Set(), lobuleLayers: view === 'lobule' || view === 'sinusoid' });
+    assert.deepEqual(ids(empty), ['copy', 'save', 'layers'], view);
+    assert.equal(empty[1]!.title ?? '', 'Layers'.length ? empty[1]!.title : '');
+  }
+  assert.equal(groupsFor({ kind: 'empty', view: 'lobule', verbs: new Set(), lobuleLayers: true })[1]!.rows[0]!.label, 'Zones, Lymph, Bile, Trichrome');
+});
+
+test('Copy figure and Save figure left Layers and Blood, in every lens: only the figure menu holds them', () => {
+  const layers = src('src/ui/shell/FigureMenu.tsx');
+  assert.ok(!/copyFigure|saveFigure|FIGURE_IMAGE|Copy figure|Save figure/.test(layers), 'FigureMenu.tsx (Blood, Layers, the Layers sheet) holds no image rows');
+  const menu = src('src/ui/shell/context-menu/ContextMenu.tsx');
+  assert.match(menu, /copyFigure\(\)/); assert.match(menu, /saveFigure\(\)/);
+  assert.match(src('src/ui/shell/Sheets.tsx'), /<ContextMenu \/>/, 'it is mounted with the sheets, in every view');
+});
+
+test('a floating menu stands at the pointer and is moved back inside the room, never past an edge', () => {
+  const room = { left: 8, top: 60, right: 992, bottom: 692 };
+  assert.deepEqual(placeFloat(300, 200, 236, 400, room), { x: 302, y: 202, maxH: 0 });
+  const edge = placeFloat(990, 690, 236, 400, room);
+  assert.ok(edge.x + 236 <= room.right && edge.y + 400 <= room.bottom && edge.x >= room.left && edge.y >= room.top, JSON.stringify(edge));
+  const tall = placeFloat(300, 200, 236, 900, room);
+  assert.equal(tall.maxH, 632, 'taller than the room: cut to it'); assert.equal(tall.y, 60);
+});
+
+test('the menu is a ruled list in the app\'s tokens: no icons, pills, dots or underlines, rows 36 px (44 px as a sheet), small headings, a soft lift only', () => {
+  const css = src('src/ui/shell/context-menu/context-menu.css');
+  assert.ok(!/underline|border-radius:\s*(999|50%)|::before|::after/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'no underline, pill, dot');
+  assert.match(css, /\.cm-row \{[^}]*height: 36px/); assert.match(css, /\.cm\[data-mode="sheet"\] \.cm-row \{ height: 44px/);
+  assert.match(css, /font: 600 17px\/1\.25 var\(--font-display\)/);
+  assert.ok(!/(^|[^-])#[0-9a-fA-F]{3,6}\b/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'colours are tokens');
+  assert.match(css, /animation: cm-in var\(--d-small\)/); assert.match(css, /transition: opacity var\(--d-flip\)/);
+  assert.match(src('src/ui/glass.css'), /\.menu, \.cm,/, 'it wears the one glass');
+  const tsx = src('src/ui/shell/context-menu/ContextMenu.tsx');
+  assert.ok(!/<Icon|<I /.test(tsx), 'words only');
+  assert.ok(!/setHand|setOrbit|sceneApi\.(zoom|pan|camera)|refitFigure/.test(tsx), 'the menu never touches pan or zoom');
+});
+
+// ── the gesture: a finger that holds and lifts asks for the menu; a hold that moves still turns; a click still opens the card ──
+type Fn = (e: never) => void;
+class Target {
+  l = new Map<string, Set<Fn>>();
+  addEventListener(t: string, f: Fn) { (this.l.get(t) ?? this.l.set(t, new Set()).get(t)!).add(f); }
+  removeEventListener(t: string, f: Fn) { this.l.get(t)?.delete(f); }
+  emit(t: string, e: object) { for (const f of [...(this.l.get(t) ?? [])]) f({ preventDefault() {}, isTrusted: true, ctrlKey: false, metaKey: false, shiftKey: false, button: 0, ...e } as never); }
+}
+function rig() {
+  let t = 1000, id = 0, hand = { k: 1, x: 0, y: 0 }, orbit = 0;
+  const timers = new Map<number, { at: number; fn: () => void }>(), asks = new Map<number, (n: number) => void>();
+  const taps: [number, number][] = [], ctx: [number, number, boolean | undefined][] = [];
+  const env: GestureEnv = { now: () => t, ask: (cb) => { asks.set(++id, cb); return id; }, cancel: (i) => { asks.delete(i); }, timer: (fn, ms) => { timers.set(++id, { at: t + ms, fn }); return id; }, clearTimer: (i) => { timers.delete(i); }, reduceMotion: () => false, viewport: () => ({ w: 800, h: 600 }) };
+  const host: GestureHost = {
+    hand: () => hand, setHand: (v) => { hand = { ...v }; }, holdHand: () => {}, centre: () => ({ x: 400, y: 300 }), fitRect: () => ({ x0: 100, y0: 50, x1: 700, y1: 550 }),
+    orbit: () => orbit, setOrbit: (r) => { const c = r !== orbit; orbit = r; return c; }, tap: (x, y) => { taps.push([x, y]); }, picked: () => null, setPicked: () => {},
+    context: (x, y, touch) => { ctx.push([x, y, touch]); },
+  };
+  const el = new Target(), win = new Target();
+  createGestures(el, host, env, win);
+  const advance = (ms: number) => { t += ms; const q = [...asks]; asks.clear(); for (const [, cb] of q) cb(t); for (const [i, x] of [...timers]) if (x.at <= t) { timers.delete(i); x.fn(); } };
+  const ptr = (type: string, x: number, y: number, pointerType = 'touch', button = 0) => { const e = { type, pointerId: 1, pointerType, isPrimary: true, clientX: x, clientY: y, button }; win.emit(type, e); el.emit(type, e); };
+  return { el, win, ptr, advance, taps, ctx, get hand() { return hand; }, get orbit() { return orbit; } };
+}
+
+test('a finger held still and lifted without moving asks for the menu at that point, picks nothing, and leaves pan, zoom and turn exactly as they were', () => {
+  const r = rig(), hand0 = { ...r.hand };
+  r.ptr('pointerdown', 300, 200);
+  r.advance(HOLD_MS + 20);
+  r.ptr('pointerup', 300, 200);
+  r.advance(1000);
+  assert.deepEqual(r.ctx, [[300, 200, true]]);
+  assert.deepEqual(r.taps, [], 'no pick');
+  assert.deepEqual(r.hand, hand0); assert.equal(r.orbit, 0);
+});
+
+test('a finger that held and then moved still turns the figure and asks for no menu; a quick tap still picks; a mouse click still picks', () => {
+  const r = rig();
+  r.ptr('pointerdown', 300, 200); r.advance(HOLD_MS + 20);
+  r.ptr('pointermove', 330, 200); r.advance(16); r.ptr('pointermove', 360, 200); r.ptr('pointerup', 360, 200); r.advance(1000);
+  assert.deepEqual(r.ctx, []); assert.notEqual(r.orbit, 0, 'the hold became the turn');
+  const q = rig();
+  q.ptr('pointerdown', 300, 200); q.advance(60); q.ptr('pointerup', 300, 200); q.advance(1000);
+  assert.deepEqual(q.taps, [[300, 200]]); assert.deepEqual(q.ctx, []);
+  const m = rig();
+  m.ptr('pointerdown', 300, 200, 'mouse'); m.advance(HOLD_MS + 20); m.ptr('pointerup', 300, 200, 'mouse'); m.advance(1000);
+  assert.deepEqual(m.taps, [[300, 200]], 'a slow mouse click is still a click'); assert.deepEqual(m.ctx, []);
+});
+
+test('a right click asks for the menu (the context-menu event); a touch\'s own context-menu event is ignored (the hold path owns it, so it never opens twice)', () => {
+  const r = rig();
+  r.el.emit('contextmenu', { clientX: 300, clientY: 200, pointerType: 'mouse' });
+  r.el.emit('contextmenu', { clientX: 300, clientY: 200, pointerType: 'touch' });
+  assert.deepEqual(r.ctx, [[300, 200, false]]);
+  r.ptr('pointerdown', 300, 200, 'mouse', 2); r.el.emit('contextmenu', { clientX: 300, clientY: 200, pointerType: 'mouse' }); r.ptr('pointerup', 300, 200, 'mouse', 2); r.advance(1000);
+  assert.deepEqual(r.taps, [], 'a right press never picks');
+});
+
+test('the scene opens the menu instead of the card, and a click or tap still opens the card', () => {
+  const stage = src('src/scene/Stage.tsx');
+  assert.match(stage, /context: \(x, y, touch\) => \{[\s\S]*?openContextMenu\(/);
+  assert.ok(!/right click and long press open the card/.test(stage));
+  assert.match(stage, /tap: \(x, y, touch\) => \{[\s\S]*?tapSelect\(/, 'a click still opens the card');
+});
+
+// ── the store and the card's slider focus ──
+test('the store holds where it opened and what was pointed at; opening again is a new opening; closing clears it', () => {
+  closeContextMenu();
+  assert.equal(useContextMenu.getState().at, null);
+  const n0 = useContextMenu.getState().n;
+  openContextMenu(10, 20, false, { sel: { type: 'edge', id: 'PV_TRUNK' }, open: () => {} });
+  openContextMenu(30, 40, true, { sel: null, open: () => {} });
+  const s = useContextMenu.getState();
+  assert.deepEqual(s.at, { x: 30, y: 40, touch: true }); assert.equal(s.n, n0 + 2);
+  closeContextMenu();
+  assert.equal(useContextMenu.getState().at, null);
+});
+
+test('Narrow and Clot open the card on that slider: the request waits for the card, goes to the card it names only, and is done once', () => {
+  const got: string[] = [];
+  focusCardVerb('e:PV_TRUNK', 'narrow');                       // asked before the card is up
+  cardKeys.setFocuser((card, verb) => { if (card !== 'e:PV_TRUNK') return false; got.push(verb); return true; });
+  assert.deepEqual(got, ['narrow'], 'the waiting request lands when the card is up');
+  cardKeys.setFocuser(null);
+  cardKeys.setFocuser((card, verb) => { got.push(`again ${card}${verb}`); return true; });
+  assert.deepEqual(got, ['narrow'], 'and is not asked twice');
+  cardKeys.setFocuser(null);
+  focusCardVerb('e:SV_CONF', 'clot');
+  cardKeys.setFocuser((card) => card === 'e:PV_TRUNK');          // another vessel's card is up: not it
+  assert.deepEqual(got, ['narrow']);
+  cardKeys.setFocuser(null);
+  const card = src('src/ui/action/ActionCard.tsx');
+  assert.match(card, /preventScroll: true/, 'the card takes the focus with no scroll');
+});
+
+test('the menu\'s rows are the card\'s verbs: Narrow and Clot ask for the card\'s slider, the rest run the card\'s own button', () => {
+  const tsx = src('src/ui/shell/context-menu/ContextMenu.tsx');
+  assert.match(tsx, /focusCardVerb\(c\.key, id\)/); assert.match(tsx, /v\.run\(appAct\)/);
+  assert.match(tsx, /t\.open\(\);/, 'what was pointed at is selected as a click would select it first');
+  const rows = groupsFor(inputFor('PV_TRUNK', 'anatomic')); const card = cardFor(normalizeSel({ type: 'edge', id: 'PV_TRUNK' }))!;
+  for (const id of ['narrow', 'clot']) assert.ok(card.verbs.some((v) => v.type === 'slider' && v.id === id), `${id} is a slider of the card`);
+  for (const id of ['shunt', 'doppler']) assert.ok(card.verbs.some((v) => v.type === 'button' && v.id === id), `${id} is a button of the card`);
+  assert.ok(rows.length);
+});

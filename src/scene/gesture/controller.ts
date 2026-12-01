@@ -74,7 +74,7 @@ export interface GestureHost {
   /** What is selected now (a vessel or an organ: the host's own token), and a way to put it back (a double click's first click selected one). */
   picked(): unknown;
   setPicked(sel: unknown): void;
-  /** Right click or long press: the same as a tap here. */
+  /** Right click, or a long press that lifts without moving (a finger's `touch`): the figure's menu for what is there. */
   context(x: number, y: number, touch?: boolean): void;
 }
 
@@ -89,7 +89,8 @@ export const isSystemEdge = (e: { pointerType: string; clientX: number; clientY:
   e.pointerType === 'touch' && (e.clientY > vp.h - 34 || e.clientX < 12 || e.clientX > vp.w - 12);
 
 type Drag =
-  | { type: 'rotate'; x: number; y: number; orbit0: number; pitch0?: number; moved: boolean; trail: number[]; touch: boolean }
+  // (`held`: the finger held still first, the hold that would turn the figure: lifted without moving it asks for the menu)
+  | { type: 'rotate'; x: number; y: number; orbit0: number; pitch0?: number; moved: boolean; trail: number[]; touch: boolean; held?: boolean }
   | { type: 'pan'; x: number; y: number; v0: View; moved: boolean; trail: number[]; noFling: boolean; touch: boolean }
   | { type: 'pinch'; pa: [number, number]; pb: [number, number]; d0: number; k0: number; anchor: Pt; moved: boolean; m0: Pt; tilt?: { o0: number; p0: number }; mode?: 'zoom' | 'tilt' }
   | { type: 'dzoom'; m: Pt; y0: number; k0: number; anchor: Pt; moved: boolean; prev: unknown }
@@ -372,7 +373,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
         holdT = 0;
         if (env.locked?.() || pointers.size !== 1 || !drag || drag.type !== 'pan' || drag.moved) return;
         const { x, y } = drag;
-        drag = { type: 'rotate', x, y, orbit0: host.orbit(), pitch0: free ? host.orbitPitch?.() ?? 0 : undefined, moved: false, trail: trail(x, y), touch: true };
+        drag = { type: 'rotate', x, y, orbit0: host.orbit(), pitch0: free ? host.orbitPitch?.() ?? 0 : undefined, moved: false, trail: trail(x, y), touch: true, held: true };
       }, HOLD_MS);
     }
     drag = ev.shiftKey || ev.button === 1 || touch ? startPan(ev.clientX, ev.clientY, touch) : { type: 'rotate', x: ev.clientX, y: ev.clientY, orbit0: host.orbit(), pitch0: free ? host.orbitPitch?.() ?? 0 : undefined, moved: false, trail: trail(ev.clientX, ev.clientY), touch };
@@ -451,7 +452,8 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     const tr = d.trail, tb = tr.length - 3, dt = tb >= 0 ? tr[tb]! - tr[0]! : 0;
     const flickable = d.moved && !(d.type === 'pan' && d.noFling) && tb >= 6 && dt >= 30 && env.now() - tr[tb]! < 50;
     if (d.type === 'rotate') {
-      if (!d.moved) { if (ev.type === 'pointerup') tap(ev); return; }
+      // a finger that held still and lifts without having moved asks for the menu (never a pick, and the figure stays exactly where it was)
+      if (!d.moved) { if (ev.type === 'pointerup') { if (d.held) host.context(ev.clientX, ev.clientY, true); else tap(ev); } return; }
       if (flickable) orbitMomentum((-(tr[tb + 1]! - tr[1]!) / dt) * ORBIT_PER_PX);   // pixels per ms to radians per ms, the same sign as the drag
       return;
     }
@@ -481,7 +483,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     }
     host.tap(ev.clientX, ev.clientY, ev.pointerType === 'touch');
   }
-  const onContext = (ev: PtrEv) => { ev.preventDefault?.(); if (env.locked?.()) return; host.context(ev.clientX, ev.clientY, ev.pointerType === 'touch'); };
+  const onContext = (ev: PtrEv) => { ev.preventDefault?.(); if (env.locked?.() || ev.pointerType === 'touch') return; host.context(ev.clientX, ev.clientY, ev.pointerType === 'touch'); };
   on(el, 'pointerdown', onDown);
   on(el, 'pointermove', onMove);
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) on(el, t, onUp);

@@ -37,7 +37,7 @@ import { cardKeys } from './card-keys.ts';
 import { usePanelShell } from '../surface/wire.ts';
 
 // ── the number keys: the card's first nine controls, in the order the card lists them (a slider takes the focus so the arrow keys move it), and its Remove: card-keys.ts ──
-export { triggerCardVerb, removeFromCard, cardIsOpen } from './card-keys.ts';
+export { triggerCardVerb, removeFromCard, cardIsOpen, focusCardVerb } from './card-keys.ts';
 
 function useSnap(card: Card): Snap | null {
   const [s, setS] = useState<Snap | null>(() => { const e = envNow(); return e ? snapOf(card, e) : null; });
@@ -147,6 +147,20 @@ function Face({ card, onKeys, onDetails }: { card: Card; onKeys: (list: (() => v
     cardKeys.setRemove(rv && rv.type === 'button' ? () => rv.run(appAct) : null);
     return () => { cardKeys.setRemove(null); };
   }, [snap, verbs, onKeys]);
+  // the figure's menu asks for a slider (Narrow, Clot): the card takes the focus on it, with no scroll, the way a number key does
+  const snapReady = !!snap;
+  useEffect(() => {
+    if (!snapReady) return;
+    cardKeys.setFocuser((key, id) => {
+      if (key !== card.key) return false;
+      const i = verbs.findIndex((v) => v.type === 'slider' && v.id === id);
+      const el = i >= 0 ? inputs.current.get(i) : null;
+      if (!el) return false;
+      el.focus({ preventScroll: true });
+      return true;
+    });
+    return () => { cardKeys.setFocuser(null); };
+  }, [snapReady, card.key, verbs]);
   if (!snap) return null;
   const st = snap.status;
   const rows = { read: [] as ReactNode[], about: [] as ReactNode[], ctl: [] as ReactNode[], act: [] as ReactNode[], panel: [] as ReactNode[] };

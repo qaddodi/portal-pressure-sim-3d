@@ -10,8 +10,6 @@ import { runFeature } from './features.ts';
 import { figureRowsOwner } from './room.ts';
 import { useUi } from '../ui-store.ts';
 import { setFigureSwitch } from './figure-switch.ts';
-import { FIGURE_IMAGE } from './words.ts';
-import { copyFigure, saveFigure } from './figure-image-dom.ts';
 import { fadeAttrs } from '../fade.tsx';
 
 const ICON: Record<string, string> = { Chevrons: 'chevrons', 'Key chevrons only': 'chevrons', 'Pressure values': 'tag', 'Potential collaterals': 'route', 'Organ names': 'liver', Zones: 'zones', Lymph: 'lymph', Bile: 'bile', 'Trichrome stain': 'zones' };
@@ -54,11 +52,6 @@ export function FigureRows({ kind }: { kind: 'blood' | 'layers' }) {
           )}
         </div>
       ))}
-      <div>
-        <div className="sh-title">{FIGURE_IMAGE.section}</div>
-        <button type="button" className="sh-row" onClick={() => { void copyFigure(); }}><Icon n="camera" /><span className="sh-t">{FIGURE_IMAGE.copy}</span><span className="sh-d">{FIGURE_IMAGE.copyHint}</span></button>
-        <button type="button" className="sh-row" onClick={() => { void saveFigure(); }}><Icon n="download" /><span className="sh-t">{FIGURE_IMAGE.save}</span><span className="sh-d">{FIGURE_IMAGE.saveHint}</span></button>
-      </div>
     </>
   );
 }
