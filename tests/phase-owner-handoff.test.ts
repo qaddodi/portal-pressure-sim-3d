@@ -34,10 +34,9 @@ test('#4: the HVPG words stand on a phase published at each boundary, not read o
   assert.ok(src('tests/ir/ir.css') !== '' && src('tests/tests.css').includes('.hvpg-bar .btn.primary:disabled'), 'the busy label has its own treatment');
 });
 
-test('#10: both starters are disabled by the owner before activation, and say why; the no-op cleanup is gone', () => {
-  assert.ok(src('tests/endo/EusPpg.tsx').includes("useBlocker('eus')") && src('tests/endo/EusPpg.tsx').includes('disabled={run || !!other}'));
+test('#10: the IR starter is disabled by the owner before activation, and says why; the no-op cleanup is gone (the EUS-PPG has no starter: Mohammad took its button off, 1 Dec 2026)', () => {
   assert.ok(src('tests/ir/IrPane.tsx').includes("useBlocker('ir')") && src('tests/ir/IrPane.tsx').includes('isBusy = busy() || !!other'));
-  assert.ok(src('tests/ir/IrPane.tsx').includes('<OwnerNote me="ir" />') && src('tests/endo/EusPpg.tsx').includes('<OwnerNote me="eus" />'));
+  assert.ok(src('tests/ir/IrPane.tsx').includes('<OwnerNote me="ir" />'));
   assert.ok(!src('tests/ir/IrPane.tsx').includes('what plays goes on: the figure shows it */'), 'the empty unmount effect is deleted');
   assert.ok(src('tests/ir/run.ts').includes("claim('ir'") && src('tests/endo/eus-run.ts').includes("claim('eus'"), 'both runners publish their phase');
 });
