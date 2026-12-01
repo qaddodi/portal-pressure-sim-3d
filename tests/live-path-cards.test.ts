@@ -3,7 +3,7 @@
 // (the model flag is the only way in); (4) the card keeps its size whatever the model holds (every outcome, every width, the phone's map too).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PATHS, pathLayout, patientOf, litOf, outcomeOf, readingFor, chipsOf, OUTCOMES } from '../src/ui/charts/path/model.ts';
+import { PATHS, pathLayout, patientOf, litOf, outcomeOf, readingFor, chipsOf, OUTCOMES, LIVE_PATHS } from '../src/ui/charts/path/model.ts';
 import { REGISTRY } from '../src/ui/widgets/catalogue-list.ts';
 
 const M = { model: true };
@@ -64,8 +64,9 @@ test('the card never changes size: every state of the model, every width, the ph
   }
 });
 
-test('both are gallery cards in Decide, and the others stay on slides', () => {
-  const ids = REGISTRY.filter((r) => r.group === 'Decide').map((r) => r.id);
-  assert.ok(ids.includes('ascites') && ids.includes('pvtocc'));
-  for (const no of ['bleed', 'gastric', 'secprop', 'pvtdur', 'pvtgrid', 'recomp']) assert.ok(!(ids as string[]).includes(no));
+test('both are paths of the one Baveno VIII path card in Decide (rec 80d), and the other paths stay on slides', () => {
+  const ids = REGISTRY.filter((r) => r.group === 'Decide').map((r) => r.id) as string[];
+  assert.ok(ids.includes('path') && !ids.includes('ascites') && !ids.includes('pvtocc'));
+  assert.ok((LIVE_PATHS as readonly string[]).includes('ascites') && (LIVE_PATHS as readonly string[]).includes('pvtocc'));
+  for (const no of ['bleed', 'gastric', 'secprop', 'pvtdur', 'pvtgrid', 'recomp']) assert.ok(!ids.includes(no) && !(LIVE_PATHS as readonly string[]).includes(no));
 });

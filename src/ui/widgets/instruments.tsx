@@ -1,5 +1,5 @@
 // The widget cards that are instruments (docs/approved/widget-cards.md): the Tests card's own panes (Doppler, FibroScan, Endoscopy), each read in
-// by the same loader the Tests card uses (tests/dock/lazy.ts); the slide's beat card (Pressures over time) and trial card (Closest trial, read in on first show); and two
+// by the same loader the Tests card uses (tests/dock/lazy.ts); the slide's beat card (Beat by beat) and trial card (Closest trial, read in on first show); and two
 // pictures made here from the chart families' parts: the HVPG catheter's finished tracing at the patient's own
 // free and wedged pressures, and the Baveno VIII first-visit zones with the patient's point (the Stiffness talk's "rules" slide, its own words: one source).
 // A card puts its device on the figure only while it is the card in use (docs/approved/card-controls.md 2.1: the pressed card, a phone's sheet card);

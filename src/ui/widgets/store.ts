@@ -4,7 +4,8 @@ import { create } from 'zustand';
 import { STORAGE_PREFIX } from '../../state/settings.ts';
 import type { DopTune } from '../tests/doppler/DopplerPane.tsx';
 import type { ScoreLabs } from './scores-live.ts';
-import { CARD_IDS, GROUPS, cardsOf, groupOf, type CardId, type Group } from './catalogue-list.ts';
+import { CARD_IDS, GROUPS, MERGED, cardsOf, groupOf, type CardId, type Group } from './catalogue-list.ts';
+import type { LivePath } from '../charts/path/model.ts';
 import type { PanelBox, RoomId } from '../surface/room.ts';
 
 /** The most cards the store keeps pinned: every card. How many stand in the column is the column's height (owner, 1 Dec 3:19 PM: "allow me to pin more as long as there is space on the
@@ -17,17 +18,35 @@ export interface Tunes {
   doppler?: DopTune; fibroscan?: { organ: 'liver' | 'spleen' }; endoscopy?: { view: 'scope' | 'wall' }; lumen?: { vessel: string };
   stent?: { stent: 'TIPS' | 'DIPS'; view: 'inside' | 'curves' | 'compare' };
   scores?: ScoreLabs;
+  /** the blood card's view: where the portal blood goes, or where the liver's blood comes from (rec 80b) */
+  flows?: { show: 'goes' | 'comes' };
+  /** the Baveno VIII path card's path: the patient's own ('auto'), or the one its back picked (rec 80d) */
+  path?: { of: 'auto' | LivePath };
   /** the What if card's setting to vary (widgets/decide-tools.ts SWEEPS) */
   whatif?: { sweep: 'stent' | 'cirrhosis' };
 }
 export const DEFAULT_TUNE: Required<Tunes> = {
   doppler: { mode: 'spectrum', invert: false, sweep: 3 }, fibroscan: { organ: 'liver' }, endoscopy: { view: 'scope' }, lumen: { vessel: 'PV_TRUNK' },
-  stent: { stent: 'TIPS', view: 'inside' }, scores: {}, whatif: { sweep: 'stent' },
+  stent: { stent: 'TIPS', view: 'inside' }, scores: {}, whatif: { sweep: 'stent' }, flows: { show: 'goes' }, path: { of: 'auto' },
 };
-interface Saved { pinned?: string[]; tune?: Tunes }
+export interface Saved { pinned?: unknown[]; tune?: Tunes }
 function load(): Saved { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}') as Saved; return o && typeof o === 'object' ? o : {}; } catch { return {}; } }
 function save(s: Saved) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* kept for this visit */ } }
-const known = (ids: readonly unknown[] | undefined): CardId[] => (ids ?? []).filter((x): x is CardId => typeof x === 'string' && (CARD_IDS as readonly string[]).includes(x)).slice(0, MAX_PINNED);
+/** The pinned cards kept on this device, as cards of today: a card merged into another (rec 80, catalogue-list.ts MERGED) comes back as that card, once, and its back is set to show what
+ *  the old card showed unless that back was already set; an id no card has is dropped. Pure (node judges it, tests/card-merge.test.ts). */
+export function keptPins(saved: Saved): { pinned: CardId[]; tune: Tunes } {
+  const pinned: CardId[] = [];
+  let tune: Tunes = saved.tune && typeof saved.tune === 'object' ? saved.tune : {};
+  for (const x of saved.pinned ?? []) {
+    if (typeof x !== 'string') continue;
+    const m = MERGED[x], id = m ? m.into : (CARD_IDS as readonly string[]).includes(x) ? (x as CardId) : null;
+    if (!id || pinned.includes(id)) continue;
+    pinned.push(id);
+    if (m?.tune) for (const [k, v] of Object.entries(m.tune) as [keyof Tunes, never][]) if (tune[k] == null) tune = { ...tune, [k]: v };
+  }
+  return { pinned: pinned.slice(0, MAX_PINNED), tune };
+}
+const KEPT = keptPins(load());
 
 /** Pin `id` into `pinned`: at `at` (0 top, 1 under it) when given, else at the foot. A card already pinned moves; with the column full (`fits` false: the card does not stand in what is
  *  left of the column's height) the card at `at` (or the lowest one) is swapped out. */
@@ -121,8 +140,8 @@ export const useWidgets = create<WidgetStore>((set, get) => ({
   group: GROUPS[0],
   card: CARD_IDS[0]!,
   dir: 1,
-  pinned: known(load().pinned),
-  tune: load().tune ?? {},
+  pinned: KEPT.pinned,
+  tune: KEPT.tune,
   worked: null,
   inUse: null,
   seek: null,

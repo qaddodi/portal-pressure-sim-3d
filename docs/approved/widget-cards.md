@@ -152,3 +152,10 @@ Built from the slide cards, fed the patient on screen; they use the existing reg
 ## Reading once, procedure rows (Opus first-principles recs 76 and 79, approved 1 Dec 2026, "all parallel")
 - Rec 76: a reading stands once inside a card, the one nearest the picture. The pressure monitor (tests/ir/copied/monitor.copied.js) no longer prints its header's big number when it equals the gradient's tag on the trace (HVPG 11.1 was printed at the head and in the tag); the header keeps the word. Runs everywhere the one monitor runs: the HVPG catheter slide card, the gallery's HVPG tracing, Tests' HVPG, and the EUS-PPG, PPG-by-IR and PPG-through-a-TIPS procedure cards. Test tests/monitor-reading-once.test.ts. The beat card's own repeat was already removed (beat-card-hvpg-once).
 - Rec 79: a Watch-a-procedure row is the tap size plus 6 px (`--hit`, 36 Mac, 44 touch).
+Rec 80 and 81 (1 Dec 2026, Opus first-principles card review, every rec approved; before: f20dc46d). Fewer cards that say the same thing, 8 fewer (33 to 25; the rec counted 27; with rec 89's Around the last procedure the gallery holds 26):
+- a. Stiffness bar and Spleen stiffness are FibroScan: the bar is FibroScan's foot (with platelets and the note on the liver, and now the congested or vascular context the gallery bar lacked), spleen is Organ: Spleen on its back. A kept pinned Spleen stiffness comes back as FibroScan set to Spleen.
+- b. Where the blood goes and Where the liver's blood comes from are one card, **Where the blood goes**, its back "Show: Where it goes / Where it comes from" (FlowsCard's two views).
+- c. HVPG and PPG ladder left the gallery (its stations are Pressure along the circuit's); it stays on its slides (the six-case grid). A kept pinned ladder comes back as Pressure along the circuit.
+- d. The five path cards are one **Baveno VIII path** card (docs/approved/path-card.md).
+- 81. Pressures over time is now **Beat by beat**, beside Trend since you started in Course.
+Groups now: Pressure 5, Look inside 8, Decide 8 (with Around the last procedure), Course 5. Slides are unchanged.

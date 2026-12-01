@@ -16,19 +16,16 @@ export type Twin = { readonly shares: readonly string[]; readonly differs?: stri
 /** A gallery card is a slide deck's instrument card fed the live patient (owner, 1 Dec 2:34 PM: "the cards in the widget/cards section are the same ones in slide decks"). */
 export const REGISTRY = [
   { id: 'profile', group: 'Pressure', name: 'Pressure along the circuit', kind: 'profile', pane: 'profile', twin: { shares: ['charts/profile/ProfileCard.tsx'] } },
-  { id: 'ladder', group: 'Pressure', name: 'HVPG and PPG ladder', kind: 'ladder', pane: null,
-    twin: { shares: ['charts/ladder/LaddersCard.tsx'], differs: "One patient: the names over one strip here; a slide draws the six-case grid (LaddersCard)" },
+  // (one card, two views of FlowsCard: where the portal blood goes, or where the liver's blood comes from, chosen on its back; rec 80b, 1 Dec 2026)
+  { id: 'flows', group: 'Pressure', name: 'Where the blood goes', kind: 'flows', pane: null,
+    twin: { shares: ['charts/flows/FlowsCard.tsx'], differs: "Both views on one card, chosen on its back; a slide shows the one view it names (tool.of)" },
   },
-  { id: 'flows', group: 'Pressure', name: 'Where the blood goes', kind: 'flows', pane: null, twin: { shares: ['charts/flows/FlowsCard.tsx'] } },
-  { id: 'inflow', group: 'Pressure', name: "Where the liver's blood comes from", kind: 'flows', pane: null, twin: { shares: ['charts/flows/FlowsCard.tsx'] } },
   { id: 'lobule', group: 'Pressure', name: 'Across the lobule', kind: 'lobule', pane: null, twin: { shares: ['charts/lobule/LobuleCard.tsx'] } },
   { id: 'hvpg', group: 'Pressure', name: 'HVPG tracing', kind: 'hvpg', pane: 'hvpg',
     twin: { shares: [], differs: "Three pictures of one tracing: this card (HvpgPicture), a slide (HvpgTool) and Tests (IrPane); only the catheter run is shared" },
   },
   // (the plane with this patient as the point and a trail from the pinned moment: owner's rec 35, 1 Dec 2026)
   { id: 'flowplane', group: 'Pressure', name: 'Pressure and flow plane', kind: 'plane', pane: null, twin: { shares: ['charts/plane/PlaneCard.tsx'] } },
-  { id: 'stiffness', group: 'Look inside', name: 'Stiffness bar', kind: 'stiffness', pane: null, twin: { shares: ['charts/stiff/StiffCard.tsx'] } },
-  { id: 'spleen', group: 'Look inside', name: 'Spleen stiffness', kind: 'stiffness', pane: null, twin: { shares: ['charts/stiff/StiffCard.tsx'] } },
   { id: 'abdomen', group: 'Look inside', name: 'Abdomen and ascites', kind: 'abdomen', pane: 'abdomen',
     twin: { shares: ['tests/abdomen/AbdomenPane.tsx'], differs: "The back here holds albumin and diuretics as two rows; on a slide they stand on the face" },
   },
@@ -41,20 +38,19 @@ export const REGISTRY = [
     twin: { shares: [], differs: "The gallery draws Tests' TIPS view (StentPicture); a slide's stent kind is StentCard, a different card under the same name" },
   },
   { id: 'doppler', group: 'Look inside', name: 'Doppler ultrasound', kind: 'doppler', pane: 'doppler', twin: { shares: ['tests/doppler/DopplerPane.tsx'] } },
+  // (the stiffness bar is FibroScan's foot, and spleen stiffness is FibroScan with Organ set to Spleen on its back: the two cards that said the same are this one, rec 80a, 1 Dec 2026)
   { id: 'fibroscan', group: 'Look inside', name: 'FibroScan', kind: 'fibroscan', pane: 'fibroscan', twin: { shares: ['tests/fibro/FibroPane.tsx'] } },
   { id: 'endoscopy', group: 'Look inside', name: 'Endoscopy', kind: 'scope', pane: 'endoscopy', twin: { shares: ['tests/endo/EndoPane.tsx'] } },
   // (Decide by use, owner's pick 52, 1 Dec 2026: the three cards that answer "what next" for the patient on screen first, then the scores and paths, then the trial and the procedures)
   // (the slide decks' treatment menu and curve card on the live patient: Fable cards review recs 31 and 36, owner 1 Dec 2026; widgets/decide.tsx)
   { id: 'treat', group: 'Decide', name: 'What each treatment would do', kind: 'menu', pane: null, twin: { shares: ['charts/menu/MenuCard.tsx'] } },
   { id: 'whatif', group: 'Decide', name: 'What if, one setting swept', kind: 'curve', pane: null, twin: { shares: ['charts/curve/CurveCard.tsx'] } },
-  { id: 'path', group: 'Decide', name: 'First visit path', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
+  // (the one Baveno VIII path card, rec 80d, 1 Dec 2026: its face is the path the patient on screen is on, its back picks any of the five; charts/path/model.ts livePathOf)
+  { id: 'path', group: 'Decide', name: 'Baveno VIII path', kind: 'path', pane: null,
+    twin: { shares: ['charts/path/PathCard.tsx'], differs: "Five paths on one card, the patient's own on its face; a slide shows the one path it names (tool.of)" },
+  },
   { id: 'zones', group: 'Decide', name: 'Baveno VIII at a first visit', kind: 'criteria', pane: null, twin: { shares: ['charts/criteria/CriteriaCard.tsx'] } },
   { id: 'scores', group: 'Decide', name: 'Child–Pugh and MELD', kind: 'scores', pane: null, twin: { shares: ['charts/scores/ScoresCard.tsx'] } },
-  // (the model's own ascites and portal vein clot light their Baveno VIII paths; owner 1 Dec 2026, Fable rec 37. The other paths stay on slides: they need a history the model lacks.)
-  { id: 'ascites', group: 'Decide', name: 'Ascites path', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
-  { id: 'pvtocc', group: 'Decide', name: 'Portal vein clot path', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
-  { id: 'stopcarv', group: 'Decide', name: 'Can carvedilol be stopped?', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
-  { id: 'holdcarv', group: 'Decide', name: 'Hold or restart carvedilol', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
   { id: 'trials', group: 'Decide', name: 'Closest trial', kind: 'trial', pane: 'trials', twin: { shares: ['charts/trial/TrialCard.tsx'] } },
   // (the Tests card's IR Watch row and its PPG by IR as a card, owner's pick B1, docs/approved/card-controls.md; a slide's procedure is the deck's step rail, not a data card)
   { id: 'watch', group: 'Decide', name: 'Watch a procedure', kind: 'watch', pane: null, twin: { shares: [], differs: "No slide twin: a slide's procedure is the deck's step rail, not a data card" } },
@@ -64,7 +60,8 @@ export const REGISTRY = [
   },
   // (Course holds the cards of time, Fable rec 39, 1 Dec: the beat card moves here; rec 34: the long view of the record since the page began, with every change marked, is Tests' own
   // Over time pane, the only home of that view outside Tests)
-  { id: 'overtime', group: 'Course', name: 'Pressures over time', kind: 'trace', pane: null, twin: { shares: ['tests/slide/BeatCard.tsx'] } },
+  // (named "Beat by beat" beside "Trend since you started", so one says seconds and the other the visit: rec 81, 1 Dec 2026; renamed from its first name)
+  { id: 'overtime', group: 'Course', name: 'Beat by beat', kind: 'trace', pane: null, twin: { shares: ['tests/slide/BeatCard.tsx'] } },
   { id: 'trend', group: 'Course', name: 'Trend since you started', kind: 'trace', pane: 'scope',
     twin: { shares: [], differs: "No slide twin: Tests' own Over time pane (OverTimePane), not a slide's trace card" },
   },
@@ -102,5 +99,14 @@ export const cardsOf = (g: Group): CardId[] => CARDS.filter((c) => c.group === g
 export const SLIDE_KIND = Object.fromEntries(CARDS.map((c) => [c.id, c.kind])) as Record<CardId, string>;
 
 /** The cards with a back (docs/approved/card-edit.md): a choice of their own to keep, so a flip button in the head turns them over to it. */
-export const HAS_BACK: readonly CardId[] = ['doppler', 'fibroscan', 'endoscopy', 'abdomen', 'lumen', 'stent', 'scores', 'whatif'];
+export const HAS_BACK: readonly CardId[] = ['flows', 'doppler', 'fibroscan', 'endoscopy', 'abdomen', 'lumen', 'stent', 'path', 'scores', 'whatif'];
+
+/** The cards that were merged into another (rec 80, 1 Dec 2026: 33 cards to 27), and the card that now shows what each showed, with the back's setting that shows it. A card kept
+ *  pinned on this device under an old id comes back as its card (store.ts), never silently dropped. */
+export const MERGED: Readonly<Record<string, { into: CardId; tune?: { flows?: { show: 'comes' }; fibroscan?: { organ: 'spleen' }} }>> = {
+  stiffness: { into: 'fibroscan' }, spleen: { into: 'fibroscan', tune: { fibroscan: { organ: 'spleen' } } },
+  inflow: { into: 'flows', tune: { flows: { show: 'comes' } } },
+  ladder: { into: 'profile' },
+  ascites: { into: 'path' }, pvtocc: { into: 'path' }, stopcarv: { into: 'path' }, holdcarv: { into: 'path' },
+};
 export const hasBack = (id: CardId): boolean => HAS_BACK.includes(id);

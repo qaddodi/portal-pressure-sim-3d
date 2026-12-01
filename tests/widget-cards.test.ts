@@ -25,14 +25,14 @@ const safe = { top: 0, right: 0, bottom: 0, left: 0 };
 
 test('as many pinned as the column\'s height holds (owner, 1 Dec 3:19 PM); a card that does not fit swaps (the lowest unless a place is given); a pinned card moves rather than doubling', () => {
   let p = pinInto([], 'profile');
-  p = pinInto(p, 'ladder');
+  p = pinInto(p, 'lobule');
   p = pinInto(p, 'flows');
-  assert.deepEqual(p, ['profile', 'ladder', 'flows'], 'room for a third: it stands under them (no fixed limit of two)');
-  assert.deepEqual(pinInto(p, 'zones', undefined, false), ['profile', 'ladder', 'zones'], 'no room: Pin swaps the lowest');
-  assert.deepEqual(pinInto(p, 'zones', 0, false), ['zones', 'ladder', 'flows'], 'no room: a drop onto the top card swaps that one');
-  assert.deepEqual(pinInto(p, 'flows', 0, false), ['flows', 'profile', 'ladder'], 'a pinned card dropped higher moves up, room or not');
-  assert.deepEqual(pinInto(['profile'], 'ladder', 0), ['ladder', 'profile'], 'a drop above a card lands above it');
-  assert.deepEqual(pinInto([], 'ladder', undefined, false), ['ladder'], 'an empty column always takes one');
+  assert.deepEqual(p, ['profile', 'lobule', 'flows'], 'room for a third: it stands under them (no fixed limit of two)');
+  assert.deepEqual(pinInto(p, 'zones', undefined, false), ['profile', 'lobule', 'zones'], 'no room: Pin swaps the lowest');
+  assert.deepEqual(pinInto(p, 'zones', 0, false), ['zones', 'lobule', 'flows'], 'no room: a drop onto the top card swaps that one');
+  assert.deepEqual(pinInto(p, 'flows', 0, false), ['flows', 'profile', 'lobule'], 'a pinned card dropped higher moves up, room or not');
+  assert.deepEqual(pinInto(['profile'], 'lobule', 0), ['lobule', 'profile'], 'a drop above a card lands above it');
+  assert.deepEqual(pinInto([], 'lobule', undefined, false), ['lobule'], 'an empty column always takes one');
   assert.equal(MAX_PINNED, CARD_IDS.length, 'the store keeps every card it is given; the column\'s height is the limit');
   for (const a of CARD_IDS) for (const b of CARD_IDS) for (const c of CARD_IDS) for (const at of [undefined, 0, 1, 5]) for (const fits of [true, false]) {
     const out = pinInto(pinInto(pinInto([], a), b), c, at, fits);
@@ -215,10 +215,8 @@ function chartsHidden(html: string): string[] {
   return out;
 }
 
-test('a widget card is sized by what it draws: the profile\'s box is the chart\'s height, the picture the card\'s full width, the ladder\'s strips shown', () => {
-  assert.ok(HIDDEN.has('pz-pstrip'), 'the premise: the lifted sheets hide the ladder\'s strips outside a grid');
-  assert.ok(SHOWN.has('pz-pstrip'), 'the ladder card shows its strips');
-  assert.match(readFileSync(`${ROOT}src/ui/widgets/catalogue.tsx`, 'utf8'), /case 'ladder': return <><LadderNames \/><LadderStrip /, 'the stations named over the patient\'s line');
+test('a widget card is sized by what it draws: the profile\'s box is the chart\'s height, the picture the card\'s full width (the ladder card left the gallery, rec 80c: its stations are Pressure along the circuit\'s)', () => {
+  assert.doesNotMatch(readFileSync(`${ROOT}src/ui/widgets/catalogue.tsx`, 'utf8'), /LadderStrip|case 'ladder'/);
   assert.match(WCSS, /\.wg-card \.wg-pic \.pz-tool > \.pz-prof \{ height: auto; min-height: 0; max-height: none; \}/, 'one source for the profile\'s height, the chart\'s');
   assert.match(WCSS, /\.wg-card \.wg-pic\.pz > \.pz-data \{[^}]*width: 100% !important; min-width: 0 !important; max-width: none !important;/, 'no lifted rule narrows the picture');
   // the numbers behind the owner's screenshot: in a wide slide card's boxes the profile's box (2D `min(max(62cqi, 28 pzh), 40 pzh) - 1.6em`) stood taller than the chart it holds on every Mac
@@ -313,7 +311,7 @@ test('the Mac gallery and column and the phone\'s foot card render every card fo
       const mac = pinsHere(useUi.getState().device);
       const thumb = s.w <= 1100 && s.h > s.w;
       for (const g of list.GROUPS as string[]) for (const card of list.cardsOf(g) as string[]) {
-        useWidgets.setState({ open: true, group: g, card, pinned: mac ? [card, card === 'profile' ? 'ladder' : 'profile'] : [] });
+        useWidgets.setState({ open: true, group: g, card, pinned: mac ? [card, card === 'profile' ? 'lobule' : 'profile'] : [] });
         try {
           const html = renderToString(createElement(WidgetsUi, { thumb, away: false }));
           const shown = [...html.matchAll(/data-card="([^"]+)"/g)].map((m) => m[1]);

@@ -241,9 +241,9 @@
             "Press **Pin** on a card, or drag it across the figure into the left column. Two can stay pinned. Pinning never moves the figure.",
             "On iPhone and an upright iPad, **Cards** shows one card at the foot. Swipe sideways to go card to card; the tabs and the count stay put."
           ],
-          "seeText": "Every card is live for the patient on screen: the HVPG and PPG ladder, the pressure along the circuit, the Doppler, the algorithm path, the bedside monitor and more.",
-          "teach": "Seeing the ladder move while you narrow a vein is the cause and the effect on one screen.",
-          "next": "Pin **HVPG and PPG ladder** and **First visit path**, then load four patients in turn from **Patients**."
+          "seeText": "Every card is live for the patient on screen: the pressure along the circuit, where the blood goes, the Doppler, the Baveno VIII path, the bedside monitor and more.",
+          "teach": "Seeing the pressures move while you narrow a vein is the cause and the effect on one screen.",
+          "next": "Pin **Pressure along the circuit** and **Baveno VIII path**, then load four patients in turn from **Patients**. The path card turns to the path each patient is on."
         }
       ]
     },
