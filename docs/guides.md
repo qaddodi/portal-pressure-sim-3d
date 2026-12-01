@@ -7,7 +7,8 @@ Two PDFs for the beta testers of the 3D app, served under stable names that test
 
 > **Since 28 Nov 2026 the 2D app is retired as the source, and so is `scripts/copy-guides.py`** (`docs/retired-copy-scripts.md`). The two PDFs in `public/guides/` are this repo's own
 > and are changed directly; the words they must carry are in `tests/fixtures/guides-edits.json` (moved from `scripts/`), which `tests/guides.test.ts` reads. The sections below that
-> name `copy-guides.py`, the 2D checkout or "match 2D 1:1" are history. `scripts/capture-guide-shots.mjs` still takes the pictures (it is a headless run: the owner's OK first).
+> name `copy-guides.py`, the 2D checkout or "match 2D 1:1" are history. Since 1 Dec both guides name the Tests tabs alike, with the app's own labels (`src/ui/tests/panes.ts` SHORT: Pressure, IR, Doppler, Endoscopy, Ascites,
+> FibroScan, Readouts and Trials); the iPhone guide said Scope and Fibro before. `scripts/capture-guide-shots.mjs` still takes the pictures (it is a headless run: the owner's OK first).
 
 ## Lifted from 2D, not redrawn (history, before 28 Nov)
 
