@@ -108,7 +108,7 @@ export const TWO_LESIONS: CopiedDeck = {
    "line": "The PPG rises sharply, then falls partway as collaterals open, ending at {ppg}, up from {ppg@base}. The HVPG falls to {hvpg}: less portal blood reaches the sinusoids.",
    "notes": "The clot adds a second site of resistance before the liver, and the WHVP does not reflect it. The chart starts at the patient before the clot. At the occlusion the PPG jumps, then falls back over weeks as collaterals open and the splanchnic bed vasoconstricts, and it settles well above where it began. The portal vein pressure on the figure is the PPG plus the IVC pressure. The portal pressure behind the clot climbs and the PPG with it, while the WHVP falls because less portal blood reaches the sinusoids. In cirrhosis the thrombus is often partial and found on surveillance imaging; Baveno VIII 9.16 screens for it at the same visit as HCC surveillance. Only a direct portal pressure shows the clot. Patients show the same: in 356 patients with cirrhosis and recent variceal bleeding, the HVPG was lower with advanced (occlusive) PVT than with mild or no PVT, while grade III varices were more common (Rao, J Dig Dis 2023). A partial clot, as in most patients, leaves the HVPG nearly unchanged. A clot never raises the HVPG, and the HVPG underestimates the portal pressure whenever one is present (EASL 2025).",
    "ask": [
-    "Cirrhosis, a new occlusive portal vein clot, and a lower HVPG. What does the PPG do?",
+    "Cirrhosis, a new occlusive portal vein thrombus, and a lower HVPG. What does the PPG do?",
     "It rises. The HVPG does not reflect a lesion upstream of the sinusoids."
    ]
   },
@@ -131,7 +131,7 @@ export const TWO_LESIONS: CopiedDeck = {
    "line": "Behind the clot the portal pressure is {pv}. The HVPG has fallen from {hvpg@base} to {hvpg}, yet the varices reach {varix} and the platelets fall to {plt}.",
    "notes": "A lower HVPG does not mean a lower risk. The varices follow the pressure upstream of the clot, and the spleen and platelets follow the portal pressure, not the wedge. Baveno VIII 9.11 asks for upper GI endoscopy at diagnosis of PVT in cirrhosis, and the HVPG is no reason to skip it.",
    "ask": [
-    "A new occlusive portal vein clot lowers the HVPG. May the screening endoscopy wait?",
+    "A new occlusive portal vein thrombus lowers the HVPG. May the screening endoscopy wait?",
     "No. The varices follow the pressure upstream of the clot (Baveno VIII 9.11)."
    ]
   },

@@ -11,7 +11,10 @@ Code: `src/ui/deck/notes-model.ts` (one notes model: blocks, Do lines, sections,
 - 1 Dec 8:53 AM ET, on the decision card "Go ahead with the print notes recommendations?": "All recommended (1A 2A 3A 4A)". The option read: "Build the run sheet, Do lines,
   2 or 3 asked questions per talk (picks sent for approval), one notes source, and fix slide 9's question."
   - 1A: run sheet plus full notes, with a two-part control choosing which prints.
-  - 2A: I propose two or three questions per talk and he approves the list in one go (sent 1 Dec: `built/asked-picks.md`, 126 picks; not yet approved).
+  - 2A: I propose two or three questions per talk and he approves the list in one go (sent 1 Dec: `built/asked-picks.md`, 126 picks, three a talk).
+- 1 Dec 9:13 AM ET: "approve all questions as long as they pass humanizer". All 126 approved; the human-writer pass reworded 11 of them (two-lesions has two), wording only,
+  same question and answer: choose-treatment/a2-fluid, circuit/relation, tipping/antibiotic, gradients/psvd-q, ncph/wedge, outflow/pulse, two-lesions/clot and /varices
+  ("thrombus", not "clot"), hyperdynamic/over, cause-treated/year2-lobule, budd-chiari/stent.
   - 3A: the Background trim is later (not built).
   - 4A: HVPG slide 9 asks about "Another patient …", on purpose (the case is a chronic portal vein thrombus; the answer stays as it was).
 

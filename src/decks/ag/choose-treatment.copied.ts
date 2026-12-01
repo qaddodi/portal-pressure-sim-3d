@@ -201,7 +201,7 @@ export const CHOOSE_TREATMENT: CopiedDeck = {
    "line": "With sinusoidal pressure lower, hepatic lymph formation falls below lymphatic drainage capacity. Almost no lymph leaks into the peritoneal cavity, so ascites stops accumulating.",
    "notes": "The same man as the slide before, four weeks after the TIPS. The fluid card divides hepatic lymph formation into lymphatic drainage and the net leak into the peritoneal cavity. After TIPS, lymph formation falls within lymphatic drainage capacity, so ascites no longer accumulates and repeat LVP is no longer needed. These are the model's own terms.",
    "ask": [
-    "Why does a TIPS stop the ascites from coming back?",
+    "Why does ascites stop reaccumulating after a TIPS?",
     "It lowers sinusoidal pressure, so hepatic lymph formation falls below lymphatic drainage capacity."
    ]
   },

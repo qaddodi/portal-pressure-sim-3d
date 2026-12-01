@@ -259,7 +259,7 @@ export const GRADIENTS: CopiedDeck = {
    "line": "The same balloon catheter measures his FHVP and WHVP. The difference is small despite variceal bleeding.",
    "notes": "Press Next to take the measurements, as on the HVPG slide. The tracing looks normal: the FHVP and WHVP are a few mmHg apart. Porto-sinusoidal vascular disorder (PSVD) is portal hypertension without cirrhosis; drugs such as didanosine and azathioprine, HIV, immunodeficiency and thrombophilia are linked to it. The next slide shows where his resistance lies.",
    "ask": [
-    "A man who bled from varices has a normal HVPG and near normal liver tests. What do you suspect?",
+    "A man who bled from varices has a normal HVPG and near-normal liver tests. What do you suspect?",
     "Presinusoidal resistance, as in porto-sinusoidal vascular disorder: the WHVP does not capture it."
    ]
   },

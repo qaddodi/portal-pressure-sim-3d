@@ -314,7 +314,7 @@ export const BUDD_CHIARI: CopiedDeck = {
    "line": "A short stenosis amenable to angioplasty is sought. A right hepatic vein stent lowers portal pressure to {pv} and ascites to {asc}.",
    "notes": "Source: Baveno VIII 8.33, 8.31. Venous stenoses amenable to percutaneous recanalization are actively sought and treated. A short stenosis of a hepatic vein or the IVC is treated by angioplasty, usually with stenting, and anticoagulation is continued. In the model one patent hepatic vein can drain the whole liver, as here, and faster than in most patients.",
    "ask": [
-    "What is sought after the diagnosis, before TIPS?",
+    "After the diagnosis, what do you look for before a TIPS?",
     "Short venous stenoses amenable to percutaneous recanalization, with or without stenting (Baveno VIII 8.33)."
    ]
   },

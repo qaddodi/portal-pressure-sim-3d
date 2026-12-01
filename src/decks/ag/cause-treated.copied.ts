@@ -198,7 +198,7 @@ export const CAUSE_TREATED: CopiedDeck = {
    "line": "Inside the lobule the fibrous septa have thinned since before cure, and the HVPG has fallen to {hvpg}. Cirrhosis was present before the cure, so HCC surveillance continues.",
    "notes": "After cure of hepatitis C, inflammation resolves first and fibrosis regresses slowly and incompletely: the septa thin, but a liver that was cirrhotic before treatment is not read as normal. The HVPG falls more slowly and less completely than the LSM, and in some patients with CSPH before treatment it stays ≥10 mmHg. HCC surveillance every 6 months continues because cirrhosis was present before the cure.",
    "ask": [
-    "Fibrosis has thinned two years after cure. Is the surveillance for HCC still needed?",
+    "Fibrosis has thinned two years after cure. Is HCC surveillance still needed?",
     "Yes, every 6 months: cirrhosis was present before the cure, and the HCC risk remains."
    ],
    "compare": [

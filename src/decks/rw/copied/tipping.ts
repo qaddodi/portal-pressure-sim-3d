@@ -384,7 +384,7 @@ export const TIPPING: CopiedDeck = {
    "line": "Five months later, {asc} of ascites has formed, with a protein of {tp}. The next slide gives the Baveno VIII advice, and the question his protein raises.",
    "notes": "Baveno VIII 4.12: after the first decompensating event, long-term primary antibiotic prophylaxis is not recommended to prevent further decompensation (LoE 2, strong recommendation, new). The statement is about a long-term antibiotic given to prevent further decompensation. It does not stop the usual treatment of an infection when one occurs. In the model fibrosis progresses and the serum albumin falls over five months, and the first ascites forms, with a low ascitic protein: that is a separate question from 4.12, taken up on the next slide. The question his ascitic protein raises, primary SBP prophylaxis, is covered by AASLD 2021 and is taken up on the next slide.",
    "ask": [
-    "A man has had his first ascites. Should he start a long-term antibiotic to prevent further decompensation?",
+    "A man has had his first episode of ascites. Should he start a long-term antibiotic to prevent further decompensation?",
     "No. Long-term primary antibiotic prophylaxis is not recommended after the first decompensating event (Baveno VIII 4.12, strong)."
    ]
   },
