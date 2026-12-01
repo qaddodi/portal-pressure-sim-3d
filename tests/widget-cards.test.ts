@@ -7,7 +7,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import React, { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { createServer, type Plugin } from 'vite';
-import { CARD_IDS, GROUPS, cardsOf, groupOf } from '../src/ui/widgets/catalogue-list.ts';
+import { CARD_IDS, GROUPS, SLIDE_KIND, cardsOf, groupOf } from '../src/ui/widgets/catalogue-list.ts';
 import { MAX_PINNED, pinInto, placeInGroup, stepCard } from '../src/ui/widgets/store.ts';
 import { columnRect, footPlace, galleryRect, pinsHere, FOOT_MAX_W } from '../src/ui/widgets/place.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
@@ -70,6 +70,26 @@ test('nothing in the widgets takes room from the figure (it never pans or zooms 
     assert.ok(!/publishPanel|takesRoom|setRoom|usePanelShell|camera/.test(src.replace(/^\s*(\/\/|\*|\/\*).*$/gm, '')), `${f} must not publish a box to the figure's room`);
   }
   assert.ok(existsSync(`${ROOT}docs/approved/widget-cards.md`), 'the approved sheet is in docs/approved');
+});
+
+test('the shell\'s layer takes no presses, so each widget layer opts back in: the gallery, the phone\'s foot card and the pinned cards take presses', () => {
+  const shell = readFileSync(`${ROOT}src/ui/shell/chrome-3d.css`, 'utf8');
+  assert.match(shell, /\.sh-root > \.app \{[^}]*pointer-events: none/, 'the premise: .app passes presses to the figure');
+  const css = readFileSync(`${ROOT}src/ui/widgets/widgets.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const auto = [...css.matchAll(/([^{}]+)\{[^}]*pointer-events: auto/g)].map((m) => m[1]!.split(',').map((x) => x.trim())).flat();
+  for (const sel of ['.wg-gallery', '.wg-foot', '.wg-col > *']) assert.ok(auto.includes(sel), `${sel} takes presses (${auto.join(' | ')})`);
+  // the phone's card stands over the dock as a sheet does: the view pill steps aside for it (the same class every phone sheet sets)
+  assert.match(readFileSync(`${ROOT}src/ui/shell/Shell.tsx`, 'utf8'), /const sheetUp = useShell\([^\n]*\) \|\| cardsUp;/);
+});
+
+test('every card\'s picture stands in a stacked data card\'s boxes with the kind a slide gives it, so the slide rules size it', () => {
+  const ui = readFileSync(`${ROOT}src/ui/widgets/WidgetsUi.tsx`, 'utf8');
+  assert.match(ui, /<div className="wg-pic pz stack"><div className="pz-data has-tool"><div className="pz-tool" data-kind=\{SLIDE_KIND\[id\]\}>/);
+  const tool = readFileSync(`${ROOT}src/ui/talk/ToolCardBody.tsx`, 'utf8');
+  for (const id of CARD_IDS) {
+    const k = SLIDE_KIND[id];
+    assert.ok(new RegExp(`case '${k}'|'${k}'`).test(tool) || ['ladder', 'readouts', 'trace', 'walls'].includes(k), `${id}: '${k}' is a kind a slide's data card draws`);
+  }
 });
 
 // (the live patient comes from the model; in node the model's fingerprint is the engine's own, run once for decompensated cirrhosis)

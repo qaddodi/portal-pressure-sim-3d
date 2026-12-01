@@ -33,3 +33,11 @@ export const cardOf = (id: CardId) => CARDS.find((c) => c.id === id)!;
 export const groupOf = (id: CardId): Group => cardOf(id).group;
 export const nameOf = (id: CardId): string => cardOf(id).name;
 export const cardsOf = (g: Group): CardId[] => CARDS.filter((c) => c.group === g).map((c) => c.id);
+
+/** The kind a slide's data card gives the same picture (ui/talk/ToolCard.tsx `.pz-tool[data-kind]`): the lifted card rules size and fit each picture by it, so a widget card's picture
+ *  stands in the box a slide's data card gives it, never bare (owner, 1 Dec: the cards were "not at the right height or placement or proportions"). */
+export const SLIDE_KIND: Record<CardId, string> = {
+  profile: 'profile', ladder: 'ladder', flows: 'flows', lobule: 'lobule', overtime: 'trace', hvpg: 'hvpg', readouts: 'readouts',
+  stiffness: 'stiffness', abdomen: 'abdomen', lumen: 'lumen', walls: 'walls', doppler: 'doppler', fibroscan: 'fibroscan', endoscopy: 'scope',
+  path: 'path', zones: 'criteria', trials: 'trial', vitals: 'vitals', fluid: 'fluid',
+};

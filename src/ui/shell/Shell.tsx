@@ -37,6 +37,7 @@ import { probeShift } from '../tests/place.ts';
 import { useProbes } from '../../scene/devices/probes/state.ts';
 import { TestsLayer } from '../tests/TestsLayer.tsx';
 import { WidgetsLayer } from '../widgets/WidgetsLayer.tsx';
+import { useWidgets } from '../widgets/store.ts';
 import { useTestsAppClasses } from '../tests/dock/app-classes.ts';
 import { CompareBanner } from '../compare/CompareUi.tsx';
 import { startCompare } from '../compare/bind.ts';
@@ -178,7 +179,9 @@ export function Shell() {
   const cardOver = useActionRoom((s) => s.over);   // (an action card is up over the dock's view pill slot: the pill fades out under it)
   // (a view with one lens to show locks its lens button: the lens table's rule, lenses/in-view.ts)
   const lensFixed = lensPickable(useShell((s) => s.view), LENS_IDS) ? '' : ' lens-fixed';
-  const sheetUp = useShell((s) => thumb && ((!!s.sheet && SHEETS_OVER_PILL.has(s.sheet)) || anyShellPanel(s)));
+  // (the phone's widget card stands over the dock as every sheet does: the view pill steps aside for it too, or the card stood on top of the pill)
+  const cardsUp = useWidgets((s) => thumb && s.open);
+  const sheetUp = useShell((s) => thumb && ((!!s.sheet && SHEETS_OVER_PILL.has(s.sheet)) || anyShellPanel(s))) || cardsUp;
   const chartUp = useShell((s) => s.sheet === 'timeline');   // (the timeline chart is up: the zoom pill fades out, the chart has its own zoom)
   const testsCls = useTestsAppClasses();   // (dock-open, instrument-focus, tests-grad, dock-side: what the Tests card tells .app)
   const caseOn = useCase((s) => caseBarUp(s.phase)) && mode === 'free';   // (a case plays: its bar stands in the play bar's place, case.css)
