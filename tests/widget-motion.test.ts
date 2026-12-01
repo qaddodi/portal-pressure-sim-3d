@@ -43,7 +43,7 @@ test('the gallery never cuts: a group change fades the list out and in, a card h
   holdHeight('profile|1440x900', 320); holdHeight('profile|1440x900', 300);
   assert.equal(heldHeight('profile|1440x900'), 320, 'a held height only rises');
   assert.match(UI, /const h0 = heldHeight\(key\);\n\s*lock\.current = h0 \? \{ key, h: h0 \} : null; setLockH\(h0\);/, 'a card that comes back stands at its height from the first frame');
-  assert.match(UI, /groupTabs\(aim \?\? group, pickGroupFaded\)/);
+  assert.match(UI, /<GroupTabs value=\{aim \?\? group\} onPick=\{pickGroupFaded\} \/>/);
   assert.match(UI, /<p className="wg-full" data-on=\{free < CARD_MIN_H \+ 12 \|\| undefined\}>/);
   assert.match(CSS, /\.wg-full \{[^}]*opacity: 0; transition: opacity var\(--d-small\)/);
   assert.match(CSS, /\.wg-act\.hid, \.wg-edit\.hid \{ opacity: 0; pointer-events: none; \}/);
