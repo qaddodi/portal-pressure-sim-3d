@@ -4,7 +4,7 @@ import { Component, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { latest, patient } from '../../engine/index.ts';
 import { noteFault } from '../../boot/crash-net.ts';
 import { useTalkOn } from '../../state/deck.ts';
-import { RestCtx, RestGate, restOf, useEngineAwake } from '../cards/rest.ts';
+import { RestCtx, RestGate, restOf, useEngineAwake } from '../cards/CardBoundary.tsx';
 import { ProfileCard } from '../charts/profile/ProfileCard.tsx';
 import { LadderNames, LadderStrip } from '../charts/ladder/LaddersCard.tsx';
 import { FlowsCard } from '../charts/flows/FlowsCard.tsx';
@@ -88,7 +88,7 @@ function LumenCardPicture(): ReactNode {
 
 /** The picture of one card for the patient on screen; while the first frame has not come, nothing (the card waits). `square`: the abdomen's side, px.
  *  Each card fails alone (Fable rec 20): a picture that throws says so in its own card, and the rest of the cards, the gallery and the app go on. Each card draws only while it is seen
- *  (rec 21, cards/rest.ts): its live parts rest while a talk is on, while it is off screen, while its back is up, and while it is the gallery's twin of a pinned card. */
+ *  (rec 21, cards/CardBoundary.tsx): its live parts rest while a talk is on, while it is off screen, while its back is up, and while it is the gallery's twin of a pinned card. */
 export function CardPicture({ id, square }: { id: CardId; square: number }): ReactNode {
   const away = useTalkOn(), pinned = useWidgets((s) => s.pinned.includes(id));
   const gate = useMemo(() => { const g = new RestGate(); g.set(away); return g; }, []);  // eslint-disable-line react-hooks/exhaustive-deps

@@ -1,7 +1,7 @@
 // Fable recs 20 and 21 (owner's yes, 1 Dec 2026): each widget card fails alone, and a live card draws only while it is seen.
 //   20: CardPicture (widgets/catalogue.tsx) stands every card's picture in its own boundary: a picture that throws leaves its card standing with "This card couldn't draw." and Try again
 //       (and Remove when pinned); the other cards, the gallery and the app go on.
-//   21: cards/rest.ts is the one gate. A card rests while a talk is on, off screen, with its back up, or as the gallery's twin of a pinned card; every live part a widget card can mount
+//   21: cards/CardBoundary.tsx holds the one gate (its rest part). A card rests while a talk is on, off screen, with its back up, or as the gallery's twin of a pinned card; every live part a widget card can mount
 //       (anything that takes the model's frames or holds the clock steady) reads the gate, so a resting card takes no frames and holds no clock. With no card round it the gate is awake,
 //       so the Tests card and the slides draw as they always did.
 import test from 'node:test';
@@ -11,18 +11,25 @@ import { dirname, resolve, relative } from 'node:path';
 import React, { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { createServer } from 'vite';
-import { AWAKE, RestGate, restOf } from '../src/ui/cards/rest.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 
-test('a card rests for each reason alone, and draws only when none holds', () => {
+// (node cannot import .tsx: the gate is read in through Vite, once for the file)
+async function gateModule() {
+  const server = await createServer({ root: ROOT, configFile: false, appType: 'custom', logLevel: 'silent', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true } });
+  try { return await server.ssrLoadModule('/src/ui/cards/CardBoundary.tsx'); } finally { await server.close(); }
+}
+
+test('a card rests for each reason alone, and draws only when none holds', async () => {
+  const { restOf } = await gateModule();
   const base = { away: false, seen: true, back: false, twin: false };
   assert.equal(restOf(base), false, 'seen, face up, no talk, not a twin: it draws');
   for (const k of ['away', 'back', 'twin'] as const) assert.equal(restOf({ ...base, [k]: true }), true, k);
   assert.equal(restOf({ ...base, seen: false }), true, 'off screen');
 });
 
-test('the gate tells its parts once per change, and a part with no card round it never rests', () => {
+test('the gate tells its parts once per change, and a part with no card round it never rests', async () => {
+  const { AWAKE, RestGate } = await gateModule();
   const g = new RestGate();
   let n = 0;
   const off = g.listen(() => { n++; });
@@ -49,7 +56,7 @@ function reach(): Set<string> {
   return seen;
 }
 // (Tests panes the dock's loader table names but no widget card mounts: widgets/instruments.tsx mounts Doppler, FibroScan and Endoscopy from it, and the beat card itself)
-const NOT_ON_A_CARD = new Set(['src/ui/tests/ir/IrPane.tsx', 'src/ui/tests/profile/ProfilePane.tsx', 'src/ui/tests/trace/OverTimePane.tsx']);
+const NOT_ON_A_CARD = new Set(['src/ui/tests/ir/IrPane.tsx', 'src/ui/tests/profile/ProfilePane.tsx']);
 // (parts that read the model's frames only to render again when a printed word changes, and draw nothing per frame: the belly's words. It is in the boot entry, which takes no new file for the gate)
 const WORDS_ONLY = new Set(['src/ui/tests/abdomen/AbdomenPane.tsx']);
 
@@ -58,19 +65,19 @@ test('every live part a widget card can mount reads the card\'s gate (a resting 
   for (const f of reach()) {
     if (!f.endsWith('.tsx')) continue;
     const s = readFileSync(f, 'utf8'), at = relative(ROOT, f);
-    const takes = /steady:\s*true/.test(s) || /\bonFrame\(/.test(s) || /\buseEngine\(\(s\) => (\{\s*void s\.frames|s\.frames)/.test(s);
+    const takes = /steady:\s*true/.test(s) || /\bonFrame\(/.test(s) || /\buseEngine(Awake)?\(\(s\) => (\{\s*void s\.frames|s\.frames)/.test(s);
     if (!takes || NOT_ON_A_CARD.has(at) || WORDS_ONLY.has(at)) continue;
     live.push(at);
-    assert.match(s, /\buse(Rest|EngineAwake)\(/, `${at} takes the model's frames or holds the clock: it reads the gate (cards/rest.ts)`);
+    assert.match(s, /\buse(Rest|EngineAwake)\(/, `${at} takes the model's frames or holds the clock: it reads the gate (cards/CardBoundary.tsx)`);
   }
-  for (const f of ['src/ui/tests/doppler/DopplerPane.tsx', 'src/ui/tests/fibro/FibroPane.tsx', 'src/ui/tests/endo/EndoPane.tsx', 'src/ui/tests/slide/BeatCard.tsx', 'src/ui/charts/vitals/VitalsCard.tsx']) {
+  for (const f of ['src/ui/tests/doppler/DopplerPane.tsx', 'src/ui/tests/fibro/FibroPane.tsx', 'src/ui/tests/endo/EndoPane.tsx', 'src/ui/tests/slide/BeatCard.tsx', 'src/ui/charts/vitals/VitalsCard.tsx', 'src/ui/tests/trace/OverTimePane.tsx', 'src/ui/widgets/decide.tsx']) {
     assert.ok(live.includes(f), `${f} is found as live`);
   }
   for (const f of NOT_ON_A_CARD) assert.ok(existsSync(resolve(ROOT, f)), `${f} still exists (else take it off the list)`);
   const instruments = readFileSync(resolve(ROOT, 'src/ui/widgets/instruments.tsx'), 'utf8');
   for (const f of NOT_ON_A_CARD) assert.doesNotMatch(instruments, new RegExp(`\\b${f.split('/').pop()!.replace('.tsx', '')}\\b`), `${f} is not mounted by a card`);
   // (each steady hold is let go while resting: its run test reads the gate)
-  for (const f of ['src/ui/tests/doppler/DopplerPane.tsx', 'src/ui/tests/fibro/FibroPane.tsx', 'src/ui/tests/slide/BeatCard.tsx', 'src/ui/charts/vitals/VitalsCard.tsx']) {
+  for (const f of ['src/ui/tests/doppler/DopplerPane.tsx', 'src/ui/tests/fibro/FibroPane.tsx', 'src/ui/tests/slide/BeatCard.tsx', 'src/ui/charts/vitals/VitalsCard.tsx', 'src/ui/tests/trace/OverTimePane.tsx']) {
     assert.match(readFileSync(resolve(ROOT, f), 'utf8'), /&& !rest\.resting/, `${f}: its steady hold asks the gate`);
   }
 });
@@ -82,7 +89,7 @@ test('a real render: every card mounts under a resting gate and an awake one; a 
   (React as { useSyncExternalStore: typeof live }).useSyncExternalStore = (sub, get) => live(sub, get, get);
   try {
     const cat = await server.ssrLoadModule('/src/ui/widgets/catalogue.tsx');
-    const rest = await server.ssrLoadModule('/src/ui/cards/rest.ts');
+    const rest = await server.ssrLoadModule('/src/ui/cards/CardBoundary.tsx');
     const list = await server.ssrLoadModule('/src/ui/widgets/catalogue-list.ts');
     const { useWidgets } = await server.ssrLoadModule('/src/ui/widgets/store.ts');
     for (const resting of [false, true]) {

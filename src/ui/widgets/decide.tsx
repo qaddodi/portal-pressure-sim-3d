@@ -9,7 +9,7 @@
 // for SETTLE_MS (Tests' Tube vs patient, tests/ir/CurvesView.tsx), and again only when the patient, the preset or the day changes. Read in only when one of them is first shown (catalogue.tsx).
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { clock } from '../../clock/frame.ts';
-import { engine, latest, patient, useEngine } from '../../engine/index.ts';
+import { engine, latest, patient } from '../../engine/index.ts';
 import { liveFp } from '../../decks/hp/figure-engine.ts';
 import { MenuCard } from '../charts/menu/MenuCard.tsx';
 import { CurveCard } from '../charts/curve/CurveCard.tsx';
@@ -18,6 +18,7 @@ import { paramsId } from '../tests/ir/curves-model.ts';
 import { SETTLE_MS } from '../tests/ir/copied/curves-parts.copied.js';
 import { useParamsTick } from '../action/params.ts';
 import { useLiveFp } from './live.ts';
+import { useEngineAwake } from '../cards/CardBoundary.tsx';
 import { DEFAULT_TUNE, useWidgets } from './store.ts';
 import { sweepTool, type Sweep } from './decide-tools.ts';
 import { cardsRun } from './decide-run.ts';
@@ -33,7 +34,8 @@ function patientKey(presetId: string | null | undefined, params: unknown, f: { c
 function useLiveSlide(): { id: string; slide: SlideState } | null {
   useParamsTick((s) => s.tick);
   // (the frames are watched for the disease clock's day only: the key is a string, so a beat that changes nothing it names renders nothing)
-  const want = useEngine((s) => { void s.frames; return patientKey(s.presetId, patient.params, latest.frame); });
+  // (unseen, the card rests and sweeps nothing new: cards/CardBoundary.tsx)
+  const want = useEngineAwake((s) => { void s.frames; return patientKey(s.presetId, patient.params, latest.frame); });
   const [got, setGot] = useState<{ id: string; slide: SlideState } | null>(null);
   const tok = useRef(0);
   useEffect(() => {

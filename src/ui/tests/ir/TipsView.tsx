@@ -3,7 +3,7 @@
 // tray unrolls under the tiles, under the chart). Tube vs patient is CurvesView, Compare is CompareView. The words, the numbers and the rules are the 2D file's own (copied/tips-parts.copied.js).
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { latest, shownParams } from '../../../engine/index.ts';
-import { useEngineAwake } from '../../cards/rest.ts';
+import { useEngineAwake } from '../../cards/CardBoundary.tsx';
 import { useParamsTick } from '../../action/params.ts';
 import { StentEditor } from '../../action/stent/StentPanel.tsx';
 import { Chart } from '../../charts/Chart.tsx';

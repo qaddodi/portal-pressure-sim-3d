@@ -25,7 +25,7 @@ import { fibroFrame, layoutOf, driftOf, MAP_RADIUS, type OrganId, type Layout } 
 import { setFibroProbe } from './probe-state.ts';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
 import { fadeAttrs } from '../../fade.tsx';
-import { useEngineAwake, useRest } from '../../cards/rest.ts';
+import { useEngineAwake, useRest } from '../../cards/CardBoundary.tsx';
 
 const TAG = 'fibro';
 const { F: FIELDS, NB, t0: WAVE_T0 } = elastogramInputs();
@@ -57,7 +57,7 @@ export function FibroPane({ plot, noteAside = false, slide = false, bar = true, 
   useSlidePin((s) => s.n);
   const testsOrgan = useTests((s) => s.fibro), setFibro = useTests((s) => s.setFibro), organ = organAs ?? testsOrgan;
   // the reading, as text: the pane re-renders only when a number or a word changes
-  // (a widget card's gate, cards/rest.ts: an unseen card's map stands still and holds no clock; a Tests pane or a slide's card never rests)
+  // (a widget card's gate, cards/CardBoundary.tsx: an unseen card's map stands still and holds no clock; a Tests pane or a slide's card never rests)
   const rest = useRest();
   const json = useEngineAwake((s) => { void s.frames; return JSON.stringify(readingNow(slide)); });
   const r = useMemo(() => JSON.parse(json) as Reading, [json]);

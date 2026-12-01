@@ -10,7 +10,7 @@ import { Chart, type ChartCtx } from '../Chart.tsx';
 import type { ChartPainter } from '../painter.ts';
 import { metricsOfFp, SPAN_S, vitalCells, vitalsFrame, vitalsLabel, vitalsShown, type Cell, type Strip } from './model.ts';
 import '../charts.css';
-import { useRest } from '../../cards/rest.ts';
+import { useRest } from '../../cards/CardBoundary.tsx';
 
 type Rec = Record<string, unknown>;
 const EASE_S = 0.3;
@@ -25,7 +25,7 @@ export function VitalsCard({ tool, fp = null }: { tool: Rec; fp?: Rec | null }) 
   const ids = useMemo(() => vitalsShown(tool as { show?: unknown }), [tool]);
   const hold = tool.hold === true, rail = tool.rail === 'hb' ? 'hb' : null;
   const painter = useRef<ChartPainter | null>(null), ctx = useRef<ChartCtx | null>(null);
-  // (a widget card's gate, cards/rest.ts: an unseen card's strip stands still and holds no clock, the record kept; a slide's card never rests)
+  // (a widget card's gate, cards/CardBoundary.tsx: an unseen card's strip stands still and holds no clock, the record kept; a slide's card never rests)
   const rest = useRest();
   const xs = useRef(new Map<string, never>()), shown = useRef(new Map<string, number>());
   const wall = useRef(0), at = useRef(0), moving = useRef(false), label = useRef('Vital signs');

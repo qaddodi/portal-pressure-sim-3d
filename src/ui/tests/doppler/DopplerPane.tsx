@@ -26,7 +26,7 @@ import { Cv, useCv, usePaneHost } from '../Cv.tsx';
 import { useSlidePin } from '../slide/pin.ts';
 import { observeThenFit } from '../../layout/fit-later.ts';
 import { fadeAttrs } from '../../fade.tsx';
-import { useRest } from '../../cards/rest.ts';
+import { useRest } from '../../cards/CardBoundary.tsx';
 
 /** A widget card's kept settings: the display, the flow direction (invert) and the sweep window in seconds. */
 export interface DopTune { mode: DopMode; invert: boolean; sweep: number }
@@ -40,7 +40,7 @@ const same = (a: Report | null, b: Report) => !!a && JSON.stringify(a) === JSON.
 
 export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose beats the trace reshapes with (shape-bank.ts) */ bank?: BankSpec | null; /** a slide's own options (2D tool: mode, calipers, pair, scale, baseline, waves); the next slide returns to the defaults unless it names them */ options?: Record<string, unknown>; /** a slide's data card: the slide's own steady reading (slide/pin.ts), the stent's three places named but not picked (2D createDoppler pickGate: false) */ slide?: boolean; /** a widget card's own settings (widgets/store.ts): the display, the flow direction and the sweep window in seconds, kept with the card */ tune?: DopTune; onTune?(t: DopTune): void }) {
   const model = useRef<DopplerModel | null>(null);
-  // (a widget card's gate, cards/rest.ts: while its card is unseen the spectrum keeps the model's record but draws nothing and holds no clock; a Tests pane or a slide's card never rests)
+  // (a widget card's gate, cards/CardBoundary.tsx: while its card is unseen the spectrum keeps the model's record but draws nothing and holds no clock; a Tests pane or a slide's card never rests)
   const rest = useRest();
   if (!model.current) { model.current = new DopplerModel(); model.current.gpu = typeof WebGL2RenderingContext !== 'undefined'; model.current.slide = !!p.slide; if (p.options) model.current.configure(p.options); if (p.tune) applyTune(model.current, p.tune); }
   const m = model.current;
