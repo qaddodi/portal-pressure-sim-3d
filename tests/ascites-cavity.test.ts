@@ -55,7 +55,8 @@ test('the low-fill flare is kept: the wall never closes in faster than 8 degrees
   const ml = 1500, st = bulgeStep(ml), p = placedCavity(st, edges), { h } = fluidLevel(ml), ys = fluidBase(712, h);
   const [wl, wr] = cross(p, ys + 0.5), [l2] = cross(p, ys + 14);
   const [gl, gr] = gutAt(900);
-  assert.ok(wl < gl - 60 && wr > gr + 60, `1.5 L waterline ${wl.toFixed(0)}..${wr.toFixed(0)} against the colon's flank ${gl.toFixed(0)}..${gr.toFixed(0)}`);
+  // (it stood 79 out; the narrower glass, Mohammad's A2 of 30 Nov, pulls each wall in 55: docs/approved/ascites-surface.md "Round glass, narrower")
+  assert.ok(wl < gl - 15 && wr > gr + 15, `1.5 L waterline ${wl.toFixed(0)}..${wr.toFixed(0)} against the colon's flank ${gl.toFixed(0)}..${gr.toFixed(0)}`);
   assert.ok((Math.atan2(l2 - wl, 14) * 180) / Math.PI < 12, 'the wall leans in more than 12 degrees at the 1.5 L waterline');
 });
 

@@ -59,7 +59,8 @@ test('the layer is one hull geometry under two materials, back before the organs
 test('thickness follows the volume and the living switch: a film is thin, a full belly whole, living off is flat', () => {
   const a = new AscitesLayer(); const u = (a as unknown as { uniforms: Record<string, { value: number }> }).uniforms;
   a.set(1000); const t1 = u.uTf!.value; a.set(8000); const t8 = u.uTf!.value;
-  assert.ok(t1 > 0 && t1 < t8 * 0.8 && t8 <= HULL.TF_MAX + 1e-9, `1 L ${t1}, 8 L ${t8}`);
+  // (the round glass, 30 Nov: the depth is the glass's own width, so 1 L already stands nearly as deep as 8 L, as in the picked mock; only a first film is thin)
+  assert.ok(t1 > 0 && t1 < t8 && t8 <= HULL.TF_MAX + 1e-9, `1 L ${t1}, 8 L ${t8}`);
   a.setLiving(false, true); a.set(8000); assert.equal(u.uTf!.value, 0); assert.equal(u.uTb!.value, 0);
   a.setLiving(true); for (let i = 0; i < 4; i++) a.step(0.016, 0); const mid = u.uTf!.value;
   assert.ok(mid > 0 && mid < t8, 'it glides back, never pops');
@@ -92,10 +93,10 @@ test('round when turned: the projected outline turns <= 15 degrees between rows 
     [tx, ty, tz] = s.target, r = s.r, yaw = 25 * D2R;
   const cam = new PerspectiveCamera(FOV, W / H, r * 0.02, r * 120);
   cam.position.set(tx + Math.sin(yaw) * r, ty, tz + Math.cos(yaw) * r); cam.lookAt(tx, ty, tz); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  const rest: [number, number, number] = [tx, ty, tz + r], th = hullThickness(L.radius, 1);
+  const rest: [number, number, number] = [tx, ty, tz + r], th = hullThickness(L.radius, 1, L.half);
   const pxu = cam.projectionMatrix.elements[5]! * H * 0.5 / r / 300;
   const proj = (v: number): [number, number] => {
-    const p = hullVertex({ x: L.pos[v * 3]!, y: L.pos[v * 3 + 1]!, aW: L.aW[v]!, aD: L.aD[v]!, aK: L.aK[v]!, aLid: 0 },
+    const p = hullVertex({ x: L.pos[v * 3]!, y: L.pos[v * 3 + 1]!, aW: L.aW[v]!, aD: L.aD[v]!, aK: L.aK[v]!, aLid: 0, aE: L.aE[v]! },
       { R: L.radius, Tf: th.tf, Tb: th.tb, off: 1, restEye: rest, living: 1, phase: 0, amp: 0, slosh: 0, pxu });
     const q = new Vector3(...p).project(cam); return [(q.x * 0.5 + 0.5) * W, (0.5 - q.y * 0.5) * H];
   };

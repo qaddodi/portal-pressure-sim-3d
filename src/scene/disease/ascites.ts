@@ -112,7 +112,7 @@ export class AscitesLayer {
   private syncBack(): void { this.back.visible = this.fill.visible && this.uniforms.uLiving.value > 0.002; }
   /** The body's reach from the belly's plane (hullThickness of the laid radius, which follows the shown volume) times the living share: it swells and shrinks with the volume's spring and glides flat with the switch. */
   private applyThick(): void {
-    const th = hullThickness(this.hull.radius, 1), live = this.uniforms.uLiving.value;
+    const th = hullThickness(this.hull.radius, 1, this.hull.half), live = this.uniforms.uLiving.value;
     this.thick.tf = th.tf * live; this.thick.tb = th.tb * live;
     this.uniforms.uTf.value = this.thick.tf; this.uniforms.uTb.value = this.thick.tb; this.uniforms.uR.value = this.hull.radius;
   }

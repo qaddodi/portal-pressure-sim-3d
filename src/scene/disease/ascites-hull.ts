@@ -13,6 +13,7 @@ import { UNITS_PER_SCENE, x2d, x3, y2d, y3 } from '../frame2d.ts';
 import * as A from './ascites-pool.ts';
 import { fluidBase } from './copied/fluid-step.js';
 import { PLACED_GUT } from '../anatomy/placement.generated.ts';
+import { CAVITY } from './ascites-cavity.ts';
 
 /** The gut is tubes (the small bowel packed under the colon, docs/approved/anatomy-placement.md), at their own depth; the belly's middle plane is the middle of their depth, as
  *  today's is the middle of the bowel's and the colon's meshes, so the water lies round the gut where it is drawn. */
@@ -67,10 +68,34 @@ const smooth01 = (a: number, b: number, x: number): number => { const t = Math.m
 /** The profile of the body: 0 on the wall, 1 at w = 1 (the deepest point), vertical tangent at the wall: sqrt(w (2 - w)), an ellipse. w is the distance from the wall over the deepest distance. */
 export const hullProfile = (w: number): number => { const c = Math.min(1, Math.max(0, w)); return Math.sqrt(c * (2 - c)); };
 
+/** The round glass (30 Nov 2026, Mohammad picked "A2": docs/approved/ascites-surface.md "Round glass, narrower"): every horizontal slice of the
+ *  water is a half ellipse front and back. At the point (x, y) of a slice whose crossings are xl..xr, the body's share of the full reach is
+ *  (a0 / A0) sqrt(1 - u^2): u the place across the slice (-1 and 1 on the wall), a0 the slice's half width BEFORE the cavity's inset
+ *  (CAVITY.INSET, so the narrower glass keeps its depth) and A0 the widest a0 of the water. The slices narrow into the round floor, so the
+ *  floor is round from the side too; the sheets meet on the wall line with a vertical tangent. */
+export function hullSlice(xl: number, xr: number, x: number, A0: number): number {
+  const a = (xr - xl) / 2; if (!(a > 0) || !(A0 > 0)) return 0;
+  const u = (x - (xl + xr) / 2) / a;
+  // (the inset is given back in full from a slice INSET wide, eased in below that, so the last slices of the floor still close to nothing: a round floor from the side, never a flat step)
+  const s = Math.min(1, a / CAVITY.INSET), a0 = a + CAVITY.INSET * s * s * (3 - 2 * s);
+  return Math.min(1, a0 / A0) * Math.sqrt(Math.max(0, 1 - u * u));
+}
+/** The step (2D units) of the slice table a lay reads (HullLayout.profAt). */
+const SLICE_DY = 2;
+/** The polygon's left and right crossing of the horizontal at y (2D units), or null. */
+function spanOf(poly: readonly (readonly [number, number])[], y: number): [number, number] | null {
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i]!, b = poly[(i + 1) % poly.length]!;
+    if ((a[1] <= y && y < b[1]) || (b[1] <= y && y < a[1])) { const x = a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0]); if (x < lo) lo = x; if (x > hi) hi = x; }
+  }
+  return hi > lo ? [lo, hi] : null;
+}
+
 /** How far the front and back reach from MID (scene units): the aspect times the deepest distance from the wall (R, 2D units, in scene units), times `small` (a first film, radius R under SMALL_R, is a thin lens, not a ball) and the
  *  living switch (0 is 2D's flat pool). R grows with the volume and the cavity's bulge, so the depth scales with severity without a second volume curve. */
-export function hullThickness(R: number, living: number): { tf: number; tb: number } {
-  const r = Math.max(0, R) / UNITS_PER_SCENE, k = smooth01(0, HULL.SMALL_R, R) * Math.min(1, Math.max(0, living));
+export function hullThickness(R: number, living: number, half = R): { tf: number; tb: number } {
+  const r = Math.max(0, half) / UNITS_PER_SCENE, k = smooth01(0, HULL.SMALL_R, R) * Math.min(1, Math.max(0, living));
   return { tf: Math.min(HULL.TF_MAX, HULL.ASPECT_F * r) * k, tb: Math.min(HULL.TB_MAX, HULL.ASPECT_B * r) * k };
 }
 
@@ -79,6 +104,12 @@ export class HullLayout {
   /** The attributes' arrays, kept for the tests (and never reallocated). */
   readonly pos = new Float32Array(VERTS * 3); readonly aD = new Float32Array(VERTS); readonly aW = new Float32Array(VERTS);
   readonly aG = new Float32Array(VERTS * 2); readonly aK = new Float32Array(VERTS); readonly aLid = new Float32Array(VERTS);
+  /** The body's share of its reach at each vertex (hullSlice), 0 on the wall. */
+  readonly aE = new Float32Array(VERTS);
+  /** The widest slice's half width before the inset (2D units), `A0` of hullSlice: hullThickness's `half`. 0 while there is no water. */
+  half = 0;
+  /** The cavity's slices (left, right crossing) every SLICE_DY from slY0, slRows of them (2D units). */
+  private sl = new Float64Array(0); private slY0 = 0; private slRows = 0;
   readonly index: Uint32Array;
   /** The deepest distance from the wall (2D units), `uR`; 0 while there is no water. */
   radius = 0;
@@ -110,6 +141,7 @@ export class HullLayout {
     g.setAttribute('aG', new BufferAttribute(this.aG, 2));
     g.setAttribute('aK', new BufferAttribute(this.aK, 1));
     g.setAttribute('aLid', new BufferAttribute(this.aLid, 1));
+    g.setAttribute('aE', new BufferAttribute(this.aE, 1));
     g.setIndex(new BufferAttribute(this.index, 1));
     g.setDrawRange(0, 0);
     for (let v = 0; v < VERTS; v++) this.pos[v * 3 + 2] = HULL.MID;
@@ -119,7 +151,7 @@ export class HullLayout {
   /** Lays the hull for the cavity `poly` (2D units) under the surface `surfaceY(x)` (2D units, clamped to the wall top by the caller). */
   lay(poly: readonly (readonly [number, number])[], surfaceY: (x: number) => number): void {
     const pts = wallBelow(poly, surfaceY), n = pts.length;
-    if (n < 2) { this.radius = 0; this.wallN = 0; this.geometry.setDrawRange(0, 0); return; }
+    if (n < 2) { this.radius = 0; this.half = 0; this.wallN = 0; this.geometry.setDrawRange(0, 0); return; }
     if (this.wx.length < n) { const c = n + 32; this.wx = new Float64Array(c); this.wy = new Float64Array(c); this.cum = new Float64Array(c); this.wall = new Float64Array(2 * c); }
     const wx = this.wx, wy = this.wy, cum = this.cum;
     const rev = pts[0]!.x > pts[n - 1]!.x;
@@ -140,6 +172,18 @@ export class HullLayout {
       this.sx[i] = x; this.sy[i] = i === 0 ? wy[0]! : i === NS ? wy[n - 1]! : surfaceY(x);
     }
     this.ex[0] = wx[0]!; this.ey[0] = wy[0]!; this.ex[NS] = wx[n - 1]!; this.ey[NS] = wy[n - 1]!;
+    // the widest slice of the water (hullSlice's A0): its rows from the surface's highest point to the floor
+    // (the slices are read once per lay into a table every SLICE_DY units and interpolated: a scan of the polygon per vertex would cost the lay its 1 ms budget)
+    let yTop = Infinity, yBot = -Infinity, A0 = 0;
+    for (let k = 0; k < n; k++) { yTop = Math.min(yTop, wy[k]!); yBot = Math.max(yBot, wy[k]!); }
+    const y0 = Math.floor(yTop) - 2 * SLICE_DY, rows = Math.ceil((yBot - y0) / SLICE_DY) + 3;
+    if (this.sl.length < rows * 2) this.sl = new Float64Array(rows * 2 + 64);
+    for (let r = 0; r < rows; r++) {
+      const sp = spanOf(poly, y0 + r * SLICE_DY);
+      this.sl[2 * r] = sp ? sp[0] : NaN; this.sl[2 * r + 1] = sp ? sp[1] : NaN;
+      if (sp) A0 = Math.max(A0, (sp[1] - sp[0]) / 2 + CAVITY.INSET);
+    }
+    this.slY0 = y0; this.slRows = rows; this.half = A0;
     const rd = A.ROW_DEPTHS, nd = rd.length;
     let R = 0;
     for (let i = 0; i < COLS; i++) {
@@ -175,8 +219,20 @@ export class HullLayout {
       }
     }
     this.radius = R;
+    // the round glass: each vertex's share of the reach and its slope (scene units: per scene unit across x and up y), capped as the old profile's was (8 / R)
+    const cap = (8 * UNITS_PER_SCENE) / Math.max(R, 1e-3), at = (x: number, y: number): number => this.profAt(x, y);
+    // (the front sheet only: the back sheet and the lid repeat its 2D points, so they take its numbers; forward differences, one unit)
+    for (let v = 0; v < SHEET; v++) {
+      const x = x2d(this.pos[v * 3]!), y = y2d(this.pos[v * 3 + 1]!);
+      const e = this.aW[v]! > 0 ? at(x, y) : 0;
+      let gx = (at(x + 1, y) - e) * UNITS_PER_SCENE, gy = -(at(x, y + 1) - e) * UNITS_PER_SCENE;
+      const m = Math.hypot(gx, gy); if (m > cap) { gx *= cap / m; gy *= cap / m; }
+      this.aE[v] = e; this.aG[v * 2] = gx; this.aG[v * 2 + 1] = gy;
+      this.aE[v + SHEET] = e; this.aG[(v + SHEET) * 2] = gx; this.aG[(v + SHEET) * 2 + 1] = gy;
+      if (v % NT === 0) { const i = v / NT; for (let k = 0; k < NK; k++) { const w = 2 * SHEET + i * NK + k; this.aE[w] = e; this.aG[w * 2] = gx; this.aG[w * 2 + 1] = gy; } }
+    }
     this.geometry.setDrawRange(0, this.indexCount);
-    for (const nm of ['position', 'aD', 'aW', 'aG']) (this.geometry.getAttribute(nm) as BufferAttribute).needsUpdate = true;
+    for (const nm of ['position', 'aD', 'aW', 'aG', 'aE']) (this.geometry.getAttribute(nm) as BufferAttribute).needsUpdate = true;
     this.geometry.boundingSphere = null;
   }
   private setVertex(v: number, x2: number, y2: number, d: number, w: number, gx: number, gy: number): void {
@@ -186,6 +242,15 @@ export class HullLayout {
   private copyVertex(from: number, to: number): void {
     this.pos[to * 3] = this.pos[from * 3]!; this.pos[to * 3 + 1] = this.pos[from * 3 + 1]!; this.pos[to * 3 + 2] = HULL.MID;
     this.aD[to] = this.aD[from]!; this.aW[to] = this.aW[from]!; this.aG[to * 2] = this.aG[from * 2]!; this.aG[to * 2 + 1] = this.aG[from * 2 + 1]!;
+  }
+  /** The body's share of its reach at a 2D point (hullSlice over the laid cavity), for the tap. */
+  profAt(x: number, y: number): number {
+    if (this.wallN < 2 || this.slRows < 2) return 0;
+    const t = (y - this.slY0) / SLICE_DY, r = Math.floor(t);
+    if (r < 0 || r + 1 >= this.slRows) return 0;
+    const f = t - r, l0 = this.sl[2 * r]!, r0 = this.sl[2 * r + 1]!, l1 = this.sl[2 * r + 2]!, r1 = this.sl[2 * r + 3]!;
+    if (Number.isNaN(l0) || Number.isNaN(l1)) return 0;
+    return hullSlice(l0 + (l1 - l0) * f, r0 + (r1 - r0) * f, x, this.half);
   }
   /** Distance (2D units) from a point to the wet wall as laid. */
   wallDistance(x: number, y: number): number {
@@ -219,7 +284,7 @@ export function hullHit(ray: { origin: V3; direction: V3 }, E: V3, layout: HullL
     const mx = E.x + (px - E.x) / k, my = E.y + (py - E.y) / k;   // back to the 2D point (scene x, y on MID)
     const x = x2d(mx), y = y2d(my);
     if (!holds(x, y)) continue;
-    const prof = hullProfile(layout.wallDistance(x, y) / layout.radius);
+    const prof = layout.profAt(x, y);
     if (pz <= HULL.MID + th.tf * prof + 1e-9 && pz >= HULL.MID - th.tb * prof - 1e-9) return { x, y };
   }
   return null;
