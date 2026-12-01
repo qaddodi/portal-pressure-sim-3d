@@ -14,7 +14,11 @@ const TONE = new Map<string, string>([...PORTAL_IDS, ...INFLOW].map(([id, , tone
 /** Pill rows the card allows (a card is never taller than the screen): the smallest routes join Other past this. */
 export const MAX_PILL_ROWS = 2;
 
-export interface FlowsArgs { of: 'portal' | 'inflow'; parts: readonly Part[]; healthy: readonly Part[] | null; tiers: Tiers | null; /** a widget card stands at the tallest the bar can need (every pill row), so it never changes height as the patient moves: rec 75 */ reserve?: boolean }
+export interface FlowsArgs {
+  of: 'portal' | 'inflow'; parts: readonly Part[]; healthy: readonly Part[] | null; tiers: Tiers | null;
+  /** a widget card stands at the tallest the bar can need (every pill row), so it never changes height as the patient moves: rec 75 */
+  reserve?: boolean;
+}
 export interface FlowsOut { frame: Frame; tiers: Tiers; parts: Part[] }
 
 export function flowsFrame(a: FlowsArgs, c: ChartCtx): FlowsOut {

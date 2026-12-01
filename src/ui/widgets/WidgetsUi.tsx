@@ -113,7 +113,9 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
     };
     const t = clock.afterReal(() => { out = true; look(); }, LOCK_WAIT_MS, 'widget-lock');
     look();
-    const off = observeThenFit([el, ...el.querySelectorAll('[data-chart]')], look);
+    // (the card's body too: a part that settles after the lock, not a chart, as the HVPG card's foot line with Measure did, stood 18 px past the card's own edge on a phone, under the
+    // groups' row; the body is never held to the card's height, so its own size says when the card needs measuring again: external card review, 1 Dec, the fold sweep)
+    const off = observeThenFit([el, ...el.querySelectorAll('.wg-body, [data-chart]')], look);
     el.addEventListener('pz-chart-built', look);
     return () => { live = false; clock.cancel(t); off(); el.removeEventListener('pz-chart-built', look); };
   }, [key, near, eager]);  // eslint-disable-line react-hooks/exhaustive-deps
