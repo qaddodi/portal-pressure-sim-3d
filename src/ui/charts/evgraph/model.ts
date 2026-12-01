@@ -30,7 +30,10 @@ export function procKindOf(proc: unknown): string | null {
 }
 
 /** The slide fields the graph reads (the 2D slide's). */
-export interface EvSlide { procedure?: unknown; visual?: unknown; lapse?: unknown; graph?: false | readonly string[]; tiles?: readonly string[] | { keys?: readonly string[] } | null }
+// (`follows`: the procedure a later part of a cut slide follows, decks/overlay.ts)
+export interface EvSlide {
+  procedure?: unknown; follows?: unknown; visual?: unknown; lapse?: unknown; graph?: false | readonly string[];
+  tiles?: readonly string[] | { keys?: readonly string[] } | null }
 export interface EvSpec { kind: string; word: string; lines: [string, string]; /** the PPG's goal after a TIPS, mmHg, on the line that has it */ target: number | null }
 
 const isP = (k: string) => LINE[k]?.[1] === 'mmHg';
@@ -40,8 +43,11 @@ const rateAt = (k: string, v: number): string | null => { const r = (RATE as unk
 const tilesOf = (s: EvSlide): readonly string[] => (Array.isArray(s.tiles) ? s.tiles : (s.tiles as { keys?: readonly string[] } | undefined)?.keys ?? []);
 
 /** The two lines a procedure slide's graph plots, [lower, upper] (a pressure takes the lower place), or null when it has none. */
+/** The procedure the graph follows: the slide's own, or the one a later part of a cut slide follows (`follows`, decks/overlay.ts). */
+export const procOf = (s: EvSlide): unknown => s.procedure ?? s.follows;
+
 export function eventLines(s: EvSlide | null | undefined): [string, string] | null {
-  if (!s || s.visual || s.lapse || s.graph === false || !EVENT_WORD[procKindOf(s.procedure) ?? '']) return null;
+  if (!s || s.visual || s.lapse || s.graph === false || !EVENT_WORD[procKindOf(procOf(s)) ?? '']) return null;
   const want = Array.isArray(s.graph) ? s.graph : tilesOf(s);
   const keys = want.filter((k, j) => LINE[k] && !LINE[k]![5]?.given && (SCALE as Record<string, unknown>)[k] && want.indexOf(k) === j).slice(0, 2);
   if (keys.length < 2) return null;
@@ -50,7 +56,7 @@ export function eventLines(s: EvSlide | null | undefined): [string, string] | nu
 
 /** The slide's graph: { kind, word, lines, target }, or null. */
 export function eventGraphOf(s: EvSlide | null | undefined): EvSpec | null {
-  const lines = eventLines(s), kind = procKindOf(s?.procedure);
+  const lines = eventLines(s), kind = procKindOf(s ? procOf(s) : undefined);
   return lines && kind ? { kind, word: EVENT_WORD[kind]!, lines, target: (kind === 'tips' || kind === 'tipscoil' || kind === 'tipscoilin') && lines[0] === 'ppg' ? PPG_CUTS.red : null } : null;
 }
 

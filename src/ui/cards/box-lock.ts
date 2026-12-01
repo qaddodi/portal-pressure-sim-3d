@@ -64,3 +64,11 @@ export function rekeyed(m: Readonly<Record<string, number>>, key: string, max: n
   const base = key.replace(/~\d+$/, '');
   return (m[base] ?? 0) >= max ? { ...m } : { ...m, [base]: (m[base] ?? 0) + 1 };
 }
+
+// A card that grew past its lock is replaced while the slide still has replacements to spend (`replaced`); past them the card takes the
+// taller height itself (CardFrame), so it never stands clipped for good. Before, the lock stood: the card stayed its header, 52 px, with the
+// chart cut off inside it (BRTO 7 and Variceal bleed 11, procedure at its last step, 1 Dec). Pure; tests/card-lock-waits-for-charts.test.ts.
+export function outgrownOf(m: Readonly<Record<string, number>>, key: string, max: number): { next: Record<string, number>; replaced: boolean } {
+  const next = rekeyed(m, key, max);
+  return { next, replaced: Object.keys(next).some((b) => next[b] !== m[b]) };
+}

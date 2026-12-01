@@ -14,5 +14,7 @@ export function ToolCard(props: ToolCardProps): ReactNode {
   const kind = toolBoxKind(props.slide);
   // the room the card leaves this box (2D presenter-zoom.js toolRoom): measured from the card, handed to the picture
   const [box, room] = useToolRoom();
+  // (the chart code has not arrived: the box stands, empty, and marked, so the card waits for the picture and never lands as its header alone: card-want.ts openCharts)
+  if (!B) return kind ? <div ref={box} className="pz-tool" data-kind={kind} data-pending-tool="" /> : null;
   return B ? (kind ? <div ref={box} className="pz-tool" data-kind={kind}><ToolRoom.Provider value={room}><B {...props} /></ToolRoom.Provider></div> : <B {...props} />) : null;
 }

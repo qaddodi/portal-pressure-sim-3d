@@ -54,7 +54,7 @@ test('a kept data card keeps the box it landed with when only the slide beside i
 
 test('a kept card whose new slide needs a taller box is replaced by a fresh card at its final size, never grown', () => {
   const frame = read('src/ui/cards/CardFrame.tsx'), layer = read('src/ui/cards/CardLayer.tsx');
-  assert.match(frame, /if \(out\.grew > 1 && onOutgrown && !now\.current\.out\) \{ onOutgrown\(entry\.key\); return; \}/);
+  assert.match(frame, /if \(out\.grew > 1 && onOutgrown && !now\.current\.out\) \{\n\s+if \(onOutgrown\(entry\.key\)\) return;/);
   assert.ok(frame.indexOf('onOutgrown(entry.key)') < frame.indexOf('box.current = out.state;'), 'the lock keeps what it landed with');
   assert.match(layer, /const dataKey = rekeys\[baseKey\] \? `\$\{baseKey\}~\$\{rekeys\[baseKey\]\}` : baseKey/);
   // (the words' card too, but not a card that stands alone: a fresh card of the same words would be the same height)
