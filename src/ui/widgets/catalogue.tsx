@@ -13,12 +13,15 @@ import { LumenCard } from '../charts/lumen/LumenCard.tsx';
 import { PathCard } from '../charts/path/PathCard.tsx';
 import { VitalsCard } from '../charts/vitals/VitalsCard.tsx';
 import { FluidCard } from '../charts/fluid/FluidCard.tsx';
-import { isChartFp, isParams, useHealthyFp, useLiveFp } from './live.ts';
+import { isChartFp, isParams, useHealthyFp, useLiveFp, usePinnedFp } from './live.ts';
+import { LEGEND } from '../tests/profile/copied/consts.copied.js';
 import type { CardId } from './catalogue-list.ts';
 import { HvpgPicture, InstrumentPicture, ZonesPicture, type InstrumentId } from './instruments.tsx';
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const NO_TOOL = {};
+/** The pinned moment's name on the Pressure chart: the Tests legend's own word for it (one source). */
+const PINNED_NAME = LEGEND[2] as string;
 
 /** The Starling card reads the live frame's fluid terms, so it follows the model's frames (the others read the fingerprint, which changes only when a printed number does). */
 function Fluid() {
@@ -43,12 +46,13 @@ function still(id: Still, square: number): ReactNode {
 
 /** The picture of one card for the patient on screen; while the first frame has not come, nothing (the card waits). `square`: the abdomen's side, px. */
 export function CardPicture({ id, square }: { id: CardId; square: number }): ReactNode {
-  const f = useLiveFp(), healthy = useHealthyFp();
+  const f = useLiveFp(), healthy = useHealthyFp(), pinned = usePinnedFp();
   const raw: unknown = f, chart = isChartFp(raw) ? raw : null;
   if (isStill(id)) return still(id, square);
   if (!f || !chart) return null;
   switch (id) {
-    case 'profile': return <ProfileCard fp={chart} healthy={healthy} height={0} />;
+    // (the moment Compare has pinned: the slide chart's own dotted earlier line, named as Tests' legend names it; owner's pick P1, 1 Dec 2026, docs/approved/widget-cards.md)
+    case 'profile': return <ProfileCard fp={chart} healthy={healthy} before={pinned} fromLabel={PINNED_NAME} height={0} />;
     // (the phone's ladder for one patient: the stations named over the patient's line, as the six-case grid draws them; widgets.css shows both strips, which the lifted rules show only in a grid)
     case 'ladder': return <><LadderNames /><LadderStrip fp={chart} healthy={healthy} id="widget" /></>;
     case 'flows': return <FlowsCard of="portal" input={flowsInputOf(chart)} healthy={flowsInputOf(healthy)} />;

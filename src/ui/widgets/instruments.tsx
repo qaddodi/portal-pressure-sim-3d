@@ -1,12 +1,13 @@
-// The widget cards that are instruments (docs/approved/widget-cards.md): the Tests card's own panes (Pressures over time, Doppler, FibroScan, Endoscopy, Trials), each read in
-// by the same loader the Tests card uses (tests/dock/lazy.ts), and two pictures made here from the chart families' parts: the HVPG catheter's finished tracing at the patient's own
+// The widget cards that are instruments (docs/approved/widget-cards.md): the Tests card's own panes (Doppler, FibroScan, Endoscopy), each read in
+// by the same loader the Tests card uses (tests/dock/lazy.ts); the slide's beat card (Pressures over time) and trial card (Closest trial, read in on first show); and two
+// pictures made here from the chart families' parts: the HVPG catheter's finished tracing at the patient's own
 // free and wedged pressures, and the Baveno VIII first-visit zones with the patient's point (the Stiffness talk's "rules" slide, its own words: one source).
 // None of them puts a device on the figure or moves its camera: the devices follow the Tests card and a slide's instrument only (scene/devices/probes/bind-tests.ts).
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { lazyRetry } from '../../boot/lazy-retry.ts';
 import { LazyBoundary } from '../shell/LazyBoundary.tsx';
 import { LOADERS } from '../tests/dock/lazy.ts';
-import { OverTimePane } from '../tests/trace/OverTimePane.tsx';
+import { BeatCard } from '../tests/slide/BeatCard.tsx';
 import { startFeed } from '../tests/feed.ts';
 import { Monitor, type MonSource } from '../tests/ir/Monitor.tsx';
 import { hvpgFrame, type TraceSt } from '../tests/ir/hvpg.ts';
@@ -21,7 +22,7 @@ import { widgetPlot } from '../layout/card-size.ts';
 const DopplerPane = lazyRetry(() => LOADERS.doppler().then((m) => ({ default: m.DopplerPane })));
 const EndoPane = lazyRetry(() => LOADERS.endoscopy().then((m) => ({ default: m.EndoPane })));
 const FibroPane = lazyRetry(() => LOADERS.fibroscan().then((m) => ({ default: m.FibroPane })));
-const TrialsPane = lazyRetry(() => LOADERS.trials().then((m) => ({ default: m.TrialsPane })));
+const ClosestTrial = lazyRetry(() => import('./ClosestTrial.tsx'));
 
 export type InstrumentId = 'overtime' | 'doppler' | 'fibroscan' | 'endoscopy' | 'trials';
 
@@ -33,11 +34,13 @@ export function InstrumentPicture({ id, square }: { id: InstrumentId; square: nu
   const plot = widgetPlot(square), p = { narrow: true, plot, square: plot };   // (the one picture size rule, layout/card-size.ts)
   let pane: ReactNode;
   switch (id) {
-    case 'overtime': pane = <OverTimePane plot={plot} />; break;
+    // (the slide's beat card, live: owner's pick B2, 1 Dec 2026; no pinned moment on it)
+    case 'overtime': pane = <BeatCard fp={null} />; break;
     case 'doppler': pane = <LazyBoundary height={plot}><DopplerPane {...p} tune={tune} onTune={(t) => setTune('doppler', t)} /></LazyBoundary>; break;
     case 'fibroscan': pane = <LazyBoundary height={plot}><FibroPane {...p} /></LazyBoundary>; break;
     case 'endoscopy': pane = <LazyBoundary height={plot}><EndoPane {...p} /></LazyBoundary>; break;
-    case 'trials': pane = <LazyBoundary><TrialsPane /></LazyBoundary>; break;
+    // (the slide's trial card for the trial closest to the patient on screen: owner's pick T1, 1 Dec 2026)
+    case 'trials': pane = <LazyBoundary><ClosestTrial /></LazyBoundary>; break;
   }
   return <div className="dock-pane-host" data-instrument={id}>{pane}</div>;
 }
