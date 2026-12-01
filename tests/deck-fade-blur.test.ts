@@ -76,3 +76,21 @@ test('every holder that stays opaque in a talk has no paint of its own left: the
   assert.match(f, /\.topbar \.sb-right\.has-face \{[^}]*background: transparent; box-shadow: none;/);
   assert.doesNotMatch(f, /^\.topbar \{[^}]*(box-shadow|background)/m);
 });
+
+// Blur effect off (html[data-noglass]) in a talk: the dock's frosted face is display: none, so the dock's own fill (a solid surface) was all that was left of it, and it did not fade with the parts:
+// an empty dark rounded box at the foot of every slide (owner, 1 Dec 2026). Every whole the talk fades by its parts must clear its own paint, with blur off, in a talk.
+test('blur off: the dock\'s own fill leaves with its parts in a talk, and eases there (no empty box)', () => {
+  const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => l.includes('data-noglass'));
+  const find = (re: RegExp) => rules.find((l) => re.test(l));
+  const fill = find(/data-mode="deck"\] > \.app \.vdock \{ background-color: transparent; \}/);
+  assert.ok(fill, 'the dock\'s fill goes transparent in a talk with blur off');
+  assert.ok(fill!.startsWith('html[data-noglass]'), 'only with blur off: blur on has the glass face, which fades by itself');
+  assert.match(find(/\.vdock \{ transition: [^}]*background-color var\(--d-surface\) var\(--ease-arrive\)/) ?? '', /background-color/, 'it eases, never pops');
+  assert.ok(find(/data-mode="deck"\] > \.app \.vdock::before \{ opacity: 0; \}/), 'the phone dock\'s ::before fill goes too');
+  assert.ok(find(/\.vdock::before \{ transition: opacity var\(--d-surface\)/), 'and eases');
+  // the fills it clears are the ones the lifted sheets give the dock: if one is added elsewhere, this list must learn it
+  const fills = [['src/ui/styles/app-07-floating.css', /\n\.vdock \{[^}]*background: var\(--glass\)/], ['src/ui/styles/app-10-thumb-dock.css', /\.app\.thumb \.vdock:not\(\.mini\)::before \{[^}]*background: var\(--glass\)/]] as const;
+  for (const [f, re] of fills) assert.match(readFileSync(f, 'utf8'), re, `${f} still paints the dock`);
+  // the top bar paints nothing of its own (its pills are the frosted parts and fade): no whole that fades by parts may keep a fill other than the dock's
+  assert.doesNotMatch(readFileSync('src/ui/styles/app-07-floating.css', 'utf8'), /\n\.topbar \{[^}]*background:/);
+});
