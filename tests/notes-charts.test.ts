@@ -9,7 +9,11 @@ import { ensureChartsBaked } from './baked-decks.ts';
 
 /** The cards that draw a chart frame (the rest are words, tables or a Tests device, and print as words). */
 const DRAWN = new Set(['path', 'profile', 'curve', 'course', 'trace', 'flows', 'fluid', 'plane', 'trial', 'stent', 'vitals', 'menu', 'saag', 'lobule', 'flowtime', 'shift',
-  'forest', 'stiffness', 'lumen', 'visual:plane', 'visual:walls', 'visual:ladders', 'visual:allpatients']);
+  'forest', 'stiffness', 'lumen', 'visual:plane', 'visual:walls', 'visual:ladders', 'visual:allpatients',
+  // (the Tests devices that print as the slide leaves them, 1 Dec: "whatever cards we can add to the notes would be perfect to follow along": notes-charts.ts PRINTS_AT_END)
+  'hvpg', 'reading', 'fibroscan']);
+/** The monitors: on paper their tracing is finished, every reading the slide takes on it. */
+const MONITORS = new Set(['hvpg', 'reading']);
 
 test('every chart card of every slide of every talk prints its own picture on the notes, once, from the card\'s own numbers', { timeout: 600_000 }, async () => {
   ensureChartsBaked();
@@ -41,7 +45,9 @@ test('every chart card of every slide of every talk prints its own picture on th
         const k = kinds[kind || '(none)'] ??= [0, 0]; k[0]++; if (blockHas) k[1]++;
         pictures += got.length;
         // (a run caught at its start, as a Doppler's "Acquiring…" or a FibroScan's "–" kPa, 1 Dec: every Tests device is left off, one list, INSTRUMENT_TOOLS)
-        if (got.some((g) => /Acquiring|>[–—-]<\/text>/.test(g))) empty.push(`${id}/${s.id} (${kind})`);
+        // (and a monitor caught before its first reading, "Ready" with no tracing: on paper it is finished, HvpgTool and ReadingTool)
+        if (got.some((g) => /Acquiring|>[–—-]<\/text>|>Ready<|tracing starts/.test(g))) empty.push(`${id}/${s.id} (${kind})`);
+        if (MONITORS.has(kind) && got.length && !/<path /.test(got[0]!)) empty.push(`${id}/${s.id} (${kind}: no tracing)`);
         // (only a card that prints the PPG bracket: tool.spans absent means HVPG and PPG; spans [] or without 'ppg' prints none, as gradients/where)
         const showsPpg = !c.tool?.spans || c.tool.spans.includes('ppg');
         if (kind === 'profile' && showsPpg && got.length && Number.isFinite(fps[i]?.ppg)) {

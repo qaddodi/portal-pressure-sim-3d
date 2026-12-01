@@ -18,16 +18,21 @@ renders each slide's data card to markup with its charts set to print. `src/ui/d
 - A slide cut into parts prints its card once.
 - The rest of the page is unchanged: the type, the On screen panel, Say, Background, Ask the room and the sources.
 
+## Printed as the slide leaves them (1 Dec 2026, his words: "whatever cards we can add to the notes would be perfect to follow along")
+- The HVPG monitor (`hvpg`) and the procedure monitors (`reading`: EUS-PPG, PPG by catheter, PPG through a TIPS): the tracing finished, every reading the slide takes on it
+  (HvpgTool and ReadingTool start there on paper; a catheter slide prints its own step). The FibroScan (`fibroscan`): its stiffness bar from the slide's own reading, with the
+  platelets when the slide's tiles name them. Its elastogram is drawn on the GPU and has no picture on paper. `notes-charts.ts PRINTS_AT_END`.
+
 ## Left off, on purpose
-- Cards whose picture is a run the room watches play: every Tests device (`INSTRUMENT_TOOLS` in `src/decks/charts.ts`, one list: the HVPG and procedure monitors
-  `hvpg` and `reading`, the Doppler, the FibroScan, the abdominal ultrasound, the scope and its wall view), a procedure's graph (`evgraph`) and the beat-by-beat record
-  (`trace` with `range: 'beats'`). At rest they are an empty monitor ("Acquiring…", "– kPa"), or a graph stopped at its start. `notes-charts.ts playsLive`.
+- The other Tests devices (`INSTRUMENT_TOOLS` in `src/decks/charts.ts`, one list: the Doppler, the abdominal ultrasound, the scope and its wall view), a procedure's graph (`evgraph`)
+  and the beat-by-beat record (`trace` with `range: 'beats'`). Their trace is the model's own seconds recorded live, or a picture drawn on the GPU. At rest they are an empty
+  monitor ("Acquiring…") or a graph stopped at its start. `notes-charts.ts playsLive`.
   (1 Dec: f299cd7f kept its own short list and printed empty Doppler and FibroScan pictures, 5 of them on the Stiffness core talk; it now reads the one list.)
 - Criteria lists and tables print as words (their words are in On screen), except the criteria cards that draw a chart (the Child–Pugh score, the Baveno rule chart).
 
 ## Coverage (1 Dec, all 42 talks)
-Every chart card on every slide of every talk prints its picture: 336 of 553 slides. The other 217 are 110 live devices and monitors, 60 slides with no data card
-and 47 criteria or table cards printed as words (`tests/notes-charts.test.ts` walks every talk).
+Every chart card on every slide of every talk prints its picture: 366 of 553 slides (336 before the monitors and the FibroScan bar). The rest are 80 live devices,
+monitors and graphs, 60 slides with no data card and 47 criteria or table cards printed as words (`tests/notes-charts.test.ts` walks every talk).
 
 ## Rejected
 - Screenshots of the 3D figure per slide (eb1a327c, 30 Nov: "those captures suck").

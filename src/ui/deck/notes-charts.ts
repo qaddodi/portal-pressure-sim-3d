@@ -20,10 +20,13 @@ const PRINT = { look: 'light', device: 'desktop', print: { w: PRINT_CHART_W } } 
 
 const PICTURE = /<div data-print-chart="">(<svg[\s\S]*?<\/svg>)<\/div>/g;
 
-/** The cards whose picture is a run the room watches play: every Tests device (INSTRUMENT_TOOLS, one list: the HVPG and procedure monitors, the Doppler's spectrum, the FibroScan's
- *  shear wave, the scope), a procedure's graph and the beat-by-beat record. At rest, before it plays, it is an empty monitor ("Acquiring…", "– kPa") or a graph that stops at the
- *  start, so the page leaves it off rather than print a picture the room never sees still. */
-const LIVE: readonly string[] = [...INSTRUMENT_TOOLS, 'evgraph'];
+/** The Tests devices that print as the slide leaves them (owner, 1 Dec 2026: "whatever cards we can add to the notes would be perfect to follow along"): the HVPG and procedure monitors with
+ *  their tracing finished and every reading taken (HvpgTool, ReadingTool), and the FibroScan's stiffness bar from the slide's own reading (its elastogram is drawn on the GPU). */
+export const PRINTS_AT_END: readonly string[] = ['hvpg', 'reading', 'fibroscan'];
+/** The cards whose picture is a run the room watches play and that paper cannot show yet: the Doppler's spectrum, the abdominal ultrasound, the scope and its wall view (the other Tests devices,
+ *  INSTRUMENT_TOOLS, one list), a procedure's graph and the beat-by-beat record. Their trace is the model's own seconds recorded live, or a picture drawn on the GPU; at rest they are an empty
+ *  monitor ("Acquiring…") or a graph that stops at the start, so the page leaves them off rather than print a picture the room never sees still. Their numbers print in the On screen panel. */
+const LIVE: readonly string[] = [...INSTRUMENT_TOOLS.filter((k) => !PRINTS_AT_END.includes(k)), 'evgraph'];
 export function playsLive(tool: { kind?: unknown; range?: unknown } | null | undefined): boolean {
   const k = tool?.kind;
   return (typeof k === 'string' && LIVE.includes(k)) || (k === 'trace' && tool?.range === 'beats');
