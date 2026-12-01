@@ -21,7 +21,7 @@
 /* The editor of the open row: in the card's flow right under its row, indented 14 px (never over the stent or its chart). A row it replaces fades where it stood (it takes no room then). */
 .sr-panel { position: relative; padding: 0 0 4px 14px; container-type: inline-size; }
 .sr-panel[data-leaving] { position: absolute; left: 0; right: 0; pointer-events: none; }
-.sr-panel .sr-pb { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 22px; row-gap: 2px; padding: 2px 0 0; }
+.sr-panel .sr-pb { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 22px; row-gap: 0; padding: 2px 0 0; }
 @container (min-width: 460px) { .sr-panel .sr-pb { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } }
 .sr-panel .sr-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 .sr-panel .sr-fl { min-width: 0; }
@@ -31,7 +31,6 @@
 .sr-panel .sr-ctl { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; min-width: 0; min-height: 44px; }
 .sr-panel .sr-cap { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0 6px;   /* (6 px under the words: the thumb at the end of its track no longer covers 'No waist' or 'Open', play-test 17 Nov 2026) */ font: 500 var(--fs-12)/16px var(--font-ui); color: var(--text-3); }
 .sr-panel .sr-cap b { font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
-.sr-panel .sr-ctl input[type="range"] { width: 100%; min-width: 0; height: 32px; margin: 0; }   /* (the app's 32 px thumb fits inside it, clear of the caption above) */
 .sr-panel .sr-ctl-seg { display: flex; align-items: center; gap: 14px; min-height: 44px; }
 .sr-panel .sr-ctl-seg .sr-cap { padding: 0; white-space: nowrap; }
 .sr-panel .sr-seg { display: flex; gap: 16px; }

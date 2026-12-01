@@ -11,6 +11,7 @@ import { useActionRoom, cardMaxHeight } from './action-room.ts';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type CSSProperties } from 'react';
 import './action.css';
 import { OrderIcon } from './icons.tsx';
+import { SliderRow } from '../controls/SliderRow.tsx';
 import { Icon } from '../shell/icons.tsx';
 import { useUi } from '../ui-store.ts';
 import { sheetFoot, pillSpace } from '../shell/room.ts';
@@ -75,16 +76,11 @@ function Slider({ v, vs, index, setRef }: { v: Extract<Verb, { type: 'slider' }>
   const x = drag ?? vs.num!, name = v.short || v.label;
   const send = (val: number) => { updateParams((p) => { v.set(p, val); return p; }, { label: v.hist, history: fresh.current }); fresh.current = false; };
   return (
-    <div className="ac-c ac-slider">
-      <div className="ctl-top">{v.icon && <OrderIcon n={v.icon} className="ac-ic" />}<span className="ctl-name">{name}</span><span className="ctl-val"><SwitchNum text={v.format(x)} /></span></div>
-      <div className="range-wrap" style={{ '--p': Math.min(1, Math.max(0, (x - v.min) / (v.max - v.min))) } as CSSProperties}>
-        <input ref={(el) => setRef(index, el)} type="range" min={v.min} max={v.max} step={v.step} value={x} aria-label={v.label ?? ''} aria-description={v.tickNames}
-          onPointerDown={() => { fresh.current = true; }} onKeyDown={() => { fresh.current = true; }}
-          onInput={(e) => { const val = parseFloat((e.target as HTMLInputElement).value); setDrag(val); send(val); }}
-          onPointerUp={() => setDrag(null)} onBlur={() => setDrag(null)} onChange={() => { /* (the input event carries it) */ }} />
-        {v.ticks && <div className="ac-ticks" aria-hidden="true">{v.ticks.map((t) => <i key={t} className="ac-tick" style={{ '--t': (t - v.min) / (v.max - v.min) } as CSSProperties} />)}</div>}
-      </div>
-    </div>
+    <SliderRow name={name} value={<SwitchNum text={v.format(x)} />} frac={(x - v.min) / (v.max - v.min)} inputRef={(el) => setRef(index, el)}
+      input={{ min: v.min, max: v.max, step: v.step, value: x, 'aria-label': v.label ?? '', 'aria-description': v.tickNames,
+        onPointerDown: () => { fresh.current = true; }, onKeyDown: () => { fresh.current = true; },
+        onInput: (e) => { const val = parseFloat((e.target as HTMLInputElement).value); setDrag(val); send(val); },
+        onPointerUp: () => setDrag(null), onBlur: () => setDrag(null), onChange: () => { /* (the input event carries it) */ } }} />
   );
 }
 

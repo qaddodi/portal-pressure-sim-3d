@@ -69,5 +69,5 @@ test('Settings opens the panel as its own page (no "not yet" line), and lists Fr
   assert.match(src, /body: <Advanced \/>/);
   assert.match(src, /onClick=\{openFromReadings\}/);
   const view = readFileSync('src/ui/settings/Advanced.tsx', 'utf8');
-  for (const cls of ['p-body chart-body adv-body', 'section chart-sec', 'section-body', 'ctl-top', 'ctl-label', 'ctl-val', 'range-wrap', 'reset-btn', 'toggle-row', 'order-grid', 'order-btn', 'ob-t']) assert.ok(view.includes(cls), `the 2D class ${cls}`);
+  for (const cls of ['p-body chart-body adv-body', 'section chart-sec', 'section-body', 'ctl-top', 'ctl-label', 'SliderRow', 'reset-btn', 'toggle-row', 'order-grid', 'order-btn', 'ob-t']) assert.ok(view.includes(cls), `the 2D class ${cls}`);
 });

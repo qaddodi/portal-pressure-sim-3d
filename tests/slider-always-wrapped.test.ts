@@ -1,22 +1,43 @@
-// 1 Dec 2026: the "Your guess" slider (InteractControls.tsx) was a bare input with no `.range-wrap`, so it had no drawn track or fill while every other slider
-// had both (the wrapper draws them, app-02-controls.css). Rule: every <input type="range"> in a component sits directly in a `.range-wrap`.
+// Mohammad, 1 Dec 2026: "the sliders should be unified across the app", his pick U1 (docs/approved/sliders.md): name, a 140 px track, the value, on one line.
+// Root cause of the mismatch: five sites each wrapped the one `.range-wrap` base in their own markup and type (and the Your guess slider had no wrapper, so no track).
+// Rule held here: an <input type="range"> is written in exactly one component, controls/SliderRow.tsx, and every slider site uses it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
+import { createServer } from 'vite';
 
 const files = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? files(p) : p.endsWith('.tsx') ? [p] : []; });
 
-test('every range input is inside a .range-wrap', () => {
-  let seen = 0;
-  for (const f of files('src/ui')) {
-    const lines = readFileSync(f, 'utf8').split('\n');
-    lines.forEach((l, i) => {
-      if (!l.includes('type="range"')) return;
-      seen++;
-      const before = lines.slice(Math.max(0, i - 3), i + 1).join('\n');
-      assert.match(before, /className="range-wrap"/, `${f}:${i + 1} range input is not inside a .range-wrap`);
-    });
+test('the range input is written only in SliderRow', () => {
+  const own = files('src/ui').filter((f) => !f.endsWith('SliderRow.tsx')).filter((f) => readFileSync(f, 'utf8').includes('type="range"'));
+  assert.deepEqual(own.map((f) => f.replaceAll('\\', '/')), []);
+});
+
+test('every slider site draws a SliderRow', () => {
+  for (const f of ['src/ui/action/ActionCard.tsx', 'src/ui/action/stent/StentPanel.tsx', 'src/ui/cards/SlideControls.tsx', 'src/ui/cards/InteractControls.tsx', 'src/ui/settings/Advanced.tsx']) {
+    assert.match(readFileSync(f, 'utf8'), /<SliderRow\b/, `${f} draws its slider as a SliderRow`);
   }
-  assert.ok(seen >= 5);
+});
+
+test('a SliderRow mounts: name, one wrapped range input with --p, value; a start ring and a band only when asked', { timeout: 120_000 }, async () => {
+  const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true } });
+  try {
+  const { SliderRow } = await server.ssrLoadModule('/src/ui/controls/SliderRow.tsx');
+  const html = renderToStaticMarkup(createElement(SliderRow, { name: 'Diameter', value: '8.0 mm', frac: 0.3, input: { min: 6, max: 12, step: 0.5, value: 8, 'aria-label': 'Diameter', onChange: () => {} } }));
+  assert.match(html, /class="sl-row"/);
+  assert.match(html, /<span class="sl-n">Diameter<\/span><div class="range-wrap" style="--p:0.3"><input[^>]*type="range"/);
+  assert.match(html, /<b class="sl-v">8.0 mm<\/b>/);
+  assert.doesNotMatch(html, /sl-start|class="normal"/);
+  const wi = renderToStaticMarkup(createElement(SliderRow, { name: 'x', value: 'y', frac: 0.5, start: 0.25, band: { left: '10px', width: '20px' }, input: { min: 0, max: 1, onChange: () => {} } }));
+  assert.match(wi, /--s:0.25/); assert.match(wi, /sl-start/); assert.match(wi, /class="normal"/);
+  } finally { await server.close(); }
+});
+
+test('one length: the track is the same --len everywhere and never the card width', () => {
+  const css = readFileSync('src/ui/styles/slider-row.css', 'utf8');
+  assert.match(css, /\.sl-row \{ --len: 140px;/);
+  assert.match(css, /\.sl-row \.range-wrap \{[^}]*width: var\(--len\)/);
 });

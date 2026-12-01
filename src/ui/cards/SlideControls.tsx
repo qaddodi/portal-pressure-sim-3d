@@ -8,6 +8,7 @@ import { useLapse, lapseText } from '../../decks/hp/lapse.ts';
 import { pickCompare, dragWhatIf, whatIfStart, pickScale, dragToolOption, toolOptionStart, strainHold } from '../talk/controls-run.ts';
 import { useVariant } from '../talk/variant-words.ts';
 import { useStates } from '../../decks/hp/calc.ts';
+import { SliderRow } from '../controls/SliderRow.tsx';
 
 /** 2D shows no scale pill (Anatomy, Lobule, Sinusoid) in a talk; kept off here the same. */
 export const SCALE_PILL = false;
@@ -83,20 +84,11 @@ function WhatIf({ slide, deck, i }: { slide: Slide; deck: Deck; i: number }) {
   const frac = (x: number) => Math.min(1, Math.max(0, (x - w.min) / (w.max - w.min)));
   const bare = !!w.unit && w.label.toLowerCase().startsWith(w.unit.toLowerCase());
   const shown = w.unit ? `${v.toFixed(w.step >= 1 ? 0 : 1)}${bare ? '' : ` ${w.unit}`}` : '';
-  const wrap = { '--p': frac(v), '--s': frac(v0) } as CSSProperties;
   return (
     <div className="pz-wi" role="group" aria-label={`What if: ${w.label}`}>
-      <span className="pzi-l"><span className="pzi-k">What if</span>{w.label}</span>
-      <div className="pzi-t">
-        {w.ends ? <span className="pzi-e">{w.ends[0]}</span> : null}
-        <div className="range-wrap" style={wrap}>
-          <span className="sl-start" aria-hidden="true" />
-          <input type="range" min={w.min} max={w.max} step={w.step} value={v} aria-label={`What if: ${w.label}`}
-            onChange={(e) => { const x = +e.target.value; setV(x); if (w.tool) dragToolOption(deck, i, w.tool, x); else dragWhatIf(deck, i, w.paths, x); }} onPointerUp={(e) => e.currentTarget.blur()} />
-        </div>
-        {w.ends ? <span className="pzi-e">{w.ends[1]}</span> : null}
-      </div>
-      {w.unit ? <output className="pzi-v">{shown}</output> : null}
+      <SliderRow name={<><span className="sl-k">What if</span> {w.label}</>} value={shown} frac={frac(v)} start={frac(v0)}
+        input={{ min: w.min, max: w.max, step: w.step, value: v, 'aria-label': `What if: ${w.label}`,
+          onChange: (e) => { const x = +e.target.value; setV(x); if (w.tool) dragToolOption(deck, i, w.tool, x); else dragWhatIf(deck, i, w.paths, x); }, onPointerUp: (e) => e.currentTarget.blur() }} />
     </div>
   );
 }

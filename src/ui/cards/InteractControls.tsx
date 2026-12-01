@@ -1,6 +1,7 @@
 // The room's part of a slide that asks (decks/interact.ts), under the words of the slide's first card: tap to show the answer, pick one of the options, or slide to a guess and lock it in.
 // Before and after the commit are drawn in the SAME place (stacked in one grid cell, the idle one hidden), so the card never changes size when the room commits (the rule for every card).
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
+import { SliderRow } from '../controls/SliderRow.tsx';
 import type { Slide, Deck } from '../../decks/schema.ts';
 import { wasRight } from '../../decks/interact.ts';
 import { useInteract } from '../deck/interact-state.ts';
@@ -34,10 +35,8 @@ export function InteractControls({ slide, deck }: { slide: Slide; deck: Deck }) 
           ) : null}
           {c.kind === 'predict' ? (
             <div className="pz-int-guess">
-              <div className="range-wrap" style={{ '--p': Math.min(1, Math.max(0, (guess - c.min) / (c.max - c.min || 1))) } as CSSProperties}>
-                <input type="range" min={c.min} max={c.max} step={c.step ?? 1} value={guess} aria-label={`Your guess for ${c.reading}`} onChange={(e) => setGuess(+e.target.value)} />
-              </div>
-              <output>{num(guess, c.unit)}</output>
+              <SliderRow name="Your guess" value={num(guess, c.unit)} frac={(guess - c.min) / (c.max - c.min || 1)}
+                input={{ min: c.min, max: c.max, step: c.step ?? 1, value: guess, 'aria-label': `Your guess for ${c.reading}`, onChange: (e) => setGuess(+e.target.value) }} />
               <button type="button" className="pz-int-go pz-abb" onClick={() => commit(guess)}>Lock in</button>
             </div>
           ) : null}

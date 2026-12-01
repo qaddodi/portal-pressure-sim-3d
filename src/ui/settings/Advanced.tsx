@@ -9,6 +9,7 @@ import { currentParams, updateParams, useParamsTick } from '../action/params.ts'
 import { sendAction } from '../action/send.ts';
 import { prefs } from '../readings/dom2d.ts';
 import { ADV_ACTS, ADV_CONTROLS, ADV_SECTIONS, advChanged, advGet, advLabel, advSet, normalBand, type AdvControl, type AdvSlider } from './advanced.ts';
+import { SliderRow } from '../controls/SliderRow.tsx';
 
 // 2D chart.js: the Advanced sections start open; the saved set holds the ones closed.
 const OPEN_KEY = 'pps.chartOpen3';
@@ -37,19 +38,16 @@ function Slider({ c }: { c: AdvSlider }) {
   const send = (val: number) => { updateParams((q) => { advSet(c, q, val); return q; }, { label: advLabel(c, val), history: fresh.current }); fresh.current = false; };
   return (
     <div className={`ctl${advChanged(c, v) ? ' changed' : ''}${info ? ' info-open' : ''}`}>
-      <div className="ctl-top">
-        <span className="ctl-label">{c.label}{c.info ? <Info text={c.info} open={info} onToggle={() => setInfo(!info)} /> : null}
-          <button type="button" className="reset-btn" title="Reset" aria-label={`Reset ${c.label}`} onClick={() => { if (c.def == null) return; setDrag(null); updateParams((q) => { advSet(c, q, c.def!); return q; }, { label: advLabel(c, c.def, true) }); }}><I n="reset" /></button>
-        </span>
-        <span className="ctl-val">{words}</span>
-      </div>
-      <div className="range-wrap" style={{ '--p': Math.min(1, Math.max(0, (v - c.min) / (c.max - c.min))) } as CSSProperties}>
-        {band ? <span className="normal" title="Normal range" style={band} /> : null}
-        <input type="range" min={c.min} max={c.max} step={c.step} value={v} aria-label={c.label} aria-valuetext={words} data-def={c.def ?? undefined}
-          onPointerDown={() => { fresh.current = true; }} onKeyDown={() => { fresh.current = true; }}
-          onInput={(e) => { const val = parseFloat((e.target as HTMLInputElement).value); setDrag(val); send(val); }}
-          onPointerUp={() => setDrag(null)} onBlur={() => setDrag(null)} onChange={() => { /* (the input event carries it) */ }} />
-      </div>
+      <SliderRow name={c.label} value={words} frac={(v - c.min) / (c.max - c.min)} band={band ?? undefined}
+        input={{ min: c.min, max: c.max, step: c.step, value: v, 'aria-label': c.label, 'aria-valuetext': words, 'data-def': c.def ?? undefined,
+          onPointerDown: () => { fresh.current = true; }, onKeyDown: () => { fresh.current = true; },
+          onInput: (e) => { const val = parseFloat((e.target as HTMLInputElement).value); setDrag(val); send(val); },
+          onPointerUp: () => setDrag(null), onBlur: () => setDrag(null), onChange: () => { /* (the input event carries it) */ } }}
+        after={<div className="ctl-top">
+          <span className="ctl-label">{c.info ? <Info text={c.info} open={info} onToggle={() => setInfo(!info)} /> : null}
+            <button type="button" className="reset-btn" title="Reset" aria-label={`Reset ${c.label}`} onClick={() => { if (c.def == null) return; setDrag(null); updateParams((q) => { advSet(c, q, c.def!); return q; }, { label: advLabel(c, c.def, true) }); }}><I n="reset" /></button>
+          </span>
+        </div>} />
       {c.sub ? <div className="ctl-sub">{c.sub}</div> : null}
       {c.info && info ? <InfoText text={c.info} /> : null}
     </div>
