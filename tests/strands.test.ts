@@ -2,7 +2,7 @@
 // staging he asked for ("doesn't bridge between portal tracts early %"): no portal-portal bridge before F3.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CIRR_VEIN_MAX, CUFF_FULL, FIBRO_ALPHA, FIBRO_EVERY, FIBRO_SHARE, INTIMA_ON, INTIMA_WIN, STRAND_T_LAST, STRAND_T_MAX, TRACT_BY_SEPTA_G, hexReach, septaG, tractRingG, veinRingG } from '../src/scene/lobule/strands.ts';
+import { CIRR_VEIN_MAX, CUFF_FULL, FIBRO_ALPHA, FIBRO_EVERY, FIBRO_SHARE, INTIMA_ON, INTIMA_WIN, SEPTA_THIN_G, STRAND_T_LAST, STRAND_T_MAX, TRACT_BY_SEPTA_G, hexReach, septaG, tractRingG, veinRingG } from '../src/scene/lobule/strands.ts';
 import { cirrhosisStages } from '../src/scene/lobule/model.ts';
 import { growGoal, septaGrowth } from '../src/scene/lobule/growth.ts';
 import { LOBULE_PLATE_FS } from '../src/scene/lobule/plate.ts';
@@ -20,13 +20,15 @@ test('portal-portal septa reach out but do not bridge before about 55%', () => {
   assert.ok(hexReach(0.4) > 0.2, 'septa reach out at F2');
 });
 
-test('cirrhosis stages spread over the slider: bridges about half way, whole at 90% (owner, 1 Dec)', () => {
+test('cirrhosis stages follow the engine: F3 bridges about 35%, thin-septa nodules at 45%, thick at 85-90% (owner, 1 Dec)', () => {
   const G = (c: number): number => septaG(septaGrowth(cirrhosisStages(c).septU));
-  for (const c of [0.1, 0.25, 0.38, 0.45]) assert.ok(2 * hexReach(G(c)) < 1, `no bridge at ${c} (G ${G(c).toFixed(2)})`);
-  assert.ok(hexReach(G(0.25)) > 0.2, 'septa reach out by 25%');
-  assert.ok(2 * hexReach(G(0.6)) >= 1, `bridged by 60% (G ${G(0.6).toFixed(2)})`);
-  assert.ok(G(0.75) < 0.95, `not yet whole at 75% (G ${G(0.75).toFixed(2)})`);
-  assert.ok(G(0.85) > 0.98 && G(0.9) > 0.98, `whole from 85-90% (G ${G(0.85).toFixed(2)})`);
+  for (const c of [0.1, 0.25, 0.3]) assert.ok(2 * hexReach(G(c)) < 1, `no bridge at ${c} (G ${G(c).toFixed(2)})`);
+  assert.ok(hexReach(G(0.2)) > 0.2, 'septa reach out by 20%');
+  // every portal-portal septum is closed (each side's reach past half) by 45%: the compensated preset (40%) is bridging
+  assert.ok(2 * hexReach(G(0.4)) >= 1, `bridging at 40% (G ${G(0.4).toFixed(2)})`);
+  assert.ok(G(0.45) >= SEPTA_THIN_G - 0.01 && hexReach(G(0.45)) >= 0.99, `nodules closed at 45% (G ${G(0.45).toFixed(2)})`);
+  assert.ok(G(0.75) < 0.97, `not yet whole at 75% (G ${G(0.75).toFixed(2)})`);
+  assert.ok(G(0.85) > 0.99 && G(0.9) > 0.99, `whole from 85-90% (G ${G(0.85).toFixed(2)})`);
   let last = 0;
   for (let c = 0.01; c <= 1; c += 0.01) { const g = G(c); assert.ok(g >= last - 1e-9, `G rises with the slider at ${c.toFixed(2)}`); last = g; }
 });
