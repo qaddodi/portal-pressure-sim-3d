@@ -321,7 +321,7 @@ function SceneBridge() {
           if (hit) tapSelect(hit, { picked: cel.highlight.picked, pick: (id) => sceneApi.pick(id), body: true }, false);
           return;
         }
-        if (talkOn()) { openContextMenu(x, y, !!touch, none); return; }   // (a talk: the figure's own menu, Copy and Save figure; nothing is picked)
+        if (talkOn()) return;   // (a talk's figure has no menu: nothing is picked)
         if (cel.view === 'sinusoid') { openContextMenu(x, y, !!touch, none); return; }
         if (cel.view === 'lobule') {
           const h = cel.pickLobule(x, y, raycaster.current), sel = h ? lobuleSel(h) : null;

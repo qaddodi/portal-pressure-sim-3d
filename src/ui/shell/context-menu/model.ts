@@ -4,15 +4,15 @@ import type { ViewId } from '../views.ts';
 
 /** What the pointer was on: a vessel, an organ, a part of the lobule, or nothing. */
 export type CmKind = 'edge' | 'organ' | 'lobule' | 'empty';
-export type CmRowId = 'open' | 'narrow' | 'clot' | 'shunt' | 'doppler' | 'ir' | 'lobule' | 'sinusoid' | 'copy' | 'save' | 'layers';
+export type CmRowId = 'open' | 'narrow' | 'clot' | 'shunt' | 'doppler' | 'ir' | 'lobule' | 'sinusoid' | 'layers';
 export interface CmRow { id: CmRowId; label: string; /** a small word at the right (Open card: "click") */ hint?: string; /** a chevron: the row goes somewhere */ chev?: boolean }
 export interface CmGroup { title: string | null; rows: CmRow[] }
 
 /** The words of the menu (the mock's, menu-mocks.png panels A, T and D). */
 export const CM_WORDS = {
   open: 'Open card', openHint: 'click', narrow: 'Narrow', clot: 'Clot', shunt: 'Add shunt from here', doppler: 'Doppler', ir: 'Test in IR', lobule: 'Open the lobule', sinusoid: 'Open the sinusoid',
-  copy: 'Copy figure', save: 'Save figure', layers: 'Zones, Lymph, Bile, Trichrome', blood: 'Chevrons, Pressure values, Collaterals, Organ names',
-  change: 'Change', look: 'Look', go: 'Go', figure: 'Figure', layersHead: 'Layers', figureView: 'Figure view',
+  layers: 'Zones, Lymph, Bile, Trichrome', blood: 'Chevrons, Pressure values, Collaterals, Organ names',
+  change: 'Change', look: 'Look', go: 'Go', layersHead: 'Layers', figureView: 'Figure view',
   views: { anatomic: 'Anatomy', circuit: 'Circuit', lobule: 'Lobule', sinusoid: 'Sinusoid' } as Record<string, string>,
 } as const;
 
@@ -29,15 +29,13 @@ export interface CmInput {
   /** the top-bar menu the empty figure's Layers row opens has words of its own */ lobuleLayers?: boolean;
 }
 
-const FIGURE: CmGroup = { title: CM_WORDS.figure, rows: [{ id: 'copy', label: CM_WORDS.copy }, { id: 'save', label: CM_WORDS.save }] };
-
-/** The groups of the menu, in order. Open card is first, with no heading; Change, Look, Go, then Figure (always, in every lens and view). Empty groups are left out. */
+/** The groups of the menu, in order: Open card first, with no heading; then Change, Look, Go. Empty groups are left out (no picture rows: Settings > Capture screen covers them, 1 Dec). */
 export function groupsFor(i: CmInput): CmGroup[] {
   const out: CmGroup[] = [];
   const has = (v: string) => i.verbs.has(v);
   if (i.kind === 'empty') {
-    if (i.talk) { out.push(FIGURE); return out; }
-    out.push(FIGURE, { title: CM_WORDS.layersHead, rows: [{ id: 'layers', label: i.lobuleLayers ? CM_WORDS.layers : CM_WORDS.blood, chev: true }] });
+    if (i.talk) return out;
+    out.push({ title: CM_WORDS.layersHead, rows: [{ id: 'layers', label: i.lobuleLayers ? CM_WORDS.layers : CM_WORDS.blood, chev: true }] });
     return out;
   }
   out.push({ title: null, rows: [{ id: 'open', label: CM_WORDS.open, hint: i.touch ? undefined : CM_WORDS.openHint }] });
@@ -54,7 +52,6 @@ export function groupsFor(i: CmInput): CmGroup[] {
   const down = i.view === 'lobule' ? i.kind === 'lobule' : i.view === 'anatomic' || i.view === 'circuit' ? (i.kind === 'edge' ? LIVER_VESSELS.has(i.edge ?? '') : has('lobule')) : false;
   if (down) go.push({ id: i.view === 'lobule' ? 'sinusoid' : 'lobule', label: i.view === 'lobule' ? CM_WORDS.sinusoid : CM_WORDS.lobule });
   if (go.length) out.push({ title: CM_WORDS.go, rows: go });
-  out.push(FIGURE);
   return out;
 }
 
