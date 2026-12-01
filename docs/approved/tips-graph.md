@@ -1,0 +1,14 @@
+# Approved: the TIPS pressure graph (P1, owner 1 Dec 2026)
+
+**Reference:** `/mnt/project-files/mocks/2026-12-01-ir-tips-card/round-2/P1-black.png` and `P1-light.png` (sheet `graph-black.png`, cell P1). The graph is the Pressure profile's own ladder (`src/ui/charts/profile/`), drawn with that chart's looks (`prof.*`, `plot.*`).
+
+## Traits
+- Three zones on the ladder's tints, named over the plot: **PORTAL** (the portal vein), **STENT**, **HEPATIC**; the stent's zone is exactly the stent's width in the picture above.
+- Bare gridlines (every 12), the axis, the unit **mmHg** turned up the left edge. No tick numbers, no title, no dashed guides.
+- The pressure line in the pressure ramp's colours with the ladder's soft fill under it.
+- Two brackets in the ladder's way (ticks up at the ends, the bar broken round "name value"): **Across stent** over the stent, **PPG** across the veins and the stent, the PPG in its rating's colour. No readings on the line: the numbers under the stent already give them.
+- The chart is 190 px (196 on a wide card): the three settings below it got 46 px shorter, so the card keeps its size.
+- Velocity lens is unchanged (its own plot, usual range and gate dots); only its plot top moved 4 px down.
+
+## Rejected
+- P2 (readings on the line, no tints), P3 (red hatched block at the drop) and keeping today's graph. Round 1 G1 to G4 (owner: "none").

@@ -6,8 +6,11 @@
 import type { ChartCtx } from '../../charts/Chart.tsx';
 import { look, type Look } from '../../charts/looks.ts';
 import type { Rgba } from '../../charts/colour.ts';
-import type { Frame, Shape } from '../../charts/scene.ts';
+import type { Frame, Shape, TextShape } from '../../charts/scene.ts';
 import { STENT_SPANS } from '../../../engine/hales/portal/topology.js';
+import { measure } from '../../charts/measure.ts';
+import { pressureColour } from '../../charts/profile/pressure-colour.ts';
+import { RATE_OF } from '../../charts/profile/model.ts';
 import { samplerFor } from '../../../scene/lenses/model.ts';
 import { stentColourAt } from '../../../scene/lenses/stent-lens.ts';
 import { waistSpan, endSpan, profileAt, lumenShown, waistShown } from '../../../engine/hales/portal/stent-geom.js';
@@ -228,9 +231,9 @@ function paintChart(p: Pic, st: StentState, o: ReturnType<typeof traceFor>, L: R
   const { vHi, pHi } = axesOf(st);
   // (The axis runs a fifth past its top tick, as the mock's: the top tick and its number sit clear under the chart's title.)
   const yV = (x: number) => clamp(bot - (x / (vHi * HEAD)) * (bot - top), top - 2, bot), yP = (v: number) => clamp(bot - (v / (pHi * HEAD)) * (bot - top), top - 2, bot);
-  for (let i = 0; i < 4; i++) { const y = bot - ((bot - top) * i) / (3 * HEAD); p.line([G, y, L.W!, y], i ? 'stent.tr.axis' : 'stent.tr.zero', ex); }
   // velocity: the scanner's along the path, the usual range over the stent, a dot at each gate
-  const av = ex * (1 - cm), ap = ex * cm, kd = scanK(id), nm = stentNormal(id, st.d), lo = nm ? nm[0] : 90, hi = nm && Number.isFinite(nm[1]) ? nm[1] : 190;
+  const av = ex * (1 - cm), kd = scanK(id), nm = stentNormal(id, st.d), lo = nm ? nm[0] : 90, hi = nm && Number.isFinite(nm[1]) ? nm[1] : 190;
+  for (let i = 0; i < 4; i++) { const y = bot - ((bot - top) * i) / (3 * HEAD); p.line([G, y, L.W!, y], i ? 'stent.tr.axis' : 'stent.tr.zero', av); }
   p.rect(L.x0!, yV(hi), L.x1! - L.x0!, Math.max(0, yV(lo) - yV(hi)), 'tf.band', av);
   const vLine: number[] = [], vArea: number[] = [];
   for (let i = 0; i <= TRACE_N; i++) { const x = X(o.x[i]!), y = yV(o.v[i]! * kd); vLine.push(x, y); vArea.push(x, y); }
@@ -249,41 +252,66 @@ function paintChart(p: Pic, st: StentState, o: ReturnType<typeof traceFor>, L: R
   for (let g = 0; g < 3; g++) { const j = gateIndex(GATES[g] as number, len); p.dot(X(o.x[j]!), yV(o.v[j]! * kd), 3.2, 'tf.dot', av); }
   p.text(0, L.titleY!, 'Peak velocity, cm/s', 'stent.cap', W11, 'start', av);
   for (let i = 0; i < 3; i++) p.text(0, bot - ((bot - top) * (i + 1)) / (3 * HEAD) - 7, int((vHi * (i + 1)) / 3), 'stent.cap', W11, 'start', av);
-  // pressure: absolute along the path; the PPG and the stent's own drop, two brackets
-  const pLine: number[] = [];
-  for (let i = 0; i <= TRACE_N; i++) pLine.push(X(o.x[i]!), yP(ivc + o.P[i]!));
-  p.line(pLine, 'tf.line', ap);
-  // (the PPG at the left edge: its top is where the line starts, the portal vein; a dashed guide carries the IVC's level across to its foot)
-  const i0 = gateIndex(0, len), i1 = gateIndex(1, len), pIn = ivc + o.P[i0]!, pOut = ivc + o.P[i1]!, pv = ivc + st.ppg, xs = L.x1! - 2, xg = G + 3;
-  p.line([L.x0!, yP(pIn), xs, yP(pIn)], 'stent.drop.guide', ap);
-  p.line([xg, yP(ivc), L.x1!, yP(ivc)], 'stent.drop.guide', ap);
-  p.line([xs - 4, yP(pIn), xs, yP(pIn), xs, yP(pOut), xs - 4, yP(pOut)], 'tf.brk.stent', ap);
-  p.text(xs - 8, yP(pIn) + 12, dpWord(st.dp) as string, 'tf.lab.stent', W12, 'end', ap);
-  p.line([xg + 4, yP(pv), xg, yP(pv), xg, yP(ivc), xg + 4, yP(ivc)], 'tf.brk.ppg', ap);
-  // its words beside it, in the clear (no word on a line). The lines are the chart's rules, the two dashed guides and the trace; the word stands halfway down the bracket, else at the nearest
-  // height above or below that where none of them runs through it. The spot it has stays while it is clear, so it never hops about as a slider moves.
-  const bh = yP(ivc) - yP(pv), yIvc = yP(ivc);
-  const pw = ppgWord(st.ppg) as string, tx0 = xg + 8, tx1 = tx0 + pw.length * 7.2 + 4;
-  const rules = [yP(pIn), yIvc]; for (let i = 0; i < 4; i++) rules.push(bot - ((bot - top) * i) / (3 * HEAD));
-  // (the trace is walked segment by segment in small steps, so a steep drop between two samples is never stepped over)
-  const clearAt = (y: number) => {
-    for (const r of rules) if (Math.abs(r - y) < 9) return false;
-    for (let i = 0; i < TRACE_N; i++) {
-      const xa = pLine[2 * i]!, xb = pLine[2 * i + 2]!, ya = pLine[2 * i + 1]!, yb = pLine[2 * i + 3]!;
-      if (Math.max(xa, xb) < tx0 - 2 || Math.min(xa, xb) > tx1) continue;
-      const n = Math.max(1, Math.ceil(Math.abs(yb - ya) / 3));
-      for (let q = 0; q <= n; q++) { const x = xa + ((xb - xa) * q) / n; if (x >= tx0 - 2 && x <= tx1 && Math.abs(ya + ((yb - ya) * q) / n - y) < 9) return false; }
-    }
-    return true;
+  // pressure: the Pressure profile's own ladder (owner's P1, 1 Dec 2026, mocks round-2): its three zones on their tints (portal vein, stent, hepatic vein), bare gridlines, the unit turned up the
+  // left edge, the line in the pressure ramp with its soft fill, and the stent's own drop and the PPG as the ladder's brackets (ticks up at the ends, the bar broken round "name value"). Every
+  // look is the profile's (`prof.*`, `plot.*`), so the two cannot drift apart.
+  paintLadder(p, st, o, L, q, X);
+}
+
+/** The ladder's looks: the Pressure profile chart's own host and 12 px type. */
+const PROF = { host: 'prof', px: 12, sm: 12 };
+const OUTLINE = 2.5;
+
+function paintLadder(p: Pic, st: StentState, o: ReturnType<typeof traceFor>, L: Record<string, number>, q: ChartIn, X: (cm: number) => number): void {
+  const { ivc } = q, ap = q.ex * q.cm, c = p.c, W = L.W!, G = GUTTER;
+  const { pHi } = axesOf(st), top = L.plotTop!, Z = L.pZero!, B = L.cTop! + L.chH! - 2;
+  const pl = (key: string, state?: Record<string, unknown>) => look(c, PROF, key, state);
+  const yP = (v: number) => clamp(Z - ((Z - top) * v) / pHi, top - 2, Z);
+  const fade = (col: Rgba | undefined, k = 1): Rgba => mul(col ?? [0, 0, 0, 0], ap * k);
+  const word = (x: number, y: number, s: string, k: Look, anchor: 'start' | 'middle' | 'end', extra: Partial<TextShape> = {}) => {
+    const h = k.halo ? { ...k.halo, w: Math.min(k.halo.w, OUTLINE) } : undefined;
+    p.shapes.push({ k: 'text', x, y, s, size: 12, weight: k.weight, color: k.fill!, anchor, baseline: 'middle', alpha: ap, ...(h ? { halo: h } : {}), ...extra });
   };
-  let ppgY = keep.ppgPick > 0 && clearAt(keep.ppgPick) ? keep.ppgPick : 0;
-  if (!ppgY) {
-    const mid = bh < 28 ? yIvc + 10 : (yP(pv) + yIvc) / 2, lo = bh < 28 ? yIvc + 4 : yP(pv) + 8, hi = bot - 6;   // (inside the bracket first, then under its foot)
-    for (let d = 0; d <= 60 && !ppgY; d += 2) for (const y of d ? [mid - d, mid + d] : [mid]) if (y >= lo && y <= hi && clearAt(y)) { ppgY = y; break; }
-    if (!ppgY) ppgY = mid;
+  // the zones: the portal vein, the stent, the hepatic vein, each named over the plot, rounded with the plot's band
+  const zy = top - 16;
+  p.shapes.push({ k: 'clip', x: 0, y: zy, w: W, h: B - zy, r: 10 });
+  const zones: [number, number, string, string][] = [[0, L.x0!, 'PORTAL', 'prof.zone.pre'], [L.x0!, L.x1!, 'STENT', 'prof.zone.liver'], [L.x1!, W, 'HEPATIC', 'prof.zone.post']];
+  for (const [xa, xb, , key] of zones) p.shapes.push({ k: 'rect', x: xa, y: zy, w: xb - xa, h: B - zy, fill: fade(pl(key).fill) });
+  p.shapes.push({ k: 'unclip' });
+  const zt = pl('prof.zone.text');
+  // (a name stands whole inside the card: centred on its zone, never past either edge)
+  for (const [xa, xb, name] of zones) {
+    const nw = measure(name, 12, zt.weight ?? 600) + 0.06 * 12 * name.length;
+    word(clamp((xa + xb) / 2, nw / 2 + 2, W - nw / 2 - 2), top - 8, name, zt, 'middle', { ls: 0.06 });
   }
-  keep.ppgPick = ppgY;
-  p.text(tx0, ppgY, pw, 'tf.lab.ppg', W12, 'start', ap);
-  p.text(0, L.titleY!, 'Pressure, mmHg', 'stent.cap', W11, 'start', ap);
-  for (let i = 0; i < 3; i++) p.text(0, bot - ((bot - top) * (i + 1)) / (3 * HEAD) - 7, int((pHi * (i + 1)) / 3), 'stent.cap', W11, 'start', ap);
+  // the gridlines, bare (the 12s), the axis, the unit turned up the left edge
+  const gl = pl('plot.grid.line');
+  for (let g = 12; g < pHi; g += 12) p.shapes.push({ k: 'line', x1: G - 6, x2: W, y1: yP(g), y2: yP(g), pen: { color: fade(gl.stroke), w: gl.width ?? 1 } });
+  const ax = pl('prof.axis');
+  p.shapes.push({ k: 'line', x1: G - 6, x2: W, y1: Z, y2: Z, pen: { color: fade(ax.stroke), w: ax.width ?? 1 } });
+  const uk = pl('plot.unit');
+  word(G / 2 + 0.26 * 12, (top + Z) / 2, 'mmHg', uk, 'middle', { rot: -90 });
+  // the line, a piece to every fourth sample, each in the ramp's colour at its middle, with the soft fill under it
+  const ln = pl('prof.line'), fillK = pl('prof.fill').opacity ?? 0.16, STEP = 4;
+  for (let i = 0; i < TRACE_N; i += STEP) {
+    const j = Math.min(TRACE_N, i + STEP), xa = X(o.x[i]!), xb = X(o.x[j]!), ya = yP(ivc + o.P[i]!), yb = yP(ivc + o.P[j]!);
+    const col = pressureColour(c.look, ivc + (o.P[i]! + o.P[j]!) / 2);
+    p.shapes.push({ k: 'band', top: [xa, ya, xb, yb], bottom: [xa, Z, xb, Z], fill: [col[0], col[1], col[2], fillK * ap] });
+  }
+  for (let i = 0; i < TRACE_N; i += STEP) {
+    const j = Math.min(TRACE_N, i + STEP), col = pressureColour(c.look, ivc + (o.P[i]! + o.P[j]!) / 2);
+    p.shapes.push({ k: 'path', pts: [X(o.x[i]!), yP(ivc + o.P[i]!), X(o.x[j]!), yP(ivc + o.P[j]!)], pen: { color: mul(col, ap), w: ln.width ?? 3, cap: ln.cap ?? 'round', join: ln.join ?? 'round' } });
+  }
+  // the brackets: the stent's own drop over the stent, the PPG across the veins and the stent (the ladder's HVPG inside its PPG)
+  const bracket = (name: string, val: number, xa: number, xb: number, y: number, rate: string) => {
+    const bp = pl('prof.br.path', { rate }), bt = pl('prof.br.text', { rate }), bk = pl('prof.br.k');
+    const pen = { color: fade(bp.stroke), w: bp.width ?? 1.5, cap: 'round' as const, join: 'round' as const };
+    const nm = `${name} `, vs = ten(val), nw = measure(nm, 12, bk.weight ?? 600), vw = measure(vs, 12, bt.weight ?? 700), mid = (xa + xb) / 2, ww = nw + vw;
+    const gapL = Math.min(mid - ww / 2 - 7, xb), gapR = Math.max(mid + ww / 2 + 7, xa);
+    p.shapes.push({ k: 'path', pts: [xa, y - 3.6, xa, y, gapL, y], pen }, { k: 'path', pts: [xb, y - 3.6, xb, y, gapR, y], pen });
+    word(mid - ww / 2, y + 4.3, nm, bk, 'start');
+    word(mid - ww / 2 + nw, y + 4.3, vs, bt, 'start');
+  };
+  bracket('Across stent', st.dp, L.x0!, L.x1!, Z + 20, 'none');
+  bracket('PPG', st.ppg, L.x0! / 2, L.x1! + (W - L.x1!) / 2, Z + 42, (RATE_OF.ppg as (v: number) => string)(st.ppg));
 }

@@ -29,9 +29,9 @@ test('the PPG word stands clear of every rule, guide and the trace; nothing is d
       for (const [i, fp] of CASES.entries()) {
         const st = stentState(fp, 'TIPS', null), keep = newKeep();
         const f = tipsFigureFrame(st, ctxOf(look, w), { lens: 'pressure', labels: true, chart: true, keep });
-        const ppg = f.shapes.find((s): s is TextShape => s.k === 'text' && /^PPG /.test(s.s) && (s.alpha ?? 1) > 0.5);
+        const ppg = f.shapes.find((s): s is TextShape => s.k === 'text' && s.s === 'PPG ' && (s.alpha ?? 1) > 0.5);
         assert.ok(ppg, `${look} ${w} #${i}: the PPG word`);
-        const bx0 = ppg.x - 1, bx1 = ppg.x + ppg.s.length * 6.6, by0 = ppg.y - 6, by1 = ppg.y + 6;
+        const bx0 = ppg.x - 1, bx1 = ppg.x + 8 * 6.6, by0 = ppg.y - 6, by1 = ppg.y + 6;   // ("PPG " and its number)
         for (const s of f.shapes) {
           if (s.k !== 'path' || !s.pen || (s.pen.color[3] ?? 1) < 0.05) continue;
           const pts = (s as PathShape).pts;
