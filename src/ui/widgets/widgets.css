@@ -66,7 +66,10 @@
 .wg-col[data-away] > * { pointer-events: none; }
 /* every card is a slide card's width on this screen (place.ts columnRect, galleryRect: layout/slide-scale.ts) */
 .wg-col > .wg-card { width: 100%; }
-.wg-col .wg-card.swap { box-shadow: var(--glass-shadow), 0 0 0 2px var(--accent); }
+.wg-col .wg-card.swap { opacity: .45; }   /* (the card a drop would swap dims: no ring, an outline he rejected on cards; card rec 7) */
+.wg-col > .wg-card { transition: opacity var(--d-small) var(--ease); }
+/* the room the column opens where a dragged card would land (card rec 7): empty, the card's own height; the cards under it glide down (column-glide.ts) */
+.wg-col > .wg-slot { flex: none; width: 100%; pointer-events: none; }
 .wg-edit {
   min-height: var(--hit, 36px); padding: 0 4px; border: 0; background: none; font: 600 var(--t-lab) var(--ui); color: var(--accent); cursor: pointer;
   animation: wg-in var(--d-surface) var(--ease-arrive) both;
@@ -92,7 +95,7 @@
 }
 /* (in the gallery, one glass like a menu, glass is never nested: a card is a faint tile of it, no outline) */
 .wg-list .wg-card { flex: none; width: 100%; background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: none; cursor: grab; touch-action: pan-y; }
-.wg-card.dragging { position: fixed; left: 0; top: 0; z-index: var(--z-popover); pointer-events: none; animation: none; box-shadow: 0 18px 40px rgb(0 0 0 / .35); }
+.wg-card.dragging { position: fixed; left: 0; top: 0; z-index: var(--z-popover); pointer-events: none; animation: none; box-shadow: var(--glass-shadow); }   /* (the card's own lift, card rec 7) */
 
 /* ── Phone and upright iPad: the card is the sheet (owner's pick Q2, 1 Dec): one glass rising from the dock as every phone sheet does (6 px in from the sides, the sheet's radius,
    shadow and hairline), the grab bar on its top edge, the card's group and "1 of 7" in its head, the four groups in the raised control at its foot. No arrows: it swipes. ── */

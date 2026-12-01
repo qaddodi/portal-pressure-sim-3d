@@ -18,6 +18,7 @@ const REVIEWED: Record<string, string> = {
   'src/ui/shell/use-bar-fit.ts': 'fits from a timer (`soon`)',
   'src/ui/cards/SlideControls.tsx': 'fits only when the host\'s width changed, and the fit writes inside it',
   'src/ui/action/ActionCard.tsx': 'reads the card\'s height into the room store',
+  'src/ui/widgets/WidgetsUi.tsx': 'the pinned column\'s glide: reads the cards\' tops in the delivery and writes only an animation (transform), never a size (column-glide.ts, card rec 6)',
   'src/ui/surface/wire.ts': 'reads the panel\'s height into the room channel; the box it observes is placed by the shell\'s numbers, which the height never changes',
   'src/scene/labels/LabelLayer.tsx': 'reads the key\'s size into the controller',
   'src/ui/case/CaseBar.tsx': 'reads the strip\'s width into a ref, for the drag',
