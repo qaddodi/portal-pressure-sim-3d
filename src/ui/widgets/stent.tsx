@@ -74,7 +74,7 @@ export function StentPicture(): ReactNode {
         {view === 'curves' && has ? <div className="wg-slayer wg-sover ir-tips" data-sub="curves" data-on=""><CurvesView which={at} h={150} /></div> : null}
         <div className="wg-snone" data-on={has ? undefined : ''} inert={has || undefined}>
           <p>No TIPS in this patient.</p>
-          <button type="button" className="btn primary sm" onClick={placeTips}>Place a TIPS</button>
+          <button type="button" className="wg-actb" onClick={placeTips}>Place a TIPS</button>
         </div>
       </div>
       <p className="wg-sfoot">{has ? `${ROUTE[at]} · ${still ? 'no flow' : 'patent'}.` : 'No stent.'}</p>

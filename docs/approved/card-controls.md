@@ -33,3 +33,7 @@ Rejected: A2 (everything on the face), A3 (everything on the back), 2.2 (the Dop
 - Rec 24: where the back is narrower than 380 px (a 375 px phone), the stent's View words go under the row's name.
 - The flipped back stands alone: the face under it is hidden by opacity, which no part of a picture can undo (the TIPS card's Tube vs patient chart stood through the back, e9888ef3).
 - Watch a procedure: the play glyph alone, no disc behind it (the mock's round fill was a pill with a fill, G2).
+
+## 6. The foot action as a word (Opus first-principles review rec 78, all yes 1 Dec 2026)
+- Option 1 (recommended, approved): the foot action is the accent word at the end of the foot line, in A1's place, same tap size. No filled button inside a card. Measure, Place a TIPS, Band and Drain share one rule (`.wg-actb` and its siblings in `controls.css`): weight 600, the label size, `--accent`, no fill, ring or shadow; disabled reads `--text-3`. The slide's scope card Band goes the same way (`.pz-tool[data-kind="scope"] .btn.endo-band`). Tests' own panes keep their buttons (untouched, his order). Rejected: 2, keep the filled buttons.
+- Rec 90: the base `.wg-card` ring was unused (every consumer overrides its shadow) and is gone. The gallery keeps its .5 px hairline: the menus (`.menu`) carry the same ring, so the "take both off if the menus have none" condition is not met. Test `tests/card-foot-words.test.ts`.
