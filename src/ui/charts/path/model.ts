@@ -292,6 +292,11 @@ export interface PathOpts {
   tiled?: ReadonlySet<string>;
   /** the room the card has for its picture, px: when the picture is taller, its rows stand closer first (2D's tight layout, 6 px rows) */
   room?: number;
+  /** the room the card LANDED with: it picks the form (the whole chart or the small map) once;
+   *  a later, smaller room only tightens the picture in that form, so a kept card never flips between the two */
+  formRoom?: number;
+  /** the form already picked from `formRoom` (set inside pathLayout, never by a caller) */
+  keep?: 'chart' | 'map';
 }
 export interface PathLayout {
   of: string; spec: Spec; W: number; compact: boolean; card: boolean; tight: boolean; H: number;
@@ -307,6 +312,10 @@ export interface PathLayout {
 
 /** Everything that does not change with the patient (tool-path.js layout): the columns, the nodes' words and their heights, the rooms reserved, the total height. */
 export function pathLayout(ofIn: string, patientIn: any, W: number, o: PathOpts = {}, tight = false, small = false, fit = 1): PathLayout {
+  if (o.formRoom && o.formRoom > 0 && !o.keep) {
+    const f0 = pathLayout(ofIn, patientIn, W, { ...o, room: o.formRoom, formRoom: undefined });
+    return pathLayout(ofIn, patientIn, W, { ...o, formRoom: undefined, keep: f0.compact ? 'map' : 'chart' }, tight, small || f0.compact, fit);
+  }
   const of = knownOf(ofIn), spec = (PATHS as any)[of] as Spec, card = isCardKind(spec.kind), phone = !!o.phone, tiled = o.tiled ?? new Set<string>();
   // (a fit also stands the gaps at their least: 4 px rows, 6 and 3 round the rules)
   const roles = rolesAt(fit), G = fit < 1 ? 4 : tight ? 6 : GAP, R1 = fit < 1 ? 6 : tight ? 8 : 12, R2 = fit < 1 ? 3 : tight ? 4 : 7;
@@ -358,17 +367,20 @@ export function pathLayout(ofIn: string, patientIn: any, W: number, o: PathOpts 
     // (2D takes the small map whatever its height; here it is taken only where it is shorter, so the room never makes the picture stand further past it than the chart did)
     let best = L;
     // (made with no room of its own: the fit below is this function's last step, taken once, never inside the small map's)
-    if (!compact) { const m = pathLayout(ofIn, patientIn, W, { ...o, room: undefined }, true, true); if (m.H < best.H) best = m; }
+    // (a card that landed as the whole chart keeps it: the room only tightens it, and the small map is the last resort once the chart at its least still stands past the room)
+    const chartKept = o.keep === 'chart';
+    if (!compact && !chartKept) { const m = pathLayout(ofIn, patientIn, W, { ...o, room: undefined }, true, true); if (m.H < best.H) best = m; }
     // The last resort (L12): the whole path fitted. The type above 12 px steps down toward 12 and the gaps stand at their least:
     // the gentlest step that brings the path inside its room, the chart as it stands before the small map, else the last step (every role at 12 px).
     // Never under 12 px: what is still past its room after this is a look decision, not a smaller word.
     for (const k of FIT_STEPS) {
       if (best.H <= o.room) break;
-      const f = pathLayout(ofIn, patientIn, W, o, true, small, k), g = compact || small ? null : pathLayout(ofIn, patientIn, W, o, true, true, k);
+      const f = pathLayout(ofIn, patientIn, W, o, true, small, k), g = compact || small || chartKept ? null : pathLayout(ofIn, patientIn, W, o, true, true, k);
       const fits = [f, g].find((c) => c && c.H <= o.room!);
       if (fits) { best = fits; break; }
       for (const c of [f, g]) if (c && c.H < best.H) best = c;
     }
+    if (chartKept && !compact && best.H > o.room) { const m = pathLayout(ofIn, patientIn, W, { ...o, room: undefined }, true, true); if (m.H < best.H) best = m; }
     return best;
   }
   return L;

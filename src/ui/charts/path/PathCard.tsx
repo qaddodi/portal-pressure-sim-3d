@@ -1,4 +1,4 @@
-import { useContext, useMemo } from 'react';
+import { useContext, useMemo, useRef } from 'react';
 import { Chart, ChartEnv } from '../Chart.tsx';
 import { useUi } from '../../ui-store.ts';
 import type { Fingerprint } from '../fmt.ts';
@@ -24,10 +24,14 @@ export interface PathProps {
 export function PathCard({ of = 'first-visit', patient = null, fp = null, tiled, room }: PathProps) {
   const env = useContext(ChartEnv), app = useUi((s) => s.device), phone = phoneLayout(env?.device ?? app);
   const p = useMemo(() => pathPatient(of, patient, fp), [of, patient, fp]);
-  const key = JSON.stringify([of, p, phone, room, tiled ? [...tiled] : null]);
+  // (the room the card landed with picks its form once; the screen's size, or another algorithm, starts it again)
+  const landed = useRef<{ k: string; room: number } | null>(null), vp = useUi((st) => st.vp), lk = `${of}|${phone}|${vp.w}x${vp.h}`;
+  if (room && room > 0 && (!landed.current || landed.current.k !== lk)) landed.current = { k: lk, room };
+  const formRoom = landed.current?.k === lk ? landed.current.room : undefined;
+  const key = JSON.stringify([of, p, phone, room, formRoom, tiled ? [...tiled] : null]);
   return (
     <div className="pz-path">
-      <Chart tag="chart:path" deps={[key]} label={pathWords(of, p)} build={(c) => pathFrame({ of, patient: p, opts: { phone, tiled, room } }, c)} />
+      <Chart tag="chart:path" deps={[key]} label={pathWords(of, p)} build={(c) => pathFrame({ of, patient: p, opts: { phone, tiled, room, formRoom } }, c)} />
     </div>
   );
 }
