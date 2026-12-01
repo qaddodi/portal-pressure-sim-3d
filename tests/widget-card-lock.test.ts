@@ -30,7 +30,8 @@ test('a card shows only once its pictures have drawn, or after its longest wait'
 
 test('the card is wired to the lock: unseen while it waits, its min-height the lock, read with the lock let go, on the real clock', () => {
   const ui = readFileSync(`${ROOT}src/ui/widgets/WidgetsUi.tsx`, 'utf8');
-  assert.match(ui, /data-wait=\{shown \? undefined : ''\}/);
+  // (and while it is far from the gallery's view, undrawn: Fable rec 47)
+  assert.match(ui, /data-wait=\{shown && near \? undefined : ''\}/);
   // a fixed height, not a least one: the card neither shrinks nor grows on screen
   assert.match(ui, /height: lockH \|\| undefined/);
   assert.doesNotMatch(ui.replace(/minHeight: CARD_MIN_H,/g, ""), /minHeight: /, "the lock is a fixed height, never a min-height (the one min-height is the tile floor, CARD_MIN_H)");
