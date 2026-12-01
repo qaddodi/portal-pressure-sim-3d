@@ -105,7 +105,7 @@ const keysOf = (src: string, decl: string): string[] => {
 test('G4: the shell Figure has no write-only key, and none of its keys is a twin of a Blood switch (W2)', () => {
   const shell = readFileSync('src/ui/shell/store.ts', 'utf8'), blood = readFileSync('src/scene/blood/options.ts', 'utf8');
   const figure = keysOf(shell, 'export interface Figure'), bloodKeys = keysOf(blood, 'export interface BloodChoice');
-  assert.deepEqual(figure.sort(), ['bile', 'labelLevel', 'lymph', 'reticulin', 'trichrome', 'zones']);
+  assert.deepEqual(figure.sort(), ['bile', 'hne', 'labelLevel', 'lymph', 'reticulin', 'trichrome', 'zones']);
   assert.ok(bloodKeys.includes('chevrons') && !bloodKeys.includes('keyStreaks'));
   assert.deepEqual(figure.filter((k) => bloodKeys.includes(k)), [], 'a key lives in one store: the Blood menu owns its five, the shell the lobule layers and the label level');
   const others = sources().filter((f) => f !== 'src/ui/shell/store.ts').map((f) => readFileSync(f, 'utf8'));

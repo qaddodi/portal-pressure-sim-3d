@@ -435,7 +435,7 @@ def mac(kind, d):
         return S.svg([(1, 'lens'), (2, 'lens-row')])
     if kind == 'lobule':
         chrome(S, 'Compensated cirrhosis', 'Lobule', layers=True); lobule(S, 420, 470, 250, True)
-        popover(S, 820, 76, 300, 'On the lobule', [('Zones 1 to 3', 'Portal tract to central vein'), ('Lymph', 'Where lymph forms and drains'), ('Bile', 'Where bile forms and drains'), ('Stain', 'H&E, Trichrome or Reticulin')], 'Zones 1 to 3', 'zones')
+        popover(S, 820, 76, 300, 'On the lobule', [('Zones 1 to 3', 'Portal tract to central vein'), ('Lymph', 'Where lymph forms and drains'), ('Bile', 'Where bile forms and drains'), ('Stain', 'Gross, H&E, Trichrome or Reticulin')], 'Zones 1 to 3', 'zones')
         return S.svg([(1, 'layers'), (2, 'zones'), (3, 'fig-triad')])
     if kind == 'tests':
         chrome(S, 'Clinically significant PH', 'Circuit'); circuit(S, 70, 250, 1.12, csph)
@@ -536,7 +536,7 @@ def phone(kind, d):
         return S.svg([(1, 'lens'), (2, 'lens-row')], 20)
     if kind == 'lobule':
         phone_chrome(S, 'Compensated cirrhosis', 'Lobule', 'Figure'); lobule(S, 195, 280, 140, True)
-        popover(S, 40, 460, 330, 'On the lobule', [('Zones 1 to 3', 'Portal tract to central vein'), ('Lymph', 'Where lymph forms and drains'), ('Stain', 'H&E, Trichrome or Reticulin')], 'Zones 1 to 3', 'zones')
+        popover(S, 40, 460, 330, 'On the lobule', [('Zones 1 to 3', 'Portal tract to central vein'), ('Lymph', 'Where lymph forms and drains'), ('Stain', 'Gross, H&E, Trichrome or Reticulin')], 'Zones 1 to 3', 'zones')
         return S.svg([(1, 'tab-figure'), (2, 'zones')], 20)
     if kind in ('tests', 'ir'):
         phone_chrome(S, 'Clinically significant PH', tab='Tests'); circuit(S, 6, 140, .45, csph)

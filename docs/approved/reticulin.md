@@ -26,10 +26,18 @@ The app draws it in `src/scene/lobule/trichrome.ts` (its Reticulin section: the 
 - The same in the dark and light looks.
 
 ## The switch
-- One pick under Show > On the lobule, titled Stain: H&E, Trichrome, Reticulin (his words, 3:55 PM), with the hint of the one picked below it. Kept as the two switches (one on at most),
-  so links, talks and slides read the same keys. Off (H&E) by default; a slide owns it like the trichrome.
-- From one stain straight to the other: the stain stays on, and every part (tissue, strands, cells, vessels, neighbouring lobules) crosses from the one to the other with the tissue plate
-  that brings the new stain's strands, on the trichrome's 600 ms ease. It never passes through H&E (built 1 Dec, after 5989f1c went through H&E first).
+- One pick under Show > On the lobule, titled Stain: Gross, H&E, Trichrome, Reticulin, with the hint of the one picked below it. His words: 3:55 PM "just make it a pick
+  between H&E, Trichrome, Reticulin"; 4:11 PM "H&E is NOT H&E. can we actually make a 4th one H&E and the first one keep it Gross". Gross (no stain) is the default.
+  Kept as three switches (hne, trichrome, reticulin; one on at most), so links, talks and slides read the same keys; a slide owns each like the trichrome.
+- From one stain straight to another: the stain stays on, and every part (tissue, strands, cells, vessels, neighbouring lobules) crosses with the tissue plate that brings the
+  new stain's strands, on the trichrome's 600 ms ease (trichrome.ts stainWeights). It never passes through Gross.
+- On and off (to or from Gross): the neighbouring lobules' tile is painted for the pick at once and crosses by the stain's amount, with the lobule in focus (4:11 PM: "going from
+  trichrome to H&E the background lobules are not transitioning gracefully": the tile used to change only once the stain had gone). tests/reticulin.test.ts walks every pair.
+
+## H&E (built 1 Dec, his 4:11 PM ask; no mock, the builder's colours: say if wrong)
+- Cytoplasm eosin pink, zone 1 #EFA3C0 to zone 3 #E58DB1; nuclei haematoxylin #4A2C7A (8% toward the cytoplasm); space of Disse #F7DCE6; cell borders kept.
+- Collagen paler eosin pink (pale #F8D3E0, mid #F0B8CC, deep #DE95B2, floor #F4CAD8); fibroblast nuclei blue-purple; neighbours' sinusoid strokes #F9E6EE.
+- Vessels keep their live colours, as under the Trichrome (trichrome.ts stainVessels). Picture: project files mocks/2026-12-01-reticulin/v5-hne/.
 
 ## Builder's calls (small, say if wrong)
 - Bile canaliculi take the cords' pink (they sit inside the cords).

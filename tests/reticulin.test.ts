@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RET_HEX, retPalette, retPlateRgb } from '../src/scene/lobule/trichrome.ts';
-import { stepStainState, stainGoal, stainSuffix, retShare, stainVessels, type StainKind } from '../src/scene/lobule/trichrome.ts';
+import { stepStainState, stainGoal, stainSuffix, stainWeights, stainVessels, STAIN_KINDS, HNE_HEX, hnePalette, triEase, type StainKind } from '../src/scene/lobule/trichrome.ts';
 import { paintStrands, NOD_RIM_U, NOD_RIM_ALPHA } from '../src/scene/lobule/strands.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
 import { stainOfFigure } from '../src/ui/shell/figure-switch.ts';
@@ -28,9 +28,9 @@ test('the hexes are mock 2\'s (Light pink), pinned', () => {
 });
 
 test('one stain at a time, and from one straight to the other: the amount stays, only the kind changes; it never passes through none', () => {
-  assert.equal(stainGoal({ trichrome: true, reticulin: true }), 'reticulin');
+  assert.equal(stainGoal({ trichrome: true, reticulin: true, hne: false }), 'reticulin');
   assert.equal(stainGoal({ trichrome: true }), 'trichrome');
-  assert.equal(stainGoal({ trichrome: false, reticulin: false }), null);
+  assert.equal(stainGoal({ trichrome: false, reticulin: false, hne: false }), null);
   assert.deepEqual([stainSuffix('trichrome'), stainSuffix('reticulin'), stainSuffix(null)], ['t', 'r', '']);
   let s: { shown: StainKind | null; k: number } = { shown: 'trichrome', k: 1 };
   let ready = false;
@@ -45,7 +45,8 @@ test('one stain at a time, and from one straight to the other: the amount stays,
   assert.equal(stepStainState('reticulin', 0, 'reticulin', 0.1, () => true).k, 0.1);
   assert.deepEqual(stepStainState('reticulin', 0.5, null, 0.1, () => true), { shown: 'reticulin', k: 0.4 });
   // what the screen shows crosses with the plate that brings the other stain's strands
-  assert.deepEqual([retShare('trichrome', 'reticulin', 0), retShare('trichrome', 'reticulin', 0.25), retShare('reticulin', 'trichrome', 0.25), retShare('reticulin', 'reticulin', 0.5)], [0, 0.25, 0.75, 1]);
+  assert.deepEqual(stainWeights('trichrome', 'reticulin', 0.25), { hne: 0, trichrome: 0.75, reticulin: 0.25 });
+  assert.deepEqual(stainWeights('hne', 'hne', 0.5), { hne: 1, trichrome: 0, reticulin: 0 });
 });
 
 test('the neighbouring lobules\' vessels wear what the lobule in focus wears under each stain: live colours, or under silver the pale lumen (never the blue vein)', () => {
@@ -68,10 +69,14 @@ test('the neighbouring lobules\' vessels wear what the lobule in focus wears und
   }
 });
 
-test('the stain is one pick, H&E, Trichrome or Reticulin, kept in the two switches (one on at most)', () => {
-  assert.equal(stainOfFigure({ trichrome: false, reticulin: false }), 'he');
-  assert.equal(stainOfFigure({ trichrome: true, reticulin: false }), 'trichrome');
-  assert.equal(stainOfFigure({ trichrome: false, reticulin: true }), 'reticulin');
+test('the stain is one pick, Gross, H&E, Trichrome or Reticulin, kept in the three switches (one on at most)', () => {
+  assert.equal(stainOfFigure({ trichrome: false, reticulin: false, hne: false }), 'gross');
+  assert.equal(stainOfFigure({ trichrome: false, reticulin: false, hne: true }), 'hne');
+  assert.deepEqual(UI.menus.stain.map((r) => r.label), ['Gross', 'H&E', 'Trichrome', 'Reticulin']);
+  assert.equal(FIGURE_DEFAULTS.hne, false);
+  assert.ok(SLIDE_OWNED_LAYERS.includes('hne'));
+  assert.equal(stainOfFigure({ trichrome: true, reticulin: false, hne: false }), 'trichrome');
+  assert.equal(stainOfFigure({ trichrome: false, reticulin: true, hne: false }), 'reticulin');
 });
 
 test('the nodule rim: under silver only, a black line along both edges of each main septum, laid with the septum\'s last strand', () => {
@@ -92,10 +97,9 @@ test('the switch: a Layers row, off by default, slide owned, and the cells lose 
   assert.equal(FIGURE_DEFAULTS.reticulin, false);
   assert.ok((LAYER_SWITCHES as readonly string[]).includes('reticulin') && (LAYER_KEYS as readonly string[]).includes('reticulin'));
   assert.ok(SLIDE_OWNED_LAYERS.includes('reticulin'));
-  assert.deepEqual(UI.menus.stain.map((r) => r.label), ['H&E', 'Trichrome', 'Reticulin']);
   const base = { lymph: true, zones: false, bile: true, trichrome: false };
-  assert.equal(layersWant({ ...base, reticulin: true }, {}).reticulin, false);
-  assert.equal(layersWant({ ...base, reticulin: false }, { layers: ['reticulin'] }).reticulin, true);
+  assert.equal(layersWant({ ...base, reticulin: true, hne: false }, {}).reticulin, false);
+  assert.equal(layersWant({ ...base, reticulin: false, hne: false }, { layers: ['reticulin'] }).reticulin, true);
   const R = retPalette();
   for (const look of ['dark', 'light'] as const) {
     const on = cellColours(look, 'reticulin');
@@ -154,6 +158,91 @@ test('a straight switch keeps the stain on every frame, and every part lands on 
       (l3 as unknown as { strandStain: string }).strandStain = to;
       for (let i = 0; i < 20; i++) { frame(); assert.equal(marks.uTri!.value, 1, `frame ${i} to ${to}: the stain stays on`); assert.equal(field.uTri!.value, 1); assert.equal(cells.uTriK!.value, 1); }
       assert.equal(marks.uStainRet!.value, share, to); assert.equal(ret.uRet.value, share, `${to}: the vessels`); assert.equal(cells.uMemT!.value, 1 - share, `${to}: the cells`);
+    }
+  } finally { performance.now = real; }
+});
+
+// ---- every pair of stains, Gross included, crosses smoothly in the lobule and its neighbours (Mohammad, 1 Dec 4:11 PM: "going from trichrome to H&E the background lobules are not
+//      transitioning gracefully") ----
+import { NeighbourField } from '../src/scene/lobule/field.ts';
+
+const fakeCanvas = (w: number, h: number): HTMLCanvasElement => {
+  const store: Record<string, unknown> = { canvas: { width: w, height: h }, getImageData: (_x: number, _y: number, W: number, H: number) => ({ data: new Uint8ClampedArray(W * H * 4), width: W, height: H }) };
+  const ctx = new Proxy(store, { get: (o, p: string) => (p in o ? o[p] : p.startsWith('create') ? () => ({ addColorStop: () => undefined }) : () => undefined) });
+  return { width: w, height: h, getContext: () => ctx } as unknown as HTMLCanvasElement;
+};
+const PICKS: readonly (StainKind | null)[] = [null, ...STAIN_KINDS];
+const name = (k: StainKind | null) => k ?? 'gross';
+
+test('H&E: eosin pink cells and paler pink collagen, haematoxylin nuclei; the vessels keep their live colours', () => {
+  assert.deepEqual({ ...HNE_HEX }.cyto1, '#EFA3C0');
+  const live = { cv: '#3366CC', pv: '#7744AA', art: '#CC3333', duct: '#33AA55' };
+  assert.deepEqual(stainVessels('hne', live), live);
+  for (const look of ['dark', 'light'] as const) assert.deepEqual(cellColours(look, 'hne').z1, hnePalette().cyto1);
+  assert.equal(stainSuffix('hne'), 'h');
+});
+
+test('the neighbours\' tile crosses smoothly between every pair of picks: never a step of more than an eased frame, and it ends on the new pick\'s tile', () => {
+  const dk = 50 / 600, MAX = 0.14;
+  for (const a of PICKS) for (const b of PICKS) {
+    if (a === b) continue;
+    const f = new NeighbourField(fakeCanvas), u = (f as unknown as { mat: { uniforms: Record<string, { value: unknown }> } }).mat.uniforms;
+    const fs = { su: 0.5, pre: 0.5, post: 0.5, sin: 0.5, cong: 0 };
+    // (as lobule3d.ts stepStain drives it: the amount by stepStainState, the weights by the plate's fade, which starts once the strands are painted; the tile for the goal at once)
+    let s: { shown: StainKind | null; k: number } = { shown: a, k: a ? 1 : 0 }, strands: StainKind = a ?? 'trichrome', p = 0, crossing = false;
+    f.want('dark', fs, a); f.setStain(a ? 1 : 0, stainWeights(strands, strands, 0));
+    // (what the tile shows: each pick's share of the picture, the tile painted now and the one it crosses from, plus the stain's amount the shader reads)
+    let kNow: StainKind | null = a, kPrev: StainKind | null = a, keyNow = f.currentKey;
+    const show = () => {
+      if (f.currentKey !== keyNow) { keyNow = f.currentKey; kPrev = kNow; kNow = b; }
+      const xf = u.uXf!.value as number, v = PICKS.map((k) => (k === kNow ? 1 - xf : 0) + (k === kPrev ? xf : 0));
+      return [...v, u.uTri!.value as number];
+    };
+    let last = show();
+    for (let i = 0; i < 60; i++) {
+      if (i === 5 && b && b !== strands && s.k === 0) strands = b;   // (from Gross: the strands are laid while nothing is shown)
+      if (i === 5 && b && b !== strands && s.k > 0) crossing = true;   // (a stain on screen: the plate with the new strands starts its fade)
+      if (crossing) { p = Math.min(1, p + dk); if (p >= 1) { crossing = false; strands = b!; p = 0; } }
+      s = stepStainState(s.shown, s.k, b, dk, (k) => k === strands);
+      const w = stainWeights(strands, crossing ? b! : strands, crossing ? triEase(p) : 0);
+      f.want('dark', fs, b); f.setStain(triEase(s.k), w);
+      const now = show();
+      assert.ok(now.every((v, j) => Math.abs(v - last[j]!) <= MAX), `${name(a)} to ${name(b)}, frame ${i}: the tile jumped ${last} to ${now}`);
+      last = now;
+    }
+    assert.equal(u.uXf!.value, 0, `${name(a)} to ${name(b)}: the old tile has gone`);
+    assert.equal(u.uTri!.value, b ? 1 : 0);
+    assert.equal(f.currentKey, fieldKey(fs, 'dark', b));
+  }
+});
+
+test('in the figure, a stain going on or off moves the lobule and its neighbours together, every stain (the neighbours\' tile is the goal\'s from the first frame)', () => {
+  const flat = new LobuleView(createShared()), l3 = new Lobule3D(flat, createShared());
+  flat.setVisible(true); l3.buildForTest('dark');
+  const marks = (l3 as unknown as { marksMat: { uniforms: Record<string, { value: number }> } }).marksMat.uniforms;
+  const field = (flat.field as unknown as { mat: { uniforms: Record<string, { value: number }> } }).mat.uniforms;
+  const real = performance.now.bind(performance); let fake = real(), t = 1000;
+  const frame = () => { t += 50; fake += 50; flat.update(t); l3.update(true, 0, t, 1, false); };
+  const set = (k: StainKind | null) => { flat.setLayers({ hne: k === 'hne', trichrome: k === 'trichrome', reticulin: k === 'reticulin' }); };
+  performance.now = () => fake;
+  try {
+    frame();
+    for (const k of STAIN_KINDS) {
+      for (const [from, to] of [[null, k], [k, null]] as const) {
+        set(to);
+        const key0 = flat.field.currentKey;
+        frame(); frame();
+        assert.notEqual(flat.field.currentKey, key0, `${name(from)} to ${name(to)}: the neighbours' tile is painted for the goal at once`);
+        if (to) (l3 as unknown as { strandStain: string }).strandStain = to;   // (node has no worker: the strands are laid by hand, as with nothing shown they are laid at once)
+        let lastF = field.uXf!.value, lastM = marks.uTri!.value;
+        for (let i = 0; i < 20; i++) {
+          frame();
+          assert.ok(Math.abs(field.uXf!.value - lastF) <= 0.14 && Math.abs(marks.uTri!.value - lastM) <= 0.14, `${name(from)} to ${name(to)}, frame ${i}: a step`);
+          assert.equal(field.uTri!.value, marks.uTri!.value, 'the lobule and its neighbours read one amount');
+          lastF = field.uXf!.value; lastM = marks.uTri!.value;
+        }
+        assert.equal(marks.uTri!.value, to ? 1 : 0); assert.equal(field.uXf!.value, 0);
+      }
     }
   } finally { performance.now = real; }
 });

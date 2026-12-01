@@ -133,13 +133,13 @@
         {
           "id": "lobule",
           "title": "Inside the lobule",
-          "toc": "Zones, lymph, bile and two stains",
+          "toc": "Zones, lymph, bile and three stains",
           "minutes": 10,
           "lead": "Presinusoidal, sinusoidal and postsinusoidal resistance, at the scale where each one sits.",
           "draw": "lobule",
           "do": [
             "Press **Lobule**. The **Show** menu now holds the lobule’s own layers.",
-            "In **Show**, turn on **Zones 1 to 3**, from portal tract to central vein. Then **Lymph** and **Bile**. Under **Stain**, pick **Trichrome**, then **Reticulin**, then **H&E** again.",
+            "In **Show**, turn on **Zones 1 to 3**, from portal tract to central vein. Then **Lymph** and **Bile**. Under **Stain**, pick **H&E**, then **Trichrome**, then **Reticulin**, then **Gross** again.",
             "Tap a portal triad, a sinusoid and the central vein. Each opens a card that says what it is and what the patient is doing to it."
           ],
           "seeText": "On **Compensated cirrhosis** with the trichrome on, collagen stains blue, young collagen pale and old deep; with the reticulin the plates’ fine framework turns black and the nodules gain a black rim; and the sinusoid’s card names capillarization: the fenestrae close and collagen fills the space of Disse.",
