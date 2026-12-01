@@ -31,7 +31,7 @@ export function healthyMealStep(lines: readonly string[]): Record<string, unknow
   return { preset: 'healthy', ...mealStep(lines) };
 }
 
-/** The card's words (clinical wording drafted 1 Dec 2026 for the owner to rule on). The button keeps the width of its longest word. */
+/** The card's words (clinical wording approved as drafted by the owner, 1 Dec 2026 5:50 PM; docs/approved/widget-cards.md). The button keeps the width of its longest word. */
 export const MEAL_WORDS = { eat: 'Eat a meal', fast: 'Back to fasting', longest: 'Back to fasting' } as const;
 /** The line beside the button: what the meal does, in the words of the lines the card plots, and whose the dotted lines are. */
 export const mealLine = (lines: readonly string[]): string =>
