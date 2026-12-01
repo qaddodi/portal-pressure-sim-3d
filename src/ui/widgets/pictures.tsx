@@ -5,11 +5,15 @@ import { PlaneCard } from '../charts/plane/PlaneCard.tsx';
 import { SaagCard } from '../charts/saag/SaagCard.tsx';
 import { ThenNowCard } from '../charts/thennow/ThenNowCard.tsx';
 import { tapOf, WORDS } from '../tests/abdomen/model.ts';
-import { useNowName, type ChartFp, type Fp } from './live.ts';
+import { useLastChange, useNowName, type ChartFp, type Fp } from './live.ts';
+import { LAST_NAME } from './last-change.ts';
 
-/** The plane of portal flow against the PPG: the patient as the point, and, with a moment pinned, the trail from it (the plane's own stop, named as Compare names the moment). */
+/** The plane of portal flow against the PPG: the patient as the point, and, with a moment pinned, the trail from it (the plane's own stop, named as Compare names the moment). With none
+ *  pinned, the patient before your last change is that stop for a few seconds (rec 83): it comes and goes by the chart's own glide, as the pinned stop does. One stop at most: the pin wins. */
 export function PlanePicture({ fp, pinned, pinnedName }: { fp: Fp | null; pinned: ChartFp | null; pinnedName: string }): ReactNode {
-  return <PlaneCard plane="flow-ppg" ring={fp} stops={pinned ? [{ f: pinned as Fp, name: pinnedName }] : []} />;
+  const last = useLastChange();
+  const stops = pinned ? [{ f: pinned as Fp, name: pinnedName }] : last ? [{ f: last.fp, name: LAST_NAME }] : [];
+  return <PlaneCard plane="flow-ppg" ring={fp} stops={stops} />;
 }
 
 /** The SAAG plane with this patient's tap: the SAAG and protein the belly card prints (tapOf, one source), a point only while there is fluid to sample, else the belly card's own words. */
