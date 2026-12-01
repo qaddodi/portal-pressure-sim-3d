@@ -8,3 +8,30 @@
 /* Endoscopy's foot line: the position, then Band at its end */
 .wg-card .pz-tool[data-kind="scope"] .endo-ffoot { justify-content: space-between; gap: 10px; height: auto; min-height: var(--hit, 36px); }
 .wg-card .endo-ffoot .endo-band { flex: none; min-height: var(--hit, 36px); }
+
+/* Watch a procedure (card-controls.md B1): the top's one room, then the procedures as ruled rows. The idle words and the playing rail are stacked in the room and fade between them; the room
+   is sized by the longest line it can say (laid under the live one, unseen), so the card never grows. */
+.wg-watch { display: flex; flex-direction: column; }
+.wg-wtop { display: grid; padding-bottom: 10px; border-bottom: 1px solid var(--hairline); }
+.wg-wlayer { grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: center; opacity: 0; transition: opacity var(--d-small) var(--ease); }
+.wg-wlayer[data-on] { opacity: 1; }
+.wg-wt-idle { margin: 0; font: 500 var(--s-lab, 13.5px)/1.45 var(--font-ui); color: var(--text-2); }
+.wg-wtop .pz-prail-t { font: 500 var(--s-lab, 14px)/1.2 var(--font-ui); color: var(--text-2); }
+.wg-wt-line { display: grid; margin: .4em 0 0; font: 400 var(--s-lab, 13px)/1.35 var(--font-ui); color: var(--text-2); }
+.wg-wt-line > span { grid-area: 1 / 1; }
+.wg-wt-line > span[aria-hidden] { visibility: hidden; }
+.wg-wl { list-style: none; margin: 0; padding: 0; }
+.wg-wr { display: flex; align-items: center; gap: 12px; min-height: 50px; border-top: 1px solid var(--hairline); transition: opacity var(--d-small) var(--ease); }
+.wg-wr:first-child { border-top: 0; }
+.wg-wr[data-quiet] { opacity: .55; }
+.wg-wp { appearance: none; flex: none; display: grid; place-items: center; width: var(--hit, 44px); height: var(--hit, 44px); padding: 0; border: 0; border-radius: 50%;
+  background: var(--surface-2); color: var(--text-2); cursor: pointer; transition: background var(--d-small) var(--ease), color var(--d-small) var(--ease), scale var(--d-flip) var(--ease); }
+.wg-wp svg { width: 44%; height: 44%; fill: currentColor; }
+.wg-wp:active:not(:disabled) { scale: .94; }
+.wg-wp:disabled { cursor: default; }
+.wg-wp:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wg-wr[data-on] .wg-wp { color: var(--accent); }
+.wg-wn { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.wg-wn b { font: 500 var(--s-body, 14.5px)/1.25 var(--font-ui); color: var(--text-2); transition: color var(--d-small) var(--ease); }
+.wg-wr[data-on] .wg-wn b { font-weight: 600; color: var(--text); }
+.wg-wn > span { font: 500 var(--s-cap, 12px)/1.3 var(--font-ui); color: var(--text-3); }

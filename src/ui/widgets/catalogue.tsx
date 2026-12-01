@@ -18,6 +18,7 @@ import { LEGEND } from '../tests/profile/copied/consts.copied.js';
 import type { CardId } from './catalogue-list.ts';
 import { DEFAULT_TUNE, useWidgets } from './store.ts';
 import { HvpgPicture, InstrumentPicture, ZonesPicture, type InstrumentId } from './instruments.tsx';
+import { WatchPicture } from './watch.tsx';
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const NO_TOOL = {};
@@ -32,8 +33,8 @@ function Fluid() {
 
 const INSTRUMENTS: readonly string[] = ['overtime', 'doppler', 'fibroscan', 'endoscopy', 'trials'] satisfies InstrumentId[];
 const isInstrument = (id: CardId): id is InstrumentId => INSTRUMENTS.includes(id);
-type Still = 'vitals' | 'abdomen' | 'fluid' | InstrumentId;
-const isStill = (id: CardId): id is Still => id === 'vitals' || id === 'abdomen' || id === 'fluid' || isInstrument(id);
+type Still = 'vitals' | 'abdomen' | 'fluid' | 'watch' | InstrumentId;
+const isStill = (id: CardId): id is Still => id === 'vitals' || id === 'abdomen' || id === 'fluid' || id === 'watch' || isInstrument(id);
 
 /** The cards that do not read the fingerprint (their own engine reads, or none). */
 function still(id: Still, square: number): ReactNode {
@@ -43,6 +44,7 @@ function still(id: Still, square: number): ReactNode {
     case 'abdomen': return <AbdomenPane square={square} part="face" />;
     case 'vitals': return <VitalsCard tool={NO_TOOL} />;
     case 'fluid': return <Fluid />;
+    case 'watch': return <WatchPicture />;
   }
 }
 
