@@ -40,7 +40,8 @@ export function useFlip(id: CardId, target: () => HTMLElement | null) {
   const flip = () => {
     if (!can || busy.current) return;
     busy.current = true;
-    const el = target(), swap = () => setFace((f) => (f === 'front' ? 'back' : 'front'));
+    // (on the phone a card taller than the stage scrolls in it: the other face starts at the stage's top, where its back's rows stand, card review #2 and #3; the turn is edge-on then)
+    const el = target(), swap = () => { setFace((f) => (f === 'front' ? 'back' : 'front')); const st = el?.closest<HTMLElement>('.wg-stage.scrolls'); if (st) st.scrollTop = 0; };
     if (!el || typeof el.animate !== 'function') { swap(); busy.current = false; return; }
     const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, ms = Math.round(D_SURFACE * 0.62);
     const away = calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ rotate: 'y 0deg', opacity: 1 }, { rotate: 'y 90deg', opacity: 0.4 }];

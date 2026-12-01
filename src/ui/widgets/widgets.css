@@ -144,6 +144,14 @@ html .sh-clip-in > .um-scrim.wg-scrim { position: absolute; z-index: calc(var(--
 .wg-stage.sliding:not(.scrolls) { overflow-y: clip; }
 .wg-stage.scrolls { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
 .wg-stage.scrolls .wg-card { flex: none; }
+/* A card taller than the stage (a 375 x 667 phone: the TIPS card is 691 px in a 316 px stage) scrolls, so what the eye sees first is the stage's height, not the card's. Its back and its
+   empty words stand in the middle of THAT room (card-edit.md rec 15, the rows in the middle of the back's room), never in the middle of the whole card under the fold (card review #2, #3,
+   1 Dec). --wg-see: the card body's height inside the stage at its first scroll position (WidgetsUi.tsx FootWidgets); the flip brings the stage back to its top (Flip.tsx useFlip). */
+.wg-stage.scrolls .wg-back { bottom: auto; height: min(100%, var(--wg-see, 100%)); }
+.wg-stent { --wg-lens-at: 38px; }
+@media (pointer: coarse) { .wg-stent { --wg-lens-at: 56px; } }
+.thumb .wg-stent { --wg-lens-at: 56px; }
+.wg-stage.scrolls .wg-stent .wg-snone { align-self: start; justify-content: center; height: min(100%, calc(var(--wg-see, 100%) - var(--wg-lens-at))); }
 /* The cards slide like cards (owner, 1 Dec 3:59 PM: "i want it to be like swiping cards, no fade please"): the card on screen stands in the stage, the card before and the card after
    beside it past the sheet's edges (the stage clips sideways), drawn and waiting (WidgetsUi.tsx FootWidgets slots). A step moves each card to its new slot by one transform
    transition, so the next card slides in beside the one sliding out; the finger's own offset is the cards' `translate` (foot-swipe.ts), which adds to it. Nothing here fades:

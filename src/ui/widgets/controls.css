@@ -69,9 +69,13 @@
 
 /* A back row whose words need more room than beside its name (the stent's View, rec 24): the words go under the name when the back is narrower than they need (a 375 px phone). */
 .wg-back { container-type: inline-size; }
+/* (stacked, the name keeps its own line's height: its flex: 1 beside the words had stretched it down the whole back, so the path card's six words stood 476 px under "Path" on a 375 px phone,
+   below the stage's fold; and the words wrap under it to the back's width instead of squeezing into two- and three-line buttons: card review #2, 1 Dec) */
 @container (max-width: 380px) {
-  .wg-row-wide { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; max-height: none; }
+  .wg-row-wide { flex: 0 1 auto; flex-direction: column; align-items: stretch; justify-content: center; gap: 0; max-height: none; }
+  .wg-row-wide > .wg-rn { flex: none; padding-top: 6px; }
   .wg-row-wide > .wg-rc { justify-content: flex-start; }
+  .wg-row-wide .wg-words { flex-wrap: wrap; row-gap: 0; }
 }
 
 /* The Doppler card's face names its vessel (rec 13): its choices are on the back. */

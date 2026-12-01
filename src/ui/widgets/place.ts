@@ -71,3 +71,9 @@ export function pinsThatFit(rows: readonly number[], cards: readonly number[], m
 }
 /** The Edit line's words for the pinned cards waiting off the column. */
 export const waitingWords = (n: number): string => (n <= 0 ? '' : `${n} more pinned card${n === 1 ? '' : 's'}, no room on this screen`);
+
+/** Where the phone card's body starts inside the stage, px: its offset in the card, plus the card's own when the body is measured from the card (the card on screen stands at the stage's top). */
+export const bodyTopIn = (cardTop: number, bodyTop: number, fromCard: boolean): number => (fromCard ? cardTop + bodyTop : bodyTop);
+/** How much of a card's body the eye sees at the stage's first scroll position, px (widgets.css --wg-see): the stage's height less the head above the body. 0: not known yet, so the back
+ *  keeps the body's whole room. A card taller than the stage scrolls; its back's rows and its empty words stand in the middle of this room, never under the fold (card review #2, #3, 1 Dec). */
+export const seenBody = (stageH: number, bodyAt: number): number => (bodyAt > 0 && stageH > bodyAt ? Math.round(stageH - bodyAt) : 0);
