@@ -71,7 +71,11 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
         const at = goalSpot(L, R, f, y, l.Y(sc.min), lines.map((q) => q.Y(before[q.j]!)), endv ? lines.map((q) => q.Y(endv[q.j]!)) : undefined,
           { w: evCw(name, f), start: lines.map((q) => tag(X(0), before[q.j]!, q)), end: lines.map((q) => tag(R, (endv || before)[q.j]!, q)) });
         say(at[0], at[2], name, lk('cv.zone.t'), { anchor: at[1] });
-      } else if (room(y)) { taken.push(y); say(px, y + 0.35 * f, fmtN(cut.v), lk('cv.tc', { tc: cut.rate === 'ok' ? '' : cut.rate }), { anchor }); }
+      } else if (room(y)) {
+        taken.push(y); say(px, y + 0.35 * f, fmtN(cut.v), lk('cv.tc', { tc: cut.rate === 'ok' ? '' : cut.rate }), { anchor });
+        // (a cut-off's number in the right margin is in the way of a value drawn right of a head near the edge, as the scale's top and foot are)
+        if (!left) boxes.push([R + 6, R + 6 + evCw(fmtN(cut.v), f, true), y - 0.45 * f, y + 0.55 * f]);
+      }
     }
     for (const v of [sc.max, sc.min]) {
       const y = l.Y(v);
