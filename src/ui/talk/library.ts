@@ -118,7 +118,7 @@ export const notes = (id: string): void => {
   if (!knownTalk(id)) { say(W.notFound, 'bad'); return; }
   // (the tab opens now, inside the tap; the notes page is its own chunk, read once it is open: it is no part of the first load)
   const w = window.open('', '_blank');
-  if (w) w.document.write('<!doctype html><title>Speaker notes</title><p style="font: 15px system-ui, sans-serif; margin: 40px; color: #75716a">Preparing the notes…</p>');
+  if (w) w.document.write('<!doctype html><title>Lecture notes</title><p style="font: 15px system-ui, sans-serif; margin: 40px; color: #75716a">Preparing the notes…</p>');
   void import('../deck/handout.ts').then((h) => h.openHandout(loadDeck(id), w)).catch(() => { try { w?.close(); } catch { /* closed */ } say(W.notFound, 'bad'); });
 };
 export const presenterView = (id: string, at = 0): void => { if (!canPresenterView()) return; const ok = openPresenterView(); if (!ok) say(W.noNotesWindow, 'bad'); present(id, at); };

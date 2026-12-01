@@ -59,16 +59,16 @@ test('a note\'s source sentences print apart, small, at the foot; the rest is wh
   assert.deepEqual(splitSources('No source here.'), { say: 'No source here.', sources: [] });
 });
 
-test('the cover carries the title, the objectives and the outline; each block its slide number and minute; the quick check closes it', async () => {
+test('the cover carries the title, the objectives and the outline; each block its slide number, and no minute; the quick check closes it', async () => {
   const d = (await loadBuiltin('hvpg'))!;
   const html = handoutHTML(d, [{ hvpg: 11.6 }]);
   assert.ok(html.includes(`<h1>${d.title}</h1>`));
   for (const o of d.objectives) assert.ok(html.includes(o.replace(/"/g, '&quot;')), o);
   for (const [q] of d.checks) assert.ok(html.includes(q.replace(/&/g, '&amp;').replace(/"/g, '&quot;')));
   assert.equal(minuteAt({ minutes: 20, slides: new Array(10) as never }, 5), 10);
-  // (the full notes carry the number in the title line and the minute in the small line over it; the run sheet keeps its own number column, "Start" for the first slide)
-  assert.match(part(html, 'full'), /<p class="kick">[^<]* · 0 min<\/p><h2><span class="hn n">1<\/span>/);
-  assert.match(part(html, 'run'), /<span class="num n">1<\/span><span class="when">Start<\/span>/);
+  // (the notes carry the number in the title line and the slide's part of the talk in the small line over it; no minute: they are the learner's, owner 1 Dec "forget about 0 min")
+  assert.match(part(html, 'full'), /<p class="kick">[^<·]*<\/p><h2><span class="hn n">1<\/span>/);
+  assert.doesNotMatch(html, /class="kick">[^<]*\d min<|id="run"/);
   assert.ok(!handoutHTML({ ...d, title: '<img src=x onerror=alert(1)>' }, []).includes('<img src=x'), 'a title is escaped');
   const mine = userDeck({ id: 'm1', title: 'Mine', summary: 's', steps: [{ title: 'One', preset: 'healthy', notes: 'n' }] } as never);
   assert.match(handoutHTML(mine, []), /Your script/);

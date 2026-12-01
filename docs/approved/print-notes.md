@@ -18,6 +18,12 @@ Code: `src/ui/deck/notes-model.ts` (one notes model: blocks, Do lines, sections,
   - 3A: the Background trim is later (not built).
   - 4A: HVPG slide 9 asks about "Another patient …", on purpose (the case is a chronic portal vein thrombus; the answer stays as it was).
 
+## Run sheet removed (1 Dec 2026)
+- 1 Dec 11:59 AM ET: "for the print notes; forget about the run sheet; who cares." The run sheet and the two-part control (Run sheet / Full notes) are taken out; Print
+  notes opens straight on the full notes, which keep the Do lines, the line to say and "Ask the room" (`notes-pdf-layout.md`). The Presenter view reads the same notes model.
+- The last commit with the run sheet is b5e6193d (`src/ui/deck/handout.ts` runSheetHTML, the `.r-*` rules and the control in wirePage; `notes-pages.ts` paginateRun; the
+  approved mock and picture are kept in this folder and in `reviews/2026-12-01-print-notes/`). The traits below that name the run sheet or the control are history.
+
 ## Traits (the spec)
 - Print notes opens on the **run sheet**; a raised control of two parts at the top, **Run sheet** and **Full notes**, shows one; Print prints the one showing. A saved file (no
   working buttons) prints both, the run sheet first.

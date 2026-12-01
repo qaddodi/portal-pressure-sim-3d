@@ -4,7 +4,7 @@
 // pushed every sheet onto a second page; now the page asks for its paper and no margin, and each sheet is the whole page with its own margins, head and foot. pack() is the filling rule; it is held here over columns whose units have known heights.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pack, paginate, paginateRun, sheetBox, pageCSS, paperOf, printsInDialog, PAPERS, GAP, type Columns, type Paper } from '../src/ui/deck/notes-pages.ts';
+import { pack, paginate, sheetBox, pageCSS, paperOf, printsInDialog, PAPERS, GAP, type Columns, type Paper } from '../src/ui/deck/notes-pages.ts';
 import { CSS, handoutHTML } from '../src/ui/deck/handout.ts';
 import { AUTHOR, CREDIT } from '../src/ui/shell/words.ts';
 import { builtinDecks } from '../src/decks/registry.ts';
@@ -77,6 +77,21 @@ test('a block top taller than a whole column breaks between its parts (its words
     },
   };
   pack<T>([{ id: 'x', h: 50 }, { id: 'top', h: 140, parts: [10, 20, 30, 80] }, { id: 'say', h: 10 }, { id: 'tall', h: 130, parts: [130] }], c);
+  // (under the cover band a column is short: a block's top too tall for it breaks there too, rather than leave page 1 the cover alone, as his Carvedilol print did on 1 Dec)
+  const under: [string, number][][] = [[]], cap = () => (under.length <= 2 ? 60 : 100), sum2 = () => under.at(-1)!.reduce((a, [, h]) => a + h, 0);
+  const b: Columns<T> = { ...c,
+    put: (u) => { under.at(-1)!.push([u.id, u.h]); }, undo: () => { under.at(-1)!.pop(); }, over: () => sum2() > cap(),
+    empty: () => under.at(-1)!.length === 0, next: () => { under.push([]); }, whole: () => under.length > 2,
+    split: (u, alone) => {
+      if (!alone || !u.parts || u.parts.length < 2) return null;
+      for (let k = u.parts.length - 1; k > 0; k--) {
+        const h = u.parts.slice(0, k).reduce((a, x) => a + x, 0);
+        if (sum2() + h <= cap()) { b.put({ id: `${u.id}a`, h }); const rest = u.parts.slice(k); return { id: `${u.id}b`, h: rest.reduce((a, x) => a + x, 0), parts: rest }; }
+      }
+      return null;
+    } };
+  pack<T>([{ id: 'top1', h: 90, parts: [10, 20, 20, 40] }, { id: 'say', h: 10 }], b);
+  assert.deepEqual(under.filter((k) => k.length).map((k) => k.map(([id]) => id)), [['top1a'], ['top1b', 'say']], 'page 1 holds slide 1\'s words under the cover');
   assert.deepEqual(cols.filter((k) => k.length).map((k) => k.map(([id]) => id)), [['x'], ['topa'], ['topb', 'say'], ['tall']]);
   for (const k of cols.slice(0, 3)) assert.ok(k.reduce((a, [, h]) => a + h, 0) <= 100);
 });
@@ -102,21 +117,15 @@ test('every sheet is one page box: on Letter and on A4 the sheet is the paper wi
   for (const paper of ['letter', 'a4'] as Paper[]) {
     const P = PAPERS[paper], css = pageCSS(paper);
     assert.ok(css.includes(`@page { size: ${P.w}mm ${P.h}mm; margin: 0; }`), `${paper}: the page asks for its paper and no margin`);
-    assert.ok(css.includes(`@page run { size: ${P.w}mm ${P.h}mm; margin: 0;`), `${paper}: the run sheet too`);
-    for (const layout of ['full', 'run'] as const) {
-      const b = sheetBox(layout, paper, false);
-      assert.equal(b.w, P.w, `${layout} on ${paper}: the sheet is as wide as the paper`);
-      assert.ok(b.h <= P.h - 0.5 && b.h >= P.h - 1, `${layout} on ${paper}: the sheet is the paper's height less a hair (${b.h} of ${P.h} mm)`);
-      // (the printer's own unprintable edge, about a quarter inch, stays inside the sheet's margins)
-      assert.ok(Math.min(...b.pad) >= 6.35 + 6, `${layout} on ${paper}: margins clear a printer's edge`);
-    }
-    const full = sheetBox('full', paper, false);
-    assert.ok((full.w - 2 * full.pad[1] - GAP) / 2 >= 82, `${paper}: a column is at least as wide as a printed chart (82 mm)`);
-    for (const layout of ['full', 'run'] as const) {
-      const d = sheetBox(layout, paper, true);
-      assert.ok(d.h <= SAFARI_AREA - 2 && d.w <= PAPERS.a4.w - 2 * 6.35, `${layout}, iOS: the sheet fits the dialog's page`);
-      assert.ok((d.w - 2 * d.pad[1] - GAP) / 2 >= 82 || layout === 'run', 'iOS: a column still holds a chart');
-    }
+    const b = sheetBox(paper, false);
+    assert.equal(b.w, P.w, `${paper}: the sheet is as wide as the paper`);
+    assert.ok(b.h <= P.h - 0.5 && b.h >= P.h - 1, `${paper}: the sheet is the paper's height less a hair (${b.h} of ${P.h} mm)`);
+    // (the printer's own unprintable edge, about a quarter inch, stays inside the sheet's margins)
+    assert.ok(Math.min(...b.pad) >= 6.35 + 6, `${paper}: margins clear a printer's edge`);
+    assert.ok((b.w - 2 * b.pad[1] - GAP) / 2 >= 82, `${paper}: a column is at least as wide as a printed chart (82 mm)`);
+    const d = sheetBox(paper, true);
+    assert.ok(d.h <= SAFARI_AREA - 2 && d.w <= PAPERS.a4.w - 2 * 6.35, 'iOS: the sheet fits the dialog\'s page');
+    assert.ok((d.w - 2 * d.pad[1] - GAP) / 2 >= 82, 'iOS: a column still holds a chart');
   }
   assert.equal(paperOf('en-US'), 'letter'); assert.equal(paperOf('en-CA'), 'letter'); assert.equal(paperOf('es-MX'), 'letter'); assert.equal(paperOf('en'), 'letter');
   assert.equal(paperOf('en-GB'), 'a4'); assert.equal(paperOf('de-DE'), 'a4'); assert.equal(paperOf('ar-JO'), 'a4'); assert.equal(paperOf('fr'), 'a4');
@@ -131,12 +140,11 @@ test('every sheet is one page box: on Letter and on A4 the sheet is the paper wi
 test('on paper a sheet starts at the top of its page box and is printed as the tab measured it: no offset, no padding, no scaling, one sheet a page', () => {
   const print = block(CSS, '@media print {');
   assert.doesNotMatch(print, /(?<![-\w])(transform|zoom)\b|scale\(/, 'nothing in print is scaled or moved');
-  assert.match(print, /body\[data-show\] main, body\[data-show\] \.layout \{ margin: 0; padding: 0; \}/, 'no space above the first sheet (the screen keeps 56 px between the two layouts)');
+  assert.match(print, /main, \.layout \{ margin: 0; padding: 0; \}/, 'no space above the first sheet');
   assert.match(print, /body \{ padding: 0;/);
   const sheet = print.match(/\.paged \.sheet \{([^}]*)\}/)?.[1] ?? '';
   for (const rule of ['break-after: page', 'break-inside: avoid', 'overflow: hidden']) assert.ok(sheet.includes(rule), `a printed sheet has ${rule}`);
   assert.match(print, /\.paged \.sheet:last-child \{ break-after: auto;/, 'no blank page after the last sheet');
-  assert.match(print, /body\.sheets\[data-show="run"\] #run \{ display: none; \} body\.sheets\[data-show="run"\] #run-pages \{ display: block; \}/, 'the run sheet prints as its sheets');
   // (the sheet's box is the same on screen, where it is measured, and on paper: its size and margins from the notes tab, its outline a shadow, never a border)
   const screen = block(CSS, '@media screen {\n  body.sheets');
   assert.match(CSS, /\.paged \.sheet \{ box-sizing: border-box;[^}]*width: var\(--sheet-w\); height: var\(--sheet-h\); padding: var\(--sheet-pad\);/);
@@ -149,11 +157,11 @@ test('on paper a sheet starts at the top of its page box and is printed as the t
   assert.match(CSS, /\.paged \.col \{[^}]*overflow: hidden/);
 });
 
-test('every talk names its author under the title, on the run sheet and on the full notes, from the one source the menu credits', () => {
+test('every talk names its author under the title, from the one source the menu credits', () => {
   for (const d of builtinDecks()) {
     const html = handoutHTML(d);
     const by = html.match(/<h1>[^<]*<\/h1><p class="by">([^<]*)<\/p><p class="meta">/g) ?? [];
-    assert.equal(by.length, 2, `${d.id}: an author line under both titles`);
+    assert.equal(by.length, 1, `${d.id}: an author line under the title`);
     for (const b of by) assert.ok(b.includes(`<p class="by">${AUTHOR}</p>`), d.id);
   }
   assert.equal(CREDIT, `© 2026 ${AUTHOR}`);
@@ -202,31 +210,25 @@ class Doc {
 const el = (doc: Doc, tag: string, cls: string, h = 0, ...kids: El[]) => { const e = doc.createElement(tag); e.className = cls; e.h = h; e.append(...kids); return e; };
 const para = (doc: Doc, text: string) => { const p = doc.createElement('p'); p.text = text; return p; };
 
-test('every sheet the notes tab lays out, full notes and run sheet, carries its page number and the copyright line at its foot and the running head from page 2, and no column runs over', () => {
+test('every sheet the notes tab lays out carries its page number and the copyright line at its foot and the running head from page 2, and no column runs over', () => {
   const doc = new Doc();
   const full = el(doc, 'section', 'layout full', 0, el(doc, 'header', 'cover', 30),
     ...Array.from({ length: 6 }, () => el(doc, 'section', 'slide', 0, el(doc, 'div', 'top', 40),
       el(doc, 'div', 'say', 0, para(doc, 'One. Two. Three. Four. Five.')))));
-  const run = el(doc, 'section', 'layout run', 0, el(doc, 'header', 'r-head', 20), ...Array.from({ length: 12 }, () => el(doc, 'div', 'r-row', 18)));
-  doc.body.append(el(doc, 'main', '', 0, run, full));
-  const box = sheetBox('full', 'letter', false);
-  const n = paginate(doc as unknown as Document, full as unknown as HTMLElement, { box, head: 'The portal circulation', label: 'Speaker notes' });
-  const copy = paginateRun(doc as unknown as Document, run as unknown as HTMLElement, { box: sheetBox('run', 'letter', false), head: 'The portal circulation', label: 'Run sheet' }) as unknown as El;
-  assert.ok(n >= 3 && copy.children[0]!.children.length >= 3, 'both run to several sheets');
-  for (const [sheets, label] of [[full.children[0]!.children, 'Speaker notes'], [copy.children[0]!.children, 'Run sheet']] as const) {
-    sheets.forEach((s, i) => {
-      const foot = s.lastElementChild!;
-      assert.equal(foot.className, 'sheet-foot');
-      assert.equal(foot.textContent, `${CREDIT}${i + 1} of ${sheets.length}`);
-      const head = s.children[0]!;
-      if (i === 0) assert.notEqual(head.className, 'sheet-head', 'page 1 opens with the title itself');
-      else assert.equal(`${head.className}: ${head.textContent}`, `sheet-head: The portal circulation${label}`);
-      for (const c of s.children.find((k) => k.className === 'cols')!.children) assert.ok(c.scrollHeight <= c.clientHeight, `a column holds ${c.scrollHeight} of ${c.clientHeight}`);
-    });
-  }
-  assert.equal((full.style as unknown as Record<string, string>)['--sheet-h'], `${box.h}mm`, 'the full notes carry the box they were measured in');
-  assert.equal((copy as unknown as { id: string }).id, 'run-pages');
-  assert.ok(copy.classList.contains('paged') && copy.classList.contains('run'));
-  assert.equal(run.children.length, 13, 'the run sheet on screen keeps flowing, untouched');
-  assert.equal(doc.body.children.length, 1, 'the off-screen copies used to measure are gone');
+  doc.body.append(el(doc, 'main', '', 0, full));
+  const box = sheetBox('letter', false);
+  const n = paginate(doc as unknown as Document, full as unknown as HTMLElement, { box, head: 'The portal circulation', label: 'Lecture notes' });
+  const sheets = full.children[0]!.children;
+  assert.ok(n >= 3 && sheets.length === n, 'several sheets');
+  sheets.forEach((s, i) => {
+    const foot = s.lastElementChild!;
+    assert.equal(foot.className, 'sheet-foot');
+    assert.equal(foot.textContent, `${CREDIT}${i + 1} of ${sheets.length}`);
+    const head = s.children[0]!;
+    if (i === 0) assert.notEqual(head.className, 'sheet-head', 'page 1 opens with the title itself');
+    else assert.equal(`${head.className}: ${head.textContent}`, 'sheet-head: The portal circulationLecture notes');
+    for (const c of s.children.find((k) => k.className === 'cols')!.children) assert.ok(c.scrollHeight <= c.clientHeight, `a column holds ${c.scrollHeight} of ${c.clientHeight}`);
+  });
+  assert.equal((full.style as unknown as Record<string, string>)['--sheet-h'], `${box.h}mm`, 'the notes carry the box they were measured in');
+  assert.equal(doc.body.children.length, 1, 'the off-screen copy used to measure is gone');
 });

@@ -21,7 +21,7 @@ export const W = {
   newTitle: 'A new script from the current model', importHint: 'Import a deck file or a script',
   present: 'Present', fromStart: 'From the start', presenterView: 'Presenter view', copyLink: 'Copy link', printNotes: 'Print notes', addState: 'Add current state', shareLink: 'Share link', exportScript: 'Export', del: 'Delete',
   presenterViewTitle: 'Present with the line to say, the next slide and the clock in a second window (P while presenting)',
-  printNotesTitle: 'Speaker notes and discussion questions, one row per slide',
+  printNotesTitle: 'Lecture notes to follow along: each slide with its chart, its key points and questions with answers',
   yourDeck: 'Your deck', yourScript: 'Your script', slides: (n: number) => `${n} slides`,
   slideNumber: (n: string) => `Slide ${n}: press Enter`,
   jumpTitle: 'Slides', jumpClose: 'Close the slide list',

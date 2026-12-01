@@ -77,9 +77,9 @@ export const PATIENT_FAILED = 'That patient didn’t load. Try again, or choose 
 /** 2D: src/ui/main.js sendFeedback() */
 export const FEEDBACK = { subject: 'Portal Pressure Simulator feedback', ask: 'What happened, and what did you expect to happen?', keep: 'Please keep these details:' } as const;
 
-/** The author, as the menu credits him (2D src/version.js) and as the speaker notes name him under each talk's title. */
+/** The author, as the menu credits him (2D src/version.js) and as the lecture notes name him under each talk's title. */
 export const AUTHOR = 'Mohammad Almeqdadi, MD';
-/** The corner credit of the 2D page (index.html, `.stage-credit`); every printed page of the speaker notes carries it. */
+/** The corner credit of the 2D page (index.html, `.stage-credit`); every printed page of the lecture notes carries it. */
 export const CREDIT = `© 2026 ${AUTHOR}`;
 
 /** The feedback address, from the build (VITE_FEEDBACK_EMAIL), never from the source; empty when the build has none.

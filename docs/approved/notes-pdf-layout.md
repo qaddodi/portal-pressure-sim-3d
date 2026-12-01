@@ -20,6 +20,10 @@ block of every talk: its top, the order, each patient once).
   onto a second page; page 1 also kept the screen's 56 px between the run sheet and the full notes. 14c7f3eb made a sheet 210 mm; since the follow-up a sheet is the whole page
   (the page asks for its paper and no margin, so no browser prints a header or footer of its own) and carries its own margins, head and foot.
 - 1 Dec 10:53 AM ET: "the slide print outs should have my copyright", "and me as author", "Mohammad Almeqdadi, MD".
+- 1 Dec 11:55 AM ET: "for algorithms from Baveno, we should be able to include the FULL algorithm not abbreviated one in the notes. do it right". 11:57 AM, his Carvedilol
+  print (9 pages): page 1 was the cover alone, the algorithms printed as the small map. 11:59 AM: "for the print notes; forget about the run sheet; who cares". 11:59 AM: "honestly;
+  those PDF notes are NOT presenter facing, but they're LEARNER facing", "change the wording as such". 12:00 PM: "and forget about 0 min and before and DO case first etc etc",
+  "and whatever cards we can add to the notes would be perfect to follow along".
 
 ## Traits (the spec)
 - The full notes print in **two columns** (13 mm margins, 7 mm between them) on the reader's paper: Letter where the reader's language is from the US, Canada, Mexico and the
@@ -36,19 +40,24 @@ block of every talk: its top, the order, each patient once).
   name the menu credits), then the kind of talk, the slides and the minutes.
 - **Every sheet ends with his copyright line**, "© 2026 Mohammad Almeqdadi, MD" (words.ts CREDIT, the app's own credit), with the page number ("2 of 5") on the right, in small soft type at its foot, on screen and on
   every printed page (inside the sheet, since Safari prints no page-margin text of ours).
-- Each block: a small line with the kicker and the minute ("Varices · 2 min"); the title in the serif with the **slide number in the title line**, in the soft ink ("3 Esophageal
-  varices drain to the azygos vein"); the Do line; the **line to say right under the title** (10 pt), as on the run sheet; then On screen and the chart; then the background
-  (8.3 pt), "Ask the room" on the picked slides, and the sources.
-- **The top of a block stays whole** (small line, title, Do, say line, On screen, chart). Only a top taller than a whole column (an algorithm chart under a long On screen, about 1 in 40 sheets) breaks, between its parts: its words end the column and its chart heads the next, rather than run off the page. The background, the question and the sources flow on into the next column. A block is
-  a plain block, never a grid with a number gutter.
+- **The notes are the learner's** ("Lecture notes", not speaker notes): the cover, the running head, the page title and the saved file say Lecture notes. Each block: a small
+  line with the slide's part of the talk ("Varices"), **no minute**; the title in the serif with the **slide number in the title line**, in the soft ink ("3 Esophageal varices
+  drain to the azygos vein"); the slide's key line right under the title (10 pt); then what is on the slide and the chart; then the background (8.3 pt), the picked questions
+  under "Question" with their answers, and the sources. **No Do line** and no sentence telling the speaker what to press ("Step through it with Next" is left off the page).
+- **The top of a block stays whole** (small line, title, key line, what is on the slide, chart). Only a top too tall for its empty column breaks, between its parts: its words
+  end the column and its chart heads the next, rather than run off the page or leave a column empty (his Carvedilol print: page 1 was the cover alone, slide 1 too tall for the
+  room under it).
+- **Every Baveno algorithm prints whole**, never the small map: on paper a tree is laid out with 84 px a branch (the screen's 104 px is for a screen) and a score, grid or ladder
+  card at its wide 420 px, then drawn at the column's width; the smallest word is about 7.5 pt (`model.ts` paperWidthOf, `frame.ts` pathFrame `paper`; `tests/path-paper.test.ts`).
 - A slide of **more than two pictures** (the six-patient ladders: Sites 10, Where is the resistance 7, Same gradient 6) lets them flow one by one after its top, each whole.
   **Each patient prints once**: the profile only, without the phone's one-line ladder and without the bare stations line.
-- No "Say" and no "Background" label on paper (the type tells them apart). "Ask the room" keeps its label.
-- "Questions you may get" and "Check what you remember" run on in the same columns, with no forced new page.
-- Type: title 11.5 pt serif, say line 10 pt, On screen 8.2 pt, background 8.3 pt, Do 7.8 pt, small line 7.5 pt.
+- No "Say" and no "Background" label on paper (the type tells them apart). A picked question carries the label "Question".
+- "More questions" (headed "Check yourself", every other slide's question with its answer and slide number) and "Check what you remember" run on in the same
+  columns, with no forced new page.
+- Type: title 11.5 pt serif, key line 10 pt, what is on the slide 8.2 pt, background 8.3 pt, small line 7.5 pt.
 - Page counts as built (WeasyPrint, which gave today's code 13 and 16 pages where Safari gave 15 and 16): all 42 talks 580 to 260 pages; Collaterals 13 to 6, Sites 16 to 7,
   HVPG 13 to 6, TIPS complete 25 to 12. All 42 talks render the same as the mock.
-- The run sheet looks as before on screen (`print-notes.md`); on paper it prints as one-column whole-page sheets laid out the same way, with its own margins (15, 16, 14 mm), each with the head, the copyright line and the page number.
+- No run sheet and no Run sheet / Full notes control since 1 Dec ("forget about the run sheet"; `print-notes.md`): Print notes opens straight on these notes.
 
 ## Rejected
 - B, the chart beside the words in one column (lines about 130 characters; Sites 13 pages).

@@ -114,6 +114,19 @@ export function ortho(x1: number, y1: number, x2: number, y2: number): number[] 
 }
 export const wideFor = (tree: Node, W: number) => W >= slots(tree).n * COL_MIN;
 export const mapFor = (tree: Node, W: number, phone: boolean) => !!phone || !wideFor(tree, W);
+/** The narrowest width at which an algorithm is its whole chart, never the small map, px: a column of 104 px a leaf for a tree, the wide layout's 420 px for a score, grid or ladder.
+ *  The printed notes lay a path out at least this wide (owner, 1 Dec 2026: "for algorithms from Baveno, we should be able to include the FULL algorithm not abbreviated one"). */
+export function fullWidthOf(ofIn: string): number {
+  const spec = (PATHS as any)[knownOf(ofIn)] as Spec;
+  return isCardKind(spec.kind) ? CARD_WIDE_MIN : slots(spec.tree).n * COL_MIN;
+}
+/** The width a path is laid out at on paper, px: its whole chart, with a tree's columns at PAPER_COL (narrower than the screen's 104 px, so a wide tree is not shrunk past
+ *  the type of a score card on paper, about 7.5 pt) and never under the print width. */
+export const PAPER_COL = 84;
+export function paperWidthOf(ofIn: string): number {
+  const spec = (PATHS as any)[knownOf(ofIn)] as Spec;
+  return isCardKind(spec.kind) ? CARD_WIDE_MIN : slots(spec.tree).n * PAPER_COL;
+}
 export const mapType = (W: number) => (W >= 560 ? 14 : 12);
 export interface Box { left: number; w: number; cx: number; d: number }
 export function treeBoxes(tree: Node, W: number) {
@@ -288,6 +301,10 @@ export function mapBodyOf(of: string, spec: Spec, patient: any, Wv: number, W = 
 export interface PathOpts {
   /** the page is the phone layout (a phone held upright, or an iPad held upright): the small map */
   phone?: boolean;
+  /** on paper (the printed notes): always the whole chart, laid out at least `paperWidthOf` wide and drawn at the print width (frame.ts pathFrame) */
+  paper?: boolean;
+  /** the whole chart whatever the width (paper only: a tree's columns may stand narrower than the screen's 104 px there, never its words smaller) */
+  whole?: boolean;
   /** the readings the card's header row already shows as tiles (tile keys: 'lsm', 'plt', …), left out of the patient's numbers */
   tiled?: ReadonlySet<string>;
   /** the room the card has for its picture, px: when the picture is taller, its rows stand closer first (2D's tight layout, 6 px rows) */
@@ -319,7 +336,7 @@ export function pathLayout(ofIn: string, patientIn: any, W: number, o: PathOpts 
   const of = knownOf(ofIn), spec = (PATHS as any)[of] as Spec, card = isCardKind(spec.kind), phone = !!o.phone, tiled = o.tiled ?? new Set<string>();
   // (a fit also stands the gaps at their least: 4 px rows, 6 and 3 round the rules)
   const roles = rolesAt(fit), G = fit < 1 ? 4 : tight ? 6 : GAP, R1 = fit < 1 ? 6 : tight ? 8 : 12, R2 = fit < 1 ? 3 : tight ? 4 : 7;
-  const compact = small || (card ? cardCompact(W, phone) : mapFor(spec.tree, W, phone));
+  const compact = small || (card ? cardCompact(W, phone) : !o.whole && mapFor(spec.tree, W, phone));
   const worst = (WORST as any)[of], base = patientIn || worst;
   const L = { of, spec, W, compact, card, tight, fit, roles, y: {} as PathLayout['y'], tiled } as PathLayout;
   let y = 0;
