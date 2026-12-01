@@ -13,10 +13,8 @@ import { useUi } from '../../ui-store.ts';
 import { layoutOf, isSideways } from '../../layout/rules2d.ts';
 import { pzhOf } from '../../layout/plan.ts';
 import { profileInputs } from './data.ts';
+import { fadeMoving, useBeforeFade, type BeforeFade } from '../before-fade.ts';
 import '../charts.css';
-
-/** The earlier line's fade: its opacity at a moment (page ms), and the moments it starts to ease (in, out), when the card asks for frames again. */
-export interface BeforeFade { a(now: number): number; wakes: readonly number[] }
 
 export interface ProfileCardProps {
   /** the state the slide shows (its fingerprint: the readings and `at.P`). The numbers glide to each new state. */
@@ -69,7 +67,7 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
   fadeRef.current = beforeFade;
   /** the earlier line's opacity now, and whether it is still easing (the card keeps drawing frames until it settles) */
   const bfA = (now: number) => fadeRef.current?.a(now) ?? 1;
-  const fading = (now: number) => { const f = fadeRef.current; if (!f) return false; const a = f.a(now); return Math.abs(f.a(now + 34) - a) > 1e-4; };
+  const fading = (now: number) => fadeMoving(fadeRef.current, now);
   const wantRef = useRef<number | undefined>(undefined);   // (the height the chart wants when its room holds it shorter: every frame of its motion carries it)
   const draw = (now: number) => {
     const v = motion.current!.view(now);
@@ -124,13 +122,7 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
     if (plan.current) { draw(now); kick(); }
   }, [hold]);  // eslint-disable-line react-hooks/exhaustive-deps
   // (a new last change: its line eases in, holds, and eases out, drawn frame by frame while it moves; the hold between asks for no frame, and the end comes as a new render)
-  useEffect(() => {
-    if (!beforeFade) return undefined;
-    const now = clock.now();
-    if (plan.current) { draw(now); kick(); }
-    const ids = beforeFade.wakes.filter((t) => t > now).map((t) => clock.after(() => { if (plan.current) kick(); }, t - now, 'chart:profile-before'));
-    return () => { for (const id of ids) clock.cancel(id); };
-  }, [beforeFade]);  // eslint-disable-line react-hooks/exhaustive-deps
+  useBeforeFade(beforeFade, () => { if (plan.current) { draw(clock.now()); kick(); } });
   useEffect(() => stop, []);  // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
