@@ -10,6 +10,7 @@ import { GrabBar } from '../surface/parts.tsx';
 import { useOutsidePress } from '../surface/outside.ts';
 import { slideVars } from '../layout/slide-scale.ts';
 import { CARD_MIN_H, pictureSize } from '../layout/card-size.ts';
+import { publishPanel } from '../surface/room.ts';
 import { useBox } from '../bigtime/use-box.ts';
 import { I } from '../shell/icons.tsx';
 import { D_SURFACE, LEAVE_SLACK_MS } from '../motion.ts';
@@ -146,6 +147,8 @@ function MacWidgets({ away }: { away: boolean }) {
   const [scrolls, setScrolls] = useState(false);
   // (what is left of the column's height under its cards, px: another card is pinned under them only when it stands in it, else Pin swaps the lowest; 3:19 PM)
   const [free, setFree] = useState(0);
+  // (the cards' own height in the column, px, for the still box it publishes: card rec 4)
+  const [stackH, setStackH] = useState(0);
   useEffect(() => {
     const el = colRef.current;
     if (!el) return;
@@ -153,6 +156,7 @@ function MacWidgets({ away }: { away: boolean }) {
       const sh = readMetric(el, 'scrollHeight');
       setScrolls(sh > readMetric(el, 'clientHeight') + 1);
       setFree(Math.max(0, Math.round(col.h + LIFT_TOP - sh)));
+      setStackH(Math.max(0, Math.min(col.h, Math.round(sh - LIFT_TOP - 40))));
     };
     look();
     return observeThenFit([el, ...el.children], look);
@@ -192,6 +196,21 @@ function MacWidgets({ away }: { away: boolean }) {
 
   // (a left-column panel, the liver or vessel card or a case's stop card, opens in the right column: surface/panel-place.ts rightBeside; the pinned cards stay)
   const hideCol = away;
+  // The pinned column and the gallery publish still boxes to the one room channel (card rec 4, 1 Dec): the figure's names and the floating controls keep clear of them and the liver
+  // or vessel card stands aside, while the camera never moves for a card (surface/room.ts panelFree skips a still box; docs/approved/widget-cards.md "doesn't change the view pan or zoom").
+  const pinsBox = !hideCol && shown.length && stackH > 0 ? `${col.x},${col.y},${col.w},${stackH}` : '';
+  useEffect(() => {
+    if (!pinsBox) { publishPanel('pins', null); return; }
+    const [x, y, w, h] = pinsBox.split(',').map(Number) as [number, number, number, number];
+    publishPanel('pins', { rect: { x, y, w, h }, side: 'left', still: true });
+  }, [pinsBox]);
+  const galBox = open ? `${gal.x},${gal.y},${gal.w},${gal.h}` : '';
+  useEffect(() => {
+    if (!galBox) { publishPanel('gallery', null); return; }
+    const [x, y, w, h] = galBox.split(',').map(Number) as [number, number, number, number];
+    publishPanel('gallery', { rect: { x, y, w, h }, side: 'right', still: true });
+  }, [galBox]);
+  useEffect(() => () => { publishPanel('pins', null); publishPanel('gallery', null); }, []);
   return (
     <>
       <div className="wg-col" ref={colRef} data-away={hideCol || undefined} data-drop={drag?.at != null || undefined} data-scrolls={scrolls || undefined}
@@ -219,7 +238,7 @@ function MacWidgets({ away }: { away: boolean }) {
                 if (c) setWorked(c.dataset.card as CardId);
               }}>
                 {cardsOf(group).map((id) => (
-                  <WidgetCard key={id} id={id} square={square} act={pinned.includes(id) ? 'Pinned' : 'Pin'} onAct={() => pin(id, undefined, fitsIn(id))}
+                  <WidgetCard key={id} id={id} square={square} act={pinned.includes(id) ? 'Remove' : 'Pin'} onAct={() => (pinned.includes(id) ? unpin(id) : pin(id, undefined, fitsIn(id)))}
                     onPointerDown={pinned.includes(id) ? undefined : startDrag(id)} cls="in-gallery" />
                 ))}
               </div>
