@@ -13,7 +13,7 @@ const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'u
 const DEVICES = { doppler: 'doppler', fibroscan: 'fibro', endoscopy: 'endoscope' } as const;
 const on = (k: keyof typeof DEVICES): boolean => useProbes.getState()[DEVICES[k]].on;
 
-test('every instrument card puts its device on the figure only while it is the card in use, never while pinned', () => {
+test('every instrument card puts its device on the figure only while it is the card in use, and a pinned card not in use shows none', () => {
   const off = bindTests();
   try {
     for (const id of Object.keys(DEVICES) as (keyof typeof DEVICES)[]) {
@@ -39,15 +39,31 @@ test('the FibroScan probe reads the organ the card\'s back chose while it is the
   } finally { off(); useWidgets.setState({ inUse: null }); }
 });
 
-test('a pinned card is never the card in use on a Mac: pinning a worked card clears it; shutting the gallery clears it', () => {
+test('rec 12: the card in use is the card last pressed, pinned or in the gallery; shutting the gallery keeps a pinned one and lets a gallery one go', () => {
   useWidgets.setState({ open: true, worked: null, pinned: [] });
   useWidgets.getState().setWorked('fibroscan');
   useWidgets.getState().pin('fibroscan');
-  assert.equal(useWidgets.getState().worked, null);
+  assert.equal(useWidgets.getState().worked, 'fibroscan', 'pinning the card in use keeps it in use');
+  useWidgets.getState().close();
+  assert.equal(useWidgets.getState().worked, 'fibroscan', 'a pinned card in use stays in use with the gallery shut');
+  useWidgets.setState({ open: true });
   useWidgets.getState().setWorked('doppler');
   useWidgets.getState().close();
-  assert.equal(useWidgets.getState().worked, null);
-  useWidgets.setState({ pinned: [] });
+  assert.equal(useWidgets.getState().worked, null, 'a gallery card in use is let go when the gallery shuts');
+  useWidgets.setState({ worked: 'fibroscan' });
+  useWidgets.getState().unpin('fibroscan');
+  assert.equal(useWidgets.getState().worked, null, 'unpinned with the gallery shut: off screen, not in use');
+  const ui = read('src/ui/widgets/WidgetsUi.tsx'), css = read('src/ui/widgets/controls.css');
+  assert.match(ui, /const inUse = worked && \(open \|\| pinned\.includes\(worked\)\) && !away \? worked : null;/);
+  assert.match(ui, /className="wg-col"[\s\S]{0,200}onPointerDownCapture/, 'a press on a pinned card makes it the card in use');
+  assert.match(css, /\.wg-card\[data-in-use\] \.wg-name \{ font-weight: 700; \}/, 'told by its name\'s weight');
+  useWidgets.setState({ pinned: [], worked: null, open: false });
+});
+
+test('rec 13: no choice twice. The Doppler card\'s face names its vessel only; the stent card\'s Pressure or Velocity is on its face only', () => {
+  const dop = read('src/ui/tests/doppler/DopplerPane.tsx'), st = read('src/ui/widgets/stent.tsx');
+  assert.match(dop, /\{p\.tune \? \(\s*\/\/[^\n]*\n\s*<div className="dop-head wg-dop-head"><span className="dop-vname">/);
+  assert.doesNotMatch(st.slice(st.indexOf('export function StentBack')), /Shows|MEASURE_TABS/);
 });
 
 test('A1: actions on the face (Measure, Band; no EUS-PPG), choices on the back (Organ, View)', () => {

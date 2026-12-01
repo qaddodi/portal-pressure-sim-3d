@@ -56,6 +56,8 @@ function SlidePicture({ id, square }: { id: CardId; square: number }) {
 function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, count, boxRef, actHidden = false }: CardProps) {
   // (the slide cards' padding, corner and type on this screen, layout/slide-scale.ts: a Mac card's frame is a slide card's, widgets.css)
   const w = useUi((s) => s.vp.w), h = useUi((s) => s.vp.h);
+  // (the card in use is told by its name's weight on a Mac, rec 12; the phone's one card is always the one in use)
+  const using = useWidgets((s) => s.inUse === id) && count == null && !cls.includes('dragging');
   // the card's size is decided once and stands (card-lock.ts): unseen until its pictures have drawn, then that size for this card on this screen, either way
   const own = useRef<HTMLElement | null>(null), lock = useRef<Lock | null>(null);
   // (the whole card turns, as D1 shows: its head, name and picture together)
@@ -107,7 +109,7 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
   ) : null;
   return (
     <article
-      ref={ref} className={`wg-card ${cls}`.trim()} data-card={id} data-wait={shown ? undefined : ''}
+      ref={ref} className={`wg-card ${cls}`.trim()} data-card={id} data-wait={shown ? undefined : ''} data-in-use={using || undefined}
       style={{ ...slideVars(w, h), minHeight: CARD_MIN_H, height: lockH || undefined, ...style }} onPointerDown={onPointerDown} aria-label={nameOf(id)}>
       {count != null ? (
         // the phone's card (Q2, approved): its group and "1 of 7" over its name
@@ -154,9 +156,10 @@ function MacWidgets({ away }: { away: boolean }) {
   const open = useWidgets((s) => s.open) && !away, pinned = useWidgets((s) => s.pinned), group = useWidgets((s) => s.group);
   const section = useReadings((s) => s.section), nReadings = useReadings((s) => s.readings.length), setSection = useReadings((s) => s.setSection);
   const { pin, unpin, pickGroup, close, toggle, setWorked, setInUse } = useWidgets.getState();
-  // the card in use (2.1): the gallery card last worked while the gallery is up; a pinned card never is
+  // the card in use (rec 12, card-controls.md): the card last pressed, pinned or in the gallery, while it is on screen; one at a time, its device on the figure, its name told by weight
   const worked = useWidgets((s) => s.worked);
-  useEffect(() => { setInUse(open ? worked : null); }, [open, worked, setInUse]);
+  const inUse = worked && (open || pinned.includes(worked)) && !away ? worked : null;
+  useEffect(() => { setInUse(inUse); }, [inUse, setInUse]);
   useEffect(() => () => setInUse(null), [setInUse]);
   const col = columnRect(vp, device), gal = galleryRect(vp, device);
   const shown = usePresentList(pinned, D_SURFACE + LEAVE_SLACK_MS);
@@ -278,7 +281,12 @@ function MacWidgets({ away }: { away: boolean }) {
   useEffect(() => () => { publishPanel('pins', null); publishPanel('gallery', null); }, []);
   return (
     <>
+      {/* (a press anywhere on a pinned card makes it the card in use, as on a gallery card: rec 12) */}
       <div className="wg-col" ref={colRef} data-away={hideCol || undefined} data-drop={drag?.at != null || undefined} data-scrolls={scrolls || undefined}
+        onPointerDownCapture={(e) => {
+          const c = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-card]') : null;
+          if (c) setWorked(c.dataset.card as CardId);
+        }}
         style={{ left: col.x - LIFT_X, top: col.y - LIFT_TOP, width: col.w + 2 * LIFT_X, maxHeight: col.h + LIFT_TOP }} aria-label="Pinned cards">
         {/* the pinned readings, three to the cards' width, over the pinned cards (ReadingsUi.tsx) */}
         <PinnedReadings open={open} />

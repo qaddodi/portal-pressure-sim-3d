@@ -15,6 +15,14 @@ import { Figure } from '../tests/ir/TipsView.tsx';
 import { stentsNow, type StentId } from '../tests/ir/store.ts';
 import { DEFAULT_TUNE, useWidgets } from './store.ts';
 import { Words, row } from './back-parts.tsx';
+import { useTreat } from '../treat/store.ts';
+import { runFeature } from '../shell/features.ts';
+
+/** The empty card's action (rec 23): Treat opens on its procedures, where the TIPS is placed. */
+function placeTips(): void {
+  useTreat.getState().setTab('procs');
+  if (!useTreat.getState().open) runFeature('treat', 'Treat');
+}
 
 type View = 'inside' | 'curves' | 'compare';
 export const STENT_VIEWS: readonly (readonly [View, string])[] = [['inside', 'Inside the stent'], ['curves', 'Tube vs patient'], ['compare', 'Compare']];
@@ -64,7 +72,10 @@ export function StentPicture(): ReactNode {
           </>
         ) : null}
         {view === 'curves' && has ? <div className="wg-slayer wg-sover ir-tips" data-sub="curves" data-on=""><CurvesView which={at} h={150} /></div> : null}
-        <p className="wg-snone" data-on={has ? undefined : ''}>No TIPS in this patient. Put one in from Treat, and this card tests it.</p>
+        <div className="wg-snone" data-on={has ? undefined : ''} inert={has || undefined}>
+          <p>No TIPS in this patient.</p>
+          <button type="button" className="btn primary sm" onClick={placeTips}>Place a TIPS</button>
+        </div>
       </div>
       <p className="wg-sfoot">{has ? `${ROUTE[at]} · ${still ? 'no flow' : 'patent'}.` : 'No stent.'}</p>
     </div>
@@ -72,17 +83,16 @@ export function StentPicture(): ReactNode {
 }
 
 
-/** The back (A1: a choice you set is on the card's back): the stent, the view and what it shows. */
+/** The back (A1: a choice you set is on the card's back): the stent and the view. Pressure or Velocity is on the face only (rec 13: no choice twice). The View row's words go under its
+ *  name where they do not fit beside it (rec 24: a 375 px phone), controls.css. */
 export function StentBack(): ReactNode {
   const { at, ids, view } = useStent();
-  const [lens, setLens] = useMeasureLens();
   const setTune = useWidgets((s) => s.setTune);
   const stents = (ids.length ? ids : ['TIPS' as StentId]).map((id) => [id, id] as const);
   return (
     <>
       {row('Stent', <Words label="Stent" items={stents} value={at} onPick={(id) => setTune('stent', { stent: id, view })} />)}
-      {row('View', <Words label="View" items={STENT_VIEWS} value={view} onPick={(v) => setTune('stent', { stent: at, view: v })} />)}
-      {row('Shows', <Words label="Shows" items={MEASURE_TABS} value={lens} onPick={setLens} />)}
+      {row('View', <Words label="View" items={STENT_VIEWS} value={view} onPick={(v) => setTune('stent', { stent: at, view: v })} />, true)}
     </>
   );
 }
