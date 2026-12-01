@@ -379,6 +379,7 @@ export function paintStrands(c: Ctx, n: number, sc: number, B: number, G0: Colla
       const r = ribbon(s, e[0], e[1], bt.f.U, 2);
       c.globalAlpha = s.al * STRAND_FADE; c.fillStyle = rgb(col); fillPoly(c, r.L, r.R);
     }
+    fibroblasts(c, sts, bt.f, dark, tri);
     c.restore();
   }
   c.globalAlpha = 1;
@@ -470,3 +471,31 @@ export const tractRingG = (tractGrowth: number, sG: number): number => Math.max(
 export const veinRingG = (veinGrowth: number, sG: number): number => Math.max(clamp(veinGrowth / VEIN_CUFF_FULL), CIRR_VEIN_MAX * clamp((sG - 0.3) / 0.5));
 export const STRAND_TRACT_G = TRACT_G;
 export const STRAND_VEIN_G0 = VEIN_G0;
+
+/** The fibroblasts (owner, 1 Dec, his pick D "few and faint" after "wayyy less visible and way less in number"): a few small soft spindle nuclei lying along
+ *  about one septal strand in seven, one every FIBRO_EVERY U or so, at FIBRO_ALPHA, their ink a fifth of the way to the strand's own pale colour, so they are
+ *  seen mostly zoomed in; none on the rings round the tracts and the vein. Painted into the colour layer, so they come in with the strand they lie on. */
+export const FIBRO_SHARE = 0.15, FIBRO_EVERY = 30, FIBRO_ALPHA = 0.6;
+function spindle(c: Ctx, x: number, y: number, tx: number, ty: number, L: number, W: number): void {
+  const nx = -ty, ny = tx, hx = tx * L / 2, hy = ty * L / 2, wx = nx * W * 0.65, wy = ny * W * 0.65;
+  c.beginPath(); c.moveTo(x - hx, y - hy);
+  c.bezierCurveTo(x - hx * 0.45 + wx, y - hy * 0.45 + wy, x + hx * 0.45 + wx, y + hy * 0.45 + wy, x + hx, y + hy);
+  c.bezierCurveTo(x + hx * 0.45 - wx, y + hy * 0.45 - wy, x - hx * 0.45 - wx, y - hy * 0.45 - wy, x - hx, y - hy);
+  c.closePath(); c.fill();
+}
+function fibroblasts(c: Ctx, sts: St[], f: Frame, dark: boolean, tri: boolean): void {
+  const U = f.U, every = FIBRO_EVERY * U, L0 = 2.6 * U, W0 = 0.5 * U;
+  const ink = hex(tri ? '#2C2850' : dark ? '#5A3550' : '#7A4560'), pale = tri ? hex('#C9A0B4') : dark ? hex('#E6C9B8') : hex('#E9C9B4');
+  c.globalAlpha = FIBRO_ALPHA; c.fillStyle = rgb(mix(ink, pale, 0.2));
+  let i = 0;
+  for (const s of sts) {
+    i++;
+    if (s.layer !== 1 || s.ch !== 0 || hash(i * 3.7 + 1) > FIBRO_SHARE) continue;
+    const e = grown(s, gOf(s, 1), 1, f); if (!e) continue;
+    const span = e[1] - e[0]; if (span < 6 * U) continue;
+    for (let t = e[0] + 3 * U + hash(i * 1.9) * Math.min(every, 0.5 * span); t < e[1] - 3 * U; t += every * (0.7 + 0.6 * hash(t * 0.13 + i))) {
+      const [x, y, nx, ny] = centre(s, t, U), k = hash(t * 0.71 + i * 5.3), off = (hash(k * 13 + 7) - 0.5) * 0.5 * s.w0;
+      spindle(c, x + nx * off, y + ny * off, ny, -nx, L0 * (0.8 + 0.45 * k), W0 * (0.85 + 0.35 * hash(k * 91 + 2)));
+    }
+  }
+}
