@@ -9,7 +9,7 @@ import { renderToString } from 'react-dom/server';
 import { createServer, type Plugin } from 'vite';
 import { CARD_IDS, GROUPS, SLIDE_KIND, cardsOf, groupOf, type CardId } from '../src/ui/widgets/catalogue-list.ts';
 import { MAX_PINNED, pinInto, placeInGroup, stepCard } from '../src/ui/widgets/store.ts';
-import { columnRect, footPlace, galleryRect, pinsHere, FOOT_UNDER, GALLERY_PAD, PIC_CLASSES } from '../src/ui/widgets/place.ts';
+import { columnRect, footPlace, galleryRect, pinsHere, widgetCardW, FOOT_UNDER, GALLERY_PAD, PIC_CLASSES, WIDGET_MAX_W } from '../src/ui/widgets/place.ts';
 import { slideCardW } from '../src/ui/layout/slide-scale.ts';
 import { layoutOf } from '../src/ui/layout/rules2d.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
@@ -39,7 +39,7 @@ test('as many pinned as the column\'s height holds (owner, 1 Dec 3:19 PM); a car
     assert.ok(out.length <= MAX_PINNED && new Set(out).size === out.length && out.includes(c), `${a},${b} then ${c}@${at}: ${out}`);
   }
   const ui = readFileSync(new URL('../src/ui/widgets/WidgetsUi.tsx', import.meta.url), 'utf8');
-  assert.match(ui, /onAct=\{\(\) => pin\(id, undefined, fitsIn\(id\)\)\}/, 'Pin asks whether the card stands in what is left of the column');
+  assert.match(ui, /onAct=\{\(\) => \(pinned\.includes\(id\) \? unpin\(id\) : pin\(id, undefined, fitsIn\(id\)\)\)\}/, 'Pin asks whether the card stands in what is left of the column');
 });
 
 test('the pinned column keeps room round its cards for their shadow: its scroll box never cuts the lift off, and the cards stand where they did', () => {
@@ -81,13 +81,13 @@ test('where the boxes stand: the column on the left and the gallery on the right
     if (pinsHere(device)) {
       const col = columnRect(vp, device), gal = galleryRect(vp, device);
       // every card is a slide card's own width on this screen (owner, 1 Dec: "the cards proportions isn't correct, should be wider"): pinned, and in the gallery less its padding
-      assert.ok(col.x >= 0 && col.w === slideCardW(vp) && col.w > 340 && col.h > 300, `${s.name}: the column ${JSON.stringify(col)}`);
-      assert.equal(gal.w - 2 * GALLERY_PAD, slideCardW(vp), `${s.name}: a gallery card is a slide card's width`);
+      assert.ok(col.x >= 0 && col.w === widgetCardW(vp) && col.w <= WIDGET_MAX_W && col.w > 340 && col.h > 300, `${s.name}: the column ${JSON.stringify(col)}`);
+      assert.equal(gal.w - 2 * GALLERY_PAD, widgetCardW(vp), `${s.name}: a gallery card is a pinned card's width`);
       assert.ok(gal.x + gal.w <= s.w && gal.x > col.x + col.w + 100, `${s.name}: the gallery clears the column with the figure between (${JSON.stringify(gal)})`);
     } else {
       for (const thumb of [true, false]) {
         const f = footPlace(vp, thumb);
-        const wide = layoutOf(s.w, s.h) === 'stack' ? s.w - 12 : Math.min(s.w - 12, slideCardW(vp));
+        const wide = layoutOf(s.w, s.h) === 'stack' ? s.w - 12 : Math.min(s.w - 12, widgetCardW(vp));
         assert.ok(f.x >= 0 && f.x + f.w <= s.w && f.w === wide && f.w >= 300, `${s.name}: the foot card's width ${f.w} (${wide})`);
         assert.ok(f.bottom > 0 && f.maxH > 300, `${s.name}: room over the dock (${JSON.stringify(f)})`);
       }
@@ -100,8 +100,13 @@ test('nothing in the widgets takes room from the figure (it never pans or zooms 
   const dir = `${ROOT}src/ui/widgets/`;
   for (const f of readdirSync(dir)) {
     const src = readFileSync(dir + f, 'utf8');
-    assert.ok(!/publishPanel|takesRoom|setRoom|usePanelShell|camera/.test(src.replace(/^\s*(\/\/|\*|\/\*).*$/gm, '')), `${f} must not publish a box to the figure's room`);
+    const code = src.replace(/^\s*(\/\/|\*|\/\*).*$/gm, '');
+    assert.ok(!/takesRoom|setRoom|usePanelShell|camera/.test(code), `${f} must not take the figure's room`);
+    // (card rec 4: the pinned column and the gallery publish STILL boxes, for the names and the panels to keep clear of; a still box never moves the camera, surface/room.ts panelFree)
+    for (const m of code.matchAll(/publishPanel\(('[a-z]+'), \{[^}]*\}[^)]*\)/g)) assert.match(m[0], /still: true/, `${f}: ${m[1]} is still`);
   }
+  const room = readFileSync(`${ROOT}src/ui/surface/room.ts`, 'utf8');
+  assert.match(room, /if \(still \|\| r\.w <= 0 \|\| r\.h <= 0\) continue;/, 'a still box takes no room');
   assert.ok(existsSync(`${ROOT}docs/approved/widget-cards.md`), 'the approved sheet is in docs/approved');
 });
 

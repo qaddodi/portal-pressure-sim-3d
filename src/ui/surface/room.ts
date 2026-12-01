@@ -24,13 +24,16 @@ export interface PanelBox {
 }
 
 /** The boxes the open panels stand in now, by panel. */
-export const usePanelRoom = create<{ boxes: Readonly<Partial<Record<PanelId, PanelBox>>> }>(() => ({ boxes: {} }));
+/** What publishes a box: a panel, or the widget cards' two places (the pinned column, the gallery), which publish still boxes only (they never move the figure; the names, the probe's
+ *  place and the liver or vessel card keep clear of them: card recs 1 and 4, 1 Dec). */
+export type RoomId = PanelId | 'pins' | 'gallery';
+export const usePanelRoom = create<{ boxes: Readonly<Partial<Record<RoomId, PanelBox>>> }>(() => ({ boxes: {} }));
 
 const same = (a: PanelBox | undefined, b: PanelBox | null): boolean =>
   !a ? !b : !!b && a.side === b.side && !!a.fills === !!b.fills && !!a.still === !!b.still && a.rect.x === b.rect.x && a.rect.y === b.rect.y && a.rect.w === b.rect.w && a.rect.h === b.rect.h;
 
 /** A panel publishes its box (null: shut, or standing nowhere beside the figure); a box that has not moved a pixel changes nothing. */
-export function publishPanel(id: PanelId, box: PanelBox | null): void {
+export function publishPanel(id: RoomId, box: PanelBox | null): void {
   const was = usePanelRoom.getState().boxes;
   if (same(was[id], box)) return;
   const next = { ...was };
@@ -40,7 +43,7 @@ export function publishPanel(id: PanelId, box: PanelBox | null): void {
 }
 
 /** The open panels' boxes, as a list. */
-export const boxesOf = (b: Readonly<Partial<Record<PanelId, PanelBox>>>): PanelBox[] => Object.values(b).filter((x): x is PanelBox => !!x);
+export const boxesOf = (b: Readonly<Partial<Record<RoomId, PanelBox>>>): PanelBox[] => Object.values(b).filter((x): x is PanelBox => !!x);
 export const openBoxes = (): PanelBox[] => boxesOf(usePanelRoom.getState().boxes);
 
 /** Air kept between a panel and the figure's room (the Tests card's 8 px, case/room.ts's AIR). */

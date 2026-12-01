@@ -10,19 +10,24 @@ import { layoutOf } from '../layout/rules2d.ts';
 /** Pinning is a Mac's (and an iPad's on its side): a phone or an upright iPad browses one card at the foot (owner, 1 Dec: "no need to pin on iphone"). */
 export const pinsHere = (device: DeviceClass): boolean => device === 'desktop';
 
-/** The left column the pinned cards stand in, a slide card's own width (layout/slide-scale.ts: owner, 1 Dec, "the cards proportions isn't correct, should be wider"), from under the
- *  top bar to the foot's band. */
+/** The widest a widget card stands, px (card rec 2, 1 Dec, approved with his "compact all cards" of 2:54 PM): the picture inside is capped (a 260 px square, a 200 px plot), so past
+ *  this the width is air, and the figure, which never moves for a card, keeps the rest (504 px of it at 1440 x 900 with one card pinned and the gallery open). Slide cards keep their width. */
+export const WIDGET_MAX_W = 440;
+/** A widget card's width on this screen: a slide card's (layout/slide-scale.ts: owner, 1 Dec, "the cards proportions isn't correct, should be wider"), at most WIDGET_MAX_W. */
+export const widgetCardW = (vp: Pick<Viewport, 'w' | 'h'>): number => Math.min(WIDGET_MAX_W, slideCardW(vp));
+
+/** The left column the pinned cards stand in, a widget card's width (widgetCardW), from under the top bar to the foot's band. */
 export function columnRect(vp: Viewport, device: DeviceClass): Rect {
   const b = panelBand(vp, device);
-  return { x: b.left, y: b.top, w: slideCardW(vp), h: Math.max(0, b.bottom - b.top) };
+  return { x: b.left, y: b.top, w: widgetCardW(vp), h: Math.max(0, b.bottom - b.top) };
 }
 
 /** The gallery's side padding: its cards stand 16 px in from its edges (widgets.css .wg-list). */
 export const GALLERY_PAD = 16;
 
-/** The gallery: the right column, as wide as a slide card and its padding, so each card in it is the card it pins as. */
+/** The gallery: the right column, as wide as a widget card and its padding, so each card in it is the card it pins as. */
 export function galleryRect(vp: Viewport, device: DeviceClass): Rect {
-  const b = panelBand(vp, device), w = slideCardW(vp) + 2 * GALLERY_PAD;
+  const b = panelBand(vp, device), w = widgetCardW(vp) + 2 * GALLERY_PAD;
   return { x: b.right - w, y: b.top, w, h: Math.max(0, b.bottom - b.top) };
 }
 
@@ -34,7 +39,7 @@ export function footPlace(vp: Viewport, thumb: boolean): { x: number; w: number;
   const d = layoutClass(thumb), pad = M.phoneInset;
   // (a phone's sheet spans the screen less its insets; an upright iPad's is a slide card's width, so it stays a card and not a band)
   const full = vp.w - vp.safe.left - vp.safe.right - pad * 2;
-  const w = layoutOf(vp.w, vp.h) === 'stack' ? full : Math.min(full, slideCardW(vp));
+  const w = layoutOf(vp.w, vp.h) === 'stack' ? full : Math.min(full, widgetCardW(vp));
   const bottom = vp.safe.bottom + sheetFoot(d);
   // (the card's most: the sheet less its grab bar and groups (FOOT_UNDER) to one gap under the top bar)
   const top = vp.safe.top + topBarH(vp, d) + M.sheetGap;

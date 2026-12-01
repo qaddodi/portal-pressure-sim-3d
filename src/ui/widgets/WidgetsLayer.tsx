@@ -17,7 +17,8 @@ function bindNeighbours(): () => void {
     useTests.subscribe((s, p) => { if (s.open && !p.open) useWidgets.getState().close(); }),
     useTreat.subscribe((s, p) => { if (s.open && !p.open) useWidgets.getState().close(); }),
     usePanelRoom.subscribe((s, p) => {
-      const right = (b: typeof s.boxes) => Object.values(b).filter((x) => x && x.side !== 'left').length;
+      // (the cards' own still boxes, the pinned column and the gallery, are not a panel opening: card rec 4)
+      const right = (b: typeof s.boxes) => Object.entries(b).filter(([id, x]) => x && x.side !== 'left' && id !== 'gallery' && id !== 'pins').length;
       if (right(s.boxes) > right(p.boxes)) useWidgets.getState().close();
     }),
   ];
