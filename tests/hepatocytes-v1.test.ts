@@ -63,10 +63,10 @@ test('healthy plates are one to two cells thick; cirrhosis has smaller, more cro
   assert.ok(H.every((s) => s.rn === 0 || (s.rn >= 4 && s.rn <= s.inr * 0.5 + 1e-6)), 'every nucleus fits its cell');
 });
 
-test('the build is stepped (no one step lays the whole field), and the seed table holds both layouts', () => {
+test('the build is stepped (no one step lays the whole field), and the seed table holds both layouts and the morph block', () => {
   assert.ok(steps > 150, `${steps} steps`);
   const t = seedTable(data);
-  assert.equal(t.length, 5 * 2048 * 4);
+  assert.equal(t.length, 5 * 3072 * 4);
   const x0 = (t[0]! * 256 + t[1]!) / 16;
   assert.ok(Math.abs(x0 - data.healthy.seeds[0]!.x) < 0.07, 'the first seed\'s x, 16-bit');
 });
