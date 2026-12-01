@@ -52,8 +52,8 @@ test('the card\'s count is the model\'s own litres: held to what the slide drain
 test('Albumin 3\'s amendments anchor on the copied deck, and are made from the one volume', () => {
   const raw = ALBUMIN as unknown as { slides: S[] }, d = amendAlbumin(ALBUMIN) as unknown as { slides: S[] };
   const at = (x: { slides: S[] }, id: string) => x.slides.find((s) => s.id === id)!;
-  for (const w of [AMEND.vignette, AMEND.line, AMEND.notes]) {
-    const f = w === AMEND.vignette ? 'vignette' : w === AMEND.line ? 'line' : 'notes';
+  for (const w of [AMEND.vignette, AMEND.line]) {
+    const f = w === AMEND.vignette ? 'vignette' : 'line';
     assert.ok(at(raw, w.slide)[f].includes(w.from), `${w.slide}.${f}: the copy moved the words the amendment anchors on`);
     assert.ok(at(d, w.slide)[f].includes(w.to), `${w.slide}.${f} amended`);
   }
@@ -61,7 +61,8 @@ test('Albumin 3\'s amendments anchor on the copied deck, and are made from the o
   assert.equal(at(d, 'tap').action.mL, LVP_ML);
   assert.deepEqual(at(d, 'ind').ramp.albumin, [2.8, CASE_ALBUMIN]);
   assert.match(at(d, 'tap').line, /^LVP drains 6 L, leaving \{asc\}\. Above 5 L, albumin is recommended at \{6 to 8 g\} per liter removed: 36 to 48 g here\./);
-  assert.match(at(d, 'tap').notes, /which is 36 to 48 g after the 6 L drained here;/);
+  // (the note no longer retells the dose the line gives: 1 Dec, "NO repetitions", tests/notes-no-repeats.test.ts)
+  assert.doesNotMatch(at(d, 'tap').notes, /\d+ to \d+ g after/, 'the grams are the line\'s alone');
   assert.match(at(d, 'ind').vignette, /serum albumin is 2\.2 g\/dL\./);
   assert.equal(at(raw, 'tap').action.mL, 5100, 'the copy itself is untouched (amend works on a clone)');
 });
@@ -137,5 +138,6 @@ test('every dose a deck names "after N L" anywhere (its slides and its quick che
       }
     }
   }
-  assert.ok(n >= 2, `${n} doses checked`);
+  // (two until 1 Dec: Albumin 3's note retold the line's dose and was trimmed, tests/notes-no-repeats.test.ts)
+  assert.ok(n >= 1, `${n} doses checked`);
 });

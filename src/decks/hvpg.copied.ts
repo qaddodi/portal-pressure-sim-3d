@@ -65,7 +65,7 @@ export const HVPG_COPIED = {
         "IVC": "ivc",
         "hepatic vein": "hv"
       },
-      "notes": "Under local anesthetic and ultrasound guidance the right internal jugular vein is punctured, and a balloon catheter is passed under fluoroscopy through the right atrium into the IVC and on into a hepatic vein, usually the right. The transducer is zeroed at the mid-axillary line and each measurement is taken in triplicate; deep sedation is avoided because it alters the measurements. A transjugular liver biopsy can be obtained in the same session.",
+      "notes": "The vein is punctured under local anesthetic and ultrasound guidance, and the catheter is passed under fluoroscopy, usually into the right hepatic vein. The transducer is zeroed at the mid-axillary line and each measurement is taken in triplicate; deep sedation is avoided because it alters the measurements. A transjugular liver biopsy can be obtained in the same session.",
       "ask": [
         "Why the right internal jugular vein?",
         "It gives a straight path through the right atrium and the IVC into the hepatic veins."
@@ -81,7 +81,7 @@ export const HVPG_COPIED = {
         "hepatic vein pressure": "fhvp",
         "IVC": "ivc"
       },
-      "notes": "The free hepatic venous pressure (FHVP) is recorded with the tip free in the hepatic vein, 2 to 4 cm from its ostium in the IVC. It should be within about 2 mmHg of the IVC pressure; a larger difference suggests malposition of the tip or an occluded hepatic vein. Subtracting the FHVP rather than the right atrial pressure cancels the intra-abdominal pressure that tense ascites adds to both readings.",
+      "notes": "A wider gap suggests malposition of the tip or an occluded hepatic vein. The FHVP is the reference rather than the right atrial pressure because tense ascites adds its pressure to both hepatic readings.",
       "ask": [
         "Why subtract the FHVP rather than the right atrial pressure?",
         "The FHVP carries the same intra-abdominal and extrahepatic venous pressure as the wedged pressure, so subtracting it cancels them."
@@ -96,7 +96,7 @@ export const HVPG_COPIED = {
       "terms": {
         "sinusoids": "whvp"
       },
-      "notes": "With the balloon inflated, flow in the hepatic vein stops and the static column of blood transmits the pressure of the upstream sinusoids. A small contrast injection confirms the wedge: the contrast stays in place, with no washout through collaterals. The wedged hepatic venous pressure (WHVP) is recorded once stable, after at least 1 minute, on the last 20 to 30 seconds of the tracing. In cirrhosis the sinusoids no longer communicate freely with each other, so the WHVP closely matches the portal pressure.",
+      "notes": "A small contrast injection confirms the wedge: the contrast stays in place, with no washout through collaterals. In cirrhosis the sinusoids no longer communicate freely with each other, so the wedged hepatic venous pressure (WHVP) closely matches the portal pressure.",
       "ask": [
         "How do you confirm adequate wedging?",
         "Inject a small amount of contrast: it stays in the vein with no washout, and the tracing loses its pulsatility."
@@ -108,7 +108,7 @@ export const HVPG_COPIED = {
       "kicker": "Measuring portal pressure",
       "title": "HVPG measures the pressure drop across the sinusoids",
       "line": "In this case the HVPG is {hvpg}, which is {>=10 mmHg}: clinically significant portal hypertension.",
-      "notes": "The hepatic venous pressure gradient is the pressure drop across the sinusoids. In this case the HVPG is above 10 mmHg, so the portal hypertension is clinically significant. An HVPG of 1 to 5 mmHg is normal, and an HVPG >5 to <10 mmHg is subclinical portal hypertension. From 10 mmHg varices and decompensation become possible, and the risk rises with the gradient; Baveno VIII advises a nonselective beta-blocker (NSBB), preferably carvedilol, at this stage to prevent decompensation. From about 12 mmHg the risk of variceal bleeding rises steeply, although varix size, red wale signs and liver function determine the bleeding risk: 12 mmHg is not a cut-off, and varices can bleed below it. Before nonhepatic abdominal surgery, an HVPG ≥16 mmHg is associated with higher short-term postoperative mortality (Baveno VIII Table 3). In acute variceal bleeding, an HVPG >20 mmHg is one of the criteria for preemptive TIPS (Baveno VIII 5.31). In MASLD cirrhosis the HVPG can underestimate the directly measured portal pressure, because part of the resistance is presinusoidal, so an HVPG just <10 mmHg does not exclude CSPH. On an NSBB, a fall of ≥10% from baseline, or to ≤12 mmHg, is clinically relevant (Baveno VIII Table 3, stated for primary prophylaxis). Noninvasively, by VCTE an LSM ≥25 kPa rules in CSPH only in viral or alcohol-related cACLD and in MASLD-related cACLD with a BMI <30; for other etiologies or a BMI ≥30 follow the stiffness pathway (Baveno VIII 1.14 to 1.16); an LSM ≤15 kPa with platelets ≥150,000/µL rules it out. Sources: AASLD 2024 3 and 4; Baveno VIII Table 3.",
+      "notes": "The hepatic venous pressure gradient is the pressure drop across the sinusoids. An HVPG of 1 to 5 mmHg is normal, and an HVPG >5 to <10 mmHg is subclinical portal hypertension. From 10 mmHg varices and decompensation become possible, and the risk rises with the gradient; Baveno VIII advises a nonselective beta-blocker (NSBB), preferably carvedilol, at this stage to prevent decompensation. From about 12 mmHg the risk of variceal bleeding rises steeply, although varix size, red wale signs and liver function determine the bleeding risk: 12 mmHg is not a cut-off, and varices can bleed below it. Before nonhepatic abdominal surgery, an HVPG ≥16 mmHg is associated with higher short-term postoperative mortality (Baveno VIII Table 3). In acute variceal bleeding, an HVPG >20 mmHg is one of the criteria for preemptive TIPS (Baveno VIII 5.31). In MASLD cirrhosis the HVPG can underestimate the directly measured portal pressure, because part of the resistance is presinusoidal, so an HVPG just under the threshold does not exclude CSPH. On an NSBB, a fall of ≥10% from baseline, or to ≤12 mmHg, is clinically relevant (Baveno VIII Table 3, stated for primary prophylaxis). Noninvasively, by VCTE an LSM ≥25 kPa rules in CSPH only in viral or alcohol-related cACLD and in MASLD-related cACLD with a BMI <30; for other etiologies or a BMI ≥30 follow the stiffness pathway (Baveno VIII 1.14 to 1.16); an LSM ≤15 kPa with platelets ≥150,000/µL rules it out. Sources: AASLD 2024 3 and 4; Baveno VIII Table 3.",
       "ask": [
         "On carvedilol, the HVPG falls from 18 to 13 mmHg. Is that a response?",
         "Yes. It fell by 28%, more than the 10% from baseline that Baveno VIII calls a clinically relevant response on an NSBB."

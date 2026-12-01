@@ -29,7 +29,7 @@ three rules hold them to their slide on every talk:
   the equation, the caution, and the tiles' readings with the key ones in bold); then the slide's key line and the note; on the picked slides a **Question** with the answer under it;
   and the sources the note names, set apart in small type at the foot ("Source: Baveno VIII 4.6" sentences, and the slide's own source line).
 - **To close:** the quick check's questions with their answers.
-- On paper the full notes are a two-column journal page (1 Dec 2026, approved: `docs/approved/notes-pdf-layout.md`): the number in the title line, the say line under the
+- On paper the full notes are a two-column journal page (1 Dec 2026, approved: `docs/approved/notes-pdf-layout.md`): the number in the title line, the card's line (since 1 Dec, not the say line: notes-pdf-layout.md, No repetitions) under the
   title, a chart filling its column, and only the top of a block kept whole. Any paper size (Letter or A4): the page sets only its margins.
   The notes tab lays the two columns out itself as sheets (`src/ui/deck/notes-pages.ts`), because Safari prints CSS columns as one column. A sheet is the whole page: the tab
   asks for the reader's paper (Letter or A4) with no margin, so no browser prints its own header or footer, and the sheet draws its margins, running head and foot; iOS, which
@@ -43,8 +43,8 @@ On screen (the tab that opens) the page is one readable column with a "Print or 
 ## The say line
 
 Every slide of every talk has a "say this" line (`src/decks/say/core.ts` for the core twelve, `more.ts` for More talks): one to three spoken sentences, at most 45 words, in the
-attending's voice. On the learner's paper (since 1 Dec) it prints as the slide's key line, with no label telling anyone to say it; the longer note follows. The Presenter view
-(Prompter C1, `docs/approved/presenter-view.md`) shows the line alone, very large. A line never types a reading of the case (the room reads it on the card), names only Baveno VIII among guidelines, and passes the human-writer
+attending's voice. The Presenter view (Prompter C1, `docs/approved/presenter-view.md`) shows the line alone, very large. The learner's printed notes do not print it
+(1 Dec 2026, "NO repetitions"): it retold the card, so the card's own line is the key line there. A line never types a reading of the case (the room reads it on the card), names only Baveno VIII among guidelines, and passes the human-writer
 word list (`tests/say-lines.test.ts`, which also fails when any slide has no line or a line's slide is gone). The file is read only when the notes
 page or the Presenter view opens, so it is no part of the first load.
 

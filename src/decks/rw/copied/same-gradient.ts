@@ -64,7 +64,7 @@ export const SAME_GRADIENT: CopiedDeck = {
    "site": "sin",
    "title": "With purely sinusoidal resistance the PPG is close to the HVPG",
    "line": "All of his resistance lies in the sinusoids, so the HVPG, {hvpg}, accounts for nearly all of the PPG, {ppg}. The portal vein carries {pvFlow}.",
-   "notes": "The first of four men whose HVPG is the same. His resistance is sinusoidal, between the wedged and the free hepatic vein positions, so the HVPG captures nearly all of it (AASLD 2024 statement 3, the HVPG as the gold standard in cirrhosis). The PPG is a little higher because it also includes the small drop along the portal vein and from the hepatic vein to the IVC. An HVPG of 10 mmHg or more is clinically significant portal hypertension (AASLD 2024 statement 4). The model sets the cirrhosis of each of the four patients so that the HVPG reads the same, to one decimal; every other number on the next slides is what the model then gives.",
+   "notes": "The first of four men whose HVPG is the same. Sinusoidal resistance lies between the wedged and the free hepatic vein positions (AASLD 2024 statement 3, the HVPG as the gold standard in cirrhosis). The PPG is a little higher because it also includes the small drop along the portal vein and from the hepatic vein to the IVC. An HVPG of 10 mmHg or more is clinically significant portal hypertension (AASLD 2024 statement 4). The model sets the cirrhosis of each of the four patients so that the HVPG reads the same, to one decimal; every other number on the next slides is what the model then gives.",
    "ask": [
     "In cirrhosis with all the resistance in the sinusoids, how do the HVPG and the PPG compare?",
     "They are close, with the PPG slightly higher: the HVPG captures nearly all of the portal pressure gradient."
@@ -193,7 +193,7 @@ export const SAME_GRADIENT: CopiedDeck = {
    "site": "sin",
    "title": "A large splenorenal shunt brings the PPG down to the HVPG and reverses the portal flow",
    "line": "The shunt carries the portal blood away from the liver. The PPG is {ppg}, level with the HVPG, and the portal flow is {pvFlow}: hepatofugal.",
-   "notes": "A large spontaneous splenorenal shunt, as in end-stage cirrhosis, decompresses the portal vein: the blood leaves through the shunt, the portal vein drains the sinusoids, and the portal pressure is set by them. The PPG then meets the HVPG, and the flow in the portal vein runs away from the liver. The catheter reads the same {hvpg} as in the first man and cannot see any of this. Imaging does: AASLD 2024 statement 6 counts portosystemic collaterals or hepatofugal flow on imaging as enough to diagnose CSPH, with or without an HVPG. The colors on the figure show the direction of flow: the usual direction in teal, reversed flow in orange.",
+   "notes": "A large spontaneous splenorenal shunt, as in end-stage cirrhosis, decompresses the portal vein: the blood leaves through the shunt, the portal vein drains the sinusoids, and the portal pressure is set by them. The catheter cannot see any of this. Imaging does: AASLD 2024 statement 6 counts portosystemic collaterals or hepatofugal flow on imaging as enough to diagnose CSPH, with or without an HVPG. The colors on the figure show the direction of flow: the usual direction in teal, reversed flow in orange.",
    "ask": [
     "A man with an HVPG of 12 mmHg has a PPG of 12 mmHg and hepatofugal portal flow. What explains it?",
     "A large spontaneous portosystemic shunt, such as a splenorenal shunt, that drains the portal vein."
@@ -222,7 +222,7 @@ export const SAME_GRADIENT: CopiedDeck = {
    "site": "sin",
    "title": "The shunt decompresses the varices and spares the platelets but cuts hepatic portal perfusion",
    "line": "The varices are {varix} and the platelets {plt}, better than in the first man. The liver gets {liver} of its normal flow, and the model's HE risk (0 to 1) is in its high range.",
-   "notes": "In the model the shunt lowers the portal vein pressure, so the spleen is smaller, the platelets higher and the varices smaller than in the first man. Those are the markers a clinic watches, and here they flatter him. The liver receives about a quarter of its normal blood flow, and the model's encephalopathy index, built from the shunt fraction and the hepatic blood flow, is the highest of the four: it is the model's index, not a clinical score. The overt encephalopathy in the case is the clue that a catheter reading would not give.",
+   "notes": "In the model the shunt lowers the portal vein pressure, so the spleen is smaller. Those are the markers a clinic watches, and here they flatter him. The model's encephalopathy index, built from the shunt fraction and the hepatic blood flow, is the highest of the four: it is the model's index, not a clinical score. The overt encephalopathy in the case is the clue that a catheter reading would not give.",
    "ask": [
     "A man with an HVPG of 12 mmHg has small varices, a platelet count of 140,000/µL and recurrent encephalopathy. Is that reassuring?",
     "No. The same gradient can hide a shunt that spares the varices and the platelets while hepatic portal perfusion falls."

@@ -32,7 +32,7 @@ block of every talk: its top, the order, each patient once).
   (`@page { size; margin: 0 }`), so no browser has room for a header or a footer of its own, and the sheet draws its margins, a running head from page 2 (the talk's title and
   "Speaker notes") and its foot itself. Chrome, Safari on a Mac and a saved PDF fill the page the same way. iPhone and iPad ignore page rules and print in their dialog's page:
   there a sheet is a smaller box (186 x 212 mm) inside it. On paper nothing sits above a sheet
-  and nothing scales it. On screen, Full notes shows the same sheets, so what the tab shows is what prints (scaled to fit on a phone). A saved file, which runs no script, falls back to CSS
+  and nothing scales it. On screen, Full notes shows the same sheets, so what the tab shows is what prints (scaled to fit on a phone: `--sheet-fit` on the notes section, whose zoom reads it, `handout.ts` sheetFit; until 1 Dec the zoom read it on the page body, where it was never set, so an iPhone showed the sheet at full size, cut off at its right edge). A saved file, which runs no script, falls back to CSS
   columns.
 - A paragraph of background breaks between sentences at a column foot; the rest starts the next column.
 - **A chart fills its column**, at the width it always printed (82 mm is a column). No chart is shrunk and nothing stands empty beside one.
@@ -42,7 +42,7 @@ block of every talk: its top, the order, each patient once).
   every printed page (inside the sheet, since Safari prints no page-margin text of ours).
 - **The notes are the learner's** ("Lecture notes", not speaker notes): the cover, the running head, the page title and the saved file say Lecture notes. Each block: a small
   line with the slide's part of the talk ("Varices"), **no minute**; the title in the serif with the **slide number in the title line**, in the soft ink ("3 Esophageal varices
-  drain to the azygos vein"); the slide's key line right under the title (10 pt); then what is on the slide and the chart; then the background (8.3 pt), the picked questions
+  drain to the azygos vein"); the slide's key line right under the title (10 pt), which is **the card's own line** with its readings (since 1 Dec, "NO repetitions. At all.": the speaker's say line, which retold the card, stays in the Presenter view); then the rest of what is on the slide (the case, the caveat, any reading the words do not already print) and the chart; then the background (8.3 pt), the picked questions
   under "Question" with their answers, and the sources. **No Do line** and no sentence telling the speaker what to press ("Step through it with Next" is left off the page).
 - **The top of a block stays whole** (small line, title, key line, what is on the slide, chart). Only a top too tall for its empty column breaks, between its parts: its words
   end the column and its chart heads the next, rather than run off the page or leave a column empty (his Carvedilol print: page 1 was the cover alone, slide 1 too tall for the
@@ -59,6 +59,10 @@ block of every talk: its top, the order, each patient once).
   HVPG 13 to 6, TIPS complete 25 to 12. All 42 talks render the same as the mock.
 - No run sheet and no Run sheet / Full notes control since 1 Dec ("forget about the run sheet"; `print-notes.md`): Print notes opens straight on these notes.
 
+- **No repetitions** (owner, 1 Dec 2026, 1:56 PM ET, on slide 1 of The portal circulation: "The pDF notes have repetitions? Why? NO repetitions. At all."). Each slide says each
+  thing once: the background carries only what the card does not say (the Background trim, question 4, answered by this), and a reading printed in the words is not printed again
+  as a tile. `tests/notes-no-repeats.test.ts` reads every block of every talk with the build's numbers (`tests/notes-repeats.ts`; `node tests/notes-repeats.ts <talk> --blocks`).
+
 ## Rejected
 - B, the chart beside the words in one column (lines about 130 characters; Sites 13 pages).
 - C, today's one column with the waste trimmed (Sites 16 to 15 pages).
@@ -71,4 +75,4 @@ block of every talk: its top, the order, each patient once).
 - In the mock the strip and the stations line were taken out of the page afterwards; in the build the ladder card does not draw them on paper.
 
 ## Not built
-- The Background trim (print notes 3A; this review's rec 7, question 4): his call, not yet answered.
+

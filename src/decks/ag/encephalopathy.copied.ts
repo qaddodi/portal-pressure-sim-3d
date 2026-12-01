@@ -168,7 +168,7 @@ export const ENCEPHALOPATHY: CopiedDeck = {
    "site": "sin",
    "title": "Treat the precipitant first",
    "line": "Clinically apparent confusion in cirrhosis is overt HE. Identify and treat the precipitant, titrate lactulose to two or three soft bowel movements a day, and add rifaximin after a recurrence.",
-   "notes": "The model has no ammonia or brain, so it cannot show a precipitant or a drug; the risk index stays as on the last slide. Source: Baveno VIII 6.16, 6.17. The precipitants are infection or GI bleeding, constipation or missed lactulose, sedatives or opioids, and hyponatremia, hypokalemia or dehydration. Treating them comes first, and often resolves the episode. Lactulose is titrated to two or three soft bowel movements a day, and rifaximin is added after a recurrence. Baveno VIII 6.16 considers rifaximin before an elective TIPS, and 6.17 reserves reducing the stent diameter or closing a shunt for HE that persists after the precipitants are removed and the drugs given. The order of treatment is the deck's own teaching; the Baveno VIII statements refer to precipitants without listing them.",
+   "notes": "The model has no ammonia or brain, so it cannot show a precipitant or a drug; the risk index stays as on the last slide. Source: Baveno VIII 6.16, 6.17. The precipitants are infection or GI bleeding, constipation or missed lactulose, sedatives or opioids, and hyponatremia, hypokalemia or dehydration. Treating them often resolves the episode. Baveno VIII 6.16 considers rifaximin before an elective TIPS, and 6.17 reserves reducing the stent diameter or closing a shunt for HE that persists after the precipitants are removed and the drugs given. The order of treatment is the deck's own teaching; the Baveno VIII statements refer to precipitants without listing them.",
    "ask": [
     "A man on diuretics becomes confused. What do you do first?",
     "Look for the precipitant: infection, GI bleeding, constipation, sedatives, or hyponatremia or hypokalemia. Then lactulose, and rifaximin after a recurrence."
@@ -224,7 +224,7 @@ export const ENCEPHALOPATHY: CopiedDeck = {
    "title": "A large splenorenal shunt causes recurrent HE",
    "vignette": "A 58-year-old man with hepatitis B cirrhosis on entecavir has been admitted four times in 8 months with overt hepatic encephalopathy despite lactulose and rifaximin. He has no ascites or varices.",
    "line": "Splenic venous flow is now hepatofugal, into the shunt, so hepatic sinusoidal flow falls to {liver} and portal venous flow is near stasis.",
-   "notes": "Overt HE is treated in order: identify and treat the precipitant, titrate lactulose to two or three soft bowel movements a day, and add rifaximin after a recurrence. When HE recurs despite both drugs, look for a large spontaneous portosystemic shunt on contrast-enhanced CT or MRI. L-ornithine-L-aspartate (LOLA) can also be considered for recurrent or persistent HE (Baveno VIII 6.13, weak). A large shunt lowers the portal pressure but diverts splanchnic venous blood directly into the systemic circulation. The bars show the splenorenal shunt carrying the portal blood, with hepatofugal flow in the splenic vein; the liver still receives about a third of its normal flow. The Doppler tile shows the main portal vein near stasis, a mean velocity of about {pvVel}. The model calls any velocity <9 cm/s stasis, and the stagnant-flow warning appears. Slow portal flow is a known risk factor for portal vein thrombosis: Zocco 2009 (J Hepatol 51:682) found that a portal velocity <15 cm/s predicted it. That link, and the idea that a large spontaneous shunt diverts the flow that keeps the portal vein patent, are not stated in the Baveno VIII or AASLD guidance, so the slide shows only the velocity and leaves the thrombosis risk to this note.",
+   "notes": "Overt HE is treated in order: identify and treat the precipitant, titrate lactulose to two or three soft bowel movements a day, and add rifaximin after a recurrence. When HE recurs despite both drugs, look for a large spontaneous portosystemic shunt on contrast-enhanced CT or MRI. L-ornithine-L-aspartate (LOLA) can also be considered for recurrent or persistent HE (Baveno VIII 6.13, weak). A large shunt lowers the portal pressure but diverts splanchnic venous blood directly into the systemic circulation. The model calls any velocity <9 cm/s stasis, and the stagnant-flow warning appears. Slow portal flow is a known risk factor for portal vein thrombosis: Zocco 2009 (J Hepatol 51:682) found that a portal velocity <15 cm/s predicted it. That link, and the idea that a large spontaneous shunt diverts the flow that keeps the portal vein patent, are not stated in the Baveno VIII or AASLD guidance, so the slide shows only the velocity and leaves the thrombosis risk to this note.",
    "ask": [
     "Four admissions despite lactulose and rifaximin. What do you look for?",
     "Missed precipitants first, then a large spontaneous portosystemic shunt on contrast-enhanced CT or MRI."
@@ -268,7 +268,7 @@ export const ENCEPHALOPATHY: CopiedDeck = {
    "site": "sin",
    "title": "Embolization closes the splenorenal shunt",
    "line": "Via the left renal vein, the shunt is catheterized and occluded. Immediately afterward the portal pressure gradient (PPG) is {ppg}, and hepatic flow is {liver} of normal.",
-   "notes": "The shunt is occluded via the left renal vein with coils, a vascular plug or a sclerosant, here at its junction with the renal vein. Source: Baveno VIII 6.12 (strong). The next slide shows the state two months later.",
+   "notes": "The occlusion uses coils, a vascular plug or a sclerosant, here at the shunt's junction with the renal vein. Source: Baveno VIII 6.12 (strong). The next slide shows the state two months later.",
    "ask": [
     "From which vein is the splenorenal shunt occluded?",
     "The left renal vein, with coils, a vascular plug or a sclerosant, at the junction of the shunt with the renal vein (Baveno VIII 6.12)."
@@ -336,7 +336,7 @@ export const ENCEPHALOPATHY: CopiedDeck = {
    "site": "sin",
    "title": "Closing the shunt raises the portal pressure again",
    "line": "Once the shunt is embolized, portal blood returns to the liver. Ascites or varices can develop; here, two months later, the PPG is {ppg} and {asc} of ascites has formed.",
-   "notes": "In the model the varices enlarge as soon as the shunt closes and ascites accumulates within days; in patients varices enlarge over weeks to months and ascites accumulates more slowly. Embolization occludes the shunt via the left renal vein with coils, a vascular plug or a sclerosant. Source: Baveno VIII 6.12 (strong): in recurrent or persistent HE despite optimal drug treatment, embolization of large portosystemic shunts should be considered, along with a discussion of liver transplantation, particularly when liver function is preserved. Closing a large shunt raises the portal pressure. In some patients new or larger varices or ascites develop, and some bleed. EGD and abdominal ultrasound follow the embolization, and enlarging varices are treated as in any cirrhosis.",
+   "notes": "In the model the varices enlarge as soon as the shunt closes and ascites accumulates within days; in patients the varices take weeks to months, and the ascites is slower too. Embolization occludes the shunt via the left renal vein with coils, a vascular plug or a sclerosant. Source: Baveno VIII 6.12 (strong): in recurrent or persistent HE despite optimal drug treatment, embolization of large portosystemic shunts should be considered, along with a discussion of liver transplantation, particularly when liver function is preserved. Some patients bleed. EGD and abdominal ultrasound follow the embolization, and enlarging varices are treated as in any cirrhosis.",
    "ask": [
     "Who is a good candidate for embolization, and what do you check afterward?",
     "Recurrent or persistent HE despite optimal drug treatment, a large shunt on imaging and preserved liver function; liver transplantation is discussed as well (Baveno VIII 6.12). Afterward, EGD for varices and ultrasound for ascites, because the portal pressure rises."
@@ -362,7 +362,7 @@ export const ENCEPHALOPATHY: CopiedDeck = {
    "site": "sin",
    "title": "Closing the shunt sends portal blood back to the liver",
    "line": "The flow distribution shows more portal blood reaching the liver and less bypassing it through shunts.",
-   "notes": "The same patient as the slide before, two months after the shunt was closed. The card splits the portal blood into what reaches the liver and what bypasses it through shunts.",
+   "notes": "The same patient as the slide before, two months after the shunt was closed.",
    "ask": [
     "After the shunt closes, where does the extra portal blood go?",
     "To the liver, so the HE risk falls and the portal pressure rises."
@@ -467,7 +467,7 @@ export const ENCEPHALOPATHY: CopiedDeck = {
    "site": "sin",
    "title": "When HE persists, reduce the stent diameter",
    "line": "Reducing the stent diameter lets the PPG rise toward the level the TIPS was placed to treat, and the model’s HE risk falls a little. The bar shows less of the blood bypassing the liver than on the 8 mm stent, but still most of it.",
-   "notes": "HE that persists after a TIPS despite lactulose and rifaximin can be treated by reducing the stent diameter, with a smaller stent placed coaxially inside it, or by occluding the stent. If a large spontaneous shunt is also found, embolizing it is another option. Baveno VIII 6.17 allows this as a weak recommendation (spontaneous shunt embolization, or reduction or occlusion of the TIPS). Either way, part of the portal hypertension that the TIPS was placed to treat returns.",
+   "notes": "HE that persists after a TIPS despite lactulose and rifaximin can be treated by reducing the stent diameter, with a smaller stent placed coaxially inside it, or by occluding the stent. If a large spontaneous shunt is also found, embolizing it is another option. Baveno VIII 6.17 allows this as a weak recommendation (spontaneous shunt embolization, or reduction or occlusion of the TIPS).",
    "ask": [
     "What does reducing the stent diameter cost?",
     "The portal pressure rises, so the ascites or variceal bleeding the TIPS treated can recur."
@@ -601,7 +601,7 @@ export const ENCEPHALOPATHY: CopiedDeck = {
    "kicker": "Summary",
    "title": "In this patient every shunt trades a lower gradient for less sinusoidal flow",
    "line": "The more portal blood bypasses the liver, the lower the gradient and the higher the model's HE risk. The healthy row is the reference; the rows below it are cirrhosis, so their differences are the shunt and the disease together.",
-   "notes": "Every shunt, spontaneous or placed, lowers the gradient by diverting portal blood around the liver, and the brain receives what the liver did not clear. Closing or narrowing a shunt reverses the trade. Treat the precipitant and give lactulose and rifaximin first; turn to the shunt only when HE recurs.",
+   "notes": "Spontaneous and placed shunts make the same trade. Closing or narrowing a shunt reverses the trade. Treat the precipitant and give lactulose and rifaximin first; turn to the shunt only when HE recurs.",
    "ask": [
     "What does every portosystemic shunt trade?",
     "A lower portal pressure gradient for less portal blood through the liver, and more HE."
