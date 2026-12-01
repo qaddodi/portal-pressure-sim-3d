@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSurfaceMode } from '../../surface/mode.ts';
 import { usePresence } from '../../surface/presence.ts';
-import { useOutsidePress } from '../../surface/outside.ts';
+import { useHoldEsc, useOutsidePress } from '../../surface/outside.ts';
 import { sheetRoot } from '../SheetClip.tsx';
 import { stageBottom, stageTop } from '../place.ts';
 import { useShell } from '../store.ts';
@@ -95,6 +95,8 @@ export function ContextMenu() {
   const rows = useMemo(() => flatRows(groups), [groups]);
   const close = closeContextMenu;
   useOutsidePress(open && !sheet, [ref], close);
+  // (it holds Esc while it is up: over a widget card, Esc closes the menu, never the gallery under it; surface/outside.ts)
+  useHoldEsc(open);
   // a new opening starts with Open card hot again
   useEffect(() => { setHot(0); }, [n]);
   // the floating menu stands at the pointer, moved back inside the room between the top bar and the foot. Its size comes from its own resize observer (no layout read), which reports before

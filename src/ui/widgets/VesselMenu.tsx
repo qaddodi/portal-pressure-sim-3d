@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { VESSEL_GROUPS, vesselName } from './vessel-groups.ts';
 import { usePresence } from '../surface/presence.ts';
-import { useOutsidePress, usePopupOf } from '../surface/outside.ts';
+import { useHoldEsc, useOutsidePress, usePopupOf } from '../surface/outside.ts';
 import { D_SMALL, LEAVE_SLACK_MS } from '../motion.ts';
 import { readBox } from '../layout-snap.ts';
 
@@ -16,12 +16,14 @@ export function VesselMenu({ value, onPick }: { value: string; onPick(id: string
   useOutsidePress(open, [btn, pop], () => setOpen(false));
   // (drawn on the body, but the card's: a press on it is a press inside the surface that holds the card, surface/outside.ts)
   usePopupOf(pop, btn);
+  // (it holds Esc while it is up: the first Esc closes the list and gives the focus back to Vessel, never the card or the gallery under it; surface/outside.ts)
+  useHoldEsc(open);
   useEffect(() => {
     if (!open) return;
     const items = () => [...(pop.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? [])];
     const shut = (back: boolean) => { setOpen(false); if (back) btn.current?.focus({ preventScroll: true }); };
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { shut(true); e.stopPropagation(); return; }
+      if (e.key === 'Escape') { shut(true); e.preventDefault(); e.stopImmediatePropagation(); return; }
       if (e.key === 'Tab') { shut(false); return; }
       // (the arrows walk the list, Home and End go to its ends; Enter and Space press the option focused, as any button)
       const to = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : e.key === 'Home' ? 'first' : e.key === 'End' ? 'last' : 0;

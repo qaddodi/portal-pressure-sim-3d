@@ -493,7 +493,7 @@ function MacWidgets({ away }: { away: boolean }) {
           const slot = !!drag && drag.fits && drag.at != null && !lifted && drag.at === at ? <div key="slot" className="wg-slot" style={{ height: drag.h }} aria-hidden="true" /> : null;
           const cls = `${leaving ? 'leaving' : ''}${swap ? ' swap' : ''}${lifted ? ' lifted' : ''}${off ? ' off' : ''}${landed === id ? ' landed' : ''}`;
           const card = <WidgetCard key={id} id={id} square={square} cls={cls} act="Remove" actHidden={!open || leaving} onAct={() => unpin(id)}
-            onPointerDown={leaving ? undefined : startDrag(id, 'pinned')} onMenu={leaving || off ? undefined : menuOf(id)} onKey={leaving || off ? undefined : keyOf(id)} />;
+            waiting={off} onPointerDown={leaving ? undefined : startDrag(id, 'pinned')} onMenu={leaving || off ? undefined : menuOf(id)} onKey={leaving || off ? undefined : keyOf(id)} />;
           return slot ? [slot, card] : [card];
         })}
         {drag && drag.fits && drag.at != null && drag.at >= rest.length ? <div key="slot" className="wg-slot" style={{ height: drag.h }} aria-hidden="true" /> : null}

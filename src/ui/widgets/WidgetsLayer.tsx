@@ -9,6 +9,7 @@ import { bindGalleryRoom, bindOneSheet, gateCards, gateGiveBack, giveCardsBack, 
 import { sheetMode } from '../surface/mode.ts';
 import { isPanel } from '../surface/kinds.ts';
 import { dialogOpen } from '../surface/dialog-stack.ts';
+import { popupHoldsEsc } from '../surface/outside.ts';
 import { useTests } from '../tests/store.ts';
 import { useTreat } from '../treat/store.ts';
 import { usePanelRoom } from '../surface/room.ts';
@@ -66,7 +67,8 @@ export function WidgetsLayer({ thumb }: { thumb: boolean }): ReactNode {
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || !useWidgets.getState().open) return;
       const sh = useShell.getState();
-      if (dialogOpen() || sh.dialog || (sh.sheet && !isPanel(sh.sheet))) return;
+      // (a popup over a card, its Vessel list or its right-click menu, closes first: surface/outside.ts popupHoldsEsc, external review #6)
+      if (dialogOpen() || sh.dialog || (sh.sheet && !isPanel(sh.sheet)) || popupHoldsEsc()) return;
       useWidgets.getState().close(); e.stopPropagation();
     };
     window.addEventListener('keydown', key, true);

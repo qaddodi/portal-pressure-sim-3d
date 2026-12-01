@@ -65,7 +65,8 @@ test('one sheet at a time where surfaces are sheets: Cards puts the menu away, a
 
 test('Esc keeps the one order: a dialog or menu over the gallery goes first, then the gallery (keys/escape.ts)', () => {
   const layer = src('src/ui/widgets/WidgetsLayer.tsx');
-  assert.match(layer, /if \(dialogOpen\(\) \|\| sh\.dialog \|\| \(sh\.sheet && !isPanel\(sh\.sheet\)\)\) return;/);
+  // (and a popup over a card, its Vessel list or right-click menu, goes before the gallery: external review #6, tests/gallery-anchor-esc.test.ts)
+  assert.match(layer, /if \(dialogOpen\(\) \|\| sh\.dialog \|\| \(sh\.sheet && !isPanel\(sh\.sheet\)\) \|\| popupHoldsEsc\(\)\) return;/);
   assert.match(layer, /useEffect\(\(\) => bindOneSheet\(useShell, sheetMode\), \[\]\);/);
 });
 
