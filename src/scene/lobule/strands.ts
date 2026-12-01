@@ -288,6 +288,10 @@ const fillPoly = (c: Ctx, L: P2[], R: P2[]): void => {
   c.closePath(); c.fill();
 };
 
+/** How see-through the scar is (owner, 1 Dec: "make the fibrosis a bit more faded, they're too opaque"): every strand's own alpha is scaled by STRAND_FADE and the
+ *  floor under them is drawn at FLOOR_ALPHA (was 1 and 0.7), so the cells show through; the alpha falls toward 0 (premultiplied), never toward black. */
+export const STRAND_FADE = 0.72, FLOOR_ALPHA = 0.42;
+
 let cache: { key: string; bt: Built } | null = null;
 const built = (G: CollagenShape, sc: number, B: number, cvR: number): Built => {
   const key = `${sc}|${B}|${cvR}|${G.R}`;
@@ -302,7 +306,7 @@ export function paintStrands(c: Ctx, n: number, sc: number, B: number, G0: Colla
   for (const tri of [false, true]) {
     const P = palette(dark, tri);
     c.save(); c.translate(tri ? n : 0, 0);
-    c.globalAlpha = 0.7; c.fillStyle = rgb(P.floor);
+    c.globalAlpha = FLOOR_ALPHA; c.fillStyle = rgb(P.floor);
     c.beginPath(); floorPath(c, bt, 1, G0); tractFloor(c, G0, bt, 1 - 0.08); c.fill('nonzero');
     for (const s of sts) {
       const e = grown(s, gOf(s, 1), 1, bt.f); if (!e) continue;
@@ -310,7 +314,7 @@ export function paintStrands(c: Ctx, n: number, sc: number, B: number, G0: Colla
       if (s.layer === 2) col = mix(P.y, [255, 255, 250], 0.25);
       if (s.hue) col = [col[0]! * (1 + 0.035 * s.hue), col[1]!, col[2]! * (1 - 0.05 * s.hue)];
       const r = ribbon(s, e[0], e[1], bt.f.U, 2);
-      c.globalAlpha = s.al; c.fillStyle = rgb(col); fillPoly(c, r.L, r.R);
+      c.globalAlpha = s.al * STRAND_FADE; c.fillStyle = rgb(col); fillPoly(c, r.L, r.R);
     }
     c.restore();
   }
