@@ -181,8 +181,9 @@ function flyReading(k: ReadingKey, btn: HTMLElement, max: number) {
   const target = btn.ownerDocument.querySelector<HTMLElement>(`.wg-col .wg-rt.pinned[data-reading="${k}"]`);
   if (!target) { useReadings.setState({ landing: null }); return; }
   host.append(s);
+  // (the tile is shown in the same frame the still goes: its class is flushed before the still is taken away, so no frame has neither, rec 82)
   flyStill(s, readBox(btn), readBox(target), D_SURFACE, EASE_MOVE, () => {
-    if (useReadings.getState().landing === k) useReadings.setState({ landing: null });
+    if (useReadings.getState().landing === k) flushSync(() => useReadings.setState({ landing: null }));
     s.remove();
   });
 }

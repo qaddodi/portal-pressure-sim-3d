@@ -29,7 +29,7 @@ import { openCharts } from '../cards/card-want.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { LOCK_WAIT_MS, SWAP_MS, heldHeight, holdHeight, lockOf, mayShow, type Lock } from './card-lock.ts';
 import { noteGrew } from '../cards/box-lock.ts';
-import { columnGlide, flyStill, pinAim, reducedNow, whenDrawn } from './column-glide.ts';
+import { LAND_MAX_MS, columnGlide, flyStill, pinAim, reducedNow, watchTree, whenDrawn } from './column-glide.ts';
 import { CardBack, FlipButton, useFlip } from './Flip.tsx';
 import { PinnedReadings, ReadingsList, SectionWords } from './ReadingsUi.tsx';
 import { useReadings } from './readings-store.ts';
@@ -199,7 +199,8 @@ function MacWidgets({ away }: { away: boolean }) {
     const col0 = colRef.current;
     if (!col0) { s.remove(); return; }
     const find = () => col0.querySelector<HTMLElement>(`:scope > .wg-card[data-card="${id}"]:not(.leaving):not(.lifted)`);
-    const stop = whenDrawn(col0, find, LOCK_WAIT_MS, () => { landing.current.delete(cancel); s.remove(); }, (fn, ms) => {
+    // (the cap is past the card lock's own wait plus a surface's time: the card lock shows the card by LOCK_WAIT_MS at the latest, so the still never goes before it)
+    const stop = whenDrawn(find, watchTree(col0), LAND_MAX_MS, () => { landing.current.delete(cancel); s.remove(); }, (fn, ms) => {
       const t = clock.afterReal(fn, ms, 'widget-land');
       return () => clock.cancel(t);
     });
