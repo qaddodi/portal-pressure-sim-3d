@@ -210,6 +210,13 @@ function MacWidgets({ away }: { away: boolean }) {
     out.finished.then(() => { pickGroup(g); el.scrollTop = 0; el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D_SMALL, easing: EASE_ARRIVE }); out.cancel(); })
       .catch(() => { pickGroup(g); });
   };
+  // the card Search opened Cards on (owner's pick 18): eased into view in the gallery's list, once
+  const seek = useWidgets((s) => s.seek);
+  useEffect(() => {
+    if (!seek || !panel.shown) return;
+    galRef.current?.querySelector<HTMLElement>(`[data-card="${seek}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    useWidgets.setState({ seek: null });
+  }, [seek, panel.shown, group]);
   const fitsIn = (id: CardId): boolean => {
     if (pinned.includes(id)) return true;
     const g = galRef.current?.querySelector<HTMLElement>(`[data-card="${id}"]`);

@@ -66,10 +66,14 @@ interface WidgetStore {
   worked: CardId | null;
   /** the card in use: the only card whose device stands on the figure (WidgetsUi publishes it: a Mac's worked gallery card, a phone's sheet card; null when shut) */
   inUse: CardId | null;
+  /** the card Search asked for: the gallery eases it into view once, then lets it go */
+  seek: CardId | null;
   setWorked(id: CardId | null): void;
   setInUse(id: CardId | null): void;
   setTune<K extends keyof Tunes>(id: K, t: NonNullable<Tunes[K]>): void;
   toggle(): void;
+  /** open Cards on this card (Search, owner's pick 18, 1 Dec): a Mac's gallery on its group with it the card in use; a phone's sheet on it */
+  show(id: CardId): void;
   close(): void;
   pickGroup(g: Group): void;
   step(dir: 1 | -1): void;
@@ -86,11 +90,13 @@ export const useWidgets = create<WidgetStore>((set, get) => ({
   tune: load().tune ?? {},
   worked: null,
   inUse: null,
+  seek: null,
   setWorked: (id) => { if (get().worked !== id) set({ worked: id }); },
   setInUse: (id) => { if (get().inUse !== id) set({ inUse: id }); },
   setTune: (id, t) => { const tune = { ...get().tune, [id]: t }; save({ pinned: get().pinned, tune }); set({ tune }); },
   toggle: () => set({ open: !get().open, worked: null }),
   close: () => set({ open: false, worked: null }),
+  show: (id) => { const s = get(); set({ open: true, group: groupOf(id), card: id, dir: CARD_IDS.indexOf(id) >= CARD_IDS.indexOf(s.card) ? 1 : -1, worked: id, seek: id }); },
   pickGroup: (g) => { const s = get(); if (g === s.group) return; const first = cardsOf(g)[0]!; set({ group: g, card: first, dir: GROUPS.indexOf(g) > GROUPS.indexOf(s.group) ? 1 : -1 }); },
   step: (dir) => { const next = stepCard(get().card, dir); set({ card: next, group: groupOf(next), dir }); },
   pin: (id, at, fits) => { const pinned = pinInto(get().pinned, id, at, fits); save({ pinned, tune: get().tune }); set({ pinned, worked: get().worked === id ? null : get().worked }); },

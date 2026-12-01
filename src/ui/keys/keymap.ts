@@ -32,7 +32,7 @@ export type KeyAction =
   | { type: 'undo' } | { type: 'redo' }
   | { type: 'play-pause'; prevent: boolean } | { type: 'step' } | { type: 'speed'; dir: 1 | -1 }
   | { type: 'zoom'; dir: 'in' | 'out' | 'fit' } | { type: 'view-toggle' }
-  | { type: 'lens'; dir: 1 | -1 } | { type: 'settle' } | { type: 'help' } | { type: 'tests' } | { type: 'treat' } | { type: 'compare' }
+  | { type: 'lens'; dir: 1 | -1 } | { type: 'settle' } | { type: 'help' } | { type: 'tests' } | { type: 'cards' } | { type: 'treat' } | { type: 'compare' }
   | { type: 'card-verb'; n: number } | { type: 'card-remove' }
   | { type: 'ignore'; prevent?: boolean };
 
@@ -82,6 +82,7 @@ export function decideKey(e: KeyEv, c: KeyCtx): KeyAction | null {
   if (k === 'z') return { type: 'settle' };
   if (e.key === '?') return { type: 'help' };
   if (k === 'i') return { type: 'tests' };
+  if (k === 'c' && !e.shiftKey) return { type: 'cards' };   // (Cards, owner's pick 18, 1 Dec; Shift C stays the lens key, above)
   if (k === 't') return { type: 'treat' };
   if (k === 'p') return { type: 'compare' };
   return null;
