@@ -27,3 +27,46 @@ test('a whole slide: landed at 222, the step re-measures with the chart missing 
   assert.equal(out.state.h, 240);
   assert.equal(out.report, true);
 });
+
+import { outgrownOf, rekeyed } from '../src/ui/cards/box-lock.ts';
+import { UI } from '../src/ui/strings.generated.ts';
+import { loadBuiltin } from '../src/decks/registry.ts';
+import { dataKeys } from '../src/ui/cards/keep.ts';
+import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
+import { eventGraphOf } from '../src/ui/charts/evgraph/model.ts';
+import { copiedOf } from '../src/decks/hp/deck.ts';
+
+test('a card that outgrows its lock is replaced twice a slide, and then takes the taller height itself: it never stands clipped for good', () => {
+  let m: Record<string, number> = {};
+  const seen: boolean[] = [];
+  for (let i = 0; i < 5; i++) { const o = outgrownOf(m, 'tool:stent', 2); seen.push(o.replaced); m = o.next; }
+  assert.deepEqual(seen, [true, true, false, false, false]);
+  assert.deepEqual(rekeyed({ a: 2 }, 'a~2', 2), { a: 2 }, 'a replaced key counts against its base');
+});
+
+test('every slide, in every deck, that draws a procedure graph has a procedure to draw it from, on the slide that owns its card', async () => {
+  let graphs = 0;
+  for (const d of UI.decks as readonly { id: string }[]) {
+    const deck = (await loadBuiltin(d.id))!, stops = stopsOf(deck), at = dataKeys(deck, stops);
+    stops.forEach((st, i) => {
+      if (st.kind !== 'slide' || !at[i]) return;
+      // (the slide the card is drawn for: its own, or the one it was carried from)
+      const owner = stops[at[i]!.from];
+      if (!owner || owner.kind !== 'slide') return;
+      const f = (copiedOf(d.id)?.slides.find((x) => x.id === owner.slide.id) ?? owner.slide) as unknown as { tool?: { kind?: string } };
+      if (f.tool?.kind !== 'evgraph') return;
+      graphs++;
+      assert.ok(eventGraphOf(f as never), `${d.id}/${owner.slide.id} (shown on ${st.slide.id}): its graph has a procedure to draw from`);
+    });
+  }
+  assert.ok(graphs > 5, `${graphs} graph slides checked`);
+});
+
+import { partBaseOf, SPLIT_PAGES } from '../src/decks/overlay.ts';
+
+test('a later part names the slide it stands on, so the graph draws that slide\'s run; no other slide does', () => {
+  assert.equal(partBaseOf('gastric-varices', 'brto-2'), 'brto');
+  assert.equal(partBaseOf('gastric-varices', 'brto'), null);
+  assert.equal(partBaseOf('gastric-varices', 'bato-2'), null, 'bato is not cut');
+  for (const k of Object.keys(SPLIT_PAGES)) { const [d, id] = [k.slice(0, k.indexOf('/')), k.slice(k.indexOf('/') + 1)]; assert.equal(partBaseOf(d, `${id}-2`), id, k); }
+});

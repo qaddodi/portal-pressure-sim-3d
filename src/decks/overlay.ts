@@ -100,6 +100,12 @@ export const SPLIT_PAGES: Readonly<Record<string, number>> = {
 export const splitExtra = (deckId: string, table: Readonly<Record<string, number>> = SPLIT_PAGES): number =>
   Object.entries(table).reduce((a, [k, n]) => a + (k.startsWith(`${deckId}/`) ? n - 1 : 0), 0);
 
+/** The slide a later part stands on: `brto-2` is a part of `brto` (null for a slide that is not a later part). */
+export const partBaseOf = (deckId: string, id: string): string | null => {
+  const base = id.replace(/-\d+$/, '');
+  return base !== id && SPLIT_PAGES[`${deckId}/${base}`] != null ? base : null;
+};
+
 /** The id of slide `i` (0-based) of a slide that became several. */
 export const partId = (id: string, i: number): string => (i === 0 ? id : `${id}-${i + 1}`);
 
@@ -139,6 +145,8 @@ export function amendSplitPages(c: CopiedDeck, table: Readonly<Record<string, nu
       const p = clone(s) as Loose;
       p.id = partId(s.id, i);
       for (const k of FIRST) if (i > 0) delete p[k];
+      // (the procedure's graph is drawn from the procedure it follows: a later part names it in `follows`, where it is read to draw, and not in `procedure`, where it would play again)
+      if (i > 0 && typeof (s as Loose).procedure === 'string') p.follows = (s as Loose).procedure;
       if (i < n - 1) for (const k of LAST) delete p[k];
       if (rows) {
         // (a summary table: the words stand on every slide, the rows are shared out)

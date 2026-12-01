@@ -28,7 +28,7 @@ interface Props {
   onHeight(key: string, width: number, h: number, want?: number, open?: number): void;
   onGone(key: string): void;
   /** a kept data card's new slide needs a taller box than it landed with: the layer replaces it with a fresh card at its final size instead of growing it */
-  onOutgrown?(key: string): void;
+  onOutgrown?(key: string): boolean;
   children: ReactNode;
   label?: string;
   pointer?: { onPointerDown: PointerEventHandler; onPointerUp: PointerEventHandler; onPointerCancel: PointerEventHandler };
@@ -93,6 +93,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   const [live, setLive] = useState(false);          // the card has landed: from now on a move of its place glides
   const shownH = useRef<number | null>(null);        // the height the card is drawn at (for the glide)
   const anims = useRef<Animation[]>([]);
+  const grownN = useRef(0);   // (how many times this card took a taller lock itself: a new height frame for the freeze below)
   const waitsCharts = useRef(false);   // (a fresh measure of a landed card waited for a picture that had not drawn: box-lock.ts waitsForCharts)
   const lastStep = useRef<string | null>(null);      // the step part of the signature the card was last measured at (see stepKey)
   const box = useRef(BOX_START);                    // the card's lock (box-lock.ts): its height is decided before it shows and stands until a new key, width, step or viewport
@@ -199,7 +200,16 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
       // (a kept card at the same step whose new slide needs more room than it landed with: no growth, a fresh card at its final size takes its place; the lock keeps what it landed with while this one leaves)
       // (and for a card whose content came after it was let in: a give-up let it in short, an instrument drew late. It grew past the box it locked and the box stands,
       //  so the rest would stand clipped for good; a fresh card at its final size takes its place, as for a kept card. CardLayer allows it twice a slide, then the lock stands)
-      if (out.grew > 1 && onOutgrown && !now.current.out) { onOutgrown(entry.key); return; }
+      if (out.grew > 1 && onOutgrown && !now.current.out) {
+        if (onOutgrown(entry.key)) return;
+        // (no replacement left this slide: the card takes the taller height itself, by the glide, rather than stand clipped for good)
+        const taken = boxOf(box.current, { t: 'measure', key: lockKey, h, fresh: true, shown: true });
+        box.current = taken.state; noteGrew({ card: entry.id, slide: entry.key, px: out.grew });
+        grownN.current++;
+        growNow(h);
+        onHeight(entry.key, Math.round(rect.w), h, h + heldBy(el), openCharts(el));
+        return;
+      }
       box.current = out.state;
       if (out.grew) noteGrew({ card: entry.id, slide: entry.key, px: out.grew });
       if (!out.report) {
@@ -243,7 +253,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   // (a words card that measured after it, a fit that settled) is not followed; a room that gets smaller is not either (a card never changes size once landed). A new step of its own (a page, a ladder step) or a new viewport takes the new height, and the plan is
   // given a short while to catch up with it (it lags the card's own measure by a render or two).
   const fz = useRef<Frozen | null>(null);
-  const fkey = `${lockKey}|${vp.w}x${vp.h}|${tuck ? 'tucked' : ''}`;   // (a card the reader tucks or brings back is a change of its own, like a page: it takes the plan's height, the strip's or its own; frozen at its landing height it stayed a tall empty pane with its words hidden, Lowering pressure 11, capture af88a9c2)
+  const fkey = `${lockKey}|${vp.w}x${vp.h}|${tuck ? 'tucked' : ''}|${grownN.current}`;   // (a card the reader tucks or brings back is a change of its own, like a page: it takes the plan's height, the strip's or its own; frozen at its landing height it stayed a tall empty pane with its words hidden, Lowering pressure 11, capture af88a9c2)
   let hOn = rect.h;
   if (gate.current && ready && !out) {
     fz.current = freezeOf(fz.current, fkey, rect.h, box.current.key === lockKey ? box.current.h : null);

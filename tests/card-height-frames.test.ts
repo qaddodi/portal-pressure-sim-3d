@@ -67,7 +67,7 @@ test('CardFrame draws every height from the frozen one, and only a card that has
 test('a tucked card takes the strip height and the card height back when untucked', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync('src/ui/cards/CardFrame.tsx', 'utf8');
-  assert.match(src, /const fkey = `\$\{lockKey\}\|\$\{vp\.w\}x\$\{vp\.h\}\|\$\{tuck \? 'tucked' : ''\}`/);
+  assert.match(src, /const fkey = `\$\{lockKey\}\|\$\{vp\.w\}x\$\{vp\.h\}\|\$\{tuck \? 'tucked' : ''\}\|\$\{grownN\.current\}`/);
   let f = freezeOf(null, 'k|w|', 310, null);
   f = freezeOf(f, 'k|w|', 310, 310); assert.equal(f.h, 310);
   f = freezeOf(f, 'k|w|tucked', 30, 310); assert.equal(f.h, 30, 'tucked: the strip');

@@ -53,7 +53,8 @@ import { refsOf } from '../charts/flowtime/model.ts';
 import type { FlowView } from '../charts/flowtime/model.ts';
 import { SaagCard } from '../charts/saag/SaagCard.tsx';
 import { EvGraphCard } from '../charts/evgraph/EvGraphCard.tsx';
-import { evRunFor } from '../charts/evgraph/live.ts';
+import { evRunFor, restoreEvRun } from '../charts/evgraph/live.ts';
+import { partBaseOf } from '../../decks/overlay.ts';
 import { eventGraphOf } from '../charts/evgraph/model.ts';
 import { evBounds } from '../charts/evgraph/data.ts';
 import { fitTrial, metricsOfFp, trialOf } from '../charts/trial/model.ts';
@@ -276,7 +277,11 @@ function FlowTime({ deck, slide, i, tool, trail, before, fpOf }: { deck: Deck; s
 export function EvGraph({ runKey, cs, fp, before, opened }: { runKey: string; cs: CopiedSlide; fp: Fp | null; before?: { fp: Fp }; opened: Fp | null }) {
   const spec = useMemo(() => eventGraphOf(cs as never), [cs]);
   const b = spec && fp ? evBounds(spec, opened as never, { fp: fp as never, before: before as never }) : null;
-  const run = useMemo(() => (spec ? evRunFor(runKey, spec) : null), [runKey, spec]);   // (the procedure link feeds it once the change is made: ui/deck/procs-link.ts)
+  // (a later part of a cut slide draws the first part's run: one graph across the cut, and its line comes back whole when the part is reached)
+  const part = useMemo(() => { const [d, ...rest] = runKey.split('/'), b = partBaseOf(d!, rest.join('/')); return b ? `${d}/${b}` : null; }, [runKey]);
+  const run = useMemo(() => (spec ? evRunFor(part ?? runKey, spec) : null), [runKey, part, spec]);
+  useEffect(() => { if (part && spec) restoreEvRun(part, spec); }, [part, spec]);
+  // (the procedure link feeds the run once the change is made: ui/deck/procs-link.ts)
   // The picture's box stands from the first frame, drawn or not: the card is measured and locked with whatever it holds when it lands, and a graph whose numbers had not come (the second engine still working
   // out this slide, or the readings of the slide before) left the card its header alone, 46 px, with the graph clipped away when it came (Ten years 13, capture f23a4c59). The chart's box is as tall as the
   // picture drawn in it (charts.css), so a pending graph draws an empty picture at the height the real one takes (evgraph/frame.ts evPendingFrame): the graph fills it and the card never changes.

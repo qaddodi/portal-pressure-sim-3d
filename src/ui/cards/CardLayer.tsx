@@ -56,7 +56,7 @@ import { swipeMove, apply, samePos, type Move } from '../deck/presenter-machine.
 import { gapOf } from './ladder-model.ts';
 import { hvpgNotMeasurable } from '../cuts.ts';
 import { maxPages, clampPage, nextToMeasure, tallestPage } from './pages.ts';
-import { rekeyed } from './box-lock.ts';
+import { outgrownOf } from './box-lock.ts';
 import { cardKey, wordsCardKey } from './card-key.ts';
 import { wordsFitOf } from './card-fit.ts';
 import { frameProps, wordsClasses, type FrameLive } from './frame-props.ts';
@@ -124,7 +124,13 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // A card that grew past the box it locked is not grown: it is replaced by a fresh card at its final size (CardFrame `onOutgrown`; Mohammad, 24 Nov: a
   // card never visibly changes size), the words' card as the data card.
   const [rekeys, setRekeys] = useState<Record<string, number>>({});
-  const outgrown = useCallback((k: string) => setRekeys((m) => { const n = rekeyed(m, k, MAX_REKEYS); return Object.keys(n).every((b) => n[b] === m[b]) ? m : n; }), []);
+  const rekeysNow = useRef<Record<string, number>>({});
+  // (true when a fresh card replaces this one; false once the slide's replacements are spent: the card then takes its taller height itself, CardFrame)
+  const outgrown = useCallback((k: string): boolean => {
+    const { next, replaced } = outgrownOf(rekeysNow.current, k, MAX_REKEYS);
+    if (replaced) { rekeysNow.current = next; setRekeys(next); }
+    return replaced;
+  }, []);
   const wordsBase = view ? keyOfWords(view) : '';
   const wordsKey = rekeys[wordsBase] ? `${wordsBase}~${rekeys[wordsBase]}` : wordsBase;
   const pagesKey = `${wordsBase}@${vp.w}x${vp.h}`;
