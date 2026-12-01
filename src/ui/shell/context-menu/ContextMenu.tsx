@@ -1,5 +1,5 @@
 // The figure's right-click menu (owner, 1 Dec; docs/approved/context-menu.md; mock menu-mocks.png A, T, D). A ruled list: the name and its live readings, Open card first, then
-// Narrow, Clot, Add shunt, Doppler, Test in IR, Open the lobule where each applies. On a mouse it stands at the
+// Measure, Disease, Treat and Go where each applies (the second look, "all yes": model.ts). On a mouse it stands at the
 // pointer; made by a finger it is a sheet at the foot with 44 px rows. It never moves, turns or zooms the figure, and every row is a shortcut to a verb the card has.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -13,17 +13,20 @@ import { useTalkOn } from '../../../state/deck.ts';
 import { useUi } from '../../ui-store.ts';
 import { figureRowsOwner } from '../room.ts';
 import { runFeature } from '../features.ts';
-import { cardFor, normalizeSel } from '../../action/cards.ts';
+import { cardFor, normalizeSel, type Verb } from '../../action/cards.ts';
 import { snapOf, sameSnap, type Snap } from '../../action/snap.ts';
 import { appAct } from '../../action/act.ts';
 import { envNow } from '../../action/env.ts';
 import { edgeAt, edgeValue, EI } from '../../action/read.ts';
 import { focusCardVerb } from '../../action/card-keys.ts';
-import { useParamsTick } from '../../action/params.ts';
+import { updateParams, useParamsTick } from '../../action/params.ts';
+import { selectStructure } from '../../action/selection.ts';
+import { goToView, refitFigure } from '../view-actions.ts';
+import { useTests } from '../../tests/store.ts';
 import { useEngine } from '../../../engine/store.ts';
 import { useLens } from '../../../scene/lenses/store.ts';
 import { closeContextMenu, useContextMenu } from './store.ts';
-import { CM_WORDS, flatRows, groupsFor, placeFloat, type CmKind, type CmRowId } from './model.ts';
+import { CM_WORDS, flatRows, groupsFor, menuLabel, placeFloat, type CmKind, type CmRowId } from './model.ts';
 import './context-menu.css';
 
 /** How long the menu takes to leave (a state change: --d-flip), and the entrance is --d-small. */
@@ -70,12 +73,24 @@ export function ContextMenu() {
   const ref = useRef<HTMLDivElement>(null);
   const [hot, setHot] = useState(0);
   const sheet = !!k && (mode === 'sheet' || k.at.touch);
-  const verbs = useMemo(() => {
-    const ids = new Set<string>();
-    card?.verbs.forEach((v, i) => { if (v.id && snap?.verbs[i]?.show !== false) ids.add(v.id); });
-    return ids;
+  // what the card shows now: its verbs' ids, their words, the switches that are on, the places it links to
+  const shows = useMemo(() => {
+    const verbs = new Set<string>(), labels: Record<string, string> = {}, on = new Set<string>(), links: string[] = [], linkVerbs: Extract<Verb, { type: 'link' }>[] = [];
+    card?.verbs.forEach((v, i) => {
+      const vs = snap?.verbs[i];
+      if (vs?.show === false) return;
+      if (v.type === 'link') { links.push(v.label ?? ''); linkVerbs.push(v); return; }
+      if (!v.id) return;
+      verbs.add(v.id);
+      if (v.label && !(v.id in labels)) labels[v.id] = menuLabel(v.label, v.short);
+      if (v.type === 'toggle' && vs?.on) on.add(v.id);
+    });
+    return { verbs, labels, on, links, linkVerbs };
   }, [card, snap]);
-  const groups = useMemo(() => (k ? groupsFor({ kind, view, verbs, edge: card?.edge, touch: k.at.touch, talk, lobuleLayers: view === 'lobule' || view === 'sinusoid' }) : []), [k, view, verbs, card]);
+  const organ = card?.sel.type === 'organ' ? card.sel.id : undefined;
+  const groups = useMemo(() => (k ? groupsFor({
+    kind, view, verbs: shows.verbs, labels: shows.labels, on: shows.on, links: shows.links, edge: card?.edge, organ, touch: k.at.touch, talk, lobuleLayers: view === 'lobule' || view === 'sinusoid',
+  }) : []), [k, view, shows, card, organ, kind, talk]);
   const rows = useMemo(() => flatRows(groups), [groups]);
   const close = closeContextMenu;
   useOutsidePress(open && !sheet, [ref], close);
@@ -110,19 +125,31 @@ export function ContextMenu() {
   const root = sheetRoot();
   if (!shown || !k || !root) return null;
 
-  /** Every row but Layers begins with what a click would do (the thing is selected, its card follows); the verb is then the card's own. */
+  /** Every row on a thing begins with what a click would do (the thing is selected, its card follows); the verb is then the card's own. The rows on empty space, the instruments that
+   *  leave the card, and the steps between views do not select. */
   function run(id: CmRowId): void {
-    const t = k!.target;
+    const t = k!.target, c = card;
     close();
     if (id === 'layers') { const kind = figureRowsOwner(device) === 'sheet' ? 'layers' : view === 'lobule' || view === 'sinusoid' ? 'layers' : 'blood'; useShell.getState().open(kind); return; }
+    if (id === 'reset') { refitFigure(); return; }
+    if (id === 'up') { goToView(view === 'sinusoid' ? 'lobule' : 'anatomic'); return; }
     if (id === 'lobule') { runFeature('view:lobule', 'Lobule view'); return; }
     if (id === 'sinusoid') { runFeature('view:sinusoid', 'Sinusoid view'); return; }
+    // the HVPG: the IR card measuring, with the catheter wedged (the case's Look closer asks it the same way, case/look-pane.ts). No stent is handed over: the selection goes first.
+    if (id === 'hvpg') { selectStructure(null); void import('../../tests/ir/store.ts').then(({ useIr }) => { useIr.getState().askMeasure(); runFeature('ir', 'HVPG'); }); return; }
+    // FibroScan on the organ pointed at (the card's own button opens the instrument on whichever organ it last read)
+    if (id === 'fibroscan' || id === 'spleen-stiff') { useTests.getState().setFibro(id === 'spleen-stiff' ? 'spleen' : 'liver'); runFeature('fibroscan', CM_WORDS.fibroscan); return; }
+    if (id.startsWith('link:')) { shows.linkVerbs[Number(id.slice(5))]?.run(appAct); return; }
     t.open();
-    if (id === 'open') return;
-    const c = card;
-    if (id === 'narrow' || id === 'clot') { if (c) focusCardVerb(c.key, id); return; }
-    const v = c?.verbs.find((x) => x.id === id);
-    if (v && (v.type === 'button' || v.type === 'link')) v.run(appAct);
+    if (id === 'open' || !c) return;
+    const i = c.verbs.findIndex((x) => x.id === id), v = c.verbs[i];
+    if (!v) return;
+    // a slider: the card opens with it ready (Narrow, Clot, Cirrhosis, Fibrosis)
+    if (v.type === 'slider') { focusCardVerb(c.key, id); return; }
+    // a switch flips as the card's own key does (ActionCard.tsx), and is one History entry
+    if (v.type === 'toggle') { const on = shows.on.has(id); updateParams((p) => { v.set(p, !on); return p; }, { label: `${v.hist || v.label} ${on ? 'off' : 'on'}` }); return; }
+    if (v.type === 'button') v.run(appAct);
+    // (a panel, Edit stent, is the card itself: it is open now)
   }
 
   const name = kind === 'empty' ? CM_WORDS.views[view] ?? CM_WORDS.figureView : card?.title ?? '';
