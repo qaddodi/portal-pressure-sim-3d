@@ -13,18 +13,27 @@ const tree = inheritTone({
     { id: 'com', t: 'RL = 0%', r: 'Complete occlusion', tone: 'bad', sh: 'Complete', stmt: '9.3' }] }, 'n');
 
 const mapWords = { min: ['Minimal'], par: ['Partial'], com: ['Complete'] };
-const lit = (p) => new Set(['root', p.rl >= 50 ? 'min' : p.rl > 0 ? 'par' : 'com']);
-const outcomeOf = (L) => ['min', 'par', 'com'].find((k) => L.has(k)) || null;
+// Live from the model (the gallery card, `patient.model`; owner 1 Dec 2026, Fable rec 37): the clot in the main portal vein, as the lumen card reads it, is the share of the vein's diameter it fills,
+// so the remnant lumen is what is left of that diameter (Baveno VIII 9.3 measures the same). No clot (under the lumen card's 0.5%) lights nothing and says so. A slide's own patient never carries `model`.
+const lit = (p) => p.has === false ? new Set(['root', 'none']) : new Set(['root', p.rl >= 50 ? 'min' : p.rl > 0 ? 'par' : 'com']);
+const outcomeOf = (L) => ['none', 'min', 'par', 'com'].find((k) => L.has(k)) || null;
 const how = 'Measured against the widest diameter of the vein, in a plane perpendicular to it.';
 
 function reading(key, p) {
+  if (key === 'none') return { head: 'No clot in the model', tone: 'n', stmt: '9.3', why: 'The main portal vein is open: there is no thrombus to grade.', next: 'This path starts at a portal vein thrombosis on CT or MRI: add a clot and the path lights.' };
   if (key === 'min') return { head: 'Minimal occlusion', tone: 'ok', stmt: '9.3', why: `Remnant lumen ${p.rl}% is ≥50%.`, next: how };
   if (key === 'par') return { head: 'Partial occlusion', tone: 'warn', stmt: '9.3', why: `Remnant lumen ${p.rl}% is <50% but not 0%.`, next: how };
   return { head: 'Complete occlusion', tone: 'bad', stmt: '9.3', why: 'No remnant lumen: RL is 0%.', next: how };
 }
 
-const chips = (p) => [`Remnant lumen ${p.rl}%`];
-const patientFor = (tool) => ({ rl: Math.min(100, Math.max(0, num(tool?.patient?.rl, 30))) });
+const chips = (p) => (p.has === false ? ['No clot in the main portal vein'] : [`Remnant lumen ${p.rl}%`]);
+const patientFor = (tool, fp) => {
+  if (tool?.patient?.model) {
+    const clot = fp && Number.isFinite(fp.clot) ? Math.min(1, Math.max(0, fp.clot)) : 0;
+    return { rl: Math.round((1 - clot) * 100), has: clot >= 0.005, live: true };
+  }
+  return { rl: Math.min(100, Math.max(0, num(tool?.patient?.rl, 30))) };
+};
 
 export default {
   id: 'pvtocc',
@@ -33,8 +42,8 @@ export default {
   source: 'Baveno VIII',
   cite: '',
   tree, mapWords, lit,
-  outcomes: ['min', 'par', 'com'],
+  outcomes: ['min', 'par', 'com', 'none'],
   outcomeOf, reading, chips, patientFor,
-  worst: { rl: 99.9 },
+  worst: { rl: 99.9, live: true },
   notes: 'By the VALDIG portal vein thrombosis criteria, the degree of occlusion is the percentage of remnant portal lumen (RL) against its largest diameter, read on CT or MRI in the portal venous phase, in a plane strictly perpendicular to the main portal vein (9.3). Minimal occlusion is RL ≥50%, partial occlusion is RL <50%, and complete occlusion is RL = 0%.',
 };

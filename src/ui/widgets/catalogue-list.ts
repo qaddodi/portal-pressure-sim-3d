@@ -30,6 +30,9 @@ export const REGISTRY = [
   { id: 'path', group: 'Decide', name: 'Algorithm path', kind: 'path', pane: null },
   { id: 'stopcarv', group: 'Decide', name: 'Can carvedilol be stopped?', kind: 'path', pane: null },
   { id: 'holdcarv', group: 'Decide', name: 'Hold or restart carvedilol', kind: 'path', pane: null },
+  // (the model's own ascites and portal vein clot light their Baveno VIII paths; owner 1 Dec 2026, Fable rec 37. The other paths stay on slides: they need a history the model lacks.)
+  { id: 'ascites', group: 'Decide', name: 'Ascites path', kind: 'path', pane: null },
+  { id: 'pvtocc', group: 'Decide', name: 'Portal vein clot path', kind: 'path', pane: null },
   { id: 'zones', group: 'Decide', name: 'Baveno VIII at a first visit', kind: 'criteria', pane: null },
   { id: 'scores', group: 'Decide', name: 'Child–Pugh and MELD', kind: 'scores', pane: null },
   { id: 'trials', group: 'Decide', name: 'Closest trial', kind: 'trial', pane: 'trials' },

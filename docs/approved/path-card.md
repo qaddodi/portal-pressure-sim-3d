@@ -28,3 +28,8 @@ Test: tests/path-card-words-and-ipad.test.ts.
 
 - Leaving card (1 Dec): a card sliding out keeps the room (DataCap) it was let in with (frame-props `cap`), so the chart never flips to the small map on the way out (tests/leaving-card-keeps-room.test.ts).
 - Kept card (1 Dec): the room a path card LANDED with picks chart or small map once (`formRoom`); a smaller room only tightens that form; the map is the last resort only when the chart at its least still stands past the room.
+
+- Live path cards (1 Dec 2026, Fable rec 37, owner: "Everything"): the Ascites path (`ascites`) and the Portal vein clot path (`pvtocc`) are gallery cards in Decide, lit from the model. The same slide card (no new look); the other paths stay on slides (they need a history the model lacks). A card's patient carries `model: true` (catalogue.tsx); a slide's never does, so slide cards are unchanged (tests/live-path-cards.test.ts).
+  - Ascites: fluid over the tap's 150 mL lights the path (chip "Ascites 3.2 L"); no TIPS in the model lights TIPS (6.3, 6.5); a TIPS in place with the ascites still there lights "TIPS not enough" then the transplant discussion (6.10, 6.4). Transplant candidacy is not in the model: assumed a candidate, as a slide does, and the chip says "assumed". Under 150 mL: nothing lit, reading "No ascites in the model".
+  - Clot: the lumen card's clot is the share of the vein's diameter it fills, so remnant lumen = 100% less that (9.3 measures the same): RL ≥50% minimal, <50% partial, 0% complete. Under 0.5% clot: nothing lit, "No clot in the model".
+  - The card keeps one size over every state (patient `live`: room for every outcome).

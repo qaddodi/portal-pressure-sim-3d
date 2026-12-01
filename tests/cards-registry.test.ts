@@ -23,14 +23,14 @@ test('every Tests pane and every gallery card maps to exactly one row', () => {
   assert.ok(!(CARD_IDS as readonly string[]).includes('readouts'));
 });
 
-test('the gallery reads the registry and is unchanged: the same 25 cards (21, Watch a procedure, TIPS stent test, and the plane and Child–Pugh and MELD of 1 Dec), names, groups, order and slide kinds', () => {
-  const was = 'profile ladder flows inflow lobule overtime hvpg | stiffness spleen abdomen plane lumen stent doppler fibroscan endoscopy | path stopcarv holdcarv zones scores trials watch | vitals fluid';
+test('the gallery reads the registry and is unchanged: the same 27 cards (with the Ascites and Portal vein clot paths of 1 Dec) (21, Watch a procedure, TIPS stent test, and the plane and Child–Pugh and MELD of 1 Dec), names, groups, order and slide kinds', () => {
+  const was = 'profile ladder flows inflow lobule overtime hvpg | stiffness spleen abdomen plane lumen stent doppler fibroscan endoscopy | path stopcarv holdcarv ascites pvtocc zones scores trials watch | vitals fluid';
   assert.equal(GROUPS.map((g) => cardsOf(g).join(' ')).join(' | '), was);
-  assert.equal(CARDS.length, 25);
+  assert.equal(CARDS.length, 27);
   assert.deepEqual(SLIDE_KIND, {
     profile: 'profile', ladder: 'ladder', flows: 'flows', inflow: 'flows', lobule: 'lobule', overtime: 'trace', hvpg: 'hvpg',
     stiffness: 'stiffness', spleen: 'stiffness', abdomen: 'abdomen', plane: 'plane', lumen: 'lumen', stent: 'stent', doppler: 'doppler', fibroscan: 'fibroscan', endoscopy: 'scope',
-    path: 'path', stopcarv: 'path', holdcarv: 'path', zones: 'criteria', scores: 'scores', trials: 'trial', watch: 'watch', vitals: 'vitals', fluid: 'fluid',
+    path: 'path', stopcarv: 'path', holdcarv: 'path', ascites: 'path', pvtocc: 'path', zones: 'criteria', scores: 'scores', trials: 'trial', watch: 'watch', vitals: 'vitals', fluid: 'fluid',
   });
 });
 
