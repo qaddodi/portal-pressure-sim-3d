@@ -26,10 +26,12 @@ export function inflowSpans(bar: readonly Part[], w: number): Span[] {
   return bar.map((p) => { const a = (acc / 100) * w; acc += p.pct; return { id: p.id, pct: p.pct, a, b: (acc / 100) * w }; });
 }
 export interface InflowMark { x: number; text: string; L: number; R: number; hp: number }
-export function inflowMarker(hParts: readonly Part[] | null, w: number, f: number, measure: Measure): InflowMark | null {
+/** The Healthy mark over the inflow bar, at the healthy portal share. It names the share only when the bar's own portal share differs: at the same share the bar already prints it,
+ *  so the mark reads "Healthy" alone (the notes printed "Healthy portal 72%" over "Portal vein 72%", 1 Dec: "NO repetitions"). */
+export function inflowMarker(hParts: readonly Part[] | null, w: number, f: number, measure: Measure, now?: number): InflowMark | null {
   const hp = hParts?.find((p) => p.id === 'portal')?.pct;
   if (!(hp! > 0 && hp! < 100)) return null;
-  const text = `Healthy portal ${hp}%`, tw = measure(text, f, 500), x = (hp! / 100) * w;
+  const text = now === hp ? 'Healthy' : `Healthy portal ${hp}%`, tw = measure(text, f, 500), x = (hp! / 100) * w;
   const L = Math.min(Math.max(x - tw / 2, 0), Math.max(0, w - tw));
   return { x, text, L, R: L + tw, hp: hp! };
 }

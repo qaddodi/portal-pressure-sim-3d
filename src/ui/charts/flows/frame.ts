@@ -71,7 +71,8 @@ function inflowFrame(a: FlowsArgs, c: ChartCtx): FlowsOut {
   const f = c.type.sm, w = Math.max(160, c.w), geo = inflowGeo(f);
   const lk = (key: string, tone?: string) => look(c, { host: 'flows' }, key, {}, tone ? { tone } : {});
   const nameL = lk('flows.lab.n'), valL = lk('flows.lab.v'), mkLine = lk('flows.mk.line'), mkText = lk('flows.mk.text'), lead = lk('flows.lead');
-  const mark = inflowMarker(a.healthy, w, f, measure), spans = inflowSpans(barOrder(a.parts, 'inflow'), w);
+  const now = a.parts.find((p) => p.id === 'portal')?.pct;
+  const mark = inflowMarker(a.healthy, w, f, measure, now), spans = inflowSpans(barOrder(a.parts, 'inflow'), w);
   const labs = inflowLabels(spans, w, geo, measure, mark, a.tiers);
   const at = new Map(spans.map((s, i) => [s.id, { s, l: labs[i]! }]));
   const yT = geo.top, yB = geo.bottom, text = nameL.fill!, halo = nameL.halo, surface = c.pal.tok('surface');
