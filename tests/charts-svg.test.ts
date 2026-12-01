@@ -1,0 +1,49 @@
+// A chart's frame written as SVG for paper (src/ui/charts/svg.ts; the speaker notes print each slide's own chart, owner 1 Dec 2026). Every chart kind's gallery specimens are written
+// and read back: every word of the frame is in the picture once (twice with its halo), every clip is closed, no colour runs out of range, a unit's leading space is kept.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CHARTS } from '../src/ui/charts/registry.ts';
+import { frameSvg, samePicture, idPrefix, svgColour } from '../src/ui/charts/svg.ts';
+import type { Frame, TextShape } from '../src/ui/charts/scene.ts';
+import { ctxOf } from './charts-helpers.ts';
+
+const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const count = (s: string, sub: string) => s.split(sub).length - 1;
+
+test('every specimen of every chart kind is written whole: its words, its shapes, its clips closed', () => {
+  let n = 0;
+  for (const k of CHARTS) for (const sp of k.specimens ?? []) {
+    const f = sp.build(ctxOf('light', 330));
+    const svg = frameSvg(f, 'x');
+    n++;
+    assert.match(svg, new RegExp(`^<svg [^>]*viewBox="0 0 ${Math.round(f.w * 100) / 100} `), `${k.kind}/${sp.id}: the frame's own box`);
+    assert.equal(count(svg, '<g clip-path='), count(svg, '</g>'), `${k.kind}/${sp.id}: every clip is closed`);
+    for (const t of f.shapes.filter((s): s is TextShape => s.k === 'text')) {
+      const w = esc(t.upper ? t.s.toUpperCase() : t.s);
+      assert.ok(svg.includes(`>${w}</text>`), `${k.kind}/${sp.id}: "${t.s}" is in the picture`);
+    }
+    const drawn = f.shapes.filter((s) => s.k !== 'text' && s.k !== 'clip' && s.k !== 'unclip').length;
+    assert.ok(drawn === 0 || /<(rect|line|path|circle)\b/.test(svg), `${k.kind}/${sp.id}: its shapes are drawn`);
+    for (const m of svg.matchAll(/rgba\((\d+),(\d+),(\d+),([\d.]+)\)/g)) {
+      assert.ok([1, 2, 3].every((i) => +m[i]! >= 0 && +m[i]! <= 255) && +m[4]! >= 0 && +m[4]! <= 1, `${k.kind}/${sp.id}: ${m[0]}`);
+    }
+  }
+  assert.ok(n >= 60, `the specimens are all written (${n})`);
+});
+
+test('a word keeps its spaces (a unit set apart from its name, " mmHg", read "Portal pressuremmHg" when SVG collapsed them), and its halo lies under it', () => {
+  const word = (s: string, extra: Partial<TextShape> = {}): TextShape => ({ k: 'text', x: 10, y: 20, s, size: 13, color: [0, 0, 0, 1], ...extra });
+  const f: Frame = { w: 100, h: 40, label: 'x', shapes: [word(' mmHg'), word('8.0', { halo: { color: [1, 1, 1, 1], w: 4 } })] };
+  const svg = frameSvg(f);
+  assert.match(svg, /xml:space="preserve" style="white-space:pre"[^>]*> mmHg<\/text>/);
+  const halo = svg.indexOf('stroke-width="4"'), letters = svg.lastIndexOf('>8.0</text>');
+  assert.ok(halo > 0 && halo < letters, 'the halo copy comes first, under the letters');
+  assert.equal(svgColour([1, 0.5, 0, 2]), 'rgba(255,128,0,1)', 'a channel out of range is held to it');
+});
+
+test('two slides\' pictures on one page never share a clip or a gradient name, and a cut slide\'s repeated card is known as the same picture', () => {
+  const f: Frame = { w: 50, h: 50, label: 'x', shapes: [{ k: 'clip', x: 0, y: 0, w: 10, h: 10 }, { k: 'rect', x: 0, y: 0, w: 5, h: 5, fill: [0, 0, 0, 1] }, { k: 'unclip' }] };
+  const a = frameSvg(f, `p${idPrefix(3)}R1`), b = frameSvg(f, `p${idPrefix(4)}R1`);
+  assert.notEqual(a.match(/id="([^"]+)"/)![1], b.match(/id="([^"]+)"/)![1]);
+  assert.equal(samePicture(a), samePicture(b));
+});

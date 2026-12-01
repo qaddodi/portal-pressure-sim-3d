@@ -21,6 +21,7 @@ import { plainText } from '../text/tokens.ts';
 import { TILE } from '../charts/tiles.generated.ts';
 import { download } from './download.ts';
 import { sayOf } from '../../decks/say/index.ts';
+import { samePicture } from '../charts/svg.ts';
 
 const esc = (t: unknown) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 export { lineText };
@@ -144,6 +145,8 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
 .screen p { margin: 0; } .screen p + p { margin-top: 6px; } .screen b { color: var(--ink); font-weight: 600; }
 .screen .case { font-style: italic; } .screen .eq { font: 15px/1.4 'STIX Two Math', 'Cambria Math', 'Source Serif 4', serif; color: var(--ink); } .screen .eq sub { font-size: .72em; line-height: 0; }
 .screen .rd { color: var(--ink-3); font-size: 12.5px; } .screen .rd b { color: var(--ink-2); }
+/* the slide's own chart, as its card draws it (owner, 1 Dec: "I love the charts and figures in notes"), under the On screen panel */
+.pic { margin: 14px 0 0; max-width: 340px; } .pic svg { display: block; width: 100%; height: auto; } .pic svg + svg { margin-top: 10px; }
 .line-say { margin: 16px 0 0; } .line-say p:last-child { margin: 0; font-size: 17px; line-height: 1.45; font-weight: 500; color: var(--ink); }
 .say { margin: 16px 0 0; } .say p { margin: 0; } .say p + p { margin-top: 8px; }
 .line-say + .say { margin-top: 12px; color: var(--ink-2); font-size: 14px; } .say .lbl { margin-bottom: 3px; } .say .lbl + p { margin-top: 0; }
@@ -173,6 +176,7 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
   .num { font-size: 17pt; } .num.two { font-size: 12pt; } .when { font-size: 7.5pt; }
   h2 { font-size: 13pt; } .kick { font-size: 8pt; }
   .screen { margin-top: 3mm; padding: 2.6mm 3.6mm; font-size: 9pt; border-radius: 2mm; } .screen .rd { font-size: 8.5pt; } .screen .eq { font-size: 10pt; }
+  .pic { margin-top: 3.4mm; width: 82mm; max-width: none; } .pic svg + svg { margin-top: 2.5mm; }
   .line-say { margin-top: 3.4mm; } .line-say p:last-child { font-size: 11.5pt; }
   .say { margin-top: 3.4mm; } .line-say + .say { margin-top: 2.6mm; font-size: 9pt; } .ask { margin-top: 3.2mm; } .src { margin-top: 2.8mm; font-size: 7.5pt; }
   .check { break-before: page; padding-top: 0; }
@@ -213,7 +217,15 @@ export function minuteAt(d: Pick<Deck, 'minutes' | 'slides'>, at: number): numbe
   return d.minutes && d.slides.length ? Math.floor((d.minutes * at) / d.slides.length) : null;
 }
 
-function blockHTML(d: Deck, b: { at: number; parts: Slide[] }, fps: Fp[], fpAt: At): string {
+/** The slide's own chart pictures (notes-charts.ts), under the On screen panel: a cut slide's parts carry the first part's card, so each picture prints once. */
+function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly string[]> | undefined): string {
+  if (!charts) return '';
+  const seen = new Set<string>(), svgs: string[] = [];
+  for (const svg of parts.flatMap((s) => charts.get(s.id) ?? [])) { const k = samePicture(svg); if (!seen.has(k)) { seen.add(k); svgs.push(svg); } }
+  return svgs.length ? `<figure class="pic">${svgs.join('')}</figure>` : '';
+}
+
+function blockHTML(d: Deck, b: { at: number; parts: Slide[] }, fps: Fp[], fpAt: At, charts?: ReadonlyMap<string, readonly string[]>): string {
   const first = b.parts[0]!, n = b.at + 1, m = n + b.parts.length - 1;
   const fpsOf = b.parts.map((_, i) => fps[b.at + i] ?? null);
   // (a slide cut into cards carries one note and one question: the first card's, printed once; a later card's own, if it ever has one, follows it)
@@ -232,6 +244,7 @@ function blockHTML(d: Deck, b: { at: number; parts: Slide[] }, fps: Fp[], fpAt: 
 <div class="body">
 ${first.kicker ? `<p class="kick">${esc(first.kicker)}</p>` : ''}<h2>${esc(first.title || 'Slide')}</h2>
 ${screenHTML(b.parts, fpsOf, fpAt)}
+${picturesHTML(b.parts, charts)}
 ${line ? `<div class="line-say"><p class="lbl">Say</p><p>${esc(line)}</p></div>` : ''}
 ${say.length ? `<div class="say">${line ? '<p class="lbl">Background</p>' : ''}${say.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
 ${asks.map(([q, a]) => `<div class="ask"><p class="lbl">Ask the room</p><p class="q">${esc(q)}</p>${a ? `<p class="a">${esc(a)}</p>` : ''}</div>`).join('')}
@@ -240,8 +253,9 @@ ${sources.length ? `<p class="src">Sources: ${esc([...new Set(sources)].join('; 
 </section>`;
 }
 
-/** The notes for a deck as one standalone HTML page; fps: the numbers at each slide (what the model reads there); app: the app's own address, for its fonts (none without it). */
-export function handoutHTML(d: Deck, fps: Fp[] = [], app = ''): string {
+/** The notes for a deck as one standalone HTML page; fps: the numbers at each slide (what the model reads there); app: the app's own address, for its fonts (none without it);
+ *  charts: each slide's own chart pictures, by slide id (notes-charts.ts deckCharts). */
+export function handoutHTML(d: Deck, fps: Fp[] = [], app = '', charts?: ReadonlyMap<string, readonly string[]>): string {
   const kind = d.mine ? 'Your script' : d.level ? `${d.level[0]!.toUpperCase()}${d.level.slice(1)} talk` : '';
   const meta = [kind, `${d.slides.length} slides`, d.minutes ? `about ${d.minutes} min` : ''].filter(Boolean).join(' · ');
   const outline = outlineOf(d);
@@ -257,7 +271,7 @@ ${d.summary ? `<p class="sum">${esc(d.summary)}</p>` : ''}
 <div class="plan">${d.objectives.length ? `<section><p class="lbl">${esc(OBJECTIVES_HEAD)}</p><ul>${d.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></section>` : ''}${
   outline.length ? `<section><p class="lbl">${esc(OUTLINE_HEAD)}</p><ol>${outline.map((k) => `<li>${esc(k)}</li>`).join('')}</ol></section>` : ''}</div>
 </header>
-${blocksOf(d).map((b) => blockHTML(d, b, fps, fpAt)).join('\n')}
+${blocksOf(d).map((b) => blockHTML(d, b, fps, fpAt, charts)).join('\n')}
 ${d.checks.length ? `<section class="check"><p class="lbl">To close</p><h2>${esc(CHECK_TITLE)}</h2><ol>${
   d.checks.map(([q, a]) => `<li><p class="q">${esc(q)}</p><p class="a">${esc(a)}</p></li>`).join('')}</ol></section>` : ''}
 <p class="foot">The numbers are the model's at each slide, as the app showed them when these notes were made. Educational simulation; not for clinical decisions.</p>
@@ -279,7 +293,9 @@ export async function openHandout(deck: Deck | Promise<Deck | null>, w: Window |
   try { d = await deck; } catch { d = null; }
   if (!d) { try { w?.close(); } catch { /* already closed */ } throw new Error('no such talk'); }
   const fps = await slideFps(d).catch((): Fp[] => []);
-  const html = handoutHTML(d, fps, new URL('./', location.href).href);
+  // (each slide's own chart, from its card's own build; a talk whose charts can't be drawn prints its words alone)
+  const charts = await import('./notes-charts.ts').then((m) => m.deckCharts(d!)).catch(() => undefined);
+  const html = handoutHTML(d, fps, new URL('./', location.href).href, charts);
   if (w && !w.closed) { w.document.open(); w.document.write(html); w.document.close(); wirePrint(w); }
   else download(`${slug(d.title)}-speaker-notes.html`, html, 'text/html');
 }

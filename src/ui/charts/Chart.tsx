@@ -1,4 +1,4 @@
-import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { LOOK_IDS, type LookId } from '../../looks/looks.ts';
 import { useLookId as useAppLook } from '../../looks/use-look.ts';
 import { useUi } from '../ui-store.ts';
@@ -9,15 +9,17 @@ import { paletteOf, type Palette } from './palette.ts';
 import { ChartPainter } from './painter.ts';
 import type { Frame } from './scene.ts';
 import { frameTable, tableKey, type DataTable } from './table.ts';
+import { frameSvg } from './svg.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { onResync } from '../layout/resync.ts';
 
 import { clock, type TimerId } from '../../clock/frame.ts';
 /** What a chart's model gets: the box's width, the colours of the look, the type of the device. */
-export interface ChartCtx { w: number; pal: Palette; type: ChartType; look: LookId; /** the zoom the box lives under (the card's fit, 1 when none): a chart whose words may never be under 12 px on the screen lays itself out at w × fit and scales by 1 / fit (scaleFrame) */ fit?: number }
+export interface ChartCtx { w: number; pal: Palette; type: ChartType; look: LookId; /** the chart drawn at rest, every fade and glide at its end (paper: the speaker notes) */ still?: boolean; /** the zoom the box lives under (the card's fit, 1 when none): a chart whose words may never be under 12 px on the screen lays itself out at w × fit and scales by 1 / fit (scaleFrame) */ fit?: number }
 
-/** A look and a device class forced on the charts below (the ?charts gallery shows every look at every width at once). Absent: the app's own. */
-export const ChartEnv = createContext<{ look?: LookId; device?: DeviceClass } | null>(null);
+/** A look and a device class forced on the charts below (the ?charts gallery shows every look at every width at once). Absent: the app's own.
+ *  `print`: the charts below are written as SVG pictures `w` px wide, from the same build, instead of drawn on a canvas (the speaker notes, rendered to markup: deck/notes-charts.ts). */
+export const ChartEnv = createContext<{ look?: LookId; device?: DeviceClass; print?: { w: number } } | null>(null);
 
 /** The look in force now ('system' follows the device): the one the page and the figure wear, so a chart changes with them (looks/use-look.ts). */
 export function useLookId(): LookId { const id = useAppLook(); return LOOK_IDS.includes(id) ? id : 'light'; }
@@ -57,6 +59,7 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
   const [panel, setPanel] = useState(false);   // the chart stands in a full-screen panel (2D `.pz-panel`): its words are the panel's caption size
   const type = useMemo(() => (panel && !env?.device ? panelType(vp.w, vp.h, chartType(device)) : tool && !env?.device ? toolType(vp.w, vp.h) : chartType(device)), [device, panel, tool, vp.w, vp.h, env?.device]);
   const first = useRef(true);
+  const uid = useId();   // (a printed picture's clips and gradients are named apart from every other picture on the page)
 
   useLayoutEffect(() => {
     const el = host.current;
@@ -99,6 +102,11 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [w, fit, look, type, device, ...deps]);
 
+  // On paper (rendered to markup, no effect runs): the frame the card would draw, at the print width, as one SVG picture.
+  if (env?.print) {
+    const pw = env.print.w, frame = build({ w: pw, pal: paletteOf(look), type: chartType(device), look, fit: 1, still: true });
+    return frame.shapes.length ? <div data-print-chart="" dangerouslySetInnerHTML={{ __html: frameSvg(frame, `p${uid.replace(/\W+/g, '')}`) }} /> : null;
+  }
   // The picture is one image with a sentence; its numbers are in a hidden table beside it (table.ts): the image role would hide them from a screen reader, so the table is its sibling, out of the way, never in the Tab order.
   const rows = useMemo(() => [...(table?.rows ?? []), ...(readings ?? []).map((r) => [r[0], r[1]])], [table, readings]);
   return (

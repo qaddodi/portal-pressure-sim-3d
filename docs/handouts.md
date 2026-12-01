@@ -53,8 +53,13 @@ page or the Presenter view opens, so it is no part of the first load.
 Offered on a Mac only (owner, 29 Nov: "Presenter view only for Macs please no more for phones for now"): `canPresenterView` in `src/ui/deck/presenter-link.ts`. On an
 iPhone, an iPad or any other device the menu has no Presenter view button, P does nothing in a talk and the Guide doesn't list P.
 
+## Charts (1 Dec 2026, approved: `docs/approved/notes-charts.md`)
+
+Each slide's own chart prints under its On screen panel. It is the picture its data card draws, built by the card's own code from the slide's numbers and written as SVG
+(`src/ui/charts/svg.ts`, ChartEnv `print` in `Chart.tsx`, `src/ui/deck/notes-charts.ts`). Cards that play live (monitors, procedure graphs, the beat record), lists, tables
+and the Tests devices print as words. The page stays text everywhere else.
+
 ## Pictures: tried and turned down (30 Nov 2026)
 
 Screenshots of the app's 3D figure at each slide were tried (eb1a327c) and the owner turned them down: "those captures suck. abort the whole captured
-stuff and keep only text for now", and "very minimalistic". The page is text only. Any picture that comes back is a purpose-made illustration,
-mocked first and built only after he picks one.
+stuff and keep only text for now", and "very minimalistic". The screenshots stay off. The chart pictures above came back the way he asked: mocked first, built after he picked them.

@@ -1,0 +1,86 @@
+// A chart's frame (scene.ts: the shapes and words the card's canvas and text layer draw) as one SVG picture, for paper: the speaker notes print each slide's own chart this way
+// (owner, 1 Dec 2026: "I love the charts and figures in notes. Do it."). The same frame the card shows, from the card's own build: nothing is drawn twice by two hands.
+// Pure: no DOM, so node checks it.
+import type { Frame, Pen, Shape, TextShape } from './scene.ts';
+import type { Rgba } from './colour.ts';
+
+const n = (v: number): string => String(Math.round(v * 100) / 100);
+const ch = (v: number): number => Math.round(Math.min(1, Math.max(0, v)) * 255);
+/** A colour as SVG writes it (the frame's are 0 to 1 a channel). */
+export const svgColour = (c: Rgba): string => `rgba(${ch(c[0])},${ch(c[1])},${ch(c[2])},${n(Math.min(1, Math.max(0, c[3])))})`;
+const esc = (t: string): string => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+function penAttrs(p: Pen | undefined): string {
+  if (!p || p.w <= 0) return ' stroke="none"';
+  return ` stroke="${svgColour(p.color)}" stroke-width="${n(p.w)}"${p.dash?.length ? ` stroke-dasharray="${p.dash.map(n).join(' ')}"` : ''}`
+    + ` stroke-linecap="${p.cap ?? 'butt'}" stroke-linejoin="${p.join ?? 'miter'}"`;
+}
+const fillAttr = (c: Rgba | undefined): string => (c ? ` fill="${svgColour(c)}"` : ' fill="none"');
+const poly = (pts: readonly number[]): string => {
+  let d = '';
+  for (let i = 0; i + 1 < pts.length; i += 2) d += `${i ? 'L' : 'M'}${n(pts[i]!)} ${n(pts[i + 1]!)}`;
+  return d;
+};
+
+/** The two families the app sets its words in (the page that holds the picture loads them: the notes page does, from the app's own fonts folder). */
+const FACE = { ui: "Inter, system-ui, sans-serif", display: "'Source Serif 4', Georgia, serif" } as const;
+
+function textOf(s: TextShape): string {
+  // (white-space kept: a unit set apart from its name is its own word, " mmHg", and its leading space is the gap the layout measured)
+  const base = ` x="${n(s.x)}" y="${n(s.y)}" xml:space="preserve" style="white-space:pre" font-family="${FACE[s.font ?? 'ui']}" font-size="${n(s.size)}" font-weight="${s.weight ?? 500}"`
+    + ` text-anchor="${s.anchor ?? 'start'}" dominant-baseline="${s.baseline === 'middle' ? 'central' : s.baseline === 'top' ? 'hanging' : 'alphabetic'}"`
+    + `${s.italic ? ' font-style="italic"' : ''}${s.ls ? ` letter-spacing="${n(s.ls * s.size)}"` : ''}${s.tab ? ' font-variant-numeric="tabular-nums"' : ''}`
+    + `${s.alpha != null && s.alpha < 1 ? ` opacity="${n(Math.max(0, s.alpha))}"` : ''}${s.rot ? ` transform="rotate(${n(s.rot)} ${n(s.x)} ${n(s.y)})"` : ''}`;
+  const words = esc(s.upper ? s.s.toUpperCase() : s.s);
+  // (the halo is a stroke laid under the letters: drawn as its own copy first, as paint-order is not read everywhere a PDF is made)
+  const halo = s.halo && s.halo.w > 0
+    ? `<text${base} fill="${svgColour(s.halo.color)}" stroke="${svgColour(s.halo.color)}" stroke-width="${n(s.halo.w)}" stroke-linejoin="round">${words}</text>` : '';
+  return `${halo}<text${base} fill="${svgColour(s.color)}">${words}</text>`;
+}
+
+/** One frame as an SVG element, its box the frame's own (w by h px); `id` keeps two pictures' clips and gradients apart on one page. */
+export function frameSvg(f: Frame, id = 'c'): string {
+  const out: string[] = [];
+  let k = 0, open = 0;
+  for (const s of f.shapes as readonly Shape[]) {
+    switch (s.k) {
+      case 'rect': {
+        const box = `x="${n(s.x)}" y="${n(s.y)}" width="${n(Math.max(0, s.w))}" height="${n(Math.max(0, s.h))}"${s.r ? ` rx="${n(s.r)}"` : ''}`;
+        out.push(`<rect ${box}${fillAttr(s.fill)}${penAttrs(s.pen)}/>`);
+        break;
+      }
+      case 'line': out.push(`<line x1="${n(s.x1)}" y1="${n(s.y1)}" x2="${n(s.x2)}" y2="${n(s.y2)}"${penAttrs(s.pen)}/>`); break;
+      case 'path': if (s.pts.length >= 4) out.push(`<path d="${poly(s.pts)}${s.closed ? 'Z' : ''}"${fillAttr(s.fill)}${penAttrs(s.pen)}/>`); break;
+      case 'band': {
+        const back: number[] = [];
+        for (let i = s.bottom.length - 2; i >= 0; i -= 2) back.push(s.bottom[i]!, s.bottom[i + 1]!);
+        if (s.top.length >= 4) out.push(`<path d="${poly([...s.top, ...back])}Z"${fillAttr(s.fill)}/>`);
+        break;
+      }
+      case 'circle': out.push(`<circle cx="${n(s.cx)}" cy="${n(s.cy)}" r="${n(Math.max(0, s.r))}"${fillAttr(s.fill)}${penAttrs(s.pen)}/>`); break;
+      case 'radial': {
+        const r = Math.max(0, ...s.stops.map((x) => x.r));
+        if (r <= 0) break;
+        const g = `${id}g${k++}`;
+        out.push(`<radialGradient id="${g}" cx="${n(s.cx)}" cy="${n(s.cy)}" r="${n(r)}" gradientUnits="userSpaceOnUse">`
+          + `${s.stops.map((x) => `<stop offset="${n(x.r / r)}" stop-color="${svgColour(x.c)}"/>`).join('')}</radialGradient><circle cx="${n(s.cx)}" cy="${n(s.cy)}" r="${n(r)}" fill="url(#${g})"/>`);
+        break;
+      }
+      case 'clip': {
+        const c = `${id}c${k++}`;
+        out.push(`<clipPath id="${c}"><rect x="${n(s.x)}" y="${n(s.y)}" width="${n(s.w)}" height="${n(s.h)}"${s.r ? ` rx="${n(s.r)}"` : ''}/></clipPath><g clip-path="url(#${c})">`);
+        open++;
+        break;
+      }
+      case 'unclip': if (open > 0) { out.push('</g>'); open--; } break;
+      case 'text': out.push(textOf(s)); break;
+    }
+  }
+  while (open-- > 0) out.push('</g>');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(f.w)} ${n(f.h)}" width="${n(f.w)}" height="${n(f.h)}" role="img" aria-label="${esc(f.label)}">${out.join('')}</svg>`;
+}
+
+/** Each slide's pictures on one page name their clips and gradients under the slide's own prefix (React's identifierPrefix, read by Chart's useId), so no two share a name. */
+export const idPrefix = (i: number): string => `pn${i}x`;
+/** A picture with its slide's prefix taken out: a slide cut into parts carries the same card on each part, and the notes print it once (handout.ts). */
+export const samePicture = (svg: string): string => svg.replace(/pn\d+x/g, '');
