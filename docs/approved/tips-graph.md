@@ -12,3 +12,6 @@
 
 ## Rejected
 - P2 (readings on the line, no tints), P3 (red hatched block at the drop) and keeping today's graph. Round 1 G1 to G4 (owner: "none").
+
+## Velocity lens: V1 (owner, 1 Dec 2026, 12:27 PM)
+"V1" (mocks round-3, `/mnt/project-files/mocks/2026-12-01-ir-tips-card/round-3/`). The velocity lens is the pressure ladder's twin: same zones on their tints, bare gridlines (every third of the axis), "cm/s" up the left edge, the line and soft fill in the stent's own velocity colours (`stentColourAt('velocity')`, the colours of the strip above), a ring at each gate, the usual range as a soft green band over the stent, and two brackets: green "Usual 90 to 190", then "Peak 158 cm/s". The old title "Peak velocity, cm/s", the tick numbers and the "usual 90–190" word (which could run into the trace) are gone. Zones and axis are drawn once at the chart's strength under both lenses. Rejected: V2 (readings on the line, no tints).
