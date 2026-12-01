@@ -9,11 +9,11 @@ import { useLastChange, useNowName, type ChartFp, type Fp } from './live.ts';
 import { LAST_NAME } from './last-change.ts';
 
 /** The plane of portal flow against the PPG: the patient as the point, and, with a moment pinned, the trail from it (the plane's own stop, named as Compare names the moment). With none
- *  pinned, the patient before your last change is that stop for a few seconds (rec 83): it comes and goes by the chart's own glide, as the pinned stop does. One stop at most: the pin wins. */
+ *  pinned, the patient before your last change is that stop for a few seconds (rec 83), eased in and out by the Pressure card's own fade (one source). One stop at most: the pin wins. */
 export function PlanePicture({ fp, pinned, pinnedName }: { fp: Fp | null; pinned: ChartFp | null; pinnedName: string }): ReactNode {
   const last = useLastChange();
   const stops = pinned ? [{ f: pinned as Fp, name: pinnedName }] : last ? [{ f: last.fp, name: LAST_NAME }] : [];
-  return <PlaneCard plane="flow-ppg" ring={fp} stops={stops} />;
+  return <PlaneCard plane="flow-ppg" ring={fp} stops={stops} stopsFade={pinned ? null : last?.fade ?? null} />;
 }
 
 /** The SAAG plane with this patient's tap: the SAAG and protein the belly card prints (tapOf, one source), a point only while there is fluid to sample, else the belly card's own words. */

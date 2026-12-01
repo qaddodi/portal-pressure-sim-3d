@@ -94,3 +94,21 @@ test('every gallery chart that draws Compare\'s Then takes the last change the s
   for (const c of drawsPin.filter((x) => x !== 'ThenNowPicture')) assert.ok(reads(c), `${c} keeps the last change`);
   assert.ok(drawsPin.includes('ProfileLive') && drawsPin.includes('PlanePicture'), drawsPin.join());
 });
+
+test('one fade for both: the plane\'s Before stop and trail are drawn at the same opacity the Pressure card\'s Before line reads, from the same source', async () => {
+  const { planeFrame } = await import('../src/ui/charts/plane/frame.ts');
+  const { PLANES } = await import('../src/ui/charts/plane/model.ts');
+  const { ctxOf } = await import('./charts-helpers.ts');
+  const pic = readFileSync(new URL('../src/ui/widgets/pictures.tsx', import.meta.url), 'utf8'), cat = readFileSync(new URL('../src/ui/widgets/catalogue.tsx', import.meta.url), 'utf8');
+  assert.match(pic, /stopsFade=\{pinned \? null : last\?\.fade \?\? null\}/);
+  assert.match(cat, /beforeFade=\{pinned \? null : last\?\.fade \?\? null\}/);
+  for (const f of ['src/ui/charts/plane/PlaneCard.tsx', 'src/ui/charts/profile/ProfileCard.tsx']) assert.match(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), /useBeforeFade\(/, `${f} asks for frames through before-fade.ts`);
+  const base = { pvFlow: 1.2, ppg: 14, hvpg: 14 } as Record<string, number>;
+  const c = ctxOf('light', 420, 'desktop'), pl = PLANES['flow-ppg']!;
+  const draw = (trailA?: number) => planeFrame({ plane: pl, ring: base, card: true, stops: [{ f: { ...base, pvFlow: 1.9, ppg: 6 }, name: 'Before' }], walk: { walk: [], armed: false }, ...(trailA === undefined ? {} : { trailA }) }, c).frame;
+  const full = draw(), half = draw(0.5);
+  const name = (f: ReturnType<typeof draw>) => f.shapes.find((s) => s.k === 'text' && s.s === 'Before') as { alpha?: number } | undefined;
+  assert.ok(name(full)); assert.equal(name(full)!.alpha ?? 1, 1); assert.equal(name(half)!.alpha, 0.5);
+  assert.equal(full.shapes.length, half.shapes.length);
+  assert.equal(full.h, half.h);
+});

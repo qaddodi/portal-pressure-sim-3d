@@ -96,7 +96,7 @@ test('Pressure and flow plane: a trail from the pinned moment changes no height'
   }
   // (with none pinned, the last change is the stop for a few seconds, rec 83: the pin first, one stop at most)
   assert.match(read('src/ui/widgets/pictures.tsx'), /const stops = pinned \? \[\{ f: pinned as Fp, name: pinnedName \}\] : last \? \[\{ f: last\.fp, name: LAST_NAME \}\] : \[\];/);
-  assert.match(read('src/ui/widgets/pictures.tsx'), /plane="flow-ppg" ring=\{fp\} stops=\{stops\}/);
+  assert.match(read('src/ui/widgets/pictures.tsx'), /plane="flow-ppg" ring=\{fp\} stops=\{stops\} stopsFade=\{pinned \? null : last\?\.fade \?\? null\}/);
 });
 
 test('Then and now (rec 86): the empty line ends with "Pin this moment", which calls Compare\'s own pin, and only while nothing is pinned', () => {

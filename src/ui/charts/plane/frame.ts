@@ -31,6 +31,8 @@ export interface PlaneIn {
   room?: number;
   /** the plot's height, px; the default is the 2D one at this width */
   height?: number;
+  /** the trail's opacity, 0 to 1 (a live card's last change eases its stop in and out, the Pressure card's own fade: rec 83, charts/before-fade.ts); absent, 1 */
+  trailA?: number;
 }
 export interface PlaneOut { frame: Frame; layout: PlaneLayout; /** the plot's own height (the key and the reading come under it) */ plotH: number }
 
@@ -117,12 +119,12 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
     for (let i = 0; i + 1 < w.length; i += 2) pts.push(L.X(w[i]!), L.Y(w[i + 1]!));
     if (dot) pts.push(dot.x, dot.y);
     if (st.length) {
-      const wl = lk('plane.walk');
-      if (pts.length >= 4) shapes.push({ k: 'path', pts, pen: { color: fade(wl.stroke, wl.strokeOpacity)!, w: wl.width!, cap: wl.cap, join: wl.join } });
+      const wl = lk('plane.walk'), ta = Math.min(1, Math.max(0, spec.trailA ?? 1)), mul = (cl: Rgba | undefined): Rgba | undefined => (cl && ta < 1 ? withAlpha(cl, ta) : cl);
+      if (pts.length >= 4) shapes.push({ k: 'path', pts, pen: { color: mul(fade(wl.stroke, wl.strokeOpacity))!, w: wl.width!, cap: wl.cap, join: wl.join } });
       st.forEach((s, i) => {
         const sl = lk('plane.stop'), nm = L.trail.names[i];
-        shapes.push({ k: 'circle', cx: s.x, cy: s.y, r: 5, pen: { color: sl.stroke!, w: sl.width! } });
-        if (nm) say(nm.x, nm.y, s.name, lk('plane.sn'), { anchor: nm.anchor });
+        shapes.push({ k: 'circle', cx: s.x, cy: s.y, r: 5, pen: { color: mul(sl.stroke)!, w: sl.width! } });
+        if (nm) say(nm.x, nm.y, s.name, lk('plane.sn'), { anchor: nm.anchor, ...(ta < 1 ? { alpha: ta } : {}) });
       });
     }
     for (const cw of L.cardWords) lines(cw.x, cw.y, cw.lines, lk(L.guide ? 'plane.gzt' : 'plane.zt', { tone: cw.z.tone || 'none', cw: true, onl: !!cw.onLine }), cw.fs ?? fs, 'middle');
