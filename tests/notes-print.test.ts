@@ -79,8 +79,9 @@ test('the print rules: a block\'s top never breaks, the full notes print in two 
   assert.match(CSS, /\.top \{[^}]*break-inside: avoid/);
   assert.doesNotMatch(CSS, /\.slide \{[^}]*display: grid/, 'a block is a plain block: no number gutter (and WebKit pages a grid box badly)');
   const print = CSS.slice(CSS.indexOf('@media print'));
-  assert.match(print, /\.full \{[^}]*columns: 2;/);
-  assert.match(print, /\.full \.cover \{[^}]*column-span: all/);
+  // (the notes tab lays the two columns out as sheets itself, notes-pages.ts; a saved file, with no script, asks the browser for CSS columns: tests/notes-pages.test.ts)
+  assert.match(print, /\.full:not\(\.paged\) \{[^}]*columns: 2;/);
+  assert.match(print, /\.full:not\(\.paged\) \.cover, \.full:not\(\.paged\) \.foot \{ column-span: all/);
   assert.match(print, /\.pic \{[^}]*width: 100%/, 'a chart fills its column');
   assert.doesNotMatch(print, /\.check \{[^}]*break-before: page/, 'the questions after the talk run on in the columns');
   assert.match(CSS, /@page \{ margin: [^}]*\}/);

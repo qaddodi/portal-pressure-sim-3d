@@ -25,6 +25,7 @@ import { sayOf } from '../../decks/say/index.ts';
 import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
+import { SHEET, paginate } from './notes-pages.ts';
 
 const esc = (t: unknown) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 export { lineText, blocksOf, minuteAt, splitSources };
@@ -91,6 +92,43 @@ const fontFaces = (fonts: string): string => (fonts && /^https?:\/\/[^"'()\s]+$/
   ? FONTS.map(([f, file, range]) => `@font-face { font-family: '${f}'; font-style: normal; font-weight: 400 700; font-display: block; `
     + `src: url(${fonts}${file}) format('woff2'); unicode-range: ${range}; }`).join('\n')
   : '');
+
+/** The full notes' type and spacing on paper (docs/approved/notes-pdf-layout.md), under a scope: '.full' when printed, '.full.paged' on screen too once the notes tab has laid
+ *  them out as sheets (notes-pages.ts), so the tab measures and shows exactly what prints. */
+const paper = (S: string): string => `
+  ${S} { font-size: 8.8pt; line-height: 1.42; }
+  ${S} .cover { padding-bottom: 4mm; margin-bottom: 1mm; }
+  ${S} .cover h1 { font-size: 20pt; } ${S} .sum { margin-top: 2mm; font-size: 9pt; max-width: none; } ${S} .plan { margin-top: 3mm; gap: 2mm 10mm; font-size: 8.5pt; }
+  ${S} .plan { grid-template-columns: 1fr 1fr; } ${S} .plan li { margin-top: .6mm; }
+  ${S} .slide { padding: 3.2mm 0 3mm; border-bottom-width: .5pt; }
+  ${S} h2 { font-size: 11.5pt; line-height: 1.22; } ${S} .kick { margin: 0 0 .8mm; font-size: 7.5pt; letter-spacing: .02em; }
+  ${S} h2 .hn { margin-right: 2.2mm; } ${S} .do { margin-top: 1mm; font-size: 7.8pt; }
+  ${S} .screen { margin-top: 2mm; padding: 1.8mm 2.6mm; font-size: 8.2pt; line-height: 1.4; border-radius: 2mm; } ${S} .screen .rd { font-size: 7.6pt; }
+  ${S} .screen .eq { font-size: 10pt; } ${S} .screen p + p { margin-top: 1mm; }
+  ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg { margin-top: 1.6mm; }
+  ${S} .line-say { margin-top: 1.6mm; } ${S} .line-say p:last-child { font-size: 10pt; line-height: 1.36; }
+  ${S} .slide .say { margin-top: 2mm; font-size: 8.3pt; line-height: 1.42; color: var(--ink-2); }
+  /* (the type tells the line to say from the background, so neither carries a label on paper; "Ask the room" keeps its own, on two or three slides a talk) */
+  ${S} .line-say .lbl, ${S} .say .lbl { display: none; }
+  ${S} .ask { margin-top: 2mm; } ${S} .ask .lbl { margin-bottom: .4mm; } ${S} .src { margin-top: 1.6mm; font-size: 7pt; }
+  ${S} .lbl { font-size: 6.8pt; } ${S} .later .from { font-size: 6.8pt; }
+  ${S} .check { padding-top: 4mm; } ${S} .check ol { margin-top: 1.5mm; } ${S} .check li { margin-top: 2mm; } ${S} .check h2 { font-size: 12pt; }
+  ${S} .foot { margin-top: 4mm; font-size: 7pt; }`;
+
+/** A sheet of the full notes (notes-pages.ts SHEET): two columns of fixed height; a block cut between columns drops its top space where it goes on and its rule where it stops. */
+const SHEETS = `
+.full.paged .sheet { display: flex; flex-direction: column; width: ${SHEET.w}mm; height: ${SHEET.h}mm; }
+.full.paged .band { flex: none; }
+.full.paged .cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); column-gap: ${SHEET.gap}mm; }
+.full.paged .col { min-width: 0; min-height: 0; overflow: hidden; }
+.full.paged .slide.cont, .full.paged .check.cont { padding-top: 0; } .full.paged .slide.open { padding-bottom: 0; border-bottom: 0; }
+.full.paged .pic + .pic { margin-top: 1.6mm; } .full.paged .check ol + ol { margin-top: 0; } .full.paged .say.cont { margin-top: 0; }
+${paper('.full.paged')}
+@media screen {
+  body.sheets[data-show="full"] main { max-width: none; }
+  .sheets { zoom: var(--sheet-fit, 1); }
+  .full.paged .sheet { padding: 13mm 13mm 14mm; margin: 0 auto 24px; border: 1px solid var(--rule); }
+}`;
 
 export const CSS = `
 :root { color-scheme: light; --ink: #1b1a18; --ink-2: #45423d; --ink-3: #75716a; --rule: #d8d3c9; --panel: #f6f3ed; --paper: #fff; }
@@ -180,35 +218,20 @@ body[data-show="run"] #full, body[data-show="full"] #run { display: none; }
   main { max-width: none; }
   button { display: none; }
   h1 { font-size: 24pt; } .num { font-size: 17pt; } .num.two { font-size: 12pt; } .when { font-size: 7.5pt; }
-  /* the full notes: a journal page of two columns; a chart fills its column at the width it always printed (82 mm is a column), the words run about 60 characters a line */
-  .full { font-size: 8.8pt; line-height: 1.42; columns: 2; column-gap: 7mm; column-fill: auto; }
-  .full .cover { column-span: all; padding-bottom: 4mm; margin-bottom: 1mm; }
-  .full .cover h1 { font-size: 20pt; } .full .sum { margin-top: 2mm; font-size: 9pt; max-width: none; } .full .plan { margin-top: 3mm; gap: 2mm 10mm; font-size: 8.5pt; }
-  .full .plan li { margin-top: .6mm; }
-  .slide { padding: 3.2mm 0 3mm; border-bottom-width: .5pt; }
-  .full h2 { font-size: 11.5pt; line-height: 1.22; } .kick { margin: 0 0 .8mm; font-size: 7.5pt; letter-spacing: .02em; }
-  h2 .hn { margin-right: 2.2mm; }
-  .screen { margin-top: 2mm; padding: 1.8mm 2.6mm; font-size: 8.2pt; line-height: 1.4; border-radius: 2mm; } .screen .rd { font-size: 7.6pt; } .screen .eq { font-size: 10pt; }
-  .screen p + p { margin-top: 1mm; }
-  .pic { width: 100%; max-width: none; margin-top: 2.2mm; } .pic svg + svg { margin-top: 1.6mm; }
-  .line-say { margin-top: 1.6mm; } .line-say p:last-child { font-size: 10pt; line-height: 1.36; }
-  .full .slide .say { margin-top: 2mm; font-size: 8.3pt; line-height: 1.42; color: var(--ink-2); }
-  /* (the type tells the line to say from the background, so neither carries a label on paper; "Ask the room" keeps its own, on two or three slides a talk) */
-  .line-say .lbl, .say .lbl { display: none; }
-  .ask { margin-top: 2mm; } .ask .lbl { margin-bottom: .4mm; } .src { margin-top: 1.6mm; font-size: 7pt; }
-  .full .lbl { font-size: 6.8pt; } .later .from { font-size: 6.8pt; }
-  .check { padding-top: 4mm; } .check ol { margin-top: 1.5mm; } .check li { margin-top: 2mm; } .full .check h2 { font-size: 12pt; }
-  .foot { column-span: all; margin-top: 4mm; font-size: 7pt; }
+  /* the full notes on paper (paper('.full')); a saved file, which lays out no sheets, asks the browser for the columns (Chrome keeps them; Safari prints one column) */
+  ${paper('.full')}
+  .full:not(.paged) { columns: 2; column-gap: 7mm; column-fill: auto; } .full:not(.paged) .cover, .full:not(.paged) .foot { column-span: all; }
+  .full.paged .sheet { break-after: page; page-break-after: always; } .full.paged .sheet:last-child { break-after: auto; page-break-after: auto; }
   .run { page: run; } @page run { margin: 15mm 16mm 14mm; @bottom-right { content: counter(page); font: 7.5pt Inter, sans-serif; color: #75716a; } }
   .bar { display: none; } body:not([data-show]) .full { break-before: page; margin-top: 0; } body[data-show] .layout { animation: none; }
-  .do { margin-top: 1mm; font-size: 7.8pt; }
   .r-head { padding-bottom: 2.5mm; } .run h1 { font-size: 19pt; } .run .meta { font-size: 8.5pt; margin-top: 1.4mm; }
   .r-sec { margin: 4mm 0 1.6mm; font-size: 7.5pt; }
   .r-row { padding: 2.3mm 0 2.2mm; border-bottom-width: .5pt; } .r-grid { grid-template-columns: 13mm 1fr; column-gap: 4mm; }
   .run .num { font-size: 14pt; } .run .num.two { font-size: 10.5pt; } .run .when { margin-top: 1mm; font-size: 7pt; }
   .r-t { font-size: 10.5pt; } .r-say { margin-top: .9mm; font-size: 10pt; line-height: 1.42; } .r-do { margin-top: 1mm; font-size: 8.5pt; }
   .r-ask { margin-top: 1.4mm; font-size: 9pt; } .r-close { margin-top: 4mm; font-size: 9pt; }
-}`;
+}
+${SHEETS}`;
 
 type At = (id: string) => Fp | null;
 
@@ -351,6 +374,25 @@ function wirePage(w: Window): void {
   show('run');
   print.removeAttribute('hidden');
   bar.removeAttribute('hidden');
+  layOutSheets(w);
+}
+
+/** The full notes as sheets of two columns (notes-pages.ts: Safari prints CSS columns as one column), laid out once the page's own fonts are in, so they are measured in the
+ *  type they print in. A narrow screen shows the sheets scaled to its width; paper prints them at their size. */
+function layOutSheets(w: Window): void {
+  const doc = w.document, full = doc.getElementById('full');
+  if (!full) return;
+  const faces = ['400 10pt Inter', '600 10pt Inter', '600 12pt "Source Serif 4"'];
+  const loaded = doc.fonts ? Promise.all(faces.map((f) => doc.fonts.load(f).catch(() => []))).then(() => doc.fonts.ready) : Promise.resolve();
+  void loaded.catch(() => undefined).then(() => {
+    if (full.classList.contains('paged')) return;
+    paginate(doc, full);
+    doc.body.classList.add('sheets');
+    // (a sheet with its screen margins, 26 mm, at 96 px an inch; a phone shows it scaled down to fit, never wider than its screen)
+    const px = ((SHEET.w + 26) * 96) / 25.4, fit = () => full.style.setProperty('--sheet-fit', String(Math.min(1, (w.innerWidth - 24) / px)));
+    fit();
+    w.addEventListener('resize', fit);
+  });
 }
 
 /** Writes the notes into `w`, the tab opened inside the tap (library.ts notes: it is opened there, before this module is loaded, so it is not blocked), when the talk and its numbers
