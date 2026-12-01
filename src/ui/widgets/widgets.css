@@ -130,5 +130,34 @@
   .wg-card.leaving, .wg-gallery.leaving, .wg-foot.leaving, .wg-stage .wg-card.leaving { animation-direction: reverse; }
 }
 @keyframes wg-fade { from { opacity: 0; } to { opacity: 1; } }
-/* a card with nothing near the patient (Closest trial on a healthy liver) says so in one quiet line, never stands empty (owner, 1 Dec 3:21 PM) */
-.wg-none { margin: 4px 0 0; font: 500 var(--t-body)/1.45 var(--ui); color: var(--text-2); }
+
+/* ── Readings (owner's pick, 1 Dec 3:14 PM; ReadingsUi.tsx): every reading as the slide's own tile, three to one card's width on a Mac and two on a phone, the gap between them the gap
+   between cards (12 px), so a row of tiles lines up with the cards. The gallery head's two words: the chosen one darker, never a fifth tab, never underlined. ── */
+.wg-sw { flex: 1; display: flex; align-items: baseline; gap: 18px; }
+.wg-sw > button { min-height: var(--hit, 36px); padding: 0; border: 0; background: none; font: 500 var(--t-val) var(--display); letter-spacing: var(--ls-tight); color: var(--text-3); cursor: pointer; transition: color var(--d-flip) var(--ease-move); }
+.wg-sw > button[aria-pressed="true"] { font-weight: 600; color: var(--text); cursor: default; }
+.wg-fh { padding: 2px 16px 4px; }
+/* the tiles' boxes are a slide data card's (as the card picture's, above), their own frame taken away */
+.wg-tiles.pz { position: relative; inset: auto; z-index: auto; pointer-events: auto; width: 100%; }
+.wg-tiles.pz > .pz-data {
+  position: relative; inset: auto; max-height: none; margin: 0 !important; padding: 0 !important; border: 0; border-radius: 0; box-shadow: none; transition: none;
+  width: 100% !important; min-width: 0 !important; max-width: none !important;
+  background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.wg-tiles .pz-tiles { gap: 12px; }
+.wg-rt { position: relative; display: flex; min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; border-radius: var(--r-sheet); }
+.wg-rt > .pz-tile { flex: 1; border-radius: var(--r-sheet); transition: opacity var(--d-flip) var(--ease-move); }
+button.wg-rt { cursor: pointer; }
+button.wg-rt:disabled { cursor: default; }
+/* a pinned reading (the column's): the tile on the menus' glass (glass.css), as a pinned card is */
+.wg-rt.pinned > .pz-tile { box-shadow: var(--glass-shadow); }
+/* in the gallery: a faint tile of the gallery's glass (glass is never nested); a pinned one is dimmed and says Pinned */
+.wg-readings .wg-rt > .pz-tile { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.wg-rt.is-pinned > .pz-tile { opacity: .45; }
+.wg-rt-word, .wg-rt-act { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 600 var(--t-cap) var(--ui); color: var(--text); }
+.wg-rt-act { bottom: 2px; min-height: var(--hit, 36px); border: 0; background: none; color: var(--accent); cursor: pointer; }
+.wg-readings { width: 100%; }
+.wg-rlist { align-items: stretch; }
+.wg-rg + .wg-rg { margin-top: 14px; }
+.wg-rgh { margin: 6px 0 8px; font: var(--caps-w, 600) var(--t-cap)/1.2 var(--ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
+.wg-stage > .wg-readings { padding: 0 16px 16px; box-sizing: border-box; }

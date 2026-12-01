@@ -58,7 +58,8 @@ test('no card is shorter than a reading tile, on every host; Closest trial is ne
   const ui = readFileSync(new URL('../src/ui/widgets/WidgetsUi.tsx', import.meta.url), 'utf8');
   assert.match(ui, /minHeight: CARD_MIN_H, height: lockH/, 'the one widget card frame (pinned, gallery and phone sheet) stands at least a tile tall');
   const trial = readFileSync(new URL('../src/ui/widgets/ClosestTrial.tsx', import.meta.url), 'utf8');
-  assert.match(trial, /: <p className="wg-none">\{NO_TRIAL\}<\/p>;/);
+  // (no trial near: the card says so at the height a trial's card takes, widget-swaps.test.ts)
+  assert.match(trial, /: <NoTrialCard ids=\{TRIAL_IDS\} \/>;/);
   assert.doesNotMatch(trial, /: null;/);
 });
 
@@ -145,7 +146,8 @@ test('nothing on the phone\'s card is clipped: a card taller than the room over 
   }
   const ui = readFileSync(`${ROOT}src/ui/widgets/WidgetsUi.tsx`, 'utf8');
   const foot = ui.slice(ui.indexOf('function FootWidgets'));
-  assert.match(foot, /const scrolls = fit\.h > p\.maxH;/, 'the measured card against the room');
+  // (or the readings, which are always taller than the room: widget-readings.test.ts)
+  assert.match(foot, /const scrolls = fit\.h > p\.maxH( \|\| readings)?;/, 'the measured card against the room');
   assert.match(foot, /wg-stage\$\{scrolls \? ' scrolls' : ''\}/);
   assert.match(foot, /boxRef: fit\.ref/, 'the card on screen is the one measured');
   assert.match(foot, /!scrolls && dy > 60/, 'a scrolling card\'s vertical swipe is its scroll, not a close');

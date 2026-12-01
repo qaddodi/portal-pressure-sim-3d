@@ -26,7 +26,7 @@
     /* the wait cue ("Preparing the lobule...") and the presenter's jump list */
     .sh-waitcue, .pz-jump,
     /* the widget cards (widgets.css): a pinned card, the gallery, the phone's card (the card is the sheet, Q2), a card being dragged */
-    .wg-col > .wg-card, .wg-gallery, .wg-foot, .wg-card.dragging
+    .wg-col > .wg-card, .wg-gallery, .wg-foot, .wg-card.dragging, .wg-col .wg-rt.pinned > .pz-tile
   ) {
     background: var(--glass-tint) !important;
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) !important;
@@ -79,7 +79,7 @@ html[data-noglass] :where(
     .lb-key,
     .case-bar, .cs-card, .cs-pass, .cs-own, .app.thumb.case-on .vdock:not(.mini) > .thumb-bar,
     .sh-waitcue, .pz-jump,
-    .wg-col > .wg-card, .wg-gallery, .wg-foot, .wg-card.dragging
+    .wg-col > .wg-card, .wg-gallery, .wg-foot, .wg-card.dragging, .wg-col .wg-rt.pinned > .pz-tile
 ) { background: var(--glass-tint) !important; }
 @media (prefers-reduced-transparency: reduce) {
   html[data-noglass] :where(
@@ -90,7 +90,7 @@ html[data-noglass] :where(
     .case-bar, .cs-card, .cs-pass, .cs-own, .app.thumb.case-on .vdock:not(.mini) > .thumb-bar,
     .sh-waitcue, .pz-jump,
     /* the widget cards (widgets.css): a pinned card, the gallery, the phone's card (the card is the sheet, Q2), a card being dragged */
-    .wg-col > .wg-card, .wg-gallery, .wg-foot, .wg-card.dragging
+    .wg-col > .wg-card, .wg-gallery, .wg-foot, .wg-card.dragging, .wg-col .wg-rt.pinned > .pz-tile
   ) { background: var(--surface) !important; }
 }
 /* where there is no backdrop blur the vdock keeps the lifted sheet's own fill, and its face is empty */

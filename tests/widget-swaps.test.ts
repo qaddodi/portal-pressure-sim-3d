@@ -13,7 +13,10 @@ import { PRESETS } from '../src/engine/hales/portal/scenario.js';
 import { profileFrameAtRest } from '../src/ui/charts/profile/frame.ts';
 import { planProfile, SPANS } from '../src/ui/charts/profile/model.ts';
 import { profileInputs } from '../src/ui/charts/profile/data.ts';
-import { LEGEND } from '../src/ui/tests/profile/copied/consts.copied.js';
+import { CMP } from '../src/ui/compare/words.ts';
+import { tallestTrialH, fitsOf } from '../src/ui/charts/trial/model.ts';
+import { trialFrameAtTallest } from '../src/ui/charts/trial/frame.ts';
+import { measure } from '../src/ui/charts/measure.ts';
 import { ctxOf } from './charts-helpers.ts';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -28,19 +31,21 @@ async function states(): Promise<{ fp: Fp; params: unknown }[]> {
   return out;
 }
 
-test('P1: the gallery\'s Pressure chart takes the pinned moment as its earlier line, named "Snapshot A" on the chart; with none pinned it is the chart it was', async () => {
+test('P1: the gallery\'s Pressure chart takes the pinned moment as its earlier line, named as Compare names it; with none pinned it is the chart it was', async () => {
   const src = read('src/ui/widgets/catalogue.tsx');
-  assert.match(src, /case 'profile': return <ProfileCard fp=\{chart\} healthy=\{healthy\} before=\{pinned\} fromLabel=\{PINNED_NAME\} height=\{0\} \/>/);
-  assert.match(src, /PINNED_NAME = LEGEND\[2\]/, 'the name is the Tests legend\'s own word');
-  assert.equal(LEGEND[2], 'Snapshot A');
+  assert.match(src, /case 'profile': return <ProfileCard fp=\{chart\} healthy=\{healthy\} before=\{pinned\} fromLabel=\{pinnedName\} height=\{0\} \/>/);
+  // (one name per thing: the chart's line carries Compare's own name for the moment, as its banner and first card do)
+  assert.match(read('src/ui/widgets/live.ts'), /s\.snap\?\.names\?\.\[0\] \?\? CMP\.then/);
+  assert.match(read('src/ui/compare/CompareUi.tsx'), /snap\?\.names \?\? \[CMP\.then, CMP\.now\]/);
+  const NAME = CMP.then;
   assert.match(read('src/ui/widgets/live.ts'), /frameFp\(snap\.frame, snap\.params\)/, 'the pinned moment is read through the live fingerprint\'s own function');
   const [A, now, healthy] = await states();
   for (const look of ['light', 'dark'] as const) for (const [w, dev] of [[457, 'desktop'], [346, 'phone-portrait']] as const) {
     const c = ctxOf(look, w, dev), f = Math.max(12, c.type.sm);
-    const draw = (before: Fp | null) => { const inp = profileInputs(now!.fp as never, healthy!.fp as never, before as never)!; return profileFrameAtRest(planProfile(w, 0, f, inp.goal, inp.hl, inp.bf, SPANS, LEGEND[2]), c, {}); };
+    const draw = (before: Fp | null) => { const inp = profileInputs(now!.fp as never, healthy!.fp as never, before as never)!; return profileFrameAtRest(planProfile(w, 0, f, inp.goal, inp.hl, inp.bf, SPANS, NAME), c, {}); };
     const plain = draw(null), pinned = draw(A!.fp);
     const words = (fr: typeof plain) => fr.shapes.filter((s) => s.k === 'text').map((s) => (s as { s: string }).s);
-    assert.ok(words(pinned).includes('Snapshot A') && !words(plain).includes('Snapshot A'), `${look} ${w}: the pinned line is named, and only while pinned`);
+    assert.ok(words(pinned).includes(NAME) && !words(plain).includes(NAME), `${look} ${w}: the pinned line is named, and only while pinned`);
     // (the card lands at its height and never changes it: a pinned moment adds a line, never height)
     assert.equal(pinned.h, plain.h, `${look} ${w}: the same height pinned or not`);
   }
@@ -57,7 +62,7 @@ test('B2: Pressures over time is the slide\'s beat card, live, with no pinned mo
 
 test('T1: the Closest trial card is the trial the Trials list puts closest, its name drawn on a phone too', async () => {
   const src = read('src/ui/widgets/ClosestTrial.tsx');
-  assert.match(src, /<TrialCard id=\{near\.t\.id\} fit=\{near\.fit\} head compact=\{false\} \/>/);
+  assert.match(src, /<TrialCard id=\{near\.t\.id\} fit=\{near\.fit\} head compact=\{false\} tallestOf=\{TRIAL_IDS\} \/>/);
   assert.match(read('src/ui/widgets/catalogue-list.ts'), /\{ id: 'trials', group: 'Decide', name: 'Closest trial',/);
   const [, now] = await states();
   const m = metricsOfFp(now!.fp as never) as Record<string, unknown>;
@@ -72,5 +77,35 @@ test('T1: the Closest trial card is the trial the Trials list puts closest, its 
     // (a long name wraps: its lines, read in order, give the name)
     const said = trialFrame(t, null, c, { head: true, compact: false }).shapes.filter((s) => s.k === 'text').map((s) => (s as { s: string }).s).join(' ');
     assert.ok(said.replace(/\s+/g, ' ').includes(t.name.replace(/\s+/g, ' ')), `${id}: its name on the card (${said.slice(0, 80)})`);
+  }
+});
+
+test('T1: the Closest trial card stands at one height on a screen, the tallest any trial and any fit line can need, so it never grows when another trial is closest', () => {
+  for (const look of ['light', 'dark'] as const) for (const [w, dev] of [[457, 'desktop'], [346, 'phone-portrait'], [300, 'phone-portrait']] as const) {
+    const c = ctxOf(look, w, dev), H = tallestTrialH(TRIAL_IDS, Math.max(160, c.w), c.type.sm, measure, { head: true, compact: false });
+    const hs = new Set<number>();
+    for (const id of TRIAL_IDS) for (const fit of fitsOf(trialOf(id)!)) {
+      const fr = trialFrameAtTallest(trialOf(id)!, fit, c, TRIAL_IDS, { head: true, compact: false });
+      hs.add(fr.h);
+      assert.ok(Math.max(...fr.shapes.map((s) => ('y' in s ? (s as { y: number }).y : 0))) <= fr.h, `${id} ${w}: nothing below the card`);
+    }
+    assert.deepEqual([...hs], [H], `${look} ${w}: one height for every trial and fit`);
+  }
+});
+
+test('T1: with no trial near (a healthy patient) the Closest trial card says so and what would bring one near, at the same height a trial takes', async () => {
+  const { noTrialFrame } = await import('../src/ui/charts/trial/frame.ts');
+  const { NO_TRIAL } = await import('../src/ui/charts/trial/model.ts');
+  assert.match(read('src/ui/widgets/ClosestTrial.tsx'), /: <NoTrialCard ids=\{TRIAL_IDS\} \/>;/, 'never an empty card');
+  const [, , healthy] = await states();
+  const m = metricsOfFp(healthy!.fp as never) as Record<string, unknown>;
+  const { closestTrial } = await import('../src/ui/widgets/ClosestTrial.tsx').catch(() => ({ closestTrial: null }));
+  if (closestTrial) assert.equal(closestTrial(m, healthy!.params, 'healthy'), null, 'no trial near a healthy patient');
+  for (const [w, dev] of [[457, 'desktop'], [346, 'phone-portrait']] as const) {
+    const c = ctxOf('light', w, dev), o = { head: true, compact: false };
+    const fr = noTrialFrame(c, TRIAL_IDS, o), said = fr.shapes.filter((s) => s.k === 'text').map((s) => (s as { s: string }).s).join(' ');
+    assert.equal(fr.h, tallestTrialH(TRIAL_IDS, Math.max(160, c.w), c.type.sm, measure, o), `${w}: the height a trial's card takes`);
+    assert.ok(said.includes(NO_TRIAL.head) && said.replace(/\s+/g, ' ').includes('Choose a patient with cirrhosis'), said);
+    assert.ok(Math.max(...fr.shapes.map((s) => (s as { y: number }).y)) < fr.h, `${w}: the words inside the card`);
   }
 });
