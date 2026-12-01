@@ -17,6 +17,13 @@ Traits, iPhone and upright iPad (P1): browse only, no pinning.
 - The Cards tab opens one card at the foot, over the dock, not a full-screen sheet. Under it the four groups in the raised control and "3 of 9" with arrows; the tabs and count stay put, each card stands on them at its own size; the figure above does not move.
 - Swipe sideways (or the arrows) to go card to card; it carries on into the next group and the tab follows. Tap a group to jump. A second tap on Cards, Esc or Done closes it.
 
+The cards (1 Dec 1:51 PM, "more cards to work in?": every card that reads the patient on screen is in, 19):
+- Pressure: Pressure along the circuit, HVPG and PPG ladder, Where the blood goes, Across the lobule, Pressures over time, HVPG tracing (finished, at the patient's free and wedged pressures), Readouts.
+- Look inside: Stiffness bar, Abdomen and ascites, Portal vein cross-section, The two walls, Doppler ultrasound, FibroScan, Endoscopy (the Tests card's own panes).
+- Decide: Algorithm path, Baveno VIII at a first visit (the Stiffness talk's zones slide with the patient's point), Trials.
+- Course: Bedside monitor, Starling forces.
+Left on their slides: cards that compare several patients or play a slide's own course (the all-patients table, the plane of a talk's patients, curves, forests, the event graphs). An instrument card puts no device on the figure.
+
 Built-in choices (small, told in the push report): the pinned set is kept on this device and is one set for every patient (each card reads the patient on screen); the pinned cards ease out during a talk and while a left-column card (the liver or vessel card, a case's stop card) is up, and come back after.
 
 Rejected: W1 gallery drawer, W3 names list (round 1); M1 one-card-at-a-time gallery, M2 two cards tabbed in one place, P2 strip with the next card in view, P3 stack (round 2). Dropped before he saw them: tile grids, dashed drop slots, a + badge.

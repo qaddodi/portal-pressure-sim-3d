@@ -118,7 +118,11 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
   const cards = usePresentList([card], D_SURFACE + LEAVE_SLACK_MS);
   const at = placeInGroup(card);
   const swipe = useRef<{ x: number; y: number } | null>(null);
-  const onDown = (e: RPointerEvent<HTMLElement>) => { swipe.current = { x: e.clientX, y: e.clientY }; };
+  // (a press on an instrument's own control, a slider, a switch or its plot, is the instrument's: it never turns the card)
+  const onDown = (e: RPointerEvent<HTMLElement>) => {
+    const t = e.target instanceof Element ? e.target : null;
+    swipe.current = t?.closest('button, input, select, [role="slider"], canvas, .cv') ? null : { x: e.clientX, y: e.clientY };
+  };
   const onUp = (e: RPointerEvent<HTMLElement>) => {
     const s = swipe.current; swipe.current = null;
     if (!s) return;
