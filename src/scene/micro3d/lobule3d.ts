@@ -40,6 +40,7 @@ import { easeGrow, growGoal } from '../lobule/growth.ts';
 import { CV_FILL, CV_MESH_IN, CV_WALL, cvScarGrowth } from '../lobule/cv-intima.ts';
 import { cvGeom } from '../lobule/cv-band.ts';
 import { CellPlate, HEPATOCYTE_LOOK, deadAmount } from '../lobule/hepatocytes.ts';
+import { bakedTauUrl } from '../lobule/tau-baked.ts';
 import { paintStrands, paintStrandTimes, septaG, tractRingG, veinRingG } from '../lobule/strands.ts';
 import { LOBULE_PLATE_FS, LOBULE_PLATE_VS, LOBULE_SCAR_VS, PLATE_BOX, paintPlateWorld, defaultCanvas, PLATE_PX, PLATE_S, type PlateState, plateInput, plateKey, plateQuantizer, plateShape } from '../lobule/plate.ts';
 import { tissueInk } from '../lobule/cel.ts';
@@ -853,7 +854,8 @@ export class Lobule3D {
       if (key !== this.askedKey && !this.plateReady) {
         this.askedKey = key;
         const look = f.look;
-        this.plates.ask({ look, s: quant(s), zones, tri, skip: 2, cvR: DISC_R.cv, collagen: this.collLook !== look, tau: !this.tauTex }, (bmp, extra?: PlateExtra) => {
+        const tau = !this.tauTex, tauUrl = tau ? bakedTauUrl() : undefined;
+        this.plates.ask({ look, s: quant(s), zones, tri, skip: 2, cvR: DISC_R.cv, collagen: this.collLook !== look, tau, ...(tauUrl ? { tauUrl } : {}) }, (bmp, extra?: PlateExtra) => {
           if (extra?.tau && !this.tauTex) this.installTau(extra.tau);
           if (extra?.strandTimes) this.installStrandTimes(extra.strandTimes);
           const first = this.marksKey === '';

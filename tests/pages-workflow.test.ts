@@ -63,9 +63,9 @@ test('the deploy caches node_modules and the baked files, never waits on a fixed
   assert.equal(runs('deploy').filter((r) => r.includes('npm ci')).length, 2, 'one install for the preview and one for main');
 });
 
-test('the build runs the four bakes at once and each bake skips itself on an unchanged signature', () => {
+test('the build runs the five bakes at once and each bake skips itself on an unchanged signature', () => {
   const b = readFileSync('scripts/build.mjs', 'utf8');
-  assert.match(b, /Promise\.all\(\[\.\.\.\['bake-welds\.mjs', 'bake-skins\.mjs', 'bake-organs\.mjs', 'bake-charts\.mjs'\]\.map\(bakeNow\)/);
+  assert.match(b, /Promise\.all\(\[\.\.\.\['bake-welds\.mjs', 'bake-skins\.mjs', 'bake-organs\.mjs', 'bake-charts\.mjs', 'bake-lobule-tau\.mjs'\]\.map\(bakeNow\)/);
   assert.doesNotMatch(b, /spawnSync\(process\.execPath, \[fileURLToPath\(new URL\('\.\/bake-/, 'no bake is run one after another');
 });
 

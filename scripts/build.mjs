@@ -2,7 +2,7 @@
 // Production build to dist/ (bundled, minified, hashed file names). The build id (short commit) is stamped into the bundle for ?perf
 // and written to dist/build-info.txt so "which build am I looking at" has one answer.
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkRoot } from './release-gate.mjs';
 import { bakedOrgansCurrent, organsDigest } from './organs-digest.mjs';
@@ -17,7 +17,7 @@ const branch = preset?.[0] || sh('rev-parse', '--abbrev-ref', 'HEAD') || process
 // The release: package.json's version, stamped into the bundle as VITE_RELEASE (About and the feedback draft show it; docs/release.md says how it is bumped).
 const release = JSON.parse(readFileSync(`${root}package.json`, 'utf8')).version;
 
-// The four bakes (the weld plan, the Anatomy's junction skins, the finished organs, every deck's chart data) run AT ONCE, and each one skips itself when what it is made from is unchanged (Plan 50: a signature of its
+// The five bakes (the weld plan, the Anatomy's junction skins, the finished organs, every deck's chart data, the Lobule's collagen times) run AT ONCE, and each one skips itself when what it is made from is unchanged (Plan 50: a signature of its
 // import graph beside its file, scripts/bake-sig.mjs; the charts' own key): the deploy restores last run's files from the Actions cache, so a typical push bakes nothing. A failure only warns on a branch preview,
 // and the page then does that work live as before; on main (the shipped site) nothing is allowed to fail quietly.
 const onMain = branch === 'main';
@@ -25,7 +25,7 @@ const failed = [];
 const bakeNow = (script) => new Promise((done) => { const c = spawn(process.execPath, [fileURLToPath(new URL(`./${script}`, import.meta.url))], { cwd: root, stdio: 'inherit' }); c.once('error', () => done(1)); c.once('close', (code) => done(code ?? 1)); });
 // (the typecheck and the lint, about 8 s together, run beside the bakes: they read the source, the bakes write files)
 const capture = (args) => new Promise((done) => { let out = '', err = ''; const c = spawn(process.execPath, args, { cwd: root }); c.stdout.on('data', (d) => { out += d; }); c.stderr.on('data', (d) => { err += d; }); c.once('error', () => done({ status: 1, stdout: out, stderr: err })); c.once('close', (code) => done({ status: code ?? 1, stdout: out, stderr: err })); });
-const [weldCode, skinCode, organCode, chartCode, tsc, lint] = await Promise.all([...['bake-welds.mjs', 'bake-skins.mjs', 'bake-organs.mjs', 'bake-charts.mjs'].map(bakeNow),
+const [weldCode, skinCode, organCode, chartCode, tauCode, tsc, lint] = await Promise.all([...['bake-welds.mjs', 'bake-skins.mjs', 'bake-organs.mjs', 'bake-charts.mjs', 'bake-lobule-tau.mjs'].map(bakeNow),
   capture([fileURLToPath(new URL('../node_modules/typescript/lib/tsc.js', import.meta.url)), '--noEmit']), capture([fileURLToPath(new URL('./lint.mjs', import.meta.url))])]);
 // (the Lobule's weld plan: a phone plans nothing, it fetches the file)
 if (weldCode !== 0) { console.warn('warning: the Lobule weld plan was not baked; the page will plan it in a worker'); failed.push('weld bake'); }
@@ -39,6 +39,10 @@ if (chartCode !== 0) { console.warn('warning: the charts were not baked; the pag
 const organsCurrent = organCode === 0 && (await bakedOrgansCurrent());
 if (organCode === 0 && !organsCurrent) { console.warn('warning: the baked organs are not for this build; the page will make them at load'); failed.push('organ bake stale'); }
 const organsId = organsCurrent ? organsDigest() : '';
+// (the Lobule's collagen arrival times, tau-baked.ts: the bake's signature goes into the page, which reads the file by an address that carries it; no file, no signature, and the plate worker works them out)
+const tauFile = fileURLToPath(new URL('../public/lobule/collagen-tau.bin', import.meta.url));
+const tauSig = tauCode === 0 && existsSync(tauFile) && existsSync(`${tauFile}.sig`) ? readFileSync(`${tauFile}.sig`, 'utf8').trim() : '';
+if (!tauSig) { console.warn('warning: the Lobule collagen times were not baked; the plate worker will work them out'); failed.push('collagen times bake'); }
 
 // The two fast checks (about 5 s, in this one deploy job: no new workflow): the typecheck and the project's lint. A preview still ships (fast previews), but the result is stamped on the
 // build log and in build-info.txt (scripts/preview-live.mjs reads it); never on the pill, which beta testers see. On main any failure fails the build.
@@ -51,7 +55,7 @@ if (onMain && checks) { console.error(`main does not ship with a failed check: $
 // The release gate (P-01): main ships only a commit whose full-suite result is on record and green (scripts/release-gate.mjs; `npm run release:check` writes it).
 if (onMain) { const why = checkRoot(root); if (why) { console.error(`main does not ship without a green full-suite record: ${why}`); process.exit(1); } }
 
-const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...process.env, VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_ORGANS_DIGEST: organsId } });
+const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...process.env, VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_ORGANS_DIGEST: organsId, VITE_LOBULE_TAU: tauSig } });
 if (r.status !== 0) process.exit(r.status ?? 1);
 // The rules that style something this app never makes are taken out of the BUILT file (scripts/css-unused.mjs; src/ui/styles was pruned the same way when it was retired from the 2D copy, so this finds only what has gone dead since). PPS_NO_CSS_PRUNE=1 skips it.
 if (!process.env.PPS_NO_CSS_PRUNE) { const cp = spawnSync(process.execPath, [fileURLToPath(new URL('./css-unused.mjs', import.meta.url)), '--write'], { cwd: root, stdio: 'inherit' }); if (cp.status !== 0) { console.warn('warning: the stylesheet was not pruned; it ships whole'); failed.push('css prune'); if (onMain) { console.error('main does not ship with an unpruned stylesheet'); process.exit(1); } } }
