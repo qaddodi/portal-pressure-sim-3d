@@ -147,3 +147,24 @@ test('the specimens are in the registry and the lymph day rounding is the 2D one
   assert.equal(fluidEntry.status, 'done');
   assert.ok(fluidEntry.specimens.length >= 4);
 });
+
+test('the card never changes size as the patient moves: one height per width for every option set, from a healthy liver to ascites building and falling (1 Dec: the lymph card was 18 px shorter on an iPhone once ascites built)', async () => {
+  const { createCore } = await import('../src/engine/hales/host/worker-core.js');
+  const { flagStep } = await import('../src/engine/hv-flag.ts');
+  const out: { fp: Record<string, unknown>; params: unknown }[] = [];
+  const core = createCore((m: { type: string; i?: number; fp?: never; params?: unknown }) => { if (m.type === 'seqStep') out[m.i!] = { fp: flagStep({ fp: m.fp!, params: m.params }).fp as never, params: m.params }; });
+  core.handle({ type: 'run', running: false });
+  const presets = ['healthy', 'csph', 'cirr-comp', 'cirr-decomp'];
+  await core.handle({ type: 'sequence', steps: presets.map((preset) => ({ preset })), reqId: 1 });
+  core.dispose();
+  const states = out.map((s) => fluidInputs(s.fp, null, s.params as never));
+  // (and the day card's wordings at their extremes: draining, stable, falling)
+  const f0 = states[3]!.f!;
+  const extra = [{ ...f0, net: 0, perDay: 0 }, { ...f0, net: -1, perDay: -2500 }, { ...f0, back: 0 }];
+  for (const o of [{}, { forces: true }, { window: true }, { window: true, forces: true }]) for (const [w, d] of [[300, 'phone-portrait'], [346, 'phone-portrait'], [430, 'tablet-portrait'], [457, 'desktop']] as const) {
+    const hs = new Set<number>();
+    for (const s of states) hs.add(fluidFrame(s.f, s.forces, ctxOf('light', w, d), o).h);
+    for (const f of extra) hs.add(fluidFrame(f as never, states[3]!.forces, ctxOf('light', w, d), o).h);
+    assert.equal(hs.size, 1, `${JSON.stringify(o)} at ${w}: one height, not ${[...hs].join(', ')}`);
+  }
+});
