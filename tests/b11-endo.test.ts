@@ -106,7 +106,8 @@ test('Wall mechanics is built: the stub is gone and its layout, words and rules 
   assert.deepEqual([...WALL_NAMES], ['r', 'σ', 'w', 'lumen', 'muscle']);
   // the tiles' rules are the 2D stylesheet's own, reached by 2D's own markup: no re-scoped copy, no class of ours
   assert.ok(!existsSync(new URL('../src/ui/tests/endo/wall.copied.css', import.meta.url)), 'the re-scoped copy of the tiles\' rules is gone');
-  assert.match(view, /className=\{`\$\{host\.view\} wall-view`\} data-pane="varixwall"/);
+  // the outgoing view of the Scope/Wall crossfade also wears endo-ghost (4b08ad9a)
+  assert.match(view, /className=\{`\$\{host\.view\} wall-view\$\{ghost \? ' endo-ghost' : ''\}`\} data-pane="varixwall"/);
   assert.match(view, /chart-box square wall-box/);
   assert.doesNotMatch(view, /en-wall|en-view|en-stage|en-pic|en-side/);
 });

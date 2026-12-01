@@ -1,6 +1,7 @@
 // Plan 31 (Mohammad 22 Nov: "the fibrosis in cirrhosis should not exaggerate the portal and central vein fibrosis ... the bridging fibrosis should be the dominant feature"): in cirrhosis the bridging septa lead and the portal tracts and the
 // central vein yield; with no cirrhosis (septU 0: schistosomiasis, SOS) the growth goals are today's. Gates measured in node on the collagen layer's raster twin at the eased goals (the shader's own rule: layer alpha x front x septa strength).
 import { test } from 'node:test';
+import { shaderText } from './shader-text.ts';
 import assert from 'node:assert/strict';
 import { rasterCtx } from './helpers/raster-ctx.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
@@ -83,13 +84,13 @@ test('the hex-edge septa show beside the border vessels: at least 30 % of each b
 
 test('Plan 31 C: the field gives every home corner\'s tract disc to the gap tone, and declares what it reads', async () => {
   const { LOBULE_FIELD_FS, HOME_CORNERS, HOME_TRACT_R } = await import('../src/scene/lobule/field.ts');
-  for (const u of ['uniform vec3 gapCol;', 'uniform vec2 homeC[6];', 'uniform float homeR;']) assert.ok(LOBULE_FIELD_FS.includes(u), u);
-  assert.match(LOBULE_FIELD_FS, /col = mix\(col, gapCol, home\)/);
+  for (const u of ['uniform vec3 gapCol;', 'uniform vec2 homeC[6];', 'uniform float homeR;']) assert.ok(shaderText(LOBULE_FIELD_FS).includes(u), u);
+  assert.match(shaderText(LOBULE_FIELD_FS), /col = mix\(col, gapCol, home\)/);
   assert.equal(HOME_CORNERS.length, 6);
   assert.ok(HOME_TRACT_R >= 1.84 * 1.06 * net.rt, 'the painted tract\'s whole reach (bundles and collar), at growth 1');
   for (const [i, c] of net.corners.entries()) assert.ok(Math.hypot(c[0] - HOME_CORNERS[i]![0], Math.abs(c[1]) - Math.abs(HOME_CORNERS[i]![1])) < 1e-6 || net.corners.some((q) => Math.hypot(q[0] - HOME_CORNERS[i]![0], q[1] - HOME_CORNERS[i]![1]) < 1e-6), 'the corners are the lobule\'s own');
   const name = '@shaderfrog/glsl-parser', m = await import(name);
-  m.parser.parse(LOBULE_FIELD_FS.replace(/^\n/, '').replace(/^#include.*$/gm, ''), { quiet: true });
+  m.parser.parse(shaderText(LOBULE_FIELD_FS).replace(/^\n/, '').replace(/^#include.*$/gm, ''), { quiet: true });
 });
 
 test('Plan 31 C gate: at every home corner and at tract growth 0.25, 0.5, 0.75 and 1, no pixel of the visible tract or vein takes any of a neighbour plate; Healthy changes only inside the six discs', async () => {
@@ -142,8 +143,8 @@ test('Plan 31c: the cleared home disc follows the drawn tract collagen: Healthy 
   const { homeRadius, homeK, HOME_TRACT_R, HOME_EASE, LOBULE_FIELD_FS } = await import('../src/scene/lobule/field.ts');
   const { easeGrow, GROW_H } = await import('../src/scene/lobule/growth.ts');
   assert.equal(homeK(0), 0, 'Healthy: nothing cleared, the field is untouched');
-  assert.match(LOBULE_FIELD_FS, /home \*= homeK \* tCov;/, 'the clear lies only where the tract collagen has arrived (no dark disc round a few strands, 30 Nov)');
-  assert.match(LOBULE_FIELD_FS, /smoothstep\(tT - 0\.065, tT \+ 0\.065, homeP\)/, 'the plate shader\'s own front');
+  assert.match(shaderText(LOBULE_FIELD_FS), /home \*= homeK \* tCov;/, 'the clear lies only where the tract collagen has arrived (no dark disc round a few strands, 30 Nov)');
+  assert.match(shaderText(LOBULE_FIELD_FS), /smoothstep\(tT - 0\.065, tT \+ 0\.065, homeP\)/, 'the plate shader\'s own front');
   assert.ok(Math.abs(homeRadius(1) - HOME_TRACT_R) < 1e-12, 'growth 1 is the tract\'s full reach');
   for (const p of [0.25, 0.5, 0.75, 1]) assert.ok(homeRadius(p) >= net.rt * (0.8 + 0.9 * Math.min(1, p + GROW_H)) * 1.06 - 1e-12, `p ${p}: the disc reaches the front's outer edge, cuff swell included`);
   // no pop: the clear share at a pixel just outside the disc, at every frame of an eased 0 to 1 and back

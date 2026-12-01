@@ -2,6 +2,7 @@
 // Pins what he asked of the mocks: cells never cross a vessel ("borders should end at vessels"), even when congestion widens the sinusoids; plates one to two cells thick in
 // health, smaller and more crowded cells in cirrhosis; about a fifth binucleate; and today's tiles one constant away.
 import test from 'node:test';
+import { shaderText } from './shader-text.ts';
 import assert from 'node:assert/strict';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { GAP, HEPATOCYTE_LOOK, SD_N, cellDataSteps, lobuleWalls, sdAt, seedTable, type CellData } from '../src/scene/lobule/hepatocytes.ts';
@@ -112,12 +113,12 @@ test('a change of look lands on the cells at once (the page\'s one look token cr
 // Mohammad 30 Nov: "Dark mode color pallet for hepatocytes is too light"; "yes gaps" (between the cells and the vessels).
 import { CELLS_FS } from '../src/scene/lobule/hepatocytes.ts';
 test('the plate fills the space of Disse with a deeper cell tone, declared before use', () => {
-  const m = CELLS_FS.indexOf('void main()');
-  assert.ok(CELLS_FS.indexOf('float deadAmount') < m && CELLS_FS.indexOf('vec3 liftL') < m);
-  assert.match(CELLS_FS.slice(m), /fc \* fa, fa\) \* \(1\.0 - c\.a\)/);
+  const m = shaderText(CELLS_FS).indexOf('void main()');
+  assert.ok(shaderText(CELLS_FS).indexOf('float deadAmount') < m && shaderText(CELLS_FS).indexOf('vec3 liftL') < m);
+  assert.match(shaderText(CELLS_FS).slice(m), /fc \* fa, fa\) \* \(1\.0 - c\.a\)/);
 });
 test('no outflow-block state (Budd-Chiari, SOS, congestive) shrinks a cell: its alpha never depends on the dead amount', () => {
-  const m = CELLS_FS.slice(CELLS_FS.indexOf('float a = 1.0;'), CELLS_FS.indexOf('return vec4(o * a, a);'));
+  const m = shaderText(CELLS_FS).slice(shaderText(CELLS_FS).indexOf('float a = 1.0;'), shaderText(CELLS_FS).indexOf('return vec4(o * a, a);'));
   assert.ok(!/smoothstep\(dead/.test(m), m);
 });
 import { cellColours } from '../src/scene/lobule/hepatocytes.ts';
@@ -143,7 +144,7 @@ test('every disc wall (central vein, tract mouths) is centred where the scene dr
   assert.ok(n > 10 && ws.length > n);
 });
 test('the nucleus is a calm mauve ball a hair off round (N5), with one nucleolus, no speckle and no golden flecks (Mohammad 30 Nov)', () => {
-  const body = CELLS_FS.slice(CELLS_FS.indexOf('vec4 cellAt'), CELLS_FS.indexOf('void main()'));
+  const body = shaderText(CELLS_FS).slice(shaderText(CELLS_FS).indexOf('vec4 cellAt'), shaderText(CELLS_FS).indexOf('void main()'));
   assert.ok(!/uLipo/.test(body) && !/uNucFill, [^;]*fbm/.test(body), 'no flecks or nuclear speckle');
   assert.match(body, /cos\(3\.0 \* th/); assert.match(body, /cos\(5\.0 \* th/);
   assert.equal((body.match(/liftL\(mauve, -0\.28\)/g) ?? []).length, 1, 'one nucleolus');

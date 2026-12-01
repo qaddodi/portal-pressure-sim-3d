@@ -2,6 +2,7 @@
 // line of each of the three cells at a corner moved by a different amount and left gaps (+30% separate ink pieces). The shift now fades out
 // within 8 px of a corner (CELLS_FS `jn`). This is a node twin of that border term on the real layouts: the ink pieces may not outnumber the straight ones.
 import test from 'node:test';
+import { shaderText } from './shader-text.ts';
 import assert from 'node:assert/strict';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { cellDataSteps, sdAt, GAP, CELLS_FS } from '../src/scene/lobule/hepatocytes.ts';
@@ -18,7 +19,7 @@ const vn = (x: number, y: number, k: number) => {
 const wobAt = (x: number, y: number) => 1.6 * (vn(x / 20, y / 20, 3) * 2 - 1) + 0.5 * (vn(x / 7, y / 7, 8) * 2 - 1);
 
 test('wandering borders: the shader fades the shift at corners', () => {
-  assert.match(CELLS_FS, /smoothstep\(0\.0, 8\.0, jn\)/);
+  assert.match(shaderText(CELLS_FS), /smoothstep\(0\.0, 8\.0, jn\)/);
 });
 
 test('wandering borders stay whole: no more separate ink pieces than the straight ones, both layouts, near and far', () => {
