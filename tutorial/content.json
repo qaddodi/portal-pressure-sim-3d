@@ -37,7 +37,7 @@
           "do": [
             "Open the link in Safari, Chrome, Edge or Firefox. Nothing installs. On iPhone or iPad, tap Share, then Add to Home Screen, and open the app from its icon for the full screen.",
             "Top left is the patient’s name, **Healthy** at first. It opens the menu: **Present**, **Patients** and **Histories**.",
-            "Beside it, over the figure: **Show** (the flow arrows and what the figure draws) and the lens name with its color bar, **Pressure** at first.",
+            "Beside it, over the figure: **Show** (what the figure draws) and the lens name with its color bar, **Pressure** at first.",
             "Top right: **Treat**, **Tests**, **Cards** and **History**, then the gear for **Settings** and **Search**.",
             "At the foot: the play bar on the left, and the view switch: **Circuit**, **Anatomy**, **Lobule** and **Sinusoid**."
           ],
@@ -128,7 +128,7 @@
           "table": "lenses",
           "teach": "Pressure and pressure drop answer different questions. A patient with PVT and one with cirrhosis can share a portal pressure; the drop shows the first loses it before the liver and the second across the sinusoids. That is the HVPG’s blind spot, drawn.",
           "next": "Load **Acute portal vein thrombosis**, then **Compensated cirrhosis**, on **Pressure drop**. Then load **Cirrhosis with reversed portal flow** on **Flow direction**.",
-          "extra": "The **Show** menu holds the rest: **Flow arrows** point the way blood moves (**Off**, **Main routes** or **All vessels**), orange where it is reversed; **Collateral routes** shows the dotted routes that open with pressure. **Settings** sets the **Labels**: **Key**, **All** or **None**."
+          "extra": "The **Show** menu holds **Collateral routes**, the dotted routes that open with pressure. **Settings** sets the **Flow arrows**, which point the way blood moves, orange where it is reversed: **Off**, **Main routes** (the default) or **All vessels**. It also sets the **Labels**: **Key**, **All** or **None**."
         },
         {
           "id": "lobule",

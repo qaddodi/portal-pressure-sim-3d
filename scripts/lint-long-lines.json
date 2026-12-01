@@ -659,7 +659,7 @@
  "src/ui/shell/Diagnostics.tsx": 1,
  "src/ui/shell/Dock.tsx": 1,
  "src/ui/shell/ErrorNote.tsx": 2,
- "src/ui/shell/FigureMenu.tsx": 3,
+ "src/ui/shell/FigureMenu.tsx": 2,
  "src/ui/shell/LazyBoundary.tsx": 4,
  "src/ui/shell/LensKey.tsx": 2,
  "src/ui/shell/Pages.tsx": 1,

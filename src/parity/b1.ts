@@ -59,6 +59,7 @@ claim('platform:works offline', false);
 for (const r of UI.menus.blood) claim(`menu:Show/${r.label}`, true);
 for (const r of UI.menus.lobule) claim(`menu:Show/${r.label}`, r.label !== 'Bile');
 for (const r of UI.menus.labels) claim(`settings:Labels/${r.label}`, true);
+for (const r of UI.menus.flow) claim(`settings:Flow arrows/${r.label}`, true);
 for (const r of UI.menus.layersPhone) claim(`menu:Figure (phone)/${r.label}`, r.label === 'Fit to screen' || r.label === 'Turn upright');
 for (const l of UI.lenses) claim(`menu:Lens/${l.name}`, true);
 

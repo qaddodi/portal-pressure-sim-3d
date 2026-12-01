@@ -28,7 +28,7 @@ import { feedbackEmail } from '../shell/feedback.ts';
 import { sendFeedback } from '../shell/send-feedback.ts';
 import { SECTIONS, settingsRow, type Row } from './rows.ts';
 import { Advanced } from './Advanced.tsx';
-import { LabelsGroup } from './LabelsGroup.tsx';
+import { FlowGroup, LabelsGroup } from './LabelsGroup.tsx';
 import { FromReadings, FR_WORDS, openFromReadings, warmFromReadings } from '../readings/FromReadings.tsx';
 import { useTalkOn } from '../../state/deck.ts';
 import { clock } from '../../clock/frame.ts';
@@ -244,7 +244,7 @@ export function SettingsSheet({ place = 'top' }: { place?: 'top' | 'bar' }) {
             {i === 0 ? <CaptureRow /> : null}
             {sec.title === 'Model' ? <MenuItem icon="rewind" label={FR_WORDS.title} kb={FR_WORDS.sub} title={FR_WORDS.hint} onClick={openFromReadings} /> : null}
           </MenuGroup>
-          {sec.title === 'Display' ? <LabelsGroup /> : null}
+          {sec.title === 'Display' ? <><FlowGroup /><LabelsGroup /></> : null}
         </Fragment>);
       })}
     </Menu>

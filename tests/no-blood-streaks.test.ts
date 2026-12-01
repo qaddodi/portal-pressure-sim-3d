@@ -64,7 +64,7 @@ test('an old save that holds the retired keys still loads: the other switches ar
   assert.doesNotThrow(() => parseSettings('{"particles":"yes","particlesV":"x"}'));
   assert.doesNotThrow(() => parseSettings('{"particles":'));
   // the Blood menu's own blob, with the retired key in it: the menu loads, keeps the keys it has and drops the one it no longer has
-  const store: Record<string, string> = { 'pps3d.blood': JSON.stringify({ chevrons: false, keyStreaks: true }) };
+  const store: Record<string, string> = { 'pps3d.blood': JSON.stringify({ chevrons: false, keyStreaks: true, flowMain: true }) };
   Object.assign(globalThis, { localStorage: { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } } });
   const fresh = '../src/scene/blood/options.ts?old-save';   // (a query makes node evaluate the module again, so it reads the stub store)
   const { useBlood } = (await import(fresh)) as typeof import('../src/scene/blood/options.ts');

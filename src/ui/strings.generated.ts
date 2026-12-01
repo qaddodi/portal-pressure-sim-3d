@@ -12,7 +12,7 @@ export const UI = {
   {
    "id": "btnBlood",
    "label": "Show",
-   "title": "Show: flow arrows and what the figure draws",
+   "title": "Show: what the figure draws",
    "text": "Show"
   },
   {
@@ -478,23 +478,25 @@ export const UI = {
   }
  ],
  "menus": {
-  "blood": [
+  "flow": [
    {
-    "menu": "Show",
+    "menu": "Settings",
     "section": "Flow arrows",
     "label": "Off"
    },
    {
-    "menu": "Show",
+    "menu": "Settings",
     "section": "Flow arrows",
     "label": "Main routes"
    },
    {
-    "menu": "Show",
+    "menu": "Settings",
     "section": "Flow arrows",
     "label": "All vessels",
     "hint": "Orange where the flow is reversed"
-   },
+   }
+  ],
+  "blood": [
    {
     "menu": "Show",
     "section": "On the figure",

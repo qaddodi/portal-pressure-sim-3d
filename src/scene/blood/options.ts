@@ -15,7 +15,8 @@ export interface BloodChoice {
   /** Organ names: the caption on each organ */
   labels: boolean;
 }
-export const BLOOD_DEFAULT: Readonly<BloodChoice> = { chevrons: true, keyChevrons: false, chips: true, collaterals: false, labels: true };
+// Flow arrows start on the main routes (owner, 1 Dec 2026 3:28 PM ET: "just keep main routes as default, and move the selection to settings"; docs/approved/show-menu.md)
+export const BLOOD_DEFAULT: Readonly<BloodChoice> = { chevrons: true, keyChevrons: true, chips: true, collaterals: false, labels: true };
 
 /** [key, title, line under it], in the menu's order and sections. */
 export const BLOOD_MENU: readonly { section: string; rows: readonly (readonly [keyof BloodChoice, string, string])[] }[] = [
@@ -27,7 +28,11 @@ const KEY = 'pps3d.blood';
 function load(): BloodChoice {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || 'null') as Partial<BloodChoice> | null;
-    if (raw && typeof raw === 'object') return { ...BLOOD_DEFAULT, ...Object.fromEntries(Object.entries(raw).filter(([k, v]) => k in BLOOD_DEFAULT && typeof v === 'boolean')) };
+    if (raw && typeof raw === 'object') {
+      const kept = { ...BLOOD_DEFAULT, ...Object.fromEntries(Object.entries(raw).filter(([k, v]) => k in BLOOD_DEFAULT && typeof v === 'boolean')) };
+      // (a choice saved before the Main routes default: the flow arrows start on Main routes once; a choice made in Settings since is kept)
+      return (raw as { flowMain?: unknown }).flowMain === true ? kept : { ...kept, chevrons: true, keyChevrons: true };
+    }
   } catch { /* storage unavailable or not JSON */ }
   return { ...BLOOD_DEFAULT };
 }
@@ -38,6 +43,6 @@ export const useBlood = create<BloodState>((set, get) => ({
   set(patch) {
     set(patch);
     const { chevrons, keyChevrons, chips, collaterals, labels } = get();
-    try { localStorage.setItem(KEY, JSON.stringify({ chevrons, keyChevrons, chips, collaterals, labels })); } catch { /* storage unavailable */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ chevrons, keyChevrons, chips, collaterals, labels, flowMain: true })); } catch { /* storage unavailable */ }
   },
 }));
