@@ -19,9 +19,15 @@ renders each slide's data card to markup with its charts set to print. `src/ui/d
 - The rest of the page is unchanged: the type, the On screen panel, Say, Background, Ask the room and the sources.
 
 ## Left off, on purpose
-- Cards whose picture is a run the room watches play: the HVPG and procedure monitors (`hvpg`, `reading`), a procedure's graph (`evgraph`) and the beat-by-beat record
-  (`trace` with `range: 'beats'`). At rest they are an empty monitor, or a graph stopped at its start. `notes-charts.ts playsLive`.
-- Cards that are not charts print as words only: criteria lists and tables (their words are in On screen), and the Tests devices (FibroScan, abdominal ultrasound, Doppler, scope).
+- Cards whose picture is a run the room watches play: every Tests device (`INSTRUMENT_TOOLS` in `src/decks/charts.ts`, one list: the HVPG and procedure monitors
+  `hvpg` and `reading`, the Doppler, the FibroScan, the abdominal ultrasound, the scope and its wall view), a procedure's graph (`evgraph`) and the beat-by-beat record
+  (`trace` with `range: 'beats'`). At rest they are an empty monitor ("Acquiring…", "– kPa"), or a graph stopped at its start. `notes-charts.ts playsLive`.
+  (1 Dec: f299cd7f kept its own short list and printed empty Doppler and FibroScan pictures, 5 of them on the Stiffness core talk; it now reads the one list.)
+- Criteria lists and tables print as words (their words are in On screen), except the criteria cards that draw a chart (the Child–Pugh score, the Baveno rule chart).
+
+## Coverage (1 Dec, all 42 talks)
+Every chart card on every slide of every talk prints its picture: 336 of 553 slides. The other 217 are 110 live devices and monitors, 60 slides with no data card
+and 47 criteria or table cards printed as words (`tests/notes-charts.test.ts` walks every talk).
 
 ## Rejected
 - Screenshots of the 3D figure per slide (eb1a327c, 30 Nov: "those captures suck").

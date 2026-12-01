@@ -10,6 +10,7 @@ import { ToolCard } from '../talk/ToolCardBody.tsx';
 import { loadBakedDeck, trustBaked } from '../charts/baked/store.ts';
 import { copiedOf } from '../../decks/hp/deck.ts';
 import { idPrefix } from '../charts/svg.ts';
+import { INSTRUMENT_TOOLS } from '../../decks/charts.ts';
 
 /** The width a printed chart is laid out at, px: the approved mock's (1 Dec), near a side card's chart on a Mac (the card is 340 px),
  *  so the words keep the sizes the card gives them. */
@@ -19,11 +20,13 @@ const PRINT = { look: 'light', device: 'desktop', print: { w: PRINT_CHART_W } } 
 
 const PICTURE = /<div data-print-chart="">(<svg[\s\S]*?<\/svg>)<\/div>/g;
 
-/** The cards whose picture is a run the room watches play (a monitor's tracing, a procedure's graph, the beat-by-beat record): at rest, before it plays, it is an empty monitor or
- *  a graph that stops at the start, so the page leaves it off rather than print a picture the room never sees still. */
+/** The cards whose picture is a run the room watches play: every Tests device (INSTRUMENT_TOOLS, one list: the HVPG and procedure monitors, the Doppler's spectrum, the FibroScan's
+ *  shear wave, the scope), a procedure's graph and the beat-by-beat record. At rest, before it plays, it is an empty monitor ("Acquiring…", "– kPa") or a graph that stops at the
+ *  start, so the page leaves it off rather than print a picture the room never sees still. */
+const LIVE: readonly string[] = [...INSTRUMENT_TOOLS, 'evgraph'];
 export function playsLive(tool: { kind?: unknown; range?: unknown } | null | undefined): boolean {
   const k = tool?.kind;
-  return k === 'hvpg' || k === 'reading' || k === 'evgraph' || (k === 'trace' && tool?.range === 'beats');
+  return (typeof k === 'string' && LIVE.includes(k)) || (k === 'trace' && tool?.range === 'beats');
 }
 
 /** The SVG pictures a slide's data card draws, in its order; none for a slide with no chart card (a title, a device card, a slide with no data card) or one that plays live. */
