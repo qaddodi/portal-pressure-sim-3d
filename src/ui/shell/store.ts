@@ -92,14 +92,16 @@ interface ShellState {
 }
 
 const KEY = `${STORAGE_PREFIX}figure.v1`;
-function loadFigure(): Figure {
+/** The Trichrome stain is off by default (1 Dec). A setting saved before the `triDefaultOff` mark is dropped, so old visits start with it off; a choice made since is kept. */
+export function loadFigure(): Figure {
   try {
     const o = JSON.parse(localStorage.getItem(KEY) || '{}');
     const b = (k: keyof Figure) => (typeof o[k] === 'boolean' ? o[k] : (FIGURE_DEFAULTS[k] as boolean));
-    return { labelLevel: ['key', 'all', 'none'].includes(o.labelLevel) ? o.labelLevel : 'key', zones: b('zones'), lymph: b('lymph'), bile: b('bile'), trichrome: b('trichrome') };
+    const labelLevel = ['key', 'all', 'none'].includes(o.labelLevel) ? o.labelLevel : 'key';
+    return { labelLevel, zones: b('zones'), lymph: b('lymph'), bile: b('bile'), trichrome: o.triDefaultOff === true ? b('trichrome') : false };
   } catch { return { ...FIGURE_DEFAULTS }; }
 }
-const saveFigure = (f: Figure) => { try { localStorage.setItem(KEY, JSON.stringify(f)); } catch { /* kept for this visit */ } };
+const saveFigure = (f: Figure) => { try { localStorage.setItem(KEY, JSON.stringify({ ...f, triDefaultOff: true })); } catch { /* kept for this visit */ } };
 
 let toastId = 0, toastTimer: TimerId | undefined, toastSticky = false, toastHeld = false, toastDue = 0, toastTotal = 1, toastLeft = 0, runSeq = 0;
 /** The least a note stays (also 2D's own 3.2 s). */
