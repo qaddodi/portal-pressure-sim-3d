@@ -147,12 +147,14 @@ uniform sampler2D uStrB;
 uniform sampler2D uStrT;
 uniform float uStrK;
 uniform float uTG;          // the tract rings' growth (strands.ts tractRingG of uP.y and uSG, set each frame)
+uniform float uVG;          // the vein rings' growth (strands.ts veinRingG of uP.z and uSG)
 uniform float uSG;          // the septa's stage G (strands.ts septaG of uP.x, set each frame)
 uniform float uDpr;   // the renderer's pixel ratio (micro3d/cel3d.ts MICRO_DPR): the clean line is LINE_MIN CSS px on every screen
 varying vec2 vUv;
 const float GROW_H = ${GROW_H.toFixed(3)};   // the front's half width (growth.ts)
 const float PLATE_PXF = ${PLATE_PX.toFixed(1)};   // the plate's side in pixels: a uv step of 1 is this many plate px
 float front(float t, float p) { return t > 0.995 ? 0.0 : smoothstep(t - GROW_H, t + GROW_H, p); }
+float frontS(float t, float p) { return t > 0.995 ? 0.0 : smoothstep(t - 0.022, t + 0.022, p); }   // (the strands' own narrow front: strands.ts STRAND_FRONT_H)
 // the tissue at a point: the two plates of a crossfade mixed, premultiplied (the collagen is not in it: collagenAt, so no edge, ink or tone step of the tissue's ever lands on a band)
 vec4 plateAt(vec2 uv, float bias) {
   if (uBaseK > 0.5) return vec4(0.0);   // (the vein's scar mesh holds no tissue and none of the collagen layer: its band is cv-band.ts, in main)
@@ -259,7 +261,7 @@ void main() {
   if (uStrK > 0.5) {
     // (strands.ts: STRAND_T_MAX 0.97; tests/strands.test.ts pins the twin)
     vec3 at = texture2D(uStrT, uvC).rgb / 0.97;
-    float vis = max(max(front(at.r, uSG), front(at.g, uTG)), front(at.b, uP.z));
+    float vis = max(max(frontS(at.r, uSG), frontS(at.g, uTG)), frontS(at.b, uVG));
     vec2 uvL = vec2(uvC.x * 0.5, uvC.y), uvR = vec2(0.5 + uvC.x * 0.5, uvC.y);
     vec4 sn = texture2D(uStr, uvL), st = texture2D(uStr, uvR);
     if (mixB > 0.0) { sn = mix(sn, texture2D(uStrB, uvL), mixB); st = mix(st, texture2D(uStrB, uvR), mixB); }

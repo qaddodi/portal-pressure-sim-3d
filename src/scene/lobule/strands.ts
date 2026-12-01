@@ -164,8 +164,30 @@ function ringStrands(cx: number, cy: number, r0: number, r1: number, n: number, 
     const rq = (r - r0) / (r1 - r0);
     out.push({
       cv, u: 0, dA: 0, dL: 1, dP: 0, w0: (fine ? 0.32 + 0.3 * h(5) : 0.7 + 0.45 * h(5)) * U, e0: 0, e1: 1, origin: h(6) < 0.5 ? 0 : 1,
-      launch: 0.5 * rq + 0.1 * h(7), v: fine ? 0.1 + 0.4 * h(8) : 0.45 + 0.55 * h(8), al: (0.25 + 0.75 * h(11)) * (1 - 0.6 * rq),
+      launch: 0.5 * rq + 0.1 * h(7), v: fine ? 0.1 + 0.4 * h(8) : 0.45 + 0.55 * h(8), al: (0.4 + 0.6 * h(11)) * (1 - 0.5 * rq),
       lam: 16 * U, amp: 0.45 * U, ph: h(9) * TAU, ph2: h(10) * TAU, ch, layer: 1, hue: 0,
+    });
+  }
+  return out;
+}
+/** The periportal or perivenular spurs (owner, 1 Dec: "portal and central fibrosis (schisto and SOS) must be better pronounced"): short radial strands that leave
+ *  the cuff late in its growth and reach out among the cells, each with a gentle bend, so a well-grown cuff reads as a star of scar, never a clean disc. */
+function spokeStrands(cx: number, cy: number, r0: number, l0: number, l1: number, n: number, seed: number, ch: 1 | 2, U: number): St[] {
+  const out: St[] = [];
+  for (let i = 0; i < n; i++) {
+    const h = (k: number): number => hash(seed + 77 + i * 3.91 + k * 1.71), a0 = (i + 0.7 * h(1)) / n * TAU, len = l0 + (l1 - l0) * Math.pow(h(2), 1.4), bend = (h(3) - 0.5) * 0.9;
+    const cv: Curve = {
+      len, anchorA: false, anchorB: false, seed: seed + 50 + i, kind: 'spoke',
+      at(s2) {
+        const q = s2 / len, a = a0 + bend * q * q, r = r0 + s2;
+        return [cx + Math.cos(a) * r, cy + Math.sin(a) * r, -Math.sin(a), Math.cos(a)];
+      },
+    };
+    const fine = h(4) < 0.55;
+    out.push({
+      cv, u: 0, dA: 0, dL: 1, dP: 0, w0: (fine ? 0.35 + 0.3 * h(5) : 0.8 + 0.6 * h(5)) * U, e0: 0, e1: 1, origin: 0,
+      launch: 0.3 + 0.35 * h(6), v: 0.3 + 0.6 * h(7), al: (0.35 + 0.55 * h(8)) * (1 - 0.35 * (len - l0) / (l1 - l0)),
+      lam: 14 * U, amp: 0.5 * U, ph: h(9) * TAU, ph2: h(10) * TAU, ch, layer: 1, hue: 0,
     });
   }
   return out;
@@ -173,7 +195,7 @@ function ringStrands(cx: number, cy: number, r0: number, r1: number, n: number, 
 /** A strand's centre line at t: the curve, its place across the septum (with a slow drift), the crimp. */
 function centre(s: St, t: number, U: number): [number, number, number, number] {
   const [x, y, nx, ny] = s.cv.at(t), cv = s.cv;
-  if (cv.kind === 'ring') { const o = s.amp * Math.sin(t / s.lam * TAU + s.ph); return [x + nx * o, y + ny * o, nx, ny]; }
+  if (cv.kind === 'ring' || cv.kind === 'spoke') { const o = s.amp * Math.sin(t / s.lam * TAU + s.ph); return [x + nx * o, y + ny * o, nx, ny]; }
   let ends = Infinity; if (cv.anchorA) ends = Math.min(ends, t); if (cv.anchorB) ends = Math.min(ends, cv.len - t);
   const crimpK = ends === Infinity ? 1 : sst(0, 6 * U, ends), W = halfW(cv, t, U);
   const o = (s.u + s.dA * Math.sin(t / s.dL * TAU + s.dP)) * W + s.amp * crimpK * Math.sin(t / s.lam * TAU + s.ph);
@@ -183,7 +205,7 @@ function centre(s: St, t: number, U: number): [number, number, number, number] {
 function chG(cv: Curve, G: number): number {
   const k = cv.kind;
   if (k === 'thin') return clamp((G - 0.45) / 0.55);
-  return k === 'hex' ? clamp((G - 0.08) / 0.6) : k === 'pc' ? clamp((G - 0.28) / 0.6) : clamp((G - 0.25) / 0.65);
+  return clamp((G - 0.08) / 0.6);   // (every septum that leaves a tract begins with the others: see front)
 }
 /** How far (share of the septum) fibrosis has reached from an end at slider G: septa reach out partway (F2) and bridge tract to tract only from about
  *  55% (F3); portal-central bridges later, growing from the tract first. */
@@ -194,8 +216,10 @@ function front(cv: Curve, G: number, end: 0 | 1, f: Frame): number {
     if (Math.hypot(x - f.vein[0], y - f.vein[1]) < 0.3 * f.R * f.sc) return 0.6 * sst(0.62, 0.9, G);
   }
   if (k === 'hex') return hexReach(G);
-  if (k === 'pc') return 0.4 * sst(0.3, 0.62, G) + 0.65 * sst(0.66, 0.9, G);
-  if (k === 'spur') return 0.25 * sst(0.25, 0.5, G) + 0.8 * sst(0.55, 0.92, G);
+  // (a portal-central septum or a spur leaves its tract as early as the portal-portal ones do, and reaches far only later: begun later, their strands crossing
+  //  the portal-portal fan by the tract showed inside the fan's earlier reveal and were cut flat at its flank, owner, 1 Dec: "segments fading")
+  if (k === 'pc') return 0.3 * sst(0.1, 0.5, G) + 0.75 * sst(0.66, 0.9, G);
+  if (k === 'spur') return 0.25 * sst(0.1, 0.5, G) + 0.8 * sst(0.55, 0.92, G);
   if (k === 'thin') return sst(0.62, 1, G);
   return 1;
 }
@@ -207,8 +231,8 @@ function grown(s: St, g: number, G: number, f: Frame): [number, number] | null {
   const cv = s.cv, a = s.e0 * cv.len, b = s.e1 * cv.len, L = (b - a) * prog;
   let sa = s.origin === 0 ? a : b - L, sb = s.origin === 0 ? a + L : b;
   if (s.ch === 0) {
-    // (each strand's own reach: the centre leads and the edges lag, so a growing front is a soft echelon, never a cut)
-    const jit = 0.8 + 0.35 * ((s.ph2 / TAU) % 1), fr = Math.min(1, front(cv, G, s.origin, f) * jit * (1 - 0.22 * Math.abs(s.u))) * cv.len, U = f.U;
+    // (each strand's own reach, 0.62 to 1.2 of the septum's: ends scattered along the front, so it is a fringe of fibre tips, never a cut; 1.2 x 0.4 stays short of a bridge)
+    const jit = 0.62 + 0.58 * ((s.ph2 / TAU) % 1), fr = Math.min(1, front(cv, G, s.origin, f) * jit * (1 - 0.22 * Math.abs(s.u))) * cv.len, U = f.U;
     if (s.origin === 0 && (cv.anchorA || !cv.anchorB)) { if (sa >= fr - 2 * U) return null; sb = Math.min(sb, fr); }
     if (s.origin === 1 && (cv.anchorB || !cv.anchorA)) { const lim = cv.len - fr; if (sb <= lim + 2 * U) return null; sa = Math.max(sa, lim); }
   }
@@ -217,12 +241,12 @@ function grown(s: St, g: number, G: number, f: Frame): [number, number] | null {
 /** A strand's own growth at slider G (septa) or at its channel's growth (tracts, vein: g itself). */
 const gOf = (s: St, G: number): number => s.ch === 0 ? chG(s.cv, G) : G;
 /** The ribbon's outline between ta and tb: tapered to points at both ends (pow 0.7), a gentle breath along it. */
-function ribbon(s: St, ta: number, tb: number, U: number, step: number): { L: P2[]; R: P2[]; t: number[] } {
+function ribbon(s: St, ta: number, tb: number, U: number, step: number, ws = 1): { L: P2[]; R: P2[]; t: number[] } {
   const L: P2[] = [], R: P2[] = [], ts: number[] = [], n = Math.max(6, Math.ceil((tb - ta) / step)), len = tb - ta;
   const Lt = Math.min(8 * U, 0.45 * len), Ls = Math.min(5 * U, 0.45 * len), head = s.origin === 0 ? tb : ta, tail = s.origin === 0 ? ta : tb;
   for (let i = 0; i <= n; i++) {
     const t = ta + len * i / n, [x, y, nx, ny] = centre(s, t, U);
-    const w = s.w0 * Math.pow(Math.min(1, Math.abs(head - t) / Lt), 0.7) * Math.pow(Math.min(1, Math.abs(t - tail) / Ls), 0.7) * (1 + 0.1 * Math.sin(t / (34 * U) * TAU + s.ph2));
+    const w = ws * s.w0 * Math.pow(Math.min(1, Math.abs(head - t) / Lt), 0.7) * Math.pow(Math.min(1, Math.abs(t - tail) / Ls), 0.7) * (1 + 0.1 * Math.sin(t / (34 * U) * TAU + s.ph2));
     L.push([x + nx * w / 2, y + ny * w / 2]); R.push([x - nx * w / 2, y - ny * w / 2]); ts.push(t);
   }
   return { L, R, t: ts };
@@ -243,8 +267,12 @@ function build(G: CollagenShape, sc: number, B: number, cvRpx: number): Built {
   const f: Frame = { sc, B, U: G.R * sc / 100, vein: [(G.cx + B) * sc, (G.cy + B) * sc], R: G.R };
   const main = septaCurves(G, f), curves = [...main, ...thinSepta(main, f)], sts: St[] = [];
   for (const cv of curves) sts.push(...septumStrands(cv, f.U));
-  tractCorners(G).forEach(([x, y], k) => sts.push(...ringStrands((x + B) * sc, (y + B) * sc, 4.2 * f.U, 15 * f.U, 70, 400 + k * 31, 1, f.U)));
-  sts.push(...ringStrands(f.vein[0], f.vein[1], cvRpx * sc + 0.6 * f.U, cvRpx * sc + 7 * f.U, 36, 900, 2, f.U));
+  tractCorners(G).forEach(([x, y], k) => {
+    const tx = (x + B) * sc, ty = (y + B) * sc;
+    sts.push(...ringStrands(tx, ty, 4.2 * f.U, 19 * f.U, 120, 400 + k * 31, 1, f.U), ...spokeStrands(tx, ty, 8 * f.U, 8 * f.U, 26 * f.U, 34, 400 + k * 31, 1, f.U));
+  });
+  const vr = cvRpx * sc;
+  sts.push(...ringStrands(f.vein[0], f.vein[1], vr + 0.6 * f.U, vr + 12 * f.U, 80, 900, 2, f.U), ...spokeStrands(f.vein[0], f.vein[1], vr + 5 * f.U, 8 * f.U, 30 * f.U, 30, 900, 2, f.U));
   return { f, curves, sts };
 }
 /** The floor (a faint matrix between the strands) at slider G: where 3 or more core strands run abreast, bounded by the outermost centre lines; round each tract a disc. */
@@ -271,7 +299,7 @@ function floorPath(c: Ctx, bt: Built, G: number, G0: CollagenShape): void {
 function tractFloor(c: Ctx, G0: CollagenShape, bt: Built, gt: number): void {
   const { f } = bt; if (gt <= 0.25) return;
   tractCorners(G0).forEach(([x, y], k) => {
-    const tx = (x + f.B) * f.sc, ty = (y + f.B) * f.sc, r = (4 + 7 * clamp((gt - 0.25) / 0.6)) * f.U, sd = 400 + k * 31;
+    const tx = (x + f.B) * f.sc, ty = (y + f.B) * f.sc, r = (4 + 10 * clamp((gt - 0.25) / 0.6)) * f.U, sd = 400 + k * 31;
     for (let i = 0; i <= 72; i++) {
       const a = i / 72 * TAU, rr = r * (1 + 0.08 * Math.sin(3 * a + sd) + 0.04 * Math.sin(5 * a + 2 * sd)), X = tx + Math.cos(a) * rr, Y = ty + Math.sin(a) * rr;
       if (i) c.lineTo(X, Y); else c.moveTo(X, Y);
@@ -279,8 +307,13 @@ function tractFloor(c: Ctx, G0: CollagenShape, bt: Built, gt: number): void {
     c.closePath();
   });
 }
-/** Draw order: the body below, the sheaf, the bright fibres above; within a layer oldest first. */
-const order = (sts: St[]): St[] => sts.slice().sort((a, b) => (a.layer - b.layer) || (a.launch - b.launch));
+/** About when a strand first shows (slider units for the septa, the channel's growth for the rings and spurs). */
+const KIND_ON: Record<string, number> = { hex: 0.08, pc: 0.08, spur: 0.08, thin: 0.45 };
+const arrives = (s: St): number => s.ch === 0 ? (KIND_ON[s.cv.kind] ?? 0.3) + 0.6 * s.launch : s.launch;
+/** Draw order: the body below, the sheaf, the bright fibres above; within a layer the LATEST first, so the earliest lie on top. The colour layer is one picture
+ *  revealed by each pixel's earliest arrival, so a later strand crossing an earlier one shows inside the earlier one's reveal before its own time; drawn under the
+ *  earlier strands it stays hidden there and is seen growing tip first where it runs alone (owner, 1 Dec: "segments fading ... rather than organic growth"). */
+const order = (sts: St[]): St[] => sts.slice().sort((a, b) => (a.layer - b.layer) || (arrives(b) - arrives(a)));
 const fillPoly = (c: Ctx, L: P2[], R: P2[]): void => {
   c.beginPath(); c.moveTo(L[0]![0], L[0]![1]);
   for (let i = 1; i < L.length; i++) c.lineTo(L[i]![0], L[i]![1]);
@@ -321,6 +354,12 @@ export function paintStrands(c: Ctx, n: number, sc: number, B: number, G0: Colla
   c.globalAlpha = 1;
 }
 
+/** A strand's arrival across its width: [width share, lag in growth units]; the narrow core first, the full width STRAND_FLANK_LAG later. */
+export const STRAND_FLANK_LAG = 0.06;
+const STRAND_CORE: readonly (readonly [number, number])[] = [[1, STRAND_FLANK_LAG], [0.55, 0.45 * STRAND_FLANK_LAG], [0.2, 0]];
+const FLOOR_STEPS = 24, FLOOR_LAG = 0.05;
+/** The strands' reveal front half width (the shader's STR_H; the painter's collagen keeps GROW_H 0.065): narrow, so a strand's tip is a crisp running point. */
+export const STRAND_FRONT_H = 0.022;
 /** The arrival times (n x n): each pixel the slider value at which it first shows, R septa (as G), G tracts (their growth), B vein (its growth); 255 never.
  *  Painted with 'darken' over white, so where strands cross the earliest wins. */
 export function paintStrandTimes(c: Ctx, n: number, sc: number, B: number, G0: CollagenShape, cvRpx: number): void {
@@ -331,11 +370,12 @@ export function paintStrandTimes(c: Ctx, n: number, sc: number, B: number, G0: C
     const b = Math.round(clamp(v) * STRAND_T_MAX * 255);
     return ch === 0 ? `rgb(${b},255,255)` : ch === 1 ? `rgb(255,${b},255)` : `rgb(255,255,${b})`;
   };
-  // the floor, level by level (the latest first, so each earlier level darkens it)
-  for (let k = 10; k >= 1; k--) {
-    const G = k / 10;
-    c.fillStyle = grey(0, Math.max(SEPTA_G0, G)); c.beginPath(); floorPath(c, bt, G, G0); c.fill('nonzero');
-    c.fillStyle = grey(1, G); c.beginPath(); tractFloor(c, G0, bt, G - 0.08); c.fill('nonzero');
+  // the floor, level by level (the latest first, so each earlier level darkens it), FLOOR_STEPS levels and FLOOR_LAG behind the strands: with 10 levels it came in
+  // as broad segments fading in ahead of the fibres (owner, 1 Dec: "segments fading ... rather than organic growth of fibers"); now the fibres lead and the matrix follows
+  for (let k = FLOOR_STEPS; k >= 1; k--) {
+    const G = k / FLOOR_STEPS, at = Math.min(1, G + FLOOR_LAG);
+    c.fillStyle = grey(0, Math.max(SEPTA_G0, at)); c.beginPath(); floorPath(c, bt, G, G0); c.fill('nonzero');
+    c.fillStyle = grey(1, at); c.beginPath(); tractFloor(c, G0, bt, G - 0.08); c.fill('nonzero');
   }
   for (const s of bt.sts) {
     const full = grown(s, gOf(s, 1), 1, f); if (!full) continue;
@@ -349,12 +389,26 @@ export function paintStrandTimes(c: Ctx, n: number, sc: number, B: number, G0: C
       while (lo < hi) { const m = (lo + hi) >> 1; if (cov(m)) hi = m; else lo = m + 1; }
       return lo / K;
     };
-    const r = ribbon(s, full[0], full[1], f.U, 3);
-    // (each piece overlaps the next by one sample, so no seam shows a later time)
-    for (let i = 0; i + 1 < r.L.length; i++) {
-      const j = Math.min(r.L.length - 1, i + 2), v = first(r.t[i]!);
-      c.fillStyle = grey(s.ch, v);
-      c.beginPath(); c.moveTo(r.L[i]![0], r.L[i]![1]); c.lineTo(r.L[j]![0], r.L[j]![1]); c.lineTo(r.R[j]![0], r.R[j]![1]); c.lineTo(r.R[i]![0], r.R[i]![1]); c.closePath(); c.fill();
+    // (the core arrives first and the strand's flanks STRAND_FLANK_LAG later, so a growing end is a point running ahead, a fibre laid down tip first, never a cut
+    //  fading in; owner, 1 Dec: "still feels like segments fading ... rather than organic growth of fibers")
+    const r = ribbon(s, full[0], full[1], f.U, 5), vs = r.t.map(first);
+    for (const [ws, lag] of STRAND_CORE) {
+      // (the narrower ribbons are the full one drawn in toward its centre line: the same samples, the same times, no second walk)
+      const k0 = (1 - ws) / 2, k1 = 1 - k0;
+      const Lx = (i: number): number => r.L[i]![0] * k1 + r.R[i]![0] * k0, Ly = (i: number): number => r.L[i]![1] * k1 + r.R[i]![1] * k0;
+      const Rx = (i: number): number => r.L[i]![0] * k0 + r.R[i]![0] * k1, Ry = (i: number): number => r.L[i]![1] * k0 + r.R[i]![1] * k1;
+      // (one polygon per run of samples that arrive together, overlapping the next run by two samples, so no seam shows a later time)
+      const n = r.L.length;
+      for (let i = 0; i + 1 < n;) {
+        let e = i + 1; while (e + 1 < n && vs[e] === vs[i]) e++;
+        const j = Math.min(n - 1, e + 1), v = vs[i]!;
+        c.fillStyle = grey(s.ch, v >= 1 ? 1 : Math.min(0.999, v + lag));
+        c.beginPath(); c.moveTo(Lx(i), Ly(i));
+        for (let q = i + 1; q <= j; q++) c.lineTo(Lx(q), Ly(q));
+        for (let q = j; q >= i; q--) c.lineTo(Rx(q), Ry(q));
+        c.closePath(); c.fill();
+        i = e;
+      }
     }
   }
   c.restore();
@@ -375,6 +429,13 @@ export function septaG(growth: number): number {
  *  its growth), so the rings that ride it alone faded out exactly when the septa were whole; septa grow out of the tracts, so a tract is ringed whenever any
  *  septum has begun, wholly from G 0.6 (F3). */
 export const TRACT_BY_SEPTA_G = 0.6;
-export const tractRingG = (tractGrowth: number, sG: number): number => Math.max(tractGrowth, clamp(sG / TRACT_BY_SEPTA_G));
+/** The cuff's own growth reaches its whole strands at CUFF_FULL of the channel's growth (owner, 1 Dec: "portal and central fibrosis (schisto and SOS) must be better
+ *  pronounced"): the channels' growth is mapped from the painter's collagen AREA (growth.ts TRACT_AREA, VEIN_AREA), so Schistosomiasis (stage 0.91) sat at 0.62 and SOS at
+ *  0.6, and the outer rings and spurs never came in. */
+export const CUFF_FULL = 0.65, VEIN_CUFF_FULL = 0.55;
+export const tractRingG = (tractGrowth: number, sG: number): number => Math.max(clamp(tractGrowth / CUFF_FULL), clamp(sG / TRACT_BY_SEPTA_G));
+/** The vein's rings in cirrhosis: the vein channel yields too (growth.ts CV_YIELD, to about a tenth), yet bridging cirrhosis rings its central veins (owner, 1 Dec:
+ *  "and cirrhosis central and portal areas"): from G 0.3 the septa bring the vein's ring in, to three quarters of its growth by G 0.8. */
+export const veinRingG = (veinGrowth: number, sG: number): number => Math.max(clamp(veinGrowth / VEIN_CUFF_FULL), 0.75 * clamp((sG - 0.3) / 0.5));
 export const STRAND_TRACT_G = TRACT_G;
 export const STRAND_VEIN_G0 = VEIN_G0;
