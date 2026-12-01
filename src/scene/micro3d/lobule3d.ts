@@ -13,7 +13,7 @@
 // It reads the flat view's state (eased values, layers, widths as they swell and shrink, lens colours), so the two never disagree: this file draws, the flat view keeps the model, the
 // names, the taps and the clock. Flow marks: 2D's chevrons ride on the flat view's own tubes, which are hidden here, so this scene shows none (the blood's colour along each sinusoid
 // still runs from the portal's to the central vein's).
-import { ShapeUtils, Vector2, CanvasTexture, CustomBlending, DataTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, ShaderMaterial, Float32BufferAttribute, Texture, Vector3, Vector4, type BufferAttribute, type BufferGeometry } from 'three';
+import { LinearSRGBColorSpace, ShapeUtils, Vector2, CanvasTexture, CustomBlending, DataTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, ShaderMaterial, Float32BufferAttribute, Texture, Vector3, Vector4, type BufferAttribute, type BufferGeometry } from 'three';
 import type { CelShared } from '../materials/cel.ts';
 import type { CelObject } from '../materials/cel.ts';
 import type { LobuleView } from '../lobule/view.ts';
@@ -29,6 +29,8 @@ import type { LensId } from '../lenses/model.ts';
 import { type InkContext, type Seg, inkAcross, inkAt, inkSignature, laneShares, sinW } from '../lobule/ink.ts';
 import { lookColours } from '../lobule/lz-colours.ts';
 import { TRI_EASE_MS, triEase, triPalette } from '../lobule/trichrome.ts';
+import { RET_LINE_CSS, retPalette } from '../lobule/trichrome.ts';
+import { stainGoal, stainSuffix, stepStainState, type StainKind } from '../lobule/trichrome.ts';
 import { LOBULE_PALETTES } from '../lobule/tones.ts';
 import { cordToneInto } from '../lobule/from2d/lobule-look.generated.js';
 import { useTokens } from '../lobule/from2d/lobule-paint.generated.js';
@@ -51,7 +53,7 @@ const WASH_EASE_MS = 350;
 import { CEL_STYLE } from '../cel-style.ts';
 import { buildBile } from '../lobule/bile.ts';
 import { endTaper, lymphCover, type Cover } from '../lobule/lymph.ts';
-import { MICRO_DPR, MeshBuilder, MicroPart, Pacer, meshWork, type P2, type RGB, ellipsoid, microMaterials, pillow, tube } from './cel3d.ts';
+import { MICRO_DPR, MeshBuilder, MicroPart, Pacer, meshWork, type P2, type RGB, type RetUniforms, ellipsoid, microMaterials, pillow, retUniforms, tube } from './cel3d.ts';
 import { joinsMode } from '../vessels/skin/joins-mode.ts';
 import { bileWeldCourses, bloodWeldCourses, trimmedInside } from '../lobule/weld-courses.ts';
 import { planWeldsInWorker, requestBakedWelds, watchWelds, type WeldRequest } from '../lobule/weld-client.ts';
@@ -115,7 +117,8 @@ interface Flat {
   group: Group & { setFade(detail: number, ground: number): void };
   goalState: { congU: number; septU: number; fibSin: number; act: number; fibPre: number; fibPost: number };
   cur: { fibSin: number; fibPre: number; fibPost: number; congU: number; septU: number; act: number; lum: number; flow: number; portal: number; art: number; lymphRate: number; seal: number };
-  layers: { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean };
+  layers: { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean; reticulin?: boolean };
+  setStainShown(s: StainKind | null): void;
   lyFade: number; bileFade: number; zoneFade: number;
   look: LookId;
   isVisible: boolean;
@@ -213,7 +216,7 @@ export class Lobule3D {
   private texSpare: Texture | null = null;
   private askedKey = '';
   private readonly plateQ = plateQuantizer();
-  private plateReady: { key: string; bmp: ImageBitmap; look: string; coll: ImageBitmap | null; strands: ImageBitmap | null } | null = null;
+  private plateReady: { key: string; bmp: ImageBitmap; look: string; coll: ImageBitmap | null; strands: ImageBitmap | null; strandStain: StainKind } | null = null;
   /** The strands (strands.ts): the look's colour layer on screen, the next look's while it crossfades in, and the arrival times. */
   private strNow: Texture | null = null;
   private strNext: Texture | null = null;
@@ -297,22 +300,27 @@ export class Lobule3D {
     this.group.name = 'lobule3d';
     const res = shared.res, S = CEL_STYLE.MICRO;
     const mk = (name: string, o: Parameters<typeof microMaterials>[2] = {}) => new MicroPart(new MeshBuilder().build(), microMaterials(res, this.fade, { vertexColors: true, ...o }), `lobule3d/${name}`);
+    // (the Reticulin stain's place for each vessel, reticulin.ts: the blood and lymph channels pale lumens lined by the black line, the mouths in a black hull, the canaliculi part of the cords)
+    const ch = { u: this.retU, mode: 'channel' as const }, wall = { u: this.retU, mode: 'wall' as const }, cord = { u: this.retU, mode: 'cord' as const };
     this.ground = mk('ground', { ink: null, vertexColors: false });
     this.cells = mk('hepatocytes', { ink: null, rim: S.LINE });   // (each tile's line inside its own fill: the hull's line ran down the tile's wall and broke into dashes, eyes 20 Nov; S.LINE since the rim reads its width exactly, it drew this one about 1.5 px with the half-width estimate)
     this.nuclei = mk('nuclei', { ink: null });
     // (the vessels' line is the Anatomy's weight, VESSEL_LINE CSS px, so a lobule vessel reads outlined as a vessel of the body does: Mohammad 20 Nov 2026, "the lobule sinusoid vessels need black
     //  outlines like the vessels in anatomy"; at 1.25 px it broke into dots against the tiles)
-    this.sin = { s0: mk('sinusoids-0', { inkR: true, px: VESSEL_LINE, flow: true, swell: true }), s1: mk('sinusoids-1', { inkR: true, px: VESSEL_LINE, flow: true, swell: true }), s2: mk('sinusoids-2', { inkR: true, px: VESSEL_LINE, flow: true, swell: true }), an: mk('sinusoids-links', { inkR: true, px: VESSEL_LINE * 0.8, flow: true, swell: true }) };
-    this.inlets = mk('inlets', { inkR: true, px: VESSEL_LINE, flow: true });
-    this.twigs = mk('arteriole-twigs', { inkR: true, px: S.LINE_SMALL * 0.8, flow: true });
-    this.lt = mk('terminal-lymphatics', { inkR: true, px: S.LINE_SMALL * 0.8, flow: true });
-    this.duct = mk('lymph-channels', { inkR: true, px: S.LINE_SMALL * 0.8, flow: true, swell: true, hug: true, hugGap: VESSEL_LINE * 1.5 });
-    this.bile = mk('canaliculi', { inkR: true, px: S.LINE_SMALL * 0.7, flow: true });
-    this.mouthPv = mk('portal-venules', { px: VESSEL_LINE });
-    this.mouthHa = mk('arterioles', { px: VESSEL_LINE * 0.8 });
-    this.mouthBd = mk('ductules', { px: S.LINE_SMALL });
-    this.mouthLv = mk('lymphatics', { px: S.LINE_SMALL });
-    this.mouthCv = mk('central-vein', { px: VESSEL_LINE });
+    this.sin = {
+      s0: mk('sinusoids-0', { inkR: true, px: VESSEL_LINE, flow: true, swell: true, ret: ch }), s1: mk('sinusoids-1', { inkR: true, px: VESSEL_LINE, flow: true, swell: true, ret: ch }),
+      s2: mk('sinusoids-2', { inkR: true, px: VESSEL_LINE, flow: true, swell: true, ret: ch }), an: mk('sinusoids-links', { inkR: true, px: VESSEL_LINE * 0.8, flow: true, swell: true, ret: ch }),
+    };
+    this.inlets = mk('inlets', { inkR: true, px: VESSEL_LINE, flow: true, ret: ch });
+    this.twigs = mk('arteriole-twigs', { inkR: true, px: S.LINE_SMALL * 0.8, flow: true, ret: ch });
+    this.lt = mk('terminal-lymphatics', { inkR: true, px: S.LINE_SMALL * 0.8, flow: true, ret: ch });
+    this.duct = mk('lymph-channels', { inkR: true, px: S.LINE_SMALL * 0.8, flow: true, swell: true, hug: true, hugGap: VESSEL_LINE * 1.5, ret: ch });
+    this.bile = mk('canaliculi', { inkR: true, px: S.LINE_SMALL * 0.7, flow: true, ret: cord });
+    this.mouthPv = mk('portal-venules', { px: VESSEL_LINE, ret: wall });
+    this.mouthHa = mk('arterioles', { px: VESSEL_LINE * 0.8, ret: wall });
+    this.mouthBd = mk('ductules', { px: S.LINE_SMALL, ret: wall });
+    this.mouthLv = mk('lymphatics', { px: S.LINE_SMALL, ret: wall });
+    this.mouthCv = mk('central-vein', { px: VESSEL_LINE, ret: wall });
     // the marks plate (above the tiles, under the vessels: drawn after the tiles, testing depth and writing none, the vessels after it)
     this.shape = { ...plateShape(this.flat.net), cells: [] };
     this.sins = this.flat.net.courses.filter((c) => c.kind === 's0' || c.kind === 's1' || c.kind === 's2' || c.kind === 'an').map((c) => ({ c, r: sinRadius(c.kind as 's0', 0.5) * 1.15 }));
@@ -322,7 +330,7 @@ export class Lobule3D {
     if (this.tex) { this.tex.flipY = true; this.tex.premultiplyAlpha = true; this.tex.generateMipmaps = true; this.tex.minFilter = LinearMipmapLinearFilter; this.tex.magFilter = LinearFilter; this.tex.anisotropy = 4; }
     const blank = new DataTexture(new Uint8Array(4), 1, 1); blank.needsUpdate = true; this.blankColl = blank;
     this.marksMat = new ShaderMaterial({ name: 'lobule marks',
-      vertexShader: LOBULE_PLATE_VS, fragmentShader: LOBULE_PLATE_FS, uniforms: { map: { value: this.tex ?? blank }, mapB: { value: blank }, mapC: { value: blank }, mapCB: { value: blank }, mapT: { value: never }, uP: { value: new Vector3() }, mixB: { value: 0 }, opacity: { value: 1 }, uDpr: MICRO_DPR, fade: this.fade, uBase: { value: new Vector3() }, uBaseK: { value: 0 }, uCv: { value: new Vector4() }, uCvCol: { value: new Vector3() }, uScarK: { value: 1 }, uSide: { value: 2 * PLATE_BOX * R }, uTri: { value: 0 }, uTriLoose: { value: new Vector3() }, uTriBase: { value: new Vector3() }, uTriDense: { value: new Vector3() }, uTriRef: { value: new Vector2(0.5, 0.5) }, uTriCyto3: { value: new Vector3() }, uTriCyto1: { value: new Vector3() }, uStr: { value: blank }, uStrB: { value: blank }, uStrT: { value: blank }, uStrK: { value: 1 }, uSG: { value: 0 }, uTG: { value: 0 }, uVG: { value: 0 } },   // (a new plate is MIXED in by the one shader, mapB at mixB, never drawn as a second layer: two see-through layers at 1-e and e leave a quarter of the page showing at the middle of the fade, a flash on every swap)
+      vertexShader: LOBULE_PLATE_VS, fragmentShader: LOBULE_PLATE_FS, uniforms: { map: { value: this.tex ?? blank }, mapB: { value: blank }, mapC: { value: blank }, mapCB: { value: blank }, mapT: { value: never }, uP: { value: new Vector3() }, mixB: { value: 0 }, opacity: { value: 1 }, uDpr: MICRO_DPR, fade: this.fade, uBase: { value: new Vector3() }, uBaseK: { value: 0 }, uCv: { value: new Vector4() }, uCvCol: { value: new Vector3() }, uScarK: { value: 1 }, uSide: { value: 2 * PLATE_BOX * R }, uTri: { value: 0 }, uTriLoose: { value: new Vector3() }, uTriBase: { value: new Vector3() }, uTriDense: { value: new Vector3() }, uTriRef: { value: new Vector2(0.5, 0.5) }, uTriCyto3: { value: new Vector3() }, uTriCyto1: { value: new Vector3() }, uStr: { value: blank }, uStrB: { value: blank }, uStrT: { value: blank }, uStrK: { value: 1 }, uSG: { value: 0 }, uTG: { value: 0 }, uVG: { value: 0 }, uStainRet: { value: 0 } },   // (a new plate is MIXED in by the one shader, mapB at mixB, never drawn as a second layer: two see-through layers at 1-e and e leave a quarter of the page showing at the middle of the fade, a flash on every swap)
       transparent: false, depthWrite: false, depthTest: true, side: DoubleSide,   // (depth-TESTED, writing none: the vessels still draw over it, and the sinusoid scene that stands over the lobule at the dive's landing hides it; it was depth-blind, so Disse's lining, the septa and the tracts were painted over the whole sinusoid until the lobule dropped out, then popped off: 23 Nov)
       blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
     });
@@ -807,23 +815,43 @@ export class Lobule3D {
     const staining = this.stepStain(dt, unseen);
     return this.stepPlates(unseen, dt) || growing || staining;
   }
-  /** The Trichrome lens (trichrome.ts), eased in and out on the clock (never a pop) and its palette handed to the plate shader. True while it moves. */
+  /** The stain (stain.ts: the Trichrome, trichrome.ts, or the Reticulin, reticulin.ts, one at a time), eased in and out on the clock (never a pop) and its palette handed to the
+   *  plate shader, the cells, the vessels and the
+   *  neighbouring lobules. From one stain to the other the shown one eases out to 0 first. A stain waits at 0 until the strands wear its colours (their right half, `strandStain`).
+   * True while it moves. */
   private stepStain(dt: number, unseen: boolean): boolean {
-    const u = this.marksMat.uniforms, goal = this.flat.layers.trichrome ? 1 : 0, was = this.triK;
-    this.triK = unseen ? goal : goal > was ? Math.min(goal, was + dt / TRI_EASE_MS) : Math.max(goal, was - dt / TRI_EASE_MS);
-    const e = triEase(this.triK);   // (the ONE value: the plate shader, the cells and the neighbouring lobules all read it)
-    u.uTri!.value = e; this.hep?.setStain(e); this.flat.field.setStain(e);
+    const u = this.marksMat.uniforms, goal = stainGoal(this.flat.layers), was = this.stainShown;
+    const ready = (k: StainKind): boolean => k === this.strandStain;
+    const st = unseen ? (goal === null ? { shown: null, k: 0 } : { shown: goal, k: ready(goal) ? 1 : 0 }) : stepStainState(this.stainShown, this.triK, goal, dt / TRI_EASE_MS, ready);
+    this.stainShown = st.shown; this.triK = st.k;
+    const kind = this.stainShown, e = triEase(this.triK);   // (the ONE value: the plate shader, the cells, the vessels and the neighbouring lobules all read it)
+    u.uTri!.value = e; u.uStainRet!.value = kind === 'reticulin' ? 1 : 0;
+    this.hep?.setStain(e, kind); this.flat.field.setStain(e); this.flat.setStainShown(kind);
+    this.retU.uRet.value = kind === 'reticulin' ? e : 0;
+    // (the reticulin line thickens as the sinusoids capillarise: eased on the same clock, never a snap)
+    const wGoal = RET_LINE_CSS[0] + (RET_LINE_CSS[1] - RET_LINE_CSS[0]) * clamp(this.flat.goalState.fibSin ?? 0, 0, 1), w0 = this.retU.uRetW.value;
+    const wStep = (RET_LINE_CSS[1] - RET_LINE_CSS[0]) * dt / TRI_EASE_MS;
+    this.retU.uRetW.value = unseen ? wGoal : Math.abs(wGoal - w0) <= wStep ? wGoal : w0 + Math.sign(wGoal - w0) * wStep;
     const dark = lookColours(this.flat.look).dark;
-    if (this.triDark !== dark) {
+    if (this.triDark !== dark || was !== kind) {
       this.triDark = dark;
-      const T = triPalette(dark);
+      const T = triPalette(dark), R = retPalette(), cy: { cyto1: [number, number, number]; cyto3: [number, number, number] } = kind === 'reticulin' ? R : T;
       (u.uTriLoose!.value as Vector3).set(...T.loose); (u.uTriBase!.value as Vector3).set(...T.collagen); (u.uTriDense!.value as Vector3).set(...T.dense);
-      (u.uTriCyto3!.value as Vector3).set(...T.cyto3); (u.uTriCyto1!.value as Vector3).set(...T.cyto1); (u.uTriRef!.value as Vector2).set(T.refS, T.refT);
+      (u.uTriCyto3!.value as Vector3).set(...cy.cyto3); (u.uTriCyto1!.value as Vector3).set(...cy.cyto1); (u.uTriRef!.value as Vector2).set(T.refS, T.refT);
+      const mid = R.cyto1.map((v, i) => (v + R.cyto3[i]!) / 2) as [number, number, number];
+      this.retU.uRetLumen.value.setRGB(...R.lumen, LinearSRGBColorSpace); this.retU.uRetCyto.value.setRGB(...mid, LinearSRGBColorSpace); this.retU.uRetFibre.value.setRGB(...R.fibre,
+        LinearSRGBColorSpace);
+      this.retU.hullCyto.setRGB(...mid, LinearSRGBColorSpace); this.retU.hullWall.setRGB(...R.fibre, LinearSRGBColorSpace);
     }
-    return this.triK !== goal;
+    return this.stainShown !== goal || this.triK !== (goal ? 1 : 0) || this.retU.uRetW.value !== wGoal;
   }
   private triK = 0;
   private triDark: boolean | null = null;
+  /** The stain shown now (stain.ts) and the one the strands' right half is painted in (the first painting: the Trichrome's). */
+  private stainShown: StainKind | null = null;
+  private strandStain: StainKind = 'trichrome';
+  /** The Reticulin's uniforms, shared by every vessel of the Lobule (cel3d.ts MICRO_FS uRet). */
+  private readonly retU: RetUniforms = retUniforms();
   /** The growth of the septa, the portal tracts and the vein's wall, eased at a fixed rate on the clock towards what the model asks (growth.ts): the collagen layer shows more or less, nothing is painted. True while any is moving. */
   private stepGrow(dtS: number, unseen: boolean): boolean {
     const goal = growGoal(this.flat.goalState), u = this.marksMat.uniforms.uP!.value as Vector3;
@@ -843,8 +871,10 @@ export class Lobule3D {
     // (the key comes from the goal through ONE quantiser with hysteresis, plate.ts plateQuantizer: a goal sitting on a step of 1/32, as a live model's does, held one key; with none it flipped
     //  between two and the plate was repainted and crossfaded back and forth, Mohammad 22 Nov: "the fibrosis bands around the portal tract are flashing")
     const s: PlateState = { ...this.plateQ(f.goalState), septU: 0, fibPre: 0, fibPost: 0 };   // (the tissue plate has none of the collagen that grows: it is repainted for the look, the congestion, the stellate cells and the Disse lining only)
-    const zones = f.layers.zones, tri = f.layers.trichrome;
-    const key = `${plateKey(s, f.look)}|${zones ? 'z' : ''}${tri ? 't' : ''}`;   // (the stain repaints the tissue: a plate of its own, crossfaded in like any other)
+    const zones = f.layers.zones, stain = this.stainShown;
+    // (the stain repaints the tissue: a plate of its own, crossfaded in like any other; the strands' right half is repainted when the stain shown needs other colours, `strandWant`)
+    const strandWant: StainKind = stain ?? this.strandStain;
+    const key = `${plateKey(s, f.look)}|${zones ? 'z' : ''}${stainSuffix(stain)}${strandWant !== this.strandStain ? `|s${stainSuffix(strandWant)}` : ''}`;
     // A new state is painted ONCE, for where the model is going, in a worker (the 2048 px repaint is 100 to 300 ms on a phone: never on this thread), and the new plate crossfades over the old when it arrives.
     // The FIRST plate too: it brings the collagen, the strands and both sets of arrival times, 10 s of CPU on a laptop and 20 s or more on a phone, which froze the page about 7 s after
     // every load when the priming painted it here (Mohammad, 1 Dec: "it gets stuck for 20-25 seconds"). Only a page with no worker paints here (the old plate dips while the new is painted).
@@ -855,14 +885,16 @@ export class Lobule3D {
         this.askedKey = key;
         const look = f.look;
         const tau = !this.tauTex, tauUrl = tau ? bakedTauUrl() : undefined;
-        this.plates.ask({ look, s: quant(s), zones, tri, skip: 2, cvR: DISC_R.cv, collagen: this.collLook !== look, tau, ...(tauUrl ? { tauUrl } : {}) }, (bmp, extra?: PlateExtra) => {
+        const strands = strandWant !== this.strandStain;
+        this.plates.ask({ look, s: quant(s), zones, stain, strands, strandStain: strandWant, skip: 2, cvR: DISC_R.cv, collagen: this.collLook !== look, tau,
+          ...(tauUrl ? { tauUrl } : {}) }, (bmp, extra?: PlateExtra) => {
           if (extra?.tau && !this.tauTex) this.installTau(extra.tau);
           if (extra?.strandTimes) this.installStrandTimes(extra.strandTimes);
           const first = this.marksKey === '';
           // (no worker after all: the next step paints here)
           if (!bmp) { this.askedKey = ''; if (first) this.onPlateIn?.(); return; }
           if (this.askedKey !== key) { bmp.close(); extra?.collagen?.close(); extra?.strands?.close(); return; }
-          this.plateReady = { key, bmp, look, coll: extra?.collagen ?? null, strands: extra?.strands ?? null }; this.crossT = 0;
+          this.plateReady = { key, bmp, look, coll: extra?.collagen ?? null, strands: extra?.strands ?? null, strandStain: strandWant }; this.crossT = 0;
           if (first) this.onPlateIn?.();
         });
       }
@@ -880,11 +912,17 @@ export class Lobule3D {
           this.atlas.stageBitmap(rd.coll);   // (closed once the GPU has it, collagen-atlas.ts)
           this.collNext = rd.look;
         }
-        if (rd.strands) { this.strNext?.dispose(); const st = this.newPlateTexture(); st.image = rd.strands; st.needsUpdate = true; this.strNext = st; }
+        if (rd.strands) {
+          const st = this.newPlateTexture(); st.image = rd.strands; st.needsUpdate = true;
+          // (only the stain's half changed, the look the same: laid at once, as no stain is shown while the strands change colours (stain.ts waits at 0 for them), so nothing on screen moves)
+          if (!rd.coll && rd.look === this.collLook && rd.strandStain !== this.strandStain) { this.strNow?.dispose(); this.strNow = st; this.strandStain = rd.strandStain; }
+          else { this.strNext?.dispose(); this.strNext = st; }
+        }
         this.syncColl();
       }
       // (a plate that only changes the stain crosses over the stain's own time, so the tissue goes with the cells and the collagen)
-      const ms = rd.key.endsWith('t') !== this.marksKey.endsWith('t') && rd.key.replace(/t$/, '') === this.marksKey.replace(/t$/, '') ? TRI_EASE_MS : PLATE_CROSS_MS;
+      const bare = (k: string): string => k.replace(/\|s[tr]$/, '').replace(/[tr]$/, '');
+      const ms = rd.key !== this.marksKey && bare(rd.key) === bare(this.marksKey) ? TRI_EASE_MS : PLATE_CROSS_MS;
       // (the first plate laid in the priming, the Lobule not drawn: at once, as the page's own first painting always was)
       this.crossT = unseen || (this.marksKey === '' && !this.group.visible) ? 1 : Math.min(1, this.crossT + dt / ms);
       const e = this.crossT * this.crossT * (3 - 2 * this.crossT);
@@ -895,7 +933,7 @@ export class Lobule3D {
         this.marksMat.uniforms.map!.value = t; this.texFront = t; this.texSpare = was === this.tex ? this.tex : was;
         this.marksMat.uniforms.mapB!.value = this.texSpare; this.marksMat.uniforms.mixB!.value = 0; this.crossing = false;
         if (rd.coll) { this.atlas.commit(); this.collLook = rd.look; }
-        if (this.strNext) { this.strNow?.dispose(); this.strNow = this.strNext; this.strNext = null; }   // (the old look's atlas is disposed here: no spare is kept)
+        if (this.strNext) { this.strNow?.dispose(); this.strNow = this.strNext; this.strNext = null; this.strandStain = rd.strandStain; }   // (the old look's atlas is disposed here: no spare is kept)
         this.syncColl();
         this.marksKey = rd.key; this.plateReady = null; this.crossT = 0;
         return key !== rd.key;   // (the goal moved on while it faded in: the next plate is asked next frame)
@@ -925,7 +963,7 @@ export class Lobule3D {
     return t;
   }
   private paintMarks(key: string, s: PlateState): void {
-    const f = this.flat, zones = f.layers.zones, tri = f.layers.trichrome;
+    const f = this.flat, zones = f.layers.zones, stain = this.stainShown;
     this.marksKey = key;
     this.paints++;
     if (!this.canvas || !this.tex) return;
@@ -934,12 +972,13 @@ export class Lobule3D {
     const L = lookColours(f.look);
     useTokens((name: string, a?: number | string) => L.tk(name, a));
     const q = (x: number) => Math.round(clamp(x, 0, 1) * 32) / 32;
-    const input = { ...plateInput(this.shape, this.sins, DISC_R.cv, { congU: q(s.congU), septU: 0, fibSin: q(s.fibSin), act: q(s.act), fibPre: 0, fibPost: 0 }, f.look, tri), zonesOn: zones };
+    const input = { ...plateInput(this.shape, this.sins, DISC_R.cv, { congU: q(s.congU), septU: 0, fibSin: q(s.fibSin), act: q(s.act), fibPre: 0, fibPost: 0 }, f.look, stain), zonesOn: zones };
     const B = PLATE_BOX * PLATE_S, n = PLATE_PX, sc = n / (2 * B);
     paintPlateWorld(skipFirstFills(ctx, 2), n, sc, -B, -B, input);
     this.tex.needsUpdate = true;
     // the collagen at its fullest, once per look (never for a change of fibrosis), and its arrival times, once
     if (this.collLook !== f.look) this.paintCollagenHere(L, B, sc);
+    else if ((stain ?? this.strandStain) !== this.strandStain) this.paintStrandsHere(L, B, sc, stain ?? this.strandStain);
     if (!this.tauTex) this.installTau(flipRows(collagenTau(this.shape, DISC_R.cv * PLATE_S, n, B), n));
   }
 
@@ -951,17 +990,20 @@ export class Lobule3D {
     useTokens((name: string, a?: number | string) => L.tk(name, a));
     paintCollagenWorld(cctx, PLATE_PX, sc, -B, -B, collagenInput(this.shape, DISC_R.cv, this.flat.look));
     // (the strands on the page too, when no worker paints them: the colour layer, and the arrival times once)
-    const sv = defaultCanvas(PLATE_PX), sctx = sv ? (sv.width = PLATE_PX * 2, sv.getContext('2d')) : null;
-    if (sv && sctx) {
-      paintStrands(sctx, PLATE_PX, sc, B, this.shape, DISC_R.cv * PLATE_S, L.dark);
-      const st = new CanvasTexture(sv); st.flipY = true; st.premultiplyAlpha = true; st.generateMipmaps = true; st.minFilter = LinearMipmapLinearFilter; st.magFilter = LinearFilter;
-      this.strNow?.dispose(); this.strNow = st; this.strNext?.dispose(); this.strNext = null;
-    }
+    this.paintStrandsHere(L, B, sc, this.stainShown ?? this.strandStain);
     if (!this.strTimes) {
       const tv = defaultCanvas(PLATE_PX), tctx = tv?.getContext('2d');
       if (tv && tctx) { paintStrandTimes(tctx, PLATE_PX, sc, B, this.shape, DISC_R.cv * PLATE_S); this.installStrandTimes(tv); }
     }
     this.atlas.setCanvas(cv); this.collLook = this.flat.look; this.syncColl();
+  }
+  /** The strands on the page (no worker): the look's colours left, the stain's right. */
+  private paintStrandsHere(L: ReturnType<typeof lookColours>, B: number, sc: number, kind: StainKind): void {
+    const sv = defaultCanvas(PLATE_PX), sctx = sv ? (sv.width = PLATE_PX * 2, sv.getContext('2d')) : null;
+    if (!sv || !sctx) return;
+    paintStrands(sctx, PLATE_PX, sc, B, this.shape, DISC_R.cv * PLATE_S, L.dark, kind);
+    const st = new CanvasTexture(sv); st.flipY = true; st.premultiplyAlpha = true; st.generateMipmaps = true; st.minFilter = LinearMipmapLinearFilter; st.magFilter = LinearFilter;
+    this.strNow?.dispose(); this.strNow = st; this.strNext?.dispose(); this.strNext = null; this.strandStain = kind; this.syncColl();
   }
   /** The plate shader's two collagen samplers: the look on screen and the one crossfading in (the same when none is). */
   private syncColl(): void {

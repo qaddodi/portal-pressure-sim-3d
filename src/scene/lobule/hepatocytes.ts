@@ -24,6 +24,8 @@ import { fromOklab, toOklab } from '../lenses/oklab.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { triPalette, TRI_NUC_MIX } from './trichrome.ts';
+import { retPalette } from './trichrome.ts';
+import type { StainKind } from './trichrome.ts';
 
 /** The one switch: 'granular-zones' is V1 (the cell plate, the tiles hidden); 'tiles' brings back the 3D tiles exactly as they were. */
 export const HEPATOCYTE_LOOK: 'granular-zones' | 'tiles' = 'granular-zones';
@@ -448,7 +450,8 @@ export function writeMorph(table: Uint8Array, data: CellData, t: number): void {
 
 /** The look's colours, from its tokens, as the mock set them (OKLab offsets of --og-liver-1 for the cytoplasm by zone, --lz-shade for the nuclei). */
 
-export function cellColours(look: LookId, tri = false) {
+export function cellColours(look: LookId, stain: StainKind | boolean | null = null) {
+  const kind: StainKind | null = stain === true ? 'trichrome' : stain === false ? null : stain;
   const L = lookColours(look), dark = L.dark;
   const sh = (c: number[], dL: number, da = 0, db = 0): [number, number, number] => {
     const o = toOklab(c as [number, number, number]), r = fromOklab([o[0] + dL, o[1] + da, o[2] + db]);
@@ -465,7 +468,9 @@ export function cellColours(look: LookId, tri = false) {
   // the Trichrome lens (trichrome.ts): the cytoplasm red to pink, the nuclei blue-black, the space of Disse pale pink;
   // the look's own colours stay and the shader mixes between the two by the lens's one eased value
   const T = triPalette(dark);
-  return tri ? { ...base, z3: T.cyto3, z1: T.cyto1, nucFill: T.nucFill, disse: T.disse } : { ...base, disse: T.disse };
+  // (the Reticulin, reticulin.ts: the cords pale pink, the nuclei a touch deeper pink, barely seen)
+  if (kind === 'reticulin') { const R = retPalette(); return { ...base, z3: R.cyto3, z1: R.cyto1, nucFill: R.nucFill, disse: R.disse }; }
+  return kind === 'trichrome' ? { ...base, z3: T.cyto3, z1: T.cyto1, nucFill: T.nucFill, disse: T.disse } : { ...base, disse: T.disse };
 }
 
 const f = (v: number) => v.toFixed(5);
@@ -498,6 +503,7 @@ uniform vec3 uZ1T;
 uniform vec3 uNucFillT;
 uniform float uTriK;        // the Trichrome lens, 0 off to 1 on: the ONE eased value the whole scene reads (lobule3d.ts stepStain), never glided here
 uniform float uInkDL;       // its cell outline's lightness offset
+uniform float uMemT;        // how much of the cells' outline the stain keeps: 1 the Trichrome, 0 the Reticulin (silver outlines the plate on its sinusoid faces, never cell from cell)
 ${FADE_GLSL}
 vec3 z3() { return mix(uZ3, uZ3T, uTriK); }
 vec3 z1() { return mix(uZ1, uZ1T, uTriK); }
@@ -633,7 +639,7 @@ vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
   float far = FLAT * smoothstep(0.7, 2.2, fw);
   float inkL = mix(mix(mix(-0.31, -0.27, uDark), mix(-0.3, -0.22, uDark), FLAT), uInkDL, uTriK) - 0.07 * far;
   float inkW = max(mix(0.6, 1.0, FLAT), FLAT * 0.85 * fw);
-  o = mix(o, liftL(cy, inkL), aaw(mix(bd, eInk, FLAT), inkW, h) * mix(0.8, 0.95, FLAT));
+  o = mix(o, liftL(cy, inkL), aaw(mix(bd, eInk, FLAT), inkW, h) * mix(0.8, 0.95, FLAT) * mix(1.0, uMemT, uTriK));
   // (flat finish: ink only between cells; a vessel has its own casing, and the half-resolution wall field made a ladder of it in thin slivers)
   // a dying zone 3 cell pales toward a ghost and loses its nucleus; it does not shrink
   float a = 1.0;
@@ -682,7 +688,8 @@ export class CellPlate {
         uSwell: { value: new Vector2() }, uCv: { value: new Vector3() }, uOpacity: { value: 0 }, uDark: { value: 1 },
         uZ3: { value: new Vector3() }, uZ1: { value: new Vector3() },
         uNucFill: { value: new Vector3() }, uNucRim: { value: new Vector3() }, uNucleolus: { value: new Vector3() }, uLipo: { value: new Vector3() }, fade,
-        uDisse: { value: new Vector3() }, uZ3T: { value: new Vector3() }, uZ1T: { value: new Vector3() }, uNucFillT: { value: new Vector3() }, uTriK: { value: 0 }, uInkDL: { value: -0.22 } },
+        uDisse: { value: new Vector3() }, uZ3T: { value: new Vector3() }, uZ1T: { value: new Vector3() }, uNucFillT: { value: new Vector3() }, uTriK: { value: 0 },
+          uInkDL: { value: -0.22 }, uMemT: { value: 1 } },
       transparent: true, depthWrite: false, depthTest: true, side: DoubleSide,
       blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
     });
@@ -718,7 +725,7 @@ export class CellPlate {
    *  so the cells keep no clock of their own (they arrived late on a different curve). The Trichrome stain is not a look: it eases on the lens's one value
    *  (`setStain`), the same for every part. Never moving. */
   setLook(look: LookId): boolean {
-    if (look !== this.look) { this.lookTo = cellColours(look); this.setStainPalette(look); }
+    if (look !== this.look) { this.lookTo = cellColours(look); this.look = look; this.setStainPalette(); }
     this.look = look;
     const c = this.lookTo;
     if (!c) return false;
@@ -730,14 +737,20 @@ export class CellPlate {
     this.lookTo = null;
     return false;
   }
-  /** The stain's palette for the look (laid at once: it shows only as much as `setStain` lets it). */
-  private setStainPalette(look: LookId): void {
-    const T = cellColours(look, true), u = this.mat.uniforms;
+  /** The stain's palette for the look and the stain shown (laid at once: it shows only as much as `setStain` lets it, and the kind changes only at 0, stain.ts). */
+  private stainKind: StainKind = 'trichrome';
+  private setStainPalette(): void {
+    if (!this.look) return;
+    const T = cellColours(this.look as LookId, this.stainKind), u = this.mat.uniforms;
+    u.uMemT!.value = this.stainKind === 'reticulin' ? 0 : 1;
     (u.uZ3T!.value as Vector3).set(...T.z3); (u.uZ1T!.value as Vector3).set(...T.z1); (u.uNucFillT!.value as Vector3).set(...T.nucFill); (u.uDisse!.value as Vector3).set(...T.disse);
     (u.uInkDL as { value: number }).value = triPalette(T.dark).inkDL;
   }
   /** How much of the Trichrome stain the cells wear, 0 to 1: the lens's one eased value (lobule3d.ts stepStain), the same every part of the scene reads. */
-  setStain(k: number): void { this.mat.uniforms.uTriK!.value = k; }
+  setStain(k: number, kind: StainKind | null = 'trichrome'): void {
+    if (kind && kind !== this.stainKind) { this.stainKind = kind; this.setStainPalette(); }
+    this.mat.uniforms.uTriK!.value = k;
+  }
   /** The state now: congestion, the septa's maturity (the cirrhotic layout comes in from septU 0.55 to 0.85), the sinusoids' widening. */
   setState(congU: number, septU: number, swell: { whole: number; share: number }): void {
     const u = this.mat.uniforms, t = clamp((septU - 0.55) / 0.3), m = t * t * (3 - 2 * t);

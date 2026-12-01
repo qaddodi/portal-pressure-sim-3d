@@ -13,8 +13,10 @@ import { setFigureSwitch } from './figure-switch.ts';
 
 // One Show menu in every view (owner, 1 Dec 2026, "1B 2a 3a 4a 5a"; docs/approved/show-menu.md): the collateral routes in Anatomy and Circuit,
 // the lobule's overlays in Lobule and Sinusoid. The flow arrows and the labels are set once in Settings (settings/LabelsGroup.tsx). The switches keep their owners (figure-switch.ts).
-const ICON: Record<string, string> = { 'Collateral routes': 'route', 'Zones 1 to 3': 'zones', Lymph: 'lymph', Bile: 'bile', 'Collagen stain (trichrome)': 'zones' };
-const KEY: Record<string, string> = { 'Collateral routes': 'collaterals', 'Zones 1 to 3': 'zones', Lymph: 'lymph', Bile: 'bile', 'Collagen stain (trichrome)': 'trichrome' };
+const ICON: Record<string, string> = { 'Collateral routes': 'route', 'Zones 1 to 3': 'zones', Lymph: 'lymph', Bile: 'bile', 'Collagen stain (trichrome)': 'zones',
+  'Reticulin stain (silver)': 'zones' };
+const KEY: Record<string, string> = { 'Collateral routes': 'collaterals', 'Zones 1 to 3': 'zones', Lymph: 'lymph', Bile: 'bile', 'Collagen stain (trichrome)': 'trichrome',
+  'Reticulin stain (silver)': 'reticulin' };
 
 const BLOOD_KEYS = new Set(['chevrons', 'keyChevrons', 'chips', 'collaterals', 'labels']);
 type Row = { label: string; hint?: string };

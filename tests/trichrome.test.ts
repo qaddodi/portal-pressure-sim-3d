@@ -47,9 +47,9 @@ test('the switch: a Layers row, off by default, a layer a slide owns (off on a s
   assert.equal(FIGURE_DEFAULTS.trichrome, false);
   assert.ok((LAYER_SWITCHES as readonly string[]).includes('trichrome') && (LAYER_KEYS as readonly string[]).includes('trichrome'));
   assert.ok(UI.menus.lobule.some((r) => r.label === 'Collagen stain (trichrome)'));
-  assert.equal(layersWant({ lymph: true, zones: false, bile: true, trichrome: true }, {}).trichrome, false);
-  assert.equal(layersWant({ lymph: true, zones: false, bile: true, trichrome: false }, { layers: ['trichrome'] }).trichrome, true);
-  assert.equal(layersWant({ lymph: true, zones: false, bile: true, trichrome: false }, {}).trichrome, false);
+  assert.equal(layersWant({ lymph: true, zones: false, bile: true, trichrome: true, reticulin: false }, {}).trichrome, false);
+  assert.equal(layersWant({ lymph: true, zones: false, bile: true, trichrome: false, reticulin: false }, { layers: ['trichrome'] }).trichrome, true);
+  assert.equal(layersWant({ lymph: true, zones: false, bile: true, trichrome: false, reticulin: false }, {}).trichrome, false);
 });
 
 // ---- the neighbouring lobules, blurred behind the one in focus, wear the same stain (Mohammad, 30 Nov 2026, 9:33 PM ET) ----

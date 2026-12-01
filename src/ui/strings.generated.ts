@@ -528,6 +528,12 @@ export const UI = {
     "section": "On the lobule",
     "label": "Collagen stain (trichrome)",
     "hint": "Collagen blue, young pale and old deep"
+   },
+   {
+    "menu": "Show",
+    "section": "On the lobule",
+    "label": "Reticulin stain (silver)",
+    "hint": "The plates' fine framework black, scars golden brown"
    }
   ],
   "labels": [

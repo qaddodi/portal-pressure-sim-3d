@@ -19,6 +19,7 @@ import { LENS_SHARED } from '../lenses/tokens.copied.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import { PREMULT_OVER } from '../materials/premult.ts';
 import { CEL_LIGHT_UNIT } from '../cel-glsl.ts';
+import { RET_LUMEN_NV } from '../lobule/trichrome.ts';
 import { SHAPE_VS_APPLY, SHAPE_VS_DECL, shapeUniform } from './sinusoid-shape.ts';
 
 const hexRGB = (h: string): [number, number, number] => { const n = parseInt(h.slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
@@ -148,6 +149,18 @@ varying vec2 vRimUV;
 #endif
 uniform float uMicroDpr;
 uniform vec3 uRimCol;
+// the Reticulin stain (reticulin.ts, docs/approved/reticulin.md; Lobule only): uRet its amount (the stain's ONE eased value, stain.ts). A channel (uRetCh 1: the sinusoids, inlets,
+// twigs, lymph) is a pale empty lumen
+// whose outer share (where the facing |n.v| is under RET_NV) is the cords' pale pink, with the black reticulin line where the lumen begins, uRetW CSS px each side of it; a wall
+// (uRetCh 0: the mouths of the portal
+// and central veins, the ductules) is a pale lumen, its ink hull black (MICRO_INK_FS uRetHull); a cord's canal (uRetCh 2: the bile canaliculi) takes the cords' pink. The live
+// colour, its shade step, flow marks and rim line go under the stain as it comes in.
+uniform float uRet;
+uniform float uRetCh;
+uniform vec3 uRetLumen;
+uniform vec3 uRetCyto;
+uniform vec3 uRetFibre;
+uniform float uRetW;
 varying vec3 vVD;
 varying vec3 vP;
 // the wedged column's wash (2D sinusoid-gl.js wedgeA): an amber column in the stream from the central vein's end (uWash.z) toward the portal venule's (uWash.y), as far as uWash.w of the way, soft at
@@ -298,6 +311,17 @@ void main() {
     float rp = uRim * uMicroDpr * uRimK;   // (uRimK: the scene's share of the line by how big its shapes are on screen, see MicroOptions.rimK)
     c = mix(c, uRimCol, 1.0 - smoothstep(rp - 0.6, rp + 0.6, dpx));
   }
+  if (uRet > 0.0) {
+    vec3 r = uRetLumen;
+    if (uRetCh > 1.5) r = uRetCyto;   // (a cord's own canal, the bile canaliculi: silver leaves it unstained, it melts into the plate)
+    else if (uRetCh > 0.5) {
+      // (device px from where the lumen begins, positive inside it: the facing over its screen rate, as the rim line measures its distance)
+      float dl = (nvR - ${F(RET_LUMEN_NV)}) / max(nvG, 1e-5), w = uRetW * uMicroDpr;
+      r = mix(uRetCyto, uRetLumen, smoothstep(-0.6, 0.6, dl));
+      r = mix(r, uRetFibre, 1.0 - smoothstep(w - 0.6, w + 0.6, abs(dl)));
+    }
+    c = mix(c, r, uRet);
+  }
   c = mix(c, uHazeCol, hazeK());
   gl_FragColor = vec4(c * opacity, opacity);
 }`;
@@ -419,7 +443,16 @@ varying float vHy;
 float hazeK() { return uHaze.z * smoothstep(uHaze.x, uHaze.y, abs(vHy)); }
 uniform float uHole;
 varying vec2 vXY;
-void main() { if (fadedOut()) discard; if (uHole > 0.0 && length(vXY) < uHole) discard; vec3 c = mix(color, vOwnC * ${F(LOBULE_INK_TONE)}, uOwn); float o = opacity; gl_FragColor = vec4(mix(c, uHazeCol, hazeK()) * o, o); }`;
+// the Reticulin stain (MICRO_FS uRet): the hull takes uRetHull as the stain comes in (a channel's: the cords' pink, so it melts into the plate; a wall's: the black framework)
+uniform float uRet;
+uniform vec3 uRetHull;
+void main() {
+  if (fadedOut()) discard;
+  if (uHole > 0.0 && length(vXY) < uHole) discard;
+  vec3 c = mix(mix(color, vOwnC * ${F(LOBULE_INK_TONE)}, uOwn), uRetHull, uRet);
+  float o = opacity;
+  gl_FragColor = vec4(mix(c, uHazeCol, hazeK()) * o, o);
+}`;
 
 export type RGB = readonly [number, number, number] | readonly number[];
 
@@ -460,7 +493,15 @@ export interface MicroOptions {
   hugGap?: number;
   /** The part's shape follows the sinusoid's state on the GPU (the geometry carries `dH` and `dD`, and with `second` also `dH2`; sinusoid-shape.ts): `u` is the scene's one shape uniform. */
   shape?: { u: { value: Vector4 }; second?: boolean; anchored?: boolean };
+  /** The Reticulin stain's shared uniforms (the Lobule's, retUniforms()) and what this part is under it: a channel (a pale lumen lined by the cords' pink and the black line), a
+   *  wall (a pale lumen in a black hull) or a cord's own canal (the bile canaliculi: the cords' pink). None: never stained. */
+  ret?: { u: RetUniforms; mode: 'channel' | 'wall' | 'cord' };
 }
+/** The Reticulin stain's uniforms, shared by every part of the Lobule (MICRO_FS uRet). */
+export interface RetUniforms { uRet: { value: number }; uRetLumen: { value: Color }; uRetCyto: { value: Color }; uRetFibre: { value: Color }; uRetW: { value: number }; hullCyto: Color;
+  hullWall: Color }
+export const retUniforms = (): RetUniforms => ({ uRet: { value: 0 }, uRetLumen: { value: new Color() }, uRetCyto: { value: new Color() }, uRetFibre: { value: new Color() },
+  uRetW: { value: 1 }, hullCyto: new Color(), hullWall: new Color() });
 
 /** The gap table of a part without gaps: one closed texel. */
 const NO_GAPS = new DataTexture(new Uint8Array(4), 1, 1);
@@ -490,12 +531,17 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
       uFlowR: { value: 0.02 }, uDpr: { value: 2 }, uFlowDark: { value: 0 }, uFlowInk: { value: rawRGB(new Color(), hexRGB(LENS_SHARED.chevron)) },
       // (every toon carries the gaps' uniforms too, a blank texture and no slots where it has none, so a program read without GAPS still finds each one)
       uGaps: { value: o.gaps?.tex ?? NO_GAPS }, uGapX: { value: o.gaps?.x ?? new Vector4(0, 0, 0, 0) }, uHoleP: { value: new Vector2(o.holes?.s ?? 0, o.holes?.dx ?? 0) },
+      // (every toon carries the stain's uniforms, at 0 where it has none)
+      uRet: o.ret?.u.uRet ?? { value: 0 }, uRetCh: { value: o.ret ? { wall: 0, channel: 1, cord: 2 }[o.ret.mode] : 0 }, uRetLumen: o.ret?.u.uRetLumen ?? { value: new Color() },
+        uRetCyto: o.ret?.u.uRetCyto ?? { value: new Color() },
+      uRetFibre: o.ret?.u.uRetFibre ?? { value: new Color() }, uRetW: o.ret?.u.uRetW ?? { value: 1 },
     },
     side: o.doubleSide ? 2 : FrontSide, transparent: !!o.transparent, depthWrite: !o.transparent, ...PREMULT_OVER,   // (the fragment writes c * opacity, opacity: materials/premult.ts)
   });
   const ink = o.ink === null ? null : new ShaderMaterial({ name: 'micro ink',
     vertexShader: MICRO_INK_VS, fragmentShader: MICRO_INK_FS, vertexColors: !!o.vertexColors, defines: { ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}), ...(o.swell ? { SWELL: '' } : {}), ...(o.inkR ? { INKR: '' } : {}), ...(o.hug ? { HUG: '' } : {}) },
-    uniforms: { uSwell: toon.uniforms.uSwell!, uHug: toon.uniforms.uHug!, uHugGap: toon.uniforms.uHugGap!, uShape: toon.uniforms.uShape!, color: { value: rawRGB(new Color(), o.ink ?? [0.1, 0.08, 0.1]) }, opacity: toon.uniforms.opacity!, tint: toon.uniforms.tint!, inflate: toon.uniforms.inflate!, uHole: toon.uniforms.uHole!, uOwn: { value: 0 }, px: { value: Math.max(MIN_LINE, o.px ?? CEL_STYLE.MICRO.LINE) }, res, fade, uHaze: haze.uHaze, uHazeCol: haze.uHazeCol },
+    uniforms: { uSwell: toon.uniforms.uSwell!, uHug: toon.uniforms.uHug!, uHugGap: toon.uniforms.uHugGap!, uShape: toon.uniforms.uShape!, color: { value: rawRGB(new Color(), o.ink ?? [0.1, 0.08, 0.1]) }, opacity: toon.uniforms.opacity!, tint: toon.uniforms.tint!, inflate: toon.uniforms.inflate!, uHole: toon.uniforms.uHole!, uOwn: { value: 0 }, px: { value: Math.max(MIN_LINE, o.px ?? CEL_STYLE.MICRO.LINE) }, res, fade, uHaze: haze.uHaze, uHazeCol: haze.uHazeCol,
+      uRet: o.ret?.u.uRet ?? { value: 0 }, uRetHull: { value: o.ret ? (o.ret.mode === 'wall' ? o.ret.u.hullWall : o.ret.u.hullCyto) : new Color() } },
     side: DoubleSide, transparent: !!o.transparent, depthWrite: !o.transparent, ...PREMULT_OVER,
     // (the hull's faces toward the viewer sit INK_BACK behind the shape's own in the vertex shader, but that is a share of the eye's distance: where the depth buffer cannot tell the two apart, a flat top such as the
     //  central vein's pool, the line won and the fill drew black. The hardware's own offset is in the smallest step the buffer resolves, so it holds at any precision: the line is never nearer than its fill)

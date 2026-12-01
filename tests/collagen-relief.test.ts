@@ -51,7 +51,7 @@ test('the relief is read from a coarse mip before the dissolve\'s discard, and s
   assert.ok(at(/reliefSlope\(uvC, fr\)/) > 0 && at(/reliefSlope\(uvC, fr\)/) < at(/if \(fadedOut\(\)\) discard;/), 'the relief samples come before the first discard');
   assert.match(LOBULE_PLATE_FS, /float kc = smoothstep\(0\.0, 0\.2, cov\)/);
   assert.match(LOBULE_PLATE_FS, /\(1\.0 - kc\)\);/, 'the plate edge line is weighted out over the collagen');
-  assert.match(LOBULE_PLATE_FS, /cf = mix\(cf, mix\(reliefColour\(cf, rs\), triRelief\(cf, rs\), uTri\), kc\)/);
+  assert.match(LOBULE_PLATE_FS, /cf = mix\(cf, mix\(reliefColour\(cf, rs\), triRelief\(cf, rs\), uTri \* \(1\.0 - uStainRet\)\), kc\)/, 'the Trichrome relief only under the Trichrome (not the Reticulin, docs/approved/reticulin.md)');
   assert.equal(RELIEF_LOD, 4);
   assert.equal(RELIEF_D_PX, 8, 'half a mip-4 texel: the slope never aliases into stripes');
   assert.ok(COLL_RELIEF_G > 0 && COLL_RELIEF_G < 100, 'the gain is the mock\'s subtle one');

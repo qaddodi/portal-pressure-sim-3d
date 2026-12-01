@@ -32,6 +32,7 @@ import { endTaper } from './lymph.ts';
 import { defaultCanvas, type MakeCanvas } from './plate.ts';
 import { LobuleFade, LobuleRoot } from './one-fade.ts';
 import { type CalloutSpot, calloutSpot, isCalloutName, CV_RING_AIR, TRACT_RING_R } from './callout-spot.ts';
+import type { StainKind } from './trichrome.ts';
 
 /** Tags hang just over the plate (it is flat: a point any higher would slide against the tissue as the view turns). */
 const ANCHOR_Z = 0.05;
@@ -44,7 +45,7 @@ const BILE_ID = 2_000_000;
 /** 2D's lymphatic caliber against the healthy flow (lobule-zoom-field.js lyWr): 1 at a normal rate. */
 const lyWr = (lr: number, k: number) => 1 + k * smooth(1, 4, lr) - 0.12 * (1 - smooth(0.3, 1, lr));
 
-export interface LobuleLayers { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean }
+export interface LobuleLayers { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean; reticulin?: boolean }
 export interface LobuleViewOptions { look?: LookId; reduceMotion?: boolean; canvas?: MakeCanvas }
 /** How long the surround takes to grey (or come back) when the lens changes (2D: the lens crossfade). */
 const GREY_MS = 350;
@@ -69,7 +70,10 @@ export class LobuleView {
   /** The state the model asks for (what `cur` eases toward): the micro 3D lobule builds its tiles and marks for THIS once, and eases between the two builds, instead of rebuilding for every eased step. */
   get goalState(): Readonly<Cur> { return this.goal; }
   private goal: Cur = { ...REST };
-  private layers: LobuleLayers = { lymph: true, zones: false, bile: true, trichrome: false };
+  private layers: LobuleLayers = { lymph: true, zones: false, bile: true, trichrome: false, reticulin: false };
+  /** The stain the figure shows now (stain.ts): the Lobule3D's stepStain sets it, one kind at a time; the neighbouring lobules' tile is painted in it. */
+  private stainShown: StainKind | null = null;
+  setStainShown(s: StainKind | null): void { if (s !== this.stainShown) { this.stainShown = s; this.dirty = true; } }
   /** The layers' fades, 0..1 (each eases over FLOW_FADE_MS: nothing pops). */
   lyFade = 1;
   bileFade = 0;
@@ -149,7 +153,7 @@ export class LobuleView {
   /** Every lens but Pressure (and the neutral one) greys the anatomy's organs; the neighbouring lobules take the same grey (2D: surroundGrade). */
   private greyGoal(): number { return this.lens !== 'pressure' && this.lens !== ('neutral' as LensId) ? 1 : 0; }
   /** The tissue the field should show: the model's targets (painted once per state, not every eased frame). */
-  private wantTissue(): void { this.field.want(this.look, this.fsQ(this.goal), this.layers.trichrome); }
+  private wantTissue(): void { this.field.want(this.look, this.fsQ(this.goal), this.stainShown); }
   /** The node pressures the Change, Congestion and `since` lenses count from (the healthy patient's, a pinned moment's, a slide's). */
   setReference(ref: ArrayLike<number> | null): void { this.ref = ref; this.dirty = true; }
   /** What the vessels' colour is worked out from now (the sinusoid view colours its lumen the same way); null before the first model. */
