@@ -28,7 +28,7 @@ The cards (1 Dec 1:51 PM, "more cards to work in?": every card that reads the pa
 - Pressure: Pressure along the circuit, HVPG and PPG ladder, Where the blood goes, Where the liver's blood comes from (1 Dec, 2:17 PM), Across the lobule, Pressures over time, HVPG tracing (finished, at the patient's free and wedged pressures). ~~Readouts~~ (removed 2:34 PM).
 - Look inside: Stiffness bar, Spleen stiffness (2:17 PM), Abdomen and ascites, Portal vein cross-section, ~~The two walls~~ (removed 2:17 PM), Doppler ultrasound, FibroScan, Endoscopy (the Tests card's own panes).
 - Decide: Algorithm path, Can carvedilol be stopped?, Hold or restart carvedilol (2:17 PM), Baveno VIII at a first visit (the Stiffness talk's zones slide with the patient's point), Trials.
-- Course: Bedside monitor, Starling forces.
+- Course: Bedside monitor, Lymph and ascites (was Starling forces; 1 Dec it became the Ascites talk's own card, window and forces, his "the one we have now sucks").
 Left on their slides: cards that compare several patients or play a slide's own course (the all-patients table, the plane of a talk's patients, curves, forests, the event graphs). An instrument card puts no device on the figure.
 
 Ruled 1 Dec, 2:17 PM (Mac screenshot):

@@ -51,7 +51,7 @@ export const REGISTRY = [
   // (the approved arrow table between the moment Compare pinned and now: rec 32)
   { id: 'thennow', group: 'Course', name: 'Then and now', kind: 'thennow', pane: null },
   { id: 'vitals', group: 'Course', name: 'Bedside monitor', kind: 'vitals', pane: null },
-  { id: 'fluid', group: 'Course', name: 'Starling forces', kind: 'fluid', pane: null },
+  { id: 'fluid', group: 'Course', name: 'Lymph and ascites', kind: 'fluid', pane: null },
   // (a Tests pane with no slide card: not in the gallery, owner 1 Dec 2:34 PM, "the readouts is a test card NOT a widget instrument card")
   { id: 'readouts', group: null, name: 'Readouts', kind: null, pane: 'readouts' },
 ] as const satisfies readonly { id: string; group: Group | null; name: string; kind: string | null; pane: PaneId | null }[];

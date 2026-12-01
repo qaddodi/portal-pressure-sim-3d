@@ -137,3 +137,9 @@ test('the gallery\'s new live cards (1 Dec): the stiffness and platelets plane, 
   assert.equal(s.cls, 'C');
   assert.ok(s.meld != null);
 });
+
+test('the gallery\'s lymph card is the Ascites talk\'s own card (window and forces, as ascites/start, lymph and balance draw it; owner, 1 Dec: "the one we have now sucks")', () => {
+  assert.match(read('src/ui/widgets/catalogue.tsx'), /<FluidCard frame=\{latest\.frame\} params=\{[^}]+\} window forces \/>/);
+  assert.match(read('src/decks/overlay/instruments.ts'), /const FLUID: Tool = \{ kind: 'fluid', window: true, forces: true \};/);
+  assert.match(read('src/ui/widgets/catalogue-list.ts'), /\{ id: 'fluid', group: 'Course', name: 'Lymph and ascites', kind: 'fluid', pane: null \}/);
+});
