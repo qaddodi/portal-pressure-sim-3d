@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DRAG_FADE, FLICK_PX, FLICK_SPEED, STEP_PX, dragOpacity, sidePlace, sidewaysHere, stageHeight, stepOf } from '../src/ui/widgets/foot-swipe.ts';
+import { FLICK_PX, FLICK_SPEED, STEP_PX, sidePlace, sidewaysHere, stageHeight, stepOf } from '../src/ui/widgets/foot-swipe.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
 import { slideCardW } from '../src/ui/layout/slide-scale.ts';
 import { panelBand } from '../src/ui/surface/panel-place.ts';
@@ -20,13 +20,6 @@ test('the let-go: past a quarter of the card (80 px at most) or a quick flick st
   assert.equal(stepOf(-FLICK_PX + 6, -2, W), 0, 'but never one shorter than 20 px (a tap that slid)');
   assert.equal(stepOf(-60, 0.8, W), 0, 'a flick back the other way at the let-go comes home');
   assert.equal(stepOf(-70, 0, 200), 1, 'a narrow card steps at its quarter');
-});
-
-test('the card under the finger fades with the drag but never below half while held', () => {
-  assert.equal(dragOpacity(0, W), 1);
-  assert.ok(Math.abs(dragOpacity(W / 2, W) - (1 - DRAG_FADE / 2)) < 1e-9);
-  assert.equal(dragOpacity(-5 * W, W), 1 - DRAG_FADE);
-  for (let dx = -W; dx <= W; dx += 7) assert.ok(dragOpacity(dx, W) >= 0.5 && dragOpacity(dx, W) <= 1);
 });
 
 test('the glass stands at the tallest card on screen (the leaving one too), bounded by the room', () => {
@@ -52,22 +45,44 @@ test('a phone held sideways: the card is the left column\'s one card, a slide ca
   for (const [w, h] of [[390, 844], [820, 1180], [1440, 900]] as const) assert.ok(!sidewaysHere(deviceClass(w, h)), `${w}x${h} is not`);
 });
 
-test('the sheet\'s motion: the sideways drag writes translate and opacity by the clock, the pull down is the shared one, the glass eases its height', () => {
+test('cards slide like cards, never fading (owner, 1 Dec 3:59 PM: "like swiping cards, no fade please"): the card before and after stand beside, the finger moves all three', () => {
   const sw = read('src/ui/widgets/foot-swipe.ts');
-  assert.match(sw, /follow\(\(v\) => put\(card, v, dragOpacity\(v, s\.w\)\), tag\)/, 'the card follows the finger from the claim');
+  assert.match(sw, /follow\(\(v\) => \{ for \(const c of els\) put\(c, v\); \}, tag\)/, 'the three cards follow the finger together');
+  assert.ok(!/opacity/.test(sw.replace(/^\s*\/\/.*$/gm, '')), 'the swipe writes no opacity');
   assert.ok(!/requestAnimationFrame|setTimeout|performance\.now/.test(sw), 'the one clock');
-  assert.match(sw, /card\.dataset\.flung = ''/, 'a stepped card goes on from where the finger left it');
+  assert.match(sw, /api\.step\(dir\);\n\s*const curve = move\(EASE_MOVE\);/, 'on a step the finger\'s offset eases out on the slots\' own curve');
   const ui = read('src/ui/widgets/WidgetsUi.tsx');
   const foot = ui.slice(ui.indexOf('function FootWidgets'), ui.indexOf('/** The widget cards\' screen part'));
-  assert.ok(!/dx\) > 40|onPointerUp=/.test(foot), 'no swipe that counts only once the finger lifts');
-  assert.match(foot, /useSheetSwipe\(box, close, \(\) => useWidgets\.getState\(\)\.open && !side, sheet\.shown\)/);
-  assert.match(foot, /stageHeight\(cards\.map/);
-  assert.match(foot, /'--wg-in-wait'/, 'a taller card waits for the glass to grow');
+  assert.match(foot, /const prev = stepCard\(card, -1\), next = stepCard\(card, 1\);/, 'the neighbours are the swipe\'s own steps');
+  assert.match(foot, /\{slot\(prev, 'prev'\)\}\{slot\(card, 'cur'\)\}\{slot\(next, 'next'\)\}/, 'drawn beside the card on screen, so the next one is ready under the finger');
+  assert.match(foot, /flushSync\(\(\) => live\.current\.step\(d\)\)/, 'the slots move in the let-go\'s own task');
+  assert.ok(!/usePresentList\(\[card\]/.test(foot), 'no crossfade of a leaving card and a new one');
+  assert.match(foot, /useSheetSwipe\(box, close, \(\) => useWidgets\.getState\(\)\.open && !side, sheet\.shown\)/, 'the pull down is the shared one');
+  assert.match(foot, /stageHeight\(\[hOf\(card\), hOf\(held\), hOf\(dragIn\)\]/, 'the glass holds the card going out and the one a finger brings in');
   const css = read('src/ui/widgets/widgets.css').replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.match(css, /\.wg-stage \{[^}]*transition: height var\(--d-small\) var\(--ease-move\)/, 'the glass eases to the next card\'s height');
-  assert.match(css, /\.wg-stage \.wg-card\.leaving \{ position: absolute; left: 0; right: 0; top: 0; \}/, 'the leaving card stands at the stage\'s top, inside the glass');
-  assert.match(css, /\.wg-stage \.wg-card\[data-flung\] \{ animation: none; \}/);
-  assert.match(css, /\.wg-stage \.wg-card\.from-right \{ animation: wg-from-right var\(--d-surface\) var\(--ease-arrive\) var\(--wg-in-wait, 0ms\) both; \}/);
+  // every rule that moves a phone card (the stage's) moves it by transform alone: no opacity in its keyframes, no fading animation on it
+  const stageRules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter((m) => m[1]!.includes('.wg-stage .wg-card'));
+  assert.ok(stageRules.length >= 6);
+  for (const m of stageRules) assert.ok(!/opacity/.test(m[2]!), `${m[1]!.trim()} does not fade`);
+  for (const k of ['wg-jin-r', 'wg-jin-l', 'wg-jout-l', 'wg-jout-r']) {
+    const kf = new RegExp(`@keyframes ${k} \\{([^]*?)\\}\\s*\\}`).exec(css)?.[1] ?? '';
+    assert.ok(kf && /transform/.test(kf) && !/opacity/.test(kf), `${k} slides, never fades`);
+  }
+  assert.ok(!/wg-from-right|wg-to-left|data-flung/.test(css), 'the old fading entrances and exits are gone');
+  assert.match(css, /\.wg-stage \.wg-card \{[^}]*animation: none; transition: transform var\(--d-small\) var\(--ease-move\);/, 'no card rise in the stage; slot changes slide');
+  assert.match(css, /\.wg-stage \.wg-card\.slot-prev \{ transform: translateX\(calc\(-100% - 12px\)\); \}/);
+  assert.match(css, /\.wg-stage \.wg-card\.slot-next \{ transform: translateX\(calc\(100% \+ 12px\)\); \}/);
+  assert.match(css, /\.wg-stage \.wg-card\.still \{ transition: none; \}/, 'on a jump the neighbours never cross the sheet');
+  assert.match(css, /\.wg-stage \{[^}]*overflow-x: clip;[^}]*transition: height var\(--d-small\) var\(--ease-move\)/, 'the neighbours are out of sight; the glass eases its height');
+});
+
+test('the rest of the phone sheet\'s motion: it rises once its card has drawn, the groups\' row eases away under the readings, on its side it scrolls', () => {
+  const css = read('src/ui/widgets/widgets.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /\.wg-foot\.opening:has\(> \.wg-stage > \.wg-card\.cur\[data-wait\]\) \{ visibility: hidden; animation-play-state: paused; \}/, 'the glass never rises empty');
+  assert.match(css, /\.wg-groups\[data-off\] \{ grid-template-rows: 0fr;/, 'the groups\' row eases away rather than popping');
+  const ui = read('src/ui/widgets/WidgetsUi.tsx');
+  const foot = ui.slice(ui.indexOf('function FootWidgets'));
+  assert.ok(!/\{readings \? null : <div className="wg-groups">/.test(foot), 'the groups\' row is never cut from the sheet');
   assert.match(css, /\.wg-foot\.side \{[^}]*overflow-y: auto[^}]*touch-action: pan-y/, 'on its side the sheet scrolls up and down under the finger');
   assert.match(css, /\.wg-side \{[^}]*justify-content: center; pointer-events: none;/, 'centred top to bottom, the band itself takes no presses');
 });
