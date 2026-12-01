@@ -134,3 +134,12 @@ test('blur off keeps the tint, never an opaque slab: every surface in the glass 
   assert.ok(!/html\[data-noglass\] :where\([\s\S]*?\) \{[^}]*backdrop-filter: blur/.test(bare), 'blur off draws no blur');
   assert.match(bare, /@media \(prefers-reduced-transparency: reduce\) \{\s*html\[data-noglass\] :where\([\s\S]*?background: var\(--surface\) !important/);
 });
+
+// Fable rec 22: the widget cards are in BOTH lists (glass and its reduced-transparency twin), and a browser with no backdrop blur gives them the solid surface.
+test('the widget cards are in the reduced-transparency lists and have a no-blur fill', () => {
+  const cards = ['.wg-col > .wg-card', '.wg-gallery', '.wg-foot', '.wg-card.dragging', '.wg-col .wg-rt.pinned > .pz-tile'];
+  const lists = bare.split('@media (prefers-reduced-transparency: reduce) {').slice(1).map((x) => x.slice(0, x.indexOf('background: var(--surface) !important'))).filter((x) => x.includes('.pz-jump'));
+  assert.ok(lists.length >= 2, 'both reduced-transparency lists found');
+  for (const l of lists) for (const c of cards) assert.ok(l.includes(c), `${c} missing from a reduced-transparency list`);
+  assert.match(bare, /@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{\s*html:not\(\[data-noglass\]\) :where\(\.wg-col > \.wg-card[^}]*background: var\(--surface\) !important/);
+});
