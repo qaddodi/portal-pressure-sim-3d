@@ -52,9 +52,5 @@ export function markedKeys(s: LinkState): Set<string> {
 /** The vessels a card's pointed word lights on the figure ([] with none). */
 export const vesselsOfKey = (key: string | null): readonly string[] => (key ? LINK_VESSELS[key] ?? [] : []);
 
-/** The class a marked word wears (charts.css: the accent tone, eased; the word's size, weight and place never change). */
-export const LINK_ON = 'lk-on';
-/** The class a linked word on a coloured fill wears: it lights its vessel but is never retinted (TextShape.linkQuiet). */
-export const LINK_QUIET = 'lk-q';
-/** The class every linked word wears (charts.css: it takes the pointer, its colour eases). */
-export const LINK_WORD = 'lk';
+/** The classes a linked word wears (charts.css): kept with the chart text layer, which is in the boot entry. */
+export { LINK_ON, LINK_QUIET, LINK_WORD } from './text-layer.ts';

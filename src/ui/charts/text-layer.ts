@@ -6,7 +6,13 @@ import { clock } from '../../clock/frame.ts';
 import { D_SMALL } from '../motion.ts';
 import { measure } from './measure.ts';
 import type { Shape, TextShape } from './scene.ts';
-import { LINK_ON, LINK_QUIET, LINK_WORD, markedKeys, useLink } from './link.ts';
+
+/** The classes of a word that names a vessel (rec 84, link.ts; charts.css): every linked word, one on a coloured fill (never retinted), one marked now. Here, not in link.ts, so the boot
+ *  entry's text layer stays free of the link's keys and store (tests/boot-entry.test.ts): link-wire.ts, loaded with the first chart, tells the layer which keys are marked. */
+export const LINK_WORD = 'lk', LINK_QUIET = 'lk-q', LINK_ON = 'lk-on';
+let linkMarked: (key: string) => boolean = () => false;
+/** Which link keys are marked now (link-wire.ts sets it once its listeners start). */
+export function setLinkMarked(fn: (key: string) => boolean): void { linkMarked = fn; }
 
 /** Inter's baseline sits this far down a line box whose height is the font size (ascent .969, descent .241, line-height 1). */
 export const BASELINE_EM = 0.864;
@@ -58,7 +64,7 @@ interface Slot { fresh: boolean; el: HTMLSpanElement; txt: HTMLSpanElement; halo
 export function writeLink(el: HTMLElement, link: string, quiet = false): void {
   if (link) {
     el.setAttribute('data-link', link); el.classList?.add(LINK_WORD); el.classList?.toggle(LINK_QUIET, quiet);
-    el.classList?.toggle(LINK_ON, markedKeys(useLink.getState()).has(link));
+    el.classList?.toggle(LINK_ON, linkMarked(link));
   } else if (el.getAttribute?.('data-link') != null) { el.removeAttribute('data-link'); el.classList?.remove(LINK_WORD, LINK_ON, LINK_QUIET); }
 }
 

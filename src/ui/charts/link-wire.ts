@@ -7,6 +7,10 @@ import { setLayer } from '../../scene/intent.ts';
 import { sceneApi, usePick } from '../../scene/api.ts';
 import { NETWORK_BY_ID } from '../../scene/vessels/network.ts';
 import { LINK_ON, LINK_WORD, markedKeys, useLink, vesselsOfKey } from './link.ts';
+import { setLinkMarked } from './text-layer.ts';
+
+// (a word the text layer writes is marked as it comes in when its vessel is pointed at now)
+setLinkMarked((k) => markedKeys(useLink.getState()).has(k));
 
 /** A finger held this long on a linked word lights its vessel (the figure's own press-and-hold, gesture/controller.ts HOLD_MS). */
 export const LINK_HOLD_MS = 380;
