@@ -122,10 +122,11 @@ test('the TIPS figure draws every look and width: words 12 px or more, inside th
   const alphaOf = (f: { shapes: readonly { k: string }[] }, s: string) => (f.shapes as { k: string; s?: string; alpha?: number }[]).filter((x) => x.k === 'text' && x.s === s).map((x) => x.alpha);
   const fv = tipsFigureFrame(open, c, { lens: 'velocity', chart: true }), fp = tipsFigureFrame(open, c, { lens: 'pressure', chart: true });
   assert.equal(fv.shapes.length, fp.shapes.length, 'the lenses draw the same pieces, so a Chart glides from one to the other');
-  assert.deepEqual(alphaOf(fv, 'Peak velocity, cm/s'), [1]); assert.deepEqual(alphaOf(fp, 'Peak velocity, cm/s'), [0]);
+  assert.deepEqual(alphaOf(fv, 'cm/s'), [1]); assert.deepEqual(alphaOf(fp, 'cm/s'), [0]);
+  assert.ok(alphaOf(fv, 'Usual ')[0] === 1 && alphaOf(fp, 'Usual ')[0] === 0 && alphaOf(fv, 'Peak ')[0] === 1 && alphaOf(fv, '90 to 190')[0] === 1, 'the velocity ladder\'s brackets (V1, 1 Dec): the usual range, the peak');
+  assert.deepEqual(alphaOf(fv, 'PORTAL'), [1]); assert.deepEqual(alphaOf(fp, 'PORTAL'), [1], 'the zones stand once, at the chart\'s strength, under both lenses');
   assert.deepEqual(alphaOf(fv, 'mmHg'), [0]); assert.deepEqual(alphaOf(fp, 'mmHg'), [1]);
-  assert.deepEqual(alphaOf(fv, '126'), [1], 'the first gate\'s velocity (the 2D card\'s own number)'); assert.deepEqual(alphaOf(fp, '126'), [0]);
-  assert.ok(alphaOf(fp, 'PPG ')[0] === 1 && alphaOf(fv, 'PPG ')[0] === 0 && alphaOf(fp, '11.8')[0] === 1, 'the PPG bracket\'s words show in the pressure lens only (the ladder\'s bracket: the name, then the number)');
+    assert.ok(alphaOf(fp, 'PPG ')[0] === 1 && alphaOf(fv, 'PPG ')[0] === 0 && alphaOf(fp, '11.8')[0] === 1, 'the PPG bracket\'s words show in the pressure lens only (the ladder\'s bracket: the name, then the number)');
   assert.ok(alphaOf(fp, 'Across stent ')[0] === 1 && alphaOf(fp, '5.6')[0] === 1, 'the stent\'s own drop');
   assert.ok(fv.shapes.some((s) => s.k === 'text' && (s as { s: string }).s === 'RPV') && tipsFigureFrame(dips, c, { lens: 'velocity' }).shapes.some((s) => s.k === 'text' && (s as { s: string }).s === 'PV'), 'the veins\' names: RPV and RHV for the TIPS, PV and IVC for the DIPS');
   // no stent: nothing shows (every piece at strength 0)

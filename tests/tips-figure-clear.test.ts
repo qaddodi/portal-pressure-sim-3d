@@ -82,3 +82,21 @@ test('the velocity lens fills the chart box: the plot 18 px under the chart top 
     assert.ok(Math.abs(L.titleY! - L.cTop! - 6) < 1e-9, `${w}: title`);
   }
 });
+
+// The velocity lens is the pressure ladder's twin (owner's V1, 1 Dec 2026): the same zones, bare gridlines, a unit up the left edge, the line in the stent's own velocity colours, a "Usual" and
+// a "Peak" bracket. Across every case, look and width: its words stay inside the box and clear of each other, and the line wears more than one colour once the stent has a waist.
+test('the velocity ladder: its brackets stand inside the card and apart, and the line wears the stent\'s velocity colours', () => {
+  const CHART = (st: ReturnType<typeof stentState>, look: string, w: number) => tipsFigureFrame(st, ctxOf(look as never, w), { lens: 'velocity', labels: true, chart: true, keep: newKeep() });
+  eachLook((look) => {
+    for (const cs of CASES) for (const w of [240, 300, 330, 460, 600]) {
+      const f = CHART(stentState(cs as never, 'TIPS', null), look, w);
+      const words = (f.shapes.filter((s) => s.k === 'text') as TextShape[]).filter((t) => (t.alpha ?? 1) > 0.5 && (t.s === 'Usual ' || t.s === 'Peak '));
+      assert.equal(words.length, 2, `${look} ${w}: both brackets`);
+      for (const t of words) assert.ok(t.x >= 0 && t.x < f.w, `${look} ${w}: ${t.s} inside`);
+      assert.ok(Math.abs(words[0]!.y - words[1]!.y) >= 12, `${look} ${w}: the two brackets stand on their own rows`);
+    }
+  });
+  const f = CHART(stentState({ ...base, tipsRed: 0.4, tipsWaistLen: 3 } as never, 'TIPS', null), 'light', 330);
+  const cols = new Set((f.shapes.filter((s) => s.k === 'path') as PathShape[]).filter((s) => s.pen && s.pen.w >= 3 && s.pen.color[3] > 0.5).map((s) => s.pen!.color.slice(0, 3).map((x) => Math.round(x * 50)).join()));
+  assert.ok(cols.size > 1, 'a narrowed stent shows a change of colour along its line');
+});
