@@ -203,11 +203,13 @@ test('BRTO: a gastric varix bleeds, the shunt is closed within days, the esophag
   assert.ok(bandDays(b).every((d) => d > brto.day) && g.every((x) => x >= 14 && x <= 35), `bands every 2 to 4 weeks, after the BRTO (${g})`);
 });
 
-test('Pregnancy: propranolol and banding in the second trimester (14 to 27 weeks), delivery at term, and the varices were bigger in the pregnancy than before it', () => {
+// (primary prophylaxis is a beta-blocker or band ligation, not both: owner, 1 Dec 2026, Pregnancy slide 5; her CSPH calls for the beta-blocker, so the course has no bands)
+test('Pregnancy: propranolol in the second trimester (14 to 27 weeks) and no bands, delivery at term, and the varices were bigger in the pregnancy than before it', () => {
   const b = by('hist-pregnancy'), c = COURSES.find((x) => x.id === 'hist-pregnancy')!, r = c.ramps![0]!;
   const wk = (d: number) => r.a + (r.b - r.a) * (d - r.from) / (r.to - r.from);
-  const prop = find(b, (e) => e.step === 'prop')!, band = find(b, (e) => e.step === 'band')!, del = find(b, (e) => e.step === 'delivery')!;
-  assert.ok(wk(prop.day) >= 14 && wk(prop.day) < 28 && wk(band.day) >= 14 && wk(band.day) < 28, 'second trimester');
+  const prop = find(b, (e) => e.step === 'prop')!, del = find(b, (e) => e.step === 'delivery')!;
+  assert.ok(wk(prop.day) >= 14 && wk(prop.day) < 28, 'second trimester');
+  assert.ok(!c.steps.some((s) => (s as { act?: string }).act === 'band'), 'a beta-blocker or bands, not both');
   assert.equal(pr(prop).drugs.propranolol, true);
   assert.equal(pr(prop).drugs.carvedilol, false, 'propranolol is the usual choice');
   assert.equal(wk(del.day), 38, 'delivered at term');

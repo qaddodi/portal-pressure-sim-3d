@@ -17,7 +17,7 @@
 5. A TIPS that has narrowed: a TIPS for ascites, then months of stenosis; the gradient is over 12 again, the fluid is back, and Doppler picks it up.
 
 ## Seven more (24 Nov, not yet seen by him: built on his word "do like 7 of those that the model supports")
-6. Bleed, TIPS in 24 hours (Child-Pugh B, active bleeding at endoscopy). 7. Hepatitis C cured, pressure persists (carvedilol, DAA, SVR12, HVPG still 10 or more). 8. Alcohol cirrhosis, recompensated (abstinence, carvedilol, diuretics off, a year on). 9. PSVD: a bleed with a normal HVPG. 10. Gastric varix bleed, BRTO (esophageal varices after it). 11. Cirrhosis in pregnancy (propranolol and bands in the second trimester). 12. Cardiac cirrhosis (HVPG normal, wedged pressure high, tricuspid repair).
+6. Bleed, TIPS in 24 hours (Child-Pugh B, active bleeding at endoscopy). 7. Hepatitis C cured, pressure persists (carvedilol, DAA, SVR12, HVPG still 10 or more). 8. Alcohol cirrhosis, recompensated (abstinence, carvedilol, diuretics off, a year on). 9. PSVD: a bleed with a normal HVPG. 10. Gastric varix bleed, BRTO (esophageal varices after it). 11. Cirrhosis in pregnancy (propranolol in the second trimester, no bands: 1 Dec 2026, his ruling that primary prophylaxis is a beta-blocker or band ligation, not both). 12. Cardiac cirrhosis (HVPG normal, wedged pressure high, tricuspid repair).
 Not built from the 12 proposed (the model cannot yet): MASH on a GLP-1, ACLF, JAK2 PVT, a Budd-Chiari TIPS history. See the thread's list of what the model would need.
 
 ## How it is built (so it stays true)

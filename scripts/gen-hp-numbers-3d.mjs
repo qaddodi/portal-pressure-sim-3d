@@ -41,11 +41,11 @@ for (const id of HP_IDS) {
   const at = (sid) => { const j = d.slides.findIndex((s) => s.id === sid); return j >= 0 ? fps[j] : null; };
   // a deck departs from 2D when a reading moved, or when a {token} prints another text than the 2D card does (the words moved: {hvpg:0} prints the tile's one decimal, 26 Nov)
   const prints = (s, i) => tokensOf(`${s.line} ${s.vignette ?? ''}`).map(({ raw }) => plainText(raw, fps[i], at));
-  const drift = d.slides.some((s, i) => Object.entries(g[i].fp).some(([k, v]) => !(typeof fps[i][k] === 'number' && close(fps[i][k], v))) || prints(s, i).some((x, j) => x !== g[i].tokens[j]?.[1]));
+  const drift = d.slides.some((s, i) => Object.entries(g[i].fp ?? {}).some(([k, v]) => !(typeof fps[i][k] === 'number' && close(fps[i][k], v))) || prints(s, i).some((x, j) => x !== g[i].tokens[j]?.[1]));
   if (!drift) continue;
   out.decks[id] = d.slides.map((s, i) => ({
     id: s.id,
-    fp: Object.fromEntries(Object.keys(g[i].fp).map((k) => [k, scalars(fps[i])[k]])),
+    fp: Object.fromEntries(Object.keys(g[i].fp ?? {}).map((k) => [k, scalars(fps[i])[k]])),
     tokens: tokensOf(`${s.line} ${s.vignette ?? ''}`).map(({ raw }, j) => {
       const t = parseToken(raw.slice(1, -1)), mine = plainText(raw, fps[i], at), old = g[i].tokens[j];
       if (old && old[1] !== mine) console.log(`${id}/${s.id}: ${raw} prints ${mine} (2D ${old[1]})${t.kind === 'value' ? '' : ' [not a reading]'}`);

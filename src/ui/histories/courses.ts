@@ -11,7 +11,7 @@
 //   Alcohol, abstinent: the cause removed, the fibrosis regresses, the fluid goes, diuretics stop, and a year without complications is recompensation.
 //   PSVD: large varices and a first bleed with a normal HVPG; the gradient from the portal vein, not the wedged pressure, tells the story. Secondary prophylaxis: a beta-blocker and banding to eradication.
 //   BRTO: a bleeding gastric varix, the shunt it drains by closed; the esophageal varices that follow are the price, treated like any other.
-//   Pregnancy: portal pressure rises with the blood volume; a beta-blocker and banding in the second trimester, delivery at term.
+//   Pregnancy: portal pressure rises with the blood volume; a beta-blocker in the second trimester (not banding as well), delivery at term.
 //   Cardiac cirrhosis: congestion from a failing right heart; diuretics, then the valve and the heart treated; the HVPG stays normal throughout.
 import type { Course } from './types.ts';
 import type { CaseLook } from '../case/types.ts';
@@ -290,7 +290,7 @@ export const COURSES: readonly Course[] = [
     id: 'hist-pregnancy', name: 'Cirrhosis in pregnancy', group: 'Pregnancy', where: 'Varices in pregnancy',
     // (the weeks are the ramp's: week = 6 + (day - 30) / 7. The trimesters start at 14 and 28 weeks, Days 86 and 184.)
     chapters: [
-      { label: 'Before pregnancy' }, { at: 'preg', label: 'First trimester' }, { at: { day: 86 }, label: 'Second trimester: scope, propranolol, bands' },
+      { label: 'Before pregnancy' }, { at: 'preg', label: 'First trimester' }, { at: { day: 86 }, label: 'Second trimester: scope, propranolol' },
       { at: { day: 184 }, label: 'Third trimester: pressure climbing' }, { at: 'delivery', label: 'After delivery' },
     ],
     preset: 'csph', days: 330, init: { cirrhosis: 0.65 },
@@ -304,21 +304,20 @@ export const COURSES: readonly Course[] = [
         note: { title: 'Screening endoscopy', detail: 'The first look at the varices, in the second trimester, with sedation and fetal monitoring: large varices with red wale signs.', sev: 'danger' },
       },
       { day: 114, id: 'prop', set: { drugs: { propranolol: true } }, detail: 'Propranolol, 20 mg twice a day, raised to a heart rate of 55 to 60. It is the usual beta-blocker in pregnancy.' },
-      { day: 128, id: 'band', act: 'band', detail: 'Banding at 20 weeks, because the varices are large and high risk.' },
-      { day: 156, id: 'band2', act: 'band', detail: 'A second session at 24 weeks. The varices stay small for the delivery.' },
+      // (a beta-blocker or band ligation in primary prophylaxis, not both: owner, 1 Dec 2026, Pregnancy slide 5. Her CSPH calls for the beta-blocker, so she has no bands.)
       {
         day: 191, id: 'third',
         note: {
           title: 'Pressure climbing, no scope now', sev: 'danger',
           detail: 'The blood volume peaks in the third trimester and the gradient is back over 12, so bleeding is more likely. '
-            + 'No scope until after the delivery: the propranolol stays at the full dose and no more bands are put in. '
+            + 'No scope until after the delivery: the propranolol stays at the full dose. '
             + 'Plan a short second stage, and scope again about 6 weeks after the delivery.',
         },
       },
       { day: 254, id: 'delivery', set: { gestation: 0 }, label: 'Delivery', detail: 'Vaginal delivery at 38 weeks with a short second stage. The propranolol goes on after, as it is safe in breastfeeding.' },
     ],
-    story: 'Compensated cirrhosis; pregnant on Day {preg}. The varices are first scoped in the second trimester, Day {egd}: propranolol that day and bands on Day {band} and {band2}. The pressure climbs again from Day {third}, with no scope until after the delivery on Day {delivery}.',
-    path: 'Pregnancy, scope, propranolol, bands, delivery',
+    story: 'Compensated cirrhosis; pregnant on Day {preg}. The varices are first scoped in the second trimester, Day {egd}: propranolol that day, and no bands. The pressure climbs again from Day {third}, with no scope until after the delivery on Day {delivery}.',
+    path: 'Pregnancy, scope, propranolol, delivery',
     state: ['hvpg', 'meds'],
     // (pregnancy raises the blood volume and the flow into the gut and the spleen, and delivery lets it fall: both on the Circuit's splanchnic inflow, in the flow lens)
     play: { stops: [

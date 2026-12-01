@@ -83,7 +83,7 @@ test('every stop of a pregnancy says its week, and a course with no such clock s
   const { stops, v } = await caseOf('hist-pregnancy');
   const egd = stops.findIndex((s) => s.title === 'Screening endoscopy');
   assert.equal(stops[egd]!.when, '18 weeks');
-  assert.equal(kickerWords(stops, egd, chapterAt(v.chapters, stops[egd]!.day)), `Stop ${egd + 1} of ${stops.length} · Day 114 · 18 weeks · Second trimester: scope, propranolol, bands`);
+  assert.equal(kickerWords(stops, egd, chapterAt(v.chapters, stops[egd]!.day)), `Stop ${egd + 1} of ${stops.length} · Day 114 · 18 weeks · Second trimester: scope, propranolol`);
   assert.match(continueWords(stops, egd - 1)!, /^Continue to Day 114 · 18 weeks · Screening endoscopy$/);
   assert.equal(continueWords(stops, egd - 1, true), 'Continue to Day 114 · 18 weeks', 'the phone says the week when the line fits');
   for (let i = 0; i < stops.length - 1; i++) assert.ok(continueWords(stops, i, true)!.length <= SHORT_LINE_FITS, `stop ${i + 1}: the phone's Continue fits its button`);
