@@ -9,7 +9,7 @@
 // the equation and the tiles' readings), then what to say (the notes), the question for the room with its answer, and the sources the note names, set apart in small type.
 // A slide that was cut into several cards (overlay.ts SPLIT_PAGES) is one block: its cards' words in order, its note and question once.
 // Black ink on white in any look and on any paper size; one column a person can read at arm's length; no block breaks across a page.
-import type { Deck, Slide } from '../../decks/schema.ts';
+import type { Deck, Slide, EqPart } from '../../decks/schema.ts';
 import { parseLine, type Piece } from '../text/line.ts';
 import { reading, lineText } from './line-text.ts';
 import { outlineOf, OBJECTIVES_HEAD, OUTLINE_HEAD } from '../../decks/outline.ts';
@@ -37,6 +37,20 @@ function lineHTML(line: string, fp: Fp | null, fpAt: (id: string) => Fp | null):
       default: return esc(p.text);
     }
   }).join('');
+}
+
+/** A slide's equation as HTML, as the card sets it (TeachingCard's MathML): a term's subscript under it ("P" with "portal vein" below, never a bare "P"), a fraction's halves
+ *  over a slash. Its plain `text` alone dropped every subscript, so eight slides printed "PPG = P − P" and "SAAG = Albumin − Albumin". */
+export function eqHTML(parts: readonly EqPart[]): string {
+  const subIn = (ps: readonly EqPart[] | undefined): boolean => !!ps?.some((q) => !!q.sub || subIn(q.num) || subIn(q.den));
+  return parts.map((p) => {
+    // (a fraction prints its own plain reading, "P ⋅ r / w", unless a half carries a subscript: then its halves, "1 / R" with "total" below)
+    if (p.tag === 'mfrac' && p.num?.length && p.den?.length && (subIn(p.num) || subIn(p.den))) {
+      const half = (h: readonly EqPart[]) => (h.length > 1 ? `(${eqHTML(h)})` : eqHTML(h));
+      return `${half(p.num)} / ${half(p.den)}`;
+    }
+    return p.sub ? `${esc(p.text)}<sub>${esc(p.sub)}</sub>` : esc(p.text);
+  }).join(' ');
 }
 
 /** A note's own sentences and the ones that only name its sources ("Source: Baveno VIII 4.6; AASLD 2024."), which print apart, small, at the foot of the block. */
@@ -128,7 +142,7 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
 .screen { margin: 14px 0 0; padding: 12px 16px 13px; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px;
   color: var(--ink-2); font-size: 13.5px; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .screen p { margin: 0; } .screen p + p { margin-top: 6px; } .screen b { color: var(--ink); font-weight: 600; }
-.screen .case { font-style: italic; } .screen .eq { font: 15px/1.4 'STIX Two Math', 'Cambria Math', 'Source Serif 4', serif; color: var(--ink); }
+.screen .case { font-style: italic; } .screen .eq { font: 15px/1.4 'STIX Two Math', 'Cambria Math', 'Source Serif 4', serif; color: var(--ink); } .screen .eq sub { font-size: .72em; line-height: 0; }
 .screen .rd { color: var(--ink-3); font-size: 12.5px; } .screen .rd b { color: var(--ink-2); }
 .line-say { margin: 16px 0 0; } .line-say p:last-child { margin: 0; font-size: 17px; line-height: 1.45; font-weight: 500; color: var(--ink); }
 .say { margin: 16px 0 0; } .say p { margin: 0; } .say p + p { margin-top: 8px; }
@@ -186,8 +200,7 @@ function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At): string {
   if (c) rows.push(`<p class="case">${esc(c.text)}${parts[0]!.caseQ ? ` ${esc(parts[0]!.caseQ)}` : ''}</p>`);
   parts.forEach((s, i) => {
     if (s.line) rows.push(`<p>${lineHTML(s.line, fps[i] ?? null, fpAt)}</p>`);
-    const eq = s.eq?.map((p) => p.text).join(' ');
-    if (eq) rows.push(`<p class="eq">${esc(eq)}</p>`);
+    if (s.eq?.length) rows.push(`<p class="eq">${eqHTML(s.eq)}</p>`);
     if (s.caveat) rows.push(`<p>${lineHTML(s.caveat, fps[i] ?? null, fpAt)}</p>`);
   });
   const t = tilesHTML(parts.at(-1)!, fps[parts.length - 1] ?? null);

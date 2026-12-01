@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
-import { handoutHTML, lineText, splitSources, blocksOf, minuteAt, CSS } from '../src/ui/deck/handout.ts';
+import { handoutHTML, lineText, splitSources, blocksOf, minuteAt, CSS, eqHTML } from '../src/ui/deck/handout.ts';
+import type { EqPart } from '../src/decks/schema.ts';
 import { SPLIT_PAGES } from '../src/decks/overlay.ts';
 import { userDeck } from '../src/ui/deck/user-deck.ts';
 import type { Deck } from '../src/decks/schema.ts';
@@ -75,4 +76,21 @@ test('the print rules: no block breaks across a page, any paper size, ink on whi
   assert.match(CSS, /@page \{ margin: [^}]*\}/);
   assert.doesNotMatch(CSS, /@page \{[^}]*size:/, 'the paper is the reader\'s (Letter or A4)');
   assert.match(CSS, /print-color-adjust: exact/);
+});
+
+test('every equation of every talk prints each subscript the card sets under its term (the page printed "PPG = P − P" and "SAAG = Albumin − Albumin" on eight slides)', async () => {
+  const subs = (ps: readonly EqPart[] | undefined): string[] => (ps ?? []).flatMap((p) => [...(p.sub ? [p.sub] : []), ...subs(p.num), ...subs(p.den)]);
+  let n = 0;
+  for (const d of await all()) {
+    const html = handoutHTML(d, []);
+    for (const s of d.slides) {
+      if (!s.eq?.length) continue;
+      const eq = eqHTML(s.eq);
+      assert.ok(html.includes(`<p class="eq">${eq}</p>`), `${d.id}/${s.id}: its equation prints`);
+      for (const sub of subs(s.eq)) { n++; assert.ok(eq.includes(`<sub>${sub}</sub>`), `${d.id}/${s.id}: "${sub}" prints under its term: ${eq}`); }
+    }
+  }
+  assert.ok(n >= 16, `the subscripts the talks carry today are all checked (${n})`);
+  assert.equal(eqHTML([{ tag: 'mi', text: 'P', sub: 'portal vein' }, { tag: 'mo', text: '−' }, { tag: 'mi', text: 'P', sub: 'IVC' }]), 'P<sub>portal vein</sub> − P<sub>IVC</sub>');
+  assert.equal(eqHTML([{ tag: 'mfrac', text: 'P ⋅ r / w', num: [{ tag: 'mi', text: 'P' }], den: [{ tag: 'mi', text: 'w' }] }]), 'P ⋅ r / w', 'a fraction with no subscript keeps its own reading');
 });
