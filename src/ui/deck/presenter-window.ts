@@ -31,6 +31,8 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .pv-bar button.go { background: var(--accent); border-color: transparent; color: #fff; }
 .pv-bar button:disabled { opacity: .4; cursor: default; }
 .pv-bar small { margin-left: auto; color: var(--text-2); }
+.pv-do { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text-2); } .pv-do b { color: var(--text); font-weight: 600; margin-right: 6px; }
+.pv-src { margin: 0; font-size: 12px; line-height: 1.45; color: var(--text-2); }
 .pv-link { margin-left: auto; font-size: 12px; color: var(--text-2); } .pv-link[data-on="false"] { color: var(--danger); font-weight: 600; }
 .pv-wait { margin: auto; color: var(--text-2); font-size: 18px; text-align: center; }
 `;
@@ -42,7 +44,7 @@ const mmss = (ms: number) => {
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string | null): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e;
 }
-interface View { kicker: string; title: string; line: string; say?: string; notes: string; ask: [string, string] | null }
+interface View { kicker: string; title: string; line: string; say?: string; notes: string; ask: [string, string] | null; do?: string; sources?: string; askLabel?: string }
 interface State { deck: { title: string; n: number }; i: number; beat: number; beats: number; cur: View; next: View | null; talk0: number; slide0: number }
 
 export function run(): void {
@@ -86,11 +88,16 @@ export function run(): void {
     if (cur.kicker) main.append(el('p', 'pv-kick', cur.kicker));
     main.append(el('h1', 'pv-title', cur.title));
     if (cur.line) main.append(el('p', 'pv-line', cur.line));
+    if (cur.do) { const d = el('p', 'pv-do'); d.append(el('b', '', 'Do'), cur.do); main.append(d); }
     const nx = el('p', 'pv-next'); nx.append('Next: ', ...(next ? [el('b', '', next.title)] : ['the end']));
     main.append(nx);
     if (cur.say) main.append(el('p', 'pv-cap', 'Say'), el('p', 'pv-say', cur.say));
     if (cur.notes) main.append(el('p', 'pv-cap', cur.say ? 'Background' : 'Notes'), el('p', 'pv-notes', cur.notes));
-    if (cur.ask) { const a = el('div', 'pv-ask'); a.append(el('p', 'q', cur.ask[0])); if (cur.ask[1]) a.append(el('p', 'a', cur.ask[1])); main.append(el('p', 'pv-cap', 'Discussion question'), a); }
+    if (cur.ask) {
+      const a = el('div', 'pv-ask'); a.append(el('p', 'q', cur.ask[0])); if (cur.ask[1]) a.append(el('p', 'a', cur.ask[1]));
+      main.append(el('p', 'pv-cap', cur.askLabel || 'Ask the room'), a);
+    }
+    if (cur.sources) main.append(el('p', 'pv-src', `Sources: ${cur.sources}`));
     tick();
   }
   if (ch) ch.onmessage = (e) => {

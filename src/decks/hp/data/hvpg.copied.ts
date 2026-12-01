@@ -309,7 +309,7 @@ export const DECK: CopiedDeck = {
    "line": "The HVPG stays normal because the thrombus lies upstream of the sinusoids; a direct measurement would show a PPG of {ppg}.",
    "notes": "Portal pressure can be measured directly: during TIPS, through a needle into a portal branch (transhepatic or transjugular), or by an endoscopic ultrasound-guided needle. A PPG >5 mmHg is portal hypertension, as for the HVPG, and after a TIPS for variceal bleeding a PPG <12 mmHg is the reference (AASLD 2024). In the model the portal pressure is measured at the confluence, upstream of the thrombus, so the PPG is high while the HVPG, measured downstream, is normal. The large pressure drop is at the thrombus, not in the sinusoids. In practice Doppler ultrasound or CT makes the diagnosis, and a cavernoma is not punctured for a pressure measurement; portal vein thrombosis is used here because it shows the discrepancy between the two gradients most clearly. At the bedside the HVPG misleads in presinusoidal disease such as PSVD or schistosomiasis, with varices and a normal WHVP.",
    "ask": [
-    "A patient with varices has a normal HVPG and a patent portal vein. Which measurement detects the resistance, and where is it obtained?",
+    "Another patient has varices, a normal HVPG and a patent portal vein. Which measurement detects the resistance, and where is it obtained?",
     "The PPG, measured in the portal vein itself (at TIPS, transhepatically, or by an EUS-guided needle), upstream of the resistance."
    ],
    "vignette": "A 41-year-old man has had variceal bleeding. His liver tests are normal, and imaging shows a chronic portal vein thrombus."
