@@ -71,3 +71,13 @@
    taller than its room and the last two lines ("Protein crosses..." and "A pressure rise raises lymph flow at once") were cut at the card's foot (audit f9a5d2e0, Ascites 8). The drawing is as wide as its box and as
    tall as 276/600 of that, so a narrower box is a shorter one: the width is what the screen's height leaves after the words (the 72 px the panel leaves, the words and their padding: about 490 px), never under 180 px, centred. */
 .pz.stack .pzw-art { align-self: center; width: 100%; max-width: max(180px, calc((100svh - 490px) * 300 / 276)); }
+
+/* Then and now (the Course card): the comparison table's own rules (.pz-table, app-04-presenter.css) in a card that is never a slide; its two legend lines share one place, so it never changes height. */
+.pz-thennow { --cs: var(--fs-data, 13px); width: 100%; min-width: 0; box-sizing: border-box; color: var(--text); }
+.pz-thennow .pz-table tbody tr { cursor: default; }
+.pz-thennow .pz-table th, .pz-thennow .pz-table td { padding: .5em .35em; }
+.pz-thennow .pz-table thead th.num span { display: block; white-space: normal; line-height: 1.15; }
+.pz-thennow .pz-table tbody th { white-space: nowrap; }
+.pz-tn-foot { display: grid; margin: .6em 0 0; }
+.pz-tn-foot > span { grid-area: 1 / 1; transition: opacity var(--d-flip, .2s) var(--ease-move, ease); }
+.pz-tn-foot > span[data-on="0"] { opacity: 0; pointer-events: none; }
