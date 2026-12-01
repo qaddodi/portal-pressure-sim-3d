@@ -27,3 +27,8 @@ export function heldBy(root: HTMLElement): number {
  *  reaches its box while the card slides in. */
 export const OPEN_CHARTS = '[data-chart]:not([data-built]), .sh-lazyhold, [data-pending-tool]';
 export const openCharts = (root: HTMLElement): number => root.querySelectorAll(OPEN_CHARTS).length;
+
+/** Charts drawn but whose numbers are still being worked out (charts/fit.ts waitingFrame: one quiet line where the plot will be). A widget card that is not the one on a phone's screen waits for
+ *  them, unseen, for its longest wait (card-lock.ts LOCK_WAIT_MS), so its first visible frame is its chart; past that, or on a phone's card on screen, the line itself is the first frame. */
+export const WAITING_CHARTS = '[data-chart-waiting]';
+export const waitingCharts = (root: HTMLElement): number => root.querySelectorAll(WAITING_CHARTS).length;

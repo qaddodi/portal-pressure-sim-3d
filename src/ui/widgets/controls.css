@@ -17,6 +17,9 @@
 .wg-actb > span[aria-hidden] { visibility: hidden; }
 /* Endoscopy's foot line: the position, then Band at its end */
 .wg-card .pz-tool[data-kind="scope"] .endo-ffoot { justify-content: space-between; gap: 10px; height: auto; min-height: var(--hit, 36px); }
+/* Band stands at the foot line's end, where Measure, Eat a meal and every card's action stand (external card review #9). It was put there by space-between beside the position words, and a
+   card's data box hides those words (app-09-tests.css .pz-data.has-tool ... .endo-pos), so Band was the line's only item and sat at its start, under the picture's left edge. */
+.wg-card .pz-tool[data-kind="scope"] .endo-ffoot > .endo-band { margin-left: auto; }
 
 /* Watch a procedure (card-controls.md B1): the top's one room, then the procedures as ruled rows. The idle words and the playing rail are stacked in the room and fade between them; the room
    is sized by the longest line it can say (laid under the live one, unseen), so the card never grows. */

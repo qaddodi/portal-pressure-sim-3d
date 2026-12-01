@@ -57,7 +57,7 @@ export function FlowTimeCard({ trail, k = 1, lines = MEAL_LINES, clock: ck = 'me
           ctx.current = c;
           if (ser) return flowTimeFrame(spec, shown.current, c).frame;
           const band = rx.length ? 1.4 + 0.32 * rx.length : 0;
-          return pendingFrame(`flowtime|${ck}`, c.w, height ?? flowTimeFit(Math.max(160, c.w), c.type.sm, lines, band, room, cap));
+          return pendingFrame(`flowtime|${ck}`, c.w, height ?? flowTimeFit(Math.max(160, c.w), c.type.sm, lines, band, room, cap), '', c);
         }}
       />
     </div>

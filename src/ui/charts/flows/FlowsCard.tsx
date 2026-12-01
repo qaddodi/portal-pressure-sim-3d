@@ -34,7 +34,7 @@ export function FlowsCard({ of = 'portal', input, healthy, reserve = false }: { 
     <div className="pz-flows" data-of={of}>
       <Chart tag="chart:flows" deps={[key]} memo={`flows|${of}`} label={of === 'inflow' ? 'Hepatic inflow' : 'Distribution of portal venous flow'}
         build={(c) => {
-          if (!parts) return pendingFrame(`flows|${of}`, c.w, Math.round(8 * c.type.sm));
+          if (!parts) return pendingFrame(`flows|${of}`, c.w, Math.round(8 * c.type.sm), '', c);
           const o = flowsFrame({ of, parts, healthy: hParts, tiers: tiers.current, reserve }, c); tiers.current = o.tiers; return o.frame; }} />
     </div>
   );

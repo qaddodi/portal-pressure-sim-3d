@@ -27,6 +27,7 @@ import { HvpgPicture, InstrumentPicture, ZonesPicture, type InstrumentId } from 
 import { WatchPicture } from './watch.tsx';
 import { StentPicture } from './stent.tsx';
 import { lazyRetry } from '../../boot/lazy-retry.ts';
+import { WAIT_WORDS } from '../charts/fit.ts';
 import { LazyBoundary } from '../shell/LazyBoundary.tsx';
 
 // (the two Decide cards that ask the engine "what next": read in when one is first shown, as the Closest trial card is)
@@ -167,7 +168,8 @@ export function Picture({ id, square }: { id: CardId; square: number }): ReactNo
   const f = useLiveFp(), healthy = useHealthyFp(), pinned = usePinnedFp(), pinnedName = usePinnedName();
   const raw: unknown = f, chart = isChartFp(raw) ? raw : null;
   if (isStill(id)) return still(id, square);
-  if (!f || !chart) return null;
+  // (the model has not given its first frame yet: the card says so in the place its picture will take, never a card of its head alone: review #7; charts/fit.ts WAIT_WORDS)
+  if (!f || !chart) return <p className="wg-waitline" data-chart-waiting="">{WAIT_WORDS}</p>;
   switch (id) {
     // (the moment Compare has pinned: the slide chart's own dotted earlier line, named as Tests' legend names it; owner's pick P1, 1 Dec 2026, docs/approved/widget-cards.md)
     case 'profile': return <ProfileLive fp={chart} healthy={healthy} pinned={pinned} pinnedName={pinnedName} />;

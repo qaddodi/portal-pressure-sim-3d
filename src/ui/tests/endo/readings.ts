@@ -17,6 +17,14 @@ export const scopeOptions = (t?: Record<string, unknown> | null): EndoOpt => ({
 });
 const NO_OPT: EndoOpt = { air: 0, red: null, readings: false };
 
+/** The scope card's two words, the grade (left) and the red signs (right), on a slide's card and the Endoscopy widget alike. Each names what it is about, never a bare "None" (external card
+ *  review #9, 1 Dec 2026): no varices at all, varices banded flat under the cut-off (present, grade None: the bands are still on the wall), or no red signs on what is there. */
+export function cornerWords(rd: { present: boolean; grade: string; redOn: boolean }): [string, string] {
+  if (rd.grade === '—') return ['—', '—'];   // (no model frame yet: both wait alike)
+  const left = rd.grade === 'None' ? (rd.present ? W.corner.banded : W.corner.noVarices) : rd.grade;
+  return [left, rd.redOn ? W.red.word : W.corner.noRed];
+}
+
 /** What the readings print for a frame (one place: the pane renders it and the test reads it). */
 export function readingsOf(f: Any, opt: EndoOpt = NO_OPT, pin: { d: number; ptm: number } | null = null) {
   const m = metricsOf(f), vx = m?.varix;

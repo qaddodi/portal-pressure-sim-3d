@@ -26,7 +26,7 @@ import { placeInGroup, stepCard, useWidgets } from './store.ts';
 import { COL_FOOT, PIC_CLASSES, bodyTopIn, seenBody, columnRect, footPlace, galleryRect, pinsHere, pinsThatFit, waitingWords, widgetCardW } from './place.ts';
 import { readBox, readMetric } from '../layout-snap.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
-import { openCharts } from '../cards/card-want.ts';
+import { openCharts, waitingCharts } from '../cards/card-want.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { LOCK_WAIT_MS, SWAP_MS, heldHeight, holdHeight, lockOf, mayShow, type Lock } from './card-lock.ts';
 import { noteGrew } from '../cards/box-lock.ts';
@@ -53,6 +53,9 @@ interface CardProps {
   onMenu?(x: number, y: number, flip: { can: boolean; face: 'front' | 'back'; flip(): void }): void;
   /** a key on the card while it has the focus (a pinned card: Alt and the arrow keys move it, rec 85); it takes the focus when given */
   onKey?(e: ReactKeyboardEvent<HTMLElement>): void;
+  /** the card on a phone's screen: it shows once its code and charts are in, without waiting for numbers still being worked out (their chart says so: charts/fit.ts waitingFrame), so the
+   *  slot is never blank while they come (external card review #7) */
+  eager?: boolean;
 }
 function SlidePicture({ id, square }: { id: CardId; square: number }) {
   return (
@@ -62,7 +65,7 @@ function SlidePicture({ id, square }: { id: CardId; square: number }) {
   );
 }
 
-function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, count, boxRef, actHidden = false, waiting = false, near = true, onMenu, onKey }: CardProps) {
+function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, count, boxRef, actHidden = false, waiting = false, near = true, onMenu, onKey, eager = false }: CardProps) {
   // (the slide cards' padding and corner on this screen, and the type of a slide card this card's width, layout/slide-scale.ts cardVars: rec 42, a 440 px card carries a 440 px card's
   // type on every screen; its width is widgetCardW on every host, the phone's sheet aside, whose card is a slide card's width and type already)
   const w = useUi((s) => s.vp.w), h = useUi((s) => s.vp.h), cardW = useUi((s) => widgetCardW(s.vp));
@@ -87,7 +90,8 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
     let swapping = false;
     const look = () => {
       if (!live || swapping) return;
-      const ready = mayShow(openCharts(el), out);
+      // (a card waits, unseen, for its charts and for the numbers they are still working out, up to its longest wait; the phone's card on screen waits for the charts alone: review #7)
+      const ready = mayShow(openCharts(el) + (eager ? 0 : waitingCharts(el)), out);
       if (!ready) return;
       // (the content's own height: the lock's height is let go for the read, so the card is measured as it needs, not as it stands)
       const was = el.style.height; el.style.height = '';
@@ -112,7 +116,7 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
     const off = observeThenFit([el, ...el.querySelectorAll('[data-chart]')], look);
     el.addEventListener('pz-chart-built', look);
     return () => { live = false; clock.cancel(t); off(); el.removeEventListener('pz-chart-built', look); };
-  }, [key, near]);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key, near, eager]);  // eslint-disable-line react-hooks/exhaustive-deps
   const ref = (el: HTMLElement | null) => { own.current = el; boxRef?.(el); };
   // (the whole card is under its own boundary, its head and back included, not only its picture: Fable rec 60; a new patient tries it again)
   const who = usePatientKey();
@@ -648,7 +652,7 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
     const still = moving && at !== 'cur' && id !== moving.out ? ' still' : '';
     return (
       <WidgetCard key={id} id={id} square={square} cls={`slot slot-${at}${at === 'cur' ? ' cur' : still}`}
-        count={`${place.at} of ${place.of}`} {...(at === 'cur' ? {} : { actHidden: true, waiting: true })} />
+        count={`${place.at} of ${place.of}`} {...(at === 'cur' ? { eager: true } : { actHidden: true, waiting: true })} />
     );
   };
   // (a card going out that is not beside the new one: it slides out to the far side, then goes)

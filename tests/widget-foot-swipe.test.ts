@@ -120,7 +120,7 @@ test('Reduce Motion on the phone\'s cards is a short crossfade, nothing slides a
 test('the cards waiting beside the one on screen are inert, and the arrows stay a control\'s own (rec 54)', () => {
   const ui = read('src/ui/widgets/WidgetsUi.tsx');
   assert.match(ui, /inert=\{waiting \|\| undefined\} aria-hidden=\{waiting \|\| undefined\}/);
-  assert.match(ui, /\{\.\.\.\(at === 'cur' \? \{\} : \{ actHidden: true, waiting: true \}\)\}/, 'every slot but the current is waiting');
+  assert.match(ui, /\{\.\.\.\(at === 'cur' \? \{ eager: true \} : \{ actHidden: true, waiting: true \}\)\}/, 'every slot but the current is waiting');
   assert.match(ui, /actHidden waiting \/>/, 'the card going out too');
   const hit = (sels: string[]) => ({ closest: (q: string) => (sels.some((s) => q.split(',').map((x) => x.trim()).includes(s)) ? {} : null) });
   for (const s of ['input', 'select', '[role="slider"]', '[role="listbox"]', '[role="option"]', '[data-popup]']) assert.ok(ownsArrows(hit([s])), s);
