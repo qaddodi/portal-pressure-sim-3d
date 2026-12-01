@@ -196,7 +196,7 @@ html .sh-clip-in > .um-scrim.wg-scrim { position: absolute; z-index: calc(var(--
 .wg-fh > .wg-sec { flex: 1; margin: 0; }
 /* On a Mac the lifted Tests row is plain words (app-08-cards.css, Mac block); the cards' two strips wear the segmented look Treat's and Tests' tabs wear there instead, the same values. */
 @media (min-width: 1024px) and (pointer: fine) {
-  .wg-gallery .wg-tabs, .wg-sec { gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface-2); }
+  .wg-gallery .wg-tabs, .instr-tabs.wg-sec { gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface-2); }
   :is(.wg-gallery .wg-tabs, .wg-sec) .instr-tab, :is(.wg-gallery .wg-tabs, .wg-sec) .instr-tab[aria-selected="true"] {
     flex: 1 1 0; justify-content: center; height: 30px; margin-left: 0; padding: 0 8px; border-radius: 7px; font-weight: 600; color: var(--text-2);
   }
@@ -244,3 +244,6 @@ button.wg-rt:disabled { cursor: default; }
 .wg-rg + .wg-rg { margin-top: 14px; }
 .wg-rgh { margin: 6px 0 8px; font: var(--caps-w, 600) var(--t-cap)/1.2 var(--ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
 .wg-stage > .wg-readings { padding: 0 16px 16px; box-sizing: border-box; }
+/* Cards to Readings and back (owner, 1 Dec 5:53 PM: "clunky"): the section coming in fades in over the small time, never in one frame; the groups' control with it on a Mac. (The phone's
+   cards keep their own slide, which never fades: rec 9.) */
+.wg-rlist, .wg-stage > .wg-readings, .wg-gallery .wg-tabs { animation: wg-fade var(--d-small) var(--ease-arrive) both; }
