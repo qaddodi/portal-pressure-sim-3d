@@ -28,6 +28,14 @@ export function boxOf(s: BoxState, ev: BoxEvent): BoxOut {
  *  move waited out the layer's crash net (8 s) on every slide that follows a kept instrument card (Mohammad, 25 Nov, Circulation 5: the lobule dive never came). Pure; tests/kept-card-reports-sig.test.ts. */
 export const tellsLayer = (fresh: boolean, sameStepPass: boolean, lockedH: number): boolean => (fresh || sameStepPass) && lockedH > 0;
 
+// A card that is already let in measures again for a step of its own (a procedure step, a page, a ladder step: `fresh`)
+// while one of its pictures has not drawn (a chart mounted afresh stands at 0 px until its first frame). That measure is the
+// card with its picture missing. Taking the lock from it left the card at its header, 52 px, with a 273 px chart clipped inside
+// for good (BRTO 7, procedure to 4/4, 1 Dec): the drawn chart then "grew" the card past the lock, and a card replaced for it
+// twice a slide stands. The measure now waits for the picture; its `pz-chart-built` asks again, as a fresh pass.
+// Pure; tests/card-lock-waits-for-charts.test.ts.
+export const waitsForCharts = (fresh: boolean, shown: boolean, open: number): boolean => fresh && shown && open > 0;
+
 /** What the audit reads: every card that grew by itself after it was let in since the last mark. */
 export interface Grew { card: string; slide: string; px: number }
 let grewLog: Grew[] = [];
