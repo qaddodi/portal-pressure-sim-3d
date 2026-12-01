@@ -5,6 +5,7 @@ import { STORAGE_PREFIX } from '../../state/settings.ts';
 import type { DopTune } from '../tests/doppler/DopplerPane.tsx';
 import type { ScoreLabs } from './scores-live.ts';
 import { CARD_IDS, GROUPS, cardsOf, groupOf, type CardId, type Group } from './catalogue-list.ts';
+import type { PanelBox, RoomId } from '../surface/room.ts';
 
 /** The most cards the store keeps pinned: every card. How many stand in the column is the column's height (owner, 1 Dec 3:19 PM: "allow me to pin more as long as there is space on the
  *  screen vertically"; it replaced 'can't have more than 2 pinned cards'): WidgetsUi.tsx asks pinInto with the room it has. */
@@ -41,6 +42,40 @@ export function pinInto(pinned: readonly CardId[], id: CardId, at?: number, fits
   out[i] = id;
   return out;
 }
+
+/** The least figure the Mac's gallery leaves clear between the columns, px (owner's pick, Fable rec 45, 1 Dec 2026: "the gallery stays open while at least 320 px of figure stays clear between
+ *  the columns, and shuts on smaller screens"). */
+export const FIGURE_CLEAR_MIN = 320;
+/** The figure left clear between the left-hand boxes (the pinned column, a left panel) and the right-hand ones (the gallery, the panels, the liver or vessel card standing beside them), px.
+ *  A sheet over the foot and a panel that fills the screen are not columns. Infinity when one side stands empty. Pure. */
+export function figureClear(boxes: readonly PanelBox[]): number {
+  let left = -Infinity, right = Infinity;
+  for (const b of boxes) {
+    if (b.fills || b.side === 'foot' || b.rect.w <= 0 || b.rect.h <= 0) continue;
+    if (b.side === 'left') left = Math.max(left, b.rect.x + b.rect.w);
+    else right = Math.min(right, b.rect.x);
+  }
+  return left === -Infinity || right === Infinity ? Infinity : right - left;
+}
+/** Whether the open gallery stays when another right-hand box opens (the liver or vessel card, History, Compare, Why): only while FIGURE_CLEAR_MIN of figure stays clear. */
+export const galleryStays = (boxes: readonly PanelBox[]): boolean => figureClear(boxes) >= FIGURE_CLEAR_MIN;
+
+type Boxes = Readonly<Partial<Record<RoomId, PanelBox>>>;
+/** A right-hand box that opens (the liver or vessel card, History, Compare, Why: not the cards' own still boxes, card rec 4) shuts the cards, unless the Mac's gallery is up (it publishes
+ *  its box) and FIGURE_CLEAR_MIN of figure stays clear (Fable rec 45). The phone's sheet publishes no box and shuts as before. `room`: surface/room.ts usePanelRoom. */
+export function bindGalleryRoom(room: { subscribe(fn: (s: { boxes: Boxes }, p: { boxes: Boxes }) => void): () => void }): () => void {
+  const right = (b: Boxes) => Object.entries(b).filter(([id, x]) => x && x.side !== 'left' && id !== 'gallery' && id !== 'pins').length;
+  return room.subscribe((s, p) => {
+    if (right(s.boxes) <= right(p.boxes)) return;
+    const all = Object.values(s.boxes).filter((x): x is PanelBox => !!x);
+    if (!(s.boxes.gallery && galleryStays(all))) useWidgets.getState().close();
+  });
+}
+
+/** Whether Cards can show now (WidgetsLayer.tsx sets it: not during a talk, not under the full-width timeline chart). While it cannot, opening Cards does nothing (Fable rec 50): before,
+ *  the button read pressed, Tests and Treat shut, nothing appeared, and the gallery opened by itself when the talk ended. */
+let showable: () => boolean = () => true;
+export const gateCards = (fn: () => boolean): void => { showable = fn; };
 
 /** One step through every card, group after group (the phone's swipe and arrows): it carries on into the next group, and wraps at the ends. */
 export function stepCard(id: CardId, dir: 1 | -1): CardId {
@@ -95,9 +130,9 @@ export const useWidgets = create<WidgetStore>((set, get) => ({
   setInUse: (id) => { if (get().inUse !== id) set({ inUse: id }); },
   setTune: (id, t) => { const tune = { ...get().tune, [id]: t }; save({ pinned: get().pinned, tune }); set({ tune }); },
   // (shutting the gallery lets go a gallery card in use; a pinned one stays in use)
-  toggle: () => { const s = get(); set({ open: !s.open, worked: s.worked && s.pinned.includes(s.worked) ? s.worked : null }); },
+  toggle: () => { const s = get(); if (!s.open && !showable()) return; set({ open: !s.open, worked: s.worked && s.pinned.includes(s.worked) ? s.worked : null }); },
   close: () => { const s = get(); set({ open: false, worked: s.worked && s.pinned.includes(s.worked) ? s.worked : null }); },
-  show: (id) => { const s = get(); set({ open: true, group: groupOf(id), card: id, dir: CARD_IDS.indexOf(id) >= CARD_IDS.indexOf(s.card) ? 1 : -1, worked: id, seek: id }); },
+  show: (id) => { const s = get(); if (!showable()) return; set({ open: true, group: groupOf(id), card: id, dir: CARD_IDS.indexOf(id) >= CARD_IDS.indexOf(s.card) ? 1 : -1, worked: id, seek: id }); },
   pickGroup: (g) => { const s = get(); if (g === s.group) return; const first = cardsOf(g)[0]!; set({ group: g, card: first, dir: GROUPS.indexOf(g) > GROUPS.indexOf(s.group) ? 1 : -1 }); },
   step: (dir) => { const next = stepCard(get().card, dir); set({ card: next, group: groupOf(next), dir }); },
   pin: (id, at, fits) => { const pinned = pinInto(get().pinned, id, at, fits); save({ pinned, tune: get().tune }); set({ pinned }); },

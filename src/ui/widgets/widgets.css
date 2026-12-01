@@ -65,8 +65,13 @@
 .wg-col[data-away] > * { pointer-events: none; }
 /* every card is a slide card's width on this screen (place.ts columnRect, galleryRect: layout/slide-scale.ts) */
 .wg-col > .wg-card { width: 100%; }
-.wg-col .wg-card.swap { opacity: .45; }   /* (the card a drop would swap dims: no ring, an outline he rejected on cards; card rec 7) */
-.wg-col > .wg-card { transition: opacity var(--d-small) var(--ease); }
+/* (the card a drop would swap dims: no ring, an outline he rejected on cards; card rec 7). The dim is a filter: the card's rise-in (wg-in, fill both) holds its opacity at 1 for good, so
+   an opacity dim never showed. A gallery card being dragged dims the same way (Fable rec 48), so the card is never on screen at full strength twice. */
+.wg-col .wg-card.swap, .wg-list .wg-card.src { filter: opacity(.45); }
+.wg-col > .wg-card, .wg-list .wg-card { transition: opacity var(--d-small) var(--ease), filter var(--d-small) var(--ease); }
+/* a pinned card dragged up, down or out of the column (Fable rec 49) stands lifted out of it, unseen and taking no room, while its still moves; the column opens a slot where it would land */
+.wg-col > .wg-card { cursor: grab; }
+.wg-col > .wg-card.lifted { position: absolute; visibility: hidden; pointer-events: none; }
 /* the room the column opens where a dragged card would land (card rec 7): empty, the card's own height; the cards under it glide down (column-glide.ts) */
 .wg-col > .wg-slot { flex: none; width: 100%; pointer-events: none; }
 .wg-edit {
@@ -98,6 +103,9 @@
   -webkit-mask-image: linear-gradient(#000 calc(100% - 48px), transparent); mask-image: linear-gradient(#000 calc(100% - 48px), transparent);
 }
 /* (in the gallery, one glass like a menu, glass is never nested: a card is a faint tile of it, no outline) */
+/* the list waits unseen until the cards near its view have drawn at their own height, then fades in once, together (Fable rec 46; WidgetsUi.tsx `hold`) */
+.wg-list { transition: opacity var(--d-small) var(--ease-arrive); }
+.wg-list[data-hold] { opacity: 0; transition: none; }
 .wg-list .wg-card { flex: none; width: 100%; background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: none; cursor: grab; touch-action: pan-y; }
 .wg-card.dragging { position: fixed; left: 0; top: 0; z-index: var(--z-popover); pointer-events: none; animation: none; box-shadow: var(--glass-shadow); }   /* (the card's own lift, card rec 7) */
 

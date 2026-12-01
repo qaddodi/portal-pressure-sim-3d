@@ -1,10 +1,10 @@
 // The widget cards' place in the shell (docs/approved/widget-cards.md). Only this file is in the boot entry: the cards, the gallery and every chart they draw are their own chunk
 // (WidgetsUi.tsx), read in the first time the gallery opens or when a card was pinned on an earlier visit, and read in ahead while the page is idle (warm), so a press opens a drawn card.
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
-import { useTalkOn } from '../../state/deck.ts';
+import { talkOn, useTalkOn } from '../../state/deck.ts';
 import { lazyRetry } from '../../boot/lazy-retry.ts';
 import { clock } from '../../clock/frame.ts';
-import { bindOneSheet, useWidgets } from './store.ts';
+import { bindGalleryRoom, bindOneSheet, gateCards, useWidgets } from './store.ts';
 import { sheetMode } from '../surface/mode.ts';
 import { isPanel } from '../surface/kinds.ts';
 import { dialogOpen } from '../surface/dialog-stack.ts';
@@ -13,21 +13,22 @@ import { useTreat } from '../treat/store.ts';
 import { usePanelRoom } from '../surface/room.ts';
 import { useShell } from '../shell/store.ts';
 
-/** The gallery and the foot card share their place with the panels (Tests, Treat, History, Compare, Why): opening the cards shuts Tests and Treat, and a panel that opens shuts the cards,
- *  so two never stand over each other. Neither ever moves the figure for the cards' sake (they take no room). */
+/** The gallery and the foot card share their place with the panels (Tests, Treat, History, Compare, Why): opening the cards shuts Tests and Treat. Another right-hand box that opens (the
+ *  liver or vessel card, which stands left of the gallery while cards are pinned; History, Compare, Why) leaves the gallery open while at least 320 px of figure stays clear between the
+ *  columns, and shuts it on a smaller screen, on purpose (owner's pick, Fable rec 45, 1 Dec: before, a click on the liver shut the gallery under his hand on every screen).
+ *  Neither ever moves the figure for the cards' sake (they take no room). The room rule is store.ts bindGalleryRoom (judged in node: tests/widget-gallery-stays.test.ts). */
 function bindNeighbours(): () => void {
   const offs = [
     useWidgets.subscribe((s, p) => { if (s.open && !p.open) { if (useTests.getState().open) useTests.getState().close(); if (useTreat.getState().open) useTreat.getState().setOpen(false); } }),
     useTests.subscribe((s, p) => { if (s.open && !p.open) useWidgets.getState().close(); }),
     useTreat.subscribe((s, p) => { if (s.open && !p.open) useWidgets.getState().close(); }),
-    usePanelRoom.subscribe((s, p) => {
-      // (the cards' own still boxes, the pinned column and the gallery, are not a panel opening: card rec 4)
-      const right = (b: typeof s.boxes) => Object.entries(b).filter(([id, x]) => x && x.side !== 'left' && id !== 'gallery' && id !== 'pins').length;
-      if (right(s.boxes) > right(p.boxes)) useWidgets.getState().close();
-    }),
+    bindGalleryRoom(usePanelRoom),
   ];
   return () => offs.forEach((o) => o());
 }
+
+// (Cards cannot show during a talk or under the full-width timeline chart: opening it then does nothing, store.ts gateCards, Fable rec 50)
+gateCards(() => !talkOn() && useShell.getState().sheet !== 'timeline');
 
 const load = () => import('./WidgetsUi.tsx');
 const WidgetsUi = lazyRetry(() => load().then((m) => ({ default: m.WidgetsUi })));
