@@ -18,12 +18,6 @@ export const DEPTH_ROWS: readonly DepthRow[] = [
 export const AUTO_DETAIL_ROW = { label: 'Auto detail', hint: 'Lets the figure soften itself when it runs slow, and sharpen again when it settles. Figure detail is the most it will use', icon: 'layers' };
 
 /**
- * Lite figure (3D only, state/lite.ts): a calmer figure for a machine that cannot run the full one. Chosen by the device when it can tell, and the
- * person's to turn on or off. Not in the 2D parity table.
- */
-export const LITE_ROW = { label: 'Lite figure', hintDevice: 'Chosen for this device', hint: 'A calmer figure for slower devices: it draws less and moves at about 20 frames a second', icon: 'layers' };
-
-/**
  * Preview pill (Settings › Diagnostics, preview builds only; 3D only, so not in the 2D parity table): shows or hides the orange build tab at the top edge.
  * Hiding it keeps the build in the line under the switch.
  */

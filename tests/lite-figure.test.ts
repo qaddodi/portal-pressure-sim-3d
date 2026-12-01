@@ -91,37 +91,35 @@ test('the settings store: lite reads the quiet switches off and keeps the person
   assert.equal(st().lite, true); assert.equal(st().liteBy, 'device');
   for (const k of LITE_KEYS) assert.equal(st()[k], false, `${k} reads off`);
   const saved = JSON.parse(mem.get('pps3d.settings.v1')!);
-  assert.equal(saved.lite, true); assert.equal(saved.liteBy, 'device');
+  assert.equal(saved.lite, false); assert.equal(saved.liteBy, null, 'the device\'s lite is for this visit: never saved');
   assert.equal(saved.tilt, true, 'the saved tilt is the person\'s own (on), not the quiet one');
   assert.equal(saved.dof, false); assert.equal(saved.blur, false);
   st().set('tilt', true);   // (the person switches one back on while lite stands: theirs)
   assert.equal(st().tilt, true); assert.equal(st().organDepth, false);
-  st().setLite(false, 'person');
-  assert.equal(st().liteBy, 'person');
+  st().setLite(false, 'device');
   assert.equal(st().organDepth, true, 'own values come back'); assert.equal(st().tilt, true);
   assert.equal(st().dof, false, 'a switch the person had off stays off'); assert.equal(st().blur, false);
   const again = parseSettings(mem.get('pps3d.settings.v1')!);
-  assert.equal(again.lite, false); assert.equal(again.liteBy, 'person');
+  assert.equal(again.lite, false); assert.equal(again.liteBy, null);
   st().reset();
   assert.equal(st().lite, false); assert.equal(st().liteBy, null); assert.equal(st().blur, true);
 });
 
-test('lite is parsed from a save: a switch, who chose it; anything else is "not lite, nobody chose"', () => {
-  const p = parseSettings('{"lite":true,"liteBy":"device"}');
-  assert.equal(p.lite, true); assert.equal(p.liteBy, 'device');
-  const q = parseSettings('{"lite":"yes","liteBy":"robot"}');
-  assert.equal(q.lite, false); assert.equal(q.liteBy, null);
+test('the Lite figure switch is gone: a save that had lite on (by the person or the device) opens as the full figure', () => {
+  for (const raw of ['{"lite":true,"liteBy":"device"}', '{"lite":true,"liteBy":"person"}', '{"lite":"yes","liteBy":"robot"}']) {
+    const p = parseSettings(raw);
+    assert.equal(p.lite, false); assert.equal(p.liteBy, null);
+  }
   assert.equal(parseSettings(null).liteBy, null);
 });
 
-test('the pieces are wired: boot decides on a software renderer, Stage times the first frames and paces the clock, Settings has the row', () => {
+test('the pieces are wired: boot decides on a software renderer, Stage times the first frames and paces the clock, Settings has no row', () => {
   assert.match(src('../src/main.tsx'), /liteBy === null && softwareRenderer\(\)\) useSettings\.getState\(\)\.setLite\(true, 'device'\)/);
   const stage = src('../src/scene/Stage.tsx');
   assert.match(stage, /new FrameProbe\(\)/); assert.match(stage, /clock\.setFrameFloor\(was \? LITE_FRAME_MS : 0\)/);
   assert.match(stage, /st\.lite\)/, 'the pixel ratio follows lite');
   const sheet = src('../src/ui/settings/SettingsSheet.tsx');
-  assert.match(sheet, /sec\.title === 'Display' \? <LiteFigure \/>/);
-  assert.match(sheet, /setLite\(v, 'person'\)/);
+  assert.doesNotMatch(sheet, /Lite|setLite/);
 });
 
 test('a preset keeps working under lite: it is read back from the person\'s own values, and one chosen while lite stands reads as chosen', async () => {
@@ -138,6 +136,6 @@ test('a preset keeps working under lite: it is read back from the person\'s own 
   assert.equal(presetOf(st()), null, 'the live values are a mix');
   st().setMany(presetValues('cool'));
   assert.equal(presetOf(ownSettings(st())), 'cool');
-  st().setLite(false, 'person');
+  st().setLite(false, 'device');
   assert.equal(presetOf(st()), 'cool', 'and it is what comes back');
 });

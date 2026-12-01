@@ -19,3 +19,8 @@ Not in this change (named so nobody looks for them): the browser floor and the "
 
 Where it lives: `src/state/lite.ts` (the rule and the overlay), `src/state/settings.ts` (`lite`, `liteBy`, `setLite`, the person's own values kept in `own`), `src/clock/frame.ts` (`setFrameFloor`), `src/scene/quality.ts` (1x), `src/scene/Stage.tsx`, `src/main.tsx`, `src/ui/settings/SettingsSheet.tsx`.
 Tests: `tests/lite-figure.test.ts`.
+
+## Update 1 Dec 2026: the Lite figure switch is removed (Mohammad: "remove option for Lite figure")
+- The Settings > Display row and its text ("Chosen for this device", "A calmer figure for slower devices") are gone. A person can no longer turn lite on or off.
+- Anyone who had lite saved (`lite`, `liteBy` in `pps3d.settings.v1`) opens as the full figure: the save is no longer read.
+- Kept: the device's own fallback (software renderer at boot, slow first five frames) because the figure cannot run on such a machine. It lasts the visit only and is never saved.
