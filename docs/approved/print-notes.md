@@ -25,7 +25,7 @@ Code: `src/ui/deck/notes-model.ts` (one notes model: blocks, Do lines, sections,
   the slide takes more than one Next, and **Ask** on the two or three picked slides. Hairlines and type only, black on white, the app's two fonts. HVPG prints on 2 Letter pages,
   TIPS complete on 3. A part's heading sits in its first row, so it never stands alone at the foot of a page. "To close" names the quick check and points to the full notes.
   Since 1 Dec (his ask: "the slide print outs should have my copyright", "and me as author"): the author, Mohammad Almeqdadi, MD, under the title; on paper the run sheet
-  prints as sheets the notes tab lays out (`notes-pages.ts` paginateRun, one column, 178 x 208 mm, one a page), each ending with his copyright line; on screen it flows as before.
+  prints as sheets the notes tab lays out (`notes-pages.ts` paginateRun, one column, each sheet a whole page), each ending with his copyright line and the page number; on screen it flows as before.
 - Full notes (laid out on paper as a two-column journal page since 1 Dec: `notes-pdf-layout.md`): the page as it was (cover, On screen, the chart, Say, Background, sources), plus the Do line under the title, "Ask the room" only on the picked slides, and every other
   slide's question with its answer under **Questions you may get** ("After the talk", each with its slide number), before the quick check.
 - Do line: read from the slide itself, never written by hand: a case or question card first, the procedure's steps (one Next a step), the HVPG card's own steps, extra views of

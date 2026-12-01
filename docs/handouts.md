@@ -27,9 +27,10 @@ three rules hold them to their slide on every talk:
 - **To close:** the quick check's questions with their answers.
 - On paper the full notes are a two-column journal page (1 Dec 2026, approved: `docs/approved/notes-pdf-layout.md`): the number in the title line, the say line under the
   title, a chart filling its column, and only the top of a block kept whole. Any paper size (Letter or A4): the page sets only its margins.
-  The notes tab lays the two columns out itself as sheets (`src/ui/deck/notes-pages.ts`), because Safari prints CSS columns as one column. A sheet is 210 mm tall so it fits
-  Safari's page box with its headers and footers on (216 mm on Letter), one sheet a page; the run sheet prints as one-column sheets the same way. Every sheet ends with the
-  copyright line (words.ts CREDIT), and both title blocks name the author (words.ts AUTHOR). Black ink on white; the On screen panel keeps its
+  The notes tab lays the two columns out itself as sheets (`src/ui/deck/notes-pages.ts`), because Safari prints CSS columns as one column. A sheet is the whole page: the tab
+  asks for the reader's paper (Letter or A4) with no margin, so no browser prints its own header or footer, and the sheet draws its margins, running head and foot; iOS, which
+  ignores page rules, gets a smaller sheet. The run sheet prints as one-column sheets the same way. Every sheet ends with the copyright line (words.ts CREDIT) and the page
+  number, and both title blocks name the author (words.ts AUTHOR). Black ink on white; the On screen panel keeps its
   faint fill when printed.
 - Type is the app's own: Source Serif 4 for the title and slide titles, Inter for everything else, loaded from the app's `fonts/` folder.
 
