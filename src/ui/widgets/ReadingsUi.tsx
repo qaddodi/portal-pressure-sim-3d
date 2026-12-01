@@ -3,6 +3,9 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Tile, useTileFit } from '../cards/TilesCard.tsx';
 import { useUi } from '../ui-store.ts';
+import { clock, type TimerId } from '../../clock/frame.ts';
+import { readBox } from '../layout-snap.ts';
+import { EASE_MOVE } from '../motion.ts';
 import { slideVars } from '../layout/slide-scale.ts';
 import { useLiveFp } from './live.ts';
 import { PIC_CLASSES } from './place.ts';
@@ -48,7 +51,7 @@ export const LEAVE_MS = 420;
 /** The pinned keys, with each one just taken off kept in its place until its fade-out is done, so a tile never leaves in one frame (Fable rec 64). */
 export function useKept(keys: readonly ReadingKey[]): { k: ReadingKey; gone: boolean }[] {
   const [kept, setKept] = useState<{ k: ReadingKey; gone: boolean }[]>(() => keys.map((k) => ({ k, gone: false })));
-  const timers = useRef(new Map<ReadingKey, ReturnType<typeof setTimeout>>());
+  const timers = useRef(new Map<ReadingKey, TimerId>());
   const sig = keys.join();
   useLayoutEffect(() => {
     setKept((prev) => {
@@ -56,15 +59,15 @@ export function useKept(keys: readonly ReadingKey[]): { k: ReadingKey; gone: boo
       prev.forEach((p, i) => { if (!keys.includes(p.k)) next.splice(Math.min(i, next.length), 0, { k: p.k, gone: true }); });
       return next;
     });
-    for (const k of keys) { const t = timers.current.get(k); if (t) { clearTimeout(t); timers.current.delete(k); } }
+    for (const k of keys) { const t = timers.current.get(k); if (t != null) { clock.cancel(t); timers.current.delete(k); } }
   }, [sig]);   // eslint-disable-line react-hooks/exhaustive-deps
   const goneSig = kept.filter((x) => x.gone).map((x) => x.k).join();
   useLayoutEffect(() => {
     for (const x of kept) if (x.gone && !timers.current.has(x.k)) {
-      timers.current.set(x.k, setTimeout(() => { timers.current.delete(x.k); setKept((p) => p.filter((y) => !(y.k === x.k && y.gone))); }, LEAVE_MS));
+      timers.current.set(x.k, clock.after(() => { timers.current.delete(x.k); setKept((p) => p.filter((y) => !(y.k === x.k && y.gone))); }, LEAVE_MS, 'reading-leave'));
     }
   }, [goneSig]);   // eslint-disable-line react-hooks/exhaustive-deps
-  useLayoutEffect(() => () => { timers.current.forEach(clearTimeout); }, []);
+  useLayoutEffect(() => () => { timers.current.forEach((t) => clock.cancel(t)); }, []);
   return kept;
 }
 
@@ -76,10 +79,10 @@ function useGlide(row: React.RefObject<HTMLDivElement | null>, sig: string) {
     if (!el) return;
     const now = new Map<string, { x: number; y: number }>();
     for (const t of Array.from(el.querySelectorAll<HTMLElement>('[data-reading]'))) {
-      const r = t.getBoundingClientRect(), k = t.dataset.reading ?? '', old = was.current.get(k);
+      const r = readBox(t), k = t.dataset.reading ?? '', old = was.current.get(k);
       now.set(k, { x: r.left, y: r.top });
       if (old && (Math.abs(old.x - r.left) > 0.5 || Math.abs(old.y - r.top) > 0.5) && typeof t.animate === 'function') {
-        t.animate([{ transform: `translate(${old.x - r.left}px, ${old.y - r.top}px)` }, { transform: 'none' }], { duration: LEAVE_MS, easing: 'cubic-bezier(.2,.7,.2,1)' });
+        t.animate([{ transform: `translate(${old.x - r.left}px, ${old.y - r.top}px)` }, { transform: 'none' }], { duration: LEAVE_MS, easing: EASE_MOVE });
       }
     }
     was.current = now;

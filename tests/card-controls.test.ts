@@ -56,7 +56,10 @@ test('rec 12: the card in use is the card last pressed, pinned or in the gallery
   const ui = read('src/ui/widgets/WidgetsUi.tsx'), css = read('src/ui/widgets/controls.css');
   assert.match(ui, /const inUse = worked && \(open \|\| pinned\.includes\(worked\)\) && !away \? worked : null;/);
   assert.match(ui, /className="wg-col"[\s\S]{0,200}onPointerDownCapture/, 'a press on a pinned card makes it the card in use');
-  assert.match(css, /\.wg-card\[data-in-use\] \.wg-name \{ font-weight: 700; \}/, 'told by its name\'s weight');
+  // (his pick on rec 41: the card in use keeps 600 and the full text colour; the others' names are the second text colour; 700 is never used)
+  assert.match(css, /\.wg-card \.wg-name \{ color: var\(--text-2\);/, 'the other cards\' names are the second text colour');
+  assert.match(css, /\.wg-card\[data-in-use\] \.wg-name \{ color: var\(--text\); \}/, 'told by its name\'s colour');
+  assert.doesNotMatch(css, /\.wg-name \{[^}]*font-weight/, 'never by weight');
   useWidgets.setState({ pinned: [], worked: null, open: false });
 });
 
