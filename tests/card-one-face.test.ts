@@ -63,3 +63,10 @@ test('the phone sheet\'s room for its card leaves out every row the sheet stands
   // top 18, the switch's row 2 + 50 + 8, two 4 px gaps, the groups' row 6 + 2 + 50 + 10, the foot 10 (a 44 px tab in a 3 px inset)
   assert.equal(FOOT_UNDER, 18 + 60 + 8 + 68 + 10);
 });
+
+test('the readings\' full note is always in the gallery\'s foot and fades in only while full (it never showed: a bare .wg-full is clear)', () => {
+  const r = read('src/ui/widgets/ReadingsUi.tsx'), ui = read('src/ui/widgets/WidgetsUi.tsx');
+  assert.match(r, /<p className="wg-full" data-on=\{full \|\| undefined\} aria-live="polite">/);
+  assert.doesNotMatch(r, /full \? <p className="wg-full">/);
+  assert.match(ui, /<div className="wg-list wg-rlist"><ReadingsList phone=\{false\} \/><\/div><ReadingsFull \/>/);
+});

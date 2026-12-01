@@ -190,6 +190,18 @@ function flyReading(k: ReadingKey, btn: HTMLElement, max: number) {
   });
 }
 
+/** The Mac's "full" note for the readings, in the gallery's foot as the cards' own note is (widgets.css `.wg-gallery > .wg-full`): always in the page, faded in only while the column is full.
+ *  (It was drawn only when full, at the top of the list, and as a bare `.wg-full`, which is clear until `data-on`: it never showed, and its room would have shoved the list.) */
+export function ReadingsFull() {
+  const max = maxReadings(useUi((s) => s.vp.h));
+  const full = useReadings((s) => s.readings.length) >= max;
+  return (
+    <p className="wg-full" data-on={full || undefined} aria-live="polite">
+      {max === 3 ? 'Three pinned, the most this screen holds.' : 'Six pinned, the most there can be.'} Press Remove on one to take it off.
+    </p>
+  );
+}
+
 /** The Readings section: every reading by group, as the tile it pins as. On a Mac a press pins it, or takes it off (a pinned one says Remove, Fable rec 17);
  * on a phone it is browse only (no pins there, owner's ruling). */
 export function ReadingsList({ phone }: { phone: boolean }) {
@@ -198,7 +210,6 @@ export function ReadingsList({ phone }: { phone: boolean }) {
   const full = pinned.length >= max;
   return (
     <div className="wg-readings">
-      {!phone && full ? <p className="wg-full">{max === 3 ? 'Three pinned, the most this screen holds.' : 'Six pinned, the most there can be.'} Press Remove on one to take it off.</p> : null}
       {READING_GROUPS.map(([g, keys]) => (
         <section key={g} className="wg-rg" aria-label={g}>
           <h4 className="wg-rgh">{g}</h4>
