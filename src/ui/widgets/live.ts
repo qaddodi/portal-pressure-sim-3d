@@ -77,6 +77,10 @@ export function useHealthyFp(): ChartFp | null {
 export function usePinnedName(): string {
   return useCompare((s) => s.snap?.names?.[0] ?? CMP.then);
 }
+/** The name Compare gives the patient now (a talk's own, else "Now"). */
+export function useNowName(): string {
+  return useCompare((s) => s.snap?.names?.[1] ?? CMP.now);
+}
 export function usePinnedFp(): ChartFp | null {
   const snap = useCompare((s) => s.snap);
   return useMemo(() => {

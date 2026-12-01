@@ -67,6 +67,16 @@ export const REFILL_HIDE_L = 0.5;
 /** The daily balance in words; nothing while the pool is under REFILL_HIDE_L (`litres`), where the instant rate is a transient. */
 export const rateText = (b: number | null, litres: number): string => (b == null || !(litres >= REFILL_HIDE_L) ? '' : b === 0 ? 'Steady' : `${fmtG(Math.abs(b), 0)} mL/day`);
 
+/** The tap's numbers, one source: the belly card's SAAG (serum albumin less the fluid's, each to a tenth as printed) and fluid protein, which the SAAG plane card plots
+ *  (widgets/pictures.tsx SaagPicture) as it plots nothing of its own. `tapped`: there is fluid to sample. The model's frame and a fingerprint (aalb, salb) hold the same four numbers. */
+export function tapOf(volume: number, fluidAlbumin: number, serumAlbumin: number | null | undefined, totalProtein: number): { tapped: boolean; volume: number; saag: number; tp: number } {
+  return { tapped: volume > FLUID_MIN_ML, volume, saag: r1(r1(serumAlbumin) - r1(fluidAlbumin)), tp: totalProtein };
+}
+export function tapNumbers(m: unknown, params: unknown): ReturnType<typeof tapOf> | null {
+  const a = (m as { ascites?: { volume: number; albumin: number; totalProtein: number } } | null)?.ascites;
+  return a ? tapOf(a.volume, a.albumin, (params as { albumin?: number } | null)?.albumin, a.totalProtein) : null;
+}
+
 /** The pane's readings from a frame's metrics and the patient's settings (2D createAbdomen update). `rate` is the held balance (balance-hold.js), or null before one.
  *  `course`: the balance in mL a day a playing case says for its day (case/rate.ts, from the course's days); it stands in for the live rate in the line and the words under the litres, so the
  *  card reads the same on every device and at every moment of a stop. */
@@ -77,7 +87,7 @@ export function abView(m: M, params: M, held: number | null, course: number | nu
   const r = course ?? a.ratePerDay, trend = Math.abs(r) < (course != null ? 50 : 20) ? 'steady' : r > 0 ? 'building up' : 'resolving';
   const rk = Number.isFinite(r) ? Math.round(r) : r;
   const sev = iapSev(a.iap), p = params ?? {};
-  const saag = r1(r1(p.albumin) - r1(a.albumin));
+  const saag = tapNumbers(m, params)!.saag;
   const b = course != null ? Math.round(course / 100) * 100 || 0 : held;
   const iapN = Math.max(0, Math.round(a.iap) || 0);
   return {

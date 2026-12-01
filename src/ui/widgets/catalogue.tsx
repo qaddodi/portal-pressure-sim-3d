@@ -28,6 +28,7 @@ import { LazyBoundary } from '../shell/LazyBoundary.tsx';
 // (the two Decide cards that ask the engine "what next": read in when one is first shown, as the Closest trial card is)
 const Treatments = lazyRetry(() => import('./decide.tsx').then((m) => ({ default: m.TreatmentsPicture })));
 const WhatIf = lazyRetry(() => import('./decide.tsx').then((m) => ({ default: m.WhatIfPicture })));
+import { PlanePicture, SaagPicture, ThenNowPicture } from './pictures.tsx';
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const NO_TOOL = {};
@@ -109,5 +110,8 @@ export function CardPicture({ id, square }: { id: CardId; square: number }): Rea
     case 'pvtocc': return <PathCard of="pvtocc" patient={FROM_MODEL} fp={f} />;
     case 'hvpg': return <HvpgPicture fp={f} />;
     case 'zones': return <ZonesPicture fp={f} />;
+    case 'flowplane': return <PlanePicture fp={f} pinned={pinned} pinnedName={pinnedName} />;
+    case 'saag': return <SaagPicture fp={f} />;
+    case 'thennow': return <ThenNowPicture fp={f} pinned={pinned} pinnedName={pinnedName} />;
   }
 }

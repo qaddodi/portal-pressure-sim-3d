@@ -16,10 +16,14 @@ export const REGISTRY = [
   { id: 'inflow', group: 'Pressure', name: "Where the liver's blood comes from", kind: 'flows', pane: null },
   { id: 'lobule', group: 'Pressure', name: 'Across the lobule', kind: 'lobule', pane: null },
   { id: 'hvpg', group: 'Pressure', name: 'HVPG tracing', kind: 'hvpg', pane: 'hvpg' },
+  // (the plane with this patient as the point and a trail from the pinned moment: owner's rec 35, 1 Dec 2026)
+  { id: 'flowplane', group: 'Pressure', name: 'Pressure and flow plane', kind: 'plane', pane: null },
   { id: 'stiffness', group: 'Look inside', name: 'Stiffness bar', kind: 'stiffness', pane: null },
   { id: 'spleen', group: 'Look inside', name: 'Spleen stiffness', kind: 'stiffness', pane: null },
   { id: 'abdomen', group: 'Look inside', name: 'Abdomen and ascites', kind: 'abdomen', pane: 'abdomen' },
   { id: 'plane', group: 'Look inside', name: 'Stiffness and platelets plane', kind: 'plane', pane: null },
+  // (the SAAG plane with this patient's own tap as its point, the belly card's own numbers: rec 33)
+  { id: 'saag', group: 'Look inside', name: 'SAAG and ascitic protein', kind: 'saag', pane: null },
   { id: 'lumen', group: 'Look inside', name: 'Vessel cross-section', kind: 'lumen', pane: null },
   // (the Tests card's TIPS view as a card: the stent view and the T3 row on its face, docs/approved/card-controls.md)
   { id: 'stent', group: 'Look inside', name: 'TIPS stent test', kind: 'stent', pane: null },
@@ -44,6 +48,8 @@ export const REGISTRY = [
   // Over time pane, the only home of that view outside Tests)
   { id: 'overtime', group: 'Course', name: 'Pressures over time', kind: 'trace', pane: null },
   { id: 'trend', group: 'Course', name: 'Trend since you started', kind: 'trace', pane: 'scope' },
+  // (the approved arrow table between the moment Compare pinned and now: rec 32)
+  { id: 'thennow', group: 'Course', name: 'Then and now', kind: 'thennow', pane: null },
   { id: 'vitals', group: 'Course', name: 'Bedside monitor', kind: 'vitals', pane: null },
   { id: 'fluid', group: 'Course', name: 'Starling forces', kind: 'fluid', pane: null },
   // (a Tests pane with no slide card: not in the gallery, owner 1 Dec 2:34 PM, "the readouts is a test card NOT a widget instrument card")
