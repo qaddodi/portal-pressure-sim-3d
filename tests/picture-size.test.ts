@@ -1,0 +1,41 @@
+// One picture size rule (unified cards plan step 2, owner 1 Dec 2026): every host's picture keeps today's size to the pixel, and every host reads the one rule.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { pictureSize, slidePlot, widgetPlot } from '../src/ui/cards/picture-size.ts';
+import { scopeSide } from '../src/ui/layout/card-size.ts';
+import { columnRect, footPlace, pinsHere } from '../src/ui/widgets/place.ts';
+import { deviceClass } from '../src/ui/layout/device.ts';
+
+const ROOT = new URL('..', import.meta.url).pathname;
+const safe = { top: 0, right: 0, bottom: 0, left: 0 };
+const SIZES = [[2560, 1440], [1728, 1117], [1512, 982], [1440, 900], [1280, 720], [1366, 1024], [1180, 820], [820, 1180], [430, 932], [390, 844], [375, 667]] as const;
+
+test('every slide, pinned, gallery and sheet picture keeps the size its own line gave it before', () => {
+  for (const [w, h] of SIZES) {
+    const vp = { w, h, safe }, device = deviceClass(w, h);
+    // the slide's instrument card (ToolCardBody Instrument, before: `Math.round(Math.min(220, Math.max(150, w * 0.32)))`, the scope `scopeSide(w, vh)`)
+    assert.equal(pictureSize('slide', vp, 0).plot, Math.round(Math.min(220, Math.max(150, w * 0.32))), `${w}x${h} slide`);
+    assert.equal(slidePlot(w, h, true), scopeSide(w, h), `${w}x${h} scope`);
+    // the widget cards (WidgetsUi, before: `Math.min(260, col.w - 32)` and `Math.min(260, p.w - 32)`; instruments.tsx `Math.round(Math.min(200, Math.max(150, square)))`)
+    const cardW = pinsHere(device) ? columnRect(vp, device).w : footPlace(vp, h > w).w;
+    for (const host of ['pinned', 'gallery', 'sheet'] as const) {
+      const s = pictureSize(host, vp, cardW);
+      assert.equal(s.square, Math.min(260, cardW - 32), `${w}x${h} ${host} square`);
+      assert.equal(s.plot, Math.round(Math.min(200, Math.max(150, Math.min(260, cardW - 32)))), `${w}x${h} ${host} plot`);
+      assert.equal(widgetPlot(s.square), s.plot);
+    }
+  }
+});
+
+test('every host reads the one rule: no picture size is written anywhere else', () => {
+  const body = readFileSync(`${ROOT}src/ui/talk/ToolCardBody.tsx`, 'utf8');
+  assert.match(body, /const asked = slidePlot\(w, vh\);/);
+  const ui = readFileSync(`${ROOT}src/ui/widgets/WidgetsUi.tsx`, 'utf8');
+  assert.match(ui, /const square = pictureSize\('pinned', vp, col\.w\)\.square;/);
+  assert.match(ui, /const square = pictureSize\('sheet', vp, p\.w\)\.square;/);
+  assert.match(readFileSync(`${ROOT}src/ui/widgets/instruments.tsx`, 'utf8'), /const plot = widgetPlot\(square\)/);
+  for (const f of ['src/ui/talk/ToolCardBody.tsx', 'src/ui/widgets/WidgetsUi.tsx', 'src/ui/widgets/instruments.tsx']) {
+    assert.doesNotMatch(readFileSync(`${ROOT}${f}`, 'utf8'), /Math\.min\((200|220|260), /, `${f}: a picture size of its own`);
+  }
+});

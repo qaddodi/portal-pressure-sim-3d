@@ -10,6 +10,7 @@ import { Tabs } from '../surface/Tabs.tsx';
 import { GrabBar } from '../surface/parts.tsx';
 import { useOutsidePress } from '../surface/outside.ts';
 import { slideVars } from '../layout/slide-scale.ts';
+import { pictureSize } from '../cards/picture-size.ts';
 import { useBox } from '../bigtime/use-box.ts';
 import { I } from '../shell/icons.tsx';
 import { D_SURFACE, LEAVE_SLACK_MS } from '../motion.ts';
@@ -78,7 +79,7 @@ function MacWidgets({ away }: { away: boolean }) {
   const panel = usePresence(open, D_SURFACE + LEAVE_SLACK_MS);
   const [drag, setDrag] = useState<Drag | null>(null);
   const colRef = useRef<HTMLDivElement>(null);
-  const square = Math.min(260, col.w - 32);
+  const square = pictureSize('pinned', vp, col.w).square;   // (the gallery's cards share the pinned column's: a pinned card is the card you picked)
 
   // where a drop at height y lands: before the first pinned card whose middle is below it; with the column full, onto the card under the pointer (a swap)
   const atOf = (x: number, y: number): number | null => {
@@ -167,7 +168,7 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1);
     else if (!scrolls && dy > 60 && dy > Math.abs(dx) * 1.4) close();
   };
-  const square = Math.min(260, p.w - 32);
+  const square = pictureSize('sheet', vp, p.w).square;
   // Nothing is clipped (owner's standing rule): a card as tall as what it holds stands whole in the room over the dock; one taller than that room (a short phone, a tall card) keeps its size
   // and scrolls in the sheet, as a Tests pane that cannot fit does (AGENTS.md, 26 Nov), and only then does the sheet give the vertical pan to the browser (a fitting card's swipe down closes it).
   const fit = useBox<HTMLElement>();

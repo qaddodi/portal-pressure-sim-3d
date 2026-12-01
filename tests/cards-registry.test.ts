@@ -1,0 +1,44 @@
+// The one card registry (unified cards plan step 1, owner 1 Dec 2026): every Tests pane and every gallery card is one row; the gallery reads it and is unchanged; the Tests card
+// does not read it yet (owner, 1 Dec 2:38 PM: Tests stays as it is until he is happy with the cards).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { REGISTRY, entryOfPane } from '../src/ui/cards/registry.ts';
+import { CARDS, CARD_IDS, SLIDE_KIND, cardsOf, GROUPS } from '../src/ui/widgets/catalogue-list.ts';
+import { PANE_ORDER } from '../src/ui/tests/panes.ts';
+
+const ROOT = new URL('..', import.meta.url).pathname;
+
+test('every Tests pane and every gallery card maps to exactly one row', () => {
+  const ids = REGISTRY.map((r) => r.id);
+  assert.equal(new Set(ids).size, ids.length, 'one row a card');
+  for (const p of PANE_ORDER) {
+    const rows = REGISTRY.filter((r) => r.pane === p);
+    assert.equal(rows.length, 1, `Tests pane ${p}: ${rows.map((r) => r.id).join(',') || 'no row'}`);
+    assert.equal(entryOfPane(p)?.id, rows[0]!.id);
+  }
+  for (const r of REGISTRY) if (r.pane) assert.ok((PANE_ORDER as string[]).includes(r.pane), `${r.id}: ${r.pane} is a Tests pane`);
+  for (const id of CARD_IDS) assert.equal(REGISTRY.filter((r) => r.id === id).length, 1, id);
+  // a gallery card is a slide's instrument card: it has the kind a slide gives it; a row with no slide card is not in the gallery (Readouts)
+  for (const r of REGISTRY) assert.equal(r.group === null, r.kind === null, `${r.id}: in the gallery exactly when a slide draws it`);
+  assert.ok(!(CARD_IDS as readonly string[]).includes('readouts'));
+});
+
+test('the gallery reads the registry and is unchanged: the same 21 cards, names, groups, order and slide kinds', () => {
+  const was = 'profile ladder flows inflow lobule overtime hvpg | stiffness spleen abdomen lumen doppler fibroscan endoscopy | path stopcarv holdcarv zones trials | vitals fluid';
+  assert.equal(GROUPS.map((g) => cardsOf(g).join(' ')).join(' | '), was);
+  assert.equal(CARDS.length, 21);
+  assert.deepEqual(SLIDE_KIND, {
+    profile: 'profile', ladder: 'ladder', flows: 'flows', inflow: 'flows', lobule: 'lobule', overtime: 'trace', hvpg: 'hvpg',
+    stiffness: 'stiffness', spleen: 'stiffness', abdomen: 'abdomen', lumen: 'lumen', doppler: 'doppler', fibroscan: 'fibroscan', endoscopy: 'scope',
+    path: 'path', stopcarv: 'path', holdcarv: 'path', zones: 'criteria', trials: 'trial', vitals: 'vitals', fluid: 'fluid',
+  });
+});
+
+test('the Tests card does not read the registry (it stays as it is until the owner says so)', () => {
+  const dir = `${ROOT}src/ui/tests/`;
+  const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}${e.name}/`) : [`${d}${e.name}`]));
+  for (const f of walk(dir)) if (/\.(ts|tsx)$/.test(f)) assert.ok(!readFileSync(f, 'utf8').includes('cards/registry'), f);
+  // and the registry takes only the pane's type from Tests: nothing of Tests is loaded with it
+  assert.match(readFileSync(`${ROOT}src/ui/cards/registry.ts`, 'utf8'), /^import type \{ PaneId \} from '\.\.\/tests\/panes\.ts';$/m);
+});
