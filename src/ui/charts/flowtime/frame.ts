@@ -75,6 +75,14 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
     shapes.push({ k: 'line', x1: X(0), x2: X(0), y1: T - 1.5 * f, y2: B, pen: { color: mealLine.stroke!, w: mealLine.width!, dash: mealLine.dash } });
     say(X(0) + 6, T - 0.6 * f, 'Meal', lk('ft.t', { meal: true }));
   }
+  // the other patient's lines, whole and dotted under these, each in its line's colour (the After a meal card's healthy adult: owner's yes to rec 88, 1 Dec 2026)
+  if (ser.ghost) {
+    LINES.forEach(([slot, , , col]) => {
+      const arr = ser.ghost![slot === 'flow' ? 'flow' : 'pv'], Y = slot === 'flow' ? upY : lowY, ln = lk('plot.line', {}, col), pts: number[] = [];
+      ser.min.forEach((mm, q) => pts.push(X(mm), Y(arr[q]!)));
+      shapes.push({ k: 'path', pts, pen: { color: ln.stroke!, w: Math.max(1.5, (ln.width ?? 3) * 0.6), cap: 'round', join: 'round', dash: [1, Math.max(4, 0.42 * f)] } });
+    });
+  }
   // the first values: a ring at each line's start and its value clear of the lines, the rings and the numbers
   const plan = startPlan(G, ser, LINES, rx.length);
   plan.starts.forEach(({ x, y, txt }, i) => {

@@ -65,6 +65,8 @@ export const REGISTRY = [
   { id: 'trend', group: 'Course', name: 'Trend since you started', kind: 'trace', pane: 'scope',
     twin: { shares: [], differs: "No slide twin: Tests' own Over time pane (OverTimePane), not a slide's trace card" },
   },
+  // (the slide decks' flow-time card around a meal on the live patient, the meal run on the sweep engines, a healthy adult's dotted: owner's yes to rec 88, 1 Dec 2026; widgets/meal.tsx)
+  { id: 'meal', group: 'Course', name: 'After a meal', kind: 'flowtime', pane: null, twin: { shares: ['charts/flowtime/FlowTimeCard.tsx'] } },
   // (the approved arrow table between the moment Compare pinned and now: rec 32)
   { id: 'thennow', group: 'Course', name: 'Then and now', kind: 'thennow', pane: null,
     twin: { shares: [], differs: "No slide twin: no slide's data card draws ThenNowCard (the test found it; the kind 'thennow' names none)" },
