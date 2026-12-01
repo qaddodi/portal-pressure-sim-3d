@@ -1,4 +1,4 @@
-/* The widget cards (docs/approved/widget-cards.md). The card is the app's card: the one glass (glass.css lists .wg-col > .wg-card, .wg-gallery, .wg-foot .wg-card, .wg-card.dragging),
+/* The widget cards (docs/approved/widget-cards.md). The card is the app's card: the one glass (glass.css lists .wg-col > .wg-card, .wg-gallery, .wg-foot, .wg-card.dragging),
    the sheet radius, the soft lift. A card inside the gallery is no glass of its own (glass is never nested): it sits on the surface. Everything eases; nothing here changes a card's size. */
 
 .wg-card {
@@ -69,29 +69,31 @@
 .wg-list .wg-card { flex: none; width: 100%; max-width: 340px; background: var(--surface); box-shadow: 0 0 0 .5px var(--hairline); cursor: grab; touch-action: pan-y; }
 .wg-card.dragging { position: fixed; left: 0; top: 0; z-index: var(--z-popover); pointer-events: none; animation: none; box-shadow: 0 18px 40px rgb(0 0 0 / .35), 0 0 0 .5px var(--hairline); }
 
-/* ── Phone and upright iPad: one card at the foot, the groups and the count under it ── */
+/* ── Phone and upright iPad: the card is the sheet (owner's pick Q2, 1 Dec): one glass rising from the dock as every phone sheet does (6 px in from the sides, the sheet's radius,
+   shadow and hairline), the grab bar on its top edge, the card's group and "1 of 7" in its head, the four groups in the raised control at its foot. No arrows: it swipes. ── */
 .wg-foot {
-  position: absolute; z-index: var(--z-panel); box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+  position: absolute; z-index: var(--z-panel); box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; gap: 4px;
+  padding: 18px 0 10px; border-radius: var(--r-sheet); box-shadow: var(--shadow-3), inset 0 0 0 .5px var(--hairline); touch-action: none;
   animation: wg-foot-in var(--d-surface) var(--ease-arrive) both;
 }
+.wg-foot > .sh-grabbar { display: block; }
 .wg-foot.leaving { animation: wg-foot-out var(--d-surface) var(--ease-in) both; pointer-events: none; }
-@keyframes wg-foot-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-@keyframes wg-foot-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(16px); } }
-.wg-stage { position: relative; display: flex; flex-direction: column; justify-content: flex-end; touch-action: pan-y; }
-.wg-stage .wg-card { width: 100%; overflow: hidden; }
+@keyframes wg-foot-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes wg-foot-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(24px); } }
+.wg-stage { position: relative; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+.wg-stage .wg-card { width: 100%; padding-top: 0; background: none; box-shadow: none; }
 .wg-stage .wg-card.from-right { animation: wg-from-right var(--d-surface) var(--ease-arrive) both; }
 .wg-stage .wg-card.from-left { animation: wg-from-left var(--d-surface) var(--ease-arrive) both; }
 .wg-stage .wg-card.leaving { position: absolute; left: 0; right: 0; bottom: 0; }
 .wg-stage .wg-card.leaving.to-left { animation: wg-to-left var(--d-surface) var(--ease-in) both; }
 .wg-stage .wg-card.leaving.to-right { animation: wg-to-right var(--d-surface) var(--ease-in) both; }
+.wg-count { flex: none; font: 600 var(--t-lab)/1.2 var(--ui); font-variant-numeric: tabular-nums; color: var(--text-2); }
 @keyframes wg-from-right { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
 @keyframes wg-from-left { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
 @keyframes wg-to-left { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-40px); } }
 @keyframes wg-to-right { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(40px); } }
-.wg-foot .wg-tabs { flex: none; }
-.wg-pager { display: flex; align-items: center; justify-content: center; gap: 4px; flex: none; }
-.wg-arrow { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 10px; background: none; color: var(--text); cursor: pointer; }
-.wg-count { min-width: 84px; text-align: center; font: 600 var(--t-lab) var(--ui); color: var(--text); }
+/* the groups' raised control at the card's foot, under a hairline, inside the one glass (the Q2 mock's .mk-seg.in-card) */
+.wg-groups { flex: none; padding: 6px 10px 0; border-top: .5px solid var(--hairline); }
 
 @media (prefers-reduced-motion: reduce) {
   .wg-card, .wg-card.leaving, .wg-gallery, .wg-gallery.leaving, .wg-foot, .wg-foot.leaving, .wg-stage .wg-card.from-right, .wg-stage .wg-card.from-left, .wg-stage .wg-card.leaving.to-left, .wg-stage .wg-card.leaving.to-right, .wg-edit {

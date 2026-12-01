@@ -8,7 +8,7 @@ import type { Frame } from '../scene.ts';
 import { profileFrame, type CellOpts } from './frame.ts';
 import { ProfileMotion } from './glide.ts';
 import { tableH } from '../../layout/chart-box.ts';
-import { planProfile, profileWords, spansFor, layoutHeight, heldToRoom, fitType, type Fp, type ProfilePlan } from './model.ts';
+import { planProfile, profileWords, spansFor, layoutHeight, heldToRoom, fitType, heightFor, type Fp, type ProfilePlan } from './model.ts';
 import { useUi } from '../../ui-store.ts';
 import { layoutOf, isSideways } from '../../layout/rules2d.ts';
 import { pzhOf } from '../../layout/plan.ts';
@@ -30,7 +30,8 @@ export interface ProfileCardProps {
   hold?: boolean;
   /** the slide's catheter cannot enter a hepatic vein (Budd-Chiari): no HVPG or EUS-PPG bracket is drawn, they cannot be measured */
   blocked?: boolean;
-  /** the chart's height, px; absent: the stacked card's (74 % of the width up to 270, less 1.6 em), never under what the layout needs */
+  /** the chart's height, px; 0: the chart's own height for its width (a widget card: as tall as what it draws, heightFor);
+   *  absent: the stacked card's (74 % of the width up to 270, less 1.6 em), never under what the layout needs */
   height?: number;
   /** the ladder's cell variant (the instrument in a wide screen's grid cell) */
   cell?: CellOpts;
@@ -86,7 +87,9 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
     const f = cell ? f0 : fitType(c.w, base, f0);   // (a wide card's chart sets its words larger, up to 18 px)
     const own = height ?? (cell ? undefined : heldToRoom(base, room, f));
     // (readings not worked out yet: the empty box at the height the drawn chart takes, so the card is measured and locked at its full height, pendingFrame)
-    if (!inp) { plan.current = null; planKey.current = ''; return pendingFrame(`profile|${cellKey}`, c.w, own ?? base ?? 0, ''); }
+    // (height 0 asks for the chart's own height: the empty box stands at it too, so the card lands at its full height)
+    const waitH = own === 0 ? heightFor(c.w, f, spans) : own ?? base ?? 0;
+    if (!inp) { plan.current = null; planKey.current = ''; return pendingFrame(`profile|${cellKey}`, c.w, waitH, ''); }
     const m = motion.current!, now = clock.now();
     // (on paper the chart stands at rest: its red blocks in, its numbers at their goal, nothing mid-fade)
     m.reduce = reduced() || !!c.still;

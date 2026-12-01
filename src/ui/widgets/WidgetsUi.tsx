@@ -3,10 +3,12 @@
 //   live for the patient on screen, Pin in its head); Pin, or drag a card across the figure into the left column. Two at most, stacked; while the gallery is up each says Remove.
 //   Phone and upright iPad: the Cards tab opens one card at the foot, the groups and "3 of 9" under it; swipe sideways or press the arrows to go card to card.
 // Nothing here publishes a box to the figure's room (surface/room.ts): the figure never pans or zooms for a widget card (place.ts).
-import { useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { useUi } from '../ui-store.ts';
 import { usePanelRoom } from '../surface/room.ts';
 import { Tabs } from '../surface/Tabs.tsx';
+import { GrabBar } from '../surface/parts.tsx';
+import { useOutsidePress } from '../surface/outside.ts';
 import { I } from '../shell/icons.tsx';
 import { D_SURFACE, LEAVE_SLACK_MS } from '../motion.ts';
 import { usePresence, usePresentList } from '../surface/presence.ts';
@@ -21,13 +23,15 @@ import './widgets.css';
  *  is the card you picked, at the size it had. */
 interface CardProps {
   id: CardId; square: number; act?: string | null; onAct?(): void; cls?: string; style?: CSSProperties;
+  /** the card's place in its group, in its head ("1 of 7": the phone's card, Q2) */ count?: string;
   onPointerDown?(e: RPointerEvent<HTMLElement>): void;
 }
-function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown }: CardProps) {
+function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, count }: CardProps) {
   return (
     <article className={`wg-card ${cls}`.trim()} data-card={id} style={style} onPointerDown={onPointerDown} aria-label={nameOf(id)}>
       <div className="wg-head">
         <span className="wg-kick">{groupOf(id)}</span>
+        {count ? <span className="wg-count" aria-live="polite">{count}</span> : null}
         {act ? <button type="button" className={`wg-act${act === 'Pinned' ? ' off' : ''}`} disabled={act === 'Pinned'} onClick={onAct} onPointerDown={(e) => e.stopPropagation()}>{act}</button> : null}
       </div>
       <h3 className="wg-name">{nameOf(id)}</h3>
@@ -111,42 +115,54 @@ function MacWidgets({ away }: { away: boolean }) {
   );
 }
 
+/** The phone's card (owner's pick Q2, 1 Dec 1:48 PM, "The card is the sheet"): the card itself rises from the dock as every phone sheet does, one glass with the grab bar on its top
+ *  edge, its group and "1 of 7" in its head, the four groups in the raised control at its foot. Swipe it sideways, from anywhere on it, for the card before or after (carrying on into the next
+ *  group); swipe it down, press Cards again, Esc or press the figure to close. The card is as tall as what it holds. */
 function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
   const vp = useUi((s) => s.vp);
   const open = useWidgets((s) => s.open) && !away, card = useWidgets((s) => s.card), dir = useWidgets((s) => s.dir), group = useWidgets((s) => s.group);
-  const { step, pickGroup } = useWidgets.getState();
+  const { step, pickGroup, close } = useWidgets.getState();
   const p = footPlace(vp, thumb);
   const sheet = usePresence(open, D_SURFACE + LEAVE_SLACK_MS);
   const cards = usePresentList([card], D_SURFACE + LEAVE_SLACK_MS);
   const at = placeInGroup(card);
+  const box = useRef<HTMLElement>(null);
+  // (a press on the figure closes it, as it does every phone sheet; a press on the Cards tab is the tab's own: it toggles)
+  useOutsidePress(open, [box], close, '[data-tab="cards"]');
+  // (the arrow keys go card to card, as the swipe does)
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { step(e.key === 'ArrowRight' ? 1 : -1); e.preventDefault(); } };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [open, step]);
   const swipe = useRef<{ x: number; y: number } | null>(null);
-  // (a press on an instrument's own control, a slider, a switch or its plot, is the instrument's: it never turns the card)
+  // (a swipe starts anywhere on the card, its picture included; only a press on a control of its own (a button, a slider, a field) is the control's)
   const onDown = (e: RPointerEvent<HTMLElement>) => {
     const t = e.target instanceof Element ? e.target : null;
-    swipe.current = t?.closest('button, input, select, [role="slider"], canvas, .cv') ? null : { x: e.clientX, y: e.clientY };
+    swipe.current = t?.closest('button, input, select, [role="slider"], [role="tab"]') ? null : { x: e.clientX, y: e.clientY };
   };
   const onUp = (e: RPointerEvent<HTMLElement>) => {
     const s = swipe.current; swipe.current = null;
     if (!s) return;
     const dx = e.clientX - s.x, dy = e.clientY - s.y;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1);
+    else if (dy > 60 && dy > Math.abs(dx) * 1.4) close();
   };
   const square = Math.min(240, p.w - 32);
   return (
     <>
       {sheet.shown ? (
-        <section key="foot" className={`wg-foot${sheet.leaving ? ' leaving' : ''}`} style={{ left: p.x, width: p.w, bottom: p.bottom }} aria-label="Cards">
-          <div className="wg-stage" style={{ maxHeight: p.maxH }} onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => { swipe.current = null; }}>
-            {cards.map(({ id, leaving: out }) => (
-              <WidgetCard key={id} id={id as CardId} square={square} cls={out ? `leaving to-${dir > 0 ? 'left' : 'right'}` : `from-${dir > 0 ? 'right' : 'left'}`} />
-            ))}
+        <section key="foot" ref={box} className={`wg-foot${sheet.leaving ? ' leaving' : ''}`} style={{ left: p.x, width: p.w, bottom: p.bottom }} aria-label="Cards"
+          onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => { swipe.current = null; }}>
+          <GrabBar />
+          <div className="wg-stage" style={{ maxHeight: p.maxH }}>
+            {cards.map(({ id, leaving: out }) => {
+              const cls = out ? `leaving to-${dir > 0 ? 'left' : 'right'}` : `from-${dir > 0 ? 'right' : 'left'}`;
+              return <WidgetCard key={id} id={id as CardId} square={square} cls={cls} count={out ? undefined : `${at.at} of ${at.of}`} />;
+            })}
           </div>
-          {groupTabs(group, pickGroup)}
-          <div className="wg-pager">
-            <button type="button" className="wg-arrow" aria-label="Previous card" onClick={() => step(-1)}><I n="chev-left" /></button>
-            <span className="wg-count" aria-live="polite">{`${at.at} of ${at.of}`}</span>
-            <button type="button" className="wg-arrow" aria-label="Next card" onClick={() => step(1)}><I n="chev-right" /></button>
-          </div>
+          <div className="wg-groups">{groupTabs(group, pickGroup)}</div>
         </section>
       ) : null}
     </>
