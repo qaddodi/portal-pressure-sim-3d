@@ -56,3 +56,23 @@ test('every reading is the slide\'s tile for the live patient; the blood pressur
   assert.equal(bp.name, 'MAP', 'the term a US physician reads at once (Fable rec 30)');
 });
 
+
+test('Fable recs 64, 65: a pinned tile eases in and out, Remove crossfades with the word line, and hidden saved readings are counted', () => {
+  const ui = read('src/ui/widgets/ReadingsUi.tsx'), css = read('src/ui/widgets/widgets.css');
+  assert.match(ui, /export function useKept/, 'a removed tile is kept mounted until its fade is done');
+  assert.match(ui, /LEAVE_MS = 420/);
+  assert.match(css, /--d-surface: 420ms/.test(read('src/ui/styles/tokens.css')) ? /\.wg-rt\.pinned\.leaving \{ animation: wg-out var\(--d-surface\)/ : /never/);
+  assert.match(css, /\.wg-rt\.pinned \{ animation: wg-in var\(--d-surface\)/);
+  // Remove is always mounted (opacity only), never mounted with the gallery, and takes the word line's place
+  assert.doesNotMatch(ui, /\{open \? <button/);
+  assert.match(css, /\.wg-rt-act \{[^}]*\}|\.wg-rt-word, \.wg-rt-act \{[^}]*opacity: 0/s);
+  assert.match(css, /\.wg-rt\.pinned:has\(\.wg-rt-act\[data-on\]\) \.pz-tile :is\(\.pzt-r, \.pzt-d, \.pzt-bar\)[^{]*\{ opacity: 0; \}/);
+  // the gallery's own Remove word is also always there
+  assert.match(ui, /<span className="wg-rt-word" data-on=/);
+  // 65: the count line, for every screen height under 1000 px
+  assert.match(ui, /no room on this screen/);
+  assert.match(css, /\.wg-more\[data-on\] \{ grid-template-rows: 1fr; opacity: 1; \}/);
+  assert.equal(maxReadings(999), 3);
+  const saved = READING_KEYS.slice(0, 6);
+  assert.equal(saved.length - maxReadings(900), 3, 'six saved on a 900 px screen: three are counted');
+});

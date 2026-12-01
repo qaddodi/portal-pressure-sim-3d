@@ -1,6 +1,6 @@
 // The gallery's Readings section and the readings pinned in the Mac's left column (owner's pick, 1 Dec 2026 3:14 PM; readings-list.ts). Each reading is the slide's own tile
 // (cards/TilesCard.tsx Tile, cards/tiles-2d.ts), live for the patient on screen, three to one card's width on a Mac and two on a phone, so a row of tiles lines up with the cards.
-import { useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Tile, useTileFit } from '../cards/TilesCard.tsx';
 import { useUi } from '../ui-store.ts';
 import { slideVars } from '../layout/slide-scale.ts';
@@ -42,20 +42,83 @@ function ReadingTile({ k }: { k: ReadingKey }) {
   return fp ? <Tile t={readingTile(k, fp)} live /> : null;
 }
 
-/** The readings pinned at the top of the Mac's left column, three to a card's width. While the gallery is up a press takes one off (each says Remove). */
+/** How long a reading stays mounted to ease away (ms): the surface time, --d-surface in tokens.css, which the wg-out keyframe runs on. */
+export const LEAVE_MS = 420;
+
+/** The pinned keys, with each one just taken off kept in its place until its fade-out is done, so a tile never leaves in one frame (Fable rec 64). */
+export function useKept(keys: readonly ReadingKey[]): { k: ReadingKey; gone: boolean }[] {
+  const [kept, setKept] = useState<{ k: ReadingKey; gone: boolean }[]>(() => keys.map((k) => ({ k, gone: false })));
+  const timers = useRef(new Map<ReadingKey, ReturnType<typeof setTimeout>>());
+  const sig = keys.join();
+  useLayoutEffect(() => {
+    setKept((prev) => {
+      const next = keys.map((k) => ({ k, gone: false }));
+      prev.forEach((p, i) => { if (!keys.includes(p.k)) next.splice(Math.min(i, next.length), 0, { k: p.k, gone: true }); });
+      return next;
+    });
+    for (const k of keys) { const t = timers.current.get(k); if (t) { clearTimeout(t); timers.current.delete(k); } }
+  }, [sig]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const goneSig = kept.filter((x) => x.gone).map((x) => x.k).join();
+  useLayoutEffect(() => {
+    for (const x of kept) if (x.gone && !timers.current.has(x.k)) {
+      timers.current.set(x.k, setTimeout(() => { timers.current.delete(x.k); setKept((p) => p.filter((y) => !(y.k === x.k && y.gone))); }, LEAVE_MS));
+    }
+  }, [goneSig]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => () => { timers.current.forEach(clearTimeout); }, []);
+  return kept;
+}
+
+/** Tiles glide to their new places when one comes or goes (as the cards do): each tile's box is read before and after the layout changes, and eased from where it stood. */
+function useGlide(row: React.RefObject<HTMLDivElement | null>, sig: string) {
+  const was = useRef(new Map<string, { x: number; y: number }>());
+  useLayoutEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    const now = new Map<string, { x: number; y: number }>();
+    for (const t of Array.from(el.querySelectorAll<HTMLElement>('[data-reading]'))) {
+      const r = t.getBoundingClientRect(), k = t.dataset.reading ?? '', old = was.current.get(k);
+      now.set(k, { x: r.left, y: r.top });
+      if (old && (Math.abs(old.x - r.left) > 0.5 || Math.abs(old.y - r.top) > 0.5) && typeof t.animate === 'function') {
+        t.animate([{ transform: `translate(${old.x - r.left}px, ${old.y - r.top}px)` }, { transform: 'none' }], { duration: LEAVE_MS, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      }
+    }
+    was.current = now;
+  }, [sig]);   // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/** The readings pinned at the top of the Mac's left column, three to a card's width. While the gallery is up a press takes one off (each says Remove, faded in over the tile's own word line,
+ * which fades out in the same place). A tile eases in and out; saved ones the screen has no room for are counted, never hidden without a word (Fable rec 65). */
 export function PinnedReadings({ open }: { open: boolean }) {
   const max = maxReadings(useUi((s) => s.vp.h));
-  const pinned = useReadings((s) => s.readings).slice(0, max), toggle = useReadings((s) => s.toggleReading);
-  if (!pinned.length) return null;
+  const all = useReadings((s) => s.readings), toggle = useReadings((s) => s.toggleReading);
+  const pinned = all.slice(0, max), kept = useKept(pinned);
+  const hidden = Math.max(0, all.length - max), lastHidden = useRef(0);
+  if (hidden) lastHidden.current = hidden;
+  const row = useRef<HTMLDivElement>(null);
+  useGlide(row, kept.map((x) => x.k + (x.gone ? '-' : '')).join());
+  if (!kept.length && !hidden) return null;
   return (
-    <TileGrid keys={pinned} across={tilesAcross(false)}>
-      {(k) => (
-        <div key={k} className="wg-rt pinned" data-reading={k}>
-          <ReadingTile k={k} />
-          {open ? <button type="button" className="wg-rt-act" onClick={() => toggle(k, max)}>Remove</button> : null}
-        </div>
-      )}
-    </TileGrid>
+    <div ref={row}>
+      {kept.length ? (
+        <TileGrid keys={kept.map((x) => x.k)} across={tilesAcross(false)}>
+          {(k) => {
+            const gone = kept.find((x) => x.k === k)?.gone;
+            return (
+              <div key={k} className={`wg-rt pinned${gone ? ' leaving' : ''}`} data-reading={k}>
+                <ReadingTile k={k} />
+                <button
+                  type="button" className="wg-rt-act" data-on={(open && !gone) || undefined} tabIndex={open && !gone ? undefined : -1}
+                  aria-hidden={!open || undefined} onClick={() => toggle(k, max)}
+                >Remove</button>
+              </div>
+            );
+          }}
+        </TileGrid>
+      ) : null}
+      <div className="wg-more" data-on={hidden ? '' : undefined}>
+        <p>{lastHidden.current === 1 ? '1 more pinned' : `${lastHidden.current} more pinned`}, no room on this screen.</p>
+      </div>
+    </div>
   );
 }
 
@@ -78,7 +141,7 @@ export function ReadingsList({ phone }: { phone: boolean }) {
               return (
                 <button key={k} type="button" className={`wg-rt${on ? ' is-pinned' : ''}`} aria-pressed={on} disabled={!on && full} onClick={() => toggle(k, max)}>
                   <ReadingTile k={k} />
-                  {on ? <span className="wg-rt-word">Remove</span> : null}
+                  <span className="wg-rt-word" data-on={on || undefined} aria-hidden={!on || undefined}>Remove</span>
                 </button>
               );
             }}
