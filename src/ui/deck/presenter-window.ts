@@ -7,23 +7,24 @@ import { applyLook, resolveLook } from '../../looks/looks.ts';
 import { useSettings } from '../../state/settings.ts';
 
 import { clock as pageClock } from '../../clock/frame.ts';
+import { clickerKey } from './clicker.ts';
 const CSS = `
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.5 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
 .pv { display: grid; grid-template-rows: auto 1fr auto; height: 100%; max-width: 1100px; margin: 0 auto; padding: 16px 20px; box-sizing: border-box; gap: 14px; }
 .pv-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; color: var(--text-2); font-size: 13px; }
 .pv-top b { color: var(--text); font-weight: 600; }
 .pv-clock { margin-left: auto; display: flex; gap: 20px; font-variant-numeric: tabular-nums; }
-.pv-clock span { display: flex; flex-direction: column; align-items: flex-end; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.pv-clock span { display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; letter-spacing: var(--caps-ls); text-transform: uppercase; }
 .pv-clock output { font-size: 26px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text); }
 .pv-main { overflow: auto; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
-.pv-kick { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+.pv-kick { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-2); }
 .pv-title { margin: 0; font: 600 34px/1.12 'Source Serif 4', Georgia, serif; }
 .pv-line { margin: 0; font-size: 20px; line-height: 1.4; }
 .pv-next { margin: 0; padding: 10px 14px; border: 1px solid var(--text-3); border-radius: 8px; color: var(--text-2); }
 .pv-next b { color: var(--text); font-weight: 600; }
 .pv-say { margin: 0; font-size: 22px; line-height: 1.4; font-weight: 500; }
 .pv-notes { margin: 0; font-size: 17px; line-height: 1.5; white-space: pre-wrap; }
-.pv-cap { margin: 6px 0 0; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+.pv-cap { margin: 6px 0 0; font-size: 12px; font-weight: 600; letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-2); }
 .pv-ask { margin: 0; padding: 10px 14px; border: 1px solid var(--text-3); border-radius: 8px; }
 .pv-ask p { margin: 0; } .pv-ask .a { margin-top: 4px; color: var(--text-2); }
 .pv-bar { display: flex; gap: 10px; align-items: center; }
@@ -37,6 +38,14 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .pv-wait { margin: auto; color: var(--text-2); font-size: 18px; text-align: center; }
 `;
 
+/** Whether a key pressed in the notes window goes to the talk: every key the talk's clicker reads (clicker.ts, with a number typed so Enter can jump),
+ *  but Esc (it would end the talk) and F (full screen
+ *  needs a press in the talk's own window). */
+export function forwards(e: Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'>): boolean {
+  const a = clickerKey(e, { digits: '1', jumpOpen: false, wallet: true, controlOwnsEnter: false, controlOwnsArrows: false, inField: false, stops: 1 });
+  return !!a && a.type !== 'escape' && a.type !== 'full' && a.type !== 'presenter' && a.type !== 'swallow';
+}
+
 const mmss = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(s / 60);
   return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${m}:${String(s % 60).padStart(2, '0')}`;
@@ -48,8 +57,11 @@ interface View { kicker: string; title: string; line: string; say?: string; note
 interface State { deck: { title: string; n: number }; i: number; beat: number; beats: number; cur: View; next: View | null; talk0: number; slide0: number }
 
 export function run(): void {
-  document.getElementById('boot')?.remove();
+  // (the loading cover lifts by its own path, index.html lift(): it eases away, takes its "Taking a while?" note with it and lets go of #root, which it held inert. Taking the cover off by hand
+  // left #root inert, so Back and Next did nothing when clicked: 1 Dec 2026, "presenter view is just broken")
   document.documentElement.removeAttribute('data-boot');
+  (window as Window & { ppsBootLift?: () => void }).ppsBootLift?.();
+  document.getElementById('root')?.removeAttribute('inert');
   document.title = 'Presenter view';
   applyLook(resolveLook(useSettings.getState().look, window.matchMedia('(prefers-color-scheme: dark)').matches));
   const sid = new URLSearchParams(location.search).get(VIEW_QUERY) ?? '';
@@ -65,6 +77,10 @@ export function run(): void {
   const bar = el('div', 'pv-bar'); bar.append(back, nextB, count, link);
   root.append(top, main, bar);
   let st: State | null = null, seen = 0, live = false;
+  const sendKey = (e: KeyboardEvent) => {
+    if (!live) return;
+    try { ch?.postMessage({ v: PROTOCOL, sid, t: 'cmd', c: 'key', k: e.key, code: e.code, shift: e.shiftKey }); } catch { /* channel closed */ }
+  };
   const send = (c: string, i?: number) => { if (!live) return; try { ch?.postMessage({ v: PROTOCOL, sid, t: 'cmd', c, ...(c === 'go' ? { i } : {}) }); } catch { /* channel closed */ } };
   const status = () => {
     const was = live;
@@ -89,7 +105,8 @@ export function run(): void {
     main.append(el('h1', 'pv-title', cur.title));
     if (cur.line) main.append(el('p', 'pv-line', cur.line));
     if (cur.do) { const d = el('p', 'pv-do'); d.append(el('b', '', 'Do'), cur.do); main.append(d); }
-    const nx = el('p', 'pv-next'); nx.append('Next: ', ...(next ? [el('b', '', next.title)] : ['the end']));
+    // (Next is the slide's next view while it has one: the next slide's title came up while two more presses stayed on this slide)
+    const nx = el('p', 'pv-next'); nx.append('Next: ', ...(beat + 1 < beats ? [el('b', '', `${cur.title}, view ${beat + 2} of ${beats}`)] : next ? [el('b', '', next.title)] : ['the end']));
     main.append(nx);
     if (cur.say) main.append(el('p', 'pv-cap', 'Say'), el('p', 'pv-say', cur.say));
     if (cur.notes) main.append(el('p', 'pv-cap', cur.say ? 'Background' : 'Notes'), el('p', 'pv-notes', cur.notes));
@@ -107,15 +124,12 @@ export function run(): void {
     if (m.t === 'state') { st = m; paint(); } else if (m.t === 'end') { st = null; paint(); }
   };
   back.onclick = () => send('prev'); nextB.onclick = () => send('next');
+  // (a clicker's key here is the talk's key: it goes to the talk, which reads it as its own window does, clicker.ts; Esc and F stay here, so a stray Esc never ends the talk from the notes)
   window.addEventListener('keydown', (e: KeyboardEvent) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const k = e.key; let c: string | null = null, i: number | undefined;
-    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') c = 'next';
-    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') c = 'prev';
-    else if (k === 'Home') { c = 'go'; i = 0; } else if (k === 'End' && st) { c = 'go'; i = st.deck.n - 1; }
-    if (!c) return;
+    const k = e.key;
     if ((e.target as HTMLElement | null)?.tagName === 'BUTTON' && (k === ' ' || k === 'Enter')) return;
-    e.preventDefault(); if (!e.repeat) send(c, i);
+    if (!forwards(e)) return;
+    e.preventDefault(); if (!e.repeat) sendKey(e);
   });
   pageClock.every(() => { tick(); status(); }, 1000);
   paint(); status();

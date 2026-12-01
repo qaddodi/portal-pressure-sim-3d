@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { Script, createContext } from 'node:vm';
 
 const HTML = readFileSync('index.html', 'utf8');
-interface Opts { total?: number; entries?: (now: number) => { name: string; encodedBodySize: number }[]; onLine?: boolean; controller?: boolean; fonts?: 'none' | 'now' | 'never'; dcl?: boolean; realCover?: boolean; richBar?: boolean; held?: boolean; rows?: boolean; glide?: { frames: Keyframe[]; opt: { duration: number; easing: string; fill: string }; cancelled: boolean }[] }
+interface Opts { total?: number; entries?: (now: number) => { name: string; encodedBodySize: number }[]; onLine?: boolean; controller?: boolean; fonts?: 'none' | 'now' | 'never'; dcl?: boolean; realCover?: boolean; richBar?: boolean; held?: boolean; rows?: boolean; gone?: boolean; glide?: { frames: Keyframe[]; opt: { duration: number; easing: string; fill: string }; cancelled: boolean }[] }
 
 function run(o: Opts = {}) {
   const code = [...HTML.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]!).find((c) => c.includes('ppsBootLift'))!;   // (the cover's script: found by what it defines, not by its place: the look script before it came first from 22 Nov)
@@ -25,7 +25,7 @@ function run(o: Opts = {}) {
   const fonts = o.fonts === 'now' ? { load: () => ({ then: (ok: () => void) => { ok(); } }) } : o.fonts === 'never' ? { load: () => ({ then: () => undefined }) } : undefined;
   const meta = { getAttribute: () => String(o.total ?? 0) };
   const ctx: any = {
-    document: { getElementById: (i: string) => (i === 'boot' ? boot : i === 'root' ? root : i === 'boot-late' && !late.removed ? late : null), documentElement: { getAttribute: () => (o.held === false ? null : 'wait') }, fonts,
+    document: { getElementById: (i: string) => (i === 'boot' ? (o.gone ? null : boot) : i === 'root' ? root : i === 'boot-late' && !late.removed ? late : null), documentElement: { getAttribute: () => (o.held === false ? null : 'wait') }, fonts,
       querySelector: (s: string) => (s.includes('pps-boot-bytes') ? meta : null), addEventListener: (e: string, f: () => void) => { (listeners[e] ??= []).push(f); } },
     addEventListener() {}, MutationObserver: class { observe() {} disconnect() {} }, location: { protocol: 'https:', host: 'x.test', reload() {} },
     navigator: { userAgent: 'test', onLine: o.onLine ?? true, serviceWorker: o.controller ? { controller: {} } : undefined },
@@ -354,4 +354,15 @@ test('the hint that needs no script is taken away when the cover lifts, and neve
   assert.equal(c.late.removed, false, 'there while the cover is up');
   c.ctx.ppsBootLift();
   assert.equal(c.late.removed, true, 'gone with the cover');
+});
+
+test('a page that took the cover off itself still gets #root back: lift() lets go of the inert #root when there is no cover left to fade (1 Dec 2026: the Presenter view\'s Back and Next did nothing)', () => {
+  const c = run({ gone: true });
+  assert.equal(c.root.hasAttribute('inert'), true, 'the page start holds #root inert under the cover');
+  c.ctx.ppsBootLift();
+  assert.equal(c.root.hasAttribute('inert'), false, 'no cover, so nothing is held');
+  assert.equal(c.late.removed, true, 'and the "Taking a while?" note is gone with it');
+  const held = run();
+  held.ctx.ppsBootLift(); held.advance(2000);
+  assert.equal(held.root.hasAttribute('inert'), false, 'the usual lift still lets go of it as the cover fades');
 });
