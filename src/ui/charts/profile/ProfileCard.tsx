@@ -15,6 +15,9 @@ import { pzhOf } from '../../layout/plan.ts';
 import { profileInputs } from './data.ts';
 import '../charts.css';
 
+/** The earlier line's fade: its opacity at a moment (page ms), and the moments it starts to ease (in, out), when the card asks for frames again. */
+export interface BeforeFade { a(now: number): number; wakes: readonly number[] }
+
 export interface ProfileCardProps {
   /** the state the slide shows (its fingerprint: the readings and `at.P`). The numbers glide to each new state. */
   fp: Fp | null | undefined;
@@ -26,6 +29,8 @@ export interface ProfileCardProps {
   fromLabel?: string;
   /** the brackets the slide asks for (its tool.spans: any of 'hvpg', 'eus', 'ppg'; [] for none); absent: HVPG and PPG */
   spans?: readonly string[];
+  /** the earlier line's opacity at a moment and the moments it starts to move (a live card's last change, eased in, held and eased out: rec 83, widgets/last-change.ts); absent: full */
+  beforeFade?: BeforeFade | null;
   /** a question slide's hold: no red blocks and no brackets, the line and its numbers as they are */
   hold?: boolean;
   /** the slide's catheter cannot enter a hepatic vein (Budd-Chiari): no HVPG or EUS-PPG bracket is drawn, they cannot be measured */
@@ -42,7 +47,7 @@ export interface ProfileCardProps {
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** The pressure from gut to heart through the circuit's eight stations, the healthy line dashed beneath it, the liver's stations on a tint, the HVPG and PPG (and the EUS-PPG) as brackets. */
-export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Before', spans: want, hold = false, blocked = false, height, cell, room }: ProfileCardProps) {
+export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Before', beforeFade = null, spans: want, hold = false, blocked = false, height, cell, room }: ProfileCardProps) {
   const vpNow = useUi((st) => st.vp);   // (the ladder's height is the window's: a new height redraws it)
   const inp = useMemo(() => profileInputs(fp, healthy, before), [fp, healthy, before]);
   const spans = useMemo(() => spansFor(want, fp, blocked), [want?.join(), fp, blocked]);  // eslint-disable-line react-hooks/exhaustive-deps
@@ -60,10 +65,15 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
     setFreed((was) => (was === n ? was : n));
   });
 
+  const fadeRef = useRef(beforeFade);
+  fadeRef.current = beforeFade;
+  /** the earlier line's opacity now, and whether it is still easing (the card keeps drawing frames until it settles) */
+  const bfA = (now: number) => fadeRef.current?.a(now) ?? 1;
+  const fading = (now: number) => { const f = fadeRef.current; if (!f) return false; const a = f.a(now); return Math.abs(f.a(now + 34) - a) > 1e-4; };
   const wantRef = useRef<number | undefined>(undefined);   // (the height the chart wants when its room holds it shorter: every frame of its motion carries it)
   const draw = (now: number) => {
     const v = motion.current!.view(now);
-    if (v && plan.current && ctx.current) painter.current?.show({ ...profileFrame(plan.current, v, ctx.current, { cell }), want: wantRef.current }, false);
+    if (v && plan.current && ctx.current) painter.current?.show({ ...profileFrame(plan.current, v, ctx.current, { cell, bfA: bfA(now) }), want: wantRef.current }, false);
   };
   const stop = () => { loop.current?.off(); loop.current?.hold.release(); loop.current = null; };
   const kick = () => {
@@ -72,7 +82,7 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
     const off = clock.on('tween', (fi) => {
       const busy = m.tick(fi.time);
       draw(fi.time);
-      if (!busy) stop();
+      if (!busy && !fading(fi.time)) stop();
     });
     loop.current = { off, hold: h };
   };
@@ -103,7 +113,7 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
       kick();
     }
     const v = m.view(now)!;
-    const frame = profileFrame(plan.current!, v, c, { cell });
+    const frame = profileFrame(plan.current!, v, c, { cell, bfA: bfA(now) });
     wantRef.current = base != null && own != null && base > own ? base : undefined;
     return { ...frame, want: wantRef.current };
   };
@@ -113,6 +123,14 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
     m.setHold(hold, now);
     if (plan.current) { draw(now); kick(); }
   }, [hold]);  // eslint-disable-line react-hooks/exhaustive-deps
+  // (a new last change: its line eases in, holds, and eases out, drawn frame by frame while it moves; the hold between asks for no frame, and the end comes as a new render)
+  useEffect(() => {
+    if (!beforeFade) return undefined;
+    const now = clock.now();
+    if (plan.current) { draw(now); kick(); }
+    const ids = beforeFade.wakes.filter((t) => t > now).map((t) => clock.after(() => { if (plan.current) kick(); }, t - now, 'chart:profile-before'));
+    return () => { for (const id of ids) clock.cancel(id); };
+  }, [beforeFade]);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => stop, []);  // eslint-disable-line react-hooks/exhaustive-deps
 
   return (

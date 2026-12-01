@@ -17,3 +17,18 @@ Mohammad approved every rec of the Opus first-principles card review (1 Dec 2026
 
 ## Rejected
 - Option 2 (only the vessel's label on the figure changes tone).
+
+# The last change, kept faintly (rec 83, approved 1 Dec 2026)
+
+Same approval ("all parallel", every rec yes). **Rec 83, option 1 (recommended): gallery and pinned cards only.** "Each live chart keeps the patient as they stood before your last change (a slider, a treatment, a preset) as the faint dotted line Compare's Then already draws (your P1), fading to nothing when you make the next change or after a few seconds. Compare's pinned moment wins when there is one, so there is never more than one earlier line." On a slide the card shows that slide's values (rule 11), and a slide already glides from the one before.
+
+## Traits
+- The live chart that draws Compare's Then line is Pressure along the circuit (P1); it is the one card that takes the last change. Its earlier line is the slide chart's own dotted line, named "Before".
+- The line is the patient as the cards printed them just before the change: a setting or treatment (Treat, sliders, every learner change with history) or a patient loaded.
+- It eases in (400 ms), holds 4 s, and fades to nothing (opacity to zero). A slider dragged, or changes under 0.7 s apart, are one change: the line keeps the state before the first and holds from the last.
+- The next change: the line shown fades out from where it stands, and the new one eases in after it. Two earlier lines never show at once.
+- A pinned moment in Compare wins and stands at full, as before.
+- Code: `src/ui/widgets/last-change.ts` (timing), `widgets/live.ts` `useLastChange`, `ProfileCard` `beforeFade`, `params.ts` `onBeforeChange`. Test `tests/last-change-line.test.ts`.
+
+## Rejected
+- Option 2 (cards and slides), option 3 (no).

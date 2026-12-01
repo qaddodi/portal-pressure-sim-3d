@@ -10,6 +10,8 @@ import { onFrame, useEngine } from '../../engine/index.ts';
 import { healthyFp, healthyNow } from '../charts/profile/data.ts';
 import { clock } from '../../clock/frame.ts';
 import { useParamsTick } from '../../engine/store.ts';
+import { onBeforeChange } from '../action/params.ts';
+import { NO_CHANGE, alphaOf, nextAt, noteChange, settle, shownAt, type LastChange } from './last-change.ts';
 
 import type { LumenParams } from '../charts/lumen/model.ts';
 import type { FluidParams } from '../charts/fluid/data.ts';
@@ -102,4 +104,34 @@ export function usePinnedFp(): ChartFp | null {
 export function usePatientKey(): string {
   const preset = useEngine((s) => s.presetId), tick = useParamsTick((s) => s.tick);
   return `${preset ?? ''}|${tick}`;
+}
+
+// ── Rec 83: the last change, kept faintly (last-change.ts). The patient as the cards printed it just before a learner's change; the Pressure card draws it as its dotted earlier line
+// while no moment is pinned. Kept only while a card asks for it.
+let lastKept: LastChange<Fp> = NO_CHANGE, lastTimer: ReturnType<typeof clock.after> | null = null, lastWanted = 0, offAhead: (() => void) | null = null;
+const lastSubs = new Set<() => void>();
+const tellLast = () => { for (const s of lastSubs) s(); };
+function planLast(): void {
+  clock.cancel(lastTimer); lastTimer = null;
+  const now = clock.now(), t = nextAt(lastKept, now);
+  // (at each hand-over and at the end: the card is told, so it draws the next line or none)
+  if (t != null) lastTimer = clock.after(() => { lastTimer = null; lastKept = settle(lastKept, clock.now()); tellLast(); planLast(); }, t - now + 1, 'last-change');
+}
+/** A learner's change is about to be made: keep the patient as the cards print it now. */
+export function noteLastChange(): void {
+  const now = clock.now();
+  lastKept = noteChange(settle(lastKept, now), now, shown);
+  planLast();
+  tellLast();
+}
+function subscribeLast(cb: () => void): () => void {
+  lastSubs.add(cb);
+  if (!lastWanted++) offAhead = onBeforeChange(noteLastChange);
+  return () => { lastSubs.delete(cb); if (!--lastWanted) { offAhead?.(); offAhead = null; lastKept = NO_CHANGE; clock.cancel(lastTimer); lastTimer = null; } };
+}
+const snapLast = () => shownAt(lastKept, clock.now());
+/** The earlier line a live card draws now: the patient before the last change, its opacity at any moment (eased in, held a few seconds, eased out) and the moments it starts to ease, or null. */
+export function useLastChange(): { fp: Fp; fade: { a(now: number): number; wakes: readonly number[] } } | null {
+  const k = useSyncExternalStore(subscribeLast, snapLast, snapLast);
+  return useMemo(() => (k ? { fp: k.fp, fade: { a: (now: number) => alphaOf(k, now), wakes: [k.from, k.until] } } : null), [k]);
 }

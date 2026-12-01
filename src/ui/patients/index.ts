@@ -3,7 +3,7 @@
 import { engine, useEngine } from '../../engine/index.ts';
 import { setParams } from '../../engine/store.ts';
 import { sanitizeParams } from '../../engine/hales/portal/scenario.js';
-import { presetStarted } from '../action/params.ts';
+import { changeAhead, presetStarted } from '../action/params.ts';
 import { useShell } from '../shell/store.ts';
 import { UI } from '../strings.generated.ts';
 import { PATIENT_FAILED } from '../shell/words.ts';
@@ -25,6 +25,7 @@ export async function loadPatient(id: string): Promise<boolean> {
   const q = caseAsk('patient', patientLabel(id));
   if (q && !(await q)) return false;
   const gen = ++loadGen;
+  changeAhead();   // (the cards keep the patient before this one faintly for a few seconds: rec 83)
   historyLetGo();
   switchBegins();
   let params: unknown;
