@@ -22,3 +22,12 @@ export const LOCK_WAIT_MS = 1200;
 
 /** Whether the card may show: every picture in it has drawn, or it has waited its longest. */
 export const mayShow = (open: number, waitedOut: boolean): boolean => open === 0 || waitedOut;
+
+// Each card's height, once known, held for this visit by its key (its card and the screen): a card that comes back (the gallery's group changed and back, a card pinned that was in the
+// gallery) stands at that height from its first frame, so the cards under it hold their place while its pictures draw (card rec 8, 1 Dec: "a card that finishes late pushes the ones
+// already shown"). A card met for the first time still has no height to hold until it has drawn; it waits unseen at the least height (layout/card-size.ts CARD_MIN_H).
+const held = new Map<string, number>();
+/** The height held for `key`, px (0: none yet). */
+export const heldHeight = (key: string): number => held.get(key) ?? 0;
+/** Holds `h` for `key`; a held height only rises (a card never stands shorter on its next visit than a card that once needed more). */
+export const holdHeight = (key: string, h: number): void => { if (h > 0 && h > (held.get(key) ?? 0)) held.set(key, h); };

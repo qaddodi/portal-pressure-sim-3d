@@ -11,9 +11,10 @@ import { useOutsidePress } from '../surface/outside.ts';
 import { slideVars } from '../layout/slide-scale.ts';
 import { CARD_MIN_H, pictureSize } from '../layout/card-size.ts';
 import { publishPanel } from '../surface/room.ts';
+import { leaveMs } from '../surface/motion.ts';
 import { useBox } from '../bigtime/use-box.ts';
 import { I } from '../shell/icons.tsx';
-import { D_SMALL, D_SURFACE, EASE_MOVE, LEAVE_SLACK_MS } from '../motion.ts';
+import { D_FLIP, D_SMALL, D_SURFACE, EASE_ARRIVE, EASE_IN, EASE_MOVE, LEAVE_SLACK_MS } from '../motion.ts';
 import { usePresence, usePresentList } from '../surface/presence.ts';
 import { GROUPS, SLIDE_KIND, cardsOf, groupOf, nameOf, type CardId, type Group } from './catalogue-list.ts';
 import { CardPicture } from './catalogue.tsx';
@@ -23,7 +24,7 @@ import { readBox, readMetric } from '../layout-snap.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { openCharts } from '../cards/card-want.ts';
 import { clock } from '../../clock/frame.ts';
-import { LOCK_WAIT_MS, SWAP_MS, lockOf, mayShow, type Lock } from './card-lock.ts';
+import { LOCK_WAIT_MS, SWAP_MS, heldHeight, holdHeight, lockOf, mayShow, type Lock } from './card-lock.ts';
 import { noteGrew } from '../cards/box-lock.ts';
 import { columnGlide } from './column-glide.ts';
 import { CardBack, FlipButton, useFlip } from './Flip.tsx';
@@ -35,6 +36,7 @@ import './widgets.css';
  *  is the card you picked, at the size it had. */
 interface CardProps {
   id: CardId; square: number; act?: string | null; onAct?(): void; cls?: string; style?: CSSProperties;
+  /** the action stands faded out (a pinned card's Remove while the gallery is shut): it fades in and out rather than popping (card rec 8) */ actHidden?: boolean;
   /** the card's place in its group, in its head ("1 of 7": the phone's card, Q2) */ count?: string;
   onPointerDown?(e: RPointerEvent<HTMLElement>): void;
   /** the card's box, for whoever measures it (the phone's sheet: does it fit, or scroll) */ boxRef?: (el: HTMLElement | null) => void;
@@ -47,7 +49,7 @@ function SlidePicture({ id, square }: { id: CardId; square: number }) {
   );
 }
 
-function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, count, boxRef }: CardProps) {
+function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, count, boxRef, actHidden = false }: CardProps) {
   // (the slide cards' padding, corner and type on this screen, layout/slide-scale.ts: a Mac card's frame is a slide card's, widgets.css)
   const w = useUi((s) => s.vp.w), h = useUi((s) => s.vp.h);
   // the card's size is decided once and stands (card-lock.ts): unseen until its pictures have drawn, then that size for this card on this screen, either way
@@ -60,7 +62,9 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
   useLayoutEffect(() => {
     const el = own.current;
     if (!el) return;
-    lock.current = null; setLockH(0);
+    // (a height this card already showed at on this screen stands from the first frame: card-lock.ts heldHeight, card rec 8)
+    const h0 = heldHeight(key);
+    lock.current = h0 ? { key, h: h0 } : null; setLockH(h0);
     let out = false, live = true;
     let swapping = false;
     const look = () => {
@@ -72,6 +76,7 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
       const next = lockOf(lock.current, key, readMetric(el, 'offsetHeight'));
       el.style.height = was;
       lock.current = next.lock;
+      holdHeight(key, next.lock.h);
       if (!next.fresh) { setLockH(next.lock.h); setShown(true); return; }
       // (the growth is logged with the slide cards' own, so a widget that outgrew its lock is found and fixed at its root: cards/box-lock.ts noteGrew, the audit's card-grew-live; rec 25)
       noteGrew({ card: `widget:${id}`, slide: key, px: next.grew });
@@ -93,7 +98,8 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
   const ref = (el: HTMLElement | null) => { own.current = el; boxRef?.(el); };
   const flip = fl.can ? <FlipButton face={fl.face} onFlip={fl.flip} /> : null;
   const action = act ? (
-    <button type="button" className={`wg-act${act === 'Pinned' ? ' off' : ''}`} disabled={act === 'Pinned'} onClick={onAct} onPointerDown={(e) => e.stopPropagation()}>{act}</button>
+    <button type="button" className={`wg-act${act === 'Pinned' ? ' off' : ''}${actHidden ? ' hid' : ''}`} disabled={act === 'Pinned'} onClick={onAct}
+      onPointerDown={(e) => e.stopPropagation()} tabIndex={actHidden ? -1 : undefined} aria-hidden={actHidden || undefined}>{act}</button>
   ) : null;
   return (
     <article
@@ -150,7 +156,8 @@ function MacWidgets({ away }: { away: boolean }) {
   useEffect(() => () => setInUse(null), [setInUse]);
   const col = columnRect(vp, device), gal = galleryRect(vp, device);
   const shown = usePresentList(pinned, D_SURFACE + LEAVE_SLACK_MS);
-  const panel = usePresence(open, D_SURFACE + LEAVE_SLACK_MS);
+  // (the gallery leaves over a panel's time, as Treat and Tests do: surface/motion.ts leaveMs; card rec 11)
+  const panel = usePresence(open, leaveMs('panel', 'float'));
   const [drag, setDrag] = useState<Drag | null>(null);
   const colRef = useRef<HTMLDivElement>(null);
   // (the column's foot fades only while its cards are taller than the room: widgets.css `.wg-col[data-scrolls]`, so the cards' glass blurs the figure the rest of the time)
@@ -192,6 +199,15 @@ function MacWidgets({ away }: { away: boolean }) {
 
   // whether card `id` stands in what is left of the column: its height is its gallery card's (the same width, the same face), plus one gap
   const galRef = useRef<HTMLDivElement>(null);
+  // a new group: the list fades out, the group changes unseen, the new cards fade in (card rec 8: the old cards no longer vanish in one frame)
+  const pickGroupFaded = (g: Group) => {
+    const el = galRef.current;
+    if (g === group || !el || typeof el.animate !== 'function') { pickGroup(g); return; }
+    const out = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D_FLIP, easing: EASE_IN, fill: 'forwards' });
+    // (the fade in starts before the fade out's hold is let go, so the list never shows a frame at full strength between them)
+    out.finished.then(() => { pickGroup(g); el.scrollTop = 0; el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D_SMALL, easing: EASE_ARRIVE }); out.cancel(); })
+      .catch(() => { pickGroup(g); });
+  };
   const fitsIn = (id: CardId): boolean => {
     if (pinned.includes(id)) return true;
     const g = galRef.current?.querySelector<HTMLElement>(`[data-card="${id}"]`);
@@ -259,10 +275,12 @@ function MacWidgets({ away }: { away: boolean }) {
           const swap = !!drag && !drag.fits && drag.at === pinned.indexOf(id);
           // (the column parts where the dragged card would land: a slot its height opens, and the cards under it glide down; card rec 7)
           const slot = !!drag && drag.fits && drag.at != null && drag.at === pinned.indexOf(id) ? <div key="slot" className="wg-slot" style={{ height: drag.h }} aria-hidden="true" /> : null;
-          return [slot, <WidgetCard key={id} id={id} square={square} cls={`${leaving ? 'leaving' : ''}${swap ? ' swap' : ''}`} act={open && !leaving ? 'Remove' : null} onAct={() => unpin(id)} />];
+          return [slot, <WidgetCard key={id} id={id} square={square} cls={`${leaving ? 'leaving' : ''}${swap ? ' swap' : ''}`} act="Remove" actHidden={!open || leaving} onAct={() => unpin(id)} />];
         })}
         {drag && drag.fits && drag.at != null && drag.at >= pinned.length ? <div key="slot" className="wg-slot" style={{ height: drag.h }} aria-hidden="true" /> : null}
-        {(pinned.length || nReadings) && !open ? <button type="button" className="wg-edit" onClick={toggle}>Edit</button> : null}
+        {pinned.length || nReadings ? (
+          <button type="button" className={`wg-edit${open ? ' hid' : ''}`} onClick={toggle} tabIndex={open ? -1 : undefined} aria-hidden={open || undefined}>Edit</button>
+        ) : null}
       </div>
       {panel.shown ? (
         <section key="gallery" className={`wg-gallery${panel.leaving ? ' leaving' : ''}`} style={{ left: gal.x, top: gal.y, width: gal.w, height: gal.h }} aria-label="Add a card">
@@ -271,8 +289,9 @@ function MacWidgets({ away }: { away: boolean }) {
             <div className="wg-list wg-rlist"><ReadingsList phone={false} /></div>
           ) : (
             <>
-              {pinned.length && free < CARD_MIN_H + 12 ? <p className="wg-full">The column is full. Pin swaps the lowest card; drop a card onto one to swap it.</p> : null}
-              {groupTabs(group, pickGroup)}
+              {/* (the note's room is kept while a card is pinned, and the note fades in and out in it: it never shoves the tabs and the list; card rec 8) */}
+              {pinned.length ? <p className="wg-full" data-on={free < CARD_MIN_H + 12 || undefined}>The column is full. Pin swaps the lowest card; drop a card onto one to swap it.</p> : null}
+              {groupTabs(group, pickGroupFaded)}
               {/* (a press anywhere on a gallery card makes it the card in use: its device, if it has one, stands on the figure; docs/approved/card-controls.md 2.1) */}
               <div className="wg-list" ref={galRef} onPointerDownCapture={(e) => {
                 const c = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-card]') : null;
