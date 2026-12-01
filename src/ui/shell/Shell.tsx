@@ -49,6 +49,7 @@ import { boxesOf, figureRoom, panelReach, usePanelRoom } from '../surface/room.t
 import { lazyRetry } from '../../boot/lazy-retry.ts';
 
 import { clock } from '../../clock/frame.ts';
+import { watchViewport } from './viewport-watch.ts';
 /** The screen's size and its safe areas, measured when either changes (never per frame). Free play needs it too: the talk's own UI measures only while it is mounted. */
 function useViewport(probe: React.RefObject<HTMLDivElement | null>) {
   const setViewport = useUi((s) => s.setViewport);
@@ -59,9 +60,13 @@ function useViewport(probe: React.RefObject<HTMLDivElement | null>) {
       const cs = getComputedStyle(pr), px = (v: string) => Math.round(parseFloat(v) || 0);
       setViewport({ w: Math.round(innerWidth), h: Math.round(innerHeight), safe: { top: px(cs.paddingTop), right: px(cs.paddingRight), bottom: px(cs.paddingBottom), left: px(cs.paddingLeft) } });
     };
-    measure();
-    addEventListener('resize', measure); addEventListener('orientationchange', measure);
-    return () => { removeEventListener('resize', measure); removeEventListener('orientationchange', measure); };
+    return watchViewport(measure, {
+      win: window,
+      visual: window.visualViewport,
+      box: typeof ResizeObserver === 'undefined' ? null : (fn) => { const ro = new ResizeObserver(fn); ro.observe(document.documentElement); return () => ro.disconnect(); },
+      fonts: document.fonts?.ready ?? null,
+      later: (fn, ms) => { const t = clock.after(fn, ms, 'viewport-look'); return () => clock.cancel(t); },
+    });
   }, [probe, setViewport]);
 }
 

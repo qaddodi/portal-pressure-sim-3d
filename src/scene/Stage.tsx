@@ -34,6 +34,7 @@ import { frameBegin, frameEnd, renderStats } from '../clock/render-stats.ts';
 import { sinusoidTap } from './sinusoid/explain-store.ts';
 import { lookCapture } from '../debug/look-hook.ts';
 import { figureShot, copyOfCanvas } from './figure-shot.ts';
+import { remeasureViewport } from '../ui/shell/viewport-watch.ts';
 import { pictureScale } from '../ui/shell/figure-image.ts';
 import { lobulePicked } from './lobule/pick-store.ts';
 import { lobuleSel } from './lobule/pick.ts';
@@ -202,6 +203,7 @@ function SceneBridge() {
     cel.resize(size.width, size.height);
     cel.setPhone(isPhone());
     splitResize(size.width, size.height); splitPhone(isPhone());   // (the split orbit's twin, when one stands)
+    remeasureViewport();   // (the canvas is its real size now: the shell's copy of the screen is looked at again, so the room the figure is fitted in is this size)
   }, [size.width, size.height]);
 
   // the split orbit (twin/split.ts): the slides ask for it; nothing is built until they do
