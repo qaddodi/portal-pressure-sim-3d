@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import { handoutHTML, LEARNER } from '../src/ui/deck/handout.ts';
 import { notesOf, doOf, NOTE_WORDS } from '../src/ui/deck/notes-model.ts';
-import { viewsOf } from '../src/ui/deck/presenter-link.ts';
+import { viewsOf } from '../src/ui/deck/presenter-views.ts';
 import { ASKED } from '../src/decks/say/asked.ts';
 import { sayOf } from '../src/decks/say/index.ts';
 import { stopsOf } from '../src/ui/deck/presenter-machine.ts';

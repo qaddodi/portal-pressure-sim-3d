@@ -13,7 +13,7 @@ import { copiedOf } from '../src/decks/hp/deck.ts';
 import { parseDeckSource, checkDeck } from '../src/ui/deck/from2d/deck-source.js';
 import { clickerKey, addDigit, type ClickCtx } from '../src/ui/deck/clicker.ts';
 import { lineText, handoutHTML } from '../src/ui/deck/handout.ts';
-import { viewsOf } from '../src/ui/deck/presenter-link.ts';
+import { viewsOf } from '../src/ui/deck/presenter-views.ts';
 import { stopsOf, catheterAt, viewAt } from '../src/ui/deck/presenter-machine.ts';
 import { commandOf, validSession, newSession, fromTalk, PROTOCOL } from '../src/ui/deck/from2d/presenter-view.js';
 
