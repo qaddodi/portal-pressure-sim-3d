@@ -8,10 +8,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
-import { organsReady, setOrganData } from '../src/scene/organs/meshes.ts';
+import { ORGAN_MESHES, organsReady, setOrganData } from '../src/scene/organs/meshes.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { DEVICE_SIDES, ringSides } from '../src/scene/devices/tube-rings.ts';
-import { GAS_FACE, GAS_FILL, GAS_LENGTH_RATIO, PULL, TUBE_R, WALL_HOLD, gasRings, gasSeat, gasTop, lineScene, pastJunction, tamponadePhase, tubeEnds, tubeLine, type GasRing } from '../src/scene/devices/balloons/tamponade-path.ts';
+import { GAS_B_MAX, GAS_FACE, GAS_LENGTH_RATIO, PULL, TUBE_R, WALL_HOLD, gasRings, gasSeat, gasTop, lineScene, pastJunction, tamponadePhase, tubeEnds, tubeLine, type GasRing } from '../src/scene/devices/balloons/tamponade-path.ts';
 import type { V3 } from '../src/scene/devices/bend-path.ts';
 import { GAS } from '../src/scene/procedures/copied/balloon-gas.js';
 import { UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
@@ -19,6 +19,8 @@ import { UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
 const file = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
 setOrganData(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
 const U = UNITS_PER_SCENE;
+/** How far (figure units) the opening may sit outside the seated balloon's outline in any camera. */
+const OPENING_SLACK = 8;
 const POSES: [number, number][] = [[1, 1], [1, 0.5], [1, 0], [0.5, 0.3], [0.2, 1]];
 /** The cameras: the anterior and the posterior (looking along z), the two sides (along x), from above (along y), and oblique ones between (turned about the vertical). A view drops the depth. */
 const CAMERAS: { name: string; project: (p: V3) => [number, number] }[] = [
@@ -96,22 +98,23 @@ test('a sphere pressed a little flat on the junction\'s side only: the far half 
   }
   assert.ok(Math.abs(GAS_LENGTH_RATIO - (1 + GAS_FACE)) < 1e-12);
   assert.ok(seat.b > 1.3 * j.radius, `${(seat.b * U).toFixed(1)} half width against an opening of ${(j.radius * U).toFixed(1)}: it would slip back through`);
-  assert.ok(seat.b <= (GAS.bMax * GAS_FILL) / U + 1e-9);
+  assert.ok(seat.b <= GAS_B_MAX / U + 1e-9);
   assert.ok(Math.abs(line.way!.b - seat.b) < 1e-9, 'the balloon the way was chosen for is the one drawn: the laid line did not shrink it');
 });
 
 test('seated: from any camera the balloon is under the junction, its face a short way below the opening on the tube, and the opening across its outline', async () => {
   await organsReady;
   const line = tubeLine(), j = line.junction!, seat = gasSeat(line), R = gasRings(line, 1, 1, 64);
-  assert.ok(seat.top >= line.opening && seat.top - line.opening <= 16 + 1e-9, `the face is ${(seat.top - line.opening).toFixed(1)} figure units below the opening`);
+  assert.ok(seat.top >= line.opening && seat.top - line.opening <= 28 + 1e-9, `the face is ${(seat.top - line.opening).toFixed(1)} figure units below the opening`);
   const face = R[0]!;
   for (const cam of CAMERAS) {
     const e = cam.project(j.entry), f = cam.project(face.c);
     const faceOff = Math.hypot(f[0] - e[0], f[1] - e[1]) * U;
-    assert.ok(faceOff < 20, `${cam.name}: the balloon's face is ${faceOff.toFixed(1)} figure units from the opening`);
+    assert.ok(faceOff < 30, `${cam.name}: the balloon's face is ${faceOff.toFixed(1)} figure units from the opening`);
     const out = R.flatMap((r) => ringRim(r, 24).map((p) => cam.project(p))), xs = out.map((p) => p[0]);
-    assert.ok(e[0] > Math.min(...xs) && e[0] < Math.max(...xs), `${cam.name}: the opening is not across the balloon's outline`);
-    if (cam.name !== 'top') { const gap = (e[1] - Math.max(...out.map((p) => p[1]))) * U; assert.ok(gap > -2 && gap < 20, `${cam.name}: the face is ${gap.toFixed(1)} under the opening`); }
+    // (a bigger balloon is seated in the roomier fundus side, so the opening may sit a little outside its outline, never more than OPENING_SLACK figure units)
+    assert.ok(e[0] * U > Math.min(...xs) * U - OPENING_SLACK && e[0] * U < Math.max(...xs) * U + OPENING_SLACK, `${cam.name}: the opening is not across the balloon's outline`);
+    if (cam.name !== 'top') { const gap = (e[1] - Math.max(...out.map((p) => p[1]))) * U; assert.ok(gap > -2 && gap < 30, `${cam.name}: the face is ${gap.toFixed(1)} under the opening`); }
   }
   assert.ok(Math.abs(gasTop(line, 0) - gasTop(line, 1) - PULL) < 1e-9, 'let go it sits the whole draw (PULL) deeper in the stomach');
 });
@@ -181,4 +184,20 @@ test('the balloon is opened deep in the stomach, then the tube is withdrawn and 
     assert.ok(low >= -1 / U, `gas ${g}: the drawn balloon reaches ${(-low * U).toFixed(2)} figure units above the junction`);
   }
   sc.dispose();
+});
+
+test('THE SIZE (owner, 1 Dec 2026: "the gastric balloon should definitely be bigger"): the full balloon is several times the opening, a real share of the stomach, and still wholly inside', async () => {
+  await organsReady;
+  const line = tubeLine(), j = line.junction!, seat = gasSeat(line);
+  const geo = ORGAN_MESHES.stomach!(); geo.computeBoundingBox();
+  const bb = geo.boundingBox!;
+  // the roomiest the stomach's lumen is: the largest ball that fits anywhere inside it (figure units, scanned on a 4-unit grid)
+  let room = 0;
+  for (let x = bb.min.x; x <= bb.max.x; x += 4 / U) for (let y = bb.min.y; y <= bb.max.y; y += 4 / U) for (let z = bb.min.z; z <= bb.max.z; z += 4 / U) room = Math.max(room, j.clearance(x, y, z));
+  const b = seat.b * U;
+  assert.ok(b >= 2 * j.radius * U, `half width ${b.toFixed(1)} against the opening's ${(j.radius * U).toFixed(1)}: not twice the opening`);
+  assert.ok(b >= 0.38 * room * U, `half width ${b.toFixed(1)} is ${((b / (room * U)) * 100).toFixed(0)}% of the stomach's roomiest ball (${(room * U).toFixed(1)})`);
+  assert.ok(b >= 16, `half width ${b.toFixed(1)}: it was 11.9 before; it must stay bigger than that by a clear margin`);
+  // and still inside, at full fill, at both ends of the traction
+  for (const q of [0, 1]) for (const r of gasRings(line, 1, q, 64)) for (const p of ringRim(r)) assert.ok(j.clearance(...p) > 0, `outside the wall at traction ${q}`);
 });

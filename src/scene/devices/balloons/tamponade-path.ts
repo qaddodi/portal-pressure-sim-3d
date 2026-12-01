@@ -85,7 +85,7 @@ export function tubeLine(path: Tube2D = tubePath() as Tube2D): TubeLine {
  * a coarse search, then a fine one about the best. A way must hold a balloon a hair bigger than the best so far to win (so the smaller turn wins a tie), and the face is the nearest the
  * opening that holds it.
  */
-const WAY_TURN = 60, SEAT_DROP = [2, 5, 8, 11, 14] as const, SIZE_TOLERANCE = 0.3;
+const WAY_TURN = 60, SEAT_DROP = [2, 5, 8, 11, 14, 18, 22, 26] as const, SIZE_TOLERANCE = 0.3;
 interface Way { d: V3; b: number; drop: number }
 function seatWay(j: GeJunction, C: V3, R: number, bMax: number): Way {
   const N = j.normal, a: V3 = (() => { const t: V3 = Math.abs(N[0]) < 0.9 ? [0, -N[2], N[1]] : [N[2], 0, -N[0]]; const l = Math.hypot(...t); return [t[0] / l, t[1] / l, t[2] / l]; })();
@@ -129,7 +129,7 @@ function layLine(path: Tube2D, j: GeJunction): TubeLine {
   }
   const last = pts[pts.length - 1]!, opening = cum[cum.length - 1]! + Math.hypot(C[0] - last[0], C[1] - last[1], C[2] - last[2]) * U;
   // from the opening: straight on along the oesophagus's direction, then one arc into the lumen. The corner is placed so the arc begins AT the opening (its tangent length is the leg in).
-  const N = j.normal, way = seatWay(j, C, R, (path.f.b * GAS_FILL) / U), D = way.d, cos = N[0] * D[0] + N[1] * D[1] + N[2] * D[2], turn = Math.acos(Math.min(1, Math.max(-1, cos)));
+  const N = j.normal, way = seatWay(j, C, R, GAS_B_MAX / U), D = way.d, cos = N[0] * D[0] + N[1] * D[1] + N[2] * D[2], turn = Math.acos(Math.min(1, Math.max(-1, cos)));
   const T = turn > 1e-3 ? R * Math.tan(turn / 2) : 0, remain = LINE_BELOW / U;
   const corner: V3 = [C[0] + N[0] * T, C[1] + N[1] * T, C[2] + N[2] * T], end: V3 = [corner[0] + D[0] * remain, corner[1] + D[1] * remain, corner[2] + D[2] * remain];
   const lay = filletPath([C, corner, end], R, STEP / U);
@@ -188,8 +188,10 @@ export const GAS_FACE = 0.8;
 export const GAS_LENGTH_RATIO = 1 + GAS_FACE;
 /** How square the junction side's cap is (2 is an ellipse; above it the cap flattens a little more, as a balloon pressed on a wall does). */
 export const GAS_TOP_POWER = 2.4;
-/** The share of the 2D app's full size (GAS.bMax) the balloon may fill to: the most the search tries. */
-export const GAS_FILL = 0.8;
+/** The widest half width (figure units) the balloon is tried up to. A real gastric balloon holds 250 to 300 mL, a ball about 8 cm across in a stomach about 10 to 12 cm wide, several times
+  * the oesophagus's width (owner, 1 Dec 2026: "the gastric balloon should definitely be bigger"). The 2D app's cap (GAS.bMax 20, then 0.8 of it) was the old ceiling; the lumen and the
+  * seat are what limit it now: the search takes the largest balloon that fits wholly inside the stomach with its face within SEAT_DROP of the opening. */
+export const GAS_B_MAX = 30;
 /** How far inside the wall every point of the balloon is held (scene units): the mesh's distance field is good to under a figure unit, so a point read elsewhere is still inside. */
 export const WALL_HOLD = 0.5 / U;
 /** The points round a ring, and the rings along the balloon, when a balloon is tried against the wall. */
@@ -270,7 +272,7 @@ const seats = new WeakMap<TubeLine, Seat>();
 export function gasSeat(line: TubeLine): Seat {
   const hit = seats.get(line);
   if (hit) return hit;
-  const j = line.junction, bMax = (line.path.f.b * GAS_FILL) / U;
+  const j = line.junction, bMax = GAS_B_MAX / U;
   if (!j || !line.way) return { b: bMax, top: line.opening };
   const top = line.opening + line.way.drop;
   const b = seated(j, line, line.way.drop, line.way.b) ? line.way.b : largestFit(j, line, line.way.drop, line.way.b);
