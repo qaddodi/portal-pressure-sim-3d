@@ -87,8 +87,8 @@ test('the figure\'s rows are the 2D layout: the stent to scale, the words\' rows
   assert.equal(L.pxCm, 320 / (REF_CM + 2 * VEIN_CM));
   assert.equal(L.x0, VEIN_CM * L.pxCm);
   assert.equal(L.x1, 320 - VEIN_CM * L.pxCm);
-  assert.equal(L.chH, 140, 'a narrow card: the 140 px chart; wide: 150');
-  assert.equal((figLayout(500, { labels: true, chart: true }) as { chH: number }).chH, 150);
+  assert.equal(L.chH, 190, 'a narrow card: the 190 px chart (the ladder with its two brackets); wide: 196');
+  assert.equal((figLayout(500, { labels: true, chart: true }) as { chH: number }).chH, 196);
   assert.equal((figLayout(320, { labels: false, chart: false }) as { h: number }).h, (figLayout(320, { labels: false }) as { heroH: number }).heroH);
   assert.equal(xOf(0, 8, L, GUTTER), L.x0);
   assert.equal(xOf(8, 8, L, GUTTER), L.x1);
@@ -123,10 +123,10 @@ test('the TIPS figure draws every look and width: words 12 px or more, inside th
   const fv = tipsFigureFrame(open, c, { lens: 'velocity', chart: true }), fp = tipsFigureFrame(open, c, { lens: 'pressure', chart: true });
   assert.equal(fv.shapes.length, fp.shapes.length, 'the lenses draw the same pieces, so a Chart glides from one to the other');
   assert.deepEqual(alphaOf(fv, 'Peak velocity, cm/s'), [1]); assert.deepEqual(alphaOf(fp, 'Peak velocity, cm/s'), [0]);
-  assert.deepEqual(alphaOf(fv, 'Pressure, mmHg'), [0]); assert.deepEqual(alphaOf(fp, 'Pressure, mmHg'), [1]);
+  assert.deepEqual(alphaOf(fv, 'mmHg'), [0]); assert.deepEqual(alphaOf(fp, 'mmHg'), [1]);
   assert.deepEqual(alphaOf(fv, '126'), [1], 'the first gate\'s velocity (the 2D card\'s own number)'); assert.deepEqual(alphaOf(fp, '126'), [0]);
-  assert.ok(alphaOf(fp, 'PPG 11.8')[0] === 1 && alphaOf(fv, 'PPG 11.8')[0] === 0, 'the PPG bracket\'s words show in the pressure lens only');
-  assert.ok(alphaOf(fp, 'Across stent 5.6')[0] === 1, 'the stent\'s own drop');
+  assert.ok(alphaOf(fp, 'PPG ')[0] === 1 && alphaOf(fv, 'PPG ')[0] === 0 && alphaOf(fp, '11.8')[0] === 1, 'the PPG bracket\'s words show in the pressure lens only (the ladder\'s bracket: the name, then the number)');
+  assert.ok(alphaOf(fp, 'Across stent ')[0] === 1 && alphaOf(fp, '5.6')[0] === 1, 'the stent\'s own drop');
   assert.ok(fv.shapes.some((s) => s.k === 'text' && (s as { s: string }).s === 'RPV') && tipsFigureFrame(dips, c, { lens: 'velocity' }).shapes.some((s) => s.k === 'text' && (s as { s: string }).s === 'PV'), 'the veins\' names: RPV and RHV for the TIPS, PV and IVC for the DIPS');
   // no stent: nothing shows (every piece at strength 0)
   const nf = tipsFigureFrame(none, c, { lens: 'velocity', chart: true });
