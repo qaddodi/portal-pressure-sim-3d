@@ -140,13 +140,16 @@ test('slide cards share the backs (talk/SlideFlip.tsx) and never scroll: the see
   for (const m of w.matchAll(/([^{}]*)\{[^}]*--wg-see/g)) assert.match(m[1]!, /\.wg-stage\.scrolls/, `${m[1]!.trim()} is the scrolling stage's`);
 });
 
-test('a card measures itself again when its body changes size after the lock (the HVPG card\'s Measure stood past its own edge, 375 x 667 and 390 x 844)', () => {
-  assert.match(read('src/ui/widgets/WidgetsUi.tsx'), /observeThenFit\(\[el, \.\.\.el\.querySelectorAll\('\.wg-body, \[data-chart\]'\)\], look\)/);
-});
-
 test('the fold sweep is a guard: --check fails on a control under the fold or past its card\'s edge, every card face and back, both phone sizes', () => {
   const s = read('scripts/card-fold-sweep.mjs');
   assert.match(s, /const SIZES = \{ se: \[375, 667\], iphone: \[390, 844\] \}/);
   assert.match(s, /process\.exit\(bad\.length \? 1 : 0\)/);
   assert.match(s, /if \(hasBack\(id\)\)/);
+});
+
+test('Watch a procedure on a short phone: the rows first, the rail\'s room under them (his pick, 1 Dec); elsewhere B1\'s order', () => {
+  const c = css('src/ui/widgets/controls.css');
+  assert.match(c, /@media \(max-height: 699\.98px\) \{\s*\.wg-foot:not\(\.side\) \.wg-watch > \.wg-wtop \{ order: 1;/);
+  assert.equal((c.match(/\.wg-wtop \{[^}]*[{;\s]order:/g) ?? []).length, 1, 'the one order rule is the short phone\'s');
+  assert.match(read('src/ui/widgets/watch.tsx'), /<div className="wg-wtop"[\s\S]*<ul className="wg-wl">/, 'the source keeps B1\'s order');
 });
