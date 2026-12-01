@@ -441,7 +441,11 @@ export function pathWords(of: string, patient: any): string {
 export const LIVE_PATHS = ['first-visit', 'ascites', 'pvtocc', 'stopcarv', 'holdcarv'] as const;
 export type LivePath = (typeof LIVE_PATHS)[number];
 /** What the model says of the patient that the fingerprint does not: the ascites grade, the diuretics and the day's fluid balance (the abdomen card's own reads), and carvedilol. */
-export interface LiveFacts { grade: number; diur: boolean; rate: number; carv: boolean; /** already decompensated (charts/stiff/decompensated.ts): the first-visit chart says it is past it, rec 72 */ decomp?: boolean }
+export interface LiveFacts {
+  grade: number; diur: boolean; rate: number; carv: boolean;
+  /** already decompensated (charts/stiff/decompensated.ts): the first-visit chart says it is past it, rec 72 */
+  decomp?: boolean;
+}
 type Fpr = Readonly<Record<string, number | null | undefined>>;
 /** The facts a live path's card is given (a path's patientFor reads the rest from the fingerprint). */
 export function livePatientOf(of: LivePath, f: LiveFacts, fp: Fpr | null): Record<string, unknown> {
