@@ -135,10 +135,14 @@ export function AbdomenPane({ square, part = 'all' }: {
                 </div>
               </div>
               {tap && <div className="ab-tap" role="status" data-on={tapOn ? '' : undefined} data-dose={removed > 5 ? '' : undefined}><div className="ab-tap-now"><b>{tap.removed}</b><span>{tap.dose}</span></div>{TAP_RESERVE.map((r, k) => <em key={k} className="ab-tap-hold" aria-hidden="true"><b>{r.removed}</b><span>{r.dose}</span></em>)}</div>}
-              <div className="ab-dial-box svg-gl-box" title={WORDS.dialTip}>
-                <Chart tag="ab-dial" painter={dialPainter} deps={[json]} label={`Intra-abdominal pressure ${Math.round(v.iap)} mmHg`}
-                  build={(c) => { dialCtx.current = c; return dial(c, v.iap, Number.isFinite(knob.current.shown) ? knob.current.shown : v.iap); }} />
-              </div>
+              {/* (the dial stands only in the Tests card: the sheets hide it everywhere else (.ab-dial-box, app-08-cards.css), and a chart in a hidden box has no width, never draws, and held a
+                  slide's or a widget's card unseen for its longest wait, 1.2 s: owner 1 Dec, "the ascites card is sooo laggy to load") */}
+              {!host.slide && (
+                <div className="ab-dial-box svg-gl-box" title={WORDS.dialTip}>
+                  <Chart tag="ab-dial" painter={dialPainter} deps={[json]} label={`Intra-abdominal pressure ${Math.round(v.iap)} mmHg`}
+                    build={(c) => { dialCtx.current = c; return dial(c, v.iap, Number.isFinite(knob.current.shown) ? knob.current.shown : v.iap); }} />
+                </div>
+              )}
             </div>
             <div className="ab-dp" role="group" aria-label={WORDS.paracentesis}>
               <div className="ab-dp-k">{WORDS.drain}</div>
