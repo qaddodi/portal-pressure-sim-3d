@@ -254,7 +254,7 @@ test('the file is named by the format the recorder really wrote (its mimeType, e
 test('no toast and no outline while recording; the stop button stands beside Settings in the top bar, the thumb bar and the presenter pill', () => {
   const rec = src('src/ui/capture/record.ts');
   assert.ok(!/RECORD\.on\b/.test(rec) && !/note === 'recording'/.test(rec));
-  assert.match(src('src/ui/shell/TopBar.tsx'), /<RecordStop \/>\s*\n\s*<button type="button" className="ib" id="btnSettings"/);
+  assert.match(src('src/ui/shell/TopBar.tsx'), /<RecordStop \/>\s*\n\s*<button type="button" className=(?:"ib"|\{[^}]*\}) id="btnSettings"/);
   assert.match(src('src/ui/shell/ThumbBar.tsx'), /t\.id === 'settings' \? <RecordStop tab \/>/);
   assert.match(src('src/ui/settings/SettingsMenu.tsx'), /<RecordStop \/>/);
   assert.match(src('src/ui/deck/PresenterBar.tsx'), /RECORD_STOP_W/);
