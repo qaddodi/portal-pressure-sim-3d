@@ -14,7 +14,7 @@ import { scaleOf } from '../charts/fit.ts';
 import { heldBy, openCharts } from './card-want.ts';
 import { CONTENT_RESIZED } from './content-resized.ts';
 import { beginSink, beginReveal, finishSink, finishReveal, settle, committed, shiftWords, type GlideHost } from './card-glide.ts';
-import { boxOf, noteGrew, freezeOf, tellsLayer, BOX_START, type Frozen } from './box-lock.ts';
+import { waitsForCharts, boxOf, noteGrew, freezeOf, tellsLayer, BOX_START, type Frozen } from './box-lock.ts';
 import { releaseTitles, balanceTitles } from './title-balance.ts';
 import { floorOf } from './card-fit.ts';
 import { smallestPx } from './text-floor.ts';
@@ -93,6 +93,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   const [live, setLive] = useState(false);          // the card has landed: from now on a move of its place glides
   const shownH = useRef<number | null>(null);        // the height the card is drawn at (for the glide)
   const anims = useRef<Animation[]>([]);
+  const waitsCharts = useRef(false);   // (a fresh measure of a landed card waited for a picture that had not drawn: box-lock.ts waitsForCharts)
   const lastStep = useRef<string | null>(null);      // the step part of the signature the card was last measured at (see stepKey)
   const box = useRef(BOX_START);                    // the card's lock (box-lock.ts): its height is decided before it shows and stands until a new key, width, step or viewport
   const now = useRef({ landed: false, live: false, out: false, overflow: false, r: 0, rr: '', anchor: 'top' as Anchor });   // (what the measuring callback, made once, needs to know of the latest render)
@@ -193,6 +194,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
       const h = Math.ceil(el.getBoundingClientRect().height / scaleOf(el) + pad) + 2;   // (a card zoom is a transform: its rect is that many times the card's own height)
       // The box is decided once (box-lock.ts, Plan 45): once the card is let in, a measure the observer makes (a reading changed its width, a chart drew, a font swapped) never shrinks it or moves it;
       // a taller one still grows it by the glide (words are never clipped) and is logged for the audit. A new key, width, step or viewport (this effect's own first pass) takes the lock again.
+      if (waitsForCharts(fresh, gate.current, openCharts(el))) { waitsCharts.current = true; return; }
       const out = boxOf(box.current, { t: 'measure', key: lockKey, h, fresh, shown: gate.current });
       // (a kept card at the same step whose new slide needs more room than it landed with: no growth, a fresh card at its final size takes its place; the lock keeps what it landed with while this one leaves)
       // (and for a card whose content came after it was let in: a give-up let it in short, an instrument drew late. It grew past the box it locked and the box stands,
@@ -213,7 +215,8 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
     lastStep.current = stepKey;
     sameStepPass = sameStep; report(true, !sameStep); sameStepPass = false;
     // a chart that has drawn once tells the card (card-want.ts openCharts): the card judges whether it can come in at once, not at the next resize
-    const built = () => report(!now.current.live);   // (not `fresh`: a chart that draws after the card showed is a measure like any other)
+    // (not `fresh` for a chart that draws after the card showed: a measure like any other; but one that a fresh pass waited for takes that pass again)
+    const built = () => { const again = waitsCharts.current; waitsCharts.current = false; report(!now.current.live, again); };
     el.addEventListener('pz-chart-built', built);
     // words that change size inside a commit (an answer opening) tell the frame in that same task, so its glide starts in the frame the words change, not a timer later (content-resized.ts)
     el.addEventListener(CONTENT_RESIZED, built);
