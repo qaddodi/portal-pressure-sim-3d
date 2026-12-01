@@ -51,3 +51,18 @@ export function footPlace(vp: Viewport, thumb: boolean): { x: number; w: number;
  *  (owner, 1 Dec 2:29 PM, Mac: the profile's box stood 384 px tall round a 251 px chart, `.pz:not(.stack) .pz-prof` 28 % of the window; the chart held to 540 px of a 608 px card,
  *  `.pz:not(.stack):not(.port) .pz-data.has-tool { width: clamp(320px, 27vw, 540px) }`). The card's width and frame are the slide card's (slide-scale.ts, on the card itself). */
 export const PIC_CLASSES = 'pz stack';
+
+/** The pinned column's gap between its rows, px, and its padding above and below them (widgets.css `.wg-col`: gap 12, padding 8 and 40; the 40 is the room under the last card). */
+export const COL_GAP = 12, COL_PAD = 8 + 40;
+/** How many pinned cards stand in the column (Fable card review 2, rec 43, his pick 1, 1 Dec 2026): the first ones, in their order, that fit the column's height `max` with the column's
+ *  other rows (`rows`: the pinned readings, the Edit line) and the gaps. The rest wait off the column, still pinned, and the Edit line says how many: nothing scrolls, nothing is cut.
+ *  Pure, so node judges it. `cards`: each pinned card's height as it stands, in order. */
+export function pinsThatFit(rows: readonly number[], cards: readonly number[], max: number, gap: number = COL_GAP, pad: number = COL_PAD): number {
+  // (the rows and the cards that stand, with a gap between each two of them)
+  const tall = (k: number): number => pad + rows.reduce((a, h) => a + h, 0) + cards.slice(0, k).reduce((a, h) => a + h, 0) + gap * Math.max(0, rows.length + k - 1);
+  let n = 0;
+  while (n < cards.length && tall(n + 1) <= max + 0.5) n++;
+  return n;
+}
+/** The Edit line's words for the pinned cards waiting off the column. */
+export const waitingWords = (n: number): string => (n <= 0 ? '' : `${n} more pinned card${n === 1 ? '' : 's'}, no room on this screen`);

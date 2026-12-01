@@ -6,9 +6,9 @@ import { useUi } from '../ui-store.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { readBox } from '../layout-snap.ts';
 import { EASE_MOVE } from '../motion.ts';
-import { slideVars } from '../layout/slide-scale.ts';
+import { cardVars } from '../layout/slide-scale.ts';
 import { useLiveFp } from './live.ts';
-import { PIC_CLASSES } from './place.ts';
+import { PIC_CLASSES, widgetCardW } from './place.ts';
 import { READING_GROUPS, maxReadings, tilesAcross, type ReadingKey } from './readings-list.ts';
 import { readingTile } from './reading-tile.ts';
 import { useReadings, type Section } from './readings-store.ts';
@@ -25,12 +25,12 @@ export function SectionWords({ value, onPick }: { value: Section; onPick(s: Sect
 
 /** A row of tiles in the slide card's own boxes (`.pz .pz-data.tiles-only .pz-tiles`), so the tile's lifted type and fit reach it; widgets.css takes away the boxes' own frame. */
 function TileGrid({ keys, across, children }: { keys: readonly ReadingKey[]; across: number; children(k: ReadingKey): ReactNode }) {
-  const w = useUi((s) => s.vp.w), h = useUi((s) => s.vp.h);
+  const w = useUi((s) => s.vp.w), h = useUi((s) => s.vp.h), cardW = useUi((s) => widgetCardW(s.vp));
   const fp = useLiveFp();
   const row = useRef<HTMLDivElement>(null);
   useTileFit(row, fp ? keys.map((k) => `${k}${readingTile(k, fp).text}`).join('|') : keys.join());
   return (
-    <div className={`wg-tiles ${PIC_CLASSES}`} style={slideVars(w, h)}>
+    <div className={`wg-tiles ${PIC_CLASSES}`} style={cardVars(w, h, cardW)}>
       <div className="pz-data has-tool tiles-only">
         <div className="pz-tiles" ref={row} data-n={keys.length} style={{ gridTemplateColumns: `repeat(${across}, minmax(0, 1fr))` }}>
           {keys.map((k) => children(k))}

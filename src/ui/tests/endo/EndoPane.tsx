@@ -1,7 +1,7 @@
 // Tests > Endoscopy (2D instruments.js createEndoscopy, dock.js): the endoscopic view of the distal esophagus: the varices as the model has them (size, red wale and cherry-red marks, the bleed),
 // the bands placed and the Band (EVL) button, five readings (bands placed, grade, diameter, wall thickness, stigmata), EUS-PPG (EusPpg.tsx), and Wall mechanics as the second view (WallView.tsx).
 // The picture is a frame on the charts' shared GPU drawer (frame.ts, built from the 2D shader's own columns); it eases as the 2D scope does (motion.ts) on the one clock.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { D_SMALL } from '../../motion.ts';
 import { clock } from '../../../clock/frame.ts';
 import { latest, onFrame, useEngine } from '../../../engine/index.ts';
@@ -27,7 +27,8 @@ import { useSlidePin, pinnedVarix } from '../slide/pin.ts';
 import { endoRows } from '../readings-rows.ts';
 import { readingsOf, scopeOptions, type EndoOpt } from './readings.ts';
 import { useUi } from '../../ui-store.ts';
-import { scopeBeside } from '../../layout/card-size.ts';
+import { SCOPE_CARD_PAD, WIDGET_CARD_PAD, scopeFit } from '../../layout/card-size.ts';
+import { CardWidth } from '../../layout/slide-scale.ts';
 import { useEngineAwake, useRest } from '../../cards/CardBoundary.tsx';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -40,7 +41,9 @@ interface ScopeViewProps {
   band?: boolean;
   square: number; opt: EndoOpt; slide: boolean; fill?: boolean; /** the view on its way out of the Tests card's view switch: it fades over the new one */ ghost?: boolean }
 export function ScopeView({ square, opt, slide, fill = false, ghost = false, band = false }: ScopeViewProps) {
-  const beside = useUi((s) => scopeBeside(s.vp.w, s.vp.h));
+  // (the words beside the disc by the card's own width: a widget card's, or a slide card's on this screen; layout/card-size.ts scopeFit, rec 42)
+  const cardW = useContext(CardWidth);
+  const beside = useUi((s) => scopeFit(s.vp.w, s.vp.h, cardW ?? undefined, cardW == null ? SCOPE_CARD_PAD : WIDGET_CARD_PAD).beside);
   useSlidePin((s) => s.n);   // (a slide's own numbers: the readings follow the state it pins)
   const pin = slide ? pinnedVarix() : null, pinRef = useRef(pin); pinRef.current = pin;
   // (a widget card's gate, cards/CardBoundary.tsx: an unseen card's scope stands still and holds no clock; a Tests pane or a slide's card never rests)
