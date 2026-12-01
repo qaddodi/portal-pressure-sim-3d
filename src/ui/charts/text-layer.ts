@@ -6,6 +6,7 @@ import { clock } from '../../clock/frame.ts';
 import { D_SMALL } from '../motion.ts';
 import { measure } from './measure.ts';
 import type { Shape, TextShape } from './scene.ts';
+import { LINK_ON, LINK_QUIET, LINK_WORD, markedKeys, useLink } from './link.ts';
 
 /** Inter's baseline sits this far down a line box whose height is the font size (ascent .969, descent .241, line-height 1). */
 export const BASELINE_EM = 0.864;
@@ -50,7 +51,16 @@ export function ends(anchor: TextShape['anchor'], d: number): { pre: number; suf
   return { pre: 0, suf: -d };
 }
 
-interface Slot { fresh: boolean; el: HTMLSpanElement; txt: HTMLSpanElement; halo: HTMLSpanElement | null; style: string; text: string; t: string; o: string; c: string; h: string; turn: number }
+interface Slot { fresh: boolean; el: HTMLSpanElement; txt: HTMLSpanElement; halo: HTMLSpanElement | null; style: string; text: string; t: string; o: string; c: string; h: string; turn: number; link: string }
+
+/** A word's link to a vessel (rec 84, link.ts): the key on the word's box (`data-link`, read by link-wire.ts's listeners), the class that lets it take the pointer, and the mark when its vessel is
+ *  pointed at now. Written when the key changes; the mark itself is kept by link-wire.ts as the pointing changes. */
+export function writeLink(el: HTMLElement, link: string, quiet = false): void {
+  if (link) {
+    el.setAttribute('data-link', link); el.classList?.add(LINK_WORD); el.classList?.toggle(LINK_QUIET, quiet);
+    el.classList?.toggle(LINK_ON, markedKeys(useLink.getState()).has(link));
+  } else if (el.getAttribute?.('data-link') != null) { el.removeAttribute('data-link'); el.classList?.remove(LINK_WORD, LINK_ON, LINK_QUIET); }
+}
 
 export class TextLayer {
   readonly root: HTMLDivElement;
@@ -74,7 +84,7 @@ export class TextLayer {
       txt.style.cssText = 'position:relative;';
       el.append(txt);
       this.root.append(el);
-      this.slots.push({ fresh: this.shown, el, txt, halo: null, style: '', text: '', t: '', o: '', c: '', h: '', turn: 0 });
+      this.slots.push({ fresh: this.shown, el, txt, halo: null, style: '', text: '', t: '', o: '', c: '', h: '', turn: 0, link: '' });
     }
     while (this.slots.length > words.length) this.slots.pop()!.el.remove();
     words.forEach((w, i) => {
@@ -109,6 +119,9 @@ export class TextLayer {
         else { sl.turn++; sl.txt.textContent = w.s; if (sl.halo) sl.halo.textContent = w.s; }
         sl.text = w.s;
       }
+      // (a word that names a vessel, shown: pointing at it lights the vessel; a hidden word, empty or faded out, links nothing)
+      const link = w.link && w.s && (w.alpha ?? 1) > 0.5 ? `${w.link}${w.linkQuiet ? '|q' : ''}` : '';
+      if (link !== sl.link) { writeLink(sl.el, link.replace(/\|q$/, ''), link.endsWith('|q')); sl.link = link; }
       const dx = w.anchor === 'end' ? -100 : w.anchor === 'middle' ? -50 : 0;
       // (a turned word turns about its anchor: the box's own corner moves to the anchor first, so the letters end where the point is, whichever way it is turned)
       const t = w.rot

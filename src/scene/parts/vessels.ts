@@ -100,7 +100,7 @@ export const vesselsPart = scenePart<CelScene>()({
     this.syncNamed();
   },
   syncNamed(): void {
-    const ids = new Set(this.named);
+    const ids = new Set([...this.named, ...this.highlight.pointed]);
     const picked = this.highlight.picked;
     if (picked) { const host = NETWORK.find((v) => v.id === picked)?.host; if (host) for (const v of NETWORK) if (v.host === host) ids.add(v.id); }
     // (the cava is whole only when the cava itself is named or picked: naming the lumbar collateral, which is drawn like the cava, raises its own tone and never the
@@ -145,6 +145,8 @@ export const vesselsPart = scenePart<CelScene>()({
   pinOrgans(ids: readonly string[], normalSpleen = false): void { this.pins.set(ids); this.pins.setNormalOutline(normalSpleen); this.moving = true; },
   /** Free play: pick a vessel by edge ID (or clear it with null). */
   pick(id: string | null): void { this.highlight.set(id); this.syncNamed(); },
+  /** A card's station name points at these vessels (rec 84): lit as a pick lights them, beside the pick (the cava whole while it is pointed at, as a pick makes it); the camera never moves. */
+  pointVessels(ids: readonly string[]): void { this.highlight.point(ids); this.syncNamed(); },
   /** A slide is about the caudate lobe: the caudate's own lane shows in the Circuit (2D: stage-outlines.js pinOrgans). */
   setCaudatePin(on: boolean): void { this.caudPin = on; this.moving = true; },
 });

@@ -7,6 +7,7 @@ import { look, type Look } from '../looks.ts';
 import { measure } from '../measure.ts';
 import type { Frame, Shape } from '../scene.ts';
 import { samplerFor } from '../../../scene/lenses/model.ts';
+import { stationLink } from '../link.ts';
 import { braceD, braceLine, namesLayout, profileOf, stripLayout, STATIONS, ZONE_LOOK, BRACE_NAME, type Fp } from './model.ts';
 
 /** The strips' type: the card's label size on a case's own strip, its cap size over the six; 12 px at least (2D fittedType). */
@@ -74,7 +75,11 @@ export function namesFrame(c: ChartCtx): Frame {
     shapes.push({ k: 'text', x: L.brace.textX, y: 0.95 * f, s: BRACE_NAME, size: t.size ?? f, weight: t.weight, color: t.fill!, anchor: 'middle' });
   }
   const nm = lk('prof.name');
-  STATIONS.forEach((_, i) => shapes.push({ k: 'text', x: L.x(i) + L.fit.dx[i]!, y: L.base + (L.fit.low[i] ? 1.25 * f : 0), s: L.fit.names[i]!, size: nm.size ?? f, weight: nm.weight, color: nm.fill!, anchor: 'middle' }));
+  // (each name links its station's vessels on the figure: rec 84, ../link.ts)
+  STATIONS.forEach((st, i) => {
+    const link = stationLink(st);
+    shapes.push({ k: 'text', x: L.x(i) + L.fit.dx[i]!, y: L.base + (L.fit.low[i] ? 1.25 * f : 0), s: L.fit.names[i]!, size: nm.size ?? f, weight: nm.weight, color: nm.fill!, anchor: 'middle', ...(link ? { link } : {}) });
+  });
   return { w, h: L.h, shapes, label: `Stations from gut to heart: ${L.fit.names.join(', ')}; the liver's three under the sinusoidal brace.` };
 }
 

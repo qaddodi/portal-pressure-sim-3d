@@ -53,6 +53,11 @@ export interface TextShape {
   /** the words this one is leaving, on a frame blended mid-glide only (morph.ts): the text layer rolls a number from them,
    *  or crosses other words over (rec 74). A drawn frame of its own never has it. */
   was?: string;
+  /** the vessel this word names, as a link key (link.ts, rec 84): pointing at the word lights the vessel on the figure, and the vessel pointed at on the figure marks the word */
+  link?: string;
+  /** a linked word drawn on a coloured fill (a flows bar's segment, in the segment's contrast ink): pointing at it lights the vessel, but the figure's pointing never retints it (the accent
+   *  on the segment's own tone would not read) */
+  linkQuiet?: boolean;
 }
 
 export type Shape = RectShape | LineShape | PathShape | BandShape | CircleShape | RadialShape | ClipShape | UnclipShape | TextShape;

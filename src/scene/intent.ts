@@ -33,9 +33,13 @@ export interface FigureIntent {
   caudateVeins: boolean;
   /** the foci the slide is about (focus-reveal/config.ts FOCI ids, by the stations it labels): the organ hiding each fades round it while it is in the room */
   focus: readonly string[];
+  /** vessels a card's station name points at (rec 84, charts/link.ts): lit as a pick lights them, beside the pick, never replacing it */
+  pointed: readonly string[];
 }
 
-export const EMPTY_INTENT: FigureIntent = { named: [], pins: [], normalSpleen: false, sinceRef: null, marked: [], picked: null, resistors: [], caudate: false, caudateVeins: false, focus: [] };
+export const EMPTY_INTENT: FigureIntent = {
+  named: [], pins: [], normalSpleen: false, sinceRef: null, marked: [], picked: null, resistors: [], caudate: false, caudateVeins: false, focus: [], pointed: [],
+};
 
 /** Lowest first: a higher layer decides a field it says anything about. */
 export const LAYER_ORDER = ['base', 'talk', 'tool'] as const;

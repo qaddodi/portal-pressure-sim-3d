@@ -16,6 +16,7 @@ function fakeScene() {
     setResistors(keys) { calls.push('res'); state.res = keys; },
     setCaudatePin(on) { calls.push('caudate'); state.caudate = on; },
     setSlideFocus() { calls.push('focus'); },
+    pointVessels() { calls.push('point'); },
   };
   return { calls, state, to };
 }

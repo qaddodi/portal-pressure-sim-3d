@@ -520,7 +520,7 @@
  "src/ui/charts/plot/labels.ts": 3,
  "src/ui/charts/profile/ProfileCard.tsx": 3,
  "src/ui/charts/profile/entry.ts": 1,
- "src/ui/charts/profile/frame.ts": 4,
+ "src/ui/charts/profile/frame.ts": 3,
  "src/ui/charts/profile/model.ts": 9,
  "src/ui/charts/profile/wedge.ts": 1,
  "src/ui/charts/registry.ts": 6,
