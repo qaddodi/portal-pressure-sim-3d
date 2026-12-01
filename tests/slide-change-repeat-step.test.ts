@@ -2,9 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
 import { chainOf, sequencer, type StepResult } from '../src/decks/hp/numbers.ts';
-import { encodeResults, decodeResults } from '../src/ui/charts/baked/results.ts';
 import { copiedDecks } from './helpers-deck-chain.ts';
-import { trustBaked, bakedById } from '../src/ui/charts/baked/store.ts';
+import { trustBaked, bakedById, encodeResults, decodeResults } from '../src/ui/charts/baked/store.ts';
 import { ensureStates, useStates } from '../src/decks/hp/calc.ts';
 
 // Mohammad, 1 Dec: "going from slide 6 to 7 in ascites takes sooooo long". Cause: a talk's states were one chain on the second engine, step after step (the ascites SAAG slide is the fourth

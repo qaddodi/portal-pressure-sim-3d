@@ -13,9 +13,8 @@ import { patientKey, planeRows, type PatientSpec } from '../plane/data.ts';
 import { deckSig, engineKey, BAKE_VERSION } from './key.ts';
 import { WAVE_SECS, packTrace, waveVessel, type Trace } from '../../talk/table-wave.ts';
 import { ownStepOf } from '../../talk/table-own.ts';
-import type { BakedDeck, BakedState } from './store.ts';
+import { encodeResults, type BakedDeck, type BakedState } from './store.ts';
 import { flagStep } from '../../../engine/hv-flag.ts';
-import { encodeResults } from './results.ts';
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 

@@ -5,8 +5,7 @@ import { create } from 'zustand';
 import { chainOf, sequencer, type Fp, type Step, type StepResult } from './numbers.ts';
 import { enginePool } from '../../engine/pool.ts';
 import type { CopiedDeck } from './types.ts';
-import { bakedById } from '../../ui/charts/baked/store.ts';
-import { decodeResults } from '../../ui/charts/baked/results.ts';
+import { bakedById, decodeResults } from '../../ui/charts/baked/store.ts';
 
 import { clock } from '../../clock/frame.ts';
 // (the second engine, its start, its crash and its stall rule: engine/pool.ts)
