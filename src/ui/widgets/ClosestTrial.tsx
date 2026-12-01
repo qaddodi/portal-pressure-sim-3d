@@ -3,16 +3,9 @@
 // preset's history), with whether the patient fits it. Read in only when the card is first shown (instruments.tsx), as the Trials pane is.
 import { useMemo, type ReactNode } from 'react';
 import { latest, patient, useEngine } from '../../engine/index.ts';
-import { PRESETS } from '../../engine/hales/portal/scenario.js';
 import { NoTrialCard, TrialCard } from '../charts/trial/TrialCard.tsx';
-import { TRIAL_IDS, closestOf, historyOf, patientFacts, sortTrials } from '../trials/trials-model.ts';
-
-/** The trial closest to this patient and its fit, or null when no trial is near (every trial needs history the model lacks, or none fits). */
-export function closestTrial(m: Record<string, unknown> | null, params: unknown, presetId: string | null | undefined) {
-  const facts = patientFacts(m, params);
-  const preset = (PRESETS as { id: string; facts?: { decompensated?: boolean } }[]).find((x) => x.id === presetId);
-  return closestOf(sortTrials(TRIAL_IDS, m, params, facts, historyOf(preset?.facts))).closest[0] ?? null;
-}
+import { TRIAL_IDS } from '../trials/trials-model.ts';
+import { closestTrial } from './closest-trial.ts';
 
 export default function ClosestTrial(): ReactNode {
   // (read again when the patient's numbers change, as the Trials pane does: the HVPG, the preset)
@@ -20,9 +13,10 @@ export default function ClosestTrial(): ReactNode {
   const presetId = useEngine((s) => s.presetId);
   const m = (latest.frame?.metrics ?? null) as Record<string, unknown> | null;
   const params = patient.params;
-  const near = useMemo(() => closestTrial(m, params, presetId), [hvpg, presetId, params]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const { near, rest } = useMemo(() => closestTrial(m, params, presetId), [hvpg, presetId, params]);  // eslint-disable-line react-hooks/exhaustive-deps
   // (the full layout on every screen: a slide's phone card drops the trial's name because the slide's title carries it, and this card's title does not)
   // (it stands at the tallest any trial can need on this screen, so it never grows when another trial becomes closest)
   // (no trial near, a healthy patient: the card says so and what would bring one near, at the same height; owner, 1 Dec 3:21 PM)
-  return near ? <TrialCard id={near.t.id} fit={near.fit} head compact={false} tallestOf={TRIAL_IDS} /> : <NoTrialCard ids={TRIAL_IDS} />;
+  // (the room the fixed height leaves is filled with the next closest trials, or what the trials need: never a big empty box; 1 Dec)
+  return near ? <TrialCard id={near.t.id} fit={near.fit} head compact={false} tallestOf={TRIAL_IDS} rest={rest} /> : <NoTrialCard ids={TRIAL_IDS} rest={rest} />;
 }

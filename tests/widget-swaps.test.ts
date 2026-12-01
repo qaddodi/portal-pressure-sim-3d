@@ -65,15 +65,15 @@ test('B2: Pressures over time is the slide\'s beat card, live, with no pinned mo
 
 test('T1: the Closest trial card is the trial the Trials list puts closest, its name drawn on a phone too', async () => {
   const src = read('src/ui/widgets/ClosestTrial.tsx');
-  assert.match(src, /<TrialCard id=\{near\.t\.id\} fit=\{near\.fit\} head compact=\{false\} tallestOf=\{TRIAL_IDS\} \/>/);
+  assert.match(src, /<TrialCard id=\{near\.t\.id\} fit=\{near\.fit\} head compact=\{false\} tallestOf=\{TRIAL_IDS\} rest=\{rest\} \/>/);
   assert.match(read('src/ui/widgets/catalogue-list.ts'), /\{ id: 'trials', group: 'Decide', name: 'Closest trial',/);
   const [, now] = await states();
   const m = metricsOfFp(now!.fp as never) as Record<string, unknown>;
   const preset = (PRESETS as { id: string; facts?: { decompensated?: boolean } }[]).find((x) => x.id === 'cirr-decomp');
   const near = closestOf(sortTrials(TRIAL_IDS, m, now!.params, patientFacts(m, now!.params), historyOf(preset?.facts))).closest[0];
   assert.ok(near, 'a trial is near a decompensated patient');
-  const { closestTrial } = await import('../src/ui/widgets/ClosestTrial.tsx').catch(() => ({ closestTrial: null }));
-  if (closestTrial) assert.equal(closestTrial(m, now!.params, 'cirr-decomp')?.t.id, near!.t.id);
+  const { closestTrial } = await import('../src/ui/widgets/closest-trial.ts');
+  if (closestTrial) assert.equal(closestTrial(m, now!.params, 'cirr-decomp').near?.t.id, near!.t.id);
   // every trial on a phone: the full layout carries the trial's name, the compact one (a slide's, whose title says it) does not
   for (const id of TRIAL_IDS) {
     const t = trialOf(id)!, c = ctxOf('dark', 346, 'phone-portrait');
@@ -96,20 +96,26 @@ test('T1: the Closest trial card stands at one height on a screen, the tallest a
   }
 });
 
-test('T1: with no trial near (a healthy patient) the Closest trial card says so and what would bring one near, at the same height a trial takes', async () => {
+test('T1: the Closest trial card never leaves a big empty box: with no trial near it says what the trials need, with one near the next closest fill the room; same height', async () => {
   const { noTrialFrame } = await import('../src/ui/charts/trial/frame.ts');
   const { NO_TRIAL } = await import('../src/ui/charts/trial/model.ts');
-  assert.match(read('src/ui/widgets/ClosestTrial.tsx'), /: <NoTrialCard ids=\{TRIAL_IDS\} \/>;/, 'never an empty card');
-  const [, , healthy] = await states();
-  const m = metricsOfFp(healthy!.fp as never) as Record<string, unknown>;
-  const { closestTrial } = await import('../src/ui/widgets/ClosestTrial.tsx').catch(() => ({ closestTrial: null }));
-  if (closestTrial) assert.equal(closestTrial(m, healthy!.params, 'healthy'), null, 'no trial near a healthy patient');
+  assert.match(read('src/ui/widgets/ClosestTrial.tsx'), /: <NoTrialCard ids=\{TRIAL_IDS\} rest=\{rest\} \/>;/, 'never an empty card');
+  const [A, , healthy] = await states();
+  const { closestTrial } = await import('../src/ui/widgets/closest-trial.ts');
+  const hm = metricsOfFp(healthy!.fp as never) as Record<string, unknown>, h = closestTrial(hm, healthy!.params, 'healthy');
+  assert.equal(h.near, null, 'no trial near a healthy patient');
+  const am = metricsOfFp(A!.fp as never) as Record<string, unknown>, a = closestTrial(am, A!.params, 'cirr-decomp');
+  assert.ok(a.near && a.rest && a.rest.rows.length > 0, 'a cirrhotic patient: a trial near and the next ones');
   for (const [w, dev] of [[457, 'desktop'], [346, 'phone-portrait']] as const) {
-    const c = ctxOf('light', w, dev), o = { head: true, compact: false };
-    const fr = noTrialFrame(c, TRIAL_IDS, o), said = fr.shapes.filter((s) => s.k === 'text').map((s) => (s as { s: string }).s).join(' ');
-    assert.equal(fr.h, tallestTrialH(TRIAL_IDS, Math.max(160, c.w), c.type.sm, measure, o), `${w}: the height a trial's card takes`);
-    assert.ok(said.includes(NO_TRIAL.head) && said.replace(/\s+/g, ' ').includes('Choose a patient with cirrhosis'), said);
-    assert.ok(Math.max(...fr.shapes.map((s) => (s as { y: number }).y)) < fr.h, `${w}: the words inside the card`);
+    const c = ctxOf('light', w, dev), o = { head: true, compact: false, shortFit: true }, H = tallestTrialH(TRIAL_IDS, Math.max(160, c.w), c.type.sm, measure, o);
+    const fr = noTrialFrame(c, TRIAL_IDS, o, h.rest), said = fr.shapes.filter((s) => s.k === 'text').map((s) => (s as { s: string }).s).join(' ');
+    assert.equal(fr.h, H, `${w}: the height a trial's card takes`);
+    assert.ok(said.includes(NO_TRIAL.head) && said.includes('Needs cirrhosis'), said);
+    const low = (f: typeof fr) => Math.max(...f.shapes.filter((s) => s.k === 'text').map((s) => (s as { y: number }).y));
+    assert.ok(low(fr) < fr.h && low(fr) > fr.h * 0.6, `${w}: the words fill the card, inside it (${Math.round(low(fr))} of ${fr.h})`);
+    const tf = trialFrameAtTallest(a.near!.t, a.near!.fit, c, TRIAL_IDS, { head: true, compact: false, shortFit: true, rest: a.rest });
+    assert.equal(tf.h, H, `${w}: a trial near, the same height`);
+    assert.ok(low(tf) < tf.h, `${w}: the next closest inside the card`);
   }
 });
 
