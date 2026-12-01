@@ -50,3 +50,7 @@ The app draws it with one plate under the marks: `src/scene/lobule/hepatocytes.t
 - The rounded 3D tiles on a dark floor (2D's rounded rectangles, dark wedges between them, one same-size dot each, nothing changing in cirrhosis).
 - A to J alone, and V2 to V4 (zone texture, raised cells, soft): kept in the mock folder for reference.
 - Cells crossing any vessel, at rest or swollen.
+
+- 1 Dec ET: "Going from normal hepatocytes to cirrhosis hepatocytes is a fade and they both appear at same time. This should be a transform not a fade. Same for other pathologies."
+  Cause: the shader drew the healthy and the cirrhotic layout and added them weighted by the septa's maturity (`uMixL`); every pathology that matures the septa (cirrhosis, MASLD, SOS, PSVD, schistosomiasis) reads that one path.
+  Built: one layout a pixel. Every cirrhotic cell has a healthy-side twin (matched one to one, the rest bud off the nearest healthy cell from zero area); between the ends the cells are the power diagram of seeds lerped between twin and cirrhotic cell (place, weight, nucleus, size, second nucleus), keyframe id maps at eighths. Ends are the two layouts unchanged. `tests/hepatocytes-morph.test.ts`. Finish, size, palette, borders and collagen unchanged.
