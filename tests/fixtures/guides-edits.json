@@ -407,7 +407,7 @@
               true
             ],
             [
-              ": opens the Tests card with tabs for Pressure, IR, Doppler, Scope, Ascites, Fibro, Readouts and Trials, the measurements you can take on this patient. On iPhone it is in the bar along the bottom (Treat, Tests, Search, Layers, Settings), and the tabs show as icons.",
+              ": opens the Tests card with tabs for Pressure, IR, Doppler, Endoscopy, Ascites, FibroScan, Readouts and Trials, the measurements you can take on this patient. On iPhone it is in the bar along the bottom (Treat, Tests, Search, Layers, Settings), and the tabs show as icons.",
               false
             ]
           ],

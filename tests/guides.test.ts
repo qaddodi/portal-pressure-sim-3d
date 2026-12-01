@@ -74,8 +74,8 @@ test('the words name what the 3D app shows now (R8, 25 Nov): the vessel card row
     const w = words(f);
     for (const gone of [/Narrow and Clot/, /Add shunt/, /Inject dye/, /Auto detail/, /Pressure, HVPG/]) assert.ok(!gone.test(w), `${f} still says ${gone}`);
     says(w, /Stenosis and Thrombus/, f);
-    // (the wide card names its tabs in full, the phone's short: 27 Nov, 1614611b "Tests tab names as the wide card shows them")
-    says(w, f.includes('iphone') ? /Pressure, IR, Doppler, Scope, Ascites, Fibro, Readouts and Trials/ : /Pressure, IR, Doppler, Endoscopy, Ascites, FibroScan, Readouts and Trials/, f);
+    // (27 Nov, 1614611b: the wide card's names; since 1 Dec the iPhone guide uses the same names, so both guides name the tabs alike)
+    says(w, /Pressure, IR, Doppler, Endoscopy, Ascites, FibroScan, Readouts and Trials/, f);   // one set of names in both guides, the app's own tab labels (panes.ts SHORT)
     says(w, /Figure:? ?\(?Cool, Balanced or Rich/, f);
   }
 });
