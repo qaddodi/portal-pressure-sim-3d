@@ -14,7 +14,7 @@ import { DEFAULT_TUNE, useWidgets, type Tunes } from './store.ts';
 import type { DopMode } from '../tests/doppler/model.ts';
 import { AbdomenPane } from '../tests/abdomen/AbdomenPane.tsx';
 import { StentBack } from './stent.tsx';
-import { HE_CHOICES, LAB_CHOICES, type ScoreLabs } from './scores-live.ts';
+import { HE_CHOICES, LAB_BANDS, LAB_CHOICES, type ScoreLabs } from './scores-live.ts';
 import { SWEEPS } from './decide-tools.ts';
 import './flip.css';
 import './controls.css';
@@ -116,19 +116,17 @@ function LumenBack(): ReactNode {
 /** Child–Pugh and MELD's back: the labs the model does not hold (the albumin and the ascites are the model's). "Not given" leaves it out, and the card names it. */
 function ScoresBack(): ReactNode {
   const labs = useWidgets((s) => s.tune.scores) ?? DEFAULT_TUNE.scores, setTune = useWidgets((s) => s.setTune);
-  const pick = (k: 'bili' | 'inr' | 'creatinine' | 'na', name: string, unit: string, d: number) => row(name, (
+  const pick = (k: 'bili' | 'inr', name: string) => row(name, (
     <select className="select wg-sel" aria-label={name} value={labs[k] == null ? '' : String(labs[k])}
       onChange={(e) => setTune('scores', { ...labs, [k]: e.target.value === '' ? undefined : Number(e.target.value) })}>
       <option value="">Not given</option>
-      {LAB_CHOICES[k].map((v) => <option key={v} value={String(v)}>{`${v.toFixed(d)}${unit}`}</option>)}
+      {LAB_CHOICES[k].map((v, i) => <option key={v} value={String(v)}>{LAB_BANDS[k][i]}</option>)}
     </select>
   ));
   return (
     <>
-      {pick('bili', 'Bilirubin', ' mg/dL', 1)}
-      {pick('inr', 'INR', '', 1)}
-      {pick('creatinine', 'Creatinine', ' mg/dL', 1)}
-      {pick('na', 'Sodium', ' mmol/L', 0)}
+      {pick('bili', 'Bilirubin')}
+      {pick('inr', 'INR')}
       {row('Encephalopathy', (
         <select className="select wg-sel" aria-label="Encephalopathy" value={labs.he ?? ''} onChange={(e) => setTune('scores', { ...labs, he: (e.target.value || undefined) as ScoreLabs['he'] })}>
           <option value="">Not given</option>

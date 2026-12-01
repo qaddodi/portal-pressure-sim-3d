@@ -15,7 +15,9 @@ export type Level = 'none' | 'mild' | 'moderate' | 'severe';
 /** What a slide says of the case (tool.facts): bilirubin and creatinine mg/dL, albumin g/dL (when the slide, not the model, sets it), INR, sodium mmol/L, ascites and HE levels, active bleeding. */
 export interface ScoreFacts { bili?: number; albumin?: number; inr?: number; creatinine?: number; na?: number; dialysis?: boolean; ascites?: Level; he?: Level; bleeding?: boolean }
 export type Focus = 'preemptive' | 'recompensation' | 'elective' | null;
-export interface ScoresIn extends ScoreFacts { focus?: Focus }
+/** `ascitesNote`: words for the ascites row where the level alone would not say it (controlled on diuretics, 2 points). `banded`: the bilirubin and INR are a band the card's back picked, not measured
+ *  values (the gallery card, Fable rec 68): the band is said in words and no MELD is made of them. */
+export interface ScoresIn extends ScoreFacts { focus?: Focus; ascitesNote?: string; banded?: boolean }
 
 type Tone = 'ok' | 'mid' | 'hi';
 const TONE: Record<string, Tone> = { A: 'ok', B: 'mid', C: 'hi' };
@@ -34,16 +36,19 @@ export interface Scores {
 const ASC: Record<string, string> = { none: 'none', mild: 'mild', moderate: 'moderate to severe' };
 const HE: Record<string, string> = { none: 'none', mild: 'grade 1 to 2', severe: 'grade 3 to 4' };
 
+/** A band's words, from the points it scored (null: not given). */
+const bandWords = (pts: number | null | undefined, lo: string, mid: string, hi: string, unit: string) => (pts == null ? null : `${pts === 1 ? lo : pts === 2 ? mid : hi}${unit}`);
+
 /** The model's albumin is used unless the slide gives its own. */
 export function scoresOf(a: ScoresIn, modelAlbumin: number | null | undefined = null): Scores {
   const albumin = Number.isFinite(a.albumin) ? a.albumin : Number.isFinite(modelAlbumin) ? modelAlbumin! : undefined;
   const cp = childPugh({ bili: a.bili, albumin, inr: a.inr, ascites: a.ascites, he: a.he }) as { points: Record<string, number | null>; total: number | null; class: 'A' | 'B' | 'C' | null; missing: string[] };
   const p = cp.points;
   const rows: Row[] = [
-    { name: 'Bilirubin', value: fixed(a.bili) && `${fixed(a.bili)} mg/dL`, pts: p.bili! },
+    { name: 'Bilirubin', value: a.banded ? bandWords(p.bili, '<2', '2 to 3', '>3', ' mg/dL') : fixed(a.bili) && `${fixed(a.bili)} mg/dL`, pts: p.bili! },
     { name: 'Albumin', value: fixed(albumin) && `${fixed(albumin)} g/dL`, pts: p.albumin! },
-    { name: 'INR', value: fixed(a.inr), pts: p.inr! },
-    { name: 'Ascites', value: a.ascites ? ASC[a.ascites] ?? null : null, pts: p.ascites! },
+    { name: 'INR', value: a.banded ? bandWords(p.inr, '<1.7', '1.7 to 2.3', '>2.3', '') : fixed(a.inr), pts: p.inr! },
+    { name: 'Ascites', value: a.ascitesNote ?? (a.ascites ? ASC[a.ascites] ?? null : null), pts: p.ascites! },
     { name: 'Encephalopathy', value: a.he ? HE[a.he] ?? null : null, pts: p.he! },
   ];
   const m = meld({ bili: a.bili, inr: a.inr, creatinine: a.creatinine, dialysis: a.dialysis }) as number | null;
@@ -59,8 +64,8 @@ export function scoresOf(a: ScoresIn, modelAlbumin: number | null | undefined = 
       verdict = { text: yes ? 'Liver function is consistent with Child–Pugh A5 or A6 (Baveno VIII 7.4)' : 'Liver function is not yet consistent with Child–Pugh A5 or A6 (Baveno VIII 7.4)', tone: yes ? 'ok' : 'mid' };
     }
   }
-  const inputs = [`Creatinine ${fixed(a.creatinine) ? `${fixed(a.creatinine)} mg/dL` : 'not given'}`, `INR ${fixed(a.inr) ?? 'not given'}`, `Sodium ${Number.isFinite(a.na) ? `${Math.round(a.na!)} mmol/L` : 'not given'}`].join(', ');
-  return { rows, total: cp.total, cls: cp.class, missing: cp.missing, meld: mn ?? m, verdict, inputs };
+  const inputs = a.banded ? 'MELD needs measured bilirubin, INR, creatinine and sodium.' : [`Creatinine ${fixed(a.creatinine) ? `${fixed(a.creatinine)} mg/dL` : 'not given'}`, `INR ${fixed(a.inr) ?? 'not given'}`, `Sodium ${Number.isFinite(a.na) ? `${Math.round(a.na!)} mmol/L` : 'not given'}`].join(', ');
+  return { rows, total: cp.total, cls: cp.class, missing: cp.missing, meld: a.banded ? null : mn ?? m, verdict, inputs };
 }
 
 export const NOTE = 'Baveno VIII: a preemptive TIPS for Child–Pugh C of 10 to 13 points, or B above 7 with active bleeding (5.31); recompensation needs Child–Pugh A5 or A6 (7.4). Scores: Pugh 1973; MELD, Kamath 2001, with the sodium adjustment (Kim 2008) when a sodium is given.';
