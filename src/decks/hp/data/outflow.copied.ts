@@ -266,7 +266,7 @@ export const DECK: CopiedDeck = {
    "line": "With normal sinusoids, right atrial pressure is transmitted back to the portal vein. Pulsatile portal flow usually points to the heart, not the liver.",
    "notes": "Normal portal flow is continuous, with mild respiratory variation. When right atrial pressure is elevated and the sinusoids are normal, its pulsations are transmitted to the portal vein: the waveform pulses with each cardiac cycle and may briefly reverse. In cirrhosis the noncompliant sinusoids dampen these pulsations, so a pulsatile portal vein argues against cirrhosis. The pulsatility index falls as the heart failure is treated.",
    "ask": [
-    "A pulsatile portal vein on ultrasound. Where do you look next?",
+    "Pulsatile portal venous flow on Doppler. Where do you look next?",
     "The right heart: tricuspid regurgitation or an elevated right atrial pressure."
    ]
   },

@@ -130,7 +130,7 @@ export const DECK: CopiedDeck = {
    "line": "The resistance is presinusoidal, so the HVPG is {hvpg}. Only direct portal pressure measurement shows the gradient: a PPG of {ppg}.",
    "notes": "In presinusoidal resistance the HVPG is normal or only mildly elevated and underestimates portal pressure, often by a wide margin. A normal HVPG in a patient with varices or splenomegaly points to a presinusoidal or prehepatic cause. Portal pressure can be measured directly, at TIPS or with an EUS-guided needle.",
    "ask": [
-    "Varices and a 17 cm spleen; Doppler shows a patent portal vein. At transjugular hemodynamic study the HVPG is 3 mmHg. What do you do before the catheter is removed?",
+    "Varices and a 17 cm spleen; Doppler shows a patent portal vein. At the transjugular hemodynamic study the HVPG is 3 mmHg. What do you do before the catheter is removed?",
     "Perform a transjugular liver biopsy: clinically evident portal hypertension with a normal HVPG points to a presinusoidal cause such as PSVD."
    ]
   },

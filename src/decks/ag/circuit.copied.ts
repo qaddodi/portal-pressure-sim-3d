@@ -464,7 +464,7 @@ export const CIRCUIT: CopiedDeck = {
    "line": "Each line is one liver as its inflow changes. The same rise in flow raises the PPG about three times as much in cirrhosis; this liver carries {pvFlow} at {ppg}.",
    "notes": "Each line holds the liver fixed and varies only splanchnic arteriolar tone, from constricted to dilated, so portal inflow changes. Read as ΔP = Q × R, the slope of each line is the resistance the flow meets: about 2 mmHg per L/min in the healthy liver and about 6 in cirrhosis. That is why a meal or splanchnic vasodilation raises the gradient more in cirrhosis, and why a drug that lowers inflow lowers it more there as well. The ring is this patient with CSPH. (AASLD 2024 p. 1181: portal pressure is proportional to the splanchnic inflow and to the resistance opposing it.)",
    "ask": [
-    "Two livers get the same extra 0.5 L/min of portal flow. Why does the cirrhotic one gain more pressure?",
+    "Two livers receive the same extra 0.5 L/min of portal flow. Why does the portal pressure rise more in the cirrhotic liver?",
     "Its resistance is higher, so each L/min of flow adds more pressure: the line is steeper."
    ]
   },

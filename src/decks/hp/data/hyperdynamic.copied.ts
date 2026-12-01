@@ -321,7 +321,7 @@ export const DECK: CopiedDeck = {
    "line": "Eight units of red cells overshoot her starting volume and raise the portal pressure to {pv}, above the prebleed {pv@full}. The hemoglobin target is 7 to 8 g/dL.",
    "notes": "This is why transfusion in variceal hemorrhage is restrictive: transfuse at a hemoglobin <7 g/dL and target 7 to 8 g/dL. In cirrhosis the dilated splanchnic circulation takes up the extra volume, so the portal inflow and pressure rise above their prebleed levels, and in the trials a liberal target brought more rebleeding and more deaths. Volume restitution after hemorrhage raises the portal pressure above its prebleed level (Kravetz, in portal hypertensive animals). Plasma given to correct coagulation tests adds volume of its own. Eight units is deliberately more than anyone would give: the hemoglobin tile and the chart's blood volume show where it ends, a hemoglobin well above the target and a volume above baseline. The heart rate settles below baseline, a sign of volume overload. Patients with cardiovascular disease or ongoing massive hemorrhage may need more. (Baveno VIII 5.4.)",
    "ask": [
-    "Why not transfuse variceal hemorrhage to a hemoglobin of 10 g/dL?",
+    "Why not transfuse a patient with variceal hemorrhage to a hemoglobin of 10 g/dL?",
     "Extra volume raises the portal pressure above its prebleed level, and a liberal target brought more rebleeding and death."
    ]
   },
