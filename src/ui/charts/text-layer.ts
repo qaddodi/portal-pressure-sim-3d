@@ -1,7 +1,9 @@
 // A chart's words: real text over the picture (crisp at any zoom, selectable by a screen reader's virtual cursor via the chart's own label, in the app's
 // fonts), placed with transform and opacity only. Spans are made when the number of words changes, never per frame; a frame only moves them.
 import { toCss } from './colour.ts';
-import { ARRIVE_CSS } from '../../clock/tween.ts';
+import { ARRIVE_CSS, MOTION } from '../../clock/tween.ts';
+import { clock } from '../../clock/frame.ts';
+import { D_SMALL } from '../motion.ts';
 import type { Shape, TextShape } from './scene.ts';
 
 /** Inter's baseline sits this far down a line box whose height is the font size (ascent .969, descent .241, line-height 1). */
@@ -13,7 +15,29 @@ const HALO_CSS = 'position:absolute;left:0;top:0;pointer-events:none;stroke-line
 /** A word that joins a chart already showing words eases in (nothing pops: Mohammad, 20 Nov); the chart's own first words come with the chart. */
 export const WORD_IN_MS = 240;
 
-interface Slot { fresh: boolean; el: HTMLSpanElement; txt: HTMLSpanElement; halo: HTMLSpanElement | null; style: string; text: string; t: string; o: string; c: string; h: string }
+/** How a chart's words change mid-glide (rec 74): the part that is a number rolls (the old one up and out, the new one up from below, MOTION.rollMs, the app's one roll time, as cards/Roll.tsx and
+ *  the figure's labels do), the words round it stand still; words that are not a number cross over in place (opacity only, D_SMALL). `pre` and `suf` are the words the two share. */
+export interface Change { pre: string; a: string; b: string; suf: string; roll: boolean }
+
+/** A number as a chart writes it: an optional sign or comparison, digits with a point or comma, an optional percent ("12", "11.1", "−3", ">10", "45%"). */
+const NUMBER = /^[−+\-<>≈~≤≥]?\d[\d.,]*%?$/;
+const DIGITISH = /[\d.,]/;
+
+/** Split a change of words into what stays and what changes. Only a whole number rolls: the shared ends are cut back so a number is never split ("12" to "14" rolls "12", not "2"). */
+export function changeOf(was: string, now: string): Change {
+  let p = 0;
+  while (p < was.length && p < now.length && was[p] === now[p]) p++;
+  let e = 0;
+  while (e < was.length - p && e < now.length - p && was[was.length - 1 - e] === now[now.length - 1 - e]) e++;
+  // (back to the number's edges: a shared digit on either side belongs to the number that changes)
+  while (p > 0 && (DIGITISH.test(was[p - 1]!) || /[−+\-<>≈~≤≥]/.test(was[p - 1]!))) p--;
+  while (e > 0 && (DIGITISH.test(was[was.length - e]!) || was[was.length - e] === '%')) e--;
+  const a = was.slice(p, was.length - e), b = now.slice(p, now.length - e);
+  if (NUMBER.test(a.trim()) && NUMBER.test(b.trim())) return { pre: was.slice(0, p), a, b, suf: was.slice(was.length - e), roll: true };
+  return { pre: '', a: was, b: now, suf: '', roll: false };
+}
+
+interface Slot { fresh: boolean; el: HTMLSpanElement; txt: HTMLSpanElement; halo: HTMLSpanElement | null; style: string; text: string; t: string; o: string; c: string; h: string; turn: number }
 
 export class TextLayer {
   readonly root: HTMLDivElement;
@@ -37,7 +61,7 @@ export class TextLayer {
       txt.style.cssText = 'position:relative;';
       el.append(txt);
       this.root.append(el);
-      this.slots.push({ fresh: this.shown, el, txt, halo: null, style: '', text: '', t: '', o: '', c: '', h: '' });
+      this.slots.push({ fresh: this.shown, el, txt, halo: null, style: '', text: '', t: '', o: '', c: '', h: '', turn: 0 });
     }
     while (this.slots.length > words.length) this.slots.pop()!.el.remove();
     words.forEach((w, i) => {
@@ -65,7 +89,13 @@ export class TextLayer {
         if (w.halo && !sl.halo) { sl.halo = this.root.ownerDocument.createElement('span'); sl.halo.setAttribute('aria-hidden', 'true'); sl.halo.style.cssText = HALO_CSS; sl.halo.style.setProperty('font-variant-numeric', nums, 'important'); if (sl.el.insertBefore) sl.el.insertBefore(sl.halo, sl.txt); else sl.el.append(sl.halo); sl.halo.textContent = w.s; }
         if (sl.halo) { const hc = w.halo ? toCss(w.halo.color) : 'transparent'; sl.halo.style.color = hc; sl.halo.style.setProperty('-webkit-text-stroke', h || '0 transparent'); sl.halo.style.display = w.halo ? '' : 'none'; }
       }
-      if (w.s !== sl.text) { sl.txt.textContent = w.s; if (sl.halo) sl.halo.textContent = w.s; sl.text = w.s; }
+      if (w.s !== sl.text) {
+        // (a word the glide is leaving, still on screen and still what this slot shows: it rolls or crosses over; anything else, a count that runs in place included, is written where it stood)
+        const moves = w.was !== undefined && w.was === sl.text && sl.text !== '' && !sl.fresh && !w.tab && (w.alpha ?? 1) > 0.05 && typeof sl.txt.animate === 'function';
+        if (moves) this.change(sl, changeOf(sl.text, w.s), w.anchor, w.s);
+        else { sl.turn++; sl.txt.textContent = w.s; if (sl.halo) sl.halo.textContent = w.s; }
+        sl.text = w.s;
+      }
       const dx = w.anchor === 'end' ? -100 : w.anchor === 'middle' ? -50 : 0;
       // (a turned word turns about its anchor: the box's own corner moves to the anchor first, so the letters end where the point is, whichever way it is turned)
       const t = w.rot
@@ -77,6 +107,37 @@ export class TextLayer {
       if (sl.fresh) { sl.fresh = false; sl.el.animate?.([{ opacity: 0 }, { opacity: +o }], { duration: WORD_IN_MS, easing: ARRIVE_CSS }); }
     });
     this.shown = words.length > 0;
+  }
+
+  /** Roll a number (or cross words over) inside a word: its letters and its halo's are written as the shared words and one cell holding the old and the new part, stacked in place (a grid
+   *  cell is as wide as the wider of the two, so the words round it never move while it rolls: Roll.tsx's reserve). Transform and opacity only, on the compositor. When it lands the word is
+   *  written back as plain text. A change that comes before the last one has landed starts from the words now showing, and the older roll's end is ignored. */
+  private change(sl: Slot, c: Change, anchor: TextShape['anchor'], full: string) {
+    const turn = ++sl.turn, doc = this.root.ownerDocument;
+    const self = anchor === 'end' ? 'end' : anchor === 'middle' ? 'center' : 'start';
+    const ms = c.roll ? MOTION.rollMs : D_SMALL;
+    const out = c.roll ? [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-0.55em)' }] : [{ opacity: 1 }, { opacity: 0 }];
+    const inn = c.roll ? [{ opacity: 0, transform: 'translateY(0.55em)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 0 }, { opacity: 1 }];
+    const opts = { duration: ms, easing: c.roll ? ARRIVE_CSS : 'linear', fill: 'both' } as const;
+    const part = (s: string, css: string) => { const e = doc.createElement('span'); e.style.cssText = css; e.textContent = s; return e; };
+    const lay = (host: HTMLSpanElement) => {
+      host.textContent = '';
+      const cell = part('', 'display:inline-grid;');
+      const css = `grid-area:1/1;justify-self:${self};white-space:pre;`;
+      const was = part(c.a, css), now = part(c.b, css);
+      // (the new part is held unseen by its own style until its animation takes over: a busy first frame never shows the two stacked, scene/labels/roll.ts)
+      now.style.opacity = '0';
+      cell.append(was, now);
+      if (c.pre) host.append(part(c.pre, ''));
+      host.append(cell);
+      if (c.suf) host.append(part(c.suf, ''));
+      was.animate(out, opts);
+      return now.animate(inn, opts);
+    };
+    const runs = [lay(sl.txt), ...(sl.halo ? [lay(sl.halo)] : [])];
+    const land = () => { if (sl.turn !== turn) return; sl.turn++; sl.txt.textContent = full; if (sl.halo) sl.halo.textContent = full; };
+    runs[0]!.onfinish = land;
+    clock.after(land, ms * 4);
   }
 
   /** The words now shown, for a test or a screen reader's description. */

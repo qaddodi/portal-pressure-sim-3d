@@ -50,6 +50,9 @@ export interface TextShape {
   /** opacity 0..1 (a label that fades, never slides) */
   alpha?: number;
   key?: string;
+  /** the words this one is leaving, on a frame blended mid-glide only (morph.ts): the text layer rolls a number from them,
+   *  or crosses other words over (rec 74). A drawn frame of its own never has it. */
+  was?: string;
 }
 
 export type Shape = RectShape | LineShape | PathShape | BandShape | CircleShape | RadialShape | ClipShape | UnclipShape | TextShape;

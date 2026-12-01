@@ -45,8 +45,9 @@ function lerpShape(a: Shape, b: Shape, t: number): Shape {
     case 'clip': { const q = b as typeof a; return { ...q, x: lerp(a.x, q.x, t), y: lerp(a.y, q.y, t), w: lerp(a.w, q.w, t), h: lerp(a.h, q.h, t), r: lerp(a.r ?? 0, q.r ?? 0, t) }; }
     case 'text': {
       const q = b as TextShape;
-      // the words change at the middle; the letters stay where the new ones go
-      return { ...q, s: t < 0.5 ? a.s : q.s, x: lerp(a.x, q.x, t), y: lerp(a.y, q.y, t), size: lerp(a.size, q.size, t), rot: a.rot === undefined && q.rot === undefined ? undefined : lerp(a.rot ?? 0, q.rot ?? 0, t), color: lerpC(a.color, q.color, t), alpha: lerp(a.alpha ?? 1, q.alpha ?? 1, t) };
+      // the new words from the first frame, and the words they leave as `was`: the text layer rolls a number out and the new one in, or crosses other words over (rec 74). Swapped at the middle,
+      // every number in a chart jumped in one frame (HUMANIZED-DESIGN.md 2: "digits that jump").
+      return { ...q, s: q.s, ...(a.s !== q.s ? { was: a.s } : {}), x: lerp(a.x, q.x, t), y: lerp(a.y, q.y, t), size: lerp(a.size, q.size, t), rot: a.rot === undefined && q.rot === undefined ? undefined : lerp(a.rot ?? 0, q.rot ?? 0, t), color: lerpC(a.color, q.color, t), alpha: lerp(a.alpha ?? 1, q.alpha ?? 1, t) };
     }
     default: return t < 0.5 ? a : b;
   }
