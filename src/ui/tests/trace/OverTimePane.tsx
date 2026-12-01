@@ -14,7 +14,7 @@ import { toCss } from '../../charts/colour.ts';
 import { paletteOf } from '../../charts/palette.ts';
 import { useLookId } from '../../charts/Chart.tsx';
 import { metricsOf } from '../frame.ts';
-import { heroOf, createEase } from './live.ts';
+import { heroOf, createEase, plotWindow } from './live.ts';
 import { TRACES, RANGES, LAG_S, TRACE_OF, traceFrame, traceLabel, activeTraces, traceColour, type Range, type TraceId, type TraceView } from './model.ts';
 import { useTrace } from './store.ts';
 import { hiddenNow, useHidden, useMeasured } from '../hidden.ts';
@@ -134,6 +134,8 @@ export function OverTimePane({ plot }: { plot: number }) {
           <span className="pt-v"><b className="pt-num">{hv.num}</b><small>mmHg</small></span>
           <span className="pt-st"><span className="pt-sev" data-sev={hv.sev}>{hv.word}</span><span className="pt-delta" data-dir={hv.dir}>{hv.delta}</span></span>
         </div>
+        {/* (the window the chart plots, beside the plot and apart from the change summary's own period: external review #10, 1 Dec 2026; the range switch under the chart is hidden on a card) */}
+        <span className="pt-win">{plotWindow(range)}</span>
       </div>
       <div ref={box} className="chart-box pt-box" data-scrub="" style={host.box(h0)}
         onPointerEnter={() => { over.current = true; readLeft(); }}

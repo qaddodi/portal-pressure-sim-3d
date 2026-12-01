@@ -19,7 +19,7 @@ import { useBox } from '../bigtime/use-box.ts';
 import { I } from '../shell/icons.tsx';
 import { D_FLIP, D_SMALL, D_SURFACE, EASE_IN, EASE_MOVE, LEAVE_SLACK_MS } from '../motion.ts';
 import { usePresence, usePresentList } from '../surface/presence.ts';
-import { GROUPS, SLIDE_KIND, cardsOf, groupOf, nameOf, type CardId, type Group } from './catalogue-list.ts';
+import { GROUPS, SLIDE_KIND, cardsOf, groupOf, titleOf, type CardId, type Group } from './catalogue-list.ts';
 import { CardFault, CardPicture } from './catalogue.tsx';
 import { usePatientKey } from './live.ts';
 import { placeInGroup, stepCard, useWidgets } from './store.ts';
@@ -116,6 +116,8 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
   const ref = (el: HTMLElement | null) => { own.current = el; boxRef?.(el); };
   // (the whole card is under its own boundary, its head and back included, not only its picture: Fable rec 60; a new patient tries it again)
   const who = usePatientKey();
+  const flowsShow = useWidgets((s) => s.tune.flows?.show);
+  const title = titleOf(id, flowsShow);
   const flip = fl.can ? <FlipButton face={fl.face} onFlip={fl.flip} /> : null;
   const action = act ? (
     <button type="button" className={`wg-act${actHidden ? ' hid' : ''}`} onClick={onAct}
@@ -124,7 +126,7 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
   return (
     <article
       ref={ref} className={`wg-card ${cls}`.trim()} data-card={id} data-wait={shown && near ? undefined : ''} data-near={near ? '' : undefined} data-in-use={using || undefined}
-      style={{ ...cardVars(w, h, cardW), minHeight: CARD_MIN_H, height: lockH || undefined, ...style }} onPointerDown={onPointerDown} aria-label={nameOf(id)}
+      style={{ ...cardVars(w, h, cardW), minHeight: CARD_MIN_H, height: lockH || undefined, ...style }} onPointerDown={onPointerDown} aria-label={title}
       inert={waiting || undefined} aria-hidden={waiting || undefined}
       onContextMenu={onMenu ? (e) => { e.preventDefault(); onMenu(e.clientX, e.clientY, fl); } : undefined}
       tabIndex={onKey ? 0 : undefined} onKeyDown={onKey}>
@@ -132,10 +134,10 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
       {count != null ? (
         // the phone's card, one head line (rec 77, 1 Dec): its name on the left, "1 of 7", the flip and the action on the right;
         // the group's raised control at the sheet's foot already names the group
-        <div className="wg-head one"><h3 className="wg-name">{nameOf(id)}</h3><span className="wg-count" aria-live="polite">{count}</span>{flip}{action}</div>
+        <div className="wg-head one"><h3 className="wg-name">{title}</h3><span className="wg-count" aria-live="polite">{count}</span>{flip}{action}</div>
       ) : (
         // a Mac's card: one head line, its name and its action (owner, 1 Dec 2:44 PM: "like two lines for title and subtitle wtf"); the gallery's tab already names the group
-        <div className="wg-head one"><h3 className="wg-name">{nameOf(id)}</h3>{flip}{action}</div>
+        <div className="wg-head one"><h3 className="wg-name">{title}</h3>{flip}{action}</div>
       )}
       {/* the picture in a stacked data card's own boxes (PIC_CLASSES), so the lifted rules that size each picture to what it draws size it here; widgets.css takes away those boxes' own frame */}
       <div className="wg-body" data-face={fl.face}>
@@ -429,7 +431,7 @@ function MacWidgets({ away }: { away: boolean }) {
     openContextMenu(x, y, false, {
       sel: null, open: () => undefined,
       own: {
-        name: nameOf(id), groups: cardMenu({ back: f.can, face: f.face, index, standing }),
+        name: titleOf(id, useWidgets.getState().tune.flows?.show), groups: cardMenu({ back: f.can, face: f.face, index, standing }),
         run: (row) => {
           if (row === 'card-back') f.flip();
           else if (row === 'card-pin') flyPin(id);

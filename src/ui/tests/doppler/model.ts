@@ -33,6 +33,10 @@ import type { SpectrumDraw } from './spectrum-gl.ts';
 
 import { clock } from '../../../clock/frame.ts';
 export type DopMode = 'spectrum' | 'velocity' | 'variance';
+/** The display a slide's `mode` word names (Spectrum unless it says color or variance). */
+export const dopModeOf = (w: string | undefined): DopMode => (w === 'color' || w === 'colour' || w === 'velocity' ? 'velocity' : w === 'variance' ? 'variance' : 'spectrum');
+/** The chart's accessible name for the display on screen: Spectral, Color or Variance Doppler (external review #8, 1 Dec 2026; one source for the widget, the slide card and the notes). */
+export const dopplerChartName = (mode: DopMode): string => (mode === 'velocity' ? 'Color Doppler' : mode === 'variance' ? 'Variance Doppler' : 'Spectral Doppler');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 export const WINDOWS: readonly number[] = SWEEP_SECONDS;
@@ -175,8 +179,7 @@ export class DopplerModel {
   /** A slide's own options (2D `configure`): the display mode (the next slide returns to Spectrum unless it names one), calipers, the paired trace, a fixed velocity scale (scale: ± cm/s, the Nyquist limit,
    *  so faster flow aliases; baseline: 0 at the top of the trace to 1 at the bottom, 0.5 when not given) and the hepatic vein's waves. */
   configure(t: { mode?: string; calipers?: boolean; pair?: boolean; scale?: number; baseline?: number; waves?: boolean } | null | undefined): void {
-    const m: DopMode = t?.mode === 'color' || t?.mode === 'colour' || t?.mode === 'velocity' ? 'velocity' : t?.mode === 'variance' ? 'variance' : 'spectrum';
-    this.mode = m;
+    this.mode = dopModeOf(t?.mode);
     this.opts.calipers = !!t?.calipers; this.calMk.hi.on = this.calMk.lo.on = false;
     if (this.opts.pair !== !!t?.pair) { this.opts.pair = !!t?.pair; this.pairSc = null; }
     const nyq = Number(t?.scale), b = Number(t?.baseline);
@@ -590,7 +593,7 @@ export class DopplerModel {
     const none = it.dir === 'No flow';
     return {
       acquiring: false, text: '', dir: it.dir, sev: it.sev, vel: num(drawn, dp), none, pattern: it.pattern, note: it.note, tiles, gauge, kind,
-      aria: `Spectral Doppler, ${EDGES[EI[this.probe!]!].label}, ${this.sweep}-second sweep: ${it.dir}, ${num(r.mean, 0)} centimeters per second, ${it.pattern}.`,
+      aria: `${dopplerChartName(this.mode)}, ${EDGES[EI[this.probe!]!].label}, ${this.sweep}-second sweep: ${it.dir}, ${num(r.mean, 0)} centimeters per second, ${it.pattern}.`,
     };
   }
 

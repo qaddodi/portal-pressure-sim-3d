@@ -245,7 +245,7 @@ test('on a Mac a card is the menus\' glass with no outline, tight padding and on
   assert.doesNotMatch(WCSS, /\.wg-col\[[^\]]*\] \{[^}]*mask-image/);
   assert.match(col, /overflow-y: hidden/);
   const ui = readFileSync(`${ROOT}src/ui/widgets/WidgetsUi.tsx`, 'utf8');
-  assert.match(ui, /<div className="wg-head one"><h3 className="wg-name">\{nameOf\(id\)\}<\/h3>\{flip\}\{action\}<\/div>/, 'a Mac card\'s head is one line');
+  assert.match(ui, /<div className="wg-head one"><h3 className="wg-name">\{title\}<\/h3>\{flip\}\{action\}<\/div>/, 'a Mac card\'s head is one line');
   const list = /\.wg-list \{([^}]*)\}/.exec(WCSS)?.[1] ?? '';
   const fade = (r: string) => Number(/calc\(100% - (\d+)px\)/.exec(r)?.[1] ?? NaN), foot = (r: string) => Number(/padding-bottom: (\d+)px|padding: \d+(?:px)? \d+px (\d+)px/.exec(r)?.slice(1).find(Boolean) ?? 0);
   assert.ok(/box-sizing: border-box/.test(col), 'the column\'s box');

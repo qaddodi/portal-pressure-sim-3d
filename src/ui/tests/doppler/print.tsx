@@ -6,7 +6,7 @@ import type { Frame, Shape } from '../../charts/scene.ts';
 import type { Palette } from '../../charts/palette.ts';
 import type { Rgba } from '../../charts/colour.ts';
 import { SampleFeed } from '../feed.ts';
-import { DopplerModel } from './model.ts';
+import { DopplerModel, dopModeOf, dopplerChartName } from './model.ts';
 import { PAD_L, PAD_R } from './copied/doppler-tables.copied.js';
 import { samplesOf, type DopNote } from '../../charts/baked/notes.ts';
 
@@ -49,10 +49,11 @@ export function dopplerPaperFrame(n: DopNote, tool: Tool, w: number, pal: Palett
   m.ovTop = TOP;
   m.ingest({ clock: 'hemo', running: false, speed: 1, settling: false, morphing: false, parkSecs: 0, D: n.D, Q: n.Q, metrics: {} }, feedOf(n));
   m.pickWindow(w - (PAD_L as number) - (PAD_R as number));
-  const f = m.frameFor(w, BOX_H, 0, 'Spectral Doppler', pal.has('doppler') ? pal.tok('doppler') : undefined);
+  const f = m.frameFor(w, BOX_H, 0, dopplerChartName(m.mode), pal.has('doppler') ? pal.tok('doppler') : undefined);
   return onPaperFrame(f, pal);
 }
 
 export function DopplerPaper({ note, tool }: { note: DopNote; tool: Tool }) {
-  return <Chart tag="doppler-paper" label="Spectral Doppler" glide={false} deps={[note, tool]} build={(c) => dopplerPaperFrame(note, tool, c.w, c.pal)} />;
+  const label = dopplerChartName(dopModeOf((tool as { mode?: string } | null | undefined)?.mode));
+  return <Chart tag="doppler-paper" label={label} glide={false} deps={[note, tool]} build={(c) => dopplerPaperFrame(note, tool, c.w, c.pal)} />;
 }

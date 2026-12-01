@@ -481,6 +481,7 @@
 .pt-head { display: flex; align-items: center; gap: 8px; }
 .pt-hero { display: flex; align-items: baseline; gap: 6px 8px; flex-wrap: wrap; min-width: 0; }
 .pt-st { display: flex; flex-direction: column; align-self: center; gap: 2px; }
+.pt-win { margin-left: auto; flex: none; font-size: var(--fs-12); line-height: 1.2; color: var(--text-3); font-variant-numeric: tabular-nums; text-align: right; }
 .pt-ctl { display: flex; align-items: center; gap: 6px; flex: none; margin-left: auto; }
 .pt-k { font-size: var(--fs-12); font-weight: 600; color: var(--text-3); letter-spacing: .02em; }
 .pt-v { display: inline-flex; align-items: baseline; gap: 4px; }

@@ -25,8 +25,8 @@ test('Measure, Place a TIPS, Band (card and slide) and Drain share the one accen
   assert.match(read('src/ui/widgets/meal.tsx'), /className="wg-actb"/, 'Eat a meal and Back to fasting are accent words');
 });
 
-test('rec 90: the base card has no ring; the gallery keeps the menus\' own hairline', () => {
+test('rec 90 and the no-outline rule (external review #12): no card surface wears a ring: the base card, the gallery and the phone sheet', () => {
   const W = read('src/ui/widgets/widgets.css');
   assert.doesNotMatch(W.match(/\.wg-card \{[^}]*\}/)![0], /hairline/);
-  assert.match(W.match(/\.wg-gallery \{[^}]*\}/)![0], /hairline/);
+  for (const sel of ['.wg-gallery', '.wg-foot']) assert.doesNotMatch(W.match(new RegExp(`${sel.replace('.', '\\.')} \\{[^}]*\\}`))![0], /hairline|inset 0 0 0/, `${sel} has no ring`);
 });

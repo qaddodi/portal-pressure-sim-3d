@@ -45,7 +45,7 @@ test('the whole card turns (D1), eased, and fades under Reduce Motion; it is wri
   assert.match(tsx, /Settings for this card/);
   assert.match(tsx, /title="Card settings"/);
   const css = read('src/ui/widgets/flip.css');
-  assert.match(css, /pointer: coarse[^}]*\.wg-flip svg \{ width: 24px/);
+  assert.match(css, /pointer: coarse[^}]*\.wg-flip :is\(svg, \.sh-ic, \.ic\) \{ width: 24px/);
   assert.match(css, /\.wg-back \{[^}]*justify-content: center/, 'the rows stand in the middle of the back\'s room');
 });
 

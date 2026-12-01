@@ -94,6 +94,10 @@ export const CARD_IDS: readonly CardId[] = CARDS.map((c) => c.id);
 export const cardOf = (id: CardId) => CARDS.find((c) => c.id === id)!;
 export const groupOf = (id: CardId): Group => cardOf(id).group;
 export const nameOf = (id: CardId): string => cardOf(id).name;
+/** The words a card's face wears for the view its back has chosen: Where the blood goes is also the liver's inflow (rec 80b), so its title, accessible name and menu name follow the
+ *  choice (external review #5, 1 Dec 2026). One source for the gallery, the pinned copy, the phone head and the right-click menu; the registry name stays the gallery's index word. */
+export const FLOWS_COMES_TITLE = 'Where the liver\'s blood comes from';
+export const titleOf = (id: CardId, flowsShow?: string): string => (id === 'flows' && flowsShow === 'comes' ? FLOWS_COMES_TITLE : nameOf(id));
 export const cardsOf = (g: Group): CardId[] => CARDS.filter((c) => c.group === g).map((c) => c.id);
 
 /** The kind a slide's data card gives the same picture (ui/talk/ToolCard.tsx `.pz-tool[data-kind]`): the lifted card rules size and fit each picture by it, so a widget card's picture

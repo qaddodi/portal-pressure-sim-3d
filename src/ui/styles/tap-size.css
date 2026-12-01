@@ -10,4 +10,11 @@
   :root .reset-btn :is(svg, .ic), :root .info-i :is(svg, .ic) { width: 24px; height: 24px; }
   /* the Scope card's retry button and the Treat HVPG bar's button carry their own heights under an id; #app#app outranks them */
   #app#app .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .chart-side > .btn, #app#app [data-pane="hvpg"] .hvpg-bar > .btn { min-height: 44px; }
+  /* The card controls (external review #11, 1 Dec 2026): tokens.css promised 44 px on touch for --hit and nothing ever set it, so every card control (the flip button, a back's words, the Vessel
+     row, the foot actions, Pin and Remove) stood at 36 px, a word like Wall 25 px wide. On a touch screen the card surfaces (gallery, phone sheet, pinned card, a slide's data card and its back,
+     the Vessel list) read 44. The head keeps its 20 px line: the flip button and the head's action take their extra height out of their negative margins, so no card gets taller. */
+  :root :is(.wg-card, .wg-foot, .wg-gallery, .wg-vmenu, .wg-back, .pz-tool, .pz-data) { --hit: 44px; }
+  :root .wg-flip { margin-block: -12px; }
+  :root .wg-act { margin-block: -12px; }
+  :root .wg-words button, :root .wg-vbtn { min-width: 44px; }
 }
