@@ -7,6 +7,7 @@ import { UMenu } from '../menu/UMenu.tsx';
 import { SearchSheet } from '../search/SearchSheet.tsx';
 import { HelpMenu, Guide } from './HelpSheets.tsx';
 import { LayersSheet } from './FigureMenu.tsx';
+import { ContextMenu } from './context-menu/ContextMenu.tsx';
 import { figureRowsOwner } from './room.ts';
 import { useUi } from '../ui-store.ts';
 import { HistorySheet } from '../history/HistorySheet.tsx';
@@ -55,6 +56,7 @@ export function Sheets() {
       </InApp>
       <SheetClip id="sheets">
         <UMenu />
+        {!talk && <ContextMenu />}
         {figureRowsOwner(device) === 'sheet' && !talk && <LayersSheet />}
         {!talk && <SettingsSheet place="top" />}
         <TimelineSheet />

@@ -50,7 +50,8 @@ import { SHOTS } from './camera/shots.ts';
 import { wholeShot } from './camera/whole.ts';
 import { circuitShot } from './circuit/shots.ts';
 import { type GestureTarget, createGestures } from './gesture/controller.ts';
-import { type Sel, selectStructure, useSelection } from '../ui/action/selection.ts';
+import { type Sel, scenePicksHeld, selectStructure, useSelection } from '../ui/action/selection.ts';
+import { openContextMenu } from '../ui/shell/context-menu/store.ts';
 import { tapSelect } from '../ui/action/tap-select.ts';
 import { labelHit } from '../ui/action/label-tap.ts';
 import { labelAt } from './labels/hit.ts';
@@ -306,8 +307,21 @@ function SceneBridge() {
       },
       picked: () => useSelection.getState().sel,
       setPicked: (sel) => selectStructure(sel as Sel | null),
-      // right click and long press open the card of what is under the pointer and never close it (2D's contextmenu)
-      context: (x, y, touch) => { const hit = cel.pickTargetAt(x, y, raycaster.current, !!touch); if (hit) tapSelect(hit, { picked: cel.highlight.picked, pick: (id) => sceneApi.pick(id), body: true }, false); },
+      // right click, and a long press that lifts without moving, open the figure's menu for what is under the pointer (ui/shell/context-menu): Open card is its first row, a click still opens the card
+      context: (x, y, touch) => {
+        if (scenePicksHeld()) return;   // (the shunt waiting for its target takes the pointer)
+        const none = { sel: null, open: () => undefined };
+        if (cel.view === 'sinusoid') { openContextMenu(x, y, !!touch, none); return; }
+        if (cel.view === 'lobule') {
+          const h = cel.pickLobule(x, y, raycaster.current), sel = h ? lobuleSel(h) : null;
+          openContextMenu(x, y, !!touch, sel ? { sel, open: () => { const cur = useSelection.getState().sel; if (!(cur?.type === 'lobule' && cur.part === sel.part && cur.zone === sel.zone)) lobulePicked(sel, h); } } : none);
+          return;
+        }
+        const hit = cel.pickTargetAt(x, y, raycaster.current, !!touch);
+        if (!hit) { openContextMenu(x, y, !!touch, none); return; }
+        const sel: Sel = hit.type === 'edge' ? { type: 'edge', id: hit.id } : { type: 'organ', id: hit.id, ...(hit.lobe ? { lobe: hit.lobe } : {}) };
+        openContextMenu(x, y, !!touch, { sel, open: () => tapSelect(hit, { picked: cel.highlight.picked, pick: (id) => sceneApi.pick(id), body: true }, false) });
+      },
     }, {
       now: () => clock.now(),
       ask: frames.ask, cancel: frames.cancel,

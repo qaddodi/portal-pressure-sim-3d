@@ -174,11 +174,12 @@ export const RULES = {
    *  in src/ui/surface/ (Menu.tsx, Panel.tsx and usePanelShell, Dialog.tsx, parts.tsx GrabBar), so a new menu, panel or dialog cannot be hand-built again: it renders through its kind's shell.
    *  A selector that only reads a role (`'[role="dialog"]'` in a closest()) is not one. The exceptions, each with its reason:
    *    src/ui/tests/ir/TipsView.tsx  role="menu": the TIPS views menu is a small inline menu inside its Tests pane (SURFACES 'tips-views'), closed by the shared outside press;
+   *    src/ui/shell/context-menu/ContextMenu.tsx  role="menu": the figure's right-click menu stands at the pointer, not at an opener the shell can place it by (Menu.tsx places by a button); it is closed by the shared outside press, a scrim (a finger's sheet) and Esc;
    *    src/ui/debug/                 the debug tools' own pages (the feedback packet sheet) are not the app's surfaces and never ship in a lesson. */
   'surface-outside-shell': {
     applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/surface') && !under(p, 'src/ui/debug') && !/\.copied\.|\/copied\//.test(p),
     visit: (n, _text, p) => {
-      const roles = p === 'src/ui/tests/ir/TipsView.tsx' ? ['dialog', 'alertdialog'] : ['dialog', 'alertdialog', 'menu'];
+      const roles = p === 'src/ui/tests/ir/TipsView.tsx' || p === 'src/ui/shell/context-menu/ContextMenu.tsx' ? ['dialog', 'alertdialog'] : ['dialog', 'alertdialog', 'menu'];
       const lit = (v) => {
         v = unwrap(v?.type === 'JSXExpressionContainer' ? v.expression : v);
         return v?.type === 'Literal' ? v.value : v?.type === 'TemplateLiteral' ? v.quasis.map((q) => q.value.raw).join(' ') : null;
