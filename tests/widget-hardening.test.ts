@@ -90,7 +90,7 @@ test('rec 60: every card and every back draws with a bad kept setting once it is
 
 test('rec 60: the boundary stands round the whole card, each back and each reading tile, and round the cards\' code as a whole', () => {
   const ui = src('src/ui/widgets/WidgetsUi.tsx');
-  const card = ui.slice(ui.indexOf('function WidgetCard('), ui.indexOf('const groupTabs'));
+  const card = ui.slice(ui.indexOf('function WidgetCard('), ui.indexOf('function GroupTabs('));
   const at = card.indexOf('<CardFault id={id} resetKey={who}>'), head = card.indexOf('className="wg-head'), body = card.indexOf('className="wg-body"'), end = card.indexOf('</CardFault>');
   assert.ok(at > 0 && at < head && head < body && body < end, 'the card\'s boundary holds its head and its body (picture and back)');
   assert.match(src('src/ui/widgets/Flip.tsx'), /<CardFault id=\{id\}>\{body\}<\/CardFault>/, 'every back, on a widget card and a slide card, has its own boundary under the flip button');

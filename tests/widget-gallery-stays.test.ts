@@ -141,6 +141,6 @@ test('recs 47, 46, 51: only cards near the view draw; the list fades in once its
   assert.match(UI, /const ready = \(\) => !list\.querySelector\(':scope > \.wg-card\[data-near\]\[data-wait\]'\);/);
   assert.match(UI, /clock\.afterReal\(\(\) => setHold\(false\), LOCK_WAIT_MS, 'widget-list-hold'\)/);
   assert.match(CSS, /\.wg-list\[data-hold\] \{ opacity: 0; transition: none; \}/);
-  assert.match(UI, /\{groupTabs\(aim \?\? group, pickGroupFaded\)\}/, 'the highlight follows the press');
+  assert.match(UI, /<GroupTabs value=\{aim \?\? group\} onPick=\{pickGroupFaded\} \/>/, 'the highlight follows the press');
   assert.match(UI, /if \(fading\.current\) \{ fading\.current\.to = g; setAim\(g\); return; \}/, 'one fade however many presses');
 });

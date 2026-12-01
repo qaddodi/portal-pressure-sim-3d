@@ -96,6 +96,9 @@
 .wg-done { min-height: var(--hit, 36px); padding: 0 4px; border: 0; background: none; font: 600 var(--t-lab) var(--ui); color: var(--accent); cursor: pointer; }
 .wg-full { margin: 0 16px 8px; font: 500 var(--t-cap)/1.45 var(--ui); color: var(--text-2); opacity: 0; transition: opacity var(--d-small) var(--ease); }
 .wg-full[data-on] { opacity: 1; }
+/* The column-full note stands in the gallery's foot, over the list's 48 px fade, not in a room kept between Cards / Readings and the groups: an empty band two lines tall had split the
+   two controls whenever a card was pinned. It still fades in and out and shoves nothing. */
+.wg-gallery > .wg-full { position: absolute; left: 16px; right: 16px; bottom: 8px; margin: 0; pointer-events: none; }
 /* Remove and Edit fade in and out (card rec 8): faded, they take no press */
 .wg-act, .wg-edit { transition: color var(--d-flip) var(--ease-move), opacity var(--d-small) var(--ease); }
 .wg-act.hid, .wg-edit.hid { opacity: 0; pointer-events: none; }
