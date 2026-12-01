@@ -49,3 +49,5 @@ Test: `tests/dive-speeds.test.ts` flies every dive both ways on a Mac, an iPad (
 
 ## 1 Dec 2026: Lobule <-> Sinusoid 25 % longer (Mohammad: "a little fast")
 `INNER_SLOWER` 1.25 (camera/dive.ts): the one rule `diveMsOfZoom` times any dive under 7 doublings (only Lobule <-> Sinusoid) at 5.33 doublings a second instead of 6.66; every other dive unchanged. Ease kept. Mac: 0.65 s to about 0.81 s, both ways. Test: `tests/dive-speeds.test.ts`.
+
+Later 1 Dec 2026 (Mohammad: "still fast, slower a bit"): `INNER_SLOWER` 1.5625 (25 % more again): Lobule <-> Sinusoid about 1.01 s on a Mac (was 0.81 s), 5.2-doubling phone about 1.22 s; 4.3 doublings a second on average; ease and crossfade shares kept (crossfade about 0.28 s).
