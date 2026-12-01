@@ -3,8 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { REGISTRY, entryOfPane } from '../src/ui/cards/registry.ts';
-import { CARDS, CARD_IDS, SLIDE_KIND, cardsOf, GROUPS } from '../src/ui/widgets/catalogue-list.ts';
+import { REGISTRY, entryOfPane, CARDS, CARD_IDS, SLIDE_KIND, cardsOf, GROUPS } from '../src/ui/widgets/catalogue-list.ts';
 import { PANE_ORDER } from '../src/ui/tests/panes.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -38,7 +37,7 @@ test('the gallery reads the registry and is unchanged: the same 21 cards, names,
 test('the Tests card does not read the registry (it stays as it is until the owner says so)', () => {
   const dir = `${ROOT}src/ui/tests/`;
   const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}${e.name}/`) : [`${d}${e.name}`]));
-  for (const f of walk(dir)) if (/\.(ts|tsx)$/.test(f)) assert.ok(!readFileSync(f, 'utf8').includes('cards/registry'), f);
+  for (const f of walk(dir)) if (/\.(ts|tsx)$/.test(f)) assert.ok(!readFileSync(f, 'utf8').includes('widgets/catalogue-list'), f);
   // and the registry takes only the pane's type from Tests: nothing of Tests is loaded with it
-  assert.match(readFileSync(`${ROOT}src/ui/cards/registry.ts`, 'utf8'), /^import type \{ PaneId \} from '\.\.\/tests\/panes\.ts';$/m);
+  assert.match(readFileSync(`${ROOT}src/ui/widgets/catalogue-list.ts`, 'utf8'), /^import type \{ PaneId \} from '\.\.\/tests\/panes\.ts';$/m);
 });

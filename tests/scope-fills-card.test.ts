@@ -71,7 +71,7 @@ test('the scope picture is one size for a screen, known at the first render: a f
   }
   assert.equal(scopeSide(390, 844), 253);
   const body = readFileSync(new URL('../src/ui/talk/ToolCardBody.tsx', import.meta.url), 'utf8');
-  assert.match(body, /kind === 'scope' \? slidePlot\(w, vh, true\)/, 'the scope is sized from the screen (cards/picture-size.ts slidePlot, which is scopeSide)');
+  assert.match(body, /kind === 'scope' \? slidePlot\(w, vh, true\)/, 'the scope is sized from the screen (layout/card-size.ts slidePlot, which is scopeSide)');
   assert.doesNotMatch(body, /cardW/, 'no size is read off the card after it landed (it grew the card under its height lock and cut the disc off)');
   const pane = readFileSync(new URL('../src/ui/tests/endo/EndoPane.tsx', import.meta.url), 'utf8');
   const fill = pane.slice(pane.indexOf('if (fill) {'), pane.indexOf('return (\n    <div className={host.view} data-pane="endoscopy">'));

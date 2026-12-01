@@ -10,7 +10,7 @@ import { Tabs } from '../surface/Tabs.tsx';
 import { GrabBar } from '../surface/parts.tsx';
 import { useOutsidePress } from '../surface/outside.ts';
 import { slideVars } from '../layout/slide-scale.ts';
-import { pictureSize } from '../cards/picture-size.ts';
+import { pictureSize } from '../layout/card-size.ts';
 import { useBox } from '../bigtime/use-box.ts';
 import { I } from '../shell/icons.tsx';
 import { D_SURFACE, LEAVE_SLACK_MS } from '../motion.ts';

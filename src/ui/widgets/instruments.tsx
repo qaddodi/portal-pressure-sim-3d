@@ -16,7 +16,7 @@ import { CriteriaCard, type CriteriaTool } from '../charts/criteria/CriteriaCard
 import { STIFFNESS } from '../../decks/rw/copied/stiffness.ts';
 import type { Fp } from './live.ts';
 import { useWidgets } from './store.ts';
-import { widgetPlot } from '../cards/picture-size.ts';
+import { widgetPlot } from '../layout/card-size.ts';
 
 const DopplerPane = lazyRetry(() => LOADERS.doppler().then((m) => ({ default: m.DopplerPane })));
 const EndoPane = lazyRetry(() => LOADERS.endoscopy().then((m) => ({ default: m.EndoPane })));
@@ -30,7 +30,7 @@ export function InstrumentPicture({ id, square }: { id: InstrumentId; square: nu
   // (the panes read the model's record, fed for the page once anything wants it)
   useEffect(() => { startFeed(); }, []);
   const tune = useWidgets((s) => s.tune.doppler), setTune = useWidgets((s) => s.setTune);
-  const plot = widgetPlot(square), p = { narrow: true, plot, square: plot };   // (the one picture size rule, cards/picture-size.ts)
+  const plot = widgetPlot(square), p = { narrow: true, plot, square: plot };   // (the one picture size rule, layout/card-size.ts)
   let pane: ReactNode;
   switch (id) {
     case 'overtime': pane = <OverTimePane plot={plot} />; break;
