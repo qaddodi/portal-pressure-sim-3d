@@ -36,3 +36,14 @@ export function figureSwitches(): Record<FigureSwitch, boolean> {
   const b = useBlood.getState(), f = useShell.getState().figure;
   return { chevrons: b.chevrons, keyChevrons: b.keyChevrons, chips: b.chips, collaterals: b.collaterals, labels: b.labels, zones: f.zones, lymph: f.lymph, bile: f.bile, trichrome: f.trichrome };
 }
+
+// The Show menu's flow arrows (owner, 1 Dec 2026, "3a"): one three-way choice over the two stored switches.
+export type FlowArrows = 'off' | 'main' | 'all';
+/** The two stored switches read as one choice: off, the main routes only, or every vessel. */
+export const flowOf = (b: { chevrons: boolean; keyChevrons: boolean }): FlowArrows => (!b.chevrons ? 'off' : b.keyChevrons ? 'main' : 'all');
+/** The choice written back through the switches' one writer (figure-switch.ts), so a link and a talk read the same two keys as before. */
+export function setFlow(v: FlowArrows) {
+  if (v === 'off') { setFigureSwitch('chevrons', false); return; }
+  setFigureSwitch('keyChevrons', v === 'main');
+  setFigureSwitch('chevrons', true);
+}

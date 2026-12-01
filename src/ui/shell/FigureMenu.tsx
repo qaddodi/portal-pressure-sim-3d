@@ -9,15 +9,19 @@ import { refitFigure } from './view-actions.ts';
 import { runFeature } from './features.ts';
 import { figureRowsOwner } from './room.ts';
 import { useUi } from '../ui-store.ts';
-import { setFigureSwitch } from './figure-switch.ts';
-import { fadeAttrs } from '../fade.tsx';
+import { setFigureSwitch, flowOf, setFlow, type FlowArrows } from './figure-switch.ts';
 
-const ICON: Record<string, string> = { Chevrons: 'chevrons', 'Key chevrons only': 'chevrons', 'Pressure values': 'tag', 'Potential collaterals': 'route', 'Organ names': 'liver', Zones: 'zones', Lymph: 'lymph', Bile: 'bile', 'Trichrome stain': 'zones' };
-const KEY: Record<string, string> = { Chevrons: 'chevrons', 'Key chevrons only': 'keyChevrons', 'Pressure values': 'chips', 'Potential collaterals': 'collaterals', 'Organ names': 'labels', Zones: 'zones', Lymph: 'lymph', Bile: 'bile', 'Trichrome stain': 'trichrome' };
+// One Show menu in every view (owner, 1 Dec 2026, "1B 2a 3a 4a 5a"; docs/approved/show-menu.md): the flow arrows as one three-way choice, the collateral routes in Anatomy and Circuit,
+// the lobule's overlays in Lobule and Sinusoid. The labels (detail, organ names, pressures) are set once in Settings > Labels (settings/LabelsGroup.tsx). The switches keep their owners (figure-switch.ts).
+const ICON: Record<string, string> = { 'Collateral routes': 'route', 'Zones 1 to 3': 'zones', Lymph: 'lymph', Bile: 'bile', 'Collagen stain (trichrome)': 'zones' };
+const KEY: Record<string, string> = { 'Collateral routes': 'collaterals', 'Zones 1 to 3': 'zones', Lymph: 'lymph', Bile: 'bile', 'Collagen stain (trichrome)': 'trichrome' };
 
 const BLOOD_KEYS = new Set(['chevrons', 'keyChevrons', 'chips', 'collaterals', 'labels']);
-/** A Blood switch lives in the scene's own store (src/scene/blood); the lobule's layers live in the shell. */
-function Switch({ label, hint }: { label: string; hint?: string }) {
+type Row = { label: string; hint?: string };
+const hintOf = (r: object): string | undefined => ('hint' in r ? (r as { hint: string }).hint : undefined);
+
+/** A switch row; a flow or label switch lives in the scene's own store (src/scene/blood), a lobule overlay in the shell. */
+function Switch({ label, hint }: Row) {
   const k = KEY[label];
   const blood = BLOOD_KEYS.has(k);
   const on = useShell((s) => (blood ? false : (s.figure[k as 'zones'] as boolean)));
@@ -31,68 +35,75 @@ function Switch({ label, hint }: { label: string; hint?: string }) {
   );
 }
 
-/** The rows of the Blood menu (moving blood, what the figure shows, how many labels) or of the lobule's Layers: the 2D app's rows with its words. */
-export function FigureRows({ kind }: { kind: 'blood' | 'layers' }) {
-  const level = useShell((s) => s.figure.labelLevel);
-  const rows = kind === 'blood' ? UI.menus.blood : UI.menus.lobule;
-  const sections = [...new Set(rows.map((r) => ('section' in r ? r.section : '')))];
+const FLOW_ID: Record<string, FlowArrows> = { Off: 'off', 'Main routes': 'main', 'All vessels': 'all' };
+
+function FlowRow() {
+  const at = useBlood((s) => flowOf(s));
+  const rows = UI.menus.blood.filter((r) => r.section === 'Flow arrows');
+  const note = rows.map(hintOf).find(Boolean);
+  return (
+    <div>
+      <div className="sh-title">Flow arrows</div>
+      <div className="sh-seg-row" role="group" aria-label="Flow arrows">
+        {rows.map((r) => <button key={r.label} type="button" aria-pressed={at === FLOW_ID[r.label]} onClick={() => setFlow(FLOW_ID[r.label])}>{r.label}</button>)}
+      </div>
+      {note && <small className="fs-hint">{note}</small>}
+    </div>
+  );
+}
+
+/** The rows of the Show menu for a view: the flow arrows everywhere, then the collateral routes (Anatomy, Circuit) or the lobule's overlays (Lobule, Sinusoid). */
+export function FigureRows({ lobule }: { lobule: boolean }) {
+  const rows: readonly Row[] = lobule ? UI.menus.lobule : UI.menus.blood.filter((r) => r.section !== 'Flow arrows');
+  const title = lobule ? UI.menus.lobule[0].section : 'On the figure';
   return (
     <>
-      {sections.map((sec) => (
-        <div key={sec}>
-          <div className="sh-title">{sec}</div>
-          {rows.filter((r) => ('section' in r ? r.section : '') === sec && sec !== 'Labels').map((r) => <Switch key={r.label} label={r.label} hint={'hint' in r ? r.hint : undefined} />)}
-          {sec === 'Labels' && (
-            <div className="sh-seg-row" role="group" aria-label="Labels on the figure">
-              {rows.filter((r) => 'section' in r && r.section === 'Labels').map((r) => {
-                const v = r.label.toLowerCase() as 'key' | 'all' | 'none';
-                return <button key={r.label} type="button" aria-pressed={level === v} onClick={() => useShell.getState().setFigure({ labelLevel: v })}>{r.label}</button>;
-              })}
-            </div>
-          )}
-        </div>
-      ))}
+      <FlowRow />
+      <div>
+        <div className="sh-title">{title}</div>
+        {rows.map((r) => <Switch key={r.label} label={r.label} hint={hintOf(r)} />)}
+      </div>
     </>
   );
 }
 
-/** The Blood menu and, in the lobule, the Layers menu: a menu under its button on a laptop (the one menu shell). The button stays a child of its bar, where the 2D stylesheet addresses it. */
-export function FigureMenu({ kind, hidden = false }: { kind: 'blood' | 'layers'; hidden?: boolean }) {
-  const blood = kind === 'blood';
-  const id = blood ? 'btnBlood' : 'btnLobuleLayers';
-  const t = tb(id);
-  const on = useBlood((s) => (blood ? s.chevrons || s.keyChevrons : true));
-  // With the bottom bar (a phone, an upright iPad) the Layers tab opens the foot sheet (LayersSheet), which holds these same rows. This top-bar copy is hidden there (2D: `.app.thumb #btnBlood,
-  // #btnLobuleLayers { display: none }`), and must not also open its own popover on `sheet === 'layers'`: both showed at once, two panels over each other (iPhone, 19 Nov 2026).
+/** The Show menu: a menu under its button on a laptop (the one menu shell). The button stays a child of its bar, where the 2D stylesheet addresses it (#btnBlood). */
+export function FigureMenu() {
+  const t = tb('btnBlood');
+  const view = useShell((s) => s.view);
+  const lobule = view === 'lobule' || view === 'sinusoid';
+  // With the bottom bar (a phone, an upright iPad) the Figure tab opens the foot sheet (LayersSheet), which holds these same rows. This top-bar copy is hidden there (2D: `.app.thumb #btnBlood
+  // { display: none }`), and must not also open its own popover on `sheet === 'layers'`: both showed at once, two panels over each other (iPhone, 19 Nov 2026).
   const bottom = figureRowsOwner(useUi((s) => s.device)) === 'sheet';
-  const open = useShell((s) => s.sheet === kind);
-  if (bottom) return <button type="button" className={`chip-btn${on ? '' : ' off'}`} id={id} hidden data-opens={kind} aria-haspopup="menu" aria-expanded="false" tabIndex={-1} title={t.title ?? undefined}><I n={blood ? 'drop' : 'layers'} /><span>{t.label ?? t.text}</span><I n="chev-down" className="chev" /></button>;
-  const name = t.title ?? t.label ?? id;
+  const open = useShell((s) => s.sheet === 'blood');
+  const label = t.label ?? t.text ?? 'Show';
+  if (bottom) return <button type="button" className="chip-btn" id="btnBlood" hidden data-opens="blood" aria-haspopup="menu" aria-expanded="false" tabIndex={-1} title={t.title ?? undefined}><I n="layers" /><span>{label}</span><I n="chev-down" className="chev" /></button>;
   return (
     <>
-      <button type="button" className={`chip-btn${on ? '' : ' off'}`} id={id} {...fadeAttrs(!hidden)} data-opens={kind} aria-haspopup="menu" aria-expanded={open} aria-controls={menuDomId(kind)}
-        title={t.title ?? undefined} onClick={() => useShell.getState().toggle(kind)}>
-        <I n={blood ? 'drop' : 'layers'} /><span>{t.label ?? t.text}</span><I n="chev-down" className="chev" />
+      <button type="button" className="chip-btn" id="btnBlood" data-opens="blood" aria-haspopup="menu" aria-expanded={open} aria-controls={menuDomId('blood')}
+        title={t.title ?? undefined} onClick={() => useShell.getState().toggle('blood')}>
+        <I n="layers" /><span>{label}</span><I n="chev-down" className="chev" />
       </button>
-      <Menu id={kind} label={name} title={t.label ?? t.text ?? name} width="m">
-        <FigureRows kind={kind} />
+      <Menu id="blood" label={t.title ?? label} title={label} width="m">
+        <FigureRows lobule={lobule} />
       </Menu>
     </>
   );
 }
 
-/** The thumb bar's Layers: a sheet from the foot (the one menu shell, its head titled Layers) with Fit to screen, Turn upright (circuit only), then the Blood rows (or the lobule's layers).
+/** The thumb bar's Figure tab: a sheet from the foot (the one menu shell, its head titled Figure) with Fit to screen, Turn upright (circuit only), then the Show rows for the view.
  *  2D: openLayersMenu. */
 export function LayersSheet() {
   const view = useShell((s) => s.view);
   const lobule = view === 'lobule' || view === 'sinusoid';
   const [fit, turn] = UI.menus.layersPhone;
+  const title = UI.menus.thumbTabs.find((x) => x.id === 'layers')?.label ?? 'Figure';
   return (
-    <Menu id="layers" label="Layers" title="Layers" width="m">
+    <Menu id="layers" label={title} title={title} width="m">
       <button type="button" className="sh-row" onClick={() => { useShell.getState().close(); refitFigure(); }}><Icon n="fit" /><span className="sh-t">{fit.label}</span></button>
       {view === 'circuit' && <button type="button" className="sh-row" onClick={() => { useShell.getState().close(); runFeature('rotate', turn.label); }}><Icon n="rotate" /><span className="sh-t">{turn.label}</span></button>}
       <div className="sh-sep" />
-      <FigureRows kind={lobule ? 'layers' : 'blood'} />
+      <FigureRows lobule={lobule} />
     </Menu>
   );
 }

@@ -11,7 +11,7 @@ import { stageBottom, stageTop } from '../place.ts';
 import { useShell } from '../store.ts';
 import { useTalkOn } from '../../../state/deck.ts';
 import { useUi } from '../../ui-store.ts';
-import { figureRowsOwner } from '../room.ts';
+import { figureSheet } from '../room.ts';
 import { runFeature } from '../features.ts';
 import { cardFor, normalizeSel, type Verb } from '../../action/cards.ts';
 import { snapOf, sameSnap, type Snap } from '../../action/snap.ts';
@@ -130,7 +130,7 @@ export function ContextMenu() {
   function run(id: CmRowId): void {
     const t = k!.target, c = card;
     close();
-    if (id === 'layers') { const kind = figureRowsOwner(device) === 'sheet' ? 'layers' : view === 'lobule' || view === 'sinusoid' ? 'layers' : 'blood'; useShell.getState().open(kind); return; }
+    if (id === 'layers') { useShell.getState().open(figureSheet(device)); return; }
     if (id === 'reset') { refitFigure(); return; }
     if (id === 'up') { goToView(view === 'sinusoid' ? 'lobule' : 'anatomic'); return; }
     if (id === 'lobule') { runFeature('view:lobule', 'Lobule view'); return; }

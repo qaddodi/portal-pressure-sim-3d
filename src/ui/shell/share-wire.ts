@@ -14,6 +14,7 @@ import { hasShare, loadShared, readShare, shareUrl, SHARE_WORDS, type ShareDeps,
 import { SHARE_SHEETS, type Cam } from '../debug/packet/state.ts';
 import { applyExtras } from './share-apply.ts';
 import { figureSwitches } from './figure-switch.ts';
+import { figureSheet } from './room.ts';
 import { useLens } from '../../scene/lenses/store.ts';
 import { DEFAULT_LENS } from '../../scene/lenses/model.ts';
 
@@ -66,7 +67,11 @@ const deps: ShareDeps = {
   setCamera: cameraWhenLanded,
   say: (text, tone) => useShell.getState().say(text, tone),
   setFigure: (fig) => { applyExtras({ ...fig, sheet: undefined }); },
-  openSheet: (sheet) => { if (SHARE_SHEETS.includes(sheet)) useShell.getState().open(sheet as 'compare' | 'layers' | 'blood' | 'lens'); },
+  // (an old link that names Blood or Layers opens the one Show menu where this device keeps it)
+  openSheet: (sheet) => {
+    if (!SHARE_SHEETS.includes(sheet)) return;
+    useShell.getState().open(sheet === 'blood' || sheet === 'layers' ? figureSheet(useUi.getState().device) : sheet as 'compare' | 'lens');
+  },
 };
 const presetIds = () => UI.presets.map((p) => p.id);
 

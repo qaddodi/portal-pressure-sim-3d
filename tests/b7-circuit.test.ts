@@ -281,7 +281,7 @@ test('the Circuit pill, Turn upright, the Layers row, the A shortcut and the Cir
   const by = new Map(b1.map((c) => [c.id, c.wired]));
   assert.equal(by.get('view:circuit'), true);
   assert.equal(by.get('zoom:rotateCircuit'), true);
-  assert.equal(by.get('menu:Layers (phone)/Turn upright'), true);
+  assert.equal(by.get('menu:Figure (phone)/Turn upright'), true);
   assert.equal(by.get('search:View/Circuit view'), true);
   assert.equal(by.get('behaviour:view pills: Anatomy and Circuit turn the figure between the two views'), true);
   const { useShell } = await import('../src/ui/shell/store.ts');

@@ -32,15 +32,13 @@ test('every menu of the surfaces table is rendered through <Menu> (or useMenu an
   for (const p of ui) {
     const s = code(p);
     for (const m of s.matchAll(/<Menu id="([\w-]+)"/g)) where.set(m[1]!, [...(where.get(m[1]!) ?? []), p]);
-    // the top bar's Blood and Layers menus are one component for two ids (FigureMenu kind)
-    if (/<Menu id=\{kind\}/.test(s)) for (const k of ['blood', 'layers']) where.set(k, [...(where.get(k) ?? []), p]);
   }
   for (const id of MENU_IDS) {
     if (LEFT[id]) { assert.ok(!where.has(id), `${id} is listed as left but is a <Menu> now: take it off the list`); continue; }
     assert.ok(where.has(id), `${id} is not drawn by the menu shell`);
   }
-  // one owner per id, but Layers: the top bar's (wide) and the foot's (phone) never both mount (shell/room.ts figureRowsOwner, tests/layers-one-owner.test.ts)
-  for (const [id, files] of where) assert.equal(files.length, id === 'layers' ? 2 : 1, `${id}: ${files.join(', ')}`);
+  // one owner per id (one Show menu since 1 Dec 2026: the top bar's is 'blood', the foot's 'layers'; shell/room.ts figureSheet, tests/layers-one-owner.test.ts)
+  for (const [id, files] of where) assert.equal(files.length, 1, `${id}: ${files.join(', ')}`);
   // the slide list's open state is the deck's, handed to the shell
   assert.match(code('src/ui/deck/JumpList.tsx'), /const state: MenuState = \{ open, close: \(\) => useUi\.getState\(\)\.setJump\(false\) \};/);
 });

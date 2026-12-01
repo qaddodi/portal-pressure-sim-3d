@@ -24,8 +24,6 @@ const SHELL_OF: Record<SurfaceKind, (id: string) => RegExp> = {
 };
 /** The surfaces drawn with their kind's shared parts but not its whole shell, each with why, and the parts it must still use. */
 const OWN: Partial<Record<SurfaceId, { why: string; file: string; uses: RegExp[] }>> = {
-  // (one component for two menus: the top bar's Blood and Layers, `<Menu id={kind}>`)
-  blood: { why: 'FigureMenu draws Blood and Layers with one <Menu id={kind}>', file: 'src/ui/shell/FigureMenu.tsx', uses: [/<Menu id=\{kind\}/] },
   'tips-views': {
     why: 'a small inline menu inside its Tests pane: no frame, no sheet, the menus\' one outside press', file: 'src/ui/tests/ir/TipsView.tsx',
     uses: [/useOutsidePress\(open, \[menu, more\], \(\) => setOpen\(false\)\)/],

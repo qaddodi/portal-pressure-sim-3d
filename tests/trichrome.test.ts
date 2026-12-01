@@ -46,7 +46,7 @@ test('both shaders carry the lens uniforms, declared, and the plate keeps the co
 test('the switch: a Layers row, off by default, a layer a slide owns (off on a slide that does not name it)', () => {
   assert.equal(FIGURE_DEFAULTS.trichrome, false);
   assert.ok((LAYER_SWITCHES as readonly string[]).includes('trichrome') && (LAYER_KEYS as readonly string[]).includes('trichrome'));
-  assert.ok(UI.menus.lobule.some((r) => r.label === 'Trichrome stain'));
+  assert.ok(UI.menus.lobule.some((r) => r.label === 'Collagen stain (trichrome)'));
   assert.equal(layersWant({ lymph: true, zones: false, bile: true, trichrome: true }, {}).trichrome, false);
   assert.equal(layersWant({ lymph: true, zones: false, bile: true, trichrome: false }, { layers: ['trichrome'] }).trichrome, true);
   assert.equal(layersWant({ lymph: true, zones: false, bile: true, trichrome: false }, {}).trichrome, false);

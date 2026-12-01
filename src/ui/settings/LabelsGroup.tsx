@@ -1,0 +1,36 @@
+// Settings > Labels (owner, 1 Dec 2026, "2a"; docs/approved/show-menu.md): how many labels the figure carries, the organ names and the pressures beside the vessel names.
+// Set once, so they left the figure's Show menu for Settings. Same owners as before: the label level in the shell's figure, the two switches in the scene's blood store,
+// both written through figure-switch.ts, so a link, a talk and a bug packet read them exactly as before.
+import { UI } from '../strings.generated.ts';
+import { useShell } from '../shell/store.ts';
+import { useBlood } from '../../scene/blood/options.ts';
+import { setFigureSwitch } from '../shell/figure-switch.ts';
+import { MenuGroup, MenuToggle } from '../shell/Menu.tsx';
+
+export const LABELS_TITLE = 'Labels';
+const SWITCH: Record<string, { key: 'labels' | 'chips'; icon: string }> = { 'Organ names': { key: 'labels', icon: 'liver' }, Pressures: { key: 'chips', icon: 'tag' } };
+
+function LabelSwitch({ label, hint }: { label: string; hint?: string }) {
+  const { key, icon } = SWITCH[label];
+  const on = useBlood((s) => s[key]);
+  return <MenuToggle checked={on} icon={icon} label={label} sub={hint} onChange={(v) => { setFigureSwitch(key, v); }} />;
+}
+
+export function LabelsGroup() {
+  const level = useShell((s) => s.figure.labelLevel);
+  const rows = UI.menus.labels;
+  const seg = rows.filter((r) => !(r.label in SWITCH)), sw = rows.filter((r) => r.label in SWITCH);
+  const keyNote = seg.map((r) => ('hint' in r ? r.hint : undefined)).find(Boolean);
+  return (
+    <MenuGroup title={LABELS_TITLE}>
+      <div className="seg full menu-seg fig-labels" role="group" aria-label="Labels on the figure">
+        {seg.map((r) => {
+          const v = r.label.toLowerCase() as 'key' | 'all' | 'none';
+          return <button key={r.label} type="button" aria-pressed={level === v} onClick={() => useShell.getState().setFigure({ labelLevel: v })}>{r.label}</button>;
+        })}
+      </div>
+      {keyNote ? <small className="fs-hint">Key: {keyNote.charAt(0).toLowerCase()}{keyNote.slice(1)}</small> : null}
+      {sw.map((r) => <LabelSwitch key={r.label} label={r.label} hint={'hint' in r ? r.hint : undefined} />)}
+    </MenuGroup>
+  );
+}

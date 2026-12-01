@@ -10,8 +10,11 @@ import { caseLift } from '../case/room.ts';
 export const layoutClass = (thumb: boolean): DeviceClass => (thumb ? 'phone-portrait' : 'desktop');
 /** Phones and upright tablets carry the actions in a bottom bar; a laptop or an iPad held sideways keeps them at the top. */
 export const usesBottomBar = (d: DeviceClass): boolean => d === 'phone-portrait' || d === 'phone-landscape' || d === 'tablet-portrait';
-/** Who shows the Blood / Layers rows: the top bar's popover (a laptop, an iPad on its side) or the Layers sheet from the foot (the bottom bar). Never both: they answer the same `sheet === 'layers'`. */
+/** Who shows the Show rows: the top bar's Show popover (a laptop, an iPad on its side) or the Figure sheet from the foot (the bottom bar). Never both. */
 export const figureRowsOwner = (d: DeviceClass): 'topbar' | 'sheet' => (usesBottomBar(d) ? 'sheet' : 'topbar');
+/** The one sheet that holds the Show rows on this device, in every view (owner 1 Dec 2026: one Show menu): the top bar's 'blood' popover, or the foot's 'layers' sheet. A link or the
+ *  right-click menu that names either opens this one. */
+export const figureSheet = (d: DeviceClass): 'blood' | 'layers' => (usesBottomBar(d) ? 'layers' : 'blood');
 /** Whether Settings lists History and Help as rows: with the bottom bar they have no button of their own in the top bar. The bars' layout, not a surface's mode (that is surface/mode.ts). */
 export const barRowsInSettings = (d: DeviceClass): boolean => usesBottomBar(d);
 
