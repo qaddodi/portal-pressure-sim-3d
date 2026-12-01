@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { buildSw, listFiles, orderFiles, isLate, isFallback, stampBootBytes, wireBytes } from '../scripts/pwa.mjs';
-import { isUpdate, mayRegister, takesOverNow, persistOnce, PERSIST_KEY, CHECK_MS, CHECK_GAP_MS } from '../src/pwa/register.ts';
+import { isUpdate, mayRegister, persistOnce, PERSIST_KEY, CHECK_MS, CHECK_GAP_MS } from '../src/pwa/register.ts';
 import { lowData } from '../src/boot/data-saver.ts';
 import { cachePrefix } from '../src/ui/shell/build-pill.ts';
 import { hasWebGL2 } from '../src/boot/webgl.ts';
@@ -160,11 +160,7 @@ test('a page is asked past the HTTP cache, in the worker and when it is held at 
   assert.deepEqual(w.inits.at(-1), { cache: 'no-cache', credentials: 'same-origin' }, 'a navigation is revalidated, as 2D\'s worker does');
 });
 
-test('a tab that stays open asks for a newer build itself and takes it up out of sight, never mid-talk', () => {
-  assert.equal(takesOverNow({ pending: true, hidden: true, mode: 'figure' }), true);
-  assert.equal(takesOverNow({ pending: true, hidden: false, mode: 'figure' }), false, 'in front it is offered, not forced');
-  assert.equal(takesOverNow({ pending: false, hidden: true, mode: 'figure' }), false, 'nothing waits');
-  assert.equal(takesOverNow({ pending: true, hidden: true, mode: 'deck' }), false, 'not while a talk plays');
+test('a tab that stays open asks for a newer build itself and never reloads for it', () => {
   assert.ok(CHECK_MS >= 60_000 && CHECK_MS <= 10 * 60_000 && CHECK_GAP_MS < CHECK_MS);
   const reg = readFileSync(new URL('../src/pwa/register.ts', import.meta.url), 'utf8');
   assert.match(reg, /reg\.update\(\)/, 'the page asks the host for a newer worker');

@@ -19,7 +19,6 @@ export const RETRY_MS = 30000;
 /** How often a tab that stays open asks the host whether a newer build is out, and the least gap between two asks (a tab brought back to the front asks at once, not twice in a breath).
  *  A page that is never navigated gets no update check from the browser (a phone's home-screen app resumes from sleep without one), so the page asks for itself. */
 export const CHECK_MS = 5 * 60_000, CHECK_GAP_MS = 20_000;
-export { takesOverNow } from './update.ts';   // (when the tab takes the newer build by itself: src/pwa/update.ts)
 
 /** The built files this page loaded (the module scripts and style sheets under assets/): the hashed names a new worker either still holds or has dropped. */
 export function loadedAssets(doc: Document = document): string[] {
