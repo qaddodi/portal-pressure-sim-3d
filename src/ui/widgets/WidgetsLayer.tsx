@@ -5,7 +5,7 @@
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { talkOn, useTalkOn } from '../../state/deck.ts';
 import { lazyRetry } from '../../boot/lazy-retry.ts';
-import { bindGalleryRoom, bindOneSheet, gateCards, useWidgets } from './store.ts';
+import { bindGalleryRoom, bindOneSheet, gateCards, giveCardsBack, putCardsAway, useWidgets } from './store.ts';
 import { sheetMode } from '../surface/mode.ts';
 import { isPanel } from '../surface/kinds.ts';
 import { dialogOpen } from '../surface/dialog-stack.ts';
@@ -23,8 +23,9 @@ import { CardBoundary } from '../cards/CardBoundary.tsx';
 function bindNeighbours(): () => void {
   const offs = [
     useWidgets.subscribe((s, p) => { if (s.open && !p.open) { if (useTests.getState().open) useTests.getState().close(); if (useTreat.getState().open) useTreat.getState().setOpen(false); } }),
-    useTests.subscribe((s, p) => { if (s.open && !p.open) useWidgets.getState().close(); }),
-    useTreat.subscribe((s, p) => { if (s.open && !p.open) useWidgets.getState().close(); }),
+    // (on a phone Cards comes back when Treat or Tests closes, if it was theirs that put it away: store.ts putCardsAway, rec 87)
+    useTests.subscribe((s, p) => { if (s.open && !p.open) putCardsAway(sheetMode); else if (!s.open && p.open && !useTreat.getState().open) giveCardsBack(sheetMode); }),
+    useTreat.subscribe((s, p) => { if (s.open && !p.open) putCardsAway(sheetMode); else if (!s.open && p.open && !useTests.getState().open) giveCardsBack(sheetMode); }),
     bindGalleryRoom(usePanelRoom),
   ];
   return () => offs.forEach((o) => o());
