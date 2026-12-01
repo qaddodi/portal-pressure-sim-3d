@@ -146,7 +146,7 @@ test('every card\'s picture stands in a stacked data card\'s boxes with the kind
   assert.match(ui, /<div className=\{`wg-pic \$\{PIC_CLASSES\}`\}>/);
   assert.match(ui, /<div className="pz-data has-tool"><div className="pz-tool" data-kind=\{SLIDE_KIND\[id\]\}>/);
   // the card itself carries the slide cards' padding, corner and type on this screen; the card layer reads the same one place
-  assert.match(ui, /style=\{\{ \.\.\.slideVars\(w, h\), \.\.\.style \}\}/);
+  assert.match(ui, /style=\{\{ \.\.\.slideVars\(w, h\), minHeight: minH \|\| undefined, \.\.\.style \}\}/);
   assert.match(readFileSync(`${ROOT}src/ui/DeckUi.tsx`, 'utf8'), /const cls = `deck-ui \$\{slideClasses\(vp\.w, vp\.h\)\}`;/);
   assert.ok(!(CARD_IDS as readonly string[]).includes('walls'), 'The two walls is no card (owner, 1 Dec)');
   assert.ok(!(CARD_IDS as readonly string[]).includes('readouts'), 'Readouts is a Tests card, not a slide\'s instrument card (owner, 1 Dec 2:34 PM)');

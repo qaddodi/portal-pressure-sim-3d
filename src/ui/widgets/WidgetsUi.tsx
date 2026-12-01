@@ -3,7 +3,7 @@
 //   live for the patient on screen, Pin in its head); Pin, or drag a card across the figure into the left column. Two at most, stacked; while the gallery is up each says Remove.
 //   Phone and upright iPad: the Cards tab opens one card at the foot, the groups and "3 of 9" under it; swipe sideways or press the arrows to go card to card.
 // Nothing here publishes a box to the figure's room (surface/room.ts): the figure never pans or zooms for a widget card (place.ts).
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { useUi } from '../ui-store.ts';
 import { Tabs } from '../surface/Tabs.tsx';
 import { GrabBar } from '../surface/parts.tsx';
@@ -20,6 +20,9 @@ import { MAX_PINNED, placeInGroup, useWidgets } from './store.ts';
 import { PIC_CLASSES, columnRect, footPlace, galleryRect, pinsHere } from './place.ts';
 import { readBox, readMetric } from '../layout-snap.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
+import { openCharts } from '../cards/card-want.ts';
+import { clock } from '../../clock/frame.ts';
+import { LOCK_WAIT_MS, lockOf, mayShow, type Lock } from './card-lock.ts';
 import { CardBack, FlipButton, useFlip } from './Flip.tsx';
 import './widgets.css';
 
@@ -43,12 +46,42 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
   // (the slide cards' padding, corner and type on this screen, layout/slide-scale.ts: a Mac card's frame is a slide card's, widgets.css)
   const w = useUi((s) => s.vp.w), h = useUi((s) => s.vp.h);
   const fl = useFlip(id);
+  // the card's size is decided once and stands (card-lock.ts): unseen until its pictures have drawn, then never shorter for this card on this screen
+  const own = useRef<HTMLElement | null>(null), lock = useRef<Lock | null>(null);
+  // (a card being dragged is the gallery card already drawn, under the pointer at once)
+  const [shown, setShown] = useState(cls.includes('dragging')), [minH, setMinH] = useState(0);
+  const key = `${id}|${w}x${h}`;
+  useLayoutEffect(() => {
+    const el = own.current;
+    if (!el) return;
+    lock.current = null; setMinH(0);
+    let out = false, live = true;
+    const look = () => {
+      if (!live) return;
+      const ready = mayShow(openCharts(el), out);
+      if (!ready) return;
+      // (the content's own height: the lock's min-height is let go for the read, so a card that needs less is not measured at its old lock)
+      const was = el.style.minHeight; el.style.minHeight = '';
+      const next = lockOf(lock.current, key, readMetric(el, 'offsetHeight'));
+      el.style.minHeight = was;
+      lock.current = next.lock;
+      setMinH(next.lock.h); setShown(true);
+    };
+    const t = clock.afterReal(() => { out = true; look(); }, LOCK_WAIT_MS, 'widget-lock');
+    look();
+    const off = observeThenFit([el, ...el.querySelectorAll('[data-chart]')], look);
+    el.addEventListener('pz-chart-built', look);
+    return () => { live = false; clock.cancel(t); off(); el.removeEventListener('pz-chart-built', look); };
+  }, [key]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const ref = (el: HTMLElement | null) => { own.current = el; boxRef?.(el); };
   const flip = fl.can ? <FlipButton face={fl.face} onFlip={fl.flip} /> : null;
   const action = act ? (
     <button type="button" className={`wg-act${act === 'Pinned' ? ' off' : ''}`} disabled={act === 'Pinned'} onClick={onAct} onPointerDown={(e) => e.stopPropagation()}>{act}</button>
   ) : null;
   return (
-    <article ref={boxRef} className={`wg-card ${cls}`.trim()} data-card={id} style={{ ...slideVars(w, h), ...style }} onPointerDown={onPointerDown} aria-label={nameOf(id)}>
+    <article
+      ref={ref} className={`wg-card ${cls}`.trim()} data-card={id} data-wait={shown ? undefined : ''}
+      style={{ ...slideVars(w, h), minHeight: minH || undefined, ...style }} onPointerDown={onPointerDown} aria-label={nameOf(id)}>
       {count != null ? (
         // the phone's card (Q2, approved): its group and "1 of 7" over its name
         <>
