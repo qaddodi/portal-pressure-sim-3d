@@ -11,8 +11,14 @@ import { FOV } from './shots.ts';
  *  second on average (1.5 s for its 10 doublings on a Mac). Every dive's time is its zoom size over this, through `diveMsOfZoom`: Anatomy <-> Lobule, Lobule <-> Sinusoid, Anatomy <-> Sinusoid and the
  *  Circuit <-> either, both ways, on every screen. The ease and the crossfades are shares of the move, so they scale with the time. */
 export const DIVE_SPEED = 6.66;
-/** A dive's time (ms) for a zoom of `doublings` (the camera's distance halving or doubling that many times), at the one speed. Never under 300 ms. */
-export const diveMsOfZoom = (doublings: number): number => Math.max(300, Math.round((1000 * Math.abs(doublings)) / DIVE_SPEED));
+/** Lobule <-> Sinusoid runs 25 % slower than the one speed (Mohammad, 1 Dec 2026: "a little fast"). It is the only dive under INNER_ZOOM doublings (Anatomy <-> Lobule is 9 or more on every screen,
+ *  a phone's 9.0 the least; Lobule <-> Sinusoid 4.3 on a Mac, 5.2 on a phone), so the one rule below times it on every path (buttons, slides, hand glides). */
+export const INNER_SLOWER = 1.25, INNER_ZOOM = 7;
+/** A dive's time (ms) for a zoom of `doublings` (the camera's distance halving or doubling that many times), at the one speed (INNER_SLOWER longer for Lobule <-> Sinusoid). Never under 300 ms. */
+export const diveMsOfZoom = (doublings: number): number => {
+  const z = Math.abs(doublings);
+  return Math.max(300, Math.round((1000 * z * (z < INNER_ZOOM ? INNER_SLOWER : 1)) / DIVE_SPEED));
+};
 /** The zoom of each dive on a Mac in doublings (measured: tests/dive-speeds.test.ts): the time `diveMs` gives when the caller cannot measure its own room's. The rig's `diveMsTo` measures the real one
  *  (a phone's lobule is framed further out: 9.0 doublings, and its sinusoid nearer: 5.2). */
 export const DIVE_ZOOM_BODY = 10, DIVE_ZOOM_SINUSOID = 4.3, DIVE_ZOOM_THROUGH = 14.4;
