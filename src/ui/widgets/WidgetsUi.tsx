@@ -22,7 +22,7 @@ import { readBox, readMetric } from '../layout-snap.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { openCharts } from '../cards/card-want.ts';
 import { clock } from '../../clock/frame.ts';
-import { LOCK_WAIT_MS, lockOf, mayShow, type Lock } from './card-lock.ts';
+import { LOCK_WAIT_MS, SWAP_MS, lockOf, mayShow, type Lock } from './card-lock.ts';
 import { CardBack, FlipButton, useFlip } from './Flip.tsx';
 import './widgets.css';
 
@@ -46,26 +46,31 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
   // (the slide cards' padding, corner and type on this screen, layout/slide-scale.ts: a Mac card's frame is a slide card's, widgets.css)
   const w = useUi((s) => s.vp.w), h = useUi((s) => s.vp.h);
   const fl = useFlip(id);
-  // the card's size is decided once and stands (card-lock.ts): unseen until its pictures have drawn, then never shorter for this card on this screen
+  // the card's size is decided once and stands (card-lock.ts): unseen until its pictures have drawn, then that size for this card on this screen, either way
   const own = useRef<HTMLElement | null>(null), lock = useRef<Lock | null>(null);
   // (a card being dragged is the gallery card already drawn, under the pointer at once)
-  const [shown, setShown] = useState(cls.includes('dragging')), [minH, setMinH] = useState(0);
+  const [shown, setShown] = useState(cls.includes('dragging')), [lockH, setLockH] = useState(0);
   const key = `${id}|${w}x${h}`;
   useLayoutEffect(() => {
     const el = own.current;
     if (!el) return;
-    lock.current = null; setMinH(0);
+    lock.current = null; setLockH(0);
     let out = false, live = true;
+    let swapping = false;
     const look = () => {
-      if (!live) return;
+      if (!live || swapping) return;
       const ready = mayShow(openCharts(el), out);
       if (!ready) return;
-      // (the content's own height: the lock's min-height is let go for the read, so a card that needs less is not measured at its old lock)
-      const was = el.style.minHeight; el.style.minHeight = '';
+      // (the content's own height: the lock's height is let go for the read, so the card is measured as it needs, not as it stands)
+      const was = el.style.height; el.style.height = '';
       const next = lockOf(lock.current, key, readMetric(el, 'offsetHeight'));
-      el.style.minHeight = was;
+      el.style.height = was;
       lock.current = next.lock;
-      setMinH(next.lock.h); setShown(true);
+      if (!next.fresh) { setLockH(next.lock.h); setShown(true); return; }
+      // a taller need is a fresh card, never a card growing on screen: out, the new height unseen, in (card-lock.ts)
+      swapping = true;
+      const fade = (from: number, to: number) => (typeof el.animate === 'function' ? el.animate([{ opacity: from }, { opacity: to }], { duration: SWAP_MS, easing: 'ease', fill: 'forwards' }).finished.then(() => undefined) : Promise.resolve());
+      void fade(1, 0).then(() => { if (!live) return undefined; el.style.height = `${next.lock.h}px`; setLockH(next.lock.h); return fade(0, 1); }).catch(() => undefined).finally(() => { swapping = false; });
     };
     const t = clock.afterReal(() => { out = true; look(); }, LOCK_WAIT_MS, 'widget-lock');
     look();
@@ -81,7 +86,7 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
   return (
     <article
       ref={ref} className={`wg-card ${cls}`.trim()} data-card={id} data-wait={shown ? undefined : ''}
-      style={{ ...slideVars(w, h), minHeight: minH || undefined, ...style }} onPointerDown={onPointerDown} aria-label={nameOf(id)}>
+      style={{ ...slideVars(w, h), height: lockH || undefined, ...style }} onPointerDown={onPointerDown} aria-label={nameOf(id)}>
       {count != null ? (
         // the phone's card (Q2, approved): its group and "1 of 7" over its name
         <>
