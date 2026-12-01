@@ -3,6 +3,7 @@ import { Chart } from '../Chart.tsx';
 import { criteriaCaseHead, criteriaGauge, criteriaHasCase, criteriaMet, criteriaReading, criteriaRows, cutParts, keyLine, verdictParts, type Row } from './rows.ts';
 import { ZONES, zonesFrame } from './zones.ts';
 import type { Fingerprint } from '../fmt.ts';
+import { ctxLine, ctxOfFp } from '../stiff/context.ts';
 import { fadeAttrs } from '../../fade.tsx';
 import '../charts.css';
 
@@ -55,6 +56,8 @@ export function CriteriaCard({ tool, fp }: { tool: CriteriaTool; fp?: Fingerprin
   const fig = tool.zones ? ZONES[tool.zones] ?? null : null;
   const keys = (Array.isArray(tool.key) ? tool.key : []).map(keyLine).filter((x): x is NonNullable<typeof x> => !!x);
   const v = verdictParts(tool.verdict);
+  // (the zones read the case against Baveno VIII's stiffness rules: where they do not apply to it, a congested or a vascular liver, the figure says so, charts/stiff/context.ts)
+  const ctx = fig ? ctxOfFp(fp) : null;
   const lead = tool.lead?.trim(), rule = tool.rule?.trim();
   const cls = ['pz-crit', !ticks && 'no-ticks', hasCase && 'has-case', hasCut && 'has-cut', hasLit && 'has-lit', tool.ordered && 'ordered', fig && 'has-zones'].filter(Boolean).join(' ');
   return (
@@ -79,7 +82,7 @@ export function CriteriaCard({ tool, fp }: { tool: CriteriaTool; fp?: Fingerprin
           })}
         </ul>
       )}
-      {fig && <div className="pzc-zones"><Chart tag="chart:criteria" label={tool.title ?? 'Stiffness and platelets zones'} deps={[fig, tool.title, fp?.lsm, fp?.plt]} build={(c) => zonesFrame(fig, c, tool.title ?? 'Stiffness and platelets zones', { lsm: fp?.lsm, plt: fp?.plt })} /></div>}
+      {fig && <div className="pzc-zones"><Chart tag="chart:criteria" label={tool.title ?? 'Stiffness and platelets zones'} deps={[fig, tool.title, fp?.lsm, fp?.plt, ctx]} build={(c) => zonesFrame(fig, c, `${tool.title ?? 'Stiffness and platelets zones'}${ctx ? `. ${ctxLine(ctx)}` : ''}`, { lsm: fp?.lsm, plt: fp?.plt }, ctx)} /></div>}
       {keys.length > 0 && <div className="pzc-key">{keys.map((k, i) => <p key={i} className="pzc-kl">{k.swatch ? <span className="pzc-sw" aria-hidden="true" /> : null}<span>{bold(k.parts)}</span></p>)}</div>}
       {v && <p className="pzc-verdict">{v.bold ? <b>{v.bold}</b> : null}{v.bold ? ' ' : null}{v.rest}</p>}
     </div>

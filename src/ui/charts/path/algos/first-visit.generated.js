@@ -27,6 +27,10 @@ export default {
   /** The nodes lit for a first-visit patient { lsm, plt, bmi, ant, ssm }: lsm in kPa, plt in ×10⁹/L, ant: ANTICIPATE (or -NASH) ≥75%, ssm: spleen stiffness >55 kPa, bmi: BMI ≥30. */
   lit(p) {
     const L = new Set(['root']);
+    // (a congested or a vascular liver: Baveno VIII's stiffness rules are for cACLD and do not apply, so no branch is lit; p.ctx comes from the one source, charts/stiff/context.ts, rec 71)
+    // (a patient who has already decompensated is past this chart: it is for a first visit with cACLD, rec 72)
+    if (p.decomp) { L.add('dec'); return L; }
+    if (p.ctx) { L.add('ctx'); return L; }
     if (!(p.lsm >= 0)) return L;
     if (p.lsm < 10) { L.add('b1'); L.add('a1'); }
     else if (p.lsm >= 25 && !p.bmi) { L.add('b4'); L.add('a6'); }
@@ -34,10 +38,12 @@ export default {
     else { L.add('b3'); if (p.ant || p.ssm) { L.add('g1'); L.add('a3'); } else { L.add('g2'); L.add('a4'); } }
     return L;
   },
-  outcomes: ['a1', 'a2', 'a3', 'a4', 'a6'],
-  outcomeOf: (L) => ['a1', 'a2', 'a3', 'a4', 'a6'].find((k) => L.has(k)) || null,
+  outcomes: ['a1', 'a2', 'a3', 'a4', 'a6', 'ctx', 'dec'],
+  outcomeOf: (L) => ['a1', 'a2', 'a3', 'a4', 'a6', 'ctx', 'dec'].find((k) => L.has(k)) || null,
   reading(key, p) {
     switch (key) {
+      case 'dec': return { head: 'Decompensated: this path is for a first visit with cACLD', tone: 'warn', stmt: 'Fig. 1', why: 'This patient has already decompensated. Baveno VIII Fig. 1 stages compensated advanced chronic liver disease, and after a decompensating event CSPH is already present, so LSM and platelets are not used to rule it in or out.', next: 'Follow the ascites and bleeding paths, and the recompensation paths, instead.' };
+      case 'ctx': return { head: p.ctxHead || 'CSPH rules do not apply', tone: 'warn', stmt: '1.3', why: p.ctx === 'vascular' ? `LSM ${p.lsm} kPa: there is no sinusoidal fibrosis here, so a normal stiffness does not exclude portal hypertension.` : `LSM ${p.lsm} kPa reflects congestion, not fibrosis.`, next: 'This chart is for cACLD: a liver stiff from scar. Judge portal hypertension by HVPG or the cause.' };
       case 'a1': return { head: 'Rules cACLD out', tone: 'n', stmt: '1.3', why: `LSM ${p.lsm} kPa is <10.`, next: 'Repeat NITs by etiology. Consider PSVD if there are signs of portal hypertension.' };
       case 'a2': return { head: 'Rules CSPH out', tone: 'ok', stmt: '1.15', why: `LSM ${p.lsm} kPa is ≤15 and platelets are ${p.plt}, ≥150.`, next: 'Repeat LSM in 12 months.' };
       case 'a3': return { head: 'Rules CSPH in', tone: 'bad', stmt: '1.14, 1.16', why: `LSM ${p.lsm} kPa with platelets ${p.plt} is indeterminate, but ${p.ant ? (p.bmi ? 'ANTICIPATE-NASH is ≥75%' : 'ANTICIPATE is ≥75%') : 'SSM is >55 kPa'}.`, next: 'Start an NSBB, carvedilol preferred.' };
@@ -51,7 +57,7 @@ export default {
     const base = { ...(t?.patient || {}) };
     const live = (k, v) => (fp && Number.isFinite(fp[k]) ? shown(k, fp[k]) : v);
     const ssm = live('ssm', null);
-    return { lsm: live('lsm', base.lsm ?? 12), plt: live('plt', base.plt ?? 200), bmi: !!base.bmi, ant: !!base.ant, ssm: ssm != null ? ssm > 55 : !!base.ssm };
+    return { ...(base.decomp ? { decomp: true } : {}), lsm: live('lsm', base.lsm ?? 12), plt: live('plt', base.plt ?? 200), bmi: !!base.bmi, ant: !!base.ant, ssm: ssm != null ? ssm > 55 : !!base.ssm };
   },
   live: true,   // (its patient takes the live model's readings: the card keeps room for every outcome's reading)
   worst: { lsm: 100, plt: 1000, bmi: true, ant: true, ssm: true },

@@ -7,6 +7,7 @@ import { measure } from '../measure.ts';
 import { PATHS, mapWordsOf, knownOf, OUTCOMES, WORST, isLive, litOf, outcomeOf, readingFor, chipsOf, patientFor } from './path-data.generated.js';
 import { CARD_WIDE_MIN, cardCompact, isCardKind, layout as cardLayout, drawCard } from './path-cards.generated.js';
 import { shown as shownOf } from '../fmt.ts';
+import { ctxLine, ctxOfFp } from '../stiff/context.ts';
 import { bedsideMean } from '../../../engine/hales/portal/bedside-mean.js';
 
 export { PATHS, knownOf, litOf, outcomeOf, readingFor, chipsOf, patientFor, isLive, isCardKind, drawCard, WORST, OUTCOMES, CARD_WIDE_MIN };
@@ -411,8 +412,13 @@ const printedMap = (fp: Readonly<Record<string, number | null | undefined>> | nu
   return typeof s === 'number' && typeof d === 'number' && Number.isFinite(s) && Number.isFinite(d) ? Math.round(bedsideMean(Math.round(s), Math.round(d))) : v;
 };
 // (the header's MAP was the model's own mean rounded, 79 where the words and the vitals said 80: capture 3531bdfa, Kidney 7; tests/one-number.test.ts)
-export const patientOf = (of: string, patient: unknown, fp?: Readonly<Record<string, number | null | undefined>> | null) =>
-  patientFor({ of, patient }, fp ?? null, (k: string, v: number) => (k === 'map' ? printedMap(fp, v) : shownOf(k, v)));
+export const patientOf = (of: string, patient: unknown, fp?: Readonly<Record<string, number | null | undefined>> | null) => {
+  const p = patientFor({ of, patient }, fp ?? null, (k: string, v: number) => (k === 'map' ? printedMap(fp, v) : shownOf(k, v)));
+  // (the two charts that read stiffness against Baveno VIII's rules, first-visit and stopcarv, are told where the rules do not apply: the one source, charts/stiff/context.ts, rec 71)
+  const ctx = STIFF_PATHS.has(knownOf(of)) ? ctxOfFp(fp) : null;
+  return ctx ? { ...p, ctx, ctxHead: ctxLine(ctx) } : p;
+};
+const STIFF_PATHS = new Set(['first-visit', 'stopcarv']);
 
 /** What a screen reader hears of the card: the algorithm's name, the patient's numbers, the verdict and its why. */
 export function pathWords(of: string, patient: any): string {

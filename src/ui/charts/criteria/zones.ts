@@ -1,6 +1,7 @@
 // The Baveno VIII stiffness × platelet zones, drawn once for every chart that shows them (ported from the 2D app's baveno-zones.js and the zones
 // graph of tool-criteria.js). One geometry (Baveno VIII 1.15, 1.16, 1.19): CSPH is ruled out at LSM ≤15 kPa with platelets ≥150 ×10³/µL, ruled in
 // at ≥25 kPa, the rest is indeterminate; a patient who cannot take an NSBB can skip the screening EGD at LSM <20 kPa with platelets ≥150 (the hatch).
+import { ctxLine } from '../stiff/context.ts';
 import type { ChartCtx } from '../Chart.tsx';
 import { linear } from '../axes.ts';
 import { look } from '../looks.ts';
@@ -81,7 +82,7 @@ export function hatchSlivers(x: number, y: number, w: number, h: number, period 
 }
 
 /** The zones graph of a card of width ctx.w as a frame (the card never changes size with the case: the height follows the width only). */
-export function zonesFrame(fig: ZonesFig, c: ChartCtx, label: string, patient: { lsm?: number | null; plt?: number | null } | null = null): Frame {
+export function zonesFrame(fig: ZonesFig, c: ChartCtx, label: string, patient: { lsm?: number | null; plt?: number | null } | null = null, ctx: string | null = null): Frame {
   const W = c.w, ph = plotHeight(W);
   const fs = Math.max(12, Math.min(14, c.type.sm)), sm = 12;
   const X = linear(fig.x[0], fig.x[1], 0, W), Y = linear(fig.y[0], fig.y[1], ph, 0);
@@ -105,7 +106,9 @@ export function zonesFrame(fig: ZonesFig, c: ChartCtx, label: string, patient: {
   shapes.push(word(8, 8 + sm, fig.yName, true, 'start', sm));
   // the patient: a dot where his LSM and platelets stand (Stiffness 7, capture 52ef8e63: the slide classifies patients and classified none); held inside the plot by its radius
   const dot = patientDot(fig, patient, W, ph);
-  if (dot) { const l = lk('crit.word', { q: false }); shapes.push({ k: 'circle', cx: dot.x, cy: dot.y, r: 5.5, fill: l.fill, pen: { color: l.halo?.color ?? l.fill!, w: 2 } }); }
+  // (where the rules do not apply to him, a congested or a vascular liver, the dot stays where his numbers stand, dimmed, and one line over the zones says so: charts/stiff/context.ts, rec 71)
+  if (dot) { const l = lk('crit.word', { q: !!ctx }); shapes.push({ k: 'circle', cx: dot.x, cy: dot.y, r: 5.5, fill: l.fill, pen: { color: l.halo?.color ?? l.fill!, w: 2 } }); }
+  if (dot && ctxLine(ctx)) shapes.push(word(W - 8, 8 + sm, ctxLine(ctx), false, 'end', sm));
   return { w: W, h: ph, shapes, label };
 }
 
