@@ -23,12 +23,14 @@ export interface PlaneCardProps {
   room?: number;
   /** the plot's height, px; the default is the 2D one at this width */
   height?: number;
+  /** a widget card: stands at the tallest the reading can need (rec 75) */
+  reserve?: boolean;
   /** the trail's fade (a live card's last change: the Pressure card's own fade, one source, rec 83, before-fade.ts); absent: the trail stands at full */
   stopsFade?: BeforeFade | null;
 }
 
 /** Two readings on one plane with a guideline's zones. A summary draws the slide's patients as named points; the data card draws the slide's own case as a dot that moves to each new reading, the trail of the slides before it, and the case's reading under the plot. */
-export function PlaneCard({ plane, points, ring, stops, room, height, stopsFade = null }: PlaneCardProps) {
+export function PlaneCard({ plane, points, ring, stops, room, height, reserve = false, stopsFade = null }: PlaneCardProps) {
   const card = ring !== undefined;
   const pl = useMemo(() => (card ? toolPlane({ plane }) : planeOf(plane)), [card, JSON.stringify(plane ?? null)]);  // eslint-disable-line react-hooks/exhaustive-deps
   // the dot's way: kept between frames, started again when the trail or the plane changes
@@ -58,13 +60,13 @@ export function PlaneCard({ plane, points, ring, stops, room, height, stopsFade 
   const ctx = card ? planeCtx(pl, ring) : null;
   // a summary on a wide screen is 2D's plot height (the window's, not the width's); the data card and a phone keep theirs
   const own = height ?? (card ? undefined : summaryHeight(pl, layoutOf(vp.w, vp.h), pzhOf(vp)));
-  const key = JSON.stringify([plane ?? null, points ?? null, ring ?? null, stops ?? null, room ?? null, own ?? null, ctx]);
+  const key = JSON.stringify([plane ?? null, points ?? null, ring ?? null, stops ?? null, room ?? null, own ?? null, ctx, reserve]);
   return (
     <div className="pz-plane">
       <Chart tag="chart:plane" deps={[key, stopsFade]} painter={painter} label={planeWords(pl, (points ?? []).map((p) => ({ f: p.f, name: p.name })), ring, ctx)}
         build={(c: ChartCtx) => {
           const at = (now: number) => planeFrame({
-            plane: pl, points, ring, ctx, card, stops, room, height: own, ringWas: seen.current.was, walk: card ? walk.current : undefined, trailA: fadeRef.current?.a(now),
+            plane: pl, points, ring, ctx, card, stops, room, reserve, height: own, ringWas: seen.current.was, walk: card ? walk.current : undefined, trailA: fadeRef.current?.a(now),
           }, c).frame;
           last.current = stopsFade ? (now) => painter.current?.show(at(now), false) : null;
           return at(clock.now());

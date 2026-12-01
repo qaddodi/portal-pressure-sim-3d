@@ -105,7 +105,7 @@ function LivePathPicture({ fp }: { fp: Fp }) {
 /** The blood card: the view its back chose (where it goes, the default; or where it comes from). */
 function FlowsPicture({ chart, healthy }: { chart: Parameters<typeof flowsInputOf>[0]; healthy: Parameters<typeof flowsInputOf>[0] | null }): ReactNode {
   const show = useWidgets((s) => s.tune.flows?.show) ?? DEFAULT_TUNE.flows.show;
-  return <FlowsCard of={show === 'comes' ? 'inflow' : 'portal'} input={flowsInputOf(chart)} healthy={flowsInputOf(healthy)} />;
+  return <FlowsCard of={show === 'comes' ? 'inflow' : 'portal'} input={flowsInputOf(chart)} healthy={flowsInputOf(healthy)} reserve />;
 }
 
 /** The cross-section card: the vessel its back chose (docs/approved/card-edit.md), the main portal vein until then. */
@@ -175,7 +175,7 @@ export function Picture({ id, square }: { id: CardId; square: number }): ReactNo
     case 'flows': return <FlowsPicture chart={chart} healthy={healthy} />;
     case 'lobule': return <LobuleCard p={{ pv: num(f.pv), sin: num(f.sin), cv: num(f.cv) }} />;
     // (the patient as the ring on the Baveno VIII stiffness and platelets plane, as the stiffness talk's data card draws it)
-    case 'plane': return <PlaneCard plane="csph" ring={f} />;
+    case 'plane': return <PlaneCard plane="csph" ring={f} reserve />;
     case 'scores': return <ScoresPicture f={f} />;
     case 'lumen': return <LumenCardPicture />;
     case 'path': return <LivePathPicture fp={f} />;
