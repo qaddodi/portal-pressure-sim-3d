@@ -4,7 +4,7 @@
 import { createContext, type CSSProperties } from 'react';
 import { chartH } from './card-size.ts';
 import { typeFor, type Viewport } from './device.ts';
-import { layoutOf, cardPad, radius, cardWidth } from './rules2d.ts';
+import { layoutOf, cardPad, radius, cardWidth, sideOfCardW } from './rules2d.ts';
 
 /** The card layer's root classes: `pz` its card layer, `stack` a phone or an upright iPad, `tab` the iPad, `short` a wide screen under 860 px, `pz-card pz-wide` every screen with floating cards. */
 export function slideClasses(w: number, h: number): string {
@@ -34,3 +34,16 @@ export const slideCardW = (vp: Pick<Viewport, 'w' | 'h'>): number => Math.round(
 /** The width of the card a picture stands in, when it is not a slide card's (a widget card: WidgetsUi.tsx WidgetCard provides it). A picture that sizes itself by its card (the scope's disc and
  *  whether its words stand beside it: layout/card-size.ts scopeFit) reads it; null on a slide, whose card is slideCardW. */
 export const CardWidth = createContext<number | null>(null);
+
+/** The stacked role tokens (tokens.css --t-lab to --t-title: each grows with the screen's short side from 390 to 900 px) at a stacked card `cardW` wide, as px. The picture boxes inside a
+ *  widget card are a stacked data card's (`.pz.stack`, whose --s-* roles read --t-*), so the screen's short side made a Readings tile's number 44 px on every Mac and 41 px at 1280 x 800, in a
+ *  139 px tile (the approved mock, 6-readings-grid.png, drew it about 32 px in a 155 px tile). Read at the short side whose stacked card is this wide (rules2d.ts sideOfCardW: cardW + 16),
+ *  never above the screen's own: 30 px in a 440 px card on every Mac, unchanged on a phone (Fable card review 2, rec 42, the Readings tiles). */
+export function cardTokens(w: number, h: number, cardW: number): CSSProperties {
+  const m = Math.min(w, h, sideOfCardW(cardW, 'stack')), d = m - 390;
+  const t = (lo: number, base: number, k: number, hi: number) => `${Math.round(Math.min(hi, Math.max(lo, base + d * k)) * 100) / 100}px`;
+  return {
+    '--t-lab': t(12, 12, 0.00392, 14), '--t-body': t(14, 14, 0.00392, 16), '--t-val': t(16, 16, 0.01176, 22), '--t-read': t(20, 16, 0.01176, 22),
+    '--t-big': t(20, 20, 0.02353, 32), '--t-title': t(28, 28, 0.03137, 44),
+  } as CSSProperties;
+}
