@@ -11,6 +11,7 @@ import { runFeature, type FeatureId } from './features.ts';
 import { keyLabel } from './platform.ts';
 import { canPresenterView } from '../deck/presenter-link.ts';
 import { AUTHOR } from './words.ts';
+import { openTutorial } from './tutorial-link.ts';
 
 const AUTHOR_URL = 'https://qaddodi.github.io/#tools';   // 2D src/version.js
 const HELP_ICON: Record<string, string> = { Guide: 'book', 'Keyboard shortcuts': 'grid', 'About the model': 'info', References: 'case', Privacy: 'lock' };
@@ -23,12 +24,14 @@ export function HelpRows() {
   return (
     <>
       <MenuGroup title="Help">
-        {UI.helpPages.map((p) => (
+        {UI.helpPages.flatMap((p) => [
           <MenuItem key={p.label} icon={HELP_ICON[p.label] ?? 'info'} label={p.label} kb={p.kb ? keyLabel(p.kb) : null} onClick={() => {
             if (p.label === 'Guide') openGuide(); else if (p.label === 'Keyboard shortcuts') openGuide('keys');
             else { useShell.getState().close(); runFeature(HELP_FEATURE[p.label], p.label); }
-          }} />
-        ))}
+          }} />,
+          // the tutorial PDF sits right under the Guide (docs/tutorial.md; owner 1 Dec: linked beside the beta guides, which stay)
+          ...(p.label === 'Guide' ? [<MenuItem key="Tutorial" icon="book" label="Tutorial" onClick={() => { useShell.getState().close(); openTutorial(); }} />] : []),
+        ])}
       </MenuGroup>
       <MenuGroup>
         <a className="menu-credit" href={AUTHOR_URL} target="_blank" rel="noopener" onClick={() => useShell.getState().close()}>

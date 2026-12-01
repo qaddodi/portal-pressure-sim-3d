@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "node scripts/build.mjs",
+    "tutorial": "node scripts/tutorial/build.mjs",
     "preview": "vite preview --outDir dist",
     "pretest": "node scripts/ensure-baked.mjs",
     "test": "node --test --test-force-exit --test-concurrency=4 \"tests/**/*.test.ts\"",

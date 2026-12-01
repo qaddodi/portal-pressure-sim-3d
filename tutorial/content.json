@@ -1,0 +1,669 @@
+{
+  "title": "Learning the Portal Pressure Simulator",
+  "subtitle": "A first afternoon at the model, for hepatologists",
+  "lede": "The simulator is one lumped-parameter hemodynamic model of the portal circulation, from the splanchnic bed to the right atrium. Every pressure, flow, collateral and varix on screen comes out of it, and nothing is scripted: narrow a vein, place a TIPS or jump six months ahead, and every number follows. Each chapter has you do a few things at the app, tells you the numbers you should see so you know you are in the right place, and then says what the result teaches. The thresholds are Baveno VIII’s. It is a teaching model: its values are illustrative, and it is not for diagnosis or treatment decisions.",
+  "phoneLede": "Start with Part 1. It takes fifteen minutes, and after it you can find anything else in the app yourself.",
+  "scenarios": {
+    "csph-carvedilol": {
+      "preset": "csph",
+      "drugs": [
+        "carvedilol"
+      ]
+    },
+    "csph-propranolol": {
+      "preset": "csph",
+      "drugs": [
+        "propranolol"
+      ]
+    },
+    "healthy-pv-clot": {
+      "preset": "healthy",
+      "thrombus": {
+        "PV_TRUNK": 1
+      }
+    }
+  },
+  "parts": [
+    {
+      "title": "The first fifteen minutes",
+      "chapters": [
+        {
+          "id": "screen",
+          "title": "Open it and find your way round the screen",
+          "toc": "Every control, on a Mac and on iPhone",
+          "minutes": 5,
+          "lead": "Five places on the screen hold everything. Learn them once.",
+          "draw": "overview",
+          "do": [
+            "Open the link in Safari, Chrome, Edge or Firefox. Nothing installs. On iPhone or iPad, tap Share, then Add to Home Screen, and open the app from its icon for the full screen.",
+            "Top left is the patient’s name, **Healthy** at first. It opens the menu: **Present**, **Patients** and **Histories**.",
+            "Beside it, over the figure: **Blood** (the moving blood and the labels) and the lens name with its color bar, **Pressure** at first.",
+            "Top right: **Treat**, **Tests**, **Cards** and **History**, then the gear for **Settings** and **Search**.",
+            "At the foot: the play bar on the left, and the view switch: **Circuit**, **Anatomy**, **Lobule** and **Sinusoid**."
+          ],
+          "phoneNote": "On iPhone and on an upright iPad, the patient and the color key stay at the top, and the rest moves to the bar along the bottom: **Treat**, **Tests**, **Cards**, **Search**, **Layers** and **Settings**. A second tap on a tab closes it.",
+          "teach": "There is one model under every control. A number on a label, a tile, a chart and a slide is the same number, read from the same patient.",
+          "next": "Press **Search** (⌘K or Ctrl K on a Mac) and type “tips 8”. Search reaches every vessel, patient, treatment and talk by name."
+        },
+        {
+          "id": "numbers",
+          "title": "One patient, four numbers",
+          "toc": "PV {healthy.pv} and HVPG {healthy.hvpg} on a healthy patient",
+          "minutes": 5,
+          "lead": "The normal ladder from portal vein to right atrium, then the same screen at the CSPH line.",
+          "draw": "readouts",
+          "do": [
+            "With **Healthy** loaded, open **Tests**, then **Readouts**. Each reading is a tile, with its rating in words.",
+            "Read the **Portal pressure**, the **HVPG** and the **PPG**.",
+            "Open the **Blood** menu and turn on **Pressure values**. Each vessel’s name on the figure now carries its pressure; find the right atrium.",
+            "Open the menu, choose **Patients**, and under Sinusoidal choose **Clinically significant PH**. Read the same four numbers again."
+          ],
+          "see": {
+            "cols": [
+              "",
+              "Healthy",
+              "Clinically significant PH"
+            ],
+            "rows": [
+              [
+                "Portal pressure",
+                "{healthy.pv}",
+                "{csph.pv}"
+              ],
+              [
+                "HVPG",
+                "{healthy.hvpg}",
+                "!{csph.hvpg}"
+              ],
+              [
+                "PPG",
+                "{healthy.ppg}",
+                "{csph.ppg}"
+              ],
+              [
+                "Right atrium",
+                "{healthy.ra}",
+                "{csph.ra}"
+              ]
+            ],
+            "unit": "mmHg"
+          },
+          "teach": "Portal hypertension is defined by a gradient, not by the portal pressure alone. The HVPG tile reads Normal at {healthy.hvpg} and CSPH at {csph.hvpg}: past the 10 mmHg line, where Baveno VIII calls portal hypertension clinically significant.",
+          "next": "Switch the view to **Circuit** with **Pressure values** on. The ladder from portal vein to right atrium reads left to right, and the biggest step is across the liver."
+        },
+        {
+          "id": "views",
+          "title": "Four views of one circulation",
+          "toc": "Go from Anatomy to Circuit, Lobule and Sinusoid, and back",
+          "minutes": 5,
+          "lead": "The same patient drawn four ways, from the abdomen down to one sinusoid.",
+          "draw": "views",
+          "do": [
+            "Press **Anatomy**: the organs, with the portal tree and the collaterals in place.",
+            "Press **Circuit**: the same vessels as a transit map. Pressure falls from left to right; collaterals and shunts run in their own lanes as bypasses.",
+            "Press **Lobule**: the figure dives into the liver, to one lobule from portal tract to central vein. Then **Sinusoid**, into one sinusoid.",
+            "Press the view you are in a second time to fit it to the screen. On a Mac, A turns Anatomy into Circuit and back."
+          ],
+          "seeText": "Every view keeps the lens, the patient and the numbers. Only the drawing changes.",
+          "teach": "The circuit is the view to teach resistance in: every bypass is visible at once, and the drop across the liver is one segment you can point at. The lobule is where cirrhosis puts its resistance.",
+          "next": "Load **Compensated cirrhosis** and go from **Anatomy** down to **Sinusoid**, then straight back to **Circuit**. Any view goes to any other."
+        }
+      ]
+    },
+    {
+      "title": "Reading the figure",
+      "chapters": [
+        {
+          "id": "lenses",
+          "title": "Choose the lens by the question",
+          "toc": "Pressure, drop, flow, direction or origin",
+          "minutes": 15,
+          "lead": "A lens colors every vessel by one quantity. Pick it by what you want to know.",
+          "draw": "lens",
+          "do": [
+            "Press the lens name beside **Blood** on the top bar. It reads **Pressure** at first.",
+            "Choose a lens. The figure fades to it, and the key at the foot of the card beside the figure says what the colors mean.",
+            "On a Mac, press L to go through the lenses in turn, Shift L to go back."
+          ],
+          "table": "lenses",
+          "teach": "Pressure and pressure drop answer different questions. A patient with PVT and one with cirrhosis can share a portal pressure; the drop shows the first loses it before the liver and the second across the sinusoids. That is the HVPG’s blind spot, drawn.",
+          "next": "Load **Acute portal vein thrombosis**, then **Compensated cirrhosis**, on **Pressure drop**. Then load **Cirrhosis with reversed portal flow** on **Flow direction**.",
+          "extra": "The **Blood** menu holds the rest: **Chevrons** point the way blood moves, orange where it is reversed; **Potential collaterals** shows the dotted routes that open with pressure; **Labels** shows **Key**, **All** or **None**."
+        },
+        {
+          "id": "lobule",
+          "title": "Inside the lobule",
+          "toc": "Zones, lymph, bile and a trichrome stain",
+          "minutes": 10,
+          "lead": "Presinusoidal, sinusoidal and postsinusoidal resistance, at the scale where each one sits.",
+          "draw": "lobule",
+          "do": [
+            "Press **Lobule**. The **Layers** button appears beside **Blood**.",
+            "In **Layers**, turn on **Zones**: zones 1 to 3, from portal tract to central vein. Then **Lymph**, **Bile** and **Trichrome stain**.",
+            "Tap a portal triad, a sinusoid and the central vein. Each opens a card that says what it is and what the patient is doing to it."
+          ],
+          "seeText": "On **Compensated cirrhosis** with the trichrome on, collagen stains blue, young collagen pale and old deep, and the sinusoid’s card names capillarization: the fenestrae close and collagen fills the space of Disse.",
+          "teach": "Raised outflow pressure congests zone 3 first, which is why the nutmeg liver is centrilobular. Portal fibrosis narrows the venules before the sinusoids and leaves the wedged pressure near normal.",
+          "next": "Load **Sinusoidal obstruction syndrome** and tap the central vein. Then load **Schistosomiasis / NCPH** and tap the portal triad."
+        }
+      ]
+    },
+    {
+      "title": "Measuring",
+      "chapters": [
+        {
+          "id": "tests",
+          "title": "Tests: the instruments on one patient",
+          "toc": "Pressure, IR, Doppler, scope, FibroScan and more",
+          "minutes": 20,
+          "lead": "Each instrument reads one place on the same circuit, so they agree with each other.",
+          "draw": "tests",
+          "do": [
+            "Load **Clinically significant PH** and open **Tests** (I on a Mac).",
+            "Go along the tabs: **Pressure**, **IR**, **Doppler**, **Endoscopy**, **Ascites**, **FibroScan**, **Readouts** and **Trials**. On a narrow card two of them read **Scope** and **Fibro**.",
+            "Under **Pressure**, the small switch turns the profile into **Over time**: the readings across the days, with each change and event marked."
+          ],
+          "table": "tests",
+          "teach": "The HVPG, the portal Doppler, the varix and the LSM are four views of one rise in resistance. When one moves, the others follow, and when they disagree the model is showing you why.",
+          "next": "Open **Trials**. It names the landmark trials this patient would have entered and what the model says each treatment would do to them."
+        },
+        {
+          "id": "hvpg",
+          "title": "Measure an HVPG",
+          "toc": "Wedge the catheter and read WHVP − FHVP",
+          "minutes": 10,
+          "lead": "The wedged pressure minus the free pressure, on a patient at the CSPH line.",
+          "draw": "ir",
+          "do": [
+            "Open the menu, choose **Patients**, and under Sinusoidal choose **Clinically significant PH**.",
+            "Open **Tests**.",
+            "Choose **IR**: the procedure-room monitor.",
+            "Press **Measure HVPG**. The balloon catheter goes in through the right internal jugular vein to the right hepatic vein and reads the free pressure. The balloon occludes the vein and the tracing climbs to the wedged pressure."
+          ],
+          "see": {
+            "cols": [
+              "",
+              "Healthy",
+              "This patient"
+            ],
+            "rows": [
+              [
+                "FHVP",
+                "{healthy.fhvp}",
+                "{csph.fhvp}"
+              ],
+              [
+                "WHVP",
+                "{healthy.whvp}",
+                "{csph.whvp}"
+              ],
+              [
+                "HVPG",
+                "{healthy.hvpg}",
+                "!{csph.hvpg}"
+              ],
+              [
+                "Portal vein",
+                "{healthy.pv}",
+                "{csph.pv}"
+              ]
+            ],
+            "unit": "mmHg"
+          },
+          "teach": "The HVPG is the pressure drop across the sinusoids, so it reads sinusoidal resistance. Normal is 1 to 5 mmHg; ≥10 mmHg is CSPH, where Baveno VIII starts an NSBB, carvedilol first, to prevent decompensation. Here {csph.whvp} − {csph.fhvp} = {csph.hvpg}.",
+          "next": "Press **PPG by IR** on the same patient. The PPG is the portal vein pressure minus the IVC pressure: {csph.pv} − {csph.ivc} = {csph.ppg} mmHg. Then load **Schistosomiasis / NCPH** and measure again: HVPG {schisto.hvpg} with a PPG of {schisto.ppg}. The HVPG misses resistance before the sinusoids."
+        },
+        {
+          "id": "why",
+          "title": "Ask why a number is what it is",
+          "toc": "Trace a reading back to what drives it",
+          "minutes": 5,
+          "lead": "Any reading can be taken apart into the changes that made it.",
+          "draw": "why",
+          "do": [
+            "Open **Tests**, then **Readouts**, and press the **HVPG** tile.",
+            "The **Why?** sheet opens: one sentence, then a bar for each change that moved the number.",
+            "A vessel has one too: press the vessel’s name at the top of its card for its details, then **Why this value?**."
+          ],
+          "seeText": "Red bars raise the value and blue bars lower it; gray is the interaction between changes. Each bar is estimated by reverting that change on its own.",
+          "teach": "This is how a resident should reason at the bedside: a gradient is flow times resistance, and each change in the history moved one or the other.",
+          "next": "Add carvedilol from **Treat** on **Clinically significant PH**, then ask **Why?** of the HVPG again. The drug gets its own bar."
+        },
+        {
+          "id": "cards",
+          "title": "Keep two cards beside the figure",
+          "toc": "Pin two on a Mac; browse them on iPhone",
+          "minutes": 5,
+          "lead": "Watch a chart while you change something else.",
+          "draw": "cards",
+          "do": [
+            "On a Mac, press **Cards**. The gallery opens on the right, in four groups: **Pressure**, **Look inside**, **Decide** and **Course**.",
+            "Press **Pin** on a card, or drag it across the figure into the left column. Two can stay pinned. Pinning never moves the figure.",
+            "On iPhone and an upright iPad, **Cards** shows one card at the foot. Swipe sideways to go card to card; the tabs and the count stay put."
+          ],
+          "seeText": "Every card is live for the patient on screen: the HVPG and PPG ladder, the pressure along the circuit, the Doppler, the algorithm path, the bedside monitor and more.",
+          "teach": "Seeing the ladder move while you narrow a vein is the cause and the effect on one screen.",
+          "next": "Pin **HVPG and PPG ladder** and **Algorithm path**, then load four patients in turn from **Patients**."
+        }
+      ]
+    },
+    {
+      "title": "Changing the patient",
+      "chapters": [
+        {
+          "id": "patients",
+          "title": "Twenty patients, pre-hepatic to cardiac",
+          "toc": "Load by site; set the HVPG against the PPG",
+          "minutes": 15,
+          "lead": "The menu’s patients, grouped by where the resistance lies.",
+          "draw": "patients",
+          "do": [
+            "Open the menu and choose **Patients**. The list is grouped by site: Normal, Pre-hepatic, Presinusoidal, Sinusoidal, Postsinusoidal, Post-hepatic and Cardiac.",
+            "Each patient shows a small pressure profile before you load it. Press one to load it.",
+            "For each one, read the HVPG and the PPG from **Tests**, **Readouts**."
+          ],
+          "table": "patients",
+          "teach": "The HVPG against the PPG separates the sites. Before the sinusoids, the HVPG is normal and the PPG high. In right heart failure every pressure is high and both gradients are near zero. In Budd–Chiari syndrome the catheter often cannot enter the hepatic veins, so the app says the HVPG is not measurable.",
+          "next": "Load **Right heart failure + TR**: the right atrium reads {rhf.ra} mmHg and the HVPG {rhf.hvpg}. Then **IVC web**."
+        },
+        {
+          "id": "vessel",
+          "title": "Narrow, clot or shunt a vessel",
+          "toc": "Act on the anatomy; watch collaterals open",
+          "minutes": 15,
+          "lead": "Change one vessel and every pressure downstream and upstream follows.",
+          "draw": "vessel",
+          "do": [
+            "On **Healthy**, tap the portal vein (on a Mac, click it). Its card opens beside it.",
+            "Move **Thrombus** to 100%. Press Z on a Mac (or **Settle to equilibrium** in the play bar’s menu) to see where it settles.",
+            "The card also has **Stenosis**, **Doppler** and **Shunt**. Tap the liver for **Cirrhosis**, **Open the lobule view** and **FibroScan**.",
+            "On a Mac or iPad, right-click or long-press a vessel for a short menu; **Open card** is its first row. Keys 1 to 9 act on the open card."
+          ],
+          "see": {
+            "cols": [
+              "",
+              "Healthy",
+              "Portal vein thrombus 100%"
+            ],
+            "rows": [
+              [
+                "Portal vein",
+                "{healthy.pv}",
+                "{healthy-pv-clot.pv}"
+              ],
+              [
+                "HVPG",
+                "{healthy.hvpg}",
+                "{healthy-pv-clot.hvpg}"
+              ],
+              [
+                "PPG",
+                "{healthy.ppg}",
+                "!{healthy-pv-clot.ppg}"
+              ]
+            ],
+            "unit": "mmHg, settled"
+          },
+          "teach": "ΔP = Q × R, felt rather than recited. A pre-hepatic block raises the pressure behind it and leaves the HVPG normal, because the sinusoids never see it.",
+          "next": "Put the thrombus back to 0, then move the liver’s **Cirrhosis** to 60% and watch the collaterals take the flow on **Flow volume**."
+        },
+        {
+          "id": "time",
+          "title": "Time, history and compare",
+          "toc": "Jump six months, step back, freeze and compare",
+          "minutes": 15,
+          "lead": "Portal hypertension is a course, not a state.",
+          "draw": "time",
+          "do": [
+            "The play bar runs the heartbeat-scale model. Press and hold play for the speed and for time-lapse, which averages the beat away.",
+            "**+1 wk**, **+1 mo** and **+6 mo** jump the disease ahead; **Until something happens** runs until an event.",
+            "**History** lists every change and event, each with a way back to it. Ctrl Z or ⌘Z steps back one change.",
+            "**Compare from here** (P) freezes this moment and compares the live model with it."
+          ],
+          "seeText": "Press **Compare from here**, then move the portal vein’s **Thrombus** or jump **+6 mo**. The labels on the figure show ▲ or ▼ where a pressure has moved from the frozen moment.",
+          "teach": "Decompensation has precipitants, and you can watch them arrive. The history is also your undo: nothing you do to a patient is lost.",
+          "next": "Open **History** and go back to the frozen moment. Then try **Until something happens** on **Decompensated cirrhosis**."
+        }
+      ]
+    },
+    {
+      "title": "Treating",
+      "chapters": [
+        {
+          "id": "treat",
+          "title": "Treat",
+          "toc": "Carvedilol, banding and an 8 mm TIPS",
+          "minutes": 20,
+          "lead": "Drugs, fluids and procedures, and what each does to which gradient.",
+          "draw": "treat",
+          "do": [
+            "Load **Clinically significant PH** and open **Treat** (T on a Mac). Three tabs: **Drugs**, **Fluids** and **Procedures**.",
+            "Under **Drugs**, press **Carvedilol**. Each drug says how it works under its name. Read the HVPG again.",
+            "Load **Decompensated cirrhosis**, then **Decompensated cirrhosis + TIPS**, and compare the gradients.",
+            "**Procedures** holds **Band (EVL)**, **TIPS**, **DIPS**, **BRTO**, **BATO**, **Balloon tamponade**, **Paracentesis** and the surgical shunts. A placed stent opens its own card with its settings, and **IR** shows its TIPS view."
+          ],
+          "see": {
+            "cols": [
+              "",
+              "HVPG",
+              "PPG",
+              "MAP"
+            ],
+            "rows": [
+              [
+                "Clinically significant PH",
+                "{csph.hvpg}",
+                "{csph.ppg}",
+                "{csph.map}"
+              ],
+              [
+                "  with propranolol",
+                "{csph-propranolol.hvpg}",
+                "{csph-propranolol.ppg}",
+                "{csph-propranolol.map}"
+              ],
+              [
+                "  with carvedilol",
+                "!{csph-carvedilol.hvpg}",
+                "{csph-carvedilol.ppg}",
+                "{csph-carvedilol.map}"
+              ],
+              [
+                "Decompensated cirrhosis",
+                "{cirr-decomp.hvpg}",
+                "{cirr-decomp.ppg}",
+                "{cirr-decomp.map}"
+              ],
+              [
+                "  with TIPS",
+                "{cirr-decomp-tips.hvpg}",
+                "!{cirr-decomp-tips.ppg}",
+                "{cirr-decomp-tips.map}"
+              ]
+            ],
+            "unit": "mmHg"
+          },
+          "teach": "Carvedilol lowers the HVPG more than propranolol because its α1 blockade also lowers intrahepatic tone, at the cost of a lower MAP. A TIPS takes the PPG down by bypassing the liver, and the price is less first-pass extraction and more encephalopathy.",
+          "next": "On the TIPS patient, open **First pass** in the lenses, then **Tests**, **IR** and its TIPS view."
+        },
+        {
+          "id": "histories",
+          "title": "Histories",
+          "toc": "Twelve treated patients, stop by stop",
+          "minutes": 15,
+          "lead": "Whole courses, with the reasoning at each stop.",
+          "draw": "histories",
+          "do": [
+            "Open the menu and choose **Histories**. There are twelve: a first bleed, refractory ascites, acute PVT, Budd–Chiari syndrome, a TIPS that has narrowed, a bleed with a TIPS in 24 hours, hepatitis C cured with the pressure persisting, alcohol cirrhosis recompensated, PSVD, a gastric varix with BRTO, pregnancy and cardiac cirrhosis.",
+            "Open one. The case bar runs along its days: **Previous stop**, **Next stop** and **Play**; drag along it to a stop.",
+            "At a stop, **Look closer here** opens the test that stop is about. **Leave the case** returns you to free play."
+          ],
+          "seeText": "In **Cirrhosis, first bleed**, a stop on day 42 is the endoscopy: large varices with red wale signs, even on carvedilol.",
+          "teach": "A history shows the decisions in order, each with the numbers that drove it, which is how a case conference runs.",
+          "next": "Open **Hepatitis C cured, pressure persists** and follow the LSM and the HVPG after SVR."
+        }
+      ]
+    },
+    {
+      "title": "Teaching with it",
+      "chapters": [
+        {
+          "id": "present",
+          "title": "Present a talk",
+          "toc": "Any of the {decks.count} talks, with the presenter view",
+          "minutes": 15,
+          "lead": "A talk drives the live figure, so a question from the room can be answered on the model.",
+          "draw": "present",
+          "do": [
+            "Open the menu and choose **Present**. The twelve core talks sit under Foundations, Causes, Measuring, Complications and Treatment; the rest are under **More talks**.",
+            "Choose a talk and press **Present**, or **From the start** if you began it before.",
+            "On a Mac, **Presenter view** opens a second window with the line to say, your pace against the talk’s length and the next slide.",
+            "→, Space or a clicker goes on; ← goes back; G lists the slides; B blanks the screen; Esc stops presenting."
+          ],
+          "seeText": "Some slides carry buttons that switch the figure between arms of a comparison: the title stays and only the numbers and the figure change. The last slide is a short quick check.",
+          "teach": "Each slide sets a patient and a camera, then hands you the live model. Stop on any slide and change the patient to answer a question; the next slide puts it back.",
+          "next": "Present **The portal circulation** (eight minutes), then **Measuring HVPG and PPG**."
+        },
+        {
+          "id": "notes",
+          "title": "Lecture notes, links and your own talks",
+          "toc": "Print notes, share a slide, build your own talk",
+          "minutes": 10,
+          "lead": "Hand the residents the talk afterwards, or build one of your own.",
+          "draw": "notes",
+          "do": [
+            "In the menu’s **Present** list, choose a talk and press **Print notes**: the learner’s notes in two columns, every slide with its chart, its key points and questions with answers, every Baveno VIII algorithm whole.",
+            "**Copy link** gives a link that opens that talk.",
+            "Under **Your scripts**, press **New** to start a script from the live model, then **Add current state** for each step. **Share link** and **Export** send it; **Import** brings one in."
+          ],
+          "seeText": "Notes print on Letter in the US and on A4 elsewhere, with your name and the copyright on every page.",
+          "teach": "Nothing new clinically. The notes carry the sources the screen leaves out, so the slide stays clean and the reading is still there.",
+          "next": "Build a three-state script: **Healthy**, **Clinically significant PH** and the same patient on carvedilol. Present it."
+        }
+      ]
+    }
+  ],
+  "back": {
+    "settings": [
+      [
+        "Appearance",
+        "Light, Soft, Dark, Navy, Black, or System to follow the device."
+      ],
+      [
+        "Display",
+        "Figure: Cool, Balanced or Rich. More holds the figure’s finer switches."
+      ],
+      [
+        "Figure depth",
+        "Gentle tilt on iPhone and iPad: the figure leans a little as you tilt the device. Off until you turn it on."
+      ],
+      [
+        "Keyboard shortcuts",
+        "The whole table, also on ? on a Mac."
+      ],
+      [
+        "Capture screen",
+        "One picture of everything on screen, with the build and the settings behind it."
+      ],
+      [
+        "Record window",
+        "A video of this window, saved when you stop it, where the browser allows it."
+      ],
+      [
+        "Send feedback",
+        "An email to the author with the build, the device and a link to the exact view. Nothing is sent until you send it."
+      ],
+      [
+        "Advanced physiology",
+        "The model’s own parameters, for those who want to go under the hood."
+      ]
+    ],
+    "thresholds": [
+      [
+        "HVPG",
+        "1 to 5 mmHg",
+        "Normal",
+        "Baveno VIII"
+      ],
+      [
+        "HVPG",
+        ">5 mmHg",
+        "Portal hypertension (sinusoidal)",
+        "Baveno VIII"
+      ],
+      [
+        "HVPG",
+        "≥10 mmHg",
+        "CSPH",
+        "Baveno VIII"
+      ],
+      [
+        "HVPG",
+        "≥20 mmHg",
+        "Preemptive TIPS after a controlled variceal bleed, whatever the Child–Pugh class",
+        "Baveno VIII"
+      ],
+      [
+        "HVPG",
+        "12 mmHg",
+        "Where this model’s varices start to bleed: the faint “Bleed risk” line on Over time",
+        "The model"
+      ],
+      [
+        "PPG",
+        "≥6 · ≥12 mmHg",
+        "Amber, then red, on the tiles; no guideline line of its own",
+        "The model"
+      ],
+      [
+        "Portal vein",
+        ">10 · ≥15 mmHg",
+        "High, then severe; an absolute pressure, not a gradient",
+        "The model"
+      ],
+      [
+        "LSM",
+        "<10 kPa",
+        "cACLD unlikely without other signs",
+        "Baveno VIII"
+      ],
+      [
+        "LSM",
+        ">15 kPa",
+        "cACLD highly likely; 10 to 15 kPa suggests it",
+        "Baveno VIII"
+      ],
+      [
+        "LSM and platelets",
+        "≤15 kPa and ≥150,000/µL",
+        "Rules out CSPH",
+        "Baveno VIII"
+      ],
+      [
+        "LSM",
+        "≥25 kPa",
+        "Rules in CSPH (viral, alcohol-associated, non-obese MASLD)",
+        "Baveno VIII"
+      ],
+      [
+        "LSM and platelets",
+        "<20 kPa and ≥150,000/µL",
+        "Screening endoscopy can be avoided",
+        "Baveno VIII"
+      ]
+    ],
+    "thresholdsNote": "A threshold applies to a gradient (HVPG, or a direct portal–systemic gradient), never to the pressure in one vessel. Color on screen always comes with a word: “PPG 14 · high”, “≥10 · CSPH”.",
+    "leavesOut": [
+      "It is a lumped-parameter model: each vessel is one segment with a resistance and a compliance, not a three-dimensional flow field.",
+      "Its values are illustrative. They are calibrated to sit in the right ranges and move the right way, not to predict one patient.",
+      "Some calibrations are the model’s own, not a guideline’s: varices that bleed from an HVPG of 12 mmHg, and the amber and red bands of the PPG and the portal vein pressure.",
+      "It is a teaching tool. Do not use it for diagnosis or treatment decisions."
+    ]
+  },
+  "tables": {
+    "lenses": [
+      [
+        "What is the pressure in each vessel?",
+        "Pressure",
+        "Pale blue is normal; the ramp turns violet at 10 mmHg",
+        "ramp"
+      ],
+      [
+        "Which vessels are higher or lower than in health?",
+        "Change",
+        "Above or below the healthy patient, in mmHg"
+      ],
+      [
+        "Where is the venous congestion?",
+        "Congestion",
+        "Venous pressure above the reference"
+      ],
+      [
+        "Where is the resistance?",
+        "Pressure drop",
+        "Across the sinusoids in cirrhosis; before the liver in PVT"
+      ],
+      [
+        "Where does the blood go?",
+        "Flow volume",
+        "Line width follows flow; watch the collaterals take it"
+      ],
+      [
+        "Is the flow fast or slow for this vessel?",
+        "Velocity",
+        "Against each vessel’s own normal"
+      ],
+      [
+        "Is portal flow hepatopetal?",
+        "Flow direction",
+        "Toward the liver or away from it"
+      ],
+      [
+        "How well oxygenated is the blood?",
+        "Oxygen",
+        "How much oxygen each vessel’s blood carries"
+      ],
+      [
+        "Where does each vessel’s blood come from?",
+        "Blood origin",
+        "Splanchnic, arterial and systemic blood, mixed"
+      ],
+      [
+        "How much skips hepatic extraction?",
+        "First pass",
+        "The share cleared on first pass; it falls with shunting"
+      ]
+    ],
+    "tests": [
+      [
+        "Pressure",
+        "The pressure profile from the splanchnic bed to the right atrium, with the switch to Over time",
+        "Where along the route the pressure is lost"
+      ],
+      [
+        "IR",
+        "The procedure-room monitor: the HVPG, the PPG by IR, and a placed stent’s TIPS view",
+        "FHVP, WHVP, HVPG; the gradient across a stent"
+      ],
+      [
+        "Doppler",
+        "Spectral Doppler of the vessel you choose",
+        "Velocity in cm/s and direction of flow"
+      ],
+      [
+        "Endoscopy",
+        "The varix through the scope",
+        "Size, red wale signs, what insufflation does"
+      ],
+      [
+        "Ascites",
+        "The abdomen and its fluid",
+        "Volume, and what paracentesis takes off"
+      ],
+      [
+        "FibroScan",
+        "Transient elastography",
+        "LSM in kPa against the Baveno VIII cut-offs"
+      ],
+      [
+        "Readouts",
+        "Every reading as a tile, in its rating’s words",
+        "Press a tile for Why?"
+      ],
+      [
+        "Trials",
+        "The landmark trials this patient would have entered",
+        "What each treatment does to this patient in the model"
+      ]
+    ],
+    "patientGroups": [
+      "Normal",
+      "Pre-hepatic",
+      "Presinusoidal",
+      "Sinusoidal",
+      "Postsinusoidal",
+      "Post-hepatic",
+      "Cardiac"
+    ]
+  }
+}
