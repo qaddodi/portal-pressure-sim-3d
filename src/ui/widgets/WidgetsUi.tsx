@@ -35,7 +35,7 @@ import { CardBack, FlipButton, useFlip } from './Flip.tsx';
 import { PinnedReadings, ReadingsList, SectionWords } from './ReadingsUi.tsx';
 import { useReadings } from './readings-store.ts';
 import { useSheetSwipe } from '../shell/use-sheet-swipe.ts';
-import { attachCardSwipe, ownsArrows, roomMs, sidePlace, sidewaysHere, stageHeight } from './foot-swipe.ts';
+import { attachCardSwipe, ownsArrows, sidePlace, sidewaysHere, stageHeight } from './foot-swipe.ts';
 import './widgets.css';
 
 /** One card: the group over its name, an action in the head, the picture for the patient on screen. The same box in the gallery, the column and the phone's foot, so a pinned card
@@ -567,24 +567,20 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
   // The slots (owner, 1 Dec 3:59 PM: "like swiping cards, no fade"): the card on screen (`vis`) with the card before and the card after drawn beside it, out of sight past the sheet's
   // edges, so a swipe or an arrow slides the next one in beside the one going out. Each keeps its element as it moves from slot to slot (keyed by its id), so its slide is one CSS
   // transform transition (widgets.css .slot-*).
-  // The glass first (1 Dec: a card never stands over the groups' row, not for a moment): a change of card is shown only once the incoming card has drawn and the glass stands its
-  // height. Until then the store's card (`card`) waits beside the card on screen, out of sight, at the side it comes in from (a card that was not beside it takes that side's slot);
-  // the glass grows for it (stageHeight); then the slots move on and it slides in. A card going out keeps the glass at its height until its slide has ended.
-  const [vis, setVis] = useState<CardId>(card);
-  const [moving, setMoving] = useState<{ out: CardId; in: CardId } | null>(null);
-  const pending = vis !== card;
-  const side0 = card === stepCard(vis, 1) ? 'next' : card === stepCard(vis, -1) ? 'prev' : dir > 0 ? 'next' : 'prev';
-  let prev = stepCard(vis, -1), next = stepCard(vis, 1);
-  if (pending && side0 === 'next') next = card;
-  if (pending && side0 === 'prev') prev = card;
+  // A change of card shows at once (owner, 1 Dec 5:51 PM: "I feel resistance, and then the card doesn't swipe"): nothing waits for the glass or for the next card's pictures. The glass
+  // eases to the tallest card in sight while the stage clips to it (.sliding), so a taller card coming in stands under the groups' row's edge until the glass has grown, never over it.
+  const vis = card;
+  const lastCard = useRef(card), [moving, setMoving] = useState<{ out: CardId; in: CardId } | null>(null);
+  if (lastCard.current !== card) { const was = lastCard.current; lastCard.current = card; setMoving({ out: was, in: card }); }
+  const prev = stepCard(vis, -1), next = stepCard(vis, 1);
   // (opening: the sheet rises only once its card has drawn, so the card never appears after its glass; widgets.css .wg-foot.opening. A fresh opening shows the store's card at once.)
   const openedOn = useRef<CardId | null>(null);
-  if (!sheet.shown) { openedOn.current = null; if (vis !== card) setVis(card); } else if (openedOn.current === null) openedOn.current = vis;
+  if (!sheet.shown) openedOn.current = null; else if (openedOn.current === null) openedOn.current = vis;
   const opening = openedOn.current === vis && !readings;
 
   // The sideways swipe, the three cards under the finger together (foot-swipe.ts); not over the readings, which only scroll.
   const [toward, setToward] = useState<-1 | 0 | 1>(0);
-  const live = useRef<{ readings: boolean; step: (d: 1 | -1) => void; room: (d: 1 | -1) => number }>({ readings, step, room: () => 0 });
+  const live = useRef({ readings, step });
   live.current.readings = readings; live.current.step = step;
   useEffect(() => {
     const el = box.current;
@@ -594,7 +590,6 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
       cards: () => [...el.querySelectorAll<HTMLElement>('.wg-stage > .wg-card.slot')],
       card: () => el.querySelector<HTMLElement>('.wg-stage > .wg-card.cur'),
       toward: (d) => setToward(d),
-      room: (d) => live.current.room(d),
       step: (d) => { flushSync(() => live.current.step(d)); },
     });
   }, [sheet.shown, side]);
@@ -617,37 +612,23 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
     const mo = typeof MutationObserver === 'undefined' ? null : new MutationObserver(look);
     mo?.observe(el, { subtree: true, attributes: true, attributeFilter: ['data-wait'] });
     return () => { off(); mo?.disconnect(); };
-  }, [vis, card, readings, sheet.shown, moving]);
+  }, [card, readings, sheet.shown, moving]);
   const hOf = (id: CardId | null) => (id ? heights.get(id) ?? 0 : 0);
-  // The glass's height: the tallest card the eye may see, the card on screen, the one coming in (before it is shown), the one going out (until its slide has ended), the one a finger brings in.
+  // The glass's height: the tallest card the eye may see, the card on screen, the one going out (until its slide has ended), the one a finger brings in.
   const dragIn = toward === 1 ? next : toward === -1 ? prev : null;
-  const want = [hOf(vis), pending ? hOf(card) : 0, moving ? hOf(moving.out) : 0, hOf(dragIn)];
+  const want = [hOf(vis), moving ? hOf(moving.out) : 0, hOf(dragIn)];
   // Nothing is clipped (owner's standing rule): a card as tall as what it holds stands whole in the room over the dock; one taller than that room (a short phone, a tall card) keeps its size
   // and scrolls in the sheet, as a Tests pane that cannot fit does (AGENTS.md, 26 Nov). On its side the whole sheet scrolls in the column instead (its head and groups with it).
   // (the readings always scroll in the sheet: eighteen tiles are taller than the room)
   const scrolls = !side && (Math.max(...want) > p.maxH || readings);
   const stageH = readings ? (side ? 0 : p.maxH) : stageHeight(want, side ? Infinity : p.maxH);
-  // (the height the glass has been given and since when: it stands there D_SMALL later, widgets.css .wg-stage transition)
-  const given = useRef({ h: 0, at: 0 });
-  useLayoutEffect(() => { if (stageH !== given.current.h) given.current = { h: stageH, at: clock.now() }; }, [stageH]);
-  /** ms until the glass stands `h` px tall (0: it does): foot-swipe.ts roomMs, the one rule */
-  const roomFor = (h: number): number => roomMs(given.current, h, side ? Infinity : p.maxH, clock.now());
-  live.current.room = (d) => roomFor(hOf(d > 0 ? next : prev));
-  // the change is shown once the incoming card has drawn and the glass stands its height (before paint: a let-go's slide starts in the frame the finger's offset starts easing)
-  const hIn = pending ? hOf(card) : 0;
-  useLayoutEffect(() => {
-    if (!pending || hIn <= 0) return;
-    const go = () => { setMoving({ out: vis, in: card }); setVis(card); };
-    const ms = roomFor(hIn);
-    if (ms <= 0) { go(); return; }
-    const t = clock.after(go, ms, 'wg-room');
-    return () => clock.cancel(t);
-  }, [pending, hIn, card, vis, stageH]);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!moving) return;
     const t = clock.after(() => setMoving(null), D_SMALL + LEAVE_SLACK_MS, 'wg-slide');
     return () => clock.cancel(t);
   }, [moving]);
+  // (while cards slide or a finger holds them, the stage clips to the glass: a taller card coming in stands under the groups' row's edge until the glass has grown to it)
+  const sliding = !!moving || toward !== 0;
   const stageStyle: CSSProperties = { ...(side ? {} : { maxHeight: p.maxH }), ...(stageH > 0 ? { height: stageH } : {}) };
   const slot = (id: CardId, at: 'prev' | 'cur' | 'next') => {
     const place = placeInGroup(id);
@@ -666,7 +647,7 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
       {side ? null : <GrabBar />}
       {/* Cards or Readings, the two words over the sheet (ReadingsUi.tsx); the Readings section is browse only here, two tiles to the card's width */}
       <div className="wg-gh wg-fh"><SectionWords value={readings ? 'readings' : 'cards'} onPick={setSection} /></div>
-      <div ref={stage} className={`wg-stage${scrolls ? ' scrolls' : ''}`} style={stageStyle}>
+      <div ref={stage} className={`wg-stage${scrolls ? ' scrolls' : ''}${sliding ? ' sliding' : ''}`} style={stageStyle}>
         {readings ? <ReadingsList phone /> : (
           <>
             {slot(prev, 'prev')}{slot(vis, 'cur')}{slot(next, 'next')}

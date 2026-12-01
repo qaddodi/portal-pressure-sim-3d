@@ -3,14 +3,17 @@
 // and out of sight past the sheet's edges (WidgetsUi.tsx FootWidgets, slots prev and next). A sideways drag moves all three together with the finger, side by side, with nothing faded; on
 // the let-go past a quarter of the card (or a flick) the slots move on by one, each card gliding from where the finger left it to its new place (`translate` from the finger eases to 0 while
 // the slot's `transform` eases to its new place, on the same curve and time, so the sum runs straight); a shorter drag eases home. The arrow keys and a group that lands on a neighbour take
-// the same slide; a jump to a card further away slides the old one out and the new one in, side by side (widgets.css wg-jump-*). Nothing on the phone's card fades in or out when it changes.
+// the same slide; a jump to a card further away slides the old one out and the new one in, side by side. Nothing on the phone's card fades in or out when it changes.
+// The finger is followed 1:1 and nothing waits (owner, 1 Dec 5:51 PM: "I feel resistance, and then the card doesn't swipe"; 7cfc946b held the cards in a 12 px gap while the glass grew
+// and judged the let-go on that held offset, so a quick flick never stepped, and it showed a change only once the next card had drawn).
 // What is written while the finger moves is the cards' `translate`, by the clock (menu/motion.ts follow and glide), never through React state.
-// The glass's height (stageHeight): the tallest card on screen, so a taller card on its way out or coming in stays inside the glass; it eases (widgets.css `.wg-stage` transition).
+// The glass's height (stageHeight): the tallest card in sight, eased (widgets.css `.wg-stage` transition); while cards move the stage clips to it (.sliding), so a taller card coming in
+// stands under the groups' row's edge until the glass has grown, never over it.
 // Rec 5: a phone on its side keeps the laptop's bars and side cards (surface/mode.ts), so the card is the left column's one card (docs/approved/landscape-phone.md: one column at the
 // left, a slide card's width), from under the top bar to over the foot, centred top to bottom; it scrolls up and down under the finger when it is taller than that room.
 // @ts-ignore plain JS copied from the 2D app
 import { releaseSpeed, carryCurve, cssCurve, D_SMALL } from '../tests/copied/ease.copied.js';
-import { EASE_ARRIVE, EASE_MOVE } from '../motion.ts';
+import { EASE_MOVE } from '../motion.ts';
 import { follow, glide, type Glide } from '../menu/motion.ts';
 import { clock } from '../../clock/frame.ts';
 import { readMetric } from '../layout-snap.ts';
@@ -29,7 +32,7 @@ export function sidePlace(vp: Viewport): Rect {
 }
 
 /** How far the finger must take the card for the let-go to step (px, or that share of the card's width if less), and how fast a shorter flick must be going (px per ms) and how far. */
-export const STEP_PX = 80, STEP_SHARE = 0.25, FLICK_SPEED = 0.35, FLICK_PX = 20, MOVE = 8;
+export const STEP_PX = 80, STEP_SHARE = 0.25, FLICK_SPEED = 0.35, FLICK_PX = 20, MOVE = 6;
 /** The gap between a card and the card beside it while they slide, px (widgets.css `.wg-stage .wg-card.slot-prev/next`). */
 export const SLIDE_GAP = 12;
 
@@ -58,9 +61,6 @@ export interface CardSwipe {
   card(): HTMLElement | null;
   /** the finger is taking the cards toward the card after (1) or before (-1), or let go (0): the glass makes room for the taller of the two */
   toward?(dir: -1 | 0 | 1): void;
-  /** ms until the glass stands tall enough for the card a finger is bringing in from `dir` (0: it already does). Until then the cards hold within the gap, so the incoming card is never
-   *  seen taller than the glass over the groups' row; then they catch the finger up (owner's rule: a card never stands over the groups, 1 Dec) */
-  room?(dir: 1 | -1): number;
   /** step to the card after (1) or before (-1), the slots moved in this same task (flushSync), so each card's slide starts from where the finger left it */
   step(dir: 1 | -1): void;
   tag?: string;
@@ -81,7 +81,7 @@ const move = (STEP_CURVE_CSS: string) => cssCurve(STEP_CURVE_CSS) as (u: number)
 export function attachCardSwipe(el: HTMLElement, api: CardSwipe): () => void {
   const tag = api.tag ?? 'wg-swipe';
   type St = { id: number; x: number; y: number; on: boolean; dx: number; w: number; els: HTMLElement[]; way: -1 | 0 | 1; trail: [number, number][];
-    m: ReturnType<typeof follow> | null; wait: number; eff: number };
+    m: ReturnType<typeof follow> | null };
   let st: St | null = null, swallow = 0;
   const runs = new Set<Glide>();
   const run = (o: Parameters<typeof glide>[0]) => { const g = glide({ ...o, done: () => { runs.delete(g); o.done?.(); } }); runs.add(g); return g; };
@@ -92,7 +92,7 @@ export function attachCardSwipe(el: HTMLElement, api: CardSwipe): () => void {
     if ((e.pointerType === 'mouse' && e.button !== 0) || !e.isPrimary || !api.enabled()) return;
     const t = e.target instanceof Element ? e.target : null;
     if (!t || t.closest(OWN)) return;
-    st = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, dx: 0, w: 1, els: [], way: 0, trail: [], m: null, wait: 0, eff: 0 };
+    st = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, dx: 0, w: 1, els: [], way: 0, trail: [], m: null };
   };
   const onMove = (e: PointerEvent) => {
     const s = st;
@@ -113,31 +113,12 @@ export function attachCardSwipe(el: HTMLElement, api: CardSwipe): () => void {
       s.m = follow((v) => { for (const c of els) put(c, v); }, tag);
       try { el.setPointerCapture(e.pointerId); } catch { /* (the pointer is gone) */ }
     }
-    // (the cards follow from where the claim began, so they never jump by the 8 px the claim took)
-    s.dx = dx - Math.sign(dx) * MOVE;
+    // (1:1 with the finger from where it went down, nothing held back or eased: owner, 1 Dec 5:51 PM, "I feel resistance, and then the card doesn't swipe")
+    s.dx = dx;
     const way = s.dx < 0 ? 1 : s.dx > 0 ? -1 : 0;
-    if (way && way !== s.way) {
-      s.way = way; api.toward?.(way);
-      const ms = api.room?.(way) ?? 0;
-      s.wait = ms > 0 ? clock.now() + ms : 0;
-      if (s.wait) tick();
-    }
+    if (way && way !== s.way) { s.way = way; api.toward?.(way); }
     s.trail.push([clock.now(), e.clientX]); if (s.trail.length > 8) s.trail.shift();
-    apply(s);
-  };
-  // (the offset the cards stand at: the finger's, held within the gap while the glass grows for a taller card, then catching the finger up over D_SMALL)
-  const apply = (s: St) => { s.eff = heldOffset(s.dx, s.wait, clock.now()); s.m!.set(s.eff); };
-  let ticking: (() => void) | null = null, hold: { release(): void } | null = null;
-  const untick = () => { ticking?.(); ticking = null; hold?.release(); hold = null; };
-  const tick = () => {
-    if (ticking) return;
-    hold = clock.hold(`${tag}-room`);
-    ticking = clock.on('tween', () => {
-      const s = st;
-      if (!s?.on) { untick(); return; }
-      apply(s);
-      if (!s.wait || clock.now() >= s.wait + D_SMALL) { s.wait = 0; untick(); }
-    }, -6);
+    s.m!.set(s.dx);
   };
   const end = (e?: PointerEvent) => {
     const s = st;
@@ -145,9 +126,8 @@ export function attachCardSwipe(el: HTMLElement, api: CardSwipe): () => void {
     st = null;
     if (!s.on) return;
     swallow = clock.now() + 350;
-    untick();
     s.m?.flush(); s.m?.stop();
-    const els = s.els, from = s.eff;
+    const els = s.els, from = s.dx;
     // (px per ms along +x as the finger lifted)
     const speed: number = e && e.type === 'pointerup' ? releaseSpeed(s.trail, clock.now()) : 0;
     const dir = e && e.type === 'pointerup' ? stepOf(from, speed, s.w) : 0;
@@ -178,28 +158,6 @@ export function attachCardSwipe(el: HTMLElement, api: CardSwipe): () => void {
   return () => {
     el.removeEventListener('pointerdown', onDown); el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerup', end);
     el.removeEventListener('pointercancel', onCancel); el.removeEventListener('lostpointercapture', onLost); el.removeEventListener('click', onClick, true);
-    stopRuns(); untick(); st?.m?.stop();
+    stopRuns(); st?.m?.stop();
   };
-}
-
-const arrive = cssCurve(EASE_ARRIVE) as (u: number) => number;
-/** Where the cards stand for a finger `dx` px out, while the glass grows until `wait` (clock ms; 0: it stands tall enough): within the gap until then, so the incoming card stays out of
- *  sight, then catching the finger up over D_SMALL on the arrive curve. */
-export function heldOffset(dx: number, wait: number, now: number): number {
-  if (!wait) return dx;
-  const c = Math.max(-SLIDE_GAP, Math.min(SLIDE_GAP, dx));
-  if (now < wait) return c;
-  const k = Math.min(1, (now - wait) / D_SMALL);
-  return c + (dx - c) * arrive(k);
-}
-
-/** The glass's own settle after it is given a new height (widgets.css `.wg-stage` transition: D_SMALL on --ease-move) and a frame's slack. */
-export const GLASS_MS = D_SMALL + 30;
-/** ms until a glass given `given.h` px at `given.at` (clock ms) stands `need` px tall (bounded by `cap`, the room: a stage that scrolls holds any card), 0 when it does. The one rule
- *  every change of card waits on (FootWidgets: a step, an arrow, a group, a jump; the finger's drag through `room`). */
-export function roomMs(given: { h: number; at: number }, need: number, cap: number, now: number): number {
-  const n = Math.min(need, cap);
-  if (n <= 0) return 0;
-  if (given.h + 0.5 < n) return GLASS_MS;
-  return Math.max(0, given.at + GLASS_MS - now);
 }
