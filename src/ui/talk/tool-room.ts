@@ -5,6 +5,8 @@
 import { createContext, useContext, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { toolRoomOf } from '../tests/slide/copied/tool-room.copied.js';
 import { observeThenFit } from '../layout/fit-later.ts';
+import { useUi } from '../ui-store.ts';
+import { latchRoom } from './room-latch.ts';
 
 /** The height cap of the data card the instrument is in, px (the plan's `maxH.data`); 0 where the card has none (a phone's stacked card, a card standing alone). */
 export const DataCap = createContext(0);
@@ -35,12 +37,14 @@ export function useToolRoom(): [RefObject<HTMLDivElement | null>, number] {
   const ref = useRef<HTMLDivElement>(null);
   const cap = useContext(DataCap);
   const [room, setRoom] = useState(0);
+  const vp = useUi((st) => st.vp), latch = useRef<{ k: string; room: number } | null>(null), vk = `${vp.w}x${vp.h}`;
   useLayoutEffect(() => {
     const box = ref.current;
     if (!box) return;
     const card = box.closest<HTMLElement>('.pz-data, .pz-panel');
     const apply = () => {
-      const r = roomOfBox(box, cap);
+      latch.current = latchRoom(latch.current, vk, roomOfBox(box, cap));
+      const r = latch.current?.room ?? 0;
       setRoom((was) => (was === r ? was : r));
       if (card) { if (r > 0) card.style.setProperty('--pz-room', `${r}px`); else card.style.removeProperty('--pz-room'); }
     };
@@ -48,6 +52,6 @@ export function useToolRoom(): [RefObject<HTMLDivElement | null>, number] {
     // the parts round the instrument (its header's tiles wrap, a font arrives) change the room; the instrument itself does not (--pz-room is written on the card they stand in: after the delivery, never inside it)
     const off = observeThenFit(Array.from(box.parentElement?.children ?? []).filter((c) => c !== box), apply);
     return () => { off(); card?.style.removeProperty('--pz-room'); };
-  }, [cap]);
+  }, [cap, vk]);
   return [ref, room];
 }
