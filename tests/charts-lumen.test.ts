@@ -5,6 +5,7 @@ import { profileAt, geomOf, kindOf, endSiteOf } from '../src/engine/hales/portal
 import { STENT_SITES as SITE_U, edgeById } from '../src/engine/hales/portal/topology.js';
 import { lumenOf, lumenWords, lumenShape, clotPoints, CLOT_POINTS, createFollow, FOLLOW_GLIDE_MS, lumenNameY, lumenNumOpacity, stentCut, lumenSite, lumenLabel, lumenFacts, pictureSize, wordSize, hasStent, kindOfVessel, pctI } from '../src/ui/charts/lumen/model.ts';
 import { lumenFrame, lumenViewOf } from '../src/ui/charts/lumen/frame.ts';
+import { fillPolygon } from '../src/ui/charts/geometry.ts';
 import { compatible } from '../src/ui/charts/morph.ts';
 import { ctxOf, eachLook, judge } from './charts-helpers.ts';
 
@@ -129,4 +130,18 @@ test('a lumen whose clot has gone shows the clot it had as a dashed outline and 
   assert.match(gone.label, /thrombus has gone from 60%/);
   assert.equal(gone.h, none.h, 'the card is the same size with or without the ghost');
   judge(gone, 'dark', { onCard: false });
+});
+
+// the 39% clot glitch (1 Dec): the ear-clipping fill gave up on the clot's outline for clots of 33 to 46% (its top edge rides the wall and the polygon touches itself),
+// so a wedge of the fill was missing or slanted. Every occlusion from 0 to 100%, with and without a narrowing, must fill exactly the outline's area.
+test('the clot fill covers its whole outline at every occlusion from 0 to 100%', () => {
+  const shoelace = (p: number[]) => { let a = 0; const n = p.length / 2; for (let i = 0; i < n; i++) { const j = (i + 1) % n; a += p[2 * i]! * p[2 * j + 1]! - p[2 * j]! * p[2 * i + 1]!; } return Math.abs(a) / 2; };
+  for (const st of [0, 0.1, 0.2, 0.4, 0.6]) for (let k = 0; k <= 100; k++) {
+    const pts = clotPoints(lumenShape({ stenosis: st, thrombus: k / 100 }));
+    let tris = 0;
+    const out = { tri: (ax: number, ay: number, bx: number, by: number, cx: number, cy: number) => { tris += Math.abs((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) / 2; } };
+    fillPolygon(out as never, pts, [1, 1, 1, 1]);
+    const want = shoelace(pts);
+    assert.ok(Math.abs(want - tris) <= 0.005 * Math.max(want, 1) + 0.01, `stenosis ${st}, clot ${k}%: outline ${want.toFixed(2)}, filled ${tris.toFixed(2)}`);
+  }
 });
