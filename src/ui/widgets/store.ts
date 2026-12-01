@@ -3,6 +3,7 @@
 import { create } from 'zustand';
 import { STORAGE_PREFIX } from '../../state/settings.ts';
 import type { DopTune } from '../tests/doppler/DopplerPane.tsx';
+import type { ScoreLabs } from './scores-live.ts';
 import { CARD_IDS, GROUPS, cardsOf, groupOf, type CardId, type Group } from './catalogue-list.ts';
 
 /** The most cards the store keeps pinned: every card. How many stand in the column is the column's height (owner, 1 Dec 3:19 PM: "allow me to pin more as long as there is space on the
@@ -14,10 +15,11 @@ const KEY = `${STORAGE_PREFIX}widgets.v1`;
 export interface Tunes {
   doppler?: DopTune; fibroscan?: { organ: 'liver' | 'spleen' }; endoscopy?: { view: 'scope' | 'wall' }; lumen?: { vessel: string };
   stent?: { stent: 'TIPS' | 'DIPS'; view: 'inside' | 'curves' | 'compare' };
+  scores?: ScoreLabs;
 }
 export const DEFAULT_TUNE: Required<Tunes> = {
   doppler: { mode: 'spectrum', invert: false, sweep: 3 }, fibroscan: { organ: 'liver' }, endoscopy: { view: 'scope' }, lumen: { vessel: 'PV_TRUNK' },
-  stent: { stent: 'TIPS', view: 'inside' },
+  stent: { stent: 'TIPS', view: 'inside' }, scores: {},
 };
 interface Saved { pinned?: string[]; tune?: Tunes }
 function load(): Saved { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}') as Saved; return o && typeof o === 'object' ? o : {}; } catch { return {}; } }

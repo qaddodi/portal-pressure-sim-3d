@@ -13,6 +13,9 @@ import { LumenCard } from '../charts/lumen/LumenCard.tsx';
 import { PathCard } from '../charts/path/PathCard.tsx';
 import { VitalsCard } from '../charts/vitals/VitalsCard.tsx';
 import { FluidCard } from '../charts/fluid/FluidCard.tsx';
+import { PlaneCard } from '../charts/plane/PlaneCard.tsx';
+import { ScoresCard } from '../charts/scores/ScoresCard.tsx';
+import { liveScoreFacts } from './scores-live.ts';
 import { isChartFp, isParams, useHealthyFp, useLiveFp, usePinnedFp, usePinnedName } from './live.ts';
 import type { CardId } from './catalogue-list.ts';
 import { DEFAULT_TUNE, useWidgets } from './store.ts';
@@ -46,6 +49,12 @@ function still(id: Still, square: number): ReactNode {
   }
 }
 
+/** Child–Pugh and MELD: the model's albumin and ascites, the labs its back sets (scores-live.ts). */
+function ScoresPicture({ f }: { f: Record<string, number | null | undefined> }): ReactNode {
+  const labs = useWidgets((s) => s.tune.scores);
+  return <ScoresCard facts={liveScoreFacts(labs, num(f.asc))} albumin={num(f.salb)} />;
+}
+
 /** The cross-section card: the vessel its back chose (docs/approved/card-edit.md), the main portal vein until then. */
 function LumenCardPicture(): ReactNode {
   const vessel = useWidgets((s) => s.tune.lumen?.vessel) ?? DEFAULT_TUNE.lumen.vessel;
@@ -66,6 +75,9 @@ export function CardPicture({ id, square }: { id: CardId; square: number }): Rea
     case 'flows': return <FlowsCard of="portal" input={flowsInputOf(chart)} healthy={flowsInputOf(healthy)} />;
     case 'inflow': return <FlowsCard of="inflow" input={flowsInputOf(chart)} healthy={flowsInputOf(healthy)} />;
     case 'lobule': return <LobuleCard p={{ pv: num(f.pv), sin: num(f.sin), cv: num(f.cv) }} />;
+    // (the patient as the ring on the Baveno VIII stiffness and platelets plane, as the stiffness talk's data card draws it)
+    case 'plane': return <PlaneCard plane="csph" ring={f} />;
+    case 'scores': return <ScoresPicture f={f} />;
     case 'stiffness': return <StiffCard lsm={num(f.lsm)} plt={num(f.plt)} note />;
     case 'spleen': return <StiffCard lsm={num(f.ssm)} organ="spleen" note />;
     case 'lumen': return <LumenCardPicture />;
