@@ -3,7 +3,8 @@ import type { ChartCtx } from '../Chart.tsx';
 import { measure } from '../measure.ts';
 import { look } from '../looks.ts';
 import type { Frame, Shape } from '../scene.ts';
-import { trialLayout, pressureLayout, trialWords, tallestTrialH, noTrialLayout, NO_TRIAL, TONE, type TrialLayout, type Fit, type Trial, type TrialOpts, type TrialPressure } from './model.ts';
+import { trialLayout, pressureLayout, trialWords, tallestTrialH, noTrialLayout, NO_TRIAL, TONE } from './model.ts';
+import { type RestList, type TrialLayout, type Fit, type Trial, type TrialOpts, type TrialPressure } from './model.ts';
 
 /** The HVPG scale with no trial under it (the Treatment slides' beta-blocker cards). */
 export function pressureFrame(p: TrialPressure, c: ChartCtx): Frame {
@@ -17,13 +18,13 @@ export function trialFrame(t: Trial, fit: Fit | null, c: ChartCtx, opts: TrialOp
 /** The trial card at the tallest any of `ids` can need at this width (the widget's Closest trial: it lands once at that height and never grows when another trial is closest). */
 export function trialFrameAtTallest(t: Trial, fit: Fit | null, c: ChartCtx, ids: readonly string[], opts: TrialOpts = {}): Frame {
   const W = Math.max(160, c.w);
-  return trialFrame(t, fit, c, { ...opts, minH: tallestTrialH(ids, W, c.type.sm, measure, opts) });
+  return trialFrame(t, fit, c, { ...opts, minH: tallestTrialH(ids, W, c.type.sm, measure, { ...opts, rest: null }) });
 }
 
 /** The Closest trial card with no trial near: its words, at the height a trial's card takes there (the card never changes size). */
-export function noTrialFrame(c: ChartCtx, ids: readonly string[], opts: TrialOpts = {}): Frame {
+export function noTrialFrame(c: ChartCtx, ids: readonly string[], opts: TrialOpts = {}, rest: RestList | null = null): Frame {
   const W = Math.max(160, c.w);
-  return frameOf(noTrialLayout(W, c.type.sm, measure, tallestTrialH(ids, W, c.type.sm, measure, opts)), c, `${NO_TRIAL.head}. ${NO_TRIAL.body}`);
+  return frameOf(noTrialLayout(W, c.type.sm, measure, tallestTrialH(ids, W, c.type.sm, measure, { ...opts, rest: null }), rest), c, `${NO_TRIAL.head}. ${NO_TRIAL.body}`);
 }
 
 function frameOf(L: TrialLayout, c: ChartCtx, label: string): Frame {

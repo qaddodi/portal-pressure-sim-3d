@@ -59,7 +59,7 @@ test('no card is shorter than a reading tile, on every host; Closest trial is ne
   assert.match(ui, /minHeight: CARD_MIN_H, height: lockH/, 'the one widget card frame (pinned, gallery and phone sheet) stands at least a tile tall');
   const trial = readFileSync(new URL('../src/ui/widgets/ClosestTrial.tsx', import.meta.url), 'utf8');
   // (no trial near: the card says so at the height a trial's card takes, widget-swaps.test.ts)
-  assert.match(trial, /: <NoTrialCard ids=\{TRIAL_IDS\} \/>;/);
+  assert.match(trial, /: <NoTrialCard ids=\{TRIAL_IDS\} rest=\{rest\} \/>;/);
   assert.doesNotMatch(trial, /: null;/);
 });
 
