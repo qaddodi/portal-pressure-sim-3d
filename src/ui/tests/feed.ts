@@ -324,9 +324,11 @@ export function startFeed(): void {
   onFrame((f) => feed.adopt(f as unknown as FeedFrame)); // (lives for the page)
 }
 
-/** The record as a trace reads it (arrays read when asked: a backfill replaces them). */
-export const record = {
+/** A record as a trace reads it, over any feed (the page's own, or one filled from a baked recording for the printed notes). */
+export const recordOf = (feed: SampleFeed) => ({
   get t() { return feed.t; }, get ch() { return feed.ch; }, get binT() { return feed.binT; }, get bin() { return feed.bin; }, get beats() { return feed.beat.times; },
   get days() { return feed.days; }, get daysVer() { return feed.daysVer; }, keepDaysTo: (day: number) => feed.keepDaysTo(day), calm: (key: string) => feed.calmOf(key),
   get future() { return feed.future; }, dropFuture: () => feed.dropFuture(), markStep: () => feed.markStep(), replay: (on: boolean) => feed.replay(on),
-};
+});
+/** The record as a trace reads it (arrays read when asked: a backfill replaces them). */
+export const record = recordOf(feed);

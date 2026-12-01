@@ -11,7 +11,9 @@ import { ensureChartsBaked } from './baked-decks.ts';
 const DRAWN = new Set(['path', 'profile', 'curve', 'course', 'trace', 'flows', 'fluid', 'plane', 'trial', 'stent', 'vitals', 'menu', 'saag', 'lobule', 'flowtime', 'shift',
   'forest', 'stiffness', 'lumen', 'visual:plane', 'visual:walls', 'visual:ladders', 'visual:allpatients',
   // (the Tests devices that print as the slide leaves them, 1 Dec: "whatever cards we can add to the notes would be perfect to follow along": notes-charts.ts PRINTS_AT_END)
-  'hvpg', 'reading', 'fibroscan']);
+  'hvpg', 'reading', 'fibroscan',
+  // (the cards that print from the recording the build made of the slide's own state, 1 Dec: notes-charts.ts RECORDED; the procedure graph's is not made yet)
+  'doppler']);
 /** The monitors: on paper their tracing is finished, every reading the slide takes on it. */
 const MONITORS = new Set(['hvpg', 'reading']);
 
@@ -85,12 +87,12 @@ test('every chart card of every slide of every talk prints its own picture on th
     assert.deepEqual(empty, [], 'a picture caught before its run (an empty monitor: "Acquiring…", a "–" reading)');
     assert.deepEqual(missing, [], 'a chart card that printed no picture');
     assert.deepEqual(dark, [], 'a monitor printed in the bedside\'s black');
-    assert.deepEqual(live, [], 'a card that plays live (a monitor, a procedure graph, the beat record) printed a still picture of its start');
+    assert.deepEqual(live, [], 'a card that plays live (the abdominal ultrasound, the scope) printed a still picture of its start');
     assert.deepEqual(twice, [], 'a picture printed twice in one block (a cut slide carries its first part\'s card)');
     assert.deepEqual(clash, [], 'two pictures on one page share a clip or gradient name');
     assert.deepEqual(ppg, [], 'the picture\'s numbers are the On screen panel\'s');
     assert.deepEqual(order, [], 'a full-notes block out of the approved order (docs/approved/notes-pdf-layout.md)');
     assert.deepEqual(again, [], 'a patient printed twice, or the bare stations line printed, on a ladder slide');
-    assert.ok(IDS.length >= 40 && pictures >= 350 && profiles >= 30 && live0 >= 80, `the walk is not vacuous (${pictures} pictures, ${profiles} profiles, ${live0} live cards)`);
+    assert.ok(IDS.length >= 40 && pictures >= 350 && profiles >= 30 && live0 >= 15, `the walk is not vacuous (${pictures} pictures, ${profiles} profiles, ${live0} live cards)`);
   } finally { await server.close(); }
 });

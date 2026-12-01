@@ -65,8 +65,17 @@ export function usualSpeed(g: Pick<Gauge, 'n0' | 'n1' | 'open'> | null): string 
   return g ? (g.open ? `≥${g.n0}` : `${g.n0} to ${g.n1}`) : '';
 }
 
+/** What a model reads in place of the live page's stores (the printed notes: a baked recording of a slide's own patient). */
+export interface DopplerSource { probe: string; gate: string | null; params: unknown }
+
 export class DopplerModel {
-  readonly rd: Any = createReading({ params: () => paramsNow(), dopGate: () => useDopplerProbe.getState().gate });
+  readonly rd: Any;
+  /** Where the model reads the probe, the sample spot and the parameters when it is not the live page's (the printed notes give a baked recording its own). */
+  private readonly src: DopplerSource | null;
+  constructor(src?: DopplerSource) {
+    this.src = src ?? null;
+    this.rd = createReading({ params: () => (this.src ? this.src.params : paramsNow()), dopGate: () => (this.src ? this.src.gate : useDopplerProbe.getState().gate) });
+  }
   buf: number[][] = [];
   beatN = 0;
   private lastPh = NaN;
@@ -188,7 +197,7 @@ export class DopplerModel {
   /** Take in the model's newest frame and whatever the page's record gained since the last call (2D `ingest`). */
   ingest(f: Any, rec: SampleFeed = feed): void {
     this.frame = f;
-    const probe = useDopplerProbe.getState().probe || rec.probe;
+    const probe = (this.src ? this.src.probe : useDopplerProbe.getState().probe) || rec.probe;
     if (EI[probe] == null) return;
     if (probe !== this.probe) { const was = this.probe; this.clearBuf(); this.probe = probe; this.lastT = was != null && rec.t.length ? rec.last : -Infinity; this.gateNow = ''; }   // (a first vessel reads the whole record; a vessel changed to starts after it)
     this.sync();
