@@ -53,9 +53,11 @@ test('with a worker the plate is painted off the page: one ask for the whole eas
   assert.equal(l3.paints, before, 'nothing painted on the page');
   asks[0]!.cb({ close() {} });
   const realNow = performance.now.bind(performance); let fake = realNow();
-  performance.now = () => (fake += 16);   // (the plate's ease runs on the clock: a test frame is 16 ms of it)
+  // (the plate's ease runs on the clock: a test frame is 16 ms of it. The clock stands still within a frame: the hepatocytes' morph maps, built a few ms a frame since 013d1188, read it
+  //  several times a frame for their budget, and a clock that moved on each read ran the fade 5 times too fast)
+  performance.now = () => fake;
   const mid: number[] = [];
-  for (let i = 0; i < 120; i++) { t += 16; flat.update(t); l3.update(true, 0, t, 1, false); if (i === 20) mid.push(a.marksMat.uniforms.opacity.value, a.marksMat.uniforms.mixB.value); }
+  for (let i = 0; i < 120; i++) { fake += 16; t += 16; flat.update(t); l3.update(true, 0, t, 1, false); if (i === 20) mid.push(a.marksMat.uniforms.opacity.value, a.marksMat.uniforms.mixB.value); }
   assert.ok(mid[1]! > 0 && mid[1]! < 1, `the new plate eases in (mix ${mid[1]})`);
   assert.equal(mid[0], 1, 'the front plate keeps its whole opacity while the new one mixes in (two see-through layers at 1-e and e left a quarter of the page showing at the middle: a flash)');
   performance.now = realNow;

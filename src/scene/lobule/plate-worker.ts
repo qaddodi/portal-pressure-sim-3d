@@ -8,12 +8,14 @@ import { PLATE_BOX, PLATE_PX, PLATE_S, paintPlateWorld, plateInput, plateShape, 
 import { lookColours } from './lz-colours.ts';
 import { paintStrands, paintStrandTimes } from './strands.ts';
 import { sinRadius } from './widths.ts';
+import { decodeTau, readBakedTau } from './tau-baked.ts';
 import type { LookId } from '../../looks/looks.ts';
 
 export interface PlateAsk { id: number; look: LookId; s: PlateState; zones: boolean; skip: number; cvR: number;
   /** the Trichrome lens is on: the tissue is painted in its stain (trichrome.ts) */ tri?: boolean;
   /** also paint the collagen layer (the look changed: collagen-paint.ts) */ collagen?: boolean;
-  /** also give the arrival times (the first painting: collagen-tau.ts) */ tau?: boolean }
+  /** also give the arrival times (the first painting: collagen-tau.ts) */ tau?: boolean;
+  /** where the build's baked arrival times are (tau-baked.ts): read instead of worked out, when there */ tauUrl?: string }
 
 const net = buildLobule();
 const shape = { ...plateShape(net), cells: [] };
@@ -22,7 +24,9 @@ let canvas: OffscreenCanvas | null = null;
 const ctxOf = (c: OffscreenCanvas) => c.getContext('2d') as unknown as CanvasRenderingContext2D;
 
 self.onmessage = async (e: MessageEvent<PlateAsk>) => {
-  const { id, look, s, zones, skip, cvR, collagen, tau, tri } = e.data;
+  const { id, look, s, zones, skip, cvR, collagen, tau, tri, tauUrl } = e.data;
+  // (the baked times are read while the plate is painted)
+  const baked = tau ? readBakedTau(tauUrl) : null;
   const post = (m: unknown, t?: Transferable[]) => (self as unknown as { postMessage(m: unknown, t?: Transferable[]): void }).postMessage(m, t);
   try {
     canvas ??= new OffscreenCanvas(PLATE_PX, PLATE_PX);
@@ -62,7 +66,10 @@ self.onmessage = async (e: MessageEvent<PlateAsk>) => {
       try { out.stbmp = await createImageBitmap(tCanvas, { imageOrientation: 'flipY', premultiplyAlpha: 'none' }); tr.push(out.stbmp); }
       finally { tCanvas.width = 1; tCanvas.height = 1; tCanvas = null; }
     }
-    if (tau) { out.tau = flipRows(collagenTau(shape, cvR * PLATE_S, PLATE_PX, B), PLATE_PX); tr.push(out.tau.buffer); }
+    if (tau) {
+      const b = await baked, read = b ? decodeTau(b, PLATE_PX, cvR) : null;
+      out.tau = read ?? flipRows(collagenTau(shape, cvR * PLATE_S, PLATE_PX, B), PLATE_PX); tr.push(out.tau.buffer);
+    }
     post(out, tr);
   } catch (err) { post({ id, error: String(err) }); }
 };
