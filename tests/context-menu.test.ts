@@ -97,11 +97,11 @@ test('a floating menu stands at the pointer and is moved back inside the room, n
 test('the menu is a ruled list in the app\'s tokens: no icons, pills, dots or underlines, rows 36 px (44 px as a sheet), small headings, a soft lift only', () => {
   const css = src('src/ui/shell/context-menu/context-menu.css');
   assert.ok(!/underline|border-radius:\s*(999|50%)|::before|::after/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'no underline, pill, dot');
-  assert.match(css, /\.cm-row \{[^}]*height: 36px/); assert.match(css, /\.cm\[data-mode="sheet"\] \.cm-row \{ height: 44px/);
+  assert.match(css, /\.fcm-row \{[^}]*height: 36px/); assert.match(css, /\.fcm\[data-mode="sheet"\] \.fcm-row \{ height: 44px/);
   assert.match(css, /font: 600 17px\/1\.25 var\(--font-display\)/);
   assert.ok(!/(^|[^-])#[0-9a-fA-F]{3,6}\b/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'colours are tokens');
-  assert.match(css, /animation: cm-in var\(--d-small\)/); assert.match(css, /transition: opacity var\(--d-flip\)/);
-  assert.match(src('src/ui/glass.css'), /\.menu, \.cm,/, 'it wears the one glass');
+  assert.match(css, /animation: fcm-in var\(--d-small\)/); assert.match(css, /transition: opacity var\(--d-flip\)/);
+  assert.match(src('src/ui/glass.css'), /\.menu, \.fcm,/, 'it wears the one glass');
   const tsx = src('src/ui/shell/context-menu/ContextMenu.tsx');
   assert.ok(!/<Icon|<I /.test(tsx), 'words only');
   assert.ok(!/setHand|setOrbit|sceneApi\.(zoom|pan|camera)|refitFigure/.test(tsx), 'the menu never touches pan or zoom');
@@ -249,4 +249,21 @@ test('in a talk the menu still opens (Copy and Save figure live there now): a ri
   assert.deepEqual(ids(groupsFor({ kind: 'empty', view: 'anatomic', verbs: new Set(), talk: true })), ['copy', 'save']);
   assert.match(src('src/ui/shell/Sheets.tsx'), /<ContextMenu \/>/); assert.ok(!/!talk && <ContextMenu/.test(src('src/ui/shell/Sheets.tsx')));
   assert.match(src('src/scene/Stage.tsx'), /if \(talkOn\(\)\) \{ openContextMenu/);
+});
+
+test('the menu\'s class names are its own: no other stylesheet declares one (".cm" was the figure\'s chevron-mark label, hidden at 0 by 0, and swallowed the menu: found 1 Dec in a real page, height 0, text hidden)', async () => {
+  const { readdirSync, statSync } = await import('node:fs');
+  const walk = (d: string, out: string[] = []): string[] => { for (const n of readdirSync(d)) { const p = `${d}/${n}`; if (statSync(p).isDirectory()) walk(p, out); else if (p.endsWith('.css')) out.push(p); } return out; };
+  const mine = 'src/ui/shell/context-menu/context-menu.css';
+  const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '');
+  const classes = new Set([...strip(readFileSync(mine, 'utf8')).matchAll(/\.([a-z][\w-]*)/g)].map((m) => m[1]!).filter((c) => /^fcm/.test(c)));
+  assert.ok(classes.size >= 8);
+  const tsx = readFileSync('src/ui/shell/context-menu/ContextMenu.tsx', 'utf8');
+  for (const c of tsx.matchAll(/(?:className=\{?[`"'])([^`"'{$]*)/g)) for (const w of c[1]!.split(/\s+/).filter(Boolean)) assert.ok(/^fcm|^leaving$|^out$/.test(w), `${w} is not a prefixed class`);
+  for (const f of walk('src').filter((p) => p !== mine && p !== 'src/ui/glass.css')) {
+    const css = strip(readFileSync(f, 'utf8'));
+    for (const c of [...classes, 'cm']) if (new RegExp(`\\.${c}(?![\\w-])`).test(css) && c !== 'cm') assert.fail(`${f} declares .${c}`);
+  }
+  // and the old name is not in use by the menu
+  assert.ok(!/className="cm|className=\{`cm/.test(tsx));
 });

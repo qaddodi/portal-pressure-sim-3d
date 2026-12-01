@@ -134,24 +134,24 @@ export function ContextMenu() {
   let at0 = -1;
   return createPortal(
     <>
-      {sheet && <div className={`cm-scrim${leaving ? ' out' : ''}`} onPointerDown={close} />}
-      <div ref={ref} className={`cm${leaving ? ' leaving' : ''}`} role="menu" aria-label={name} data-mode={sheet ? 'sheet' : 'float'} data-device={k.at.touch ? 'touch' : 'mouse'}
+      {sheet && <div className={`fcm-scrim${leaving ? ' out' : ''}`} onPointerDown={close} />}
+      <div ref={ref} className={`fcm${leaving ? ' leaving' : ''}`} role="menu" aria-label={name} data-mode={sheet ? 'sheet' : 'float'} data-device={k.at.touch ? 'touch' : 'mouse'}
         data-open={open} inert={!open} onContextMenu={(e) => { e.preventDefault(); }} key={n}>
-        {sheet && <i className="cm-grab" aria-hidden="true" />}
-        <div className="cm-head">
-          <div className="cm-name">{name}</div>
-          {sub && <div className="cm-sub">{sub}</div>}
-          {reads.length > 0 && <div className="cm-sub">{reads.map((r, i) => <span key={r.u}>{i > 0 && ' · '}<b>{r.v}</b> {r.u}</span>)}</div>}
+        {sheet && <i className="fcm-grab" aria-hidden="true" />}
+        <div className="fcm-head">
+          <div className="fcm-name">{name}</div>
+          {sub && <div className="fcm-sub">{sub}</div>}
+          {reads.length > 0 && <div className="fcm-sub">{reads.map((r, i) => <span key={r.u}>{i > 0 && ' · '}<b>{r.v}</b> {r.u}</span>)}</div>}
         </div>
         {groups.map((g, gi) => (
-          <div key={gi} className="cm-group" role="group" aria-label={g.title ?? undefined}>
-            {g.title && <div className="cm-title">{g.title}</div>}
+          <div key={gi} className="fcm-group" role="group" aria-label={g.title ?? undefined}>
+            {g.title && <div className="fcm-title">{g.title}</div>}
             {g.rows.map((r) => {
               const i = ++at0;
               return (
-                <button key={r.id} type="button" role="menuitem" className="cm-row" data-hot={hot === i || undefined}
+                <button key={r.id} type="button" role="menuitem" className="fcm-row" data-hot={hot === i || undefined}
                   onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHot(i); }} onClick={() => run(r.id)}>
-                  <span>{r.label}</span>{r.hint && <small>{r.hint}</small>}{r.chev && <span className="cm-chev" aria-hidden="true">›</span>}
+                  <span>{r.label}</span>{r.hint && <small>{r.hint}</small>}{r.chev && <span className="fcm-chev" aria-hidden="true">›</span>}
                 </button>
               );
             })}
