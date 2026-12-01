@@ -30,6 +30,7 @@ export const microPart = scenePart<CelScene>()({
     // preparation goes on when it is in)
     lobule.onWeldProgress = (k) => { if (lobule.weldsWait) this.holdCue?.progress?.(k); };
     lobule.onWeldsSettled = () => { this.holdCue?.progress?.(null); this.resumeMicro(); };
+    lobule.onPlateIn = () => this.resumeMicro();   // (the worker's first plate came back: the priming that stood down for it goes on)
     if (this.weldsWanted) lobule.wantWelds();
     if (this.microDpr) lobule.setDpr(this.microDpr);
     this.moving = true;
@@ -44,7 +45,7 @@ export const microPart = scenePart<CelScene>()({
   /** The 3D parts are built AND their shapes prepared (the sinusoid's passes, micro3d/sinusoid-shape.ts): only then are they updated, drawn or shown. */
   get microReady(): boolean { return this.micro !== null && this.micro.sinus.shapeReady; },
   /** Ready and primed: the first shown frame builds nothing. */
-  get microPrimedNow(): boolean { return this.microReady && this.microPrimed && this.microPrimed2; },
+  get microPrimedNow(): boolean { return this.microReady && this.microPrimed && this.microPrimed2 && this.micro!.lobule.plateIn; },
   /** Builds the two 3D parts and prepares the sinusoid's shapes in slices of their own, each a task of its own in an idle slot (a timer where the browser has no idle callback: Safari), so no slice lands inside a
    *  drawn frame: the construction of the lobule, then each pass of the shapes. The view change asks for it too (a dive straight after the load) and never builds anything itself: the dive frame stays off until
    *  `microReady`. Once. */
@@ -88,7 +89,14 @@ export const microPart = scenePart<CelScene>()({
         this.micro.sinus.update(true, 1, true, up);
         if (up >= 4) this.microPrimed2 = true;
       }
-      if (this.microReady && this.microPrimed && this.microPrimed2) { this.microJob = null; this.moving = true; this.releaseDive(); this.onMicroPrimed?.(); return true; }
+      else if (!this.micro.lobule.plateIn) {
+        // (the Lobule's first plate is painted in the plate worker, never in a slice here (10 s of CPU on a laptop: the freeze after load, 1 Dec): lay it in if it has come,
+        // else stand down; onPlateIn takes the priming up again when it comes. A page with no worker paints it here, as before)
+        this.microWhat = 'lobule plate';
+        this.micro.lobule.update(true, 0, 0, 1, true);
+        if (!this.micro.lobule.plateIn) { this.microJob = null; return true; }
+      }
+      if (this.microPrimedNow) { this.microJob = null; this.moving = true; this.releaseDive(); this.onMicroPrimed?.(); return true; }
       return false;
     }
   },

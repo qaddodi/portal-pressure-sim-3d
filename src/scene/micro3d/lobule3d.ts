@@ -279,8 +279,12 @@ export class Lobule3D {
   private readonly tex: CanvasTexture | null;
   private readonly shape: ReturnType<typeof plateShape>;
   private readonly sins: { c: Course; r: number }[];
-  /** How many times the marks were painted (tests: a state change paints once). */
+  /** How many times the marks were painted on the page's own thread (tests: a state change paints once; with a worker, never). */
   paints = 0;
+  /** The first plate is in (painted in the worker, or here with no worker): the micro views' priming waits for it, so a dive never shows the Lobule without it. */
+  get plateIn(): boolean { return this.marksKey !== ''; }
+  /** Called when the worker's first plate has come back (or the worker failed and the page must paint it): the priming that stood down for it goes on (parts/micro.ts). */
+  onPlateIn: (() => void) | null = null;
   /** The hepatocytes, look V1 (lobule/hepatocytes.ts), when HEPATOCYTE_LOOK has it; null with 'tiles'. The tiles stay built under it (picking and tests read them) and hide once it is whole. */
   readonly hep: CellPlate | null;
   private hepAt = -1;
@@ -839,8 +843,9 @@ export class Lobule3D {
     const zones = f.layers.zones, tri = f.layers.trichrome;
     const key = `${plateKey(s, f.look)}|${zones ? 'z' : ''}${tri ? 't' : ''}`;   // (the stain repaints the tissue: a plate of its own, crossfaded in like any other)
     // A new state is painted ONCE, for where the model is going, in a worker (the 2048 px repaint is 100 to 300 ms on a phone: never on this thread), and the new plate crossfades over the old when it arrives.
-    // The first plate, and a page with no worker, are painted here (the old plate dips while the new is painted).
-    if (key !== this.marksKey && this.marksKey !== '' && this.plates.available) {
+    // The FIRST plate too: it brings the collagen, the strands and both sets of arrival times, 10 s of CPU on a laptop and 20 s or more on a phone, which froze the page about 7 s after
+    // every load when the priming painted it here (Mohammad, 1 Dec: "it gets stuck for 20-25 seconds"). Only a page with no worker paints here (the old plate dips while the new is painted).
+    if (key !== this.marksKey && this.plates.available) {
       // (a plate already crossfading in is finished first, never dropped half way: its fade froze at the middle, the next plate then began from 0 on the old plate's texture, and the stale plate
       //  was kept as the front one under the new key)
       if (key !== this.askedKey && !this.plateReady) {
@@ -849,9 +854,12 @@ export class Lobule3D {
         this.plates.ask({ look, s: quant(s), zones, tri, skip: 2, cvR: DISC_R.cv, collagen: this.collLook !== look, tau: !this.tauTex }, (bmp, extra?: PlateExtra) => {
           if (extra?.tau && !this.tauTex) this.installTau(extra.tau);
           if (extra?.strandTimes) this.installStrandTimes(extra.strandTimes);
-          if (!bmp) { this.askedKey = ''; return; }   // (no worker after all: the next step paints here)
+          const first = this.marksKey === '';
+          // (no worker after all: the next step paints here)
+          if (!bmp) { this.askedKey = ''; if (first) this.onPlateIn?.(); return; }
           if (this.askedKey !== key) { bmp.close(); extra?.collagen?.close(); extra?.strands?.close(); return; }
           this.plateReady = { key, bmp, look, coll: extra?.collagen ?? null, strands: extra?.strands ?? null }; this.crossT = 0;
+          if (first) this.onPlateIn?.();
         });
       }
     } else if (key !== this.marksKey) {
@@ -873,7 +881,8 @@ export class Lobule3D {
       }
       // (a plate that only changes the stain crosses over the stain's own time, so the tissue goes with the cells and the collagen)
       const ms = rd.key.endsWith('t') !== this.marksKey.endsWith('t') && rd.key.replace(/t$/, '') === this.marksKey.replace(/t$/, '') ? TRI_EASE_MS : PLATE_CROSS_MS;
-      this.crossT = unseen ? 1 : Math.min(1, this.crossT + dt / ms);
+      // (the first plate laid in the priming, the Lobule not drawn: at once, as the page's own first painting always was)
+      this.crossT = unseen || (this.marksKey === '' && !this.group.visible) ? 1 : Math.min(1, this.crossT + dt / ms);
       const e = this.crossT * this.crossT * (3 - 2 * this.crossT);
       this.marksMat.uniforms.mixB!.value = e;
       if (this.crossT >= 1) {
