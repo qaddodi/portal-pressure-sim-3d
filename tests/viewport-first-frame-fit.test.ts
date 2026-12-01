@@ -51,11 +51,11 @@ test('the watch looks again at every moment the screen can have changed, and onc
   const w = env(); let n = 0;
   const off = watchViewport(() => { n++; }, w.e);
   assert.equal(n, 1, 'one look at once');
-  for (const ev of ['resize', 'orientationchange', 'pageshow', 'load']) { const before = n; w.fire(ev); assert.equal(n, before + 1, ev); }
-  let before = n; w.box(); assert.equal(n, before + 1, 'the layout box changed');
+  for (const ev of ['resize', 'orientationchange', 'pageshow', 'load']) { const before: number = n; w.fire(ev); assert.equal(n, before + 1, ev); }
+  let before: number = n; w.box(); assert.equal(n, before + 1, 'the layout box changed');
   before = n; w.fontsDone(); await Promise.resolve(); await Promise.resolve(); assert.equal(n, before + 1, 'fonts ready');
   assert.deepEqual(w.waits.map((x) => x.ms), [...RELOOK_MS]);
-  for (const x of w.waits) { before = n; x.fn(); assert.equal(n, before + 1, `look after ${x.ms} ms`); }
+  for (const x of w.waits) { const was: number = n; x.fn(); assert.equal(n, was + 1, `look after ${x.ms} ms`); }
   before = n; remeasureViewport(); assert.equal(n, before + 1, 'the canvas changed size');
   off();
   before = n; w.fire('resize'); w.box(); remeasureViewport(); assert.equal(n, before, 'nothing listens once the watch is removed');
