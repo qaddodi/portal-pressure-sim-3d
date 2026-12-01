@@ -152,6 +152,9 @@ const slotUp = (s: SheetSlot): boolean => !!s.sheet || s.panels.history || s.pan
  *  Search). Before, only the Cards tab shut a menu, and Settings, Show or Search opened over the Cards sheet. On a wide screen the gallery is a right-column panel and a floating menu
  *  stands over it, as over every panel. */
 let putAway = false;
+/** Whether another sheet, panel or card still stands over the dock (WidgetsLayer.tsx sets it: a menu or shell panel, Treat, Tests, the vessel's or organ's card): Cards waits for the last of them. */
+let standing: () => boolean = () => false;
+export const gateGiveBack = (fn: () => boolean): void => { standing = fn; };
 /** Another sheet or panel is putting Cards away (rec 87, 1 Dec): shut it and remember that it was that sheet's doing, so the card comes back when the sheet goes. */
 export function putCardsAway(sheetNow: () => boolean): void {
   const w = useWidgets.getState();
@@ -162,7 +165,7 @@ export function putCardsAway(sheetNow: () => boolean): void {
 /** The sheet that put Cards away has closed and nothing else stands: Cards rises again on the same card, by the sheets' own rise. Only if that sheet put it away: a Cards shut by the
  *  owner, or opened since (any opener clears the mark in bindOneSheet), is never brought back. */
 export function giveCardsBack(sheetNow: () => boolean): void {
-  if (!putAway) return;
+  if (!putAway || standing()) return;
   putAway = false;
   if (sheetNow() && !useWidgets.getState().open) useWidgets.getState().toggle();
 }
