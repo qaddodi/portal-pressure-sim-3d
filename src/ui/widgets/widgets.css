@@ -50,7 +50,8 @@
 /* ── Mac: the left column of pinned cards ── */
 .wg-col {
   /* (40 px under the last card: the foot's fade lies on that, never on a card; owner, 1 Dec 2:29 PM: the pinned card faded into the figure at its foot) */
-  position: absolute; z-index: var(--z-panel); box-sizing: border-box; padding-bottom: 40px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; overflow-y: auto; overscroll-behavior: contain;
+  /* (24 px each side and 8 above: the cards' lift has room inside the scroll box, WidgetsUi.tsx LIFT_X, LIFT_TOP; the cards stand where they did) */
+  position: absolute; z-index: var(--z-panel); box-sizing: border-box; padding: 8px 24px 40px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; overflow-y: auto; overscroll-behavior: contain;
   scrollbar-width: none;
   pointer-events: none; transition: opacity var(--d-surface) var(--ease-move), transform var(--d-surface) var(--ease-move);
 }
@@ -129,3 +130,5 @@
   .wg-card.leaving, .wg-gallery.leaving, .wg-foot.leaving, .wg-stage .wg-card.leaving { animation-direction: reverse; }
 }
 @keyframes wg-fade { from { opacity: 0; } to { opacity: 1; } }
+/* a card with nothing near the patient (Closest trial on a healthy liver) says so in one quiet line, never stands empty (owner, 1 Dec 3:21 PM) */
+.wg-none { margin: 4px 0 0; font: 500 var(--t-body)/1.45 var(--ui); color: var(--text-2); }

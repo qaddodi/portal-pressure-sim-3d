@@ -629,6 +629,11 @@
 .pz-tool[data-kind="scope"] .endo-corner-l[data-sev="caution"] { color: var(--caution); }
 .pz-tool[data-kind="scope"] .endo-corner-r { color: var(--text-3); }
 .pz-tool[data-kind="scope"] .endo-corner-r[data-on="true"] { color: var(--danger); }
+/* Words beside the disc (owner, 1 Dec: "lots of wasted space" on the Endoscopy card; he took "Words beside the picture"): where the card is wide enough (layout/card-size.ts scopeBeside), the
+   grade stands left of the disc and the red signs right of it, each against the disc, centred on its height; the head line goes, so the card is that much shorter. Slide card and widget alike. */
+.pz-tool[data-kind="scope"] [data-beside] .endo-stage[data-fill] { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 12px; }
+.pz-tool[data-kind="scope"] [data-beside] .endo-corner-l { justify-self: end; text-align: right; }
+.pz-tool[data-kind="scope"] [data-beside] .endo-corner-r { justify-self: start; text-align: left; }
 .pz-tool[data-kind="scope"] .endo-ffoot { display: flex; align-items: center; justify-content: center; height: 36px; padding: 0 4px; }
 .pz-tool[data-kind="scope"] .endo-ffoot .endo-pos { position: static; font: 500 var(--s-cap)/1.2 var(--font-ui); color: var(--text-3); }
 .pz-tool[data-kind="scope"] .endo-fill-read { display: flex; width: 100%; justify-content: space-between; gap: 6px; margin: 0; }

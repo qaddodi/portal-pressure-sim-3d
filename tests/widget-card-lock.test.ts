@@ -33,7 +33,7 @@ test('the card is wired to the lock: unseen while it waits, its min-height the l
   assert.match(ui, /data-wait=\{shown \? undefined : ''\}/);
   // a fixed height, not a least one: the card neither shrinks nor grows on screen
   assert.match(ui, /height: lockH \|\| undefined/);
-  assert.doesNotMatch(ui, /minHeight: /);
+  assert.doesNotMatch(ui.replace(/minHeight: CARD_MIN_H,/g, ""), /minHeight: /, "the lock is a fixed height, never a min-height (the one min-height is the tile floor, CARD_MIN_H)");
   assert.match(ui, /el\.style\.height = '';\n\s*const next = lockOf\(lock\.current, key, readMetric\(el, 'offsetHeight'\)\);/);
   // the only way to a new height on the same screen is the fresh card: faded out, the height set unseen, faded in
   assert.match(ui, /void fade\(1, 0\)\.then\(\(\) => \{ if \(!live\) return undefined; el\.style\.height = `\$\{next\.lock\.h\}px`; setLockH\(next\.lock\.h\); return fade\(0, 1\); \}\)/);

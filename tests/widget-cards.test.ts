@@ -23,18 +23,43 @@ const SIZES = [
 ];
 const safe = { top: 0, right: 0, bottom: 0, left: 0 };
 
-test('at most two pinned; a full column swaps (the lower card unless a place is given); a pinned card moves rather than doubling', () => {
+test('as many pinned as the column\'s height holds (owner, 1 Dec 3:19 PM); a card that does not fit swaps (the lowest unless a place is given); a pinned card moves rather than doubling', () => {
   let p = pinInto([], 'profile');
   p = pinInto(p, 'ladder');
-  assert.deepEqual(p, ['profile', 'ladder']);
-  assert.deepEqual(pinInto(p, 'flows'), ['profile', 'flows'], 'Pin with two pinned swaps the lower one');
-  assert.deepEqual(pinInto(p, 'flows', 0), ['flows', 'ladder'], 'a drop onto the upper card swaps that one');
-  assert.deepEqual(pinInto(p, 'ladder', 0), ['ladder', 'profile'], 'a pinned card dropped higher moves up');
+  p = pinInto(p, 'flows');
+  assert.deepEqual(p, ['profile', 'ladder', 'flows'], 'room for a third: it stands under them (no fixed limit of two)');
+  assert.deepEqual(pinInto(p, 'zones', undefined, false), ['profile', 'ladder', 'zones'], 'no room: Pin swaps the lowest');
+  assert.deepEqual(pinInto(p, 'zones', 0, false), ['zones', 'ladder', 'flows'], 'no room: a drop onto the top card swaps that one');
+  assert.deepEqual(pinInto(p, 'flows', 0, false), ['flows', 'profile', 'ladder'], 'a pinned card dropped higher moves up, room or not');
   assert.deepEqual(pinInto(['profile'], 'ladder', 0), ['ladder', 'profile'], 'a drop above a card lands above it');
-  for (const a of CARD_IDS) for (const b of CARD_IDS) for (const c of CARD_IDS) for (const at of [undefined, 0, 1, 5]) {
-    const out = pinInto(pinInto(pinInto([], a), b), c, at);
+  assert.deepEqual(pinInto([], 'ladder', undefined, false), ['ladder'], 'an empty column always takes one');
+  assert.equal(MAX_PINNED, CARD_IDS.length, 'the store keeps every card it is given; the column\'s height is the limit');
+  for (const a of CARD_IDS) for (const b of CARD_IDS) for (const c of CARD_IDS) for (const at of [undefined, 0, 1, 5]) for (const fits of [true, false]) {
+    const out = pinInto(pinInto(pinInto([], a), b), c, at, fits);
     assert.ok(out.length <= MAX_PINNED && new Set(out).size === out.length && out.includes(c), `${a},${b} then ${c}@${at}: ${out}`);
   }
+  const ui = readFileSync(new URL('../src/ui/widgets/WidgetsUi.tsx', import.meta.url), 'utf8');
+  assert.match(ui, /onAct=\{\(\) => pin\(id, undefined, fitsIn\(id\)\)\}/, 'Pin asks whether the card stands in what is left of the column');
+});
+
+test('the pinned column keeps room round its cards for their shadow: its scroll box never cuts the lift off, and the cards stand where they did', () => {
+  const ui = readFileSync(new URL('../src/ui/widgets/WidgetsUi.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/ui/widgets/widgets.css', import.meta.url), 'utf8');
+  const lift = /const LIFT_X = (\d+), LIFT_TOP = (\d+);/.exec(ui);
+  assert.ok(lift, 'the lift room');
+  const [x, top] = [Number(lift[1]), Number(lift[2])];
+  // the glass shadow 0 10px 24px -8px reaches 16 px aside and 6 px above: the room holds it
+  assert.ok(x >= 24 - 8 && top >= 24 - 8 - 10, `${x} x ${top}`);
+  assert.match(ui, /left: col\.x - LIFT_X, top: col\.y - LIFT_TOP, width: col\.w \+ 2 \* LIFT_X/);
+  assert.match(css, new RegExp(`padding: ${top}px ${x}px 40px;`), 'the column\'s padding is the same room, so a card\'s left edge is col.x');
+});
+
+test('no card is shorter than a reading tile, on every host; Closest trial is never empty', () => {
+  const ui = readFileSync(new URL('../src/ui/widgets/WidgetsUi.tsx', import.meta.url), 'utf8');
+  assert.match(ui, /minHeight: CARD_MIN_H, height: lockH/, 'the one widget card frame (pinned, gallery and phone sheet) stands at least a tile tall');
+  const trial = readFileSync(new URL('../src/ui/widgets/ClosestTrial.tsx', import.meta.url), 'utf8');
+  assert.match(trial, /: <p className="wg-none">\{NO_TRIAL\}<\/p>;/);
+  assert.doesNotMatch(trial, /: null;/);
 });
 
 test('the phone steps through every card, group after group, and wraps; the count is the card\'s place in its group', () => {
@@ -146,7 +171,7 @@ test('every card\'s picture stands in a stacked data card\'s boxes with the kind
   assert.match(ui, /<div className=\{`wg-pic \$\{PIC_CLASSES\}`\}>/);
   assert.match(ui, /<div className="pz-data has-tool"><div className="pz-tool" data-kind=\{SLIDE_KIND\[id\]\}>/);
   // the card itself carries the slide cards' padding, corner and type on this screen; the card layer reads the same one place
-  assert.match(ui, /style=\{\{ \.\.\.slideVars\(w, h\), height: lockH \|\| undefined, \.\.\.style \}\}/);
+  assert.match(ui, /style=\{\{ \.\.\.slideVars\(w, h\), minHeight: CARD_MIN_H, height: lockH \|\| undefined, \.\.\.style \}\}/);
   assert.match(readFileSync(`${ROOT}src/ui/DeckUi.tsx`, 'utf8'), /const cls = `deck-ui \$\{slideClasses\(vp\.w, vp\.h\)\}`;/);
   assert.ok(!(CARD_IDS as readonly string[]).includes('walls'), 'The two walls is no card (owner, 1 Dec)');
   assert.ok(!(CARD_IDS as readonly string[]).includes('readouts'), 'Readouts is a Tests card, not a slide\'s instrument card (owner, 1 Dec 2:34 PM)');
@@ -197,7 +222,7 @@ test('on a Mac a card is the menus\' glass with no outline, tight padding and on
   assert.match(ui, /data-scrolls=\{scrolls \|\| undefined\}/);
   assert.match(ui, /<div className="wg-head one"><h3 className="wg-name">\{nameOf\(id\)\}<\/h3>\{flip\}\{action\}<\/div>/, 'a Mac card\'s head is one line');
   const list = /\.wg-list \{([^}]*)\}/.exec(WCSS)?.[1] ?? '';
-  const fade = (r: string) => Number(/calc\(100% - (\d+)px\)/.exec(r)?.[1] ?? NaN), foot = (r: string) => Number(/padding-bottom: (\d+)px|padding: \d+ \d+px (\d+)px/.exec(r)?.slice(1).find(Boolean) ?? 0);
+  const fade = (r: string) => Number(/calc\(100% - (\d+)px\)/.exec(r)?.[1] ?? NaN), foot = (r: string) => Number(/padding-bottom: (\d+)px|padding: \d+(?:px)? \d+px (\d+)px/.exec(r)?.slice(1).find(Boolean) ?? 0);
   assert.ok(foot(col) >= 40 && /box-sizing: border-box/.test(col), `the column's foot ${foot(col)} px under its 40 px fade`);
   assert.ok(foot(list) >= fade(list), `the gallery's list ends ${foot(list)} px under its ${fade(list)} px fade, so its last card reads whole`);
 });
