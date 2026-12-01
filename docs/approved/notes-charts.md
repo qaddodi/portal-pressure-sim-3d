@@ -20,7 +20,8 @@ renders each slide's data card to markup with its charts set to print. `src/ui/d
 
 ## Printed as the slide leaves them (1 Dec 2026, his words: "whatever cards we can add to the notes would be perfect to follow along")
 - The HVPG monitor (`hvpg`) and the procedure monitors (`reading`: EUS-PPG, PPG by catheter, PPG through a TIPS): the tracing finished, every reading the slide takes on it
-  (HvpgTool and ReadingTool start there on paper; a catheter slide prints its own step). The FibroScan (`fibroscan`): its stiffness bar from the slide's own reading, with the
+  (HvpgTool and ReadingTool start there on paper; a catheter slide prints its own step). On paper the monitor is in the app's light look, as every chart prints, not the
+  bedside's black (coordinator's call, 1 Dec: one piece on the page, less ink; `ir-shims.js onPaper`). The FibroScan (`fibroscan`): its stiffness bar from the slide's own reading, with the
   platelets when the slide's tiles name them. Its elastogram is drawn on the GPU and has no picture on paper. `notes-charts.ts PRINTS_AT_END`.
 
 ## Left off, on purpose
