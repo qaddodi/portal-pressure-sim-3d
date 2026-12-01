@@ -101,6 +101,12 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
     first.current = false;
     lastKey.current = key;
     if (host.current && !host.current.hasAttribute('data-built')) { host.current.setAttribute('data-built', ''); host.current.dispatchEvent(new CustomEvent('pz-chart-built', { bubbles: true })); }   // (a card that holds this chart comes in only once it is drawn at its final box: cards/card-want.ts openCharts)
+    // (numbers still being worked out: the host says so, and says again when they come, so a card waiting for them looks again: card-want.ts WAITING_CHARTS, review #7)
+    const hostEl = host.current;
+    if (hostEl && hostEl.hasAttribute('data-chart-waiting') !== !!frame.pending) {
+      hostEl.toggleAttribute('data-chart-waiting', !!frame.pending);
+      if (!frame.pending) hostEl.dispatchEvent(new CustomEvent('pz-chart-built', { bubbles: true }));
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [w, fit, look, type, device, ...deps]);
 

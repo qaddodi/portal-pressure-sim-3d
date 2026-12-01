@@ -97,7 +97,7 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
     // (readings not worked out yet: the empty box at the height the drawn chart takes, so the card is measured and locked at its full height, pendingFrame)
     // (height 0 asks for the chart's own height: the empty box stands at it too, so the card lands at its full height)
     const waitH = own === 0 ? heightFor(c.w, f, spans) : own ?? base ?? 0;
-    if (!inp) { plan.current = null; planKey.current = ''; return pendingFrame(`profile|${cellKey}`, c.w, waitH, ''); }
+    if (!inp) { plan.current = null; planKey.current = ''; return pendingFrame(`profile|${cellKey}`, c.w, waitH, '', c); }
     const m = motion.current!, now = clock.now();
     // (on paper the chart stands at rest: its red blocks in, its numbers at their goal, nothing mid-fade)
     m.reduce = reduced() || !!c.still;

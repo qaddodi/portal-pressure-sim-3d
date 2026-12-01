@@ -23,6 +23,11 @@ export const ENDO_WORDS = {
     "more": ", cherry spots",
     "none": "None"
   },
+  "corner": {
+    "noVarices": "No varices",
+    "banded": "Banded",
+    "noRed": "No red signs"
+  },
   "measure": "Measure",
   "eusName": "EUS-PPG",
   "eusKeys": [

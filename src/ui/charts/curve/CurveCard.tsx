@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { clock } from '../../../clock/frame.ts';
 import { Chart } from '../Chart.tsx';
+import { waitingFrame } from '../fit.ts';
 import type { ChartPainter } from '../painter.ts';
 import { headStep, HEAD_DT0 } from '../plot/follow.ts';
 import { courseWork, curveKey, curveWork, goalOf, type CurveWork, type Fp, type RunFn, type SlideState } from './data.ts';
@@ -104,7 +105,11 @@ function ParamCurveCard({ tool, slide = null, live = null, fpOf, run, id, height
   const [label, setLabel] = useState('A curve');
   return (
     <div className="pz-curve">
-      <Chart tag="chart:curve" painter={painter} deps={[t, work, goal, height, room]} label={label} build={(c) => { const o = curveFrame({ tool: t, ser: work?.s ?? null, dots: work?.dd, goal, atX: shown.current, height, room }, c); out.current = o; setLabel(o.frame.label); return o.frame; }} />
+      <Chart tag="chart:curve" painter={painter} deps={[t, work, goal, height, room]} label={label} build={(c) => {
+        const o = curveFrame({ tool: t, ser: work?.s ?? null, dots: work?.dd, goal, atX: shown.current, height, room }, c); out.current = o; setLabel(o.frame.label);
+        // (the sweep not worked out yet: the axes say so, never an empty plot: review #7)
+        return work ? o.frame : waitingFrame(o.frame, c);
+      }} />
     </div>
   );
 }
@@ -126,7 +131,7 @@ function CourseCard({ tool, slide = null, run, id, height, room }: CardProps) {
   const [label, setLabel] = useState('A course over the days');
   return (
     <div className="pz-curve pz-course">
-      <Chart tag="chart:course" deps={[t, ser, height, room]} label={label} build={(c) => { const o = courseFrame({ tool: t, ser, height, room }, c); setLabel(o.frame.label); return o.frame; }} />
+      <Chart tag="chart:course" deps={[t, ser, height, room]} label={label} build={(c) => { const o = courseFrame({ tool: t, ser, height, room }, c); setLabel(o.frame.label); return ser ? o.frame : waitingFrame(o.frame, c); }} />
     </div>
   );
 }

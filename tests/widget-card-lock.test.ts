@@ -39,7 +39,7 @@ test('the card is wired to the lock: unseen while it waits, its min-height the l
   // the only way to a new height on the same screen is the fresh card: faded out, the height set unseen, faded in
   assert.match(ui, /void fade\(1, 0\)\.then\(\(\) => \{ if \(!live\) return undefined; el\.style\.height = `\$\{next\.lock\.h\}px`; setLockH\(next\.lock\.h\); return fade\(0, 1\); \}\)/);
   assert.match(ui, /if \(!next\.fresh\) \{ setLockH\(next\.lock\.h\); setShown\(true\); return; \}/);
-  assert.match(ui, /mayShow\(openCharts\(el\), out\)/, 'the slide cards\' own test of a picture not drawn yet');
+  assert.match(ui, /mayShow\(openCharts\(el\) \+ \(eager \? 0 : waitingCharts\(el\)\), out\)/, 'the slide cards\' own test of a picture not drawn yet, and its numbers still coming (review #7)');
   assert.match(ui, /clock\.afterReal\(/);
   assert.match(readFileSync(`${ROOT}src/ui/widgets/widgets.css`, 'utf8'), /\.wg-card\[data-wait\] \{ visibility: hidden; animation-play-state: paused; \}/);
 });

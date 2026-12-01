@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Chart } from '../Chart.tsx';
+import { waitingFrame } from '../fit.ts';
 import { engineRun } from '../curve/run.ts';
 import type { Fp, SlideState } from '../curve/data.ts';
 import { baseName, menuPoints, menuSteps } from './menu-pure.generated.js';
@@ -46,7 +47,7 @@ export function MenuCard({ rows, slide, id, height }: { rows?: readonly string[]
   const [label, setLabel] = useState('Treatment menu');
   return (
     <div className="pz-curve pz-menu">
-      <Chart tag="chart:menu" deps={[work, base?.ppg, base?.liver, height]} label={label} build={(c) => { const o = menuFrame({ dots: work?.dots ?? [], base, baseLabel: name, height }, c); setLabel(o.frame.label); return o.frame; }} />
+      <Chart tag="chart:menu" deps={[work, base?.ppg, base?.liver, height]} label={label} build={(c) => { const o = menuFrame({ dots: work?.dots ?? [], base, baseLabel: name, height }, c); setLabel(o.frame.label); return work ? o.frame : waitingFrame(o.frame, c); }} />
     </div>
   );
 }

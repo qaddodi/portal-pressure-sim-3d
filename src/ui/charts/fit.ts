@@ -1,4 +1,5 @@
 import type { Frame } from './scene.ts';
+import type { Palette } from './palette.ts';
 import { ROLL_GLIDE } from '../../clock/tween.ts';
 // The zoom a chart's box lives under (the card's fit), so a chart sizes itself in its own pixels, not the screen's.
 
@@ -51,10 +52,25 @@ export function sizeStyleMoved(records: readonly MutationRecord[], host?: Elemen
 // `fallback` is the height the chart would take with no data when nothing has been drawn yet.
 const drawn = new Map<string, number>();
 export const rememberBox = (memo: string, w: number, h: number): void => { drawn.set(`${memo}|${Math.round(w)}`, h); };
-export const pendingFrame = (memo: string, w: number, fallback: number, label = ''): Frame => {
+export const pendingFrame = (memo: string, w: number, fallback: number, label = '', wait?: WaitCtx): Frame => {
   const h = drawn.get(`${memo}|${Math.round(w)}`) ?? fallback;
-  return { w: Math.max(160, w), h: Math.max(1, Math.round(h)), shapes: [], label };
+  const f: Frame = { w: Math.max(160, w), h: Math.max(1, Math.round(h)), shapes: [], label };
+  return wait ? waitingFrame(f, wait) : f;
 };
+
+// A chart whose numbers are still being worked out (external card review #7, 1 Dec 2026: a cold card's first visible frame was its title and footer round a blank plot). The frame says so, in one
+// quiet line centred in the box it will fill, so the card is intelligible from its first frame and stands at its final size; it is marked `pending`, so Chart.tsx marks its host
+// `data-chart-waiting` and a widget card waits for the numbers, unseen, for its longest wait before it shows it (WidgetsUi.tsx WidgetCard, card-want.ts WAITING_CHARTS). The line goes when the
+// numbers come: the chart's next frame has no such line. One wording for every chart.
+export const WAIT_WORDS = 'Working this out for the patient on screen';
+export interface WaitCtx { pal: Palette; type: { sm: number } }
+export function waitingFrame(f: Frame, c: WaitCtx, words = WAIT_WORDS): Frame {
+  const note = {
+    k: 'text' as const, x: f.w / 2, y: f.h / 2, s: words, size: Math.max(12, c.type.sm), weight: 500, color: c.pal.tok('text-3'),
+    anchor: 'middle' as const, baseline: 'middle' as const, font: 'ui' as const,
+  };
+  return { ...f, shapes: [...f.shapes, note], pending: true, label: f.label ? `${f.label}. ${words}.` : `${words}.` };
+}
 
 // A rolling number's box eases to its new width over the roll's own time (rec 74 follow-up, 1 Dec: "the half-digit move when the roll lands is a snap"). A reading with a reserve
 // (cards/roll-reserve.ts) never changes width; one without takes the new number's width when it changes, and the words beside it would step by the difference. The box starts at the width it
