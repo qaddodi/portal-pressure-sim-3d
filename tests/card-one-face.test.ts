@@ -26,7 +26,7 @@ test('no widget stylesheet names the serif', () => {
 
 test('Cards or Readings is the segmented Tabs control, raised on a Mac as Treat\'s and Tests\' tabs are', () => {
   const ui = read('src/ui/widgets/ReadingsUi.tsx'), css = read('src/ui/widgets/widgets.css');
-  assert.match(ui, /<Tabs variant="text" className="wg-sec" label="Cards or readings"/);
+  assert.match(ui, /<Tabs ref=\{glide\} variant="text" className="wg-sec" label="Cards or readings"/);
   assert.doesNotMatch(css, /\.wg-sw\b/, 'the two plain words are gone');
   assert.match(css, /@media \(min-width: 1024px\) and \(pointer: fine\) \{\s*\.wg-gallery \.wg-tabs, \.instr-tabs\.wg-sec \{ gap: 2px; padding: 3px; border-radius: 10px; background: var\(--surface-2\); \}/);
   assert.match(css, /:is\(\.wg-gallery \.wg-tabs, \.wg-sec\) \.instr-tab\[aria-selected="true"\] \{ background: var\(--surface\);/);
@@ -44,4 +44,13 @@ test('the Cards button wears its own stacked cards, never the Chart button\'s li
 test('a card\'s own right-click menu names the card in the UI face', () => {
   assert.match(read('src/ui/shell/context-menu/ContextMenu.tsx'), /className=\{`fcm-name\$\{own \? ' fcm-card' : ''\}`\}/);
   assert.match(read('src/ui/shell/context-menu/context-menu.css'), /\.fcm-name\.fcm-card \{ font-family: var\(--font-ui\); \}/);
+});
+
+test('the switch and the groups glide their chosen half, as Treat\'s tabs do, each on its own glide so Treat\'s is never stopped', () => {
+  const g = read('src/ui/widgets/glide.ts');
+  assert.match(g, /startSegGlide\(el\)/);
+  assert.doesNotMatch(g, /startSegGlideOn\(/, 'never the one-at-a-time glide Treat holds');
+  assert.match(read('src/ui/widgets/ReadingsUi.tsx'), /const glide = useSegGlide\(\);\s*return \(\s*<Tabs ref=\{glide\}/);
+  assert.match(read('src/ui/widgets/WidgetsUi.tsx'), /const glide = useSegGlide\(\);\s*return <Tabs ref=\{glide\} variant="text" className="wg-tabs"/);
+  assert.match(read('src/ui/widgets/widgets.css'), /\.instr-tabs:is\(\.wg-tabs, \.wg-sec\)\.seg-glide::before \{ display: block; \}/);
 });

@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } fro
 import { flushSync } from 'react-dom';
 import { Tile, useTileFit } from '../cards/TilesCard.tsx';
 import { Tabs } from '../surface/Tabs.tsx';
+import { useSegGlide } from './glide.ts';
 import { useUi } from '../ui-store.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { readBox } from '../layout-snap.ts';
@@ -21,8 +22,9 @@ import { useReadings, type Section } from './readings-store.ts';
 /** Cards or Readings, over the gallery and the phone's sheet: the app's one segmented control (surface/Tabs.tsx, as every panel's tabs), so it reads as a control (owner, 1 Dec 5:52 PM:
  *  the two plain words "don't even look like a button"). Still never a fifth group tab and never underlined. */
 export function SectionWords({ value, onPick }: { value: Section; onPick(s: Section): void }) {
+  const glide = useSegGlide();
   return (
-    <Tabs variant="text" className="wg-sec" label="Cards or readings" value={value} onPick={(id) => onPick(id as Section)}
+    <Tabs ref={glide} variant="text" className="wg-sec" label="Cards or readings" value={value} onPick={(id) => onPick(id as Section)}
       items={[{ id: 'cards', label: 'Cards' }, { id: 'readings', label: 'Readings' }]} />
   );
 }

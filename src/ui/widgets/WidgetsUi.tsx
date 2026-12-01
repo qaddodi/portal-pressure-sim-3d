@@ -7,6 +7,7 @@ import { flushSync } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { useUi } from '../ui-store.ts';
 import { Tabs } from '../surface/Tabs.tsx';
+import { useSegGlide } from './glide.ts';
 import { GrabBar } from '../surface/parts.tsx';
 import { SheetClip } from '../shell/SheetClip.tsx';
 import { useOutsidePress } from '../surface/outside.ts';
@@ -149,9 +150,11 @@ function WidgetCard({ id, act, onAct, cls = '', style, square, onPointerDown, co
   );
 }
 
-const groupTabs = (value: Group, onPick: (g: Group) => void) => (
-  <Tabs variant="text" className="wg-tabs" label="Card groups" value={value} onPick={(id) => onPick(id as Group)} items={GROUPS.map((g) => ({ id: g, label: g }))} />
-);
+/** The four groups in the app's segmented control; the chosen half glides (glide.ts). */
+function GroupTabs({ value, onPick }: { value: Group; onPick(g: Group): void }) {
+  const glide = useSegGlide();
+  return <Tabs ref={glide} variant="text" className="wg-tabs" label="Card groups" value={value} onPick={(id) => onPick(id as Group)} items={GROUPS.map((g) => ({ id: g, label: g }))} />;
+}
 
 /** A card being dragged, out of the gallery or up and down the pinned column (Fable rec 49): where in the column it would land (null: outside the column, so a pinned card is removed
  *  there), whether it stands in the room left (a gallery card; a pinned card always does, it only moves), and its height (the slot the column opens for it). Where the pointer is goes
@@ -511,7 +514,7 @@ function MacWidgets({ away }: { away: boolean }) {
             <>
               {/* (the note's room is kept while a card is pinned, and the note fades in and out in it: it never shoves the tabs and the list; card rec 8) */}
               {pinned.length ? <p className="wg-full" data-on={free < CARD_MIN_H + 12 || undefined}>The column is full. Pin swaps the lowest card; drop a card onto one to swap it.</p> : null}
-              {groupTabs(aim ?? group, pickGroupFaded)}
+              <GroupTabs value={aim ?? group} onPick={pickGroupFaded} />
               {/* (a press anywhere on a gallery card makes it the card in use: its device, if it has one, stands on the figure; docs/approved/card-controls.md 2.1) */}
               <div className="wg-list" ref={galRef} data-hold={hold || undefined} onPointerDownCapture={(e) => {
                 const c = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-card]') : null;
@@ -659,7 +662,7 @@ function FootWidgets({ thumb, away }: { thumb: boolean; away: boolean }) {
       </div>
       {/* (the groups' row eases away under the readings and back, never popping: widgets.css .wg-groups[data-off]) */}
       <div className="wg-groups" data-off={readings || undefined} aria-hidden={readings || undefined} inert={readings || undefined}>
-        <div className="wg-groups-in">{groupTabs(group, pickGroup)}</div>
+        <div className="wg-groups-in"><GroupTabs value={group} onPick={pickGroup} /></div>
       </div>
     </section>
   ) : null;
