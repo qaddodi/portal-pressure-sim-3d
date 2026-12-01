@@ -9,6 +9,7 @@ import { useOutsidePress } from '../../surface/outside.ts';
 import { sheetRoot } from '../SheetClip.tsx';
 import { stageBottom, stageTop } from '../place.ts';
 import { useShell } from '../store.ts';
+import { useTalkOn } from '../../../state/deck.ts';
 import { useUi } from '../../ui-store.ts';
 import { figureRowsOwner } from '../room.ts';
 import { runFeature } from '../features.ts';
@@ -65,6 +66,7 @@ export function ContextMenu() {
   const kind: CmKind = card ? card.sel.type === 'edge' ? 'edge' : card.sel.type === 'lobule' ? 'lobule' : 'organ' : 'empty';
   const snap = useSnap(card);
   const view = useShell((s) => s.view);
+  const talk = useTalkOn();
   const device = useUi((s) => s.device);
   const ref = useRef<HTMLDivElement>(null);
   const [hot, setHot] = useState(0);
@@ -74,7 +76,7 @@ export function ContextMenu() {
     card?.verbs.forEach((v, i) => { if (v.id && snap?.verbs[i]?.show !== false) ids.add(v.id); });
     return ids;
   }, [card, snap]);
-  const groups = useMemo(() => (k ? groupsFor({ kind, view, verbs, edge: card?.edge, touch: k.at.touch, lobuleLayers: view === 'lobule' || view === 'sinusoid' }) : []), [k, view, verbs, card]);
+  const groups = useMemo(() => (k ? groupsFor({ kind, view, verbs, edge: card?.edge, touch: k.at.touch, talk, lobuleLayers: view === 'lobule' || view === 'sinusoid' }) : []), [k, view, verbs, card]);
   const rows = useMemo(() => flatRows(groups), [groups]);
   const close = closeContextMenu;
   useOutsidePress(open && !sheet, [ref], close);

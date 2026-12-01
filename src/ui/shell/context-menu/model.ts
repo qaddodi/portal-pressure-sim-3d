@@ -25,6 +25,7 @@ export interface CmInput {
   /** the ids of the verbs the card shows now (narrow, clot, shunt, doppler, ir, lobule) */ verbs: ReadonlySet<string>;
   /** the vessel's id, for a vessel */ edge?: string;
   /** a finger made it: "click" means nothing there */ touch?: boolean;
+  /** a talk is up: no Layers row (the talk sets its own layers) */ talk?: boolean;
   /** the top-bar menu the empty figure's Layers row opens has words of its own */ lobuleLayers?: boolean;
 }
 
@@ -35,6 +36,7 @@ export function groupsFor(i: CmInput): CmGroup[] {
   const out: CmGroup[] = [];
   const has = (v: string) => i.verbs.has(v);
   if (i.kind === 'empty') {
+    if (i.talk) { out.push(FIGURE); return out; }
     out.push(FIGURE, { title: CM_WORDS.layersHead, rows: [{ id: 'layers', label: i.lobuleLayers ? CM_WORDS.layers : CM_WORDS.blood, chev: true }] });
     return out;
   }

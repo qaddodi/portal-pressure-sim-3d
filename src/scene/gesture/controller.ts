@@ -353,9 +353,6 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     fit = null;
     host.holdHand(); stopAnim(); stopFlick(); stopOrbitMomentum(); stopOrbitHome(); wheelGlide.cancel(); hand.begin(); env.clearTimer(settleT);
     (el as GestureTarget).setPointerCapture?.(ev.pointerId);
-    if (env.locked?.()) { if (pointers.size < 2) drag = { type: 'rotate', x: ev.clientX, y: ev.clientY, orbit0: host.orbit(), moved: false, trail: trail(ev.clientX, ev.clientY), touch: ev.pointerType === 'touch' }; else if (drag && drag.type === 'rotate') drag.moved = true; return; }   // (a talk: the touch is a tap or nothing)
-    holdClear();
-    if (pointers.size >= 2) { drag = pointers.size === 2 ? startPinch() : drag; return; }
     // The context menu is the pick's: a right press, a trackpad's two-finger click, and a Mac's Control-click (a left press with Control,
     // which Mac browsers also send as a context menu). It opens on the press itself, so a browser that is slow to send the contextmenu
     // event, or never sends it, cannot leave a right click doing nothing; the event that follows only keeps the browser's own menu away.
@@ -365,6 +362,16 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       host.context(ev.clientX, ev.clientY, false);
       return;
     }
+    if (env.locked?.()) { if (pointers.size < 2) drag = { type: 'rotate', x: ev.clientX, y: ev.clientY, orbit0: host.orbit(), moved: false, trail: trail(ev.clientX, ev.clientY), touch: ev.pointerType === 'touch' };
+      else if (drag && drag.type === 'rotate') drag.moved = true;
+      // (a talk: the touch is a tap or nothing; held still it asks for the figure's menu, which holds Copy and Save figure)
+      if (ev.pointerType === 'touch' && pointers.size === 1) {
+        holdT = env.timer(() => { holdT = 0; if (drag && drag.type === 'rotate' && !drag.moved && pointers.size === 1) drag.held = true; }, HOLD_MS);
+      }
+      return;
+    }
+    holdClear();
+    if (pointers.size >= 2) { drag = pointers.size === 2 ? startPinch() : drag; return; }
     const touch = ev.pointerType === 'touch';
     // a finger that comes down again right after a tap, close to it: the double tap's second touch. Held and slid up or down it zooms about that point; lifted without sliding it is an ordinary tap
     if (touch && lastTap && env.now() - lastTap.t < DOUBLE_TAP_MS && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < DOUBLE_TAP_PX) {
@@ -494,7 +501,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   }
   const onContext = (ev: PtrEv) => {
     ev.preventDefault?.();
-    if (env.locked?.() || ev.pointerType === 'touch') return;
+    if (ev.pointerType === 'touch') return;
     // (the press that began this context menu has opened it already: the same place, in the last second)
     const m = menuAt;
     menuAt = null;
