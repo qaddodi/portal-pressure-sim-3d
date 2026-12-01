@@ -1,10 +1,10 @@
 // Each widget card's picture: the chart family's own Card (the one a slide's data card mounts, ui/talk/ToolCardBody.tsx), fed the patient on screen instead of a slide's state.
 // The list, names and groups are catalogue-list.ts's.
-import { Component, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { latest, patient } from '../../engine/index.ts';
-import { noteFault } from '../../boot/crash-net.ts';
-import { useTalkOn } from '../../state/deck.ts';
-import { RestCtx, RestGate, restOf, useEngineAwake } from '../cards/CardBoundary.tsx';
+import { CardFault, RestCtx, RestGate, restOf, useEngineAwake } from '../cards/CardBoundary.tsx';
+import { useCardsAway } from './WidgetsLayer.tsx';
+import { checkTunes } from './kept-check.ts';
 import { ProfileCard } from '../charts/profile/ProfileCard.tsx';
 import { LadderNames, LadderStrip } from '../charts/ladder/LaddersCard.tsx';
 import { FlowsCard } from '../charts/flows/FlowsCard.tsx';
@@ -19,7 +19,7 @@ import { FluidCard } from '../charts/fluid/FluidCard.tsx';
 import { PlaneCard } from '../charts/plane/PlaneCard.tsx';
 import { ScoresCard } from '../charts/scores/ScoresCard.tsx';
 import { liveScoreFacts } from './scores-live.ts';
-import { isChartFp, isParams, type Fp, useHealthyFp, useLiveFp, usePinnedFp, usePinnedName } from './live.ts';
+import { isChartFp, isParams, type Fp, useHealthyFp, useLiveFp, usePatientKey, usePinnedFp, usePinnedName } from './live.ts';
 import type { CardId } from './catalogue-list.ts';
 import { DEFAULT_TUNE, useWidgets } from './store.ts';
 import { HvpgPicture, InstrumentPicture, ZonesPicture, type InstrumentId } from './instruments.tsx';
@@ -32,6 +32,11 @@ import { LazyBoundary } from '../shell/LazyBoundary.tsx';
 const Treatments = lazyRetry(() => import('./decide.tsx').then((m) => ({ default: m.TreatmentsPicture })));
 const WhatIf = lazyRetry(() => import('./decide.tsx').then((m) => ({ default: m.WhatIfPicture })));
 import { PlanePicture, SaagPicture, ThenNowPicture } from './pictures.tsx';
+export { CARD_FAULT, CardFault, CardFaultNote } from '../cards/CardBoundary.tsx';
+
+// (the settings the cards' backs kept on this device, checked once the cards' code is in and before any card or back draws: one an older build saved that is no longer a choice falls
+// back to its default, rec 60, kept-check.ts)
+{ const s = useWidgets.getState(), t = checkTunes(s.tune); if (t !== s.tune) useWidgets.setState({ tune: t }); }
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const NO_TOOL = {};
@@ -98,10 +103,14 @@ function LumenCardPicture(): ReactNode {
  *  Each card fails alone (Fable rec 20): a picture that throws says so in its own card, and the rest of the cards, the gallery and the app go on. Each card draws only while it is seen
  *  (rec 21, cards/CardBoundary.tsx): its live parts rest while a talk is on, while it is off screen, while its back is up, and while it is the gallery's twin of a pinned card. */
 export function CardPicture({ id, square }: { id: CardId; square: number }): ReactNode {
-  const away = useTalkOn(), pinned = useWidgets((s) => s.pinned.includes(id));
-  const gate = useMemo(() => { const g = new RestGate(); g.set(away); return g; }, []);  // eslint-disable-line react-hooks/exhaustive-deps
+  // (away: a talk, or the full-width timeline chart over the band the pinned cards hold; the layer's own away, WidgetsLayer.tsx, rec 61)
+  const away = useCardsAway(), pinned = useWidgets((s) => s.pinned.includes(id)), who = usePatientKey();
+  // (a card starts resting until it is seen, rec 61: its first draw is a still with the patient's numbers, and nothing runs for it (a sweep, a frame feed) until the browser says it
+  // is on screen. Where there is no IntersectionObserver to say so, a card is seen.)
+  const canSee = typeof IntersectionObserver === 'function';
+  const gate = useMemo(() => { const g = new RestGate(); g.set(away || canSee); return g; }, []);  // eslint-disable-line react-hooks/exhaustive-deps
   // (seen and the face are read off the card around the picture: its box on screen, and its body's face, set by Flip.tsx)
-  const [seen, setSeen] = useState(true), [back, setBack] = useState(false), [twin, setTwin] = useState(false);
+  const [seen, setSeen] = useState(!canSee), [back, setBack] = useState(false), [twin, setTwin] = useState(false);
   const probe = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const card = probe.current?.closest<HTMLElement>('[data-card]'), body = probe.current?.closest<HTMLElement>('[data-face]');
@@ -124,33 +133,9 @@ export function CardPicture({ id, square }: { id: CardId; square: number }): Rea
   useLayoutEffect(() => { gate.set(resting); }, [gate, resting]);
   return (
     <RestCtx.Provider value={gate}>
-      <CardFault id={id}><Picture id={id} square={square} /></CardFault>
+      <CardFault id={id} resetKey={who}><Picture id={id} square={square} /></CardFault>
       <i ref={probe} hidden className="sh-lazymark" />
     </RestCtx.Provider>
-  );
-}
-
-/** The words of a card that could not draw (rec 20, its own words). */
-export const CARD_FAULT = { text: "This card couldn't draw.", again: 'Try again', remove: 'Remove', hint: 'Try again, or remove it.' } as const;
-/** One card's own boundary: its picture throwing (at the start, a patient later, a setting) leaves the card standing, at its size, with Try again, and Remove when it is pinned. */
-export class CardFault extends Component<{ id: CardId; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch(e: unknown) { noteFault('react:widget-card', e); console.error(`[widgets] the ${this.props.id} card failed to draw; the other cards go on`, e); }
-  again = () => { this.setState({ failed: false }); };
-  render() {
-    if (!this.state.failed) return this.props.children;
-    return <CardFaultNote id={this.props.id} onAgain={this.again} />;
-  }
-}
-export function CardFaultNote({ id, onAgain }: { id: CardId; onAgain(): void }): ReactNode {
-  const pinned = useWidgets((s) => s.pinned.includes(id)), unpin = useWidgets((s) => s.unpin);
-  return (
-    <div className="sh-lazyfail wg-fault" role="alert">
-      <span>{pinned ? `${CARD_FAULT.text} ${CARD_FAULT.hint}` : CARD_FAULT.text}</span>
-      <button type="button" onClick={onAgain}>{CARD_FAULT.again}</button>
-      {pinned ? <button type="button" onClick={() => unpin(id)}>{CARD_FAULT.remove}</button> : null}
-    </div>
   );
 }
 

@@ -462,7 +462,7 @@ def mac(kind, d):
         S.add(rect(18, 92, 340, 300, 20, PAPER, RULE), text(40, 134, 'HVPG and PPG ladder', 19, 600, fam='AppSerif'))
         for k, (lab, v) in enumerate([('HVPG', csph['hvpg']), ('PPG', csph['ppg'])]):
             S.add(text(40, 186 + k * 70, lab, 14, 600, INK3), rect(110, 172 + k * 70, 220 * v / 25, 18, 4, ramp(v + 6)), text(116 + 220 * v / 25, 187 + k * 70, f'{v:.1f}', 15, 600))
-        S.add(rect(18, 408, 340, 300, 20, PAPER, RULE), text(40, 450, 'Algorithm path', 19, 600, fam='AppSerif'))
+        S.add(rect(18, 408, 340, 300, 20, PAPER, RULE), text(40, 450, 'First visit path', 19, 600, fam='AppSerif'))
         for k in range(3):
             S.add(rect(60 + k * 90, 500 + k * 40, 120, 34, 6, PANEL, RULE, 1))
         panel_gallery(S, 1002, 82, 420, 716)

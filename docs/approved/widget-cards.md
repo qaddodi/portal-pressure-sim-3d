@@ -27,7 +27,7 @@ Superseded (P1, browse only, no pinning):
 The cards (1 Dec 1:51 PM, "more cards to work in?": every card that reads the patient on screen is in, 19):
 - Pressure: Pressure along the circuit, HVPG and PPG ladder, Where the blood goes, Where the liver's blood comes from (1 Dec, 2:17 PM), Across the lobule, Pressures over time, HVPG tracing (finished, at the patient's free and wedged pressures). ~~Readouts~~ (removed 2:34 PM).
 - Look inside: Stiffness bar, Spleen stiffness (2:17 PM), Abdomen and ascites, Portal vein cross-section, ~~The two walls~~ (removed 2:17 PM), Doppler ultrasound, FibroScan, Endoscopy (the Tests card's own panes).
-- Decide: Algorithm path, Can carvedilol be stopped?, Hold or restart carvedilol (2:17 PM), Baveno VIII at a first visit (the Stiffness talk's zones slide with the patient's point), Trials.
+- Decide: First visit path (named "Algorithm path" until 1 Dec, his pick 52), Can carvedilol be stopped?, Hold or restart carvedilol (2:17 PM), Baveno VIII at a first visit (the Stiffness talk's zones slide with the patient's point), Trials.
 - Course: Bedside monitor, Lymph and ascites (was Starling forces; 1 Dec it became the Ascites talk's own card, window and forces, his "the one we have now sucks").
 Left on their slides: cards that compare several patients or play a slide's own course (the all-patients table, the plane of a talk's patients, curves, forests, the event graphs). An instrument card puts no device on the figure.
 
@@ -134,3 +134,7 @@ Built from the slide cards, fed the patient on screen; they use the existing reg
 ## Pinned cards that do not fit (rec 43, his pick 1, 1 Dec 2026)
 - His pick: "Cards that do not fit wait off the column, and the Edit line says '1 more pinned card, no room on this screen'. Nothing scrolls, nothing is cut." Rejected: 2, keep the scroll.
 - Built: the column stands the first pinned cards, in order, that fit its height with the readings and the Edit line (place.ts pinsThatFit); the rest stay pinned, unseen and off the column's flow, and come back where they stand once there is room. The Edit line says how many wait. The column never scrolls (`.wg-col` overflow hidden). This replaces rec 3's "it scrolls only when the pins were saved on a taller screen".
+
+## Decide: names and order (1 Dec, his pick 52, second card review)
+- "Algorithm path" is now **First visit path** everywhere it shows (the gallery, the card's head, Search, the tutorial).
+- Decide is ordered by use: the three cards that answer "what next" for the patient on screen first (What each treatment would do, What if one setting swept, First visit path), then Baveno VIII at a first visit, Child–Pugh and MELD, the ascites and clot paths, the two carvedilol paths, Closest trial, Watch a procedure.

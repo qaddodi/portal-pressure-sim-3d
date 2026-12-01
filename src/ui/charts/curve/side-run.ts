@@ -2,11 +2,15 @@
 // figure's clock never pauses for a sweep (each step settles the model, about 0.4 s of work). A chain is cut in up to three runs, one per engine, all at once, but
 // only where a step starts again from the start state (`restart`) and so owes nothing to the step before: each run then gives the same numbers, to the last bit, as
 // the one chain the page ran before and the bake runs (charts/baked/make.ts; tests/side-run.test.ts). A chain with no such step (a course's days, a sweep whose points
-// follow on) runs whole on one engine. The engines start on the first sweep (never at boot) and are let go after IDLE_MS with nothing to do.
+// follow on) runs whole on one engine. The engines start on the first sweep (never at boot) and are let go after IDLE_MS with nothing to do. A phone runs one sweep engine, never three
+// (Fable second card review, rec 62: three more engines beside the live one and the figure is the memory that gets an iPhone's page reloaded, and the app must never reload): every
+// run then goes, one after the other, to that one engine, and gives the same numbers.
 import { enginePool, type Second } from '../../../engine/pool.ts';
 import { sequencer } from '../../../decks/hp/numbers.ts';
 import { clock, type TimerId } from '../../../clock/frame.ts';
 import type { State } from './data.ts';
+import { useUi } from '../../ui-store.ts';
+import { isPhone, type DeviceClass } from '../../layout/device.ts';
 
 export const IDLE_MS = 60000;
 
@@ -39,6 +43,8 @@ let lanes: Lane[] | null = null;
 let nextReq = 1;
 const lanesOf = (): Lane[] => (lanes ??= enginePool.sweeps.map((c) => ({ c, queue: Promise.resolve(), busy: 0, rest: undefined })));
 const quietest = (ls: Lane[]): Lane => ls.reduce((a, b) => (b.busy < a.busy ? b : a));
+/** How many sweep engines this screen runs: one on a phone, all three elsewhere (rec 62). */
+export const sweepEnginesFor = (device: DeviceClass): number => (isPhone(device) ? 1 : enginePool.sweeps.length);
 
 /** One run on one engine, after what it is already doing: every step's state, in order. */
 function runOn(l: Lane, steps: unknown[], base: unknown): Promise<State[]> {
@@ -58,7 +64,7 @@ function runOn(l: Lane, steps: unknown[], base: unknown): Promise<State[]> {
 /** A chain of steps from `base` (null or undefined: a fresh model) on the sweep engines: every step's state in order, or null when the engine failed. */
 export function sideRun(steps: unknown[], base: unknown): Promise<State[] | null> {
   if (!steps.length) return Promise.resolve([]);
-  const ls = lanesOf(), ps = pieces(steps, base, ls.length);
+  const ls = lanesOf().slice(0, sweepEnginesFor(useUi.getState().device)), ps = pieces(steps, base, ls.length);
   // (the busiest engines get the later runs: a lone run goes to the quietest)
   const order = [...ls].sort((a, b) => a.busy - b.busy);
   return Promise.all(ps.map(([a, b], j) => runOn(ps.length === 1 ? quietest(ls) : order[j]!, steps.slice(a, b), base))).then((parts) => parts.flat(), () => null);

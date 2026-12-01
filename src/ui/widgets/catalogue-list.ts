@@ -43,20 +43,21 @@ export const REGISTRY = [
   { id: 'doppler', group: 'Look inside', name: 'Doppler ultrasound', kind: 'doppler', pane: 'doppler', twin: { shares: ['tests/doppler/DopplerPane.tsx'] } },
   { id: 'fibroscan', group: 'Look inside', name: 'FibroScan', kind: 'fibroscan', pane: 'fibroscan', twin: { shares: ['tests/fibro/FibroPane.tsx'] } },
   { id: 'endoscopy', group: 'Look inside', name: 'Endoscopy', kind: 'scope', pane: 'endoscopy', twin: { shares: ['tests/endo/EndoPane.tsx'] } },
-  { id: 'path', group: 'Decide', name: 'Algorithm path', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
-  { id: 'stopcarv', group: 'Decide', name: 'Can carvedilol be stopped?', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
-  { id: 'holdcarv', group: 'Decide', name: 'Hold or restart carvedilol', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
-  // (the model's own ascites and portal vein clot light their Baveno VIII paths; owner 1 Dec 2026, Fable rec 37. The other paths stay on slides: they need a history the model lacks.)
-  { id: 'ascites', group: 'Decide', name: 'Ascites path', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
-  { id: 'pvtocc', group: 'Decide', name: 'Portal vein clot path', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
-  { id: 'zones', group: 'Decide', name: 'Baveno VIII at a first visit', kind: 'criteria', pane: null, twin: { shares: ['charts/criteria/CriteriaCard.tsx'] } },
-  { id: 'scores', group: 'Decide', name: 'Child–Pugh and MELD', kind: 'scores', pane: null, twin: { shares: ['charts/scores/ScoresCard.tsx'] } },
-  { id: 'trials', group: 'Decide', name: 'Closest trial', kind: 'trial', pane: 'trials', twin: { shares: ['charts/trial/TrialCard.tsx'] } },
-  // (the Tests card's IR Watch row and its PPG by IR as a card, owner's pick B1, docs/approved/card-controls.md; a slide's procedure is the deck's step rail, not a data card)
-  { id: 'watch', group: 'Decide', name: 'Watch a procedure', kind: 'watch', pane: null, twin: { shares: [], differs: "No slide twin: a slide's procedure is the deck's step rail, not a data card" } },
+  // (Decide by use, owner's pick 52, 1 Dec 2026: the three cards that answer "what next" for the patient on screen first, then the scores and paths, then the trial and the procedures)
   // (the slide decks' treatment menu and curve card on the live patient: Fable cards review recs 31 and 36, owner 1 Dec 2026; widgets/decide.tsx)
   { id: 'treat', group: 'Decide', name: 'What each treatment would do', kind: 'menu', pane: null, twin: { shares: ['charts/menu/MenuCard.tsx'] } },
   { id: 'whatif', group: 'Decide', name: 'What if, one setting swept', kind: 'curve', pane: null, twin: { shares: ['charts/curve/CurveCard.tsx'] } },
+  { id: 'path', group: 'Decide', name: 'First visit path', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
+  { id: 'zones', group: 'Decide', name: 'Baveno VIII at a first visit', kind: 'criteria', pane: null, twin: { shares: ['charts/criteria/CriteriaCard.tsx'] } },
+  { id: 'scores', group: 'Decide', name: 'Child–Pugh and MELD', kind: 'scores', pane: null, twin: { shares: ['charts/scores/ScoresCard.tsx'] } },
+  // (the model's own ascites and portal vein clot light their Baveno VIII paths; owner 1 Dec 2026, Fable rec 37. The other paths stay on slides: they need a history the model lacks.)
+  { id: 'ascites', group: 'Decide', name: 'Ascites path', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
+  { id: 'pvtocc', group: 'Decide', name: 'Portal vein clot path', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
+  { id: 'stopcarv', group: 'Decide', name: 'Can carvedilol be stopped?', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
+  { id: 'holdcarv', group: 'Decide', name: 'Hold or restart carvedilol', kind: 'path', pane: null, twin: { shares: ['charts/path/PathCard.tsx'] } },
+  { id: 'trials', group: 'Decide', name: 'Closest trial', kind: 'trial', pane: 'trials', twin: { shares: ['charts/trial/TrialCard.tsx'] } },
+  // (the Tests card's IR Watch row and its PPG by IR as a card, owner's pick B1, docs/approved/card-controls.md; a slide's procedure is the deck's step rail, not a data card)
+  { id: 'watch', group: 'Decide', name: 'Watch a procedure', kind: 'watch', pane: null, twin: { shares: [], differs: "No slide twin: a slide's procedure is the deck's step rail, not a data card" } },
   // (Course holds the cards of time, Fable rec 39, 1 Dec: the beat card moves here; rec 34: the long view of the record since the page began, with every change marked, is Tests' own
   // Over time pane, the only home of that view outside Tests)
   { id: 'overtime', group: 'Course', name: 'Pressures over time', kind: 'trace', pane: null, twin: { shares: ['tests/slide/BeatCard.tsx'] } },

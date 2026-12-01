@@ -10,15 +10,17 @@ import { RecordStop } from '../capture/RecordIndicator.tsx';
 import { Fragment } from 'react';
 import { useUpdate } from '../../pwa/update-state.ts';
 import { useWidgets } from '../widgets/store.ts';
+import { warmWidgets } from '../widgets/WidgetsLayer.tsx';
 
 const ICON: Record<string, string> = { treat: 'pill', tests: 'gauge', search: 'search', layers: 'layers', settings: 'gear' };
 const FEATURE: Record<string, FeatureId> = { treat: 'treat', tests: 'tests' };
 
-/** Cards: one card at the foot to browse (docs/approved/widget-cards.md, P1); a second tap shuts it. It shuts what else stands over the foot first. */
+/** Cards: one card at the foot to browse (docs/approved/widget-cards.md, P1); a second tap shuts it. It shuts what else stands over the foot first.
+ *  A finger's first touch reads the cards' code in (rec 63). */
 function CardsTab() {
   const open = useWidgets((s) => s.open);
   return (
-    <button type="button" className="nb-tab" data-tab="cards" aria-pressed={open} onClick={() => {
+    <button type="button" className="nb-tab" data-tab="cards" aria-pressed={open} onPointerDown={warmWidgets} onClick={() => {
       if (!open) useShell.getState().close();
       useWidgets.getState().toggle();
     }}>

@@ -9,6 +9,7 @@ import { useCompare } from '../compare/store.ts';
 import { onFrame, useEngine } from '../../engine/index.ts';
 import { healthyFp, healthyNow } from '../charts/profile/data.ts';
 import { clock } from '../../clock/frame.ts';
+import { useParamsTick } from '../../engine/store.ts';
 
 import type { LumenParams } from '../charts/lumen/model.ts';
 import type { FluidParams } from '../charts/fluid/data.ts';
@@ -95,4 +96,10 @@ export function usePinnedFp(): ChartFp | null {
     const fp: unknown = snap ? frameFp(snap.frame, snap.params) : null;
     return isChartFp(fp) ? fp : null;
   }, [snap]);
+}
+
+/** Which patient the cards draw for, as one string (the preset and the settings' tick): a new patient is the moment a card or a tile that failed tries again by itself (Fable rec 60). */
+export function usePatientKey(): string {
+  const preset = useEngine((s) => s.presetId), tick = useParamsTick((s) => s.tick);
+  return `${preset ?? ''}|${tick}`;
 }

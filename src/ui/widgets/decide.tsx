@@ -18,7 +18,7 @@ import { paramsId } from '../tests/ir/curves-model.ts';
 import { SETTLE_MS } from '../tests/ir/copied/curves-parts.copied.js';
 import { useParamsTick } from '../action/params.ts';
 import { useLiveFp } from './live.ts';
-import { useEngineAwake } from '../cards/CardBoundary.tsx';
+import { useEngineAwake, useResting } from '../cards/CardBoundary.tsx';
 import { DEFAULT_TUNE, useWidgets } from './store.ts';
 import { sweepTool, type Sweep } from './decide-tools.ts';
 import { sideRun } from '../charts/curve/side-run.ts';
@@ -29,26 +29,39 @@ function patientKey(presetId: string | null | undefined, params: unknown, f: { c
   return `${presetId ?? ''}|${paramsId(params)}|${day}`;
 }
 
+/** One snapshot of the patient for both cards (Fable rec 62): the two cards ask for the same patient (`want`) and share one request to the engine, never one each. */
+let shared: { want: string; p: Promise<{ id: string; slide: SlideState } | null> } | null = null;
+function snapFor(want: string): Promise<{ id: string; slide: SlideState } | null> {
+  if (shared?.want === want) return shared.p;
+  const p = (async () => {
+    let r: unknown;
+    try { r = await engine().request({ type: 'snapshot' }); } catch { return null; }
+    const snap = (r as { snap?: unknown } | null)?.snap, fp = liveFp();
+    return snap && fp ? { id: `widget|${want}`, slide: { fp: fp as Fp, params: patient.params, snap } } : null;
+  })();
+  shared = { want, p };
+  // (a failed ask is not kept: the next one asks again)
+  void p.then((v) => { if (!v && shared?.p === p) shared = null; });
+  return p;
+}
+
 /** The live patient as a slide's state (its fingerprint, settings and a snapshot of the model to start each step from), once it has stood still for SETTLE_MS; null until then. `id` names it in the
- *  cards' kept results, so the same patient is never worked out twice. */
+ *  cards' kept results, so the same patient is never worked out twice. Nothing is asked while the card rests (rec 61): a card below the fold, turned over, or away asks for nothing, and
+ *  so starts no sweep, until it is seen. */
 function useLiveSlide(): { id: string; slide: SlideState } | null {
   useParamsTick((s) => s.tick);
   // (the frames are watched for the disease clock's day only: the key is a string, so a beat that changes nothing it names renders nothing)
-  // (unseen, the card rests and sweeps nothing new: cards/CardBoundary.tsx)
   const want = useEngineAwake((s) => { void s.frames; return patientKey(s.presetId, patient.params, latest.frame); });
+  const resting = useResting();
   const [got, setGot] = useState<{ id: string; slide: SlideState } | null>(null);
   const tok = useRef(0);
+  const have = got?.id === `widget|${want}`;
   useEffect(() => {
+    if (resting || have) return undefined;
     const my = ++tok.current;
-    const t = clock.after(async () => {
-      let r: unknown;
-      try { r = await engine().request({ type: 'snapshot' }); } catch { return; }
-      const snap = (r as { snap?: unknown } | null)?.snap, fp = liveFp();
-      if (my !== tok.current || !snap || !fp) return;
-      setGot({ id: `widget|${want}`, slide: { fp: fp as Fp, params: patient.params, snap } });
-    }, SETTLE_MS);
+    const t = clock.after(() => { void snapFor(want).then((v) => { if (v && my === tok.current) setGot(v); }); }, SETTLE_MS);
     return () => clock.cancel(t);
-  }, [want]);
+  }, [want, resting, have]);
   return got;
 }
 
@@ -64,7 +77,8 @@ export function WhatIfPicture(): ReactNode {
   const live = useLiveSlide(), fp = useLiveFp();
   const tool = useMemo(() => sweepTool(sweep, live?.slide.params ?? patient.params), [sweep, live]);
   const now = useMemo(() => (fp ? { params: patient.params, fp: fp as Fp } : null), [fp]);
-  // (each point starts again from the patient's own snapshot, so the sweep is cut over the three sweep engines; the slide decks' chained sweeps keep their chain, side-run.ts)
+  // (each point starts again from the patient's own snapshot, so the sweep is cut over the sweep engines (three on a Mac, one on a phone);
+  // the slide decks' chained sweeps keep their chain, side-run.ts)
   const run = useMemo<RunFn | undefined>(() => {
     if (!live) return undefined;
     return (steps, from) => sideRun(steps.map((s) => ({ ...(s as object), restart: true })), from === undefined ? live.slide.snap : from);
