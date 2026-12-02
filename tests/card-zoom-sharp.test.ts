@@ -56,7 +56,7 @@ test('the card-zoom class names the zoom reads are the ones every card wears (th
 // ── a landed zoom is laid out at its real size: nothing is scaled at rest, so every browser draws it natively (card-zoom-settle.ts) ──
 import { createClock } from '../src/clock/frame.ts';
 import { createCardZoom } from '../src/ui/cards/card-zoom.ts';
-import { settleByZoom, grown, SETTLE_TOL } from '../src/ui/cards/card-zoom-settle.ts';
+import { settleByZoom, unsettle, grown, SETTLE_TOL } from '../src/ui/cards/card-zoom-settle.ts';
 
 type Style = ReturnType<typeof styl>;
 const styl = (init: Record<string, string> = {}) => {
@@ -157,4 +157,28 @@ test('a zoom whose layout could not be laid out stays a scale and still works (t
 test('the card measures its own height through the carrier zoom (a rect under it is s times the card)', () => {
   const t = text('src/ui/cards/CardFrame.tsx');
   assert.equal((t.match(/\/ \(scaleOf\(el\) \* carrierZoomOf\(el\)\)/g) ?? []).length, 2, 'both measures divide it out');
+});
+
+test('a carrier the ?zoom2d flag wrote flat is laid out too, and put back as it was', () => {
+  const pg = page({ rest: REST });
+  pg.carrier.style.setProperty('transform', `translate(${REST.left}px, ${REST.top}px)`);
+  const got = settleByZoom([{ els: [pg.card as never], rest: REST, unit: 1 }], CUR, CX, CY, 2);
+  assert.ok(got, 'laid out');
+  const want = grown(REST, CUR, CX, CY), at = pg.card.getBoundingClientRect();
+  assert.ok(Math.abs(at.left - want.left) <= SETTLE_TOL && Math.abs(at.top - want.top) <= SETTLE_TOL);
+  unsettle(got!);
+  assert.equal(pg.carrier.style.v.transform, `translate(${REST.left}px, ${REST.top}px)`);
+  assert.equal(pg.carrier.style.v.zoom, undefined);
+});
+
+// Layout is unchanged by the swap: a carrier under `zoom: s` lays its card out as it did at rest (same width times s, same wraps), so any code that sizes itself from a rect divides the carrier zoom
+// out, wherever it reads one. Every file that divides a rect by `scaleOf` must divide `carrierZoomOf` too.
+test('every rect read that divides out a card scale also divides out the landed carrier zoom', () => {
+  for (const f of files) {
+    if (f === 'src/ui/charts/fit.ts' || !/\.(ts|tsx)$/.test(f)) continue;
+    const t = text(f);
+    for (const [i, line] of t.split('\n').entries()) {
+      if (/getBoundingClientRect\(\)[^;]*\/[^;]*\bscaleOf\(/.test(line) && !/ratings|plot\/scales/.test(f)) assert.match(line, /carrierZoomOf\(/, `${f}:${i + 1}`);
+    }
+  }
 });

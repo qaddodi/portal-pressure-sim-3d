@@ -17,7 +17,7 @@ export interface Group { els: El[]; rest: Box; unit: number }
 
 export interface Settled { carriers: { pos: El; was: string; wasTransition: string; written: string }[]; scaled: El[] }
 
-const TRANSLATE3D = /^translate3d\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px,\s*0(?:px)?\s*\)$/;
+const TRANSLATE3D = /^translate(?:3d)?\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px(?:,\s*0(?:px)?)?\s*\)$/;   // (the planner's translate3d, or the flat translate ?zoom2d=1 wrote)
 /** How near the cards must stand to where the scale had them, px on the glass. */
 export const SETTLE_TOL = 0.5, SETTLE_FAIL = 1.5, SETTLE_READS = 4;
 
