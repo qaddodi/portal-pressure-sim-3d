@@ -11,7 +11,7 @@ What it is: `/preview/?promotion` (`src/ui/debug/promo`, how to use it in `docs/
 - **Safe edges** (Mohammad, 25 Nov: "lay out like a real iPhone"): the iPhone and iPad frames give the app the device's safe edges (`?safe=`, iPhone 47 px top and 34 bottom, iPad 24 and 20, `FRAME_SAFE` in promo/frames.ts), so the figure fills the screen and the cards and pill stay clear of the camera pill, the home bar and the round corners, as on the device. The app reads them from `--safe-t/r/b/l` (shell/global.css).
 - **The device** is drawn from a few rounded shapes, never a copy of a maker's artwork, with no logo or model name on it. Mac: a dark lid with a thin bezel and a small camera, a thin silver base with a thumb notch. iPhone: a dark rounded body with side buttons, a camera pill and a home bar over the screen. iPad: a dark rounded body with an even bezel and a camera dot.
 - **The backdrop** is dark (a slow diagonal from #12141a to #1b1a2c) with three soft glows in the logo's own colours (blue top left, pink bottom right, violet in the middle) and a soft shadow under the device.
-- **The brand** stands centered above the device: the app's mark (`public/brand/mark.svg`) and "Portal Pressure Simulator" in Source Serif 4 semibold, off-white.
+- **The brand** stands centered above the device: the app's mark (`public/brand/mark.svg`) and "Portal Pressure Simulator" in Fraunces semibold, off-white.
 - **Never in a picture:** the feedback email (a build variable the capture never draws), a build or time stamp, the PREVIEW tab.
 
 ## The set

@@ -125,7 +125,7 @@
   --hit: 36px; /* minimum pointer target; 44px on touch */
   --font-ui: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-num: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Source Serif 4', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --font-display: var(--display);   /* an alias of the one display token (--display, shell/global.css): the face is named there and nowhere else */
   /* One capital-letter style (17 Oct) for tile names, the data card header, the deck tab, table heads, kickers and figure labels. */
   --caps-w: 600; --caps-ls: .06em;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;

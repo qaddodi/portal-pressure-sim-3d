@@ -1,7 +1,7 @@
 /* Global ground rules. Look tokens (--bg, --surface, --text…) come from the 2D stylesheet (src/ui/styles/tokens.css) by html[data-theme] and [data-palette], set by applyLook (src/looks/looks.ts); the scene's own tones are written inline. */
 :root {
   --ui: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;   /* (2D tokens.css --font-ui, whole: the fallbacks size the text the same before Inter is in) */
-  --display: 'Source Serif 4', Georgia, serif;
+  --display: 'Fraunces', Georgia, serif;   /* the ONE display token: every title, name and sheet heading (src/ui/type-faces.ts is its copy for non-CSS code; tests/display-one-token.test.ts) */
   --safe-t: env(safe-area-inset-top, 0px); --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px);
   /* The motion scale is 2D's (styles/tokens.css: --d-flip, --d-small, --d-surface, --ease-arrive, --ease-move, --ease-in; src/ui/motion.ts is its TS copy), never retyped here. These are the 3D-only times that are

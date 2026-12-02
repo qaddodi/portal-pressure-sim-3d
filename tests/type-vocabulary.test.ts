@@ -53,12 +53,12 @@ test('chart words and label runs written in TS keep to the same weights and trac
   });
 });
 
-test('the symbols the Google latin subsets leave out are served in Inter and Source Serif 4 (they were drawn in Arial)', () => {
+test('the symbols the Google latin subsets leave out are served in Inter and Fraunces (they were drawn in Arial)', () => {
   const css = readFileSync('public/fonts/fonts.css', 'utf8');
   const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]!);
   const ranges = (family: string) => faces.filter((b) => b.includes(`font-family: '${family}'`)).flatMap((b) => [...(b.match(/unicode-range:\s*([^;]*);/)?.[1] ?? '').matchAll(/U\+([0-9A-F]+)(?:-([0-9A-F]+))?/gi)].map((r) => [parseInt(r[1]!, 16), parseInt(r[2] ?? r[1]!, 16)] as const));
   const covered = (family: string, cp: number) => ranges(family).some(([a, b]) => cp >= a && cp <= b);
-  for (const ch of '≥≤→←≈▲▼✓≠√∞') for (const fam of ['Inter', 'Source Serif 4']) assert.ok(covered(fam, ch.codePointAt(0)!), `${ch} is in a ${fam} face's unicode-range`);
-  for (const f of ['inter-symbols.woff2', 'source-serif-4-symbols.woff2']) assert.ok(statSync(`public/fonts/${f}`).size > 1000, `${f} exists`);
+  for (const ch of '≥≤→←≈▲▼✓≠√∞') for (const fam of ['Inter', 'Fraunces']) assert.ok(covered(fam, ch.codePointAt(0)!), `${ch} is in a ${fam} face's unicode-range`);
+  for (const f of ['inter-symbols.woff2', 'fraunces-latin.woff2', 'fraunces-latin-ext.woff2']) assert.ok(statSync(`public/fonts/${f}`).size > 1000, `${f} exists`);
   assert.match(readFileSync('src/boot/fonts.ts', 'utf8'), /≥.*→/, 'the first card waits for the symbols');
 });

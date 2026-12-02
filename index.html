@@ -108,7 +108,7 @@
     /* the mark is inline SVG (no request: it is there at first paint, never an image that arrives after it) */
     #boot .boot-mark { display: block; width: 64px; height: 64px; border-radius: 23.4%; background: #16181D; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
     /* the name appears (200 ms) once its face is in, by 800 ms at the latest, and then stays in the face it appeared in: a late face is never swapped in under it (the script sets data-name) */
-    #boot .boot-name { font: 600 20px/1.2 var(--display, "Source Serif 4", Georgia, serif); letter-spacing: -.01em; color: var(--bt); opacity: 0; transition: opacity 200ms ease; animation: boot-name-in 200ms ease 800ms forwards; }
+    #boot .boot-name { font: 600 20px/1.2 var(--display, "Fraunces", Georgia, serif); letter-spacing: -.01em; color: var(--bt); opacity: 0; transition: opacity 200ms ease; animation: boot-name-in 200ms ease 800ms forwards; }
     #boot[data-name] .boot-name { opacity: 1; animation: none; }
     #boot[data-name="fallback"] .boot-name { font-family: Georgia, "Times New Roman", serif; }
     /* the wait bar, there from the first paint (it eases in with the cover, 240 ms, no delay: plan 49). Two layers of the same colour: u is a creep the compositor runs alone (a transform animation, 0 to .3 over 8 s on a decelerating curve), so the bar moves even while the main thread
@@ -218,7 +218,7 @@ function slow(){if(startedAt)show('Still loading…','<p>This is taking much lon
 function offline(){show('You’re offline','<p>You’re offline and the simulator isn’t saved on this device yet. Connect to the internet and it will load; after that it also works without a connection.</p>',phase(),KEEP,'slow')}
 /* The name waits for its face (at most NAME_MS), then shows in the face it has by then, so it neither pops in unstyled nor swaps later (index.html's CSS: data-name). */
 function named(how){var el=document.getElementById('boot');if(el&&!el.getAttribute('data-name'))el.setAttribute('data-name',how)}
-var fonts=w.document&&document.fonts;if(fonts&&fonts.load){try{fonts.load('600 20px "Source Serif 4"','Portal Pressure Simulator 3D').then(function(){named('1')},function(){named('fallback')})}catch(e){}}
+var fonts=w.document&&document.fonts;if(fonts&&fonts.load){try{fonts.load('600 20px "Fraunces"','Portal Pressure Simulator 3D').then(function(){named('1')},function(){named('fallback')})}catch(e){}}
 setTimeout(function(){named('fallback')},NAME_MS);
 try{var mt=document.querySelector&&document.querySelector('meta[name="pps-boot-bytes"]');total=mt?parseInt(mt.getAttribute('content'),10)||0:0}catch(e){}
 w.ppsBootTimer=setTimeout(tick,TICK_MS)})();</script>
