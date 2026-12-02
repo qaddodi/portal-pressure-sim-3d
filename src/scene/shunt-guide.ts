@@ -1,6 +1,7 @@
 // The shunt's guide (2D stage-hover.js shuntMove, styles .stent-guide): from the vessel the shunt starts at, a dashed line follows the pointer in the accent colour (the danger colour while the pointer is
 // over a vessel it cannot join), 2.5 px wide, dashes 6 on 4 off, round at its ends. One quad in the figure's plane, its dashes cut in the fragment shader by screen pixels, drawn over everything on the vessels' pass.
 import { LOOKS } from '../looks/looks.ts';
+import { linearTone } from './colour.ts';
 import { Color, DoubleSide, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
 import { VESSEL_LAYER } from './layers.ts';
 import { Ease } from '../clock/ease.ts';
@@ -35,7 +36,7 @@ export class ShuntGuide {
     this.mix = new Ease(1, 'shunt-guide-colour', (k) => (this.mat.uniforms.color!.value as Color).copy(this.from).lerp(this.to, k), c);
     this.mat = new ShaderMaterial({ name: 'shunt guide',
       vertexShader: VS, fragmentShader: FS, transparent: true, depthTest: false, depthWrite: false, side: DoubleSide,
-      uniforms: { color: { value: new Color(LOOKS.light.accent) }, lenPx: { value: 1 }, widthPx: { value: WIDTH_PX }, dash: { value: DASH_PX }, gap: { value: GAP_PX }, alpha: { value: 0 } },
+      uniforms: { color: { value: linearTone(LOOKS.light.accent) }, lenPx: { value: 1 }, widthPx: { value: WIDTH_PX }, dash: { value: DASH_PX }, gap: { value: GAP_PX }, alpha: { value: 0 } },
     });
     this.mesh = new Mesh(new PlaneGeometry(1, 1), this.mat);
     this.mesh.renderOrder = 1100; this.mesh.frustumCulled = false; this.mesh.visible = false; this.mesh.name = 'shunt-guide';
@@ -57,8 +58,8 @@ export class ShuntGuide {
     // the colour: the first one it shows in is its own; a different one (the pointer is over a vessel it cannot join) mixes in from where the colour stands
     if (color !== this.goal) {
       this.goal = color;
-      if (this.want || this.fade.value > 0.002) { this.from.copy(u.color!.value as Color); this.to.set(color); this.mix.snap(0, true); this.mix.to(1, { ms: D_FLIP, curve: easeMove }); }
-      else { this.from.set(color); this.to.set(color); this.mix.snap(1, true); (u.color!.value as Color).set(color); }
+      if (this.want || this.fade.value > 0.002) { this.from.copy(u.color!.value as Color); linearTone(color, this.to); this.mix.snap(0, true); this.mix.to(1, { ms: D_FLIP, curve: easeMove }); }
+      else { linearTone(color, this.from); this.to.copy(this.from); this.mix.snap(1, true); (u.color!.value as Color).copy(this.from); }
     }
     this.want = true;
     this.fade.to(1, { ms: D_FLIP, curve: easeMove });

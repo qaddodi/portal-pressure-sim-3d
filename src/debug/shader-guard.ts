@@ -21,7 +21,7 @@ const isShader = (m: Material | undefined): m is ShaderMaterial => !!m && (m as 
 export function plainFor(m: ShaderMaterial): MeshBasicMaterial {
   const u = m.uniforms as Record<string, { value?: unknown } | undefined>;
   const c = u.color?.value ?? u.inkColor?.value;
-  const colour = c instanceof Color ? c.clone().convertSRGBToLinear() : new Color(0x888888);
+  const colour = c instanceof Color ? c.clone() : new Color(0x888888);
   return new MeshBasicMaterial({ color: colour, side: DoubleSide, name: 'plain (shader failed)' });
 }
 

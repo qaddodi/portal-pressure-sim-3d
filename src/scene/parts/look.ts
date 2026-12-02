@@ -1,7 +1,8 @@
 // The look (palette, clear colour), the phone layout, the patient data bound to the figure, and the colour lens.
 // Part of CelScene (scene.ts): these methods are mixed into the class, so `this` is the scene. Moved from scene.ts as they were.
 import { Color, type DataTexture } from 'three';
-import { groundFor } from '../ground.ts';
+import { mixInLinear } from '../colour.ts';
+import { rawColor } from '../materials/cel.ts';
 import type { LensId } from '../lenses/model.ts';
 import { type LookId, type Palette, PALETTES } from '../palette.ts';
 import { TEXTURE_WIDTH } from '../../engine/vessel-data.ts';
@@ -29,15 +30,13 @@ export const lookPart = scenePart<CelScene>()({
     this.moving = true;
   },
   /** The canvas ground, for the renderer's clear colour. */
-  get background(): Color { return new Color(PALETTES[this.look].bg); },
-  clearColor(intoTexture = false): Color {
+  get background(): Color { return rawColor(PALETTES[this.look].bg); },
+  /** The colour the renderer clears to, on every path: the page's own ground as its numbers are (colour.ts), eased toward the circuit map's ground. */
+  clearColor(): Color {
     const ground = MAP_LOOKS[this.look]?.ground;
-    this.clear.set(PALETTES[this.look].bg);
-    if (ground) this.clear.lerp(this.mapGround.set(ground), mapRamp(this.circuit.t));
-    // Into the anti-aliasing pass's texture (post-aa.ts) three clears in its linear working space and the pass writes the canvas the picture's own numbers (every shader of the figure writes sRGB
-    // numbers as they are), so the ground would land as the LINEAR value of the page's colour: #F1EBE0 as #E0D4BE and Dark's #1A1917 as near black, a visible plate behind the figure against the
-    // chrome. The ground is therefore stored as its own numbers there (rawColor's rule); straight to the canvas three converts it itself.
-    return groundFor(this.clear, intoTexture);
+    rawColor(PALETTES[this.look].bg, this.clear);
+    if (ground) mixInLinear(this.clear, rawColor(ground, this.mapGround), mapRamp(this.circuit.t));
+    return this.clear;
   },
   setPhone(phone: boolean): void {
     this.phone = phone;

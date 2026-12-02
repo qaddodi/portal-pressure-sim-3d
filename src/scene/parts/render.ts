@@ -20,7 +20,7 @@ export const renderPart = scenePart<CelScene>()({
   render(gl: WebGLRenderer): void {
     if (!this.rig.placed) { gl.clear(); return; }
     const lap = lapTimer(this.systemMs);   // (the render phase's laps share update()'s record, named 'render: ...': the audit's per-step table names the system that costs a frame)
-    gl.setClearColor(this.clearColor(this.post.on));
+    gl.setClearColor(this.clearColor());
     const dpr = gl.getPixelRatio?.() ?? 1;
     this.shared.dpr.value = dpr;
     this.blood.shared.dpr.value = dpr;   // (the vessels' line is set in CSS px and converted with it)
@@ -75,7 +75,7 @@ export const renderPart = scenePart<CelScene>()({
     const sp = into ? this.split : null;   // (the split orbit: the twin is drawn into its region of this target first, then this scene's passes are confined to theirs)
     if (sp && into) {
       const r = splitRegions(into.width, into.height, sp.at);
-      sp.drawTwin(gl, into, r.twin, dpr); gl.setClearColor(this.clearColor(true));
+      sp.drawTwin(gl, into, r.twin, dpr); gl.setClearColor(this.clearColor());
       confine(into, r.main); gl.setRenderTarget(into);   // (a target's scissor is taken when it is set)
     }
     cam.layers.set(0);
@@ -106,7 +106,7 @@ export const renderPart = scenePart<CelScene>()({
     if (!this.rig.placed) return;
     this.shared.dpr.value = dpr; this.blood.shared.dpr.value = dpr; this.disease.organs.setDpr(dpr); MICRO_DPR.value = dpr;
     const cam = this.rig.camera, mask = cam.layers.mask, ac = gl.autoClear;
-    gl.setClearColor(this.clearColor(true));
+    gl.setClearColor(this.clearColor());
     confine(into, region); gl.setRenderTarget(into);
     gl.autoClear = true; cam.layers.set(0);
     gl.render(this.scene, cam);

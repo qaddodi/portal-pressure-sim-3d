@@ -1,6 +1,7 @@
 import {
   BackSide, type BufferGeometry, Color, DataTexture, FloatType, Group, KeepStencilOp, LinearSRGBColorSpace, Mesh, NearestFilter, NotEqualStencilFunc, ReplaceStencilOp, RGBAFormat, ShaderMaterial, type Texture, Vector2, Vector3,
 } from 'three';
+import '../colour.ts';   // (the figure's colour decision, made before the first colour is set)
 import { HI_NONE, INK_FS, INK_VS, TOON_FS, TOON_VS } from './shaders.ts';
 import { CEL_LIGHT_UNIT } from '../cel-glsl.ts';
 import { type Palette, type ToneKey, flowMarkColours, highlightColour } from '../palette.ts';
