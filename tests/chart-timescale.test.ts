@@ -24,6 +24,8 @@ const TIERS = [0.004, 0.1, 1, 60].map((s) => s * S);
 const wave = (t: number) => Math.sin((t / (0.8 * S)) * Math.PI * 2);
 const fake: RecordSource = {
   visits: () => VISITS,
+  beats: (a, b) => Float64Array.from(BEATS.filter((t) => t >= a && t <= b)),
+  hr: () => 75,
   band(key: TraceKey, a: number, b: number, maxBin: number): Band {
     const bin = [...TIERS].reverse().find((t) => t <= maxBin + 1e-15) ?? TIERS[0]!;
     const n = Math.max(0, Math.floor((b - a) / bin) + 1), x = new Float64Array(n), lo = new Float32Array(n), hi = new Float32Array(n), mean = new Float32Array(n);
@@ -190,4 +192,12 @@ test('the hand-over inside a visit: the HVPG is read up to the stent\'s second, 
   const hv = calls.filter((c) => c.startsWith('hvpg')).map((c) => c.split(' ').map(Number)), pp = calls.filter((c) => c.startsWith('ppg')).map((c) => c.split(' ').map(Number));
   assert.ok(hv.length && hv.every((c) => c[2]! <= stentAt + 1e-12), 'no HVPG at or after the stent');
   assert.ok(pp.length && pp.every((c) => c[1]! >= stentAt - 1e-12), 'no PSG before the stent');
+});
+
+test('the EKG lane takes its beats from the record when the caller gives none, and only for windows of 30 s or less', () => {
+  const own = (win: [number, number]) => bigFrame(inp({ win, ekg: null }), ctxOf('light', 1024)).geo.lanes.some((l) => l.id === 'ekg');
+  assert.ok(own(WINDOWS['10 s']!));
+  assert.ok(!own(WINDOWS['2 min']!));
+  const none: RecordSource = { ...fake, beats: () => new Float64Array(0) };
+  assert.ok(!bigFrame(inp({ win: WINDOWS['10 s']!, ekg: null, rec: none }), ctxOf('light', 1024)).geo.lanes.some((l) => l.id === 'ekg'), 'no beats kept, no lane');
 });
