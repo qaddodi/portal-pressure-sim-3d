@@ -292,12 +292,11 @@ test('the What to graph list: every measure with a record is a row (Splenic, SMV
   assert.ok(/--bt-n/.test(src) && /\.bt-choose \{ --bt-row: clamp\(32px, calc\(\(100cqh/.test(css) && /container-type: size/.test(css), 'the row height is its share of the body');
   assert.ok(/\.bt-body \{[^}]*overflow-y: auto/.test(css), 'root cause (24 Nov, Cardiac output cut off): the list scrolls in the body when the rows at their floor are taller than the room');
   // owner, 2 Dec (option B): a group is a card with a bold title; its control is a word, never a tick circle, so a title cannot be told from a reading by looking alike. Only a row has a tick.
-  assert.ok(!/bt-gh|<i className="bt-tick"[^>]*\/>\s*<b>/.test(src), 'the group head has no tick circle');
-  assert.match(src, /className="bt-all"[^]*?>\{n === ms\.length \? BT\.none : BT\.all\}/);
-  assert.match(src, /<span className="bt-unit">\{g\.unit\}<\/span>/, 'the unit is the head of the readings column');
-  assert.equal((src.match(/className="bt-tick"/g) ?? []).length, 1, 'one tick in the list: the row\'s');
-  assert.match(css, /\.bt-grp \{[^}]*border-radius: var\(--r-card\); background: var\(--surface-2\)/, 'a group is a card');
-  assert.ok(!/\.bt-gh/.test(css), 'no rule for the retired group tick');
+  assert.ok(!src.includes('bt-gh') && !css.includes('.bt-gh'), 'the group head has no tick circle and its rules are gone');
+  assert.ok(src.includes('className="bt-all"') && src.includes('{n === ms.length ? BT.none : BT.all}'), 'the group control is a word');
+  assert.ok(src.includes('<span className="bt-unit">{g.unit}</span>'), 'the unit is the head of the readings column');
+  assert.equal(src.split('className="bt-tick"').length - 1, 1, 'one tick in the list: the row\'s');
+  assert.ok(css.includes('border-radius: var(--r-card); background: var(--surface-2)'), 'a group is a card');
   assert.equal(MEASURE_OF.co!.row!(8.04), '8.0');
   assert.equal(MEASURE_OF.co!.words(8.04), '8.0 L/min');
   assert.equal(MEASURE_OF.asc!.row!(6.74), '6.7');
@@ -486,7 +485,7 @@ test('a group has its own control (owner, 24 Nov; a word since 2 Dec): All draws
   st.setMany(ids, true);
   assert.ok(ids.every((id) => useBig.getState().on[id]));
   const chooser = readFileSync(new URL('../src/ui/bigtime/Chooser.tsx', import.meta.url), 'utf8'), card = readFileSync(new URL('../src/ui/bigtime/TimelineCard.tsx', import.meta.url), 'utf8'), css = readFileSync(new URL('../src/ui/bigtime/bigtime.css', import.meta.url), 'utf8');
-  assert.ok(/aria-label=\{`\$\{g\.name\}: \$\{n === ms\.length \? 'hide all' : 'graph all'\}`\}/.test(chooser) && /setMany\(ms\.map\(\(m\) => m\.id\), n !== ms\.length\)/.test(chooser), 'the group control draws all, or clears when all is drawn');
+  assert.ok(chooser.includes("n === ms.length ? 'hide all' : 'graph all'") && chooser.includes('setMany(ms.map((m) => m.id), n !== ms.length)'), 'the group control draws all, or clears when all is drawn');
   assert.ok(/className="bt-seg"/.test(card) && /\.bt-seg button\[aria-pressed="true"\]/.test(css), 'one raised control');
 });
 

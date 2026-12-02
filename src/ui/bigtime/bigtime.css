@@ -34,7 +34,7 @@
 /* a group is a card (owner, 2 Dec, option B): a soft block, a bold title, a text control ("All" / "None") and the unit as the head of the readings column. Only a row has a tick circle, so a title never looks like a reading. */
 .bt-grp { margin-bottom: 10px; padding: 0 12px 2px; border-radius: var(--r-card); background: var(--surface-2); }
 .bt-grp header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 40px; padding: 10px 0 6px; border-bottom: 1px solid var(--edge); font: 400 var(--t-cap) / 1.2 var(--ui); }
-.bt-grp header b { min-width: 0; white-space: nowrap; font: 600 calc(var(--t-body) + 1px) / 1.2 var(--ui); color: var(--text); }
+.bt-grp header b { min-width: 0; white-space: nowrap; font: 600 var(--t-val) / 1.2 var(--ui); color: var(--text); }
 .bt-meta { display: flex; align-items: baseline; gap: 12px; flex: none; }
 .bt-unit { min-width: 56px; text-align: right; white-space: nowrap; color: var(--text-3); }
 .bt-all { padding: 4px 0; border: 0; background: none; font: 500 var(--t-cap) / 1.2 var(--ui); color: var(--accent); transition: color var(--d-small) var(--ease); }
