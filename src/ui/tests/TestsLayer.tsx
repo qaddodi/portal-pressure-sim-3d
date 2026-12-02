@@ -42,8 +42,7 @@ import { PANEL_ROLE } from '../surface/kinds.ts';
 import { glideFigures } from './dock/figure-glide.ts';
 import { publishSideWidth } from './dock/app-classes.ts';
 import { useTestsStatus } from './dock/status.ts';
-// @ts-ignore plain JS copied from the 2D app
-import { runSegGlide } from './copied/seg-glide.copied.js';
+import { runSegGlide } from '../treat/seg-glide.copied.ts';
 // @ts-ignore plain JS copied from the 2D app
 import { handOver } from './copied/hand-over.copied.js';
 import { D_FLIP, EASE_IN } from '../motion.ts';

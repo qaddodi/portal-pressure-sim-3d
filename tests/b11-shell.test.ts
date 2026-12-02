@@ -16,7 +16,7 @@ import { attachDivider, sheetHeightOf } from '../src/ui/tests/dock/resize.ts';
 import { need } from '../src/ui/tests/dock/lazy.ts';
 import { TABS } from '../src/ui/tests/panes.ts';
 // @ts-ignore plain JS copied from the 2D app
-import { chosen } from '../src/ui/tests/copied/seg-glide.copied.js';
+import { chosen } from '../src/ui/treat/seg-glide.copied.ts';
 // @ts-ignore plain JS copied from the 2D app
 import { handOver } from '../src/ui/tests/copied/hand-over.copied.js';
 // @ts-ignore plain JS copied from the 2D app
@@ -28,7 +28,7 @@ const safe = { top: 0, right: 0, bottom: 0, left: 0 };
 
 
 test('the copied files say where they come from, and the sideways phone\'s rules are the 2D rules with .app wearing what :has(#dock.side) asked', () => {
-  for (const f of ['seg-glide', 'hand-over', 'stack-plan', 'hold-until-loaded']) assert.match(read(`src/ui/tests/copied/${f}.copied.js`), /^\/\/ Copied from the 2D app at [0-9a-f]{8} /, f);
+  for (const f of ['hand-over', 'stack-plan', 'hold-until-loaded']) assert.match(read(`src/ui/tests/copied/${f}.copied.js`), /^\/\/ Copied from the 2D app at [0-9a-f]{8} /, f);
   const css = read('src/ui/tests/dock/dock-side.generated.css');
   assert.match(css, /\.app\.dock-open\.dock-side \.vdock \{ right: calc\(var\(--safe-r\) \+ var\(--side-ws-w, 340px\)/, 'the play bar ends at the card');
   assert.match(css, /\.app\.dock-open\.dock-side \.vdock \.readouts \{ display: none; \}/);

@@ -38,3 +38,26 @@ test('a frame that really moved (the parent moved, nothing of the control\'s own
   el(parent); const b = frameOf(el(ctl))!;
   assert.equal(b.y - a.y, 40);
 });
+
+// ---- ONE slider (2 Dec 2026): a second copy of it sat in tests/copied/, which a fix to the first never reached; the dock pills ran on the copy, so the stain pill's first glide still started 8 px low ----
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+function walk(dir: string, out: string[] = []): string[] {
+  for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) walk(p, out); else if (/\.(ts|tsx|js)$/.test(n)) out.push(p); }
+  return out;
+}
+test('the gliding selection exists once: one file builds the piece and measures the frame, and the page\'s dock pills run on it', async () => {
+  assert.equal(existsSync('src/ui/tests/copied/seg-glide.copied.js'), false, 'the old second copy is gone');
+  const files = walk('src');
+  const definers = files.filter((f) => { const t = readFileSync(f, 'utf8'); return t.includes('export function startSegGlide') || t.includes('function frameOf(ctl)'); });
+  assert.deepEqual(definers, ['src/ui/treat/seg-glide.copied.ts'], 'only one file defines the slider');
+  const layer = readFileSync('src/ui/tests/TestsLayer.tsx', 'utf8');
+  assert.ok(layer.includes("from '../treat/seg-glide.copied.ts'") && !layer.includes('copied/seg-glide'), 'TestsLayer starts the page\'s glide from the one file');
+  const m = await import('../src/ui/treat/seg-glide.copied.ts') as Record<string, unknown>;
+  for (const name of ['runSegGlide', 'startSegGlideOn', 'startSegGlide', 'glideNow', 'chosen', 'frameOf']) assert.equal(typeof m[name], 'function', name);
+});
+test('the page\'s glide has a handle of its own, so a card starting its glide does not stop it', () => {
+  const t = readFileSync('src/ui/treat/seg-glide.copied.ts', 'utf8');
+  assert.ok(t.includes('let page = null;\nexport function runSegGlide') && t.includes('page?.stop(); page = startSegGlide(root)'));
+  assert.ok(t.includes('export function startSegGlideOn(root) { live?.stop(); live = startSegGlide(root);'));
+});
