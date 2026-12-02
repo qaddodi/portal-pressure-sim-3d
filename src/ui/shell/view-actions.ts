@@ -7,7 +7,7 @@ import { toggleKey } from './views.ts';
 import { notYet } from './words.ts';
 import { freeRoom, viewRoom } from './room.ts';
 import { cutRoom } from '../tests/room.ts';
-import { sceneApi } from '../../scene/api.ts';
+import { sceneApi, sceneBuilt } from '../../scene/api.ts';
 import { useCircuitTurn, screenPortrait } from '../../scene/circuit/pref.ts';
 import { registerFeature } from './features.ts';
 import { dropSelectionForView } from '../action/selection.ts';
@@ -60,21 +60,32 @@ export function zoomFigure(dir: 'in' | 'out'): void {
 /** The A key. */
 export function flipView(): boolean { const to = toggleKey(useShell.getState().view); return to ? goToView(to) : false; }
 
-/** The camera's arrival (owner, 2 Dec 2026: the stain pill "should only appear once we're at the level of the lobule"): `landed` is null from the moment a view is asked for and is the view again once
- *  the camera has been still for two looks 100 ms apart (and at least 250 ms have passed, so the beat before a flight starts is not an arrival). A second tap on the same view (a refit) asks for no
- *  new view and takes nothing away. Runs on the one clock (clock.every), only while a flight is waited for. */
-/** The camera has arrived: it has been still for two looks and the flight's first 250 ms have passed (one rule, tests/stain-pill.test.ts). */
-export const hasArrived = (stillLooks: number, sinceMs: number): boolean => stillLooks >= 2 && sinceMs >= 250;
+/** The camera's arrival (owner, 2 Dec 2026: the stain pill "should only appear once we're at the level of the lobule", "once the transition ... is done zooming"):
+ *  `landed` is null from the moment a view is asked for, so what waits for it leaves with the very first beat of the ask, before the zoom starts; it is the view again the frame the camera LANDS. The camera's own start and end say so
+ *  (rig.ts onMoving, through sceneApi.onCameraMoving), not a poll and not a guessed delay: a flight that starts late still lands before the pill comes. A second tap on the same view
+ *  (a refit) asks for no new view and takes nothing away. */
+export type LandingEvent = 'start' | 'end' | 'grace';
+/** One rule for the arrival (tests/stain-pill.test.ts). `start`: a flight began. `end`: a flight landed, which is an arrival only if one began after the ask. `grace`: the wait for a flight to
+ *  begin is over; a camera already moving is mid-flight (wait for its end), one that is still had nothing to fly (the view was already framed): arrived. */
+export const landingStep = (armed: boolean, ev: LandingEvent, movingNow = false): { armed: boolean; arrived: boolean } =>
+  ev === 'start' ? { armed: true, arrived: false } : ev === 'end' ? { armed, arrived: armed } : movingNow ? { armed: true, arrived: false } : { armed, arrived: true };
+/** How long a view is given to start a flight before it is taken as already there (a view that needs none). */
+export const FLIGHT_GRACE_MS = 700;
 export function watchLanding(): () => void {
-  let poll: TimerId | null = null;
-  const stop = (): void => { if (poll != null) { clock.cancel(poll); poll = null; } };
+  let stop = (): void => {};
   const begin = (v: ViewId): void => {
     stop();
-    const t0 = clock.now(); let still = 0;
-    poll = clock.every(() => {
-      still = sceneApi.cameraMoving ? 0 : still + 1;
-      if (hasArrived(still, clock.now() - t0)) { stop(); if (useShell.getState().view === v) useShell.setState({ landed: v }); }
-    }, 100, 'view-landing');
+    let armed = false, off: (() => void) | null = null, wait: TimerId | null = null, done = false;
+    const finish = (): void => { stop(); if (useShell.getState().view === v) useShell.setState({ landed: v }); };
+    const step = (ev: LandingEvent): void => {
+      if (done) return;
+      const r = landingStep(armed, ev, sceneApi.cameraMoving); armed = r.armed;
+      if (r.arrived) { done = true; finish(); }
+    };
+    stop = (): void => { done = true; off?.(); off = null; if (wait != null) { clock.cancel(wait); wait = null; } };
+    done = false;
+    if (sceneBuilt()) off = sceneApi.onCameraMoving((on) => step(on ? 'start' : 'end'));
+    wait = clock.after(() => { wait = null; step('grace'); }, FLIGHT_GRACE_MS, 'view-landing');
   };
   const off = useShell.subscribe((s, p) => {
     if (s.view === p.view) return;

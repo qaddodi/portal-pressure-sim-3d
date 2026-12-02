@@ -85,7 +85,10 @@ export function frameOf(ctl) {
   if (!c?.width || !P?.width || !w) return null;
   const k = c.width / w, mid = !!p.matches?.(CENTRED);
   const ax = mid ? P.left + P.width / 2 : P.left, ay = mid ? P.top + P.height / 2 : P.top;
-  return { x: (c.left - ax) / k + (readMetric(ctl, 'clientLeft') || 0), y: (c.top - ay) / k + (readMetric(ctl, 'clientTop') || 0) };
+  // (The control's own translate is where it is DRAWN, and the piece rides with it, so it is no move of the frame: a control that rises into place as it fades in (the stain pill, 8 px) was read at
+  // its first place, mid-rise, and a frame 8 px off at the first choice sent that first glide out of the pill and back in, 2 Dec 2026. As boxIn takes a button's own slide off, so here.)
+  const [dx, dy] = shiftNow(ctl);
+  return { x: (c.left - ax) / k - dx + (readMetric(ctl, 'clientLeft') || 0), y: (c.top - ay) / k - dy + (readMetric(ctl, 'clientTop') || 0) };
 }
 
 const same = (a, b) => !!a && !!b && Math.abs(a.x - b.x) < .05 && Math.abs(a.y - b.y) < .05 && Math.abs(a.w - b.w) < .05 && Math.abs(a.h - b.h) < .05;

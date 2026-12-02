@@ -26,19 +26,32 @@ test('it comes once the camera has ARRIVED, not during the flight: it reads the 
   assert.doesNotMatch(pill, /stainPillOn\(view/, 'never the view asked for: that is the start of the flight');
   const va = src('src/ui/shell/view-actions.ts');
   assert.match(va, /if \(s\.view === p\.view\) return;\s*if \(s\.landed != null\) useShell\.setState\(\{ landed: null \}\)/, 'cleared as soon as the view changes');
-  assert.match(va, /sceneApi\.cameraMoving/); assert.match(va, /useShell\.getState\(\)\.view === v\) useShell\.setState\(\{ landed: v \}\)/);
+  assert.match(va, /sceneApi\.onCameraMoving\(/, 'the camera\'s own start and end, not a poll'); assert.doesNotMatch(va, /clock\.every\(/); assert.match(va, /useShell\.getState\(\)\.view === v\) useShell\.setState\(\{ landed: v \}\)/);
   assert.match(src('src/ui/shell/Shell.tsx'), /watchLanding\(\)/);
   assert.match(src('src/ui/shell/store.ts'), /landed: 'anatomic'/);
 });
-test('arrived means still for two looks and 250 ms in', async () => {
-  const { hasArrived } = await import('../src/ui/shell/view-actions.ts');
-  assert.equal(hasArrived(0, 900), false); assert.equal(hasArrived(1, 900), false); assert.equal(hasArrived(2, 200), false); assert.equal(hasArrived(2, 250), true); assert.equal(hasArrived(5, 1500), true);
+test('arrived means the camera\'s flight, begun after the ask, has landed (events, not a delay)', async () => {
+  const { landingStep } = await import('../src/ui/shell/view-actions.ts');
+  // asked, the flight starts, the flight lands: arrived only at the landing
+  let r = landingStep(false, 'start'); assert.deepEqual(r, { armed: true, arrived: false });
+  assert.equal(landingStep(r.armed, 'end').arrived, true);
+  // a landing nobody began after the ask (an old flight's end) is not an arrival
+  assert.equal(landingStep(false, 'end').arrived, false);
+  // a flight that starts late still lands before the pill: nothing is decided by a clock until the grace is over
+  assert.equal(landingStep(false, 'grace', true).arrived, false); assert.equal(landingStep(true, 'end').arrived, true);
+  // no flight at all (already framed): the grace says so
+  assert.equal(landingStep(false, 'grace', false).arrived, true);
+});
+test('the camera tells its start and end: rig.update fires onMoving on each change of isMoving', () => {
+  const rig = src('src/scene/camera/rig.ts');
+  assert.match(rig, /onMoving\(fn: \(on: boolean\) => void\)/); assert.match(rig, /if \(on !== this\.wasMoving\)/);
+  assert.match(src('src/scene/api.ts'), /onCameraMoving:.*=> cel\.rig\.onMoving\(fn\)/);
 });
 
 test('it eases in and out (its face and choices fade and rise on the surface\'s own time, never the box: a faded whole loses its blur), never pops', () => {
   assert.match(pill, /<span className="vp-face" aria-hidden="true" \{\.\.\.fade\} \/>/); assert.match(pill, /data-stain-pills \{\.\.\.fade\}/);
   assert.match(css, /> \.nb-views\.nb-stain > \[data-fade\] \{[^}]*transition: opacity var\(--d-surface\)[^}]*transform var\(--d-surface\)/);
-  assert.match(css, /> \.nb-views\.nb-stain > \[data-fade="off"\] \{ transform: translateY\(8px\)/);
+  assert.match(css, /> \.nb-views\.nb-stain > \[data-fade="off"\] \{ transform: translateY\(8px\); transition: opacity var\(--d-surface\)[^}]*transform var\(--d-surface\)[^}]*!important/, 'leaving takes the arrival\'s time and carries its drop (fade.css\'s short opacity-only leave is !important, so this is too)');
   assert.match(css, /@starting-style \{ \.app \.vdock:not\(\.mini\) > \.nb-views\.nb-stain > \[data-fade="on"\]/);
   assert.match(css, /prefers-reduced-motion: reduce\) \{ \.app \.vdock:not\(\.mini\) > \.nb-views\.nb-stain > \[data-fade\] \{ transform: none/, 'Reduce Motion fades only');
   assert.doesNotMatch(css, /\.nb-views\.nb-stain\[data-fade/, 'nothing fades the box');

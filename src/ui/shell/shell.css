@@ -224,9 +224,10 @@ html.thumb-ui:has(.sh-toast[data-on="true"]) .stage-credit { opacity: 0; pointer
 /* It comes with the camera's arrival and goes as another view is asked for: its face and its choices fade and rise a little (a calm rise: the pill is not what the eye is following), on the surface's own
    time. The box itself stays opaque (a faded whole loses its glass's blur, as the view pill's parts fade, chrome-3d.css); a sheet still puts it away at once, with the view pill's own rule there. */
 .app .vdock:not(.mini) > .nb-views.nb-stain > [data-fade] { transform: translateY(0); transition: opacity var(--d-surface) var(--ease-arrive), transform var(--d-surface) var(--ease-arrive), visibility var(--d-surface) linear, display var(--d-surface) allow-discrete; }
-.app .vdock:not(.mini) > .nb-views.nb-stain > [data-fade="off"] { transform: translateY(8px); }
+/* (leaving eases as arriving does: fade.css gives every "off" a short opacity-only step with !important, which let the 8 px drop snap; here the leave takes the same time and carries the drop with it) */
+.app .vdock:not(.mini) > .nb-views.nb-stain > [data-fade="off"] { transform: translateY(8px); transition: opacity var(--d-surface) var(--ease-move), transform var(--d-surface) var(--ease-move), visibility var(--d-surface) linear, display var(--d-surface) allow-discrete !important; }
 @starting-style { .app .vdock:not(.mini) > .nb-views.nb-stain > [data-fade="on"] { transform: translateY(8px); } }
-@media (prefers-reduced-motion: reduce) { .app .vdock:not(.mini) > .nb-views.nb-stain > [data-fade] { transform: none; transition-duration: var(--d-small); } }
+@media (prefers-reduced-motion: reduce) { .app .vdock:not(.mini) > .nb-views.nb-stain > [data-fade] { transform: none; transition-duration: var(--d-small) !important; } }
 .nb-views.nb-stain:has(> #stainSeg[data-fade="off"]) { pointer-events: none; }
 .nb-views.nb-stain #stainSeg button { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px 0 6px; }
 .ns-drop { --tile: 18px; flex: none; width: var(--tile); height: var(--tile); }

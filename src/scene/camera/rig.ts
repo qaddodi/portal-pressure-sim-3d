@@ -846,6 +846,16 @@ export class CameraRig {
   }
   /** Steps the tween and writes the camera. Returns true while the camera is still moving (the clock needs another frame). */
   update(now: number): boolean {
+    const moving = this.advance(now);
+    const on = this.isMoving;
+    if (on !== this.wasMoving) { this.wasMoving = on; for (const f of [...this.moveListeners]) f(on); }
+    return moving;
+  }
+  private wasMoving = false;
+  private moveListeners = new Set<(on: boolean) => void>();
+  /** Tells `fn` the frame the camera starts a flight (true) and the frame it lands (false): the camera's own start and end, not a poll of it. Returns the stopper. */
+  onMoving(fn: (on: boolean) => void): () => void { this.moveListeners.add(fn); return () => { this.moveListeners.delete(fn); }; }
+  private advance(now: number): boolean {
     let moving = false;
     if (this.active) {
       // the move's own clock: this frame adds what it took, at most STEP_MAX (2D createSlideClock). A move with a curve of its own (a time-lapse's push, which has to end with the days) keeps the wall clock.

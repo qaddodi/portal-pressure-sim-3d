@@ -260,6 +260,8 @@ export const sceneApi = {
   procPoints: (kind: string, tip: Vector3, ahead: Vector3): boolean => cel.procPoints(kind, tip, ahead),
   /** True while the camera is in flight; tags fade out meanwhile and back in 180 ms after it lands. */
   get cameraMoving(): boolean { return cel.rig.isMoving; },
+  /** `fn(true)` the frame a camera flight starts and `fn(false)` the frame it lands: the camera's own start and end. Returns the stopper. */
+  onCameraMoving: (fn: (on: boolean) => void): (() => void) => cel.rig.onMoving(fn),
   /** True once the camera has its first real shot (nothing is drawn before). */
   get placed(): boolean { return cel.rig.placed; },
 };
