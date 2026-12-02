@@ -14,7 +14,8 @@ const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 // (The clock: seconds before the change, seconds after it, the step between the clock's numbers.)
 export const PRE_S = 5, EVENT_S = 20, TICK_S = 5;
 /** What the change is called over its line, for each procedure that makes one (a measurement, EUS-PPG, changes nothing and has no graph). */
-export const EVENT_WORD: Record<string, string> = { tips: 'Stent open', tipscoil: 'Stent open', tipscoilin: 'Coils in', brto: 'Shunt occluded', brtoC6: 'Shunt occluded', bato: 'Varices obliterated' };
+export const EVENT_WORD: Record<string, string> = { tips: 'Stent open', tipscoil: 'Stent open', tipscoilin: 'Coils in', brto: 'Shunt occluded',
+  parto: 'Shunt occluded', carto: 'Shunt occluded', brtoC6: 'Shunt occluded', bato: 'Varices obliterated' };
 
 // proc-anim.js: the spec a slide's `procedure` plays ('brto', or { kind: 'brto', target: 'C6' } -> 'brtoC6').
 const PLUG_TARGETS: Record<string, Record<string, string>> = { brto: { C5: 'brto', C6: 'brtoC6' }, tips: { C1a: 'tipscoil' } };

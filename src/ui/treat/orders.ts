@@ -7,6 +7,7 @@ import { TOAST_WORDS } from './toast-words.ts';
 import { updateParams, currentParams, type Params } from '../action/params.ts';
 import type { Sel } from '../action/selection.ts';
 import { activeInterventions } from '../action/changes.ts';
+import { PROCEDURES, occludedHow, occlusionOf } from '../../scene/procedures/copied/procedure-names.js';
 
 export interface Env {
   say(text: string): void;
@@ -75,6 +76,34 @@ export function removeShunt(env: Env, id: string): boolean {
   return true;
 }
 
+
+/** The three ways the gastrorenal shunt (C5) is closed before the varix is filled (Thiruvengadam & Sedarat 2021; Cho 2025; Yamamoto 2020, in the speaker notes of the gastric varices talk). */
+type ShuntWay = 'brto' | 'parto' | 'carto';
+const SHUNT_CLOSURE: Record<Exclude<ShuntWay, 'brto'>, { names: { label: string; long: string }; sub: string; done: string }> = {
+  parto: {
+    names: { label: PROCEDURES.parto.label, long: PROCEDURES.parto.long },
+    sub: 'a plug closes the shunt, gelatin sponge fills the varix',
+    done: 'PARTO: a vascular plug occludes the gastrorenal shunt and gelatin sponge fills the fundal varices.',
+  },
+  carto: {
+    names: { label: PROCEDURES.carto.label, long: PROCEDURES.carto.long },
+    sub: 'coils close the shunt, sclerosant fills the varix',
+    done: 'CARTO: coils occlude the gastrorenal shunt and sclerosant fills the fundal varices.',
+  },
+};
+/** Whether the gastrorenal shunt was closed this way (a patient who loads closed with no record reads as BRTO). */
+const closedBy = (p: Params, how: ShuntWay): boolean => !!p.occluded?.C5 && (occludedHow(p, 'C5') ?? 'brto') === how;
+/** Close the gastrorenal shunt the way a Treat order says, record how, and show the gastric varices. */
+function closeShunt(env: Env, how: ShuntWay): void {
+  const p0 = currentParams();
+  if (p0.spontaneous.C5 === false) { env.select({ type: 'organ', id: 'gastric' }); env.say(T.brtoNone); return; }
+  const on = !!p0.occluded?.C5;
+  const label = how === 'brto' ? W.lines.labels.brto : occlusionOf('C5', how)!.change;
+  if (!on) updateParams((p) => { p.occluded = { ...p.occluded, C5: true }; p.occludedBy = { ...p.occludedBy, C5: how }; return p; }, { label });
+  env.select({ type: 'organ', id: 'gastric' });
+  env.say(on ? T.brtoHave : how === 'brto' ? T.brtoDone : SHUNT_CLOSURE[how].done);
+}
+
 // ── procedures ──
 export interface Proc { id: string; icon: string; label: string; long: string; sub: string; placed?: (p: Params) => boolean; run(env: Env): void }
 const P = W.procedures, SUB = W.lines.procSubs, T = TOAST_WORDS;
@@ -105,14 +134,11 @@ export function procedures(): Proc[] {
     } },
     // The surgical shunts, each its own order. A tap makes the shunt and shows its vessel, whose card takes it down.
     ...SURGICAL.map((s): Proc => ({ id: s.id, icon: 'stent', label: s.proc ? P[s.proc as keyof typeof P].label : s.label, long: s.proc ? P[s.proc as keyof typeof P].long : s.label, sub: s.sub, placed: s.on, run: (env) => { placeShunt(env, s.id); } })),
-    { id: 'brto', icon: 'occlude', ...proc('brto'), sub: SUB.brto, placed: (p) => !!p.occluded?.C5, run: (env) => {
-      const p0 = currentParams();
-      if (p0.spontaneous.C5 === false) { env.select({ type: 'organ', id: 'gastric' }); env.say(T.brtoNone); return; }
-      const on = !!p0.occluded?.C5;
-      if (!on) updateParams((p) => { p.occluded = { ...p.occluded, C5: true }; return p; }, { label: W.lines.labels.brto });
-      env.select({ type: 'organ', id: 'gastric' });
-      env.say(on ? T.brtoHave : T.brtoDone);
-    } },
+    { id: 'brto', icon: 'occlude', ...proc('brto'), sub: SUB.brto, placed: (p) => closedBy(p, 'brto'), run: (env) => { closeShunt(env, 'brto'); } },
+    // (owner, 2 Dec 2026: the other two ways to close the gastrorenal shunt are orders of their own; the model closes the same vessel, C5, and the patient records which way: `occludedBy`)
+    ...(['parto', 'carto'] as const).map((how): Proc => ({
+      id: how, icon: 'occlude', ...SHUNT_CLOSURE[how].names, sub: SHUNT_CLOSURE[how].sub, placed: (p) => closedBy(p, how), run: (env) => { closeShunt(env, how); },
+    })),
     // The spleen's two treatments are two orders, each named for what it does. Taking one in place takes the other down; pressing it again undoes it.
     ...W.lines.spleenOrders.map(([v, name, sub, label]): Proc => ({ id: `spleen${v}`, icon: 'occlude', label: name, long: name, sub, placed: (p) => (p.splenicRx | 0) === v, run: (env) => {
       const on = ((currentParams().splenicRx | 0) === v);

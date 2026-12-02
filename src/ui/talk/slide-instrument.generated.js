@@ -14,6 +14,6 @@ export function instrumentOf(s) {
   const lap = lapseGraphOf(s);
   if (lap) return { ...s, tool: { kind: 'flowtime', clock: lap.clock, lines: lap.lines } };
   const ev = s.procedure ? eventGraphOf(s) : null;
-  if (ev) return { ...s, tool: { kind: 'evgraph', title: ev.kind === 'brto' || ev.kind === 'brtoC6' || ev.kind === 'bato' ? 'What the procedure changes' : undefined } };
+  if (ev) return { ...s, tool: { kind: 'evgraph', title: ev.kind === 'brto' || ev.kind === 'parto' || ev.kind === 'carto' || ev.kind === 'brtoC6' || ev.kind === 'bato' ? 'What the procedure changes' : undefined } };
   return s;
 }
