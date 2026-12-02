@@ -5,6 +5,7 @@ import { SettingsMenu } from '../settings/SettingsMenu.tsx';
 import { barOf } from '../layout/plan.ts';
 import { layoutOf, isSideways } from '../layout/rules2d.ts';
 import { Button } from '../surface/Button.tsx';
+import { Icon } from '../shell/icons.tsx';
 import { stopTalk } from '../shell/talk.ts';
 import { finishTalk } from '../cards/finish.ts';
 import { RECORD_STOP_W, useRecordingNow } from '../capture/RecordIndicator.tsx';
@@ -45,8 +46,11 @@ export function PresenterBar() {
         )}
         {<button type="button" className="ib pzb-next" aria-label="Next slide" title={end ? 'Finish (→)' : 'Next (→)'} onClick={() => (atEnd(useUi.getState()) ? finishTalk() : move('next'))}><Chevron dir="r" /></button>}
         <SettingsMenu />
-        {/* the pill ends with End talk, in words: the X only closes a surface (the UI audit's W5); Esc ends it too */}
-        <Button kind="text" quiet className="pzb-exit" title="End talk (Esc)" onClick={() => stopTalk()}>End talk</Button>
+        {/* the pill ends with End talk: the X only closes a surface (the UI audit's W5), Esc ends it too. In words on a wide screen; a phone's corner pill has no room for
+            them beside its four (tap-cells.test.ts), so there it is the stop square, named End talk (2D: "Exit the presentation") */}
+        {stacked || sideways
+          ? <button type="button" className="ib pzb-exit" aria-label="End talk (Exit the presentation)" title="End talk" onClick={() => stopTalk()}><Icon n="stop" /></button>
+          : <Button kind="text" quiet className="pzb-exit" aria-label="End talk (Stop presenting)" title="End talk (Esc)" onClick={() => stopTalk()}>End talk</Button>}
       </div>
     </>
   );
