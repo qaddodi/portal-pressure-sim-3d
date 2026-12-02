@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/ of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The deck as the 2D app holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
+import { expandFactsIn } from '../../clinical/expand.ts';
 
-export const CIRCUIT: CopiedDeck = {
+const CIRCUIT_DATA: CopiedDeck = {
  "id": "circuit",
  "level": "foundation",
  "title": "Portal pressure as a circuit",
@@ -417,7 +418,7 @@ export const CIRCUIT: CopiedDeck = {
    "site": "sin",
    "title": "TIPS lowers the gradient by bypassing the liver",
    "line": "A covered stent in parallel with the sinusoids has far lower resistance than they or any collateral, so it carries most portal flow: the PPG falls from {ppg@parallel} without a stent to {ppg}.",
-   "notes": "Covered stents are 8 to 10 mm wide. The gradient falls to <12 mmHg; the cost is reduced hepatic portal perfusion and a risk of hepatic encephalopathy. An 8 mm stent balances the two. The chart draws the PPG and the sinusoidal flow at each stent width, and the ring is this stent: the wider the stent, the lower the PPG and the less blood the liver receives. Drag Stent width and the ring follows.",
+   "notes": "Covered stents are {fact:tips.stent.range} wide. The gradient falls to <12 mmHg; the cost is reduced hepatic portal perfusion and a risk of hepatic encephalopathy. An 8 mm stent balances the two. The chart draws the PPG and the sinusoidal flow at each stent width, and the ring is this stent: the wider the stent, the lower the PPG and the less blood the liver receives. Drag Stent width and the ring follows.",
    "ask": [
     "What is the cost of TIPS to the liver?",
     "Most of its portal perfusion; splanchnic blood and its ammonia now bypass hepatic clearance and reach the systemic circulation."
@@ -625,3 +626,4 @@ export const CIRCUIT: CopiedDeck = {
   }
  ]
 };
+export const CIRCUIT: CopiedDeck = expandFactsIn(CIRCUIT_DATA);

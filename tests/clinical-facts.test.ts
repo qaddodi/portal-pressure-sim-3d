@@ -1,0 +1,122 @@
+// The clinical facts table (src/clinical/facts.ts; docs/clinical-facts.md): every dose, duration, threshold and definition is typed once, with its source, and read everywhere else.
+// What this holds, in the order a change would break it:
+//   1. the table is well formed (a key, a printed text, a one-sentence meaning, a source, a check that says how far the source has been read, and typed forms to refuse);
+//   2. a number the engine also holds (the CSPH line, the stiffness cut-offs) is the engine's own, so the words and the model cannot disagree;
+//   3. a {fact:key} token names a key, every key is read somewhere, and no talk, say line or About page reaches a reader with a token left in it;
+//   4. no fact's typed form appears outside the table beyond the counts in tests/clinical-typed-allow.json (it only goes down), and a clinical quantity typed on a surface that carries
+//      clinical words (the talks, say lines, histories, About, handout) may not exceed tests/clinical-numbers-allow.json (it only goes down, a new file starts at none): a new clinical
+//      number goes into the table first (scripts/clinical-guard.mjs says where each one is);
+//   5. a reviewer's sign-off (src/clinical/signoff.json) is keyed to the fact it read: it names a key that exists and the fact as it was when read, so a changed fact shows as unreviewed.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { FACTS, FACT_KEYS, fact, factPill, factText, factValue, isFactKey } from '../src/clinical/facts.ts';
+import { expandFactText, expandFactsIn } from '../src/clinical/expand.ts';
+import { AG_LOADERS } from '../src/decks/ag/raw.ts';
+import { HP_LOADERS } from '../src/decks/hp/raw.ts';
+import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { SAY } from '../src/decks/say/index.ts';
+import { ABOUT, PRIVACY } from '../src/ui/shell/about.copied.ts';
+import { compare, countNumbers, countTyped, srcFiles, typedAllow, numbersAllow } from '../scripts/clinical-guard.mjs';
+// @ts-ignore the pinned engine copy is plain JS
+import { HVPG_CUTS } from '../src/engine/hales/portal/pressure-cuts.js';
+// @ts-ignore the pinned engine copy is plain JS
+import { LSM_CUTS } from '../src/engine/hales/portal/lsm-cuts.js';
+// @ts-ignore the pinned engine copy is plain JS
+import { SSM_CUTS } from '../src/engine/hales/portal/ssm-cuts.js';
+
+const root = new URL('..', import.meta.url);
+
+test('the table is well formed: every fact has a key, its text, its meaning, a source and an honest check', () => {
+  assert.ok(FACT_KEYS.length >= 10, 'the table is not empty');
+  for (const key of FACT_KEYS) {
+    const f = fact(key);
+    assert.ok(/^[a-z0-9]+(?:[.-][a-z0-9]+)+$/.test(key), `${key}: keys are lower-case words joined by dots`);
+    assert.ok(f.text.trim() === f.text && f.text.length > 0, `${key}: a printed text`);
+    assert.ok(/^[A-Z].*\.$/.test(f.means), `${key}: the meaning is one plain sentence`);
+    assert.ok(f.source.doc && f.source.ref, `${key}: a source document and the statement in it`);
+    assert.ok(f.source.quote === null || f.source.quote.length > 8, `${key}: a quote is the source's own words or null until copied`);
+    assert.ok(['unchecked', 'matches-pre-proof', 'citation-unverified', 'conflict'].includes(f.check), `${key}: check`);
+    if (f.check === 'conflict' || f.check === 'citation-unverified') assert.ok(f.note && f.note.length > 20, `${key}: a check of "${f.check}" says why in a note`);
+    if (f.check === 'matches-pre-proof') assert.ok(f.source.quote, `${key}: "matches-pre-proof" means someone copied the wording`);
+    if (f.guardedBy) { assert.equal(f.guard.length, 0, `${key}: a fact held by ${f.guardedBy} has no guard of its own`); assert.ok(existsSync(new URL(f.guardedBy, root)), `${key}: ${f.guardedBy} exists`); }
+    else assert.ok(f.guard.length > 0, `${key}: the typed forms the guard refuses`);
+    for (const g of f.guard) assert.doesNotThrow(() => new RegExp(g, 'gu'), `${key}: guard ${g} is a regular expression`);
+    const nums = typeof f.value === 'number' ? [f.value] : [...f.value];
+    for (const n of nums) assert.ok(f.text.replace(/,/g, '').includes(String(n)), `${key}: the printed text "${f.text}" carries its value ${n}`);
+  }
+});
+
+test('a fact the engine also holds is the engine\'s own number', () => {
+  assert.equal(factValue('csph.hvpg'), HVPG_CUTS.red);
+  assert.equal(factValue('lsm.rulein'), LSM_CUTS.ruleIn);
+  assert.equal(factValue('ssm.rulein'), SSM_CUTS.ruleIn);
+  assert.equal(factValue('ssm.spare'), SSM_CUTS.spareScope);
+});
+
+test('{fact:key} prints the table\'s text, as words or as the outlined cut-off, and an unknown key is an error', () => {
+  assert.equal(expandFactText('HVPG {fact:csph.hvpg} is CSPH'), `HVPG ${factText('csph.hvpg')} is CSPH`);
+  assert.equal(expandFactText('is {fact:csph.hvpg|pill}.'), `is ${factPill('csph.hvpg')}.`);
+  assert.equal(expandFactText('no token'), 'no token');
+  assert.throws(() => expandFactText('{fact:not.a.key}'), /not in the clinical facts table/);
+  // (the walk copies what it changes and shares the rest)
+  const keep = { a: ['x'], b: { c: 1 } };
+  const out = expandFactsIn({ ...keep, d: '{fact:csph.hvpg}' });
+  assert.equal(out.d, factText('csph.hvpg'));
+  assert.equal(out.a, keep.a);
+  assert.equal(out.b, keep.b);
+});
+
+const walk = (v: unknown, at: string, out: string[]): void => {
+  if (typeof v === 'string') { if (/\{fact:/.test(v)) out.push(at); return; }
+  if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`, out));
+  else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, `${at}.${k}`, out);
+};
+
+test('no token reaches a reader: every talk module, every say line and both About pages come out with their facts filled in', async () => {
+  const left: string[] = [];
+  for (const [id, load] of Object.entries({ ...AG_LOADERS, ...HP_LOADERS, ...RW_LOADERS })) walk(await load(), id, left);
+  walk(SAY, 'say', left); walk(ABOUT, 'about', left); walk(PRIVACY, 'privacy', left);
+  assert.deepEqual(left, [], 'a data file holds a {fact:key} and does not wrap its export in expandFactsIn (src/clinical/expand.ts)');
+});
+
+test('every {fact:key} in the source names a key, and every key is read somewhere', () => {
+  const used = new Set<string>(), bad: string[] = [];
+  for (const f of srcFiles()) {
+    const text = readFileSync(new URL(f, root), 'utf8');
+    for (const m of text.matchAll(/\{fact:([\w.-]+)(?:\|pill)?\}/g)) { used.add(m[1]!); if (!isFactKey(m[1]!)) bad.push(`${f}: ${m[1]}`); }
+    for (const m of text.matchAll(/\bfact(?:Text|Value|Pill)?\(\s*'([\w.-]+)'/g)) { used.add(m[1]!); if (!isFactKey(m[1]!)) bad.push(`${f}: ${m[1]}`); }
+  }
+  assert.deepEqual(bad, [], 'these tokens name no fact');
+  assert.deepEqual(FACT_KEYS.filter((k) => !used.has(k) && !FACTS[k].guardedBy), [], 'these facts are read nowhere: a fact in the table is a fact some words print (delete it or use it)');
+});
+
+test('no fact is typed anywhere but the table beyond what is already counted (the counts only go down)', () => {
+  const { over, under } = compare(countTyped(FACTS), typedAllow(), 'typed');
+  assert.deepEqual(over, [], 'a clinical number is typed outside src/clinical/facts.ts: write {fact:key} (or factText(\'key\') in code) instead; if the number is new, add it to the table first, with its source');
+  assert.deepEqual(under, [], 'fewer typed forms than the allowance: lower it with node scripts/clinical-guard.mjs --update');
+});
+
+test('no new clinical quantity is typed on a surface that carries clinical words (the counts only go down)', () => {
+  const { over, under } = compare(countNumbers(), numbersAllow(), 'numbers');
+  assert.deepEqual(over, [], 'a dose, a duration, a threshold or a definition was typed in the words: put it in src/clinical/facts.ts with its source and read it with {fact:key}');
+  assert.deepEqual(under, [], 'fewer typed quantities than the allowance: lower it with node scripts/clinical-guard.mjs --update');
+});
+
+test('a reviewer\'s sign-off names a fact that exists and the fact as it was when read; a changed fact is listed as unreviewed', (t) => {
+  const signoff = JSON.parse(readFileSync(new URL('src/clinical/signoff.json', root), 'utf8')) as Record<string, { name: string; date: string; hash: string }>;
+  const hash = (key: string) => createHash('sha256').update(JSON.stringify(fact(key as never))).digest('hex').slice(0, 12);
+  const stale: string[] = [], unknown: string[] = [];
+  for (const [key, s] of Object.entries(signoff)) {
+    if (!isFactKey(key)) { unknown.push(key); continue; }
+    assert.ok(s.name && /^\d{4}-\d{2}-\d{2}$/.test(s.date), `${key}: a reviewer's name and the date read (YYYY-MM-DD)`);
+    if (s.hash !== hash(key)) stale.push(key);
+  }
+  assert.deepEqual(unknown, [], 'sign-off for a key that is not in the table');
+  assert.deepEqual(stale, [], 'these facts changed after their reviewer read them: ask for the review again, then put the new hash in src/clinical/signoff.json');
+  // (the worklist an outside clinician is given, by key; it is printed with the run, never a failure)
+  const todo = FACT_KEYS.filter((k) => !signoff[k]);
+  t.diagnostic(`clinical facts: ${FACT_KEYS.length}; signed off: ${FACT_KEYS.length - todo.length}; unreviewed: ${todo.length}`);
+  for (const k of FACT_KEYS.filter((k) => FACTS[k].check === 'conflict')) t.diagnostic(`CONFLICT for the owner: ${k}: ${FACTS[k].note}`);
+});

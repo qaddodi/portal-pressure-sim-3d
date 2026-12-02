@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/*.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const DECK: CopiedDeck = {
+const DECK_DATA: CopiedDeck = {
  "id": "prehepatic",
  "level": "core",
  "title": "Portal vein thrombosis",
@@ -356,7 +357,7 @@ export const DECK: CopiedDeck = {
    "site": "pre",
    "title": "The liver parenchyma is normal",
    "line": "Liver stiffness (LSM) is {lsm} and the HVPG normal, yet spleen stiffness is {ssm}: varices with normal liver stiffness indicate prehepatic or presinusoidal resistance.",
-   "notes": "Source: Baveno VIII 1.6, 9.11. The parenchyma is spared, so albumin and INR are usually normal too, and hepatic decompensation is rare. An LSM <10 kPa with signs of portal hypertension should raise suspicion of vascular liver disease (1.6): PVT, schistosomiasis or porto-sinusoidal vascular disorder (PSVD). Doppler or CT distinguishes PVT from the others. Spleen stiffness remains elevated because it tracks portal venous pressure. In PVT without cirrhosis, EGD is performed at diagnosis and can be spared only when spleen stiffness is <40 kPa (9.11); here it is well above that, so EGD is indicated.",
+   "notes": "Source: Baveno VIII 1.6, 9.11. The parenchyma is spared, so albumin and INR are usually normal too, and hepatic decompensation is rare. An LSM <10 kPa with signs of portal hypertension should raise suspicion of vascular liver disease (1.6): PVT, schistosomiasis or porto-sinusoidal vascular disorder (PSVD). Doppler or CT distinguishes PVT from the others. Spleen stiffness remains elevated because it tracks portal venous pressure. In PVT without cirrhosis, EGD is performed at diagnosis and can be spared only when spleen stiffness is {fact:ssm.spare} (9.11); here it is well above that, so EGD is indicated.",
    "ask": [
     "Varices, platelets 70,000/µL and an LSM of 5 kPa. Which two causes do you consider first?",
     "PVT and presinusoidal disease such as schistosomiasis. In PVT, a spleen stiffness ≥40 kPa means EGD cannot be spared (Baveno VIII 9.11)."
@@ -759,3 +760,4 @@ export const DECK: CopiedDeck = {
   }
  ]
 };
+export const DECK: CopiedDeck = expandFactsIn(DECK_DATA);

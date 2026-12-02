@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/*.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const DECK: CopiedDeck = {
+const DECK_DATA: CopiedDeck = {
  "id": "next-bleed",
  "level": "core",
  "title": "Preventing the next variceal bleed",
@@ -23,7 +24,7 @@ export const DECK: CopiedDeck = {
   ],
   [
    "After a bleed, on carvedilol the HVPG falls from 18 to 17 mmHg. Is that a response?",
-   "No: a 6% fall is under 20%, and 17 mmHg is still above 12, so it fails both rules (≥20% or ≤12 mmHg after a bleed; ≥10% in primary prophylaxis)."
+   "No: a 6% fall is under 20%, and 17 mmHg is still above 12, so it fails both rules ({fact:nsbb.response.secondary} or {fact:nsbb.response.hvpg} after a bleed; {fact:nsbb.response.primary} in primary prophylaxis)."
   ],
   [
    "He rebleeds despite carvedilol and EVL. What comes next?",
@@ -249,11 +250,11 @@ export const DECK: CopiedDeck = {
    "kicker": "Carvedilol",
    "site": "sin",
    "title": "Carvedilol lowers the pressure behind the varices",
-   "line": "Once titrated, carvedilol lowers the HVPG from {hvpg@after} to {hvpg} and the heart rate to {hr}. After a bleed (secondary prophylaxis) a response is a fall of ≥20% or an HVPG {<=12 mmHg}; the fall of ≥10% is the primary-prophylaxis rule.",
-   "notes": "Carvedilol is started at 6.25 mg/day and increased to 12.5 mg/day if blood pressure allows. It reduces portal inflow, as propranolol does, and also lowers intrahepatic resistance, so it lowers the HVPG more; Baveno VIII prefers it after a bleed. This man is a clear responder, with a fall of about 24%; many patients respond less. HVPG is rarely measured in practice, so the response is usually assumed. Reduce or stop carvedilol if the systolic blood pressure stays <90 mmHg, the MAP <65 mmHg, or AKI develops. (Baveno VIII 4.8, Table 3.) The response tile is the third tile on this slide because the fall is the point of it. A beta-blocker does not shrink the varices within days, so the varix is not shown here; in the model it follows the pressure at once.",
+   "line": "Once titrated, carvedilol lowers the HVPG from {hvpg@after} to {hvpg} and the heart rate to {hr}. After a bleed (secondary prophylaxis) a response is a fall of {fact:nsbb.response.secondary} or an HVPG {fact:nsbb.response.hvpg|pill}; the fall of {fact:nsbb.response.primary} is the primary-prophylaxis rule.",
+   "notes": "Carvedilol is started at 6.25 mg/day and increased to 12.5 mg/day if blood pressure allows. It reduces portal inflow, as propranolol does, and also lowers intrahepatic resistance, so it lowers the HVPG more; Baveno VIII prefers it after a bleed. This man is a clear responder, with a fall of about 24%; many patients respond less. HVPG is rarely measured in practice, so the response is usually assumed. Reduce or stop carvedilol if the systolic blood pressure stays {fact:carvedilol.hold.sbp}, the MAP {fact:carvedilol.hold.map}, or AKI develops. (Baveno VIII 4.8, Table 3.) The response tile is the third tile on this slide because the fall is the point of it. A beta-blocker does not shrink the varices within days, so the varix is not shown here; in the model it follows the pressure at once.",
    "ask": [
     "What fall in HVPG marks a response to a beta-blocker after a bleed?",
-    "A fall of ≥20% from baseline, or to ≤12 mmHg. The fall of ≥10% is the rule for primary prophylaxis."
+    "A fall of {fact:nsbb.response.secondary} from baseline, or to {fact:nsbb.response.hvpg}. The fall of {fact:nsbb.response.primary} is the rule for primary prophylaxis."
    ]
   },
   {
@@ -534,3 +535,4 @@ export const DECK: CopiedDeck = {
   }
  ]
 };
+export const DECK: CopiedDeck = expandFactsIn(DECK_DATA);

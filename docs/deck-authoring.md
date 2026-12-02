@@ -112,6 +112,7 @@ holds all of this over the 42 decks and checks that the parity rows say the same
 | a template | one entry in `TEMPLATES` | `deck-templates` |
 | a way of asking | one `commit` kind | `deck-interact` |
 | a deck's words | edit its file in `src/decks/` | `decks-all-play`, `guideline-names`, `notes-live-numbers` |
+| a dose, duration, threshold or definition | add it to `src/clinical/facts.ts` and write `{fact:key}` (docs/clinical-facts.md) | `clinical-facts` |
 
 ## The words are the 3D files' own
 

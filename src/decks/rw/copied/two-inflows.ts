@@ -1,8 +1,9 @@
 // Copied from src/ui/decks.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck "two-inflows" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const TWO_INFLOWS: CopiedDeck = {
+const TWO_INFLOWS_DATA: CopiedDeck = {
  "id": "two-inflows",
  "level": "foundation",
  "title": "Dual blood supply of the liver",
@@ -438,3 +439,4 @@ export const TWO_INFLOWS: CopiedDeck = {
  "short": "Dual hepatic blood supply",
  "head": "Dual supply"
 };
+export const TWO_INFLOWS: CopiedDeck = expandFactsIn(TWO_INFLOWS_DATA);

@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/*.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const DECK: CopiedDeck = {
+const DECK_DATA: CopiedDeck = {
  "id": "lobule",
  "level": "advanced",
  "title": "Inside the lobule: the site of each disease",
@@ -276,7 +277,7 @@ export const DECK: CopiedDeck = {
    "site": "sin",
    "title": "Broad septa come with a higher HVPG",
    "line": "Blue septa link the portal tracts and ring nodules of hepatocytes. Thin pale septa are young collagen; broad deep blue septa are older. The HVPG is {hvpg}.",
-   "notes": "The septa join central veins as well as portal tracts. Septal thickness and small nodule size on biopsy each correlate with the HVPG (Nagula, J Hepatol 2006), which is why the Laennec system splits F4 into 4A to 4C by septal width. Histology is still not how CSPH is found: Baveno VIII defines it as an HVPG ≥10 mmHg, and in most patients an LSM ≥25 kPa rules it in without a catheter. In the model the stain shows how far the collagen has matured from compensated to decompensated disease.",
+   "notes": "The septa join central veins as well as portal tracts. Septal thickness and small nodule size on biopsy each correlate with the HVPG (Nagula, J Hepatol 2006), which is why the Laennec system splits F4 into 4A to 4C by septal width. Histology is still not how CSPH is found: Baveno VIII defines it as an HVPG {fact:csph.hvpg}, and in most patients an LSM {fact:lsm.rulein} rules it in without a catheter. In the model the stain shows how far the collagen has matured from compensated to decompensated disease.",
    "ask": [
     "Two biopsies are both F4. Which patient likely has the higher HVPG?",
     "The one with broad septa and small nodules: septal thickness tracks the HVPG."
@@ -547,3 +548,4 @@ export const DECK: CopiedDeck = {
   }
  ]
 };
+export const DECK: CopiedDeck = expandFactsIn(DECK_DATA);

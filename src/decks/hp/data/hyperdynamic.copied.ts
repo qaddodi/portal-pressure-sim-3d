@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/*.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const DECK: CopiedDeck = {
+const DECK_DATA: CopiedDeck = {
  "id": "hyperdynamic",
  "level": "foundation",
  "title": "The circulation in cirrhosis",
@@ -256,7 +257,7 @@ export const DECK: CopiedDeck = {
    "site": "sin",
    "title": "A 1 L blood loss lowers the portal pressure",
    "line": "A 1 L blood loss lowers the blood pressure to {map} and raises the heart rate to {hr}. Less volume means less portal inflow: the portal pressure falls to {pv}.",
-   "notes": "Blood loss also lowers the cardiac output, and pressures fall along the whole portal system. The heart rate and the arterial pressure show the loss first; the hemoglobin lags for hours, until fluid shifts into the vessels (the Acute variceal bleeding talk shows this beat by beat, with the transfusion target of 7 to 8 g/dL). A healthy circulation tolerates the same 1 L better, because its arteries can still constrict.",
+   "notes": "Blood loss also lowers the cardiac output, and pressures fall along the whole portal system. The heart rate and the arterial pressure show the loss first; the hemoglobin lags for hours, until fluid shifts into the vessels (the Acute variceal bleeding talk shows this beat by beat, with the transfusion target of {fact:hb.transfuse.target}). A healthy circulation tolerates the same 1 L better, because its arteries can still constrict.",
    "ask": [
     "Why does the portal pressure fall during hemorrhage?",
     "A lower blood volume means a lower portal inflow."
@@ -318,7 +319,7 @@ export const DECK: CopiedDeck = {
    "kicker": "Hemorrhage",
    "site": "sin",
    "title": "Overtransfusion raises the portal pressure",
-   "line": "Eight units of red cells overshoot her starting volume and raise the portal pressure to {pv}, above the prebleed {pv@full}. The hemoglobin target is 7 to 8 g/dL.",
+   "line": "Eight units of red cells overshoot her starting volume and raise the portal pressure to {pv}, above the prebleed {pv@full}. The hemoglobin target is {fact:hb.transfuse.target}.",
    "notes": "This is why transfusion in variceal hemorrhage is restrictive, starting at a hemoglobin <7 g/dL. In cirrhosis the dilated splanchnic circulation takes up the extra volume, and in the trials a liberal target brought more rebleeding and more deaths. The rise above the prebleed level comes from work in portal hypertensive animals (Kravetz). Plasma given to correct coagulation tests adds volume of its own. Eight units is deliberately more than anyone would give, and the chart's blood volume ends above baseline. The heart rate settles below baseline, a sign of volume overload. Patients with cardiovascular disease or ongoing massive hemorrhage may need more. (Baveno VIII 5.4.)",
    "ask": [
     "Why not transfuse a patient with variceal hemorrhage to a hemoglobin of 10 g/dL?",
@@ -424,3 +425,4 @@ export const DECK: CopiedDeck = {
   }
  ]
 };
+export const DECK: CopiedDeck = expandFactsIn(DECK_DATA);

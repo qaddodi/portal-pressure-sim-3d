@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/*.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const DECK: CopiedDeck = {
+const DECK_DATA: CopiedDeck = {
  "id": "outflow",
  "level": "advanced",
  "title": "After the sinusoids: central veins and the heart",
@@ -436,7 +437,7 @@ export const DECK: CopiedDeck = {
    "site": "post",
    "title": "Congestion raises liver stiffness while the HVPG stays normal",
    "line": "In cirrhosis the HVPG rises with liver stiffness. Congestion raises stiffness without raising the HVPG: with the IVC web, LSM is {lsm} and the HVPG {hvpg}.",
-   "notes": "The line is the model's cirrhosis from none to severe, each point settled for a year: liver stiffness (LSM) on the x axis, the HVPG against it. The CSPH point lies on the line: the HVPG passes 10 mmHg at about 20 kPa, and an LSM ≥25 kPa rules in CSPH in viral or alcohol-related cACLD and in MASLD-related cACLD with a BMI <30 (Baveno VIII 1.16; other cases follow the stiffness pathway). Heart failure, constrictive pericarditis and the IVC web lie far below the line. Congestion raises the FHVP and WHVP together, which holds the HVPG <2 mmHg, and it can take LSM beyond 15 and even 25 kPa without fibrosis. In the model LSM rises about 2 kPa for each mmHg of FHVP above about 6 mmHg, whatever the cause; that slope is the model's own estimate, not a published figure. In a congested liver, LSM overestimates portal hypertension: check the JVP and an echocardiogram before diagnosing cirrhosis. Baveno VIII gives no figure for how much congestion raises LSM. (Baveno VIII Table 3; AASLD 2024 Table 1 lists congestive hepatopathy and Budd–Chiari syndrome as posthepatic.) One model patient per point; real patients vary far more.",
+   "notes": "The line is the model's cirrhosis from none to severe, each point settled for a year: liver stiffness (LSM) on the x axis, the HVPG against it. The CSPH point lies on the line: the HVPG passes 10 mmHg at about 20 kPa, and an LSM {fact:lsm.rulein} rules in CSPH in viral or alcohol-related cACLD and in MASLD-related cACLD with a BMI <30 (Baveno VIII 1.16; other cases follow the stiffness pathway). Heart failure, constrictive pericarditis and the IVC web lie far below the line. Congestion raises the FHVP and WHVP together, which holds the HVPG <2 mmHg, and it can take LSM beyond 15 and even 25 kPa without fibrosis. In the model LSM rises about 2 kPa for each mmHg of FHVP above about 6 mmHg, whatever the cause; that slope is the model's own estimate, not a published figure. In a congested liver, LSM overestimates portal hypertension: check the JVP and an echocardiogram before diagnosing cirrhosis. Baveno VIII gives no figure for how much congestion raises LSM. (Baveno VIII Table 3; AASLD 2024 Table 1 lists congestive hepatopathy and Budd–Chiari syndrome as posthepatic.) One model patient per point; real patients vary far more.",
    "ask": [
     "LSM is 30 kPa and the HVPG 1 mmHg. What do you check before diagnosing cirrhosis?",
     "The JVP and right atrial pressure, and an echocardiogram: congestion raises liver stiffness without raising the HVPG."
@@ -499,3 +500,4 @@ export const DECK: CopiedDeck = {
   }
  ]
 };
+export const DECK: CopiedDeck = expandFactsIn(DECK_DATA);

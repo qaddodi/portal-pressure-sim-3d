@@ -1,0 +1,50 @@
+{
+ "albumin.lvp.dose": {
+  "src/decks/ag/albumin-amend.ts": 1
+ },
+ "anticipate.rulein": {
+  "src/ui/charts/stiff/model.ts": 1
+ },
+ "csph.hvpg": {
+  "src/decks/hp/data/hvpg.copied.ts": 2,
+  "src/decks/hvpg.copied.ts": 1
+ },
+ "lsm.rulein": {
+  "src/decks/hp/data/hvpg.copied.ts": 1,
+  "src/decks/hvpg.copied.ts": 1
+ },
+ "lsm.ruleout": {
+  "src/decks/hp/data/hvpg.copied.ts": 1,
+  "src/decks/hvpg.copied.ts": 1
+ },
+ "lsm.ruleout.platelets": {
+  "src/decks/hp/data/hvpg.copied.ts": 1,
+  "src/decks/hvpg.copied.ts": 1
+ },
+ "nsbb.response.hvpg": {
+  "src/decks/hp/data/hvpg.copied.ts": 1,
+  "src/decks/hvpg.copied.ts": 1,
+  "src/ui/cards/ratings.ts": 1,
+  "src/ui/deck/from2d/table-marks.js": 1,
+  "src/ui/tests/copied/table-marks.copied.js": 1
+ },
+ "nsbb.response.primary": {
+  "src/decks/hp/data/hvpg.copied.ts": 2,
+  "src/decks/hvpg.copied.ts": 1,
+  "src/decks/overlay/controls.ts": 3,
+  "src/ui/deck/from2d/table-marks.js": 2,
+  "src/ui/tests/copied/table-marks.copied.js": 2
+ },
+ "nsbb.response.secondary": {
+  "src/decks/hp/data/hvpg.copied.ts": 1
+ },
+ "ssm.rulein": {
+  "src/ui/charts/stiff/model.ts": 1
+ },
+ "tips.stent.range": {
+  "src/ui/deck/from2d/table-marks.js": 1,
+  "src/ui/tests/copied/table-marks.copied.js": 1,
+  "src/ui/tests/doppler/copied/doppler-tables.copied.js": 1,
+  "src/ui/tests/doppler/model.ts": 1
+ }
+}

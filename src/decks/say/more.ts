@@ -1,7 +1,8 @@
 // What to say on each slide of the 30 talks beyond the core twelve (More talks), in the same voice and under the same rules as core.ts.
 // Written against each slide's own words and Baveno VIII; tests/say-lines.test.ts holds them.
+import { expandFactsIn } from '../../clinical/expand.ts';
 
-export const SAY_MORE: Record<string, Record<string, string>> = {
+const SAY_MORE_DATA: Record<string, Record<string, string>> = {
   lobule: {
     lobule: 'Blood enters the lobule at the portal tracts and leaves by the central vein. Every disease in this talk sits somewhere along that path.',
     zones: 'Oxygen is extracted along the sinusoid, so zone 3 runs closest to hypoxia. That is why ischemia and congestion hit it first.',
@@ -84,7 +85,7 @@ export const SAY_MORE: Record<string, Record<string, string>> = {
     forward: 'Move the slider. Splanchnic dilation adds portal inflow and keeps the pressure high; constriction, as an NSBB does, lowers it.',
     full: 'She has a larger blood volume than in health, and the portal system holds part of it. Volume changes the portal inflow.',
     loss: 'Ask the room what a liter of blood loss does. The portal pressure falls with the blood pressure; the heart rate shows it first, the hemoglobin hours later.',
-    over: 'Eight units overshoot her starting volume, and the portal pressure ends above where it began. That is why the target is 7 to 8 g/dL.',
+    over: 'Eight units overshoot her starting volume, and the portal pressure ends above where it began. That is why the target is {fact:hb.transfuse.target}.',
     relation: 'Along the line, as the HVPG rises, cardiac output rises and the arterial pressure falls. Decompensated cirrhosis shows all of it.',
     summary: 'The hyperdynamic circulation grows with the portal pressure. It explains the low blood pressure, the sodium retention, and why a bleed lowers the portal pressure.',
   },
@@ -105,7 +106,7 @@ export const SAY_MORE: Record<string, Record<string, string>> = {
     parts: 'At the same HVPG her PPG is higher. Part of her resistance is presinusoidal, upstream of where the wedge reads.',
     still: 'Her HVPG is still ≥10 mmHg, and that carries a much higher risk of decompensation. A value just below 10 is not reassuring.',
     bmi: 'The 25 kPa rule needs a BMI <30. At hers, ANTICIPATE-NASH or NICER estimates the probability, and ≥75% means CSPH.',
-    start: 'A different patient: LSM ≤15 kPa with platelets ≥150,000/µL rules CSPH out. He starts diet and exercise.',
+    start: 'A different patient: LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets} rules CSPH out. He starts diet and exercise.',
     regress: 'A year on, his LSM has fallen by more than 30%. Without CSPH, a confirmed fall that large may mean regression by a stage.',
     'regress-lobule': 'Inside the lobule the septa are thinner. In patients regression is slower and uneven, and a falling LSM can also be resolving steatosis.',
     surgery: 'Bariatric surgery adds modest risk without CSPH, needs an expert center with CSPH, and is generally contraindicated once decompensated.',
@@ -119,7 +120,7 @@ export const SAY_MORE: Record<string, Record<string, string>> = {
     tense: 'Off diuretics four months, tense ascites. The IAP climbs and the APP falls, mostly from the IAP, not the MAP.',
     tap: 'Large-volume paracentesis brings the IAP back down and the APP up. Albumin goes with it.',
     carv: 'Carvedilol lowers the arterial pressure as well as the portal. Here the MAP stays ≥65 mmHg.',
-    'path-carv': 'No systolic <90 mmHg, no MAP <65 mmHg, no HRS-AKI. The algorithm says continue carvedilol.',
+    'path-carv': 'No systolic {fact:carvedilol.hold.sbp}, no MAP {fact:carvedilol.hold.map}, no HRS-AKI. The algorithm says continue carvedilol.',
     hold: 'A large hemorrhage drops the MAP below 65 mmHg. Dose-reduce or stop carvedilol, and restart once the pressure recovers.',
     terli: 'For HRS-AKI, consider terlipressin with albumin, preferably as a continuous infusion from 2 to 3 mg/24 h. Watch the MAP rise.',
     confirm: 'CONFIRM: HRS reversal was 32% on terlipressin against 17% on placebo, with albumin in both arms. Respiratory failure was more common on terlipressin.',
@@ -128,13 +129,13 @@ export const SAY_MORE: Record<string, Record<string, string>> = {
   },
   'landmark-trials': {
     predesci: 'This is the patient PREDESCI enrolled: compensated cirrhosis, CSPH, no high-risk varices. Beta-blocker or placebo, and who decompensated or died.',
-    'predesci-test': 'In PREDESCI, IV propranolol tested the HVPG. A fall ≥10% meant propranolol; a smaller fall meant carvedilol.',
+    'predesci-test': 'In PREDESCI, IV propranolol tested the HVPG. A fall {fact:nsbb.response.primary} meant propranolol; a smaller fall meant carvedilol.',
     'predesci-arms': 'Fewer patients on a beta-blocker decompensated, and most of the difference was ascites. The model shows the pressure; the trial counted the events.',
     groszmann: 'In another patient, an HVPG <10 mmHg and no varices. Timolol prevented neither varices nor bleeding, and caused more serious adverse events.',
     bleed: 'Child–Pugh C 11, banded this morning, octreotide running. One unit is in; the transfusion trial asked when to give the next.',
     'transfusion-arms': 'Two more units raise his portal pressure. In the trial the HVPG rose only in the liberal arm, and survival was lower.',
     'who-tips': 'Child–Pugh C qualifies him for an early TIPS. His HVPG would not: that criterion needs ≥20 mmHg at the bleed.',
-    earlytips: 'The 2010 trial: a covered TIPS within 72 hours in high-risk patients improved one-year survival. Watch the PPG fall and the sinusoidal flow go with it.',
+    earlytips: 'The 2010 trial: a covered TIPS within {fact:trial.early-tips.window} in high-risk patients improved one-year survival. Watch the PPG fall and the sinusoidal flow go with it.',
     lvtips: 'The second trial took any Child–Pugh B or C, a wider group than today\'s criteria. Transplant-free survival was again better with an early TIPS.',
     monescillo: 'Here the HVPG alone chose who was randomized: ≥20 mmHg within 24 hours. An early TIPS lowered treatment failure.',
     covered: 'Ascites back within a week of every LVP despite diuretics. The covered TIPS trial enrolled patients needing ≥2 LVPs over ≥3 weeks.',
@@ -145,7 +146,7 @@ export const SAY_MORE: Record<string, Record<string, string>> = {
   },
   albumin: {
     ind: 'Short-term albumin has four indications: SBP, AKI beyond stage 1A, LVP, and HRS-AKI with terlipressin. He has tense ascites, so LVP comes first.',
-    tap: 'Above 5 L, give 6 to 8 g of albumin per liter removed. His serum albumin does not set the dose.',
+    tap: 'Above 5 L, give {fact:albumin.lvp.dose} of albumin per liter removed. His serum albumin does not set the dose.',
     long: 'Suppose his ascites keeps coming back and he cannot have a TIPS. Long-term albumin may improve ascites control; it is a weak recommendation.',
     path: 'For recurrent or refractory ascites the algorithm says TIPS. When a TIPS is not possible, long-term albumin, while transplant is discussed.',
     answer: 'ANSWER gave weekly albumin to patients with uncomplicated ascites on diuretics, in Italy, for up to 18 months, and counted deaths.',
@@ -290,7 +291,7 @@ export const SAY_MORE: Record<string, Record<string, string>> = {
   },
   treatment: {
     target: 'Decompensated cirrhosis with large varices. Pressure is flow times resistance: lower the inflow, lower the resistance, or bypass the liver.',
-    prop: 'Propranolol lowers cardiac output and leaves splanchnic vasoconstriction unopposed. In primary prophylaxis, a fall ≥10% or an HVPG ≤12 mmHg is a response.',
+    prop: 'Propranolol lowers cardiac output and leaves splanchnic vasoconstriction unopposed. In primary prophylaxis, a fall {fact:nsbb.response.primary} or an HVPG {fact:nsbb.response.hvpg} is a response.',
     carv: 'Ask which lever carvedilol pulls. Both: its α1 blockade lowers sinusoidal tone, so the HVPG falls further than on propranolol.',
     'carv-sin': 'Switch between the two drugs. Carvedilol lowers the HVPG about 2 mmHg more in trials, and the gap widens with sinusoidal resistance.',
     oct: 'Octreotide blocks splanchnic vasodilatory peptides and lowers inflow. Its effect on the portal pressure is modest and partly transient.',
@@ -360,9 +361,9 @@ export const SAY_MORE: Record<string, Record<string, string>> = {
     'path-ladder': 'He starts at the first of four stages: cACLD, compensated, without CSPH.',
     d90: 'Two years on, his LSM is ≥25 kPa at a BMI under 30. CSPH is ruled in without an HVPG; start carvedilol.',
     d365: 'We measured the HVPG as a study would: CSPH confirmed. In practice the LSM and platelets were enough.',
-    carv: 'Carvedilol at CSPH prevents decompensation and improves survival. A fall of ≥10% is a response.',
+    carv: 'Carvedilol at CSPH prevents decompensation and improves survival. A fall of {fact:nsbb.response.primary} is a response.',
     ascites: 'Year 6: ascites despite carvedilol. That is his first decompensation; refer for transplant evaluation now.',
-    diuretics: 'Diuretics and sodium restriction control it. Keep carvedilol unless the systolic stays <90 mmHg or HRS-AKI develops.',
+    diuretics: 'Diuretics and sodium restriction control it. Keep carvedilol unless the systolic stays {fact:carvedilol.hold.sbp} or HRS-AKI develops.',
     bleed: 'Year 8: a variceal bleed despite carvedilol. Vasoactive drug, ceftriaxone, banding. Ask the room what prevents the next one.',
     bands: 'Carvedilol plus banding to eradication. Banding takes the varix; carvedilol holds the pressure.',
     'path-secprop': 'The bleed is not his only decompensating event; he had ascites. So TIPS and transplant may be considered alongside carvedilol and banding.',
@@ -410,3 +411,4 @@ export const SAY_MORE: Record<string, Record<string, string>> = {
     summary: 'The clot raises the PPG and lowers the HVPG; congestion lowers both. Together the gradients mislead; the absolute pressures do not.',
   },
 };
+export const SAY_MORE: Record<string, Record<string, string>> = expandFactsIn(SAY_MORE_DATA);

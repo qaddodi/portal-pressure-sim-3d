@@ -1,8 +1,9 @@
 // Copied from src/ui/decks.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck "varices" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const VARICES: CopiedDeck = {
+const VARICES_DATA: CopiedDeck = {
  "id": "varices",
  "level": "core",
  "title": "Collaterals and varices",
@@ -55,7 +56,7 @@ export const VARICES: CopiedDeck = {
   ],
   [
    "On carvedilol the HVPG falls from 11.1 to 8.5 mmHg. Is the bleeding risk gone?",
-   "Much lower, not gone: the fall is ≥10% and the HVPG is now ≤12 mmHg (either meets the Baveno VIII response for primary prophylaxis), a good response, but varices can still bleed at <12 mmHg, so the carvedilol is continued."
+   "Much lower, not gone: the fall is {fact:nsbb.response.primary} and the HVPG is now {fact:nsbb.response.hvpg} (either meets the Baveno VIII response for primary prophylaxis), a good response, but varices can still bleed at <12 mmHg, so the carvedilol is continued."
   ],
   [
    "What prevents a first variceal bleed in a patient with large varices, and what prevents rebleeding?",
@@ -205,7 +206,7 @@ export const VARICES: CopiedDeck = {
    "site": "sin",
    "title": "Varices grow as the gradient climbs",
    "line": "Over six months in the model (years in a patient), the HVPG climbs from {hvpg@collat} to {hvpg}, and small varices become large.",
-   "notes": "The time-lapse runs the model's disease clock while the cirrhosis advances; in patients the yearly rate at which small varices turn large is about 1 in 10. Collateral flow increases with the gradient; by the end about two thirds of portal flow is shunted. Congestive splenomegaly sequesters platelets (hypersplenism): thrombocytopenia with a high liver stiffness measurement (LSM) suggests CSPH. Baveno VIII's endoscopy-sparing rule: screening endoscopy can be avoided when LSM is <20 kPa and the platelet count is ≥150,000/µL.",
+   "notes": "The time-lapse runs the model's disease clock while the cirrhosis advances; in patients the yearly rate at which small varices turn large is about 1 in 10. Collateral flow increases with the gradient; by the end about two thirds of portal flow is shunted. Congestive splenomegaly sequesters platelets (hypersplenism): thrombocytopenia with a high liver stiffness measurement (LSM) suggests CSPH. Baveno VIII's endoscopy-sparing rule: screening endoscopy can be avoided when LSM is <20 kPa and the platelet count is {fact:lsm.ruleout.platelets}.",
    "ask": [
     "Over six months the HVPG climbs. What happens to the varices?",
     "They grow from small to large as the gradient rises, and more portal flow is shunted through collaterals."
@@ -420,7 +421,7 @@ export const VARICES: CopiedDeck = {
    "kicker": "Varices",
    "site": "sin",
    "title": "After a bleed, an NSBB and band ligation together prevent rebleeding",
-   "line": "After an acute variceal bleed the first-line treatment is an NSBB with band ligation, repeated until the varices are gone. A TIPS has two separate indications: a rebleed despite both (rescue), and a high-risk bleed at presentation, when a preemptive TIPS within 72 hours, ideally 24, is advised (Baveno VIII).",
+   "line": "After an acute variceal bleed the first-line treatment is an NSBB with band ligation, repeated until the varices are gone. A TIPS has two separate indications: a rebleed despite both (rescue), and a high-risk bleed at presentation, when a preemptive TIPS within {fact:tips.window.max}, ideally 24, is advised (Baveno VIII).",
    "notes": "This is secondary prophylaxis (Baveno VIII; AASLD 2024).",
    "ask": [
     "How is a second variceal bleed prevented?",
@@ -457,8 +458,8 @@ export const VARICES: CopiedDeck = {
    "kicker": "Varices",
    "site": "sin",
    "title": "Carvedilol at CSPH prevents decompensation, not only bleeding",
-   "line": "An NSBB treats CSPH itself, preventing decompensation, not only large varices. Carvedilol lowers HVPG from {hvpg@collat} to {hvpg}; in primary prophylaxis a fall of ≥10% is a response.",
-   "notes": "This is the largest change in practice of the last decade. In PREDESCI, patients with compensated cirrhosis and CSPH (HVPG ≥10 mmHg) but no high-risk varices were given propranolol or carvedilol, or placebo: the beta-blocker lowered decompensation or death, mostly by preventing ascites. Baveno VIII therefore recommends a nonselective beta-blocker, carvedilol preferred, for compensated cirrhosis with CSPH (3.15), and a patient who takes one needs no screening endoscopy, because what it finds would not change treatment (3.18). Carvedilol is started at 6.25 mg/day and increased to 12.5 mg/day if the systolic blood pressure stays >90 mmHg. Below the CSPH threshold an NSBB has no such benefit and is not used for it. The model shows the HVPG response; the fall in decompensation is a trial result the model does not simulate. A beta-blocker does not shrink varices within days, so the varix is not shown here; in the model it follows the pressure at once.",
+   "line": "An NSBB treats CSPH itself, preventing decompensation, not only large varices. Carvedilol lowers HVPG from {hvpg@collat} to {hvpg}; in primary prophylaxis a fall of {fact:nsbb.response.primary} is a response.",
+   "notes": "This is the largest change in practice of the last decade. In PREDESCI, patients with compensated cirrhosis and CSPH (HVPG {fact:csph.hvpg}) but no high-risk varices were given propranolol or carvedilol, or placebo: the beta-blocker lowered decompensation or death, mostly by preventing ascites. Baveno VIII therefore recommends a nonselective beta-blocker, carvedilol preferred, for compensated cirrhosis with CSPH (3.15), and a patient who takes one needs no screening endoscopy, because what it finds would not change treatment (3.18). Carvedilol is started at 6.25 mg/day and increased to 12.5 mg/day if the systolic blood pressure stays >90 mmHg. Below the CSPH threshold an NSBB has no such benefit and is not used for it. The model shows the HVPG response; the fall in decompensation is a trial result the model does not simulate. A beta-blocker does not shrink varices within days, so the varix is not shown here; in the model it follows the pressure at once.",
    "ask": [
     "A man with compensated cirrhosis has CSPH and only small varices. Does he need an NSBB?",
     "Yes: carvedilol, to prevent decompensation, not only bleeding. On carvedilol he needs no screening endoscopy."
@@ -669,3 +670,4 @@ export const VARICES: CopiedDeck = {
  "short": "Collaterals and varices",
  "head": "Varices"
 };
+export const VARICES: CopiedDeck = expandFactsIn(VARICES_DATA);

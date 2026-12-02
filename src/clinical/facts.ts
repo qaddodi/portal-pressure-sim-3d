@@ -1,0 +1,268 @@
+// The clinical facts table (review 2 Dec 2026, roadmap #13, F-15, F-16, F-18): every dose, duration, threshold and definition the words teach, as ONE keyed constant with the statement it
+// rests on. The talks, the histories, the say lines, the cards and the tests read it; nothing else types one. It is to a clinical constant what the braces ({hvpg}) are to a model reading.
+//
+//   In a deck's words        {fact:key}  prints the fact as running words ("<90 mmHg")        {fact:key|pill}  prints it as the outlined cut-off the card has always drawn ({<90 mmHg})
+//   In code                  fact('key').text, factValue('key')
+//   Where the model has the number too (the engine's cut tables), the value IS the engine's (imported below) and the text is built from it, so the two cannot disagree.
+//   Never hand-edit `text`, `value` or a `source` to make a test pass: the sign-off file (clinical-signoff.json) keys a reviewer's name and date to the fact's hash, so a changed fact
+//   shows as unreviewed until the reviewer looks again (tests/clinical-facts.test.ts lists them).
+//
+// `check` says how far the source has been looked at, honestly:
+//   'unchecked'            the app cites this statement; nobody has read the statement against the final text (most facts, 2 Dec 2026)
+//   'matches-pre-proof'    read in the Baveno VIII accepted pre-proof (31 Jul 2026) and it says this (EDU review)
+//   'citation-unverified'  the number is well established, but the table or statement the app names for it could not be found (EDU-06)
+//   'conflict'             the app disagrees with itself or with the source: `note` says where, and the owner rules (list printed by the test)
+// A `quote` is the source's own wording and is only ever filled in by someone who has read it: null means "not yet copied from the source", never "there is none".
+// @ts-ignore the pinned engine copy is plain JS
+import { HVPG_CUTS } from '../engine/hales/portal/pressure-cuts.js';
+// @ts-ignore the pinned engine copy is plain JS
+import { SSM_CUTS } from '../engine/hales/portal/ssm-cuts.js';
+// @ts-ignore the pinned engine copy is plain JS
+import { LSM_CUTS } from '../engine/hales/portal/lsm-cuts.js';
+// @ts-ignore the pinned engine copy is plain JS
+import { KIDNEY_CUTS } from '../engine/hales/portal/kidney-cuts.js';
+// @ts-ignore the pinned engine copy is plain JS
+import { defaultParams } from '../engine/hales/portal/scenario.js';
+// (the pre-emptive TIPS criterion and the bleed's regimen are said by src/clinical/source.ts, which the histories read;
+// the table registers them by import so they have a key, a source and a reviewer too)
+import { PTIPS, BLEED } from './source.ts';
+
+export type Check = 'unchecked' | 'matches-pre-proof' | 'citation-unverified' | 'conflict';
+export interface Source {
+  /** the document: "Baveno VIII", "AASLD 2021", "AASLD 2024", "EASL 2025", a trial, or "house" for a choice the model makes that no guideline states */
+  doc: string;
+  /** the statement, table or section, as the app cites it ("5.31", "4.6", "Table 3") */
+  ref: string;
+  /** the source's own words, or null until someone has copied them from the source */
+  quote: string | null;
+}
+export interface Fact {
+  /** exactly what the app prints */
+  text: string;
+  /** the number or the two ends of a range, for a test or the engine to read; the unit is in `unit` */
+  value: number | readonly [number, number];
+  unit: string;
+  /** the definition, in one plain sentence (what a reviewer signs) */
+  means: string;
+  source: Source;
+  /** sources named in the speaker notes only (Baveno VIII is the only guideline named on screen) */
+  also?: readonly Source[];
+  check: Check;
+  /** what the check found, or why it is unchecked */
+  note?: string;
+  /** the typed forms of this fact the test refuses anywhere else: regular expressions (source text), each with the words around the number that make it THIS fact */
+  guard: readonly string[];
+  /** a fact whose words a talk still types (a talk is read aloud, and data) is held equal to the table by another test: its path. Such a fact has no `guard` and is not counted as unread. */
+  guardedBy?: string;
+}
+
+const B8 = 'Baveno VIII';
+/** The covered stent's diameter in mm that the model places unless told otherwise (a new TIPS is 8 mm). */
+const STENT_MM: number = defaultParams().tips.d;
+
+const F = {
+  // ---- clinically significant portal hypertension and the non-invasive rules that stand in for the HVPG ----
+  'csph.hvpg': {
+    text: `≥${HVPG_CUTS.red} mmHg`, value: HVPG_CUTS.red, unit: 'mmHg',
+    means: 'Clinically significant portal hypertension (CSPH) is an HVPG of 10 mmHg or more.',
+    source: { doc: B8, ref: 'definition of CSPH (the engine cites 10 as the CSPH line of Baveno VIII and AASLD 2024)', quote: null },
+    check: 'unchecked',
+    guard: ['\\{(?:>=|≥)10 mmHg\\}', 'HVPG (?:of )?≥10 mmHg'],
+  },
+  'lsm.rulein': {
+    text: `≥${LSM_CUTS.ruleIn} kPa`, value: LSM_CUTS.ruleIn, unit: 'kPa',
+    means: 'A liver stiffness of 25 kPa or more by VCTE rules CSPH in (viral or alcohol-related cACLD, or MASLD with a BMI under 30).',
+    source: { doc: B8, ref: '1.16b', quote: null },
+    check: 'unchecked',
+    guard: ['\\{(?:>=|≥)25 kPa\\}', '(?:LSM|liver stiffness)(?: measurement)? ≥25 kPa'],
+  },
+  'ssm.rulein': {
+    text: `>${SSM_CUTS.ruleIn} kPa`, value: SSM_CUTS.ruleIn, unit: 'kPa',
+    means: 'A spleen stiffness above 55 kPa on the 100 Hz probe rules CSPH in (compensated advanced chronic liver disease of any cause).',
+    source: { doc: B8, ref: '1.16c', quote: null },
+    check: 'conflict',
+    note: 'The statement says ">55"; Baveno VIII Figs. 1 and 2 print "≥55" (the engine\'s ssm-cuts.js and the slide notes say so). The app follows the statement.',
+    guard: ['>55 kPa'],
+  },
+  'ssm.spare': {
+    text: `<${SSM_CUTS.spareScope} kPa`, value: SSM_CUTS.spareScope, unit: 'kPa',
+    means: 'A spleen stiffness under 40 kPa spares the screening endoscopy in a patient who cannot take a beta-blocker.',
+    source: { doc: B8, ref: '1.19', quote: null },
+    check: 'unchecked',
+    guard: ['<40 kPa'],
+  },
+  'lsm.ruleout': {
+    text: `≤${LSM_CUTS.likely} kPa`, value: LSM_CUTS.likely, unit: 'kPa',
+    means: 'A liver stiffness of 15 kPa or less by VCTE, with a platelet count of 150,000/µL or more, rules CSPH out.',
+    source: { doc: B8, ref: '1.15', quote: null },
+    check: 'unchecked',
+    guard: ['≤15 kPa'],
+  },
+  'lsm.ruleout.platelets': {
+    text: `≥${LSM_CUTS.ruleOutPlt},000/µL`, value: LSM_CUTS.ruleOutPlt * 1000, unit: '/µL',
+    means: 'The platelet count that goes with a low stiffness: 150,000/µL or more (150 ×10⁹/L).',
+    source: { doc: B8, ref: '1.15', quote: null },
+    check: 'unchecked',
+    guard: ['≥150,000/µL'],
+  },
+  'lsm.spare': {
+    text: '<20 kPa', value: 20, unit: 'kPa',
+    means: 'A patient who cannot take a beta-blocker may skip the screening endoscopy with a liver stiffness under 20 kPa and platelets of 150,000/µL or more.',
+    source: { doc: B8, ref: '1.19', quote: null },
+    check: 'unchecked',
+    guard: ['(?:LSM|liver stiffness) <20 kPa'],
+  },
+  'anticipate.rulein': {
+    text: '≥75%', value: 75, unit: '%',
+    means: 'An ANTICIPATE (or NICER) probability of CSPH of 75% or more rules CSPH in.',
+    source: { doc: B8, ref: '1.16a', quote: null },
+    check: 'unchecked',
+    guard: ['(?:ANTICIPATE(?:-NASH)?|NICER)(?: probability)? ≥75%'],
+  },
+
+  // ---- carvedilol: when it is held ----
+  'carvedilol.hold.sbp': {
+    text: `<${KIDNEY_CUTS.sbpBeta} mmHg`, value: KIDNEY_CUTS.sbpBeta, unit: 'mmHg',
+    means: 'A systolic blood pressure that stays under 90 mmHg is a reason to reduce or stop carvedilol.',
+    source: { doc: B8, ref: '4.6', quote: null },
+    check: 'unchecked',
+    note: 'hales-engine kidney-cuts.js records that it checked 4.6 and 4.7 against Baveno VIII on 7 Nov 2026; this table has not re-read the statement.',
+    guard: ['<90 mmHg'],
+  },
+  'carvedilol.hold.map': {
+    text: `<${KIDNEY_CUTS.mapBeta} mmHg`, value: KIDNEY_CUTS.mapBeta, unit: 'mmHg',
+    means: 'A mean arterial pressure under 65 mmHg is a reason to reduce or stop carvedilol.',
+    source: { doc: B8, ref: '4.6', quote: null },
+    check: 'unchecked',
+    note: 'As carvedilol.hold.sbp: the guideline\'s number is on the MAP.',
+    guard: ['<65 mmHg'],
+  },
+
+  // ---- the response to a beta-blocker ----
+  'nsbb.response.primary': {
+    text: '≥10%', value: 10, unit: '%',
+    means: 'In primary prophylaxis a fall of the HVPG of 10% or more from baseline is a response to a non-selective beta-blocker.',
+    source: { doc: B8, ref: 'Table 3', quote: null },
+    check: 'citation-unverified',
+    note: 'Well established since Baveno VI; the "Table 3" attribution could not be found in the pre-proof text, which did not include its numbered tables (EDU-06).',
+    guard: ['(?<!weight loss of )(?<![\\w{])≥10%(?! of body weight)'],
+  },
+  'nsbb.response.secondary': {
+    text: '≥20%', value: 20, unit: '%',
+    means: 'After a bleed (secondary prophylaxis) a fall of the HVPG of 20% or more from baseline is a response.',
+    source: { doc: B8, ref: 'Table 3', quote: null },
+    check: 'citation-unverified',
+    note: 'As nsbb.response.primary (EDU-06).',
+    guard: ['(?<![\\w{])≥20%'],
+  },
+  'nsbb.response.hvpg': {
+    text: '≤12 mmHg', value: 12, unit: 'mmHg',
+    means: 'An HVPG at or under 12 mmHg is a response to a non-selective beta-blocker, whatever the fall.',
+    source: { doc: B8, ref: 'Table 3', quote: null },
+    check: 'citation-unverified',
+    note: 'As nsbb.response.primary (EDU-06).',
+    guard: ['\\{(?:<=|≤)12 mmHg\\}', '(?<!\\{)≤12 mmHg'],
+  },
+
+  // ---- the bleed and the TIPS that follows it ----
+  'tips.window.max': {
+    text: '72 hours', value: 72, unit: 'hours',
+    means: 'A pre-emptive TIPS is placed within 72 hours of the bleed (ideally within 24).',
+    source: { doc: B8, ref: '5.31', quote: null },
+    check: 'unchecked',
+    guard: ['within 72 hours'],
+  },
+  'trial.early-tips.window': {
+    text: '72 hours', value: 72, unit: 'hours',
+    means: 'The 2010 early-TIPS trial placed the covered stent within 72 hours of the bleed in its high-risk patients (the trial\'s own protocol, not the guideline\'s wording).',
+    source: { doc: 'Early-TIPS trial (2010)', ref: 'the trial protocol, as the slides cite it', quote: null },
+    check: 'unchecked',
+    guard: ['TIPS within 72 hours(?: in high-risk patients|, or continued drugs)'],
+  },
+  'hb.transfuse.target': {
+    text: '7 to 8 g/dL', value: [7, 8], unit: 'g/dL',
+    means: 'In a variceal bleed the transfusion is restrictive: it aims at a hemoglobin of 7 to 8 g/dL.',
+    source: { doc: B8, ref: '5.4', quote: null },
+    check: 'unchecked',
+    guard: ['7 to 8 g/dL'],
+  },
+
+  // ---- the bleed and its first hour, as src/clinical/source.ts says them (held in the talks' words by tests/clinical-source.test.ts) ----
+  'tips.preemptive.hvpg': {
+    text: PTIPS.cut, value: PTIPS.hvpg, unit: 'mmHg',
+    means: 'A pre-emptive TIPS is indicated after a variceal bleed when the HVPG at the time of the bleed is 20 mmHg or more (or Child-Pugh C 10 to 13, or B above 7 with active bleeding).',
+    source: { doc: PTIPS.source.guideline, ref: PTIPS.source.statement, quote: PTIPS.source.wording },
+    check: 'matches-pre-proof',
+    note: `Read in the ${PTIPS.source.checked}. Owner ruling of 2 Dec 2026: the sign is "≥" (Baveno VII wrote ">20"). Re-check against the version of record.`,
+    guard: [],
+    guardedBy: 'tests/clinical-source.test.ts',
+  },
+  'bleed.vasoactive.days': {
+    text: BLEED.vasoactive.days, value: [2, 5], unit: 'days',
+    means: 'The vasoactive drug (octreotide in the US) is continued for 2 to 5 days, or until a TIPS.',
+    source: { doc: B8, ref: '5.7', quote: null },
+    check: 'unchecked',
+    guard: [],
+    guardedBy: 'tests/clinical-source.test.ts',
+  },
+  'bleed.antibiotic.duration': {
+    text: BLEED.antibiotic.duration, value: BLEED.antibiotic.maxDays, unit: 'days',
+    means: 'Antibiotic prophylaxis in a variceal bleed (ceftriaxone 1 g a day) is given for up to 5 days.',
+    source: { doc: B8, ref: '5.10, 5.11 (the class of drug)', quote: null },
+    also: [{ doc: 'AASLD 2024', ref: 'the dose and the up to 5 days', quote: null }],
+    check: 'unchecked',
+    note: 'Baveno VIII 5.10 and 5.11 give no dose and no fixed duration (pre-proof, EDU-04): the figure rests on AASLD 2024, which the notes name.',
+    guard: [],
+    guardedBy: 'tests/clinical-source.test.ts',
+  },
+  'bleed.evl.interval': {
+    text: BLEED.evl.interval, value: [BLEED.evl.minWeeks, BLEED.evl.maxWeeks], unit: 'weeks',
+    means: 'Endoscopic band ligation is repeated every 1 to 4 weeks until the varices are eradicated.',
+    source: { doc: B8, ref: 'banding to eradication (the talks name no statement number for the interval)', quote: null },
+    check: 'unchecked',
+    guard: [],
+    guardedBy: 'tests/clinical-source.test.ts',
+  },
+
+  // ---- the model's own choice, not a guideline's ----
+  'tips.stent.default': {
+    text: `${STENT_MM} mm`, value: STENT_MM, unit: 'mm',
+    means: 'The covered TIPS stent the histories place is 8 mm wide, the diameter the model gives a new TIPS unless told otherwise.',
+    source: { doc: 'house', ref: 'the engine\'s default TIPS diameter (hales-engine scenario.js, tips.d); inside the 8 to 10 mm the talks teach', quote: null },
+    check: 'unchecked',
+    guard: ['covered 8 mm TIPS', 'stays at 8 mm'],
+  },
+
+  // ---- ascites ----
+  'albumin.lvp.dose': {
+    text: '6 to 8 g', value: [6, 8], unit: 'g per liter removed',
+    means: 'After a large-volume paracentesis (more than 5 L removed) give albumin, 6 to 8 g per liter of ascites removed.',
+    source: { doc: B8, ref: 'Table 3', quote: null },
+    also: [{ doc: 'AASLD 2021', ref: 'the dose; Baveno VIII and AASLD 2024 give none, per the speaker notes', quote: null }],
+    check: 'citation-unverified',
+    note: 'The slides cite Baveno VIII Table 3 for the indication and AASLD 2021 for the dose in the notes; neither could be read against the final text (EDU-06).',
+    guard: ['\\{6 to 8 g\\}', '6 to 8 g (?:of albumin |for every liter |per liter)'],
+  },
+
+  // ---- the covered stent ----
+  'tips.stent.range': {
+    text: '8 to 10 mm', value: [8, 10], unit: 'mm',
+    means: 'A covered TIPS stent of 8 to 10 mm gives less encephalopathy than a wider one without losing control of the portal hypertension.',
+    source: { doc: B8, ref: 'covered stent under 10 mm (as the slide notes cite it)', quote: null },
+    check: 'unchecked',
+    guard: ['8 to 10 mm'],
+  },
+} as const satisfies Record<string, Fact>;
+
+export type FactKey = keyof typeof F;
+/** The whole table. */
+export const FACTS: Readonly<Record<FactKey, Fact>> = F;
+export const FACT_KEYS = Object.keys(F) as FactKey[];
+export const isFactKey = (k: string): k is FactKey => Object.hasOwn(F, k);
+export const fact = (k: FactKey): Fact => F[k];
+/** What the app prints for a fact. */
+export const factText = (k: FactKey): string => F[k].text;
+/** The number of a fact, or the low end of a range. */
+export const factValue = (k: FactKey): number => { const v: number | readonly [number, number] = F[k].value; return typeof v === 'number' ? v : v[0]; };
+/** The outlined cut-off the cards draw: the fact's text between braces ({<90 mmHg}). */
+export const factPill = (k: FactKey): string => `{${F[k].text}}`;

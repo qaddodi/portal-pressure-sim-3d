@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/ of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The deck as the 2D app holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
+import { expandFactsIn } from '../../clinical/expand.ts';
 
-export const CHOOSE_TREATMENT: CopiedDeck = {
+const CHOOSE_TREATMENT_DATA: CopiedDeck = {
  "id": "choose-treatment",
  "level": "advanced",
  "title": "Choose the treatment",
@@ -116,7 +117,7 @@ export const CHOOSE_TREATMENT: CopiedDeck = {
    "site": "sin",
    "title": "Controlled variceal bleed in Child–Pugh B cirrhosis",
    "line": "Child–Pugh B 8 without active bleeding at endoscopy does not meet the criteria. She starts carvedilol, which lowers the PPG to {ppg}, with banding every 1 to 4 weeks until eradication.",
-   "notes": "A preemptive TIPS, placed within 72 hours and ideally within 24, lowers rebleeding and death only in the highest-risk patients. All other patients receive secondary prophylaxis, in which carvedilol is the preferred nonselective beta-blocker. TIPS follows if she rebleeds despite both. The Preventing the next bleed talk follows this plan step by step. Both options lower portal pressure, TIPS much more, at the cost of hepatic portal perfusion. (Baveno VIII 4.8, 5.31.)",
+   "notes": "A preemptive TIPS, placed within {fact:tips.window.max} and ideally within 24, lowers rebleeding and death only in the highest-risk patients. All other patients receive secondary prophylaxis, in which carvedilol is the preferred nonselective beta-blocker. TIPS follows if she rebleeds despite both. The Preventing the next bleed talk follows this plan step by step. Both options lower portal pressure, TIPS much more, at the cost of hepatic portal perfusion. (Baveno VIII 4.8, 5.31.)",
    "ask": [
     "Name the three criteria for a preemptive TIPS.",
     "Child–Pugh C 10 to 13; Child–Pugh B >7 with active bleeding at endoscopy; an HVPG ≥20 mmHg."
@@ -174,7 +175,7 @@ export const CHOOSE_TREATMENT: CopiedDeck = {
    "site": "sin",
    "title": "Ascites that returns despite full-dose diuretics",
    "line": "He has no hepatic encephalopathy and a low bilirubin, so he is a TIPS candidate. Over four weeks the ascites falls to {asc}; sinusoidal flow is {liver} of normal.",
-   "notes": "Refractory ascites recurs within 4 weeks despite maximum diuretic doses and dietary sodium restriction, or diuretics cannot be tolerated. Large-volume paracentesis (LVP) with albumin, 6 to 8 g per liter of ascites removed, treats it but must be repeated, because the fluid comes from the sinusoids and only a lower sinusoidal pressure stops it at its source. Baveno VIII: patients with recurrent or refractory ascites should be considered for a TIPS, discussed together with liver transplant. The stent may be dilated to the smallest diameter that controls the ascites, to lower the risk of hepatic encephalopathy and heart failure. Prior hepatic encephalopathy, an elevated bilirubin, heart failure or pulmonary hypertension weigh against TIPS. (Baveno VIII 6.3 to 6.5.)",
+   "notes": "Refractory ascites recurs within 4 weeks despite maximum diuretic doses and dietary sodium restriction, or diuretics cannot be tolerated. Large-volume paracentesis (LVP) with albumin, {fact:albumin.lvp.dose} per liter of ascites removed, treats it but must be repeated, because the fluid comes from the sinusoids and only a lower sinusoidal pressure stops it at its source. Baveno VIII: patients with recurrent or refractory ascites should be considered for a TIPS, discussed together with liver transplant. The stent may be dilated to the smallest diameter that controls the ascites, to lower the risk of hepatic encephalopathy and heart failure. Prior hepatic encephalopathy, an elevated bilirubin, heart failure or pulmonary hypertension weigh against TIPS. (Baveno VIII 6.3 to 6.5.)",
    "ask": [
     "What lowers the risk of encephalopathy after a TIPS for ascites?",
     "The smallest stent diameter that controls the ascites (6.5), and rifaximin, which Baveno VIII says to consider before every elective TIPS (6.16, strong). Prior hepatic encephalopathy is reviewed first, but it does not by itself rule out TIPS (6.14, 6.15)."
@@ -628,3 +629,4 @@ export const CHOOSE_TREATMENT: CopiedDeck = {
   }
  ]
 };
+export const CHOOSE_TREATMENT: CopiedDeck = expandFactsIn(CHOOSE_TREATMENT_DATA);

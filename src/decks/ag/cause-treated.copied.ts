@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/ of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The deck as the 2D app holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
+import { expandFactsIn } from '../../clinical/expand.ts';
 
-export const CAUSE_TREATED: CopiedDeck = {
+const CAUSE_TREATED_DATA: CopiedDeck = {
  "id": "cause-treated",
  "level": "core",
  "title": "Treating the cause",
@@ -244,7 +245,7 @@ export const CAUSE_TREATED: CopiedDeck = {
    "site": "sin",
    "title": "On the CSPH plane, the trail ends in the indeterminate zone",
    "line": "The trail runs from before the cure, through one year, to two years after it. It never reaches the No CSPH zone, though his HVPG is <10 mmHg.",
-   "notes": "The same man as the slide before. The plane's zones are the rules for untreated disease (LSM ≤15 kPa with platelets ≥150,000/µL rules CSPH out), and his stiffness and platelets still lie in its indeterminate zone.",
+   "notes": "The same man as the slide before. The plane's zones are the rules for untreated disease (LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets} rules CSPH out), and his stiffness and platelets still lie in its indeterminate zone.",
    "ask": [
     "What does the trail across the plane show?",
     "Stiffness and platelets improve but stay in the indeterminate zone; only the HVPG, <10 mmHg, shows that CSPH has resolved."
@@ -344,7 +345,7 @@ export const CAUSE_TREATED: CopiedDeck = {
    "kicker": "A higher start",
    "site": "sin",
    "title": "Two years after cure, CSPH persists",
-   "line": "Her LSM of {lsm} is in the indeterminate zone and cannot decide alone. The HVPG is {hvpg}, which is {>=10 mmHg}: CSPH persists and she continues carvedilol.",
+   "line": "Her LSM of {lsm} is in the indeterminate zone and cannot decide alone. The HVPG is {hvpg}, which is {fact:csph.hvpg|pill}: CSPH persists and she continues carvedilol.",
    "notes": "When the HVPG starts well above 10 mmHg, CSPH often persists after cure, and so does the risk of decompensation. HCC surveillance every 6 months continues.",
    "ask": [
     "Should she stop carvedilol now that the virus is gone?",
@@ -428,7 +429,7 @@ export const CAUSE_TREATED: CopiedDeck = {
    "title": "A 12% weight loss lowers her LSM",
    "vignette": "A 54-year-old woman with MASH cirrhosis and a BMI of 34 has an LSM of 15 kPa by VCTE. Her platelets are 138,000/µL, and she has never had ascites or bleeding.",
    "line": "A 12% weight loss over a year lowers her LSM from the indeterminate zone to {lsm} and raises her platelets to {plt}, which now rules CSPH out.",
-   "notes": "At a BMI ≥30 an LSM ≥25 kPa no longer rules CSPH in, because it often overestimates portal pressure in obesity. Baveno VIII then uses ANTICIPATE-NASH, which adds the BMI, and calls CSPH present at a probability of 75% or more. In MASLD-related cACLD, Baveno VIII (2.13) links a weight loss of ≥10% with a fall in LSM of ≥30%. A confirmed change of ≥30% goes with a meaningful change in the risk of liver-related events, particularly when the LSM crosses 15 kPa (2.9). Diet and exercise come first; GLP-1-based therapies can be used for their approved indications, obesity included, and bariatric surgery suits selected patients without CSPH, and patients with CSPH only at expert centers. The rule-out thresholds, an LSM ≤15 kPa with platelets ≥150,000/µL, hold whatever the etiology. Note: the model has no steatosis or body weight. On the chart, body weight falls from 100% to 88%, spread evenly over the year with fibrosis regressing in step, and the LSM line comes from the model.",
+   "notes": "At a BMI ≥30 an LSM {fact:lsm.rulein} no longer rules CSPH in, because it often overestimates portal pressure in obesity. Baveno VIII then uses ANTICIPATE-NASH, which adds the BMI, and calls CSPH present at a probability of 75% or more. In MASLD-related cACLD, Baveno VIII (2.13) links a weight loss of ≥10% with a fall in LSM of ≥30%. A confirmed change of ≥30% goes with a meaningful change in the risk of liver-related events, particularly when the LSM crosses 15 kPa (2.9). Diet and exercise come first; GLP-1-based therapies can be used for their approved indications, obesity included, and bariatric surgery suits selected patients without CSPH, and patients with CSPH only at expert centers. The rule-out thresholds, an LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets}, hold whatever the etiology. Note: the model has no steatosis or body weight. On the chart, body weight falls from 100% to 88%, spread evenly over the year with fibrosis regressing in step, and the LSM line comes from the model.",
    "ask": [
     "How much weight loss changes the LSM meaningfully?",
     "≥10% of body weight, which goes with a fall in LSM of ≥30%."
@@ -525,7 +526,7 @@ export const CAUSE_TREATED: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "Where each patient started decides where they end",
-   "line": "Two years on, only the patient who started at {hvpg@high} is still {>=10 mmHg}. The alcohol patient, after one year, is at {hvpg@alcohol}, also {>=10 mmHg}.",
+   "line": "Two years on, only the patient who started at {hvpg@high} is still {fact:csph.hvpg|pill}. The alcohol patient, after one year, is at {hvpg@alcohol}, also {fact:csph.hvpg|pill}.",
    "chartFoot": [
     "* Dotted: the second year, projected by the model at the first year’s rate; no slide shows it.",
     "LSM is liver stiffness in kPa, Plt platelets in ×10³/µL. All four are off carvedilol."
@@ -621,7 +622,7 @@ export const CAUSE_TREATED: CopiedDeck = {
    "kicker": "Summary",
    "site": "sin",
    "title": "A higher starting HVPG can leave CSPH after cure",
-   "line": "Cure took the first patient from {hvpg@before} to {hvpg@year2}, which is {<10 mmHg}. The second starts at {hvpg@high} and is at {hvpg} two years on, still {>=10 mmHg}.",
+   "line": "Cure took the first patient from {hvpg@before} to {hvpg@year2}, which is {<10 mmHg}. The second starts at {hvpg@high} and is at {hvpg} two years on, still {fact:csph.hvpg|pill}.",
    "notes": "LSM on the x-axis, the HVPG and the platelet count on the y-axis: the model's cirrhosis from mild to severe, each point at steady state after a year. Curing the cause moves a patient down this line, not off it. Both patients are cured of hepatitis C, but in the model the second patient's fibrosis regresses less over the two years; the first ends below the line but not normal. Baveno VIII counts CSPH as resolved, for the decision to stop carvedilol, at an HVPG <10 mmHg, an LSM <10 kPa, or an LSM <15 kPa with an SSM <25 kPa (Fig. 2): the dashed lines mark 10 on both axes. Removing the cause lowers the HVPG in most patients, and how far it must fall to prevent decompensation is not yet established (Table 3). One model patient per point; real recoveries vary far more. The MASLD patient is left off: at a BMI ≥30 the LSM overestimates portal pressure, so the line does not describe her (1.16). (Baveno VIII Fig. 2, Table 3, 1.16.)",
    "ask": [
     "Both patients were cured of hepatitis C. Why has CSPH resolved in the man but not in the woman?",
@@ -714,3 +715,4 @@ export const CAUSE_TREATED: CopiedDeck = {
   }
  ]
 };
+export const CAUSE_TREATED: CopiedDeck = expandFactsIn(CAUSE_TREATED_DATA);

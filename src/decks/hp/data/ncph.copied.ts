@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/*.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const DECK: CopiedDeck = {
+const DECK_DATA: CopiedDeck = {
  "id": "ncph",
  "level": "core",
  "title": "Presinusoidal portal hypertension",
@@ -212,7 +213,7 @@ export const DECK: CopiedDeck = {
    "site": "presin",
    "title": "Liver stiffness stays low despite high portal pressure",
    "line": "In presinusoidal disease such as schistosomiasis or PSVD, liver stiffness (LSM) stays low despite portal hypertension: here {lsm}, <10 kPa. In cirrhosis it tracks the HVPG. Varices with a normal LSM point to a noncirrhotic cause.",
-   "notes": "LSM rises with fibrosis and with hepatic congestion; in prehepatic disease too it stays normal or only mildly elevated. Spleen stiffness (SSM), where available, is high because it tracks portal pressure; Baveno VIII counts an SSM >40 kPa as a specific sign of portal hypertension here (8.44). The LSM and platelet rules that spare a screening EGD in cirrhosis do not apply in PSVD: screen with EGD at diagnosis unless the SSM is <40 kPa with a bilirubin <1 mg/dL (8.46, 8.47).",
+   "notes": "LSM rises with fibrosis and with hepatic congestion; in prehepatic disease too it stays normal or only mildly elevated. Spleen stiffness (SSM), where available, is high because it tracks portal pressure; Baveno VIII counts an SSM >40 kPa as a specific sign of portal hypertension here (8.44). The LSM and platelet rules that spare a screening EGD in cirrhosis do not apply in PSVD: screen with EGD at diagnosis unless the SSM is {fact:ssm.spare} with a bilirubin <1 mg/dL (8.46, 8.47).",
    "ask": [
     "LSM 6 kPa with large varices. Does that rule out portal hypertension?",
     "No: it argues against cirrhosis. Portal hypertension with a normal LSM points to a noncirrhotic cause."
@@ -293,7 +294,7 @@ export const DECK: CopiedDeck = {
    "site": "presin",
    "title": "In PSVD the cirrhosis stiffness rules do not apply: screen with EGD",
    "line": "A spleen stiffness of {ssm} does not spare the endoscopy: the stiffness and platelet rules for compensated cirrhosis do not apply to PSVD, so screen with EGD at diagnosis.",
-   "notes": "Baveno VIII 8.48 covers noncirrhotic portal fibrosis (NCPF) as well, and 8.46 sets the screening at diagnosis. Screening can be omitted, at diagnosis and in follow-up, only when the spleen stiffness is <40 kPa and the bilirubin is <1 mg/dL (<17 µmol/L), because varices are then unlikely (8.47); a patient at exactly 40 kPa or 1 mg/dL is not spared. When EGD is done, it is repeated every 2 years if it shows no varices and every year if it shows small varices (8.46). At his spleen stiffness, EGD is indicated regardless of the bilirubin. The bilirubin of 0.8 mg/dL and the small varices on the lower row are the slide's own assumptions, not the model's; the lower row gives only the follow-up after an EGD that showed no varices or small varices.",
+   "notes": "Baveno VIII 8.48 covers noncirrhotic portal fibrosis (NCPF) as well, and 8.46 sets the screening at diagnosis. Screening can be omitted, at diagnosis and in follow-up, only when the spleen stiffness is {fact:ssm.spare} and the bilirubin is <1 mg/dL (<17 µmol/L), because varices are then unlikely (8.47); a patient at exactly 40 kPa or 1 mg/dL is not spared. When EGD is done, it is repeated every 2 years if it shows no varices and every year if it shows small varices (8.46). At his spleen stiffness, EGD is indicated regardless of the bilirubin. The bilirubin of 0.8 mg/dL and the small varices on the lower row are the slide's own assumptions, not the model's; the lower row gives only the follow-up after an EGD that showed no varices or small varices.",
    "ask": [
     "A patient with PSVD has a spleen stiffness of 35 kPa and a bilirubin of 1.3 mg/dL. Does he need screening EGD?",
     "Yes. Baveno VIII’s stiffness rules for sparing endoscopy are for compensated cirrhosis; in PSVD, screen with EGD at diagnosis."
@@ -459,3 +460,4 @@ export const DECK: CopiedDeck = {
   }
  ]
 };
+export const DECK: CopiedDeck = expandFactsIn(DECK_DATA);

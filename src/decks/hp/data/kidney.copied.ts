@@ -1,15 +1,16 @@
 // Copied from src/ui/decks/*.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const DECK: CopiedDeck = {
+const DECK_DATA: CopiedDeck = {
  "id": "kidney",
  "level": "advanced",
  "title": "The kidney in cirrhosis",
  "minutes": 10,
  "objectives": [
   "Define the abdominal perfusion pressure (MAP − IAP), and how tense ascites and LVP change it",
-  "State when carvedilol is reduced, stopped and restarted: SBP <90, MAP <65 mmHg or HRS-AKI",
+  "State when carvedilol is reduced, stopped and restarted: SBP <90, MAP {fact:carvedilol.hold.map} or HRS-AKI",
   "Name the drugs for HRS-AKI, and the renal assessment before a TIPS"
  ],
  "checks": [
@@ -19,7 +20,7 @@ export const DECK: CopiedDeck = {
   ],
   [
    "When is carvedilol dose-reduced or stopped, and when is it restarted?",
-   "With persistently low blood pressure (systolic <90 mmHg or MAP <65 mmHg) or HRS-AKI. It is restarted once the HRS-AKI has resolved or the blood pressure has recovered (Baveno VIII 4.6, 4.7)."
+   "With persistently low blood pressure (systolic {fact:carvedilol.hold.sbp} or MAP {fact:carvedilol.hold.map}) or HRS-AKI. It is restarted once the HRS-AKI has resolved or the blood pressure has recovered (Baveno VIII 4.6, 4.7)."
   ],
   [
    "Which drug treats HRS-AKI, how is it given, and what is the alternative?",
@@ -83,7 +84,7 @@ export const DECK: CopiedDeck = {
    "site": "sin",
    "title": "The abdominal perfusion pressure is the MAP minus the IAP",
    "line": "The intra-abdominal pressure (IAP) is subtracted from the MAP. At a blood pressure of {map} and an IAP of {iap}, the abdominal perfusion pressure (APP) is {rpp}.",
-   "notes": "The definition is that of the World Society of the Abdominal Compartment Syndrome (WSACS). In health the IAP is about 5 mmHg and lowers the APP little. The WSACS consensus did not support an APP-directed resuscitation target (PMID 23673399). The blood pressure itself keeps Baveno VIII 4.6's lines (systolic <90 mmHg, MAP <65 mmHg). The tile is not renal perfusion either, and the model cannot say whether a kidney is injured or recovering.",
+   "notes": "The definition is that of the World Society of the Abdominal Compartment Syndrome (WSACS). In health the IAP is about 5 mmHg and lowers the APP little. The WSACS consensus did not support an APP-directed resuscitation target (PMID 23673399). The blood pressure itself keeps Baveno VIII 4.6's lines (systolic {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}). The tile is not renal perfusion either, and the model cannot say whether a kidney is injured or recovering.",
    "ask": [
     "The MAP is 80 mmHg and the IAP is 15 mmHg. What is the APP?",
     "65 mmHg: the MAP minus the IAP."
@@ -213,10 +214,10 @@ export const DECK: CopiedDeck = {
    "title": "Carvedilol lowers the MAP, and the APP with it",
    "cite": "Baveno VIII 4.4, 4.6",
    "line": "Through α1 blockade, carvedilol lowers the arterial as well as the portal pressure. His blood pressure falls to {map} and the APP to {rpp}, with the MAP still {>=65 mmHg}.",
-   "notes": "In this case the fall is small; the MAP threshold it stays above is from Baveno VIII 4.6. In a patient with a lower baseline MAP, or with hemorrhage or infection, the same fall can take the MAP below that line. AASLD 2024 adds that a systolic pressure <90 mmHg may attenuate the survival benefit of a nonselective beta-blocker (NSBB), possibly by lowering renal perfusion and raising the risk of HRS-AKI, and suggests a switch to propranolol or nadolol for a patient whose blood pressure is low on low-dose carvedilol. Carvedilol is the preferred NSBB (Baveno VIII 4.4), so the question is how to use it safely; the next slide gives the rule (Baveno VIII 4.6, 4.7).",
+   "notes": "In this case the fall is small; the MAP threshold it stays above is from Baveno VIII 4.6. In a patient with a lower baseline MAP, or with hemorrhage or infection, the same fall can take the MAP below that line. AASLD 2024 adds that a systolic pressure {fact:carvedilol.hold.sbp} may attenuate the survival benefit of a nonselective beta-blocker (NSBB), possibly by lowering renal perfusion and raising the risk of HRS-AKI, and suggests a switch to propranolol or nadolol for a patient whose blood pressure is low on low-dose carvedilol. Carvedilol is the preferred NSBB (Baveno VIII 4.4), so the question is how to use it safely; the next slide gives the rule (Baveno VIII 4.6, 4.7).",
    "ask": [
     "What does carvedilol do to the MAP, and why does that matter for the beta-blocker rule?",
-    "It lowers the MAP through α1 blockade. A MAP <65 mmHg is one reason to dose-reduce or stop it (Baveno VIII 4.6), and the APP falls with the MAP."
+    "It lowers the MAP through α1 blockade. A MAP {fact:carvedilol.hold.map} is one reason to dose-reduce or stop it (Baveno VIII 4.6), and the APP falls with the MAP."
    ]
   },
   {
@@ -243,11 +244,11 @@ export const DECK: CopiedDeck = {
    "kicker": "Carvedilol",
    "site": "sin",
    "title": "At this MAP, continue carvedilol",
-   "line": "His blood pressure is {map}: neither a systolic {<90 mmHg} nor a MAP {<65 mmHg}, and he has no HRS-AKI. The algorithm says to continue carvedilol.",
+   "line": "His blood pressure is {map}: neither a systolic {fact:carvedilol.hold.sbp|pill} nor a MAP {fact:carvedilol.hold.map|pill}, and he has no HRS-AKI. The algorithm says to continue carvedilol.",
    "notes": "The Baveno VIII algorithm for carvedilol in decompensated cirrhosis (4.6, 4.7), applied to this case. Carvedilol is dose-reduced or stopped when the blood pressure stays below those thresholds and/or HRS-AKI develops (4.6). It is restarted and re-titrated once the HRS-AKI has resolved and/or the blood pressure has recovered (4.7). The model has no kidneys, so HRS-AKI is a fact of the case. A patient whose carvedilol is already held and who has recovered on both counts takes the restart branch. The next slide takes the same patient through a large hemorrhage.",
    "ask": [
     "A man on carvedilol has a blood pressure of 115/64 mmHg (MAP 79 mmHg) and no HRS-AKI. What does the algorithm advise?",
-    "Continue carvedilol. Dose-reduce or stop it only for a systolic pressure <90 mmHg, a MAP <65 mmHg or HRS-AKI."
+    "Continue carvedilol. Dose-reduce or stop it only for a systolic pressure {fact:carvedilol.hold.sbp}, a MAP {fact:carvedilol.hold.map} or HRS-AKI."
    ]
   },
   {
@@ -278,14 +279,14 @@ export const DECK: CopiedDeck = {
       "key": "sbp",
       "op": "<",
       "value": 90,
-      "cut": "<90 mmHg"
+      "cut": "{fact:carvedilol.hold.sbp}"
      },
      {
       "text": "**Mean arterial pressure**",
       "key": "map",
       "op": "<",
       "value": 65,
-      "cut": "<65 mmHg"
+      "cut": "{fact:carvedilol.hold.map}"
      },
      "**HRS-AKI**"
     ],
@@ -293,9 +294,9 @@ export const DECK: CopiedDeck = {
    },
    "kicker": "Carvedilol",
    "site": "sin",
-   "title": "Dose-reduce or stop carvedilol when the MAP is <65 mmHg",
+   "title": "Dose-reduce or stop carvedilol when the MAP is {fact:carvedilol.hold.map}",
    "line": "A large hemorrhage lowers his blood pressure to {map} and the APP to {rpp}. Carvedilol is dose-reduced or stopped, then restarted once the blood pressure recovers.",
-   "notes": "Baveno VIII 4.6 sets the hold at persistently low blood pressure (systolic <90 mmHg or MAP <65 mmHg) and/or HRS-AKI. Baveno VIII 4.7 also restarts carvedilol once HRS-AKI has resolved, and re-titrates it. Hemorrhage is one cause of hypotension; infection and overdiuresis are others. The model reads the systolic pressure and the MAP live in the first two rows; it has no HRS-AKI, so that row states the rule only. The hemorrhage stays in the model and carvedilol is still on here; the next slide holds it.",
+   "notes": "Baveno VIII 4.6 sets the hold at persistently low blood pressure (systolic {fact:carvedilol.hold.sbp} or MAP {fact:carvedilol.hold.map}) and/or HRS-AKI. Baveno VIII 4.7 also restarts carvedilol once HRS-AKI has resolved, and re-titrates it. Hemorrhage is one cause of hypotension; infection and overdiuresis are others. The model reads the systolic pressure and the MAP live in the first two rows; it has no HRS-AKI, so that row states the rule only. The hemorrhage stays in the model and carvedilol is still on here; the next slide holds it.",
    "ask": [
     "A man on carvedilol has a MAP of 62 mmHg after a hemorrhage. What do you do with the carvedilol, and when is it restarted?",
     "Dose-reduce or stop it. Restart it once the blood pressure has recovered and any HRS-AKI has resolved."
@@ -355,7 +356,7 @@ export const DECK: CopiedDeck = {
    "title": "Terlipressin with albumin raises the MAP in HRS-AKI",
    "cite": "Baveno VIII 6.18, 6.19, 6.20",
    "line": "Terlipressin with albumin is considered for HRS-AKI, preferably as a continuous infusion from {2 to 3 mg/24 h}; his blood pressure rises to {map}. Norepinephrine, the alternative, is not modeled.",
-   "notes": "The terlipressin and albumin statement is Baveno VIII 6.18 (LoE 1, strong), and the infusion is preferred to reduce adverse events (6.19). Terlipressin constricts the splanchnic and systemic arteries, so the MAP rises; the albumin expands the circulating volume. HRS-AKI is not caused by blood loss, and no blood is given here: Baveno VIII 5.4 transfuses at a hemoglobin <7 g/dL, aiming for 7 to 8 g/dL, and the model's hemoglobin has not fallen that far (it falls over hours as the plasma refills). The tiles compare with the state before the hemorrhage. Carvedilol is held here, which is why the heart rate is slightly higher than on carvedilol. Norepinephrine is for when terlipressin is unavailable, contraindicated or not tolerated (Baveno VIII 6.20, LoE 1, strong). The other button shows the same infusion without terlipressin. AASLD 2021 gives norepinephrine as a continuous infusion starting at 0.5 mg/h, up to 3 mg/h, usually in an intensive care unit. The model cannot show renal recovery.",
+   "notes": "The terlipressin and albumin statement is Baveno VIII 6.18 (LoE 1, strong), and the infusion is preferred to reduce adverse events (6.19). Terlipressin constricts the splanchnic and systemic arteries, so the MAP rises; the albumin expands the circulating volume. HRS-AKI is not caused by blood loss, and no blood is given here: Baveno VIII 5.4 transfuses at a hemoglobin <7 g/dL, aiming for {fact:hb.transfuse.target}, and the model's hemoglobin has not fallen that far (it falls over hours as the plasma refills). The tiles compare with the state before the hemorrhage. Carvedilol is held here, which is why the heart rate is slightly higher than on carvedilol. Norepinephrine is for when terlipressin is unavailable, contraindicated or not tolerated (Baveno VIII 6.20, LoE 1, strong). The other button shows the same infusion without terlipressin. AASLD 2021 gives norepinephrine as a continuous infusion starting at 0.5 mg/h, up to 3 mg/h, usually in an intensive care unit. The model cannot show renal recovery.",
    "ask": [
     "How is terlipressin given in HRS-AKI, and what is given with it?",
     "Preferably as a continuous IV infusion, starting at 2 to 3 mg/24 h, with albumin."
@@ -471,7 +472,7 @@ export const DECK: CopiedDeck = {
    "kicker": "Summary",
    "title": "What changes the abdominal perfusion pressure",
    "line": "The MAP and the IAP set the APP (MAP − IAP). Each row is compared with the state named under it: large-volume paracentesis and terlipressin raise the APP; carvedilol and hemorrhage lower it.",
-   "notes": "Arterial vasodilation keeps the MAP low, and tense ascites raises the IAP. Terlipressin with albumin raises the MAP. Carvedilol is dose-reduced with a MAP <65 mmHg or HRS-AKI and restarted once these have resolved. Norepinephrine is the alternative to terlipressin, and chronic kidney disease is staged by eGFR before a TIPS. The tile is a pressure and does not measure renal function.",
+   "notes": "Arterial vasodilation keeps the MAP low, and tense ascites raises the IAP. Terlipressin with albumin raises the MAP. Carvedilol is dose-reduced with a MAP {fact:carvedilol.hold.map} or HRS-AKI and restarted once these have resolved. Norepinephrine is the alternative to terlipressin, and chronic kidney disease is staged by eGFR before a TIPS. The tile is a pressure and does not measure renal function.",
    "ask": [
     "Which two pressures set the APP, and which treatment in this talk acts on each?",
     "The MAP and the IAP. Terlipressin raises the MAP; large-volume paracentesis lowers the IAP."
@@ -479,3 +480,4 @@ export const DECK: CopiedDeck = {
   }
  ]
 };
+export const DECK: CopiedDeck = expandFactsIn(DECK_DATA);

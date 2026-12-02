@@ -1,8 +1,9 @@
 // Copied from src/ui/decks.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck "two-lesions" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const TWO_LESIONS: CopiedDeck = {
+const TWO_LESIONS_DATA: CopiedDeck = {
  "id": "two-lesions",
  "level": "advanced",
  "title": "Two lesions, one circulation",
@@ -442,3 +443,4 @@ export const TWO_LESIONS: CopiedDeck = {
  "short": "Two lesions, one circulation",
  "head": "Two lesions"
 };
+export const TWO_LESIONS: CopiedDeck = expandFactsIn(TWO_LESIONS_DATA);

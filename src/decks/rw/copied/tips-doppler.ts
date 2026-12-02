@@ -1,8 +1,9 @@
 // Copied from src/ui/decks.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck "tips-doppler" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const TIPS_DOPPLER: CopiedDeck = {
+const TIPS_DOPPLER_DATA: CopiedDeck = {
  "id": "tips-doppler",
  "level": "advanced",
  "title": "Doppler ultrasound of TIPS",
@@ -524,3 +525,4 @@ export const TIPS_DOPPLER: CopiedDeck = {
  "short": "Doppler after TIPS",
  "head": "TIPS Doppler"
 };
+export const TIPS_DOPPLER: CopiedDeck = expandFactsIn(TIPS_DOPPLER_DATA);

@@ -1,8 +1,9 @@
 // Copied from src/ui/decks.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck "ten-years" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const TEN_YEARS: CopiedDeck = {
+const TEN_YEARS_DATA: CopiedDeck = {
  "id": "ten-years",
  "level": "advanced",
  "title": "One patient, ten years",
@@ -15,7 +16,7 @@ export const TEN_YEARS: CopiedDeck = {
  "checks": [
   [
    "When does Baveno VIII recommend starting carvedilol in compensated cirrhosis?",
-   "At CSPH, an HVPG ≥10 mmHg, to prevent decompensation. Without CSPH it should not be used for that purpose."
+   "At CSPH, an HVPG {fact:csph.hvpg}, to prevent decompensation. Without CSPH it should not be used for that purpose."
   ],
   [
    "He had a variceal bleed while taking carvedilol. Is carvedilol stopped?",
@@ -86,7 +87,7 @@ export const TEN_YEARS: CopiedDeck = {
    "title": "Year 0: cirrhosis, but not yet CSPH",
    "cite": "Baveno VIII 3.16",
    "vignette": "A 56-year-old man with type 2 diabetes and a BMI of 28 has a nodular liver on an ultrasound done for gallstones. He feels well, and his platelets are 161,000/µL.",
-   "line": "His HVPG is {hvpg}, which does not meet {>=10 mmHg}: no beta-blocker yet. He starts weight loss, glycemic control and ultrasound surveillance for hepatocellular carcinoma every 6 months.",
+   "line": "His HVPG is {hvpg}, which does not meet {fact:csph.hvpg|pill}: no beta-blocker yet. He starts weight loss, glycemic control and ultrasound surveillance for hepatocellular carcinoma every 6 months.",
    "notes": "In compensated cirrhosis without clinically significant portal hypertension, Baveno VIII advises against a beta-blocker to prevent decompensation (3.16). His liver stiffness (LSM) and platelets are in the indeterminate zone, shown as the ring on the plane in the data card, so HVPG measurement decides. HVPG = WHVP − FHVP (wedged minus free hepatic venous pressure). An HVPG >5 mmHg is portal hypertension; ≥10 mmHg is clinically significant (CSPH), where varices and decompensation become possible, and the risk rises with the gradient. HVPG measurement is the reference standard but invasive, so most centers reserve it for trials, uncertain cases and evaluation before liver resection. The weight-loss target is ≥7 to 10%, with control of lipids and alcohol abstinence as well. HCC surveillance, with or without AFP, begins at the diagnosis of cirrhosis and continues indefinitely. In this case the injury is never removed, so every later step over the next ten years can be shown in the same man. Fibrosis advances steadily in the model; nothing else changes until carvedilol.",
    "ask": [
     "Does a man with compensated cirrhosis and an HVPG <10 mmHg need carvedilol?",
@@ -113,11 +114,11 @@ export const TEN_YEARS: CopiedDeck = {
    "kicker": "Year 0",
    "site": "sin",
    "title": "He starts at the first of four stages",
-   "line": "An LSM of {lsm} indicates cACLD, and with no decompensation he is compensated. His HVPG of {hvpg} does not meet {>=10 mmHg}, so the second stage is still ahead.",
+   "line": "An LSM of {lsm} indicates cACLD, and with no decompensation he is compensated. His HVPG of {hvpg} does not meet {fact:csph.hvpg|pill}, so the second stage is still ahead.",
    "notes": "Source: Baveno VIII Fig. 2, 1.16, 3.1, 3.2, 4.1. The cACLD thresholds are an LSM ≥10 kPa (suggested) and ≥15 kPa (indicated). The second stage, cACLD with CSPH, is shown by LSM, a validated model, varices, collaterals or the HVPG. Ascites, bleeding or overt encephalopathy is the first decompensation (3.3), and a second decompensating event, rebleeding, recurrent OHE, or after ascites ≥3 large-volume paracenteses within 1 year, SBP or HRS-AKI, is further decompensation (4.1). This man passes through all four stages: CSPH at year 2, ascites at year 6, and the variceal bleeds of years 8 and 9. Each stage changes the guideline recommendations, and the later slides take them in turn.",
    "ask": [
     "What places a compensated patient at the second stage, with CSPH?",
-    "Evidence of CSPH: an HVPG ≥10 mmHg, an LSM ≥25 kPa (viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; otherwise the stiffness pathway), varices or collaterals, or a model such as ANTICIPATE ≥75%."
+    "Evidence of CSPH: an HVPG {fact:csph.hvpg}, an LSM {fact:lsm.rulein} (viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; otherwise the stiffness pathway), varices or collaterals, or a model such as ANTICIPATE {fact:anticipate.rulein}."
    ]
   },
   {
@@ -147,11 +148,11 @@ export const TEN_YEARS: CopiedDeck = {
    "site": "sin",
    "title": "Year 2: the LSM rules in CSPH",
    "cite": "Baveno VIII 1.16",
-   "line": "In non-obese MASLD, an LSM of {lsm} meets the {>=25 kPa} rule, and with platelets of {plt}, CSPH is ruled in without HVPG measurement. Start carvedilol.",
-   "notes": "That rule (Baveno VIII 1.16b) holds in viral and alcohol-associated disease and in non-obese MASLD, meaning a BMI <30. In MASLD with obesity it does not apply, and ANTICIPATE-NASH, which adds the BMI, decides. Between 15 and 25 kPa the LSM alone does not decide. Baveno VIII calls CSPH present when a validated model (ANTICIPATE, or ANTICIPATE-NASH in MASLD, built on LSM, platelet count and BMI) puts its probability at ≥75% (1.16a), or when the spleen stiffness (SSM) with the 100 Hz probe is >55 kPa. In the simulation, the HVPG has risen above 12 mmHg over two years. LSM and platelet count are inexpensive and repeatable, which is why they are used to follow patients between HVPG measurements. (Baveno VIII 1.15, 1.16.)",
+   "line": "In non-obese MASLD, an LSM of {lsm} meets the {fact:lsm.rulein|pill} rule, and with platelets of {plt}, CSPH is ruled in without HVPG measurement. Start carvedilol.",
+   "notes": "That rule (Baveno VIII 1.16b) holds in viral and alcohol-associated disease and in non-obese MASLD, meaning a BMI <30. In MASLD with obesity it does not apply, and ANTICIPATE-NASH, which adds the BMI, decides. Between 15 and 25 kPa the LSM alone does not decide. Baveno VIII calls CSPH present when a validated model (ANTICIPATE, or ANTICIPATE-NASH in MASLD, built on LSM, platelet count and BMI) puts its probability at ≥75% (1.16a), or when the spleen stiffness (SSM) with the 100 Hz probe is {fact:ssm.rulein}. In the simulation, the HVPG has risen above 12 mmHg over two years. LSM and platelet count are inexpensive and repeatable, which is why they are used to follow patients between HVPG measurements. (Baveno VIII 1.15, 1.16.)",
    "ask": [
     "LSM 21 kPa and platelets 115,000/µL. How likely is CSPH?",
-    "Likely: in the indeterminate zone, an LSM >20 kPa with thrombocytopenia gives ANTICIPATE a high probability of CSPH. An SSM >55 kPa with the 100 Hz probe would establish it."
+    "Likely: in the indeterminate zone, an LSM >20 kPa with thrombocytopenia gives ANTICIPATE a high probability of CSPH. An SSM {fact:ssm.rulein} with the 100 Hz probe would establish it."
    ]
   },
   {
@@ -174,7 +175,7 @@ export const TEN_YEARS: CopiedDeck = {
    "kicker": "Year 2",
    "site": "sin",
    "title": "Year 2: HVPG measurement confirms CSPH",
-   "line": "The HVPG is {hvpg}, up from {hvpg@d0} at diagnosis and past the {>=10 mmHg} where CSPH begins. Varices and decompensation are now possible.",
+   "line": "The HVPG is {hvpg}, up from {hvpg@d0} at diagnosis and past the {fact:csph.hvpg|pill} where CSPH begins. Varices and decompensation are now possible.",
    "notes": "Here the HVPG is measured as well, as in a study, to show the effect of carvedilol on it; in practice the LSM and platelets were enough to start carvedilol. From about 12 mmHg the risk of variceal bleeding climbs, and the risk of ascites and other decompensation rises with each mmHg. Repeat HVPG measurements are not routine; in practice LSM, platelet count and endoscopy track this rise, and grade 1 ascites, seen only on ultrasound, may already be present without constituting decompensation.",
    "ask": [
     "His HVPG is 13 mmHg and he feels well. Does he need a drug?",
@@ -209,7 +210,7 @@ export const TEN_YEARS: CopiedDeck = {
    "site": "sin",
    "title": "Carvedilol at CSPH prevents decompensation",
    "cite": "Baveno VIII 3.15",
-   "line": "Baveno VIII recommends carvedilol at CSPH to prevent decompensation and improve survival. It lowers his HVPG from {hvpg@d365} to {hvpg}; in primary prophylaxis a fall of ≥10% responds.",
+   "line": "Baveno VIII recommends carvedilol at CSPH to prevent decompensation and improve survival. It lowers his HVPG from {hvpg@d365} to {hvpg}; in primary prophylaxis a fall of {fact:nsbb.response.primary} responds.",
    "notes": "Carvedilol lowers both portal inflow and intrahepatic resistance, so it lowers the HVPG more than propranolol. Baveno VIII prefers it in compensated cirrhosis with CSPH (3.15), as in the PREDESCI trial, and it replaces the screening endoscopy for most patients who take it. The dose is titrated (6.25 mg, then 12.5 mg/day), keeping systolic blood pressure >90 mmHg. The tile shows the percent fall from the previous measurement.",
    "ask": [
     "When does Baveno VIII recommend starting carvedilol in compensated cirrhosis?",
@@ -315,11 +316,11 @@ export const TEN_YEARS: CopiedDeck = {
    "kicker": "Year 6",
    "site": "sin",
    "title": "Add diuretics and sodium restriction, and continue carvedilol",
-   "line": "Spironolactone, furosemide and moderate sodium restriction reduce the ascites to {asc}. Continue carvedilol unless systolic blood pressure stays <90 mmHg or HRS-AKI develops.",
-   "notes": "Ascites with varices is a reason to keep carvedilol, not to stop it: Baveno VIII 4.4 recommends it to prevent a first bleed and to lower the risk of ascites complications. Carvedilol is also reduced or stopped for a MAP <65 mmHg, and restarted when these problems resolve. (Baveno VIII 4.4, 4.6.)",
+   "line": "Spironolactone, furosemide and moderate sodium restriction reduce the ascites to {asc}. Continue carvedilol unless systolic blood pressure stays {fact:carvedilol.hold.sbp} or HRS-AKI develops.",
+   "notes": "Ascites with varices is a reason to keep carvedilol, not to stop it: Baveno VIII 4.4 recommends it to prevent a first bleed and to lower the risk of ascites complications. Carvedilol is also reduced or stopped for a MAP {fact:carvedilol.hold.map}, and restarted when these problems resolve. (Baveno VIII 4.4, 4.6.)",
    "ask": [
     "When is carvedilol reduced or stopped in a man with ascites?",
-    "When systolic blood pressure stays <90 mmHg (or MAP <65 mmHg), or HRS-AKI develops."
+    "When systolic blood pressure stays {fact:carvedilol.hold.sbp} (or MAP {fact:carvedilol.hold.map}), or HRS-AKI develops."
    ]
   },
   {
@@ -833,3 +834,4 @@ export const TEN_YEARS: CopiedDeck = {
  "short": "One patient, ten years",
  "head": "Ten years"
 };
+export const TEN_YEARS: CopiedDeck = expandFactsIn(TEN_YEARS_DATA);

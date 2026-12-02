@@ -1,8 +1,9 @@
 // Copied from src/ui/decks.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck "tips-candidacy" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const TIPS_CANDIDACY: CopiedDeck = {
+const TIPS_CANDIDACY_DATA: CopiedDeck = {
  "id": "tips-candidacy",
  "level": "advanced",
  "title": "Who should get a TIPS",
@@ -15,7 +16,7 @@ export const TIPS_CANDIDACY: CopiedDeck = {
  "checks": [
   [
    "A man bleeds from varices and banding controls it. He is Child–Pugh C 11 with a bilirubin of 6 mg/dL. Does the bilirubin rule out a preemptive TIPS?",
-   "No. Once he meets the criteria, a high bilirubin and the MELD score are not absolute contraindications (Baveno VIII 5.33). Place the stent within 72 hours, ideally within 24."
+   "No. Once he meets the criteria, a high bilirubin and the MELD score are not absolute contraindications (Baveno VIII 5.33). Place the stent within {fact:tips.window.max}, ideally within 24."
   ],
   [
    "A woman with refractory ascites has a MELD of 22. Is she a candidate for an elective TIPS?",
@@ -82,7 +83,7 @@ export const TIPS_CANDIDACY: CopiedDeck = {
    "kicker": "Bleeding",
    "site": "sin",
    "title": "A high bilirubin and MELD do not rule out a preemptive TIPS",
-   "line": "Place a covered TIPS within 72 hours, ideally within 24, to lower the PPG of {ppg}. Once he meets the criteria, his bilirubin and MELD do not exclude it.",
+   "line": "Place a covered TIPS within {fact:tips.window.max}, ideally within 24, to lower the PPG of {ppg}. Once he meets the criteria, his bilirubin and MELD do not exclude it.",
    "notes": "Baveno VIII 5.31 sets the criteria for a preemptive TIPS after esophageal or GOV1 bleeding: Child–Pugh C 10 to 13, or Child–Pugh B above 7 with active bleeding at the first endoscopy, or an HVPG of 20 mmHg or more at the time of the bleed. Acute-on-chronic liver failure, overt encephalopathy and severe alcohol-associated hepatitis are not absolute contraindications either (5.33). AASLD 2024 (statement 32) gives the same Child–Pugh criteria. Its text adds that mortality after an early TIPS is high when the MELD score is above 19, but still lower than with standard therapy, and that transplant candidacy is assessed promptly.",
    "ask": [
     "Which findings do not exclude a preemptive TIPS in a patient who meets the criteria?",
@@ -286,7 +287,7 @@ export const TIPS_CANDIDACY: CopiedDeck = {
    "site": "sin",
    "title": "The stent reduces the ascites, but most portal blood now bypasses the sinusoids",
    "line": "Two months on, the ascites is {asc} and the PPG {ppg}; {shunt} of portal blood bypasses the liver, and sinusoidal flow has fallen to {liver} of normal.",
-   "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes 4 to 6 months, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A stent of 8 to 10 mm gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of portal blood that bypasses the liver is called the shunt fraction.",
+   "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes 4 to 6 months, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of portal blood that bypasses the liver is called the shunt fraction.",
    "ask": [
     "What does a TIPS give up to clear ascites?",
     "Sinusoidal flow: part of the portal blood bypasses the liver."
@@ -666,3 +667,4 @@ export const TIPS_CANDIDACY: CopiedDeck = {
  "short": "Who should get a TIPS",
  "head": "TIPS candidacy"
 };
+export const TIPS_CANDIDACY: CopiedDeck = expandFactsIn(TIPS_CANDIDACY_DATA);

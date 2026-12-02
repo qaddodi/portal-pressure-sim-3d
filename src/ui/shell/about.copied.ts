@@ -1,7 +1,8 @@
 // Copied from the 2D app's openAbout() and openPrivacy() (src/ui/main.js). Kept here since 28 Nov 2026: edit this file directly.
+import { expandFactsIn } from '../../clinical/expand.ts';
 export interface Node { t: string; p?: Record<string, string | boolean | number>; k?: (Node | string)[] }
 export interface Page { title: string; sub: string | null; wide: boolean; body: Node }
-export const ABOUT: Page = {
+const ABOUT_DATA: Page = {
  "title": "About the model",
  "sub": "Updated November 2026",
  "wide": true,
@@ -795,7 +796,7 @@ export const ABOUT: Page = {
      "class": "sub"
     },
     "k": [
-     "The guidelines grade the HVPG, not the pressure at a single vessel; the portal vein pressure rows above are the model’s own reference. HVPG ≥10 mmHg is clinically significant portal hypertension (CSPH) in cirrhosis. HVPG ≥20 mmHg is prognostic when measured during acute variceal bleeding. An HVPG of 12 mmHg is not a bleeding threshold: varices can bleed below it. After a TIPS for variceal bleeding, 12 mmHg is the reference for the directly measured portosystemic gradient."
+     "The guidelines grade the HVPG, not the pressure at a single vessel; the portal vein pressure rows above are the model’s own reference. HVPG {fact:csph.hvpg} is clinically significant portal hypertension (CSPH) in cirrhosis. HVPG ≥20 mmHg is prognostic when measured during acute variceal bleeding. An HVPG of 12 mmHg is not a bleeding threshold: varices can bleed below it. After a TIPS for variceal bleeding, 12 mmHg is the reference for the directly measured portosystemic gradient."
     ]
    },
    {
@@ -807,7 +808,7 @@ export const ABOUT: Page = {
    {
     "t": "p",
     "k": [
-     "The presentations follow Baveno VIII (J Hepatol, 2026). Where it is silent, for example on doses, the speaker notes name the source. Baveno VIII changed the recompensation criteria (>6 months, Child–Pugh A), the criteria that establish CSPH without a measured gradient (LSM ≥25 kPa in selected causes, ANTICIPATE probability ≥75%, or spleen stiffness ≥55 kPa), the window for preemptive TIPS and anticoagulation for portal vein thrombosis. A statement number in a talk (for example Baveno VIII 8.18) refers to the full text of the guideline."
+     "The presentations follow Baveno VIII (J Hepatol, 2026). Where it is silent, for example on doses, the speaker notes name the source. Baveno VIII changed the recompensation criteria (>6 months, Child–Pugh A), the criteria that establish CSPH without a measured gradient (LSM {fact:lsm.rulein} in selected causes, ANTICIPATE probability {fact:anticipate.rulein}, or spleen stiffness ≥55 kPa), the window for preemptive TIPS and anticoagulation for portal vein thrombosis. A statement number in a talk (for example Baveno VIII 8.18) refers to the full text of the guideline."
     ]
    },
    {
@@ -968,7 +969,8 @@ export const ABOUT: Page = {
   ]
  }
 };
-export const PRIVACY: Page = {
+export const ABOUT: Page = expandFactsIn(ABOUT_DATA);
+const PRIVACY_DATA: Page = {
  "title": "Privacy",
  "sub": null,
  "wide": false,
@@ -1017,3 +1019,4 @@ export const PRIVACY: Page = {
   ]
  }
 };
+export const PRIVACY: Page = expandFactsIn(PRIVACY_DATA);

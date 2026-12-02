@@ -1,15 +1,16 @@
 // Copied from src/ui/decks.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck "variceal-bleed" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const VARICEAL_BLEED: CopiedDeck = {
+const VARICEAL_BLEED_DATA: CopiedDeck = {
  "id": "variceal-bleed",
  "level": "core",
  "title": "Resuscitating an acute variceal bleed",
  "minutes": 12,
  "objectives": [
   "Recognize early shock from heart rate and blood pressure, not hemoglobin",
-  "Give a vasoactive drug, antibiotics and lactulose before endoscopy, and transfuse to 7 to 8 g/dL",
+  "Give a vasoactive drug, antibiotics and lactulose before endoscopy, and transfuse to {fact:hb.transfuse.target}",
   "Name who needs a preemptive TIPS, and how to manage bleeding that does not stop"
  ],
  "checks": [
@@ -23,7 +24,7 @@ export const VARICEAL_BLEED: CopiedDeck = {
   ],
   [
    "To what hemoglobin do you transfuse in acute variceal bleeding?",
-   "7 to 8 g/dL, transfusing at <7 g/dL. More volume raises the portal pressure and the risk of rebleeding."
+   "{fact:hb.transfuse.target}, transfusing at <7 g/dL. More volume raises the portal pressure and the risk of rebleeding."
   ],
   [
    "A man undergoes band ligation on Monday and has hematemesis again on Thursday. What is that, and what comes next?",
@@ -277,12 +278,12 @@ export const VARICEAL_BLEED: CopiedDeck = {
    "cite": "Baveno VIII 5.4, 5.23; Villanueva, NEJM 2013",
    "kicker": "Volume",
    "site": "sin",
-   "title": "Transfuse to a hemoglobin of 7 to 8 g/dL",
+   "title": "Transfuse to a hemoglobin of {fact:hb.transfuse.target}",
    "line": "A second unit raises the blood pressure to {map}. The hemoglobin lags: {hb} now, near {hbTo} after hemodilution. Once stable, transfuse only at <7 g/dL, aiming for 7 to 8.",
    "notes": "The restrictive strategy (a target of 7 to 9 g/dL in the trial, about 7 in AASLD guidance) lowered rebleeding and death compared with a liberal one (transfusing below 9 g/dL, to a target of 9 to 11). That was Villanueva's trial (NEJM 2013, 921 patients with upper gastrointestinal bleeding): survival at 6 weeks was 95% with the restrictive strategy and 91% with the liberal one. The trial excluded massive bleeding. Overtransfusion returns the portal pressure toward its prebleed level, which makes early rebleeding more likely; it also worsens ascites and can cause pulmonary edema. In cirrhosis normal saline adds sodium, so a balanced crystalloid, given with care, is a common choice. Patients with heart disease or ongoing massive bleeding may need more. Fresh frozen plasma is not routinely recommended, because it does not correct the coagulopathy and adds volume (5.23), and a platelet count or fibrinogen level does not predict failure to control the bleed, so transfusing to correct them is not routine either (5.24). (Baveno VIII 5.4.)",
    "ask": [
     "What hemoglobin target is used in variceal bleeding, and why not higher?",
-    "7 to 8 g/dL, transfusing at <7 g/dL. Extra volume raises the portal pressure and the risk of early rebleeding."
+    "{fact:hb.transfuse.target}, transfusing at <7 g/dL. Extra volume raises the portal pressure and the risk of early rebleeding."
    ]
   },
   {
@@ -398,7 +399,7 @@ export const VARICEAL_BLEED: CopiedDeck = {
    "kicker": "After endoscopy",
    "site": "sin",
    "title": "The algorithm: band ligation, then decide on a TIPS",
-   "line": "Band ligation controlled the bleeding. Child–Pugh C 10 meets a preemptive TIPS criterion, so the algorithm leads to a TIPS within 72 hours.",
+   "line": "Band ligation controlled the bleeding. Child–Pugh C 10 meets a preemptive TIPS criterion, so the algorithm leads to a TIPS within {fact:tips.window.max}.",
    "notes": "This is the acute variceal bleeding algorithm of Baveno VIII (Fig. 3), lit for the patient on the slide. Every patient gets a vasoactive drug, antibiotics and restrictive transfusion, and an endoscopy within 12 hours (5.18). A bleed from an esophageal varix or a GOV1 is banded. If banding controls it, a preemptive TIPS, ideally within 24 hours, is for a Child–Pugh C score of 10 to 13, a Child–Pugh B score of 8 or 9 with active bleeding at endoscopy, or an HVPG of 20 mmHg or more, in a patient aged <75 with a creatinine <3 mg/dL and no heart failure (5.31). Everyone else receives carvedilol plus EVL every 1 to 4 weeks until eradication. If banding does not control the bleed, a dedicated covered stent, preferred over a balloon, bridges to a salvage TIPS (5.35 to 5.37). A GOV2 or an IGV1 bleed is high risk and runs two phases at once (5.39): the acute one, an EUS-guided coil with cyanoacrylate in experienced centers or else cyanoacrylate injection (5.40), and the definitive one, TIPS with or without embolization as soon as possible for Child–Pugh C below 14, or other options after a team discussion (5.41). The Child–Pugh score, active bleeding, control of the bleed and fitness for TIPS are facts of the case, so the chart takes them from the slide.",
    "ask": [
     "After band ligation controls the bleeding, what decides between a preemptive TIPS and carvedilol with EVL?",
@@ -439,7 +440,7 @@ export const VARICEAL_BLEED: CopiedDeck = {
    "cite": "Baveno VIII 5.31, 5.32; García-Pagán, NEJM 2010",
    "kicker": "After endoscopy",
    "site": "sin",
-   "title": "High-risk patients get a TIPS within 72 hours",
+   "title": "High-risk patients get a TIPS within {fact:tips.window.max}",
    "line": "Child–Pugh C 10 qualifies him for a covered TIPS, which lowers the PPG to {ppg} and reduces rebleeding and mortality.",
    "notes": "Child–Pugh points in this case: bilirubin 3.2 mg/dL 3, INR 1.9 2, albumin 2.8 g/dL 2, ascites 2 and no encephalopathy 1, for a total of 10. Baveno VIII times a preemptive TIPS ideally within 24 hours and no later than 72. In the trial behind it (García-Pagán, NEJM 2010, 63 patients, Child–Pugh B with active bleeding or C), one-year survival was 86% with an early TIPS and 61% with drugs and EVL. An HVPG ≥20 mmHg, where measured, also marks high risk. For everyone else, after the acute bleed: an NSBB with EVL every 1 to 4 weeks until the varices are eradicated. Rescue TIPS is for bleeding that drugs and banding do not control. A raised bilirubin, a high MELD, ACLF, overt encephalopathy or severe alcohol-associated hepatitis are not absolute contraindications to a preemptive TIPS (5.33). (Baveno VIII 5.31, 5.32.)",
    "ask": [
@@ -575,7 +576,7 @@ export const VARICEAL_BLEED: CopiedDeck = {
    "site": "sin",
    "title": "Failure means uncontrolled bleeding or rebleeding by day 5",
    "line": "Failure means bleeding that drugs and endoscopy do not control, or rebleeding within 5 days. Packed red cells and crystalloid are given: heart rate {hr}, blood pressure {map}.",
-   "notes": "Failure, Child–Pugh class C and a high MELD score are the main risk factors for death within 6 weeks. Give enough volume to maintain organ perfusion and transfuse to a hemoglobin of 7 to 8 g/dL, because extra volume raises the portal pressure. The model's bands always control an esophageal bleed, so this slide omits the repeat banding to show ongoing bleeding. (Baveno VIII 5.16, 5.17.)",
+   "notes": "Failure, Child–Pugh class C and a high MELD score are the main risk factors for death within 6 weeks. Give enough volume to maintain organ perfusion and transfuse to a hemoglobin of {fact:hb.transfuse.target}, because extra volume raises the portal pressure. The model's bands always control an esophageal bleed, so this slide omits the repeat banding to show ongoing bleeding. (Baveno VIII 5.16, 5.17.)",
    "ask": [
     "Name two ways acute variceal bleeding counts as treatment failure.",
     "Bleeding that stays uncontrolled despite drugs and endoscopy, or rebleeding within 5 days."
@@ -864,3 +865,4 @@ export const VARICEAL_BLEED: CopiedDeck = {
  "short": "Acute variceal bleeding",
  "head": "Variceal bleed"
 };
+export const VARICEAL_BLEED: CopiedDeck = expandFactsIn(VARICEAL_BLEED_DATA);

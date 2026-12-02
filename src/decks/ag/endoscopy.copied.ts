@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/ of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The deck as the 2D app holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
+import { expandFactsIn } from '../../clinical/expand.ts';
 
-export const ENDOSCOPY: CopiedDeck = {
+const ENDOSCOPY_DATA: CopiedDeck = {
  "id": "endoscopy",
  "level": "core",
  "title": "The varix changes when you insufflate",
@@ -309,3 +310,4 @@ export const ENDOSCOPY: CopiedDeck = {
   }
  ]
 };
+export const ENDOSCOPY: CopiedDeck = expandFactsIn(ENDOSCOPY_DATA);

@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/*.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const DECK: CopiedDeck = {
+const DECK_DATA: CopiedDeck = {
  "id": "pregnancy",
  "level": "advanced",
  "title": "Cirrhosis in pregnancy",
@@ -59,7 +60,7 @@ export const DECK: CopiedDeck = {
    "kicker": "Before pregnancy",
    "site": "sin",
    "title": "Compensated cirrhosis before pregnancy",
-   "line": "Her HVPG is {hvpg}, which is {>=10 mmHg}: clinically significant portal hypertension (CSPH). Baveno VIII (3.15, 8.18) would start propranolol now; here it is withheld to show what pregnancy does.",
+   "line": "Her HVPG is {hvpg}, which is {fact:csph.hvpg|pill}: clinically significant portal hypertension (CSPH). Baveno VIII (3.15, 8.18) would start propranolol now; here it is withheld to show what pregnancy does.",
    "notes": "Women with compensated cirrhosis can carry a pregnancy, but the risks rise with the severity of the liver disease. Preconception counseling includes EGD within the year before conception (AASLD 2024 statement 55), with large varices treated first; her last EGD is older than that, so she counts as unscreened. Of the nonselective beta-blockers, propranolol is the one named for pregnancy (8.18). Her medications are reviewed for safety in pregnancy. For her autoimmune hepatitis, the disease should be in remission for at least a year before conception; azathioprine and corticosteroids continue through pregnancy, because a flare is the greater risk, while mycophenolate is stopped and replaced at least 6 weeks before conception because it is teratogenic. That advice comes from autoimmune hepatitis guidance, not from the portal hypertension guidelines this talk cites.",
    "ask": [
     "What should a woman with cirrhosis and CSPH have before she conceives?",
@@ -345,3 +346,4 @@ export const DECK: CopiedDeck = {
   }
  ]
 };
+export const DECK: CopiedDeck = expandFactsIn(DECK_DATA);
