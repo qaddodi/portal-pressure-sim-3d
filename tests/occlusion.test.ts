@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Engine } from '../src/engine/hales/portal/engine.js';
 import { computeMetrics } from '../src/engine/hales/portal/metrics.js';
-import { PRESETS, defaultParams } from '../src/engine/hales/portal/scenario.js';
+import { PRESETS, defaultParams, deepMerge } from '../src/engine/hales/portal/scenario.js';
 import { ENDO, PLUGS, PROCS } from '../src/scene/procedures/copied/proc-anim.js';
 import { PROCEDURES } from '../src/scene/procedures/copied/procedure-names.js';
 import { OCCLUSIONS, isOcclusionProcedureKey, occlusionOf, treatedVarix, varixGlued } from '../src/scene/procedures/copied/procedure-names.js';
@@ -118,4 +118,17 @@ test('the glue is gray in every look and on every surface (the EUS cast, the sco
     assert.notEqual(SCLEROSANT[look], DEVICE_TOKENS[look].glue);
   }
   if (SCOPE_TOKENS?.['gastric-glue']) assert.ok(spread((SCOPE_TOKENS['gastric-glue'].match(/\d+/g) ?? []).map(Number)) <= 24);
+});
+
+test('glue stops a bleeding fundal varix as it goes in (like a band), in the pinned engine; BRTO does not stop it at once, and the history says "controlled by glue"', async () => {
+  const make = (): Engine => { const e = new Engine(); const p = PRESETS.find((x) => x.id === 'gastric-varix')!; e.setParams(deepMerge(e.params, p.apply(e.params))); e.settle(); e.rupture('GV', 0.6); for (let i = 0; i < 10; i++) e.step(0.1); return e; };
+  const glued = make();
+  assert.ok(glued.bleed.active);
+  glued.setParams(deepMerge(glued.params, { occluded: { C2: true } }));
+  assert.equal(glued.bleed.active, false);
+  const brto = make();
+  brto.setParams(deepMerge(brto.params, { occluded: { C5: true } }));
+  assert.ok(brto.bleed.active);
+  const { COURSES } = await import('../src/ui/histories/courses.ts');
+  assert.equal(COURSES.some((c) => c.steps.some((s) => 'stopsBleed' in s)), false, 'no history scripts a hemostasis the model does not make');
 });
