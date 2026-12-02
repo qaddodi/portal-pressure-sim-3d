@@ -42,7 +42,7 @@ Ten shots of the running 3D app replace the 2D ones, in place and in the same sh
 ```
 VITE_CHANNEL=preview VITE_BUILD=<branch>@<commit> VITE_FEEDBACK_EMAIL=feedback@example.invalid npx vite --port 5173 --host 127.0.0.1
 node scripts/capture-guide-shots.mjs /tmp/shots                 # about 6 minutes: headless Chromium on SwiftShader, one page load a minute
-python3 scripts/copy-guides.py --refresh --shots /tmp/shots     # lays the shots and the words of guides-edits.json into the committed PDFs
+python3 scripts/guides-pictures.py /tmp/shots                   # lays the ten shots into the committed PDFs (copy-guides.py is retired) and stamps the display face they were taken under
 ```
 
 - **The pill in each picture names the build it was taken on** (`PREVIEW · <commit>`), so a tester's screenshot can be compared with the guide's. Retake after a change to any of the five screens, with `--refresh`; the captions and the words stay.
