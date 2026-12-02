@@ -231,22 +231,22 @@
    The scope fills the card's width (its height the room left), the band button sits right under it, and the five
    readings stand compact under the button, three and two. (The X stays on every card, as on every panel: owner, 27 Nov; a pull down closes it too.) */
 @media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(110px, 1fr) auto auto; gap: 10px; }
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .endo-stage { grid-column: 1; grid-row: 1; }
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .endo-stage > .chart-box.square { width: min(100cqw, max(100cqh - 24px, var(--stage-min))); }
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .chart-side > .btn { grid-row: 2; grid-column: 1; }
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .chart-side > .ctl-sub { display: none; }
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .endo-read { grid-column: 1; grid-row: 3; display: flex; flex-wrap: nowrap; gap: 5px; }
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .endo-read > div { flex: 1 1 0; min-width: 0; min-height: 52px; padding: 6px 7px; gap: 2px; border-radius: var(--r-control); }
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) :is(.endo-grade span, .endo-more) { left: 7px; right: 7px; }
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .endo-read > div::after { height: 10px; }
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) :is(.endo-grade span, .endo-more) { bottom: 5px; }
+  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(110px, 1fr) auto auto; gap: 10px; }
+  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-stage { grid-column: 1; grid-row: 1; }
+  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-stage > .chart-box.square { width: min(100cqw, max(100cqh - 24px, var(--stage-min))); }
+  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .btn { grid-row: 2; grid-column: 1; }
+  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .ctl-sub { display: none; }
+  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read { grid-column: 1; grid-row: 3; display: flex; flex-wrap: nowrap; gap: 5px; }
+  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { flex: 1 1 0; min-width: 0; min-height: 52px; padding: 6px 7px; gap: 2px; border-radius: var(--r-control); }
+  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] :is(.endo-grade span, .endo-more) { left: 7px; right: 7px; }
+  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div::after { height: 10px; }
+  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] :is(.endo-grade span, .endo-more) { bottom: 5px; }
   #app.thumb .endo-stage { --stage-min: 110px; justify-content: flex-end; }
   /* (A phone's five readings: three and two where the pane is under 450 px, the card's own grid, so each is wide enough for its 12 px words and a number a person can read; five in a row left the values 8 to 12 px and the captions 6 to 9.) */
   @container tpane (max-width: 449px) {
-    #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .endo-read { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
-    #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .endo-read > div { grid-column: span 2; }
-    #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .endo-read > :nth-child(n + 4) { grid-column: span 3; }
+    #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+    #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { grid-column: span 2; }
+    #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > :nth-child(n + 4) { grid-column: span 3; }
   }
 
   /* HVPG: the monitor the card's full width, the readings over it with Measure HVPG at their right (15 Oct, always in view); the steps and words under
@@ -365,14 +365,14 @@
    aligned, on the same flat tile. (A highlighted tile keeps its own edge: Doppler's chosen stent third, the stigmata.) */
 .instrument-workspace .dop-stats > div:not([hidden]) { padding: 6px 8px 5px; border-radius: var(--r-control); justify-content: flex-start; gap: 1px; }
 .instrument-workspace .dop-stats dt,
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .endo-read dt { font: 500 var(--fs-12)/1.4 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text-2); text-align: left; }
+.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read dt { font: 500 var(--fs-12)/1.4 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text-2); text-align: left; }
 .instrument-workspace .dop-stats dd { font: 600 var(--fs-20)/1.25 var(--font-ui); letter-spacing: -.015em; }
 .instrument-workspace .dop-stats dd small { font-size: var(--fs-12); font-weight: 500; letter-spacing: 0; color: var(--text-3); }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .endo-read > div { align-items: flex-start; justify-content: flex-start; text-align: left; gap: 1px; padding: 8px 10px 7px; border-radius: var(--r-control); }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) :is(.endo-read dd, .endo-chip-v, .endo-grade) { text-align: left; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) :is(.endo-num, .endo-chip-v, .endo-grade b, .endo-grade b:empty + span) { font: 600 min(var(--fs-20), 21cqi)/1.25 var(--font-ui); letter-spacing: -.015em; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) :is(.endo-grade span, .endo-more) { left: 10px; right: 10px; bottom: 7px; text-align: left; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .endo-grade b:empty + span { font-size: min(var(--fs-20), 21cqi); }
+.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { align-items: flex-start; justify-content: flex-start; text-align: left; gap: 1px; padding: 8px 10px 7px; border-radius: var(--r-control); }
+.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] :is(.endo-read dd, .endo-chip-v, .endo-grade) { text-align: left; }
+.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] :is(.endo-num, .endo-chip-v, .endo-grade b, .endo-grade b:empty + span) { font: 600 min(var(--fs-20), 21cqi)/1.25 var(--font-ui); letter-spacing: -.015em; }
+.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] :is(.endo-grade span, .endo-more) { left: 10px; right: 10px; bottom: 7px; text-align: left; }
+.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-grade b:empty + span { font-size: min(var(--fs-20), 21cqi); }
 .instrument-workspace .ab-tile dt { color: var(--text-2); }
 
 /* Readouts: three tiles to a row (each group is three, so the groups line up), with the short names (MAP, RA pressure)
