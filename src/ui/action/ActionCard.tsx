@@ -16,18 +16,15 @@ import { Icon } from '../shell/icons.tsx';
 import { useUi } from '../ui-store.ts';
 import { sheetFoot, pillSpace } from '../shell/room.ts';
 import { useSelection } from './selection.ts';
-import { useShell } from '../shell/store.ts';
 import { cardFor, type Card, type Verb } from './cards.ts';
-import { sameSnap, snapOf, type Snap, type VerbSnap } from './snap.ts';
+import type { Snap, VerbSnap } from './snap.ts';
 import { appAct } from './act.ts';
 import { panelFor, headFor } from './panels.ts';
 import { useStentPanelReady } from './stent/stent-load.ts';
-import { currentParams, updateParams, useParamsTick } from './params.ts';
-import { envNow } from './env.ts';
+import { currentParams, updateParams } from './params.ts';
+import { useSnap } from './use-snap.ts';
 import { detailsFor } from './details.ts';
 import { DetailsFace } from './DetailsFace.tsx';
-import { useEngine } from '../../engine/store.ts';
-import { useLens } from '../../scene/lenses/store.ts';
 import { rampStops, LG_MAX } from '../../scene/lenses/legend.ts';
 import { useLookId } from '../../looks/use-look.ts';
 import { hvpgSev, ppgSev } from '../../engine/hales/portal/pressure-cuts.js';
@@ -39,18 +36,6 @@ import { usePanelShell } from '../surface/wire.ts';
 
 // ── the number keys: the card's first nine controls, in the order the card lists them (a slider takes the focus so the arrow keys move it), and its Remove: card-keys.ts ──
 export { triggerCardVerb, removeFromCard, cardIsOpen, focusCardVerb } from './card-keys.ts';
-
-function useSnap(card: Card): Snap | null {
-  const [s, setS] = useState<Snap | null>(() => { const e = envNow(); return e ? snapOf(card, e) : null; });
-  useEffect(() => {
-    const run = () => { const e = envNow(); if (!e) return; const n = snapOf(card, e); setS((prev) => (prev && sameSnap(prev, n) ? prev : n)); };
-    run();
-    // (and the figure's view: a button that goes to the view the figure is in is not drawn, snap.ts opensHere)
-    const off = [useEngine.subscribe(run), useParamsTick.subscribe(run), useLens.subscribe(run), useShell.subscribe((s, p) => { if (s.view !== p.view) run(); })];
-    return () => off.forEach((f) => f());
-  }, [card]);
-  return s;
-}
 
 const SEV = { ok: 'ac-cut ok', caution: 'ac-cut caution', danger: 'ac-cut danger' } as const;
 const STATE_CLS: Record<string, string> = { ok: 'ok', rev: 'rev', bad: 'bad', warn: 'warn' };

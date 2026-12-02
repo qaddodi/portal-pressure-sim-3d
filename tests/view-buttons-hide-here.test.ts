@@ -9,12 +9,13 @@ import { snapOf, opensHere } from '../src/ui/action/snap.ts';
 import type { Env } from '../src/ui/action/read.ts';
 import { VIEWS, type ViewId } from '../src/ui/shell/views.ts';
 import { groupsFor, flatRows } from '../src/ui/shell/context-menu/model.ts';
+import { snapSources } from '../src/ui/action/use-snap.ts';
+import { useShell } from '../src/ui/shell/store.ts';
 import { frameByIds } from './frame-by-id.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type J = any;
 const fx: J = JSON.parse(readFileSync('tests/fixtures/actions-2d.json', 'utf8'));
-const read = (f: string) => readFileSync(f, 'utf8');
 const SELS = (fx.cards as J[]).filter((c) => !c.none).map((c) => c.sel);
 const CARDS: Card[] = SELS.map((s) => cardFor(s)).filter((c): c is Card => !!c);
 const IDS = VIEWS.map((v) => v.id);
@@ -77,7 +78,17 @@ test('the right-click menu offers no step into the view it is in', () => {
   }
 });
 
-test('both surfaces that draw a card read the view the figure is in, and redraw when it changes', () => {
-  assert.match(read('src/ui/action/env.ts'), /view: useShell\.getState\(\)\.view/);
-  for (const f of ['src/ui/action/ActionCard.tsx', 'src/ui/shell/context-menu/ContextMenu.tsx']) assert.match(read(f), /useShell\.subscribe\(\(s, p\) => \{ if \(s\.view !== p\.view\) run\(\)/, `${f} redraws on a view change`);
+test('the one live-snapshot hook (the card and the right-click menu both use it) re-reads the card when the figure goes to another view', () => {
+  let n = 0;
+  const off = snapSources(() => { n++; });
+  const before = useShell.getState().view, to: ViewId = before === 'sinusoid' ? 'lobule' : 'sinusoid';
+  useShell.setState({ view: to });
+  assert.equal(n, 1, 'a view change re-reads the card');
+  useShell.setState({ sheet: useShell.getState().sheet });
+  assert.equal(n, 1, 'a change that is not the view does not');
+  useShell.setState({ view: before });
+  off();
+  useShell.setState({ view: to });
+  assert.equal(n, 2, 'and it stops when the card goes');
+  useShell.setState({ view: before });
 });
