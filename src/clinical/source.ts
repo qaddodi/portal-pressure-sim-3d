@@ -28,10 +28,11 @@ export const PTIPS = Object.freeze({
     full: 'Pre-emptive TIPS (p-TIPS) with polytetrafluoroethylene (PTFE)-covered stents within 72 h (ideally <24 h) is indicated in patients bleeding from '
       + 'oesophageal varices and type 1 gastric varices (GOV-1) who meet any of the following criteria: Child-Pugh class C 10-13 points or Child-Pugh class B >7 '
       + 'with active bleeding at initial endoscopy or HVPG ≥20 mmHg at the time of AVB. (LoE 1; SoR: strong; modified; Agreement: 93%)',
-    citation: 'Baveno VIII Faculty. Baveno VIII – Advancing Consensus in Portal Hypertension. J Hepatol 2026. doi:10.1016/j.jhep.2026.07.030. Panel 5, statement 5.31.',
-    /** What was read: the journal's accepted pre-proof (31 Jul 2026, PII S0168-8278(26)02778-9). The version of record was not readable when this was checked
-     *  (2 Dec 2026); re-check the sign against it. */
-    checked: 'accepted pre-proof, 31 Jul 2026 (the version of record was not readable on 2 Dec 2026)',
+    citation: 'Baveno VIII Faculty. Baveno VIII – Advancing Consensus in Portal Hypertension. J Hepatol 2026 Nov;85(5):993-1018 (online 20 Aug 2026). '
+      + 'doi:10.1016/j.jhep.2026.07.030. Panel 5, statement 5.31.',
+    /** What was read: the journal's accepted pre-proof (accepted 30 Jul 2026, PII S0168-8278(26)02778-9). PubMed (2 Dec 2026) confirms the print citation above, 85(5):993-1018, but carries no
+     *  statement text, and the publisher's page for the version of record could not be reached: re-check the sign against it when it can be read. */
+    checked: 'accepted pre-proof, 31 Jul 2026; print citation confirmed on PubMed, 2 Dec 2026 (the version of record\'s text was not readable)',
   }),
 });
 
