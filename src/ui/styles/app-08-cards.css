@@ -17,7 +17,6 @@
 .metric .k { font-weight: 600; color: var(--text-2); }
 .metric[data-sev="ok"] .status { color: var(--text-3); font-weight: 500; }
 .metric .tr { opacity: .8; }
-@media (max-width: 1100px) { .tl-hl { display: none; } }
 /* A phone: the clock moves into the play bar (no loose clock on the figure); Restart is in More. */
 @media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
   .stage-clock { display: none !important; }

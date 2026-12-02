@@ -65,7 +65,7 @@ export const ERROR_NOTE = { text: 'Something small went wrong in the background.
 /** 2D: src/ui/timeline.js (titles of the play bar's controls) */
 export const PLAY_TITLES = {
   playPause: 'Play / pause (Space)', speed: 'Playback speed', ffwd: 'Fast forward', restart: 'Restart this patient',
-  history: 'History: every change and event, with a way back to each', compare: 'Freeze this moment and compare the live model with it (P)', stopCompare: 'Stop comparing',
+  chart: 'Chart: the patient\u2019s course as a story, and what to graph over time', compare: 'Freeze this moment and compare the live model with it (P)', stopCompare: 'Stop comparing',
 } as const;
 /** 2D: src/ui/main.js ZOOM_TITLES (the sinusoid reads other words) */
 export const ZOOM_TITLES = { in: 'Zoom in (or scroll / pinch)', out: 'Zoom out', fit: 'Fit the figure to the view (0)' } as const;

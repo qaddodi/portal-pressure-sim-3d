@@ -40,10 +40,10 @@ export const UI = {
    "text": "Tests"
   },
   {
-   "id": "btnHistory",
-   "label": "History",
-   "title": "History: every change and event, with a way back to each",
-   "text": "History"
+   "id": "btnChart",
+   "label": "Chart",
+   "title": "Chart: the patient’s course as a story, and what to graph over time",
+   "text": "Chart"
   },
   {
    "id": "btnSettings",
@@ -103,7 +103,7 @@ export const UI = {
    "Pause",
    "Restart this patient",
    "Playback speed",
-   "History",
+   "Chart",
    "Jump ahead",
    "Compare from here"
   ],
@@ -199,7 +199,7 @@ export const UI = {
   },
   {
    "section": null,
-   "label": "History",
+   "label": "Chart",
    "kind": "item"
   },
   {

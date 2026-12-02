@@ -292,7 +292,7 @@ def panel_gallery(S, x, y, w, h):
 
 
 def panel_history(S, x, y, w, n):
-    yy = card_frame(S, x, y, w, 330, None, 'History')
+    yy = card_frame(S, x, y, w, 330, None, 'Chart')
     for i, (d, t) in enumerate([('Day 0', 'Compensated cirrhosis'), ('Day 0', 'Compare from here'), ('Day 182', '+6 months')]):
         ry = yy + 10 + i * 58
         S.add(text(x + 22, ry, d, 13, 500, INK3), text(x + 22, ry + 24, t, 17, 600, INK, fam='AppSerif'), f'<line x1="{x + 22}" y1="{ry + 38}" x2="{x + w - 22}" y2="{ry + 38}" stroke="{RULE}"/>')
@@ -375,7 +375,7 @@ def chrome(S, patient, view, lens='Pressure', layers=False, ring=()):
     S.box('lens', x + 58, 26, lx + 76 - (x + 58), 32, 'below')
     S.add(rect(1010, 18, 412, 46, 23, PAPER, RULE))
     S.box('right', 1014, 22, 404, 38, 'below')
-    for t, tx in [('Treat', 1032), ('Tests', 1096), ('Cards', 1162), ('History', 1226)]:
+    for t, tx in [('Treat', 1032), ('Tests', 1096), ('Cards', 1162), ('Chart', 1226)]:
         S.add(text(tx, 48, t, 15.5, 500)); S.box(t.lower(), tx - 4, 28, tw(t, 15.5) + 8, 28, 'below')
     S.add(f'<line x1="1296" y1="30" x2="1296" y2="52" stroke="{RULE}" stroke-width="1.5"/>',
           f'<circle cx="1318" cy="41" r="9" fill="none" stroke="{INK2}" stroke-width="2"/>', text(1338, 48, 'Search', 15.5, 500))
@@ -480,7 +480,7 @@ def mac(kind, d):
     if kind == 'time':
         chrome(S, 'Compensated cirrhosis', 'Circuit'); circuit(S, 70, 250, 1.12, n['cirr-comp'])
         panel_history(S, 1066, 92, 356, n['cirr-comp'])
-        return S.svg([(1, 'play'), (2, 'jumps'), (3, 'history')])
+        return S.svg([(1, 'play'), (2, 'jumps'), (3, 'chart')])
     if kind == 'treat':
         chrome(S, 'Clinically significant PH', 'Circuit'); circuit(S, 70, 250, 1.12, n['csph-carvedilol'])
         panel_treat(S, 1066, 92, 356, n['csph-carvedilol'])

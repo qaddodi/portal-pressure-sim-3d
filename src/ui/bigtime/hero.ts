@@ -1,0 +1,56 @@
+// The Chart's header reading: the HVPG (or, once a stent is in, the PSG with its target), its band in words, and how it changed over the window on the chart (moved here from Over time, 2 Dec 2026).
+// Pure. The words of the reading are typed once, here: the hidden-until-measured rules, the stent's hand-over and the severity bands come before any number, at every scale.
+import { fmt } from '../charts/fmt.ts';
+import { NOT_MEASURABLE, HV_STENTED, PSG, psgAtTarget } from '../../engine/hv-flag.ts';
+import { hvpgWordOf, sevTok } from '../tests/trace/model.ts';
+import type { RecordReader } from '../record/index.ts';
+import { SEC, type Win } from './presets.ts';
+import { spanWord } from './words.ts';
+
+const NOT_SHOWN = '—';
+
+/** how much a reading moved over a stretch: `d` (null: not known) and the words for the stretch ("over the last 2 min") */
+export interface HeroChange { d: number | null; over: string }
+export interface Hero { k: string; num: string; word: string; sev: string; delta: string; dir: '' | 'up' | 'down' }
+
+/** The header's readings as words (2D updateHero): the HVPG, its band and its change; or the PSG once a stent is in; or what the case leaves unmeasured. `change` is over the window on the chart. */
+export function heroOf(hvpg: number, hidden: ReadonlySet<string> | null, measured: number | null, ppg: number | null, change: HeroChange | null): Hero {
+  // a stent is in: no HVPG (a measurement from before the stent is not shown either), the gradient across the stent and its target instead (hv-flag.ts PSG, F-17)
+  if (hidden?.has(HV_STENTED)) {
+    const g = ppg != null && Number.isFinite(ppg) ? +fmt(Math.max(0, ppg), 1) : null;
+    const at = g != null && psgAtTarget(g);
+    return { k: PSG.short, num: g == null ? NOT_SHOWN : fmt(g, 1), word: g == null ? '' : at ? PSG.ok : PSG.over, sev: g == null ? 'none' : at ? 'ok' : 'caution', delta: '', dir: '' };
+  }
+  // a blocked hepatic vein takes no catheter, so there is no measurement either: the word where the number would be (hidden.ts HV_BLOCKED)
+  if (hidden?.has('hvBlocked')) return { k: 'HVPG', num: NOT_SHOWN, word: NOT_MEASURABLE, sev: 'none', delta: '', dir: '' };
+  // an HVPG the case leaves unmeasured: the number of the measurement if there is one, else the dash (2D updateHero)
+  if (hidden?.has('trueHVPG')) {
+    const m = measured != null;
+    return { k: 'HVPG', num: m ? fmt(measured, 1) : NOT_SHOWN, word: m ? 'Measured' : 'Not measured', sev: m ? sevTok(measured) : 'none', delta: '', dir: '' };
+  }
+  const v = Math.max(0, hvpg), ok = Number.isFinite(hvpg);
+  const d = change?.d ?? null, flat = d == null || Math.abs(d) < 0.4;
+  const delta = d == null ? '' : flat ? `Steady ${change!.over}` : `${d > 0 ? '▲' : '▼'} ${fmt(Math.abs(d), 1)} ${change!.over}`;
+  return { k: 'HVPG', num: ok ? fmt(v, 1) : NOT_SHOWN, word: ok ? hvpgWordOf(v) : '', sev: ok ? sevTok(v) : 'none', delta, dir: flat ? '' : d! > 0 ? 'up' : 'down' };
+}
+
+/** the words for a stretch a reading changed over: the last 2 min when the window ends at now, else the window's own length; whole days read "since day N" */
+export function overWords(win: Win, atNow: boolean): string {
+  const w = win[1] - win[0];
+  if (w >= 1.5) return `since day ${Math.floor(win[0] + 1e-9)}`;
+  return atNow ? `over the last ${spanWord(w)}` : `over ${spanWord(w)}`;
+}
+
+const mean = (r: RecordReader, a: number, b: number): number | null => {
+  const band = r.band('hvpg', a, b, Math.max(SEC / 2, (b - a) / 60));
+  let s = 0, n = 0;
+  for (let i = 0; i < band.n; i++) { const m = band.mean[i]!; if (m === m) { s += m; n++; } }
+  return n ? s / n : null;
+};
+
+/** The HVPG at the window's right edge and how it moved across the window (the first and the last 3% of it, so a beat does not read as a change); nulls where the record holds nothing there. */
+export function hvpgOver(r: Pick<RecordReader, 'band'>, win: Win, atNow: boolean): { at: number | null; change: HeroChange } {
+  const [a, b] = win, w = b - a, edge = Math.max(SEC, w * 0.03);
+  const rec = r as RecordReader, first = mean(rec, a, a + edge), last = mean(rec, b - edge, b);
+  return { at: last, change: { d: first != null && last != null ? last - first : null, over: overWords(win, atNow) } };
+}

@@ -1,8 +1,6 @@
 // The one door to the Chart (WS3b, 2 Dec 2026): `openChart({ side, win, preset })` opens the sheet on a side column and, if asked, at a window or a preset. History's button, the bar's
 // Chart button, a case's look and the Tests card all call it, so what "open the Chart at ..." means is written once.
 import { useShell } from '../shell/store.ts';
-import { useUi } from '../ui-store.ts';
-import { chartCompact } from './compact.ts';
 import { useBig, type Panel } from './store.ts';
 import type { Preset, Win } from './presets.ts';
 
@@ -30,11 +28,8 @@ export function openChart(o: OpenChartOpts = {}): void {
   if (sh.sheet !== 'timeline') sh.open('timeline');
 }
 
-/** A bar button's press (WS5, one home): open the Chart on `side`. With the Chart up on the other side of a wide screen it turns to this side;
- *  with it up on this side (or on a phone, which has one layout) it closes. */
-export function toggleChart(side: Panel): void {
+/** The Chart button's press (WS5, one home): open the sheet the way it was left (Story the first time), or close it when it is up. One entry, the same on every device. */
+export function toggleChart(): void {
   const sh = useShell.getState();
-  if (sh.sheet !== 'timeline') { openChart({ side }); return; }
-  if (chartCompact(useUi.getState().vp) || useBig.getState().panel === side) { sh.close(); return; }
-  useBig.getState().set({ panel: side });
+  if (sh.sheet === 'timeline') sh.close(); else openChart();
 }
