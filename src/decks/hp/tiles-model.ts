@@ -11,7 +11,7 @@ export interface TileSpec { deck: string; slide: string; keys: string[]; key: st
 /** The keys the card prints on this screen: the slide's tiles less those its chart or instrument already shows (2D ownKeys). */
 export const keysFor = (spec: TileSpec, onPhone: boolean): string[] => (spec.own ? (onPhone ? spec.own.phone : spec.own.wide) : spec.keys);
 
-export interface TileRow { key: string; name: string; sub: string; text: string; key_: boolean; delta: { text: string; good: boolean | null } | null }
+interface TileRow { key: string; name: string; sub: string; text: string; key_: boolean; delta: { text: string; good: boolean | null } | null }
 
 /** The change of a tile's reading from another state, as its tile prints it ("+3.2", "−4"): null when either is unknown or nothing moved at the printed digits. */
 export function deltaOf(key: string, now: Fp | null, before: Fp | null): { text: string; good: boolean | null } | null {

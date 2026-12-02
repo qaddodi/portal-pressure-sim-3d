@@ -24,7 +24,7 @@ export function liveFp(): Record<string, number | null | undefined> | null {
 }
 
 /** Any frame of the model in the fingerprint's terms, with the parameters it was made with (a moment Compare pinned: its frame and its settings). One function with liveFp. */
-export function frameFp(f: typeof latest.frame | undefined, params: unknown): Record<string, number | null | undefined> | null {
+function frameFp(f: typeof latest.frame | undefined, params: unknown): Record<string, number | null | undefined> | null {
   if (!f?.metrics) return null;
   return flagFp(fingerprintOf(f.metrics, { P: f.Pf || f.P, Q: f.Qf || f.Q, D: f.D, params }), params) as unknown as Record<string, number | null | undefined>;
 }

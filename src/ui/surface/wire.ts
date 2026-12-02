@@ -13,8 +13,7 @@ import { useUi } from '../ui-store.ts';
 import { surfaceModeNow, useSurfaceMode } from './mode.ts';
 import { putsAway, SLOT_PANELS, type ColumnFits, type SlotPanel } from './slots.ts';
 import { create } from 'zustand';
-import { columnSteps, columnWidth, fitsTogether, rightBeside, takesRight, panelBand, panelPlace, placedBox, PANEL_IN } from './panel-place.ts';
-import { useWidgets } from '../widgets/store.ts';
+import { columnSteps, columnWidth, fitsTogether, panelBand, panelPlace, placedBox, PANEL_IN } from './panel-place.ts';
 import { testsPlace } from '../tests/place.ts';
 import { PANEL_ROLE, SURFACES, takesRoom, type PanelId } from './kinds.ts';
 import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
@@ -140,18 +139,7 @@ export function usePanelShell(id: PanelId, open: boolean, own: RefObject<HTMLEle
   const z = usePanelOrder((s) => (s.order as readonly string[]).indexOf(id));
   // (the full-width chart covers the figure: its box is its own card's, bigtime.css, and there is no room beside it to pan the figure to, so it is neither placed nor published)
   const column = SURFACES[id].column;
-  // (a left-column panel stands in the right column while widget cards are pinned, left of the right panels and the gallery, never over the pinned cards: panel-place.ts rightBeside)
-  const pinned = useWidgets((s) => s.pinned.length), gallery = usePanelRoom((s) => s.boxes.gallery);
-  const rightOrder = usePanelOrder((s) => s.order), widthPx = useTests((s) => s.widthPx);
-  let leftAt: number | undefined;
-  if (column === 'left' && takesRight(device, pinned)) {
-    const testsW = testsPlace(vp, device, { widthPx }).rect.w, gap = panelBand(vp, device).gap;
-    let taken = 0;
-    for (const p of rightOrder) if (SURFACES[p].column === 'right') taken += columnWidth(p, vp, device, testsW) + gap;
-    if (gallery) taken += panelBand(vp, device).right - gallery.rect.x + gap;
-    leftAt = rightBeside(vp, device, pinned, taken);
-  }
-  const place = float && column !== 'full' ? panelPlace(id, vp, device, { step, leftAt, right: leftAt !== undefined }) : null, placed = !!place;
+  const place = float && column !== 'full' ? panelPlace(id, vp, device, { step }) : null, placed = !!place;
   // the box's own height, from an observer (never read in a frame): a fitted panel publishes as much of the room as it takes
   const [h, setH] = useState(0);
   useLayoutEffect(() => {

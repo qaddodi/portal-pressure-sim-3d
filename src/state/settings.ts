@@ -26,9 +26,6 @@ export interface Settings {
   showBreakdown: boolean;
   /** Preview pill (preview builds only): the orange "PREVIEW · commit · checks" tab at the top edge. Off by default; on shows it, and Settings › Diagnostics still says which build this is. */
   showBuildPill: boolean;
-  /** Cards (Settings › Diagnostics): the widget card gallery, its pinned column, the phone's Cards sheet and Readings. Shelved, off by default (owner, 1 Dec 2026, 7:44 PM ET: "let's switch off for
-   *  now and delete later"); on brings them back as they were, with the pins kept on this device (widgets/store.ts cardsOn). Tests holds the live instruments. */
-  showCards: boolean;
   /** Figure depth (3D only, a deliberate step beyond 2D; Settings › Figure depth). Each is its own switch so the owner can compare with 2D: see DEPTH_KEYS. */
   organDepth: boolean;
   tilt: boolean;
@@ -71,7 +68,7 @@ export const STORAGE_PREFIX = 'pps3d.';
 export const DEPTH_KEYS = ['organDepth', 'tilt', 'dof', 'fluidSurface', 'deviceShadow'] as const;
 export type DepthKey = (typeof DEPTH_KEYS)[number];
 export const DEPTH_DEFAULTS: Record<DepthKey, boolean> = { organDepth: true, tilt: true, dof: true, fluidSurface: true, deviceShadow: true };
-export const DEFAULTS: Settings = { look: 'system', lookChosen: false, blur: true, figureDetail: FIGURE_DETAIL_DEFAULT, sharpMoving: true, autoDetail: true, keys: true, showFps: false, showBreakdown: false, showBuildPill: false, showCards: false, ...DEPTH_DEFAULTS, tiltMotion: false, lite: false, liteBy: null };
+export const DEFAULTS: Settings = { look: 'system', lookChosen: false, blur: true, figureDetail: FIGURE_DETAIL_DEFAULT, sharpMoving: true, autoDetail: true, keys: true, showFps: false, showBreakdown: false, showBuildPill: false, ...DEPTH_DEFAULTS, tiltMotion: false, lite: false, liteBy: null };
 
 /** Saves that carry this word hold the person's own choice of the preview pill (Mohammad, 1 Dec: off by default); older saves held only the old default. */
 const BUILD_PILL_VERSION = 1;
@@ -86,7 +83,7 @@ export function parseSettings(raw: string | null): Settings {
       lookChosen: o.lookChosen === true && (o.look === 'system' || LOOK_IDS.includes(o.look)),
       blur: bool(o.blur, DEFAULTS.blur),
       figureDetail: Number.isInteger(o.figureDetail) && o.figureDetail >= 0 && o.figureDetail < FIGURE_DETAIL.length ? o.figureDetail : DEFAULTS.figureDetail,
-      sharpMoving: bool(o.sharpMoving, DEFAULTS.sharpMoving), autoDetail: bool(o.autoDetail, DEFAULTS.autoDetail), keys: bool(o.keys, true), showFps: bool(o.showFps, false), showBreakdown: bool(o.showBreakdown, false), showBuildPill: o.pillV === BUILD_PILL_VERSION ? bool(o.showBuildPill, DEFAULTS.showBuildPill) : DEFAULTS.showBuildPill, showCards: bool(o.showCards, DEFAULTS.showCards),   // (a save from before the pill went off by default holds its old "on" only because that was the default: it is read as no choice)
+      sharpMoving: bool(o.sharpMoving, DEFAULTS.sharpMoving), autoDetail: bool(o.autoDetail, DEFAULTS.autoDetail), keys: bool(o.keys, true), showFps: bool(o.showFps, false), showBreakdown: bool(o.showBreakdown, false), showBuildPill: o.pillV === BUILD_PILL_VERSION ? bool(o.showBuildPill, DEFAULTS.showBuildPill) : DEFAULTS.showBuildPill,   // (a save from before the pill went off by default holds its old "on" only because that was the default: it is read as no choice)
       organDepth: bool(fig.organDepth, DEPTH_DEFAULTS.organDepth), tilt: bool(fig.tilt, DEPTH_DEFAULTS.tilt), dof: bool(fig.dof, DEPTH_DEFAULTS.dof), fluidSurface: bool(fig.fluidSurface, DEPTH_DEFAULTS.fluidSurface), deviceShadow: bool(fig.deviceShadow, DEPTH_DEFAULTS.deviceShadow),
       tiltMotion: bool(o.tiltMotion, false),
       lite: false, liteBy: null,   // (never read from a save: the Lite figure switch is gone, so anyone who had it saved gets the full figure; the device's own fallback lasts the visit only)
@@ -94,7 +91,7 @@ export function parseSettings(raw: string | null): Settings {
   } catch { return { ...DEFAULTS }; }
 }
 const read = (): Settings => { try { return parseSettings(localStorage.getItem(KEY)); } catch { return parseSettings(null); } };
-const pick = (s: Settings): Settings => ({ look: s.look, lookChosen: s.lookChosen, blur: s.blur, figureDetail: s.figureDetail, sharpMoving: s.sharpMoving, autoDetail: s.autoDetail, keys: s.keys, showFps: s.showFps, showBreakdown: s.showBreakdown, showBuildPill: s.showBuildPill, showCards: s.showCards, organDepth: s.organDepth, tilt: s.tilt, dof: s.dof, fluidSurface: s.fluidSurface, deviceShadow: s.deviceShadow, tiltMotion: s.tiltMotion, lite: false, liteBy: null });   // (lite is never saved: only the device's visit-long fallback sets it)
+const pick = (s: Settings): Settings => ({ look: s.look, lookChosen: s.lookChosen, blur: s.blur, figureDetail: s.figureDetail, sharpMoving: s.sharpMoving, autoDetail: s.autoDetail, keys: s.keys, showFps: s.showFps, showBreakdown: s.showBreakdown, showBuildPill: s.showBuildPill, organDepth: s.organDepth, tilt: s.tilt, dof: s.dof, fluidSurface: s.fluidSurface, deviceShadow: s.deviceShadow, tiltMotion: s.tiltMotion, lite: false, liteBy: null });   // (lite is never saved: only the device's visit-long fallback sets it)
 /** The person's own values of the switches lite quiets (LITE_KEYS), whatever the figure reads while lite stands. Saved in place of the quiet ones, so a reload in lite still holds them. */
 const ownOf = (s: Settings): LiteOwn => Object.fromEntries(LITE_KEYS.map((k) => [k, s[k]])) as LiteOwn;
 const isLiteKey = (k: string): k is (typeof LITE_KEYS)[number] => (LITE_KEYS as readonly string[]).includes(k);

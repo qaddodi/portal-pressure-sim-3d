@@ -20,7 +20,7 @@ const graph = staticGraph('src/main.tsx', root) as Map<string, string | null>;
 // The ceiling (26 Nov 2026: 1022 files, over the old 1010, because the sheets (about 85 files that open on a tap) were in it; they are a chunk now, 943 files). It is a file count, not a size: the wire-byte
 // budget below is what a visit pays, but a file is also a module the browser parses and runs before the first picture, and it is the number a parallel change cannot grow without this failing. About 45 files of room.
 // When it fails, do not raise it: `node scripts/boot-graph.mjs` lists what could leave the boot and how many files each takes with it; load that part with a dynamic import (src/boot/lazy-part.ts).
-const BOOT_FILES_CEILING = 990;
+const BOOT_FILES_CEILING = 988;
 const files = [...graph.keys()].map((f) => relative(root, f).split('\\').join('/'));
 const chain = (f: string) => { const out: string[] = []; let c: string | null | undefined = resolve(root, f); while (c) { out.push(relative(root, c)); c = graph.get(c); } return out.join(' <- '); };
 

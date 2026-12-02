@@ -27,7 +27,6 @@ import { yoursName } from '../readings/yours.ts';
 import { historyName } from '../histories/meta.ts';
 import { startTopbarMotion } from './topbar-motion.ts';
 import { useTalkOn } from '../../state/deck.ts';
-import { useSettings } from '../../state/settings.ts';
 import { fadeAttrs } from '../fade.tsx';
 import { useUi } from '../ui-store.ts';
 import { STAIN_ID, setStainPick, stainOfFigure, DROPS, DROP_PATH, DROP_GLOSS, type StainPick } from './figure-switch.ts';
@@ -35,9 +34,6 @@ import { stainPillOn } from './room.ts';
 import { isCustomCase } from '../action/case-name.ts';
 import { currentParams, useParamsTick } from '../action/params.ts';
 import { RecordStop } from '../capture/RecordIndicator.tsx';
-import { useWidgets } from '../widgets/store.ts';
-// (the cards' layer is out of the boot entry while they are shelved: Shell.tsx reads it in once Settings › Diagnostics › Cards is on; this warms it and the cards with it, rec 63)
-const warmWidgets = (): void => { void import('../widgets/WidgetsLayer.tsx').then((m) => m.warmWidgets(), () => undefined); };
 
 interface Tb { id: string; label: string | null; title: string | null; text: string | null }
 export const tb = (id: string): Tb => UI.topbar.find((t) => t.id === id) as unknown as Tb;
@@ -131,19 +127,6 @@ function Act({ id, icon, feature, extra, className = '' }: { id: string; icon: s
   );
 }
 
-/** Cards: the gallery of widget cards (docs/approved/widget-cards.md), pressed while it is up. The pointer coming onto it reads the cards' code in ahead (rec 63). */
-function CardsAct() {
-  const open = useWidgets((s) => s.open);
-  // (shelved: off unless Settings › Diagnostics › Cards is on, widgets/store.ts cardsOn)
-  if (!useSettings((s) => s.showCards)) return null;
-  return (
-    <button type="button" className="tb-act" id="btnCards" aria-pressed={open} aria-label="Cards: add a card beside the figure" title="Cards"
-      onPointerEnter={warmWidgets} onFocus={warmWidgets} onClick={() => useWidgets.getState().toggle()}>
-      <Icon n="cards" /><span>Cards</span>
-    </button>
-  );
-}
-
 /** The top bar as index.html has it. A phone or an upright iPad (the 2D "thumb" layout) keeps the patient and the colour key here, the rest in the dock's tab row. */
 export function TopBar() {
   const mode = useTalkOn() ? 'deck' : 'free';
@@ -182,7 +165,6 @@ export function TopBar() {
       <div className="top-right float-pill stage-blocker">
         <Act id="btnTreat" icon="pill" feature="treat" />
         <Act id="tabInstruments" icon="gauge" feature="tests" className="measure-launch" />
-        <CardsAct />
         <Act id="btnHistory" icon="clock" feature="history" extra={<b className="tb-hc" aria-hidden="true" />} />
         <span className="tb-sep" aria-hidden="true" />
         <RecordStop />

@@ -1,6 +1,6 @@
 // What kind of screen this is, and the type it sets. Text never shrinks to fit: these sizes are the floor and the whole scale.
 
-import { layoutOf, isSideways, cardScale, cardWidth, pzh, pzhOfCardW, sideOfCardW, WIDE } from './rules2d.ts';
+import { layoutOf, isSideways, cardScale, WIDE } from './rules2d.ts';
 
 export type DeviceClass = 'desktop' | 'tablet-portrait' | 'phone-portrait' | 'phone-landscape';
 
@@ -27,10 +27,7 @@ export interface TypeScale {
 
 /** What the 2D stylesheet gives the teaching card on this screen: the stacked layouts set the line in its label role and the heading in its value role
  *  (styles/app-05-presenter-cards.css .pz.stack); every floating card sets the line in body and the heading in title. */
-/** `cardW`: the card's own width, when it is held narrower than a slide card on this screen (a widget card, at most 440 px: widgets/place.ts widgetCardW). The type is then a slide card's
- *  that narrow, on the same kind of screen: the same roles and floors, read at the --pzh (floating) or least side (stacked) that gives a slide card this width (rules2d.ts pzhOfCardW,
- *  sideOfCardW). A card as wide as its slide's, or wider, sets the screen's own type, so every slide card is unchanged (tests/card-fit.test.ts). Fable card review 2, rec 42. */
-export function typeFor(w: number, h: number, cardW?: number): TypeScale {
+export function typeFor(w: number, h: number): TypeScale {
   if (isSideways(w, h)) {
     // a phone held sideways: the side columns are 27 % of the screen wide (docs/approved/landscape-phone.md), so the type is the approved mock's: a 20 px title, 13.5 px words, 12 px small words, 26 px numbers
     const body = 13.5, slideTitle = 20;
@@ -38,10 +35,8 @@ export function typeFor(w: number, h: number, cardW?: number): TypeScale {
   }
   const layout = layoutOf(w, h);
   const stacked = layout === 'stack' || layout === 'tab';
-  const narrow = cardW != null && cardW < cardWidth(w, h, layout) - 0.5;
-  const at = !narrow ? {} : stacked ? { m: Math.min(w, h, sideOfCardW(cardW, layout)) } : { pz: Math.min(pzh(w, h), pzhOfCardW(cardW)) };
-  const text = cardScale({ vw: w, vh: h, layout, part: 'text', card: true, ...at });
-  const data = cardScale({ vw: w, vh: h, layout, part: 'data', ...at });
+  const text = cardScale({ vw: w, vh: h, layout, part: 'text', card: true });
+  const data = cardScale({ vw: w, vh: h, layout, part: 'data' });
   const body = stacked ? text.lab : text.body;
   const slideTitle = stacked ? text.val : text.title;
   return {

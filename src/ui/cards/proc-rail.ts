@@ -4,7 +4,7 @@
 import type { ProcState } from '../deck/procs-state.ts';
 
 export type DotState = 'todo' | 'done' | 'on';
-export interface Rail {
+interface Rail {
   /** one per step: played (done), the one the figure is on (on), or still to come */
   dots: DotState[];
   /** where the fill and the ring stand on the track, 0 (first dot) to 1 (last): the CSS moves them by transform, so they glide */

@@ -44,7 +44,7 @@ let nextReq = 1;
 const lanesOf = (): Lane[] => (lanes ??= enginePool.sweeps.map((c) => ({ c, queue: Promise.resolve(), busy: 0, rest: undefined })));
 const quietest = (ls: Lane[]): Lane => ls.reduce((a, b) => (b.busy < a.busy ? b : a));
 /** How many sweep engines this screen runs: one on a phone, all three elsewhere (rec 62). */
-export const sweepEnginesFor = (device: DeviceClass): number => (isPhone(device) ? 1 : enginePool.sweeps.length);
+const sweepEnginesFor = (device: DeviceClass): number => (isPhone(device) ? 1 : enginePool.sweeps.length);
 
 /** One run on one engine, after what it is already doing: every step's state, in order. */
 function runOn(l: Lane, steps: unknown[], base: unknown): Promise<State[]> {

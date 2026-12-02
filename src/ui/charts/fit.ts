@@ -60,7 +60,7 @@ export const pendingFrame = (memo: string, w: number, fallback: number, label = 
 
 // A chart whose numbers are still being worked out (external card review #7, 1 Dec 2026: a cold card's first visible frame was its title and footer round a blank plot). The frame says so, in one
 // quiet line centred in the box it will fill, so the card is intelligible from its first frame and stands at its final size; it is marked `pending`, so Chart.tsx marks its host
-// `data-chart-waiting` and a widget card waits for the numbers, unseen, for its longest wait before it shows it (WidgetsUi.tsx WidgetCard, card-want.ts WAITING_CHARTS). The line goes when the
+// `data-chart-waiting`. The line goes when the
 // numbers come: the chart's next frame has no such line. One wording for every chart.
 export const WAIT_WORDS = 'Working this out for the patient on screen';
 export interface WaitCtx { pal: Palette; type: { sm: number } }

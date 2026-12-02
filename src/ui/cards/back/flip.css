@@ -5,12 +5,7 @@
 }
 .wg-flip:hover { color: var(--text); }
 .wg-flip :is(svg, .sh-ic, .ic) { width: 18px; height: 18px; }   /* (the app's own icon set: Settings sliders on the face, the left arrow on the back; not a refresh arrow, external review #11) */
-.wg-flip + .wg-act { margin-left: 4px; }
 
-.wg-body { position: relative; }
-/* (the face under the back is hidden by opacity, which no part of a picture can undo: a hidden ancestor's visibility is undone by any child that sets visibility: visible, and the TIPS card's
-   Tube vs patient chart and the ascites card's empty-tiles words did, so they stood through the back, 1 Dec) */
-.wg-body[data-face="back"] > .wg-pic { visibility: hidden; opacity: 0; pointer-events: none; }
 .wg-back { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; }
 .wg-row { flex: 1 1 0; max-height: 64px; min-height: var(--hit, 36px); display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--hairline); }
 .wg-rn { flex: 1; min-width: 0; font: 500 var(--t-lab)/1.2 var(--ui); color: var(--text-3); }
@@ -18,7 +13,6 @@
 .wg-row .wg-tabs { margin: 0; }
 /* (a back's raised control is as wide as its words: each half its own name's width, never an even share that squeezes Variance below its name) */
 .wg-row .wg-tabs .instr-tab { flex: none; }
-.wg-sel { font: 600 var(--t-lab) var(--ui); color: var(--text); }
 .wg-words { display: inline-flex; gap: 14px; }
 .wg-words button { min-height: var(--hit, 36px); padding: 0; border: 0; background: none; font: 600 var(--t-lab) var(--ui); color: var(--text-3); cursor: pointer; transition: color var(--d-flip) var(--ease-move); }
 .wg-words button[aria-pressed="true"] { color: var(--text); }
@@ -44,11 +38,23 @@
 .wg-vg + .wg-vi { border-top: 0; }
 .wg-vi[aria-selected="true"] { font-weight: 600; }
 
-/* A card part that could not draw (Fable recs 20 and 60, cards/CardBoundary.tsx CardFault): the card's own words and its head's own buttons, in the card's box, easing in. */
-.wg-fault { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; min-height: var(--hit, 36px); padding: 8px 0; animation: sh-fade-in var(--d-small) var(--ease-arrive) both; }
-.wg-back > .wg-fault { flex: 1; }
-.wg-fault-words { margin: 0; font: 500 var(--t-lab)/1.35 var(--ui); color: var(--text-2); }
-.wg-fault-acts { display: flex; justify-content: center; gap: 16px; }
-.wg-fault-acts .wg-act { margin: 0; }
-/* (a card or a reading that could not draw says so in the middle of its own box, centred, as the cards' other empty words do: "No trial is close", "No TIPS"; owner, 1 Dec 5:52 PM) */
-.wg-tile-fault { display: grid; place-items: center; min-height: 100%; margin: 0; padding: 8px; text-align: center; }
+/* The back's raised control (Doppler's Display and Window): the app's Tabs strip, in the segmented look Treat's and Tests' tabs wear on a Mac (the plain Tests row there is words). */
+@media (min-width: 1024px) and (pointer: fine) {
+  .instr-tabs.wg-tabs { gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface-2); }
+  .wg-tabs .instr-tab, .wg-tabs .instr-tab[aria-selected="true"] {
+    flex: 1 1 0; justify-content: center; height: 30px; margin-left: 0; padding: 0 8px; border-radius: 7px; font-weight: 600; color: var(--text-2);
+  }
+  .wg-tabs .instr-tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); }
+  @media (hover: hover) { .wg-tabs .instr-tab:not([aria-selected="true"]):hover { color: var(--text); } }
+  /* the raised half is the one gliding piece (glide.ts), as Treat's is here (app-08-cards.css turns the piece off on the Mac's plain Tests row) */
+  @media (forced-colors: none) {
+    .instr-tabs.wg-tabs.seg-glide::before { display: block; }
+    .instr-tabs.wg-tabs.seg-glide .instr-tab[aria-selected="true"] { background: none; box-shadow: none; }
+  }
+}
+/* (the words' colour eases as the piece glides under them; before the glide has placed its piece, the chosen half's own fill eases in, never in one frame) */
+.wg-tabs .instr-tab { transition: background-color var(--d-small) var(--ease), color var(--d-small) var(--ease), box-shadow var(--d-small) var(--ease); }
+
+/* the vessel list rises and leaves */
+@keyframes wg-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes wg-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px); } }

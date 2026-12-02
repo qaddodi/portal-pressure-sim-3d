@@ -24,9 +24,7 @@ export interface PanelBox {
 }
 
 /** The boxes the open panels stand in now, by panel. */
-/** What publishes a box: a panel, or the widget cards' two places (the pinned column, the gallery), which publish still boxes only (they never move the figure; the names, the probe's
- *  place and the liver or vessel card keep clear of them: card recs 1 and 4, 1 Dec). */
-export type RoomId = PanelId | 'pins' | 'gallery';
+type RoomId = PanelId;
 export const usePanelRoom = create<{ boxes: Readonly<Partial<Record<RoomId, PanelBox>>> }>(() => ({ boxes: {} }));
 
 const same = (a: PanelBox | undefined, b: PanelBox | null): boolean =>

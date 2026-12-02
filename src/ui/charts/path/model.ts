@@ -429,39 +429,3 @@ export function pathWords(of: string, patient: any): string {
   const said = `${chipsOf(of, patient).join(', ')}${r ? `. ${r.head}. ${r.why} ${r.next}` : ''}`.replace(/^\. /, '').trim();
   return isCardKind(spec.kind) ? `${spec.label}. ${said}` : `${spec.label}, the patient's path lit. ${said}`;
 }
-
-// ── The gallery's one Baveno VIII path card (owner, 1 Dec 2026, rec 80d: /mnt/project-files/reviews/2026-12-01-cards-opus-first-principles/RECS.md). Its face is the path the patient on
-// screen is on; its back picks any of them (widgets/Flip.tsx PathBack). Which path a patient is on is read from each path's own rule (one source: the algorithm that lights the card
-// decides whether its path applies), in this order (docs/approved/path-card.md):
-//   1. on carvedilol with SBP <90 or MAP <65 mmHg: Hold or restart carvedilol (4.6, the dose is reduced or stopped now, whatever else the patient has);
-//   2. ascites (the ascites path's own state is not "none"): Ascites (6.3 to 6.11);
-//   3. a portal vein clot (the clot path's own outcome is not "none"): Portal vein clot (9.3);
-//   4. on carvedilol: Stopping carvedilol (7.15 to 7.19);
-//   5. otherwise: First visit (the first-visit chart). ──
-export const LIVE_PATHS = ['first-visit', 'ascites', 'pvtocc', 'stopcarv', 'holdcarv'] as const;
-export type LivePath = (typeof LIVE_PATHS)[number];
-/** What the model says of the patient that the fingerprint does not: the ascites grade, the diuretics and the day's fluid balance (the abdomen card's own reads), and carvedilol. */
-export interface LiveFacts {
-  grade: number; diur: boolean; rate: number; carv: boolean;
-  /** already decompensated (charts/stiff/decompensated.ts): the first-visit chart says it is past it, rec 72 */
-  decomp?: boolean;
-}
-type Fpr = Readonly<Record<string, number | null | undefined>>;
-/** The facts a live path's card is given (a path's patientFor reads the rest from the fingerprint). */
-export function livePatientOf(of: LivePath, f: LiveFacts, fp: Fpr | null): Record<string, unknown> {
-  switch (of) {
-    case 'ascites': return { model: true, grade: f.grade, diur: f.diur, rate: f.rate };
-    case 'pvtocc': return { model: true };
-    case 'stopcarv': case 'holdcarv': return { model: true, carv: f.carv };
-    default: return { lsm: fp?.lsm ?? null, plt: fp?.plt ?? null, bmi: false, ant: false, ...(f.decomp ? { decomp: true } : {}) };
-  }
-}
-const outOf = (of: LivePath, f: LiveFacts, fp: Fpr | null) => outcomeOf(of, litOf(of, patientOf(of, livePatientOf(of, f, fp), fp)));
-/** The path the patient on screen is on (the order above). Pure. */
-export function livePathOf(f: LiveFacts, fp: Fpr | null): LivePath {
-  if (f.carv && outOf('holdcarv', f, fp) === 'low') return 'holdcarv';
-  if (outOf('ascites', f, fp) !== 'none') return 'ascites';
-  if (outOf('pvtocc', f, fp) !== 'none') return 'pvtocc';
-  if (f.carv) return 'stopcarv';
-  return 'first-visit';
-}

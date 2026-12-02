@@ -16,7 +16,7 @@ import '../charts.css';
 const engineRun: RunSteps = (steps) => engine().sequence(steps).then((r) => r.map((x) => (x?.fp ?? {}) as never));
 
 /** A case's strip: its pressures on one line (a phone draws each case so; the stylesheet shows it only there, `.pz.stack .pz-pstrip`). */
-export function LadderStrip({ fp, healthy, id }: { fp: Fp; healthy: Fp | null; id: string }) {
+function LadderStrip({ fp, healthy, id }: { fp: Fp; healthy: Fp | null; id: string }) {
   const key = JSON.stringify([id, fp.hvpg, fp.ppg, fp.pv, fp.ra, fp.ivc]);
   return <div className="pz-pstrip"><Chart tag="chart:ladder-strip" deps={[key, healthy?.ra]} label={stripLabel(fp)} build={(c) => stripFrame(fp, healthy, c) ?? { w: c.w, h: 0, shapes: [], label: '' }} /></div>;
 }
