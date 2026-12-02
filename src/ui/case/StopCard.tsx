@@ -21,7 +21,7 @@ import { usePanelSheet } from '../surface/use-sheet.ts';
 import { stopsFor, type Detent } from '../surface/sheet-stops.ts';
 import { readPlace } from '../layout-snap.ts';
 
-const LOOK_ICON: Record<string, string> = { circuit: 'circuit-map', lobule: 'lobule-hex', sinusoid: 'lobule-hex', anatomic: 'body-fig', endoscopy: 'scope-ring', scope: 'scope-ring' };
+const LOOK_ICON: Record<string, string> = { circuit: 'circuit-map', lobule: 'lobule-hex', sinusoid: 'lobule-hex', anatomic: 'body-fig', endoscopy: 'scope-ring' };
 
 /** The shot the figure takes at a stop, as shot.ts takes it: a view the figure cannot draw yet stands on the whole body. */
 export function shotNow(stop: Stop, ready: Readonly<Record<string, boolean>>): Stop['shot'] {

@@ -6,6 +6,7 @@ import { goToView } from '../shell/view-actions.ts';
 import { VIEWS, type ViewId } from '../shell/views.ts';
 import { useTests } from '../tests/store.ts';
 import { PANES, type PaneId } from '../tests/panes.ts';
+import { openChart } from '../bigtime/open.ts';
 import type { CaseLook, LookPane } from './types.ts';
 
 /** Set the pane state a look names. Resolves once it is set (the pane need not be mounted: the stores keep it, the IR pane starts the measurement as it comes up). */
@@ -32,9 +33,12 @@ export const LIVE_ON_OPEN: readonly PaneId[] = ['profile', 'doppler', 'endoscopy
 export const paneOf = (l: CaseLook): LookPane | undefined =>
   RUNS_ON_OPEN.includes(l.tool as PaneId) && !l.pane?.stent ? { ...l.pane, measure: true } : l.pane;
 
+/** A look's tool for the Chart: not a Tests card (the Pressure card is Along the circuit alone), a sheet of its own; the pane's `chart` names the preset it opens at. */
+export const CHART_TOOL = 'chart';
 const isView = (t: string): t is ViewId => VIEWS.some((v) => v.id === t);
 /** Open what a Look closer row names: a view, or a Tests card by its tool's id, in the state the look names. */
 export function openLook(l: CaseLook): void {
+  if (l.tool === CHART_TOOL) { openChart({ preset: l.pane?.chart?.preset }); return; }
   if (isView(l.tool)) goToView(l.tool);
   else if (l.tool in PANES) useTests.getState().show(l.tool as PaneId);
   else return;

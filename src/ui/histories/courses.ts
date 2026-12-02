@@ -46,7 +46,7 @@ const L = {
   dopplerHv: { tool: 'doppler', label: 'Doppler of the right hepatic vein', pane: { probe: 'RHV_IVC' } },
   dopplerPv: { tool: 'doppler', label: 'Doppler of the portal vein', pane: { probe: 'PV_TRUNK' } },
   along: { tool: 'profile', label: 'Pressure along the circuit' },
-  overTime: { tool: 'scope', label: 'Pressure over time', pane: { range: 'days' } },
+  overTime: { tool: 'chart', label: 'Pressure over time', pane: { chart: { preset: 'days' } } },
 } satisfies Record<string, CaseLook>;
 
 export const COURSES: readonly Course[] = [

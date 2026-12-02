@@ -1761,10 +1761,12 @@ export const HISTORIES: readonly HistoryMeta[] = [
      "lens": "flow",
      "look": [
       {
-       "tool": "scope",
+       "tool": "chart",
        "label": "Pressure over time",
        "pane": {
-        "range": "days"
+        "chart": {
+         "preset": "days"
+        }
        }
       }
      ]
@@ -1787,10 +1789,12 @@ export const HISTORIES: readonly HistoryMeta[] = [
      "lens": "flow",
      "look": [
       {
-       "tool": "scope",
+       "tool": "chart",
        "label": "Pressure over time",
        "pane": {
-        "range": "days"
+        "chart": {
+         "preset": "days"
+        }
        }
       }
      ]

@@ -1,6 +1,7 @@
 // Playing a model patient's case (docs/approved/play-the-case.md): the shapes. A stop is a key moment of the story (timeline/story.ts) where the case waits; its shot is a slide's scene
 // fields (the view, the named camera, the lens, the labels), so the camera does there exactly what a slide's would. Plain data: no engine, no page.
 import type { ViewId } from '../shell/views.ts';
+import type { Preset } from '../bigtime/presets.ts';
 
 /** The state a Look closer card opens in, where its label names one (look-pane.ts applies it through each pane's own store). A look that names a site or a mode must set it: the pane
  *  otherwise opens as the last visit left it (the portal vein for a stent's Doppler, Measure for the stent's pressures, 10 s for a pregnancy's days, an empty HVPG tracing). */
@@ -11,8 +12,8 @@ export interface LookPane {
   measure?: true;
   /** Doppler: the vessel (an edge id of the Doppler's own list) the probe samples */
   probe?: string;
-  /** Over time (scope): the range on screen */
-  range?: 'beats' | 'minutes' | 'days';
+  /** the Chart (tool 'chart', WS6): the preset it opens at (a pregnancy's days), through the one door, bigtime/open.ts */
+  chart?: { preset: Preset };
   /** a treatment to watch play on the figure (scene/procedures' kind, 'eusglue'), the patient untouched: the course has already done it (case/watch.ts) */
   watch?: string;
 }
