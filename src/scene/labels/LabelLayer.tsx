@@ -472,7 +472,7 @@ function KeyBody({ model, vp, fade }: { model: KeyM; vp: ReturnType<typeof useUi
       )}
       {model.swatches && (
         <span className="lb-items">
-          {model.swatches.map((s) => <span key={s.label} className="lb-k"><i className="lb-sw" style={{ background: s.colour }} /><span className="lb-lk-l">{s.label}</span>{s.short && <span className="lb-lk-s">{s.short}</span>}</span>)}
+          {model.swatches.map((s) => <span key={s.label} className="lb-k"><i className="lb-sw" style={{ background: s.colour }} /><span>{form === 'stack' && s.short ? s.short : s.label}</span></span>)}
         </span>
       )}
     </div>

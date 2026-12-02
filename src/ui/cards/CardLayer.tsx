@@ -180,8 +180,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const wfitK = alone ? undefined : wfitMap[pagesKey];
   // (the room the lens key beside a phone's pill takes above the pill, where it is taller than the card's foot keeps: key-dock.ts keyRise; 0 almost always)
   const keyRiseNow = keyRiseAt(stops, pos.stop, vp, here?.kind === 'ladder' && !gated);
-  const wordsFit = wfitK != null && wfitK < 1 ? { ...ladVars, '--pz-fit': wfitK } : ladVars;
-  const wordsVars = keyRiseNow > 0 ? { ...wordsFit, '--key-rise': `${keyRiseNow}px` } : wordsFit;
+  const wordsVars = wfitK != null && wfitK < 1 ? { ...ladVars, '--pz-fit': wfitK } : ladVars;
+  const wordsLive = keyRiseNow > 0 ? { ...wordsVars, '--key-rise': `${keyRiseNow}px` } : wordsVars;
   const sig = `${wordsKey}|${pages}|${at}|${vp.w}x${vp.h}|${lad}|${fitK ?? ''}|${tight ? 't' : ''}|${wfitK ?? ''}`;
   sigRef.current = sig;
 
@@ -466,7 +466,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
     // Each card is drawn from what it was let in with (frame-props.ts): a card on its way out keeps its own step, visual and signature, never the new slide's, so it is not re-spaced or measured while it goes
     const isCurrent = e.phase === 'in' && e.key === wantedKey;
     const cap = slot === 'data' ? (alone || !(wordsHit && wordsHit.h > 0) ? 0 : plan.maxH.data) : alone === 'panel' && e.id === 'visual' ? plan.maxH.words : 0;
-    const live: FrameLive = { vars: (slot === 'data' ? dataVars : wordsVars) as CSSProperties | undefined, visual: view.slide?.visual, sig, tight, cap };
+    const live: FrameLive = { vars: (slot === 'data' ? dataVars : wordsLive) as CSSProperties | undefined, visual: view.slide?.visual, sig, tight, cap };
     if (isCurrent) frameSnap.current[e.key] = live;
     const fp = frameProps(isCurrent, live, frameSnap.current[e.key]);
     // a card showing for the first time on a phone measures first (it is at height 0 until then)
