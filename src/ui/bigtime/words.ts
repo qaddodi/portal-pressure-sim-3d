@@ -33,6 +33,8 @@ export const BT = {
   barsOnChart: 'bars on the chart',
   medsTitle: 'Medicines and procedures',
   caseTitle: 'From the case',
+  all: 'All',
+  none: 'None',
   caseNote: 'Not made by the model. Shown only when the case gives a value, as a step on the day it was drawn.',
   empty: 'Nothing to draw yet.',
   emptyHint: ' Move the clock on and the lines draw here.',
