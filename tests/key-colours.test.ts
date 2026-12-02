@@ -30,20 +30,18 @@ test('Pressure drop is not green: its key and the vessels read the same (purple)
   }
 });
 
-test('every key with swatches takes the legend\'s colours: velocity\'s ends are its bar\'s ends; the others are the legend\'s dots', () => {
+test('every key takes the legend\'s colours: velocity\'s bar is its legend\'s bar (a scale since 2 Dec); the swatches are the legend\'s dots', () => {
   for (const look of LOOK_IDS) {
-    const vel = legendFor('velocity', look).bar!.stops, sw = keyModel('velocity', look)!.swatches!;
-    assert.equal(sw[0]!.colour.toUpperCase(), vel[0]![0].toUpperCase());
-    assert.equal(sw[1]!.colour.toUpperCase(), vel[vel.length - 1]![0].toUpperCase());
+    const vel = legendFor('velocity', look).bar!.stops, sc = keyModel('velocity', look)!.scale!;
+    assert.equal(hexes(sc.gradient)[0], vel[0]![0].toUpperCase()); assert.equal(hexes(sc.gradient).at(-1), vel[vel.length - 1]![0].toUpperCase());
     const dir = legendFor('direction', look).dots!, ds = keyModel('direction', look)!.swatches!;
     ds.forEach((s, i) => assert.equal(s.colour.toUpperCase(), dir[i]!.colour.toUpperCase(), `direction ${look} ${i}`));
     const sysDots = legendFor('system', look).dots!, ss = keyModel('system', look)!.swatches!;
     ss.forEach((x, i) => { assert.equal(x.colour.toUpperCase(), sysDots[i]!.colour.toUpperCase(), `system ${look} ${i}`); assert.equal(x.label, sysDots[i]!.name); });
     assert.deepEqual(hexes(keyModel('since', look)!.scale!.gradient), hexes(keyModel('delta', look)!.scale!.gradient), `since wears Change's colours (${look})`);
     const org = legendFor('origin', look).dots!, os = keyModel('origin', look)!.swatches!;
-    // the key lists SMV, IMV, Spleen, Artery, Systemic; the legend lists SMV, IMV, SV, Sys, HA
-    const byName = (n: string) => org.find((d) => d.name === n)!.colour.toUpperCase();
-    ['SMV', 'IMV', 'SV', 'HA', 'Sys'].forEach((n, i) => assert.equal(os[i]!.colour.toUpperCase(), byName(n), `origin ${look} ${n}`));
+    // (one set of words since 2 Dec: the key lists the legend's own, in its order: SMV, IMV, SV, Sys, HA)
+    os.forEach((x, i) => { assert.equal(x.colour.toUpperCase(), org[i]!.colour.toUpperCase(), `origin ${look} ${i}`); assert.equal(x.label, org[i]!.name); });
   }
 });
 

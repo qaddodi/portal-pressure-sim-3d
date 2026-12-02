@@ -126,58 +126,60 @@
 
 /* Upright phones keep the toolbar icon-only; a phone on its side keeps the iPad's labelled toolbar (Treat, Tests, History) until
    main.js's bar fit (data-fit 2-3) has to drop them to keep one row. */
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .tb-sep, .tb-act > span { display: none; }
-}
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tb-sep,
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tb-act > span { display: none; }
 /* Phone and small landscape: the chart and Treat open as bottom sheets with three heights
    (peek, half, full); a drag on the handle moves between them. */
-@media (max-width: 767px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape), (max-width: 1100px) and (orientation: portrait) {
-  .top-right.float-pill { gap: 0; padding: 3px; }
-  .tb-act { padding: 0 8px; height: 38px; }
-  .tb-id { flex: 1 1 0; }
-  .tb-id .brand { padding: 2px; }
-  .tb-id .brand-mark { width: 30px; height: 30px; }
-  .tb-id .menu-btn { flex: 1 1 auto; min-width: 0; }
-  .top-right .ib, .top-right .pal-btn, .tb-act { min-width: 36px; width: auto; }
-  .top-right .ib, .top-right .pal-btn { width: 36px; padding: 0; justify-content: center; }
-  .topbar .stage-bar.top { gap: 6px; }
-  .topbar #viewSeg button { padding: 6px 8px; }
-  .topbar .lens-btn { height: 40px; padding: 0 6px; }
-  .topbar .sb-right > .chip-btn { height: 40px; }
-  .vdock { left: calc(var(--safe-l) + 6px); right: calc(var(--safe-r) + 6px); width: auto; transform: none; bottom: calc(var(--safe-b) + 6px); border-radius: var(--r-sheet); }
-  .vdock .stage-bar.bottom { height: 52px; padding: 0 6px; }
-  .readouts { padding-bottom: 0; border-top: 0; }
-  .stage-fit { right: 8px; } .stage-rotate { right: 8px; }
-  .panel, .treat-card {
-    top: auto !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: auto !important; max-height: none;
-    height: var(--sheet-size, 55%); border-radius: var(--r-sheet) var(--r-sheet) 0 0; padding-bottom: var(--safe-b); padding-left: var(--safe-l); padding-right: var(--safe-r);   /* (held sideways, the sheet's glass runs edge to edge and its words keep clear of the notch or island) */
-    transform: translateY(105%); transition: transform var(--d-small) var(--ease), visibility var(--d-small); z-index: calc(var(--z-panel) + 2);   /* (its height is never eased: the sheet moves by its content's offset, main.js sheetBehaviour, sheet-move.js) */
-  }
-  .treat-card { transform: none; }
-  .panel.dragging, .treat-card.dragging { transition: none; }
-  .sheet-grab { display: block; flex: none; height: 18px; width: 100%; border: 0; background: none; cursor: grab; touch-action: none; position: relative; }
-  .sheet-grab::before { content: ''; position: absolute; left: 50%; top: 6px; width: 40px; height: 4px; border-radius: 2px; background: var(--border-strong); transform: translateX(-50%); }
-  /* The instruments are a bottom sheet like the chart and Treat: they rise from the bottom edge,
-     the handle (or the head) drags them between three heights, and a drag down closes them. */
-  .instrument-workspace.float-ui:not(.side) {
-    left: 0; right: 0; bottom: 0; top: auto; height: var(--sheet-size, 56%); border-radius: var(--r-sheet) var(--r-sheet) 0 0;
-    padding-bottom: var(--safe-b); z-index: calc(var(--z-panel) + 2);
-  }
-  .instrument-workspace.float-ui:not(.side).entering { --edge-y: 100%; animation: slide-from-edge var(--d-small) var(--ease); }
-  .instrument-workspace.float-ui:not(.side).dragging { transition: none; }
-  /* FibroScan on the sheet: the map takes the height left under the header and the note (not a fixed height), so its x labels stay inside the sheet. */
-  .instrument-workspace.float-ui:not(.side) .dock-pane[data-pane="fibroscan"] { padding-top: 10px; padding-bottom: 12px; }
-  /* The map fills the sheet's height; the note flows below it and is only seen when the sheet is opened fully (the map stops at 58vh). */
-  .instrument-workspace.float-ui:not(.side) .instrument-view[data-pane="fibroscan"] { display: block; flex: 1 1 0; min-height: 0; }
-  .instrument-workspace.float-ui:not(.side) .instrument-view[data-pane="fibroscan"] .chart-box { height: min(100%, 58vh); min-height: 200px; }
-  .instrument-workspace.float-ui:not(.side) .instrument-view[data-pane="fibroscan"] > .ctl-sub { margin: 10px 0 0; }
-  .instrument-workspace:not(.side) .workspace-divider { display: none !important; }
-  .instrument-workspace.side .sheet-grab { display: none; }
-  .instrument-workspace .dock-head { touch-action: none; }
-  .app.instrument-focus .instrument-workspace.float-ui:not(.side) { top: calc(var(--top-safe) + 4px); bottom: 0; height: auto; }
-  .app.dock-open .stage-clock { display: none; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .top-right.float-pill { gap: 0; padding: 3px; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .tb-act { padding: 0 8px; height: 38px; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .tb-id { flex: 1 1 0; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .tb-id .brand { padding: 2px; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .tb-id .brand-mark { width: 30px; height: 30px; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .tb-id .menu-btn { flex: 1 1 auto; min-width: 0; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .top-right .ib,
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .top-right .pal-btn,
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .tb-act { min-width: 36px; width: auto; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .top-right .ib,
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .top-right .pal-btn { width: 36px; padding: 0; justify-content: center; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar .stage-bar.top { gap: 6px; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar #viewSeg button { padding: 6px 8px; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar .lens-btn { height: 40px; padding: 0 6px; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar .sb-right > .chip-btn { height: 40px; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .vdock { left: calc(var(--safe-l) + 6px); right: calc(var(--safe-r) + 6px); width: auto; transform: none; bottom: calc(var(--safe-b) + 6px); border-radius: var(--r-sheet); }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .vdock .stage-bar.bottom { height: 52px; padding: 0 6px; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .readouts { padding-bottom: 0; border-top: 0; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .stage-fit { right: 8px; } :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .stage-rotate { right: 8px; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .panel,
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .treat-card {
+  top: auto !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: auto !important; max-height: none;
+  height: var(--sheet-size, 55%); border-radius: var(--r-sheet) var(--r-sheet) 0 0; padding-bottom: var(--safe-b); padding-left: var(--safe-l); padding-right: var(--safe-r);   /* (held sideways, the sheet's glass runs edge to edge and its words keep clear of the notch or island) */
+  transform: translateY(105%); transition: transform var(--d-small) var(--ease), visibility var(--d-small); z-index: calc(var(--z-panel) + 2);   /* (its height is never eased: the sheet moves by its content's offset, main.js sheetBehaviour, sheet-move.js) */
 }
-@media (min-width: 768px) and (orientation: landscape), (min-width: 1101px) { .sheet-grab { display: none; } }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .treat-card { transform: none; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .panel.dragging,
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .treat-card.dragging { transition: none; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .sheet-grab { display: block; flex: none; height: 18px; width: 100%; border: 0; background: none; cursor: grab; touch-action: none; position: relative; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .sheet-grab::before { content: ''; position: absolute; left: 50%; top: 6px; width: 40px; height: 4px; border-radius: 2px; background: var(--border-strong); transform: translateX(-50%); }
+/* The instruments are a bottom sheet like the chart and Treat: they rise from the bottom edge,
+   the handle (or the head) drags them between three heights, and a drag down closes them. */
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) {
+  left: 0; right: 0; bottom: 0; top: auto; height: var(--sheet-size, 56%); border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  padding-bottom: var(--safe-b); z-index: calc(var(--z-panel) + 2);
+}
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side).entering { --edge-y: 100%; animation: slide-from-edge var(--d-small) var(--ease); }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side).dragging { transition: none; }
+/* FibroScan on the sheet: the map takes the height left under the header and the note (not a fixed height), so its x labels stay inside the sheet. */
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) .dock-pane[data-pane="fibroscan"] { padding-top: 10px; padding-bottom: 12px; }
+/* The map fills the sheet's height; the note flows below it and is only seen when the sheet is opened fully (the map stops at 58vh). */
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) .instrument-view[data-pane="fibroscan"] { display: block; flex: 1 1 0; min-height: 0; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) .instrument-view[data-pane="fibroscan"] .chart-box { height: min(100%, 58vh); min-height: 200px; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) .instrument-view[data-pane="fibroscan"] > .ctl-sub { margin: 10px 0 0; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace:not(.side) .workspace-divider { display: none !important; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.side .sheet-grab { display: none; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-head { touch-action: none; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .app.instrument-focus .instrument-workspace.float-ui:not(.side) { top: calc(var(--top-safe) + 4px); bottom: 0; height: auto; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .app.dock-open .stage-clock { display: none; }
+:where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .sheet-grab { display: none; }
 
 /* ── Floating layout, second pass ─────────────────────
    One system for every floating piece: pills 12 px round, cards 16 px, the same shadow, controls
@@ -382,10 +384,8 @@ html.thumb-ui .umenu.sheet { --edge-y: calc(100% + 8px); }   /* (no grabber on a
 .umenu.sheet.kb-tight :is(.um-grab, .um-foot) { display: none; }
 .umenu.sheet.kb-tight { padding-bottom: 0; }
 /* (A phone held sideways has 320 to 390 px of height: no handle, and the sheet one margin from the top, a row more of the list.) */
-@media (orientation: landscape) and (max-height: 500px) {
-  .umenu.sheet { height: var(--menu-h, calc(100dvh - 8px)); }
-  .umenu.sheet .um-grab { display: none; }
-}
+:where(:root[data-layout="phone-side"]) .umenu.sheet { height: var(--menu-h, calc(100dvh - 8px)); }
+:where(:root[data-layout="phone-side"]) .umenu.sheet .um-grab { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .um-inline { transition-property: opacity; } .menu-btn .chev { transition: none; }
 }
@@ -513,84 +513,67 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 }
 
 /* Phone and small landscape */
-@media (max-width: 767px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape), (max-width: 1100px) and (orientation: portrait) {
-  .app { --pill-h: 42px; --ctl-h: 36px; }
-  .menu-btn { padding: 0 4px 0 3px; gap: 4px; }
-  .topbar .sb-right { padding: 0 2px; }
-  /* (no `transform: none` here: the pill's aside, translateX(-var(--fs-zoom-r)), is 0 with nothing open, and a phone held sideways needs it while Treat or Why stands at the right) */
-  .zoom-pill { flex-direction: row; right: calc(var(--safe-r) + 8px); }
-  .zoom-pill .ib { width: 36px; height: 36px; }
-}
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .app { --pill-h: 42px; --ctl-h: 36px; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .menu-btn { padding: 0 4px 0 3px; gap: 4px; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar .sb-right { padding: 0 2px; }
+/* (no `transform: none` here: the pill's aside, translateX(-var(--fs-zoom-r)), is 0 with nothing open, and a phone held sideways needs it while Treat or Why stands at the right) */
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .zoom-pill { flex-direction: row; right: calc(var(--safe-r) + 8px); }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .zoom-pill .ib { width: 36px; height: 36px; }
 /* A phone in landscape keeps a slim row of the four readouts beside the play bar. */
-@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  .readouts { display: block; }
-  .vdock { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "st st" "tl ro"; }
-  .vdock .readouts { width: 330px; border-left: 1px solid var(--hairline); border-bottom: 0; }
-  .vdock .readouts:not(.all) .metric .s, .vdock .readouts:not(.all) .rb { display: none; }
-  .vdock .readouts:not(.all) .metric .v { font-size: var(--fs-16); }
-}
+:where(:root[data-layout="phone-side"]) .readouts { display: block; }
+:where(:root[data-layout="phone-side"]) .vdock { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "st st" "tl ro"; }
+:where(:root[data-layout="phone-side"]) .vdock .readouts { width: 330px; border-left: 1px solid var(--hairline); border-bottom: 0; }
+:where(:root[data-layout="phone-side"]) .vdock .readouts:not(.all) .metric .s,
+:where(:root[data-layout="phone-side"]) .vdock .readouts:not(.all) .rb { display: none; }
+:where(:root[data-layout="phone-side"]) .vdock .readouts:not(.all) .metric .v { font-size: var(--fs-16); }
 
 /* A phone: the second row shortens the legend; the zoom pill steps aside for a sheet of instruments. */
-@media (max-width: 767px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape), (max-width: 1100px) and (orientation: portrait) {
-  .lg-scale { width: 88px; }
-  .topbar .sb-right { min-width: 0; }
-  .app.dock-open .zoom-pill { display: none; }
-}
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .topbar .lg-cats { gap: 8px; font-size: var(--fs-12); }
-  .topbar .lg-cats span { gap: 4px; }
-  .topbar .lg-cats i { width: 12px; }
-  .topbar .lg-note { display: none; }
-}
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .lg-scale { width: 88px; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar .sb-right { min-width: 0; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .app.dock-open .zoom-pill { display: none; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .topbar .lg-cats { gap: 8px; font-size: var(--fs-12); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .topbar .lg-cats span { gap: 4px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .topbar .lg-cats i { width: 12px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .topbar .lg-note { display: none; }
 
 /* A phone: the patient pill clips rather than wrap. */
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .tb-id { overflow: hidden; }
-}
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tb-id { overflow: hidden; }
 /* A phone in landscape: a compact play bar beside the four readouts. */
-@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  .vdock .stage-bar.bottom { overflow: hidden; }
-  .vdock .timeline { min-width: 0; }
-  .vdock .tl-speed { display: none; }
-  /* (The short clock, as on an upright phone: sideways it had no clock anywhere. Review #23, Mohammad's A.) */
-  .vdock .tl-time { display: inline; min-width: 0; }
-  .vdock .tl-time .tl-t-long { display: none; }
-  .vdock .tl-time .tl-t-short { display: inline; }
-  .vdock .readouts { width: 300px; }
-  /* Even spacing (sweep 01 #14): the clock, jump and compare share the play bar's spare room equally, and
-     the two readings sit evenly in their own part rather than leaving a gap after the second. */
-  .vdock .timeline { justify-content: space-between; }
-  .vdock .timeline .tl-jumps { margin-left: 0; }
-  /* Even to the eye, not just box to box: the fast-forward glyph sits 11.3 px inside its button (8 px to the icon, 3.3 px inside
-     the icon), the Compare glyph 9.8 px, the time's digits 8.3 px inside theirs; so the time steps right by the difference
-     and Compare left (sweep 01 review: the gap after the play pill read 11 px short). */
-  .vdock .timeline .tl-time { margin-left: 11.5px; }
-  .vdock .timeline .tl-pin { margin-left: -1.5px; }
-  .vdock .timeline .tl-time { text-align: center; }   /* (it keeps its steady width; centred, its gaps read even) */
-  .vdock:not(.mini) .readouts:not(.all) .metric.primary { text-align: center; }
-  .vdock:not(.mini) .readouts:not(.all) .metric.primary .v { justify-content: center; }
-}
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .topbar[data-fit] #viewSeg button { padding: 6px 7px; }
-  .topbar .stage-bar.top { gap: 6px; min-width: 0; }
-  .topbar .sb-right { flex: 0 1 auto; min-width: 0; overflow: hidden; }
-  .topbar .lens-btn { min-width: 0; overflow: hidden; }
-  .topbar .legend { min-width: 0; overflow: hidden; }
-}
+:where(:root[data-layout="phone-side"]) .vdock .stage-bar.bottom { overflow: hidden; }
+:where(:root[data-layout="phone-side"]) .vdock .timeline { min-width: 0; }
+:where(:root[data-layout="phone-side"]) .vdock .tl-speed { display: none; }
+/* (The short clock, as on an upright phone: sideways it had no clock anywhere. Review #23, Mohammad's A.) */
+:where(:root[data-layout="phone-side"]) .vdock .tl-time { display: inline; min-width: 0; }
+:where(:root[data-layout="phone-side"]) .vdock .tl-time .tl-t-long { display: none; }
+:where(:root[data-layout="phone-side"]) .vdock .tl-time .tl-t-short { display: inline; }
+:where(:root[data-layout="phone-side"]) .vdock .readouts { width: 300px; }
+/* Even spacing (sweep 01 #14): the clock, jump and compare share the play bar's spare room equally, and
+   the two readings sit evenly in their own part rather than leaving a gap after the second. */
+:where(:root[data-layout="phone-side"]) .vdock .timeline { justify-content: space-between; }
+:where(:root[data-layout="phone-side"]) .vdock .timeline .tl-jumps { margin-left: 0; }
+/* Even to the eye, not just box to box: the fast-forward glyph sits 11.3 px inside its button (8 px to the icon, 3.3 px inside
+   the icon), the Compare glyph 9.8 px, the time's digits 8.3 px inside theirs; so the time steps right by the difference
+   and Compare left (sweep 01 review: the gap after the play pill read 11 px short). */
+:where(:root[data-layout="phone-side"]) .vdock .timeline .tl-time { margin-left: 11.5px; }
+:where(:root[data-layout="phone-side"]) .vdock .timeline .tl-pin { margin-left: -1.5px; }
+:where(:root[data-layout="phone-side"]) .vdock .timeline .tl-time { text-align: center; }   /* (it keeps its steady width; centred, its gaps read even) */
+:where(:root[data-layout="phone-side"]) .vdock:not(.mini) .readouts:not(.all) .metric.primary { text-align: center; }
+:where(:root[data-layout="phone-side"]) .vdock:not(.mini) .readouts:not(.all) .metric.primary .v { justify-content: center; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .topbar[data-fit] #viewSeg button { padding: 6px 7px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .topbar .stage-bar.top { gap: 6px; min-width: 0; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .topbar .sb-right { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .topbar .lens-btn { min-width: 0; overflow: hidden; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .topbar .legend { min-width: 0; overflow: hidden; }
 .topbar .stage-bar.top .sb-left { flex: none; }
 /* A phone in landscape: the Instruments card on the right is narrower. */
-@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  .instrument-workspace.side { top: calc(var(--top-safe) + 2px); bottom: calc(var(--vdock-h) + 14px); }
-}
+:where(:root[data-layout="phone-side"]) .instrument-workspace.side { top: calc(var(--top-safe) + 2px); bottom: calc(var(--vdock-h) + 14px); }
 /* The card on the right (a Mac, an iPad held sideways) is one height for every test and never changes (Mohammad, 12 and 13 Nov 2026): the room there is, up to 760 px
    (17 Nov 2026, play-test F31: it stopped at 560 px with 280 px of empty screen under it, and the TIPS card's loss bar was cut at the fold: "no scrolling: the card should grow to
    the room it has before it ever scrolls"; a 900 px window gives about 720 px). 400 px held the pictures to 130 to 190 px; at 560 each test's main picture is the card's width and 260 px or more, its
    readings sit under it as figures, and a switch inside a test (Pressure: Along the circuit / Over time; Scope: Esophagus / Stomach; Fibro: Liver / Spleen)
    swaps what the one frame shows. */
 .instrument-workspace.side:not([data-state="peek"]) { --ws-h: min(var(--ws-max, 760px), calc(100% - var(--top-safe) - var(--cmp-occ, 0px) - 4px - var(--vdock-h) - var(--gap) - 8px)); bottom: auto; height: var(--ws-h); }
-@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  .instrument-workspace.side:not([data-state="peek"]) { --ws-h: auto; bottom: calc(var(--vdock-h) + 14px); height: auto; }   /* (a phone held sideways keeps the card from the top bar to the dock) */
-}
+:where(:root[data-layout="phone-side"]) .instrument-workspace.side:not([data-state="peek"]) { --ws-h: auto; bottom: calc(var(--vdock-h) + 14px); height: auto; }   /* (a phone held sideways keeps the card from the top bar to the dock) */
 
 /* Labels: no box; the station, then its pressure with the unit and the change from healthy; a bar in
    the pressure's color on the side facing the vessel, as on the anatomy. */
@@ -659,7 +642,7 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 .tl-time { min-width: 0; text-align: left; }
 .timeline .tl-jumps { margin-left: auto; }   /* no event track: the clock stays by play, the buttons sit right */
 .tl-time .tl-t-short { display: none; }
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) { .vdock .tl-time .tl-t-short { display: inline; } }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock .tl-time .tl-t-short { display: inline; }
 .tl-speed::after { content: ''; width: 0; height: 0; border-left: 3.5px solid transparent; border-right: 3.5px solid transparent; border-top: 4px solid currentColor; opacity: .55; margin-left: 2px; }
 @media (hover: hover) { .tl-speed:hover { border-color: var(--accent-line); color: var(--accent-ink); background: var(--accent-soft); } }
 
@@ -686,22 +669,18 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 }
 
 /* A phone: the clock is in the play bar (short form), not floating over the figure. */
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .stage-clock { display: none !important; }
-  .vdock .tl-time { display: inline; min-width: 0; }
-  .vdock .tl-time .tl-t-long { display: none; }
-  /* The menu keeps its icon; the patient's name gets the room (the menu names the mode). */
-  .tb-id .scenario-v { font-size: var(--fs-14); }
-}
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-clock { display: none !important; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock .tl-time { display: inline; min-width: 0; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock .tl-time .tl-t-long { display: none; }
+/* The menu keeps its icon; the patient's name gets the room (the menu names the mode). */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tb-id .scenario-v { font-size: var(--fs-14); }
 /* Keep zoom and Fit just above the phone inspector, clear of the vitals dock. */
 
 
 /* Sliders follow a finger anywhere on the track (util.js enhanceRanges), so the page must not scroll from them. */
 input[type="range"] { touch-action: none; }
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .tl-speed { display: none; }
-  .readouts:not(.all) .metric .v { font-size: var(--fs-16); }
-  .readouts:not(.all) .metric .v .unit { margin-left: 2px; }
-  .vdock .timeline { gap: 6px; }
-}
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tl-speed { display: none; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts:not(.all) .metric .v { font-size: var(--fs-16); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts:not(.all) .metric .v .unit { margin-left: 2px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock .timeline { gap: 6px; }
 

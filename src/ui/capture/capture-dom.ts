@@ -18,7 +18,7 @@ const clear = (c: string) => !c || c === 'transparent' || /^rgba\(.*,\s*0\)$/.te
 const spin = (m: DOMMatrix) => Math.abs(m.b) > 1e-3 || Math.abs(m.c) > 1e-3;
 /** A turn the browser has already worked into the box (spin: a quarter or an eighth) or a half turn (a, d both negative: b and c are 0, so `spin` does not see it: the table's down arrows are the up arrow turned half round). */
 const turned = (m: DOMMatrix) => spin(m) || (m.a < -1e-3 && m.d < -1e-3);
-const SKIP = '.sh-toast, .lb-ghost, .lb-old, .lb-walk, .lb-sr, .lb-key-twin, .lb-key-probe, .lb-key-out, script, style, template, noscript, [data-capture-skip]';
+const SKIP = '.sh-toast, .lb-ghost, .lb-old, .lb-walk, .lb-sr, .lb-key-out, script, style, template, noscript, [data-capture-skip]';
 const SVG_SKIP = new Set(['defs', 'clippath', 'mask', 'symbol', 'pattern', 'marker', 'lineargradient', 'radialgradient', 'filter', 'style', 'title', 'desc', 'metadata', 'use', 'image', 'foreignobject']);
 /** Text kept for a screen reader (`clip: rect(0 0 0 0)`, `clip-path: inset(50%)`, the `.sr-only` rule): on the page but never seen, so never drawn. */
 const visuallyHidden = (cs: CSSStyleDeclaration): boolean => /^rect\(\s*0(px)?[ ,]+0(px)?[ ,]+0(px)?[ ,]+0(px)?\s*\)$/.test(cs.clip) || /^inset\(\s*50%/.test(cs.clipPath);

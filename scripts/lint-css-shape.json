@@ -1,6 +1,6 @@
 {
  "src/scene/labels/labels.css": {
-  "border-radius": 2,
+  "border-radius": 1,
   "box-shadow": 3
  },
  "src/scene/lenses/legend.css": {

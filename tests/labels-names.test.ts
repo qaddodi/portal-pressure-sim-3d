@@ -57,7 +57,7 @@ test('the catheter callout words are the 2D app\'s', () => {
 });
 
 // ── the figure key ──
-test('every lens has a key in every look, with the 2D words, and the ends are named only where the 2D key names them', () => {
+test('every lens has a key in every look, with the free play legend\'s words and numbers (lens key study, 2 Dec)', () => {
   assert.equal(KEY_LENSES_2D.length, 10, 'the 2D table names ten lenses');
   assert.equal(KEY_LENSES.length, 12, 'and the figure adds Since and System, which colour it too');
   for (const look of LOOK_IDS) for (const lens of KEY_LENSES) {
@@ -67,10 +67,11 @@ test('every lens has a key in every look, with the 2D words, and the ends are na
     if (k.scale) assert.ok(/^linear-gradient\(in oklab to right, /.test(k.scale.gradient) && k.scale.gradient.includes('#'), `${lens} gradient`);
     if (k.swatches) for (const s of k.swatches) assert.match(s.colour, /^#[0-9A-Fa-f]{6}$/);
   }
-  assert.equal(keyModel('drop', 'light')!.scale!.ends, true);
-  assert.equal(keyModel('flow', 'light')!.scale!.ends, false);
-  assert.equal(keyModel('velocity', 'dark')!.swatches!.map((s) => s.label).join(), 'Slow,Fast');
-  assert.equal(keyModel('direction', 'dark')!.swatches!.map((s) => s.label).join(), 'Hepatopetal,Reversed');
+  // (every scale carries its end numbers, the free play legend's: lens key study, 2 Dec; Velocity is a scale from Slow through Normal to Fast, compared with normal)
+  assert.deepEqual([keyModel('drop', 'light')!.scale!.lo, keyModel('flow', 'light')!.scale!.lo], ['0', '0.02']);
+  const v = keyModel('velocity', 'dark')!;
+  assert.deepEqual([v.scale!.lo, v.scale!.mid, v.scale!.hi, v.unit], ['Slow', 'Normal', 'Fast', 'vs normal']);
+  assert.equal(keyModel('direction', 'dark')!.swatches!.map((s) => s.label).join(), 'Physiological,Reversed');
   assert.equal(keyModel(null, 'light'), null);
   assert.throws(() => keyModel('nonsense', 'light'), /no figure key/);
 });
@@ -111,8 +112,7 @@ test('what a screen reader hears: the name, the pressure, and only an unusual fl
 test('the figure\'s labels and key are hidden from a screen reader (the walk speaks for them) and the key is an image with words', () => {
   const src = readFileSync('src/scene/labels/LabelLayer.tsx', 'utf8');
   assert.match(src, /className="lb-layer" aria-hidden="true"/);
-  assert.match(src, /role=\{twin \? undefined : 'img'\} aria-label=\{twin \? undefined : model\.aria\}/, 'the key is an image with words; its hidden twin is not announced');
-  assert.match(src, /aria-hidden=\{twin \? true : undefined\}/);
+  assert.match(src, /role="img" aria-label=\{model\.aria\}/, 'the key is an image with words (it has no hidden twin since 2 Dec)');
 });
 
 // (Before the cut-over this asked for the 2D figure's own places (NODE_POS_2D, the plate's organ names) through the one map. The placed anatomy moves the nodes and organs, so the same promise, that a
