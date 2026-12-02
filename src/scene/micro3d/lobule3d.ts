@@ -39,7 +39,7 @@ import { PlateClient, type PlateExtra } from '../lobule/plate-client.ts';
 import type { StrandDetail } from '../lobule/strand-detail-layer.ts';
 import type { DetailTissue } from '../lobule/strand-detail-worker.ts';
 import type { Camera } from 'three';
-import { easeGrow, growGoal } from '../lobule/growth.ts';
+import { easeGrow, growGoal, withStroma } from '../lobule/growth.ts';
 import { CV_FILL, CV_MESH_IN, CV_WALL, cvScarGrowth } from '../lobule/cv-intima.ts';
 import { cvGeom } from '../lobule/cv-band.ts';
 import { CellPlate, HEPATOCYTE_LOOK, deadAmount } from '../lobule/hepatocytes.ts';
@@ -833,8 +833,9 @@ export class Lobule3D {
   private stepMarks(unseen: boolean): boolean {
     const nowMs = clock.now(), dt = this.marksAt < 0 ? 0 : Math.min(100, nowMs - this.marksAt);
     this.marksAt = nowMs;
-    const growing = this.stepGrow(dt / 1000, unseen);
+    // (the stain first: the growth shown reads its eased amount, the normal stroma, growth.ts withStroma, so both land on the same frame)
     const staining = this.stepStain(dt, unseen);
+    const growing = this.stepGrow(dt / 1000, unseen);
     return this.stepPlates(unseen, dt) || growing || staining;
   }
   /** The stain (trichrome.ts: H&E, the Trichrome or the Reticulin, one at a time), eased in and out on the clock (never a pop) and handed to the plate shader, the cells, the vessels
@@ -891,9 +892,11 @@ export class Lobule3D {
     const goal = growGoal(this.flat.goalState), u = this.marksMat.uniforms.uP!.value as Vector3;
     let moving = false;
     for (let i = 0; i < 3; i++) { this.grow[i] = unseen ? goal[i]! : easeGrow(this.grow[i]!, goal[i]!, dtS); if (this.grow[i] !== goal[i]) moving = true; }
-    u.set(this.grow[0], this.grow[1], this.grow[2]);
-    const sG = septaG(this.grow[0]!);
-    this.marksMat.uniforms.uSG!.value = sG; this.marksMat.uniforms.uTG!.value = tractRingG(this.grow[1]!, sG); this.marksMat.uniforms.uVG!.value = veinRingG(this.grow[2]!, sG);
+    // (what is shown: the model's growth, with the normal stroma under a stain, growth.ts withStroma; the stain's eased amount is the one every part reads)
+    const shown = withStroma(this.grow, triEase(this.triK));
+    u.set(shown[0], shown[1], shown[2]);
+    const sG = septaG(shown[0]);
+    this.marksMat.uniforms.uSG!.value = sG; this.marksMat.uniforms.uTG!.value = tractRingG(shown[1], sG); this.marksMat.uniforms.uVG!.value = veinRingG(shown[2], sG);
     // (the neighbour field cleared a dark disc at each corner where the painter's collagen had grown; the strands replace that collagen and fade to nothing over the
     //  field, so the clear showed as a dark, ragged halo round the tract, cut off at the plate (owner, 1 Dec, Schistosomiasis): with the strands nothing is cleared)
     this.flat.field.setHome(this.marksMat.uniforms.uStrK!.value > 0.5 ? 0 : this.grow[1]!);
