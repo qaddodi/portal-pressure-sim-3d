@@ -10,6 +10,7 @@ import { sheetRoot } from '../SheetClip.tsx';
 import { stageBottom, stageTop } from '../place.ts';
 import { useShell } from '../store.ts';
 import { useTalkOn } from '../../../state/deck.ts';
+import { Switch } from '../../surface/Switch.tsx';
 import { useUi } from '../../ui-store.ts';
 import { showRows } from '../show-rows.ts';
 import { runFeature } from '../features.ts';
@@ -203,7 +204,7 @@ export function ContextMenu() {
               onPointerEnter={(e) => { if (active && e.pointerType === 'mouse') setHot(i); }} onClick={() => run(r.id)}>
               <span>{r.back && <span className="fcm-chev" aria-hidden="true">‹ </span>}{r.label}</span>
               {r.hint && <small>{r.hint}</small>}
-              {r.on !== undefined && <span className="sh-sw" data-on={r.on} aria-hidden="true" />}
+              {r.on !== undefined && <Switch on={r.on} />}
               {r.chev && <span className="fcm-chev" aria-hidden="true">›</span>}
             </button>
           );

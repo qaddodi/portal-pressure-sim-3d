@@ -98,9 +98,6 @@
 .ac-meter { position: relative; height: 6px; margin: 5px 0; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--text) 10%, transparent); }
 .ac-meter-fill { position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--accent) 60%, transparent); transform-origin: 0 50%; }
 .ac-toggle { padding: 0; border: 0; background: none; text-align: left; } .ac-toggle .ctl-top { height: 18px; }
-.ac-switch { margin-left: auto; position: relative; width: 34px; height: 20px; border-radius: var(--r-card); background: color-mix(in srgb, var(--text) 18%, transparent); transition: background-color var(--d-flip) var(--ease-arrive); }
-.ac-switch i { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px rgb(var(--shadow-rgb, 0 0 0) / 0.3); transition: transform var(--d-flip) var(--ease-arrive); }
-.ac-switch[data-on] { background: var(--accent); } .ac-switch[data-on] i { transform: translateX(14px); }
 /* A two-way (or three-way) choice is told by weight, not by a pill (layout M1, owner 22 Nov 2026; docs/HUMANIZED-DESIGN.md): plain words, the chosen one heavier and darker, the others quiet. The heavy word's width is kept
    by both (data-t), so choosing moves nothing. The same look serves the stent editor's choice (stent/stent-editor.css) and the stent chart's switch (charts/stent/stent.css). */
 .ac-seg { display: flex; flex-wrap: wrap; gap: 0 16px; }
@@ -122,7 +119,7 @@
 .ac-card > .ac-body > .ac-as.ac-acts { display: flex; flex-wrap: wrap; gap: 0 4px; justify-content: center; align-content: center; }
 .ac-card > .ac-body > .ac-as.ac-acts > .ac-btn { flex: 1 1 0; min-width: max-content; justify-content: center; margin: 0; padding: 10px 2px; min-height: 44px; gap: 5px; }
 .ac-panel { min-width: 0; }
-@media (prefers-reduced-motion: reduce) { .ac-card, .ac-body, .ac-switch, .ac-switch i, .ac-notes p { transition: none; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ac-card, .ac-body, .ac-notes p { transition: none; animation: none; } }
 
 /* the Details face (2D: the inspector's selection panel): a head with Back, the direction word, the readings in a grid, the actions, the vessel's line, About */
 .ac-name-btn { display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: transparent; text-align: left; font: inherit; }
@@ -155,3 +152,4 @@
 .ad-scroll > :first-child { margin-top: 0; }
 
 .ac-x::after { content: ''; position: absolute; inset: -6px; }   /* (the close button is 32 px: a thumb gets 44) */
+.ac-toggle .ac-sw { margin-left: auto; }   /* (the one switch, surface/Switch.tsx, at the row's end) */

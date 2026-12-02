@@ -1,0 +1,23 @@
+/* The one switch (surface/Switch.tsx): the track's on colour is a layer faded on the compositor (no background repaint), the thumb slides by the track's own spare width. */
+.sw { --sw-w: 38px; --sw-h: 22px; position: relative; isolation: isolate; display: inline-block; flex: none; width: var(--sw-w); height: var(--sw-h);
+  border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 22%, transparent); vertical-align: middle; }
+.sw[data-size="s"] { --sw-w: 30px; --sw-h: 18px; }
+.sw::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent); opacity: 0; transition: opacity var(--d-small) var(--ease-arrive); }
+.sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: calc(var(--sw-h) - 6px); height: calc(var(--sw-h) - 6px); border-radius: 50%; background: var(--light-ink);
+  box-shadow: var(--shadow-raised); transition: transform var(--d-small) var(--ease-arrive); }
+.sw[data-on="true"]::before { opacity: 1; }
+.sw[data-on="true"]::after { transform: translateX(calc(var(--sw-w) - var(--sw-h))); }
+@media (forced-colors: active) {
+  .sw { border: 1px solid ButtonText; }
+  .sw::before { display: none; }
+  .sw[data-on="true"] { forced-color-adjust: none; background: Highlight; }
+  .sw::after { forced-color-adjust: none; background: ButtonText; box-shadow: none; }
+  .sw[data-on="true"]::after { background: HighlightText; }
+}
+
+/* A form's switch (Settings › Advanced): the checkbox (role switch) is the control, laid unseen over the one switch it drives. */
+.sw-host { position: relative; display: inline-flex; flex: none; }
+.sw-host > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.sw-host > input:disabled { cursor: not-allowed; }
+.sw-host > input:disabled + .sw { opacity: .45; }
+html[data-kbd] .sw-host > input:focus-visible + .sw { outline: 2px solid var(--focus); outline-offset: 2px; }

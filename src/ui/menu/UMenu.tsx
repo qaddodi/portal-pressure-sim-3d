@@ -10,6 +10,7 @@ import { builtinDeck, loadBuiltin } from '../../decks/registry.ts';
 import { useShell, type MenuTab } from '../shell/store.ts';
 import { usePresence } from '../surface/presence.ts';
 import { Menu, useMenu } from '../surface/Menu.tsx';
+import { CHECK } from '../surface/Row.tsx';
 import { leaveMs, PREVIEW_HIDE_MS, PREVIEW_NEXT_MS, PREVIEW_REST_MS } from '../surface/motion.ts';
 import { D_SMALL, LEAVE_SLACK_MS } from '../motion.ts';
 import { visibleBottom, type PlaceOpts } from '../shell/place.ts';
@@ -131,7 +132,7 @@ function Item({ k, row, filtered, current, info, open, onInfo, onHover, onPress,
       <button type="button" className="um-row" data-k={k} data-find={row.find} aria-current={current ? 'true' : undefined} onClick={onPress}
         onPointerEnter={(e) => { if (e.pointerType === 'mouse') onHover(e.currentTarget); }} onPointerLeave={() => onHover(null)}
         onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) onHover(e.currentTarget); }} onBlur={() => onHover(null)}>
-        {lead}<span className="um-t">{text}{sub}</span>{metas}{trail}
+        {lead}<span className="um-t rw-cur">{text}{sub}</span>{metas}{trail}{CHECK}
       </button>
       <button type="button" className="um-info" aria-label={`About ${info}`} aria-expanded={open} onClick={onInfo}><I n="info" /></button>
       <Inline open={open}>{pv}</Inline>

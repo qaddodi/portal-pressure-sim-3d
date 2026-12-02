@@ -13,6 +13,8 @@ import { ADV_ACTS, ADV_CONTROLS, ADV_SECTIONS, advChanged, advGet, advLabel, adv
 import { SliderRow } from '../controls/SliderRow.tsx';
 import { Button } from '../surface/Button.tsx';
 import './advanced.css';
+import { Switch } from '../surface/Switch.tsx';
+
 
 /** the word of an action row's button */
 const ADV_START = 'Start';
@@ -69,7 +71,7 @@ function Toggle({ c }: { c: AdvControl }) {
     <div className={`ctl${info ? ' info-open' : ''}`}>
       <label className="toggle-row">
         <span className="ctl-label">{c.label}{c.info ? <Info text={c.info} open={info} onToggle={() => setInfo(!info)} /> : null}</span>
-        <span className="switch"><input type="checkbox" role="switch" aria-label={c.label} checked={on} onChange={(e) => { const val = e.target.checked; updateParams((q) => { advSet(c, q, val); return q; }, { label: advLabel(c, val) }); }} /><span /></span>
+        <span className="sw-host"><input type="checkbox" role="switch" aria-label={c.label} checked={on} onChange={(e) => { const val = e.target.checked; updateParams((q) => { advSet(c, q, val); return q; }, { label: advLabel(c, val) }); }} /><Switch on={on} /></span>
       </label>
       {c.sub ? <div className="ctl-sub">{c.sub}</div> : null}
       {c.info && info ? <InfoText text={c.info} /> : null}

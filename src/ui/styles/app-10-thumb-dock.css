@@ -524,7 +524,7 @@
    fill or a band that only follows a state or a value is set at once; an opacity that goes with it stays (a fade stands in for a move, motion.js).
    The zoom pill and the view bar keep their fade and lose their slide. (-moz-range-thumb is alone: one pseudo the browser does not know drops a whole list.) */
 @media (prefers-reduced-motion: reduce) {
-  .section > summary .chev, .switch span::after, .ac-toggle .switch-vis i, .ab-tg .switch-vis i, .ab-dp-alb .switch-vis i, .menu-btn .chev, .workspace-divider span, .ab-belly-fill, .ab-iap-fill, .dop-band, .dop-band-caps > i, .dop-mark, .dop-ticks > span, .stage-clock { transition: none; }
+  .section > summary .chev, .menu-btn .chev, .workspace-divider span, .ab-belly-fill, .ab-iap-fill, .dop-band, .dop-band-caps > i, .dop-mark, .dop-ticks > span, .stage-clock { transition: none; }
   .stage-fit, .stage-rotate { transition-property: opacity; }   /* (they fade as the float UI does, never pop: 15 Nov 2026) */
   input[type=range]::-webkit-slider-thumb { transition: none; }
   input[type=range]::-moz-range-thumb { transition: none; }

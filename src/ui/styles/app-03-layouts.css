@@ -226,7 +226,6 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .ac-meter-fill { position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--accent) 60%, transparent); transform-origin: 0 50%; transform: scaleX(0); }
 .ac-toggle { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ac-toggle .ctl-top { height: 18px; }
-.ac-toggle .switch-vis { margin-left: auto; }
 .ac-seg button { padding: 4px 8px; font-size: var(--fs-12); }
 .ac-seg.small button { padding: 4px 8px; font-size: var(--fs-12); }
 /* The actions: the app's icon and one word, in the accent; taking a device out (Remove) in red at the right. */
@@ -290,9 +289,6 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .st-word.rev { color: color-mix(in srgb, var(--flow-reversed) 85%, var(--text)); }
 .st-word.bad { color: var(--danger-ink); }
 .mi-ic { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .mi-ic.ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
-.ac-toggle .switch-vis { position: relative; width: 30px; height: 18px; border-radius: var(--r-pill); background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--hairline); flex: none; transition: none; }
-.ac-toggle .switch-vis i { position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--light-ink); box-shadow: 0 1px 2px rgb(var(--black-rgb) / .25); transition: transform var(--d-small) var(--ease); transform-origin: left center; }
-.ac-toggle[aria-checked="true"] .switch-vis i { transform: translateX(12px); transform-origin: right center; }
 /* The figure's own buttons (Fit, turn) ride above the sheet instead of under it. */
 .stage-fit, .stage-rotate, .stage-clock { translate: 0 calc(-1 * var(--sheet-h, 0px)); transition: translate var(--d-small) var(--ease); }
 

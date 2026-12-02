@@ -19,16 +19,18 @@
 /* A pick in a list: the name is quiet until chosen; the chosen one is heavier and darker with a check at its end (owner, 2 Dec). Weight and colour ease; the check fades. */
 .rw[data-end="check"] > .rw-name { font-weight: 500; color: var(--text-2); transition: color var(--d-small) var(--ease-arrive), font-weight var(--d-small) var(--ease-arrive); }
 .rw[data-end="check"][aria-checked="true"] > .rw-name { font-weight: 600; color: var(--text); }
-.rw > .rw-check { width: 18px; height: 18px; color: var(--text); opacity: 0; transition: opacity var(--d-small) var(--ease-arrive); }
-.rw[aria-checked="true"] > .rw-check { opacity: 1; }
+.rw-check { flex: none; width: 18px; height: 18px; color: var(--text); opacity: 0; transition: opacity var(--d-small) var(--ease-arrive); }
+.rw[aria-checked="true"] > .rw-check, [aria-current="true"] > .rw-check { opacity: 1; }
+/* A list that keeps its own row (the main menu: a row and its ⓘ, a preview that folds open) marks the one you are on the same way: its words by weight, the check at its end. */
+.rw-cur { transition: font-weight var(--d-small) var(--ease-arrive); }
+[aria-current="true"] > .rw-cur { font-weight: 600; }
 
-/* A switch is Show's own track (.sh-sw[data-on], shell.css): one switch paint, with its ease, for every row and the context menu. */
 
 /* A colour bar as a lead (the lens menu): the lens's ramp, short and level. */
 .rw-bar { display: block; width: 24px; height: 6px; }   /* (square ends, as the Legend's key: a ramp, never a round mark) */
 
 @media (forced-colors: active) {
-  .rw[aria-checked="true"] > .rw-check { color: Highlight; }
+  .rw[aria-checked="true"] > .rw-check, [aria-current="true"] > .rw-check { color: Highlight; }
 }
 
 /* A key hint at a row's end (Help, Settings): the key's own small caps, quiet. */
