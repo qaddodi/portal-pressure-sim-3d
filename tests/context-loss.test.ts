@@ -62,7 +62,7 @@ test('the render phase is paused exactly while the context is not ok', () => {
   setGlLoss('stuck'); assert.equal(glLost(), true);
   setGlLoss('ok'); assert.equal(glLost(), false);
   const b = readFileSync('src/clock/r3f.tsx', 'utf8');
-  assert.match(b, /if \(!glLost\(\)\) advance\(/);
+  assert.match(b, /if \(clock\.figureFrame && !glLost\(\)\) advance\(/);
 });
 
 test('?gl Lose context: loses now, restores after 2 s; no extension says so', () => {
