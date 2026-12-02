@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { Color } from 'three';
 import { createShared, rawColor } from '../src/scene/materials/cel.ts';
+import { linearTone } from '../src/scene/colour.ts';
 import { PALETTES } from '../src/scene/palette.ts';
 import { LOOK_IDS, LOOKS } from '../src/looks/looks.ts';
 import { DEVICE_TOKENS } from '../src/scene/procedures/copied/device-tokens.copied.ts';
@@ -95,7 +96,7 @@ for (const id of LOOK_IDS) {
     assert.equal(head!.toon.uniforms.fatPx!.value, -0.8); assert.equal(rim.toon.uniforms.fatPx!.value, 2);
     // the beam: --dop-glow, three stops
     const col = (d as unknown as { wedgeGeo: { getAttribute(n: string): { getX(i: number): number; getW(i: number): number } } }).wedgeGeo.getAttribute('color');
-    const g = new Color(t.dopGlow);
+    const g = linearTone(t.dopGlow);   // (the beam is drawn in the glow's linear-light numbers, as it always was: colour.ts)
     for (let i = 0; i < 5; i++) assert.ok(Math.abs(col.getX(i) - g.r) < 1e-6);
     [0, 3, 1].forEach((v, i) => assert.ok(Math.abs(col.getW(v) - WEDGE_STOPS[i]!) < 1e-6));   // (float32)
     d.dispose();
