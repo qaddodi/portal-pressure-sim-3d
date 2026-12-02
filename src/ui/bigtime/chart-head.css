@@ -4,16 +4,20 @@
 .ch-top h2 { margin: 0; font: 600 var(--t-val) / 1.2 var(--display); white-space: nowrap; }
 .ch-win { min-width: 0; font: 500 var(--t-lab) / 1.2 var(--ui); color: var(--text-2); white-space: nowrap; }
 .ch-done { margin-left: auto; }
-.ch-controls { display: flex; align-items: center; gap: 16px; margin-left: auto; min-width: 0; }
-.ch-head[data-compact] .ch-controls { margin-left: 0; gap: 10px; }
-/* the five presets as one recessed track with the chosen one lifted on it (the same two-part control as Story | What to graph) */
-.ch-seg { --ch-r: 12px; display: flex; gap: 2px; padding: 3px; border-radius: var(--ch-r); background: color-mix(in srgb, var(--surface-2) 55%, black); min-width: 0; }
-.ch-head[data-compact] .ch-seg { flex: 1; }
-.ch-seg button { flex: 1 1 auto; min-height: 32px; padding: 0 12px; border: 0; border-radius: calc(var(--ch-r) - 3px); background: none; font: 600 var(--t-lab) / 1.2 var(--ui); color: var(--text-3); white-space: nowrap; text-align: center; transition: color var(--d-small) var(--ease), background-color var(--d-small) var(--ease); }
-.ch-seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); box-shadow: 0 1px 6px -2px rgb(0 0 0 / 0.5); }
-.ch-now { display: inline-flex; align-items: center; gap: 2px; min-height: 32px; padding: 0; border: 0; background: none; font: 600 var(--t-body) / 1.2 var(--ui); color: var(--accent); white-space: nowrap; transition: color var(--d-small) var(--ease); }
-.ch-now[data-idle] { color: var(--text-3); }
-.ch-now .ic { font-size: 0.8em; }
+.ch-controls { display: flex; align-items: center; gap: 22px; margin-left: auto; min-width: 0; }
+/* the scales as words, told by weight (owner's pick A, 2 Dec): the chosen one heavier and brighter, the rest lighter; no box, no thumb, no underline. The bold width is held by a hidden copy so nothing shifts. */
+.ch-words { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.ch-head[data-compact] .ch-words { margin-left: -9px; }
+.ch-words button { min-height: 36px; padding: 0 9px; border: 0; background: none; font: 500 var(--t-body) / 1.2 var(--ui); color: var(--text-3); white-space: nowrap; transition: color var(--d-small) var(--ease), font-weight var(--d-small) var(--ease); }
+.ch-words button > span { display: inline-flex; flex-direction: column; align-items: center; }
+.ch-words button > span::after { content: attr(data-t); height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
+.ch-words button[aria-pressed="true"] { font-weight: 700; color: var(--text); }
+/* where the window stands, one plain word: Live (the model runs and the window runs with it), Now, or "Back to now" as the only action */
+.ch-state { display: inline-flex; align-items: center; gap: 2px; min-height: 36px; padding: 0; border: 0; background: none; font: 600 var(--t-body) / 1.2 var(--ui); color: var(--text-3); white-space: nowrap; }
+.ch-state[data-live] { color: var(--ok-ink); }
+.ch-back { color: var(--accent); transition: color var(--d-small) var(--ease); }
+.ch-back .ic { font-size: 0.8em; }
+.ch-head[data-compact] .ch-hero .ch-state { margin-left: auto; min-height: 0; }
 /* the reading: HVPG (or PSG), its number, its band in words, and its change over the window; the change keeps its line when empty so the header never jumps */
 .ch-hero { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin: 0; font: 500 var(--t-lab) / 1.2 var(--ui); color: var(--text-2); min-width: 0; }
 .ch-k { font-weight: 600; color: var(--text-3); }
@@ -26,6 +30,8 @@
 .ch-delta { min-height: 1.2em; min-width: min-content; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .ch-delta[data-dir="up"] { color: var(--danger-ink); }
 .ch-delta[data-dir="down"] { color: var(--ok-ink); }
-/* Beats | Mean: the same recessed two-part control, small, at the reading's right */
-.ch-beats { --ch-r: 10px; flex: none; margin-left: auto; }
-.ch-beats button { flex: none; min-height: 26px; padding: 0 10px; }
+/* Beats | Mean: one raised control of two parts, small, at the reading's right (the raised part is lifted by the text colour, so it shows on light and dark) */
+.ch-beats { display: inline-flex; gap: 2px; flex: none; margin-left: auto; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--text) 7%, transparent); }
+.ch-hero .ch-state + .ch-beats { margin-left: 12px; }
+.ch-beats button { min-height: 26px; padding: 0 10px; border: 0; border-radius: 7px; background: none; font: 600 var(--t-lab) / 1.2 var(--ui); color: var(--text-3); transition: color var(--d-small) var(--ease), background-color var(--d-small) var(--ease); }
+.ch-beats button[aria-pressed="true"] { background: color-mix(in srgb, var(--text) 16%, transparent); color: var(--text); }
