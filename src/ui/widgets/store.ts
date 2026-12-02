@@ -1,7 +1,7 @@
 // The widget cards' own state (docs/approved/widget-cards.md): whether the gallery is up, which group it shows, the card the phone browses, and the cards pinned on a Mac's left
 // column (as many as stand in the column's height, kept on this device, one set for every patient). Pure rules (pinInto, stepCard) are exported so node judges them; nothing here is per-frame.
 import { create } from 'zustand';
-import { STORAGE_PREFIX } from '../../state/settings.ts';
+import { STORAGE_PREFIX, useSettings } from '../../state/settings.ts';
 import type { DopTune } from '../tests/doppler/DopplerPane.tsx';
 import type { ScoreLabs } from './scores-live.ts';
 import { CARD_IDS, GROUPS, MERGED, cardsOf, groupOf, type CardId, type Group } from './catalogue-list.ts';
@@ -47,6 +47,11 @@ export function keptPins(saved: Saved): { pinned: CardId[]; tune: Tunes } {
   return { pinned: pinned.slice(0, MAX_PINNED), tune };
 }
 const KEPT = keptPins(load());
+
+/** Cards is shelved (owner, 1 Dec 2026, 7:44 PM ET: "let's switch off for now and delete later"; docs/approved/widget-cards.md): Settings › Diagnostics › Cards, off by default. While it is
+ *  off nothing opens Cards, no card stands pinned, no card is in use (so no widget puts a device on the figure) and nothing is saved, so the pins and backs kept on this device wait
+ *  untouched and come back when it is turned on. Tests holds the live instruments; the clicked card stands in the left column again, as no card is pinned. */
+export const cardsOn = (): boolean => useSettings.getState().showCards;
 
 /** Pin `id` into `pinned`: at `at` (0 top, 1 under it) when given, else at the foot. A card already pinned moves; with the column full (`fits` false: the card does not stand in what is
  *  left of the column's height) the card at `at` (or the lowest one) is swapped out. */
@@ -140,27 +145,38 @@ export const useWidgets = create<WidgetStore>((set, get) => ({
   group: GROUPS[0],
   card: CARD_IDS[0]!,
   dir: 1,
-  pinned: KEPT.pinned,
+  pinned: cardsOn() ? KEPT.pinned : [],
   tune: KEPT.tune,
   worked: null,
   inUse: null,
   seek: null,
   setWorked: (id) => { if (get().worked !== id) set({ worked: id }); },
-  setInUse: (id) => { if (get().inUse !== id) set({ inUse: id }); },
-  setTune: (id, t) => { const tune = { ...get().tune, [id]: t }; save({ pinned: get().pinned, tune }); set({ tune }); },
+  setInUse: (id) => { if (!cardsOn()) id = null; if (get().inUse !== id) set({ inUse: id }); },
+  setTune: (id, t) => { if (!cardsOn()) return; const tune = { ...get().tune, [id]: t }; save({ pinned: get().pinned, tune }); set({ tune }); },
   // (shutting the gallery lets go a gallery card in use; a pinned one stays in use)
-  toggle: () => { const s = get(); if (!s.open && !showable()) return; set({ open: !s.open, worked: s.worked && s.pinned.includes(s.worked) ? s.worked : null }); },
+  toggle: () => { const s = get(); if (!s.open && (!showable() || !cardsOn())) return; set({ open: !s.open, worked: s.worked && s.pinned.includes(s.worked) ? s.worked : null }); },
   close: () => { const s = get(); set({ open: false, worked: s.worked && s.pinned.includes(s.worked) ? s.worked : null }); },
-  show: (id) => { const s = get(); if (!showable()) return; set({ open: true, group: groupOf(id), card: id, dir: CARD_IDS.indexOf(id) >= CARD_IDS.indexOf(s.card) ? 1 : -1, worked: id, seek: id }); },
+  show: (id) => {
+    const s = get(); if (!showable() || !cardsOn()) return;
+    set({ open: true, group: groupOf(id), card: id, dir: CARD_IDS.indexOf(id) >= CARD_IDS.indexOf(s.card) ? 1 : -1, worked: id, seek: id });
+  },
   pickGroup: (g) => { const s = get(); if (g === s.group) return; const first = cardsOf(g)[0]!; set({ group: g, card: first, dir: GROUPS.indexOf(g) > GROUPS.indexOf(s.group) ? 1 : -1 }); },
   step: (dir) => { const next = stepCard(get().card, dir); set({ card: next, group: groupOf(next), dir }); },
-  pin: (id, at, fits) => { const pinned = pinInto(get().pinned, id, at, fits); save({ pinned, tune: get().tune }); set({ pinned }); },
+  pin: (id, at, fits) => { if (!cardsOn()) return; const pinned = pinInto(get().pinned, id, at, fits); save({ pinned, tune: get().tune }); set({ pinned }); },
   unpin: (id) => {
+    if (!cardsOn()) return;
     const s = get(), pinned = s.pinned.filter((x) => x !== id);
     save({ pinned, tune: s.tune });
     set({ pinned, worked: s.worked === id && !s.open ? null : s.worked });
   },
 }));
+
+// (the switch turned on: the pins and backs kept on this device come back; turned off: Cards shuts and every card leaves, nothing saved, so the kept ones wait for it)
+useSettings.subscribe((s, p) => {
+  if (s.showCards === p.showCards) return;
+  if (s.showCards) { const kept = keptPins(load()); useWidgets.setState({ pinned: kept.pinned, tune: kept.tune }); }
+  else useWidgets.setState({ open: false, pinned: [], worked: null, inUse: null, seek: null });
+});
 
 /** The shell's sheet slot as the cards see it (shell/store.ts useShell): which menu or sheet is up, and whether a shell panel is. */
 export interface SheetSlot { sheet: string | null; panels: { history: boolean; compare: boolean; why: boolean } }

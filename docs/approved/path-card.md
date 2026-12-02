@@ -1,5 +1,7 @@
 # Path card (the guideline algorithm instrument card)
 
+> **Widget cards shelved 1 Dec 2026, 7:44 PM ET** (owner: "Ok let's switch off for now and delete later"; Settings › Diagnostics › Cards, off by default; see `widget-cards.md`). The live gallery path cards (the Baveno VIII path with its auto rule, Ascites, Portal vein clot) rest with them; the slides' path cards are unchanged.
+
 Approved 30 Nov 2026: **the card as it is today stays** (the full branching tree where it fits, the small map where it does not). Improve it a little only.
 
 Owner's words (30 Nov 2026): "the algorithms from baveno VIII instrument cards, what is the rule between having the full one and abbreviated ones? can we rethink it?", then "need to perhaps redesign it so it fits ALL THE INFO on all sizes, and is unified for all", then, on seeing mocks with the branches taken out: "nooo i loved the algorithm... the branches".

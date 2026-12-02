@@ -4,6 +4,7 @@
 //   49 (his yes): a pinned card dragged up or down lands at a place among the others (pinInto); dragged out it is removed.
 //   50: Cards does not open while it cannot show (a talk, the timeline chart).
 //   47, 48, 46, 51: the gallery draws only the cards near its view; a drag ends with its gallery; the dragged card is a still; the list fades in once; the tab moves at once.
+import './cards-on.ts';   // (Cards is shelved, off by default: this tests the cards themselves, so it turns them on first)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -10,7 +10,9 @@ import { RecordStop } from '../capture/RecordIndicator.tsx';
 import { Fragment } from 'react';
 import { useUpdate } from '../../pwa/update-state.ts';
 import { useWidgets } from '../widgets/store.ts';
-import { warmWidgets } from '../widgets/WidgetsLayer.tsx';
+import { useSettings } from '../../state/settings.ts';
+// (the cards' layer is out of the boot entry while they are shelved: Shell.tsx reads it in once Settings › Diagnostics › Cards is on; this warms it and the cards with it, rec 63)
+const warmWidgets = (): void => { void import('../widgets/WidgetsLayer.tsx').then((m) => m.warmWidgets(), () => undefined); };
 
 const ICON: Record<string, string> = { treat: 'pill', tests: 'gauge', search: 'search', layers: 'layers', settings: 'gear' };
 const FEATURE: Record<string, FeatureId> = { treat: 'treat', tests: 'tests' };
@@ -19,6 +21,8 @@ const FEATURE: Record<string, FeatureId> = { treat: 'treat', tests: 'tests' };
  *  A finger's first touch reads the cards' code in (rec 63). */
 function CardsTab() {
   const open = useWidgets((s) => s.open);
+  // (shelved: off unless Settings › Diagnostics › Cards is on, widgets/store.ts cardsOn)
+  if (!useSettings((s) => s.showCards)) return null;
   return (
     <button type="button" className="nb-tab" data-tab="cards" aria-pressed={open} onPointerDown={warmWidgets} onClick={() => {
       if (!open) useShell.getState().close();

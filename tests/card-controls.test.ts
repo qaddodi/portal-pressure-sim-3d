@@ -1,6 +1,7 @@
 // Controls inside the widget cards and the card in use (docs/approved/card-controls.md, owner's picks A1 and 2.1, 1 Dec 2026). Pins, for every instrument card with a device
 // (Doppler, FibroScan, Endoscopy): its device stands on the figure only while it is the card in use, never while it is only pinned, and FibroScan's probe reads the organ the card's
 // back chose; the actions sit on the card's face (Measure on HVPG tracing, Band on Endoscopy, no EUS-PPG), the choices on its back.
+import './cards-on.ts';   // (Cards is shelved, off by default: this tests the cards themselves, so it turns them on first)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
