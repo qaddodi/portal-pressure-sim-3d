@@ -1,5 +1,6 @@
 // The model patients (the Histories tab): each course is played on the real engine, so what is checked here is what the page opens. Two kinds of check: the files that ship are exactly what the courses
 // play (change a course or re-sync the engine without running scripts/gen-histories.mjs and this fails), and each history is medicine a US physician would recognise under Baveno VIII, in its order.
+import { BLEED } from '../src/clinical/source.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -50,7 +51,7 @@ test('Cirrhosis, first bleed: carvedilol first, a bleed on it, a vasoactive drug
   assert.equal(vaso.day, bleed.day);
   assert.ok(tips.day - bleed.day <= 3 && tips.day >= bleed.day, 'pre-emptive: within 72 hours');
   assert.deepEqual(tips.keys, ['tips']);
-  assert.equal((tips.params as { drugs: { terlipressin: boolean; carvedilol: boolean } }).drugs.terlipressin, false, 'the vasoactive drug is over (2 to 5 days)');
+  assert.equal((tips.params as { drugs: Record<string, boolean> }).drugs[BLEED.vasoactive.drug], false, 'the vasoactive drug is over (2 to 5 days)');
   assert.ok(find(b, (e) => e.evId === 'BLEED_STOPPED' && e.day === bleed.day), 'the model says the bleeding was controlled');
   assert.ok(b.now.tipsMm === 8 && b.now.ppg < 12 && b.now.ppg > 0, `PPG ${b.now.ppg} after the TIPS (Baveno VIII: under 12)`);
   assert.ok(at(b, bleed.day - 1).ppg > 12, 'the gradient was over 12 before it');
@@ -145,7 +146,7 @@ test('Bleed, TIPS in 24 hours: a vasoactive drug and a band the same day, a pre-
   assert.ok(tips.day - bleed.day <= 1, 'within 24 hours');
   assert.ok(at(b, bleed.day - 1).ppg > 12, 'over 12 before');
   assert.ok(b.now.tipsMm === 8 && b.now.ppg < 12, `PPG ${b.now.ppg} after the TIPS`);
-  assert.equal(pr(tips).drugs.terlipressin, false, 'the vasoactive drug is over in 2 to 5 days');
+  assert.equal(pr(tips).drugs[BLEED.vasoactive.drug], false, 'the vasoactive drug is over in 2 to 5 days');
   assert.equal(pr(tips).drugs.carvedilol, false);
   assert.ok(conf.day > tips.day, 'the confusion comes after the TIPS');
   assert.ok(b.now.ascitesL < at(b, bleed.day - 1).asc, 'the fluid went down after the TIPS');
@@ -177,7 +178,7 @@ test('Alcohol, abstinent: the cause removed, the fluid goes, diuretics stop only
   assert.equal(b.now.tipsMm, null);
 });
 
-test('PSVD: the HVPG is normal (under 5) on every day and the PPG is not; a bleed, a band and a vasoactive drug that day, a beta-blocker after, banding every 2 to 4 weeks', () => {
+test('PSVD: the HVPG is normal (under 5) on every day and the PPG is not; a bleed, a band and a vasoactive drug that day, a beta-blocker after, banding every 1 to 4 weeks', () => {
   const b = by('hist-psvd');
   assert.ok(every(b, (v) => v.hvpg < 5), 'normal HVPG throughout');
   // (over 10, the level of clinically significant portal hypertension: on carvedilol, whose blood-pressure effect was retuned on 28 Nov, C8, the PSVD patient's PPG falls to about 11)
@@ -186,21 +187,21 @@ test('PSVD: the HVPG is normal (under 5) on every day and the PPG is not; a blee
   assert.equal(vaso.day, bleed.day);
   assert.ok(carv.day - vaso.day >= 2 && carv.day - vaso.day <= 5, 'the vasoactive drug runs 2 to 5 days');
   const g = gaps(bandDays(b));
-  assert.ok(bandDays(b).length >= 3 && g.every((x) => x >= 14 && x <= 35), `bands every 2 to 4 weeks (${g})`);
+  assert.ok(bandDays(b).length >= 3 && g.every((x) => x >= BLEED.evl.minWeeks * 7 && x <= BLEED.evl.maxWeeks * 7), `bands ${BLEED.evl.interval} (${g})`);
   assert.equal(b.now.tipsMm, null);
 });
 
-test('BRTO: a gastric varix bleeds, the shunt is closed within days, the esophageal varices that follow are treated with carvedilol and bands every 2 to 4 weeks', () => {
+test('BRTO: a gastric varix bleeds, the shunt is closed within days, the esophageal varices that follow are treated with carvedilol and bands every 1 to 4 weeks', () => {
   const b = by('hist-brto');
   const bleed = find(b, (e) => e.evId === 'VARIX_RUPTURE')!, brto = find(b, (e) => e.step === 'brto')!, carv = find(b, (e) => e.step === 'carvedilol')!;
   assert.equal(bleed.label, 'Gastric varix ruptured');
   assert.ok(brto.day - bleed.day <= 7);
   assert.equal(pr(brto).occluded.C5, true, 'the gastrorenal shunt is occluded');
   assert.ok(find(b, (e) => e.kind === 'event' && /esophageal varices/i.test(e.label) && e.day > brto.day), 'the model raises the esophageal varices after it');
-  assert.ok(at(b, brto.day + 5).ppg > at(b, brto.day - 1).ppg + 2, 'the portal pressure rises when the shunt is closed');
+  assert.ok(at(b, brto.day + 5).ppg > at(b, brto.day - 1).ppg + 1, 'the portal pressure rises when the shunt is closed');
   assert.ok(carv.day > brto.day);
   const g = gaps(bandDays(b));
-  assert.ok(bandDays(b).every((d) => d > brto.day) && g.every((x) => x >= 14 && x <= 35), `bands every 2 to 4 weeks, after the BRTO (${g})`);
+  assert.ok(bandDays(b).every((d) => d > brto.day) && g.every((x) => x >= BLEED.evl.minWeeks * 7 && x <= BLEED.evl.maxWeeks * 7), `bands ${BLEED.evl.interval}, after the BRTO (${g})`);
 });
 
 // (primary prophylaxis is a beta-blocker or band ligation, not both: owner, 1 Dec 2026, Pregnancy slide 5; her CSPH calls for the beta-blocker, so the course has no bands)

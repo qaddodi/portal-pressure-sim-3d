@@ -16,7 +16,7 @@ export const CHOOSE_TREATMENT: CopiedDeck = {
  "checks": [
   [
    "Child–Pugh B 8, variceal bleeding controlled by banding, no active bleeding at endoscopy. Preemptive TIPS?",
-   "No. Child–Pugh B qualifies only with active bleeding at endoscopy (or an HVPG >20 mmHg). She receives carvedilol and repeat banding."
+   "No. Child–Pugh B qualifies only with active bleeding at endoscopy (or an HVPG ≥20 mmHg). She receives carvedilol and repeat banding."
   ],
   [
    "A surveillance ultrasound in Child–Pugh A cirrhosis finds new thrombus occluding >50% of the main portal vein. Anticoagulate?",
@@ -99,7 +99,7 @@ export const CHOOSE_TREATMENT: CopiedDeck = {
      },
      {
       "text": "HVPG, where measured",
-      "cut": ">20 mmHg",
+      "cut": "≥20 mmHg",
       "note": "not given"
      }
     ],
@@ -119,7 +119,7 @@ export const CHOOSE_TREATMENT: CopiedDeck = {
    "notes": "A preemptive TIPS, placed within 72 hours and ideally within 24, lowers rebleeding and death only in the highest-risk patients. All other patients receive secondary prophylaxis, in which carvedilol is the preferred nonselective beta-blocker. TIPS follows if she rebleeds despite both. The Preventing the next bleed talk follows this plan step by step. Both options lower portal pressure, TIPS much more, at the cost of hepatic portal perfusion. (Baveno VIII 4.8, 5.31.)",
    "ask": [
     "Name the three criteria for a preemptive TIPS.",
-    "Child–Pugh C 10 to 13; Child–Pugh B >7 with active bleeding at endoscopy; an HVPG >20 mmHg."
+    "Child–Pugh C 10 to 13; Child–Pugh B >7 with active bleeding at endoscopy; an HVPG ≥20 mmHg."
    ]
   },
   {

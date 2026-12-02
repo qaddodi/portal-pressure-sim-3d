@@ -1,5 +1,6 @@
 // Opening a model patient: the days the feed keeps (an action is a jump frame and must not empty them; a replaced state is a new patient and does), the history the timeline adopts, what the chart
 // reads from both, and the menu's third list. Node only: the worker and the page are not started.
+import { BLEED } from '../src/clinical/source.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -89,7 +90,7 @@ test('the chart reads the medicines and the procedures from a history', async ()
   const labelsOf = (p: unknown) => new Map(activeInterventions(p as never).map((c) => [c.key, c.label]));
   const entries: EntryIn[] = tl.entries().map((e) => ({ id: e.id, kind: e.kind, label: e.label, day: e.day, ...(e.sev ? { sev: e.sev } : {}), ...(e.keys ? { keys: e.keys } : {}), ...(e.action ? { action: true } : {}), ...(e.detail ? { detail: e.detail } : {}), ...(e.snap ? { params: e.snap.params } : e.params != null ? { params: e.params } : {}) }));
   const m = marksOf(entries, labelsOf);
-  const carv = m.meds.find((x) => x.key === 'drug:carvedilol')!, vaso = m.meds.find((x) => x.key === 'drug:terlipressin')!;
+  const carv = m.meds.find((x) => x.key === 'drug:carvedilol')!, vaso = m.meds.find((x) => x.key === `drug:${BLEED.vasoactive.drug}`)!;
   assert.deepEqual(carv.spans, [{ from: 20, to: 73 }]);
   assert.deepEqual(vaso.spans, [{ from: 70, to: 73 }]);
   const words = m.lines.map((l) => l.label);
