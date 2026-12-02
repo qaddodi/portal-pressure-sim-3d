@@ -3,7 +3,7 @@
 
 /** a moment of the stay, in days (a float: one second is 1/86400) */
 export type StayDays = number;
-/** the pressure lines the record keeps at every scale (the traces of ui/tests/trace/model.ts, and the HVPG) */
+/** the pressure lines the record keeps at every scale (the traces of ui/charts/trace-shared.ts, and the HVPG) */
 export type TraceKey = 'CONF' | 'whvp' | 'RHV' | 'RA' | 'IVCS' | 'VAR' | 'SV' | 'SMV' | 'hvpg';
 /** a stretch at the bedside: from a to b in stay days, on disease day `day` */
 export interface Visit { a: StayDays; b: StayDays; day: number }
