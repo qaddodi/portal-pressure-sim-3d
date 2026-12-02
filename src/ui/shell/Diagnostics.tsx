@@ -10,13 +10,9 @@ import { bootDigest } from '../../boot/digest.ts';
 
 const report = () => perfReport(clock.stats(), { ua: navigator.userAgent, dpr: devicePixelRatio, size: `${innerWidth}×${innerHeight}`, look: resolveLook(useSettings.getState().look, matchMedia('(prefers-color-scheme: dark)').matches), hash: String(import.meta.env.VITE_BUILD ?? 'dev'), boot: bootDigest() });
 
-/** Puts the text on the clipboard (the app's text is not selectable, so a Copy button is the only way out). Falls back to a hidden field where the async clipboard is refused. */
+/** Puts the text on the clipboard (the app's text is not selectable, so a Copy button is the only way out). Called straight from the tap, so Safari allows it. */
 export async function copyText(t: string): Promise<boolean> {
-  try { await navigator.clipboard.writeText(t); return true; } catch { /* (a page without the clipboard permission: the field below) */ }
-  try {
-    const f = document.createElement('textarea'); f.value = t; f.setAttribute('readonly', ''); f.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;font-size:16px';
-    document.body.append(f); f.select(); const ok = document.execCommand('copy'); f.remove(); return ok;
-  } catch { return false; }
+  try { await navigator.clipboard.writeText(t); return true; } catch { return false; }
 }
 
 export function Diagnostics() {

@@ -28,6 +28,7 @@ const ASKS: Record<string, { calls: string[]; tap: string }> = {
   'src/ui/deck/download.ts': { calls: ['.click()'], tap: 'a Download button (a file the person asked for)' },
   'src/ui/deck/DeckDialogs.tsx': { calls: ['.click()'], tap: 'the Choose a file button of Import' },
   'src/ui/menu/UMenu.tsx': { calls: ['.click()'], tap: 'Enter in the menu the person is typing in' },
+  'src/ui/shell/Diagnostics.tsx': { calls: ['navigator.clipboard'], tap: 'the Copy all button of the frame breakdown (Settings > Diagnostics)' },
   'src/ui/perf/mount.ts': { calls: ['navigator.clipboard'], tap: 'the Copy button of the frame-time panel (?perf)' },
   'src/ui/shell/AppBoundary.tsx': { calls: ['navigator.clipboard'], tap: 'the Copy details button of the crash note' },
   'src/ui/shell/ErrorNote.tsx': { calls: ['navigator.clipboard'], tap: 'the Copy details button of the error note' },
