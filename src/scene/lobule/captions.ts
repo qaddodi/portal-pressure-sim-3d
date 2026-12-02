@@ -8,7 +8,8 @@ import type { Form, Item } from '../labels/solver.ts';
 import { type Measure, type Vp, boxSize, nameRun, stationRuns } from '../labels/type.ts';
 import { lymphText, LYMPH_UNIT } from '../../ui/charts/fluid/lymph-day.generated.js';
 import type { Course, LobuleNet, P2 } from './geometry.ts';
-import { DISC_R, RS_N } from './widths.ts';
+import { BD_K, DISC_R, HA_K, RS_N } from './widths.ts';
+import { WALL_TISSUE } from './trichrome.ts';
 
 /** Where each zone's name stands along the radius to the flat bottom edge, in shares of the apothem (2D ZONE_Q), and the radius's direction (down, in 2D's y-down plane). */
 export const ZONE_Q = [0.83, 0.51, 0.2] as const;
@@ -32,7 +33,8 @@ export interface CapCtx {
   vp: Vp;
   measure: Measure;
   net: Pick<LobuleNet, 'triads' | 'courses' | 'corners'>;
-  layers: { zones: boolean; lymph: boolean };
+  /** stain: a stain is on (H&E, the Trichrome or the Reticulin): the triad's walls are drawn by tissue and the names clear them (stationR) */
+  layers: { zones: boolean; lymph: boolean; stain?: boolean };
   /** the oxygen lens is on: each zone's name carries the saturation its colour is read from (Lobule 3, capture 52ef8e63: a slide that teaches a gradient printed no number) */
   oxygen?: boolean;
   /** the slide names these station keys (they stand first) */
@@ -99,6 +101,11 @@ export function labelledTriad(ctx: Pick<CapCtx, 'proj' | 'net' | 'inView'>): num
 
 /** The radius of what a station names, in lobule radii: the disc of an end-on vessel, the lumen of a sinusoid (2D lobule-zoom-field.js radiusAt). */
 export const STATION_R: Record<CapKey, number> = { triad: DISC_R.pv, sin: RS_N, cv: DISC_R.cv, ha: DISC_R.ha, bd: DISC_R.bd, lymph: DISC_R.lv };
+/** What a name and its leader must clear round a station. Under a stain the triad's walls are drawn by tissue (trichrome.ts WALL_TISSUE): the arteriole's opening as drawn (HA_K, BD_K,
+ *  lobule3d.ts mouths) and its muscle coat round it, the ductule's and its ring of cells; with DISC_R alone the "Portal venule" leader ran under the arteriole's coat and its name read
+ *  as the arteriole's (Mohammad, 2 Dec 2026). Gross keeps the disc as it was (the approved placement, tests/scene-lobule-captions-anchors.test.ts). */
+export const stationR = (k: CapKey, stained = false): number =>
+  !stained ? STATION_R[k] : k === 'ha' ? DISC_R.ha * HA_K * (1 + WALL_TISSUE.muscle.k) : k === 'bd' ? DISC_R.bd * BD_K * (1 + WALL_TISSUE.duct.k) : STATION_R[k];
 
 /** Where a station's dot stands on the plate (its own units): the tract's venule, arteriole, ductule and lymphatic, the middle of a sinusoid of the tract's side, the centre. */
 export function stationAt(net: CapCtx['net'], tri: number, k: CapKey): P2 {
@@ -141,7 +148,7 @@ export function buildLobuleCaptions(ctx: CapCtx): { items: Item[]; meta: Map<str
   const tri = labelledTriad(ctx);
   // how big a lobule radius is on the canvas now: a vessel's disc and lumen, as the names must clear them
   const o0 = ctx.proj(0, 0), o1 = ctx.proj(1, 0), pxR = Math.hypot(o1[0] - o0[0], o1[1] - o0[1]) || 1;
-  const rOf = (k: CapKey) => Math.max(2, STATION_R[k] * pxR);
+  const rOf = (k: CapKey) => Math.max(2, stationR(k, !!ctx.layers.stain) * pxR);
 
   // ── the zone names: on the radius to the flat bottom edge, at 0.83, 0.51 and 0.20 of the apothem ──
   if (ctx.layers.zones) {

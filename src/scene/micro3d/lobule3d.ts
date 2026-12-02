@@ -29,7 +29,7 @@ import { LensFade } from '../lenses/fade.ts';
 import type { LensId } from '../lenses/model.ts';
 import { type InkContext, type Seg, inkAcross, inkAt, inkSignature, laneShares, sinW } from '../lobule/ink.ts';
 import { lookColours } from '../lobule/lz-colours.ts';
-import { TRI_EASE_MS, triEase, triPalette } from '../lobule/trichrome.ts';
+import { TRI_EASE_MS, stromaUv, triEase, triPalette } from '../lobule/trichrome.ts';
 import { RET_LINE_CSS, retPalette } from '../lobule/trichrome.ts';
 import { stainGoal, stainSuffix, stepStainState, stainWeights, mixByStain, hnePalette, wallTissueRgb, type StainKind, type StainWeights } from '../lobule/trichrome.ts';
 import { LOBULE_PALETTES } from '../lobule/tones.ts';
@@ -39,7 +39,7 @@ import { PlateClient, type PlateExtra } from '../lobule/plate-client.ts';
 import type { StrandDetail } from '../lobule/strand-detail-layer.ts';
 import type { DetailTissue } from '../lobule/strand-detail-worker.ts';
 import type { Camera } from 'three';
-import { easeGrow, growGoal, withStroma } from '../lobule/growth.ts';
+import { easeGrow, growGoal } from '../lobule/growth.ts';
 import { CV_FILL, CV_MESH_IN, CV_WALL, cvScarGrowth } from '../lobule/cv-intima.ts';
 import { cvGeom } from '../lobule/cv-band.ts';
 import { CellPlate, HEPATOCYTE_LOOK, deadAmount } from '../lobule/hepatocytes.ts';
@@ -351,8 +351,10 @@ export class Lobule3D {
     const blank = new DataTexture(new Uint8Array(4), 1, 1); blank.needsUpdate = true; this.blankColl = blank;
     // (the strands' uniforms are the stain's: the vessels read the same objects, so what lies behind a channel is what the plate lays: cel3d.ts (RET_BEHIND_GLSL))
     const bh = this.retU.behind; bh.uBehindSide.value = 2 * PLATE_BOX * R;
+    { const st = stromaUv(this.flat.net.triads, [DISC_R.ha * HA_K, DISC_R.bd * BD_K, DISC_R.lv], DISC_R.cv, PLATE_BOX);   // (the normal stroma's place: trichrome.ts STROMA_GLSL)
+      st.c.forEach((c, i) => bh.uStromaC.value[i]?.set(c[0], c[1])); bh.uStromaR.value.set(st.r[0], st.r[1]); }
     this.marksMat = new ShaderMaterial({ name: 'lobule marks',
-      vertexShader: LOBULE_PLATE_VS, fragmentShader: LOBULE_PLATE_FS, uniforms: { map: { value: this.tex ?? blank }, mapB: { value: blank }, mapC: { value: blank }, mapCB: { value: blank }, mapT: { value: never }, uP: { value: new Vector3() }, mixB: { value: 0 }, opacity: { value: 1 }, uDpr: MICRO_DPR, fade: this.fade, uBase: { value: new Vector3() }, uBaseK: { value: 0 }, uCv: { value: new Vector4() }, uCvCol: { value: new Vector3() }, uScarK: { value: 1 }, uSide: { value: 2 * PLATE_BOX * R }, uTri: { value: 0 }, uTriLoose: { value: new Vector3() }, uTriBase: { value: new Vector3() }, uTriDense: { value: new Vector3() }, uTriRef: { value: new Vector2(0.5, 0.5) }, uTriCyto3: { value: new Vector3() }, uTriCyto1: { value: new Vector3() }, uStr: bh.uStr, uStrB: { value: blank }, uStrT: bh.uStrT, uStrK: { value: 1 }, uSG: bh.uSG, uTG: bh.uTG, uVG: bh.uVG, uStainRet: { value: 0 }, uStainTri: { value: 0 }, uStrD: bh.uStrD, uDet: bh.uDet, uDetHalf: bh.uDetHalf, mapD: { value: blank }, uDetT: { value: 0 } },   // (a new plate is MIXED in by the one shader, mapB at mixB, never drawn as a second layer: two see-through layers at 1-e and e leave a quarter of the page showing at the middle of the fade, a flash on every swap)
+      vertexShader: LOBULE_PLATE_VS, fragmentShader: LOBULE_PLATE_FS, uniforms: { map: { value: this.tex ?? blank }, mapB: { value: blank }, mapC: { value: blank }, mapCB: { value: blank }, mapT: { value: never }, uP: { value: new Vector3() }, mixB: { value: 0 }, opacity: { value: 1 }, uDpr: MICRO_DPR, fade: this.fade, uBase: { value: new Vector3() }, uBaseK: { value: 0 }, uCv: { value: new Vector4() }, uCvCol: { value: new Vector3() }, uScarK: { value: 1 }, uSide: { value: 2 * PLATE_BOX * R }, uTri: { value: 0 }, uTriLoose: { value: new Vector3() }, uTriBase: { value: new Vector3() }, uTriDense: { value: new Vector3() }, uTriRef: { value: new Vector2(0.5, 0.5) }, uTriCyto3: { value: new Vector3() }, uTriCyto1: { value: new Vector3() }, uStr: bh.uStr, uStrB: { value: blank }, uStrT: bh.uStrT, uStrK: { value: 1 }, uSG: bh.uSG, uTG: bh.uTG, uVG: bh.uVG, uStroma: bh.uStroma, uStromaC: bh.uStromaC, uStromaR: bh.uStromaR, uStainRet: { value: 0 }, uStainTri: { value: 0 }, uStrD: bh.uStrD, uDet: bh.uDet, uDetHalf: bh.uDetHalf, mapD: { value: blank }, uDetT: { value: 0 } },   // (a new plate is MIXED in by the one shader, mapB at mixB, never drawn as a second layer: two see-through layers at 1-e and e leave a quarter of the page showing at the middle of the fade, a flash on every swap)
       transparent: false, depthWrite: false, depthTest: true, side: DoubleSide,   // (depth-TESTED, writing none: the vessels still draw over it, and the sinusoid scene that stands over the lobule at the dive's landing hides it; it was depth-blind, so Disse's lining, the septa and the tracts were painted over the whole sinusoid until the lobule dropped out, then popped off: 23 Nov)
       blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
     });
@@ -834,7 +836,7 @@ export class Lobule3D {
   private stepMarks(unseen: boolean): boolean {
     const nowMs = clock.now(), dt = this.marksAt < 0 ? 0 : Math.min(100, nowMs - this.marksAt);
     this.marksAt = nowMs;
-    // (the stain first: the growth shown reads its eased amount, the normal stroma, growth.ts withStroma, so both land on the same frame)
+    // (the stain first: the normal stroma reads its eased amount (trichrome.ts STROMA_GLSL), so both land on the same frame)
     const staining = this.stepStain(dt, unseen);
     const growing = this.stepGrow(dt / 1000, unseen);
     return this.stepPlates(unseen, dt) || growing || staining;
@@ -894,11 +896,11 @@ export class Lobule3D {
     const goal = growGoal(this.flat.goalState), u = this.marksMat.uniforms.uP!.value as Vector3;
     let moving = false;
     for (let i = 0; i < 3; i++) { this.grow[i] = unseen ? goal[i]! : easeGrow(this.grow[i]!, goal[i]!, dtS); if (this.grow[i] !== goal[i]) moving = true; }
-    // (what is shown: the model's growth, with the normal stroma under a stain, growth.ts withStroma; the stain's eased amount is the one every part reads)
-    const shown = withStroma(this.grow, triEase(this.triK));
-    u.set(shown[0], shown[1], shown[2]);
-    const sG = septaG(shown[0]);
-    this.marksMat.uniforms.uSG!.value = sG; this.marksMat.uniforms.uTG!.value = tractRingG(shown[1], sG); this.marksMat.uniforms.uVG!.value = veinRingG(shown[2], sG);
+    u.set(this.grow[0]!, this.grow[1]!, this.grow[2]!);
+    const sG = septaG(this.grow[0]!);
+    this.marksMat.uniforms.uSG!.value = sG; this.marksMat.uniforms.uTG!.value = tractRingG(this.grow[1]!, sG); this.marksMat.uniforms.uVG!.value = veinRingG(this.grow[2]!, sG);
+    // (the normal stroma under a stain is a place, not this growth: trichrome.ts STROMA_GLSL, at the stain's eased amount every part reads)
+    this.retU.behind.uStroma.value = triEase(this.triK);
     // (the neighbour field cleared a dark disc at each corner where the painter's collagen had grown; the strands replace that collagen and fade to nothing over the
     //  field, so the clear showed as a dark, ragged halo round the tract, cut off at the plate (owner, 1 Dec, Schistosomiasis): with the strands nothing is cleared)
     this.flat.field.setHome(this.marksMat.uniforms.uStrK!.value > 0.5 ? 0 : this.grow[1]!);

@@ -50,7 +50,7 @@ test('3. the play bar is centred at the foot with HVPG and PPG inside the same c
 test('4. the top bar is the 2D one: app icon and patient menu, Blood and the lens with its key, Treat / Tests / History in one group, the gear and Search', () => {
   const tb = src('src/ui/shell/TopBar.tsx');
   const at = (s: string) => tb.indexOf(s);
-  for (const c of ['topbar float-ui stage-blocker', 'float-pill tb-id', 'brand-mark', 'menu-btn', 'stage-bar top', 'sb-left', 'sb-right has-face', 'lens-btn', 'id="btnLayers"', 'top-right float-pill stage-blocker', 'tb-act', 'tb-sep', 'pal-btn', 'tb-hc'])
+  for (const c of ['topbar float-ui stage-blocker', 'float-pill tb-id', 'brand-mark', 'menu-btn', 'stage-bar top', 'sb-left', 'sb-right has-face', 'lens-btn', 'id="btnLayers"', 'top-right float-pill stage-blocker', 'tb-act', 'tb-sep', 'pal-btn'])
     assert.ok(tb.includes(c), `TopBar.tsx has no ${c}`);
   assert.ok(at('float-pill tb-id') < at('stage-bar top') && at('stage-bar top') < at('top-right float-pill'), '2D order: patient, figure controls, actions');
   assert.ok(at('tb-sep') < at('pal-btn'), 'a divider before the gear and Search');

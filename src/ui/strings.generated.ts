@@ -40,12 +40,6 @@ export const UI = {
    "text": "Tests"
   },
   {
-   "id": "btnChart",
-   "label": "Chart",
-   "title": "Chart: the patient’s course as a story, and what to graph over time",
-   "text": "Chart"
-  },
-  {
    "id": "btnSettings",
    "label": "Settings",
    "title": "Settings",
@@ -195,11 +189,6 @@ export const UI = {
   {
    "section": null,
    "label": "Send feedback",
-   "kind": "item"
-  },
-  {
-   "section": null,
-   "label": "Chart",
    "kind": "item"
   },
   {
@@ -2200,7 +2189,7 @@ export const UI = {
    "topic": "more",
    "level": "core",
    "minutes": 9,
-   "slides": 12
+   "slides": 14
   },
   {
    "id": "gradients",

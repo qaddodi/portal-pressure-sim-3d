@@ -282,6 +282,100 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    "lineAhead": "When a TIPS is not suitable and the varix drains through a suitable gastrorenal shunt, balloon-occluded retrograde transvenous obliteration (BRTO) will close it from the left renal vein: the varix will shrink, but the PPG will rise. Esophageal varices can grow as the PPG rises; repeat endoscopy follows."
   },
   {
+   "id": "parto",
+   "lens": "flow",
+   "preset": "gastric-varix",
+   "params": {
+    "occluded": {
+     "C5": true
+    },
+    "occludedBy": {
+     "C5": "parto"
+    }
+   },
+   "cam": "fundus",
+   "terms": [
+    "gv",
+    "lrv"
+   ],
+   "tool": {
+    "kind": "evgraph",
+    "title": "PPG and fundal varix after shunt occlusion"
+   },
+   "procedure": "parto",
+   "data": "tiles",
+   "tiles": [
+    "gv",
+    "varix",
+    "ppg"
+   ],
+   "graph": [
+    "ppg",
+    "gv"
+   ],
+   "key": [
+    "gv"
+   ],
+   "delta": "classes",
+   "kicker": "After a bleed",
+   "site": "sin",
+   "title": "PARTO plugs the shunt and fills the varix with gelatin sponge",
+   "line": "Plug-assisted retrograde transvenous obliteration (PARTO) closes the gastrorenal shunt from the left renal vein with a vascular plug instead of a balloon, and fills the varix with gelatin sponge. The varix reads {gv}, and the PPG rises to {ppg} as after BRTO.",
+   "notes": "Source: AASLD 2024 names PARTO and CARTO as variants of BRTO; the technique and the comparison with BRTO are from Cho et al., J Belg Soc Radiol 2025, a single-centre retrospective series, and Yamamoto et al., Cardiovasc Intervent Radiol 2020. A vascular plug (an Amplatzer-type plug) is opened in the shunt near the renal vein and the varix is filled behind it with gelatin sponge and contrast: no sclerosant, and no balloon held up for hours, so the case can be shorter. The trade in that series: a larger sheath, a shunt too wide for the largest plug cannot be treated this way, complete obliteration on follow-up CT was less often reached than after BRTO, and post-embolization syndrome was commoner; bleeding control and technical success were similar. The series was retrospective and the operator chose the technique, so it cannot say which is better. The model closes the same shunt, the gastrorenal shunt, as BRTO and the fundal varix and the PPG follow it identically; it does not draw a remnant varix. As with BRTO, ascites can worsen and esophageal varices can grow, so a surveillance endoscopy follows.",
+   "ask": [
+    "Why might an interventional radiologist choose PARTO over BRTO, and what is the catch?",
+    "No balloon to hold up for hours, so the case can be shorter. The catch is a larger sheath, a shunt too wide for the plug, and in one series less complete obliteration and more post-embolization syndrome."
+   ],
+   "lineAhead": "Plug-assisted retrograde transvenous obliteration (PARTO) will close the gastrorenal shunt from the left renal vein with a vascular plug instead of a balloon, and fill the varix with gelatin sponge. The varix will shrink and the PPG will rise, as after BRTO."
+  },
+  {
+   "id": "carto",
+   "lens": "flow",
+   "preset": "gastric-varix",
+   "params": {
+    "occluded": {
+     "C5": true
+    },
+    "occludedBy": {
+     "C5": "carto"
+    }
+   },
+   "cam": "fundus",
+   "terms": [
+    "gv",
+    "lrv"
+   ],
+   "tool": {
+    "kind": "evgraph",
+    "title": "PPG and fundal varix after shunt occlusion"
+   },
+   "procedure": "carto",
+   "data": "tiles",
+   "tiles": [
+    "gv",
+    "varix",
+    "ppg"
+   ],
+   "graph": [
+    "ppg",
+    "gv"
+   ],
+   "key": [
+    "gv"
+   ],
+   "delta": "classes",
+   "kicker": "After a bleed",
+   "site": "sin",
+   "title": "CARTO packs the shunt with coils, then fills the varix with sclerosant",
+   "line": "Coil-assisted retrograde transvenous obliteration (CARTO) closes the gastrorenal shunt with coils in place of a balloon, and sclerosant fills the varix behind them. The varix reads {gv}, and the PPG rises to {ppg} as after BRTO.",
+   "notes": "Source: AASLD 2024 names CARTO and PARTO as variants of BRTO; the technique is from Yamamoto et al., Cardiovasc Intervent Radiol 2020 (CARTO-II, a retrospective single-centre series), which describes the original CARTO of Lee et al. 2014. Coils are packed into the shunt near the renal vein and stay there; sclerosant is injected into the varix. In the original technique the coils go in first, in place of the balloon, and the sclerosant is injected behind them; in CARTO-II a balloon catheter is still used, and the coils are placed after the sclerosant to keep it from escaping, so the balloon comes out sooner than in classic BRTO, where it can stay up for hours. The figure shows the original order. Coils cost more than a balloon, and the series had no head-to-head comparison with BRTO or PARTO. The model closes the same shunt as BRTO, so the fundal varix and the PPG follow it identically. As with BRTO, ascites can worsen and esophageal varices can grow, so a surveillance endoscopy follows.",
+   "ask": [
+    "What does CARTO use in place of the balloon, and where does the sclerosant go?",
+    "Coils packed into the shunt close it; the sclerosant is injected into the varix behind them. In the original order the coils go in first."
+   ],
+   "lineAhead": "Coil-assisted retrograde transvenous obliteration (CARTO) will close the gastrorenal shunt with coils in place of a balloon, and sclerosant will fill the varix behind them. The varix will shrink and the PPG will rise, as after BRTO."
+  },
+  {
    "id": "bato",
    "lens": "flow",
    "preset": "gastric-varix",
