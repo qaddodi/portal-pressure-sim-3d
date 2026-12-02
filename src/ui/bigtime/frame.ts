@@ -305,7 +305,10 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
         // (never past the hand-over: the HVPG ends at the stent's second and the gradient across it begins there)
         const lo0 = id === 'ppg' && psgOnly ? Math.max(pc.a, stentX!) : pc.a, hi0 = id === 'hvpg' && stentX != null ? Math.min(pc.b, stentX) : pc.b;
         const pad = meanWidthS(secPerPx(b - a, Math.abs(X(b) - X(a))), 1) / DAY_S / 2 + mb;
-        if (tk) { const band = inp.rec.band(tk, Math.max(lo0, a - pad), Math.min(hi0, b + pad), mb); if (band.n) { list.push({ a, b, band }); for (let i = 0; i < band.n; i++) peaks.set(id, Math.max(peaks.get(id) ?? 0, band.hi[i]!)); } }
+        if (tk) {
+          const band = inp.rec.band(tk, Math.max(lo0, a - pad), Math.min(hi0, b + pad), mb);
+          if (band.n) { list.push({ a, b, band }); for (let i = 0; i < band.n; i++) peaks.set(id, Math.max(peaks.get(id) ?? 0, band.hi[i]!)); }
+        }
         else { const sl = inp.rec.slow(m.key, a, b, mb); if (sl && sl.x.length) { list.push({ a, b, slow: sl }); for (const v of sl.y) peaks.set(id, Math.max(peaks.get(id) ?? 0, v)); } }
       }
       got.set(id, list);
