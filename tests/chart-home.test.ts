@@ -157,3 +157,20 @@ test('the Chart opens with a card up, on a phone and a wide screen alike: it put
   assert.equal(useShell.getState().sheet, 'timeline');
   reset();
 });
+
+test('a segmented control is made of the shared tokens, so it reads the same in light and dark: no stylesheet mixes a colour with literal black or white, and the Chart\'s Story / What to graph switch is the Tests tab strip\'s track and lifted part (owner, 2 Dec, light mode)', async () => {
+  const postcss = (await import('postcss')).default;
+  const walk = (dir: string, out: string[] = []): string[] => { for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) walk(p, out); else if (n.endsWith('.css')) out.push(p); } return out; };
+  const offenders: string[] = [];
+  const decl = (css: string, sel: string, prop: string): string | undefined => { let v: string | undefined; postcss.parse(css).walkRules((r) => { if (r.selector === sel) r.walkDecls(prop, (d) => { v = d.value; }); }); return v; };
+  // (the lifted 2D sheets in src/ui/styles are their own; every sheet the 3D app wrote is held to it)
+  for (const f of walk('src/ui').filter((q) => !q.startsWith('src/ui/styles/'))) postcss.parse(read(f)).walkDecls((d) => {
+    if (d.value.includes('color-mix(') && d.value.split(/[\s,()]+/).some((w) => w === 'black' || w === 'white')) offenders.push(`${f}: ${d.parent && 'selector' in d.parent ? d.parent.selector : ''} { ${d.prop} }`);
+  });
+  assert.deepEqual(offenders, [], 'a colour mixed with literal black or white is one theme\'s colour: mix the theme\'s own tokens');
+  const bt = read('src/ui/bigtime/bigtime.css'), tabs = read('src/ui/styles/app-07-floating.css');
+  assert.equal(decl(bt, '.bt-seg', 'background'), decl(tabs, '.instr-tabs', 'background'), 'the same recessed track as the Tests tab strip');
+  assert.equal(decl(bt, '.bt-seg button[aria-pressed="true"]', 'background'), decl(tabs, '.instr-tab[aria-selected="true"]', 'background'), 'the same lifted part');
+  assert.equal(decl(bt, '.bt-seg button[aria-pressed="true"]', 'box-shadow'), decl(tabs, '.instr-tab[aria-selected="true"]', 'box-shadow'), 'the same soft edge');
+  assert.equal(decl(bt, '.bt-seg button', 'color'), decl(tabs, '.instr-tab', 'color'), 'the other part reads in the second text colour');
+});
