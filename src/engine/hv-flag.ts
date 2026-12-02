@@ -42,3 +42,31 @@ export function presetBlocked(id: string): boolean {
   const d = (PRESETS as { id: string; apply?: (p: unknown) => unknown }[]).find((x) => x.id === id);
   return !!d?.apply && hvpgBlockedBy(d.apply((defaultParams as () => unknown)()));
 }
+
+// ---- no HVPG beside a TIPS (owner ruling, 2 Dec 2026, review finding F-17) ---------------------------------------------------------------------------------------------------
+// With a stent in (a TIPS or a DIPS) no gradient is called HVPG: the wedged and free hepatic pressures are not what is read, the gradient across the stent is. So wherever a patient has a
+// stent, a surface HIDES the HVPG (a tile, a row, a clause, a bracket, a line) and shows the portosystemic gradient (PSG: the portal vein less the IVC, the PPG's own number) with its target,
+// under 12 mmHg. One rule, here, next to the blocked-vein rule it mirrors; a surface asks `hvpgBesideStent` of a fingerprint (the stent flows are numbers only for a stent that is in) or
+// `stentedBy` of the parameters. tests/hvpg-beside-tips.test.ts holds every surface to it.
+/** Whether the parameters have a stent in: a TIPS or a DIPS. */
+export const stentedBy = (params: unknown): boolean => {
+  const p = params as { tips?: { on?: boolean }; dips?: { on?: boolean } } | null | undefined;
+  return !!p && typeof p === 'object' && !!(p.tips?.on || p.dips?.on);
+};
+/** Whether a state's fingerprint has a stent in (`tipsFlow` and `dipsFlow` are numbers only for a stent that is). */
+export const hvpgBesideStent = (fp: Readonly<Record<string, unknown>> | null | undefined): boolean => !!fp && (fp.tipsFlow != null || fp.dipsFlow != null);
+/** The gradient read across a stent, and the target it is read against. */
+export const PSG = Object.freeze({
+  name: 'Portosystemic gradient',
+  short: 'PSG',
+  /** mmHg: the target after a TIPS is a gradient under this. */
+  target: 12,
+  ok: 'At target',
+  over: 'Above target',
+  /** What the HVPG's place says in a tile or a row of a patient with a stent: where to look instead. */
+  instead: 'Use the PSG',
+  /** Why a surface that would have shown an HVPG says this instead (a card with room for it). */
+  why: 'With a TIPS the HVPG is not read: the gradient across the stent is, and its target is under 12 mmHg.',
+});
+/** Whether a gradient across the stent is at target. A reading counts as its tile prints it (one decimal). */
+export const psgAtTarget = (v: number): boolean => Math.round(v * 10) / 10 < PSG.target;

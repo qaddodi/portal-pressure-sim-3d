@@ -15,7 +15,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "TIPS 8 mm"
    },
    {
-    "text": "PPG 8.7"
+    "text": "PSG 8.7"
    }
   ],
   "story": "On carvedilol from Day 20, the patient bled on Day 70. A vasoactive drug and a band the same day, then a pre-emptive TIPS on Day 73.",
@@ -652,7 +652,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "TIPS 8 mm"
    },
    {
-    "text": "PPG 15.4 · high",
+    "text": "PSG 15.4 · over 12",
     "tone": "danger"
    },
    {
@@ -820,7 +820,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "TIPS 8 mm"
    },
    {
-    "text": "PPG 7.9"
+    "text": "PSG 7.9"
    },
    {
     "text": "no ascites"

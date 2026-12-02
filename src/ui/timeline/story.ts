@@ -4,6 +4,7 @@
 import { valueAt, type Series } from '../bigtime/record.ts';
 import { before, beforeAction, SETTLE_DAYS } from '../bigtime/facts.ts';
 import type { Entry } from './model.ts';
+import { PSG, stentedBy } from '../../engine/hv-flag.ts';
 
 /** The fields of an entry the rule reads (a baked EntryOut and a page's Entry both have them). */
 export interface StoryEntryIn { kind: string; sev?: string; step?: string; evId?: string }
@@ -17,6 +18,8 @@ export const isKeyEntry = (e: StoryEntryIn): boolean =>
 export interface StoryEntry extends StoryEntryIn {
   i: number; label: string; day: number; detail?: string; keys?: readonly string[]; action?: boolean;
   go?: boolean; future?: boolean;
+  /** a stent is in at this entry (a TIPS or a DIPS in its parameters): the card hides the HVPG and says the gradient across the stent (hv-flag.ts PSG, F-17) */
+  stented?: boolean;
   /** the medicines on at this entry, [key, label] (the start's: a patient who comes on diuretics begins "On diuretics", not "Before treatment") */
   on?: readonly (readonly [string, string])[];
 }
@@ -59,7 +62,7 @@ export function storyEntries(tl: { entries(): readonly Entry[]; isFuture(i: numb
     return {
       i, kind: e.kind, label: e.label, day: e.day, ...(e.sev ? { sev: e.sev } : {}), ...(e.step ? { step: e.step } : {}), ...(e.evId ? { evId: e.evId } : {}),
       ...(e.detail ? { detail: e.detail } : {}), ...(e.keys ? { keys: e.keys } : {}), ...(e.action ? { action: true } : {}), go: !!e.snap, future: tl.isFuture(i),
-      ...(on?.length ? { on } : {}),
+      ...(on?.length ? { on } : {}), ...(stentedBy(p) ? { stented: true } : {}),
     };
   });
 }
@@ -125,14 +128,18 @@ export function actsOn(keys: readonly string[]): string[] {
  *  - A procedure settles: the reading SETTLE_DAYS later, but never past the day before the next change (a drug started 3 days before a TIPS is not credited with the TIPS's drop).
  *  - A medicine's start, or an event, shows the day's readings (a slow drug under a disease that keeps moving would read as the drug failing). */
 export function numbers(series: StoryIn['series'], es: readonly StoryEntry[], day: number, end: number, nextChange: number | null): Numbers {
+  // (a stent is in at this moment: no HVPG is said beside it, and the portal gradient is the gradient across the stent: F-17)
+  const stented = es.some((e) => e.stented);
   const changes = es.filter((e) => e.kind === 'change' && !isMedicine(e)), acts = changes.some((e) => e.action);
-  const moved = changes.length ? compare(series, day, end, nextChange, acts, actsOn(changes.flatMap((e) => e.keys ?? []))) : null;
+  const moved = changes.length ? compare(series, day, end, nextChange, acts, actsOn(changes.flatMap((e) => e.keys ?? [])), stented) : null;
   // (a change that moved none of them (a band, a drug stopped) says where the readings stand that day instead of an empty line)
-  return moved?.rows.length ? moved : dayReadings(series, day);
+  return moved?.rows.length ? moved : dayReadings(series, day, stented);
 }
-export function dayReadings(series: StoryIn['series'], day: number): Numbers {
+export function dayReadings(series: StoryIn['series'], day: number, stented = false): Numbers {
   const rows: Reading[] = [];
-  for (const [k, name, unit, , dp, scale] of READ) {
+  for (const [k, name0, unit, , dp, scale] of READ) {
+    if (stented && k === 'hvpg') continue;
+    const name = stented && k === 'ppg' ? PSG.short : name0;
     const v = valueAt(series[k], day);
     // (the right atrium is compared for the steps that act on it, never said on a day's card: the day's card is the portal readings)
     if (v == null || k === 'shunt' || k === 'ra' || (k === 'asc' && v < 0.2)) continue;
@@ -140,10 +147,12 @@ export function dayReadings(series: StoryIn['series'], day: number): Numbers {
   }
   return { mode: 'day', when: 'that day', rows: rows.slice(0, MAX_ROWS) };
 }
-function compare(series: StoryIn['series'], day: number, end: number, nextChange: number | null, acts: boolean, focus: readonly string[]): Numbers {
+function compare(series: StoryIn['series'], day: number, end: number, nextChange: number | null, acts: boolean, focus: readonly string[], stented = false): Numbers {
   const rows: Reading[] = [];
   const after = acts ? day : Math.max(day, Math.min(end, day + SETTLE_DAYS, nextChange != null ? nextChange - 1 : Infinity));
-  for (const [k, name, unit, min, dp, scale] of READ) {
+  for (const [k, name0, unit, min, dp, scale] of READ) {
+    if (stented && k === 'hvpg') continue;
+    const name = stented && k === 'ppg' ? PSG.short : name0;
     const s = series[k], f = (v: number) => +(v * scale).toFixed(dp);
     const a = acts ? beforeAction(s, day) : before(s, day), b = valueAt(s, after);
     if (a == null || b == null || Math.abs(b - a) < min) continue;

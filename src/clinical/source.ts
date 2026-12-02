@@ -68,3 +68,6 @@ export const ANTIBIOTIC_LINE = `Antibiotic prophylaxis from the start: ${BLEED.a
 // The diuretic ladder for ascites and what "refractory" means (F-16) is written in decks/lvp-albumin.ts, the ascites rule file the Tests pane already loads at boot; this file
 // re-exports it so every reader has one import. (Moving it here put one more file in the boot entry, past its ceiling: tests/boot-entry.test.ts.)
 export { DIURETICS, DIURETICS_PANE, diureticRung } from '../decks/lvp-albumin.ts';
+
+// The gradient read across a stent in place of the HVPG, and its target (F-17) are written in engine/hv-flag.ts beside the blocked-vein rule (the dock reads them at boot); re-exported here.
+export { PSG, psgAtTarget, stentedBy, hvpgBesideStent } from '../engine/hv-flag.ts';

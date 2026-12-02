@@ -4,6 +4,7 @@ import { useMemo, useRef } from 'react';
 import { Fade } from '../fade.tsx';
 import { baseName, type Data } from './data.ts';
 import { isTips, readingsAt, tipsFacts, type Params } from './facts.ts';
+import { stentedBy } from '../../engine/hv-flag.ts';
 import { useBig } from './store.ts';
 import { useBox } from './use-box.ts';
 import { BT } from './words.ts';
@@ -43,7 +44,7 @@ export function Happened({ data, onPick, scroll = false }: { data: Data; onPick(
                 <Fade on={isOpen} as="div" axis="y" className="bt-more-wrap">
                   <div className="bt-more">
                     {r.detail && r.kind === 'event' && <p>{r.detail}</p>}
-                    {facts.length > 0 ? <dl>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl> : <p className="bt-read">{readingsAt(r.day, { pv: data.series.pv, ivc: data.series.ivc, hvpg: data.hvpg })}</p>}
+                    {facts.length > 0 ? <dl>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl> : <p className="bt-read">{readingsAt(r.day, { pv: data.series.pv, ivc: data.series.ivc, hvpg: data.hvpg }, stentedBy(r.params))}</p>}
                   </div>
                 </Fade>
               )}

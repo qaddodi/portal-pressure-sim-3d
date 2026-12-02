@@ -2,6 +2,7 @@
 import { valueAt, type Series } from './record.ts';
 import { fmt } from '../charts/fmt.ts';
 import { BT } from './words.ts';
+import { PSG } from '../../engine/hv-flag.ts';
 
 /** the last reading before a day (a step has two points on its day: the one before the change is the earlier) */
 export function before(s: Series | null | undefined, day: number): number | null {
@@ -30,15 +31,18 @@ export function tipsFacts(p: Params, day: number, end: number, ser: { shunt?: Se
     [BT.route, BT.tipsRoute],
     [BT.stent, `${d} mm × ${len} cm`],
     ['Shunt fraction', pair(ser.shunt, (v) => `${Math.round(v * 100)}%`)],
-    ['PPG', pair(ppg, (v) => fmt(v, 1)) && `${pair(ppg, (v) => fmt(v, 1))} mmHg`],
-    ['HVPG', pair(ser.hvpg, (v) => fmt(v, 1)) && `${pair(ser.hvpg, (v) => fmt(v, 1))} mmHg`],
+    // (a TIPS is a stent: no HVPG is written beside it, the gradient across it is, with its target: hv-flag.ts PSG, F-17)
+    [PSG.name, pair(ppg, (v) => fmt(v, 1)) && `${pair(ppg, (v) => fmt(v, 1))} mmHg, target under ${PSG.target}`],
     ['Ascites', pair(ser.asc, (v) => `${fmt(v, 1)} L`)],
   ];
   return rows.filter((r): r is [string, string] => r[1] != null);
 }
 
 /** "HVPG 11.6 · PV 15.9 · PPG 11.4" at a day */
-export function readingsAt(day: number, ser: { pv?: Series | undefined; ivc?: Series | undefined; hvpg?: Series | null }): string {
-  const h = valueAt(ser.hvpg, day), pv = valueAt(ser.pv, day), ivc = valueAt(ser.ivc, day);
-  return [h != null && `HVPG ${fmt(h, 1)}`, pv != null && `PV ${fmt(pv, 1)}`, pv != null && ivc != null && `PPG ${fmt(pv - ivc, 1)}`].filter(Boolean).join(' · ');
+export function readingsAt(day: number, ser: { pv?: Series | undefined; ivc?: Series | undefined; hvpg?: Series | null }, stented = false): string {
+  // (with a stent in, the HVPG is hidden and the gradient across the stent is shown against its target: hv-flag.ts PSG, F-17)
+  const h = stented ? null : valueAt(ser.hvpg, day), pv = valueAt(ser.pv, day), ivc = valueAt(ser.ivc, day);
+  const gap = pv != null && ivc != null ? pv - ivc : null;
+  const gradient = gap == null ? false : stented ? `${PSG.short} ${fmt(gap, 1)}` : `PPG ${fmt(gap, 1)}`;
+  return [h != null && `HVPG ${fmt(h, 1)}`, pv != null && `PV ${fmt(pv, 1)}`, gradient].filter(Boolean).join(' · ');
 }
