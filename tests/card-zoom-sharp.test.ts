@@ -52,3 +52,63 @@ test('the card-zoom class names the zoom reads are the ones every card wears (th
   assert.match(t, /\.dk-card\[data-card\]:not\(\[data-phase="out"\]\)/, 'a zoom lifts the live .dk-card elements');
   assert.match(t, /\.dk-pos\[data-slot=/);
 });
+
+// ── the landed zoom is one 2D transform on a 2D carrier (Safari: a layer of its own keeps the picture it first drew, and the individual `scale` property and a 3D carrier left the landed card soft) ──
+import { createClock } from '../src/clock/frame.ts';
+import { createCardZoom, SCALE_VAR } from '../src/ui/cards/card-zoom.ts';
+import { scaleOf } from '../src/ui/charts/fit.ts';
+
+const sty = (init: Record<string, string> = {}) => {
+  const v: Record<string, string> = { ...init };
+  return { v, setProperty: (n: string, x: string) => { v[n] = x; }, removeProperty: (n: string) => { const o = v[n] ?? ''; delete v[n]; return o; }, getPropertyValue: (n: string) => v[n] ?? '' };
+};
+const card = (rect: { left: number; top: number; width: number; height: number }, pos: ReturnType<typeof sty>) => {
+  const style = sty(), e = { style, getBoundingClientRect: () => rect, contains: (n: unknown) => n === e, closest: (sel: string) => (sel === '.dk-pos' ? { style: pos, getBoundingClientRect: () => rect } : null) };
+  return e;
+};
+const world = () => {
+  let t = 1000, cb: ((t: number) => void) | null = null;
+  const clock = createClock({ raf: (f) => { cb = f; return 1; }, cancel: () => { cb = null; }, now: () => t });
+  return { zoom: createCardZoom(clock), tick: (ms: number) => { t += ms; const f = cb; cb = null; f?.(t); } };
+};
+
+test('once the glide in lands: one transform (translate then scale), the carrier 2D, --zoom-s says the growth; the glide home and the end undo all of it', async () => {
+  const { zoom, tick } = world();
+  const pos = sty({ transform: 'translate3d(40px, 60px, 0px)' }), ride = sty({ transform: 'translate3d(40px, 380px, 0px)' });
+  const a = card({ left: 40, top: 60, width: 405, height: 300 }, pos), b = card({ left: 40, top: 380, width: 405, height: 300 }, ride);
+  const mark = { dataset: {} as Record<string, string | undefined> };
+  assert.equal(zoom.open({ focus: [a], others: [[b]], area: { left: 0, top: 0, width: 1180, height: 746 }, layout: 'short', mark }), true);
+  tick(100);
+  assert.ok(a.style.v.scale && !a.style.v.transform, 'while it glides: the properties');
+  assert.equal(pos.v.transform, 'translate3d(40px, 60px, 0px)', 'the carrier is untouched while it glides');
+  for (let i = 0; i < 12; i++) tick(50);
+  assert.equal(mark.dataset.cardZoom, 'up');
+  for (const [e, p, x, y] of [[a, pos, 40, 60], [b, ride, 40, 380]] as const) {
+    assert.match(e.style.v.transform ?? '', /^translate\(-?[\d.]+px, -?[\d.]+px\) scale\(2\.2000\)$/, 'one transform');
+    assert.equal(e.style.v.scale, undefined); assert.equal(e.style.v.translate, undefined);
+    assert.equal(e.style.v[SCALE_VAR], '2.2000');
+    assert.equal(p.v.transform, `translate(${x}px, ${y}px)`, 'the carrier is a plain 2D translate');
+  }
+  const body = {}, doc = { body }, inside = { ownerDocument: doc, parentElement: { ownerDocument: doc, parentElement: body, style: a.style } };
+  assert.equal(scaleOf(inside as never), 2.2, 'a chart inside the landed card still divides the growth out of its rect (it is --zoom-s now, not scale)');
+  const back = zoom.close();
+  assert.equal(a.style.v.transform, undefined, 'the transform is taken back before the glide home');
+  assert.ok(a.style.v.scale && a.style.v.translate, 'and the properties glide it home');
+  assert.equal(pos.v.transform, 'translate3d(40px, 60px, 0px)', 'the carrier is as React wrote it');
+  for (let i = 0; i < 12; i++) tick(50);
+  await back;
+  for (const e of [a, b]) assert.deepEqual(Object.keys(e.style.v), [], 'nothing left on a card at rest');
+});
+
+test('a card the rail holds a transform on keeps the properties, and a carrier React has rewritten is left as it is', () => {
+  const { zoom, tick } = world();
+  const pos = sty({ transform: 'translate3d(40px, 60px, 0px)' });
+  const a = card({ left: 40, top: 60, width: 405, height: 300 }, pos);
+  a.style.setProperty('transform', 'translateX(12.00px)');
+  zoom.open({ focus: [a], others: [], area: { left: 0, top: 0, width: 1180, height: 746 }, layout: 'short' });
+  for (let i = 0; i < 12; i++) tick(50);
+  assert.equal(a.style.v.transform, 'translateX(12.00px)', 'the rail\'s transform stays');
+  assert.ok(a.style.v.scale, 'the zoom stays on the property');
+  zoom.close({ instant: true });
+  assert.equal(a.style.v.transform, 'translateX(12.00px)', 'and is never taken');
+});
