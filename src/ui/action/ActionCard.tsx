@@ -8,7 +8,7 @@ import { PANEL_FITS, stopsFor, stopVars } from '../surface/sheet-stops.ts';
 import { SheetGrab } from '../surface/parts.tsx';
 import { SwitchNum } from '../patients/SwitchNum.tsx';
 import { useActionRoom, cardMaxHeight } from './action-room.ts';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type CSSProperties } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type CSSProperties } from 'react';
 import './action.css';
 import { OrderIcon } from './icons.tsx';
 import { SliderRow } from '../controls/SliderRow.tsx';
@@ -16,18 +16,15 @@ import { Icon } from '../shell/icons.tsx';
 import { useUi } from '../ui-store.ts';
 import { sheetFoot, pillSpace } from '../shell/room.ts';
 import { useSelection } from './selection.ts';
-import { useShell } from '../shell/store.ts';
 import { cardFor, type Card, type Verb } from './cards.ts';
-import { sameSnap, snapOf, type Snap, type VerbSnap } from './snap.ts';
+import type { Snap, VerbSnap } from './snap.ts';
 import { appAct } from './act.ts';
 import { panelFor, headFor } from './panels.ts';
 import { useStentPanelReady } from './stent/stent-load.ts';
-import { currentParams, updateParams, useParamsTick } from './params.ts';
-import { envNow } from './env.ts';
+import { currentParams, updateParams } from './params.ts';
+import { useSnap } from './use-snap.ts';
 import { detailsFor } from './details.ts';
 import { DetailsFace } from './DetailsFace.tsx';
-import { useEngine } from '../../engine/store.ts';
-import { useLens } from '../../scene/lenses/store.ts';
 import { rampStops, LG_MAX } from '../../scene/lenses/legend.ts';
 import { useLookId } from '../../looks/use-look.ts';
 import { hvpgSev, ppgSev } from '../../engine/hales/portal/pressure-cuts.js';
@@ -35,22 +32,11 @@ import { fmt } from '../charts/fmt.ts';
 import { useCaseBarUp } from '../case/room.ts';
 import { glideHeight } from '../surface/height-glide.ts';
 import { cardKeys } from './card-keys.ts';
+import { aboutLead, layoutOf, type Block, type Placed } from './card-order.ts';
 import { usePanelShell } from '../surface/wire.ts';
 
 // ── the number keys: the card's first nine controls, in the order the card lists them (a slider takes the focus so the arrow keys move it), and its Remove: card-keys.ts ──
 export { triggerCardVerb, removeFromCard, cardIsOpen, focusCardVerb } from './card-keys.ts';
-
-function useSnap(card: Card): Snap | null {
-  const [s, setS] = useState<Snap | null>(() => { const e = envNow(); return e ? snapOf(card, e) : null; });
-  useEffect(() => {
-    const run = () => { const e = envNow(); if (!e) return; const n = snapOf(card, e); setS((prev) => (prev && sameSnap(prev, n) ? prev : n)); };
-    run();
-    // (and the figure's view: a button that goes to the view the figure is in is not drawn, snap.ts opensHere)
-    const off = [useEngine.subscribe(run), useParamsTick.subscribe(run), useLens.subscribe(run), useShell.subscribe((s, p) => { if (s.view !== p.view) run(); })];
-    return () => off.forEach((f) => f());
-  }, [card]);
-  return s;
-}
 
 const SEV = { ok: 'ac-cut ok', caution: 'ac-cut caution', danger: 'ac-cut danger' } as const;
 const STATE_CLS: Record<string, string> = { ok: 'ok', rev: 'rev', bad: 'bad', warn: 'warn' };
@@ -90,7 +76,7 @@ function VerbView({ card, v, vs, index, setRef }: { card: Card; v: Verb; vs: Ver
   switch (v.type) {
     case 'read': case 'stat':
       return <span className="ac-r">{v.label && <em className="ac-em">{v.label}</em>}<b><SwitchNum text={vs.text ?? ''} /></b>{v.type === 'read' && v.unit && <u className="ac-u">{v.unit}</u>}</span>;
-    case 'about': return <>{vs.lines!.map((t, i) => <p key={i}>{t}</p>)}</>;
+    case 'about': return <>{aboutLead(vs.lines!).map((t, i) => <p key={i}>{t}</p>)}</>;
     case 'meter':
       return (
         <div className="ac-c" aria-label={v.label ?? undefined}>
@@ -125,10 +111,7 @@ function VerbView({ card, v, vs, index, setRef }: { card: Card; v: Verb; vs: Ver
   }
 }
 
-const kindOf = (v: Verb): 'read' | 'about' | 'ctl' | 'act' | 'panel' => v.type === 'read' || v.type === 'stat' ? 'read' : v.type === 'about' ? 'about' : v.type === 'panel' ? 'panel'
-  : v.type === 'button' || v.type === 'link' ? 'act' : 'ctl';
-
-function Face({ card, onKeys, onDetails }: { card: Card; onKeys: (list: (() => void)[]) => void; onDetails: (() => void) | null }) {
+function Face({ card, onKeys, onDetails, bottom }: { card: Card; onKeys: (list: (() => void)[]) => void; onDetails: (() => void) | null; bottom: boolean }) {
   const snap = useSnap(card);
   const inputs = useRef<Map<number, HTMLInputElement>>(new Map());
   const setRef = (i: number, el: HTMLInputElement | null) => { if (el) inputs.current.set(i, el); else inputs.current.delete(i); };
@@ -165,22 +148,37 @@ function Face({ card, onKeys, onDetails }: { card: Card; onKeys: (list: (() => v
   }, [snapReady, card.key, verbs]);
   if (!snap) return null;
   const st = snap.status;
-  const rows = { read: [] as ReactNode[], about: [] as ReactNode[], ctl: [] as ReactNode[], act: [] as ReactNode[], panel: [] as ReactNode[] };
-  verbs.forEach((v, i) => { if (snap.verbs[i]!.show) rows[kindOf(v)].push(<VerbView key={i} card={card} v={v} vs={snap.verbs[i]!} index={i} setRef={setRef} />); });
+  const verbOf = (i: number) => <VerbView key={i} card={card} v={verbs[i]!} vs={snap.verbs[i]!} index={i} setRef={setRef} />;
   const panelVerb = verbs.find((v) => v.type === 'panel') as { id?: string } | undefined, Head = panelVerb ? headFor(panelVerb.id ?? 'stent') : undefined;
+  // the parts of the face in the order card-order.ts gives: the state notes stand on the growing side of the controls
+  // (under them on a side card, over them on a sheet) and fade in, so a slider never moves under the pointer
+  const drawn: Record<Block, (p: Placed) => ReactNode> = {
+    head: () => (
+      <div className="ac-nr">
+        {onDetails
+          ? (
+            <button type="button" className="ac-name ac-name-btn" aria-label={`${card.title}: details`} onClick={onDetails}>
+              <span>{card.title}</span><Icon n="chev-right" className="ac-chev" />
+            </button>
+          )
+          : <span className="ac-name">{card.title}</span>}
+        {Head && <Head id={card.edge ?? ''} />}<span className={`ac-state st-word ${st ? STATE_CLS[st[0]] ?? '' : ''}`}>{st ? st[1] : ''}</span>
+      </div>
+    ),
+    value: () => card.span && snap.span ? <SpanBar card={card} snap={snap} />
+      : snap.value && !card.noValue ? (
+        <div className="ac-value"><span className="ac-num"><b><SwitchNum text={snap.value.v} /></b><span className="unit">{snap.value.u}</span></span>{snap.value.d && <span className={`ac-delta ${snap.value.up ? 'up' : 'down'}`}>{snap.value.d}</span>}</div>
+      ) : null,
+    read: (p) => p.verbs.length > 0 && <div className="ac-rs">{p.verbs.map(verbOf)}</div>,
+    lead: (p) => p.verbs.length > 0 && <div className="ac-about">{p.verbs.map(verbOf)}</div>,
+    notes: (p) => p.notes.length > 0 && <div className="ac-about ac-notes">{p.notes.map((t) => <p key={t}>{t}</p>)}</div>,
+    panel: (p) => p.verbs.map(verbOf),
+    ctl: (p) => p.verbs.length > 0 && <div className="ac-cs" data-one={p.verbs.length === 1 || undefined}>{p.verbs.map(verbOf)}</div>,
+    act: (p) => p.verbs.length > 0 && <div className="ac-as ac-acts">{p.verbs.map(verbOf)}</div>,
+  };
   return (
     <div className="ac-body" data-key={card.key}>
-      <div className="ac-nr">
-        {onDetails ? <button type="button" className="ac-name ac-name-btn" aria-label={`${card.title}: details`} onClick={onDetails}><span>{card.title}</span><Icon n="chev-right" className="ac-chev" /></button> : <span className="ac-name">{card.title}</span>}{Head && <Head id={card.edge ?? ''} />}<span className={`ac-state st-word ${st ? STATE_CLS[st[0]] ?? '' : ''}`}>{st ? st[1] : ''}</span></div>
-      {card.span && snap.span ? <SpanBar card={card} snap={snap} />
-        : snap.value && !card.noValue ? (
-          <div className="ac-value"><span className="ac-num"><b><SwitchNum text={snap.value.v} /></b><span className="unit">{snap.value.u}</span></span>{snap.value.d && <span className={`ac-delta ${snap.value.up ? 'up' : 'down'}`}>{snap.value.d}</span>}</div>
-        ) : null}
-      {rows.read.length > 0 && <div className="ac-rs">{rows.read}</div>}
-      {rows.about.length > 0 && <div className="ac-about">{rows.about}</div>}
-      {rows.panel}
-      {rows.ctl.length > 0 && <div className="ac-cs" data-one={rows.ctl.length === 1 || undefined}>{rows.ctl}</div>}
-      {rows.act.length > 0 && <div className="ac-as ac-acts">{rows.act}</div>}
+      {layoutOf(card, snap.verbs, bottom).map((p) => <Fragment key={p.block}>{drawn[p.block](p)}</Fragment>)}
     </div>
   );
 }
@@ -251,7 +249,7 @@ export function ActionCard() {
       <div className="ac-grab" aria-hidden="true"><i /></div>
       <SheetGrab label="Resize the card" onGrab={sheet.grab} bar={false} />
       {shown && (face === 'details' && card && sel ? <DetailsFace key={`d-${shown.key}`} sel={sel} onBack={() => setFace('card')} />
-        : <Face key={shown.key} card={shown} onKeys={onKeys} onDetails={card && hasDetails ? () => setFace('details') : null} />)}
+        : <Face key={shown.key} card={shown} bottom={bottom} onKeys={onKeys} onDetails={card && hasDetails ? () => setFace('details') : null} />)}
       <button type="button" className="ac-x" aria-label="Close" title="Close (Esc)" onClick={() => void close()}><Icon n="close" /></button>
     </section>
   );
