@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { marksOf, isMed, type EntryIn } from '../src/ui/bigtime/marks.ts';
-import { valueAt, tickStep, pointsIn, type Series } from '../src/ui/bigtime/record.ts';
+import { valueAt, tickStep, pointsIn, drawsLine, type Series } from '../src/ui/bigtime/record.ts';
 import { buildData, baseName } from '../src/ui/bigtime/data.ts';
 import { bigFrame, stripFrame, leadOf, TITLE_H, fitTicks, lineRuns, type BigIn } from '../src/ui/bigtime/frame.ts';
 import { measure } from '../src/ui/charts/measure.ts';
@@ -551,4 +551,14 @@ test('root cause (the note over the chart, the clipped last tick): "N more chose
       }
     }
   });
+});
+
+test('a history line needs two readings: one reading draws no line, so no stray dot sits beside a What to graph row (owner, 2 Dec)', () => {
+  const one: Series = { x: [6], y: [8] }, two: Series = { x: [6, 7], y: [8, 9] };
+  const X = (d: number) => d * 10, Y = (v: number) => v;
+  assert.equal(pointsIn(one, 6, 6 + 1e-6, X, Y).length, 2, 'one reading is one point');
+  assert.equal(drawsLine(pointsIn(one, 6, 6 + 1e-6, X, Y)), false);
+  assert.equal(drawsLine(pointsIn(two, 6, 7, X, Y)), true);
+  // every path a chooser row's line draws goes through that guard
+  assert.match(readFileSync(new URL('../src/ui/bigtime/Chooser.tsx', import.meta.url), 'utf8'), /drawsLine\(pts\) \? \[\{ k: 'path'/);
 });
