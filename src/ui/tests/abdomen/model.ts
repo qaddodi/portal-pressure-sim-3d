@@ -8,6 +8,7 @@ import { fmt, fmtG } from '../../charts/fmt.ts';
 import { SAAG_PORTAL } from '../../../engine/hales/portal/ascites-cuts.js';
 import { SEV, GRADE, GRADE_TIP, IAP_MAX, iapSev, IAP_WORD, IAP_SAY, r1 } from '../copied/abdomen-slice.copied.js';
 import type { M } from '../frame.ts';
+import { DIURETICS_PANE } from '../../../clinical/source.ts';
 import { ALBUMIN_PER_L, LVP_OVER_L, PER_L_TEXT, litres1, lvpAlbuminText } from '../../../decks/lvp-albumin.ts';
 
 export const FLUID_MIN_ML = 150;   // (below this there is nothing to tap: 2D `a.volume > 150`)
@@ -16,8 +17,8 @@ export { IAP_MAX, IAP_SAY, IAP_WORD, GRADE, GRADE_TIP };
 /** The 2D labels and tips this pane writes that are not tables (instruments.js createAbdomen). tests/b11-abdomen.test.ts checks each against the 2D source when it is at hand. */
 export const WORDS = {
   drain: 'Drain', noAscites: 'No ascites', albumin: 'Albumin', optional: 'Optional', advised: 'Advised',
-  serumAlbumin: 'Serum albumin', diuretics: 'Diuretics', diureticsSub: 'Spironolactone 100 mg + furosemide 40 mg',
-  diureticsTip: 'Spironolactone + furosemide: natriuresis mobilizes ascites. Keep the 100:40 mg ratio.',
+  serumAlbumin: 'Serum albumin', diuretics: 'Diuretics', diureticsSub: DIURETICS_PANE.sub,
+  diureticsTip: DIURETICS_PANE.tip,
   iapKey: 'Intra-abdominal pressure', iapTip: '≥12 mmHg: intra-abdominal hypertension · ≥20 mmHg: abdominal compartment syndrome',
   dialTip: 'Intra-abdominal pressure (IAP). IAP ≥12 mmHg: intra-abdominal hypertension (IAH). IAP ≥20 mmHg: abdominal compartment syndrome.',
   paracentesis: 'Paracentesis', volumeToDrain: 'Volume to drain, liters', decrease: 'Decrease volume to drain', increase: 'Increase volume to drain',

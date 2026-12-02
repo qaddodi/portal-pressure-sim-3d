@@ -22,6 +22,54 @@ import { CEL_LIGHT_UNIT } from '../cel-glsl.ts';
 import { RET_LUMEN_S } from '../lobule/trichrome.ts';
 import { SHAPE_VS_APPLY, SHAPE_VS_DECL, shapeUniform } from './sinusoid-shape.ts';
 
+// ---- What the Lobule's vessels have behind them under a stain (Mohammad, 2 Dec 2026: "stray pink bands and gaps along the portal venule edge") ----
+// Under a stain a channel's outer share and the hull round it were one fixed cord pink, to hide the dark floor between the cells, so where the tissue
+// behind a channel is a septum (grey, blue or eosin collagen) that pink stood out as a band round it. Now the share and the hull wear what is really
+// there: the cords' pink under the strands as the plate lays them (the same arrival times, the same stain half, the same detail window,
+// lobule/strand-detail.ts), so a channel through a septum is the septum's own colour, lined by its black wall, and through the cords it is the cords' pink as before.
+// Here: the shader's twin of the plate's strands read (plate.ts, the `uStrK` block) and the one set of uniforms the plate and every vessel share.
+/** The strands' arrival-time scale and the strands' own narrow reveal front (strands.ts STRAND_T_MAX and STRAND_FRONT_H: tests/strand-detail.test.ts pins the twins). */
+export const BEHIND_T_MAX = 0.97, BEHIND_FRONT_H = 0.022;
+
+/** The uniforms the plate shader and the vessels read the strands through: one object each, shared by reference (the plate writes them, the vessels read). */
+export interface BehindUniforms {
+  uStr: { value: Texture }; uStrT: { value: Texture }; uStrD: { value: Texture }; uSG: { value: number }; uTG: { value: number }; uVG: { value: number };
+  uDet: { value: Vector4 }; uDetHalf: { value: number }; uBehindSide: { value: number };
+}
+const clear = (): DataTexture => { const t = new DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return t; };
+/** The arrival times' texel for 'never' (255, 128, 0, 0 reads as no strand anywhere). */
+const never = (): DataTexture => { const t = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; };
+export const behindUniforms = (): BehindUniforms => ({
+  uStr: { value: clear() }, uStrT: { value: never() }, uStrD: { value: clear() }, uSG: { value: 0 }, uTG: { value: 0 }, uVG: { value: 0 },
+  uDet: { value: new Vector4(0, 0, 1, 0) }, uDetHalf: { value: 0 }, uBehindSide: { value: 1 },
+});
+
+/** The shader chunk: the uniforms and `retBehind(xy, cyto)`, the colour of the plate there with the strands laid over `cyto`
+ *  (xy: the part's local position; the plate is centred on the lobule). Call it where the derivatives are read, before any discard (it samples with implicit levels). */
+export const RET_BEHIND_GLSL = /* glsl */ `
+uniform sampler2D uStr;
+uniform sampler2D uStrT;
+uniform sampler2D uStrD;
+uniform float uSG;
+uniform float uTG;
+uniform float uVG;
+uniform vec4 uDet;
+uniform float uDetHalf;
+uniform float uBehindSide;
+float behindFront(float t, float p) { return t > 0.995 ? 0.0 : smoothstep(t - ${BEHIND_FRONT_H.toFixed(3)}, t + ${BEHIND_FRONT_H.toFixed(3)}, p); }
+vec3 retBehind(vec2 xy, vec3 cyto) {
+  vec2 uv = clamp(xy / uBehindSide + 0.5, 0.0, 1.0);
+  vec3 at = texture2D(uStrT, uv).rgb / ${BEHIND_T_MAX.toFixed(2)};
+  float vis = max(max(behindFront(at.r, uSG), behindFront(at.g, uTG)), behindFront(at.b, uVG));
+  vec4 st = texture2D(uStr, vec2(0.5 + uv.x * 0.5, uv.y));
+  vec2 qd = vec2((uv.x - uDet.x) / uDet.z, 1.0 - ((1.0 - uv.y) - uDet.y) / uDet.z);
+  vec4 sd = texture2D(uStrD, clamp(qd, 0.0, 1.0));
+  float kd = uDet.w * smoothstep(0.0, 0.03, min(min(qd.x, 1.0 - qd.x), min(qd.y, 1.0 - qd.y))) * uDetHalf;
+  vec4 kl = mix(st, sd, kd) * vis;
+  return kl.rgb + cyto * (1.0 - kl.a);
+}`;
+
+
 const hexRGB = (h: string): [number, number, number] => { const n = parseInt(h.slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
 const F = (x: number): string => (Number.isInteger(x) ? x.toFixed(1) : String(x));
 const L = CEL_LIGHT_UNIT;
@@ -163,6 +211,8 @@ uniform vec3 uRetLumen;
 uniform vec3 uRetCyto;
 uniform vec3 uRetFibre;
 uniform float uRetW;
+// what a channel's outer share lies over under a stain: the plate's strands over the cords' pink (cel3d.ts (RET_BEHIND_GLSL))
+${RET_BEHIND_GLSL}
 varying vec3 vVD;
 varying vec3 vP;
 // the wedged column's wash (2D sinusoid-gl.js wedgeA): an amber column in the stream from the central vein's end (uWash.z) toward the portal venule's (uWash.y), as far as uWash.w of the way, soft at
@@ -272,6 +322,9 @@ void main() {
   float nvG = length(vec2(dFdx(nvR), dFdy(nvR)));
   // (the facing's sine, linear in screen position across any round shape, and its one slope: the Reticulin's lumen edge is measured in it, RET_LUMEN_S)
   float sinR = sqrt(max(0.0, 1.0 - nvR * nvR)), sinG = length(vec2(dFdx(sinR), dFdy(sinR)));
+  // (the plate's colour behind a channel under a stain, read here with the other implicit levels, before the discard)
+  vec3 behindC = uRetCyto;
+  if (uRet > 0.0 && uRetCh > 0.5) behindC = retBehind(vP.xy, uRetCyto);
 #ifdef RIM_UV
   float rrR = length(vRimUV), rrG = length(vec2(dFdx(rrR), dFdy(rrR)));
 #endif
@@ -317,11 +370,11 @@ void main() {
   }
   if (uRet > 0.0) {
     vec3 r = uRetLumen;
-    if (uRetCh > 1.5) r = uRetCyto;   // (a cord's own canal, the bile canaliculi: silver leaves it unstained, it melts into the plate)
+    if (uRetCh > 1.5) r = behindC;   // (a cord's own canal, the bile canaliculi: silver leaves it unstained, it melts into the plate)
     else if (uRetCh > 0.5) {
       // (device px from where the lumen begins, positive inside it: the facing's sine against its one screen rate, linear across the tube, so the line is the same width on every facet and ring)
       float dl = (${F(RET_LUMEN_S)} - sinR) / max(sinG, 1e-5), w = uRetW * uMicroDpr;
-      r = mix(uRetCyto, uRetLumen, smoothstep(-0.6, 0.6, dl));
+      r = mix(behindC, uRetLumen, smoothstep(-0.6, 0.6, dl));
       r = mix(r, uRetFibre, (1.0 - smoothstep(w - 0.6, w + 0.6, abs(dl))) * uRetLine);
     }
     c = mix(c, r, uRet);
@@ -450,10 +503,15 @@ varying vec2 vXY;
 // the Reticulin stain (MICRO_FS uRet): the hull takes uRetHull as the stain comes in (a channel's: the cords' pink, so it melts into the plate; a wall's: the black framework)
 uniform float uRet;
 uniform vec3 uRetHull;
+// (a channel's or a canal's hull wears what is behind it, not a fixed cord pink: cel3d.ts (RET_BEHIND_GLSL))
+uniform float uRetBehindK;
+${RET_BEHIND_GLSL}
 void main() {
+  vec3 hullC = uRetHull;
+  if (uRet > 0.0 && uRetBehindK > 0.5) hullC = retBehind(vXY, uRetHull);
   if (fadedOut()) discard;
   if (uHole > 0.0 && length(vXY) < uHole) discard;
-  vec3 c = mix(mix(color, vOwnC * ${F(LOBULE_INK_TONE)}, uOwn), uRetHull, uRet);
+  vec3 c = mix(mix(color, vOwnC * ${F(LOBULE_INK_TONE)}, uOwn), hullC, uRet);
   float o = opacity;
   gl_FragColor = vec4(mix(c, uHazeCol, hazeK()) * o, o);
 }`;
@@ -503,9 +561,13 @@ export interface MicroOptions {
 }
 /** The Reticulin stain's uniforms, shared by every part of the Lobule (MICRO_FS uRet). */
 export interface RetUniforms { uRet: { value: number }; uRetLumen: { value: Color }; uRetCyto: { value: Color }; uRetFibre: { value: Color }; uRetW: { value: number };
-  uRetLine: { value: number }; hullCyto: Color; hullWall: Color }
+  uRetLine: { value: number }; hullCyto: Color; hullWall: Color;
+  /** What lies behind a channel (cel3d.ts (RET_BEHIND_GLSL)): the plate's strands, shared by reference with the plate's own shader. */
+  behind: BehindUniforms }
 export const retUniforms = (): RetUniforms => ({ uRet: { value: 0 }, uRetLumen: { value: new Color() }, uRetCyto: { value: new Color() }, uRetFibre: { value: new Color() },
-  uRetW: { value: 1 }, uRetLine: { value: 0 }, hullCyto: new Color(), hullWall: new Color() });
+  uRetW: { value: 1 }, uRetLine: { value: 0 }, hullCyto: new Color(), hullWall: new Color(), behind: behindUniforms() });
+/** The strands' uniforms of a part that is never stained: nothing behind it (one set, read by no part's stain). */
+const NO_BEHIND = behindUniforms();
 
 /** The gap table of a part without gaps: one closed texel. */
 const NO_GAPS = new DataTexture(new Uint8Array(4), 1, 1);
@@ -540,13 +602,15 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
         uRetCyto: o.ret?.u.uRetCyto ?? { value: new Color() },
       uRetFibre: o.ret?.u.uRetFibre ?? { value: new Color() }, uRetW: o.ret?.u.uRetW ?? { value: 1 },
       uRetLine: o.ret?.u.uRetLine ?? { value: 0 },
+      ...(o.ret?.u.behind ?? NO_BEHIND),
     },
     side: o.doubleSide ? 2 : FrontSide, transparent: !!o.transparent, depthWrite: !o.transparent, ...PREMULT_OVER,   // (the fragment writes c * opacity, opacity: materials/premult.ts)
   });
   const ink = o.ink === null ? null : new ShaderMaterial({ name: 'micro ink',
     vertexShader: MICRO_INK_VS, fragmentShader: MICRO_INK_FS, vertexColors: !!o.vertexColors, defines: { ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}), ...(o.swell ? { SWELL: '' } : {}), ...(o.inkR ? { INKR: '' } : {}), ...(o.hug ? { HUG: '' } : {}) },
     uniforms: { uSwell: toon.uniforms.uSwell!, uHug: toon.uniforms.uHug!, uHugGap: toon.uniforms.uHugGap!, uShape: toon.uniforms.uShape!, color: { value: rawRGB(new Color(), o.ink ?? [0.1, 0.08, 0.1]) }, opacity: toon.uniforms.opacity!, tint: toon.uniforms.tint!, inflate: toon.uniforms.inflate!, uHole: toon.uniforms.uHole!, uOwn: { value: 0 }, px: { value: Math.max(MIN_LINE, o.px ?? CEL_STYLE.MICRO.LINE) }, res, fade, uHaze: haze.uHaze, uHazeCol: haze.uHazeCol,
-      uRet: o.ret?.u.uRet ?? { value: 0 }, uRetHull: { value: o.ret ? (o.ret.mode === 'wall' ? o.ret.u.hullWall : o.ret.u.hullCyto) : new Color() } },
+      uRet: o.ret?.u.uRet ?? { value: 0 }, uRetHull: { value: o.ret ? (o.ret.mode === 'wall' ? o.ret.u.hullWall : o.ret.u.hullCyto) : new Color() },
+      uRetBehindK: { value: o.ret && o.ret.mode !== 'wall' ? 1 : 0 }, ...(o.ret?.u.behind ?? NO_BEHIND) },
     side: DoubleSide, transparent: !!o.transparent, depthWrite: !o.transparent, ...PREMULT_OVER,
     // (the hull's faces toward the viewer sit INK_BACK behind the shape's own in the vertex shader, but that is a share of the eye's distance: where the depth buffer cannot tell the two apart, a flat top such as the
     //  central vein's pool, the line won and the fill drew black. The hardware's own offset is in the smallest step the buffer resolves, so it holds at any precision: the line is never nearer than its fill)

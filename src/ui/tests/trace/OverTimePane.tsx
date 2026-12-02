@@ -4,7 +4,7 @@
 // freewheel replays its last beat so the sweep goes on; a time-lapse shows the days (the disease clock's trend) in place of the range chosen, which comes back after it. A
 // pointer over the chart (a drag on a touch screen) reads every trace at one moment, and the changes made and the events raised are marked where they happened.
 import { useEffect, useMemo, useRef } from 'react';
-import { clock } from '../../../clock/frame.ts';
+import { clock, DOM } from '../../../clock/frame.ts';
 import { latest, onFrame } from '../../../engine/index.ts';
 import { Chart, type ChartCtx } from '../../charts/Chart.tsx';
 import type { ChartPainter } from '../../charts/painter.ts';
@@ -84,38 +84,38 @@ export function OverTimePane({ plot }: { plot: number }) {
     if (now.current.range !== 'days') { feed.head[0] = v.head; feed.head[1] = t; }
     const out = traceFrame(record, v, { w: c.w, h, pal: c.pal, fs: c.type.sm }, (k, lo, hi) => ease.current.fn(k, lo, hi, t));
     p.show(out.frame, false);
-    if (ease.current.gliding()) clock.invalidate('trace');
+    if (ease.current.gliding()) clock.invalidate('trace', DOM);
   };
 
   // the record the chart reads, and the frames that move it
   useEffect(() => {
     const need = RANGES.find((r) => r[0] === range)![2];
-    if (need && (!feed.n || feed.last - feed.t[0]! < need - 1)) void feed.backfill(need).then(() => { dirty.current = true; clock.invalidate('trace'); });
-    return need ? feed.want('trace', need, () => { if (rest.resting) return; dirty.current = true; clock.invalidate('trace'); }) : undefined;
+    if (need && (!feed.n || feed.last - feed.t[0]! < need - 1)) void feed.backfill(need).then(() => { dirty.current = true; clock.invalidate('trace', DOM); });
+    return need ? feed.want('trace', need, () => { if (rest.resting) return; dirty.current = true; clock.invalidate('trace', DOM); }) : undefined;
   }, [range]);
   // The scroll runs only while the trace is moving: the model running, and a range with a sweep (the days' trend stands still unless its strip goes on).
   const hold = useRef<{ release(): void } | null>(null);
   const sync = () => {
     const f = latest.frame, run = !!f?.running && (now.current.range !== 'days' || now.current.stripDays) && !rest.resting;
-    if (run && !hold.current) hold.current = clock.hold('trace', { steady: true }); else if (!run && hold.current) { hold.current.release(); hold.current = null; }
+    if (run && !hold.current) hold.current = clock.hold('trace', { steady: true, draws: 'dom' }); else if (!run && hold.current) { hold.current.release(); hold.current = null; }
   };
   useEffect(() => {
-    const off = onFrame(() => { wall.current = clock.now(); sync(); if (rest.resting) return; dirty.current = true; clock.invalidate('trace'); });
-    const wake = rest.listen(() => { wall.current = clock.now(); sync(); if (!rest.resting) { dirty.current = true; clock.invalidate('trace'); } });
-    const offTl = timeline.onChange(() => { dirty.current = true; clock.invalidate('trace'); });
+    const off = onFrame(() => { wall.current = clock.now(); sync(); if (rest.resting) return; dirty.current = true; clock.invalidate('trace', DOM); });
+    const wake = rest.listen(() => { wall.current = clock.now(); sync(); if (!rest.resting) { dirty.current = true; clock.invalidate('trace', DOM); } });
+    const offTl = timeline.onChange(() => { dirty.current = true; clock.invalidate('trace', DOM); });
     const tick = clock.on('tween', () => { if (dirty.current || hold.current) { dirty.current = false; draw(); } });
     wall.current = clock.now();
     sync();
     return () => { off(); offTl(); tick(); wake(); hold.current?.release(); hold.current = null; };
   }, [h]);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { sync(); }, [range, stripDays]);  // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { ease.current.retarget(); dirty.current = true; clock.invalidate('trace'); }, [range, chosen, smooth, ekg, lane, h, hid]);
+  useEffect(() => { ease.current.retarget(); dirty.current = true; clock.invalidate('trace', DOM); }, [range, chosen, smooth, ekg, lane, h, hid]);
 
   // The crosshair: a mouse over the chart, or a finger dragged on it, reads every trace at that moment. (The box's left edge is read as the pointer comes onto it or presses, and again
   // after a scroll or a resize, never in a move.)
   const left = useRef(0), box = useRef<HTMLDivElement>(null), over = useRef(false);
   const readLeft = () => { if (box.current) left.current = box.current.getBoundingClientRect().left; };
-  const redraw = () => { dirty.current = true; clock.invalidate('trace'); };
+  const redraw = () => { dirty.current = true; clock.invalidate('trace', DOM); };
   const setCross = (e: React.PointerEvent) => { cross.current = e.clientX - left.current; redraw(); };
   const clearCross = () => { over.current = false; cross.current = null; redraw(); };
   useEffect(() => {

@@ -36,6 +36,7 @@ import { cordToneInto } from '../lobule/from2d/lobule-look.generated.js';
 import { useTokens } from '../lobule/from2d/lobule-paint.generated.js';
 import { PlateClient, type PlateExtra } from '../lobule/plate-client.ts';
 import type { StrandDetail } from '../lobule/strand-detail-layer.ts';
+import type { DetailTissue } from '../lobule/strand-detail-worker.ts';
 import type { Camera } from 'three';
 import { ATLAS_W, collagenInput, paintCollagenWorld } from '../lobule/collagen-paint.ts';
 import { CollagenAtlas } from '../lobule/collagen-atlas.ts';
@@ -221,7 +222,9 @@ export class Lobule3D {
   private texSpare: Texture | null = null;
   private askedKey = '';
   private readonly plateQ = plateQuantizer();
-  private plateReady: { key: string; bmp: ImageBitmap; look: string; coll: ImageBitmap | null; strands: ImageBitmap | null; strandStain: StainKind } | null = null;
+  private plateReady: { key: string; bmp: ImageBitmap; look: string; coll: ImageBitmap | null; strands: ImageBitmap | null; strandStain: StainKind; tissue: DetailTissue } | null = null;
+  /** What the tissue plate on screen was painted for (the worker's own ask), so the detail window can paint it again; null for a plate painted on the page (no window then). */
+  private plateParams: DetailTissue | null = null;
   /** The strands (strands.ts): the look's colour layer on screen, the next look's while it crossfades in, and the arrival times. */
   private strNow: Texture | null = null;
   private strNext: Texture | null = null;
@@ -334,8 +337,10 @@ export class Lobule3D {
     const never = new DataTexture(new Uint8Array([255, 128, 0, 0]), 1, 1); never.needsUpdate = true;
     if (this.tex) { this.tex.flipY = true; this.tex.premultiplyAlpha = true; this.tex.generateMipmaps = true; this.tex.minFilter = LinearMipmapLinearFilter; this.tex.magFilter = LinearFilter; this.tex.anisotropy = 4; }
     const blank = new DataTexture(new Uint8Array(4), 1, 1); blank.needsUpdate = true; this.blankColl = blank;
+    // (the strands' uniforms are the stain's: the vessels read the same objects, so what lies behind a channel is what the plate lays: cel3d.ts (RET_BEHIND_GLSL))
+    const bh = this.retU.behind; bh.uBehindSide.value = 2 * PLATE_BOX * R;
     this.marksMat = new ShaderMaterial({ name: 'lobule marks',
-      vertexShader: LOBULE_PLATE_VS, fragmentShader: LOBULE_PLATE_FS, uniforms: { map: { value: this.tex ?? blank }, mapB: { value: blank }, mapC: { value: blank }, mapCB: { value: blank }, mapT: { value: never }, uP: { value: new Vector3() }, mixB: { value: 0 }, opacity: { value: 1 }, uDpr: MICRO_DPR, fade: this.fade, uBase: { value: new Vector3() }, uBaseK: { value: 0 }, uCv: { value: new Vector4() }, uCvCol: { value: new Vector3() }, uScarK: { value: 1 }, uSide: { value: 2 * PLATE_BOX * R }, uTri: { value: 0 }, uTriLoose: { value: new Vector3() }, uTriBase: { value: new Vector3() }, uTriDense: { value: new Vector3() }, uTriRef: { value: new Vector2(0.5, 0.5) }, uTriCyto3: { value: new Vector3() }, uTriCyto1: { value: new Vector3() }, uStr: { value: blank }, uStrB: { value: blank }, uStrT: { value: blank }, uStrK: { value: 1 }, uSG: { value: 0 }, uTG: { value: 0 }, uVG: { value: 0 }, uStainRet: { value: 0 }, uStainTri: { value: 0 }, uStrD: { value: blank }, uDet: { value: new Vector4(0, 0, 1, 0) }, uDetHalf: { value: 0 } },   // (a new plate is MIXED in by the one shader, mapB at mixB, never drawn as a second layer: two see-through layers at 1-e and e leave a quarter of the page showing at the middle of the fade, a flash on every swap)
+      vertexShader: LOBULE_PLATE_VS, fragmentShader: LOBULE_PLATE_FS, uniforms: { map: { value: this.tex ?? blank }, mapB: { value: blank }, mapC: { value: blank }, mapCB: { value: blank }, mapT: { value: never }, uP: { value: new Vector3() }, mixB: { value: 0 }, opacity: { value: 1 }, uDpr: MICRO_DPR, fade: this.fade, uBase: { value: new Vector3() }, uBaseK: { value: 0 }, uCv: { value: new Vector4() }, uCvCol: { value: new Vector3() }, uScarK: { value: 1 }, uSide: { value: 2 * PLATE_BOX * R }, uTri: { value: 0 }, uTriLoose: { value: new Vector3() }, uTriBase: { value: new Vector3() }, uTriDense: { value: new Vector3() }, uTriRef: { value: new Vector2(0.5, 0.5) }, uTriCyto3: { value: new Vector3() }, uTriCyto1: { value: new Vector3() }, uStr: bh.uStr, uStrB: { value: blank }, uStrT: bh.uStrT, uStrK: { value: 1 }, uSG: bh.uSG, uTG: bh.uTG, uVG: bh.uVG, uStainRet: { value: 0 }, uStainTri: { value: 0 }, uStrD: bh.uStrD, uDet: bh.uDet, uDetHalf: bh.uDetHalf, mapD: { value: blank }, uDetT: { value: 0 } },   // (a new plate is MIXED in by the one shader, mapB at mixB, never drawn as a second layer: two see-through layers at 1-e and e leave a quarter of the page showing at the middle of the fade, a flash on every swap)
       transparent: false, depthWrite: false, depthTest: true, side: DoubleSide,   // (depth-TESTED, writing none: the vessels still draw over it, and the sinusoid scene that stands over the lobule at the dive's landing hides it; it was depth-blind, so Disse's lining, the septa and the tracts were painted over the whole sinusoid until the lobule dropped out, then popped off: 23 Nov)
       blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
     });
@@ -911,7 +916,7 @@ export class Lobule3D {
           // (no worker after all: the next step paints here)
           if (!bmp) { this.askedKey = ''; if (first) this.onPlateIn?.(); return; }
           if (this.askedKey !== key) { bmp.close(); extra?.collagen?.close(); extra?.strands?.close(); return; }
-          this.plateReady = { key, bmp, look, coll: extra?.collagen ?? null, strands: extra?.strands ?? null, strandStain: strandWant }; this.crossT = 0;
+          this.plateReady = { key, bmp, look, coll: extra?.collagen ?? null, strands: extra?.strands ?? null, strandStain: strandWant, tissue: { s: quant(s), zones, stain } }; this.crossT = 0;
           if (first) this.onPlateIn?.();
         });
       }
@@ -952,7 +957,7 @@ export class Lobule3D {
         if (rd.coll) { this.atlas.commit(); this.collLook = rd.look; }
         if (this.strNext) { this.strNow?.dispose(); this.strNow = this.strNext; this.strNext = null; this.strandStain = rd.strandStain; }   // (the old look's atlas is disposed here: no spare is kept)
         this.syncColl();
-        this.marksKey = rd.key; this.plateReady = null; this.crossT = 0;
+        this.marksKey = rd.key; this.plateParams = rd.tissue; this.plateReady = null; this.crossT = 0;
         return key !== rd.key;   // (the goal moved on while it faded in: the next plate is asked next frame)
       }
       return true;
@@ -981,7 +986,7 @@ export class Lobule3D {
   }
   private paintMarks(key: string, s: PlateState): void {
     const f = this.flat, zones = f.layers.zones, stain = this.stainShown;
-    this.marksKey = key;
+    this.marksKey = key; this.plateParams = null;
     this.paints++;
     if (!this.canvas || !this.tex) return;
     const ctx = this.canvas.getContext('2d');
@@ -1042,13 +1047,16 @@ export class Lobule3D {
         this.detailLoading = true;
         void import('../lobule/strand-detail-layer.ts').then((m) => {
           const mu = this.marksMat.uniforms;
-          this.detail = new m.StrandDetail({ uStrD: mu.uStrD!, uDet: mu.uDet!, uDetHalf: mu.uDetHalf! }, this.blankColl, () => clock.invalidate('strand-detail'));
+          this.detail = new m.StrandDetail({ uStrD: mu.uStrD!, uDet: mu.uDet!, uDetHalf: mu.uDetHalf!, mapD: mu.mapD!, uDetT: mu.uDetT! }, this.blankColl, () => clock.invalidate('strand-detail'));
           clock.invalidate('strand-detail');
         });
       }
       return false;
     }
-    return this.detail.step({ camera, plate: this.marks, side: 2 * PLATE_BOX * LOBULE_R, devW: camW * MICRO_DPR.value, moving: camMoving, calm, now: clock.now(), look: f.look, half, stain });
+    return this.detail.step({
+      camera, plate: this.marks, side: 2 * PLATE_BOX * LOBULE_R, devW: camW * MICRO_DPR.value, moving: camMoving, calm, now: clock.now(),
+      look: f.look, half, stain, plateKey: this.marksKey, tissue: this.plateParams,
+    });
   }
   /** The graphics context came back (Stage.tsx rebuild): the atlas went with it and its pixels are gone, so it is painted again on the next step. */
   contextRestored(): void {

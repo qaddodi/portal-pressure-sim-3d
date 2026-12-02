@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { clock } from '../../../clock/frame.ts';
+import { clock, DOM } from '../../../clock/frame.ts';
 import { Chart } from '../Chart.tsx';
 import { waitingFrame } from '../fit.ts';
 import type { ChartPainter } from '../painter.ts';
@@ -91,7 +91,7 @@ function ParamCurveCard({ tool, slide = null, live = null, fpOf, run, id, height
     const G = out.current?.G, span = G ? Math.abs(G.x1 - G.x0) || 1 : 1;
     const draw = () => { if (out.current && shown.current != null) painter.current?.show(withAtX(out.current, shown.current), false); };
     if (reduce || Math.abs(goalX - shown.current) < 0.001 * span) { shown.current = goalX; draw(); return; }
-    const hold = clock.hold('chart:curve');
+    const hold = clock.hold('chart:curve', DOM);
     let first = true;
     const off = clock.on('tween', (fi) => {
       shown.current = headStep(shown.current!, goalX, first ? HEAD_DT0 : fi.dt / 1000); first = false;

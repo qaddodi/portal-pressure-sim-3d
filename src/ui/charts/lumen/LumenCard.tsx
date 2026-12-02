@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { clock } from '../../../clock/frame.ts';
+import { clock, DOM } from '../../../clock/frame.ts';
 import { Chart, type ChartCtx } from '../Chart.tsx';
 import type { ChartPainter } from '../painter.ts';
 import { createFollow, lumenAria, pctI, type LumenParams } from './model.ts';
@@ -23,7 +23,7 @@ export function LumenCard({ params, vessel = 'PV_TRUNK', stented = null, site = 
     const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!shown.current || reduce) { f.snap(t.stenosis, t.thrombus); if (ctx.current) painter.current?.show(frameNow(), false); shown.current = true; return; }
     if (!f.goal(t.stenosis, t.thrombus, clock.now())) { if (ctx.current) painter.current?.show(frameNow(), true); return; }
-    const hold = clock.hold('chart:lumen');
+    const hold = clock.hold('chart:lumen', DOM);
     const off = clock.on('tween', (fi) => {
       const moving = f.at(fi.time);
       if (ctx.current) painter.current?.show(frameNow(), false);

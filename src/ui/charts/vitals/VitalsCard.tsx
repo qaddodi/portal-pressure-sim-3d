@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { clock } from '../../../clock/frame.ts';
+import { clock, DOM } from '../../../clock/frame.ts';
 import { latest, onFrame } from '../../../engine/index.ts';
 import { beatWalk, ekgSeries, walkBeats } from '../../tests/copied/ekg.copied.js';
 import { feed, startFeed } from '../../tests/feed.ts';
@@ -94,25 +94,25 @@ export function VitalsCard({ tool, fp = null }: { tool: Rec; fp?: Rec | null }) 
   };
 
   const draw = () => { const c = ctx.current, p = painter.current; if (c && p) p.show(build(c), false); if (label.current !== told.current) { told.current = label.current; say(label.current); }
-    if (moving.current) clock.invalidate('vitals'); };
+    if (moving.current) clock.invalidate('vitals', DOM); };
 
   useEffect(() => {
     startFeed();
-    void feed.backfill(SPAN_S).then(() => clock.invalidate('vitals'));
-    const release = feed.want('vitals', SPAN_S, () => { if (rest.resting) return; dirty.current = true; clock.invalidate('vitals'); });
+    void feed.backfill(SPAN_S).then(() => clock.invalidate('vitals', DOM));
+    const release = feed.want('vitals', SPAN_S, () => { if (rest.resting) return; dirty.current = true; clock.invalidate('vitals', DOM); });
     let hd: { release(): void } | null = null;
     const sync = () => {
       const f = latest.frame, run = !!f?.running && !rest.resting;
-      if (run && !hd) hd = clock.hold('vitals', { steady: true }); else if (!run && hd) { hd.release(); hd = null; }
+      if (run && !hd) hd = clock.hold('vitals', { steady: true, draws: 'dom' }); else if (!run && hd) { hd.release(); hd = null; }
     };
-    const off = onFrame(() => { wall.current = clock.now(); sync(); if (!rest.resting) clock.invalidate('vitals'); });
-    const wake = rest.listen(() => { wall.current = clock.now(); sync(); if (!rest.resting) { dirty.current = true; clock.invalidate('vitals'); } });
+    const off = onFrame(() => { wall.current = clock.now(); sync(); if (!rest.resting) clock.invalidate('vitals', DOM); });
+    const wake = rest.listen(() => { wall.current = clock.now(); sync(); if (!rest.resting) { dirty.current = true; clock.invalidate('vitals', DOM); } });
     const tick = clock.on('tween', () => { if (hd || (moving.current && !rest.resting) || dirty.current) { dirty.current = false; draw(); } });
     wall.current = clock.now();
     sync();
     return () => { off(); tick(); wake(); hd?.release(); release(); };
   }, []);  // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { dirty.current = true; clock.invalidate('vitals'); }, [fp, ids, hold, rail]);
+  useEffect(() => { dirty.current = true; clock.invalidate('vitals', DOM); }, [fp, ids, hold, rail]);
 
   return (
     <div className="pz-vitals">

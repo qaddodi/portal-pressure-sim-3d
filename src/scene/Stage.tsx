@@ -259,7 +259,12 @@ function SceneBridge() {
     };
     apply();
     const off = clock.on('camera', apply, 1);
-    const offGov = clock.on('tags', (f) => { if (!useSettings.getState().autoDetail) return; const was = gov.drop; if (govern(gov, f.time, f.dt, f.prevMs, f.pace) !== was) { clock.cancel(settle); settle = clock.after(apply, 200); } }, 90);
+    // (only a frame that followed a frame that drew the figure: a card glide's frames cost the figure nothing, and would read as calm)
+    const offGov = clock.on('tags', (f) => {
+      if (!useSettings.getState().autoDetail || !f.prevFig) return;
+      const was = gov.drop;
+      if (govern(gov, f.time, f.dt, f.prevMs, f.pace) !== was) { clock.cancel(settle); settle = clock.after(apply, 200); }
+    }, 90);
     const un = useSettings.subscribe(apply);
     // (a window that grows past the pixel budget, or shrinks back under it, changes the ratio at once)
     window.addEventListener('resize', apply);

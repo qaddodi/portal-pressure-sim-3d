@@ -52,6 +52,10 @@ The app draws it in `src/scene/lobule/trichrome.ts` (its Reticulin section: the 
   the camera rests on a zoomed view, the strands on screen are painted again by the same painter at the screen's resolution and laid over the plate's picture. `tests/strand-detail.test.ts`.
 - ROOT CAUSE, vessel line: the lumen edge was read from the facing's slope per pixel quad, which differs on every facet and ring, so the black line wandered and stair-stepped. It is now measured in
   the facing's sine (`RET_LUMEN_S`), linear across any round tube.
+- The same window repaints the tissue plate's own faint strokes (Disse's lining and the rest of the painter's picture) with the painter's own scale and corner, so they are as sharp as the strands.
+- ROOT CAUSE, pink outline: under a stain a channel's outer share and its hull were one fixed cord pink (to hide the dark floor between the cells), so a channel through a septum wore a pink band.
+  They now wear what is behind them: the plate's strands (same arrival times, stain half and detail window) over the cords' pink (`retBehind` in `MICRO_FS` and `MICRO_INK_FS`);
+  a wall's hull stays the black framework. The plate and the vessels read one set of uniform objects.
 - Cells are covered from the first trace of collagen (`TRI_COVER`), so no ghost nuclei show through a septum's soft edge (every stain).
 
 ## Rejected

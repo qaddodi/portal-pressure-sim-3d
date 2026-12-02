@@ -73,7 +73,7 @@ export const TIPS_CANDIDACY: CopiedDeck = {
      },
      {
       "text": "HVPG, where measured",
-      "cut": ">20 mmHg",
+      "cut": "≥20 mmHg",
       "note": "not given"
      }
     ],
@@ -83,7 +83,7 @@ export const TIPS_CANDIDACY: CopiedDeck = {
    "site": "sin",
    "title": "A high bilirubin and MELD do not rule out a preemptive TIPS",
    "line": "Place a covered TIPS within 72 hours, ideally within 24, to lower the PPG of {ppg}. Once he meets the criteria, his bilirubin and MELD do not exclude it.",
-   "notes": "Baveno VIII 5.31 sets the criteria for a preemptive TIPS after esophageal or GOV1 bleeding: Child–Pugh C 10 to 13, or Child–Pugh B above 7 with active bleeding at the first endoscopy, or an HVPG of more than 20 mmHg at the time of the bleed. Acute-on-chronic liver failure, overt encephalopathy and severe alcohol-associated hepatitis are not absolute contraindications either (5.33). AASLD 2024 (statement 32) gives the same Child–Pugh criteria. Its text adds that mortality after an early TIPS is high when the MELD score is above 19, but still lower than with standard therapy, and that transplant candidacy is assessed promptly.",
+   "notes": "Baveno VIII 5.31 sets the criteria for a preemptive TIPS after esophageal or GOV1 bleeding: Child–Pugh C 10 to 13, or Child–Pugh B above 7 with active bleeding at the first endoscopy, or an HVPG of 20 mmHg or more at the time of the bleed. Acute-on-chronic liver failure, overt encephalopathy and severe alcohol-associated hepatitis are not absolute contraindications either (5.33). AASLD 2024 (statement 32) gives the same Child–Pugh criteria. Its text adds that mortality after an early TIPS is high when the MELD score is above 19, but still lower than with standard therapy, and that transplant candidacy is assessed promptly.",
    "ask": [
     "Which findings do not exclude a preemptive TIPS in a patient who meets the criteria?",
     "Acute-on-chronic liver failure, overt encephalopathy, a high bilirubin, the MELD score and severe alcohol-associated hepatitis (Baveno VIII 5.33)."

@@ -54,7 +54,7 @@ export const DECK: CopiedDeck = {
   ],
   [
    "Name the three ways a patient qualifies for a preemptive TIPS.",
-   "Child–Pugh C 10–13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG >20 mmHg at the bleed (Baveno VIII 5.31)."
+   "Child–Pugh C 10–13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG ≥20 mmHg at the bleed (Baveno VIII 5.31)."
   ]
  ],
  "topic": "more",
@@ -348,7 +348,7 @@ export const DECK: CopiedDeck = {
       "note": "not B"
      },
      [
-      "**HVPG** at the bleed >20 mmHg",
+      "**HVPG** at the bleed ≥20 mmHg",
       "hvpg",
       ">",
       20
@@ -367,11 +367,11 @@ export const DECK: CopiedDeck = {
    "kicker": "Variceal bleeding",
    "site": "sin",
    "title": "Three ways into an early TIPS, and one of them is a pressure",
-   "line": "Child–Pugh C qualifies him for an early TIPS. His HVPG of {hvpg} would not: that criterion needs {>20 mmHg} at the bleed.",
-   "notes": "Baveno VIII 5.31: a preemptive covered TIPS within 72 hours, ideally within 24, for Child–Pugh C 10–13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG >20 mmHg at the time of the bleed. The first two come from the 2010 early TIPS trial, the third from an earlier trial in which the HVPG alone selected the patients. The model reads only the HVPG; Child–Pugh is his history.",
+   "line": "Child–Pugh C qualifies him for an early TIPS. His HVPG of {hvpg} would not: that criterion needs {>=20 mmHg} at the bleed.",
+   "notes": "Baveno VIII 5.31: a preemptive covered TIPS within 72 hours, ideally within 24, for Child–Pugh C 10–13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG ≥20 mmHg at the time of the bleed. The first two come from the 2010 early TIPS trial, the third from an earlier trial in which the HVPG alone selected the patients. The model reads only the HVPG; Child–Pugh is his history.",
    "ask": [
     "Name the three criteria for a preemptive TIPS.",
-    "Child–Pugh C 10–13; Child–Pugh B >7 with active bleeding at endoscopy; an HVPG >20 mmHg at the bleed."
+    "Child–Pugh C 10–13; Child–Pugh B >7 with active bleeding at endoscopy; an HVPG ≥20 mmHg at the bleed."
    ]
   },
   {

@@ -133,7 +133,7 @@ export const SAY_MORE: Record<string, Record<string, string>> = {
     groszmann: 'In another patient, an HVPG <10 mmHg and no varices. Timolol prevented neither varices nor bleeding, and caused more serious adverse events.',
     bleed: 'Child–Pugh C 11, banded this morning, octreotide running. One unit is in; the transfusion trial asked when to give the next.',
     'transfusion-arms': 'Two more units raise his portal pressure. In the trial the HVPG rose only in the liberal arm, and survival was lower.',
-    'who-tips': 'Child–Pugh C qualifies him for an early TIPS. His HVPG would not: that criterion needs >20 mmHg at the bleed.',
+    'who-tips': 'Child–Pugh C qualifies him for an early TIPS. His HVPG would not: that criterion needs ≥20 mmHg at the bleed.',
     earlytips: 'The 2010 trial: a covered TIPS within 72 hours in high-risk patients improved one-year survival. Watch the PPG fall and the sinusoidal flow go with it.',
     lvtips: 'The second trial took any Child–Pugh B or C, a wider group than today\'s criteria. Transplant-free survival was again better with an early TIPS.',
     monescillo: 'Here the HVPG alone chose who was randomized: ≥20 mmHg within 24 hours. An early TIPS lowered treatment failure.',

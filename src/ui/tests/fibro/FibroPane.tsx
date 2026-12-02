@@ -3,7 +3,7 @@
 // stiffness bar with Baveno VIII's cut-offs (the B10 stiff card). The Liver / Spleen switch sits above the map. The map runs only while the Tests card is on this pane; paused or under Reduce Motion
 // it is drawn once and held. The number it shows is also what the figure's FibroScan probe shows (probe-state.ts).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { clock } from '../../../clock/frame.ts';
+import { clock, DOM } from '../../../clock/frame.ts';
 import { latest } from '../../../engine/index.ts';
 import { fibroRows } from '../readings-rows.ts';
 import { Chart, type ChartCtx } from '../../charts/Chart.tsx';
@@ -74,7 +74,7 @@ export function FibroPane({ plot, noteAside = false, slide = false, bar = true, 
   const dirty = useRef(true), lastSt = useRef(0), snap = useRef(true);
   const under = useMemo(() => {
     const u = elastogramUnder(FIELDS) as ReturnType<typeof elastogramUnder> & { onReady?: () => void };
-    u.onReady = () => { dirty.current = true; clock.invalidate(TAG); };
+    u.onReady = () => { dirty.current = true; clock.invalidate(TAG, DOM); };
     return u;
   }, []);
 
@@ -117,18 +117,18 @@ export function FibroPane({ plot, noteAside = false, slide = false, bar = true, 
     let hold: { release(): void } | null = null;
     const sync = () => {
       const run = !!latest.frame?.running && !reducedMotion() && !document.hidden && !rest.resting;
-      if (run && !hold) hold = clock.hold(TAG, { steady: true }); else if (!run && hold) { hold.release(); hold = null; }
+      if (run && !hold) hold = clock.hold(TAG, { steady: true, draws: 'dom' }); else if (!run && hold) { hold.release(); hold = null; }
     };
     sync();
     const tick = clock.on('tween', (f) => { sync(); if (dirty.current || hold) { dirty.current = false; draw(f.time); } });
-    const wake = rest.listen(() => { sync(); if (!rest.resting) { dirty.current = true; clock.invalidate(TAG); } });
+    const wake = rest.listen(() => { sync(); if (!rest.resting) { dirty.current = true; clock.invalidate(TAG, DOM); } });
     return () => { tick(); wake(); hold?.release(); };
   }, [draw]);
   // a change of exam shows its own number at once, never eased across from the other organ's; any change of what is shown draws again
-  useEffect(() => { snap.current = true; dirty.current = true; clock.invalidate(TAG); }, [organ]);
-  useEffect(() => { dirty.current = true; clock.invalidate(TAG); }, [model, h, json]);
+  useEffect(() => { snap.current = true; dirty.current = true; clock.invalidate(TAG, DOM); }, [organ]);
+  useEffect(() => { dirty.current = true; clock.invalidate(TAG, DOM); }, [model, h, json]);
   // a card zoom opened or went home: the canvas has a new pixel ratio, so the map's radius (in canvas pixels) is worked out again
-  useEffect(() => onZoomK(() => { dirty.current = true; clock.invalidate(TAG); }), []);
+  useEffect(() => onZoomK(() => { dirty.current = true; clock.invalidate(TAG, DOM); }), []);
   // the probe on the figure stops reading when the pane goes
   useEffect(() => () => setFibroProbe({ txt: null, kpa: null }), []);
 
