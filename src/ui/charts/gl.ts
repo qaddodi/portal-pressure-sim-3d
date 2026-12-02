@@ -44,6 +44,31 @@ type Surface = HTMLCanvasElement | OffscreenCanvas;
  *  when the context is made again (its programs and textures must be made again then). It may change any GL state; the drawer sets back what the shapes need after it. */
 export type Under = (gl: WebGL2RenderingContext, w: number, h: number, gen: number) => void;
 
+/** How many texture units a picture under the shapes may bind (the floor every phone meets is 16; the pictures use two). */
+export const UNDER_UNITS = 8;
+/**
+ * A picture that draws into a texture of its own first (the stomach's field, drawn once and copied): `draw` runs with that texture's framebuffer bound, sized to it, and with the texture taken off
+ * every unit, so it can never be read while it is written (a feedback loop: WebGL refuses the draw and the picture is black, 2 Dec). Afterwards the chart's own target is bound again: the drawer
+ * draws an under into the default framebuffer, always, so it is set back by name, never by reading what was bound (that read is wrong once anything in between has bound something else).
+ */
+export function drawIntoTexture(gl: WebGL2RenderingContext, fbo: WebGLFramebuffer, tex: WebGLTexture, side: number, draw: () => void): void {
+  const unit = gl.getParameter(gl.ACTIVE_TEXTURE) as number;
+  for (let i = 0; i < UNDER_UNITS; i++) {
+    gl.activeTexture(gl.TEXTURE0 + i);
+    if (gl.getParameter(gl.TEXTURE_BINDING_2D) === tex) gl.bindTexture(gl.TEXTURE_2D, null);
+  }
+  gl.activeTexture(unit);
+  const scissor = gl.isEnabled(gl.SCISSOR_TEST), stencil = gl.isEnabled(gl.STENCIL_TEST);
+  gl.disable(gl.SCISSOR_TEST); gl.disable(gl.STENCIL_TEST);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.viewport(0, 0, side, side);
+  try { draw(); } finally {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (scissor) gl.enable(gl.SCISSOR_TEST);
+    if (stencil) gl.enable(gl.STENCIL_TEST);
+  }
+}
+
 /** One WebGL2 context on a surface, with the chart program: paint(mesh, …) draws a mesh into the surface's buffer. */
 class Drawer {
   private gl: WebGL2RenderingContext | null = null;

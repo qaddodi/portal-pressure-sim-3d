@@ -12,6 +12,7 @@ One axis, one record: the Chart picks how much detail to draw from how much time
 ## The rules (all in `lod.ts`, one place)
 
 - **Detail:** the coarsest tier whose bin is under half a pixel (`maxBinFor(span, px)`), asked of the record per visit piece, so a line is never more than about two points a pixel; `capPoints` keeps the lowest and highest point of every pixel column as a last guard.
+- **Smoothed when zoomed out (owner, 2 Dec).** A pixel that holds more than about half a beat (0.4 s) cannot show the beat, so a pulsatile line there is its mean, taken over buckets of at least a pixel and three beats, with a faint trough-to-peak band behind it (`smoothFor`, `bucketBand`). The beats are drawn as a line only once a pixel holds less than that, one rule on every lane and every scale.
 - **Beats / Mean** (`useBig.mean`, default Beats): for windows of two minutes or less, Mean draws the trailing 6 s mean of the beats instead of the beats (Over time's Smooth).
 - **Ticks:** 1, 2, 5, 10, 15, 30 s; 1, 2, 5, 10, 15, 30 min; 1, 2, 3, 6, 12 h; then day numbers. Inside a visit they count its own time; on the days between they are the hour into the disease day, or day numbers when a tick needs a day or more.
 - **Words along the axis never touch.** The crosshair's moment, a visit's length and the ticks are placed by priority (`placeWords`), each only where it clears the words already placed by 8 px.

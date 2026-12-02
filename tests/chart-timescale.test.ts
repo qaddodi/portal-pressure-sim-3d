@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { paceOf, visitPieces, VISIT_MIN_PX } from '../src/ui/bigtime/pace.ts';
-import { asBand, capPoints, clockWord, lengthWord, maxBinFor, meanChoice, placeWords, showsEkg, ticksOf, trailingMean, TICK_STEPS_S, type AxisWord } from '../src/ui/bigtime/lod.ts';
+import { asBand, bucketBand, smoothFor, SMOOTH_ABOVE_S_PER_PX, capPoints, clockWord, lengthWord, maxBinFor, meanChoice, placeWords, showsEkg, ticksOf, trailingMean, TICK_STEPS_S, type AxisWord } from '../src/ui/bigtime/lod.ts';
 import { bigFrame, type BigIn } from '../src/ui/bigtime/frame.ts';
 import { MEASURES, TRACE_KEY_OF } from '../src/ui/bigtime/measures.ts';
 import { fullOf } from '../src/ui/bigtime/use-data.ts';
@@ -200,4 +200,36 @@ test('the EKG lane takes its beats from the record when the caller gives none, a
   assert.ok(!own(WINDOWS['2 min']!));
   const none: RecordSource = { ...fake, beats: () => new Float64Array(0) };
   assert.ok(!bigFrame(inp({ win: WINDOWS['10 s']!, ekg: null, rec: none }), ctxOf('light', 1024)).geo.lanes.some((l) => l.id === 'ekg'), 'no beats kept, no lane');
+});
+
+test('very zoomed out the lines are smoothed: a pixel that holds more than half a beat draws the mean, never the beats', () => {
+  assert.ok(!smoothFor(SMOOTH_ABOVE_S_PER_PX - 0.01) && smoothFor(SMOOTH_ABOVE_S_PER_PX + 0.01));
+  // 0.1 s bins with a beat in them (period 0.8 s, amplitude 2): bucketed at 1.33 s a pixel, the swing is gone, the trough and peak of the beats are kept
+  const n = 480, x = Float64Array.from({ length: n }, (_, i) => i * 0.1 * S), m = Float32Array.from({ length: n }, (_, i) => 10 + 2 * wave(x[i]!));
+  const lo = Float32Array.from(m, (v) => v - 0.2), hi = Float32Array.from(m, (v) => v + 0.2);
+  const b = bucketBand(x, lo, hi, m, n, 1.33);
+  assert.ok(b.x.length <= 25 && b.x.length >= 18);
+  assert.ok(Math.max(...b.mean) - Math.min(...b.mean) < 0.5, 'the mean line does not swing with the beat');
+  assert.ok(Math.min(...b.lo) <= 7.9 && Math.max(...b.hi) >= 12.1, 'no trough or peak is lost');
+  // the same through the frame, with a record whose finest tiers are all it keeps (the owner's screenshot: a 48 s visit on a day axis drew each pressure as a scribble)
+  const FINE = [0.004, 0.1].map((t) => t * S);
+  const fine: RecordSource = {
+    ...fake,
+    band(key, a, bb, maxBin) {
+      const bin = [...FINE].reverse().find((t) => t <= maxBin + 1e-15) ?? FINE[0]!, k = Math.floor((bb - a) / bin) + 1;
+      const xs = Float64Array.from({ length: k }, (_, i) => a + i * bin), mm = Float32Array.from(xs, (v) => 10 + 2 * wave(v));
+      return { x: xs, lo: Float32Array.from(mm, (v) => v - 0.2), hi: Float32Array.from(mm, (v) => v + 0.2), mean: mm, n: k, bin };
+    },
+  };
+  for (const w of [330, 760, 1340]) {
+    const { frame, geo } = bigFrame(inp({ rec: fine, on: ['pv'], win: [0, 120], ekg: null }), ctxOf('light', w));
+    const v = geo.visits[0]!, lane = geo.lanes.find((l) => l.id === 'p')!;
+    const inside = frame.shapes.filter((s): s is PathShape => s.k === 'path' && s.pts.length >= 4 && s.pts.filter((_, i) => i % 2 === 0).every((px) => px >= v.x0 - 1 && px <= v.x1 + 1));
+    assert.ok(inside.length >= 1, `${w} px: a line inside the first visit`);
+    for (const p of inside) {
+      const ys = p.pts.filter((_, i) => i % 2 === 1);
+      assert.ok(Math.max(...ys) - Math.min(...ys) < lane.h * 0.06, `${w} px: the line swings ${(Math.max(...ys) - Math.min(...ys)).toFixed(1)} px in a lane ${lane.h.toFixed(0)} px tall`);
+      assert.ok(p.pts.length / 2 <= Math.ceil(v.x1 - v.x0) + 2, `${w} px: no more than a point a pixel`);
+    }
+  }
 });
