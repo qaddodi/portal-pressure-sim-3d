@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { COURSES } from '../src/scene/circuit/course.ts';
-import { CIRCUIT_D, CIRCUIT_LABELS, CIRCUIT_NODES, CIRCUIT_TREES, CIRCUIT_ZONES, CUSTOM_EDGES, CUSTOM_SHUNT_PATH, LANE_CAPTIONS, NODE_CIRCUIT, RES_LABEL, RES_LIVER, RES_SIZES, ROUTER_STATIONS, ZONE_SHORT } from '../src/scene/circuit/data.copied.ts';
+import { CIRCUIT_D, CIRCUIT_LABELS, CIRCUIT_NODES, CIRCUIT_TREES, CIRCUIT_ZONES, CUSTOM_EDGES, LANE_CAPTIONS, NODE_CIRCUIT, RES_LABEL, RES_LIVER, RES_SIZES, ROUTER_STATIONS, ZONE_SHORT } from '../src/scene/circuit/data.copied.ts';
 import { mapToScene } from '../src/scene/circuit/map.ts';
 import { CIRCUIT_ATTRIBUTES } from '../src/scene/circuit/geometry.ts';
 import { PEEL_SPAN, peelAt, peelRank, peelSlope } from '../src/scene/circuit/peel.ts';
@@ -22,7 +22,7 @@ import { createCircuitShared } from '../src/scene/circuit/uniforms.ts';
 import { ProcedureLayer } from '../src/scene/procedures/layer.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { createRouter } from '../src/scene/circuit/router.copied.js';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { customShuntCourse } from '../src/scene/circuit/custom-course.ts';
 import { sceneSource } from './helpers/scene-source.ts';
 
 // ── the flow peel's tangent ──
@@ -289,12 +289,12 @@ test('a custom shunt lies on the body too: drawn with the body before the map is
   assert.equal(o.group.visible, true, 'and on the map');
   const len1 = (o.toon.uniforms.len as { value: number }).value;
   assert.notEqual(len0, len1, 'the flow marks keep their pitch: the length is the body course\'s, then the map course\'s');
-  // the body course is the anatomy path's: the tube begins at the plate's own start of it
-  const a = CUSTOM_SHUNT_PATH[id]!.match(/-?[\d.]+/g)!.map(Number);
+  // the body course is the one laid on the 3D veins (circuit/custom-course.ts; the retired plate path missed the veins it names): the tube begins on its portal vein
+  const a0 = customShuntCourse(id, t.pickCourses().find((c) => c.id === id)!.body!.radius)!.pts[0]!;
   const pos = (o.group.children[0] as unknown as { geometry: { getAttribute(n: string): { count: number; getX(i: number): number; getY(i: number): number } } }).geometry.getAttribute('position');
   let best = Infinity;
-  for (let i = 0; i < pos.count; i++) best = Math.min(best, Math.hypot(pos.getX(i) - x3(a[0]!), pos.getY(i) - y3(a[1]!)));
-  assert.ok(best < 0.02, `the tube starts where the anatomy's path does (${best})`);
+  for (let i = 0; i < pos.count; i++) best = Math.min(best, Math.hypot(pos.getX(i) - a0[0], pos.getY(i) - a0[1]));
+  assert.ok(best < 0.02, `the tube starts where its laid course does, on its portal vein (${best})`);
   // closed: it eases out and is let go; opened again, one tube stands, not two
   t.routeOpen({});
   for (let i = 0; i < 30; i++) t.update(50, ctx());
