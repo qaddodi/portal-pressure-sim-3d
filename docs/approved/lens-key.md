@@ -14,6 +14,12 @@ Study: the lens key placement page (artifact, project files `mocks/lens-key-plac
 
 The screen decides, never what fits: one line on a wide screen; two short lines (the name and unit over the scale or swatches) beside a phone's or an upright iPad's pill and on a sideways phone's pill (`keyFormOf`). Where a phone's row is narrower than a row of the key, the row wraps (the unit under the name, the swatches in two rows, the bar shorter, never under 2 em) and the key grows taller. It never gives up its name or its unit to fit. The words card keeps room for a key taller than its foot before the card shows (`keyRise`, `--key-rise`), so a card never grows while it stands.
 
+## The pill's width is one number (2 Dec, Mohammad: "the slide pill on iPhone doesn't fit correctly, especially the lens legend")
+
+Root cause: the dock stood the key against a typed pill width of 172 px (the 28 Nov pill, before Exit joined it); the iPhone's pill is drawn at 190 to 191 px (Back and Exit 28 px slots, Next and the gear 44, the count 3.7 em of `--t-lab`, 1 px borders), so the key stood 18 px over Back. Now `phonePillW` (key-dock.ts) is the one width: PresenterBar draws the phone's pill at it (upright and on its side) and the dock stands against it. On a phone the key's room is measured from that pill; on a phone on its side the key may not reach back over the card column (`keyWidthLimit`: the figure's column), so Origin's swatches wrap there.
+
+Where one row of Velocity's words (Slow, Normal, Fast) and a 2 em bar is wider than the pill's row (an iPhone SE, 375 px), the bar takes the row's width and the three words stand under it, at its two ends and its middle (`scaleUnder`, labels.css `data-under`): a third line, the card keeps room for it (`keyRise`). The words never shrink and are never given up; a 393 px phone and wider keep the one row. `tests/pill-key-fit.test.ts` pins it on every iPhone from 320 to 440 px, upright and on its side, the iPads and the Macs, every lens, both looks and every slide of every talk (the 320 px SE of 2016 is not claimed: 107 px beside its pill is less than Velocity's words need).
+
 ## One key, one set of words
 
 A slide's key says the free play legend's words, numbers and colours (`legendFor`), in every look:

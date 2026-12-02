@@ -12,7 +12,7 @@ import { stopTalk } from '../shell/talk.ts';
 import { finishTalk } from '../cards/finish.ts';
 import { RECORD_STOP_W, useRecordingNow } from '../capture/RecordIndicator.tsx';
 import { useLabels } from '../../scene/labels/store.ts';
-import { pillReach } from '../../scene/labels/key-dock.ts';
+import { pillReach, phonePillW } from '../../scene/labels/key-dock.ts';
 
 // the 2D app's chev-left / chev-right (its `.ib` rules size and stroke them); the control's icon in the bar table says which
 const CHEVRON: Record<string, string> = { 'chev-left': 'M15 6l-6 6 6 6', 'chev-right': 'M9 6l6 6-6 6' };
@@ -47,8 +47,8 @@ export function PresenterBar() {
       <div className={`dk-bar pz-bar ${stacked || sideways ? 'phone' : 'pzb-pill'}`} data-edge={place.edge} role="toolbar" aria-label="Presenter"
         data-keyed={keyed ? (sideways ? 'top' : 'side') : undefined} style={phone
         // an iPhone's pill is anchored by its lower right corner (its width is its buttons', never a guessed one), inside the words card
-        ? { ...face, right: vp.w - (place.rect.x + place.rect.w), top: place.rect.y, left: 'auto', bottom: 'auto', height: place.rect.h, width: 'auto' }
-        : { ...face, left: place.rect.x - more, top: place.rect.y, width: place.rect.w + more, height: place.rect.h, right: 'auto', bottom: 'auto' }}>
+        ? { ...face, right: vp.w - (place.rect.x + place.rect.w), top: place.rect.y, left: 'auto', bottom: 'auto', height: place.rect.h, width: phonePillW(vp) }
+        : { ...face, left: place.rect.x - more, top: place.rect.y, width: (sideways ? phonePillW(vp) : place.rect.w) + more, height: place.rect.h, right: 'auto', bottom: 'auto' }}>
         {barControls('pill', layoutNow()).map((c) => {
           // (the table says what stands in the pill and in which order: Back, the count, Next, the gear, End talk. A wide screen adds the key to a tooltip, a phone has none to press)
           switch (c.id) {

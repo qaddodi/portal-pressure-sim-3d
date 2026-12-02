@@ -4,6 +4,7 @@ import { dockKey, keySizeOf, keyRise, pillBox, type Dock } from '../src/scene/la
 import { keyModel, keyNameShown } from '../src/scene/labels/key.ts';
 import { barOf, cardColumn, credRow, planLayout } from '../src/ui/layout/plan.ts';
 import { layoutOf, isSideways } from '../src/ui/layout/rules2d.ts';
+import type { Viewport } from '../src/ui/layout/device.ts';
 import type { Box } from '../src/scene/labels/geometry.ts';
 
 export const S = (top = 0, right = 0, bottom = 0, left = 0) => ({ top, right, bottom, left });
@@ -14,24 +15,35 @@ export const SCREENS = {
   'iphone-landscape': { w: 852, h: 393, safe: S(0, 59, 21, 59) },
 } as const;
 export type ScreenName = keyof typeof SCREENS;
+/** Every iPhone from the smallest SE to the largest Pro Max, upright and on its side, with the iPad and Mac sizes besides (the pill and key audit, tests/pill-key-fit.test.ts). */
+export const PHONES = {
+  'se1-320': { w: 320, h: 568, safe: S(20) }, 'se3-375': { w: 375, h: 667, safe: S(20) }, 'mini-375': { w: 375, h: 812, safe: S(50, 0, 34) }, '14-390': { w: 390, h: 844, safe: S(47, 0, 34) },
+  '16pro-402': { w: 402, h: 874, safe: S(62, 0, 34) }, '15-393': { w: 393, h: 852, safe: S(59, 0, 34) }, 'plus-428': { w: 428, h: 926, safe: S(47, 0, 34) },
+  'promax-430': { w: 430, h: 932, safe: S(59, 0, 34) }, '16promax-440': { w: 440, h: 956, safe: S(62, 0, 34) },
+  'se1-568-side': { w: 568, h: 320, safe: S(0, 0, 0, 0) }, 'se3-667-side': { w: 667, h: 375, safe: S(0, 20, 0, 20) }, 'mini-812-side': { w: 812, h: 375, safe: S(0, 50, 21, 50) },
+  '15-852-side': { w: 852, h: 393, safe: S(0, 59, 21, 59) }, '16pro-874-side': { w: 874, h: 402, safe: S(0, 62, 21, 62) }, 'promax-932-side': { w: 932, h: 430, safe: S(0, 59, 21, 59) },
+  '16promax-956-side': { w: 956, h: 440, safe: S(0, 62, 21, 62) },
+} as const;
+export const ALL_SCREENS = { ...SCREENS, ...PHONES } as const;
+export type AnyScreenName = keyof typeof ALL_SCREENS;
 
 /** Where a lens's key stands on a screen, and the pill it is joined to. `controls`: the names the slide's buttons carry (the key leaves the name to them). */
-export function dockOf(name: ScreenName, lens: string, look: 'dark' | 'light', controls: readonly string[] = []): { d: Dock; vp: (typeof SCREENS)[ScreenName]; pill: Box; rise: number } {
-  const vp = SCREENS[name], m = keyModel(lens, look)!, named = keyNameShown(m.name, controls);
+export function dockOf(name: AnyScreenName, lens: string, look: 'dark' | 'light', controls: readonly string[] = []): { d: Dock; vp: Viewport; pill: Box; rise: number } {
+  const vp = ALL_SCREENS[name], m = keyModel(lens, look)!, named = keyNameShown(m.name, controls);
   return { d: dockKey({ vp, size: keySizeOf(m, vp, named) }), vp, pill: pillBox(vp), rise: keyRise(m, vp, named) };
 }
 
 /** Where the pill stands in the words card (a phone, an upright iPad): the words' lowest edge, from the card's foot padding (deck-ui.css: --pad-y 24, the pill's 50, the credit
  *  row and the key's rise) and the card's foot (the pill's inset under it). Null where the pill is not in the card. */
-export function wordsFloor(name: ScreenName, rise: number): number | null {
-  const vp = SCREENS[name], l = layoutOf(vp.w, vp.h);
+export function wordsFloor(name: AnyScreenName, rise: number): number | null {
+  const vp = ALL_SCREENS[name], l = layoutOf(vp.w, vp.h);
   if ((l !== 'stack' && l !== 'tab') || isSideways(vp.w, vp.h)) return null;
   const bar = barOf(vp).rect, cardBottom = bar.y + bar.h + (l === 'stack' ? 14 : 12) + credRow(vp);
   return cardBottom - (24 + 50 + credRow(vp) + rise);
 }
 
 /** What is wrong with a key's place, if anything: off the screen, apart from its pill, over the pill, in the credit row, past the card's edge, or over the card's words. */
-export function keyFaults(name: ScreenName, lens: string, look: 'dark' | 'light', controls: readonly string[] = [], cardRise?: number): string[] {
+export function keyFaults(name: AnyScreenName, lens: string, look: 'dark' | 'light', controls: readonly string[] = [], cardRise?: number): string[] {
   // (`cardRise`: the room the words card keeps at this slide, deck-link.ts keyRiseAt; by default the lens's own)
   const { d, vp, pill, rise: own } = dockOf(name, lens, look, controls), x = d.box, out: string[] = [], rise = cardRise ?? own;
   if (x.x0 < -0.5 || x.y0 < -0.5 || x.x1 > vp.w + 0.5 || x.y1 > vp.h + 0.5) out.push('off the screen');

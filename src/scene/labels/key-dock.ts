@@ -8,7 +8,7 @@
 // measured four hidden twins of the key and let it shed its unit and name to fit, so the key moved and changed shape from slide to slide and screen to screen,
 // and the labels lost their unit when it did. Pure: node judges it on every screen.
 import type { Viewport } from '../../ui/layout/device.ts';
-import { barOf, cardColumn, PILL_CORNER } from '../../ui/layout/plan.ts';
+import { barOf, cardColumn, sideBox, PILL_CORNER } from '../../ui/layout/plan.ts';
 import { clamp, isSideways, layoutOf, pzh } from '../../ui/layout/rules2d.ts';
 import { LABEL_NAMES } from './names.copied.ts';
 import type { Box } from './geometry.ts';
@@ -30,9 +30,15 @@ export interface Dock {
 }
 
 const K = LABEL_NAMES.LABEL_STYLE.KEY;
-/** The width an iPhone's pill is drawn at (its buttons': PresenterBar gives it `width: auto`), px.
- *  plan.ts PILL_W_PHONE (190) is the planner's guess, 18 px wider (Mohammad's captures, 28 Nov, 393 px phone: the pill drawn from x 204 to 373, the planner's from 181). Two px over the measure. */
-export const PHONE_PILL_DRAWN = 172;
+/** The pill's own box on a phone, from the CSS it is drawn with (deck-ui.css, tests/tap-cells.test.ts): Back and Exit are 28 px slots, Next and the gear 44, the count its
+ *  3.7 em minimum of --t-lab, and the pill's 1 px border each side. The pill is drawn at exactly this width (PresenterBar sets it), so the key's edge and the glass agree with it. */
+export const PHONE_PILL_FIXED = 2 * 28 + 2 * 44 + 2;
+export const PHONE_COUNT_EM = 3.7;
+/** --t-lab (tokens.css): clamp(12px, 12px + (100vmin - 390px) * .00392, 14px). */
+export const tLab = (vp: Pick<Viewport, 'w' | 'h'>): number => clamp(12 + (Math.min(vp.w, vp.h) - 390) * 0.00392, 12, 14);
+/** The width an iPhone's pill is drawn at, on a phone upright or on its side, px (one source: PresenterBar draws it, the key dock stands against it). It was a typed 172 (the pill of
+ *  28 Nov, before Exit joined it): the key stood 18 px over Back (Mohammad, 2 Dec: "the slide pill on iPhone doesn't fit"). */
+export const phonePillW = (vp: Pick<Viewport, 'w' | 'h'>): number => Math.round((PHONE_PILL_FIXED + PHONE_COUNT_EM * tLab(vp)) * 100) / 100;
 
 /** The key's form on a screen: two short lines where it shares a phone's or an upright iPad's row, or stands on a sideways phone's pill; one line elsewhere. */
 export function keyFormOf(vp: Pick<Viewport, 'w' | 'h'>): KeyForm {
@@ -64,15 +70,17 @@ export function keyVars(vp: Viewport, gradient: boolean, more = 0): Record<strin
     '--lb-key-bar-w': em(gradient ? K.GRAD.barW : K.BAR.w), '--lb-key-bar-h': em(gradient ? K.GRAD.barH : K.BAR.h),
     '--lb-key-sw-w': em(K.SWATCH.w), '--lb-key-sw-h': em(K.SWATCH.h), '--lb-key-sw-r': em(K.SWATCH.radius),
     // (the widest it stands beside a pill in the words card, from its first frame: its size never waits on its place; `more`, a recording's Stop, narrows it)
-    '--lb-key-room': ((r) => (r == null ? 'none' : `${r}px`))(keyRoom(vp, more)),
+    '--lb-key-room': ((r) => (r == null ? 'none' : `${r}px`))(keyWidthLimit(vp, more)),
   };
 }
 
 /** The slide pill as it is drawn: the planner's place (plan.ts barOf), an iPhone's at its drawn width from its right corner, and `more` px wider to the left while a
  *  recording's Stop stands in it (PresenterBar). */
 export function pillBox(vp: Viewport, more = 0): Box {
-  const r = barOf(vp).rect, x1 = r.x + r.w;
-  const w = layoutOf(vp.w, vp.h) === 'stack' ? PHONE_PILL_DRAWN : r.w;
+  const r = barOf(vp).rect, l = layoutOf(vp.w, vp.h);
+  // (a phone upright is anchored by its right edge, a phone on its side by its left: both drawn at phonePillW)
+  if (isSideways(vp.w, vp.h)) return { x0: r.x - more, y0: r.y, x1: r.x + phonePillW(vp), y1: r.y + r.h };
+  const x1 = r.x + r.w, w = l === 'stack' ? phonePillW(vp) : r.w;
   return { x0: x1 - w - more, y0: r.y, x1, y1: r.y + r.h };
 }
 
@@ -90,6 +98,13 @@ export function keyRoom(vp: Viewport, more = 0): number | null {
   const l = layoutOf(vp.w, vp.h);
   if ((l !== 'stack' && l !== 'tab') || isSideways(vp.w, vp.h)) return null;
   return Math.max(0, pillBox(vp, more).x0 - cardColumn(vp).left - (l === 'stack' ? PILL_CORNER : 13));
+}
+
+/** The widest the key stands, px: where the pill stands in the words card, the room from the card's inner edge to the pill (keyRoom); on a phone on its side, the figure's column,
+ *  from the pill's right edge back to the column's left (the key stands on the pill and never over the card column, the 28 Nov SE's 568 px: Origin's five swatches wrap in two rows). Null on a wide screen. */
+export function keyWidthLimit(vp: Viewport, more = 0): number | null {
+  if (!isSideways(vp.w, vp.h)) return keyRoom(vp, more);
+  return Math.max(0, pillBox(vp, more).x1 - sideBox(vp).figL);
 }
 
 export function dockKey(i: DockIn): Dock {
@@ -128,10 +143,18 @@ export function keyLines(m: KeyWords, vp: Viewport, named: boolean, room: number
   const grad = !!m.scale, px = keyFontPx(vp, grad), inner = room - keyPadX(vp) - 2 - FIT_SLACK, em = (n: number) => n * px;
   const head = [...(named ? m.name.split(' ').map((w) => interWidth(w, px, 600)) : []), ...(m.unit ? [interWidth(m.unit, px) + em(UNIT_GAP)] : [])];
   const headLines = pack(head, em(SPACE[600]), inner);
-  if (m.scale) return headLines + 1;
+  if (m.scale) return headLines + (scaleUnder(m, vp, room) ? 2 : 1);
   const sw = (m.swatches ?? []).map((s) => em(K.SWATCH.w) + em(0.35) + interWidth(s.short ?? s.label, px));
   return headLines + pack(sw, em(SW_GAP), inner);
 }
+
+/** The scale's words stand under its bar (a third line) where one row of them and a bar of 2 em is wider than the pill's row (an iPhone SE: Velocity's Slow, Normal and Fast
+ *  need 136 px of a 120 px row). The words never shrink and are never given up; the bar takes the row's width and the words stand under its ends and its middle (labels.css `data-under`). */
+export function scaleUnder(m: KeyWords, vp: Viewport, room: number | null): boolean {
+  if (!m.scale || room == null || keyFormOf(vp) !== 'stack') return false;
+  return scaleMinW(m, keyFontPx(vp, true)) + UNDER_SLACK > room - keyPadX(vp) - 2;
+}
+const UNDER_SLACK = 3;
 
 /** The key's height in its two-line form at so many lines, px (its type, its line height, the gap between rows, its padding and its hairline). */
 export function keyStackH(lines: number, vp: Viewport, gradient: boolean): number {
@@ -174,7 +197,7 @@ export function keySizeOf(m: KeyWords, vp: Viewport, named: boolean, more = 0): 
   if (keyFormOf(vp) === 'line') {
     return { w: Math.ceil(head + (head > 0 ? em(K.TYPE.gap) : 0) + row + pad), h: Math.ceil(px * K.TYPE.line + 2) };
   }
-  const room = keyRoom(vp, more);
+  const room = keyWidthLimit(vp, more);
   const lines = room == null ? (head > 0 ? 2 : 1) : keyLines(m, vp, named, room);
   const w = Math.ceil(Math.max(head, row) + pad);
   return { w: room == null ? w : Math.min(room, lines > (head > 0 ? 2 : 1) ? room : w), h: Math.ceil(keyStackH(lines, vp, grad)) };
