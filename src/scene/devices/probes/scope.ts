@@ -6,6 +6,7 @@
 //            ultrasound sector fans out, and the 25-gauge needle crosses the wall into the left portal vein (station 'pv') or the left hepatic vein (station 'hv').
 // The route, the stations, the targets, the bend's limits and the needle's exit are the 2D app's, copied by script; the scope travels at a steady pace and eases between places, never cutting.
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, RingGeometry, Vector3 } from 'three';
+import { linearTone } from '../../colour.ts';
 import type { CelShared } from '../../materials/cel.ts';
 import type { Palette } from '../../palette.ts';
 import { TIER_Z, VESSEL_PLANE_Z, len3, x3, y3 } from '../../frame2d.ts';
@@ -603,7 +604,7 @@ export class EndoScope {
 
   applyPalette(p: Palette): void {
     for (const o of this.parts) o.applyPalette(p);
-    const c = new Color(DEVICE_TOKENS[lookOf(p)].dopGlow);   // (the sector is drawn in the Doppler's glow, --dop-glow: eus-scope.js MAT.fan)
+    const c = linearTone(DEVICE_TOKENS[lookOf(p)].dopGlow);   // (the sector is drawn in the Doppler's glow, --dop-glow: eus-scope.js MAT.fan)
     const col = this.fanGeo.getAttribute('color') as BufferAttribute;
     for (let i = 0; i < FAN_VERTS; i++) col.setXYZ(i, c.r, c.g, c.b);
     col.needsUpdate = true;

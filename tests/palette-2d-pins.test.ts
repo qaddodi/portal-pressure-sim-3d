@@ -3,9 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Color, LinearSRGBColorSpace, SRGBColorSpace } from 'three';
+import { Color, LinearSRGBColorSpace } from 'three';
 import { LOOK_IDS, PALETTES, type LookId } from '../src/scene/palette.ts';
-import { groundFor } from '../src/scene/ground.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { ASCITES_INK, AscitesLayer, DEEP_AT, POOL_ROWS, ROW_DEPTHS, SURFACE_SHARE, fluidTone } from '../src/scene/disease/ascites.ts';
 import { CASING, CASING_2D, RIM_A, RIM_INK } from '../src/scene/vessels/cel-ink.ts';
@@ -39,32 +38,19 @@ const tok = (look: LookId, name: string): string => {
 };
 const rgbOf = (hex: string): [number, number, number] => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
-test('the ground the renderer clears to is the page\'s own colour: straight to the canvas and into the anti-aliasing pass\'s texture, to the byte', () => {
-  for (const id of LOOK_IDS) {
-    const hex = PALETTES[id].bg, want = rgbOf(hex);
-    // the canvas: three converts the colour from its linear working space to sRGB when it clears (the output colour space)
-    const direct = groundFor(new Color(hex), false), o = { r: 0, g: 0, b: 0 };
-    direct.getRGB(o, SRGBColorSpace);
-    assert.deepEqual([o.r, o.g, o.b].map((v) => Math.round(v * 255)), want, `${id}: canvas`);
-    // a render target: three writes the working space's numbers as they are, and the pass writes the canvas those numbers
-    const into = groundFor(new Color(hex), true);
-    into.getRGB(o, LinearSRGBColorSpace);
-    assert.deepEqual([o.r, o.g, o.b].map((v) => Math.round(v * 255)), want, `${id}: texture`);
-  }
-});
-
-test('the scene clears to the page\'s ground into the pass\'s texture and to the converted one on the canvas', () => {
+test('the scene clears to the page\'s own ground in every look, as its numbers are, on every path (colour.ts)', () => {
   const s = new CelScene();
   for (const id of LOOK_IDS) {
     s.applyLook(id);
     const want = rgbOf(PALETTES[id].bg), o = { r: 0, g: 0, b: 0 };
-    s.clearColor(true).getRGB(o, LinearSRGBColorSpace);
-    assert.deepEqual([o.r, o.g, o.b].map((v) => Math.round(v * 255)), want, `${id}: into the texture`);
-    s.clearColor(false).getRGB(o, SRGBColorSpace);
-    assert.deepEqual([o.r, o.g, o.b].map((v) => Math.round(v * 255)), want, `${id}: on the canvas`);
+    // no conversion anywhere (colour management is off), so the numbers stored are the numbers the canvas and the pass's texture both receive
+    s.clearColor().getRGB(o, LinearSRGBColorSpace);
+    assert.deepEqual([o.r, o.g, o.b].map((v) => Math.round(v * 255)), want, `${id}: the ground`);
+    s.background.getRGB(o, LinearSRGBColorSpace);
+    assert.deepEqual([o.r, o.g, o.b].map((v) => Math.round(v * 255)), want, `${id}: the first clear`);
   }
   const src = sceneSource();
-  assert.match(src, /gl\.setClearColor\(this\.clearColor\(this\.post\.on\)\)/, 'the frame asks for the ground that goes where the figure is drawn');
+  assert.match(src, /gl\.setClearColor\(this\.clearColor\(\)\)/, 'the frame asks for the one ground, wherever the figure is drawn');
 });
 
 test('the ascites is 2D\'s straw in every look: --ascites at --ascites-a, never a mustard of its own', () => {

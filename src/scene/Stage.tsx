@@ -7,6 +7,7 @@ import { useEffect, useRef } from 'react';
 import './three-console.ts';   // (before the Canvas makes R3F's store: names the one library warning dropped, three-console.ts)
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Raycaster, WebGLRenderTarget } from 'three';
+import { CANVAS_COLOUR } from './colour.ts';
 import { ClockBridge } from '../clock/r3f.tsx';
 import { layoutOnly } from '../boot/layout-only.ts';
 import { whenQuiet } from '../clock/idle.ts';
@@ -440,7 +441,13 @@ function GlStage() {
   // no depth or stencil on the canvas then, about 12 MB less on a 3x phone; `?aa=msaa`, `?aa=off` and the inspector page draw (or may draw) straight to the canvas and keep both)
   return (
     <div className="stage-root" style={{ position: 'fixed', inset: 0, zIndex: STAGE_Z, touchAction: 'none' }}>
-      <Canvas key={`${msaa ? 'msaa' : 'no-msaa'}-${post ? 'post' : 'direct'}`} flat frameloop="never" dpr={rest} gl={{ antialias: msaa, alpha: false, depth: buffers.depth, stencil: buffers.stencil }}>
+      <Canvas
+        key={`${msaa ? 'msaa' : 'no-msaa'}-${post ? 'post' : 'direct'}`}
+        {...CANVAS_COLOUR}
+        frameloop="never"
+        dpr={rest}
+        gl={{ antialias: msaa, alpha: false, depth: buffers.depth, stencil: buffers.stencil }}
+      >
         <ClockBridge />
         <SceneBridge />
       </Canvas>
