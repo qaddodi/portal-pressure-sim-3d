@@ -218,16 +218,19 @@ test('every region names only what today\'s region box shows at least half of (a
 });
 
 test('every body slide of every talk draws its named subject inside the free room between the cards, at today\'s zoom or as close as the subject allows (iPhone, iPad, Mac)', () => {
-  assert.deepEqual(Object.keys(placedFrames).sort(), Object.keys(todayFrames).sort());
+  // every slide the 2D figure framed is still a body slide (a slide that stopped being one is a decision, so the frozen frame is dropped on purpose); a slide added since has no frame of
+  // today's, so it is held to the room alone (and a card split off a long slide, `<id>-2`, has none either)
+  assert.deepEqual(Object.keys(todayFrames).filter((k) => !(k in placedFrames)), []);
   const circ = SCREENS[0]!.room;
   assert.ok(circ.y > 240 && circ.y + circ.h < 490, `the iPhone's room is the one the owner saw (${JSON.stringify(circ)})`);
   let n = 0;
   for (const [k, p] of Object.entries(placedFrames)) for (const s of SCREENS) {
-    const t = todayFrames[k]!, P = onScreen(p, p.subject, s), T = onScreen(t, t.subject, s), r = s.room;
+    const t = todayFrames[k], P = onScreen(p, p.subject, s), r = s.room;
     const at = `${k} ${p.cam} on the ${s.name}`;
     assert.ok(P.x0 >= r.x - 0.5 && P.y0 >= r.y - 0.5 && P.x1 <= r.x + r.w + 0.5 && P.y1 <= r.y + r.h + 0.5,
       `${at}: the subject is drawn at x ${P.x0.toFixed(0)} to ${P.x1.toFixed(0)}, y ${P.y0.toFixed(0)} to ${P.y1.toFixed(0)}, past the room ${JSON.stringify(r)}`);
-    if (P.zoom < KEEP_ZOOM * T.zoom) {
+    const T = t && onScreen(t, t.subject, s);
+    if (T && P.zoom < KEEP_ZOOM * T.zoom) {
       // drawn smaller than today: only where the subject would not fit at today's zoom (where it stands in the frame)
       const g = T.zoom / P.zoom, mx = (r.w * FILL) / 2, my = (r.h * FILL) / 2;
       const over = Math.max((P.cx - P.x0) * g - mx, (P.x1 - P.cx) * g - mx, (P.cy - P.y0) * g - my, (P.y1 - P.cy) * g - my);
@@ -236,12 +239,13 @@ test('every body slide of every talk draws its named subject inside the free roo
     n++;
   }
   assert.ok(n > 4 * 450, `only ${n} slide frames read`);
+  assert.ok(Object.keys(todayFrames).length >= 450, 'the frozen frames of today are all there');
 });
 
 test('the Circulation talk\'s anatomy slides on the iPhone frame the liver, the portal vein and the hepatic veins as today does, with the portal vein clear of the story card', () => {
   const s = SCREENS[0]!;
-  for (const i of [3, 6, 7, 8, 9]) {   // (the owner's stops 04, 07, 08, 09 and 10: stop 01 is the title)
-    const k = `circulation/${i}`, p = placedFrames[k]!, t = todayFrames[k]!;
+  for (const id of ['ladder', 'define', 'path-ladder', 'flowres', 'relation']) {   // (the owner's stops 04, 07, 08, 09 and 10: stop 01 is the title)
+    const k = `circulation/${id}`, p = placedFrames[k]!, t = todayFrames[k]!;
     assert.equal(p.cam, '"route"', k);
     const P = onScreen(p, p.subject, s), T = onScreen(t, t.subject, s);
     assert.ok(Math.abs(P.zoom / T.zoom - 1) < 0.05, `${k}: drawn at ${(100 * P.zoom / T.zoom).toFixed(0)} % of today's size`);

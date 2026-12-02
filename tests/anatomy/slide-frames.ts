@@ -21,22 +21,22 @@ export function subjectNames(cam: unknown): string[] {
   return [...namesPlaced(o.on).names, ...(o.near ? REGION_SUBJECTS[o.near]! : [])];
 }
 
-interface Slide { cam?: unknown; view?: unknown; zone?: unknown; visual?: unknown }
-/** Every body slide of every talk, by `deck/slide number`: its shot and its subject's box in this process's anatomy. */
+interface Slide { id: string; cam?: unknown; view?: unknown; zone?: unknown; visual?: unknown }
+/** Every body slide of every talk, by `deck/slide id` (an id does not move when a slide is added or a long one is split into more cards; a number did): its shot and its subject's box in this process's anatomy. */
 export async function slideFrames(): Promise<Record<string, SlideFrame>> {
   const decks: { id: string; slides: Slide[] }[] = [
     ...await Promise.all(HP_IDS.map((id) => loadHpDeck(id))), ...await Promise.all((AG_IDS as readonly string[]).map((id) => loadAgDeck(id as never))),
     ...(RW_IDS as readonly string[]).map((id) => DECKS[id]!),
   ] as never;
   const out: Record<string, SlideFrame> = {};
-  for (const d of decks) d.slides.forEach((s, i) => {
+  for (const d of decks) d.slides.forEach((s) => {
     const cam = s.cam == null && s.view === 'circuit' && !s.visual && typeof s.zone === 'string' ? s.zone : s.cam;
     const p = camPlan(cam as never, s.view as never);
     if (p.kind !== 'body') return;
     const named = cam ?? DEFAULT_CAM;
     const { box } = boxOfNames(subjectNames(named), true);
     const { yaw, pitch, r, target, half } = p.shot;
-    out[`${d.id}/${i + 1}`] = { cam: JSON.stringify(named), shot: { yaw, pitch, r, target, half }, subject: box! };
+    out[`${d.id}/${s.id}`] = { cam: JSON.stringify(named), shot: { yaw, pitch, r, target, half }, subject: box! };
   });
   return out;
 }
