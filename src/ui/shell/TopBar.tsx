@@ -200,7 +200,8 @@ export { notYet };
 // word, docs/approved/stain-pill.md). It IS a second view pill: a `.nb-views` with its own face (.vp-face) and a `.seg` (#stainSeg), so it wears the view pill's rules and nothing of its own:
 // the shared glass blur (glass.css lists .nb-views > .vp-face), the gliding selection (seg-glide.copied.ts finds every .seg), the dock's look (app-10-thumb-dock.css, which names both ids), and
 // stepping aside for a sheet, a case bar or a talk. It stands 8 px above the view pill. It appears once the camera has ARRIVED at the lobule (store `landed`, view-actions.ts watchLanding),
-// not during the flight, not on the Sinusoid, and eases in (fade.tsx, shell.css); never on a screen under 500 px high (room.ts STAIN_PILL_MIN_H; there the pick stays in Show > Stain).
+// not during the flight, not on the Sinusoid, and eases in (fade.tsx on its face and its choices, shell.css);
+// never on a screen under 500 px high (room.ts STAIN_PILL_MIN_H; there the pick stays in Show > Stain).
 // It sets the same pick as Show > Stain (figure-switch.ts setStainPick), so the two never disagree. (One file with the view pill: the boot entry's file ceiling.)
 function Shape({ s }: { s: TileShape }) {
   if (s.k === 'rect') return <rect width="100" height="100" fill={s.fill} />;
@@ -217,10 +218,12 @@ export function StainTile({ kind }: { kind: StainPick }) {
 export function StainPill() {
   const landed = useShell((s) => s.landed), h = useUi((s) => s.vp.h);
   const at = useShell((s) => stainOfFigure(s.figure));
+  // (the face and the choices fade, not the box: a faded whole loses its glass's blur for the fade; as the view pill's parts do, chrome-3d.css)
+  const fade = fadeAttrs(stainPillOn(landed, h));
   return (
-    <div className="nb-views nb-stain" id="nbStain" {...fadeAttrs(stainPillOn(landed, h))}>
-      <span className="vp-face" aria-hidden="true" />
-      <div className="seg" id="stainSeg" role="group" aria-label={UI.menus.stain[0]!.section} data-stain-pills>
+    <div className="nb-views nb-stain" id="nbStain">
+      <span className="vp-face" aria-hidden="true" {...fade} />
+      <div className="seg" id="stainSeg" role="group" aria-label={UI.menus.stain[0]!.section} data-stain-pills {...fade}>
         {UI.menus.stain.map((r) => {
           const id = STAIN_ID[r.label]!;
           return <button key={id} type="button" data-stain={id} aria-pressed={at === id} title={r.hint} onClick={() => setStainPick(id)}><StainTile kind={id} />{r.label}</button>;

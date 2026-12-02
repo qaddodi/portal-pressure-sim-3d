@@ -221,11 +221,13 @@ html.thumb-ui:has(.sh-toast[data-on="true"]) .stage-credit { opacity: 0; pointer
    each word, and how it comes. */
 /* (8 px over the view pill: the gap and the pill's own 42 px, so it does not move when it fades.) */
 .app:not(.presenting) .vdock:not(.mini) > .nb-views.nb-stain { --nb-gap: 8px; --nb-h: 42px; bottom: calc(100% + var(--nb-gap) + var(--nb-h) + var(--nb-gap)); }
-/* It comes with the camera's arrival and goes as another view is asked for: a fade and a short rise (a calm one: the pill is not what the eye is following), on the surface's own time. */
-.nb-views.nb-stain[data-fade] { transform: translateY(0); transition: opacity var(--d-surface) var(--ease-arrive), transform var(--d-surface) var(--ease-arrive), visibility var(--d-surface) linear, display var(--d-surface) allow-discrete; }
-.nb-views.nb-stain[data-fade="off"] { transform: translateY(8px); }
-@starting-style { .nb-views.nb-stain[data-fade="on"] { transform: translateY(8px); } }
-@media (prefers-reduced-motion: reduce) { .nb-views.nb-stain[data-fade] { transform: none; transition-duration: var(--d-small); } }
+/* It comes with the camera's arrival and goes as another view is asked for: its face and its choices fade and rise a little (a calm rise: the pill is not what the eye is following), on the surface's own
+   time. The box itself stays opaque (a faded whole loses its glass's blur, as the view pill's parts fade, chrome-3d.css); a sheet still puts it away at once, with the view pill's own rule there. */
+.app .vdock:not(.mini) > .nb-views.nb-stain > [data-fade] { transform: translateY(0); transition: opacity var(--d-surface) var(--ease-arrive), transform var(--d-surface) var(--ease-arrive), visibility var(--d-surface) linear, display var(--d-surface) allow-discrete; }
+.app .vdock:not(.mini) > .nb-views.nb-stain > [data-fade="off"] { transform: translateY(8px); }
+@starting-style { .app .vdock:not(.mini) > .nb-views.nb-stain > [data-fade="on"] { transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .app .vdock:not(.mini) > .nb-views.nb-stain > [data-fade] { transform: none; transition-duration: var(--d-small); } }
+.nb-views.nb-stain:has(> #stainSeg[data-fade="off"]) { pointer-events: none; }
 .nb-views.nb-stain #stainSeg button { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px 0 6px; }
 .ns-tile { --tile: 18px; flex: none; width: var(--tile); height: var(--tile); border-radius: calc(var(--tile) * .28); overflow: hidden; box-shadow: inset 0 0 0 .75px color-mix(in srgb, var(--text) 22%, transparent); }
 .ns-tile svg { display: block; width: 100%; height: 100%; }

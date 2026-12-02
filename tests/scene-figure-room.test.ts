@@ -39,9 +39,9 @@ test('the Sinusoid room is 2D\'s freeRect: centre equal at 800x600, 1024x768, 14
   }
 });
 
-test('free play on a laptop gives the Sinusoid 2D\'s numbers: 12 px sides, the top bar + 48, the foot (--bot-occ 122) + 8 under it, and the stain pill\'s 50 px (2 Dec 2026)', () => {
+test('free play on a laptop gives the Sinusoid 2D\'s numbers: 12 px sides, the top bar + 48, the foot (--bot-occ 122) + 8 under it', () => {
   const r = viewRoom('sinusoid', vpOf(1440, 900), 'desktop');
-  assert.deepEqual(r, { x: 12, y: 56 + 48, w: 1440 - 24, h: 900 - 130 - 50 - 104 });
+  assert.deepEqual(r, { x: 12, y: 56 + 48, w: 1440 - 24, h: 900 - 130 - 104 });
 });
 
 test('the Lobule room is 2D\'s liveFreeInto: centre equal at the same sizes, with and without a card\'s room', () => {
