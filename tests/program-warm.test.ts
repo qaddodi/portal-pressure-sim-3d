@@ -96,7 +96,7 @@ test('every material the real code makes from the stand-ins\' recipes spreads th
   assert.match(read('src/scene/disease/bleed.ts'), /fragmentShader: JET_INK_FS, \.\.\.JET_INK_FLAGS/);
   const hl = read('src/scene/highlight.ts');
   assert.equal((hl.match(/\.\.\.HALO_FLAGS/g) ?? []).length, 1, 'the spleen\'s ring');
-  assert.match(read('src/scene/organs/glow-mask.ts'), /fragmentShader: ORGAN_MASK_FS, \.\.\.ORGAN_MASK_FLAGS/);
+  assert.match(read('src/scene/organs/glow-mask.ts'), /fragmentShader: organMaskFs\(esoA, cutA\), \.\.\.ORGAN_MASK_FLAGS/);
 });
 
 /** Every `new ShaderMaterial(` and `new RawShaderMaterial(` in src/scene, by file, and how its programs are compiled under the splash. A new one fails here until it is listed with its answer. */
