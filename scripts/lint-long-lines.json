@@ -85,7 +85,7 @@
  "src/pwa/register.ts": 1,
  "src/pwa/update-state.ts": 1,
  "src/pwa/update.ts": 2,
- "src/scene/Stage.tsx": 15,
+ "src/scene/Stage.tsx": 14,
  "src/scene/anatomy/eso-wall.ts": 5,
  "src/scene/anatomy/placed-bounds.ts": 6,
  "src/scene/anatomy/placed-network.ts": 84,
