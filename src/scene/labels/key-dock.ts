@@ -84,6 +84,12 @@ export function pillBox(vp: Viewport, more = 0): Box {
   return { x0: x1 - w - more, y0: r.y, x1, y1: r.y + r.h };
 }
 
+/** The pill's own box as PresenterBar draws it (one source with pillBox): an iPhone's by its width, a wide screen's and an iPad's by the planner's, `more` px wider to the left. */
+export function pillWidth(vp: Viewport, more = 0): number {
+  const b = pillBox(vp, more);
+  return b.x1 - b.x0;
+}
+
 export interface DockIn {
   vp: Viewport;
   /** The key's size as drawn (its element reports it; its form is the screen's, so this never depends on the place). */

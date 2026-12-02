@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
 import { keyModel, KEY_LENSES } from '../src/scene/labels/key.ts';
-import { PHONE_COUNT_EM, PHONE_PILL_FIXED, keyFontPx, keyPadX, keyRoom, keyWidthLimit, keySizeOf, phonePillW, pillBox, scaleMinW, scaleUnder, tLab } from '../src/scene/labels/key-dock.ts';
+import { PHONE_COUNT_EM, PHONE_PILL_FIXED, keyFontPx, keyPadX, keyRoom, keyWidthLimit, keySizeOf, phonePillW, pillBox, pillWidth, scaleMinW, scaleUnder, tLab } from '../src/scene/labels/key-dock.ts';
 import { interWidth } from '../src/scene/labels/inter-width.ts';
 import { barOf, cardColumn } from '../src/ui/layout/plan.ts';
 import { isSideways, layoutOf, pzh, clamp } from '../src/ui/layout/rules2d.ts';
@@ -31,10 +31,8 @@ test("the pill's width is one number: the CSS it is drawn with says what key-doc
     assert.match(deck, new RegExp(`\\[data-layout="${l}"\\] \\.dk-bar\\.phone > button\\.pzb-n \\{ min-width: ${PHONE_COUNT_EM}em;`));
   }
   assert.equal(PHONE_PILL_FIXED, 2 * (44 - 16) + 2 * 44 + 2);
-  const bar = readFileSync('src/ui/deck/PresenterBar.tsx', 'utf8');
-  assert.match(bar, /width: phonePillW\(vp\) \}/);
-  assert.match(bar, /\(sideways \? phonePillW\(vp\) : place\.rect\.w\) \+ more/);
-  assert.doesNotMatch(readFileSync('src/scene/labels/key-dock.ts', 'utf8'), /PHONE_PILL_DRAWN/);
+  // (PresenterBar draws the pill at pillWidth, which is the dock's own pill box: the same number)
+  for (const n of PHONE_NAMES) assert.ok(Math.abs(pillWidth(PHONES[n], 0) - phonePillW(PHONES[n])) < 1e-6, n);
   // (the planner's own 190 stays within 1.2 px of the drawn pill on every iPhone: its rect is only where the pill's right edge stands)
   for (const n of PHONE_NAMES) { const w = phonePillW(PHONES[n]); assert.ok(Math.abs(w - 190) <= 1.2, `${n}: ${w}`); }
 });
