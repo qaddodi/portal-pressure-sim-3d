@@ -16,7 +16,6 @@ import { chainOf, changes, tokensOf, valueText } from '../src/decks/hp/numbers.t
 import { box2Of, placedRegionBox } from '../src/scene/anatomy/source.ts';
 import { placedFitBox } from '../src/decks/rw/cams.ts';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
-import { pinned2D } from './two-d-pin.ts';
 import { assertNear } from './close.ts';
 import { AG_FIRST_STEP_DECKS, departures } from './engine-departures.ts';
 

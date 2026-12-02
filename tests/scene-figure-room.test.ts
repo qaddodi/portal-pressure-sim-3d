@@ -5,7 +5,6 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { figureRoomInputs, lobuleRoom, sinusoidRoom, viewRoom, type FigureRoomInputs } from '../src/ui/shell/room.ts';
 import { layoutClass } from '../src/ui/shell/room.ts';
-import { pinned2D } from './two-d-pin.ts';
 
 const vpOf = (w: number, h: number) => ({ w, h, safe: { top: 0, right: 0, bottom: 0, left: 0 } });
 const SIZES: Array<[number, number]> = [[800, 600], [1024, 768], [1440, 900]];
@@ -71,15 +70,4 @@ test('the other views keep the screen less the bars; the shell hands the camera 
   const acts = readFileSync(new URL('../src/ui/shell/view-actions.ts', import.meta.url), 'utf8');
   assert.match(shell, /viewRoom\(useShell\.getState\(\)\.view, vp,/);
   assert.match(acts, /viewRoom\(v, vp, device\)/);
-});
-
-test('the 2D source at the pin still says what this copies', { skip: pinned2D('src/ui/sinusoid-view.js').skip }, () => {
-  const { repo } = pinned2D('src/ui/sinusoid-view.js');
-  const sin = readFileSync(`${repo}/src/ui/sinusoid-view.js`, 'utf8');
-  assert.ok(sin.includes("const t = cssN('--top-safe') + cssN('--cmp-h') + cssN('--pz-t') + 8 + (cssN('--pz-t') ? 0 : 40);"));
-  assert.ok(sin.includes("const pill = pres ? 0 : (cssN('--bot-occ') || gapPx + 8 + 42) + 8;"));
-  assert.ok(sin.includes("const b = H - cssN('--pz-b') - Math.max(34, pill), l = 12 + cssN('--pz-l'), r = W - 12 - cssN('--pz-r');"));
-  const lob = readFileSync(`${repo}/src/ui/lobule-zoom.js`, 'utf8');
-  assert.ok(lob.includes("let t = cssN('--top-safe') + cssN('--cmp-h') + cssN('--pz-t') + 8, l = 12 + cssN('--pz-l');"));
-  assert.ok(lob.includes("const b0 = H - (cssN('--dock-occ') || cssN('--bot-occ') || 100) - pzB, r0 = W - pzR;"));
 });

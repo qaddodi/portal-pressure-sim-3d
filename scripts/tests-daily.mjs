@@ -7,10 +7,13 @@
 //
 // The result is a plain file at the repo root (the build does not read it; the preview pill never shows it). Typecheck and lint are not repeated here (the build runs both on every deploy).
 import { execFileSync, spawn } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { cpus } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { MAX_FAILURES, createTapReader, failureLines, testsNote } from './tests-status.mjs';
+import { MAX_FAILURES, createTapReader, failureLines, skipLines, skipReport, testsNote } from './tests-status.mjs';
+import { CORE_CHECKS } from './nightly-record.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim();
@@ -18,22 +21,36 @@ const started = Date.now();
 await new Promise((done) => spawn(process.execPath, [fileURLToPath(new URL('./ensure-baked.mjs', import.meta.url))], { cwd: root, stdio: 'inherit' }).once('close', done));
 // the output is read as it arrives and only the FAILING tests are kept (C1, 27 Nov review: it used to keep all of it, print a count and lose the names)
 const reader = createTapReader(root);
-const run = spawn(process.execPath, ['--test', '--test-force-exit', '--test-reporter=tap', `--test-concurrency=${Math.max(2, cpus().length)}`, 'tests/**/*.test.ts'], { cwd: root });
+// (a second reporter writes what each file did, skips included: TAP names no file for a passing or a skipped test, scripts/tests-reporter.mjs)
+const scratch = mkdtempSync(join(tmpdir(), 'tests-daily-'));
+const fileReport = join(scratch, 'files.json');
+const run = spawn(process.execPath, ['--test', '--test-force-exit', '--test-reporter=tap', '--test-reporter-destination=stdout', `--test-reporter=${fileURLToPath(new URL('./tests-reporter.mjs', import.meta.url))}`, `--test-reporter-destination=${fileReport}`, `--test-concurrency=${Math.max(2, cpus().length)}`, 'tests/**/*.test.ts'], { cwd: root });
 run.stdout.on('data', (d) => reader.write(d.toString()));
 run.stderr.on('data', (d) => process.stderr.write(d));
 await new Promise((done) => run.once('close', done));
 const { summary: counts, failures } = reader.end();
 if (!counts) { console.error('the run printed no summary (killed?); tests-status.json is left as it was'); process.exit(1); }
+// what each file did: a skip that tests/may-skip.json does not list is UNEXPECTED, and the four core checks must each have run and passed
+let fileJson = null;
+try { fileJson = existsSync(fileReport) ? JSON.parse(readFileSync(fileReport, 'utf8')) : null; } catch { fileJson = null; }
+rmSync(scratch, { recursive: true, force: true });
+const maySkip = JSON.parse(readFileSync(`${root}tests/may-skip.json`, 'utf8'));
+const skips = skipReport(fileJson, root, maySkip, CORE_CHECKS.map((c) => c.file));
+if (!fileJson) console.error('the per-file report was not written: skips and the core checks cannot be told (recorded as unexpected)');
 // `failing` is node's count (a failing file and its parent suite count too); `failures` names the tests themselves, first MAX_FAILURES, and `failuresTotal` says how many there were
 const status = {
   commit: git('rev-parse', '--short=8', 'HEAD'), date: new Date().toISOString(), total: counts.total, failing: counts.failing, minutes: Math.round((Date.now() - started) / 60000),
   failuresTotal: failures.length, failures: failures.slice(0, MAX_FAILURES),
+  // no per-file report: nothing can be vouched for, so a gate reads it as a skipped must-run (unexpectedSkipsTotal -1) and no core check as having run
+  skipped: fileJson ? skips.skipped : 0, skips: fileJson ? skips.skips : [], unexpectedSkipsTotal: fileJson ? skips.unexpectedSkipsTotal : -1, unexpectedSkips: fileJson ? skips.unexpectedSkips : [],
+  core: fileJson ? skips.core : Object.fromEntries(CORE_CHECKS.map((c) => [c.file, false])),
 };
 writeFileSync(`${root}tests-status.json`, `${JSON.stringify(status, null, 2)}\n`);
 console.log(`${testsNote(status)} of ${status.total} (${status.minutes} min) at ${status.commit}`);
 // the names go in the job's log, not only in the file: a run that nobody commits (the Actions job) is read there
 if (failures.length) console.log(failureLines(failures).join('\n'));
 else if (counts.failing) console.log(`${counts.failing} failing by node's count, but no test could be named from the output (the count is all there is)`);
+if (status.unexpectedSkips.length) console.log(`${status.unexpectedSkipsTotal} unexpected skip(s): a test that skips is a gate that did not run (tests/may-skip.json lists the ones that may)\n${skipLines(status.unexpectedSkips).join('\n')}`);
 if (process.argv.includes('--push')) {
   git('add', 'tests-status.json');
   git('commit', '-m', `Full suite: ${status.failing} failing of ${status.total} at ${status.commit}`, '--', 'tests-status.json');

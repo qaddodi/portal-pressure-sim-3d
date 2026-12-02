@@ -1,0 +1,11 @@
+{
+ "_note": "Tree-wide test files (they read a whole tree, scripts/import-graph.mjs treeWideTests) that take over 20 s on a 4-core cloud container, so the pre-push leaves them to the nightly; every other tree-wide file runs on every push (scripts/global-checks.mjs). FROZEN (scripts/frozen.mjs): this list may only shrink. A slow tree-wide test is itself the bug: build once, share the scene, lay in the baked plan, then delete its entry. Measured 2 Dec 2026.",
+ "tests/audit-compare.test.ts": { "seconds": 36, "why": "builds the audit bundles for the comparison" },
+ "tests/chart-content-in-box.test.ts": { "seconds": 33, "why": "lays out every chart of every deck" },
+ "tests/glsl-compile.test.ts": { "seconds": 190, "why": "loads every program (organs, micro views) before compiling; without glslang it skips (see tests/may-skip.json)" },
+ "tests/program-warm.test.ts": { "seconds": 28, "why": "builds the scene to count programs" },
+ "tests/shader-bindings.test.ts": { "seconds": 90, "why": "loads every program (the same loader as glsl-compile)" },
+ "tests/skin-baked.test.ts": { "seconds": 27, "why": "compares the baked skins with a live bake" },
+ "tests/stiffness-context-everywhere.test.ts": { "seconds": 22, "why": "walks every card of every context" },
+ "tests/tutorial.test.ts": { "seconds": 28, "why": "reads every control the tutorial names" }
+}

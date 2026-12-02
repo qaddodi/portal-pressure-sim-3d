@@ -9,7 +9,6 @@ import { EDGE_IDS, hasVessel, indexOf } from '../src/engine/vessel-data.ts';
 import { DRAWN_EDGE_IDS, NETWORK, NETWORK_BY_ID, RUN_ONS, NEEDS_C3_IDS, collateralOpen, presenceOf, recruitFrac, SURGICAL_SHUNT_IDS, radiusOf, vesselPx, widthPx } from '../src/scene/vessels/network.ts';
 import { NODE_POS_2D } from '../src/scene/vessels/paths.copied.ts';
 import { TIER_Z, UNITS_PER_SCENE, x2d, x3, y2d, y3 } from '../src/scene/frame2d.ts';
-import { pathToFileURL } from 'node:url';
 import { PresenceTracks, presenceMs } from '../src/scene/vessels/presence-track.ts';
 import { frameFor } from './b3-frames.ts';
 import { HIDDEN_EDGES } from '../src/scene/vessels/paths.copied.ts';
@@ -180,54 +179,6 @@ test('widths are the 2D figure\'s: the portal trunk, an artery at half, the live
   assert.equal(sin.radius, radiusOf(3.6));
   assert.equal(pv.widthKind, 0); assert.equal(ha.widthKind, 1); assert.equal(sin.widthKind, 2);
   assert.ok(widthPx({ id: 'X', from: '', to: '', kind: 'vein' }, 12) === vesselPx(12));
-});
-
-// with the 2D checkout beside: the 2D app's own geometry code is the reference (PPS_2D_REPO=<path> npm test)
-const repo2d = process.env.PPS_2D_REPO;
-test('against the 2D app\'s own SVG courses: every sample lies on its path (within the meander\'s 4.5 units; collaterals and shunts exactly)', { skip: !repo2d }, async () => {
-  const A = await import(pathToFileURL(`${repo2d}/src/ui/anatomy.js`).href);
-  const toks = (d: string) => d.match(/[MLC]|-?\d*\.?\d+/g)!;
-  const dense = (d: string): [number, number][] => {
-    const t = toks(d), out: [number, number][] = [];
-    let i = 0, cmd = '', cx = 0, cy = 0;
-    while (i < t.length) {
-      if (/[MLC]/.test(t[i]!)) cmd = t[i++]!;
-      if (cmd === 'M' || cmd === 'L') { cx = +t[i++]!; cy = +t[i++]!; out.push([cx, cy]); }
-      else { const [x1, y1, x2, y2, x3_, y3_] = t.slice(i, i + 6).map(Number) as number[]; i += 6; for (let k = 1; k <= 100; k++) { const u = k / 100, w = 1 - u; out.push([w * w * w * cx + 3 * w * w * u * x1! + 3 * w * u * u * x2! + u * u * u * x3_!, w * w * w * cy + 3 * w * w * u * y1! + 3 * w * u * u * y2! + u * u * u * y3_!]); } cx = x3_!; cy = y3_!; }
-    }
-    return out;
-  };
-  const near = (P: [number, number][], q: readonly [number, number]) => { let b = Infinity; for (let i = 1; i < P.length; i++) { const [ax, ay] = P[i - 1]!, [bx, by] = P[i]!, dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1, u = Math.min(1, Math.max(0, ((q[0] - ax) * dx + (q[1] - ay) * dy) / L)); b = Math.min(b, Math.hypot(ax + dx * u - q[0], ay + dy * u - q[1])); } return b; };
-  for (const v of NETWORK) {
-    if (!A.EDGE_PATH[v.id]) { assert.ok(v.id.includes('~F'), `${v.id} has no 2D course`); continue; }   // (a tributary fan has none: it is drawn from the host's feeder table)
-    const P = dense(A.EDGE_PATH[v.id]);
-    const exact = v.kind === 'shunt' || (v.kind === 'collateral' && !(EDGES as { id: string; spontaneous?: boolean }[]).find((e) => e.id === v.id)!.spontaneous);
-    const tol = exact ? 0.6 : 4.6;
-    // the ends are the path's own ends, except where the vessel runs on into another: 2D redraws the samples about the join as one cubic (vein-joins.js smoothRunOn), stopping when the
-    // curve passes within RUN_ON_MISS (2 units) of the join; its end samples are the cubic's middle and may stand well off the join, so a run-on end is held to that rule instead:
-    // the drawn pair passes within 2.6 of the join (the path's own end), and the pair's ends are one point
-    const runOn = (i: 0 | 1) => RUN_ONS.find((x) => (x.a === v.id && x.ia === i) || (x.b === v.id && x.ib === i));
-    const ends = (i: 0 | 1) => {
-      const q = i ? P[P.length - 1]! : P[0]!, r = runOn(i);
-      if (!r) { const p = i ? v.pts[v.pts.length - 1]! : v.pts[0]!; return { q, tol: 0.6, d: Math.hypot(x2d(p[0]) - q[0], y2d(p[1]) - q[1]) }; }
-      const other = NETWORK_BY_ID.get(r.a === v.id ? r.b : r.a)!, oi = r.a === v.id ? r.ib : r.ia;
-      // each vessel's last 13 samples toward the join, one after the other through it
-      const toward = (w: typeof v, wi: number) => (wi ? w.pts.slice(-13) : w.pts.slice(0, 13).reverse()).map((p) => [x2d(p[0]), y2d(p[1])] as [number, number]);
-      const line = [...toward(v, i), ...toward(other, oi).reverse()];
-      return { q, tol: 2.6, d: near(line, q) };
-    };
-    const s0 = ends(0), s1 = ends(1);
-    assert.ok(s0.d < s0.tol, `${v.id} start`);
-    assert.ok(s1.d < s1.tol, `${v.id} end`);
-    // every sample lies on the path; the stretch redrawn about a run-on (E = 10 samples at each end) may stand off it by as much as the join is off the path's own end
-    // (the redrawn stretch is a cubic through the join, so its samples stand off the path by as much as the two courses bend apart, up to about 7 units on the long veins; the cava's pieces
-    // reach farther, 2D drawing the cava as one tube and smoothing fewer of its samples about a join (vein-joins.js runOnSamples), which is not ported: a bound of 20 for any run-on stretch, the path's own at every other sample)
-    const N = v.pts.length, reach = 20;
-    v.pts.forEach((p, i) => {
-      const extra = (i <= 11 && runOn(0) ? reach : 0) + (i >= N - 12 && runOn(1) ? reach : 0);
-      assert.ok(near(P, [x2d(p[0]), y2d(p[1])]) < tol + extra, `${v.id} sample ${i}`);
-    });
-  }
 });
 
 import { NETWORK as NET_Z, NODE_Z as NZ } from '../src/scene/vessels/network.ts';

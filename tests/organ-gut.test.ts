@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { BufferGeometry } from 'three';
-import { pinned2D } from './two-d-pin.ts';
 import { ORGAN_MESHES, setOrganData } from '../src/scene/organs/meshes.ts';
 import { ORGAN_VS, ORGAN_FS, ORGAN_INK_VS } from '../src/scene/organs/organ-shader.ts';
 import { INK_FS } from '../src/scene/materials/shaders.ts';

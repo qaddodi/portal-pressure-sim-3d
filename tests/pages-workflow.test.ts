@@ -121,3 +121,11 @@ test('the feedback address is only ever a secret, handed to the two builds and n
   for (const s of withAddress) assert.equal(obj(s.env).VITE_FEEDBACK_EMAIL, '${{ secrets.FEEDBACK_EMAIL }}');
   for (const j of ['deploy', 'tests']) assert.ok(!runs(j).some((r) => /echo[^\n]*FEEDBACK_EMAIL|printenv|\benv\b\s*$/m.test(r)), 'no step prints the address or the environment');
 });
+
+test('the daily job installs glslang before the run, so the GLSL compile gate runs instead of skipping (review 2 Dec, F-06)', () => {
+  const install = indexOfStep('tests', 'Install glslang (the GLSL compile gate)');
+  const run = indexOfStep('tests', 'Run the whole suite');
+  assert.ok(install >= 0 && run > install, 'glslang is installed before the whole suite runs');
+  assert.match(str(stepNamed('tests', 'Install glslang (the GLSL compile gate)').run), /apt-get install .*glslang-tools/);
+  assert.match(str(stepNamed('tests', 'Install glslang (the GLSL compile gate)')['if']), /started\.outputs\.cache-hit != 'true'/, 'a day already started installs nothing');
+});

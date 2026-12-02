@@ -1,7 +1,6 @@
 // WP1: the organs are 2D's quiet wash: the copied --og-* tones, laid on the page at the organ layer's opacity, outlined in their own third tone, never black.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pinned2D } from './two-d-pin.ts';
 import { execFileSync } from 'node:child_process';
 import { PALETTES, LOOK_IDS, luminance } from '../src/scene/palette.ts';
 import { ORGAN_STYLE, organLayerAlpha } from '../src/scene/organs/layer.ts';

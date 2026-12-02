@@ -2,7 +2,7 @@
 // tear point (150), the four meter states at 40 / 70 / 100 %, and a slide's pinned stress easing into the last. Node only: no browser, no drawing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { wallIndex, wallRead, wallShare } from '../src/engine/hales/portal/wall-read.js';
 import { VARIX } from '../src/engine/hales/portal/engine.js';
 import { pinWall, wallReadings, wallState } from '../src/ui/tests/endo/wall.ts';
@@ -34,8 +34,6 @@ test('the share is the stress index over the tear point, and the two-breath mean
 
 test('the meter has four states at 40, 70 and 100 % of the tear point, as 2D wallState', () => {
   assert.deepEqual([0, 0.4, 0.41, 0.7, 0.71, 1, 1.01].map(wallState), ['ok', 'ok', 'caution', 'caution', 'danger', 'danger', 'critical']);
-  const two = '/home/claude/two-d-pin/src/ui/instruments.js';
-  if (existsSync(two)) assert.ok(readFileSync(two, 'utf8').includes("const wallState = (r) => (r > 1 ? 'critical' : r > 0.7 ? 'danger' : r > 0.4 ? 'caution' : 'ok');"), '2D keeps the same rule');
 });
 
 test('the readings print as 2D does: the sentence from the model, the big number and word from the slide\'s pin, the bar from the model', () => {

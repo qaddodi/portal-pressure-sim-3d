@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { MAX_FAILURES, createTapReader, failureLines, parseTapFailures, parseTapSummary, testsNote } from '../scripts/tests-status.mjs';
+import { MAX_FAILURES, createTapReader, failureLines, parseTapFailures, parseTapSummary, skipLines, skipReport, testsNote } from '../scripts/tests-status.mjs';
 import { parseBuildInfo, namesCommit, verdict } from '../scripts/preview-live.mjs';
 
 test('the TAP summary gives the totals; a cancelled test counts as failing; no summary is no result', () => {
@@ -121,4 +121,45 @@ test('it reads what node:test really prints (a flat failure, a failing subtest, 
   const got = parseTapFailures(run.stdout, `${dir}/`);
   assert.deepEqual(got.failures.map((f: { file: string; name: string }) => `${f.file} ${f.name}`).sort(), ['a.test.mjs fails flat', 'a.test.mjs parent > child bad', 'b.test.mjs b.test.mjs']);
   assert.ok(got.summary && got.summary.failing >= 3);
+});
+
+// ---- skips are recorded (review 2 Dec, F-06): a gate that skips used to look like a gate that passed ----
+const reportJson = (files: Record<string, { pass: number; fail: number; skip: number; skips?: { name: string; reason: string }[] }>) => ({ files });
+
+test('skipReport counts every skip, names the ones tests/may-skip.json does not allow, and says whether each core check ran and passed', () => {
+  const j = reportJson({
+    '/r/tests/core-a.test.ts': { pass: 3, fail: 0, skip: 0 },
+    '/r/tests/core-b.test.ts': { pass: 0, fail: 0, skip: 0 },
+    '/r/tests/core-c.test.ts': { pass: 2, fail: 1, skip: 0 },
+    '/r/tests/core-d.test.ts': { pass: 2, fail: 0, skip: 1, skips: [{ name: 'half', reason: 'no glslang' }] },
+    '/r/tests/csp.test.ts': { pass: 3, fail: 0, skip: 1, skips: [{ name: 'a built page', reason: '' }] },
+    '/r/tests/glsl-compile.test.ts': { pass: 1, fail: 0, skip: 94, skips: Array.from({ length: 94 }, (_, i) => ({ name: `p${i}`, reason: 'glslang is not installed' })) },
+  });
+  const r = skipReport(j, '/r/', { _note: 'prose', 'tests/csp.test.ts': 'dist' }, ['tests/core-a.test.ts', 'tests/core-b.test.ts', 'tests/core-c.test.ts', 'tests/core-d.test.ts', 'tests/core-missing.test.ts']);
+  assert.equal(r.skipped, 96);
+  assert.equal(r.unexpectedSkipsTotal, 95, 'csp may skip; the core file and the GLSL compile file may not');
+  assert.ok(r.unexpectedSkips.every((k: { file: string }) => k.file !== 'tests/csp.test.ts'));
+  assert.deepEqual(r.core, { 'tests/core-a.test.ts': true, 'tests/core-b.test.ts': false, 'tests/core-c.test.ts': false, 'tests/core-d.test.ts': false, 'tests/core-missing.test.ts': false }, 'ran and passed, no failure, no skip');
+  assert.equal(r.skips.length, 96); assert.equal(r.files, 6);
+  assert.deepEqual(skipReport(null, '/r/', {}, ['tests/a.test.ts']).core, { 'tests/a.test.ts': false }, 'no report vouches for nothing');
+  assert.match(skipLines(r.unexpectedSkips, 2).join('\n'), /SKIPPED tests\/core-d\.test\.ts {2}half {2}\(no glslang\)[\s\S]*and 93 more/);
+});
+
+test('the log line says how many skipped and how many of them were not allowed', () => {
+  const at = Date.parse('2026-12-02T08:00:00Z');
+  assert.equal(testsNote({ failing: 0, date: '2026-12-02T07:00:00Z', commit: 'abcd1234', skipped: 3, unexpectedSkipsTotal: 2 }, at), 'tests: 0 failing, 3 skipped (2 unexpected) (at abcd1234)');
+  assert.equal(testsNote({ failing: 0, date: '2026-12-02T07:00:00Z', commit: 'abcd1234', skipped: 1, unexpectedSkipsTotal: 0 }, at), 'tests: 0 failing, 1 skipped (at abcd1234)');
+  assert.equal(testsNote({ failing: 0, date: '2026-12-02T07:00:00Z', commit: 'abcd1234', skipped: 0, unexpectedSkipsTotal: 0 }, at), 'tests: 0 failing (at abcd1234)');
+});
+
+test('the reporter node really runs names each file\'s passes, failures and skips with their reasons (the TAP stream names no file for a passing or a skipped test)', () => {
+  const dir = mkdtempSync(`${tmpdir()}/rep-`);
+  writeFileSync(`${dir}/a.test.mjs`, "import test from 'node:test';\ntest('passes', () => {});\ntest('skips with a reason', { skip: 'glslang is not installed' }, () => {});\ntest('skips plainly', { skip: true }, () => {});\n");
+  writeFileSync(`${dir}/b.test.mjs`, "import test from 'node:test'; import assert from 'node:assert';\ntest('fails', () => { assert.equal(1, 2); });\ntest('todo', { todo: true }, () => { throw new Error('t'); });\n");
+  const out = `${dir}/files.json`;
+  spawnSync(process.execPath, ['--test', '--test-force-exit', `--test-reporter=${new URL('../scripts/tests-reporter.mjs', import.meta.url).pathname}`, `--test-reporter-destination=${out}`, 'a.test.mjs', 'b.test.mjs'], { cwd: dir, encoding: 'utf8', env: Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'NODE_TEST_CONTEXT')) });
+  const r = skipReport(JSON.parse(readFileSync(out, 'utf8')), `${dir}/`, {}, ['a.test.mjs', 'b.test.mjs']);
+  assert.equal(r.skipped, 2);
+  assert.deepEqual(r.skips.map((k: { file: string; name: string; reason: string }) => `${k.file} ${k.name} ${k.reason}`).sort(), ['a.test.mjs skips plainly skipped', 'a.test.mjs skips with a reason glslang is not installed']);
+  assert.deepEqual(r.core, { 'a.test.mjs': false, 'b.test.mjs': false }, 'a file with a skip, and a file with a failure, are neither a pass');
 });

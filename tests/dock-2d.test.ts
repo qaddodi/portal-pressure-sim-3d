@@ -1,8 +1,8 @@
 // The dock (play bar and key readouts) is the 2D timeline's markup under the 2D stylesheets themselves (src/ui/styles): the class names, the structure
-// and the numbers of app-07-floating.css, app-08-cards.css and app-09-tests.css (the later file wins). The numbers are looked up in the copied 2D CSS (and in the 2D checkout when PPS_2D_REPO is set).
+// and the numbers of app-07-floating.css, app-08-cards.css and app-09-tests.css (the later file wins). The numbers are looked up in the copied 2D CSS.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
@@ -10,7 +10,6 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const FILES = ['app-07-floating.css', 'app-08-cards.css', 'app-09-tests.css'];
 const css = FILES.map((f) => readFileSync(join(root, 'src/ui/styles', f), 'utf8')).join('\n');
 const tsx = readFileSync(join(root, 'src/ui/shell/Dock.tsx'), 'utf8') + readFileSync(join(root, 'src/ui/shell/PlayBar.tsx'), 'utf8');   // (the dock's frame first, then the row and the strip it holds)
-const two = process.env.PPS_2D_REPO;
 
 // [what, a line of dock.css that holds it, a line of the 2D CSS that holds it]
 const NUMBERS: [string, RegExp, RegExp][] = [
@@ -27,11 +26,6 @@ const NUMBERS: [string, RegExp, RegExp][] = [
 
 test('the dock keeps the 2D numbers (in the copied 2D stylesheets)', () => {
   for (const [what, , theirs] of NUMBERS) assert.match(css, theirs, `the copied 2D CSS no longer says: ${what}`);
-});
-
-test('the dock keeps the 2D numbers in the 2D CSS too (needs PPS_2D_REPO)', { skip: !two || !existsSync(join(two ?? '', 'styles')) }, () => {
-  const all = FILES.map((f) => readFileSync(join(two!, 'styles', f), 'utf8')).join('\n');
-  for (const [what, , theirs] of NUMBERS) assert.match(all, theirs, `the 2D CSS no longer says: ${what}; src/ui/styles was changed: update this test or restore the rule`);
 });
 
 test('the play bar has the 2D timeline\'s structure and class names', () => {

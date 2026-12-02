@@ -70,6 +70,38 @@ export function failureLines(failures, limit = MAX_FAILURES) {
   return shown;
 }
 
+/** How many skips tests-status.json names (the count is always whole). */
+export const MAX_SKIPS = 100;
+
+/**
+ * What the run did, file by file, from the json scripts/tests-reporter.mjs wrote (review 2 Dec, F-06: the status file recorded no skips, so a gate that silently skipped looked like a gate that passed).
+ * @param json       the reporter's { files: { '/abs/tests/x.test.ts': { pass, fail, skip, skips: [{ name, reason }] } } }
+ * @param root       the repo's absolute path with a trailing slash (taken off the file names)
+ * @param maySkip    tests/may-skip.json: the test files that may skip (a key that starts with _ is prose); every other skip is unexpected
+ * @param coreFiles  the four core checks' files: each must have run (a pass), with no failure and no skip
+ * @returns { skipped, skips, unexpectedSkipsTotal, unexpectedSkips, core, files }
+ */
+export function skipReport(json, root, maySkip, coreFiles = []) {
+  const files = json?.files ?? {};
+  const rel = (f) => (root && f.startsWith(root) ? f.slice(root.length) : f);
+  const per = {}, skips = [];
+  for (const [abs, r] of Object.entries(files)) {
+    const f = rel(abs); per[f] = r;
+    for (const k of r.skips ?? []) skips.push({ file: f, name: k.name, reason: k.reason || 'skipped' });
+  }
+  const may = new Set(Object.keys(maySkip ?? {}).filter((k) => !k.startsWith('_')));
+  const unexpected = skips.filter((k) => !may.has(k.file));
+  const core = Object.fromEntries(coreFiles.map((f) => [f, !!per[f] && per[f].pass > 0 && per[f].fail === 0 && per[f].skip === 0]));
+  return { skipped: skips.length, skips: skips.slice(0, MAX_SKIPS), unexpectedSkipsTotal: unexpected.length, unexpectedSkips: unexpected.slice(0, MAX_SKIPS), core, files: Object.keys(per).length };
+}
+
+/** One log line per unexpected skip, `SKIPPED tests/x.test.ts  name  (reason)`, at most `limit`. */
+export function skipLines(unexpected, limit = MAX_SKIPS) {
+  const shown = unexpected.slice(0, limit).map((k) => `SKIPPED ${k.file}  ${k.name}  (${k.reason})`);
+  if (unexpected.length > limit) shown.push(`... and ${unexpected.length - limit} more`);
+  return shown;
+}
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /**
  * The log line for a status ({ failing, date, commit } as tests-status.json holds it): "tests: 14 failing (at 0d79f780)".
@@ -84,5 +116,6 @@ export function testsNote(status, now = Date.now()) {
   const commit = /^[0-9a-f]{7,40}$/.test(String(status.commit ?? '')) ? String(status.commit) : '';
   const day = old ? `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}` : '';
   const at = commit && day ? `at ${commit} on ${day}` : commit ? `at ${commit}` : day;
-  return `tests: ${status.failing} failing${at ? ` (${at})` : ''}`;
+  const skips = Number.isInteger(status.skipped) && status.skipped > 0 ? `, ${status.skipped} skipped${Number.isInteger(status.unexpectedSkipsTotal) && status.unexpectedSkipsTotal > 0 ? ` (${status.unexpectedSkipsTotal} unexpected)` : ''}` : '';
+  return `tests: ${status.failing} failing${skips}${at ? ` (${at})` : ''}`;
 }

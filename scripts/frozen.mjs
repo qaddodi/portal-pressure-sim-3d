@@ -1,0 +1,93 @@
+// Frozen allowances (review 2 Dec, F-04: the source-grep allowance was raised by hand three times, 2,097 -> 2,662, and a ratchet that is raised when it blocks stops nothing).
+// A frozen file is an allowance that may only go DOWN: against the version on the branch this one forked from, no number rises, no key and no list item is added. The check reads git's own record,
+// not a number kept beside the file, because a number kept beside it can be edited in the same commit. Pure functions here, so tests/frozen.test.ts pins them; scripts/lint.mjs runs them (so the pre-push sees them).
+//
+// The one way up is a commit trailer that names the file and the reason, written when the owner has decided it (a raise needs the same decision as a release):
+//     Allowance-Raise: tests/source-grep-allow.json  owner decided on 2 Dec 2026: <why>
+// The trailer exempts that one file for that commit range and shows in `git log`, so a raise is a deliberate, findable act and never an accident of a thread that was blocked.
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+/** The allowances that may only go down. Each is read as JSON; `_note` keys (prose) are ignored. */
+export const FROZEN = [
+  'tests/source-grep-allow.json',   // raw regexes over source text, per test file (scripts/source-grep-ratchet.mjs)
+  'tests/pop-allow.json',           // nodes that vanish in one frame (tests/no-pop.test.ts)
+  'tests/global-slow.json',         // tree-wide test files the pre-push leaves to the nightly because they are slow (scripts/global-checks.mjs)
+  'tests/may-skip.json',            // test files that may skip, with the reason (scripts/tests-status.mjs, unexpectedSkips)
+];
+
+/** The trailer that lets a frozen file rise. */
+export const TRAILER = 'Allowance-Raise';
+
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/**
+ * Every way `after` is above `before`, as plain sentences: a number that rose, a key that is new, a list item that is new. A value that went down or away is fine.
+ * (Lists are compared as sets of their items, so reordering is not a raise.)
+ */
+export function risesOf(before, after, path = '') {
+  const out = [];
+  const at = (k) => (path ? `${path}.${k}` : k);
+  if (isObj(after)) {
+    for (const k of Object.keys(after)) {
+      if (k.startsWith('_')) continue;
+      if (!isObj(before) || !(k in before)) { out.push(`${at(k)} is new`); continue; }
+      out.push(...risesOf(before[k], after[k], at(k)));
+    }
+    return out;
+  }
+  if (Array.isArray(after)) {
+    const was = new Set((Array.isArray(before) ? before : []).map((x) => JSON.stringify(x)));
+    for (const x of after) if (!was.has(JSON.stringify(x))) out.push(`${path || 'list'} gained ${JSON.stringify(x).slice(0, 120)}`);
+    return out;
+  }
+  if (typeof after === 'number' && typeof before === 'number' && after > before) out.push(`${path} rose from ${before} to ${after}`);
+  else if (typeof after === 'number' && typeof before !== 'number') out.push(`${path} is new`);
+  return out;
+}
+
+/** The repo-relative paths a log's `Allowance-Raise:` trailers name (the text is `git log --format=%B base..HEAD`). */
+export function raisedPaths(logText) {
+  const out = new Set();
+  for (const m of String(logText).matchAll(new RegExp(`^${TRAILER}:\\s*(\\S+)`, 'gm'))) out.add(m[1]);
+  return out;
+}
+
+/**
+ * The problems with the frozen files.
+ * @param files   which files to check
+ * @param now     (file) => the working copy's text, or null when absent
+ * @param then    (file) => the text at the fork point, or null when it was not there (a new file starts its own allowance)
+ * @param raised  Set of paths a trailer in the commits since the fork allows to rise
+ */
+export function frozenProblems(files, now, then, raised = new Set()) {
+  const problems = [];
+  for (const f of files) {
+    const a = now(f), b = then(f);
+    if (a == null || b == null || raised.has(f)) continue;
+    let after, before;
+    try { after = JSON.parse(a); before = JSON.parse(b); } catch { problems.push(`${f}: not valid JSON`); continue; }
+    const rises = risesOf(before, after);
+    if (rises.length) problems.push(`${f} is frozen and went up (${rises.length}): ${rises.slice(0, 4).join('; ')}${rises.length > 4 ? '; ...' : ''}. Fix the cause instead; a raise the owner has decided goes in a commit with the trailer "${TRAILER}: ${f} <who decided, why>"`);
+  }
+  return problems;
+}
+
+/** The branch this one forks from, as the pre-push reads it: the integration branch when it is fetched, else main. '' when neither is. */
+export function baseRef(root) {
+  const git = (...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
+  return ['origin/claude/project-thread-ge1swr', 'origin/main'].find((b) => git('rev-parse', '--verify', '-q', b)) ?? '';
+}
+
+/** Checks the frozen files in `root` against the fork point with the base branch; returns { problems, base } (base is '' when there is nothing to compare with, and then there are no problems to report). */
+export function checkFrozen(root, files = FROZEN) {
+  const git = (...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 }); } catch { return null; } };
+  const base = baseRef(root);
+  if (!base) return { problems: [], base: '' };
+  const fork = (git('merge-base', base, 'HEAD') ?? '').trim();
+  if (!fork) return { problems: [], base: '' };
+  const raised = raisedPaths(git('log', '--format=%B', `${fork}..HEAD`) ?? '');
+  const problems = frozenProblems(files, (f) => (existsSync(join(root, f)) ? readFileSync(join(root, f), 'utf8') : null), (f) => git('show', `${fork}:${f}`), raised);
+  return { problems, base };
+}

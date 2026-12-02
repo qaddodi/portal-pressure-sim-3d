@@ -8,7 +8,6 @@ import { chipsOf, shownOf, type Snap } from '../src/ui/menu/umenu-logic.ts';
 import { profileScene, steepest, PROF_H } from '../src/ui/menu/profile-frame.ts';
 import { glide, follow } from '../src/ui/menu/motion.ts';
 import { settleMs } from '../src/ui/shell/page-push.ts';
-import { pinned2D } from './two-d-pin.ts';
 // @ts-ignore plain JS copied from the 2D app
 import { SNAPSHOTS, PATH } from '../src/ui/menu/snapshots.copied.js';
 // @ts-ignore plain JS copied from the 2D app

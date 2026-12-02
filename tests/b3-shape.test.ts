@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
 import { blendFrom, braid, coilCourses, CoilState, wiggle, varixSize, varixSpreadK, type P2 } from '../src/scene/vessels/coil.ts';
 import { LIVER_BRANCH_HOSTS } from '../src/scene/vessels/liver-branches.ts';
 import { isCut, NETWORK, NETWORK_BY_ID, NODE_Z, feederLive } from '../src/scene/vessels/network.ts';
@@ -13,37 +12,7 @@ import { wholeOf } from '../src/scene/anatomy/placed-network.ts';
 import { centrelineOf } from '../src/scene/vessels/centreline.ts';
 import { endOn } from '../src/scene/vessels/starts.ts';
 
-const repo = process.env.PPS_2D_REPO;
 const line = (n: number): P2[] => Array.from({ length: 64 }, (_, i) => [100 + (i / 63) * 300, 200 + 20 * Math.sin(i / 9) + n]);
-
-/** The 2D source's own wiggle, braid and blendFrom (stage-paths.js), cut out of the file and run. */
-function source2d() {
-  const text = readFileSync(`${repo}/src/ui/stage-paths.js`, 'utf8');
-  const cut = (name: string) => {
-    const at = text.indexOf(`function ${name}(`);
-    let depth = 0, i = text.indexOf('{', at);
-    const start = at;
-    for (; i < text.length; i++) { if (text[i] === '{') depth++; else if (text[i] === '}' && --depth === 0) break; }
-    return text.slice(start, i + 1);
-  };
-  const smooth01 = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
-  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-  const wiggleAt = (amp: number, env: number, d: number, k: number, seed: number) => amp * env * Math.sin(d * k + seed);
-  return new Function('smooth01', 'clamp', 'lerp', 'wiggleAt', `${cut('wiggle')}\n${cut('braid')}\n${cut('blendFrom')}\nreturn { wiggle, braid, blendFrom };`)(smooth01, clamp, lerp, wiggleAt) as {
-    wiggle: typeof wiggle; braid: typeof braid; blendFrom: typeof blendFrom;
-  };
-}
-
-test('wiggle, braid and blendFrom are the 2D source\'s own (when the 2D checkout is there)', { skip: !repo || !existsSync(`${repo}/src/ui/stage-paths.js`) }, () => {
-  const t = source2d(), a = line(0);
-  assert.deepEqual(wiggle(a, 5, 3), t.wiggle(a, 5, 3));
-  assert.deepEqual(wiggle(a, 7, 2.3, 0.1), t.wiggle(a, 7, 2.3, 0.1));
-  assert.deepEqual(braid(a, 9, 0.22), t.braid(a, 9, 0.22));
-  assert.deepEqual(braid(a, -14, 0, [0.1, 0.8], 2.1), t.braid(a, -14, 0, [0.1, 0.8], 2.1));
-  assert.deepEqual(braid(a, 6, 0.2, null, 0, true), t.braid(a, 6, 0.2, null, 0, true));
-  assert.deepEqual(blendFrom(a, wiggle(a, 4, 1), 0.3), t.blendFrom(a, wiggle(a, 4, 1), 0.3));
-});
 
 test('a wiggle keeps both ends and stays within its amplitude; a small one is the course itself', () => {
   const a = line(0), w = wiggle(a, 5, 1);

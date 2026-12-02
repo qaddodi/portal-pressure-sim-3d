@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { pinned2D } from './two-d-pin.ts';
 import { cardTitle, toolTitle, toolShort, titleUnits, EXT_TITLE_KINDS } from '../src/ui/talk/tool-title.ts';
 import { TITLE } from '../src/ui/talk/tool-titles.generated.js';
 import { loadAgDeck, AG_IDS } from '../src/decks/ag/index.ts';

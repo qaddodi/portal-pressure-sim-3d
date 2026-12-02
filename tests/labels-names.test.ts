@@ -10,7 +10,6 @@ import { MAPPED } from '../src/scene/vessels/network.ts';
 import { HVPG_DECK } from '../src/decks/hvpg.ts';
 import { hasVessel } from '../src/engine/index.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
-import { pinned2D } from './two-d-pin.ts';
 
 
 test('every name a station shows is the 2D name for that station; abbreviations are the 2D ones', () => {

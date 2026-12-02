@@ -3,8 +3,11 @@
 //   npm run pre-push            checks against origin/claude/project-thread-ge1swr (or main when that is not fetched)
 //   npm run pre-push -- --deep  also the tests that reach a change through many files, past the time budget (slow: not in the cloud)
 //   npm run pre-push -- --all   also the whole suite (slow: not in the cloud)
+// Every run also holds the tree-wide tests (see below) and the lint's tree-wide rules (the grep ratchet and the frozen allowances, scripts/lint.mjs).
 //   npm run test:time <files>   times those test files alone and records the seconds in tests/timings.json (the order below follows it)
 //   npm run hooks               installs it as the repo's git pre-push hook (git config core.hooksPath .githooks)
+// The tree-wide tests (the ones that read a whole tree: ratchets, allow-lists, "no raw X in src") import nothing a change touches, so selecting by what changed can never pick them; they are found by reading the repository and
+// ALWAYS run, except the few slow ones named in tests/global-slow.json (the nightly runs those). Review 2 Dec, F-04 / REL-05: 239 greps reached the branch because no push ever ran the ratchet.
 // A test is "about" a changed file when it IMPORTS it, at any depth (scripts/import-graph.mjs, scripts/pre-push-select.mjs); a changed test file always runs. The tests run on every core, the longest first, and each file's seconds are printed:
 // a file over 30 s is named in a warning, because a test that slow is itself the bug (fix it: build once, share the scene, lay in the baked plan).
 import { execFileSync, spawn } from 'node:child_process';
@@ -13,6 +16,7 @@ import { cpus } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { DEEP_BUDGET_SECONDS, SLOW_WARN_SECONDS, longestFirst, selectWithDepth, withinBudget } from './pre-push-select.mjs';
 import { buildGraph } from './import-graph.mjs';
+import { globalTests } from './global-checks.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const git = (...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim(); } catch { return ''; } };
@@ -29,10 +33,17 @@ const timings = existsSync(`${root}tests/timings.json`) ? JSON.parse(readFileSyn
 const depths = all ? new Map(tests.map((t) => [t, 0])) : selectWithDepth(changed, tests, (t) => readFileSync(`${root}tests/${t}`, 'utf8'), graph);
 // the near tests always run; the deeper ones nearest first while they fit the time budget (`--deep` lifts it); what is left over is named below, never dropped quietly
 const plan = process.argv.includes('--deep') || all ? { run: [...depths.keys()], left: [] } : withinBudget(depths, timings, cpus().length, DEEP_BUDGET_SECONDS);
-const mine = plan.run;
+// the tree-wide tests, every time (the whole-suite run already holds them)
+const slowList = existsSync(`${root}tests/global-slow.json`) ? JSON.parse(readFileSync(`${root}tests/global-slow.json`, 'utf8')) : {};
+const wide = all ? { run: [], left: [], stale: [] } : globalTests(files, (f) => { try { return readFileSync(`${root}${f}`, 'utf8'); } catch { return ''; } }, slowList, graph);
+const globalRun = wide.run.map((f) => f.replace(/^tests\//, ''));
+const alsoGlobal = globalRun.filter((t) => !plan.run.includes(t));
+const mine = [...plan.run, ...alsoGlobal];
 
 const reach = [...depths.values()].filter((d) => d > 1).length;
-console.log(`pre-push: ${changed.length} changed file(s) against ${base ?? '(no base fetched)'}; ${all ? 'the whole suite' : `${mine.length} test file(s) about them (${reach} reach a changed file through other files)`}`);
+console.log(`pre-push: ${changed.length} changed file(s) against ${base ?? '(no base fetched)'}; ${all ? 'the whole suite' : `${plan.run.length} test file(s) about them (${reach} reach a changed file through other files)`}`);
+console.log(`pre-push: ${globalRun.length} tree-wide test file(s) run every time (${alsoGlobal.length} of them not about your change)${wide.left.length ? `; ${wide.left.length} slow one(s) left to the nightly (tests/global-slow.json): ${wide.left.map((f) => f.replace(/^tests\//, '')).join(', ')}` : ''}`);
+if (wide.stale.length) console.warn(`pre-push: tests/global-slow.json names ${wide.stale.join(', ')}, which ${wide.stale.length > 1 ? 'are' : 'is'} not a tree-wide test any more: delete the entr${wide.stale.length > 1 ? 'ies' : 'y'}`);
 if (plan.left.length) console.log(`pre-push: NOT RUN here, ${plan.left.length} test file(s) that reach the change deeper than the ${DEEP_BUDGET_SECONDS} s budget allows (the daily full run names any that fail); \`npm run pre-push -- --deep\` runs them: ${plan.left.slice(0, 8).join(', ')}${plan.left.length > 8 ? ', ...' : ''}`);
 const t0 = Date.now();
 // the typecheck and the lint start with the tests: they are a few seconds and use one core each

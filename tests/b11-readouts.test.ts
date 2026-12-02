@@ -10,7 +10,6 @@ import { ReadoutsLive, type LiveDeps, type FeedCtx } from '../src/ui/tests/reado
 import { odoPlan } from '../src/ui/tests/readouts/odo.ts';
 import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { pinned2D } from './two-d-pin.ts';
 
 /** A real frame and the patient's parameters, as the app has them (the frame carries its params only on a change; `patient.params` keeps them). */
 async function frameFor(preset: string): Promise<{ frame: EngineFrame & { params: unknown } }> {

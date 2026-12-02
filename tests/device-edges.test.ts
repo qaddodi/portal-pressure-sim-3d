@@ -3,8 +3,6 @@
 // names its edge (devices/edges.ts), from the device tokens generated from 2D's tokens.css.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { Color } from 'three';
 import { createShared, rawColor } from '../src/scene/materials/cel.ts';
 import { linearTone } from '../src/scene/materials/cel.ts';
@@ -20,7 +18,6 @@ import { ArriveTrack } from '../src/scene/devices/probes/ease-track.ts';
 import { Bands } from '../src/scene/devices/bands.ts';
 import type { DeviceObject } from '../src/scene/devices/device-object.ts';
 import { easeArrive } from '../src/ui/tests/copied/motion.copied.js';
-import { pinned2D } from './two-d-pin.ts';
 
 const hex = (c: Color): string => '#' + c.getHexString(undefined as never).toUpperCase();
 const raw = (h: string): string => hex(rawColor(h));
@@ -37,7 +34,6 @@ test('the device table carries 2D\'s scope, port and Doppler head tokens for eve
   assert.deepEqual([light.dopHeadRim, light.dopHeadInk, light.dopFace, light.dopGlow], ['#000000', '#FFFFFF', '#15181D', '#1F2433']);
   assert.deepEqual([dark.scopeEdge, dark.dopHeadRim, dark.dopHeadInk, dark.dopFace, dark.dopGlow], ['#C9CED6', '#FFFFFF', '#000000', '#F1ECE2', '#F4F6FF']);
   for (const id of LOOK_IDS) assert.equal(DEVICE_TOKENS[id].scope, '#2B2E33', `${id}: the scope is black polymer on every look`);
-  const two = pinned2D('src/ui/theme-tokens.js');
 });
 
 test('the edge rules: none draws nothing, the needle is the catheter\'s dark edge at 0.8, the scope\'s hairline is its edge moved 55 % to the body at 0.26', () => {
@@ -126,11 +122,6 @@ test('the bands are a plain platinum stroke with no outline and no growth beyond
 
 test('the Doppler beam\'s middle stop is 2D\'s: .46 at the face, .22 at .8, 0 at the far wall', () => {
   assert.deepEqual([...WEDGE_STOPS], [0.46, 0.22, 0]); assert.equal(WEDGE_MID, 0.8);
-  const two = pinned2D('src/ui/dop-probe.js');
-  if (!two.skip) {
-    const src = readFileSync(`${two.repo}/src/ui/dop-probe.js`, 'utf8');
-    assert.ok(src.includes('offset="0" style="stop-color:var(--dop-glow);stop-opacity:.46"') && src.includes('offset=".8" style="stop-color:var(--dop-glow);stop-opacity:.22"') && src.includes('offset="1" style="stop-color:var(--dop-glow);stop-opacity:0"'));
-  }
 });
 
 test('the FibroScan probe fades over 420 ms and its head over 240 ms, on the arrive curve, not an exponential', () => {

@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { pinned2D } from './two-d-pin.ts';
 import { CHARTS } from '../src/ui/charts/registry.ts';
 import { LOOKS_ASKED } from '../src/ui/charts/looks.ts';
 import { claims, LOOK_GROUPS, TOOL_OPTIONS } from '../src/parity/b10.ts';
