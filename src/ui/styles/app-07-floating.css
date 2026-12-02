@@ -159,7 +159,7 @@
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .panel.dragging,
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .treat-card.dragging { transition: none; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .sheet-grab { display: block; flex: none; height: 18px; width: 100%; border: 0; background: none; cursor: grab; touch-action: none; position: relative; }
-:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .sheet-grab::before { content: ''; position: absolute; left: 50%; top: 6px; width: 40px; height: 4px; border-radius: 2px; background: var(--border-strong); transform: translateX(-50%); }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .sheet-grab::before { content: ''; position: absolute; left: 50%; top: 6px; width: var(--grab-w); height: var(--grab-h); border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); transform: translateX(-50%); }
 /* The instruments are a bottom sheet like the chart and Treat: they rise from the bottom edge,
    the handle (or the head) drags them between three heights, and a drag down closes them. */
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) {
@@ -370,7 +370,7 @@ html.thumb-ui .umenu.sheet .um-grab { display: none; }
    top line, so it travels its height and those 8 px: it starts and ends wholly behind the line. By its height alone an 8 px strip of it stood over
    the dock as it began to come in and was left there at the end of its exit, and then blinked away. */
 html.thumb-ui .umenu.sheet { --edge-y: calc(100% + 8px); }   /* (no grabber on a sheet over the thumb dock, as the cards and menus have none: menu recs P2) */
-.umenu.sheet .um-grab::before { content: ''; position: absolute; left: 50%; top: 6px; width: 40px; height: 4px; border-radius: 2px; background: var(--border-strong); transform: translateX(-50%); }
+.umenu.sheet .um-grab::before { content: ''; position: absolute; left: 50%; top: 6px; width: var(--grab-w); height: var(--grab-h); border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); transform: translateX(-50%); }
 .umenu.sheet .um-top { padding: 2px 10px 10px 14px; touch-action: none; }
 .umenu.sheet .um-search { height: 40px; }
 .umenu.sheet .um-x { display: inline-flex; }

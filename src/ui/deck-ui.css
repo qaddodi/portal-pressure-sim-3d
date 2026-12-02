@@ -111,7 +111,7 @@
 .deck-ui.pz .dk-strip.pz-shuf::after { opacity: 1; }
 .dk-strip[data-dock] { height: 34px; }   /* the data card put away: 2D's closed card's edge, 34 px, its grab bar in the foot (.pz-grip's place) and no name */
 .deck-ui.pz .dk-strip[data-dock].pz-shuf::after { content: none; }
-.deck-ui.pz .dk-strip[data-dock].pz-shuf::before { top: auto; bottom: 3px; width: 34px; height: 3px; margin-left: -17px; }
+.deck-ui.pz .dk-strip[data-dock].pz-shuf::before { top: auto; bottom: 3px; }
 .dk-strip[data-phase="wait"] { opacity: 0; visibility: hidden; }
 .dk-strip[data-phase="in"] { animation: dk-in var(--d-card-in) var(--ease-arrive) both; }
 .dk-strip[data-phase="out"] { animation: dk-out var(--d-small) var(--ease-in) both; pointer-events: none; }

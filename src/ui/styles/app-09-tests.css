@@ -143,14 +143,14 @@
 /* The data card can be dragged out of view (up on a phone, right on a tablet) and brought back from its sliver (see dockTouch in presenter.js).
    Its own touches belong to that drag, so it is not a scroller. */
 .pz .pz-data.stage-blocker:not(.pz-hide) { pointer-events: auto; touch-action: none; }
-.pz-grip { position: absolute; border-radius: 3px; background: color-mix(in srgb, var(--text) 32%, transparent); pointer-events: none; display: none; }
+.pz-grip { position: absolute; border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); pointer-events: none; display: none; }
 @media (pointer: coarse) {
-  .pz-grip { display: block; left: 50%; bottom: 6px; width: 38px; height: 4px; translate: -50% 0; }
+  .pz-grip { display: block; left: 50%; bottom: 6px; width: var(--grab-w); height: var(--grab-h); translate: -50% 0; }
   /* On a phone the handle sits in the card's bottom edge (3px bar, 3px from the edge), clear of the tiles above it. */
   .pz.stack .pz-data { padding-bottom: 10px; }
-  .pz.stack .pz-grip { bottom: 3px; height: 3px; width: 34px; }
+  .pz.stack .pz-grip { bottom: 3px; }
   .pz.stack.tab .pz-data { padding-bottom: 16px; } .pz.stack.tab .pz-grip { bottom: 8px; }   /* (an upright tablet's handle 8 px inside the card's edge) */
-  .pz:not(.stack) .pz-grip { left: 7px; bottom: auto; top: 50%; width: 4px; height: 38px; translate: 0 -50%; }
+  .pz:not(.stack) .pz-grip { left: 7px; bottom: auto; top: 50%; width: var(--grab-h); height: var(--grab-w); translate: 0 -50%; }   /* (the side handle: the bar stood on end) */
   .pz:not(.stack) .pz-data.under .pz-grip, .pz:not(.stack) .pz-data.col .pz-grip { left: auto; right: 4px; width: 3px; }   /* (in the card's edge, clear of the tiles beside an instrument) */
 }
 
@@ -371,7 +371,7 @@
 .pz:is(.stack, .low) .pz-lip::before { content: ''; position: absolute; inset: 0 14px; border: 1px solid color-mix(in srgb, var(--text) 9%, transparent); border-top: 0; border-radius: 0 0 16px 16px;
   background: color-mix(in srgb, var(--surface-2) 94%, transparent); box-shadow: 0 6px 14px -8px rgb(var(--black-rgb) / .14), 0 1px 2px rgb(var(--black-rgb) / .14);
   transition: opacity var(--d-surface) var(--ease); }
-.pz:is(.stack, .low) .pz-lip::after { content: ''; position: absolute; left: 50%; top: 50%; width: 34px; height: 4px; translate: -50% -50%; border-radius: 2px; background: color-mix(in srgb, var(--text) 32%, transparent); }
+.pz:is(.stack, .low) .pz-lip::after { content: ''; position: absolute; left: 50%; top: 50%; width: var(--grab-w); height: var(--grab-h); translate: -50% -50%; border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); }
 .pz:is(.stack, .low) .pz-data.tool-open + .pz-lip { margin-top: -24px; }
 .pz:is(.stack, .low) .pz-data.tool-open + .pz-lip::before { inset: 0; background-color: transparent; border-color: transparent; box-shadow: none; opacity: 0; }   /* (the step fades; its inset is taken at once, never eased: presenter.js placeLip eases the edge's move) */
 .app.pz-hi .pz:is(.stack, .low) .pz-data:not(.tool-open) + .pz-lip::before { border-color: color-mix(in srgb, var(--text) 32%, transparent); }
@@ -426,7 +426,7 @@
 .pz.pz-wide .pz-data > .pz-grip { display: none; }
 .pz.pz-wide .pz-lip:not([hidden]) { display: block; position: absolute; height: 24px; margin: 0; padding: 0; border: 0; background: none; pointer-events: auto; touch-action: none;
   cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity var(--d-small) var(--ease) .42s, transform var(--d-surface) var(--ease) .12s; }
-.pz.pz-wide .pz-lip::after { content: ''; position: absolute; left: 50%; top: 50%; width: 34px; height: 4px; translate: -50% -50%; border-radius: 2px; background: color-mix(in srgb, var(--text) 32%, transparent); }
+.pz.pz-wide .pz-lip::after { content: ''; position: absolute; left: 50%; top: 50%; width: var(--grab-w); height: var(--grab-h); translate: -50% -50%; border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); }
 /* (The tucked readings' edge says what is behind it: "Readings" beside the handle, so the 24 px step reads as a tab to pull, not an empty stray plate (ascites 3 to 5). Opened, the lip is the card's foot and the handle stands alone as before.) */
 .pz.pz-wide .pz-data:not(.tool-open) + .pz-lip::after { left: calc(50% - 38px); }
 .pz.pz-wide .pz-data:not(.tool-open) + .pz-lip::before { content: 'Readings'; position: absolute; left: calc(50% - 14px); top: 50%; translate: 0 -50%; font: 600 12px/1 var(--font-ui); letter-spacing: .02em; color: var(--text-2); white-space: nowrap; pointer-events: none; }
