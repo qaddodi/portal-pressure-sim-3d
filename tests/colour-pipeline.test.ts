@@ -4,7 +4,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Color, ColorManagement, LinearSRGBColorSpace, ShaderMaterial, SRGBColorSpace, SRGBTransfer } from 'three';
-import { CANVAS_COLOUR, linearTone, mixInLinear, outputSpace } from '../src/scene/materials/cel.ts';
+import { BUILT_IN_TONES, CANVAS_COLOUR, builtInTone, linearTone, mixInLinear, outputSpace } from '../src/scene/materials/cel.ts';
+import { LOOKS } from '../src/looks/looks.ts';
+import { DEVICE_TOKENS } from '../src/scene/procedures/copied/device-tokens.copied.ts';
+import { LOBULE_PALETTES } from '../src/scene/lobule/index.ts';
+import { highlightColour } from '../src/scene/palette.ts';
 import { rawColor } from '../src/scene/materials/cel.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { LOOK_IDS, PALETTES } from '../src/scene/palette.ts';
@@ -66,6 +70,38 @@ test('linearTone is the colour the figure\'s few built-in materials have always 
     ColorManagement.enabled = false;
     const now = linearTone(hex);
     assert.ok(Math.abs(now.r - legacy.r) < 1e-9 && Math.abs(now.g - legacy.g) < 1e-9 && Math.abs(now.b - legacy.b) < 1e-9, hex);
+  }
+});
+
+/** Every token's hex the four built-in materials can be handed, by look: the shunt guide's accent and danger, the Doppler wedge's and scope fan's glow, the lobule mark's portal highlight. */
+function builtInTokens(): string[] {
+  const out = new Set<string>();
+  for (const id of LOOK_IDS) {
+    for (const h of [LOOKS[id].accent, LOOKS[id].danger, DEVICE_TOKENS[id].dopGlow, highlightColour(LOBULE_PALETTES[id], 'portal')]) out.add(h.toLowerCase());
+  }
+  return [...out];
+}
+
+test('the four built-in materials draw the colours designed for them (owner: keep the current look): every token has a row, every row is what the figure has always drawn for it, no row is idle', () => {
+  const tokens = builtInTokens();
+  assert.deepEqual(tokens.filter((h) => !(h in BUILT_IN_TONES)), [], 'a token with no designed value would draw by the conversion alone');
+  assert.deepEqual(Object.keys(BUILT_IN_TONES).filter((h) => !tokens.includes(h)), [], 'a row no look uses');
+  for (const [hex, drawn] of Object.entries(BUILT_IN_TONES)) {
+    const was = linearTone(hex), now = builtInTone(hex);
+    const want = rawColor(drawn);
+    assert.deepEqual([now.r, now.g, now.b], [want.r, want.g, want.b], `${hex}: builtInTone is the row`);
+    for (const c of ['r', 'g', 'b'] as const) assert.ok(Math.abs(now[c] - was[c]) <= 0.5 / 255 + 1e-9, `${hex} ${c}: the row is the colour drawn today (${was[c] * 255} against ${drawn})`);
+  }
+  // the darker look itself, in words: the light looks' Doppler glow is near black and the dark looks' is light
+  assert.ok(rawColor(BUILT_IN_TONES[DEVICE_TOKENS.light.dopGlow.toLowerCase()]!).r < 0.02);
+  assert.ok(rawColor(BUILT_IN_TONES[DEVICE_TOKENS.dark.dopGlow.toLowerCase()]!).r > 0.85);
+});
+
+test('the four consumers take their colour from the designed values, not from a conversion of their own', () => {
+  for (const f of ['src/scene/lobule/mark.ts', 'src/scene/shunt-guide.ts', 'src/scene/devices/probes/scope.ts', 'src/scene/devices/probes/doppler-probe.ts']) {
+    const src = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    assert.ok(/builtInTone\(/.test(src), `${f} reads builtInTone`);
+    assert.ok(!/linearTone\(/.test(src), `${f} no longer converts on its own`);
   }
 });
 

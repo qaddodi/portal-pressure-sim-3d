@@ -9,7 +9,7 @@
 //  - without one (node tests, a bare layer) it keeps the 2D numbers at the figure's own scale, on the side that looks out from the figure's middle, and eases in and out.
 import { ORDER } from '../../compositor.ts';
 import { Mesh, Vector3, BufferGeometry, BufferAttribute, MeshBasicMaterial, DoubleSide, Color, Group } from 'three';
-import { linearTone } from '../../materials/cel.ts';
+import { builtInTone } from '../../materials/cel.ts';
 import type { CelShared } from '../../materials/cel.ts';
 import type { Palette } from '../../palette.ts';
 import { NETWORK, NETWORK_BY_ID } from '../../vessels/network.ts';
@@ -509,7 +509,7 @@ export class DopplerProbe {
 
   applyPalette(p: Palette): void {
     for (const o of this.parts) o.applyPalette(p);
-    const c = linearTone(DEVICE_TOKENS[lookOf(p)].dopGlow), col = this.wedgeGeo.getAttribute('color') as BufferAttribute;   // (--dop-glow: ink on the light looks, white on the dark ones)
+    const c = builtInTone(DEVICE_TOKENS[lookOf(p)].dopGlow), col = this.wedgeGeo.getAttribute('color') as BufferAttribute;   // (--dop-glow: ink on the light looks, white on the dark ones)
     for (let i = 0; i < 5; i++) col.setXYZ(i, c.r, c.g, c.b);
     col.needsUpdate = true;
   }
