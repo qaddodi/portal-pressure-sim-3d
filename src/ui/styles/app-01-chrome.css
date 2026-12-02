@@ -32,6 +32,11 @@ body {
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow: hidden;
 }
 button, input, select { font: inherit; color: inherit; }
+/* The text-field floor (controls review, M1, 2 Dec): iPhone Safari zooms the whole page when a text field under 16 px takes focus (New script, Add step, Import, the menu's search, the Doppler vessel list did).
+   One rule for every field, on a touch screen only (a mouse keeps the compact 14 px); !important because each view sizes its own field. A new field needs nothing; tests/field-font-floor.test.ts pins it. */
+@media (pointer: coarse) {
+  :where(input, textarea, select):not([type=range], [type=checkbox], [type=radio], [type=file], [type=button], [type=submit], [type=reset], [type=hidden], [type=color], [type=image]) { font-size: max(16px, 1em) !important; }
+}
 /* the interface has three weights (400 · 500 · 600): nothing falls back to the browser's bold */
 b, strong, h1, h2, h3, h4, th, summary { font-weight: 600; }
 html { -webkit-tap-highlight-color: transparent; }   /* (inherited: no new button, tile or row flashes grey on iOS) */
