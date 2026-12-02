@@ -17,7 +17,7 @@ whose card said the iPhone reads "Embolization · DSRS" for the pair at 57%.
 2. A numbered key flowed to a guessed width: `src/ui/charts/key-grid.ts` lays every numbered key (the curve cards' too) on measured columns, numbers right-aligned, names on one edge.
 3. Two results on one spot drawn as two words fighting for it: `groupMarks`.
 4. The panel shortened twice by the key's height (menu only; gone with the key).
-5. The expandable card's head padded 28 px on its left after it turned left-aligned for readings (`app-09-tests.css`): it pads the button's side only.
+5. The expandable card's head padded 28 px on its left after it turned left-aligned for readings (`src/ui/deck-ui.css`): it pads the button's side only.
 
 Tests: `tests/menu-frame.test.ts` (every width and look), `tests/key-grid.test.ts`, `tests/card-head-edge.test.ts`, `tests/lint-rules.test.ts`.
 
