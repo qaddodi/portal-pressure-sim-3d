@@ -564,8 +564,8 @@ test('root cause (the phone plot squashed): the label band never takes more than
   });
 });
 
-test('root cause (the note over the chart, the clipped last tick): "N more chosen" sits under the axis, and every axis number lies inside the box', () => {
-  const many = cin(300, { on: [...cin(300).on, 'sv', 'smv'] });
+test('root cause (the note over the chart, the clipped last tick): "N more chosen" sits under the axis, and every axis number lies inside the box (a 220 px box: since words never take the lanes\' room, 300 px holds all five)', () => {
+  const many = cin(220, { on: [...cin(220).on, 'sv', 'smv'] });
   const f = bigFrame({ ...many, on: ['pv', 'wedge', 'hvpg', 'asc', 'shunt'] }, ctxOf('light', 358));
   const note = f.frame.shapes.find((s): s is TextShape => s.k === 'text' && /no room/.test(s.s));
   assert.ok(note && note.y > f.geo.bottom + 24, 'the note is below the axis numbers, not over a lane');
@@ -589,4 +589,16 @@ test('a history line needs two readings: one reading draws no line, so no stray 
   assert.equal(drawsLine(pointsIn(two, 6, 7, X, Y)), true);
   // every path a chooser row's line draws goes through that guard
   assert.match(readFileSync(new URL('../src/ui/bigtime/Chooser.tsx', import.meta.url), 'utf8'), /drawsLine\(pts\) \? \[\{ k: 'path'/);
+});
+
+test('the iPhone sheet (owner, 2 Dec: "the chart timeline is a mess on iPhone"): no card frame can be scrolled by script, the plot takes the larger share, and Play the case sits on the case\'s first chapter head', async () => {
+  const { readFileSync } = await import('node:fs');
+  const shell = readFileSync(new URL('../src/ui/shell/shell.css', import.meta.url), 'utf8'), css = readFileSync(new URL('../src/ui/bigtime/bigtime.css', import.meta.url), 'utf8');
+  const story = readFileSync(new URL('../src/ui/bigtime/Story.tsx', import.meta.url), 'utf8');
+  // root cause of the title cut off at the sheet's top: a hidden overflow is a scroll container, so the Story's scrollIntoView scrolled the card itself
+  assert.ok(/\n\.sh-sheet \{[^}]*overflow: clip/.test(shell) && !/\n\.sh-sheet \{[^}]*overflow: hidden/.test(shell), 'every card frame clips');
+  assert.ok(/\.sh-sheet\[data-kind="timeline"\] > \.sh-sheet-body \{[^}]*overflow: clip/.test(css), 'the Chart\'s body clips');
+  const grow = (sel: string) => Number(new RegExp(`\\.bt\\[data-compact\\] \\.${sel} \\{ flex: ([\\d.]+) 1 0`).exec(css)?.[1]);
+  assert.ok(grow('bt-plot') > grow('bt-story'), `the plot owns the first screen (${grow('bt-plot')} to ${grow('bt-story')})`);
+  assert.ok(/\{play && <PlayCase \/>\}<\/header>/.test(story) && !/<div className="hs-story">\s*<PlayCase \/>/.test(story), 'Play the case is on the chapter head, not over the chart');
 });
