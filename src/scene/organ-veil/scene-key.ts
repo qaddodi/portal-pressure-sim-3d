@@ -7,6 +7,7 @@
 // does read it is never kept.
 // Anything it does not understand (a skinned mesh, a uniform of an unknown kind) returns NaN, which equals nothing: that frame is drawn.
 import type { Camera, Material, Object3D, ShaderMaterial } from 'three';
+import { visibleChain } from '../layer-index.ts';
 
 const f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
 const MAYBE_UNUSED = ['time', 'vdata', 'vdataSize'] as const;
@@ -57,11 +58,13 @@ export class KeyHash {
 }
 
 /** The key of everything drawn on `mask`'s layers by `cam`, in a target `w` x `h`. NaN when it cannot say. Call after the scene's matrices are current (`scene.updateMatrixWorld()`). */
-export function sceneKey(scene: Object3D, cam: Camera, mask: number, w: number, h: number, extra: ArrayLike<number> = []): number {
+export function sceneKey(scene: Object3D, cam: Camera, mask: number, w: number, h: number, extra: ArrayLike<number> = [], objects?: readonly Object3D[]): number {
   const k = new KeyHash();
   k.num(w); k.num(h); k.nums(extra);
   k.nums(cam.matrixWorld.elements); k.nums(cam.projectionMatrix.elements);
-  scene.traverseVisible((o) => {
+  // `objects`: the layers' own list (layer-index.ts), in the walk's order, in place of walking the whole scene for them
+  const each = (fn: (o: Object3D) => void): void => { if (objects) { for (const o of objects) if (visibleChain(o)) fn(o); } else scene.traverseVisible(fn); };
+  each((o) => {
     if ((o.layers.mask & mask) === 0) return;
     const r: Renderable = o;
     if (!(r.isMesh || r.isLine || r.isPoints) || !r.geometry || !r.material) return;

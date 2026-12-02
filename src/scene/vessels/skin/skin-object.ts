@@ -23,6 +23,8 @@ import { skinKOf } from './sdf.ts';
 import { armRuleOf } from './fade-rule.ts';
 import { skinDebugOn, skinLeaveOut } from './joins-mode.ts';
 import { markVesselStencil } from '../cel-ink.ts';
+import type { BoundsKeeper } from '../../bounds.ts';
+import { attributeMax, skinDisplacement } from '../displacement.ts';
 import { vdbgDefines, vdbgUniforms } from '../debug-view.ts';
 import type { SkinArm, SkinMesh, Vec3 } from './types.ts';
 import { SMOOTH } from '../smooth-joins.ts';
@@ -104,8 +106,10 @@ export class SkinObject implements SkinDraw {
   /** the weld pair's share (skin-set.ts): x the mode (+1 the welded skin, -1 the plain trunk, 0 neither), y how much of the welded skin is in */
   private readonly kw = new Vector4(0, 0, 1, SKIN_FIGURE_UNITS);   // (x the blend width skinK, y the mode, z the share, w the units in a scene unit, negative on the Circuit's own skins: skinKW in the shader stages)
 
+  private readonly bounds: BoundsKeeper;
   /** `circuit`: this is a skin of the Circuit's map (circuit/skins.ts): its mesh is built on the map's courses, its program is the one built with SKIN_CIRC and its name says so. */
   constructor(skin: SkinMesh, donor: VesselObject, axes: readonly ArmAxis[], armObjs: readonly VesselObject[], circuit = false) {
+    this.bounds = donor.bounds;
     if (circuit) this.kw.w = -1 / MAP_K;   // (the Circuit's own skins: the map's units, the sign says which: skinKW.w in the shaders)
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(skin.position, 3));
@@ -150,6 +154,7 @@ export class SkinObject implements SkinDraw {
       ...vdbgUniforms('skin'),   // (the inspector's view of the skins: none without ?inspect, debug-view.ts)
       tOrgCol: ORGAN_VEIL_U.tOrgCol, tOrgDep: ORGAN_VEIL_U.tOrgDep, ovlP: ORGAN_VEIL_U.ovlP, ovlC: ORGAN_VEIL_U.ovlC,   // (the organ veil, the tube's own rule: organ-veil/)
     };
+    const reach = skinDisplacement(attributeMax(g, 'restR'), attributeMax(g, 'sagK'), { inflate: uniforms.inflate!, hiPx: uniforms.hiPx! });
     this.copies = Array.from({ length: SKIN_COPIES }, (_, c) => {
       const material = markVesselStencil(markBlends(new ShaderMaterial({
         name: 'skin',
@@ -157,7 +162,9 @@ export class SkinObject implements SkinDraw {
         uniforms,
       })));
       const mesh = new Mesh(g, material);
-      mesh.frustumCulled = false;   // (the vertex stage moves the skin by the live widths: its rest sphere is not where it is drawn)
+      // (the vertex stage moves the skin by the live widths: its rest sphere is padded by the most that can be, bounds.ts;
+      // the Circuit's own skins stand on the map's own widths, which have no such bound: they are drawn whole)
+      if (circuit) mesh.frustumCulled = false; else donor.bounds.add(mesh, reach);
       mesh.name = `skin:${circuit ? 'circuit:' : ''}${skin.junction.node}${c ? (c === 1 ? ':solid' : ':veil') : ''}`;
       mesh.layers.set(COPY_LAYER[c]!);
       mesh.renderOrder = COPY_ORDER[c]!;
@@ -167,7 +174,8 @@ export class SkinObject implements SkinDraw {
     const glowMat = new ShaderMaterial({ name: 'skin-glow', vertexShader: SKIN_VS, fragmentShader: SKIN_FS, precision: 'highp', side: DoubleSide, transparent: true, depthWrite: false, depthTest: false, defines: { ...skinDefines(0), GLOW: 1 }, uniforms,
       blending: CustomBlending, blendEquation: MaxEquation, blendSrc: OneFactor, blendDst: OneFactor });   // (the glow's mask, painted by max with the tubes': glow-fx.ts)
     this.glow = new Mesh(g, glowMat);
-    this.glow.frustumCulled = false; this.glow.visible = false; this.glow.name = `skin:${circuit ? 'circuit:' : ''}${skin.junction.node}:glow`; this.glow.renderOrder = 30;
+    if (circuit) this.glow.frustumCulled = false; else donor.bounds.add(this.glow, reach);
+    this.glow.visible = false; this.glow.name = `skin:${circuit ? 'circuit:' : ''}${skin.junction.node}:glow`; this.glow.renderOrder = 30;
     this.glow.layers.set(GLOW_LAYER);
     this.mesh = this.copies[0]!;
     this.material = this.mesh.material as ShaderMaterial;
@@ -260,6 +268,8 @@ export class SkinObject implements SkinDraw {
   }
   setTransparent(on: boolean): void { for (const m of this.copies) { const mat = m.material as ShaderMaterial; setBlendState(mat, on); } }
 
-  dispose(): void { this.mesh.geometry.dispose(); for (const m of this.copies) (m.material as ShaderMaterial).dispose(); (this.glow.material as ShaderMaterial).dispose(); }
+  dispose(): void {
+    for (const m of [...this.copies, this.glow]) this.bounds.remove(m);
+    this.mesh.geometry.dispose(); for (const m of this.copies) (m.material as ShaderMaterial).dispose(); (this.glow.material as ShaderMaterial).dispose(); }
 }
 
