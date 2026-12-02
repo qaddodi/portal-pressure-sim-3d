@@ -80,7 +80,7 @@ test('every predicate that cuts the tube for a junction skin reads the padded ep
   // every cut form is in the one distance (an end, a hole, the map's end), and the share is what the final alpha is lowered by
   const d = block(fs, 'float cutDistU(');
   for (const w of ['skinStartCut()', 'skinCut.y', 'skinHole', 'skinHole2', 'skinCutC']) assert.ok(d.includes(w), `cutDistU must know the cut ${w}`);
-  assert.ok(fs.includes('aFin * (1.0 - gSeamP) / max(1.0 - gSeamP * aFin'), 'the final alpha is a (1 - p) / (1 - p a)');
+  assert.ok(fs.includes('gl_FragColor.a * (1.0 - gSeamP) / max(1.0 - gSeamP * gl_FragColor.a'), 'the final alpha is a (1 - p) / (1 - p a)');
   // the skin must really draw the samples the tube gives up: scaled by the cut's weld, and none given up where the tube is past the cut and still drawn (the skin is not there)
   assert.ok(fs.includes('* clamp(gCutWeld, 0.0, 1.0)'), 'the share is scaled by the weld of the cut it is measured from');
   assert.ok((fs.match(/gSeamP = 0\.0;/g) ?? []).length >= 2, 'a tube past the cut and still drawn (a growing arm, a map morph) gives up nothing');

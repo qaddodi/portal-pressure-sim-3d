@@ -822,8 +822,7 @@ ${PROCEDURE_MARKS_GLSL}
   // its approved line); a body pixel (inkT 0) is exactly as it was.
   float vanishK = fadeMode > 0.5 && min(fadeA.z, fadeA.w) < ${F(VANISH_BELOW)} ? 1.0 : 0.0;
   float aOut = fadeHere * cavA;
-  float aFin = aOut * mix(1.0, fadeHere, inkT * vanishK);
+  gl_FragColor = vec4(c, aOut * mix(1.0, fadeHere, inkT * vanishK));
   // (the skin draws the share gSeamP of this pixel's samples past the seam: this draw gives them up, so each sample is blended once; an opaque tube writes no alpha, so it is untouched)
-  aFin = aFin * (1.0 - gSeamP) / max(1.0 - gSeamP * aFin, 1.0e-4);
-  gl_FragColor = vec4(c, aFin);
+  gl_FragColor.a = gl_FragColor.a * (1.0 - gSeamP) / max(1.0 - gSeamP * gl_FragColor.a, 1.0e-4);
 }`;
