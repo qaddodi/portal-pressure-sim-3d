@@ -5,9 +5,11 @@ export type Tone = 'change' | 'ok' | 'caution' | 'danger' | 'info';
 export interface EntryIn {
   id: number; kind: 'start' | 'change' | 'jump' | 'event'; label: string; day: number; at?: number;
   sev?: string; keys?: readonly string[]; action?: boolean; detail?: string; params?: unknown;
+  /** an event's id in the model (engine events.js: CSPH, BLEED_RISK, HEPATOFUGAL_PV ...) */
+  evId?: string;
 }
 /** `day` is the disease day (for words); `at` is where the line stands on the chart's axis, in stay days */
-export interface MarkLine { id: number; day: number; at: number; label: string; tone: Tone; kind: 'change' | 'event'; detail?: string }
+export interface MarkLine { id: number; day: number; at: number; label: string; tone: Tone; kind: 'change' | 'event'; detail?: string; code?: string }
 /** a medicine's stretch on the chart's axis, in stay days: from the moment it was started to the moment it was stopped (null: still on) */
 export interface Span { from: number; to: number | null }
 export interface MedBar { key: string; name: string; spans: Span[] }
@@ -19,7 +21,7 @@ const toneOf = (sev: string | undefined): Tone => (sev === 'ok' ? 'ok' : sev ===
 
 /** The marks' view of one History entry (the page's entries and a baked history's alike): every surface that marks the chart goes through here, so none places by the day alone. */
 export const entryInOf = (e: EntryIn & { at: number; snap?: { params: unknown } }): EntryIn => ({
-  id: e.id, kind: e.kind, label: e.label, day: e.day, at: e.at,
+  id: e.id, kind: e.kind, label: e.label, day: e.day, at: e.at, ...(e.evId ? { evId: e.evId } : {}),
   ...(e.sev ? { sev: e.sev } : {}), ...(e.keys ? { keys: e.keys } : {}), ...(e.action ? { action: true } : {}), ...(e.detail ? { detail: e.detail } : {}),
   ...(e.snap ? { params: e.snap.params } : e.params != null ? { params: e.params } : {}),
 });
@@ -29,7 +31,10 @@ export function marksOf(entries: readonly EntryIn[], labelsOf: (params: unknown)
   const bars = new Map<string, MedBar>(), open = new Map<string, Span>();
   let prev = new Set<string>();
   for (const e of entries) {
-    if (e.kind === 'event') { lines.push({ id: e.id, day: e.day, at: e.at ?? e.day, label: e.label, tone: toneOf(e.sev), kind: 'event', ...(e.detail ? { detail: e.detail } : {}) }); continue; }
+    if (e.kind === 'event') {
+      lines.push({ id: e.id, day: e.day, at: e.at ?? e.day, label: e.label, tone: toneOf(e.sev), kind: 'event', ...(e.detail ? { detail: e.detail } : {}), ...(e.evId ? { code: e.evId } : {}) });
+      continue;
+    }
     if (e.kind === 'jump') continue;
     const labels = e.params != null ? labelsOf(e.params) : null;
     let medSetChanged = false;
@@ -53,3 +58,22 @@ export function marksOf(entries: readonly EntryIn[], labelsOf: (params: unknown)
   return { lines, meds: [...bars.values()] };
 }
 
+
+/**
+ * What followed what (the Chart rethink, direction A, 2 Dec 2026): one change sets off the model's events within seconds (Cirrhosis 100% raised eight in 27 s), and each was drawn
+ * and listed as a headline of its own. A cause is a change, or an event nothing caused within `FOLLOW_S` before it; the events the model raises within `FOLLOW_S` after a cause
+ * are what followed it. The Chart labels the cause once and marks what followed; the Story leads with the cause and lists what followed by its seconds.
+ */
+export const FOLLOW_S = 180;
+export interface Cause { head: MarkLine; follows: MarkLine[] }
+export function causesOf(lines: readonly MarkLine[]): Cause[] {
+  const out: Cause[] = [];
+  for (const l of [...lines].sort((a, b) => a.at - b.at || a.id - b.id)) {
+    const last = out[out.length - 1];
+    if (l.kind === 'event' && last && l.at - last.head.at <= FOLLOW_S / 86400 + 1e-12) { last.follows.push(l); continue; }
+    out.push({ head: l, follows: [] });
+  }
+  return out;
+}
+/** an event that is a drawn line crossing a drawn cut-off: it is a dot on that line at its moment, never a second mark (the lane's measure id) */
+export const ON_LINE: Readonly<Record<string, string>> = { CSPH: 'hvpg', BLEED_RISK: 'hvpg', VARIX_LARGE: 'vx', HIGH_SHUNT: 'shunt' };

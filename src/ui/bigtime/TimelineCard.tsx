@@ -1,24 +1,27 @@
 // The Chart's card (docs/approved/timeline-chart.md, chart-home.md): the chart and its strip on the left, the side column beside it holds Story (History's list) and What to graph.
-// On a phone the chart is on top with the Story scrolling under it; "What to graph" is a sheet raised from the foot, with Undo and Redo beside its button.
+// On a phone the chart is on top with Story | What to graph under it. Its buttons follow the placement rules (docs/approved/buttons.md): Undo, Redo and the X in the head,
+// Play the case as the one primary at the foot.
 // The chart is one frame (frame.ts) drawn by the chart GPU; this file is the card around it and the pointer: hover or drag moves the crosshair, the wheel or a pinch zooms, two fingers or a sideways
 // scroll pan, a double-tap or double-click zooms in 4x, a tap on a bedside visit opens it, the keys pan and zoom, the strip under the chart moves the window, and the header's presets and Now
 // jump (Header.tsx); the window follows the live edge only while it ends there (follow.ts).
+import { latest, useEngine } from '../../engine/index.ts';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { Chart, type ChartCtx } from '../charts/Chart.tsx';
 import { readBox } from '../layout-snap.ts';
 import { useShell } from '../shell/store.ts';
 import { useSurfaceMode } from '../surface/mode.ts';
-import { GrabBar } from '../surface/parts.tsx';
-import { useSheetSwipe } from '../shell/use-sheet-swipe.ts';
+import { CloseX } from '../surface/parts.tsx';
+import { Seg, type SegOption } from '../surface/Seg.tsx';
 import { useUi } from '../ui-store.ts';
 import { Chooser } from './Chooser.tsx';
-import { Story, UndoRedo } from './Story.tsx';
+import { PlayCase, Story, UndoRedo } from './Story.tsx';
 import { chartCompact } from './compact.ts';
 import { baseName } from './data.ts';
 import { bigFrame, leadOf, stripFrame, type BigIn, type Geo } from './frame.ts';
+import { FIGURE_BEHIND_PHONE_MS, LIVE_FAST_MS, LIVE_PHONE_MS, liveEvery, liveWin } from './view.ts';
 import { MEASURES } from './measures.ts';
-import { slid, useBig, zoomed } from './store.ts';
+import { slid, useBig, zoomed, type Panel } from './store.ts';
 import { useBigData } from './use-data.ts';
 import { chartRecord } from '../record/index.ts';
 import { useBox } from './use-box.ts';
@@ -30,12 +33,13 @@ import { MIN_WIN, SEC, atHead, keyMove, presetWindow, visitAt, visitWindow, type
 import { BT } from './words.ts';
 
 const GRIP = 10;
+const PANES: readonly SegOption<Panel>[] = [{ value: 'story', label: BT.story }, { value: 'graph', label: BT.graph }];
 type Grab = { mode: 'l' | 'r' | 'move'; off: number; w: number };
 
 export function TimelineCard() {
   const data = useBigData(true);
   const on = useBig((s) => s.on), hidden = useBig((s) => s.hidden), win = useBig((s) => s.win), cursor = useBig((s) => s.cursor), pin = useBig((s) => s.pin);
-  const panel = useBig((s) => s.panel), mean = useBig((s) => s.mean), raised = useBig((s) => s.raised), set = useBig.getState().set;
+  const panel = useBig((s) => s.panel), mean = useBig((s) => s.mean), set = useBig.getState().set;
   const vp = useUi((s) => s.vp), thumb = useSurfaceMode() === 'sheet', compact = chartCompact(vp, thumb);
   const full = data.full;
   const [drag, setDrag] = useState(false), [fresh, setFresh] = useState(false), [open, setOpen] = useState<string | null>(null);
@@ -58,6 +62,7 @@ export function TimelineCard() {
   const hand = (w: readonly [number, number]) => set({ win: w, preset: null });
 
   const view = (pinned: number | null = null): PresetView => ({ head: chartRecord.head(), span: chartRecord.span(), pin: pinned });
+  const running = useEngine((s) => { void s.frames; return !!latest.frame?.running; });
   const atNow = !win || atHead([w0, w1], chartRecord.head(), followTol(w1 - w0, plot.w || 800));
   const applyPreset = (p: Preset) => { const w = presetWindow(p, view(useBig.getState().pin)); eased(w ? slid(w, full) : null, p); };
   // a preset asked for from outside (openChart) is turned into its window as soon as the record can say it
@@ -104,7 +109,12 @@ export function TimelineCard() {
   const now = (): Win => useBig.getState().win ?? full;
   // a window a hand made: the whole run is "All", anything else is no preset
   const put = (w: readonly [number, number]) => { if (w[1] - w[0] >= full[1] - full[0] - 1e-9) set({ win: null, preset: 'all' }); else hand(w); };
-  const zoomAt = (clientX: number) => { zoomedAt.current = clock.nowReal(); eased(zoomBy(now(), 4, clientX)); };
+  // a double-tap zooms in 4x at the point; where it cannot zoom in (the window is already as fine as the record is there, or the point is empty) it fits everything recorded instead
+  const zoomAt = (clientX: number) => {
+    zoomedAt.current = clock.nowReal();
+    const b = now(), z = zoomBy(b, 4, clientX);
+    if (z[1] - z[0] >= (b[1] - b[0]) * 0.999) eased(null, 'all'); else eased(z);
+  };
   const onEnter = (e: RPointerEvent<HTMLDivElement>) => measureBox(e.currentTarget);
   const onDown = (e: RPointerEvent<HTMLDivElement>) => {
     measureBox(e.currentTarget);
@@ -148,7 +158,9 @@ export function TimelineCard() {
     const d = dayOf(e.clientX);
     set(e.pointerType === 'mouse' ? { cursor: d, pin: pin != null && Math.abs(pin - d) < (w1 - w0) / 80 ? null : d } : { pin: d, cursor: null });
     // a tap on a stretch at the bedside eases to it (unless the window is already about that visit)
-    const v = isTap ? visitAt(chartRecord.visits(), d) : null;
+    // (a visit thinner than a fingertip on a days window answers about its bead: the frame's own hit room, view.ts beadRoom)
+    const lx = e.clientX - (rect.current?.left ?? 0);
+    const v = isTap ? (geo.current?.visits.find((g) => lx >= g.x0 && lx <= g.x1)?.visit ?? visitAt(chartRecord.visits(), d)) : null;
     if (v && now()[1] - now()[0] > (v.b - v.a) * 1.5) eased(slid(visitWindow(v), full));
   };
   const onDouble = (e: React.MouseEvent<HTMLDivElement>) => { if (clock.nowReal() - zoomedAt.current > 600) { if (!rect.current) measureBox(e.currentTarget); zoomAt(e.clientX); } };
@@ -184,7 +196,7 @@ export function TimelineCard() {
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const m = keyMove(e.key, e.shiftKey), base = now(), w = base[1] - base[0];
     if (!m) return;
-    e.preventDefault();
+    e.preventDefault(); e.stopPropagation();
     // (Alt with an arrow still moves the pinned day, as the arrows did before they panned)
     if (e.altKey && m.kind === 'pan') { const at = shown ?? w1, step = Math.max(SEC, w / 40); set({ pin: Math.max(full[0], Math.min(full[1], at + Math.sign(m.by) * step)) }); return; }
     if (m.kind === 'pan') put(panPaced(base, full, axis(), m.by));
@@ -193,6 +205,7 @@ export function TimelineCard() {
       put(zoomPaced(base, full, ax, m.factor, mid, undefined, floorAt(chartRecord.visits(), mid)));
     }
     else if (m.kind === 'now') goNow();
+    else if (m.kind === 'fit') eased(null, 'all');
     else eased(slid([full[0], full[0] + w], full));
   };
 
@@ -225,78 +238,64 @@ export function TimelineCard() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [full[0], full[1]]);
 
-  const build = (c: ChartCtx) => { const r = bigFrame(inp(plot.h), c); geo.current = r.geo; return r.frame; };
-  const stripBuild = (c: ChartCtx) => stripFrame(inp(plot.h), c, leadOf(c.w, Math.max(12, c.type.sm))).frame;
+  // While the model runs and the window is at now, the plot and the strip redraw on the clock whenever the newest moment has moved a pixel (view.ts liveEvery), each time with the window
+  // slid to the record's head (liveWin); the page's own renders (4 a second, use-data.ts) catch up to the same window, so nothing jumps back
+  const runsLive = running && atNow && !drag && plot.w > 0;
+  const every = runsLive ? liveEvery(w1 - w0, plot.w, compact ? LIVE_PHONE_MS : LIVE_FAST_MS) : 0;
+  // a phone's Chart covers the figure: the figure under it draws five times a second while the sheet is up (the engine and the chart keep their rate)
+  useEffect(() => (compact ? clock.setFigureBehind('bigtime', FIGURE_BEHIND_PHONE_MS) : undefined), [compact]);
+  const liveIn = (i: BigIn): BigIn => (runsLive ? { ...i, ...liveWin(i.win, i.full, chartRecord.head(), win == null) } : i);
+  const build = (c: ChartCtx) => { const r = bigFrame(liveIn(inp(plot.h)), c); geo.current = r.geo; return r.frame; };
+  // (the strip lines up with the plot above it: the plot's own left and right room, which follow its readings at the line ends)
+  const stripBuild = (c: ChartCtx) => stripFrame(liveIn(inp(plot.h)), c, geo.current ? { L: geo.current.L, R: geo.current.R } : leadOf(c.w, Math.max(12, c.type.sm))).frame;
   const deps = [data, ids.join(), lines, meds, w0, w1, shown, plot.h, open, chartRecord.version, mean];
-  // Done closes the sheet
+  // the X closes the sheet (the one close: surface/parts.tsx CloseX)
   const close = () => useShell.getState().close();
-  const doneWord = BT.done;
-  // A phone's raised panel (What to graph) is a bottom sheet of its own: a pull down from anywhere on it, from the top of its list, shuts it as every sheet does (shell/sheet-swipe.ts). The card around it is a sheet too and
-  // closes the whole chart on a pull, so a touch that begins inside the panel does not reach it (root cause of "I can't swipe it down": the pull was the card's, or nobody's).
-  const side = useRef<HTMLElement>(null);
-  const graphUp = compact && raised;
-  useSheetSwipe(side, () => set({ raised: false }), () => graphUp);
-  useEffect(() => {
-    const el = side.current;
-    if (!el || !graphUp) return;
-    const keep = (e: Event) => e.stopPropagation();
-    el.addEventListener('pointerdown', keep); el.addEventListener('touchstart', keep, { passive: true });
-    return () => { el.removeEventListener('pointerdown', keep); el.removeEventListener('touchstart', keep); };
-  }, [graphUp]);
-  // (the Story is drawn once: in the side column beside the chart, or under it on a phone)
+  const x = <CloseX onClose={close} />;
+  // (the Story is drawn once: in the side column beside the chart, or under the chart on a phone)
   const story = <div className="bt-story"><Story onPick={pick} /></div>;
-  const sideHead = compact ? null : (
-    <header className="bt-tabs">
-      <div className="bt-seg">
-        <button type="button" aria-pressed={panel === 'story'} onClick={() => set({ panel: 'story' })}>{BT.story}</button>
-        <button type="button" aria-pressed={panel === 'graph'} onClick={() => set({ panel: 'graph' })}>{BT.graph}</button>
-      </div>
-      <button type="button" className="bt-done" onClick={close}>{doneWord}</button>
-    </header>
+  // Story | What to graph: the one two-part control (surface/Seg.tsx), at the side column's head beside the chart, under the chart on a phone
+  const seg = <Seg className="bt-seg" label={`${BT.story} · ${BT.graph}`} options={PANES} value={panel} onChange={(p) => set({ panel: p })} />;
+  // both panes stay drawn and the one not chosen is eased out, so the story keeps its place while What to graph is up
+  const panes = (
+    <div className="bt-body">
+      <div className="bt-pane" data-on={panel === 'story' || undefined} inert={panel !== 'story'}>{story}</div>
+      <div className="bt-pane bt-scroll" data-on={panel === 'graph' || undefined} inert={panel !== 'graph'}><Chooser data={data} /></div>
+    </div>
   );
   const at = shown ?? full[1];
+  // The tools of the chart's head (docs/approved/buttons.md, the Chart): Undo and Redo as icons on every layout, and the X with them on a phone, where the head is the card's only head
+  const tools = <>{<UndoRedo />}{compact && x}</>;
   return (
-    <div className="bt" data-compact={compact || undefined} data-raised={raised || undefined}>
+    <div className="bt" data-compact={compact || undefined}>
       <div className="bt-main">
-        <ChartHead win={[w0, w1]} preset={preset ?? (win ? null : 'all')} atNow={atNow} compact={compact} onPreset={applyPreset} onNow={goNow}
-          done={<button type="button" className="bt-done" onClick={close}>{doneWord}</button>} />
+        <ChartHead win={[w0, w1]} preset={preset ?? (win ? null : 'all')} atNow={atNow} compact={compact} onPreset={applyPreset} onNow={goNow} tools={tools} />
         {data.empty ? (
           <p className="bt-empty"><b>{BT.empty}</b>{BT.emptyHint}</p>
         ) : (
           <>
             {data.short && <p className="bt-hint">{BT.shortHint}</p>}
-            <div ref={plotRef} className="bt-plot" role="slider" tabIndex={0} aria-label="Day" aria-valuemin={Math.round(full[0])} aria-valuemax={Math.round(full[1])} aria-valuenow={Math.round(at)} aria-valuetext={BT.day(at)}
+            <div ref={plotRef} className="bt-plot" role="slider" tabIndex={0} aria-label="Day" aria-valuemin={Math.round(full[0])} aria-valuemax={Math.round(full[1])}
+              aria-valuenow={Math.round(at)} aria-valuetext={BT.day(at)}
               onPointerEnter={onEnter} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={onLeave} onDoubleClick={onDouble} onKeyDown={onKey}>
-              {plot.h > 0 && plot.w > 0 && <Chart tag="bigtime" glide={false} label={`Over time, ${BT.range(w0, w1).toLowerCase()}`} deps={deps} build={build} />}
+              {plot.h > 0 && plot.w > 0 && <Chart tag="bigtime" glide={false} label={`Over time, ${BT.range(w0, w1).toLowerCase()}`} deps={deps} build={build} every={every} />}
             </div>
-            <div ref={stripBox.ref} className="bt-strip" role="slider" tabIndex={0} aria-label="Days shown" aria-valuemin={Math.round(full[0])} aria-valuemax={Math.round(full[1])} aria-valuenow={Math.round(w0)} aria-valuetext={BT.range(w0, w1)}
+            <div ref={stripBox.ref} className="bt-strip" role="slider" tabIndex={0} aria-label="Days shown" aria-valuemin={Math.round(full[0])} aria-valuemax={Math.round(full[1])}
+              aria-valuenow={Math.round(w0)} aria-valuetext={BT.range(w0, w1)}
               onPointerDown={stripDown} onPointerMove={stripMove} onPointerUp={stripUp} onPointerCancel={stripUp}>
-              {plot.w > 0 && <Chart tag="bigtime-strip" glide={false} label="The whole run, with the days shown" deps={deps} build={stripBuild} />}
+              {plot.w > 0 && <Chart tag="bigtime-strip" glide={false} label="The whole run, with the days shown" deps={deps} build={stripBuild} every={every && Math.max(every, 100)} />}
             </div>
           </>
         )}
-        {compact && story}
-        {compact && (
-          <footer className="bt-foot">
-            <button type="button" onClick={() => set({ panel: 'graph', raised: true })}><i className="ic ic-trend" aria-hidden="true" />{BT.graph}<i className="ic ic-chev-down bt-go" aria-hidden="true" /></button>
-            <UndoRedo />
-          </footer>
-        )}
+        {compact && <>{seg}{panes}<PlayCase /></>}
       </div>
-      <aside ref={side} className="bt-side" aria-label={compact || panel === 'graph' ? BT.graph : BT.story} inert={compact ? !raised : false}>
-        {compact && <GrabBar />}
-        {compact ? <header className="bt-tabs"><h2>{BT.graph}</h2><button type="button" className="bt-done" onClick={() => set({ raised: false })}>{BT.done}</button></header> : sideHead}
-        {/* (beside the chart both parts stay drawn and the one not chosen is eased out, so the story keeps its place while What to graph is up) */}
-        <div className="bt-body">
-          {compact ? <Chooser data={data} at={at} /> : (
-            <>
-              <div className="bt-pane" data-on={panel === 'story' || undefined} inert={panel !== 'story'}>{story}</div>
-              <div className="bt-pane bt-scroll" data-on={panel === 'graph' || undefined} inert={panel !== 'graph'}><Chooser data={data} at={at} /></div>
-            </>
-          )}
-        </div>
-        {!compact && panel === 'story' && <footer className="bt-sidefoot"><UndoRedo /></footer>}
-      </aside>
+      {!compact && (
+        <aside className="bt-side" aria-label={panel === 'graph' ? BT.graph : BT.story}>
+          <header className="bt-tabs">{seg}{x}</header>
+          {panes}
+          <PlayCase />
+        </aside>
+      )}
     </div>
   );
 }

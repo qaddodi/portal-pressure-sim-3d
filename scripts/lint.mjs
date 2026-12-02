@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { checkFrozen } from './frozen.mjs';
 import { countAll, judgeGreps, readAllowance } from './source-grep-ratchet.mjs';
-import { lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE } from './lint-rules.mjs';
+import { lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, judgeCssShape, lowerCssShape } from './lint-rules.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const problems = [];
@@ -48,6 +48,12 @@ const longAllow = existsSync(longPath) ? JSON.parse(readFileSync(longPath, 'utf8
 const longCounts = longLines(files);
 const long = judgeLongLines(longCounts, longAllow);
 
+// The shape ratchets (rules raw-radius and raw-shadow): per-stylesheet counts of a px corner and of a hand-typed shadow, in scripts/lint-css-shape.json (frozen: scripts/frozen.mjs). A file may not gain one; `--update` only lowers.
+const shapePath = join(root, 'scripts/lint-css-shape.json');
+const shapeAllow = existsSync(shapePath) ? JSON.parse(readFileSync(shapePath, 'utf8')) : {};
+const shapeCounts = cssShape(tracked.filter((f) => f.endsWith('.css') && f.startsWith('src/')).map((path) => ({ path, text: readFileSync(join(root, path), 'utf8') })));
+const shape = judgeCssShape(shapeCounts, shapeAllow);
+
 const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 const writeLong = (o) => writeFileSync(longPath, `${JSON.stringify(Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1))), null, 1)}\n`);
 if (process.argv.includes('--rebaseline-long')) {
@@ -58,6 +64,8 @@ if (process.argv.includes('--rebaseline-long')) {
   process.exit(0);
 }
 if (process.argv.includes('--update')) {
+  writeFileSync(shapePath, `${JSON.stringify(lowerCssShape(shapeCounts, shapeAllow), null, 1)}\n`);
+  for (const o of shape.over) problems.push(`${o.kind === 'box-shadow' ? 'raw-shadow' : 'raw-radius'}: ${o.path} has ${o.count} (allowance ${o.allowed}): it was not raised`);
   writeLong(Object.fromEntries(Object.entries(longCounts).filter(([p, n]) => n <= (longAllow[p] ?? 0))));
   if (long.over.length) for (const o of long.over) problems.push(`long-line: ${o.path} has ${o.count} lines over ${LONG_LINE} characters, allowance ${o.allowed}: it was not raised`);
   const next = Object.fromEntries(Object.keys(RULES).map((r) => [r, Math.min(counts[r], allow[r] ?? counts[r])]));
@@ -65,6 +73,7 @@ if (process.argv.includes('--update')) {
   console.log('lint: allowances written to scripts/lint-allow.json', next);
   process.exit(problems.length ? 1 : 0);
 }
+for (const o of shape.over) problems.push(`${o.kind === 'box-shadow' ? 'raw-shadow' : 'raw-radius'}: ${o.path} has ${o.count} raw ${o.kind} declaration(s), allowance ${o.allowed} (a corner is --r-control, --r-card, --r-sheet or --r-pill; a shadow is a --shadow-* token, tokens.css; the allowance is frozen)`);
 for (const o of long.over) {
   problems.push(`long-line: ${o.path} has ${o.count} line(s) over ${LONG_LINE} characters, allowance ${o.allowed} (put a comment on its own line above the code, or split the line)`);
   const lines = readFileSync(join(root, o.path), 'utf8').split('\n');
@@ -77,6 +86,7 @@ for (const r of over) {
   for (const h of hits.filter((x) => x.rule === r).slice(0, 12)) if (!seen.has(`${h.path}:${h.line}`)) { seen.add(`${h.path}:${h.line}`); problems.push(`  ${h.path}:${h.line}  ${h.text}`); }
 }
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
+if (shape.under.length) console.log(`lint: raw corners and shadows are down in ${shape.under.length} place(s): run node scripts/lint.mjs --update and commit scripts/lint-css-shape.json`);
 if (long.under.length || long.gone.length) console.log(`lint: long-line allowances are higher than the code now (${long.under.length + long.gone.length} files): run node scripts/lint.mjs --update and commit scripts/lint-long-lines.json`);
 for (const r of under) console.log(`lint: ${r} is down to ${counts[r]} (allowance ${allow[r] ?? 0}): run node scripts/lint.mjs --update and commit scripts/lint-allow.json`);
 console.log(`lint: ok (${files.length} files, ${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(', ')}, long-line ${Object.values(longCounts).reduce((a, b) => a + b, 0)} in ${Object.keys(longCounts).length} files)`);

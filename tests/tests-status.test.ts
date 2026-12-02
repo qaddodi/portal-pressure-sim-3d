@@ -163,3 +163,12 @@ test('the reporter node really runs names each file\'s passes, failures and skip
   assert.deepEqual(r.skips.map((k: { file: string; name: string; reason: string }) => `${k.file} ${k.name} ${k.reason}`).sort(), ['a.test.mjs skips plainly skipped', 'a.test.mjs skips with a reason glslang is not installed']);
   assert.deepEqual(r.core, { 'a.test.mjs': false, 'b.test.mjs': false }, 'a file with a skip, and a file with a failure, are neither a pass');
 });
+
+test('a push GitHub never started a deploy for is started by the live check: a run that names the commit, or one that contains it, needs no kick', async () => {
+  const { kickNeeded, KICK_AFTER_S } = await import('../scripts/preview-live.mjs');
+  assert.ok(KICK_AFTER_S <= 90, 'the kick comes within a deploy\'s own length');
+  assert.equal(kickNeeded([{ head_sha: '74b74641aaaa' }], '98975a01'), true, 'only older runs: GitHub never started this one');
+  assert.equal(kickNeeded([{ head_sha: '98975a01bbbb' }], '98975a01'), false);
+  assert.equal(kickNeeded([{ head_sha: 'c0ffee12cccc' }], '98975a01', (sha: string) => sha.startsWith('c0ffee')), false, 'a later run that carries the commit');
+  assert.equal(kickNeeded([], '98975a01'), true);
+});

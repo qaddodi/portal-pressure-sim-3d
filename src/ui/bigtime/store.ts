@@ -19,20 +19,24 @@ interface BigState {
   panel: Panel;
   /** Beats or Mean for windows of two minutes or less: false (the default) draws the beats, true their trailing mean (WS3a, frame.ts, lod.ts MEAN_CHOICE_S) */
   mean: boolean;
-  /** a phone: the side column is raised as a sheet over the chart */
-  raised: boolean;
-  set(p: Partial<Omit<BigState, 'set' | 'toggle' | 'toggleMark' | 'setMany'>>): void;
+  set(p: Partial<Omit<BigState, 'set' | 'toggle' | 'toggleMark' | 'setMany' | 'clearAll' | 'usual'>>): void;
   toggle(id: string): void;
   /** a whole section at once: every listed measure drawn (true) or not */
   setMany(ids: readonly string[], on: boolean): void;
   toggleMark(key: string): void;
+  /** nothing drawn: every measure off and every medicine and procedure (`marks`, their keys) hidden, so the learner starts from an empty chart (owner, 2 Dec); the record is untouched */
+  clearAll(marks: readonly string[]): void;
+  /** back to the usual set: the measures on by default and every mark drawn */
+  usual(): void;
 }
 export const DEFAULT_ON: Record<string, boolean> = Object.fromEntries(MEASURES.map((m) => [m.id, m.on]));
 export const useBig = create<BigState>((set, get) => ({
-  on: { ...DEFAULT_ON }, hidden: new Set(), win: null, preset: null, cursor: null, pin: null, panel: 'story', mean: false, raised: false,
+  on: { ...DEFAULT_ON }, hidden: new Set(), win: null, preset: null, cursor: null, pin: null, panel: 'story', mean: false,
   set: (p) => set(p),
   toggle: (id) => set({ on: { ...get().on, [id]: !get().on[id] } }),
   setMany: (ids, on) => set({ on: { ...get().on, ...Object.fromEntries(ids.map((id) => [id, on])) } }),
+  clearAll: (marks) => set({ on: Object.fromEntries(MEASURES.map((m) => [m.id, false])), hidden: new Set(marks) }),
+  usual: () => set({ on: { ...DEFAULT_ON }, hidden: new Set() }),
   toggleMark: (key) => { const h = new Set(get().hidden); if (h.has(key)) h.delete(key); else h.add(key); set({ hidden: h }); },
 }));
 

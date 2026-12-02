@@ -2,6 +2,7 @@
 // matters (a key moment), the days between folded into a quiet run, the whole cut into chapters (authored for a model patient, derived for any other), and on each key card
 // the readings before and after. Read by the histories' generator (isKeyEntry: it bakes the model at the end of each such day) and by the timeline panel. Pure: no engine, no page.
 import { valueAt, type Series } from '../bigtime/record.ts';
+import { FOLLOW_S } from '../bigtime/marks.ts';
 import { before, beforeAction, SETTLE_DAYS } from '../bigtime/facts.ts';
 import type { Entry } from './model.ts';
 import { PSG, stentedBy } from '../../engine/hv-flag.ts';
@@ -27,7 +28,7 @@ export interface StoryEntry extends StoryEntryIn {
 
 export type Tone = 'change' | 'danger' | 'ok' | 'caution' | 'info';
 /** A line of a card or of a quiet run. `times`: the same event again in the run, said once. */
-export interface Item { i: number; day: number; title: string; also: string[]; detail: string; tone: Tone; go: boolean; times: number; lastDay: number }
+export interface Item { i: number; day: number; title: string; also: string[]; detail: string; tone: Tone; go: boolean; times: number; lastDay: number; /** the moment, stay days */ at?: number }
 /** A reading before and after a change ("PPG 18.2 → 9.6 mmHg"), or on the day (`a` absent). Shunt in %, the rest in mmHg or L. */
 export interface Reading { k: string; name: string; unit: string; a?: number; b: number; up?: boolean }
 export interface Numbers { mode: 'change' | 'day'; when: string; rows: Reading[] }
@@ -36,7 +37,7 @@ export type Moment =
   | { type: 'start'; day: number; ids: number[]; head: Item; future: boolean }
   /** the entries before were let go (History keeps its last 300) */
   | { type: 'trimmed'; day: number; ids: number[]; future: boolean }
-  | { type: 'key'; day: number; ids: number[]; kind: string; head: Item; then: Item[]; minor: number; nums: Numbers; future: boolean }
+  | { type: 'key'; day: number; ids: number[]; kind: string; head: Item; then: Item[]; minor: number; nums: Numbers; future: boolean; /** the cause's moment, stay days */ at?: number }
   | { type: 'quiet'; day: number; to: number; ids: number[]; items: Item[]; future: boolean }
   /** where the patient is now: the last line "Day N, today" when there is one (`i`, can be come back to), else the day the model is at */
   | { type: 'today'; day: number; ids: number[]; head: Item | null; future: boolean };
@@ -54,6 +55,15 @@ export interface StoryIn {
   chapters?: readonly ChapterStart[] | null;
   /** History let go of its earliest entries */
   trimmed?: boolean;
+  /** the bedside record (the Chart's, one record per line): a reading at a moment, and when a change made at the bedside has settled; without it a card reads the days */
+  bedside?: Bedside | null;
+}
+/** The bedside record as a card reads it (the Chart rethink, direction A): a change made at the bedside is compared before and after on the record, seconds apart, not on the day points */
+export interface Bedside {
+  /** a reading (by the card's id: ppg, hvpg, asc, shunt, ra) over the breath ending at `at`, or null where the record holds none */
+  read(id: string, at: number): number | null;
+  /** the moment a change at `at` is read after: FOLLOW_S later or the visit's end, whichever is first; null when `at` is not at the bedside */
+  settled(at: number): number | null;
 }
 
 /** History's entries as the story reads them (the panel and the tests: one way). */
@@ -98,7 +108,7 @@ const kindWord = (e: StoryEntry): string =>
   e.kind === 'change' ? (isMedicine(e) ? 'Medicine' : e.action || isProcedure(e) ? 'Procedure' : 'Change') : e.sev === 'critical' ? 'Emergency' : 'Event';
 const itemOf = (e: StoryEntry): Item => {
   const h = e.kind === 'change' ? humanize(e.label) : { title: e.label, also: [] };
-  return { i: e.i, day: e.day, title: h.title, also: h.also, detail: e.detail ?? '', tone: tone(e), go: !!e.go, times: 1, lastDay: e.day };
+  return { i: e.i, day: e.day, title: h.title, also: h.also, detail: e.detail ?? '', tone: tone(e), go: !!e.go, times: 1, lastDay: e.day, ...(e.at != null ? { at: e.at } : {}) };
 };
 
 /** the readings a card compares, in the order a hepatologist reads them: id, name, unit, the least change worth saying (the model's own noise is less), decimals, scale */
@@ -128,10 +138,16 @@ export function actsOn(keys: readonly string[]): string[] {
  *  - An action (a band, a tap) acts at once: the reading before it and right after it, on its own day.
  *  - A procedure settles: the reading SETTLE_DAYS later, but never past the day before the next change (a drug started 3 days before a TIPS is not credited with the TIPS's drop).
  *  - A medicine's start, or an event, shows the day's readings (a slow drug under a disease that keeps moving would read as the drug failing). */
-export function numbers(series: StoryIn['series'], es: readonly StoryEntry[], day: number, end: number, nextChange: number | null): Numbers {
+export function numbers(series: StoryIn['series'], es: readonly StoryEntry[], day: number, end: number, nextChange: number | null, bedside: Bedside | null = null): Numbers {
   // (a stent is in at this moment: no HVPG is said beside it, and the portal gradient is the gradient across the stent: F-17)
   const stented = es.some((e) => e.stented);
   const changes = es.filter((e) => e.kind === 'change' && !isMedicine(e)), acts = changes.some((e) => e.action);
+  // a change made at the bedside is read on the bedside record: the breath before it and once it settled (seconds or minutes later), never the day point taken before it
+  const at = changes[0]?.at, after = bedside && at != null ? bedside.settled(at) : null;
+  if (bedside && at != null && after != null && changes.length) {
+    const rows = compareAt(bedside, at, after, actsOn(changes.flatMap((e) => e.keys ?? [])), stented);
+    if (rows.rows.length) return rows;
+  }
   const moved = changes.length ? compare(series, day, end, nextChange, acts, actsOn(changes.flatMap((e) => e.keys ?? [])), stented) : null;
   // (a change that moved none of them (a band, a drug stopped) says where the readings stand that day instead of an empty line)
   return moved?.rows.length ? moved : dayReadings(series, day, stented);
@@ -164,6 +180,22 @@ function compare(series: StoryIn['series'], day: number, end: number, nextChange
   rows.sort((x, y) => first(x.k) - first(y.k));
   const n = after - day;
   return { mode: 'change', when: n === 0 ? 'right after' : n === 1 ? '1 day later' : `${n} days later`, rows: rows.slice(0, MAX_ROWS) };
+}
+
+function compareAt(b: Bedside, at: number, after: number, focus: readonly string[], stented: boolean): Numbers {
+  const rows: Reading[] = [];
+  for (const [k, name0, unit, min, dp, scale] of READ) {
+    if (stented && k === 'hvpg') continue;
+    const name = stented && k === 'ppg' ? PSG.short : name0;
+    const f = (v: number) => +(v * scale).toFixed(dp);
+    const a = b.read(k, at - 1 / 86400), z = b.read(k, after);
+    if (a == null || z == null || Math.abs(z - a) < min) continue;
+    rows.push({ k, name, unit, a: f(a), b: f(z), up: z > a });
+  }
+  const first = (k: string) => { const i = focus.indexOf(k); return i < 0 ? focus.length : i; };
+  rows.sort((x, y) => first(x.k) - first(y.k));
+  const sec = Math.round((after - at) * 86400);
+  return { mode: 'change', when: sec < 90 ? `${sec} s later` : `${Math.round(sec / 60)} min later`, rows: rows.slice(0, MAX_ROWS) };
 }
 
 const lowerFirst = (s: string) => s.replace(/^\S+/, (w) => (/^[A-Z][a-z]+$/.test(w) ? w.toLowerCase() : w));
@@ -227,7 +259,11 @@ export function storyOf(s: StoryIn): Chapter[] {
   for (const e of es) {
     if (e === startEntry || e === todayEntry) continue;
     const g = groups[groups.length - 1], h = g?.[0];
-    if (g && h!.day === e.day && !!h!.future === !!e.future && !endsBleed(g[g.length - 1]!)) g.push(e); else groups.push([e]);
+    // one card a moment, not a day (owner, 2 Dec: "way too many events under one day"): a change made later than the card's first entry starts a card of its own, and so does an
+    // event more than FOLLOW_S after it; what a change set off within seconds stays on its card (marks.ts causesOf, the Chart's own rule). Entries with no time of day keep their day's card.
+    const ha = h?.at ?? h?.day ?? 0, ea = e.at ?? e.day;
+    const later = ea - ha > 1e-9 && (e.kind === 'change' || ea - ha > FOLLOW_S / 86400 + 1e-12);
+    if (g && h!.day === e.day && !later && !!h!.future === !!e.future && !endsBleed(g[g.length - 1]!)) g.push(e); else groups.push([e]);
   }
   const changeDays = [...new Set(es.filter((e) => e.kind === 'change').map((e) => e.day))].sort((a, b) => a - b);
   let run: Extract<Moment, { type: 'quiet' }> | null = null, runIn: Chapter | null = null;
@@ -236,12 +272,17 @@ export function storyOf(s: StoryIn): Chapter[] {
     const day = g[0]!.day, future = !!g[0]!.future, ch = chapterOf(day), ids = g.map((e) => e.i);
     if (g.some(isKeyEntry)) {
       flush();
-      const head = g.reduce((a, b) => (rank(b) > rank(a) ? b : a));
+      // the cause leads its card: a change ahead of what it set off ("Cirrhosis 100%", not the "Hepatofugal flow" it caused); among causes, the usual rank
+      // (only where an event truly came after the change: entries of one moment, a course's step and the drug it starts, keep the usual rank)
+      const cause = g.find((e) => e.kind === 'change'), ca = cause ? cause.at ?? cause.day : 0;
+      const followed = !!cause && g.some((e) => e.kind === 'event' && (e.at ?? e.day) > ca + 1e-9);
+      const pool = followed ? g.filter((e) => e.kind === 'change') : g;
+      const head = pool.reduce((a, b) => (rank(b) > rank(a) ? b : a));
       const rest = g.filter((e) => e !== head), said = rest.filter((e) => isKeyEntry(e) || e.sev === 'caution');
       const next = changeDays.find((d) => d > day) ?? null;
       ch.moments.push({
         type: 'key', day, ids, kind: kindWord(head), head: itemOf(head), then: said.map(itemOf), minor: rest.length - said.length,
-        nums: numbers(s.series, g, day, end, next), future,
+        nums: numbers(s.series, g, day, end, next, s.bedside ?? null), future, ...(head.at != null ? { at: head.at } : {}),
       });
       continue;
     }

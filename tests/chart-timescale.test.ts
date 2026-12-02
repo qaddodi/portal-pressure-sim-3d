@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { paceOf, visitPieces, VISIT_MIN_PX } from '../src/ui/bigtime/pace.ts';
-import { capPoints, clockWord, lengthWord, maxBinFor, meanChoice, placeWords, showsEkg, ticksOf, TICK_STEPS_S, type AxisWord } from '../src/ui/bigtime/lod.ts';
+import { capPoints, clockWord, lengthWord, maxBinFor, meanChoice, placeWords, ticksOf, TICK_STEPS_S, type AxisWord } from '../src/ui/bigtime/lod.ts';
+import { BEAD_HIT_PX } from '../src/ui/bigtime/view.ts';
 import { bigFrame, type BigIn } from '../src/ui/bigtime/frame.ts';
 import { MEASURES, TRACE_KEY_OF } from '../src/ui/bigtime/measures.ts';
 import { fullOf } from '../src/ui/bigtime/use-data.ts';
@@ -43,7 +44,7 @@ const SERIES: Record<string, Series> = Object.fromEntries(MEASURES.map((m) => [m
 const LINES: MarkLine[] = [{ id: 1, day: 20, at: 20, label: 'Carvedilol', tone: 'change', kind: 'change' }, { id: 2, day: 64, at: 64, label: 'Variceal bleed', tone: 'danger', kind: 'event' }, { id: 3, day: 70.5, at: 70.5, label: 'TIPS 8 mm', tone: 'change', kind: 'change' }];
 const BEATS = Array.from({ length: 80 }, (_, i) => HEAD - 70 * S + i * 0.8 * S);
 const ALL = MEASURES.map((m) => m.id);
-const inp = (o: Partial<BigIn> = {}): BigIn => ({ series: SERIES, hvpg: SERIES.hvpg ?? null, on: ['pv', 'wedge', 'hv', 'hvpg', 'asc', 'shunt'], lines: LINES, meds: [], full: [0, 120], win: [0, 120], cursor: null, h: 760, rec: fake, ekg: { beats: BEATS, hr: 75 }, ...o });
+const inp = (o: Partial<BigIn> = {}): BigIn => ({ series: SERIES, hvpg: SERIES.hvpg ?? null, on: ['pv', 'wedge', 'hv', 'hvpg', 'asc', 'shunt'], lines: LINES, meds: [], full: [0, 120], win: [0, 120], cursor: null, h: 760, rec: fake, ...o });
 /** the five presets and a few more windows: where each ends is the live edge (the head), "Days" a week of days, "All" the whole stay */
 const WINDOWS: Record<string, [number, number]> = {
   '10 s': [HEAD - 10 * S, HEAD], '2 min': [HEAD - 120 * S, HEAD], '1 h': [HEAD - 3600 * S, HEAD], Days: [62, 72], All: [0, 120],
@@ -90,14 +91,13 @@ test('the time ticks: seconds, minutes, hours in the plan\'s steps, then day num
   assert.deepEqual(ticksOf(70 + 310 * S, 70 + 320 * S, 800, 60, v, tickStep).map((t) => t.word), ['5:10', '5:11', '5:12', '5:13', '5:14', '5:15', '5:16', '5:17', '5:18', '5:19', '5:20']);
   // narrower, the step grows through the plan's ladder
   assert.ok(ticksOf(70 + 310 * S, 70 + 320 * S, 200, 60, v, tickStep).length <= 4);
-  assert.deepEqual(ticksOf(0, 120, 800, 44, null, tickStep).slice(0, 3).map((t) => t.word), ['0', '10', '20']);
+  assert.deepEqual(ticksOf(0, 120, 800, 44, null, tickStep).slice(0, 3).map((t) => t.word), ['Day 0', '10', '20'], 'the first day tick says what the numbers are');
   assert.equal(clockWord(314.62, 2), '5:14.62'); assert.equal(clockWord(3725), '1:02:05');
   assert.equal(lengthWord(8 * MIN), '8 min'); assert.equal(lengthWord(45 * S), '45 s'); assert.equal(lengthWord(80 * MIN), '1 h 20 min');
 });
 
-test('level of detail: the coarsest tier under half a pixel; the EKG for 30 s and less; Beats or Mean for two minutes and less', () => {
+test('level of detail: the coarsest tier under half a pixel; Beats or Mean for two minutes and less', () => {
   assert.equal(maxBinFor(1, 1000), 0.0005);
-  assert.ok(showsEkg(30 * S) && !showsEkg(31 * S));
   assert.ok(meanChoice(120 * S) && !meanChoice(121 * S));
 });
 
@@ -148,22 +148,25 @@ test('the axis answers x and back through the frame, with visits in it', () => {
     assert.ok(Math.abs(geo.dayAt(geo.X(d)) - d) < 1e-6, `day ${d}`);
   }
   assert.equal(geo.visits.length, VISITS.length);
-  for (const v of geo.visits) assert.ok(v.x1 - v.x0 >= 36 - 0.5 || geo.visits.length > 8);
+  // (direction A: a visit stands at its true width on a days window; a thin one answers a tap about its bead)
+  for (const v of geo.visits) assert.ok(v.x1 - v.x0 >= BEAD_HIT_PX - 0.5);
 });
 
-test('one visit at 10 s: the EKG lane on top, beats as a line; at the whole stay each visit is a tinted piece with its length under it', () => {
+test('one visit at 10 s: no EKG lane (owner, 2 Dec: "no need for EKG graph on chart"), the pressures first; at the whole stay each visit is a bead on the axis, and its length is said where it clears the words beside it', () => {
   const ten = bigFrame(inp({ win: WINDOWS['10 s']! }), ctxOf('light', 1024));
-  assert.equal(ten.geo.lanes[0]!.id, 'ekg');
-  assert.ok(ten.frame.shapes.some((s) => s.k === 'text' && s.s === 'EKG (schematic)'));
-  assert.ok(!bigFrame(inp({ win: WINDOWS['2 min']! }), ctxOf('light', 1024)).geo.lanes.some((l) => l.id === 'ekg') || showsEkg(120 * S) === false);
+  assert.equal(ten.geo.lanes[0]!.id, 'p');
+  assert.ok(!ten.frame.shapes.some((s) => s.k === 'text' && /EKG/.test(s.s)));
   const all = bigFrame(inp(), ctxOf('light', 1024));
   const words = all.frame.shapes.filter((s): s is TextShape => s.k === 'text').map((t) => t.s);
-  for (const w of ['5 min', '3 min', '12 min', '20 min', '2 min']) assert.ok(words.includes(w), `"${w}" under its visit`);
-  assert.ok(all.frame.shapes.filter((s) => s.k === 'band').length >= 3, 'a band (trough to peak) inside the visits');
+  const beads = all.frame.shapes.filter((s) => s.k === 'circle' && Math.abs(s.cy - (all.geo.bottom + 0.5)) < 1e-6);
+  assert.equal(beads.length, VISITS.length, 'a bead on the axis for every visit');
+  assert.ok(['5 min', '3 min', '12 min', '20 min', '2 min'].filter((w) => words.includes(w)).length >= 3, 'the lengths said where they clear');
+  const one = bigFrame(inp({ win: [VISITS[0]!.a, VISITS[0]!.b] }), ctxOf('light', 1024));
+  assert.ok(one.frame.shapes.some((s) => s.k === 'band'), 'inside a visit its pressures are a band with the mean through it');
 });
 
 test('no record, no visits: the frame is what it was (the days only)', () => {
-  const { geo } = bigFrame(inp({ rec: null, visits: [], ekg: null }), ctxOf('light', 760));
+  const { geo } = bigFrame(inp({ rec: null, visits: [] }), ctxOf('light', 760));
   assert.equal(geo.visits.length, 0);
   assert.equal(visitPieces(geo.pace).length, 0);
 });
@@ -192,12 +195,12 @@ test('the hand-over inside a visit: the HVPG is read up to the stent\'s second, 
   assert.ok(pp.length && pp.every((c) => c[1]! >= stentAt - 1e-12), 'no PSG before the stent');
 });
 
-test('the EKG lane takes its beats from the record when the caller gives none, and only for windows of 30 s or less', () => {
-  const own = (win: [number, number]) => bigFrame(inp({ win, ekg: null }), ctxOf('light', 1024)).geo.lanes.some((l) => l.id === 'ekg');
-  assert.ok(own(WINDOWS['10 s']!));
-  assert.ok(!own(WINDOWS['2 min']!));
-  const none: RecordSource = { ...fake, beats: () => new Float64Array(0) };
-  assert.ok(!bigFrame(inp({ win: WINDOWS['10 s']!, ekg: null, rec: none }), ctxOf('light', 1024)).geo.lanes.some((l) => l.id === 'ekg'), 'no beats kept, no lane');
+test('no EKG on the Chart at any window or width (owner, 2 Dec), though the record keeps its beats', () => {
+  for (const win of Object.values(WINDOWS)) for (const w of [320, 390, 760, 1340]) {
+    const f = bigFrame(inp({ win: win! }), ctxOf('light', w));
+    assert.ok(!f.frame.shapes.some((s) => s.k === 'text' && /EKG/.test(s.s)), `${w}: no EKG title`);
+    assert.ok(!f.geo.lanes.some((l) => (l.id as string) === 'ekg'), `${w}: no EKG lane`);
+  }
 });
 
 test('one fit rule: at every size and every type size, lane titles (names and readings), event labels and lane numbers stay inside the card', () => {

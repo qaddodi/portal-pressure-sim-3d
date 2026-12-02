@@ -149,3 +149,21 @@ test('the frame says whether the one before drew the figure, so the detail gover
   const stage = readFileSync(new URL('../src/scene/Stage.tsx', import.meta.url), 'utf8');
   assert.match(stage, /!f\.prevFig\) return;/);
 });
+
+test('a sheet over the figure (the Chart on a phone, 2 Dec: "gets hot"): the 3D is drawn at most once per its cadence while the engine and the page keep the display\'s rate; a last ask is never lost; release gives the rate back', () => {
+  const { f, c, draws, frames } = rig();
+  const off = c.setFigureBehind('chart', 100);
+  const h = c.hold('engine-run');
+  for (let i = 0; i < 60; i++) f.tick();
+  assert.equal(frames(), 60, 'the engine runs every frame');
+  assert.ok(draws() >= 8 && draws() <= 11, `about ten figure draws in a second, not sixty (${draws()})`);
+  h.release();
+  const before = draws();
+  c.invalidate('one-change'); for (let i = 0; i < 10; i++) f.tick();
+  assert.equal(draws(), before + 1, 'the last ask is drawn once its turn comes');
+  off();
+  const h2 = c.hold('engine-run'); const d0 = draws();
+  for (let i = 0; i < 10; i++) f.tick();
+  assert.equal(draws() - d0, 10, 'uncovered, the figure draws every frame again');
+  h2.release();
+});

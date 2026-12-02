@@ -1,0 +1,35 @@
+/* The one list row (surface/Row.tsx). The Show menu's approved row (docs/approved/show-menu.md: icon, name, line, switch, 44 px) made the row of every menu and list.
+   This sheet and surface/choice.css are the only stylesheets that paint a chosen state (tests/chosen-paint.test.ts). */
+.rw { width: 100%; display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; min-height: 44px; padding: 8px 10px; border: 0;
+  border-radius: var(--r-card); background: transparent; text-align: left; font: 500 var(--t-body) / 1.25 var(--ui); color: var(--text); cursor: pointer;
+}
+.rw.rw-has-lead { grid-template-columns: 24px 1fr auto; }
+/* Hover is the house's eased tint (styles/app-01-chrome.css: a ::before painted once, its opacity faded on the compositor), never a background repaint. */
+.rw { position: relative; isolation: isolate; }
+.rw::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--surface-2); opacity: 0; transition: opacity var(--d-flip) var(--ease); pointer-events: none; z-index: -1; }
+@media (hover: hover) { .rw:hover::before { opacity: 1; } }
+.rw:disabled { cursor: default; opacity: .5; }
+.rw > .rw-lead { color: var(--text-2); display: grid; place-items: center; }
+.rw > .rw-name { min-width: 0; font-weight: 600; }
+.rw > .rw-line { grid-column: 1 / -1; color: var(--text-2); font-size: var(--t-lab); line-height: 1.3; }
+.rw.rw-has-lead > .rw-line { grid-column: 2 / -1; }
+.rw .rw-chev { width: 16px; height: 16px; color: var(--text-3); }
+.rw > .rw-value { display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); }
+
+/* A pick in a list: the name is quiet until chosen; the chosen one is heavier and darker with a check at its end (owner, 2 Dec). Weight and colour ease; the check fades. */
+.rw[data-end="check"] > .rw-name { font-weight: 500; color: var(--text-2); transition: color var(--d-small) var(--ease-arrive), font-weight var(--d-small) var(--ease-arrive); }
+.rw[data-end="check"][aria-checked="true"] > .rw-name { font-weight: 600; color: var(--text); }
+.rw > .rw-check { width: 18px; height: 18px; color: var(--text); opacity: 0; transition: opacity var(--d-small) var(--ease-arrive); }
+.rw[aria-checked="true"] > .rw-check { opacity: 1; }
+
+/* A switch is Show's own track (.sh-sw[data-on], shell.css): one switch paint, with its ease, for every row and the context menu. */
+
+/* A colour bar as a lead (the lens menu): the lens's ramp, short and level. */
+.rw-bar { display: block; width: 24px; height: 6px; }   /* (square ends, as the Legend's key: a ramp, never a round mark) */
+
+@media (forced-colors: active) {
+  .rw[aria-checked="true"] > .rw-check { color: Highlight; }
+}
+
+/* A key hint at a row's end (Help, Settings): the key's own small caps, quiet. */
+.rw .rw-kb { font: 500 var(--t-lab) / 1 var(--ui); color: var(--text-3); }

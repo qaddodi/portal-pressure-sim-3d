@@ -44,7 +44,7 @@
   .wg-tabs .instr-tab, .wg-tabs .instr-tab[aria-selected="true"] {
     flex: 1 1 0; justify-content: center; height: 30px; margin-left: 0; padding: 0 8px; border-radius: 7px; font-weight: 600; color: var(--text-2);
   }
-  .wg-tabs .instr-tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); }
+  .wg-tabs .instr-tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-raised); }
   @media (hover: hover) { .wg-tabs .instr-tab:not([aria-selected="true"]):hover { color: var(--text); } }
   /* the raised half is the one gliding piece (glide.ts), as Treat's is here (app-08-cards.css turns the piece off on the Mac's plain Tests row) */
   @media (forced-colors: none) {

@@ -16,7 +16,6 @@ export const BT = {
   story: 'Story',
   undo: 'Undo',
   redo: 'Redo',
-  done: 'Done',
   backTo: (name: string) => `Back to ${name}`,
   reset: 'Reset zoom',
   /** the window in words: whole days read "Days 12 to 40"; a shorter one says which day it is on and how long it is ("Day 12 · 2 min") */
@@ -35,6 +34,9 @@ export const BT = {
   caseTitle: 'From the case',
   all: 'All',
   none: 'None',
+  clearAll: 'Clear all',
+  usual: 'Show the usual',
+  graphed: (n: number) => (n ? `${n} graphed` : 'Nothing graphed'),
   caseNote: 'Not made by the model. Shown only when the case gives a value, as a step on the day it was drawn.',
   empty: 'Nothing to draw yet.',
   emptyHint: ' Move the clock on and the lines draw here.',

@@ -2,7 +2,7 @@
 // between folded. It replaces both History's own panel and the chart's "What happened": one list of the patient's course, in the one sheet. The chart is the strip: scrolling the story
 // moves the chart's playhead (`pin`), and a tap on the chart (a pin it did not set here) scrolls the story to the moment at that day. The figure moves only when a card's
 // "Show on the figure" is pressed (a restore, through the switch), and the sheet goes then, since it covers the figure. Each moment keeps its ways back and to Compare; Undo and Redo
-// are the sheet's own foot (`UndoRedo`).
+// are the chart head's tools (`UndoRedo`) and Play the case is the sheet's foot (`PlayCase`), by the placement rules (docs/approved/buttons.md).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useShell } from '../shell/store.ts';
 import { runFeature } from '../shell/features.ts';
@@ -23,11 +23,14 @@ import { fmt } from '../charts/fmt.ts';
 import { PANEL_TICK_MS } from '../surface/motion.ts';
 import { useCase } from '../case/store.ts';
 import { playCase, showInCase } from '../case/doors.ts';
-import { I } from '../shell/icons.tsx';
+import { ActionRow, Button } from '../surface/Button.tsx';
 import { Fade } from '../fade.tsx';
 import { useBig } from './store.ts';
 import { leaveChart, momentFor } from './story-pins.ts';
 import { BT } from './words.ts';
+import { chartRecord } from '../record/index.ts';
+import { bedsideOf, bedsideWord } from './view.ts';
+import { DAY_S } from './lod.ts';
 import '../history/history.css';
 
 /** The story as the page has it now: History's entries and the day record (its future too). Made again when History or the days change, or today's point moved. */
@@ -37,9 +40,12 @@ function useView(on: boolean): View {
   useEffect(() => { if (!on) return; const id = clock.every(() => setTick((n) => n + 1), PANEL_TICK_MS, 'history-story'); return () => clock.cancel(id); }, [on]);
   void tick;
   const last = record.days[record.days.length - 1];
-  const sig = `${rev}|${record.daysVer}|${record.future.length}|${preset}|${last ? `${last.day}:${Math.round((last.v.hvpg ?? 0) * 10)}:${Math.round((last.v.asc ?? 0) * 10)}` : ''}`;
+  const nv = chartRecord.visits().length;
+  const sig = `${rev}|${record.daysVer}|${record.future.length}|${preset}|${nv}|${last ? `${last.day}:${Math.round((last.v.hvpg ?? 0) * 10)}:${Math.round((last.v.asc ?? 0) * 10)}` : ''}`;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => viewOf({ tl: timeline, days: record.days, future: record.future, calm: record.calm, hidden, labelsOf: getInterventionLabels(), chapters: chaptersOf(preset) }), [sig, hidden]);
+  return useMemo(() => viewOf({
+    tl: timeline, days: record.days, future: record.future, calm: record.calm, hidden, labelsOf: getInterventionLabels(), chapters: chaptersOf(preset), bedside: bedsideOf(chartRecord),
+  }), [sig, hidden]);
 }
 
 const ROWS_TONE = (r: { k: string; up?: boolean; a?: number }): string => (r.a == null || r.k === 'shunt' ? '' : r.up ? 'up' : 'down');
@@ -83,7 +89,12 @@ function Compare({ e }: { e: Entry }) {
   return <button type="button" className="hs-go plain" onClick={() => { leaveChart(); pinEntry(e); }}>{HIST.compare}</button>;
 }
 
-const Then = ({ t }: { t: Item }) => <li data-tone={t.tone}><b>{t.title}</b>{t.detail ? ` · ${t.detail}` : ''}{t.also.length ? ` · ${t.also.join(' · ')}` : ''}</li>;
+/** what followed a cause, each with its seconds after it ("+5 s") when both are on the bedside clock (one clock with the Chart) */
+const Then = ({ t, from }: { t: Item; from?: number }) => {
+  const sec = from != null && t.at != null ? Math.round((t.at - from) * DAY_S) : null;
+  const after = sec != null && sec > 0 && sec < 3600 ? <span className="hs-after">{STORY.after(sec)}</span> : null;
+  return <li data-tone={t.tone}>{after}<b>{t.title}</b>{t.detail ? ` · ${t.detail}` : ''}{t.also.length ? ` · ${t.also.join(' · ')}` : ''}</li>;
+};
 
 /** What a moment says under its title: its detail (or a course's own line, `say`), what else that day, what followed, the smaller changes and the numbers.
  *  History's card and the case's stop card both. */
@@ -93,12 +104,18 @@ export function MomentWords({ m, v, say = null }: { m: Extract<Moment, { type: '
     <>
       {say ? <p>{say}</p> : head?.detail ? <p>{head.detail}</p> : null}
       {head && head.also.length > 0 && <p className="hs-also">{head.also.join(' · ')}</p>}
-      {m.type === 'key' && m.then.length > 0 && <ol className="hs-then">{m.then.map((t) => <Then key={t.i} t={t} />)}</ol>}
+      {m.type === 'key' && m.then.length > 0 && <ol className="hs-then">{m.then.map((t) => <Then key={t.i} t={t} {...(m.at != null ? { from: m.at } : {})} />)}</ol>}
       {m.type === 'key' && m.minor > 0 && <p className="hs-minor">{STORY.smaller(m.minor)}</p>}
       <Nums n={nums} />
     </>
   );
 }
+
+/** a card's moment on the stay clock, as the Chart's crosshair says it: "Day 0 · 2:30" inside a bedside visit (its own time from its start), else the day */
+const whenOf = (m: Moment): string => {
+  const at = m.type === 'key' ? m.at : undefined;
+  return (at != null ? bedsideWord(at, chartRecord.visits()) : null) ?? STORY.day(m.day);
+};
 
 function MomentCard({ m, v, n, here }: { m: Moment; v: View; n: number; here: boolean }) {
   const common = { 'data-moment': momentKey(m), 'data-day': m.day, 'data-n': n, 'data-future': m.future || undefined, 'data-here': here || undefined };
@@ -122,7 +139,7 @@ function MomentCard({ m, v, n, here }: { m: Moment; v: View; n: number; here: bo
   const tone = m.type === 'key' ? m.head.tone : 'info';
   return (
     <article className="hs-mo key" data-tone={tone} {...common}>
-      <div className="hs-when">{STORY.day(m.day)}</div><i className="hs-node" />
+      <div className="hs-when">{whenOf(m)}</div><i className="hs-node" />
       <div className="hs-body">
         <span className="hs-kick">{kind}</span>
         <h4>{title}</h4>
@@ -137,6 +154,7 @@ function ChapterBlock({ c, v, first, n0, aheadAt }: { c: Chapter; v: View; first
   const named = !!c.label;
   return (
     <section className="hs-ch" data-from={c.from}>
+      {/* Play the case is the case's own: it sits on its first chapter's head, never as a button of its own over the chart (the Chart rethink, 2 Dec) */}
       {named && <header className="hs-ch-h"><h3>{c.label}</h3><p>{`${STORY.days(c.from, c.to)} · ${STORY.span(c.from, c.to)}`}</p></header>}
       {c.moments.map((m, k) => {
         const key = momentKey(m);
@@ -151,29 +169,28 @@ function ChapterBlock({ c, v, first, n0, aheadAt }: { c: Chapter; v: View; first
   );
 }
 
-/** "Play the case" for a model patient on the page (not while its case is already playing: the case bar holds it then; it eases out and gives its room back). On a phone the sheet
- *  goes once the case starts, so the figure is seen. */
-function PlayCase() {
+/** "Play the case" for a model patient on the page, the Chart's one primary at its foot: the side column's foot beside the chart, the card's on a phone, across its width
+ *  (not while its case is already playing: the case bar holds it then; it eases out and gives its room back). The sheet goes once the case starts, so the figure is seen. */
+export function PlayCase() {
   const preset = useEngine((s) => s.presetId), playing = useCase((s) => s.phase === 'stop' || s.phase === 'travel');
   const id = preset && isHistory(preset) ? preset : null;
   const play = () => { if (id) void playCase(id).then((ok) => { if (ok) leaveChart(); }); };
   return (
-    <Fade as="div" axis="y" className="hs-case" on={!!id && !playing}>
-      <span className="hs-case-row"><button type="button" className="btn sm primary" onClick={play}><I n="play" className="mi-ic" />{STORY.play}</button></span>
+    <Fade as="div" axis="y" className="bt-play" on={!!id && !playing}>
+      <ActionRow><Button kind="primary" wide icon="play" onClick={play}>{STORY.play}</Button></ActionRow>
     </Fade>
   );
 }
 
 
-/** Undo and Redo, History's two ways along the course, as the sheet's foot (the raised pair on a phone, a quiet row under the story beside the figure).
+/** Undo and Redo, History's two ways along the course, as two icon buttons among the chart head's tools (the play bar's Undo is under the sheet while it is up).
  *  Each is the play bar's own feature, so a case asks first. */
 export function UndoRedo() {
   const undo = useTimeline((s) => s.canUndo), redo = useTimeline((s) => s.canRedo);
   return (
     <span className="bt-undo" role="group" aria-label={`${BT.undo} · ${BT.redo}`}>
-      <button type="button" disabled={!undo} onClick={() => { runFeature('undo', BT.undo); }}>{BT.undo}</button>
-      <i aria-hidden="true">·</i>
-      <button type="button" disabled={!redo} onClick={() => { runFeature('redo', BT.redo); }}>{BT.redo}</button>
+      <Button kind="icon" icon="undo" aria-label={BT.undo} title={BT.undo} disabled={!undo} onClick={() => { runFeature('undo', BT.undo); }} />
+      <Button kind="icon" icon="redo" aria-label={BT.redo} title={BT.redo} disabled={!redo} onClick={() => { runFeature('redo', BT.redo); }} />
     </span>
   );
 }
@@ -243,9 +260,12 @@ export function Story({ onPick }: { onPick(day: number): void }) {
   let n = 0;
   return (
     <div className="hs-story">
-      <PlayCase />
       <div ref={list} className="hs-list" onClick={tap}>
-        {v.chapters.map((c, k) => { const b = <ChapterBlock key={`${c.from}:${c.label}`} c={c} v={v} first={k === 0} n0={n} aheadAt={aheadAt} />; n += c.moments.length; return b; })}
+        {v.chapters.map((c, k) => {
+          const b = <ChapterBlock key={`${c.from}:${c.label}`} c={c} v={v} first={k === 0} n0={n} aheadAt={aheadAt} />;
+          n += c.moments.length;
+          return b;
+        })}
       </div>
     </div>
   );

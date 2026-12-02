@@ -1,6 +1,6 @@
 // What kind of screen this is, and the type it sets. Text never shrinks to fit: these sizes are the floor and the whole scale.
 
-import { layoutOf, isSideways, cardScale, WIDE } from './rules2d.ts';
+import { layoutOf, layoutClassOf, isSideways, cardScale, WIDE, type LayoutClass } from './rules2d.ts';
 
 export type DeviceClass = 'desktop' | 'tablet-portrait' | 'phone-portrait' | 'phone-landscape';
 
@@ -10,11 +10,8 @@ export interface Viewport { w: number; h: number; safe: Insets }
 
 /** The 2D app's classes (rules2d.ts, from its media queries): an iPhone held sideways is `phone-landscape` (the wallet), an iPhone upright `phone-portrait`,
  *  an iPad upright `tablet-portrait` (the phone stack at 70 % width), Mac and iPad on its side `desktop`. */
-export function deviceClass(w: number, h: number): DeviceClass {
-  if (isSideways(w, h)) return 'phone-landscape';
-  const l = layoutOf(w, h);
-  return l === 'stack' ? 'phone-portrait' : l === 'tab' ? 'tablet-portrait' : 'desktop';
-}
+export const deviceOfLayout = (l: LayoutClass): DeviceClass => (l === 'phone-side' ? 'phone-landscape' : l === 'phone' ? 'phone-portrait' : l === 'tablet-tall' ? 'tablet-portrait' : 'desktop');
+export const deviceClass = (w: number, h: number): DeviceClass => deviceOfLayout(layoutClassOf(w, h));
 
 export const isPhone = (c: DeviceClass) => c === 'phone-portrait' || c === 'phone-landscape';
 

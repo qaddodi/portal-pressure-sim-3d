@@ -8,7 +8,7 @@ Everything here is on the preview copy (`/preview/`) or a local run. The live si
 
 1. Open `/preview/?debug` on the device where you saw the problem. (The old `?gallery` still works.)
 2. Use the app the way you were using it when it went wrong.
-3. Press **Report** on the bar at the top (on a phone you can also hold the orange PREVIEW pill for a second, or open Settings > What's wrong here?; on a Mac, Option+Shift+?). A sheet opens, says how many problems the app's own checks found, and takes a few words ("what did you see?").
+3. Press **Report** on the bar at the top (on a phone you can also hold the orange PREVIEW pill for a second; on a Mac, Option+Shift+?; Settings has no row for it since 2 Dec). A sheet opens, says how many problems the app's own checks found, and takes a few words ("what did you see?").
 4. Press **Copy packet** and paste it into the thread. That is all. The agent starts from your report, not from a guess.
 
 ## 2. What the app knows about itself
@@ -25,7 +25,7 @@ A report holds:
 - **A link that rebuilds the moment.** The patient, the talk and slide, the look, the figure's switches, the view, the vessel you had picked, **the camera where your fingers left it** and **the sliders you had moved** (only what differs from the patient's own settings, so the link stays short). Open it on a preview page and the app puts all of it back. In a talk the slide sets the patient's settings itself, so the sliders are not part of a talk's link.
 - **Memory and errors:** the page's own GPU memory estimate, its highest, and any caught errors.
 
-From an iPhone or iPad: hold the PREVIEW pill, or open Settings > What's wrong here? From a Mac: Option+Shift+?. Copy packet puts one block of text on the clipboard; paste it into the thread. If a copy is refused (Safari sometimes needs a tap), the sheet shows the text to copy by hand.
+From an iPhone or iPad: hold the PREVIEW pill. From a Mac: Option+Shift+?. Copy packet puts one block of text on the clipboard; paste it into the thread. If a copy is refused (Safari sometimes needs a tap), the sheet shows the text to copy by hand.
 
 ## 4. The Phone check and the Full check
 

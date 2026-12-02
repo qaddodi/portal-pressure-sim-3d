@@ -37,7 +37,7 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .pz-bar { --gl-glass: 0; background: var(--glass-tint); } }
 @media (prefers-reduced-transparency: reduce) { .pz-bar { background: color-mix(in srgb, var(--surface) 96%, transparent); } }
 .app.pz-hi .pz-bar { background: color-mix(in srgb, var(--surface) 92%, transparent); border-color: color-mix(in srgb, var(--text) 32%, transparent); }
-.pz-bar .ib { width: 40px; height: 40px; border-radius: var(--r-control); transition: opacity var(--d-small) var(--ease), scale var(--d-flip) var(--ease); }
+.pz-bar .ib { width: max(40px, var(--hit)); height: max(40px, var(--hit)); border-radius: var(--r-control); transition: opacity var(--d-small) var(--ease), scale var(--d-flip) var(--ease); }
 @media (hover: hover) { .pz-bar .ib { --hv-bg: color-mix(in srgb, var(--text) 8%, transparent); } .pz-bar .ib:hover::before { opacity: 1 } }
 .pz-bar .ib.pzb-next:not(:disabled) { color: var(--accent); }
 @media (hover: hover) { .pz-bar .ib.pzb-next:not(:disabled) { --hv-bg: var(--accent-soft); } .pz-bar .ib.pzb-next:not(:disabled):hover::before { opacity: 1 } .pz-bar .ib.pzb-next:not(:disabled):hover { color: var(--accent-ink); } }
@@ -57,7 +57,7 @@
 .pz-bar.pzb-pill > :first-child, .pz.stack .pz-bar > :first-child { margin-left: -1px; }
 .pz-bar.pzb-pill > :last-child, .pz.stack .pz-bar > :last-child { margin-right: -1px; }
 .pz-bar.idle { opacity: 0; pointer-events: none; transform: translateY(8px); }
-.pz-bar .pzb-n { min-width: 5.4em; text-align: center; padding: 0 4px; font: 600 var(--fs-14) var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-2); white-space: nowrap; }
+.pz-bar .pzb-n { min-height: max(40px, var(--hit)); min-width: 5.4em; text-align: center; padding: 0 4px; font: 600 var(--fs-14) var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-2); white-space: nowrap; }
 /* The scale switch (a slide's scales; presenter.js paintScales): Explore's three words on the bar's frosted glass, the slide's own scale in a
    soft inner pill that eases from word to word. Mac and iPad landscape: in the counter's row, 8 px left of the counter pill. A phone and an
    upright iPad (.stack): centred 8 px above the teaching card's glass. It comes in and leaves with the teaching card, in its fade. */   /* (the words are 34 px tall inside the pill's 44: the pill's padding and border take touches too) */
@@ -497,7 +497,7 @@
 .pz.stack .pz-tool .dop-stats dd { font-size: var(--s-body); white-space: nowrap; }
 .pz.stack .pz-table td.note { min-width: 6.5em; }
 /* The count opens the slide list; a running time-lapse shows that Next skips it. */
-.pz-bar button.pzb-n { border: 0; background: none; border-radius: var(--r-control); min-height: 40px; padding: 0 10px; font-weight: 500; cursor: pointer; transition: none; }
+.pz-bar button.pzb-n { border: 0; background: none; border-radius: var(--r-control); min-height: max(40px, var(--hit)); padding: 0 10px; font-weight: 500; cursor: pointer; transition: none; }
 .pz.stack .pz-bar button.pzb-n { min-height: 44px; }
 .pz-bar button.pzb-n[aria-expanded="true"] { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
 @media (hover: hover) { .pz-bar button.pzb-n { --hv-bg: color-mix(in srgb, var(--text) 8%, transparent); } .pz-bar button.pzb-n:hover::before { opacity: 1 } .pz-bar button.pzb-n:hover { color: var(--text); } }
@@ -507,14 +507,8 @@
 .pzj-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 8px 18px; border-bottom: 1px solid var(--border); font: 600 var(--fs-14) var(--font-ui); color: var(--text-2); }
 .pzj-list { overflow-y: auto; overscroll-behavior: contain; padding: 6px 8px 12px; }
 .pzj-list h3 { margin: 12px 10px 4px; font: 600 var(--fs-12)/1.3 var(--font-ui); letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); }
-.pzj-list ol { list-style: none; margin: 0; padding: 0; }
-.pzj-list button { display: flex; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: none; font: 500 var(--fs-16)/1.35 var(--font-ui); color: var(--text); text-align: left; cursor: pointer; }
-.pzj-list button:focus-visible { background: var(--surface-2); outline: 2px solid var(--focus); outline-offset: -2px; }
-@media (hover: hover) { .pzj-list button { --hv-bg: var(--surface-2); } .pzj-list button:hover::before { opacity: 1 } .pzj-list button:hover { outline: none; } }
-.pzj-list button[aria-current] { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
-.pzj-list .n { min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-3); }
+.pzj-list .n { min-width: 2ch; text-align: right; font: 500 var(--fs-16)/1 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-3); }
 @media (pointer: coarse) {
-  .pzj-list button { padding-block: 11.2px; }   /* (21.6 + 22.4: a 44 px row for a finger; 37.6 px before) */
   .pzj-h .ib { width: 44px; height: 44px; margin-block: -2px; }   /* (the header keeps its height) */
 }
 .pz.stack .pz-jump { left: 8px; right: 8px; width: auto; translate: none; bottom: calc(72px + var(--pz-sb)); max-height: min(calc(100% - 96px - max(0px, var(--pz-sb) - 20px)), calc(100% - 80px - var(--pz-sb) - var(--safe-t))); }   /* (the height gives back what --pz-sb lifts the bottom by above 20 px: in Safari on a home-indicator iPhone a long list's top and its close button were 30 px off the screen; and its top stays 8 px under the status bar or island where the page runs beneath it) */

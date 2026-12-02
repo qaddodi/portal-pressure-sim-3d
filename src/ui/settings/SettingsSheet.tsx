@@ -1,14 +1,14 @@
-// The Settings menu, on 2D's menu markup (main.js openSettings: .menu.app-menu with titled .menu-group sections, .menu-item and .lens-opt rows, the look tiles, the Figure detail steps).
+// The Settings menu, on 2D's menu markup (main.js openSettings: .menu.app-menu with titled .menu-group sections, its rows the one Row (surface/Row.tsx), the look tiles, the Figure detail steps).
 // The 2D app's rows, in its order and words (rows.ts, from the inventory). The same sheet opens from the top bar's gear (a panel under it), from the
 // phone's bottom bar (a sheet from the foot) and from the presenter pill's gear (a panel above it). While a talk is on, the Model rows and Reset are left out, as in 2D.
 // Model: Advanced physiology is a page of this menu (Advanced.tsx, the 2D panel's own rows); From readings opens the 2D flow in its own menu (readings/FromReadings.tsx).
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { UI } from '../strings.generated.ts';
 import { useSettings, FIGURE_DETAIL } from '../../state/settings.ts';
 import { figureDpr } from '../../scene/quality.ts';
 import { DEPTH_ROWS, AUTO_DETAIL_ROW, BUILD_PILL_ROW } from './depth-rows.ts';
 import { needsMotionAsk } from '../../scene/camera/tilt-input.ts';
-import { buildLabel, buildNote } from '../shell/build-pill.ts';
+import { buildLabel, settingsBuildRow } from '../shell/build-pill.ts';
 import { useUpdate } from '../../pwa/update-state.ts';
 import { loadNewestBuild } from '../../boot/reload.ts';
 import { FigurePresets, useFigurePreset } from './FigurePresets.tsx';
@@ -19,7 +19,7 @@ import { useUi } from '../ui-store.ts';
 import { MenuGroup, MenuItem, MenuToggle } from '../shell/Menu.tsx';
 import { Menu, type MenuPage } from '../surface/Menu.tsx';
 import { HelpRows } from '../shell/HelpSheets.tsx';
-import { I } from '../shell/icons.tsx';
+import { I, Icon } from '../shell/icons.tsx';
 import { barRowsInSettings } from '../shell/room.ts';
 import { FULLSCREEN, CAPTURE, RECORD } from '../shell/words.ts';
 import { useRecording, recordAvailable, toggleRecording, warmRecording, recordRow } from '../capture/record-model.ts';
@@ -30,6 +30,7 @@ import { Advanced } from './Advanced.tsx';
 import { FlowGroup, LabelsGroup } from './LabelsGroup.tsx';
 import { FromReadings, FR_WORDS, openFromReadings, warmFromReadings } from '../readings/FromReadings.tsx';
 import { useTalkOn } from '../../state/deck.ts';
+import { clock, type TimerId } from '../../clock/frame.ts';
 
 const ICON: Record<string, string> = { 'Send feedback': 'mail', Help: 'help', 'Enter full screen': 'fullscreen', 'Blur effect': 'layers', 'Sharp while moving': 'layers', 'Keyboard shortcuts': 'grid', 'Advanced physiology': 'sliders', 'Show frame rate': 'gauge', 'Show frame breakdown': 'gauge', 'Reset everything…': 'reset' };
 const SWITCH: Record<string, 'blur' | 'sharpMoving' | 'keys' | 'showFps' | 'showBreakdown'> = { 'Blur effect': 'blur', 'Sharp while moving': 'sharpMoving', 'Keyboard shortcuts': 'keys', 'Show frame rate': 'showFps', 'Show frame breakdown': 'showBreakdown' };
@@ -72,22 +73,41 @@ function AutoDetail() {
   return <MenuToggle checked={on} icon={AUTO_DETAIL_ROW.icon} label={AUTO_DETAIL_ROW.label} sub={AUTO_DETAIL_ROW.hint} onChange={(v) => useSettings.getState().set('autoDetail', v)} />;
 }
 
-/**
- * Preview pill (3D only, preview builds only): the switch for the orange tab at the top edge, shown by default. The line under it names this build in plain words, so the commit
- * stays reachable with the pill hidden, and the row under it loads the newest build as the pill's tap does (boot/reload.ts).
- */
+/** Preview pill (3D only, preview builds only): the switch for the orange tab at the top edge. The build itself is the first row of Settings (BuildRow), pill shown or not. */
 function BuildPillRow() {
   const on = useSettings((s) => s.showBuildPill);
+  return <MenuToggle checked={on} icon={BUILD_PILL_ROW.icon} label={BUILD_PILL_ROW.label} sub={BUILD_PILL_ROW.hint} onChange={(v) => useSettings.getState().set('showBuildPill', v)} />;
+}
+
+/**
+ * The first row of Settings (3D only, preview builds only): the build this page runs, ONE row on every screen size, with its two actions as icons at its end: copy (the build's
+ * commit, to the clipboard; the icon turns to a check for a moment) and refresh (loads the newest build as the pill's tap does, boot/reload.ts, and comes back to this screen).
+ * When a newer build exists the row takes the accent and the refresh action names itself "Update now"; nothing reloads by itself.
+ */
+function BuildRow() {
   const newer = useUpdate((u) => u.commit);
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<TimerId | null>(null);
+  const commit = buildLabel(import.meta.env.VITE_BUILD as string | undefined);
+  const { text, action } = settingsBuildRow(commit, newer, busy);
   const reload = () => { if (busy) return; setBusy(true); void loadNewestBuild(); };
-  const rowLabel = busy ? BUILD_PILL_ROW.reloading : newer !== null ? BUILD_PILL_ROW.updateNow : BUILD_PILL_ROW.update;
-  const note = buildNote(buildLabel(import.meta.env.VITE_BUILD as string | undefined), newer);
-  return (<>
-    <MenuToggle checked={on} icon={BUILD_PILL_ROW.icon} label={BUILD_PILL_ROW.label} sub={BUILD_PILL_ROW.hint} onChange={(v) => useSettings.getState().set('showBuildPill', v)} />
-    <small className="fs-hint">{note}</small>
-    <MenuItem icon="reset" className={newer !== null ? 'upd-ready' : undefined} label={rowLabel} title={BUILD_PILL_ROW.updateHint} onClick={reload} />
-  </>);
+  const copy = () => {
+    const done = () => { setCopied(true); if (timer.current !== null) clock.cancel(timer.current); timer.current = clock.after(() => setCopied(false), 1600); };
+    if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(commit || 'local').then(done, () => undefined);
+  };
+  useEffect(() => () => { if (timer.current !== null) clock.cancel(timer.current); }, []);
+  return (
+    <div className={`menu-item menu-static build-row${newer !== null ? ' upd-ready' : ''}`} id="settings-build">
+      <I n="info" className="mi-ic" /><span className="bt-text">{text}</span>
+      <span className="bt-acts">
+        <button type="button" className="bt-act" aria-label={copied ? 'Build copied' : 'Copy build'} title="Copy the build number" onClick={copy}><Icon n={copied ? 'check' : 'copy'} /></button>
+        <button type="button" className="bt-act" aria-label={action ?? 'Refresh'} title={BUILD_PILL_ROW.updateHint} onClick={reload}>
+          <Icon n="reset" />{action !== null ? <span>{action}</span> : null}
+        </button>
+      </span>
+    </div>
+  );
 }
 
 function useFullscreen() {
@@ -95,13 +115,6 @@ function useFullscreen() {
   useEffect(() => { const f = () => setOn(!!document.fullscreenElement); f(); document.addEventListener('fullscreenchange', f); return () => document.removeEventListener('fullscreenchange', f); }, []);
   const can = typeof document !== 'undefined' && !!document.fullscreenEnabled && !!document.documentElement.requestFullscreen;
   return { on, can, toggle: () => { void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => undefined); } };
-}
-
-/** "What's wrong here?" (2D main.js: after Send feedback, on the preview copy only, where the bug packet has loaded): the same sheet as holding the orange PREVIEW pill. */
-function WrongHere() {
-  const open = (window as unknown as { pps?: { packet?: { open?: () => void } } }).pps?.packet?.open;
-  if (!open) return null;
-  return <MenuItem icon="help" label="What's wrong here?" onClick={() => { useShell.getState().close(); open(); }} />;
 }
 
 /** Capture screen (3D only): one picture of the whole screen, for troubleshooting. The sheet lets go first, so it is not in the picture; the code is fetched when the row is first tapped. */
@@ -139,8 +152,8 @@ function Item({ row, push }: { row: Row; push(p: PageId): void }) {
   const l = row.label;
   if (l === 'Send feedback') {
     const email = feedbackEmail();
-    if (!email) return <WrongHere />;
-    return <><MenuItem icon="mail" label={l} onClick={() => { close(); void sendFeedback(email); }} /><WrongHere /></>;
+    if (!email) return null;
+    return <MenuItem icon="mail" label={l} onClick={() => { close(); void sendFeedback(email); }} />;
   }
   if (l === 'Enter full screen') {
     if (!fs.can) return /iPhone|iPod/.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches ? <small className="mm-role-note fs-hint">{FULLSCREEN.iphone}</small> : null;
@@ -225,6 +238,7 @@ export function SettingsSheet({ place = 'top' }: { place?: 'top' | 'bar' }) {
         if (!rows.length) return null;
         return (<Fragment key={i}>
           <MenuGroup title={sec.title}>
+            {i === 0 && import.meta.env.VITE_CHANNEL === 'preview' ? <BuildRow /> : null}
             {sec.title === 'Appearance' ? <Looks names={rows.map((r) => r.row)} /> : rows.map(({ row }) => {
               if (row.label.startsWith('Figure detail: ') || row.label === 'Blur effect' || row.label === 'Sharp while moving') return null;   // (under Figure > More: FigureMore)
               if (row.label === 'Figure detail') return <FigurePresets key={row.label} onMore={() => setPageId('figure')} />;

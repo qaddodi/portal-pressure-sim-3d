@@ -16,6 +16,8 @@ export const STORY = {
   trimmed: 'Earlier moments were not kept',
   before: (when: string) => `Before → ${when}`,
   thatDay: 'That day',
+  /** what followed a cause, its seconds after it */
+  after: (sec: number) => (sec < 90 ? `+${sec} s` : `+${Math.round(sec / 60)} min`),
   metric: 'Reading on the strip',
   /** a model patient's story played stop by stop (ui/case): the menu's card and the History panel */
   play: 'Play the case',

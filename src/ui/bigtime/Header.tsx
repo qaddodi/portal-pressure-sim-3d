@@ -1,5 +1,6 @@
 // The Chart's header (WS3b): the title and the window in words, the five presets in the recessed segmented control (no pills), "Now" at the right, and under them the reading (the HVPG, or the
-// PSG once a stent is in) with how it changed over the window. A phone puts the presets on a row of their own under the title, with Done beside it.
+// PSG once a stent is in) with how it changed over the window. Undo and Redo (and on a phone the X) are the head's tools at its right (docs/approved/buttons.md). A phone puts the
+// presets on a row of their own under the title, and so does a main column too narrow for one row (chart-head.css, a container query on the head).
 import { useMemo, type ReactNode } from 'react';
 import { latest, useEngine } from '../../engine/index.ts';
 import { chartRecord } from '../record/index.ts';
@@ -10,6 +11,7 @@ import { meanChoice } from './lod.ts';
 import { SEC, presetRow, type Preset, type Win } from './presets.ts';
 import { useBig } from './store.ts';
 import { BT } from './words.ts';
+import { viewVisit, viewWord } from './view.ts';
 import './chart-head.css';
 
 /** The reading and its change over `win`. It reads the model's number as it is now while the window ends at now; on the past it reads the record at the window's right edge. */
@@ -33,15 +35,15 @@ export interface HeadProps {
   preset: Preset | null;
   /** the window ends at the live edge (or is the whole stay) */
   atNow: boolean;
-  /** a phone: the presets take a row of their own and Done sits beside the title */
+  /** a phone: the presets take a row of their own and the reading carries Live */
   compact: boolean;
   onPreset(p: Preset): void;
   onNow(): void;
-  /** Done (or Back to ...), shown on the title row of a phone */
-  done?: ReactNode;
+  /** the head's tools at the title row's right: Undo and Redo, and the X on a phone */
+  tools?: ReactNode;
 }
 
-export function ChartHead({ win, preset, atNow, compact, onPreset, onNow, done }: HeadProps) {
+export function ChartHead({ win, preset, atNow, compact, onPreset, onNow, tools }: HeadProps) {
   const hero = useHero(win, atNow), mean = useBig((s) => s.mean), set = useBig.getState().set;
   const running = useEngine((s) => { void s.frames; return !!latest.frame?.running; });
   const span = chartRecord.span(), whole = useBig((s) => s.win == null);
@@ -62,8 +64,10 @@ export function ChartHead({ win, preset, atNow, compact, onPreset, onNow, done }
     <header className="ch-head" data-compact={compact || undefined}>
       <div className="ch-top">
         <h2>{BT.title}</h2>
-        <span className="ch-win">{BT.range(win[0], win[1])}</span>
-        {compact ? <span className="ch-done">{done}</span> : <div className="ch-controls">{words}{state}</div>}
+        {/* one clock per view: a window inside a visit says so ("Day 0 · at the bedside"); any other is its days */}
+        <span className="ch-win">{viewVisit(win, chartRecord.visits()) ? viewWord(win, chartRecord.visits()) : BT.range(win[0], win[1])}</span>
+        {!compact && <div className="ch-controls">{words}{state}</div>}
+        <span className="ch-tools">{tools}</span>
       </div>
       {compact && words}
       <p className="ch-hero" data-sev={hero.sev}>

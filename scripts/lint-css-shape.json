@@ -1,0 +1,136 @@
+{
+ "src/scene/labels/labels.css": {
+  "border-radius": 2,
+  "box-shadow": 3
+ },
+ "src/scene/lenses/legend.css": {
+  "border-radius": 1,
+  "box-shadow": 2
+ },
+ "src/scene/sinusoid/names.css": {
+  "box-shadow": 2
+ },
+ "src/ui/action/action.css": {
+  "border-radius": 3,
+  "box-shadow": 3
+ },
+ "src/ui/action/stent/stent-editor.css": {
+  "border-radius": 1
+ },
+ "src/ui/bigtime/chart-head.css": {
+  "border-radius": 2
+ },
+ "src/ui/cards/back/flip.css": {
+  "border-radius": 3,
+  "box-shadow": 1
+ },
+ "src/ui/case/case.css": {
+  "border-radius": 4,
+  "box-shadow": 2
+ },
+ "src/ui/case/guard.css": {
+  "box-shadow": 1
+ },
+ "src/ui/compare/compare.css": {
+  "border-radius": 4,
+  "box-shadow": 2
+ },
+ "src/ui/css3d-over-2d.css": {
+  "border-radius": 2,
+  "box-shadow": 1
+ },
+ "src/ui/deck-ui.css": {
+  "border-radius": 1,
+  "box-shadow": 5
+ },
+ "src/ui/glass.css": {
+  "box-shadow": 2
+ },
+ "src/ui/history/history.css": {
+  "border-radius": 1,
+  "box-shadow": 1
+ },
+ "src/ui/humanized.css": {
+  "box-shadow": 2
+ },
+ "src/ui/shell/context-menu/context-menu.css": {
+  "border-radius": 1,
+  "box-shadow": 3
+ },
+ "src/ui/shell/focus-ring.css": {
+  "box-shadow": 2
+ },
+ "src/ui/shell/global.css": {
+  "box-shadow": 1
+ },
+ "src/ui/shell/sheet-swipe.css": {
+  "border-radius": 2
+ },
+ "src/ui/shell/shell.css": {
+  "border-radius": 6,
+  "box-shadow": 9
+ },
+ "src/ui/styles/app-01-chrome.css": {
+  "border-radius": 6,
+  "box-shadow": 6
+ },
+ "src/ui/styles/app-02-controls.css": {
+  "border-radius": 7,
+  "box-shadow": 18
+ },
+ "src/ui/styles/app-03-layouts.css": {
+  "border-radius": 12,
+  "box-shadow": 17
+ },
+ "src/ui/styles/app-04-presenter.css": {
+  "border-radius": 8,
+  "box-shadow": 17
+ },
+ "src/ui/styles/app-05-presenter-cards.css": {
+  "border-radius": 9,
+  "box-shadow": 4
+ },
+ "src/ui/styles/app-06-plate.css": {
+  "border-radius": 9,
+  "box-shadow": 3
+ },
+ "src/ui/styles/app-07-floating.css": {
+  "border-radius": 9,
+  "box-shadow": 10
+ },
+ "src/ui/styles/app-08-cards.css": {
+  "border-radius": 12,
+  "box-shadow": 13
+ },
+ "src/ui/styles/app-09-tests.css": {
+  "border-radius": 12,
+  "box-shadow": 4
+ },
+ "src/ui/styles/app-10-thumb-dock.css": {
+  "border-radius": 4,
+  "box-shadow": 6
+ },
+ "src/ui/styles/app-11-deck-visuals.css": {
+  "border-radius": 5,
+  "box-shadow": 6
+ },
+ "src/ui/styles/from-readings.css": {
+  "border-radius": 3,
+  "box-shadow": 6
+ },
+ "src/ui/styles/guideline-sides.css": {
+  "border-radius": 1
+ },
+ "src/ui/styles/scope-card.css": {
+  "box-shadow": 2
+ },
+ "src/ui/styles/tests-card.css": {
+  "border-radius": 6
+ },
+ "src/ui/tests/tests.css": {
+  "border-radius": 1
+ },
+ "src/ui/why/why.css": {
+  "border-radius": 1
+ }
+}

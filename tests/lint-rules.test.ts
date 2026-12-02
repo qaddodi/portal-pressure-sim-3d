@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE } from '../scripts/lint-rules.mjs';
+import { lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, lowerCssShape } from '../scripts/lint-rules.mjs';
 
 type Hit = { rule: string; path: string; line: number; text: string };
 const lint = (path: string, text: string): string[] => (lintFiles([{ path, text }]) as Hit[]).map((h) => h.rule);
@@ -38,6 +38,9 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['surface-motion-tokens', 'src/ui/treat/X.tsx',
     'const OUT_MS = 320; clock.after(f, 1400); const p = usePresence(open, D_SMALL + 40); el.animate(k, { duration: 240 }); el.animate(k, 180);',
     'const OUT_MS = leaveMs(\'panel\', mode); clock.after(f, DONE_MARK_MS); clock.after(f, 0); const p = usePresence(open, leaveMs(\'menu\', m)); el.animate(k, { duration: D_SMALL * 0.6 });'],
+  ['raw-button', 'src/ui/x/Card.tsx',
+    'const A = () => <button type="button" className="go">Go</button>;',
+    'const A = () => <Button kind="primary" onClick={go}>Go</Button>;'],
   ['over-time-pane', 'src/ui/x.tsx',
     "import { useTrace } from './trace/store.ts'; const look = { tool: 'scope', label: 'Pressure over time' }; useTests.getState().show('scope'); const A = () => <section data-pane=\"scope\" />;",
     "const look = { tool: 'doppler', label: 'Doppler' }; const slide = { kind: 'scope', open: true }; useTests.getState().show('profile'); const A = () => <section data-pane=\"profile\" />; const mode = 'scope';"],
@@ -122,6 +125,29 @@ test('long-line: the repo has no more long lines than scripts/lint-long-lines.js
   const allow = JSON.parse(readFileSync('scripts/lint-long-lines.json', 'utf8')) as Record<string, number>;
   const { over } = judgeLongLines(longLines(files), allow) as { over: Array<{ path: string; count: number; allowed: number }> };
   assert.deepEqual(over, [], `lines over ${LONG_LINE} characters: ${over.map((o) => `${o.path} ${o.count} > ${o.allowed}`).join(', ')}`);
+});
+
+test('raw-radius and raw-shadow: a px corner and a typed shadow are caught, tokens are not, and a stylesheet may not gain one', () => {
+  const ok = '.a { border-radius: var(--r-card); box-shadow: var(--shadow-2), var(--shadow-raised); } .b { box-shadow: none; border-radius: 50%; } .c { border-radius: calc(var(--r-sheet) - 8px); } .d { border-radius: 0; box-shadow: none !important; }';
+  assert.deepEqual(cssShapeOf(ok), {}, 'tokens, none, a percentage, zero and a calc on a token are all fine');
+  assert.deepEqual(cssShapeOf('.a { border-radius: 7px; } .b { border-top-left-radius: 3px; border-radius: 0 0 6px 6px; } .c { transition: box-shadow .2s; }'), { 'border-radius': 3 }, 'any corner in px; a transition on box-shadow is not a shadow');
+  assert.deepEqual(cssShapeOf('.a { box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); } .b { box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); } /* box-shadow: 0 0 4px red; */'), { 'box-shadow': 2 }, 'a ring or a drop typed out, alone or beside a token; a comment is not counted');
+  const files = [{ path: 'src/ui/a.css', text: '.a { border-radius: 7px; box-shadow: 0 1px 2px red; }' }, { path: 'src/ui/styles/tokens.css', text: ':root { --x: 1; } .t { border-radius: 9px; }' }, { path: 'src/ui/b.copied.css', text: '.b { border-radius: 9px; }' }, { path: 'src/ui/c.css', text: ok }];
+  const counts = cssShape(files);
+  assert.deepEqual(counts, { 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 1 } }, 'the token sheet, the 2D copies and clean sheets are not counted');
+  assert.deepEqual(judgeCssShape(counts, { 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 1 } }).over, [], 'the sheet as it stands is inside its allowance');
+  assert.deepEqual(judgeCssShape({ 'src/ui/a.css': { 'border-radius': 2 } }, { 'src/ui/a.css': { 'border-radius': 1 } }).over.map((o: { kind: string }) => o.kind), ['border-radius'], 'a second px corner fails');
+  assert.equal(judgeCssShape({ 'src/ui/new.css': { 'box-shadow': 1 } }, {}).over.length, 1, 'a sheet that is not listed has an allowance of 0');
+  assert.equal(judgeCssShape({ 'src/ui/a.css': { 'border-radius': 1 } }, { 'src/ui/a.css': { 'border-radius': 3, 'box-shadow': 1 } }).under.length, 2, 'fewer is a prompt to lower the allowance');
+  assert.deepEqual(lowerCssShape({ 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 5 } }, { 'src/ui/a.css': { 'border-radius': 3, 'box-shadow': 2 }, 'src/ui/gone.css': { 'box-shadow': 1 } }), { 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 2 } }, 'lowered never raises and drops what is clean');
+});
+
+test('raw-radius and raw-shadow: no stylesheet has more than scripts/lint-css-shape.json allows', () => {
+  const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? (e.name === 'engine' ? [] : walk(`${dir}/${e.name}`)) : e.name.endsWith('.css') ? [`${dir}/${e.name}`] : []);
+  const files = walk('src').map((path) => ({ path, text: readFileSync(path, 'utf8') }));
+  const allow = JSON.parse(readFileSync('scripts/lint-css-shape.json', 'utf8')) as Record<string, Record<string, number>>;
+  const { over } = judgeCssShape(cssShape(files), allow) as { over: Array<{ path: string; kind: string; count: number; allowed: number }> };
+  assert.deepEqual(over, [], `raw corners or shadows: ${over.map((o) => `${o.path} ${o.kind} ${o.count} > ${o.allowed}`).join(', ')}`);
 });
 
 test('css well-formedness: a stylesheet cut off mid-rule is caught, comments and strings with brackets are not', () => {

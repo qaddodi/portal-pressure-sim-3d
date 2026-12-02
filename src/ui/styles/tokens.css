@@ -51,6 +51,8 @@
      strength for every glass card on the paper; the dark theme sets its own deeper drop per card */
   --glass-drop: rgb(var(--shadow-rgb) / .15);
   --shadow-pill: calc(1px * var(--light-slant)) 1px 2px rgb(var(--shadow-rgb) / .08), inset 0 0 0 1px var(--hairline);
+  /* the raised part of a control: the chosen word of a segmented switch, the open tab, the glide's pill (it was typed by hand in 8 sheets, tests/css-shape-ratchet.test.ts) */
+  --shadow-raised: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline);
   /* shape: three radii by hierarchy, and a pill for chips */
   --r-control: 6px; --r-card: 10px; --r-sheet: 16px; --r-pill: 999px;
   /* type: five sizes for the interface (12 small labels · 14 body and buttons · 16 titles · 20 key
@@ -122,7 +124,7 @@
   --sv-gl-bile: var(--bile-duct);
   --sv-gl-albumin: var(--albumin);
   --sv-gl-shade: #2A2430;
-  --hit: 36px; /* minimum pointer target; 44px on touch */
+  --hit: 36px; /* a control's visible short side: 36 px on a mouse screen, 44 px on touch (below); tests/tap-size.test.ts */
   --font-ui: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-num: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: var(--display);   /* an alias of the one display token (--display, shell/global.css): the face is named there and nowhere else */
@@ -153,6 +155,8 @@
   --ease-arrive: cubic-bezier(.2, .8, .2, 1); --ease-move: cubic-bezier(.5, 0, .5, 1); --ease-in: cubic-bezier(.4, 0, 1, 1);
   --ease: var(--ease-arrive);
 }
+/* (touch: the one number a finger needs; every control that reads --hit follows, nothing sets it per surface) */
+@media (pointer: coarse) { :root { --hit: 44px; } }
 
 /* BEGIN generated: theme-tokens.js (do not edit between the markers: edit src/ui/theme-tokens.js, then npm run gen:theme) */
 :root {

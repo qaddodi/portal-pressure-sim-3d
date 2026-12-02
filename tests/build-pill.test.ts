@@ -53,7 +53,7 @@ test('the pill is orange with the commit, or green when a newer build is out, an
   assert.equal(updateText('d5e89a72', null), 'PREVIEW · d5e89a72');
   assert.equal(updateText('', null), 'PREVIEW');
   assert.equal(updateText('d5e89a72', 'abc12345'), 'NEW BUILD · TAP TO UPDATE · on d5e89a72');
-  assert.equal(buildNote('d5e89a72', null), 'Build d5e89a72');
+  assert.equal(buildNote('d5e89a72'), 'Build d5e89a72');
   assert.equal(updateText.length, 2, 'the words take the commit and the update state, nothing about checks');
   assert.ok(!('buildChecks' in pillModule) && !('checksFailed' in pillModule), 'the module has no checks to show');
   // (the one component, BuildPill.tsx, draws it on every device from these helpers: tests/update-watch.test.ts pins that)

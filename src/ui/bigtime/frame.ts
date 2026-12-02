@@ -13,15 +13,15 @@ import { LSM_CUTS } from '../../engine/hales/portal/lsm-cuts.js';
 import { SSM_CUTS } from '../../engine/hales/portal/ssm-cuts.js';
 import { MAP_BETA_CUT } from '../../engine/hales/portal/kidney-cuts.js';
 import { MEASURE_OF, HVPG, HE_CUTS, laneOf, type LaneId, type Measure } from './measures.ts';
-import type { MarkLine, MedBar, Tone } from './marks.ts';
+import { causesOf, ON_LINE, type MarkLine, type MedBar, type Tone } from './marks.ts';
 import { maxOf, pointsIn, tickStep, valueAt, type Series } from './record.ts';
-import { paceOf, scaleWord, type Pace } from './pace.ts';
+import { linearOf, type Pace } from './pace.ts';
+import { beadRoom, bedsideDays, bedsideWord, dayWord, joinedSeries, viewVisit } from './view.ts';
 import { TRACE_KEY_OF } from './measures.ts';
 import { startFrom } from './data.ts';
 import type { Band, RecordSource, Visit } from './reader-types.ts';
 import { meanWeight, meanWidthS, secPerPx, smoothBand } from './smooth.ts';
-import { capPoints, clockWord, decimalsFor, lengthWord, maxBinFor, placeWords, showsEkg, ticksOf, wordW, DAY_S, type AxisWord } from './lod.ts';
-import { ekgLane, type EkgIn } from './ekg-lane.ts';
+import { capPoints, clockWord, decimalsFor, lengthWord, maxBinFor, placeWords, ticksOf, wordW, DAY_S, type AxisWord } from './lod.ts';
 import { BASELINE_EM } from '../charts/text-layer.ts';
 
 export interface BigIn {
@@ -52,8 +52,6 @@ export interface BigIn {
   mean?: boolean;
   /** the stay moment the first stent opened (WS4 `Data.stentAt`): the HVPG ends there, the PSG begins; falls back to the stent's day */
   stentAt?: number | null;
-  /** the beats the EKG lane is timed by (windows of 30 s or less); none: no lane */
-  ekg?: EkgIn | null;
 }
 
 /** where things are in the box, for the card's pointer (a day from an x) */
@@ -69,8 +67,9 @@ export interface Geo {
   groups: readonly { key: string; x: number; n: number }[];
 }
 
-const WEIGHT: Record<LaneId, number> = { ekg: 0.8, p: 3, hvpg: 1.5, stiff: 1.5, spl: 1.3, plt: 1.3, asc: 1.7, shunt: 1.7, co: 1.4, bp: 1.4, hr: 1.2, vx: 1.3, he: 1.3, habr: 1.2 };
-const ORDER: readonly LaneId[] = ['ekg', 'p', 'hvpg', 'stiff', 'spl', 'plt', 'asc', 'shunt', 'co', 'bp', 'hr', 'vx', 'he', 'habr'];
+// (no EKG lane: owner, 2 Dec, "no need for EKG graph on chart"; the beats still time the bands and the Beats choice)
+const WEIGHT: Record<LaneId, number> = { p: 3, hvpg: 1.5, stiff: 1.5, spl: 1.3, plt: 1.3, asc: 1.7, shunt: 1.7, co: 1.4, bp: 1.4, hr: 1.2, vx: 1.3, he: 1.3, habr: 1.2 };
+const ORDER: readonly LaneId[] = ['p', 'hvpg', 'stiff', 'spl', 'plt', 'asc', 'shunt', 'co', 'bp', 'hr', 'vx', 'he', 'habr'];
 export const ROW_H = 17, MED_H = 24, AXIS_H = 24, GAP = 22;
 /** the strip at the top of each lane that holds its title: the lines are drawn below it, so a title never sits on a curve */
 export const TITLE_H = 20;
@@ -92,6 +91,11 @@ export function inkOf(pal: Palette, tok: string): Rgba {
   for (let k = 100; k >= 0; k -= 8) { const m = k === 100 ? c : pal.mix('srgb', c, k, pal.tok('text'), 100 - k); if (contrast(m, card) >= 4.6) return m; }
   return pal.tok('text');
 }
+/** the measures a frame may end a line for, in lane order: the HVPG first when it is on, then each chosen measure with a record */
+const MEASURES_ON = (inp: BigIn): Measure[] => [
+  ...(inp.on.includes('hvpg') && inp.hvpg && MEASURE_OF.hvpg ? [MEASURE_OF.hvpg] : []),
+  ...ORDER.flatMap((id) => laneOf(id).filter((m) => m.id !== 'hvpg' && inp.on.includes(m.id) && !!inp.series[m.id])),
+];
 const toneInk = (pal: Palette, t: Tone): Rgba => (t === 'change' ? pal.tok('text') : t === 'ok' ? inkOf(pal, 'ok') : t === 'caution' ? inkOf(pal, 'caution') : t === 'danger' ? inkOf(pal, 'danger') : pal.tok('text-2'));
 
 interface LaneSpec { id: LaneId; ms: readonly Measure[]; max: number; ticks: readonly number[]; tickWords?: (v: number) => string; cuts: readonly { v: number; word: string; below?: boolean; ink: 'text-2' | 'text-3' | 'danger' }[]; fill?: boolean; zone?: boolean }
@@ -102,7 +106,6 @@ const hvpgTicks = (max: number): number[] => { const st = max > 30 ? 10 : 5; ret
 /** the highest reading a measure's visit bands reach in the window (raw units), 0 when none: a lane's top takes in the beats' peaks so a band is never clipped */
 type Peaks = (id: string) => number;
 function specOf(id: LaneId, inp: BigIn, pk: Peaks): LaneSpec | null {
-  if (id === 'ekg') return inp.ekg && showsEkg(inp.win[1] - inp.win[0]) ? { id, ms: [], max: 1, ticks: [], cuts: [] } : null;
   if (id === 'hvpg') {
     // the gradients' lane: the HVPG with its zones when it is on, the PPG and the EUS-PPG as lines of their own
     // (a stent is in: the HVPG line ends the day before it, and the gradient across the stent, the PPG's line, is drawn after it though it was not chosen: F-17)
@@ -187,29 +190,34 @@ export const leadOf = (w: number, fs = 12): { L: number; R: number } => {
   return { L: Math.max(base.L, Math.ceil(measure('000', fs, 400) + 10)), R: base.R };
 };
 
-/** the EKG lane's beats: the caller's, else the record's own for a window the lane shows in (a second of beats either side, so the waves at the edges are whole); none while no beat has been kept */
-function ekgOf(inp: BigIn): EkgIn | null {
-  if (inp.ekg) return inp.ekg;
-  const [a, b] = inp.win, rec = inp.rec;
-  if (!rec?.beats || !showsEkg(b - a)) return null;
-  const beats = rec.beats(a - 2 / DAY_S, b + 2 / DAY_S);
-  return beats.length > 1 ? { beats, hr: rec.hr?.() ?? 70 } : null;
-}
-
-export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
-  const inp: BigIn = { ...inp0, ekg: ekgOf(inp0) };
+export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const pal = c.pal, fs = Math.max(12, c.type.sm), W = Math.max(120, Math.round(c.w)), H = Math.max(160, Math.round(inp.h));
   const phone = W < 560;
   // an event row's height and its first baseline follow the words' size (a tablet's type is bigger than 12 px): the first row's letters never rise above the card (the nightly walk's iPad finding)
   const rowH = Math.max(ROW_H, Math.ceil(fs * 1.35)), base0 = Math.max(12, Math.ceil(fs * BASELINE_EM) + 2);
-  const { L, R } = leadOf(W, fs), plotW = W - L - R;
+  // the room right of the plot holds each line's reading at its end (direction A: the reading stands at the end of the line it reads, never in a second place)
+  const lead = leadOf(W, fs);
+  // (a reading is always said with its name: a bare "12.8" beside four lines read as nobody's, 2 Dec; the room right of the plot widens to the widest, up to its cap below)
+  const endWord = (m: Measure, v: number): string => `${m.short} ${(m.row ?? m.words)(v)}`;
+  const endMs = MEASURES_ON(inp);
+  // (the widest of the words a measure's readings take: a word reading, "Moderate", is wider than its number)
+  const widest = (m: Measure): number => {
+    const sr = m.id === 'hvpg' ? inp.hvpg : inp.series[m.id], seen = new Set<string>();
+    let w = measure(endWord(m, Math.max(1, maxOf(sr))), fs, 600);
+    for (const v of sr?.y ?? []) { const t = endWord(m, v); if (!seen.has(t)) { seen.add(t); w = Math.max(w, measure(t, fs, 600)); } }
+    return w;
+  };
+  const endW = endMs.reduce((w, m) => Math.max(w, widest(m)), 0);
+  // (a word reading that is wider than the cap on its own, "Moderate" at a large type size, widens the room to it, never past a third of the card)
+  const L = lead.L, R = endMs.length ? Math.max(lead.R, Math.min(Math.round(W * 0.3), Math.ceil(endW) + 14)) : lead.R, plotW = W - L - R;
   const [x0, x1] = inp.win, span = Math.max(1e-6, x1 - x0);
-  // the days are paced by their events (pace.ts): X and dayAt look through the window onto one axis whose scale is constant inside each piece
+  // one scale across the window (direction A: one clock per view); the pieces only say where each bedside visit is
   const visits = inp.visits ?? inp.rec?.visits() ?? [];
-  const pace = paceOf(inp.lines.map((e) => e.at), inp.full, { visits, plotW }), p0 = pace.at(x0), pspan = Math.max(1e-6, pace.at(x1) - p0);
+  // (a day's visits are one stretch on one clock: view.ts bedsideDays)
+  const pace = linearOf(inp.full, bedsideDays(visits)), p0 = pace.at(x0), pspan = Math.max(1e-6, pace.at(x1) - p0);
   const X = (d: number) => L + (pace.at(d) - p0) / pspan * plotW;
   const dayAt = (x: number) => pace.day(p0 + (x - L) / plotW * pspan);
-  const axH0 = pace.flat ? AXIS_H : AXIS_H + 15;
+  const axH0 = AXIS_H;
   const text = pal.tok('text'), t2 = pal.tok('text-2'), t3 = pal.tok('text-3'), hair = pal.alpha(pal.tok('text'), 0.1), hair2 = pal.alpha(pal.tok('text'), 0.2);
   const halo = { color: pal.alpha(pal.tok('surface'), 0.92), w: 3.5 };
   const accent = pal.tok('accent');
@@ -217,21 +225,33 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const say = (s: Omit<Extract<Shape, { k: 'text' }>, 'k' | 'size' | 'halo'> & { size?: number; halo?: boolean }): void => { const { halo: h, size, ...rest } = s; shapes.push({ k: 'text', size: size ?? fs, ...(h === false ? {} : { halo }), ...rest }); };
 
   // ── what is in the window ──
-  const lines = inp.lines.filter((e) => e.at >= x0 - 1e-6 && e.at <= x1 + 1e-6).sort((a, b) => a.at - b.at);
+  const inWin = (e: MarkLine): boolean => e.at >= x0 - 1e-6 && e.at <= x1 + 1e-6;
+  // what followed what (marks.ts causesOf): a change, or an event nothing caused, is a cause with its line and its words; the events it set off within seconds are marks on the axis
+  // (and a dot on their own line where they are a drawn cut-off crossed), never eight headlines of their own (the Chart rethink, direction A)
+  const causes = causesOf(inp.lines);
+  const followN = new Map(causes.map((c) => [c.head.id, c.follows.filter(inWin).length]));
+  const lines = causes.map((c) => c.head).filter(inWin);
+  const follows = causes.flatMap((c) => c.follows).filter(inWin);
+  const nWord = (e: MarkLine): string => { const n = followN.get(e.id) ?? 0; return n ? (phone ? ` +${n}` : `${n} followed`) : ''; };
   const meds = inp.meds.filter((m) => m.spans.some((s) => (s.to ?? Infinity) >= x0 && s.from <= x1));
   // ── the words over the plot: event labels in rows (a wide card) or upright (a phone) ──
   type Placed = { e: MarkLine; x: number; r: number; w: number; xs?: number; lift?: number; ls?: string[]; plus?: number };
   const marks: { key: string; x: number; n: number }[] = [];
   const placed: Placed[] = [];
   let top: number;
+  // Words never take the lines' room (the Chart rethink, 2 Dec: on a phone the 45° words took the whole plot and no lane was left): the room over the lanes is what the box has after
+  // every chosen lane at 60 px, the medicine rows and the axis; labels that do not fit it fold (a "+N" tick on a phone, a line without words on a wide card).
+  const nLanes = new Set(endMs.map((m) => m.lane)).size, medsH0 = meds.length ? meds.length * MED_H + 6 : 0;
+  const wordRoom = Math.max(0, H - medsH0 - AXIS_H - 18 - (nLanes ? nLanes * 60 + (nLanes - 1) * GAP : 0));
   if (!phone) {
-    const end: number[] = [], told = new Set<string>(), maxRows = Math.max(2, Math.floor((H * 0.25) / rowH));
+    const end: number[] = [], told = new Set<string>(), maxRows = Math.max(1, Math.min(3, Math.floor((H * 0.25) / rowH), Math.floor((wordRoom - 14) / rowH)));
     for (const e of lines) {
       // the same event again (Ascites forming, four times) keeps its line and loses its words: the first one says it, History lists every day
       if (e.kind === 'event' && told.has(e.label)) { placed.push({ e, x: X(e.at), r: -1, w: 0 }); continue; }
-      const w = measure(e.label, fs, e.tone === 'change' ? 600 : 500), x = Math.min(X(e.at) + 5, W - 6 - w);
+      const nw = nWord(e), w = measure(e.label, fs, e.tone === 'change' ? 600 : 500) + (nw ? 6 + measure(nw, fs, 500) : 0), x = Math.min(X(e.at) + 5, W - 6 - w);
       let r = 0; while (end[r] != null && end[r]! > x - 8) r++;
-      // the rows never stand taller than a quarter of the card (a crowd of events piled rows past the card's top, owner 2 Dec): a label with no room keeps its line and loses its words
+      // the rows never stand taller than a quarter of the card (a crowd of events piled rows past the card's top, owner 2 Dec), and never more than three (eight changes in a minute stood
+      // eight rows tall over the lanes, 2 Dec): a label with no room keeps its line and loses its words; the Story lists every one
       if (r >= maxRows) { placed.push({ e, x: X(e.at), r: -1, w: 0 }); continue; }
       told.add(e.label);
       end[r] = x + w; placed.push({ e, x, r, w });
@@ -246,19 +266,19 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     for (const e of lines) {
       if (e.kind === 'event' && told.has(e.label)) { placed.push({ e, x: X(e.at), r: -1, w: 0, ls: [] }); continue; }
       told.add(e.label);
-      const wt = e.tone === 'change' ? 600 : 500, one = measure(e.label, fs, wt), ls = one * R2 > capLen ? wrap2(e.label, fs, Math.max(80, capLen / R2 * 0.55)) : [e.label];
+      const lab = e.label + nWord(e), wt = e.tone === 'change' ? 600 : 500, one = measure(lab, fs, wt), ls = one * R2 > capLen ? wrap2(lab, fs, Math.max(80, capLen / R2 * 0.55)) : [lab];
       items.push({ e, x: X(e.at), ls, w: Math.max(...ls.map((l) => measure(l, fs, wt))) });
     }
     const boxes: { n0: number; n1: number; a0: number; a1: number }[] = [];
     // the band never takes more than 28% of the box: what does not fit in it folds into a "+N" tick.
     // (root cause of the squashed plot: a label with no free lift took any lift it needed, so the band ran to 44% of the box and the lanes were left 44 to 88 px)
-    const bandCap = Math.max(72, Math.round(H * 0.28));
+    const bandCap = Math.max(36, Math.min(Math.max(72, Math.round(H * 0.28)), wordRoom - 22));
     let band = 36;
     // a label goes in the first of a few lifts (two rows, in effect) where it overlaps no other; with `reach` unlimited it always goes in
     const lay = (it: Item, reach: number): boolean => {
       const len = it.w * R2, xs = Math.min(it.x + 2, W - 6 - len), up = (it.ls.length - 1) * lh;
       for (let lift = 0; lift <= reach; lift += 3) {   // the label's last line starts at (xs, base - lift): n runs across the label, a along it
-        if (reach < 1e8 && lift > 0 && lift + len + up * R2 + fs > bandCap) break;
+        if (reach < 1e8 && lift + len + up * R2 + fs > bandCap) break;
         const n1 = (xs - lift) * R2 + lh * 0.7, n0 = n1 - up - lh * 1.6, a0 = (xs + lift) * R2, a1 = a0 + it.w + 6;
         if (boxes.some((b) => n0 < b.n1 && n1 > b.n0 && a0 < b.a1 && a1 > b.a0)) continue;
         boxes.push({ n0, n1, a0, a1 });
@@ -314,6 +334,14 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       got.set(id, list);
     }
   }
+  // One record for a measure (the Chart rethink, 2 Dec 2026): the day points with each visit's own first and last readings laid in where the visit stands, and the day points inside
+  // a visit left out, so the line between visits and every reading agree with the bedside record. Root cause of the title's "PV 7.9" beside a line ending at 30: the day point,
+  // taken before the change, was read where the bedside record had already moved on.
+  const joinedOf = new Map<string, Series | null>();
+  const joined = (id: string, s: Series | null | undefined): Series | null => {
+    if (!joinedOf.has(id)) joinedOf.set(id, joinedSeries(inp.rec, visits, id, s, { hvpgTo: stentX, ppgFrom: psgOnly ? stentX : null }));
+    return joinedOf.get(id)!;
+  };
   const chosen = ORDER.map((id) => specOf(id, inp, (k) => peaks.get(k) ?? 0)).filter((s): s is LaneSpec => !!s);
   const medRows = meds.length, medsH = medRows ? medRows * MED_H + 6 : 0;
   // how many lanes the box holds: each 60 px or more, a title and a line at the very least (34 px, closer together); the lanes that would not fit are left out and said, never cut off at the foot
@@ -342,7 +370,8 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const geoLanes = specs.map((s, i) => { const h = hs[i]!, g = { s, t: y, h }; y += h + gap; return g; });
   const bottom = specs.length ? y - gap : top + medsH + free;
   const frame = (): Frame => ({ w: W, h: bottom + axH, shapes, label: '' });
-  const geoVisits = pace.pieces.filter((p) => p.visit).map((p) => ({ visit: p.visit!, x0: X(p.a), x1: X(p.b) }));
+  // (a visit thinner than a fingertip answers a tap about its bead: view.ts beadRoom)
+  const geoVisits = pace.pieces.filter((p) => p.visit).map((p) => { const [a, b] = beadRoom(X(p.a), X(p.b)); return { visit: p.visit!, x0: a, x1: b }; });
   const geo: Geo = { w: W, h: bottom + axH, L, R, top, bottom, x0, x1, X, dayAt, pace, visits: geoVisits, lanes: geoLanes.map((g) => ({ id: g.s.id, t: g.t, h: g.h })), groups: marks };
 
   // a darker rounded panel behind each lane, its own and without an outline (owner, 24 Nov: "p2 but without outlines"); the last one also holds the day axis
@@ -374,49 +403,44 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     for (const cut of g.s.cuts) {
       const ink = cut.ink === 'danger' ? inkOf(pal, 'danger') : cut.ink === 'text-2' ? t2 : t3;
       shapes.push({ k: 'line', x1: L, y1: Y(cut.v), x2: W - R, y2: Y(cut.v), pen: pen(pal.alpha(ink, 0.75), 1, { dash: [2, 4] }) });
-      say({ x: W - R - 4, y: Y(cut.v) + (cut.below ? 15 : -5), s: cut.word, color: ink, anchor: 'end', size: fs });
-      blockText(W - R - 4, Y(cut.v) + (cut.below ? 15 : -5), measure(cut.word, fs, 400), 'end');
+      // (a word under its line stays inside its lane: in a short lane "CSPH 10" stood on the axis's own words, 2 Dec)
+      const cy = cut.below ? Math.min(Y(cut.v) + 15, g.t + g.h - 3) : Y(cut.v) - 5;
+      say({ x: W - R - 4, y: cy, s: cut.word, color: ink, anchor: 'end', size: fs });
+      blockText(W - R - 4, cy, measure(cut.word, fs, 400), 'end');
     }
   }
   // the x axis
   shapes.push({ k: 'line', x1: L, y1: bottom + 0.5, x2: W - R, y2: bottom + 0.5, pen: pen(hair2, 1) });
   const cx = inp.cursor == null ? null : X(inp.cursor);
-  // the paced axis: pieces folded or opened by their events are hatched or warmed, a bedside visit is a tinted piece of its own, each piece has its own ticks, and the scale is said under the axis.
-  // Every word along the axis (the crosshair's moment, a visit's length, the ticks) is placed by priority and only where it clears the words already placed: no two ever touch.
-  const tint = pal.alpha(pal.tok('caution'), 0.07), hatch = pal.alpha(pal.tok('text'), 0.09), warm = inkOf(pal, 'caution');
+  // One clock per view (direction A, owner 2 Dec 2026): the axis has one scale. A window inside one day's time at the bedside counts that day's clock (view.ts bedsideDays);
+  // any other window is days (or the hours of a day), and each visit in it stands where it truly is: tinted when it is wide enough to see, and always a bead on the axis.
+  // (root cause of "0, 3 min, 3 min, 2:30, Day 0, 1 ... 14, 1/3 scale": minutes were carved into a day axis, so one window mixed two clocks and the words repeated.)
   const visitTint = pal.alpha(pal.tok('accent'), pal.dark ? 0.18 : 0.11), visitInk = inkOf(pal, 'accent');
   const axWords: AxisWord[] = [];
   const addWord = (s: string, x: number, kind: AxisWord['kind'], prio: number, weight = 400): void => {
     const w = wordW(s, fs, weight);
     axWords.push({ s, w, x: Math.max(w / 2 + 1, Math.min(W - w / 2 - 1, x)), kind, prio, weight });
   };
-  for (const pc of pace.pieces) {
-    const a = Math.max(pc.a, x0), b = Math.min(pc.b, x1);
-    if (b <= a) continue;
-    const xa = X(a), xb = X(b), wpx = xb - xa, y0 = top + medsH, hh = bottom - y0;
-    if (pc.visit) {
-      shapes.push({ k: 'rect', x: xa, y: y0, w: wpx, h: hh, fill: visitTint });
-      const len = pc.visit.b - pc.visit.a;
-      addWord(wpx >= 170 ? `Day ${pc.visit.day} · ${lengthWord(len)} at the bedside` : lengthWord(len), (xa + xb) / 2, 'visit', 1, 600);
+  const inside = viewVisit([x0, x1], visits);
+  if (!inside) {
+    const y0p = top + medsH, hh = bottom - y0p;
+    for (const v of bedsideDays(visits)) {
+      if (v.b < x0 || v.a > x1) continue;
+      const xa = Math.max(L, X(v.a)), xb = Math.min(W - R, X(v.b)), xm = X((Math.max(x0, v.a) + Math.min(x1, v.b)) / 2);
+      if (xb - xa >= 3) shapes.push({ k: 'rect', x: xa, y: y0p, w: xb - xa, h: hh, fill: visitTint });
+      shapes.push({ k: 'circle', cx: xm, cy: bottom + 0.5, r: 4, fill: accent, pen: pen(pal.tok('surface'), 1.5) });
+      addWord(lengthWord(v.b - v.a), xm, 'visit', 1, 600);
     }
-    if (!pace.flat && !pc.visit && pc.w > 1.5) shapes.push({ k: 'rect', x: xa, y: y0, w: wpx, h: hh, fill: tint });
-    if (!pace.flat && !pc.visit && pc.w < 0.5) {
-      for (let hx = xa - hh; hx < xb; hx += 12) {   // 45° strokes, cut to the piece by arithmetic (inside the plot, nothing leans out of it)
-        const sa = Math.max(0, xa - hx), sb = Math.min(hh, xb - hx);
-        if (sb > sa) shapes.push({ k: 'line', x1: hx + sa, y1: bottom - sa, x2: hx + sb, y2: bottom - sb, pen: pen(hatch, 1) });
-      }
-    }
-    for (const t of ticksOf(a, b, wpx, pace.flat ? 44 : 30, pc.visit ?? null, tickStep)) {
-      const x = X(t.at);
-      shapes.push({ k: 'line', x1: x, y1: bottom, x2: x, y2: bottom + 5, pen: pen(hair2, 1) });
-      addWord(t.word, x, 'tick', 3);
-    }
-    if (!pace.flat && !pc.visit && wpx >= 56) say({ x: (xa + xb) / 2, y: bottom + 34, s: scaleWord(pc.w), color: pc.w > 1.5 ? warm : t3, anchor: 'middle', halo: false, size: fs });
   }
-  // the crosshair's moment: in a visit it counts that visit's own time ("Day 70 · 5:14.62"), else it is the day
+  for (const t of ticksOf(x0, x1, plotW, 44, inside, tickStep)) {
+    const x = X(t.at);
+    if (x < L - 0.5 || x > W - R + 0.5) continue;
+    shapes.push({ k: 'line', x1: x, y1: bottom, x2: x, y2: bottom + 5, pen: pen(hair2, 1) });
+    addWord(t.word, x, 'tick', 3);
+  }
+  // the crosshair's moment: in a visit it counts that visit's own time ("Day 70 · 5:14.62"), else it is the day (and the hour, in a window under two days)
   if (cx != null && inp.cursor != null) {
-    const vp = pace.pieces.find((p) => p.visit && inp.cursor! >= p.a && inp.cursor! <= p.b)?.visit;
-    addWord(vp ? `Day ${vp.day} · ${clockWord((inp.cursor - vp.a) * DAY_S, decimalsFor(span))}` : `Day ${Math.round(inp.cursor)}`, cx, 'cursor', 0, 600);
+    addWord(bedsideWord(inp.cursor, visits, decimalsFor(span)) ?? dayWord(inp.cursor, span), cx, 'cursor', 0, 600);
   }
   for (const w of placeWords(axWords)) {
     const color = w.kind === 'cursor' ? text : w.kind === 'visit' ? visitInk : t3;
@@ -452,12 +476,11 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     }
     // (the line stops where its data does: past its last day, or before its first, the crosshair has no reading and no dot)
     if (s && s.x.length && (day < s.x[0]! - 1e-9 || day > s.x[s.x.length - 1]! + 1e-9)) return null;
-    return valueAt(s, day);
+    return valueAt(joined(id, s), day);
   };
   const at = inp.cursor ?? inp.full[1];   // (the words of a reading, only when the crosshair is down)
   for (const g of geoLanes) {
     let x = L + 8;
-    if (g.s.id === 'ekg') { say({ x, y: g.t + 14, s: 'EKG (schematic)', color: t3, weight: 500 }); blockText(x, g.t + 14, measure('EKG (schematic)', fs, 500)); continue; }
     const hvAt = readOf('hvpg', inp.hvpg, at);
     const hv = g.s.zone && !stentAt(at) ? [{ name: HVPG.name, val: hvAt == null ? null : hvAt.toFixed(1).replace('-', '−'), ink: inkOf(pal, HVPG.tok) }] : [];
     const parts: { name: string; val: string | null; ink: Rgba }[] = [...hv, ...g.s.ms.map((m) => { const v = readOf(m.id, inp.series[m.id], at); return { name: m.id === 'ppg' && stentAt(at) ? PSG.short : m.short, val: v == null ? null : m.words(v), ink: inkOf(pal, m.tok) }; })];
@@ -483,7 +506,13 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   // event words
   for (const p of placed) {
     const ink = toneInk(pal, p.e.tone), weight = p.e.tone === 'change' ? 600 : 500;
-    if (!phone) { if (p.r >= 0) { say({ x: p.x, y: p.r * rowH + base0, s: p.e.label, color: ink, weight }); blockText(p.x, p.r * rowH + base0, p.w, 'start'); } }
+    if (!phone) {
+      if (p.r >= 0) {
+        const y = p.r * rowH + base0, nw = nWord(p.e);
+        say({ x: p.x, y, s: p.e.label, color: ink, weight }); blockText(p.x, y, p.w, 'start');
+        if (nw) say({ x: p.x + measure(p.e.label, fs, weight) + 6, y, s: nw, color: inkOf(pal, 'accent'), weight: 500 });
+      }
+    }
     else if (p.plus) {
       const y0 = top - 8 - (p.lift ?? 0), pt = `+${p.plus}`;
       say({ x: p.xs ?? p.x, y: y0, s: pt, color: t2, weight: 600, rot: -45, anchor: 'start' });
@@ -517,16 +546,6 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     return out;
   };
   for (const g of geoLanes) {
-    if (g.s.id === 'ekg') {
-      // the schematic EKG over the window, timed to the model's beats; a sample's height is a fraction of the R wave
-      const e = inp.ekg ? ekgLane(inp.ekg, x0, x1) : null, Ye = (v: number) => g.t + g.h - 3 - ((v + 0.3) / 1.3) * (g.h - TITLE_H - 3);
-      if (e && e.x.length > 1) {
-        const pts: number[] = [];
-        for (let i = 0; i < e.x.length; i++) pts.push(X(e.x[i]!), Ye(e.v[i]!));
-        shapes.push({ k: 'path', pts: capPoints(pts, plotW), pen: pen(text, 1.5, { cap: 'round', join: 'round' }) });
-      }
-      continue;
-    }
     const Y = (v: number) => g.t + g.h - Math.min(v, g.s.max * 1.02) / g.s.max * (g.h - TITLE_H);
     const line = (pts: number[], col: Rgba, fill: boolean, one: boolean): void => {
       const cp = capPoints(pts, plotW);
@@ -556,9 +575,9 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
         line(mid, col, false, false);
       }
     };
-    if (g.s.zone && inp.hvpg) measureLine('hvpg', inp.hvpg, colourOf(pal, HVPG.tok), 1, false);
+    if (g.s.zone && inp.hvpg) measureLine('hvpg', joined('hvpg', inp.hvpg), colourOf(pal, HVPG.tok), 1, false);
     for (const m of g.s.ms) {
-      const sr0 = inp.series[m.id]!, k = m.id === 'shunt' ? 100 : 1;
+      const sr0 = joined(m.id, inp.series[m.id])!, k = m.id === 'shunt' ? 100 : 1;
       // (the gradient across the stent, when it was not chosen, begins at the stent's day: its day points before it are the PPG's, not the PSG's)
       const sr = m.id === 'ppg' && psgOnly ? startFrom(sr0, Math.floor(stentX!)) : sr0;
       const sc: Series | null = !sr || k === 1 ? sr : { x: sr.x, y: sr.y.map((v) => v * k) };
@@ -566,6 +585,54 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     }
   }
   shapes.push({ k: 'unclip' });
+  // each line's reading at its end, right of the plot, in the measure's ink, the words pushed apart a line's height with a hairline back to the end they read
+  for (const g of geoLanes) {
+    const Y = (v: number) => g.t + g.h - Math.min(v, g.s.max * 1.02) / g.s.max * (g.h - TITLE_H);
+    const ms: Measure[] = [...(g.s.zone && inp.hvpg && MEASURE_OF.hvpg ? [MEASURE_OF.hvpg] : []), ...g.s.ms];
+    const ends: { m: Measure; x: number; y: number; s: string }[] = [];
+    for (const m of ms) {
+      const sr = m.id === 'hvpg' ? inp.hvpg : inp.series[m.id], j = joined(m.id, sr);
+      // (a measure of one reading is its dot already: no second dot over it)
+      if (!j || j.x.length < 2) continue;
+      let last = j.x[j.x.length - 1]!;
+      if (m.id === 'hvpg' && stentX != null) last = Math.min(last, stentX);
+      const at = Math.min(x1, last);
+      if (at < x0) continue;
+      const v = readOf(m.id, sr, at);
+      if (v == null) continue;
+      const k = m.id === 'shunt' ? 100 : 1;
+      ends.push({ m, x: X(at), y: Y(v * k), s: endWord(m, v) });
+    }
+    const gapY = fs * 1.15, lo = g.t + TITLE_H * 0.5, hi = g.t + g.h;
+    const want = ends.map((e) => e.y);
+    const order = want.map((_, i) => i).sort((p, q) => want[p]! - want[q]!), ys: number[] = new Array(want.length);
+    let prev = -Infinity;
+    for (const i of order) { ys[i] = Math.max(want[i]!, prev + gapY, lo); prev = ys[i]!; }
+    const over = prev - hi;
+    if (over > 0) { prev = Infinity; for (const i of [...order].reverse()) { ys[i] = Math.min(ys[i]! - over, prev - gapY); prev = ys[i]!; } }
+    // a lane too short for every reading keeps the ones that fit, from its foot up; the rest are read by the crosshair (never a word over another, never one above the card)
+    const keep = new Set(order.filter((i) => ys[i]! >= lo - 1e-6));
+    ends.forEach((e, i) => {
+      if (!keep.has(i)) return;
+      const col = colourOf(pal, e.m.tok), ink = inkOf(pal, e.m.tok), y = ys[i]!, tx = Math.min(W - R + 8, W - 4 - measure(e.s, fs, 600));
+      shapes.push({ k: 'circle', cx: e.x, cy: e.y, r: 3, fill: col, pen: pen(pal.tok('surface'), 1.4) });
+      if (Math.abs(y - e.y) > 2 || tx - e.x > 6) shapes.push({ k: 'line', x1: e.x + 3, y1: e.y, x2: tx - 3, y2: y, pen: pen(pal.alpha(t3, 0.5), 1) });
+      say({ x: tx, y, s: e.s, color: ink, weight: 600, baseline: 'middle', halo: false });
+      blockText(tx, y + fs * 0.35, measure(e.s, fs, 600));
+    });
+  }
+  // what followed each cause: a short mark in its tone on the axis at its moment; one that is a drawn line crossing its drawn cut-off is a dot on that line instead
+  for (const f of follows) {
+    const x = X(f.at), lane = f.code ? ON_LINE[f.code] : undefined;
+    const g = lane ? geoLanes.find((q) => (lane === 'hvpg' ? q.s.zone : q.s.ms.some((m) => m.id === lane))) : undefined;
+    const v = g && lane ? readOf(lane, lane === 'hvpg' ? inp.hvpg : inp.series[lane], f.at) : null;
+    if (g && v != null) {
+      const k = lane === 'shunt' ? 100 : 1, y = g.t + g.h - Math.min(v * k, g.s.max * 1.02) / g.s.max * (g.h - TITLE_H);
+      shapes.push({ k: 'circle', cx: x, cy: y, r: 3.6, fill: toneInk(pal, f.tone), pen: pen(pal.tok('surface'), 1.4) });
+      continue;
+    }
+    shapes.push({ k: 'line', x1: x, y1: bottom + 1, x2: x, y2: bottom + 8, pen: pen(toneInk(pal, f.tone), 2, { cap: 'round' }) });
+  }
   // the crosshair
   if (cx != null && inp.cursor != null) {
     shapes.push({ k: 'line', x1: cx, y1: phone ? top - 6 : top - 4, x2: cx, y2: bottom, pen: pen(pal.alpha(text, 0.5), 1) });
@@ -576,12 +643,19 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       for (const d of dots) if (d.v != null) shapes.push({ k: 'circle', cx, cy: Y(d.v), r: 3.8, fill: d.col, pen: pen(pal.tok('surface'), 1.6) });
     }
   }
-  if (!specs.length) say({ x: L + plotW / 2, y: top + medsH + free / 2, s: 'Nothing chosen. Turn something on under What to graph.', color: t2, anchor: 'middle', size: fs });
+  // an empty chart (nothing chosen, or Clear all): two short lines, so the words fit a phone's plot
+  if (!specs.length) {
+    const ym = top + medsH + free / 2;
+    say({ x: L + plotW / 2, y: ym - fs * 0.7, s: 'Nothing graphed.', color: t2, anchor: 'middle', size: fs, weight: 600 });
+    say({ x: L + plotW / 2, y: ym + fs * 0.8, s: 'Choose lines in What to graph.', color: t3, anchor: 'middle', size: fs });
+  }
   const f = frame();
   return { frame: { ...f, label: `Chart, day ${Math.round(x0)} to ${Math.round(x1)}: ${specs.map((s) => [...(s.zone ? ['HVPG'] : []), ...s.ms.map((m) => (m.id === 'ppg' && inp.stentDay != null ? `${PSG.name} (${m.name})` : m.name))].join(', ')).join('; ')}.` }, geo };
 }
 
 /** The strip under the chart: the whole run as one thin line, the events as ticks, the window between its two grips. */
+/** the narrowest the stay strip draws the window's frame, px */
+export const STRIP_MIN_PX = 10;
 export function stripFrame(inp: BigIn, c: ChartCtx, lead: { L: number; R: number }): { frame: Frame; geo: { L: number; R: number; X(d: number): number; dayAt(x: number): number; h: number } } {
   const pal = c.pal, W = Math.max(120, Math.round(c.w)), H = 34, { L, R } = lead, pw = W - L - R;
   const [f0, f1] = inp.full, fs = Math.max(1e-6, f1 - f0);
@@ -590,12 +664,22 @@ export function stripFrame(inp: BigIn, c: ChartCtx, lead: { L: number; R: number
   shapes.push({ k: 'line', x1: L, y1: H - 0.5, x2: W - R, y2: H - 0.5, pen: pen(hair2, 1) });
   for (const e of inp.lines) shapes.push({ k: 'line', x1: X(e.at), y1: 2, x2: X(e.at), y2: H, pen: pen(pal.alpha(toneInk(pal, e.tone), e.tone === 'change' ? 0.8 : 0.45), 1) });
   const lead1 = ['pv', 'wedge', 'hv', 'ivc', 'ra', 'var', 'sv', 'smv'].find((id) => inp.on.includes(id) && inp.series[id]);
-  const s = lead1 ? inp.series[lead1]! : inp.hvpg;
+  const visits = inp.visits ?? inp.rec?.visits() ?? [];
+  // (the strip draws the same one record as the plot: the day points with each visit's own readings laid in, view.ts joinedSeries)
+  const s = joinedSeries(inp.rec, visits, lead1 ?? 'hvpg', lead1 ? inp.series[lead1] : inp.hvpg);
   if (s && s.x.length > 1) {
     const peak = Math.max(1e-6, maxOf(s)), Y = (v: number) => H - 5 - v / peak * (H - 12);
     shapes.push({ k: 'path', pts: pointsIn(s, f0, f1, X, Y), pen: pen(pal.alpha(lead1 ? colourOf(pal, MEASURE_OF[lead1]!.tok) : colourOf(pal, HVPG.tok), 0.9), 1.4) });
   }
-  const a = X(inp.win[0]), b = X(inp.win[1]), shade = pal.alpha(pal.tok('surface'), 0.62);
+  // each day's time at the bedside is a bead on the strip, where it truly is (the stay strip as the navigator, direction A step 5): the minutes the plot opens into are seen across the stay
+  for (const v of bedsideDays(visits)) {
+    if (v.b < f0 || v.a > f1) continue;
+    shapes.push({ k: 'circle', cx: X((Math.max(f0, v.a) + Math.min(f1, v.b)) / 2), cy: H - 4, r: 3, fill: pal.tok('accent'), pen: pen(pal.tok('surface'), 1) });
+  }
+  // the window's frame is never thinner than a finger's sliver: a 10 s window over 120 days is a few thousandths of a pixel, and the frame was lost (STRIP_MIN_PX, about its middle)
+  let a = X(inp.win[0]), b = X(inp.win[1]);
+  if (b - a < STRIP_MIN_PX) { const m = (a + b) / 2; a = Math.max(L, Math.min(W - R - STRIP_MIN_PX, m - STRIP_MIN_PX / 2)); b = a + STRIP_MIN_PX; }
+  const shade = pal.alpha(pal.tok('surface'), 0.62);
   if (a > L) shapes.push({ k: 'rect', x: L, y: 0, w: a - L, h: H, fill: shade });
   if (b < W - R) shapes.push({ k: 'rect', x: b, y: 0, w: W - R - b, h: H, fill: shade });
   shapes.push({ k: 'line', x1: a, y1: 0.5, x2: b, y2: 0.5, pen: pen(pal.alpha(pal.tok('text-3'), 0.6), 1) }, { k: 'line', x1: a, y1: H - 0.5, x2: b, y2: H - 0.5, pen: pen(pal.alpha(pal.tok('text-3'), 0.6), 1) });

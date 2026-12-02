@@ -23,19 +23,21 @@ import * as cuts from '../../engine/hales/portal/pressure-cuts.js';
 import { NOT_MEASURABLE, PSG, psgAtTarget } from '../../engine/hv-flag.ts';
 
 import { clock, type TimerId } from '../../clock/frame.ts';
+import { Row } from '../surface/Row.tsx';
 const pb = UI.playbar;
 const HOLD_MS = 450;
 
 function SpeedMenu() {
   const { speed, lapse } = useShell((s) => s.transport);
   const pick = (v: number, l: boolean) => { setSpeed(v, l); useShell.getState().close(); };
+  // (one pick across both groups: the speed in force is told by weight and a check, surface/Row.tsx; it had no mark at all before, 2 Dec audit)
   return (
-    <>
+    <div role="radiogroup" aria-label={pb.menu[0]}>
       <div className="sh-title">{pb.menu[0]}</div>
-      {pb.speeds.map((v) => <button key={v} type="button" className="sh-row" aria-pressed={!lapse && speed === v} onClick={() => pick(v, false)} style={{ gridTemplateColumns: '1fr' }}><span className="sh-t">{v}×</span></button>)}
+      {pb.speeds.map((v) => <Row key={v} name={`${v}×`} end={{ kind: 'check', on: !lapse && speed === v }} onClick={() => pick(v, false)} />)}
       <div className="sh-title">{pb.menu[1]}</div>
-      {pb.lapses.map((l) => <button key={l.short} type="button" className="sh-row" aria-pressed={lapse === l.days} onClick={() => pick(l.days, true)} style={{ gridTemplateColumns: '1fr' }}><span className="sh-t">{l.long}</span></button>)}
-    </>
+      {pb.lapses.map((l) => <Row key={l.short} name={l.long} end={{ kind: 'check', on: lapse === l.days }} onClick={() => pick(l.days, true)} />)}
+    </div>
   );
 }
 
@@ -44,16 +46,15 @@ function JumpMenu({ compare }: { compare: boolean }) {
   const canUndo = useTimeline((t) => t.canUndo), comparing = useCompare((c) => !!c.snap);
   return (
     <>
-      {canUndo && <button type="button" className="sh-row" style={{ gridTemplateColumns: '1fr' }} onClick={() => { done(); runFeature('undo', pb.menu[2]); }}><span className="sh-t">{pb.menu[2]}</span></button>}
+      {canUndo && <Row name={pb.menu[2]} onClick={() => { done(); runFeature('undo', pb.menu[2]); }} />}
       <div className="sh-title">{pb.menu[3]}</div>
-      {pb.jumps.map((j) => <button key={j.short} type="button" className="sh-row" style={{ gridTemplateColumns: '1fr' }} onClick={() => { done(); jump(j.days); }}><span className="sh-t">{`Jump ${j.long} ahead`}</span></button>)}
-      <button type="button" className="sh-row" style={{ gridTemplateColumns: '1fr' }} onClick={() => { done(); jump('event'); }}><span className="sh-t">{pb.menu[4]}</span></button>
-      <button type="button" className="sh-row" style={{ gridTemplateColumns: '1fr' }} onClick={() => { done(); settle(); useShell.getState().say(SETTLED); }}><span className="sh-t">{pb.menu[5]}</span></button>
-      {compare && <button type="button" className="sh-row" style={{ gridTemplateColumns: '1fr' }} onClick={() => { done(); runFeature('compare', pb.menu[6]); }}><span className="sh-t">{comparing ? CMP.stop : pb.menu[6]}</span></button>}
+      {pb.jumps.map((j) => <Row key={j.short} name={`Jump ${j.long} ahead`} onClick={() => { done(); jump(j.days); }} />)}
+      <Row name={pb.menu[4]} onClick={() => { done(); jump('event'); }} />
+      <Row name={pb.menu[5]} onClick={() => { done(); settle(); useShell.getState().say(SETTLED); }} />
+      {compare && <Row name={comparing ? CMP.stop : pb.menu[6]} onClick={() => { done(); runFeature('compare', pb.menu[6]); }} />}
     </>
   );
 }
-
 
 const SCALE_MAX = 25;   // (2D dock.js TILES: scale [0, 25] for both)
 const MMHG: Scale = { lo: 0, hi: SCALE_MAX };
