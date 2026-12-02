@@ -124,7 +124,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
      },
      {
       "text": "Creatinine",
-      "cut": "<3 mg/dL",
+      "cut": "{fact:creatinine.lt-3-mgdl}",
       "note": "1.3"
      },
      {
@@ -141,7 +141,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "notes": "Figure 3 of Baveno VIII adds three conditions to the preemptive TIPS of statement 5.31: age under 75, creatinine under 3 mg/dL and no heart failure. AASLD 2024 notes that the trials of early TIPS left out older patients, severe kidney disease and heart failure. Secondary prophylaxis prefers carvedilol among the beta-blockers, and TIPS is considered if she rebleeds (Baveno VIII 4.8, 4.13). The age limit belongs to the preemptive TIPS and does not follow her into the next decision.",
    "ask": [
     "Name the conditions beside the Child–Pugh criteria for a preemptive TIPS.",
-    "Creatinine <3 mg/dL and no heart failure. Age alone does not exclude a TIPS, though the preemptive trials enrolled patients <75 (Baveno VIII Figure 3)."
+    "Creatinine {fact:creatinine.lt-3-mgdl} and no heart failure. Age alone does not exclude a TIPS, though the preemptive trials enrolled patients <75 (Baveno VIII Figure 3)."
    ]
   },
   {

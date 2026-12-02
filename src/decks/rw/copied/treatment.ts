@@ -142,10 +142,10 @@ const TREATMENT_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Propranolol lowers portal inflow",
    "line": "At a starting dose, β1 blockade lowers cardiac output and β2 blockade leaves splanchnic α-adrenergic vasoconstriction unopposed. Portal inflow falls to {pvFlow}, the HVPG from {hvpg@target} to {hvpg}. For this patient, who has never bled, a response in primary prophylaxis is a fall of {fact:nsbb.response.primary} or an HVPG {fact:nsbb.response.hvpg}.",
-   "notes": "Propranolol (or nadolol) is titrated to a resting heart rate of 55 to 60 bpm, keeping systolic blood pressure >90 mmHg. It prevents a first variceal bleed from large varices and, with EVL, rebleeding. About a third to a half of patients achieve a protective HVPG fall. In refractory ascites with hypotension or acute kidney injury (AKI), the dose is reduced or stopped. The model shows a starting dose: the heart rate falls to about 73 bpm. Colored by flow, the mesenteric and portal veins thin. The tile shows the percent fall from the untreated patient; {fact:nsbb.response.secondary} is the rule after a bleed.",
+   "notes": "Propranolol (or nadolol) is titrated to a resting heart rate of 55 to 60 bpm, keeping systolic blood pressure {fact:pressure.gt-90-mmhg}. It prevents a first variceal bleed from large varices and, with EVL, rebleeding. About a third to a half of patients achieve a protective HVPG fall. In refractory ascites with hypotension or acute kidney injury (AKI), the dose is reduced or stopped. The model shows a starting dose: the heart rate falls to about 73 bpm. Colored by flow, the mesenteric and portal veins thin. The tile shows the percent fall from the untreated patient; {fact:nsbb.response.secondary} is the rule after a bleed.",
    "ask": [
     "How is propranolol titrated?",
-    "To a resting heart rate of 55 to 60 bpm, keeping systolic blood pressure >90 mmHg."
+    "To a resting heart rate of 55 to 60 bpm, keeping systolic blood pressure {fact:pressure.gt-90-mmhg}."
    ]
   },
   {
@@ -582,7 +582,7 @@ const TREATMENT_DATA: CopiedDeck = {
    "notes": "Each point is this patient with more or less fibrosis, the HVPG read before a drug (across) and on it (up). The green zone is a response by the primary-prophylaxis rule, which applies because this patient has never bled (Baveno VIII Table 3); after a bleed, in secondary prophylaxis, the fall must be 20% or more. Carvedilol lies below propranolol all the way along, because it also lowers the sinusoidal tone. In the model every patient responds to some degree; in practice about half do not respond to propranolol, which is why the HVPG fall, not the heart rate, is the measure. One model patient per point: real responses vary far more. (Baveno VIII Table 3; AASLD 2024 statement 12, carvedilol at CSPH.)",
    "ask": [
     "Her HVPG falls from 16.5 to 15.5 mmHg on propranolol. Has she responded?",
-    "No. That is a 6% fall and still >12 mmHg; in primary prophylaxis a response needs a fall of {fact:nsbb.response.primary} or a gradient {fact:nsbb.response.hvpg}."
+    "No. That is a 6% fall and still {fact:pressure.gt-12-mmhg}; in primary prophylaxis a response needs a fall of {fact:nsbb.response.primary} or a gradient {fact:nsbb.response.hvpg}."
    ]
   },
   {

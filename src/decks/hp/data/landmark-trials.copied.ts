@@ -73,7 +73,7 @@ const DECK_DATA: CopiedDeck = {
     "lead": "Every one of these.",
     "rows": [
      [
-      "**HVPG** ≥10 mmHg",
+      "**HVPG** {fact:hvpg.ge-10-mmhg}",
       "hvpg",
       ">=",
       10
@@ -212,10 +212,10 @@ const DECK_DATA: CopiedDeck = {
    "vignette": "A 54-year-old woman has compensated cirrhosis from hepatitis C. Screening endoscopy showed no varices.",
    "kicker": "Compensated, with CSPH",
    "site": "sin",
-   "title": "With an HVPG <10 mmHg, a beta-blocker prevented neither varices nor bleeding",
+   "title": "With an HVPG {fact:hvpg.lt-10-mmhg}, a beta-blocker prevented neither varices nor bleeding",
    "cite": "Baveno VIII 3.16",
-   "line": "In another patient, the HVPG is {hvpg}: portal hypertension, but {<10 mmHg}. In this range timolol did not prevent varices or bleeding, and serious adverse events were more common.",
-   "notes": "The timolol trial (Groszmann, N Engl J Med 2005) randomized 213 patients with cirrhosis, an HVPG ≥6 mmHg and no varices to timolol or placebo. Varices formed less often when the baseline HVPG was <10 mmHg. Read beside PREDESCI, it is why the line is CSPH: below it there is little for a beta-blocker to prevent. The model lowers the HVPG by about the same share at any HVPG, so it does not show the drug working less here; what differs is how far she is from the pressure at which varices and ascites form. Baveno VIII 3.16: without CSPH, NSBBs should not be used to prevent decompensation or death.",
+   "line": "In another patient, the HVPG is {hvpg}: portal hypertension, but {fact:hvpg.lt-10-mmhg|pill}. In this range timolol did not prevent varices or bleeding, and serious adverse events were more common.",
+   "notes": "The timolol trial (Groszmann, N Engl J Med 2005) randomized 213 patients with cirrhosis, an HVPG {fact:hvpg.ge-6-mmhg} and no varices to timolol or placebo. Varices formed less often when the baseline HVPG was {fact:hvpg.lt-10-mmhg}. Read beside PREDESCI, it is why the line is CSPH: below it there is little for a beta-blocker to prevent. The model lowers the HVPG by about the same share at any HVPG, so it does not show the drug working less here; what differs is how far she is from the pressure at which varices and ascites form. Baveno VIII 3.16: without CSPH, NSBBs should not be used to prevent decompensation or death.",
    "ask": [
     "What did the 2005 timolol trial find in patients without varices?",
     "No fewer varices or variceal bleeds than placebo, and more serious adverse events; it is the basis of not treating below CSPH."
@@ -257,7 +257,7 @@ const DECK_DATA: CopiedDeck = {
    "notes": "The transfusion trial (Villanueva, N Engl J Med 2013) randomized 921 adults with severe acute upper GI bleeding of any cause, with or without cirrhosis. One arm was transfused when the hemoglobin fell below 7 g/dL (restrictive), the other below 9 g/dL (liberal). The model's hemoglobin does not fall at the moment of the bleed; it falls over hours as plasma refills the circulation (the variceal bleeding talk shows it), so this slide shows his blood pressure and heart rate instead.",
    "ask": [
     "Which two transfusion thresholds did the trial compare?",
-    "A hemoglobin <7 g/dL (restrictive) and <9 g/dL (liberal)."
+    "A hemoglobin {fact:hemoglobin.lt-7-gdl} (restrictive) and {fact:hemoglobin.lt-9-gdl} (liberal)."
    ]
   },
   {
@@ -577,11 +577,11 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Recurrent ascites",
    "site": "sin",
    "title": "Ascites that refills within a week of every LVP",
-   "line": "Her ascites is back within a week of each LVP. The covered TIPS trial enrolled patients who needed ≥2 LVPs over ≥3 weeks.",
+   "line": "Her ascites is back within a week of each LVP. The covered TIPS trial enrolled patients who needed ≥2 LVPs over {fact:interval.ge-3-weeks}.",
    "notes": "The chart is the model's: her ascites after an LVP, a week with nothing done, then the LVP cycle against a covered TIPS from that day. Paracentesis drains the ascites and leaves the portal hypertension that makes it. Bureau (Gastroenterology 2017) randomized 62 patients with recurrent ascites in France, 29 to a covered TIPS and 33 to repeated LVP with albumin, and followed them for a year. Its outcome was transplant-free survival.",
    "ask": [
     "Which patients did the covered TIPS trial enroll?",
-    "Cirrhosis with recurrent ascites: ≥2 large-volume paracenteses over ≥3 weeks."
+    "Cirrhosis with recurrent ascites: ≥2 large-volume paracenteses over {fact:interval.ge-3-weeks}."
    ],
    "mark": {
     "organ": "ascites",

@@ -2,12 +2,90 @@
  "albumin.lvp.dose": {
   "src/decks/ag/albumin-amend.ts": 1
  },
+ "anticipate.ge-75-pct": {
+  "src/ui/charts/stiff/model.ts": 1
+ },
  "anticipate.rulein": {
   "src/ui/charts/stiff/model.ts": 1
  },
  "csph.hvpg": {
   "src/decks/hp/data/hvpg.copied.ts": 2,
   "src/decks/hvpg.copied.ts": 1
+ },
+ "csphmissed.lt-10-pct": {
+  "src/ui/deck/from2d/table-marks.js": 1,
+  "src/ui/tests/copied/table-marks.copied.js": 1
+ },
+ "flow.ge-15-cms": {
+  "src/ui/deck/from2d/table-marks.js": 1,
+  "src/ui/tests/copied/table-marks.copied.js": 1
+ },
+ "flow.lt-15-cms": {
+  "src/ui/deck/from2d/table-marks.js": 1,
+  "src/ui/tests/copied/table-marks.copied.js": 1
+ },
+ "gradient.ge-10-mmhg": {
+  "src/decks/hp/data/hvpg.copied.ts": 2,
+  "src/decks/hvpg.copied.ts": 1,
+  "src/ui/deck/from2d/table-marks.js": 3,
+  "src/ui/tests/copied/table-marks.copied.js": 3,
+  "src/ui/tests/ir/copied/hvpg-script.copied.js": 1
+ },
+ "gradient.gt-5-mmhg": {
+  "src/decks/hp/data/hvpg.copied.ts": 2,
+  "src/decks/hvpg.copied.ts": 1
+ },
+ "gradient.le-5-mmhg": {
+  "src/ui/deck/from2d/table-marks.js": 1,
+  "src/ui/tests/copied/table-marks.copied.js": 1,
+  "src/ui/tests/ir/copied/hvpg-script.copied.js": 1
+ },
+ "gradient.lt-10-mmhg": {
+  "src/decks/hp/data/hvpg.copied.ts": 1,
+  "src/decks/hvpg.copied.ts": 1
+ },
+ "gradient.lt-12-mmhg": {
+  "src/decks/hp/data/hvpg.copied.ts": 2,
+  "src/scene/procedures/copied/proc-anim.js": 1
+ },
+ "hemoglobin.lt-7-gdl": {
+  "src/ui/deck/from2d/table-marks.js": 2,
+  "src/ui/tests/copied/table-marks.copied.js": 2
+ },
+ "hvpg.ge-10-mmhg": {
+  "src/decks/hp/data/hvpg.copied.ts": 2,
+  "src/decks/hvpg.copied.ts": 1,
+  "src/ui/deck/from2d/table-marks.js": 3,
+  "src/ui/tests/copied/table-marks.copied.js": 3,
+  "src/ui/tests/ir/copied/hvpg-script.copied.js": 1
+ },
+ "hvpg.ge-16-mmhg": {
+  "src/decks/hp/data/hvpg.copied.ts": 1,
+  "src/decks/hvpg.copied.ts": 1
+ },
+ "hvpg.gt-5-mmhg": {
+  "src/decks/hp/data/hvpg.copied.ts": 2,
+  "src/decks/hvpg.copied.ts": 1
+ },
+ "hvpg.lt-10-mmhg": {
+  "src/decks/hp/data/hvpg.copied.ts": 1,
+  "src/decks/hvpg.copied.ts": 1
+ },
+ "hvpg.lt-12-mmhg": {
+  "src/decks/hp/data/hvpg.copied.ts": 2,
+  "src/scene/procedures/copied/proc-anim.js": 1
+ },
+ "hvpgfall.ge-10-pct": {
+  "src/decks/hp/data/hvpg.copied.ts": 2,
+  "src/decks/hvpg.copied.ts": 1,
+  "src/ui/deck/from2d/table-marks.js": 2,
+  "src/ui/tests/copied/table-marks.copied.js": 2
+ },
+ "lsm.ge-25-kpa": {
+  "src/decks/hp/data/hvpg.copied.ts": 1,
+  "src/decks/hvpg.copied.ts": 1,
+  "src/ui/deck/from2d/table-marks.js": 1,
+  "src/ui/tests/copied/table-marks.copied.js": 1
  },
  "lsm.rulein": {
   "src/decks/hp/data/hvpg.copied.ts": 1,
@@ -21,6 +99,13 @@
   "src/decks/hp/data/hvpg.copied.ts": 1,
   "src/decks/hvpg.copied.ts": 1
  },
+ "lsmfall.ge-30-pct": {
+  "src/ui/deck/from2d/table-marks.js": 1,
+  "src/ui/tests/copied/table-marks.copied.js": 1
+ },
+ "nicer.ge-75-pct": {
+  "src/ui/charts/stiff/model.ts": 1
+ },
  "nsbb.response.hvpg": {
   "src/decks/hp/data/hvpg.copied.ts": 1,
   "src/decks/hvpg.copied.ts": 1,
@@ -31,20 +116,109 @@
  "nsbb.response.primary": {
   "src/decks/hp/data/hvpg.copied.ts": 2,
   "src/decks/hvpg.copied.ts": 1,
-  "src/decks/overlay/controls.ts": 3,
   "src/ui/deck/from2d/table-marks.js": 2,
   "src/ui/tests/copied/table-marks.copied.js": 2
  },
  "nsbb.response.secondary": {
   "src/decks/hp/data/hvpg.copied.ts": 1
  },
+ "ppg.ge-10-mmhg": {
+  "src/decks/hp/data/hvpg.copied.ts": 2,
+  "src/decks/hvpg.copied.ts": 1,
+  "src/ui/deck/from2d/table-marks.js": 3,
+  "src/ui/tests/copied/table-marks.copied.js": 3,
+  "src/ui/tests/ir/copied/hvpg-script.copied.js": 1
+ },
+ "ppg.ge-12-mmhg": {
+  "src/ui/deck/from2d/table-marks.js": 2,
+  "src/ui/tests/abdomen/model.ts": 2,
+  "src/ui/tests/copied/table-marks.copied.js": 2
+ },
+ "ppg.le-5-mmhg": {
+  "src/ui/deck/from2d/table-marks.js": 1,
+  "src/ui/tests/copied/table-marks.copied.js": 1,
+  "src/ui/tests/ir/copied/hvpg-script.copied.js": 1
+ },
+ "ppg.lt-12-mmhg": {
+  "src/decks/hp/data/hvpg.copied.ts": 2,
+  "src/scene/procedures/copied/proc-anim.js": 1
+ },
+ "pressure.ge-10-mmhg": {
+  "src/decks/hp/data/hvpg.copied.ts": 2,
+  "src/decks/hvpg.copied.ts": 1,
+  "src/ui/deck/from2d/table-marks.js": 3,
+  "src/ui/tests/copied/table-marks.copied.js": 3,
+  "src/ui/tests/ir/copied/hvpg-script.copied.js": 1
+ },
+ "pressure.gt-5-mmhg": {
+  "src/decks/hp/data/hvpg.copied.ts": 2,
+  "src/decks/hvpg.copied.ts": 1
+ },
+ "pressure.le-10-mmhg": {
+  "src/ui/deck/from2d/table-marks.js": 1,
+  "src/ui/tests/copied/table-marks.copied.js": 1
+ },
+ "pressure.le-5-mmhg": {
+  "src/ui/deck/from2d/table-marks.js": 1,
+  "src/ui/tests/copied/table-marks.copied.js": 1,
+  "src/ui/tests/ir/copied/hvpg-script.copied.js": 1
+ },
+ "pressure.lt-10-mmhg": {
+  "src/decks/hp/data/hvpg.copied.ts": 1,
+  "src/decks/hvpg.copied.ts": 1
+ },
+ "pressure.lt-12-mmhg": {
+  "src/decks/hp/data/hvpg.copied.ts": 2,
+  "src/scene/procedures/copied/proc-anim.js": 1
+ },
+ "share.ge-30-pct": {
+  "src/ui/deck/from2d/table-marks.js": 1,
+  "src/ui/tests/copied/table-marks.copied.js": 1
+ },
+ "share.ge-75-pct": {
+  "src/ui/charts/stiff/model.ts": 1
+ },
+ "share.le-55-pct": {
+  "src/ui/deck/from2d/table-marks.js": 1,
+  "src/ui/tests/copied/table-marks.copied.js": 1
+ },
+ "share.lt-10-pct": {
+  "src/ui/deck/from2d/table-marks.js": 1,
+  "src/ui/tests/copied/table-marks.copied.js": 1
+ },
  "ssm.rulein": {
   "src/ui/charts/stiff/model.ts": 1
+ },
+ "stent.gt-50-cms": {
+  "src/ui/tests/doppler/copied/doppler-tables.copied.js": 1
+ },
+ "stiffness.ge-25-kpa": {
+  "src/decks/hp/data/hvpg.copied.ts": 1,
+  "src/decks/hvpg.copied.ts": 1,
+  "src/ui/deck/from2d/table-marks.js": 1,
+  "src/ui/tests/copied/table-marks.copied.js": 1
  },
  "tips.stent.range": {
   "src/ui/deck/from2d/table-marks.js": 1,
   "src/ui/tests/copied/table-marks.copied.js": 1,
   "src/ui/tests/doppler/copied/doppler-tables.copied.js": 1,
   "src/ui/tests/doppler/model.ts": 1
+ },
+ "velocity.ge-15-cms": {
+  "src/ui/deck/from2d/table-marks.js": 1,
+  "src/ui/tests/copied/table-marks.copied.js": 1
+ },
+ "velocity.gt-50-cms": {
+  "src/ui/tests/doppler/copied/doppler-tables.copied.js": 1
+ },
+ "velocity.lt-15-cms": {
+  "src/ui/deck/from2d/table-marks.js": 1,
+  "src/ui/tests/copied/table-marks.copied.js": 1
+ },
+ "weightloss.ge-10-pct": {
+  "src/decks/hp/data/hvpg.copied.ts": 2,
+  "src/decks/hvpg.copied.ts": 1,
+  "src/ui/deck/from2d/table-marks.js": 2,
+  "src/ui/tests/copied/table-marks.copied.js": 2
  }
 }

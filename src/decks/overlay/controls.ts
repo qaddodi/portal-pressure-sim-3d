@@ -7,6 +7,7 @@
 //   3. Partial splenic embolization is shown at 4 weeks: the infarct takes weeks in the model (engine SPLEEN_INFARCT, tau 14 days), and pressed on the slide's own day it showed nothing.
 //   4. "Fenestrae open" (Lobule 4) is taken off: it redrew the pores and moved no number (Mohammad: "remove it unless it adds something").
 import type { CopiedDeck } from '../hp/types.ts';
+import { expandFactsIn } from '../../clinical/expand.ts';
 
 type Loose = Record<string, any>;   // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -14,25 +15,27 @@ type Loose = Record<string, any>;   // eslint-disable-line @typescript-eslint/no
 export const RESPONSE_FALLS = [5, 15, 25] as const;
 
 /** Each response slide's three gains (engine `nsbbGain`) for RESPONSE_FALLS, and the lines its None and Strong buttons bring. */
-export const RESPONSE: Readonly<Record<string, { gains: readonly [number, number, number]; lines: readonly [string, null, string] }>> = {
+type Response = Readonly<Record<string, { gains: readonly [number, number, number]; lines: readonly [string, null, string] }>>;
+const RESPONSE_DATA: Response = {
   'landmark-trials/predesci-test': {
     // (propranolol's fall with no portal effect at all, gain 0, is already 4.5% here: its heart-rate part)
     gains: [0, 1.55, 4.75],
     lines: [
       'As a non-responder, propranolol lowers his HVPG only from {hvpg@predesci} to {hvpg}, less than 10%. In PREDESCI he would have been given carvedilol.',
       null,
-      'As a strong responder, propranolol lowers his HVPG from {hvpg@predesci} to {hvpg}, about a quarter. A fall of ≥10% on IV propranolol meant propranolol in the trial.',
+      'As a strong responder, propranolol lowers his HVPG from {hvpg@predesci} to {hvpg}, about a quarter. A fall of {fact:hvpgfall.ge-10-pct} on IV propranolol meant propranolol in the trial.',
     ],
   },
   'carvedilol/start': {
     gains: [0.3, 0.82, 1.3],
     lines: [
-      'As a non-responder, carvedilol lowers her HVPG only from {hvpg@rise} to {hvpg}, short of the ≥10% fall Baveno VIII counts as a response. It is started without an HVPG, so she stays on it.',
+      'As a non-responder, carvedilol lowers her HVPG only from {hvpg@rise} to {hvpg}, short of the {fact:hvpgfall.ge-10-pct} fall Baveno VIII counts as a response. It is started without an HVPG, so she stays on it.',
       null,
-      'As a strong responder, carvedilol lowers her HVPG from {hvpg@rise} to {hvpg}, about a quarter. Baveno VIII counts a fall of ≥10% as a response before any bleed.',
+      'As a strong responder, carvedilol lowers her HVPG from {hvpg@rise} to {hvpg}, about a quarter. Baveno VIII counts a fall of {fact:hvpgfall.ge-10-pct} as a response before any bleed.',
     ],
   },
 };
+export const RESPONSE: Response = expandFactsIn(RESPONSE_DATA);
 
 /** Which use of the drug each HVPG response tile judges (owner, 27 Nov, C2): a fall of ≥10% in primary prophylaxis and in the acute IV propranolol test, ≥20% (or an HVPG ≤12 mmHg) after a bleed.
  *  Every slide with a response tile (`hvpgResp`) is here, and its words name the use (tests/response-rule.test.ts).

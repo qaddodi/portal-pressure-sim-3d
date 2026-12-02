@@ -48,7 +48,7 @@ const VARICES_DATA: CopiedDeck = {
   ],
   [
    "How does the risk of a variceal bleed change with the HVPG?",
-   "Varices rarely bleed at an HVPG <12 mmHg; above it the risk rises with the gradient, varix size and red wale marks."
+   "Varices rarely bleed at an HVPG {fact:hvpg.lt-12-mmhg}; above it the risk rises with the gradient, varix size and red wale marks."
   ],
   [
    "Why are varices rare in heart failure?",
@@ -56,7 +56,7 @@ const VARICES_DATA: CopiedDeck = {
   ],
   [
    "On carvedilol the HVPG falls from 11.1 to 8.5 mmHg. Is the bleeding risk gone?",
-   "Much lower, not gone: the fall is {fact:nsbb.response.primary} and the HVPG is now {fact:nsbb.response.hvpg} (either meets the Baveno VIII response for primary prophylaxis), a good response, but varices can still bleed at <12 mmHg, so the carvedilol is continued."
+   "Much lower, not gone: the fall is {fact:nsbb.response.primary} and the HVPG is now {fact:nsbb.response.hvpg} (either meets the Baveno VIII response for primary prophylaxis), a good response, but varices can still bleed at {fact:pressure.lt-12-mmhg}, so the carvedilol is continued."
   ],
   [
    "What prevents a first variceal bleed in a patient with large varices, and what prevents rebleeding?",
@@ -206,7 +206,7 @@ const VARICES_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Varices grow as the gradient climbs",
    "line": "Over six months in the model (years in a patient), the HVPG climbs from {hvpg@collat} to {hvpg}, and small varices become large.",
-   "notes": "The time-lapse runs the model's disease clock while the cirrhosis advances; in patients the yearly rate at which small varices turn large is about 1 in 10. Collateral flow increases with the gradient; by the end about two thirds of portal flow is shunted. Congestive splenomegaly sequesters platelets (hypersplenism): thrombocytopenia with a high liver stiffness measurement (LSM) suggests CSPH. Baveno VIII's endoscopy-sparing rule: screening endoscopy can be avoided when LSM is <20 kPa and the platelet count is {fact:lsm.ruleout.platelets}.",
+   "notes": "The time-lapse runs the model's disease clock while the cirrhosis advances; in patients the yearly rate at which small varices turn large is about 1 in 10. Collateral flow increases with the gradient; by the end about two thirds of portal flow is shunted. Congestive splenomegaly sequesters platelets (hypersplenism): thrombocytopenia with a high liver stiffness measurement (LSM) suggests CSPH. Baveno VIII's endoscopy-sparing rule: screening endoscopy can be avoided when LSM is {fact:lsm.lt-20-kpa} and the platelet count is {fact:lsm.ruleout.platelets}.",
    "ask": [
     "Over six months the HVPG climbs. What happens to the varices?",
     "They grow from small to large as the gradient rises, and more portal flow is shunted through collaterals."
@@ -336,7 +336,7 @@ const VARICES_DATA: CopiedDeck = {
     "<mi>σ</mi><mo>=</mo><mfrac><mrow><mi>P</mi><mo>⋅</mo><mi>r</mi></mrow><mrow><mi>w</mi></mrow></mfrac>",
     "Laplace: σ wall stress · P transmural pressure · r radius · w wall thickness"
    ],
-   "line": "Wall stress rises with transmural pressure and radius and falls with wall thickness: large, thin-walled varices rupture, rarely at an HVPG <12 mmHg.",
+   "line": "Wall stress rises with transmural pressure and radius and falls with wall thickness: large, thin-walled varices rupture, rarely at an HVPG {fact:hvpg.lt-12-mmhg}.",
    "notes": "The relation is Laplace's law. Large size, red wale marks and poor hepatic function (Child–Pugh B or C) predict bleeding: about 5% of small varices and 15% of large ones bleed each year, and an acute variceal bleed carries a 6-week mortality of about 10 to 15% (AASLD 2024). Large varices are treated with an NSBB or endoscopic variceal ligation (EVL).",
    "ask": [
     "Two patients have 6 mm varices: one is Child–Pugh A without red wale marks, the other Child–Pugh C with red wale marks. Who is more likely to bleed, and why?",
@@ -459,7 +459,7 @@ const VARICES_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Carvedilol at CSPH prevents decompensation, not only bleeding",
    "line": "An NSBB treats CSPH itself, preventing decompensation, not only large varices. Carvedilol lowers HVPG from {hvpg@collat} to {hvpg}; in primary prophylaxis a fall of {fact:nsbb.response.primary} is a response.",
-   "notes": "This is the largest change in practice of the last decade. In PREDESCI, patients with compensated cirrhosis and CSPH (HVPG {fact:csph.hvpg}) but no high-risk varices were given propranolol or carvedilol, or placebo: the beta-blocker lowered decompensation or death, mostly by preventing ascites. Baveno VIII therefore recommends a nonselective beta-blocker, carvedilol preferred, for compensated cirrhosis with CSPH (3.15), and a patient who takes one needs no screening endoscopy, because what it finds would not change treatment (3.18). Carvedilol is started at 6.25 mg/day and increased to 12.5 mg/day if the systolic blood pressure stays >90 mmHg. Below the CSPH threshold an NSBB has no such benefit and is not used for it. The model shows the HVPG response; the fall in decompensation is a trial result the model does not simulate. A beta-blocker does not shrink varices within days, so the varix is not shown here; in the model it follows the pressure at once.",
+   "notes": "This is the largest change in practice of the last decade. In PREDESCI, patients with compensated cirrhosis and CSPH (HVPG {fact:csph.hvpg}) but no high-risk varices were given propranolol or carvedilol, or placebo: the beta-blocker lowered decompensation or death, mostly by preventing ascites. Baveno VIII therefore recommends a nonselective beta-blocker, carvedilol preferred, for compensated cirrhosis with CSPH (3.15), and a patient who takes one needs no screening endoscopy, because what it finds would not change treatment (3.18). Carvedilol is started at 6.25 mg/day and increased to 12.5 mg/day if the systolic blood pressure stays {fact:pressure.gt-90-mmhg}. Below the CSPH threshold an NSBB has no such benefit and is not used for it. The model shows the HVPG response; the fall in decompensation is a trial result the model does not simulate. A beta-blocker does not shrink varices within days, so the varix is not shown here; in the model it follows the pressure at once.",
    "ask": [
     "A man with compensated cirrhosis has CSPH and only small varices. Does he need an NSBB?",
     "Yes: carvedilol, to prevent decompensation, not only bleeding. On carvedilol he needs no screening endoscopy."
@@ -611,7 +611,7 @@ const VARICES_DATA: CopiedDeck = {
    "kicker": "Summary",
    "site": "sin",
    "title": "Varices grow once the HVPG exceeds 10 mmHg",
-   "line": "At an HVPG <10 mmHg the esophageal veins keep a normal caliber. Above it, varix size and wall stress climb together. In decompensated cirrhosis, at {hvpg}, the varix is {varix}.",
+   "line": "At an HVPG {fact:hvpg.lt-10-mmhg} the esophageal veins keep a normal caliber. Above it, varix size and wall stress climb together. In decompensated cirrhosis, at {hvpg}, the varix is {varix}.",
    "notes": "Each point is the model's cirrhosis settled for a year, the varix diameter and its wall stress (as a fraction of the rupture stress) read against the HVPG. The wall stress rises faster than the size, because by Laplace's law it grows with the transmural pressure and the radius together (AASLD 2024 p. 1193). Red wale marks appear from about 70% of the rupture stress. On the left scale the amber 2.5 mm is where the model's varix rises above the vein's own caliber, and the red 5 mm is the cut-off between a small and a large varix. The ring is decompensated cirrhosis; the point is CSPH, the first slide's patient. (AASLD 2024 Fig. 2, p. 1193.) One model patient per point; real patients vary far more.",
    "ask": [
     "Why does the wall stress climb faster than the varix diameter?",

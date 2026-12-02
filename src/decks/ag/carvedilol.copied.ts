@@ -29,7 +29,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
   ],
   [
    "After recompensation the HVPG, measured off carvedilol, is 8 mmHg. May the drug be stopped, and what if the varices are still there?",
-   "Yes: an HVPG <10 mmHg off carvedilol confirms that CSPH has resolved. Varices that remain do not argue against stopping (7.16 to 7.18)."
+   "Yes: an HVPG {fact:hvpg.lt-10-mmhg} off carvedilol confirms that CSPH has resolved. Varices that remain do not argue against stopping (7.16 to 7.18)."
   ]
  ],
  "sections": [
@@ -170,7 +170,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "site": "sin",
    "title": "On the first-visit path, this LSM leads to carvedilol",
    "line": "On the first-visit path, an LSM of {lsm} rules in CSPH and leads to carvedilol.",
-   "notes": "Source: Baveno VIII 1.16. The same woman as on the previous slide, two years later. The first-visit path starts from her LSM and platelet count; in non-obese MASLD the rule-in at ≥25 kPa needs no HVPG measurement.",
+   "notes": "Source: Baveno VIII 1.16. The same woman as on the previous slide, two years later. The first-visit path starts from her LSM and platelet count; in non-obese MASLD the rule-in at {fact:lsm.ge-25-kpa} needs no HVPG measurement.",
    "ask": [
     "Where does an LSM of 29 kPa lead on the first-visit path?",
     "CSPH is ruled in (LSM {fact:lsm.rulein} in non-obese MASLD), so carvedilol is started."
@@ -399,7 +399,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Restart carvedilol once the blood pressure has recovered",
    "line": "After two units her blood pressure has recovered to {map} and her abdominal perfusion pressure (APP) to {rpp}. She has no HRS-AKI, so carvedilol is restarted and re-titrated.",
-   "notes": "Source: Baveno VIII 4.7. A patient whose drug is held and who still has hypotension or HRS-AKI stays off it. The packed red cells win back part of the 1.3 L lost on the previous slide, and the tiles compare with the prebleed state. The transfusion is restrictive: Baveno VIII 5.4 gives blood at a hemoglobin <7 g/dL, aiming for {fact:hb.transfuse.target}, never to replace the volume lost. The model's hemoglobin has not fallen at the moment of the bleed, so it cannot show the 7 g/dL threshold; the units are a volume that brings the MAP back above 65 mmHg. The model keeps carvedilol on throughout, so these numbers show the pressure on the drug; the chart takes the held drug as the case's own facts.",
+   "notes": "Source: Baveno VIII 4.7. A patient whose drug is held and who still has hypotension or HRS-AKI stays off it. The packed red cells win back part of the 1.3 L lost on the previous slide, and the tiles compare with the prebleed state. The transfusion is restrictive: Baveno VIII 5.4 gives blood at a hemoglobin {fact:hemoglobin.lt-7-gdl}, aiming for {fact:hb.transfuse.target}, never to replace the volume lost. The model's hemoglobin has not fallen at the moment of the bleed, so it cannot show the 7 g/dL threshold; the units are a volume that brings the MAP back above 65 mmHg. The model keeps carvedilol on throughout, so these numbers show the pressure on the drug; the chart takes the held drug as the case's own facts.",
    "ask": [
     "She had HRS-AKI and carvedilol was stopped. The AKI has resolved and her blood pressure has recovered. What next?",
     "Restart carvedilol and re-titrate to the dose she tolerates (Baveno VIII 4.7)."
@@ -487,12 +487,12 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "delta": "restart",
    "kicker": "After a TIPS",
    "site": "sin",
-   "title": "After a TIPS that brings the PPG to <12 mmHg, a beta-blocker is not required",
-   "line": "After rebleeding despite carvedilol and EVL, she undergoes TIPS. Her PPG falls to {ppg}, which meets {<12 mmHg}: a beta-blocker is then no longer required.",
+   "title": "After a TIPS that brings the PPG to {fact:ppg.lt-12-mmhg}, a beta-blocker is not required",
+   "line": "After rebleeding despite carvedilol and EVL, she undergoes TIPS. Her PPG falls to {ppg}, which meets {fact:ppg.lt-12-mmhg|pill}: a beta-blocker is then no longer required.",
    "notes": "Source: Baveno VIII 4.13; AASLD 2024. The TIPS for rebleeding is Baveno VIII 4.13. The no-beta-blocker rule comes from AASLD 2024's discussion of secondary prophylaxis of gastric variceal bleeding; the model applies it to her esophageal bleed. Baveno VIII has no separate statement on carvedilol after a TIPS. Carvedilol is off in the model here. The PPG is the portal pressure minus the IVC pressure. A TIPS also diverts portal flow from the liver, so she is monitored for hepatic encephalopathy.",
    "ask": [
     "After a TIPS her portosystemic gradient is 9 mmHg. Does she still need carvedilol for variceal bleeding?",
-    "No: a beta-blocker is not required once the gradient is <12 mmHg."
+    "No: a beta-blocker is not required once the gradient is {fact:gradient.lt-12-mmhg}."
    ]
   },
   {
@@ -543,7 +543,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "site": "sin",
    "title": "An HVPG on carvedilol cannot show that CSPH has resolved",
    "line": "He has been abstinent for two years, and his HVPG on carvedilol is {hvpg}. Baveno VIII asks for the HVPG off the drug, so this reading cannot confirm resolution.",
-   "notes": "Source: Baveno VIII 7.4, 7.16. He meets the recompensation criteria, with his liver function back to Child–Pugh A. The threshold is an HVPG <10 mmHg, off any NSBB (7.16), because the drug itself lowers the HVPG. The model shows the HVPG on carvedilol here; the next slide stops the drug for a month.",
+   "notes": "Source: Baveno VIII 7.4, 7.16. He meets the recompensation criteria, with his liver function back to Child–Pugh A. The threshold is an HVPG {fact:hvpg.lt-10-mmhg}, off any NSBB (7.16), because the drug itself lowers the HVPG. The model shows the HVPG on carvedilol here; the next slide stops the drug for a month.",
    "ask": [
     "Why must the HVPG be measured off carvedilol to confirm that CSPH has resolved?",
     "Carvedilol lowers the HVPG itself, so a reading on the drug could hide CSPH that is still there (Baveno VIII 7.16)."
@@ -579,7 +579,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Once CSPH has resolved, carvedilol may be stopped",
    "line": "A month off carvedilol his HVPG is {hvpg}, which does not meet {fact:csph.hvpg|pill}. CSPH has resolved, so carvedilol may be stopped, even where varices remain.",
-   "notes": "Source: Baveno VIII 7.16 to 7.19. Stopping requires confirmed resolution of CSPH in a recompensated patient (7.18, a weak recommendation), by the HVPG off carvedilol (7.16). Without HVPG measurement, an LSM <10 kPa, or <15 kPa with an SSM <25 kPa, may rule out CSPH (7.19). Varices and collaterals can persist after CSPH resolves and do not confirm or exclude it (7.17). Where no test shows resolution, carvedilol is continued. HCC surveillance continues (7.14).",
+   "notes": "Source: Baveno VIII 7.16 to 7.19. Stopping requires confirmed resolution of CSPH in a recompensated patient (7.18, a weak recommendation), by the HVPG off carvedilol (7.16). Without HVPG measurement, an LSM {fact:lsm.lt-10-kpa}, or {fact:lsm.lt-15-kpa} with an SSM {fact:ssm.lt-25-kpa}, may rule out CSPH (7.19). Varices and collaterals can persist after CSPH resolves and do not confirm or exclude it (7.17). Where no test shows resolution, carvedilol is continued. HCC surveillance continues (7.14).",
    "ask": [
     "His HVPG, off carvedilol, is 8 mmHg, but large varices remain. May carvedilol be stopped?",
     "Yes. The HVPG confirms that CSPH has resolved, and varices that remain do not argue against stopping (Baveno VIII 7.16 to 7.18)."
@@ -646,7 +646,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "One drug, from CSPH to recompensation",
    "line": "Start carvedilol at CSPH and continue it through ascites and varices. Hold it for a systolic {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map} or HRS-AKI; stop it once CSPH has resolved.",
-   "notes": "Carvedilol is not started before CSPH is demonstrated. It replaces screening endoscopy, is combined with EVL after a bleed, and is restarted after a hold. A TIPS that brings the PPG to <12 mmHg can replace it. After recompensation it stops only when an HVPG <10 mmHg off the drug, or a low LSM, shows that CSPH has resolved.",
+   "notes": "Carvedilol is not started before CSPH is demonstrated. It replaces screening endoscopy, is combined with EVL after a bleed, and is restarted after a hold. A TIPS that brings the PPG to {fact:ppg.lt-12-mmhg} can replace it. After recompensation it stops only when an HVPG {fact:hvpg.lt-10-mmhg} off the drug, or a low LSM, shows that CSPH has resolved.",
    "ask": [
     "Which three findings hold carvedilol in decompensated cirrhosis?",
     "A systolic pressure {fact:carvedilol.hold.sbp}, a MAP {fact:carvedilol.hold.map}, or HRS-AKI. Any one is enough."

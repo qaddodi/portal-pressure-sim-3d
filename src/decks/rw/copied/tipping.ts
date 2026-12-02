@@ -44,7 +44,7 @@ const TIPPING_DATA: CopiedDeck = {
   ],
   [
    "What HVPG is associated with a higher short-term mortality after abdominal surgery, and what may be considered before major surgery?",
-   "An HVPG ≥16 mmHg in a candidate for non-hepatic abdominal surgery (Baveno VIII Table 3). A preoperative TIPS may be considered before major surgery, on weak evidence (3.20)."
+   "An HVPG {fact:hvpg.ge-16-mmhg} in a candidate for non-hepatic abdominal surgery (Baveno VIII Table 3). A preoperative TIPS may be considered before major surgery, on weak evidence (3.20)."
   ],
   [
    "A man with cirrhosis has just had his first episode of ascites. Should he start a long-term antibiotic to prevent the next decompensation?",
@@ -202,7 +202,7 @@ const TIPPING_DATA: CopiedDeck = {
    "title": "Bacterial infection causes vasodilation and raises the portal pressure",
    "cite": "Baveno VIII 3.10",
    "line": "In the same man, before the flare, a bacterial infection causes vasodilation. His heart rate rises to {hr}, his blood pressure falls to {map} and the HVPG rises to {hvpg}.",
-   "notes": "Baveno VIII 3.10: a bacterial infection in compensated cirrhosis with CSPH can precipitate decompensation or ACLF, and so worsen the natural history. Infection dilates the splanchnic and systemic arteries. Splanchnic inflow into the portal vein increases, and the faster heart rate maintains the blood pressure. The model has no infection and no inflammation: it shows only the vasodilation, as a lower arterial tone, and the model's reflexes keep the MAP >65 mmHg. A real infection can take the MAP lower and cause AKI, which the model does not show.",
+   "notes": "Baveno VIII 3.10: a bacterial infection in compensated cirrhosis with CSPH can precipitate decompensation or ACLF, and so worsen the natural history. Infection dilates the splanchnic and systemic arteries. Splanchnic inflow into the portal vein increases, and the faster heart rate maintains the blood pressure. The model has no infection and no inflammation: it shows only the vasodilation, as a lower arterial tone, and the model's reflexes keep the MAP {fact:map.gt-65-mmhg}. A real infection can take the MAP lower and cause AKI, which the model does not show.",
    "ask": [
     "What does a bacterial infection do to the circulation of a man with CSPH?",
     "It causes arterial vasodilation, so the heart rate rises, the MAP falls, and the portal inflow and the HVPG rise."
@@ -228,7 +228,7 @@ const TIPPING_DATA: CopiedDeck = {
     "rule": "Baveno VIII 3.10, 3.11",
     "rows": [
      [
-      "**With CSPH** (≥10 mmHg): infection can precipitate decompensation or ACLF",
+      "**With CSPH** ({fact:pressure.ge-10-mmhg}): infection can precipitate decompensation or ACLF",
       "hvpg",
       ">=",
       10
@@ -285,7 +285,7 @@ const TIPPING_DATA: CopiedDeck = {
     "rule": "Baveno VIII 3.13, 3.20",
     "rows": [
      [
-      "**HVPG ≥16 mmHg**: higher short-term mortality after abdominal surgery",
+      "**HVPG {fact:hvpg.ge-16-mmhg}**: higher short-term mortality after abdominal surgery",
       "hvpg",
       ">=",
       16
@@ -301,7 +301,7 @@ const TIPPING_DATA: CopiedDeck = {
    "notes": "Baveno VIII 3.13 names ACLF as well as decompensation, in compensated cirrhosis with CSPH, and says the risk rises with the severity of portal hypertension. The HVPG threshold is from Table 3 (a statement of an earlier report that remains valid), in candidates for non-hepatic abdominal surgery. Baveno VIII 3.20, part b: a preoperative TIPS may be considered before major surgery to reduce the risk of postoperative decompensation (low-quality evidence, weak recommendation). The slider increases the fibrosis, so the HVPG rises toward 16 mmHg; it also produces some ascites, as in patients.",
    "ask": [
     "At what HVPG does short-term mortality after abdominal surgery rise, and what can be considered before major surgery?",
-    "An HVPG ≥16 mmHg (Baveno VIII Table 3). A preoperative TIPS may be considered, on weak evidence (3.20)."
+    "An HVPG {fact:hvpg.ge-16-mmhg} (Baveno VIII Table 3). A preoperative TIPS may be considered, on weak evidence (3.20)."
    ]
   },
   {
@@ -401,13 +401,13 @@ const TIPPING_DATA: CopiedDeck = {
     "rows": [
      "No long-term **antibiotic** against further decompensation",
      {
-      "text": "May consider **primary SBP prophylaxis**: protein **<1.5 g/dL**",
+      "text": "May consider **primary SBP prophylaxis**: protein **{fact:protein.lt-1p5-gdl}**",
       "key": "tp",
       "op": "<",
       "value": 1.5
      },
-     "with **Child–Pugh ≥9** and **bilirubin ≥3 mg/dL**",
-     "or **sodium ≤130 mEq/L** or **creatinine ≥1.2 mg/dL**"
+     "with **Child–Pugh ≥9** and **bilirubin {fact:bilirubin.ge-3-mgdl}**",
+     "or **sodium ≤130 mEq/L** or **creatinine {fact:creatinine.ge-1p2-mgdl}**"
     ],
     "verdict": "Two questions: decompensation (4.12), and a first SBP."
    },
@@ -423,8 +423,8 @@ const TIPPING_DATA: CopiedDeck = {
    "kicker": "After the first",
    "site": "sin",
    "title": "No long-term antibiotic to prevent further decompensation",
-   "line": "Baveno VIII advises against long-term antibiotics to prevent further decompensation. His ascitic protein is {tp}, {<1.5 g/dL}, so primary SBP prophylaxis may be considered in selected patients with poor liver or kidney function.",
-   "notes": "Baveno VIII 4.12 applies after the first decompensating event (LoE 2, strong recommendation). The same man as the slide before, five months on. The statement covers only that preventive use: it does not stop the treatment of an infection, and it leaves other indications for prophylaxis, such as secondary prophylaxis after an episode of SBP, as they are. The selection is from AASLD 2021 (SBP prophylaxis): no prior SBP or gastrointestinal bleed, low-protein ascites, and advanced liver failure (Child–Pugh score >9 with bilirubin >3 mg/dL) or impaired renal function (creatinine >1.2 mg/dL, BUN >25 mg/dL or sodium <130 mEq/L); in the trial behind this, norfloxacin cut first SBP at one year from 60% to 7%. That is a different question from 4.12: whether this ascites puts him at high risk of a first SBP. Norfloxacin is not sold in the US, where ciprofloxacin is the reasonable alternative (AASLD 2021). The model has no bilirubin or kidney function, so it cannot say whether he meets the second part.",
+   "line": "Baveno VIII advises against long-term antibiotics to prevent further decompensation. His ascitic protein is {tp}, {fact:protein.lt-1p5-gdl|pill}, so primary SBP prophylaxis may be considered in selected patients with poor liver or kidney function.",
+   "notes": "Baveno VIII 4.12 applies after the first decompensating event (LoE 2, strong recommendation). The same man as the slide before, five months on. The statement covers only that preventive use: it does not stop the treatment of an infection, and it leaves other indications for prophylaxis, such as secondary prophylaxis after an episode of SBP, as they are. The selection is from AASLD 2021 (SBP prophylaxis): no prior SBP or gastrointestinal bleed, low-protein ascites, and advanced liver failure (Child–Pugh score >9 with bilirubin {fact:bilirubin.gt-3-mgdl}) or impaired renal function (creatinine {fact:creatinine.gt-1p2-mgdl}, BUN {fact:creatinine.gt-25-mgdl} or sodium <130 mEq/L); in the trial behind this, norfloxacin cut first SBP at one year from 60% to 7%. That is a different question from 4.12: whether this ascites puts him at high risk of a first SBP. Norfloxacin is not sold in the US, where ciprofloxacin is the reasonable alternative (AASLD 2021). The model has no bilirubin or kidney function, so it cannot say whether he meets the second part.",
    "ask": [
     "Does a man with his first ascites start a long-term antibiotic to prevent the next decompensation?",
     "No. It is not recommended (Baveno VIII 4.12, strong). An infection is still treated when it occurs."
@@ -467,7 +467,7 @@ const TIPPING_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "What precipitates decompensation",
    "line": "A second liver injury, an infection or surgery can precipitate decompensation with CSPH. Dental care may help. No long-term antibiotic is started just to prevent the next decompensation.",
-   "notes": "Decompensation in compensated cirrhosis with CSPH often follows a second hit. The statements are 3.7 (liver injury), 3.10 (infection) and 3.13 (surgery, especially major surgery). The risk of surgery rises with the HVPG, and an HVPG ≥16 mmHg carries a higher short-term mortality (Table 3). The dental statements are 3.12 and 3.23. The antibiotic statement, 4.12, applies after the first decompensating event; other indications for prophylaxis are unchanged.",
+   "notes": "Decompensation in compensated cirrhosis with CSPH often follows a second hit. The statements are 3.7 (liver injury), 3.10 (infection) and 3.13 (surgery, especially major surgery). The risk of surgery rises with the HVPG, and an HVPG {fact:hvpg.ge-16-mmhg} carries a higher short-term mortality (Table 3). The dental statements are 3.12 and 3.23. The antibiotic statement, 4.12, applies after the first decompensating event; other indications for prophylaxis are unchanged.",
    "ask": [
     "Name three events that can precipitate decompensation in a compensated patient with CSPH.",
     "A second liver injury, a bacterial infection and surgery, especially major surgery."

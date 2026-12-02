@@ -28,12 +28,12 @@ const GRADIENTS_DATA: CopiedDeck = {
    "The PPG or the EUS-PPG: both start in the portal vein, before the resistance."
   ],
   [
-   "The HVPG, EUS-PPG and PPG are all <2 mmHg, yet the portal vein pressure is 20 mmHg. What do you measure next?",
+   "The HVPG, EUS-PPG and PPG are all {fact:ppg.lt-2-mmhg}, yet the portal vein pressure is 20 mmHg. What do you measure next?",
    "The IVC and right atrial pressures. In right heart failure every pressure from the portal vein to the right atrium is elevated, so each gradient subtracts out the shared pressure."
   ],
   [
    "After TIPS placement the PPG falls from 17 to 9 mmHg. Is the target met?",
-   "Yes. A PPG <12 mmHg after a TIPS is the target that protects against rebleeding, and a nonselective beta-blocker (NSBB) is then no longer required."
+   "Yes. A PPG {fact:ppg.lt-12-mmhg} after a TIPS is the target that protects against rebleeding, and a nonselective beta-blocker (NSBB) is then no longer required."
   ]
  ],
  "sections": [
@@ -115,7 +115,7 @@ const GRADIENTS_DATA: CopiedDeck = {
     "<mi>HVPG</mi><mo>=</mo><mi class=\"eq-wedge\">WHVP</mi><mo>−</mo><mi class=\"eq-hv\">FHVP</mi>"
    ],
    "line": "A transjugular balloon catheter measures the free, then, with the balloon inflated, the wedged hepatic venous pressure. The difference is the HVPG.",
-   "notes": "Press Next to step through it: catheter placement, the free pressure, the wedged pressure and the HVPG. The tracing card stays blank until the tip is in position, then draws each pressure as it is measured. The catheter is advanced from the right internal jugular vein through the SVC and the IVC into a hepatic vein, usually the right. With the tip free in the vein, 2 to 4 cm from the IVC, it measures the free hepatic venous pressure (FHVP) once the tracing is stable, in triplicate; the FHVP should lie within about 2 mmHg of the IVC pressure. Deep sedation is avoided because it disturbs the readings. The inflated balloon stops flow, and the static column of blood equilibrates with the upstream sinusoidal pressure; the WHVP is recorded after at least 1 minute once the tracing is stable. A little contrast confirms the wedge. The HVPG is the pressure drop across the sinusoids (AASLD 2024 Box 2). Subtracting the FHVP, not the right atrial pressure, cancels the intra-abdominal pressure that tense ascites adds to both. An HVPG of 1 to 5 mmHg is normal, 6 to 9 is subclinical portal hypertension, and ≥10 mmHg is clinically significant portal hypertension (AASLD 2024 statement 4).",
+   "notes": "Press Next to step through it: catheter placement, the free pressure, the wedged pressure and the HVPG. The tracing card stays blank until the tip is in position, then draws each pressure as it is measured. The catheter is advanced from the right internal jugular vein through the SVC and the IVC into a hepatic vein, usually the right. With the tip free in the vein, 2 to 4 cm from the IVC, it measures the free hepatic venous pressure (FHVP) once the tracing is stable, in triplicate; the FHVP should lie within about 2 mmHg of the IVC pressure. Deep sedation is avoided because it disturbs the readings. The inflated balloon stops flow, and the static column of blood equilibrates with the upstream sinusoidal pressure; the WHVP is recorded after at least 1 minute once the tracing is stable. A little contrast confirms the wedge. The HVPG is the pressure drop across the sinusoids (AASLD 2024 Box 2). Subtracting the FHVP, not the right atrial pressure, cancels the intra-abdominal pressure that tense ascites adds to both. An HVPG of 1 to 5 mmHg is normal, 6 to 9 is subclinical portal hypertension, and {fact:hvpg.ge-10-mmhg} is clinically significant portal hypertension (AASLD 2024 statement 4).",
    "ask": [
     "What does balloon occlusion change, and why subtract the FHVP rather than the right atrial pressure?",
     "It stops flow, so the static column of blood equilibrates with the sinusoidal pressure. The FHVP carries the same intra-abdominal and extrahepatic venous pressure as the WHVP, so subtracting it cancels them."
@@ -158,7 +158,7 @@ const GRADIENTS_DATA: CopiedDeck = {
     "<mi>PPG</mi><mo>=</mo><msub class=\"eq-pv\"><mi>P</mi><mtext>portal vein</mtext></msub><mo>−</mo><msub class=\"eq-ivc\"><mi>P</mi><mtext>IVC</mtext></msub>"
    ],
    "line": "A transjugular catheter measures the IVC pressure. A percutaneous transhepatic needle then measures the portal pressure directly. The difference is the PPG.",
-   "notes": "Press Next to step through it: catheter placement and the IVC measurement, then the puncture, the portal vein measurement and the gradient. From the right internal jugular vein the catheter is advanced through the SVC and the right atrium into the IVC, to the level of the hepatic vein ostia, and the tip records once the pressure is stable. Baveno VIII Table 3 advises measuring the right atrial pressure to rule out a post-hepatic component, and the same catheter can measure it a little higher up. The second access is separate: under ultrasound guidance the needle enters a branch of the right portal vein, and a wire and a catheter follow it into the main portal vein, where the tip records the pressure. AASLD 2024 says direct portal pressure measurements can be done by endoscopic ultrasound or by percutaneous access, while the portal pressure is more commonly estimated indirectly by the WHVP. The PPG does not depend on the sinusoids being the site of the resistance. A PPG ≥6 mmHg is portal hypertension and ≥12 mmHg marks the risk of variceal bleeding. The measurement is best taken in a stable, nonsedated patient (Baveno VIII Table 3).",
+   "notes": "Press Next to step through it: catheter placement and the IVC measurement, then the puncture, the portal vein measurement and the gradient. From the right internal jugular vein the catheter is advanced through the SVC and the right atrium into the IVC, to the level of the hepatic vein ostia, and the tip records once the pressure is stable. Baveno VIII Table 3 advises measuring the right atrial pressure to rule out a post-hepatic component, and the same catheter can measure it a little higher up. The second access is separate: under ultrasound guidance the needle enters a branch of the right portal vein, and a wire and a catheter follow it into the main portal vein, where the tip records the pressure. AASLD 2024 says direct portal pressure measurements can be done by endoscopic ultrasound or by percutaneous access, while the portal pressure is more commonly estimated indirectly by the WHVP. The PPG does not depend on the sinusoids being the site of the resistance. A PPG {fact:ppg.ge-6-mmhg} is portal hypertension and {fact:ppg.ge-12-mmhg} marks the risk of variceal bleeding. The measurement is best taken in a stable, nonsedated patient (Baveno VIII Table 3).",
    "ask": [
     "Which two pressures make up the PPG, and how is each vessel accessed?",
     "The portal vein pressure, by percutaneous transhepatic puncture, minus the IVC pressure, by a transjugular catheter."
@@ -194,7 +194,7 @@ const GRADIENTS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "In cirrhosis the three gradients agree",
    "line": "The resistance is in the [sinusoids](sin), within all three spans. The HVPG is {hvpg}, the EUS-PPG {eus} and the PPG {ppg}.",
-   "notes": "The measurements just taken, side by side. The sinusoids lie between the wedged and free hepatic venous positions, so in cirrhosis the HVPG captures all of the resistance. All three gradients therefore fall in the same range. This is why the HVPG is the gold standard in cirrhosis (AASLD 2024 statement 3), with clinically significant portal hypertension at ≥10 mmHg (statement 4). The PPG is slightly higher than the HVPG because it also includes the small drop along the portal vein and from the hepatic vein to the IVC, and the EUS-PPG falls between the two. Agreement of EUS-PPG with the HVPG in cirrhosis is good in early series, but the HVPG remains the reference.",
+   "notes": "The measurements just taken, side by side. The sinusoids lie between the wedged and free hepatic venous positions, so in cirrhosis the HVPG captures all of the resistance. All three gradients therefore fall in the same range. This is why the HVPG is the gold standard in cirrhosis (AASLD 2024 statement 3), with clinically significant portal hypertension at {fact:pressure.ge-10-mmhg} (statement 4). The PPG is slightly higher than the HVPG because it also includes the small drop along the portal vein and from the hepatic vein to the IVC, and the EUS-PPG falls between the two. Agreement of EUS-PPG with the HVPG in cirrhosis is good in early series, but the HVPG remains the reference.",
    "ask": [
     "In cirrhosis, why does the HVPG reflect the whole portal pressure gradient?",
     "Because the resistance is sinusoidal, between the wedged and free hepatic venous positions."
@@ -237,9 +237,9 @@ const GRADIENTS_DATA: CopiedDeck = {
    "vignette": "A 52-year-old man with obesity and MASLD cirrhosis has small esophageal varices on EGD and no ascites. His platelets are 82,000/µL.",
    "kicker": "HVPG misses",
    "site": "sin",
-   "title": "In obese MASLD cirrhosis the HVPG can read <10 mmHg with a PPG ≥12 mmHg",
+   "title": "In obese MASLD cirrhosis the HVPG can read {fact:hvpg.lt-10-mmhg} with a PPG {fact:ppg.ge-12-mmhg}",
    "line": "Some of the resistance is thought to be presinusoidal; the model puts it in the portal tracts. The HVPG is {hvpg}, the EUS-PPG {eus} and the PPG {ppg}.",
-   "notes": "In MASLD cirrhosis that presinusoidal part lies in the portal venules and the perisinusoidal fibrosis, which the WHVP does not capture. The HVPG then underestimates the true portal pressure gradient by a few mmHg: Baveno VIII 2.5 and AASLD 2024 statement 5 both say so for obese and MASLD or NASH cirrhosis. The HVPG alone would therefore classify him as free of CSPH. An HVPG {fact:csph.hvpg} still marks a higher risk of decompensation (Baveno VIII 2.5), and an HVPG just <10 mmHg does not rule out CSPH in this case. A direct portal pressure measurement, by PPG or EUS-PPG, includes the presinusoidal component.",
+   "notes": "In MASLD cirrhosis that presinusoidal part lies in the portal venules and the perisinusoidal fibrosis, which the WHVP does not capture. The HVPG then underestimates the true portal pressure gradient by a few mmHg: Baveno VIII 2.5 and AASLD 2024 statement 5 both say so for obese and MASLD or NASH cirrhosis. The HVPG alone would therefore classify him as free of CSPH. An HVPG {fact:csph.hvpg} still marks a higher risk of decompensation (Baveno VIII 2.5), and an HVPG just {fact:hvpg.lt-10-mmhg} does not rule out CSPH in this case. A direct portal pressure measurement, by PPG or EUS-PPG, includes the presinusoidal component.",
    "ask": [
     "An obese patient with MASLD cirrhosis has an HVPG of 9 mmHg and small varices. What may the HVPG miss?",
     "Presinusoidal resistance. The true gradient may be higher, so the HVPG does not rule out CSPH."
@@ -364,7 +364,7 @@ const GRADIENTS_DATA: CopiedDeck = {
    "site": "cardiac",
    "title": "In right heart failure the FHVP and WHVP are both high",
    "line": "The right atrial pressure is {ra}, and it raises every venous pressure upstream. The HVPG, WHVP minus FHVP, stays small.",
-   "notes": "Press Next to take the measurements. The FHVP is therefore high and the WHVP only slightly higher; every difference between two of these pressures is small. Each gradient subtracts out the shared pressure. Baveno VIII Table 3 advises measuring the right atrial pressure to rule out a post-hepatic component, and AASLD 2024 Box 2 expects the free hepatic vein and IVC pressures to be almost identical; an FHVP >2 mmHg above the IVC pressure calls for a venogram. Interpret the absolute pressures as well as the gradients.",
+   "notes": "Press Next to take the measurements. The FHVP is therefore high and the WHVP only slightly higher; every difference between two of these pressures is small. Each gradient subtracts out the shared pressure. Baveno VIII Table 3 advises measuring the right atrial pressure to rule out a post-hepatic component, and AASLD 2024 Box 2 expects the free hepatic vein and IVC pressures to be almost identical; an FHVP {fact:fhvp.gt-2-mmhg} above the IVC pressure calls for a venogram. Interpret the absolute pressures as well as the gradients.",
    "ask": [
     "The three gradients are all small but the portal vein pressure is 20 mmHg. Which pressure do you measure next?",
     "The right atrial and IVC pressures: if they are elevated too, the elevation is transmitted from the right heart."
@@ -396,8 +396,8 @@ const GRADIENTS_DATA: CopiedDeck = {
    "kicker": "After a TIPS",
    "site": "sin",
    "title": "After a TIPS, the gradient read is the PPG: portal vein minus IVC",
-   "line": "The catheter measures the portal pressure through the covered 8 mm stent, then the IVC pressure. For a variceal bleed the reference is {<12 mmHg}.",
-   "notes": "Press Next to take the measurement. A TIPS is a low-resistance portosystemic channel from the portal vein to a hepatic vein. AASLD 2024 gives that reference in its discussion of gastric varices: an NSBB is not required after a TIPS once the portosystemic gradient is <12 mmHg. Baveno VIII sets no gradient for ascites, where the response decides (6.5, 6.6). Baveno VIII Table 3 adds that the immediate post-TIPS PPG may be changed by anesthesia, vasoactive drugs or hemodynamic instability, so a measurement in a stable, nonsedated patient better reflects the long-term value. No guideline names EUS-PPG or the HVPG as a way to check a TIPS.",
+   "line": "The catheter measures the portal pressure through the covered 8 mm stent, then the IVC pressure. For a variceal bleed the reference is {fact:pressure.lt-12-mmhg|pill}.",
+   "notes": "Press Next to take the measurement. A TIPS is a low-resistance portosystemic channel from the portal vein to a hepatic vein. AASLD 2024 gives that reference in its discussion of gastric varices: an NSBB is not required after a TIPS once the portosystemic gradient is {fact:gradient.lt-12-mmhg}. Baveno VIII sets no gradient for ascites, where the response decides (6.5, 6.6). Baveno VIII Table 3 adds that the immediate post-TIPS PPG may be changed by anesthesia, vasoactive drugs or hemodynamic instability, so a measurement in a stable, nonsedated patient better reflects the long-term value. No guideline names EUS-PPG or the HVPG as a way to check a TIPS.",
    "ask": [
     "After a TIPS for variceal bleeding, which gradient is read against the 12 mmHg reference?",
     "The PPG, the portal vein pressure minus the IVC pressure; not the HVPG."
@@ -466,13 +466,13 @@ const GRADIENTS_DATA: CopiedDeck = {
      "id": "tips",
      "kicker": "Treated",
      "title": "After a TIPS",
-     "note": "PPG, <12 mmHg for varices"
+     "note": "PPG, {fact:ppg.lt-12-mmhg} for varices"
     }
    ],
    "kicker": "Summary",
    "title": "Each gradient is accurate only when the resistance lies between its two measurement points",
    "line": "The HVPG misses presinusoidal resistance. No catheter enters a thrombosed hepatic vein. In right heart failure, interpret the absolute pressures.",
-   "notes": "Read across a row: the three gradients for one patient. The HVPG and the EUS-PPG agree with the PPG when the resistance lies inside the liver between their measurement points (cirrhosis). In MASLD cirrhosis part of the resistance is presinusoidal, and in PSVD all of it; the EUS-PPG and the PPG start in the portal vein and capture it. In Budd–Chiari syndrome the EUS needle cannot enter the thrombosed veins either, and imaging makes the diagnosis. Every gradient is small in right heart failure, although every reading is high; the right atrial and IVC values decide. After a TIPS the PPG (portal vein minus IVC) is read, with <12 mmHg the reference for a variceal indication (AASLD 2024). Sources: AASLD 2024; Baveno VIII 2.5, Table 3, RA8.18; EASL 2025.",
+   "notes": "Read across a row: the three gradients for one patient. The HVPG and the EUS-PPG agree with the PPG when the resistance lies inside the liver between their measurement points (cirrhosis). In MASLD cirrhosis part of the resistance is presinusoidal, and in PSVD all of it; the EUS-PPG and the PPG start in the portal vein and capture it. In Budd–Chiari syndrome the EUS needle cannot enter the thrombosed veins either, and imaging makes the diagnosis. Every gradient is small in right heart failure, although every reading is high; the right atrial and IVC values decide. After a TIPS the PPG (portal vein minus IVC) is read, with {fact:ppg.lt-12-mmhg} the reference for a variceal indication (AASLD 2024). Sources: AASLD 2024; Baveno VIII 2.5, Table 3, RA8.18; EASL 2025.",
    "ask": [
     "Which patient has a high portal pressure but three small gradients?",
     "The patient with right heart failure: the elevation is transmitted from the right heart, so every difference is small."
