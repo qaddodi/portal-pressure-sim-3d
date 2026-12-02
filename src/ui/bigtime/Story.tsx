@@ -28,6 +28,9 @@ import { Fade } from '../fade.tsx';
 import { useBig } from './store.ts';
 import { leaveChart, momentFor } from './story-pins.ts';
 import { BT } from './words.ts';
+import { chartRecord } from '../record/index.ts';
+import { bedsideOf } from './view.ts';
+import { clockWord, DAY_S } from './lod.ts';
 import '../history/history.css';
 
 /** The story as the page has it now: History's entries and the day record (its future too). Made again when History or the days change, or today's point moved. */
@@ -37,9 +40,12 @@ function useView(on: boolean): View {
   useEffect(() => { if (!on) return; const id = clock.every(() => setTick((n) => n + 1), PANEL_TICK_MS, 'history-story'); return () => clock.cancel(id); }, [on]);
   void tick;
   const last = record.days[record.days.length - 1];
-  const sig = `${rev}|${record.daysVer}|${record.future.length}|${preset}|${last ? `${last.day}:${Math.round((last.v.hvpg ?? 0) * 10)}:${Math.round((last.v.asc ?? 0) * 10)}` : ''}`;
+  const nv = chartRecord.visits().length;
+  const sig = `${rev}|${record.daysVer}|${record.future.length}|${preset}|${nv}|${last ? `${last.day}:${Math.round((last.v.hvpg ?? 0) * 10)}:${Math.round((last.v.asc ?? 0) * 10)}` : ''}`;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => viewOf({ tl: timeline, days: record.days, future: record.future, calm: record.calm, hidden, labelsOf: getInterventionLabels(), chapters: chaptersOf(preset) }), [sig, hidden]);
+  return useMemo(() => viewOf({
+    tl: timeline, days: record.days, future: record.future, calm: record.calm, hidden, labelsOf: getInterventionLabels(), chapters: chaptersOf(preset), bedside: bedsideOf(chartRecord),
+  }), [sig, hidden]);
 }
 
 const ROWS_TONE = (r: { k: string; up?: boolean; a?: number }): string => (r.a == null || r.k === 'shunt' ? '' : r.up ? 'up' : 'down');
@@ -83,7 +89,12 @@ function Compare({ e }: { e: Entry }) {
   return <button type="button" className="hs-go plain" onClick={() => { leaveChart(); pinEntry(e); }}>{HIST.compare}</button>;
 }
 
-const Then = ({ t }: { t: Item }) => <li data-tone={t.tone}><b>{t.title}</b>{t.detail ? ` · ${t.detail}` : ''}{t.also.length ? ` · ${t.also.join(' · ')}` : ''}</li>;
+/** what followed a cause, each with its seconds after it ("+5 s") when both are on the bedside clock (one clock with the Chart) */
+const Then = ({ t, from }: { t: Item; from?: number }) => {
+  const sec = from != null && t.at != null ? Math.round((t.at - from) * DAY_S) : null;
+  const after = sec != null && sec > 0 && sec < 3600 ? <span className="hs-after">{STORY.after(sec)}</span> : null;
+  return <li data-tone={t.tone}>{after}<b>{t.title}</b>{t.detail ? ` · ${t.detail}` : ''}{t.also.length ? ` · ${t.also.join(' · ')}` : ''}</li>;
+};
 
 /** What a moment says under its title: its detail (or a course's own line, `say`), what else that day, what followed, the smaller changes and the numbers.
  *  History's card and the case's stop card both. */
@@ -93,12 +104,18 @@ export function MomentWords({ m, v, say = null }: { m: Extract<Moment, { type: '
     <>
       {say ? <p>{say}</p> : head?.detail ? <p>{head.detail}</p> : null}
       {head && head.also.length > 0 && <p className="hs-also">{head.also.join(' · ')}</p>}
-      {m.type === 'key' && m.then.length > 0 && <ol className="hs-then">{m.then.map((t) => <Then key={t.i} t={t} />)}</ol>}
+      {m.type === 'key' && m.then.length > 0 && <ol className="hs-then">{m.then.map((t) => <Then key={t.i} t={t} {...(m.at != null ? { from: m.at } : {})} />)}</ol>}
       {m.type === 'key' && m.minor > 0 && <p className="hs-minor">{STORY.smaller(m.minor)}</p>}
       <Nums n={nums} />
     </>
   );
 }
+
+/** a card's moment on the stay clock, as the Chart's crosshair says it: "Day 0 · 2:30" inside a bedside visit (its own time from its start), else the day */
+const whenOf = (m: Moment): string => {
+  const at = m.type === 'key' ? m.at : undefined, v = at != null ? chartRecord.visits().find((x) => at >= x.a - 1e-9 && at <= x.b + 1e-9) : undefined;
+  return v && at != null ? `${STORY.day(m.day)} · ${clockWord((at - v.a) * DAY_S)}` : STORY.day(m.day);
+};
 
 function MomentCard({ m, v, n, here }: { m: Moment; v: View; n: number; here: boolean }) {
   const common = { 'data-moment': momentKey(m), 'data-day': m.day, 'data-n': n, 'data-future': m.future || undefined, 'data-here': here || undefined };
@@ -122,7 +139,7 @@ function MomentCard({ m, v, n, here }: { m: Moment; v: View; n: number; here: bo
   const tone = m.type === 'key' ? m.head.tone : 'info';
   return (
     <article className="hs-mo key" data-tone={tone} {...common}>
-      <div className="hs-when">{STORY.day(m.day)}</div><i className="hs-node" />
+      <div className="hs-when">{whenOf(m)}</div><i className="hs-node" />
       <div className="hs-body">
         <span className="hs-kick">{kind}</span>
         <h4>{title}</h4>

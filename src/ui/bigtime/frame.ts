@@ -16,7 +16,7 @@ import { MEASURE_OF, HVPG, HE_CUTS, laneOf, type LaneId, type Measure } from './
 import { causesOf, ON_LINE, type MarkLine, type MedBar, type Tone } from './marks.ts';
 import { maxOf, pointsIn, tickStep, valueAt, type Series } from './record.ts';
 import { linearOf, type Pace } from './pace.ts';
-import { beadRoom, dayWord, viewVisit } from './view.ts';
+import { beadRoom, dayWord, meanOver, viewVisit } from './view.ts';
 import { TRACE_KEY_OF } from './measures.ts';
 import { startFrom } from './data.ts';
 import type { Band, RecordSource, Visit } from './reader-types.ts';
@@ -346,18 +346,9 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   // a visit left out, so the line between visits and every reading agree with the bedside record. Root cause of the title's "PV 7.9" beside a line ending at 30: the day point,
   // taken before the change, was read where the bedside record had already moved on.
   const edgeOf = (id: string, a: number, b: number, last: boolean): number | null => {
-    const rec = inp.rec, m = MEASURE_OF[id];
-    if (!rec || !m) return null;
-    const tk = TRACE_KEY_OF[id], w = Math.min(b - a, EDGE_S / DAY_S), lo = last ? b - w : a, hi = last ? b : a + w;
-    if (tk) {
-      const bd = rec.band(tk, lo, hi, w);
-      if (!bd.n) return null;
-      let sum = 0;
-      for (let i = 0; i < bd.n; i++) sum += bd.mean[i]!;
-      return sum / bd.n;
-    }
-    const sl = rec.slow(m.key, lo, hi, w);
-    return sl && sl.y.length ? sl.y[last ? sl.y.length - 1 : 0]! : null;
+    if (!inp.rec) return null;
+    const w = Math.min(b - a, EDGE_S / DAY_S);
+    return meanOver(inp.rec, id, last ? b - w : a, last ? b : a + w, last);
   };
   const joinedOf = new Map<string, Series | null>();
   const joined = (id: string, s: Series | null | undefined): Series | null => {

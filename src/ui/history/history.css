@@ -39,6 +39,7 @@
 .hs-then li[data-tone="ok"] b { color: var(--ok-ink); }
 .hs-then li[data-tone="danger"] b { color: var(--danger-ink); }
 .hs-then li[data-tone="caution"] b { color: var(--caution-ink); }
+.hs-then .hs-after { display: inline-block; min-width: 3.4em; margin-right: 6px; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .hs-minor { font-size: var(--t-cap) !important; color: var(--text-3) !important; }
 .hs-nums { margin-top: 8px; padding: 7px 10px 8px; border-radius: var(--r-card); background: color-mix(in srgb, var(--text) 5%, transparent); display: flex; flex-direction: column; gap: 3px; }
 .hs-nums-w { font: 600 var(--t-cap) / 1.2 var(--ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }

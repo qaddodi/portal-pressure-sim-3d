@@ -6,7 +6,7 @@ import { drawable, stentDayOf, cutFrom } from '../bigtime/data.ts';
 import { MEASURE_OF } from '../bigtime/measures.ts';
 import { marksOf, entryInOf, type EntryIn, type MedBar } from '../bigtime/marks.ts';
 import type { Entry } from './model.ts';
-import { storyEntries, storyOf, CARD_READINGS, type Chapter, type ChapterStart, type Moment, type Tone } from './story.ts';
+import { storyEntries, storyOf, CARD_READINGS, type Bedside, type Chapter, type ChapterStart, type Moment, type Tone } from './story.ts';
 import { STRIP_METRICS, type StripMetric } from './strip.ts';
 
 export interface DayIn { day: number; v: Record<string, number>; start?: boolean }
@@ -19,6 +19,8 @@ export interface ViewIn {
   hidden: ReadonlySet<string> | null;
   labelsOf: (p: unknown) => Map<string, string>;
   chapters?: readonly ChapterStart[] | null;
+  /** the bedside record: a change made at the bedside is read before and after on it (story.ts Bedside) */
+  bedside?: Bedside | null;
 }
 export interface View {
   chapters: Chapter[];
@@ -83,7 +85,7 @@ export function viewOf(i: ViewIn): View {
   const es = i.tl.entries(), entries = storyEntries(i.tl, i.labelsOf);
   const lastDay = all.length ? all[all.length - 1]!.day : 0;
   const end = Math.max(lastDay, ...es.map((e) => e.day));
-  const chapters = storyOf({ entries, end, series, chapters: i.chapters ?? null, trimmed: i.tl.trimmed() });
+  const chapters = storyOf({ entries, end, series, chapters: i.chapters ?? null, trimmed: i.tl.trimmed(), bedside: i.bedside ?? null });
   const moments = chapters.flatMap((c) => c.moments);
   // where the figure is: the last entry not ahead of it (an earlier moment History went back to), else today
   const ahead = entries.some((e) => e.future);
