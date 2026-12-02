@@ -10,7 +10,6 @@ import type { CardId } from '../layout/plan.ts';
 import { TITLE_SHOT } from '../../decks/hvpg.ts';
 import { OSTIUM_U } from '../../scene/procedures/ostium.ts';
 import { hasToolChart, hasVisualChart } from '../../decks/charts.ts';
-import { INTERACT_KICKER } from '../../decks/interact.ts';
 
 export type Stop =
   | { kind: 'title' }
@@ -50,8 +49,10 @@ export function next(stops: Stop[], p: Pos): Pos {
   return p.stop + 1 < stops.length ? { stop: p.stop + 1, beat: 0 } : p;
 }
 
-/** A slide that opens on a case card (2D `vignette`; a question is the other kind of first card, and keeps its own way). */
-const hasCase = (s: Stop | undefined): boolean => s?.kind === 'slide' && (caseOf(s.slide)?.kicker === 'Case' || caseOf(s.slide)?.kicker === INTERACT_KICKER);
+/** A slide that opens on a card of its own before its words: a case (2D `vignette`), a question (`question`, `caseQ`) or an `interact` (`caseOf`). One navigation rule for all of them (owner, 2 Dec):
+ *  the card is met going forward, by Next or by a jump forward, and never on the way back, by Back or a jump back, which land on the slide itself. A question's card used to be met on Back and
+ *  skipped on a jump, a case's the other way round; and the figure holds the answer back only while the card is up (decks/hp/answer-hold.ts), so Back onto it would have taken the answer away. */
+const hasCase = (s: Stop | undefined): boolean => s?.kind === 'slide' && !!caseOf(s.slide);
 
 /** Back. The case card shows only going forward (2D presenter.js `to > lastAt`): Back from the slide it opens goes on to the slide before, never onto the card again. */
 export function back(stops: Stop[], p: Pos): Pos {
@@ -61,15 +62,14 @@ export function back(stops: Stop[], p: Pos): Pos {
 }
 
 /** Jump to the start of a stop (the progress dots). */
-/** Lands on a stop from outside the walk (the outline, a link, opening the deck at a slide). A slide that is only a question (2D `question`, no case or procedure with it) is asked
- *  when the talk walks up to it with Next, so a jump skips its card and lands on the slide itself, as 2D does; Back from there still reaches the card. */
+/** Lands on a stop from outside the walk (the outline, a link, opening the deck at a slide). A slide that opens on a card (a case, a question, an `interact`) is met at the card only by a jump
+ *  forward (`o.case`); a start, a resume, a link and a jump back land on the slide itself, as 2D's start (`noCase`) and `to > lastAt` do. */
 export const goto = (stops: Stop[], stop: number, o: { case?: boolean } = {}): Pos => {
   const at = Math.max(0, Math.min(stops.length - 1, stop | 0)), s = stops[at];
-  // (a case card is met only going forward: a start, a resume, a link and a jump back land on the slide itself, as 2D's start (`noCase`) and `to > lastAt` do; a jump forward still meets it)
   if (s?.kind === 'slide' && hasCase(s) && s.beats > 1) return { stop: at, beat: o.case ? 0 : 1 };
   // (a slide with beats is opened on its last view, so it stands with its whole point made: 2D slide-beats.js)
   const ends = s?.kind === 'slide' && !caseOf(s.slide) && (s.slide.beats?.length ?? 0) > 0;
-  return { stop: at, beat: s?.kind === 'slide' && s.beats > 1 && caseOf(s.slide)?.kicker === 'Question' ? 1 : ends ? s.beats - 1 : 0 };
+  return { stop: at, beat: s?.kind === 'slide' && s.beats > 1 && ends ? s.beats - 1 : 0 };
 };
 
 export const samePos = (a: Pos, b: Pos) => a.stop === b.stop && a.beat === b.beat;
