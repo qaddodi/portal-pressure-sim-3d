@@ -38,12 +38,21 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['surface-motion-tokens', 'src/ui/treat/X.tsx',
     'const OUT_MS = 320; clock.after(f, 1400); const p = usePresence(open, D_SMALL + 40); el.animate(k, { duration: 240 }); el.animate(k, 180);',
     'const OUT_MS = leaveMs(\'panel\', mode); clock.after(f, DONE_MARK_MS); clock.after(f, 0); const p = usePresence(open, leaveMs(\'menu\', m)); el.animate(k, { duration: D_SMALL * 0.6 });'],
+  ['close-icon', 'src/ui/x/Bar.tsx',
+    'const A = () => <button onClick={leave}><Icon n="close" />Leave</button>;',
+    'const A = () => <CloseX onClose={close} />;'],
   ['raw-button', 'src/ui/x/Card.tsx',
     'const A = () => <button type="button" className="go">Go</button>;',
     'const A = () => <Button kind="primary" onClick={go}>Go</Button>;'],
+  ['touch-owner-list', 'src/ui/shell/x.ts',
+    "const OWN = 'input[type=\"range\"], textarea, [role=\"slider\"]'; const f = (t) => t.closest('button, a[href], select');",
+    "import { ownsDrag, OWNS_DRAG } from '../surface/gesture.ts'; const f = (t) => ownsDrag(t) || t.closest(`${OWNS_DRAG}, .sf-layer`); const q = 'button.primary';"],
   ['over-time-pane', 'src/ui/x.tsx',
     "import { useTrace } from './trace/store.ts'; const look = { tool: 'scope', label: 'Pressure over time' }; useTests.getState().show('scope'); const A = () => <section data-pane=\"scope\" />;",
     "const look = { tool: 'doppler', label: 'Doppler' }; const slide = { kind: 'scope', open: true }; useTests.getState().show('profile'); const A = () => <section data-pane=\"profile\" />; const mode = 'scope';"],
+  ['guessed-text-width', 'src/ui/charts/x/frame.ts',
+    'const cw = (t: unknown, f: number, b?: unknown) => String(t).length * f * (b ? 0.6 : 0.56);',
+    "import { measure } from '../measure.ts'; const cw = (t: unknown, f: number, b?: unknown) => measure(String(t), f, b ? 700 : 500); const n = rows.length * f;"],
 ];
 
 for (const [rule, path, bad, good] of CASES) {

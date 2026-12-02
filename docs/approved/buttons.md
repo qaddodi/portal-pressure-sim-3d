@@ -60,7 +60,14 @@ One `Button` with a **kind**; the kind decides the look, the device decides the 
 - **A slide question:** Show answer (CardAction, `.pz-act`) and Lock in and a think question's Show answer (InteractControls, `.pz-int-go`) are the card's one primary,
   centred at their natural width, across the card on a phone; "Back to ..." after a wrong answer is a text button. None is drawn as the compare chip any more.
 
+## The X only closes (the UI audit's W5, approved 2 Dec 2026)
+
+The X is the icon of closing a surface (CloseX, and the action card's own X) and nothing else. A change row in Treat says **Undo**; the presenter pill ends with
+**End talk**, a way-out arrow in the pill's own 44 px box (words would widen the pill the figure's room is measured around); the case bar says **Leave the case** (Leave on a phone) with no X; Compare says **Stop comparing** with no icon; a stent's Remove has its own remove glyph and
+Stop recording a stop square. Each is the shared Button (text, or secondary for Stop comparing). The lint rule close-icon (scripts/lint-rules.mjs) fails the close icon
+anywhere else.
+
 ## Still to move onto it
 
-The compare bar's Stop (with "the X only closes", the UI audit's W5), the stent card's Done, the remaining hand-drawn buttons the lint rule raw-button counts (its allowance
+The stent card's Done, the remaining hand-drawn buttons the lint rule raw-button counts (its allowance
 falls with each surface), and the other copies of the two-part control (`.seg`, `.ac-seg`, `.sr-seg`, `.cmp-seg`, `.dop-seg`).

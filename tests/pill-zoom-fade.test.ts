@@ -56,12 +56,14 @@ test('the pill\'s own border and shadow ride on its face, the same numbers as 2D
   const tenPct = rule(twoD, /border: 1px solid (color-mix\(in srgb, var\(--text\) 10%, transparent\))/);
   const shadow = rule(twoD, /box-shadow: ([^;]*);/);
   const hi = rule(pres2d, /^\.app\.pz-hi \.pz-bar \{[^}]*border-color: (color-mix\([^;]*\));/m);
-  const bar = rule(glass, /html:not\(\[data-noglass\]\) \.dk-bar \{([^}]*)\}/);
+  // (the face is the pill's one surface with Blur effect off too, since 2 Dec: it grows to take the lens key in, deck-ui.css --dk-face)
+  const bar = rule(glass, /html \.dk-bar \{([^}]*)\}/);
   assert.match(bar, /border-color: transparent !important/); assert.match(bar, /box-shadow: none !important/);
-  const before = rule(glass, /html:not\(\[data-noglass\]\) \.dk-bar::before \{([^}]*)\}/);
-  assert.match(before, /inset: -1px/, 'the pill\'s border box');
+  const before = rule(glass, /html \.dk-bar::before \{([^}]*)\}/);
+  // (--dk-face: -1px all round, the pill's border box, and past it to the left (or up) by the key's reach, key-dock.ts pillReach)
+  assert.match(before, /inset: var\(--dk-face, -1px\)/, 'the pill\'s border box, and the key in it');
   assert.ok(before.includes(`border: 1px solid ${tenPct}`)); assert.ok(before.includes(`box-shadow: ${shadow}`));
-  assert.ok(glass.includes(`html:not([data-noglass]) .app.pz-hi .dk-bar::before { border-color: ${hi}; }`));
+  assert.ok(glass.includes(`html .app.pz-hi .dk-bar::before { border-color: ${hi}; }`));
   // the pill has a 1 px border in both layouts, so inset -1px is its border box: the face's outer edge and radius are the pill's own
   assert.match(pres2d, /\.pz\.stack \.pz-bar \{[^}]*border: 1px solid color-mix\(in srgb, var\(--text\) 10%, transparent\)/);
   assert.match(pres2d, /\.pz-bar\.pzb-pill \{[^}]*overflow: visible/); assert.match(pres2d, /\.pz\.stack \.pz-bar \{[^}]*overflow: visible/);

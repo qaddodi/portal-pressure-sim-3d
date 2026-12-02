@@ -6,6 +6,7 @@ import { READING_COLOUR } from '../plot/reading-colours.generated.js';
 import { minusFixed as fmt, clamp } from '../looks2d/num.js';   // (a true minus; −0.0 and toFixed's NaN kept as this chart has always printed them)
 import { airRatio } from '../../tests/copied/endo-size.copied.js';
 import { NODES } from '../../../engine/hales/portal/topology.js';
+import { measure } from '../measure.ts';
 import { safeParamPath, pathOf, getAt, patchOf, mergeOf } from '../../deck/from2d/import-safety.js';
 const CV_MIN = 12;   // (px on the screen: the smallest the chart's words are drawn)
 const MAX_PTS = 41;
@@ -211,7 +212,8 @@ export function xTicks(a, b, most = 6) {
 const dec = (sc) => (sc.ticks.some((v) => Math.abs(v * 10 - Math.round(v * 10)) > 1e-6) ? 2 : sc.ticks.some((v) => v % 1) ? 1 : 0);
 /** An axis number: a whole number stays whole whatever the axis's decimals (0, 5, 10, not 0.0, 5.0, 10.0). */
 export const fmtTick = (v, d) => fmt(v, Math.abs(v - Math.round(v)) < 1e-6 ? 0 : d);
-const cw = (t, f, b) => String(t).length * f * (b ? 0.6 : 0.56);   // (a text's width, near enough: laid out before it is drawn)
+// (a word's width as Inter draws it, laid out before it is drawn: measure(), never a guess from its letter count; lint rule guessed-text-width)
+const cw = (t, f, b) => measure(String(t), f, b ? 700 : 500);
 /** The x axis's name as written under the numbers: the unit after it unless the name already holds it. */
 // (The unit counts as held when it stands in the name as a word of its own: "Blood volume" holds no "L", though the letter is in it: Variceal bleed 17, 16 Nov 2026.)
 const holds = (name, unit) => new RegExp(`(^|[^A-Za-z])${unit.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^A-Za-z])`, 'i').test(name);

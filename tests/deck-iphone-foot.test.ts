@@ -29,10 +29,13 @@ test('screens with no rounded bottom keep their margin and radius', () => {
   assert.equal(footRadius(SCREENS.mac.vp), null);
 });
 
-test('a press on a button can still become a swipe (the quick check\'s questions are buttons); a slider, a link and the strain button are their own', () => {
+test('a press on a button can still become a swipe (the quick check\'s questions are buttons); a slider, a link and the strain button are their own', async () => {
   const src = readFileSync(new URL('../src/ui/cards/useCardDrag.ts', import.meta.url), 'utf8');
   assert.match(src, /ownsTouch\(t\)/, 'a touch is judged by the one list of what stays a control\'s own');
-  const own = readFileSync(new URL('../src/ui/cards/swipe-own.ts', import.meta.url), 'utf8').split('\n').find((l) => l.startsWith('export const OWN'))!;
-  assert.ok(!/\bbutton\b/.test(own), own);
-  assert.match(own, /\.pz-strain/); assert.match(own, /input/); assert.match(own, /\[role="dialog"\]/);
+  // (since 2 Dec the list is the gesture table's, surface/gesture.ts: read by behaviour, the strain button marked data-own)
+  const { ownsTouch } = await import('../src/ui/cards/swipe-own.ts');
+  const at = (own: string) => ({ closest: (s: string) => (s.split(',').map((x) => x.trim()).includes(own) ? {} : null) }) as unknown as Element;
+  assert.equal(ownsTouch(at('button')), false, 'a button is a place a swipe may start');
+  for (const own of ['[data-own]', 'textarea', '[role="slider"]', '[role="dialog"]', 'a']) assert.equal(ownsTouch(at(own)), true, own);
+  assert.match(readFileSync(new URL('../src/ui/cards/SlideControls.tsx', import.meta.url), 'utf8'), /pz-strain" role="group"[^>]*data-own=""/);
 });

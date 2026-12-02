@@ -40,30 +40,33 @@ export function keyFormOf(vp: Pick<Viewport, 'w' | 'h'>): KeyForm {
   return l === 'stack' || l === 'tab' || isSideways(vp.w, vp.h) ? 'stack' : 'line';
 }
 
-/** The key's type size, px: the 2D caption size at this screen (a phone's and a sideways phone's is the 12 px floor), times the key's share of it. */
-export function keyFontPx(vp: Viewport, gradient: boolean): number {
-  const layout = layoutOf(vp.w, vp.h);
-  const cap = layout === 'stack' || layout === 'tab' || isSideways(vp.w, vp.h) ? K.CAP.floor : Math.max(K.CAP.floor, clamp(K.CAP.perPzh * pzh(vp.w, vp.h), K.CAP.floor, K.CAP.max));
-  const t = gradient ? K.GRAD : K.TYPE;
-  return Math.max(t.floor, cap * t.scale);
+/** The pill's own type (2D app-05-presenter-cards.css `.pz-bar.pzb-pill .pzb-n`: clamp(14px, 1.6 pzh, 17px), weight 600): the key in the pill speaks at the pill's size,
+ *  so its name and the slide count share one type and one baseline (Mohammad, 2 Dec: the key "looks out of place"; it was 12 px against the count's 14.4 on a Mac). */
+export const PILL_TYPE = { min: 14, perPzh: 1.6, max: 17 } as const;
+/** The key's type size, px: the pill's on one line; the 12 px floor in the two-line form, where two lines share the pill's 44 px. The same for a scale and for swatches. */
+export function keyFontPx(vp: Viewport, _gradient = false): number {
+  return keyFormOf(vp) === 'stack' ? K.CAP.floor : clamp(PILL_TYPE.perPzh * pzh(vp.w, vp.h), PILL_TYPE.min, PILL_TYPE.max);
 }
 
-/** The custom properties the key element carries (its type, shell and scale sizes, all the 2D pill's). */
+/** The key's padding in the pill: t and b in em, l and r in px. Its left edge keeps the pill's own end rhythm (the 14 px from the pill's edge to Back's chevron); its right
+ *  edge only a button's 4 px border, so the space to Back's chevron is the space between two of the pill's buttons. */
+export const KEY_PAD = { line: { t: 0, l: 14, r: 4, b: 0 }, stack: { t: 0.2, l: 10, r: 4, b: 0.2 } } as const;
+const padOf = (vp: Pick<Viewport, 'w' | 'h'>) => KEY_PAD[keyFormOf(vp)];
+/** The key's side padding, both sides together, px. */
+export const keyPadX = (vp: Pick<Viewport, 'w' | 'h'>): number => padOf(vp).l + padOf(vp).r;
+
+/** The custom properties the key element carries (its type, padding and scale sizes). */
 export function keyVars(vp: Viewport, gradient: boolean, more = 0): Record<string, string> {
-  const t = gradient ? K.GRAD : K.TYPE, em = (n: number) => `${n}em`;
+  const p = padOf(vp), em = (n: number) => `${n}em`;
   return {
     '--lb-key-fs': `${Math.round(keyFontPx(vp, gradient) * 100) / 100}px`, '--lb-key-line': String(K.TYPE.line), '--lb-key-weight': String(K.TYPE.weight),
-    '--lb-key-gap': em(t.gap), '--lb-key-pad': `${em(t.padTop)} ${padXOf(vp, gradient)}px ${em(t.padBottom)}`,
+    '--lb-key-gap': em(K.TYPE.gap), '--lb-key-pad': `${em(p.t)} ${p.r}px ${em(p.b)} ${p.l}px`,
     '--lb-key-bar-w': em(gradient ? K.GRAD.barW : K.BAR.w), '--lb-key-bar-h': em(gradient ? K.GRAD.barH : K.BAR.h),
     '--lb-key-sw-w': em(K.SWATCH.w), '--lb-key-sw-h': em(K.SWATCH.h), '--lb-key-sw-r': em(K.SWATCH.radius),
     // (the widest it stands beside a pill in the words card, from its first frame: its size never waits on its place; `more`, a recording's Stop, narrows it)
     '--lb-key-room': ((r) => (r == null ? 'none' : `${r}px`))(keyRoom(vp, more)),
   };
 }
-
-/** The key's side padding, px: the 2D pill's on one line, a little less in the two-line form, where it shares a phone's narrow row with the pill. */
-export const STACK_PAD_X = 10;
-const padXOf = (vp: Pick<Viewport, 'w' | 'h'>, gradient: boolean): number => (keyFormOf(vp) === 'stack' ? STACK_PAD_X : (gradient ? K.GRAD : K.TYPE).padX);
 
 /** The slide pill as it is drawn: the planner's place (plan.ts barOf), an iPhone's at its drawn width from its right corner, and `more` px wider to the left while a
  *  recording's Stop stands in it (PresenterBar). */
@@ -122,7 +125,7 @@ function pack(atoms: number[], gap: number, room: number): number {
  * shed its unit to fit took the labels' unit with it). `named`: the key says the lens's name (key.ts keyNameShown). Pure, from Inter's own widths (inter-width.ts).
  */
 export function keyLines(m: KeyWords, vp: Viewport, named: boolean, room: number): number {
-  const grad = !!m.scale, px = keyFontPx(vp, grad), inner = room - 2 * padXOf(vp, grad) - 2 - FIT_SLACK, em = (n: number) => n * px;
+  const grad = !!m.scale, px = keyFontPx(vp, grad), inner = room - keyPadX(vp) - 2 - FIT_SLACK, em = (n: number) => n * px;
   const head = [...(named ? m.name.split(' ').map((w) => interWidth(w, px, 600)) : []), ...(m.unit ? [interWidth(m.unit, px) + em(UNIT_GAP)] : [])];
   const headLines = pack(head, em(SPACE[600]), inner);
   if (m.scale) return headLines + 1;
@@ -132,8 +135,8 @@ export function keyLines(m: KeyWords, vp: Viewport, named: boolean, room: number
 
 /** The key's height in its two-line form at so many lines, px (its type, its line height, the gap between rows, its padding and its hairline). */
 export function keyStackH(lines: number, vp: Viewport, gradient: boolean): number {
-  const t = gradient ? K.GRAD : K.TYPE, px = keyFontPx(vp, gradient);
-  return lines * px * K.TYPE.line + Math.max(0, lines - 1) * STACK_GAP * px + (t.padTop + t.padBottom) * px + 2;
+  const p = KEY_PAD.stack, px = keyFontPx(vp, gradient);
+  return lines * px * K.TYPE.line + Math.max(0, lines - 1) * STACK_GAP * px + (p.t + p.b) * px + 2;
 }
 
 /** How far a key may stand above the pill's top before the words card makes room for it: the card keeps 16 px between its words and the pill (deck-ui.css), and the key
@@ -163,16 +166,27 @@ export function keyRise(m: KeyWords, vp: Viewport, named: boolean): number {
  * sideways phone. The key's element reports its real size at run time; this is the same box worked out in node, so the tests walk every slide on every screen.
  */
 export function keySizeOf(m: KeyWords, vp: Viewport, named: boolean, more = 0): { w: number; h: number } {
-  const grad = !!m.scale, px = keyFontPx(vp, grad), t = grad ? K.GRAD : K.TYPE, em = (n: number) => n * px, pad = 2 * padXOf(vp, grad) + 2;
+  const grad = !!m.scale, px = keyFontPx(vp, grad), em = (n: number) => n * px, pad = keyPadX(vp) + 2;
   const head = (named ? interWidth(m.name, px, 600) : 0) + (named && m.unit ? em(SPACE[600]) : 0) + (m.unit ? interWidth(m.unit, px) + em(UNIT_GAP) : 0);
   const sw = (m.swatches ?? []).map((s, i, all) => em(K.SWATCH.w) + em(0.35) + interWidth(keyFormOf(vp) === 'stack' ? s.short ?? s.label : s.label, px) + (i < all.length - 1 ? em(SW_GAP) : 0));
   // (a scale's row: its words and gaps, and its bar at full length, K.GRAD.barW: two halves of half that around a middle word)
   const row = m.scale ? scaleMinW(m, px) - 2 * px + em(K.GRAD.barW) : sw.reduce((a, b) => a + b, 0);
   if (keyFormOf(vp) === 'line') {
-    return { w: Math.ceil(head + (head > 0 ? em(t.gap) : 0) + row + pad), h: Math.ceil(px * K.TYPE.line + (t.padTop + t.padBottom) * px + 2) };
+    return { w: Math.ceil(head + (head > 0 ? em(K.TYPE.gap) : 0) + row + pad), h: Math.ceil(px * K.TYPE.line + 2) };
   }
   const room = keyRoom(vp, more);
   const lines = room == null ? (head > 0 ? 2 : 1) : keyLines(m, vp, named, room);
   const w = Math.ceil(Math.max(head, row) + pad);
   return { w: room == null ? w : Math.min(room, lines > (head > 0 ? 2 : 1) ? room : w), h: Math.ceil(keyStackH(lines, vp, grad)) };
+}
+
+/**
+ * How far the slide pill's one glass reaches past its buttons to take the key in, px (Mohammad, 2 Dec: "the pill should expand to include the lens legend"): to the left by
+ * the key's width beside the buttons, and up by what the key stands taller than the pill; on a sideways phone up by the key's height, and left by what it is wider than the
+ * pill. The face's edge is then the key's own edge (tests/labels-key-dock.test.ts). Zero with no key: the glass draws back as the key fades out.
+ */
+export function pillReach(vp: Viewport, box: { w: number; h: number } | null, more = 0): { l: number; t: number } {
+  if (!box) return { l: 0, t: 0 };
+  const pill = pillBox(vp, more), pw = pill.x1 - pill.x0, ph = pill.y1 - pill.y0;
+  return isSideways(vp.w, vp.h) ? { l: Math.max(0, box.w - pw), t: box.h } : { l: box.w, t: Math.max(0, box.h - ph) };
 }

@@ -245,7 +245,7 @@ export const RULES = {
    *  action card, the main menu, Search, the pages, the timeline chart) no number of milliseconds is passed to clock.after, usePresence or an animate() duration, or given to a `*_MS`
    *  const. A token scaled by a factor (`D_SMALL * 0.6`) is a token; a token with ms added (`D_SMALL + 40`) is not. 0 (the next turn) is no duration. The 2D copies keep theirs. */
   'surface-motion-tokens': {
-    applies: (p) => !/\.copied\.|\/copied\//.test(p) && p !== 'src/ui/surface/motion.ts'
+    applies: (p) => !/\.copied\.|\/copied\//.test(p) && p !== 'src/ui/surface/motion.ts' && p !== 'src/ui/surface/gesture.ts'
       && (under(p, 'src/ui/surface', 'src/ui/treat', 'src/ui/history', 'src/ui/compare', 'src/ui/why') || SURFACE_FILES.has(p)),
     visit: (n) => {
       const ms = (e) => {
@@ -271,6 +271,29 @@ export const RULES = {
     applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/surface', 'src/ui/debug') && !/\.copied\.|\/copied\//.test(p),
     visit: (n) => n.type === 'JSXOpeningElement' && n.name.type === 'JSXIdentifier' && n.name.name === 'button',
   },
+  /** One answer to "is this touch mine" (controls review, 2 Dec 2026, rec 1): a selector list that names two or more kinds of control (`input`, `textarea`, `select`, `button`,
+   *  `a[href]`, editable text, a slider, a separator, `.range-wrap`) is written only in the gesture table, src/ui/surface/gesture.ts. Before it, 18 recognisers kept 12 such lists and
+   *  disagreed (a press just off a slide's slider zoomed the card). Ask the table: ownsDrag, isControl, above, keyTarget, or compose its exported lists. */
+  'touch-owner-list': {
+    applies: (p) => (under(p, 'src/ui') || under(p, 'src/scene')) && p !== 'src/ui/surface/gesture.ts' && !under(p, 'src/ui/debug') && !/\.(copied|generated)\.|\/copied\//.test(p),
+    visit: (n) => {
+      const texts = n.type === 'Literal' && typeof n.value === 'string' ? [n.value] : n.type === 'TemplateLiteral' ? n.quasis.map((q) => q.value.cooked ?? '') : [];
+      const kind = /^(input|textarea|select|button|a\[href\]|\[contenteditable|\[role="(slider|separator)"\]|\.range-wrap)(?![\w-])/;
+      return texts.some((t) => t.split(',').filter((part) => kind.test(part.trim())).length >= 2);
+    },
+  },
+  /** The X only closes (the UI audit's W5, owner 2 Dec 2026; docs/approved/buttons.md). The close icon is drawn by a surface's close and nothing else: CloseX (surface/parts.tsx)
+   *  and the action card's own X (action/ActionCard.tsx, a surface close). Undoing a change, ending a talk, leaving a case, stopping a comparison, removing a stent or stopping a
+   *  recording say so in words or with their own icon. A hit is `n="close"` or `icon="close"` in JSX, `icon: 'close'` in an object, or 'close' as a branch of an icon prop. */
+  'close-icon': {
+    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/debug') && p !== 'src/ui/surface/parts.tsx' && p !== 'src/ui/action/ActionCard.tsx' && !/\.copied\.|\/copied\//.test(p),
+    visit: (n) => {
+      const isClose = (e) => { e = unwrap(e?.type === 'JSXExpressionContainer' ? e.expression : e); return e?.type === 'Literal' && e.value === 'close'
+        || e?.type === 'ConditionalExpression' && (isClose(e.consequent) || isClose(e.alternate)); };
+      if (n.type === 'JSXAttribute') return (n.name?.name === 'n' || n.name?.name === 'icon') && isClose(n.value);
+      return n.type === 'Property' && !n.computed && (n.key?.name === 'icon' || n.key?.value === 'icon') && isClose(n.value);
+    },
+  },
   /** Over time left the Tests card (owner, 2 Dec: the stay over time is the Chart's, src/ui/bigtime). No source names the Tests pane `scope` (a look's `tool: 'scope'`, `show('scope')`, `data-pane="scope"`),
    *  its store `useTrace`, its pane or its switch (`OverTimePane`, `PressureTab`, `PRESSURE_VIEWS`). A slide tool of kind 'scope' is the endoscope's and is not this. */
   'over-time-pane': {
@@ -283,6 +306,15 @@ export const RULES = {
       if (n.type === 'JSXAttribute') return n.name?.name === 'data-pane' && isScope(n.value);
       return false;
     },
+  },
+  /** A chart word's width is measured, never guessed (treatment card review, 2 Dec): `String(t).length * f * 0.56` planned the key's columns, the dots' names and the cut-off tags
+   *  narrower or wider than Inter draws them, so gaps went ragged and words landed off their planned spots. Plan with measure() (src/ui/charts/measure.ts, Inter's own advances). */
+  'guessed-text-width': {
+    applies: (p) => under(p, 'src/ui'),
+    visit: (n) => n.type === 'BinaryExpression' && n.operator === '*' && [n.left, n.right].some((e) => {
+      e = unwrap(e);
+      return e?.type === 'MemberExpression' && !e.computed && e.property.name === 'length' && callName(e.object) === 'String';
+    }),
   },
 };
 

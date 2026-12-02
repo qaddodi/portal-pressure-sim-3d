@@ -11,8 +11,8 @@ import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Icon } from '../shell/icons.tsx';
 import './button.css';
 
-import type { ButtonKind } from './button-kinds.ts';
-export { BUTTON_KINDS, type ButtonKind } from './button-kinds.ts';
+/** The five kinds (button-kinds.ts lists them for node, held equal to this by the type checker; kept here so the boot loads no extra file). */
+export type ButtonKind = 'primary' | 'secondary' | 'text' | 'icon' | 'danger';
 
 type Base = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'children'> & {
   /** an icon of the shell's set (shell/icons.tsx), drawn before the words */

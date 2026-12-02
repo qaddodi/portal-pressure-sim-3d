@@ -9,10 +9,11 @@
 //  - selectstart is cancelled except in a field made for typing (SELECTABLE): no loupe or callout on the figure, the bars or a card;
 //  - the browser's own right-click menu never opens, except in a field made for typing (owner, 1 Dec: "i could right click on them normal right click; also bad"); the figure's
 //    own menu (scene/gesture/controller.ts, shell/context-menu) still opens, as it listens for the same event.
-// SELECTABLE is the selector list of global.css, written once more here for `closest`; tests/ui-no-select.test.ts fails when the two differ.
+// SELECTABLE is the selector list of global.css, kept in the gesture table (surface/gesture.ts) for `closest`; tests/ui-no-select.test.ts fails when the two differ.
 /** The figure's stage (scene/Stage.tsx): what a gesture on it is the figure's. */
+import { SELECTABLE } from '../surface/gesture.ts';
 export const FIGURE = '.stage-root';
-export const SELECTABLE = 'input, textarea, [contenteditable=""], [contenteditable="true"], .selectable';
+export { SELECTABLE };
 
 export function installNoPageZoom(doc: Document = document): () => void {
   const off: (() => void)[] = [];

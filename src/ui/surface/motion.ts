@@ -18,8 +18,7 @@ export const PREVIEW_REST_MS = 300;
 export const PREVIEW_NEXT_MS = 120;
 /** own pace: and goes this long after the mouse leaves the row and the preview both. */
 export const PREVIEW_HIDE_MS = 220;
-/** own pace: a sheet's pull swallows the click its own let-go would make for this long (a pull that ends on a button never presses it). */
-export const PULL_CLICK_SWALLOW_MS = 350;
+/** (the click a pull's let-go would make is swallowed for CLICK_SWALLOW_MS, the gesture table: surface/gesture.ts) */
 /** own pace: a sheet pulled away waits this long for its own leave to end before it tidies up anyway (a transition that never ends: the tab hidden mid-pull). */
 export const PULL_AWAY_FALLBACK_MS = 700;
 /** own pace: a done mark on a panel's button (Treat's "Given" on a fluid) stays this long, long enough to be read. */

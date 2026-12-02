@@ -1,7 +1,7 @@
 {
  "src/scene/labels/labels.css": {
   "border-radius": 1,
-  "box-shadow": 3
+  "box-shadow": 2
  },
  "src/scene/lenses/legend.css": {
   "border-radius": 1,
@@ -67,7 +67,7 @@
   "border-radius": 2
  },
  "src/ui/shell/shell.css": {
-  "border-radius": 6,
+  "border-radius": 5,
   "box-shadow": 9
  },
  "src/ui/styles/app-01-chrome.css": {

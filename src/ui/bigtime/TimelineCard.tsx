@@ -31,6 +31,7 @@ import { useFollowLive } from './follow.ts';
 import { LINEAR, floorAt, followTol, panPaced, toHeadPaced, zoomPaced } from './moves.ts';
 import { MIN_WIN, SEC, atHead, keyMove, presetWindow, visitAt, visitWindow, type Preset, type PresetView, type Win } from './presets.ts';
 import { BT } from './words.ts';
+import { tapSlop, TAP_MAX_MS, DOUBLE_TAP_MS, DOUBLE_TAP_PX } from '../surface/gesture.ts';
 
 const GRIP = 10;
 const PANES: readonly SegOption<Panel>[] = [{ value: 'story', label: BT.story }, { value: 'graph', label: BT.graph }];
@@ -142,7 +143,7 @@ export function TimelineCard() {
     if (was !== 1) { pinch.current = null; return; }
     downAt.current = null;
     // a tap: a touch that hardly moved and was short (a drag reads the crosshair and does not pin, zoom or open a visit)
-    const isTap = !!d0 && Math.hypot(e.clientX - d0.x, e.clientY - d0.y) < 10 && t - d0.t < 500;
+    const isTap = !!d0 && Math.hypot(e.clientX - d0.x, e.clientY - d0.y) < tapSlop(e.pointerType) && t - d0.t < TAP_MAX_MS;
     // a tap on a phone's "+N" tick (in the band of labels) opens that group, a second tap closes it
     const g = geo.current, tapX = e.clientX - (rect.current?.left ?? 0);
     if (g && g.groups.length && e.clientY - (rect.current?.top ?? 0) < g.top) {
@@ -152,7 +153,7 @@ export function TimelineCard() {
     // a second tap near the first (a finger or the pencil) zooms in 4x at the point; the mouse's double-click does the same (onDouble)
     if (isTap && e.pointerType !== 'mouse') {
       const p = tapped.current;
-      if (p && t - p.t < 320 && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 28) { tapped.current = null; zoomAt(e.clientX); return; }
+      if (p && t - p.t < DOUBLE_TAP_MS && Math.hypot(e.clientX - p.x, e.clientY - p.y) < DOUBLE_TAP_PX) { tapped.current = null; zoomAt(e.clientX); return; }
       tapped.current = { t, x: e.clientX, y: e.clientY };
     }
     const d = dayOf(e.clientX);
