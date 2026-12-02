@@ -25,7 +25,7 @@ import { Toast } from './Toast.tsx';
 import { Diagnostics } from './Diagnostics.tsx';
 import { useKeys } from '../keys/useKeys.ts';
 import { syncTransport } from './transport.ts';
-import { viewRoom, layoutVars, layoutClass, sheetFoot, topBarH } from './room.ts';
+import { viewRoom, layoutVars, layoutClass, sheetFoot, topBarH, stainSlot } from './room.ts';
 import { M } from './metrics.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { showView } from './view-actions.ts';
@@ -125,6 +125,8 @@ function useFreeCamera() {
 function usePublishedLayout(app: React.RefObject<HTMLDivElement | null>, thumb: boolean) {
   const vp = useUi((s) => s.vp);
   const cardH = useActionRoom((s) => s.h);   // (a docked action card's height above the view pill's slot, 0 with none: its own resize observer, ActionCard.tsx)
+  // (the stain pill over the view pill, Lobule and Sinusoid only: the zoom pill and the note ride above it by a transform that glides, --stain-lift)
+  const stain = useShell((s) => stainSlot(s.view));
   const caseUp = useCase((s) => caseBarUp(s.phase));   // (the case bar makes the foot taller: room.ts dockHeight reads it)
   // (the farthest open right-hand panel's reach from the screen's right edge: the zoom pill steps aside by it, one rule for every panel, shell.css)
   const reach = usePanelRoom((s) => panelReach(vp.w, boxesOf(s.boxes)));
@@ -144,9 +146,10 @@ function usePublishedLayout(app: React.RefObject<HTMLDivElement | null>, thumb: 
     if (lv['--bot-occ']) root.style.setProperty('--bot-occ', lv['--bot-occ']);
     // the room a docked action card takes above the dock (23 Nov, Mohammad: the note covered the card's rows): the note, the zoom pill and the figure's names stand above it (shell.css .sh-toast, css3d-over-2d.css), by a transform that glides, never by `bottom`
     root.style.setProperty('--card-occ', px(cardH));
+    root.style.setProperty('--stain-lift', px(stain));
     // the case bar's lift over the play bar's row (case/room.ts): the sums above include it; the zoom pill and the view pill ride up by it with a transform that glides (case.css)
     root.style.setProperty('--case-lift', px(caseLift(d)));
-  }, [app, vp, thumb, cardH, caseUp]);
+  }, [app, vp, thumb, cardH, caseUp, stain]);
 }
 
 /** A case's bar and cards (ui/case/CaseUi.tsx) are their own chunk: a normal load never plays a case, so it neither downloads nor runs them before the first picture (tests/boot-entry.test.ts).

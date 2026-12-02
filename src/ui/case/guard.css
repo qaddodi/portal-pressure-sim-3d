@@ -12,8 +12,8 @@
    a docked action card), and while it is up the note and the zoom pill ride above it by the same transform they ride above that card with, so it never covers them. */
 .sh-root { --case-own-h: 56px; }
 .sh-root:has(.cs-own[data-open="true"]) { --case-occ: calc(var(--case-own-h) + var(--sheet-gap, 8px)); }
-.sh-root:has(.cs-own[data-open="true"]) .zoom-pill { translate: 0 calc(-1 * (var(--sheet-h, 0px) + var(--card-occ, 0px) + var(--case-occ, 0px))); }
-.sh-root:has(.cs-own[data-open="true"]) .sh-toast { translate: 0 calc(-1 * (var(--card-occ, 0px) + var(--case-occ, 0px))); }
+.sh-root:has(.cs-own[data-open="true"]) .zoom-pill { translate: 0 calc(-1 * (var(--sheet-h, 0px) + var(--card-occ, 0px) + var(--case-occ, 0px) + var(--stain-lift, 0px))); }
+.sh-root:has(.cs-own[data-open="true"]) .sh-toast { translate: 0 calc(-1 * (var(--card-occ, 0px) + var(--case-occ, 0px) + var(--stain-lift, 0px))); }
 .cs-own {
   position: absolute; z-index: 3; left: 50%; bottom: calc(var(--safe-b, 0px) + var(--bot-occ, 0px) + var(--sheet-gap, 8px)); width: min(480px, calc(100vw - 24px)); height: var(--case-own-h);
   box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 6px 0 16px; border: 1px solid var(--edge); border-radius: var(--r-sheet); background: var(--glass-tint);
