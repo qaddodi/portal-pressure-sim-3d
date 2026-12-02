@@ -41,7 +41,7 @@ function useSnap(card: ReturnType<typeof cardFor>): Snap | null {
     if (!card) { setS(null); return; }
     const run = () => { const e = envNow(); if (!e) return; const n = snapOf(card, e); setS((p) => (p && sameSnap(p, n) ? p : n)); };
     run();
-    const off = [useEngine.subscribe(run), useParamsTick.subscribe(run), useLens.subscribe(run)];
+    const off = [useEngine.subscribe(run), useParamsTick.subscribe(run), useLens.subscribe(run), useShell.subscribe((s, p) => { if (s.view !== p.view) run(); })];
     return () => off.forEach((f) => f());
   }, [card]);
   return s;
