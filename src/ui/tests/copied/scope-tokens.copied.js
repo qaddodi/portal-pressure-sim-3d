@@ -23,5 +23,14 @@ export const SCOPE_TOKENS = {
   "endo-light-near": "rgb(255, 247, 237)",
   "endo-light-far": "rgb(255, 179, 153)",
   "endo-glint": "rgb(255, 250, 242)",
-  "endo-lumen": "rgb(11, 3, 3)"
+  "endo-lumen": "rgb(11, 3, 3)",
+  "gastric-mucosa": "rgb(236, 146, 116)",
+  "gastric-varix": "rgb(242, 172, 150)",
+  "gastric-varix-base": "rgb(150, 110, 140)",
+  "gastric-speck": "rgb(176, 38, 34)",
+  "gastric-red": "rgb(170, 24, 26)",
+  "gastric-plug": "rgb(238, 232, 216)",
+  "gastric-glue": "rgb(196, 200, 204)",
+  "gastric-glint": "rgb(255, 250, 240)",
+  "gastric-scope-band": "rgb(240, 240, 244)"
 };

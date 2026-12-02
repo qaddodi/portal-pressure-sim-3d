@@ -3,7 +3,11 @@
 //   view     the endoscopic view or Wall mechanics
 //   bands    the band count the model had at the last frame the pane saw
 //   eus      the EUS-PPG measurement: 'idle', 'run' (the needle is working), 'hold' (the result is held a few seconds); `step` the step on show (-1 none)
+//   tap      where the learner asked the scope to look (the Esophagus | Stomach switch, or the fundal varices' Endoscope button), with the model's state it was asked under (gastric.ts siteKey):
+//            it holds until that state changes (a new patient, a bleed starting or stopping), then the model's own choice (gastric.ts siteOf) is back. A key of null is taken at the next look.
+//   site     the site on show (written by the pane), for the figure's scope
 import { create } from 'zustand';
+import type { ScopeSite } from './gastric.ts';
 
 export type EndoView = 'scope' | 'wall';
 export type EusPhase = 'idle' | 'run' | 'hold';
@@ -14,16 +18,23 @@ export interface ScopeState {
   bands: number;
   eus: EusPhase;
   step: number;
+  tap: { site: ScopeSite; key: string | null } | null;
+  site: ScopeSite;
   setActive(on: boolean): void;
   setView(v: EndoView): void;
   setBands(n: number): void;
   setEus(phase: EusPhase, step?: number): void;
+  /** the learner asks for a site (key null: under whatever the model's state is when the pane next looks) */
+  askSite(site: ScopeSite, key?: string | null): void;
+  setSite(site: ScopeSite): void;
 }
 
 export const useScope = create<ScopeState>((set, get) => ({
-  active: false, view: 'scope', bands: 0, eus: 'idle', step: -1,
+  active: false, view: 'scope', bands: 0, eus: 'idle', step: -1, tap: null, site: 'eso',
   setActive: (active) => set({ active }),
   setView: (view) => set({ view }),
   setBands: (bands) => { if (get().bands !== bands) set({ bands }); },
   setEus: (eus, step = -1) => set({ eus, step }),
+  askSite: (site, key = null) => set({ tap: { site, key } }),
+  setSite: (site) => { if (get().site !== site) set({ site }); },
 }));

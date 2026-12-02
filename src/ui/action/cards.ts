@@ -18,6 +18,7 @@ import type { Params } from './params.ts';
 import { EI, NI, piecesOf, STATION_OF, SIN_EDGES, ST, SPAN_HVPG, spanOfEdge, edgeValue, bedStats, vesselReads, flowNum, pressureReading, cellOf, clamp, pct, mult, weeks, lobuleOf, portalBack,
   type Edge, type Env, type Reading, type Status, type SpanDef, type LobuleState } from './read.ts';
 import { lymphDay, lymphText, LYMPH_UNIT } from '../charts/fluid/lymph-day.generated.js';
+import { useScope } from '../tests/endo/scope-state.ts';
 // The nodes a vessel's card is about: the ends of its whole vein, not of the piece the engine happens to give its id
 // (the engine cuts a vein where a shunt or a collateral joins it, so the first piece of the splenic vein
 // ends at a junction node that is on no list of portal or systemic nodes).
@@ -99,7 +100,8 @@ const dopplerOn = (_id: string): Verb => ({ type: 'button', id: 'doppler', label
 function varixVerbs(site: 'eso' | 'gas'): Verb[] {
   const eso = site === 'eso', out: Verb[] = [];
   if (eso) out.push({ type: 'button', id: 'band', label: PROC.band.label, short: 'Band', icon: 'band', run: (a) => { a.action({ kind: 'band' }); }, note: ({ f }) => ((f as unknown as { bands?: number }).bands ? PRESS_NOTE((f as unknown as { bands: number }).bands) : null) });
-  out.push({ type: 'button', id: 'endoscope', label: 'Endoscope', short: 'Scope', icon: 'endoscope', run: (a) => a.feature('endoscopy', 'Endoscope') });
+  // (the scope opens on the lesion whose card asked for it: the fundal varices' card opens it retroflexed in the stomach, scope-state.ts askSite)
+  out.push({ type: 'button', id: 'endoscope', label: 'Endoscope', short: 'Scope', icon: 'endoscope', run: (a) => { useScope.getState().askSite(site); a.feature('endoscopy', 'Endoscope'); } });
   // The tamponade tube. Its gastric balloon is the first step; the esophageal balloon is the second, only on a tube whose gastric balloon is up: switching it on brings
   // the gastric one with it, and letting the gastric one down lets the esophageal one down first.
   out.push({ type: 'toggle', id: 'balloon-gas', key: 'balloonGas', label: 'Gastric balloon', short: 'Gastric balloon', icon: 'balloon', get: (p) => !!p.balloonGas, set: (p, v) => { p.balloonGas = v; if (!v) p.balloonEso = false; }, hist: 'Gastric balloon' });

@@ -19,6 +19,7 @@ import { SYNTH_FS, SYNTH_VS } from '../ui/tests/copied/doppler-synth.copied.js';
 import { SPECTRUM_FS, SPECTRUM_VS } from '../ui/tests/doppler/spectrum-gl.ts';
 import { ENDO_VS } from '../ui/tests/copied/endo-shader.copied.js';
 import { endoShaderSource } from '../ui/tests/endo/endo-under.ts';
+import { GASTRIC_VS, gastricShaderSource } from '../ui/tests/endo/gastric-shader.ts';
 import { LOBULE_PLATE_FS, LOBULE_PLATE_VS } from '../scene/lobule/plate.ts';
 import { CELLS_FS, CELLS_VS } from '../scene/lobule/hepatocytes.ts';
 import { LOBULE_FIELD_FS, LOBULE_FIELD_VS } from '../scene/lobule/field.ts';
@@ -112,6 +113,7 @@ export function rawPrograms(fibroText: string): Program[] {
     rawProgram('doppler spectrum', SYNTH_VS, SYNTH_FS),
     rawProgram('doppler spectrum (chart)', SPECTRUM_VS, SPECTRUM_FS),
     rawProgram('endoscopic field', ENDO_VS, endoShaderSource()),
+    rawProgram('gastric field', GASTRIC_VS, gastricShaderSource()),
   ];
   if (fibro.VS && fibro.FS) out.push(rawProgram('fibroscan map', fibro.VS, highpSamplers(fibro.FS)));
   if (fibro.VS && fibro.SHOW_FS) out.push(rawProgram('fibroscan map (show)', fibro.VS, highpSamplers(fibro.SHOW_FS)));
