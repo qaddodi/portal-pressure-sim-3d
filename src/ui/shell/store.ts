@@ -50,7 +50,7 @@ interface ShellState {
   aboutSection: 'refs' | null;
   menuTab: MenuTab;
   menuQuery: string;
-  helpSection: 'keys' | 'present' | null;
+  helpSection: 'keys' | 'touch' | 'present' | null;
   toast: Toast | null;
   /** The note's clock, drawn as the rule under it (Toast.tsx): it shortens from `from` (share of the note's time left) to nothing over `ms`; paused while held; null for a sticky note. */
   toastRun: ToastRun | null;
@@ -181,4 +181,4 @@ export const useShell = create<ShellState>((set, get) => ({
 }));
 
 /** Open the Guide dialog (at a section). Here, not with the dialog's own code (HelpSheets.tsx): the keys and the Help rows ask for it at boot, the dialog is read in behind the first picture. */
-export const openGuide = (section: 'keys' | 'present' | null = null) => useShell.setState({ sheet: 'guide', helpSection: section });
+export const openGuide = (section: 'keys' | 'touch' | 'present' | null = null) => useShell.setState({ sheet: 'guide', helpSection: section });

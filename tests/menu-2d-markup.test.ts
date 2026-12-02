@@ -9,7 +9,7 @@ const all2d = Object.values(baseCss).join('\n');
 test('Settings, Help and Search are on the 2D app\'s own markup, which its stylesheet styles', () => {
   const settings = src('src/ui/settings/SettingsSheet.tsx'), menu = src('src/ui/shell/Menu.tsx'), search = src('src/ui/search/SearchSheet.tsx'), help = src('src/ui/shell/HelpSheets.tsx');
   // (the rows themselves are the one Row, surface/Row.tsx, since the UI production audit of 2 Dec: tests/surface-row.test.ts)
-  for (const c of ['menu-group', 'menu-title', 'menu-item', '<Row ', 'look-grid', 'look-tile', 'look-chip', 'look-half', 'look-card', 'fig-mp', 'ts-reset']) assert.ok((settings + menu).includes(c), `${c} in the Settings markup`);
+  for (const c of ['menu-group', 'menu-title', 'menu-item', '<Row ', 'look-grid', 'look-tile', 'look-chip', 'look-half', 'look-card', 'fig-mp']) assert.ok((settings + menu).includes(c), `${c} in the Settings markup`);
   for (const c of ['menu-group', 'menu-title', 'menu-item', 'look-grid', 'look-tile', 'ts-reset']) assert.ok(new RegExp(`\\.${c.split(' ')[0]}\\b`).test(all2d), `.${c} is in 2D's stylesheet`);
   // (the palette's backdrop, 2D .pal-back, is the dialog shell's layer since 27 Nov: surface/Dialog.tsx; the box keeps 2D's .pal)
   assert.match(search, /<Dialog id="search"[^>]*className="pal"/);

@@ -11,6 +11,7 @@ import { useShell, type MenuTab } from '../shell/store.ts';
 import { usePresence } from '../surface/presence.ts';
 import { Menu, useMenu } from '../surface/Menu.tsx';
 import { CHECK } from '../surface/Row.tsx';
+import { Field } from '../surface/parts.tsx';
 import { leaveMs, PREVIEW_HIDE_MS, PREVIEW_NEXT_MS, PREVIEW_REST_MS } from '../surface/motion.ts';
 import { D_SMALL, LEAVE_SLACK_MS } from '../motion.ts';
 import { visibleBottom, type PlaceOpts } from '../shell/place.ts';
@@ -388,7 +389,7 @@ export function UMenu() {
   if (hovered) pvLast.current = hovered;
   const field = (
     <label className="um-search"><I n="search" />
-      <input className="um-q" type="search" placeholder="Find a presentation, patient or history" aria-label="Find a presentation, patient or history" autoComplete="off" spellCheck={false}
+      <Field className="um-q" type="search" placeholder="Find a presentation, patient or history" aria-label="Find a presentation, patient or history"
         value={query} onChange={(e) => setQuery(e.target.value)} /><kbd className="um-kb">/</kbd>
     </label>
   );

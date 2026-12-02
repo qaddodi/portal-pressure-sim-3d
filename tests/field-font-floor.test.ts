@@ -18,9 +18,9 @@ function fields(): Field[] {
       if (d.isDirectory()) { if (d.name !== 'engine' && d.name !== 'debug') go(new URL(d.name + '/', u)); continue; }
       if (!d.name.endsWith('.tsx')) continue;
       const text = readFileSync(new URL(d.name, u), 'utf8');
-      for (const m of text.matchAll(/<(input|textarea|select)\b([^>]*?)\/?>/g)) {
+      for (const m of text.matchAll(/<(input|textarea|select|Field)\b([^>]*?)\/?>/g)) {
         const body = m[2]!, cls = /className="([^"]*)"/.exec(body)?.[1] ?? '';
-        out.push({ file: d.name, tag: m[1]!, type: /\btype="([\w-]+)"/.exec(body)?.[1] ?? (m[1] === 'input' ? 'text' : ''), classes: cls.split(/\s+/).filter(Boolean) });
+        out.push({ file: d.name, tag: m[1] === 'Field' ? 'input' : m[1]!, type: /\btype="([\w-]+)"/.exec(body)?.[1] ?? (m[1] === 'input' ? 'text' : ''), classes: cls.split(/\s+/).filter(Boolean) });
       }
     }
   };

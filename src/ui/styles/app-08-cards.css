@@ -572,6 +572,19 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
   /* (The dial as large as its side allows, up to the row's height, so IAP and mmHg at 12 px keep 4 px off the arc: sweep 2, item 20.) */
   .dock-pane > .instrument-view.ab .ab-dial-box { width: min(76px, (100cqi - var(--ab-bw) - 16px) / 2 - 6px); }
 }
+/* The drain's − and + on touch (controls audit, 2 Dec 2026): at 44 px each they do not sit beside the litres in a 84 px column (two 44s are 88). The litres read on top, the two buttons share
+   the row under them, each half the column and 44 px tall; the column takes 88 px at least, and the belly's room is what gives (the dial still fits beside it). A mouse screen is unchanged. */
+@media (pointer: coarse) {
+  .dock-pane > .instrument-view.ab .ab-vol { grid-template-columns: minmax(0, 1fr) auto minmax(88px, 1fr); }
+  #app#app .ab-dp .ab-dp-vol { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "v v" "m p"; height: auto; overflow: hidden; }
+  #app#app .ab-dp .ab-dp-l { grid-area: v; height: 28px; display: grid; place-items: center; }
+  #app#app .ab-dp .ab-dp-vol > .ab-dp-sb:first-child { grid-area: m; }
+  #app#app .ab-dp .ab-dp-vol > .ab-dp-sb:last-child { grid-area: p; }
+  /* every − and + on touch is --hit (44): the drain's two halves and the serum albumin stepper's two ends (the long selector is the sheet's own rule above, which sets a width) */
+  .ab-dp-sb, #app:not(.thumb) .instrument-workspace.side .ab-dp .ab-dp-sb { min-width: 44px; min-height: var(--hit); }
+  #app:not(.thumb) .instrument-workspace.side .ab-dp .ab-dp-sb { width: auto; border-top: 1px solid var(--border-strong); }
+  #app#app .ab-dp-vol.ab-sa { width: 150px; min-height: var(--hit); }
+}
 /* A 320 px phone: the lab tiles take the width their names need (SAAG is short), so "Fluid protein" and "Fluid albumin"
    read whole at 12 px, as on every other size (sweep 2, item 18: they were cut to "Fluid prot…"). */
 @container (max-width: 300px) {

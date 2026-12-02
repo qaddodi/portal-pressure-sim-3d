@@ -35,7 +35,7 @@
 }
 .wg-vmenu.leaving { animation: wg-out var(--d-flip) var(--ease-in) both; pointer-events: none; }
 .wg-vg { padding: 10px 16px 2px; font: var(--caps-w, 600) var(--t-cap, 12px)/1.2 var(--ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
-.wg-vi { display: flex; align-items: center; width: 100%; min-height: var(--hit, 36px); padding: 0 16px; border: 0; border-top: 1px solid var(--hairline); background: none; font: 500 var(--t-lab) var(--ui); color: var(--text); text-align: left; cursor: pointer; }
+.wg-vi { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: var(--hit, 36px); padding: 0 16px; border: 0; border-top: 1px solid var(--hairline); background: none; font: 500 var(--t-lab) var(--ui); color: var(--text); text-align: left; cursor: pointer; }
 .wg-vg + .wg-vi { border-top: 0; }
 .wg-vi[aria-selected="true"] { font-weight: 600; }
 

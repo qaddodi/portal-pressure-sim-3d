@@ -18,6 +18,7 @@ import { useShell } from '../shell/store.ts';
 import { useUi } from '../ui-store.ts';
 import { MenuGroup, MenuItem, MenuToggle } from '../shell/Menu.tsx';
 import { Menu, type MenuPage } from '../surface/Menu.tsx';
+import { Seg } from '../surface/Seg.tsx';
 import { HelpRows } from '../shell/HelpSheets.tsx';
 import { I, Icon } from '../shell/icons.tsx';
 import { barRowsInSettings } from '../shell/room.ts';
@@ -41,28 +42,19 @@ function Switch({ row }: { row: Row }) {
   return <MenuToggle checked={on} icon={ICON[row.label] ?? 'info'} label={row.label} sub={row.hint} onChange={(v) => useSettings.getState().set(key, v)} />;
 }
 
-/** 2D figureMpControl: − · the step in words · +, as `.seg.full.menu-seg.text-size.fig-mp` (ts-a, ts-reset). */
+/**
+ * Figure detail (controls audit, 2 Dec 2026): Soft | Standard | Sharp, the one raised `Seg`, each part saying in its title what it draws at on THIS screen (quality.ts: on a 2x Mac or
+ * iPad Standard and Sharp are both 2x). It was - | name | +, which skipped a step that changed nothing.
+ */
 function FigureDetail() {
   const at = useSettings((s) => s.figureDetail);
-  const set = (i: number) => useSettings.getState().set('figureDetail', Math.max(0, Math.min(FIGURE_DETAIL.length - 1, i)));
-  // what each step does on THIS screen (quality.ts: the ratios the screen divides by a whole number):
-  // on a 2x Mac or iPad Standard and Sharp are both 2x, so + and − go to the next step that changes the picture
   const device = typeof devicePixelRatio === 'number' ? devicePixelRatio : 1;
-  const ratio = (i: number) => figureDpr(i, true, false, device);
-  const said = (i: number) => `${FIGURE_DETAIL[i]!.name}: draws at ${ratio(i)}x on this screen`;
-  const next = (from: number, by: 1 | -1) => { for (let i = from + by; i >= 0 && i < FIGURE_DETAIL.length; i += by) if (ratio(i) !== ratio(from)) return i; return -1; };
-  const up = next(at, 1), down = next(at, -1);
-  const less = UI.settings.find((r) => r.label === 'Figure detail: Less detail')!.label.replace('Figure detail: ', '');
-  const more = UI.settings.find((r) => r.label === 'Figure detail: More detail')!.label.replace('Figure detail: ', '');
+  const options = FIGURE_DETAIL.map((f, i) => ({ value: String(i), label: f.name, title: `${f.name}: draws at ${figureDpr(i, true, false, device)}x on this screen` }));
   return (
     <>
       <div className="menu-title">Figure detail</div>
-      <div className="seg full menu-seg text-size fig-mp" role="group" aria-label="Figure detail">
-        <button type="button" className="ts-a ts-sm" aria-label={less} title={`${less} (softer, runs cooler)`} disabled={down < 0} onClick={() => set(down)}>−</button>
-        <button type="button" className="ts-reset" aria-label={`Figure detail: back to ${FIGURE_DETAIL[1].name}`} aria-pressed={at === 1}
-          title={said(at)} onClick={() => set(1)}>{FIGURE_DETAIL[at].name}</button>
-        <button type="button" className="ts-a ts-lg" aria-label={more} title={`${more} (sharper, runs warmer)`} disabled={up < 0} onClick={() => set(up)}>+</button>
-      </div>
+      <Seg className="fig-mp" label="Figure detail" options={options} value={String(Math.max(0, Math.min(FIGURE_DETAIL.length - 1, at)))}
+        onChange={(v) => useSettings.getState().set('figureDetail', Number(v))} />
     </>
   );
 }

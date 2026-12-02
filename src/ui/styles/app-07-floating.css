@@ -211,9 +211,7 @@
 .um-search { flex: 1; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 10px; border-radius: var(--r-control); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--text-3); cursor: text; }
 .um-search:focus-within { box-shadow: inset 0 0 0 1.5px var(--accent); }
 .um-search > :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; } .um-search > .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
-.um-q { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: var(--fs-14); }
-.um-q::-webkit-search-cancel-button { display: none; }
-.um-q::placeholder { color: var(--text-3); }
+.um-q { height: 100%; }   /* (the field itself is surface/Field.tsx) */
 .um-kb { font: 500 var(--fs-12) var(--font-mono); padding: 0 6px; border-radius: var(--r-control); box-shadow: inset 0 0 0 1px var(--border); color: var(--text-3); }
 .um-x { display: none; }
 .um-cols { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
@@ -633,7 +631,6 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 /* Text size: smaller A, the size (tap to reset), larger A. */
 .text-size button { font-variant-numeric: tabular-nums; }
 .text-size .ts-a { font-family: var(--font-ui); font-weight: 600; flex: 0 0 52px; }
-.text-size .ts-sm { font-size: var(--fs-12); } .text-size .ts-lg { font-size: var(--fs-20); }
 .text-size .ts-reset { flex: 1; font-size: var(--fs-12); background: var(--surface); color: var(--text); box-shadow: var(--shadow-1); }   /* (the size in use, raised at every size: at 200 % it had turned grey, sweep batch 04) */
 .text-size button:disabled { opacity: 1; color: var(--text-3); cursor: default; }
 

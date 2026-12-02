@@ -553,11 +553,6 @@
   "phone": 10,
   "ipad": 10
  },
- ".pal-input": {
-  "phone": 24,
-  "ipad": 24,
-  "mouse": 16
- },
  ".pal-item": {
   "phone": 4,
   "ipad": 4,
@@ -724,16 +719,6 @@
   "ipad": 12,
   "mouse": 4
  },
- ".sh-glnote .sh-glnote-alt": {
-  "phone": 24.5,
-  "ipad": 24.5,
-  "mouse": 16.5
- },
- ".sh-glnote button": {
-  "phone": 12,
-  "ipad": 12,
-  "mouse": 4
- },
  ".sh-lazyfail button": {
   "phone": 8,
   "ipad": 8
@@ -781,21 +766,6 @@
   "phone": 26.5,
   "ipad": 26.5,
   "mouse": 18.5
- },
- ".text-size .ts-lg": {
-  "phone": 19,
-  "ipad": 19,
-  "mouse": 11
- },
- ".text-size .ts-reset": {
-  "phone": 29,
-  "ipad": 29,
-  "mouse": 21
- },
- ".text-size .ts-sm": {
-  "phone": 29,
-  "ipad": 29,
-  "mouse": 21
  },
  ".tf-hit": {
   "phone": 26.5,
@@ -954,18 +924,8 @@
   "ipad": 16,
   "mouse": 8
  },
- ".um-q": {
-  "phone": 26.5,
-  "ipad": 26.5,
-  "mouse": 18.5
- },
  ".um-row": {
   "mouse": 8
- },
- ".umenu.sheet .um-q": {
-  "phone": 24,
-  "ipad": 24,
-  "mouse": 16
  },
  ".vdock .tl-hist": {
   "phone": 6,
@@ -1037,31 +997,6 @@
   "ipad": 8
  },
  ":is(.treat-tabs, .ws-tabs) .instr-tab": {
-  "mouse": 6
- },
- ":root .cmp-table-btn": {
-  "phone": 12,
-  "ipad": 12,
-  "mouse": 4
- },
- ":root .dop-tint": {
-  "phone": 14,
-  "ipad": 14,
-  "mouse": 6
- },
- ":root .fr-rc": {
-  "phone": 14,
-  "ipad": 14,
-  "mouse": 6
- },
- ":root .instrument-workspace .dop-tint": {
-  "phone": 14,
-  "ipad": 14,
-  "mouse": 6
- },
- ":root .t-card .dop-tint": {
-  "phone": 14,
-  "ipad": 14,
   "mouse": 6
  },
  ":where(.ac-card button": {

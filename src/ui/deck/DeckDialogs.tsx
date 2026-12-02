@@ -5,6 +5,7 @@ import { addText } from '../talk/library.ts';
 import { W } from './words.ts';
 import { ActionRow, Button } from '../surface/Button.tsx';
 import { Dialog } from '../surface/Dialog.tsx';
+import { Field } from '../surface/parts.tsx';
 
 function Body({ d }: { d: DeckDialog }) {
   const field = useRef<HTMLInputElement>(null);
@@ -17,7 +18,7 @@ function Body({ d }: { d: DeckDialog }) {
   switch (d.kind) {
     case 'ask': return (<>
       <h2>{d.title}</h2>
-      <label className="sh-field"><span>{d.label}</span><input ref={field} type="text" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') d.done(text); }} autoComplete="off" /></label>
+      <label className="sh-field"><span>{d.label}</span><Field ref={field} variant="boxed" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') d.done(text); }} /></label>
       <ActionRow><Button kind="secondary" onClick={() => d.done(null)}>{W.cancel}</Button><Button kind="primary" onClick={() => d.done(text)}>{d.yes}</Button></ActionRow>
     </>);
     case 'confirm': return (<>
@@ -26,7 +27,7 @@ function Body({ d }: { d: DeckDialog }) {
     </>);
     case 'link': return (<>
       <h2>{W.copyDialogTitle}</h2><p>{W.copyDialogBody}</p>
-      <input ref={field} className="sh-field-in" type="text" readOnly value={d.url} aria-label="Link" onFocus={(e) => e.currentTarget.select()} />
+      <Field ref={field} variant="boxed" className="sh-field-in" readOnly value={d.url} aria-label="Link" onFocus={(e) => e.currentTarget.select()} />
       <ActionRow><Button kind="secondary" onClick={() => d.done()}>{W.done}</Button></ActionRow>
     </>);
     case 'import': return (<>

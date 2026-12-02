@@ -12,7 +12,7 @@ import { buildCommands } from './commands.ts';
 import { readMetric } from '../tests/dock/layout-snap.ts';
 import { restPass, cancelRest } from '../tests/dock/rest-pass.ts';
 import { Dialog } from '../surface/Dialog.tsx';
-import { CloseX } from '../surface/parts.tsx';
+import { CloseX, Field } from '../surface/parts.tsx';
 import { useSurfaceMode } from '../surface/mode.ts';
 import type { CancelBy } from '../surface/dialog-fit.ts';
 
@@ -89,8 +89,8 @@ export function SearchSheet() {
     <Dialog id="search" size="l" open={open} label="Command palette" onCancel={cancel} initialFocus={input} className="pal">
       <div className="pal-top">
         <Icon n="search" className="pal-ic" />
-        <input ref={input} className="pal-input" type="text" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder={UI.search.placeholder[phone ? 0 : 1]} aria-label={UI.topbar.find((t) => t.id === 'btnPalette')!.label!}
-          role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="pal-list" aria-activedescendant={hits[at] ? `pal-opt-${at}` : undefined} autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go" />
+        <Field ref={input} className="pal-input" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder={UI.search.placeholder[phone ? 0 : 1]} aria-label={UI.topbar.find((t) => t.id === 'btnPalette')!.label!}
+          role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="pal-list" aria-activedescendant={hits[at] ? `pal-opt-${at}` : undefined} enterKeyHint="go" />
         <CloseX className="pal-x" label="Close search" onClose={() => cancel('x')} />
       </div>
       <div ref={listEl} className="pal-list glides" id="pal-list" role="listbox" aria-label="Results">

@@ -7,6 +7,7 @@ import { usePresence } from '../../surface/presence.ts';
 import { useOutsidePress, usePopupOf } from '../../surface/outside.ts';
 import { D_SMALL, LEAVE_SLACK_MS } from '../../motion.ts';
 import { readBox } from '../../layout-snap.ts';
+import { CHECK } from '../../surface/Row.tsx';   // (the chosen vessel is told by weight and the one check, as every list: owner's pick, 2 Dec)
 
 /** `side` is the edge of the button the list lines up with: the card backs' button sits at the row's right ('end'), the Tests Doppler's at the left of its head ('start'). */
 export function VesselMenu({ value, onPick, side = 'end', className }: { value: string; onPick(id: string): void; side?: 'start' | 'end'; className?: string }): ReactNode {
@@ -68,7 +69,8 @@ export function VesselMenu({ value, onPick, side = 'end', className }: { value: 
             <div key={g.group} role="group" aria-label={g.group}>
               <div className="wg-vg">{g.group}</div>
               {g.vessels.map((v) => (
-                <button key={v.id} type="button" role="option" aria-selected={v.id === value} className="wg-vi" onClick={() => { onPick(v.id); setOpen(false); }}>{v.name}</button>
+                <button key={v.id} type="button" role="option" className="wg-vi" aria-selected={v.id === value} aria-current={v.id === value ? 'true' : undefined}
+                  onClick={() => { onPick(v.id); setOpen(false); }}><span>{v.name}</span>{CHECK}</button>
               ))}
             </div>
           ))}

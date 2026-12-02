@@ -114,7 +114,7 @@
 /* the library's dialogs (a name, a link, the import box) */
 .sh-dialog--deck { overflow: hidden; }
 .sh-field { display: grid; gap: 6px; margin: 0 0 18px; font: 600 var(--t-lab) / 1.2 var(--ui); color: var(--text-2); }
-.sh-field input, .sh-field-in, .sh-imp { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border-radius: var(--r-card); border: 1px solid var(--edge); background: var(--bg); color: var(--text); font: 400 var(--t-body) / 1.35 var(--ui); }
+.sh-imp { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border-radius: var(--r-card); border: 1px solid var(--edge); background: var(--bg); color: var(--text); font: 400 var(--t-body) / 1.35 var(--ui); }
 .sh-field-in { margin: 0 0 18px; }
 .sh-imp { display: block; margin: 12px 0 14px; resize: none; font: 400 var(--t-lab) / 1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .sh-err { margin: 0 0 12px; color: var(--danger); font: 600 var(--t-body) / 1.35 var(--ui); }
@@ -224,4 +224,7 @@ html.thumb-ui:has(.sh-toast[data-on="true"]) .stage-credit { opacity: 0; pointer
 @media (max-width: 419px) { .nb-views.nb-stain #stainSeg button { gap: 4px; padding: 0 6px 0 4px; } .ns-drop { --tile: 16px; } }
 @media (max-width: 359px) { .nb-views.nb-stain #stainSeg button { gap: 4px; padding: 0 6px 0 3px; font-size: var(--fs-12); } .ns-drop { --tile: 14px; } }
 @media (max-width: 319px) { .nb-views.nb-stain #stainSeg button { gap: 0; padding: 0 4px; } .ns-drop { display: none; } }
+/* Help > Touch: the gesture in words above what it does (a gesture's words are longer than a key, so they wrap instead of sitting in a key's box) */
+.sh-touch > div { display: grid; justify-content: stretch; gap: 2px; }
+.sh-touch kbd { order: -1; border: 0; padding: 0; white-space: normal; color: var(--text); font: 600 var(--t-body) / 1.25 var(--ui); }
 }
