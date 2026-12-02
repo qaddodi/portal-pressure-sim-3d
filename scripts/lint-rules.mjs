@@ -284,6 +284,15 @@ export const RULES = {
       return false;
     },
   },
+  /** A chart word's width is measured, never guessed (treatment card review, 2 Dec): `String(t).length * f * 0.56` planned the key's columns, the dots' names and the cut-off tags
+   *  narrower or wider than Inter draws them, so gaps went ragged and words landed off their planned spots. Plan with measure() (src/ui/charts/measure.ts, Inter's own advances). */
+  'guessed-text-width': {
+    applies: (p) => under(p, 'src/ui'),
+    visit: (n) => n.type === 'BinaryExpression' && n.operator === '*' && [n.left, n.right].some((e) => {
+      e = unwrap(e);
+      return e?.type === 'MemberExpression' && !e.computed && e.property.name === 'length' && callName(e.object) === 'String';
+    }),
+  },
 };
 
 /** Lint source texts: files is [{ path, text }] with repo-relative '/' paths. Returns every hit. */
