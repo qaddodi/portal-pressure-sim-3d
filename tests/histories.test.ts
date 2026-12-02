@@ -116,8 +116,10 @@ test('the row says where the patient is today, in the model\'s numbers', () => {
     assert.deepEqual(meta.state, stateOf(b.now, c.state));
     assert.ok(stateLine(meta.state).length <= 48, `${c.id}: one line on a phone (${stateLine(meta.state)})`);
   }
-  assert.equal(stateLine(stateOf(by('hist-tips-narrowed').now, ['tips', 'ppg'])), `TIPS 8 mm, PPG ${by('hist-tips-narrowed').now.ppg.toFixed(1)} · high`);
-  assert.equal(stateOf({ ...by('hist-bleed').now, ppg: 11.99 }, ['ppg'])[0]!.tone, undefined, 'under the red line it is not coloured');
+  // (a stent is in: the gradient is the PSG against its target of 12, F-17)
+  assert.equal(stateLine(stateOf(by('hist-tips-narrowed').now, ['tips', 'ppg'])), `TIPS 8 mm, PSG ${by('hist-tips-narrowed').now.ppg.toFixed(1)} · over 12`);
+  assert.equal(stateOf({ ...by('hist-bleed').now, tipsMm: null, ppg: 11.99 }, ['ppg'])[0]!.tone, undefined, 'under the red line it is not coloured');
+  assert.equal(stateOf({ ...by('hist-bleed').now, tipsMm: 8, ppg: 11.9 }, ['ppg'])[0]!.tone, undefined, 'a stent gradient under its target of 12 is not coloured');
   assert.equal(lengthWords(120), '4 months in');
   assert.equal(lengthWords(30), '4 weeks in');
 });

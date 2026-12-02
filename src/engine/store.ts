@@ -3,7 +3,7 @@
 //  - `latest`: the newest engine frame, held outside React (the clock's engine phase reads it every frame; nothing re-renders for it).
 import { create } from 'zustand';
 import type { EngineFrame, Metrics } from './hales/host/protocol.d.ts';
-import { hvpgBlockedBy } from './hv-flag.ts';
+import { hvpgBlockedBy, stentedBy } from './hv-flag.ts';
 
 export type EngineStatus = 'booting' | 'ready' | 'crashed';
 
@@ -16,11 +16,13 @@ interface EngineState {
   pv: number | null; ivc: number | null; ra: number | null;
   /** the shown patient's hepatic vein is blocked: the HVPG above cannot be measured (hv-flag.ts), and every card says so in its place */
   hvBlocked: boolean;
+  /** the shown patient has a stent in (a TIPS or a DIPS): the HVPG is hidden and the gradient across the stent is shown in its place (hv-flag.ts PSG, F-17) */
+  stented: boolean;
   crash: string | null;
   frames: number;
 }
 
-export const useEngine = create<EngineState>(() => ({ status: 'booting', presetId: null, hvpg: null, whvp: null, fhvp: null, pv: null, ivc: null, ra: null, hvBlocked: false, crash: null, frames: 0 }));
+export const useEngine = create<EngineState>(() => ({ status: 'booting', presetId: null, hvpg: null, whvp: null, fhvp: null, pv: null, ivc: null, ra: null, hvBlocked: false, stented: false, crash: null, frames: 0 }));
 
 export const latest: { frame: EngineFrame | null; version: number } = { frame: null, version: 0 };
 
@@ -91,6 +93,8 @@ export function adoptFrame(f: EngineFrame) {
   // (the vein the HVPG is read in, blocked or open, as the shown parameters have it: the readouts, the dock and the cards say "Not measurable" where the number would be)
   const blocked = hvpgBlockedBy(shownParams());
   if (s.hvBlocked !== blocked) useEngine.setState({ hvBlocked: blocked });
+  const stented = stentedBy(shownParams());
+  if (s.stented !== stented) useEngine.setState({ stented });
   if (s.status === 'booting' && s.presetId) useEngine.setState({ status: 'ready' });
   useEngine.setState((st) => ({ frames: st.frames + 1 }));
 }

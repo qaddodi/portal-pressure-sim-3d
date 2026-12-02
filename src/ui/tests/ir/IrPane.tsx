@@ -28,7 +28,15 @@ import { usePaneHost } from '../Cv.tsx';
 import { OwnerNote, useBlocker } from '../OwnerNote.tsx';
 import { useTalkOn } from '../../../state/deck.ts';
 import { fadeAttrs } from '../../fade.tsx';
+import { PSG, psgAtTarget } from '../../../engine/hv-flag.ts';
 
+/** The one gradient a stented patient reads (the HVPG is hidden beside a stent: hv-flag.ts PSG, F-17), with its target. */
+const psgRow = (psg: number | null) => (
+  <div key="psg" title={PSG.why}>
+    <dt>{PSG.short}</dt>
+    <dd data-sev={psg == null ? undefined : psgAtTarget(psg) ? 'ok' : 'caution'}>{psg == null ? '—' : `${psg.toFixed(1)} · ${(psgAtTarget(psg) ? PSG.ok : PSG.over).toLowerCase()}`}</dd>
+  </div>
+);
 const touch = (e: React.PointerEvent, go: () => void, disabled: boolean) => { if (e.pointerType !== 'mouse' && !disabled) go(); };
 const KV: [keyof ReturnType<typeof values>, string][] = [['fhvp', 'FHVP'], ['whvp', 'WHVP'], ['hvpg', 'HVPG']];
 
@@ -44,6 +52,9 @@ function Measure({ h }: { h: number }) {
   const mode = useTalkOn() ? 'deck' : 'free', measured = useMeasured((s) => s.hvpgMeasured);
   const ph = phase(), running = hvpgRunning(), other = useBlocker('ir'), isBusy = busy() || !!other;
   const side = sideOf({ ph, t: R.t, started: R.t0 != null, blocked: R.blocked, blockedNow: hvBlocked(shownParams()), v: values(), hasFrame: !!latest.frame });
+  // (a stent is in: no HVPG is read or written, the gradient across the stent is, against its target: hv-flag.ts PSG, F-17)
+  const stented = useEngine((s) => s.stented), pvNow = useEngine((s) => s.pv), ivcNow = useEngine((s) => s.ivc);
+  const psg = stented && pvNow != null && ivcNow != null ? Math.round((pvNow - ivcNow) * 10) / 10 : null;
   const ppg = ppgShown(), watch = watchButtons();
   const caption = procSay() || '', ppgSegs = caption ? [] : ppgCaptionSegs();
   return (
@@ -53,7 +64,7 @@ function Measure({ h }: { h: number }) {
           <Icon n="catheter" /><span>{measureLabel(running, !!R.result)}</span>
         </button>
         <dl className="hvpg-kv">
-          {KV.map(([k, name]) => (
+          {stented ? psgRow(psg) : KV.map(([k, name]) => (
             <div key={k}><dt>{name}</dt><dd data-sev={side.sev[k] || undefined} data-nm={side.nm[k] ? '1' : undefined}>{side.texts[k]}</dd></div>
           ))}
         </dl>
@@ -68,7 +79,7 @@ function Measure({ h }: { h: number }) {
           </ol>
         )}
         <OwnerNote me="ir" />
-        <p className="ctl-sub hvpg-caption eq-line" aria-live="polite">{ppgSegs.length ? <Toned segs={ppgSegs} /> : caption || side.caption}</p>
+        <p className="ctl-sub hvpg-caption eq-line" aria-live="polite">{ppgSegs.length ? <Toned segs={ppgSegs} /> : caption || (stented && ph === 'idle' ? PSG.why : side.caption)}</p>
         <div className="hvpg-procs" role="group" aria-label="Play a procedure on the anatomy">
           <span className="hvpg-procs-k">Watch</span>
           {watch.map((b) => (

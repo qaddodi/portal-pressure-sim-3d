@@ -27,3 +27,4 @@ export const TOKEN_OF_SEV = cuts.TOKEN_OF_SEV as Record<Sev, string>;
 
 // "Not measurable" (the one place that decides it): src/engine/hv-flag.ts, re-exported here with the other cut-off words.
 export { NOT_MEASURABLE, NOT_MEASURABLE_WHY, HV_BLOCKED_KEY, hvpgBlockedBy, hvpgNotMeasurable, readingNotMeasurable, HV_READINGS, flagFp, flagStep } from '../engine/hv-flag.ts';
+export { stentedBy, hvpgBesideStent, PSG, psgAtTarget } from '../engine/hv-flag.ts';
