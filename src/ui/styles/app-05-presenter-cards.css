@@ -37,7 +37,7 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .pz-bar { --gl-glass: 0; background: var(--glass-tint); } }
 @media (prefers-reduced-transparency: reduce) { .pz-bar { background: color-mix(in srgb, var(--surface) 96%, transparent); } }
 .app.pz-hi .pz-bar { background: color-mix(in srgb, var(--surface) 92%, transparent); border-color: color-mix(in srgb, var(--text) 32%, transparent); }
-.pz-bar .ib { width: 40px; height: 40px; border-radius: var(--r-control); transition: opacity var(--d-small) var(--ease), scale var(--d-flip) var(--ease); }
+.pz-bar .ib { width: max(40px, var(--hit)); height: max(40px, var(--hit)); border-radius: var(--r-control); transition: opacity var(--d-small) var(--ease), scale var(--d-flip) var(--ease); }
 @media (hover: hover) { .pz-bar .ib { --hv-bg: color-mix(in srgb, var(--text) 8%, transparent); } .pz-bar .ib:hover::before { opacity: 1 } }
 .pz-bar .ib.pzb-next:not(:disabled) { color: var(--accent); }
 @media (hover: hover) { .pz-bar .ib.pzb-next:not(:disabled) { --hv-bg: var(--accent-soft); } .pz-bar .ib.pzb-next:not(:disabled):hover::before { opacity: 1 } .pz-bar .ib.pzb-next:not(:disabled):hover { color: var(--accent-ink); } }
@@ -57,7 +57,7 @@
 .pz-bar.pzb-pill > :first-child, .pz.stack .pz-bar > :first-child { margin-left: -1px; }
 .pz-bar.pzb-pill > :last-child, .pz.stack .pz-bar > :last-child { margin-right: -1px; }
 .pz-bar.idle { opacity: 0; pointer-events: none; transform: translateY(8px); }
-.pz-bar .pzb-n { min-width: 5.4em; text-align: center; padding: 0 4px; font: 600 var(--fs-14) var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-2); white-space: nowrap; }
+.pz-bar .pzb-n { min-height: max(40px, var(--hit)); min-width: 5.4em; text-align: center; padding: 0 4px; font: 600 var(--fs-14) var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-2); white-space: nowrap; }
 /* The scale switch (a slide's scales; presenter.js paintScales): Explore's three words on the bar's frosted glass, the slide's own scale in a
    soft inner pill that eases from word to word. Mac and iPad landscape: in the counter's row, 8 px left of the counter pill. A phone and an
    upright iPad (.stack): centred 8 px above the teaching card's glass. It comes in and leaves with the teaching card, in its fade. */   /* (the words are 34 px tall inside the pill's 44: the pill's padding and border take touches too) */
@@ -497,7 +497,7 @@
 .pz.stack .pz-tool .dop-stats dd { font-size: var(--s-body); white-space: nowrap; }
 .pz.stack .pz-table td.note { min-width: 6.5em; }
 /* The count opens the slide list; a running time-lapse shows that Next skips it. */
-.pz-bar button.pzb-n { border: 0; background: none; border-radius: var(--r-control); min-height: 40px; padding: 0 10px; font-weight: 500; cursor: pointer; transition: none; }
+.pz-bar button.pzb-n { border: 0; background: none; border-radius: var(--r-control); min-height: max(40px, var(--hit)); padding: 0 10px; font-weight: 500; cursor: pointer; transition: none; }
 .pz.stack .pz-bar button.pzb-n { min-height: 44px; }
 .pz-bar button.pzb-n[aria-expanded="true"] { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
 @media (hover: hover) { .pz-bar button.pzb-n { --hv-bg: color-mix(in srgb, var(--text) 8%, transparent); } .pz-bar button.pzb-n:hover::before { opacity: 1 } .pz-bar button.pzb-n:hover { color: var(--text); } }

@@ -25,7 +25,7 @@
 .dop-modes { display: flex; gap: 2px; flex: none; padding: 2px; border-radius: 9px; background: var(--surface-2); }
 .dop-mode-opt { height: 26px; padding: 0 10px; border: 0; border-radius: 7px; background: none; color: var(--text-2); cursor: pointer; font: 600 var(--fs-12) var(--font-ui); white-space: nowrap; transition: none; }
 @media (hover: hover) { .dop-mode-opt:hover { color: var(--text); } }
-.dop-mode-opt[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); }
+.dop-mode-opt[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-raised); }
 .dop-mode-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .dop-btns { align-items: center; }
 .instrument-workspace .dop-inv { width: 30px; padding: 0; justify-content: center; }

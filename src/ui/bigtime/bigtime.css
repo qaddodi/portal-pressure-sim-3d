@@ -25,7 +25,7 @@
    the track is --surface-2, the lifted part --surface with the same soft edge, the other part --text-2, so it is as quiet in light as in dark (a track mixed with literal black was a heavy dark grey on the cream sheet, owner 2 Dec). */
 .bt-seg { --bt-seg-r: 14px; flex: 1; display: flex; gap: 2px; padding: 4px; border-radius: var(--bt-seg-r); background: var(--surface-2); align-self: center; }
 .bt-seg button { flex: 1; padding: 9px 6px; border-radius: calc(var(--bt-seg-r) - 3px); text-align: center; color: var(--text-2); transition: color var(--d-small) var(--ease), background-color var(--d-small) var(--ease); }
-.bt-seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); }
+.bt-seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-raised); }
 .bt .bt-done { margin-left: auto; padding: 0; border: 0; background: none; font: 600 var(--t-body) / 1.2 var(--ui); color: var(--accent); }
 .bt-body { position: relative; flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; container-type: size; }
 .bt-body::-webkit-scrollbar { display: none; }

@@ -47,9 +47,10 @@ function mediaOk(ctx: string, d: Device): boolean {
 }
 
 // ── custom properties and lengths ───────────────────────────────────────────
-export function rootVars(rules: Rule[]): Map<string, string> {
+/** The custom properties `:root` (or `html`) gives on a device: a block inside a media query counts only where the device meets it, and a later block wins (tokens.css says --hit: 36px, tap-size.css lifts it to 44 on touch). */
+export function rootVars(rules: Rule[], d: Device): Map<string, string> {
   const m = new Map<string, string>();
-  for (const r of rules) if (/^(:root|html)\b/.test(r.sel) && !/\[/.test(r.sel)) for (const dcl of r.decls) if (dcl.prop.startsWith('--') && !m.has(dcl.prop)) m.set(dcl.prop, dcl.value);
+  for (const r of rules) if (/^(:root|html)$/.test(r.sel) && mediaOk(r.ctx, d)) for (const dcl of r.decls) if (dcl.prop.startsWith('--')) m.set(dcl.prop, dcl.value);
   return m;
 }
 function sub(v: string, vars: Map<string, string>, depth = 0): string {
@@ -160,7 +161,8 @@ export function measure(): { controls: Control[]; scanned: number; tappable: num
   const rules: Rule[] = [];
   let order = 0;
   for (const [path, css] of stylesheets()) { const r = parseCss('src/' + path, css, order); order += r.length + 1; rules.push(...r); }
-  const vars = rootVars(rules);
+  const varsOf = {} as Record<Device['id'], Map<string, string>>;
+  for (const d of DEVICES) varsOf[d.id] = rootVars(rules, d);
   const tapClasses = tappableClasses();
   // every (selector part) of every rule, once
   const rows: Row[] = [];
@@ -190,6 +192,7 @@ export function measure(): { controls: Control[]; scanned: number; tappable: num
     if (!ownSize && !bare) continue;
     const sizes = {} as Record<Device['id'], Size>;
     for (const d of DEVICES) {
+      const vars = varsOf[d.id];
       const live = (w: Row): boolean => applies(w, e) && mediaOk(w.rule.ctx, d);
       const cas = rows.filter((w) => !w.c.pseudoEl && live(w)).sort((a, b) => cmpSpec(a.spec, b.spec) || a.rule.order - b.rule.order);
       const get = (...names: string[]): string | undefined => { let v: string | undefined; for (const w of cas) for (const dc of w.rule.decls) if (names.includes(dc.prop)) v = dc.value; return v; };
@@ -243,4 +246,45 @@ export function shortSide(s: Size): number | null {
 }
 export function under(c: Control, id: Device['id']): boolean {
   const s = shortSide(c.sizes[id]); return s != null && s < (id === 'mouse' ? MOUSE_MIN : TOUCH_MIN);
+}
+
+// ── the ratchet ─────────────────────────────────────────────────────────────
+/** How far under its floor a control stands on each device it is under on (px, one decimal): 44 − short side on a phone or an iPad, 36 − short side on a mouse screen. A device it clears is absent. */
+export type Shortfall = Partial<Record<Device['id'], number>>;
+export function shortfallOf(c: Control): Shortfall {
+  const out: Shortfall = {};
+  for (const d of DEVICES) if (under(c, d.id)) out[d.id] = Math.round(((d.id === 'mouse' ? MOUSE_MIN : TOUCH_MIN) - shortSide(c.sizes[d.id])!) * 10) / 10;
+  return out;
+}
+/** Every control that is under a floor on some device, by its key: the baseline's shape. */
+export function offenders(controls: Control[]): Record<string, Shortfall> {
+  const out: Record<string, Shortfall> = {};
+  for (const c of controls) { const s = shortfallOf(c); if (Object.keys(s).length) out[c.key] = s; }
+  return out;
+}
+/** What the baseline does not allow: a control that is not in it, and a shortfall that is larger than it states. Anything smaller or gone is fine (`stale` lists those so the baseline can be lowered). */
+export function judgeTaps(now: Record<string, Shortfall>, baseline: Record<string, Shortfall>): { fresh: string[]; worse: string[]; stale: string[] } {
+  const fresh: string[] = [], worse: string[] = [], stale: string[] = [];
+  for (const [key, s] of Object.entries(now)) {
+    const b = baseline[key];
+    if (!b) { fresh.push(`${key}: ${JSON.stringify(s)}`); continue; }
+    for (const [id, v] of Object.entries(s) as [Device['id'], number][]) if (b[id] == null || v > b[id]! + 0.05) worse.push(`${key} on ${id}: ${v} px short, the baseline allows ${b[id] ?? 'none'}`);
+  }
+  for (const [key, b] of Object.entries(baseline)) {
+    const s = now[key];
+    if (!s) { stale.push(key); continue; }
+    if ((Object.entries(b) as [Device['id'], number][]).some(([id, v]) => s[id] == null || s[id]! < v - 0.05)) stale.push(key);
+  }
+  return { fresh, worse, stale };
+}
+/** The baseline lowered to what stands now: only entries still under, each device no larger than before (a new control or a larger shortfall is never written). */
+export function lowered(now: Record<string, Shortfall>, baseline: Record<string, Shortfall>): Record<string, Shortfall> {
+  const out: Record<string, Shortfall> = {};
+  for (const key of Object.keys(baseline).sort()) {
+    const s = now[key]; if (!s) continue;
+    const e: Shortfall = {};
+    for (const [id, v] of Object.entries(s) as [Device['id'], number][]) if (baseline[key]![id] != null) e[id] = Math.min(v, baseline[key]![id]!);
+    if (Object.keys(e).length) out[key] = e;
+  }
+  return out;
 }
