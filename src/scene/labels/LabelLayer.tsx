@@ -344,10 +344,15 @@ function paint(r: Rec, d: Draw, ctl: LabelController): void {
   if (op !== r.op) { el.style.opacity = op; r.op = op; }
   const ringOp = String(Math.round(d.ringAlpha * 1000) / 1000);
   if (d.kind === 'key') {
-    // (the pill's height as its least, so the two read as one island; where it is joined to the pill, for the stylesheet's square inner corners)
+    // (the pill's height as its least, so the two are one control; where it is joined to the pill)
     const dock = d.dock, minh = `${dock?.minH ?? 0}px`, at = dock?.at ?? '';
     if (el.style.getPropertyValue('--lb-key-minh') !== minh) el.style.setProperty('--lb-key-minh', minh);
     if ((el.getAttribute('data-at') ?? '') !== at) { if (at) el.setAttribute('data-at', at); else el.removeAttribute('data-at'); }
+    // (its box, for the pill: the pill's one glass grows by it to take the key in, PresenterBar; written only when it changes, never per frame)
+    if (dock) {
+      const w = Math.round(dock.box.x1 - dock.box.x0), h = Math.round(dock.box.y1 - dock.box.y0), was = useLabels.getState().keyBox;
+      if (!was || was.w !== w || was.h !== h) useLabels.getState().set({ keyBox: { w, h } });
+    }
     return;
   }
   // a new spot or form is taken while the label is invisible: its size and words are written then, never in a visible frame
