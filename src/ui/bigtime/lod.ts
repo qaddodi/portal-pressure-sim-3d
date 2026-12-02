@@ -138,8 +138,9 @@ export const SMOOTH_PX = 6;
 export const smoothWidthS = (secPerPixel: number, stretchS: number): number => Math.max(1e-3, Math.min(Math.max(secPerPixel * SMOOTH_PX, SMOOTH_FLOOR_S), stretchS / 3));
 
 /**
- * A band regrouped into buckets of `smoothWidthS` (how much a pixel spans, in px, and no less than about three breaths): every wiggle shorter than a bucket is averaged out of the line, so the line's wiggle falls
- * as the time a pixel spans grows. Each bucket's mean is the mean of its bins' means, its trough the lowest trough and its peak the highest peak, so no peak is lost. x is each bucket's centre.
+ * A band regrouped into buckets of `smoothWidthS` (six pixels of time, and no less than about three breaths): every wiggle shorter than a bucket is averaged out of the line,
+ * so the line's wiggle falls as the time a pixel spans grows. Each bucket's mean is the mean of its bins' means, its trough the lowest trough and its peak the highest peak,
+ * so no peak is lost. x is each bucket's centre (the first and last sit on the stretch's ends).
  */
 export function bucketBand(
   x: ArrayLike<number>, lo: ArrayLike<number>, hi: ArrayLike<number>, mean: ArrayLike<number>, n: number, secPerPixel: number,
