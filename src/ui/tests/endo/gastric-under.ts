@@ -67,7 +67,10 @@ const lerp3 = (a: V3, b: V3, t: number, out: Float32Array, k: number) => { out[k
 
 /** The varices' pieces sized by the varix (grow: 0 the smallest, 1 the largest) and weighted by how much of each type shows (a type that leaves sinks into the wall). */
 export function gastricInputs(st: GastricState, out?: GastricInputs): GastricInputs {
-  const o = out ?? { pieces: new Float32Array(MAX_PIECES * 8), range: [0, 0, 0, 0], bounds: new Float32Array(8), cast: new Float32Array(CASTS * 4), spot: new Float32Array(SPOTS * 4), trail: [0, 0, 0, 0] };
+  const o = out ?? {
+    pieces: new Float32Array(MAX_PIECES * 8), range: [0, 0, 0, 0], bounds: new Float32Array(8),
+    cast: new Float32Array(CASTS * 4), spot: new Float32Array(SPOTS * 4), trail: [0, 0, 0, 0],
+  };
   const sc = scene(), g = Math.min(1, Math.max(0, st.grow));
   let i = 0, heavy: SarinType | null = null;
   for (let k = 0; k < SARIN_TYPES.length; k++) {

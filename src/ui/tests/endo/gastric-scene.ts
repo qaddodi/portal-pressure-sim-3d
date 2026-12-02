@@ -250,7 +250,8 @@ export function scene(): Scene {
   const at0 = tubeLen[iE]!;
   for (let i = 0; i < tubeLen.length; i++) tubeLen[i] = tubeLen[i]! - at0;
 
-  const vxWall = (pieces: Piece[], k: 0 | 1) => (p: V3) => smin(wall(p), pieces.reduce((d, q) => Math.min(d, k ? capsule(p, q.a1, q.b1, q.ra1, q.rb1) : capsule(p, q.a0, q.b0, q.ra0, q.rb0)), 9), VX_WALL_K);
+  const piece = (p: V3, q: Piece, k: 0 | 1) => (k ? capsule(p, q.a1, q.b1, q.ra1, q.rb1) : capsule(p, q.a0, q.b0, q.ra0, q.rb0));
+  const vxWall = (pieces: Piece[], k: 0 | 1) => (p: V3) => smin(wall(p), pieces.reduce((d, q) => Math.min(d, piece(p, q, k)), 9), VX_WALL_K);
   const igv = massPieces({ at: [-0.36, 0.14], size: [1.6, 3.6], seed: 8, vessels: 7, r: [0.36, 0.55], domes: 3 });
   const gov = massPieces({ at: [-0.62, -0.12], size: [1.0, 2.4], seed: 3, vessels: 5, r: [0.28, 0.42], domes: 2 });
   const cols = [
