@@ -22,8 +22,7 @@ export function openPatch(o: OpenChartOpts = {}): Partial<ReturnType<typeof useB
 }
 
 export function openChart(o: OpenChartOpts = {}): void {
-  // (a phone's What to graph sheet is never raised over the chart by opening it: it is the foot button's)
-  useBig.getState().set({ ...openPatch(o), raised: false });
+  useBig.getState().set(openPatch(o));
   const sh = useShell.getState();
   if (sh.sheet !== 'timeline') sh.open('timeline');
 }

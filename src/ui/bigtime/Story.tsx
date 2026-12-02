@@ -2,7 +2,7 @@
 // between folded. It replaces both History's own panel and the chart's "What happened": one list of the patient's course, in the one sheet. The chart is the strip: scrolling the story
 // moves the chart's playhead (`pin`), and a tap on the chart (a pin it did not set here) scrolls the story to the moment at that day. The figure moves only when a card's
 // "Show on the figure" is pressed (a restore, through the switch), and the sheet goes then, since it covers the figure. Each moment keeps its ways back and to Compare; Undo and Redo
-// are the sheet's own foot (`UndoRedo`).
+// are the chart head's tools (`UndoRedo`) and Play the case is the sheet's foot (`PlayCase`), by the placement rules (docs/approved/buttons.md).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useShell } from '../shell/store.ts';
 import { runFeature } from '../shell/features.ts';
@@ -23,7 +23,7 @@ import { fmt } from '../charts/fmt.ts';
 import { PANEL_TICK_MS } from '../surface/motion.ts';
 import { useCase } from '../case/store.ts';
 import { playCase, showInCase } from '../case/doors.ts';
-import { I } from '../shell/icons.tsx';
+import { ActionRow, Button } from '../surface/Button.tsx';
 import { Fade } from '../fade.tsx';
 import { useBig } from './store.ts';
 import { leaveChart, momentFor } from './story-pins.ts';
@@ -168,29 +168,28 @@ function ChapterBlock({ c, v, first, n0, aheadAt }: { c: Chapter; v: View; first
   );
 }
 
-/** "Play the case" for a model patient on the page (not while its case is already playing: the case bar holds it then; it eases out and gives its room back). On a phone the sheet
- *  goes once the case starts, so the figure is seen. */
-function PlayCase() {
+/** "Play the case" for a model patient on the page, the Chart's one primary at its foot: the side column's foot beside the chart, the card's on a phone, across its width
+ *  (not while its case is already playing: the case bar holds it then; it eases out and gives its room back). The sheet goes once the case starts, so the figure is seen. */
+export function PlayCase() {
   const preset = useEngine((s) => s.presetId), playing = useCase((s) => s.phase === 'stop' || s.phase === 'travel');
   const id = preset && isHistory(preset) ? preset : null;
   const play = () => { if (id) void playCase(id).then((ok) => { if (ok) leaveChart(); }); };
   return (
-    <Fade as="div" axis="y" className="hs-case" on={!!id && !playing}>
-      <span className="hs-case-row"><button type="button" className="btn sm primary" onClick={play}><I n="play" className="mi-ic" />{STORY.play}</button></span>
+    <Fade as="div" axis="y" className="bt-play" on={!!id && !playing}>
+      <ActionRow><Button kind="primary" wide icon="play" onClick={play}>{STORY.play}</Button></ActionRow>
     </Fade>
   );
 }
 
 
-/** Undo and Redo, History's two ways along the course, as the sheet's foot (the raised pair on a phone, a quiet row under the story beside the figure).
+/** Undo and Redo, History's two ways along the course, as two icon buttons among the chart head's tools (the play bar's Undo is under the sheet while it is up).
  *  Each is the play bar's own feature, so a case asks first. */
 export function UndoRedo() {
   const undo = useTimeline((s) => s.canUndo), redo = useTimeline((s) => s.canRedo);
   return (
     <span className="bt-undo" role="group" aria-label={`${BT.undo} · ${BT.redo}`}>
-      <button type="button" disabled={!undo} onClick={() => { runFeature('undo', BT.undo); }}>{BT.undo}</button>
-      <i aria-hidden="true">·</i>
-      <button type="button" disabled={!redo} onClick={() => { runFeature('redo', BT.redo); }}>{BT.redo}</button>
+      <Button kind="icon" icon="undo" aria-label={BT.undo} title={BT.undo} disabled={!undo} onClick={() => { runFeature('undo', BT.undo); }} />
+      <Button kind="icon" icon="redo" aria-label={BT.redo} title={BT.redo} disabled={!redo} onClick={() => { runFeature('redo', BT.redo); }} />
     </span>
   );
 }
@@ -260,7 +259,6 @@ export function Story({ onPick }: { onPick(day: number): void }) {
   let n = 0;
   return (
     <div className="hs-story">
-      <PlayCase />
       <div ref={list} className="hs-list" onClick={tap}>
         {v.chapters.map((c, k) => { const b = <ChapterBlock key={`${c.from}:${c.label}`} c={c} v={v} first={k === 0} n0={n} aheadAt={aheadAt} />; n += c.moments.length; return b; })}
       </div>

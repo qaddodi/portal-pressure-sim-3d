@@ -459,27 +459,18 @@ test('every measure draws in every look and width on its own lane, with its own 
   assert.ok(ALL_NEW.every((k) => !MEASURE_OF[k]!.on), 'all off until chosen');
 });
 
-test('root cause (a phone\'s What to graph could not scroll or be pulled down): the raised panel scrolls its body at the standard row height and is a sheet of its own whose touches the card around it never sees', async () => {
+// (docs/approved/buttons.md) Story | What to graph is the one two-part control under the chart, Undo, Redo and the X the head's tools, Play the case the foot's primary
+test('a phone\'s Chart follows the placement rules, and no sheet is raised over the chart', async () => {
   const { readFileSync } = await import('node:fs');
   const css = readFileSync(new URL('../src/ui/bigtime/bigtime.css', import.meta.url), 'utf8');
-  assert.ok(/\.bt\[data-compact\] \.bt-body \{[^}]*overflow-y: auto/.test(css) && /\.bt\[data-compact\] \.bt-choose \{ --bt-row: 42px/.test(css), 'the body scrolls and the rows keep their height');
   const card = readFileSync(new URL('../src/ui/bigtime/TimelineCard.tsx', import.meta.url), 'utf8');
-  assert.ok(/useSheetSwipe\(side, \(\) => set\(\{ raised: false \}\), \(\) => graphUp\)/.test(card) && /const graphUp = compact && raised/.test(card), 'a pull down closes the panel');
-  assert.ok(/addEventListener\('pointerdown', keep\)/.test(card) && /addEventListener\('touchstart', keep/.test(card), 'the card around it does not take the touch');
-  assert.ok(/\{compact && <GrabBar \/>\}/.test(card), 'the grab bar');
-});
-
-test('the phone\'s two foot buttons are raised (option A): What to graph with its icon, name and up chevron, and Undo \u00b7 Redo as the pair; a fill and a hairline, never the old plain words', async () => {
-  const { readFileSync } = await import('node:fs');
-  const css = readFileSync(new URL('../src/ui/bigtime/bigtime.css', import.meta.url), 'utf8'), card = readFileSync(new URL('../src/ui/bigtime/TimelineCard.tsx', import.meta.url), 'utf8');
-  assert.ok(/\.bt-foot \{ display: grid; grid-template-columns: 1fr 1fr/.test(css) && /\.bt-foot > button \{[^}]*height: 46px[^}]*border: 1px solid var\(--edge\)[^}]*border-radius: var\(--r-card\)[^}]*background: var\(--surface-2\)/.test(css), 'two equal raised buttons');
-  assert.ok(/\.bt-foot > \.bt-undo \{[^}]*height: 46px[^}]*border: 1px solid var\(--edge\)[^}]*background: var\(--surface-2\)/.test(css), 'Undo \u00b7 Redo is the second one');
-  assert.ok(/ic-trend/.test(card) && (card.match(/ic ic-chev-down bt-go/g) ?? []).length === 1 && /<UndoRedo \/>/.test(card), 'What to graph has its icon and an up chevron (it raises a sheet); the other is the Undo and Redo pair');
-  assert.ok(/\.bt-foot \.bt-go \{[^}]*rotate\(180deg\)/.test(css), 'the chevron points up');
-  assert.ok(readFileSync(new URL('../src/ui/styles/icons.css', import.meta.url), 'utf8').includes('.ic-chev-down {'), 'the atlas has the chevron');
-  assert.ok(/\.ic-trend \{ --ix: 8; --iy: 7; \}/.test(css), 'the drawn icon sits in a free cell');
-  const used = new Set([...readFileSync(new URL('../src/ui/styles/icons.css', import.meta.url), 'utf8').matchAll(/--ix: (\d+); --iy: (\d+)/g)].map((m) => `${m[1]},${m[2]}`));
-  assert.ok(!used.has('8,7'), 'the cell is free in the generated sheet');
+  assert.ok(/\{compact && <>\{seg\}\{panes\}<PlayCase \/><\/>\}/.test(card), 'under the chart: the switch, the chosen pane, the primary');
+  assert.ok(/const tools = <>\{<UndoRedo \/>\}\{compact && x\}<\/>;/.test(card), 'the X joins Undo and Redo in the head on a phone');
+  assert.ok(/<header className="bt-tabs">\{seg\}\{x\}<\/header>/.test(card), 'beside the chart, the side column\'s head holds the switch and the X');
+  assert.ok(!/raised|bt-foot|bt-done|bt-sidefoot|useSheetSwipe|BT\.done/.test(card), 'no raised sheet, no foot pair, no Done beside the X');
+  // (What to graph keeps the standard row height on a phone and scrolls in its pane: owner, 24 Nov)
+  assert.ok(/\.bt-scroll \{[^}]*overflow-y: auto/.test(css) && /\.bt\[data-compact\] \.bt-choose \{ --bt-row: 42px/.test(css), 'the pane scrolls and the rows keep their height');
+  assert.ok(!/\.bt-foot|\.bt-done|data-raised|\.ic-trend/.test(css), 'the old foot buttons\' rules are gone');
 });
 
 test('root cause (off variables looked untappable on a phone): the chooser draws every measure as a full row with its ring on every device; the labs only a case gives read "MELD"', async () => {
@@ -508,7 +499,7 @@ test('a group has its own control (owner, 24 Nov; a word since 2 Dec): All draws
   assert.ok(ids.every((id) => useBig.getState().on[id]));
   const chooser = readFileSync(new URL('../src/ui/bigtime/Chooser.tsx', import.meta.url), 'utf8'), card = readFileSync(new URL('../src/ui/bigtime/TimelineCard.tsx', import.meta.url), 'utf8'), css = readFileSync(new URL('../src/ui/bigtime/bigtime.css', import.meta.url), 'utf8');
   assert.ok(chooser.includes("n === ms.length ? 'hide all' : 'graph all'") && chooser.includes('setMany(ms.map((m) => m.id), n !== ms.length)'), 'the group control draws all, or clears when all is drawn');
-  assert.ok(/className="bt-seg"/.test(card) && /\.bt-seg button\[aria-pressed="true"\]/.test(css), 'one raised control');
+  assert.ok(/<Seg className="bt-seg"/.test(card) && /\.bt-seg \{ flex: 1; \}/.test(css), 'one raised control: the shared Seg');
 });
 
 // ── the full-chart defects seen in the promotion pictures (27 Nov): stacked tick numbers, words struck by lines, a squashed phone plot, the note over a lane, a clipped last tick ──

@@ -17,16 +17,9 @@
 .bt-empty { margin: 18px 0; font: 400 var(--t-body) / 1.45 var(--ui); color: var(--text-2); } .bt-empty b { color: var(--text); font-weight: 600; }
 
 .bt-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.bt-tabs { display: flex; align-items: baseline; gap: 22px; padding: 2px 0 6px; }
-.bt-tabs h2 { margin: 0; font: 600 var(--t-val) / 1.2 var(--display); }
-.bt-tabs button { padding: 0; border: 0; background: none; font: 600 var(--t-body) / 1.2 var(--ui); color: var(--text-3); transition: color var(--d-small) var(--ease); }
-.bt-tabs button[aria-pressed="true"] { color: var(--text); }
-/* the two panels as one two-part control (owner, 24 Nov, option B): a recessed track, the chosen part lifted on it. Made of the shared tokens the Tests tab strip uses (.instr-tabs, app-07-floating.css):
-   the track is --surface-2, the lifted part --surface with the same soft edge, the other part --text-2, so it is as quiet in light as in dark (a track mixed with literal black was a heavy dark grey on the cream sheet, owner 2 Dec). */
-.bt-seg { --bt-seg-r: 14px; flex: 1; display: flex; gap: 2px; padding: 4px; border-radius: var(--bt-seg-r); background: var(--surface-2); align-self: center; }
-.bt-seg button { flex: 1; padding: 9px 6px; border-radius: calc(var(--bt-seg-r) - 3px); text-align: center; color: var(--text-2); transition: color var(--d-small) var(--ease), background-color var(--d-small) var(--ease); }
-.bt-seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); }
-.bt .bt-done { margin-left: auto; padding: 0; border: 0; background: none; font: 600 var(--t-body) / 1.2 var(--ui); color: var(--accent); }
+/* the side column's head (docs/approved/buttons.md, the Chart): Story | What to graph, the one two-part control (surface/Seg.tsx), and the X */
+.bt-tabs { display: flex; align-items: center; gap: 12px; padding: 0 0 10px; }
+.bt-seg { flex: 1; }
 .bt-body { position: relative; flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; container-type: size; }
 .bt-body::-webkit-scrollbar { display: none; }
 /* the list shares the room the card gives it: a row is as tall as its share of what is left after the group heads and the case note (never over the standard row), so a long list never runs off the foot */
@@ -64,25 +57,15 @@
 .bt-note { margin: 0; font: 400 var(--t-cap) / 1.35 var(--ui); color: var(--text-3); }
 .bt-inert span { color: var(--text-3); font-weight: 400; }
 
-/* a phone's raised panel scrolls (owner, 24 Nov: "they should scroll and I can close them by swiping down"): the rows keep the standard height instead of sharing the room, the list is one page, and the pull down from the top of the list closes the sheet (shell/sheet-swipe.ts) */
-.bt[data-compact] .bt-body { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: calc(var(--safe-b, 0px) + 12px); }
-.bt[data-compact] .bt-choose { --bt-row: 42px; }
-
-/* a phone (chart-home.md, mock 2): the chart on top, the Story scrolling under it; "What to graph" and "Undo · Redo" are the two raised buttons at the foot, and What to graph raises a sheet over the story with its own Done */
-.bt[data-compact] { display: flex; flex-direction: column; padding: 16px 16px 12px; }
+/* a phone (docs/approved/buttons.md, the Chart): the chart on top, Story | What to graph under it with the chosen pane, and Play the case across the foot. What to graph keeps
+   the standard row height and scrolls (owner, 24 Nov: "they should scroll"); a pull down from the top of a list closes the Chart, as every sheet does (shell/sheet-swipe.ts). */
+.bt[data-compact] { display: flex; flex-direction: column; padding: 16px 16px calc(12px + var(--safe-b, 0px) * 0.4); }
 .bt[data-compact] .bt-main { flex: 1; }
 .bt[data-compact] .bt-plot { flex: 1 1 0; }
-.bt[data-compact] .bt-story { flex: 1.15 1 0; margin-top: 10px; border-top: 1px solid var(--edge); }
-.bt-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: none; margin-top: 12px; padding: 0 0 calc(var(--safe-b, 0px) * 0.4); }
-/* the two foot buttons (docs/approved/timeline-chart.md, option A of phone-panel-button-mocks-24nov): a raised fill with a hairline; What to graph has its icon, its name and a chevron up that says it rises, Undo · Redo is the pair of words */
-.bt-foot > button { display: flex; align-items: center; gap: 10px; min-width: 0; height: 46px; padding: 0 12px 0 14px; border: 1px solid var(--edge); border-radius: var(--r-card); background: var(--surface-2); font: 600 var(--t-body) / 1.2 var(--ui); color: var(--text); text-align: left; white-space: nowrap; transition: background-color var(--d-small) var(--ease), transform var(--d-small) var(--ease); }
-.bt-foot > button:active { transform: scale(0.98); background: color-mix(in srgb, var(--surface-2) 82%, var(--text)); }
-.bt-foot .ic { font-size: var(--t-val); }
-.bt-foot .bt-go { margin-left: auto; font-size: var(--t-body); color: var(--text-3); transform: rotate(180deg); }
-.bt[data-compact] .bt-side { position: absolute; left: 0; right: 0; bottom: 0; height: min(78%, 640px); padding: 14px 16px 12px; border-radius: var(--r-sheet) var(--r-sheet) 0 0; border-top: 1px solid var(--edge); background: color-mix(in srgb, var(--surface) 96%, transparent);
-  box-shadow: 0 -12px 40px -12px rgb(var(--shadow-rgb, 0 0 0) / 0.28); opacity: 0; visibility: hidden; transform: translateY(24px); transition: opacity var(--d-small) var(--ease-arrive), transform var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small); }
-.bt[data-compact][data-raised] .bt-side { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-.bt[data-compact] .bt-tabs { padding-bottom: 4px; }
+.bt[data-compact] .bt-seg { flex: none; margin-top: 12px; }
+.bt[data-compact] .bt-body { flex: 1.15 1 0; margin-top: 6px; }
+.bt[data-compact] .bt-scroll { -webkit-overflow-scrolling: touch; }
+.bt[data-compact] .bt-choose { --bt-row: 42px; }
 .bt[data-compact] .bt-row { grid-template-columns: 22px minmax(0, 1fr) 92px 60px; gap: 8px; }   /* (a phone sheet is about 358 px: tick 22 + line 92 + reading 60 + three gaps leaves 160 for the longest name, Esophageal varix, at 16 px) */
 @media (pointer: coarse) { .bt-words button { min-height: 36px; } }
 
@@ -94,15 +77,8 @@
 .bt-pane > .bt-story { position: absolute; inset: 0; }
 .bt-scroll { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .bt-scroll::-webkit-scrollbar { display: none; }
-/* Undo and Redo: two words with a dot between, quiet under the story beside the figure, a raised pair at a phone's foot */
-.bt-undo { display: inline-flex; align-items: center; gap: 4px; color: var(--text-3); font: 500 var(--t-lab) / 1.2 var(--ui); }
-.bt-undo button { min-height: 32px; padding: 0 6px; border: 0; background: none; font: 600 var(--t-lab) / 1.2 var(--ui); color: var(--accent); transition: color var(--d-small) var(--ease); }
-.bt-undo button:disabled { color: var(--text-3); font-weight: 500; }
-.bt-sidefoot { flex: none; display: flex; justify-content: flex-end; padding: 6px 0 0; border-top: 1px solid var(--edge); }
-.bt-foot > .bt-undo { justify-content: center; gap: 10px; height: 46px; border: 1px solid var(--edge); border-radius: var(--r-card); background: var(--surface-2); font: 600 var(--t-body) / 1.2 var(--ui); }
-.bt-foot > .bt-undo button { min-height: 44px; padding: 0 8px; font: 600 var(--t-body) / 1.2 var(--ui); color: var(--text); }
-.bt-foot > .bt-undo button:disabled { color: var(--text-3); font-weight: 500; }
-@media (pointer: coarse) { .bt-undo button { min-height: 44px; } }
+/* Undo and Redo: two icon buttons among the chart head's tools (surface/Button.tsx, kind icon) */
+.bt-undo { display: inline-flex; align-items: center; gap: 2px; }
+/* Play the case: the one primary, across the foot of the side column or of a phone's card; its room eases away while the case plays (fade.tsx) */
+.bt-play { flex: none; padding-top: 12px; }
 
-/* an icon drawn to the phone-panel button mock (phone-panel-button-mocks-24nov), in the free cell (8,7) of the icon atlas the 2D app generated (styles/icons.css is copied and never edited here) */
-.ic-trend { --ix: 8; --iy: 7; }

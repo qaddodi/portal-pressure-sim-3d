@@ -6,8 +6,10 @@ Mock: `mocks/chart-timescale/2-one-home-iphone-mac.png` (project files). Plan: t
 
 One sheet, titled **Chart**, holds everything about the patient's course. History's story is its list; **What happened** is retired; History no longer has a panel of its own.
 
-- **Mac and iPad** (anything not "compact", `bigtime/compact.ts`): the chart on the left; the side column holds a recessed two-part control **Story | What to graph** and **Done**. Story is History's chapters and cards, oldest first, with a quiet row **Undo · Redo** under it. Both parts stay drawn; the one not chosen eases out, so the story keeps its place while What to graph is up.
-- **iPhone portrait** (and any screen under 760 x 520, or sheet mode): the chart on top, the Story scrolling under it, and two raised foot buttons: **What to graph** (raises a sheet over the story, with its own Done and grab bar) and **Undo · Redo** (one raised pair, each word its own button, grey when there is nothing to undo or redo).
+Its buttons follow the button system (`docs/approved/buttons.md`, owner's pick B "Ink", 2 Dec 2026), which replaced Done, the foot pair and the small Play the case over the list:
+
+- **Mac and iPad** (anything not "compact", `bigtime/compact.ts`): the chart on the left; **Undo** and **Redo** are two icon buttons at the right of the chart's head (on an iPad, or any main column 760 px or narrower, the scales take a row of their own under the title). The side column's head holds the one two-part control **Story | What to graph** and the **X**. Story is History's chapters and cards, oldest first. Both parts stay drawn; the one not chosen eases out, so the story keeps its place while What to graph is up. **Play the case** (a model patient, not while its case plays) is the one primary, across the column's foot.
+- **iPhone portrait** (and any screen under 760 x 520, or sheet mode): the chart on top with Undo, Redo and the X in its head; under the chart **Story | What to graph** and the chosen pane (What to graph keeps the standard row height and scrolls), and Play the case across the foot. Nothing is raised over the chart.
 
 ## How the pieces talk
 
@@ -20,7 +22,7 @@ One sheet, titled **Chart**, holds everything about the patient's course. Histor
 
 There is one control, **Chart**, and it is the same on every device (Mohammad, 2 Dec: "are we not unifying everything? just whatever is better and unified"). The separate History button is gone: the top bar's slot that was History is Chart (chart icon, with the course's count), the play bar's History and Chart buttons are one Chart button, the phone's readout word is Chart, Settings' History row and the menu's History link are Chart. They all open the same sheet through one feature (`'chart'`, `history/bind.ts`) and one door (`bigtime/open.ts`): `toggleChart()` opens it the way it was left (Story the first time) and closes it when it is up; `openChart({ side, win, preset })` is for callers that name a side, a window or a preset (a case's look, the audit's captures).
 
-No control opens the Chart over its own content: on a phone nothing raises What to graph over the chart, because that would hide what was just asked for; What to graph is the foot button there, and the second tab beside the figure.
+No control opens the Chart over its own content: nothing raises What to graph over the chart, because that would hide what was just asked for; it is the second part of Story | What to graph on every device.
 
 Settings no longer has a History page, and the "Back to ..." door between History and the chart is gone (nothing goes to History and back). The tutorial's words and its two PDFs say Chart.
 
