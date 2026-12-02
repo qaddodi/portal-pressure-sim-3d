@@ -9,6 +9,7 @@ uniform sampler2D tOrgCol;
 uniform sampler2D tOrgDep;
 uniform vec4 ovlP;   // x strength now (0: off), y gap where it starts, z gap where it is whole
 uniform vec4 ovlC;   // x camera near, y camera far, z and w one over the target's size in device px
+uniform float ovlSink;   // 1 for a vessel the occlusion table puts behind the organs (the cava): wherever an organ covers it, it lies deep behind it, whatever the depth says; 0 for every other
 float ovlLin(float d) { return 2.0 * ovlC.x * ovlC.y / (ovlC.y + ovlC.x - (d * 2.0 - 1.0) * (ovlC.y - ovlC.x)); }
 float ovlAmount(float zFrag, vec2 fragXY) {
   if (ovlP.x <= 0.0) return 0.0;
@@ -16,6 +17,7 @@ float ovlAmount(float zFrag, vec2 fragXY) {
   float dO = textureLod(tOrgDep, uv, 0.0).r;
   if (dO >= 0.99999) return 0.0;
   float gap = ovlLin(zFrag) - ovlLin(dO);
+  if (ovlSink > 0.0) gap = max(gap, ovlP.z);
   return ovlP.x * smoothstep(ovlP.y, ovlP.z, gap) * smoothstep(0.1, 0.45, textureLod(tOrgCol, uv, 0.0).a);
 }
 vec3 ovlMix(vec3 c, float v, vec2 fragXY) { return v > 0.0 ? mix(c, textureLod(tOrgCol, fragXY * ovlC.zw, 0.0).rgb, v) : c; }

@@ -66,8 +66,11 @@ test('every program that draws a vessel\'s body takes the veil through the one c
   assert.doesNotMatch(skinTail.slice(0, skinTail.indexOf('gl_FragColor')), /\bc\s*[-+*\/]?=[^=]/, 'the skin: no colour step between the veil and the output');
   assert.match(skinTail, /gl_FragColor = vec4\(c, alpha/, 'the skin: the same rule, same place');
   assert.ok(ORGAN_FS.includes(SEE_DECL) && /lay \*= 1\.0 - seeAmount\(gl_FragCoord\.xy\);/.test(ORGAN_FS), 'the organ fill takes its own opacity down by the mask');
-  // the chunk reads the pixel and the depth only: no uniform that differs per vessel, so a tube and its skin cannot differ
-  for (const u of [...VEIL_DECL.matchAll(/uniform \w+ (\w+)/g)].map((m) => m[1]!)) assert.ok(u in ORGAN_VEIL_U, `${u} is one shared uniform`);
+  // the chunk reads the pixel and the depth only: no uniform that differs per vessel, so a tube and its skin cannot differ. The one exception is the occlusion table's (scene/compositor.ts OCCLUSION):
+  // `ovlSink`, 1 for a vessel the table puts behind the organs (the cava), which each tube sets from its own row and each skin sets from its arms (skin-object.ts: any cava arm), so a junction shows no patch.
+  const PER_VESSEL = ['ovlSink'];
+  for (const u of [...VEIL_DECL.matchAll(/uniform \w+ (\w+)/g)].map((m) => m[1]!)) assert.ok(u in ORGAN_VEIL_U || PER_VESSEL.includes(u), `${u} is one shared uniform`);
+  assert.match(VEIL_DECL, /if \(ovlSink > 0\.0\) gap = max\(gap, ovlP\.z\);/, 'a sinking vessel is whole-deep behind any organ that covers it; every other vessel reads the depth alone');
   assert.doesNotMatch(VEIL_DECL, /blend|discard/);
 });
 

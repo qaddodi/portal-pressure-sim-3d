@@ -6,7 +6,7 @@ import type { CelShared } from '../materials/cel.ts';
 import type { Palette } from '../palette.ts';
 import { TIER_Z, x3, y3, UNITS_PER_SCENE } from '../frame2d.ts';
 import { DeviceObject } from './device-object.ts';
-import { inVesselPass } from '../layers.ts';
+import { inVesselPass } from '../compositor.ts';
 import { WIRE_SIDES, allocTube, makeRings, writeRings } from './tube-rings.ts';
 import { BAND, bandRing } from '../procedures/copied/band-ring.js';
 import { bandsStep } from '../procedures/copied/band-ease.js';

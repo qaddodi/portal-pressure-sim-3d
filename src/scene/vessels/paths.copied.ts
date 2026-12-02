@@ -7,6 +7,6 @@ export const ANAT_HIDDEN: ReadonlySet<string> = new Set(["POST_L_MHV","CAUD"]);
 export const CONTEXT_EDGES: ReadonlySet<string> = new Set(["V_UP","SVC_RA","AZY_SVC","ILI_IVC","EPI_ILI","EPI_SVC","V_KID_L","LRV_IVC","V_KID_L_1","ILI_IVC_1","SVC_RA_1"]);
 export const NEEDS_C3: ReadonlySet<string> = new Set(["EPI_ILI","EPI_SVC"]);
 export const IVC_EDGES: ReadonlySet<string> = new Set(["ILI_IVC","IVC_IS","IVCS_RA","IVC_IS_1","ILI_IVC_1"]);
-export const BACK_EDGES: ReadonlySet<string> = new Set(["IVC_IS","IVCS_RA","SVC_RA","V_UP","ILI_IVC","C7","C9","IVC_IS_1","ILI_IVC_1","SVC_RA_1"]);
+// (BACK_EDGES, the vessels drawn behind the organs, is the occlusion table now: scene/compositor.ts OCCLUSION)
 export const REX_UNDER: ReadonlySet<string> = new Set(["SV_CONF","LGV_CONF","S_PC"]);
 export const HIDDEN_NODES: ReadonlySet<string> = new Set(["AO","UPPV","LOWV","KID_R","RRV","SVD","RPV_A","RPV_T","RHV_T","LRV_S","IVC_D","SMV_R","ILI_R","SVC_E","PVT_L","LPV_A"]);

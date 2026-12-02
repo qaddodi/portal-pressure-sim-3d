@@ -6,13 +6,12 @@
 // and its veil copy (over the organs, seen through them). A skin that has such an arm is drawn the same way: ONE geometry, three meshes with a material each (`defines: { SKIN_COPY: 0 | 1 | 2 }`: one source, three programs), every copy's alpha the sum over the
 // arms of weight x that arm's share of that copy x its fade (skin/shaders.ts), the shares being the arm tube's own (VesselObject.copyShares, written through `setArmCopy`). A copy whose arms all have no share of it is not visible, so a plain junction (every
 // arm (1, 0, 0)) draws only its front copy, as before, and a skin is never visible where its arms are not: it has no visibility of its own, it inherits the arms' shares, fades, layers and grow state.
-import { ORDER, SKIN_COPY_LAYER, SKIN_COPY_ORDER } from '../../compositor.ts';
+import { ORDER, SKIN_COPY_LAYER, SKIN_COPY_ORDER, VESSEL_LAYER, sinks } from '../../compositor.ts';
 import { WEDGE_ABSENT } from '../wedge-glsl.ts';
 import { facetSag } from './facet-sag.ts';
 import { tubeShareOf } from './exact-normal.ts';
 import { skinRankOf } from './skin-rank.ts';
 import { BufferAttribute, BufferGeometry, Color, CustomBlending, DoubleSide, Group, MaxEquation, Mesh, OneFactor, ShaderMaterial, Vector2, Vector3, Vector4, type IUniform, type Object3D } from 'three';
-import { VESSEL_LAYER } from '../../layers.ts';
 import { ORGAN_VEIL_U } from '../../organ-veil/uniforms.ts';
 import { markBlends, setBlendState } from '../../materials/warm.ts';
 import { GLOW_LAYER } from '../../glow.ts';
@@ -154,6 +153,8 @@ export class SkinObject implements SkinDraw {
       // (the Circuit's own skins (circuit/skins.ts) are the same programs as the body's: the map's units, with the sign flipped, are skinKW.w, so a map skin compiles nothing the body's skins have not)
       ...vdbgUniforms('skin'),   // (the inspector's view of the skins: none without ?inspect, debug-view.ts)
       tOrgCol: ORGAN_VEIL_U.tOrgCol, tOrgDep: ORGAN_VEIL_U.tOrgDep, ovlP: ORGAN_VEIL_U.ovlP, ovlC: ORGAN_VEIL_U.ovlC,   // (the organ veil, the tube's own rule: organ-veil/)
+      // (a skin with a cava arm reads the veil as the cava does, so the junction shows no patch where the trunk is veiled: the occlusion table, scene/compositor.ts)
+      ovlSink: { value: skin.junction.arms.some((a) => sinks(a.vesselId)) ? 1 : 0 },
     };
     const reach = skinDisplacement(attributeMax(g, 'restR'), attributeMax(g, 'sagK'), { inflate: uniforms.inflate!, hiPx: uniforms.hiPx! });
     this.copies = Array.from({ length: SKIN_COPIES }, (_, c) => {

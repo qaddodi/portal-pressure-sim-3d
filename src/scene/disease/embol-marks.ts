@@ -4,7 +4,7 @@
 // stands at the middle of the vessel's
 // course and comes in with the vessel's thinning (embolized.ts EmbolTracks), never as a pop. The ring is RING_K times the vessel's open radius; its line is the larger of 3 px and 0.16 of
 // its radius; the X's arms reach RING_X of the radius.
-import { ORDER } from '../compositor.ts';
+import { FAINT_ONLY_LAYER, ORDER, VESSEL_LAYER } from '../compositor.ts';
 import { Color, Group, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
 import { RING_VS } from './scope-ring.ts';
 /** The quad's vertex stage: the scope ring's (a camera-facing quad in the figure's units). */
@@ -12,7 +12,6 @@ export const EMBOL_VS = RING_VS;
 import { UNITS_PER_SCENE as U } from '../frame2d.ts';
 import { rawColor } from '../materials/cel.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
-import { VESSEL_LAYER, FAINT_ONLY_LAYER } from '../layers.ts';
 import { NETWORK } from '../vessels/network.ts';
 import { RING_K, RING_X, RING_LINE_K } from '../vessels/embolized.ts';
 

@@ -1,10 +1,9 @@
 // The shunt's guide (2D stage-hover.js shuntMove, styles .stent-guide): from the vessel the shunt starts at, a dashed line follows the pointer in the accent colour (the danger colour while the pointer is
 // over a vessel it cannot join), 2.5 px wide, dashes 6 on 4 off, round at its ends. One quad in the figure's plane, its dashes cut in the fragment shader by screen pixels, drawn over everything on the vessels' pass.
-import { ORDER } from './compositor.ts';
+import { ORDER, VESSEL_LAYER } from './compositor.ts';
 import { LOOKS } from '../looks/looks.ts';
 import { linearTone } from './materials/cel.ts';
 import { Color, DoubleSide, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
-import { VESSEL_LAYER } from './layers.ts';
 import { Ease } from '../clock/ease.ts';
 import { clock, type Clock } from '../clock/frame.ts';
 import { D_FLIP, easeMove } from '../ui/tests/copied/motion.copied.js';

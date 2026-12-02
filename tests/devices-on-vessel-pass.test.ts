@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Object3D } from 'three';
 import { CelScene } from '../src/scene/scene.ts';
-import { VESSEL_LAYER } from '../src/scene/layers.ts';
+import { VESSEL_LAYER } from '../src/scene/compositor.ts';
 
 // The scene draws two passes (organs, then the vessels over cleared depth). A device left on layer 0 is covered by the vessels' pass: a stent with no wires, a catheter "behind" its vein.
 const off = (root: Object3D): string[] => { const bad: string[] = []; root.traverse((c) => { if (c.layers.mask !== 1 << VESSEL_LAYER) bad.push(c.name || c.type); }); return bad; };

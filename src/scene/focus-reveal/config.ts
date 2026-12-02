@@ -11,6 +11,7 @@
 // Pure numbers here, no GPU: tests/focus-reveal.test.ts holds them.
 import { esoAt } from '../anatomy/eso-wall.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
+import { occludersOf, shownBy } from '../compositor.ts';
 
 export interface FocusRule {
   id: string;
@@ -46,7 +47,7 @@ export const FOCI: readonly FocusRule[] = [
     a: eso(1.22), b: [0.335, 0.93, -0.05],
     // (the esophagus is 0.03 across each side and its varices lie on its wall, up to about 0.05 out: the band is whole over them all, and softens over the next 0.13)
     inner: 0.07, outer: 0.2, fadeMax: 0.85,
-    occluders: ['liver'], shows: ['stomach'],
+    occluders: occludersOf('gej'), shows: shownBy('gej'),
     // (the esophageal varices and the azygos they drain to: the slides that label them are about the lower esophagus)
     stations: ['VAR', 'AZY'],
     // (the varices, bleed, feeder and GE junction frames hold it within 0.5 of the middle at 2 to 3 times the whole figure; the fundus frames put it at the room's edge, the whole figure at zoom 1)

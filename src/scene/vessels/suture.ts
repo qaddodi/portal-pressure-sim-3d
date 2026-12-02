@@ -13,11 +13,10 @@
 //   - its alpha is the tube's fade at the seam times how much of the tube is there (the shunt's drawing on and off) times the weld's share (the tube's cut end, drawn where the skin is not, wears its own stitches until the skin has it), and it goes with the
 //     Circuit's change as the skin does (SKIN_CIRC_SPAN).
 // Only where the skin cut the tube's own stitches away: the objects come from `SkinSet.seamsOf`, which lists the arms of the drawn skins. An end the tube still draws itself (no skin, a growing arm the skin dropped) has none.
-import { ORDER } from '../compositor.ts';
+import { ORDER, VESSEL_LAYER } from '../compositor.ts';
 import { BufferAttribute, BufferGeometry, Mesh, ShaderMaterial, type IUniform } from 'three';
 import type { DataTexture, Texture } from 'three';
 import { markBlends, setBlendState } from '../materials/warm.ts';
-import { VESSEL_LAYER } from '../layers.ts';
 import { SEAM_STITCH_GLSL, SWELL_OF_GLSL, THREAD_GLSL } from './glsl-shared.ts';
 import { SEWN_IDS, seamsFor, seamAtA, type SeamCurve } from './seams.ts';
 import { TUBE_DEPTH_SHARE } from './shaders.ts';

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { ShuntGuide } from '../src/scene/shunt-guide.ts';
-import { VESSEL_LAYER } from '../src/scene/layers.ts';
+import { VESSEL_LAYER } from '../src/scene/compositor.ts';
 
 // 2D stage-hover.js shuntMove: a dashed guide from the vessel the shunt starts at follows the pointer; the target under it stands out and its shunt's name follows it (Mohammad, 20 Nov).
 test('the guide is one dashed quad from the vessel to the pointer, on the vessels\' pass, 2.5 px wide and round-dashed in the colour it is given', () => {

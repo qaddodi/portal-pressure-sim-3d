@@ -7,7 +7,7 @@
 // does read it is never kept.
 // Anything it does not understand (a skinned mesh, a uniform of an unknown kind) returns NaN, which equals nothing: that frame is drawn.
 import type { Camera, Material, Object3D, ShaderMaterial } from 'three';
-import { visibleChain } from '../layers.ts';
+import { visibleChain } from '../compositor.ts';
 
 const f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
 const MAYBE_UNUSED = ['time', 'vdata', 'vdataSize'] as const;

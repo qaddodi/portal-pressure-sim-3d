@@ -2,7 +2,7 @@
 // as the 2D figure does it (stage-diaphragm.js updateOrgans): the liver's shape (cirrhosis) and dusk (congestion), a scale of the spleen with the model's size, a ghost of
 // a removed spleen, the grey of a lens other than Pressure, blood in the stomach. Meshes come from meshes.ts (the organs thread) in the shared frame; this file never
 // builds one. Everything moves on the clock: `update(now)` returns true while something eases, and nothing is touched when nothing moves.
-import { GUT_RENDER, STENCIL, organOrder } from '../compositor.ts';
+import { GUT_RENDER, ORGAN_BACK_LAYER, ORGAN_MAP_LAYER, ORGAN_ORDER, STENCIL, organOrder } from '../compositor.ts';
 import { DoubleSide, EqualStencilFunc, MeshBasicMaterial, ZeroStencilOp } from 'three';
 import { AlwaysStencilFunc, BackSide, KeepStencilOp, NotEqualStencilFunc, ReplaceStencilOp, type BufferGeometry, BufferAttribute, Color, DataTexture, Float32BufferAttribute, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, type Raycaster, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
 import { PICK_OF } from './pick.ts';
@@ -14,7 +14,6 @@ import { prepareOrgans } from './prepare.ts';
 import { CelObject, type CelShared } from '../materials/cel.ts';
 import { INK_FS } from '../materials/shaders.ts';
 import { type Palette, type ToneKey } from '../palette.ts';
-import { ORGAN_BACK_LAYER, ORGAN_MAP_LAYER } from '../layers.ts';
 import { ORGAN_VEIL } from '../organ-veil/config.ts';
 import { ORGAN_VEIL_U } from '../organ-veil/uniforms.ts';
 import { FOCUS_REVEAL_U } from '../focus-reveal/uniforms.ts';
@@ -57,7 +56,7 @@ const rgba = (v: readonly number[]) => new Vector4(v[0]! / 255, v[1]! / 255, v[2
 
 /** The drawing order (back to front), as the approved mock sorts it in the front view: the caudate lobe on the liver's back first, so the liver's wash lies over it; then the liver; then the gut as one
  *  surface, the stomach in it, depth-tested behind the organs already drawn (2D's #gutHide: cut away where the liver lies in front of it), on bare page elsewhere. */
-export const ORGAN_ORDER = ['heart', 'heart-ra', 'kidney-l', 'spleen', 'caudate', 'liver', 'stomach', 'duodenum', 'bowel', 'colon'];
+export { ORGAN_ORDER };
 
 /** Puts 2D's organ painter (organ-shader.ts) in place of the toon fill: the uniforms the paint fills each look, and the organ's own box for the gradient.
  *  The fill is blended at the layer's opacity, so organs show through each other; it writes depth, and each organ's outline is drawn right after it, so the

@@ -1,12 +1,11 @@
 // The map under and over the vessels in the Circuit: the dot grid running on past the figure and fading out in steps, the three tinted pressure zones (the pressure chart's own bands),
 // and the stations' dots. Ported from the 2D GPU's mapAt (veins-gl.js) and nodeVerts (stage.js): the same numbers, drawn in the map's own units. The layer is one group that turns about
 // the map's centre with the quarter turn; it fades in over the second half of the change (the 2D app: the zone bands and dots come in as the organs are gone).
-import { ORDER } from '../compositor.ts';
+import { ORDER, VESSEL_LAYER } from '../compositor.ts';
 import {
   CustomBlending, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, ShaderMaterial, Vector2, Vector4,
 } from 'three';
 import { rawColor } from '../materials/cel.ts';
-import { VESSEL_LAYER } from '../layers.ts';
 import { CIRCUIT_NODES, MAP_LOOKS, MAP_ZONE_X, VB_CIRC } from './data.copied.ts';
 import { CIRC_C, MAP_CENTRE, MAP_K, turnAngle } from './map.ts';
 import { COURSES } from './course.ts';

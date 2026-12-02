@@ -5,13 +5,12 @@
 // (the 2D ring wore a disc with a scope's end face on its upper-right edge; the owner's ruling L9, 27 Nov, review 3531bdfa E-D9: a ring and no badge, so
 // nothing round and white stands on the varix). Its shown share and its opening ease on the clock (never a pop); a line is never
 // thinner than a pixel and a half on the screen, so it stays a line at a far zoom. The page draws nothing of it.
-import { ORDER } from '../compositor.ts';
+import { ORDER, VESSEL_LAYER } from '../compositor.ts';
 import { Color, Group, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
 import { RING, BLEED_BOX } from './copied/scope-lens-rule.js';
 import { UNITS_PER_SCENE as U, x3, y3 } from '../frame2d.ts';
 import { rawColor } from '../materials/cel.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
-import { VESSEL_LAYER } from '../layers.ts';
 import { Eased } from './follow.ts';
 import { PLACED_PATH_2D, PLACED_Z } from '../anatomy/placed-network.ts';
 import { PLACED_VESSELS } from '../anatomy/placement.generated.ts';
