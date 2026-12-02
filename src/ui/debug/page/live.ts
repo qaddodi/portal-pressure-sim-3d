@@ -5,7 +5,7 @@ import { builtinDecks, lazyDecks, loadBuiltin } from '../../../decks/registry.ts
 import { useShell, type Place } from '../../shell/store.ts';
 import { goToView } from '../../shell/view-actions.ts';
 import { startTalk, leaveTalk } from '../../shell/talk.ts';
-import { loadPatient } from '../../menu/patients.ts';
+import { loadPatient } from '../../patients/index.ts';
 import { cel } from '../../../scene/api.ts';
 import { clock } from '../../../clock/frame.ts';
 import { useSettings } from '../../../state/settings.ts';

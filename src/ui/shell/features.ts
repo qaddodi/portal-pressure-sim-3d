@@ -6,7 +6,7 @@ import { notYet } from './words.ts';
 import { selectStructure } from '../action/selection.ts';
 
 export type FeatureId =
-  | 'treat' | 'tests' | 'history' | 'chart' | 'compare' | 'undo' | 'redo' | 'advanced' | 'feedback' | 'lens' | 'blood' | 'rotate' | 'zoom-in' | 'zoom-out'
+  | 'treat' | 'tests' | 'chart' | 'compare' | 'undo' | 'redo' | 'advanced' | 'feedback' | 'lens' | 'blood' | 'rotate' | 'zoom-in' | 'zoom-out'
   | 'doppler' | 'endoscopy' | 'fibroscan' | 'ir' | 'shunt' | 'view:circuit' | 'view:lobule' | 'view:sinusoid' | 'guide-about' | 'guide-references' | 'guide-privacy' | 'figure-detail';
 
 const handlers = new Map<FeatureId, (o?: { hold?: boolean }) => void>();

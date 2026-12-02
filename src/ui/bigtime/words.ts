@@ -24,7 +24,9 @@ export const BT = {
   now: 'Now',
   presets: 'How much time',
   /** the preset words come from presets.ts (PRESETS): 10 s, 2 min, 1 h, Days, All */
-  customWindow: 'Custom',
+  beats: 'Beats',
+  meanWord: 'Mean',
+  beatsOrMean: 'Lines as beats or their mean',
   day: (d: number) => `Day ${Math.round(d)}`,
   barsOnChart: 'bars on the chart',
   medsTitle: 'Medicines and procedures',
