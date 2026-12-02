@@ -29,7 +29,7 @@ import { labelsProgress, labelsShown } from '../../boot/ready.ts';
 import { LabelController, type Draw, type LabelDeps, GHOST } from './controller.ts';
 import { lobuleLines } from './lobule-lines.ts';
 import { baselineAt, linesOf, lookVars, nameAbove, typeVars } from './type.ts';
-import { keyVars, keyFormOf, keyWidthLimit, scaleUnder } from './key-dock.ts';
+import { keyVars, keyFormOf, keyWidthLimit, scaleRows } from './key-dock.ts';
 import { useRecording } from '../../ui/capture/record-model.ts';
 import { RECORD_STOP_W } from '../../ui/capture/RecordIndicator.tsx';
 import { STATIONS } from './stations.ts';
@@ -461,13 +461,14 @@ function useKeyBlend(model: KeyM | null): { now: KeyM | null; leaving: KeyM | nu
 function KeyBody({ model, vp, fade }: { model: KeyM; vp: ReturnType<typeof useUi.getState>['vp']; fade?: 'in' | 'out' }) {
   const grad = !!model.scale, named = keyNameShown(model.name, useLabels((s) => s.controls));
   // (the form is the screen's, key-dock.ts keyFormOf: one line on a wide screen, the name over the scale or swatches in two short lines beside a phone's pill; short swatch names in the two-line form)
-  const form = keyFormOf(vp), more = useRecording((s) => (s.phase === 'recording' ? RECORD_STOP_W : 0)), under = scaleUnder(model, vp, keyWidthLimit(vp, more));
+  const form = keyFormOf(vp), more = useRecording((s) => (s.phase === 'recording' ? RECORD_STOP_W : 0));
+  const rows = scaleRows(model, vp, keyWidthLimit(vp, more)), under = rows > 1 ? String(rows) : undefined;
   return (
     <div className={`lb-key${fade ? ` lb-key-${fade}` : ''}`} role="img" aria-label={model.aria}
-      data-lens={model.lens} data-grad={grad ? '' : undefined} data-form={form} data-under={under ? '' : undefined} style={keyVars(vp, grad, more) as React.CSSProperties}>
+      data-lens={model.lens} data-grad={grad ? '' : undefined} data-form={form} data-under={under} style={keyVars(vp, grad, more) as React.CSSProperties}>
       {(named || model.unit) && <b>{named && model.name}{named && model.unit && ' '}{model.unit && <span className="lb-unit" data-alone={named ? undefined : ''}>{model.unit}</span>}</b>}
       {model.scale && (
-        <span className="lb-ends" data-under={under ? '' : undefined}>
+        <span className="lb-ends" data-under={under}>
           <span className="lb-lo">{model.scale.lo}</span>
           {model.scale.halves
             ? <><i className="lb-bar lb-half" style={{ background: model.scale.halves[0] }} /><span className="lb-mid">{model.scale.mid}</span><i className="lb-bar lb-half" style={{ background: model.scale.halves[1] }} /></>

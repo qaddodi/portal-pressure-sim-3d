@@ -150,17 +150,22 @@ export function keyLines(m: KeyWords, vp: Viewport, named: boolean, room: number
   const grad = !!m.scale, px = keyFontPx(vp, grad), inner = room - keyPadX(vp) - 2 - FIT_SLACK, em = (n: number) => n * px;
   const head = [...(named ? m.name.split(' ').map((w) => interWidth(w, px, 600)) : []), ...(m.unit ? [interWidth(m.unit, px) + em(UNIT_GAP)] : [])];
   const headLines = pack(head, em(SPACE[600]), inner);
-  if (m.scale) return headLines + (scaleUnder(m, vp, room) ? 2 : 1);
+  if (m.scale) return headLines + scaleRows(m, vp, room);
   const sw = (m.swatches ?? []).map((s) => em(K.SWATCH.w) + em(0.35) + interWidth(s.short ?? s.label, px));
   return headLines + pack(sw, em(SW_GAP), inner);
 }
 
-/** The scale's words stand under its bar (a third line) where one row of them and a bar of 2 em is wider than the pill's row (an iPhone SE: Velocity's Slow, Normal and Fast
- *  need 136 px of a 120 px row). The words never shrink and are never given up; the bar takes the row's width and the words stand under its ends and its middle (labels.css `data-under`). */
-export function scaleUnder(m: KeyWords, vp: Viewport, room: number | null): boolean {
-  if (!m.scale || room == null || keyFormOf(vp) !== 'stack') return false;
-  return scaleMinW(m, keyFontPx(vp, true)) + UNDER_SLACK > room - keyPadX(vp) - 2;
+/** How many lines the scale takes in the two-line form: 1 where its words and a 2 em bar fit one row; 2 where they do not (an iPhone SE, 375 px: Velocity's Slow, Normal and Fast
+ *  need 136 px of a 120 px row): the bar takes the row's width and the words stand under it, at its two ends and its middle; 3 where even that row is too wide (a 320 px SE, 91 px of
+ *  row): the middle word stands on a line of its own under the ends. The words never shrink and are never given up (labels.css `data-under`). */
+export function scaleRows(m: KeyWords, vp: Viewport, room: number | null): 1 | 2 | 3 {
+  if (!m.scale || room == null || keyFormOf(vp) !== 'stack') return 1;
+  const px = keyFontPx(vp, true), inner = room - keyPadX(vp) - 2;
+  if (scaleMinW(m, px) + UNDER_SLACK <= inner) return 1;
+  const s = m.scale, mid = s.mid ? interWidth(s.mid, px) : 0, ends = Math.max(interWidth(s.lo, px), interWidth(s.hi, px));
+  return 2 * ends + mid + px + UNDER_SLACK <= inner ? 2 : 3;
 }
+export const scaleUnder = (m: KeyWords, vp: Viewport, room: number | null): boolean => scaleRows(m, vp, room) > 1;
 const UNDER_SLACK = 3;
 
 /** The key's height in its two-line form at so many lines, px (its type, its line height, the gap between rows, its padding and its hairline). */

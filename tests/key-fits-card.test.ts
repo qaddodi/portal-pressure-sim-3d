@@ -10,7 +10,7 @@ import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
 import { dockLensesAt, keyRiseAt, controlNamesOf, copiedSlideOf } from '../src/scene/labels/deck-link.ts';
 import { keyModel, KEY_LENSES, keyNameShown } from '../src/scene/labels/key.ts';
-import { keyFormOf, keyLines, keyRoom, keySizeOf, scaleMinW, keyFontPx, keyPadX, scaleUnder } from '../src/scene/labels/key-dock.ts';
+import { keyFormOf, keyLines, keyRoom, keySizeOf, scaleMinW, keyFontPx, keyPadX, scaleRows } from '../src/scene/labels/key-dock.ts';
 import { dataKeys } from '../src/ui/cards/keep.ts';
 import { gatedSlide } from '../src/ui/cards/proc-gate.ts';
 import { SCREENS, keyFaults, type ScreenName } from './key-dock-helpers.ts';
@@ -40,7 +40,7 @@ test("on a phone a row wider than the pill's row wraps and the key grows taller:
       const m = keyModel(lens, 'light')!, size = keySizeOf(m, vp, true);
       assert.ok(size.w <= room + 0.5, `${name} ${lens}: ${size.w} px in a room of ${room}`);
       // (the bar shortens to 2 em, never less; the words beside it never wrap)
-      if (m.scale && !scaleUnder(m, vp, room)) assert.ok(scaleMinW(m, keyFontPx(vp, true)) <= room - keyPadX(vp) - 2, `${name} ${lens}: the scale's words do not fit`);
+      if (m.scale && scaleRows(m, vp, room) === 1) assert.ok(scaleMinW(m, keyFontPx(vp, true)) <= room - keyPadX(vp) - 2, `${name} ${lens}: the scale's words do not fit`);
       assert.ok(keyLines(m, vp, true, room) <= 4, `${name} ${lens}: ${keyLines(m, vp, true, room)} lines`);
     }
   }

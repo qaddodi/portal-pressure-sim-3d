@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
 import { keyModel, KEY_LENSES } from '../src/scene/labels/key.ts';
-import { PHONE_COUNT_EM, PHONE_PILL_FIXED, keyFontPx, keyPadX, keyRoom, keyWidthLimit, keySizeOf, phonePillW, pillBox, pillWidth, scaleMinW, scaleUnder, tLab } from '../src/scene/labels/key-dock.ts';
+import { PHONE_COUNT_EM, PHONE_PILL_FIXED, keyFontPx, keyPadX, keyRoom, keyWidthLimit, keySizeOf, phonePillW, pillBox, pillWidth, scaleMinW, scaleRows, tLab } from '../src/scene/labels/key-dock.ts';
 import { interWidth } from '../src/scene/labels/inter-width.ts';
 import { barOf, cardColumn } from '../src/ui/layout/plan.ts';
 import { isSideways, layoutOf, pzh, clamp } from '../src/ui/layout/rules2d.ts';
@@ -54,17 +54,15 @@ test('every iPhone, upright and on its side: the pill is whole on the screen, 44
 test('every iPhone: the key stands beside the pill in the card\'s row or on the pill on its side, the scale\'s words fit (beside the bar or under it), and no word is given up', () => {
   for (const n of PHONE_NAMES) {
     const vp = PHONES[n], room = keyWidthLimit(vp);
-    // (a 320 px SE of 2016 has 107 px beside its pill, less than Velocity's three words need under their bar: it is the one screen this does not claim, 360 px is the floor)
-    if (room == null || vp.w < 360 && vp.h > vp.w) continue;
+    if (room == null) continue;
     for (const lens of KEY_LENSES) {
       const m = keyModel(lens, 'light')!, px = keyFontPx(vp, !!m.scale), inner: number = room - keyPadX(vp) - 2;
             if (!m.scale) continue;
-      if (!scaleUnder(m, vp, room)) assert.ok(scaleMinW(m, px) <= inner, `${n} ${lens}: the scale's words do not fit beside the bar`);
-      else {
-        // (under the bar: the words stand on one row under its ends and middle, each end beside half the middle word)
-        const s = m.scale, mid = s.mid ? interWidth(s.mid, px) : 0, ends = Math.max(interWidth(s.lo, px), interWidth(s.hi, px));
-        assert.ok(2 * ends + mid + px <= inner, `${n} ${lens}: the scale's words (${(2 * ends + mid).toFixed(0)} px) do not fit under the bar in ${inner.toFixed(0)} px`);
-      }
+      const rows = scaleRows(m, vp, room), sc = m.scale, mid = sc.mid ? interWidth(sc.mid, px) : 0, ends = Math.max(interWidth(sc.lo, px), interWidth(sc.hi, px));
+      if (rows === 1) assert.ok(scaleMinW(m, px) <= inner, `${n} ${lens}: the scale's words do not fit beside the bar`);
+      // (under the bar: the ends on one row, each end beside half the middle word, or the middle on a row of its own)
+      else if (rows === 2) assert.ok(2 * ends + mid + px <= inner, `${n} ${lens}: the words (${(2 * ends + mid).toFixed(0)} px) do not fit under the bar in ${inner.toFixed(0)} px`);
+      else assert.ok(2 * ends + px <= inner && mid <= inner, `${n} ${lens}: the ends and the middle do not fit in ${inner.toFixed(0)} px`);
       assert.ok(keySizeOf(m, vp, true).w <= room + 0.5, `${n} ${lens}: key wider than its room`);
     }
   }

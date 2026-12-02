@@ -141,6 +141,10 @@ html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--d-small) v
    centred in its slot (a 16 px icon, 6 px clear of the end; the 16 px curve is 2.1 px in at the icon's top row) and the cell, which reaches out past the pill's end by the same 2 x --tap-ox, is still 44 px wide. */
 .deck-ui[data-layout="phone"] .dk-bar.phone > .ib:is(:first-child, :last-child) { --tap-ox: 8px; }
 .deck-ui[data-layout="phone"] .dk-bar.phone > button.pzb-n { min-width: 3.7em; min-height: 44px; margin-block: 0; padding: 0; font-size: var(--t-lab); }
+/* A wide screen's pill and an upright iPad's are drawn at the planner's width (plan.ts PILL_W, 272), a little wider than their buttons need (Back, Next, the gear and Exit, and the count at the pill's type):
+   the count takes the difference, so the glass is filled to its right end and Exit stands at the pill's edge whatever the type size (the count's text is centred; its tap cell is its whole box). An iPhone's
+   pill is drawn at exactly its buttons' width (key-dock.ts phonePillW), so it needs none. */
+.dk-bar.pzb-pill > button.pzb-n, .deck-ui[data-layout="tablet-tall"] .dk-bar.phone > button.pzb-n { flex: 1 1 auto; }
 /* ── the pill's tap cells (root fix, 20 Nov, review item P2): a button's 44 px box reaches over its neighbours, so the boxes overlapped (12 px between two buttons here, 6 px on an
    upright iPad) and whichever came later in the page took the shared strip: Back lost 6 px to the count, Next and the gear were 32 px wide. The boxes stay as they are (they paint
    the press tint and place the icon, so the look is the same); the touch moves off them onto a pseudo-element that is each button's own cell: its slot (the 32 px it takes in the pill)
