@@ -1,8 +1,7 @@
 // The look (palette, clear colour), the phone layout, the patient data bound to the figure, and the colour lens.
 // Part of CelScene (scene.ts): these methods are mixed into the class, so `this` is the scene. Moved from scene.ts as they were.
 import { Color, type DataTexture } from 'three';
-import { mixInLinear } from '../colour.ts';
-import { rawColor } from '../materials/cel.ts';
+import { mixInLinear, rawColor } from '../materials/cel.ts';
 import type { LensId } from '../lenses/model.ts';
 import { type LookId, type Palette, PALETTES } from '../palette.ts';
 import { TEXTURE_WIDTH } from '../../engine/vessel-data.ts';

@@ -7,7 +7,7 @@
 // does read it is never kept.
 // Anything it does not understand (a skinned mesh, a uniform of an unknown kind) returns NaN, which equals nothing: that frame is drawn.
 import type { Camera, Material, Object3D, ShaderMaterial } from 'three';
-import { visibleChain } from '../layer-index.ts';
+import { visibleChain } from '../layers.ts';
 
 const f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
 const MAYBE_UNUSED = ['time', 'vdata', 'vdataSize'] as const;
@@ -62,7 +62,7 @@ export function sceneKey(scene: Object3D, cam: Camera, mask: number, w: number, 
   const k = new KeyHash();
   k.num(w); k.num(h); k.nums(extra);
   k.nums(cam.matrixWorld.elements); k.nums(cam.projectionMatrix.elements);
-  // `objects`: the layers' own list (layer-index.ts), in the walk's order, in place of walking the whole scene for them
+  // `objects`: the layers' own list (layers.ts), in the walk's order, in place of walking the whole scene for them
   const each = (fn: (o: Object3D) => void): void => { if (objects) { for (const o of objects) if (visibleChain(o)) fn(o); } else scene.traverseVisible(fn); };
   each((o) => {
     if ((o.layers.mask & mask) === 0) return;

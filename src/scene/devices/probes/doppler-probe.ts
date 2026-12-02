@@ -8,7 +8,7 @@
 //    gate to a new place in real time, swings out (turning 60 degrees away from the vessel and fading) when it goes or its vessel changes, and comes back already turned to its place;
 //  - without one (node tests, a bare layer) it keeps the 2D numbers at the figure's own scale, on the side that looks out from the figure's middle, and eases in and out.
 import { Mesh, Vector3, BufferGeometry, BufferAttribute, MeshBasicMaterial, DoubleSide, Color, Group } from 'three';
-import { linearTone } from '../../colour.ts';
+import { linearTone } from '../../materials/cel.ts';
 import type { CelShared } from '../../materials/cel.ts';
 import type { Palette } from '../../palette.ts';
 import { NETWORK, NETWORK_BY_ID } from '../../vessels/network.ts';

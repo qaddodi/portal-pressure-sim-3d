@@ -24,7 +24,7 @@ import { armRuleOf } from './fade-rule.ts';
 import { skinDebugOn, skinLeaveOut } from './joins-mode.ts';
 import { markVesselStencil } from '../cel-ink.ts';
 import type { BoundsKeeper } from '../../bounds.ts';
-import { attributeMax, skinDisplacement } from '../displacement.ts';
+import { attributeMax, skinDisplacement } from '../../bounds.ts';
 import { vdbgDefines, vdbgUniforms } from '../debug-view.ts';
 import type { SkinArm, SkinMesh, Vec3 } from './types.ts';
 import { SMOOTH } from '../smooth-joins.ts';

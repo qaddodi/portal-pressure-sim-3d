@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import './three-console.ts';   // (before the Canvas makes R3F's store: names the one library warning dropped, three-console.ts)
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Raycaster, WebGLRenderTarget } from 'three';
-import { CANVAS_COLOUR } from './colour.ts';
+import { CANVAS_COLOUR } from './materials/cel.ts';
 import { ClockBridge } from '../clock/r3f.tsx';
 import { layoutOnly } from '../boot/layout-only.ts';
 import { whenQuiet } from '../clock/idle.ts';

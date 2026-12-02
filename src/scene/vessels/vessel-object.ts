@@ -21,7 +21,7 @@ import { cavaWholeAlpha } from './fades.ts';
 import { SKIN_CUT_C_NONE, SKIN_CUT_NONE, SKIN_HIDDEN, SKIN_HOLE_NONE } from './skin/types.ts';
 import { GLOW_LAYER } from '../glow.ts';
 import type { BoundsKeeper, Displacement } from '../bounds.ts';
-import { attributeMax, tubeDisplacement } from './displacement.ts';
+import { attributeMax, tubeDisplacement } from '../bounds.ts';
 import { FAINT_ONLY_LAYER } from '../layers.ts';
 
 /** Uniforms every vessel shares: the two lens textures held for the crossfade, their stream colours, and the cross-fade itself. */
