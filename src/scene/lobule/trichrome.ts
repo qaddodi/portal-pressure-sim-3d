@@ -89,14 +89,18 @@ export function stainWeights(from: StainKind, to: StainKind, p: number): StainWe
 /** A colour mixed by the weights. */
 export const mixByStain = (w: StainWeights, c: Record<StainKind, readonly number[]>): [number, number, number] =>
   [0, 1, 2].map((i) => STAIN_KINDS.reduce((s, k) => s + w[k] * c[k][i]!, 0)) as [number, number, number];
-/** The vessels' colours under a stain, one rule for the lobule in focus and its neighbours: the Trichrome keeps the live colours (docs/approved/trichrome.md: vessels keep their live lens
- *  colours); the Reticulin draws every lumen pale and empty (docs/approved/reticulin.md; cel3d.ts MICRO_FS uRetCh), so its neighbours' veins are its pale lumen, never the live blue. */
+/** The vessels' colours under a stain, one rule for the lobule in focus and its neighbours, the same for every stain: every lumen is pale and empty (a real slide's lumens are empty or white;
+ *  Mohammad picked mock B "White", 2 Dec 2026, docs/approved/white-vessels.md; cel3d.ts MICRO_FS uRetCh),
+ *  so its neighbours' veins are the pale lumen, never the live blue. Gross keeps the live colours. */
 export interface VesselHexes { cv: string; pv: string; art: string; duct: string }
 export function stainVessels(kind: StainKind | null, live: VesselHexes): VesselHexes {
-  if (kind !== 'reticulin') return live;
+  if (kind === null) return live;
   const l = RET_HEX.lumen;
   return { cv: l, pv: l, art: l, duct: l };
 }
+/** The dark line round a white vessel's wall under each stain (the Reticulin's is its black silver, RET_HEX.fibre): H&E a deep eosin-purple, the Trichrome a deep blue-grey (mock B). */
+export const WALL_INK: Record<StainKind, string> = { hne: '#7E3F66', trichrome: '#2C3A6B', reticulin: '#14110F' };
+export const wallInkRgb = (k: StainKind): V3 => hex(WALL_INK[k]);
 /** The plate key's suffix for a stain (the tissue is painted in it: a plate of its own). */
 export const stainSuffix = (s: StainKind | null): string => (s === 'trichrome' ? 't' : s === 'reticulin' ? 'r' : s === 'hne' ? 'h' : '');
 

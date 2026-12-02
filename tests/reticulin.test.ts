@@ -49,13 +49,12 @@ test('one stain at a time, and from one straight to the other: the amount stays,
   assert.deepEqual(stainWeights('hne', 'hne', 0.5), { hne: 1, trichrome: 0, reticulin: 0 });
 });
 
-test('the neighbouring lobules\' vessels wear what the lobule in focus wears under each stain: live colours, or under silver the pale lumen (never the blue vein)', () => {
+test('the neighbouring lobules\' vessels wear what the lobule in focus wears under each stain: the live colours in Gross, the pale lumen under every stain (never the blue vein)', () => {
   const live = { cv: '#3366CC', pv: '#7744AA', art: '#CC3333', duct: '#33AA55' };
   assert.deepEqual(stainVessels(null, live), live);
-  assert.deepEqual(stainVessels('trichrome', live), live);
-  assert.deepEqual(Object.values(stainVessels('reticulin', live)), [RET_HEX.lumen, RET_HEX.lumen, RET_HEX.lumen, RET_HEX.lumen]);
-  // the tile itself: under silver none of the look's live vessel colours is painted
-  for (const look of ['dark', 'light'] as const) {
+  for (const k of STAIN_KINDS) assert.deepEqual(Object.values(stainVessels(k, live)), [RET_HEX.lumen, RET_HEX.lumen, RET_HEX.lumen, RET_HEX.lumen], k);
+  // the tile itself: under any stain none of the look's live vessel colours is painted
+  for (const look of ['dark', 'light'] as const) for (const kind of STAIN_KINDS) {
     const L = lookColours(look), fs = { su: 0.5, pre: 0.5, post: 0.5, sin: 0.5, cong: 0 };
     const seen = new Set<string>();
     const store: Record<string, unknown> = { canvas: { width: 64, height: 64 }, getImageData: (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }) };
@@ -64,8 +63,8 @@ test('the neighbouring lobules\' vessels wear what the lobule in focus wears und
       get: (t, p: string) => (p in t ? t[p] : p.startsWith('create') ? grad : () => undefined),
       set: (t, p: string, v) => { if ((p === 'fillStyle' || p === 'strokeStyle') && typeof v === 'string') seen.add(v.toUpperCase()); t[p] = v; return true; },
     });
-    paintFieldTile(look, fs, (w, h) => ({ width: w, height: h, getContext: () => ctx }) as unknown as HTMLCanvasElement, undefined, 'reticulin');
-    for (const n of ['--vein-systemic', '--vein-portal']) assert.ok(!seen.has(L.text(n).toUpperCase()), `${look}: ${n} ${L.text(n)} painted under silver`);
+    paintFieldTile(look, fs, (w, h) => ({ width: w, height: h, getContext: () => ctx }) as unknown as HTMLCanvasElement, undefined, kind);
+    for (const n of ['--vein-systemic', '--vein-portal']) assert.ok(!seen.has(L.text(n).toUpperCase()), `${look} ${kind}: ${n} ${L.text(n)} painted under the stain`);
   }
 });
 
@@ -128,7 +127,7 @@ test('the tissue plate and the neighbours wear the silver only with it on, each 
 });
 
 test('the vessels\' shader declares the stain\'s uniforms', () => {
-  for (const u of ['uRet', 'uRetCh', 'uRetLumen', 'uRetCyto', 'uRetFibre', 'uRetW']) assert.match(MICRO_FS, new RegExp(`uniform \\w+ ${u};`), u);
+  for (const u of ['uRet', 'uRetCh', 'uRetLumen', 'uRetCyto', 'uRetFibre', 'uRetW', 'uRetLine']) assert.match(MICRO_FS, new RegExp(`uniform \\w+ ${u};`), u);
 });
 
 // ---- the figure itself: from the Trichrome straight to the Reticulin and back, the stain never leaves the screen (Mohammad, 1 Dec 3:55 PM) ----
@@ -142,7 +141,7 @@ test('a straight switch keeps the stain on every frame, and every part lands on 
   const marks = (l3 as unknown as { marksMat: { uniforms: Record<string, { value: number }> } }).marksMat.uniforms;
   const cells = (l3.hep as unknown as { mat: { uniforms: Record<string, { value: number }> } }).mat.uniforms;
   const field = (flat.field as unknown as { mat: { uniforms: Record<string, { value: number }> } }).mat.uniforms;
-  const ret = (l3 as unknown as { retU: { uRet: { value: number } } }).retU;
+  const ret = (l3 as unknown as { retU: { uRet: { value: number }; uRetLine: { value: number } } }).retU;
   const real = performance.now.bind(performance); let fake = real(), t = 1000;
   const frame = () => { t += 50; fake += 50; flat.update(t); l3.update(true, 0, t, 1, false); };
   performance.now = () => fake;
@@ -157,7 +156,7 @@ test('a straight switch keeps the stain on every frame, and every part lands on 
       for (let i = 0; i < 10; i++) { frame(); assert.equal(marks.uTri!.value, 1, `frame ${i} to ${to}: the stain stays on`); assert.equal(marks.uStainRet!.value, 1 - share, 'the old stain holds'); }
       (l3 as unknown as { strandStain: string }).strandStain = to;
       for (let i = 0; i < 20; i++) { frame(); assert.equal(marks.uTri!.value, 1, `frame ${i} to ${to}: the stain stays on`); assert.equal(field.uTri!.value, 1); assert.equal(cells.uTriK!.value, 1); }
-      assert.equal(marks.uStainRet!.value, share, to); assert.equal(ret.uRet.value, share, `${to}: the vessels`); assert.equal(cells.uMemT!.value, 1 - share, `${to}: the cells`);
+      assert.equal(marks.uStainRet!.value, share, to); assert.equal(ret.uRet.value, 1, `${to}: the vessels are pale under every stain`); assert.equal(ret.uRetLine.value, share, `${to}: the black line is the Reticulin's alone`); assert.equal(cells.uMemT!.value, 1 - share, `${to}: the cells`);
     }
   } finally { performance.now = real; }
 });
@@ -174,10 +173,10 @@ const fakeCanvas = (w: number, h: number): HTMLCanvasElement => {
 const PICKS: readonly (StainKind | null)[] = [null, ...STAIN_KINDS];
 const name = (k: StainKind | null) => k ?? 'gross';
 
-test('H&E: eosin pink cells and paler pink collagen, haematoxylin nuclei; the vessels keep their live colours', () => {
+test('H&E: eosin pink cells and paler pink collagen, haematoxylin nuclei; the vessels are the pale lumen', () => {
   assert.deepEqual({ ...HNE_HEX }.cyto1, '#EFA3C0');
   const live = { cv: '#3366CC', pv: '#7744AA', art: '#CC3333', duct: '#33AA55' };
-  assert.deepEqual(stainVessels('hne', live), live);
+  assert.deepEqual(Object.values(stainVessels('hne', live)), [RET_HEX.lumen, RET_HEX.lumen, RET_HEX.lumen, RET_HEX.lumen]);
   for (const look of ['dark', 'light'] as const) assert.deepEqual(cellColours(look, 'hne').z1, hnePalette().cyto1);
   assert.equal(stainSuffix('hne'), 'h');
 });
