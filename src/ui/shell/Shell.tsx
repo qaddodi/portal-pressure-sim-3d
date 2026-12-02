@@ -28,7 +28,7 @@ import { syncTransport } from './transport.ts';
 import { viewRoom, layoutVars, layoutClass, sheetFoot, topBarH, stainSlot } from './room.ts';
 import { M } from './metrics.ts';
 import { sceneApi } from '../../scene/api.ts';
-import { showView } from './view-actions.ts';
+import { showView, watchLanding } from './view-actions.ts';
 import { useBlood } from '../../scene/blood/options.ts';
 import { useLabels } from '../../scene/labels/store.ts';
 import { useTestsRoom } from '../tests/room.ts';
@@ -174,7 +174,7 @@ export function Shell() {
   useKeys();
   useFreeCamera();
   useEffect(() => syncTransport(), []);
-  useEffect(() => { const offs = [startTimeline(), startCompare(), startHistory()]; return () => offs.forEach((o) => o()); }, []);
+  useEffect(() => { const offs = [startTimeline(), startCompare(), startHistory(), watchLanding()]; return () => offs.forEach((o) => o()); }, []);
   useEffect(() => startActions(), []);
   useEffect(() => {
     const f = useShell.getState().figure;

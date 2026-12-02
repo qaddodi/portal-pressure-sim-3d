@@ -12,11 +12,11 @@ const pres2d = readFileSync('src/ui/styles/app-05-presenter-cards.css', 'utf8');
 const px = (s: string) => Number(/^(-?[\d.]+)px$/.exec(s.trim())?.[1]);
 
 test('the view pill: 2D\'s segment reaches 7 px past its 30 px capsule above and below (44 px), ours also take half the 2 px gap each side, so cells meet and never overlap', () => {
-  assert.match(dock2d, /\.nb-views #viewSeg button \{[^}]*height: 30px/);
-  assert.match(dock2d, /\.nb-views #viewSeg \{[^}]*gap: 2px/);
-  const two = /\.nb-views #viewSeg button::after \{ content: ""; position: absolute; inset: (-?\d+)px 0; \}/.exec(dock2d);
+  assert.match(dock2d, /\.nb-views :is\(#viewSeg, #stainSeg\) button \{[^}]*height: 30px/);
+  assert.match(dock2d, /\.nb-views :is\(#viewSeg, #stainSeg\) \{[^}]*gap: 2px/);
+  const two = /\.nb-views :is\(#viewSeg, #stainSeg\) button::after \{ content: ""; position: absolute; inset: (-?\d+)px 0; \}/.exec(dock2d);
   assert.ok(two, '2D\'s tap reach is there');
-  const ours = /\.nb-views #viewSeg button::after \{ inset: (-?\d+)px (-?\d+)px; \}/.exec(chrome);
+  const ours = /\.nb-views :is\(#viewSeg, #stainSeg\) button::after \{ inset: (-?\d+)px (-?\d+)px; \}/.exec(chrome);
   assert.ok(ours, 'our override is in tap-cells.css (imported by the shell after the 2D sheets)');
   const [v, h] = [Number(ours![1]), Number(ours![2])];
   assert.equal(30 - 2 * v, 44, 'a segment\'s cell is 44 px tall');

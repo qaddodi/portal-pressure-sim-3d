@@ -11,6 +11,7 @@ import { sceneApi } from '../../scene/api.ts';
 import { useCircuitTurn, screenPortrait } from '../../scene/circuit/pref.ts';
 import { registerFeature } from './features.ts';
 import { dropSelectionForView } from '../action/selection.ts';
+import { clock, type TimerId } from '../../clock/frame.ts';
 
 const label = (v: ViewId) => UI.views.find((x) => x.id === v)!.label;
 
@@ -58,3 +59,27 @@ export function zoomFigure(dir: 'in' | 'out'): void {
 }
 /** The A key. */
 export function flipView(): boolean { const to = toggleKey(useShell.getState().view); return to ? goToView(to) : false; }
+
+/** The camera's arrival (owner, 2 Dec 2026: the stain pill "should only appear once we're at the level of the lobule"): `landed` is null from the moment a view is asked for and is the view again once
+ *  the camera has been still for two looks 100 ms apart (and at least 250 ms have passed, so the beat before a flight starts is not an arrival). A second tap on the same view (a refit) asks for no
+ *  new view and takes nothing away. Runs on the one clock (clock.every), only while a flight is waited for. */
+/** The camera has arrived: it has been still for two looks and the flight's first 250 ms have passed (one rule, tests/stain-pill.test.ts). */
+export const hasArrived = (stillLooks: number, sinceMs: number): boolean => stillLooks >= 2 && sinceMs >= 250;
+export function watchLanding(): () => void {
+  let poll: TimerId | null = null;
+  const stop = (): void => { if (poll != null) { clock.cancel(poll); poll = null; } };
+  const begin = (v: ViewId): void => {
+    stop();
+    const t0 = clock.now(); let still = 0;
+    poll = clock.every(() => {
+      still = sceneApi.cameraMoving ? 0 : still + 1;
+      if (hasArrived(still, clock.now() - t0)) { stop(); if (useShell.getState().view === v) useShell.setState({ landed: v }); }
+    }, 100, 'view-landing');
+  };
+  const off = useShell.subscribe((s, p) => {
+    if (s.view === p.view) return;
+    if (s.landed != null) useShell.setState({ landed: null });
+    begin(s.view);
+  });
+  return () => { off(); stop(); };
+}
