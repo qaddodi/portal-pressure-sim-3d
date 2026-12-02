@@ -15,7 +15,7 @@ export const rowId = (r: Row) => `settings:${r.section ?? 'Top'}/${r.label}`;
 export interface Section { title: string | null; rows: { row: Row; phone?: boolean; talk?: boolean }[] }
 export const SECTIONS: readonly Section[] = [
   { title: null, rows: [
-    { row: settingsRow(null, 'Send feedback') }, { row: settingsRow(null, 'History'), phone: true }, { row: settingsRow(null, 'Help'), phone: true }, { row: settingsRow(null, 'Enter full screen') },
+    { row: settingsRow(null, 'Send feedback') }, { row: settingsRow(null, 'Chart'), phone: true }, { row: settingsRow(null, 'Help'), phone: true }, { row: settingsRow(null, 'Enter full screen') },
   ] },
   { title: 'Appearance', rows: ['Light', 'Soft', 'Dark', 'Navy', 'Black', 'System'].map((l) => ({ row: settingsRow('Appearance', l) })) },
   { title: 'Display', rows: [
