@@ -264,6 +264,13 @@ export const RULES = {
       return ms(o) || (o?.type === 'ObjectExpression' && o.properties.some((q) => q.type === 'Property' && !q.computed && q.key.name === 'duration' && ms(q.value)));
     },
   },
+  /** One button (owner's pick B "Ink", 2 Dec 2026; docs/approved/buttons.md): a pressable thing in src/ui is a Button of a kind (surface/Button.tsx), a choice is the one Seg
+   *  (surface/Seg.tsx), a close is CloseX; a raw `<button>` element outside src/ui/surface/ is a look picked by proximity again. The allowance is today's hand-drawn buttons
+   *  and it only goes down as each surface moves onto the system. The debug tools and the 2D copies are not the app's buttons. */
+  'raw-button': {
+    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/surface', 'src/ui/debug') && !/\.copied\.|\/copied\//.test(p),
+    visit: (n) => n.type === 'JSXOpeningElement' && n.name.type === 'JSXIdentifier' && n.name.name === 'button',
+  },
   /** Over time left the Tests card (owner, 2 Dec: the stay over time is the Chart's, src/ui/bigtime). No source names the Tests pane `scope` (a look's `tool: 'scope'`, `show('scope')`, `data-pane="scope"`),
    *  its store `useTrace`, its pane or its switch (`OverTimePane`, `PressureTab`, `PRESSURE_VIEWS`). A slide tool of kind 'scope' is the endoscope's and is not this. */
   'over-time-pane': {

@@ -70,9 +70,9 @@ test('the shell\'s own small controls reach 44 px for a thumb (a taller box or a
 });
 
 test('every phone sheet draws the 36 x 4 grab bar (the action card has its own, the same size), and the menu and the popover-sheets are wired to the swipe', () => {
-  // (the one bar is surface/parts.tsx GrabBar: lint surface-outside-shell keeps the class in src/ui/surface/, and the timeline chart and its raised panel draw that one)
+  // (the one bar is surface/parts.tsx GrabBar: lint surface-outside-shell keeps the class in src/ui/surface/, and the Chart's sheet draws that one; nothing is raised over the chart)
   assert.match(read('src/ui/surface/parts.tsx'), /className="sh-grabbar"/);
-  for (const f of ['src/ui/bigtime/TimelineSheet.tsx', 'src/ui/bigtime/TimelineCard.tsx']) assert.match(read(f), /<GrabBar \/>/, f);
+  assert.match(read('src/ui/bigtime/TimelineSheet.tsx'), /<GrabBar \/>/);
   // (every panel's sheet draws it with its button, the one grab bar: surface/parts.tsx SheetGrab)
   for (const f of ['src/ui/surface/Panel.tsx', 'src/ui/treat/TreatCard.tsx', 'src/ui/action/ActionCard.tsx']) assert.match(read(f), /<SheetGrab /, f);
   assert.match(read('src/ui/surface/parts.tsx'), /className=\{`sf-grab\$\{/);

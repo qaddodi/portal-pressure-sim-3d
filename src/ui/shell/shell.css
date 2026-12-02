@@ -55,7 +55,8 @@
 .sh-seg-row button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); border-color: transparent; }
 
 /* ── the shell's plain panels (History, Compare, Why: surface/Panel.tsx ShellPanel) and the timeline chart: a panel on a laptop, a sheet from the foot on a phone ── */
-.sh-sheet { position: absolute; z-index: 3; display: flex; flex-direction: column; overflow: hidden; pointer-events: auto; border: 1px solid var(--edge); background: var(--surface); border-radius: var(--r-sheet);
+/* a card's frame never scrolls, not even by script: clip, never hidden (a hidden box is a scroll container, so a list's scrollIntoView moved the whole card and cut the Chart's title off on iPhone, 2 Dec) */
+.sh-sheet { position: absolute; z-index: 3; display: flex; flex-direction: column; overflow: clip; pointer-events: auto; border: 1px solid var(--edge); background: var(--surface); border-radius: var(--r-sheet);
   box-shadow: 0 1px 2px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 0.8)), 0 24px 56px -16px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 2.2));
   opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity var(--d-small) var(--ease-arrive), transform var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small), translate var(--d-small) var(--ease-arrive);
   /* (a right-hand panel stands left of every panel opened before it in the column, --pl-step from surface/panel-place.ts columnSteps, and glides there and back) */
