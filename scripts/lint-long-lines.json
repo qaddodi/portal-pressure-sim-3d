@@ -284,7 +284,7 @@
  "src/scene/organs/organ-art.ts": 10,
  "src/scene/organs/organ-depth.ts": 5,
  "src/scene/organs/organ-look.ts": 1,
- "src/scene/organs/organ-shader.ts": 13,
+ "src/scene/organs/organ-shader.ts": 12,
  "src/scene/organs/organ-style.ts": 2,
  "src/scene/organs/pick.ts": 1,
  "src/scene/organs/placed-map.ts": 3,
