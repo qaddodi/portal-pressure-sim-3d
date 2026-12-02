@@ -35,7 +35,7 @@ import { LOBULE_PALETTES } from '../lobule/tones.ts';
 import { cordToneInto } from '../lobule/from2d/lobule-look.generated.js';
 import { useTokens } from '../lobule/from2d/lobule-paint.generated.js';
 import { PlateClient, type PlateExtra } from '../lobule/plate-client.ts';
-import { StrandDetail } from '../lobule/strand-detail-layer.ts';
+import type { StrandDetail } from '../lobule/strand-detail-layer.ts';
 import type { Camera } from 'three';
 import { ATLAS_W, collagenInput, paintCollagenWorld } from '../lobule/collagen-paint.ts';
 import { CollagenAtlas } from '../lobule/collagen-atlas.ts';
@@ -213,7 +213,8 @@ export class Lobule3D {
   // the marks plate's second slot (a patient change is painted in a worker, and the new plate crossfades over the old: plate-client.ts)
   private readonly plates = new PlateClient();
   /** The strands painted again for the zoom (strand-detail.ts), over the plate's own picture. */
-  private detail!: StrandDetail;
+  private detail: StrandDetail | null = null;
+  private detailLoading = false;
   /** A plate is mixing in (the one shader samples both, plate.ts mixB). */
   private crossing = false;
   private texFront: Texture | null = null;
@@ -349,7 +350,6 @@ export class Lobule3D {
     const side = 2 * PLATE_BOX * R;
     this.marks = new Mesh(new PlaneGeometry(side, side), this.marksMat);
     this.marks.position.z = LZ.marks; this.marks.name = 'lobule3d/marks'; this.marks.frustumCulled = false;
-    { const mu = this.marksMat.uniforms; this.detail = new StrandDetail({ uStrD: mu.uStrD!, uDet: mu.uDet!, uDetHalf: mu.uDetHalf! }, blank, () => clock.invalidate('strand-detail')); }
     this.texFront = this.tex;
     // (V1's cells lie just over the tiles' tops, so they cover the tiles; they write no depth, so every vessel and the marks still draw over them. The neighbours' field is -3. Their data is built
     //  in the idle priming with the tiles, primeCells, so the lobule's first shown frame already has them: the tiles are hidden from then on)
@@ -1036,11 +1036,23 @@ export class Lobule3D {
     // (calm: the lobule shown and nothing of the plate changing; the half it would hold is the one on screen, in its settled state)
     const calm = this.on && f.isVisible && this.group.visible && this.marksKey !== '' && !this.crossing && !this.plateReady && !this.strNext && (u.mixB!.value as number) === 0
       && (tri <= 0.001 || tri >= 0.999) && (half === 'look' || this.stainShown === stain) && (u.uStrK!.value as number) > 0.5;
+    // (the layer is a part the first picture does not draw: fetched the first time the camera rests on a calm, shown lobule)
+    if (!this.detail) {
+      if (calm && !this.detailLoading) {
+        this.detailLoading = true;
+        void import('../lobule/strand-detail-layer.ts').then((m) => {
+          const mu = this.marksMat.uniforms;
+          this.detail = new m.StrandDetail({ uStrD: mu.uStrD!, uDet: mu.uDet!, uDetHalf: mu.uDetHalf! }, this.blankColl, () => clock.invalidate('strand-detail'));
+          clock.invalidate('strand-detail');
+        });
+      }
+      return false;
+    }
     return this.detail.step({ camera, plate: this.marks, side: 2 * PLATE_BOX * LOBULE_R, devW: camW * MICRO_DPR.value, moving: camMoving, calm, now: clock.now(), look: f.look, half, stain });
   }
   /** The graphics context came back (Stage.tsx rebuild): the atlas went with it and its pixels are gone, so it is painted again on the next step. */
   contextRestored(): void {
-    this.atlas.reset(); this.collLook = ''; this.collStale = true; this.syncColl(); this.detail.reset();
+    this.atlas.reset(); this.collLook = ''; this.collStale = true; this.syncColl(); this.detail?.reset();
     const rd = this.plateReady; if (rd?.coll) { rd.coll.close(); this.plateReady = { ...rd, coll: null }; }
     for (const t of [this.strNow, this.strNext, this.strTimes]) if (t) t.needsUpdate = true;   // (the strands keep their pictures: sent again)
     this.askedKey = '';
@@ -1298,7 +1310,7 @@ export class Lobule3D {
     this.disposed = true;
     for (const p of this.partsForTest) p.dispose();
     this.hep?.dispose();
-    this.marks.geometry.dispose(); this.marksMat.dispose(); this.tex?.dispose(); this.texSpare?.dispose(); this.atlas.dispose(); this.tauTex?.dispose(); this.plates.dispose(); this.detail.dispose();
+    this.marks.geometry.dispose(); this.marksMat.dispose(); this.tex?.dispose(); this.texSpare?.dispose(); this.atlas.dispose(); this.tauTex?.dispose(); this.plates.dispose(); this.detail?.dispose();
     this.plateReady?.bmp.close(); this.plateReady?.coll?.close(); this.plateReady?.strands?.close(); this.strNow?.dispose(); this.strNext?.dispose(); this.strTimes?.dispose();
   }
 }
