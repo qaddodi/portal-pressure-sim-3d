@@ -48,9 +48,10 @@ export const atHead = (win: Win, head: StayDays | null, tol: number): boolean =>
 /** a window moved so it ends at `head`, its width kept */
 export const toHead = (win: Win, head: StayDays): Win => [head - (win[1] - win[0]), head];
 
-/** The window that holds one visit, with a little air either side */
+/** The window that holds one visit, with a little air either side: 1.5% of it, inside the view rule's tolerance (view.ts VIEW_TOL), so a visit opened by a tap reads in its own minutes
+ *  (4% of air either side made it a days window, tinted and in days, 2 Dec) */
 export function visitWindow(v: { a: StayDays; b: StayDays }): Win {
-  const mid = (v.a + v.b) / 2, half = Math.max(MIN_WIN, (v.b - v.a) * 1.08) / 2;
+  const mid = (v.a + v.b) / 2, half = Math.max(MIN_WIN, (v.b - v.a) * 1.03) / 2;
   return [mid - half, mid + half];
 }
 
