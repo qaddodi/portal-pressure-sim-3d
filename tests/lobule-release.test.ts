@@ -14,6 +14,7 @@ type Done = (b: unknown, extra?: Record<string, unknown>) => void;
 interface Lob {
   plates: unknown; plateIn: boolean; releases: number; releaseRasters(): void;
   strNow: unknown; strTimes: unknown; marksKey: string; texFront: unknown; awayTimer: unknown;
+  lines: { visible: boolean; renderOrder: number; parent: unknown } | null; group: unknown;
   update(on: boolean, under: number, now: number, rate: number, force: boolean): boolean;
 }
 const bitmaps: { open: boolean }[] = [];
@@ -56,4 +57,30 @@ test('a lobule in view is never released, and a page with no worker never releas
   lob.update(false, 0, 0, 1, false);
   assert.equal(lob.awayTimer, null, 'no timer without a worker');
   lob.releaseRasters(); assert.equal(lob.releases, 0);
+});
+
+test('the thin lines (strand-lines.ts): geometry made once from the worker\'s centre lines, shown with the strands, hidden when they are let go, kept (a few MB) for the return', async () => {
+  const { buildLobule } = await import('../src/scene/lobule/geometry.ts');
+  const { PLATE_BOX, PLATE_S, plateShape } = await import('../src/scene/lobule/plate.ts');
+  const { DISC_R } = await import('../src/scene/lobule/widths.ts');
+  const { strandLines } = await import('../src/scene/lobule/strands.ts');
+  const { packStrandLines } = await import('../src/scene/lobule/strand-lines.ts');
+  const B = PLATE_BOX * PLATE_S, packed = packStrandLines(strandLines(plateShape(buildLobule()), PLATE_PX, PLATE_PX / (2 * B), B, DISC_R.cv * PLATE_S));
+  const lob = new Lobule3D(scene.lobule, scene.shared, true) as unknown as Lob;
+  const asks: { a: Ask; done: Done }[] = [];
+  lob.plates = { available: true, ask: (a: Ask, done: Done) => { asks.push({ a, done }); }, dispose() {} };
+  lob.update(true, 0, 0, 1, true);
+  const lines = (): Lob['lines'] => lob.lines;
+  assert.equal(lines(), null, 'none before the worker brings them');
+  asks[0]!.done(bitmap(), { strands: bitmap(), strandTimes: bitmap(), lines: packed });
+  for (let i = 0; i < 60 && !(lob.strNow && lob.marksKey); i++) lob.update(true, 0, 0, 1, true);
+  assert.ok(lines(), 'the lines are in'); assert.equal(lines()!.visible, true); assert.ok(lines()!.parent, 'in the lobule\'s group, so it takes the one fade');
+  assert.equal(lines()!.renderOrder, -1.9, 'over the plate (-2), under the vessels (-1)');
+  const mesh = lines();
+  lob.update(false, 0, 0, 1, false); lob.releaseRasters();
+  assert.equal(lines(), mesh, 'kept'); assert.equal(lines()!.visible, false, 'hidden while the strands are away');
+  lob.update(true, 0, 0, 1, true);
+  asks[1]!.done(bitmap(), { strands: bitmap(), strandTimes: bitmap(), lines: packed });
+  for (let i = 0; i < 60 && !(lob.strNow && lob.marksKey); i++) lob.update(true, 0, 0, 1, true);
+  assert.equal(lines(), mesh, 'not made twice'); assert.equal(lines()!.visible, true);
 });

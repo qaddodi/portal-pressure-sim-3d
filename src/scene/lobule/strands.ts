@@ -281,6 +281,13 @@ function palette(dark: boolean, tri: boolean, stain: StainKind = 'trichrome'): P
     ? { y: hex('#EBDDBB'), m: hex('#DBC799'), d: hex('#BFA573'), floor: hex('#835B46') }
     : { y: hex('#D9BE92'), m: hex('#C8A572'), d: hex('#A98450'), floor: hex('#DCAE94') };
 }
+/** The bright fine fibres' colour (bytes): under silver the reticulin in the septa, black; otherwise the strand's pale tone lifted toward white. */
+const fibreColour = (P: Pal, ret: boolean): number[] => (ret ? retPalette().fibre.map((v) => v * 255) : mix(P.y, [255, 255, 250], 0.25));
+/** The thin lines' colours as the shader takes them (0 to 1): the look's own fibre, the stain's fibre, whether the stain draws the nodule's rim (the Reticulin only), and the rim's ink. */
+export function lineColours(dark: boolean, stain: StainKind): { look: number[]; stain: number[]; rim: number; rimInk: number[] } {
+  const ret = stain === 'reticulin', to01 = (c: number[]): number[] => c.map((v) => v / 255);
+  return { look: to01(fibreColour(palette(dark, false, stain), false)), stain: to01(fibreColour(palette(dark, true, stain), ret)), rim: ret ? 1 : 0, rimInk: retPalette().fibre.slice() };
+}
 const ramp = (P: Pal, v: number): number[] => v < 0.5 ? mix(P.y, P.m, v * 2) : mix(P.m, P.d, (v - 0.5) * 2);
 
 /** Under silver the reticulin condenses at each nodule's edge (docs/approved/reticulin.md): along both edges of every septum a continuous black line (layer NOD_RIM_LAYER),
@@ -389,7 +396,9 @@ const built = (G: CollagenShape, sc: number, B: number, cvR: number): Built => {
 /** The colour layer at full growth, premultiplied by the canvas, in a canvas two plates wide (n px each): the look's colours left, the stain's right (the Trichrome's, or the Reticulin's
  *  when `stain` says so: the right half is repainted when the stain shown changes, lobule3d.ts).
  *  cvR: the vein's wall radius in plate units (x PLATE_S = world px). */
-export function paintStrands(c: Ctx, n: number, sc: number, B: number, G0: CollagenShape, cvRpx: number, dark: boolean, stain: StainKind = 'trichrome', only?: 'look' | 'stain'): void {
+export function paintStrands(
+  c: Ctx, n: number, sc: number, B: number, G0: CollagenShape, cvRpx: number, dark: boolean, stain: StainKind = 'trichrome', only?: 'look' | 'stain', withLines = false,
+): void {
   const bt = built(G0, sc, B, cvRpx), sts = order(bt.sts);
   // (`only`: one half alone, drawn at the canvas's origin: the detail window (strand-detail.ts) paints the half on screen under a scaled canvas, in the same px as the full plate)
   for (const tri of only ? [only === 'stain'] : [false, true]) {
@@ -399,12 +408,15 @@ export function paintStrands(c: Ctx, n: number, sc: number, B: number, G0: Colla
     c.beginPath(); floorPath(c, bt, 1, G0); tractFloor(c, G0, bt, 1 - 0.08); c.fill('nonzero');
     c.beginPath(); veinFloor(c, bt, 1); c.fill('nonzero');
     for (const s of sts) {
+      // (the thin lines, the bright fibres and the nodule's rim, are the shader's: strand-lines.ts draws them from their centre lines
+      //  at the screen's own resolution, so a raster of them is never made)
+      if (s.layer >= 2 && !withLines) continue;
       // (the nodule's rim is the silver's alone)
       if (s.layer === NOD_RIM_LAYER && !ret) continue;
       const e = grown(s, gOf(s, 1), 1, bt.f); if (!e) continue;
       let col = s.layer === NOD_RIM_LAYER ? retPalette().fibre.map((v) => v * 255) : ramp(P, s.v);
       // (the fine bright fibres on top; under silver they are the reticulin in the septa: black)
-      if (s.layer === 2) col = ret ? retPalette().fibre.map((v) => v * 255) : mix(P.y, [255, 255, 250], 0.25);
+      if (s.layer === 2) col = fibreColour(P, ret);
       if (s.hue) col = [col[0]! * (1 + 0.035 * s.hue), col[1]!, col[2]! * (1 - 0.05 * s.hue)];
       const r = ribbon(s, e[0], e[1], bt.f.U, 2);
       c.globalAlpha = s.layer === NOD_RIM_LAYER ? s.al : s.al * STRAND_FADE; c.fillStyle = rgb(col); fillPoly(c, r.L, r.R);
@@ -475,6 +487,36 @@ export function paintStrandTimes(c: Ctx, n: number, sc: number, B: number, G0: C
   }
   c.restore();
 }
+/** The thin lines (the bright fine fibres, layer 2, and the nodule's rim in the silver, layer 3) as centre lines for the shader (strand-lines.ts): the same ribbons the painter drew, sampled every
+ *  LINE_STEP plate px, each sample with its place, normal, half width and the slider value at which it arrives (the times' own rule: the first of K steps that covers it). Plate px, v from the top. */
+export const LINE_STEP = 8, LINE_K = 96;
+export interface StrandLine { layer: 2 | 3; al: number; hue: number; x: number[]; y: number[]; nx: number[]; ny: number[]; hw: number[]; t: number[] }
+export function strandLines(G0: CollagenShape, n: number, sc: number, B: number, cvRpx: number): StrandLine[] {
+  const bt = built(G0, sc, B, cvRpx), f = bt.f, out: StrandLine[] = [];
+  void n;
+  for (const s of bt.sts) {
+    if (s.layer !== 2 && s.layer !== NOD_RIM_LAYER) continue;
+    const full = grown(s, gOf(s, 1), 1, f); if (!full) continue;
+    const ext: ([number, number] | null)[] = [];
+    for (let k = 0; k <= LINE_K; k++) { const G = k / LINE_K; ext.push(grown(s, gOf(s, G), G, f)); }
+    const first = (t: number): number => {
+      const cov = (k: number): boolean => { const e = ext[k]; return !!e && t >= e[0] - 0.5 && t <= e[1] + 0.5; };
+      if (!cov(LINE_K)) return 1;
+      let lo = 0, hi = LINE_K;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (cov(m)) hi = m; else lo = m + 1; }
+      return lo / LINE_K;
+    };
+    const r = ribbon(s, full[0], full[1], f.U, LINE_STEP), al = s.layer === NOD_RIM_LAYER ? s.al : s.al * STRAND_FADE;
+    const ln: StrandLine = { layer: s.layer as 2 | 3, al, hue: s.hue, x: [], y: [], nx: [], ny: [], hw: [], t: [] };
+    r.t.forEach((t, i) => {
+      const c = centre(s, t, f.U), L = r.L[i]!, R = r.R[i]!;
+      ln.x.push(c[0]); ln.y.push(c[1]); ln.nx.push(c[2]); ln.ny.push(c[3]); ln.hw.push(Math.hypot(L[0] - R[0], L[1] - R[1]) / 2); ln.t.push(first(t));
+    });
+    out.push(ln);
+  }
+  return out;
+}
+
 /** The strands' stage G along the cirrhosis slider c (knots SEPTA_C, stages SEPTA_G_BY_C; the septa's area is whole at
  *  0.85, so the stage is too). Owner, 1 Dec: "Fibrosis is already at F3 bridging at 25% cirrhosis and completely fibrotic
  *  by 38% ... Shift to [about] 90% or so to be completely fibrotic", then his pick "Picture only: nodules ~45%, thick 90%":

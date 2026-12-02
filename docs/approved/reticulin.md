@@ -56,6 +56,12 @@ The app draws it in `src/scene/lobule/trichrome.ts` (its Reticulin section: the 
 - ROOT CAUSE, pink outline: under a stain a channel's outer share and its hull were one fixed cord pink (to hide the dark floor between the cells), so a channel through a septum wore a pink band.
   They now wear what is behind them: the plate's strands (same arrival times, stain half and detail window) over the cords' pink (`retBehind` in `MICRO_FS` and `MICRO_INK_FS`);
   a wall's hull stays the black framework. The plate and the vessels read one set of uniform objects.
+- The thin lines are geometry, not raster (his pick "only the thin lines first", graphics review GFX-03): the bright fine fibres and the black nodule rim are drawn by their own shader (`lobule/strand-lines.ts`)
+  from the painter's centre lines (`strands.ts strandLines`, worked out once in the plate worker), a ribbon whose edge is a distance across it read in the fragment, at least `MIN_HALF_PX` device px a side
+  (a thinner line keeps its ink as alpha). They grow by the same arrival slider as the raster's strands (`uSG`) and wear the same palette (`lineColours`); the raster no longer paints them. The soft body, the
+  rings and the floors stay raster (washes upscale invisibly). Pinned by `tests/strand-lines.test.ts`.
+- The lobule's GPU textures are counted in `lobule/texture-budget.ts` (`tests/lobule-texture-budget.test.ts`): the collagen atlas and its times were dead (the strands overwrote them) and are gone,
+  a spare plate exists only during a crossfade, and the rasters are released 45 s after the camera leaves the lobule (`tests/lobule-release.test.ts`).
 - Cells are covered from the first trace of collagen (`TRI_COVER`), so no ghost nuclei show through a septum's soft edge (every stain).
 
 ## Rejected
