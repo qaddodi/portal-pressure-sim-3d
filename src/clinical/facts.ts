@@ -25,7 +25,7 @@ import { KIDNEY_CUTS } from '../engine/hales/portal/kidney-cuts.js';
 import { defaultParams } from '../engine/hales/portal/scenario.js';
 // (the pre-emptive TIPS criterion and the bleed's regimen are said by src/clinical/source.ts, which the histories read;
 // the table registers them by import so they have a key, a source and a reviewer too)
-import { PTIPS, BLEED } from './source.ts';
+import { PTIPS, BLEED, DIURETICS, PSG, diureticRung } from './source.ts';
 import { FIGURES } from './figures.ts';
 
 export type Check = 'unchecked' | 'matches-pre-proof' | 'citation-unverified' | 'conflict';
@@ -243,6 +243,55 @@ const HAND = {
     check: 'citation-unverified',
     note: 'The slides cite Baveno VIII Table 3 for the indication and AASLD 2021 for the dose in the notes; neither could be read against the final text (EDU-06).',
     guard: ['\\{6 to 8 g\\}', '6 to 8 g (?:of albumin |for every liter |per liter)'],
+  },
+
+  // ---- ascites: the diuretic ladder and what refractory means (src/decks/lvp-albumin.ts, re-exported by source.ts; tests/clinical-source.test.ts holds the talks and panes to it) ----
+  'diuretics.rung-1': {
+    text: diureticRung(0), value: [DIURETICS.ladder[0]!.spironolactone, DIURETICS.ladder[0]!.furosemide], unit: 'mg a day',
+    means: 'Ascites is treated first with spironolactone 100 mg and furosemide 40 mg a day (the 100:40 ratio), with a sodium-restricted diet.',
+    source: { doc: 'the ascites talk', ref: 'its diuretic ladder (the talk states no statement number for the doses)', quote: null },
+    check: 'unchecked',
+    note: 'No statement is cited beside the doses; read them against the guideline the talk\'s notes name.',
+    guard: [],
+    guardedBy: 'tests/clinical-source.test.ts',
+  },
+  'diuretics.rung-2': {
+    text: diureticRung(1), value: [DIURETICS.ladder[1]!.spironolactone, DIURETICS.ladder[1]!.furosemide], unit: 'mg a day',
+    means: 'The diuretic doses are doubled to spironolactone 200 mg and furosemide 80 mg a day, the same 100:40 ratio.',
+    source: { doc: 'the ascites talk', ref: 'its diuretic ladder (the talk states no statement number for the doses)', quote: null },
+    check: 'unchecked',
+    note: 'No statement is cited beside the doses; read them against the guideline the talk\'s notes name.',
+    guard: [],
+    guardedBy: 'tests/clinical-source.test.ts',
+  },
+  'diuretics.rung-3': {
+    text: diureticRung(2), value: [DIURETICS.ladder[2]!.spironolactone, DIURETICS.ladder[2]!.furosemide], unit: 'mg a day',
+    means: 'The maximum diuretic doses are spironolactone 400 mg and furosemide 160 mg a day, the most that can be given.',
+    source: { doc: 'the ascites talk', ref: 'its diuretic ladder (the talk states no statement number for the doses)', quote: null },
+    check: 'unchecked',
+    note: 'No statement is cited beside the doses; read them against the guideline the talk\'s notes name.',
+    guard: [],
+    guardedBy: 'tests/clinical-source.test.ts',
+  },
+  'diuretics.refractory.weeks': {
+    text: `${DIURETICS.refractoryWeeks} weeks`, value: DIURETICS.refractoryWeeks, unit: 'weeks',
+    means: 'Ascites is refractory when it recurs within 4 weeks of a large-volume paracentesis despite maximum diuretic doses, or when diuretics cannot be given.',
+    source: { doc: 'the ascites talk', ref: 'its own definition of refractory ascites', quote: null },
+    check: 'unchecked',
+    note: 'The talk gives its own definition and cites no statement number for the window.',
+    guard: [],
+    guardedBy: 'tests/clinical-source.test.ts',
+  },
+
+  // ---- the gradient read across a stent in place of the HVPG (src/engine/hv-flag.ts; tests/hvpg-beside-tips.test.ts holds every surface to it) ----
+  'psg.target': {
+    text: `<${PSG.target} mmHg`, value: PSG.target, unit: 'mmHg',
+    means: 'After a TIPS the gradient across the stent (the portosystemic gradient, the portal vein less the IVC) is read against a target under 12 mmHg, and the HVPG is not read beside a stent.',
+    source: { doc: 'AASLD 2024', ref: 'the post-TIPS gradient under 12 mmHg for variceal bleeding, as the notes name it; Baveno VIII sets no gradient for ascites', quote: null },
+    check: 'unchecked',
+    note: 'Named in the speaker notes only; the statement was not read against the final text.',
+    guard: [],
+    guardedBy: 'tests/hvpg-beside-tips.test.ts',
   },
 
   // ---- the covered stent ----
