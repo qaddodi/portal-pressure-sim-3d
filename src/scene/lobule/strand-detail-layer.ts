@@ -47,7 +47,11 @@ export class StrandDetail {
       else if (this.next) { this.drop(this.next); this.next = null; }
       if (this.cur && (this.cur.key !== key || (rect && !want))) { this.drop(this.cur); this.cur = null; this.u.uStrD.value = this.blank; }
     }
-    if (this.cur) { this.u.uDetHalf.value = this.cur.key.split('|')[1] === 'stain' ? 1 : 0; const w = this.cur.win; this.u.uDet.value.set(w.u, w.v, w.s, this.k); } else this.u.uDet.value.set(0, 0, 1, 0);
+    if (this.cur) {
+      const w = this.cur.win;
+      this.u.uDetHalf.value = this.cur.key.split('|')[1] === 'stain' ? 1 : 0;
+      this.u.uDet.value.set(w.u, w.v, w.s, this.k);
+    } else this.u.uDet.value.set(0, 0, 1, 0);
     // ask for a window once the camera has rested, if none serves what the screen shows
     const rested = f.now - this.movedAt >= DETAIL_REST_MS;
     const serving = (w: DetailWindow | null, k: string): boolean => !!w && k === key && !!rect && windowServes(w, rect, f.devW);
@@ -74,7 +78,10 @@ export class StrandDetail {
     if (!a || a.id !== d.id) { d.bmp?.close(); return; }
     this.asked = null;
     if (!d.bmp) { this.dead = true; return; }
-    const tex = new Texture(); tex.image = d.bmp; tex.flipY = false; tex.premultiplyAlpha = false; tex.generateMipmaps = false; tex.minFilter = LinearFilter; tex.magFilter = LinearFilter; tex.needsUpdate = true;
+    // (the bitmap is premultiplied and flipped already; one level, linear: the window is shown at about one texel a pixel, never smaller)
+    const tex = new Texture();
+    tex.image = d.bmp; tex.flipY = false; tex.premultiplyAlpha = false; tex.generateMipmaps = false;
+    tex.minFilter = LinearFilter; tex.magFilter = LinearFilter; tex.needsUpdate = true;
     this.drop(this.next); this.next = { tex, bmp: d.bmp, win: a.win, key: a.key };
     this.wake();
   }

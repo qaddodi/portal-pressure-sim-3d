@@ -1028,8 +1028,8 @@ export class Lobule3D {
     u.mapC!.value = this.atlas.now ?? this.blankColl; u.mapCB!.value = this.atlas.next ?? this.blankColl;
     u.uStr!.value = this.strNow ?? this.blankColl; u.uStrB!.value = this.strNext ?? this.strNow ?? this.blankColl; u.uStrT!.value = this.strTimes ?? this.blankColl;
   }
-  /** The strands' detail window (strand-detail.ts), one frame, after `update`: once the camera rests on a zoomed view, the strands on screen are painted again for it and laid over the plate's own picture,
-   *  so a septum is as sharp at the triad's zoom as at the fit. It is let go while the plate changes (a look, a stain, a crossfade). True while it fades or waits for the camera to rest. */
+  /** The strands' detail window (strand-detail.ts), one frame, after `update`: once the camera rests on a zoomed view, the strands on screen are painted again for it and laid over the plate's
+   *  own picture, so a septum is as sharp at the triad's zoom as at the fit. It is let go while the plate changes (a look, a stain, a crossfade). True while it fades or waits for the camera to rest. */
   stepDetail(camera: Camera, camMoving: boolean, camW: number): boolean {
     const f = this.flat, u = this.marksMat.uniforms, tri = u.uTri!.value as number;
     const half = tri >= 0.5 ? 'stain' : 'look', stain = this.strandStain;
@@ -1298,7 +1298,8 @@ export class Lobule3D {
     this.disposed = true;
     for (const p of this.partsForTest) p.dispose();
     this.hep?.dispose();
-    this.marks.geometry.dispose(); this.marksMat.dispose(); this.tex?.dispose(); this.texSpare?.dispose(); this.atlas.dispose(); this.tauTex?.dispose(); this.plates.dispose(); this.detail.dispose(); this.plateReady?.bmp.close(); this.plateReady?.coll?.close(); this.plateReady?.strands?.close(); this.strNow?.dispose(); this.strNext?.dispose(); this.strTimes?.dispose();
+    this.marks.geometry.dispose(); this.marksMat.dispose(); this.tex?.dispose(); this.texSpare?.dispose(); this.atlas.dispose(); this.tauTex?.dispose(); this.plates.dispose(); this.detail.dispose();
+    this.plateReady?.bmp.close(); this.plateReady?.coll?.close(); this.plateReady?.strands?.close(); this.strNow?.dispose(); this.strNext?.dispose(); this.strTimes?.dispose();
   }
 }
 
