@@ -13,7 +13,7 @@ const { Lobule3D } = await import('../src/scene/micro3d/lobule3d.ts');
 const scene = new CelScene() as unknown as InstanceType<typeof CelScene> & Priv;
 
 type Done = (b: unknown, extra?: Record<string, unknown>) => void;
-interface Ask { tau?: boolean; collagen?: boolean }
+interface Ask { times?: boolean; strands?: boolean }
 type Lob = { paints: number; plateIn: boolean; onPlateIn: (() => void) | null; plates: unknown; canvas: unknown; tex: unknown };
 type Priv = { microStep(): boolean; microPrimedNow: boolean; buildMicro(): { lobule: unknown }; buildMicroIdle(u?: boolean): void };
 
@@ -38,11 +38,11 @@ test('with a plate worker the priming never paints the Lobule on the page, stand
   assert.equal(s.microPrimedNow, false, 'not primed without the first plate');
   assert.equal(lob.paints, 0, 'nothing was painted on the page');
   assert.equal(asks.length, 1, 'the first plate was asked of the worker');
-  assert.equal(asks[0]!.a.tau, true, 'with the arrival times');
-  assert.equal(asks[0]!.a.collagen, true, 'and the collagen and strands');
+  assert.equal(asks[0]!.a.times, true, 'with the arrival times');
+  assert.equal(asks[0]!.a.strands, true, 'and the strands');
   // (a step here is the tiles' and the sinusoid's own slices; the first plate alone was 10 s on this thread)
   assert.ok(longest < 1500, `the longest step of the priming took ${Math.round(longest)} ms`);
-  asks[0]!.done(bitmap(), { collagen: bitmap(), strands: bitmap(), strandTimes: bitmap(), tau: new Uint8Array(PLATE_PX * PLATE_PX * 4) });
+  asks[0]!.done(bitmap(), { strands: bitmap(), strandTimes: bitmap() });
   assert.equal(resumed, 1, 'the plate coming back takes the priming up again');
   guard = 0; while (!s.microStep() && guard++ < 2000) { /* the rest */ }
   assert.ok(lob.plateIn, 'the plate is laid in');

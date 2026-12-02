@@ -73,7 +73,7 @@ test('the Lobule fades its vessels\' colours from the old lens to the new by it 
 
 test('the Lobule shown again after a lens change while hidden lands at once (no fade from a lens nobody saw)', () => {
   const src = readFileSync(new URL('../src/scene/micro3d/lobule3d.ts', import.meta.url), 'utf8');
-  assert.match(src, /if \(hide \|\| !shown\) \{ this\.inkLens = null; return changed; \}/);
+  assert.match(src, /if \(hide \|\| !shown\) \{ this\.inkLens = null; this\.awayFromView\(\); return changed; \}/);
 });
 
 test('the Sinusoid\'s lumen fades by it, on the same share as the vessels', () => {
