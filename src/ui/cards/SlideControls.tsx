@@ -104,7 +104,7 @@ function Strain({ label, slideKey }: { label: string; slideKey: string }) {
     return () => { document.removeEventListener('visibilitychange', hidden); strainHold(false); };
   }, [slideKey]);
   return (
-    <div className="pz-ab pz-strain" role="group" aria-label="Strain on the live model">
+    <div className="pz-ab pz-strain" role="group" aria-label="Strain on the live model" data-own="">
       <button type="button" className="pz-abb pz-strain-b" aria-pressed={down} aria-label={`${label}: press and hold, let go to recover`} title="Press and hold"
         onPointerDown={(e) => { if (e.button) return; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* (no capture: the leave and cancel events below let go) */ } press(); }}
         onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} onBlur={release} onContextMenu={(e) => e.preventDefault()}

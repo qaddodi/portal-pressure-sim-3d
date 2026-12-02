@@ -8,14 +8,15 @@ import { sceneApi, usePick } from '../../scene/api.ts';
 import { NETWORK_BY_ID } from '../../scene/vessels/network.ts';
 import { LINK_ON, LINK_WORD, markedKeys, useLink, vesselsOfKey } from './link.ts';
 import { setLinkMarked } from './text-layer.ts';
+import { HOLD_MS, TAP_SLOP_TOUCH } from '../surface/gesture.ts';
 
 // (a word the text layer writes is marked as it comes in when its vessel is pointed at now)
 setLinkMarked((k) => markedKeys(useLink.getState()).has(k));
 
-/** A finger held this long on a linked word lights its vessel (the figure's own press-and-hold, gesture/controller.ts HOLD_MS). */
-export const LINK_HOLD_MS = 380;
-/** A finger that moves this far first is a scroll or a drag, not a hold. */
-export const LINK_SLOP_PX = 10;
+/** A finger held this long on a linked word lights its vessel (the gesture table's press and hold, surface/gesture.ts). */
+export const LINK_HOLD_MS = HOLD_MS;
+/** A finger that moves this far first is a scroll or a drag, not a hold (the table's slop for a touch). */
+export const LINK_SLOP_PX = TAP_SLOP_TOUCH;
 
 /** The figure's host of a vessel piece (a vein the engine cuts in pieces is one vessel). */
 export const hostOf = (id: string | null): string | null => (id ? NETWORK_BY_ID.get(id)?.host ?? id : null);

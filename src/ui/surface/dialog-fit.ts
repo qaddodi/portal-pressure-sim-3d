@@ -6,6 +6,7 @@
 //   the focus trap: Tab and Shift Tab walk the dialog's controls and wrap at either end; focus that has left the dialog comes back to its first (or last) control.
 import type { SURFACES } from './kinds.ts';
 import type { SurfaceMode } from './mode.ts';
+import { FOCUSABLE } from './gesture.ts';
 
 /** The surfaces that are dialogs. */
 export type DialogId = { [K in keyof typeof SURFACES]: (typeof SURFACES)[K]['kind'] extends 'dialog' ? K : never }[keyof typeof SURFACES];
@@ -46,7 +47,7 @@ export function dialogAlign(mode: SurfaceMode, size: DialogSize): 'end' | 'cente
 }
 
 /** The controls Tab walks in a dialog (a row with tabindex -1, a disabled control and a hidden one are left out by the shell). */
-export const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+export { FOCUSABLE };
 
 /** Tab in a dialog with `count` controls, focus on control `at` (-1: focus is not on one of them). The control to focus, `box` (none: the dialog itself holds it), or null (the browser's own step). */
 export function trapStep(count: number, at: number, shift: boolean): number | 'box' | null {

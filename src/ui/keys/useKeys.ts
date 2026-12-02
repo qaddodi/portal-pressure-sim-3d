@@ -26,17 +26,10 @@ import { talkOn } from '../../state/deck.ts';
 import { isCaptureKey } from '../capture/capture-model.ts';
 import { isRecordKey, recordAvailable, toggleRecording, warmRecording } from '../capture/record-model.ts';
 import { clock } from '../../clock/frame.ts';
+import { keyTarget } from '../surface/gesture.ts';
 
-export function targetOf(el: EventTarget | null): Target {
-  const t = el as HTMLElement | null;
-  if (!t?.closest) return 'page';
-  if (t.closest('input[type="range"]')) return 'range';
-  if (t.closest('input, textarea, select, [contenteditable="true"]')) return 'text';
-  if (t.closest('[role="switch"], [role="checkbox"]')) return 'switch';
-  if (t.closest('button, a, [role="button"]')) return 'button';
-  if (t.closest('canvas')) return 'figure';
-  return 'page';
-}
+/** Which keys the focused element keeps: the gesture table's answer (surface/gesture.ts keyTarget), one for the page's keys and the talk's. */
+export const targetOf = (el: EventTarget | null): Target => keyTarget(el as Element | null);
 
 /** For Esc: whether a menu or a panel of the shell is up (`sheet`: the menus' slot, History, Compare, Why), whether that is a panel rather than a menu, and which panel is
  *  newest of the right column (surface/wire.ts usePanelOrder). */

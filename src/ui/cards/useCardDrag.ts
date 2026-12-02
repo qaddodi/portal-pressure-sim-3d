@@ -5,12 +5,13 @@ import type { Move } from '../deck/presenter-machine.ts';
 import { ownsTouch, axisStart, axisOf, axisEnd } from './swipe-own.ts';
 
 import { clock } from '../../clock/frame.ts';
+import { CLICK_SWALLOW_MS, isControl } from '../surface/gesture.ts';
 /** What the recogniser reads of a pointer event (a window's and a React card's both fit). */
 interface Pe { clientX: number; clientY: number; timeStamp: number; pointerId: number; pointerType: string; target: EventTarget | null; isPrimary?: boolean }
 
 /** When a drag last let go (ms): the tap that follows a drag's pointer-up is not a tap. */
 export let lastDragEnd = -1e9;
-export const justDragged = () => clock.now() - lastDragEnd < 400;
+export const justDragged = () => clock.now() - lastDragEnd < CLICK_SWALLOW_MS;
 
 interface Opts {
   /** a finished movement that was not a drag the cards followed (a tap, a mouse swipe, a vertical swipe) */
@@ -49,7 +50,7 @@ export function useCardDrag(o: Opts) {
     const drop = (g: NonNullable<typeof st.current>) => { try { g.el?.releasePointerCapture?.(g.id); } catch { /* (no capture held) */ } };
     const down = (e: Pe) => {
       const t = e.target as Element | null, touch = e.pointerType !== 'mouse';
-      if (touch ? ownsTouch(t) : t?.closest?.('button, a, input')) { st.current = null; return; }
+      if (touch ? ownsTouch(t) : isControl(t)) { st.current = null; return; }
       if (touch) axisStart(e.pointerId);
       st.current = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId, touch, on: false, card: !!t?.closest?.('.dk-card'), veil: !!t?.closest?.('.pz-zveil'), el: t, pts: [[e.clientX, e.timeStamp]], cards: [], f: { x: 0, o: 1 } };
     };

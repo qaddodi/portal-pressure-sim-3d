@@ -1,4 +1,5 @@
 import { clock, type Clock, type TimerId } from '../../clock/frame.ts';
+import { HOLD_MS, TAP_SLOP_TOUCH, CONTROLS, ABOVE } from '../surface/gesture.ts';
 // The laser pointer of a talk (2D ink-gl.js: L switches it on and off; on an iPad, press and hold on the figure). In 2D it is a spotlight: the figure is as it is inside a window round
 // the pointer and steps back under a veil of the stage's own colour outside it ("keep the figure lit as normal, and dim everything not laser", owner, 5 Nov), with a faint thin ring at
 // the window's edge in the pen's colour; no dot and no glow; the mouse arrow is hidden while it is on. It stays on from slide to slide (2D clears only the pen's strokes on a new slide)
@@ -8,7 +9,10 @@ import { clock, type Clock, type TimerId } from '../../clock/frame.ts';
 // The window is the 2D one: R = min(W, H) x 0.09 between 50 and 100 px, soft from 0.8 R to 1.55 R. (Its stylesheet, laser.css, is imported where the talk's keys are: useDeckInput.ts.)
 
 /** 2D ink-gl.js: the press-and-hold time of a finger, how far it may wander, the veil's strength, and how long the click a lifted hold leaves is swallowed. */
-export const HOLD_MS = 500, HOLD_SLOP = 10, VEIL = 0.62, EAT_MS = 600;
+// (the hold and how far it may wander: the gesture table, surface/gesture.ts)
+export const VEIL = 0.62, EAT_MS = 600;
+export { HOLD_MS };
+export const HOLD_SLOP = TAP_SLOP_TOUCH;
 export const radius = (w: number, h: number): number => Math.max(50, Math.min(100, Math.min(w, h) * 0.09));
 /** Half the side of the window's square: from 1.55 R out the veil is whole (a whole number of px, so the plates meet on pixel edges and no seam shows). */
 export const halfOf = (R: number): number => Math.round(1.55 * R);
@@ -25,7 +29,7 @@ export function platesAt(x: number, y: number, w: number, h: number, R: number):
 
 /** Whether a press is on the figure (2D offFig): not on a card, the pill, a list or any control, so a held button never becomes the laser and never loses its click. */
 export const onFigure = (t: { closest?(sel: string): unknown } | null): boolean =>
-  !!t?.closest && !t.closest('.deck-ui, .dk-jump, .dk-black, button, a[href], input, select, textarea, [role="dialog"], [role="menu"]') && !!t.closest('canvas, #stageView, #stageWrap');
+  !!t?.closest && !t.closest(`.deck-ui, ${CONTROLS}, ${ABOVE}`) && !!t.closest('canvas, #stageView, #stageWrap');
 
 export interface Laser { toggle(): boolean; set(on: boolean): void; readonly on: boolean; dispose(): void }
 export interface LaserOptions { /** the talk can show it now (2D active(): not under the black screen) */ active?(): boolean }

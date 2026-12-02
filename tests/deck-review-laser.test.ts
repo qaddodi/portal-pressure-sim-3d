@@ -53,8 +53,9 @@ test('no decided key is dropped where it is carried out: every act but "swallow"
   assert.match(t, /active: \(\) => .*!u\.black/, 'not under the black screen (2D active())');
 });
 
-test('the spotlight is 2D\'s: 500 ms hold within 10 px, 62% veil, the window R = min(W, H) x 0.09 in 50 to 100 px, whole from 1.55 R', () => {
-  assert.deepEqual([HOLD_MS, HOLD_SLOP, VEIL, EAT_MS], [500, 10, 0.62, 600]);
+// (the hold and its slop are the gesture table's since 2 Dec, surface/gesture.ts: one press and hold for the figure, a reading's link, Play and the laser; 2D had 500 ms within 10 px)
+test('the spotlight is 2D\'s: the table\'s hold within its slop, 62% veil, the window R = min(W, H) x 0.09 in 50 to 100 px, whole from 1.55 R', () => {
+  assert.deepEqual([HOLD_MS, HOLD_SLOP, VEIL, EAT_MS], [380, 8, 0.62, 600]);
   assert.equal(radius(390, 844), 50); assert.equal(radius(1440, 900), 81); assert.equal(radius(3000, 2000), 100);
   assert.equal(halfOf(100), 155); assert.equal(halfOf(81), 126);
   const css = src('src/ui/deck/laser.css');
