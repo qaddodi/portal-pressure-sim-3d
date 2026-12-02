@@ -246,9 +246,9 @@ test('the gradients: HVPG, PPG and EUS-PPG are each a series with a toggle; the 
 test('the chart is one tap from the timeline bar: a Chart button beside Compare, and on a phone held upright the word "Chart" takes the second reading\'s place (option 1, 24 Nov)', async () => {
   const { readFileSync } = await import('node:fs');
   const bar = readFileSync(new URL('../src/ui/shell/PlayBar.tsx', import.meta.url), 'utf8');
-  assert.ok(/className="tl-pin tl-chart"[^\n]*toggleChart\('graph'\)/.test(bar), 'the bar has a Chart button that toggles the chart on What to graph');
+  assert.ok(/className="tl-pin tl-chart"[^\n]*runFeature\('chart', BT\.title\)/.test(bar), 'the bar has a Chart button that toggles the chart on What to graph');
   assert.ok(bar.indexOf('tl-pin tl-chart') < bar.indexOf('className="tl-pin" aria-pressed={comparing}'), 'it sits before Compare');
-  assert.ok(/className="rd-chart"[^\n]*toggleChart\('graph'\)[^\n]*<span>Chart<\/span>/.test(bar), 'the readout row has the word Chart that toggles the chart');
+  assert.ok(/className="rd-chart"[^\n]*runFeature\('chart', BT\.title\)[^\n]*<span>Chart<\/span>/.test(bar), 'the readout row has the word Chart that toggles the chart');
   assert.ok(/upright \? <ChartWord \/> : stented \? null : <Tile id="ppg"/.test(bar), 'upright: HVPG stays, the Chart word takes PPG\'s place');
   assert.ok(/LOBULE_TILES\.slice\(0, upright \? 1 : LOBULE_TILES\.length\)/.test(bar) && /\{upright && <ChartWord \/>\}/.test(bar), 'upright in the lobule: Sinusoids stays, Portal in gives its place');
   assert.ok(!/open\('timeline'\)/.test(bar), 'the jump menu no longer carries the row the button replaced');

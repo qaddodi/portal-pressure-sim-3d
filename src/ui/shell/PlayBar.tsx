@@ -11,9 +11,6 @@ import { useCompare } from '../compare/store.ts';
 import { useTimeline } from '../timeline/store.ts';
 import { useUi } from '../ui-store.ts';
 import { BT } from '../bigtime/words.ts';
-import { toggleChart } from '../bigtime/open.ts';
-import { useBig } from '../bigtime/store.ts';
-import { chartCompact } from '../bigtime/compact.ts';
 import { restartPatient } from '../patients/index.ts';
 import { CMP } from '../compare/words.ts';
 import { envNow } from '../action/env.ts';
@@ -81,7 +78,7 @@ function Tile({ id, k, value, from, sev, word, ticks, scale = MMHG, unit = 'mmHg
 /** The timeline chart's button on a phone held upright (owner picked option 1 of timeline-bar-mocks-24nov, 24 Nov): the plain word with its icon, at the foot of the readout row where the second reading was. */
 function ChartWord() {
   const charting = useShell((s) => s.sheet === 'timeline');
-  return <button type="button" className="rd-chart" aria-pressed={charting} aria-haspopup="dialog" aria-label={BT.open} title={BT.open} onClick={() => toggleChart('graph')}><I n="chart" className="mi-ic" /><span>Chart</span></button>;
+  return <button type="button" className="rd-chart" aria-pressed={charting} aria-haspopup="dialog" aria-label={BT.open} title={BT.open} onClick={() => runFeature('chart', BT.title)}><I n="chart" className="mi-ic" /><span>Chart</span></button>;
 }
 
 /** The lobule's flows against the healthy patient's, in percent (2D lobuleFlows × 100): the sinusoids' and the portal venule's; null before the model has run. */
@@ -142,9 +139,7 @@ export function Timeline({ phone }: { phone: boolean }) {
   const hold = useRef<{ t: TimerId | undefined; held: boolean }>({ t: undefined, held: false });
   const comparing = useCompare((c) => !!c.snap), histCount = useTimeline((t) => t.count);
   const sheet = useShell((s) => s.sheet);
-  const charting = sheet === 'timeline', side = useBig((b) => b.panel), small = chartCompact(useUi((s) => s.vp));
-  // (the Chart has two sides beside the figure, one layout on a small screen: both buttons then show it up)
-  const onSide = (x: 'story' | 'graph') => charting && (small || side === x);
+  const charting = sheet === 'timeline';
   const lap = pb.lapses.find((l) => l.days === lapse);
   const speedText = lapse ? (lap ? lap.short : `${lapse} d/s`) : `${speed}×`;
   return (
@@ -173,8 +168,8 @@ export function Timeline({ phone }: { phone: boolean }) {
           <JumpMenu compare={phone} />
         </Menu>
       </div>
-      <button type="button" className="tl-hist" aria-haspopup="dialog" aria-label={pb.controls[3]} title={PLAY_TITLES.history} aria-pressed={onSide('story')} onClick={() => runFeature('history', pb.controls[3])}><I n="clock" className="mi-ic" /><span className="tl-hl">{pb.controls[3]}</span><span className="tl-hc">{histCount > 0 ? histCount : ''}</span></button>
-      <button type="button" className="tl-pin tl-chart" aria-pressed={onSide('graph')} aria-haspopup="dialog" aria-label={BT.open} title={BT.open} onClick={() => toggleChart('graph')}><I n="chart" className="mi-ic" /><span>Chart</span></button>
+      <button type="button" className="tl-hist" aria-haspopup="dialog" aria-label={pb.controls[3]} title={PLAY_TITLES.history} onClick={() => runFeature('history', pb.controls[3])}><I n="clock" className="mi-ic" /><span className="tl-hl">{pb.controls[3]}</span><span className="tl-hc">{histCount > 0 ? histCount : ''}</span></button>
+      <button type="button" className="tl-pin tl-chart" aria-pressed={charting} aria-haspopup="dialog" aria-label={BT.open} title={BT.open} onClick={() => runFeature('chart', BT.title)}><I n="chart" className="mi-ic" /><span>Chart</span></button>
       <button type="button" className="tl-pin" aria-pressed={comparing} aria-label={comparing ? CMP.stop : pb.controls[5]} title={comparing ? PLAY_TITLES.stopCompare : PLAY_TITLES.compare} onClick={() => runFeature('compare', pb.controls[5])}><I n="compare" className="mi-ic" /><span>{comparing ? 'Stop' : 'Compare'}</span></button>
     </div>
   );

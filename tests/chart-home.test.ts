@@ -16,6 +16,7 @@ import { BT } from '../src/ui/bigtime/words.ts';
 import { leaveChart, momentFor } from '../src/ui/bigtime/story-pins.ts';
 import { hasFeature, runFeature } from '../src/ui/shell/features.ts';
 import { startHistory } from '../src/ui/history/bind.ts';
+import { setImmediate as later } from 'node:timers/promises';
 
 const read = (p: string) => readFileSync(p, 'utf8');
 /** every source file under src/ui (not the engine copy), comments kept */
@@ -44,30 +45,34 @@ test('no surface renders What happened, and History is no panel of its own', () 
   assert.ok(!existsSync('src/ui/shell/origin.ts'), 'nothing goes to History and back any more (the origin door is gone)');
 });
 
-test('both bar buttons open the same sheet: History on Story, Chart on What to graph; one door (openChart) for every way in', () => {
+test('both bar buttons open the same sheet: History on Story, Chart on What to graph; one door (openChart) for every way in', async () => {
   reset();
   const off = startHistory();
-  assert.ok(hasFeature('history'));
-  runFeature('history', 'History');
+  assert.ok(hasFeature('history') && hasFeature('chart'));
+  // (the bar reads the door in when a button is pressed, not before the first picture: tests/boot-entry.test.ts)
+  const press = async (id: 'history' | 'chart') => { runFeature(id, id); await later(); await later(); };
+  await press('history');
   assert.equal(useShell.getState().sheet, 'timeline'); assert.equal(useBig.getState().panel, 'story');
   // beside the figure: the Chart button turns the same sheet to its other side, a second press closes it
-  toggleChart('graph');
+  await press('chart');
   assert.equal(useShell.getState().sheet, 'timeline'); assert.equal(useBig.getState().panel, 'graph');
-  toggleChart('graph');
+  await press('chart');
   assert.equal(useShell.getState().sheet, null);
   // and the other way round
-  reset(); toggleChart('graph'); assert.equal(useBig.getState().panel, 'graph');
-  runFeature('history', 'History'); assert.equal(useShell.getState().sheet, 'timeline'); assert.equal(useBig.getState().panel, 'story');
-  runFeature('history', 'History'); assert.equal(useShell.getState().sheet, null);
+  reset(); await press('chart'); assert.equal(useBig.getState().panel, 'graph');
+  await press('history'); assert.equal(useShell.getState().sheet, 'timeline'); assert.equal(useBig.getState().panel, 'story');
+  await press('history'); assert.equal(useShell.getState().sheet, null);
   // a phone has one layout (the story under the chart): either button closes it, and opening never raises What to graph over the chart
   reset(PHONE); assert.ok(chartCompact(PHONE));
-  runFeature('history', 'History'); assert.equal(useShell.getState().sheet, 'timeline'); assert.equal(useBig.getState().raised, false);
-  toggleChart('graph'); assert.equal(useShell.getState().sheet, null);
+  await press('history'); assert.equal(useShell.getState().sheet, 'timeline'); assert.equal(useBig.getState().raised, false);
+  await press('chart'); assert.equal(useShell.getState().sheet, null);
   // a menu in the slot gives way to it
   reset(); useShell.getState().open('settings'); openChart({ side: 'story' }); assert.equal(useShell.getState().sheet, 'timeline');
   off(); reset();
-  // every door is that one: the bar, the readout's word, Settings' row, the menu's link, the Histories menu's chart, the audit's captures
-  for (const [f, re] of [['src/ui/shell/PlayBar.tsx', /toggleChart\('graph'\)/], ['src/ui/history/bind.ts', /toggleChart\('story'\)/], ['src/ui/settings/SettingsSheet.tsx', /openChart\(\{ side: 'story' \}\)/],
+  // every door is that one: the bar's two buttons and the readout's word (features, read in on a press), Settings' row, the menu's link, the Histories menu's chart, the audit's captures
+  assert.match(read('src/ui/history/bind.ts'), /registerFeature\('history', toggle\('story'\)\)[^]*registerFeature\('chart', toggle\('graph'\)\)/);
+  assert.equal((read('src/ui/shell/PlayBar.tsx').match(/runFeature\('chart', BT\.title\)/g) ?? []).length, 2, 'the bar\'s Chart button and the phone\'s readout word');
+  for (const [f, re] of [['src/ui/settings/SettingsSheet.tsx', /openChart\(\{ side: 'story' \}\)/],
     ['src/ui/menu/UMenu.tsx', /openChart\(\{ side: 'story' \}\)/], ['src/ui/histories/HistoryPv.tsx', /openChart\(\{ side: 'graph' \}\)/], ['src/ui/debug/audit/capture-promo-extra.ts', /openChart\(/]] as const) assert.match(read(f), re, f);
   for (const f of sources()) if (!/bigtime\/open\.ts$/.test(f)) assert.ok(!/(open|toggle)\('timeline'\)/.test(code(f)), `${f} opens the Chart by hand, not by openChart`);
 });

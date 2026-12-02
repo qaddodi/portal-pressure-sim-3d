@@ -22,7 +22,7 @@ test('the top bar\'s popover is not mounted when the sheet owns the rows, and th
 });
 
 test('no sheet kind is shown by two components at once (one Frame or Menu per kind)', () => {
-  const files = ['src/ui/shell/FigureMenu.tsx', 'src/ui/shell/Sheets.tsx', 'src/ui/shell/TopBar.tsx', 'src/ui/shell/PlayBar.tsx', 'src/ui/shell/HelpSheets.tsx', 'src/ui/settings/SettingsSheet.tsx', 'src/ui/history/HistorySheet.tsx', 'src/ui/compare/CompareUi.tsx', 'src/ui/why/WhySheet.tsx'];
+  const files = ['src/ui/shell/FigureMenu.tsx', 'src/ui/shell/Sheets.tsx', 'src/ui/shell/TopBar.tsx', 'src/ui/shell/PlayBar.tsx', 'src/ui/shell/HelpSheets.tsx', 'src/ui/settings/SettingsSheet.tsx', 'src/ui/compare/CompareUi.tsx', 'src/ui/why/WhySheet.tsx'];
   const seen = new Map<string, number>();
   for (const f of files) for (const m of readFileSync(f, 'utf8').matchAll(/<Frame kind="(\w+)"|<Menu id="(\w+)"/g)) { const k = (m[1] ?? m[2])!; seen.set(k, (seen.get(k) ?? 0) + 1); }
   // one Show menu (owner, 1 Dec 2026): the top bar's is `<Menu id="blood">`, the foot's `<Menu id="layers">`; the owner rule above keeps one of them out
