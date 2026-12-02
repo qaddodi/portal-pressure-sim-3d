@@ -313,10 +313,10 @@ export const RULES = {
     },
   },
   /** The X only closes (the UI audit's W5, owner 2 Dec 2026; docs/approved/buttons.md). The close icon is drawn by a surface's close and nothing else: CloseX (surface/parts.tsx)
-   *  and the action card's own X (action/ActionCard.tsx, a surface close). Undoing a change, ending a talk, leaving a case, stopping a comparison, removing a stent or stopping a
+   *  the action card's own X (action/ActionCard.tsx, a surface close) and the presenter pill's End talk (the bar table, shell/features.ts: Mohammad 2 Dec, "I liked the X"). Undoing a change, ending a talk, leaving a case, stopping a comparison, removing a stent or stopping a
    *  recording say so in words or with their own icon. A hit is `n="close"` or `icon="close"` in JSX, `icon: 'close'` in an object, or 'close' as a branch of an icon prop. */
   'close-icon': {
-    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/debug') && p !== 'src/ui/surface/parts.tsx' && p !== 'src/ui/action/ActionCard.tsx' && !/\.copied\.|\/copied\//.test(p),
+    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/debug') && p !== 'src/ui/surface/parts.tsx' && p !== 'src/ui/action/ActionCard.tsx' && p !== 'src/ui/shell/features.ts' && !/\.copied\.|\/copied\//.test(p),
     visit: (n) => {
       const isClose = (e) => { e = unwrap(e?.type === 'JSXExpressionContainer' ? e.expression : e); return e?.type === 'Literal' && e.value === 'close'
         || e?.type === 'ConditionalExpression' && (isClose(e.consequent) || isClose(e.alternate)); };

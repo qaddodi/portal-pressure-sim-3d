@@ -62,8 +62,8 @@ One `Button` with a **kind**; the kind decides the look, the device decides the 
 
 ## The X only closes (the UI audit's W5, approved 2 Dec 2026)
 
-The X is the icon of closing a surface (CloseX, and the action card's own X) and nothing else. A change row in Treat says **Undo**; the presenter pill ends with
-**End talk**, a way-out arrow in the pill's own 44 px box (words would widen the pill the figure's room is measured around); the case bar says **Leave the case** (Leave on a phone) with no X; Compare says **Stop comparing** with no icon; a stent's Remove has its own remove glyph and
+The X is the icon of closing a surface (CloseX, and the action card's own X) and nothing else, but for the pill's End talk. A change row in Treat says **Undo**;
+the presenter pill ends with an **X** (End talk, Esc), in its own 44 px box on every screen: Mohammad, 2 Dec 2026, "I liked the X than the icon" -- the one departure from "the X only closes", and not words, which would widen the pill the figure's room is measured around; the case bar says **Leave the case** (Leave on a phone) with no X; Compare says **Stop comparing** with no icon; a stent's Remove has its own remove glyph and
 Stop recording a stop square. Each is the shared Button (text, or secondary for Stop comparing). The lint rule close-icon (scripts/lint-rules.mjs) fails the close icon
 anywhere else.
 

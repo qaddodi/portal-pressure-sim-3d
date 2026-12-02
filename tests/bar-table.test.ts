@@ -85,3 +85,8 @@ test('the lens button is a real button, not a div with a role', () => {
   assert.ok(/<button type="button" className="lens-btn" id="btnLayers"/.test(top));
   assert.ok(!/role="button"/.test(top) && !/onKeyDown/.test(top.slice(top.indexOf('function LensButton'), top.indexOf('function ShowButton'))), 'no role, no hand-made Enter and Space');
 });
+
+test('the pill ends a talk with the X (Mohammad, 2 Dec 2026), as an icon on every screen', () => {
+  assert.equal(barControl('end-talk').icon, 'close');
+  for (const l of LAYOUT_CLASSES) assert.equal(barControls('pill', l).at(-1)!.at.pill!.face, 'icon', l);
+});

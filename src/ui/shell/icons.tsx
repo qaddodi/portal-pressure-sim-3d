@@ -17,7 +17,7 @@ const P: Record<string, string> = {
   drop: 'M12 3.5s6 6.2 6 10.3a6 6 0 0 1-12 0C6 9.7 12 3.5 12 3.5z', layers: 'M12 4l9 5-9 5-9-5zM3 14l9 5 9-5',
   'chev-down': 'M6 9l6 6 6-6', 'chev-right': 'M9 6l6 6-6 6', 'chev-left': 'M15 6l-6 6 6 6', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14',
   // (Stop recording's square, and End talk's way out: the X only closes a surface)
-  stop: 'M7 7h10v10H7z', exit: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9',
+  stop: 'M7 7h10v10H7z',
   fit: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', rotate: 'M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5', close: 'M6 6l12 12M18 6L6 18', check: 'M5 12.5l4.5 4.5L19 7.5',
   info: 'M12 11v6M12 7.5v.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', book: 'M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5zM5 20.5A2.5 2.5 0 0 0 7.5 23H19', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3', case: 'M4 8h16v11H4zM9 8V5h6v3', mail: 'M4 6h16v12H4zM4 7l8 6 8-6', help: 'M9.5 9a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.1 1-1.1 1.8M12 17v.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',

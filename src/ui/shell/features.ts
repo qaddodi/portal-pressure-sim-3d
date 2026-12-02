@@ -78,7 +78,7 @@ export const BAR: readonly BarControl[] = [
   { id: 'prev', word: 'Previous slide', tip: 'Previous (←)', icon: 'chev-left', at: { pill: { face: 'icon' } } },
   { id: 'slides', word: 'Slide list', tip: 'Slide list (G)', icon: null, opens: 'slides', at: { pill: { face: 'word' } } },
   { id: 'next', word: 'Next slide', tip: 'Next (→)', icon: 'chev-right', at: { pill: { face: 'icon' } } },
-  { id: 'end-talk', word: 'End talk', tip: 'End talk (Esc)', icon: 'exit', at: { pill: { face: 'icon' } } },
+  { id: 'end-talk', word: 'End talk', tip: 'End talk (Esc)', icon: 'close', at: { pill: { face: 'icon' } } },
 ];
 /** The thumb bar's tabs in the order they stand: Treat, Tests, Search, Show, Settings. */
 const THUMB_ORDER: readonly BarId[] = ['treat', 'tests', 'search', 'show', 'settings'];
