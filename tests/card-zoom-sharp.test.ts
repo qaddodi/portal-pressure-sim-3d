@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { snapPx } from '../src/ui/snap-px.ts';
 
 // Mohammad, 2 Dec 2026: "when I'm zooming a card in the slides on Mac, it's low quality". A card zoom is a CSS `scale` on the card (cards/card-zoom.ts). A browser keeps any layer that declares
 // `will-change: transform` at the raster scale it first drew at and stretches that picture: the chart words (text-layer.ts writes it inline on every span), the Doppler box, the case placeholder and
@@ -15,17 +16,25 @@ const walk = (d: string, out: string[] = []): string[] => {
 const files = walk('src');
 const text = (p: string) => readFileSync(join(root, p), 'utf8');
 
-test('while a zoom stands up, every card, its plate and its carrier give up will-change, over an inline one too', () => {
+test('every card, its plate, its carrier and all inside are never pinned at a raster scale, over an inline will-change too', () => {
   const css = text('src/ui/css3d-over-2d.css');
-  const m = css.match(/body\[data-card-zoom="up"\] :is\(([^)]*)\) \{ will-change: auto !important; \}/);
+  const m = css.match(/\n:is\(([^)]*)\) \{ will-change: auto !important; \}/);
   assert.ok(m, 'the one rule is there, !important (the chart words carry their will-change inline)');
   const sel = m![1]!.split(',').map((s) => s.trim());
   for (const need of ['.dk-pos', '.dk-plate', '.dk-card', '.dk-card *']) assert.ok(sel.includes(need), `${need} is covered`);
 });
 
-test('"up" is written when the glide in lands, so the layers are drawn again at the zoomed size (card-zoom.ts)', () => {
-  const t = text('src/ui/cards/card-zoom.ts');
-  assert.match(t, /dataset\.cardZoom = 'up'/);
+test('a place written for a layer of its own is whole device pixels (snap-px.ts), the card carrier and the chart words included', () => {
+  assert.equal(snapPx(412.37, 2), 412.5);
+  assert.equal(snapPx(412.2, 2), 412);
+  assert.equal(snapPx(88.3, 1), 88);
+  assert.equal(snapPx(-5.26, 3), -5.333333333333333);
+  assert.equal(snapPx(10.4, 0), 10, 'an unknown ratio is 1');
+  assert.equal(snapPx(10.4, NaN), 10);
+  for (const [f, needle] of [['src/ui/cards/CardFrame.tsx', /className="dk-pos"[^\n]*translate3d\(\$\{snapPx\(rect\.x\)\}px/], ['src/ui/charts/text-layer.ts', /translate3d\(\$\{snapPx\(w\.x\)\}px,\$\{snapPx\(w\.y/]] as const) {
+    assert.match(text(f), needle, `${f} snaps its place`);
+  }
+  for (const f of ['src/ui/cards/CardFrame.tsx', 'src/ui/charts/text-layer.ts']) assert.doesNotMatch(text(f), /translate3d\(\$\{rect\.x\}|Math\.round\(w\.x \* 100\)/, f);
 });
 
 test('no other rule pins a raster scale with !important (it would beat the zoom rule)', () => {

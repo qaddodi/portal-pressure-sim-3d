@@ -1,6 +1,7 @@
 // A chart's words: real text over the picture (crisp at any zoom, selectable by a screen reader's virtual cursor via the chart's own label, in the app's
 // fonts), placed with transform and opacity only. Spans are made when the number of words changes, never per frame; a frame only moves them.
 import { toCss } from './colour.ts';
+import { snapPx } from '../snap-px.ts';
 import { ARRIVE_CSS, ROLL_GLIDE } from '../../clock/tween.ts';
 import { clock } from '../../clock/frame.ts';
 import { D_SMALL } from '../motion.ts';
@@ -133,8 +134,8 @@ export class TextLayer {
       const dx = w.anchor === 'end' ? -100 : w.anchor === 'middle' ? -50 : 0;
       // (a turned word turns about its anchor: the box's own corner moves to the anchor first, so the letters end where the point is, whichever way it is turned)
       const t = w.rot
-        ? `translate3d(${Math.round(w.x * 100) / 100}px,${Math.round(w.y * 100) / 100}px,0) rotate(${Math.round(w.rot * 100) / 100}deg) translate(${dx}%,${-TextLayer.lift(w.baseline) * w.size}px)`
-        : `translate3d(${Math.round(w.x * 100) / 100}px,${Math.round((w.y - TextLayer.lift(w.baseline) * w.size) * 100) / 100}px,0) translateX(${dx}%)`;
+        ? `translate3d(${snapPx(w.x)}px,${snapPx(w.y)}px,0) rotate(${Math.round(w.rot * 100) / 100}deg) translate(${dx}%,${-TextLayer.lift(w.baseline) * w.size}px)`
+        : `translate3d(${snapPx(w.x)}px,${snapPx(w.y - TextLayer.lift(w.baseline) * w.size)}px,0) translateX(${dx}%)`;
       if (t !== sl.t) { sl.el.style.transform = t; sl.t = t; }
       const o = String(Math.round((w.alpha ?? 1) * 1000) / 1000);
       if (o !== sl.o) { sl.el.style.opacity = o; sl.o = o; }

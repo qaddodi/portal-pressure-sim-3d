@@ -65,5 +65,5 @@ test('the plan keeps the docked card up where it was, and the layer slides it aw
   assert.match(layer, /useDockSwipe\(\{ enabled: dockable/);
   assert.doesNotMatch(layer, /setDocked\(true\); return; \}/, 'the old release-only dock is gone');
   const frame = readFileSync(new URL('../src/ui/cards/CardFrame.tsx', import.meta.url), 'utf8');
-  assert.match(frame, /translate: `0 \$\{-closedPx\(rect\.h\)\}px`/);
+  assert.match(frame, /translate: `0 \$\{snapPx\(-closedPx\(rect\.h\)\)\}px`/);   // (snapped to a device pixel: snap-px.ts)
 });
