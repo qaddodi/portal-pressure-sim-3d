@@ -26,3 +26,6 @@
 .ch-delta { min-height: 1.2em; min-width: min-content; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .ch-delta[data-dir="up"] { color: var(--danger-ink); }
 .ch-delta[data-dir="down"] { color: var(--ok-ink); }
+/* Beats | Mean: the same recessed two-part control, small, at the reading's right */
+.ch-beats { --ch-r: 10px; flex: none; margin-left: auto; }
+.ch-beats button { flex: none; min-height: 26px; padding: 0 10px; }

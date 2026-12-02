@@ -8,6 +8,7 @@
 import { HISTORIES } from '../../histories/index.generated.ts';
 import { targetOf, baseOf, stopIndex } from '../promo/slides.ts';
 import { useShell, type MenuTab } from '../../shell/store.ts';
+import { openChart } from '../../bigtime/open.ts';
 import { openHistory } from '../../histories/open.ts';
 import { useCase } from '../../case/store.ts';
 import { talkOn } from '../../../state/deck.ts';
@@ -45,10 +46,10 @@ const chartKit: SettleKit = {
   extra: () => (useShell.getState().sheet === 'timeline' ? '' : 'the chart has not opened yet'),
 };
 
-/** Still, for History's panel: it is open with the case's days in. */
+/** Still, for the Chart's Story: the sheet is open on Story with the case's days in. */
 const timelineKit: SettleKit = {
   cardUp: () => !!document.querySelector('.hs-when'),
-  extra: () => (useShell.getState().panels.history ? '' : "History's panel has not opened yet"),
+  extra: () => (useShell.getState().sheet === 'timeline' ? '' : "the Chart's Story has not opened yet"),
 };
 
 export async function capturePromoExtras(ui: ExtraUi): Promise<ExtraResult> {
@@ -125,7 +126,7 @@ export async function capturePromoExtras(ui: ExtraUi): Promise<ExtraResult> {
       ui.status(`${meta.name}: opening the patient and its ${t.kind}`);
       if (!(await openHistory(t.id))) { notes.push(`${key}: the patient would not open`); continue; }
       const chart = t.kind === 'chart';
-      useShell.getState().open(chart ? 'timeline' : 'history');
+      openChart({ side: chart ? 'graph' : 'story' });
       await until(() => !!document.querySelector(chart ? '.bt' : '.hs-when'), real(8000));
       await take(key, `${meta.name}, ${chart ? 'as a chart' : 'the timeline'}`, chart ? chartKit : timelineKit, { case: t.id, caseName: meta.name, view: t.kind });
       await flush();

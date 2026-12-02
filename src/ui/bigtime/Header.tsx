@@ -6,7 +6,9 @@ import { chartRecord } from '../record/index.ts';
 import { metricsOf } from '../tests/frame.ts';
 import { useHidden, useMeasured } from '../tests/hidden.ts';
 import { heroOf, hvpgOver, type Hero } from './hero.ts';
+import { meanChoice } from './lod.ts';
 import { PRESETS, SEC, type Preset, type Win } from './presets.ts';
+import { useBig } from './store.ts';
 import { BT } from './words.ts';
 import './chart-head.css';
 
@@ -40,7 +42,7 @@ export interface HeadProps {
 }
 
 export function ChartHead({ win, preset, atNow, compact, onPreset, onNow, done }: HeadProps) {
-  const hero = useHero(win, atNow);
+  const hero = useHero(win, atNow), mean = useBig((s) => s.mean), set = useBig.getState().set;
   const controls = (
     <div className="ch-controls">
       <div className="ch-seg" role="group" aria-label={BT.presets}>
@@ -62,6 +64,13 @@ export function ChartHead({ win, preset, atNow, compact, onPreset, onNow, done }
         <b className="ch-num">{hero.num}</b><small>mmHg</small>
         <span className="ch-word">{hero.word}</span>
         <span className="ch-delta" data-dir={hero.dir}>{hero.delta}</span>
+        {/* the lines as the beats they are, or their mean: a choice only for a window of 2 min or less (lod.ts meanChoice) */}
+        {meanChoice(win[1] - win[0]) && (
+          <span className="ch-seg ch-beats" role="group" aria-label={BT.beatsOrMean}>
+            <button type="button" aria-pressed={!mean} onClick={() => set({ mean: false })}>{BT.beats}</button>
+            <button type="button" aria-pressed={mean} onClick={() => set({ mean: true })}>{BT.meanWord}</button>
+          </span>
+        )}
       </p>
     </header>
   );

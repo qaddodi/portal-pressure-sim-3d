@@ -10,7 +10,6 @@ import { LayersSheet } from './FigureMenu.tsx';
 import { ContextMenu } from './context-menu/ContextMenu.tsx';
 import { figureRowsOwner } from './room.ts';
 import { useUi } from '../ui-store.ts';
-import { HistorySheet } from '../history/HistorySheet.tsx';
 import { TimelineSheet } from '../bigtime/TimelineSheet.tsx';
 import { DifferencesSheet } from '../compare/DifferencesSheet.tsx';
 import { WhySheet } from '../why/WhySheet.tsx';
@@ -50,7 +49,6 @@ export function Sheets() {
       <InApp>
         {!talk && <ActionCard />}
         {!talk && <TreatCard />}
-        <HistorySheet />
         <DifferencesSheet />
         <WhySheet />
       </InApp>
