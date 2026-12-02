@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { govern, newGovernor, WINDOW, MAX_DROP, HOLD_MS, MAX_HOLD_MS } from '../src/scene/detail-governor.ts';
+import { govern, newGovernor, WINDOW, MAX_DROP, HOLD_MS, MAX_HOLD_MS, CADENCE_KEEP_MS } from '../src/scene/detail-governor.ts';
 import { createClock, AMBIENT_FPS, AMBIENT_FPS_PHONE, type Env, type FrameInfo } from '../src/clock/frame.ts';
-import { figureDpr } from '../src/scene/quality.ts';
+import { figureDpr, MAX_BUFFER_PIXELS } from '../src/scene/quality.ts';
 
 /** Run `n` frames of `dt` ms from page time `t`; returns the time after and the drop. */
 function run(g: ReturnType<typeof newGovernor>, t: number, n: number, dt: number) { let d = g.drop; for (let i = 0; i < n; i++) { t += dt; d = govern(g, t, dt); } return { t, d }; }
@@ -122,4 +122,53 @@ test('the clock hands the governor the frame\'s pace: 0 for a full-rate frame, t
   c.invalidate('ordinary'); tick(16); c.invalidate('marks', { ambient: true }); tick(16); tick(40);
   assert.equal(seen[0]!.pace, 0); assert.equal(seen[0]!.prevMs, 0, 'first frame after waking: no work to report');
   assert.ok(seen[1]!.pace > 0 && seen[1]!.pace <= 1000 / AMBIENT_FPS + 1e-9);
+});
+
+// RESP-13: a display capped at 30 a second (an iPhone in Low Power Mode) has a 33 ms gap that is its rate, not slowness.
+test('a steady 33 ms cadence from the first frame (a display capped at 30) is its rate: nothing is dropped, in 10 minutes', () => {
+  const g = newGovernor(); let t = 0;
+  for (let i = 0; i < 18_000; i++) { t += 33.3 + (i % 3 - 1) * 0.8; govern(g, t, 33.3 + (i % 3 - 1) * 0.8, 1, 0); }
+  assert.equal(g.drop, 0);
+  assert.ok(Math.abs(g.cadence - 33.3) < 1.5, 'measured, not assumed');
+});
+
+test('a capped display that stutters (a quarter of its frames come a tick late) still drops: the cadence excuses the rate, not the load', () => {
+  const g = newGovernor(); let t = 0;
+  for (let i = 0; i < WINDOW * 4; i++) { const dt = i % 2 ? 33.3 : 66.6; t += dt; govern(g, t, dt, 1, 0); }
+  assert.equal(g.drop, MAX_DROP);
+});
+
+test('a display that gave 60 a second and then slows to 33 ms is slow until the memory of the fast cadence runs out, then it is its rate and the notches come back', () => {
+  const g = newGovernor(); let t = 0;
+  ({ t } = run(g, t, WINDOW * 2, 16.7)); assert.equal(g.drop, 0);
+  ({ t } = run(g, t, WINDOW * 2, 33.3)); assert.equal(g.drop, MAX_DROP, 'a slowdown the display had not shown before');
+  t += CADENCE_KEEP_MS; ({ t } = run(g, t, WINDOW * 2, 33.3));
+  t += HOLD_MS; ({ t } = run(g, t, WINDOW * 3, 33.3));
+  assert.ok(g.drop < MAX_DROP, 'a cadence that has stood for the memory is the display\'s: calm gives the notches back');
+});
+
+test('a steady 40 ms (25 a second) is never taken as a display cadence: it is slow wherever it comes from', () => {
+  const g = newGovernor(); let t = 0;
+  ({ t } = run(g, t, WINDOW * 4, 40)); assert.equal(g.drop, MAX_DROP);
+});
+
+test('a figure that plays on a display capped at 30 a second (60 Hz display in Low Power Mode) for 120 s drops nothing, desktop and phone ambient pacing', () => {
+  for (const fps of [AMBIENT_FPS, AMBIENT_FPS_PHONE]) assert.equal(playing(30, 120, fps, 105).g.drop, 0, `ambient ${fps}`);
+});
+
+test('the pixel budget: a window under it keeps the ratio the person chose; a bigger one gets the largest ratio that fits; never under 1 and never over the choice', () => {
+  const px = (w: number, h: number) => w * h;
+  const at = (detail: number, w: number, h: number, dpr: number) => figureDpr(detail, true, false, dpr, false, px(w, h));
+  assert.equal(at(2, 1920, 1080, 2), 2, 'full HD at 2x passes whole');
+  assert.equal(at(1, 1440, 900, 2), 1.5);
+  assert.equal(at(2, 390, 844, 3), 2);
+  const wide = at(1, 3440, 1440, 2);
+  assert.ok(wide < 1.5 && wide >= 1, `3440 x 1440 on Standard is cut under 1.5 (${wide})`);
+  assert.ok(px(3440, 1440) * wide * wide <= MAX_BUFFER_PIXELS + 1, 'and the buffer is inside the budget');
+  const k = at(2, 3840, 2160, 2);
+  assert.ok(px(3840, 2160) * k * k <= MAX_BUFFER_PIXELS + 1 && k >= 1);
+  assert.equal(at(2, 7680, 4320, 2), 1, 'never under 1');
+  assert.equal(figureDpr(2, true, false, 2), 2, 'no area given: no budget');
+  const stage = readFileSync(new URL('../src/scene/Stage.tsx', import.meta.url), 'utf8');
+  assert.equal((stage.match(/figureDpr\(/g) ?? []).length, (stage.match(/stagePixels\(\)/g) ?? []).length, 'every Stage call of figureDpr passes the stage area');
 });

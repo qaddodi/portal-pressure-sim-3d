@@ -23,7 +23,7 @@ import { stamp } from '../boot/timeline.ts';
 import { lateProgramCheck, rebaseLateWatch } from '../boot/late-programs.ts';
 import { talkOn } from '../state/deck.ts';
 import { useSettings } from '../state/settings.ts';
-import { figureDpr } from './quality.ts';
+import { figureDpr, stagePixels } from './quality.ts';
 import { govern, newGovernor } from './detail-governor.ts';
 import { FrameProbe, LITE_FRAME_MS } from '../state/lite.ts';
 import { aaMode, canvasBuffers } from './post-aa.ts';
@@ -251,7 +251,7 @@ function SceneBridge() {
       const st = useSettings.getState();
       const moving = !!(cel.rig.isMoving || gesturesRef.current?.active);
       if (!moving) applied = st.autoDetail ? gov.drop : 0;
-      const d = figureDpr(Math.max(0, st.figureDetail - applied), st.sharpMoving, moving, window.devicePixelRatio || 1, st.lite);
+      const d = figureDpr(Math.max(0, st.figureDetail - applied), st.sharpMoving, moving, window.devicePixelRatio || 1, st.lite, stagePixels());
       if (d !== was) { was = d; setDpr(d); clock.invalidate('figure-detail'); document.documentElement.dataset.detailDrop = String(applied); }
       // (no frame runs once everything has stopped, so a motion that ended between frames is looked at again shortly)
       clock.cancel(settle);
@@ -261,7 +261,9 @@ function SceneBridge() {
     const off = clock.on('camera', apply, 1);
     const offGov = clock.on('tags', (f) => { if (!useSettings.getState().autoDetail) return; const was = gov.drop; if (govern(gov, f.time, f.dt, f.prevMs, f.pace) !== was) { clock.cancel(settle); settle = clock.after(apply, 200); } }, 90);
     const un = useSettings.subscribe(apply);
-    return () => { off(); offGov(); un(); clock.cancel(settle); };
+    // (a window that grows past the pixel budget, or shrinks back under it, changes the ratio at once)
+    window.addEventListener('resize', apply);
+    return () => { off(); offGov(); un(); window.removeEventListener('resize', apply); clock.cancel(settle); };
   }, [setDpr]);
 
   // The lite figure paces its frames (clock.setFrameFloor): about 20 a second, the same frames further apart. Its pixel ratio is the Figure detail
@@ -422,7 +424,7 @@ function GlStage() {
   // the pixel ratio the figure rests at, and whether the context is multisampled (only on ?aa=msaa, at any ratio); the canvas is made again only when that answer changes
   const detail = useSettings((s) => s.figureDetail);
   const lite = useSettings((s) => s.lite);
-  const rest = figureDpr(detail, true, false, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1, lite);
+  const rest = figureDpr(detail, true, false, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1, lite, stagePixels());
   // (the anti-aliasing pass, the default, does the canvas's job: the context is multisampled only when the address asks for `?aa=msaa`, and then at ANY pixel ratio: the post pass is off in that mode, so
   // refusing the samples at 2x left the figure with no anti-aliasing at all)
   const mode = aaMode();
