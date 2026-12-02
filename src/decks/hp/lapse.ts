@@ -23,7 +23,8 @@ export function lapseText(s: { lapse?: { from?: string; to?: string } | null }, 
  *  (`start`, the params set and settled, no day run yet: engine worker-core 'sequence'). One rule for both, so no deck's timeline is shown only at its end. */
 export const playsLapse = (s: CopiedSlide | undefined, i: number): s is CopiedSlide => !!s && !!s.lapse && typeof s.days === 'number' && s.days > 0 && (!!s.preset || i > 0);
 
-/** Where a time-lapse slide's days begin: its own patient's start (a slide with a preset), or the slide before's settled state. Null while that state is not in (the slide then shows where the days end). */
+/** Where a time-lapse slide's days begin: its own patient's start (a slide with a preset), or the slide before's settled state.
+ *  Null while that state is not in (the slide then shows where the days end). */
 export function lapseStart(s: CopiedSlide, i: number, results: readonly ({ snap?: unknown; start?: unknown } | undefined)[] | undefined): unknown {
   if (s.preset) return (results?.[i]?.start as { snap?: unknown } | null | undefined)?.snap ?? null;
   return results?.[i - 1]?.snap ?? null;
