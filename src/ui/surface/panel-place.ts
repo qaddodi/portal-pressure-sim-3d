@@ -27,8 +27,8 @@ export const PANEL_GAP = 12;
 export const PANEL_TOP_GAP = 4;
 /** How far a panel comes in from its column's edge as it opens (and goes back as it leaves): --panel-in. */
 export const PANEL_IN = 12;
-/** The panels that stand as tall as the room whatever they hold (History's list scrolls inside it, approved for that card, 26 Nov). */
-export const TALL: ReadonlySet<PanelId> = new Set<PanelId>(['history']);
+/** The panels that stand as tall as the room whatever they hold (none now: History's list went into the Chart, 2 Dec). */
+export const TALL: ReadonlySet<PanelId> = new Set<PanelId>();
 /** A panel's own ceiling under the room, px: the action card keeps its 500 (app-03-layouts.css `.action-card`). */
 export const CAP: Partial<Record<PanelId, number>> = { action: 500 };
 

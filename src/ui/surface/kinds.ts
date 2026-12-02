@@ -25,7 +25,7 @@ export const SURFACES = {
   slides: { kind: 'menu' }, 'tips-views': { kind: 'menu' },
   // panels
   tests: { kind: 'panel', column: 'right', wide: true }, treat: { kind: 'panel', column: 'right' },
-  history: { kind: 'panel', column: 'right' }, compare: { kind: 'panel', column: 'right' }, why: { kind: 'panel', column: 'right' },
+  compare: { kind: 'panel', column: 'right' }, why: { kind: 'panel', column: 'right' },
   timeline: { kind: 'panel', column: 'full' }, action: { kind: 'panel', column: 'left', still: true }, stop: { kind: 'panel', column: 'left' },
   // dialogs
   search: { kind: 'dialog' }, guide: { kind: 'dialog' }, reset: { kind: 'dialog' }, about: { kind: 'dialog' }, privacy: { kind: 'dialog' },
