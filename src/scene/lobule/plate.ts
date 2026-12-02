@@ -154,8 +154,9 @@ uniform vec3 uTriCyto1;
 uniform sampler2D uStr;
 uniform sampler2D uStrB;
 uniform sampler2D uStrT;
-// the detail window (strand-detail.ts): the half of the strands on screen painted again for the zoom, in a window of the plate; uDet: its corner (u, v from the top), its side, how much of it shows (0: none);
-// uDetHalf: 1 when it holds the stain's half, 0 the look's (it shows only with the half it holds)
+// the detail window (strand-detail.ts): the half of the strands on screen painted again for the zoom, in a window of the plate;
+// uDet: its corner (u, v from the top), its side, how much of it shows (0: none); uDetHalf: 1 when it holds the stain's half, 0 the look's
+// (it shows only with the half it holds)
 uniform sampler2D uStrD;
 uniform vec4 uDet;
 uniform float uDetHalf;

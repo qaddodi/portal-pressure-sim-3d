@@ -18,10 +18,11 @@ let canvas: OffscreenCanvas | null = null;
 
 self.onmessage = async (e: MessageEvent<DetailAsk>) => {
   const { id, look, stain, half, u, v, s } = e.data;
-  const post = (m: unknown, t?: Transferable[]) => (self as unknown as { postMessage(m: unknown, t?: Transferable[]): void }).postMessage(m, t);
+  const post = (m: unknown, t: Transferable[] = []) => (self as { postMessage(m: unknown, t?: Transferable[]): void }).postMessage(m, t);
   try {
     canvas ??= new OffscreenCanvas(DETAIL_PX, DETAIL_PX);
-    const ctx = canvas.getContext('2d') as unknown as CanvasRenderingContext2D;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('no 2d context');
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, DETAIL_PX, DETAIL_PX);
     // (the painter works in the plate's own px: the window is the plate's px from (u, v) x PLATE_PX, scaled so its side fills the canvas)
     const B = PLATE_BOX * PLATE_S, sc = PLATE_PX / (2 * B), k = DETAIL_PX / (s * PLATE_PX);
