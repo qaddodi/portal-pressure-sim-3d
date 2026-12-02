@@ -153,7 +153,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    "kicker": "After a bleed",
    "site": "sin",
    "title": "A fundal varix bleeds",
-   "line": "As for any variceal bleed: octreotide or terlipressin, ceftriaxone, restrictive transfusion and, after initial resuscitation, endoscopy within 12 hours of presentation (as soon as feasible if instability persists). Carvedilol blunts the heart rate ({hr}) as blood pressure falls to {map}. Hold the NSBB during the acute bleed and in hypotension.",
+   "line": "As for any variceal bleed: octreotide or terlipressin, ceftriaxone, restrictive transfusion and, after initial resuscitation, endoscopy within {fact:endoscopy.within-12-hours} of presentation (as soon as feasible if instability persists). Carvedilol blunts the heart rate ({hr}) as blood pressure falls to {map}. Hold the NSBB during the acute bleed and in hypotension.",
    "notes": "Source: Baveno VIII 5.30, 5.39; AASLD 43, 44. She was already taking carvedilol when she bled; a normal heart rate can mask a large bleed. Baveno VIII calls a bleed from GOV2 or IGV1 a high-risk event that needs a team: one phase stops the bleeding, the other gives lasting control, and the two start in parallel or as close together as possible. Every variceal bleed warrants contrast-enhanced CT or MRI (Baveno VIII 5.30, a strong recommendation; AASLD 44) to map the shunts and look for thrombosis, which guides the choice of treatment. If the first measures fail, a gastric balloon (Linton–Nachlas or the gastric balloon of a Minnesota tube) bridges to definitive treatment. The strip over the pressures is a schematic rhythm timed to the model's heartbeat, not a modeled ECG.",
    "ask": [
     "Why image the abdomen with contrast after a fundal variceal bleed?",

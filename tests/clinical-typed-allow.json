@@ -8,6 +8,9 @@
  "anticipate.rulein": {
   "src/ui/charts/stiff/model.ts": 1
  },
+ "ceftriaxone.within-12-hours": {
+  "src/ui/histories/courses.ts": 2
+ },
  "csph.hvpg": {
   "src/decks/hp/data/hvpg.copied.ts": 2,
   "src/decks/hvpg.copied.ts": 1
@@ -15,6 +18,15 @@
  "csphmissed.lt-10-pct": {
   "src/ui/deck/from2d/table-marks.js": 1,
   "src/ui/tests/copied/table-marks.copied.js": 1
+ },
+ "drug.dose-35-to-45-g": {
+  "src/decks/ag/ascites-amend.ts": 1
+ },
+ "drug.dose-6p25-mg": {
+  "src/ui/histories/courses.ts": 3
+ },
+ "endoscopy.within-12-hours": {
+  "src/ui/histories/courses.ts": 2
  },
  "flow.ge-15-cms": {
   "src/ui/deck/from2d/table-marks.js": 1,
@@ -48,6 +60,9 @@
   "src/decks/hp/data/hvpg.copied.ts": 2,
   "src/scene/procedures/copied/proc-anim.js": 1
  },
+ "gradient.under-12-mmhg": {
+  "src/engine/hv-flag.ts": 1
+ },
  "hemoglobin.lt-7-gdl": {
   "src/ui/deck/from2d/table-marks.js": 2,
   "src/ui/tests/copied/table-marks.copied.js": 2
@@ -75,11 +90,20 @@
   "src/decks/hp/data/hvpg.copied.ts": 2,
   "src/scene/procedures/copied/proc-anim.js": 1
  },
+ "hvpg.ormore-10-mmhg": {
+  "src/decks/hp/data/hvpg.copied.ts": 1,
+  "src/decks/templates.ts": 1,
+  "src/ui/charts/plane/model.ts": 1
+ },
  "hvpgfall.ge-10-pct": {
   "src/decks/hp/data/hvpg.copied.ts": 2,
   "src/decks/hvpg.copied.ts": 1,
   "src/ui/deck/from2d/table-marks.js": 2,
   "src/ui/tests/copied/table-marks.copied.js": 2
+ },
+ "interval.within-24-hours": {
+  "src/ui/debug/promo/slides.ts": 3,
+  "src/ui/histories/courses.ts": 1
  },
  "lsm.ge-25-kpa": {
   "src/decks/hp/data/hvpg.copied.ts": 1,
@@ -143,6 +167,9 @@
   "src/decks/hp/data/hvpg.copied.ts": 2,
   "src/scene/procedures/copied/proc-anim.js": 1
  },
+ "ppg.under-12-mmhg": {
+  "src/engine/hv-flag.ts": 1
+ },
  "pressure.ge-10-mmhg": {
   "src/decks/hp/data/hvpg.copied.ts": 2,
   "src/decks/hvpg.copied.ts": 1,
@@ -203,6 +230,10 @@
   "src/ui/tests/copied/table-marks.copied.js": 1,
   "src/ui/tests/doppler/copied/doppler-tables.copied.js": 1,
   "src/ui/tests/doppler/model.ts": 1
+ },
+ "tips.within-24-hours": {
+  "src/ui/debug/promo/slides.ts": 3,
+  "src/ui/histories/courses.ts": 1
  },
  "velocity.ge-15-cms": {
   "src/ui/deck/from2d/table-marks.js": 1,

@@ -91,7 +91,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "site": "sin",
    "title": "An LSM of 12 kPa with normal platelets: no CSPH to treat",
    "line": "Her liver stiffness (LSM) is {lsm} and her platelet count {plt}, ruling out CSPH. Carvedilol does not prevent decompensation without CSPH, so LSM is repeated in a year.",
-   "notes": "Source: Baveno VIII 1.15, 3.16. The rule-out thresholds are an LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets}. She has cirrhosis, so the cause is treated: weight loss, glycemic control and ultrasound every 6 months for HCC surveillance. The chart shows the first visit as Baveno VIII draws it, lit for her own LSM and platelet count.",
+   "notes": "Source: Baveno VIII 1.15, 3.16. The rule-out thresholds are an LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets}. She has cirrhosis, so the cause is treated: weight loss, glycemic control and ultrasound every {fact:interval.every-6-months} for HCC surveillance. The chart shows the first visit as Baveno VIII draws it, lit for her own LSM and platelet count.",
    "ask": [
     "A woman with compensated cirrhosis has an LSM of 12 kPa and platelets of 160,000/µL. Does she need carvedilol?",
     "No. CSPH is ruled out, and an NSBB does not prevent decompensation without CSPH. Repeat LSM in 12 months."
@@ -139,7 +139,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Two years later, LSM rules in CSPH",
    "line": "Her LSM is now {lsm}, which meets {fact:lsm.rulein|pill}, with platelets of {plt}. CSPH is ruled in without HVPG measurement, and carvedilol is started. The next slide shows the algorithm.",
-   "notes": "Source: Baveno VIII 1.16. That rule-in applies to non-obese MASLD, as here (BMI <30). With obesity the rule does not apply, and a model that includes BMI decides. Over two years the model's HVPG has risen above 12 mmHg. LSM and platelet count are inexpensive and repeatable, which is why they are used to follow patients between HVPG measurements.",
+   "notes": "Source: Baveno VIII 1.16. That rule-in applies to non-obese MASLD, as here (BMI <30). With obesity the rule does not apply, and a model that includes BMI decides. Over two years the model's HVPG has risen above {fact:hvpg.above-12-mmhg}. LSM and platelet count are inexpensive and repeatable, which is why they are used to follow patients between HVPG measurements.",
    "ask": [
     "Her LSM was 12 kPa two years ago and is now 29 kPa. What changed?",
     "CSPH is now ruled in (LSM {fact:lsm.rulein} in non-obese MASLD), so carvedilol is started."
@@ -204,7 +204,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Start carvedilol at CSPH, before decompensation",
    "line": "Carvedilol lowers her HVPG from {hvpg@rise} to {hvpg}. Baveno VIII recommends it at CSPH to prevent decompensation and to improve survival. A fall of {fact:nsbb.response.primary} counts as a response before any bleed.",
-   "notes": "Source: Baveno VIII 3.15, Table 3; AASLD 2024. Carvedilol is the preferred NSBB. AASLD 2024 gives 6.25 to 12.5 mg/day, started low and increased if blood pressure allows. It reduces portal inflow and lowers intrahepatic resistance, so it lowers the HVPG more than propranolol. Here the HVPG is measured to show the fall; in practice carvedilol is started on the LSM result without HVPG measurement. The three buttons set the strength of her HVPG response: with a non-responder the HVPG falls about 7%, with a usual responder about 19% and with a strong responder about 27% (model values on a decompensated patient).",
+   "notes": "Source: Baveno VIII 3.15, Table 3; AASLD 2024. Carvedilol is the preferred NSBB. AASLD 2024 gives {fact:drug.dose-6p25-to-12p5-mgday}, started low and increased if blood pressure allows. It reduces portal inflow and lowers intrahepatic resistance, so it lowers the HVPG more than propranolol. Here the HVPG is measured to show the fall; in practice carvedilol is started on the LSM result without HVPG measurement. The three buttons set the strength of her HVPG response: with a non-responder the HVPG falls about 7%, with a usual responder about 19% and with a strong responder about 27% (model values on a decompensated patient).",
    "ask": [
     "When does Baveno VIII recommend starting carvedilol in compensated cirrhosis?",
     "When CSPH is present, to prevent decompensation and improve survival."
@@ -399,7 +399,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Restart carvedilol once the blood pressure has recovered",
    "line": "After two units her blood pressure has recovered to {map} and her abdominal perfusion pressure (APP) to {rpp}. She has no HRS-AKI, so carvedilol is restarted and re-titrated.",
-   "notes": "Source: Baveno VIII 4.7. A patient whose drug is held and who still has hypotension or HRS-AKI stays off it. The packed red cells win back part of the 1.3 L lost on the previous slide, and the tiles compare with the prebleed state. The transfusion is restrictive: Baveno VIII 5.4 gives blood at a hemoglobin {fact:hemoglobin.lt-7-gdl}, aiming for {fact:hb.transfuse.target}, never to replace the volume lost. The model's hemoglobin has not fallen at the moment of the bleed, so it cannot show the 7 g/dL threshold; the units are a volume that brings the MAP back above 65 mmHg. The model keeps carvedilol on throughout, so these numbers show the pressure on the drug; the chart takes the held drug as the case's own facts.",
+   "notes": "Source: Baveno VIII 4.7. A patient whose drug is held and who still has hypotension or HRS-AKI stays off it. The packed red cells win back part of the 1.3 L lost on the previous slide, and the tiles compare with the prebleed state. The transfusion is restrictive: Baveno VIII 5.4 gives blood at a hemoglobin {fact:hemoglobin.lt-7-gdl}, aiming for {fact:hb.transfuse.target}, never to replace the volume lost. The model's hemoglobin has not fallen at the moment of the bleed, so it cannot show the {fact:hemoglobin.cutoff-7-gdl} threshold; the units are a volume that brings the MAP back above {fact:map.above-65-mmhg}. The model keeps carvedilol on throughout, so these numbers show the pressure on the drug; the chart takes the held drug as the case's own facts.",
    "ask": [
     "She had HRS-AKI and carvedilol was stopped. The AKI has resolved and her blood pressure has recovered. What next?",
     "Restart carvedilol and re-titrate to the dose she tolerates (Baveno VIII 4.7)."

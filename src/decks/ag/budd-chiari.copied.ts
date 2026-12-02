@@ -25,7 +25,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
   ],
   [
    "After 2 weeks ascites reaccumulates more slowly, but bilirubin and INR are unchanged. Has he improved?",
-   "Not yet. Response is assessed on ascites, bilirubin, creatinine and INR together, about every 2 weeks (Baveno VIII 8.35)."
+   "Not yet. Response is assessed on ascites, bilirubin, creatinine and INR together, about every {fact:interval.every-2-weeks} (Baveno VIII 8.35)."
   ],
   [
    "Why is a standard TIPS not possible when all three hepatic veins are occluded, and what is done instead?",
@@ -428,7 +428,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
     "title": "Signs of improvement",
     "short": "Improvement",
     "ticks": false,
-    "lead": "Assessed together, about every 2 weeks.",
+    "lead": "Assessed together, about every {fact:interval.every-2-weeks}.",
     "rule": "Baveno VIII 8.35",
     "rows": [
      "**Ascites** reaccumulates more slowly",
@@ -451,7 +451,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "site": "post",
    "title": "Response is assessed on four markers, not on pressure",
    "line": "Improvement means slower ascites reaccumulation and falling bilirubin, creatinine and INR. After the DIPS, ascites is {asc}; the model has no laboratory values.",
-   "notes": "Source: Baveno VIII 8.35, 8.36. The INR counts when it is elevated, a rising factor V replaces it in patients on vitamin K antagonists, and the markers are evaluated periodically, for example every 2 weeks (8.35, strong). The available prognostic scores should not decide an individual patient's management on their own and are for research (8.36).",
+   "notes": "Source: Baveno VIII 8.35, 8.36. The INR counts when it is elevated, a rising factor V replaces it in patients on vitamin K antagonists, and the markers are evaluated periodically, for example every {fact:interval.every-2-weeks} (8.35, strong). The available prognostic scores should not decide an individual patient's management on their own and are for research (8.36).",
    "ask": [
     "Name the signs that show a patient with Budd–Chiari syndrome is improving.",
     "Slower ascites reaccumulation, and falling bilirubin, creatinine and INR (Baveno VIII 8.35)."
@@ -508,7 +508,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
     "lead": "In chronic Budd–Chiari syndrome.",
     "rule": "Baveno VIII 8.28, 8.29, 8.30",
     "rows": [
-     "**Imaging and AFP** about every 6 months",
+     "**Imaging and AFP** about every {fact:afp.every-6-months}",
      "**AFP >15 ng/mL** raises suspicion of HCC",
      "**LI-RADS** does not apply: MRI with a hepatobiliary agent",
      "A suspected HCC needs **histology**"
@@ -526,7 +526,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "kicker": "Response and risks",
    "site": "post",
    "title": "Chronic Budd–Chiari syndrome needs HCC surveillance",
-   "line": "Nodules are frequent in chronic BCS and mostly benign, but hepatocellular carcinoma (HCC) occurs. Surveillance is imaging and AFP about every 6 months.",
+   "line": "Nodules are frequent in chronic BCS and mostly benign, but hepatocellular carcinoma (HCC) occurs. Surveillance is imaging and AFP about every {fact:afp.every-6-months}.",
    "notes": "Source: Baveno VIII 8.28 to 8.30. The 6-month interval is proposed by analogy with cirrhosis (8.28), and an AFP over 15 ng/mL raises suspicion of HCC (8.29). The LI-RADS classification cannot be applied. MRI with hepatobiliary contrast agents helps to tell benign from malignant lesions, and a lesion suspected to be HCC needs histological confirmation (8.30).",
    "ask": [
     "Why is the LI-RADS classification not used in Budd–Chiari syndrome?",
@@ -569,7 +569,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "What each step of management does",
    "line": "Anticoagulation comes first, and stenting treats a short stenosis. A TIPS or DIPS decompresses the liver when no vein can be recanalized, and transplant follows treatment failure.",
-   "notes": "Anticoagulation prevents thrombus extension and lowers the pressure slightly. A stent in one hepatic vein can decompress the whole liver. Acute liver failure is the other indication for liver transplant. Response is assessed on ascites, bilirubin, creatinine and INR, and chronic disease needs HCC surveillance every 6 months.",
+   "notes": "Anticoagulation prevents thrombus extension and lowers the pressure slightly. A stent in one hepatic vein can decompress the whole liver. Acute liver failure is the other indication for liver transplant. Response is assessed on ascites, bilirubin, creatinine and INR, and chronic disease needs HCC surveillance every {fact:surveillance.every-6-months}.",
    "ask": [
     "Which step decompresses the liver when no hepatic vein can be recanalized?",
     "A portosystemic shunt: TIPS if a hepatic vein can be catheterized, or a DIPS from the IVC if not."

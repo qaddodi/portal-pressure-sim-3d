@@ -456,8 +456,8 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "Progressive TIPS stenosis raises the PPG and lowers portal vein velocity",
-   "line": "The PPG exceeds 12 mmHg at about 40% stenosis, and main portal vein velocity drops {fact:velocity.lt-30-cms|pill} at about 50%. At 65% stenosis the PPG is {ppg}.",
-   "notes": "Each point is the same patient with slightly more stenosis, the PPG and mean main portal vein velocity plotted against the degree of stenosis. The PPG cut-off is the variceal reference, and the portal vein velocity cut-off is one of the Doppler signs of stenosis. The ring is the 65% stenosis of the preceding slides. After a TIPS for gastric varices, AASLD 2024 does not require a beta-blocker once the gradient is under 12 mmHg. The velocities are the model's means. (AASLD 2024; McNaughton and Abu-Yousef 2011.)",
+   "line": "The PPG exceeds {fact:ppg.exceed-12-mmhg} at about 40% stenosis, and main portal vein velocity drops {fact:velocity.lt-30-cms|pill} at about 50%. At 65% stenosis the PPG is {ppg}.",
+   "notes": "Each point is the same patient with slightly more stenosis, the PPG and mean main portal vein velocity plotted against the degree of stenosis. The PPG cut-off is the variceal reference, and the portal vein velocity cut-off is one of the Doppler signs of stenosis. The ring is the 65% stenosis of the preceding slides. After a TIPS for gastric varices, AASLD 2024 does not require a beta-blocker once the gradient is under {fact:gradient.under-12-mmhg}. The velocities are the model's means. (AASLD 2024; McNaughton and Abu-Yousef 2011.)",
    "ask": [
     "In a patient with a TIPS, ascites recurs and main portal vein velocity has fallen to 25 cm/s. What do you suspect?",
     "TIPS stenosis: the gradient rises as the stent narrows, and portal vein velocity falls with it."

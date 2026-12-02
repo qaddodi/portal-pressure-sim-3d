@@ -381,7 +381,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "CONFIRM measured whether terlipressin reverses HRS-AKI",
    "line": "The model shows the pressure rise. CONFIRM counted verified reversal of type 1 HRS in adults given terlipressin or placebo, albumin in both arms.",
-   "notes": "CONFIRM (Wong, N Engl J Med 2021) randomized 300 patients 2 to 1 for up to 14 days, and 32% (63 of 199) reversed with terlipressin against 17% (17 of 101) with placebo (P = 0.006). Deaths from respiratory disorders by day 90 were 11% (22 of 199) against 2% (2 of 101), so oxygenation and volume status are watched. More reversal did not establish a survival benefit. Baveno VIII 6.18: terlipressin and albumin should be considered. The model has no kidneys: the APP tile is a pressure, not renal function.",
+   "notes": "CONFIRM (Wong, N Engl J Med 2021) randomized 300 patients 2 to 1 for up to {fact:interval.upto-14-days}, and 32% (63 of 199) reversed with terlipressin against 17% (17 of 101) with placebo (P = 0.006). Deaths from respiratory disorders by day 90 were 11% (22 of 199) against 2% (2 of 101), so oxygenation and volume status are watched. More reversal did not establish a survival benefit. Baveno VIII 6.18: terlipressin and albumin should be considered. The model has no kidneys: the APP tile is a pressure, not renal function.",
    "ask": [
     "What did CONFIRM show for terlipressin plus albumin, and what was its main risk?",
     "More verified HRS reversal, 32% against 17%, with more deaths from respiratory disorders, 11% against 2%."

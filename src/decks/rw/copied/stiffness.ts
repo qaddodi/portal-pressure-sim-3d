@@ -258,7 +258,7 @@ const STIFFNESS_DATA: CopiedDeck = {
    "kicker": "The rules",
    "title": "LSM and platelets classify most patients at a first visit",
    "line": "Baveno VIII defines three zones by LSM and platelet count: CSPH ruled out, CSPH ruled in, and an indeterminate zone between.",
-   "notes": "These rules apply to cACLD, with LSM measured fasting: a meal raises LSM by a fifth or more for 2 to 3 hours, and a hepatitis flare raises it too, so repeat the LSM once the ALT improves. An LSM of 10 to 15 kPa suggests cACLD and {fact:lsm.gt-15-kpa} makes it highly likely. The 25 kPa rule-in holds for viral and alcohol-associated disease and for MASLD with a BMI <30. The indeterminate zone is resolved by a validated model, ANTICIPATE (ANTICIPATE-NASH at a BMI ≥30), or by an SSM {fact:ssm.rulein}, and an indeterminate result can be repeated in 12 months. A patient who cannot take an NSBB has screening endoscopy unless the LSM is {fact:lsm.lt-20-kpa} with platelets {fact:lsm.ruleout.platelets}, or the SSM is {fact:ssm.spare}. A first visit needs only a fasting VCTE and a CBC. (Baveno VIII 1.15, 1.16, 1.19.)",
+   "notes": "These rules apply to cACLD, with LSM measured fasting: a meal raises LSM by a fifth or more for 2 to 3 hours, and a hepatitis flare raises it too, so repeat the LSM once the ALT improves. An LSM of 10 to 15 kPa suggests cACLD and {fact:lsm.gt-15-kpa} makes it highly likely. The {fact:stiffness.cutoff-25-kpa} rule-in holds for viral and alcohol-associated disease and for MASLD with a BMI <30. The indeterminate zone is resolved by a validated model, ANTICIPATE (ANTICIPATE-NASH at a BMI ≥30), or by an SSM {fact:ssm.rulein}, and an indeterminate result can be repeated in 12 months. A patient who cannot take an NSBB has screening endoscopy unless the LSM is {fact:lsm.lt-20-kpa} with platelets {fact:lsm.ruleout.platelets}, or the SSM is {fact:ssm.spare}. A first visit needs only a fasting VCTE and a CBC. (Baveno VIII 1.15, 1.16, 1.19.)",
    "ask": [
     "Which two numbers does a first visit use, and what are the three zones?",
     "LSM and the platelet count. CSPH ruled out, CSPH ruled in, or an indeterminate zone in between."
@@ -474,11 +474,11 @@ const STIFFNESS_DATA: CopiedDeck = {
    "kicker": "Case 4",
    "site": "sin",
    "title": "Case 4: the BMI decides, not the LSM",
-   "line": "LSM is {lsm}, but the 25 kPa rule needs a BMI <30. At a BMI of 36, a model that includes the BMI, or an SSM {fact:ssm.rulein} ({ssm}), decides.",
+   "line": "LSM is {lsm}, but the {fact:lsm.cutoff-25-kpa} rule needs a BMI <30. At a BMI of 36, a model that includes the BMI, or an SSM {fact:ssm.rulein} ({ssm}), decides.",
    "notes": "Besides MASLD with a BMI <30, the rule-in covers viral and alcohol-associated cirrhosis. The model Baveno VIII uses here is ANTICIPATE-NASH, built on LSM, platelet count and BMI. The LSM is nearly as high as in case 2, so check the etiology and BMI before applying the zones. The BMI limit applies to LSM only: with the 100 Hz probe the SSM rule-in holds at any BMI (1.16c), so his SSM by itself establishes CSPH. If either test establishes CSPH, carvedilol is started, as in case 2. (Baveno VIII 1.14, 1.16.)",
    "ask": [
     "Why does an LSM {fact:lsm.rulein} rule CSPH in for case 2 but not for case 4?",
-    "The 25 kPa rule is for a BMI <30. At a BMI of 36, ANTICIPATE-NASH or an SSM {fact:ssm.rulein} decides."
+    "The {fact:lsm.cutoff-25-kpa} rule is for a BMI <30. At a BMI of 36, ANTICIPATE-NASH or an SSM {fact:ssm.rulein} decides."
    ]
   },
   {
@@ -621,7 +621,7 @@ const STIFFNESS_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "LSM follows the HVPG only in cirrhosis",
    "line": "Along the line, LSM rises with the HVPG as platelets fall. Case 5 lies far off it: an LSM of {lsm} with platelets of {plt}.",
-   "notes": "The lines are the model's cirrhosis from none to severe, each point at steady state after a year: LSM on the x-axis, the HVPG and platelet count against it. Because of this link in cirrhosis, LSM and platelets can substitute for HVPG measurement at a first visit. The HVPG rises faster above about 25 kPa, where LSM no longer tracks the gradient closely (AASLD 2024: above an HVPG of 10 mmHg, SSM correlates with it better than LSM). Cases 1 and 2 lie on the line. Case 5 is the ring, with large varices: the resistance is presinusoidal, so neither line describes him (EASL 2025: LSM is normal or only mildly elevated in PSVD and chronic portal vein thrombosis). The patient with heart failure has a high LSM with a normal HVPG, from hepatic congestion. (Baveno VIII 1.6, 1.15, 1.16; AASLD 2024 statement 7.) One model patient per point; real patients vary far more.",
+   "notes": "The lines are the model's cirrhosis from none to severe, each point at steady state after a year: LSM on the x-axis, the HVPG and platelet count against it. Because of this link in cirrhosis, LSM and platelets can substitute for HVPG measurement at a first visit. The HVPG rises faster above about {fact:stiffness.above-25-kpa}, where LSM no longer tracks the gradient closely (AASLD 2024: above an HVPG of 10 mmHg, SSM correlates with it better than LSM). Cases 1 and 2 lie on the line. Case 5 is the ring, with large varices: the resistance is presinusoidal, so neither line describes him (EASL 2025: LSM is normal or only mildly elevated in PSVD and chronic portal vein thrombosis). The patient with heart failure has a high LSM with a normal HVPG, from hepatic congestion. (Baveno VIII 1.6, 1.15, 1.16; AASLD 2024 statement 7.) One model patient per point; real patients vary far more.",
    "ask": [
     "Why does case 5 lie so far below the platelet line?",
     "His resistance is presinusoidal: portal pressure is high and the spleen is enlarged, but LSM is low."
