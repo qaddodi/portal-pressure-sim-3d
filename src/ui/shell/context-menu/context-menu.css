@@ -7,7 +7,15 @@
 .fcm.leaving { opacity: 0; pointer-events: none; }
 /* The menu itself is never a scroller: a glass that is its own scroll container is drawn with no blur (owner, 1 Dec: "right click menu should be glass/blur too", an unblurred panel
    over a crisp figure), so it stands as the Search menu does (.umenu: overflow hidden, its list scrolls inside). The name stays put; the rows scroll when the room is short. */
-.fcm-list { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+.fcm-list { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; transition: height var(--d-small) var(--ease); }
+/* A submenu never pops (owner, 2 Dec 2026: "submenus should always be a transition NEVER pop"). The list and the submenu stand side by side on a track: opening slides the track one pane left, Back slides it
+   back, and the list glides to the height of the pane showing (the heights are written from the observer in ContextMenu.tsx). The pane waiting is inert and fades, so neither is ever a pop. With reduced
+   motion the track stays and the two cross-fade. */
+.fcm-track { display: flex; align-items: flex-start; transition: transform var(--d-small) var(--ease-move); }
+.fcm-track[data-sub] { transform: translateX(-100%); }
+.fcm-pane { flex: 0 0 100%; min-width: 0; transition: opacity var(--d-small) var(--ease); }
+.fcm-pane[inert] { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .fcm-track { transition: none; } }
 .fcm-head, .fcm-grab { flex: none; }
 /* (no fill after the entrance, as the other menus' slide-from-edge: an opacity animation held in effect keeps the glass on its own opacity layer, and its blur must see the figure) */
 @keyframes fcm-in { from { opacity: 0; } }

@@ -60,3 +60,8 @@ The Figure row (chevron) used to close the menu and open the Show menu elsewhere
 under a Back row (`‹ Figure`), in the float and in the touch sheet alike: click, tap, Enter or the right arrow opens it; the left arrow, Esc or Back goes out (a second Esc puts the menu away). Its rows are the Show rows for
 this view and screen (`show-rows.ts`): switches that say "on", the stain pick where the pill is not up, then "Labels and flow arrows" (to Settings). A switch or a pick leaves the menu up so several can be changed.
 Root: the rule "a chevron is only on a row SUBMENUS can open, with rows to show" (`model.ts` SUBMENUS), pinned in every view, kind and height by `tests/context-menu-submenus.test.ts`. No hover-open: a menu whose list swaps under a moving mouse is worse than one click.
+
+### Submenus never pop (his 2 Dec 2026: "submenus should always be a transition NEVER pop")
+The list and the submenu are two panes side by side on one track, both always in the page. Opening slides the track one pane left, Back slides it home (`--d-small`, `--ease-move`); the list glides to the
+height of the pane showing (`--d-small`, `--ease`); the pane waiting is `inert` and fades (opacity), so neither ever mounts or unmounts. Reduced motion stops the slide and keeps the cross-fade. Float and touch sheet
+are the same code (`ContextMenu.tsx`, `context-menu.css` `.fcm-track`, `.fcm-pane`). Every future submenu (an entry in `SUBMENUS`) gets it. Pinned by `tests/context-menu-submenu-motion.test.ts`. No entry added to `tests/pop-allow.json`.

@@ -17,7 +17,7 @@ export const isKeyEntry = (e: StoryEntryIn): boolean =>
 
 /** One of History's entries as the story reads it: its place in History (`i`), whether it can be shown on the figure (`go`), whether it is ahead of the moment the model is at. */
 export interface StoryEntry extends StoryEntryIn {
-  i: number; label: string; day: number; detail?: string; keys?: readonly string[]; action?: boolean;
+  i: number; label: string; day: number; /** the entry's moment in stay days (Entry.at) */ at?: number; detail?: string; keys?: readonly string[]; action?: boolean;
   go?: boolean; future?: boolean;
   /** a stent is in at this entry (a TIPS or a DIPS in its parameters): the card hides the HVPG and says the gradient across the stent (hv-flag.ts PSG, F-17) */
   stented?: boolean;
@@ -61,7 +61,7 @@ export function storyEntries(tl: { entries(): readonly Entry[]; isFuture(i: numb
   return tl.entries().map((e, i) => {
     const p = e.snap?.params ?? e.params, on = e.kind === 'start' && labelsOf && p != null ? [...labelsOf(p)].filter(([k]) => MEDICINE(k)) : null;
     return {
-      i, kind: e.kind, label: e.label, day: e.day, ...(e.sev ? { sev: e.sev } : {}), ...(e.step ? { step: e.step } : {}), ...(e.evId ? { evId: e.evId } : {}),
+      i, kind: e.kind, label: e.label, day: e.day, at: e.at, ...(e.sev ? { sev: e.sev } : {}), ...(e.step ? { step: e.step } : {}), ...(e.evId ? { evId: e.evId } : {}),
       ...(e.detail ? { detail: e.detail } : {}), ...(e.keys ? { keys: e.keys } : {}), ...(e.action ? { action: true } : {}), go: !!e.snap, future: tl.isFuture(i),
       ...(on?.length ? { on } : {}), ...(stentedBy(p) ? { stented: true } : {}),
     };

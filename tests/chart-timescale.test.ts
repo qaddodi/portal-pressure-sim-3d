@@ -38,7 +38,7 @@ const fake: RecordSource = {
 };
 const day = (n: number, f: (d: number) => number): Series => ({ x: Array.from({ length: n }, (_, i) => i), y: Array.from({ length: n }, (_, i) => f(i)) });
 const SERIES: Record<string, Series> = Object.fromEntries(MEASURES.map((m) => [m.id, day(121, (d) => (m.id === 'shunt' ? 0.2 + d / 600 : m.id === 'he' || m.id === 'habr' ? 0.3 : 6 + d / 30))]));
-const LINES: MarkLine[] = [{ id: 1, day: 20, label: 'Carvedilol', tone: 'change', kind: 'change' }, { id: 2, day: 64, label: 'Variceal bleed', tone: 'danger', kind: 'event' }, { id: 3, day: 70.5, label: 'TIPS 8 mm', tone: 'change', kind: 'change' }];
+const LINES: MarkLine[] = [{ id: 1, day: 20, at: 20, label: 'Carvedilol', tone: 'change', kind: 'change' }, { id: 2, day: 64, at: 64, label: 'Variceal bleed', tone: 'danger', kind: 'event' }, { id: 3, day: 70.5, at: 70.5, label: 'TIPS 8 mm', tone: 'change', kind: 'change' }];
 const BEATS = Array.from({ length: 80 }, (_, i) => HEAD - 70 * S + i * 0.8 * S);
 const ALL = MEASURES.map((m) => m.id);
 const inp = (o: Partial<BigIn> = {}): BigIn => ({ series: SERIES, hvpg: SERIES.hvpg ?? null, on: ['pv', 'wedge', 'hv', 'hvpg', 'asc', 'shunt'], lines: LINES, meds: [], full: [0, 120], win: [0, 120], cursor: null, h: 760, rec: fake, ekg: { beats: BEATS, hr: 75 }, ...o });
