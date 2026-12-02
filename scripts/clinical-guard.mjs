@@ -63,7 +63,7 @@ export function countTyped(facts, root = ROOT) {
 }
 
 /** The words before a quantity, to tell one from another in the same file: the two words that precede it. */
-const before = (text, i) => (text.slice(Math.max(0, i - 40), i).replace(READING_OR_FACT, '…').match(/[\p{L}\p{N}–'’.%…-]+/gu) ?? []).slice(-2).join(' ');
+const before = (text, i) => (text.slice(Math.max(0, i - 90), i).replace(READING_OR_FACT, '…').slice(-40).match(/[\p{L}\p{N}–'’.%…-]+/gu) ?? []).slice(-2).join(' ');
 /** What a quantity is, read from the sentence around it: a model output, a trial's result, a patient's own value, or plain teaching. */
 const kindOf = (text, i) => {
   const near = text.slice(Math.max(0, i - 130), i + 90);
