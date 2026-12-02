@@ -79,7 +79,7 @@ function widthAt(vw: number): number {
       const p = g(/padding:\s*0\s+(\d+)px(?:\s+0\s+(\d+)px)?/); if (p) { padR = +p[1]!; padL = p[2] !== undefined ? +p[2] : +p[1]!; }
       const f = g(/font-size:\s*var\(--fs-12\)/); if (f) font = 12;
     } else {
-      const t = g(/width:\s*(\d+)px/); if (t) tile = +t[1]!;
+      const t = g(/--tile:\s*(\d+)px/); if (t) tile = +t[1]!;
       if (/display:\s*none/.test(body)) hideTile = true;
     }
   };
@@ -104,9 +104,10 @@ test('the pill is never wider than the screen less 16 px, on every phone, an iPa
 });
 
 test('the pill is built as the view pill is: glass, radius 21, padding 6, buttons 30 tall radius 15, 600 weight, tinted when chosen, 8 px over it', () => {
-  assert.match(css, /\.nb-views > \.nb-stain \{[^}]*bottom: calc\(100% \+ 8px\)/);
-  assert.match(css, /\.nb-stain > \.ns-seg \{[^}]*padding: 6px; border-radius: 21px; background: var\(--glass\)/);
-  assert.match(css, /\.ns-seg button \{[^}]*height: 30px[^}]*border-radius: 15px[^}]*font: 600 var\(--fs-14\)/);
+  assert.match(css, /--nb-r: 21px; --nb-br: 15px/);
+  assert.match(css, /\.nb-views > \.nb-stain \{[^}]*--nb-gap: 8px[^}]*bottom: calc\(100% \+ var\(--nb-gap\)\)/);
+  assert.match(css, /\.nb-stain > \.ns-seg \{[^}]*padding: 6px; border-radius: var\(--nb-r\); background: var\(--glass\)/);
+  assert.match(css, /\.ns-seg button \{[^}]*height: 30px[^}]*border-radius: var\(--nb-br\)[^}]*font: 600 var\(--fs-14\)/);
   assert.match(css, /aria-pressed="true"\] \{ background: color-mix\(in srgb, var\(--text\) 9%, transparent\)/);
   assert.match(css, /transition: background-color var\(--d-flip\)/, 'the tint eases');
   assert.match(css, /\.ns-seg button::after \{[^}]*inset: -7px/, '44 px to touch');
