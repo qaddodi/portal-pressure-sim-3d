@@ -1,5 +1,5 @@
 // The card's round picture waits for the figure's scope (owner, 2 Dec 2026: "put some generic loading or something instead of the view until the scope is in position"), and the figure pans to the J once.
-// The rule is one function (scope-wait.ts waitingFor) every view reads: the picture of a site waits while the scope has not got there, never for a slide's card or a view on its way out, and gives up after WAIT_GIVE_UP_MS.
+// The rule is one function (scope-state.ts waitingFor) every view reads: the picture of a site waits while the scope has not got there, never for a slide's card or a view on its way out, and gives up after WAIT_GIVE_UP_MS.
 // The pan's point is fixed: the same from the first frame of the trip to the last, and inside the placed stomach's reach.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,7 +8,7 @@ import { Vector3 } from 'three';
 import { organsReady, setOrganData } from '../src/scene/organs/meshes.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { EndoScope, workD, scopeWay, wayReady } from '../src/scene/devices/probes/scope.ts';
-import { waitingFor, WAIT_GIVE_UP_MS } from '../src/ui/tests/endo/scope-wait.ts';
+import { waitingFor, WAIT_GIVE_UP_MS } from '../src/ui/tests/endo/scope-state.ts';
 import { y3 } from '../src/scene/frame2d.ts';
 
 test('the picture of a site waits until the scope stands there', () => {

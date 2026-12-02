@@ -9,6 +9,13 @@
 import { create } from 'zustand';
 import type { ScopeSite } from './gastric.ts';
 
+
+/** The longest the picture waits (ms): a scope that never arrives (a stalled clock, a figure that is off) must not leave the card blank, so the picture comes back. */
+export const WAIT_GIVE_UP_MS = 5000;
+
+/** Whether the picture of `site` waits: the scope has not got there (`placed` is the site it stands at, null on the way), and it is the live card's own picture. */
+export const waitingFor = (site: ScopeSite, placed: ScopeSite | null, off: boolean, gaveUp: boolean): boolean => !off && !gaveUp && placed !== site;
+
 export type EusPhase = 'idle' | 'run' | 'hold';
 
 export interface ScopeState {

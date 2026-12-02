@@ -719,7 +719,7 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
 /* (the view on its way out: it lies over the pane at its own padding edge, fades out, takes no room and no touch; the card never changes size) */
 .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view.endo-ghost { position: absolute; inset: 0; z-index: 1; padding: inherit; pointer-events: none; animation: crossfade-out var(--d-small) var(--ease) forwards; }
 .instrument-workspace .dock-pane[data-pane="endoscopy"] .chart-side { display: contents; }
-/* (the round picture waits for the figure's scope: scope-wait.ts. The loader lies inside the picture's box, so the card keeps its size; the picture and the loader cross-fade, nothing pops.) */
+/* (the round picture waits for the figure's scope: scope-state.ts. The loader lies inside the picture's box, so the card keeps its size; the picture and the loader cross-fade, nothing pops.) */
 .endo-stage > .chart-box > .cv { transition: opacity var(--d-small) var(--ease); }
 .endo-stage > .chart-box:has(> .endo-wait[data-on]) > .cv { opacity: 0; }
 .endo-wait { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; pointer-events: none; opacity: 0; transition: opacity var(--d-small) var(--ease); }

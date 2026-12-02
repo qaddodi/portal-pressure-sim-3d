@@ -9,7 +9,7 @@ import { organsReady, setOrganData, ORGAN_MESHES } from '../src/scene/organs/mes
 import { ORGAN_Z } from '../src/scene/organs/z.ts';
 import { scopeWay, retroScopeWay, scopeZ, wayShift, workD, BEND_LEN } from '../src/scene/devices/probes/scope.ts';
 import { RETRO_STRAIGHT, EUS_RIGID, RETRO } from '../src/scene/devices/probes/copied/eus-scope.copied.js';
-import { RETRO_DEG, RAMP, plateauTurn, retroPose, tightestRadius } from '../src/scene/devices/probes/retro.ts';
+import { RETRO_DEG, RAMP, plateauTurn, retroPose, tightestRadius } from '../src/scene/devices/probes/scope.ts';
 import { x3, y3, UNITS_PER_SCENE as U } from '../src/scene/frame2d.ts';
 
 const file = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
