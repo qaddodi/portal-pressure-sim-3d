@@ -45,7 +45,8 @@ export const stentAtOf = (entries: readonly { day: number; at?: number; params?:
 };
 /** the first day a stent is in: the day the stent's moment falls on */
 export const stentDayOf = (entries: readonly { day: number; at?: number; params?: unknown }[]): number | null => { const a = stentAtOf(entries); return a == null ? null : Math.floor(a); };
-/** a series with everything from the stent on cut away: every point before `at` stays, none at or after it (for day points `at` is the stent's day: its earlier point is the day before the change, read as the day before) */
+// a series with everything from the stent on cut away: every point before `at` stays, none at or after it
+// (for day points `at` is the stent's day: its earlier point is the day before the change, read as the day before)
 export const cutFrom = (s: Series | null, at: number | null): Series | null => {
   if (!s || at == null) return s;
   const keep = s.x.map((x, i) => (x < at ? i : -1)).filter((i) => i >= 0);
@@ -69,7 +70,10 @@ export function buildData(i: DataIn): Data {
   let a = Infinity, b = -Infinity;
   for (const s of all) { a = Math.min(a, s.x[0]!); b = Math.max(b, s.x[s.x.length - 1]!); }
   const empty = !Number.isFinite(a), short = !empty && !(b > a);
-  const happened: Happened[] = i.entries.filter((e) => e.kind === 'event' || e.kind === 'change').map((e) => ({ id: e.id, day: e.day, at: e.at ?? e.day, label: e.label, kind: e.kind as 'event' | 'change', tone: e.kind === 'change' ? 'change' : (lines.find((l) => l.id === e.id)?.tone ?? 'info'), ...(e.detail ? { detail: e.detail } : {}), ...(e.params != null ? { params: e.params } : {}), ...(e.keys ? { keys: e.keys } : {}) }));
+  const happened: Happened[] = i.entries.filter((e) => e.kind === 'event' || e.kind === 'change').map((e) => ({
+    id: e.id, day: e.day, at: e.at ?? e.day, label: e.label, kind: e.kind as 'event' | 'change', tone: e.kind === 'change' ? 'change' : (lines.find((l) => l.id === e.id)?.tone ?? 'info'),
+    ...(e.detail ? { detail: e.detail } : {}), ...(e.params != null ? { params: e.params } : {}), ...(e.keys ? { keys: e.keys } : {}),
+  }));
   return { series, hvpg, stentAt, stentDay, psg, lines, meds, happened, full: empty ? [0, 1] : short ? [a, a + 30] : [a, b], empty, short };
 }
 

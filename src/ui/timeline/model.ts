@@ -5,7 +5,6 @@
 import type { EngineFrame } from '../../engine/hales/host/protocol.d.ts';
 import { removedLabel } from './removed-label.ts';
 import { eventDetail } from './event-words.ts';
-import { stayDaysOf } from '../record/stay.ts';
 
 export type EntryKind = 'start' | 'change' | 'jump' | 'event';
 
@@ -19,7 +18,8 @@ export interface Entry {
   id: number; kind: EntryKind; label: string;
   detail?: string; sev?: string; evId?: string; keys?: string[]; action?: boolean;
   t: number; day: number;
-  /** the moment of the entry in stay days (seconds since this patient began / 86400): the chart places the entry, and the HVPG's hand-over to the PSG, here. A baked entry has no bedside time: `at = day`. Never before its own `day`. */
+  /** The moment of the entry in stay days (seconds since this patient began / 86400): the chart places the entry, and the HVPG's hand-over to the PSG, here.
+   *  A baked entry has no bedside time: `at = day`. Never before its own `day`. */
   at: number;
   snap?: Snap; frame?: Pinned;
   /** the patient's settings after this entry, for an entry that was not taken on this page (a model patient's history has no snapshot to give: the chart reads the medicines from these) */
@@ -69,8 +69,10 @@ export const fmtClock = (t: number, day: number): string => {
 const abs = (e: { day: number; t: number }) => e.day * 86400 + e.t;
 /** History's order: by stay moment, then (entries that share one, a baked day's) by the model's own day and seconds, then as they came. */
 const byTime = (a: Entry, b: Entry) => a.at - b.at || abs(a) - abs(b) || a.id - b.id;
-/** The stay moment of a frame (or an event, or a snapshot) in stay days. Whole days of it are the disease day, so it is never less than the day itself. */
-export const atOf = (f: { clockS?: number; day?: number; t?: number; gen?: number }): number => Math.max(f.day ?? 0, stayDaysOf(f));
+/** The stay moment of a frame (or an event, or a snapshot) in stay days: the engine's stay clock (`clockS`, seconds since this patient began), and until a frame carries it the same sum the
+ *  order below has always used (disease days plus bedside seconds). Whole days of it are the disease day, so it is never less than the day itself. (Read here, not through record/stay.ts: the
+ *  timeline is in the boot entry, and that file would be one more of its budget.) */
+export const atOf = (f: { clockS?: number; day?: number; t?: number }): number => Math.max(f.day ?? 0, (f.clockS ?? (f.day ?? 0) * 86400 + (f.t ?? 0)) / 86400);
 const clone = <T,>(v: T): T => (v === undefined ? v : structuredClone(v));
 
 /** 2D: timeline.js captureFrame. Typed arrays are copied, so the frame stays what it was when the model moves on. */

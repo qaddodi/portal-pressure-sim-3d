@@ -2,7 +2,10 @@
 // procedure (TIPS 8 mm, Paracentesis), and a bar for every medicine from the day it was started to the day it was stopped. Pure: entries in, marks out.
 export type Tone = 'change' | 'ok' | 'caution' | 'danger' | 'info';
 /** `at` is the entry's moment in stay days (timeline/model.ts Entry.at); without it, its day */
-export interface EntryIn { id: number; kind: 'start' | 'change' | 'jump' | 'event'; label: string; day: number; at?: number; sev?: string; keys?: readonly string[]; action?: boolean; detail?: string; params?: unknown }
+export interface EntryIn {
+  id: number; kind: 'start' | 'change' | 'jump' | 'event'; label: string; day: number; at?: number;
+  sev?: string; keys?: readonly string[]; action?: boolean; detail?: string; params?: unknown;
+}
 /** `day` is the disease day (for words); `at` is where the line stands on the chart's axis, in stay days */
 export interface MarkLine { id: number; day: number; at: number; label: string; tone: Tone; kind: 'change' | 'event'; detail?: string }
 /** a medicine's stretch on the chart's axis, in stay days: from the moment it was started to the moment it was stopped (null: still on) */
@@ -15,8 +18,9 @@ export const isMed = (key: string): boolean => key.startsWith('drug:') || key ==
 const toneOf = (sev: string | undefined): Tone => (sev === 'ok' ? 'ok' : sev === 'caution' ? 'caution' : sev === 'danger' || sev === 'critical' ? 'danger' : 'info');
 
 /** The marks' view of one History entry (the page's entries and a baked history's alike): every surface that marks the chart goes through here, so none places by the day alone. */
-export const entryInOf = (e: { id: number; kind: EntryIn['kind']; label: string; day: number; at: number; sev?: string; keys?: readonly string[]; action?: boolean; detail?: string; params?: unknown; snap?: { params: unknown } }): EntryIn => ({
-  id: e.id, kind: e.kind, label: e.label, day: e.day, at: e.at, ...(e.sev ? { sev: e.sev } : {}), ...(e.keys ? { keys: e.keys } : {}), ...(e.action ? { action: true } : {}), ...(e.detail ? { detail: e.detail } : {}),
+export const entryInOf = (e: EntryIn & { at: number; snap?: { params: unknown } }): EntryIn => ({
+  id: e.id, kind: e.kind, label: e.label, day: e.day, at: e.at,
+  ...(e.sev ? { sev: e.sev } : {}), ...(e.keys ? { keys: e.keys } : {}), ...(e.action ? { action: true } : {}), ...(e.detail ? { detail: e.detail } : {}),
   ...(e.snap ? { params: e.snap.params } : e.params != null ? { params: e.params } : {}),
 });
 
