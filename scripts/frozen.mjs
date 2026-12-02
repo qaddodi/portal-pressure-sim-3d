@@ -15,6 +15,7 @@ export const FROZEN = [
   'tests/pop-allow.json',           // nodes that vanish in one frame (tests/no-pop.test.ts)
   'tests/global-slow.json',         // tree-wide test files the pre-push leaves to the nightly because they are slow (scripts/global-checks.mjs)
   'tests/may-skip.json',            // test files that may skip, with the reason (scripts/tests-status.mjs, unexpectedSkips)
+  'tests/raw-media-baseline.json',  // raw width, height and orientation media queries per file: the screen's class is data-layout (scripts/raw-media.mjs, tests/layout-class.test.ts)
 ];
 
 /** The trailer that lets a frozen file rise. */
