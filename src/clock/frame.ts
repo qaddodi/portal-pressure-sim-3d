@@ -150,6 +150,8 @@ export function createClock(env: Env) {
   let deferred = 0;                          // (animation callbacks that waited for the ambient interval and drew nothing, for ?perf)
   let rafId = 0, running = false, last = 0, frame = 0, lastStart = 0;
   let floorMs = 0, floorAt = 0;   // (the frame floor: the lite figure's pacing, setFrameFloor)
+  const behind = new Map<string, number>();   // (sheets that cover the figure, by tag: the slowest figure cadence each allows, ms)
+  let behindMs = 0, behindAt = 0;
   const ring = new Float32Array(RING);   // frame work times (ms)
   const gaps = new Float32Array(RING);
   const realAt = new Float64Array(RING), realMs = new Float32Array(RING), worstPh = new Uint8Array(RING);   // (when each recent frame really ran, for naming what a long task was: frameAround)
@@ -192,6 +194,12 @@ export function createClock(env: Env) {
     // (an ambient-only figure ask is answered when its interval is due, so a card glide or a running instrument at the display's rate
     // does not redraw the figure at the display's rate; skip mode draws every ask)
     frameFig = figFull || (figAmb && (skipOn || start >= figDue - 1));
+    // (a sheet that covers the figure (setFigureBehind): the 3D is drawn at most once a `behindMs`, the ask carried to the next frame so the last picture is never stale; the page around it
+    // keeps the display's rate. Root cause of a hot iPhone with the Chart open, 2 Dec: the figure under the sheet drew 60 times a second, and the sheet's blur re-blurred it every time.)
+    if (frameFig && behindMs > 0 && !skipOn && behindAt > 0 && start - behindAt < behindMs - 1) {
+      frameFig = false; nextFigFull = true; nextAsked.add('figure-behind');
+    }
+    if (frameFig) behindAt = start;
     if (frameFig) figDue = figFull || !figDue ? start + ambientMs : Math.max(figDue + ambientMs, start + ambientMs * 0.5);
     const dtRaw = last ? start - last : 0;
     const info: FrameInfo = {
@@ -363,6 +371,17 @@ export function createClock(env: Env) {
      * LITE_FRAME_MS): the same frames, further apart, so a machine that cannot keep up has room.
      */
     setFrameFloor(ms: number) { floorMs = Number.isFinite(ms) && ms > 0 ? ms : 0; floorAt = 0; },
+    /**
+     * A sheet that covers the figure (the Chart on a phone) says so: while any does, the 3D is drawn at most once every `ms` (the longest any asks for), its asks carried so the last
+     * picture is always drawn; the engine and the page keep their rate. `ms` 0 (or a release) takes it back. Returns the release.
+     */
+    setFigureBehind(tag: string, ms: number): () => void {
+      if (ms > 0) behind.set(tag, ms); else behind.delete(tag);
+      behindMs = behind.size ? Math.max(...behind.values()) : 0;
+      if (!behindMs) { behindAt = 0; if (nextFigFull) schedule(); }
+      return () => { behind.delete(tag); behindMs = behind.size ? Math.max(...behind.values()) : 0; if (!behindMs) behindAt = 0; schedule(); };
+    },
+    get figureBehindMs() { return behindMs; },
     get frameFloor() { return floorMs; },
     /** A reader of the renderer's numbers, called only for a frame kept as slow. */
     setProbe(fn: (() => unknown) | null) { probe = fn; },
