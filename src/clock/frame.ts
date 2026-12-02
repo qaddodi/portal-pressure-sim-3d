@@ -140,7 +140,8 @@ export function createClock(env: Env) {
   let skipOn = false, drawing = true;
   let ambientMs = 1000 / AMBIENT_FPS;     // (the shortest wait between frames asked for only by ambient motion)
   let askedFull = false, nextFull = false;   // (an ordinary invalidation is in `asked` / `nextAsked`: the frame is not ambient)
-  // (an invalidation for the figure is in `asked` / `nextAsked`, an ordinary one (Full) or an ambient one (Amb): an ordinary one draws the 3D, an ambient one draws it on the ambient cadence, even in a loop a page-only hold keeps at the display's rate)
+  // (an invalidation for the figure is in `asked` / `nextAsked`, an ordinary one (Full) or an ambient one (Amb):
+  // an ordinary one draws the 3D, an ambient one draws it on the ambient cadence, even in a loop a page-only hold keeps at the display's rate)
   let askedFigFull = false, nextFigFull = false, askedFigAmb = false, nextFigAmb = false;
   let figDue = 0;   // (the page time the next ambient-only figure frame is due)
   let frameFig = false, inFrame = false, figureDraws = 0, domFrames = 0;   // (this frame draws the 3D; a frame is running; counts for ?perf)
@@ -188,7 +189,8 @@ export function createClock(env: Env) {
     // (a figure frame: a live hold or an ask for the figure; an ask for the figure made while this frame runs adds to it, invalidate / hold below)
     const figFull = holds.size > domHolds.size || askedFigFull || nextFigFull, figAmb = askedFigAmb || nextFigAmb;
     askedFigFull = false; nextFigFull = false; askedFigAmb = false; nextFigAmb = false; inFrame = true;
-    // (an ambient-only figure ask is answered when its interval is due, so a card glide or a running instrument at the display's rate does not redraw the figure at the display's rate; skip mode draws every ask)
+    // (an ambient-only figure ask is answered when its interval is due, so a card glide or a running instrument at the display's rate
+    // does not redraw the figure at the display's rate; skip mode draws every ask)
     frameFig = figFull || (figAmb && (skipOn || start >= figDue - 1));
     if (frameFig) figDue = figFull || !figDue ? start + ambientMs : Math.max(figDue + ambientMs, start + ambientMs * 0.5);
     const dtRaw = last ? start - last : 0;
