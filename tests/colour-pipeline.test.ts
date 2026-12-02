@@ -1,10 +1,10 @@
-// GFX-09: the figure has one colour convention (src/scene/colour.ts): every colour is its own sRGB numbers, nothing is converted on output, and so the canvas and the anti-aliasing pass's texture
+// GFX-09: the figure has one colour convention (src/scene/materials/cel.ts): every colour is its own sRGB numbers, nothing is converted on output, and so the canvas and the anti-aliasing pass's texture
 // receive the same bytes. Before, which convention applied depended on whether a render target was bound, and ground.ts patched one case by hand.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Color, ColorManagement, LinearSRGBColorSpace, ShaderMaterial, SRGBColorSpace, SRGBTransfer } from 'three';
-import { CANVAS_COLOUR, linearTone, mixInLinear, outputSpace } from '../src/scene/colour.ts';
+import { CANVAS_COLOUR, linearTone, mixInLinear, outputSpace } from '../src/scene/materials/cel.ts';
 import { rawColor } from '../src/scene/materials/cel.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { LOOK_IDS, PALETTES } from '../src/scene/palette.ts';

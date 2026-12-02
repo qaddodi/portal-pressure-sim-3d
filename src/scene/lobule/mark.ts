@@ -1,7 +1,7 @@
 // The mark on the lobule's selected part (2D draws it through the vessel layer's F_SEL flag: the selection's vessels bright, the rest at 0.55). The tap-anything card says what was tapped; this
 // shows it: a halo of the part's own shape under it, in the look's highlight colour, that fades in and out and, along a vessel, thins out toward both ends (the same way a vein's highlight in the anatomy does).
 // The shapes are pure (lobule radii, y down) so the tests build them in node; the mesh is the only part that needs three.
-import { linearTone } from '../colour.ts';
+import { linearTone } from '../materials/cel.ts';
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial } from 'three';
 import type { LobuleHit, PickTube } from './pick.ts';
 import type { LobuleNet, P2 } from './geometry.ts';

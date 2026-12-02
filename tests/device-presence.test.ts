@@ -8,7 +8,7 @@ import { createShared } from '../src/scene/materials/cel.ts';
 import { PALETTES } from '../src/scene/palette.ts';
 import { DeviceObject, DEVICE_FADE_MS } from '../src/scene/devices/device-object.ts';
 import { allocTube, DEVICE_SIDES } from '../src/scene/devices/tube-rings.ts';
-import { linearTone } from '../src/scene/colour.ts';
+import { linearTone } from '../src/scene/materials/cel.ts';
 import { ShuntGuide } from '../src/scene/shunt-guide.ts';
 import { Vector3 } from 'three';
 import { GlueCast } from '../src/scene/devices/glue-cast.ts';

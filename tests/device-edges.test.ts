@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { Color } from 'three';
 import { createShared, rawColor } from '../src/scene/materials/cel.ts';
-import { linearTone } from '../src/scene/colour.ts';
+import { linearTone } from '../src/scene/materials/cel.ts';
 import { PALETTES } from '../src/scene/palette.ts';
 import { LOOK_IDS, LOOKS } from '../src/looks/looks.ts';
 import { DEVICE_TOKENS } from '../src/scene/procedures/copied/device-tokens.copied.ts';

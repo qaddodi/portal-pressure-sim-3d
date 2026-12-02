@@ -1,8 +1,8 @@
-// GFX-12: per-layer render lists (src/scene/layer-index.ts). A mask pass draws the meshes on its layer from a list, not from a walk of the whole figure; the list must be what the walk would have drawn.
+// GFX-12: per-layer render lists (src/scene/layers.ts). A mask pass draws the meshes on its layer from a list, not from a walk of the whole figure; the list must be what the walk would have drawn.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, type Object3D } from 'three';
-import { LayerIndex, LayerPass, MASK_LAYERS, layerListsOf, visibleChain } from '../src/scene/layer-index.ts';
+import { LayerIndex, LayerPass, MASK_LAYERS, layerListsOf, visibleChain } from '../src/scene/layers.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { GLOW_LAYER, ORGAN_BACK_LAYER, ORGAN_GLOW_LAYER, ORGAN_MAP_LAYER } from '../src/scene/layers.ts';
 

@@ -10,7 +10,7 @@
 // Two instances, one pipeline. The vessels' (`run`, GLOW_LAYER): mask, blur and lay after the figure's two passes, over the figure. The organs' (ORGAN_GLOW_LAYER, `prepare` before the figure's first pass, and `figure`, the
 // lay as a quad IN the figure at the organ's own place in its draw order, behind the vessels): the same blur, so the organ's glow is a true distance fall-off (a Gaussian of the organ's silhouette), not stacked hulls.
 import { AddEquation, Color, CustomBlending, DataTexture, HalfFloatType, LinearFilter, Mesh, NoBlending, OneFactor, OneMinusSrcAlphaFactor, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, SrcAlphaFactor, UnsignedByteType, Vector2, WebGLRenderTarget, ZeroFactor, type Camera, type TextureDataType, type WebGLRenderer } from 'three';
-import { layerListsOf } from './layer-index.ts';
+import { layerListsOf } from './layers.ts';
 import { BLUR_TAPS, GLOW_A_MAX, GLOW_GAIN, GLOW_LAYER, GLOW_SIGMA, blurTaps } from './glow.ts';
 import { glslNum as F } from './cel-glsl.ts';
 import { gate } from './gate.ts';
@@ -115,7 +115,7 @@ export class GlowFx {
     // 1. the mask
     gl.setRenderTarget(mask); gl.setClearColor(0x000000, 0); gl.clear(true, false, false);
     cam.layers.set(this.layer);
-    // (the glow's meshes only: the layer's own list, not a walk of the whole figure, layer-index.ts)
+    // (the glow's meshes only: the layer's own list, not a walk of the whole figure, layers.ts)
     layerListsOf(figure).pass.render(gl, cam, 1 << this.layer);
     cam.layers.mask = layers;
     // 2. the blur: half size, the mask read with its own linear filter

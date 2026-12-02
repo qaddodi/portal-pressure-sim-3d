@@ -256,7 +256,7 @@
  "src/scene/lobule/welds.ts": 12,
  "src/scene/lobule/widths.ts": 2,
  "src/scene/materials/cel-quant.ts": 1,
- "src/scene/materials/cel.ts": 5,
+ "src/scene/materials/cel.ts": 4,
  "src/scene/materials/program-key.ts": 4,
  "src/scene/materials/prototypes.ts": 1,
  "src/scene/materials/shaders.ts": 7,

@@ -2,10 +2,9 @@
 // depth texture): the vessels' shaders read it to find how deep behind an organ's front surface they lie, and what the organ looks like there. The organs behind (kidney, spleen, caudate) are drawn flat into a second, smaller mask which the
 // organs in front read to let them show. Nothing here is drawn when the switch is off or both strengths are zero (a still, zoomed-in figure costs nothing).
 import { Color, DepthStencilFormat, DepthTexture, LinearFilter, MeshBasicMaterial, DoubleSide, NearestFilter, UnsignedByteType, UnsignedInt248Type, WebGLRenderTarget, type Camera, type Scene, type WebGLRenderer } from 'three';
-import { ORGAN_BACK_LAYER, ORGAN_MAP_LAYER } from '../layers.ts';
 import { ORGAN_VEIL_U, resetOrganVeil } from './uniforms.ts';
 import { sceneKey } from './scene-key.ts';
-import { layerListsOf } from '../layer-index.ts';
+import { ORGAN_BACK_LAYER, ORGAN_MAP_LAYER, layerListsOf } from '../layers.ts';
 
 const WHITE = new MeshBasicMaterial({ color: 0xffffff, side: DoubleSide, fog: false });
 const tmp = new Color();
@@ -43,7 +42,7 @@ export class OrganMap {
     // (the clear colour is part of the picture: the page's background under the organs' colour)
     const cc = gl.getClearColor(tmp);
     scene.updateMatrixWorld();
-    // (the maps draw a few meshes on layers of their own: the layer lists find them without walking the whole scene, layer-index.ts)
+    // (the maps draw a few meshes on layers of their own: the layer lists find them without walking the whole scene, layers.ts)
     const lists = layerListsOf(scene), mapMask = (1 << ORGAN_MAP_LAYER) | (1 << ORGAN_BACK_LAYER);
     const key = sceneKey(scene, cam, mapMask, fullW, fullH, [+want.veil, +want.see, cc.r, cc.g, cc.b, gl.getClearAlpha()], lists.index.forMask(mapMask));
     if (Number.isNaN(key)) { this.stats.unkeyed++; this.key = NaN; this.drawn = 0; }
