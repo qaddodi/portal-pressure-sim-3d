@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zoom lab: what makes a scaled card soft</title>
+<style>
+  :root { --pzh: 1vh; color-scheme: dark; }
+  body { margin: 0; padding: 16px; background: #111; color: #ddd; font: 13px/1.4 system-ui, sans-serif; }
+  h1 { font-size: 17px; margin: 0 0 4px; }
+  p.note { margin: 0 0 12px; max-width: 820px; color: #999; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  .cell { width: 300px; }
+  .cell h2 { font-size: 12px; margin: 0 0 4px; color: #9cf; height: 32px; }
+  .stage { position: relative; width: 300px; height: 230px; overflow: hidden; background: #222; }
+  .carrier { position: absolute; left: 0; top: 0; width: 110px; }
+  .card { width: 100%; box-sizing: border-box; padding: 8px; border-radius: 10px; background: rgba(28, 28, 32, .7); border: 1px solid #555;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); position: relative; }
+  .card h3 { margin: 0 0 4px; font: 600 14px/1.2 Georgia, serif; color: #fff; }
+  .card p { margin: 0; font: 400 10px/1.4 system-ui, sans-serif; color: #ccc; }
+  .words span { position: absolute; left: 0; top: 0; white-space: pre; font: 500 11px/1 system-ui, sans-serif; color: #fc8; }
+  .words { position: relative; height: 22px; }
+  .bg { position: absolute; inset: 0; background: repeating-linear-gradient(45deg, #335 0 6px, #224 6px 12px); }
+</style>
+</head>
+<body>
+<h1>Zoom lab 2: what makes a scaled card soft</h1>
+<p class="note">Every card here is enlarged 2.2 times by the same `scale` property the app uses (about the card's middle, as the app does). They differ by one thing each, taken from the real card. Send a screenshot of the whole page, and a close-up of any that look softer than the first. Use Cmd+0 so the page is at 100%.</p>
+<div class="row" id="row"></div>
+<script>
+const S = 2.2;
+const WORDS = 'Normal pressures from the portal vein';
+const BODY = 'The portal vein pressure is 8.1 mmHg, the IVC 4.0 mmHg.';
+const V = [
+  ['0: plain (the card and nothing else)', {}],
+  ['1: carrier moved by translate3d, will-change: transform (the app\'s carrier)', { carrier: 'transform: translate3d(37px, 14px, 0); will-change: transform;' }],
+  ['2: carrier translate3d only', { carrier: 'transform: translate3d(37px, 14px, 0);' }],
+  ['3: carrier plain 2D translate', { carrier: 'transform: translate(37px, 14px);' }],
+  ['4: card overflow: hidden', { card: 'overflow: hidden;' }],
+  ['5: card contain: layout style', { card: 'contain: layout style;' }],
+  ['6: card clip-path inset round', { card: 'clip-path: inset(0 round 10px);' }],
+  ['7: words moved by translate3d + will-change (the chart text)', { words: true }],
+  ['8: a canvas inside the card (the chart)', { canvas: true }],
+  ['9: card opacity .999 and will-change: opacity', { card: 'opacity: .999; will-change: opacity;' }],
+  ['10: card will-change: transform (the app declares it on layers like this)', { card: 'will-change: transform;' }],
+  ['11: carrier has backdrop-filter instead of the card', { carrier: 'backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);', cardNo: 'backdrop-filter: none; -webkit-backdrop-filter: none;' }],
+  ['12: no backdrop-filter at all', { card: 'backdrop-filter: none; -webkit-backdrop-filter: none; background: #1c1c20;' }],
+  ['13: scale about the top-left (transform-origin 0 0)', { origin: '0 0' }],
+  ['14: the app\'s mix: 1 + 4 + 5 + 6 + 7 + 8', { carrier: 'transform: translate3d(37px, 14px, 0); will-change: transform;', card: 'overflow: hidden; contain: layout style; clip-path: inset(0 round 10px);', words: true, canvas: true }],
+];
+const row = document.getElementById('row');
+for (const [name, o] of V) {
+  const cell = document.createElement('div'); cell.className = 'cell';
+  const h = document.createElement('h2'); h.textContent = name;
+  const stage = document.createElement('div'); stage.className = 'stage';
+  stage.insertAdjacentHTML('beforeend', '<div class="bg"></div>');
+  const carrier = document.createElement('div'); carrier.className = 'carrier'; if (o.carrier) carrier.style.cssText += o.carrier;
+  const card = document.createElement('div'); card.className = 'card'; if (o.card) card.style.cssText += o.card; if (o.cardNo) card.style.cssText += o.cardNo;
+  card.innerHTML = '<h3></h3><p></p>';
+  card.querySelector('h3').textContent = WORDS; card.querySelector('p').textContent = BODY;
+  if (o.words) {
+    const w = document.createElement('div'); w.className = 'words';
+    for (const [i, t] of ['PRE-HEPATIC', 'Gut  PV  Pre-'].entries()) { const s = document.createElement('span'); s.textContent = t; s.style.cssText = 'transform: translate3d(' + (3 + i * 0.3) + 'px,' + (2 + i * 10 + 0.4) + 'px,0); will-change: transform;'; w.append(s); }
+    card.append(w);
+  }
+  if (o.canvas) {
+    const c = document.createElement('canvas'); c.width = 200 * 2.2 * 2; c.height = 30 * 2.2 * 2; c.style.cssText = 'width:100%;height:30px;display:block;margin-top:4px;';
+    const g = c.getContext('2d'); g.scale(2.2 * 2, 2.2 * 2); g.strokeStyle = '#f66'; g.lineWidth = 1; g.beginPath(); g.moveTo(2, 20); g.lineTo(60, 8); g.lineTo(120, 22); g.lineTo(180, 10); g.stroke();
+    card.append(c);
+  }
+  carrier.append(card); stage.append(carrier);
+  cell.append(h, stage); row.append(cell);
+  // (the app's own way: the scale property about the card's middle, then a translate that centres it)
+  requestAnimationFrame(() => {
+    const r = card.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    const ox = o.origin ? 0 : r.width / 2, oy = o.origin ? 0 : r.height / 2;
+    card.style.transformOrigin = ox + 'px ' + oy + 'px';
+    const dx = sr.width / 2 - (r.left - sr.left + r.width / 2), dy = Math.min(60, sr.height / 2 - (r.top - sr.top + r.height / 2));
+    card.style.translate = dx.toFixed(2) + 'px ' + dy.toFixed(2) + 'px';
+    card.style.scale = String(S);
+  });
+}
+</script>
+</body>
+</html>
