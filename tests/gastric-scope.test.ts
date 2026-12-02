@@ -20,7 +20,8 @@ import { computeMetrics } from '../src/engine/hales/portal/metrics.js';
 const vx = (o: Record<string, unknown> = {}) => ({ present: false, closed: false, d: 2, w: 1, redWale: false, grade: { label: 'None' }, ...o });
 const GV = vx({ present: true, d: 9, w: 0.4, redWale: true, grade: { label: 'Large' } });
 const EV = vx({ present: true, d: 6, grade: { label: 'Large' } });
-const frame = (m: { varix?: unknown; gastricVarix?: unknown; bleeding?: unknown }, params: Record<string, unknown> = {}) => ({ metrics: { varix: vx(), gastricVarix: vx(), ...m }, params: { spontaneous: { C5: true }, occluded: {}, ...params } });
+type Vx = ReturnType<typeof vx>;
+const frame = (m: { varix?: Vx; gastricVarix?: Vx; bleeding?: unknown }, params: Record<string, unknown> = {}) => ({ metrics: { varix: vx(), gastricVarix: vx(), ...m }, params: { spontaneous: { C5: true }, occluded: {}, ...params } });
 
 test('the Sarin type is what the model has: the fundal varix alone is IGV1, with esophageal varices GOV2, none without a fundal varix; a glued one keeps its type', () => {
   assert.equal(gastricType(frame({ gastricVarix: GV }).metrics), 'IGV1');
@@ -35,7 +36,8 @@ test('the type is read from the model\'s two varices, not a preset flag: splenic
   for (const id of ['svt', 'gastric-varix']) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const e: any = new Engine(); e.loadPreset(id); e.settle();
-    const m = computeMetrics(e);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const m: any = computeMetrics(e);
     assert.equal(gastricType(m), 'IGV1', `${id}: ${m.gastricVarix.d.toFixed(1)} mm fundal, esophageal ${m.varix.present}`);
     assert.equal(siteOf({ metrics: m, params: e.params }), 'gas', `${id}: the scope opens in the stomach`);
   }
