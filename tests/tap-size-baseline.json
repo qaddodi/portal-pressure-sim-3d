@@ -765,10 +765,6 @@
  ".pzj-h .ib": {
   "mouse": 2
  },
- ".pzj-list button": {
-  "phone": 6.4,
-  "ipad": 6.4
- },
  ".readouts:not(.all) .metric": {
   "phone": 22.5,
   "ipad": 22.5,

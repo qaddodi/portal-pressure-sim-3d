@@ -2,9 +2,12 @@
    This sheet and surface/choice.css are the only stylesheets that paint a chosen state (tests/chosen-paint.test.ts). */
 .rw { width: 100%; display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; min-height: 44px; padding: 8px 10px; border: 0;
   border-radius: var(--r-card); background: transparent; text-align: left; font: 500 var(--t-body) / 1.25 var(--ui); color: var(--text); cursor: pointer;
-  transition: background-color var(--d-flip) var(--ease-arrive); }
+}
 .rw.rw-has-lead { grid-template-columns: 24px 1fr auto; }
-@media (hover: hover) { .rw:hover { background: color-mix(in srgb, var(--text) 6%, transparent); } }
+/* Hover is the house's eased tint (styles/app-01-chrome.css: a ::before painted once, its opacity faded on the compositor), never a background repaint. */
+.rw { position: relative; isolation: isolate; }
+.rw::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--surface-2); opacity: 0; transition: opacity var(--d-flip) var(--ease); pointer-events: none; z-index: -1; }
+@media (hover: hover) { .rw:hover::before { opacity: 1; } }
 .rw:disabled { cursor: default; opacity: .5; }
 .rw > .rw-lead { color: var(--text-2); display: grid; place-items: center; }
 .rw > .rw-name { min-width: 0; font-weight: 600; }
@@ -27,3 +30,6 @@
 @media (forced-colors: active) {
   .rw[aria-checked="true"] > .rw-check { color: Highlight; }
 }
+
+/* A key hint at a row's end (Help, Settings): the key's own small caps, quiet. */
+.rw .rw-kb { font: 500 var(--t-lab) / 1 var(--ui); color: var(--text-3); }

@@ -66,7 +66,7 @@ test('a ring that is not an outline (a wrapper\'s :focus-within, a switch) is pu
     // a hidden bar that shows itself, and a handle that widens, for the keyboard: no ring, and a pointer reaches neither
     '.sheet-grab:focus-visible', '.workspace-divider:focus-visible span', '.instrument-workspace.side .workspace-divider:focus-visible span',
     // a hover-like row tint, not a ring
-    '.dk-jump-list button:focus-visible', '.menu-credit:focus-visible', '.pzj-list button:focus-visible',
+    '.dk-jump-list button:focus-visible', '.menu-credit:focus-visible',
     // zoom pill reveals itself on focus within; not a ring
     '.zoom-pill:focus-within .ib:not(:disabled)',
   ]);

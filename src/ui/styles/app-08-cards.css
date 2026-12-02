@@ -176,25 +176,6 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]),
 /* Concentric corners: inside a 16px pill with 3px padding, inner highlights are 13px. */
 .topbar .float-pill > .menu-btn, .topbar .float-pill > .tb-act, .topbar .float-pill > .pal-btn, .topbar .float-pill > .ib, .topbar #viewSeg button { border-radius: calc(var(--r-sheet) - 3px); }
 
-/* Display-option rows: the same selectable card as the lenses, one per row, icon at the left. */
-.lens-opt { grid-template-columns: var(--ic-s) 1fr; column-gap: 12px; align-items: center; margin: 0; padding: 8px 12px; border: 0; background: transparent; }   /* (a plain row, its icon and name where a .menu-item row's are: the switch alone says on, with no card, ring and tint on top of it) */
-.lens-opt.on { box-shadow: none; background: transparent; }
-@media (hover: hover) { .lens-opt:hover, .lens-opt.on:hover { background: var(--surface-2); } }
-.lens-opt .bo-ic { grid-row: 1 / 3; width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--text-2); }
-.lens-opt:not(:has(.lens-d)) .bo-ic { grid-row: 1; }
-.lens-opt .lens-d { grid-column: 2; }
-.lens-opt.on .bo-ic { color: var(--accent-ink); }
-/* The on state is a small switch at the row's end, not only the faint outline. */
-.lens-opt:has(.mt-sw) { grid-template-columns: var(--ic-s) 1fr auto; }
-.lens-opt .mt-sw { grid-column: 3; grid-row: 1 / 3; position: relative; width: 28px; height: 16px; border-radius: 8px; background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--hairline); transition: none; }
-.lens-opt:not(:has(.lens-d)) .mt-sw { grid-row: 1; }
-/* The knob is white on and off, as on the app's other switches (.switch, .ac-toggle, .ab-tg), so off stays plain in dark
-   too (sweep 01 #05); the track keeps the hairline edge of .switch and .ac-toggle. */
-.lens-opt .mt-sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--light-ink); box-shadow: 0 1px 2px rgb(var(--black-rgb) / .25); transition: transform var(--d-small) var(--ease); transform-origin: left center; }
-.lens-opt.on .mt-sw { }   /* (its accent is the track's ::before, crossfaded over the ring) */
-.lens-opt.on .mt-sw::after { transform: translateX(12px); transform-origin: right center; }
-@media (prefers-reduced-motion: reduce) { .lens-opt .mt-sw, .lens-opt .mt-sw::after { transition: none; } }
-
 /* Change messages: a light, translucent pill above the play bar; click, swipe or x to dismiss. */
 .toast-wrap { transform: translateX(-50%); }
 .toast { display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px; background: var(--glass); color: var(--text); border-radius: var(--r-sheet); box-shadow: var(--shadow-2), inset 0 0 0 1px var(--hairline); font-size: var(--fs-12); line-height: 1.4; max-width: min(440px, 92vw); pointer-events: auto; cursor: pointer; touch-action: pan-x; }
