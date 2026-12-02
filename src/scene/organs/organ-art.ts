@@ -10,6 +10,7 @@ import { LOOK_IDS } from '../palette.ts';
 import { LUMA } from '../disease/copied/anatomy-b4.ts';
 import { type OrganInks, type OrganState, organColour, rgbOf } from './organ-look.ts';
 import { type Art, type ArtTokens, type Ctx2D, type Surface, paintArt } from './organ-art-paint.ts';
+import { CUT_DISCARD } from './organ-shader.ts';
 import { ORIGIN_2D, UNITS_PER_SCENE, x2d, x3, y2d, y3 } from '../frame2d.ts';
 import { fetchBin } from '../../boot/fetch-bin.ts';
 import { reportFileLoss } from '../file-loss.ts';
@@ -85,7 +86,7 @@ const f = (v: number) => v.toFixed(5);
 /** The stomach's move (placed-map.ts), which the oesophagus's own gradient undoes to find its place on the 2D figure. */
 const ESO_MAP = planeMap('stomach');
 export interface PatchOpts { art: boolean; eso: ArtData['eso'] | null; /** the organ fades out along y (the colon's rectum): fill and outline both, by the per-vertex `esoA` */ fade?: boolean;
-  /** the placed stomach's cut (placed.ts stomachCut): fill and outline drop where the per-vertex `cutA` is under one half, a clean edge inside the duodenum's funnel */ cut?: boolean;
+  /** the placed stomach's cut (placed.ts stomachCut): fill, outline and depth pass drop where the interpolated `cutA` is under one half (CUT_DISCARD), a clean edge inside the duodenum's funnel */ cut?: boolean;
   /** the placed duodenum wears the stomach's look by the per-vertex `tos` (gut-tubes.ts stomachShare): the stomach's wash over the stomach's box, and its layer */ tos?: boolean }
 
 /** The patched shaders of an organ: its fill (vertex and fragment), and for the esophagus the ink's. Pure strings (tests read them). */
@@ -141,9 +142,9 @@ export function patchedShaders(vs: string, fs: string, inkVs: string, inkFs: str
   }
   if (o.cut) {
     vd += 'attribute float cutA;\nvarying float vCut;\n'; vb += '  vCut = cutA;\n';
-    fd += 'varying float vCut;\n'; fb += '  if (vCut < 0.5) discard;\n';
+    fd += 'varying float vCut;\n'; fb += `  ${CUT_DISCARD}\n`;
     ivd += 'attribute float cutA;\nvarying float vCut;\n'; ivb += '  vCut = cutA;\n';
-    ifd += 'varying float vCut;\n'; ifb += '  if (vCut < 0.5) discard;\n';
+    ifd += 'varying float vCut;\n'; ifb += `  ${CUT_DISCARD}\n`;
   }
   if (o.tos) {
     vd += 'attribute float tos;\nvarying float vTos;\nuniform vec4 boxS;\nvarying vec2 vBoxS;\n';
