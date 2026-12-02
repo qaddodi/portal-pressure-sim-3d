@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zoom lab</title>
+<style>
+  :root { --pzh: 1vh; color-scheme: dark; }
+  body { margin: 0; padding: 16px; background: #111; color: #ddd; font: 14px/1.4 system-ui, sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p.note { margin: 0 0 12px; max-width: 760px; color: #999; }
+  .row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .cell { width: 480px; }
+  .cell h2 { font-size: 13px; margin: 0 0 6px; color: #9cf; }
+  .stage { position: relative; width: 480px; height: 330px; overflow: hidden; background: #222; }
+  .carrier { position: absolute; left: 0; top: 0; width: 160px; }
+  .card { width: 100%; box-sizing: border-box; padding: calc(clamp(8px, 1.4 * var(--pzh), 16px)); border-radius: 12px; background: #1c1c20; border: 1px solid #444;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .card h3 { margin: 0 0 6px; font: 600 calc(clamp(12px, 1.6 * var(--pzh), 22px)) / 1.2 Georgia, serif; color: #fff; }
+  .card p { margin: 0; font: 400 calc(clamp(10px, 1.1 * var(--pzh), 15px)) / 1.4 system-ui, sans-serif; color: #ccc; }
+  pre { white-space: pre-wrap; color: #bbb; font: 12px/1.4 ui-monospace, monospace; }
+  .ok { color: #7d7; } .bad { color: #f88; }
+</style>
+</head>
+<body>
+<h1>Zoom lab</h1>
+<p class="note">One card, drawn at rest and then enlarged four ways. Open this in Safari and send a screenshot of the whole page (and of one zoomed card up close). "Numbers" says whether the enlargement is exact (same line count, sizes in proportion); look at the card text for sharpness.</p>
+<div class="row" id="row"></div>
+<pre id="out">measuring...</pre>
+<script>
+const S = 2.4;
+const WORDS = 'Normal pressures from the portal vein to the right atrium';
+const BODY = 'The portal vein pressure is 8.1 mmHg, the IVC 4.0 mmHg and the right atrium 3.5 mmHg. Healthy sinusoids offer little resistance, so the PPG, portal vein minus IVC, is only 4.1 mmHg.';
+const modes = [
+  ['rest (no zoom)', null],
+  ['A: transform scale', (c) => { c.style.transformOrigin = '0 0'; c.style.transform = 'scale(' + S + ')'; }],
+  ['B: scale property', (c) => { c.style.transformOrigin = '0 0'; c.style.scale = String(S); }],
+  ['C: zoom', (c) => { c.style.zoom = String(S); }],
+  ['D: zoom, viewport sizes written as px', (c) => {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;visibility:hidden;height:0;';
+    c.append(probe);
+    probe.style.width = 'var(--pzh)';
+    const px = probe.getBoundingClientRect().width;
+    probe.remove();
+    c.style.setProperty('--pzh', px + 'px');
+    c.style.zoom = String(S);
+  }],
+];
+const row = document.getElementById('row');
+const parts = [];
+for (const [name, apply] of modes) {
+  const cell = document.createElement('div'); cell.className = 'cell';
+  cell.innerHTML = '<h2></h2><div class="stage"><div class="carrier"><div class="card"><h3></h3><p></p></div></div></div>';
+  cell.querySelector('h2').textContent = name;
+  cell.querySelector('h3').textContent = WORDS; cell.querySelector('p').textContent = BODY;
+  row.append(cell);
+  const carrier = cell.querySelector('.carrier');
+  if (apply) apply(carrier);
+  parts.push({ name, carrier, card: cell.querySelector('.card'), h3: cell.querySelector('h3'), p: cell.querySelector('p') });
+}
+function lines(el) { const r = document.createRange(); r.selectNodeContents(el); const tops = new Set([...r.getClientRects()].map((x) => Math.round(x.top))); return tops.size; }
+function report() {
+  const rest = parts[0], rb = rest.card.getBoundingClientRect(), rt = rest.h3.getBoundingClientRect(), rp = rest.p.getBoundingClientRect();
+  const out = ['viewport ' + innerWidth + 'x' + innerHeight + ', dpr ' + devicePixelRatio, 'rest card ' + rb.width.toFixed(1) + 'x' + rb.height.toFixed(1) + ', title ' + lines(rest.h3) + ' lines, body ' + lines(rest.p) + ' lines', ''];
+  for (const m of parts.slice(1)) {
+    const b = m.card.getBoundingClientRect(), t = m.h3.getBoundingClientRect(), p = m.p.getBoundingClientRect();
+    const ratio = (a, r) => (a / r).toFixed(3);
+    const exact = Math.abs(b.height / rb.height - S) < 0.02 && Math.abs(t.height / rt.height - S) < 0.03 && Math.abs(p.height / rp.height - S) < 0.03 && lines(m.h3) === lines(rest.h3) && lines(m.p) === lines(rest.p);
+    out.push((exact ? 'EXACT  ' : 'DIFFERS') + '  ' + m.name + ': card h ratio ' + ratio(b.height, rb.height) + ' (want ' + S + '), title h ' + ratio(t.height, rt.height) + ', body h ' + ratio(p.height, rp.height) + ', lines ' + lines(m.h3) + '/' + lines(m.p));
+  }
+  document.getElementById('out').textContent = out.join('\n');
+}
+document.fonts.ready.then(() => requestAnimationFrame(report));
+addEventListener('resize', report);
+</script>
+</body>
+</html>
