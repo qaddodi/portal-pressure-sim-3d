@@ -38,6 +38,12 @@ export const dockInset = (d: DeviceClass): number => (usesBottomBar(d) ? M.phone
 export function footHeight(d: DeviceClass): number {
   return dockInset(d) + dockHeight(d) + M.viewGapAbove + viewPillHeight();
 }
+/** Whether the stain pill is up: on the Lobule and the Sinusoid only (the stain does nothing on the Anatomy or the Circuit; docs/approved/stain-pill.md).
+ *  One list for the pill, the figure's room and the lift. */
+export const stainPillOn = (view: string | undefined): boolean => view === 'lobule' || view === 'sinusoid';
+/** The slot the stain pill takes over the view pill (its gap and its height, the view pill's own): the Lobule's and the Sinusoid's room,
+ *  the zoom pill and the note stand clear of it; 0 elsewhere. */
+export const stainSlot = (view: string | undefined): number => (stainPillOn(view) ? M.viewGapAbove + viewPillHeight() : 0);
 /** The slot the view pill takes above the dock (its gap and its height): the open action card stands over it (the pill fades out underneath), so its foot sits this much lower. */
 export const pillSpace = (): number => M.viewGapAbove + viewPillHeight();
 /** The foot of every sheet and card that stands over the dock (vessel and device card, Tests, Treat, the menus), above the bottom safe area: the dock's top edge plus the one gap (M.sheetGap). */
@@ -73,8 +79,8 @@ export interface FigureRoomInputs {
   presenting: boolean;
 }
 /** The inputs free play gives 2D's rules, from the same sums layoutVars publishes. */
-export function figureRoomInputs(vp: Viewport, d: DeviceClass): FigureRoomInputs {
-  return { topSafe: vp.safe.top + topBarH(vp, d), cmpH: 0, pzT: 0, pzB: 0, pzL: 0, pzR: 0, botOcc: vp.safe.bottom + footHeight(d), presenting: false };
+export function figureRoomInputs(vp: Viewport, d: DeviceClass, view?: string): FigureRoomInputs {
+  return { topSafe: vp.safe.top + topBarH(vp, d), cmpH: 0, pzT: 0, pzB: 0, pzL: 0, pzR: 0, botOcc: vp.safe.bottom + footHeight(d) + stainSlot(view), presenting: false };
 }
 
 /** The room the Sinusoid is centred and sized in: 2D's `freeRect(W, H)` (sinusoid-view.js), the same sums from the same inputs, rounded the same. The side panels are hidden in the view, so
@@ -94,7 +100,7 @@ export function lobuleRoom(vp: Viewport, i: FigureRoomInputs): Rect {
 const rectOf = (l: number, t: number, r: number, b: number): Rect => ({ x: Math.round(l), y: Math.round(t), w: Math.round(r) - Math.round(l), h: Math.round(b) - Math.round(t) });
 /** The room the camera frames a view in, in free play: the Sinusoid and the Lobule follow 2D's own rule for it, the others the screen less the bars. */
 export function viewRoom(view: string, vp: Viewport, d: DeviceClass): Rect {
-  if (view === 'sinusoid') return sinusoidRoom(vp, figureRoomInputs(vp, d));
-  if (view === 'lobule') return lobuleRoom(vp, figureRoomInputs(vp, d));
+  if (view === 'sinusoid') return sinusoidRoom(vp, figureRoomInputs(vp, d, view));
+  if (view === 'lobule') return lobuleRoom(vp, figureRoomInputs(vp, d, view));
   return freeRoom(vp, d);
 }

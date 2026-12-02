@@ -9,14 +9,13 @@ import { refitFigure } from './view-actions.ts';
 import { runFeature } from './features.ts';
 import { figureRowsOwner } from './room.ts';
 import { useUi } from '../ui-store.ts';
-import { setFigureSwitch, setStainPick, stainOfFigure, type StainPick } from './figure-switch.ts';
+import { setFigureSwitch, setStainPick, stainOfFigure, STAIN_ID } from './figure-switch.ts';
 
 // One Show menu in every view (owner, 1 Dec 2026, "1B 2a 3a 4a 5a"; docs/approved/show-menu.md): the collateral routes in Anatomy and Circuit,
 // the lobule's overlays in Lobule and Sinusoid. The flow arrows and the labels are set once in Settings (settings/LabelsGroup.tsx). The switches keep their owners (figure-switch.ts).
 // The lobule's stain is one pick under them, Gross, H&E, Trichrome or Reticulin (owner, 1 Dec 3:55 PM and 4:11 PM; docs/approved/reticulin.md).
 const ICON: Record<string, string> = { 'Collateral routes': 'route', 'Zones 1 to 3': 'zones', Lymph: 'lymph', Bile: 'bile' };
 const KEY: Record<string, string> = { 'Collateral routes': 'collaterals', 'Zones 1 to 3': 'zones', Lymph: 'lymph', Bile: 'bile' };
-const STAIN_ID: Record<string, StainPick> = { Gross: 'gross', 'H&E': 'hne', Trichrome: 'trichrome', Reticulin: 'reticulin' };
 export const STAIN_TITLE = 'Stain';
 
 /** The lobule's stain: one pick of three, the hint of the one picked below it (as Settings > Flow arrows). */

@@ -57,6 +57,8 @@ export function setFlow(v: FlowArrows) {
 /** The Lobule's stain, one pick (Mohammad, 1 Dec 2026, 3:55 PM ET: "just make it a pick between H&E, Trichrome, Reticulin"): H&E is no stain. Stored as the two switches as before
  *  (one on at most), so a link, a talk and a slide read the same keys; the figure crosses straight from one stain to the other (lobule3d.ts stepStain). */
 export type StainPick = 'gross' | 'hne' | 'trichrome' | 'reticulin';
+/** The words of Show > Stain (strings.generated.ts menus.stain) and the pick each sets: the menu and the stain pill read the one table. */
+export const STAIN_ID: Record<string, StainPick> = { Gross: 'gross', 'H&E': 'hne', Trichrome: 'trichrome', Reticulin: 'reticulin' };
 export const stainOfFigure = (f: { trichrome: boolean; reticulin?: boolean; hne?: boolean }): StainPick =>
   (f.reticulin ? 'reticulin' : f.trichrome ? 'trichrome' : f.hne ? 'hne' : 'gross');
 export function setStainPick(v: StainPick): void {
