@@ -271,5 +271,7 @@ export function placedRoute(kind: string, lumenRadius: (id: string, f?: number) 
   };
   if (spec.after) spec.after(route);
   if (kind === 'tipscoil' || kind === 'tipscoilin') { const q = parts.find((x) => x.name === 'coronary'); if (q) (route as Route).coilAt = { id: q.id!, f: q.fb, dir: -1 }; }
+  // (CARTO's coils and PARTO's plug lie in the gastrorenal shunt where BRTO's balloon is, up the shunt from the tip: the way it runs, against its drawn course)
+  if (kind === 'brto') { const q = parts.find((x) => x.name === 'shunt'); if (q) (route as Route).coilAt = { id: q.id!, f: q.fa + (q.fb - q.fa) * Number(spec.tip[1]), dir: q.fb < q.fa ? -1 : 1 }; }
   return route;
 }

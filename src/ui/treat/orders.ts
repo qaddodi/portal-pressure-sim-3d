@@ -98,7 +98,8 @@ function closeShunt(env: Env, how: ShuntWay): void {
   const p0 = currentParams();
   if (p0.spontaneous.C5 === false) { env.select({ type: 'organ', id: 'gastric' }); env.say(T.brtoNone); return; }
   const on = !!p0.occluded?.C5;
-  if (!on) updateParams((p) => { p.occluded = { ...p.occluded, C5: true }; p.occludedBy = { ...p.occludedBy, C5: how }; return p; }, { label: how === 'brto' ? W.lines.labels.brto : occlusionOf('C5', how)!.change });
+  const label = how === 'brto' ? W.lines.labels.brto : occlusionOf('C5', how)!.change;
+  if (!on) updateParams((p) => { p.occluded = { ...p.occluded, C5: true }; p.occludedBy = { ...p.occludedBy, C5: how }; return p; }, { label });
   env.select({ type: 'organ', id: 'gastric' });
   env.say(on ? T.brtoHave : how === 'brto' ? T.brtoDone : SHUNT_CLOSURE[how].done);
 }
@@ -135,7 +136,9 @@ export function procedures(): Proc[] {
     ...SURGICAL.map((s): Proc => ({ id: s.id, icon: 'stent', label: s.proc ? P[s.proc as keyof typeof P].label : s.label, long: s.proc ? P[s.proc as keyof typeof P].long : s.label, sub: s.sub, placed: s.on, run: (env) => { placeShunt(env, s.id); } })),
     { id: 'brto', icon: 'occlude', ...proc('brto'), sub: SUB.brto, placed: (p) => closedBy(p, 'brto'), run: (env) => { closeShunt(env, 'brto'); } },
     // (owner, 2 Dec 2026: the other two ways to close the gastrorenal shunt are orders of their own; the model closes the same vessel, C5, and the patient records which way: `occludedBy`)
-    ...(['parto', 'carto'] as const).map((how): Proc => ({ id: how, icon: 'occlude', ...SHUNT_CLOSURE[how].names, sub: SHUNT_CLOSURE[how].sub, placed: (p) => closedBy(p, how), run: (env) => { closeShunt(env, how); } })),
+    ...(['parto', 'carto'] as const).map((how): Proc => ({
+      id: how, icon: 'occlude', ...SHUNT_CLOSURE[how].names, sub: SHUNT_CLOSURE[how].sub, placed: (p) => closedBy(p, how), run: (env) => { closeShunt(env, how); },
+    })),
     // The spleen's two treatments are two orders, each named for what it does. Taking one in place takes the other down; pressing it again undoes it.
     ...W.lines.spleenOrders.map(([v, name, sub, label]): Proc => ({ id: `spleen${v}`, icon: 'occlude', label: name, long: name, sub, placed: (p) => (p.splenicRx | 0) === v, run: (env) => {
       const on = ((currentParams().splenicRx | 0) === v);

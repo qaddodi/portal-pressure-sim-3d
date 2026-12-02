@@ -52,6 +52,15 @@ const oblitT = (leg) => {
 const oblitStops = (T) => [T.travel1 + 600, T.inflate1 + 900, T.apply - 200, T.end];
 const OBLIT_TS = { brto: oblitT(LEG.brto), brtoC6: oblitT(LEG.brtoC6), bato: oblitT(LEG.bato) };
 const OBLIT_STOPS = { brto: oblitStops(OBLIT_TS.brto), brtoC6: oblitStops(OBLIT_TS.brtoC6), bato: oblitStops(OBLIT_TS.bato) };
+// PARTO and CARTO (owner, 2 Dec 2026): the same way in as BRTO (the gastrorenal shunt, the same route), but no balloon. A device closes the shunt near the renal vein (dev0..dev1: the plug
+// opening, the coils pushed out), then the varix is filled behind it (fill0..fill1) and the catheter comes out; the plug or the coils stay. One table of gaps, the BRTO leg.
+const deviceT = (leg, devMs) => {
+  const travel1 = 300 + leg, dev0 = travel1 + 900, dev1 = dev0 + devMs, fill0 = dev1 + 1200, fill1 = fill0 + 5000, apply = fill1 + 1300;
+  const fillEnd = apply + 1200, back = fillEnd;
+  return { travel0: 300, travel1, dev0, dev1, fill0, fill1, apply, fillOut: apply, fillEnd, back, end: back + 3100 };
+};
+const deviceStops = (T) => [T.travel1 + 600, T.dev1 + 900, T.apply - 200, T.end];
+const PARTO_T = deviceT(LEG.brto, 2600), CARTO_T = deviceT(LEG.brto, 3600);
 // TIPS: the catheter in to where the tract leaves the hepatic vein, the needle across, the wire on, the catheter over them, the balloon.
 const tipsT = () => {
   const travel1 = 300 + LEG.tips, needle0 = travel1 + 900, needle1 = needle0 + 1600, flash0 = needle1 - 100, flash1 = flash0 + 800, wire0 = flash0 + 500, wire1 = wire0 + 900;
@@ -494,6 +503,38 @@ export const PLUGS = {
     offered: (p) => !!p.spontaneous?.C6,
     before: { occluded: { C6: false } },
   },
+  // PARTO and CARTO close the gastrorenal shunt, C5, as BRTO does and the model takes the same switch (the patient records which way: occludedBy). The sources (Cho 2025; Yamamoto 2020; the gastric
+  // varices talk's notes): PARTO deploys a vascular plug in the shunt and fills the varix with gelatin sponge (no sclerosant, no balloon dwell); CARTO packs coils into the shunt and then injects sclerosant.
+  parto: {
+    name: PROCEDURES.parto.label, label: PROCEDURES.parto.label, route: 'brto', device: 'plug', T: PARTO_T, stops: deviceStops(PARTO_T), shotMs: OBLIT_SHOT_MS, holdEnd: true,
+    steps: [
+      ['enter', 'Catheter in', 'Right femoral venous access: the catheter passes through the IVC and the left renal vein into the gastrorenal shunt.', 'In', 'way', 'C5', ['IVCI', 'LRV'], 0.8],
+      ['plug', 'Plug deployed', 'A vascular plug is opened in the shunt near the renal vein. It stays there: no balloon is held up, so the shunt is shut as soon as the plug is open.', 'Plug', 'tip', 'C5', ['LRV'], 0.84],
+      ['fill', 'Gelatin sponge', 'Gelatin sponge and contrast are injected behind the plug, into the shunt and the fundal varices, until flow stops.', 'Fill', 'fill', 'C5', ['LRV'], 0.35],
+      ['done', 'Shunt occluded', 'The shunt and the varices are obliterated. Their flow is diverted back into the portal circulation, so the portal pressure rises.', 'Closed', 'work', 'C5', ['LRV'], 0.5],
+    ],
+    can: oblitCan,
+    apply: (p) => { p.occluded = { ...p.occluded, C5: true }; p.occludedBy = { ...p.occludedBy, C5: 'parto' }; return p; },   // alloc-rare: once, as the sequence passes T.apply
+    had: oblitHad,
+    undo: (p) => { p.occluded = { ...p.occluded, C5: false }; if (p.occludedBy) { p.occludedBy = { ...p.occludedBy }; delete p.occludedBy.C5; } return p; },   // alloc-rare: once, going back past T.apply
+    offered: (p) => p?.spontaneous?.C5 !== false,
+    before: { occluded: { C5: false } },
+  },
+  carto: {
+    name: PROCEDURES.carto.label, label: PROCEDURES.carto.label, route: 'brto', device: 'coil', T: CARTO_T, stops: deviceStops(CARTO_T), shotMs: OBLIT_SHOT_MS, holdEnd: true,
+    steps: [
+      ['enter', 'Catheter in', 'Right femoral venous access: the catheter passes through the IVC and the left renal vein into the gastrorenal shunt.', 'In', 'way', 'C5', ['IVCI', 'LRV'], 0.8],
+      ['coil', 'Coils packed', 'Coils are pushed out of the catheter and packed into the shunt near the renal vein, in place of a balloon. They stay there.', 'Coils', 'tip', 'C5', ['LRV'], 0.84],
+      ['fill', 'Sclerosant', 'Sclerosant is injected behind the coils, into the shunt and the fundal varices, which thrombose.', 'Fill', 'fill', 'C5', ['LRV'], 0.35],
+      ['done', 'Shunt occluded', 'The shunt and the varices are obliterated. Their flow is diverted back into the portal circulation, so the portal pressure rises.', 'Closed', 'work', 'C5', ['LRV'], 0.5],
+    ],
+    can: oblitCan,
+    apply: (p) => { p.occluded = { ...p.occluded, C5: true }; p.occludedBy = { ...p.occludedBy, C5: 'carto' }; return p; },   // alloc-rare: once, as the sequence passes T.apply
+    had: oblitHad,
+    undo: (p) => { p.occluded = { ...p.occluded, C5: false }; if (p.occludedBy) { p.occludedBy = { ...p.occludedBy }; delete p.occludedBy.C5; } return p; },   // alloc-rare: once, going back past T.apply
+    offered: (p) => p?.spontaneous?.C5 !== false,
+    before: { occluded: { C5: false } },
+  },
   // TIPS with the coronary vein coiled (Baveno VIII 5.41, "TIPS ± variceal embolisation"; AASLD 2024: obliteration at the time of the TIPS cuts rebleeding and
   // encephalopathy). A slide asks for it with procedure: { kind: 'tips', target: 'C1a' }. The same way in as the TIPS: the needle, the tract, the balloon;
   // then the catheter goes on over the wire along the portal trunk and up the coronary vein, the varices' feeder, and coils fill it before the stent goes in.
@@ -660,6 +701,15 @@ export function procFrame(kind, t, stops = null, into = null, from = 0) {
     const f = into || {};   // alloc-rare: only a caller that gives no record (a test, a pure read); the run passes its own
     f.u = u; f.balloon = balloon; f.column = 0; f.opacity = opacity; f.step = step; f.shot = shot; f.needle = needle; f.wire = wire > u ? wire : 0; f.flash = flash; f.aim = 0; f.tgt = 0; f.fan = 0; f.read = 0;
     f.coil = coils ? ease(k01(t, T.coil0, T.coil1)) : 0;   // (the coil stays in the vein once it is out)
+    return f;
+  }
+  if (P.device) {
+    // PARTO and CARTO: the catheter in to the shunt, the plug opening (or the coils pushed out) there, the fill behind it, the catheter out; the device stays. No balloon.
+    const f = into || {};   // alloc-rare: only a caller that gives no record (a test, a pure read); the run passes its own
+    const go = ease(k01(t, T.dev0, T.dev1));
+    f.u = cruise(k01(t, T.travel0, T.travel1)) * (1 - back); f.balloon = 0; f.opacity = opacity; f.step = step; f.shot = shot; f.needle = 0; f.wire = 0; f.flash = 0; f.aim = 0; f.tgt = 0; f.fan = 0; f.read = 0;
+    f.column = ease(k01(t, T.fill0, T.fill1)) * (1 - ease(k01(t, T.fillOut, T.fillEnd)));
+    f.plug = P.device === 'plug' ? go : 0; f.coil = P.device === 'coil' ? go : 0;
     return f;
   }
   const u = cruise(k01(t, T.travel0, T.travel1)) * (1 - back);
