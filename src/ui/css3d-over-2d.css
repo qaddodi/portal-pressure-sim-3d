@@ -217,8 +217,6 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
 /* A tile's second line ("Below 12 mmHg reference") wraps inside the tile when the tile is narrower than it (iPhone on its side: the line ran out past the tile's left edge); it is never cut or let out. */
 .deck-ui.pz .pz-data .pz-tiles .pz-tile :is(.pzt-r, .pzt-d) { white-space: normal; text-wrap: balance; overflow-wrap: anywhere; max-width: 100%; text-align: center; }
 
-/* A counter that has stopped is read as words: the tabular "1" of "14 days later" stood apart from its "4" as "1 4" (Ascites 14). */
-.pz-lapse.done.pz-lapse.done, .pz-lapse.done.pz-lapse.done * { font-variant-numeric: lining-nums proportional-nums !important; }   /* (important: the lifted sheet's `* { tabular-nums !important }` beat this plain rule, so "10 months later" still read "1 0": Next bleed 9, capture 6ec6d323) */
 
 /* A slide's paracentesis (Ascites 13): the litres taken off so far and the albumin dose, under the belly. Words only, no box. The words showing and the longest and shortest they can take stand in one grid cell
    (the unseen ones hold the room), so the box is the largest of them from the first frame and never changes: no card grows on screen (Mohammad, 24 Nov). */
@@ -233,8 +231,6 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
 /* The endoscopic inset's caption stands inside the inset's foot, centred and allowed to wrap, never past the lens where a card covers it (Resuscitating an acute variceal bleed 8, reviewer 24 Nov 2026). */
 .pz-lens-cap { white-space: normal; text-align: center; line-height: 1.25; }
 
-/* A tile's unit and the words round its number are not in a column: proportional ("×1 0³/µL" read with a gap, Stiffness 5, capture 6ec6d323). Important and stacked, as the lapse rule above. */
-.deck-ui.pz .pz-data .pzt-vu.pzt-vu small, .deck-ui.pz .pz-data .pzt-vu.pzt-vu small * { font-variant-numeric: lining-nums proportional-nums !important; }
 
 /* The Gut to Heart card drops its title (24 Nov): out of the flow and unseen; the chart is as much taller as the title and its gap were (ProfileCard). */
 .pz.pz.pz .pz-data .pz-dh.off.off { position: absolute; left: 0; right: 0; visibility: hidden; pointer-events: none; }
@@ -244,31 +240,8 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
 .pz.pz.pz .pz-data .pz-dh.dt-off.dt-off > span:first-child { position: absolute; visibility: hidden; pointer-events: none; }
 .pz.pz.pz .pz-data .pz-dh.dt-off.dt-off:has(> .pz-hr:not([data-n="0"])) { justify-content: center; }
 
-/* The catheter's pressure readout is proportional too: a tabular "1" is a cell wider than its ink ("1 4.3"), capture a47f69ea. Important: the lifted sheet's `* { tabular-nums !important }`. */
-.cath-label.cath-label b { font-variant-numeric: lining-nums proportional-nums !important; }
 
-/* A data tile's number, its rating's words and the callout labels on the figure are proportional: a tabular "1" is a cell wider than its ink ("1 00 /min", "Below 1 2 mmHg", "Fundal varices 21 .2"), capture cfd1b272. Important: the lifted sheet's `* { tabular-nums !important }`. */
-.deck-ui.pz .pz-data .pz-tile :is(.pzt-v, .pzt-r, .pzt-d, .pzt-bar), .deck-ui.pz .pz-data .pz-tile :is(.pzt-v, .pzt-r, .pzt-d, .pzt-bar) * { font-variant-numeric: lining-nums proportional-nums !important; }
-.cl.cl, .cl.cl * { font-variant-numeric: lining-nums proportional-nums !important; }
 
-/* ── Digits are proportional unless a column or a live counter needs them still (24 Nov 2026, captures a47f69ea, cfd1b272: "1 00", "Below 1 2", "21 .2") ──
-   The lifted sheet ends with `*, *::before, *::after { font-variant-numeric: tabular-nums lining-nums !important }` (app-11-deck-visuals.css, never edited), so every
-   element was tabular and each new reading class had to be found, one capture at a time, and set proportional again (a tabular "1" is a cell wider than its ink).
-   This sheet loads after it, so the same universal rule here, proportional, wins (written `html *`, one type heavier than the lifted `*`, so it wins whatever order the bundle puts the two sheets in); the list after it is the only place a figure is held to a cell:
-   a column that must line up (tables, key-value rows, a legend's numbers) or a number that counts or ticks in place (clocks, slide counter, speed, Doppler velocity,
-   chart axes). A plain `font-variant-numeric: tabular-nums` in any other rule is dead against the `!important` here; tests/numbers-proportional.test.ts pins it. */
-html *, html *::before, html *::after { font-variant-numeric: lining-nums proportional-nums !important; font-feature-settings: 'cv11', 'ss01' !important; }
-html:root :where(.pz-lapse, .tl-speed, .stage-clock, .fps-counter, .tr-pips, .pzb-n, .dop-vel, .dop-stats dd, .endo-num, .lg-num, .lg-scale, .dop-ticks, .um-m,
-  .ab-big > b, .pt-num, .ac-num, .ac-stats, .ctl-val, .metric .val, .metric .v, .vital b, .sh-count, .dk-jump-list .n, .pzj-list .n,
-  .pz-prail-n, .boot-pct, .pv-clock, .text-size button, .cmp-table td, .kv dd, .hvpg-kv dd, .why-row .val, .pzv, .tr-rs, .pzk-axis,
-  .dk-outline ol li::before, .dk-chk-q::before, .pzc-q::before, .pz-outline ol li::before),
-html:root :where(.pz-lapse, .tl-speed, .stage-clock, .fps-counter, .tr-pips, .pzb-n, .dop-vel, .dop-stats dd, .endo-num, .lg-num, .lg-scale, .dop-ticks, .um-m,
-  .ab-big > b, .pt-num, .ac-num, .ac-stats, .ctl-val, .metric .val, .metric .v, .vital b, .sh-count, .dk-jump-list .n, .pzj-list .n,
-  .pz-prail-n, .boot-pct, .pv-clock, .text-size button, .cmp-table td, .kv dd, .hvpg-kv dd, .why-row .val, .pzv, .tr-rs, .pzk-axis,
-  .dk-outline ol li::before, .dk-chk-q::before, .pzc-q::before, .pz-outline ol li::before) * { font-variant-numeric: lining-nums tabular-nums !important; }
-
-/* The criteria card's "This case" readings are proportional ("82 ×1 0³/µL", capture 2c00c0ce, Pregnancy 7): named, stacked and important so no tabular rule on the row outranks the universal one. */
-.deck-ui.deck-ui .pz-crit .pzc-end.pzc-end, .deck-ui.deck-ui .pz-crit .pzc-end.pzc-end * { font-variant-numeric: lining-nums proportional-nums !important; }
 
 /* The beat card's status word holds its line before the word arrives (the pinned state comes a frame after the card): the card never grows by it (24 Nov). */
 .pz-tool[data-kind="beats"] .pt-sev { min-height: 1.3em; }
@@ -282,12 +255,6 @@ html:root :where(.pz-lapse, .tl-speed, .stage-clock, .fps-counter, .tr-pips, .pz
 }
 .app.pz-hi .pz-tabalso { color: var(--text); }
 
-/* The FibroScan map on a phone's or an upright iPad's Tests sheet gives way to the stiffness bar's words: 2D's rule
-   (app-08-cards.css, the phone sheet) holds it at 180 px, so on a Half sheet (a share of the screen, not 2D's 520 px)
-   the bar's three-line note ran out of the card's foot and its last line was cut. The map is the card's one flexible
-   part (flex 1 1 0, any shape), so it takes what the words leave, never under --fibro-map-min (metrics.ts FIBRO_MAP_MIN,
-   published by room.ts layoutVars). Same media list as the 2D rule, same selector, loaded after it. */
-:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) .fibroscan-box { min-height: var(--fibro-map-min, 120px) !important; }
 
 /* A pane whose least content does not fit the Tests sheet (a 375 x 667 phone with a case's bar up) keeps that least and scrolls in the card, instead of squeezing its picture and clipping its last rows (pane-need.ts
    fitPlace publishes --pane-min only then): the view stops flexing under its least, the card's pane scrolls (2D: `.dock-pane { overflow: hidden auto }`). */

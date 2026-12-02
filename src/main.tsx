@@ -14,6 +14,7 @@ import { createRoot } from 'react-dom/client';
 import './ui/css3d-over-2d.css';   // 3D's own changes to the copied 2D rules, same selectors, loaded after them (the copies are never edited)
 import './ui/shell/ease.css';   // every control eases its state changes (zero weight: a control's own transition wins)
 import './ui/humanized.css';   // the 2D pills, chips and badges taken off: plain words (docs/HUMANIZED-DESIGN.md; tests/no-dot-pills.test.ts)
+import './ui/numbers.css';   // which digits are tabular (the `numbers` layer): after every component, no !important (tests/numbers-proportional.test.ts)
 import './ui/glass.css';   // the one glass for every panel, menu, pill and card (tests/glass.test.ts)
 import './ui/shell/focus-ring.css';   // last: the one focus-ring rule, a ring only for the keyboard and one per control (tests/focus-ring.test.ts)
 import { applyLook, resolveLook } from './looks/looks.ts';

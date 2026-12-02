@@ -11,7 +11,7 @@ import { probeCards } from '../src/scene/devices/probes/cards.ts';
 import { setKeyRoom } from '../src/scene/labels/probe-boxes.ts';
 
 const slide = (id: string) => (TIPS_DOPPLER.slides as readonly Record<string, any>[]).find((s) => s.id === id)!;
-const css = readFileSync(new URL('../src/ui/deck-ui.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../src/ui/numbers.css', import.meta.url), 'utf8');   // (the figures' rules: the `numbers` layer, no !important)
 const nums = JSON.parse(readFileSync(new URL('./fixtures/rw-numbers.json', import.meta.url), 'utf8')).decks['tips-doppler'] as Fp[];
 
 test('the review\'s words are in the deck', () => {
@@ -70,11 +70,11 @@ test('a reading that cannot change size reserves its own width: no gap before th
 });
 
 test('prose figures are proportional (a "1" is not a full-width cell: ">190" read ">1 90"), the readings\' own boxes stay tabular', () => {
-  // (important, both: the lifted 2D sheet ends with `* { font-variant-numeric: tabular-nums !important }`, which beat the plain rules this test used to pin: the figures were never proportional, 23 Nov multi-size review)
-  assert.match(css, /\.deck-ui :is\(\.pz-h, \.pz-line, \.pz-side-p, [^)]*\) \{ font-variant-numeric: lining-nums proportional-nums !important; \}/);
-  assert.match(css, /\.deck-ui\.deck-ui :is\(\.pz-line, \.pz-side-p, \.pz-h\) :is\([^)]*\) \{ font-variant-numeric: tabular-nums lining-nums !important; \}/);
+  // (23 Nov multi-size review: the figures were never proportional while the lifted sheet's `* { tabular-nums !important }` stood; they are now decided by the `numbers` layer, W3, 2 Dec)
+  assert.match(css, /\.deck-ui :is\(\.pz-h, \.pz-line, \.pz-side-p, [^)]*\) \{ font-variant-numeric: lining-nums proportional-nums; \}/);
+  assert.match(css, /\.deck-ui\.deck-ui :is\(\.pz-line, \.pz-side-p, \.pz-h\) :is\([^)]*\) \{ font-variant-numeric: tabular-nums lining-nums; \}/);
   const all = readFileSync(new URL('../src/ui/styles/app-11-deck-visuals.css', import.meta.url), 'utf8');
-  assert.match(all, /\*, \*::before, \*::after \{ font-variant-numeric: tabular-nums lining-nums !important;/, 'the universal important rule these must outrank');
+  assert.doesNotMatch(all, /\*, \*::before, \*::after \{ font-variant-numeric/, 'the lifted sheet no longer ends with a universal tabular rule (the one universal rule is numbers.css\'s, proportional)');
   const layer = readFileSync(new URL('../src/ui/charts/text-layer.ts', import.meta.url), 'utf8');
   assert.match(layer, /w\.tab \? 'tabular-nums lining-nums' : 'proportional-nums lining-nums'/, 'chart words are proportional unless they count in place');
   assert.match(layer, /setProperty\('font-variant-numeric', nums, 'important'\)/);
@@ -87,11 +87,10 @@ test('the tabular rule for a reading outranks the proportional prose rule, so th
   const sum = (ps: number[][]) => [0, 1, 2].map((i) => ps.reduce((n, p) => n + p[i]!, 0));
   // (a selector of `.x :is(a, b *)` parts: an :is() counts as its most specific argument)
   const specOf = (full: string): number[] => { const parts: number[][] = []; let rest = full.trim(); while (rest) { const m = rest.match(/^:is\(((?:[^()]|\([^()]*\))*)\)\s*/); if (m) { parts.push(m[1]!.split(/,(?![^(]*\))/).map(spec).reduce((a, b) => (cmp(b, a) > 0 ? b : a))); rest = rest.slice(m[0].length); } else { const n = rest.match(/^[^\s:]+\s*/)!; for (const c of n[0].trim().split(/(?=\.)/)) parts.push(spec(c)); rest = rest.slice(n[0].length); } } return sum(parts); };
-  const prose = specOf(css.match(/^(\.deck-ui :is\(\.pz-h, \.pz-line[^{]*?) \{ font-variant-numeric: lining-nums proportional-nums !important/m)![1]!);
-  const tab = specOf(css.match(/^(\.deck-ui\.deck-ui :is\(\.pz-line, \.pz-side-p, \.pz-h\) :is\([^{]*?) \{ font-variant-numeric: tabular-nums lining-nums !important/m)![1]!);
+  const prose = specOf(css.match(/^(\.deck-ui :is\(\.pz-h, \.pz-line[^{]*?) \{ font-variant-numeric: lining-nums proportional-nums/m)![1]!);
+  const tab = specOf(css.match(/^(\.deck-ui\.deck-ui :is\(\.pz-line, \.pz-side-p, \.pz-h\) :is\([^{]*?) \{ font-variant-numeric: tabular-nums lining-nums/m)![1]!);
   assert.ok(cmp(tab, prose) > 0, `tabular ${tab} must beat proportional ${prose}`);
-  const labels = readFileSync(new URL('../src/scene/labels/labels.css', import.meta.url), 'utf8');
-  assert.match(labels, /\.lb \.lb-val, \.lb \.lb-delta, \.lb \.lb-alert \{ font-variant-numeric: proportional-nums lining-nums !important; \}/, 'a change badge beats the `*` important rule ("+1 4.6")');
+  assert.match(css, /\.lb \.lb-val, \.lb \.lb-delta, \.lb \.lb-alert \{ font-variant-numeric: proportional-nums lining-nums; \}/, 'a change badge is proportional ("+1 4.6")');
 });
 
 test('the Doppler probe keeps off the figure\'s colour key as off a card, and a label keeps 9 px off its body', async () => {

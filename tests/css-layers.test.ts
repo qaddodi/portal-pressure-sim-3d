@@ -1,5 +1,5 @@
 // The cascade's layers (W3, UI production audit, 2 Dec 2026). The root rule: which rule wins is decided by its LAYER, never by load order, specificity or `!important`.
-// `@layer tokens, base, shell, components, humanized, a11y;` is named once, on the first line of styles/tokens.css (the first sheet main.tsx pulls in), and every stylesheet puts ALL its rules in one
+// `@layer tokens, base, shell, components, humanized, numbers, a11y;` is named once, on the first line of styles/tokens.css (the first sheet main.tsx pulls in), and every stylesheet puts ALL its rules in one
 // of them, as its first and last line. The `!important` count per file is a ratchet: it only goes down (tests/important-baseline.json, frozen). Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,12 +9,12 @@ import { parseCss } from './css-parse.ts';
 
 const root = new URL('../', import.meta.url).pathname;
 const sheets = stylesheets(root) as [string, string][];
-const ORDER = 'tokens, base, shell, components, humanized, a11y';
+const ORDER = 'tokens, base, shell, components, humanized, numbers, a11y';
 
 /** Which layer each sheet that is not a plain component sheet belongs in. Everything else is `components` until it is reconciled with the shell (see tokens.css). */
 const LAYER_OF: Record<string, string> = {
   'ui/styles/tokens.css': 'tokens',
-  'ui/humanized.css': 'humanized', 'ui/glass.css': 'humanized',
+  'ui/humanized.css': 'humanized', 'ui/glass.css': 'humanized', 'ui/numbers.css': 'numbers',
   'ui/shell/focus-ring.css': 'a11y', 'ui/a11y/a11y.css': 'a11y', 'ui/a11y/reduced.css': 'a11y',
 };
 
@@ -54,7 +54,7 @@ test('every stylesheet puts all its rules in one layer, as its first and last li
   assert.deepEqual(bad, []);
 });
 
-test('the layers come in the order a person would ask: tokens, base, shell, components, humanized, a11y (the later wins; for !important the earlier)', () => {
+test('the layers come in the order a person would ask: tokens, base, shell, components, humanized, numbers, a11y (the later wins; for !important the earlier)', () => {
   const sheet = (f: string) => parseCss(f, sheets.find(([x]) => x === f)![1]);
   assert.ok(sheet('ui/humanized.css').every((r) => r.layer === 'humanized'));
   assert.ok(sheet('ui/glass.css').every((r) => r.layer === 'humanized'));

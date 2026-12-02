@@ -1,0 +1,51 @@
+@layer numbers {
+/* FIGURES (2 Dec 2026, W3): which digits a letter is drawn in. Digits are proportional unless a column or a live counter needs them still (24 Nov 2026, captures a47f69ea, cfd1b272: "1 00", "Below 1 2", "21 .2"):
+   a tabular "1" is a cell wider than its ink. This is the whole rule, in the layer that names it (`numbers`, after every component and the humanized sheets, before a11y), so it wins by its layer and
+   never by `!important`. Until now it was a stack of `!important` declarations, answering the lifted 2D sheet's last rule (`* { font-variant-numeric: tabular-nums !important }`, app-11-deck-visuals.css),
+   which is gone: the page's one universal rule is the proportional one below. Among these rules the usual cascade holds: the more specific wins, and a tie goes to the later one (the order here is the order
+   the sheets loaded in before: css3d-over-2d.css, deck-ui.css, then labels.css). A plain `font-variant-numeric: tabular-nums` in a component's rule loses to the universal rule here, as it always did;
+   the list further down is the only place a figure is held to a cell: a column that must line up (tables, key-value rows, a legend's numbers) or a number that counts or ticks in place (clocks, slide counter,
+   speed, Doppler velocity, chart axes). An inline `font-variant-numeric` (charts/text-layer.ts writes its own, important) still wins over all of this. tests/numbers-proportional.test.ts pins it. */
+/* A counter that has stopped is read as words: the tabular "1" of "14 days later" stood apart from its "4" as "1 4" (Ascites 14; Next bleed 9, capture 6ec6d323: "10 months later" read "1 0"). */
+.pz-lapse.done.pz-lapse.done, .pz-lapse.done.pz-lapse.done * { font-variant-numeric: lining-nums proportional-nums; }
+
+/* A tile's unit and the words round its number are not in a column: proportional ("×1 0³/µL" read with a gap, Stiffness 5, capture 6ec6d323). Stacked, as the lapse rule above. */
+.deck-ui.pz .pz-data .pzt-vu.pzt-vu small, .deck-ui.pz .pz-data .pzt-vu.pzt-vu small * { font-variant-numeric: lining-nums proportional-nums; }
+
+/* The catheter's pressure readout is proportional too: a tabular "1" is a cell wider than its ink ("1 4.3"), capture a47f69ea. */
+.cath-label.cath-label b { font-variant-numeric: lining-nums proportional-nums; }
+
+/* A data tile's number, its rating's words and the callout labels on the figure are proportional: a tabular "1" is a cell wider than its ink ("1 00 /min", "Below 1 2 mmHg", "Fundal varices 21 .2"), capture cfd1b272. */
+.deck-ui.pz .pz-data .pz-tile :is(.pzt-v, .pzt-r, .pzt-d, .pzt-bar), .deck-ui.pz .pz-data .pz-tile :is(.pzt-v, .pzt-r, .pzt-d, .pzt-bar) * { font-variant-numeric: lining-nums proportional-nums; }
+.cl.cl, .cl.cl * { font-variant-numeric: lining-nums proportional-nums; }
+
+/* The universal rule: every element, proportional lining figures, and the body's cv11 and ss01 (which the `font` shorthand resets; the GPU words' atlas draws the same, glyph-atlas.mjs STYLE: in the fonts as shipped the two features change no glyph, checked pixel for pixel in Inter and JetBrains Mono; Fraunces ships neither). Written `html *`, one type heavier than a bare `*`. */
+html *, html *::before, html *::after { font-variant-numeric: lining-nums proportional-nums; font-feature-settings: 'cv11', 'ss01'; }
+html:root :where(.pz-lapse, .tl-speed, .stage-clock, .fps-counter, .tr-pips, .pzb-n, .dop-vel, .dop-stats dd, .endo-num, .lg-num, .lg-scale, .dop-ticks, .um-m,
+  .ab-big > b, .pt-num, .ac-num, .ac-stats, .ctl-val, .metric .val, .metric .v, .vital b, .sh-count, .dk-jump-list .n, .pzj-list .n,
+  .pz-prail-n, .boot-pct, .pv-clock, .text-size button, .cmp-table td, .kv dd, .hvpg-kv dd, .why-row .val, .pzv, .tr-rs, .pzk-axis,
+  .dk-outline ol li::before, .dk-chk-q::before, .pzc-q::before, .pz-outline ol li::before),
+html:root :where(.pz-lapse, .tl-speed, .stage-clock, .fps-counter, .tr-pips, .pzb-n, .dop-vel, .dop-stats dd, .endo-num, .lg-num, .lg-scale, .dop-ticks, .um-m,
+  .ab-big > b, .pt-num, .ac-num, .ac-stats, .ctl-val, .metric .val, .metric .v, .vital b, .sh-count, .dk-jump-list .n, .pzj-list .n,
+  .pz-prail-n, .boot-pct, .pv-clock, .text-size button, .cmp-table td, .kv dd, .hvpg-kv dd, .why-row .val, .pzv, .tr-rs, .pzk-axis,
+  .dk-outline ol li::before, .dk-chk-q::before, .pzc-q::before, .pz-outline ol li::before) * { font-variant-numeric: lining-nums tabular-nums; }
+
+/* The criteria card's "This case" readings are proportional ("82 ×1 0³/µL", capture 2c00c0ce, Pregnancy 7): named and stacked so no tabular rule on the row outranks the universal one. */
+.deck-ui.deck-ui .pz-crit .pzc-end.pzc-end, .deck-ui.deck-ui .pz-crit .pzc-end.pzc-end * { font-variant-numeric: lining-nums proportional-nums; }
+
+/* ── Prose and readings in a slide's cards (deck-ui.css) ──
+   Prose figures are proportional (TIPS Doppler review item 8, and the 23 Nov multi-size review: "≥1 0 mmHg", "IGV1 ),", "118/78 (91 )", "3 / 1 5"). A tabular "1" is a full-width cell, so ">190 cm/s" read ">1 90 cm/s" and "10%" read "1 0%".
+   Tabular figures stay where a number changes in place: a reading's own box (.dk-num, .pz-val, a step disc), the tiles.
+   SECOND ROOT CAUSE (capture 572259fd, varices 3: "11.1 mmHg   to", "16.2 mmHg,  and"): the first rule's `.pz-table td.num` made it (0,3,1), above the readings rule's (0,3,0), so a reading in prose was proportional too, and its sizer
+   (every digit a zero, the widest) stood wider than a shown "11.1" by the difference of a 0 and a 1 each: a gap after every reading with 1s. The doubled `.deck-ui` takes the readings rule to (0,4,0). tests/tips-doppler-review.test.ts pins the order. */
+.deck-ui :is(.pz-h, .pz-line, .pz-side-p, .pz-caveat, .pz-cite, .pzc-rule, .pzc-lead, .pz-sub, .pz-causes, .pz-eq, .pz-eq *, .pz-line *, .pz-h *, .pz-side-p *, .pz-caveat *, .pz-table td.num, .pz-table .tn, .pz-table .vs, .pz-table .pz-foot, .pz-table .pz-foot *, .pzc-lead, .pzc-t, .pzc-t *, .pzc-verdict, .pzc-verdict *, .pzc-kl, .pzc-kl *) { font-variant-numeric: lining-nums proportional-nums; }   /* (the criteria card's words: "(4.1 2)", capture a47f69ea, tipping 10) */
+.deck-ui.deck-ui :is(.pz-line, .pz-side-p, .pz-h) :is(.dk-num, .pz-val, .dk-num *, .pz-val *) { font-variant-numeric: tabular-nums lining-nums; }
+/* (a step marker is a lone numeral, not a reading that changes: proportional, so no blank follows a 1; humanized.css) */
+.deck-ui.deck-ui :is(.pz-line, .pz-side-p, .pz-h) :is(.pz-step, .pz-step *) { font-variant-numeric: proportional-nums lining-nums; }
+
+/* A reading whose every value is known (Roll `alts`) holds the widest of them as they stand, so its digits are proportional: a tabular "1" is a cell wider than its ink and read "1 6.8 mmHg". Stacked to beat the readings' own tabular rule above (0,4,0). */
+.deck-ui.deck-ui.deck-ui.deck-ui .dk-roll[data-fit], .deck-ui.deck-ui.deck-ui.deck-ui .dk-roll[data-fit] * { font-variant-numeric: lining-nums proportional-nums; }
+
+/* A change such as "+16.4" is set proportional: the tabular "1" leaves a gap before the next digit ("+1 6.4", iPhone capture 187c7e53, slide 9.2; "+1 4.6", capture 572259fd, varices 7 and 5). */
+.lb .lb-val, .lb .lb-delta, .lb .lb-alert { font-variant-numeric: proportional-nums lining-nums; }   /* (the reading too: "21 .1", "RA 1 9.5", capture a47f69ea, gradients 11: a tabular 1 is a cell wider than its ink) */
+}

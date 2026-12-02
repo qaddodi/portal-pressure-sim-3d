@@ -75,17 +75,17 @@ test('a reading whose values are all known holds the widest of them as they stan
   assert.equal(altsOf('16.8 mmHg', false, {}), undefined, 'not all values known (a slider): the zero-filled reserve');
   assert.equal(altsOf('16.8 mmHg', true, { seen: ['11.1 mmHg'] }), undefined, 'still: the text itself');
   assert.equal(altsOf(VALUE_PENDING, false, { seen: ['11.1 mmHg'] }), undefined, 'a pending reading holds its typical value, not the known ones');
-  const css = readSrc(new URL('../src/ui/deck-ui.css', import.meta.url), 'utf8'), over = readSrc(new URL('../src/ui/css3d-over-2d.css', import.meta.url), 'utf8');
-  assert.match(css, /\.dk-roll\[data-fit\][^{]*\{[^}]*proportional-nums !important/, 'the fitted reading is proportional and wins over the lifted sheet');
-  assert.match(over, /\.pz-lapse\.done[^{]*\{[^}]*proportional-nums !important/, 'a stopped counter reads proportional, important (the plain rule never applied)');
-  assert.match(over, /\.pzt-vu[^{]*small[^{]*\{[^}]*proportional-nums !important/, 'a tile\'s unit is proportional');
+  const css = readSrc(new URL('../src/ui/numbers.css', import.meta.url), 'utf8'), over = css;   // (the figures' rules, the `numbers` layer)
+  assert.match(css, /\.dk-roll\[data-fit\][^{]*\{[^}]*proportional-nums/, 'the fitted reading is proportional');
+  assert.match(over, /\.pz-lapse\.done[^{]*\{[^}]*proportional-nums/, 'a stopped counter reads proportional');
+  assert.match(over, /\.pzt-vu[^{]*small[^{]*\{[^}]*proportional-nums/, 'a tile\'s unit is proportional');
 });
 
 test('capture a47f69ea: a prose reading is proportional (fit) with or without known values; the criteria card words are proportional; the upright heads\' override outranks the lifted rule', () => {
   assert.match(readFileSync('src/ui/cards/Roll.tsx', 'utf8'), /data-fit=\{alts \|\| fit \?/);
   assert.match(readFileSync('src/ui/cards/LadderCard.tsx', 'utf8'), /<Roll text=\{gap\.hvpg\} fit \/>/);
-  const css = readFileSync('src/ui/deck-ui.css', 'utf8'), over = readFileSync('src/ui/css3d-over-2d.css', 'utf8');
-  assert.match(css, /\.pzc-verdict \*[^)]*\) \{ font-variant-numeric: lining-nums proportional-nums !important/);
+  const css = readFileSync('src/ui/numbers.css', 'utf8');
+  assert.match(css, /\.pzc-verdict \*[^)]*\) \{ font-variant-numeric: lining-nums proportional-nums;/);
 });
 
 test('the beta-blocker response slider holds no minus slot, so "12.9 mmHg," closes up (Treatment 4, capture 49141fb9)', () => {

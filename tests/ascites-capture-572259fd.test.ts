@@ -14,7 +14,7 @@ test('the balance has no "Refilling" word and no special wrap rule: an empty bel
 });
 
 test('a stopped time-lapse counter is set in proportional digits', () => {
-  assert.match(css3('css3d-over-2d.css'), /\.pz-lapse\.done(\.pz-lapse\.done)?[^{]*\{[^}]*proportional-nums/);
+  assert.match(css3('numbers.css'), /\.pz-lapse\.done(\.pz-lapse\.done)?[^{]*\{[^}]*proportional-nums/);
 });
 
 test('the capture waits for the engine\'s morph (a paracentesis slide\'s gauge read 5.9 on every step until it ended)', () => {

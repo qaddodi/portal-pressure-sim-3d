@@ -806,7 +806,7 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
 /* Phone sheet: Doppler and FibroScan fill the card's width and the height left under their header, so the
    picture uses the whole card at every sheet height (both draw to any shape); the shapes above stay for wider cards. */
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) :is(.dop-box, .fibroscan-box) { --cv-w: 100cqw; --cv-h: 100cqh; aspect-ratio: auto; flex: 1 1 0 !important; min-height: 100px !important; max-height: none; }
-:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) .fibroscan-box { min-height: 180px !important; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) .fibroscan-box { min-height: var(--fibro-map-min, 120px) !important; }   /* (3D, 2 Dec 2026: the map gives way to the stiffness bar's words on a Half sheet instead of holding 180 px, never under --fibro-map-min, metrics.ts FIBRO_MAP_MIN published by room.ts layoutVars; this was css3d-over-2d.css's copy of this rule) */
 /* Doppler readings on a phone sheet (portrait and on its side): direction and mean are sized as readings, never as headings,
    so the spectrum above them keeps the height. */
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) .dop-dir { font-size: var(--fs-16); gap: 6px; }

@@ -273,7 +273,6 @@
   "tests/no-snap-scene.test.ts": 2,
   "tests/notes-asked.test.ts": 4,
   "tests/null-params.test.ts": 2,
-  "tests/numbers-proportional.test.ts": 2,
   "tests/one-colour-per-number.test.ts": 5,
   "tests/organ-depth.test.ts": 10,
   "tests/organ-edge-and-cel-soft.test.ts": 12,
