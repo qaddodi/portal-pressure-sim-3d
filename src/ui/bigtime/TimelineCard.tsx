@@ -19,17 +19,19 @@ import { bigFrame, leadOf, stripFrame, type BigIn, type Geo } from './frame.ts';
 import { MEASURES } from './measures.ts';
 import { slid, useBig, zoomed } from './store.ts';
 import { useBigData } from './use-data.ts';
+import { chartRecord } from '../record/index.ts';
 import { useBox } from './use-box.ts';
 import { useGlide } from './use-glide.ts';
+import { MIN_WIN } from './presets.ts';
 import { BT } from './words.ts';
 
-const MIN_DAYS = 3, GRIP = 10;
+const GRIP = 10;
 type Grab = { mode: 'l' | 'r' | 'move'; off: number; w: number };
 
 export function TimelineCard() {
   const data = useBigData(true);
   const on = useBig((s) => s.on), hidden = useBig((s) => s.hidden), win = useBig((s) => s.win), cursor = useBig((s) => s.cursor), pin = useBig((s) => s.pin);
-  const panel = useBig((s) => s.panel), raised = useBig((s) => s.raised), set = useBig.getState().set;
+  const panel = useBig((s) => s.panel), mean = useBig((s) => s.mean), raised = useBig((s) => s.raised), set = useBig.getState().set;
   const vp = useUi((s) => s.vp), thumb = useSurfaceMode() === 'sheet', compact = thumb || vp.w < 760 || vp.h < 520;
   const full = data.full;
   const [drag, setDrag] = useState(false), [fresh, setFresh] = useState(false), [open, setOpen] = useState<string | null>(null);
@@ -49,7 +51,7 @@ export function TimelineCard() {
   const ids = MEASURES.filter((m) => on[m.id] && data.series[m.id]).map((m) => m.id);
   const lines = useMemo(() => data.lines.filter((l) => !(l.kind === 'change' && hidden.has(baseName(l.label)))), [data.lines, hidden]);
   const meds = useMemo(() => data.meds.filter((m) => !hidden.has(m.key)), [data.meds, hidden]);
-  const inp = (h: number): BigIn => ({ series: data.series, hvpg: data.hvpg, stentDay: data.stentDay, on: ids, lines, meds, full, win: [w0, w1], cursor: shown, open, h });
+  const inp = (h: number): BigIn => ({ series: data.series, hvpg: data.hvpg, stentDay: data.stentDay, on: ids, lines, meds, full, win: [w0, w1], cursor: shown, open, h, rec: chartRecord, mean });
 
   // ── the pointer on the chart ──
   const rect = useRef<{ left: number; top: number; w: number } | null>(null);
@@ -123,7 +125,7 @@ export function TimelineCard() {
     const g = grab.current;
     if (!g) return;
     const d = sd(e.clientX - stripRect.current);
-    set({ win: g.mode === 'l' ? [Math.max(full[0], Math.min(d, w1 - MIN_DAYS)), w1] : g.mode === 'r' ? [w0, Math.min(full[1], Math.max(d, w0 + MIN_DAYS))] : slid([d - g.off, d - g.off + g.w], full) });
+    set({ win: g.mode === 'l' ? [Math.max(full[0], Math.min(d, w1 - MIN_WIN)), w1] : g.mode === 'r' ? [w0, Math.min(full[1], Math.max(d, w0 + MIN_WIN))] : slid([d - g.off, d - g.off + g.w], full) });
   };
   const stripUp = () => { grab.current = null; setDrag(false); };
 
@@ -137,7 +139,7 @@ export function TimelineCard() {
 
   const build = (c: ChartCtx) => { const r = bigFrame(inp(plot.h), c); geo.current = r.geo; return r.frame; };
   const stripBuild = (c: ChartCtx) => stripFrame(inp(plot.h), c, leadOf(c.w)).frame;
-  const deps = [data, ids.join(), lines, meds, w0, w1, shown, plot.h, open];
+  const deps = [data, ids.join(), lines, meds, w0, w1, shown, plot.h, open, chartRecord.version, mean];
   // Done is Back when the chart was opened from History (shell/origin.ts): it returns there, as History's Back returns here; opened on its own it just closes
   const from = originName(useOrigin('timeline'));
   const close = () => useShell.getState().returnBack();
