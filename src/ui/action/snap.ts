@@ -6,9 +6,11 @@ import type { Env, Reading, Status } from './read.ts';
 export interface VerbSnap { show: boolean; text?: string; lines?: readonly string[]; share?: number; num?: number; on?: boolean; pick?: string | number; note?: string | null }
 export interface Snap { value: Reading | null; status: Status; span: { a: number; b: number; d: number; ok: boolean; gone?: string } | null; verbs: VerbSnap[] }
 
+/** A button that goes to the view the figure is already in has nothing to do there, so it is not drawn (Mohammad, 2 Dec: "why is there a button for sinusoid" on the sinusoid's own card). */
+export const opensHere = (v: Verb, env: Env): boolean => !!v.opens && v.opens === env.view;
 const r1 = (x: number) => Math.round(x * 10) / 10;
 function verbSnap(card: Card, v: Verb, env: Env): VerbSnap {
-  const show = (v.showIf ? v.showIf(env) : true) && !(v.type === 'button' && v.id === 'shunt' && !(card.edge && shuntable(card.edge)));
+  const show = (v.showIf ? v.showIf(env) : true) && !(v.type === 'button' && v.id === 'shunt' && !(card.edge && shuntable(card.edge))) && !opensHere(v, env);
   switch (v.type) {
     case 'read': case 'stat': return { show, text: v.value(env) };
     case 'about': return { show, lines: v.text(env) };

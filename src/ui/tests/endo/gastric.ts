@@ -16,8 +16,9 @@ import { varixGlued } from '../../../scene/procedures/copied/procedure-names.js'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-/** The two places the scope looks: down the esophagus, or turned back in the stomach. */
-export type ScopeSite = 'eso' | 'gas';
+/** The two places the scope looks: down the esophagus, or turned back in the stomach (the figure's scope stands there too: scene/devices/probes/state.ts). */
+export type { ScopeSite } from '../../../scene/devices/probes/state.ts';
+import type { ScopeSite } from '../../../scene/devices/probes/state.ts';
 
 /** The words of the gastric view (beside ENDO_WORDS, which are the esophagus's). */
 export const GASTRIC_WORDS = {
@@ -34,6 +35,8 @@ export const GASTRIC_WORDS = {
   noGlue: 'No fundal varices to glue',
   glueLabel: 'Glue (cyanoacrylate)',
   types: { GOV2: 'GOV2', IGV1: 'IGV1' } as Record<SarinType, string>,
+  /** the card's round picture while the figure's scope is on its way (EndoWait.tsx) */
+  waiting: 'Positioning the scope',
   glueSaid: 'Cyanoacrylate injected into the fundal varix: it is obliterated.',
 } as const;
 

@@ -11,8 +11,10 @@ import { fmt } from '../charts/fmt.ts';
 import type { EngineFrame } from '../../engine/hales/host/protocol.d.ts';
 import type { HealthyRef } from '../../engine/store.ts';
 import type { Params } from './params.ts';
+import type { ViewId } from '../shell/views.ts';
 
-export interface Env { f: EngineFrame; p: Params; ref: HealthyRef | null; lens?: string }
+/** What a card reads from: a frame, the patient's parameters, the healthy reference, the lens, and the figure's view now (a verb that goes to a view hides itself while it is that view: snap.ts). */
+export interface Env { f: EngineFrame; p: Params; ref: HealthyRef | null; lens?: string; view?: ViewId }
 export interface Reading { v: string; u: string; d?: string | null; up?: boolean }
 export type Status = readonly [string, string] | null;
 

@@ -16,6 +16,7 @@ import { ENDO_WORDS as W } from '../copied/endo-words.copied.js';
 import { metricsOf } from '../frame.ts';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
 import { EusPpg } from './EusPpg.tsx';
+import { EndoWait } from './EndoWait.tsx';
 import { OverlayMotion } from './motion.ts';
 import { scopeFrame, type OverlayState } from './frame.ts';
 import { GastricMotion } from './gastric-motion.ts';
@@ -89,6 +90,7 @@ export function GastricView({ square, ghost = false }: { square: number; /** on 
           <Cv at={cv.ref}>
             <Chart tag="endo-scope" painter={painter} deps={[square, look]} label={rd.label} build={(c) => { ctx.current = c; return build(c); }} />
           </Cv>
+          <EndoWait site="gas" off={ghost || host.slide} />
         </div>
         <span className="endo-pos">{G.position}</span>
       </div>
