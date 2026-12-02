@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { isSideways } from '../src/ui/layout/rules2d.ts';
-import { dockKey, keyFontPx, keyVars, keyRoom, pillBox } from '../src/scene/labels/key-dock.ts';
+import { dockKey, keyFontPx, keyVars, keyRoom, pillBox, pillReach } from '../src/scene/labels/key-dock.ts';
 import { hits } from '../src/scene/labels/geometry.ts';
 import { LS } from '../src/scene/labels/type.ts';
 import { keyModel, KEY_LENSES } from '../src/scene/labels/key.ts';
@@ -38,14 +38,17 @@ test('a recording\'s Stop widens the pill to the left: the key moves with it and
   assert.equal(a.box.x0 - b.box.x0, 44); assert.equal(b.box.x1, pillBox(vp, 44).x0);
 });
 
-test('the key\'s type is the 2D pill\'s: 0.9 of the caption size (0.78 for a gradient key), never under 12 px, a phone at the 12 px caption', () => {
+test('the key speaks at the slide pill\'s own type size on one line (clamp 14 to 17 px, 1.6 pzh), the same for a scale and for swatches; 12 px in the two-line form', () => {
   assert.equal(keyFontPx(SCREENS['iphone-portrait'], false), 12);
-  assert.equal(keyFontPx(SCREENS['iphone-landscape'], false), 12);
-  const mac = keyFontPx(SCREENS.mac, false), grad = keyFontPx(SCREENS.mac, true);
-  assert.ok(mac > 12 && grad >= 12 && grad < mac);
-  assert.ok(Math.abs(mac - Math.max(12, Math.min(21, 1.733 * 9) * 0.9)) < 1e-9, 'a 900 px screen: 1.733 of 9 px, times .9');
+  assert.equal(keyFontPx(SCREENS['iphone-landscape'], true), 12);
+  assert.equal(keyFontPx(SCREENS['ipad-portrait'], true), 12);
+  const mac = keyFontPx(SCREENS.mac, false);
+  assert.equal(keyFontPx(SCREENS.mac, true), mac, 'a scale and swatches at one size (the scale was 12 px against the count\'s 14.4, 2 Dec)');
+  assert.ok(Math.abs(mac - Math.min(17, Math.max(14, 1.6 * 9))) < 1e-9, 'a 900 px screen: 1.6 of 9 px, the count\'s own');
+  assert.equal(keyFontPx(SCREENS['mac-small'], true), 14, 'never under the pill\'s 14 px');
   const v = keyVars(SCREENS.mac, true);
   assert.equal(v['--lb-key-bar-w'], `${LS.KEY.GRAD.barW}em`); assert.equal(keyVars(SCREENS.mac, false)['--lb-key-bar-w'], `${LS.KEY.BAR.w}em`);
+  assert.equal(v['--lb-key-pad'], '0em 4px 0em 14px', 'the pill\'s end rhythm on its left, a button\'s border on its right');
 });
 
 test('every lens\'s key stays one pill: a name and either a scale or swatches', () => {
@@ -75,4 +78,18 @@ test('Mohammad 23 Nov (option 2), kept by option B (2 Dec): the key beside the p
   assert.match(css, /\.lb-key \{[^}]*border-radius: var\(--r-sheet, 16px\);[^}]*min-height: var\(--lb-key-minh, 0\);/);
   const dk = fs.readFileSync('src/ui/deck-ui.css', 'utf8');
   assert.match(dk, /padding-bottom: calc\(var\(--pad-y\) \+ 50px \+ var\(--key-rise, 0px\)\)/, 'the words card keeps room for a tall key, decided before it shows (keyRise)');
+});
+
+test('one control (Mohammad, 2 Dec: "the pill should expand to include the lens legend"): the pill\'s glass reaches exactly to the key\'s edges on every screen, and draws back with no key', () => {
+  for (const [name, vp] of Object.entries(SCREENS)) {
+    const room = keyRoom(vp) ?? Infinity;
+    for (const want of [{ w: 120, h: 40 }, { w: 230, h: 44 }, { w: 180, h: 60 }]) {
+      const size = { w: Math.min(want.w, room), h: want.h }, d = dockKey({ vp, size }), b = d.box, pill = pillBox(vp), r = pillReach(vp, { w: b.x1 - b.x0, h: b.y1 - b.y0 });
+      // (the face: the pill's box grown by the reach, left and up)
+      const face = { x0: pill.x0 - r.l, y0: pill.y0 - r.t, x1: pill.x1, y1: pill.y1 };
+      assert.ok(face.x0 <= b.x0 + 0.5 && face.y0 <= b.y0 + 0.5 && face.x1 >= b.x1 - 0.5 && face.y1 >= b.y1 - 0.5, `${name} ${want.w}: the key stands inside the glass`);
+      assert.ok(Math.abs(face.x0 - Math.min(b.x0, pill.x0)) < 0.5 && Math.abs(face.y0 - Math.min(b.y0, pill.y0)) < 0.5, `${name} ${want.w}: the glass ends at the key's edge`);
+    }
+    assert.deepEqual(pillReach(vp, null), { l: 0, t: 0 }, `${name}: no key, no reach`);
+  }
 });
