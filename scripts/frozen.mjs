@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** The allowances that may only go down. Each is read as JSON; `_note` keys (prose) are ignored. */
+/** The allowances that may only go down. Each is read as JSON; `_note` keys and a top-level `why` (prose) are ignored. */
 export const FROZEN = [
   'tests/source-grep-allow.json',   // raw regexes over source text, per test file (scripts/source-grep-ratchet.mjs)
   'tests/pop-allow.json',           // nodes that vanish in one frame (tests/no-pop.test.ts)
@@ -31,7 +31,7 @@ export function risesOf(before, after, path = '') {
   const at = (k) => (path ? `${path}.${k}` : k);
   if (isObj(after)) {
     for (const k of Object.keys(after)) {
-      if (k.startsWith('_')) continue;
+      if (k.startsWith('_') || (path === '' && k === 'why')) continue;   // (prose: a `_note`, and the `why` map that gives each listed file its reason)
       if (!isObj(before) || !(k in before)) { out.push(`${at(k)} is new`); continue; }
       out.push(...risesOf(before[k], after[k], at(k)));
     }

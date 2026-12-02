@@ -17,6 +17,7 @@ test('a number that rose, a key that is new and a list item that is new are rise
   assert.deepEqual(risesOf({ code: { x: 2 } }, { code: { x: 3 } }), ['code.x rose from 2 to 3']);
   assert.deepEqual(risesOf({ list: ['a', 'b'] }, { list: ['b', 'a'] }), []);
   assert.deepEqual(risesOf({ list: ['a'] }, { list: ['a', 'b'] }), ['list gained "b"']);
+  assert.deepEqual(risesOf({ code: {}, why: { 'a.css': 'because' } }, { code: {}, why: { 'a.css': 'because', 'b.css': 'because too' } }), [], 'the why map is prose too: a reason added for a listed file is not a raise');
   assert.deepEqual(risesOf({ _note: 'old words' }, { _note: 'new words', a: 1 }), ['a is new'], 'prose under a key that starts with _ is not an allowance');
   assert.deepEqual(risesOf({ 'tests/csp.test.ts': 'dist' }, { 'tests/csp.test.ts': 'dist', 'tests/new.test.ts': 'a reason' }), ['tests/new.test.ts is new'], 'a new entry is a rise, whatever it holds');
 });
