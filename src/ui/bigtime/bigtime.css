@@ -29,16 +29,16 @@
 .bt-body { position: relative; flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; container-type: size; }
 .bt-body::-webkit-scrollbar { display: none; }
 /* the list shares the room the card gives it: a row is as tall as its share of what is left after the group heads and the case note (never over the standard row), so a long list never runs off the foot */
-.bt-choose { --bt-row: clamp(32px, calc((100cqh - 40px * var(--bt-g, 5) - 104px) / var(--bt-n, 10)), 42px); }
+.bt-choose { --bt-row: clamp(32px, calc((100cqh - 52px * var(--bt-g, 6) - 60px) / var(--bt-n, 10)), 42px); }
 
-.bt-grp header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: clamp(6px, 1.6vh, 14px) 0 4px; border-bottom: 1px solid var(--edge); font: 400 var(--t-cap) / 1.2 var(--ui); }
-.bt-gh { display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: var(--text); text-align: left; }
-.bt-gh .bt-tick { align-self: center; flex: none; }
-.bt-gh[aria-pressed="true"] .bt-tick, .bt-gh[aria-pressed="mixed"] .bt-tick { background: var(--text); border-color: var(--text); }
-.bt-gh[aria-pressed="true"] .bt-tick::after { transform: rotate(45deg) scale(1); }
-.bt-gh[aria-pressed="mixed"] .bt-tick::after { left: 4px; top: 7px; width: 10px; height: 0; border-width: 0 0 2.4px; transform: scale(1); }
-.bt-grp header b { font: 600 var(--t-body) / 1.2 var(--ui); color: var(--text); }
-.bt-grp header span { color: var(--text-3); }
+/* a group is a card (owner, 2 Dec, option B): a soft block, a bold title, a text control ("All" / "None") and the unit as the head of the readings column. Only a row has a tick circle, so a title never looks like a reading. */
+.bt-grp { margin-bottom: 10px; padding: 0 12px 2px; border-radius: var(--r-card); background: var(--surface-2); }
+.bt-grp header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 40px; padding: 10px 0 6px; border-bottom: 1px solid var(--edge); font: 400 var(--t-cap) / 1.2 var(--ui); }
+.bt-grp header b { min-width: 0; white-space: nowrap; font: 600 var(--t-val) / 1.2 var(--ui); color: var(--text); }
+.bt-meta { display: flex; align-items: baseline; gap: 12px; flex: none; }
+.bt-unit { min-width: 56px; text-align: right; white-space: nowrap; color: var(--text-3); }
+.bt-all { padding: 4px 0; border: 0; background: none; font: 500 var(--t-cap) / 1.2 var(--ui); color: var(--accent); transition: color var(--d-small) var(--ease); }
+.bt-grp .bt-row:last-of-type { border-bottom: 0; }
 .bt-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) 118px 64px; align-items: center; gap: 10px; width: 100%; height: var(--bt-row); padding: 0; border: 0; border-bottom: 1px solid var(--edge); background: none; font: 600 var(--t-body) / 1.2 var(--ui); text-align: left; transition: color var(--d-small) var(--ease); }
 .bt-row .bt-name { min-width: 0; white-space: nowrap; font: 600 var(--t-body) / 1.2 var(--ui); }   /* (Inter, like every word beside it: Mohammad, 24 Nov) */
 /* the tick circle (docs/approved/timeline-chart.md, option A): filled in the measure's colour with a tick when it is graphed, an empty ring when it is not */
@@ -56,7 +56,7 @@
 .bt-marks button[data-kind="med"] { color: var(--accent); }
 .bt-marks button[data-kind="proc"] { color: var(--text); }
 .bt-marks button[data-off] { color: var(--text-3); }
-.bt-case { margin-top: clamp(6px, 1.6vh, 14px); border-top: 1px solid var(--edge); }
+.bt-case { margin-bottom: 0; }
 .bt-case header { border-bottom: 0; }
 .bt-note { margin: 0; font: 400 var(--t-cap) / 1.35 var(--ui); color: var(--text-3); }
 .bt-inert span { color: var(--text-3); font-weight: 400; }

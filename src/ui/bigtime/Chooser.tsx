@@ -31,7 +31,7 @@ export function Chooser({ data, at }: { data: Data; at: number }) {
   const meds = data.meds, procs = useMemo(() => [...new Set(data.lines.filter((l) => l.kind === 'change').map((l) => baseName(l.label)))], [data.lines]);
   // (how many rows and groups the list holds, so the row height shares the room the card gives it: nothing scrolls, nothing is cut off at the foot)
   const shown = GROUPS.map((g) => MEASURES.filter((m) => m.group === g.id && data.series[m.id])).filter((ms) => ms.length), nRows = shown.reduce((a, ms) => a + ms.length, 0);
-  const sized = { '--bt-n': Math.max(1, nRows), '--bt-g': shown.length + (meds.length || procs.length ? 1 : 0) } as CSSProperties;
+  const sized = { '--bt-n': Math.max(1, nRows), '--bt-g': shown.length + (meds.length || procs.length ? 1 : 0) + 1 } as CSSProperties;
   return (
     <div className="bt-choose" style={sized}>
       {GROUPS.map((g) => {
@@ -41,9 +41,12 @@ export function Chooser({ data, at }: { data: Data; at: number }) {
         return (
           <section key={g.id} className="bt-grp">
             <header>
-              {/* the section's own tick (owner, 24 Nov, option X): the whole section drawn, none of it, or some (a dash); a tap draws all of it, or clears it when it is all drawn */}
-              <button type="button" className="bt-gh" aria-pressed={n === ms.length ? true : n ? 'mixed' : false} aria-label={`${g.name}: ${n === ms.length ? 'hide all' : 'graph all'}`} onClick={() => setMany(ms.map((m) => m.id), n !== ms.length)}><i className="bt-tick" aria-hidden="true" /><b>{g.name}</b></button>
-              <span>{g.unit}</span>
+              <b>{g.name}</b>
+              <span className="bt-meta">
+                {/* the group's own control is a word, never a circle (owner, 2 Dec, option B): "All" draws the whole group, "None" clears it when all of it is drawn; only a row has a tick */}
+                <button type="button" className="bt-all" aria-label={`${g.name}: ${n === ms.length ? 'hide all' : 'graph all'}`} onClick={() => setMany(ms.map((m) => m.id), n !== ms.length)}>{n === ms.length ? BT.none : BT.all}</button>
+                <span className="bt-unit">{g.unit}</span>
+              </span>
             </header>
             {ms.map((m) => {
               const v = valueAt(data.series[m.id], at), off = !on[m.id];
@@ -61,7 +64,7 @@ export function Chooser({ data, at }: { data: Data; at: number }) {
       })}
       {(meds.length > 0 || procs.length > 0) && (
         <section className="bt-grp">
-          <header><b>{BT.medsTitle}</b><span>{BT.barsOnChart}</span></header>
+          <header><b>{BT.medsTitle}</b><span className="bt-meta"><span className="bt-unit">{BT.barsOnChart}</span></span></header>
           <p className="bt-words bt-marks">
             {meds.map((m) => <button key={m.key} type="button" data-kind="med" data-off={hidden.has(m.key) || undefined} aria-pressed={!hidden.has(m.key)} onClick={() => mark(m.key)}>{m.name}</button>)}
             {procs.map((p) => <button key={p} type="button" data-kind="proc" data-off={hidden.has(p) || undefined} aria-pressed={!hidden.has(p)} onClick={() => mark(p)}>{p}</button>)}
