@@ -5,13 +5,13 @@
 .ch-win { min-width: 0; font: 500 var(--t-lab) / 1.2 var(--ui); color: var(--text-2); white-space: nowrap; }
 .ch-done { margin-left: auto; }
 .ch-controls { display: flex; align-items: center; gap: 22px; margin-left: auto; min-width: 0; }
-/* the scales as words, told by weight (owner's pick A, 2 Dec): the chosen one heavier and brighter, the rest lighter; no box, no thumb, no underline. The bold width is held by a hidden copy so nothing shifts. */
+/* the scales as words, told by weight (owner's pick A, 2 Dec): the chosen one heavier and brighter, the rest lighter; no box, no thumb, no underline. The heavy width is held by a hidden copy so nothing shifts. */
 .ch-words { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .ch-head[data-compact] .ch-words { margin-left: -9px; }
-.ch-words button { min-height: 36px; padding: 0 9px; border: 0; background: none; font: 500 var(--t-body) / 1.2 var(--ui); color: var(--text-3); white-space: nowrap; transition: color var(--d-small) var(--ease), font-weight var(--d-small) var(--ease); }
+.ch-words button { min-height: 36px; padding: 0 9px; border: 0; background: none; font: 400 var(--t-body) / 1.2 var(--ui); color: var(--text-3); white-space: nowrap; transition: color var(--d-small) var(--ease), font-weight var(--d-small) var(--ease); }
 .ch-words button > span { display: inline-flex; flex-direction: column; align-items: center; }
-.ch-words button > span::after { content: attr(data-t); height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
-.ch-words button[aria-pressed="true"] { font-weight: 700; color: var(--text); }
+.ch-words button > span::after { content: attr(data-t); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
+.ch-words button[aria-pressed="true"] { font-weight: 600; color: var(--text); }
 /* where the window stands, one plain word: Live (the model runs and the window runs with it), Now, or "Back to now" as the only action */
 .ch-state { display: inline-flex; align-items: center; gap: 2px; min-height: 36px; padding: 0; border: 0; background: none; font: 600 var(--t-body) / 1.2 var(--ui); color: var(--text-3); white-space: nowrap; }
 .ch-state[data-live] { color: var(--ok-ink); }

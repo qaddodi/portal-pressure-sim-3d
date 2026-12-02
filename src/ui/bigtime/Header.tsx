@@ -46,7 +46,8 @@ export function ChartHead({ win, preset, atNow, compact, onPreset, onNow, done }
   const running = useEngine((s) => { void s.frames; return !!latest.frame?.running; });
   const span = chartRecord.span(), whole = useBig((s) => s.win == null);
   const row = presetRow(span ? span[1] - span[0] : null, whole ? null : win, preset);
-  // the scales as words, the chosen one heavier; and one plain word for where the window stands: Live while it runs with the model, Now when the model stands still, "Back to now" (an action) from the past
+  // the scales as words, the chosen one heavier; and one plain word for where the window stands:
+  // Live while it runs with the model, Now when the model stands still, "Back to now" (an action) from the past
   const words = (
     <div className="ch-words" role="group" aria-label={BT.presets}>
       {row.map((r) => (
