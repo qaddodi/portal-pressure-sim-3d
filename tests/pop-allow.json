@@ -108,7 +108,6 @@
   "ui/styles/app-08-cards.css | .dock-pane[data-pane=\"endoscopy\"] .chart-side > .ctl-sub",
   "ui/styles/app-08-cards.css | .dock-pane[data-pane=\"profile\"] .chart-side .ctl-sub:empty",
   "ui/styles/app-08-cards.css | .dock-pane[data-pane=\"profile\"] .chart-side .sub",
-  "ui/styles/app-08-cards.css | .dock-pane[data-pane=\"scope\"] .chart-side .sub",
   "ui/styles/app-08-cards.css | .instrument-view.nat[data-pane=\"fibroscan\"] > .ctl-sub",
   "ui/styles/app-08-cards.css | .instrument-view[data-pane=\"fibroscan\"] > .ctl-sub",
   "ui/styles/app-08-cards.css | .instrument-view[data-pane=\"hvpg\"] .hvpg-note",
