@@ -180,3 +180,5 @@ export const useShell = create<ShellState>((set, get) => ({
   markViewReady: (v) => set({ ready: { ...get().ready, [v]: true } }),
 }));
 
+/** Open the Guide dialog (at a section). Here, not with the dialog's own code (HelpSheets.tsx): the keys and the Help rows ask for it at boot, the dialog is read in behind the first picture. */
+export const openGuide = (section: 'keys' | 'present' | null = null) => useShell.setState({ sheet: 'guide', helpSection: section });

@@ -17,6 +17,7 @@ import type { MarkLine, MedBar, Tone } from './marks.ts';
 import { maxOf, pointsIn, tickStep, valueAt, type Series } from './record.ts';
 import { paceOf, scaleWord, type Pace } from './pace.ts';
 import { TRACE_KEY_OF } from './measures.ts';
+import { startFrom } from './data.ts';
 import type { Band, RecordSource, Visit } from './reader-types.ts';
 import { asBand, capPoints, clockWord, decimalsFor, lengthWord, maxBinFor, meanChoice, placeWords, showsEkg, SMOOTH_S, ticksOf, trailingMean, wordW, DAY_S, type AxisWord } from './lod.ts';
 import { ekgLane, type EkgIn } from './ekg-lane.ts';
@@ -187,7 +188,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const [x0, x1] = inp.win, span = Math.max(1e-6, x1 - x0);
   // the days are paced by their events (pace.ts): X and dayAt look through the window onto one axis whose scale is constant inside each piece
   const visits = inp.visits ?? inp.rec?.visits() ?? [];
-  const pace = paceOf(inp.lines.map((e) => e.day), inp.full, { visits, plotW }), p0 = pace.at(x0), pspan = Math.max(1e-6, pace.at(x1) - p0);
+  const pace = paceOf(inp.lines.map((e) => e.at), inp.full, { visits, plotW }), p0 = pace.at(x0), pspan = Math.max(1e-6, pace.at(x1) - p0);
   const X = (d: number) => L + (pace.at(d) - p0) / pspan * plotW;
   const dayAt = (x: number) => pace.day(p0 + (x - L) / plotW * pspan);
   const axH0 = pace.flat ? AXIS_H : AXIS_H + 15;
@@ -198,7 +199,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const say = (s: Omit<Extract<Shape, { k: 'text' }>, 'k' | 'size' | 'halo'> & { size?: number; halo?: boolean }): void => { const { halo: h, size, ...rest } = s; shapes.push({ k: 'text', size: size ?? fs, ...(h === false ? {} : { halo }), ...rest }); };
 
   // ── what is in the window ──
-  const lines = inp.lines.filter((e) => e.day >= x0 - 1e-6 && e.day <= x1 + 1e-6).sort((a, b) => a.day - b.day);
+  const lines = inp.lines.filter((e) => e.at >= x0 - 1e-6 && e.at <= x1 + 1e-6).sort((a, b) => a.at - b.at);
   const meds = inp.meds.filter((m) => m.spans.some((s) => (s.to ?? Infinity) >= x0 && s.from <= x1));
   // ── the words over the plot: event labels in rows (a wide card) or upright (a phone) ──
   type Placed = { e: MarkLine; x: number; r: number; w: number; xs?: number; lift?: number; ls?: string[]; plus?: number };
@@ -209,9 +210,9 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     const end: number[] = [], told = new Set<string>();
     for (const e of lines) {
       // the same event again (Ascites forming, four times) keeps its line and loses its words: the first one says it, History lists every day
-      if (e.kind === 'event' && told.has(e.label)) { placed.push({ e, x: X(e.day), r: -1, w: 0 }); continue; }
+      if (e.kind === 'event' && told.has(e.label)) { placed.push({ e, x: X(e.at), r: -1, w: 0 }); continue; }
       told.add(e.label);
-      const w = measure(e.label, fs, e.tone === 'change' ? 600 : 500), x = Math.min(X(e.day) + 5, W - 6 - w);
+      const w = measure(e.label, fs, e.tone === 'change' ? 600 : 500), x = Math.min(X(e.at) + 5, W - 6 - w);
       let r = 0; while (end[r] != null && end[r]! > x - 8) r++;
       end[r] = x + w; placed.push({ e, x, r, w });
     }
@@ -223,10 +224,10 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     type Item = { e: MarkLine; x: number; ls: string[]; w: number };
     const items: Item[] = [];
     for (const e of lines) {
-      if (e.kind === 'event' && told.has(e.label)) { placed.push({ e, x: X(e.day), r: -1, w: 0, ls: [] }); continue; }
+      if (e.kind === 'event' && told.has(e.label)) { placed.push({ e, x: X(e.at), r: -1, w: 0, ls: [] }); continue; }
       told.add(e.label);
       const wt = e.tone === 'change' ? 600 : 500, one = measure(e.label, fs, wt), ls = one * R2 > capLen ? wrap2(e.label, fs, Math.max(80, capLen / R2 * 0.55)) : [e.label];
-      items.push({ e, x: X(e.day), ls, w: Math.max(...ls.map((l) => measure(l, fs, wt))) });
+      items.push({ e, x: X(e.at), ls, w: Math.max(...ls.map((l) => measure(l, fs, wt))) });
     }
     const boxes: { n0: number; n1: number; a0: number; a1: number }[] = [];
     // the band never takes more than 28% of the box: what does not fit in it folds into a "+N" tick.
@@ -263,6 +264,8 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   // ── lanes ──
   // ── what the record holds inside the visits in the window: per measure, the tier's band (a pressure) or the slow measure's points, from the coarsest tier whose bin is under half a pixel ──
   const stentX = inp.stentAt ?? inp.stentDay ?? null;
+  // the gradient across the stent is drawn from the stent on when it was not chosen by itself: the HVPG ends where it begins (F-17)
+  const psgOnly = stentX != null && !inp.on.includes('ppg');
   type Got = { a: number; b: number; band?: Band; slow?: { x: readonly number[]; y: readonly number[] } };
   const got = new Map<string, Got[]>(), peaks = new Map<string, number>();
   if (inp.rec) {
@@ -273,8 +276,9 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       const list: Got[] = [];
       for (const pc of pace.pieces) {
         if (!pc.visit) continue;
-        const a = Math.max(pc.a, x0); let b = Math.min(pc.b, x1);
+        let a = Math.max(pc.a, x0), b = Math.min(pc.b, x1);
         if (id === 'hvpg' && stentX != null) b = Math.min(b, stentX);
+        if (id === 'ppg' && psgOnly) a = Math.max(a, stentX!);
         if (!(b > a)) continue;
         const mb = maxBinFor(b - a, Math.abs(X(b) - X(a))), tk = TRACE_KEY_OF[id];
         if (tk) { const band = inp.rec.band(tk, a, b, mb); if (band.n) { list.push({ a, b, band }); for (let i = 0; i < band.n; i++) peaks.set(id, Math.max(peaks.get(id) ?? 0, band.hi[i]!)); } }
@@ -458,7 +462,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   shapes.push({ k: 'clip', x: L, y: 0, w: plotW, h: bottom + 1 });
   for (const p of placed) {
     const ink = toneInk(pal, p.e.tone), line0 = p.plus ? top - 8 - (p.lift ?? 0) : p.r < 0 ? top - 6 : phone ? top - 8 - (p.lift ?? 0) - Math.max(0, p.x - (p.xs ?? p.x)) : p.r * ROW_H + 14;
-    const x = X(p.e.day), pn = pen(pal.alpha(ink, p.e.tone === 'change' ? 0.85 : 0.55), p.e.tone === 'change' ? 1.6 : 1);
+    const x = X(p.e.at), pn = pen(pal.alpha(ink, p.e.tone === 'change' ? 0.85 : 0.55), p.e.tone === 'change' ? 1.6 : 1);
     // the line passes behind every word, its own included (a label set against the box's edge lies across its own line):
     // it is drawn in the pieces no word covers, so no word is ever struck through
     const others = blocks.map((k) => k.b);
@@ -515,7 +519,10 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     };
     if (g.s.zone && inp.hvpg) measureLine('hvpg', inp.hvpg, colourOf(pal, HVPG.tok), 1, false);
     for (const m of g.s.ms) {
-      const sr = inp.series[m.id]!, k = m.id === 'shunt' ? 100 : 1, sc: Series = k === 1 ? sr : { x: sr.x, y: sr.y.map((v) => v * k) };
+      const sr0 = inp.series[m.id]!, k = m.id === 'shunt' ? 100 : 1;
+      // (the gradient across the stent, when it was not chosen, begins at the stent's day: its day points before it are the PPG's, not the PSG's)
+      const sr = m.id === 'ppg' && psgOnly ? startFrom(sr0, Math.floor(stentX!)) : sr0;
+      const sc: Series | null = !sr || k === 1 ? sr : { x: sr.x, y: sr.y.map((v) => v * k) };
       measureLine(m.id, sc, colourOf(pal, m.tok), k, !!g.s.fill);
     }
   }
@@ -542,7 +549,7 @@ export function stripFrame(inp: BigIn, c: ChartCtx, lead: { L: number; R: number
   const X = (d: number) => L + (d - f0) / fs * pw, dayAt = (x: number) => f0 + (x - L) / pw * fs;
   const hair2 = pal.alpha(pal.tok('text'), 0.2), shapes: Shape[] = [];
   shapes.push({ k: 'line', x1: L, y1: H - 0.5, x2: W - R, y2: H - 0.5, pen: pen(hair2, 1) });
-  for (const e of inp.lines) shapes.push({ k: 'line', x1: X(e.day), y1: 2, x2: X(e.day), y2: H, pen: pen(pal.alpha(toneInk(pal, e.tone), e.tone === 'change' ? 0.8 : 0.45), 1) });
+  for (const e of inp.lines) shapes.push({ k: 'line', x1: X(e.at), y1: 2, x2: X(e.at), y2: H, pen: pen(pal.alpha(toneInk(pal, e.tone), e.tone === 'change' ? 0.8 : 0.45), 1) });
   const lead1 = ['pv', 'wedge', 'hv', 'ivc', 'ra', 'var', 'sv', 'smv'].find((id) => inp.on.includes(id) && inp.series[id]);
   const s = lead1 ? inp.series[lead1]! : inp.hvpg;
   if (s && s.x.length > 1) {

@@ -14,17 +14,16 @@ import { useUi } from '../../ui-store.ts';
 import { showRows } from '../show-rows.ts';
 import { runFeature } from '../features.ts';
 import { cardFor, normalizeSel, type Verb } from '../../action/cards.ts';
-import { snapOf, sameSnap, type Snap } from '../../action/snap.ts';
+import type { Snap } from '../../action/snap.ts';
+import { useSnap } from '../../action/use-snap.ts';
 import { appAct } from '../../action/act.ts';
 import { envNow } from '../../action/env.ts';
 import { edgeAt, edgeValue, EI } from '../../action/read.ts';
 import { focusCardVerb } from '../../action/card-keys.ts';
-import { updateParams, useParamsTick } from '../../action/params.ts';
+import { updateParams } from '../../action/params.ts';
 import { selectStructure } from '../../action/selection.ts';
 import { goToView, refitFigure } from '../view-actions.ts';
 import { useTests } from '../../tests/store.ts';
-import { useEngine } from '../../../engine/store.ts';
-import { useLens } from '../../../scene/lenses/store.ts';
 import { closeContextMenu, useContextMenu } from './store.ts';
 import { CM_WORDS, BACK_ROW, SUBMENUS, flatRows, groupsFor, menuLabel, placeFloat, showAct, submenuKey, submenuPose, type CmKind, type CmRowId, type CmShowState } from './model.ts';
 import { useBlood } from '../../../scene/blood/options.ts';
@@ -33,19 +32,6 @@ import './context-menu.css';
 
 /** How long the menu takes to leave (a state change: --d-flip), and the entrance is --d-small. */
 const LEAVE_MS = 120;
-
-/** The card's printed state, kept live while the menu is up (the readings roll as the vessel is changed; the card's own hook, ui/action/ActionCard.tsx). */
-function useSnap(card: ReturnType<typeof cardFor>): Snap | null {
-  const [s, setS] = useState<Snap | null>(() => { const e = envNow(); return e && card ? snapOf(card, e) : null; });
-  useEffect(() => {
-    if (!card) { setS(null); return; }
-    const run = () => { const e = envNow(); if (!e) return; const n = snapOf(card, e); setS((p) => (p && sameSnap(p, n) ? p : n)); };
-    run();
-    const off = [useEngine.subscribe(run), useParamsTick.subscribe(run), useLens.subscribe(run), useShell.subscribe((s, p) => { if (s.view !== p.view) run(); })];
-    return () => off.forEach((f) => f());
-  }, [card]);
-  return s;
-}
 
 /** The mmHg, L/min and mm a vessel reads, as the card prints them. */
 function readings(card: NonNullable<ReturnType<typeof cardFor>>, snap: Snap | null): { v: string; u: string }[] {
