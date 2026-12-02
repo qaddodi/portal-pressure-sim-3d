@@ -685,7 +685,12 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       for (const d of dots) if (d.v != null) shapes.push({ k: 'circle', cx, cy: Y(d.v), r: 3.8, fill: d.col, pen: pen(pal.tok('surface'), 1.6) });
     }
   }
-  if (!specs.length) say({ x: L + plotW / 2, y: top + medsH + free / 2, s: 'Nothing chosen. Turn something on under What to graph.', color: t2, anchor: 'middle', size: fs });
+  // an empty chart (nothing chosen, or Clear all): two short lines, so the words fit a phone's plot
+  if (!specs.length) {
+    const ym = top + medsH + free / 2;
+    say({ x: L + plotW / 2, y: ym - fs * 0.7, s: 'Nothing graphed.', color: t2, anchor: 'middle', size: fs, weight: 600 });
+    say({ x: L + plotW / 2, y: ym + fs * 0.8, s: 'Choose lines in What to graph.', color: t3, anchor: 'middle', size: fs });
+  }
   const f = frame();
   return { frame: { ...f, label: `Chart, day ${Math.round(x0)} to ${Math.round(x1)}: ${specs.map((s) => [...(s.zone ? ['HVPG'] : []), ...s.ms.map((m) => (m.id === 'ppg' && inp.stentDay != null ? `${PSG.name} (${m.name})` : m.name))].join(', ')).join('; ')}.` }, geo };
 }

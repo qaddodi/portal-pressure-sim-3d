@@ -31,9 +31,17 @@ export function Chooser({ data, at }: { data: Data; at: number }) {
   const meds = data.meds, procs = useMemo(() => [...new Set(data.lines.filter((l) => l.kind === 'change').map((l) => baseName(l.label)))], [data.lines]);
   // (how many rows and groups the list holds, so the row height shares the room the card gives it: nothing scrolls, nothing is cut off at the foot)
   const shown = GROUPS.map((g) => MEASURES.filter((m) => m.group === g.id && data.series[m.id])).filter((ms) => ms.length), nRows = shown.reduce((a, ms) => a + ms.length, 0);
-  const sized = { '--bt-n': Math.max(1, nRows), '--bt-g': shown.length + (meds.length || procs.length ? 1 : 0) + 1 } as CSSProperties;
+  // (the top row counts as a group head in the room the rows share)
+  const sized = { '--bt-n': Math.max(1, nRows), '--bt-g': shown.length + (meds.length || procs.length ? 1 : 0) + 2 } as CSSProperties;
+  // the whole list at once (owner, 2 Dec: "hide all so nothing to be graphed so I start fresh"): Clear all leaves the chart empty, lines and bars; with nothing drawn the same place puts the usual set back
+  const marks = [...meds.map((m) => m.key), ...procs];
+  const nOn = shown.flat().filter((m) => on[m.id]).length + marks.filter((k) => !hidden.has(k)).length;
   return (
     <div className="bt-choose" style={sized}>
+      <div className="bt-clear">
+        <span>{BT.graphed(nOn)}</span>
+        <button type="button" className="bt-all" onClick={() => { if (nOn) useBig.getState().clearAll(marks); else useBig.getState().usual(); }}>{nOn ? BT.clearAll : BT.usual}</button>
+      </div>
       {GROUPS.map((g) => {
         const ms = MEASURES.filter((m) => m.group === g.id && data.series[m.id]);
         if (!ms.length) return null;

@@ -146,7 +146,27 @@ test('no cursor: the lane titles are the names alone (a reading at the left edge
   const titles = f.shapes.filter((s): s is TextShape => s.k === 'text' && s.weight === 600 && s.y < 400 && /\d/.test(s.s) && s.x < 300 && !/^\d+$/.test(s.s) && !s.s.startsWith('Day'));
   assert.deepEqual(titles.filter((t) => /(mmHg| L|%)$|^\d+\.\d$/.test(t.s)).map((t) => t.s), [], 'no reading in a lane title without the crosshair');
   const none = bigFrame(inp({ on: [], hvpg: null, meds: [], lines: [] }), ctxOf('light', 760)).frame.shapes.filter((s): s is TextShape => s.k === 'text');
-  assert.ok(none.some((t) => /Nothing chosen/.test(t.s)));
+  assert.ok(none.some((t) => /Nothing graphed/.test(t.s)));
+});
+
+test('Clear all (owner, 2 Dec: "hide all so nothing to be graphed so I start fresh"): every measure off and every bar hidden, the record untouched; the same place puts the usual set back; the empty chart says so inside its plot on every width', async () => {
+  const { useBig, DEFAULT_ON } = await import('../src/ui/bigtime/store.ts');
+  const { readFileSync } = await import('node:fs');
+  useBig.getState().clearAll(['carvedilol', 'TIPS']);
+  const st = useBig.getState();
+  assert.ok(Object.values(st.on).every((v) => !v), 'no measure is drawn');
+  assert.ok(st.hidden.has('carvedilol') && st.hidden.has('TIPS'), 'no bar is drawn');
+  useBig.getState().usual();
+  assert.deepEqual(useBig.getState().on, DEFAULT_ON);
+  assert.equal(useBig.getState().hidden.size, 0);
+  const src = readFileSync(new URL('../src/ui/bigtime/Chooser.tsx', import.meta.url), 'utf8');
+  assert.ok(/className="bt-clear"/.test(src) && /clearAll\(marks\)/.test(src) && /usual\(\)/.test(src), 'one control at the top of What to graph, on a phone\'s raised sheet and beside the chart alike');
+  for (const w of [320, 390, 760, 1280]) {
+    const f = bigFrame(inp({ on: [], hvpg: null, meds: [], lines: [] }), ctxOf('dark', w)).frame;
+    const t = f.shapes.filter((s): s is TextShape => s.k === 'text' && /Nothing graphed|Choose lines/.test(s.s));
+    assert.equal(t.length, 2, `${w}: the empty chart says what to do`);
+    for (const x of t) assert.ok(measure(x.s, x.size, x.weight ?? 400) <= w - 20, `${w}: "${x.s}" fits the card`);
+  }
 });
 
 test('every measure has a unit lane and a colour the palette (or its own fallback) gives', () => {
