@@ -5,11 +5,12 @@
 import type { EngineFrame } from '../../engine/hales/host/protocol.d.ts';
 import { removedLabel } from './removed-label.ts';
 import { eventDetail } from './event-words.ts';
+import { stayDaysOf } from '../record/stay.ts';
 
 export type EntryKind = 'start' | 'change' | 'jump' | 'event';
 
 /** What the worker's `snapshot` answers and `restore` takes back. Opaque to the page except for the clock and the parameters. */
-export interface Snap { t: number; day: number; params: unknown; [k: string]: unknown }
+export interface Snap { t: number; day: number; /** seconds since this patient began (the engine's stay clock) */ clockS?: number; params: unknown; [k: string]: unknown }
 
 /** A frozen, self-contained copy of a frame (for a moment pinned in Compare and for History's "Compare with now"). */
 export interface Pinned { P: number[]; metrics: EngineFrame['metrics']; params: unknown; frame: EngineFrame }
@@ -18,6 +19,8 @@ export interface Entry {
   id: number; kind: EntryKind; label: string;
   detail?: string; sev?: string; evId?: string; keys?: string[]; action?: boolean;
   t: number; day: number;
+  /** the moment of the entry in stay days (seconds since this patient began / 86400): the chart places the entry, and the HVPG's hand-over to the PSG, here. A baked entry has no bedside time: `at = day`. Never before its own `day`. */
+  at: number;
   snap?: Snap; frame?: Pinned;
   /** the patient's settings after this entry, for an entry that was not taken on this page (a model patient's history has no snapshot to give: the chart reads the medicines from these) */
   params?: unknown;
@@ -29,7 +32,7 @@ export interface Entry {
   step?: string;
 }
 
-export interface EventIn { id: string; title: string; detail?: string; severity?: string; t: number; day: number }
+export interface EventIn { id: string; title: string; detail?: string; severity?: string; t: number; day: number; clockS?: number }
 
 export interface TimelineHost {
   /** the worker's snapshot of the model now (null or a throw: it could not be taken) */
@@ -64,7 +67,10 @@ export const fmtClock = (t: number, day: number): string => {
 };
 
 const abs = (e: { day: number; t: number }) => e.day * 86400 + e.t;
-const byTime = (a: Entry, b: Entry) => abs(a) - abs(b) || a.id - b.id;
+/** History's order: by stay moment, then (entries that share one, a baked day's) by the model's own day and seconds, then as they came. */
+const byTime = (a: Entry, b: Entry) => a.at - b.at || abs(a) - abs(b) || a.id - b.id;
+/** The stay moment of a frame (or an event, or a snapshot) in stay days. Whole days of it are the disease day, so it is never less than the day itself. */
+export const atOf = (f: { clockS?: number; day?: number; t?: number; gen?: number }): number => Math.max(f.day ?? 0, stayDaysOf(f));
 const clone = <T,>(v: T): T => (v === undefined ? v : structuredClone(v));
 
 /** 2D: timeline.js captureFrame. Typed arrays are copied, so the frame stays what it was when the model moves on. */
@@ -87,7 +93,7 @@ export class Timeline {
   private trimmed_ = false;
   private seq = 0;
   private baseline: unknown = null;
-  private pending: { label: string; timer: unknown } | null = null;
+  private pending: { label: string; timer: unknown; at: number } | null = null;
   private lastEv: Record<string, number> = {};
   /** a timer belongs to the history that made it: a reset cancels every one (2D EXT-HIS-1) */
   private gen = 0;
@@ -143,6 +149,8 @@ export class Timeline {
     if (!snap) { e.snapFailed = true; this.fire(); return; }
     e.snapFailed = false;
     e.snap = snap; e.t = snap.t; e.day = snap.day;
+    // (a change keeps the moment it was made at, not the moment its snapshot was taken; a jump is where it landed)
+    e.at = Math.max(e.at, e.kind === 'jump' ? atOf(snap) : snap.day);
     const f = this.host.frame();
     if (f) e.frame = captureFrame(f, snap.params);
     this.sortEntries();
@@ -156,10 +164,11 @@ export class Timeline {
     this.host.branched?.();
   }
 
-  private push(e: Omit<Entry, 'id' | 't' | 'day'> & { t?: number; day?: number }): Entry {
+  private push(e: Omit<Entry, 'id' | 't' | 'day' | 'at'> & { t?: number; day?: number; at?: number }): Entry {
     this.truncateFuture();
     const f = this.host.frame();
-    const entry: Entry = { ...e, id: ++this.seq, t: e.t ?? f?.t ?? 0, day: e.day ?? f?.day ?? 0 };
+    const day = e.day ?? f?.day ?? 0;
+    const entry: Entry = { ...e, id: ++this.seq, t: e.t ?? f?.t ?? 0, day, at: Math.max(day, e.at ?? (f ? atOf(f) : day)) };
     this.entries_.push(entry);
     if (this.entries_.length > 300) { this.entries_.splice(1, 1); this.trimmed_ = true; }
     this.fire();
@@ -178,7 +187,7 @@ export class Timeline {
 
   /** A change made by the learner (debounced so a slider drag is one entry). The Treat batch calls it on every step of a control. */
   noteChange(label: string): void {
-    if (this.pending) this.host.cancel(this.pending.timer); else this.pending = { label: '', timer: 0 };
+    if (this.pending) this.host.cancel(this.pending.timer); else { const f = this.host.frame(); this.pending = { label: '', timer: 0, at: f ? atOf(f) : 0 }; }
     this.pending.label = this.pending.label || label;
     const mine = ++this.editSeq;
     this.pending.timer = this.host.later(() => { if (this.pending && mine === this.editSeq) this.flush(); }, DEBOUNCE_MS);
@@ -187,7 +196,7 @@ export class Timeline {
   /** Turn a change being typed in into its entry now (Undo, a jump and an action do it first). */
   flush(): void {
     if (!this.pending) return;
-    const fallback = this.pending.label;
+    const fallback = this.pending.label, at = this.pending.at;
     this.host.cancel(this.pending.timer);
     this.pending = null;
     const p = this.host.params();
@@ -198,7 +207,7 @@ export class Timeline {
     this.baseline = clone(p);
     const label = parts.length ? parts.slice(0, 3).join(' · ') + (parts.length > 3 ? ` · +${parts.length - 3} more` : '') : fallback || 'Change';
     const keys = [...after.keys()].filter((k) => before.get(k) !== after.get(k));
-    void this.snapInto(this.push({ kind: 'change', label, keys }));
+    void this.snapInto(this.push({ kind: 'change', label, keys, at }));
   }
 
   /** An engine action (band, fluids, paracentesis…): its own entry. */
@@ -219,7 +228,7 @@ export class Timeline {
       if (this.lastEv[ev.id] != null && now - this.lastEv[ev.id]! < EVENT_REPEAT_MS && ev.severity !== 'critical') continue;
       this.lastEv[ev.id] = now;
       const detail = eventDetail(ev.id, ev.detail);
-      this.push({ kind: 'event', label: ev.title, detail, sev: ev.severity, t: ev.t, day: ev.day, evId: ev.id });
+      this.push({ kind: 'event', label: ev.title, detail, sev: ev.severity, t: ev.t, day: ev.day, at: atOf(ev), evId: ev.id });
       this.sortEntries();
       this.host.announce(`${ev.title}. ${detail || ''}`);
     }
@@ -275,7 +284,7 @@ export class Timeline {
     if (this.pending) this.host.cancel(this.pending.timer);
     this.gen++; this.pending = null; this.lastEv = {};
     this.seq = 0;
-    this.entries_ = entries.map((e) => ({ ...e, id: ++this.seq })); this.trimmed_ = false;
+    this.entries_ = entries.map((e) => ({ ...e, id: ++this.seq, at: Math.max(e.day, e.at ?? e.day) })); this.trimmed_ = false;
     this.cursor_ = -1; this.baseline = clone(baseline); this.fire();
   }
 
@@ -284,7 +293,8 @@ export class Timeline {
   load(s: { entries: Entry[]; cursor: number; baseline: unknown; trimmed?: boolean }): void {
     if (this.pending) this.host.cancel(this.pending.timer);
     this.gen++; this.pending = null; this.lastEv = {};
-    this.entries_ = s.entries; this.cursor_ = s.cursor; this.baseline = s.baseline; this.trimmed_ = !!s.trimmed;
+    // (a kept history from before entries had a stay moment: its day)
+    this.entries_ = s.entries.map((e) => (typeof e.at === 'number' ? e : { ...e, at: e.day })); this.cursor_ = s.cursor; this.baseline = s.baseline; this.trimmed_ = !!s.trimmed;
     // (a history that came from another page, a reload's, has ids this page's counter has not reached: new entries must not share one)
     for (const e of s.entries) if (e.id > this.seq) this.seq = e.id;
     this.fire();
