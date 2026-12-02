@@ -10,23 +10,23 @@ Pictures and the script that drew them: project files `mocks/stain-switcher/` (s
 ## What is built
 - A second view pill: `.nb-views.nb-stain` with its own face (`.vp-face`) and a `.seg` (`#stainSeg`), 8 px above the view pill (`TopBar.tsx` StainPill, `Dock.tsx`). It shares the view pill's code, not a copy of its styles:
   the glass blur (`glass.css` lists `.nb-views > .vp-face`), the sliding choice (`seg-glide.copied.ts` finds every `.seg`), the dock look (`app-10-thumb-dock.css` and `tap-cells.css` name both ids), and every rule that
-  steps `.nb-views` aside for a sheet, a case bar or a talk. `shell.css` holds only the stain's own: where it stands, the tile and the arrival.
+  steps `.nb-views` aside for a sheet, a case bar or a talk. `shell.css` holds only the stain's own: where it stands, the drop and the arrival.
 - Four choices in Show > Stain's order and words (`UI.menus.stain`): Gross, H&E, Trichrome, Reticulin. The same pick as the Show menu (`setStainPick`), so the two always agree.
-- Each word has a rounded tile before it: a tiny micrograph (`figure-switch.ts` TILES): H&E pink with purple nuclei, Trichrome red with a blue collagen band, Reticulin pale pink with black fibres and a pale lumen, Gross a tan
-  (no stain; a placeholder, the figure has no Gross hex). Hexes are the figure's (`trichrome.ts`), pinned by `tests/stain-pill.test.ts`. (His 2 Dec 1:57 AM verdict on these tiles: "the icons suck, more elegant": new options in
-  project files `mocks/stain-switcher/v2/`.)
+- Each word has a drop of stain before it (`figure-switch.ts` DROPS, drawn by `StainTile`): a wash from the stain's light colour to its deep one, one highlight, a hairline edge. H&E pink to purple, Trichrome red to blue,
+  Reticulin pale pink with a net of four black fibres (his pick "R1 Net", 2 Dec 2:55 AM ET), Gross the empty drop (no stain). His 1:57 AM verdict on the first tiles: "the icons suck, more elegant"; he liked the drop
+  ("3 too"), then "let's implement A" (the washed drop). Mocks in project files `mocks/stain-switcher/v2/` and `v3/`. Light colours are the figure's own hexes (`trichrome.ts`), pinned by `tests/stain-pill.test.ts`.
 - It appears only once the camera has ARRIVED at the Lobule (his 1:57 AM note 2): store `landed` is cleared the moment another view is asked for and set once the camera has been still two looks and 250 ms in
   (`view-actions.ts` watchLanding). Not during the flight, not on the Sinusoid, Anatomy or Circuit. It eases in with a short rise (`shell.css`, the surface's own 420 ms) and out the same way.
 - The Lobule's room leaves the pill's 50 px (`stainSlot`, `room.ts`, in `viewRoom`) from the start of the flight, so the lobule lands in the same room before and after the pill arrives; `--stain-lift` lifts the zoom pill
   and the note over it by a transform that glides. The Sinusoid's room is as it was.
 - Not on a screen under 500 px high (a phone held sideways, 390 high): there it would take 50 px of the room, so the pick stays in Show > Stain (`STAIN_PILL_MIN_H`).
-- Widths: 381 px on a laptop or iPad, 334 px from 320 to 419 (tile 16, tighter paddings), the words at 12 px under 360, as the view pill's, and under 320 the tiles go and the four words stay. Every width is held to the screen's
+- Widths: 381 px on a laptop or iPad, 334 px from 320 to 419 (drop 16, tighter paddings), the words at 12 px under 360, as the view pill's, and under 320 the drops go and the four words stay. Every width is held to the screen's
   less 16 px.
 - The dive from the Anatomy into the Lobule: the room now settles with the place (`rig.ts` diveRoomMove, for dives from or to the body), so a lobule room that sits differently from the Anatomy's (the pill moved it 21 px)
   no longer makes the lobule overshoot and creep back.
 
 ## Rule note (docs/HUMANIZED-DESIGN.md section 0)
-It is a raised control of four parts, the allowed choice look, with a picture before each word. The ban on a coloured dot before words is about status; the tile is a picture of the stain, picked by him. Words stay, so
+It is a raised control of four parts, the allowed choice look, with a picture before each word. The ban on a coloured dot before words is about status; the drop is a picture of the stain, picked by him. Words stay, so
 colour never carries the choice alone.
 
 ## Rejected (not built)

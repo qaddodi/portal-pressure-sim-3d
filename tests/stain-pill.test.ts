@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { UI } from '../src/ui/strings.generated.ts';
 import { VIEWS } from '../src/ui/shell/views.ts';
-import { STAIN_ID, stainOfFigure, TILE_HEX, TILES } from '../src/ui/shell/figure-switch.ts';
+import { STAIN_ID, stainOfFigure, TILE_HEX, DROPS, DROP_PATH } from '../src/ui/shell/figure-switch.ts';
 import { stainPillOn, stainSlot, pillSpace, viewRoom, freeRoom, layoutClass, figureRoomInputs, lobuleRoom, sinusoidRoom, STAIN_PILL_MIN_H } from '../src/ui/shell/room.ts';
 import { TRI_HEX, HNE_HEX, RET_HEX } from '../src/scene/lobule/trichrome.ts';
 
@@ -71,12 +71,18 @@ test('the four choices are Show > Stain\'s own words and picks, and the menu and
   assert.equal(stainOfFigure({ trichrome: false }), 'gross');
 });
 
-test('the tiles wear the figure\'s own stain hexes (one source)', () => {
-  assert.equal(TILE_HEX.hneCyto, HNE_HEX.cyto1); assert.equal(TILE_HEX.hneCyto3, HNE_HEX.cyto3); assert.equal(TILE_HEX.hneNucleus, HNE_HEX.nucleus);
-  assert.equal(TILE_HEX.triCyto, TRI_HEX.cyto1); assert.equal(TILE_HEX.triCyto3, TRI_HEX.cyto3); assert.equal(TILE_HEX.triCollagen, TRI_HEX.collagen);
-  assert.equal(TILE_HEX.triDense, TRI_HEX.dense); assert.equal(TILE_HEX.triNucleus, TRI_HEX.nucleus);
-  assert.equal(TILE_HEX.retCyto, RET_HEX.cyto1); assert.equal(TILE_HEX.retLumen, RET_HEX.lumen); assert.equal(TILE_HEX.retFibre, RET_HEX.fibre);
-  for (const k of ['gross', 'hne', 'trichrome', 'reticulin'] as const) assert.ok(TILES[k].length > 2, `${k} has a tile`);
+test('the drops wear the figure\'s own stain hexes (one source) and each stain has its own drop', () => {
+  assert.equal(TILE_HEX.hneCyto, HNE_HEX.cyto1); assert.equal(TILE_HEX.hneNucleus, HNE_HEX.nucleus);
+  assert.equal(TILE_HEX.triCyto, TRI_HEX.cyto1); assert.equal(TILE_HEX.triCollagen, TRI_HEX.collagen); assert.equal(TILE_HEX.triDense, TRI_HEX.dense);
+  assert.equal(TILE_HEX.retCyto, RET_HEX.cyto1); assert.equal(TILE_HEX.retFibre, RET_HEX.fibre);
+  for (const k of ['gross', 'hne', 'trichrome', 'reticulin'] as const) assert.ok(DROPS[k].from && DROPS[k].to && DROPS[k].edge, `${k} has a drop`);
+  assert.equal(DROPS.gross.empty, true, 'Gross, with no stain, is the empty drop'); assert.equal(DROPS.hne.empty, undefined);
+  assert.equal(DROPS.reticulin.fibres!.length, 4, 'reticulin carries its net of four fibres'); assert.equal(DROPS.hne.fibres, undefined);
+  assert.equal(new Set(['gross', 'hne', 'trichrome', 'reticulin'].map((k) => DROPS[k as 'hne'].from + DROPS[k as 'hne'].to)).size, 4, 'no two drops share a colour pair');
+});
+test('the drop is one svg outline (a tip over a circle), drawn by the pill and clipped for the net', () => {
+  assert.match(DROP_PATH, /^M50 5 L[\d.]+ [\d.]+ A31 31 0 1 1 [\d.]+ [\d.]+ Z$/);
+  assert.match(pill, /clipPath/); assert.match(pill, /d\.fibres &&/); assert.match(pill, /className="ns-drop"/);
 });
 
 // ---- built as a second view pill: shared code, not copied styles (owner, 2 Dec 2026: the glass, the sliding choice) ----
@@ -90,7 +96,7 @@ test('every dock-pill rule that names #viewSeg names #stainSeg beside it, so the
   for (const [name, text] of [['app-10-thumb-dock.css', app10], ['tap-cells.css', cells]] as const)
     for (const line of text.split('\n')) if (/\.nb-views[^{]*#viewSeg/.test(line.split('{')[0]!)) assert.match(line.split('{')[0]!, /:is\(#viewSeg, #stainSeg\)/, `${name}: ${line.slice(0, 80)}`);
 });
-test('the stain\'s own css states no glass, fill or choice look of its own: where it stands, the tile, the paddings and the arrival', () => {
+test('the stain\'s own css states no glass, fill or choice look of its own: where it stands, the drop, the paddings and the arrival', () => {
   const block = css.slice(css.indexOf('/* The stain pill (docs/approved/stain-pill.md'));
   for (const prop of ['backdrop-filter', 'background:', 'box-shadow: 0 0 1px', 'color-mix(in srgb, var(--text) 9%']) assert.ok(!block.includes(prop), `no ${prop} here`);
   assert.match(block, /> \.nb-views\.nb-stain \{ --nb-gap: 8px; --nb-h: 42px; bottom: calc\(100% \+ var\(--nb-gap\) \+ var\(--nb-h\) \+ var\(--nb-gap\)\)/);
@@ -115,10 +121,10 @@ function widthAt(vw: number): number {
   // (the view pill's own 359 and 299 rules reach this pill too through the shared selector: the words step to 12 px, the paddings to 10 and 6; the stain's own rules, later and heavier, set theirs)
   if (vw <= 359) font = 12;
   apply(css.slice(css.indexOf(BTN + ' {') + BTN.length + 2).split('}')[0]!, 'btn');
-  apply(/\.ns-tile \{([^}]*)\}/.exec(css)![1]!, 'tile');
+  apply(/\.ns-drop \{([^}]*)\}/.exec(css)![1]!, 'tile');
   for (const m of css.matchAll(/@media \(max-width: (\d+)px\) \{([^@\n]*)\}\s*(?=\n|$)/g)) {
     if (vw > +m[1]!) continue;
-    for (const r of m[2]!.matchAll(/(\.nb-views\.nb-stain #stainSeg button|\.ns-tile) \{([^}]*)\}/g)) apply(r[2]!, r[1] === BTN ? 'btn' : 'tile');
+    for (const r of m[2]!.matchAll(/(\.nb-views\.nb-stain #stainSeg button|\.ns-drop) \{([^}]*)\}/g)) apply(r[2]!, r[1] === BTN ? 'btn' : 'tile');
   }
   const t = hideTile ? 0 : tile, g2 = hideTile ? 0 : gap;
   const seg = Object.values(TEXT14).map((w) => padL + t + g2 + (w * font / 14) * 1.04 + padR);
