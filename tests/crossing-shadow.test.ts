@@ -165,14 +165,17 @@ test('the band starts at the line the vertex stage really drew: the artery\'s he
 // Plan 18: the band falls only on a vessel. The stencil bit that only vessel surfaces write gates the shadow, so the liver and the page never carry a second outline.
 import { MeshBasicMaterial, AlwaysStencilFunc, EqualStencilFunc, ReplaceStencilOp, KeepStencilOp } from 'three';
 import { readFileSync } from 'node:fs';
+import { STENCIL } from '../src/scene/compositor.ts';
 import { VESSEL_STENCIL, markVesselStencil, shadowStencil } from '../src/scene/vessels/cel-ink.ts';
 import { partOf } from '../src/engine/hales/portal/topology.js';
 
 test('the shadow draws only where a vessel surface wrote the vessel bit, and writes nothing', () => {
   const m = shadowStencil(new MeshBasicMaterial()), w = markVesselStencil(new MeshBasicMaterial());
-  assert.equal(VESSEL_STENCIL, 4);
-  assert.deepEqual([m.stencilFunc, m.stencilRef, m.stencilFuncMask, m.stencilWriteMask, m.stencilZPass], [EqualStencilFunc, 4, 4, 0, KeepStencilOp]);
-  assert.deepEqual([w.stencilFunc, w.stencilRef, w.stencilFuncMask, w.stencilWriteMask, w.stencilZPass], [AlwaysStencilFunc, 4, 4, 4, ReplaceStencilOp]);
+  // (the bit is the registry's: compositor.ts STENCIL.VESSEL, its own since GFX-11; it was the caudate lobe's bit 4)
+  assert.equal(VESSEL_STENCIL, STENCIL.VESSEL);
+  const v = STENCIL.VESSEL;
+  assert.deepEqual([m.stencilFunc, m.stencilRef, m.stencilFuncMask, m.stencilWriteMask, m.stencilZPass], [EqualStencilFunc, v, v, 0, KeepStencilOp]);
+  assert.deepEqual([w.stencilFunc, w.stencilRef, w.stencilFuncMask, w.stencilWriteMask, w.stencilZPass], [AlwaysStencilFunc, v, v, v, ReplaceStencilOp]);
 });
 
 test('the tube, the veil copy and the skin copies write the vessel bit; the shadow reads it; the strand ink, the gut and the vessels use disjoint bits', () => {
@@ -182,9 +185,9 @@ test('the tube, the veil copy and the skin copies write the vessel bit; the shad
   assert.match(vo, /shadowStencil\(new ShaderMaterial\(\{ name: 'vessel crossing shadow'/);
   assert.match(sk, /markVesselStencil\(markBlends\(new ShaderMaterial\(\{\s*name: 'skin'/);
   const cel = readFileSync('src/scene/materials/cel.ts', 'utf8'), gut = readFileSync('src/scene/organs/layer.ts', 'utf8');
-  assert.match(cel, /stencilRef = 1; this\.ink\.stencilFuncMask = 1; this\.ink\.stencilWriteMask = 1;/);
-  assert.match(gut, /stencilRef = 2; m\.stencilFuncMask = 2; m\.stencilWriteMask = 2;/);
-  assert.equal(1 & 2 & VESSEL_STENCIL, 0); assert.equal((1 | 2) & VESSEL_STENCIL, 0);
+  assert.match(cel, /stencilRef = STENCIL\.MICRO_INK; this\.ink\.stencilFuncMask = STENCIL\.MICRO_INK; this\.ink\.stencilWriteMask = STENCIL\.MICRO_INK;/);
+  assert.match(gut, /stencilRef = STENCIL\.GUT_FILL; m\.stencilFuncMask = STENCIL\.GUT_FILL; m\.stencilWriteMask = STENCIL\.GUT_FILL;/);
+  assert.equal(STENCIL.MICRO_INK & STENCIL.GUT_FILL & VESSEL_STENCIL, 0); assert.equal((STENCIL.MICRO_INK | STENCIL.GUT_FILL | STENCIL.CAUDATE | STENCIL.REVEAL) & VESSEL_STENCIL, 0, 'no other owner writes the vessel bit');
 });
 
 test('two pieces of one vein are a run-on, not a join: the band runs straight through the piece joint, and a real branch there still sets the fade', () => {

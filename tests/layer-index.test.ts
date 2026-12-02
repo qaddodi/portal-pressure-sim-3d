@@ -2,9 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, type Object3D } from 'three';
-import { LayerIndex, LayerPass, MASK_LAYERS, layerListsOf, visibleChain } from '../src/scene/layers.ts';
+import { GLOW_LAYER, LayerIndex, LayerPass, MASK_LAYERS, ORGAN_BACK_LAYER, ORGAN_GLOW_LAYER, ORGAN_MAP_LAYER, layerListsOf, visibleChain } from '../src/scene/compositor.ts';
 import { CelScene } from '../src/scene/scene.ts';
-import { GLOW_LAYER, ORGAN_BACK_LAYER, ORGAN_GLOW_LAYER, ORGAN_MAP_LAYER } from '../src/scene/layers.ts';
 
 const mesh = (...layers: number[]): Mesh => { const m = new Mesh(new BoxGeometry(), new MeshBasicMaterial()); m.layers.disableAll(); for (const l of layers) m.layers.enable(l); return m; };
 /** What the renderer's own walk would draw for a camera on `mask`: every visible-chain renderable on those layers. */

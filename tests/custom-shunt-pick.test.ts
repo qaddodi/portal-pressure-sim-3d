@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { CelScene } from '../src/scene/scene.ts';
 import { CUSTOM_EDGES } from '../src/scene/circuit/data.copied.ts';
 import { GLOW_LAYER } from '../src/scene/glow.ts';
-import { VESSEL_LAYER } from '../src/scene/layers.ts';
+import { VESSEL_LAYER } from '../src/scene/compositor.ts';
 import { sceneSource } from './helpers/scene-source.ts';
 import { customShuntCourse, nearestOn } from '../src/scene/circuit/custom-course.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';

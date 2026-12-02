@@ -7,7 +7,7 @@ import { flowTarget } from '../flow-rate.ts';
 import { quietOf } from '../camera/quiet.ts';
 import { glowGate } from '../highlight.ts';
 import { lookOf } from '../focus-reveal/reveal.ts';
-import { VESSEL_LAYER } from '../layers.ts';
+import { VESSEL_LAYER } from '../compositor.ts';
 import { clock } from '../../clock/frame.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';

@@ -3,7 +3,7 @@
 // they were used. Here: every bit has one owner, in every pass; every stencil assignment in the figure reads the registry; the order bands say what the comments always claimed.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ORDER, PASSES, STENCIL, STENCIL_USERS, GUT_RENDER, SKIN_COPY_LAYER, SKIN_COPY_ORDER, organOrder, CAMERA_LAYERS } from '../src/scene/compositor.ts';
+import { CAMERA_LAYERS, EVERY_ORGAN, GUT_RENDER, OCCLUSION, ORDER, PASSES, SINK_BEHIND, SKIN_COPY_LAYER, SKIN_COPY_ORDER, STENCIL, STENCIL_USERS, occludersOf, occlusionWords, organOrder, organsBehind, organsInFront, shownBy, sinks, sinksBehind, vesselsBehind } from '../src/scene/compositor.ts';
 import { ORGAN_ORDER, REVEAL_STENCIL } from '../src/scene/organs/layer.ts';
 import { VESSEL_STENCIL } from '../src/scene/vessels/cel-ink.ts';
 import { POOL_ORDER } from '../src/scene/disease/ascites-pool.ts';
@@ -70,4 +70,82 @@ test('the vessels pass: tubes, the veil copy, the crossing shadow, the thread, t
   assert.ok(ORDER.inspector > ORDER.glow && ORDER.inspector < ORDER.device, 'the inspector\'s markers over the glow, just before the devices');
   assert.deepEqual([...SKIN_COPY_ORDER], [ORDER.vesselTube, ORDER.vesselTube, ORDER.vesselVeil]);
   assert.deepEqual([...SKIN_COPY_LAYER], [PASSES.vessels.layer, PASSES.organs.layer, PASSES.vessels.layer]);
+});
+
+// ---- the occlusion table ---------------------------------------------------------------------------------------------------------------------------------------------------
+import { BACK_EDGES, IVC_EDGES } from '../src/scene/anatomy/source.ts';
+import { ORGAN_VEIL } from '../src/scene/organ-veil/config.ts';
+import { FOCI } from '../src/scene/focus-reveal/config.ts';
+import { JUNCTION_PIECES } from '../src/engine/hales/portal/topology.js';
+
+test('every row names real organs and a view where it is true; no vessel appears in two rows', () => {
+  for (const r of OCCLUSION) {
+    assert.ok(r.ids.length > 0 && r.behind.length > 0 && r.views.length > 0, r.id);
+    for (const o of r.behind) assert.ok(EVERY_ORGAN.includes(o), `${r.id}: ${o} is an organ the figure draws`);
+    if (r.kind === 'organ') for (const o of r.ids) assert.ok(EVERY_ORGAN.includes(o), `${r.id}: ${o} is an organ the figure draws`);
+    assert.ok(r.views.every((v) => v === 'body'), `${r.id}: only the Anatomy figure has organs to be behind (nothing switches on the view's name at run time)`);
+  }
+  const vessels = OCCLUSION.filter((r) => r.kind === 'vessel').flatMap((r) => r.ids);
+  assert.equal(new Set(vessels).size, vessels.length, 'a vessel is in one row');
+});
+
+test('the vessels drawn behind the organs are the same ten as before the table (the 2D figure\'s list, pieces included), and every cava piece sinks', () => {
+  // the list the 2D figure's paths.copied.ts held until 2 Dec: the hosts and the pieces the junction table had cut them into
+  const before = ['IVC_IS', 'IVCS_RA', 'SVC_RA', 'V_UP', 'ILI_IVC', 'C7', 'C9', 'IVC_IS_1', 'ILI_IVC_1', 'SVC_RA_1'];
+  const pieces = JUNCTION_PIECES as Record<string, readonly string[]>;
+  const whole = new Set(before.flatMap((id) => (pieces[id] ? [...pieces[id]!] : [id])));
+  assert.deepEqual([...BACK_EDGES].sort(), [...whole].sort());
+  assert.deepEqual(vesselsBehind().sort(), ['C7', 'C9', 'ILI_IVC', 'IVCS_RA', 'IVC_IS', 'SVC_RA', 'V_UP']);
+  for (const id of IVC_EDGES) assert.ok(sinks(id), `${id}: the cava sinks behind an organ that covers it`);
+  for (const id of BACK_EDGES) if (!IVC_EDGES.has(id)) assert.equal(sinks(id), false, `${id}: only the cava sinks`);
+  assert.equal(sinks('SV'), false); assert.equal(sinks('IVC_ISX'), false);
+});
+
+test('the organ veil and the focus reveal read the table: their lists are the table\'s rows', () => {
+  assert.deepEqual([...ORGAN_VEIL.behind], ['kidney-l', 'spleen', 'caudate']);
+  assert.deepEqual([...ORGAN_VEIL.inFront], ['liver', 'stomach', 'duodenum', 'bowel', 'colon']);
+  assert.deepEqual(organsBehind(), [...ORGAN_VEIL.behind]); assert.deepEqual(organsInFront(), [...ORGAN_VEIL.inFront]);
+  const gej = FOCI.find((f) => f.id === 'gej')!;
+  assert.deepEqual([...gej.occluders], ['liver']); assert.deepEqual([...gej.shows], ['stomach']);
+  assert.deepEqual(occludersOf('gej'), ['liver']); assert.deepEqual(shownBy('gej'), ['stomach']);
+  assert.deepEqual(occludersOf('none'), []);
+  assert.equal(new Set(organsBehind().filter((o) => organsInFront().includes(o))).size, 0, 'an organ is behind or in front, never both');
+});
+
+test('the table reads as sentences a physician can check, and the switch turns the cava rule off', () => {
+  const words = occlusionWords();
+  assert.equal(words.length, OCCLUSION.length);
+  assert.ok(words.some((w) => /^cava \(IVC_IS, ILI_IVC, IVCS_RA\): behind every organ in the Anatomy view\. The veil treats it as behind wherever an organ covers it/.test(w)), words.join('\n'));
+  assert.ok(words.some((w) => /^stomach: behind liver in the Anatomy view\. While the camera frames the gej, liver fades round it\./.test(w)));
+  assert.ok(words.some((w) => /^kidney-l, spleen, caudate: behind liver, stomach, duodenum, bowel, colon in the Anatomy view\./.test(w)));
+  assert.equal(SINK_BEHIND, true);
+  assert.deepEqual(sinksBehind().sort(), ['ILI_IVC', 'IVCS_RA', 'IVC_IS']);
+});
+
+import type { Mesh, ShaderMaterial } from 'three';
+import { CelScene } from '../src/scene/scene.ts';
+import type { VesselObject } from '../src/scene/vessels/vessel-object.ts';
+import { setSmoothJoins, smoothJoinsOn } from '../src/scene/vessels/join-mode.ts';
+
+test('in the built scene every cava tube sinks behind the organs and no other vessel does; a junction skin sinks when one of its arms does', () => {
+  const was = smoothJoinsOn(); setSmoothJoins(true);
+  const s = new CelScene({ joins: 'mesh2' });
+  try {
+    const sunk = s.vessels.filter((o) => o.toon.uniforms.ovlSink!.value === 1).map((o) => o.edge!.id).sort();
+    const cava = [...IVC_EDGES].filter((id) => s.vessels.some((o) => o.edge!.id === id)).sort();
+    assert.ok(cava.length >= 3, 'the cava is built');
+    assert.deepEqual(sunk, cava, 'exactly the cava sinks');
+    for (const o of s.vessels as VesselObject[]) assert.equal(o.behindOrgans, BACK_EDGES.has(o.edge!.id), `${o.edge!.id}: a veil copy exactly where the table says`);
+    type Built = { draw?: { copies: readonly Mesh[] }; arms: Array<{ id: string }> };
+    const built = ((s as unknown as { skins: { built: Built[] } }).skins.built).filter((b) => b.draw);
+    let withCava = 0;
+    for (const b of built) {
+      const u = (b.draw!.copies[0]!.material as ShaderMaterial).uniforms.ovlSink;
+      assert.ok(u, 'every skin program has the uniform');
+      const any = b.arms.some((a) => sinks(a.id));
+      assert.equal(u!.value, any ? 1 : 0);
+      if (any) withCava++;
+    }
+    assert.ok(withCava > 0, 'a skin with a cava arm exists and sinks');
+  } finally { s.dispose(); setSmoothJoins(was); }
 });

@@ -2,6 +2,7 @@
 // transit-map line. They are real vessel tubes (the same shader, so the lens colour, the width and the flow marks follow the engine) laid along their map course; they carry the morph's
 // attributes with the body course set equal to the map course, so the map's quarter turn takes them along, and they are drawn only as the map comes in (the ramp of the change) -
 // the body never shows them. Each fades with the map and with its own presence (a branch with its parent; the caudate lane while a slide is about the caudate; a shunt while open).
+import { VESSEL_LAYER } from '../compositor.ts';
 import { Float32BufferAttribute, Group, Vector3 } from 'three';
 import { peelAt, peelRank } from './peel.ts';
 import { EDGES } from '../../engine/hales/portal/topology.js';
@@ -77,8 +78,6 @@ export function customEnds(id: string, dmm: number): MapEnds | null {
 const MIN_BRANCH_W = 1.2;
 /** The caudate lane's own colour is its vein's; this is how long it takes to come in or go (ms), as a vessel that comes and goes does. */
 const EASE_MS = 320;
-/** The camera layer of everything drawn over the organs (scene.ts VESSEL_LAYER). */
-const VESSEL_LAYER = 1;
 
 /** A course (map units) as scene points, even in arc length and dense enough that corners keep their rounding. */
 function scenePoints(dense: readonly (readonly [number, number])[]): Vector3[] {

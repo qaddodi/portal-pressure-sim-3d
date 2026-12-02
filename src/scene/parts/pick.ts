@@ -6,7 +6,7 @@ import { FAINT_ONLY_LAYER } from '../vessels/vessel-object.ts';
 import { x2d } from '../frame2d.ts';
 import { type FigureHit, organHit } from '../organs/pick.ts';
 import { type LobuleHit } from '../lobule/index.ts';
-import { VESSEL_LAYER } from '../layers.ts';
+import { VESSEL_LAYER } from '../compositor.ts';
 import { COURSES } from '../circuit/course.ts';
 import { mapToScene, turnScenePt } from '../circuit/map.ts';
 import type { CelScene } from '../scene.ts';

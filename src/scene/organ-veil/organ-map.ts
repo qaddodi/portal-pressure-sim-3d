@@ -4,7 +4,7 @@
 import { Color, DepthStencilFormat, DepthTexture, LinearFilter, MeshBasicMaterial, DoubleSide, NearestFilter, UnsignedByteType, UnsignedInt248Type, WebGLRenderTarget, type Camera, type Scene, type WebGLRenderer } from 'three';
 import { ORGAN_VEIL_U, resetOrganVeil } from './uniforms.ts';
 import { sceneKey } from './scene-key.ts';
-import { ORGAN_BACK_LAYER, ORGAN_MAP_LAYER, layerListsOf } from '../layers.ts';
+import { ORGAN_BACK_LAYER, ORGAN_MAP_LAYER, layerListsOf } from '../compositor.ts';
 
 const WHITE = new MeshBasicMaterial({ color: 0xffffff, side: DoubleSide, fog: false });
 const tmp = new Color();

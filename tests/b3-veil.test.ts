@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CelScene } from '../src/scene/scene.ts';
-import { BACK_EDGES } from '../src/scene/vessels/paths.copied.ts';
+import { BACK_EDGES } from '../src/scene/anatomy/source.ts';
 import { CAVA_LIKE } from '../src/scene/vessels/fades.ts';
 import { FAINT_ONLY_LAYER } from '../src/scene/vessels/vessel-object.ts';
 import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';

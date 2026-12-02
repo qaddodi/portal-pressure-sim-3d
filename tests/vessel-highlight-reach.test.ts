@@ -1,6 +1,6 @@
 // A tapped vein is lit on its own and fades out a short way past its ends: it never runs on through the liver to light the cava, the shunts and every collateral (iPhone, 20 Nov: "i'm only
 // choosing the portal vein; why am i highlighting everything"). And the lobule's tapped part has a mark of its own shape (lobule/mark.ts), where it had none.
-import { GLOW_LAYER } from '../src/scene/layers.ts';
+import { GLOW_LAYER } from '../src/scene/compositor.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CelScene } from '../src/scene/scene.ts';

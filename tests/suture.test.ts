@@ -11,7 +11,7 @@ import { SutureSet, SUTURE_FS, SUTURE_VS, isSewn, seamReach } from '../src/scene
 import { SEWN_IDS, seamsFor, seamAtA } from '../src/scene/vessels/seams.ts';
 import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
 import { PROCEDURE_MARKS_GLSL, SEAM_STITCH_GLSL, SWELL_OF_GLSL } from '../src/scene/vessels/glsl-shared.ts';
-import { BACK_EDGES } from '../src/scene/vessels/paths.copied.ts';
+import { BACK_EDGES } from '../src/scene/anatomy/source.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { armTube } from '../src/scene/vessels/skin/braid-arm.ts';
 import { seamState } from '../src/scene/vessels/shape.ts';

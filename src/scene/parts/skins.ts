@@ -25,7 +25,7 @@ import { markSpeed } from '../flow.ts';
 import { CelObject } from '../materials/cel.ts';
 import { indexOf } from '../../engine/vessel-data.ts';
 import { trunkJoin } from '../disease/host.ts';
-import { VESSEL_LAYER } from '../layers.ts';
+import { VESSEL_LAYER } from '../compositor.ts';
 import { clock } from '../../clock/frame.ts';
 import { COURSES } from '../circuit/course.ts';
 import { mapDepthOf, mouthDepthOf } from '../circuit/map-depth.ts';

@@ -1,4 +1,4 @@
-import { ORDER } from '../compositor.ts';
+import { FAINT_ONLY_LAYER, ORDER, sinks } from '../compositor.ts';
 import { CIRC_ARTERY, CIRC_BED, MIN_PX } from '../circuit/width.ts';
 import { vdbgDefines, vdbgUniforms } from './debug-view.ts';
 import { HI_NONE } from '../materials/shaders.ts';
@@ -23,7 +23,6 @@ import { SKIN_CUT_C_NONE, SKIN_CUT_NONE, SKIN_HIDDEN, SKIN_HOLE_NONE } from './s
 import { GLOW_LAYER } from '../glow.ts';
 import type { BoundsKeeper, Displacement } from '../bounds.ts';
 import { attributeMax, tubeDisplacement } from '../bounds.ts';
-import { FAINT_ONLY_LAYER } from '../layers.ts';
 
 /** Uniforms every vessel shares: the two lens textures held for the crossfade, their stream colours, and the cross-fade itself. */
 export interface LensShared {
@@ -95,7 +94,7 @@ export interface ReshapeFrame { arrays: Map<string, Float32Array>; length: numbe
 /** What a blend between two key frames touches, worked out once for the pair (vessel-object.ts lerpPlanSteps). */
 export interface LerpPlan { a: ReshapeFrame; b: ReshapeFrame; spans: { name: string; lo: number; hi: number; dir: boolean }[]; sphere: { c: [number, number, number]; r: number } | null }
 
-export { FAINT_ONLY_LAYER };   // (numbered in layers.ts, with every other camera layer)
+export { FAINT_ONLY_LAYER };   // (numbered in compositor.ts, with every other camera layer)
 /** The draw order of a vessel's veil copy (over the organs, after the vessels): what a clot in a vein behind the organs follows (disease/clots.ts). */
 export const VEIL_ORDER = ORDER.vesselVeil;
 /** The copies' shares of a vessel that is not behind the organs, or one that is shown whole: its front copy alone (`copyShares`). */
@@ -134,7 +133,8 @@ export class VesselObject extends CelObject {
         lensGradA: lens.lensGradA, lensLaneA: lens.lensLaneA, lensModeA: lens.lensModeA, lensRawA: lens.lensRawA, lensGradB: lens.lensGradB, lensLaneB: lens.lensLaneB, lensModeB: lens.lensModeB, lensRawB: lens.lensRawB,
         laneColA: lens.laneColA, laneColB: lens.laneColB, lensMix: lens.lensMix,
         ...vdbgUniforms('tube'),   // (the inspector's view of the tubes: none without ?inspect, debug-view.ts)
-        tOrgCol: ORGAN_VEIL_U.tOrgCol, tOrgDep: ORGAN_VEIL_U.tOrgDep, ovlP: ORGAN_VEIL_U.ovlP, ovlC: ORGAN_VEIL_U.ovlC,   // (the organ veil: organ-veil/, one set shared by every vessel)
+        // (the organ veil: organ-veil/, one set shared by every vessel; ovlSink is the vessel's own, the occlusion table's)
+        tOrgCol: ORGAN_VEIL_U.tOrgCol, tOrgDep: ORGAN_VEIL_U.tOrgDep, ovlP: ORGAN_VEIL_U.ovlP, ovlC: ORGAN_VEIL_U.ovlC, ovlSink: { value: 0 },
       },
       defines: vdbgDefines(),
     })));
@@ -523,6 +523,8 @@ export class VesselObject extends CelObject {
    *  organs is the same one-draw tube as any vessel's). `faint`: the cava (F_VEIL), drawn only as that copy. `overLayer` is the camera layer of what is drawn over the organs. */
   setBehindOrgans(overLayer: number, faint: boolean): void {
     if (this.veil) return;
+    // (the occlusion table's cava rule: where an organ covers it on screen the veil reads it as deep behind the organ, whatever the depth says; scene/compositor.ts OCCLUSION)
+    this.toon.uniforms.ovlSink!.value = sinks(this.edge?.id ?? '') ? 1 : 0;
     const mat = markVesselStencil(markBlends(new ShaderMaterial({ name: 'vessel veil', vertexShader: this.toon.vertexShader, fragmentShader: this.toon.fragmentShader, uniforms: this.toon.uniforms, precision: 'highp', side: DoubleSide, transparent: false, depthWrite: true, defines: { VEIL: 1, ...vdbgDefines() } })));
     if (this.tip) setBlendState(mat, true);   // (a fade zone blends; nothing else does)
     const mesh = new Mesh(this.toonMesh.geometry, mat);

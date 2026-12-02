@@ -12,7 +12,7 @@ import { NETWORK_BY_ID } from '../vessels/network.ts';
 import { geo3 } from '../procedures/route-placed.ts';
 import { EUS_GLUE_ROUTE, EUS_GLUE_TARGET, coilReach, layCoil, pointOn } from './probes/copied/eus-scope.copied.js';
 import { DeviceObject } from './device-object.ts';
-import { inVesselPass } from '../layers.ts';
+import { inVesselPass } from '../compositor.ts';
 import { DEVICE_SIDES, WIRE_SIDES, allocTube, makeRings, showRings, writeRings } from './tube-rings.ts';
 
 type P2 = [number, number];
