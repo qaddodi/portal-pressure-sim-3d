@@ -45,13 +45,13 @@ test('the page shows no picture of the retired 2D app, carries the app\'s own tw
   const html = handoutHTML(d, [], 'https://x.test/app/');
   assert.doesNotMatch(html, /<img|<figure|brand\/handout/);
   assert.match(html, /font-family: 'Inter'; [^}]*url\(https:\/\/x\.test\/app\/fonts\/inter-latin\.woff2\)/);
-  assert.match(html, /font-family: 'Source Serif 4'; [^}]*source-serif-4-latin\.woff2/);
+  assert.match(html, /font-family: 'Fraunces'; [^}]*fraunces-latin\.woff2/);
   assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
   assert.match(html, /<button type="button" id="print" hidden>Print or save as PDF<\/button>/);
   assert.doesNotMatch(handoutHTML(d, [], 'https://x.test/a"b/'), /url\([^)]*"/, 'an odd address writes no font rule');
   // (the faces and ranges are fonts.css's own)
   const css = readFileSync('public/fonts/fonts.css', 'utf8');
-  const faces = css.matchAll(/font-family: '(Inter|Source Serif 4)';[^}]*?src: url\(([\w-]+\.woff2)\)[^}]*?unicode-range: ([^;]+);/g);
+  const faces = css.matchAll(/font-family: '(Inter|Fraunces)';[^}]*?src: url\(([\w-]+\.woff2)\)[^}]*?unicode-range: ([^;]+);/g);
   for (const m of faces) assert.ok(html.includes(`url(https://x.test/app/fonts/${m[2]}) format('woff2'); unicode-range: ${m[3]};`), m[2]);
 });
 

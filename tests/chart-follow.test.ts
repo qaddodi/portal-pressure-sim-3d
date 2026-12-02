@@ -2,7 +2,7 @@
 // reading keeps the hidden and stent rules at every scale.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { followNow, followTol, twoFinger, type FollowIn } from '../src/ui/bigtime/moves.ts';
+import { followNow, followTol, type FollowIn } from '../src/ui/bigtime/moves.ts';
 import { presetWindow, visitAt, SEC, type PresetView } from '../src/ui/bigtime/presets.ts';
 import { heroOf, hvpgOver, overWords } from '../src/ui/bigtime/hero.ts';
 import { HV_STENTED } from '../src/engine/hv-flag.ts';
@@ -41,14 +41,6 @@ test('a move under half a pixel is not made', () => {
 });
 test('the tolerance is two pixels of the window, never under 0.3 s', () => {
   assert.ok(followTol(10 * SEC, 1000) >= 0.3 * SEC && followTol(86400, 1000) === 172.8);
-});
-test('two fingers zoom about the day under them and pan with them, inside [2 s, the stay]', () => {
-  const full: [number, number] = [0, 40];
-  const z = twoFinger([10, 30], full, 2, 20, 0);
-  assert.deepEqual(z.map((v) => +v.toFixed(6)), [15, 25]);
-  const pan = twoFinger([10, 30], full, 1, 20, 4);
-  assert.deepEqual(pan, [14, 34]);
-  for (const f of [1e-9, 1e9]) for (const sh of [-1e9, 1e9]) { const w = twoFinger([10, 30], full, f, 20, sh); assert.ok(w[0] >= 0 && w[1] <= 40 && w[1] - w[0] >= 2 * SEC - 1e-12); }
 });
 test('a visit is found by a moment inside it, and not between two', () => {
   const vs = [{ a: 1, b: 1.1, day: 1 }, { a: 5, b: 5.2, day: 5 }, { a: 9, b: 9.5, day: 9 }];

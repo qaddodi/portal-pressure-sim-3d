@@ -25,8 +25,8 @@ import { useBox } from './use-box.ts';
 import { useGlide } from './use-glide.ts';
 import { ChartHead } from './Header.tsx';
 import { useFollowLive } from './follow.ts';
-import { twoFinger, followTol } from './moves.ts';
-import { MIN_WIN, SEC, atHead, keyMove, presetWindow, toHead, visitAt, visitWindow, type Preset, type PresetView, type Win } from './presets.ts';
+import { LINEAR, floorAt, followTol, panPaced, toHeadPaced, zoomPaced } from './moves.ts';
+import { MIN_WIN, SEC, atHead, keyMove, presetWindow, visitAt, visitWindow, type Preset, type PresetView, type Win } from './presets.ts';
 import { BT } from './words.ts';
 
 const GRIP = 10;
@@ -66,7 +66,7 @@ export function TimelineCard() {
     if (preset && preset !== 'all' && !win) { const w = presetWindow(preset, view(useBig.getState().pin)); if (w) set({ win: slid(w, full) }); }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preset, win, hasSpan]);
-  const goNow = () => { const h = chartRecord.head(); if (win && h != null) eased(slid(toHead(win, h), full), useBig.getState().preset); };
+  const goNow = () => { const h = chartRecord.head(); if (win && h != null) eased(toHeadPaced(win, h, axis(), full), useBig.getState().preset); };
 
   const geo = useRef<Geo | null>(null);
   // the plot's own left room as the last frame laid it (it follows the words' size); before the first frame, by width
@@ -88,12 +88,23 @@ export function TimelineCard() {
     if (!g) return w1;
     return Math.max(full[0], Math.min(full[1], g.dayAt(clientX - (rect.current?.left ?? 0))));
   };
+  // the axis the chart is drawn on (the paced one) and where the pointer is on it: every zoom and pan is made there, so the point under the pointer stays under it
+  const axis = () => geo.current?.pace ?? LINEAR;
+  const fracOf = (clientX: number): number => {
+    const g = geo.current;
+    return g ? Math.max(0, Math.min(1, (clientX - (rect.current?.left ?? 0) - g.L) / Math.max(1, g.w - g.L - g.R))) : 0.5;
+  };
+  // zoom `factor` about the pointer, never narrower than the record holds there
+  const zoomBy = (base: Win, factor: number, clientX: number): [number, number] => {
+    const at = dayOf(clientX);
+    return zoomPaced(base, full, axis(), factor, at, fracOf(clientX), floorAt(chartRecord.visits(), at));
+  };
   const measureBox = (el: HTMLElement) => { const b = readBox(el); rect.current = { left: b.left, top: b.top, w: b.width }; };
   // the window now, as the store has it (a hand's moves come faster than the card draws): moves are made from this, never from the drawn one
   const now = (): Win => useBig.getState().win ?? full;
   // a window a hand made: the whole run is "All", anything else is no preset
   const put = (w: readonly [number, number]) => { if (w[1] - w[0] >= full[1] - full[0] - 1e-9) set({ win: null, preset: 'all' }); else hand(w); };
-  const zoomAt = (clientX: number) => { zoomedAt.current = clock.nowReal(); eased(zoomed(now(), full, 4, dayOf(clientX))); };
+  const zoomAt = (clientX: number) => { zoomedAt.current = clock.nowReal(); eased(zoomBy(now(), 4, clientX)); };
   const onEnter = (e: RPointerEvent<HTMLDivElement>) => measureBox(e.currentTarget);
   const onDown = (e: RPointerEvent<HTMLDivElement>) => {
     measureBox(e.currentTarget);
@@ -108,7 +119,7 @@ export function TimelineCard() {
     if (touches.current.size === 2 && pinch.current) {
       // two fingers: the spread zooms and the midpoint's move pans, about the day that was under the midpoint
       const [a, b] = [...touches.current.values()], d = Math.abs(a!.x - b!.x), mx = (a!.x + b!.x) / 2, p = pinch.current;
-      if (p.d > 8 && d > 8) { snapSoon(); put(twoFinger(now(), full, d / p.d, dayOf(p.mx), dayOf(p.mx) - dayOf(mx))); }
+      if (p.d > 8 && d > 8) { snapSoon(); put(zoomPaced(now(), full, axis(), d / p.d, dayOf(p.mx), fracOf(mx), floorAt(chartRecord.visits(), dayOf(p.mx)))); }
       pinch.current = { d, mx };
       return;
     }
@@ -153,11 +164,11 @@ export function TimelineCard() {
     snapSoon();
     const dx = e.deltaX * k, dy = e.deltaY * k;
     if (e.shiftKey || Math.abs(dx) > Math.abs(dy)) {
-      const step = (Math.abs(dx) > Math.abs(dy) ? dx : dy) * (base[1] - base[0]) / Math.max(1, rect.current?.w ?? L.rectW);
-      put(slid([base[0] + step, base[1] + step], L.full));
+      const g = geo.current, px = (Math.abs(dx) > Math.abs(dy) ? dx : dy) / Math.max(1, g ? g.w - g.L - g.R : L.rectW);
+      put(panPaced(base, L.full, axis(), px));
       return;
     }
-    put(zoomed(base, L.full, Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0022)), dayOf(e.clientX)));
+    put(zoomBy(base, Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0022)), e.clientX));
   };
   const plotEl = useRef<HTMLDivElement | null>(null), wheelRef = useRef(onWheel);
   wheelRef.current = onWheel;
@@ -176,8 +187,11 @@ export function TimelineCard() {
     e.preventDefault();
     // (Alt with an arrow still moves the pinned day, as the arrows did before they panned)
     if (e.altKey && m.kind === 'pan') { const at = shown ?? w1, step = Math.max(SEC, w / 40); set({ pin: Math.max(full[0], Math.min(full[1], at + Math.sign(m.by) * step)) }); return; }
-    if (m.kind === 'pan') put(slid([base[0] + m.by * w, base[1] + m.by * w], full));
-    else if (m.kind === 'zoom') put(zoomed(base, full, m.factor, shown ?? (base[0] + base[1]) / 2));
+    if (m.kind === 'pan') put(panPaced(base, full, axis(), m.by));
+    else if (m.kind === 'zoom') {
+      const ax = axis(), mid = shown ?? ax.day((ax.at(base[0]) + ax.at(base[1])) / 2);
+      put(zoomPaced(base, full, ax, m.factor, mid, undefined, floorAt(chartRecord.visits(), mid)));
+    }
     else if (m.kind === 'now') goNow();
     else eased(slid([full[0], full[0] + w], full));
   };
