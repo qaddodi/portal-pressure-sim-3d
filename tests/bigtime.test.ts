@@ -104,7 +104,9 @@ test('the TIPS opens to its route, its stent and the numbers before and after', 
   const get = (k: string) => rows.find((r) => r[0] === k)?.[1];
   assert.equal(get('Stent'), '8 mm × 8 cm');
   assert.equal(get('Shunt fraction'), '22% → 42%');
-  assert.equal(get('HVPG'), '11.7 → 5.3 mmHg');
+  // (a TIPS is a stent: no HVPG row, the gradient across the stent with its target, F-17)
+  assert.equal(get('HVPG'), undefined);
+  assert.match(get('Portosystemic gradient') ?? '', /mmHg, target under 12$/);
   assert.equal(get('Route'), 'Right portal vein to right hepatic vein');
   assert.ok(isTips(['tips'], { tips: { on: true } }) && !isTips(['drug:x'], { tips: { on: true } }) && !isTips(['tips'], { tips: { on: false } }));
   assert.equal(readingsAt(84, { pv: SER.pv, ivc: SER.ivc, hvpg: HV }), 'HVPG 5.3 · PV 12.5 · PPG 5.1');
@@ -246,7 +248,7 @@ test('the chart is one tap from the timeline bar: a Chart button beside Compare,
   assert.ok(/className="tl-pin tl-chart"[^\n]*toggle\('timeline'\)/.test(bar), 'the bar has a Chart button that toggles the chart');
   assert.ok(bar.indexOf('tl-pin tl-chart') < bar.indexOf('className="tl-pin" aria-pressed={comparing}'), 'it sits before Compare');
   assert.ok(/className="rd-chart"[^\n]*toggle\('timeline'\)[^\n]*<span>Chart<\/span>/.test(bar), 'the readout row has the word Chart that toggles the chart');
-  assert.ok(/upright \? <ChartWord \/> : <Tile id="ppg"/.test(bar), 'upright: HVPG stays, the Chart word takes PPG\'s place');
+  assert.ok(/upright \? <ChartWord \/> : stented \? null : <Tile id="ppg"/.test(bar), 'upright: HVPG stays, the Chart word takes PPG\'s place');
   assert.ok(/LOBULE_TILES\.slice\(0, upright \? 1 : LOBULE_TILES\.length\)/.test(bar) && /\{upright && <ChartWord \/>\}/.test(bar), 'upright in the lobule: Sinusoids stays, Portal in gives its place');
   assert.ok(!/open\('timeline'\)/.test(bar), 'the jump menu no longer carries the row the button replaced');
   const css = readFileSync(new URL('../src/ui/css3d-over-2d.css', import.meta.url), 'utf8');

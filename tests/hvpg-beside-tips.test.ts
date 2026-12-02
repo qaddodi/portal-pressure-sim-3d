@@ -95,7 +95,6 @@ const PENDING: Record<string, string> = {
   'src/ui/shell/context-menu/model.ts': 'the context menu names the HVPG test',
   'src/ui/shell/context-menu/ContextMenu.tsx': 'the context menu opens the HVPG test',
   'src/ui/talk/HvpgTool.tsx': 'the HVPG talk\'s catheter tool (a teaching instrument, drawn for a patient with no stent)',
-  'src/ui/widgets/instruments.tsx': 'the HVPG talk\'s catheter instrument',
   'src/ui/charts/small/frame.ts': 'the small multiples chart',
   'src/ui/charts/small/model.ts': 'the small multiples chart',
   'src/ui/charts/trace/frame.ts': 'the pressure trace chart',
