@@ -32,7 +32,7 @@ import { x2d, x3, y2d, y3 } from '../frame2d.ts';
 import { OrganArt } from './organ-art.ts';
 import { caudateAnchor3, caudateGeometry, caudateScale } from './caudate.ts';
 import { mapX, mapY, planeMap, unmapBox, unmapX, unmapY } from './placed-map.ts';
-import { ORGAN_PRE_FS, organPreVs } from './organ-shader.ts';
+import { organPreFs, organPreVs } from './organ-shader.ts';
 import { poleEnds, scaleAbout, placedPoint } from './organ-axis.ts';
 /** Smoothing passes of the shade normal (the outline's own is 8: this one keeps the pillow's turn, a lighter hand). */
 
@@ -132,7 +132,7 @@ function useOrganShader(o: CelObject, g: BufferGeometry, id: string, depth: { va
     m.stencilWrite = true; m.stencilRef = STENCIL.GUT_FILL; m.stencilFuncMask = STENCIL.GUT_FILL; m.stencilWriteMask = STENCIL.GUT_FILL;
     m.stencilFunc = NotEqualStencilFunc; m.stencilFail = KeepStencilOp; m.stencilZFail = KeepStencilOp; m.stencilZPass = ReplaceStencilOp;
     if (r.pre !== undefined) {   // (the gut's depth pass: no colour, the nearest wall's depth, dropped where the part is cut or faded away as its fill is)
-      const pre = new ShaderMaterial({ name: 'organ gut depth', vertexShader: organPreVs(!!g.getAttribute('esoA'), !!g.getAttribute('cutA')), fragmentShader: ORGAN_PRE_FS, colorWrite: false, depthWrite: true, transparent: true, uniforms: { fade: m.uniforms.fade! },
+      const pre = new ShaderMaterial({ name: 'organ gut depth', vertexShader: organPreVs(!!g.getAttribute('esoA'), !!g.getAttribute('cutA')), fragmentShader: organPreFs(!!g.getAttribute('cutA')), colorWrite: false, depthWrite: true, transparent: true, uniforms: { fade: m.uniforms.fade! },
         polygonOffset: true, polygonOffsetFactor: PRE_DEPTH_FACTOR, polygonOffsetUnits: PRE_DEPTH_UNITS });
       const pm = new Mesh(g, pre);
       pm.renderOrder = r.pre; pm.name = 'gut-depth'; pm.raycast = () => {};

@@ -91,16 +91,10 @@ function DopplerBack(): ReactNode {
 }
 
 const ORGANS = [['liver', 'Liver'], ['spleen', 'Spleen']] as const;
-const VIEWS = [['scope', 'Scope'], ['wall', 'Wall']] as const;
 /** FibroScan's back (docs/approved/card-edit.md): the organ the exam reads. */
 function FibroBack(): ReactNode {
   const [{ organ }, setTune] = useTuneOf('fibroscan');
   return row('Organ', <Words label="Organ" items={ORGANS} value={organ} onPick={(o) => setTune({ organ: o })} />);
-}
-/** Endoscopy's back (A1): the scope's view or the varix wall. */
-function EndoBack(): ReactNode {
-  const [{ view }, setTune] = useTuneOf('endoscopy');
-  return row('View', <Words label="View" items={VIEWS} value={view} onPick={(v) => setTune({ view: v })} />);
 }
 
 /** The cross-section's back: the vessel the picture shows, from the vessels the Doppler probe can sample (each has its own lumen, a stent's included). */
@@ -111,6 +105,6 @@ function LumenBack(): ReactNode {
 
 /** The back of a card: its settings, laid over the picture's place (the picture keeps its size under it). */
 export function CardBack({ id }: { id: BackId }): ReactNode {
-  const body = id === 'doppler' ? <DopplerBack /> : id === 'fibroscan' ? <FibroBack /> : id === 'endoscopy' ? <EndoBack /> : <LumenBack />;
+  const body = id === 'doppler' ? <DopplerBack /> : id === 'fibroscan' ? <FibroBack /> : <LumenBack />;
   return <div className="wg-back" role="group" aria-label={`${BACKS[id]} settings`}><p className="wg-bs">Settings for this card</p>{body}</div>;
 }

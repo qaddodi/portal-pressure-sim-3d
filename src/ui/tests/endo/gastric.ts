@@ -21,8 +21,8 @@ import type { ScopeSite } from '../../../scene/devices/probes/state.ts';
 
 /** The words of the gastric view (beside ENDO_WORDS, which are the esophagus's). */
 export const GASTRIC_WORDS = {
-  /** the Endoscopy tab's one switch: the two places the scope looks, and the esophageal varix's wall (ENDO_WORDS.views' 'wall') */
-  choices: [['eso', 'Esophagus'], ['gas', 'Stomach'], ['wall', 'Wall mechanics']] as const,
+  /** the Endoscopy tab's one switch: the two places the scope looks, and nothing else (owner, 2 Dec: the tab is the scope's views only) */
+  choices: [['eso', 'Esophagus'], ['gas', 'Stomach']] as const satisfies readonly (readonly [ScopeSite, string])[],
   position: 'Retroflexed in the stomach · cardia and fundus',
   viewAria: 'Retroflexed endoscopic view of the gastric cardia and fundus',
   type: 'Type',

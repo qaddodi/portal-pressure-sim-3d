@@ -143,11 +143,6 @@ test('a chart\'s own height shrinks with its card\'s fit (2D `.pz-curve { height
   for (const p of ['evgraph/frame.ts', 'curve/frame.ts', 'curve/course-frame.ts', 'menu/frame.ts', 'trace/frame.ts']) assert.match(src(`src/ui/charts/${p}`), /fitHeight\(/, p);
 });
 
-test('the stress figure of the varix wall wraps in the phone\'s narrow column instead of running past the card (iPhone audit, Cirrhosis in pregnancy 5)', () => {
-  const css = src('src/ui/deck-ui.css');
-  assert.match(css, /\.wall-big\.wall-big \{ white-space: normal; min-width: 0;/);
-});
-
 test('the card\'s words, the tool room and the chart box measure after the observer\'s delivery (ResizeObserver loop, ascites 8, compared 13, measuring 14)', () => {
   for (const p of ['src/ui/cards/CardFrame.tsx', 'src/ui/talk/tool-room.ts', 'src/ui/charts/Chart.tsx']) {
     const s = src(p);

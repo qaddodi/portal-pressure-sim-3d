@@ -267,21 +267,33 @@ void main() {
   gl_Position = c;
 }`;
 
-/** The approved placement's gut depth pass (layer.ts GUT_RENDER `pre`): each gut part's depth before any gut fill, no colour, so a pixel keeps only the nearest wall of the one gut surface. A part's own alpha (`esoA`: the rectum's
- *  fade) and the stomach's cut (`cutA`) drop it where its fill is gone, and so does the body's dissolve below one half; attributes a part has not got are not read. */
+/**
+ * The one rule for where the stomach's cut (placed.ts stomachCut) drops a fragment: the cut's attribute, INTERPOLATED across the triangle, below one half. The fill, its outline and the gut's
+ * depth pass all discard by this exact line, and none may step the attribute per vertex first: a triangle across the cut then keeps a different part of itself in each pass, the depth pass wrote
+ * a wall the fill had cut away, the funnel behind it lost the depth test, and the page showed through along the pylorus as a dark seam (tests/gut-cut-one-rule.test.ts).
+ */
+export const CUT_DISCARD = 'if (vCut < 0.5) discard;';
+
+/**
+ * The approved placement's gut depth pass (layer.ts GUT_RENDER `pre`): each gut part's depth before any gut fill, no colour, so a pixel keeps only the nearest wall of the one gut surface. A part's
+ * own alpha (`esoA`: the rectum's fade) and the stomach's cut (`cutA`, by CUT_DISCARD, the fill's own line) drop it where its fill is gone, and so does the body's dissolve below one half;
+ * attributes a part has not got are not read.
+ */
 export const organPreVs = (esoA: boolean, cutA: boolean): string => /* glsl */ `
-${esoA ? 'attribute float esoA;\n' : ''}${cutA ? 'attribute float cutA;\n' : ''}varying float vA;
+${esoA ? 'attribute float esoA;\n' : ''}${cutA ? 'attribute float cutA;\nvarying float vCut;\n' : ''}varying float vA;
 void main() {
-  vA = ${esoA ? 'esoA' : '1.0'} * ${cutA ? 'step(0.5, cutA)' : '1.0'};
-  // (the SAME expression, in the same order, as the fill's ORGAN_VS: P * (MV * p), never (P * MV) * p. The fill is depth-tested against this pass, and a phone's GPU rounds the two orders apart by a step
+  vA = ${esoA ? 'esoA' : '1.0'};
+${cutA ? '  vCut = cutA;\n' : ''}  // (the SAME expression, in the same order, as the fill's ORGAN_VS: P * (MV * p), never (P * MV) * p. The fill is depth-tested against this pass, and a phone's GPU rounds the two orders apart by a step
   //  of the depth buffer, so half a wall's pixels lost to their own depth and showed the page through: black specks on the stomach and the gut, iPhone 24 Nov. layer.ts also pushes this pass back by PRE_DEPTH_*)
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * mv;
 }`;
-export const ORGAN_PRE_FS = /* glsl */ `
+/** The depth pass's fragment shader; with the cut (`cutA`) it also discards by CUT_DISCARD. */
+export const organPreFs = (cutA: boolean): string => /* glsl */ `
 uniform float fade;
 varying float vA;
-void main() {
+${cutA ? 'varying float vCut;\n' : ''}void main() {
   if (vA * fade < 0.5) discard;
-  gl_FragColor = vec4(0.0);
+${cutA ? `  ${CUT_DISCARD}\n` : ''}  gl_FragColor = vec4(0.0);
 }`;
+export const ORGAN_PRE_FS = organPreFs(false);

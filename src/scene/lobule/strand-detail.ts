@@ -9,6 +9,7 @@
 import { Plane, Ray, Vector3 } from 'three';
 import type { Camera, Object3D } from 'three';
 import { PLATE_PX } from './plate.ts';
+import { D_SMALL } from '../../ui/motion.ts';
 
 /** The window's side in px: 2560, 26 MB, with a window about as wide as the screen that is about one window px for each device px the screen has across it (the plate's own picture was 0.4). */
 export const DETAIL_PX = 2560;
@@ -21,7 +22,9 @@ export const DETAIL_STEP = 1.1;
 /** The widest and the narrowest window, as a share of the plate (past the widest the plate's own picture is already near its size). */
 export const DETAIL_MAX_S = 0.7, DETAIL_MIN_S = 0.05;
 /** How long the camera must rest before a window is painted (ms), and how long a window takes to fade in and out. */
-export const DETAIL_REST_MS = 350, DETAIL_FADE_MS = 220;
+export const DETAIL_REST_MS = 350;
+/** The window fades on the stain's own time (240 ms, the pill highlight's: trichrome.ts TRI_EASE_MS), so the fine fibres leave and return in step with the plate, the cells and the neighbours. */
+export const DETAIL_FADE_MS = D_SMALL;
 
 /** A rectangle of the plate in its uv, u from the left and v from the TOP (the strands' canvas rows). */
 export interface UvRect { u0: number; u1: number; v0: number; v1: number }
