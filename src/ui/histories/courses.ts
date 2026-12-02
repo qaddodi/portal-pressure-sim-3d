@@ -15,10 +15,19 @@
 //   Cardiac cirrhosis: congestion from a failing right heart; diuretics, then the valve and the heart treated; the HVPG stays normal throughout.
 import type { Course } from './types.ts';
 import type { CaseLook } from '../case/types.ts';
+import { ANTIBIOTIC_LINE, BLEED } from '../../clinical/source.ts';
 
-/** Antibiotic prophylaxis is part of every variceal bleed's first hour (Baveno VIII: ceftriaxone, 1 g a day, for up to 7 days), whoever bleeds and wherever: each course's vasoactive step says it, and
- *  tests/bleed-bundle.test.ts keeps that true of every course that has a bleed. */
-export const ANTIBIOTICS = 'Antibiotic prophylaxis from the start: ceftriaxone, 1 g a day, for up to 7 days.';
+/** The bleed's regimen (the drug, its dose and days, the antibiotic, the banding interval) is said in src/clinical/source.ts and nowhere else: a history's words are built from it, and
+ *  tests/clinical-source.test.ts keeps the talks' words equal to it. Antibiotic prophylaxis is part of every variceal bleed's first hour (Baveno VIII 5.10 and 5.11 give the class; the dose and
+ *  the days are AASLD 2024, a source named in the talks' notes, never on a screen), whoever bleeds and wherever: each course's vasoactive step says it, and tests/bleed-stops.test.ts keeps that true of
+ *  every course that has a bleed. */
+export const ANTIBIOTICS = ANTIBIOTIC_LINE;
+
+/** The vasoactive step of a bleed: octreotide (the US drug; the engine's own drug id), its dose, how long it runs, and terlipressin named once as the alternative outside the US. */
+const VASO = BLEED.vasoactive;
+const vasoOn = { drugs: { [VASO.drug]: true } };
+const vasoOff = { [VASO.drug]: false };
+const vasoDetail = (what: string) => `${what} ${VASO.label}, ${VASO.dose}. ${VASO.alternativeNote} ${ANTIBIOTICS}`;
 
 /** "Look closer here" at a stop (ui/case): the Tests cards a course opens (tests/panes.ts PaneId; tests/case-shots.test.ts keeps every one real). */
 const L = {
@@ -47,9 +56,9 @@ export const COURSES: readonly Course[] = [
       { day: 20, id: 'carvedilol', set: { drugs: { carvedilol: true } }, detail: 'Started once the portal hypertension was clinically significant.' },
       { day: 42, id: 'egd', scope: true, note: { title: 'Endoscopy', detail: 'Large varices with red wale signs, even on carvedilol.', sev: 'danger' } },
       { day: 70, id: 'bleed', act: 'bleed' },
-      { day: 70, id: 'vasoactive', set: { drugs: { terlipressin: true } }, label: 'Terlipressin', detail: `A vasoactive drug for the bleed, for three days. ${ANTIBIOTICS}` },
+      { day: 70, id: 'vasoactive', set: vasoOn, label: VASO.label, detail: `${vasoDetail('A vasoactive drug for the bleed:')} Three days.` },
       { day: 70, id: 'band', act: 'band', detail: 'Endoscopic band ligation at the first endoscopy.' },
-      { day: 73, id: 'tips', set: { drugs: { terlipressin: false, carvedilol: false }, tips: { on: true, d: 8 } },
+      { day: 73, id: 'tips', set: { drugs: { ...vasoOff, carvedilol: false }, tips: { on: true, d: 8 } },
         detail: 'Pre-emptive, within 72 hours of the bleed: a patient at high risk of rebleeding. The beta-blocker is not needed with a TIPS.' },
     ],
     story: 'On carvedilol from Day {carvedilol}, the patient bled on Day {bleed}. A vasoactive drug and a band the same day, then a pre-emptive TIPS on Day {tips}.',
@@ -172,9 +181,9 @@ export const COURSES: readonly Course[] = [
     quiet: ['albumin'], settle: 8,
     steps: [
       { day: 10, id: 'bleed', act: 'bleed' },
-      { day: 10, id: 'vasoactive', set: { drugs: { terlipressin: true } }, label: 'Terlipressin', detail: `2 mg every 4 hours for the first 48 hours, then 1 mg every 4 hours, for up to 5 days. ${ANTIBIOTICS} A restrictive transfusion (hemoglobin 7 to 8 g/dL) alongside.` },
+      { day: 10, id: 'vasoactive', set: vasoOn, label: VASO.label, detail: `${vasoDetail('A vasoactive drug until the TIPS:')} A restrictive transfusion (hemoglobin 7 to 8 g/dL) alongside.` },
       { day: 10, id: 'band', act: 'band', detail: 'Endoscopy within 12 hours: a spurting varix, banded. Active bleeding at endoscopy in a Child-Pugh B patient is a reason for a pre-emptive TIPS.' },
-      { day: 11, id: 'tips', set: { drugs: { terlipressin: false }, tips: { on: true, d: 8 } },
+      { day: 11, id: 'tips', set: { drugs: vasoOff, tips: { on: true, d: 8 } },
         detail: 'A covered 8 mm TIPS within 24 hours of the bleed (Baveno VIII: within 72 hours, the sooner the better) for a Child-Pugh B patient who was bleeding at endoscopy. The vasoactive drug stops; no beta-blocker is needed with a TIPS.' },
       { day: 45, id: 'confusion', note: { title: 'Confusion after the TIPS', detail: 'Hepatic encephalopathy, grade 2, in the first weeks: lactulose, titrated to two or three soft stools a day. The stent stays at 8 mm because it cleared.', sev: 'caution' } },
     ],
@@ -241,10 +250,10 @@ export const COURSES: readonly Course[] = [
     quiet: ['albumin'],
     steps: [
       { day: 20, id: 'bleed', act: 'bleed' },
-      { day: 20, id: 'vasoactive', set: { drugs: { terlipressin: true } }, label: 'Terlipressin', detail: `A vasoactive drug for the bleed, for four days. ${ANTIBIOTICS}` },
+      { day: 20, id: 'vasoactive', set: vasoOn, label: VASO.label, detail: `${vasoDetail('A vasoactive drug for the bleed:')} Four days.` },
       { day: 20, id: 'band', act: 'band', detail: 'Banding at endoscopy: large varices, and no cirrhosis on the biopsy. The HVPG is normal because the block is before the sinusoids, and it says nothing of the bleeding risk (Baveno VIII).' },
-      { day: 24, id: 'carvedilol', set: { drugs: { terlipressin: false, carvedilol: true } }, detail: 'Secondary prophylaxis: a beta-blocker with banding, 12.5 mg a day.' },
-      { day: 48, id: 'band2', act: 'band', detail: 'Banding again, every 2 to 4 weeks, until the varices are gone.' },
+      { day: 24, id: 'carvedilol', set: { drugs: { ...vasoOff, carvedilol: true } }, detail: 'Secondary prophylaxis: a beta-blocker with banding, 12.5 mg a day.' },
+      { day: 48, id: 'band2', act: 'band', detail: `Banding again, ${BLEED.evl.interval}, until the varices are gone.` },
       { day: 76, id: 'band3', act: 'band', detail: 'The third session: the varices are small and the program ends. Endoscopy again at 3 to 6 months, then every year.' },
     ],
     story: 'Large varices bleed on Day {bleed} with an HVPG that is normal. A band and a vasoactive drug that day, carvedilol from Day {carvedilol}, and two more bands, to Day {band3}. The HVPG stays low, and the PPG, from the portal vein, stays high.',
@@ -266,10 +275,10 @@ export const COURSES: readonly Course[] = [
     quiet: ['albumin'], settle: 14,
     steps: [
       { day: 20, id: 'bleed', act: 'bleed', site: 'GV' },
-      { day: 20, id: 'vasoactive', set: { drugs: { terlipressin: true } }, label: 'Terlipressin', detail: `A vasoactive drug for the bleed from a gastric varix, for up to 5 days. ${ANTIBIOTICS}` },
+      { day: 20, id: 'vasoactive', set: vasoOn, label: VASO.label, detail: `${vasoDetail('A vasoactive drug for the bleed from a gastric varix:')} Up to ${VASO.days.replace(' to ', ' to ')} days.` },
       { day: 20, id: 'glue', scope: true, set: { occluded: { C2: true } }, stopsBleed: 'Bleeding controlled by EUS coils and glue', label: 'EUS coils and glue',
         detail: 'Endoscopy within 12 hours. A band cannot close a varix this large: EUS-guided coils hold cyanoacrylate glue in it, the varix is obliterated and the bleeding stops (Baveno VIII). The gastrorenal shunt stays open, so it is closed next.' },
-      { day: 23, id: 'brto', set: { drugs: { terlipressin: false }, occluded: { C5: true } }, label: 'BRTO', detail: 'Balloon-occluded retrograde transvenous obliteration of the gastrorenal shunt, three days after the bleed. The varix thromboses; the portal pressure and the ascites can rise afterwards.' },
+      { day: 23, id: 'brto', set: { drugs: vasoOff, occluded: { C5: true } }, label: 'BRTO', detail: 'Balloon-occluded retrograde transvenous obliteration of the gastrorenal shunt, three days after the bleed. The varix thromboses; the portal pressure and the ascites can rise afterwards.' },
       { day: 40, id: 'carvedilol', scope: true, set: { drugs: { carvedilol: true } }, detail: 'Endoscopy after the BRTO finds new large esophageal varices: carvedilol, 12.5 mg a day.' },
       { day: 47, id: 'band', act: 'band', detail: 'The first band session on the new esophageal varices.' },
       { day: 75, id: 'band2', act: 'band', detail: 'A second session, a month on.' },

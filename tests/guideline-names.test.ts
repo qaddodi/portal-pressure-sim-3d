@@ -5,6 +5,7 @@ import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
 import { HVPG_COPIED } from '../src/decks/hvpg.copied.ts';
 import { loadSource } from '../src/decks/source.ts';
+import { PTIPS } from '../src/clinical/source.ts';
 
 // Project rule: Baveno VIII is the only guideline the talks name on screen. Where it is silent (doses, red wale signs, recanalization rates), the claim stays and its
 // source is named in the speaker notes only (scripts/source-edits.mjs, run by every deck generator). Every string of a talk is on screen (title, line, cite, ask, sides,
@@ -56,15 +57,16 @@ test('the two stiffness slides that set AASLD against Baveno VIII are Baveno VII
   assert.deepEqual(c.sides!.map((s) => s.who), ['Baveno VIII', 'What decides it']);
 });
 
-// Owner ruling C6 (27 Nov 2026): the pre-emptive TIPS criterion is written ">20 mmHg" on every slide that states it as the rule (a trial's own entry criterion, such as Monescillo's, is the trial's).
-test('preemptive TIPS HVPG threshold is written >20 mmHg in the teaching decks (C6)', () => {
+// Owner ruling C6 (27 Nov 2026) made the pre-emptive TIPS criterion ">20 mmHg" on the advice of an earlier external review. It was reversed on 2 Dec 2026 (review finding F-14): Baveno VIII
+// statement 5.31 reads "HVPG ≥20 mmHg at the time of AVB" (">20" was Baveno VI/VII's wording). The wording, its source and the check now live in src/clinical/source.ts and
+// tests/clinical-source.test.ts; this file keeps only the rule that the criterion is written the way the source writes it in the teaching decks.
+test('preemptive TIPS HVPG threshold is written ≥20 mmHg in the teaching decks (Baveno VIII 5.31, src/clinical/source.ts)', () => {
   for (const { id, deck } of DECKS) {
-    if (id === 'landmark-trials') continue;
     const on: { at: string; text: string }[] = []; walk(deck, id, on, []);
-    for (const { at, text } of on) assert.doesNotMatch(text, /HVPG ≥\s?20 mmHg|HVPG of ≥20|HVPG 20 mmHg or more/, `${at}`);
+    for (const { at, text } of on) assert.doesNotMatch(text, /HVPG (?:of )?(?:>|more than|above|over)\s?20 mmHg/, `${at}`);
   }
   const t = JSON.stringify(DECKS.find((d) => d.id === 'choose-treatment')!.deck);
-  assert.match(t, /an HVPG >20 mmHg/);
+  assert.match(t, new RegExp(`${PTIPS.phrase}`));
 });
 
 // The same rule for the app's own words: About, the menu's thresholds line, the tile help, the chart gallery and the flowcharts. About's reference list keeps its

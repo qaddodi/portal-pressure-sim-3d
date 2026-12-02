@@ -115,7 +115,7 @@ test('the cirrhosis bleed reads as the course: a tap and a TIPS show what they d
   const { s } = await storyIn('hist-bleed');
   const keys = storyOf(s).flatMap((c) => c.moments).filter((m) => m.type === 'key');
   const tips = keys.find((m) => m.head.title === 'TIPS 8 mm')!;
-  assert.deepEqual(tips.head.also, ['Carvedilol stopped', 'Terlipressin stopped'], '"No carvedilol" is said as a stop');
+  assert.deepEqual(tips.head.also, ['Carvedilol stopped', 'Octreotide stopped'], '"No carvedilol" is said as a stop');
   assert.equal(tips.kind, 'Procedure');
   assert.equal(tips.nums.when, '8 days later');
   const ppg = tips.nums.rows.find((r) => r.k === 'ppg')!;
@@ -125,7 +125,7 @@ test('the cirrhosis bleed reads as the course: a tap and a TIPS show what they d
   assert.equal(bleed.kind, 'Emergency'); assert.equal(bleed.head.title, 'Esophageal varix ruptured');
   assert.deepEqual(bleed.then.map((t) => t.title), [], 'the rupture stands alone');
   assert.equal(done.head.title, 'Band (EVL)'); assert.equal(done.kind, 'Procedure');
-  assert.deepEqual(done.then.map((t) => t.title), ['Terlipressin', 'Bleeding controlled by banding']);
+  assert.deepEqual(done.then.map((t) => t.title), ['Octreotide', 'Bleeding controlled by banding']);
   assert.equal(keys.filter((m) => m.day === 70).length, 2);
   const carv = keys.find((m) => m.head.title === 'Carvedilol')!;
   assert.equal(carv.nums.mode, 'day', 'a medicine\'s start is not credited with a week of the disease');
@@ -139,7 +139,7 @@ test('the cirrhosis bleed reads as the course: a tap and a TIPS show what they d
 
 test('the derived chapters: before treatment, the first start of each medicine, each procedure; a patient who comes on a medicine begins on it', async () => {
   const { s } = await storyIn('hist-bleed');
-  assert.deepEqual(storyOf(s).map((c) => [c.from, c.label]), [[0, 'Before treatment'], [20, 'On carvedilol'], [70, 'On terlipressin'], [73, 'After the TIPS']]);
+  assert.deepEqual(storyOf(s).map((c) => [c.from, c.label]), [[0, 'Before treatment'], [20, 'On carvedilol'], [70, 'On octreotide'], [73, 'After the TIPS']]);
   const { s: a } = await storyIn('hist-ascites');
   assert.deepEqual(storyOf(a).map((c) => [c.from, c.label]), [[0, 'On diuretics'], [110, 'After the TIPS']]);
   const { s: g } = await storyIn('hist-brto');

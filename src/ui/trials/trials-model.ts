@@ -2,7 +2,8 @@
 // the rules that keep trials out, a row's two lines, and the pips. The 2D words are kept as they are; nothing here touches the page. A trial's numbers are its own, never the model's.
 import { TRIALS, BAVENO_VIII, type Trial } from '../charts/trial/trials.generated.ts';
 import { fitTrial, failedRows, openDefining, groupOf, countWords, whyNot, lcFirst, stillNeeded, FITS_HEAD, FITS_WORDS, NOT_IN_MODEL } from '../charts/trial/trial-fit.generated.js';
-import { hvpgSev, ppgSev, PTIPS_HVPG } from '../../engine/hales/portal/pressure-cuts.js';
+import { hvpgSev, ppgSev } from '../../engine/hales/portal/pressure-cuts.js';
+import { ptipsByHvpg } from '../../clinical/source.ts';
 import { hvpgBlockedBy } from '../../engine/hv-flag.ts';
 import { fmt } from '../charts/fmt.ts';
 export { lcFirst };
@@ -133,12 +134,12 @@ export const rxOn = (rx: Rx, p: unknown): boolean => {
 /** Whether a trial has a band ligation arm: its Model line says that ligation treats the varix, not the pressure (TC-T5). */
 export const hasEvlArm = (t: Trial | null | undefined): boolean => (t?.arms || []).some((a) => /band ligation|\bEVL\b/i.test(a.label));
 
-/** Baveno VIII 5.31 checked against the patient's HVPG (TC-A2): the HVPG >20 rule is the one the model can check. */
+/** Baveno VIII 5.31 checked against the patient's HVPG (TC-A2): the HVPG ≥20 rule (clinical/source.ts PTIPS) is the one the model can check. */
 export function today531(hvpg: number | null | undefined, bleeding: boolean): string {
   if (!Number.isFinite(hvpg)) return 'This patient: HVPG not measured.';
   const v = `HVPG ${fmt(hvpg as number, 1)} mmHg`;
   if (!bleeding) return `The HVPG rule applies at a bleed. This patient: ${v}.`;
-  return (hvpg as number) > PTIPS_HVPG ? `This patient is bleeding with ${v}: meets the HVPG rule.` : `This patient is bleeding with ${v}: under the HVPG rule.`;
+  return ptipsByHvpg(hvpg as number) ? `This patient is bleeding with ${v}: meets the HVPG rule.` : `This patient is bleeding with ${v}: under the HVPG rule.`;
 }
 /** "5.31. Preemptive covered TIPS …" as 2D prints it after the bold "Baveno VIII 5.31." (the number once). */
 export const bavenoText = (k: string): string => BAVENO_VIII[k] ?? '';
