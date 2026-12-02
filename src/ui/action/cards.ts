@@ -167,17 +167,17 @@ function edgeCard(e: Edge): Card {
       const key = id.toLowerCase();   // the stent's params key: tips or dips
       span = null;   // (no PV to IVC bar: the PPG is the first number of the card's own line)
       verbs.push({ type: 'panel', id: 'stent', label: 'Edit stent', stent: id });
-      verbs.push({ type: 'button', id: 'remove', key, label: `Remove ${id}`, short: 'Remove', icon: 'close', danger: true, run: (a) => { a.update({ [key]: { on: false } }, { label: `Remove ${id}` }); a.select(null); } });
+      verbs.push({ type: 'button', id: 'remove', key, label: `Remove ${id}`, short: 'Remove', icon: 'remove', danger: true, run: (a) => { a.update({ [key]: { on: false } }, { label: `Remove ${id}` }); a.select(null); } });
     } else if (e.shunt === 'custom') {
       verbs.push({ type: 'panel', id: 'stent', label: 'Edit stent', stent: id });
-      verbs.push({ type: 'button', id: 'remove', key: 'customShunts', label: 'Take down shunt', short: 'Remove', icon: 'close', danger: true, run: (a) => { a.update((p) => { const c = { ...(p.customShunts || {}) }; delete c[id]; p.customShunts = c; return p; }, { label: `Remove ${e.label}` }); a.select(null); } });
+      verbs.push({ type: 'button', id: 'remove', key: 'customShunts', label: 'Take down shunt', short: 'Remove', icon: 'remove', danger: true, run: (a) => { a.update((p) => { const c = { ...(p.customShunts || {}) }; delete c[id]; p.customShunts = c; return p; }, { label: `Remove ${e.label}` }); a.select(null); } });
     }
     if (['S_PC', 'S_DSR', 'S_MC', 'REX'].includes(id)) {
       const key = { S_PC: 'portocaval', S_DSR: 'dsrs', S_MC: 'mesocaval', REX: 'rex' }[id]!;
       // A portocaval shunt is made end-to-side (the trunk divided at the liver) or side-to-side (the trunk kept): one model edge, the ligation under it set by portocavalSide.
       if (id === 'S_PC') verbs.push({ type: 'seg', id: 'pcKind', label: 'Made', small: true, options: [['end', 'End-to-side'], ['side', 'Side-to-side']], get: (p) => (p.portocavalSide ? 'side' : 'end'),
         set: (a, val) => a.update((p) => { p.portocavalSide = val === 'side'; return p; }, { label: `Portocaval shunt: ${val === 'side' ? 'side-to-side' : 'end-to-side'}` }) });
-      verbs.push({ type: 'button', id: 'remove', key, label: 'Take down shunt', short: 'Remove', icon: 'close', danger: true, run: (a) => { a.update(id === 'S_PC' ? { portocaval: false, portocavalSide: false } : { [key]: false }, { label: `Remove ${e.label}` }); a.select(null); } });
+      verbs.push({ type: 'button', id: 'remove', key, label: 'Take down shunt', short: 'Remove', icon: 'remove', danger: true, run: (a) => { a.update(id === 'S_PC' ? { portocaval: false, portocavalSide: false } : { [key]: false }, { label: `Remove ${e.label}` }); a.select(null); } });
     }
     verbs.push(doppler);
   } else if (SIN_EDGES.has(id)) {

@@ -2,6 +2,7 @@
 // @ts-nocheck (the 2D app's own code, kept as it is: the drawing half is src/ui/charts/curve/frame.ts and course-frame.ts)
 import { TILE, RATE } from '../../deck/from2d/table-marks.js';
 import { lineMeta, cutsOf, fmtTick, placeWord } from './curve-pure.generated.js';
+import { measure } from '../measure.ts';
 const CO_MIN = 12;   // (px on the screen: the smallest the chart's words are drawn)
 const BRANCH_C = ['--tr-pv', '--tr-hv'];
 const HEAD_C = '--text-2';
@@ -69,9 +70,8 @@ export function smoothPath(pts, join = false) {
   return d;
 }
 
-// (A bold word's width, letter by letter in em, a little over what the app's face draws, so a word placed clear stays clear: laid out before it is drawn.)
-const EM = { ' ': 0.28, i: 0.27, l: 0.27, j: 0.27, '.': 0.27, ',': 0.27, ':': 0.27, ';': 0.27, '!': 0.27, '|': 0.27, I: 0.3, t: 0.38, f: 0.38, r: 0.42, '+': 0.62, '(': 0.36, ')': 0.36, '-': 0.4, '−': 0.6, m: 0.88, w: 0.8, M: 0.86, W: 0.98 };
-export const cw = (t, f) => 1.06 * f * [...String(t)].reduce((a, ch) => a + (EM[ch] ?? (/[A-Z]/.test(ch) ? 0.7 : /[0-9]/.test(ch) ? 0.62 : 0.58)), 0);
+// (A bold word's width as Inter draws it (measure(), its own advances), 4% over, so a word placed clear stays clear: laid out before it is drawn.)
+export const cw = (t, f) => 1.04 * measure(String(t), f, 700);
 const xStep = (total) => { let s = 14; while (total / s > 5) s *= 2; return s; };
 
 /** The chart's geometry for a card w × h px in type f px, on the series ser (null until it is there): the scale (the same with or without the
