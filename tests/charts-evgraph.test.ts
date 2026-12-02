@@ -22,7 +22,7 @@ test('which slides carry a graph, and its two lines', () => {
   assert.equal(procKindOf({ kind: 'tips', target: 'C1a', stented: true }), 'tipscoilin');
   assert.equal(procKindOf('tips'), 'tips');
   assert.equal(procKindOf(null), null);
-  assert.deepEqual(Object.keys(EVENT_WORD), ['tips', 'tipscoil', 'tipscoilin', 'brto', 'brtoC6', 'bato']);
+  assert.deepEqual(Object.keys(EVENT_WORD), ['tips', 'tipscoil', 'tipscoilin', 'brto', 'parto', 'carto', 'brtoC6', 'bato']);
 });
 
 test('the scales are fixed before drawing: from zero for a pressure, a round top over the highest value, the goal as one green zone', () => {

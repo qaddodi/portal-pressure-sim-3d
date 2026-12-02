@@ -65,7 +65,7 @@ test('every course stop anchors to a stop the case makes, once, and its shot is 
 });
 
 test('every "Look closer here" opens a Tests card the app has, or a view; three at most, each with its own plain words', async () => {
-  const tools = new Set<string>([...BUILT_PANES, ...VIEWS]);
+  const tools = new Set<string>([...BUILT_PANES, ...VIEWS, 'chart']);
   assert.ok(BUILT_PANES.every((p) => (PANE_ORDER as string[]).includes(p)), 'the built cards are the registry\'s');
   const used = new Set<string>();
   for (const h of HISTORIES) {
@@ -74,7 +74,7 @@ test('every "Look closer here" opens a Tests card the app has, or a view; three 
       assert.ok(s.look.length <= 3, `${h.id} Day ${s.day}: three at most`);
       assert.equal(new Set(s.look.map((l) => l.label)).size, s.look.length, `${h.id} Day ${s.day}: no two the same`);
       for (const l of s.look) {
-        assert.ok(tools.has(l.tool), `${h.id} Day ${s.day}: "${l.tool}" is a Tests card or a view`);
+        assert.ok(tools.has(l.tool), `${h.id} Day ${s.day}: "${l.tool}" is a Tests card, a view or the Chart`);
         assert.match(l.label, /^[A-Z][^.!]{1,40}$/, `${h.id} Day ${s.day}: "${l.label}" is a short plain label`);
         assert.doesNotMatch(l.label, /Baveno|AASLD|EASL/, 'no guideline named on a button');
         used.add(l.tool);

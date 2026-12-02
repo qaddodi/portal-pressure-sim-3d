@@ -19,7 +19,6 @@ import { useUi } from '../ui-store.ts';
 import { MenuGroup, MenuItem, MenuToggle } from '../shell/Menu.tsx';
 import { Menu, type MenuPage } from '../surface/Menu.tsx';
 import { HelpRows } from '../shell/HelpSheets.tsx';
-import { openChart } from '../bigtime/open.ts';
 import { I } from '../shell/icons.tsx';
 import { barRowsInSettings } from '../shell/room.ts';
 import { FULLSCREEN, CAPTURE, RECORD } from '../shell/words.ts';
@@ -32,7 +31,7 @@ import { FlowGroup, LabelsGroup } from './LabelsGroup.tsx';
 import { FromReadings, FR_WORDS, openFromReadings, warmFromReadings } from '../readings/FromReadings.tsx';
 import { useTalkOn } from '../../state/deck.ts';
 
-const ICON: Record<string, string> = { 'Send feedback': 'mail', Chart: 'chart', Help: 'help', 'Enter full screen': 'fullscreen', 'Blur effect': 'layers', 'Sharp while moving': 'layers', 'Keyboard shortcuts': 'grid', 'Advanced physiology': 'sliders', 'Show frame rate': 'gauge', 'Show frame breakdown': 'gauge', 'Reset everything…': 'reset' };
+const ICON: Record<string, string> = { 'Send feedback': 'mail', Help: 'help', 'Enter full screen': 'fullscreen', 'Blur effect': 'layers', 'Sharp while moving': 'layers', 'Keyboard shortcuts': 'grid', 'Advanced physiology': 'sliders', 'Show frame rate': 'gauge', 'Show frame breakdown': 'gauge', 'Reset everything…': 'reset' };
 const SWITCH: Record<string, 'blur' | 'sharpMoving' | 'keys' | 'showFps' | 'showBreakdown'> = { 'Blur effect': 'blur', 'Sharp while moving': 'sharpMoving', 'Keyboard shortcuts': 'keys', 'Show frame rate': 'showFps', 'Show frame breakdown': 'showBreakdown' };
 
 function Switch({ row }: { row: Row }) {
@@ -150,7 +149,6 @@ function Item({ row, push }: { row: Row; push(p: PageId): void }) {
   const go = () => {
     if (l === 'Help') push('help');
     else if (l === 'Reset everything…') useShell.setState({ sheet: null, dialog: 'reset' });
-    else if (l === 'Chart') openChart();   // (History is the Chart's Story now: the sheet takes this menu's place)
     else if (l === 'Advanced physiology') push('advanced');
   };
   return <MenuItem icon={ICON[l] ?? 'info'} label={l} onClick={go} />;

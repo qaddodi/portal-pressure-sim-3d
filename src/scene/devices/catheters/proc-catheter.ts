@@ -34,6 +34,8 @@ export interface CatheterState {
   balloon: number; column: number; opacity: number;
   /** the TIPS needle's and wire's tips, as u (0: not out), the portal hit's rings (0 none to 1), the coil pushed out (0 to 1) */
   needle: number; wire: number; flash: number; coil: number;
+  /** the vascular plug (PARTO) opening in the vein at the tip, 0 closed to 1 open (it stays), unset: 0 */
+  plug?: number;
   /** the tip's reading: the ripples running out of it, by name ('free', 'wedge', 'bad'), or null */
   ring: RingName | null;
   /** the tone of the column: the wedged blood's amber, or the sclerosant's */
@@ -138,6 +140,7 @@ export class ProcCatheter {
   /** the portal hit's flashback: the needle's own length filled with portal blood (a sleeve of the needle's course in the portal vein's colour), never a flat ring */
   private readonly flashback: DeviceObject; private readonly flashbackGeo: BufferGeometry;
   private readonly coil: DeviceObject | null; private readonly coilGeo: BufferGeometry | null; 
+  private readonly plug: DeviceObject | null; private readonly plugGeo: BufferGeometry | null;
   private last: CatheterState = { ...CATHETER_IDLE };
   /** The last `set` showed the catheter (its parts fade in and out on their own: `group` stays drawn until the last of them is gone). */
   private active = false;
@@ -205,7 +208,10 @@ export class ProcCatheter {
     if (r.coilAt) {
       this.coilGeo = allocTube(COIL_RINGS, WIRE_SIDES);
       this.coil = mk(this.coilGeo, 'platinum', 3, 'ink', 0.7);
-    } else { this.coil = null; this.coilGeo = null; }
+      // the vascular plug of a PARTO, in the same place: a nitinol cylinder with three lobes, opening where the catheter's tip is and staying there
+      this.plugGeo = allocTube(PLUG_RINGS, DEVICE_SIDES);
+      this.plug = mk(this.plugGeo, 'steel', 3, 'ink', 0.7);
+    } else { this.coil = null; this.coilGeo = null; this.plug = null; this.plugGeo = null; }
     this.set({ ...CATHETER_IDLE });
   }
 
@@ -359,6 +365,7 @@ export class ProcCatheter {
     // the tip's reading ripples, and the coil
     if (s.ring) this.ripple(s.ring, tipD, s.clock, op);
     if (this.coil && s.coil > 0.001) this.layCoil(s.coil, op);
+    if (this.plug && (s.plug ?? 0) > 0.001) this.layPlug(s.plug ?? 0, op);
     this.settle();
   }
   /** Every part is asked to show or go as the last `set` lit it (each fades over DEVICE_FADE_MS and leaves the draw list when it is gone; the container is never switched). */
@@ -463,7 +470,32 @@ export class ProcCatheter {
     this.lit.add(this.coil!); this.coil!.setAlpha(op);
   }
   private coilRings: ReturnType<typeof makeRings> | null = null;
+
+  /** The plug (an Amplatzer-type vascular plug II: a three-lobed nitinol cylinder, about four lumens long) opening in the vein at the tip,
+   *  as wide as the lumen once open, lying on the vein's drawn course. */
+  private layPlug(k: number, op: number): void {
+    const c = this.r3.route.coilAt!, geo = this.plugGeo!;
+    const rad = this.r3.lumen(this.r3.tipD(1)), len = PLUG_LEN_K * rad * UNITS_PER_SCENE, e = k * k * (3 - 2 * k);
+    const rs = (this.plugRings ||= makeRings(PLUG_RINGS)), pos = new Vector3(), tan = new Vector3();
+    for (let i = 0; i < PLUG_RINGS; i++) {
+      const t = i / (PLUG_RINGS - 1);
+      veinPoint(c.id, c.f, c.dir, t * len, pos, tan);
+      rs[i]!.c.copy(pos); rs[i]!.t.copy(tan);
+      rs[i]!.r = Math.max(rad * 0.9 * plugProfile(t) * e, rad * 0.04);
+    }
+    writeRings(geo, rs, DEVICE_SIDES);
+    this.lit.add(this.plug!); this.plug!.setAlpha(op);
+  }
+  private plugRings: ReturnType<typeof makeRings> | null = null;
 }
+
+/** The plug's rings and its length in lumens. */
+export const PLUG_RINGS = 28, PLUG_LEN_K = 4.2;
+/** The plug's radius along it (0 to 1 of its length) as a share of its full width: three rounded lobes with waists between them, the ends closed in. */
+export const plugProfile = (t: number): number => {
+  const lobes = 0.62 + 0.38 * Math.sin(3 * Math.PI * t) ** 2, edge = Math.min(t, 1 - t), cap = Math.sqrt(Math.min(1, edge / 0.07));
+  return lobes * cap;
+};
 
 const Z = new Vector3(0, 0, 1);
 /** A point and direction `len` figure units from share f along vein `id`, going with its drawn course (dir +1) or against it (-1), in the scene. */

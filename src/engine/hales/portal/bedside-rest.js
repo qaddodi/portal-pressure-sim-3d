@@ -32,7 +32,7 @@ export function restingEngine() {
   // that begin there, are the rest, not one phase of the beat.)
   e.P.set(h.P); e.Pf.set(h.P); e.Q.set(h.Q); e.Qf.set(h.Q);
   Object.assign(e, { ...h.vit, vitM: [...h.vit.vitM], vitM1: [...h.vit.vitM1] });   // (the vitals' two-breath averages, the cardiac output's filter and the portal flow's mean: engine.js relaxHidden takes the same)
-  e.t = 0; e.day = 0;
+  e.restartClock();
   e.eventLog = []; e.newEvents = []; e.eventCount = 0;
   return e;
 }

@@ -14,7 +14,7 @@ import { DISC_R } from './widths.ts';
 import { GROW_H } from './growth.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { OKLAB_GLSL } from './oklab-glsl.ts';
-import { retPlateRgb, hnePlateRgb } from './trichrome.ts';
+import { retPlateRgb, hnePlateRgb, STROMA_GLSL } from './trichrome.ts';
 import type { StainKind } from './trichrome.ts';
 import { TRI_COVER, TRI_DENSITY, TRI_DENSITY_GAIN, TRI_DENSITY_STRENGTH, TRI_STREAK, triPlateRgb } from './trichrome.ts';
 
@@ -168,6 +168,8 @@ uniform float uStrK;
 uniform float uTG;          // the tract rings' growth (strands.ts tractRingG of uP.y and uSG, set each frame)
 uniform float uVG;          // the vein rings' growth (strands.ts veinRingG of uP.z and uSG)
 uniform float uSG;          // the septa's stage G (strands.ts septaG of uP.x, set each frame)
+// the normal stroma under a stain (trichrome.ts STROMA_GLSL): the tracts' and the vein's strands in place, never a reveal front
+${STROMA_GLSL}
 uniform float uDpr;   // the renderer's pixel ratio (micro3d/cel3d.ts MICRO_DPR): the clean line is LINE_MIN CSS px on every screen
 varying vec2 vUv;
 const float GROW_H = ${GROW_H.toFixed(3)};   // the front's half width (growth.ts)
@@ -286,7 +288,7 @@ void main() {
   if (uStrK > 0.5) {
     // (strands.ts: STRAND_T_MAX 0.97; tests/strands.test.ts pins the twin)
     vec3 at = texture2D(uStrT, uvC).rgb / 0.97;
-    float vis = max(max(frontS(at.r, uSG), frontS(at.g, uTG)), frontS(at.b, uVG));
+    float vis = max(max(max(frontS(at.r, uSG), frontS(at.g, uTG)), frontS(at.b, uVG)), stromaVis(uvC, at));
     vec2 uvL = vec2(uvC.x * 0.5, uvC.y), uvR = vec2(0.5 + uvC.x * 0.5, uvC.y);
     vec4 sn = texture2D(uStr, uvL), st = texture2D(uStr, uvR);
     if (mixB > 0.0) { sn = mix(sn, texture2D(uStrB, uvL), mixB); st = mix(st, texture2D(uStrB, uvR), mixB); }

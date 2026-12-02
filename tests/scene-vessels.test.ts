@@ -71,7 +71,7 @@ test('a vessel is one geometry with uv.x along the flow from 0 to 1 and a tangen
 
 const fullFrame = (): EngineFrame => {
   const N = (EDGES as unknown[]).length;
-  return { type: 'frame', changed: true, gen: 1, jump: false, t: 1, day: 0, running: true, speed: 1, clock: 'hemo', pulsing: false, morphing: false, settling: false, phase: 0,
+  return { type: 'frame', changed: true, gen: 1, jump: false, t: 1, day: 0, clockS: 1, running: true, speed: 1, clock: 'hemo', pulsing: false, morphing: false, settling: false, phase: 0,
     P: new Float32Array(60), Pf: new Float32Array(60), Q: new Float32Array(N).fill(1), Qf: new Float32Array(N).fill(1), ext: new Float32Array(N), D: new Float32Array(N).fill(5),
     metrics: { hvpg: 5, whvp: 10, fhvp: 5 } as never, events: [], paramsRev: 0 } as EngineFrame;
 };

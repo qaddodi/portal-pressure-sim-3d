@@ -100,7 +100,7 @@ export function shotWords(s: StopShot): string {
 }
 
 /** A Look closer item's word at the right: a view's name, or "Tests" for a Tests card. */
-export const lookSide = (tool: string): string => VIEW_WORDS[tool] ?? CASE.tests;
+export const lookSide = (tool: string): string => (tool === 'chart' ? 'Chart' : VIEW_WORDS[tool] ?? CASE.tests);
 
 /** The longest a stop's name is, in letters (the strip leaves out a name that would touch the one beside it, strip.ts placeNames, so a longer name costs a neighbour). */
 export const SHORT_MAX = 18;

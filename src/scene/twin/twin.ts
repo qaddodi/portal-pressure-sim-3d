@@ -17,7 +17,7 @@ export interface HealthyProfile { P: ArrayLike<number>; Q: ArrayLike<number>; D:
 export function healthyFrame(h: HealthyProfile): EngineFrame {
   const P = Float32Array.from(h.P), Q = Float32Array.from(h.Q), D = Float32Array.from(h.D);
   return {
-    type: 'frame', changed: true, gen: 0, jump: false, t: 0, day: 0, running: true, speed: 1, clock: 'hemo',
+    type: 'frame', changed: true, gen: 0, jump: false, t: 0, day: 0, clockS: 0, running: true, speed: 1, clock: 'hemo',
     pulsing: false, morphing: false, settling: false, phase: 0, P, Pf: P, Q, Qf: Q, ext: new Float32Array(0), D,
     metrics: (h.metrics ?? { hvpg: 0, whvp: 0, fhvp: 0 }) as EngineFrame['metrics'], events: [], paramsRev: 0,
   };

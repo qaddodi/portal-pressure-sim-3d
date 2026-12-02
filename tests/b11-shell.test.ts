@@ -69,7 +69,7 @@ test('the card\'s store: a tab shows one instrument, a second one is picked, Esc
   s().pickSecond('doppler'); assert.equal(s().second, 'hvpg', 'the open tab is not its own second');
   s().show('abdomen'); assert.equal(s().second, null, 'a tapped tab shows that instrument alone');
   s().show('profile'); s().show('hvpg', { alongside: true }); assert.equal(s().second, 'hvpg');
-  s().show('scope'); assert.equal(s().second, 'hvpg', 'the Pressure tab\'s own switch keeps the second one');
+  s().show('profile'); assert.equal(s().second, 'hvpg', 'the open tab shown again keeps the second one');
   s().toggleSecond(); assert.equal(s().second, null, 'with two up, back to one');
   s().toggleSecond(); s().back(); assert.ok(!s().picking && s().open, 'Esc ends a pick first');
   s().setState('focus'); s().back(); assert.ok(s().state === 'open' && s().open, 'Esc takes a focused instrument back to open');
@@ -87,7 +87,7 @@ test('.app wears what the card tells it: dock-open, instrument-focus, tests-grad
   assert.equal(appClasses({ ...base, pane: 'readouts' }), ' dock-open tests-grad dock-side');
   assert.equal(appClasses({ ...base, second: 'hvpg', side: false }), ' dock-open tests-grad');
   assert.equal(appClasses({ ...base, focus: true, side: false }), ' dock-open instrument-focus');
-  assert.deepEqual([...GRADIENT_PANES].sort(), ['hvpg', 'readouts', 'scope']);
+  assert.deepEqual([...GRADIENT_PANES].sort(), ['hvpg', 'readouts']);
   const shell = read('src/ui/shell/Shell.tsx');
   assert.ok(shell.includes('useTestsAppClasses()') && shell.includes('${testsCls}'), 'the shell puts them on .app');
   assert.ok(layer.includes('publishSideWidth(app, open && !away && side ? place.rect.w : null)'), '--side-ws-w follows the card\'s width');
@@ -111,7 +111,7 @@ test('the layer builds the card the 2D dock does: the divider, the grab handle, 
   assert.ok(/onWarm: \(id\) => \{ need\(id as PaneId\); \}/.test(layer) && /onPointerEnter=\{warm\} onPointerDown=\{warm\} onFocus=\{warm\}/.test(tabs), 'a tab asks for its instrument as the pointer or a finger arrives, and on focus');
   const swap = read('src/ui/tests/dock/swap.ts');
   assert.ok(swap.includes('STAGE_MAX = 320') && swap.includes("clock.on('tags'") && swap.includes('n >= 2'), 'two frames, at most 320 ms, then the swap');
-  assert.ok(swap.includes("tabOf(pane) === tabOf(cur)"), 'the Pressure tab\'s own switch swaps in place');
+  assert.ok(!swap.includes('tabOf'), 'every pane is a tab of its own: no swap in place, every change stages and fades');
   assert.ok(!/requestAnimationFrame/.test(swap + read('src/ui/surface/tab-swipe.ts') + read('src/ui/surface/sheet-pull.ts') + read('src/ui/tests/dock/resize.ts')), 'no raw requestAnimationFrame: the clock');
   // the 2D sheets that style the states are the ones copied
   const css = ['app-07-floating', 'app-10-thumb-dock'].map((f) => read(`src/ui/styles/${f}.css`)).join('\n');
@@ -119,7 +119,7 @@ test('the layer builds the card the 2D dock does: the divider, the grab handle, 
 });
 
 test('lazy instruments: a tab for one still on its way waits for it; the ones built in are never waited for', () => {
-  assert.equal(need('readouts'), null); assert.equal(need('scope'), null); assert.equal(need('abdomen'), null);
+  assert.equal(need('readouts'), null); assert.equal(need('abdomen'), null);
   assert.deepEqual(TABS.filter((id) => !['readouts', 'abdomen'].includes(id)), ['profile', 'hvpg', 'doppler', 'endoscopy', 'fibroscan', 'trials']);
 });
 

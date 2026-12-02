@@ -40,6 +40,9 @@ function table(env: Env): Map<string, { work: Work; when: (p: ReturnType<typeof 
   add('Treat', '1 L crystalloid', () => { giveFluid(env, 'crystalloid'); });
   add('Treat', '1 unit PRBC', () => { giveFluid(env, 'prbc'); });
   add('Treat', 'BRTO', () => { updateParams((p) => { p.occluded.C5 = true; return p; }, { label: 'BRTO' }); });
+  // (2 Dec 2026: the other two ways to close the gastrorenal shunt, the same orders as Treat's tiles, so each lands in History under its own name)
+  add('Treat', 'PARTO', () => { proc('parto').run(env); });
+  add('Treat', 'CARTO', () => { proc('carto').run(env); });
   // (The tamponade tube: the gastric balloon first, drawn up against the cardia; the esophageal balloon second, on a tube whose gastric balloon is up.)
   add('Treat', 'Gastric balloon', () => { updateParams((p) => { p.balloonGas = !p.balloonGas; if (!p.balloonGas) p.balloonEso = false; return p; }, { label: 'Gastric balloon' }); });
   add('Treat', 'Esophageal balloon', () => { updateParams((p) => { p.balloonEso = !p.balloonEso; if (p.balloonEso) p.balloonGas = true; return p; }, { label: 'Esophageal balloon' }); });

@@ -8,7 +8,7 @@ import { toCss } from '../charts/colour.ts';
 import { colourOf, inkOf } from './frame.ts';
 import { GROUPS, MEASURES, CASE_ONLY, type Measure } from './measures.ts';
 import { baseName, type Data } from './data.ts';
-import { valueAt, pointsIn, maxOf, type Series } from './record.ts';
+import { valueAt, pointsIn, drawsLine, maxOf, type Series } from './record.ts';
 import { useBig } from './store.ts';
 import { BT } from './words.ts';
 import { useLookId } from '../charts/Chart.tsx';
@@ -17,7 +17,9 @@ function Spark({ s, m, off }: { s: Series; m: Measure; off: boolean }) {
   const build = (c: ChartCtx): Frame => {
     const w = Math.max(40, Math.round(c.w)), h = 28, col = colourOf(c.pal, m.tok), peak = Math.max(1e-6, maxOf(s));
     const f0 = s.x[0]!, f1 = Math.max(f0 + 1e-6, s.x[s.x.length - 1]!), X = (d: number) => 1 + (d - f0) / (f1 - f0) * (w - 2), Y = (v: number) => h - 3 - v / peak * (h - 8);
-    return { w, h, label: `${m.name} over the run`, shapes: [{ k: 'path', pts: pointsIn(s, f0, f1, X, Y), pen: pen(off ? c.pal.alpha(c.pal.tok('text-3'), 0.7) : col, 1.6, { cap: 'round', join: 'round' }) }] };
+    // (a run with one reading has no history to draw: a one-point path would be a dot)
+    const pts = pointsIn(s, f0, f1, X, Y);
+    return { w, h, label: `${m.name} over the run`, shapes: drawsLine(pts) ? [{ k: 'path', pts, pen: pen(off ? c.pal.alpha(c.pal.tok('text-3'), 0.7) : col, 1.6, { cap: 'round', join: 'round' }) }] : [] };
   };
   return <Chart tag="bigtime-spark" glide={false} label={`${m.name} over the run`} deps={[s, off, m.id]} build={build} className="bt-spark" />;
 }

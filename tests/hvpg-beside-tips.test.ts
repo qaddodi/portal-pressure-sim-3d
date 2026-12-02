@@ -25,7 +25,7 @@ import { caption } from '../src/ui/a11y/caption.ts';
 import { diffRows } from '../src/ui/compare/model.ts';
 import { stripReading } from '../src/ui/timeline/strip.ts';
 import { buildData, stentDayOf } from '../src/ui/bigtime/data.ts';
-import { heroOf } from '../src/ui/tests/trace/live.ts';
+import { beatHero } from '../src/ui/tests/slide/beat-hero.ts';
 import { valueText } from '../src/ui/text/tokens.ts';
 import { hiddenOf } from '../src/ui/tests/hidden.ts';
 
@@ -99,7 +99,7 @@ test('"What happened" (a TIPS row and the days after it): no HVPG, the PSG with 
 const EXEMPT: Record<string, string> = {
   'src/decks/rw/copied/ten-years.ts': 'a talk\'s words and its cath tool tick (d365) that names the HVPG measured before the stent; its chart and tables go through the rule',
   'src/ui/bigtime/measures.ts': 'defines the HVPG lane\'s measures; what the Over time chart draws and reads goes through data.ts (stentDay) and frame.ts',
-  'src/ui/tests/slide/beat-frame.ts': 'the beat-by-beat card of the HVPG talk; with a stent in the Tests card is the Pressure chart (BeatCard: the hidden set)',
+  'src/ui/tests/slide/beat-frame.ts': 'the beat-by-beat card of the HVPG talk; with a stent in, the card leaves the HVPG out and its header is the PSG (BeatCard, beat-hero.ts: the hidden set)',
   'src/ui/tests/ir/run.ts': 'the catheter run\'s own status words ("HVPG measurement"); the pane shows the PSG, not the readings (IrPane)',
   'src/ui/shell/context-menu/model.ts': 'names the HVPG test in the menu (an action, not a reading)',
   'src/ui/shell/context-menu/ContextMenu.tsx': 'opens the HVPG test (an action, not a reading)',
@@ -177,14 +177,14 @@ test('Compare: a column with a stent in has no HVPG (a dash, no change), the oth
   assert.notEqual(diffRows(A, A).find((r) => r.label === 'HVPG')!.a, '—');
 });
 
-test('the screen-reader caption and the Pressure chart header: the PSG with its target, never an HVPG, beside a stent', () => {
+test('the screen-reader caption and the beat card header: the PSG with its target, never an HVPG, beside a stent', () => {
   const f = { metrics: { pv: 14, hvpg: 8, ppg: 7.2, tips: { flow: 1 }, vitals: {} } } as never;
   const c = caption(f, { scenario: false });
   assert.match(c, /Portosystemic gradient 7\.2 mmHg \(at target, target under 12\)/); assert.doesNotMatch(c, /HVPG/);
   assert.match(caption({ metrics: { pv: 14, hvpg: 8, ppg: 7.2, vitals: {} } } as never, { scenario: false }), /HVPG 8\.0/);
-  const h = heroOf(8, 'beats', hiddenOf({ params: { tips: { on: true } } }), 9.1, 14.5);
+  const h = beatHero(8, 14.5, hiddenOf({ params: { tips: { on: true } } }), 9.1).hero;
   assert.deepEqual([h.k, h.num, h.word], ['PSG', '14.5', 'Above target']);
-  assert.equal(heroOf(8, 'beats', null, null, 14.5).k, 'HVPG');
+  assert.equal(beatHero(8, 14.5, null, null).hero.k, 'HVPG');
 });
 
 test('a slide\'s words and cards: a reading taken through the hepatic vein reads "Use the PSG" at a state with a stent, and a ladder, a plane and a menu chip leave the HVPG out', () => {

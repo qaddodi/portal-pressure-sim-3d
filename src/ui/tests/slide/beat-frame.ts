@@ -10,7 +10,7 @@ import { fmt } from '../../charts/fmt.ts';
 import { leadIISeries } from '../copied/ekg.copied.js';
 import { tenthGap } from '../../../engine/hales/core/gap.js';
 import { HVPG_CUTS, HVPG_WORDS } from '../../../engine/hales/portal/pressure-cuts.js';
-import { seriesOf, hvpgWordOf, sevTok, type Record_, type Series } from '../trace/model.ts';
+import { seriesOf, hvpgWordOf, sevTok, type Record_, type Series } from '../../charts/trace-shared.ts';
 import { beatTop, beatLayout, colPlan, paperFine, beforeLabelY, sinceText } from './copied/beat-card.copied.js';
 
 const NOT_SHOWN = '—';
@@ -33,6 +33,9 @@ export interface BeatIn {
   ekg: boolean;
   /** the portal vein's trace is left out (the case leaves it unmeasured) */
   noPv: boolean;
+  /** the HVPG is withheld (a stent is in, the hepatic vein is blocked, or the case keeps it back: hidden.ts trueHVPG): the wedged and free lines, the gap, the caliper
+   *  and every number of them are left out, so the card cannot give the HVPG away */
+  noHvpg?: boolean;
   /** a header above the card already gives the HVPG and its word (the slide's BeatCard): the card says it nowhere else, so the number stands once. 2D's card had no header, so it keeps its own copies. */
   headed?: boolean;
   /** the slide's words are about the blood pressure (tool.bp): the card prints it beside the heart rate (Variceal bleed 3, capture 52ef8e63: "blood pressure has fallen only slightly" with no pressure shown) */
@@ -55,16 +58,17 @@ export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: numb
   const text = pal.tok('text'), muted = pal.tok('text-2'), faint = pal.tok('text-3'), panel = pal.tok('surface-2'), danger = pal.tok('danger'), ok = pal.tok('ok');
   const ink = (s: string): Rgba => (pal.has(`${s}-ink`) ? pal.tok(`${s}-ink`) : pal.tok(s));
   const wc = pal.tok('tr-wedge'), fc = pal.tok('tr-hv'), pc = pal.tok('tr-pv');
-  const { rec, head, now, noPv } = inp;
+  const { rec, head, now, noPv } = inp, noHvpg = !!inp.noHvpg;
   const lay = beatLayout(w, h, inp.ekg) as { wide: boolean; colX: number | null; L: number; R: number; head: number; ekg: { top: number; bot: number } | null; top: number; bot: number };
   const { L, R, top, bot } = lay, plotW = R - L;
   const x1 = head, x0 = head - BEAT_CARD_S;
   const X = (t: number) => L + ((t - x0) / (x1 - x0)) * plotW;
   const px = Math.round(plotW);
-  const sw = seriesOf(rec, 'whvp', 'beats', x0, x1, false, px), sf = seriesOf(rec, 'RHV', 'beats', x0, x1, false, px), sp = seriesOf(rec, 'CONF', 'beats', x0, x1, false, px);
-  const wNow = now.whvp, fNow = now.fhvp, pvNow = now.pv, hv = now.hvpg;
+  const none: Series = { x: [], mid: [] };
+  const sw = noHvpg ? none : seriesOf(rec, 'whvp', x0, x1, px), sf = noHvpg ? none : seriesOf(rec, 'RHV', x0, x1, px), sp = seriesOf(rec, 'CONF', x0, x1, px);
+  const wNow = noHvpg ? NaN : now.whvp, fNow = noHvpg ? NaN : now.fhvp, pvNow = now.pv, hv = noHvpg ? NaN : now.hvpg;
   const hr = finite(now.hr) ? now.hr : NaN;
-  const was = inp.before?.r;
+  const was = noHvpg ? undefined : inp.before?.r;
   const wWas = was?.whvp, fWas = was?.fhvp;
   const showWas = finite(wWas) && finite(fWas) && (Math.abs(wWas - wNow) >= 0.3 || Math.abs(fWas - fNow) >= 0.3);
   // the scale's top: a multiple of 5 over every value shown (now and before)
@@ -82,7 +86,8 @@ export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: numb
   for (let i = 0, n = Math.floor(hi / 5) + 1; i < n; i++) { const y = YB(i * 5); if (gate && y < top + 9) continue; T(L - 6, y, String(i * 5), 12, 500, faint, { anchor: 'end', key: `yl-${i}` }); }
 
   // the readings: the column beside the plot, or the line on top of a narrow card
-  const keyRows = [{ c: pc, name: 'Portal vein', v: pvNow, label: 'PV' }, { c: wc, name: 'Wedged', v: wNow, label: 'WHVP' }, { c: fc, name: 'Free', v: fNow, label: 'FHVP' }].slice(noPv ? 1 : 0);
+  const keyRows = [{ c: pc, name: 'Portal vein', v: pvNow, label: 'PV' }, { c: wc, name: 'Wedged', v: wNow, label: 'WHVP' }, { c: fc, name: 'Free', v: fNow, label: 'FHVP' }]
+    .slice(noPv ? 1 : 0).filter((r) => !noHvpg || r.label === 'PV');
   const hrT = finite(hr) ? fmt(hr, 0) : NOT_SHOWN, hvT = finite(hv) ? fmt(hv, 1) : NOT_SHOWN;
   const hvWas = showWas ? (tenthGap(wWas!, fWas!, was?.hvpg ?? NaN) as number) : was?.hvpg;
   const word = finite(hv) ? hvpgWordOf(Math.max(0, hv)) : '';
@@ -103,7 +108,7 @@ export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: numb
     y += 32 * k; big(x, y, hrT, '/min', Math.max(20, 28 * k), hrC);
     if (plan.deltas) { y += 20 * k; since(x, y, hrSince, 'hr-since'); }
     y += 14 * k; rule(y);
-    if (!inp.headed) {
+    if (!inp.headed && !noHvpg) {
       y += 24 * k; T(x, y, 'HVPG', 12, 600, muted, { baseline: 'alphabetic', key: 'hv-k' });
       y += 36 * k; big(x, y, hvT, 'mmHg', Math.max(22, 32 * k), text);
       y += 24 * k; T(x, y, word, 14, 600, sevI, { baseline: 'alphabetic', key: 'hv-word' });
@@ -111,7 +116,7 @@ export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: numb
     }
     if (bpT && y + 44 * k < h) { y += 26 * k; T(x, y, bpT, 13, 650, bpC, { baseline: 'alphabetic', key: 'bp' }); y += 6 * k; }   // (a wide card with room under the heart rate: the pressure beside it)
     if (plan.rows) {
-      if (!inp.headed) { y += 14 * k; rule(y); }
+      if (!inp.headed && !noHvpg) { y += 14 * k; rule(y); }
       for (const r of keyRows) {
         y += 24 * k;
         shapes.push({ k: 'rect', x, y: y - 4, w: 9, h: 3, fill: r.c, key: `sw-${r.label}` });
@@ -121,7 +126,7 @@ export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: numb
     }
   } else {
     // (a narrow card: the line of readings on top, the heart rate and the HVPG)
-    if (!inp.headed) T(L, 18, `HVPG ${hvT}`, 14, 650, sevI, { key: 'top-hv' });
+    if (!inp.headed && !noHvpg) T(L, 18, `HVPG ${hvT}`, 14, 650, sevI, { key: 'top-hv' });
     T(w - 12, 18, `${hrT} /min`, 14, 650, hrC, { anchor: 'end', key: 'top-hr' });
     if (bpT) T(inp.headed ? L : L + measure(Z(`HVPG ${hvT}`), 14 * 13 / 12, 650) + 14, 18, bpT, 14, 650, bpC, { key: 'top-bp' });
   }
@@ -230,6 +235,9 @@ export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: numb
     }
   }
   void HVPG_CUTS; void HVPG_WORDS;
-  const label = `Pressure beat by beat. HVPG ${hvT} mmHg, ${word}. Wedged ${finite(wNow) ? fmt(wNow, 1) : NOT_SHOWN}, free ${finite(fNow) ? fmt(fNow, 1) : NOT_SHOWN}${noPv ? '' : `, portal vein ${finite(pvNow) ? fmt(pvNow, 0) : NOT_SHOWN}`} mmHg. Heart rate ${hrT} a minute.`;
+  const pvWords = noPv ? '' : `portal vein ${finite(pvNow) ? fmt(pvNow, 0) : NOT_SHOWN} mmHg. `;
+  const label = noHvpg
+    ? `Pressure beat by beat. ${pvWords}Heart rate ${hrT} a minute.`
+    : `Pressure beat by beat. HVPG ${hvT} mmHg, ${word}. Wedged ${finite(wNow) ? fmt(wNow, 1) : NOT_SHOWN}, free ${finite(fNow) ? fmt(fNow, 1) : NOT_SHOWN}${noPv ? '' : `, portal vein ${finite(pvNow) ? fmt(pvNow, 0) : NOT_SHOWN}`} mmHg. Heart rate ${hrT} a minute.`;
   return { frame: { w, h, shapes, label, scrolls: true }, hvpg: hv };
 }

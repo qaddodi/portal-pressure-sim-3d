@@ -264,6 +264,19 @@ export const RULES = {
       return ms(o) || (o?.type === 'ObjectExpression' && o.properties.some((q) => q.type === 'Property' && !q.computed && q.key.name === 'duration' && ms(q.value)));
     },
   },
+  /** Over time left the Tests card (owner, 2 Dec: the stay over time is the Chart's, src/ui/bigtime). No source names the Tests pane `scope` (a look's `tool: 'scope'`, `show('scope')`, `data-pane="scope"`),
+   *  its store `useTrace`, its pane or its switch (`OverTimePane`, `PressureTab`, `PRESSURE_VIEWS`). A slide tool of kind 'scope' is the endoscope's and is not this. */
+  'over-time-pane': {
+    applies: (p) => !vendored(p),
+    visit: (n) => {
+      if (n.type === 'Identifier') return ['useTrace', 'OverTimePane', 'PressureTab', 'PRESSURE_VIEWS'].includes(n.name);
+      const isScope = (e) => { e = unwrap(e); return e?.type === 'Literal' && e.value === 'scope'; };
+      if (n.type === 'Property') { const k = n.key, name = k?.type === 'Identifier' ? k.name : k?.type === 'Literal' ? k.value : ''; return name === 'tool' && isScope(n.value); }
+      if (n.type === 'CallExpression') return ['show', 'pickSecond', 'tabOf'].includes(callName(n)) && isScope(n.arguments[0]);
+      if (n.type === 'JSXAttribute') return n.name?.name === 'data-pane' && isScope(n.value);
+      return false;
+    },
+  },
 };
 
 /** Lint source texts: files is [{ path, text }] with repo-relative '/' paths. Returns every hit. */

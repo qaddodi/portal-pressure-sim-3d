@@ -1,8 +1,9 @@
-// The Chart's presets and the moves that change its window (docs/approved/chart-timescale.md, picked 2 Dec 2026): 10 s, 2 min, 1 h, Days, All, each a window of stay days
+// The Chart's presets and the moves that change its window (docs/approved/chart-timescale.md, picked 2 Dec 2026): 10 s, 2 min, 1 h, 7 days, All, each a window of stay days
 // (a float: stay seconds / 86400, the contract's one unit) and nothing else. Pure: the card, the keys, openChart and the tests all read these, so a word means one window everywhere.
 
 
 import { SECOND, type StayDays } from '../record/index.ts';
+import { spanWord } from './words.ts';
 
 export type { StayDays };
 /** one second in stay days */
@@ -18,7 +19,7 @@ export const PRESETS: readonly PresetRow[] = [
   { id: '10s', word: '10 s', span: 10 * SEC },
   { id: '2m', word: '2 min', span: 120 * SEC },
   { id: '1h', word: '1 h', span: 3600 * SEC },
-  { id: 'days', word: 'Days', span: 7 },
+  { id: 'days', word: '7 days', span: 7 },
   { id: 'all', word: 'All', span: null },
 ];
 
@@ -88,4 +89,26 @@ export function visitAt<V extends { a: StayDays; b: StayDays }>(visits: readonly
   let lo = 0, hi = visits.length - 1;
   while (lo <= hi) { const m = (lo + hi) >> 1, v = visits[m]!; if (day < v.a) hi = m - 1; else if (day > v.b) lo = m + 1; else return v; }
   return null;
+}
+
+/** one word of the preset row: a window length said as number and unit, or "All" */
+export interface RowWord { key: string; word: string; on: boolean; /** the preset it jumps to; null for the window's own length (a hand made it) */ preset: Preset | null }
+
+/**
+ * The preset row (owner's pick A, 2 Dec 2026: words told by weight). Only the scales the record holds appear (a preset longer than the stay would be the whole stay under another name), All
+ * always; the chosen word is the one that is on, and a window a hand made shows its own length in its place, so exactly one word is on at every window.
+ */
+export function presetRow(stayLen: StayDays | null, win: Win | null, preset: Preset | null): RowWord[] {
+  const len = stayLen ?? 0, width = win ? win[1] - win[0] : len;
+  const whole = win == null || width >= len - 0.5 * SEC;
+  const chosen: Preset | null = preset ?? (whole ? 'all' : null);
+  const rows: RowWord[] = PRESETS.filter((p) => p.id === 'all' || p.id === chosen || (p.span != null && p.span <= len + 0.5 * SEC))
+    .map((p) => ({ key: p.id, word: p.word, on: p.id === chosen, preset: p.id }));
+  if (chosen == null) {
+    // (a hand-made window sits among the presets by its length, before the first one longer than it)
+    const at = rows.findIndex((r) => r.preset !== 'all' && (PRESETS.find((p) => p.id === r.preset)!.span ?? Infinity) > width);
+    const own: RowWord = { key: 'own', word: spanWord(width), on: true, preset: null };
+    rows.splice(at < 0 ? rows.length - 1 : at, 0, own);
+  }
+  return rows;
 }

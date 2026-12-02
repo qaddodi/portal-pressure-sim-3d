@@ -7,7 +7,7 @@ import { metricsOf } from '../tests/frame.ts';
 import { useHidden, useMeasured } from '../tests/hidden.ts';
 import { heroOf, hvpgOver, type Hero } from './hero.ts';
 import { meanChoice } from './lod.ts';
-import { PRESETS, SEC, type Preset, type Win } from './presets.ts';
+import { SEC, presetRow, type Preset, type Win } from './presets.ts';
 import { useBig } from './store.ts';
 import { BT } from './words.ts';
 import './chart-head.css';
@@ -43,30 +43,38 @@ export interface HeadProps {
 
 export function ChartHead({ win, preset, atNow, compact, onPreset, onNow, done }: HeadProps) {
   const hero = useHero(win, atNow), mean = useBig((s) => s.mean), set = useBig.getState().set;
-  const controls = (
-    <div className="ch-controls">
-      <div className="ch-seg" role="group" aria-label={BT.presets}>
-        {PRESETS.map((p) => <button key={p.id} type="button" data-preset={p.id} aria-pressed={preset === p.id} onClick={() => onPreset(p.id)}>{p.word}</button>)}
-      </div>
-      <button type="button" className="ch-now" data-idle={atNow || undefined} aria-label={BT.now} onClick={onNow}>{BT.now}<i className="ic ic-chev-right" aria-hidden="true" /></button>
+  const running = useEngine((s) => { void s.frames; return !!latest.frame?.running; });
+  const span = chartRecord.span(), whole = useBig((s) => s.win == null);
+  const row = presetRow(span ? span[1] - span[0] : null, whole ? null : win, preset);
+  // the scales as words, the chosen one heavier; and one plain word for where the window stands:
+  // Live while it runs with the model, Now when the model stands still, "Back to now" (an action) from the past
+  const words = (
+    <div className="ch-words" role="group" aria-label={BT.presets}>
+      {row.map((r) => (
+        <button key={r.key} type="button" data-preset={r.preset ?? undefined} aria-pressed={r.on} onClick={() => { if (r.preset) onPreset(r.preset); }}><span data-t={r.word}>{r.word}</span></button>
+      ))}
     </div>
   );
+  const state = atNow
+    ? (span ? <span className="ch-state" data-live={running || undefined}>{running ? BT.live : BT.now}</span> : null)
+    : <button type="button" className="ch-state ch-back" onClick={onNow}>{BT.backToNow}<i className="ic ic-chev-right" aria-hidden="true" /></button>;
   return (
     <header className="ch-head" data-compact={compact || undefined}>
       <div className="ch-top">
         <h2>{BT.title}</h2>
         <span className="ch-win">{BT.range(win[0], win[1])}</span>
-        {compact ? <span className="ch-done">{done}</span> : controls}
+        {compact ? <span className="ch-done">{done}</span> : <div className="ch-controls">{words}{state}</div>}
       </div>
-      {compact && controls}
+      {compact && words}
       <p className="ch-hero" data-sev={hero.sev}>
         <span className="ch-k">{hero.k}</span>
         <b className="ch-num">{hero.num}</b><small>mmHg</small>
         <span className="ch-word">{hero.word}</span>
         <span className="ch-delta" data-dir={hero.dir}>{hero.delta}</span>
+        {compact && state}
         {/* the lines as the beats they are, or their mean: a choice only for a window of 2 min or less (lod.ts meanChoice) */}
         {meanChoice(win[1] - win[0]) && (
-          <span className="ch-seg ch-beats" role="group" aria-label={BT.beatsOrMean}>
+          <span className="ch-beats" role="group" aria-label={BT.beatsOrMean}>
             <button type="button" aria-pressed={!mean} onClick={() => set({ mean: false })}>{BT.beats}</button>
             <button type="button" aria-pressed={mean} onClick={() => set({ mean: true })}>{BT.meanWord}</button>
           </span>

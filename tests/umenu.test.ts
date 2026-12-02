@@ -60,7 +60,7 @@ test('Help and the other pages are pushed inside Settings, on 2D\'s .menu-page m
   const css = src('src/ui/styles/app-02-controls.css');
   for (const c of ['menu-root', 'menu-page', 'menu-back', 'pushed']) { assert.ok(pop.includes(c), `${c} in the menu markup`); assert.ok(new RegExp(`\\.${c}\\b`).test(css), `.${c} is in 2D's stylesheet`); }
   assert.ok(/push\('help'\)/.test(settings) && /push\('advanced'\)/.test(settings), 'the Help and Advanced rows push a page');
-  assert.ok(/l === 'Chart'\) openChart\(\)/.test(settings) && !/push\('history'\)/.test(settings), 'the Chart row opens the Chart');
+  assert.ok(!/openChart/.test(settings) && !/push\('history'\)/.test(settings), 'Settings has no Chart row: the play bar has the one Chart button');
   assert.ok(!/runFeature\('history'/.test(settings) && !/sheet: 'help'/.test(settings), 'neither closes Settings to open its own sheet');
   assert.ok(/inert=\{pushed\}/.test(pop) && /inert=\{!pushed\}/.test(pop), 'the rows under a page take no touch, and a page that has gone takes none');
 });

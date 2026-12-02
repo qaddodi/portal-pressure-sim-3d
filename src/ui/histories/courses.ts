@@ -46,7 +46,7 @@ const L = {
   dopplerHv: { tool: 'doppler', label: 'Doppler of the right hepatic vein', pane: { probe: 'RHV_IVC' } },
   dopplerPv: { tool: 'doppler', label: 'Doppler of the portal vein', pane: { probe: 'PV_TRUNK' } },
   along: { tool: 'profile', label: 'Pressure along the circuit' },
-  overTime: { tool: 'scope', label: 'Pressure over time', pane: { range: 'days' } },
+  overTime: { tool: 'chart', label: 'Pressure over time', pane: { chart: { preset: 'days' } } },
 } satisfies Record<string, CaseLook>;
 
 export const COURSES: readonly Course[] = [
@@ -298,7 +298,7 @@ export const COURSES: readonly Course[] = [
     steps: [
       { day: 20, id: 'bleed', act: 'bleed', site: 'GV' },
       { day: 20, id: 'vasoactive', set: vasoOn, label: VASO.label, detail: `${vasoDetail('A vasoactive drug for the bleed from a gastric varix:')} Up to ${VASO.days.replace(' to ', ' to ')} days.` },
-      { day: 20, id: 'glue', scope: true, set: { occluded: { C2: true } }, stopsBleed: 'Bleeding controlled by EUS coils and glue', label: 'EUS coils and glue',
+      { day: 20, id: 'glue', scope: true, set: { occluded: { C2: true } }, label: 'EUS coils and glue',
         detail: `Endoscopy within ${factText('endoscopy.within-12-hours')}. A band cannot close a varix this large: EUS-guided coils hold cyanoacrylate glue in it, the varix is obliterated and the bleeding stops (Baveno VIII). The gastrorenal shunt stays open, so it is closed next.` },
       { day: 23, id: 'brto', set: { drugs: vasoOff, occluded: { C5: true } }, label: 'BRTO', detail: 'Balloon-occluded retrograde transvenous obliteration of the gastrorenal shunt, three days after the bleed. The varix thromboses; the portal pressure and the ascites can rise afterwards.' },
       { day: 40, id: 'carvedilol', scope: true, set: { drugs: { carvedilol: true } }, detail: `Endoscopy after the BRTO finds new large esophageal varices: carvedilol, ${factText('carvedilol.dose-12p5-mg')} a day.` },

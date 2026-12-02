@@ -24,6 +24,9 @@ export function pointsIn(s: Series, a: number, b: number, X: (d: number) => numb
   return out;
 }
 
+/** A line needs two points: one reading is a point, and a round-capped pen draws a point as a dot (the stray dots beside the What to graph rows, owner 2 Dec). `pts` is pointsIn's [x, y, x, y, …]. */
+export const drawsLine = (pts: readonly number[]): boolean => pts.length >= 4;
+
 /** the series' largest reading over the whole run (a lane's scale does not move while the window does) */
 export const maxOf = (s: Series | null | undefined): number => { let m = 0; if (s) for (const v of s.y) if (v > m) m = v; return m; };
 

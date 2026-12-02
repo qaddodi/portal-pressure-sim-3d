@@ -21,7 +21,10 @@ const opts = mac ? { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 
 const W = opts.viewport.width, H = opts.viewport.height;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
-  const ctx = await b.newContext(opts); const p = await ctx.newPage();
+  const ctx = await b.newContext(opts);
+  // the PREVIEW pill is off by default now (Settings > Diagnostics), and every picture names its build by it: a run turns it on, as a tester who left it on sees it
+  await ctx.addInitScript(() => { try { localStorage.setItem('pps3d.settings.v1', JSON.stringify({ showBuildPill: true, pillV: 1 })); } catch { /* no storage */ } });
+  const p = await ctx.newPage();
   p.on('pageerror', (e) => console.log('PAGEERR', String(e).slice(0, 300)));
   await p.goto(URL, { waitUntil: 'load' });
   await p.waitForSelector('#btnMenu', { timeout: 150000 });

@@ -3,7 +3,7 @@
 // they were used. Here: every bit has one owner, in every pass; every stencil assignment in the figure reads the registry; the order bands say what the comments always claimed.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CAMERA_LAYERS, EVERY_ORGAN, GUT_RENDER, OCCLUSION, ORDER, PASSES, SINK_BEHIND, SKIN_COPY_LAYER, SKIN_COPY_ORDER, STENCIL, STENCIL_USERS, occludersOf, occlusionWords, organOrder, organsBehind, organsInFront, shownBy, sinks, sinksBehind, vesselsBehind } from '../src/scene/compositor.ts';
+import { CAMERA_LAYERS, EVERY_ORGAN, GUT_RENDER, OCCLUSION, ORDER, PASSES, SINK_BEHIND, SKIN_COPY_LAYER, SKIN_COPY_ORDER, STENCIL, STENCIL_USERS, occludersOf, occlusionWords, opensOf, organOrder, organsBehind, organsInFront, shownBy, sinks, sinksBehind, vesselsBehind } from '../src/scene/compositor.ts';
 import { ORGAN_ORDER, REVEAL_STENCIL } from '../src/scene/organs/layer.ts';
 import { VESSEL_STENCIL } from '../src/scene/vessels/cel-ink.ts';
 import { POOL_ORDER } from '../src/scene/disease/ascites-pool.ts';
@@ -113,12 +113,23 @@ test('the organ veil and the focus reveal read the table: their lists are the ta
   assert.equal(new Set(organsBehind().filter((o) => organsInFront().includes(o))).size, 0, 'an organ is behind or in front, never both');
 });
 
+test('a device row says what its device opens: the scope in the stomach opens the GE junction, a focus that exists, and no vessel or organ row is read as a device', () => {
+  assert.deepEqual(opensOf('endoscope'), ['gej']); assert.deepEqual(opensOf('doppler'), []);
+  for (const r of OCCLUSION.filter((x) => x.kind === 'device')) {
+    assert.ok(r.opens && FOCI.some((f) => f.id === r.opens), `${r.id}: opens a real focus`);
+    assert.ok(!r.focus, `${r.id}: a device row hides nothing, so it never joins occludersOf/shownBy`);
+  }
+  assert.deepEqual(occludersOf('gej'), ['liver']); assert.deepEqual(shownBy('gej'), ['stomach']);
+  assert.equal(vesselsBehind().includes('endoscope'), false); assert.equal(organsBehind().includes('stomach'), false);
+});
+
 test('the table reads as sentences a physician can check, and the switch turns the cava rule off', () => {
   const words = occlusionWords();
   assert.equal(words.length, OCCLUSION.length);
   assert.ok(words.some((w) => /^cava \(IVC_IS, ILI_IVC, IVCS_RA\): behind every organ in the Anatomy view\. The veil treats it as behind wherever an organ covers it/.test(w)), words.join('\n'));
   assert.ok(words.some((w) => /^stomach: behind liver in the Anatomy view\. While the camera frames the gej, liver fades round it\./.test(w)));
   assert.ok(words.some((w) => /^kidney-l, spleen, caudate: behind liver, stomach, duodenum, bowel, colon in the Anatomy view\./.test(w)));
+  assert.ok(words.some((w) => /^endoscope: inside stomach in the Anatomy view\. While it is on that organ the camera frames the gej, and the organs hiding it fade round it\./.test(w)), words.join('\n'));
   assert.equal(SINK_BEHIND, true);
   assert.deepEqual(sinksBehind().sort(), ['ILI_IVC', 'IVCS_RA', 'IVC_IS']);
 });

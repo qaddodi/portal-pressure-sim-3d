@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { paceOf, visitPieces, VISIT_MIN_PX } from '../src/ui/bigtime/pace.ts';
-import { asBand, capPoints, clockWord, lengthWord, maxBinFor, meanChoice, placeWords, showsEkg, ticksOf, trailingMean, TICK_STEPS_S, type AxisWord } from '../src/ui/bigtime/lod.ts';
+import { asBand, bucketBand, smoothFor, smoothWidthS, SMOOTH_ABOVE_S_PER_PX, capPoints, clockWord, lengthWord, maxBinFor, meanChoice, placeWords, showsEkg, ticksOf, trailingMean, TICK_STEPS_S, type AxisWord } from '../src/ui/bigtime/lod.ts';
 import { bigFrame, type BigIn } from '../src/ui/bigtime/frame.ts';
 import { MEASURES, TRACE_KEY_OF } from '../src/ui/bigtime/measures.ts';
 import { fullOf } from '../src/ui/bigtime/use-data.ts';
@@ -200,4 +200,75 @@ test('the EKG lane takes its beats from the record when the caller gives none, a
   assert.ok(!own(WINDOWS['2 min']!));
   const none: RecordSource = { ...fake, beats: () => new Float64Array(0) };
   assert.ok(!bigFrame(inp({ win: WINDOWS['10 s']!, ekg: null, rec: none }), ctxOf('light', 1024)).geo.lanes.some((l) => l.id === 'ekg'), 'no beats kept, no lane');
+});
+
+/** a pressure as the model draws it: a beat (0.8 s, 2 mmHg) and a breath (4 s, 1.5 mmHg) over the mean */
+const breath = (t: number) => Math.sin((t / (4 * S)) * Math.PI * 2);
+const swing = (t: number) => 10 + 2 * wave(t) + 1.5 * breath(t);
+
+test('very zoomed out the lines are smoothed: the wiggle falls as the time a pixel spans grows, for the beat and for the breath', () => {
+  assert.ok(!smoothFor(SMOOTH_ABOVE_S_PER_PX - 0.01) && smoothFor(SMOOTH_ABOVE_S_PER_PX + 0.01));
+  // a point averages at least six pixels of time and about three breaths, and a short stretch still gets three points
+  assert.equal(smoothWidthS(5, 3600), 30);
+  assert.equal(smoothWidthS(0.9, 3600), 12);
+  assert.ok(Math.abs(smoothWidthS(0.9, 31) - 31 / 3) < 1e-9);
+  // 0.1 s bins of a 48 s stretch with a beat and a breath in them
+  const n = 480, x = Float64Array.from({ length: n }, (_, i) => i * 0.1 * S), m = Float32Array.from(x, swing);
+  const lo = Float32Array.from(m, (v) => v - 0.2), hi = Float32Array.from(m, (v) => v + 0.2);
+  for (const spp of [0.5, 1.33, 4]) {
+    const b = bucketBand(x, lo, hi, m, n, spp), at = (w: number[]) => Math.max(...w) - Math.min(...w);
+    assert.ok(b.x.length >= 3, 'at least three points');
+    assert.ok(at(b.mean) < 0.9, `${spp} s a pixel: the mean swings ${at(b.mean).toFixed(2)} mmHg (the beat and breath swing 7)`);
+    assert.ok(Math.min(...b.lo) <= 6.6 && Math.max(...b.hi) >= 13.4, 'no trough or peak is lost');
+    assert.equal(b.x[0], x[0]); assert.equal(b.x[b.x.length - 1], x[n - 1]);
+  }
+  // the wiggle never grows as the pixel spans more time
+  const sw = [0.5, 1, 2, 5, 20].map((spp) => { const b = bucketBand(x, lo, hi, m, n, spp); return Math.max(...b.mean) - Math.min(...b.mean); });
+  for (let k = 1; k < sw.length; k++) assert.ok(sw[k]! <= sw[k - 1]! + 0.05, `a pixel of more time wiggles no more: ${sw.map((v) => v.toFixed(2)).join(', ')}`);
+  // the same through the frame, with a record whose finest tiers are all it keeps (the owner's screenshots: a 31 s and a 48 s visit on a day axis drew each pressure as a scribble)
+  const FINE = [0.004, 0.1].map((t) => t * S);
+  const fine: RecordSource = {
+    ...fake,
+    band(key, a, bb, maxBin) {
+      const bin = [...FINE].reverse().find((t) => t <= maxBin + 1e-15) ?? FINE[0]!, k = Math.floor((bb - a) / bin) + 1;
+      const xs = Float64Array.from({ length: k }, (_, i) => a + i * bin), mm = Float32Array.from(xs, swing);
+      return { x: xs, lo: Float32Array.from(mm, (v) => v - 0.2), hi: Float32Array.from(mm, (v) => v + 0.2), mean: mm, n: k, bin };
+    },
+  };
+  // (a 31 s visit and the 48 s one)
+  for (const len of [31, 48]) {
+    const vs: Visit[] = [{ a: 0, b: len * S, day: 3 }];
+    for (const w of [330, 760, 1340]) {
+      const { frame, geo } = bigFrame(inp({ rec: { ...fine, visits: () => vs }, on: ['pv'], win: [0, 120], ekg: null }), ctxOf('light', w));
+      const v = geo.visits[0]!, lane = geo.lanes.find((l) => l.id === 'p')!;
+      const inside = frame.shapes.filter((s): s is PathShape => s.k === 'path' && s.pts.length >= 4 && s.pts.filter((_, i) => i % 2 === 0).every((px) => px >= v.x0 - 1 && px <= v.x1 + 1));
+      assert.ok(inside.length >= 1, `${len} s, ${w} px: a line inside the visit`);
+      for (const p of inside) {
+        const ys = p.pts.filter((_, i) => i % 2 === 1);
+        assert.ok(Math.max(...ys) - Math.min(...ys) < lane.h * 0.025, `${len} s, ${w} px: the line swings ${(Math.max(...ys) - Math.min(...ys)).toFixed(1)} px in a lane ${lane.h.toFixed(0)} px tall`);
+        assert.ok(p.pts.length / 2 <= Math.ceil(v.x1 - v.x0) + 2, `${len} s, ${w} px: no more than a point a pixel`);
+      }
+      // the band behind it is as steady: its top and bottom edges move less than a twentieth of the lane
+      for (const b of frame.shapes.filter((s) => s.k === 'band')) {
+        const top = (b as { top: readonly number[] }).top;
+        if (!top.every((_, i) => i % 2 === 1 || (top[i]! >= v.x0 - 1 && top[i]! <= v.x1 + 1))) continue;
+        const ys = top.filter((_, i) => i % 2 === 1);
+        assert.ok(Math.max(...ys) - Math.min(...ys) < lane.h * 0.05, `${len} s, ${w} px: the band's edge is steady ${ys.map((y) => y.toFixed(1))} lane ${lane.h.toFixed(0)}`);
+      }
+    }
+  }
+});
+test('one fit rule: at every size and every type size, lane titles (names and readings), event labels and lane numbers stay inside the card', () => {
+  for (const device of ['phone-portrait', 'tablet-portrait', 'desktop'] as const) {
+    for (const w of [320, 343, 430, 560, 700, 1024, 1340]) {
+      for (const cursor of [null, 64.0005]) {
+        const { frame } = bigFrame(inp({ on: ALL, cursor, win: [0, 120], lines: [...LINES, { id: 9, day: 100, at: 100, label: 'Tricuspid repair and heart failure treatment', tone: 'change', kind: 'change' }] }), ctxOf('light', w, device));
+        for (const t of frame.shapes.filter((s): s is TextShape => s.k === 'text' && !s.rot)) {
+          const m = measure(t.s, t.size, t.weight ?? 500), x0 = t.anchor === 'end' ? t.x - m : t.anchor === 'middle' ? t.x - m / 2 : t.x;
+          assert.ok(x0 >= -0.5 && x0 + m <= frame.w + 0.5, `${device} ${w}${cursor == null ? '' : ' cursor'}: "${t.s}" runs ${Math.max(-x0, x0 + m - frame.w).toFixed(1)} px outside the card`);
+          assert.ok(t.y - 0.864 * t.size >= -0.5, `${device} ${w}: "${t.s}" rises above the card`);
+        }
+      }
+    }
+  }
 });
