@@ -7,7 +7,7 @@ import './copied/doppler-2d.copied.css';
 import './doppler-card.css';
 import { I } from '../../shell/icons.tsx';
 import { EDGES } from '../../../engine/hales/portal/topology.js';
-import { clock } from '../../../clock/frame.ts';
+import { clock, DOM } from '../../../clock/frame.ts';
 import { onFrame, latest } from '../../../engine/index.ts';
 import { dopplerRows } from '../readings-rows.ts';
 import { Chart, type ChartCtx } from '../../charts/Chart.tsx';
@@ -89,47 +89,47 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
     if (!c || !pt) return;
     m.dpr = painter.current?.ratio ?? 1;   // (the canvas's own pixel ratio, a card zoom's included (charts/gl.ts chartRatio): a spectral line is one of its pixels wide)
     pt.show(m.frameFor(c.w, hRef.current, clock.now(), aria.current, c.pal.tok('doppler')), false);
-    if (m.busy) clock.invalidate('doppler');   // (a mark or a letter is easing: frames until it is still, with the model paused too)
+    if (m.busy) clock.invalidate('doppler', DOM);   // (a mark or a letter is easing: frames until it is still, with the model paused too)
   };
   // the spectrum's pixels are 2D's own shaders, drawn under the chart's shapes on the shared context (spectrum-gl.ts); where that cannot be built the shapes lay the spectrum instead
   useEffect(() => {
     const pt = painter.current;
     if (!pt || !m.gpu) return;
-    pt.setUnder(spectrumUnder(() => (m.gpu ? m.spec : null), () => { m.gpu = false; dirty.current = true; clock.invalidate('doppler'); }));
+    pt.setUnder(spectrumUnder(() => (m.gpu ? m.spec : null), () => { m.gpu = false; dirty.current = true; clock.invalidate('doppler', DOM); }));
     return () => { painter.current?.setUnder(null); };
   }, []);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     // the record opens full: the model reads the page's kept record, and the model's own past when that is short
     if (latest.frame) { m.ingest(latest.frame); refresh(); }
-    if (!feed.n || feed.last - feed.t[0]! < 14) void feed.backfill(14).then(() => { m.reset(); if (latest.frame) m.ingest(latest.frame); dirty.current = true; refresh(); clock.invalidate('doppler'); });
+    if (!feed.n || feed.last - feed.t[0]! < 14) void feed.backfill(14).then(() => { m.reset(); if (latest.frame) m.ingest(latest.frame); dirty.current = true; refresh(); clock.invalidate('doppler', DOM); });
     let hold: { release(): void } | null = null;
     const sync = () => {
       const live = m.live && !rest.resting;
-      if (live && !hold) hold = clock.hold('doppler', { steady: true }); else if (!live && hold) { hold.release(); hold = null; }
+      if (live && !hold) hold = clock.hold('doppler', { steady: true, draws: 'dom' }); else if (!live && hold) { hold.release(); hold = null; }
     };
     const off = onFrame((f) => {
       m.ingest(f);
       if (rest.resting) { sync(); return; }
       refresh(); dirty.current = true;
       sync();
-      clock.invalidate('doppler');
+      clock.invalidate('doppler', DOM);
     });
     const tick = clock.on('tween', () => { if (dirty.current || hold) { dirty.current = false; draw(); } });
-    const wake = rest.listen(() => { sync(); if (!rest.resting) { refresh(); dirty.current = true; clock.invalidate('doppler'); } });
+    const wake = rest.listen(() => { sync(); if (!rest.resting) { refresh(); dirty.current = true; clock.invalidate('doppler', DOM); } });
     sync();
     return () => { off(); tick(); wake(); hold?.release(); };
   }, []);  // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { dirty.current = true; clock.invalidate('doppler'); }, [mode, invert, sweepIndex, h, probe, gate]);
+  useEffect(() => { dirty.current = true; clock.invalidate('doppler', DOM); }, [mode, invert, sweepIndex, h, probe, gate]);
   // a card zoom opened or went home: the canvas has a new pixel ratio, so the spectrum's grid is built again at it (the trace is rebuilt from time each frame, model.ts)
-  useEffect(() => onZoomK(() => { dirty.current = true; clock.invalidate('doppler'); }), []);
+  useEffect(() => onZoomK(() => { dirty.current = true; clock.invalidate('doppler', DOM); }), []);
   // the slide's state changed (a what-if, a time-lapse day): the reading follows it at once, not at the next frame
-  useEffect(() => { refresh(); dirty.current = true; clock.invalidate('doppler'); }, [pinN]);  // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { refresh(); dirty.current = true; clock.invalidate('doppler', DOM); }, [pinN]);  // eslint-disable-line react-hooks/exhaustive-deps
   // a slide's options change in place (the next slide, a compare button): the display goes back to Spectrum unless the slide names one
   const optKey = JSON.stringify(p.options ?? null);
   const firstOpt = useRef(true);
   useEffect(() => {
     if (firstOpt.current) { firstOpt.current = false; return; }
-    m.configure(p.options); setMode(m.mode); refresh(); dirty.current = true; clock.invalidate('doppler');
+    m.configure(p.options); setMode(m.mode); refresh(); dirty.current = true; clock.invalidate('doppler', DOM);
   }, [optKey]);  // eslint-disable-line react-hooks/exhaustive-deps
 
   const stripKey = `${rep?.dir}|${rep?.vel}|${rep?.pattern}|${rep?.none}|${rep?.acquiring}`;
@@ -148,7 +148,7 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
     if (typeof ResizeObserver !== 'function') return;
     return observeThenFit([rp, box], put);   // (after the observer's delivery: what it sets changes the size of a box above it)
   }, [p.slide, stripKey, h]);  // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { dirty.current = true; clock.invalidate('doppler'); }, [ovTop]);
+  useEffect(() => { dirty.current = true; clock.invalidate('doppler', DOM); }, [ovTop]);
 
   // the vessel is its name and a chevron with no box (doppler-card.css): the select is as wide as the chosen name as the page sets it (Inter 16 px, 600) and the chevron's room, so the chevron stands right after the name on every browser
   // (never `field-sizing`: iOS Safari may not have it). The name's own list is the native one.

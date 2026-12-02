@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Chart, type ChartCtx } from '../Chart.tsx';
 import type { ChartPainter } from '../painter.ts';
-import { clock } from '../../../clock/frame.ts';
+import { clock, DOM } from '../../../clock/frame.ts';
 import { fadeMoving, useBeforeFade, type BeforeFade } from '../before-fade.ts';
 import { planeFrame } from './frame.ts';
 import { planeCtx, planeOf, planeWords, summaryHeight, toolPlane, type Fp, type PlanePoint, type PlaneSpec, type Stop, type WalkState } from './model.ts';
@@ -49,7 +49,7 @@ export function PlaneCard({ plane, points, ring, stops, room, height, reserve = 
   const stop = () => { loop.current?.off(); loop.current?.hold.release(); loop.current = null; };
   const kick = () => {
     if (loop.current || !last.current) return;
-    const h = clock.hold('chart:plane-fade');
+    const h = clock.hold('chart:plane-fade', DOM);
     const off = clock.on('tween', (fi) => { last.current?.(fi.time); if (!fadeMoving(fadeRef.current, fi.time)) stop(); });
     loop.current = { off, hold: h };
   };

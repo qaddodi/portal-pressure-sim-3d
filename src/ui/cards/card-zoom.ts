@@ -7,7 +7,7 @@
 // transform and the height glide, which stay untouched). The tap, Esc, a slide change and a resize put it back.
 
 import { useSyncExternalStore } from 'react';
-import { clock as theClock, type Clock, type FrameInfo, type Hold, clock } from '../../clock/frame.ts';
+import { clock as theClock, type Clock, type FrameInfo, type Hold, clock, DOM } from '../../clock/frame.ts';
 import { easeArrive } from '../../clock/tween.ts';
 import type { Layout } from '../layout/rules2d.ts';
 import { zoomKHold, zoomKRelease, type ZoomHolder } from './zoom-k.ts';
@@ -68,13 +68,13 @@ export function createCardZoom(clock: Clock = theClock) {
   function step(f: FrameInfo) {
     const m = st?.run;
     if (!st || !m) return;
-    m.elapsed += Math.min(f.dt > 0 ? f.dt : 16, clock.hitchCap(50));   // (a stalled frame counts at most 50 ms: the glide goes on from where it was, never jumps)
+    m.elapsed += f.motionDt;   // (the clock's one stall rule: a stalled frame counts at most MOTION_HITCH_MS, so the glide goes on from where it was, never jumps)
     const p = Math.min(1, Math.max(0, m.elapsed / m.ms));
     st.cur = lerp(m, easeArrive(p));
     paint();
     if (p >= 1) { st.run = null; if (m.into) landed(); sleep(); m.done(); }
   }
-  const wake = () => { if (!off) off = clock.on('tween', step, 30); if (!hold) hold = clock.hold('card-zoom'); };
+  const wake = () => { if (!off) off = clock.on('tween', step, 30); if (!hold) hold = clock.hold('card-zoom', DOM); };
   const sleep = () => { hold?.release(); hold = null; off?.(); off = null; };
   /** The glide in has landed: body[data-card-zoom] is "up" (it is "" while the zoom glides in, "back" while it glides home, absent at rest: the Doppler's own layer goes only while it stands still, css3d-over-2d.css). */
   const landed = () => { if (st?.mark && !st.closing) st.mark.dataset.cardZoom = 'up'; };

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { readMetric, readStyle } from '../../layout-snap.ts';
-import { clock } from '../../../clock/frame.ts';
+import { clock, DOM } from '../../../clock/frame.ts';
 import { Chart, type ChartCtx } from '../Chart.tsx';
 import { pendingFrame } from '../fit.ts';
 import type { ChartPainter } from '../painter.ts';
@@ -76,7 +76,7 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
   const stop = () => { loop.current?.off(); loop.current?.hold.release(); loop.current = null; };
   const kick = () => {
     if (loop.current) return;
-    const m = motion.current!, h = clock.hold('chart:profile');
+    const m = motion.current!, h = clock.hold('chart:profile', DOM);
     const off = clock.on('tween', (fi) => {
       const busy = m.tick(fi.time);
       draw(fi.time);

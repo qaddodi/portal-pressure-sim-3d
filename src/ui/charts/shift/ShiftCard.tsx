@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { clock } from '../../../clock/frame.ts';
+import { clock, DOM } from '../../../clock/frame.ts';
 import { Chart, type ChartCtx } from '../Chart.tsx';
 import type { ChartPainter } from '../painter.ts';
 import { headStep, HEAD_DT0 } from '../plot/follow.ts';
@@ -46,7 +46,7 @@ export function ShiftCard({ stages, vals, trails, at, lit, whatIf, live, waitDay
     const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const draw = () => { if (ctx.current) painter.current?.show(shiftFrame(spec(shown.current), ctx.current).frame, false); };
     if (reduce || Math.abs(goal - shown.current) < 0.002) { shown.current = goal; draw(); return; }
-    const hold = clock.hold('chart:shift');
+    const hold = clock.hold('chart:shift', DOM);
     let first = true;
     const off = clock.on('tween', (fi) => {
       shown.current = headStep(shown.current, goal, first ? HEAD_DT0 : fi.dt / 1000); first = false;

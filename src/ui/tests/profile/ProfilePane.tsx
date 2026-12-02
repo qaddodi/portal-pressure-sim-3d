@@ -3,7 +3,7 @@
 // only when the number is not normal). The DOM is the 2D app's (`.dock-pane[data-pane="profile"]`, `.chart-box`, `.legend-inline`, `.sub`, `.pp-strip`), so its lifted stylesheet styles it.
 // The chart is a frame built from the newest model frame whenever the pressures change by a printed digit; the painter glides between frames, so the line, dots and numbers move as one.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { clock } from '../../../clock/frame.ts';
+import { clock, DOM } from '../../../clock/frame.ts';
 import { latest, onFrame, patient, useEngine } from '../../../engine/index.ts';
 import { Chart, type ChartCtx } from '../../charts/Chart.tsx';
 import type { ChartPainter } from '../../charts/painter.ts';
@@ -64,7 +64,7 @@ export function ProfilePane({ plot }: PaneProps) {
       const inp = inputOf();
       if (!inp) return;
       const k = keyOf(inp);
-      if (k !== last.current) { draw(true); clock.invalidate('profile'); }
+      if (k !== last.current) { draw(true); clock.invalidate('profile', DOM); }
       const now = clock.now();
       if (now - spoke > 1000) { spoke = now; const items = profileLabel(itemsOf(inp), !!inp.hidden?.has('pv')) + (!inp.hidden?.has('pv') ? bracketSummary(inp) : ''); setLabel((o) => (o === items ? o : items)); }
     });
