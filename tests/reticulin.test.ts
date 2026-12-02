@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RET_HEX, retPalette, retPlateRgb } from '../src/scene/lobule/trichrome.ts';
-import { stepStainState, stainGoal, stainSuffix, stainWeights, stainVessels, STAIN_KINDS, HNE_HEX, hnePalette, triEase, type StainKind } from '../src/scene/lobule/trichrome.ts';
+import { stepStainState, stainGoal, stainSuffix, stainWeights, stainVessels, STAIN_KINDS, HNE_HEX, hnePalette, triEase, TRI_EASE_MS, type StainKind } from '../src/scene/lobule/trichrome.ts';
 import { paintStrands, NOD_RIM_U, NOD_RIM_ALPHA } from '../src/scene/lobule/strands.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
 import { stainOfFigure } from '../src/ui/shell/figure-switch.ts';
@@ -182,7 +182,8 @@ test('H&E: eosin pink cells and paler pink collagen, haematoxylin nuclei; the ve
 });
 
 test('the neighbours\' tile crosses smoothly between every pair of picks: never a step of more than an eased frame, and it ends on the new pick\'s tile', () => {
-  const dk = 50 / 600, MAX = 0.14;
+  // (frames of 16 ms, a 60 Hz screen's: the stain crosses over the pill highlight's 240 ms, so a coarser frame is a coarser step, not a rougher curve)
+  const dk = 16 / TRI_EASE_MS, MAX = 0.14;
   for (const a of PICKS) for (const b of PICKS) {
     if (a === b) continue;
     const f = new NeighbourField(fakeCanvas), u = (f as unknown as { mat: { uniforms: Record<string, { value: unknown }> } }).mat.uniforms;
@@ -221,7 +222,7 @@ test('in the figure, a stain going on or off moves the lobule and its neighbours
   const marks = (l3 as unknown as { marksMat: { uniforms: Record<string, { value: number }> } }).marksMat.uniforms;
   const field = (flat.field as unknown as { mat: { uniforms: Record<string, { value: number }> } }).mat.uniforms;
   const real = performance.now.bind(performance); let fake = real(), t = 1000;
-  const frame = () => { t += 50; fake += 50; flat.update(t); l3.update(true, 0, t, 1, false); };
+  const frame = () => { t += 16; fake += 16; flat.update(t); l3.update(true, 0, t, 1, false); };
   const set = (k: StainKind | null) => { flat.setLayers({ hne: k === 'hne', trichrome: k === 'trichrome', reticulin: k === 'reticulin' }); };
   performance.now = () => fake;
   try {
@@ -234,7 +235,7 @@ test('in the figure, a stain going on or off moves the lobule and its neighbours
         assert.notEqual(flat.field.currentKey, key0, `${name(from)} to ${name(to)}: the neighbours' tile is painted for the goal at once`);
         if (to) (l3 as unknown as { strandStain: string }).strandStain = to;   // (node has no worker: the strands are laid by hand, as with nothing shown they are laid at once)
         let lastF = field.uXf!.value, lastM = marks.uTri!.value;
-        for (let i = 0; i < 20; i++) {
+        for (let i = 0; i < 40; i++) {
           frame();
           assert.ok(Math.abs(field.uXf!.value - lastF) <= 0.14 && Math.abs(marks.uTri!.value - lastM) <= 0.14, `${name(from)} to ${name(to)}, frame ${i}: a step`);
           assert.equal(field.uTri!.value, marks.uTri!.value, 'the lobule and its neighbours read one amount');
