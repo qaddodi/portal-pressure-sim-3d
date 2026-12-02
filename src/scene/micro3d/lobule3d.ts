@@ -38,14 +38,10 @@ import { PlateClient, type PlateExtra } from '../lobule/plate-client.ts';
 import type { StrandDetail } from '../lobule/strand-detail-layer.ts';
 import type { DetailTissue } from '../lobule/strand-detail-worker.ts';
 import type { Camera } from 'three';
-import { ATLAS_W, collagenInput, paintCollagenWorld } from '../lobule/collagen-paint.ts';
-import { CollagenAtlas } from '../lobule/collagen-atlas.ts';
-import { collagenTau, flipRows } from '../lobule/collagen-tau.ts';
 import { easeGrow, growGoal } from '../lobule/growth.ts';
 import { CV_FILL, CV_MESH_IN, CV_WALL, cvScarGrowth } from '../lobule/cv-intima.ts';
 import { cvGeom } from '../lobule/cv-band.ts';
 import { CellPlate, HEPATOCYTE_LOOK, deadAmount } from '../lobule/hepatocytes.ts';
-import { bakedTauUrl } from '../lobule/tau-baked.ts';
 import { paintStrands, paintStrandTimes, septaG, tractRingG, veinRingG } from '../lobule/strands.ts';
 import { LOBULE_PLATE_FS, LOBULE_PLATE_VS, LOBULE_SCAR_VS, PLATE_BOX, paintPlateWorld, defaultCanvas, PLATE_PX, PLATE_S, type PlateState, plateInput, plateKey, plateQuantizer, plateShape } from '../lobule/plate.ts';
 import { tissueInk } from '../lobule/cel.ts';
@@ -151,6 +147,8 @@ const quant = (s: PlateState): PlateState => { const q = (x: number) => Math.rou
 /** Whether two builds of one attribute differ anywhere (exactly: a single float). */
 const differs = (a: Float32Array, b: Float32Array): boolean => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return true; return false; };
 const CELL_EASE_MS = 900, MARKS_DIP_MS = 260, PLATE_CROSS_MS = 700;
+/** How long the lobule must be out of sight before its rasters are let go (ms of page time): long enough that a talk's next slide on it finds them still there. */
+export const LOBULE_RELEASE_MS = 45_000;
 
 /** The scene's fade below which a waiting weld plan may be laid in (nothing of it can be told). */
 const WELD_SWAP_FADE = 0.02;
@@ -222,20 +220,22 @@ export class Lobule3D {
   private texSpare: Texture | null = null;
   private askedKey = '';
   private readonly plateQ = plateQuantizer();
-  private plateReady: { key: string; bmp: ImageBitmap; look: string; coll: ImageBitmap | null; strands: ImageBitmap | null; strandStain: StainKind; tissue: DetailTissue } | null = null;
+  private plateReady: { key: string; bmp: ImageBitmap; look: string; strands: ImageBitmap | null; strandStain: StainKind; tissue: DetailTissue } | null = null;
   /** What the tissue plate on screen was painted for (the worker's own ask), so the detail window can paint it again; null for a plate painted on the page (no window then). */
   private plateParams: DetailTissue | null = null;
   /** The strands (strands.ts): the look's colour layer on screen, the next look's while it crossfades in, and the arrival times. */
   private strNow: Texture | null = null;
   private strNext: Texture | null = null;
   private strTimes: Texture | null = null;
-  // the collagen layer (collagen-paint.ts) and its arrival times (collagen-tau.ts): painted once per look, never for a change of fibrosis; the growth of the three channels (septa, tracts, the vein) eased on the clock
-  private readonly atlas = new CollagenAtlas();   // (one atlas resident; a second only while a look crossfades, Plan 31c)
+  // the growth of the three channels (septa, tracts, the vein) is eased on the clock; the strands (strands.ts) are painted once per look and their arrival times once. The painter's old collagen
+  // atlas and its times (collagen-paint.ts, collagen-tau.ts) were not drawn once the strands replaced them: 61 MB of the GPU and 10 s of a laptop's CPU for nothing, so they are no longer made.
   private readonly blankColl: Texture;
-  private collStale = false;   // (a lost context took the atlas: painted again on the next step)
-  private collLook = '';
-  private collNext = '';   // (the look of the atlas crossfading in)
-  private tauTex: DataTexture | null = null;
+  /** The look the strands on screen were painted for ('' none). */
+  private strLook = '';
+  /** The timer that lets the rasters go once the lobule has been out of sight for LOBULE_RELEASE_MS (cancelled when it is seen again). */
+  private awayTimer: ReturnType<typeof clock.after> | null = null;
+  /** A first plate has been laid in (kept when the rasters are let go: the priming does not start again). */
+  private plateWas = false;
   private readonly grow: [number, number, number] = [0, 0, 0];
   private crossT = 0;
   private marksAt = -1;
@@ -294,7 +294,7 @@ export class Lobule3D {
   /** How many times the marks were painted on the page's own thread (tests: a state change paints once; with a worker, never). */
   paints = 0;
   /** The first plate is in (painted in the worker, or here with no worker): the micro views' priming waits for it, so a dive never shows the Lobule without it. */
-  get plateIn(): boolean { return this.marksKey !== ''; }
+  get plateIn(): boolean { return this.plateWas; }
   /** Called when the worker's first plate has come back (or the worker failed and the page must paint it): the priming that stood down for it goes on (parts/micro.ts). */
   onPlateIn: (() => void) | null = null;
   /** The hepatocytes, look V1 (lobule/hepatocytes.ts), when HEPATOCYTE_LOOK has it; null with 'tiles'. The tiles stay built under it (picking and tests read them) and hide once it is whole. */
@@ -471,7 +471,8 @@ export class Lobule3D {
     const hide = on && under >= 1 && f.isVisible;
     if (hide !== this.hidLobule) { this.hidLobule = hide; f.group.visible = !hide && f.isVisible; }
     // (unseen, a lens change is not faded: the lobule comes back in the lens on now, as the sinusoid does)
-    if (hide || !shown) { this.inkLens = null; return changed; }
+    if (hide || !shown) { this.inkLens = null; this.awayFromView(); return changed; }
+    if (this.awayTimer) { clock.cancel(this.awayTimer); this.awayTimer = null; }
     const look = f.look, c = f.cur;
     // The tiles are built for the state the model ASKS for, once, in small steps across frames, and eased between the two builds on the CPU (no rebuild per eased step: 388 cells a step, a stall each on a phone).
     // The first build, a look change, or a build that lands while the lobule is still dissolved (the zoom's far end) is laid at once.
@@ -889,7 +890,6 @@ export class Lobule3D {
   }
   private stepPlates(unseen: boolean, dt: number): boolean {
     const f = this.flat;
-    if (this.collStale && this.marksKey !== '') { this.collStale = false; const L = lookColours(f.look), B = PLATE_BOX * PLATE_S; this.paintCollagenHere(L, B, PLATE_PX / (2 * B)); }
     // (the key comes from the goal through ONE quantiser with hysteresis, plate.ts plateQuantizer: a goal sitting on a step of 1/32, as a live model's does, held one key; with none it flipped
     //  between two and the plate was repainted and crossfaded back and forth, Mohammad 22 Nov: "the fibrosis bands around the portal tract are flashing")
     const s: PlateState = { ...this.plateQ(f.goalState), septU: 0, fibPre: 0, fibPost: 0 };   // (the tissue plate has none of the collagen that grows: it is repainted for the look, the congestion, the stellate cells and the Disse lining only)
@@ -906,17 +906,15 @@ export class Lobule3D {
       if (key !== this.askedKey && !this.plateReady) {
         this.askedKey = key;
         const look = f.look;
-        const tau = !this.tauTex, tauUrl = tau ? bakedTauUrl() : undefined;
-        const strands = strandWant !== this.strandStain;
-        this.plates.ask({ look, s: quant(s), zones, stain, strands, strandStain: strandWant, skip: 2, cvR: DISC_R.cv, collagen: this.collLook !== look, tau,
-          ...(tauUrl ? { tauUrl } : {}) }, (bmp, extra?: PlateExtra) => {
-          if (extra?.tau && !this.tauTex) this.installTau(extra.tau);
+        // (the strands are painted for a look, and again when the stain's half changes; their times once)
+        const strands = !this.strNow || this.strLook !== look || strandWant !== this.strandStain, times = !this.strTimes;
+        this.plates.ask({ look, s: quant(s), zones, stain, strands, strandStain: strandWant, skip: 2, cvR: DISC_R.cv, times }, (bmp, extra?: PlateExtra) => {
           if (extra?.strandTimes) this.installStrandTimes(extra.strandTimes);
-          const first = this.marksKey === '';
+          const first = !this.plateWas;
           // (no worker after all: the next step paints here)
           if (!bmp) { this.askedKey = ''; if (first) this.onPlateIn?.(); return; }
-          if (this.askedKey !== key) { bmp.close(); extra?.collagen?.close(); extra?.strands?.close(); return; }
-          this.plateReady = { key, bmp, look, coll: extra?.collagen ?? null, strands: extra?.strands ?? null, strandStain: strandWant, tissue: { s: quant(s), zones, stain } }; this.crossT = 0;
+          if (this.askedKey !== key) { bmp.close(); extra?.strands?.close(); extra?.strandTimes?.close(); return; }
+          this.plateReady = { key, bmp, look, strands: extra?.strands ?? null, strandStain: strandWant, tissue: { s: quant(s), zones, stain } }; this.crossT = 0;
           if (first) this.onPlateIn?.();
         });
       }
@@ -927,18 +925,14 @@ export class Lobule3D {
     const rd = this.plateReady;
     if (rd) {
       if (this.crossT === 0 && !this.crossing) {
-        const t = this.texSpare ?? (this.texSpare = this.newPlateTexture());
-        const old = t.image as ImageBitmap | null; t.image = rd.bmp; t.needsUpdate = true; if (old && typeof old.close === 'function') old.close();
+        const t = this.texSpare = this.newPlateTexture();
+        t.image = rd.bmp; t.needsUpdate = true;
         this.marksMat.uniforms.mapB!.value = t; this.crossing = true;
-        if (rd.coll) {
-          this.atlas.stageBitmap(rd.coll);   // (closed once the GPU has it, collagen-atlas.ts)
-          this.collNext = rd.look;
-        }
         if (rd.strands) {
           const st = this.newPlateTexture(); st.image = rd.strands; st.needsUpdate = true;
           // (only the stain's half changed, the look the same, and no stain on screen: laid at once, nothing on screen moves; with a stain on screen they cross with the plate, stepStain)
-          if (!rd.coll && rd.look === this.collLook && rd.strandStain !== this.strandStain && this.triK === 0) { this.strNow?.dispose(); this.strNow = st; this.strandStain = rd.strandStain; }
-          else { this.strNext?.dispose(); this.strNext = st; }
+          if (this.strNow && rd.look === this.strLook && rd.strandStain !== this.strandStain && this.triK === 0) { this.letGo(this.strNow); this.strNow = st; this.strandStain = rd.strandStain; }
+          else { this.letGo(this.strNext); this.strNext = st; }
         }
         this.syncColl();
       }
@@ -950,14 +944,16 @@ export class Lobule3D {
       const e = this.crossT * this.crossT * (3 - 2 * this.crossT);
       this.marksMat.uniforms.mixB!.value = e;
       if (this.crossT >= 1) {
-        // the new plate is the front one; the old one's texture is the spare for the next
+        // the new plate is the front one; the old one's texture (22 MB with its mips) is let go: a spare is made only while a plate crosses in (GFX-04)
         const t = this.marksMat.uniforms.mapB!.value as Texture, was = this.texFront;
-        this.marksMat.uniforms.map!.value = t; this.texFront = t; this.texSpare = was === this.tex ? this.tex : was;
-        this.marksMat.uniforms.mapB!.value = this.texSpare; this.marksMat.uniforms.mixB!.value = 0; this.crossing = false;
-        if (rd.coll) { this.atlas.commit(); this.collLook = rd.look; }
-        if (this.strNext) { this.strNow?.dispose(); this.strNow = this.strNext; this.strNext = null; this.strandStain = rd.strandStain; }   // (the old look's atlas is disposed here: no spare is kept)
+        this.marksMat.uniforms.map!.value = t; this.texFront = t; this.texSpare = null;
+        this.marksMat.uniforms.mapB!.value = this.blankColl; this.marksMat.uniforms.mixB!.value = 0; this.crossing = false;
+        this.letGo(was);
+        // (the old look's strands are disposed here: no spare is kept)
+        if (this.strNext) { this.letGo(this.strNow); this.strNow = this.strNext; this.strNext = null; this.strandStain = rd.strandStain; }
+        this.strLook = rd.look;
         this.syncColl();
-        this.marksKey = rd.key; this.plateParams = rd.tissue; this.plateReady = null; this.crossT = 0;
+        this.marksKey = rd.key; this.plateWas = true; this.plateParams = rd.tissue; this.plateReady = null; this.crossT = 0;
         return key !== rd.key;   // (the goal moved on while it faded in: the next plate is asked next frame)
       }
       return true;
@@ -966,10 +962,35 @@ export class Lobule3D {
     if (this.marksFade < 1) { this.marksFade = unseen ? 1 : Math.min(1, this.marksFade + dt / (MARKS_DIP_MS * 2)); this.marksMat.uniforms.opacity!.value = this.marksFade; return this.marksFade < 1; }
     return false;
   }
-  /** The arrival times (collagen-tau.ts, bottom row first), once: a texture of their own, read with a linear filter and no mips. */
-  private installTau(data: Uint8Array): void {
-    const t = new DataTexture(data, PLATE_PX, PLATE_PX); t.flipY = false; t.generateMipmaps = false; t.minFilter = LinearFilter; t.magFilter = LinearFilter; t.needsUpdate = true;
-    this.tauTex = t; this.marksMat.uniforms.mapT!.value = t; this.flat.field.setTau(t);
+  /** The lobule is out of sight: once it has been for LOBULE_RELEASE_MS its rasters are let go (GFX-04). Idle timers hold no frames, so a view left standing still releases too. */
+  private awayFromView(): void {
+    if (this.awayTimer || !this.plates.available) return;
+    this.awayTimer = clock.after(() => { this.awayTimer = null; this.releaseRasters(); }, LOBULE_RELEASE_MS, 'lobule-release');
+  }
+  /** Let the lobule's rasters go: the plate, the strands, their times and the zoom window (about 84 MB at the fit).
+   *  Shown again, the worker paints them as for the first plate (a plate still on its way is dropped when it lands). */
+  releaseRasters(): void {
+    if (!this.plates.available || this.group.visible) return;
+    const u = this.marksMat.uniforms;
+    this.askedKey = '';
+    const rd = this.plateReady; if (rd) { rd.bmp.close(); rd.strands?.close(); this.plateReady = null; }
+    this.letGo(this.texFront); this.letGo(this.texSpare); this.texFront = this.tex; this.texSpare = null;
+    this.letGo(this.strNow); this.letGo(this.strNext); this.letGo(this.strTimes);
+    this.strNow = this.strNext = this.strTimes = null; this.strLook = ''; this.strandStain = 'trichrome';
+    u.map!.value = this.blankColl; u.mapB!.value = this.blankColl; u.mixB!.value = 0;
+    this.crossing = false; this.crossT = 0; this.marksKey = ''; this.plateParams = null;
+    this.detail?.reset();
+    this.syncColl();
+    this.releases++;
+  }
+  /** How many times the rasters were let go (the tests read it). */
+  releases = 0;
+  /** A plate texture no longer shown: its GPU memory goes, and the bitmap it was made from is closed (the page's own canvas texture is only unloaded: the canvas stays for a page with no worker). */
+  private letGo(t: Texture | null): void {
+    if (!t) return;
+    t.dispose();
+    const img = t.image as { close?: () => void } | null;
+    if (t !== this.tex && img && typeof img.close === 'function') { img.close(); t.image = null; }
   }
   /** The strands' arrival times (strands.ts), once: no mips, a linear filter (as the collagen's own times). */
   private installStrandTimes(img: ImageBitmap | HTMLCanvasElement): void {
@@ -986,7 +1007,7 @@ export class Lobule3D {
   }
   private paintMarks(key: string, s: PlateState): void {
     const f = this.flat, zones = f.layers.zones, stain = this.stainShown;
-    this.marksKey = key; this.plateParams = null;
+    this.marksKey = key; this.plateWas = true; this.plateParams = null;
     this.paints++;
     if (!this.canvas || !this.tex) return;
     const ctx = this.canvas.getContext('2d');
@@ -998,39 +1019,25 @@ export class Lobule3D {
     const B = PLATE_BOX * PLATE_S, n = PLATE_PX, sc = n / (2 * B);
     paintPlateWorld(skipFirstFills(ctx, 2), n, sc, -B, -B, input);
     this.tex.needsUpdate = true;
-    // the collagen at its fullest, once per look (never for a change of fibrosis), and its arrival times, once
-    if (this.collLook !== f.look) this.paintCollagenHere(L, B, sc);
-    else if ((stain ?? this.strandStain) !== this.strandStain) this.paintStrandsHere(L, B, sc, stain ?? this.strandStain);
-    if (!this.tauTex) this.installTau(flipRows(collagenTau(this.shape, DISC_R.cv * PLATE_S, n, B), n));
-  }
-
-  /** The collagen at its fullest on the page (the first look, a page with no worker, a lost context): the 32 MB canvas lives only until the GPU has it. */
-  private paintCollagenHere(L: ReturnType<typeof lookColours>, B: number, sc: number): void {
-    const cv = defaultCanvas(PLATE_PX); if (!cv) return;
-    cv.width = PLATE_PX * ATLAS_W;   // (an atlas two plates wide: the tracts and the vein, the septa)
-    const cctx = cv.getContext('2d'); if (!cctx) return;
-    useTokens((name: string, a?: number | string) => L.tk(name, a));
-    paintCollagenWorld(cctx, PLATE_PX, sc, -B, -B, collagenInput(this.shape, DISC_R.cv, this.flat.look));
-    // (the strands on the page too, when no worker paints them: the colour layer, and the arrival times once)
-    this.paintStrandsHere(L, B, sc, this.stainShown ?? this.strandStain);
+    // the strands, once per look (never for a change of fibrosis) or when the stain's half changes, and their arrival times, once
+    if (this.strLook !== f.look || (stain ?? this.strandStain) !== this.strandStain) this.paintStrandsHere(L, B, sc, stain ?? this.strandStain);
     if (!this.strTimes) {
       const tv = defaultCanvas(PLATE_PX), tctx = tv?.getContext('2d');
       if (tv && tctx) { paintStrandTimes(tctx, PLATE_PX, sc, B, this.shape, DISC_R.cv * PLATE_S); this.installStrandTimes(tv); }
     }
-    this.atlas.setCanvas(cv); this.collLook = this.flat.look; this.syncColl();
   }
+
   /** The strands on the page (no worker): the look's colours left, the stain's right. */
   private paintStrandsHere(L: ReturnType<typeof lookColours>, B: number, sc: number, kind: StainKind): void {
     const sv = defaultCanvas(PLATE_PX), sctx = sv ? (sv.width = PLATE_PX * 2, sv.getContext('2d')) : null;
     if (!sv || !sctx) return;
     paintStrands(sctx, PLATE_PX, sc, B, this.shape, DISC_R.cv * PLATE_S, L.dark, kind);
     const st = new CanvasTexture(sv); st.flipY = true; st.premultiplyAlpha = true; st.generateMipmaps = true; st.minFilter = LinearMipmapLinearFilter; st.magFilter = LinearFilter;
-    this.strNow?.dispose(); this.strNow = st; this.strNext?.dispose(); this.strNext = null; this.strandStain = kind; this.syncColl();
+    this.letGo(this.strNow); this.strNow = st; this.letGo(this.strNext); this.strNext = null; this.strandStain = kind; this.strLook = this.flat.look; this.syncColl();
   }
-  /** The plate shader's two collagen samplers: the look on screen and the one crossfading in (the same when none is). */
+  /** The plate shader's strand samplers: the look on screen, the one crossfading in (the same when none is), and the arrival times. */
   private syncColl(): void {
     const u = this.marksMat.uniforms;
-    u.mapC!.value = this.atlas.now ?? this.blankColl; u.mapCB!.value = this.atlas.next ?? this.blankColl;
     u.uStr!.value = this.strNow ?? this.blankColl; u.uStrB!.value = this.strNext ?? this.strNow ?? this.blankColl; u.uStrT!.value = this.strTimes ?? this.blankColl;
   }
   /** The strands' detail window (strand-detail.ts), one frame, after `update`: once the camera rests on a zoomed view, the strands on screen are painted again for it and laid over the plate's
@@ -1058,10 +1065,9 @@ export class Lobule3D {
       look: f.look, half, stain, plateKey: this.marksKey, tissue: this.plateParams,
     });
   }
-  /** The graphics context came back (Stage.tsx rebuild): the atlas went with it and its pixels are gone, so it is painted again on the next step. */
+  /** The graphics context came back (Stage.tsx rebuild): the textures went with it; the pictures they were made from are kept, so they are sent again. */
   contextRestored(): void {
-    this.atlas.reset(); this.collLook = ''; this.collStale = true; this.syncColl(); this.detail?.reset();
-    const rd = this.plateReady; if (rd?.coll) { rd.coll.close(); this.plateReady = { ...rd, coll: null }; }
+    this.detail?.reset();
     for (const t of [this.strNow, this.strNext, this.strTimes]) if (t) t.needsUpdate = true;   // (the strands keep their pictures: sent again)
     this.askedKey = '';
   }
@@ -1318,8 +1324,9 @@ export class Lobule3D {
     this.disposed = true;
     for (const p of this.partsForTest) p.dispose();
     this.hep?.dispose();
-    this.marks.geometry.dispose(); this.marksMat.dispose(); this.tex?.dispose(); this.texSpare?.dispose(); this.atlas.dispose(); this.tauTex?.dispose(); this.plates.dispose(); this.detail?.dispose();
-    this.plateReady?.bmp.close(); this.plateReady?.coll?.close(); this.plateReady?.strands?.close(); this.strNow?.dispose(); this.strNext?.dispose(); this.strTimes?.dispose();
+    this.marks.geometry.dispose(); this.marksMat.dispose(); this.tex?.dispose(); this.texSpare?.dispose(); this.plates.dispose(); this.detail?.dispose();
+    if (this.awayTimer) clock.cancel(this.awayTimer);
+    this.plateReady?.bmp.close(); this.plateReady?.strands?.close(); this.strNow?.dispose(); this.strNext?.dispose(); this.strTimes?.dispose();
   }
 }
 
