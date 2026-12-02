@@ -282,6 +282,14 @@ export const RULES = {
       return texts.some((t) => t.split(',').filter((part) => kind.test(part.trim())).length >= 2);
     },
   },
+  /** A track a finger or the arrows move (`role="slider"` or `role="separator"` on an element) answers the keys a slider has (controls review, 2 Dec 2026): it carries onKeyDown,
+   *  read through surface/gesture.ts trackKey, or a ref its hook wires the keys through (the Tests divider, tests/dock/resize.ts). Before it the Chart's strip took focus and no key moved it. */
+  'track-without-keys': {
+    applies: (p) => p.endsWith('.tsx') && under(p, 'src/ui') && !under(p, 'src/ui/debug'),
+    visit: (n) => n.type === 'JSXOpeningElement'
+      && n.attributes.some((a) => a.type === 'JSXAttribute' && a.name.name === 'role' && ['slider', 'separator'].includes(a.value?.value))
+      && !n.attributes.some((a) => a.type === 'JSXAttribute' && ['onKeyDown', 'ref'].includes(a.name.name)),
+  },
   /** The X only closes (the UI audit's W5, owner 2 Dec 2026; docs/approved/buttons.md). The close icon is drawn by a surface's close and nothing else: CloseX (surface/parts.tsx)
    *  and the action card's own X (action/ActionCard.tsx, a surface close). Undoing a change, ending a talk, leaving a case, stopping a comparison, removing a stent or stopping a
    *  recording say so in words or with their own icon. A hit is `n="close"` or `icon="close"` in JSX, `icon: 'close'` in an object, or 'close' as a branch of an icon prop. */

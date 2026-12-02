@@ -482,6 +482,8 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 .instrument-workspace.side .workspace-divider span { width: 4px; height: 44px; border-radius: 2px; opacity: 0; transition: opacity var(--d-flip) var(--ease); }
 .instrument-workspace.side .workspace-divider:focus-visible span { opacity: 1; }
 @media (hover: hover) { .instrument-workspace.side:hover .workspace-divider span { opacity: 1; } }
+/* (a finger has no hover: the bar is always shown on touch, and the divider takes a press across the tap size, half either side of the card's edge; controls review, 2 Dec, Handle) */
+@media (pointer: coarse) { .instrument-workspace.side .workspace-divider { left: calc(var(--hit) / -2); width: var(--hit); } .instrument-workspace.side .workspace-divider span { opacity: 1; } }
 .app.instrument-focus .instrument-workspace.float-ui { left: calc(var(--safe-l) + var(--gap)) !important; right: calc(var(--safe-r) + var(--gap)) !important; width: auto; top: calc(var(--top-safe) + 4px); bottom: calc(var(--vdock-h) + var(--gap) + 8px); height: auto; }
 .instrument-workspace .dock-head { flex-direction: column; align-items: stretch; height: auto !important; padding: var(--card-head-pad) !important; gap: 0; flex-wrap: nowrap !important; }
 .instrument-workspace .dock-title { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; min-width: 0; font: 600 var(--fs-16)/1.2 var(--font-ui); color: var(--text); cursor: default; flex: 0 1 auto; }
