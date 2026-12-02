@@ -14,10 +14,14 @@
 // Ambient frames: when the only askers are ambient invalidations (no hold, no ordinary invalidation), the loop runs at ambientFps (30; 24 on a phone) instead of the display's rate, so a figure that
 // only shows flow marks costs half of the GPU work at 60 Hz and a quarter at 120 Hz. A gesture, a camera move, any eased change (a hold, or an ordinary invalidation) runs at the display's rate.
 // and when nothing asks, no frame is drawn and no timer runs ("0 frames drawn when nothing moves").
-// What a frame is FOR: every ask names what it moves, `draws: 'figure'` (the default: the scene, the camera, the engine's data, anything that changes a pixel of the 3D) or `draws: 'dom'` (a card gliding, a menu, a sheet,
-// a chart or instrument painting its own canvas). A frame is a FIGURE frame when any live hold, or any ask made since the last frame, is for the figure; the render phase draws the 3D only then (`clock.figureFrame`,
-// read by clock/r3f.tsx), and the canvas keeps its last picture otherwise, exactly as it does when nothing asks. An ask made for the figure DURING a frame, before its render phase, makes that frame a figure frame too
-// (the scene's own update says "I moved" in the camera phase, so its last step is drawn). The default is the figure on purpose: a new asker that forgets to say draws a frame it did not need, never a stale picture.
+// What a frame is FOR: every ask names what it moves, `draws: 'figure'` (the default: the scene, the camera, the engine's data, anything that changes
+// a pixel of the 3D) or `draws: 'dom'` (a card gliding, a menu, a sheet,
+// a chart or instrument painting its own canvas). A frame is a FIGURE frame when any live hold, or any ask made since the last frame, is for the
+// figure; the render phase draws the 3D only then (`clock.figureFrame`,
+// read by clock/r3f.tsx), and the canvas keeps its last picture otherwise, exactly as it does when nothing asks. An ask made for the figure DURING a
+// frame, before its render phase, makes that frame a figure frame too
+// (the scene's own update says "I moved" in the camera phase, so its last step is drawn). The default is the figure on purpose: a new asker that
+// forgets to say draws a frame it did not need, never a stale picture.
 // One stall rule (`FrameInfo.motionDt`): a frame that took longer than MOTION_HITCH_MS counts at most that much of motion, so a stalled frame pauses a glide where it stood and never jumps it.
 // Every frame is timed; the slowest ones (with the tags that were asking for frames, and the phase that cost most) feed ?perf.
 
@@ -31,7 +35,10 @@ export interface FrameInfo {
   time: number;
   /** ms since the previous frame that ran; 0 on the first frame after the loop woke */
   dt: number;
-  /** The ms of motion this frame counts: `dt` under the ONE stall rule (never more than MOTION_HITCH_MS of page time, 16 on the first frame after the loop woke). A glide that integrates by the frame adds this, never `dt`. */
+  /**
+   * The ms of motion this frame counts: `dt` under the ONE stall rule (never more than MOTION_HITCH_MS of page time, 16 on the first frame after
+   * the loop woke). A glide that integrates by the frame adds this, never `dt`.
+   */
   motionDt: number;
   /** frames run since the page started */
   frame: number;
@@ -47,7 +54,10 @@ export type System = (f: FrameInfo) => void;
 export interface Hold { release(): void }
 /** What an ask moves: the 3D figure (the default) or only the page around it. */
 export type Draws = 'figure' | 'dom';
-/** The ONE stall rule, ms of page time at 1x (the audit's speed scales it, hitchCap): a frame that took longer counts as this much motion, so a stall pauses a glide and the glide goes on from where it was. */
+/**
+ * The ONE stall rule, ms of page time at 1x (the audit's speed scales it, hitchCap): a frame that took longer counts as this much motion, so a
+ * stall pauses a glide and the glide goes on from where it was.
+ */
 export const MOTION_HITCH_MS = 50;
 /** The ask options of a frame that moves only the page around the figure: `clock.hold(tag, DOM)`, `clock.invalidate(tag, DOM)`. */
 export const DOM = { draws: 'dom' } as const;
@@ -297,13 +307,24 @@ export function createClock(env: Env) {
     /** Ask for exactly one more frame. */
     invalidate(tag: string, o: { ambient?: boolean; draws?: Draws } = {}) {
       const full = !o.ambient, fig = o.draws !== 'dom';
-      if (running && rafId === 0) { nextAsked.add(tag); if (full) nextFull = true; if (fig) { nextFig = true; frameFig = true; } } else { asked.add(tag); if (full) askedFull = true; if (fig) askedFig = true; }
+      if (running && rafId === 0) {
+        nextAsked.add(tag);
+        if (full) nextFull = true;
+        if (fig) { nextFig = true; frameFig = true; }   // (an ask for the figure made in a frame, before its render phase, makes this frame a figure frame too)
+      } else {
+        asked.add(tag);
+        if (full) askedFull = true;
+        if (fig) askedFig = true;
+      }
       schedule();
     },
     /** The frame rate for frames asked only by ambient motion (30 by default, 24 on a phone). Held and ordinary frames are never limited. */
     setAmbientFps(fps: number) { ambientMs = Number.isFinite(fps) && fps > 0 ? 1000 / fps : 1000 / AMBIENT_FPS; },
     get ambientFps() { return 1000 / ambientMs; },
-    /** Whether the frame now running (or the last one that ran) is for the 3D figure: the render phase draws it only then (clock/r3f.tsx). False for a frame asked only by the page around it (`draws: 'dom'`). */
+    /**
+     * Whether the frame now running (or the last one that ran) is for the 3D figure: the render phase draws it only then (clock/r3f.tsx).
+     * False for a frame asked only by the page around it (`draws: 'dom'`).
+     */
     get figureFrame() { return frameFig; },
     /** How many holds are live: a tween, a camera move, a gesture, a deck entry or an instrument asking for frames as long as it moves (not the one-frame invalidations of the ambient flow). 0 is "nothing is moving". */
     get held() { return holds.size; },
