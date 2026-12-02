@@ -1,50 +1,44 @@
-// Where the figure key stands: the 2D app's own docking (styles/app.css `.pz-fk` rules, presenter.js fitKey and lowKey), carried onto the 3D screen.
-// The key is never floated and never over a vessel or a card:
-//   - Mac, iPad on its side, iPhone on its side: right on top of the nav pill at the lower right, right-aligned with it, 8 px above it ("put the legend on
-//     top of the zoom pill", 15 Oct). On the sideways phone, where that reaches under the centred card, it wraps to the room beside the card and stands 4 px above.
-//   - iPhone upright: at the words' bottom-left, 21 px from the side, in the pill's row (at least 38 px tall), on one line beside the pill; else on two lines
-//     within the row; else on a row of its own just above it (65 px from the foot).
-//   - iPad upright: left of the nav pill at the card's left (15 % + 13 px), 29 px from the foot; too long for the room beside the pill, a row above it (73 px).
-// Pure: node judges it on every screen.
-import type { Rect, Viewport } from '../../ui/layout/device.ts';
-import { barOf, sideBox, footDrop, credRow, footReserve, BAR_H_PHONE } from '../../ui/layout/plan.ts';
-import { cardPad, clamp, isSideways, layoutOf, pzh } from '../../ui/layout/rules2d.ts';
+// Where a slide's lens key stands: beside the slide pill, joined to it as one island, on every screen (Mohammad, 2 Dec 2026, option B of the lens key study;
+// docs/approved/lens-key.md). One rule, no ladder:
+//   - Mac, iPad on its side, iPad upright and iPhone upright: the key's right edge is the pill's left edge, its top and height the pill's; the two share one glass.
+//   - iPhone on its side: on top of the pill, right-aligned with it and joined to its top edge (the room beside the pill is the card column's).
+// The key's form is the screen's, never what happens to fit (key.ts keyForm): one line on a wide screen, two short lines on a phone, an upright iPad and a
+// sideways phone. It never gives up its unit or its name, so the reading labels' unit never depends on where the key landed (unit-rule.ts).
+// Root cause this replaces (lens key study, 2 Dec): a ladder of nine outcomes (card foot, beside the pill, above the card over the figure, over the pill) that
+// measured four hidden twins of the key and let it shed its unit and name to fit, so the key moved and changed shape from slide to slide and screen to screen,
+// and the labels lost their unit when it did. Pure: node judges it on every screen.
+import type { Viewport } from '../../ui/layout/device.ts';
+import { barOf, cardColumn, PILL_CORNER } from '../../ui/layout/plan.ts';
+import { clamp, isSideways, layoutOf, pzh } from '../../ui/layout/rules2d.ts';
 import { LABEL_NAMES } from './names.copied.ts';
-import { hits, type Box } from './geometry.ts';
+import type { Box } from './geometry.ts';
+import type { KeyModel } from './key.ts';
+import { interWidth } from './inter-width.ts';
+
+export type KeyForm = 'line' | 'stack';
 
 export interface Dock {
   box: Box;
-  /** The width it wraps to (the key's own words wrapped over two lines or more), or null when it stands on one line. */
-  wrap: number | null;
-  /** The shortest it stands (the pill's row on a phone), px. */
+  /** The key's form on this screen (key.ts keyForm): drawn before it is measured, so the place never feeds back into the size. */
+  form: KeyForm;
+  /** The shortest it stands: the pill's height where it stands beside the pill, so the two read as one island. */
   minH: number;
-  /** Where it docks, for tests and the stylesheet's state. */
-  at: 'over-pill' | 'beside-pill' | 'above-pill' | 'card-foot';
-  /** What the key gave up to stand in the card (Mohammad, 28 Nov: "drop cm/s and stuff"):
-   *  its unit ('unit'), or its name and unit as well ('bare': the swatches' words say it), else null. */
-  lean: 'unit' | 'bare' | null;
-  /** The swatches stand as their short names (Raw, Clear, HA, Sys: 2D's fk-short) because the long ones would not fit beside the pill. */
-  short: boolean;
+  /** 'beside-pill': left of the pill, sharing its row; 'on-pill': on top of it (a phone on its side). */
+  at: 'beside-pill' | 'on-pill';
+  /** The widest it stands where the pill stands in the words card (a phone, an upright iPad): from the card's inner edge to the pill; null elsewhere. */
+  room: number | null;
 }
 
-const K = LABEL_NAMES.LABEL_STYLE.KEY, D = K.DOCK;
-export const GAP_ABOVE_PILL = D.aboveWide;
-export const GAP_ABOVE_PILL_SIDE = D.aboveSide;
-export const PHONE_SIDE = D.phoneSide;
-export const PHONE_MIN_H = Math.max(D.phoneMinH, BAR_H_PHONE);   // (23 Nov, Mohammad: the key and the nav pill are a matched pair, the same height; the pill is BAR_H_PHONE tall)
-export const PHONE_UP_FOOT = D.phoneUp;
-export const TAB_FOOT = D.tabRow;
-export const TAB_UP_FOOT = D.tabUp;
-export const TAB_LEFT = { share: D.tabLeftShare, px: D.tabLeftPx } as const;
-const BESIDE_GAP = 8, CARD_GAP = 6, CARD_FOOT_GAP = 4, CARD_FOOT_GAP_MIN = 1;
+const K = LABEL_NAMES.LABEL_STYLE.KEY;
 /** The width an iPhone's pill is drawn at (its buttons': PresenterBar gives it `width: auto`), px.
- *  plan.ts PILL_W_PHONE (190) is the planner's guess, 18 px wider, which left the key 18 px less room than it has
- *  (Mohammad's captures, 28 Nov, 393 px phone: the pill drawn from x 204 to 373, the planner's from 181). Two px over the measure. */
+ *  plan.ts PILL_W_PHONE (190) is the planner's guess, 18 px wider (Mohammad's captures, 28 Nov, 393 px phone: the pill drawn from x 204 to 373, the planner's from 181). Two px over the measure. */
 export const PHONE_PILL_DRAWN = 172;
-/** The gap between the words' card's top edge and a key standing above it: the card's name tab (about 22 px) and a breath. */
-const ABOVE_CARD = 30;
-/** A key wrapped over two lines is about this much taller than on one (its rows share a line gap of .1 em). */
-const TWO_LINES = 2.4;   // (21 Nov: an iPhone's two-row key drew about 58 px where 1.9 x its one-line height said 45; the dots wrap under the title)
+
+/** The key's form on a screen: two short lines where it shares a phone's or an upright iPad's row, or stands on a sideways phone's pill; one line elsewhere. */
+export function keyFormOf(vp: Pick<Viewport, 'w' | 'h'>): KeyForm {
+  const l = layoutOf(vp.w, vp.h);
+  return l === 'stack' || l === 'tab' || isSideways(vp.w, vp.h) ? 'stack' : 'line';
+}
 
 /** The key's type size, px: the 2D caption size at this screen (a phone's and a sideways phone's is the 12 px floor), times the key's share of it. */
 export function keyFontPx(vp: Viewport, gradient: boolean): number {
@@ -55,95 +49,130 @@ export function keyFontPx(vp: Viewport, gradient: boolean): number {
 }
 
 /** The custom properties the key element carries (its type, shell and scale sizes, all the 2D pill's). */
-export function keyVars(vp: Viewport, gradient: boolean): Record<string, string> {
+export function keyVars(vp: Viewport, gradient: boolean, more = 0): Record<string, string> {
   const t = gradient ? K.GRAD : K.TYPE, em = (n: number) => `${n}em`;
   return {
     '--lb-key-fs': `${Math.round(keyFontPx(vp, gradient) * 100) / 100}px`, '--lb-key-line': String(K.TYPE.line), '--lb-key-weight': String(K.TYPE.weight),
-    '--lb-key-gap': em(t.gap), '--lb-key-pad': `${em(t.padTop)} ${t.padX}px ${em(t.padBottom)}`,
+    '--lb-key-gap': em(t.gap), '--lb-key-pad': `${em(t.padTop)} ${padXOf(vp, gradient)}px ${em(t.padBottom)}`,
     '--lb-key-bar-w': em(gradient ? K.GRAD.barW : K.BAR.w), '--lb-key-bar-h': em(gradient ? K.GRAD.barH : K.BAR.h),
     '--lb-key-sw-w': em(K.SWATCH.w), '--lb-key-sw-h': em(K.SWATCH.h), '--lb-key-sw-r': em(K.SWATCH.radius),
+    // (the widest it stands beside a pill in the words card, from its first frame: its size never waits on its place; `more`, a recording's Stop, narrows it)
+    '--lb-key-room': ((r) => (r == null ? 'none' : `${r}px`))(keyRoom(vp, more)),
   };
+}
+
+/** The key's side padding, px: the 2D pill's on one line, a little less in the two-line form, where it shares a phone's narrow row with the pill. */
+export const STACK_PAD_X = 10;
+const padXOf = (vp: Pick<Viewport, 'w' | 'h'>, gradient: boolean): number => (keyFormOf(vp) === 'stack' ? STACK_PAD_X : (gradient ? K.GRAD : K.TYPE).padX);
+
+/** The slide pill as it is drawn: the planner's place (plan.ts barOf), an iPhone's at its drawn width from its right corner, and `more` px wider to the left while a
+ *  recording's Stop stands in it (PresenterBar). */
+export function pillBox(vp: Viewport, more = 0): Box {
+  const r = barOf(vp).rect, x1 = r.x + r.w;
+  const w = layoutOf(vp.w, vp.h) === 'stack' ? PHONE_PILL_DRAWN : r.w;
+  return { x0: x1 - w - more, y0: r.y, x1, y1: r.y + r.h };
 }
 
 export interface DockIn {
   vp: Viewport;
-  /** The words' card, when one stands. */
-  words: Rect | null;
-  /** The key's size on one line (measured, not wrapped), px. */
-  natural: { w: number; h: number };
-  /** Its size as drawn now when it is wrapped (the layer reports it), else null. */
-  wrapped?: { w: number; h: number } | null;
-  /** The key's size on one line with its swatches' short names (a key with none: null). The 2D app tries these before a row of its own (presenter.js fitKey). */
-  short?: { w: number; h: number } | null;
-  /** The key on one line without its unit ('unit'), and without its name and unit ('bare': named swatches only,
-   *  the short names when it has them); each null where the key has nothing to give up. */
-  lean?: { unit?: { w: number; h: number } | null; bare?: { w: number; h: number } | null } | null;
-  /** The 'bare' form wears the swatches' short names (the key has some). */
-  leanShort?: boolean;
+  /** The key's size as drawn (its element reports it; its form is the screen's, so this never depends on the place). */
+  size: { w: number; h: number };
+  /** How much wider the pill stands to the left now (a recording's Stop), px. */
+  more?: number;
+}
+
+/** The widest the key stands where the pill stands in the words card (a phone, an upright iPad): from the card's inner edge (its left edge and the pill's own inset) to the
+ *  pill, px. Null where the key has the screen's room (a wide screen, a phone on its side, where it stands on the pill). Pure: the screen's, never the key's. */
+export function keyRoom(vp: Viewport, more = 0): number | null {
+  const l = layoutOf(vp.w, vp.h);
+  if ((l !== 'stack' && l !== 'tab') || isSideways(vp.w, vp.h)) return null;
+  return Math.max(0, pillBox(vp, more).x0 - cardColumn(vp).left - (l === 'stack' ? PILL_CORNER : 13));
 }
 
 export function dockKey(i: DockIn): Dock {
-  const { vp, natural } = i, { safe } = vp, layout = layoutOf(vp.w, vp.h), bar = barOf(vp).rect;
-  const sized = (w: number, h: number, wrap: number | null) => (wrap !== null && i.wrapped && Math.abs(i.wrapped.w - w) < 40 ? i.wrapped : { w, h });
-  if (layout === 'stack' || layout === 'tab') {
-    const tab = layout === 'tab';
-    const left = tab ? (i.words ? i.words.x : vp.w * TAB_LEFT.share) + TAB_LEFT.px : safe.left + PHONE_SIDE;
-    const foot = tab ? TAB_FOOT : PHONE_SIDE, minH = tab ? 0 : PHONE_MIN_H;
-    const room = (tab ? bar.x : bar.x + bar.w - PHONE_PILL_DRAWN) - left - BESIDE_GAP, full = vp.w - 2 * left;
-    const place = (w: number, h: number, bottom: number, wrap: number | null, at: Dock['at'], short = false, lean: Dock['lean'] = null): Dock => {
-      const s = sized(w, h, wrap), hh = Math.max(s.h, minH);
-      return { box: { x0: left, y0: vp.h - bottom - hh, x1: left + s.w, y1: vp.h - bottom }, wrap, minH, at, short, lean };
-    };
-    const drop = tab ? 0 : footDrop(vp), rowBottom = foot + safe.bottom - drop + credRow(vp);   // (the credit row, a phone's and an upright iPad's, stands under the pill's row)
-    // The card's words end this far above the card's foot (deck-ui.css: the pad, 50 px for the pill and, on a tall phone, the credit's row): the key beside the pill never stands taller than what is left of that above its own foot,
-    // estimated from the key on one line alone (the drawn size never changes the answer). Root of "the legend covers the card's last line" (iPhone, 21 Nov): the key's height was never held to the room the card keeps clear.
-    const avail = cardPad(vp.w, vp.h).y + 50 + credRow(vp) - (rowBottom - (tab ? Math.max(safe.bottom, 0) + 8 : footReserve(vp)));
-    const fits = (h: number) => Math.max(h, minH) <= avail + 0.5;
-    if (natural.w <= room && fits(natural.h)) return place(natural.w, natural.h, rowBottom, null, 'beside-pill');
-    // two rows: the lean 'bare' size is the swatches alone, so where they fit the room as one row, the key is its title row over them,
-    // one text line taller than on one line (a key whose rows are not known: 2.4 lines)
-    const rows = i.lean?.bare && i.lean.bare.w <= room ? natural.h + keyFontPx(vp, false) * K.TYPE.line : natural.h * TWO_LINES;
-    if (!tab && natural.w <= 2 * room && room > 0 && rows <= D.pillH + 1.5 && fits(rows)) return place(room, rows, rowBottom, room, 'beside-pill');
-    // the same with the swatches' short names (2D: "can use abbreviations", 20 Oct): before a row of its own, which took a whole line from the words and left the room beside the pill empty
-    const sh = i.short;
-    if (!tab && sh && sh.w < natural.w) {
-      if (sh.w <= room && fits(sh.h)) return place(sh.w, sh.h, rowBottom, null, 'beside-pill', true);
-      if (sh.w <= 2 * room && room > 0 && sh.h * TWO_LINES <= D.pillH + 1.5 && fits(sh.h * TWO_LINES)) return place(room, sh.h * TWO_LINES, rowBottom, room, 'beside-pill', true);
-    }
-    // still too long: the key gives up its unit, then its name (a key of named swatches), before it leaves the card's foot: one line in the pill's row
-    for (const [f, lean] of [[i.lean?.unit, 'unit'], [i.lean?.bare, 'bare']] as const) {
-      if (f && f.w <= room && fits(f.h)) return place(f.w, f.h, rowBottom, null, 'beside-pill', lean === 'bare' && !!i.leanShort, lean);
-    }
-    // too long for the pill's row: a row of its own ABOVE the words' card (2D: "somewhere else above the card if it doesn't fit"), clear of the card's name tab; never over the card's words
-    const up = i.words ? vp.h - i.words.y + ABOVE_CARD : (tab ? TAB_UP_FOOT : PHONE_UP_FOOT) + safe.bottom - drop;
-    return natural.w <= full ? place(natural.w, natural.h, up, null, 'above-pill') : place(full, natural.h * Math.ceil(natural.w / full), up, full, 'above-pill');
+  const { vp, size } = i, pill = pillBox(vp, i.more ?? 0), form = keyFormOf(vp), ph = pill.y1 - pill.y0;
+  if (isSideways(vp.w, vp.h)) {
+    // (on its side the room left of the pill belongs to the card column: the key stands on the pill, right-aligned, joined to its top edge)
+    return { box: { x0: pill.x1 - size.w, y0: pill.y0 - size.h, x1: pill.x1, y1: pill.y0 }, form, minH: 0, at: 'on-pill', room: null };
   }
-  // wide screens and a phone on its side: on top of the pill, right-aligned with it
-  const right = bar.x + bar.w, side = isSideways(vp.w, vp.h);
-  const make = (w: number, h: number, gap: number, wrap: number | null): Dock => {
-    const s = sized(w, h, wrap);
-    return { box: { x0: right - s.w, y0: bar.y - gap - s.h, x1: right, y1: bar.y - gap }, wrap, minH: 0, at: 'over-pill', short: false, lean: null };
-  };
-  const one = make(natural.w, natural.h, GAP_ABOVE_PILL, null);
-  // The ramp key stands in the foot of the story card (docs/HUMANIZED-DESIGN.md, Mohammad 22 Nov; the capture review of 23 Nov: "the legend floats away from the card"): at the card's left padding, 4 px above its foot,
-  // where the card's own bottom padding holds it, so it never touches the words. A card whose padding is too thin for it, or a key wider than the card, keeps the place on top of the pill.
-  if (!side && i.words) {
-    const pad = cardPad(vp.w, vp.h), w = i.words;
-    type Sz = { w: number; h: number } | null | undefined;
-    const forms: [Sz, Dock['lean'], boolean][] = [[natural, null, false], [i.short, null, true], [i.lean?.unit, 'unit', false], [i.lean?.bare, 'bare', !!i.leanShort]];
-    for (const [f, lean, short] of forms) {
-      // (4 px above the card's foot; a card whose padding is thinner by a pixel or two takes the key 1 to 3 px above it instead of sending it out of the card: a 1280 x 720 window's 24 px
-      //  against a ramp key's 22.4. The key's own bottom padding (.34 em, 4 px) stands inside its box, so its drawn parts are 5 px clear of the foot)
-      const gap = f ? Math.min(CARD_FOOT_GAP, pad.y - f.h) : 0;
-      if (f && gap >= CARD_FOOT_GAP_MIN && f.w <= w.w - 2 * pad.x) {
-        return { box: { x0: w.x + pad.x, y0: w.y + w.h - gap - f.h, x1: w.x + pad.x + f.w, y1: w.y + w.h - gap }, wrap: null, minH: 0, at: 'card-foot', short, lean };
-      }
-    }
+  const h = Math.max(size.h, ph);
+  return { box: { x0: pill.x0 - size.w, y0: pill.y1 - h, x1: pill.x0, y1: pill.y1 }, form, minH: ph, at: 'beside-pill', room: keyRoom(vp, i.more ?? 0) };
+}
+
+/** What the key says, as far as its size goes (key.ts KeyModel). */
+export type KeyWords = Pick<KeyModel, 'name' | 'unit' | 'scale' | 'swatches'>;
+/** A width a little wider than the type table gives, so a line the browser would just fit is counted as two: the reserve errs tall, never short. */
+const FIT_SLACK = 4;
+/** The space between words at a weight, in em (Inter's). */
+const SPACE = { 400: 0.281, 600: 0.252 } as const;
+const STACK_GAP = 0.2, UNIT_GAP = 0.12, ROW_GAP = 0.4, SW_GAP = 0.55;
+
+/** Lays words out in lines no wider than `room`, greedily, the way the browser does: each atom is a width, `gap` the space between two on a line. */
+function pack(atoms: number[], gap: number, room: number): number {
+  let lines = 0, at = -1;
+  for (const w of atoms) {
+    if (at < 0 || at + gap + w > room) { lines += 1; at = w; } else at += gap + w;
   }
-  if (side) {
-    // a phone on its side: the card column (the words and, under them, the instrument) stands at the left whatever slide it is, so the key never reaches into it (landscape-phone.md)
-    const colR = sideBox(vp).colR, room = Math.floor(right - colR - BESIDE_GAP);
-    if (one.box.x0 < colR + BESIDE_GAP && room > 0) return make(Math.min(natural.w, room), natural.h * Math.ceil(natural.w / room), GAP_ABOVE_PILL_SIDE, room);
+  return lines;
+}
+
+/**
+ * The lines the key takes in its two-line form in a room (key-dock.ts keyRoom): its name and unit, then its scale or its swatches. Where the room is narrower than a row, the
+ * row wraps (the unit under the name, the swatches in two rows, the scale's bar shorter) and the key grows taller; it never gives up a word (lens key study, 2 Dec: a key that
+ * shed its unit to fit took the labels' unit with it). `named`: the key says the lens's name (key.ts keyNameShown). Pure, from Inter's own widths (inter-width.ts).
+ */
+export function keyLines(m: KeyWords, vp: Viewport, named: boolean, room: number): number {
+  const grad = !!m.scale, px = keyFontPx(vp, grad), inner = room - 2 * padXOf(vp, grad) - 2 - FIT_SLACK, em = (n: number) => n * px;
+  const head = [...(named ? m.name.split(' ').map((w) => interWidth(w, px, 600)) : []), ...(m.unit ? [interWidth(m.unit, px) + em(UNIT_GAP)] : [])];
+  const headLines = pack(head, em(SPACE[600]), inner);
+  if (m.scale) return headLines + 1;
+  const sw = (m.swatches ?? []).map((s) => em(K.SWATCH.w) + em(0.35) + interWidth(s.short ?? s.label, px));
+  return headLines + pack(sw, em(SW_GAP), inner);
+}
+
+/** The key's height in its two-line form at so many lines, px (its type, its line height, the gap between rows, its padding and its hairline). */
+export function keyStackH(lines: number, vp: Viewport, gradient: boolean): number {
+  const t = gradient ? K.GRAD : K.TYPE, px = keyFontPx(vp, gradient);
+  return lines * px * K.TYPE.line + Math.max(0, lines - 1) * STACK_GAP * px + (t.padTop + t.padBottom) * px + 2;
+}
+
+/** How far a key may stand above the pill's top before the words card makes room for it: the card keeps 16 px between its words and the pill (deck-ui.css), and the key
+ *  keeps 6 of them clear. */
+export const KEY_RISE_FREE = 10;
+/** The scale's least width in the two-line form: its end numbers, its middle word and a bar of 2 em (two halves of 1 em). */
+export function scaleMinW(m: KeyWords, px: number): number {
+  const s = m.scale;
+  if (!s) return 0;
+  return interWidth(s.lo, px) + interWidth(s.hi, px) + (s.mid ? interWidth(s.mid, px) + 2 * ROW_GAP * px : 0) + 2 * ROW_GAP * px + 2 * px;
+}
+
+/**
+ * How much taller the words card stands so the key beside its pill never covers its words, px (0 almost always): the key's height past the pill's top, less what the card's
+ * foot already keeps (KEY_RISE_FREE). Only where the pill stands in the card (keyRoom); the card adds it under its words (deck-ui.css --key-rise), before it is shown, so
+ * the card never grows while it stands.
+ */
+export function keyRise(m: KeyWords, vp: Viewport, named: boolean): number {
+  const room = keyRoom(vp);
+  if (room == null) return 0;
+  const h = keyStackH(keyLines(m, vp, named, room), vp, !!m.scale), pill = pillBox(vp);
+  return Math.max(0, Math.ceil(h - (pill.y1 - pill.y0) - KEY_RISE_FREE));
+}
+
+/**
+ * The key's size as it will be drawn, px, from Inter's own widths: one line on a wide screen, the two-line form (wrapped to its room) on a phone, an upright iPad and a
+ * sideways phone. The key's element reports its real size at run time; this is the same box worked out in node, so the tests walk every slide on every screen.
+ */
+export function keySizeOf(m: KeyWords, vp: Viewport, named: boolean, more = 0): { w: number; h: number } {
+  const grad = !!m.scale, px = keyFontPx(vp, grad), t = grad ? K.GRAD : K.TYPE, em = (n: number) => n * px, pad = 2 * padXOf(vp, grad) + 2;
+  const head = (named ? interWidth(m.name, px, 600) : 0) + (named && m.unit ? em(SPACE[600]) : 0) + (m.unit ? interWidth(m.unit, px) + em(UNIT_GAP) : 0);
+  const sw = (m.swatches ?? []).map((s, i, all) => em(K.SWATCH.w) + em(0.35) + interWidth(keyFormOf(vp) === 'stack' ? s.short ?? s.label : s.label, px) + (i < all.length - 1 ? em(SW_GAP) : 0));
+  // (a scale's row: its words and gaps, and its bar at full length, K.GRAD.barW: two halves of half that around a middle word)
+  const row = m.scale ? scaleMinW(m, px) - 2 * px + em(K.GRAD.barW) : sw.reduce((a, b) => a + b, 0);
+  if (keyFormOf(vp) === 'line') {
+    return { w: Math.ceil(head + (head > 0 ? em(t.gap) : 0) + row + pad), h: Math.ceil(px * K.TYPE.line + (t.padTop + t.padBottom) * px + 2) };
   }
-  return one;
+  const room = keyRoom(vp, more);
+  const lines = room == null ? (head > 0 ? 2 : 1) : keyLines(m, vp, named, room);
+  const w = Math.ceil(Math.max(head, row) + pad);
+  return { w: room == null ? w : Math.min(room, lines > (head > 0 ? 2 : 1) ? room : w), h: Math.ceil(keyStackH(lines, vp, grad)) };
 }

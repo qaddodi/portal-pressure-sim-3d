@@ -25,7 +25,7 @@ import { TeachingCard } from './TeachingCard.tsx';
 import { LadderCard } from './LadderCard.tsx';
 import { TilesCard, TilesHead } from './TilesCard.tsx';
 import { CardKey } from './CardKey.tsx';
-import { cardKeyAt, copiedSlideOf } from '../../scene/labels/deck-link.ts';
+import { cardKeyAt, copiedSlideOf, keyRiseAt } from '../../scene/labels/deck-link.ts';
 import { useLabels } from '../../scene/labels/store.ts';
 import { CheckCard } from './CheckCard.tsx';
 import { nameTabOf } from './NameTab.tsx';
@@ -178,7 +178,10 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // under the 12 px floor) rather than stand clipped. Before the last page they page.
   const [wfitMap, setWfitMap] = useState<Record<string, number>>({});
   const wfitK = alone ? undefined : wfitMap[pagesKey];
-  const wordsVars = wfitK != null && wfitK < 1 ? { ...ladVars, '--pz-fit': wfitK } : ladVars;
+  // (the room the lens key beside a phone's pill takes above the pill, where it is taller than the card's foot keeps: key-dock.ts keyRise; 0 almost always)
+  const keyRiseNow = keyRiseAt(stops, pos.stop, vp, here?.kind === 'ladder' && !gated);
+  const wordsFit = wfitK != null && wfitK < 1 ? { ...ladVars, '--pz-fit': wfitK } : ladVars;
+  const wordsVars = keyRiseNow > 0 ? { ...wordsFit, '--key-rise': `${keyRiseNow}px` } : wordsFit;
   const sig = `${wordsKey}|${pages}|${at}|${vp.w}x${vp.h}|${lad}|${fitK ?? ''}|${tight ? 't' : ''}|${wfitK ?? ''}`;
   sigRef.current = sig;
 

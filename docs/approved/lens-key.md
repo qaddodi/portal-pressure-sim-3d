@@ -1,17 +1,39 @@
-# Lens key (the colour legend) stands in the teaching card
+# The lens key stands beside the slide pill, on every screen (approved by Mohammad, 2 Dec 2026)
 
-Owner, 28 Nov 2026 (iPhone, TIPS Doppler 5 and 6, "Why is the lens legend not down in the teaching card? It definitely fits. But also can drop cm/s and stuff. Need to make sure we fit those almost always", then "Need to fix everywhere").
+Study: the lens key placement page (artifact, project files `mocks/lens-key-placement/`). Mohammad picked **B. Beside the slide pill** with the five root fixes, then **"Yes, the page's picks"** for the words.
 
-Traits, in order tried (`dockKey`, src/scene/labels/key-dock.ts):
-1. The key's full words, one line, beside the nav pill in the card's foot.
-2. Two rows (title row over its swatches) in the pill's row, where the swatches fit one row.
-3. The swatches' short names, where it has them.
-4. Without its unit ("Velocity cm/s" becomes "Velocity"). The figure's reading labels then say the unit themselves (`keyLean` in the labels store), so it is never said nowhere.
-5. Without its name too, for a key of named swatches only ("Hepatopetal / Reversed"). A ramp (a bar) always keeps its name.
-Only then a row above the card.
+## Where it stands
 
-Root cause: the dock judged only the full words against a room measured from the planner's 190 px pill, while the pill is drawn about 172 px (`PHONE_PILL_DRAWN`), so a key a few px too wide went above the card. `tests/key-fits-card.test.ts` counts the keys outside the card over every deck, slide, lens and size; its known list may only shrink.
+- **Mac, iPad on its side, iPad upright, iPhone upright:** the key's right edge is the slide pill's left edge; it is the pill's height (or taller) and shares its bottom. The two are one glass island: the key's right corners and the pill's left corners are square, and the pill's own edge is the hairline between them (`labels.css` `.lb-key-wrap[data-at="beside-pill"]`, `deck-ui.css` `.dk-bar[data-keyed="side"]`).
+- **iPhone on its side:** the room left of the pill is the card column's, so the key stands on top of the pill, right-aligned, joined to its top edge (`data-keyed="top"`).
+- A stream lens (Origin, First pass) is still the first row of its data card when that card stands (`keyHomes`, 22 Nov ruling); anywhere else it stands beside the pill like every other key.
+- A recording's Stop widens the pill to the left: the key moves with it.
 
-## 28 Nov 2026, the 1280 x 720 window (the ten-out-of-ten plan, move 4)
+## Its form
 
-Found by `tests/key-fits-card.test.ts` walking the twelve core talks on every screen: on a 1280 x 720 Mac window the ramp keys (Pressure, Flow, Heat, Drop, Since) all stood over the nav pill, outside the card, 324 of 3,078 core keys, because the card's foot padding (24 px) was 0.4 px short of the key (22.4 px) plus the 2 px clearance. The clearance is now 1 px at the least (`CARD_FOOT_GAP_MIN`): the key keeps its place in the card's foot, 1.6 px above the edge, and its own bottom padding (4 px) stands inside its box, so what is drawn is 5 px clear. No other screen moves (every other screen had 2 px or more).
+The screen decides, never what fits: one line on a wide screen; two short lines (the name and unit over the scale or swatches) beside a phone's or an upright iPad's pill and on a sideways phone's pill (`keyFormOf`). Where a phone's row is narrower than a row of the key, the row wraps (the unit under the name, the swatches in two rows, the bar shorter, never under 2 em) and the key grows taller. It never gives up its name or its unit to fit. The words card keeps room for a key taller than its foot before the card shows (`keyRise`, `--key-rise`), so a card never grows while it stands.
+
+## One key, one set of words
+
+A slide's key says the free play legend's words, numbers and colours (`legendFor`), in every look:
+
+| Lens | On the key |
+|---|---|
+| Velocity | "Velocity vs normal", Slow, Normal, Fast (the readings keep cm/s) |
+| Flow direction | Physiological, Reversed |
+| First pass | "First pass, not ammonia", Raw and Clear as short words |
+| Blood origin | SMV, IMV, SV, Sys, HA |
+| Congestion | "mmHg above healthy" |
+| Ramps | their end numbers (Pressure 0 to 30 mmHg, Change −12, 0, +12) |
+
+## The unit rule
+
+The reading labels drop their unit only where the slide's lens is one whose key names it (`KEY_UNIT`, `unit-rule.ts`); the key always shows it, so the rule never reads where the key stands. Velocity's key says "vs normal", which is not a unit, so its labels keep cm/s.
+
+## Rules the tests pin
+
+`tests/key-fits-card.test.ts` (a nightly core check): every talk, beat, lens a slide can show and screen, in both looks, the key is joined to its pill, whole on the screen, never over the pill, the credit row, the card's edge, any card or the card's words. `tests/key-one-model.test.ts`: the key's words and numbers are the legend's, and it never sheds a word. `tests/labels-key-dock.test.ts`: one place for every key size on each screen.
+
+## What it replaces
+
+The 28 Nov ruling ("the lens key stands in the teaching card", iPhone, TIPS Doppler 5 and 6) tried five forms in order (full words beside the pill in the card's foot, two rows, short names, without its unit, without its name) before a row above the card, and on a 1280 x 720 Mac kept the key in the card's foot padding with 1 px to spare (`CARD_FOOT_GAP_MIN`). Its goal, a key that fits almost always and never floats over the figure, is kept; its means (shedding the unit and name, the ladder) is what the 2 Dec study found at the root of the labels losing their unit. `git show 464e5b81:docs/approved/lens-key.md` has its full text.

@@ -102,7 +102,7 @@ export function LobuleCaptions() {
     /** a slide is on */
     const onSlide = () => useLabels.getState().presenting;
     /** the key in force: a slide's (none while it leans out for the teaching card), or in free play the lens itself (labels/unit-rule.ts pressureSays) */
-    const unitEnv = () => ({ presenting: onSlide(), key: useLabels.getState().keyLean ? null : useLabels.getState().key, lens: cel.lobule.currentLens });
+    const unitEnv = () => ({ presenting: onSlide(), key: useLabels.getState().key, lens: cel.lobule.currentLens });
     /** a pressure says mmHg unless the key in force already says it; lymph says mL/day (no key counts in it) */
     const pUnit = () => pressureSays(unitEnv());
     const lUnit = () => lymphSays(unitEnv(), LYMPH_UNIT);

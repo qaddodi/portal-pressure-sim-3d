@@ -29,7 +29,9 @@ import { labelsProgress, labelsShown } from '../../boot/ready.ts';
 import { LabelController, type Draw, type LabelDeps, GHOST } from './controller.ts';
 import { lobuleLines } from './lobule-lines.ts';
 import { baselineAt, linesOf, lookVars, nameAbove, typeVars } from './type.ts';
-import { keyVars } from './key-dock.ts';
+import { keyVars, keyFormOf } from './key-dock.ts';
+import { useRecording } from '../../ui/capture/record-model.ts';
+import { RECORD_STOP_W } from '../../ui/capture/RecordIndicator.tsx';
 import { STATIONS } from './stations.ts';
 import { STENT_STATIONS, decodeGeo, geoPx, geoGapPx, geoLineSize } from './stent-labels.ts';
 import { stentReads } from './stent-reads.ts';
@@ -43,7 +45,7 @@ import { WaistBrackets } from './waist-bracket.ts';
 import { buildProbeLabels } from './probe-labels-dom.ts';
 import { addLabelBox, beginLabelBoxes } from './probe-boxes.ts';
 import { cathVars, cathLook } from './cath.ts';
-import { KEY_LENSES, keyModel, keyNameShown, keyLeans } from './key.ts';
+import { KEY_LENSES, keyModel, keyNameShown } from './key.ts';
 import { linkLabelsToDeck } from './deck-link.ts';
 import { useLabels, useFigure } from './store.ts';
 import { FigureCards } from './figure-cards.ts';
@@ -112,7 +114,6 @@ export function LabelLayer() {
   const probeLayer = useRef<HTMLDivElement>(null);
   const keyHost = useRef<HTMLDivElement>(null);
   const keyLayer = useRef<HTMLDivElement>(null);
-  const probeHost = useRef<HTMLDivElement>(null);
   const key = useLabels((s) => s.key);
   const lookId = useLookId();
   const lookRef = useRef(lookId); lookRef.current = lookId;
@@ -151,6 +152,7 @@ export function LabelLayer() {
       figureH: () => { const a = sceneApi.project(plateTop, plateA), b = sceneApi.project(plateBottom, plateB); return Math.abs(b.y - a.y); },
       vp: () => ui.getState().vp,
       words: () => ui.getState().boxes.words,
+      barMore: () => (useRecording.getState().phase === 'recording' ? RECORD_STOP_W : 0),
       reversed: (edge) => { const f = latest.frame, ref = patient.reference; if (!f) return false; const k = indexOf(edge); return flowReversed(f.Qf[k] ?? 0, ref ? (ref.Q[k] ?? 0) : 0); },
       pressure: (node) => { const f = settledFrame(latest.frame), i = NODE_AT.get(node); return f && i !== undefined ? (stationP(f, node, f.Pf) ?? null) : null; },   // (the bottom bar's number where it has one, else the shown node pressure: a label, a card and the bar never disagree)
       reading: (k) => ui.getState().readings[k] ?? null,
@@ -167,7 +169,7 @@ export function LabelLayer() {
         const cmp = useCompare.getState(), lens = cmp.snap && cmp.view === 'D' ? 'delta' : useLens.getState().lens;
         const ref = patient.reference;
         return readings.read(node, P, {
-          f: f as never, healthy: ref ? { Q: ref.Q } : null, refP: cel.lens.sinceReference, lens, key: useLabels.getState().keyLean ? null : useLabels.getState().key,
+          f: f as never, healthy: ref ? { Q: ref.Q } : null, refP: cel.lens.sinceReference, lens, key: useLabels.getState().key,
           cmp: !!cmp.snap, presenting: flags.presenting, selected: flags.selected, lit: flags.lit,
           veinShown: (edge) => { const v = NETWORK_BY_ID.get(edge); return !!v && v.tone !== 'artery' && deps.drawn!(v as never); }, params: shownParams(),
         });
@@ -248,31 +250,22 @@ export function LabelLayer() {
     const keyRec: Rec = { root: keyHost.current!, shown: false, tx: '', op: '', form: -1, size: '', value: '', leadTx: '', anchorTx: '', say: '' };
     recs.set('key', keyRec);
 
-    // ── the key reports its size (laid out once, invisible) ──
-    // (two elements: the key as drawn, which the dock may wrap, and a hidden twin that never wraps and reports the key's size on one line)
+    // ── the key reports its size ──
+    // (one element: the key as drawn. Its form is the screen's, so its size never depends on where it stands, and the dock reads it directly)
     const ro = new ResizeObserver((entries) => {
-      for (const e of entries) {
-        const t = e.target as HTMLElement, w = t.offsetWidth, h = t.offsetHeight;
-        if (t.classList.contains('lb-key-lean-unit')) ctl.setKeyLean('unit', w, h);
-        else if (t.classList.contains('lb-key-lean-bare')) ctl.setKeyLean('bare', w, h);
-        else if (t.classList.contains('lb-key-short')) ctl.setKeyShort(w, h);
-        else if (t.classList.contains('lb-key-twin')) ctl.setKeyNatural(w, h); else if (!t.classList.contains('lb-key-out')) ctl.setKeySize(w, h);
-      }
+      for (const e of entries) { const t = e.target as HTMLElement; if (!t.classList.contains('lb-key-out')) ctl.setKeySize(t.offsetWidth, t.offsetHeight); }
       clock.invalidate('labels-key');
     });
-    // (both: the drawn key in the wrap AND its twin in the probe: the dock decides by the twin, so a twin nobody watches leaves it deciding by the wrapped key's own size, which flips it
-    //  between one line and two for ever: the key flickered and stood at two heights)
     const watchKey = () => {
-      const probe = probeHost.current;
-      if (!probe?.querySelector('.lb-key-short:not(.lb-key-lean-bare)')) ctl.setKeyShort(0, 0);
-      if (!probe?.querySelector('.lb-key-lean-unit')) ctl.setKeyLean('unit', 0, 0);
-      if (!probe?.querySelector('.lb-key-lean-bare')) ctl.setKeyLean('bare', 0, 0);
       ro.disconnect();
-      keyLayer.current?.querySelectorAll('.lb-key').forEach((k) => ro.observe(k));
+      const now = keyLayer.current?.querySelector('.lb-key:not(.lb-key-out)');
+      if (now) ro.observe(now); else ctl.setKeySize(0, 0);
     };
     watchKey();
     const keyMo = new MutationObserver(watchKey);
-    for (const h of [keyHost.current!, probeHost.current!]) keyMo.observe(h, { childList: true });
+    keyMo.observe(keyHost.current!, { childList: true });
+    // (a recording's Stop widens the pill to the left: the key beside it moves with it)
+    const offRec = useRecording.subscribe(() => { ctl.markDirty(); clock.invalidate('labels-key'); });
 
     // ── state in ──
     const pushState = () => {
@@ -319,7 +312,7 @@ export function LabelLayer() {
       else if (!wantFrames && hold) { hold.release(); hold = null; }
     }, 0);
 
-    return () => { warm.cancel(); figCards.destroy(); offLines(); offFigure(); cath.destroy(); clampMarks.destroy(); waistBrackets.destroy(); probeLabels.destroy(); offHits(); offTags(); offLabels(); offPick(); offUi(); offTests(); offChrome(); offLink(); ro.disconnect(); keyMo.disconnect(); document.fonts?.removeEventListener?.('loadingdone', refonts); hold?.release(); root.querySelectorAll('.lb, .lb-lead, .lb-anchor').forEach((e) => e.remove()); };
+    return () => { warm.cancel(); figCards.destroy(); offLines(); offFigure(); cath.destroy(); clampMarks.destroy(); waistBrackets.destroy(); probeLabels.destroy(); offHits(); offTags(); offLabels(); offPick(); offUi(); offTests(); offChrome(); offLink(); offRec(); ro.disconnect(); keyMo.disconnect(); document.fonts?.removeEventListener?.('loadingdone', refonts); hold?.release(); root.querySelectorAll('.lb, .lb-lead, .lb-anchor').forEach((e) => e.remove()); };
   }, []);
 
   return (
@@ -327,14 +320,12 @@ export function LabelLayer() {
       <div ref={layer} className="lb-layer" aria-hidden="true">
       </div>
       <div ref={probeLayer} className="lb-layer lb-probe-layer" aria-hidden="true" />
-      {/* the key has a layer of its own, over the cards: it docks in the words card's foot (2D: the legend stands in the teaching card's bottom left), and the labels' layer is under the cards */}
+      {/* the key has a layer of its own, over the cards: it stands beside the slide pill, joined to it (key-dock.ts), and the labels' layer is under the cards */}
       <div ref={keyLayer} className="lb-layer lb-key-layer" aria-hidden="true">
         <div ref={keyHost} className="lb-key-wrap">
           {keyOut && <KeyBody key={`out:${keyOut.lens}`} model={keyOut} vp={vpNow} fade="out" />}
           {keyNow && <KeyBody key={keyNow.lens} model={keyNow} vp={vpNow} fade={keyOut ? 'in' : undefined} />}
         </div>
-        {/* its twin: never wrapped, never seen; reports the key's size on one line, which is what the dock decides by */}
-        <div ref={probeHost} className="lb-key-probe">{keyNow && <KeyBody model={keyNow} vp={vpNow} twin />}{keyNow?.swatches?.some((s) => s.short) && <KeyBody model={keyNow} vp={vpNow} twin short />}{keyNow && keyLeans(keyNow).unit && <KeyBody model={keyNow} vp={vpNow} twin lean="unit" />}{keyNow && keyLeans(keyNow).bare && <KeyBody model={keyNow} vp={vpNow} twin lean="bare" />}</div>
       </div>
       <VesselWalk />
     </>
@@ -353,16 +344,10 @@ function paint(r: Rec, d: Draw, ctl: LabelController): void {
   if (op !== r.op) { el.style.opacity = op; r.op = op; }
   const ringOp = String(Math.round(d.ringAlpha * 1000) / 1000);
   if (d.kind === 'key') {
-    const dock = d.dock, room = dock?.wrap != null ? `${px(dock.wrap)}px` : 'none', minh = `${dock?.minH ?? 0}px`;
-    if (el.style.getPropertyValue('--lb-key-room') !== room) el.style.setProperty('--lb-key-room', room);
+    // (the pill's height as its least, so the two read as one island; where it is joined to the pill, for the stylesheet's square inner corners)
+    const dock = d.dock, minh = `${dock?.minH ?? 0}px`, at = dock?.at ?? '';
     if (el.style.getPropertyValue('--lb-key-minh') !== minh) el.style.setProperty('--lb-key-minh', minh);
-    // (the short names, and the title-over-swatches stack of a key on a row of its own: the dock's decision, written where the stylesheet reads it)
-    const short = dock?.short ? '' : null, stack = dock?.at === 'above-pill' && dock.wrap != null ? '' : null;
-    if ((el.getAttribute('data-short') === null) !== (short === null)) { if (short === null) el.removeAttribute('data-short'); else el.setAttribute('data-short', ''); }
-    const lean = dock?.lean ?? '';
-    if ((el.getAttribute('data-lean') ?? '') !== lean) { if (lean) el.setAttribute('data-lean', lean); else el.removeAttribute('data-lean'); }
-    if (useLabels.getState().keyLean !== !!lean) { useLabels.getState().set({ keyLean: !!lean }); ctl.markDirty(); }
-    if ((el.getAttribute('data-stack') === null) !== (stack === null)) { if (stack === null) el.removeAttribute('data-stack'); else el.setAttribute('data-stack', ''); }
+    if ((el.getAttribute('data-at') ?? '') !== at) { if (at) el.setAttribute('data-at', at); else el.removeAttribute('data-at'); }
     return;
   }
   // a new spot or form is taken while the label is invisible: its size and words are written then, never in a visible frame
@@ -468,16 +453,28 @@ function useKeyBlend(model: KeyM | null): { now: KeyM | null; leaving: KeyM | nu
   return { now: model ?? last.current, leaving: leaving && model && leaving.lens !== model.lens ? leaving : null };
 }
 
-function KeyBody({ model, vp, twin = false, short = false, lean, fade }: { model: KeyM; vp: ReturnType<typeof useUi.getState>['vp']; twin?: boolean; short?: boolean; lean?: 'unit' | 'bare'; fade?: 'in' | 'out' }) {
+function KeyBody({ model, vp, fade }: { model: KeyM; vp: ReturnType<typeof useUi.getState>['vp']; fade?: 'in' | 'out' }) {
   const grad = !!model.scale, named = keyNameShown(model.name, useLabels((s) => s.controls));
+  // (the form is the screen's, key-dock.ts keyFormOf: one line on a wide screen, the name over the scale or swatches in two short lines beside a phone's pill; short swatch names in the two-line form)
+  const form = keyFormOf(vp), more = useRecording((s) => (s.phase === 'recording' ? RECORD_STOP_W : 0));
   return (
-    <div className={twin ? `lb-key lb-key-twin${short || (lean === 'bare' && model.swatches?.some((k) => k.short)) ? ' lb-key-short' : ''}${lean ? ` lb-key-lean-${lean}` : ''}` : `lb-key${fade ? ` lb-key-${fade}` : ''}`} role={twin ? undefined : 'img'} aria-label={twin ? undefined : model.aria} aria-hidden={twin ? true : undefined}
-      data-lens={model.lens} data-grad={grad ? '' : undefined} style={keyVars(vp, grad) as React.CSSProperties}>
-      {(named || model.unit) && <b>{named && model.name}{model.unit && <span className="lb-unit" data-alone={named ? undefined : ''}>{model.unit}</span>}</b>}
-      {model.scale && (model.scale.ends
-        ? <span className="lb-ends"><span>{model.scale.lo}</span><i className="lb-bar" style={{ background: model.scale.gradient }} /><span>{model.scale.hi}</span></span>
-        : <i className="lb-bar" style={{ background: model.scale.gradient }} />)}
-      {model.swatches && <span className="lb-items">{model.swatches.map((s) => <span key={s.label} className="lb-k"><i className="lb-sw" style={{ background: s.colour }} /><span className="lb-lk-l">{s.label}</span>{s.short && <span className="lb-lk-s">{s.short}</span>}</span>)}</span>}
+    <div className={`lb-key${fade ? ` lb-key-${fade}` : ''}`} role="img" aria-label={model.aria}
+      data-lens={model.lens} data-grad={grad ? '' : undefined} data-form={form} style={keyVars(vp, grad, more) as React.CSSProperties}>
+      {(named || model.unit) && <b>{named && model.name}{named && model.unit && ' '}{model.unit && <span className="lb-unit" data-alone={named ? undefined : ''}>{model.unit}</span>}</b>}
+      {model.scale && (
+        <span className="lb-ends">
+          <span>{model.scale.lo}</span>
+          {model.scale.halves
+            ? <><i className="lb-bar lb-half" style={{ background: model.scale.halves[0] }} /><span>{model.scale.mid}</span><i className="lb-bar lb-half" style={{ background: model.scale.halves[1] }} /></>
+            : <i className="lb-bar" style={{ background: model.scale.gradient }} />}
+          <span>{model.scale.hi}</span>
+        </span>
+      )}
+      {model.swatches && (
+        <span className="lb-items">
+          {model.swatches.map((s) => <span key={s.label} className="lb-k"><i className="lb-sw" style={{ background: s.colour }} /><span className="lb-lk-l">{s.label}</span>{s.short && <span className="lb-lk-s">{s.short}</span>}</span>)}
+        </span>
+      )}
     </div>
   );
 }

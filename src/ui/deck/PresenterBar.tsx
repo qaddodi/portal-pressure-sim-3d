@@ -8,6 +8,7 @@ import { Icon } from '../shell/icons.tsx';
 import { stopTalk } from '../shell/talk.ts';
 import { finishTalk } from '../cards/finish.ts';
 import { RECORD_STOP_W, useRecordingNow } from '../capture/RecordIndicator.tsx';
+import { useLabels } from '../../scene/labels/store.ts';
 
 // the 2D app's chev-left / chev-right (its `.ib` rules size and stroke them)
 const Chevron = ({ dir }: { dir: 'l' | 'r' }) => (
@@ -29,10 +30,14 @@ export function PresenterBar() {
   const phone = layoutOf(vp.w, vp.h) === 'stack';
   // (while a recording runs the Stop button stands beside the gear: a pill with a fixed width grows leftwards by one button, a phone's grows by itself)
   const more = useRecordingNow() && !phone ? RECORD_STOP_W : 0;
+  // (the lens key stands beside the pill, joined to it as one island (scene/labels/key-dock.ts): the pill squares the side it shares; a sideways phone's key stands on its top)
+  const keyed = useLabels((s) => s.key !== null);
   // the 2D app's own pill markup: `.pz-bar` with `.pzb-pill` on a wide screen, `.phone` stacked; `.ib` buttons, the count `.pzb-n` > `.pzb-nt`
   return (
     <>
-      <div className={`dk-bar pz-bar ${stacked || sideways ? 'phone' : 'pzb-pill'}`} data-edge={place.edge} role="toolbar" aria-label="Presenter" style={phone
+      {/* (data-keyed: the lens key stands joined to this pill, beside it or on top of it on a sideways phone; the shared corners are square, deck-ui.css) */}
+      <div className={`dk-bar pz-bar ${stacked || sideways ? 'phone' : 'pzb-pill'}`} data-edge={place.edge} role="toolbar" aria-label="Presenter"
+        data-keyed={keyed ? (sideways ? 'top' : 'side') : undefined} style={phone
         // an iPhone's pill is anchored by its lower right corner (its width is its buttons', never a guessed one), inside the words card
         ? { right: vp.w - (place.rect.x + place.rect.w), top: place.rect.y, left: 'auto', bottom: 'auto', height: place.rect.h, width: 'auto' }
         : { left: place.rect.x - more, top: place.rect.y, width: place.rect.w + more, height: place.rect.h, right: 'auto', bottom: 'auto' }}>

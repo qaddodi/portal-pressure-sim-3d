@@ -14,10 +14,10 @@
 .deck-ui[data-device="phone-portrait"], .deck-ui[data-device="phone-landscape"] { --rise: 16px; }
 /* a stacked screen's data card: the 2D app's 10 px by 12 px */
 .deck-ui:is([data-layout="stack"], [data-layout="tab"]) .dk-card[data-card="ladder"] .dk-in { padding: 10px 12px; }
-/* a stacked words card keeps its foot clear for the pill that stands in it */
-.deck-ui:is([data-layout="stack"], [data-layout="tab"]) .dk-card:not([data-card="ladder"]) .dk-in { padding-bottom: calc(var(--pad-y) + 50px); }
+/* a stacked words card keeps its foot clear for the pill that stands in it, and for a lens key beside the pill that stands taller than it (key-dock.ts keyRise: --key-rise, set before the card shows) */
+.deck-ui:is([data-layout="stack"], [data-layout="tab"]) .dk-card:not([data-card="ladder"]) .dk-in { padding-bottom: calc(var(--pad-y) + 50px + var(--key-rise, 0px)); }
 /* an iPhone's credit row (plan.ts CRED_ROW: 20 px) stands under the pill in the same foot; 2D shows it from 601 px tall, and the floating credit (shell/Credit.tsx) yields to it (chrome-3d.css) */
-@media (min-height: 601px) { .deck-ui:is([data-layout="stack"], [data-layout="tab"]) .dk-card:not([data-card="ladder"]) .dk-in { padding-bottom: calc(var(--pad-y) + 50px + 20px); } }
+@media (min-height: 601px) { .deck-ui:is([data-layout="stack"], [data-layout="tab"]) .dk-card:not([data-card="ladder"]) .dk-in { padding-bottom: calc(var(--pad-y) + 50px + 20px + var(--key-rise, 0px)); } }
 .deck-ui [hidden] { display: none !important; }
 
 /* ── a card's place (transform only) and its surface ── */
@@ -117,6 +117,10 @@
 .dk-strip[data-phase="out"] { animation: dk-out var(--d-small) var(--ease-in) both; pointer-events: none; }
 
 /* ── the presenter bar ── */
+/* the lens key joined to the pill (scene/labels/key-dock.ts, labels.css): the pill squares the side the key shares, and its own edge is the hairline between them; the corners ease as the key comes and goes */
+.deck-ui .dk-bar { transition: border-radius var(--d-small) var(--ease-arrive); }
+.deck-ui .dk-bar[data-keyed="side"] { border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; }
+.deck-ui .dk-bar[data-keyed="top"] { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
 /* the 2D app's pill (.pz-bar.pzb-pill): 44 px tall, back, where you are, next, settings; a wide screen's lower right, a phone's inside the words card's foot */
 .dk-bar { position: absolute; z-index: 4; pointer-events: auto; box-sizing: border-box; }   /* above the cards: on a phone the pill stands inside the words card's foot, and the cards come after it in the page */
 .deck-ui .pz-jump { z-index: 5; }   /* the slide list over the pill */

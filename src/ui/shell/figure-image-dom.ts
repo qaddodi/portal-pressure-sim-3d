@@ -13,7 +13,7 @@ import { strokeWidthIn } from '../capture/capture-model.ts';
 export const PICTURE_SCALE = 2;
 
 const num = (v: string) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
-const SKIP = '.lb-ghost, .lb-old, .lb-walk, .lb-sr, .lb-key-twin, .lb-key-probe, .lb-key-out';
+const SKIP = '.lb-ghost, .lb-old, .lb-walk, .lb-sr, .lb-key-out';
 const clipOf = (cs: CSSStyleDeclaration, r: DOMRect): Clip | undefined => { const m = cs.clipPath.match(/^path\(\s*["']?([\s\S]*?)["']?\s*\)$/); return m ? { d: m[1]!, x: r.left, y: r.top } : undefined; };
 const clear = (c: string) => !c || c === 'transparent' || /^rgba\(.*,\s*0\)$/.test(c) || /^rgb\(.*\/\s*0\)$/.test(c);
 const spin = (m: DOMMatrix) => Math.abs(m.b) > 1e-3 || Math.abs(m.c) > 1e-3;

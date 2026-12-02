@@ -100,9 +100,12 @@ test('the unit is said once (owner W19): by the lens key where it counts in the 
   for (const [lens, unit] of Object.entries(KEY_UNIT)) {
     const cap = legendFor(lens as never, 'light').caption?.[1];
     assert.ok(cap && (lens === 'velocity' ? true : cap === unit), `${lens}: the legend's caption unit "${cap}" is the key's "${unit}"`);
-    assert.equal(keyModel(lens, 'light')!.unit, unit, `${lens}: the key names its unit`);
+    // (Congestion counts from a reference: its key says "mmHg above healthy", the labels' mmHg with what it counts from; Mohammad's words, 2 Dec)
+    const said = keyModel(lens, 'light')!.unit;
+    assert.ok(said === unit || (lens === 'heat' && said === `${unit} above healthy`), `${lens}: the key names its unit (${said})`);
   }
-  for (const lens of KEY_LENSES) if (!(lens in KEY_UNIT)) assert.equal(keyModel(lens, 'light')!.unit, null, `${lens}: a key that counts in no unit names none`);
+  // (a key that names no unit the labels count in says none, or a word that is not a unit at all: Velocity's "vs normal", whose labels keep their cm/s)
+  for (const lens of KEY_LENSES) if (!(lens in KEY_UNIT)) assert.ok([null, 'vs normal'].includes(keyModel(lens, 'light')!.unit), `${lens}: a key that counts in no unit names none`);
   assert.equal(keyUnit(null), null);
 });
 
