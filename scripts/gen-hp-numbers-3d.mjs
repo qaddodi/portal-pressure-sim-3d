@@ -39,11 +39,13 @@ for (const id of HP_IDS) {
   const rows = new Map((inPlayOrder(id, two.decks[id]) || []).map((r) => [r.id, r]));
   const g = d.slides.map((sl) => rows.get(sl.id) || { ...rows.get(sl.id.replace(/-\d+$/, '')), id: sl.id, tokens: [] });
   const at = (sid) => { const j = d.slides.findIndex((s) => s.id === sid); return j >= 0 ? fps[j] : null; };
+  // (a slide of this app's own, with no 2D row and no first part to take one from, has nothing to depart from: it is not recorded, and tests/engine-departures.test.ts holds the record to 2D's slides and their parts)
+  const known = (s) => rows.has(s.id) || rows.has(s.id.replace(/-\d+$/, ''));
   // a deck departs from 2D when a reading moved, or when a {token} prints another text than the 2D card does (the words moved: {hvpg:0} prints the tile's one decimal, 26 Nov)
   const prints = (s, i) => tokensOf(`${s.line} ${s.vignette ?? ''}`).map(({ raw }) => plainText(raw, fps[i], at));
-  const drift = d.slides.some((s, i) => Object.entries(g[i].fp ?? {}).some(([k, v]) => !(typeof fps[i][k] === 'number' && close(fps[i][k], v))) || prints(s, i).some((x, j) => x !== g[i].tokens[j]?.[1]));
+  const drift = d.slides.some((s, i) => known(s) && (Object.entries(g[i].fp ?? {}).some(([k, v]) => !(typeof fps[i][k] === 'number' && close(fps[i][k], v))) || prints(s, i).some((x, j) => x !== g[i].tokens[j]?.[1])));
   if (!drift) continue;
-  out.decks[id] = d.slides.map((s, i) => ({
+  out.decks[id] = d.slides.map((s, i) => ({ s, i })).filter(({ s }) => known(s)).map(({ s, i }) => ({
     id: s.id,
     fp: Object.fromEntries(Object.keys(g[i].fp ?? {}).map((k) => [k, scalars(fps[i])[k]])),
     tokens: tokensOf(`${s.line} ${s.vignette ?? ''}`).map(({ raw }, j) => {

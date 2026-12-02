@@ -12,6 +12,18 @@ test('a frame with clockS is read as it is, in seconds and in days', () => {
   assert.equal(stayDaysOf({ clockS: 1 }), 1 / 86400);
 });
 
+test('a frame without clockS reads by the clock\'s own definition, with no memory: the same frame always reads the same', () => {
+  assert.equal(staySecondsOf({ day: 3, t: 12.5 }), 3 * 86400 + 12.5);
+  assert.equal(staySecondsOf({ day: 3, t: 12.5, gen: 9 }), 3 * 86400 + 12.5);
+  assert.equal(staySecondsOf({ t: 4 }), 4);
+  assert.equal(staySecondsOf({ clockS: NaN, day: 1, t: 2 }), 86400 + 2);
+  // (a read of another frame in between changes nothing)
+  const f = { day: 2, t: 7 };
+  const a = staySecondsOf(f);
+  staySecondsOf({ day: 9, t: 1, gen: 4 });
+  assert.equal(staySecondsOf(f), a);
+});
+
 async function frames(drive: (send: (m: Record<string, unknown>) => Promise<void>) => Promise<void>): Promise<EngineFrame[]> {
   const out: Array<{ type: string }> = [];
   const core = createCore((m: never) => out.push(m));
