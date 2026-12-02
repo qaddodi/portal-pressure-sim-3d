@@ -28,6 +28,10 @@ export interface RecordReader {
   slow(key: string, a: StayDays, b: StayDays, maxBin: StayDays): SlowSeries | null;
   /** where the kept future begins (after going back in History), or null */
   futureFrom(): StayDays | null;
+  /** the moments the heart phase wrapped (a beat began) from a to b, stay days, oldest first; kept for the raw tier's 150 s */
+  beats(a: StayDays, b: StayDays): Float64Array;
+  /** the heart rate (beats a minute) of the newest frame, or null */
+  hr(): number | null;
 }
 
 /** one second, in stay days */

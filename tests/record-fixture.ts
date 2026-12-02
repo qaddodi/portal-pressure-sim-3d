@@ -21,7 +21,8 @@ export function feedRun(rec: StayRecord, from: number, secs: number, run: Run = 
     for (let q = 0; q < m; q++) {
       const s = from + (i + q) * DT;
       cols.t![q] = t0 + (i + q) * DT;
-      CHANNELS.forEach((c, ci) => { cols[c]![q] = sig(ci, s); });
+      // (the heart phase is a ramp, 1.2 beats a second; every other channel is the signal)
+      CHANNELS.forEach((c, ci) => { cols[c]![q] = ci === 0 ? (s * 1.2) % 1 : sig(ci, s); });
       if (keep) { keep.xs.push(s); keep.vs.push(cols[keep.ch]![q]!); }
     }
     for (const k of Object.keys(cols)) cols[k]!.length = m;

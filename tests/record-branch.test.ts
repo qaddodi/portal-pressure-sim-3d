@@ -48,6 +48,8 @@ test('going back keeps the past, reports where the future begins, and a day pass
   assert.equal(rec.visits().length, 1);
   assert.ok(rec.visits()[0]!.b * DAY <= 300.01);
   assert.equal(rec.band('CONF', 0, 2.1 * DAY / DAY, 1000 / DAY).n >= 1, true);
+  assert.equal(rec.beats(300.5 / DAY, 3 * DAY / DAY).length, 0, 'no beat of the future is kept in the past');
+  assert.ok(rec.beats(100 / DAY, 300 / DAY).length > 100);
   // (watching the restored moment goes on from it, with the future kept)
   feedRun(rec, 300, 20, { gen: 2 });
   assert.ok(rec.futureFrom() != null, 'watching the moment is not doing something new');
