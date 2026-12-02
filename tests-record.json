@@ -1,5 +1,61 @@
 [
   {
+    "date": "2026-12-02T08:21:35.581Z",
+    "commit": "552adb28",
+    "result": "red",
+    "core": {
+      "tests/card-box-sequences.test.ts": true,
+      "tests/key-fits-card.test.ts": true,
+      "tests/catheter-ring-turns.test.ts": true,
+      "tests/core-asks-nothing.test.ts": true
+    },
+    "total": 7306,
+    "failing": 8,
+    "minutes": 33,
+    "failures": [
+      {
+        "file": "tests/card-occ.test.ts",
+        "line": 15,
+        "name": "the note rides above the card by `translate` (it glides with the card), its transition names translate and never bottom, and its rect for the figure's names includes the lift"
+      },
+      {
+        "file": "tests/card-occ.test.ts",
+        "line": 24,
+        "name": "the zoom pill rides above the card as it does above a Tests sheet"
+      },
+      {
+        "file": "tests/css-cascade.test.ts",
+        "line": 24,
+        "name": "an absolute or fixed element with left and right both set and width auto stretches across: only the listed bars may"
+      },
+      {
+        "file": "tests/no-pop.test.ts",
+        "line": 17,
+        "name": "(a) hidden, style.display, style.visibility and .remove() only in fade.tsx or the listed files, and the counts only go down"
+      },
+      {
+        "file": "tests/no-pop.test.ts",
+        "line": 47,
+        "name": "(b) a 3D-owned `display: none` under a state selector has an opacity ease on that class, or is listed"
+      },
+      {
+        "file": "tests/no-snap-scene.test.ts",
+        "line": 14,
+        "name": "a ternary uniform, opacity or alpha write in src/scene has a named driver (tests/snap-allow.json)"
+      },
+      {
+        "file": "tests/source-grep-ratchet.test.ts",
+        "line": 15,
+        "name": "the repo stays inside the allowance (tests/source-grep-allow.json only goes down; a listed-nowhere test file has none)"
+      },
+      {
+        "file": "tests/webgl-budget.test.ts",
+        "line": 20,
+        "name": "only the charts' drawer asks a canvas for a WebGL context, or makes an OffscreenCanvas"
+      }
+    ]
+  },
+  {
     "date": "2026-12-01T08:21:16.005Z",
     "commit": "ded4d3a1",
     "result": "red",
