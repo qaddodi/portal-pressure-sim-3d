@@ -12,7 +12,7 @@ export type CmRowId = 'open' | 'narrow' | 'clot' | 'cirrhosis' | 'fibrosis' | 's
 interface CmRow {
   id: CmRowId; label: string;
   /** a small word at the right (Open card: "click"; the stain picked: "on") */ hint?: string;
-  /** the row is a switch: true or false, said in words both ways, "on" or "off" (one row, every switch of the menu) */ on?: boolean;
+  /** the row is a switch: true or false, drawn as the Show menu's switch, on or off (one row, every switch of the menu) */ on?: boolean;
   /** a chevron: the row opens a menu of its own, in place of the list (Figure); a row with one has an entry in SUBMENUS */ chev?: boolean;
   /** the row that goes back out of a submenu: a chevron to the left of its words */ back?: boolean;
 }
@@ -22,7 +22,7 @@ interface CmGroup { title: string | null; rows: CmRow[] }
 export const CM_WORDS = {
   open: 'Open card', openHint: 'click', narrow: 'Narrow', clot: 'Clot', cirrhosis: 'Cirrhosis', fibrosis: 'Fibrosis', shunt: 'Add shunt from here',
   doppler: 'Doppler', hvpg: 'HVPG', fibroscan: 'FibroScan', spleenStiff: 'Spleen stiffness', endoscope: 'Endoscopy', ir: 'Test in IR',
-  lobule: 'Open the lobule', sinusoid: 'Open the sinusoid', upToLobule: 'Back to the lobule', upToAnatomy: 'Back to the anatomy', reset: 'Reset the view', on: 'on', off: 'off',
+  lobule: 'Open the lobule', sinusoid: 'Open the sinusoid', upToLobule: 'Back to the lobule', upToAnatomy: 'Back to the anatomy', reset: 'Reset the view', on: 'on',
   // (the row opens the one Show menu, owner 1 Dec "5a": its head is Figure; the words say what the Show menu holds in this view, show-rows.ts)
   measure: 'Measure', disease: 'Disease', treat: 'Treat', go: 'Go', layersHead: 'Figure', figureView: 'Figure view',
   goTo: (place: string) => `Go to ${place.charAt(0).toLowerCase()}${place.slice(1)}`,
