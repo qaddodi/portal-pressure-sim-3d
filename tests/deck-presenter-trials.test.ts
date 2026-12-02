@@ -50,7 +50,8 @@ test('a beta-blocker\'s line reads HVPG and the heart rate, a TIPS\'s the PPG an
   assert.match(a.sub, /^−21% in the model\./);
   assert.equal(a.nums!.sevFrom, 'danger'); assert.equal(a.nums!.sevTo, 'danger');
   const b = modelLineOf(tipsT, ctx({ live: { ppg: 18 } }));
-  assert.equal(b.nums!.lead, 'PPG '); assert.equal(b.nums!.from, 18); assert.equal(b.nums!.to, 14); assert.equal(b.nums!.more, ' · HVPG 14.0 → 11.0');
+  assert.equal(b.nums!.lead, 'PPG '); assert.equal(b.nums!.from, 18); assert.equal(b.nums!.to, 14); // (a TIPS's after-value is read beside a stent: no HVPG, the line names the PSG and its target instead, F-17)
+  assert.equal(b.nums!.more, ' · PSG target under 12');
   const terli = { arms: [{ label: 'Terlipressin', side: 'treat', rate: 1 }] } as never;
   assert.match(modelLineOf(terli, ctx({ live: { map: 90 } })).nums!.more, /^ · MAP 90 → 88 mmHg$/);
   const evl = { name: 'Combined', arms: [{ label: 'Carvedilol plus band ligation', side: 'treat', rate: 1 }, { label: 'Band ligation', side: 'control', rate: 2 }] } as never;

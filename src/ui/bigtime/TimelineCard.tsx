@@ -49,7 +49,7 @@ export function TimelineCard() {
   const ids = MEASURES.filter((m) => on[m.id] && data.series[m.id]).map((m) => m.id);
   const lines = useMemo(() => data.lines.filter((l) => !(l.kind === 'change' && hidden.has(baseName(l.label)))), [data.lines, hidden]);
   const meds = useMemo(() => data.meds.filter((m) => !hidden.has(m.key)), [data.meds, hidden]);
-  const inp = (h: number): BigIn => ({ series: data.series, hvpg: data.hvpg, on: ids, lines, meds, full, win: [w0, w1], cursor: shown, open, h });
+  const inp = (h: number): BigIn => ({ series: data.series, hvpg: data.hvpg, stentDay: data.stentDay, on: ids, lines, meds, full, win: [w0, w1], cursor: shown, open, h });
 
   // ── the pointer on the chart ──
   const rect = useRef<{ left: number; top: number; w: number } | null>(null);

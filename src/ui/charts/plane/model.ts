@@ -1,7 +1,7 @@
 // The plane chart's layout (2D: visual-plane.js). Every function that decides a place, a size or a word is the 2D file's own, copied by the retired copy script into
 // layout.generated.js; this file adds the types and the one thing the 2D file does inside its DOM code: planeLayout(), the order in which draw() asks for the numbers, the
 // points' names, the zones' words, the lines, the trail's names and the card's words (visual-plane.js planePlot().draw), as a pure function of the box and the data.
-import { NOT_MEASURABLE, hvpgNotMeasurable } from '../../../engine/hv-flag.ts';
+import { hvpgGone, hvpgGoneWord } from '../../../engine/hv-flag.ts';
 import {
   PLANES as PLANES0, planeOf as planeOf0, fitPlane as fitPlane0, zoneOf as zoneOf0, readKeys as readKeys0, shownReading as shownReading0, frame as frame0, bleed as bleed0, widen as widen0, scaler as scaler0,
   plotNumbers as plotNumbers0, cutNumbers as cutNumbers0, hasAxes as hasAxes0, axesFrame as axesFrame0, axesMarks as axesMarks0, cutSegs as cutSegs0, gapSegs as gapSegs0, diagOf as diagOf0, isoOf as isoOf0,
@@ -62,13 +62,14 @@ export const valOf = (k: string, v: number | null | undefined) => (v == null || 
 export const unitOf = (k: string) => TILE[k]?.u || '';
 /** A state as the plane plots it: the HVPG of a patient whose hepatic vein is blocked is no number, so a plane with the HVPG on an axis has no point to plot
  *  for them (ui/cuts.ts, "Not measurable"); every other reading stands. */
-export const plotted = <T extends Fp | null | undefined>(f: T): T => (f && hvpgNotMeasurable(f) ? ({ ...f, hvpg: null } as T) : f);
+// (a state with a stent in has no HVPG either, F-17: hv-flag.ts hvpgGone, the word is "Use the PSG")
+export const plotted = <T extends Fp | null | undefined>(f: T): T => (f && hvpgGone(f) ? ({ ...f, hvpg: null } as T) : f);
 const word = (a: Axis) => (a.short || a.name || a.key).split(',')[0]!;
 /** The case's reading under the card's plot: its two values and the zone they fall in (2D planeReading). */
 export function planeReading(pl: PlaneDef, fp: Fp | null | undefined, ctx: string | null = null): string {
   // (a case whose HVPG cannot be measured has no point on a plane that plots it: its other reading is still told, the HVPG says why it is not drawn)
-  if (fp && hvpgNotMeasurable(fp) && (pl.x.key === 'hvpg' || pl.y.key === 'hvpg')) {
-    const one = (a: Axis) => (a.key === 'hvpg' ? NOT_MEASURABLE : `${valOf(a.key, fp[a.key])}${unitOf(a.key) ? ` ${unitOf(a.key)}` : ''}`);
+  if (fp && hvpgGone(fp) && (pl.x.key === 'hvpg' || pl.y.key === 'hvpg')) {
+    const one = (a: Axis) => (a.key === 'hvpg' ? hvpgGoneWord(fp)! : `${valOf(a.key, fp[a.key])}${unitOf(a.key) ? ` ${unitOf(a.key)}` : ''}`);
     return `${word(pl.x)} ${one(pl.x)} · ${word(pl.y)} ${one(pl.y)}`;
   }
   if (!fp || !Number.isFinite(fp[pl.x.key]) || !Number.isFinite(fp[pl.y.key])) return '';
@@ -90,13 +91,13 @@ export const planeTitle = (p: PlaneDef | null) => (p ? `${word(p.x)} and ${lcFir
 /** The chart in a sentence (2D aria-label). */
 export function planeWords(pl: PlaneDef, pts0: readonly { f: Fp; name: string }[], ring0: Fp | null | undefined, ctx: string | null = null): string {
   const pts = pts0.map((p) => ({ ...p, f: plotted(p.f) })), ring = plotted(ring0);
-  const left = pts0.filter((p) => hvpgNotMeasurable(p.f) && (pl.x.key === 'hvpg' || pl.y.key === 'hvpg')).map((p) => p.name);
+  const left = pts0.filter((p) => hvpgGone(p.f) && (pl.x.key === 'hvpg' || pl.y.key === 'hvpg')).map((p) => p.name);
   const rg = ring ? shownReading(pl, ring) : null;
   const caseZone = ctx ? ctxLine(ctx) : (rg ? zoneOf(pl, rg)?.t : '') || '';
   return `${pl.y.name} against ${pl.x.name}` + (pts.length ? ': ' + pts.filter((p) => Number.isFinite(p.f?.[pl.x.key]) && Number.isFinite(p.f?.[pl.y.key])).map((p) => { const f = shownReading(pl, p.f); return `${p.name}, ${valOf(pl.x.key, f[pl.x.key])} and ${valOf(pl.y.key, f[pl.y.key])}, ${zoneOf(pl, f)?.t || ''}`; }).join('; ') : '')
     + (rg && Number.isFinite(rg[pl.x.key]) && Number.isFinite(rg[pl.y.key])
       ? `; this case ${valOf(pl.x.key, rg[pl.x.key])} ${unitOf(pl.x.key)} and ${valOf(pl.y.key, rg[pl.y.key])} ${unitOf(pl.y.key)}, ${caseZone}` : '')
-    + (left.length ? `; ${left.join(', ')}: HVPG ${NOT_MEASURABLE.toLowerCase()}, so not plotted` : '');
+    + (left.length ? `; ${left.join(', ')}: HVPG ${(hvpgGoneWord(pts0.find((p) => p.name === left[0])?.f) ?? '').toLowerCase()}, so not plotted` : '');
 }
 
 // ── The plot's height for a width (2D app-11-deck-visuals.css, the stacked layout: a phone, an iPad's portrait card) ──

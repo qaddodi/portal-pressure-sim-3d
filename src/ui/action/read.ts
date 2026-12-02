@@ -3,7 +3,7 @@
 // reference go in, texts come out; tests/action-cards.test.ts holds every reading to the 2D app's own answers.
 import { EDGES, NODES, JUNCTION_HOST_ENDS, JUNCTION_PIECES, partOf } from '../../engine/hales/portal/topology.js';
 import { pieceAtShare } from '../../scene/anatomy/whole-pieces.ts';
-import { hvpgBlockedBy } from '../../engine/hv-flag.ts';
+import { hvpgBlockedBy, stentedBy, PSG } from '../../engine/hv-flag.ts';
 import { dopplerVel, flowReversed } from '../../scene/lenses/vel-normal.copied.js';
 import { oxygenSat, FLOW_FLOOR, LIVER_EXTRACTION } from '../../scene/lenses/blood-model.ts';
 import { lobuleModel, type LobuleModel } from '../../scene/lobule/model.ts';
@@ -73,7 +73,7 @@ export function vesselReads(k: number, f: EngineFrame): [string, string, string]
 }
 export const flowNum = (x: number) => fmtFlow(Math.abs(x));
 
-export interface Span { a: number; b: number; d: number; ok: boolean }
+export interface Span { a: number; b: number; d: number; ok: boolean; /** the word where the number would be when it is not shown (beside a stent: where to look instead) */ gone?: string }
 export interface SpanDef { el: readonly [string, string] | null; dn: string | null; cut: string | null; at(env: Env): Span }
 /** The pressure where the blood comes in and where it leaves a vessel, and the drop between (the card's bar). A vein a shunt's junction splits reads its whole course. */
 // The two nodes a vessel's card reads between: the ends of its WHOLE vein (the engine cuts a vein where a collateral or a shunt joins it,
@@ -91,7 +91,14 @@ export function spanOfEdge(e: Edge): SpanDef {
   } };
 }
 /** Across the liver: wedged to free hepatic venous pressure, the HVPG (not shown where the case has not measured it). */
-export const SPAN_HVPG: SpanDef = { el: ['WHVP', 'FHVP'], dn: 'HVPG', cut: 'hvpg', at: ({ f, p }) => { const m = f.metrics; return { a: m.whvp, b: m.fhvp, d: m.hvpg, ok: !hvpgBlockedBy(p) }; } };
+export const SPAN_HVPG: SpanDef = {
+  el: ['WHVP', 'FHVP'], dn: 'HVPG', cut: 'hvpg',
+  at: ({ f, p }) => {
+    const m = f.metrics, blocked = hvpgBlockedBy(p), stent = stentedBy(p);
+    // (a stent is in: no HVPG across the liver, the card says where to look instead: hv-flag.ts, F-17)
+    return { a: m.whvp, b: m.fhvp, d: m.hvpg, ok: !blocked && !stent, ...(stent && !blocked ? { gone: PSG.instead } : null) };
+  },
+};
 
 const oxy = new WeakMap<object, Float32Array>();
 /** The saturation at a vessel's two ends, as the blood passes through it (the 2D app's oxygenFor().edge): a liver sinusoid takes its extraction, an artery stays arterial. */

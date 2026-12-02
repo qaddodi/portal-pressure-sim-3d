@@ -16,6 +16,7 @@ import {
 } from './trials-model.ts';
 import { whatIf, settledFor } from './what-if.ts';
 import { hvpgSev } from '../../engine/hales/portal/pressure-cuts.js';
+import { PSG, psgAtTarget } from '../../engine/hv-flag.ts';
 import { D_FLIP, D_SMALL, EASE_ARRIVE, EASE_IN } from '../tests/copied/motion.copied.js';
 import './trials.css';
 
@@ -141,7 +142,12 @@ function Open({ p, c }: { p: Placed; c: Ctx }) {
 /** The head's second line (2D paintLine): the HVPG in its band's colour, then the varix and ascites words. */
 function headLine(f: ReturnType<typeof patientFacts>): ReactNode {
   const parts: ReactNode[] = [];
-  if (f.blocked) parts.push(<span key="h">HVPG not measurable</span>);
+  // (a stent is in: no HVPG, the gradient across it with its target: hv-flag.ts PSG, F-17)
+  if (f.stented && !f.blocked) {
+    const sev = f.ppg != null && psgAtTarget(f.ppg) ? 'ok' : 'caution';
+    parts.push(f.ppg == null ? <span key="h">{PSG.short} not measured</span> : <span key="h">{PSG.short} <b data-sev={sev}>{fmt(f.ppg, 1)}</b> mmHg · target under {PSG.target}</span>);
+  }
+  else if (f.blocked) parts.push(<span key="h">HVPG not measurable</span>);
   else if (f.hvpg == null) parts.push(<span key="h">HVPG not measured</span>);
   else parts.push(<span key="h">HVPG <b data-sev={hvpgSev(f.hvpg)}>{fmt(f.hvpg, 1)}</b> mmHg</span>);
   for (const w of [f.varix, f.ascites]) if (w) parts.push(<span key={`d${w}`} className="tr-dot"> · </span>, <span key={w}>{w}</span>);

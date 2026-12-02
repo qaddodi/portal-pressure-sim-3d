@@ -17,6 +17,7 @@ import { metricsOf } from '../frame.ts';
 import { heroOf, createEase, plotWindow } from './live.ts';
 import { TRACES, RANGES, LAG_S, TRACE_OF, traceFrame, traceLabel, activeTraces, traceColour, type Range, type TraceId, type TraceView } from './model.ts';
 import { useTrace } from './store.ts';
+import { PSG } from '../../../engine/hv-flag.ts';
 import { hiddenNow, useHidden, useMeasured } from '../hidden.ts';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
 
@@ -41,7 +42,7 @@ export function OverTimePane({ plot }: { plot: number }) {
   const h0 = Math.max(150, Math.round(plot)), cv = useCv(h0), h = cv.h, host = usePaneHost();
   // the header, as strings: a re-render only when a word changes
   const hid = useHidden(), measuredHv = useMeasured((s) => s.lastHVPG?.hvpg ?? null);
-  const hero = useEngine((s) => { void s.frames; const m = metricsOf(latest.frame); return JSON.stringify(heroOf(m?.hvpg, now.current.range, hid, measuredHv)); });
+  const hero = useEngine((s) => { void s.frames; const m = metricsOf(latest.frame); return JSON.stringify(heroOf(m?.hvpg, now.current.range, hid, measuredHv, m?.ppg ?? null)); });
   const hv = JSON.parse(hero) as ReturnType<typeof heroOf>;
 
   /** The right edge of the trace: the freewheel's while the model's clock stands still, else a little behind the newest sample (2D headX). */
@@ -120,13 +121,13 @@ export function OverTimePane({ plot }: { plot: number }) {
     return () => { removeEventListener('scroll', again, { capture: true }); removeEventListener('resize', again); };
   }, []);
 
-  const label = useMemo(() => traceLabel({ range }, +hv.num, activeTraces({ chosen, range })), [range, chosen, hv.num]);
+  const label = useMemo(() => traceLabel({ range }, +hv.num, activeTraces({ chosen, range }), hv.k !== PSG.short ? null : +hv.num), [range, chosen, hv.num, hv.k]);
   const pal = paletteOf(useLookId());
   return (
     <div className={`pt ${host.view}`} data-pane="scope">
       <div className="pt-head">
         <div className="pt-hero">
-          <span className="pt-k">HVPG</span>
+          <span className="pt-k">{hv.k}</span>
           <span className="pt-v"><b className="pt-num">{hv.num}</b><small>mmHg</small></span>
           <span className="pt-st"><span className="pt-sev" data-sev={hv.sev}>{hv.word}</span><span className="pt-delta" data-dir={hv.dir}>{hv.delta}</span></span>
         </div>
