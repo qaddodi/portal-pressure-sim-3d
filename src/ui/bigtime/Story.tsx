@@ -150,11 +150,12 @@ function MomentCard({ m, v, n, here }: { m: Moment; v: View; n: number; here: bo
   );
 }
 
-function ChapterBlock({ c, v, first, n0, aheadAt }: { c: Chapter; v: View; first: boolean; n0: number; aheadAt: string | null }) {
+function ChapterBlock({ c, v, first, n0, aheadAt, play }: { c: Chapter; v: View; first: boolean; n0: number; aheadAt: string | null; play: boolean }) {
   const named = !!c.label;
   return (
     <section className="hs-ch" data-from={c.from}>
-      {named && <header className="hs-ch-h"><h3>{c.label}</h3><p>{`${STORY.days(c.from, c.to)} · ${STORY.span(c.from, c.to)}`}</p></header>}
+      {/* Play the case is the case's own: it sits on its first chapter's head, never as a button of its own over the chart (the Chart rethink, 2 Dec) */}
+      {named && <header className="hs-ch-h"><h3>{c.label}</h3><p>{`${STORY.days(c.from, c.to)} · ${STORY.span(c.from, c.to)}`}</p>{play && <PlayCase />}</header>}
       {c.moments.map((m, k) => {
         const key = momentKey(m);
         return (
@@ -176,7 +177,7 @@ function PlayCase() {
   const play = () => { if (id) void playCase(id).then((ok) => { if (ok) leaveChart(); }); };
   return (
     <Fade as="div" axis="y" className="hs-case" on={!!id && !playing}>
-      <span className="hs-case-row"><button type="button" className="btn sm primary" onClick={play}><I n="play" className="mi-ic" />{STORY.play}</button></span>
+      <button type="button" className="hs-play" onClick={play}><I n="play" className="mi-ic" />{STORY.play}</button>
     </Fade>
   );
 }
@@ -258,11 +259,15 @@ export function Story({ onPick }: { onPick(day: number): void }) {
   };
   const aheadAt = (() => { const m = v.chapters.flatMap((c) => c.moments).find((x) => x.future); return m ? momentKey(m) : null; })();
   let n = 0;
+  const firstNamed = v.chapters.findIndex((c) => !!c.label);
   return (
     <div className="hs-story">
-      <PlayCase />
       <div ref={list} className="hs-list" onClick={tap}>
-        {v.chapters.map((c, k) => { const b = <ChapterBlock key={`${c.from}:${c.label}`} c={c} v={v} first={k === 0} n0={n} aheadAt={aheadAt} />; n += c.moments.length; return b; })}
+        {v.chapters.map((c, k) => {
+          const b = <ChapterBlock key={`${c.from}:${c.label}`} c={c} v={v} first={k === 0} n0={n} aheadAt={aheadAt} play={k === firstNamed} />;
+          n += c.moments.length;
+          return b;
+        })}
       </div>
     </div>
   );

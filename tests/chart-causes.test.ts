@@ -62,3 +62,16 @@ test('a crowd of changes in a minute never stands more than three rows over the 
     assert.ok(ys.size <= 3, `${w}x${h}: ${ys.size} rows`);
   }
 });
+
+test('words never take the lines\' room (owner\'s iPhone, 2 Dec: rotated labels left no lane at all): a crowd of causes keeps every chosen lane the box held without them, on every phone and card size', () => {
+  // the owner's 120 day case: changes over months, each far from the last, so each is a cause with its own label
+  const labels = ['Clinically significant portal hypertension', 'Endoscopy', 'Esophageal varix ruptured', 'Bleeding controlled by banding', 'Carvedilol', 'Octreotide stopped', 'TIPS 10 mm', 'Ascites forming'];
+  const many = labels.map((l, i) => ch(i + 1, 5 + i * 9, l));
+  const days: Series = { x: Array.from({ length: 121 }, (_, i) => i), y: Array.from({ length: 121 }, (_, i) => 8 + (i % 9)) };
+  const base = (lines: MarkLine[], w: number, h: number, on: string[]) =>
+    bigFrame({ series: { pv: days, wedge: days, asc: days }, hvpg: days, on, lines, meds: [], full: [0, 120], win: [0, 120], cursor: null, h }, ctxOf('dark', w)).geo;
+  for (const w of [320, 375, 390, 430, 760, 1340]) for (const h of [220, 260, 340, 480]) for (const on of [['pv'], ['pv', 'hvpg'], ['pv', 'hvpg', 'asc']]) {
+    const bare = base([], w, h, on), told = base(many, w, h, on);
+    assert.equal(told.lanes.length, bare.lanes.length, `${w}x${h} ${on.join('+')}: ${told.lanes.length} lanes with the words, ${bare.lanes.length} without`);
+  }
+});
