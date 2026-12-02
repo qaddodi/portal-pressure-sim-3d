@@ -3,7 +3,7 @@
 // goes through the same shell, so there is one way a dialog is cancelled.
 import { useEffect } from 'react';
 import { UI } from '../strings.generated.ts';
-import { useShell, LENS_IDS, anyShellPanel } from '../shell/store.ts';
+import { useShell, LENS_IDS, anyShellPanel, openGuide } from '../shell/store.ts';
 import { useLens } from '../../scene/lenses/store.ts';
 import { lensesFor } from '../../scene/lenses/in-view.ts';
 import { sceneApi } from '../../scene/api.ts';
@@ -16,7 +16,6 @@ import { stopTalk } from '../shell/talk.ts';
 import { useTreat } from '../treat/store.ts';
 import { useSelection, selectStructure } from '../action/selection.ts';
 import { triggerCardVerb, cardIsOpen, removeFromCard } from '../action/card-keys.ts';
-import { openGuide } from '../shell/HelpSheets.tsx';
 import { SETTLED, lensToast, speedToast } from '../shell/words.ts';
 import { useTests } from '../tests/store.ts';
 import { escStep } from './escape.ts';

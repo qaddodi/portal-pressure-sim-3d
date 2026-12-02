@@ -19,7 +19,7 @@ import { LENS_SHARED } from '../lenses/tokens.copied.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import { PREMULT_OVER } from '../materials/premult.ts';
 import { CEL_LIGHT_UNIT } from '../cel-glsl.ts';
-import { RET_LUMEN_S } from '../lobule/trichrome.ts';
+import { RET_LUMEN_S, RET_CEN_MAX, WALL_TISSUE, type WallTissue } from '../lobule/trichrome.ts';
 import { SHAPE_VS_APPLY, SHAPE_VS_DECL, shapeUniform } from './sinusoid-shape.ts';
 
 // ---- What the Lobule's vessels have behind them under a stain (Mohammad, 2 Dec 2026: "stray pink bands and gaps along the portal venule edge") ----
@@ -405,6 +405,11 @@ export const inkWidth = (px: number, rPx: number): number => { const w = Math.mi
 export const MICRO_DPR = { value: 2 };
 export const MICRO_INK_VS = /* glsl */ `
 uniform float px;
+// (under a stain a wall is as wide as its tissue, trichrome.ts WALL_TISSUE: the arteriole's muscle coat, the ductule's epithelium, uRetWallK of the mouth's radius uRetWallR (local units) on
+//  screen, so it scales with the vessel as the camera comes in, never under the part's own line px; uRetWallK 0: a thin venous wall, the line alone)
+uniform float uRet;
+uniform float uRetWallK;
+uniform float uRetWallR;
 uniform vec2 res;
 uniform vec3 tint;
 uniform float inflate;
@@ -473,6 +478,10 @@ ${SHAPE_VS_APPLY}
   // only a normal that faces sideways on screen pushes the line out: a face toward the viewer (a tile's top, the inner ring of a bevel) stays put, so the hull never folds
   // over the face and draws creases across it
   float w = px;
+  if (uRet > 0.0 && uRetWallK > 0.0) {
+    float rW = uRetWallR * length(modelViewMatrix[0].xyz) * abs(projectionMatrix[1][1]) / max(c.w, 1e-5) * res.y * 0.5;
+    w = mix(px, max(px, uRetWallK * rW), uRet);
+  }
 #ifdef INKR
   // (the tube's own radius on screen, in the units px is in: a hull wider than the strip of tube beside its wall shows only ink, a black sliver. Never more than half the radius, and a line that thins out fades)
   float rPx = max(inkR + infl, 0.0) * length(modelViewMatrix[0].xyz) * abs(projectionMatrix[1][1]) / max(c.w, 1e-5) * res.y * 0.5;
@@ -510,10 +519,20 @@ uniform float uRet;
 uniform vec3 uRetHull;
 // (a channel's or a canal's hull wears what is behind it, not a fixed cord pink: cel3d.ts (RET_BEHIND_GLSL))
 uniform float uRetBehindK;
+// (the ductule's epithelium under a stain: its nuclei, uRetDots of them round each mouth (centres uRetCen, uRetNCen of them), in the stain's nuclear colour uRetDotC; 0 dots: a plain wall)
+uniform float uRetDots;
+uniform vec2 uRetCen[${RET_CEN_MAX}];
+uniform float uRetNCen;
+uniform vec3 uRetDotC;
 ${RET_BEHIND_GLSL}
 void main() {
   vec3 hullC = uRetHull;
   if (uRet > 0.0 && uRetBehindK > 0.5) hullC = retBehind(vXY, uRetHull);
+  if (uRet > 0.0 && uRetDots > 0.0) {
+    vec2 d = vec2(1e9);
+    for (int i = 0; i < ${RET_CEN_MAX}; i++) { if (float(i) >= uRetNCen) break; vec2 q = vXY - uRetCen[i]; if (dot(q, q) < dot(d, d)) d = q; }
+    hullC = mix(hullC, uRetDotC, smoothstep(0.3, 0.7, cos(uRetDots * atan(d.y, d.x))));
+  }
   if (fadedOut()) discard;
   if (uHole > 0.0 && length(vXY) < uHole) discard;
   vec3 c = mix(mix(color, vOwnC * ${F(LOBULE_INK_TONE)}, uOwn), hullC, uRet);
@@ -562,15 +581,18 @@ export interface MicroOptions {
   shape?: { u: { value: Vector4 }; second?: boolean; anchored?: boolean };
   /** The Reticulin stain's shared uniforms (the Lobule's, retUniforms()) and what this part is under it: a channel (a pale lumen lined by the cords' pink and the black line), a
    *  wall (a pale lumen in a black hull) or a cord's own canal (the bile canaliculi: the cords' pink). None: never stained. */
-  ret?: { u: RetUniforms; mode: 'channel' | 'wall' | 'cord' };
+  /** `tissue`: a wall's tissue under the stain (trichrome.ts WALL_TISSUE): a thin vein's line (default), the arteriole's muscle coat, the ductule's epithelium. */
+  ret?: { u: RetUniforms; mode: 'channel' | 'wall' | 'cord'; tissue?: WallTissue };
 }
 /** The Reticulin stain's uniforms, shared by every part of the Lobule (MICRO_FS uRet). */
 export interface RetUniforms { uRet: { value: number }; uRetLumen: { value: Color }; uRetCyto: { value: Color }; uRetFibre: { value: Color }; uRetW: { value: number };
   uRetLine: { value: number }; hullCyto: Color; hullWall: Color;
+  /** The arteriole's muscle coat and the ductule's epithelium and nuclei under the stain (trichrome.ts wallTissueRgb). */
+  hullMuscle: Color; hullDuct: Color; ductNuc: Color;
   /** What lies behind a channel (cel3d.ts (RET_BEHIND_GLSL)): the plate's strands, shared by reference with the plate's own shader. */
   behind: BehindUniforms }
 export const retUniforms = (): RetUniforms => ({ uRet: { value: 0 }, uRetLumen: { value: new Color() }, uRetCyto: { value: new Color() }, uRetFibre: { value: new Color() },
-  uRetW: { value: 1 }, uRetLine: { value: 0 }, hullCyto: new Color(), hullWall: new Color(), behind: behindUniforms() });
+  uRetW: { value: 1 }, uRetLine: { value: 0 }, hullCyto: new Color(), hullWall: new Color(), hullMuscle: new Color(), hullDuct: new Color(), ductNuc: new Color(), behind: behindUniforms() });
 /** The strands' uniforms of a part that is never stained: nothing behind it (one set, read by no part's stain). */
 const NO_BEHIND = behindUniforms();
 
@@ -614,7 +636,12 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
   const ink = o.ink === null ? null : new ShaderMaterial({ name: 'micro ink',
     vertexShader: MICRO_INK_VS, fragmentShader: MICRO_INK_FS, vertexColors: !!o.vertexColors, defines: { ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}), ...(o.swell ? { SWELL: '' } : {}), ...(o.inkR ? { INKR: '' } : {}), ...(o.hug ? { HUG: '' } : {}) },
     uniforms: { uSwell: toon.uniforms.uSwell!, uHug: toon.uniforms.uHug!, uHugGap: toon.uniforms.uHugGap!, uShape: toon.uniforms.uShape!, color: { value: rawRGB(new Color(), o.ink ?? [0.1, 0.08, 0.1]) }, opacity: toon.uniforms.opacity!, tint: toon.uniforms.tint!, inflate: toon.uniforms.inflate!, uHole: toon.uniforms.uHole!, uOwn: { value: 0 }, px: { value: Math.max(MIN_LINE, o.px ?? CEL_STYLE.MICRO.LINE) }, res, fade, uHaze: haze.uHaze, uHazeCol: haze.uHazeCol,
-      uRet: o.ret?.u.uRet ?? { value: 0 }, uRetHull: { value: o.ret ? (o.ret.mode === 'wall' ? o.ret.u.hullWall : o.ret.u.hullCyto) : new Color() },
+      uRet: o.ret?.u.uRet ?? { value: 0 },
+      uRetHull: { value: !o.ret ? new Color() : o.ret.mode !== 'wall' ? o.ret.u.hullCyto
+        : o.ret.tissue === 'muscle' ? o.ret.u.hullMuscle : o.ret.tissue === 'duct' ? o.ret.u.hullDuct : o.ret.u.hullWall },
+      uRetWallK: { value: o.ret?.mode === 'wall' ? WALL_TISSUE[o.ret.tissue ?? 'vein'].k : 0 }, uRetWallR: { value: 0 },
+      uRetDots: { value: o.ret?.mode === 'wall' ? WALL_TISSUE[o.ret.tissue ?? 'vein'].dots : 0 },
+      uRetCen: { value: Array.from({ length: RET_CEN_MAX }, () => new Vector2()) }, uRetNCen: { value: 0 }, uRetDotC: { value: o.ret?.u.ductNuc ?? new Color() },
       uRetBehindK: { value: o.ret && o.ret.mode !== 'wall' ? 1 : 0 }, ...(o.ret?.u.behind ?? NO_BEHIND) },
     side: DoubleSide, transparent: !!o.transparent, depthWrite: !o.transparent, ...PREMULT_OVER,
     // (the hull's faces toward the viewer sit INK_BACK behind the shape's own in the vertex shader, but that is a share of the eye's distance: where the depth buffer cannot tell the two apart, a flat top such as the
