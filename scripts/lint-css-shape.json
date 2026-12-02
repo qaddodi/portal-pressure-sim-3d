@@ -4,15 +4,15 @@
   "box-shadow": 3
  },
  "src/scene/lenses/legend.css": {
-  "box-shadow": 2,
-  "border-radius": 1
+  "border-radius": 1,
+  "box-shadow": 2
  },
  "src/scene/sinusoid/names.css": {
   "box-shadow": 2
  },
  "src/ui/action/action.css": {
-  "box-shadow": 3,
-  "border-radius": 3
+  "border-radius": 3,
+  "box-shadow": 3
  },
  "src/ui/action/stent/stent-editor.css": {
   "border-radius": 1
@@ -40,22 +40,22 @@
   "box-shadow": 1
  },
  "src/ui/deck-ui.css": {
-  "box-shadow": 5,
-  "border-radius": 1
+  "border-radius": 1,
+  "box-shadow": 5
  },
  "src/ui/glass.css": {
   "box-shadow": 2
  },
  "src/ui/history/history.css": {
-  "box-shadow": 1,
-  "border-radius": 1
+  "border-radius": 1,
+  "box-shadow": 1
  },
  "src/ui/humanized.css": {
   "box-shadow": 2
  },
  "src/ui/shell/context-menu/context-menu.css": {
-  "box-shadow": 3,
-  "border-radius": 1
+  "border-radius": 1,
+  "box-shadow": 3
  },
  "src/ui/shell/focus-ring.css": {
   "box-shadow": 2
@@ -71,32 +71,32 @@
   "box-shadow": 9
  },
  "src/ui/styles/app-01-chrome.css": {
-  "box-shadow": 6,
-  "border-radius": 6
+  "border-radius": 6,
+  "box-shadow": 6
  },
  "src/ui/styles/app-02-controls.css": {
-  "box-shadow": 19,
-  "border-radius": 8
+  "border-radius": 7,
+  "box-shadow": 18
  },
  "src/ui/styles/app-03-layouts.css": {
-  "box-shadow": 17,
-  "border-radius": 12
+  "border-radius": 12,
+  "box-shadow": 17
  },
  "src/ui/styles/app-04-presenter.css": {
-  "box-shadow": 17,
-  "border-radius": 9
+  "border-radius": 9,
+  "box-shadow": 17
  },
  "src/ui/styles/app-05-presenter-cards.css": {
-  "box-shadow": 4,
-  "border-radius": 10
+  "border-radius": 10,
+  "box-shadow": 4
  },
  "src/ui/styles/app-06-plate.css": {
-  "box-shadow": 3,
-  "border-radius": 10
+  "border-radius": 9,
+  "box-shadow": 3
  },
  "src/ui/styles/app-07-floating.css": {
-  "box-shadow": 10,
-  "border-radius": 9
+  "border-radius": 9,
+  "box-shadow": 10
  },
  "src/ui/styles/app-08-cards.css": {
   "border-radius": 13,
@@ -125,7 +125,7 @@
   "box-shadow": 2
  },
  "src/ui/styles/tests-card.css": {
-  "border-radius": 7
+  "border-radius": 6
  },
  "src/ui/tests/tests.css": {
   "border-radius": 1

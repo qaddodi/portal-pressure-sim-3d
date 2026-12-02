@@ -17,6 +17,7 @@ export const FROZEN = [
   'tests/may-skip.json',            // test files that may skip, with the reason (scripts/tests-status.mjs, unexpectedSkips)
   'tests/tap-size-baseline.json',   // controls under 44 touch / 36 mouse, and by how much (tests/tap-size.test.ts)
   'scripts/lint-css-shape.json',    // raw px corners and hand-typed shadows per stylesheet (rules raw-radius, raw-shadow: scripts/lint-rules.mjs)
+  'tests/chosen-paint-allow.json',  // rules that paint a chosen state outside src/ui/surface/ (tests/chosen-paint.test.ts; UI audit 2 Dec)
 ];
 
 /** The trailer that lets a frozen file rise. */

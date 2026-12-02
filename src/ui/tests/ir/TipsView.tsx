@@ -1,6 +1,7 @@
 // The TIPS view of Tests > IR (2D ir-tips.js, 17 Nov 2026, the approved mock tips-cards-elegant.html): its title (the stent, its state, Pressure | Velocity, and a menu for Tube vs patient and Compare), one
 // line of numbers (no tiles), the stent drawn to scale with its chart under it on the same x (tips-figure.ts, a frame on the shared chart GL), and the three rows that edit it (the stent editor, whose
 // tray unrolls under the tiles, under the chart). Tube vs patient is CurvesView, Compare is CompareView. The words, the numbers and the rules are the 2D file's own (copied/tips-parts.copied.js).
+import { Choice } from '../../surface/Choice.tsx';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { latest, shownParams, useEngine } from '../../../engine/index.ts';
 import { useParamsTick } from '../../action/params.ts';
@@ -78,9 +79,9 @@ export function TipsView({ h }: { h: number }) {
   return (
     <div className="ir-tips" data-pane-view="tips" data-sub={sub} data-swap={gone ? '' : undefined} ref={root}>
       <div className="ir-top">
-        <div className="ir-chips" role="group" aria-label="Stent" data-n={ids.length}>
-          {(ids.length ? ids : ['TIPS' as StentId]).map((id) => <button key={id} type="button" className="ir-chip" data-id={id} aria-pressed={id === at} onClick={() => pick(id)}>{id}</button>)}
-        </div>
+        {ids.length > 1
+          ? <Choice className="ir-chips" itemClass="ir-stent" label="Stent" value={at} items={ids.map((id) => ({ id, words: id }))} onPick={(id) => pick(id)} />
+          : <div className="ir-chips" data-n={ids.length}><span className="ir-one">{ids[0] ?? 'TIPS'}</span></div>}
         <span className="ir-status" data-sev={still ? 'caution' : 'none'}><span className="ir-status-t">{still ? 'No flow' : 'Patent'}</span></span>
         <div className="pressure-switch ir-lens" role="group" aria-label="What the stent shows">
           {MEASURE_TABS.map(([k, name]) => <button key={k} type="button" className="ps-btn" data-lens={k} aria-pressed={lens === k} onClick={() => setLens(k)}>{name}</button>)}
