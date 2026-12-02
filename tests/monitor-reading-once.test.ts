@@ -36,11 +36,3 @@ test('every procedure script (HVPG, EUS-PPG, PPG by IR, PPG through a TIPS) prin
     }
   }
 });
-
-// Rec 79: a Watch-a-procedure row is the tap size plus 6 px (36 + 6 on a Mac, 44 + 6 on touch), not 50 px on every screen.
-import { readFileSync } from 'node:fs';
-test('a procedure row is the tap size plus 6 px, and its play button is the tap size', () => {
-  const css = readFileSync(new URL('../src/ui/widgets/controls.css', import.meta.url), 'utf8');
-  assert.match(css, /\.wg-wr \{[^}]*min-height: calc\(var\(--hit, 36px\) \+ 6px\);/);
-  assert.match(css, /\.wg-wp \{[^}]*width: var\(--hit, 44px\); height: var\(--hit, 44px\);/);
-});

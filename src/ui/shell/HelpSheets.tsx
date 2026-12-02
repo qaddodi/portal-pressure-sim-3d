@@ -12,7 +12,6 @@ import { keyLabel } from './platform.ts';
 import { canPresenterView } from '../deck/presenter-link.ts';
 import { AUTHOR } from './words.ts';
 import { openTutorial } from './tutorial-link.ts';
-import { useSettings } from '../../state/settings.ts';
 
 const AUTHOR_URL = 'https://qaddodi.github.io/#tools';   // 2D src/version.js
 const HELP_ICON: Record<string, string> = { Guide: 'book', 'Keyboard shortcuts': 'grid', 'About the model': 'info', References: 'case', Privacy: 'lock' };
@@ -61,9 +60,7 @@ export function Guide() {
   const section = useShell((s) => s.helpSection);
   const g = UI.guide;
   // (P opens the Presenter view only on a Mac: presenter-link.ts canPresenterView)
-  // (C opens Cards only while Settings › Diagnostics › Cards is on: the cards are shelved, widgets/store.ts cardsOn)
-  const cardsOn = useSettings((s) => s.showCards);
-  const keys = (group: string) => UI.shortcuts.filter((s) => s.group === group && !(group === 'While presenting' && s.keys === 'P' && !canPresenterView()) && !(s.keys === 'C' && !cardsOn));
+  const keys = (group: string) => UI.shortcuts.filter((s) => s.group === group && !(group === 'While presenting' && s.keys === 'P' && !canPresenterView()));
   // (a press outside is recorded, so the tail of that press on the Guide's own opener does not open it again: store.ts closeByPress)
   const cancel = (by: CancelBy) => { if (by === 'press') useShell.getState().closeByPress(); else useShell.getState().close(); };
   return (

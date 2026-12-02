@@ -2,12 +2,12 @@
 // view"). The cause was the one room channel: the card published its box as a left panel (surface/wire.ts usePanelShell) and panelFree moved the figure's room right of it on
 // a wide screen, and on a phone or an upright iPad its sheet height (action/action-room.ts) was taken off the room's foot, so the figure panned up. Now the card is a still
 // panel (surface/kinds.ts takesRoom): its box is still published, for the names and the floating controls, but the camera's room is the same with it up as without it, on
-// every screen, with or without pinned cards, beside any right-hand panel and under a case's cut.
+// every screen, beside any right-hand panel and under a case's cut.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { deviceClass, type Viewport } from '../src/ui/layout/device.ts';
-import { panelPlace, placedBox, rightBeside } from '../src/ui/surface/panel-place.ts';
+import { panelPlace, placedBox } from '../src/ui/surface/panel-place.ts';
 import { figureRoom, liveFigureRoom, publishPanel, usePanelRoom, type PanelBox } from '../src/ui/surface/room.ts';
 import { takesRoom, SURFACES, type PanelId } from '../src/ui/surface/kinds.ts';
 import { surfaceModeOf } from '../src/ui/surface/mode.ts';
@@ -26,14 +26,14 @@ test('the action card is the one still panel: it takes no room; every other pane
 for (const [w, h] of SCREENS) {
   const vp = vpOf(w, h), d = deviceClass(w, h), mode = surfaceModeOf(w, h), room = freeRoom(vp, layoutClass(false));
   test(`${w} x ${h} (${mode}): the camera's room is the same with the liver or a vessel's card up as without it`, () => {
-    // a floating card (a Mac, an iPad on its side, a phone on its side): its box, beside the pinned cards or not, at any height, alone or with a right panel or a case cut
+    // a floating card (a Mac, an iPad on its side, a phone on its side): its box at any height, alone or with a right panel or a case cut
     if (mode === 'float') {
-      for (const pinned of [0, 1, 2]) for (const ch of CARD_HEIGHTS) {
-        const place = panelPlace('action', vp, d, { leftAt: rightBeside(vp, d, pinned), right: pinned > 0 });
-        const card: PanelBox = { rect: placedBox(place, ch), side: pinned > 0 && d === 'desktop' ? 'right' : 'left', still: !takesRoom('action') };
+      for (const ch of CARD_HEIGHTS) {
+        const place = panelPlace('action', vp, d);
+        const card: PanelBox = { rect: placedBox(place, ch), side: 'left', still: !takesRoom('action') };
         const right: PanelBox = { rect: placedBox(panelPlace('history', vp, d), 480), side: 'right' };
-        assert.deepEqual(figureRoom(room, [card]), figureRoom(room, []), `pinned ${pinned}, card ${ch} px`);
-        assert.deepEqual(figureRoom(room, [right, card]), figureRoom(room, [right]), `beside History, pinned ${pinned}, card ${ch} px`);
+        assert.deepEqual(figureRoom(room, [card]), figureRoom(room, []), `card ${ch} px`);
+        assert.deepEqual(figureRoom(room, [right, card]), figureRoom(room, [right]), `beside History, card ${ch} px`);
         for (const cut of [{ kind: 'left', x: 412 }, { kind: 'foot', y: Math.round(h * 0.7) }] as const) assert.deepEqual(figureRoom(room, [card], cut), figureRoom(room, [], cut), `under a case cut ${cut.kind}`);
       }
     }

@@ -22,7 +22,6 @@ import { engineFrames } from '../../decks/hp/figure-engine.ts';
 
 /** The model's frames for the run around a procedure: the model is set going only when it stands still (a paused model gives the graph no seconds).
  *  One already running, on either clock, is left as the learner has it. */
-const aroundFrames = { ...engineFrames, run: () => { if (!latest.frame?.running) engineFrames.run(); } };
 
 export function startActions(): () => void {
   const off: (() => void)[] = [];
@@ -39,13 +38,6 @@ export function startActions(): () => void {
   // History: a change is named as the 2D app names it (activeInterventions), and every learner change is one entry (a slider drag is one: the timeline debounces it)
   setInterventionLabels((p) => new Map(activeInterventions(p as never).map((a) => [a.key, a.label])));
   off.push(onParamsChange(({ label, history }) => { if (history) timeline.noteChange(label); }));
-  // Around the last procedure (the Decide card, rec 89): a procedure that changes the patient arms the card's run of the two readings around it; any other change of the patient lets the last one go
-  // (the part is read in on its own, not with the boot: the first picture does not draw it. The frame just before the change is taken now, as the change is made.)
-  const around = import('../charts/evgraph/live.ts');
-  off.push(onParamsChange(({ label, prev, next }) => {
-    const was = latest.frame;
-    void around.then((m) => { if (prev === undefined) m.clearAround(); else m.noteAround(prev, next, label, aroundFrames, was); });
-  }));
   // the inputs that go with what the figure was asked (src/scene/intent-log.ts: the last 60 s ride in a bug report)
   off.push(useShell.subscribe((s, p) => { if (s.view !== p.view) logInput(`view ${s.view}`); if (s.sheet !== p.sheet) logInput(`sheet ${s.sheet ?? 'closed'}`); }));
   off.push(useShell.subscribe((s, p) => { if (s.panels !== p.panels) logInput(`panels ${SHELL_PANEL_IDS.filter((k) => s.panels[k]).join(' ') || 'closed'}`); }));

@@ -31,8 +31,8 @@ test('a refused program is drawn plain in the part\'s own colour, its veil is no
   (renderer.debug.onShaderError as (...a: unknown[]) => void)(fakeGl, BAD, 'vs', 'fs');
   const m = meshes[0]!.material as unknown as MeshBasicMaterial;
   assert.ok(m.isMeshBasicMaterial, 'the vessel is a plain material now');
-  const want = new Color(0.8, 0.2, 0.1).convertSRGBToLinear();
-  assert.ok(Math.abs(m.color.r - want.r) < 1e-6 && Math.abs(m.color.g - want.g) < 1e-6 && Math.abs(m.color.b - want.b) < 1e-6, 'in the tone colour, shown as the sRGB value the cel shaders write');
+  const want = new Color(0.8, 0.2, 0.1);   // (the numbers as they are: nothing is converted on any path, colour.ts)
+  assert.ok(Math.abs(m.color.r - want.r) < 1e-6 && Math.abs(m.color.g - want.g) < 1e-6 && Math.abs(m.color.b - want.b) < 1e-6, 'in the tone colour, shown as the sRGB numbers the cel shaders write');
   assert.equal(meshes[1]!.visible, false, 'a veil has no plain form: it is not drawn');
   assert.ok((meshes[2]!.material as ShaderMaterial).isShaderMaterial && meshes[2]!.visible, 'another program is left alone');
   assert.equal(asked, 1, 'a frame is asked for');

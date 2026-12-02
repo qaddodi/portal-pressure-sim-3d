@@ -35,7 +35,10 @@ const SETTLE_MS = 650, TICK_MS = 150, FAST_TICK_MS = 50, LAND_MS = 600, TAIL_MS 
 export interface Push { start(endAt: number): void; end(ms?: number): void; cancel(): void }
 
 /** The lapse under way: its slide's days, where the counter's line in time is, and what it hands over to. */
-interface Run { days: number; secs: number; ramp: unknown; bedside: boolean; end: unknown; push: Push | null; landed: () => void; phase: 'settle' | 'days' | 'fast' | 'landing'; pace: Pace | null; endAt: number }
+interface Run {
+  days: number; secs: number; ramp: unknown; bedside: boolean; end: unknown; push: Push | null; landed: () => void;
+  phase: 'settle' | 'days' | 'fast' | 'landing'; pace: Pace | null; endAt: number;
+}
 let run: Run | null = null;
 let timers: TimerId[] = [];
 let ticker: TimerId | null = null;
@@ -122,7 +125,8 @@ export function playLapse(key: string, s: CopiedSlide, start: unknown, end: unkn
   }
   const r: Run = { days, secs, ramp: s.ramp ?? null, bedside, end, push, landed, phase: 'settle', pace: null, endAt: 0 };
   run = r;
-  setLapseSkip(Object.assign(skip, { can: () => !!run && run.phase !== 'settle' && run.phase !== 'fast' && run.phase !== 'landing' }));   // (the days are set up first: a Next meanwhile moves on, see skip)
+  // (the days are set up first: a Next meanwhile moves on, see skip)
+  setLapseSkip(Object.assign(skip, { can: () => !!run && run.phase !== 'settle' && run.phase !== 'fast' && run.phase !== 'landing' }));
   // (`settled`: the figure was eased to the start at the press and the slide has landed since: the days begin at once, no second settle)
   if (start && !settled) send({ type: 'morph', snap: start, ms: SETTLE_MS });
   after(start && !settled ? SETTLE_MS : 0, () => begin(r, false));

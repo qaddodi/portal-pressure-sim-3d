@@ -8,6 +8,7 @@ import { createShared } from '../src/scene/materials/cel.ts';
 import { PALETTES } from '../src/scene/palette.ts';
 import { DeviceObject, DEVICE_FADE_MS } from '../src/scene/devices/device-object.ts';
 import { allocTube, DEVICE_SIDES } from '../src/scene/devices/tube-rings.ts';
+import { linearTone } from '../src/scene/colour.ts';
 import { ShuntGuide } from '../src/scene/shunt-guide.ts';
 import { Vector3 } from 'three';
 import { GlueCast } from '../src/scene/devices/glue-cast.ts';
@@ -98,7 +99,7 @@ test('the shunt guide fades in and out over D_FLIP and mixes its colour between 
   for (let i = 0; i < 20; i++) { tick(); up.push(alpha()); }
   assert.ok(up.filter((v) => v > 0.02 && v < 0.93).length >= 2, `fades in: ${up.map((v) => v.toFixed(2))}`);
   assert.ok(Math.abs(alpha() - 0.95) < 1e-9);
-  const accent = col().clone(), danger = new Color('#d62d2d');
+  const accent = col().clone(), danger = linearTone('#d62d2d');
   g.set(a, b, 100, '#d62d2d');
   const d = (x: Color, y: Color): number => Math.hypot(x.r - y.r, x.g - y.g, x.b - y.b);
   assert.ok(d(col(), accent) < 1e-6, 'the colour starts where it was');

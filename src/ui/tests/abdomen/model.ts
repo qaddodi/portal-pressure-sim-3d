@@ -8,8 +8,7 @@ import { fmt, fmtG } from '../../charts/fmt.ts';
 import { SAAG_PORTAL } from '../../../engine/hales/portal/ascites-cuts.js';
 import { SEV, GRADE, GRADE_TIP, IAP_MAX, iapSev, IAP_WORD, IAP_SAY, r1 } from '../copied/abdomen-slice.copied.js';
 import type { M } from '../frame.ts';
-import { DIURETICS_PANE } from '../../../clinical/source.ts';
-import { ALBUMIN_PER_L, LVP_OVER_L, PER_L_TEXT, litres1, lvpAlbuminText } from '../../../decks/lvp-albumin.ts';
+import { ALBUMIN_PER_L, DIURETICS_PANE, LVP_OVER_L, PER_L_TEXT, litres1, lvpAlbuminText } from '../../../decks/lvp-albumin.ts';
 
 export const FLUID_MIN_ML = 150;   // (below this there is nothing to tap: 2D `a.volume > 150`)
 export { IAP_MAX, IAP_SAY, IAP_WORD, GRADE, GRADE_TIP };
@@ -69,11 +68,11 @@ export const REFILL_HIDE_L = 0.5;
 export const rateText = (b: number | null, litres: number): string => (b == null || !(litres >= REFILL_HIDE_L) ? '' : b === 0 ? 'Steady' : `${fmtG(Math.abs(b), 0)} mL/day`);
 
 /** The tap's numbers, one source: the belly card's SAAG (serum albumin less the fluid's, each to a tenth as printed) and fluid protein, which the SAAG plane card plots
- *  (widgets/pictures.tsx SaagPicture) as it plots nothing of its own. `tapped`: there is fluid to sample. The model's frame and a fingerprint (aalb, salb) hold the same four numbers. */
-export function tapOf(volume: number, fluidAlbumin: number, serumAlbumin: number | null | undefined, totalProtein: number): { tapped: boolean; volume: number; saag: number; tp: number } {
+ *  (the abdomen picture) as it plots nothing of its own. `tapped`: there is fluid to sample. The model's frame and a fingerprint (aalb, salb) hold the same four numbers. */
+function tapOf(volume: number, fluidAlbumin: number, serumAlbumin: number | null | undefined, totalProtein: number): { tapped: boolean; volume: number; saag: number; tp: number } {
   return { tapped: volume > FLUID_MIN_ML, volume, saag: r1(r1(serumAlbumin) - r1(fluidAlbumin)), tp: totalProtein };
 }
-export function tapNumbers(m: unknown, params: unknown): ReturnType<typeof tapOf> | null {
+function tapNumbers(m: unknown, params: unknown): ReturnType<typeof tapOf> | null {
   const a = (m as { ascites?: { volume: number; albumin: number; totalProtein: number } } | null)?.ascites;
   return a ? tapOf(a.volume, a.albumin, (params as { albumin?: number } | null)?.albumin, a.totalProtein) : null;
 }

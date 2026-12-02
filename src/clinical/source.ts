@@ -28,10 +28,11 @@ export const PTIPS = Object.freeze({
     full: 'Pre-emptive TIPS (p-TIPS) with polytetrafluoroethylene (PTFE)-covered stents within 72 h (ideally <24 h) is indicated in patients bleeding from '
       + 'oesophageal varices and type 1 gastric varices (GOV-1) who meet any of the following criteria: Child-Pugh class C 10-13 points or Child-Pugh class B >7 '
       + 'with active bleeding at initial endoscopy or HVPG ≥20 mmHg at the time of AVB. (LoE 1; SoR: strong; modified; Agreement: 93%)',
-    citation: 'Baveno VIII Faculty. Baveno VIII – Advancing Consensus in Portal Hypertension. J Hepatol 2026. doi:10.1016/j.jhep.2026.07.030. Panel 5, statement 5.31.',
-    /** What was read: the journal's accepted pre-proof (31 Jul 2026, PII S0168-8278(26)02778-9). The version of record was not readable when this was checked
-     *  (2 Dec 2026); re-check the sign against it. */
-    checked: 'accepted pre-proof, 31 Jul 2026 (the version of record was not readable on 2 Dec 2026)',
+    citation: 'Baveno VIII Faculty. Baveno VIII – Advancing Consensus in Portal Hypertension. J Hepatol 2026 Nov;85(5):993-1018 (online 20 Aug 2026). '
+      + 'doi:10.1016/j.jhep.2026.07.030. Panel 5, statement 5.31.',
+    /** What was read: the journal's accepted pre-proof (accepted 30 Jul 2026, PII S0168-8278(26)02778-9). PubMed (2 Dec 2026) confirms the print citation above, 85(5):993-1018, but carries no
+     *  statement text, and the publisher's page for the version of record could not be reached: re-check the sign against it when it can be read. */
+    checked: 'accepted pre-proof, 31 Jul 2026; print citation confirmed on PubMed, 2 Dec 2026 (the version of record\'s text was not readable)',
   }),
 });
 
@@ -64,29 +65,6 @@ export const BLEED = Object.freeze({
 /** One line a history says at every bleed's first step. */
 export const ANTIBIOTIC_LINE = `Antibiotic prophylaxis from the start: ${BLEED.antibiotic.drug}, ${BLEED.antibiotic.dose}, for ${BLEED.antibiotic.duration}.`;
 
-/** The diuretic ladder for ascites (the ascites talk: spironolactone 100 mg/day with furosemide 40 mg/day, both raised in a 100:40 ratio to 400 and 160 mg/day) and what "refractory" means
- *  (the talk's own definition: it recurs within 4 weeks of a large-volume paracentesis despite MAXIMUM diuretic doses, or diuretics cannot be given). The engine's diuretic switch is the
- *  titrated, full effect (hales-engine PERIT.waterMax), so a history that says "refractory" climbs the rungs in words, on the engine's steady belly, before its first tap. */
-export const DIURETICS = Object.freeze({
-  ratio: '100:40',
-  /** Spironolactone and furosemide, mg a day, rung by rung (the dose doubles, the ratio holds). */
-  ladder: Object.freeze([
-    Object.freeze({ spironolactone: 100, furosemide: 40 }),
-    Object.freeze({ spironolactone: 200, furosemide: 80 }),
-    Object.freeze({ spironolactone: 400, furosemide: 160 }),
-  ]),
-  /** The refractory test's window after a tap, in weeks. */
-  refractoryWeeks: 4,
-});
-/** One rung as a card says it. */
-export const diureticRung = (i: number): string => {
-  const r = DIURETICS.ladder[i]!;
-  return `spironolactone ${r.spironolactone} mg + furosemide ${r.furosemide} mg a day`;
-};
-const top = DIURETICS.ladder[DIURETICS.ladder.length - 1]!;
-const start = DIURETICS.ladder[0]!;
-/** The Ascites pane's diuretic switch: one switch for the whole ladder, so it names the range, never one dose. */
-export const DIURETICS_PANE = Object.freeze({
-  sub: `Spironolactone ${start.spironolactone}–${top.spironolactone} mg + furosemide ${start.furosemide}–${top.furosemide} mg`,
-  tip: `Spironolactone + furosemide: natriuresis mobilizes ascites. The doses rise together in a ${DIURETICS.ratio} mg ratio, to ${top.spironolactone} mg and ${top.furosemide} mg a day.`,
-});
+// The diuretic ladder for ascites and what "refractory" means (F-16) is written in decks/lvp-albumin.ts, the ascites rule file the Tests pane already loads at boot; this file
+// re-exports it so every reader has one import. (Moving it here put one more file in the boot entry, past its ceiling: tests/boot-entry.test.ts.)
+export { DIURETICS, DIURETICS_PANE, diureticRung } from '../decks/lvp-albumin.ts';

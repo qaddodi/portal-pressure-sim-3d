@@ -27,7 +27,6 @@ import { talkOn } from '../../state/deck.ts';
 import { isCaptureKey } from '../capture/capture-model.ts';
 import { isRecordKey, recordAvailable, toggleRecording, warmRecording } from '../capture/record-model.ts';
 import { clock } from '../../clock/frame.ts';
-import { useWidgets } from '../widgets/store.ts';
 
 export function targetOf(el: EventTarget | null): Target {
   const t = el as HTMLElement | null;
@@ -93,7 +92,6 @@ export function carryOut(a: KeyAction): void {
     case 'settle': settle(); sh.say(SETTLED); break;
     case 'help': openGuide(talkOn() ? 'present' : null); break;   // (2D: ? in a talk opens the guide at While presenting)
     case 'tests': runFeature('tests', 'Tests'); break;
-    case 'cards': useWidgets.getState().toggle(); break;
     case 'treat': runFeature('treat', 'Treat'); break;
     case 'compare': runFeature('compare', 'Compare'); break;
     case 'card-verb': triggerCardVerb(a.n); break;

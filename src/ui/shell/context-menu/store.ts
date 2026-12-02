@@ -2,13 +2,10 @@
 // `open()` selects what was pointed at, exactly as a click does (the card follows), so every row that is a shortcut to a card verb starts from the same selection a click would make.
 import { create } from 'zustand';
 import type { Sel } from '../../action/selection.ts';
-import type { CmGroup, CmRowId } from './model.ts';
 
 export interface CmTarget {
   /** what was pointed at, as a click would select it (null: empty figure, or something with no card). The menu works out the card, and so the rows, from it. */ sel: Sel | null;
   /** what a click on it does: select it (and open its card) */ open(): void;
-  /** a thing with rows of its own, not a card of the figure (a widget card, rec 85): its name, its rows, and what each does. The figure's rows are left out. */
-  own?: { name: string; groups: CmGroup[]; run(id: CmRowId): void };
 }
 export interface CmState {
   at: { x: number; y: number; touch: boolean } | null; target: CmTarget | null;

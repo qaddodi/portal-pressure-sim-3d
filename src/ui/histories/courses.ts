@@ -92,9 +92,13 @@ export const COURSES: readonly Course[] = [
       { day: 35, id: 'tap1', act: 'paracentesis' },
       { day: 65, id: 'tap2', act: 'paracentesis', detail: `The fluid was back within ${DIURETICS.refractoryWeeks} weeks of the first tap, on the maximum diuretic doses.` },
       { day: 95, id: 'tap3', act: 'paracentesis', detail: `Back within ${DIURETICS.refractoryWeeks} weeks again, on the maximum diuretic doses.` },
-      { day: 110, id: 'tips', set: { tips: { on: true, d: 8 } }, detail: `The fluid came back within ${DIURETICS.refractoryWeeks} weeks of every tap, on ${diureticRung(2)}: refractory ascites. A TIPS is considered, with transplant.` },
+      {
+        day: 110, id: 'tips', set: { tips: { on: true, d: 8 } },
+        detail: `The fluid came back within ${DIURETICS.refractoryWeeks} weeks of every tap, on ${diureticRung(2)}: refractory ascites. A TIPS is considered, with transplant.`,
+      },
     ],
-    story: 'Diuretics from the start, raised to the maximum by Day {diur3}, and the fluid still came back within four weeks of each large tap with albumin: Day {tap1}, {tap2} and {tap3}. A TIPS on Day {tips}.',
+    story: 'Diuretics from the start, raised to the maximum by Day {diur3}, and the fluid still came back within four weeks of each large tap with albumin: '
+      + 'Day {tap1}, {tap2} and {tap3}. A TIPS on Day {tips}.',
     path: 'Diuretics, paracentesis, TIPS',
     state: ['tips', 'ascites', 'meds'],
     // (a tap stays on the whole body, as its default does: the Ascites card says how much fluid there is and how fast it comes back)
