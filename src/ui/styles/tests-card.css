@@ -97,9 +97,9 @@
 #app.thumb .instrument-view.dop .dop-stats > div:not(.dop-speed) dd small { display: none; }
 
 /* Scope: the five readings as plain text, no box and no line round them (a hairline on a rounded tile drew a thin curved sliver along its top, 13 Nov 2026). */
-#app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .endo-read { gap: 0; }
-#app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .endo-read > div { background: none; border-radius: 0; border: 0; padding-inline: 0; }
-#app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view:not(.wall-view) .endo-read > div::after { content: none; }
+#app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read { gap: 0; }
+#app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { background: none; border-radius: 0; border: 0; padding-inline: 0; }
+#app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div::after { content: none; }
 
 /* Ascites: spread over the sheet like the laptop's card. */
 #app.thumb .instrument-workspace.float-ui .dock-pane > .instrument-view.ab { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
@@ -120,16 +120,12 @@
 #app.thumb .rp-tiles .metric { justify-content: space-between; }
 #app.thumb .rp-tiles .metric .k { white-space: normal; text-overflow: clip; line-height: 1.25; }
 
-/* ---- Wall mechanics and the ascites readings: the same plain figures ---- */
-.instrument-workspace.float-ui .wall-view .endo-tile, .instrument-workspace.float-ui .ab-tile { padding: 0 10px; border-radius: 0; background: none; border-left: 1px solid var(--hairline); }
-.instrument-workspace.float-ui .wall-view .endo-tile:first-child, .instrument-workspace.float-ui .ab-tile:first-child { padding-left: 0; border-left: 0; }
-.instrument-workspace.float-ui .wall-view .endo-read, .instrument-workspace.float-ui .ab-tiles { gap: 0; }
-.instrument-workspace.float-ui .wall-view .endo-read { padding-top: 8px; border-top: 1px solid var(--hairline); }
+/* ---- The ascites readings: plain figures ---- */
+ .instrument-workspace.float-ui .ab-tile { padding: 0 10px; border-radius: 0; background: none; border-left: 1px solid var(--hairline); }
+ .instrument-workspace.float-ui .ab-tile:first-child { padding-left: 0; border-left: 0; }
+ .instrument-workspace.float-ui .ab-tiles { gap: 0; }
+
 .instrument-workspace.float-ui .ab-tiles { padding-top: 8px; border-top: 1px solid var(--hairline); }
-.instrument-workspace.float-ui .wall-view .endo-stress { padding-bottom: 8px; }
-.instrument-workspace.float-ui .dock-pane[data-pane="endoscopy"] > .wall-view .endo-read > div { background: none; border-radius: 0; border: 0; border-left: 1px solid var(--hairline); padding: 0 10px; }
-.instrument-workspace.float-ui .dock-pane[data-pane="endoscopy"] > .wall-view .endo-read > div:first-child { border-left: 0; padding-left: 0; }
-.instrument-workspace.float-ui .dock-pane[data-pane="endoscopy"] > .wall-view .endo-read > .endo-stress { border-left: 0; padding: 0 0 8px; grid-column: 1 / -1; }
 
 /* ---- The tab row with Trials, the eighth tab: on the 500 px side card (.narrow, the name under its icon) each tab starts from its own name's
    width and shares the spare room, as the wider row does (app.css .ws-tabs.compact:not(.narrow)), so Pressure and Readouts show whole. ---- */
