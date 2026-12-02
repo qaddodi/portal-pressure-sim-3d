@@ -9,6 +9,7 @@ import { LENS_SHARED, LENS_TOKENS } from '../lenses/tokens.copied.ts';
 import { delta3, fromOklab, hexToRgb01, toOklab, type Rgb } from '../lenses/oklab.ts';
 import { velPos } from '../lenses/vel-normal.copied.js';
 import { NODES } from '../../engine/hales/portal/topology.js';
+import { bedOfSeg } from './flow-dir.ts';
 import type { LookId } from '../palette.ts';
 import type { Lane, LaneSet, LobuleModel } from './model.ts';
 import { LOBULE_PALETTES } from './tones.ts';
@@ -70,7 +71,7 @@ export function inkAt(c: InkContext, seg: Seg, w: number, out: Rgb): Rgb {
     const P = LOBULE_PALETTES[c.look].tones, a = hexToRgb01(P.portal), b = hexToRgb01(P.sys), k = seg === 'cv' ? 1 : seg === 'sin' ? 1 - w : 0;
     v = [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
   } else if (lens === 'drop' || lens === 'flow' || lens === 'velocity' || lens === 'direction') {
-    const e = seg === 'sin' ? 'sin' : seg === 'cv' ? 'post' : 'pre';
+    const e = bedOfSeg(seg);
     if (lens === 'drop') v = samplerFor(c.look, 'drop').at(Math.abs(e === 'pre' ? m.P1 - m.P2 : e === 'sin' ? m.P2 - m.P3 : m.P3 - m.P4) / DROP_MAX, tmp);
     else if (lens === 'direction') v = hexToRgb01(m.rev[e] ? tok.flowReversed : tok.flowNormal);
     else if (lens === 'flow') v = samplerFor(c.look, 'flow').at(flowPos(Math.abs(m.Qs[e]) * MPS_TO_LPM), tmp);
