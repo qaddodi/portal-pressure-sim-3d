@@ -1,41 +1,34 @@
-// History as the patient's timeline (docs/approved/timeline-story.md, option A, picked 26 Nov 2026): oldest first, chapter by chapter, one card a day for a day that matters and the days between
-// folded, with a strip of one reading along the whole course above it. Scrolling the list moves only the strip's playhead (a transform on its own layer, on the one clock); the figure moves only
-// when a card's "Show on the figure" is pressed (a restore, through the switch). Each moment keeps History's ways back and to Compare.
+// The Chart's Story (docs/approved/chart-home.md, from mock 2): History's story as the Chart's list, oldest first, chapter by chapter, one card a day for a day that matters and the days
+// between folded. It replaces both History's own panel and the chart's "What happened": one list of the patient's course, in the one sheet. The chart is the strip: scrolling the story
+// moves the chart's playhead (`pin`), and a tap on the chart (a pin it did not set here) scrolls the story to the moment at that day. The figure moves only when a card's
+// "Show on the figure" is pressed (a restore, through the switch), and the sheet goes then, since it covers the figure. Each moment keeps its ways back and to Compare; Undo and Redo
+// are the sheet's own foot (`UndoRedo`).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { create } from 'zustand';
 import { useShell } from '../shell/store.ts';
-import { openChartFromHistory } from '../shell/origin.ts';
+import { runFeature } from '../shell/features.ts';
 import { timeline, getInterventionLabels, type Entry } from '../timeline/index.ts';
 import { useTimeline } from '../timeline/store.ts';
 import { pinEntry } from '../compare/bind.ts';
-import { restOpenHistory } from './open-scroll.ts';
-import { HIST } from './words.ts';
-import { BT } from '../bigtime/words.ts';
-import { Chart } from '../charts/Chart.tsx';
+import { restOpenHistory } from '../history/open-scroll.ts';
+import { HIST } from '../history/words.ts';
 import { record } from '../tests/feed.ts';
 import { useHidden } from '../tests/hidden.ts';
 import { useEngine } from '../../engine/store.ts';
 import { clock } from '../../clock/frame.ts';
-import { Tweened, easeArrive } from '../../clock/tween.ts';
 import { dayReadings, type Chapter, type Item, type Moment, type Numbers } from '../timeline/story.ts';
 import { viewOf, momentKey, type View } from '../timeline/story-view.ts';
-import { stripScene, stripAxis, stripReading, STRIP_METRICS, type StripMetric } from '../timeline/strip.ts';
 import { STORY } from '../timeline/story-words.ts';
 import { chaptersOf, isHistory } from '../histories/meta.ts';
 import { fmt } from '../charts/fmt.ts';
-import { sheetMode } from '../surface/mode.ts';
 import { PANEL_TICK_MS } from '../surface/motion.ts';
-import { useUi } from '../ui-store.ts';
 import { useCase } from '../case/store.ts';
 import { playCase, showInCase } from '../case/doors.ts';
 import { I } from '../shell/icons.tsx';
 import { Fade } from '../fade.tsx';
-
-/** History goes from where it is drawn: its panel, or the page Settings pushed (a phone). */
-const leaveHistory = (): void => { const sh = useShell.getState(); sh.closePanel('history'); if (sh.sheet === 'settings') sh.close(); };
-
-/** the reading the strip shows, kept while the page is open */
-export const useStoryMetric = create<{ metric: StripMetric | null }>(() => ({ metric: null }));
+import { useBig } from './store.ts';
+import { leaveChart, momentFor } from './story-pins.ts';
+import { BT } from './words.ts';
+import '../history/history.css';
 
 /** The story as the page has it now: History's entries and the day record (its future too). Made again when History or the days change, or today's point moved. */
 function useView(on: boolean): View {
@@ -81,13 +74,13 @@ function Acts({ m, here }: { m: Moment; here: boolean }) {
   return (
     <div className="hs-acts">
       {/* (while a case plays, the figure goes to that moment's stop and the case waits there: case/doors.ts) */}
-      {go >= 0 && <button type="button" className="hs-go" onClick={() => { if (sheetMode()) leaveHistory(); if (!showInCase(go, m.day)) timeline.goTo(go); }}>{STORY.show}</button>}
+      {go >= 0 && <button type="button" className="hs-go" onClick={() => { leaveChart(); if (!showInCase(go, m.day)) timeline.goTo(go); }}>{STORY.show}</button>}
       {pin && <Compare e={pin} />}
     </div>
   );
 }
 function Compare({ e }: { e: Entry }) {
-  return <button type="button" className="hs-go plain" onClick={() => { leaveHistory(); pinEntry(e); }}>{HIST.compare}</button>;
+  return <button type="button" className="hs-go plain" onClick={() => { leaveChart(); pinEntry(e); }}>{HIST.compare}</button>;
 }
 
 const Then = ({ t }: { t: Item }) => <li data-tone={t.tone}><b>{t.title}</b>{t.detail ? ` · ${t.detail}` : ''}{t.also.length ? ` · ${t.also.join(' · ')}` : ''}</li>;
@@ -158,49 +151,12 @@ function ChapterBlock({ c, v, first, n0, aheadAt }: { c: Chapter; v: View; first
   );
 }
 
-/** The strip and its playhead. The playhead's place is a transform written by a clock system while it glides; the strip's frame is made again only when the story or the reading changes. */
-function Strip({ v, metric, day, setMetric }: { v: View; metric: StripMetric; day: number; setMetric(m: StripMetric): void }) {
-  const head = useRef<HTMLDivElement>(null), word = useRef<HTMLSpanElement>(null);
-  const axis = useMemo(() => stripAxis(v.marks.map((k) => k.day), v.full), [v]);
-  const pos = useRef<Tweened | null>(null);
-  useEffect(() => () => { pos.current?.dispose(); }, []);
-  useLayoutEffect(() => {
-    const el = head.current;
-    if (!el) return;
-    const p = (pos.current ??= new Tweened(axis.frac(day), 'history-playhead'));
-    const apply = () => { el.style.transform = `translateX(${(p.value * 100).toFixed(3)}%)`; };
-    const to = axis.frac(day);
-    if (!p.moving && Math.abs(p.value - to) < 1e-4) { apply(); return; }
-    const off = clock.on('tween', apply, 5);
-    p.to(to, { ms: 260, ease: easeArrive, done: () => { apply(); off(); } });
-    return () => { off(); };
-  }, [axis, day]);
-  const read = stripReading(v.series, metric, day, v.stentDay);
-  const m = STRIP_METRICS.find((x) => x.id === metric)!;
-  return (
-    <div className="hs-strip">
-      <div className="hs-strip-top">
-        <span className="hs-seg" role="group" aria-label={STORY.metric}>
-          {v.metrics.map((id) => <button key={id} type="button" aria-pressed={id === metric} onClick={() => setMetric(id)}>{STRIP_METRICS.find((x) => x.id === id)!.name}</button>)}
-        </span>
-        <button type="button" className="hs-chart" onClick={openChartFromHistory}>{BT.open}</button>
-      </div>
-      <div className="hs-plot">
-        <Chart tag="history-strip" deps={[v, metric]} label={`${m.name} along the course`}
-          build={(c) => stripScene({ series: v.series, metric, chapters: v.chapters, marks: v.marks, meds: v.meds, full: v.full, cut: v.cut, stentDay: v.stentDay }, c)} />
-        <div className="hs-ph-span" aria-hidden="true"><div ref={head} className="hs-ph"><i /></div></div>
-      </div>
-      <p className="hs-read"><b ref={word}>{STORY.day(day)}</b>{read ? ` · ${m.name} ${read}` : ''}<span>{STORY.figureAt(v.hereDay, v.atToday)}</span></p>
-    </div>
-  );
-}
-
 /** "Play the case" for a model patient on the page (not while its case is already playing: the case bar holds it then; it eases out and gives its room back). On a phone the sheet
  *  goes once the case starts, so the figure is seen. */
 function PlayCase() {
   const preset = useEngine((s) => s.presetId), playing = useCase((s) => s.phase === 'stop' || s.phase === 'travel');
   const id = preset && isHistory(preset) ? preset : null;
-  const play = () => { if (id) void playCase(id).then((ok) => { if (ok && sheetMode()) leaveHistory(); }); };
+  const play = () => { if (id) void playCase(id).then((ok) => { if (ok) leaveChart(); }); };
   return (
     <Fade as="div" axis="y" className="hs-case" on={!!id && !playing}>
       <span className="hs-case-row"><button type="button" className="btn sm primary" onClick={play}><I n="play" className="mi-ic" />{STORY.play}</button></span>
@@ -208,22 +164,35 @@ function PlayCase() {
   );
 }
 
-export function HistoryList() {
-  const open = useShell((s) => s.panels.history);
-  const v = useView(open);
-  const entries = timeline.entries();
-  const chosen = useStoryMetric((s) => s.metric);
-  const metric: StripMetric | null = chosen && v.metrics.includes(chosen) ? chosen : v.metrics[0] ?? null;
-  const [day, setDay] = useState(v.hereDay);
-  const list = useRef<HTMLDivElement>(null), story = useRef<HTMLDivElement>(null);
-  const user = useRef(false);
-  // (held sideways, the whole story scrolls, strip and all: history.css)
-  const sideways = useUi((s) => s.device) === 'phone-landscape';
-  // On opening (or when the figure moves to another moment): the list starts at the moment the figure is at, the playhead on its day. Once, no glide, after the fonts are in.
+
+/** Undo and Redo, History's two ways along the course, as the sheet's foot (the raised pair on a phone, a quiet row under the story beside the figure).
+ *  Each is the play bar's own feature, so a case asks first. */
+export function UndoRedo() {
+  const undo = useTimeline((s) => s.canUndo), redo = useTimeline((s) => s.canRedo);
+  return (
+    <span className="bt-undo" role="group" aria-label={`${BT.undo} · ${BT.redo}`}>
+      <button type="button" disabled={!undo} onClick={() => { runFeature('undo', BT.undo); }}>{BT.undo}</button>
+      <i aria-hidden="true">·</i>
+      <button type="button" disabled={!redo} onClick={() => { runFeature('redo', BT.redo); }}>{BT.redo}</button>
+    </span>
+  );
+}
+
+/** The story. `onPick(day)` puts the chart's playhead on a day (and brings the day into the window). */
+export function Story({ onPick }: { onPick(day: number): void }) {
+  const v = useView(true), entries = timeline.entries();
+  const pin = useBig((s) => s.pin);
+  const list = useRef<HTMLDivElement>(null);
+  // `user`: the hand is on the story (a scroll is the learner's, and moves the playhead); `own`: the day the story itself last put the playhead on, so its own pin does not scroll it back
+  const user = useRef(false), own = useRef<number | null>(null);
+  const ask = useRef(onPick);
+  ask.current = onPick;
+  const put = (day: number) => { own.current = day; ask.current(day); };
+  // On opening (or when the figure moves to another moment): the story starts at the moment the figure is at and the playhead on its day. Once, no glide, after the fonts are in.
   useLayoutEffect(() => {
-    if (!open) return;
     user.current = false;
-    setDay(v.hereDay);
+    own.current = v.hereDay;
+    useBig.getState().set({ pin: v.hereDay });
     let live = true;
     const go = () => {
       if (!live) return;
@@ -231,16 +200,15 @@ export function HistoryList() {
       if (list.current) list.current.style.paddingBottom = '';   // (the room an earlier opening gave the list's foot)
       el?.scrollIntoView({ block: 'start', inline: 'nearest' });
       // (a moment near the end cannot reach the top: the list rests on a moment's top, not part-way through one: history/open-scroll.ts)
-      const scroller = sideways ? story.current : list.current;
-      if (el && scroller && list.current) restOpenHistory(scroller, list.current, el);
+      if (el && list.current) restOpenHistory(list.current, list.current, el);
     };
     if (typeof document !== 'undefined' && document.fonts && document.fonts.status !== 'loaded') void document.fonts.ready.then(go); else go();
     return () => { live = false; };
-  }, [open, v.here, v.hereDay, sideways]);
-  // Scrolling moves the playhead to the topmost moment under the chapter heading (no restore, no layout read: the browser says what crosses the line).
+  }, [v.here, v.hereDay]);
+  // Scrolling by hand moves the playhead to the topmost moment under the chapter heading (no restore, no layout read: the browser says what crosses the line).
   useEffect(() => {
-    const root = sideways ? story.current : list.current;
-    if (!root || !open || typeof IntersectionObserver !== 'function') return;
+    const root = list.current;
+    if (!root || typeof IntersectionObserver !== 'function') return;
     const seen = new Map<Element, number>();
     const io = new IntersectionObserver((rs) => {
       for (const r of rs) { if (r.isIntersecting) seen.set(r.target, +((r.target as HTMLElement).dataset.n ?? 0)); else seen.delete(r.target); }
@@ -248,29 +216,35 @@ export function HistoryList() {
       let top: Element | null = null, n = Infinity;
       for (const [el, k] of seen) if (k < n) { n = k; top = el; }
       const d = Number((top as HTMLElement | null)?.dataset.day);
-      if (Number.isFinite(d)) setDay(d);
+      if (Number.isFinite(d) && d !== own.current) put(d);
     }, { root, rootMargin: '-56px 0px -62% 0px' });
     for (const el of root.querySelectorAll('.hs-mo')) io.observe(el);
     const mine = () => { user.current = true; };
     root.addEventListener('pointerdown', mine, { passive: true }); root.addEventListener('wheel', mine, { passive: true }); root.addEventListener('keydown', mine);
     return () => { io.disconnect(); root.removeEventListener('pointerdown', mine); root.removeEventListener('wheel', mine); root.removeEventListener('keydown', mine); };
-  }, [open, v, sideways]);
-  if (entries.length <= 1) {
-    const chart = <button type="button" className="hist-chart" onClick={openChartFromHistory}>{BT.open}</button>;
-    return <><div className="hist-list">{chart}</div><p className="hist-empty"><b>{HIST.nothing}</b>{HIST.nothingHint}</p></>;
-  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [v]);
+  // A pin the chart made (a tap on a mark or the plot, an arrow key) scrolls the story to the moment at that day; the story's own pin does not
+  useEffect(() => {
+    const root = list.current;
+    if (!root || pin == null || pin === own.current) return;
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('.hs-mo'));
+    const at = cards[momentFor(cards.map((c) => Number(c.dataset.day)), pin)];
+    user.current = false;
+    at?.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'smooth' });
+  }, [pin]);
+  if (entries.length <= 1) return <div className="hs-story"><p className="hist-empty"><b>{HIST.nothing}</b>{HIST.nothingHint}</p></div>;
   // (a tap on a card moves the playhead to its day; the figure moves only on its button)
-  const pick = (e: React.MouseEvent) => {
+  const tap = (e: React.MouseEvent) => {
     const t = e.target as Element, el = t.closest<HTMLElement>('.hs-mo');
-    if (el && !t.closest('button')) { user.current = true; setDay(+el.dataset.day!); }
+    if (el && !t.closest('button')) { user.current = true; put(+el.dataset.day!); }
   };
   const aheadAt = (() => { const m = v.chapters.flatMap((c) => c.moments).find((x) => x.future); return m ? momentKey(m) : null; })();
   let n = 0;
   return (
-    <div ref={story} className="hs-story">
+    <div className="hs-story">
       <PlayCase />
-      {metric && <Strip v={v} metric={metric} day={day} setMetric={(id) => useStoryMetric.setState({ metric: id })} />}
-      <div ref={list} className="hs-list" onClick={pick}>
+      <div ref={list} className="hs-list" onClick={tap}>
         {v.chapters.map((c, k) => { const b = <ChapterBlock key={`${c.from}:${c.label}`} c={c} v={v} first={k === 0} n0={n} aheadAt={aheadAt} />; n += c.moments.length; return b; })}
       </div>
     </div>

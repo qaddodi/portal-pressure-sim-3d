@@ -11,7 +11,8 @@ export type CmRowId = 'open' | 'narrow' | 'clot' | 'cirrhosis' | 'fibrosis' | 's
   | 'doppler' | 'hvpg' | 'fibroscan' | 'spleen-stiff' | 'endoscope' | 'ir' | 'lobule' | 'sinusoid' | 'up' | 'reset' | 'layers' | 'back' | `show:${string}` | `link:${number}`;
 interface CmRow {
   id: CmRowId; label: string;
-  /** a small word at the right (Open card: "click"; a switch that is on: "on") */ hint?: string;
+  /** a small word at the right (Open card: "click"; the stain picked: "on") */ hint?: string;
+  /** the row is a switch: true or false, drawn as the Show menu's switch, on or off (one row, every switch of the menu) */ on?: boolean;
   /** a chevron: the row opens a menu of its own, in place of the list (Figure); a row with one has an entry in SUBMENUS */ chev?: boolean;
   /** the row that goes back out of a submenu: a chevron to the left of its words */ back?: boolean;
 }
@@ -47,6 +48,7 @@ export interface CmInput {
   /** the ids of the verbs the card shows now (narrow, clot, shunt, doppler, ir, lobule, band, fibroscan…) */ verbs: ReadonlySet<string>;
   /** the card's own words for a verb, where the menu takes them (a treatment: "Stent open", "Remove TIPS", "Occlude (BRTO)") */ labels?: Readonly<Record<string, string>>;
   /** the switches that are on now */ on?: ReadonlySet<string>;
+  /** the ids of the card's switches, on or off: their rows show the state both ways */ toggles?: ReadonlySet<string>;
   /** the places the card links to ("Left gastric vein"), in its order */ links?: readonly string[];
   /** the vessel's id, for a vessel */ edge?: string;
   /** the organ's id, for an organ */ organ?: string;
@@ -84,7 +86,7 @@ export function groupsFor(i: CmInput): CmGroup[] {
   // Disease: the card's sliders that make the patient sick
   push(CM_WORDS.disease, DISEASE_IDS.filter(has).map((id) => ({ id, label: CM_WORDS[id] })));
   // Treat: the card's treatments
-  push(CM_WORDS.treat, TREAT_IDS.filter(has).map((id): CmRow => ({ id, label: id === 'shunt' ? CM_WORDS.shunt : i.labels?.[id] ?? id, hint: i.on?.has(id) ? CM_WORDS.on : undefined })));
+  push(CM_WORDS.treat, TREAT_IDS.filter(has).map((id): CmRow => ({ id, label: id === 'shunt' ? CM_WORDS.shunt : i.labels?.[id] ?? id, on: i.toggles?.has(id) ? !!i.on?.has(id) : undefined })));
   // Go: down a level, back up, and the places the card links to
   const go: CmRow[] = [];
   const down = i.view === 'lobule' ? i.kind === 'lobule' : i.view === 'anatomic' || i.view === 'circuit' ? (i.kind === 'edge' ? LIVER_VESSELS.has(i.edge ?? '') : has('lobule')) : false;
@@ -103,16 +105,15 @@ export function groupsFor(i: CmInput): CmGroup[] {
 /** What the Show switches stand at now (read from their owners by the menu). */
 export interface CmShowState { collaterals: boolean; zones: boolean; lymph: boolean; bile: boolean; stain: 'gross' | 'hne' | 'trichrome' | 'reticulin' }
 export const STAIN_ORDER = ['gross', 'hne', 'trichrome', 'reticulin'] as const;
-/** The Figure submenu: the Show rows that apply here (a switch says "on" while it is on; the stain is one pick under its own heading), then the way to Settings (labels, flow arrows). */
+/** The Figure submenu: the Show rows that apply here (each switch shows its state on and off; the stain is one pick under its own heading, the one picked marked "on"). */
 export function figureSubmenu(show: readonly ShowRowId[], st: CmShowState): CmGroup[] {
-  const sw = show.filter((r) => r !== 'stain').map((r): CmRow => ({ id: `show:${r}`, label: ROW_LABEL[r], hint: st[r as 'zones'] ? CM_WORDS.on : undefined }));
+  const sw = show.filter((r) => r !== 'stain').map((r): CmRow => ({ id: `show:${r}`, label: ROW_LABEL[r], on: !!st[r as 'zones'] }));
   const out: CmGroup[] = [];
   if (sw.length) out.push({ title: null, rows: sw });
   if (show.includes('stain')) {
     const picks = UI.menus.stain.map((r, i): CmRow => ({ id: `show:stain:${STAIN_ORDER[i]}`, label: r.label, hint: st.stain === STAIN_ORDER[i] ? CM_WORDS.on : undefined }));
     out.push({ title: ROW_LABEL.stain, rows: picks });
   }
-  out.push({ title: null, rows: [{ id: 'show:settings', label: UI.menus.showMore[0].label, chev: false }] });
   return out;
 }
 /** The submenus by the id of the row that opens them. Each takes what the menu knows now and returns its groups (empty: nothing to open). */
@@ -124,9 +125,8 @@ export function submenuPose(page: string | null, heights: { main: number | null;
 }
 
 /** What a Show row of the submenu does (its id after "show:"): flip a switch to the other state, pick a stain, or go to Settings. Pure, so the menu and the test read the one rule. */
-export type CmShowAct = { do: 'switch'; key: 'collaterals' | 'zones' | 'lymph' | 'bile'; on: boolean } | { do: 'stain'; pick: (typeof STAIN_ORDER)[number] } | { do: 'settings' };
+export type CmShowAct = { do: 'switch'; key: 'collaterals' | 'zones' | 'lymph' | 'bile'; on: boolean } | { do: 'stain'; pick: (typeof STAIN_ORDER)[number] };
 export function showAct(what: string, st: CmShowState): CmShowAct | null {
-  if (what === 'settings') return { do: 'settings' };
   if (what.startsWith('stain:')) { const pick = STAIN_ORDER.find((s) => s === what.slice(6)); return pick ? { do: 'stain', pick } : null; }
   if (what === 'collaterals' || what === 'zones' || what === 'lymph' || what === 'bile') return { do: 'switch', key: what, on: !st[what] };
   return null;

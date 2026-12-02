@@ -47,7 +47,7 @@ export const Panel = forwardRef<HTMLElement, PanelProps>(function Panel({ id, op
 
 /** The plain panel of the shell's own panels (History, Compare, Why): the grab bar, the one panel head and the body, in the shell sheet's markup (.sh-sheet), so a phone's
  *  sheet is drawn and pulled as before. Each has its own open flag (shell/store.ts `panels`), so a menu opens over it and two stand together. */
-export function ShellPanel({ id, label, head, children }: { id: 'history' | 'compare' | 'why'; label: string; head?: string; children: ReactNode }) {
+export function ShellPanel({ id, label, head, children }: { id: 'compare' | 'why'; label: string; head?: string; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   const open = useShell((s) => s.panels[id]);
   const close = () => useShell.getState().closePanel(id);

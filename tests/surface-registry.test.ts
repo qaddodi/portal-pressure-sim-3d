@@ -67,14 +67,14 @@ test('menus and dialogs close on a press outside, panels never do', () => {
   assert.match(code('src/ui/surface/dialog-stack.ts'), /window\.addEventListener\('pointerdown', onPress, true\)/);
   // no file that draws a panel closes it on a press: not the shell, not a panel of its own markup
   const panelFiles = ['src/ui/surface/Panel.tsx', 'src/ui/surface/wire.ts', 'src/ui/treat/TreatCard.tsx', 'src/ui/tests/TestsLayer.tsx', 'src/ui/action/ActionCard.tsx',
-    'src/ui/case/StopCard.tsx', 'src/ui/bigtime/TimelineSheet.tsx', 'src/ui/history/HistorySheet.tsx', 'src/ui/compare/DifferencesSheet.tsx', 'src/ui/why/WhySheet.tsx'];
+    'src/ui/case/StopCard.tsx', 'src/ui/bigtime/TimelineSheet.tsx', 'src/ui/compare/DifferencesSheet.tsx', 'src/ui/why/WhySheet.tsx'];
   for (const f of panelFiles) assert.doesNotMatch(code(f), /useOutsidePress\(|closeByPress\(|surface\/outside\.ts|'\.\/outside\.ts'/, `${f} closes a panel on a press`);
 });
 
 /** The Esc state with these surfaces up (`newest`: the newest of the right column), as keys/useKeys.ts builds it from the stores. */
 function stateOf(up: readonly SurfaceId[], newest: SurfaceId | null = null): EscState {
   const has = (id: SurfaceId) => up.includes(id);
-  const menu = up.some((id) => kindOf(id) === 'menu'), slotPanel = up.some((id) => ['history', 'compare', 'why', 'timeline'].includes(id));
+  const menu = up.some((id) => kindOf(id) === 'menu'), slotPanel = up.some((id) => ['compare', 'why', 'timeline'].includes(id));
   return {
     dialog: up.some((id) => kindOf(id) === 'dialog'), sheet: menu || slotPanel, sheetPanel: !menu, testsOpen: has('tests'), testsFocus: false, treatOpen: has('treat'),
     sinusoid: false, selection: has('action'), talk: false,
@@ -88,7 +88,7 @@ const KIND_OF_STEP: Record<Exclude<EscStep, null>, SurfaceKind | null> = {
 
 test('one Esc closes by the table\'s order: a dialog, then a menu, then a panel, the newest first', () => {
   assert.deepEqual([...ESC_ORDER].sort(), ['dialog', 'menu', 'panel']);
-  const one: Record<SurfaceKind, SurfaceId[]> = { dialog: ['reset', 'search', 'about'], menu: ['settings', 'menu', 'speed'], panel: ['tests', 'treat', 'history', 'timeline', 'action'] };
+  const one: Record<SurfaceKind, SurfaceId[]> = { dialog: ['reset', 'search', 'about'], menu: ['settings', 'menu', 'speed'], panel: ['tests', 'treat', 'why', 'timeline', 'action'] };
   // every pair of kinds, with a surface of each up: Esc goes to the one first in the order
   for (const a of ESC_ORDER) for (const b of ESC_ORDER) for (const x of one[a]) for (const y of one[b]) {
     const up = [x, y], first = ESC_ORDER.find((k) => k === a || k === b)!;
@@ -97,7 +97,7 @@ test('one Esc closes by the table\'s order: a dialog, then a menu, then a panel,
     assert.equal(kind, first, `${x} and ${y} up: Esc (${step}) closes a ${kind}, the order says a ${first}`);
   }
   // two panels side by side in the right column: the newest goes first, whichever they are
-  for (const [p, q] of [['treat', 'tests'], ['tests', 'treat'], ['history', 'tests'], ['tests', 'history'], ['treat', 'why'], ['compare', 'treat']] as const) {
+  for (const [p, q] of [['treat', 'tests'], ['tests', 'treat'], ['why', 'tests'], ['tests', 'why'], ['treat', 'why'], ['compare', 'treat']] as const) {
     const step = escStep(stateOf([p, q], q));
     assert.equal(step, q === 'treat' || q === 'tests' ? q : 'sheet', `${p} then ${q}: the newest, ${q}, goes first`);
   }

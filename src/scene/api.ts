@@ -197,6 +197,8 @@ export const sceneApi = {
     hvpg(mode: keyof typeof CATH_END, advance = 1): void { cel.procs.showHvpg(mode, advance); clock.invalidate('procedure'); },
     /** Where the tip is now (scene units), for the camera that follows it; null with no catheter out. */
     tip(out: Vector3): Vector3 | null { return cel.procs.tipPosition(out) ?? cel.probes.glueFocus(out) ?? cel.probes.eusFocus(out); },
+    /** The scope's glue (Endoscopy › Stomach): the EUS glue's cast in the fundal varix with no coil; it fills, stands and eases away. */
+    castGlue(): void { cel.procs.playEgdGlue(); clock.invalidate('procedure'); },
     /** Stop the move; with `keep` the last frame stays up. */
     stop(keep = false): void { cel.procs.stop(keep); clock.invalidate('procedure'); },
     get playing(): { kind: string; t: number } | null { return cel.procs.playing; },

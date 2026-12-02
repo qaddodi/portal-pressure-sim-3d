@@ -14,17 +14,16 @@ import { useUi } from '../../ui-store.ts';
 import { showRows } from '../show-rows.ts';
 import { runFeature } from '../features.ts';
 import { cardFor, normalizeSel, type Verb } from '../../action/cards.ts';
-import { snapOf, sameSnap, type Snap } from '../../action/snap.ts';
+import type { Snap } from '../../action/snap.ts';
+import { useSnap } from '../../action/use-snap.ts';
 import { appAct } from '../../action/act.ts';
 import { envNow } from '../../action/env.ts';
 import { edgeAt, edgeValue, EI } from '../../action/read.ts';
 import { focusCardVerb } from '../../action/card-keys.ts';
-import { updateParams, useParamsTick } from '../../action/params.ts';
+import { updateParams } from '../../action/params.ts';
 import { selectStructure } from '../../action/selection.ts';
 import { goToView, refitFigure } from '../view-actions.ts';
 import { useTests } from '../../tests/store.ts';
-import { useEngine } from '../../../engine/store.ts';
-import { useLens } from '../../../scene/lenses/store.ts';
 import { closeContextMenu, useContextMenu } from './store.ts';
 import { CM_WORDS, BACK_ROW, SUBMENUS, flatRows, groupsFor, menuLabel, placeFloat, showAct, submenuKey, submenuPose, type CmKind, type CmRowId, type CmShowState } from './model.ts';
 import { useBlood } from '../../../scene/blood/options.ts';
@@ -33,19 +32,6 @@ import './context-menu.css';
 
 /** How long the menu takes to leave (a state change: --d-flip), and the entrance is --d-small. */
 const LEAVE_MS = 120;
-
-/** The card's printed state, kept live while the menu is up (the readings roll as the vessel is changed; the card's own hook, ui/action/ActionCard.tsx). */
-function useSnap(card: ReturnType<typeof cardFor>): Snap | null {
-  const [s, setS] = useState<Snap | null>(() => { const e = envNow(); return e && card ? snapOf(card, e) : null; });
-  useEffect(() => {
-    if (!card) { setS(null); return; }
-    const run = () => { const e = envNow(); if (!e) return; const n = snapOf(card, e); setS((p) => (p && sameSnap(p, n) ? p : n)); };
-    run();
-    const off = [useEngine.subscribe(run), useParamsTick.subscribe(run), useLens.subscribe(run), useShell.subscribe((s, p) => { if (s.view !== p.view) run(); })];
-    return () => off.forEach((f) => f());
-  }, [card]);
-  return s;
-}
 
 /** The mmHg, L/min and mm a vessel reads, as the card prints them. */
 function readings(card: NonNullable<ReturnType<typeof cardFor>>, snap: Snap | null): { v: string; u: string }[] {
@@ -76,7 +62,7 @@ export function ContextMenu() {
   const sheet = !!k && (mode === 'sheet' || k.at.touch);
   // what the card shows now: its verbs' ids, their words, the switches that are on, the places it links to
   const shows = useMemo(() => {
-    const verbs = new Set<string>(), labels: Record<string, string> = {}, on = new Set<string>(), links: string[] = [], linkVerbs: Extract<Verb, { type: 'link' }>[] = [];
+    const verbs = new Set<string>(), toggles = new Set<string>(), labels: Record<string, string> = {}, on = new Set<string>(), links: string[] = [], linkVerbs: Extract<Verb, { type: 'link' }>[] = [];
     card?.verbs.forEach((v, i) => {
       const vs = snap?.verbs[i];
       if (vs?.show === false) return;
@@ -84,14 +70,15 @@ export function ContextMenu() {
       if (!v.id) return;
       verbs.add(v.id);
       if (v.label && !(v.id in labels)) labels[v.id] = menuLabel(v.label, v.short);
+      if (v.type === 'toggle') toggles.add(v.id);
       if (v.type === 'toggle' && vs?.on) on.add(v.id);
     });
-    return { verbs, labels, on, links, linkVerbs };
+    return { verbs, toggles, labels, on, links, linkVerbs };
   }, [card, snap]);
   const organ = card?.sel.type === 'organ' ? card.sel.id : undefined;
   const show = showRows(view, useUi((s) => s.vp.h));
   const groups = useMemo(() => (k ? groupsFor({
-    kind, view, verbs: shows.verbs, labels: shows.labels, on: shows.on, links: shows.links, edge: card?.edge, organ, touch: k.at.touch, talk, show,
+    kind, view, verbs: shows.verbs, labels: shows.labels, on: shows.on, toggles: shows.toggles, links: shows.links, edge: card?.edge, organ, touch: k.at.touch, talk, show,
   }) : []), [k, view, shows, card, organ, kind, talk, show]);
   // the submenu open in place of the list, by the id of the row that opened it (model.ts SUBMENUS)
   // (`last` is the submenu drawn beside the list: the one open, the one just left while it slides out, or the menu's first chevron row's, so it is drawn and measured before it is ever opened)
@@ -173,8 +160,7 @@ export function ContextMenu() {
     if (id === 'back') { leaveSub(); return; }
     if (id.startsWith('show:')) {
       const act = showAct(id.slice(5), showState);
-      if (act?.do === 'settings') { close(); useShell.getState().open('settings'); }
-      else if (act?.do === 'stain') setStainPick(act.pick);
+      if (act?.do === 'stain') setStainPick(act.pick);
       else if (act) setFigureSwitch(act.key, act.on);
       return;
     }
@@ -213,10 +199,11 @@ export function ContextMenu() {
         {g.rows.map((r) => {
           const i = ++at;
           return (
-            <button key={r.id} type="button" role="menuitem" className="fcm-row" data-hot={(active && hot === i) || undefined}
+            <button key={r.id} type="button" role={r.on === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={r.on} className="fcm-row" data-hot={(active && hot === i) || undefined}
               onPointerEnter={(e) => { if (active && e.pointerType === 'mouse') setHot(i); }} onClick={() => run(r.id)}>
               <span>{r.back && <span className="fcm-chev" aria-hidden="true">‹ </span>}{r.label}</span>
               {r.hint && <small>{r.hint}</small>}
+              {r.on !== undefined && <span className="sh-sw" data-on={r.on} aria-hidden="true" />}
               {r.chev && <span className="fcm-chev" aria-hidden="true">›</span>}
             </button>
           );
