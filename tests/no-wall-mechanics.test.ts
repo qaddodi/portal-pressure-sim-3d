@@ -61,7 +61,5 @@ test('no slide, back or title opens it: the wall is not an instrument a deck can
 test('no stylesheet or component keeps a rule or a hook for it', () => {
   const files = walk(join(root, 'src')).filter((f) => /\.(css|tsx?|js)$/.test(f));
   const RE = /WallView|wall-view|wall-box|varixwall|data-kind="wall"|createVarixWall\(|wallReadings|pinnedWall|setView\('wall'\)/;
-  // (one trace stays: the scope's rules still read `.instrument-view:not(.wall-view)`, now always true, because tests/pop-allow.json names those rules by their selector and is frozen; a rename
-  // of its entries is the owner's to allow. Nothing carries the class, so the qualifier selects every scope view.)
-  for (const f of files) assert.doesNotMatch(readFileSync(f, 'utf8').replaceAll('.instrument-view:not(.wall-view)', '.instrument-view'), RE, f.slice(root.length));
+  for (const f of files) assert.doesNotMatch(readFileSync(f, 'utf8'), RE, f.slice(root.length));
 });

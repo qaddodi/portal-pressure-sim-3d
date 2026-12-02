@@ -1103,8 +1103,13 @@ export class Lobule3D {
     const f = this.flat, u = this.marksMat.uniforms, tri = u.uTri!.value as number;
     const half = tri >= 0.5 ? 'stain' : 'look', stain = this.strandStain;
     // (calm: the lobule shown and nothing of the plate changing; the half it would hold is the one on screen, in its settled state)
+    // (the fine fibres leave WITH the change: at the click of a stain that is still being painted the screen wears the old stain whole, so its window stays until the new plate arrives and crosses,
+    //  where it fades on the stain's own time. A window that left at the click went a paint before the rest of the picture.)
     const calm = this.on && f.isVisible && this.group.visible && this.marksKey !== '' && !this.crossing && !this.plateReady && !this.strNext && (u.mixB!.value as number) === 0
-      && (tri <= 0.001 || tri >= 0.999) && (half === 'look' || this.stainShown === stain) && (u.uStrK!.value as number) > 0.5;
+      && (tri <= 0.001 || tri >= 0.999) && (u.uStrK!.value as number) > 0.5;
+    const rd = this.plateReady, goal = stainGoal(f.layers);
+    // (what a plate that has come brings: its window is painted while it crosses)
+    const ahead = rd ? { plateKey: rd.key, half: (goal ? 'stain' : 'look') as 'stain' | 'look', stain: rd.strandStain, tissue: rd.tissue as DetailTissue | null } : null;
     // (the layer is a part the first picture does not draw: fetched the first time the camera rests on a calm, shown lobule)
     if (!this.detail) {
       if (calm && !this.detailLoading) {
@@ -1119,7 +1124,7 @@ export class Lobule3D {
     }
     return this.detail.step({
       camera, plate: this.marks, side: 2 * PLATE_BOX * LOBULE_R, devW: camW * MICRO_DPR.value, moving: camMoving, calm, now: clock.now(),
-      look: f.look, half, stain, plateKey: this.marksKey, tissue: this.plateParams,
+      look: f.look, half, stain, plateKey: this.marksKey, tissue: this.plateParams, ahead,
     });
   }
   /** The graphics context came back (Stage.tsx rebuild): the textures went with it; the pictures they were made from are kept, so they are sent again. */

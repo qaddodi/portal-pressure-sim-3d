@@ -85,8 +85,6 @@
 .instrument-workspace .endo-grade { gap: 2px 8px; font-size: var(--fs-14); }
 .instrument-workspace .endo-grade b:empty + span { font: 600 20px/1.05 var(--font-ui); letter-spacing: -.02em; }
 .instrument-workspace .endo-grade b { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
-.instrument-workspace .endo-stress-v { font-size: var(--fs-14); }
-.instrument-workspace .endo-bar { margin-top: 0; }
 .instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-chip-v { margin-left: 0 !important; display: inline-flex; align-items: center; gap: .45em; text-align: left; font: 600 20px/1.05 var(--font-ui); letter-spacing: -.02em; }
 .instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-chip-v[data-long] { font-size: 14px; letter-spacing: 0; line-height: 1.2; }
 .instrument-workspace .dop-stats, .instrument-workspace.float-ui .dop-stats { margin-top: 8px; grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - 4px), 120px), 1fr)); gap: 8px; border-top: 0; padding-top: 0; }
@@ -270,7 +268,7 @@
 .pz:not(.stack):not(.low) .pz-data.has-tool .pz-tool .pz-mon .hvpg-box { height: max(132px, calc(clamp(150px, calc(24 * var(--pzh)), 280px) * var(--pz-dk, 1) * var(--pz-fit, 1))); }
 /* The header's two sizes, shared by every instrument: the reading's number, everything else small. */
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool :is(.dop-vel b, .ab-big > b, .pt-num) { font: 600 var(--pz-num)/1 var(--font-ui); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool :is(.dop-vel small, .ab-big > b small, .pt-v small, .pt-k, .pt-sev, .dop-dir, .ab-grade, .endo-stress-v, .endo-grade, .endo-grade *, .endo-chip-v, .endo-read dt) { font: 600 var(--bs)/1.25 var(--font-ui); letter-spacing: 0; white-space: nowrap; }
+:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool :is(.dop-vel small, .ab-big > b small, .pt-v small, .pt-k, .pt-sev, .dop-dir, .ab-grade, .endo-grade, .endo-grade *, .endo-chip-v, .endo-read dt) { font: 600 var(--bs)/1.25 var(--font-ui); letter-spacing: 0; white-space: nowrap; }
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool :is(.dop-vel small, .ab-big > b small, .pt-v small) { margin-left: .3em; font-weight: 500; color: var(--text-3); }
 /* Doppler: "−12 cm/s mean" and "● Hepatofugal" over the trace. */
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
