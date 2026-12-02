@@ -141,8 +141,9 @@ test('a phone sets the event names at 45° (none over another); a wide card sets
 });
 
 test('no cursor: the lane titles are the names alone (a reading at the left edge would be the newest day beside a line that starts elsewhere) and there is no crosshair; nothing chosen says so', () => {
-  const f = bigFrame(inp({ cursor: null }), ctxOf('light', 760)).frame;
-  assert.ok(!f.shapes.some((s) => s.k === 'text' && /^Day \d/.test(s.s)));
+  const r0 = bigFrame(inp({ cursor: null }), ctxOf('light', 760)), f = r0.frame;
+  // (no crosshair word: the one "Day N" under the axis is its first tick, at the axis's left)
+  assert.ok(!f.shapes.some((s) => s.k === 'text' && /^Day \d/.test(s.s) && s.weight === 600), 'no crosshair word');
   const titles = f.shapes.filter((s): s is TextShape => s.k === 'text' && s.weight === 600 && s.y < 400 && /\d/.test(s.s) && s.x < 300 && !/^\d+$/.test(s.s) && !s.s.startsWith('Day'));
   assert.deepEqual(titles.filter((t) => /(mmHg| L|%)$|^\d+\.\d$/.test(t.s)).map((t) => t.s), [], 'no reading in a lane title without the crosshair');
   const none = bigFrame(inp({ on: [], hvpg: null, meds: [], lines: [] }), ctxOf('light', 760)).frame.shapes.filter((s): s is TextShape => s.k === 'text');
@@ -593,4 +594,25 @@ test('the iPhone sheet (owner, 2 Dec: "the chart timeline is a mess on iPhone"):
   const grow = (sel: string) => Number(new RegExp(`\\.bt\\[data-compact\\] \\.${sel} \\{ flex: ([\\d.]+) 1 0`).exec(css)?.[1]);
   assert.ok(grow('bt-plot') > grow('bt-body'), `the plot owns the first screen (${grow('bt-plot')} to ${grow('bt-body')})`);
   assert.ok(!/<PlayCase \/>/.test(story), 'Play the case is not in the list, over the chart');
+});
+
+test('a Story moment scrolled to rests under its chapter\'s sticky heading, the first one too (2 Dec, iPhone: the heading stood over the first card)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../src/ui/history/history.css', import.meta.url), 'utf8');
+  const head = /\.hs-ch-h \{[^}]*padding: (\d+)px \d+px (\d+)px/.exec(css);
+  assert.ok(head, 'the heading has its padding');
+  const pad = Number(head![1]) + Number(head![2]);
+  assert.ok(new RegExp(`--hs-head: calc\\(${pad}px \\+ var\\(--t-name\\) \\* 1\\.2 \\+ 2px \\+ var\\(--t-cap\\) \\* 1\\.3\\)`).test(css), 'the margin is the heading\'s own height');
+  assert.ok(/\.hs-mo \{[^}]*scroll-margin-top: var\(--hs-head\)/.test(css) && !/data-first\][^{]*\{[^}]*scroll-margin-top: 0/.test(css), 'every moment, the first included');
+});
+
+test('the axis and the readings say what they are: the first day tick reads "Day N", every line-end reading carries its name, and a cut-off word under its line stays in its lane', () => {
+  for (const w of [320, 390, 760, 1340]) {
+    const r = bigFrame(inp({ cursor: null }), ctxOf('dark', w));
+    const words = r.frame.shapes.filter((s): s is TextShape => s.k === 'text');
+    assert.ok(words.some((t) => /^Day \d+$/.test(t.s) && t.y > r.geo.bottom), `${w}: the days are said`);
+    const ends = words.filter((t) => t.x >= r.geo.w - r.geo.R - 1 && /\d/.test(t.s));
+    for (const e of ends) assert.ok(/[A-Za-z]/.test(e.s), `${w}: "${e.s}" names its line`);
+    for (const t of words.filter((x) => /^CSPH|^Bleed risk/.test(x.s))) assert.ok(t.y <= r.geo.bottom, `${w}: "${t.s}" stays in its lane`);
+  }
 });
