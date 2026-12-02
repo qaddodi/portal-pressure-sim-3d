@@ -122,3 +122,30 @@ test('no file that asks for page-only frames (DOM, draws: \'dom\') reaches the s
     assert.ok(!/\b(cel|sceneApi)\./.test(s), `${p.slice(root.length)} asks for page-only frames but calls the scene`);
   }
 });
+
+test('a running instrument (a steady page-only hold at the display\'s rate) does not pull the figure up to the display\'s rate: the flow marks still go round at the ambient rate, and an ordinary change draws at once', () => {
+  const { f, c, draws } = rig();
+  c.setAmbientFps(30);
+  c.on('camera', () => { c.invalidate('scene-ambient', { ambient: true }); }, 0);   // (the scene's flow marks, asked every frame it ran)
+  const h = c.hold('doppler', { steady: true, draws: 'dom' });
+  let frames = 0;
+  for (let i = 0; i < 60; i++) { f.tick(1000 / 60); frames++; }   // (a second at 60 Hz)
+  assert.equal(frames, 60);
+  assert.ok(draws() >= 28 && draws() <= 32, `about 30 figure draws in the second, not 60 (${draws()})`);
+  const before = draws();
+  c.invalidate('engine-frame'); f.tick(1000 / 60);
+  assert.equal(draws(), before + 1, 'an ordinary ask for the figure (an engine frame) is drawn in the frame it asked for');
+  h.release();
+});
+
+test('the frame says whether the one before drew the figure, so the detail governor judges only what the figure cost', () => {
+  const f = fake(), c = createClock(f.env); const seen: boolean[] = [];
+  c.on('tags', (fi) => { seen.push(fi.prevFig); });
+  const card = c.hold('card-rail', DOM);
+  f.tick(); f.tick();
+  card.release();
+  const cam = c.hold('camera'); f.tick(); f.tick(); cam.release();
+  assert.deepEqual(seen, [false, false, false, true]);
+  const stage = readFileSync(new URL('../src/scene/Stage.tsx', import.meta.url), 'utf8');
+  assert.match(stage, /!f\.prevFig\) return;/);
+});
