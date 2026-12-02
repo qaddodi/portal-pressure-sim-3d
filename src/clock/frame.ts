@@ -28,6 +28,13 @@ export interface FrameInfo {
   dt: number;
   /** frames run since the page started */
   frame: number;
+  /** ms of WORK the previous frame took (its systems and the draw), 0 on the first frame after the loop woke: what a frame cost, not how far apart they came */
+  prevMs: number;
+  /**
+   * the longest gap before this frame that the clock itself CHOSE (ambient pacing or the lite frame floor), ms; 0 when the gap was the display's own.
+   * A gap this long is a cadence, not slowness: whoever judges frame gaps (the detail governor) must allow for it
+   */
+  pace: number;
 }
 export type System = (f: FrameInfo) => void;
 export interface Hold { release(): void }
@@ -116,6 +123,7 @@ export function createClock(env: Env) {
   const gaps = new Float32Array(RING);
   const realAt = new Float64Array(RING), realMs = new Float32Array(RING), worstPh = new Uint8Array(RING);   // (when each recent frame really ran, for naming what a long task was: frameAround)
   let ringAt = 0, drawn = 0, wokeAt = 0;
+  let lastMs = 0, lastAmbient = false;   // (the previous frame's work time, and whether it was an ambient-only frame: the next gap is then the clock's own choice)
   const slow: SlowFrame[] = [];
   let probe: (() => unknown) | null = null;   // (?perf and ?audit hand in a reader of the renderer's numbers: read only for a slow frame)
   let boundCpu = 0, boundGpu = 0;           // (frames that waited on the scripts / on the GPU or compositor, since the last reset)
@@ -145,7 +153,11 @@ export function createClock(env: Env) {
     // (asked and nextAsked are both answered by this frame; an invalidate made while it runs asks for the next)
     nextAsked = new Set();
     askedFull = false; nextFull = false;   // (this frame answers everything asked so far, of either kind)
-    const info: FrameInfo = { time: start, dt: last ? start - last : 0, frame: frame++ };
+    const info: FrameInfo = {
+      time: start, dt: last ? start - last : 0, frame: frame++, prevMs: last ? lastMs : 0,
+      // (the gap before this frame was waited for on purpose when this frame or the one before it was ambient-only, and by the floor in the lite figure)
+      pace: Math.max(floorMs, hold0 && !lastAmbient ? 0 : ambientMs),
+    };
     last = start;
     // (a frame run for a hold or an ordinary ask restarts the count; an ambient one keeps to whole intervals, and never bursts after a stall)
     ambientDue = hold0 ? start + ambientMs : Math.max(ambientDue + ambientMs, start + ambientMs * 0.5);
@@ -155,7 +167,7 @@ export function createClock(env: Env) {
     if (skipOn && info.dt > SKIP_CHUNK * 1.5) {
       const n = Math.min(SKIP_MAX_STEPS, Math.ceil(info.dt / SKIP_CHUNK)), step = info.dt / n, t0 = info.time - info.dt;
       for (let i = 1; i < n; i++) {
-        const sub: FrameInfo = { time: t0 + i * step, dt: step, frame: info.frame };
+        const sub: FrameInfo = { time: t0 + i * step, dt: step, frame: info.frame, prevMs: 0, pace: 0 };
         for (const p of SKIP_PHASES) for (const s of systems[p].slice()) { try { s.fn(sub); } catch (err) { console.error(`[clock] ${p} system threw`, err); } }
       }
       info.dt = step;
@@ -171,6 +183,7 @@ export function createClock(env: Env) {
       phases[p] = now() - t0;
     }
     const ms = now() - start;
+    lastMs = ms; lastAmbient = !hold0;
     const gap = lastStart ? start - lastStart : 0;
     lastStart = start;
     realAt[ringAt] = env.now() - ms / scale; realMs[ringAt] = ms / scale; worstPh[ringAt] = PHASES.indexOf((Object.entries(phases) as [Phase, number][]).reduce((a, b) => (b[1] > a[1] ? b : a))[0]);
@@ -183,7 +196,7 @@ export function createClock(env: Env) {
       if (slow.length > SLOW_KEEP) slow.length = SLOW_KEEP;
     }
     if (wanted()) schedule();
-    else { running = false; lastStart = 0; for (const l of listeners) l(false); }
+    else { running = false; lastStart = 0; lastMs = 0; lastAmbient = false; for (const l of listeners) l(false); }
   }
 
   return {
