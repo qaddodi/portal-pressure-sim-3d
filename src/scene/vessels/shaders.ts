@@ -29,7 +29,11 @@ import { VANISH_BELOW, HEAD_FORE_MIN, HEAD_FORE_FROM, HEAD_FORE_TO, CAP_CARVED_G
 export const PLAIN_EDGE_PX = 6;
 /** How far, in device px, a tube stays drawn past the seam where a junction skin takes over: it covers every sample of a pixel whose centre is past the cut
  *  (a multisampled pixel's samples lie within 0.71 px of its centre). */
-export const SEAM_OVERLAP_PX = 1.5;
+export const SEAM_OVERLAP_PX = 1.0;
+/** The 4x multisample pattern's offsets from a pixel's centre, device px (the standard one: Vulkan's, D3D's, SwiftShader's; a phone's own is the same
+ *  rotated grid within a few hundredths). The tube's hand-over to a junction skin counts how many of a pixel's samples lie past the cut with these
+ *  (seamShare in the fragment stage); tests/seam-overlap.test.ts holds the twin. */
+export const SEAM_SAMPLES: ReadonlyArray<readonly [number, number]> = [[-0.125, -0.375], [0.375, -0.125], [-0.375, 0.125], [0.125, 0.375]];
 export const TUBE_SAG = 1 / Math.cos(Math.PI / TUBE_RADIAL) - 1;
 /** How much of a tube's own round depth its pixels keep. The figure is a stack of tiers 0.01 to 0.02 apart (frame2d.ts TIER_Z) whose order is the 2D figure's over and under (the hepatic artery between the cava and the portal vein),
  *  but a round tube's front stands its RADIUS in front of its axis: the cava (z -0.02, radius 0.027) bulged 0.007, past the hepatic artery's axis (z 0.0) and its own front (0.005), and hid it (Mohammad, 20 Nov: "fix the hepatic artery
@@ -452,31 +456,64 @@ varying vec2 vLensR;
 // junction skins (skin/types.ts): the tube has a seam at either end
 // (a divided vein's start is its tied, round end: no skin joins it there, so the tube is not cut at its start seam: the skin arm there is absent, arm-twins.ts liveFadeAt)
 float skinStartCut() { return stump.x > 0.0 ? -1.0 : skinCut.x; }
-// THE TUBE'S CUT HAS AN OVERLAP (2 Dec, Mohammad: seams across the vessels after the 4x multisampled target).
-// ROOT CAUSE: a discard drops the WHOLE fragment, decided from the pixel's centre. With one sample that is exact; with four, a pixel on the seam
-// whose centre is past the cut drops the tube's fragment for all four samples, including those still on the tube's side, and the skin (which starts
-// at the seam ring, not before it) does not cover them: the samples show what is behind, and the resolve is a pixel a quarter dark, in a dotted
-// line across the vein at every seam. So the tube stays drawn SEAM_OVERLAP_PX device px past its cut (more than any sample is from the pixel's
-// centre), where the skin, the same surface there, draws with it (tests/seam-overlap.test.ts). Reads: res, projY, dpr, vCen, vArcLen, vU.
-float seamPadU() {
-  float wpcA = ${wpcGlsl('vCen.z', 'projY', 'vU')};
-  // (only where the tube is opaque, as the end run-on is: a translucent tube (the cava, a fading vein,
-  // a hepatic vein's ramp into the cava) drawn twice over the overlap is a darker line across it at every seam)
-  float opaque = smoothstep(0.97, 1.0, vFade) * (cavaCut > 0.5 ? 0.0 : 1.0);
-  return opaque * ${F(SEAM_OVERLAP_PX)} / max(dpr * vArcLen * vU / max(wpcA, 1e-6), 1e-3);
-}
+// THE HAND-OVER FROM THE TUBE TO A JUNCTION SKIN IS COUNTED IN SAMPLES (2 Dec, Mohammad: dotted seams across the vessels, after the 4x multisampled target; the IVC and the hepatic veins most).
+// ROOT CAUSE: a discard drops the WHOLE fragment, decided from the pixel's centre, but a multisampled pixel on the cut holds samples on both sides of
+// it. Cut at the seam, the pixels whose centre is past it
+// lose their samples that are still on the tube's side (a quarter dark, a dotted gap); drawn past the seam by a pad, the samples past it are drawn
+// twice, by the tube and by the skin, which is invisible on an
+// opaque vessel and, on a translucent one (the cava, a fading tip), a blend twice over: a lighter or darker dot at every pad. Neither is a fix of a hand-over, which must count each sample ONCE.
+// THE RULE: the tube stays drawn SEAM_OVERLAP_PX past its cut (so no sample on its side is lost), and where it is blended its alpha is lowered by the
+// share p of the pixel's samples that lie past the cut (the skin draws
+// those): a' = a (1 - p) / (1 - p a), so that the tube's a' on all four samples plus the skin's a on the p share make a on every sample (tests/seam-overlap.test.ts holds the twin).
+// The distance to the cut is taken in device px from the u coordinate's own derivative, the same for every cut (an end, a hole), at the pixel's centre.
+// Reads: gUPx, gSeamP, set once at the top of main.
+float gUPx = 0.0;
+float gSeamP = 0.0;
+float seamPadU() { return ${F(SEAM_OVERLAP_PX)} * gUPx; }
 float cutEps() { return ${F(SKIN_CUT_EPS)} + seamPadU(); }
 bool inSkinHole(vec2 h) { return h.y > h.x && vUv.x > h.x + cutEps() && vUv.x < h.y - cutEps(); }
-// (a dotted thread, a closed potential collateral, is never cut: it runs on into the trunk's wall, and the skin there is a plain trunk, its growth 0: skin-set.ts sync, spec 10.2. A hole is the host's own and is never a dotted thread's)
+// (a dotted thread, a closed potential collateral, is never cut: it runs on into the trunk's wall, and the skin there is a plain trunk, its growth 0:
+// skin-set.ts sync, spec 10.2. A hole is the host's own and is never a dotted thread's)
 bool skinPastC() { return circT > 0.0 && dotted < 0.5 && ((skinCutC.x >= 0.0 && vUv.x < skinCutC.x - cutEps()) || (skinCutC.y <= 1.0 && vUv.x > skinCutC.y + cutEps())); }
 bool skinCutOn() { return dotted < 0.5 && (skinStartCut() >= 0.0 || skinCut.y <= 1.0) || skinHole.y > skinHole.x || skinHole2.y > skinHole2.x; }
 float skinWeldAtC() { return (dotted < 0.5 && skinCutC.x >= 0.0 && vUv.x < skinCutC.x - cutEps()) ? skinWeldC.x : (dotted < 0.5 && skinCutC.y <= 1.0 && vUv.x > skinCutC.y + cutEps()) ? skinWeldC.y : 1.0; }
 float skinWeldAt() { return (dotted < 0.5 && skinStartCut() >= 0.0 && vUv.x < skinStartCut() - cutEps()) ? skinWeld.x : (dotted < 0.5 && skinCut.y <= 1.0 && vUv.x > skinCut.y + cutEps()) ? skinWeld.y : (inSkinHole(skinHole) || inSkinHole(skinHole2)) ? skinWeld.z : 1.0; }
 bool skinPast() { return (dotted < 0.5 && ((skinStartCut() >= 0.0 && vUv.x < skinStartCut() - cutEps()) || (skinCut.y <= 1.0 && vUv.x > skinCut.y + cutEps()))) || inSkinHole(skinHole) || inSkinHole(skinHole2); }
+// How far into the skin's side the pixel lies, in u (negative before the cut): the nearest of the active cuts (an end, a hole, the map's end), and whether there is one.
+// gCutWeld is that cut's weld (how much of the skin has grown: skin-object.ts setWeld): the share of the cut's pixels the skin really draws, whole at rest.
+float gCutWeld = 1.0;
+float cutDistU() {
+  float d = -1.0e9;
+  if (dotted < 0.5) {
+    if (skinStartCut() >= 0.0) { float v = skinStartCut() - vUv.x; if (v > d) { d = v; gCutWeld = skinWeld.x; } }
+    if (skinCut.y <= 1.0) { float v = vUv.x - skinCut.y; if (v > d) { d = v; gCutWeld = skinWeld.y; } }
+    if (circT > 0.0) {
+      if (skinCutC.x >= 0.0) { float v = skinCutC.x - vUv.x; if (v > d) { d = v; gCutWeld = skinWeldC.x; } }
+      if (skinCutC.y <= 1.0) { float v = vUv.x - skinCutC.y; if (v > d) { d = v; gCutWeld = skinWeldC.y; } }
+    }
+  }
+  if (skinHole.y > skinHole.x) { float v = min(vUv.x - skinHole.x, skinHole.y - vUv.x); if (v > d) { d = v; gCutWeld = skinWeld.z; } }
+  if (skinHole2.y > skinHole2.x) { float v = min(vUv.x - skinHole2.x, skinHole2.y - vUv.x); if (v > d) { d = v; gCutWeld = skinWeld.z; } }
+  return d;
+}
+// The share of the pixel's four samples that lie past the cut (0 away from every cut, 1 where the skin has the whole pixel): sd the signed distance in
+// u, its derivative the cut's normal and its px scale.
+float seamShare(float sd, vec2 gd) {
+  if (sd < -1.0e8) return 0.0;
+  float gl = max(length(gd), 1.0e-9);
+  float sPx = sd / gl;
+  vec2 nn = gd / gl;
+  float p = 0.0;
+  ${SEAM_SAMPLES.map(([x, y]) => `p += smoothstep(-0.05, 0.05, sPx + dot(vec2(${F(x)}, ${F(y)}), nn));`).join('\n  ')}
+  return p * 0.25;
+}
 
-// PLAN 12, THE OUTER EDGE ON THE TRUE CIRCLE. The tube is built wider than the circle of its lumen plus line (the ring is a 14-sided polygon built TUBE_SAG fatter so its flats stand on the circle and its corners outside it), so the outer edge of its
-// hull wobbles up to a pixel or more past the circle. Where the tube is PLAIN the hull is wider than the circle for that one reason only, and the pixels past the circle go. The reasons the hull is legitimately wider are every one a "no" below, in this one
-// place (tests/plain-here.test.ts reads the list): the Circuit, a highlighted line, a divided stump, a fork or a cava mouth (the union's outline, the neighbour's pull), a buried or run-on end, and the stretch the skin overlaps at a seam or a hole
+// PLAN 12, THE OUTER EDGE ON THE TRUE CIRCLE. The tube is built wider than the circle of its lumen plus line (the ring is a 14-sided polygon built
+// TUBE_SAG fatter so its flats stand on the circle and its corners outside it), so the outer edge of its
+// hull wobbles up to a pixel or more past the circle. Where the tube is PLAIN the hull is wider than the circle for that one reason only, and the pixels
+// past the circle go. The reasons the hull is legitimately wider are every one a "no" below, in this one
+// place (tests/plain-here.test.ts reads the list): the Circuit, a highlighted line, a divided stump, a fork or a cava mouth (the union's outline, the
+// neighbour's pull), a buried or run-on end, and the stretch the skin overlaps at a seam or a hole
 // (the skin draws that edge, and its band is up to SKIN_SEAM_PAD_PX wider).
 uniform float inflate;
 bool plainHere(float wpc0) {
@@ -544,6 +581,10 @@ void main() {
   float sideDL = length(sideD);
   sideD = sideDL > 1e-4 ? sideD / sideDL : vec3(1.0, 0.0, 0.0);
   vec3 lightD = celTubeLight(vT);   // (the light this tube is shaded by: the world light, its part square to the axis never under CEL_STYLE.TUBE_LIGHT_MIN, cel-glsl.ts)
+  // (the hand-over to a junction skin, counted in samples: the u coordinate's derivative and the cut's, taken here with the others, before any discard)
+  gUPx = max(length(vec2(dFdx(vUv.x), dFdy(vUv.x))), 1.0e-9);
+  float sdSeam = cutDistU();
+  gSeamP = seamShare(sdSeam, vec2(dFdx(sdSeam), dFdy(sdSeam))) * clamp(gCutWeld, 0.0, 1.0);
   float fwSt = fwidth(dot(nD, lightD)), fwPx = fwidth(vUv.x * vArcLen * vU), fwAw = max(fwidth(dot(nD, sideD)), 0.03);
   lensAcrossFw = fwidth(dot(nD, sideD) * 0.5 + 0.5);
   // (the stent crowns, the suture dashes and the smoke below each want one more: the across angle's, the raw across's and the smoke's own, taken here for the same reason)
@@ -567,6 +608,7 @@ void main() {
     float weldW = skinWeldAt();
     // (a growing arm's cut end is drawn where the skin is not: the skin keeps the pixels whose pattern is under the weld, skin-object.ts setWeld, so each pixel is one or the other)
     if ((cutA <= 0.0 || cutH >= cutA) && (weldW > 0.9999 || cutH < weldW)) DROP(5);
+    gSeamP = 0.0;   // (past the cut and still drawn: the skin does not draw this pixel, so this draw keeps all its samples)
   }
   // the map's own cut (circuit/skins.ts): past a seam of the Circuit the map's skin draws the junction, and it comes in over the end of the change as this goes (the same screen pattern again: both drawn on one pixel never)
   if (skinPastC()) {
@@ -574,6 +616,7 @@ void main() {
     float cutHC = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), weldC = skinWeldAtC();
     // (a growing arm's cut end is drawn where the map's skin is not: the skin keeps the pixels whose pattern is under the weld, skin-object.ts setWeld, so each pixel is one or the other)
     if ((keepC <= 0.0 || cutHC >= keepC) && (weldC > 0.9999 || cutHC < weldC)) DROP(6);
+    gSeamP = 0.0;
   }
   vec3 n = normalize(vN);
   // (a tube seen end on has no sideways direction: a fixed one keeps the fragment finite, never a NaN, which a device draws black)
@@ -780,4 +823,6 @@ ${PROCEDURE_MARKS_GLSL}
   float vanishK = fadeMode > 0.5 && min(fadeA.z, fadeA.w) < ${F(VANISH_BELOW)} ? 1.0 : 0.0;
   float aOut = fadeHere * cavA;
   gl_FragColor = vec4(c, aOut * mix(1.0, fadeHere, inkT * vanishK));
+  // (the skin draws the share gSeamP of this pixel's samples past the seam: this draw gives them up, so each sample is blended once; an opaque tube writes no alpha, so it is untouched)
+  gl_FragColor.a = gl_FragColor.a * (1.0 - gSeamP) / max(1.0 - gSeamP * gl_FragColor.a, 1.0e-4);
 }`;

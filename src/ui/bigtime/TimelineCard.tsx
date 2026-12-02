@@ -104,7 +104,12 @@ export function TimelineCard() {
   const now = (): Win => useBig.getState().win ?? full;
   // a window a hand made: the whole run is "All", anything else is no preset
   const put = (w: readonly [number, number]) => { if (w[1] - w[0] >= full[1] - full[0] - 1e-9) set({ win: null, preset: 'all' }); else hand(w); };
-  const zoomAt = (clientX: number) => { zoomedAt.current = clock.nowReal(); eased(zoomBy(now(), 4, clientX)); };
+  // a double-tap zooms in 4x at the point; where it cannot zoom in (the window is already as fine as the record is there, or the point is empty) it fits everything recorded instead
+  const zoomAt = (clientX: number) => {
+    zoomedAt.current = clock.nowReal();
+    const b = now(), z = zoomBy(b, 4, clientX);
+    if (z[1] - z[0] >= (b[1] - b[0]) * 0.999) eased(null, 'all'); else eased(z);
+  };
   const onEnter = (e: RPointerEvent<HTMLDivElement>) => measureBox(e.currentTarget);
   const onDown = (e: RPointerEvent<HTMLDivElement>) => {
     measureBox(e.currentTarget);
@@ -148,7 +153,9 @@ export function TimelineCard() {
     const d = dayOf(e.clientX);
     set(e.pointerType === 'mouse' ? { cursor: d, pin: pin != null && Math.abs(pin - d) < (w1 - w0) / 80 ? null : d } : { pin: d, cursor: null });
     // a tap on a stretch at the bedside eases to it (unless the window is already about that visit)
-    const v = isTap ? visitAt(chartRecord.visits(), d) : null;
+    // (a visit thinner than a fingertip on a days window answers about its bead: the frame's own hit room, view.ts beadRoom)
+    const lx = e.clientX - (rect.current?.left ?? 0);
+    const v = isTap ? (geo.current?.visits.find((g) => lx >= g.x0 && lx <= g.x1)?.visit ?? visitAt(chartRecord.visits(), d)) : null;
     if (v && now()[1] - now()[0] > (v.b - v.a) * 1.5) eased(slid(visitWindow(v), full));
   };
   const onDouble = (e: React.MouseEvent<HTMLDivElement>) => { if (clock.nowReal() - zoomedAt.current > 600) { if (!rect.current) measureBox(e.currentTarget); zoomAt(e.clientX); } };
@@ -184,7 +191,7 @@ export function TimelineCard() {
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const m = keyMove(e.key, e.shiftKey), base = now(), w = base[1] - base[0];
     if (!m) return;
-    e.preventDefault();
+    e.preventDefault(); e.stopPropagation();
     // (Alt with an arrow still moves the pinned day, as the arrows did before they panned)
     if (e.altKey && m.kind === 'pan') { const at = shown ?? w1, step = Math.max(SEC, w / 40); set({ pin: Math.max(full[0], Math.min(full[1], at + Math.sign(m.by) * step)) }); return; }
     if (m.kind === 'pan') put(panPaced(base, full, axis(), m.by));
@@ -193,6 +200,7 @@ export function TimelineCard() {
       put(zoomPaced(base, full, ax, m.factor, mid, undefined, floorAt(chartRecord.visits(), mid)));
     }
     else if (m.kind === 'now') goNow();
+    else if (m.kind === 'fit') eased(null, 'all');
     else eased(slid([full[0], full[0] + w], full));
   };
 
@@ -226,7 +234,8 @@ export function TimelineCard() {
   }, [full[0], full[1]]);
 
   const build = (c: ChartCtx) => { const r = bigFrame(inp(plot.h), c); geo.current = r.geo; return r.frame; };
-  const stripBuild = (c: ChartCtx) => stripFrame(inp(plot.h), c, leadOf(c.w, Math.max(12, c.type.sm))).frame;
+  // (the strip lines up with the plot above it: the plot's own left and right room, which follow its readings at the line ends)
+  const stripBuild = (c: ChartCtx) => stripFrame(inp(plot.h), c, geo.current ? { L: geo.current.L, R: geo.current.R } : leadOf(c.w, Math.max(12, c.type.sm))).frame;
   const deps = [data, ids.join(), lines, meds, w0, w1, shown, plot.h, open, chartRecord.version, mean];
   // Done closes the sheet
   const close = () => useShell.getState().close();

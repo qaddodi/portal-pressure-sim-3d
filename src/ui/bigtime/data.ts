@@ -19,7 +19,7 @@ export interface Data {
   lines: MarkLine[];
   meds: MedBar[];
   happened: Happened[];
-  /** the whole run, in days */
+  /** the whole run, in days: the day points' own span, nothing invented (one day point is a run of no width: use-data.ts fullOf widens it to what the record keeps) */
   full: [number, number];
   /** nothing recorded at all */
   empty: boolean;
@@ -74,7 +74,7 @@ export function buildData(i: DataIn): Data {
     id: e.id, day: e.day, at: e.at ?? e.day, label: e.label, kind: e.kind as 'event' | 'change', tone: e.kind === 'change' ? 'change' : (lines.find((l) => l.id === e.id)?.tone ?? 'info'),
     ...(e.detail ? { detail: e.detail } : {}), ...(e.params != null ? { params: e.params } : {}), ...(e.keys ? { keys: e.keys } : {}),
   }));
-  return { series, hvpg, stentAt, stentDay, psg, lines, meds, happened, full: empty ? [0, 1] : short ? [a, a + 30] : [a, b], empty, short };
+  return { series, hvpg, stentAt, stentDay, psg, lines, meds, happened, full: empty ? [0, 1] : [a, b], empty, short };
 }
 
 /** a procedure's name for the chooser and its toggle: the label without its size ("TIPS 8 mm" and "TIPS 10 mm" are one, "TIPS") */

@@ -69,9 +69,10 @@ export type KeyMove =
   | { kind: 'pan'; by: number }
   | { kind: 'zoom'; factor: number }
   | { kind: 'now' }
-  | { kind: 'start' };
+  | { kind: 'start' }
+  | { kind: 'fit' };
 
-/** What a key does to the window: arrows pan a tenth of it (Shift: a whole window), + and - zoom by 2x, End goes to now, Home to the first moment. Anything else: null. */
+/** What a key does to the window: arrows pan a tenth of it (Shift: a whole window), + and - zoom by 2x, End goes to now, Home to the first moment, 0 fits everything recorded. Anything else: null. */
 export function keyMove(key: string, shift = false): KeyMove | null {
   switch (key) {
     case 'ArrowLeft': return { kind: 'pan', by: shift ? -1 : -0.1 };
@@ -80,6 +81,7 @@ export function keyMove(key: string, shift = false): KeyMove | null {
     case '-': case '_': return { kind: 'zoom', factor: 0.5 };
     case 'End': return { kind: 'now' };
     case 'Home': return { kind: 'start' };
+    case '0': return { kind: 'fit' };
     default: return null;
   }
 }
