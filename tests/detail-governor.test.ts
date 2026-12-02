@@ -39,16 +39,19 @@ test('a notch comes back only after the hold and a whole calm window; a drop rig
   assert.equal(g.hold <= MAX_HOLD_MS, true);
 });
 
-test('the notch lowers the figure\'s pixel ratio below the ceiling the person chose, never above it, and never below 1', () => {
-  const at = (detail: number, drop: number) => figureDpr(Math.max(0, detail - drop), true, false, 3);
-  assert.equal(at(2, 0), 2); assert.equal(at(2, 1), 1.5); assert.equal(at(2, 2), 1);
-  assert.equal(at(1, 2), 1); assert.equal(at(0, 2), 1);
+test('the notch lowers the figure\'s pixel ratio one rung of the screen\'s ladder below the ceiling the person chose, never above it, and never below 1', () => {
+  const at = (device: number, detail: number, drop: number) => figureDpr(detail, true, false, device, false, 0, drop);
+  // a 3x iPhone (rungs 1x, 1.5x): the ceiling, then the floor
+  assert.equal(at(3, 2, 0), 1.5); assert.equal(at(3, 2, 1), 1); assert.equal(at(3, 2, 2), 1);
+  assert.equal(at(3, 1, 2), 1); assert.equal(at(3, 0, 2), 1);
+  // a 2x Mac (rungs 1x, 2x): Standard and Sharp are both 2x, so a notch from either must reach 1x (it never lands on the rung it left)
+  assert.equal(at(2, 2, 1), 1); assert.equal(at(2, 1, 1), 1);
 });
 
 test('Stage feeds it the clock\'s frames and applies a notch only at rest', () => {
   const src = readFileSync(new URL('../src/scene/Stage.tsx', import.meta.url), 'utf8');
   assert.match(src, /govern\(gov, /);
-  assert.match(src, /figureDetail - /);
+  assert.match(src, /figureDpr\(st\.figureDetail, [^;]*, applied\)/, 'the notch is handed to figureDpr, which takes it down the ladder of this screen');
 });
 
 test('Auto detail is a setting (on by default, saved), a switch under the Figure detail steps, and Stage holds the chosen step when it is off', async () => {
@@ -156,14 +159,14 @@ test('a figure that plays on a display capped at 30 a second (60 Hz display in L
   for (const fps of [AMBIENT_FPS, AMBIENT_FPS_PHONE]) assert.equal(playing(30, 120, fps, 105).g.drop, 0, `ambient ${fps}`);
 });
 
-test('the pixel budget: a window under it keeps the ratio the person chose; a bigger one gets the largest ratio that fits; never under 1 and never over the choice', () => {
+test('the pixel budget: a window under it keeps the ratio the person chose; a bigger one gets the largest rung of the ladder that fits; never under 1 and never over the choice', () => {
   const px = (w: number, h: number) => w * h;
   const at = (detail: number, w: number, h: number, dpr: number) => figureDpr(detail, true, false, dpr, false, px(w, h));
   assert.equal(at(2, 1920, 1080, 2), 2, 'full HD at 2x passes whole');
-  assert.equal(at(1, 1440, 900, 2), 1.5);
-  assert.equal(at(2, 390, 844, 3), 2);
+  assert.equal(at(1, 1440, 900, 2), 2, 'Standard on a 2x Mac is 2x, and a 1440 x 900 window is inside the budget');
+  assert.equal(at(2, 390, 844, 3), 1.5);
   const wide = at(1, 3440, 1440, 2);
-  assert.ok(wide < 1.5 && wide >= 1, `3440 x 1440 on Standard is cut under 1.5 (${wide})`);
+  assert.equal(wide, 1, `3440 x 1440 on a 2x screen is cut to the rung under what fits (${wide})`);
   assert.ok(px(3440, 1440) * wide * wide <= MAX_BUFFER_PIXELS + 1, 'and the buffer is inside the budget');
   const k = at(2, 3840, 2160, 2);
   assert.ok(px(3840, 2160) * k * k <= MAX_BUFFER_PIXELS + 1 && k >= 1);

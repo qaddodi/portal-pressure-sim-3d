@@ -3,7 +3,7 @@
 //   engine phase  the engine's newest frame goes into the vessel data texture (the scene samples it)
 //   camera phase  the scene steps its tweens (shot, highlight, flow marks) and says whether it needs another frame
 //   render phase  one gl.render of the cel scene (a useFrame with a render priority, so R3F does not draw its own empty scene)
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './three-console.ts';   // (before the Canvas makes R3F's store: names the one library warning dropped, three-console.ts)
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Raycaster, WebGLRenderTarget } from 'three';
@@ -218,7 +218,8 @@ function SceneBridge() {
     if (gl.domElement.style.opacity !== '1') gl.domElement.style.opacity = '0';   // (comes in with the first drawn frame, below)
     setRenderer(gl);
     clock.setProbe(renderStats);
-    const off = installShaderGuard(gl, cel.scene, () => clock.invalidate('shader-failed'), () => [cel.post.material, ...cel.post.dof.materials, ...cel.glowFx.materials, ...cel.organGlowFx.materials]);
+    const off = installShaderGuard(gl, cel.scene, () => clock.invalidate('shader-failed'),
+      () => [...cel.post.materials, ...cel.post.dof.materials, ...cel.glowFx.materials, ...cel.organGlowFx.materials]);
     return () => { off(); clock.setProbe(null); setRenderer(null); };
   }, [gl]);
 
@@ -252,7 +253,8 @@ function SceneBridge() {
       const st = useSettings.getState();
       const moving = !!(cel.rig.isMoving || gesturesRef.current?.active);
       if (!moving) applied = st.autoDetail ? gov.drop : 0;
-      const d = figureDpr(Math.max(0, st.figureDetail - applied), st.sharpMoving, moving, window.devicePixelRatio || 1, st.lite, stagePixels());
+      // (a notch is a rung down this screen's own ladder of ratios, quality.ts)
+      const d = figureDpr(st.figureDetail, st.sharpMoving, moving, window.devicePixelRatio || 1, st.lite, stagePixels(), applied);
       if (d !== was) { was = d; setDpr(d); clock.invalidate('figure-detail'); document.documentElement.dataset.detailDrop = String(applied); }
       // (no frame runs once everything has stopped, so a motion that ended between frames is looked at again shortly)
       clock.cancel(settle);
@@ -427,26 +429,26 @@ export function Stage() { return layoutOnly() ? <LayoutStage /> : <GlStage />; }
 function GlStage() {
   wireScene();   // (a page that did not wire it at start: a test, a tool; once)
   useEffect(() => { clock.invalidate('stage-mounted'); }, []);
-  // the pixel ratio the figure rests at, and whether the context is multisampled (only on ?aa=msaa, at any ratio); the canvas is made again only when that answer changes
+  // the pixel ratio the figure rests at (a rung of the screen's own ladder, quality.ts); the canvas is made again only when the page falls back to drawing straight to it
   const detail = useSettings((s) => s.figureDetail);
   const lite = useSettings((s) => s.lite);
   const rest = figureDpr(detail, true, false, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1, lite, stagePixels());
-  // (the anti-aliasing pass, the default, does the canvas's job: the context is multisampled only when the address asks for `?aa=msaa`, and then at ANY pixel ratio: the post pass is off in that mode, so
-  // refusing the samples at 2x left the figure with no anti-aliasing at all)
+  // (the figure is drawn into the anti-aliasing pass's own multisampled target, which has its depth and stencil, and the canvas only receives the resolved picture:
+  // no multisampling, depth or stencil on the canvas then, about 12 MB less on a 3x phone. `?aa=off`, the inspector page, and a page whose driver refused even the
+  // pass's plain copy (`direct`, told by PostAA.onDirect: the canvas is made again) draw (or may draw) straight to the canvas and keep both buffers: post-aa.ts)
+  const [direct, setDirect] = useState(false);
+  useEffect(() => { cel.post.onDirect = () => setDirect(true); return () => { cel.post.onDirect = null; }; }, []);
   const mode = aaMode();
-  const msaa = mode === 'msaa';
-  const post = mode === 'fxaa';
-  const buffers = canvasBuffers(mode, INSPECT);   // (the inspector's live FXAA switch may draw straight to this canvas: it keeps its depth and stencil then, post-aa.ts)
-  // (with the anti-aliasing pass on, the figure is drawn into the pass's own target, which has its depth and stencil, and the canvas only receives the filtered picture:
-  // no depth or stencil on the canvas then, about 12 MB less on a 3x phone; `?aa=msaa`, `?aa=off` and the inspector page draw (or may draw) straight to the canvas and keep both)
+  const post = mode !== 'off' && !direct;
+  const buffers = canvasBuffers(mode, INSPECT, direct);
   return (
     <div className="stage-root" style={{ position: 'fixed', inset: 0, zIndex: STAGE_Z, touchAction: 'none' }}>
       <Canvas
-        key={`${msaa ? 'msaa' : 'no-msaa'}-${post ? 'post' : 'direct'}`}
+        key={post ? 'post' : 'direct'}
         {...CANVAS_COLOUR}
         frameloop="never"
         dpr={rest}
-        gl={{ antialias: msaa, alpha: false, depth: buffers.depth, stencil: buffers.stencil }}
+        gl={{ antialias: false, alpha: false, depth: buffers.depth, stencil: buffers.stencil }}
       >
         <ClockBridge />
         <SceneBridge />

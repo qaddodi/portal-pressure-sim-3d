@@ -5,6 +5,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { UI } from '../strings.generated.ts';
 import { useSettings, FIGURE_DETAIL } from '../../state/settings.ts';
+import { figureDpr } from '../../scene/quality.ts';
 import { DEPTH_ROWS, AUTO_DETAIL_ROW, BUILD_PILL_ROW } from './depth-rows.ts';
 import { needsMotionAsk } from '../../scene/camera/tilt-input.ts';
 import { buildLabel, buildNote } from '../shell/build-pill.ts';
@@ -47,15 +48,23 @@ function Switch({ row }: { row: Row }) {
 function FigureDetail() {
   const at = useSettings((s) => s.figureDetail);
   const set = (i: number) => useSettings.getState().set('figureDetail', Math.max(0, Math.min(FIGURE_DETAIL.length - 1, i)));
+  // what each step does on THIS screen (quality.ts: the ratios the screen divides by a whole number):
+  // on a 2x Mac or iPad Standard and Sharp are both 2x, so + and − go to the next step that changes the picture
+  const device = typeof devicePixelRatio === 'number' ? devicePixelRatio : 1;
+  const ratio = (i: number) => figureDpr(i, true, false, device);
+  const said = (i: number) => `${FIGURE_DETAIL[i]!.name}: draws at ${ratio(i)}x on this screen`;
+  const next = (from: number, by: 1 | -1) => { for (let i = from + by; i >= 0 && i < FIGURE_DETAIL.length; i += by) if (ratio(i) !== ratio(from)) return i; return -1; };
+  const up = next(at, 1), down = next(at, -1);
   const less = UI.settings.find((r) => r.label === 'Figure detail: Less detail')!.label.replace('Figure detail: ', '');
   const more = UI.settings.find((r) => r.label === 'Figure detail: More detail')!.label.replace('Figure detail: ', '');
   return (
     <>
       <div className="menu-title">Figure detail</div>
       <div className="seg full menu-seg text-size fig-mp" role="group" aria-label="Figure detail">
-        <button type="button" className="ts-a ts-sm" aria-label={less} title={`${less} (softer, runs cooler)`} disabled={at === 0} onClick={() => set(at - 1)}>−</button>
-        <button type="button" className="ts-reset" aria-label={`Figure detail: back to ${FIGURE_DETAIL[1].name}`} aria-pressed={at === 1} title={`Back to ${FIGURE_DETAIL[1].name}`} onClick={() => set(1)}>{FIGURE_DETAIL[at].name}</button>
-        <button type="button" className="ts-a ts-lg" aria-label={more} title={`${more} (sharper, runs warmer)`} disabled={at === FIGURE_DETAIL.length - 1} onClick={() => set(at + 1)}>+</button>
+        <button type="button" className="ts-a ts-sm" aria-label={less} title={`${less} (softer, runs cooler)`} disabled={down < 0} onClick={() => set(down)}>−</button>
+        <button type="button" className="ts-reset" aria-label={`Figure detail: back to ${FIGURE_DETAIL[1].name}`} aria-pressed={at === 1}
+          title={said(at)} onClick={() => set(1)}>{FIGURE_DETAIL[at].name}</button>
+        <button type="button" className="ts-a ts-lg" aria-label={more} title={`${more} (sharper, runs warmer)`} disabled={up < 0} onClick={() => set(up)}>+</button>
       </div>
     </>
   );
