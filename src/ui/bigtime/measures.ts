@@ -7,7 +7,7 @@ import type { TraceKey } from './reader-types.ts';
 export const HE_CUTS = Object.freeze({ moderate: 0.2, high: 0.45 });
 export const heWord = (v: number): string => (v < HE_CUTS.moderate ? 'Low' : v < HE_CUTS.high ? 'Moderate' : 'High');
 
-export type LaneId = 'ekg' | 'p' | 'hvpg' | 'stiff' | 'spl' | 'plt' | 'asc' | 'shunt' | 'co' | 'bp' | 'hr' | 'vx' | 'he' | 'habr';
+export type LaneId = 'p' | 'hvpg' | 'stiff' | 'spl' | 'plt' | 'asc' | 'shunt' | 'co' | 'bp' | 'hr' | 'vx' | 'he' | 'habr';
 export type GroupId = 'pressures' | 'gradients' | 'stiffness' | 'volume' | 'shunt' | 'liverflow' | 'heart' | 'bp' | 'blood' | 'varix' | 'brain' | 'artery';
 
 export interface Measure {

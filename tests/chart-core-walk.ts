@@ -107,5 +107,5 @@ export function chartIn(p: Patient, preset: (typeof PRESETS)[number], hidden: Re
   const d = p.data(hidden), { rec, visit } = recordAt(p.head), full = d.empty ? ([0, 1] as const) : fullOf(d.full, [visit.a, visit.b], visit.b);
   const win: [number, number] = preset.span == null ? [full[0], full[1]] : [Math.max(full[0], visit.b - preset.span), visit.b];
   const on = Object.keys(TRACE_KEY_OF).concat(['asc', 'shunt', 'lsm', 'co']).filter((id) => id in d.series);
-  return { series: d.series, hvpg: d.hvpg, stentDay: d.stentDay, stentAt: d.stentAt, on, lines: d.lines, meds: d.meds, full, win, cursor: null, h: 600, rec, ekg: { beats: Array.from({ length: 80 }, (_, k) => visit.b - 70 * SEC + k * 0.8 * SEC), hr: 75 } };
+  return { series: d.series, hvpg: d.hvpg, stentDay: d.stentDay, stentAt: d.stentAt, on, lines: d.lines, meds: d.meds, full, win, cursor: null, h: 600, rec };
 }

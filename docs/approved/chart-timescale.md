@@ -7,7 +7,7 @@ One axis, one record: the Chart picks how much detail to draw from how much time
 1. **Whole stay.** Days paced by their events as before (o2: a busy stretch opens, a quiet one folds). Each stay at the bedside is **a tinted piece of its own** (the accent at 11 % on Light, 18 % on Dark), never a sub-pixel sliver: at least 36 px wide on the whole stay at any width, wider when its own length asks. Its length stands under the axis in the accent's ink ("5 min", "12 min"; "Day 64 · 12 min at the bedside" when the piece is 170 px or wider). Between visits a line is the day points; inside a visit the pressures are a **band** (trough to peak) with the **mean** through it, and the slow measures (ascites, shunt, stiffness…) are their second-resolution points.
 2. **A week.** The same, the visits open wider; the HVPG lane ends at the stent's moment (`stentAt`) and the PSG begins there.
 3. **Inside one visit.** Linear time counted from the visit's start ("0:00" … "8:00"). A pulsatile line is the continuous smoothing model below at every width: the mean, the beats faded in, the band faded out.
-4. **Ten seconds.** Beat by beat, the schematic EKG lane on top for windows of 30 s or less, a tick a second ("5:10" … "5:20"); the crosshair's moment reads "Day 70 · 5:14.62" (decimals: two for a minute or less, one up to ten minutes, none beyond).
+4. **Ten seconds.** Beat by beat (no EKG lane: owner, 2 Dec, "no need for EKG graph on chart"), a tick a second ("5:10" … "5:20"); the crosshair's moment reads "Day 70 · 5:14.62" (decimals: two for a minute or less, one up to ten minutes, none beyond).
 
 ## The rules (all in `lod.ts`, one place)
 
@@ -22,4 +22,4 @@ One axis, one record: the Chart picks how much detail to draw from how much time
 
 ## Where the code is
 
-`pace.ts` (visit pieces, `paceOf(days, full, { visits, plotW })`), `lod.ts` (detail, ticks, words, caps), `ekg-lane.ts`, `frame.ts` (the plot), `reader-types.ts` (the record's reader, re-exported from `src/ui/record/types.ts`), `timeline/strip.ts` (History's strip takes the same visits; whoever draws its playhead passes the same list to `stripAxis`). Tests: `tests/chart-timescale.test.ts`.
+`pace.ts` (visit pieces, `paceOf(days, full, { visits, plotW })`), `lod.ts` (detail, ticks, words, caps), `frame.ts` (the plot), `reader-types.ts` (the record's reader, re-exported from `src/ui/record/types.ts`), `timeline/strip.ts` (History's strip takes the same visits; whoever draws its playhead passes the same list to `stripAxis`). Tests: `tests/chart-timescale.test.ts`.
