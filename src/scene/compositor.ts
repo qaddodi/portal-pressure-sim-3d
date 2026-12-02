@@ -52,9 +52,9 @@ export const CAMERA_LAYERS = { VESSEL_LAYER, FAINT_ONLY_LAYER, ORGAN_MAP_LAYER, 
 // filled with the list's objects (not
 // `add`ed: they keep their parents, so their world matrices stay what the scene's own update made them) and handed to `gl.render`. An object whose ancestor is hidden is
 // left out, as the walk would leave it.
-// A camera layer that is enabled on an object AFTER the index has seen it is not noticed: the mask layers are set where the mask meshes are made, before they are added
-// (tests/layer-index.test.ts holds the
-// index equal to a full walk across the scene's states).
+// A camera layer enabled or disabled on an object AFTER the index has seen it is noticed too: the index keeps the layer mask each renderable had when it was listed and compares them
+// (an integer each, about 1,100 of them) at every ask, so a change rebuilds the lists on that ask; three's `Layers` has no event to hook, so a compare is the way
+// (tests/layer-index.test.ts holds the index equal to a full walk across the scene's states, layer changes included).
 /** The camera layers the index lists: the ones only a mask pass draws. */
 export const MASK_LAYERS: readonly number[] = [ORGAN_MAP_LAYER, ORGAN_BACK_LAYER, GLOW_LAYER, ORGAN_GLOW_LAYER];
 const MASK_BITS = MASK_LAYERS.reduce((m, l) => m | (1 << l), 0);
@@ -70,6 +70,9 @@ export function visibleChain(o: Object3D): boolean {
 
 export class LayerIndex {
   private all: Renderable[] = [];
+  /** Every renderable of the graph and the layer mask it had when the lists were built: a mask that differs now means a layer was changed since. */
+  private seen: Renderable[] = [];
+  private seenMasks: number[] = [];
   private byMask = new Map<number, Renderable[]>();
   private stale = true;
   private readonly watched = new WeakSet<Object3D>();
@@ -82,16 +85,25 @@ export class LayerIndex {
 
   private rebuild(): void {
     this.builds++;
-    this.all = []; this.byMask.clear();
+    this.all = []; this.byMask.clear(); this.seen = []; this.seenMasks = [];
     this.root.traverse((o) => {
+      if (renderable(o)) { this.seen.push(o as Renderable); this.seenMasks.push(o.layers.mask); }
       if (!this.watched.has(o)) { this.watched.add(o); o.addEventListener('childadded', this.dirty); o.addEventListener('childremoved', this.dirty); }
       if ((o.layers.mask & MASK_BITS) !== 0 && renderable(o)) this.all.push(o as Renderable);
     });
     this.stale = false;
   }
 
+  /** True when some renderable's layer mask is not what it was when the lists were built (a layer enabled or disabled since). */
+  private layersMoved(): boolean {
+    const seen = this.seen, masks = this.seenMasks;
+    for (let i = 0; i < seen.length; i++) if (seen[i]!.layers.mask !== masks[i]) return true;
+    return false;
+  }
+
   /** The renderable objects on any layer of `mask` (a mask of the mask layers), in the walk's order, visible or not: the caller keeps what `visibleChain` allows. */
   forMask(mask: number): readonly Object3D[] {
+    if (!this.stale) this.stale = this.layersMoved();
     if (this.stale) this.rebuild();
     let l = this.byMask.get(mask);
     if (!l) { l = this.all.filter((o) => (o.layers.mask & mask) !== 0); this.byMask.set(mask, l); }
