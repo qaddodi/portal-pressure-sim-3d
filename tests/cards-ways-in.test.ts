@@ -1,5 +1,6 @@
 // More ways into Cards (owner's pick 18, 1 Dec 2026; /mnt/project-files/reviews/2026-12-01-cards-fable/RECS.md): Search finds every card by its name and opens Cards on it (the gallery on
 // its group with that card in use on a Mac, the sheet on that card on a phone), the C key opens and closes Cards (Shift C stays the lens key), and the guide lists it.
+import './cards-on.ts';   // (Cards is shelved, off by default: this tests the cards themselves, so it turns them on first)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

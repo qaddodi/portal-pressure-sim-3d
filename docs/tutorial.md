@@ -2,7 +2,7 @@
 
 A first-time hepatologist's tutorial in two PDFs, served beside the beta guides:
 
-- `public/guides/tutorial.pdf`: US Letter, 16 chapters in 6 parts plus the back pages.
+- `public/guides/tutorial.pdf`: US Letter, 15 chapters in 6 parts plus the back pages.
 - `public/guides/tutorial-iphone.pdf`: 390 × 844 pt pages for reading on an iPhone.
 
 Settings › Help › **Tutorial** (under Guide) opens the iPhone one on a phone and the Letter one everywhere else (`src/ui/shell/tutorial-link.ts`). The beta start guides stay as they are (owner, 1 Dec 2026). The approved spec is `docs/approved/tutorial.md`.

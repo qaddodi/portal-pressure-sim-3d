@@ -1,5 +1,6 @@
 // The flip button and a card's back (docs/approved/card-edit.md, owner's pick D1, 1 Dec 2026): a card with a choice turns over to its settings in the same box. Pins: which cards have a
 // back, that the settings are kept with the card, and that the back is laid over the picture's place without ever sizing the card (the picture stays mounted under it).
+import './cards-on.ts';   // (Cards is shelved, off by default: this tests the cards themselves, so it turns them on first)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

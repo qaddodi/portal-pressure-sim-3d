@@ -1,5 +1,6 @@
 // TIPS stent test (docs/approved/card-controls.md, the cards-unify plan's step 6, 1 Dec 2026). Pins: a Look inside card with a back; its face is the stent view and the T3 row as it reads
 // (not pressable, so no editor opens under it and the card never grows); its back holds the stent, the view and what it shows; the views share one room, the one not chosen hidden, not removed.
+import './cards-on.ts';   // (Cards is shelved, off by default: this tests the cards themselves, so it turns them on first)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

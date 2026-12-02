@@ -36,8 +36,8 @@ import { useActionRoom } from '../action/action-room.ts';
 import { probeShift } from '../tests/place.ts';
 import { useProbes } from '../../scene/devices/probes/state.ts';
 import { TestsLayer } from '../tests/TestsLayer.tsx';
-import { WidgetsLayer } from '../widgets/WidgetsLayer.tsx';
 import { useWidgets } from '../widgets/store.ts';
+import { useSettings } from '../../state/settings.ts';
 import { useTestsAppClasses } from '../tests/dock/app-classes.ts';
 import { CompareBanner } from '../compare/CompareUi.tsx';
 import { startCompare } from '../compare/bind.ts';
@@ -152,6 +152,9 @@ function usePublishedLayout(app: React.RefObject<HTMLDivElement | null>, thumb: 
 /** A case's bar and cards (ui/case/CaseUi.tsx) are their own chunk: a normal load never plays a case, so it neither downloads nor runs them before the first picture (tests/boot-entry.test.ts).
  *  They mount when the first case starts, every part faded in by its own `data-on` once its content is there, and stay mounted after. */
 const CaseUi = lazyRetry(() => import('../case/CaseUi.tsx').then((m) => ({ default: m.CaseUi })));
+// (the widget cards are shelved, Settings › Diagnostics › Cards, off by default: their layer is read in only once that is on,
+// and stays once in, so cards that leave ease out; widgets/store.ts cardsOn)
+const WidgetsLayer = lazyRetry(() => import('../widgets/WidgetsLayer.tsx').then((m) => ({ default: m.WidgetsLayer })));
 
 /** The 2D chrome's measured numbers as `--m-*` on the shell root: the sheets' places (shell.css, history.css, why.css) read them, and without them every `calc(... var(--m-side-pad))` is invalid and the sheet falls to the corner. */
 const METRICS = metricVars() as CSSProperties;
@@ -190,6 +193,9 @@ export function Shell() {
   const caseOn = useCase((s) => caseBarUp(s.phase)) && mode === 'free';   // (a case plays: its bar stands in the play bar's place, case.css)
   const [caseSeen, setCaseSeen] = useState(false);
   if (caseOn && !caseSeen) setCaseSeen(true);
+  const cardsOn = useSettings((s) => s.showCards);
+  const [cardsSeen, setCardsSeen] = useState(false);
+  if (cardsOn && !cardsSeen) setCardsSeen(true);
   usePublishedLayout(appRef, thumb);
   useChromeClaims(thumb);
   return (
@@ -208,7 +214,7 @@ export function Shell() {
           {/* the Tests dock is a child of .app, as in 2D: the lifted stylesheets reach it through `.app.dock-open` (shell/InApp.tsx) */}
           <TestsLayer away={mode === 'deck'} />
           {/* the widget cards: the gallery and the two pinned cards (Mac), one card at the foot (phone); they take none of the figure's room (widgets/place.ts) */}
-          <WidgetsLayer thumb={thumb} />
+          {cardsSeen && <Suspense fallback={null}><WidgetsLayer thumb={thumb} /></Suspense>}
         </div>
         <CompareBanner />
         <SheetsSlot />

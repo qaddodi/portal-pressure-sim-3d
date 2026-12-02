@@ -5,7 +5,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { UI } from '../strings.generated.ts';
 import { useSettings, FIGURE_DETAIL } from '../../state/settings.ts';
-import { DEPTH_ROWS, AUTO_DETAIL_ROW, BUILD_PILL_ROW } from './depth-rows.ts';
+import { DEPTH_ROWS, AUTO_DETAIL_ROW, BUILD_PILL_ROW, CARDS_ROW } from './depth-rows.ts';
 import { needsMotionAsk } from '../../scene/camera/tilt-input.ts';
 import { buildLabel, buildNote } from '../shell/build-pill.ts';
 import { useUpdate } from '../../pwa/update-state.ts';
@@ -83,6 +83,12 @@ function BuildPillRow() {
     <small className="fs-hint">{note}</small>
     <MenuItem icon="reset" className={newer !== null ? 'upd-ready' : undefined} label={rowLabel} title={BUILD_PILL_ROW.updateHint} onClick={reload} />
   </>);
+}
+
+/** Cards (every build): the shelved widget card system's switch, off by default (depth-rows.ts CARDS_ROW). */
+function CardsRow() {
+  const on = useSettings((s) => s.showCards);
+  return <MenuToggle checked={on} icon={CARDS_ROW.icon} label={CARDS_ROW.label} sub={CARDS_ROW.hint} onChange={(v) => useSettings.getState().set('showCards', v)} />;
 }
 
 function useFullscreen() {
@@ -241,6 +247,7 @@ export function SettingsSheet({ place = 'top' }: { place?: 'top' | 'bar' }) {
               if (row.kind === 'switch') return <Switch key={row.label} row={row} />;
               return <Item key={row.label} row={row} push={setPageId} />;
             })}
+            {sec.title === 'Diagnostics' ? <CardsRow /> : null}
             {sec.title === 'Diagnostics' && import.meta.env.VITE_CHANNEL === 'preview' ? <BuildPillRow /> : null}
             {i === 0 ? <CaptureRow /> : null}
             {sec.title === 'Model' ? <MenuItem icon="rewind" label={FR_WORDS.title} kb={FR_WORDS.sub} title={FR_WORDS.hint} onClick={openFromReadings} /> : null}

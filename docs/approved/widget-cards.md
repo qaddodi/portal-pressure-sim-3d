@@ -1,5 +1,7 @@
 # Widget cards (a gallery of instrument cards, two pinned on a Mac)
 
+> **Shelved 1 Dec 2026, 7:44 PM ET** (owner: "Ok let's switch off for now and delete later"; PLAN `/mnt/project-files/reviews/2026-12-02-shelve-widgets/PLAN.md`, option 1). Settings › Diagnostics › **Cards** is off by default: no Cards button, tab, C key, guide row or Search rows, nothing pinned, no card in use, and the cards' layer is out of the boot entry (`state/settings.ts` showCards, `widgets/store.ts` cardsOn, `tests/cards-shelved.test.ts`). Turned on, everything below comes back as it was, with the pins kept on the device. Tests holds the live instruments again. Code behind this sheet stands at the shelving commit until he says to delete it. The slide data cards keep everything they share with the widgets (flip and backs, sizes, fonts, rolling numbers).
+
 Approved 1 Dec 2026, 12:22 PM: **"let's build M3/P1"**. Mocks: `/mnt/project-files/mocks/2026-12-01-widget-cards/round-2/M3-mac.png` and `P1-iphone.png` (copies here: `widget-cards-M3.jpg`, `widget-cards-P1.jpg`); round 1 and README beside them.
 
 Owner's words:

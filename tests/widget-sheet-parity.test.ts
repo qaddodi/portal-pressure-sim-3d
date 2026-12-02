@@ -1,5 +1,6 @@
 // The phone's Cards sheet is one of the menus (owner, 1 Dec 2026: "the menus are unified so they should act the same including the cards"): the same rise and leave, the same time on
 // screen after a close, the same clip behind the dock, the same clear scrim, one sheet at a time, and the one Esc order. Only the sideways card swipe is its own (foot-swipe.ts).
+import './cards-on.ts';   // (Cards is shelved, off by default: this tests the cards themselves, so it turns them on first)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

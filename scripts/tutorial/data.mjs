@@ -58,7 +58,8 @@ export async function facts(c = content()) {
     talks: UI.topics.map((t) => ({ label: t.label, talks: t.decks.map((d) => d.short) })),
     histories: HISTORIES.map((h) => ({ id: h.id, name: h.name, group: h.group })),
     lenses: UI.lenses.map((l) => ({ id: l.id, name: l.name, note: l.note })),
-    shortcuts: UI.shortcuts.map((s) => ({ group: s.group, keys: s.keys, what: s.what })),
+    // (C opens Cards, which is shelved and off by default since 1 Dec 2026: the printed guide leaves it out, as the app's Guide does while Cards is off)
+    shortcuts: UI.shortcuts.filter((s) => s.keys !== 'C').map((s) => ({ group: s.group, keys: s.keys, what: s.what })),
     abbreviations: Object.entries(ABBREVIATIONS).map(([k, v]) => [k, v]),
     disclaimer: UI.guide.disclaimer,
   };

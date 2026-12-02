@@ -27,12 +27,14 @@ import { yoursName } from '../readings/yours.ts';
 import { historyName } from '../histories/meta.ts';
 import { startTopbarMotion } from './topbar-motion.ts';
 import { useTalkOn } from '../../state/deck.ts';
+import { useSettings } from '../../state/settings.ts';
 import { fadeAttrs } from '../fade.tsx';
 import { isCustomCase } from '../action/case-name.ts';
 import { currentParams, useParamsTick } from '../action/params.ts';
 import { RecordStop } from '../capture/RecordIndicator.tsx';
 import { useWidgets } from '../widgets/store.ts';
-import { warmWidgets } from '../widgets/WidgetsLayer.tsx';
+// (the cards' layer is out of the boot entry while they are shelved: Shell.tsx reads it in once Settings › Diagnostics › Cards is on; this warms it and the cards with it, rec 63)
+const warmWidgets = (): void => { void import('../widgets/WidgetsLayer.tsx').then((m) => m.warmWidgets(), () => undefined); };
 
 interface Tb { id: string; label: string | null; title: string | null; text: string | null }
 export const tb = (id: string): Tb => UI.topbar.find((t) => t.id === id) as unknown as Tb;
@@ -129,6 +131,8 @@ function Act({ id, icon, feature, extra, className = '' }: { id: string; icon: s
 /** Cards: the gallery of widget cards (docs/approved/widget-cards.md), pressed while it is up. The pointer coming onto it reads the cards' code in ahead (rec 63). */
 function CardsAct() {
   const open = useWidgets((s) => s.open);
+  // (shelved: off unless Settings › Diagnostics › Cards is on, widgets/store.ts cardsOn)
+  if (!useSettings((s) => s.showCards)) return null;
   return (
     <button type="button" className="tb-act" id="btnCards" aria-pressed={open} aria-label="Cards: add a card beside the figure" title="Cards"
       onPointerEnter={warmWidgets} onFocus={warmWidgets} onClick={() => useWidgets.getState().toggle()}>

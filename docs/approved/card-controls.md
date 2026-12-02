@@ -1,5 +1,7 @@
 # Controls inside instrument cards, the probe, and Watch a procedure (approved 1 Dec 2026)
 
+> **Widget cards shelved 1 Dec 2026, 7:44 PM ET** (owner: "Ok let's switch off for now and delete later"; Settings › Diagnostics › Cards, off by default; see `widget-cards.md`). This sheet's widget parts (the card in use putting its device on the figure, controls on widget cards) rest with them; slide cards and Tests are unchanged.
+
 Mohammad, 1 Dec 2026, 2:59 PM: **"1 A1 (think of compacting those buttons into the widget to look good in the future) 2. accept your pick 3. B1 for now"**.
 Mocks: `/mnt/project-files/mocks/2026-12-01-cards-unify/controls-and-tests/` (A1-controls-mac.png and -iphone.png, A0-device-*.png, B-ir-cards-*.png; README and builder `src/build.mjs` beside them). Plan: `/mnt/project-files/reviews/2026-12-01-cards-unify/PLAN.md`, steps 5 and 6.
 Built: A1 and 2.1 in 58e9618d (FibroScan Organ Liver/Spleen and Endoscopy View on the backs, Measure and Band on the faces, the ascites card's albumin and diuretics on its back); B1 in the commit after it. The Tests menu and its cards are not touched until he is happy with the widgets (his order, 1 Dec 2:38 PM).
