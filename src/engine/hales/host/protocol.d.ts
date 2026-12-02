@@ -53,7 +53,10 @@ export interface EngineFrame {
   changed: boolean; gen: number;
   /** the model jumped (a new patient, a restore): nothing shown may blend across it */
   jump: boolean;
-  t: number; day: number; running: boolean; speed: number; clock: 'hemo' | 'disease';
+  t: number; day: number;
+  /** seconds since this patient began: bedside seconds plus 86400 per disease day (and fraction of one); the stay's one clock */
+  clockS: number;
+  running: boolean; speed: number; clock: 'hemo' | 'disease';
   pulsing: boolean; morphing: boolean; settling: boolean; phase: number;
   /** node pressures (mmHg): beat by beat, and eased (Pf) */
   P: Float32Array; Pf: Float32Array;
