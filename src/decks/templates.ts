@@ -3,6 +3,8 @@
 // (the ones in decks/hp/fields.ts), so what a template slide can do is exactly what any slide can do, and nothing downstream knows templates exist.
 //
 // Every template carries an example, and tests/deck-templates.test.ts expands and plays each one, so the guide's examples cannot go stale (docs/deck-authoring.md lists them from here).
+import { factText } from '../clinical/facts.ts';
+
 type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => !!x && typeof x === 'object' && !Array.isArray(x);
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
@@ -108,7 +110,7 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
       template: 'case-question', id: 'cq', kicker: 'Case', title: 'What would you do?', notes: 'Let the room answer first.', ask: ['', ''],
       case: 'A man with cirrhosis has a portal pressure gradient of 14 mmHg.',
       question: 'Does he have clinically significant portal hypertension?',
-      answer: 'Yes: a gradient of 10 mmHg or more is clinically significant.',
+      answer: `Yes: a gradient of ${factText('hvpg.ormore-10-mmhg')} is clinically significant.`,
     },
   },
 };

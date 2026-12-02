@@ -21,6 +21,7 @@ export const TYPED_ALLOW = join(ROOT, 'tests', 'clinical-typed-allow.json');
 export const INVENTORY = join(ROOT, 'tests', 'clinical-figures-inventory.json');
 
 /** Where the app's clinical words live: the number ratchet counts these files only. */
+const isWordSurface = (r) => WORD_SURFACES.some((s) => r === s || (s.endsWith('/') && r.startsWith(s)));
 export const WORD_SURFACES = ['src/decks/', 'src/ui/histories/courses.ts', 'src/ui/shell/about.copied.ts', 'src/ui/deck/handout.ts'];
 /** Files that are not words or not ours to edit: the engine's pinned copy, generated and baked files, the table itself. */
 const SKIP = (rel) => rel.startsWith('src/engine/hales/') || rel.startsWith('src/clinical/') || /\.(generated|baked)\.|\/baked\//.test(rel) || /\.(png|jpg|svg|woff2?|bin|glb|json)$/.test(rel);
@@ -46,10 +47,13 @@ export const srcFiles = (root = ROOT) => listFiles(join(root, 'src')).map((p) =>
 /** { key: { file: count } } of the typed forms of each fact's guard patterns. */
 export function countTyped(facts, root = ROOT) {
   const out = {};
-  const files = srcFiles(root).map((f) => [f, strip(readFileSync(join(root, f), 'utf8'))]);
+  // (a patch's `from: '...'` anchor quotes the text it replaces, so it must be typed as that text reads once the talk has loaded)
+  const noAnchors = (t) => t.split('\n').filter((l) => !/\bfrom: ['"`]/.test(l)).join('\n');
+  const files = srcFiles(root).map((f) => [f, strip(noAnchors(readFileSync(join(root, f), 'utf8')))]);
   for (const [key, fact] of Object.entries(facts)) {
     const res = fact.guard.map((g) => new RegExp(g, 'gu'));
     for (const [f, text] of files) {
+      if (fact.scope === 'words' && !isWordSurface(f)) continue;
       let n = 0;
       for (const re of res) n += (text.match(re) ?? []).length;
       if (n) (out[key] ??= {})[f] = n;

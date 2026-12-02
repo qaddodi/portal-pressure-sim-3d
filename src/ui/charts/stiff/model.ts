@@ -5,6 +5,7 @@ import { SSM_CUTS, SSM_STEPS, ssmZone } from '../../../engine/hales/portal/ssm-c
 import { TILE } from '../tiles.generated.ts';
 import { wrapWords } from '../trial/model.ts';
 import type { Measure } from '../flows/layout.ts';
+import { factText } from '../../../clinical/facts.ts';
 
 export const FLOOR = 12;
 const GAP = 1.5;   // px between two zones
@@ -28,7 +29,8 @@ export const SPLEEN_ZONES: Zone[] = [
   { to: SSM_CUTS.max, look: 'stiff.z3', words: ['CSPH'] },
 ];
 export const RULE_NOTE = 'Rule of 5: each step of 5 kPa from 10 to 25 carries a higher risk of decompensation (Baveno VIII 1.8).';
-export const INDETERMINATE_NOTE = 'From 15 to 25 kPa the LSM does not decide: ANTICIPATE ≥75% or an SSM >55 kPa rules CSPH in, otherwise re-evaluate in 12 months (Baveno VIII 1.16, 1.17).';
+export const INDETERMINATE_NOTE = `From 15 to 25 kPa the LSM does not decide: ANTICIPATE ${factText('anticipate.rulein')} or an SSM ${factText('ssm.rulein')} rules CSPH in, `
+  + 'otherwise re-evaluate in 12 months (Baveno VIII 1.16, 1.17).';
 export const indeterminate = (lsm: number | null) => Number.isFinite(lsm) && lsm! > LSM_CUTS.likely && lsm! < LSM_CUTS.ruleIn;
 export const SPLEEN_NOTE = `100 Hz probe: above ${SSM_CUTS.ruleIn} kPa establishes CSPH (Baveno VIII 1.16c); below ${SSM_CUTS.spareScope} kPa spares screening endoscopy in a patient who cannot take a beta-blocker (1.19).`;
 export type Organ = 'liver' | 'spleen';

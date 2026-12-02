@@ -196,9 +196,13 @@ export const COURSES: readonly Course[] = [
       { day: 10, id: 'bleed', act: 'bleed' },
       { day: 10, id: 'vasoactive', set: vasoOn, label: VASO.label,
         detail: `${vasoDetail('A vasoactive drug until the TIPS:')} A restrictive transfusion (hemoglobin ${factText('hb.transfuse.target')}) alongside.` },
-      { day: 10, id: 'band', act: 'band', detail: 'Endoscopy within 12 hours: a spurting varix, banded. Active bleeding at endoscopy in a Child-Pugh B patient is a reason for a pre-emptive TIPS.' },
+      { day: 10, id: 'band', act: 'band',
+        detail: `Endoscopy within ${factText('endoscopy.within-12-hours')}: a spurting varix, banded. `
+          + 'Active bleeding at endoscopy in a Child-Pugh B patient is a reason for a pre-emptive TIPS.' },
       { day: 11, id: 'tips', set: { drugs: vasoOff, tips: { on: true, d: factValue('tips.stent.default') } },
-        detail: `A covered ${factText('tips.stent.default')} TIPS within 24 hours of the bleed (Baveno VIII: within ${factText('tips.window.max')}, the sooner the better) for a Child-Pugh B patient who was bleeding at endoscopy. The vasoactive drug stops; no beta-blocker is needed with a TIPS.` },
+        detail: `A covered ${factText('tips.stent.default')} TIPS within ${factText('tips.within-24-hours')} of the bleed `
+          + `(Baveno VIII: within ${factText('tips.window.max')}, the sooner the better) for a Child-Pugh B patient who was bleeding at endoscopy. `
+          + 'The vasoactive drug stops; no beta-blocker is needed with a TIPS.' },
       { day: 45, id: 'confusion', note: { title: 'Confusion after the TIPS', detail: `Hepatic encephalopathy, grade 2, in the first weeks: lactulose, titrated to two or three soft stools a day. The stent stays at ${factText('tips.stent.default')} because it cleared.`, sev: 'caution' } },
     ],
     story: 'A first variceal bleed, Child-Pugh B, still bleeding at endoscopy. A vasoactive drug and a band on Day {bleed}, a covered TIPS on Day {tips}. Confusion on Day {confusion} cleared with lactulose.',
@@ -217,7 +221,7 @@ export const COURSES: readonly Course[] = [
     ramps: [{ key: 'cirrhosis', from: 90, to: 480, a: 0.7, b: 0.62 }],
     quiet: ['cirrhosis', 'albumin'], settle: 14,
     steps: [
-      { day: 14, id: 'carvedilol', set: { drugs: { carvedilol: true } }, detail: 'Compensated cirrhosis with clinically significant portal hypertension: 6.25 mg a day, then 6.25 mg twice a day (12.5 mg a day) after three days, if the systolic pressure stays above 90.' },
+      { day: 14, id: 'carvedilol', set: { drugs: { carvedilol: true } }, detail: `Compensated cirrhosis with clinically significant portal hypertension: ${factText('drug.dose-6p25-mg')} a day, then ${factText('drug.dose-6p25-mg')} twice a day (12.5 mg a day) after three days, if the systolic pressure stays above 90.` },
       { day: 60, id: 'daa', note: { title: 'Antiviral treatment started', detail: 'Sofosbuvir and velpatasvir, once a day for 12 weeks. A direct-acting antiviral is safe in compensated cirrhosis.', sev: 'ok' } },
       { day: 228, id: 'svr', note: { title: 'Cured (SVR12)', detail: 'No virus in the blood 12 weeks after the last dose. The cause is gone and the liver slowly softens, but the portal pressure can stay raised.', sev: 'ok' } },
     ],
@@ -242,7 +246,7 @@ export const COURSES: readonly Course[] = [
     quiet: ['cirrhosis', 'albumin'], settle: 14,
     steps: [
       { day: 1, id: 'abstain', note: { title: 'Abstinent from alcohol', detail: 'The cause is removed. The fibrosis can start to regress, and the liver to work better.', sev: 'ok' } },
-      { day: 10, id: 'carvedilol', set: { drugs: { carvedilol: true } }, detail: 'Portal hypertension with ascites: 6.25 mg a day, then 12.5 mg a day, while the systolic pressure stays above 90 and the kidneys hold.' },
+      { day: 10, id: 'carvedilol', set: { drugs: { carvedilol: true } }, detail: `Portal hypertension with ascites: ${factText('drug.dose-6p25-mg')} a day, then 12.5 mg a day, while the systolic pressure stays above 90 and the kidneys hold.` },
       { day: 250, id: 'diurOff', set: { diuretics: false }, label: 'Diuretics stopped', detail: 'The ascites has been gone for weeks: spironolactone and furosemide are stopped, and the fluid does not come back.' },
       { day: 620, id: 'recomp', note: { title: 'Recompensated', detail: 'Over a year without alcohol, with no ascites off diuretics, no bleed and no confusion, and the albumin back up (Baveno VIII). Carvedilol goes on while the portal hypertension lasts.', sev: 'ok' } },
     ],
@@ -268,7 +272,7 @@ export const COURSES: readonly Course[] = [
       { day: 20, id: 'band', act: 'band', detail: 'Banding at endoscopy: large varices, and no cirrhosis on the biopsy. The HVPG is normal because the block is before the sinusoids, and it says nothing of the bleeding risk (Baveno VIII).' },
       { day: 24, id: 'carvedilol', set: { drugs: { ...vasoOff, carvedilol: true } }, detail: 'Secondary prophylaxis: a beta-blocker with banding, 12.5 mg a day.' },
       { day: 48, id: 'band2', act: 'band', detail: `Banding again, ${BLEED.evl.interval}, until the varices are gone.` },
-      { day: 76, id: 'band3', act: 'band', detail: 'The third session: the varices are small and the program ends. Endoscopy again at 3 to 6 months, then every year.' },
+      { day: 76, id: 'band3', act: 'band', detail: `The third session: the varices are small and the program ends. Endoscopy again at ${factText('endoscopy.range-3-to-6-months')}, then every year.` },
     ],
     story: 'Large varices bleed on Day {bleed} with an HVPG that is normal. A band and a vasoactive drug that day, carvedilol from Day {carvedilol}, and two more bands, to Day {band3}. The HVPG stays low, and the PPG, from the portal vein, stays high.',
     path: 'Bleed, band, carvedilol, more bands',
@@ -291,7 +295,7 @@ export const COURSES: readonly Course[] = [
       { day: 20, id: 'bleed', act: 'bleed', site: 'GV' },
       { day: 20, id: 'vasoactive', set: vasoOn, label: VASO.label, detail: `${vasoDetail('A vasoactive drug for the bleed from a gastric varix:')} Up to ${VASO.days.replace(' to ', ' to ')} days.` },
       { day: 20, id: 'glue', scope: true, set: { occluded: { C2: true } }, stopsBleed: 'Bleeding controlled by EUS coils and glue', label: 'EUS coils and glue',
-        detail: 'Endoscopy within 12 hours. A band cannot close a varix this large: EUS-guided coils hold cyanoacrylate glue in it, the varix is obliterated and the bleeding stops (Baveno VIII). The gastrorenal shunt stays open, so it is closed next.' },
+        detail: `Endoscopy within ${factText('endoscopy.within-12-hours')}. A band cannot close a varix this large: EUS-guided coils hold cyanoacrylate glue in it, the varix is obliterated and the bleeding stops (Baveno VIII). The gastrorenal shunt stays open, so it is closed next.` },
       { day: 23, id: 'brto', set: { drugs: vasoOff, occluded: { C5: true } }, label: 'BRTO', detail: 'Balloon-occluded retrograde transvenous obliteration of the gastrorenal shunt, three days after the bleed. The varix thromboses; the portal pressure and the ascites can rise afterwards.' },
       { day: 40, id: 'carvedilol', scope: true, set: { drugs: { carvedilol: true } }, detail: 'Endoscopy after the BRTO finds new large esophageal varices: carvedilol, 12.5 mg a day.' },
       { day: 47, id: 'band', act: 'band', detail: 'The first band session on the new esophageal varices.' },

@@ -3,6 +3,7 @@ import { EDGES, stentCourse } from '../../../../engine/hales/portal/topology.js'
 import { PROBE_NORMAL } from '../../../../scene/lenses/vel-normal.copied.js';
 import { fmt } from '../../copied/num.copied.js';
 import { THETA } from './doppler-colours.copied.js';
+import { factText } from '../../../../clinical/facts.ts';
 export const EI = Object.fromEntries(EDGES.map((e, i) => [e.id, i]));
 // What the Doppler calls a vessel: a stent also names its course ("TIPS RPV → RHV"), read from where the model connects it.
 export const STENT_OUT = [0, 0, 0];   // alloc-rare: made once (stentSegments writes into it; each reader uses it before the next call)
@@ -58,7 +59,7 @@ export function rangeNoteOf(p, normal, d) {
   let t = RANGE_NOTES.get(key);
   if (t === undefined) {
     // (A scaled band is the app's own extrapolation, no study validates it: its note says so, and does not call a velocity outside it a sign of stenosis.)
-    t = scaled ? `Model band for a ${Math.round(d * 10) / 10} mm stent: ${normal[0]} to ${normal[1]} cm/s. Provisional: the reported 8 to 10 mm range (90 to 190 cm/s), scaled for this diameter by the app; no study validates it, and it is not a surveillance threshold.`
+    t = scaled ? `Model band for a ${Math.round(d * 10) / 10} mm stent: ${normal[0]} to ${normal[1]} cm/s. Provisional: the reported ${factText('tips.stent.range')} range (90 to 190 cm/s), scaled for this diameter by the app; no study validates it, and it is not a surveillance threshold.`
       : `Stent velocities <${normal[0]} or >${normal[1]} cm/s, ${NOTE_TAIL}`;
     RANGE_NOTES.set(key, t);
   }
