@@ -29,7 +29,7 @@ function sources(dir = 'src/ui', out: string[] = []): string[] {
 }
 const code = (p: string) => read(p).replace(/\/\*[^]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 const WIDE = { w: 1366, h: 900, safe: { top: 0, right: 0, bottom: 0, left: 0 } }, PHONE = { w: 390, h: 844, safe: { top: 0, right: 0, bottom: 0, left: 0 } };
-const reset = (vp = WIDE) => { useShell.setState({ sheet: null, panels: { compare: false, why: false } }); useBig.setState({ panel: 'story', raised: false }); useUi.setState({ vp }); };
+const reset = (vp = WIDE) => { useShell.setState({ sheet: null, panels: { compare: false, why: false } }); useBig.setState({ panel: 'story' }); useUi.setState({ vp }); };
 
 test('no surface renders What happened, and History is no panel of its own', () => {
   assert.equal(BT.title, 'Chart', 'the card is titled Chart');
@@ -54,7 +54,7 @@ test('one entry, one sheet: the one Chart control (the play bar\'s button, or th
   for (const vp of [WIDE, PHONE]) {
     reset(vp);
     await press();
-    assert.equal(useShell.getState().sheet, 'timeline', 'opens'); assert.equal(useBig.getState().panel, 'story', 'on Story the first time'); assert.equal(useBig.getState().raised, false, 'never with What to graph over the chart');
+    assert.equal(useShell.getState().sheet, 'timeline', 'opens'); assert.equal(useBig.getState().panel, 'story', 'on Story the first time');
     await press();
     assert.equal(useShell.getState().sheet, null, 'a second press closes it');
   }
@@ -82,9 +82,12 @@ test('every History action is reachable from the Story: Show on the figure, Comp
   assert.match(story, /leaveChart\(\); pinEntry\(e\);[^]*?\{HIST\.compare\}/, 'Compare with now');
   assert.match(story, /runFeature\('undo', BT\.undo\)/); assert.match(story, /runFeature\('redo', BT\.redo\)/);
   assert.match(story, /playCase\(id\)\.then\(\(ok\) => \{ if \(ok\) leaveChart\(\)/, 'Play the case');
-  // the foot has Undo and Redo on both layouts, the story is drawn once
-  assert.equal((card.match(/<UndoRedo \/>/g) ?? []).length, 2, 'beside the figure and on a phone');
-  assert.match(card, /<footer className="bt-foot">[^]*<UndoRedo \/>[^]*<\/footer>/); assert.match(card, /<footer className="bt-sidefoot"><UndoRedo \/><\/footer>/);
+  // Undo and Redo are the head's tools on every layout (one place), Play the case the foot's one primary; the story is drawn once
+  assert.equal((card.match(/<UndoRedo \/>/g) ?? []).length, 1, 'one pair, in the head');
+  assert.match(card, /<ChartHead [^>]*tools=\{tools\}/);
+  assert.equal((card.match(/<PlayCase \/>/g) ?? []).length, 2, 'at the side column\'s foot, or the card\'s on a phone');
+  assert.match(story, /<Button kind="icon" icon="undo"/); assert.match(story, /<Button kind="icon" icon="redo"/);
+  assert.match(story, /<Button kind="primary" wide icon="play" onClick=\{play\}>\{STORY\.play\}<\/Button>/, 'Play the case is the primary');
   assert.equal((card.match(/<Story /g) ?? []).length, 1, 'one Story, placed beside the chart or under it');
   assert.match(card, /BT\.story/); assert.match(card, /BT\.graph/);
   // the sheet goes only for what shows the figure; it never closes another menu
@@ -168,9 +171,11 @@ test('a segmented control is made of the shared tokens, so it reads the same in 
     if (d.value.includes('color-mix(') && d.value.split(/[\s,()]+/).some((w) => w === 'black' || w === 'white')) offenders.push(`${f}: ${d.parent && 'selector' in d.parent ? d.parent.selector : ''} { ${d.prop} }`);
   });
   assert.deepEqual(offenders, [], 'a colour mixed with literal black or white is one theme\'s colour: mix the theme\'s own tokens');
-  const bt = read('src/ui/bigtime/bigtime.css'), tabs = read('src/ui/styles/app-07-floating.css');
-  assert.equal(decl(bt, '.bt-seg', 'background'), decl(tabs, '.instr-tabs', 'background'), 'the same recessed track as the Tests tab strip');
-  assert.equal(decl(bt, '.bt-seg button[aria-pressed="true"]', 'background'), decl(tabs, '.instr-tab[aria-selected="true"]', 'background'), 'the same lifted part');
-  assert.equal(decl(bt, '.bt-seg button[aria-pressed="true"]', 'box-shadow'), decl(tabs, '.instr-tab[aria-selected="true"]', 'box-shadow'), 'the same soft edge');
-  assert.equal(decl(bt, '.bt-seg button', 'color'), decl(tabs, '.instr-tab', 'color'), 'the other part reads in the second text colour');
+  // (the Chart's switch is the one Seg, surface/Seg.tsx, whose look is surface/button.css)
+  assert.match(read('src/ui/bigtime/TimelineCard.tsx'), /<Seg className="bt-seg"/);
+  const seg = read('src/ui/surface/button.css'), tabs = read('src/ui/styles/app-07-floating.css');
+  assert.equal(decl(seg, '.ui-seg', 'background'), decl(tabs, '.instr-tabs', 'background'), 'the same recessed track as the Tests tab strip');
+  assert.equal(decl(seg, '.ui-seg > button[aria-pressed="true"]', 'background'), decl(tabs, '.instr-tab[aria-selected="true"]', 'background'), 'the same lifted part');
+  assert.equal(decl(seg, '.ui-seg > button[aria-pressed="true"]', 'box-shadow'), decl(tabs, '.instr-tab[aria-selected="true"]', 'box-shadow'), 'the same soft edge');
+  assert.equal(decl(seg, '.ui-seg > button', 'color'), decl(tabs, '.instr-tab', 'color'), 'the other part reads in the second text colour');
 });

@@ -120,8 +120,8 @@ test('Play the case is on a model patient\'s card in the menu and in the Chart\'
   const pv = readFileSync('src/ui/histories/HistoryPv.tsx', 'utf8'), list = readFileSync('src/ui/bigtime/Story.tsx', 'utf8');
   const doors = readFileSync('src/ui/case/doors.ts', 'utf8');
   assert.match(pv, /playFromMenu\(h\.id\)\}><I n="play" className="mi-ic" \/>\{STORY\.play\}/);
-  assert.match(list, /<PlayCase \/>/);
-  assert.match(list, /<Fade as="div" axis="y" className="hs-case" on=\{!!id && !playing\}>/, 'it eases away while the case plays');
+  assert.match(readFileSync('src/ui/bigtime/TimelineCard.tsx', 'utf8'), /<PlayCase \/>/, 'the Chart\'s foot');
+  assert.match(list, /<Fade as="div" axis="y" className="bt-play" on=\{!!id && !playing\}>/, 'it eases away while the case plays');
   for (const [name, s] of [['HistoryPv', pv], ['Story', list], ['doors', doors]] as const) assert.doesNotMatch(s, /^import[^;]*case\/run\.ts|^import[^;]*'\.\/run\.ts'/m, `${name}: no static import of the case's code`);
   assert.match(doors, /import\('\.\/run\.ts'\)/);
 });
