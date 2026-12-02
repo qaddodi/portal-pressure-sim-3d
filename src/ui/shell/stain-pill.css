@@ -17,3 +17,5 @@
 @media (max-width: 359px) { .ns-seg button { gap: 4px; padding: 0 6px 0 3px; font-size: var(--fs-12); } .ns-tile { width: 14px; height: 14px; border-radius: 4px; } }
 @media (max-width: 319px) { .ns-seg button { gap: 0; padding: 0 4px; } .ns-tile { display: none; } }
 @media (forced-colors: active) { .ns-seg button[aria-pressed="true"] { outline: 2px solid Highlight; } }
+/* (A screen under 500 px high, a phone held sideways, has no pill: room.ts STAIN_PILL_MIN_H; the fade in StainPill.tsx takes it away, this keeps a stale paint from showing it.) */
+@media (max-height: 499px) { .nb-views > .nb-stain { display: none; } }

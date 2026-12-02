@@ -38,12 +38,14 @@ export const dockInset = (d: DeviceClass): number => (usesBottomBar(d) ? M.phone
 export function footHeight(d: DeviceClass): number {
   return dockInset(d) + dockHeight(d) + M.viewGapAbove + viewPillHeight();
 }
-/** Whether the stain pill is up: on the Lobule and the Sinusoid only (the stain does nothing on the Anatomy or the Circuit; docs/approved/stain-pill.md).
- *  One list for the pill, the figure's room and the lift. */
-export const stainPillOn = (view: string | undefined): boolean => view === 'lobule' || view === 'sinusoid';
+/** The shortest screen that keeps the stain pill: a phone held sideways (390 high or less) has no room to give 50 px to the figure, so there the pick stays in Show > Stain only. */
+export const STAIN_PILL_MIN_H = 500;
+/** Whether the stain pill is up: on the Lobule and the Sinusoid only (the stain does nothing on the Anatomy or the Circuit), and on a screen tall enough to spare its slot
+ *  (docs/approved/stain-pill.md). One rule for the pill, the figure's room and the lift. */
+export const stainPillOn = (view: string | undefined, h: number): boolean => (view === 'lobule' || view === 'sinusoid') && h >= STAIN_PILL_MIN_H;
 /** The slot the stain pill takes over the view pill (its gap and its height, the view pill's own): the Lobule's and the Sinusoid's room,
  *  the zoom pill and the note stand clear of it; 0 elsewhere. */
-export const stainSlot = (view: string | undefined): number => (stainPillOn(view) ? M.viewGapAbove + viewPillHeight() : 0);
+export const stainSlot = (view: string | undefined, h: number): number => (stainPillOn(view, h) ? M.viewGapAbove + viewPillHeight() : 0);
 /** The slot the view pill takes above the dock (its gap and its height): the open action card stands over it (the pill fades out underneath), so its foot sits this much lower. */
 export const pillSpace = (): number => M.viewGapAbove + viewPillHeight();
 /** The foot of every sheet and card that stands over the dock (vessel and device card, Tests, Treat, the menus), above the bottom safe area: the dock's top edge plus the one gap (M.sheetGap). */
@@ -80,7 +82,7 @@ export interface FigureRoomInputs {
 }
 /** The inputs free play gives 2D's rules, from the same sums layoutVars publishes. */
 export function figureRoomInputs(vp: Viewport, d: DeviceClass, view?: string): FigureRoomInputs {
-  return { topSafe: vp.safe.top + topBarH(vp, d), cmpH: 0, pzT: 0, pzB: 0, pzL: 0, pzR: 0, botOcc: vp.safe.bottom + footHeight(d) + stainSlot(view), presenting: false };
+  return { topSafe: vp.safe.top + topBarH(vp, d), cmpH: 0, pzT: 0, pzB: 0, pzL: 0, pzR: 0, botOcc: vp.safe.bottom + footHeight(d) + stainSlot(view, vp.h), presenting: false };
 }
 
 /** The room the Sinusoid is centred and sized in: 2D's `freeRect(W, H)` (sinusoid-view.js), the same sums from the same inputs, rounded the same. The side panels are hidden in the view, so

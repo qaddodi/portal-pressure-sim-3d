@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { UI } from '../src/ui/strings.generated.ts';
 import { VIEWS } from '../src/ui/shell/views.ts';
 import { STAIN_ID, stainOfFigure } from '../src/ui/shell/figure-switch.ts';
-import { stainPillOn, stainSlot, pillSpace, viewRoom, freeRoom, layoutClass } from '../src/ui/shell/room.ts';
+import { stainPillOn, stainSlot, pillSpace, viewRoom, freeRoom, layoutClass, figureRoomInputs, lobuleRoom, sinusoidRoom, STAIN_PILL_MIN_H } from '../src/ui/shell/room.ts';
 import { TILE_HEX, TILES } from '../src/ui/shell/stain-tiles.ts';
 import { TRI_HEX, HNE_HEX, RET_HEX } from '../src/scene/lobule/trichrome.ts';
 
@@ -16,11 +16,12 @@ const menu = readFileSync('src/ui/shell/FigureMenu.tsx', 'utf8');
 const dock = readFileSync('src/ui/shell/Dock.tsx', 'utf8');
 
 test('the pill shows on the Lobule and the Sinusoid only, and takes the view pill\'s slot (one list for the pill, the room and the lift)', () => {
-  for (const v of VIEWS) assert.equal(stainPillOn(v.id), v.id === 'lobule' || v.id === 'sinusoid', `${v.id}`);
-  assert.equal(stainPillOn(undefined), false);
-  for (const v of VIEWS) assert.equal(stainSlot(v.id), stainPillOn(v.id) ? pillSpace() : 0, `${v.id}`);
+  for (const v of VIEWS) assert.equal(stainPillOn(v.id, 844), v.id === 'lobule' || v.id === 'sinusoid', `${v.id}`);
+  assert.equal(stainPillOn(undefined, 844), false);
+  for (const v of VIEWS) assert.equal(stainSlot(v.id, 844), stainPillOn(v.id, 844) ? pillSpace() : 0, `${v.id}`);
+  assert.match(pill, /fadeAttrs\(stainPillOn\(view, h\)\)/);
   assert.equal(pillSpace(), 50, '8 px gap and the 42 px pill');
-  assert.match(pill, /fadeAttrs\(stainPillOn\(view\)\)/, 'it fades with the view change, never pops');
+  assert.match(pill, /useUi\(\(s\) => s\.vp\.h\)/, 'the pill and the room read the same screen height');
 });
 
 test('the other views\' room is as it was: the screen less the bars', () => {
@@ -31,8 +32,7 @@ test('the other views\' room is as it was: the screen less the bars', () => {
   }
 });
 
-test('the room shrinks by exactly the slot on the Lobule and the Sinusoid (the pill never stands on the figure)', async () => {
-  const { figureRoomInputs, lobuleRoom, sinusoidRoom } = await import('../src/ui/shell/room.ts');
+test('the room shrinks by exactly the slot on the Lobule and the Sinusoid (the pill never stands on the figure)', () => {
   for (const [w, h, b] of [[1440, 900, 0], [820, 1180, 20], [375, 812, 34]] as const) {
     const vp = { w, h, safe: { top: 0, right: 0, bottom: b, left: 0 } }, d = layoutClass(w < 1000);
     const a = figureRoomInputs(vp, d), z = figureRoomInputs(vp, d, 'lobule');
@@ -41,6 +41,14 @@ test('the room shrinks by exactly the slot on the Lobule and the Sinusoid (the p
     assert.equal(figureRoomInputs(vp, d, 'anatomic').botOcc, a.botOcc, 'anatomy unchanged');
     assert.ok(sinusoidRoom(vp, a).h - sinusoidRoom(vp, figureRoomInputs(vp, d, 'sinusoid')).h <= 50);
   }
+});
+
+test('a phone held sideways keeps its room: under 500 px high there is no pill and no slot', () => {
+  assert.equal(stainPillOn('lobule', 390), false); assert.equal(stainSlot('lobule', 390), 0); assert.equal(stainSlot('sinusoid', 499), 0);
+  assert.equal(stainPillOn('lobule', 500), true);
+  const vp = { w: 844, h: 390, safe: { top: 0, right: 0, bottom: 21, left: 0 } };
+  assert.equal(figureRoomInputs(vp, 'phone-landscape', 'lobule').botOcc, figureRoomInputs(vp, 'phone-landscape').botOcc);
+  assert.equal(STAIN_PILL_MIN_H, 500);
 });
 
 test('the four choices are Show > Stain\'s own words and picks, and the menu and the pill read one table', () => {
