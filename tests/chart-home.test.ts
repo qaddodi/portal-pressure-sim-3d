@@ -45,7 +45,7 @@ test('no surface renders What happened, and History is no panel of its own', () 
   assert.ok(!existsSync('src/ui/shell/origin.ts'), 'nothing goes to History and back any more (the origin door is gone)');
 });
 
-test('one entry, one sheet: every Chart control (top bar, play bar, the phone\'s readout word, Settings, the menu) opens the same sheet the same way on every device', async () => {
+test('one entry, one sheet: the one Chart control (the play bar\'s button, or the phone\'s readout word) opens the same sheet the same way on every device', async () => {
   reset();
   const off = startHistory();
   assert.ok(hasFeature('chart') && !hasFeature('history' as never), 'one feature: Chart');
@@ -68,13 +68,11 @@ test('one entry, one sheet: every Chart control (top bar, play bar, the phone\'s
   assert.match(read('src/ui/history/bind.ts'), /registerFeature\('chart', \(\) => \{ void import\('\.\.\/bigtime\/open\.ts'\)\.then\(\(m\) => m\.toggleChart\(\)\)/);
   assert.equal((read('src/ui/shell/PlayBar.tsx').match(/runFeature\('chart', BT\.title\)/g) ?? []).length, 2, 'the bar\'s Chart button and the phone\'s readout word');
   assert.doesNotMatch(read('src/ui/shell/PlayBar.tsx'), /tl-hist|runFeature\('history'/, 'no second button for History');
-  assert.match(read('src/ui/shell/TopBar.tsx'), /<Act id="btnChart" icon="chart" feature="chart"/, 'the top bar\'s slot that was History is Chart');
-  for (const [f, re] of [['src/ui/settings/SettingsSheet.tsx', /l === 'Chart'\) openChart\(\)/], ['src/ui/menu/UMenu.tsx', /openChart\(\)\}><I n="chart" \/><span>Chart<\/span>/],
-    ['src/ui/histories/HistoryPv.tsx', /openChart\(\)/], ['src/ui/debug/audit/capture-promo-extra.ts', /openChart\(/]] as const) assert.match(read(f), re, f);
+  for (const [f, re] of [['src/ui/histories/HistoryPv.tsx', /openChart\(\)/], ['src/ui/debug/audit/capture-promo-extra.ts', /openChart\(/]] as const) assert.match(read(f), re, f);
   for (const f of sources()) if (!/bigtime\/open\.ts$/.test(f)) assert.ok(!/(open|toggle)\('timeline'\)/.test(code(f)), `${f} opens the Chart by hand, not by openChart`);
   const words = read('src/ui/strings.generated.ts');
   assert.doesNotMatch(words, /"label": "History"/, 'no control says History');
-  assert.match(words, /"id": "btnChart",\s*"label": "Chart"/);
+  assert.match(words, /"controls": \[[^\]]*"Chart"/, 'the play bar has the Chart control');
 });
 
 test('every History action is reachable from the Story: Show on the figure, Compare with now, Undo, Redo (and Play the case)', () => {
@@ -105,4 +103,29 @@ test('the story and the chart\'s playhead follow each other by the one pin: scro
   assert.match(story, /pin == null \|\| pin === own\.current/, 'the story\'s own pin does not send it scrolling back');
   assert.match(story, /user\.current = false;\n\s+at\?\.scrollIntoView\(\{[^}]*behavior: 'smooth'/, 'a pin from the chart eases the story to its card, and is not taken for a hand');
   assert.match(read('src/ui/bigtime/TimelineCard.tsx'), /<Story onPick=\{pick\} \/>/, 'the card brings the day into the window');
+});
+
+test('one Chart, one control, one surface: no other button, menu row or sheet says Chart or draws it (owner, 2 Dec: "there are two charts")', () => {
+  const words = read('src/ui/strings.generated.ts');
+  // the interface words: Chart is one play bar control, and no top bar button, Settings row or menu link carries it
+  const chartLabels = [...words.matchAll(/"label": "Chart"/g)].length;
+  assert.equal(chartLabels, 0, 'no top bar button or Settings row is labelled Chart');
+  assert.equal((words.match(/"Chart"/g) ?? []).length, 1, 'the one word Chart in the interface table is the play bar\'s control');
+  assert.doesNotMatch(read('src/ui/shell/TopBar.tsx'), /feature="chart"|btnChart/, 'the top bar has no Chart button');
+  assert.doesNotMatch(read('src/ui/settings/rows.ts'), /'Chart'|Top\/Chart/, 'Settings has no Chart row');
+  assert.doesNotMatch(read('src/ui/menu/UMenu.tsx'), /openChart|<span>Chart<\/span>/, 'the menu has no Chart link');
+  // a control that opens the Chart by feature is in the play bar and nowhere else
+  const byFeature = sources().filter((f) => /runFeature\('chart'/.test(code(f)));
+  assert.deepEqual(byFeature, ['src/ui/shell/PlayBar.tsx'], 'only the play bar presses the Chart feature');
+  // the places that open the Chart for a reason (a case's look, the Histories menu's course, the audit) are not buttons named Chart
+  const callers = sources().filter((f) => /\bopenChart\(/.test(code(f)) && !/bigtime\/open\.ts$/.test(f)).sort();
+  assert.deepEqual(callers, ['src/ui/case/look-pane.ts', 'src/ui/debug/audit/capture-promo-extra.ts', 'src/ui/histories/HistoryPv.tsx']);
+  // one surface draws it: TimelineCard is mounted by the timeline sheet only, and the sheet is the only one of its kind
+  const mounts = sources().filter((f) => /<TimelineCard\b/.test(code(f)));
+  assert.deepEqual(mounts, ['src/ui/bigtime/TimelineSheet.tsx']);
+  assert.equal(Object.keys(SURFACES).filter((k) => /time|chart|history/i.test(k)).join(','), 'timeline', 'one chart surface');
+  assert.equal(sources().filter((f) => /<TimelineSheet\b/.test(code(f))).length, 1, 'the sheet is mounted once');
+  // nothing else draws the course over time: the old day-lane strip is not rendered anywhere
+  const strip = sources().filter((f) => /timeline\/strip\.ts/.test(code(f)) && !/story-view\.ts$|case\/strip\.ts$/.test(f));   // (the case bar's rail uses the axis, it is not the chart)
+  assert.deepEqual(strip, [], 'no second chart strip');
 });

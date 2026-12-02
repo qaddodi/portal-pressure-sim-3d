@@ -12,7 +12,7 @@ const claim = (id: string, wired: boolean) => { out.push({ id, wired }); };
 const yes = new Set<string>();   // helper sets read as "these are wired"
 
 // ── top bar, view pills, zoom group ──
-const TOP_WIRED = new Set(['btnMenu', 'btnBlood', 'btnLayers', 'legend', 'btnSettings', 'btnPalette', 'btnChart', 'btnTreat', 'tabInstruments']);   // (Treat and Tests: registered by ui/action/boot.ts and ui/tests/TestsLayer.tsx; Layers: the lobule's switches reach the scene)
+const TOP_WIRED = new Set(['btnMenu', 'btnBlood', 'btnLayers', 'legend', 'btnSettings', 'btnPalette', 'btnTreat', 'tabInstruments']);   // (Treat and Tests: registered by ui/action/boot.ts and ui/tests/TestsLayer.tsx; Layers: the lobule's switches reach the scene)
 for (const t of UI.topbar) claim(`topbar:${t.id}`, TOP_WIRED.has(t.id));
 for (const v of UI.views) claim(`view:${v.id}`, true);   // (the Circuit pill: B7)
 for (const z of UI.zoomGroup) claim(`zoom:${z.id}`, true);   // (Turn upright: B7)

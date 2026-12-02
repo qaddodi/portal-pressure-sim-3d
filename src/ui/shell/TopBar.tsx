@@ -165,7 +165,6 @@ export function TopBar() {
       <div className="top-right float-pill stage-blocker">
         <Act id="btnTreat" icon="pill" feature="treat" />
         <Act id="tabInstruments" icon="gauge" feature="tests" className="measure-launch" />
-        <Act id="btnChart" icon="chart" feature="chart" extra={<b className="tb-hc" aria-hidden="true" />} />
         <span className="tb-sep" aria-hidden="true" />
         <RecordStop />
         <button type="button" className={settingsNewer ? 'ib upd-ready' : 'ib'} id="btnSettings" data-opens="settings" aria-haspopup="dialog" aria-expanded={sheet === 'settings'} aria-label={tb('btnSettings').label ?? undefined} title={tb('btnSettings').title ?? undefined} onClick={() => useShell.getState().toggle('settings')}><I n="gear" /></button>
