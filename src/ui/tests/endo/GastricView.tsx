@@ -21,7 +21,7 @@ import { scopeFrame, type OverlayState } from './frame.ts';
 import { GastricMotion } from './gastric-motion.ts';
 import { gastricUnder } from './gastric-under.ts';
 import { GASTRIC_WORDS as G, gastricReadings, gastricType, glueWhy } from './gastric.ts';
-import { varixGlued } from '../../../clinical/occlusion.ts';
+import { varixGlued } from '../../../scene/procedures/copied/procedure-names.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -57,7 +57,8 @@ export function GastricView({ square, ghost = false }: { square: number; /** on 
     const f = latest.frame as Any, m = metricsOf(f), c = ctx.current, p = painter.current;
     if (!f || !m || !c || !p) return;
     const gx = (m as Any).gastricVarix ?? {}, bleedNow = !!(f.bleed?.active && f.bleed.site === 'GV');
-    const busy = field.current.step({ type: gastricType(m as Any), d: gx.d ?? 0, closed: !!gx.closed, glued: varixGlued(f.params), red: !!gx.redWale, bleeding: bleedNow, snap: f.running === false || !!f.jump || still() }, now);
+    const snap = f.running === false || !!f.jump || still();
+    const busy = field.current.step({ type: gastricType(m as Any), d: gx.d ?? 0, closed: !!gx.closed, glued: varixGlued(f.params), red: !!gx.redWale, bleeding: bleedNow, snap }, now);
     const moving = over.current.step(now, { balloon: false, shut: gastricUp(f.params || {}), bleedNow, total: f.bleed?.total ?? 0, still: still() });
     const bleeding = bleedNow || over.current.jet > 0;
     const s = field.current.state, o = over.current, q = (x: number) => Math.round(x * 64);

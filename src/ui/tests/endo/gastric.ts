@@ -11,7 +11,7 @@ import { ENDO_WORDS as W } from '../copied/endo-words.copied.js';
 import { metricsOf } from '../frame.ts';
 import { ENDO } from '../../../scene/procedures/copied/proc-anim.js';
 import type { SarinType } from './gastric-layout.ts';
-import { varixGlued } from '../../../clinical/occlusion.ts';
+import { varixGlued } from '../../../scene/procedures/copied/procedure-names.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;

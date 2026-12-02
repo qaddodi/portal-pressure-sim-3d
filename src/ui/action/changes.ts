@@ -3,7 +3,7 @@
 import { DRUGS } from '../../engine/hales/portal/scenario.js';
 import { EDGES } from '../../engine/hales/portal/topology.js';
 import type { Params } from './params.ts';
-import { occlusionOf } from '../../clinical/occlusion.ts';
+import { occlusionOf } from '../../scene/procedures/copied/procedure-names.js';
 
 export interface Change { key: string; label: string; remove: (q: Params) => void }
 

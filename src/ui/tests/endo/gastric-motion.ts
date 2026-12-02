@@ -13,7 +13,7 @@ export interface GastricIn {
   d: number;
   /** obliterated: glued, or closed by BRTO (the model reads the varix closed either way) */
   closed: boolean;
-  /** glue is in it (clinical/occlusion.ts varixGlued): a hard cast stands on it. A varix closed by BRTO alone has none, and it is not held at the size it had: it collapses as the model's does. */
+  /** glue is in it (procedure-names.js varixGlued): a hard cast stands on it. A varix closed by BRTO alone has none, and it is not held at the size it had: it collapses as the model's does. */
   glued: boolean;
   red: boolean;
   /** the patient bleeds from the fundal varix */

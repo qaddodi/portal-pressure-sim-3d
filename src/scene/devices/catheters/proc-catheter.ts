@@ -11,7 +11,7 @@ import { NETWORK, NETWORK_BY_ID } from '../../vessels/network.ts';
 import { type Centreline, centrelineOf } from '../../vessels/centreline.ts';
 import { smoothJoinsOn } from '../../vessels/join-mode.ts';
 import { DeviceObject, TAIL_UNITS, type DeviceTone } from '../device-object.ts';
-import { COIL_RINGS, coilLine, coilVessel, writeCoilRings } from '../coil-wire.ts';
+import { COIL_RINGS, coilLine, coilVessel, writeCoilRings } from '../glue-cast.ts';
 import { geo3 } from '../../procedures/route-placed.ts';
 import { DEVICE_SIDES, WIRE_SIDES, allocTube, makeRings, showRings, writeRings } from '../tube-rings.ts';
 import { FLASHBACK_K, flashbackEnv, flashbackFront } from '../flashback.ts';

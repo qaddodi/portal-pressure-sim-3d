@@ -19,7 +19,7 @@ import { EI, NI, piecesOf, STATION_OF, SIN_EDGES, ST, SPAN_HVPG, spanOfEdge, edg
   type Edge, type Env, type Reading, type Status, type SpanDef, type LobuleState } from './read.ts';
 import { lymphDay, lymphText, LYMPH_UNIT } from '../charts/fluid/lymph-day.generated.js';
 import { useScope } from '../tests/endo/scope-state.ts';
-import { treatedVarix } from '../../clinical/occlusion.ts';
+import { treatedVarix } from '../../scene/procedures/copied/procedure-names.js';
 // The nodes a vessel's card is about: the ends of its whole vein, not of the piece the engine happens to give its id
 // (the engine cuts a vein where a shunt or a collateral joins it, so the first piece of the splenic vein
 // ends at a junction node that is on no list of portal or systemic nodes).
@@ -270,9 +270,10 @@ function organCard(id: string): Card | null {
     else verbs.push({ type: 'link', label: 'Short gastric veins', icon: 'vessel', run: (a) => a.select({ type: 'edge', id: 'C2' }) });
     const n = NI[eso ? 'VAR' : 'GV']!;
     return { key: `o:${id}`, sel, kicker: 'Collateral bed', title: eso ? 'Esophageal varices' : 'Fundal varices', why: 'varix', span: null, verbs,
-      // (A varix closed off by BRTO, glue or coils is a clot, not a vein with a pressure: its card says so rather than print the bed's pressure beside Grade none. Only a varix that was TREATED reads so: the
-      // engine's `closed` is also true for esophageal varices that never formed, an isolated fundal varix's, which the card prints as the bed's pressure.)
-      value: (env) => (treatedVarix(env.p, eso ? 'VAR' : 'GV') && vx(env).closed ? OBLITERATED : pressureReading(cellOf(`o:${id}`), pOf(env, n), env.ref?.P[n], 'mmHg')),
+      // (A varix closed off by BRTO, glue or coils is a clot, not a vein with a pressure: its card says so rather than print the bed's pressure beside Grade none.
+      // Only a TREATED varix reads so: the engine's `closed` is also true for esophageal varices that never formed, an isolated fundal varix's, whose card prints the bed's pressure.)
+      value: (env) => (treatedVarix(env.p, eso ? 'VAR' : 'GV') && vx(env).closed
+        ? OBLITERATED : pressureReading(cellOf(`o:${id}`), pOf(env, n), env.ref?.P[n], 'mmHg')),
       status: (env) => { const b = (env.f.metrics as unknown as { bleeding?: { site: string } }).bleeding; return b && (b.site === 'GV') === !eso ? ST.BLEEDING : vx(env).redWale ? ST.WALE : null; } };
   }
   if (id === 'spleen') {

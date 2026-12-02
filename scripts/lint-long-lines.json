@@ -131,7 +131,7 @@
  "src/scene/devices/contact-shadow.ts": 5,
  "src/scene/devices/device-object.ts": 25,
  "src/scene/devices/edges.ts": 2,
- "src/scene/devices/glue-cast.ts": 6,
+ "src/scene/devices/glue-cast.ts": 5,
  "src/scene/devices/paracentesis.ts": 7,
  "src/scene/devices/probes/bind-tests.ts": 3,
  "src/scene/devices/probes/cover.ts": 2,

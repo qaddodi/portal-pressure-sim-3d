@@ -1,4 +1,4 @@
-// What closes a vessel is said and drawn one way (glue/embolization audit, 2 Dec 2026): src/clinical/occlusion.ts is the one table, and every surface that asks "how was this closed?" reads it.
+// What closes a vessel is said and drawn one way (glue/embolization audit, 2 Dec 2026): procedure-names.js is the one table, and every surface that asks "how was this closed?" reads it.
 // This pins the general rule, not one slide: every route that sets params.occluded has a row, the names of a procedure are one string wherever they appear, the scope draws a glue cast only for glue,
 // "Obliterated" is for a varix that was treated, and the TIPS's coil is the EUS coil's wire.
 import { test } from 'node:test';
@@ -8,12 +8,12 @@ import { computeMetrics } from '../src/engine/hales/portal/metrics.js';
 import { PRESETS, defaultParams } from '../src/engine/hales/portal/scenario.js';
 import { ENDO, PLUGS, PROCS } from '../src/scene/procedures/copied/proc-anim.js';
 import { PROCEDURES } from '../src/scene/procedures/copied/procedure-names.js';
-import { OCCLUSIONS, isOcclusionProcedureKey, occlusionOf, treatedVarix, varixGlued } from '../src/clinical/occlusion.ts';
+import { OCCLUSIONS, isOcclusionProcedureKey, occlusionOf, treatedVarix, varixGlued } from '../src/scene/procedures/copied/procedure-names.js';
 import { activeInterventions } from '../src/ui/action/changes.ts';
 import { cardFor } from '../src/ui/action/cards.ts';
 import { gastricReadings, GASTRIC_WORDS } from '../src/ui/tests/endo/gastric.ts';
 import { GastricMotion, type GastricIn } from '../src/ui/tests/endo/gastric-motion.ts';
-import { coilLine, coilVessel } from '../src/scene/devices/coil-wire.ts';
+import { coilLine, coilVessel } from '../src/scene/devices/glue-cast.ts';
 import { geo3 } from '../src/scene/procedures/route-placed.ts';
 import { UNITS_PER_SCENE as U } from '../src/scene/frame2d.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
@@ -26,7 +26,7 @@ test('every procedure that closes a vessel has a row, and the row names it as th
     const after = spec.apply?.({ occluded: {}, tips: {}, spontaneous: {} });
     for (const id of Object.keys(after?.occluded ?? {})) {
       seen.add(id);
-      assert.ok(occlusionOf(id), `${kind} closes ${id}, which has no row in clinical/occlusion.ts`);
+      assert.ok(occlusionOf(id), `${kind} closes ${id}, which has no row in procedure-names.js`);
     }
   }
   assert.deepEqual([...seen].sort(), ['C1a', 'C2', 'C5', 'C6'], 'the routes the app plays close C1a, C2, C5 and C6');

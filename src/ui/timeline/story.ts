@@ -5,7 +5,7 @@ import { valueAt, type Series } from '../bigtime/record.ts';
 import { before, beforeAction, SETTLE_DAYS } from '../bigtime/facts.ts';
 import type { Entry } from './model.ts';
 import { PSG, stentedBy } from '../../engine/hv-flag.ts';
-import { isOcclusionProcedureKey } from '../../clinical/occlusion.ts';
+import { isOcclusionProcedureKey } from '../../scene/procedures/copied/procedure-names.js';
 
 /** The fields of an entry the rule reads (a baked EntryOut and a page's Entry both have them). */
 export interface StoryEntryIn { kind: string; sev?: string; step?: string; evId?: string }
@@ -72,7 +72,7 @@ export function storyEntries(tl: { entries(): readonly Entry[]; isFuture(i: numb
 export const MIN_CHAPTER_DAYS = 3;
 
 const MEDICINE = (k: string): boolean => k.startsWith('drug:') || k === 'diuretics' || k === 'anticoag';
-// (an `occ:` key is a procedure when clinical/occlusion.ts names it: BRTO, glue, shunt embolization, the TIPS's coils)
+// (an `occ:` key is a procedure when procedure-names.js names it: BRTO, glue, shunt embolization, the TIPS's coils)
 const PROCEDURES = new Set(['tips', 'dips', 'portocaval', 'dsrs', 'mesocaval', 'rex', 'splenicRx']);
 const PROCEDURE = (k: string): boolean => PROCEDURES.has(k) || k.startsWith('cs:') || isOcclusionProcedureKey(k);
 const isMedicine = (e: StoryEntry): boolean => !!e.keys?.length && e.keys.every(MEDICINE);
