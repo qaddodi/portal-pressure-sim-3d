@@ -104,6 +104,26 @@ test('every clinical quantity typed on a word surface is in the pinned inventory
   assert.deepEqual(removed, [], 'a pinned quantity is gone or changed: run node scripts/clinical-guard.mjs --inventory so the list says what the words say, and review the diff');
 });
 
+// Owner ruling (2 Dec 2026): the spleen stiffness cut-off is ">55 kPa" everywhere, as statement 1.16c reads (Baveno VIII Figs. 1 and 2 print "≥55"). The cut is read from the engine's own
+// SSM_CUTS, so the model, the chart marks and the words cannot drift apart; the only sentence that may say "≥55" is one that names the figure's printing.
+test('the SSM rule-in cut is ">55 kPa" in the table, the model, the chart marks and every word surface (only a sentence naming the figure may say "≥55")', async () => {
+  assert.equal(factText('ssm.rulein'), '>55 kPa');
+  assert.equal(factValue('ssm.rulein'), 55);
+  // @ts-ignore the pinned engine copy is plain JS
+  const { ssmZone } = (await import('../src/engine/hales/portal/ssm-cuts.js')) as { ssmZone: (v: number) => string };
+  assert.equal(ssmZone(55), 'gray', 'a spleen stiffness of exactly 55 is not above the cut');
+  assert.equal(ssmZone(55.1), 'in');
+  const bad: string[] = [];
+  for (const rel of srcFiles().filter((r) => !r.startsWith('src/engine/') && /\.(ts|tsx|js)$/.test(r))) {
+    const text = expandFactText(readFileSync(new URL(rel, root), 'utf8'));
+    for (const m of text.matchAll(/[^.\n]*(?:≥|>=|&ge;)\s?55(?![\d%])[^.\n]*/g)) {
+      if (!/kPa|SSM|spleen/i.test(m[0]) || /prints|Fig\./.test(m[0])) continue;
+      bad.push(`${rel}: ${m[0].trim().slice(0, 100)}`);
+    }
+  }
+  assert.deepEqual(bad, [], 'the spleen stiffness cut-off is written >55 kPa: read {fact:ssm.rulein}');
+});
+
 test('a reviewer\'s sign-off names a fact that exists and the fact as it was when read; a changed fact is listed as unreviewed', (t) => {
   const signoff = JSON.parse(readFileSync(new URL('src/clinical/signoff.json', root), 'utf8')) as Record<string, { name: string; date: string; hash: string }>;
   const hash = (key: string) => createHash('sha256').update(JSON.stringify(fact(key as never))).digest('hex').slice(0, 12);

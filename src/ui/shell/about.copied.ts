@@ -808,7 +808,7 @@ const ABOUT_DATA: Page = {
    {
     "t": "p",
     "k": [
-     "The presentations follow Baveno VIII (J Hepatol, 2026). Where it is silent, for example on doses, the speaker notes name the source. Baveno VIII changed the recompensation criteria ({fact:interval.gt-6-months}, Child–Pugh A), the criteria that establish CSPH without a measured gradient (LSM {fact:lsm.rulein} in selected causes, ANTICIPATE probability {fact:anticipate.rulein}, or spleen stiffness {fact:stiffness.ge-55-kpa}), the window for preemptive TIPS and anticoagulation for portal vein thrombosis. A statement number in a talk (for example Baveno VIII 8.18) refers to the full text of the guideline."
+     "The presentations follow Baveno VIII (J Hepatol, 2026). Where it is silent, for example on doses, the speaker notes name the source. Baveno VIII changed the recompensation criteria ({fact:interval.gt-6-months}, Child–Pugh A), the criteria that establish CSPH without a measured gradient (LSM {fact:lsm.rulein} in selected causes, ANTICIPATE probability {fact:anticipate.rulein}, or spleen stiffness {fact:ssm.rulein}), the window for preemptive TIPS and anticoagulation for portal vein thrombosis. A statement number in a talk (for example Baveno VIII 8.18) refers to the full text of the guideline."
     ]
    },
    {
