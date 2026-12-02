@@ -44,6 +44,8 @@ export interface FrameInfo {
   frame: number;
   /** ms of WORK the previous frame took (its systems and the draw), 0 on the first frame after the loop woke: what a frame cost, not how far apart they came */
   prevMs: number;
+  /** whether the frame before this one drew the 3D figure (a frame asked only by a card, a menu or a chart does not): whoever judges what the figure costs reads `prevMs` only when this is true */
+  prevFig: boolean;
   /**
    * the longest gap before this frame that the clock itself CHOSE (ambient pacing or the lite frame floor), ms; 0 when the gap was the display's own.
    * A gap this long is a cadence, not slowness: whoever judges frame gaps (the detail governor) must allow for it
@@ -138,7 +140,9 @@ export function createClock(env: Env) {
   let skipOn = false, drawing = true;
   let ambientMs = 1000 / AMBIENT_FPS;     // (the shortest wait between frames asked for only by ambient motion)
   let askedFull = false, nextFull = false;   // (an ordinary invalidation is in `asked` / `nextAsked`: the frame is not ambient)
-  let askedFig = false, nextFig = false;     // (an invalidation for the figure is in `asked` / `nextAsked`: the frame draws the 3D)
+  // (an invalidation for the figure is in `asked` / `nextAsked`, an ordinary one (Full) or an ambient one (Amb): an ordinary one draws the 3D, an ambient one draws it on the ambient cadence, even in a loop a page-only hold keeps at the display's rate)
+  let askedFigFull = false, nextFigFull = false, askedFigAmb = false, nextFigAmb = false;
+  let figDue = 0;   // (the page time the next ambient-only figure frame is due)
   let frameFig = false, inFrame = false, figureDraws = 0, domFrames = 0;   // (this frame draws the 3D; a frame is running; counts for ?perf)
   // (the page time the next ambient frame is due: it moves by whole intervals, so 24 a second on a 60 Hz display is 2 and 3 ticks in turn, not 20)
   let ambientDue = 0;
@@ -149,7 +153,7 @@ export function createClock(env: Env) {
   const gaps = new Float32Array(RING);
   const realAt = new Float64Array(RING), realMs = new Float32Array(RING), worstPh = new Uint8Array(RING);   // (when each recent frame really ran, for naming what a long task was: frameAround)
   let ringAt = 0, drawn = 0, wokeAt = 0;
-  let lastMs = 0, lastAmbient = false;   // (the previous frame's work time, and whether it was an ambient-only frame: the next gap is then the clock's own choice)
+  let lastMs = 0, lastAmbient = false, lastFig = false;   // (the previous frame's work time, and whether it was an ambient-only frame: the next gap is then the clock's own choice)
   const slow: SlowFrame[] = [];
   let probe: (() => unknown) | null = null;   // (?perf and ?audit hand in a reader of the renderer's numbers: read only for a slow frame)
   let boundCpu = 0, boundGpu = 0;           // (frames that waited on the scripts / on the GPU or compositor, since the last reset)
@@ -182,10 +186,14 @@ export function createClock(env: Env) {
     nextAsked = new Set();
     askedFull = false; nextFull = false;   // (this frame answers everything asked so far, of either kind)
     // (a figure frame: a live hold or an ask for the figure; an ask for the figure made while this frame runs adds to it, invalidate / hold below)
-    frameFig = holds.size > domHolds.size || askedFig || nextFig; askedFig = false; nextFig = false; inFrame = true;
+    const figFull = holds.size > domHolds.size || askedFigFull || nextFigFull, figAmb = askedFigAmb || nextFigAmb;
+    askedFigFull = false; nextFigFull = false; askedFigAmb = false; nextFigAmb = false; inFrame = true;
+    // (an ambient-only figure ask is answered when its interval is due, so a card glide or a running instrument at the display's rate does not redraw the figure at the display's rate; skip mode draws every ask)
+    frameFig = figFull || (figAmb && (skipOn || start >= figDue - 1));
+    if (frameFig) figDue = figFull || !figDue ? start + ambientMs : Math.max(figDue + ambientMs, start + ambientMs * 0.5);
     const dtRaw = last ? start - last : 0;
     const info: FrameInfo = {
-      time: start, dt: dtRaw, frame: frame++, prevMs: last ? lastMs : 0,
+      time: start, dt: dtRaw, frame: frame++, prevMs: last ? lastMs : 0, prevFig: last ? lastFig : false,
       motionDt: dtRaw > 0 ? Math.min(dtRaw, hitchCap(MOTION_HITCH_MS)) : 16,
       // (the gap before this frame was waited for on purpose when this frame or the one before it was ambient-only, and by the floor in the lite figure)
       pace: Math.max(floorMs, hold0 && !lastAmbient ? 0 : ambientMs),
@@ -199,7 +207,7 @@ export function createClock(env: Env) {
     if (skipOn && info.dt > SKIP_CHUNK * 1.5) {
       const n = Math.min(SKIP_MAX_STEPS, Math.ceil(info.dt / SKIP_CHUNK)), step = info.dt / n, t0 = info.time - info.dt;
       for (let i = 1; i < n; i++) {
-        const sub: FrameInfo = { time: t0 + i * step, dt: step, motionDt: Math.min(step, hitchCap(MOTION_HITCH_MS)), frame: info.frame, prevMs: 0, pace: 0 };
+        const sub: FrameInfo = { time: t0 + i * step, dt: step, motionDt: Math.min(step, hitchCap(MOTION_HITCH_MS)), frame: info.frame, prevMs: 0, prevFig: false, pace: 0 };
         for (const p of SKIP_PHASES) for (const s of systems[p].slice()) { try { s.fn(sub); } catch (err) { console.error(`[clock] ${p} system threw`, err); } }
       }
       info.dt = step; info.motionDt = Math.min(step, hitchCap(MOTION_HITCH_MS));
@@ -217,7 +225,7 @@ export function createClock(env: Env) {
     inFrame = false;
     if (frameFig) figureDraws++; else domFrames++;
     const ms = now() - start;
-    lastMs = ms; lastAmbient = !hold0;
+    lastMs = ms; lastAmbient = !hold0; lastFig = frameFig;
     const gap = lastStart ? start - lastStart : 0;
     lastStart = start;
     realAt[ringAt] = env.now() - ms / scale; realMs[ringAt] = ms / scale; worstPh[ringAt] = PHASES.indexOf((Object.entries(phases) as [Phase, number][]).reduce((a, b) => (b[1] > a[1] ? b : a))[0]);
@@ -230,7 +238,7 @@ export function createClock(env: Env) {
       if (slow.length > SLOW_KEEP) slow.length = SLOW_KEEP;
     }
     if (wanted()) schedule();
-    else { running = false; lastStart = 0; lastMs = 0; lastAmbient = false; for (const l of listeners) l(false); }
+    else { running = false; lastStart = 0; lastMs = 0; lastAmbient = false; lastFig = false; for (const l of listeners) l(false); }
   }
 
   return {
@@ -310,11 +318,12 @@ export function createClock(env: Env) {
       if (running && rafId === 0) {
         nextAsked.add(tag);
         if (full) nextFull = true;
-        if (fig) { nextFig = true; frameFig = true; }   // (an ask for the figure made in a frame, before its render phase, makes this frame a figure frame too)
+        // (an ordinary ask for the figure made in a frame, before its render phase, makes this frame a figure frame too; an ambient one waits for its interval)
+        if (fig) { if (full) { nextFigFull = true; frameFig = true; } else nextFigAmb = true; }
       } else {
         asked.add(tag);
         if (full) askedFull = true;
-        if (fig) askedFig = true;
+        if (fig) { if (full) askedFigFull = true; else askedFigAmb = true; }
       }
       schedule();
     },
