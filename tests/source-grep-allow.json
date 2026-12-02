@@ -396,7 +396,7 @@
   "tests/tap-cells.test.ts": 8,
   "tests/tap-organs.test.ts": 4,
   "tests/tests-hvpg-camera.test.ts": 2,
-  "tests/tests-pull-claim.test.ts": 2,
+  "tests/tests-pull-claim.test.ts": 1,
   "tests/tile-ratings.test.ts": 3,
   "tests/tiles-2d.test.ts": 1,
   "tests/tiles-read-baked-states.test.ts": 3,
