@@ -13,8 +13,8 @@ export interface DetailFrame {
   camera: Camera; plate: Object3D; side: number; devW: number; moving: boolean; calm: boolean; now: number; look: LookId; half: 'look' | 'stain'; stain: StainKind;
   /** The tissue plate on screen (its key and the state it was painted for), repeated in the window when given. */
   plateKey: string; tissue: DetailTissue | null;
-  /** What the screen is about to wear while a plate crosses in (its key, half, stain and the state it was painted for): its window is painted DURING the crossing, so the fine fibres return with the new
-   *  stain instead of a paint after it. Null when nothing is crossing. */
+  /** What the screen is about to wear while a plate crosses in (its key, half, stain and the state it was painted for): its window is painted DURING the crossing,
+   *  so the fine fibres return with the new stain instead of a paint after it. Null when nothing is crossing. */
   ahead?: { plateKey: string; half: 'look' | 'stain'; stain: StainKind; tissue: DetailTissue | null } | null;
 }
 

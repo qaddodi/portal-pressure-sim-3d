@@ -14,6 +14,12 @@ const src = (f: string) => readFileSync(f, 'utf8');
 const css = src('src/ui/shell/shell.css'), pill = src('src/ui/shell/TopBar.tsx'), menu = src('src/ui/shell/FigureMenu.tsx'), dock = src('src/ui/shell/Dock.tsx');
 const app10 = src('src/ui/styles/app-10-thumb-dock.css'), cells = src('src/ui/shell/tap-cells.css'), glass = src('src/ui/glass.css'), glide = src('src/ui/treat/seg-glide.copied.ts');
 
+// Wiring checks over source text, by exact substring (the repo's ratchet keeps regexes over source out of new tests, tests/source-grep-allow.json).
+const has = (text: string, part: string, msg?: string): void => assert.ok(text.includes(part), msg ?? `missing: ${part}`);
+const lacks = (text: string, part: string, msg?: string): void => assert.ok(!text.includes(part), msg ?? `should not hold: ${part}`);
+/** The body of the first rule that starts with `head` (up to its closing brace). */
+const rule = (text: string, head: string): string => { const i = text.indexOf(head); assert.ok(i >= 0, `no rule: ${head}`); return text.slice(i, text.indexOf('}', i)); };
+
 test('the pill is for the Lobule only (not the Sinusoid, the Anatomy or the Circuit), and takes the view pill\'s slot there', () => {
   for (const v of VIEWS) assert.equal(stainPillOn(v.id, 844), v.id === 'lobule', `${v.id}`);
   assert.equal(stainPillOn(undefined, 844), false); assert.equal(stainPillOn(null, 844), false);
@@ -22,13 +28,14 @@ test('the pill is for the Lobule only (not the Sinusoid, the Anatomy or the Circ
 });
 
 test('it comes once the camera has ARRIVED, not during the flight: it reads the view the camera landed at, which is cleared the moment another view is asked for', () => {
-  assert.match(pill, /useShell\(\(s\) => s\.landed\)/); assert.match(pill, /const fade = fadeAttrs\(stainPillOn\(landed, h\)\)/);
-  assert.doesNotMatch(pill, /stainPillOn\(view/, 'never the view asked for: that is the start of the flight');
+  has(pill, 'useShell((s) => s.landed)'); has(pill, 'const fade = fadeAttrs(stainPillOn(landed, h))');
+  lacks(pill, 'stainPillOn(view', 'never the view asked for: that is the start of the flight');
   const va = src('src/ui/shell/view-actions.ts');
-  assert.match(va, /if \(s\.view === p\.view\) return;\s*if \(s\.landed != null\) useShell\.setState\(\{ landed: null \}\)/, 'cleared as soon as the view changes');
-  assert.match(va, /sceneApi\.onCameraMoving\(/, 'the camera\'s own start and end, not a poll'); assert.doesNotMatch(va, /clock\.every\(/); assert.match(va, /useShell\.getState\(\)\.view === v\) useShell\.setState\(\{ landed: v \}\)/);
-  assert.match(src('src/ui/shell/Shell.tsx'), /watchLanding\(\)/);
-  assert.match(src('src/ui/shell/store.ts'), /landed: 'anatomic'/);
+  const same = va.indexOf('if (s.view === p.view) return;'), clear = va.indexOf('if (s.landed != null) useShell.setState({ landed: null })');
+  assert.ok(same >= 0 && clear > same && clear - same < 120, 'cleared as soon as the view changes');
+  has(va, 'sceneApi.onCameraMoving(', 'the camera\'s own start and end, not a poll'); lacks(va, 'clock.every('); has(va, 'useShell.getState().view === v) useShell.setState({ landed: v })');
+  has(src('src/ui/shell/Shell.tsx'), 'watchLanding()');
+  has(src('src/ui/shell/store.ts'), 'landed: \'anatomic\'');
 });
 test('arrived means the camera\'s flight, begun after the ask, has landed (events, not a delay)', async () => {
   const { landingStep } = await import('../src/ui/shell/view-actions.ts');
@@ -44,17 +51,18 @@ test('arrived means the camera\'s flight, begun after the ask, has landed (event
 });
 test('the camera tells its start and end: rig.update fires onMoving on each change of isMoving', () => {
   const rig = src('src/scene/camera/rig.ts');
-  assert.match(rig, /onMoving\(fn: \(on: boolean\) => void\)/); assert.match(rig, /if \(on !== this\.wasMoving\)/);
-  assert.match(src('src/scene/api.ts'), /onCameraMoving:.*=> cel\.rig\.onMoving\(fn\)/);
+  has(rig, 'onMoving(fn: (on: boolean) => void)'); has(rig, 'if (on !== this.wasMoving)');
+  has(src('src/scene/api.ts'), 'onCameraMoving:'); has(src('src/scene/api.ts'), '=> cel.rig.onMoving(fn)');
 });
 
 test('it eases in and out (its face and choices fade and rise on the surface\'s own time, never the box: a faded whole loses its blur), never pops', () => {
-  assert.match(pill, /<span className="vp-face" aria-hidden="true" \{\.\.\.fade\} \/>/); assert.match(pill, /data-stain-pills \{\.\.\.fade\}/);
-  assert.match(css, /> \.nb-views\.nb-stain > \[data-fade\] \{[^}]*transition: opacity var\(--d-surface\)[^}]*transform var\(--d-surface\)/);
-  assert.match(css, /> \.nb-views\.nb-stain > \[data-fade="off"\] \{ transform: translateY\(8px\); transition: opacity var\(--d-surface\)[^}]*transform var\(--d-surface\)[^}]*!important/, 'leaving takes the arrival\'s time and carries its drop (fade.css\'s short opacity-only leave is !important, so this is too)');
-  assert.match(css, /@starting-style \{ \.app \.vdock:not\(\.mini\) > \.nb-views\.nb-stain > \[data-fade="on"\]/);
-  assert.match(css, /prefers-reduced-motion: reduce\) \{ \.app \.vdock:not\(\.mini\) > \.nb-views\.nb-stain > \[data-fade\] \{ transform: none/, 'Reduce Motion fades only');
-  assert.doesNotMatch(css, /\.nb-views\.nb-stain\[data-fade/, 'nothing fades the box');
+  has(pill, '<span className="vp-face" aria-hidden="true" {...fade} />'); has(pill, 'data-stain-pills {...fade}');
+  const on = rule(css, '> .nb-views.nb-stain > [data-fade] {'); has(on, 'transition: opacity var(--d-surface)'); has(on, 'transform var(--d-surface)');
+  const off = rule(css, '> .nb-views.nb-stain > [data-fade="off"] {');
+  assert.ok(off.includes('transform: translateY(8px)') && off.includes('transition: opacity var(--d-surface)') && off.includes('transform var(--d-surface)') && off.includes('!important'), 'leaving takes the arrival\'s time and carries its drop (fade.css\'s short opacity-only leave is !important, so this is too)');
+  has(css, '@starting-style { .app .vdock:not(.mini) > .nb-views.nb-stain > [data-fade="on"]');
+  has(css, 'prefers-reduced-motion: reduce) { .app .vdock:not(.mini) > .nb-views.nb-stain > [data-fade] { transform: none', 'Reduce Motion fades only');
+  lacks(css, '.nb-views.nb-stain[data-fade', 'nothing fades the box');
 });
 
 test('the room: the Lobule\'s leaves the slot clear, every other view\'s is as it was (the Sinusoid, Anatomy and Circuit have no pill)', () => {
@@ -79,8 +87,8 @@ test('a phone held sideways keeps its room: under 500 px high there is no pill a
 test('the four choices are Show > Stain\'s own words and picks, and the menu and the pill read one table', () => {
   assert.deepEqual(UI.menus.stain.map((r) => r.label), ['Gross', 'H&E', 'Trichrome', 'Reticulin']);
   assert.deepEqual(UI.menus.stain.map((r) => STAIN_ID[r.label]), ['gross', 'hne', 'trichrome', 'reticulin']);
-  assert.match(pill, /UI\.menus\.stain\.map/); assert.match(pill, /setStainPick\(id\)/); assert.match(pill, /stainOfFigure\(s\.figure\)/);
-  assert.match(menu, /STAIN_ID\[r\.label\]/); assert.doesNotMatch(menu, /const STAIN_ID/);
+  has(pill, 'UI.menus.stain.map'); has(pill, 'setStainPick(id)'); has(pill, 'stainOfFigure(s.figure)');
+  has(menu, 'STAIN_ID[r.label]'); lacks(menu, 'const STAIN_ID');
   assert.equal(stainOfFigure({ trichrome: false }), 'gross');
 });
 
@@ -94,25 +102,25 @@ test('the drops wear the figure\'s own stain hexes (one source) and each stain h
   assert.equal(new Set(['gross', 'hne', 'trichrome', 'reticulin'].map((k) => DROPS[k as 'hne'].from + DROPS[k as 'hne'].to)).size, 4, 'no two drops share a colour pair');
 });
 test('the drop is one svg outline (a tip over a circle), drawn by the pill and clipped for the net', () => {
-  assert.match(DROP_PATH, /^M50 5 L[\d.]+ [\d.]+ A31 31 0 1 1 [\d.]+ [\d.]+ Z$/);
-  assert.match(pill, /clipPath/); assert.match(pill, /d\.fibres &&/); assert.match(pill, /className="ns-drop"/);
+  assert.ok(DROP_PATH.startsWith('M50 5 L') && DROP_PATH.includes(' A31 31 0 1 1 ') && DROP_PATH.endsWith(' Z'), 'a tip over a circle, drawn as one outline');
+  has(pill, 'clipPath'); has(pill, 'd.fibres &&'); has(pill, 'className="ns-drop"');
 });
 
 // ---- built as a second view pill: shared code, not copied styles (owner, 2 Dec 2026: the glass, the sliding choice) ----
 test('it is a second .nb-views with its own face and a .seg: so it gets the view pill\'s glass blur, its gliding choice and its rules', () => {
-  assert.match(pill, /className="nb-views nb-stain" id="nbStain"/); assert.match(pill, /<span className="vp-face" aria-hidden="true"/); assert.match(pill, /className="seg" id="stainSeg"/);
-  assert.match(dock, /<StainPill \/>/);
-  assert.match(glass, /\.nb-views > \.vp-face/, 'the one glass list names the view pill\'s face, so the stain pill\'s is blurred with it');
-  assert.match(glide, /const SEL = '\.seg,/, 'the sliding choice finds every .seg');
+  has(pill, 'className="nb-views nb-stain" id="nbStain"'); has(pill, '<span className="vp-face" aria-hidden="true"'); has(pill, 'className="seg" id="stainSeg"');
+  has(dock, '<StainPill />');
+  has(glass, '.nb-views > .vp-face', 'the one glass list names the view pill\'s face, so the stain pill\'s is blurred with it');
+  has(glide, 'const SEL = \'.seg,', 'the sliding choice finds every .seg');
 });
 test('every dock-pill rule that names #viewSeg names #stainSeg beside it, so the one look is the one rule', () => {
   for (const [name, text] of [['app-10-thumb-dock.css', app10], ['tap-cells.css', cells]] as const)
-    for (const line of text.split('\n')) if (/\.nb-views[^{]*#viewSeg/.test(line.split('{')[0]!)) assert.match(line.split('{')[0]!, /:is\(#viewSeg, #stainSeg\)/, `${name}: ${line.slice(0, 80)}`);
+    for (const line of text.split('\n')) if (/\.nb-views[^{]*#viewSeg/.test(line.split('{')[0]!)) has(line.split('{')[0]!, ':is(#viewSeg, #stainSeg)', `${name}: ${line.slice(0, 80)}`);
 });
 test('the stain\'s own css states no glass, fill or choice look of its own: where it stands, the drop, the paddings and the arrival', () => {
   const block = css.slice(css.indexOf('/* The stain pill (docs/approved/stain-pill.md'));
   for (const prop of ['backdrop-filter', 'background:', 'box-shadow: 0 0 1px', 'color-mix(in srgb, var(--text) 9%']) assert.ok(!block.includes(prop), `no ${prop} here`);
-  assert.match(block, /> \.nb-views\.nb-stain \{ --nb-gap: 8px; --nb-h: 42px; bottom: calc\(100% \+ var\(--nb-gap\) \+ var\(--nb-h\) \+ var\(--nb-gap\)\)/);
+  has(block, '> .nb-views.nb-stain { --nb-gap: 8px; --nb-h: 42px; bottom: calc(100% + var(--nb-gap) + var(--nb-h) + var(--nb-gap))');
 });
 
 // ---- never clipped: the pill's width from its own stylesheet, at each screen width ----
@@ -153,9 +161,9 @@ test('the pill is never wider than the screen less 16 px, on every phone, an iPa
 });
 
 test('the zoom pill and the note stand over the pill\'s slot by the one published lift', () => {
-  assert.match(src('src/ui/shell/Shell.tsx'), /setProperty\('--stain-lift', px\(stain\)\)/);
-  for (const [f, re] of [['src/ui/css3d-over-2d.css', /\.zoom-pill \{[^}]*--stain-lift/], ['src/ui/shell/shell.css', /\.sh-toast \{[^}]*--stain-lift/], ['src/ui/case/guard.css', /\.zoom-pill \{[^}]*--stain-lift/], ['src/ui/case/guard.css', /\.sh-toast \{[^}]*--stain-lift/]] as const)
-    assert.match(src(f), re, f);
+  has(src('src/ui/shell/Shell.tsx'), 'setProperty(\'--stain-lift\', px(stain))');
+  for (const [f, head] of [['src/ui/css3d-over-2d.css', '.zoom-pill {'], ['src/ui/shell/shell.css', '.sh-toast {'], ['src/ui/case/guard.css', '.zoom-pill {'], ['src/ui/case/guard.css', '.sh-toast {']] as const)
+    has(rule(src(f), head), '--stain-lift', f);
 });
 
 // ---- the tissue changes in step with the pill's highlight: one time, one curve (owner, 2 Dec 2026) ----
@@ -166,14 +174,14 @@ test('the stain\'s crossing and the pill\'s sliding highlight are one time and o
   assert.equal(TRI_EASE_MS, D_SMALL, 'the stain takes the pill highlight\'s time'); assert.equal(triEase, easeMove, 'and its curve');
   // the highlight's own stylesheet takes the same two tokens, and the tokens' TS face is the CSS value
   const glide = src('src/ui/styles/app-11-deck-visuals.css');
-  assert.match(glide, /\.seg-glide\.glide-gpu::before \{[^}]*transition: translate var\(--d-small\) var\(--ease-move\), scale var\(--d-small\) var\(--ease-move\)/);
+  has(rule(glide, '.seg-glide.glide-gpu::before {'), 'transition: translate var(--d-small) var(--ease-move), scale var(--d-small) var(--ease-move)');
   const tokens = src('src/ui/styles/tokens.css');
   assert.equal(+/--d-small:\s*(\d+)ms/.exec(tokens)![1]!, D_SMALL); assert.ok(tokens.includes(`--ease-move: ${EASE_MOVE}`));
   const probe = cubicBezierOf(EASE_MOVE); for (const x of [0, .1, .25, .5, .75, .9, 1]) assert.equal(triEase(x), probe(x));
   assert.ok(triEase(.5) > .49 && triEase(.5) < .51 && triEase(0) === 0 && triEase(1) === 1);
   // the tissue plate that only changes the stain crosses on that time and curve, not its own
   const lob = src('src/scene/micro3d/lobule3d.ts');
-  assert.match(lob, /ms = stainOnly \? TRI_EASE_MS : PLATE_CROSS_MS/); assert.match(lob, /const e = stainOnly \? triEase\(this\.crossT\)/);
+  has(lob, 'ms = stainOnly ? TRI_EASE_MS : PLATE_CROSS_MS'); has(lob, 'const e = stainOnly ? triEase(this.crossT)');
 });
 
 // ---- the whole picture changes together: the fine fibres leave and return on the stain's own time and curve, and not before the rest (owner, 2 Dec 2026) ----
