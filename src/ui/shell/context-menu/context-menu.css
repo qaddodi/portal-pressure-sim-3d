@@ -55,7 +55,5 @@ html.thumb-ui .fcm[data-mode="sheet"] { --thumb-bot: max(var(--thumb-occ, 0px), 
 .fcm[data-mode="sheet"] .fcm-row { height: 44px; font-size: 16px; }
 .fcm-grab { display: block; width: 44px; height: 4px; border-radius: 2px; background: var(--border-strong); margin: 8px auto 0; }
 /* a finger on a wide screen (an iPad on its side): no dock to rest on, so the sheet stands at the foot as a card, centred */
-@media not all and (max-width: 1100px) and (orientation: portrait) {
-  .fcm[data-mode="sheet"] { left: 50%; right: auto; width: min(440px, calc(100vw - 16px)); translate: -50% 0; bottom: 8px; border-radius: var(--r-sheet); animation: fcm-in var(--d-small) var(--ease-arrive); }
-  .fcm[data-mode="sheet"].leaving { animation: none; opacity: 0; transition: opacity var(--d-flip) var(--ease-in); }
-}
+:where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .fcm[data-mode="sheet"] { left: 50%; right: auto; width: min(440px, calc(100vw - 16px)); translate: -50% 0; bottom: 8px; border-radius: var(--r-sheet); animation: fcm-in var(--d-small) var(--ease-arrive); }
+:where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .fcm[data-mode="sheet"].leaving { animation: none; opacity: 0; transition: opacity var(--d-flip) var(--ease-in); }

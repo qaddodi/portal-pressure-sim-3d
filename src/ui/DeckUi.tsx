@@ -5,7 +5,7 @@ import './deck-ui.css';
 import { useEngine } from '../engine/index.ts';
 import { useUi } from './ui-store.ts';
 import { stopsOf } from './deck/presenter-machine.ts';
-import { layoutOf, isSideways } from './layout/rules2d.ts';
+import { layoutClassOf } from './layout/rules2d.ts';
 import { slideClasses, slideVars } from './layout/slide-scale.ts';
 import { CardLayer } from './cards/CardLayer.tsx';
 import { CardBoundary } from './cards/CardBoundary.tsx';
@@ -96,12 +96,12 @@ export function DeckUi() {
   useLayoutEffect(() => { mark('deck-ui:committed'); }, []);
   useEffect(() => { mark('deck-ui:effects'); }, []);
 
-  const layout = layoutOf(vp.w, vp.h), sideways = isSideways(vp.w, vp.h);
+  const layout = layoutClassOf(vp.w, vp.h);
   // (the card layer's root classes and type variables: layout/slide-scale.ts)
   const vars = slideVars(vp.w, vp.h);
   const cls = `deck-ui ${slideClasses(vp.w, vp.h)}`;
   return (
-    <div ref={root} className={cls} tabIndex={-1} data-device={device} data-layout={layout} data-sideways={sideways || undefined} style={{ position: 'fixed', zIndex: 'var(--z-cards)' as unknown as number, ...vars }}>
+    <div ref={root} className={cls} tabIndex={-1} data-device={device} data-layout={layout} style={{ position: 'fixed', zIndex: 'var(--z-cards)' as unknown as number, ...vars }}>
       <div ref={probe} aria-hidden="true" style={{ position: 'absolute', visibility: 'hidden', pointerEvents: 'none', paddingTop: 'var(--safe-t)', paddingRight: 'var(--safe-r)', paddingBottom: 'var(--safe-b)', paddingLeft: 'var(--safe-l)' }} />
       {deck && hasStops && <ScopeLens />}   {/* (under the cards: the lens never covers one) */}
       {deck && hasStops && <PresenterBar />}

@@ -7,3 +7,8 @@
 .um-row[aria-current="true"] .um-sub { color: inherit; opacity: .8; }
 .hh-pv .hh-course { width: calc(100% - 28px); margin: 6px 14px 8px; }
 .um-pv-in h3 { text-wrap: balance; }
+/* the card's buttons (docs/approved/buttons.md): Open as a chart a text button on the title's row, Open patient and Play the case the foot's row (surface/Button.tsx ActionRow) */
+.hh-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 6px 6px 14px; }
+.hh-title > h3 { min-width: 0; margin: 0; }
+.hh-title > .ui-b { flex: none; }
+.hh-acts { padding: 2px 14px 0; }

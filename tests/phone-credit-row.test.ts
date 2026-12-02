@@ -27,10 +27,10 @@ test('the words card carries the credit line and the foot padding leaves its row
   const frame = readFileSync('src/ui/cards/CardFrame.tsx', 'utf8');
   assert.match(frame, /!data && \(lay === 'stack' \|\| lay === 'tab' \? surface\.startsWith\('pz-shade'\) : isSideways\(vp\.w, vp\.h\) && \(surface\.startsWith\('pz-shade'\) \|\| surface\.startsWith\('pz-panel'\)\)\) && <span className="pz-cred" aria-hidden="true">\{CREDIT\}<\/span>/);
   const css = readFileSync('src/ui/deck-ui.css', 'utf8');
-  assert.match(css, /@media \(min-height: 601px\) \{ \.deck-ui:is\(\[data-layout="stack"\], \[data-layout="tab"\]\) \.dk-card:not\(\[data-card="ladder"\]\) \.dk-in \{ padding-bottom: calc\(var\(--pad-y\) \+ 50px \+ 20px\)/);
+  assert.match(css, /@media \(min-height: 601px\) \{ \.deck-ui:is\(\[data-layout="phone"\], \[data-layout="tablet-tall"\]\) \.dk-card:not\(\[data-card="ladder"\]\) \.dk-in \{ padding-bottom: calc\(var\(--pad-y\) \+ 50px \+ 20px \+ var\(--key-rise, 0px\)\)/);
   assert.equal(CRED_ROW, 20, 'the CSS says 20 px');
   const chrome = readFileSync('src/ui/shell/chrome-3d.css', 'utf8');
-  assert.match(chrome, /\.deck-ui:is\(\[data-layout="stack"\], \[data-layout="tab"\]\):has\(\.pz-cred\) ~ \.sh-root\[data-mode="deck"\] \.stage-credit\.placed \{ opacity: 0; \}/, 'the floating credit yields only while a card carries its own row; a slide with a table alone (no words card) keeps one line (capture 2a54261a)');
+  assert.match(chrome, /\.deck-ui:is\(\[data-layout="phone"\], \[data-layout="tablet-tall"\]\):has\(\.pz-cred\) ~ \.sh-root\[data-mode="deck"\] \.stage-credit\.placed \{ opacity: 0; \}/, 'the floating credit yields only while a card carries its own row; a slide with a table alone (no words card) keeps one line (capture 2a54261a)');
   const two = readFileSync('src/ui/styles/app-05-presenter-cards.css', 'utf8');
   assert.match(two, /@media \(min-height: 601px\) \{\s*\.pz-shade\.stack:not\(\.tab\) \.pz-cred \{ display: block; position: absolute;/, '2D\'s own row rule is the one in use');
 });
@@ -72,7 +72,7 @@ test('an upright iPad: the words card carries the credit row, the pill stands CR
   assert.equal(b.y + b.h, vp.h - footReserve(vp) - 12 - CRED_ROW, 'the pill clears the row');
   assert.ok(w.y + w.h >= b.y + b.h + CRED_ROW, 'the row is under the pill, inside the card');
   const css = readFileSync('src/ui/deck-ui.css', 'utf8');
-  assert.match(css, /\.deck-ui:is\(\[data-sideways\], \[data-layout="tab"\]\) \.dk-card \.pz-cred \{ display: block;/);
+  assert.match(css, /\.deck-ui:is\(\[data-layout="phone-side"\], \[data-layout="tablet-tall"\]\) \.dk-card \.pz-cred \{ display: block;/);
   const src = readFileSync('src/ui/shell/Credit.tsx', 'utf8');
   assert.doesNotMatch(src, /lay === 'tab' && footShown/, 'no hunt on the tablet in a talk');
 });

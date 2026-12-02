@@ -2,6 +2,7 @@
 // value at the right, on one line. The liver and vessel cards, the IR TIPS editor, a slide's What if and Your guess, and Settings > Advanced all draw this
 // and nothing else; they pass what differs (the words, the value, where the dot stands, what the input does). The track, fill, dot and ring are the
 // shared `.range-wrap` (app-02-controls.css); the row's own look is slider-row.css.
+import { isValidElement } from 'react';
 import type { CSSProperties, InputHTMLAttributes, ReactNode, Ref } from 'react';
 
 export interface SliderRowProps {
@@ -26,7 +27,21 @@ export interface SliderRowProps {
 
 export const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 
+/** The words a node shows, as plain text: strings and numbers as they are, an element by its `text` prop (SwitchNum) or its children. */
+export function textOf(n: ReactNode): string {
+  if (n == null || typeof n === 'boolean') return '';
+  if (typeof n === 'string' || typeof n === 'number') return String(n);
+  if (Array.isArray(n)) return n.map(textOf).join('');
+  if (isValidElement(n)) {
+    const p = n.props as { text?: unknown; children?: ReactNode };
+    return typeof p.text === 'string' || typeof p.text === 'number' ? String(p.text) : textOf(p.children);
+  }
+  return '';
+}
+
 export function SliderRow({ name, value, frac, start, band, inputRef, input, after, className, dim, id }: SliderRowProps) {
+  // What a screen reader says is what the row shows ("20 weeks", not "20"), unless the site words it itself.
+  const spoken = input['aria-valuetext'] ?? (textOf(value).trim() || undefined);
   const style = { '--p': clamp01(frac), ...(start != null ? { '--s': clamp01(start) } : null) } as CSSProperties;
   return (
     <div className={`sl-row${className ? ` ${className}` : ''}`} data-dim={dim || undefined} data-ctl={id}>
@@ -34,7 +49,7 @@ export function SliderRow({ name, value, frac, start, band, inputRef, input, aft
       <div className="range-wrap" style={style}>
         {start != null ? <span className="sl-start" aria-hidden="true" /> : null}
         {band ? <span className="normal" title="Normal range" style={band} /> : null}
-        <input ref={inputRef} type="range" {...input} />
+        <input ref={inputRef} type="range" {...input} aria-valuetext={spoken} />
       </div>
       <b className="sl-v">{value}</b>
       {after ? <div className="sl-after">{after}</div> : null}

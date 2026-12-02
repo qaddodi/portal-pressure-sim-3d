@@ -85,7 +85,6 @@
 .select { height: 32px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface); padding: 0 28px 0 12px; font-size: var(--fs-14); appearance: none; -webkit-appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2385878F' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 8px center; background-size: 14px; max-width: 100%; cursor: pointer; }
-@media (pointer: coarse) { .select { font-size: 16px; } }   /* (iPhone Safari zooms the page when a control under 16 px takes focus: the Doppler vessel list did; an iPad is not zoomed, and 16 px reads well there too) */
 @media (hover: hover) { .select:hover { border-color: var(--border-strong); } }
 
 /* SVG anatomy: organs are quiet solid forms (fill, a soft shade inside the edge, a crisp
@@ -241,7 +240,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .switch span::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--light-ink); box-shadow: 0 1px 3px rgb(var(--black-rgb) / .25); transition: transform var(--d-small) var(--ease); transform-origin: left center; }
 .switch input:checked + span::after { transform: translateX(14px); transform-origin: right center; }
 /* A finger down widens the thumb 4 px toward where it travels (iOS's press cue); a checked one widens to the left so it stays inside the track. */
-/* (The same cue on the app's other switches, Settings' and the menus' (.mt-sw) first among them; each track is as wide as its thumb plus 4 px of travel.) */
+/* (The same cue on the app's other switches, Show's and Settings' (.sh-sw, the one row's switch) first among them; each track is as wide as its thumb plus 4 px of travel.) */
 @media (prefers-reduced-motion: no-preference) {
   /* (The widening is a stretch on the compositor (scaleX from the edge it leaves), not a width laid out again: the same 4 px.) */
 }
@@ -315,7 +314,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .menu-title { font-size: var(--fs-12); font-weight: 600; color: var(--text-3); padding: 8px 12px 4px; }
 .menu-item { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: calc(var(--r-sheet) - 8px); border: 0; background: transparent; cursor: pointer; font-size: var(--fs-14); text-align: left; color: var(--text); transition: none; }
 @media (hover: hover) { .menu-item { --hv-bg: var(--surface-2); } .menu-item:hover::before { opacity: 1 } }
-.menu-item:focus-visible, .lens-opt:focus-visible { outline-offset: -2px; }   /* (the ring sits inside its row, as the main menu's do, not over the rows beside it) */
+.menu-item:focus-visible, .rw:focus-visible { outline-offset: -2px; }   /* (the ring sits inside its row, as the main menu's do, not over the rows beside it) */
 .menu-item[aria-checked="true"] { font-weight: 600; }
 .menu-item.rec-on { color: var(--danger-ink); font-weight: 600; }   /* (Record window while it records: the word Stop in the warning's ink, no dot) */
 .menu-item.menu-static { cursor: default; color: var(--text-2); }   /* (the build row: its words are not a button; its two icons at the end are) */
@@ -329,32 +328,23 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 @media (pointer: coarse) { .build-row .bt-act { min-height: 40px; min-width: 40px; } }
 /* (A menu's rows keep their own height where the menu is shorter than they are together, and the menu scrolls: they shrank to their 40 px
    touch floor, which for a row with a two-line note (Blur effect, Always show HVPG) left its words over the next row on a phone held sideways.) */
-.menu > :is(.menu-item, .lens-opt, .menu-title, .menu-group) { flex-shrink: 0; }
+.menu > :is(.menu-item, .rw, .menu-title, .menu-group) { flex-shrink: 0; }
 .menu-group { display: flex; flex-direction: column; gap: 1px; }   /* (a titled group of rows: Settings, Help, Blood and Layers sort their rows the same way) */
 .menu-group + .menu-group { margin-top: 4px; padding-top: 4px; box-shadow: 0 -1px 0 var(--hairline); }   /* (a hairline between groups, drawn by a shadow: no extra box to lay out) */
 .menu-group > .menu-title { padding-top: 6px; }
-@media (pointer: coarse) { .menu-item, .lens-opt { min-height: 40px; } }   /* (a finger's 40 px: these rows were 36.3 px) */
+@media (pointer: coarse) { .menu-item { min-height: 40px; } }   /* (a finger's 40 px: these rows were 36.3 px) */
 .menu-item :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--text-2); } .menu-item .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
 .menu-item .mi-check { width: var(--ic-s); height: var(--ic-s); stroke: var(--accent); stroke-width: 2.4; fill: none; opacity: 0; } .menu-item .mi-check.ic { -webkit-mask-image: url("../brand/icons/icons-b.png"); mask-image: url("../brand/icons/icons-b.png"); background-color: var(--accent); }
 .menu-item .mi-trail { margin-left: auto; }
 .layers-pop { width: min(360px, calc(100vw - 16px)); }
 .layers-pop .menu-title { display: flex; align-items: baseline; justify-content: space-between; }
 .layers-pop .menu-title .kb { font-size: var(--fs-12); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-3); }
-.lens-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 2px 8px 8px; }
 .lens { display: grid; grid-template-columns: 1fr; gap: 2px; text-align: left; padding: 8px 8px; border-radius: calc(var(--r-sheet) - 8px); border: 1px solid var(--border); background: transparent; cursor: pointer; color: var(--text); font: inherit; }
 @media (hover: hover) { .lens { --hv-bg: var(--surface-2); } .lens:hover::before { opacity: 1 } }
-.lens.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
-.lens-sw { height: 6px; border-radius: 3px; margin-bottom: 4px; }
-.lens-t { font-size: var(--fs-14); font-weight: 600; }
-.lens-d { font-size: var(--fs-12); line-height: 1.35; color: var(--text-2); text-wrap: balance; }   /* (two even lines, never a lone word: "Where the resistance / lives") */
-.lens:not(.lens-opt) { align-content: start; }   /* (a Colored by card beside a taller one keeps its swatch, title and line at the top; a menu row keeps centring in its 40 px touch height) */
 /* A phone lists the lenses in one column, one compact row each: the color bar, the name, and the
    description on one line under it. */
 @media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .lens-grid { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 0 4px 4px; }
   .lens { grid-template-columns: 36px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; row-gap: 0; align-items: center; padding: 6px 8px; border-color: transparent; background: transparent; }
-  .lens.on { box-shadow: none; }
-  .lens-sw { grid-row: 1 / 3; margin: 0; }
 }
 .menu-item[aria-checked="true"] .mi-check { opacity: 1; }
 .menu-item .kb { margin-left: auto; font-size: var(--fs-12); color: var(--text-3); }
@@ -379,13 +369,12 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 /* (13 Nov 2026, menu recs P4) A page pushed inside a menu (History and Help from Settings, util.js menuPush): it lies over the menu's rows at the
    menu's own height and scrolls by itself; the rows under it slide away left and take no touch. */
 .menu-root { display: flex; flex-direction: column; gap: 1px; flex-shrink: 0; }
-.menu-root > :is(.menu-item, .lens-opt, .menu-title, .menu-group) { flex-shrink: 0; }
+.menu-root > :is(.menu-item, .rw, .menu-title, .menu-group) { flex-shrink: 0; }
 .menu.pushed.pushed { overflow: hidden; }
 .menu-page { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; gap: 1px; padding: 8px 8px calc(10px + var(--safe-b)); overflow: auto; overscroll-behavior: contain; }
 .menu-page > * { flex-shrink: 0; }
 .menu-page .menu-back { flex: none; width: auto; color: var(--accent); font-weight: 600; gap: 2px; padding: 8px 10px 8px 4px; }
 .menu-page .menu-back .ic { width: 18px; height: 18px; }
-.menu.as-sheet .lens-d { white-space: normal; }
 /* (13 Nov 2026, menu recs P2) Every menu sheet has the same head as the cards: its title on the left, a 44 px close button on the right, no grabber. */
 .sheet-head { display: none; }
 .menu.as-sheet .sheet-head { display: flex; flex: none; align-items: center; gap: 4px; min-height: 44px; margin: -6px -4px 2px; padding-left: 12px; font: 600 var(--fs-16)/1.2 var(--font-ui); color: var(--text); }
@@ -444,10 +433,9 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .modal .body > div > :first-child { margin-top: 0; }
 .modal .lede { font-size: var(--fs-16); line-height: 1.55; color: var(--text); margin: 0 0 20px; text-wrap: pretty; }
 .modal [data-sec] { scroll-margin-top: 96px; }   /* (a jump to Keyboard shortcuts or References lands clear of the sticky header) */
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .cut-table th, .cut-table td:first-child { white-space: normal; }   /* (About, Status colors: its first column was wider than a phone's dialog) */
-  .cut-table td:first-child { min-width: 7.5em; }
-}
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .cut-table th,
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .cut-table td:first-child { white-space: normal; }   /* (About, Status colors: its first column was wider than a phone's dialog) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .cut-table td:first-child { min-width: 7.5em; }
 .modal p { line-height: 1.6; color: var(--text-2); margin: 0 0 12px; }
 /* A link in a dialog (the author's tools, PubMed) in the accent ink, underlined clear of the letters, not the browser's own blue and purple; the line eases on hover. */
 .modal a:not(.btn) { color: var(--accent-ink); text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: .18em; text-decoration-thickness: 1px; transition: none; }

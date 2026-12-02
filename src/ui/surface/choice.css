@@ -1,0 +1,12 @@
+/* A choice between words, told by weight (surface/Choice.tsx). One of the two stylesheets that paint a chosen state (tests/chosen-paint.test.ts).
+   Each word is a full-height target (--hit) with no visible box, at the size of the words around it (the group's own font-size); the chosen word is 600 in --text, the others 500 in --text-2; weight and colour ease. */
+.chc { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
+.chc-w { position: relative; display: inline-grid; align-items: center; min-height: var(--hit, 44px); padding: 0 8px; border: 0; border-radius: var(--r-control);
+  background: none; color: var(--text-2); font-family: var(--ui); font-size: inherit; font-weight: 500; line-height: 1.2; cursor: pointer;
+  transition: color var(--d-small) var(--ease-arrive), font-weight var(--d-small) var(--ease-arrive); }
+/* the chosen width from the first frame: a heavy copy of the words, hidden, in the same grid cell */
+.chc-w::after { content: attr(data-w); grid-area: 1 / 1; font-weight: 600; visibility: hidden; height: 0; overflow: hidden; white-space: nowrap; }
+.chc-w > .chc-t { grid-area: 1 / 1; white-space: nowrap; }
+.chc-w[aria-pressed="true"] { color: var(--text); font-weight: 600; }
+@media (hover: hover) { .chc-w:not([aria-pressed="true"]):hover { color: var(--text); } }
+@media (forced-colors: active) { .chc-w[aria-pressed="true"] { color: Highlight; } }

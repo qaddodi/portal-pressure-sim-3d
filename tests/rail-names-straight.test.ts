@@ -50,7 +50,7 @@ test('the names are straight and never shrunk under 12 px; only a container unde
   assert.deepEqual(tilted, [], 'no other rule tilts the names');
   assert.doesNotMatch(css, /@container \(max-width: 470px\)/);
   const sides = readFileSync('src/ui/styles/guideline-sides.css', 'utf8');
-  assert.match(sides, /@media \(orientation: landscape\) and \(max-height: 500px\)[\s\S]*\.pz \.pz-rail \.n \{[^}]*rotate: -60deg/, 'a phone on its side is the one other place that tilts (its card is 290 to 354 px)');
+  assert.match(sides, /:where\(:root\[data-layout="phone-side"\]\) \.pz \.pz-rail \.n \{[^}]*rotate: -60deg/, 'a phone on its side is the one other place that tilts (its card is 290 to 354 px)');
 });
 
 test('the Mac (the capture\'s 27.2) reads straight: its card holds the names even with the widest padding', () => {

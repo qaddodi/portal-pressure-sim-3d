@@ -1,5 +1,5 @@
 // The one raised control of two to four parts (docs/HUMANIZED-DESIGN.md section 3, "A choice has two allowed looks"; the button system review, 2 Dec 2026): a recessed track and the chosen
-// part lifted on it, at the button's height (--ui-b-h) and the card's radius. The Chart's Story | What to graph is the first; the other copies (.seg, .ac-seg, .sr-seg, .cmp-seg, .dop-seg)
+// part lifted on it, at the button's height (--hit) and the card's radius. The Chart's Story | What to graph is the first; the other copies (.seg, .ac-seg, .sr-seg, .cmp-seg, .dop-seg)
 // move onto it as their surfaces are touched (docs/approved/buttons.md).
 import './button.css';
 

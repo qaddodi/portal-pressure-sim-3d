@@ -196,8 +196,9 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   // an event row's height and its first baseline follow the words' size (a tablet's type is bigger than 12 px): the first row's letters never rise above the card (the nightly walk's iPad finding)
   const rowH = Math.max(ROW_H, Math.ceil(fs * 1.35)), base0 = Math.max(12, Math.ceil(fs * BASELINE_EM) + 2);
   // the room right of the plot holds each line's reading at its end (direction A: the reading stands at the end of the line it reads, never in a second place)
-  const lead = leadOf(W, fs), endCap = phone ? Math.round(W * 0.22) : 150;
-  const endWord = (m: Measure, v: number): string => { const val = (m.row ?? m.words)(v); const both = `${m.short} ${val}`; return measure(both, fs, 600) + 12 <= endCap ? both : val; };
+  const lead = leadOf(W, fs);
+  // (a reading is always said with its name: a bare "12.8" beside four lines read as nobody's, 2 Dec; the room right of the plot widens to the widest, up to its cap below)
+  const endWord = (m: Measure, v: number): string => `${m.short} ${(m.row ?? m.words)(v)}`;
   const endMs = MEASURES_ON(inp);
   // (the widest of the words a measure's readings take: a word reading, "Moderate", is wider than its number)
   const widest = (m: Measure): number => {
@@ -402,8 +403,10 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     for (const cut of g.s.cuts) {
       const ink = cut.ink === 'danger' ? inkOf(pal, 'danger') : cut.ink === 'text-2' ? t2 : t3;
       shapes.push({ k: 'line', x1: L, y1: Y(cut.v), x2: W - R, y2: Y(cut.v), pen: pen(pal.alpha(ink, 0.75), 1, { dash: [2, 4] }) });
-      say({ x: W - R - 4, y: Y(cut.v) + (cut.below ? 15 : -5), s: cut.word, color: ink, anchor: 'end', size: fs });
-      blockText(W - R - 4, Y(cut.v) + (cut.below ? 15 : -5), measure(cut.word, fs, 400), 'end');
+      // (a word under its line stays inside its lane: in a short lane "CSPH 10" stood on the axis's own words, 2 Dec)
+      const cy = cut.below ? Math.min(Y(cut.v) + 15, g.t + g.h - 3) : Y(cut.v) - 5;
+      say({ x: W - R - 4, y: cy, s: cut.word, color: ink, anchor: 'end', size: fs });
+      blockText(W - R - 4, cy, measure(cut.word, fs, 400), 'end');
     }
   }
   // the x axis
@@ -651,6 +654,8 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
 }
 
 /** The strip under the chart: the whole run as one thin line, the events as ticks, the window between its two grips. */
+/** the narrowest the stay strip draws the window's frame, px */
+export const STRIP_MIN_PX = 10;
 export function stripFrame(inp: BigIn, c: ChartCtx, lead: { L: number; R: number }): { frame: Frame; geo: { L: number; R: number; X(d: number): number; dayAt(x: number): number; h: number } } {
   const pal = c.pal, W = Math.max(120, Math.round(c.w)), H = 34, { L, R } = lead, pw = W - L - R;
   const [f0, f1] = inp.full, fs = Math.max(1e-6, f1 - f0);
@@ -659,12 +664,22 @@ export function stripFrame(inp: BigIn, c: ChartCtx, lead: { L: number; R: number
   shapes.push({ k: 'line', x1: L, y1: H - 0.5, x2: W - R, y2: H - 0.5, pen: pen(hair2, 1) });
   for (const e of inp.lines) shapes.push({ k: 'line', x1: X(e.at), y1: 2, x2: X(e.at), y2: H, pen: pen(pal.alpha(toneInk(pal, e.tone), e.tone === 'change' ? 0.8 : 0.45), 1) });
   const lead1 = ['pv', 'wedge', 'hv', 'ivc', 'ra', 'var', 'sv', 'smv'].find((id) => inp.on.includes(id) && inp.series[id]);
-  const s = lead1 ? inp.series[lead1]! : inp.hvpg;
+  const visits = inp.visits ?? inp.rec?.visits() ?? [];
+  // (the strip draws the same one record as the plot: the day points with each visit's own readings laid in, view.ts joinedSeries)
+  const s = joinedSeries(inp.rec, visits, lead1 ?? 'hvpg', lead1 ? inp.series[lead1] : inp.hvpg);
   if (s && s.x.length > 1) {
     const peak = Math.max(1e-6, maxOf(s)), Y = (v: number) => H - 5 - v / peak * (H - 12);
     shapes.push({ k: 'path', pts: pointsIn(s, f0, f1, X, Y), pen: pen(pal.alpha(lead1 ? colourOf(pal, MEASURE_OF[lead1]!.tok) : colourOf(pal, HVPG.tok), 0.9), 1.4) });
   }
-  const a = X(inp.win[0]), b = X(inp.win[1]), shade = pal.alpha(pal.tok('surface'), 0.62);
+  // each day's time at the bedside is a bead on the strip, where it truly is (the stay strip as the navigator, direction A step 5): the minutes the plot opens into are seen across the stay
+  for (const v of bedsideDays(visits)) {
+    if (v.b < f0 || v.a > f1) continue;
+    shapes.push({ k: 'circle', cx: X((Math.max(f0, v.a) + Math.min(f1, v.b)) / 2), cy: H - 4, r: 3, fill: pal.tok('accent'), pen: pen(pal.tok('surface'), 1) });
+  }
+  // the window's frame is never thinner than a finger's sliver: a 10 s window over 120 days is a few thousandths of a pixel, and the frame was lost (STRIP_MIN_PX, about its middle)
+  let a = X(inp.win[0]), b = X(inp.win[1]);
+  if (b - a < STRIP_MIN_PX) { const m = (a + b) / 2; a = Math.max(L, Math.min(W - R - STRIP_MIN_PX, m - STRIP_MIN_PX / 2)); b = a + STRIP_MIN_PX; }
+  const shade = pal.alpha(pal.tok('surface'), 0.62);
   if (a > L) shapes.push({ k: 'rect', x: L, y: 0, w: a - L, h: H, fill: shade });
   if (b < W - R) shapes.push({ k: 'rect', x: b, y: 0, w: W - R - b, h: H, fill: shade });
   shapes.push({ k: 'line', x1: a, y1: 0.5, x2: b, y2: 0.5, pen: pen(pal.alpha(pal.tok('text-3'), 0.6), 1) }, { k: 'line', x1: a, y1: H - 0.5, x2: b, y2: H - 0.5, pen: pen(pal.alpha(pal.tok('text-3'), 0.6), 1) });

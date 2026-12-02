@@ -99,7 +99,8 @@
    1.7 before, a 23 px body). On its side 1.3 times, as more does not fit 390 px of height. */
 .pz.stack .pz-text, .pz.stack .pz-panel { --pk: 1.45; }
 .pz.stack.tab .pz-text, .pz.stack.tab .pz-panel { --pk: 1.39; }
-@media (orientation: landscape) and (max-height: 500px) { .pz-text, .pz-panel { --pk: 1.3; } }
+:where(:root[data-layout="phone-side"]) .pz-text,
+:where(:root[data-layout="phone-side"]) .pz-panel { --pk: 1.3; }
 /* A phone held sideways (or a window under 500 px tall): the words use the phone's sizes, 1.4 times the roles, as upright
    (a 22 px line under a 42 px title no longer crowds a 300 px column); the title is the value role, the lines the label role. */
 .pz.low .pz-text { --pk: 1.4; --s-cap: calc(var(--t-cap) * var(--ts, 1) * var(--pk)); --s-lab: calc(var(--t-lab) * var(--ts, 1) * var(--pk)); --s-body: calc(var(--t-body) * var(--ts, 1) * var(--pk));
@@ -110,16 +111,15 @@
 /* A phone held sideways, fitted to its 390 px of height (Mohammad, 3 Nov 2026, "size the cards so they fit iPhone landscape"): the Mac and iPad
    landscape cards stacked at the left, but with the margins and padding the old sideways card had: 10 px from the top and bottom, 14 px of
    padding, about 340 px wide, and the left edge clear of the Dynamic Island (presenter.js keeps the top and bottom margin without the inset). */
-@media (orientation: landscape) and (max-height: 500px) {
-  :root { --pz-cm: 10px; --pz-cp: 14px; --pz-cw: min(340px, calc(42vw + 28px)); }
-  .pz-shade.pz-card:not(.stack) { left: max(10px, var(--safe-l)); }
-  .pz.pz-card:not(.stack) .pz-text, .pz.pz-card:not(.stack) .pz-data.under { left: calc(max(10px, var(--safe-l)) + var(--pz-cp)); }
-}
-@media (orientation: landscape) and (max-height: 500px) { .pz.low .pz-data { top: 8px; max-height: calc(100% - 8px - max(var(--pz-cm), calc(var(--safe-b) + 8px)) - 44px - 4px); max-width: calc(58vw - 50px); } }   /* (partly open: its sheet's edge below it, .pz-lip) */
+:root:where([data-layout="phone-side"]) { --pz-cm: 10px; --pz-cp: 14px; --pz-cw: min(340px, calc(42vw + 28px)); }
+:where(:root[data-layout="phone-side"]) .pz-shade.pz-card:not(.stack) { left: max(10px, var(--safe-l)); }
+:where(:root[data-layout="phone-side"]) .pz.pz-card:not(.stack) .pz-text,
+:where(:root[data-layout="phone-side"]) .pz.pz-card:not(.stack) .pz-data.under { left: calc(max(10px, var(--safe-l)) + var(--pz-cp)); }
+:where(:root[data-layout="phone-side"]) .pz.low .pz-data { top: 8px; max-height: calc(100% - 8px - max(var(--pz-cm), calc(var(--safe-b) + 8px)) - 44px - 4px); max-width: calc(58vw - 50px); }   /* (partly open: its sheet's edge below it, .pz-lip) */
 /* (Except the summary table: its five to seven columns only fit a phone at the roles' own size.) */
 .pz.stack .pz-table { --s-cap: calc(var(--t-cap) * var(--ts, 1)); --s-lab: calc(var(--t-lab) * var(--ts, 1)); --s-body: calc(var(--t-body) * var(--ts, 1)); --s-val: calc(var(--t-val) * var(--ts, 1)); }
-@media (orientation: landscape) and (max-height: 500px) { .pz .pz-table { --s-cap: calc(clamp(12px, calc(1.733 * var(--pzh)), 21px) * var(--ts, 1)); --s-lab: calc(clamp(14px, calc(2.022 * var(--pzh)), 24.5px) * var(--ts, 1));
-  --s-body: calc(clamp(17px, calc(2.311 * var(--pzh)), 28px) * var(--ts, 1)); --s-val: calc(clamp(20px, calc(3.178 * var(--pzh)), 38.5px) * var(--ts, 1)); } }
+:where(:root[data-layout="phone-side"]) .pz .pz-table { --s-cap: calc(clamp(12px, calc(1.733 * var(--pzh)), 21px) * var(--ts, 1)); --s-lab: calc(clamp(14px, calc(2.022 * var(--pzh)), 24.5px) * var(--ts, 1));
+  --s-body: calc(clamp(17px, calc(2.311 * var(--pzh)), 28px) * var(--ts, 1)); --s-val: calc(clamp(20px, calc(3.178 * var(--pzh)), 38.5px) * var(--ts, 1)); }
 .pz-kick { display: flex; align-items: center; gap: .55em; font: var(--caps-w) var(--s-cap)/1.2 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--site, var(--text-3)); }
 /* The site tag above a slide's title: which level the block sits at, a quiet pill in the level's colour, smaller than any text on the card. */
 .pz-site { align-self: flex-start; display: inline-flex; align-items: center; gap: .45em; margin-bottom: -.15em; padding: .2em .6em; border-radius: var(--r-pill); font: 600 max(12px, calc(var(--s-cap) * .75))/1.1 var(--font-ui); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; color: color-mix(in srgb, var(--site) 80%, var(--text)); background: color-mix(in srgb, var(--site) 13%, transparent); }
@@ -386,10 +386,10 @@
 /* An upright tablet: the case card is the teaching card's width (70%, centred as it is), as tall as its words need, centred both ways (Mohammad, 17 Oct). */
 .pz.stack.tab .pz-case { width: 70%; }
 .pz-case-p { align-self: stretch; margin: 0; text-align: center; font: 500 calc(var(--s-body) * var(--case-k, var(--case-max)))/1.25 var(--font-display); letter-spacing: -.01em; color: var(--text); text-wrap: pretty; }
-/* A card's action (CardAction.tsx: Show answer): its own role, a tinted button with an accent edge, centred under the words at the card's text size, never the compare chip's outline. */
-.pz-act { appearance: none; align-self: center; margin-top: clamp(4px, calc(.8 * var(--pzh)), 12px); min-height: 40px; padding: .5em 1.4em; border: 1px solid var(--accent); border-radius: 10px; font: 600 var(--s-body)/1.1 var(--font-ui); color: var(--text); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); cursor: pointer; white-space: nowrap; transition: scale var(--d-flip) var(--ease); }
-.pz-act:active { scale: .97; }
-.pz-act:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* A card's action (CardAction.tsx: Show answer; InteractControls.tsx: Show answer, Lock in): the one primary Button (surface/button.css draws it), placed here: centred under the words
+   at its natural width, across the card on a phone (docs/approved/buttons.md, a slide card). Never the compare chip. */
+.pz-act, .pz-int-go { align-self: center; margin-top: clamp(4px, calc(.8 * var(--pzh)), 12px); }
+html.thumb-ui :is(.pz-act, .pz-int-go) { align-self: stretch; }
 .pz-veil { position: absolute; inset: 0; background: color-mix(in srgb, var(--stage-bg) 92%, transparent); opacity: 0; transition: opacity var(--d-surface) var(--ease); }
 .pz-veil.on { opacity: 1; }
 .pz-panel { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(1560px, calc(100% - 2 * max(clamp(16px, 3vw, 64px), var(--safe-l), var(--safe-r)))); max-height: calc(100% - 2 * clamp(16px, calc(4 * var(--pzh)), 56px)); overflow: clip; display: flex; flex-direction: column; gap: clamp(12px, calc(2.4 * var(--pzh)), 32px); padding: clamp(18px, calc(3.4 * var(--pzh)), 44px) clamp(20px, 3vw, 52px); background: var(--surface); border: 1px solid var(--border); border-radius: clamp(18px, calc(2.6 * var(--pzh)), 32px); box-shadow: var(--shadow-3); pointer-events: auto; animation: fade-rise var(--d-surface) var(--ease) both; transition: opacity var(--d-small) var(--ease), transform var(--d-small) var(--ease); }   /* (a centred card that grows (the quick check's answers) hangs its top where its open height centres: it lengthens downward, nothing above moves: 7d) */
@@ -516,38 +516,40 @@
 .pz-cutl b { font-weight: 600; }
 .pz-table td.rel[data-rate] { color: var(--text); }
 @media (max-width: 520px) { .pz-table th, .pz-table td { padding: .5em .35em; } .pz-table tbody th { padding-left: .7em; } .pz-table thead th { letter-spacing: .02em; } .pz-table tbody th .pz-kick { letter-spacing: .02em; } }
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .pz-table th, .pz-table td { padding: .5em .5em; }
-  /* A phone (and an upright tablet) fits the table to its width, one compact line per row: the name (under its heading, in the site's colour, where the row starts one), the value columns,
-     then ascites as a narrow last column; a note goes on a small line under. The column heads stay in view.
-     --nc: the number of value columns; --asc-w: the ascites column (0 when there is none). */
-  .pz-table { overflow: clip; border-radius: 12px; }   /* (clip, not hidden: the heads still stick to the card) */
-  .pz-table table, .pz-table thead, .pz-table tbody { display: block; }
-  .pz-table table { font-size: var(--s-body); }
-  .pz-table tr { display: grid; grid-template-columns: minmax(7.5rem, 1.8fr) repeat(var(--nc, 7), minmax(0, 1fr)) var(--asc-w, 0px); align-items: center; }
-  .pz-table td[colspan="2"] { grid-column: span 2; }
-  .pz-table thead th.num { padding-inline: 2px; font-size: 12px; letter-spacing: -.01em; }   /* (12 px: where a column is too narrow for the word the heads wrap, slant or stagger, css3d-over-2d.css) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table th,
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td { padding: .5em .5em; }
+/* A phone (and an upright tablet) fits the table to its width, one compact line per row: the name (under its heading, in the site's colour, where the row starts one), the value columns,
+   then ascites as a narrow last column; a note goes on a small line under. The column heads stay in view.
+   --nc: the number of value columns; --asc-w: the ascites column (0 when there is none). */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table { overflow: clip; border-radius: 12px; }   /* (clip, not hidden: the heads still stick to the card) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table table,
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead,
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table tbody { display: block; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table table { font-size: var(--s-body); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table tr { display: grid; grid-template-columns: minmax(7.5rem, 1.8fr) repeat(var(--nc, 7), minmax(0, 1fr)) var(--asc-w, 0px); align-items: center; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td[colspan="2"] { grid-column: span 2; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead th.num { padding-inline: 2px; font-size: 12px; letter-spacing: -.01em; }   /* (12 px: where a column is too narrow for the word the heads wrap, slant or stagger, css3d-over-2d.css) */
 
-  .pz-table tbody th[scope="row"] { padding-right: 8px !important; }
-  .pz-table thead { position: sticky; top: -16px; z-index: 2; }   /* (the card's padding: the heads stick to its top edge) */
-  .pz-table thead tr { background: var(--surface-2); border-radius: 12px 12px 0 0; }
-  .pz-table thead th { padding: .7em 1px; font-size: var(--s-cap); line-height: 1.15; letter-spacing: 0; overflow-wrap: normal; white-space: normal; text-align: center; }
-  .pz-table thead th:first-child { text-align: left; padding-left: 10px; }
-  .pz-table thead th:not(.num):not(:first-child):not(.ah) { display: none; }
-  .pz-table th, .pz-table td { padding: .5em .1em; }
-  .pz-table tbody th[scope="row"] { display: block; padding: .55em 4px .55em 10px; min-width: 0; }
-  .pz .pz-table tbody th .pz-kick { display: block; width: auto; background: none; font-size: var(--s-cap); overflow-wrap: normal; }   /* (the heading in words and its site's colour over the name, as on the wide table and the tablet's note columns: a coloured stroke said nothing on its own, and the same stroke on every row of a treatment table said even less) */
-  .pz-table .tn { min-width: 0; margin: 0; font-size: var(--s-lab); line-height: 1.15; overflow-wrap: normal; -webkit-hyphens: manual; hyphens: manual; }
-  .pz-table .tw { display: block; min-width: 0; }
-  .pz-table .vs { font-size: var(--s-cap); }
-  .pz-table td.num { font-size: var(--s-body); } .pz-table td.num.bp { white-space: normal; text-wrap: balance; padding-inline: 2px; }   /* ("117/69 (82)" is wider than a phone's column: it breaks at its space, and no longer runs into the next, 16 Nov 2026) */
-  .pz-table .pz-arr .pz-ag { height: .85em; }
-  .pz-table td.asc { padding: .3em 6px .3em 2px; font-size: var(--s-cap); line-height: 1.3; white-space: normal; text-align: left; }
-  .pz-table td.asc .ap { display: block; white-space: nowrap; }
-  .pz-table td.asc small { font-size: .85em; text-transform: uppercase; letter-spacing: .03em; color: var(--text-3); }
-  .pz-table td.asc .sep { display: none; }   /* (no separator between the two stacked lines) */
-  .pz-table td.note { grid-column: 1 / -1; padding: 0 10px .6em 10px; font-size: var(--s-cap); text-align: left; }   /* (under the name) */
-}
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table tbody th[scope="row"] { padding-right: 8px !important; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead { position: sticky; top: -16px; z-index: 2; }   /* (the card's padding: the heads stick to its top edge) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead tr { background: var(--surface-2); border-radius: 12px 12px 0 0; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead th { padding: .7em 1px; font-size: var(--s-cap); line-height: 1.15; letter-spacing: 0; overflow-wrap: normal; white-space: normal; text-align: center; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead th:first-child { text-align: left; padding-left: 10px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead th:not(.num):not(:first-child):not(.ah) { display: none; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table th,
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td { padding: .5em .1em; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table tbody th[scope="row"] { display: block; padding: .55em 4px .55em 10px; min-width: 0; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz .pz-table tbody th .pz-kick { display: block; width: auto; background: none; font-size: var(--s-cap); overflow-wrap: normal; }   /* (the heading in words and its site's colour over the name, as on the wide table and the tablet's note columns: a coloured stroke said nothing on its own, and the same stroke on every row of a treatment table said even less) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table .tn { min-width: 0; margin: 0; font-size: var(--s-lab); line-height: 1.15; overflow-wrap: normal; -webkit-hyphens: manual; hyphens: manual; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table .tw { display: block; min-width: 0; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table .vs { font-size: var(--s-cap); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.num { font-size: var(--s-body); } :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.num.bp { white-space: normal; text-wrap: balance; padding-inline: 2px; }   /* ("117/69 (82)" is wider than a phone's column: it breaks at its space, and no longer runs into the next, 16 Nov 2026) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table .pz-arr .pz-ag { height: .85em; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.asc { padding: .3em 6px .3em 2px; font-size: var(--s-cap); line-height: 1.3; white-space: normal; text-align: left; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.asc .ap { display: block; white-space: nowrap; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.asc small { font-size: .85em; text-transform: uppercase; letter-spacing: .03em; color: var(--text-3); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.asc .sep { display: none; }   /* (no separator between the two stacked lines) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.note { grid-column: 1 / -1; padding: 0 10px .6em 10px; font-size: var(--s-cap); text-align: left; }   /* (under the name) */
 .pz-table tbody tr.static { cursor: default; }
 @media (hover: hover) { .pz-table tbody tr.static:hover { background: none; } }
 /* A row still computing has empty cells (never "…"); when its patient arrives the numbers fade in. */

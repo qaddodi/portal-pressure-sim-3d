@@ -3,6 +3,7 @@
 // the entry rules as a checklist and its source. Forest: every trial's primary ratio on one scale, the closest in full ink. The decisions are trials-model.ts (the 2D app's, kept); the drawings are the B10 cards.
 // The Tests card (B11) mounts this pane; it renders on its own too (?trials, src/ui/trials/mount.tsx).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Choice } from '../surface/Choice.tsx';
 import { useEngine, latest, patient } from '../../engine/index.ts';
 import { PRESETS } from '../../engine/hales/portal/scenario.js';
 import { TrialCard } from '../charts/trial/TrialCard.tsx';
@@ -212,9 +213,9 @@ export function TrialsPane() {
                   <span className="tr-ft">{label}</span><span className="tr-fc"><span className="tr-fn">{items.length}</span><span className="tr-chev" aria-hidden="true" /></span>
                 </button>
                 {k === 'no' ? (
-                  <div className="tr-chips" role="group" aria-label="What these trials need">
-                    {chips.map((c) => <button key={c.key} type="button" className="tr-chip" data-chip={c.key} aria-pressed={chip === c.key} onClick={() => { setChip(chip === c.key ? null : c.key); setFolds((f) => ({ ...f, no: true })); }}>{c.label}<b>{c.ids.length}</b></button>)}
-                  </div>
+                  <Choice className="tr-chips" itemClass="tr-need" label="What these trials need" value={chip}
+                    items={chips.map((c) => ({ id: c.key, words: `${c.label} ${c.ids.length}`, more: null }))}
+                    onPick={(k) => { setChip(chip === k ? null : k); setFolds((f) => ({ ...f, no: true })); }} />
                 ) : null}
                 <Fold className="tr-fb" open={fold}><div className="tr-items" id={`tr-items-${k}`}>{rowsOf(false)}</div></Fold>
               </section>

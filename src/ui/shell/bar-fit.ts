@@ -4,6 +4,8 @@
 // on one line (s), the short form on two lines at 12 px (s2), then the compact form on two lines (c2); an upright phone starts at s2 (fitScenarioName).
 // Pure steps here, so a test can run the rule; the page reads its boxes in barFit() (on a resize or a change of the bar, never per frame).
 
+import { isSheetLayout, type LayoutClass } from '../layout/layout-class.ts';
+
 export const NAME_FORMS = ['l', 's', 's2', 'c2'] as const, NAME_FORMS_NARROW = ['s2', 'c2'] as const;
 export type NameForm = (typeof NAME_FORMS)[number];
 
@@ -24,7 +26,8 @@ export function pickForm(forms: readonly NameForm[], fits: (f: NameForm) => bool
 }
 
 /** Measure and set the bar's step and the name's form. Reads layout; call it from a resize or a ResizeObserver task, never in a frame. */
-export function barFit(bar: HTMLElement, thumb: boolean, wide: boolean, prevWas?: number): number {
+export function barFit(bar: HTMLElement, layout: LayoutClass, prevWas?: number): number {
+  const thumb = isSheetLayout(layout), wide = layout === 'wide';
   const q = (s: string) => bar.querySelector<HTMLElement>(s);
   const name = q('#scenarioName');
   const cs = getComputedStyle(bar);
@@ -33,7 +36,7 @@ export function barFit(bar: HTMLElement, thumb: boolean, wide: boolean, prevWas?
   if (avail <= 0) return was;   // (a bar not laid out keeps the step it had)
   if (name?.dataset.form) name.dataset.form = 'l';   // (measured with the full name, so the name's form never moves the bar's step)
   bar.classList.remove('two-rows');
-  const steps = wide || matchMedia('(orientation: landscape)').matches ? 3 : 0;
+  const steps = wide || layout === 'phone-side' ? 3 : 0;
   const need = () => barNeed({ id: q('.tb-id')?.scrollWidth ?? 0, seg: bar.querySelector('#viewSeg') ? (q('#viewSeg')?.offsetWidth ?? 0) : 0, right: q('.sb-right')?.offsetWidth ?? 0, actions: q('.top-right')?.scrollWidth ?? 0 });
   if (thumb) bar.dataset.fit = '0';
   else {
@@ -48,6 +51,3 @@ export function barFit(bar: HTMLElement, thumb: boolean, wide: boolean, prevWas?
   }
   return +(bar.dataset.fit || 0) + (bar.classList.contains('two-rows') ? 1 : 0);
 }
-
-/** 2D util.js PHONE_MQ: a phone upright or on its side, and a tablet held upright. A laptop or an iPad on its side is "wide". */
-export const PHONE_MQ = '(max-width: 767px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape), (max-width: 1100px) and (orientation: portrait)';

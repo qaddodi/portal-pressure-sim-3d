@@ -31,6 +31,7 @@ import { markStale } from './boot/lazy-retry.ts';
 import { useShell } from './ui/shell/store.ts';
 import { UPDATE_TOAST } from './pwa/register.ts';
 import { reloadKeepingState } from './boot/reload.ts';
+import { installLayoutClass } from './ui/layout/layout-class.ts';
 import { installNoPageZoom } from './ui/shell/no-page-zoom.ts';
 import { installReturnFocus } from './ui/shell/return-focus.ts';
 import { holdSplash } from './boot/ready.ts';
@@ -64,6 +65,7 @@ applyGlass(useSettings.getState().blur);
 useSettings.subscribe((s, prev) => { if (s.blur !== prev.blur) applyGlass(s.blur); });
 installCrashNet();   // errors no boundary sees (handlers, timers, promises, a clock system): kept for the reports, and a quiet recovery when the app is left broken (boot/crash-net.ts)
 installReturnFocus();   // coming back to the window never shows a focus ring the keyboard did not ask for (ui/shell/return-focus.ts)
+installLayoutClass();   // (the root's data-layout, from the first line the window has a size: the stylesheets and every reader ask it, ui/layout/layout-class.ts)
 installNoPageZoom();   // the browser's page zoom never fires: every pinch is the figure's
 // A lazy part's file is gone (a tab open across two deploys) or the network failed: Vite fires this before the import rejects. The rejection is NOT swallowed: lazyRetry tries again and the pane says so (LazyBoundary);
 // here the page learns a newer build may be out, and, online, offers the update toast once.

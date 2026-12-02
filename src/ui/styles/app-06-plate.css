@@ -30,9 +30,7 @@
 /* Phones: the figure fits the width with a 12 px margin, centered between the top bar and the
    transport; the readouts are a carousel of whole cards that snaps card by card, with the next
    card peeking in at the edge; the full patient name heads the side-panel sheet. */
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .stage-view svg#stage { left: 12px; width: calc(100% - 24px); overflow: visible; }
-}
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-view svg#stage { left: 12px; width: calc(100% - 24px); overflow: visible; }
 
 /* Motion: things arrive, they do not pop. (Reduced motion turns all of it off, above.) */
 .dock-pane.active { animation: fade-rise var(--d-small) var(--ease); }
@@ -309,11 +307,9 @@
 .instrument-view[data-pane="hvpg"][data-view="tips"] > .ir-tips { flex: 1 1 0; min-height: 0; }
 /* The TIPS view (ir-tips.js; 17 Nov 2026, the approved mock tips-cards-elegant.html): a title row, one line of numbers, the stent and its chart, three rows. */
 .ir-top { position: relative; display: flex; align-items: center; gap: 4px 10px; min-height: 36px; flex: none; }
-.ir-chips { display: flex; gap: 2px; }
-.ir-chip { min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--text-2); cursor: pointer; font: 600 var(--fs-16) var(--font-ui); letter-spacing: -.01em; animation: crossfade var(--d-small) var(--ease); }
-.ir-chip[aria-pressed="true"] { color: var(--text); background: color-mix(in srgb, var(--text) 7%, transparent); }
-.ir-chips[data-n="0"] .ir-chip, .ir-chips[data-n="1"] .ir-chip { padding: 0; background: none; color: var(--text); pointer-events: none; }   /* (one stent: its name is the title) */
-.ir-chip:focus-visible, .ir-more:focus-visible, .ir-mi:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ir-chips { display: flex; gap: 2px; font-size: var(--fs-16); }   /* (the stents: a Choice by weight, surface/Choice.tsx; one stent is the title) */
+.ir-one { display: inline-flex; align-items: center; min-height: 32px; color: var(--text); font: 600 var(--fs-16) var(--font-ui); }
+.ir-more:focus-visible, .ir-mi:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .ir-status { display: inline-flex; align-items: center; gap: 6px; font: 500 var(--fs-12) var(--font-ui); color: var(--text-2); white-space: nowrap; }
 .ir-status[data-sev="caution"] { color: var(--caution-ink); }   /* (no status dot, 15 Oct: the state shows in the colour of its own words) */
 .ir-lens { margin: 0 0 0 auto; flex: none; transition: opacity var(--d-small) var(--ease); }
@@ -455,21 +451,19 @@
   .app.instrument-focus { grid-template-columns: minmax(0, 1fr); }
   .instrument-workspace .dock-head { padding-inline: 12px; }
 }
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .measure-launch { width: 36px; min-height: 36px; padding: 0; }
-  .measure-launch > span { display: none; }
-  .instrument-workspace .dock-head { height: 48px; gap: 4px; flex-wrap: wrap; padding-inline: 8px; }
-  .instrument-workspace .dock-title { flex: 1; font-size: var(--fs-14); }
-  .instrument-workspace .dock-title .dt-l { max-width: 175px; }
-  .instrument-workspace .dock-title { flex: 0 1 auto; }
-  .instrument-workspace .dock-head .ib { width: 30px; height: 34px; }
-  .instrument-workspace[data-state="peek"] { height: 70px; }
-  .instrument-workspace[data-state="peek"] .dock-head { height: 70px; }
-  .instrument-workspace .dock-pane { padding: 12px 14px calc(16px + var(--safe-b)); }
-  .instrument-workspace .instrument-view .chart-box { min-height: 190px; }
-  .workspace-comparison { gap: 14px; padding: 7px 14px; }
-  .workspace-comparison .comparison-label { display: none; }
-}
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .measure-launch { width: 36px; min-height: 36px; padding: 0; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .measure-launch > span { display: none; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-head { height: 48px; gap: 4px; flex-wrap: wrap; padding-inline: 8px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-title { flex: 1; font-size: var(--fs-14); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-title .dt-l { max-width: 175px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-title { flex: 0 1 auto; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-head .ib { width: 30px; height: 34px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace[data-state="peek"] { height: 70px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace[data-state="peek"] .dock-head { height: 70px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-pane { padding: 12px 14px calc(16px + var(--safe-b)); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .instrument-view .chart-box { min-height: 190px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .workspace-comparison { gap: 14px; padding: 7px 14px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .workspace-comparison .comparison-label { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .workspace-divider span { transition: none; }
 }
@@ -492,15 +486,12 @@
   .ab-drain, .dop-tint, .ac-btn, .ac-toggle { position: relative; }
   .ab-drain::before, .dop-tint::before, .ac-btn::before, .ac-toggle::before { content: ''; position: absolute; inset: -4px -2px; }   /* (::before: a verb's number key is its ::after) */
 }
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .pt-num { font-size: var(--fs-28); }
-}
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pt-num { font-size: var(--fs-28); }
 
 /* ── Doppler ────────────────────────────────────── */
 .instrument-view.dop { display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-height: 100%; }
 .dop-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: none; min-width: 0; }
 .dop-tint:disabled { opacity: .4; cursor: default; }
-.dop-vessel { min-width: 0; max-width: 220px; flex: 0 1 220px; height: 34px; font-weight: 600; }
 /* A stent segment's tile is a button: its name is the button, stretched (::after) over the whole tile. */
 .dop-stats > div:has(> dt > .dop-seg) { position: relative; cursor: pointer; }
 .dop-seg { all: unset; box-sizing: border-box; touch-action: manipulation; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; }
@@ -541,7 +532,6 @@
   .dop-main { flex: none; gap: 12px; }
   .instrument-workspace .instrument-view.dop .dop-box { height: clamp(180px, 30vh, 260px); flex: none; }
   .dop-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .dop-vessel { flex: 0 1 180px; max-width: 180px; }
 }
 @container (max-width: 480px) {
   .dop-head { gap: 6px; }

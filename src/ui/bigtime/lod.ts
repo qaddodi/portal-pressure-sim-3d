@@ -85,7 +85,8 @@ export function ticksOf(a: number, b: number, px: number, per: number, origin: V
 }
 function dayTicks(a: number, b: number, px: number, per: number, dayStep: (span: number, px: number, per: number) => number): TickWord[] {
   const step = dayStep(b - a, px, per), out: TickWord[] = [];
-  for (let d = Math.ceil(a / step - 1e-9) * step; d <= b + 1e-6; d += step) out.push({ at: d, word: String(Math.round(d)) });
+  // (the first says what the numbers are: "Day 0, 20, 40", never a bare row of numbers under a chart of pressures, 2 Dec)
+  for (let d = Math.ceil(a / step - 1e-9) * step; d <= b + 1e-6; d += step) out.push({ at: d, word: out.length ? String(Math.round(d)) : `Day ${Math.round(d)}` });
   return out;
 }
 

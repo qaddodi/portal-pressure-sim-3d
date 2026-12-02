@@ -51,8 +51,10 @@ export interface LabelDeps {
   measure(text: string, size: number, weight: number, track?: number): number;
   /** The screen (CSS px, with its safe insets): label type sizes follow its short side, as the 2D app's do, and the key docks by the screen's layout. */
   vp(): Viewport;
-  /** The words' card, when one stands (the sideways phone's key keeps clear of it). */
+  /** The words' card, when one stands. */
   words(): Rect | null;
+  /** How much wider the slide pill stands to the left now (a recording's Stop beside its gear), px: the key beside it moves with it. */
+  barMore?(): number;
   /** Whether the blood in a vessel (a topology edge) runs backwards now: its station then carries the reversal mark. */
   reversed(edge: string): boolean;
   /** A station's pressure (mmHg) from the engine's newest frame, null when unknown. */
@@ -260,9 +262,6 @@ export class LabelController {
   private readonly pt2 = { x: 0, y: 0 };
   private firstTick = true;
   private keySize: { w: number; h: number } | null = null;
-  private keyNatural: { w: number; h: number } | null = null;
-  private keyShort: { w: number; h: number } | null = null;
-  private keyLeanSz: { unit: { w: number; h: number } | null; bare: { w: number; h: number } | null } = { unit: null, bare: null };
   /** The room each drawn label has now (0 under a card or past the edge, 1 clear), eased over FADE.roomMs (2D roomFade). */
   private readonly room = new RoomFade();
   /** Each station ring's presence (0..1): a ring stands on its vessel only while a leader runs from it to the words; a name beside its vessel names it by standing there and needs no dot (plan 21), so
@@ -289,36 +288,16 @@ export class LabelController {
 
   setState(s: LabelState): void { this.state = s; this.dirty = true; }
   markDirty(): void { this.dirty = true; }
-  /** The key's size as drawn (its element reports it): on one line, or wrapped where the dock wraps it. */
+  /** The key's size as drawn (its element reports it). Its form is the screen's (key-dock.ts keyFormOf), never the place's, so this never feeds back into where it stands. */
   setKeySize(w: number, h: number): void {
+    if (w <= 0) { if (this.keySize) { this.keySize = null; this.dirty = true; } return; }
     if (this.keySize && Math.abs(this.keySize.w - w) < 0.5 && Math.abs(this.keySize.h - h) < 0.5) return;
     this.keySize = { w, h }; this.dirty = true;
   }
-  /** The key's size on one line, whatever it is drawn at now (a hidden twin of it reports it): the dock decides by this, so wrapping never feeds back. */
-  setKeyNatural(w: number, h: number): void {
-    if (this.keyNatural && Math.abs(this.keyNatural.w - w) < 0.5 && Math.abs(this.keyNatural.h - h) < 0.5) return;
-    this.keyNatural = { w, h }; this.dirty = true;
-  }
-  /** The key's size on one line with the swatches' short names (a second hidden twin reports it); null when the key has none. */
-  setKeyShort(w: number, h: number): void {
-    if (w <= 0) { if (this.keyShort) { this.keyShort = null; this.dirty = true; } return; }
-    if (this.keyShort && Math.abs(this.keyShort.w - w) < 0.5 && Math.abs(this.keyShort.h - h) < 0.5) return;
-    this.keyShort = { w, h }; this.dirty = true;
-  }
-  /** The key's size on one line without its unit ('unit') or without its name and unit ('bare'), each from a hidden twin; 0 for none. */
-  setKeyLean(form: 'unit' | 'bare', w: number, h: number): void {
-    const was = this.keyLeanSz[form];
-    if (w <= 0) { if (was) { this.keyLeanSz = { ...this.keyLeanSz, [form]: null }; this.dirty = true; } return; }
-    if (was && Math.abs(was.w - w) < 0.5 && Math.abs(was.h - h) < 0.5) return;
-    this.keyLeanSz = { ...this.keyLeanSz, [form]: { w, h } }; this.dirty = true;
-  }
-  /** Where the key docks (key-dock.ts: the 2D app's own places), or null when it has no words or no size yet. */
+  /** Where the key stands (key-dock.ts: beside the slide pill, joined to it), or null when it has no words or no size yet. */
   keyDock(): Dock | null {
-    if (!this.state.key) return null;
-    // (decided by the key on one line only: the size it is drawn at depends on this very decision, so using it would never settle)
-    const natural = this.keyNatural;
-    if (!natural) return null;
-    return dockKey({ vp: this.deps.vp(), words: this.deps.words(), natural, wrapped: this.keySize, short: this.keyShort, lean: this.keyLeanSz, leanShort: !!this.keyShort });
+    if (!this.state.key || !this.keySize) return null;
+    return dockKey({ vp: this.deps.vp(), size: this.keySize, more: this.deps.barMore?.() ?? 0 });
   }
   keyBox(): Box | null { return this.keyDock()?.box ?? null; }
   /** Fonts or sizes changed: forms are measured again. */
@@ -765,7 +744,7 @@ export class LabelController {
       const full = new Map(metas.map((m) => [m.id, m.forms] as const));
       let at: readonly Item[] = items;
       // (where the key says no unit, a figure with any bare reading label is tried again with the unit on every one of them, when nothing is lost for it)
-      if ((keyUnit(this.state.key) == null || this.dock?.lean) && unitCounts(at, res.placed).bare > 0) {
+      if (keyUnit(this.state.key) == null && unitCounts(at, res.placed).bare > 0) {
         const withUnit: SolveInput = { ...input, items: unitItems(items, full) }, tried = solve(withUnit);
         if (tried.placed.length >= res.placed.length && unitCounts(withUnit.items, tried.placed).bare === 0) { this.solvedFrom = withUnit; res = tried; at = withUnit.items; }
       }

@@ -125,7 +125,7 @@ test('the Sinusoid view eases its lumen to a new lens (never a swap) and colours
 });
 
 test('the menu, the key, the button\'s name, the L key and the lock all read the one table', () => {
-  const top = readFileSync(new URL('../src/ui/shell/TopBar.tsx', import.meta.url), 'utf8');
+  const top = ['TopBar', 'LensMenu'].map((f) => readFileSync(new URL(`../src/ui/shell/${f}.tsx`, import.meta.url), 'utf8')).join('\n');
   assert.match(top, /lensesFor\(view, LENS_IDS\)\.map/, 'the menu lists the view\'s lenses');
   assert.match(top, /lensNoteIn\(view, id\) \?\? l\.note/, 'each row says what the lens colours in this view');
   assert.match(top, /const lens = shownLens\(view, useLens/, 'the button names the drawn lens');

@@ -3,7 +3,10 @@
 import { readFileSync, readdirSync } from 'node:fs';
 
 export interface Decl { prop: string; value: string; important: boolean }
-export interface Rule { file: string; sel: string; decls: Decl[]; ctx: string; order: number }
+export interface Rule { file: string; sel: string; decls: Decl[]; ctx: string; order: number; /** the screen classes the rule is for, read off its `:where(:root[data-layout=...])` prefix (W2); the prefix is not in `sel` */ layouts?: string[] }
+
+export { layoutsOf } from '../scripts/layout-prefix.mjs';
+import { layoutsOf } from '../scripts/layout-prefix.mjs';
 
 const strip = (s: string): string => s.replace(/\/\*[\s\S]*?\*\//g, '');
 
@@ -34,7 +37,10 @@ export function parseCss(file: string, css: string, startOrder = 0): Rule[] {
       const inner = [j + 1, k - 1] as const;
       if (prelude.startsWith('@')) {
         if (/^@(media|supports|layer|container)/i.test(prelude)) walk(inner[0], inner[1], `${ctx}${ctx ? ' && ' : ''}${prelude}`);
-      } else rules.push({ file, sel: prelude.replace(/\s+/g, ' '), decls: parseDecls(s.slice(inner[0], inner[1])), ctx, order: order++ });
+      } else {
+        const l = layoutsOf(prelude.replace(/\s+/g, ' '));
+        rules.push({ file, sel: l.sel, decls: parseDecls(s.slice(inner[0], inner[1])), ctx: l.layouts ? `${ctx}${ctx ? ' && ' : ''}@layout(${l.layouts.join(', ')})` : ctx, order: order++, ...(l.layouts ? { layouts: l.layouts } : {}) });
+      }
       i = k;
     }
   };

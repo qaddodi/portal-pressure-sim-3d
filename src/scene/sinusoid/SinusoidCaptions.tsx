@@ -173,7 +173,7 @@ export function SinusoidCaptions() {
     };
 
     /** the pressures say mmHg unless the key in force (a slide's, or in free play the lens itself) already says it */
-    const pUnit = () => pressureSays({ presenting: useLabels.getState().presenting, key: useLabels.getState().keyLean ? null : useLabels.getState().key, lens: cel.lobule.currentLens });
+    const pUnit = () => pressureSays({ presenting: useLabels.getState().presenting, key: useLabels.getState().key, lens: cel.lobule.currentLens });
 
     /** The readings as the model has them now, written in place into the names that stand (no solve, no jump): the numbers move with the pulse and the treatments, the places do not. */
     const refreshReadings = () => {
