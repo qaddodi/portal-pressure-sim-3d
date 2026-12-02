@@ -126,7 +126,7 @@ function usePublishedLayout(app: React.RefObject<HTMLDivElement | null>, thumb: 
   const vp = useUi((s) => s.vp);
   const cardH = useActionRoom((s) => s.h);   // (a docked action card's height above the view pill's slot, 0 with none: its own resize observer, ActionCard.tsx)
   // (the stain pill over the view pill, Lobule and Sinusoid only: the zoom pill and the note ride above it by a transform that glides, --stain-lift)
-  const stain = useShell((s) => stainSlot(s.view));
+  const stain = useShell((s) => stainSlot(s.view, vp.h));
   const caseUp = useCase((s) => caseBarUp(s.phase));   // (the case bar makes the foot taller: room.ts dockHeight reads it)
   // (the farthest open right-hand panel's reach from the screen's right edge: the zoom pill steps aside by it, one rule for every panel, shell.css)
   const reach = usePanelRoom((s) => panelReach(vp.w, boxesOf(s.boxes)));
