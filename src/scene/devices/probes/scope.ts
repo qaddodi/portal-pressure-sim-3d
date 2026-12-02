@@ -239,7 +239,7 @@ export class EndoScope {
   private dirty = true;
   /** the bending section is laid (turning, or straight behind the rigid tip) */
   private bendOn = false;
-  /** The tube's outline on the screen for the label layer (labels/probe-cover.ts): shaft, bending section and rigid tip in order; null while the scope is not out. */
+  /** The tube's runs of rings, for the room the labels keep clear of (cover.ts ringsClaims): shaft, bending section and rigid tip in order; null while the scope is not out. */
   coverRuns(): { runs: { rings: readonly Ring[]; from: number; to: number }[]; alpha: number; at: Vector3 } | null {
     if (!(this.d > 0.5) && this.gone === 0) return null;
     const runs: { rings: readonly Ring[]; from: number; to: number }[] = [{ rings: this.shaft.rings, from: 0, to: Math.min(this.shaft.n - 1, this.pose.shaftRings + 1) }];

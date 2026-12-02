@@ -75,6 +75,13 @@ export const RULES = {
     visit: (n) => n.type === 'AssignmentExpression' && n.operator === '=' && n.left.type === 'MemberExpression' && !n.left.computed
       && ['stencilRef', 'stencilFuncMask', 'stencilWriteMask'].includes(n.left.property.name) && numeric(n.right) && !(n.right.type === 'Literal' && n.right.value === 0),
   },
+  /** The labels are over every device, always (owner, 2 Dec 2026: "the scope is on TOP of the labels; WRONG"). The label layer is DOM above the figure's canvas, so nothing in the scene can draw over it; the one way a device ever
+   *  did was a clip-path cut into the label layer along the device's outline (the old labels/probe-cover.ts). No code under src/scene/labels sets a `clipPath`: a device that is in the way is a claim the labels keep clear of
+   *  (devices/probes/cover.ts ringsClaims), never a hole in the text. */
+  'label-layer-clip': {
+    applies: (p) => under(p, 'src/scene/labels'),
+    visit: (n) => n.type === 'AssignmentExpression' && n.left.type === 'MemberExpression' && !n.left.computed && n.left.property.name === 'clipPath',
+  },
   /** One background slot: requestIdleCallback / cancelIdleCallback only in src/clock/idle.ts (ask for background time with whenQuiet: it never runs while anything moves or a finger is down). */
   'raw-idle': {
     applies: (p) => !vendored(p) && p !== 'src/clock/idle.ts',

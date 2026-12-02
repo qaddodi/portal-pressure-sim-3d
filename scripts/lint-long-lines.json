@@ -200,7 +200,6 @@
  "src/scene/labels/organ-screen.ts": 3,
  "src/scene/labels/probe-boxes.ts": 3,
  "src/scene/labels/probe-claims.ts": 7,
- "src/scene/labels/probe-cover.ts": 1,
  "src/scene/labels/probe-labels-dom.ts": 1,
  "src/scene/labels/probe-labels.ts": 4,
  "src/scene/labels/proc-cards.ts": 2,
