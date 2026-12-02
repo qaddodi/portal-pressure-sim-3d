@@ -3,7 +3,7 @@
 import { engine, useEngine } from '../../engine/index.ts';
 import { setParams } from '../../engine/store.ts';
 import { sanitizeParams } from '../../engine/hales/portal/scenario.js';
-import { changeAhead, presetStarted } from '../action/params.ts';
+import { presetStarted } from '../action/params.ts';
 import { useShell } from '../shell/store.ts';
 import { UI } from '../strings.generated.ts';
 import { PATIENT_FAILED } from '../shell/words.ts';
@@ -32,7 +32,6 @@ export async function loadPatient(id: string, opt: LoadOpts = {}): Promise<boole
   const keep = keeping && (await keepPart.load()) ? keepPart.get() : null;
   const kept = keep ? await keep.switchKeep.begin() : null;   // (the session this switch would lose, kept before anything changes: keep.ts)
   const gen = ++loadGen;
-  changeAhead();   // (the cards keep the patient before this one faintly for a few seconds: rec 83)
   historyLetGo();
   switchBegins();
   let params: unknown;

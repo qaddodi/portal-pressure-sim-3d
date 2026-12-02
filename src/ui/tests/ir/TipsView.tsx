@@ -30,7 +30,7 @@ function stentSig(id: StentId): string {
   return [s.have ? 1 : 0, r(s.flow, 100), r(s.dp), r(s.ppg), r(s.ivc), s.g.map((g) => r(g, 1)).join(), r(s.tract, 100), r(s.wall, 100), r(s.ends, 100), r(s.jet, 100), r(s.sh.len, 100), r(s.sh.waist, 100), r(s.sh.trans, 100), r(s.sh.red || 0, 1000), r(s.d), r(s.s, 1000), r(s.site, 1000)].join('|');
 }
 
-/** The stent drawn to scale with its chart under it (also the TIPS stent test card's picture, widgets/stent.tsx). */
+/** The stent drawn to scale with its chart under it. */
 export function Figure({ id, lens }: { id: StentId; lens: IrLens }) {
   useEngineAwake((s) => { void s.frames; return stentSig(id); });
   useParamsTick((s) => s.tick);

@@ -64,7 +64,6 @@ export function updateParams(patchOrFn: Record<string, unknown> | ((p: Params) =
   const q = caseAsk(() => paramsKind(prev, next), label);
   if (q) { void q.then((go) => { if (go) again(patchOrFn, opts); }); return false; }
   next = migratePieceKeys(next);
-  if (history && !opts.base) changeAhead();
   if (history && !opts.base) { past.push({ params: prev, label }); if (past.length > MAX_HISTORY) past.shift(); future = []; }
   sendParams(next, { settle: opts.settle ?? false, replace: true });
   if (opts.base) rebase(); else bump();
@@ -74,12 +73,6 @@ export function updateParams(patchOrFn: Record<string, unknown> | ((p: Params) =
 
 /** the same change again, once a case has been left (either form: the overloads take one each) */
 const again = updateParams as (p: Record<string, unknown> | ((p: Params) => Params | void), o: UpdateOpts) => boolean;
-
-/** Called just before a learner's change is sent (a setting, a treatment, a patient loaded): the cards' last change keeps the patient as it stood (rec 83, last-change.ts). */
-const ahead = new Set<() => void>();
-export function onBeforeChange(h: () => void): () => void { ahead.add(h); return () => { ahead.delete(h); }; }
-/** Tell the hooks a learner's change is about to be made (updateParams does; a patient loaded does, patients/index.ts). */
-export function changeAhead(): void { for (const h of ahead) h(); }
 
 /** Called after every change (the shell's flow-mark pulse; the timeline's marks). Returns the remover. */
 export function onParamsChange(h: Hook): () => void { hooks.add(h); return () => { hooks.delete(h); }; }

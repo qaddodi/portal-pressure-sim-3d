@@ -10,19 +10,17 @@ import { useDopplerProbe } from '../../../ui/tests/doppler/probe-state.ts';
 import { useUi } from '../../../ui/ui-store.ts';
 import { useTestsRoom } from '../../../ui/tests/room.ts';
 import { clock } from '../../../clock/frame.ts';
-import { DEFAULT_TUNE, useWidgets } from '../../../ui/widgets/store.ts';
 
 /** Starts following the Tests card; returns the remover. */
 export function bindTests(): () => void {
   const sync = (): void => {
-    const t = useTests.getState(), p = useProbes.getState(), w = useWidgets.getState();
+    const t = useTests.getState(), p = useProbes.getState();
     // (an instrument a deck slide has up keeps its device on the figure however the Tests card changes: p.slide, written by ui/talk/ToolCard.tsx)
-    // (a widget card puts its device on the figure only while it is the card in use, never while pinned: docs/approved/card-controls.md 2.1; its card id is the pane's id)
     const tests = (pane: string): boolean => t.open && t.pane === pane;
-    const on = (pane: string, slide: boolean): boolean => slide || tests(pane) || w.inUse === pane;
+    const on = (pane: string, slide: boolean): boolean => slide || tests(pane);
     if (p.doppler.on !== on('doppler', p.slide.doppler)) p.setDoppler({ on: on('doppler', p.slide.doppler) });
-    // (the organ the exam reads: the Tests card's while it is on FibroScan, else the card in use's own, from its back)
-    const organ = !tests('fibroscan') && w.inUse === 'fibroscan' ? (w.tune.fibroscan?.organ ?? DEFAULT_TUNE.fibroscan.organ) : t.fibro;
+    // (the organ the exam reads: the Tests card's)
+    const organ = t.fibro;
     if (p.fibro.on !== on('fibroscan', p.slide.fibro) || p.fibro.organ !== organ) p.setFibro({ on: on('fibroscan', p.slide.fibro), organ });
     if (p.endoscope.on !== on('endoscopy', p.slide.endoscope)) { const want = on('endoscopy', p.slide.endoscope); p.setEndoscope(want ? { on: true, place: false } : { on: false }); }   // (the card's own scope travels in: it never takes a slide's `place`)
   };
@@ -45,6 +43,6 @@ export function bindTests(): () => void {
   // the cards the devices keep clear of moved (a slide's card, the Tests card's place, the bars): they look again (the 2D probe reads the page's boxes four times a second)
   const offBoxes = useUi.subscribe((s, p) => { if (s.boxes !== p.boxes || s.vp !== p.vp) clock.invalidate('probe-cards'); });
   const offRoom = useTestsRoom.subscribe((s, p) => { if (s.place !== p.place) clock.invalidate('probe-cards'); });
-  const offs = [useTests.subscribe(sync), useWidgets.subscribe((s, prev) => { if (s.inUse !== prev.inUse || s.tune !== prev.tune) sync(); }), useProbes.subscribe((s, prev) => { if (s.slide !== prev.slide) sync(); }), useDopplerProbe.subscribe(syncDop), useScope.subscribe(syncScope), offBoxes, offRoom];
+  const offs = [useTests.subscribe(sync), useProbes.subscribe((s, prev) => { if (s.slide !== prev.slide) sync(); }), useDopplerProbe.subscribe(syncDop), useScope.subscribe(syncScope), offBoxes, offRoom];
   return () => { offs.forEach((f) => f()); };
 }

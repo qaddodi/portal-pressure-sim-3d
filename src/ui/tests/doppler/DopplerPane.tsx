@@ -192,7 +192,7 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
   return (
     <div className="dop instrument-view" data-pane="doppler" data-kind={kind}>
       {p.tune ? (
-        // a widget card's face names its vessel and nothing else: the display, the flow direction and the window are on its back (rec 13, docs/approved/card-controls.md A1)
+        // a slide card's face names its vessel and nothing else: the display, the flow direction and the window are on its back (rec 13, docs/approved/card-edit.md)
         <div className="dop-head wg-dop-head"><span className="dop-vname">{EDGES[EI[probe]!].label}</span></div>
       ) : (
         <div className="dop-head">

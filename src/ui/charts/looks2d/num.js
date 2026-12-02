@@ -5,7 +5,7 @@
 // motion.js smooth01.
 //   text    fmt(v, d): a value to d decimals with a true minus (U+2212) and never "−0", NOT_SHOWN for a missing one; minusFixed(v, d): the
 //           same text with a true minus but kept as toFixed gives it otherwise ("−0.0" for a small negative, no dash for a missing value);
-//           fix1, round1, tenths, printedKey: toFixed(1) and its number from a table of tenths (fix-text.js until 13 Nov 2026)
+//           fix1, round1, tenths: toFixed(1) and its number from a table of tenths (fix-text.js until 13 Nov 2026)
 //   shape   clamp(x, a, b) (always this order), clamp01, lerp, smooth01 (the ease of a fade against a clock)
 
 // (The text a value that is not there (null, NaN, ±Infinity) is shown as: one glyph, kept with the bands' words in pressure-cuts.js.)
@@ -47,7 +47,6 @@ export const minusFixed = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d
 // table's range) are made the long way and everything else is the same text. (liver-morph.js keeps its own fix1, a whole table made at load
 // and a tie read exactly, for the nodules' path on every frame of the ease: about 1.6 times this one's speed.)
 const FIX = [];
-const POW10 = [1, 10, 100, 1000];
 
 /** The tenth x rounds to as toFixed(1) rounds it, or -1 where a plain rounding could part from it, below zero or out of the table's range. */
 export function tenths(x) {
@@ -65,11 +64,6 @@ export function round1(x) {
   const k = tenths(x);
   // alloc-rare: only for a value off the table (below zero, or within 1e-6 of a half tenth)
   return k >= 0 ? k / 10 : +x.toFixed(1);
-}
-/** What v rounds to at d decimals (0 to 3), as a whole number, or NaN where that is not certain: the same number is the same text. */
-export function printedKey(v, d) {
-  const q = v * POW10[d], f = Math.floor(q);
-  return v >= 0 && q < 1e15 && Math.abs(q - f - 0.5) > 1e-6 ? (q - f < 0.5 ? f : f + 1) : NaN;
 }
 
 // ── Shaping (unification audit 19) ──

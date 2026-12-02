@@ -39,7 +39,7 @@ function RowGlyph({ id }: { id: string }) {
   return d ? <svg className="sr-g" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg> : null;
 }
 
-/** The T3 row as it reads, for a card that shows it and does not edit it (the TIPS stent test card, docs/approved/card-controls.md): the same three columns, drawings, names, values and
+/** The T3 row as it reads, for a card that shows it and does not edit it (the TIPS stent test card): the same three columns, drawings, names, values and
  *  lines as the editor's row, not pressable, so the card never opens an editor under it and never grows. */
 export function StentTiles({ id }: { id: string }) {
   useParamsTick((s) => s.tick);

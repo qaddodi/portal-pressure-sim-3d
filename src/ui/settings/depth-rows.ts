@@ -21,12 +21,6 @@ export const AUTO_DETAIL_ROW = { label: 'Auto detail', hint: 'Lets the figure so
  * Preview pill (Settings › Diagnostics, preview builds only; 3D only, so not in the 2D parity table): shows or hides the orange build tab at the top edge.
  * Hiding it keeps the build in the line under the switch.
  */
-/**
- * Cards (Settings › Diagnostics, every build): the shelved widget card system (owner, 1 Dec 2026, 7:44 PM ET: "let's switch off for now and delete later"). Off by default; on brings back
- * the Cards button, the gallery, the pinned cards and Readings as they were (state/settings.ts showCards, widgets/store.ts cardsOn).
- */
-export const CARDS_ROW = { label: 'Cards', hint: 'The shelved card gallery and pinned cards. Tests holds the instruments', icon: 'grid' };
-
 export const BUILD_PILL_ROW = {
   label: 'Preview pill', hint: 'The orange tab at the top that names this build; tap it to load the newest', icon: 'info',
   update: 'Reload newest build', updateNow: 'Update now', reloading: 'Reloading…', updateHint: 'Loads the newest build and comes back to this same screen',

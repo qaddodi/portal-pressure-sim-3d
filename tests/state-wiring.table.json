@@ -49,10 +49,6 @@
    "reach": "react",
    "file": "src/ui/shell/BuildPill.tsx"
   },
-  "showCards": {
-   "reach": "subscribe",
-   "file": "src/ui/widgets/store.ts"
-  },
   "organDepth": {
    "reach": "subscribe",
    "file": "src/scene/organs/organ-settings.ts"

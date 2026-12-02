@@ -57,11 +57,6 @@ export function cardWidth(vw: number, vh: number, layout: Layout, ts = 1): numbe
   if (isSideways(vw, vh)) return sideColW(vw);
   return Math.min(clamp(Math.min(0.38 * vw, 23.5 * bodyB(vw, vh, ts)), 340, 640), 0.42 * vw);
 }
-/** The inverse of cardWidth's body branch: the --pzh at which a floating slide card is `w` px wide (23.5 bodies of 2.311 pzh). A card held narrower than its slide's (a widget card, 440 px)
- *  takes the type of a slide card that narrow (device.ts typeFor `cardW`), so its type follows its own width, not the screen's (Fable card review 2, rec 42). */
-export const pzhOfCardW = (w: number): number => w / (23.5 * 2.311);
-/** The same for a stacked card: the least screen side at which a slide card is `w` px wide (a phone's `vw - 16`, an upright iPad's 70 % of its width). */
-export const sideOfCardW = (w: number, layout: Layout): number => (layout === 'tab' ? w / 0.7 : w + 16);
 /** The corner radius of a floating card (--pz-r); a stacked card has 18. */
 export const radius = (vw: number, vh: number, layout: Layout) => (layout === 'stack' || layout === 'tab' ? 18 : clamp(2.2 * pzh(vw, vh), 16, 28));
 /** The gap between the words' card and the data card under it: 0.6 of the margin (presenter-ladders.js). */
@@ -88,15 +83,13 @@ const shortRoles = (m: number, ts: number, base: Rec): Rec => ({ ...base, ...pic
 
 export interface ScaleIn {
   vw: number; vh: number; layout: Layout; part: 'text' | 'panel' | 'data' | 'table' | 'grid' | 'cell'; card?: boolean; ts?: number; bk?: number; tk?: number;
-  /** a card narrower than its slide's (a widget card, held to 440 px): the --pzh and the least side its type is set at, a slide card's this narrow (layout/device.ts typeFor) */
-  pz?: number; m?: number;
 }
 
 /** The card's sizes at this place, px: the same numbers the 2D stylesheet computes (its --s-cap … --s-title). */
 export function cardScale(inp: ScaleIn): Roles {
   const { vw, vh, part, layout } = inp;
   const card = inp.card ?? false, ts = inp.ts ?? 1, bk = inp.bk ?? 1, tk = inp.tk ?? 1;
-  const h = inp.pz ?? pzh(vw, vh), m = inp.m ?? Math.min(vw, vh);
+  const h = pzh(vw, vh), m = Math.min(vw, vh);
   const stack = layout === 'stack' || layout === 'tab', short = layout === 'short';
   const landSmall = vw > vh && vh <= 500;
   const tp = stack ? (layout === 'tab' ? 1.39 : 1.45) : landSmall ? 1.3 : 1;   // --pk on the words and the panel

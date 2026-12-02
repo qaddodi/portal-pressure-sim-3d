@@ -243,8 +243,6 @@ export function ppgCaptionSegs(): EqSeg[] {
     toneNumber(word(rd.pv!), 'pv'), { s: ' − ' }, toneNumber(word(rd.iv!), 'ivc'), { s: ` = ${word(ppg)} mmHg.` },
   ];
 }
-/** The words under the pane while the PPG plays or holds its result ('' when it has nothing to say). */
-export const ppgCaption = (): string => segText(ppgCaptionSegs());
 /** What the PPG's monitor is handed now. */
 export function ppgMonitor(out: { st: MonitorState; v: Obj }): MonitorState {
   const S = ppgScript(), p = R.ppg;

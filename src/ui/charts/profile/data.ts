@@ -41,7 +41,7 @@ export function fpFromFrame(f: Pick<EngineFrame, 'P' | 'Pf' | 'metrics'>): Fp {
 
 let healthy: Promise<Fp | null> | null = null;
 /** The healthy patient's fingerprint if it is known at once (baked at build time, or worked out already). */
-export const healthyNow = (): Fp | null => (bakedHealthy() as Fp | null) ?? null;
+const healthyNow = (): Fp | null => (bakedHealthy() as Fp | null) ?? null;
 /** The healthy patient's fingerprint (2D: the presenter's `live.base`): worked out once, by the engine's own chain. */
 export function healthyFp(): Promise<Fp | null> {
   const baked = healthyNow();

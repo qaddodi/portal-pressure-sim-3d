@@ -95,7 +95,7 @@ test('the first-visit path and the carvedilol path: where the rules do not apply
   }
 });
 
-test('the stiffness bar says the same for the same patient (the gallery and the slide twins read the one context)', async () => {
+test('the stiffness bar says the same for the same patient (every card that draws it reads the one context)', async () => {
   for (const id of ids) {
     const f = await fpOf(id), ctx = trueCtx(f);
     const w = stiffWords(Math.round(f.lsm! * 10) / 10, Math.round(f.plt!), 'liver', ctxOfFp(f));
@@ -106,8 +106,7 @@ test('the stiffness bar says the same for the same patient (the gallery and the 
 
 test('every card that reads stiffness against the cut-offs takes its context from charts/stiff/context.ts', () => {
   const src = (p: string) => readFileSync(new URL(`../src/ui/${p}`, import.meta.url), 'utf8');
-  // (the gallery's stiffness bar and spleen stiffness are FibroScan's foot since rec 80a: its bar takes the context from tests/fibro/ctx.ts, below)
-  assert.doesNotMatch(src('widgets/catalogue.tsx'), /<StiffCard/);
+  // (FibroScan's foot is the stiffness bar: it takes the context from tests/fibro/ctx.ts, below)
   assert.match(src('tests/fibro/FibroPane.tsx'), /<StiffCard [^\n]*ctx=\{r\.ctx\}/);
   assert.match(src('talk/ToolCardBody.tsx'), /case 'stiffness': return <StiffCard[^\n]*ctx=\{stiffCtxOf\(fp, null\)\}/);
   assert.match(src('charts/plane/PlaneCard.tsx'), /planeCtx\(pl, ring\)/);

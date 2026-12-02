@@ -368,11 +368,6 @@ export const UI = {
   },
   {
    "group": "Change the view",
-   "keys": "C",
-   "what": "Open / close Cards"
-  },
-  {
-   "group": "Change the view",
    "keys": "T",
    "what": "Open / close Treat"
   },

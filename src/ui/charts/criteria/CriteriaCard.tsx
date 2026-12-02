@@ -7,7 +7,7 @@ import { ctxLine, ctxOfFp } from '../stiff/context.ts';
 import { fadeAttrs } from '../../fade.tsx';
 import '../charts.css';
 
-export interface CriteriaTool {
+interface CriteriaTool {
   rows?: unknown; title?: string; lead?: string; rule?: string; ticks?: boolean; ordered?: boolean; verdict?: string; key?: unknown[]; zones?: keyof typeof ZONES | string;
 }
 

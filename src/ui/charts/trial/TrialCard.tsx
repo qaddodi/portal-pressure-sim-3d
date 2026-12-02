@@ -38,14 +38,4 @@ export function PressureCard({ pressure }: { pressure: TrialPressure }) {
   );
 }
 
-/** The Closest trial card when no trial is near: says so and what would bring one near, at the height a trial's card takes (`ids`: the trials it would show). */
-export function NoTrialCard({ ids, rest = null }: { ids: readonly string[]; rest?: RestList | null }) {
-  return (
-    <div className="pz-trial">
-      <Chart tag="chart:trial" deps={['none', ids.length, restKey(rest)]} label="No trial is close to this patient yet"
-        build={(c) => noTrialFrame(c, ids, { head: true, compact: false, shortFit: true }, rest)} />
-    </div>
-  );
-}
-
 const restKey = (r: RestList | null | undefined) => (r ? `${r.title}|${r.rows.map((x) => `${x.head}:${x.why ?? ''}:${x.names?.length ?? 0}`).join('|')}` : '');

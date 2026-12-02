@@ -1,17 +1,17 @@
 // The flip button and backs on a slide's data card (docs/approved/card-edit.md, "the same fix in slides", owner 1 Dec 2026): the slide's Doppler, vessel cross-section, FibroScan and scope cards
-// turn over to the same backs as the widget cards, and the card's box never changes (the back is laid over the picture's place, the picture stays under it). A slide's own settings win while it
+// turn over to their backs, and the card's box never changes (the back is laid over the picture's place, the picture stays under it). A slide's own settings win while it
 // is up: a back's choice lives for that slide only (slide-tune.ts) and the next slide, or this one shown again, starts from its own. The abdomen card needs none (its two rows are on its face).
 import { createPortal } from 'react-dom';
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ChartEnv } from '../charts/Chart.tsx';
-import { CardBack, FlipButton, TuneCtx, useFlip, type TuneSource } from '../widgets/Flip.tsx';
-import type { Tunes } from '../widgets/store.ts';
+import { CardBack, FlipButton, TuneCtx, useFlip, type TuneSource } from '../cards/back/Flip.tsx';
+import type { Tunes } from '../cards/back/tunes.ts';
 import { toolBoxKind } from './tool-box.ts';
 import { SLIDE_BACK, slideDefaults, slideOffers, useSlideTune } from './slide-tune.ts';
 import { copiedOf } from '../../decks/hp/deck.ts';
 import { setDopplerProbe, useDopplerProbe } from '../tests/doppler/probe-state.ts';
 import type { Deck, Slide } from '../../decks/schema.ts';
-import '../widgets/flip.css';
+import '../cards/back/flip.css';
 import './slide-flip.css';
 
 /** The settings a back has set on the slide now, for the pictures to read (empty off a slide or before a choice). */

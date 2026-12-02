@@ -9,29 +9,9 @@ import { useTreat } from '../treat/store.ts';
 import { RecordStop } from '../capture/RecordIndicator.tsx';
 import { Fragment } from 'react';
 import { useUpdate } from '../../pwa/update-state.ts';
-import { useWidgets } from '../widgets/store.ts';
-import { useSettings } from '../../state/settings.ts';
-// (the cards' layer is out of the boot entry while they are shelved: Shell.tsx reads it in once Settings › Diagnostics › Cards is on; this warms it and the cards with it, rec 63)
-const warmWidgets = (): void => { void import('../widgets/WidgetsLayer.tsx').then((m) => m.warmWidgets(), () => undefined); };
 
 const ICON: Record<string, string> = { treat: 'pill', tests: 'gauge', search: 'search', layers: 'layers', settings: 'gear' };
 const FEATURE: Record<string, FeatureId> = { treat: 'treat', tests: 'tests' };
-
-/** Cards: one card at the foot to browse (docs/approved/widget-cards.md, P1); a second tap shuts it. It shuts what else stands over the foot first.
- *  A finger's first touch reads the cards' code in (rec 63). */
-function CardsTab() {
-  const open = useWidgets((s) => s.open);
-  // (shelved: off unless Settings › Diagnostics › Cards is on, widgets/store.ts cardsOn)
-  if (!useSettings((s) => s.showCards)) return null;
-  return (
-    <button type="button" className="nb-tab" data-tab="cards" aria-pressed={open} onPointerDown={warmWidgets} onClick={() => {
-      if (!open) useShell.getState().close();
-      useWidgets.getState().toggle();
-    }}>
-      <Icon n="cards" /><span className="nb-l">Cards</span>
-    </button>
-  );
-}
 
 export function ThumbBar() {
   const sheet = useShell((s) => s.sheet);
@@ -45,7 +25,6 @@ export function ThumbBar() {
         const sheetId = t.id === 'search' ? 'search' : t.id === 'settings' ? 'settings' : t.id === 'layers' ? 'layers' : null;
         return (
           <Fragment key={t.id}>
-          {t.id === 'search' ? <CardsTab /> : null}
           {t.id === 'settings' ? <RecordStop tab /> : null}
           <button type="button" className={t.id === 'settings' && newer ? 'nb-tab upd-ready' : 'nb-tab'} data-tab={t.id} data-opens={sheetId ?? undefined} aria-expanded={sheetId ? sheet === sheetId : undefined} aria-haspopup={sheetId ? 'dialog' : undefined} aria-pressed={t.id === 'tests' ? testsOpen : t.id === 'treat' ? treatOpen : undefined}
             onClick={() => {

@@ -50,13 +50,12 @@ export function useOutsidePress(open: boolean, inside: readonly RefObject<Elemen
 // phone's card) leaves the key alone while any popup holds it, whatever order the listeners were added in. The popup's own listener closes it and gives the focus back to its opener.
 const escHolds: object[] = [];
 /** A popup holds Esc from now until the returned release (a release that already ran does nothing). */
-export function holdEsc(): () => void {
+function holdEsc(): () => void {
   const me = {};
   escHolds.push(me);
   return () => { const i = escHolds.indexOf(me); if (i >= 0) escHolds.splice(i, 1); };
 }
 /** Whether a popup stands over the surfaces and holds Esc: a surface's Esc does nothing while one does. */
-export const popupHoldsEsc = (): boolean => escHolds.length > 0;
 /** Holds Esc while `open` (a popup's hook). */
 export function useHoldEsc(open: boolean): void {
   useEffect(() => (open ? holdEsc() : undefined), [open]);

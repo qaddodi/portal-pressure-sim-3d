@@ -280,7 +280,7 @@ export function trialWords(t: Trial, fit: Fit | null = null): string {
 const LONG_VALUE = 'No ascites; earlier decompensation not in the model, as recorded';
 /** Every fit line a trial can carry, at its longest: none, each rule that can keep the patient out (with the longest value), a full match naming every rule
  *  still open and every rule from a case history, a partial match and cannot tell. */
-export function fitsOf(t: Trial): (Fit | null)[] {
+function fitsOf(t: Trial): (Fit | null)[] {
   const entry = (t as { entry?: { rule?: string; minor?: boolean }[] }).entry ?? [];
   const rule = (e: { rule?: string }) => String(e.rule ?? '');
   const no = entry.map((e) => ({ verdict: 'no' as const, rows: [{ rule: rule(e), state: 'no', value: LONG_VALUE }] }));

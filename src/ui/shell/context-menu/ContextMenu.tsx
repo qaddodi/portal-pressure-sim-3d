@@ -88,14 +88,13 @@ export function ContextMenu() {
     return { verbs, labels, on, links, linkVerbs };
   }, [card, snap]);
   const organ = card?.sel.type === 'organ' ? card.sel.id : undefined;
-  const own = k?.target.own;
-  const groups = useMemo(() => (own ? own.groups : k ? groupsFor({
+  const groups = useMemo(() => (k ? groupsFor({
     kind, view, verbs: shows.verbs, labels: shows.labels, on: shows.on, links: shows.links, edge: card?.edge, organ, touch: k.at.touch, talk, lobuleLayers: view === 'lobule' || view === 'sinusoid',
-  }) : []), [own, k, view, shows, card, organ, kind, talk]);
+  }) : []), [k, view, shows, card, organ, kind, talk]);
   const rows = useMemo(() => flatRows(groups), [groups]);
   const close = closeContextMenu;
   useOutsidePress(open && !sheet, [ref], close);
-  // (it holds Esc while it is up: over a widget card, Esc closes the menu, never the gallery under it; surface/outside.ts)
+  // (it holds Esc while it is up: Esc closes the menu, never the surface under it; surface/outside.ts)
   useHoldEsc(open);
   // a new opening starts with Open card hot again
   useEffect(() => { setHot(0); }, [n]);
@@ -133,8 +132,6 @@ export function ContextMenu() {
   function run(id: CmRowId): void {
     const t = k!.target, c = card;
     close();
-    // (a widget card's own rows: the card does them, rec 85)
-    if (t.own) { t.own.run(id); return; }
     if (id === 'layers') { useShell.getState().open(figureSheet(device)); return; }
     if (id === 'reset') { refitFigure(); return; }
     if (id === 'up') { goToView(view === 'sinusoid' ? 'lobule' : 'anatomic'); return; }
@@ -157,8 +154,8 @@ export function ContextMenu() {
     // (a panel, Edit stent, is the card itself: it is open now)
   }
 
-  const name = own ? own.name : kind === 'empty' ? CM_WORDS.views[view] ?? CM_WORDS.figureView : card?.title ?? '';
-  const sub = kind === 'empty' && !own ? CM_WORDS.figureView : null;
+  const name = kind === 'empty' ? CM_WORDS.views[view] ?? CM_WORDS.figureView : card?.title ?? '';
+  const sub = kind === 'empty' ? CM_WORDS.figureView : null;
   const reads = card && kind === 'edge' ? readings(card, snap) : [];
   let at0 = -1;
   return createPortal(
@@ -168,7 +165,7 @@ export function ContextMenu() {
         data-open={open} inert={!open} onContextMenu={(e) => { e.preventDefault(); }} key={n}>
         {sheet && <i className="fcm-grab" aria-hidden="true" />}
         <div className="fcm-head">
-          <div className={`fcm-name${own ? ' fcm-card' : ''}`}>{name}</div>
+          <div className="fcm-name">{name}</div>
           {sub && <div className="fcm-sub">{sub}</div>}
           {reads.length > 0 && <div className="fcm-sub">{reads.map((r, i) => <span key={r.u}>{i > 0 && ' · '}<b>{r.v}</b> {r.u}</span>)}</div>}
         </div>

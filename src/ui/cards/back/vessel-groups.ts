@@ -1,6 +1,6 @@
 // The vessels the Doppler probe can sample, grouped, with their full names (the one Vessel row of the card backs: VesselMenu.tsx).
-import { PROBES, EI } from '../tests/doppler/copied/doppler-tables.copied.js';
-import { EDGES } from '../../engine/hales/portal/topology.js';
+import { PROBES, EI } from '../../tests/doppler/copied/doppler-tables.copied.js';
+import { EDGES } from '../../../engine/hales/portal/topology.js';
 
 type Probe = { id: string; kind: string };
 const GROUPS: readonly (readonly [string, readonly string[]])[] = [

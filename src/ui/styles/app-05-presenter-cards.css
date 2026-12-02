@@ -420,15 +420,15 @@
 .pz-tool .dop-vel b { font-size: var(--s-big); }
 .pz-tool .pz-inst { display: flex; flex-direction: column; gap: 10px; padding: 0; overflow: visible; }
 .pz-tool .pz-inst > *, .pz-tool .chart-box { flex: none; }
-/* A slide drives its 2D tool, so the tool's own controls are hidden in its box. A widget card's own action line and settings back are the card's, never the tool's: the rule never reaches them
-   (external card review #1, 1 Dec 2026: Eat a meal measured 0 x 0 because it wore .btn; :where adds no weight, so every rule that showed a control before still does). */
-.pz-tool select:not(:where(.wg-actb, .wg-actline *, .wg-back *)),
-.pz-tool .dop-btns:not(:where(.wg-actb, .wg-actline *, .wg-back *)),
-.pz-tool .btn:not(:where(.wg-actb, .wg-actline *, .wg-back *)),
-.pz-tool .ctl-sub:not(:where(.wg-actb, .wg-actline *, .wg-back *)),
-.pz-tool .pt-range:not(:where(.wg-actb, .wg-actline *, .wg-back *)),
-.pz-tool .pt-chips:not(:where(.wg-actb, .wg-actline *, .wg-back *)),
-.pz-tool .ab-ctl:not(:where(.wg-actb, .wg-actline *, .wg-back *)) { display: none; }
+/* A slide drives its 2D tool, so the tool's own controls are hidden in its box. A card's settings back is the card's, never the tool's: the rule never reaches it
+   (external card review #1, 1 Dec 2026; :where adds no weight, so every rule that showed a control before still does). */
+.pz-tool select:not(:where(.wg-back *)),
+.pz-tool .dop-btns:not(:where(.wg-back *)),
+.pz-tool .btn:not(:where(.wg-back *)),
+.pz-tool .ctl-sub:not(:where(.wg-back *)),
+.pz-tool .pt-range:not(:where(.wg-back *)),
+.pz-tool .pt-chips:not(:where(.wg-back *)),
+.pz-tool .ab-ctl:not(:where(.wg-back *)) { display: none; }
 .pz-tool .dop-head:empty, .pz-tool .dop-head:not(:has(> :not(select):not(.dop-btns))) { display: none; }
 /* The Doppler monitor fills its card's width with rounded corners; a tight card shortens it (--pz-dk), never narrows it. */
 .pz-tool[data-kind="doppler"] .dop-box { width: 100%; height: calc(clamp(150px, calc(24 * var(--pzh)), 300px) * var(--pz-dk, 1)); border-radius: 12px; overflow: hidden; }

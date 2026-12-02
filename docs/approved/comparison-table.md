@@ -41,4 +41,4 @@ Tests: `tests/table-heads-rule.test.ts` (every deck's tables), `tests/sites-tidy
 
 **Anatomy cut-over (25 Nov 2026):** approved on the 2D figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
 
-**1 Dec 2026, 5:52 PM (his ruling on card fonts, docs/approved/type.md):** inside a card (a slide's data card or a widget card) the table's names are Inter 600, not the serif: "You can't use AI fonts. Just use the unified font that we chose." Everything else on this sheet holds.
+**1 Dec 2026, 5:52 PM (his ruling on card fonts, docs/approved/type.md):** inside a card (a slide's data card) the table's names are Inter 600, not the serif: "You can't use AI fonts. Just use the unified font that we chose." Everything else on this sheet holds.

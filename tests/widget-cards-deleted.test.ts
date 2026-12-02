@@ -1,0 +1,40 @@
+// The widget card system is gone (owner, 2 Dec 2026: "delete it yes"): the Cards gallery, the Mac pinned column, the phone Cards sheet, Readings pins, the Cards switch in
+// Settings > Diagnostics and the C key. This pins the general rule, not one file: nothing in src or tests may bring any of it back or name it, and the pieces a slide's card
+// needs (the flip backs, the tune type) live under src/ui/cards/back, owned by the slide cards. Node only.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { decideKey } from '../src/ui/keys/keymap.ts';
+
+const walk = (d: string, out: string[] = []): string[] => {
+  for (const f of readdirSync(d, { withFileTypes: true })) {
+    const p = `${d}/${f.name}`;
+    if (f.isDirectory()) { if (f.name !== 'node_modules' && p !== 'src/engine/hales') walk(p, out); } else if (/\.(ts|tsx|css|json)$/.test(f.name)) out.push(p);
+  }
+  return out;
+};
+const SRC = walk('src');
+const SELF = 'tests/widget-cards-deleted.test.ts';
+
+test('the widget folder is gone, and nothing imports it', () => {
+  assert.equal(existsSync('src/ui/widgets'), false, 'src/ui/widgets must not exist');
+  for (const f of [...SRC, ...walk('tests').filter((x) => x !== SELF)]) {
+    assert.doesNotMatch(readFileSync(f, 'utf8'), /from '[^']*\/widgets\//, `${f} imports a widgets/ module`);
+  }
+});
+
+test('no code or style names the widget cards\' surfaces or their store', () => {
+  const BANNED = /\bwg-card\b|\bwg-col\b|\bwg-gallery\b|\bwg-foot\b|\bwg-rt\b|\bwg-pin|\bshowCards\b|\buseWidgets\b|\bWidgetsUi\b|\bWidgetCard\b|\bpinnedCards\b|\bCardsSheet\b/;
+  for (const f of SRC) assert.doesNotMatch(readFileSync(f, 'utf8'), BANNED, `${f} names a widget card surface`);
+});
+
+test('the C key is nobody\'s and Settings keeps no Cards switch', () => {
+  const ctx = { target: 'page' as const, searchOpen: false, sheetOpen: false, talk: false, keysOn: true };
+  for (const key of ['c', 'C']) assert.equal(decideKey({ key }, ctx)?.type ?? null, null, `${key} does nothing`);
+  assert.doesNotMatch(readFileSync('src/state/settings.ts', 'utf8'), /showCards/);
+  assert.doesNotMatch(readFileSync('src/ui/settings/depth-rows.ts', 'utf8'), /Cards/);
+});
+
+test('the slide cards\' flip backs are kept, under cards/back', () => {
+  for (const f of ['Flip.tsx', 'flip.css', 'controls.css', 'tunes.ts', 'VesselMenu.tsx']) assert.ok(existsSync(`src/ui/cards/back/${f}`), f);
+});

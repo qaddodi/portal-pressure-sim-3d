@@ -58,7 +58,8 @@ import { EvGraphCard } from '../charts/evgraph/EvGraphCard.tsx';
 import { paperOf } from './paper-cards.ts';
 import { notesOf } from '../charts/baked/notes.ts';
 import { evRunFor, restoreEvRun } from '../charts/evgraph/live.ts';
-import { isParams } from '../widgets/live.ts';
+import type { LumenParams } from '../charts/lumen/model.ts';
+import type { FluidParams } from '../charts/fluid/data.ts';
 import { partBaseOf } from '../../decks/overlay.ts';
 import { eventGraphOf, EvRun } from '../charts/evgraph/model.ts';
 import { evBounds } from '../charts/evgraph/data.ts';
@@ -122,6 +123,9 @@ function useEnv(deck: Deck, i: number) {
   const fpOf = (id: string): Fp | null => { const j = copied.slides.findIndex((x) => x.id === id); return (results?.[j]?.fp as Fp | undefined) ?? null; };
   return { copied, cs, st, fp: (st?.fp ?? null) as Fp | null, params: st?.params, healthy, results, fpOf };
 }
+
+/** The live patient's parameters as the lumen and Starling cards read them. */
+const isParams = (x: unknown): x is LumenParams & FluidParams => !!x && typeof x === 'object';
 
 /** A slide's data card: its chart, and for the cards with a choice of their own (Doppler, vessel cross-section, FibroScan, the scope) a flip button that turns it over to its back (SlideFlip.tsx). */
 export function ToolCard({ deck, slide }: { deck: Deck; slide: Slide }): ReactNode {

@@ -27,8 +27,7 @@ import { useSlidePin, pinnedVarix } from '../slide/pin.ts';
 import { endoRows } from '../readings-rows.ts';
 import { cornerWords, readingsOf, scopeOptions, type EndoOpt } from './readings.ts';
 import { useUi } from '../../ui-store.ts';
-import { SCOPE_CARD_PAD, WIDGET_CARD_PAD, scopeFit } from '../../layout/card-size.ts';
-import { CardWidth } from '../../layout/slide-scale.ts';
+import { scopeFit } from '../../layout/card-size.ts';
 import { useEngineAwake, useRest } from '../../cards/CardBoundary.tsx';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -37,13 +36,10 @@ const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-red
 
 // fill: a slide's card (owner, 28 Nov): the picture fills the card, with the grade and the red signs as two words in its top corners and nothing else
 interface ScopeViewProps {
-  /** a widget card's Band button at the end of the foot line (docs/approved/card-controls.md, A1) */
-  band?: boolean;
   square: number; opt: EndoOpt; slide: boolean; fill?: boolean; /** the view on its way out of the Tests card's view switch: it fades over the new one */ ghost?: boolean }
-export function ScopeView({ square, opt, slide, fill = false, ghost = false, band = false }: ScopeViewProps) {
-  // (the words beside the disc by the card's own width: a widget card's, or a slide card's on this screen; layout/card-size.ts scopeFit, rec 42)
-  const cardW = useContext(CardWidth);
-  const beside = useUi((s) => scopeFit(s.vp.w, s.vp.h, cardW ?? undefined, cardW == null ? SCOPE_CARD_PAD : WIDGET_CARD_PAD).beside);
+export function ScopeView({ square, opt, slide, fill = false, ghost = false }: ScopeViewProps) {
+  // (the words beside the disc by the slide card's width on this screen; layout/card-size.ts scopeFit)
+  const beside = useUi((s) => scopeFit(s.vp.w, s.vp.h).beside);
   useSlidePin((s) => s.n);   // (a slide's own numbers: the readings follow the state it pins)
   const pin = slide ? pinnedVarix() : null, pinRef = useRef(pin); pinRef.current = pin;
   // (a widget card's gate, cards/CardBoundary.tsx: an unseen card's scope stands still and holds no clock; a Tests pane or a slide's card never rests)
@@ -115,7 +111,7 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, ban
     // a slide's card (owner, 28 Nov): a head line of two words, the whole round picture, a foot line.
     // The same three rows on every scope slide, so the card is one size, and no word lies on the picture.
     // Where the card is wide enough (layout/card-size.ts scopeBeside, a function of the screen), the two words stand beside the disc instead and the head line goes (owner, 1 Dec: "Words beside
-    // the picture"); the slide card and the Endoscopy widget are this one markup.
+    // the picture"); the slide's card is this markup.
     const [gradeWord, redWord] = cornerWords(rd);
     const left = <span className="endo-corner endo-corner-l" data-sev={rd.sev}>{gradeWord}</span>, right = <span className="endo-corner endo-corner-r" data-on={rd.redOn}>{redWord}</span>;
     return (
@@ -134,9 +130,6 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, ban
           {opt.readings
             ? <dl className="endo-fill-read">{W.pressures.map((p, i) => <div key={p.name} className="endo-pr" title={p.title}><dt>{p.name}</dt><dd>{rd.pressures[i]}</dd></div>)}</dl>
             : <span className="endo-pos">{W.position}</span>}
-          {band ? (
-            <button type="button" className="btn sm endo-band" disabled={!present} title={present ? '' : W.noBand} onClick={() => { appEnv.action({ kind: 'band' }); }}>{procLabel('band')}</button>
-          ) : null}
         </div>
       </div>
     );
@@ -172,9 +165,9 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, ban
 }
 void scopeTear;
 
-export function EndoPane({ square, options, card = false, view: viewAs }: PaneProps & {
-  /** a widget card (docs/approved/card-controls.md, A1): the slide card's whole round picture with the live patient's numbers, Band at the end of its foot line, and the view its back chose */
-  card?: boolean; view?: 'scope' | 'wall'; /** a slide's own options (2D tool: air, red, readings); given, the pane is a slide's data card and reads the slide's own numbers (slide/pin.ts) */ options?: Record<string, unknown> | null }) {
+export function EndoPane({ square, options, view: viewAs }: PaneProps & {
+  /** the view a slide's back chose */
+  view?: 'scope' | 'wall'; /** a slide's own options (2D tool: air, red, readings); given, the pane is a slide's data card and reads the slide's own numbers (slide/pin.ts) */ options?: Record<string, unknown> | null }) {
   const scopeView = useScope((s) => s.view), view = viewAs ?? scopeView;
   const air = scopeOptions(options).air, red = scopeOptions(options).red, readings = scopeOptions(options).readings;
   const opt = useMemo(() => ({ air, red, readings }), [air, red, readings]);
@@ -206,9 +199,9 @@ export function EndoPane({ square, options, card = false, view: viewAs }: PanePr
         </div>
       )}
       {/* (the view that was open stays for one fade over the new one, then goes: the swap never pops) */}
-      {out === 'scope' && <ScopeView key="scope-out" ghost square={sq} opt={opt} slide={!!options} fill={!!options || card} />}
+      {out === 'scope' && <ScopeView key="scope-out" ghost square={sq} opt={opt} slide={!!options} fill={!!options} />}
       {out === 'wall' && <WallView key="wall-out" ghost square={sq} slide={!!options} />}
-      {view === 'scope' ? <ScopeView key="scope" square={sq} opt={opt} slide={!!options} fill={!!options || card} band={card} /> : <WallView key="wall" square={sq} slide={!!options} />}
+      {view === 'scope' ? <ScopeView key="scope" square={sq} opt={opt} slide={!!options} fill={!!options} /> : <WallView key="wall" square={sq} slide={!!options} />}
     </>
   );
 }

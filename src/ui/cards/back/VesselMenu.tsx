@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { VESSEL_GROUPS, vesselName } from './vessel-groups.ts';
-import { usePresence } from '../surface/presence.ts';
-import { useHoldEsc, useOutsidePress, usePopupOf } from '../surface/outside.ts';
-import { D_SMALL, LEAVE_SLACK_MS } from '../motion.ts';
-import { readBox } from '../layout-snap.ts';
+import { usePresence } from '../../surface/presence.ts';
+import { useHoldEsc, useOutsidePress, usePopupOf } from '../../surface/outside.ts';
+import { D_SMALL, LEAVE_SLACK_MS } from '../../motion.ts';
+import { readBox } from '../../layout-snap.ts';
 
 export function VesselMenu({ value, onPick }: { value: string; onPick(id: string): void }): ReactNode {
   const [open, setOpen] = useState(false);

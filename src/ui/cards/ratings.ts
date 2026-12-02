@@ -29,7 +29,7 @@ export const PLT_RULE_OUT = 150;
 export const RESPONSE_CUT = { primary: 10, acute: 10, secondary: 20 } as const;
 export type ResponseRule = keyof typeof RESPONSE_CUT;
 /** An HVPG at or under this (mmHg) is a response after a bleed whatever the fall (Baveno VIII); the Then and now card's response line reads it too. */
-export const RESPONSE_HVPG_AT = 12;
+const RESPONSE_HVPG_AT = 12;
 
 const STENT_WHY = 'a stent\'s readings change with the stent: neither better nor worse (table-marks.js NEUTRAL_CHANGE)';
 /**
