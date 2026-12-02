@@ -297,10 +297,10 @@ export function TimelineCard() {
         {compact ? <header className="bt-tabs"><h2>{BT.graph}</h2><button type="button" className="bt-done" onClick={() => set({ raised: false })}>{BT.done}</button></header> : sideHead}
         {/* (beside the chart both parts stay drawn and the one not chosen is eased out, so the story keeps its place while What to graph is up) */}
         <div className="bt-body">
-          {compact ? <Chooser data={data} at={at} /> : (
+          {compact ? <Chooser data={data} /> : (
             <>
               <div className="bt-pane" data-on={panel === 'story' || undefined} inert={panel !== 'story'}>{story}</div>
-              <div className="bt-pane bt-scroll" data-on={panel === 'graph' || undefined} inert={panel !== 'graph'}><Chooser data={data} at={at} /></div>
+              <div className="bt-pane bt-scroll" data-on={panel === 'graph' || undefined} inert={panel !== 'graph'}><Chooser data={data} /></div>
             </>
           )}
         </div>

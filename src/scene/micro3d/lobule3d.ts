@@ -49,6 +49,7 @@ import { LOBULE_PLATE_FS, LOBULE_PLATE_VS, LOBULE_SCAR_VS, PLATE_BOX, paintPlate
 import { tissueInk } from '../lobule/cel.ts';
 import { hexToRgb01 } from '../lenses/oklab.ts';
 import { WASH_AMOUNT, washAmount, washFront } from '../lobule/wash.ts';
+import { type FlowPart, dirOfFlow, runOfFlow, signedFlowOf } from '../lobule/flow-dir.ts';
 /** How quickly the wash comes in and goes away (ms, an exponential ease). */
 const WASH_EASE_MS = 350;
 import { CEL_STYLE } from '../cel-style.ts';
@@ -546,23 +547,30 @@ export class Lobule3D {
   /** The drawing buffer's pixel ratio (the scene's render asks the renderer): the heads are sized in device px. */
   private dpr = 2;
   setDpr(dpr: number): void { this.dpr = dpr || 2; }
-  private readonly flowT = { blood: 0, lymph: 0, bile: 0 };
+  // (one clock per bed, each running the way ITS bed's blood goes: signed, lobule/flow-dir.ts; the lymph and the bile never reverse)
+  private readonly flowT = { sin: 0, pre: 0, art: 0, lymph: 0, bile: 0 };
   private stepFlow(now: number, rate: number, lymphOn: boolean, bileOn: boolean): boolean {
     const dt = this.flowAt < 0 ? 0 : clamp((now - this.flowAt) / 1000, 0, 0.1);
     this.flowAt = now;
-    const f = this.flat, q = Math.sqrt(clamp(f.cur.flow || 0, 0.05, 2.5));
+    const f = this.flat, cur = f.cur;
     // (local units a second: the blood's chevrons about a cell length every half second at a normal flow, the lymph and the bile slower)
     // (`rate` is the scene's one eased pause/play rate, 0..1: Pause eases the flow to a stop and Play eases it back up, never at once)
     const k = clamp(rate, 0, 1) * dt;
-    this.flowT.blood += k * 0.11 * q; this.flowT.lymph += k * 0.05; this.flowT.bile += k * 0.035;
+    this.flowT.sin += k * 0.11 * runOfFlow(signedFlowOf(cur, 's0'));
+    this.flowT.pre += k * 0.11 * runOfFlow(signedFlowOf(cur, 'inlets'));
+    this.flowT.art += k * 0.11 * runOfFlow(signedFlowOf(cur, 'twigs'));
+    this.flowT.lymph += k * 0.05; this.flowT.bile += k * 0.035;
     // (no mark is scaled by the dive's fade: the tube's own dissolve already drops its pixels, marks and all, at the scene's one fade. A mark that was ALSO scaled by it (soft = k * fade) went as the fade squared and
     //  a weaker one (the lymph's 0.4) earlier still, so the lymph went first and the blood's vessels after it, and the lobule's vessels flashed: Mohammad 20 Nov 2026)
     const W: RGB = [1, 1, 1], soft = (k: number) => k, dpr = this.dpr;
     // every fluid is seen to move at the fit (Mohammad, 20 Nov 2026): the blood's dark heads (few and small on these thin tubes, the shader's screen rules), the lymph's and the bile's in their own tones
-    for (const p of [this.sin.s0, this.sin.s1, this.sin.s2]) p.setFlow(this.flowT.blood, 0.16, W, soft(1), 0, 0.0082 * R, true, dpr);
-    this.sin.an.setFlow(this.flowT.blood, 0.12, W, soft(1), 0, 0.0043 * R, true, dpr);
-    this.inlets.setFlow(this.flowT.blood, 0.3, W, soft(1), 0, 0.012 * R, true, dpr);
-    this.twigs.setFlow(this.flowT.blood * 1.6, 0.1, [1, 0.88, 0.86], soft(1), 0, 0.006 * R, true, dpr);
+    for (const p of [this.sin.s0, this.sin.s1, this.sin.s2]) p.setFlow(this.flowT.sin, 0.16, W, soft(1), 0, 0.0082 * R, true, dpr);
+    this.sin.an.setFlow(this.flowT.sin, 0.12, W, soft(1), 0, 0.0043 * R, true, dpr);
+    this.inlets.setFlow(this.flowT.pre, 0.3, W, soft(1), 0, 0.012 * R, true, dpr);
+    this.twigs.setFlow(this.flowT.art * 1.6, 0.1, [1, 0.88, 0.86], soft(1), 0, 0.006 * R, true, dpr);
+    // (the point of every head leads the way ITS bed's blood goes: the same signed flow the lens reads its orange from, lobule/flow-dir.ts)
+    const parts: Record<FlowPart, MicroPart> = { s0: this.sin.s0, s1: this.sin.s1, s2: this.sin.s2, an: this.sin.an, inlets: this.inlets, twigs: this.twigs };
+    for (const k of Object.keys(parts) as FlowPart[]) parts[k].setFlowDir(dirOfFlow(signedFlowOf(cur, k)));
     this.lt.setFlow(this.flowT.lymph, 0.12, W, soft(0.4), 0, LT_R * R, false, dpr);
     this.duct.setFlow(this.flowT.lymph, 0.12, W, soft(0.4), 0, DUCT_R * R, false, dpr);
     this.bile.setFlow(this.flowT.bile, 0.07, [1, 0.97, 0.7], soft(0.55), 1, 0.004 * R, false, dpr);

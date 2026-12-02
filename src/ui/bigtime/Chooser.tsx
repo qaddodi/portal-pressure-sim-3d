@@ -8,8 +8,10 @@ import { toCss } from '../charts/colour.ts';
 import { colourOf, inkOf } from './frame.ts';
 import { GROUPS, MEASURES, CASE_ONLY, type Measure } from './measures.ts';
 import { baseName, type Data } from './data.ts';
-import { valueAt, pointsIn, drawsLine, maxOf, type Series } from './record.ts';
+import { pointsIn, drawsLine, maxOf, type Series } from './record.ts';
 import { useBig } from './store.ts';
+import { liveReading } from './view.ts';
+import { chartRecord } from '../record/index.ts';
 import { BT } from './words.ts';
 import { useLookId } from '../charts/Chart.tsx';
 
@@ -24,16 +26,26 @@ function Spark({ s, m, off }: { s: Series; m: Measure; off: boolean }) {
   return <Chart tag="bigtime-spark" glide={false} label={`${m.name} over the run`} deps={[s, off, m.id]} build={build} className="bt-spark" />;
 }
 
-export function Chooser({ data, at }: { data: Data; at: number }) {
+/** `at` is no longer read here: the readings are the record's own now (liveReading), whatever the crosshair is on */
+export function Chooser({ data }: { data: Data }) {
   const on = useBig((s) => s.on), hidden = useBig((s) => s.hidden), toggle = useBig.getState().toggle, setMany = useBig.getState().setMany, mark = useBig.getState().toggleMark;
   const look = useLookId(), pal = paletteOf(look);
   const css = (m: Measure) => toCss(inkOf(pal, m.tok));
   const meds = data.meds, procs = useMemo(() => [...new Set(data.lines.filter((l) => l.kind === 'change').map((l) => baseName(l.label)))], [data.lines]);
   // (how many rows and groups the list holds, so the row height shares the room the card gives it: nothing scrolls, nothing is cut off at the foot)
   const shown = GROUPS.map((g) => MEASURES.filter((m) => m.group === g.id && data.series[m.id])).filter((ms) => ms.length), nRows = shown.reduce((a, ms) => a + ms.length, 0);
-  const sized = { '--bt-n': Math.max(1, nRows), '--bt-g': shown.length + (meds.length || procs.length ? 1 : 0) + 1 } as CSSProperties;
+  // (the top row counts as a group head in the room the rows share)
+  const sized = { '--bt-n': Math.max(1, nRows), '--bt-g': shown.length + (meds.length || procs.length ? 1 : 0) + 2 } as CSSProperties;
+  // the whole list at once (owner, 2 Dec: "hide all so nothing to be graphed so I start fresh"): Clear all leaves the chart empty, lines and bars;
+  // with nothing drawn the same place puts the usual set back
+  const marks = [...meds.map((m) => m.key), ...procs];
+  const nOn = shown.flat().filter((m) => on[m.id]).length + marks.filter((k) => !hidden.has(k)).length;
   return (
     <div className="bt-choose" style={sized}>
+      <div className="bt-clear">
+        <span>{BT.graphed(nOn)}</span>
+        <button type="button" className="bt-all" onClick={() => { if (nOn) useBig.getState().clearAll(marks); else useBig.getState().usual(); }}>{nOn ? BT.clearAll : BT.usual}</button>
+      </div>
       {GROUPS.map((g) => {
         const ms = MEASURES.filter((m) => m.group === g.id && data.series[m.id]);
         if (!ms.length) return null;
@@ -49,7 +61,8 @@ export function Chooser({ data, at }: { data: Data; at: number }) {
               </span>
             </header>
             {ms.map((m) => {
-              const v = valueAt(data.series[m.id], at), off = !on[m.id];
+              // the reading now, the end of the line's own record (owner, 2 Dec: "the numbers on the right should be live"), never the crosshair's moment
+              const v = liveReading(chartRecord, chartRecord.visits(), m.id, data.series[m.id], data.full[1], { hvpgTo: data.stentAt ?? data.stentDay }), off = !on[m.id];
               return (
                 <button key={m.id} type="button" className="bt-row" aria-pressed={!off} data-off={off || undefined} style={off ? undefined : { color: css(m) }} onClick={() => toggle(m.id)}>
                   <span className="bt-tick" aria-hidden="true" />

@@ -36,7 +36,7 @@ test('one shared rate, exported from one module, is what the scene steps and eve
 test('every phase advance multiplies by the rate (grep pins)', () => {
   const l3 = src('scene/micro3d/lobule3d.ts');
   assert.match(l3, /const k = clamp\(rate, 0, 1\) \* dt;/);
-  assert.match(l3, /this\.flowT\.blood \+= k \* /);
+  assert.match(l3, /this\.flowT\.sin \+= k \* /);
   assert.match(l3, /this\.flowT\.lymph \+= k \* /);
   assert.match(l3, /this\.flowT\.bile \+= k \* /);
   assert.match(src('scene/micro3d/sinusoid3d.ts'), /f\.trafficSpeed = Math\.min\(1, Math\.max\(0, rate\)\) \* \(on \? PACE : 1\)/);
@@ -77,11 +77,11 @@ test('the sinusoid traffic: a pause eases its advance per frame down to exactly 
 test('the 3D lobule\'s flow clocks advance by the rate: slower mid-pause, none once settled, and it asks for no frame at rest', () => {
   const flat = new LobuleView(createShared()); flat.setVisible(true);
   const l3 = new Lobule3D(flat, createShared());
-  const T = l3 as unknown as { flowT: { blood: number; lymph: number; bile: number } };
+  const T = l3 as unknown as { flowT: { sin: number; lymph: number; bile: number } };
   let now = 1000; l3.update(true, 0, now, 1);
   const r = new FlowRate();
   const adv: number[] = [];
-  for (let i = 0; i < 45; i++) { r.step(FRAME, 0); const b = T.flowT.blood; now += 16; l3.update(true, 0, now, r.value); adv.push(T.flowT.blood - b); }
+  for (let i = 0; i < 45; i++) { r.step(FRAME, 0); const b = T.flowT.sin; now += 16; l3.update(true, 0, now, r.value); adv.push(T.flowT.sin - b); }
   for (let i = 1; i < adv.length; i++) assert.ok(adv[i]! <= adv[i - 1]! + 1e-12, `slows (${i})`);
   assert.ok(adv[0]! > 0 && adv[10]! < adv[0]! * 0.9);
   assert.equal(adv[adv.length - 1], 0);

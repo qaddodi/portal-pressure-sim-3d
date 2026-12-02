@@ -80,9 +80,7 @@ test('the charts are wired: the painter listens and lets go, the canvas ratio ha
   }
 });
 
-test('the Doppler box gives up its own layer while a zoom stands up', () => {
-  assert.match(src('src/ui/css3d-over-2d.css'), /body\[data-card-zoom="up"\] \.pz-data \.pz-tool\[data-kind="doppler"\] \.dop-box \{ will-change: auto; \}/);
-});
+// (the Doppler box's own rule is now the general one: tests/card-zoom-sharp.test.ts)
 
 test('gestures: while a card is zoomed no drag follows a finger, a swipe of any kind puts the card back and the slide stays, a touch on the dimmed page is a swipe too', () => {
   const layer = src('src/ui/cards/CardLayer.tsx'), drag = src('src/ui/cards/useCardDrag.ts');

@@ -72,3 +72,17 @@ export const keyStates = (key: string | null | undefined, unit: string): boolean
 /** The unit a reading label says: its own where the slide (or a tapped station) asks for one and the key does not already say it, else none. */
 export const labelUnit = (o: { selected: boolean; presenting: boolean; key: string | null | undefined; unit: string }): string =>
   ((o.selected || o.presenting) && !keyStates(o.key, o.unit) ? o.unit : '');
+
+// ── The lobule's and the sinusoid's readings (2 Dec, Mohammad: "Central vein 5.7 ... Hepatic lymph 720, need units"; he read the velocity lens's cm/s into them) ──
+// These two views print the model's own pressures (mmHg) and lymph (mL/day) whatever lens colours the vessels.
+// "The legend says it once" was only true where the lens's key names that very unit (pressure, drop, change, congestion: mmHg).
+// Under velocity (cm/s), flow (L/min) or a lens with no unit, nothing said mmHg, so a pressure stood bare beside a key in another unit.
+// One rule, for every lens, in free play and on a slide: a reading is bare only where the key in force names its own unit; otherwise it says it.
+// Free play's key is the lens itself (its legend caption, the same table); a slide's key is the one it shows (none while the key leans out for the teaching card).
+export const PRESSURE_UNIT = 'mmHg';
+/** The unit a pressure reading in the lobule or the sinusoid says: none where the key in force already says mmHg, else mmHg. */
+export const pressureSays = (o: { presenting: boolean; key: string | null | undefined; lens: string | null | undefined }): boolean =>
+  !keyStates(o.presenting ? o.key : o.lens, PRESSURE_UNIT);
+/** A lymph reading is in mL/day and no lens key counts in that, so it always says its unit. */
+export const lymphSays = (o: { presenting: boolean; key: string | null | undefined; lens: string | null | undefined }, unit: string): boolean =>
+  !keyStates(o.presenting ? o.key : o.lens, unit);

@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bigFrame, type BigIn } from '../src/ui/bigtime/frame.ts';
-import { beadRoom, BEAD_HIT_PX, dayWord, viewVisit, viewWord } from '../src/ui/bigtime/view.ts';
+import { beadRoom, BEAD_HIT_PX, bedsideWord, dayWord, liveReading, viewVisit, viewWord } from '../src/ui/bigtime/view.ts';
 import type { Series } from '../src/ui/bigtime/record.ts';
 import type { Band, RecordSource, TraceKey, Visit } from '../src/ui/bigtime/reader-types.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
@@ -30,9 +30,9 @@ const words = (f: ReturnType<typeof bigFrame>) => f.frame.shapes.filter((s): s i
 const axisWords = (f: ReturnType<typeof bigFrame>) => words(f).filter((t) => t.y > f.geo.bottom && t.y < f.geo.bottom + 30).map((t) => t.s);
 
 test('the view rule: a window inside a visit is that visit (a hair past its edge too); any other window is days', () => {
-  assert.equal(viewVisit([0, V0.b], [V0, V4]), V0);
-  assert.equal(viewVisit([60 * S, 120 * S], [V0, V4]), V0);
-  assert.equal(viewVisit([0, V0.b * 1.01], [V0, V4]), V0, 'an ease that ends a hair outside stays in minutes');
+  assert.deepEqual(viewVisit([0, V0.b], [V0, V4]), V0);
+  assert.deepEqual(viewVisit([60 * S, 120 * S], [V0, V4]), V0);
+  assert.deepEqual(viewVisit([0, V0.b * 1.01], [V0, V4]), V0, 'an ease that ends a hair outside stays in minutes');
   assert.equal(viewVisit([0, 1], [V0, V4]), null);
   assert.equal(viewWord([0, V0.b], [V0]), 'Day 0 · at the bedside');
   assert.equal(viewWord([0, 6], [V0]), 'Days 0 to 5');
@@ -80,5 +80,41 @@ test('the reading stands at the end of the line it reads, in the room right of t
     assert.ok(end, `${w}: an end reading`);
     assert.match(end!.s, /29\.9$/, `${w}: it reads the line's own end (${end!.s})`);
     assert.ok(end!.x + 1 <= f.geo.w, `${w}: inside the card`);
+  }
+});
+
+test('What to graph reads now (owner, 2 Dec: "the numbers on the right should be live"): the end of the line\'s own record, the number the line\'s end says, wherever the crosshair is', () => {
+  // a run that ends inside the first visit: the line's end and What to graph say the same, with the crosshair at 0:00
+  for (const w of [320, 1340]) {
+    const f = bigFrame(inp({ win: [0, V0.b], full: [0, V0.b], cursor: 0 }), ctxOf('dark', w));
+    const end = words(f).find((t) => /^PV \d|^\d+\.\d$/.test(t.s) && t.x >= f.geo.w - f.geo.R - 1)!;
+    const live = liveReading(rec, [V0, V4], 'pv', days, V0.b)!;
+    assert.equal(live.toFixed(1), end.s.replace(/^PV /, ''), `${w}: What to graph says what the line's end says`);
+  }
+  assert.equal(liveReading(rec, [V0, V4], 'pv', days, 6), 31.1, 'past the last visit: the last day point');
+});
+
+test('a day\'s visits are one clock (owner, 2 Dec: "why is there a blue background"): two visits of Day 0 back to back make a minutes window, untinted, its ticks never repeating a word, its moments counted from the day\'s first visit', () => {
+  // a change restarts the model's own time, so the record cuts a new visit; the stay clock runs on
+  const A: Visit = { a: 0, b: 64 * S, day: 0 }, B: Visit = { a: 64 * S, b: 128 * S, day: 0 };
+  const two = (o: Partial<BigIn> = {}) => inp({ visits: [A, B], full: [0, B.b], win: [0, B.b], ...o });
+  assert.deepEqual(viewVisit([0, B.b], [A, B]), { a: 0, b: B.b, day: 0 });
+  assert.equal(bedsideWord(100 * S, [A, B]), 'Day 0 · 1:40', 'the second visit\'s moment on the day\'s clock, not from its own start');
+  for (const w of [320, 390, 760, 1340]) {
+    const c = ctxOf('dark', w), f = bigFrame(two(), c), acc = c.pal.tok('accent');
+    const tint = f.frame.shapes.filter((s) => s.k === 'rect' && Array.isArray(s.fill) && [0, 1, 2].every((i) => Math.abs((s.fill as readonly number[])[i]! - acc[i]!) < 1e-6) && s.h > 40);
+    assert.equal(tint.length, 0, `${w}: no visit tint inside the day's own minutes`);
+    const old = bigFrame(two({ win: [0, 0.01], full: [0, 6] }), c).frame.shapes.filter((s) => s.k === 'rect' && Array.isArray(s.fill) && [0, 1, 2].every((i) => Math.abs((s.fill as readonly number[])[i]! - acc[i]!) < 1e-6) && s.h > 40);
+    assert.equal(old.length, 1, `${w}: on a days window the day's two visits are one tinted stretch`);
+    const ax = axisWords(f);
+    for (const s of ax) assert.match(s, /^\d+:\d\d$/, `${w}: "${s}" is the day's minutes`);
+    assert.equal(new Set(ax).size, ax.length, `${w}: no word twice (${ax.join(' ')})`);
+  }
+  // a days window shorter than a minute (between visits) says its seconds: never the same word twice
+  for (const win of [[2, 2 + 50 * S], [2, 2 + 5 * MIN], [2.5, 2.5 + 2 * MIN]] as [number, number][]) {
+    for (const w of [320, 1340]) {
+      const ax = axisWords(bigFrame(inp({ visits: [A, B], full: [0, 6], win }), ctxOf('light', w)));
+      assert.equal(new Set(ax).size, ax.length, `${w} ${win}: ${ax.join(' ')}`);
+    }
   }
 });
