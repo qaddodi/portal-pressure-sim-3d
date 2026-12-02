@@ -3,7 +3,7 @@ import { UI } from '../strings.generated.ts';
 import { useEngine } from '../../engine/index.ts';
 import { useShell } from './store.ts';
 import { Menu } from '../surface/Menu.tsx';
-import { opener, OPENER_POPUP } from '../surface/opener.ts';
+import { opener, OPENER_POPUP } from '../surface/kinds.ts';
 import { I } from './icons.tsx';
 import { runFeature } from './features.ts';
 import { jump, setSpeed, settle, togglePlay } from './transport.ts';

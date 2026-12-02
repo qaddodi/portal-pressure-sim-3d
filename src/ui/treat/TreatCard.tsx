@@ -42,7 +42,7 @@ import { clock, type TimerId } from '../../clock/frame.ts';
 import { Fade } from '../fade.tsx';
 import { PanelHead } from '../surface/PanelHead.tsx';
 import { useCaseBarUp } from '../case/room.ts';
-import { OPENER_POPUP } from '../surface/opener.ts';
+import { OPENER_POPUP } from '../surface/kinds.ts';
 const L = TREAT_WORDS.lines.labels;
 const closeTreat = () => useTreat.getState().setOpen(false);
 const TAB_IDS: readonly TabId[] = TABS.map((t) => t[0]);

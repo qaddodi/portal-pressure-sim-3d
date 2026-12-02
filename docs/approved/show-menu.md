@@ -39,7 +39,7 @@ His 1 Dec pick 5a named the phone's tab Figure while the laptop's button for the
   An old share link that names Blood or Layers still opens Show (`sheetName`, `src/ui/debug/packet/state.ts`).
 - **Fit to screen and Turn upright** (Circuit) are Show's first rows only where the zoom pill is not up (`zoomPillUp`, `shell/room.ts`: the phone and the upright iPad); where it is up they are the pill's buttons. Each has one home on a screen.
 - **Bars from one table.** `shell/features.ts` `BAR` holds each bar control's word, icon and place per layout; the top bar, the thumb bar and the presenter pill are generated from it, and `UI.menus.thumbTabs` is gone.
-  Every opener writes `data-opens` and `aria-haspopup` through `opener()` (`surface/opener.ts`; always `dialog`, the role the shell's boxes wear; lint rule `opener-literal`). The lens button is a real `<button>`.
+  Every opener writes `data-opens` and `aria-haspopup` through `opener()` (`surface/kinds.ts`; always `dialog`, the role the shell's boxes wear; lint rule `opener-literal`). The lens button is a real `<button>`.
   Tests: `tests/bar-table.test.ts`, `tests/show-one-menu.test.ts`.
 
 ## What Show holds (as of 2 Dec 2026, items 2 and 4 above applied)

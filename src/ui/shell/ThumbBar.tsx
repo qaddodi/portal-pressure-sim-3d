@@ -13,7 +13,7 @@ import { RecordStop } from '../capture/RecordIndicator.tsx';
 import { Fragment } from 'react';
 import { useUpdate } from '../../pwa/update-state.ts';
 import { useLayout } from '../layout/layout-class.ts';
-import { opener, OPENER_POPUP } from '../surface/opener.ts';
+import { opener, OPENER_POPUP } from '../surface/kinds.ts';
 
 /** The tabs that open a menu or a dialog of the shell: the others (Treat, Tests) run their feature and show their panel's state. */
 const isOpener = (c: BarControl): boolean => c.feature === undefined && c.opens !== undefined;

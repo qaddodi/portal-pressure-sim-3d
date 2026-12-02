@@ -2,7 +2,7 @@ import { useShell } from '../shell/store.ts';
 import { Icon } from '../shell/icons.tsx';
 import { SettingsSheet } from './SettingsSheet.tsx';
 import { barControl } from '../shell/features.ts';
-import { opener } from '../surface/opener.ts';
+import { opener } from '../surface/kinds.ts';
 import { RecordStop } from '../capture/RecordIndicator.tsx';
 
 const gear = barControl('settings');

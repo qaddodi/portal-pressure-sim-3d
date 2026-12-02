@@ -5,11 +5,11 @@ import { BAR, BAR_PLACE, barControls, barControl, type BarId } from '../src/ui/s
 import { LAYOUT_CLASSES, type LayoutClass } from '../src/ui/layout/rules2d.ts';
 import { UI } from '../src/ui/strings.generated.ts';
 import { SURFACES, kindOf } from '../src/ui/surface/kinds.ts';
-import { opener, OPENER_POPUP } from '../src/ui/surface/opener.ts';
+import { opener, OPENER_POPUP } from '../src/ui/surface/kinds.ts';
 
 // The UI production audit's W7 (2 Dec 2026, "Show everywhere"): one name per function, and every bar generated from one table. The rule these tests pin, for every control and every screen:
 //   a control has ONE word, in the table (shell/features.ts BAR); the top bar, the thumb bar and the presenter pill are generated from it, so two bars can never name a function two ways
-//   (the phone's tab said Figure, once Layers, while the laptop's button for the same menu said Show); and every opener of a surface says aria-haspopup the one way (surface/opener.ts).
+//   (the phone's tab said Figure, once Layers, while the laptop's button for the same menu said Show); and every opener of a surface says aria-haspopup the one way (surface/kinds.ts).
 
 const src = (p: string): string => readFileSync(p, 'utf8');
 const code = (p: string): string => src(p).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

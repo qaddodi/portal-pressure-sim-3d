@@ -6,7 +6,7 @@ import { useShell, LENS_IDS } from './store.ts';
 import { useLens } from '../../scene/lenses/store.ts';
 import { lensPickable, shownLens } from '../../scene/lenses/in-view.ts';
 import { Menu } from '../surface/Menu.tsx';
-import { opener, OPENER_POPUP } from '../surface/opener.ts';
+import { opener, OPENER_POPUP } from '../surface/kinds.ts';
 import { I, Icon } from './icons.tsx';
 import { useUpdate } from '../../pwa/update-state.ts';
 import { VIEWS, pillViews, tapView, type ViewId } from './views.ts';

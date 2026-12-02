@@ -19,7 +19,7 @@ test('every way in goes through the one sheet: the top bar button, the thumb bar
   const keys = readFileSync('src/ui/keys/useKeys.ts', 'utf8');
   assert.match(keys, /case 'search-open': sh\.open\('search'\)/);
   assert.match(keys, /a\.type === 'search-open'[^\n]*\) e\.preventDefault\(\)/, 'the "/" is not typed into the field');
-  assert.match(readFileSync('src/ui/shell/TopBar.tsx', 'utf8'), /data-opens="search"/);
+  assert.match(readFileSync('src/ui/shell/TopBar.tsx', 'utf8'), /opener\('search', sheet === 'search'\)/);
   assert.match(readFileSync('src/ui/shell/ThumbBar.tsx', 'utf8'), /'search'/);
 });
 

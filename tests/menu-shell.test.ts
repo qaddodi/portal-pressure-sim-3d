@@ -110,6 +110,6 @@ test('the menus close by the one rule: a press outside and off the opener, the s
   assert.match(code('src/ui/tests/ir/TipsView.tsx'), /useOutsidePress\(open, \[menu, more\], \(\) => setOpen\(false\)\)/);
   // a menu's opener names it, so a press on the opener toggles it instead of closing it under the finger
   for (const [f, id] of [['src/ui/shell/PlayBar.tsx', 'speed'], ['src/ui/shell/PlayBar.tsx', 'jump'], ['src/ui/shell/TopBar.tsx', 'lens'], ['src/ui/deck/PresenterBar.tsx', 'slides']] as const) {
-    assert.ok(code(f).includes(`opener('${id}'`), `${f}: the ${id} opener (opener(), surface/opener.ts, writes its data-opens)`);
+    assert.ok(code(f).includes(`opener('${id}'`), `${f}: the ${id} opener (opener(), surface/kinds.ts, writes its data-opens)`);
   }
 });

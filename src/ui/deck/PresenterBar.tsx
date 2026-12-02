@@ -7,7 +7,7 @@ import { layoutOf, isSideways } from '../layout/rules2d.ts';
 import { Icon } from '../shell/icons.tsx';
 import { barControls } from '../shell/features.ts';
 import { layoutNow } from '../layout/layout-class.ts';
-import { opener } from '../surface/opener.ts';
+import { opener } from '../surface/kinds.ts';
 import { stopTalk } from '../shell/talk.ts';
 import { finishTalk } from '../cards/finish.ts';
 import { RECORD_STOP_W, useRecordingNow } from '../capture/RecordIndicator.tsx';

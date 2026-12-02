@@ -225,7 +225,7 @@ export const RULES = {
     },
   },
   /** One way to say "this control opens a surface" (UI production audit W7, 2 Dec 2026): `data-opens`, `aria-haspopup`, `aria-expanded` and `aria-controls` are written by `opener(surface, open)`
-   *  (src/ui/surface/opener.ts) and nowhere else, so a menu opener on the top bar, the thumb bar, the presenter pill or the timeline never says it its own way. A `data-opens` typed in JSX is flagged,
+   *  (src/ui/surface/kinds.ts) and nowhere else, so a menu opener on the top bar, the thumb bar, the presenter pill or the timeline never says it its own way. A `data-opens` typed in JSX is flagged,
    *  and so is a literal `aria-haspopup` of menu, dialog or true (every shell box is `role="dialog"`: a control that promises "menu" lies about it). A listbox is not a surface of the shell, and the
    *  TIPS views list (src/ui/tests/ir/TipsView.tsx) is its own inline menu: both keep their own. */
   'opener-literal': {

@@ -88,7 +88,7 @@ test('every <Menu> and the slide list is placed by the shell, and each width tie
   // the slide list is a <Menu> like the others: its opener is the pill's count, it floats above it, from the window's corner (the deck's stylesheet centres it by left and translate)
   const list = src('src/ui/deck/JumpList.tsx'), bar = src('src/ui/deck/PresenterBar.tsx'), shell = src('src/ui/surface/Menu.tsx');
   assert.match(list, /useMenu\('slides', \{ state, side: 'above', align: 'end' \}\)/);
-  assert.match(bar, /className="pzb-n" data-opens="slides"/);
+  assert.match(bar, /className="pzb-n" \{\.\.\.opener\('slides', jump\)\}/);
   assert.match(shell, /skin === 'jump' && !sheet \? FROM_CORNER/);
   assert.match(shell, /const FROM_CORNER: CSSProperties = \{ left: 0, top: 0, right: 'auto', bottom: 'auto' \}/);
 });
