@@ -683,6 +683,7 @@ export function stripFrame(inp: BigIn, c: ChartCtx, lead: { L: number; R: number
   if (a > L) shapes.push({ k: 'rect', x: L, y: 0, w: a - L, h: H, fill: shade });
   if (b < W - R) shapes.push({ k: 'rect', x: b, y: 0, w: W - R - b, h: H, fill: shade });
   shapes.push({ k: 'line', x1: a, y1: 0.5, x2: b, y2: 0.5, pen: pen(pal.alpha(pal.tok('text-3'), 0.6), 1) }, { k: 'line', x1: a, y1: H - 0.5, x2: b, y2: H - 0.5, pen: pen(pal.alpha(pal.tok('text-3'), 0.6), 1) });
-  for (const x of [a, b]) shapes.push({ k: 'rect', x: x - 2.5, y: H / 2 - 11, w: 5, h: 22, r: 2.5, fill: pal.alpha(pal.tok('text-2'), 0.85) });
+  // (the one grip of the controls system, surface/gesture.ts gripReach: 6 x 24 drawn, half the tap size taken either side)
+  for (const x of [a, b]) shapes.push({ k: 'rect', x: x - 3, y: H / 2 - 12, w: 6, h: 24, r: 3, fill: pal.alpha(pal.tok('text-2'), 0.85) });
   return { frame: { w: W, h: H, shapes, label: 'The whole run, with the days shown between two handles.' }, geo: { L, R, X, dayAt, h: H } };
 }

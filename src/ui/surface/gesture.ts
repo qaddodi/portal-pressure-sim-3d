@@ -66,3 +66,19 @@ export const DOUBLE_TAP_MS = 320, DOUBLE_TAP_PX = 30;
 export const CLICK_SWALLOW_MS = 400;
 /** How far a finger moves before a swipe's axis is decided (px). */
 export const AXIS_AT = TAP_SLOP_TOUCH;
+
+// ── the keys of a control that moves along a track ──
+
+/** What a key does to a slider, a strip or a bar the arrows move (the keys a slider is expected to have: tests/gesture-table.test.ts). `step` moves by one step, `page` by ten,
+ *  `grow` (Shift with an arrow) widens or narrows a window by one step, `start` and `end` go to the ends. Null: not a key of the track's. */
+export type TrackKey = { kind: 'step' | 'page' | 'grow' | 'start' | 'end'; by: 1 | -1 } | null;
+export function trackKey(key: string, shift = false): TrackKey {
+  const by = key === 'ArrowRight' || key === 'ArrowUp' ? 1 : key === 'ArrowLeft' || key === 'ArrowDown' ? -1 : 0;
+  if (by) return { kind: shift ? 'grow' : 'step', by };
+  if (key === 'PageUp' || key === 'PageDown') return { kind: 'page', by: key === 'PageUp' ? 1 : -1 };
+  if (key === 'Home') return { kind: 'start', by: -1 };
+  if (key === 'End') return { kind: 'end', by: 1 };
+  return null;
+}
+/** How far either side of a drawn grip a press takes it (px): half the tap size, so a finger has 44 px and a mouse 24. */
+export const gripReach = (pointerType: string | undefined): number => (pointerType === 'mouse' ? 12 : 22);

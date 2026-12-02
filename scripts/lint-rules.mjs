@@ -282,6 +282,14 @@ export const RULES = {
       return texts.some((t) => t.split(',').filter((part) => kind.test(part.trim())).length >= 2);
     },
   },
+  /** A track a finger or the arrows move (`role="slider"` or `role="separator"` on an element) answers the keys a slider has (controls review, 2 Dec 2026): it carries onKeyDown,
+   *  read through surface/gesture.ts trackKey, or a ref its hook wires the keys through (the Tests divider, tests/dock/resize.ts). Before it the Chart's strip took focus and no key moved it. */
+  'track-without-keys': {
+    applies: (p) => p.endsWith('.tsx') && under(p, 'src/ui') && !under(p, 'src/ui/debug'),
+    visit: (n) => n.type === 'JSXOpeningElement'
+      && n.attributes.some((a) => a.type === 'JSXAttribute' && a.name.name === 'role' && ['slider', 'separator'].includes(a.value?.value))
+      && !n.attributes.some((a) => a.type === 'JSXAttribute' && ['onKeyDown', 'ref'].includes(a.name.name)),
+  },
   /** Over time left the Tests card (owner, 2 Dec: the stay over time is the Chart's, src/ui/bigtime). No source names the Tests pane `scope` (a look's `tool: 'scope'`, `show('scope')`, `data-pane="scope"`),
    *  its store `useTrace`, its pane or its switch (`OverTimePane`, `PressureTab`, `PRESSURE_VIEWS`). A slide tool of kind 'scope' is the endoscope's and is not this. */
   'over-time-pane': {

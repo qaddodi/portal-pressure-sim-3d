@@ -16,6 +16,7 @@ import { barWords, dragWords, CASE } from './words.ts';
 import { nearestStop } from './stops.ts';
 import { CASE_BAR_ROWS, CASE_BAR_THUMB_H, CASE_STRIP_H } from './room.ts';
 import type { CaseView } from './view.ts';
+import { trackKey } from '../surface/gesture.ts';
 
 /** The strip with its playhead: drawn once per stop (the names' weights), the playhead and the played rail moved on the clock, a drag surface over it. */
 function CaseStrip({ cv, at, day, h, names, onDrag, onBuilt }: { cv: CaseView; at: number; day: number; h: number; names: boolean; onDrag(d: number | null): void; onBuilt(): void }) {
@@ -77,10 +78,13 @@ function CaseStrip({ cv, at, day, h, names, onDrag, onBuilt }: { cv: CaseView; a
     goStop(i);
   };
   const cancel = () => { drag.current = null; onDrag(null); glide(axis.frac(day), 320); };
+  // (the keys a slider has, surface/gesture.ts trackKey: the arrows a stop, Page Up and Down three, Home and End the first and the last stop)
   const keys = (e: React.KeyboardEvent) => {
-    const i = useCase.getState().at;
-    if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); goStop(i - 1); }
-    if (e.key === 'ArrowRight' && i < stops.length - 1) { e.preventDefault(); goStop(i + 1); }
+    const k = trackKey(e.key), i = useCase.getState().at, last = stops.length - 1;
+    if (!k) return;
+    const to = k.kind === 'start' ? 0 : k.kind === 'end' ? last : Math.max(0, Math.min(last, i + k.by * (k.kind === 'page' ? 3 : 1)));
+    e.preventDefault();
+    if (to !== i) goStop(to);
   };
   // (the played rail and the playhead: two layers over the rail's span, the rail grown from the span's start, the playhead moved along it, their middle on the rail's)
   const top = railY(names) - CASE_STRIP.NOTCH / 2 - 3;

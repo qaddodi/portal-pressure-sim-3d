@@ -61,3 +61,12 @@ test('keys: a slider of any kind keeps its arrows, a field every key, a switch i
   assert.equal(targetOf(el(['canvas']) as unknown as Element), 'figure');
   assert.equal(targetOf(null), 'page');
 });
+
+test('a track answers the keys a slider has: arrows a step, Page Up and Down ten, Shift with an arrow grows, Home and End the ends', () => {
+  assert.deepEqual(G.trackKey('ArrowRight'), { kind: 'step', by: 1 }); assert.deepEqual(G.trackKey('ArrowDown'), { kind: 'step', by: -1 });
+  assert.deepEqual(G.trackKey('ArrowLeft', true), { kind: 'grow', by: -1 });
+  assert.deepEqual(G.trackKey('PageUp'), { kind: 'page', by: 1 });
+  assert.equal(G.trackKey('Home')?.kind, 'start'); assert.equal(G.trackKey('End')?.kind, 'end');
+  assert.equal(G.trackKey('a'), null); assert.equal(G.trackKey(' '), null);
+  assert.equal(G.gripReach('touch') * 2, 44, 'a finger has the tap size to take a grip'); assert.equal(G.gripReach('mouse') * 2, 24);
+});

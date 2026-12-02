@@ -31,9 +31,7 @@ import { useFollowLive } from './follow.ts';
 import { LINEAR, floorAt, followTol, panPaced, toHeadPaced, zoomPaced } from './moves.ts';
 import { MIN_WIN, SEC, atHead, keyMove, presetWindow, visitAt, visitWindow, type Preset, type PresetView, type Win } from './presets.ts';
 import { BT } from './words.ts';
-import { tapSlop, TAP_MAX_MS, DOUBLE_TAP_MS, DOUBLE_TAP_PX } from '../surface/gesture.ts';
-
-const GRIP = 10;
+import { tapSlop, TAP_MAX_MS, DOUBLE_TAP_MS, DOUBLE_TAP_PX, gripReach, trackKey } from '../surface/gesture.ts';
 const PANES: readonly SegOption<Panel>[] = [{ value: 'story', label: BT.story }, { value: 'graph', label: BT.graph }];
 type Grab = { mode: 'l' | 'r' | 'move'; off: number; w: number };
 
@@ -217,9 +215,12 @@ export function TimelineCard() {
   const stripDown = (e: RPointerEvent<HTMLDivElement>) => {
     const b = readBox(e.currentTarget); stripRect.current = b.left;
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    const x = e.clientX - b.left, a = sx(w0), z = sx(w1), width = w1 - w0;
-    if (Math.abs(x - a) <= GRIP) grab.current = { mode: 'l', off: 0, w: width };
-    else if (Math.abs(x - z) <= GRIP) grab.current = { mode: 'r', off: 0, w: width };
+    const x = e.clientX - b.left, a = sx(w0), z = sx(w1), width = w1 - w0, reach = gripReach(e.pointerType);
+    // (each grip takes a press within half the tap size of it, 44 px for a finger and 24 for a mouse; where the two reaches meet, a narrow window, the nearer grip wins,
+    // and a press between them on the window's own middle third moves the window, so either end and the window can always be taken)
+    const mid = (a + z) / 2, inner = Math.abs(z - a) / 6;
+    if (Math.abs(x - a) <= reach && x <= mid - (z - a > 2 * reach ? 0 : inner)) grab.current = { mode: 'l', off: 0, w: width };
+    else if (Math.abs(x - z) <= reach && x >= mid + (z - a > 2 * reach ? 0 : inner)) grab.current = { mode: 'r', off: 0, w: width };
     else if (x > a && x < z) grab.current = { mode: 'move', off: sd(x) - w0, w: width };
     else { grab.current = { mode: 'move', off: width / 2, w: width }; setDrag(true); hand(slid([sd(x) - width / 2, sd(x) + width / 2], full)); return; }
     setDrag(true);
@@ -231,6 +232,27 @@ export function TimelineCard() {
     hand(g.mode === 'l' ? [Math.max(full[0], Math.min(d, w1 - MIN_WIN)), w1] : g.mode === 'r' ? [w0, Math.min(full[1], Math.max(d, w0 + MIN_WIN))] : slid([d - g.off, d - g.off + g.w], full));
   };
   const stripUp = () => { grab.current = null; setDrag(false); };
+  // (a mouse over the strip: the resize cursor over a grip, the grab cursor over the window, nothing else; data-at, bigtime.css)
+  const stripHover = (e: RPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || grab.current) return;
+    if (!stripRect.current) stripRect.current = readBox(e.currentTarget).left;
+    const x = e.clientX - stripRect.current, a = sx(w0), z = sx(w1), r = gripReach('mouse');
+    e.currentTarget.dataset.at = Math.abs(x - a) <= r || Math.abs(x - z) <= r ? 'grip' : x > a && x < z ? 'window' : 'run';
+  };
+  const stripEnter = (e: RPointerEvent<HTMLDivElement>) => { stripRect.current = readBox(e.currentTarget).left; };
+  const stripMoveOrHover = (e: RPointerEvent<HTMLDivElement>) => { stripHover(e); stripMove(e); };
+  // The strip's keys (the keys a slider has, surface/gesture.ts trackKey): the arrows move the window a tenth of its width, Page Up and Down a whole width, Shift with an arrow
+  // widens or narrows it from its right end, Home and End take it to the start and the end of the run. Before 2 Dec the strip took focus and no key moved it.
+  const stripKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const k = trackKey(e.key, e.shiftKey);
+    if (!k) return;
+    e.preventDefault(); e.stopPropagation();
+    const [a, z] = now(), w = z - a, step = w / 10;
+    if (k.kind === 'start') hand(slid([full[0], full[0] + w], full));
+    else if (k.kind === 'end') hand(slid([full[1] - w, full[1]], full));
+    else if (k.kind === 'grow') hand([a, Math.min(full[1], Math.max(a + MIN_WIN, z + k.by * step))]);
+    else hand(slid([a + k.by * (k.kind === 'page' ? w : step), z + k.by * (k.kind === 'page' ? w : step)], full));
+  };
 
   const pick = useCallback((day: number) => {
     set({ pin: day });
@@ -283,7 +305,8 @@ export function TimelineCard() {
             </div>
             <div ref={stripBox.ref} className="bt-strip" role="slider" tabIndex={0} aria-label="Days shown" aria-valuemin={Math.round(full[0])} aria-valuemax={Math.round(full[1])}
               aria-valuenow={Math.round(w0)} aria-valuetext={BT.range(w0, w1)}
-              onPointerDown={stripDown} onPointerMove={stripMove} onPointerUp={stripUp} onPointerCancel={stripUp}>
+              onPointerEnter={stripEnter} onPointerDown={stripDown} onPointerMove={stripMoveOrHover}
+              onPointerUp={stripUp} onPointerCancel={stripUp} onKeyDown={stripKey}>
               {plot.w > 0 && <Chart tag="bigtime-strip" glide={false} label="The whole run, with the days shown" deps={deps} build={stripBuild} every={every && Math.max(every, 100)} />}
             </div>
           </>
