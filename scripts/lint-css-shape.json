@@ -87,7 +87,7 @@
   "box-shadow": 17
  },
  "src/ui/styles/app-05-presenter-cards.css": {
-  "border-radius": 10,
+  "border-radius": 9,
   "box-shadow": 4
  },
  "src/ui/styles/app-06-plate.css": {
@@ -99,8 +99,8 @@
   "box-shadow": 10
  },
  "src/ui/styles/app-08-cards.css": {
-  "border-radius": 13,
-  "box-shadow": 15
+  "border-radius": 12,
+  "box-shadow": 13
  },
  "src/ui/styles/app-09-tests.css": {
   "border-radius": 12,

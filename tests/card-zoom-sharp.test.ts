@@ -65,28 +65,52 @@ const styl = (init: Record<string, string> = {}) => {
   const spell = (x: string) => x.replace(/-?\d+\.\d+/g, (m) => String(Number(m)));
   return { v, setProperty: (n: string, x: string) => { v[n] = n === 'transform' ? spell(x) : x; }, removeProperty: (n: string) => { const o = v[n] ?? ''; delete v[n]; return o; }, getPropertyValue: (n: string) => v[n] ?? '' };
 };
-interface Page { carrier: { style: Style }; card: { style: Style; getBoundingClientRect(): { left: number; top: number; width: number; height: number }; closest(sel: string): unknown } }
+type Rect = { left: number; top: number; width: number; height: number };
+interface Page { carrier: { style: Style }; card: { style: Style; getBoundingClientRect(): Rect; closest(sel: string): unknown; querySelectorAll(sel: string): { getBoundingClientRect(): Rect; tagName: string; style: Style; className: string }[] } }
 /** A fake browser for one card: the carrier's `translate` moves the card by `tScale(zoom)` glass px a unit, `zoom` makes it that many times larger (unless `ignoresZoom`), and the card's own scale property too. */
-const page = (o: { rest: { left: number; top: number; width: number; height: number }; tScale?: (z: number) => number; ignoresZoom?: boolean; sheetScale?: boolean }): Page => {
+const page = (o: { rest: Rect; tScale?: (z: number) => number; ignoresZoom?: boolean; reflow?: boolean }): Page => {
   const carrier = { style: styl({ transform: `translate3d(${o.rest.left}px, ${o.rest.top}px, 0px)` }) };
   const card = {
     style: styl(),
     getBoundingClientRect() {
-      const z = o.ignoresZoom ? 1 : parseFloat(carrier.style.v.zoom ?? '1') || 1, t = /translate\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px\)/.exec(carrier.style.v.transform ?? '');
+      // (the scale as the browser draws it: about the origin, then the translate; this is where the cards stand while they glide and when they land)
+      const sc = parseFloat(card.style.v.scale ?? ''), zoomed = !!carrier.style.v.zoom && !o.ignoresZoom;
+      if (sc > 0 && !zoomed) {
+        const og = /(-?[\d.]+)px\s+(-?[\d.]+)px/.exec(card.style.v['transform-origin'] ?? ''), tr = /(-?[\d.]+)px\s+(-?[\d.]+)px/.exec(card.style.v.translate ?? '');
+        const ox = og ? +og[1]! : 0, oy = og ? +og[2]! : 0;
+        return { left: o.rest.left + (tr ? +tr[1]! : 0) + ox * (1 - sc), top: o.rest.top + (tr ? +tr[2]! : 0) + oy * (1 - sc), width: o.rest.width * sc, height: o.rest.height * sc };
+      }
+      const z = o.ignoresZoom ? 1 : parseFloat(carrier.style.v.zoom ?? '1') || 1, t = /translate(?:3d)?\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(carrier.style.v.transform ?? '');
       const ts = (o.tScale ?? ((zz: number) => zz))(z);
-      const k = parseFloat(card.style.v.scale ?? '1') || 1;
+      const k = 1;
       return { left: (t ? +t[1]! : 0) * ts, top: (t ? +t[2]! : 0) * ts, width: o.rest.width * z * k, height: o.rest.height * z * k };
     },
     closest: (sel: string) => (sel === '.dk-pos' ? carrier : null),
+    // (two parts inside the card, at fixed places in it: a line of words and a chart; under `reflow` the browser lays the words out on fewer lines when zoomed, as Safari did)
+    querySelectorAll: () => kids,
   };
+  const kidOf = (inner: Rect, tagName: string) => ({
+    tagName, className: 'k', style: styl(),
+    getBoundingClientRect(): Rect {
+      const c = card.getBoundingClientRect(), z = o.ignoresZoom ? 1 : parseFloat(carrier.style.v.zoom ?? '1') || 1, k = parseFloat(card.style.v.scale ?? '1') || 1, f = z * k;
+      const short = o.reflow && tagName === 'P' && z > 1 ? 0.8 : 1;
+      return { left: c.left + inner.left * f, top: c.top + inner.top * f, width: inner.width * f, height: inner.height * f * short };
+    },
+  });
+  const kids = [kidOf({ left: 30, top: 60, width: 330, height: 100 }, 'H2'), kidOf({ left: 30, top: 170, width: 330, height: 80 }, 'P')];
   return { carrier, card };
 };
 const REST = { left: 40, top: 60, width: 405, height: 300 }, CUR = { dx: 300, dy: 100, s: 2.2 }, CX = 242.5, CY = 210;
+/** The card as the scale draws it at the end of the glide: the properties card-zoom.ts writes. */
+const scaled = (pg: Page) => {
+  pg.card.style.setProperty('scale', CUR.s.toFixed(4)); pg.card.style.setProperty('translate', `${CUR.dx}px ${CUR.dy}px`);
+  pg.card.style.setProperty('transform-origin', `${CX - REST.left}px ${CY - REST.top}px`);
+};
 
 for (const [name, tScale] of [['a browser that scales a translate with the zoom', (z: number) => z], ['one that does not', () => 1]] as const) {
   test(`settleByZoom walks the card to where the scale had it, ${name}; nothing is scaled after`, () => {
     const pg = page({ rest: REST, tScale });
-    pg.card.style.setProperty('scale', '2.2000'); pg.card.style.setProperty('translate', '1px 1px');
+    scaled(pg);
     const got = settleByZoom([{ els: [pg.card as never], rest: REST, unit: 1 }], CUR, CX, CY, 2);
     assert.ok(got, 'laid out');
     const want = grown(REST, CUR, CX, CY), at = pg.card.getBoundingClientRect();
@@ -157,4 +181,20 @@ test('a zoom whose layout could not be laid out stays a scale and still works (t
 test('the card measures its own height through the carrier zoom (a rect under it is s times the card)', () => {
   const t = text('src/ui/cards/CardFrame.tsx');
   assert.equal((t.match(/\/ \(scaleOf\(el\) \* carrierZoomOf\(el\)\)/g) ?? []).length, 2, 'both measures divide it out');
+});
+
+test('settleByZoom: a zoom that lays the card out differently than the scale (a line fewer, a smaller word) is not used: the card stays an exact scale', () => {
+  const pg = page({ rest: REST, reflow: true });
+  scaled(pg);
+  const warned: string[] = [], was = console.warn;
+  console.warn = (m: string) => { warned.push(String(m)); };
+  try { assert.equal(settleByZoom([{ els: [pg.card as never], rest: REST, unit: 1 }], CUR, CX, CY, 2), null); } finally { console.warn = was; }
+  assert.equal(pg.carrier.style.v.zoom, undefined, 'taken back'); assert.match(pg.carrier.style.v.transform ?? '', /^translate3d/);
+  assert.match(warned[0] ?? '', /<p class="k">/, 'and said which part moved, for the console');
+});
+
+test('settleByZoom: an exact zoom (every part where the scale had it) is used', () => {
+  const pg = page({ rest: REST });
+  scaled(pg);
+  assert.ok(settleByZoom([{ els: [pg.card as never], rest: REST, unit: 1 }], CUR, CX, CY, 2));
 });
