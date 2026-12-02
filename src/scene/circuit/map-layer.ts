@@ -1,6 +1,7 @@
 // The map under and over the vessels in the Circuit: the dot grid running on past the figure and fading out in steps, the three tinted pressure zones (the pressure chart's own bands),
 // and the stations' dots. Ported from the 2D GPU's mapAt (veins-gl.js) and nodeVerts (stage.js): the same numbers, drawn in the map's own units. The layer is one group that turns about
 // the map's centre with the quarter turn; it fades in over the second half of the change (the 2D app: the zone bands and dots come in as the organs are gone).
+import { ORDER } from '../compositor.ts';
 import {
   CustomBlending, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, ShaderMaterial, Vector2, Vector4,
 } from 'three';
@@ -174,7 +175,7 @@ export class MapLayer {
     });
     this.plate = new Mesh(new PlaneGeometry(half * 2, half * 2), this.plateMat);
     this.plate.position.z = -0.25;   // behind every tube's core
-    this.plate.renderOrder = -2;
+    this.plate.renderOrder = ORDER.mapPlate;
     this.plate.frustumCulled = false;
 
     const g = new InstancedBufferGeometry();
@@ -198,7 +199,7 @@ export class MapLayer {
       uniforms: { mapK: { value: MAP_K }, unitPx: { value: 1 }, fillCol: { value: rawColor('#000000') }, ringCol: { value: rawColor('#ffffff') }, mapA: { value: 0 } },
     });
     this.dots = new Mesh(g, this.dotMat);
-    this.dots.renderOrder = 20;
+    this.dots.renderOrder = ORDER.mapDots;
     // the dots stand over the vessels, as 2D draws them last: in the vessels' own pass (the first pass is the organs and the plate, and every vessel is drawn over it)
     this.dots.layers.set(VESSEL_LAYER);
     this.dots.frustumCulled = false;

@@ -1,3 +1,4 @@
+import { ORDER } from './compositor.ts';
 import { BackSide, Mesh, ShaderMaterial } from 'three';
 import { organMask, organTakesGlow } from './organs/glow-mask.ts';
 import type { CelObject } from './materials/cel.ts';
@@ -354,7 +355,7 @@ export class OrganPins {
         const mat = new ShaderMaterial({ name: 'spleen ring', vertexShader: sp.ink.vertexShader, fragmentShader: sp.ink.fragmentShader, ...HALO_FLAGS, depthTest: false,
           uniforms: { ...u, px: { value: NORMAL_LINE.px }, inflate: { value: 0 }, hiOn: { value: 0 }, inkA: { value: 0 } } });
         this.normalMesh = new Mesh(sp.toonMesh.geometry, mat); this.normalMesh.frustumCulled = false;
-        this.normalMesh.renderOrder = 20;
+        this.normalMesh.renderOrder = ORDER.highlight;
         sp.group.parent.add(this.normalMesh);
       }
       const goal = this.normal ? NORMAL_LINE.alpha : 0;

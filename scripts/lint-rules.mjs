@@ -17,6 +17,8 @@ const SURFACE_FILES = new Set(['src/ui/tests/TestsLayer.tsx', 'src/ui/action/Act
 const SHELLS = new Set(['Dialog', 'DialogPage', 'Menu', 'Panel', 'ShellPanel']);
 
 const unwrap = (n) => { while (n && (n.type === 'ParenthesizedExpression' || n.type === 'TSNonNullExpression' || n.type === 'ChainExpression')) n = n.expression; return n; };
+/** a number written out: 3, -1.5, +2 */
+const numeric = (n) => { n = unwrap(n); return n?.type === 'Literal' && typeof n.value === 'number' || n?.type === 'UnaryExpression' && ['-', '+'].includes(n.operator) && numeric(n.argument); };
 /** a.b.c -> 'a.b.c' (this -> 'this'); '' for anything computed */
 const dotted = (n) => !n ? '' : n.type === 'Identifier' ? n.name : n.type === 'ThisExpression' ? 'this' : n.type === 'MemberExpression' && !n.computed ? `${dotted(n.object)}.${n.property.name}` : '';
 /** the called name: foo() -> 'foo', a.b.foo() -> 'foo' */
@@ -61,6 +63,17 @@ export const RULES = {
   'unsafe-cast': {
     applies: (p) => !vendored(p),
     visit: (n) => n.type === 'TSAsExpression' && (n.typeAnnotation.type === 'TSNeverKeyword' || unwrap(n.expression).type === 'TSAsExpression' && unwrap(n.expression).typeAnnotation.type === 'TSUnknownKeyword'),
+  },
+  /** The figure's draw order and stencil bits are declared once, in src/scene/compositor.ts (GFX-01, GFX-11): no bare number assigned to a `renderOrder`, and none to a stencil ref or mask
+   *  (a stencil bit with two owners leaks from one pass into the next; a render order written where it is used is the 51 numbers that nobody owned). Use ORDER / organOrder / STENCIL. */
+  'render-order-literal': {
+    applies: (p) => !vendored(p) && p !== 'src/scene/compositor.ts',
+    visit: (n) => n.type === 'AssignmentExpression' && n.operator === '=' && n.left.type === 'MemberExpression' && !n.left.computed && n.left.property.name === 'renderOrder' && numeric(n.right),
+  },
+  'stencil-bit-literal': {
+    applies: (p) => !vendored(p) && p !== 'src/scene/compositor.ts',
+    visit: (n) => n.type === 'AssignmentExpression' && n.operator === '=' && n.left.type === 'MemberExpression' && !n.left.computed
+      && ['stencilRef', 'stencilFuncMask', 'stencilWriteMask'].includes(n.left.property.name) && numeric(n.right) && !(n.right.type === 'Literal' && n.right.value === 0),
   },
   /** One background slot: requestIdleCallback / cancelIdleCallback only in src/clock/idle.ts (ask for background time with whenQuiet: it never runs while anything moves or a finger is down). */
   'raw-idle': {

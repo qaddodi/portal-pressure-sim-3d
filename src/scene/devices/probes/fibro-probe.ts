@@ -6,6 +6,7 @@
 // top bar, away from a slide's card, and its head and cable fade where a card covers them (the waves stay). With a screen (the scene's) it does all of that on the screen's pixels and writes the result back on the
 // plate through the figure's own map at the tip; without one (node tests) it keeps the 2D numbers at the figure's scale. The reading printed on the probe's screen and the callout beside it are the labels'
 // work (scene/labels/probe-labels.ts); the screen here is the probe's own orange display.
+import { ORDER } from '../../compositor.ts';
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, Vector3, type Box3 } from 'three';
 import type { CelShared } from '../../materials/cel.ts';
 import type { LookId, Palette } from '../../palette.ts';
@@ -132,7 +133,7 @@ export class FibroProbe {
     for (let i = 1; i < ARC_RINGS; i++) idx.push(0, i, i + 1);
     this.beamGeo.setIndex(idx);
     this.beam = new Mesh(this.beamGeo, this.beamMat);
-    this.beam.renderOrder = 1000; this.beam.frustumCulled = false; this.beam.visible = false;
+    this.beam.renderOrder = ORDER.device; this.beam.frustumCulled = false; this.beam.visible = false;
     this.group.add(this.beam);
   }
 

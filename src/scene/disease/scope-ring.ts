@@ -5,6 +5,7 @@
 // (the 2D ring wore a disc with a scope's end face on its upper-right edge; the owner's ruling L9, 27 Nov, review 3531bdfa E-D9: a ring and no badge, so
 // nothing round and white stands on the varix). Its shown share and its opening ease on the clock (never a pop); a line is never
 // thinner than a pixel and a half on the screen, so it stays a line at a far zoom. The page draws nothing of it.
+import { ORDER } from '../compositor.ts';
 import { Color, Group, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
 import { RING, BLEED_BOX } from './copied/scope-lens-rule.js';
 import { UNITS_PER_SCENE as U, x3, y3 } from '../frame2d.ts';
@@ -114,7 +115,7 @@ export class ScopeRing {
     });
     // (the quad's own units are 2D units over the ring's centre: the vertex shader scales them by uHalf; the plane's -1..1 is its half side)
     this.mesh = new Mesh(new PlaneGeometry(2, 2), this.mat);
-    this.mesh.frustumCulled = false; this.mesh.renderOrder = 60; this.mesh.visible = false;
+    this.mesh.frustumCulled = false; this.mesh.renderOrder = ORDER.marks; this.mesh.visible = false;
     this.mesh.layers.set(VESSEL_LAYER);
     this.group.add(this.mesh);
     this.applyLook('light');

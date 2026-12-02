@@ -2,6 +2,7 @@
 // as the 2D figure does it (stage-diaphragm.js updateOrgans): the liver's shape (cirrhosis) and dusk (congestion), a scale of the spleen with the model's size, a ghost of
 // a removed spleen, the grey of a lens other than Pressure, blood in the stomach. Meshes come from meshes.ts (the organs thread) in the shared frame; this file never
 // builds one. Everything moves on the clock: `update(now)` returns true while something eases, and nothing is touched when nothing moves.
+import { GUT_RENDER, STENCIL, organOrder } from '../compositor.ts';
 import { DoubleSide, EqualStencilFunc, MeshBasicMaterial, ZeroStencilOp } from 'three';
 import { AlwaysStencilFunc, BackSide, KeepStencilOp, NotEqualStencilFunc, ReplaceStencilOp, type BufferGeometry, BufferAttribute, Color, DataTexture, Float32BufferAttribute, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, type Raycaster, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
 import { PICK_OF } from './pick.ts';
@@ -67,15 +68,14 @@ export const ORGAN_CUT: { value: Vector4 } = { value: new Vector4(0, 0, -1, 1) }
 /** The gut is ONE see-through group in 2D (stage.js: the colon, the small bowel and the duodenum in `organ-gut`, its opacity --gut-a set once on the group), so where the colon crosses the loops it COVERS them and the pair
  *  is as see-through as either alone. Drawn as separate blended organs they stacked their alpha and the overlap shone brighter (Mohammad 20 Nov: "why are the intestines overlapping SHINE brighter?"). Now each gut fill
  *  marks the pixels it drew (stencil bit 2) and a later gut fill leaves a marked pixel alone; the colon is drawn first so it is the one that covers, and the two outlines are drawn after both fills so a line is never
- *  painted over by the other organ's fill. The stencil is cleared with the depth each pass (scene.ts), and bit 2 is the gut's own (the vessels' outline stencil is bit 1). */
+ *  painted over by the other organ's fill. The stencil is cleared with the depth each pass (scene.ts), and bit 2 is the gut's own (every bit is declared in scene/compositor.ts STENCIL). */
 /** The gut's tubes: painted in one box (OrganLayer oneGutBox). */
 export const GUT_TUBES = ['duodenum', 'bowel', 'colon'] as const;
 /** The gut's draw order in the organ layer: fills first (the colon, which covers, then the bowel), then the outlines (the bowel's, then the colon's over it).
  *  The approved placement's gut is ONE surface (the mock's round 12: the stomach, the duodenum's funnel, the small bowel and the colon): a depth pass of every part first (`pre`: each pixel keeps only the nearest wall), then the
  *  fills (the tubes first: where the funnel overlaps the stomach it is the one drawn), each pixel once (stencil bit 2), the stomach's AO seat, and then all the outlines, so a line is never painted over by another part's fill and
  *  where the duodenum leaves the stomach there is no line at all. */
-export const GUT_RENDER: Readonly<Record<string, { fill: number; ink: number; pre?: number; seat?: number }>> =
-  { duodenum: { pre: 14, fill: 14.4, ink: 15.4 }, bowel: { pre: 14.05, fill: 14.5, ink: 15.5 }, colon: { pre: 14.1, fill: 14.6, ink: 15.6 }, stomach: { pre: 14.15, fill: 14.7, seat: 15, ink: 15.7 } };
+export { GUT_RENDER };
 
 /** The organs whose shade steps are cut by the smoothed normal (organ-shader.ts shadeN): every organ (the gut parts are tubes, the lobe an egg: their own normals are only the triangulation's noise). */
 export const SMOOTH_SHADE = new Set(['heart', 'heart-ra', 'kidney-l', 'spleen', 'stomach', 'duodenum', 'liver', 'colon', 'bowel', 'caudate']);   // (the small bowel is a round tube, no folds of its own; the lobe a smooth egg)
@@ -85,7 +85,7 @@ const NO_TEX = new DataTexture(new Uint8Array([0, 0, 128, 255]), 1, 1);
 NO_TEX.needsUpdate = true;
 
 /** The caudate lobe's organ id and the stencil bit it marks its pixels with (see useOrganShader). */
-const CAUDATE_ID = 'caudate', CAUDATE_STENCIL = 4;
+const CAUDATE_ID = 'caudate', CAUDATE_STENCIL = STENCIL.CAUDATE;
 
 /** The gut depth pass's offset away from the eye (the ink hull's own, cel3d.ts): a fill is tested against a depth another program wrote for the SAME surface, so it must win by a margin, never by equal rounding.
  *  Two different programs are not bound to round a point to the same depth (GLSL gives no invariance across programs), and on the iPhone they do not: without it the wall lost to itself in specks.
@@ -124,13 +124,13 @@ function useOrganShader(o: CelObject, g: BufferGeometry, id: string, depth: { va
   ink.transparent = true;
   ink.needsUpdate = true;
   const i = Math.max(0, ORGAN_ORDER.indexOf(id));
-  o.toonMesh.renderOrder = 2 * i;
-  for (const c of o.group.children) if (c !== o.toonMesh) c.renderOrder = 2 * i + 1;
+  o.toonMesh.renderOrder = organOrder(i);
+  for (const c of o.group.children) if (c !== o.toonMesh) c.renderOrder = organOrder(i) + 1;
   if (GUT_GROUP.has(id)) {
     const r = GUT_RENDER[id]!;
     o.toonMesh.renderOrder = r.fill;
     for (const c of o.group.children) if (c !== o.toonMesh) c.renderOrder = r.ink;
-    m.stencilWrite = true; m.stencilRef = 2; m.stencilFuncMask = 2; m.stencilWriteMask = 2;
+    m.stencilWrite = true; m.stencilRef = STENCIL.GUT_FILL; m.stencilFuncMask = STENCIL.GUT_FILL; m.stencilWriteMask = STENCIL.GUT_FILL;
     m.stencilFunc = NotEqualStencilFunc; m.stencilFail = KeepStencilOp; m.stencilZFail = KeepStencilOp; m.stencilZPass = ReplaceStencilOp;
     if (r.pre !== undefined) {   // (the gut's depth pass: no colour, the nearest wall's depth, dropped where the part is cut or faded away as its fill is)
       const pre = new ShaderMaterial({ name: 'organ gut depth', vertexShader: organPreVs(!!g.getAttribute('esoA'), !!g.getAttribute('cutA')), fragmentShader: ORGAN_PRE_FS, colorWrite: false, depthWrite: true, transparent: true, uniforms: { fade: m.uniforms.fade! },
@@ -143,7 +143,7 @@ function useOrganShader(o: CelObject, g: BufferGeometry, id: string, depth: { va
   }
   if (id === CAUDATE_ID) {
     // the placed lobe lies on the liver's back (the mock's egg) and is drawn before the liver, depth-tested as every organ is, so the liver's wash lies over it and it reads through; its fill still marks bit 4 so its ink draws only
-    // where the fill is not (bits: 1 vessel outline, 2 gut, 4 lobe)
+    // where the fill is not (the bits: scene/compositor.ts STENCIL)
     m.stencilWrite = true; m.stencilRef = CAUDATE_STENCIL; m.stencilWriteMask = CAUDATE_STENCIL; m.stencilFuncMask = CAUDATE_STENCIL;
     m.stencilFunc = AlwaysStencilFunc; m.stencilFail = KeepStencilOp; m.stencilZFail = KeepStencilOp; m.stencilZPass = ReplaceStencilOp;
     ink.stencilWrite = true; ink.stencilWriteMask = 0; ink.stencilRef = CAUDATE_STENCIL; ink.stencilFuncMask = CAUDATE_STENCIL;
@@ -159,14 +159,14 @@ function useOrganShader(o: CelObject, g: BufferGeometry, id: string, depth: { va
   });
   seat.defines = { INK_EDGE: '', INK_SEAT: '' };   // (a soft halo, not a flat band: INK_FS)
   const mesh = new Mesh(g, seat);
-  mesh.renderOrder = GUT_RENDER[id]?.seat ?? 2 * i + 0.5;
+  mesh.renderOrder = GUT_RENDER[id]?.seat ?? organOrder(i) + 0.5;
   mesh.visible = false; mesh.name = 'org-ao';
   o.group.add(mesh);
   return seat;
 }
 
-/** The stencil bit the focus reveal marks the occluder's silhouette with (bits: 1 vessel outline, 2 gut, 4 lobe, 8 the reveal). */
-export const REVEAL_STENCIL = 8;
+/** The stencil bit the focus reveal marks the occluder's silhouette with (the bits are declared in scene/compositor.ts STENCIL). */
+export const REVEAL_STENCIL = STENCIL.REVEAL;
 /** What a focus reveal draws (focus-reveal/config.ts): the occluder's silhouette into stencil bit 8 (no colour, no depth), then each hidden organ's fill and line once per pixel inside it,
  *  BEFORE the occluder's
  *  fill, so the occluder's wash (taken down round the focus by its own shader) lies over them, as the caudate lobe reads through the liver. Inside the silhouette the hidden organ was cut

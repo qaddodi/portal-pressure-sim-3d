@@ -4,6 +4,7 @@
 // stands at the middle of the vessel's
 // course and comes in with the vessel's thinning (embolized.ts EmbolTracks), never as a pop. The ring is RING_K times the vessel's open radius; its line is the larger of 3 px and 0.16 of
 // its radius; the X's arms reach RING_X of the radius.
+import { ORDER } from '../compositor.ts';
 import { Color, Group, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
 import { RING_VS } from './scope-ring.ts';
 /** The quad's vertex stage: the scope ring's (a camera-facing quad in the figure's units). */
@@ -69,7 +70,7 @@ export class EmbolMarks {
           uAlpha: { value: 0 }, uRed: { value: new Color() }, uGround: { value: new Color() },
         } });
       const mesh = new Mesh(new PlaneGeometry(2, 2), mat);
-      mesh.frustumCulled = false; mesh.renderOrder = 60;
+      mesh.frustumCulled = false; mesh.renderOrder = ORDER.marks;
       this.group.add(mesh);
       mesh.raycast = () => undefined;   // (a mark is never picked: its quad is two units wide at the origin, only its shader's ring is drawn)
       mesh.layers.set(FAINT_ONLY_LAYER);

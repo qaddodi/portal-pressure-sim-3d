@@ -12,6 +12,7 @@
 // Everything reads the host's own state (its eased targets, palette, traffic, places), so the two can never disagree: this file draws, the host keeps the model, the names and
 // the clock. Every place is 2D's (layout.ts and the copied widths); every colour is 2D's palette for the look. Nothing here is per-pixel painting: the shapes are meshes, cel shaded
 // (cel3d.ts), and only the albumin, the red cells and the fenestrae's gap table are rewritten while the view is up.
+import { ORDER } from '../compositor.ts';
 import { DataTexture, Float32BufferAttribute, Group, Matrix4, NearestFilter, RGBAFormat, UnsignedByteType, Vector3, Vector4, type ShaderMaterial } from 'three';
 import type { CelShared } from '../materials/cel.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
@@ -284,7 +285,7 @@ export class Sinusoid3D {
     this.kup = mk('kupffer', { ink: null, rim: S.LINE });
     this.kupN = mk('kupffer-nucleus', { ink: null });
     // (see-through: the body and its nucleus blend over the stream but still write depth and draw before the line, so the line behind the body never shows through it; colour premultiplied)
-    for (const [p, o] of [[this.kup, 10], [this.kupN, 11]] as const) {
+    for (const [p, o] of [[this.kup, ORDER.kupffer], [this.kupN, ORDER.kupfferNucleus]] as const) {
       const m = p.mats.toon; m.transparent = true; m.depthWrite = true; m.premultipliedAlpha = true; m.uniforms.opacity!.value = KUP_ALPHA; p.toonMesh.renderOrder = o;
     }
     this.hsc = mk('stellate', { ink: null, rim: S.LINE_SMALL, rimUp: true });
@@ -300,7 +301,7 @@ export class Sinusoid3D {
     // (order: the ground first, then the solid shapes; the see-through membrane and the arrows last)
     for (const p of [this.ground, this.disse, this.troughFar, this.trough, this.bead, this.beadLine, this.bores, this.cells, this.nuclei, this.nucleoli, this.bile, this.endoNi, this.kup, this.kupN, this.hsc, this.hscN, this.bm, this.arrows]) this.group.add(p.group);
     for (const p of [this.villi, this.fibres, this.albumin, this.rbc]) this.group.add(p.group);
-    this.bm.renderOrder = 20;
+    this.bm.renderOrder = ORDER.sinusoidFocus;
     // (each lane's cells sit on a low-discrepancy lattice in (along, across, depth), so however many are drawn they are spread evenly, never clumped or leaving a hole:
     //  a random scatter of a thousand cells piled some on top of each other beside empty stretches)
     const r = mulberry(91), lanes = [[0, RBC_CAP_MAIN], [-1, RBC_CAP_FAR], [1, RBC_CAP_FAR]] as const;

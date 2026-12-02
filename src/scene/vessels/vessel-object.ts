@@ -1,3 +1,4 @@
+import { ORDER } from '../compositor.ts';
 import { CIRC_ARTERY, CIRC_BED, MIN_PX } from '../circuit/width.ts';
 import { vdbgDefines, vdbgUniforms } from './debug-view.ts';
 import { HI_NONE } from '../materials/shaders.ts';
@@ -96,7 +97,7 @@ export interface LerpPlan { a: ReshapeFrame; b: ReshapeFrame; spans: { name: str
 
 export { FAINT_ONLY_LAYER };   // (numbered in layers.ts, with every other camera layer)
 /** The draw order of a vessel's veil copy (over the organs, after the vessels): what a clot in a vein behind the organs follows (disease/clots.ts). */
-export const VEIL_ORDER = 2;
+export const VEIL_ORDER = ORDER.vesselVeil;
 /** The copies' shares of a vessel that is not behind the organs, or one that is shown whole: its front copy alone (`copyShares`). */
 const COPIES_FRONT: readonly [number, number, number] = [1, 0, 0];
 
@@ -156,7 +157,7 @@ export class VesselObject extends CelObject {
     const glow = new ShaderMaterial({ name: 'vessel glow', vertexShader: VESSEL_VS, fragmentShader: VESSEL_FS, precision: 'highp', side: DoubleSide, transparent: true, depthWrite: false, depthTest: false, defines: { GLOW: 1 }, uniforms: tu,
       blending: CustomBlending, blendEquation: MaxEquation, blendSrc: OneFactor, blendDst: OneFactor });
     const gm = (this.glowMesh = new Mesh(this.toonMesh.geometry, glow));
-    this.bounds.add(gm, this.reach); gm.visible = false; gm.name = 'highlight/glow'; gm.renderOrder = 30;
+    this.bounds.add(gm, this.reach); gm.visible = false; gm.name = 'highlight/glow'; gm.renderOrder = ORDER.glow;
     gm.layers.set(GLOW_LAYER);   // (not the figure's passes: the glow's own mask pass draws it)
     this.group.add(gm);
     // THE CROSSING SHADOW (cel-ink.ts SHADOW): the same geometry and uniforms once more, through the program built with SHADOW: the tube made SHADOW_PX wider than its line, laid behind its own depth, blended over what is behind it.
@@ -164,7 +165,7 @@ export class VesselObject extends CelObject {
     if (opts.shadow) {
       const mat = shadowStencil(new ShaderMaterial({ name: 'vessel crossing shadow', vertexShader: VESSEL_VS, fragmentShader: VESSEL_FS, precision: 'highp', side: DoubleSide, transparent: true, depthWrite: false, depthTest: true, defines: { SHADOW: 1 }, uniforms: tu }));
       const sm = (this.shadowMesh = new Mesh(this.toonMesh.geometry, mat));
-      this.bounds.add(sm, this.reach); sm.name = 'crossing/shadow'; sm.renderOrder = 3;
+      this.bounds.add(sm, this.reach); sm.name = 'crossing/shadow'; sm.renderOrder = ORDER.crossingShadow;
       sm.raycast = () => {};   // (the pick is the tube's)
       this.group.add(sm);
     }
