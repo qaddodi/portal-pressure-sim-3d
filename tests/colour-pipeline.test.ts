@@ -24,8 +24,8 @@ test('colour management is off and the canvas is told so: R3F is handed legacy, 
   assert.equal(ColorManagement.enabled, false);
   assert.deepEqual({ ...CANVAS_COLOUR }, { legacy: true, linear: true, flat: true });
   const stage = readFileSync('src/scene/Stage.tsx', 'utf8');
-  assert.match(stage, /<Canvas [^>]*\{\.\.\.CANVAS_COLOUR\}/, 'the one decision is the canvas\'s');
-  assert.doesNotMatch(stage, /<Canvas [^>]*\bflat\b/, 'no colour switch of its own beside the decision');
+  assert.match(stage, /<Canvas\s[^>]*?\{\.\.\.CANVAS_COLOUR\}/, 'the one decision is the canvas\'s');
+  assert.doesNotMatch(stage, /<Canvas\s[^>]*?\bflat\b/, 'no colour switch of its own beside the decision');
 });
 
 test('every probe colour is written as the same bytes straight to the canvas and into the pass\'s texture, and they are the page\'s own hex', () => {
