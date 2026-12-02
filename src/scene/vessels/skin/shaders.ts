@@ -79,6 +79,20 @@ export const SKIN_HOLD_FREE_FROM_K = 3;
 export const SKIN_HOLD_FREE_TO_K = 6;
 /** How many CSS px wider the outline's band is on a seam ring, so the skin never trims a pixel of the silhouette the cut tube no longer covers (the specks along the walls, Mohammad 20 Nov). */
 export const SKIN_SEAM_PAD_PX = 1.5;
+/**
+ * THE SKIN STANDS IN FRONT OF THE TUBE IT TAKES OVER (2 Dec, Mohammad: dotted ticks along the IVC's and the hepatic veins' seams).
+ * ROOT CAUSE: the tube stays drawn SEAM_OVERLAP_PX past its cut so no sample is lost (vessels/shaders.ts), and a fragment
+ * still writes DEPTH however little alpha it adds: the tube's depth is its axis' (TUBE_DEPTH_SHARE), the skin's its
+ * nearest axis point's, so on some facets of the seam ring the skin lay a hair behind the tube's overhang and was refused,
+ * which left the pixel to a tube that had given its samples up: a hole.
+ * The skin replaces the tube it overlaps, so it must win that test everywhere: it is lifted by this many CSS px (the pad's
+ * own size, doubled, so a tilted camera's slope is covered) plus a floor for the facets' own sag, and never more than
+ * SKIN_DEPTH_LIFT_MAX, well under the narrowest tier gap (the hepatic veins' to the artery's, 0.004, frame2d.ts TIER_Z), so no two
+ * vessels are reordered however far the camera is out.
+ */
+export const SKIN_DEPTH_LIFT_PX = 2;
+export const SKIN_DEPTH_LIFT_MIN = 0.00002;
+export const SKIN_DEPTH_LIFT_MAX = 0.0015;
 /** A head of an arm's frame is drawn only within that arm's own cylinder: fully inside SKIN_HEAD_LAT_FROM radii of its axis line, gone by SKIN_HEAD_LAT_TO. */
 export const SKIN_HEAD_LAT_FROM = 1.1;
 export const SKIN_HEAD_LAT_TO = 1.7;
@@ -200,6 +214,9 @@ void main() {
   vV = normalize(-mv.xyz);
   vec4 c = projectionMatrix * mv;
   c.z = mix(cc.z / cc.w, c.z / c.w, ${F(TUBE_DEPTH_SHARE)}) * c.w;   // depth by the axis, as the tube's: a fat skin never bulges over a thinner vessel above it
+  // (and in front of the tube it takes over: SKIN_DEPTH_LIFT_PX)
+  float liftZ = min(${F(SKIN_DEPTH_LIFT_PX)} * wpcV / SKIN_U + ${F(SKIN_DEPTH_LIFT_MIN)}, ${F(SKIN_DEPTH_LIFT_MAX)});
+  c.z -= liftZ * (-projectionMatrix[3][2]) / c.w;
   vW = c.w;
   vCenW = cc.w;
   vWeight = wA;
