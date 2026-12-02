@@ -1,7 +1,9 @@
-// What the 3D app adds to a slide, in ONE place. A deck is copied from the 2D app word for word and never edited (the scripts' --check fails on any difference), so everything the 3D app
-// adds to a slide sits here, keyed by "deck/slide", and is merged onto the slide's own fields when the deck loads (`withOverlay`, called by source.ts for every deck, whoever wrote it).
-// A slide then carries its 3D additions as ordinary fields (`frame`, `also`, `scores`, `split`, `interact`), and nothing downstream looks a deck or a slide up by name: a deck you author
-// yourself writes the same fields and gets the same behaviour. Word amendments (a line that disagrees with its own card) are the AMEND functions below, applied in the same pass.
+// What the 3D app adds to a slide, in ONE place. The 3D files (src/decks/*/…copied.ts) hold a talk's own words and are edited directly
+// (since 28 Nov 2026 the 2D app is no longer their master copy). What the 3D app adds to a slide sits here, keyed by "deck/slide", and is merged
+// onto the slide's own fields when the deck loads (`withOverlay`, called by source.ts for every deck, whoever wrote it).
+// A slide then carries its 3D additions as ordinary fields (`frame`, `also`, `scores`, `split`, `interact`), and nothing downstream looks a deck
+// or a slide up by name: a deck you author yourself writes the same fields and gets the same behaviour.
+// Word amendments (a line that disagrees with its own card) are the AMEND functions below, applied in the same pass.
 //
 // Rules held by tests/deck-overlay.test.ts: every key names a slide that exists; every field is one of OVERLAY_FIELDS; applying the overlay twice changes nothing; a deck that is loaded
 // any other way has no overlay fields at all unless its author wrote them.
@@ -53,7 +55,7 @@ export const OVERLAY: Readonly<Record<string, SlideOverlay>> = (() => {
   return out;
 })();
 
-/** Word amendments by deck: the copy stays the 2D deck character for character; these make a slide agree with itself, anchored on its words (a test fails when a re-copy moves an anchor). */
+/** Word amendments by deck: these make a slide agree with itself, anchored on its words (a test fails when an edit to the words moves an anchor). */
 const AMEND: Readonly<Record<string, (c: CopiedDeck) => CopiedDeck>> = { ascites: amendAscites, albumin: amendAlbumin };
 
 /** The deck with the 3D additions merged onto its slides (a copy; the loaded module is never changed). A key that names a slide the deck does not have is an error, so a re-copy that drops
