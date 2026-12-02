@@ -188,7 +188,10 @@ export function TimelineCard() {
     // (Alt with an arrow still moves the pinned day, as the arrows did before they panned)
     if (e.altKey && m.kind === 'pan') { const at = shown ?? w1, step = Math.max(SEC, w / 40); set({ pin: Math.max(full[0], Math.min(full[1], at + Math.sign(m.by) * step)) }); return; }
     if (m.kind === 'pan') put(panPaced(base, full, axis(), m.by));
-    else if (m.kind === 'zoom') { const mid = shown ?? axis().day((axis().at(base[0]) + axis().at(base[1])) / 2); put(zoomPaced(base, full, axis(), m.factor, mid, undefined, floorAt(chartRecord.visits(), mid))); }
+    else if (m.kind === 'zoom') {
+      const ax = axis(), mid = shown ?? ax.day((ax.at(base[0]) + ax.at(base[1])) / 2);
+      put(zoomPaced(base, full, ax, m.factor, mid, undefined, floorAt(chartRecord.visits(), mid)));
+    }
     else if (m.kind === 'now') goNow();
     else eased(slid([full[0], full[0] + w], full));
   };
