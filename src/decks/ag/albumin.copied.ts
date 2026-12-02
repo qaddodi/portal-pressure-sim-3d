@@ -28,7 +28,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "Albumin. It expands the circulating volume while terlipressin constricts the arteries (Baveno VIII 6.18)."
   ],
   [
-   "How much albumin goes with a large-volume paracentesis of >5 L?",
+   "How much albumin goes with a large-volume paracentesis of {fact:albumin.gt-5-l}?",
    "{fact:albumin.lvp.dose} for every liter of ascites removed, which is about 30 to 40 g after 5 L."
   ],
   [
@@ -124,10 +124,10 @@ const ALBUMIN_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Give albumin with large-volume paracentesis",
    "line": "LVP drains the ascites to {asc}. After a paracentesis of more than 5 L, albumin is recommended at {fact:albumin.lvp.dose|pill} per liter removed. His serum albumin ({salb}) is a separate reading and does not set the dose.",
-   "notes": "Source: Baveno VIII Table 3. Albumin maintains the effective arterial blood volume after LVP. Without it, splanchnic vasodilation worsens over the following days, which can cause AKI, hyponatremia and faster reaccumulation of ascites (post-paracentesis circulatory dysfunction). The model has no kidneys, and its circulatory dysfunction needs removal of >5 L without albumin, so it shows the drainage and the serum albumin but no AKI. This dose is AASLD 2021's, as expert opinion; the risk of post-paracentesis circulatory dysfunction may rise above 8 L in one session. Baveno VIII and AASLD 2024 give no dose.",
+   "notes": "Source: Baveno VIII Table 3. Albumin maintains the effective arterial blood volume after LVP. Without it, splanchnic vasodilation worsens over the following days, which can cause AKI, hyponatremia and faster reaccumulation of ascites (post-paracentesis circulatory dysfunction). The model has no kidneys, and its circulatory dysfunction needs removal of {fact:volume.gt-5-l} without albumin, so it shows the drainage and the serum albumin but no AKI. This dose is AASLD 2021's, as expert opinion; the risk of post-paracentesis circulatory dysfunction may rise above 8 L in one session. Baveno VIII and AASLD 2024 give no dose.",
    "ask": [
     "Why is albumin given with large-volume paracentesis, and how much?",
-    "It protects the effective arterial blood volume and renal function after LVP (Baveno VIII Table 3). The dose is {fact:albumin.lvp.dose} for every liter removed when >5 L is drained."
+    "It protects the effective arterial blood volume and renal function after LVP (Baveno VIII Table 3). The dose is {fact:albumin.lvp.dose} for every liter removed when {fact:volume.gt-5-l} is drained."
    ],
    "procedure": "paracentesis",
    "lineAhead": "LVP will drain 6 L. Above 5 L, albumin is recommended at {fact:albumin.lvp.dose|pill} per liter removed: 36 to 48 g here. His serum albumin is a separate reading and does not set the dose."

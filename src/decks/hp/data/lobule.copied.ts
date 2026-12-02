@@ -51,7 +51,7 @@ const DECK_DATA: CopiedDeck = {
   ],
   [
    "In cirrhosis the fenestrae close. What happens to the ascitic protein?",
-   "It falls: a capillarized sinusoid lets less protein out, so the fluid has a high SAAG and a total protein <2.5 g/dL."
+   "It falls: a capillarized sinusoid lets less protein out, so the fluid has a high SAAG and a total protein {fact:protein.lt-2p5-gdl}."
   ]
  ],
  "summary": "The lobule from portal tract to central vein, and the point in it where each disease adds resistance. Ends with what the wedged pressure reflects at each site.",

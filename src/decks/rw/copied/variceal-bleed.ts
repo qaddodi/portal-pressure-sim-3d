@@ -24,7 +24,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
   ],
   [
    "To what hemoglobin do you transfuse in acute variceal bleeding?",
-   "{fact:hb.transfuse.target}, transfusing at <7 g/dL. More volume raises the portal pressure and the risk of rebleeding."
+   "{fact:hb.transfuse.target}, transfusing at {fact:hemoglobin.lt-7-gdl}. More volume raises the portal pressure and the risk of rebleeding."
   ],
   [
    "A man undergoes band ligation on Monday and has hematemesis again on Thursday. What is that, and what comes next?",
@@ -223,7 +223,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
     "rows": [
      "**Airway** and **resuscitation** first: **intubate** before EGD if consciousness is altered or there is active hematemesis",
      "**Vasoactive drug** and a third-generation **cephalosporin**, at once and together",
-     "**Transfuse** for shock; once stable, at <7 g/dL, aiming for 7 to 8",
+     "**Transfuse** for shock; once stable, at {fact:hemoglobin.lt-7-gdl}, aiming for 7 to 8",
      "**Erythromycin** before EGD",
      "**Lactulose**, oral or by enema"
     ],
@@ -279,11 +279,11 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "kicker": "Volume",
    "site": "sin",
    "title": "Transfuse to a hemoglobin of {fact:hb.transfuse.target}",
-   "line": "A second unit raises the blood pressure to {map}. The hemoglobin lags: {hb} now, near {hbTo} after hemodilution. Once stable, transfuse only at <7 g/dL, aiming for 7 to 8.",
+   "line": "A second unit raises the blood pressure to {map}. The hemoglobin lags: {hb} now, near {hbTo} after hemodilution. Once stable, transfuse only at {fact:hemoglobin.lt-7-gdl}, aiming for 7 to 8.",
    "notes": "The restrictive strategy (a target of 7 to 9 g/dL in the trial, about 7 in AASLD guidance) lowered rebleeding and death compared with a liberal one (transfusing below 9 g/dL, to a target of 9 to 11). That was Villanueva's trial (NEJM 2013, 921 patients with upper gastrointestinal bleeding): survival at 6 weeks was 95% with the restrictive strategy and 91% with the liberal one. The trial excluded massive bleeding. Overtransfusion returns the portal pressure toward its prebleed level, which makes early rebleeding more likely; it also worsens ascites and can cause pulmonary edema. In cirrhosis normal saline adds sodium, so a balanced crystalloid, given with care, is a common choice. Patients with heart disease or ongoing massive bleeding may need more. Fresh frozen plasma is not routinely recommended, because it does not correct the coagulopathy and adds volume (5.23), and a platelet count or fibrinogen level does not predict failure to control the bleed, so transfusing to correct them is not routine either (5.24). (Baveno VIII 5.4.)",
    "ask": [
     "What hemoglobin target is used in variceal bleeding, and why not higher?",
-    "{fact:hb.transfuse.target}, transfusing at <7 g/dL. Extra volume raises the portal pressure and the risk of early rebleeding."
+    "{fact:hb.transfuse.target}, transfusing at {fact:hemoglobin.lt-7-gdl}. Extra volume raises the portal pressure and the risk of early rebleeding."
    ]
   },
   {
@@ -400,10 +400,10 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "site": "sin",
    "title": "The algorithm: band ligation, then decide on a TIPS",
    "line": "Band ligation controlled the bleeding. Child–Pugh C 10 meets a preemptive TIPS criterion, so the algorithm leads to a TIPS within {fact:tips.window.max}.",
-   "notes": "This is the acute variceal bleeding algorithm of Baveno VIII (Fig. 3), lit for the patient on the slide. Every patient gets a vasoactive drug, antibiotics and restrictive transfusion, and an endoscopy within 12 hours (5.18). A bleed from an esophageal varix or a GOV1 is banded. If banding controls it, a preemptive TIPS, ideally within 24 hours, is for a Child–Pugh C score of 10 to 13, a Child–Pugh B score of 8 or 9 with active bleeding at endoscopy, or an HVPG of 20 mmHg or more, in a patient aged <75 with a creatinine <3 mg/dL and no heart failure (5.31). Everyone else receives carvedilol plus EVL every 1 to 4 weeks until eradication. If banding does not control the bleed, a dedicated covered stent, preferred over a balloon, bridges to a salvage TIPS (5.35 to 5.37). A GOV2 or an IGV1 bleed is high risk and runs two phases at once (5.39): the acute one, an EUS-guided coil with cyanoacrylate in experienced centers or else cyanoacrylate injection (5.40), and the definitive one, TIPS with or without embolization as soon as possible for Child–Pugh C below 14, or other options after a team discussion (5.41). The Child–Pugh score, active bleeding, control of the bleed and fitness for TIPS are facts of the case, so the chart takes them from the slide.",
+   "notes": "This is the acute variceal bleeding algorithm of Baveno VIII (Fig. 3), lit for the patient on the slide. Every patient gets a vasoactive drug, antibiotics and restrictive transfusion, and an endoscopy within 12 hours (5.18). A bleed from an esophageal varix or a GOV1 is banded. If banding controls it, a preemptive TIPS, ideally within 24 hours, is for a Child–Pugh C score of 10 to 13, a Child–Pugh B score of 8 or 9 with active bleeding at endoscopy, or an HVPG of 20 mmHg or more, in a patient aged <75 with a creatinine {fact:creatinine.lt-3-mgdl} and no heart failure (5.31). Everyone else receives carvedilol plus EVL every 1 to 4 weeks until eradication. If banding does not control the bleed, a dedicated covered stent, preferred over a balloon, bridges to a salvage TIPS (5.35 to 5.37). A GOV2 or an IGV1 bleed is high risk and runs two phases at once (5.39): the acute one, an EUS-guided coil with cyanoacrylate in experienced centers or else cyanoacrylate injection (5.40), and the definitive one, TIPS with or without embolization as soon as possible for Child–Pugh C below 14, or other options after a team discussion (5.41). The Child–Pugh score, active bleeding, control of the bleed and fitness for TIPS are facts of the case, so the chart takes them from the slide.",
    "ask": [
     "After band ligation controls the bleeding, what decides between a preemptive TIPS and carvedilol with EVL?",
-    "The pTIPS criteria: Child–Pugh C 10–13, or B 8–9 with active bleeding at endoscopy, or an HVPG ≥20 mmHg, with a creatinine <3 mg/dL and no heart failure (trials enrolled patients <75; age alone does not exclude a TIPS). Otherwise carvedilol plus EVL every 1–4 weeks until eradication."
+    "The pTIPS criteria: Child–Pugh C 10–13, or B 8–9 with active bleeding at endoscopy, or an HVPG ≥20 mmHg, with a creatinine {fact:creatinine.lt-3-mgdl} and no heart failure (trials enrolled patients <75; age alone does not exclude a TIPS). Otherwise carvedilol plus EVL every 1–4 weeks until eradication."
    ],
    "mark": {
     "edges": [
@@ -445,7 +445,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "notes": "Child–Pugh points in this case: bilirubin 3.2 mg/dL 3, INR 1.9 2, albumin 2.8 g/dL 2, ascites 2 and no encephalopathy 1, for a total of 10. Baveno VIII times a preemptive TIPS ideally within 24 hours and no later than 72. In the trial behind it (García-Pagán, NEJM 2010, 63 patients, Child–Pugh B with active bleeding or C), one-year survival was 86% with an early TIPS and 61% with drugs and EVL. An HVPG ≥20 mmHg, where measured, also marks high risk. For everyone else, after the acute bleed: an NSBB with EVL every 1 to 4 weeks until the varices are eradicated. Rescue TIPS is for bleeding that drugs and banding do not control. A raised bilirubin, a high MELD, ACLF, overt encephalopathy or severe alcohol-associated hepatitis are not absolute contraindications to a preemptive TIPS (5.33). (Baveno VIII 5.31, 5.32.)",
    "ask": [
     "Which patients get a preemptive TIPS after a variceal bleed?",
-    "Child–Pugh C 10 to 13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG ≥20 mmHg, with a creatinine <3 mg/dL and no heart failure (trials enrolled patients <75)."
+    "Child–Pugh C 10 to 13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG ≥20 mmHg, with a creatinine {fact:creatinine.lt-3-mgdl} and no heart failure (trials enrolled patients <75)."
    ],
    "lineAhead": "Child–Pugh C 10 qualifies him for a covered TIPS, which will lower the PPG and reduce rebleeding and mortality."
   },
@@ -699,7 +699,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "kicker": "The rescue",
    "site": "sin",
    "title": "A rescue TIPS decompresses the varix",
-   "line": "A covered TIPS lowers the PPG to {ppg}, {<12 mmHg}, and the bleeding stops. Sinusoidal flow falls to {liver} of normal, now mostly hepatic arterial.",
+   "line": "A covered TIPS lowers the PPG to {ppg}, {fact:ppg.lt-12-mmhg|pill}, and the bleeding stops. Sinusoidal flow falls to {liver} of normal, now mostly hepatic arterial.",
    "notes": "Baveno VIII recommends a salvage TIPS when bleeding cannot be controlled despite drugs and endoscopy, and AASLD 2024 calls it a rescue TIPS when the bleed returns despite vasoactive therapy and banding. The covered stent creates a channel from the portal vein to a hepatic vein, so most portal flow bypasses the liver, and the balloon can be removed. Baveno VIII 5.37 says a salvage TIPS should be considered in every patient with refractory variceal bleeding, whatever the age, Child–Pugh class or MELD score, decided case by case; transplant candidacy is assessed at once. Hepatic encephalopathy is the main risk afterward, and many centers give lactulose or rifaximin from the start. (Baveno VIII 5.36, 5.37; AASLD 2024 35.)",
    "ask": [
     "What does a rescue TIPS change that a stent or balloon tamponade does not?",

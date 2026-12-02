@@ -20,12 +20,12 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "No. Child–Pugh B qualifies only with active bleeding at endoscopy (or an HVPG ≥20 mmHg). She receives carvedilol and repeat banding."
   ],
   [
-   "A surveillance ultrasound in Child–Pugh A cirrhosis finds new thrombus occluding >50% of the main portal vein. Anticoagulate?",
+   "A surveillance ultrasound in Child–Pugh A cirrhosis finds new thrombus occluding {fact:share.gt-50-pct} of the main portal vein. Anticoagulate?",
    "Yes, once tumor invasion is excluded (Baveno VIII 9.19). Variceal prophylaxis proceeds alongside and must not delay it."
   ],
   [
    "How long is anticoagulation continued after recent PVT without cirrhosis?",
-   "≥6 months, and longer when a permanent prothrombotic risk factor is found."
+   "{fact:interval.ge-6-months}, and longer when a permanent prothrombotic risk factor is found."
   ],
   [
    "In Budd–Chiari syndrome, what follows anticoagulation when the ascites does not respond?",
@@ -247,16 +247,16 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "key": [
     "ppg"
    ],
-   "vignette": "A 62-year-old man with MASH cirrhosis (CSPH, Child–Pugh A 6) on carvedilol has new bland thrombus occluding >50% of the main portal vein on surveillance ultrasound. No abdominal pain.",
+   "vignette": "A 62-year-old man with MASH cirrhosis (CSPH, Child–Pugh A 6) on carvedilol has new bland thrombus occluding {fact:share.gt-50-pct} of the main portal vein on surveillance ultrasound. No abdominal pain.",
    "caseQ": "Does this thrombus need treatment?",
    "kicker": "Thrombosis",
    "site": "pre",
    "title": "New portal vein thrombus in cirrhosis",
-   "line": "In cirrhosis, anticoagulate recent thrombosis occluding >50% of the main portal vein for ≥6 months. He is anticoagulated, and the vein recanalizes: portal flow now {pvFlow}, PPG {ppg}.",
+   "line": "In cirrhosis, anticoagulate recent thrombosis occluding {fact:share.gt-50-pct} of the main portal vein for {fact:interval.ge-6-months}. He is anticoagulated, and the vein recanalizes: portal flow now {pvFlow}, PPG {ppg}.",
    "notes": "Portal vein thrombosis (PVT) is far more common in cirrhosis than without it; Baveno VIII advises looking for it at each 6-month HCC surveillance ultrasound (9.16). Contrast-enhanced imaging first excludes tumor invasion, which enhances in the arterial phase and expands the vein (9.17). Anticoagulation should also be considered for symptomatic PVT and for non-tumoral PVT with HCC (9.19), and it is recommended in any potential transplant candidate with PVT (9.18). Started early, anticoagulation achieves recanalization far more often than no treatment. Low-molecular-weight heparin, a vitamin K antagonist or a direct oral anticoagulant (DOAC) may be used; a DOAC is safe in Child–Pugh A, used with caution in B and not in C (9.23, 9.24). Banding can be done without stopping heparin or a vitamin K antagonist (8.11). Anticoagulation is continued until transplant in a candidate, and long-term use is considered whether or not the vein recanalizes (9.20). Here the thrombus raised the PPG well above an HVPG that barely changed, because it lies upstream of the sinusoids. In the model the thrombus always resolves; in patients it does not always.",
    "ask": [
     "Which PVT in cirrhosis is anticoagulated?",
-    "Any PVT in a transplant candidate; otherwise recent PVT that is complete or occludes >50% of the main portal vein, symptomatic PVT, or non-tumoral PVT with HCC."
+    "Any PVT in a transplant candidate; otherwise recent PVT that is complete or occludes {fact:share.gt-50-pct} of the main portal vein, symptomatic PVT, or non-tumoral PVT with HCC."
    ]
   },
   {
@@ -281,11 +281,11 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "kicker": "Thrombosis",
    "site": "pre",
    "title": "Six months later, the portal vein in cross-section",
-   "line": "In cross-section, the thrombus that occluded >50% of the lumen has resolved. Anticoagulation continues after recanalization while the prothrombotic cause persists, with follow-up imaging to decide the rest.",
+   "line": "In cross-section, the thrombus that occluded {fact:share.gt-50-pct} of the lumen has resolved. Anticoagulation continues after recanalization while the prothrombotic cause persists, with follow-up imaging to decide the rest.",
    "notes": "The same man as the slide before, six months after anticoagulation started.",
    "ask": [
     "After six months of anticoagulation the vein has recanalized. Should anticoagulation be stopped?",
-    "Not on that basis alone. Continue for ≥6 months, and consider long-term use whether or not the vein recanalizes (Baveno VIII 9.20)."
+    "Not on that basis alone. Continue for {fact:interval.ge-6-months}, and consider long-term use whether or not the vein recanalizes (Baveno VIII 9.20)."
    ]
   },
   {
@@ -328,11 +328,11 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "kicker": "Thrombosis",
    "site": "pre",
    "title": "Acute portal vein thrombosis without liver disease",
-   "line": "Start therapeutic-dose anticoagulation at diagnosis; the earlier it starts, the likelier the vein recanalizes. A transient risk factor means ≥6 months, but her homozygous factor V Leiden is a permanent major risk factor, so it continues long term. Portal flow is now {pvFlow}, the PPG {ppg}.",
-   "notes": "Recent PVT without cirrhosis threatens the bowel, through extension into the mesenteric veins, and hepatic portal perfusion. The OCP is stopped. Baveno VIII advises a workup for permanent and reversible risk factors, because several often coexist (9.5). Recent PVT rarely resolves spontaneously. The start at diagnosis is statement 9.6, and the ≥6 months is 9.8. When the thrombus extends to the SMV, the bowel is assessed for ischemia (9.7); endovascular treatment is considered, in experienced centers, only if ischemia persists or worsens after 24 to 48 hours of anticoagulation (9.14). Neither thrombolysis nor TIPS is first-line. The long-term dose stays therapeutic (9.10a, Fig. 5); the next slide shows the chart. In the model the thrombus always resolves on anticoagulation; in patients the vein recanalizes in only some. (Baveno VIII 9.5 to 9.10, 9.14.)",
+   "line": "Start therapeutic-dose anticoagulation at diagnosis; the earlier it starts, the likelier the vein recanalizes. A transient risk factor means {fact:interval.ge-6-months}, but her homozygous factor V Leiden is a permanent major risk factor, so it continues long term. Portal flow is now {pvFlow}, the PPG {ppg}.",
+   "notes": "Recent PVT without cirrhosis threatens the bowel, through extension into the mesenteric veins, and hepatic portal perfusion. The OCP is stopped. Baveno VIII advises a workup for permanent and reversible risk factors, because several often coexist (9.5). Recent PVT rarely resolves spontaneously. The start at diagnosis is statement 9.6, and the {fact:interval.ge-6-months} is 9.8. When the thrombus extends to the SMV, the bowel is assessed for ischemia (9.7); endovascular treatment is considered, in experienced centers, only if ischemia persists or worsens after 24 to 48 hours of anticoagulation (9.14). Neither thrombolysis nor TIPS is first-line. The long-term dose stays therapeutic (9.10a, Fig. 5); the next slide shows the chart. In the model the thrombus always resolves on anticoagulation; in patients the vein recanalizes in only some. (Baveno VIII 9.5 to 9.10, 9.14.)",
    "ask": [
     "How long is anticoagulation given after recent PVT?",
-    "≥6 months (Baveno VIII 9.8), and long term when a permanent major risk factor is found (9.10)."
+    "{fact:interval.ge-6-months} (Baveno VIII 9.8), and long term when a permanent major risk factor is found (9.10)."
    ]
   },
   {

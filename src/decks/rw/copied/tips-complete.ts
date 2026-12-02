@@ -214,7 +214,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
       "note": "not given"
      },
      {
-      "text": "Also creatinine <3 mg/dL and no heart failure",
+      "text": "Also creatinine {fact:creatinine.lt-3-mgdl} and no heart failure",
       "note": "1.1, none"
      }
     ],
@@ -587,7 +587,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "site": "cardiac",
    "title": "Markedly elevated right atrial pressure supports a cardiac contribution to the ascites",
    "line": "His right atrial pressure is {ra} and cardiac output {co}, with distended jugular veins and a thickened pericardium. Congestion is adding to the ascites, and a TIPS would raise venous return to a heart that is already full.",
-   "notes": "A raised right atrial pressure lifts the free and wedged hepatic vein pressures together, so the HVPG reports only the liver's share and misses the pressure the heart adds; the right atrium shows it. A high ascitic fluid protein (>2.5 g/dL) also points to a cardiac source (AASLD 2021). The same constriction is the Constrictive pericarditis patient of the model. With the stent the model shows the first day, when portal blood reaches the right atrium without passing the liver. In the weeks after, the ascites drains and the right atrium falls, but it stays high. A congested heart is treated first, and for constrictive pericarditis that is pericardiectomy (EASL 2025 asks for a hemodynamic study when constriction is suspected). Baveno VIII 6.5 names cardiac failure with encephalopathy as the risk of overshunting, Figure 3 lists no heart failure among the conditions for a preemptive TIPS, and AASLD 2021 lists cardiopulmonary insufficiency among the risks of complications. In a normal heart the first days with the stent also raise the right atrial pressure and the cardiac output, and both settle as the ascites clears. None of the guidelines gives a right atrial pressure above which a TIPS is refused; the tile's rating is the app's own. The right atrial pressure alone does not show that the ascites is only cardiac: his cirrhosis adds a sinusoidal part, which is why the hemodynamic study and the echocardiogram decide, not one number.",
+   "notes": "A raised right atrial pressure lifts the free and wedged hepatic vein pressures together, so the HVPG reports only the liver's share and misses the pressure the heart adds; the right atrium shows it. A high ascitic fluid protein ({fact:protein.gt-2p5-gdl}) also points to a cardiac source (AASLD 2021). The same constriction is the Constrictive pericarditis patient of the model. With the stent the model shows the first day, when portal blood reaches the right atrium without passing the liver. In the weeks after, the ascites drains and the right atrium falls, but it stays high. A congested heart is treated first, and for constrictive pericarditis that is pericardiectomy (EASL 2025 asks for a hemodynamic study when constriction is suspected). Baveno VIII 6.5 names cardiac failure with encephalopathy as the risk of overshunting, Figure 3 lists no heart failure among the conditions for a preemptive TIPS, and AASLD 2021 lists cardiopulmonary insufficiency among the risks of complications. In a normal heart the first days with the stent also raise the right atrial pressure and the cardiac output, and both settle as the ascites clears. None of the guidelines gives a right atrial pressure above which a TIPS is refused; the tile's rating is the app's own. The right atrial pressure alone does not show that the ascites is only cardiac: his cirrhosis adds a sinusoidal part, which is why the hemodynamic study and the echocardiogram decide, not one number.",
    "ask": [
     "Why does a TIPS add load to a failing heart?",
     "It returns portal blood straight to the right atrium, so venous return and preload rise."
@@ -695,11 +695,11 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "kicker": "Placing the stent",
    "site": "sin",
    "title": "After a TIPS, the gradient read is the PPG: portal vein minus IVC",
-   "line": "The catheter reads the portal pressure through the 8 mm stent, then the IVC pressure. For a variceal bleed the reference is {<12 mmHg}.",
+   "line": "The catheter reads the portal pressure through the 8 mm stent, then the IVC pressure. For a variceal bleed the reference is {fact:pressure.lt-12-mmhg|pill}.",
    "notes": "Press Next to take the measurement. The HVPG is not used after a TIPS. AASLD 2024 does not require a nonselective beta-blocker after a TIPS once the portosystemic gradient is below the variceal reference (stated for gastric varices). For ascites no gradient target is set: Baveno VIII judges the response, with the smallest diameter that works (6.5, 6.6). Baveno VIII Table 3 adds that the immediate reading can be changed by anesthesia, vasoactive drugs or hemodynamic instability, so a measurement in a stable, nonsedated patient better reflects the long-term value. After a preemptive TIPS no further measures to prevent rebleeding are needed (AASLD 2024).",
    "ask": [
     "After a TIPS placed for variceal bleeding, which gradient is read, and what is the reference?",
-    "The PPG, the portal vein pressure minus the IVC pressure: <12 mmHg. It is not the HVPG, and not the pressure drop across the stent."
+    "The PPG, the portal vein pressure minus the IVC pressure: {fact:pressure.lt-12-mmhg}. It is not the HVPG, and not the pressure drop across the stent."
    ]
   },
   {
@@ -775,7 +775,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Every shunt trades a lower PPG for less sinusoidal flow",
    "line": "From {ppg}, a drug lowers the PPG slightly and preserves sinusoidal flow. Each shunt lowers the PPG further and diverts more of that flow.",
-   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current position. The drugs move him a little, down and slightly to the left. With a TIPS, a mesocaval shunt or a portocaval shunt, he lands well below the 12 mmHg line with sinusoidal flow <55% of normal and almost all portal flow bypassing the liver. A larger stent lies further down and to the left than a smaller one. Dot size reflects the share of portal flow that bypasses the liver. These are the model's numbers for one patient, not trial results. The surgical shunts are in the TIPS and shunts talk.",
+   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current position. The drugs move him a little, down and slightly to the left. With a TIPS, a mesocaval shunt or a portocaval shunt, he lands well below the 12 mmHg line with sinusoidal flow {fact:flow.lt-55-pct} of normal and almost all portal flow bypassing the liver. A larger stent lies further down and to the left than a smaller one. Dot size reflects the share of portal flow that bypasses the liver. These are the model's numbers for one patient, not trial results. The surgical shunts are in the TIPS and shunts talk.",
    "ask": [
     "Which treatment on the chart lowers the PPG the most, and what does it cost?",
     "The portocaval shunt: it lowers the PPG the most, and all portal flow bypasses the liver."
@@ -1194,7 +1194,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "kicker": "After the stent",
    "title": "Doppler samples the stent at three points, and a baseline study anchors the follow-up",
    "cite": "Conventional Doppler criteria, not in Baveno VIII",
-   "line": "Sample the portal end, the middle and the hepatic vein end. A velocity {<90 cm/s} or {>190 cm/s}, or a change of 50 cm/s from baseline, suggests stenosis.",
+   "line": "Sample the portal end, the middle and the hepatic vein end. A velocity {fact:velocity.lt-90-cms|pill} or {fact:velocity.gt-190-cms|pill}, or a change of 50 cm/s from baseline, suggests stenosis.",
    "notes": "The baseline study is done in the first weeks after placement. The portal end is called proximal and the hepatic vein end distal. In shunts confirmed patent at venography, mean peak velocities were about 140 cm/s proximally, 150 to 185 cm/s mid stent and 140 to 170 cm/s distally (Mitchell et al., 2025). These cut-offs were derived from bare stents; covered stents develop stenosis far less often, so the change from the baseline study carries more weight. Neither Baveno VIII nor AASLD 2024 gives Doppler cut-offs. AASLD 2021: the follow-up Doppler of an asymptomatic patient with a covered stent probably has little therapeutic impact, and surveillance is suggested after a revision or in a prothrombotic state. Tap Proximal, Mid or Distal to move the Doppler gate. The aliasing, the main portal vein and the branch directions are in the Doppler after TIPS talk.",
    "ask": [
     "Where along the stent is the velocity measured?",
@@ -1297,7 +1297,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ],
    "kicker": "After the stent",
    "title": "A stenosed stent shows low velocity with a focal jet, and venography with a gradient decides",
-   "line": "At 6 months, {asc} of ascites has reaccumulated. In this case the jet at the stenosis is {>190 cm/s} and the rest of the stent {<90 cm/s}; Doppler criteria vary, and venography with pressure measurements evaluates a suspected dysfunction (PPG {ppg}).",
+   "line": "At 6 months, {asc} of ascites has reaccumulated. In this case the jet at the stenosis is {fact:velocity.gt-190-cms|pill} and the rest of the stent {fact:stent.lt-90-cms|pill}; Doppler criteria vary, and venography with pressure measurements evaluates a suspected dysfunction (PPG {ppg}).",
    "notes": "Stenosis usually develops at the hepatic vein end of the stent, or in the hepatic vein beyond it, often from intimal hyperplasia at the junction of the stent and the hepatic vein. Doppler localizes the stenosis by its jet: the highest of the three velocities, with low velocity on either side, which is why all three points are sampled. The gradient rises again and the indication for the TIPS recurs: ascites, or varices that can bleed. Doppler raises the suspicion; it does not settle it. AASLD 2021: if ascites recurs after initial clearance, a TIPS venogram should be considered and the stent revised if a stenosis is found, with periodic Doppler surveillance in those patients; because Doppler can miss a stenosis, venography is considered in persistent or recurrent ascites even when the Doppler is unremarkable. A stenosed stent is treated with balloon angioplasty or a new stent, and the gradient is measured again. The model draws the stenosis as one short segment, about 1 cm long; in patients it can be longer or lie in the hepatic vein beyond the stent. Tap Proximal, Mid or Distal to move the stenosis along the stent; Dilated shows the stent after angioplasty. The velocities on this slide are this case's findings, not thresholds that every center uses.",
    "ask": [
     "TIPS velocities are 60 cm/s proximally, 240 cm/s mid stent and 65 cm/s distally. Where is the stenosis?",

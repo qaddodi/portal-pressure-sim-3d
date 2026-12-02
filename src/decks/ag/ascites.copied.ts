@@ -17,15 +17,15 @@ const ASCITES_DATA: CopiedDeck = {
  "checks": [
   [
    "What SAAG points to portal hypertension?",
-   "≥1.1 g/dL."
+   "{fact:saag.ge-1p1-gdl}."
   ],
   [
-   "A high SAAG with an ascitic total protein ≥2.5 g/dL. Where is the problem?",
+   "A high SAAG with an ascitic total protein {fact:protein.ge-2p5-gdl}. Where is the problem?",
    "Post-hepatic or cardiac: Budd–Chiari syndrome or heart failure. The sinusoidal fenestrae are still open and let protein through."
   ],
   [
    "How much albumin is given with large-volume paracentesis?",
-   "{fact:albumin.lvp.dose} per liter of ascites removed, when >5 L is removed."
+   "{fact:albumin.lvp.dose} per liter of ascites removed, when {fact:albumin.gt-5-l} is removed."
   ],
   [
    "When is ascites called refractory?",
@@ -107,7 +107,7 @@ const ASCITES_DATA: CopiedDeck = {
    "title": "Ascites starts in the sinusoids",
    "vignette": "A 55-year-old woman with MASH cirrhosis comes for a routine visit. She feels well and has no ascites. Her platelets are 90,000/µL, and EGD shows small esophageal varices.",
    "line": "Sinusoidal pressure drives plasma into the space of Disse. Hepatic lymphatics drain it until filtration exceeds their capacity.",
-   "notes": "Ascites in portal hypertension is mostly lymph, from the liver and, to a lesser degree, the intestine. The plasma crosses the fenestrated sinusoidal endothelium, and the hepatic lymphatics return it to the blood through the thoracic duct. Hepatic lymph flow can rise many-fold; beyond lymphatic capacity, lymph weeps from the liver surface into the peritoneal cavity. In this case there is clinically significant portal hypertension (CSPH). Ascites can develop once the HVPG is ≥10 mmHg, the CSPH threshold, and the risk rises with the gradient.",
+   "notes": "Ascites in portal hypertension is mostly lymph, from the liver and, to a lesser degree, the intestine. The plasma crosses the fenestrated sinusoidal endothelium, and the hepatic lymphatics return it to the blood through the thoracic duct. Hepatic lymph flow can rise many-fold; beyond lymphatic capacity, lymph weeps from the liver surface into the peritoneal cavity. In this case there is clinically significant portal hypertension (CSPH). Ascites can develop once the HVPG is {fact:hvpg.ge-10-mmhg}, the CSPH threshold, and the risk rises with the gradient.",
    "ask": [
     "What drains the sinusoidal filtrate before ascites forms?",
     "The hepatic lymphatics, to the thoracic duct."
@@ -302,15 +302,15 @@ const ASCITES_DATA: CopiedDeck = {
     "saag"
    ],
    "kicker": "Diagnostic paracentesis",
-   "title": "A SAAG ≥1.1 g/dL supports portal hypertension as the cause",
+   "title": "A SAAG {fact:saag.ge-1p1-gdl} supports portal hypertension as the cause",
    "eq": [
     "<mi>SAAG</mi><mo>=</mo><msub><mi>Albumin</mi><mtext>serum</mtext></msub><mo>−</mo><msub><mi>Albumin</mi><mtext>ascites</mtext></msub>"
    ],
-   "line": "On one diagnostic paracentesis the serum albumin is {salb} and the ascitic albumin {aalb}, so the serum–ascites albumin gradient (SAAG) is {saag}. A SAAG ≥1.1 g/dL supports portal hypertensive physiology as the cause, and the ascitic total protein ({tp}) helps tell cirrhotic ascites from cardiac.",
-   "notes": "Source: AASLD 2021. Diagnostic paracentesis is done for new-onset ascites and for every patient with ascites admitted to the hospital (30 to 60 mL from the left lower quadrant; routine correction of the INR or platelet count is not needed). The SAAG uses serum and ascitic fluid albumin measured on the same day. The SAAG cut-off identifies portal hypertension with about 97% accuracy, whatever the cause of the portal hypertension. A SAAG <1.1 g/dL points to peritoneal disease or a very low serum albumin: malignancy, tuberculosis, pancreatitis, nephrotic syndrome. Send a cell count with differential (an ascitic PMN count >250/mm³ is spontaneous bacterial peritonitis), total protein, and cultures inoculated into blood culture bottles at the bedside. Cirrhotic ascites has a total protein <2.5 g/dL, because sinusoidal capillarization closes the fenestrae and lays down a basement membrane. An ascitic total protein <1.5 g/dL reflects low opsonic activity and a higher risk of spontaneous bacterial peritonitis (SBP). Baveno VIII 4.12 does not recommend long-term primary antibiotic prophylaxis to prevent further decompensation after the first decompensating event. Whether a low-protein ascites puts a patient at high risk of a first SBP is a different question: AASLD 2021 says prophylaxis may be considered in selected patients with low-protein ascites and advanced liver failure or impaired renal function.",
+   "line": "On one diagnostic paracentesis the serum albumin is {salb} and the ascitic albumin {aalb}, so the serum–ascites albumin gradient (SAAG) is {saag}. A SAAG {fact:saag.ge-1p1-gdl} supports portal hypertensive physiology as the cause, and the ascitic total protein ({tp}) helps tell cirrhotic ascites from cardiac.",
+   "notes": "Source: AASLD 2021. Diagnostic paracentesis is done for new-onset ascites and for every patient with ascites admitted to the hospital (30 to 60 mL from the left lower quadrant; routine correction of the INR or platelet count is not needed). The SAAG uses serum and ascitic fluid albumin measured on the same day. The SAAG cut-off identifies portal hypertension with about 97% accuracy, whatever the cause of the portal hypertension. A SAAG {fact:saag.lt-1p1-gdl} points to peritoneal disease or a very low serum albumin: malignancy, tuberculosis, pancreatitis, nephrotic syndrome. Send a cell count with differential (an ascitic PMN count >250/mm³ is spontaneous bacterial peritonitis), total protein, and cultures inoculated into blood culture bottles at the bedside. Cirrhotic ascites has a total protein {fact:protein.lt-2p5-gdl}, because sinusoidal capillarization closes the fenestrae and lays down a basement membrane. An ascitic total protein {fact:protein.lt-1p5-gdl} reflects low opsonic activity and a higher risk of spontaneous bacterial peritonitis (SBP). Baveno VIII 4.12 does not recommend long-term primary antibiotic prophylaxis to prevent further decompensation after the first decompensating event. Whether a low-protein ascites puts a patient at high risk of a first SBP is a different question: AASLD 2021 says prophylaxis may be considered in selected patients with low-protein ascites and advanced liver failure or impaired renal function.",
    "ask": [
     "The SAAG is 0.8 g/dL. Is portal hypertension the cause?",
-    "No: a SAAG <1.1 g/dL means portal hypertension is not the cause. Look for peritoneal disease or a very low serum albumin."
+    "No: a SAAG {fact:saag.lt-1p1-gdl} means portal hypertension is not the cause. Look for peritoneal disease or a very low serum albumin."
    ]
   },
   {
@@ -372,7 +372,7 @@ const ASCITES_DATA: CopiedDeck = {
    "site": "cardiac",
    "title": "Right heart failure (Rt HF) gives high-SAAG, high-protein ascites",
    "vignette": "A 74-year-old man with ischemic cardiomyopathy and severe TR has a swollen abdomen and leg edema. His JVP is elevated to the earlobes, and his liver tests are only mildly abnormal.",
-   "line": "The sinusoid wall is still fenestrated, so congestion drives protein-rich lymph into the peritoneal cavity: SAAG {saag}, ≥1.1 g/dL, and total protein {tp}, ≥2.5 g/dL.",
+   "line": "The sinusoid wall is still fenestrated, so congestion drives protein-rich lymph into the peritoneal cavity: SAAG {saag}, {fact:saag.ge-1p1-gdl}, and total protein {tp}, {fact:protein.ge-2p5-gdl}.",
    "notes": "In heart failure and constrictive pericarditis the sinusoids are congested but not fibrotic, and hepatic lymph has nearly the protein content of plasma. The high SAAG reflects portal hypertension of cardiac origin. An elevated JVP and a high BNP point to the heart.",
    "ask": [
     "Ascites with a SAAG of 1.5 g/dL and a total protein of 3.8 g/dL. What do you examine next?",
@@ -416,7 +416,7 @@ const ASCITES_DATA: CopiedDeck = {
    "site": "post",
    "title": "Budd–Chiari syndrome gives high-SAAG, high-protein ascites",
    "vignette": "A 26-year-old woman, 3 months postpartum, has had RUQ pain for 2 months and now has tense ascites. Her liver is large and tender.",
-   "line": "Resistance in the hepatic veins congests a liver that is not yet fibrotic. Its sinusoids are still fenestrated, so the SAAG is high and the total protein ≥2.5 g/dL.",
+   "line": "Resistance in the hepatic veins congests a liver that is not yet fibrotic. Its sinusoids are still fenestrated, so the SAAG is high and the total protein {fact:protein.ge-2p5-gdl}.",
    "notes": "The ascites matches that of heart failure, but the JVP is normal. Over months the congested liver can become fibrotic and capillarized, and the total protein falls toward the cirrhotic range. Ascites with abdominal pain and hepatomegaly, in a patient with a myeloproliferative neoplasm or in pregnancy, calls for Doppler ultrasound of the hepatic veins.",
    "ask": [
     "High-SAAG, high-protein ascites and a normal JVP. Where do you look?",
@@ -455,7 +455,7 @@ const ASCITES_DATA: CopiedDeck = {
    "kicker": "Telling them apart",
    "title": "SAAG and total protein locate the cause of ascites",
    "line": "The SAAG shows whether portal hypertension is the cause. The ascitic total protein shows whether the sinusoids are capillarized or still permeable.",
-   "notes": "Read the SAAG first: ≥1.1 g/dL indicates portal hypertension. Then the total protein: <2.5 g/dL fits cirrhosis (capillarized sinusoids); a protein at or above that cut-off with a high SAAG fits heart failure or early Budd–Chiari syndrome (open, congested sinusoids). A low SAAG with a high protein means peritoneal disease: peritoneal carcinomatosis, tuberculous peritonitis, pancreatic ascites. A low SAAG with a low protein is rare: nephrotic syndrome. Portal vein thrombosis and presinusoidal disease have no point here, because they rarely cause ascites: the sinusoids lie downstream of the resistance at near-normal pressure (see Portal vein clots and Presinusoidal PH). The points are the model's patients.",
+   "notes": "Read the SAAG first: {fact:saag.ge-1p1-gdl} indicates portal hypertension. Then the total protein: {fact:protein.lt-2p5-gdl} fits cirrhosis (capillarized sinusoids); a protein at or above that cut-off with a high SAAG fits heart failure or early Budd–Chiari syndrome (open, congested sinusoids). A low SAAG with a high protein means peritoneal disease: peritoneal carcinomatosis, tuberculous peritonitis, pancreatic ascites. A low SAAG with a low protein is rare: nephrotic syndrome. Portal vein thrombosis and presinusoidal disease have no point here, because they rarely cause ascites: the sinusoids lie downstream of the resistance at near-normal pressure (see Portal vein clots and Presinusoidal PH). The points are the model's patients.",
    "ask": [
     "SAAG 0.6 g/dL, total protein 4.2 g/dL and weight loss. What is likely, and what next?",
     "Peritoneal carcinomatosis or tuberculous peritonitis: cytology, adenosine deaminase, peritoneal biopsy."
@@ -524,9 +524,9 @@ const ASCITES_DATA: CopiedDeck = {
    ],
    "delta": "tense",
    "kicker": "Large-volume paracentesis",
-   "title": "Give albumin with a paracentesis of >5 L",
-   "line": "LVP drains the whole 6 L, and the portal pressure falls slightly. When >5 L is removed, give {fact:albumin.lvp.dose|pill} of albumin per liter of ascites removed.",
-   "notes": "In the model, albumin raises the serum albumin and the plasma oncotic pressure, and the ascites reaccumulates more slowly on \"Ascites returns in two weeks\". The model shows only the albumin: the serum albumin tile rises from 2.4 g/dL. It has no renin, serum sodium or renal function, which is where post-paracentesis circulatory dysfunction shows, and in patients the heart rate and blood pressure barely change, so there is no button to compare with and without albumin. For this LVP of about 6 L, give about 35 to 45 g of 20% albumin, during or after the procedure; it prevents post-paracentesis circulatory dysfunction better than saline or synthetic colloids. For <5 L, albumin is optional. LVP is safe in a single session of a few hours. The slight fall in portal pressure comes from the lower IAP, and the variceal pressure falls with it. After removal of >5 L, splanchnic vasodilation worsens and the effective arterial blood volume falls over the following days: post-paracentesis circulatory dysfunction, with a rise in plasma renin, hyponatremia, AKI and faster reaccumulation of ascites.",
+   "title": "Give albumin with a paracentesis of {fact:albumin.gt-5-l}",
+   "line": "LVP drains the whole 6 L, and the portal pressure falls slightly. When {fact:volume.gt-5-l} is removed, give {fact:albumin.lvp.dose|pill} of albumin per liter of ascites removed.",
+   "notes": "In the model, albumin raises the serum albumin and the plasma oncotic pressure, and the ascites reaccumulates more slowly on \"Ascites returns in two weeks\". The model shows only the albumin: the serum albumin tile rises from 2.4 g/dL. It has no renin, serum sodium or renal function, which is where post-paracentesis circulatory dysfunction shows, and in patients the heart rate and blood pressure barely change, so there is no button to compare with and without albumin. For this LVP of about 6 L, give about 35 to 45 g of 20% albumin, during or after the procedure; it prevents post-paracentesis circulatory dysfunction better than saline or synthetic colloids. For {fact:volume.lt-5-l}, albumin is optional. LVP is safe in a single session of a few hours. The slight fall in portal pressure comes from the lower IAP, and the variceal pressure falls with it. After removal of {fact:volume.gt-5-l}, splanchnic vasodilation worsens and the effective arterial blood volume falls over the following days: post-paracentesis circulatory dysfunction, with a rise in plasma renin, hyponatremia, AKI and faster reaccumulation of ascites.",
    "ask": [
     "Why give albumin rather than saline after a 6 L paracentesis, and how much?",
     "It prevents post-paracentesis circulatory dysfunction better: less AKI, less hyponatremia, slower reaccumulation. About 36 to 48 g, at {fact:albumin.lvp.dose} per liter of ascites removed."
@@ -704,7 +704,7 @@ const ASCITES_DATA: CopiedDeck = {
    "kicker": "Refractory ascites",
    "title": "If his ascites becomes refractory, a TIPS can control it",
    "line": "A TIPS lowers the portal pressure gradient (PPG) to {ppg}, and here the ascites falls over weeks to {asc}. The main risk is hepatic encephalopathy, so consider rifaximin before the TIPS.",
-   "notes": "Sinusoidal pressure falls, so less lymph forms; in exchange, portal perfusion of the liver falls. In recurrent or refractory ascites, a covered TIPS improves survival over repeated paracentesis in selected patients (Baveno VIII 6.3). In the trial by Bureau et al (Gastroenterology 2017, 62 patients with recurrent ascites), 1-year transplant-free survival was 93% with a covered TIPS and 52% with LVP plus albumin; the stent is dilated only as far as needed (6.5). The usual contraindications are recurrent hepatic encephalopathy, heart failure, pulmonary hypertension and advanced liver failure. Before the procedure, the history of overt hepatic encephalopathy and its treatment are reviewed (6.14), a prior episode is not an absolute contraindication (6.15), and rifaximin is a strong recommendation (6.16). Resolution can take months, with diuretics continued at first. The model resolves it faster. No PPG target is set for ascites: Baveno VIII asks for the smallest diameter that works, dilated stepwise (6.5, 6.6). For variceal bleeding <12 mmHg is the reference (AASLD 2024: no beta-blocker is needed after a TIPS once the gradient is under 12 mmHg, stated for gastric varices).",
+   "notes": "Sinusoidal pressure falls, so less lymph forms; in exchange, portal perfusion of the liver falls. In recurrent or refractory ascites, a covered TIPS improves survival over repeated paracentesis in selected patients (Baveno VIII 6.3). In the trial by Bureau et al (Gastroenterology 2017, 62 patients with recurrent ascites), 1-year transplant-free survival was 93% with a covered TIPS and 52% with LVP plus albumin; the stent is dilated only as far as needed (6.5). The usual contraindications are recurrent hepatic encephalopathy, heart failure, pulmonary hypertension and advanced liver failure. Before the procedure, the history of overt hepatic encephalopathy and its treatment are reviewed (6.14), a prior episode is not an absolute contraindication (6.15), and rifaximin is a strong recommendation (6.16). Resolution can take months, with diuretics continued at first. The model resolves it faster. No PPG target is set for ascites: Baveno VIII asks for the smallest diameter that works, dilated stepwise (6.5, 6.6). For variceal bleeding {fact:pressure.lt-12-mmhg} is the reference (AASLD 2024: no beta-blocker is needed after a TIPS once the gradient is under 12 mmHg, stated for gastric varices).",
    "ask": [
     "Name a contraindication to a TIPS for ascites.",
     "Recurrent hepatic encephalopathy, heart failure, pulmonary hypertension or advanced liver failure."

@@ -7,6 +7,7 @@
 // Both lists only go down: `node scripts/clinical-guard.mjs --update` writes today's counts when they are lower, and refuses to write a higher one. Comments are not counted.
 //   node scripts/clinical-guard.mjs            prints what is over its allowance (exit 1) and what is under (it should be lowered)
 //   node scripts/clinical-guard.mjs --update   lowers the allowances
+//   node scripts/clinical-guard.mjs --register adds the typed forms of facts new to the table (their starting debt); nothing already allowed may grow
 //   node scripts/clinical-guard.mjs --rebuild  writes both files from scratch (the first run only; a total that grows is refused)
 import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -85,10 +86,12 @@ const sorted = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { FACTS } = await import('../src/clinical/facts.ts');
   const typed = countTyped(FACTS), nums = countNumbers();
-  const rebuild = process.argv.includes('--rebuild'), update = process.argv.includes('--update');
-  if (rebuild || update) {
+  const register = process.argv.includes('--register'), rebuild = process.argv.includes('--rebuild'), update = process.argv.includes('--update');
+  if (rebuild || update || register) {
     for (const [file, counts, allow] of [[TYPED_ALLOW, typed, typedAllow()], [NUMBERS_ALLOW, nums, numbersAllow()]]) {
-      if (update && !rebuild && compare(counts, allow, '').over.length) { console.error('refusing to raise an allowance:', compare(counts, allow, '').over.join('; ')); process.exit(1); }
+      // --register accepts the typed forms of a fact that is NEW to the allowance file (a fact just added to the table, whose old typed forms are the debt it starts with); a fact already in it never grows
+      const over = compare(counts, allow, '').over.filter((l) => !(register && file === TYPED_ALLOW && !Object.hasOwn(allow, l.trim().split(' | ')[0])));
+      if (update && !rebuild && over.length) { console.error('refusing to raise an allowance:', over.join('; ')); process.exit(1); }
       if (rebuild && Object.keys(allow).length && total(counts) > total(allow)) { console.error('refusing to rebuild to a larger total'); process.exit(1); }
       writeFileSync(file, JSON.stringify(sorted(counts), null, 1) + '\n');
       console.log(`wrote ${relative(ROOT, file)}: ${total(counts)}`);

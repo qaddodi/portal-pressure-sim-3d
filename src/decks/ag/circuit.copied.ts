@@ -128,7 +128,7 @@ const CIRCUIT_DATA: CopiedDeck = {
    "kicker": "The circuit",
    "title": "Most of the pressure drop is across the splanchnic arterioles",
    "line": "Most of the arterial pressure is dissipated across the splanchnic arterioles; a healthy liver adds a drop of only a few mmHg.",
-   "notes": "Mean arterial pressure (MAP) is about 90 mmHg; portal vein pressure is <10 mmHg. The splanchnic arterioles also regulate portal inflow. Normal sinusoids are wide and numerous, so the HVPG is 1 to 5 mmHg.",
+   "notes": "Mean arterial pressure (MAP) is about 90 mmHg; portal vein pressure is {fact:pressure.lt-10-mmhg}. The splanchnic arterioles also regulate portal inflow. Normal sinusoids are wide and numerous, so the HVPG is 1 to 5 mmHg.",
    "ask": [
     "Which resistance regulates portal inflow?",
     "The splanchnic arterioles: they are the largest resistance upstream of the portal vein."
@@ -418,7 +418,7 @@ const CIRCUIT_DATA: CopiedDeck = {
    "site": "sin",
    "title": "TIPS lowers the gradient by bypassing the liver",
    "line": "A covered stent in parallel with the sinusoids has far lower resistance than they or any collateral, so it carries most portal flow: the PPG falls from {ppg@parallel} without a stent to {ppg}.",
-   "notes": "Covered stents are {fact:tips.stent.range} wide. The gradient falls to <12 mmHg; the cost is reduced hepatic portal perfusion and a risk of hepatic encephalopathy. An 8 mm stent balances the two. The chart draws the PPG and the sinusoidal flow at each stent width, and the ring is this stent: the wider the stent, the lower the PPG and the less blood the liver receives. Drag Stent width and the ring follows.",
+   "notes": "Covered stents are {fact:tips.stent.range} wide. The gradient falls to {fact:gradient.lt-12-mmhg}; the cost is reduced hepatic portal perfusion and a risk of hepatic encephalopathy. An 8 mm stent balances the two. The chart draws the PPG and the sinusoidal flow at each stent width, and the ring is this stent: the wider the stent, the lower the PPG and the less blood the liver receives. Drag Stent width and the ring follows.",
    "ask": [
     "What is the cost of TIPS to the liver?",
     "Most of its portal perfusion; splanchnic blood and its ammonia now bypass hepatic clearance and reach the systemic circulation."

@@ -26,6 +26,7 @@ import { defaultParams } from '../engine/hales/portal/scenario.js';
 // (the pre-emptive TIPS criterion and the bleed's regimen are said by src/clinical/source.ts, which the histories read;
 // the table registers them by import so they have a key, a source and a reviewer too)
 import { PTIPS, BLEED } from './source.ts';
+import { FIGURES } from './figures.ts';
 
 export type Check = 'unchecked' | 'matches-pre-proof' | 'citation-unverified' | 'conflict';
 export interface Source {
@@ -60,7 +61,7 @@ const B8 = 'Baveno VIII';
 /** The covered stent's diameter in mm that the model places unless told otherwise (a new TIPS is 8 mm). */
 const STENT_MM: number = defaultParams().tips.d;
 
-const F = {
+const HAND = {
   // ---- clinically significant portal hypertension and the non-invasive rules that stand in for the HVPG ----
   'csph.hvpg': {
     text: `≥${HVPG_CUTS.red} mmHg`, value: HVPG_CUTS.red, unit: 'mmHg',
@@ -253,6 +254,9 @@ const F = {
     guard: ['8 to 10 mm'],
   },
 } as const satisfies Record<string, Fact>;
+
+/** The hand-written facts above, and the thresholds the talks state (figures.ts: one keyed constant each, shared by every talk that says it). */
+const F = { ...HAND, ...FIGURES } as const;
 
 export type FactKey = keyof typeof F;
 /** The whole table. */

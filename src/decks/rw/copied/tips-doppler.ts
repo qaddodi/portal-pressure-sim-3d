@@ -17,7 +17,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
  "checks": [
   [
    "Which velocities suggest TIPS stenosis?",
-   "A velocity <90 or >190 cm/s at the proximal, mid or distal stent, a change of >50 cm/s from the baseline study, or a main portal vein velocity <30 cm/s."
+   "A velocity <90 or {fact:velocity.gt-190-cms} at the proximal, mid or distal stent, a change of {fact:stent.gt-50-cms} from the baseline study, or a main portal vein velocity {fact:velocity.lt-30-cms}."
   ],
   [
    "The baseline study measured 140 cm/s mid stent. Six months later: 85 cm/s proximally, 230 cm/s distally, and 22 cm/s in the main portal vein. What happened?",
@@ -52,7 +52,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
    "vignette": "A 53-year-old woman with HCV cirrhosis, SVR 4 years ago, has recurrent esophageal variceal bleeding despite band ligation and a beta-blocker. She has a fasting Doppler study before planned TIPS.",
    "kicker": "Before TIPS",
    "title": "Before TIPS, portal vein velocity is low",
-   "line": "Sinusoidal resistance slows the main portal vein to {<15 cm/s}, so the portal veins are indigo or blue on the velocity map. Under the trace, the hepatic vein is triphasic. Every follow-up study is compared with this one.",
+   "line": "Sinusoidal resistance slows the main portal vein to {fact:velocity.lt-15-cms|pill}, so the portal veins are indigo or blue on the velocity map. Under the trace, the hepatic vein is triphasic. Every follow-up study is compared with this one.",
    "notes": "The pre-TIPS study confirms portal vein patency and records flow direction and velocity. In decompensated cirrhosis main portal vein flow may also be bidirectional or hepatofugal. Colored by velocity, each vessel is compared with its own normal range: indigo when slower, teal when normal and coral when faster. After TIPS these velocities should rise. The strip under the trace is the right hepatic vein, which follows the right atrium: a small reversal (a), the forward wave of systole (S), a short pause (v) and the forward wave of diastole (D) make it triphasic.",
    "ask": [
     "Why study the portal vein with Doppler before TIPS?",
@@ -118,9 +118,9 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
    ],
    "kicker": "A patent TIPS",
    "title": "The stent is sampled at three points",
-   "line": "The stent lowers the PPG from {ppg@before} to {ppg}. Sample it at three points: {<90 cm/s} or {>190 cm/s} at any one suggests stenosis.",
+   "line": "The stent lowers the PPG from {ppg@before} to {ppg}. Sample it at three points: {fact:velocity.lt-90-cms|pill} or {fact:velocity.gt-190-cms|pill} at any one suggests stenosis.",
    "caveat": "In the model the patent stent reads about 10% lower at its portal end than mid stent; in patients the three often differ by a few tens of cm/s.",
-   "notes": "A covered stent, here {tipsLumen} in diameter, traverses the liver from the right portal vein to the right hepatic vein. This low-resistance pathway diverts most portal flow directly to the systemic circulation. A baseline Doppler study is done in the first weeks after placement, and every follow-up study is compared with it. Velocity rises as blood enters the stent, which is narrower than the portal vein, and flow is directed toward the heart along its whole length. The three points are the portal end (proximal), mid stent (mid) and the hepatic vein end (distal). In shunts confirmed patent at venography, mean peak velocities were about 140 cm/s proximally, 150 to 185 cm/s mid stent and 140 to 170 cm/s distally, often highest mid stent in 8 mm stents (Mitchell et al., 2025). A change of >50 cm/s from the baseline study also suggests stenosis, and with covered stents, which develop stenosis far less often than the bare stents these cut-offs came from, that change carries more weight. Tap Proximal, Mid or Distal to move the Doppler gate; that third of the stent is lit. The figure steps along the stent with Next: the portal end, the hepatic vein end, then the whole stent.",
+   "notes": "A covered stent, here {tipsLumen} in diameter, traverses the liver from the right portal vein to the right hepatic vein. This low-resistance pathway diverts most portal flow directly to the systemic circulation. A baseline Doppler study is done in the first weeks after placement, and every follow-up study is compared with it. Velocity rises as blood enters the stent, which is narrower than the portal vein, and flow is directed toward the heart along its whole length. The three points are the portal end (proximal), mid stent (mid) and the hepatic vein end (distal). In shunts confirmed patent at venography, mean peak velocities were about 140 cm/s proximally, 150 to 185 cm/s mid stent and 140 to 170 cm/s distally, often highest mid stent in 8 mm stents (Mitchell et al., 2025). A change of {fact:velocity.gt-50-cms} from the baseline study also suggests stenosis, and with covered stents, which develop stenosis far less often than the bare stents these cut-offs came from, that change carries more weight. Tap Proximal, Mid or Distal to move the Doppler gate; that third of the stent is lit. The figure steps along the stent with Next: the portal end, the hepatic vein end, then the whole stent.",
    "ask": [
     "Where along the stent is the velocity measured?",
     "At the portal end (proximal), in the middle (mid) and at the hepatic vein end (distal)."
@@ -171,7 +171,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
    },
    "kicker": "A patent TIPS",
    "title": "Main portal vein velocity rises",
-   "line": "With the stent patent, main portal vein velocity rises above baseline, usually {>30 cm/s}. A later fall to {<30 cm/s} is one sign of TIPS stenosis. Under the trace, the hepatic vein is monophasic: it no longer reverses.",
+   "line": "With the stent patent, main portal vein velocity rises above baseline, usually {fact:velocity.gt-30-cms|pill}. A later fall to {fact:velocity.lt-30-cms|pill} is one sign of TIPS stenosis. Under the trace, the hepatic vein is monophasic: it no longer reverses.",
    "notes": "The ghost reading is the pre-TIPS study, and the rise comes from the greater flow the stent draws through the vein. Flow remains hepatopetal: toward the liver and into the stent. The strip under the trace is the right hepatic vein: the stent delivers portal blood into it, so the triphasic pattern flattens, to biphasic or monophasic.",
    "ask": [
     "What happens to main portal vein velocity after TIPS?",
@@ -284,7 +284,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
    ],
    "kicker": "TIPS stenosis",
    "title": "A stenosed stent shows low velocity with a focal jet",
-   "line": "At 6 months, {asc} of ascites has reaccumulated. The jet at the stenosis reads {tipsVel}, past the {190 cm/s} cut-off. The rest of the stent is {<90 cm/s}, and the PPG has risen to {ppg}.",
+   "line": "At 6 months, {asc} of ascites has reaccumulated. The jet at the stenosis reads {tipsVel}, past the {190 cm/s} cut-off. The rest of the stent is {fact:stent.lt-90-cms|pill}, and the PPG has risen to {ppg}.",
    "notes": "Stenosis usually develops at the hepatic vein end of the stent, or in the hepatic vein beyond it, often from intimal hyperplasia at the junction of the stent and the hepatic vein, or from a stent that does not extend to the IVC. Within the stent, pseudointimal hyperplasia or a kink can narrow it, and at the portal end the stent can be too short or angled against the vein wall. Doppler localizes the stenosis by its jet: the highest of the three velocities, with low velocity on either side. That is why all three points are sampled: a gate away from the stenosis measures only the low velocity. The indication for the TIPS recurs: ascites, or varices that can bleed. The tile compares with the patent stent. Tap Proximal, Mid or Distal to move the stenosis along the stent; the gate follows it. The model draws a stenosis as one short segment, about 1 cm long, at the portal or hepatic vein end; a longer narrowing mid stent is the Waist on the stent card. In patients it can be longer or lie in the hepatic vein beyond the stent.",
    "ask": [
     "TIPS velocities are 60 cm/s proximally, 240 cm/s mid stent and 65 cm/s distally. Where is the stenosis?",
@@ -456,7 +456,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "Progressive TIPS stenosis raises the PPG and lowers portal vein velocity",
-   "line": "The PPG exceeds 12 mmHg at about 40% stenosis, and main portal vein velocity drops {<30 cm/s} at about 50%. At 65% stenosis the PPG is {ppg}.",
+   "line": "The PPG exceeds 12 mmHg at about 40% stenosis, and main portal vein velocity drops {fact:velocity.lt-30-cms|pill} at about 50%. At 65% stenosis the PPG is {ppg}.",
    "notes": "Each point is the same patient with slightly more stenosis, the PPG and mean main portal vein velocity plotted against the degree of stenosis. The PPG cut-off is the variceal reference, and the portal vein velocity cut-off is one of the Doppler signs of stenosis. The ring is the 65% stenosis of the preceding slides. After a TIPS for gastric varices, AASLD 2024 does not require a beta-blocker once the gradient is under 12 mmHg. The velocities are the model's means. (AASLD 2024; McNaughton and Abu-Yousef 2011.)",
    "ask": [
     "In a patient with a TIPS, ascites recurs and main portal vein velocity has fallen to 25 cm/s. What do you suspect?",
@@ -504,7 +504,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
      "id": "narrow",
      "title": "Stenosed TIPS",
      "note": [
-      ">190 cm/s at the stenosis, <90 elsewhere",
+      "{fact:stent.gt-190-cms} at the stenosis, <90 elsewhere",
       "Hepatopetal again"
      ],
      "vs": "jet"
@@ -512,11 +512,11 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "Doppler after TIPS",
-   "line": "Stenosis shows as a stent velocity outside 90 to 190 cm/s, a main portal vein velocity <30 cm/s, or hepatopetal left portal vein flow.",
-   "notes": "Interpret every TIPS Doppler against the baseline study. In a patent stent all three stent points read within the normal range, the main portal vein velocity is higher than before, and the intrahepatic branches flow toward the stent. A change of >50 cm/s in stent velocity also suggests stenosis. The PV velocity column is the main portal vein.",
+   "line": "Stenosis shows as a stent velocity outside 90 to 190 cm/s, a main portal vein velocity {fact:velocity.lt-30-cms}, or hepatopetal left portal vein flow.",
+   "notes": "Interpret every TIPS Doppler against the baseline study. In a patent stent all three stent points read within the normal range, the main portal vein velocity is higher than before, and the intrahepatic branches flow toward the stent. A change of {fact:velocity.gt-50-cms} in stent velocity also suggests stenosis. The PV velocity column is the main portal vein.",
    "ask": [
     "Name three Doppler signs of TIPS stenosis.",
-    "A stent velocity <90 or >190 cm/s (or a change of >50 cm/s), a main portal vein <30 cm/s, and hepatopetal flow in the intrahepatic branches."
+    "A stent velocity <90 or {fact:velocity.gt-190-cms} (or a change of {fact:velocity.gt-50-cms}), a main portal vein {fact:velocity.lt-30-cms}, and hepatopetal flow in the intrahepatic branches."
    ],
    "wave": "TIPS"
   }

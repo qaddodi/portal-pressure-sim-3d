@@ -231,10 +231,10 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    "site": "pre",
    "title": "Recanalizing the vein lowers the PPG and leaves the congestion",
    "line": "With the vein open, portal flow returns to {pvFlow} and the PPG falls to {ppg}. The right atrium is still high, {ra}, so the portal pressure falls only to {pv}.",
-   "notes": "The congestion is not touched: the FHVP and the WHVP remain high, and the ascites with them. Baveno VIII 9.20 keeps anticoagulation for ≥6 months and considers long-term use, whether or not the vein recanalizes (9.19 sets who is anticoagulated). Open on imaging does not mean stop.",
+   "notes": "The congestion is not touched: the FHVP and the WHVP remain high, and the ascites with them. Baveno VIII 9.20 keeps anticoagulation for {fact:interval.ge-6-months} and considers long-term use, whether or not the vein recanalizes (9.19 sets who is anticoagulated). Open on imaging does not mean stop.",
    "ask": [
     "The portal vein is open at 6 months. Is anticoagulation stopped on that basis?",
-    "No. Baveno VIII 9.20: ≥6 months, and consider long-term use whether or not the vein recanalizes."
+    "No. Baveno VIII 9.20: {fact:interval.ge-6-months}, and consider long-term use whether or not the vein recanalizes."
    ]
   },
   {
@@ -346,7 +346,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    ],
    "kicker": "Together",
    "site": "cardiac",
-   "title": "With both lesions, the HVPG falls to <10 mmHg and the PPG stays near its baseline",
+   "title": "With both lesions, the HVPG falls to {fact:hvpg.lt-10-mmhg} and the PPG stays near its baseline",
    "line": "The clot raises the PPG and congestion lowers it, so it is {ppg}, close to {ppg@base} before either. The HVPG is {hvpg}, with a portal vein pressure of {pv}.",
    "notes": "Put both lesions back and press the buttons. Of the four states, this one has the highest portal vein pressure and the most ascites. Neither gradient flags the problem. What does is the absolute pressures: the portal vein, the FHVP and the right atrium. The two lesions act at opposite ends of the liver, so they add on the pressures and partly cancel on the gradients.",
    "ask": [

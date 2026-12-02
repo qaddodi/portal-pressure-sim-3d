@@ -130,7 +130,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A higher cardiac output, a lower systemic vascular resistance",
    "line": "The cardiac output rises to {co}, yet the blood pressure is {map}. A higher flow at a lower pressure means the systemic vascular resistance has fallen by even more.",
-   "notes": "Rearranged, SVR = MAP ÷ CO: about 93 ÷ 5 in health, and about 82 ÷ 6.6 in this case, roughly a third lower. The same pattern marks vasodilation in sepsis or pregnancy, and it is the opposite of heart failure, with its low output and vasoconstriction. Both values can still be within their normal ranges (4 to 8 L/min, and a MAP ≥65 mmHg): what counts is the change from baseline, not a cut-off.",
+   "notes": "Rearranged, SVR = MAP ÷ CO: about 93 ÷ 5 in health, and about 82 ÷ 6.6 in this case, roughly a third lower. The same pattern marks vasodilation in sepsis or pregnancy, and it is the opposite of heart failure, with its low output and vasoconstriction. Both values can still be within their normal ranges (4 to 8 L/min, and a MAP {fact:map.ge-65-mmhg}): what counts is the change from baseline, not a cut-off.",
    "ask": [
     "A patient with cirrhosis has a MAP of 75 mmHg and a cardiac output of 7 L/min. Is the heart failing?",
     "No. An output above that of health with a low MAP means a low systemic vascular resistance (SVR): the hyperdynamic circulation."
@@ -320,7 +320,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Overtransfusion raises the portal pressure",
    "line": "Eight units of red cells overshoot her starting volume and raise the portal pressure to {pv}, above the prebleed {pv@full}. The hemoglobin target is {fact:hb.transfuse.target}.",
-   "notes": "This is why transfusion in variceal hemorrhage is restrictive, starting at a hemoglobin <7 g/dL. In cirrhosis the dilated splanchnic circulation takes up the extra volume, and in the trials a liberal target brought more rebleeding and more deaths. The rise above the prebleed level comes from work in portal hypertensive animals (Kravetz). Plasma given to correct coagulation tests adds volume of its own. Eight units is deliberately more than anyone would give, and the chart's blood volume ends above baseline. The heart rate settles below baseline, a sign of volume overload. Patients with cardiovascular disease or ongoing massive hemorrhage may need more. (Baveno VIII 5.4.)",
+   "notes": "This is why transfusion in variceal hemorrhage is restrictive, starting at a hemoglobin {fact:hemoglobin.lt-7-gdl}. In cirrhosis the dilated splanchnic circulation takes up the extra volume, and in the trials a liberal target brought more rebleeding and more deaths. The rise above the prebleed level comes from work in portal hypertensive animals (Kravetz). Plasma given to correct coagulation tests adds volume of its own. Eight units is deliberately more than anyone would give, and the chart's blood volume ends above baseline. The heart rate settles below baseline, a sign of volume overload. Patients with cardiovascular disease or ongoing massive hemorrhage may need more. (Baveno VIII 5.4.)",
    "ask": [
     "Why not transfuse a patient with variceal hemorrhage to a hemoglobin of 10 g/dL?",
     "Extra volume raises the portal pressure above its prebleed level, and a liberal target brought more rebleeding and death."

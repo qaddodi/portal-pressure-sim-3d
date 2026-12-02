@@ -124,13 +124,13 @@ const ABOUT_DATA: Page = {
      {
       "t": "li",
       "k": [
-       "TIPS 10 mm at HVPG ≈20 mmHg: PPG <12 mmHg, shunt fraction and hepatic perfusion change as expected"
+       "TIPS 10 mm at HVPG ≈20 mmHg: PPG {fact:ppg.lt-12-mmhg}, shunt fraction and hepatic perfusion change as expected"
       ]
      },
      {
       "t": "li",
       "k": [
-       "Model calibration: no variceal rupture at an HVPG <12 mmHg (a simplification: real varices can bleed <12)"
+       "Model calibration: no variceal rupture at an HVPG {fact:hvpg.lt-12-mmhg} (a simplification: real varices can bleed <12)"
       ]
      },
      {
@@ -142,7 +142,7 @@ const ABOUT_DATA: Page = {
      {
       "t": "li",
       "k": [
-       "BRTO of a gastrorenal shunt raises portal pressure by ≥2 mmHg"
+       "BRTO of a gastrorenal shunt raises portal pressure by {fact:pressure.ge-2-mmhg}"
       ]
      },
      {
@@ -306,7 +306,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "≤5 mmHg"
+             "{fact:pressure.le-5-mmhg}"
             ]
            },
            {
@@ -361,7 +361,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "<6 mmHg"
+             "{fact:pressure.lt-6-mmhg}"
             ]
            },
            {
@@ -416,7 +416,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "≤10 mmHg"
+             "{fact:pressure.le-10-mmhg}"
             ]
            },
            {
@@ -471,7 +471,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "≥0.9 L/min and ≥15 cm/s"
+             "≥0.9 L/min and {fact:velocity.ge-15-cms}"
             ]
            },
            {
@@ -482,7 +482,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "<0.9 L/min or <15 cm/s"
+             "<0.9 L/min or {fact:velocity.lt-15-cms}"
             ]
            },
            {
@@ -493,7 +493,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "<9 cm/s (stasis)"
+             "{fact:velocity.lt-9-cms} (stasis)"
             ]
            },
            {
@@ -526,7 +526,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             ">75% of normal"
+             "{fact:share.gt-75-pct} of normal"
             ]
            },
            {
@@ -548,7 +548,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "≤55%"
+             "{fact:share.le-55-pct}"
             ]
            },
            {
@@ -581,7 +581,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "<10%"
+             "{fact:share.lt-10-pct}"
             ]
            },
            {
@@ -614,7 +614,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "≥60%"
+             "{fact:share.ge-60-pct}"
             ]
            }
           ]
@@ -636,7 +636,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "<40% of rupture threshold"
+             "{fact:share.lt-40-pct} of rupture threshold"
             ]
            },
            {
@@ -669,7 +669,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "≥90%"
+             "{fact:share.ge-90-pct}"
             ]
            }
           ]
@@ -808,7 +808,7 @@ const ABOUT_DATA: Page = {
    {
     "t": "p",
     "k": [
-     "The presentations follow Baveno VIII (J Hepatol, 2026). Where it is silent, for example on doses, the speaker notes name the source. Baveno VIII changed the recompensation criteria (>6 months, Child–Pugh A), the criteria that establish CSPH without a measured gradient (LSM {fact:lsm.rulein} in selected causes, ANTICIPATE probability {fact:anticipate.rulein}, or spleen stiffness ≥55 kPa), the window for preemptive TIPS and anticoagulation for portal vein thrombosis. A statement number in a talk (for example Baveno VIII 8.18) refers to the full text of the guideline."
+     "The presentations follow Baveno VIII (J Hepatol, 2026). Where it is silent, for example on doses, the speaker notes name the source. Baveno VIII changed the recompensation criteria ({fact:interval.gt-6-months}, Child–Pugh A), the criteria that establish CSPH without a measured gradient (LSM {fact:lsm.rulein} in selected causes, ANTICIPATE probability {fact:anticipate.rulein}, or spleen stiffness {fact:stiffness.ge-55-kpa}), the window for preemptive TIPS and anticoagulation for portal vein thrombosis. A statement number in a talk (for example Baveno VIII 8.18) refers to the full text of the guideline."
     ]
    },
    {
@@ -901,7 +901,7 @@ const ABOUT_DATA: Page = {
      {
       "t": "li",
       "k": [
-       "Directly measured portal pressure gradient and variceal hemorrhage in patients undergoing TIPS: bleeding occurred at <12 mmHg. ",
+       "Directly measured portal pressure gradient and variceal hemorrhage in patients undergoing TIPS: bleeding occurred at {fact:gradient.lt-12-mmhg}. ",
        {
         "t": "a",
         "p": {

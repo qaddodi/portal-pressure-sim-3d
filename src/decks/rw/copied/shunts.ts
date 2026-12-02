@@ -238,7 +238,7 @@ const SHUNTS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Assess cardiac function, renal function and encephalopathy risk first",
    "line": "A TIPS raises cardiac preload and diverts ammonia-rich portal blood past the liver: assess cardiac and renal function and prior encephalopathy. Age ≥70 or frailty alone does not exclude TIPS.",
-   "notes": "Baveno VIII lists no heart failure, age <75 and creatinine <3 mg/dL as the criteria for preemptive TIPS, asks for renal function to be staged before TIPS for ascites (6.9), and for the history of hepatic encephalopathy and medications to be reviewed (6.14). A history of overt hepatic encephalopathy is not an absolute contraindication (6.15); rifaximin should be considered before elective TIPS (6.16). Not absolute contraindications: for preemptive TIPS, acute-on-chronic liver failure, overt hepatic encephalopathy, an elevated bilirubin, the MELD score and severe alcohol-associated hepatitis (5.33); HCC unless the tumor lies along the planned TIPS tract (4.15); frailty or sarcopenia alone (4.19); and age ≥70 with refractory ascites, judged case by case (6.8). Each item is weighed with the others, and cardiac and renal function carry the most weight. TIPS and liver transplant are discussed together (6.4).",
+   "notes": "Baveno VIII lists no heart failure, age <75 and creatinine {fact:creatinine.lt-3-mgdl} as the criteria for preemptive TIPS, asks for renal function to be staged before TIPS for ascites (6.9), and for the history of hepatic encephalopathy and medications to be reviewed (6.14). A history of overt hepatic encephalopathy is not an absolute contraindication (6.15); rifaximin should be considered before elective TIPS (6.16). Not absolute contraindications: for preemptive TIPS, acute-on-chronic liver failure, overt hepatic encephalopathy, an elevated bilirubin, the MELD score and severe alcohol-associated hepatitis (5.33); HCC unless the tumor lies along the planned TIPS tract (4.15); frailty or sarcopenia alone (4.19); and age ≥70 with refractory ascites, judged case by case (6.8). Each item is weighed with the others, and cardiac and renal function carry the most weight. TIPS and liver transplant are discussed together (6.4).",
    "ask": [
     "A woman with refractory ascites is referred for TIPS. Which three areas do you assess first?",
     "Cardiac, renal and neurologic: heart failure, renal function, and the history of hepatic encephalopathy, with rifaximin considered."
@@ -292,11 +292,11 @@ const SHUNTS_DATA: CopiedDeck = {
    "kicker": "The stent",
    "site": "sin",
    "title": "After a TIPS, the gradient read is the PPG: portal vein minus IVC",
-   "line": "The catheter reads the portal pressure through the 8 mm stent, then the IVC pressure. For a variceal bleed the reference is {<12 mmHg}.",
+   "line": "The catheter reads the portal pressure through the 8 mm stent, then the IVC pressure. For a variceal bleed the reference is {fact:pressure.lt-12-mmhg|pill}.",
    "notes": "Press Next to take the measurement. The variceal reference is from AASLD 2024, in its discussion of gastric varices: a nonselective beta-blocker is not required once the portosystemic gradient is below it. Baveno VIII sets no gradient for ascites, where the response decides (6.5, 6.6). Baveno VIII Table 3 adds that the immediate reading can be changed by anesthesia, vasoactive drugs or hemodynamic instability, so a measurement in a stable, nonsedated patient better reflects the long-term value.",
    "ask": [
     "After a TIPS placed for variceal bleeding, what PPG is the reference?",
-    "<12 mmHg, read as the portal vein pressure minus the IVC pressure."
+    "{fact:ppg.lt-12-mmhg}, read as the portal vein pressure minus the IVC pressure."
    ]
   },
   {
@@ -535,7 +535,7 @@ const SHUNTS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Every shunt trades a lower PPG for less sinusoidal flow",
    "line": "From {ppg}, a drug lowers the PPG slightly and preserves sinusoidal flow. Each shunt lowers the PPG further and diverts more of that flow.",
-   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current position. The drugs move him a little, down and slightly to the left. With a TIPS, a mesocaval shunt or a portocaval shunt, he lands well below the 12 mmHg line with sinusoidal flow <55% of normal and almost all portal flow bypassing the liver. A larger stent lies further down and to the left than a smaller one. Dot size reflects the share of portal flow that bypasses the liver. These are the model's numbers for one patient, not trial results.",
+   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current position. The drugs move him a little, down and slightly to the left. With a TIPS, a mesocaval shunt or a portocaval shunt, he lands well below the 12 mmHg line with sinusoidal flow {fact:flow.lt-55-pct} of normal and almost all portal flow bypassing the liver. A larger stent lies further down and to the left than a smaller one. Dot size reflects the share of portal flow that bypasses the liver. These are the model's numbers for one patient, not trial results.",
    "ask": [
     "Which treatment on the chart lowers the PPG the most, and what does it cost?",
     "The portocaval shunt lowers the PPG to about 3 mmHg, and all portal flow bypasses the liver."
