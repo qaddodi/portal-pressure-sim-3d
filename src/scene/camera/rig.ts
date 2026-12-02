@@ -485,6 +485,8 @@ export class CameraRig {
   }
 
   get isMoving(): boolean { return this.active || this.chaseMoving; }
+  /** The canvas's width in CSS px (what the strands' detail window sizes itself by, lobule/strand-detail.ts). */
+  get viewWidth(): number { return this.width; }
   /** 2D's glide time (ease.js camMs): 480 ms up to half a screen of reach (the pan in screens wide and the zoom, a doubling counting half a screen), then in proportion, at most 900 ms; a dive (the distance changes by more than DIVE_RATIO) takes the one dive speed's time (diveMsTo). */
   reachMs(shot: ShotName | Shot): number {
     const { d, dive } = this.reach(shot);

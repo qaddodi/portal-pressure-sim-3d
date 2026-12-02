@@ -31,8 +31,10 @@ export const TRI_DENSITY_STRENGTH = 1;
 /** The relief height (over its top) is scaled by this before the density curve: the plate's one 16 px read runs higher than the mock's two blurs (mean 0.86 against 0.66 over the septa at F4,
  *  measured in node 30 Nov 2026), which made the app's collagen deep everywhere where D1 is mid blue with deep cores. */
 export const TRI_DENSITY_GAIN = 0.77;
-/** How far the cells' nuclei and membranes fade out as collagen covers them (its coverage). */
-export const TRI_COVER: readonly [number, number] = [0.03, 0.3];
+/** How far the cells' nuclei and membranes fade out as collagen covers them (its coverage). One rule for every stain: the cells are whole where there is no scar and gone under it. At [0.03, 0.3] a
+ *  septum's soft edge (coverage 0.05 to 0.25) still showed its hepatocytes' nuclei and rings through it as pale ghosts (Mohammad, 2 Dec 2026, the Reticulin in fibrosis: "ghost hepatocyte circles
+ *  show through the septa, so layers aren't occluding"), so they are covered from the first trace of collagen. */
+export const TRI_COVER: readonly [number, number] = [0.01, 0.12];
 /** The nucleus fill mixed this far toward the cytoplasm. */
 export const TRI_NUC_MIX = 0.08;
 /** The cell outline's lightness offset (OKLab) in the stain: dark, light. */
@@ -125,6 +127,11 @@ export const RET_HEX = {
 /** How far in from a channel's outline its lumen starts, as the facing |n.v| of the tube's surface: the outer share of the tube is the plate's cytoplasm (the space of Disse and the cord's edge),
  *  the reticulin line lies where the lumen begins. 0.835 is 45% of the radius in from the outline, the mock's 5.5 plate px of a 12 px tube. */
 export const RET_LUMEN_NV = 0.835;
+/** The same place as a share of the tube's half width on screen (the sine of the facing angle, sqrt(1 - NV squared) = 0.55): the lumen is the middle 55% of the tube. The shader measures it in THIS
+ *  coordinate, not in the facing: across a round tube the sine is exactly linear in screen position (the facing is not: its slope runs from nothing at the centre to everything at the outline), so
+ *  its slope is one number over the whole tube and the line's edge is a clean, anti-aliased distance in px. From the facing's own slope, which a 2 x 2 quad reads differently on every facet and
+ *  ring, the line wandered and stair-stepped (Mohammad, 2 Dec 2026: "doubled, jagged black outlines ... small notches at the junctions"). */
+export const RET_LUMEN_S = Math.sqrt(1 - RET_LUMEN_NV * RET_LUMEN_NV);
 /** The reticulin line's half width in CSS px: healthy, and at full sinusoidal fibrosis (the fibres thicken as the sinusoids capillarise). */
 export const RET_LINE_CSS: readonly [number, number] = [0.75, 1.4];
 /** The ink hull round a portal or central vein's mouth, a duct or a lymph channel under the stain: black, the denser framework about the larger vessels. */

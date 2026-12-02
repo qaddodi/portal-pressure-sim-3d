@@ -389,11 +389,12 @@ const built = (G: CollagenShape, sc: number, B: number, cvR: number): Built => {
 /** The colour layer at full growth, premultiplied by the canvas, in a canvas two plates wide (n px each): the look's colours left, the stain's right (the Trichrome's, or the Reticulin's
  *  when `stain` says so: the right half is repainted when the stain shown changes, lobule3d.ts).
  *  cvR: the vein's wall radius in plate units (x PLATE_S = world px). */
-export function paintStrands(c: Ctx, n: number, sc: number, B: number, G0: CollagenShape, cvRpx: number, dark: boolean, stain: StainKind = 'trichrome'): void {
+export function paintStrands(c: Ctx, n: number, sc: number, B: number, G0: CollagenShape, cvRpx: number, dark: boolean, stain: StainKind = 'trichrome', only?: 'look' | 'stain'): void {
   const bt = built(G0, sc, B, cvRpx), sts = order(bt.sts);
-  for (const tri of [false, true]) {
+  // (`only`: one half alone, drawn at the canvas's origin: the detail window (strand-detail.ts) paints the half on screen under a scaled canvas, in the same px as the full plate)
+  for (const tri of only ? [only === 'stain'] : [false, true]) {
     const P = palette(dark, tri, stain), ret = tri && stain === 'reticulin';
-    c.save(); c.translate(tri ? n : 0, 0);
+    c.save(); c.translate(tri && !only ? n : 0, 0);
     c.globalAlpha = FLOOR_ALPHA; c.fillStyle = rgb(P.floor);
     c.beginPath(); floorPath(c, bt, 1, G0); tractFloor(c, G0, bt, 1 - 0.08); c.fill('nonzero');
     c.beginPath(); veinFloor(c, bt, 1); c.fill('nonzero');
