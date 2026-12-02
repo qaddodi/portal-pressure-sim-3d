@@ -30,9 +30,7 @@
 /* Phones: the figure fits the width with a 12 px margin, centered between the top bar and the
    transport; the readouts are a carousel of whole cards that snaps card by card, with the next
    card peeking in at the edge; the full patient name heads the side-panel sheet. */
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .stage-view svg#stage { left: 12px; width: calc(100% - 24px); overflow: visible; }
-}
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-view svg#stage { left: 12px; width: calc(100% - 24px); overflow: visible; }
 
 /* Motion: things arrive, they do not pop. (Reduced motion turns all of it off, above.) */
 .dock-pane.active { animation: fade-rise var(--d-small) var(--ease); }
@@ -453,21 +451,19 @@
   .app.instrument-focus { grid-template-columns: minmax(0, 1fr); }
   .instrument-workspace .dock-head { padding-inline: 12px; }
 }
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .measure-launch { width: 36px; min-height: 36px; padding: 0; }
-  .measure-launch > span { display: none; }
-  .instrument-workspace .dock-head { height: 48px; gap: 4px; flex-wrap: wrap; padding-inline: 8px; }
-  .instrument-workspace .dock-title { flex: 1; font-size: var(--fs-14); }
-  .instrument-workspace .dock-title .dt-l { max-width: 175px; }
-  .instrument-workspace .dock-title { flex: 0 1 auto; }
-  .instrument-workspace .dock-head .ib { width: 30px; height: 34px; }
-  .instrument-workspace[data-state="peek"] { height: 70px; }
-  .instrument-workspace[data-state="peek"] .dock-head { height: 70px; }
-  .instrument-workspace .dock-pane { padding: 12px 14px calc(16px + var(--safe-b)); }
-  .instrument-workspace .instrument-view .chart-box { min-height: 190px; }
-  .workspace-comparison { gap: 14px; padding: 7px 14px; }
-  .workspace-comparison .comparison-label { display: none; }
-}
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .measure-launch { width: 36px; min-height: 36px; padding: 0; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .measure-launch > span { display: none; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-head { height: 48px; gap: 4px; flex-wrap: wrap; padding-inline: 8px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-title { flex: 1; font-size: var(--fs-14); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-title .dt-l { max-width: 175px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-title { flex: 0 1 auto; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-head .ib { width: 30px; height: 34px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace[data-state="peek"] { height: 70px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace[data-state="peek"] .dock-head { height: 70px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-pane { padding: 12px 14px calc(16px + var(--safe-b)); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .instrument-view .chart-box { min-height: 190px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .workspace-comparison { gap: 14px; padding: 7px 14px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .workspace-comparison .comparison-label { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .workspace-divider span { transition: none; }
 }
@@ -490,9 +486,7 @@
   .ab-drain, .dop-tint, .ac-btn, .ac-toggle { position: relative; }
   .ab-drain::before, .dop-tint::before, .ac-btn::before, .ac-toggle::before { content: ''; position: absolute; inset: -4px -2px; }   /* (::before: a verb's number key is its ::after) */
 }
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .pt-num { font-size: var(--fs-28); }
-}
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pt-num { font-size: var(--fs-28); }
 
 /* ── Doppler ────────────────────────────────────── */
 .instrument-view.dop { display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-height: 100%; }

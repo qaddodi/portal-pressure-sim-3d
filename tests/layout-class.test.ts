@@ -10,6 +10,8 @@ import { deviceClass, deviceOfLayout, isPhone } from '../src/ui/layout/device.ts
 import { surfaceModeOf, surfaceModeNow, sheetMode } from '../src/ui/surface/mode.ts';
 import { isThumb } from '../src/ui/shell/thumb.ts';
 import { layoutClass, usesBottomBar, figureRowsOwner } from '../src/ui/shell/room.ts';
+import { mediaOk } from './tap-size-helpers.ts';
+import { parseCss, stylesheets } from './css-parse.ts';
 import { cssRawQueries, tsRawQueries, rawMediaCounts, overBaseline, BASELINE } from '../scripts/raw-media.mjs';
 
 // ── the table of real screens (CSS px, the window the page sees) ────────────
@@ -174,4 +176,44 @@ test('ratchet: no file gains a raw width, height or orientation media query, and
   // a baseline that lists more than there is would let a query come back unseen
   const slack = Object.entries(baseline).filter(([k, n]) => !k.startsWith('_') && n > (counts[k] ?? 0)).map(([k, n]) => `${k}: baseline ${n}, now ${counts[k] ?? 0}`);
   assert.deepEqual(slack, [], 'run node scripts/raw-media.mjs --update to take the baseline down to what is left');
+});
+
+// ── the stylesheets: the old queries that named a kind of screen are selectors now ──────────────────────
+/** The media queries that used to name a screen class in the stylesheets, and the classes each one is now. (`:where(:root[data-layout=...])`, zero specificity: the cascade is what the query gave.) */
+const LEGACY: Record<string, LayoutClass[]> = {
+  '(max-width: 767px), (max-width: 1100px) and (orientation: portrait)': ['phone', 'tablet-tall'],
+  '(max-width: 767px) and (min-height: 501px), (max-width: 1100px) and (orientation: portrait)': ['phone', 'tablet-tall'],
+  '(max-width: 1100px) and (orientation: portrait)': ['phone', 'tablet-tall'],
+  '(max-width: 767px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape), (max-width: 1100px) and (orientation: portrait)': ['phone', 'phone-side', 'tablet-tall'],
+  '(max-width: 1023px) and (max-height: 500px) and (orientation: landscape)': ['phone-side'],
+  '(orientation: landscape) and (max-height: 500px)': ['phone-side'],
+  '(min-width: 700px) and (max-width: 1100px) and (orientation: portrait)': ['tablet-tall'],
+  '(min-width: 768px) and (orientation: landscape), (min-width: 1101px)': ['wide', 'phone-side'],
+  'not all and (max-width: 1100px) and (orientation: portrait)': ['wide', 'phone-side'],
+};
+
+test('each old screen query and the classes that replace it agree at every size, but where the old queries disagreed with the rest of the app', () => {
+  for (const [q, classes] of Object.entries(LEGACY)) {
+    for (const [w, h] of GRID) {
+      const was = mediaOk(`@media ${q}`, { id: 'mouse', w, h, coarse: false }), now = classes.includes(layoutClassOf(w, h));
+      if (was === now) continue;
+      // the three places the old queries disagreed with each other (and with the cards, which asked rules2d): a phone's own width up to 767 held sideways (the stack query took it as a stack),
+      // a narrow window held sideways with room (the sheet query did not take it as a phone), a window under 501 tall that is wider than a phone (the short-landscape query took it as a phone on its side)
+      const c = layoutClassOf(w, h);
+      const known = (c === 'phone-side' && w <= 767) || narrowLandscape(w, h) || (c === 'wide' && !portrait(w, h) && h <= 500);
+      assert.ok(known, `${q} at ${w}x${h}: it was ${was}, the classes ${classes.join(', ')} say ${now} (${c})`);
+    }
+  }
+});
+
+test('no stylesheet still asks a media query that names a screen class (the old queries are selectors now), and a selector on the class has no specificity of its own', () => {
+  const left: string[] = [];
+  for (const [f, css] of stylesheets()) for (const q of cssRawQueries(css)) if (LEGACY[q]) left.push(`${f}: @media ${q}`);
+  // (the lens grid's one phone query in app-02-controls.css is W1's to delete: the chip and row work replaces that grid)
+  assert.deepEqual(left, ['ui/styles/app-02-controls.css: @media (max-width: 767px), (max-width: 1100px) and (orientation: portrait)']);
+  const loud: string[] = [];
+  for (const [f, css] of stylesheets()) for (const r of parseCss(f, css)) {
+    for (const sel of r.sel.split(',')) if (/:root\[data-layout/.test(sel) && !/:where\(/.test(sel)) loud.push(`${f}: ${sel.trim()}`);
+  }
+  assert.deepEqual(loud, []);
 });

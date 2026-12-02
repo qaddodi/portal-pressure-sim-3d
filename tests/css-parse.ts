@@ -3,7 +3,24 @@
 import { readFileSync, readdirSync } from 'node:fs';
 
 export interface Decl { prop: string; value: string; important: boolean }
-export interface Rule { file: string; sel: string; decls: Decl[]; ctx: string; order: number }
+export interface Rule { file: string; sel: string; decls: Decl[]; ctx: string; order: number; /** the screen classes the rule is for, read off its `:where(:root[data-layout=...])` prefix (W2); the prefix is not in `sel` */ layouts?: string[] }
+
+/** The screen classes a selector list is for (`:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .a` or `html:where([data-layout="wide"]).thumb-ui .b`), and the list with that prefix taken off:
+ *  what the same rule read before its media query became a selector. A list with no such prefix is for every screen. */
+export function layoutsOf(sel: string): { layouts?: string[]; sel: string } {
+  const parts = splitSel(sel), found: string[][] = [], rest: string[] = [];
+  for (const p of parts) {
+    const m = /^:where\(((?::root)?\[data-layout="[\w-]+"\](?:\s*,\s*(?::root)?\[data-layout="[\w-]+"\])*)\)\s*([\s\S]*)$/.exec(p) ?? /^(html|:root):where\((\[data-layout="[\w-]+"\](?:\s*,\s*\[data-layout="[\w-]+"\])*)\)([\s\S]*)$/.exec(p);
+    if (!m) { found.push([]); rest.push(p); continue; }
+    const rooted = m.length === 3;   // (first form: the prefix was a descendant selector)
+    const names = [...m[rooted ? 1 : 2]!.matchAll(/data-layout="([\w-]+)"/g)].map((x) => x[1]!);
+    found.push(names);
+    rest.push(rooted ? m[2]!.trim() : `${m[1]}${m[3]}`);
+  }
+  const first = found[0] ?? [];
+  if (!first.length || found.some((f) => f.join() !== first.join())) return { sel };
+  return { layouts: first, sel: rest.join(', ') };
+}
 
 const strip = (s: string): string => s.replace(/\/\*[\s\S]*?\*\//g, '');
 
@@ -34,7 +51,10 @@ export function parseCss(file: string, css: string, startOrder = 0): Rule[] {
       const inner = [j + 1, k - 1] as const;
       if (prelude.startsWith('@')) {
         if (/^@(media|supports|layer|container)/i.test(prelude)) walk(inner[0], inner[1], `${ctx}${ctx ? ' && ' : ''}${prelude}`);
-      } else rules.push({ file, sel: prelude.replace(/\s+/g, ' '), decls: parseDecls(s.slice(inner[0], inner[1])), ctx, order: order++ });
+      } else {
+        const l = layoutsOf(prelude.replace(/\s+/g, ' '));
+        rules.push({ file, sel: l.sel, decls: parseDecls(s.slice(inner[0], inner[1])), ctx: l.layouts ? `${ctx}${ctx ? ' && ' : ''}@layout(${l.layouts.join(', ')})` : ctx, order: order++, ...(l.layouts ? { layouts: l.layouts } : {}) });
+      }
       i = k;
     }
   };

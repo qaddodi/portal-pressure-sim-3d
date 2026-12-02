@@ -88,9 +88,7 @@ html.thumb-ui .sheet-layer { clip-path: inset(0 0 max(0px, calc(var(--sheet-foot
 
 /* ── app-10-thumb-dock.css ── */
 .app.thumb .vdock .readouts:not(.all) { width: auto; min-width: max-content; container-type: normal; }   /* (sized by its two numbers, and never narrower than them: flex let the timeline squeeze it and the reading ran 14 to 21 px off the right edge after a talk; iPhone audit) */
-@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  .vdock:not(.mini) .readouts:not(.all) { width: auto; min-width: max-content; }
-}
+:where(:root[data-layout="phone-side"]) .vdock:not(.mini) .readouts:not(.all) { width: auto; min-width: max-content; }
 
 /* An open action card (a vessel, the TIPS, a device) stands over the view pill's slot, so it takes the room the pill had and the pill fades out under it, eased (Mohammad, 21 Nov: "we don't need access to the anatomy pill when we open those cards"). */
 .app.thumb.ac-over-pill .vdock:not(.mini) > .nb-views { opacity: 0; pointer-events: none; transition: opacity var(--d-small) var(--ease); }
@@ -152,11 +150,9 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
 /* Capture review 86fc123e, 23 Nov 2026. The slide pill stands over the slide's 92% veil (a table, outline or quick-check slide): the veil comes later in the layer and washed it out. */
 .pz-bar { z-index: 1; }
 /* A phone table: the blood-pressure column (a seventh of the row) is a little smaller so "114/68" stays whole over "(83)"; the upright column heads turn sideways, never one upright letter a line. */
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .pz-table td.bp { font-size: .86em; }
-  /* "No ascites" spans the two narrow SAAG and protein columns: it is centred in them and, where the name column (its longest word) leaves them under 58 px between them, stands on two lines, "No" over "ascites", at the same 12 px (Where is the resistance 12 on a 440 px phone: nine value columns of 25 px, the one line was 8 px past the cell and cut, audit 1161e159), never past the table's edge (slide 13, 187c7e53). The selector carries `.num` so it stands above `td.num { font-size: var(--s-body) }`, which won on an upright iPad and cut "No ascites" at the edge (Sites and causes 13, capture af88a9c2). */
-  .pz-table td.num.none { font-size: 12px; white-space: normal; text-wrap: balance; line-height: 1.1; text-align: center; padding: 0; overflow: clip; }
-}
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.bp { font-size: .86em; }
+/* "No ascites" spans the two narrow SAAG and protein columns: it is centred in them and, where the name column (its longest word) leaves them under 58 px between them, stands on two lines, "No" over "ascites", at the same 12 px (Where is the resistance 12 on a 440 px phone: nine value columns of 25 px, the one line was 8 px past the cell and cut, audit 1161e159), never past the table's edge (slide 13, 187c7e53). The selector carries `.num` so it stands above `td.num { font-size: var(--s-body) }`, which won on an upright iPad and cut "No ascites" at the edge (Sites and causes 13, capture af88a9c2). */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.num.none { font-size: 12px; white-space: normal; text-wrap: balance; line-height: 1.1; text-align: center; padding: 0; overflow: clip; }
 
 /* ── Column heads (table-heads.ts, Mohammad 27 Nov 2026): ONE rule for every table at every width, never a head standing upright (no vertical text).
    flat (no class), wrap (`th-wr`: two lines), slant (`th-sl`: 45 degrees), stagger (`th-st`: two levels). The group names stand over their columns as a band in all of them. ── */
@@ -190,7 +186,7 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
 /* The timeline chart's button in the bar (owner picked option A, 23 Nov 2026): it is a `.tl-pin` like Compare (a label on a Mac and an iPad held sideways, an icon elsewhere), but it stays on an iPad upright, where
    Compare is off, and goes only on a phone held upright, where the jump menu carries "See as a chart". Its word is as wide as it is, not the 8 characters Compare keeps for "Stop". */
 .tl-pin.tl-chart > span { min-width: 0; }
-@media (max-width: 1100px) and (orientation: portrait) { .vdock .tl-pin.tl-chart { display: inline-flex; } }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock .tl-pin.tl-chart { display: inline-flex; }
 @media (max-width: 599px) and (orientation: portrait) { .vdock .tl-pin.tl-chart { display: none; } }
 /* A phone held upright: the Chart button is the second place of the readout row (PlayBar.tsx ChartWord: Portal in / PPG gave it up), option 1 of /mnt/project-files/timeline-bar-mocks-24nov/ (owner, 24 Nov).
    The icon and the plain word "Chart" in the second text colour, no border, no fill, no pill; lit when the chart is up. The row's tiles are inert (pointer-events none), so the button takes its own. */
@@ -294,12 +290,8 @@ html:root :where(.pz-lapse, .tl-speed, .stage-clock, .fps-counter, .tr-pips, .pz
    the bar's three-line note ran out of the card's foot and its last line was cut. The map is the card's one flexible
    part (flex 1 1 0, any shape), so it takes what the words leave, never under --fibro-map-min (metrics.ts FIBRO_MAP_MIN,
    published by room.ts layoutVars). Same media list as the 2D rule, same selector, loaded after it. */
-@media (max-width: 767px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape), (max-width: 1100px) and (orientation: portrait) {
-  .instrument-workspace.float-ui:not(.side) .fibroscan-box { min-height: var(--fibro-map-min, 120px) !important; }
-}
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) .fibroscan-box { min-height: var(--fibro-map-min, 120px) !important; }
 
 /* A pane whose least content does not fit the Tests sheet (a 375 x 667 phone with a case's bar up) keeps that least and scrolls in the card, instead of squeezing its picture and clipping its last rows (pane-need.ts
    fitPlace publishes --pane-min only then): the view stops flexing under its least, the card's pane scrolls (2D: `.dock-pane { overflow: hidden auto }`). */
-@media (max-width: 767px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape), (max-width: 1100px) and (orientation: portrait) {
-  .instrument-workspace.float-ui:not(.side) .dock-pane > .instrument-view { min-height: var(--pane-min, 0px); }
-}
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) .dock-pane > .instrument-view { min-height: var(--pane-min, 0px); }

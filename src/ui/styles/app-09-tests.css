@@ -156,30 +156,28 @@
 
 /* A phone held sideways (844x390, 667x375): laid out like a narrow iPad. One bar row, the Tests card docked
    on the right at full height, and the play bar shortened to end at the card, so the figure keeps the height. */
-@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  .tb-id { flex: 0 1 auto; }
-  /* The patient's name is never cut (no "Decompensated ..."): whole on one line while the bar has room for it, and on two
-     rows of bar (the top row is the name and the tools only). When the bar compacts to keep one row, its short name
-     ("Decomp. cirrhosis") on up to two 12 px lines, as on an upright phone. (main.js steps data-fit up until the row fits.) */
-  .topbar[data-fit] .tb-id .menu-btn .scenario-v { max-width: none; overflow: visible; text-overflow: clip; }
-  .topbar:not(.two-rows):not([data-fit="0"]) .tb-id .menu-btn .scenario-v { max-width: 150px; white-space: normal; text-wrap: balance; font-size: 12px; line-height: 1.15; }
-  .topbar:not(.two-rows):not([data-fit="0"]) .scenario-v .sn-l { display: none; }
-  .topbar:not(.two-rows):not([data-fit="0"]) .scenario-v .sn-s { display: inline; }
-  .topbar .lg-title { display: none; }   /* (the key keeps its caption and its numbers: the bar compacts, or takes two rows, instead) */
-  .topbar[data-fit] #viewSeg button { padding: 6px 7px; }
-  .app.dock-open:has(#dock.side:not([data-state="peek"])) .instrument-workspace.side { bottom: calc(var(--safe-b) + 6px); }
-  .app.dock-open:has(#dock.side) .vdock { right: calc(var(--safe-r) + var(--side-ws-w, 340px) + var(--rail-w, 0px) + 14px); width: auto; }   /* (width: auto lets `right` hold over the slim bar's fixed 640 px from 768 px wide, 88e0a8d: an 844 px phone's bar ran under the card) */
-  .app.dock-open:has(#dock.side) .vdock .readouts { display: none; }
-  /* A vessel card opened with the side Tests card up ends 6 px before it, as the bar below does, so Tests no longer covers its close,
-     Why?, Details and right-hand controls (the card was the full width, half of it under Tests). `right` eases both ways. */
+:where(:root[data-layout="phone-side"]) .tb-id { flex: 0 1 auto; }
+/* The patient's name is never cut (no "Decompensated ..."): whole on one line while the bar has room for it, and on two
+   rows of bar (the top row is the name and the tools only). When the bar compacts to keep one row, its short name
+   ("Decomp. cirrhosis") on up to two 12 px lines, as on an upright phone. (main.js steps data-fit up until the row fits.) */
+:where(:root[data-layout="phone-side"]) .topbar[data-fit] .tb-id .menu-btn .scenario-v { max-width: none; overflow: visible; text-overflow: clip; }
+:where(:root[data-layout="phone-side"]) .topbar:not(.two-rows):not([data-fit="0"]) .tb-id .menu-btn .scenario-v { max-width: 150px; white-space: normal; text-wrap: balance; font-size: 12px; line-height: 1.15; }
+:where(:root[data-layout="phone-side"]) .topbar:not(.two-rows):not([data-fit="0"]) .scenario-v .sn-l { display: none; }
+:where(:root[data-layout="phone-side"]) .topbar:not(.two-rows):not([data-fit="0"]) .scenario-v .sn-s { display: inline; }
+:where(:root[data-layout="phone-side"]) .topbar .lg-title { display: none; }   /* (the key keeps its caption and its numbers: the bar compacts, or takes two rows, instead) */
+:where(:root[data-layout="phone-side"]) .topbar[data-fit] #viewSeg button { padding: 6px 7px; }
+:where(:root[data-layout="phone-side"]) .app.dock-open:has(#dock.side:not([data-state="peek"])) .instrument-workspace.side { bottom: calc(var(--safe-b) + 6px); }
+:where(:root[data-layout="phone-side"]) .app.dock-open:has(#dock.side) .vdock { right: calc(var(--safe-r) + var(--side-ws-w, 340px) + var(--rail-w, 0px) + 14px); width: auto; }   /* (width: auto lets `right` hold over the slim bar's fixed 640 px from 768 px wide, 88e0a8d: an 844 px phone's bar ran under the card) */
+:where(:root[data-layout="phone-side"]) .app.dock-open:has(#dock.side) .vdock .readouts { display: none; }
+/* A vessel card opened with the side Tests card up ends 6 px before it, as the bar below does, so Tests no longer covers its close,
+   Why?, Details and right-hand controls (the card was the full width, half of it under Tests). `right` eases both ways. */
 
-  .app.dock-open:not(.instrument-focus):has(#dock.side) .action-card.docked { right: calc(var(--safe-r) + var(--instr-occ, 0px) + 6px); }
-  .instrument-workspace.side .dop-vessel { min-width: 84px; }
-  .instrument-workspace.side .dop-tint { gap: 5px; padding: 0 8px; }
-  .instrument-workspace.side .dock-pane { padding-left: 12px; padding-right: 12px; }
-  .instrument-workspace.side .dop-sweep { width: 60px; flex-basis: 60px; padding-inline: 8px; gap: 6px; }
-  .app.dock-open:has(#dock.side) .vdock { grid-template-columns: minmax(0, 1fr); grid-template-areas: "st" "tl"; }
-}
+:where(:root[data-layout="phone-side"]) .app.dock-open:not(.instrument-focus):has(#dock.side) .action-card.docked { right: calc(var(--safe-r) + var(--instr-occ, 0px) + 6px); }
+:where(:root[data-layout="phone-side"]) .instrument-workspace.side .dop-vessel { min-width: 84px; }
+:where(:root[data-layout="phone-side"]) .instrument-workspace.side .dop-tint { gap: 5px; padding: 0 8px; }
+:where(:root[data-layout="phone-side"]) .instrument-workspace.side .dock-pane { padding-left: 12px; padding-right: 12px; }
+:where(:root[data-layout="phone-side"]) .instrument-workspace.side .dop-sweep { width: 60px; flex-basis: 60px; padding-inline: 8px; gap: 6px; }
+:where(:root[data-layout="phone-side"]) .app.dock-open:has(#dock.side) .vdock { grid-template-columns: minmax(0, 1fr); grid-template-areas: "st" "tl"; }
 @media (max-width: 720px) and (max-height: 500px) and (orientation: landscape) {
   .topbar[data-fit] #viewSeg button { padding: 6px 5px; }
   .top-right .ib, .top-right .pal-btn { width: 34px; min-width: 34px; }
@@ -209,15 +207,13 @@
    its unit, the meter, the rating right under it), so nothing wraps, the ratings sit with their values and the three line up.
    Every line is one line high at all times, so the bar never shifts as the numbers change. The info line keeps to one line (tap
    it for the rest). */
-@media (max-width: 767px) and (min-height: 501px), (max-width: 1100px) and (orientation: portrait) {
-  .readouts:not(.all) .ro-row { padding: 0 2px 0 0; }
-  .readouts:not(.all) .ro-group { padding: 6px 2px 4px; }
-  .readouts:not(.all) .metric { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0; padding: 2px 6px; }
-  .readouts:not(.all) .metric .k { order: 0; flex: none; line-height: 16px; }
-  .readouts:not(.all) .metric .v { order: 1; flex: none; font-size: var(--fs-20); line-height: 26px; font-variant-numeric: tabular-nums; }
-  .readouts:not(.all) .metric .rb { order: 2; flex: none; margin: 2px 0 3px; }
-  .readouts:not(.all) .metric .s { order: 3; flex: none; margin-left: 0; min-height: 16px; line-height: 16px; }
-}
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts:not(.all) .ro-row { padding: 0 2px 0 0; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts:not(.all) .ro-group { padding: 6px 2px 4px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts:not(.all) .metric { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0; padding: 2px 6px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts:not(.all) .metric .k { order: 0; flex: none; line-height: 16px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts:not(.all) .metric .v { order: 1; flex: none; font-size: var(--fs-20); line-height: 26px; font-variant-numeric: tabular-nums; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts:not(.all) .metric .rb { order: 2; flex: none; margin: 2px 0 3px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts:not(.all) .metric .s { order: 3; flex: none; margin-left: 0; min-height: 16px; line-height: 16px; }
 
 /* ── The bottom bar, one quiet design on every size ───────────────────────────────────────────────
    One row: the play row is the speed/play pill, the
@@ -737,19 +733,15 @@
    nothing floats above it. */
 .vdock:not(.mini) { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "st st" "tl ro"; }
 .vdock:not(.mini) .readouts { width: auto; border-left: 1px solid var(--hairline); border-bottom: 0; }
-@media (min-width: 768px) and (orientation: landscape), (min-width: 1101px) {
-  .vdock:not(.mini) { width: min(calc(100% - 2 * var(--gap)), 640px); grid-template-columns: minmax(0, 1fr) auto; }
-  .vdock:not(.mini) .readouts { width: 274px; }   /* the strip is a size container, so it needs a set width */
-  .vdock:not(.mini) .readouts .metric.primary { flex: 0 0 128px; width: 128px; }
-}
+:where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .vdock:not(.mini) { width: min(calc(100% - 2 * var(--gap)), 640px); grid-template-columns: minmax(0, 1fr) auto; }
+:where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .vdock:not(.mini) .readouts { width: 274px; }   /* the strip is a size container, so it needs a set width */
+:where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .vdock:not(.mini) .readouts .metric.primary { flex: 0 0 128px; width: 128px; }
 /* A phone: each key tile is its name over its value (colored by its rating) and the bar; no unit or rating words. */
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .vdock:not(.mini) .stage-bar.bottom { padding: 0 4px 0 6px; }
-  .vdock:not(.mini) .readouts .metric { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0; padding: 2px 4px; }
-  .vdock:not(.mini) .readouts .metric .s,
-  .vdock:not(.mini) .readouts .metric .v .unit { display: none; }
-  .vdock:not(.mini) .readouts .metric .rb { margin: 2px 0 0; }
-}
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock:not(.mini) .stage-bar.bottom { padding: 0 4px 0 6px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock:not(.mini) .readouts .metric { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0; padding: 2px 4px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock:not(.mini) .readouts .metric .s,
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock:not(.mini) .readouts .metric .v .unit { display: none; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock:not(.mini) .readouts .metric .rb { margin: 2px 0 0; }
 
 /* ── Tests: one slim head row ─────────────────────────────────────
    The tabs sit in the card's head with the close button at the row's end (no "Tests" title row above them).
