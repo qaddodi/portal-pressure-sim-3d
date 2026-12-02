@@ -14,7 +14,7 @@ test('the shell publishes the docked card\'s height as --card-occ, from the card
 
 test('the note rides above the card by `translate` (it glides with the card), its transition names translate and never bottom, and its rect for the figure\'s names includes the lift', () => {
   const css = read('shell/shell.css'), rule = /\.sh-toast \{[^}]*\}/.exec(css)![0];
-  assert.match(rule, /translate: 0 calc\(-1 \* var\(--card-occ, 0px\)\)/);
+  assert.match(rule, /translate: 0 calc\(-1 \* \(var\(--card-occ, 0px\)( \+ var\(--stain-lift, 0px\))?\)\)/);
   const tr = /transition: ([^;]*);/.exec(rule)![1]!;
   assert.match(tr, /translate var\(--d-small\)/);
   assert.doesNotMatch(tr, /bottom/);
@@ -22,5 +22,5 @@ test('the note rides above the card by `translate` (it glides with the card), it
 });
 
 test('the zoom pill rides above the card as it does above a Tests sheet', () => {
-  assert.match(read('css3d-over-2d.css'), /\.zoom-pill \{ translate: 0 calc\(-1 \* \(var\(--sheet-h, 0px\) \+ var\(--card-occ, 0px\)( \+ var\(--case-lift, 0px\))?\)\); \}/);
+  assert.match(read('css3d-over-2d.css'), /\.zoom-pill \{ translate: 0 calc\(-1 \* \(var\(--sheet-h, 0px\) \+ var\(--card-occ, 0px\)( \+ var\(--case-lift, 0px\))?( \+ var\(--stain-lift, 0px\))?\)\); \}/);
 });

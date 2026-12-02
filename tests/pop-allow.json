@@ -19,10 +19,8 @@
   "ui/charts/text-layer.ts": 3,
   "ui/deck/download.ts": 1,
   "ui/deck/laser.ts": 1,
-  "ui/deck/presenter-window.ts": 1,
   "ui/menu/UMenu.tsx": 3,
   "ui/scope/ScopeLens.tsx": 2,
-  "ui/shell/TopBar.tsx": 1,
   "ui/shell/curtain.ts": 1,
   "ui/shell/figure-image-dom.ts": 1,
   "ui/shell/pill-fold.ts": 4,
@@ -32,7 +30,8 @@
   "ui/tests/dock/resize.ts": 1,
   "ui/treat/TreatCard.tsx": 1,
   "ui/trials/TrialsPane.tsx": 4,
-  "scene/labels/ride.ts": 3
+  "scene/labels/ride.ts": 3,
+  "ui/deck/notes-pages.ts": 3
  },
  "display": [
   "scene/labels/labels.css | .lb-key-wrap[data-lean=\"bare\"] .lb-key:not(.lb-key-twin) > b",
@@ -83,7 +82,14 @@
   "ui/styles/app-04-presenter.css | .pz-table thead th:not(.num):not(:first-child):not(.ah)",
   "ui/styles/app-05-presenter-cards.css | .mon-steps[hidden]",
   "ui/styles/app-05-presenter-cards.css | .pz .pz-data.tiles-only:not(.has-tool):not(.pz-folds) > .pz-dh",
+  "ui/styles/app-05-presenter-cards.css | .pz-tool .ab-ctl:not(:where(.wg-back *))",
+  "ui/styles/app-05-presenter-cards.css | .pz-tool .btn:not(:where(.wg-back *))",
+  "ui/styles/app-05-presenter-cards.css | .pz-tool .ctl-sub:not(:where(.wg-back *))",
+  "ui/styles/app-05-presenter-cards.css | .pz-tool .dop-btns:not(:where(.wg-back *))",
   "ui/styles/app-05-presenter-cards.css | .pz-tool .dop-head:not(:has(> :not(select):not(.dop-btns)))",
+  "ui/styles/app-05-presenter-cards.css | .pz-tool .pt-chips:not(:where(.wg-back *))",
+  "ui/styles/app-05-presenter-cards.css | .pz-tool .pt-range:not(:where(.wg-back *))",
+  "ui/styles/app-05-presenter-cards.css | .pz-tool select:not(:where(.wg-back *))",
   "ui/styles/app-05-presenter-cards.css | .pz-tool:not([data-kind])",
   "ui/styles/app-05-presenter-cards.css | .pz-tool[data-kind=\"beats\"] .pt-head",
   "ui/styles/app-05-presenter-cards.css | .pz-tool[data-kind=\"wall\"] .endo-pos",
@@ -195,6 +201,7 @@
   "ui/styles/tests-card.css | .trials-view[data-mode=\"forest\"] .tr-list",
   "ui/styles/tests-card.css | .trials-view[data-mode=\"list\"] .tr-forest",
   "ui/surface/panel-head.css | .card-head.tabbed[data-yield]:has(> .instr-tabs:not([hidden])) > :is(.card-title, .card-meta)",
+  "ui/talk/slide-flip.css | .pz-tool[data-flip][data-face=\"back\"] > :not(.wg-back):not(.wg-flip)",
   "ui/tests/tests.css | .t-card [hidden]",
   "ui/tests/tests.css | .t-pos[data-away=\"true\"]"
  ],

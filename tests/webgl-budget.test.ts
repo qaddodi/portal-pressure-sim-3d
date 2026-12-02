@@ -16,10 +16,12 @@ const files = walk('src').filter((f) => !f.startsWith(join('src', 'engine', 'hal
 const CHARTS_GL = join('src', 'ui', 'charts', 'gl.ts');
 const PROBE = join('src', 'boot', 'webgl.ts');   // the no-WebGL2 check: one throwaway context, lost at once
 const PLATE_WORKER = join('src', 'scene', 'lobule', 'plate-worker.ts');   // the lobule's marks plate painted off the page: a 2D OffscreenCanvas in a worker, no GL context
+const DETAIL_WORKER = join('src', 'scene', 'lobule', 'strand-detail-worker.ts');   // the strand detail window painted off the page: a 2D OffscreenCanvas in a worker, no GL context
 
 test('only the charts\' drawer asks a canvas for a WebGL context, or makes an OffscreenCanvas', () => {
   const bad: string[] = [];
   for (const f of files) {
+    if (f === DETAIL_WORKER) { assert.ok(!/getContext\(\s*['"`](webgl|experimental)/.test(readFileSync(f, 'utf8')), 'the detail worker\'s canvas is 2D only'); continue; }
     if (f === CHARTS_GL || f === PROBE) continue;
     if (f === PLATE_WORKER) { assert.ok(!/getContext\(\s*['"`](webgl|experimental)/.test(readFileSync(f, 'utf8')), 'the plate worker\'s canvas is 2D only'); continue; }
     const t = strip(readFileSync(f, 'utf8'));
