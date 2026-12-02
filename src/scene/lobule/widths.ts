@@ -10,6 +10,9 @@ export { RS0, SIN_NARROW, DUCT_R, AN_K, lyTaper };
 export const RS_N = RS0 * SIN_NARROW;
 /** The end-on vessels' radii (2D radiusAt, healthy). */
 export const DISC_R = { pv: 0.042, cv: 0.07, ha: 0.0115, bd: 0.0145, lv: 0.016 } as const;
+/** The tract's arteriole and ductule openings are drawn this much larger than DISC_R (lobule3d.ts mouths).
+ *  Kept here, beside the discs, so the names' keep-outs read the drawn size (captions.ts STATION_R). */
+export const HA_K = 1.7, BD_K = 1.4;
 /** The inlet venule leaves the portal venule at 0.015 and tapers to 0.009 (2D: lerp(R * 0.015, R * 0.009, i / (N - 1))). */
 export const IN_R: readonly [number, number] = [0.015, 0.009];
 /** The terminal lymphatic (2D: R * 0.0075 at a normal rate). */
