@@ -7,7 +7,8 @@ import { DopplerProbe } from './doppler-probe.ts';
 import { FibroProbe } from './fibro-probe.ts';
 import { EndoScope, type EusDrive, type ScopeDrive } from './scope.ts';
 import { glueTarget3 } from '../glue-cast.ts';
-import { useProbes, type FibroOrgan } from './state.ts';
+import { useProbes, type FibroOrgan, type ScopeSite } from './state.ts';
+import { useScope } from '../../../ui/tests/endo/scope-state.ts';
 import type { ScreenEnv } from './screen.ts';
 import type { OrganEdge } from './fibro-place.ts';
 import { probeLabel } from '../../labels/probe-labels.ts';
@@ -59,9 +60,17 @@ export class ProbeLayer {
     } else if (s.endoscope.place && !on(s.endoscope.on)) {
       // a scope a slide's procedure stood at its station fades out where it stands (2D parkMs), never walking back up the esophagus
       e = this.scope.leave(dt);
-    } else e = this.scope.update(dt, on(s.endoscope.on), s.endoscope.mode, s.endoscope.station, s.endoscope.u, s.endoscope.needle, this.env.eus?.() ?? null, now, !!s.endoscope.place);
+    } else e = this.scope.update(dt, on(s.endoscope.on), s.endoscope.mode, s.endoscope.station, s.endoscope.u, s.endoscope.needle, this.env.eus?.() ?? null, now, !!s.endoscope.place, s.endoscope.site, this.env.screen?.reduceMotion?.() ?? false);
+    this.publishPlace(on(s.endoscope.on) && !drive && !s.endoscope.place && s.endoscope.mode === 'scope', s.endoscope.site);
     if (this.env.screen) this.writeLabels(s.doppler.edge, s.doppler.seg);
     return a || f || e;
+  }
+
+  /** Tells the Tests card where the scope has got to (useScope.placed), so its round picture waits for the scope: the site once the scope stands there, null on the way. A scope that is not travelling on the figure (the card's scope is off, the
+   *  figure is off the body, a slide's placed scope, the EUS run) never makes the card wait: the card's own site is what it shows. */
+  private publishPlace(travelling: boolean, site: ScopeSite): void {
+    const placed = travelling ? this.scope.placedSite() : site;
+    if (useScope.getState().placed !== placed) useScope.getState().setPlaced(placed);
   }
 
   /** What the label layer draws of the devices: the FibroScan probe's screen number (labels/probe-labels.ts). */
@@ -93,7 +102,10 @@ export class ProbeLayer {
   focus(out: Vector3): Vector3 | null {
     if (this.fibro.shown > 0.3) return out.copy(this.fibro.placement.tip);
     const p = this.doppler.placed;
-    return p && this.doppler.shown > 0.3 ? out.copy(p.gate) : null;
+    if (p && this.doppler.shown > 0.3) return out.copy(p.gate);
+    // (the scope turned back in the stomach: the figure pans to where it reaches, from the moment the Stomach site is asked, not as the scope goes: the camera settles once)
+    const e = useProbes.getState().endoscope;
+    return e.on && e.site === 'gas' && e.mode === 'scope' && !e.place ? this.scope.retroFocus(out) : null;
   }
   /** The scope's tip while an EUS run drives it (the camera follows it, 2D playProcedure's follow); null otherwise. */
   eusFocus(out: Vector3): Vector3 | null { return this.scope.driven && this.scope.d > 0.5 ? out.copy(this.scope.pose.tip) : null; }

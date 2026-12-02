@@ -35,7 +35,7 @@ const PROXIMAL = [[818.1, 288.4], [823.4, 295.6], [826.0, 299.3]];
 // narrowing to nothing at the ends, so the way still ends on the portal vein's station), so it has no corners of its own for the scope
 // to kink at. Each part keeps the points that came from it.)
 const WAY_SIGMA = 9;
-function smoothWay(parts) {
+export function smoothWay(parts) {
   const C = [], of = [];
   parts.forEach((part, k) => { for (const q of part) { C.push(q); of.push(k); } });
   const P = [], K = [];
@@ -76,6 +76,34 @@ export const EUS_GLUE_STATION = { at: [927.6, 280.9], exit: 90 * DEG, hand: 1 };
 const GLUE_TURN = Array.from({ length: 9 }, (_, i) => { const a = ((5 + i * 10.6) * Math.PI) / 180; return [842 - 40 * Math.cos(a), 244 + 40 * Math.sin(a)]; });
 const FUNDUS = [[854, 283.7], [866, 283.2], [878, 282.6], [891, 282], [904, 281.5], [915, 281.2], [927.6, 280.9]];
 const GLUE_WAY = smoothWay([ESO, GLUE_TURN, FUNDUS]);
+
+// The retroflexed stomach (owner, 2 Dec 2026: Tests > Endoscopy > Stomach; the 3D figure's own, the 2D app never drew it): the same gastroscope, down the esophagus and through the cardia on the echoendoscope's own
+// way, then on down the body of the stomach, straight ahead for as far as its bending section and rigid tip are long (RETRO_STRAIGHT), where it then angulates back on itself until the lens looks up at the cardia
+// (scope.ts, retro.ts). The way ends at the scope's straight tip; the turn is the bending section's, not the way's. The descent is laid by the fit in tests/retro-way.test.ts: it keeps the scope inside the placed
+// stomach (the mesh, not the 2D outline) through the whole sweep.
+/** The bending section and rigid tip, world units: the straight stretch the way holds beyond where the bend starts (scope.ts BEND_LEN + EUS_RIGID, a test holds them equal). */
+export const RETRO_STRAIGHT = 74;
+/** The descent: its heading (degrees below the page's right, y down), its straight length, and the one gentle arc after it (radius, signed degrees: negative turns toward the figure's right and up). */
+export const RETRO = { head: 56, descent: 60, arcR: 55, arcDeg: -20 };
+export function retroTail(from, h0Deg, o = RETRO, step = 2) {
+  const P = [];
+  let [x, y] = from, h = (h0Deg * Math.PI) / 180;
+  const go = (len, dh) => { const n = Math.max(1, Math.round(len / step)); for (let i = 0; i < n; i++) { h += dh / n; x += Math.cos(h) * (len / n); y += Math.sin(h) * (len / n); P.push([x, y]); } };
+  go(o.descent, 0);
+  if (o.arcDeg) go(Math.abs(o.arcDeg) * Math.PI / 180 * o.arcR, (o.arcDeg * Math.PI) / 180);
+  go(RETRO_STRAIGHT, 0);
+  return P;
+}
+const RETRO_WAY = smoothWay([ESO, CARDIA, retroTail(CARDIA[CARDIA.length - 1], RETRO.head)]);
+/** The route of the retroflexed scope: the esophagus and the cardia as the echoendoscope's, then the descent and the straight tip. */
+export const EUS_RETRO_ROUTE = {
+  ids: [], start: 0.5, tip: ['sto', 1], focus: ['eso', 'sto'],
+  build(B) {
+    const R = '=' + EUS_SCOPE_R.toFixed(3), [eso, cardia, tail] = RETRO_WAY;
+    B.pts(LEAD, R, 0); B.pts(eso, R, 0, 'eso'); B.pts(cardia, R, 0, 'cardia'); B.pts(tail, R, 0, 'tail');
+  },
+  after(r) { r.scope = true; },
+};
 // (The box a station's work fills on screen: the scope's end and its target, with room round them.)
 const workBox = (q, t, m) => [Math.min(q[0], t[0]) - m, Math.min(q[1], t[1]) - m, Math.max(q[0], t[0]) + m, Math.max(q[1], t[1]) + m];
 

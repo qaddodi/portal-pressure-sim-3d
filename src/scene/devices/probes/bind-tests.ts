@@ -1,7 +1,7 @@
 // The Tests card drives the devices: the Doppler tab puts the ultrasound probe on the figure, FibroScan puts its probe on the organ the exam reads, Endoscopy puts the scope down the esophagus.
 // Open and on that instrument means on; closing the card or going to another instrument takes the device away (it eases out). The panes set the rest (the probed vessel, the scope's mode) through `useProbes`.
 import { useTests } from '../../../ui/tests/store.ts';
-import { useProbes, type DopplerSeg } from './state.ts';
+import { useProbes, type DopplerSeg, type ScopeSite } from './state.ts';
 import { useScope } from '../../../ui/tests/endo/scope-state.ts';
 import { MEASURES } from '../../procedures/copied/proc-anim.js';
 import { EDGES, isStent, stentGate } from '../../../engine/hales/portal/topology.js';
@@ -10,6 +10,9 @@ import { useDopplerProbe } from '../../../ui/tests/doppler/probe-state.ts';
 import { useUi } from '../../../ui/ui-store.ts';
 import { useTestsRoom } from '../../../ui/tests/room.ts';
 import { clock } from '../../../clock/frame.ts';
+
+/** Where the figure's scope stands for the tab's state: retroflexed in the stomach only on the Stomach site of the endoscopic view (the varix wall's mechanics are the esophagus's). */
+export const scopeSiteOf = (view: 'scope' | 'wall', site: ScopeSite): ScopeSite => (view === 'scope' && site === 'gas' ? 'gas' : 'eso');
 
 /** Starts following the Tests card; returns the remover. */
 export function bindTests(): () => void {
@@ -36,8 +39,8 @@ export function bindTests(): () => void {
     const e = useScope.getState(), p = useProbes.getState().endoscope;
     const steps = (MEASURES as unknown as { eus: { steps: [string][] } }).eus.steps;
     const station: 'pv' | 'hv' = e.step >= 0 && steps[e.step]?.[0] === 'hv' ? 'hv' : 'pv';
-    const mode = e.eus === 'run' ? 'eus' : 'scope';
-    if (p.mode !== mode || p.station !== station) useProbes.getState().setEndoscope({ mode, station });
+    const mode = e.eus === 'run' ? 'eus' : 'scope', site = scopeSiteOf(e.view, e.site);
+    if (p.mode !== mode || p.station !== station || p.site !== site) useProbes.getState().setEndoscope({ mode, station, site });
   };
   sync(); syncDop(); syncScope();
   // the cards the devices keep clear of moved (a slide's card, the Tests card's place, the bars): they look again (the 2D probe reads the page's boxes four times a second)

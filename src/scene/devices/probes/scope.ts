@@ -18,7 +18,7 @@ import { x2d, y2d } from '../../frame2d.ts';
 import { ORGAN_MESHES } from '../../organs/meshes.ts';
 import { ORGAN_Z } from '../../organs/z.ts';
 import { bakeGeometry, centreAt, type CentreGrid } from '../../organs/centre-z.ts';
-import { EUS_GLUE_ROUTE, EUS_GLUE_STATION, EUS_GLUE_TARGET, EUS_ROUTE, EUS_SCOPE_R, EUS_STATIONS, EUS_TARGETS, EUS_BEND_MIN, EUS_RIGID, EUS_PORT_R, eusPose, newTip, pointOn } from './copied/eus-scope.copied.js';
+import { EUS_RETRO_ROUTE, EUS_GLUE_ROUTE, EUS_GLUE_STATION, EUS_GLUE_TARGET, EUS_ROUTE, EUS_SCOPE_R, EUS_STATIONS, EUS_TARGETS, EUS_BEND_MIN, EUS_RIGID, EUS_PORT_R, eusPose, newTip, pointOn } from './copied/eus-scope.copied.js';
 import { TAIL_UNITS } from '../device-object.ts';
 import type { Ring } from '../tube-rings.ts';
 import { ProbePart, TubeBuf, linePart, lookOf, type PartColour, type PartStyle } from './parts.ts';
@@ -26,7 +26,8 @@ import { DEVICE_TOKENS } from '../../procedures/copied/device-tokens.copied.ts';
 import { NEEDLE_EDGE, mixHex, scopeEdge, scopeSoftHex } from '../edges.ts';
 import { showRings } from '../tube-rings.ts';
 import { FLASHBACK_K, flashbackEnv, flashbackFront } from '../flashback.ts';
-import type { ScopeMode } from './state.ts';
+import type { ScopeMode, ScopeSite } from './state.ts';
+import { bendWalk, plateauTurn, retroPose, type RetroPose } from './retro.ts';
 
 type P2 = [number, number];
 export const SCOPE_Z = TIER_Z.mid + 0.03;
@@ -47,11 +48,13 @@ export interface ScopeWay {
   /** a point and the unit direction at length d */
   at(r: ScopeWay, d: number): { p: P2; t: P2 };
 }
-let kept: ScopeWay | null = null, keptGlue: ScopeWay | null = null;
+let kept: ScopeWay | null = null, keptGlue: ScopeWay | null = null, keptRetro: ScopeWay | null = null;
 export function scopeWay(): ScopeWay { return (kept ||= makeWay(EUS_ROUTE)); }
 /** The way of the glue slide's scope (2D EUS_GLUE_ROUTE): the esophagus, one wide turn through the cardia and on under the fundus to the station over the varix. */
 export function glueScopeWay(): ScopeWay { return (keptGlue ||= makeWay(EUS_GLUE_ROUTE)); }
-function makeWay(route: { build(B: object): void }): ScopeWay {
+/** The way of the retroflexed scope (Tests > Endoscopy > Stomach): the echoendoscope's esophagus and cardia, then the descent into the body and the straight tip. retro.ts turns the bending section from its end. */
+export function retroScopeWay(): ScopeWay { return (keptRetro ||= makeWay(EUS_RETRO_ROUTE)); }
+export function makeWay(route: { build(B: object): void }): ScopeWay {
   const lists: { name: string; pts: P2[] }[] = [];
   route.build({ pts: (list: P2[], _id: string, _f: number, name = 'lead') => { lists.push({ name, pts: list.map((q) => [q[0], q[1]] as P2) }); } });
   const raw: P2[] = [], endOf: Record<string, number> = {};
@@ -123,6 +126,16 @@ const onWay = (p: Vector3): P2 => [x2d(p.x - wayShift(p.y)), y2d(p.y)];
 const atVessel = (p: readonly number[], out: Vector3): Vector3 => out.set(x3(p[0]!), y3(p[1]!), VESSEL_PLANE_Z);
 const dir3 = (t: readonly number[], out: Vector3): Vector3 => out.set(t[0]!, -t[1]!, 0);
 
+/** The share of a smoothstep turn done by the point `u` of the cover (the echoendoscope's aim). */
+const smoothTurn = (u: number): number => u * u * (3 - 2 * u);
+/** Below this the retroflexed scope's bending section counts as straight. */
+const RETRO_EPS = 0.002;
+/** The retroflexed scope's pace: it slows over the last RETRO_EASE-th of a second of its way to a stop (down to RETRO_PACE_MIN units a second); the bending section turns in over RETRO_IN_S seconds and back over RETRO_OUT_S. */
+/** The scope's depth against the vessels (owner, 2 Dec 2026: on the Stomach site the scope is "hidden behind the varices"). Its parts are depth-tested and their depth moves by a push toward the camera (device-object.ts depthPush):
+ *  in front of every vessel (the esophagus's hold, the echoendoscope's and the glue slide's ways: as they always were, no vessel hides them), and behind every one on the stomach's end of the retroflexed way, eased with how far the
+ *  scope has gone (the fundal varix C2 and the shunt C5 lie behind the scope's own depth, so a plain depth test would hide nothing: the scope sinks behind the tubes). Scene units; the vessel tiers lie between -0.1 and +0.2. */
+export const SCOPE_FRONT_PUSH = 0.12, SCOPE_BEHIND_PUSH = -0.3;
+export const RETRO_EASE = 4, RETRO_PACE_MIN = 24, RETRO_IN_S = 1.3, RETRO_OUT_S = 0.9;
 const ease01 = (x: number): number => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 const withTang = (g: BufferGeometry): BufferGeometry => { if (!g.getAttribute('tang')) g.setAttribute('tang', new Float32BufferAttribute(new Float32Array(g.getAttribute('position').count * 3), 3)); return g; };
 /** The figure's hepatic-vein blue (--tr-hv) and the portal vein's (the device tokens' trPv), for the hit's rings and the manometer's ripples. */
@@ -196,7 +209,11 @@ export class EndoScope {
   /** how far down its way the tip is, figure units; the bend's turn (0 straight to 1 aimed), the sector's, the needle's, each eased */
   d = 0; aim = 0; fan = 0; needle = 0; opacity = 1;
   private way = scopeWay();
-  private readonly eusWay = this.way; private readonly glueWay = glueScopeWay();
+  private readonly eusWay = this.way; private readonly glueWay = glueScopeWay(); private readonly retroWay = retroScopeWay();
+  /** The bending section's angulation on the retroflexed way (0 straight, 1 fully turned back on itself: retro.ts), eased; and the pose it lays (kept: no allocation in a frame). */
+  retro = 0;
+  private readonly rpose: RetroPose = { shaftEnd: 0, phi: 0, tipFrom: [0, 0], end: [0, 0], a1: [0, 0], heading: 0 };
+  private readonly rxs: number[] = []; private readonly rys: number[] = [];
   /** how far the parked glue scope has faded out (0 whole, 1 gone) once the slide's procedure is taken off */
   private gone = 0;
   /** the glue slide's target: the varix, at its needle's point */
@@ -253,11 +270,11 @@ export class EndoScope {
   constructor(shared: CelShared) {
     const R = len3(EUS_SCOPE_R as number) * SCOPE_SLIM;
     const mk = (tone: Parameters<typeof linePart>[1], colour: Parameters<typeof linePart>[2], rings: number, px: number, order: number, style: PartStyle = {}) => {
-      const { part, buf } = linePart(shared, tone, colour, rings, px, order, style);
+      const { part, buf } = linePart(shared, tone, colour, rings, px, order, { ...style, depthTested: true });
       this.parts.push(part); this.bufs.push(buf); this.group.add(part.group);
       return { part, buf };
     };
-    const N = Math.max(this.way.pts.length, this.glueWay.pts.length);
+    const N = Math.max(this.way.pts.length, this.glueWay.pts.length, this.retroWay.pts.length);
     // The materials and the edges are 2D's (eus-scope.js, tokens.css): the insertion tube black polymer (--dev-scope) and the rigid tip grey (--dev-scope-tip), each in a faint hairline of the scope's own colour
     // (the edge moved 55 % to the body's, drawn at 0.26: devices/edges.ts), the needle's steel in the catheter's dark edge at 0.8, the transducer's face and the port as the device table has them. Not the look's ink.
     const SOFT: PartStyle = { edge: scopeEdge(), radial: SCOPE_RADIAL };
@@ -278,6 +295,7 @@ export class EndoScope {
     this.shaft = sh.buf; this.bend = bd.buf; this.tip = tp.buf; this.lens = ln.buf; this.needleBuf = nd.buf;
     { const sb = mk('poly', SCOPE_SHEATH, 2, 0.6, 5, { edge: scopeEdge(), radial: 16 }); this.sheathBuf = sb.buf; this.sheathPart = sb.part; }
     this.parts_ = { shaft: sh.part, bend: bd.part, tip: tp.part, lens: ln.part, needle: nd.part, face: fc.part, port: pt.part, array: ar.part, lights: lights.map((l) => l.part), chan: ch.part };
+    for (const o of this.parts) o.setDepthPush(SCOPE_FRONT_PUSH);
     for (const b of [this.shaft, this.bend, this.tip, this.lens]) b.rings.forEach((r) => { r.r = R; });
     // The sector is a see-through wash (owner, 20 Nov 2026: "like the FibroScan waves"): the apex, then FAN_ROWS arcs of FAN_COLS points; its alpha falls off with the reach and toward its two sides, never a flat sheet.
     this.fanGeo.setAttribute('position', new BufferAttribute(new Float32Array(FAN_VERTS * 3), 3));
@@ -355,6 +373,10 @@ export class EndoScope {
       end = g.end; a1 = g.a1; phi = g.phi; bendLen = g.bend; tipFrom = g.p2;
       // a scope still straight (the bend not begun) is the way itself to the rigid tip
       if (Math.abs(phi) > 1e-4 && bendLen > 0.01) shaftEnd = g.d0; else { tipFrom = way.at(way, dA).p; phi = 0; bendLen = 0; }
+    } else if (this.retro > RETRO_EPS && way === this.retroWay) {
+      // the retroflexed gastroscope: the shaft stays on its way, the bending section turns back on itself (retro.ts), the tip's end and direction are where that walk leaves them
+      const rp = retroPose(way, D, ease01(this.retro), BEND_LEN, EUS_RIGID as number, this.bend.n - 1, this.rpose, this.rxs, this.rys);
+      end = rp.end; a1 = rp.a1; phi = rp.phi; bendLen = BEND_LEN; tipFrom = rp.tipFrom; shaftEnd = rp.shaftEnd;
     } else {
       const e = way.at(way, D);
       end = e.p; a1 = e.t; tipFrom = way.at(way, dA).p;
@@ -380,14 +402,12 @@ export class EndoScope {
     const showBend = bendLen > 0.01;
     this.bendOn = showBend;
     if (showBend) {
-      const n = this.bend.n - 1, q0 = way.at(way, shaftEnd), ds = bendLen / n, flat = bendLen - turnLen;
+      const n = this.bend.n - 1;
       // (owner, 20 Nov 2026: "EUS scope also has the bendy region": the turn runs through the whole cover, eased in and out, not straight then a short knee. Walked so, its end misses 2D's tip start by a
       //  little; that miss is taken up smoothly along the cover (none at the shaft, all of it at the tip), so the tip, the port and the needle's aim stay exactly 2D's.)
-      const head = (sAt: number): number => { const t = way.at(way, shaftEnd + sAt).t, u = Math.min(1, Math.max(0, sAt / bendLen)); return Math.atan2(t[1], t[0]) + (turnLen > 0 ? phi * u * u * (3 - 2 * u) : 0); };
-      void flat;
+      const turn = this.retro > RETRO_EPS && way === this.retroWay ? plateauTurn : smoothTurn;
       const xs: number[] = [], ys: number[] = [];
-      let x = q0.p[0], y = q0.p[1];
-      for (let i = 0; i <= n; i++) { if (i) { const h = head(ds * (i - 0.5)); x += Math.cos(h) * ds; y += Math.sin(h) * ds; } xs.push(x); ys.push(y); }
+      bendWalk(way, shaftEnd, bendLen, turnLen > 0 ? phi : 0, turn, n, xs, ys);
       const ex = turnLen > 0 ? tipFrom[0] - xs[n]! : 0, ey = turnLen > 0 ? tipFrom[1] - ys[n]! : 0;
       for (let i = 0; i <= n; i++) {
         const u = i / n, k = u * u * (3 - 2 * u), r = this.bend.rings[i]!;
@@ -502,7 +522,7 @@ export class EndoScope {
    * EusDrive, 2D proc-anim.js eusFrame): the scope then goes where the frame puts it, the way in, the aim and the station, the sector, the needle, the hit's rings and the ripples, and has no pace of its own;
    * for mode 'glue' the glue slide's frame (a ScopeDrive): how far in, the port, the sector and the needle. `now`: the clock's ms, for the ripples' cycle. `place`: the scope appears at its station (see ProbeState.endoscope.place).
    */
-  update(dtMs: number, on: boolean, mode: ScopeMode, station: 'pv' | 'hv', u?: number, needleSet?: number, drive: EusDrive | ScopeDrive | null = null, now = 0, place = false): boolean {
+  update(dtMs: number, on: boolean, mode: ScopeMode, station: 'pv' | 'hv', u?: number, needleSet?: number, drive: EusDrive | ScopeDrive | null = null, now = 0, place = false, site: ScopeSite = 'eso', snap = false): boolean {
     const dt = Math.max(0, dtMs) / 1000;
     let moving = false;
     const driven = !!drive && on && mode === 'eus', glued = !!drive && mode === 'glue';
@@ -511,6 +531,7 @@ export class EndoScope {
     if (driven) {
       const D = drive as EusDrive;
       if (this.way !== this.eusWay) { this.way = this.eusWay; this.d = 0; }
+      this.retro = 0;
       if (this.gone > 0) this.restore();
       const goal = D.u * (this.way.total + (this.way.hvD - this.way.total) * D.tgt);
       moving = Math.abs(goal - this.d) > 1e-6 || D.aim !== this.aim || D.fan !== this.fan || D.needle !== this.needle || D.tgt !== this.tgt || D.flash !== this.flash || D.read !== this.read || this.mode !== 'eus';
@@ -521,25 +542,40 @@ export class EndoScope {
       if (mode !== this.mode || station !== this.station) {
         // another job or station: the needle goes in, and the tip travels to the new place
         if (this.needle > 0.002) { this.needle = Math.max(0, this.needle - dt / 0.5); this.lay(); return true; }
-        this.mode = mode; this.station = station; this.tgt = station === 'hv' ? 1 : 0; if (mode === 'glue') this.setGlueTarget(); this.aim = 0; this.fan = 0; this.dirty = true;
+        this.mode = mode; this.station = station; this.tgt = station === 'hv' ? 1 : 0; if (mode === 'glue') this.setGlueTarget(); this.aim = 0; this.fan = 0; this.retro = 0; this.dirty = true;
         const w = mode === 'glue' ? this.glueWay : this.eusWay;
         if (w !== this.way) { this.way = w; this.d = 0; }
       }
       if (glued && this.gone > 0) this.restore();
-      const goal = on ? (u == null ? workD(this.mode, this.station, this.way) : Math.min(1, Math.max(0, u)) * workD(this.mode, this.station, this.way)) : 0;
+      // The retroflexed gastroscope (Tests > Endoscopy > Stomach): on the way with the descent in the stomach while the site is the stomach (or the bend is still turned, or the tip is still below the hold), the esophagus's own way otherwise;
+      // the two ways share their path to the cardia, so a switch of way at the hold moves nothing. The hold is always the echoendoscope's way's, so 'back up the esophagus' lands where it always did.
+      const plain = this.mode === 'scope' && u == null, hold = workD('scope', this.station, this.eusWay);
+      const retroSite = plain && on && !place && site === 'gas';
+      if (plain) {
+        const w = retroSite || this.retro > RETRO_EPS || (this.way === this.retroWay && this.d > hold + 1e-3) ? this.retroWay : this.eusWay;
+        if (w !== this.way) this.way = w;
+      }
+      // (a bent scope straightens before it moves: the bend unwinds first on the way back, and on leaving)
+      const goal = !on ? (plain && this.retro > RETRO_EPS ? this.d : 0)
+        : retroSite ? this.retroWay.total : plain ? (this.retro > RETRO_EPS ? this.d : hold)
+        : u == null ? workD(this.mode, this.station, this.way) : Math.min(1, Math.max(0, u)) * workD(this.mode, this.station, this.way);
       // (`place`: a slide's procedure stands the scope at its station; it is not yet drawn, so it is laid there at once and its parts fade in (never travelling in along the esophagus: owner, 22 Nov, the scope never moves))
       if (place && on) { if (this.gone > 0) this.restore(); if (this.d < goal - 1e-3) { this.d = goal; this.dirty = true; } }
       const was = this.d;
-      if (Math.abs(goal - this.d) > 1e-3) { this.d += Math.sign(goal - this.d) * Math.min(Math.abs(goal - this.d), SCOPE_SPEED * dt); }
+      // (on the retroflexed way it eases to its stops, never halts: its pace falls over the last stretch)
+      const pace = this.way === this.retroWay ? Math.min(SCOPE_SPEED, Math.max(RETRO_PACE_MIN, Math.abs(goal - this.d) * RETRO_EASE)) : SCOPE_SPEED;
+      if (Math.abs(goal - this.d) > 1e-3) { this.d += Math.sign(goal - this.d) * Math.min(Math.abs(goal - this.d), snap && plain ? Infinity : pace * dt); }
       const there = Math.abs(goal - this.d) < 1e-3 && on;
       const eus = this.mode === 'eus' || this.mode === 'glue', aimGoal = eus && there ? 1 : 0, fanGoal = eus && this.aim > 0.98 ? 1 : 0;
       const needleGoal = needleSet != null ? needleSet : eus && this.fan > 0.98 ? 1 : 0;
       const step = (x: number, g: number, secs: number): number => (Math.abs(g - x) < 1e-3 ? g : x + Math.sign(g - x) * Math.min(Math.abs(g - x), dt / secs));
-      const a0 = this.aim, f0 = this.fan, n0 = this.needle;
+      const a0 = this.aim, f0 = this.fan, n0 = this.needle, r0 = this.retro;
+      const retroGoal = retroSite && Math.abs(this.retroWay.total - this.d) < 1e-3 ? 1 : 0;
+      if (plain) this.retro = snap ? retroGoal : step(this.retro, retroGoal, retroGoal ? RETRO_IN_S : RETRO_OUT_S);
       this.aim = step(this.aim, aimGoal, 1.3); this.fan = step(this.fan, fanGoal, 0.5); this.needle = step(this.needle, needleGoal, 0.9);
       // (a pane that plays the glue slide's steps (the procedure layer's frame) sets all of it: how far in, the elevator and port, the sector and the needle)
       if (glued) { const G = drive as ScopeDrive; this.d = goal; this.aim = G.aim; this.fan = G.fan; this.needle = G.needle; const gf = G.flash ?? 0; if (gf !== this.flash) this.dirty = true; this.flash = gf; }
-      moving = this.d !== was || this.aim !== a0 || this.fan !== f0 || this.needle !== n0;
+      moving = this.d !== was || this.aim !== a0 || this.fan !== f0 || this.needle !== n0 || this.retro !== r0;
     }
     const eus = this.mode === 'eus' || this.mode === 'glue';
     const vis = this.d > 0.5;
@@ -577,9 +613,40 @@ export class EndoScope {
       pos.needsUpdate = true; this.glowGeo.computeBoundingSphere();
       this.glowMat.opacity = ease01(this.glow) * this.gloneK();
     }
+    if (this.applyDepth()) moving = true;
     this.layRings(now, vis);
     if (vis && (this.mode === 'eus' || this.mode === 'glue') && (this.read > 0 || this.flash > 0)) moving = true;   // (the ripples run on their own clock while a reading is taken)
     return moving;
+  }
+  /** How far behind the vessels the scope lies, 0 to 1: how far along the retroflexed way it is beyond the esophagus's hold. Any other way, or the EUS and glue jobs, none. */
+  behind(): number {
+    if (this.mode !== 'scope' || this.way !== this.retroWay) return 0;
+    const hold = workD('scope', this.station, this.eusWay), span = this.retroWay.total - hold;
+    return span > 0 ? ease01(Math.min(1, Math.max(0, (this.d - hold) / span))) : 0;
+  }
+  /** The depth push every part wears now (SCOPE_FRONT_PUSH to SCOPE_BEHIND_PUSH by `behind`). */
+  get depthPush(): number { return this.push; }
+  private push = SCOPE_FRONT_PUSH;
+  private applyDepth(): boolean {
+    const v = SCOPE_FRONT_PUSH + (SCOPE_BEHIND_PUSH - SCOPE_FRONT_PUSH) * this.behind();
+    if (Math.abs(v - this.push) < 1e-5) return false;
+    this.push = v; for (const o of this.parts) o.setDepthPush(v);
+    return true;
+  }
+  /** The scene point the figure frames on the Stomach site: the middle of the turned scope's reach, between where its bending section starts and its tip at full angulation. It is fixed (the same whatever the scope is doing), so the
+   *  camera's pan settles once and never chases the motion; null until the stomach is placed. */
+  retroFocus(out: Vector3): Vector3 | null {
+    if (!wayReady()) return null;
+    const way = this.retroWay, rp = retroPose(way, way.total, 1, BEND_LEN, EUS_RIGID as number, this.bend.n - 1), a = way.at(way, rp.shaftEnd).p;
+    return at3([(a[0] + rp.end[0]) / 2, (a[1] + rp.end[1]) / 2], out);
+  }
+  /** Where the scope stands for the Tests card's site: 'gas' once its bend is fully turned at the end of the retroflexed way, 'eso' once it is back at the hold with the bend straight, null on the way between. */
+  placedSite(): ScopeSite | null {
+    if (this.mode !== 'scope') return null;
+    const hold = workD('scope', this.station, this.eusWay);
+    if (this.way === this.retroWay && this.retro > 0.999 && Math.abs(this.retroWay.total - this.d) < 0.5) return 'gas';
+    if (this.way === this.eusWay && this.retro < RETRO_EPS && Math.abs(hold - this.d) < 0.5) return 'eso';
+    return null;
   }
   /** The glue slide's scope once its procedure is taken off: parked where it stood, it fades out in place (2D parkMs, 600 ms), never travelling back up the esophagus. True while it fades. */
   leave(dtMs: number): boolean {
@@ -589,7 +656,7 @@ export class EndoScope {
     for (const o of this.parts) o.setFade(k);
     this.fanMat.opacity = this.fan * k;
     if (this.gone < 1) return true;
-    this.restore(); this.d = 0; this.aim = 0; this.fan = 0; this.needle = 0; this.mode = 'scope'; this.way = this.eusWay;
+    this.restore(); this.d = 0; this.aim = 0; this.fan = 0; this.needle = 0; this.retro = 0; this.mode = 'scope'; this.way = this.eusWay;
     this.sector(false, false); this.fanMat.opacity = 0;   // (the sector and the light went with the scope; they sat in the container that used to be switched)
     // (its parts are at fade 0 now, so out of the list costs no pop: `park` is for exactly this, a part that is already invisible; restoring the fade first would bring them back whole)
     for (const o of this.parts) o.park();

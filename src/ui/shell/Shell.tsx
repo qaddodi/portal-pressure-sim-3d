@@ -85,7 +85,7 @@ function useFreeCamera() {
   const entered = useRef(false);
   // The figure pans, never zooms, under the Tests card (place.ts panRoom); `bias` is the extra shift that brings the probe now up (the Doppler's gate, the FibroScan's tip) into the free part
   const bias = useRef({ x: 0, y: 0 });
-  const probe = useProbes((s) => `${s.doppler.on ? `${s.doppler.edge}|${s.doppler.seg}` : ''}/${s.fibro.on ? s.fibro.organ : ''}`);
+  const probe = useProbes((s) => `${s.doppler.on ? `${s.doppler.edge}|${s.doppler.seg}` : ''}/${s.fibro.on ? s.fibro.organ : ''}/${s.endoscope.on && s.endoscope.mode === 'scope' && !s.endoscope.place ? s.endoscope.site : ''}`);
   const roomNow = () => {
     const base = viewRoom(useShell.getState().view, vp, layoutClass(thumb)), r = figureRoom(base, boxesOf(panels), caseCut), b = bias.current;
     return { base, room: { x: r.x + b.x, y: r.y + b.y, w: r.w, h: r.h } };
