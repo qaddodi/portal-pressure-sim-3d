@@ -37,7 +37,8 @@ export const KEYS = [...TRACES.map((t) => t.id), 'hvpg'] as const;
 const FW_LAG_S = 0.12;
 /** the frames' own fields the feed reads (the engine's frame, loosely: the params and the bands change the Days chart's steps) */
 export type FeedFrame = Pick<EngineFrame, 'jump'> & {
-  samples?: Packed | null; probe?: string; gen?: number; clock?: string; day?: number; t?: number; clockS?: number; metrics?: Record<string, unknown>; params?: unknown; bands?: unknown; morphing?: boolean; Pf?: ArrayLike<number>;
+  samples?: Packed | null; probe?: string; gen?: number; clock?: string; day?: number; t?: number; clockS?: number;
+  metrics?: Record<string, unknown>; params?: unknown; bands?: unknown; morphing?: boolean; Pf?: ArrayLike<number>;
 };
 /** the bands on (the engine's count wears off a little each day): a whole number, or what a frame without one holds */
 export const bandsOn = (b: unknown): unknown => (typeof b === 'number' ? bandsPlaced(b) : b);
