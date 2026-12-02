@@ -4,9 +4,16 @@
 .sl-row + .sl-row { border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
 .sl-row[data-dim] { opacity: .45; }
 .sl-row .range-wrap { margin: 0; width: var(--len); }
+/* The track's cell holds the track and, over it, − and + (a tap of the value, the owner's pick A): one crossfades into the other in the same 140 px, so nothing moves.
+   The whole 44 px of the row's height is the slider's to press (the line drawn is still 6 px), on a mouse screen too. */
+.sl-t { display: grid; width: var(--len); align-items: center; }
+.sl-t > * { grid-area: 1 / 1; }
+.sl-row .range-wrap, .sl-row input[type=range] { height: 44px; }
+.sl-steps { display: flex; justify-content: flex-end; align-items: center; gap: 4px; }
 .sl-n { font: 500 var(--fs-12) / 16px var(--font-ui); color: var(--text-2); min-width: 0; overflow-wrap: break-word; }
 .sl-k { color: var(--text-3); }   /* (a slide's "What if", the word before the name) */
-.sl-v { font: 600 var(--fs-14) / 16px var(--font-ui); color: var(--text); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* the value is a text Button (a tap shows − and +) that keeps the value's look: the ink, right-aligned; its box shows on hover and press like any text action */
+.sl-row .sl-v.ui-b { justify-self: end; height: var(--hit); min-width: var(--hit); padding: 0 6px; margin-right: -6px; font: 600 var(--fs-14) / 16px var(--font-ui); color: var(--text); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sl-after { grid-column: 1 / -1; min-width: 0; }
 /* inside the action card's list the rows touch (the list's 10 px gap would double the hairline's space) and inside the stent editor's grid too */
 .ac-cs > .sl-row + .sl-row { margin-top: -10px; }

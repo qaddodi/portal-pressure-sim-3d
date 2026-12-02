@@ -60,16 +60,10 @@ function SpanBar({ card, snap }: { card: Card; snap: Snap }) {
 }
 
 function Slider({ v, vs, index, setRef }: { v: Extract<Verb, { type: 'slider' }>; vs: VerbSnap; index: number; setRef: (i: number, el: HTMLInputElement | null) => void }) {
-  const [drag, setDrag] = useState<number | null>(null);
-  const fresh = useRef(true);   // the first change of a gesture is one History entry; the rest of the drag edits it
-  const x = drag ?? vs.num!, name = v.short || v.label;
-  const send = (val: number) => { updateParams((p) => { v.set(p, val); return p; }, { label: v.hist, history: fresh.current }); fresh.current = false; };
   return (
-    <SliderRow name={name} value={<SwitchNum text={v.format(x)} />} frac={(x - v.min) / (v.max - v.min)} inputRef={(el) => setRef(index, el)}
-      input={{ min: v.min, max: v.max, step: v.step, value: x, 'aria-label': v.label ?? '', 'aria-description': v.tickNames,
-        onPointerDown: () => { fresh.current = true; }, onKeyDown: () => { fresh.current = true; },
-        onInput: (e) => { const val = parseFloat((e.target as HTMLInputElement).value); setDrag(val); send(val); },
-        onPointerUp: () => setDrag(null), onBlur: () => setDrag(null), onChange: () => { /* (the input event carries it) */ } }} />
+    <SliderRow name={v.short || v.label} label={v.label ?? ''} description={v.tickNames} min={v.min} max={v.max} step={v.step} value={vs.num!}
+      show={(x) => <SwitchNum text={v.format(x)} />} inputRef={(el) => setRef(index, el)}
+      onValue={(x, first) => updateParams((p) => { v.set(p, x); return p; }, { label: v.hist, history: first })} />
   );
 }
 

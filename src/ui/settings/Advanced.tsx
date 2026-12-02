@@ -37,23 +37,17 @@ const InfoText = ({ text }: { text: string }) => <div className="ac-info"><div><
 
 function Slider({ c }: { c: AdvSlider }) {
   useParamsTick((s) => s.tick);
-  const [drag, setDrag] = useState<number | null>(null);
   const [info, setInfo] = useState(false);
-  const fresh = useRef(true);   // the first change of a gesture is one History entry; the rest of the drag edits it
   const p = currentParams();
-  const v = drag ?? (p ? (advGet(c, p) as number) : c.def ?? c.min);
-  const band = normalBand(c), words = c.format(v);
-  const send = (val: number) => { updateParams((q) => { advSet(c, q, val); return q; }, { label: advLabel(c, val), history: fresh.current }); fresh.current = false; };
+  const v = p ? (advGet(c, p) as number) : c.def ?? c.min;
+  const band = normalBand(c);
   return (
     <div className={`ctl${advChanged(c, v) ? ' changed' : ''}${info ? ' info-open' : ''}`}>
-      <SliderRow name={c.label} value={words} frac={(v - c.min) / (c.max - c.min)} band={band ?? undefined}
-        input={{ min: c.min, max: c.max, step: c.step, value: v, 'aria-label': c.label, 'aria-valuetext': words, 'data-def': c.def ?? undefined,
-          onPointerDown: () => { fresh.current = true; }, onKeyDown: () => { fresh.current = true; },
-          onInput: (e) => { const val = parseFloat((e.target as HTMLInputElement).value); setDrag(val); send(val); },
-          onPointerUp: () => setDrag(null), onBlur: () => setDrag(null), onChange: () => { /* (the input event carries it) */ } }}
+      <SliderRow name={c.label} label={c.label} min={c.min} max={c.max} step={c.step} value={v} show={(x) => c.format(x)} band={band ?? undefined}
+        onValue={(x, first) => updateParams((q) => { advSet(c, q, x); return q; }, { label: advLabel(c, x), history: first })}
         after={<div className="ctl-top">
           <span className="ctl-label">{c.info ? <Info text={c.info} open={info} onToggle={() => setInfo(!info)} /> : null}
-            <button type="button" className="reset-btn" title="Reset" aria-label={`Reset ${c.label}`} onClick={() => { if (c.def == null) return; setDrag(null); updateParams((q) => { advSet(c, q, c.def!); return q; }, { label: advLabel(c, c.def, true) }); }}><I n="reset" /></button>
+            <button type="button" className="reset-btn" title="Reset" aria-label={`Reset ${c.label}`} onClick={() => { if (c.def == null) return; updateParams((q) => { advSet(c, q, c.def!); return q; }, { label: advLabel(c, c.def, true) }); }}><I n="reset" /></button>
           </span>
         </div>} />
       {c.sub ? <div className="ctl-sub">{c.sub}</div> : null}

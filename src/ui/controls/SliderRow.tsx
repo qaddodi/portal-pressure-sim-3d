@@ -1,22 +1,42 @@
 // The one slider row of the app (Mohammad's pick U1, 1 Dec 2026, docs/approved/sliders.md): the name, a track of one fixed length (--len, 140 px) and the
 // value at the right, on one line. The liver and vessel cards, the IR TIPS editor, a slide's What if and Your guess, and Settings > Advanced all draw this
-// and nothing else; they pass what differs (the words, the value, where the dot stands, what the input does). The track, fill, dot and ring are the
-// shared `.range-wrap` (app-02-controls.css); the row's own look is slider-row.css.
-import { isValidElement } from 'react';
-import type { CSSProperties, InputHTMLAttributes, ReactNode, Ref } from 'react';
+// and nothing else. The row owns how a slider behaves (controls review C2, 2 Dec 2026): a site gives the range, the value, how a value reads and what a move
+// does; the row keeps the value under the finger while it is held, groups a gesture into one History entry (`first`), says the words it shows to a screen
+// reader, shows it is held (.held: iOS gives a range no :active), moves ten steps on Shift with an arrow, and on a tap of the value lays − and + over the
+// track for a step at a time (the owner's pick A), folding back after STEPPER_IDLE_MS untouched. Before it each of the five sites wrote its own half of that.
+// The track, fill, dot and ring are the shared `.range-wrap` (app-02-controls.css); the row's own look is slider-row.css.
+import { isValidElement, useEffect, useRef, useState } from 'react';
+import type { CSSProperties, KeyboardEvent, ReactNode, Ref } from 'react';
+import { clock, type TimerId } from '../../clock/frame.ts';
+import { fadeAttrs } from '../fade.tsx';
+import { Button } from '../surface/Button.tsx';
+import { STEPPER_IDLE_MS } from '../surface/gesture.ts';
+import { keyValue, snap, type Range } from './slider-keys.ts';
 
 export interface SliderRowProps {
   name: ReactNode;
-  value: ReactNode;
-  /** Where the dot stands, 0 to 1 (the fill follows it). */
-  frac: number;
-  /** A slide's what-if: where it started, 0 to 1, drawn as a ring on the track. */
+  /** The slider's name for a screen reader (the name may be more than words). */
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  /** The value now, in the slider's own scale. While the row is held it shows the value under the finger instead. */
+  value: number;
+  /** What the row prints for a value. */
+  show: (v: number) => ReactNode;
+  /** What a screen reader says for a value; by default the words `show` prints. */
+  say?: (v: number) => string;
+  /** A move. `first` is true for the first move of a gesture (a drag, a key press, a run of − and +): one History entry, the rest edit it. */
+  onValue: (v: number, first: boolean) => void;
+  /** A slide's what-if: where it started (a value), drawn as a ring on the track. */
   start?: number;
   /** A normal range drawn as a green band on the track (its left and width), and no fill. */
   band?: CSSProperties;
+  /** Extra words a screen reader reads after the value (the ticks' names). */
+  description?: string;
+  /** Let go of focus when a pointer lets go, so the deck's arrows turn slides again (a slide's What if). */
+  blurOnLetGo?: boolean;
   inputRef?: Ref<HTMLInputElement>;
-  /** Everything the <input type="range"> takes: min, max, step, value, aria, the handlers. */
-  input: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { 'data-def'?: number };
   /** Words or buttons under the row, at its full width (Settings' reset, info and note). */
   after?: ReactNode;
   className?: string;
@@ -39,19 +59,72 @@ export function textOf(n: ReactNode): string {
   return '';
 }
 
-export function SliderRow({ name, value, frac, start, band, inputRef, input, after, className, dim, id }: SliderRowProps) {
-  // What a screen reader says is what the row shows ("20 weeks", not "20"), unless the site words it itself.
-  const spoken = input['aria-valuetext'] ?? (textOf(value).trim() || undefined);
-  const style = { '--p': clamp01(frac), ...(start != null ? { '--s': clamp01(start) } : null) } as CSSProperties;
+export function SliderRow(props: SliderRowProps) {
+  const { name, label, min, max, step, value, show, say, onValue, start, band, description, blurOnLetGo, inputRef, after, className, dim, id } = props;
+  const r: Range = { min, max, step };
+  const [held, setHeld] = useState<number | null>(null);   // the value under the finger, the key or the − and +, until the gesture ends
+  const [pressed, setPressed] = useState(false);
+  const [steps, setSteps] = useState(false);               // − and + over the track (a tap of the value)
+  const fresh = useRef(true);
+  const idle = useRef<TimerId | undefined>(undefined);
+  const wrap = useRef<HTMLDivElement | null>(null);
+  const input = useRef<HTMLInputElement | null>(null);
+  const setInput = (el: HTMLInputElement | null) => {
+    input.current = el;
+    if (typeof inputRef === 'function') inputRef(el); else if (inputRef) inputRef.current = el;
+  };
+  useEffect(() => () => clock.cancel(idle.current), []);
+  const v = held ?? value;
+  const frac = (x: number) => clamp01((x - min) / (max - min || 1));
+  const shown = show(v);
+  const spoken = say ? say(v) : textOf(shown).trim() || undefined;
+  const move = (x: number) => { setHeld(x); onValue(x, fresh.current); fresh.current = false; };
+  const letGo = () => { setHeld(null); setPressed(false); fresh.current = true; };
+  // a press ends wherever the pointer lets go (a mouse let go off the track sends the input no pointerup)
+  const press = () => {
+    fresh.current = true; setPressed(true);
+    const up = () => { window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); letGo(); if (blurOnLetGo) input.current?.blur(); };
+    window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  };
+  // − and + stay while they are used and fold back after a while untouched; the range takes focus back if a step button had it
+  const fold = () => {
+    clock.cancel(idle.current);
+    if (wrap.current?.contains(document.activeElement) && document.activeElement !== input.current) input.current?.focus();
+    setSteps(false); letGo();
+  };
+  const stay = () => { clock.cancel(idle.current); idle.current = clock.after(fold, STEPPER_IDLE_MS, 'slider-steps'); };
+  const openSteps = () => { if (steps) { fold(); return; } fresh.current = true; setSteps(true); stay(); };
+  const stepBy = (by: 1 | -1) => { move(snap(v + by * step, r)); stay(); };
+  const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Escape' && steps) { fold(); return; }
+    const to = keyValue(e.key, e.shiftKey, v, r);
+    if (to == null) return;
+    e.preventDefault();
+    if (!e.repeat) fresh.current = true;
+    if (to !== v) move(to);
+  };
+  const style = { '--p': frac(v), ...(start != null ? { '--s': frac(start) } : null) } as CSSProperties;
   return (
     <div className={`sl-row${className ? ` ${className}` : ''}`} data-dim={dim || undefined} data-ctl={id}>
       <span className="sl-n">{name}</span>
-      <div className="range-wrap" style={style}>
-        {start != null ? <span className="sl-start" aria-hidden="true" /> : null}
-        {band ? <span className="normal" title="Normal range" style={band} /> : null}
-        <input ref={inputRef} type="range" {...input} aria-valuetext={spoken} />
+      <div className="sl-t" ref={wrap}>
+        <div className="range-wrap" style={style} {...fadeAttrs(!steps)}>
+          {start != null ? <span className="sl-start" aria-hidden="true" /> : null}
+          {band ? <span className="normal" title="Normal range" style={band} /> : null}
+          <input ref={setInput} type="range" className={pressed ? 'held' : undefined} min={min} max={max} step={step} value={v}
+            aria-label={label} aria-valuetext={spoken} aria-description={description}
+            onPointerDown={(e) => { if (!e.button) press(); }} onBlur={letGo}
+            onKeyDown={onKey} onKeyUp={() => { if (!pressed) setHeld(null); }}
+            onChange={(e) => move(snap(parseFloat(e.target.value), r))} />
+        </div>
+        <div className="sl-steps" role="group" aria-label={`${label}, a step at a time`} {...fadeAttrs(steps)}>
+          <Button kind="icon" icon="minus" aria-label={`Less ${label}`} disabled={v <= min} onClick={() => stepBy(-1)} />
+          <Button kind="icon" icon="plus" aria-label={`More ${label}`} disabled={v >= max} onClick={() => stepBy(1)} />
+        </div>
       </div>
-      <b className="sl-v">{value}</b>
+      {/* (a slider that prints no value has no value to tap: its cell stays, empty) */}
+      {spoken == null ? <span className="sl-v" /> : <Button kind="text" className="sl-v" tabIndex={-1} aria-label={`${label} ${spoken ?? ''}: a step at a time`} aria-expanded={steps}
+        onClick={openSteps}>{shown}</Button>}
       {after ? <div className="sl-after">{after}</div> : null}
     </div>
   );

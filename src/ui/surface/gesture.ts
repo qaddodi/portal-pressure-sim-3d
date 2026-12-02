@@ -80,5 +80,9 @@ export function trackKey(key: string, shift = false): TrackKey {
   if (key === 'End') return { kind: 'end', by: 1 };
   return null;
 }
+/** Shift with an arrow moves a slider this many steps (a track key's `grow` on a slider). */
+export const GROW_STEPS = 10;
+/** A slider's − and + (tap its value, owner's pick A, 2 Dec 2026) fold back into the track after this long untouched (ms). */
+export const STEPPER_IDLE_MS = 4000;
 /** How far either side of a drawn grip a press takes it (px): half the tap size, so a finger has 44 px and a mouse 24. */
 export const gripReach = (pointerType: string | undefined): number => (pointerType === 'mouse' ? 12 : 22);
