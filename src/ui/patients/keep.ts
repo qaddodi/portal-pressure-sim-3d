@@ -4,7 +4,7 @@
 import { engine, onFrame, patient, useEngine } from '../../engine/index.ts';
 import { setParams } from '../../engine/store.ts';
 import { sanitizeParams } from '../../engine/hales/portal/scenario.js';
-import { changeAhead, keepChanges, putChanges, type KeptChanges } from '../action/params.ts';
+import { keepChanges, putChanges, type KeptChanges } from '../action/params.ts';
 import { useShell } from '../shell/store.ts';
 import { timeline, patientLabel, setUndoBeyond, republishUndo } from '../timeline/index.ts';
 import type { Snap } from '../timeline/model.ts';
@@ -45,7 +45,6 @@ export async function captureSession(): Promise<KeptSession | null> {
 
 /** Put a kept session back: the model's moment, the settings, the change list, History and the days. */
 export function putSession(k: KeptSession): void {
-  changeAhead();
   switchBegins();
   const off = onFrame((f) => { if (f.jump) { off(); switchLands(); } });
   feed.seedDays(k.days);   // (laid in when the restored state's frame arrives: the chart draws the days as they were)
