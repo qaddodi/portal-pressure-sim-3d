@@ -3,6 +3,7 @@
 // Pure: no DOM, so node checks it.
 import type { Frame, Pen, Shape, TextShape } from './scene.ts';
 import type { Rgba } from './colour.ts';
+import { DISPLAY_STACK } from '../type-faces.ts';
 
 const n = (v: number): string => String(Math.round(v * 100) / 100);
 const ch = (v: number): number => Math.round(Math.min(1, Math.max(0, v)) * 255);
@@ -23,7 +24,7 @@ const poly = (pts: readonly number[]): string => {
 };
 
 /** The two families the app sets its words in (the page that holds the picture loads them: the notes page does, from the app's own fonts folder). */
-const FACE = { ui: "Inter, system-ui, sans-serif", display: "'Source Serif 4', Georgia, serif" } as const;
+const FACE = { ui: "Inter, system-ui, sans-serif", display: DISPLAY_STACK } as const;
 
 function textOf(s: TextShape): string {
   // (white-space kept: a unit set apart from its name is its own word, " mmHg", and its leading space is the gap the layout measured)

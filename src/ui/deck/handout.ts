@@ -27,6 +27,7 @@ import { samePicture } from '../charts/svg.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 import { GAP, pageCSS, paperOf, printsInDialog, sheetBox, paginate, type Box } from './notes-pages.ts';
 import { AUTHOR } from '../shell/words.ts';
+import { DISPLAY_FAMILY, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 
 /** The page's side padding on screen, in px, and the room a scaled sheet keeps from the screen's edge besides it (sheetFit). */
 const SIDE = 20, FIT_ROOM = 8;
@@ -85,13 +86,12 @@ const FONTS: [string, string, string][] = [
   ['Inter', 'inter-greek.woff2', GREEK],
   ['Inter', 'inter-latin-ext.woff2', LATIN_EXT],
   ['Inter', 'inter-latin.woff2', LATIN],
-  ['Source Serif 4', 'source-serif-4-greek.woff2', GREEK],
-  ['Source Serif 4', 'source-serif-4-latin-ext.woff2', LATIN_EXT],
-  ['Source Serif 4', 'source-serif-4-latin.woff2', LATIN],
+    [DISPLAY_FAMILY, 'fraunces-latin-ext.woff2', LATIN_EXT],
+  [DISPLAY_FAMILY, 'fraunces-latin.woff2', LATIN],
   ['Inter', 'inter-symbols.woff2', SYMBOLS],
-  ['Source Serif 4', 'source-serif-4-symbols.woff2', SYMBOLS],
+  [DISPLAY_FAMILY, 'inter-symbols.woff2', SYMBOLS],
 ];
-/** The app's own two typefaces, from its own fonts folder, so the page sets in Inter and Source Serif 4 on any computer (no font is fetched from anywhere else). */
+/** The app's own two typefaces, from its own fonts folder, so the page sets in Inter and the display face on any computer (no font is fetched from anywhere else). */
 const fontFaces = (fonts: string): string => (fonts && /^https?:\/\/[^"'()\s]+$/.test(fonts)
   ? FONTS.map(([f, file, range]) => `@font-face { font-family: '${f}'; font-style: normal; font-weight: 400 700; font-display: block; `
     + `src: url(${fonts}${file}) format('woff2'); unicode-range: ${range}; }`).join('\n')
@@ -149,7 +149,7 @@ html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; padding: 40px ${SIDE}px 64px; background: var(--paper);
   color: var(--ink); font: 15px/1.55 Inter, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-feature-settings: 'cv11', 'ss01'; }
 main { max-width: 720px; margin: 0 auto; }
-h1, h2 { font-family: 'Source Serif 4', 'Iowan Old Style', Georgia, serif; font-weight: 600; }
+h1, h2 { font-family: ${DISPLAY_STACK}; font-weight: 600; }
 .n { font-variant-numeric: tabular-nums; } b.n, .rd .n { white-space: nowrap; }
 .eyebrow { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
 .lbl { margin: 0 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
@@ -174,7 +174,7 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
 .screen { margin: 14px 0 0; padding: 12px 16px 13px; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px;
   color: var(--ink-2); font-size: 13.5px; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .screen p { margin: 0; } .screen p + p { margin-top: 6px; } .screen b { color: var(--ink); font-weight: 600; }
-.screen .case { font-style: italic; } .screen .eq { font: 15px/1.4 'STIX Two Math', 'Cambria Math', 'Source Serif 4', serif; color: var(--ink); } .screen .eq sub { font-size: .72em; line-height: 0; }
+.screen .case { font-style: italic; } .screen .eq { font: 15px/1.4 'STIX Two Math', 'Cambria Math', ${DISPLAY_STACK}; color: var(--ink); } .screen .eq sub { font-size: .72em; line-height: 0; }
 .screen .rd { color: var(--ink-3); font-size: 12.5px; } .screen .rd b { color: var(--ink-2); }
 /* the slide's own chart, as its card draws it (owner, 1 Dec: "I love the charts and figures in notes"), under the On screen panel */
 .pic { margin: 14px 0 0; max-width: 340px; } .pic svg { display: block; width: 100%; height: auto; } .pic svg + svg { margin-top: 10px; }
@@ -362,7 +362,7 @@ function wirePage(w: Window): void {
 function layOutSheets(w: Window): void {
   const doc = w.document, full = doc.getElementById('full');
   if (!full) return;
-  const faces = ['400 10pt Inter', '600 10pt Inter', '600 12pt "Source Serif 4"'];
+  const faces = ['400 10pt Inter', '600 10pt Inter', displayLoad(600, '12pt')];
   const loaded = doc.fonts ? Promise.all(faces.map((f) => doc.fonts.load(f).catch(() => []))).then(() => doc.fonts.ready) : Promise.resolve();
   void loaded.catch(() => undefined).then(() => {
     if (full.classList.contains('paged')) return;

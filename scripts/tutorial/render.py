@@ -23,7 +23,7 @@ def fonts(tmp):
     from fontTools.varLib import instancer
     src = os.path.join(ROOT, 'public', 'fonts')
     faces = [('AppInter', 'inter-latin.woff2', (400, 500, 600)), ('AppSym', 'inter-symbols.woff2', (400, 500, 600)),
-             ('AppSerif', 'source-serif-4-latin.woff2', (400, 600)), ('AppSerifSym', 'source-serif-4-symbols.woff2', (600,))]
+             ('AppSerif', 'fraunces-latin.woff2', (400, 600)), ('AppSerifSym', 'inter-symbols.woff2', (600,))]
     css = []
     for fam, file, weights in faces:
         for w in weights:

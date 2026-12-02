@@ -85,7 +85,7 @@ Pressure colours and cut-offs stay as in the engine (`pressure-cuts`: HVPG amber
 
 ## 5. Type
 
-The one place is `docs/approved/type.md` (23 Nov 2026): two fonts (Inter for the interface and numbers, Source Serif 4 for titles and names), weights 400/500/600, three trackings, a 12 px floor, the sheet ladder (`--t-*`) and the card ladder (`typeFor()` in `src/ui/layout/device.ts`). Numbers are tabular and lining everywhere.
+The one place is `docs/approved/type.md` (23 Nov 2026): two fonts (Inter for the interface and numbers, Fraunces for titles and names), weights 400/500/600, three trackings, a 12 px floor, the sheet ladder (`--t-*`) and the card ladder (`typeFor()` in `src/ui/layout/device.ts`). Numbers are tabular and lining everywhere.
 `tests/type-vocabulary.test.ts` holds it for every stylesheet we own. The earlier table here (body 17, data 13, kicker 11 caps +.09em, big number 40) did not match the code and is gone.
 
 Text **never shrinks to fit**. When a card does not fit, the figure gives up room, then the card splits into pages; nothing scrolls inside a card,

@@ -9,13 +9,13 @@
 .pzc-lead { flex: 0 1 auto; min-width: 0; margin: 0; text-align: left; font: 400 1em/1.35 var(--ui, system-ui); color: var(--text-2); }
 .pzc-rule { flex: none; margin: 0; font: 600 max(var(--t-cap), .86em)/1.2 var(--ui, system-ui); color: var(--text-3); white-space: nowrap; }   /* (the rule's source is plain words under the lead: no outline, no chip, 23 Nov) */
 .pzc-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
-.pzc-row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; padding: .55em 0; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); font: 400 1.07em/1.35 var(--display, "Source Serif 4", Georgia, serif); color: var(--text-2); }
+.pzc-row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; padding: .55em 0; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); font: 400 1.07em/1.35 var(--display); color: var(--text-2); }
 .pzc-row:first-child { border-top: 0; }
 .pzc-top + .pzc-list > .pzc-row:first-child:not(.pzc-hrow) { padding-top: .2em; }
 .pzc-row:is([data-lit], [data-met="yes"]) { color: var(--text); font-weight: 600; }
 .pzc-hrow { padding: 0 0 .3em; font: 500 max(var(--t-cap), .86em)/1.2 var(--ui, system-ui); color: var(--text-3); }
 .pzc-c { grid-column: 1; display: none; }
-.pz-crit.has-cut .pzc-c { display: block; padding-right: .8em; white-space: nowrap; font: 400 1.25em/1 var(--display, "Source Serif 4", Georgia, serif); font-variant-numeric: lining-nums; }
+.pz-crit.has-cut .pzc-c { display: block; padding-right: .8em; white-space: nowrap; font: 400 1.25em/1 var(--display); font-variant-numeric: lining-nums; }
 .pzc-t { grid-column: 2; min-width: 0; }
 .pzc-t > b { font-weight: 600; color: var(--text); }
 .pzc-s, .pzc-u { font-family: var(--ui, system-ui); font-weight: 400; }
@@ -42,7 +42,7 @@
 .pz-crit:not(.has-cut):not(.ordered) .pzc-row:not(.pzc-hrow) .pzc-c { display: none; }   /* (no hollow or filled circle before a criterion: the row that fits the case is bold and in full ink, as the rows say) */
 .pz-crit.ordered .pzc-list { counter-reset: pzcn; }
 .pz-crit.ordered:not(.has-cut) .pzc-row:not(.pzc-hrow) .pzc-c { align-self: baseline; }
-.pz-crit.ordered:not(.has-cut) .pzc-row:not(.pzc-hrow) .pzc-c::before { counter-increment: pzcn; content: counter(pzcn); width: auto; height: auto; margin: 0; border-radius: 0; background: none; box-shadow: none; font: 400 1.15em/1 var(--display, "Source Serif 4", Georgia, serif); font-variant-numeric: lining-nums; color: var(--text-3); }
+.pz-crit.ordered:not(.has-cut) .pzc-row:not(.pzc-hrow) .pzc-c::before { counter-increment: pzcn; content: counter(pzcn); width: auto; height: auto; margin: 0; border-radius: 0; background: none; box-shadow: none; font: 400 1.15em/1 var(--display); font-variant-numeric: lining-nums; color: var(--text-3); }
 .pz-crit.ordered:not(.has-cut) .pzc-row:is([data-lit], [data-met="yes"]) .pzc-c::before { background: none; box-shadow: none; color: var(--text); font-weight: 500; }
 .pz-crit.has-lit:not(.has-cut) .pzc-row:not([data-lit]) .pzc-t > b { font-weight: 500; color: inherit; }
 /* the zones graph */

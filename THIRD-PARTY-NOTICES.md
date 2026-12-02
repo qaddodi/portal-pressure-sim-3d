@@ -12,7 +12,7 @@ The Work (see `LICENSE`) is proprietary. These third-party components are not pa
 | zustand | MIT | Poimandres |
 | Inter (fonts) | SIL Open Font License 1.1 | The Inter Project Authors |
 | JetBrains Mono (fonts) | SIL Open Font License 1.1 | The JetBrains Mono Project Authors |
-| Source Serif 4 (fonts) | SIL Open Font License 1.1 | Adobe (Source Serif Project Authors) |
+| Fraunces (fonts) | SIL Open Font License 1.1 | The Fraunces Project Authors (Undercase Type) |
 
 The MIT licence requires its notice to stay with the software; the OFL permits redistribution of the fonts unchanged and without selling them alone. SIL OFL 1.1: https://openfontlicense.org
 

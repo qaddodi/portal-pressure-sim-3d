@@ -7,8 +7,10 @@ import { planLayout, widthOf, stepsFor, credRow, type CardId } from '../src/ui/l
 import { cardPad, isSideways, layoutOf } from '../src/ui/layout/rules2d.ts';
 import { sentences, pageOf } from '../src/ui/cards/pages.ts';
 
-// No browser: a conservative estimate of each card's height from character counts (Inter ~0.54 em a character, Source Serif ~0.50 em, plus 8% for
+// No browser: a conservative estimate of each card's height from character counts (Inter ~0.54 em a character, the display face, Fraunces, ~0.55 em (about 9% wider than the Source Serif 4 it replaced: measured 2 Dec 2026 on the real titles), plus 8% for
 // ragged wrapping). A card the estimate puts over its room is one the real layout could overflow, so it needs a page break (or the test is wrong).
+/** An average character of the display face, in ems (Fraunces; was 0.50 in Source Serif 4). */
+const DISPLAY_EM = 0.55;
 const lines = (text: string, px: number, width: number, em: number) => Math.max(1, Math.ceil((text.length * px * em * 1.08) / width));
 const SCREENS: Record<string, { w: number; h: number; safe: [number, number, number, number] }> = {
   mac: { w: 1280, h: 800, safe: [0, 0, 0, 0] },
@@ -31,7 +33,7 @@ function estimate(id: CardId, slideIdx: number, vp: Vp, pair: boolean, step: num
   if (id === 'teach') {
     const plain = (m: string) => plainLine(parseLine(m), () => 11.6);
     const chars = longest(s.line, plain);
-    h += (pages > 1 ? t.kicker + 10 : 0) + lines(s.title, trim ? t.slideTitleTrim : t.slideTitle, inner, 0.5) * (trim ? t.slideTitleTrim : t.slideTitle) * t.slideTitleLead + 2 + (s.eq ? 10 + t.body * 1.2 + 12 : 10) + lines('x'.repeat(chars), t.body, inner, 0.54) * t.body * t.bodyLead;
+    h += (pages > 1 ? t.kicker + 10 : 0) + lines(s.title, trim ? t.slideTitleTrim : t.slideTitle, inner, DISPLAY_EM) * (trim ? t.slideTitleTrim : t.slideTitle) * t.slideTitleLead + 2 + (s.eq ? 10 + t.body * 1.2 + 12 : 10) + lines('x'.repeat(chars), t.body, inner, 0.54) * t.body * t.bodyLead;
   } else if (id === 'case') h += t.kicker + 10 + lines('x'.repeat(longest(s.vignette!, (m) => m)), t.body, inner, 0.54) * t.body * t.bodyLead;
   else if (id === 'ladder') h += 14 + 10 + (s.ladder!.rows.length * (t.data * 1.3 + 7)) + (s.ladder!.result ? 12 + 10 + 30 : 0);
   else if (id === 'check') {
@@ -46,7 +48,7 @@ function estimate(id: CardId, slideIdx: number, vp: Vp, pair: boolean, step: num
     });
     h += t.kicker + 10 + t.slideTitle * 1.3 + 12 + t.kicker + 6 + Math.max(...worst) + 14 + 44;
   } else if (id === 'title') {
-    const head = t.kicker + 28 + lines(HVPG_DECK.title, t.deckTitle, inner, 0.5) * t.deckTitle * t.deckTitleLead + para(HVPG_DECK.summary);
+    const head = t.kicker + 28 + lines(HVPG_DECK.title, t.deckTitle, inner, DISPLAY_EM) * t.deckTitle * t.deckTitleLead + para(HVPG_DECK.summary);
     const objectives = t.kicker + 10 + HVPG_DECK.objectives.reduce((n, o) => n + para(o, t.body, t.bodyLead) + 8, 0);
     h += pages === 1 ? head + 24 + objectives + 24 + 44 : Math.max(head + 24 + 44, objectives + 14 + 24 + 44);
   }
