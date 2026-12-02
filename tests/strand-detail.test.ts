@@ -101,7 +101,8 @@ test('the Reticulin line is measured in the facing\'s sine, which is linear acro
   assert.ok(Math.abs(RET_LUMEN_S - Math.sqrt(1 - RET_LUMEN_NV ** 2)) < 1e-12);
   assert.ok(RET_LUMEN_S > 0.54 && RET_LUMEN_S < 0.56, 'the lumen is the middle 55% of the tube (docs/approved/reticulin.md)');
   assert.ok(MICRO_FS.includes('sinG = length(vec2(dFdx(sinR), dFdy(sinR)))'), 'the sine\'s one slope');
-  assert.ok(MICRO_FS.includes('/ max(sinG, 1e-5), w = uRetW * uMicroDpr'), 'the line\'s distance in device px from the sine');
+  assert.ok(MICRO_FS.includes('/ max(sinG, 1e-5);'), 'the line\'s distance in device px from the sine');
+  assert.ok(MICRO_FS.includes('lineCover(abs(dl), uRetW)'), 'measured by the one line rule, in CSS px');
   assert.ok(!MICRO_FS.includes('(nvR - 0.835)'), 'not from the facing');
   // the geometry: a tube's 10-sided ring, seen from above. The sine (the in-screen part of the normal) is exactly the screen offset over the radius at every point of a facet; the facing is not.
   const seg = 10, vx = (k: number): number => Math.sin((k / seg) * Math.PI * 2);   // a vertex's screen offset over the radius = its sine

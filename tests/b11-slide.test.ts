@@ -1,5 +1,5 @@
 // The Tests instruments as the decks use them (a slide's `tool`): the HVPG tracing's steps, the measurement card's clock, the beat-by-beat card on EKG paper, a slide's pinned numbers in the
-// scope, the wall, the FibroScan and the Doppler. The 2D app is the spec; the pure parts are 2D's own (copied/*). Node only.
+// scope, the FibroScan and the Doppler. The 2D app is the spec; the pure parts are 2D's own (copied/*). Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SampleFeed, CHANNELS } from '../src/ui/tests/feed.ts';
@@ -7,9 +7,8 @@ import { paletteOf } from '../src/ui/charts/palette.ts';
 import { beatFrame, beatReadings, BEAT_CARD_S } from '../src/ui/tests/slide/beat-frame.ts';
 import { levelsOf, hvpgCard, stepBy, canStep, tracing, useHvpgCard } from '../src/ui/tests/slide/hvpg-card.ts';
 import { readingCard } from '../src/ui/tests/slide/reading-card.ts';
-import { setSlidePin, pinnedStiff, pinnedWall, pinnedVarix, slideFp } from '../src/ui/tests/slide/pin.ts';
+import { setSlidePin, pinnedStiff, pinnedVarix, slideFp } from '../src/ui/tests/slide/pin.ts';
 import { readingsOf } from '../src/ui/tests/endo/readings.ts';
-import { wallReadings } from '../src/ui/tests/endo/wall.ts';
 import { DopplerModel } from '../src/ui/tests/doppler/model.ts';
 import { useDopplerProbe } from '../src/ui/tests/doppler/probe-state.ts';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
@@ -160,27 +159,18 @@ test('the beat card\'s numbers are the slide\'s fingerprint, the HVPG the differ
   assert.ok(Number.isNaN(beatReadings(null).whvp));
 });
 
-test('a slide\'s pinned numbers: the scope\'s size and pressure, the wall\'s stress, the FibroScan\'s stiffness', () => {
+test('a slide\'s pinned numbers: the scope\'s size and pressure, the FibroScan\'s stiffness', () => {
   setSlidePin(null);
-  assert.equal(pinnedStiff('liver'), null); assert.ok(Number.isNaN(pinnedWall())); assert.equal(pinnedVarix(), null);
-  setSlidePin({ lsm: 24.3, ssm: 41.2, wall: 0.62, varix: 4.4, at: {} }, 0);
+  assert.equal(pinnedStiff('liver'), null); assert.equal(pinnedVarix(), null);
+  setSlidePin({ lsm: 24.3, ssm: 41.2, varix: 4.4, at: {} });
   assert.equal(pinnedStiff('liver'), 24.3); assert.equal(pinnedStiff('spleen'), 41.2);
-  assert.equal(pinnedWall(), 0.62);
   assert.equal(pinnedVarix()!.d, 4.4);
-  // a what-if pins a new state every few frames: the wall eases into the last one, not a jump
-  setSlidePin({ wall: 0.9 }, 100);
-  assert.ok(pinnedWall() > 0.62 && pinnedWall() < 0.9, String(pinnedWall()));
-  setSlidePin({ wall: 0.9 }, 5000);
-  assert.equal(pinnedWall(), 0.9, 'after a second the pin starts afresh');
   // the scope reads the slide's size at rest and the pressure in the varix
   const f = { bands: 0, metrics: { varix: { present: true, d: 3, w: 1.1, ptm: 14, air: 0, ratio: 1, redWale: false, grade: { label: 'Large' } } } };
   assert.match(readingsOf(f, { air: 0, red: null, readings: false })!.diam, /^3\.0 mm/);
   assert.match(readingsOf(f, { air: 0, red: null, readings: true }, { d: 4.4, ptm: 19 })!.diam, /^4\.4 mm/);
   assert.equal(readingsOf(f, { air: 10, red: null, readings: true }, { d: 4.4, ptm: 19 })!.pressures[0], '19.0 mmHg');
   assert.equal(readingsOf(f, { air: 10, red: null, readings: true }, { d: 4.4, ptm: 19 })!.pressures[2], '9.0 mmHg');
-  const v = { r: 4, w: 0.4, ptm: 14, ratio: 0.8 } as never;
-  assert.equal(wallReadings(v, 0.62).pct, '62');
-  assert.notEqual(wallReadings(v).pct, '62');
   setSlidePin(null);
   assert.equal(slideFp(), null);
 });

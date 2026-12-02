@@ -14,13 +14,13 @@ for (const c of UI.search.commands) if (c.group === 'Tests') out.push({ id: `sea
 // as the pane is built (the patients are the engine's own presets, the same numbers as 2D: tests/engine-numbers.test.ts). tests/parity-score.test.ts fails a name the inventory lacks.
 const GALLERY: Record<string, string[]> = {
   profile: ['healthy', 'csph', 'decomp', 'tips', 'pvt', 'budd-chiari'], scope: ['csph', 'decomp'], hvpg: ['csph', 'healthy', 'not-measurable', 'tips'], doppler: ['healthy', 'hepatofugal', 'pvt', 'tips'],
-  endoscopy: ['large-varix', 'none', 'gastric', 'wall'], abdomen: ['ascites', 'none'], fibroscan: ['liver', 'spleen', 'no-spleen'], readouts: ['healthy', 'decomp'], trials: ['csph'],
+  endoscopy: ['large-varix', 'none', 'gastric'], abdomen: ['ascites', 'none'], fibroscan: ['liver', 'spleen', 'no-spleen'], readouts: ['healthy', 'decomp'], trials: ['csph'],
 };
 for (const [pane, states] of Object.entries(GALLERY)) for (const st of states) for (const twin of ['', '#2']) out.push({ id: `card:tests-${pane}/${st}${twin}`, wired: BUILT_PANES.includes(pane as PaneId) });
 
 // the 2D gallery's slide instruments (`tool: { kind }` on a slide, ui/talk/ToolCard.tsx mounts the Tests pane): the three FibroScan cards, the scope's three (air, red wale, readings: EndoPane's `options`),
-// the abdomen and the varix wall.
-for (const id of ['fibroscan/liver', 'fibroscan/spleen', 'fibroscan/no-spleen', 'scope/varix', 'scope/insufflation', 'scope/no-wale', 'abdomen/ascites', 'wall/varix']) out.push({ id: `card:${id}`, wired: true });
+// and the abdomen. (The varix wall's cross-section, 2D's Wall mechanics, is gone: owner, 2 Dec 2026, the Endoscopy tab is the scope's views only.)
+for (const id of ['fibroscan/liver', 'fibroscan/spleen', 'fibroscan/no-spleen', 'scope/varix', 'scope/insufflation', 'scope/no-wale', 'abdomen/ascites']) out.push({ id: `card:${id}`, wired: true });
 
 // The rest of the slide instruments (ui/talk/ToolCard.tsx): each is claimed because the card exists with the slide's options, not for the deck's hooks, which the deck thread flips.
 //  Doppler (22): every vessel, the display modes, the waves, the pair with its calipers, the stent's gates, the fixed scale and baseline, the scope as the probe, the earlier reading as a ghost (tests/b11-slide.test.ts lists the 22).
@@ -36,7 +36,7 @@ const SLIDE_CARDS: [string, boolean][] = [
 ];
 for (const [id, wired] of SLIDE_CARDS) out.push({ id: `card:${id}`, wired });
 // the deck's `tool: { kind }` rows: the instruments the card mounts (the reading card waits for the procedure's clock)
-for (const k of ['doppler', 'hvpg', 'fibroscan', 'scope', 'abdomen', 'wall', 'trace', 'vitals']) out.push({ id: `tool:${k}`, wired: true });
+for (const k of ['doppler', 'hvpg', 'fibroscan', 'scope', 'abdomen', 'trace', 'vitals']) out.push({ id: `tool:${k}`, wired: true });
 out.push({ id: 'tool:reading', wired: false });
 // the Ascites pane's pressure dial wears 2D's inst.* numbers (charts/looks2d/chart-looks/inst.js is copied; the dial itself is hand-laid in tests/abdomen/model.ts dialFrame)
 out.push({ id: 'chart:inst', wired: false });

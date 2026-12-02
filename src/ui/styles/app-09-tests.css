@@ -94,38 +94,6 @@
 /* Two narrow tiles (the readings beside the view on a phone): the numbers step down rather than leave the box. */
 @container (max-width: 260px) { .instrument-workspace .endo-num, .instrument-workspace .endo-grade b, .instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-chip-v:not([data-long]) { font-size: 18px; } .instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read > div { padding: 6px 7px; } }
 
-/* Wall mechanics in the Tests card (15 Oct, Mohammad): the cross-section with Laplace's law as its caption, the wall stress
-   as one wide tile with its meter, and ΔP, r, w and the index as four equal tiles, all in the Readouts tiles' style (name in
-   title case, left aligned, the value under it with a smaller unit). Every name is one line: a narrow tile shows its short form
-   ("ΔP", "Index") rather than break a word, and sets the unit under the value; the tiles in a row have the same lines, so
-   their values share one line. */
-.wall-short { display: none; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .endo-read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-self: center; width: 100%; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .endo-read > div { container-type: inline-size; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; min-width: 0; min-height: 0; padding: 8px 10px 7px; border: 0; border-radius: var(--r-control); background: var(--surface-2); text-align: left; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .endo-read > .wall-law, .instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .endo-stress-v, .instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .wall-sev { display: none; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .endo-read dt { max-width: 100%; margin: 0; font: 500 12px/1.4 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .endo-read dd { margin: 0; max-width: 100%; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view :is(.endo-num, .endo-stress > .wall-big) { display: flex; flex-wrap: nowrap; align-items: baseline; justify-content: flex-start; gap: 0; font: 600 16px/20px var(--font-ui); letter-spacing: -.015em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view :is(.endo-num, .endo-stress > .wall-big) small { margin-left: 0; font: 500 12px/16px var(--font-ui); letter-spacing: 0; color: var(--text-3); white-space: nowrap; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .endo-num small:empty { display: none; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .endo-stress > .wall-big small { margin-left: 2px; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .endo-read > .endo-stress { grid-column: 1 / -1; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .endo-stress > .wall-big { overflow: hidden; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .endo-stress > .endo-bar { margin: 6px 0 2px; }
-/* A narrow tile: the short name, the unit under the value (the index keeps an empty line there, so its value stays level). */
-@container (max-width: 119px) {
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .endo-tile .wall-long { display: none; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .endo-tile .wall-short { display: inline; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .endo-tile .endo-num { flex-direction: column; align-items: flex-start; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .endo-tile .endo-num small:empty { display: block; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .endo-tile .endo-num small:empty::before { content: '\00a0'; }
-}
-/* Under the picture (a tablet held upright, a laptop's one-column card) the four tiles take one row; beside it, two by two. */
-@container (max-aspect-ratio: 4 / 5) or style(--one-col: 1) { .instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .endo-read { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-/* A narrow stress tile drops "of tear point" ("169 %" stays), then "(model)" from its name. */
-@container (max-width: 230px) { .instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .wall-of { display: none; } }
-@container (max-width: 160px) { .instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .endo-stress .wall-long { display: none; } .instrument-workspace .dock-pane[data-pane="endoscopy"] > .wall-view .endo-stress .wall-short { display: inline; } }
-
 /* Doppler report: direction and mean are the hero; the usual range is drawn as a band with a marker. */
 .dop .dop-dir { font-size: clamp(24px, 4.2vh, 32px); line-height: 1.1; gap: 10px; }
 .dop .dop-velrow { flex-wrap: nowrap; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 4px; }
@@ -239,7 +207,6 @@
 @container (max-width: 140px) { .pz:not(.stack) .pzt-v, .pz:not(.stack) .pz-data.tiles-only .pzt-v { font-size: var(--s-val); } }
 @container (max-width: 72px) { .pz.stack .pzt-v, .pz.stack .pz-data .pz-tiles .pzt-v { font-size: var(--s-val); } }
 
-
 /* Phone: the bottom bar, calmer. The key readouts are equal columns, each stacked the same way as on an iPad (name, value with
    its unit, the meter, the rating right under it), so nothing wraps, the ratings sit with their values and the three line up.
    Every line is one line high at all times, so the bar never shifts as the numbers change. The info line keeps to one line (tap
@@ -328,14 +295,14 @@
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="beats"] .pt-sev { justify-self: end; }
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="beats"] .pt-delta { display: none; }
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="beats"] .pt-box { flex: 1 0 auto; height: calc(56cqi * var(--pz-fit, 1)); min-height: 0; aspect-ratio: auto; }
-/* Scope and varix wall: the grade, or the wall stress, over the picture; the picture as large as the column. */
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"], [data-kind="wall"]) .pz-inst { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr); align-items: baseline; gap: 6px 12px; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"], [data-kind="wall"]) :is(.chart-side, .endo-read) { display: contents; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"], [data-kind="wall"]) .endo-read > div { display: none; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"], [data-kind="wall"]) .endo-stage { grid-area: 3 / 1 / 4 / -1; align-self: center; width: calc(min(100cqi, calc(30 * var(--pzh))) * var(--pz-fit, 1)); margin: 0 auto; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"], [data-kind="wall"]) .endo-pos { display: none; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"], [data-kind="wall"]) .endo-read > :is(.endo-g:not(.wall-law), .endo-stress, .endo-red) { display: flex; align-items: baseline; gap: .5em; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"], [data-kind="wall"]) .endo-read dt { color: var(--text-2); letter-spacing: .04em; text-transform: uppercase; }
+/* Scope: the grade over the picture; the picture as large as the column. */
+:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"]) .pz-inst { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr); align-items: baseline; gap: 6px 12px; }
+:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"]) :is(.chart-side, .endo-read) { display: contents; }
+:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"]) .endo-read > div { display: none; }
+:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"]) .endo-stage { grid-area: 3 / 1 / 4 / -1; align-self: center; width: calc(min(100cqi, calc(30 * var(--pzh))) * var(--pz-fit, 1)); margin: 0 auto; }
+:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"]) .endo-pos { display: none; }
+
+:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"]) .endo-read dt { color: var(--text-2); letter-spacing: .04em; text-transform: uppercase; }
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="scope"] .endo-read > .endo-g { grid-area: 1 / 1; }
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="scope"] .endo-read > .endo-red { grid-area: 1 / 2; justify-self: end; }
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="scope"] .endo-read > .endo-red > dt { display: none; }
@@ -345,9 +312,7 @@
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="scope"] .pz-inst[data-readings] .endo-read > .endo-red { grid-area: 1 / 3; }
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="scope"] .endo-read > .endo-pr { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; grid-row: 2; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="scope"] .endo-more { display: none; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="wall"] .endo-read > .endo-stress.endo-stress { grid-area: 1 / 1 / 2 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 12px; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="wall"] .endo-read > .endo-stress > dt { flex: none; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="wall"] .endo-read > .endo-stress > .endo-bar { grid-column: 1 / -1; display: block; width: 100%; height: 6px; margin: 0; }
+
 /* Abdomen: "7.5 L" and "● Grade 3" over the belly, drawn large. */
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="abdomen"] :is(.ab, .ab-main) { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="abdomen"] .ab-read { flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; }
@@ -388,15 +353,15 @@
 .pz.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="doppler"] .dop-box { min-height: 0; height: 120px; }
 .pz.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="fibroscan"] .fibroscan-box { height: 96px; aspect-ratio: auto; }
 .pz.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="beats"] .pt-box { height: 96px; min-height: 0; }
-.pz.low.low .pz-data.has-tool.has-tool .pz-tool:is([data-kind="scope"], [data-kind="wall"]) .endo-stage { width: min(30cqi, 84px); }
-.pz.low.low .pz-data.has-tool.has-tool .pz-tool:is([data-kind="scope"], [data-kind="wall"]) .endo-stage .chart-box.square { width: 100%; height: auto; min-height: 0; aspect-ratio: 1; max-width: none; overflow: hidden; }
-.pz.low.low .pz-data.has-tool.has-tool .pz-tool:is([data-kind="scope"], [data-kind="wall"]) .endo-stage .chart-box.square > canvas { width: 100%; height: 100%; }
+.pz.low.low .pz-data.has-tool.has-tool .pz-tool:is([data-kind="scope"]) .endo-stage { width: min(30cqi, 84px); }
+.pz.low.low .pz-data.has-tool.has-tool .pz-tool:is([data-kind="scope"]) .endo-stage .chart-box.square { width: 100%; height: auto; min-height: 0; aspect-ratio: 1; max-width: none; overflow: hidden; }
+.pz.low.low .pz-data.has-tool.has-tool .pz-tool:is([data-kind="scope"]) .endo-stage .chart-box.square > canvas { width: 100%; height: 100%; }
 .pz.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="trace"] .chart-box { height: 104px; }
 .pz.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="abdomen"] .ab-belly { max-height: 104px; }
 /* (A phone's Doppler and FibroScan give way when the card is short, but by their pictures: the instrument is not zoomed, so its words
    are drawn at 12 px or more, and the fit shortens the picture's height.) */
 .pz.stack:not(.low) .pz-data.has-tool.has-tool > .pz-tool:is([data-kind="doppler"], [data-kind="fibroscan"]) { --tz: 1; zoom: 1; }
-.pz.stack:not(.low) .pz-data.has-tool.has-tool .pz-tool:is([data-kind="scope"], [data-kind="wall"]) .endo-stage { width: min(56cqi, 150px); }
+.pz.stack:not(.low) .pz-data.has-tool.has-tool .pz-tool:is([data-kind="scope"]) .endo-stage { width: min(56cqi, 150px); }
 .pz.stack:not(.low) .pz-data.has-tool.has-tool .pz-tool[data-kind="abdomen"] .ab-belly { max-height: min(52cqi, 200px); }
 /* (An instrument card keeps its title centred like every other card: two spacers share the row's room equally, so a title too
    wide to stay centred gives way at both ends.) */
@@ -660,15 +625,6 @@
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="beats"] .pt-box { min-height: 170px; }
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="scope"] .endo-read > .endo-red > dt { display: inline; }   /* (named, "Stigmata ● None", so it never reads as a second grade) */
 
-.wall-big, .wall-sev { display: none; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="wall"] .endo-read > .endo-stress > :is(dt, .endo-stress-v) { display: none; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="wall"] .endo-read > .endo-stress > .wall-big { display: block; grid-column: 1; font: 600 var(--pz-num)/1 var(--font-ui); letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="wall"] .endo-read > .endo-stress > .wall-big small { margin-left: .3em; font: 500 var(--bs)/1 var(--font-ui); letter-spacing: 0; color: var(--text-3); }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="wall"] .endo-read > .endo-stress > .wall-sev { display: inline-flex; align-items: center; grid-column: 2; font: 600 var(--bs)/1.25 var(--font-ui); color: var(--text-2); white-space: nowrap; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="wall"] :is(.wall-big, .wall-sev)[data-sev="ok"] { --sev: var(--ok); } :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="wall"] :is(.wall-big, .wall-sev)[data-sev="caution"] { --sev: var(--caution); } :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="wall"] :is(.wall-big, .wall-sev)[data-sev="danger"] { --sev: var(--danger); } :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="wall"] :is(.wall-big, .wall-sev)[data-sev="critical"] { --sev: var(--critical); }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="wall"] :is(.wall-big, .wall-sev):not([data-sev="ok"]) { color: var(--sev); }
-.pz-tool[data-kind="wall"] canvas { font-size: var(--pz-sm, var(--pz-psm, 12px)); }   /* (the wall's reading: one number top left, its state top right, the labels on the drawing at the card's small size) */
-@container (max-width: 300px) { :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="wall"] .wall-of { display: none; } }   /* (a narrow screen: "169 %", its state beside it) */
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-mean { display: none; }   /* (the reading is the mean: "cm/s" alone, so its state never runs into it) */
 .pz.stack .pz-dh > span:first-child { min-width: 0; hyphens: manual; text-wrap: balance; }   /* (a phone's title: one short line where it fits, else two balanced lines, never cut with an ellipsis (a 320 px phone had shown "DOPPLER, THE ...")) */
 /* The over-time chart is drawn at its own size in pixels, in the card's small type: its box sets the size (shorter as the card fits). */

@@ -10,7 +10,6 @@ test('the lazy instrument kinds map to their pane, the others to none', () => {
   assert.equal(paneOf('doppler'), 'doppler');
   assert.equal(paneOf('fibroscan'), 'fibroscan');
   assert.equal(paneOf('scope'), 'endo');
-  assert.equal(paneOf('wall'), 'endo');
   for (const k of ['hvpg', 'reading', 'abdomen', 'curve', undefined]) assert.equal(paneOf(k), null, String(k));
   assert.equal(paneIn(null), true);
   assert.equal(paneIn('fibroscan'), false);
@@ -23,5 +22,5 @@ test('every lazy pane in the tool card comes from pane-load, and the card layer 
   assert.match(layer, /usePaneIn\(paneKind\)/);
   assert.match(layer, /\(panesIn \|\| paneLate === pagesKey\)/);
   const lazyKinds = INSTRUMENTS.map((i) => i.kind).filter((k) => paneOf(k));
-  assert.deepEqual(lazyKinds.sort(), ['doppler', 'fibroscan', 'scope', 'wall']);
+  assert.deepEqual(lazyKinds.sort(), ['doppler', 'fibroscan', 'scope']);
 });
