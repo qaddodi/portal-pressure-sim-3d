@@ -17,8 +17,6 @@ export const MAX_PILL_ROWS = 2;
 
 export interface FlowsArgs {
   of: 'portal' | 'inflow'; parts: readonly Part[]; healthy: readonly Part[] | null; tiers: Tiers | null;
-  /** a widget card stands at the tallest the bar can need (every pill row), so it never changes height as the patient moves: rec 75 */
-  reserve?: boolean;
 }
 export interface FlowsOut { frame: Frame; tiers: Tiers; parts: Part[] }
 
@@ -38,7 +36,7 @@ function routesFrame(a: FlowsArgs, c: ChartCtx): FlowsOut {
   const geo0 = routeGeo(f), hh = geo0.pillsT + MAX_PILL_ROWS * geo0.ph + (MAX_PILL_ROWS - 1) * geo0.pg;
   const lay = routeLayout(a.parts, w, hh, f, measure, a.healthy, a.tiers);
   const { geo, spans, tiers, pills, mark } = lay;
-  const h = Math.ceil(routeHeight(a.reserve ? MAX_PILL_ROWS : lay.rows, geo)) + 2, yT = geo.barT;
+  const h = Math.ceil(routeHeight(lay.rows, geo)) + 2, yT = geo.barT;
   const nameL = lk('flows.lab.n'), valL = lk('flows.lab.v'), mkLine = lk('flows.mk.line'), mkText = lk('flows.mk.text'), pillText = lk('flows.pill.text'), lead = lk('flows.lead');
   const surface = c.pal.tok('surface');
   const by = new Map(spans.map((s, i) => [s.id, { s, tier: tiers[i]!, pill: pills.find((p) => p.id === s.id) }]));
@@ -126,6 +124,6 @@ function inflowFrame(a: FlowsArgs, c: ChartCtx): FlowsOut {
         { k: 'line', x1: l.cx, y1: yT, x2: l.cx, y2: yT, pen: { color: withAlpha(text, 0), w: 1 } });
     }
   }
-  const frame: Frame = { w, h: Math.max(Math.ceil(geo.h) + 2, a.reserve ? Math.ceil(routeHeight(MAX_PILL_ROWS, routeGeo(f))) + 2 : 0), shapes, label: flowsSummary(a.parts, a.healthy, 'inflow') };
+  const frame: Frame = { w, h: Math.ceil(geo.h) + 2, shapes, label: flowsSummary(a.parts, a.healthy, 'inflow') };
   return { frame, tiers: Object.fromEntries(spans.map((s, i) => [s.id, labs[i]!.tier])), parts: [...a.parts] };
 }

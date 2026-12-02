@@ -28,7 +28,7 @@ import type { MonitorState } from './monitor.ts';
 import { useMeasured } from '../hidden.ts';
 import { claim } from '../owner.ts';
 import { readFrame } from '../slide/reads.ts';
-import { toneWords, toneNumber, segText, type EqSeg } from '../../../decks/eq-tone.ts';
+import { toneWords, toneNumber, type EqSeg } from '../../../decks/eq-tone.ts';
 import { caseAsk } from '../../case/guard.ts';
 import { withStopReads } from '../../case/stop-read.ts';
 

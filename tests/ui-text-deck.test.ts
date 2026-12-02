@@ -106,9 +106,7 @@ test('no card or strip code reads the engine store, runs its own frame loop, or 
     const t = readFileSync(f, 'utf8');
     assert.ok(!/style\.fontSize|style\.setProperty\(\s*['"]font-size|\bfontSize\s*:/.test(t), `${f} sets a font size inline`);   // (reading one, getComputedStyle(el).fontSize, is how the ladder measures the card: not a write)
     // (the one engine import a card may make is the pressure cut-offs' table, the one place those live: pressure-vocabulary.test.ts; sends and live readings go through decks/hp/figure-engine.ts)
-    // (and the widget cards' rest gate, cards/CardBoundary.tsx, may read the engine's store for useEngineAwake, the frames-while-awake reader every live card part shares: Fable rec 21)
-    const allowed = f.endsWith('src/ui/cards/CardBoundary.tsx') ? t.replace("import { useEngine } from '../../engine/index.ts';", '') : t;
-    assert.ok(!/from '\.\.\/\.\.\/engine\/(?!hales\/portal\/pressure-cuts\.js')/.test(allowed), `${f} imports the engine (the readings come through the UI store)`);
+    assert.ok(!/from '\.\.\/\.\.\/engine\/(?!hales\/portal\/pressure-cuts\.js')/.test(t), `${f} imports the engine (the readings come through the UI store)`);
   }
 });
 

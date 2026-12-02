@@ -5,7 +5,7 @@
 // pointer over the chart (a drag on a touch screen) reads every trace at one moment, and the changes made and the events raised are marked where they happened.
 import { useEffect, useMemo, useRef } from 'react';
 import { clock, DOM } from '../../../clock/frame.ts';
-import { latest, onFrame } from '../../../engine/index.ts';
+import { latest, onFrame, useEngine } from '../../../engine/index.ts';
 import { Chart, type ChartCtx } from '../../charts/Chart.tsx';
 import type { ChartPainter } from '../../charts/painter.ts';
 import { feed, record, KEYS } from '../feed.ts';
@@ -19,18 +19,15 @@ import { TRACES, RANGES, LAG_S, TRACE_OF, traceFrame, traceLabel, activeTraces, 
 import { useTrace } from './store.ts';
 import { hiddenNow, useHidden, useMeasured } from '../hidden.ts';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
-import { useEngineAwake, useRest } from '../../cards/CardBoundary.tsx';
 
 /** The heart rate the strip is timed to (2D rateNow). */
 const rateOf = (hr: number) => Math.min(220, Math.max(30, hr > 20 ? hr : 70));
 
 export function OverTimePane({ plot }: { plot: number }) {
-  // (a widget card's gate, cards/CardBoundary.tsx: an unseen card's trace stands still and holds no clock, the record kept; the Tests pane never rests)
-  const rest = useRest();
   const userRange = useTrace((s) => s.range), chosen = useTrace((s) => s.chosen), smooth = useTrace((s) => s.smooth), ekg = useTrace((s) => s.ekg), lane = useTrace((s) => s.lane);
   const set = useTrace.getState;
   // The disease clock's trend is the days: while a time-lapse runs the chart shows them, then returns to the range chosen (2D ingest: setRange(clock === 'disease' ? 'days' : userRange)).
-  const lapse = useEngineAwake((s) => { void s.frames; return latest.frame?.clock === 'disease'; });
+  const lapse = useEngine((s) => { void s.frames; return latest.frame?.clock === 'disease'; });
   const range: Range = lapse ? 'days' : userRange;
   // (A time-lapse over the last beats goes on sweeping the EKG strip, which keeps its own window over the days' trend.)
   const stripDays = lapse && userRange === 'beats' && ekg;
@@ -44,7 +41,7 @@ export function OverTimePane({ plot }: { plot: number }) {
   const h0 = Math.max(150, Math.round(plot)), cv = useCv(h0), h = cv.h, host = usePaneHost();
   // the header, as strings: a re-render only when a word changes
   const hid = useHidden(), measuredHv = useMeasured((s) => s.lastHVPG?.hvpg ?? null);
-  const hero = useEngineAwake((s) => { void s.frames; const m = metricsOf(latest.frame); return JSON.stringify(heroOf(m?.hvpg, now.current.range, hid, measuredHv)); });
+  const hero = useEngine((s) => { void s.frames; const m = metricsOf(latest.frame); return JSON.stringify(heroOf(m?.hvpg, now.current.range, hid, measuredHv)); });
   const hv = JSON.parse(hero) as ReturnType<typeof heroOf>;
 
   /** The right edge of the trace: the freewheel's while the model's clock stands still, else a little behind the newest sample (2D headX). */
@@ -91,22 +88,21 @@ export function OverTimePane({ plot }: { plot: number }) {
   useEffect(() => {
     const need = RANGES.find((r) => r[0] === range)![2];
     if (need && (!feed.n || feed.last - feed.t[0]! < need - 1)) void feed.backfill(need).then(() => { dirty.current = true; clock.invalidate('trace', DOM); });
-    return need ? feed.want('trace', need, () => { if (rest.resting) return; dirty.current = true; clock.invalidate('trace', DOM); }) : undefined;
+    return need ? feed.want('trace', need, () => { dirty.current = true; clock.invalidate('trace', DOM); }) : undefined;
   }, [range]);
   // The scroll runs only while the trace is moving: the model running, and a range with a sweep (the days' trend stands still unless its strip goes on).
   const hold = useRef<{ release(): void } | null>(null);
   const sync = () => {
-    const f = latest.frame, run = !!f?.running && (now.current.range !== 'days' || now.current.stripDays) && !rest.resting;
+    const f = latest.frame, run = !!f?.running && (now.current.range !== 'days' || now.current.stripDays);
     if (run && !hold.current) hold.current = clock.hold('trace', { steady: true, draws: 'dom' }); else if (!run && hold.current) { hold.current.release(); hold.current = null; }
   };
   useEffect(() => {
-    const off = onFrame(() => { wall.current = clock.now(); sync(); if (rest.resting) return; dirty.current = true; clock.invalidate('trace', DOM); });
-    const wake = rest.listen(() => { wall.current = clock.now(); sync(); if (!rest.resting) { dirty.current = true; clock.invalidate('trace', DOM); } });
+    const off = onFrame(() => { wall.current = clock.now(); sync(); dirty.current = true; clock.invalidate('trace', DOM); });
     const offTl = timeline.onChange(() => { dirty.current = true; clock.invalidate('trace', DOM); });
     const tick = clock.on('tween', () => { if (dirty.current || hold.current) { dirty.current = false; draw(); } });
     wall.current = clock.now();
     sync();
-    return () => { off(); offTl(); tick(); wake(); hold.current?.release(); hold.current = null; };
+    return () => { off(); offTl(); tick(); hold.current?.release(); hold.current = null; };
   }, [h]);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { sync(); }, [range, stripDays]);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { ease.current.retarget(); dirty.current = true; clock.invalidate('trace', DOM); }, [range, chosen, smooth, ekg, lane, h, hid]);

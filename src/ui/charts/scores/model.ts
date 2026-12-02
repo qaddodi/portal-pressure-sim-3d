@@ -16,7 +16,7 @@ export type Level = 'none' | 'mild' | 'moderate' | 'severe';
 export interface ScoreFacts { bili?: number; albumin?: number; inr?: number; creatinine?: number; na?: number; dialysis?: boolean; ascites?: Level; he?: Level; bleeding?: boolean }
 export type Focus = 'preemptive' | 'recompensation' | 'elective' | null;
 /** `ascitesNote`: words for the ascites row where the level alone would not say it (controlled on diuretics, 2 points). `banded`: the bilirubin and INR are a band the card's back picked, not measured
- *  values (the gallery card, Fable rec 68): the band is said in words and no MELD is made of them. */
+ *  values (Fable rec 68): the band is said in words and no MELD is made of them. */
 export interface ScoresIn extends ScoreFacts { focus?: Focus; ascitesNote?: string; banded?: boolean }
 
 type Tone = 'ok' | 'mid' | 'hi';

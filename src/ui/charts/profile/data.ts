@@ -5,7 +5,7 @@ import { tenthGap } from '../../../engine/hales/core/gap.js';
 import type { EngineFrame } from '../../../engine/hales/host/protocol.d.ts';
 import { bakedHealthy } from '../baked/store.ts';
 import { engine } from '../../../engine/index.ts';
-import { goalOf, profileOf, spansFor, type Fp, type Goal, type Prof, type Span } from './model.ts';
+import { goalOf, profileOf, type Fp, type Goal, type Prof } from './model.ts';
 
 /** The profile's inputs from the three fingerprints a slide has: its own, the healthy one and (for `from`) the earlier state. null where the slide has no profile. */
 export function profileInputs(fp: Fp | null | undefined, healthy?: Fp | null, before?: Fp | null): { p: Prof; hl: Prof | null; bf: Prof | null; goal: Goal } | null {

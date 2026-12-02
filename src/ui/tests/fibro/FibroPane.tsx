@@ -4,7 +4,7 @@
 // it is drawn once and held. The number it shows is also what the figure's FibroScan probe shows (probe-state.ts).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { clock, DOM } from '../../../clock/frame.ts';
-import { latest } from '../../../engine/index.ts';
+import { latest, useEngine } from '../../../engine/index.ts';
 import { fibroRows } from '../readings-rows.ts';
 import { Chart, type ChartCtx } from '../../charts/Chart.tsx';
 import type { ChartPainter } from '../../charts/painter.ts';
@@ -25,7 +25,6 @@ import { fibroFrame, layoutOf, driftOf, MAP_RADIUS, type OrganId, type Layout } 
 import { setFibroProbe } from './probe-state.ts';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
 import { fadeAttrs } from '../../fade.tsx';
-import { useEngineAwake, useRest } from '../../cards/CardBoundary.tsx';
 
 const TAG = 'fibro';
 const { F: FIELDS, NB, t0: WAVE_T0 } = elastogramInputs();
@@ -53,13 +52,11 @@ function readingNow(slide = false): Reading {
   };
 }
 
-export function FibroPane({ plot, noteAside = false, slide = false, bar = true, platelets = false, organ: organAs }: PaneProps & { /** a widget card's own organ (its back's choice, docs/approved/card-controls.md); unset: the Tests card's */ organ?: OrganId; /** a slide's data card: the slide's own numbers (slide/pin.ts), no Liver/Spleen switch (2D createFibroScan switcher: false) */ slide?: boolean; /** a slide's tool.bar === false leaves the stiffness bar out; platelets: the slide's tiles name `plt` (the bar then says the platelets too) */ bar?: boolean; platelets?: boolean }) {
+export function FibroPane({ plot, noteAside = false, slide = false, bar = true, platelets = false, organ: organAs }: PaneProps & { /** a slide card's own organ (its back's choice, docs/approved/card-edit.md); unset: the Tests card's */ organ?: OrganId; /** a slide's data card: the slide's own numbers (slide/pin.ts), no Liver/Spleen switch (2D createFibroScan switcher: false) */ slide?: boolean; /** a slide's tool.bar === false leaves the stiffness bar out; platelets: the slide's tiles name `plt` (the bar then says the platelets too) */ bar?: boolean; platelets?: boolean }) {
   useSlidePin((s) => s.n);
   const testsOrgan = useTests((s) => s.fibro), setFibro = useTests((s) => s.setFibro), organ = organAs ?? testsOrgan;
   // the reading, as text: the pane re-renders only when a number or a word changes
-  // (a widget card's gate, cards/CardBoundary.tsx: an unseen card's map stands still and holds no clock; a Tests pane or a slide's card never rests)
-  const rest = useRest();
-  const json = useEngineAwake((s) => { void s.frames; return JSON.stringify(readingNow(slide)); });
+  const json = useEngine((s) => { void s.frames; return JSON.stringify(readingNow(slide)); });
   const r = useMemo(() => JSON.parse(json) as Reading, [json]);
   const model = organ === 'liver' ? r.lsm : r.ssm;
   // the map is drawn at the size the 2D stylesheet gives its box (.chart-box.fibroscan-box: 1.25 to 1 beside the tiles, the height left on a sheet), read by an observer
@@ -116,13 +113,12 @@ export function FibroPane({ plot, noteAside = false, slide = false, bar = true, 
   useEffect(() => {
     let hold: { release(): void } | null = null;
     const sync = () => {
-      const run = !!latest.frame?.running && !reducedMotion() && !document.hidden && !rest.resting;
+      const run = !!latest.frame?.running && !reducedMotion() && !document.hidden;
       if (run && !hold) hold = clock.hold(TAG, { steady: true, draws: 'dom' }); else if (!run && hold) { hold.release(); hold = null; }
     };
     sync();
     const tick = clock.on('tween', (f) => { sync(); if (dirty.current || hold) { dirty.current = false; draw(f.time); } });
-    const wake = rest.listen(() => { sync(); if (!rest.resting) { dirty.current = true; clock.invalidate(TAG, DOM); } });
-    return () => { tick(); wake(); hold?.release(); };
+    return () => { tick(); hold?.release(); };
   }, [draw]);
   // a change of exam shows its own number at once, never eased across from the other organ's; any change of what is shown draws again
   useEffect(() => { snap.current = true; dirty.current = true; clock.invalidate(TAG, DOM); }, [organ]);

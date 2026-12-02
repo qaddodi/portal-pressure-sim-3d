@@ -48,11 +48,7 @@ function Stepper({ label, less, more, unit, value, min, max, step, dp, onSet, cl
   );
 }
 
-export function AbdomenPane({ square, part = 'all' }: {
-  square?: number;
-  /** a widget card's face (no serum albumin or diuretics rows) or its back (only those rows); unset: the whole pane */
-  part?: 'all' | 'face' | 'back';
-}) {
+export function AbdomenPane({ square }: { square?: number }) {
   const json = useEngine((s) => { void s.frames; return JSON.stringify(viewNow()); });
   const v = useMemo(() => (json ? JSON.parse(json) as AbView : null), [json]);
   const [L, setL] = useState(5);
@@ -114,8 +110,6 @@ export function AbdomenPane({ square, part = 'all' }: {
       </button>
     </div>
   );
-  // (a widget card's back: the two rows alone, in the pane's own class so the stylesheet dresses them as it does in the pane)
-  if (part === 'back') return <div className={`ab ${host.view}`} data-pane="abdomen" data-part="back">{ctl}</div>;
   // (A slide's card has no 2D wrapper yet, so its belly keeps the size it is handed; in the Tests card the 2D stylesheet sizes it.)
   // 2D's own markup (instruments.js createAbdomen), laid out and dressed by the 2D stylesheet (.instrument-view.ab: the belly between the dial and the drain, the tap's tiles, then the two rows; two
   // columns on a wide sheet). The belly is 2D's element: the fluid rises by sliding up inside it (translate, whole percents), the litres, the grade and the daily balance written in it.
@@ -136,7 +130,7 @@ export function AbdomenPane({ square, part = 'all' }: {
               </div>
               {tap && <div className="ab-tap" role="status" data-on={tapOn ? '' : undefined} data-dose={removed > 5 ? '' : undefined}><div className="ab-tap-now"><b>{tap.removed}</b><span>{tap.dose}</span></div>{TAP_RESERVE.map((r, k) => <em key={k} className="ab-tap-hold" aria-hidden="true"><b>{r.removed}</b><span>{r.dose}</span></em>)}</div>}
               {/* (the dial stands only in the Tests card: the sheets hide it everywhere else (.ab-dial-box, app-08-cards.css), and a chart in a hidden box has no width, never draws, and held a
-                  slide's or a widget's card unseen for its longest wait, 1.2 s: owner 1 Dec, "the ascites card is sooo laggy to load") */}
+                  slide's card unseen for its longest wait, 1.2 s: owner 1 Dec, "the ascites card is sooo laggy to load") */}
               {!host.slide && (
                 <div className="ab-dial-box svg-gl-box" title={WORDS.dialTip}>
                   <Chart tag="ab-dial" painter={dialPainter} deps={[json]} label={`Intra-abdominal pressure ${Math.round(v.iap)} mmHg`}
@@ -168,7 +162,7 @@ export function AbdomenPane({ square, part = 'all' }: {
             <div className="ab-why">{v.why}</div>
           </div>
         </div>
-        {part === 'all' ? ctl : null}
+        {ctl}
       </div>
     </div>
   );

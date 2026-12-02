@@ -10,7 +10,6 @@ import { Chart, type ChartCtx } from '../Chart.tsx';
 import type { ChartPainter } from '../painter.ts';
 import { metricsOfFp, SPAN_S, vitalCells, vitalsFrame, vitalsLabel, vitalsShown, type Cell, type Strip } from './model.ts';
 import '../charts.css';
-import { useRest } from '../../cards/CardBoundary.tsx';
 
 type Rec = Record<string, unknown>;
 const EASE_S = 0.3;
@@ -25,8 +24,6 @@ export function VitalsCard({ tool, fp = null }: { tool: Rec; fp?: Rec | null }) 
   const ids = useMemo(() => vitalsShown(tool as { show?: unknown }), [tool]);
   const hold = tool.hold === true, rail = tool.rail === 'hb' ? 'hb' : null;
   const painter = useRef<ChartPainter | null>(null), ctx = useRef<ChartCtx | null>(null);
-  // (a widget card's gate, cards/CardBoundary.tsx: an unseen card's strip stands still and holds no clock, the record kept; a slide's card never rests)
-  const rest = useRest();
   const xs = useRef(new Map<string, never>()), shown = useRef(new Map<string, number>());
   const wall = useRef(0), at = useRef(0), moving = useRef(false), label = useRef('Vital signs');
   const synth = useRef<{ w: { x: number; ph: number; bpm: number }; times: number[]; at: number } | null>(null);
@@ -99,18 +96,17 @@ export function VitalsCard({ tool, fp = null }: { tool: Rec; fp?: Rec | null }) 
   useEffect(() => {
     startFeed();
     void feed.backfill(SPAN_S).then(() => clock.invalidate('vitals', DOM));
-    const release = feed.want('vitals', SPAN_S, () => { if (rest.resting) return; dirty.current = true; clock.invalidate('vitals', DOM); });
+    const release = feed.want('vitals', SPAN_S, () => { dirty.current = true; clock.invalidate('vitals', DOM); });
     let hd: { release(): void } | null = null;
     const sync = () => {
-      const f = latest.frame, run = !!f?.running && !rest.resting;
+      const f = latest.frame, run = !!f?.running;
       if (run && !hd) hd = clock.hold('vitals', { steady: true, draws: 'dom' }); else if (!run && hd) { hd.release(); hd = null; }
     };
-    const off = onFrame(() => { wall.current = clock.now(); sync(); if (!rest.resting) clock.invalidate('vitals', DOM); });
-    const wake = rest.listen(() => { wall.current = clock.now(); sync(); if (!rest.resting) { dirty.current = true; clock.invalidate('vitals', DOM); } });
-    const tick = clock.on('tween', () => { if (hd || (moving.current && !rest.resting) || dirty.current) { dirty.current = false; draw(); } });
+    const off = onFrame(() => { wall.current = clock.now(); sync(); clock.invalidate('vitals', DOM); });
+    const tick = clock.on('tween', () => { if (hd || moving.current || dirty.current) { dirty.current = false; draw(); } });
     wall.current = clock.now();
     sync();
-    return () => { off(); tick(); wake(); hd?.release(); release(); };
+    return () => { off(); tick(); hd?.release(); release(); };
   }, []);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { dirty.current = true; clock.invalidate('vitals', DOM); }, [fp, ids, hold, rail]);
 
