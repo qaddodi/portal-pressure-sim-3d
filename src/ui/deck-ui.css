@@ -118,9 +118,15 @@
 
 /* ── the presenter bar ── */
 /* the lens key joined to the pill (scene/labels/key-dock.ts, labels.css): the pill squares the side the key shares, and its own edge is the hairline between them; the corners ease as the key comes and goes */
-.deck-ui .dk-bar { transition: border-radius var(--d-small) var(--ease-arrive); }
-.deck-ui .dk-bar[data-keyed="side"] { border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; }
-.deck-ui .dk-bar[data-keyed="top"] { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
+/* The lens key stands IN the pill (Mohammad, 2 Dec: "the pill should expand to include the lens legend"): the pill's one glass face (.dk-bar::before, glass.css) reaches
+   --key-l px past its buttons to the left (--key-t up, on a sideways phone), set by PresenterBar from the key's box, and eases there as the key fades in and back as it
+   leaves. One surface, one border, one shadow: the key draws none of its own (labels.css). docs/approved/lens-key.md. */
+.deck-ui .dk-bar { --dk-face: calc(-1px - var(--key-t, 0px)) -1px -1px calc(-1px - var(--key-l, 0px)); }
+/* (the jump list hides the key: the glass draws back with it) */
+body:has(.deck-ui .pz-jump[data-open="true"]) .deck-ui .dk-bar { --dk-face: -1px; }
+/* (blur off: the same face, glass.css, with no blur; it eases its reach the same way) */
+html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--d-small) var(--ease); }
+@media (prefers-reduced-motion: reduce) { html[data-noglass] .deck-ui .dk-bar::before { transition: none; } }
 /* the 2D app's pill (.pz-bar.pzb-pill): 44 px tall, back, where you are, next, settings; a wide screen's lower right, a phone's inside the words card's foot */
 .dk-bar { position: absolute; z-index: 4; pointer-events: auto; box-sizing: border-box; }   /* above the cards: on a phone the pill stands inside the words card's foot, and the cards come after it in the page */
 .deck-ui .pz-jump { z-index: 5; }   /* the slide list over the pill */
@@ -248,7 +254,9 @@ body[data-card-zoom] .lb-key-layer .lb-key { opacity: 0; }   /* (the key fades i
 /* A zoomed card owns the screen: the slide pill fades with the veil and comes back as the card starts home (Plan 44: data-card-zoom is "" going in, "up" landed, "back" going home).
    The pill holds glass (its frost is .dk-bar::before, glass.css), so the whole never fades, or the frost would go flat on the first frame (deck-fade-blur.test.ts): its face and its parts do, on the veil's own timing.
    (!important: 2D's button rules are more specific and carry a transition list of their own.) While it is hidden it takes no touch, so a tap where it stood reaches the card or the veil, which both put the card home. */
-html:not([data-noglass]) .deck-ui .dk-bar::before { transition: opacity var(--d-zoom-out) var(--ease-arrive); }
+html:not([data-noglass]) .deck-ui .dk-bar::before { transition: opacity var(--d-zoom-out) var(--ease-arrive), inset var(--d-small) var(--ease); }
+/* (reduced motion: the glass takes the key in at once; the key's words still fade) */
+@media (prefers-reduced-motion: reduce) { html:not([data-noglass]) .deck-ui .dk-bar::before { transition: opacity var(--d-zoom-out) var(--ease-arrive); } }
 html:not([data-noglass]) .deck-ui .dk-bar > :not(.dk-settings), html:not([data-noglass]) .deck-ui .dk-bar .dk-settings > .ib { transition: opacity var(--d-zoom-out) var(--ease-arrive), scale var(--d-flip) var(--ease) !important; }
 html:not([data-noglass]) body[data-card-zoom]:not([data-card-zoom="back"]) .deck-ui .dk-bar::before { opacity: 0; transition-duration: var(--d-zoom-in); }
 html:not([data-noglass]) body[data-card-zoom]:not([data-card-zoom="back"]) .deck-ui .dk-bar > :not(.dk-settings),
@@ -283,6 +291,7 @@ html[data-noglass] .deck-ui .dk-bar[data-leaving] { opacity: 0; transition: opac
 /* ── the corner button that enlarges an instrument's card (2D app-09-tests.css .pz-zoomable > .pz-dh > .pz-zbtn): the rules are 2D's, with the header one box deeper (the words sit in .dk-in here);
    the icon swap follows the zoom (2D: .pz-zoomed on the app; here body[data-card-zoom], card-zoom.ts) ── */
 .pz.pz-wide .pz-data.pz-zoomable > .dk-in > .pz-dh { position: relative; padding-inline: calc(28px / var(--pz-z, 1)); }   /* (a long title wraps before the expand button's corner, 8 px short of it, and stays centered) */
+.pz.pz-wide .pz-data.pz-zoomable > .dk-in > .pz-dh:has(> .pz-hr:not([data-n="0"])) { padding-left: 0; }   /* (a head with readings is set at the left, so it keeps the room on the button's side only: its words start at the chart's own edge, not 28 px in; treatment card capture, 2 Dec; tests/card-head-edge.test.ts) */
 .pz.pz-wide .pz-data.pz-zoomable > .dk-in > .pz-dh > .pz-zbtn { display: grid; place-items: center; position: absolute; right: calc(-4px / var(--pz-z, 1)); top: 50%; translate: 0 -50%; width: calc(24px / var(--pz-z, 1)); height: calc(24px / var(--pz-z, 1)); margin: 0; padding: 0; border: 0; border-radius: calc(8px / var(--pz-z, 1)); background: none; color: var(--text-3); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease-arrive), color var(--d-small) var(--ease-arrive); }
 /* ── an instrument card's readings, in its header (2D app-11-deck-visuals.css `.pz-data.has-tool > .pz-dh > .pz-hr`): the same rules, one box deeper, because the header sits in `.dk-in` here.
    The 2D rules name the header as the card's direct child, so with the extra box none of them matched and `.pz-hr { display: none }` stood for every card: no instrument card showed its readings

@@ -50,6 +50,9 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['over-time-pane', 'src/ui/x.tsx',
     "import { useTrace } from './trace/store.ts'; const look = { tool: 'scope', label: 'Pressure over time' }; useTests.getState().show('scope'); const A = () => <section data-pane=\"scope\" />;",
     "const look = { tool: 'doppler', label: 'Doppler' }; const slide = { kind: 'scope', open: true }; useTests.getState().show('profile'); const A = () => <section data-pane=\"profile\" />; const mode = 'scope';"],
+  ['guessed-text-width', 'src/ui/charts/x/frame.ts',
+    'const cw = (t: unknown, f: number, b?: unknown) => String(t).length * f * (b ? 0.6 : 0.56);',
+    "import { measure } from '../measure.ts'; const cw = (t: unknown, f: number, b?: unknown) => measure(String(t), f, b ? 700 : 500); const n = rows.length * f;"],
 ];
 
 for (const [rule, path, bad, good] of CASES) {
