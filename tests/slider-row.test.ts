@@ -8,7 +8,7 @@ import { createElement } from 'react';
 import { createServer } from 'vite';
 
 test('keys: an arrow is a step, Shift with an arrow ten, Page a tenth, Home and End the ends; every value lands on a step inside the range', async () => {
-  const { keyValue, snap } = await import('../src/ui/controls/slider-keys.ts');
+  const { keyValue, snap } = await import('../src/ui/surface/gesture.ts');
   const G = await import('../src/ui/surface/gesture.ts');
   const r = { min: 0, max: 10, step: 0.1 };
   assert.equal(keyValue('ArrowRight', false, 5, r), 5.1);

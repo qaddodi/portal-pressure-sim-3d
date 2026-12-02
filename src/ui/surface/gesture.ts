@@ -86,3 +86,21 @@ export const GROW_STEPS = 10;
 export const STEPPER_IDLE_MS = 4000;
 /** How far either side of a drawn grip a press takes it (px): half the tap size, so a finger has 44 px and a mouse 24. */
 export const gripReach = (pointerType: string | undefined): number => (pointerType === 'mouse' ? 12 : 22);
+
+/** A slider's values (controls review C2): where a key or a step of − and + takes it, always on a step and inside the range (controls/SliderRow.tsx). */
+export interface Range { min: number; max: number; step: number }
+/** A value on the range's steps, inside it (the step's own decimals, so 0.1 + 0.2 reads 0.3). */
+export function snap(v: number, { min, max, step }: Range): number {
+  const n = step > 0 ? Math.round((v - min) / step) * step + min : v;
+  const dp = step > 0 ? (String(step).split('.')[1] ?? '').length : 6;
+  return Math.min(max, Math.max(min, +n.toFixed(dp)));
+}
+/** Where a key takes a slider (the gesture table's track keys: an arrow a step, Shift with an arrow GROW_STEPS, Page a tenth, Home and End the ends), or null. */
+export function keyValue(key: string, shift: boolean, v: number, r: Range): number | null {
+  const k = trackKey(key, shift);
+  if (!k) return null;
+  if (k.kind === 'start') return r.min;
+  if (k.kind === 'end') return r.max;
+  const by = k.kind === 'step' ? r.step : k.kind === 'grow' ? r.step * GROW_STEPS : Math.max(r.step, (r.max - r.min) / 10);
+  return snap(v + k.by * by, r);
+}

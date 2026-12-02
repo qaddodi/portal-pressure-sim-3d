@@ -10,8 +10,7 @@ import type { CSSProperties, KeyboardEvent, ReactNode, Ref } from 'react';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { fadeAttrs } from '../fade.tsx';
 import { Button } from '../surface/Button.tsx';
-import { STEPPER_IDLE_MS } from '../surface/gesture.ts';
-import { keyValue, snap, type Range } from './slider-keys.ts';
+import { keyValue, snap, STEPPER_IDLE_MS, type Range } from '../surface/gesture.ts';
 
 export interface SliderRowProps {
   name: ReactNode;
