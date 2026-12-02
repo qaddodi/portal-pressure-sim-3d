@@ -86,3 +86,10 @@ test('a newer build turns the build row\'s Update now and the Settings gear/tab 
   assert.match(rule, /color: var\(--accent\)/);
   assert.doesNotMatch(rule, /box-shadow|text-shadow|::before|::after|border-radius/, 'no glow, dot or badge');
 });
+
+test('Settings has no "What\'s wrong here?" row (Mohammad, 2 Dec); the report stays on the bar, the pill hold and the chord', () => {
+  const sheet = src('../src/ui/settings/SettingsSheet.tsx');
+  assert.doesNotMatch(sheet, /wrong here|WrongHere|pps\?*\.packet/i, 'no row, component or packet call in the Settings sheet');
+  assert.match(sheet, /if \(!email\) return null;/, 'with no feedback address the Send feedback row is simply absent');
+  assert.match(src('../src/ui/debug/packet/trigger.ts'), /Alt\+Shift/, 'the other ways to open the report are still there');
+});

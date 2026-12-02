@@ -98,13 +98,6 @@ function useFullscreen() {
   return { on, can, toggle: () => { void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => undefined); } };
 }
 
-/** "What's wrong here?" (2D main.js: after Send feedback, on the preview copy only, where the bug packet has loaded): the same sheet as holding the orange PREVIEW pill. */
-function WrongHere() {
-  const open = (window as unknown as { pps?: { packet?: { open?: () => void } } }).pps?.packet?.open;
-  if (!open) return null;
-  return <MenuItem icon="help" label="What's wrong here?" onClick={() => { useShell.getState().close(); open(); }} />;
-}
-
 /** Capture screen (3D only): one picture of the whole screen, for troubleshooting. The sheet lets go first, so it is not in the picture; the code is fetched when the row is first tapped. */
 function CaptureRow() {
   const talk = useTalkOn();
@@ -140,8 +133,8 @@ function Item({ row, push }: { row: Row; push(p: PageId): void }) {
   const l = row.label;
   if (l === 'Send feedback') {
     const email = feedbackEmail();
-    if (!email) return <WrongHere />;
-    return <><MenuItem icon="mail" label={l} onClick={() => { close(); void sendFeedback(email); }} /><WrongHere /></>;
+    if (!email) return null;
+    return <MenuItem icon="mail" label={l} onClick={() => { close(); void sendFeedback(email); }} />;
   }
   if (l === 'Enter full screen') {
     if (!fs.can) return /iPhone|iPod/.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches ? <small className="mm-role-note fs-hint">{FULLSCREEN.iphone}</small> : null;
