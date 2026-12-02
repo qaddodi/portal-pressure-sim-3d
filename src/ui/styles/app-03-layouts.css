@@ -48,64 +48,66 @@
 /* Where the side panel covers most of the figure, a scrim behind it closes it on a tap. */
 /* ── Phone (< 768): the figure takes the screen, the readout row under it; the side panel
    (chart | instruments) slides over from the right when the Chart button opens it ─ */
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .app { --top-h: 52px; --gap: 8px; }
-  .topbar { padding: calc(var(--safe-top) + 8px) calc(var(--safe-r) + 8px) 0 calc(var(--safe-l) + 8px); gap: 6px; }
-  .scenario-v { font-size: var(--fs-14); }
-  .top-right { gap: 0; flex: none; margin-left: 0; }
-  .top-right .ib, .top-right .pal-btn { width: 38px; min-width: 38px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app { --top-h: 52px; --gap: 8px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .topbar { padding: calc(var(--safe-top) + 8px) calc(var(--safe-r) + 8px) 0 calc(var(--safe-l) + 8px); gap: 6px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .scenario-v { font-size: var(--fs-14); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .top-right { gap: 0; flex: none; margin-left: 0; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .top-right .ib,
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .top-right .pal-btn { width: 38px; min-width: 38px; }
 
-  .stage-bar.top { height: 46px; padding: 0 8px; gap: 8px; }
-  .stage-bar.bottom { height: 56px; padding: 0 8px; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
-  .seg button { padding: 8px 12px; }
-  /* Three views (Anatomy · Circuit · Lobule) share the row with the Blood and lens buttons. */
-  #viewSeg button { padding: 8px 8px; font-size: var(--fs-14); }
-  .chip-btn { height: 34px; padding: 0 8px; }
-  #btnLayers #colorModeLabel { display: none; }
-  .legend .lg-title { display: none; }
-  .lg-scale { width: 88px; }
-  .lg-num { font-size: var(--fs-12); }
-  .zoom { display: none; }
-  .transport { gap: 4px; }
-  .transport .play { width: 40px; height: 40px; }
-  .stage-clock { display: block; position: absolute; left: 10px; bottom: calc(var(--vdock-top, 0px) + 8px); z-index: var(--z-hud); font-size: var(--fs-12); font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; pointer-events: none; }
-  .toolbar { justify-self: end; padding: 4px; gap: 2px; }
-  .tb-sep { display: none; }
-  .tool-card { left: 8px; bottom: calc(var(--vdock-top, 0px) + 8px); width: calc(100% - 16px); }
-  .stage-bar .lg-note { display: none; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-bar.top { height: 46px; padding: 0 8px; gap: 8px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-bar.bottom { height: 56px; padding: 0 8px; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .seg button { padding: 8px 12px; }
+/* Three views (Anatomy · Circuit · Lobule) share the row with the Blood and lens buttons. */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #viewSeg button { padding: 8px 8px; font-size: var(--fs-14); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .chip-btn { height: 34px; padding: 0 8px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #btnLayers #colorModeLabel { display: none; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .legend .lg-title { display: none; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .lg-scale { width: 88px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .lg-num { font-size: var(--fs-12); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .zoom { display: none; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .transport { gap: 4px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .transport .play { width: 40px; height: 40px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-clock { display: block; position: absolute; left: 10px; bottom: calc(var(--vdock-top, 0px) + 8px); z-index: var(--z-hud); font-size: var(--fs-12); font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; pointer-events: none; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .toolbar { justify-self: end; padding: 4px; gap: 2px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tb-sep { display: none; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tool-card { left: 8px; bottom: calc(var(--vdock-top, 0px) + 8px); width: calc(100% - 16px); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-bar .lg-note { display: none; }
 
-  .readouts { border-top: 1px solid var(--hairline); }
-  .app .panel, .app.dock-open .panel { width: min(440px, 100vw - 44px); padding-bottom: var(--safe-b); }
-  .dock-head .ib { display: none; }   /* no floating windows on a phone */
-  .dock-pane .chart-box { height: clamp(220px, 38vh, 340px); }
-  .modal > header { padding: 16px 20px 12px; }
-  .modal > .body { padding: 4px 20px 20px; }
-  .keys { column-count: 1; }
-  .toast-wrap { top: auto; bottom: calc(80px + var(--safe-b)); }
-  .p-body { padding: 4px 16px 24px; }
-  .changes { padding-left: 16px; padding-right: 16px; }
-  .range-wrap { --tw: 32px; --dot: 22px; }   /* (a bigger dot to grab on a phone; the drawing follows --tw, the box of the dot and its ring, and --dot, the dot itself) */
-  .range-wrap, input[type=range] { height: 32px; }
-  .section > summary { padding: 16px 0; min-height: 48px; }
-}
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts { border-top: 1px solid var(--hairline); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app .panel,
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.dock-open .panel { width: min(440px, 100vw - 44px); padding-bottom: var(--safe-b); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .dock-head .ib { display: none; }   /* no floating windows on a phone */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .dock-pane .chart-box { height: clamp(220px, 38vh, 340px); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .modal > header { padding: 16px 20px 12px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .modal > .body { padding: 4px 20px 20px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .keys { column-count: 1; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .toast-wrap { top: auto; bottom: calc(80px + var(--safe-b)); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .p-body { padding: 4px 16px 24px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .changes { padding-left: 16px; padding-right: 16px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .range-wrap { --tw: 32px; --dot: 22px; }   /* (a bigger dot to grab on a phone; the drawing follows --tw, the box of the dot and its ring, and --dot, the dot itself) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .range-wrap,
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) input[type=range] { height: 32px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .section > summary { padding: 16px 0; min-height: 48px; }
 /* The same bigger dot and bar wherever a finger is the pointer: a phone or an iPad held sideways (844 px and wider) had the 20 px mouse size. (The docked action card keeps its own 24 px.) */
 @media (pointer: coarse) {
   .range-wrap { --tw: 32px; --dot: 22px; }
   .range-wrap, input[type=range] { height: 32px; }
 }
 /* Phone in landscape: the figure fills the screen; the side panel slides over it */
-@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  .app { --top-h: 46px; --gap: 8px; }
-  .topbar { padding: calc(var(--safe-top) + 6px) calc(var(--safe-r) + 8px) 0 calc(var(--safe-l) + 8px); gap: 6px; }
-  .stage-bar.top { height: 44px; padding: 0 8px; }
-  .stage-bar.bottom { height: 52px; padding: 0 8px; grid-template-columns: auto minmax(0, 1fr); }
-  .zoom, .legend .lg-title, #btnLayers #colorModeLabel { display: none; }
-  .lg-scale { width: 110px; }
-  .toolbar { justify-self: end; }
-  .readouts { display: none; }
-  .app .panel, .app.dock-open .panel { width: min(420px, 62vw); }
-  .dock-pane .chart-box { height: clamp(200px, 60vh, 300px); }
-}
+:where(:root[data-layout="phone-side"]) .app { --top-h: 46px; --gap: 8px; }
+:where(:root[data-layout="phone-side"]) .topbar { padding: calc(var(--safe-top) + 6px) calc(var(--safe-r) + 8px) 0 calc(var(--safe-l) + 8px); gap: 6px; }
+:where(:root[data-layout="phone-side"]) .stage-bar.top { height: 44px; padding: 0 8px; }
+:where(:root[data-layout="phone-side"]) .stage-bar.bottom { height: 52px; padding: 0 8px; grid-template-columns: auto minmax(0, 1fr); }
+:where(:root[data-layout="phone-side"]) .zoom,
+:where(:root[data-layout="phone-side"]) .legend .lg-title,
+:where(:root[data-layout="phone-side"]) #btnLayers #colorModeLabel { display: none; }
+:where(:root[data-layout="phone-side"]) .lg-scale { width: 110px; }
+:where(:root[data-layout="phone-side"]) .toolbar { justify-self: end; }
+:where(:root[data-layout="phone-side"]) .readouts { display: none; }
+:where(:root[data-layout="phone-side"]) .app .panel,
+:where(:root[data-layout="phone-side"]) .app.dock-open .panel { width: min(420px, 62vw); }
+:where(:root[data-layout="phone-side"]) .dock-pane .chart-box { height: clamp(200px, 60vh, 300px); }
 
 /* Reduce Motion takes the movement out and keeps the fades (MOTION_HEAT_REVIEW P3): nothing glides, slides, grows or turns,
    but what appears or leaves still fades over its own short time rather than popping (a change of colour is a crossfade of two
@@ -327,17 +329,16 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .cmp-section { padding: 16px 20px; border-bottom: 1px solid var(--hairline); display: flex; flex-direction: column; gap: 12px; background: color-mix(in srgb, var(--accent) 3%, var(--surface)); }
 .cmp-top { display: flex; align-items: center; justify-content: space-between; }
 @media (max-width: 1100px) { .tl-pin span { display: none; } }
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .stage-bar.bottom { height: 54px; padding: 0 8px; }
-  .timeline { gap: 8px; }
-  .tl-speed, .tl-time { display: none; }
-  .timeline .play { width: 38px; height: 38px; }
-  /* Pinch zooms in and out; this button fits the figure back to the screen, so it stays on a phone. */
-  .stage-fit { right: 12px; bottom: 12px; width: 44px; height: 44px; }
-  .stage-fit :is(svg, .ic) { width: var(--ic-l); height: var(--ic-l); }
-  .stage-rotate { right: 12px; bottom: 68px; width: 44px; height: 44px; }
-  .stage-rotate :is(svg, .ic) { width: var(--ic-l); height: var(--ic-l); }
-}
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-bar.bottom { height: 54px; padding: 0 8px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .timeline { gap: 8px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tl-speed,
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tl-time { display: none; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .timeline .play { width: 38px; height: 38px; }
+/* Pinch zooms in and out; this button fits the figure back to the screen, so it stays on a phone. */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-fit { right: 12px; bottom: 12px; width: 44px; height: 44px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-fit :is(svg, .ic) { width: var(--ic-l); height: var(--ic-l); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-rotate { right: 12px; bottom: 68px; width: 44px; height: 44px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-rotate :is(svg, .ic) { width: var(--ic-l); height: var(--ic-l); }
 
 /* ── Shell (Phase D): top bar, Home, palette, chart, instruments ─── */
 .brand { cursor: pointer; }

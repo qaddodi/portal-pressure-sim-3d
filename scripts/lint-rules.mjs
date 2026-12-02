@@ -245,7 +245,7 @@ export const RULES = {
    *  action card, the main menu, Search, the pages, the timeline chart) no number of milliseconds is passed to clock.after, usePresence or an animate() duration, or given to a `*_MS`
    *  const. A token scaled by a factor (`D_SMALL * 0.6`) is a token; a token with ms added (`D_SMALL + 40`) is not. 0 (the next turn) is no duration. The 2D copies keep theirs. */
   'surface-motion-tokens': {
-    applies: (p) => !/\.copied\.|\/copied\//.test(p) && p !== 'src/ui/surface/motion.ts'
+    applies: (p) => !/\.copied\.|\/copied\//.test(p) && p !== 'src/ui/surface/motion.ts' && p !== 'src/ui/surface/gesture.ts'
       && (under(p, 'src/ui/surface', 'src/ui/treat', 'src/ui/history', 'src/ui/compare', 'src/ui/why') || SURFACE_FILES.has(p)),
     visit: (n) => {
       const ms = (e) => {
@@ -270,6 +270,17 @@ export const RULES = {
   'raw-button': {
     applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/surface', 'src/ui/debug') && !/\.copied\.|\/copied\//.test(p),
     visit: (n) => n.type === 'JSXOpeningElement' && n.name.type === 'JSXIdentifier' && n.name.name === 'button',
+  },
+  /** One answer to "is this touch mine" (controls review, 2 Dec 2026, rec 1): a selector list that names two or more kinds of control (`input`, `textarea`, `select`, `button`,
+   *  `a[href]`, editable text, a slider, a separator, `.range-wrap`) is written only in the gesture table, src/ui/surface/gesture.ts. Before it, 18 recognisers kept 12 such lists and
+   *  disagreed (a press just off a slide's slider zoomed the card). Ask the table: ownsDrag, isControl, above, keyTarget, or compose its exported lists. */
+  'touch-owner-list': {
+    applies: (p) => (under(p, 'src/ui') || under(p, 'src/scene')) && p !== 'src/ui/surface/gesture.ts' && !under(p, 'src/ui/debug') && !/\.(copied|generated)\.|\/copied\//.test(p),
+    visit: (n) => {
+      const texts = n.type === 'Literal' && typeof n.value === 'string' ? [n.value] : n.type === 'TemplateLiteral' ? n.quasis.map((q) => q.value.cooked ?? '') : [];
+      const kind = /^(input|textarea|select|button|a\[href\]|\[contenteditable|\[role="(slider|separator)"\]|\.range-wrap)(?![\w-])/;
+      return texts.some((t) => t.split(',').filter((part) => kind.test(part.trim())).length >= 2);
+    },
   },
   /** Over time left the Tests card (owner, 2 Dec: the stay over time is the Chart's, src/ui/bigtime). No source names the Tests pane `scope` (a look's `tool: 'scope'`, `show('scope')`, `data-pane="scope"`),
    *  its store `useTrace`, its pane or its switch (`OverTimePane`, `PressureTab`, `PRESSURE_VIEWS`). A slide tool of kind 'scope' is the endoscope's and is not this. */

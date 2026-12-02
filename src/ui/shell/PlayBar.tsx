@@ -24,8 +24,9 @@ import { NOT_MEASURABLE, PSG, psgAtTarget } from '../../engine/hv-flag.ts';
 
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { Row } from '../surface/Row.tsx';
+// (press and hold Play for the speed menu: the gesture table's hold, surface/gesture.ts)
+import { HOLD_MS } from '../surface/gesture.ts';
 const pb = UI.playbar;
-const HOLD_MS = 450;
 
 function SpeedMenu() {
   const { speed, lapse } = useShell((s) => s.transport);

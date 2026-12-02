@@ -194,8 +194,9 @@ test('the thumb bar is the sum of its rows, its strip has the room its drawing n
   assert.match(thumb, /border-radius:\s*var\(--r-sheet\) var\(--r-sheet\) 0 0/, 'round only at the dock\'s top');
   assert.match(thumb, /border-bottom:\s*0/);
   assert.match(css, /\.app\.thumb\.case-on \.vdock:not\(\.mini\) > \.thumb-bar \{[^}]*border-top-left-radius:\s*0/, 'the tab row is square at the top under the bar');
-  assert.match(css, /@media \(min-width: 700px\) and \(max-width: 1100px\) and \(orientation: portrait\) \{ \.case-layer\[data-thumb\] \.case-bar \{ left: 15%; right: 15%; \} \}/,
-    'an upright iPad: the bar at the dock\'s 70 %');
+  const pad = parseCss('case.css', css).find((r) => r.sel === '.case-layer[data-thumb] .case-bar' && r.layouts);
+  assert.deepEqual(pad?.layouts, ['tablet-tall'], 'an upright iPad: the bar at the dock\'s 70 %');
+  assert.deepEqual(pad?.decls.map((d) => `${d.prop}: ${d.value}`), ['left: 15%', 'right: 15%']);
 });
 
 test('the stop card leaves the figure its room: the same size, centred in what the card leaves (it pans, never zooms)', () => {

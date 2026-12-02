@@ -64,7 +64,8 @@ export function unitItems(items: readonly Item[], full: ReadonlyMap<string, read
 // names it beside the lens ("Pressure mmHg"); a reading label of that unit on a slide stands bare. A reading in some other unit than the key's
 // (a flow in L/min on a pressure figure) keeps its own, so it is never a bare number. The shared place: legend caption units are the table's source
 // (tests/labels-unit-key.test.ts holds the two together), and readings.ts, the key's model and the label sweeps all read these two functions.
-export const KEY_UNIT: Readonly<Record<string, string>> = { pressure: 'mmHg', drop: 'mmHg', delta: 'mmHg', since: 'mmHg', heat: 'mmHg', flow: 'L/min', oxygen: '%', velocity: 'cm/s' };
+// Velocity's key says "vs normal" (its colour is relative to each vessel's normal; Mohammad, 2 Dec, one set of key words), so it names no unit and a velocity reading says its cm/s.
+export const KEY_UNIT: Readonly<Record<string, string>> = { pressure: 'mmHg', drop: 'mmHg', delta: 'mmHg', since: 'mmHg', heat: 'mmHg', flow: 'L/min', oxygen: '%' };
 /** The unit a lens's key names beside its name, or null where it names none (the stream lenses, velocity's "vs normal", Anatomy). */
 export const keyUnit = (key: string | null | undefined): string | null => (key ? KEY_UNIT[key] ?? null : null);
 /** True where the key says the unit a label would carry ("% O₂" is the key's "%"). */

@@ -85,7 +85,6 @@
 .select { height: 32px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface); padding: 0 28px 0 12px; font-size: var(--fs-14); appearance: none; -webkit-appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2385878F' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 8px center; background-size: 14px; max-width: 100%; cursor: pointer; }
-@media (pointer: coarse) { .select { font-size: 16px; } }   /* (iPhone Safari zooms the page when a control under 16 px takes focus: the Doppler vessel list did; an iPad is not zoomed, and 16 px reads well there too) */
 @media (hover: hover) { .select:hover { border-color: var(--border-strong); } }
 
 /* SVG anatomy: organs are quiet solid forms (fill, a soft shade inside the edge, a crisp
@@ -421,10 +420,9 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .modal .body > div > :first-child { margin-top: 0; }
 .modal .lede { font-size: var(--fs-16); line-height: 1.55; color: var(--text); margin: 0 0 20px; text-wrap: pretty; }
 .modal [data-sec] { scroll-margin-top: 96px; }   /* (a jump to Keyboard shortcuts or References lands clear of the sticky header) */
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .cut-table th, .cut-table td:first-child { white-space: normal; }   /* (About, Status colors: its first column was wider than a phone's dialog) */
-  .cut-table td:first-child { min-width: 7.5em; }
-}
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .cut-table th,
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .cut-table td:first-child { white-space: normal; }   /* (About, Status colors: its first column was wider than a phone's dialog) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .cut-table td:first-child { min-width: 7.5em; }
 .modal p { line-height: 1.6; color: var(--text-2); margin: 0 0 12px; }
 /* A link in a dialog (the author's tools, PubMed) in the accent ink, underlined clear of the letters, not the browser's own blue and purple; the line eases on hover. */
 .modal a:not(.btn) { color: var(--accent-ink); text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: .18em; text-decoration-thickness: 1px; transition: none; }

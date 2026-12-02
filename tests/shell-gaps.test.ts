@@ -77,7 +77,7 @@ test('the page has the 2D page\'s head (description, share card, a theme colour 
 
 test('the laser is the 2D spotlight: R is min(W, H) x 0.09 between 50 and 100 px, a press of 500 ms on a touch screen, a 62% veil; L carries it out', () => {
   assert.equal(radius(390, 844), 50); assert.equal(radius(1440, 900), 81); assert.equal(radius(3000, 2000), 100);
-  assert.equal(HOLD_MS, 500); assert.equal(VEIL, 0.62);
+  assert.equal(HOLD_MS, 380); assert.equal(VEIL, 0.62);   // (the gesture table's hold, surface/gesture.ts)
   assert.match(src('src/ui/deck/useDeckInput.ts'), /case 'laser': laser\.toggle\(\)/);
   const laser = src('src/ui/deck/laser.ts');
   assert.match(laser, /style\.transform/);

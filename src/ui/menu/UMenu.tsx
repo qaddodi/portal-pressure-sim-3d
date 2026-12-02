@@ -47,6 +47,7 @@ import { restOpenList, showOpenPanel } from './open-scroll.ts';
 
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { Fade, fadeAttrs } from '../fade.tsx';
+import { OWNS_DRAG } from '../surface/gesture.ts';
 const PRESET_SUMMARY: Record<string, string> = Object.fromEntries((PRESETS as { id: string; summary?: string }[]).map((p) => [p.id, p.summary ?? '']));
 const TABS = [...(UI.menus.mainMenu.tabs as readonly { id: MenuTab; label: string }[]), { id: 'histories', label: 'Histories' }] as readonly { id: MenuTab; label: string }[];   // (the 2D menu has two lists; the third is this app's)
 const TAB_ICON: Record<MenuTab, string> = { present: 'projector', patients: 'scenario', histories: 'clock' };
@@ -270,7 +271,7 @@ export function UMenu() {
     if (!open) return;
     const typed = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
-      if (!ref.current || ref.current.contains(t) || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || e.key === ' ' || t?.closest?.('input, textarea, select, [contenteditable], .sf-layer')) return;
+      if (!ref.current || ref.current.contains(t) || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || e.key === ' ' || t?.closest?.(`${OWNS_DRAG}, .sf-layer`)) return;
       ref.current.querySelector<HTMLInputElement>('.um-q')?.focus();
     };
     addEventListener('keydown', typed, true);

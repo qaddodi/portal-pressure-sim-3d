@@ -8,13 +8,14 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { panelReach } from '../src/ui/surface/room.ts';
+import { layoutsOf, parseCss } from './css-parse.ts';
 
 const cssFiles = (dir: string): string[] => readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? cssFiles(p) : p.endsWith('.css') ? [p] : []; });
 const all = cssFiles('src/ui').map((f) => [f, readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')] as const);
 const shell = readFileSync('src/ui/shell/shell.css', 'utf8');
 const floating = readFileSync('src/ui/styles/app-07-floating.css', 'utf8');
 /** every innermost rule: its selector list and its body */
-const rules = all.flatMap(([f, css]) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ f, sel: m[1]!.trim().replace(/\s+/g, ' '), body: m[2]! })));
+const rules = all.flatMap(([f, css]) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ f, sel: layoutsOf(m[1]!.trim().replace(/\s+/g, ' ')).sel, body: m[2]! })));
 /** a rule that pins a surface to the screen's right edge (right from the safe area, and no left edge of its own) */
 const pinnedRight = (body: string) => /(^|;)\s*right:\s*calc\(var\(--safe-r/.test(body) && !/(^|;)\s*left:(?!\s*auto)/.test(body);
 
@@ -90,8 +91,8 @@ test('a surface across the middle leaves no room beside it (every dialog: Search
   assert.match(dialog, /className="sf-layer"[^>]*data-open=\{open\}/, 'the layer says it is open');
   for (const f of ['src/ui/search/SearchSheet.tsx', 'src/ui/shell/HelpSheets.tsx']) assert.match(readFileSync(f, 'utf8'), /<Dialog id="(search|guide)"/, f);
   // (the screens where Treat is a sheet across the foot: the pill fades under it there, by the very query that makes it one)
-  const sheetQ = /@media ([^{]+)\{[^@]*?\.panel, \.treat-card \{\s*top: auto !important; left: 0 !important; right: 0 !important;/.exec(readFileSync('src/ui/styles/app-07-floating.css', 'utf8'));
-  assert.ok(sheetQ, 'the query that makes Treat a sheet');
-  const q = sheetQ[1]!.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  assert.match(shell, new RegExp(`@media ${q} \\{\\s*\\.sh-root:not\\(\\[data-bottom="true"\\]\\):has\\(\\.treat-card\\[data-open="true"\\]\\) \\.zoom-pill \\{ opacity: 0; pointer-events: none; \\}`));
+  const treatSheet = parseCss('app-07-floating.css', floating).find((r) => r.sel === '.panel, .treat-card' && r.decls.some((d) => d.prop === 'top' && d.value === 'auto' && d.important) && r.decls.some((d) => d.prop === 'left' && d.value === '0'));
+  assert.ok(treatSheet?.layouts, 'the screens that make Treat a sheet');
+  const fade = parseCss('shell.css', shell).find((r) => r.sel === '.sh-root:not([data-bottom="true"]):has(.treat-card[data-open="true"]) .zoom-pill' && r.decls.some((d) => d.prop === 'opacity' && d.value === '0'));
+  assert.deepEqual(fade?.layouts, treatSheet.layouts, 'the pill fades on exactly the screens where Treat is a sheet');
 });

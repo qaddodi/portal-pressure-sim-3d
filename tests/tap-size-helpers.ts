@@ -2,6 +2,7 @@
 // an iPad and a mouse screen, and whether it clears the rule in docs/HUMANIZED-DESIGN.md section 3a (44 px on touch, 36 on a mouse; an invisible ring does not count).
 // A reader of rules, not a layout engine: a height that no rule states is estimated from font size, line height, padding and border and marked as estimated.
 import { readFileSync, readdirSync } from 'node:fs';
+import { layoutClassOf } from '../src/ui/layout/rules2d.ts';
 import { parseCss, stylesheets, splitSel, spec, cmpSpec, type Rule } from './css-parse.ts';
 
 export const TOUCH_MIN = 44, MOUSE_MIN = 36;
@@ -14,10 +15,13 @@ export const DEVICES: Device[] = [
 
 // ── media conditions ────────────────────────────────────────────────────────
 const px = (s: string): number => parseFloat(s);
-function mediaOk(ctx: string, d: Device): boolean {
+export function mediaOk(ctx: string, d: Device): boolean {
   if (!ctx) return true;
   for (const part of ctx.split(' && ')) {
     if (/^@(supports|layer|container)/i.test(part)) continue;
+    // a rule for some screen classes (css-parse.ts layoutsOf): it applies when the device is in one of them
+    const lay = /^@layout\(([^)]*)\)$/.exec(part);
+    if (lay) { if (!lay[1]!.split(',').map((x) => x.trim()).includes(layoutClassOf(d.w, d.h))) return false; continue; }
     const q = part.replace(/^@media\s*/i, '').trim();
     const ors = q.split(/\s*,\s*/);
     const okOr = ors.some((alt) => {

@@ -19,9 +19,7 @@
 }
 .sh-root:has(.sf-layer[data-open="true"]) .zoom-pill { opacity: 0; pointer-events: none; }
 /* (a phone held sideways still draws Treat as 2D's sheet across the foot, app-07-floating.css under this same query: no room beside it, the pill fades while it is up) */
-@media (max-width: 767px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape), (max-width: 1100px) and (orientation: portrait) {
-  .sh-root:not([data-bottom="true"]):has(.treat-card[data-open="true"]) .zoom-pill { opacity: 0; pointer-events: none; }
-}
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .sh-root:not([data-bottom="true"]):has(.treat-card[data-open="true"]) .zoom-pill { opacity: 0; pointer-events: none; }
 .sh-root [hidden] { display: none !important; }
 :where(.sh-root button) { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .sh-root :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

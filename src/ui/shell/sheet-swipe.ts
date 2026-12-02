@@ -10,6 +10,7 @@ import { releaseSpeed, carryCurve, cssCurve, isFlick, D_SMALL, SHEET_FLICK_MIN, 
 import { follow, glide, type Glide } from '../menu/motion.ts';
 
 import { clock } from '../../clock/frame.ts';
+import { ownsDrag, AXIS_AT, CLICK_SWALLOW_MS } from '../surface/gesture.ts';
 export interface SwipeOpts {
   /** the sheet is to be closed (the let-go is a close) */
   onClose(): void;
@@ -19,9 +20,8 @@ export interface SwipeOpts {
   prop?: 'translate' | 'transform';
 }
 
-const MOVE = 8, STRETCH = 0.25, CLICK_SWALLOW_MS = 350, AWAY_FALLBACK_MS = 700;
-/** Controls that keep their own drags: sliders, fields, editable text. */
-const OWN = 'input[type="range"], textarea, [contenteditable], [role="slider"], .range-wrap';
+// (how far a finger moves before the pull is decided, and the click swallowed after it: the gesture table, surface/gesture.ts)
+const MOVE = AXIS_AT, STRETCH = 0.25, AWAY_FALLBACK_MS = 700;
 
 interface Grab { via: 'pointer' | 'touch'; id: number; sc: HTMLElement | null; x: number; y: number; top: boolean; more: boolean; on: boolean; dy: number; t: number; h: number; here: number; trail: [number, number][]; m: ReturnType<typeof follow> | null }
 
@@ -58,7 +58,7 @@ export function attachSheetSwipe(panel: HTMLElement, o: SwipeOpts): () => void {
 
   const down = (via: 'pointer' | 'touch', id: number, x: number, y: number, t: Element | null) => {
     s = null;
-    if (!t || (o.enabled && !o.enabled()) || t.closest(OWN)) return;
+    if (!t || (o.enabled && !o.enabled()) || ownsDrag(t)) return;
     // (where the sheet stands and how tall it is, read at the touch, never in the moves that follow)
     const sc = scroller(panel, t);
     s = { via, id, sc, x, y, top: !sc || sc.scrollTop <= 0, more: !!sc && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 1, on: false, dy: 0, t: 0, h: panel.offsetHeight, here: run ? off : 0, trail: [], m: null };

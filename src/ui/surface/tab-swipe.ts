@@ -8,12 +8,13 @@
 // finger moves.
 // @ts-ignore plain JS copied from the 2D app
 import { ownsSideways, pageGo } from '../menu/swipe.copied.js';
+import { OWNS_DRAG } from './gesture.ts';
 // @ts-ignore plain JS copied from the 2D app
 import { releaseSpeed, carryCurve, cssCurve, D_SMALL } from '../tests/copied/ease.copied.js';
 import { follow, glide, type Glide } from '../menu/motion.ts';
 import { clock } from '../../clock/frame.ts';
 
-const owns = ownsSideways as unknown as (el: EventTarget | null, o: { stop: Element; scrollers?: boolean }) => boolean;
+const owns = ownsSideways as unknown as (el: EventTarget | null, o: { own: string; stop: Element; scrollers?: boolean }) => boolean;
 
 export interface TabSwipeApi<T> {
   /** the swipe is on now (read at the touch): an open surface with nothing over its tabs */
@@ -73,7 +74,7 @@ export function attachTabSwipe<T>(el: HTMLElement, api: TabSwipeApi<T>): () => v
 
   const onStart = (e: TouchEvent) => {
     // (A second swipe before the first has settled finishes the first once it moves, not on the touch: a tap leaves the panes easing.)
-    const ok = e.touches.length === 1 && api.enabled() && !owns(e.target, { stop: el, ...(api.scrollers === false ? { scrollers: false } : null) });
+    const ok = e.touches.length === 1 && api.enabled() && !owns(e.target, { own: OWNS_DRAG, stop: el, ...(api.scrollers === false ? { scrollers: false } : null) });
     const t0 = e.touches[0]!;
     sw = ok ? { x: t0.clientX, y: t0.clientY, t: clock.now(), on: false, dx: 0, w: 0, carry: 0, trail: [], i: 0, j: 0, cur: null, nb: null, peerId: null, mc: null, mn: null } : null;
     if (sw) api.touch?.();

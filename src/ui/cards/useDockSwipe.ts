@@ -4,11 +4,12 @@ import { reduced } from '../a11y/motion.ts';
 
 /** When the last dock drag let go (ms): the click that follows is not a tap. */
 export let lastDockEnd = -1e9;
-export const justDocked = () => clock.now() - lastDockEnd < 400;
+export const justDocked = () => clock.now() - lastDockEnd < CLICK_SWALLOW_MS;
 
 import { ownsTouch, axisStart, axisOf, axisEnd } from './swipe-own.ts';
 
 import { clock } from '../../clock/frame.ts';
+import { CLICK_SWALLOW_MS } from '../surface/gesture.ts';
 /** What a touch that starts on it stays its own: the slide surface's real controls (swipe-own.ts), and the wallet strip, which has its own vertical swipe. */
 const own = (t: Element | null) => ownsTouch(t) || !!t?.closest?.('.dk-strip, [data-no-dock]');
 

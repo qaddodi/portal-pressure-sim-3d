@@ -148,16 +148,16 @@ test('a slide that names parts of the figure dims the others to 65 %; with nothi
   assert.ok(title.ctl.out.every((d) => d.alpha === 1), 'nothing named, nothing dim');
 });
 
-test('the figure key stands where the 2D app docks it, clear of every label, and fades with the labels', () => {
+test('the figure key stands beside the slide pill (key-dock.ts dockKey), clear of every label, and fades with the labels', () => {
   for (const screen of Object.keys(SCREENS) as (keyof typeof SCREENS)[]) {
     const h = harness(screen, 3);
     h.ctl.setState({ ...NO_STATE, named: h.lab.named, cath: h.lab.cath, key: 'velocity' });
-    h.ctl.setKeyNatural(180, 30); h.ctl.setKeySize(180, 30);
+    h.ctl.setKeySize(150, 30);
     h.settle();
     const key = h.ctl.out.find((d) => d.kind === 'key')!;
     assert.ok(key, `${screen}: the key is drawn`);
-    const want = dockKey({ vp: SCREENS[screen], words: h.plan.cards.find((c) => c.slot === 'words')?.rect ?? null, natural: { w: 180, h: 30 }, wrapped: { w: 180, h: 30 } });
-    assert.deepEqual([key.x, key.y, key.w, key.h].map(Math.round), [want.box.x0, want.box.y0, want.box.x1 - want.box.x0, want.box.y1 - want.box.y0].map(Math.round), `${screen}: at its 2D dock`);
+    const want = dockKey({ vp: SCREENS[screen], size: { w: 150, h: 30 } });
+    assert.deepEqual([key.x, key.y, key.w, key.h].map(Math.round), [want.box.x0, want.box.y0, want.box.x1 - want.box.x0, want.box.y1 - want.box.y0].map(Math.round), `${screen}: beside its pill`);
     const kb: Box = { x0: key.x, y0: key.y, x1: key.x + key.w, y1: key.y + key.h };
     for (const d of h.ctl.out) if (d.kind !== 'key') assert.ok(!hits(kb, { x0: d.x, y0: d.y, x1: d.x + d.w, y1: d.y + d.h }), `${screen}: ${d.id} overlaps the key`);
     h.ctl.setState({ ...NO_STATE, named: new Set(), cath: null, key: null });
@@ -170,7 +170,7 @@ test('the key belongs to its slide: a slide with no key withdraws it at once, wh
   for (const screen of Object.keys(SCREENS) as (keyof typeof SCREENS)[]) {
     const h = harness(screen, 3);
     h.ctl.setState({ ...NO_STATE, named: h.lab.named, cath: h.lab.cath, key: 'velocity' });
-    h.ctl.setKeyNatural(180, 30); h.ctl.setKeySize(180, 30);
+    h.ctl.setKeySize(150, 30);
     h.settle();
     assert.ok(h.ctl.out.some((d) => d.kind === 'key' && d.alpha > 0.99), `${screen}: the key stands`);
     // the next slide has no key, and its camera is on the move (a slide change always moves it): the key must not wait for the picture to come to rest

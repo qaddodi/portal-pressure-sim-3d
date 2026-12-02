@@ -1,23 +1,17 @@
-// The figure key: a slide's colour key, drawn small on the figure instead of in the teaching card (Mohammad, 15 Oct, 2D app). Pure:
-// the words and colours of a key for a lens in a look. Its words are the 2D app's (names.copied.ts LENS_KEY). Its COLOURS are the lens colour key's
-// own (scene/lenses/legend.ts: the ramps the vessels are painted from, through the vessels' transform), never the 2D table: a key that kept its own
-// copy drew green for Pressure drop while the vessels were purple (Mohammad, 22 Nov). `tests/key-colours.test.ts` fails on any divergence.
+// The figure key: a slide's colour key, beside the slide pill (Mohammad, 2 Dec 2026, option B; key-dock.ts). Pure: the words, numbers and colours of a key for a lens in a look,
+// all the free play legend's (scene/lenses/legend.ts: the ramps the vessels are painted from, through the vessels' transform). Its colours once came from a second 2D table and drew
+// green for Pressure drop while the vessels were purple (22 Nov); its words and numbers did until 2 Dec. `tests/key-colours.test.ts` and `tests/key-one-model.test.ts` fail on any divergence.
 import { LABEL_NAMES } from './names.copied.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { rampStops as lensRampStops, deltaStops, legendFor, LG_MAX } from '../lenses/legend.ts';
 import type { LensId } from '../lenses/model.ts';
-import { figureHex } from '../vessels/cel-ink.ts';
-import { keyUnit } from './unit-rule.ts';
-
-export type Scheme = 'light' | 'soft' | 'dark';
-export const schemeOf = (look: LookId): Scheme => (look === 'light' ? 'light' : look === 'soft' ? 'soft' : 'dark');
 
 export interface KeyModel {
   lens: string;
   /** The lens's name, capitalised ("Pressure"). */
   name: string;
-  /** A colour scale (a CSS gradient) or named swatches. */
-  scale: { gradient: string; lo: string; hi: string; /** the pressure drop key names its ends; the other scales are a bar alone */ ends: boolean } | null;
+  /** A colour scale (a CSS gradient) with its end numbers (the free play legend's first and last: 0 and 30 mmHg; lens key study, 2 Dec), or named swatches. */
+  scale: { gradient: string; lo: string; hi: string; /** the legend's middle word (Normal, 0) and the bar in two halves around it */ mid?: string; halves?: [string, string] } | null;
   swatches: { colour: string; label: string; short?: string }[] | null;
   /** The unit the lens counts in, said beside its name once: the reading labels of that unit stand bare (unit-rule.ts); null for a lens that counts in none. */
   unit: string | null;
@@ -25,11 +19,6 @@ export interface KeyModel {
   aria: string;
 }
 
-/** The 2D app names the ends of the pressure-drop key only ("a bare green bar did not say which end was which", 17 Oct design review). */
-const ENDS = new Set(['drop']);
-
-type Table = Record<string, string>;
-const colours = (scheme: Scheme): Table => LABEL_NAMES.KEY_COLOURS[scheme] as unknown as Table;
 
 /** The key's gradient for a ramp lens in a look: the legend's own stops (the vessels' colours), in OKLab like the legend bar. */
 export function gradientOf(lens: string, look: LookId): string {
@@ -37,44 +26,44 @@ export function gradientOf(lens: string, look: LookId): string {
   return `linear-gradient(in oklab to right, ${stops.map(([c, at]) => `${c} ${+at.toFixed(1)}%`).join(', ')})`;
 }
 
-/** Short names the 2D table never gave (Mohammad, 28 Nov: "fit almost always"): a key too wide for the card's foot
- *  wears them before it leaves it (key-dock.ts). The long word stays the screen reader's. */
-const SHORT_MORE: Record<string, Record<string, string>> = { direction: { Hepatopetal: 'To liver' }, system: { 'Collateral or shunt': 'Shunt' } };
-const shorten = (lens: string, label: string, own?: string): string | undefined => own ?? SHORT_MORE[lens]?.[label];
+/** Short names for the two-line form (a phone, an upright iPad, a phone on its side: key-dock.ts keyFormOf), decided by the screen, never by what happens to fit
+ *  (Mohammad, 28 Nov: "fit almost always"). The long word stays the screen reader's. */
+const SHORT: Record<string, Record<string, string>> = { system: { 'Collateral or shunt': 'Shunt' } };
 
+/** The key's name where the lens's own name needs a word more on a slide (Mohammad, 2 Dec: "not ammonia" stays in First pass's name). */
+const KEY_NAME: Partial<Record<string, string>> = { firstpass: 'First pass, not ammonia' };
+
+/** Two half bars (low to the middle, the middle to high) for a scale whose legend names its middle (Velocity's Normal, Change's 0). */
+function halves(stops: [string, number][]): [string, string] {
+  const css = (list: [string, number][]) => `linear-gradient(in oklab to right, ${list.map(([c, at]) => `${c} ${+at.toFixed(1)}%`).join(', ')})`;
+  return [css(stops.filter(([, p]) => p <= 50).map(([c, p]) => [c, p * 2])), css(stops.filter(([, p]) => p >= 50).map(([c, p]) => [c, (p - 50) * 2]))];
+}
+
+/**
+ * The one key of a lens (lens key study, 2 Dec 2026; Mohammad picked one set of words): its name, unit, numbers and colours are the free play legend's (lenses/legend.ts legendFor),
+ * wherever it stands: beside the slide pill, in the instrument card's first row, or in the lens button. Root cause it replaces: a slide's key read the 2D app's copied table, so it
+ * said other words than free play, had no numbers, and called Velocity's relative colour cm/s.
+ */
 export function keyModel(lens: string | null, look: LookId): KeyModel | null {
   if (!lens) return null;
-  // (the two lenses the 2D key table never named: Since colours the vessels as Change does, so its key is Change's; System's key is the legend's three dots)
-  if (lens === 'since') return { ...keyModel('delta', look)!, lens };
-  if (lens === 'system') {
-    const dots = legendFor('system', look).dots!;
-    const aria = 'Vessels colored by system: portal, systemic, and the collaterals and shunts between them';
-    return { lens, name: 'System', scale: null, unit: null, aria,
-      swatches: dots.map((d) => ({ colour: d.colour, label: d.name, ...(shorten('system', d.name) ? { short: shorten('system', d.name)! } : {}) })) };
-  }
-  const spec = (LABEL_NAMES.LENS_KEY as unknown as Record<string, { name: string; ramp?: string; lo?: string; hi?: string; swatches?: { cssVar: string; label: string; short?: string }[] }>)[lens];
-  if (!spec) throw new Error(`no figure key for the lens "${lens}"`);
-  const name = spec.name[0].toUpperCase() + spec.name.slice(1);
-  if (spec.ramp) {
+  if (!KEY_LENSES.includes(lens)) throw new Error(`no figure key for the lens "${lens}"`);
+  const g = legendFor(lens as LensId, look), name = KEY_NAME[lens] ?? g.name;
+  // (Congestion counts from a reference: its unit is the title's, "mmHg above healthy"; every other ramp's is the caption's)
+  const unit = g.title ? (lens === 'heat' ? g.title[1] : (g.caption ?? g.title)[1]) || null : null;
+  if (g.bar) {
+    const nums = g.bar.nums, lo = nums[0]!.text, hi = nums.at(-1)!.text, mid = nums.find((n) => n.at === 50 && !n.optional)?.text;
+    const ramp = lens === 'since' ? 'delta' : lens;
     return {
-      lens, name, swatches: null, unit: keyUnit(lens),
-      scale: { gradient: gradientOf(spec.ramp, look), lo: spec.lo!, hi: spec.hi!, ends: ENDS.has(lens) },
-      aria: `Vessels colored by ${spec.name}${keyUnit(lens) ? `, in ${keyUnit(lens)}` : ''}, ${spec.lo} to ${spec.hi}`,
+      lens, name, swatches: null, unit,
+      scale: { gradient: gradientOf(ramp, look), lo, hi, ...(mid ? { mid, halves: halves(g.bar.stops) } : {}) },
+      aria: `Vessels colored by ${name.toLowerCase()}${unit ? `, ${unit}` : ''}: ${lo}${mid ? ` through ${mid}` : ''} to ${hi}`,
     };
   }
-  const t = colours(schemeOf(look));
-  // Velocity's two ends are the ends of its ramp (what the vessels wear); every other swatch is a token colour put through the vessels' transform, as the legend's dots are.
-  const vel = lens === 'velocity' ? lensRampStops(look, 'velocity', 1) : null;
+  const dots = g.dots ?? [];
   return {
-    lens, name, scale: null, unit: keyUnit(lens),
-    swatches: spec.swatches!.map((s, i) => {
-      const token = t[s.cssVar.replace(/^--/, '')];
-      if (!token) throw new Error(`no colour for ${s.cssVar} in the key of "${lens}"`);
-      const colour = vel ? vel[i === 0 ? 0 : vel.length - 1]![0] : figureHex(token, look);
-      const short = shorten(lens, s.label, s.short);
-      return { colour, label: s.label, ...(short ? { short } : {}) };
-    }),
-    aria: `Vessels colored by ${spec.name}`,
+    lens, name, scale: null, unit: null,
+    swatches: dots.map((d) => ({ colour: d.colour, label: d.name, ...(SHORT[lens]?.[d.name] ? { short: SHORT[lens]![d.name]! } : {}) })),
+    aria: `Vessels colored by ${name.toLowerCase()}: ${dots.map((d) => d.name).join(', ')}`,
   };
 }
 
@@ -84,8 +73,9 @@ export const KEY_LENSES: readonly string[] = [...KEY_LENSES_2D, 'since', 'system
 /** Whether a lens colours the figure (so it must have a key): every lens but Anatomy, which keeps the vessels' own tones. `tests/labels-deck-key.test.ts` pins that each of these is in KEY_LENSES. */
 export const lensColours = (lens: LensId): boolean => lens !== 'neutral';
 
-/** Where a lens's key stands (Mohammad, 22 Nov: "just choose best location"). The stream lenses name the same things the instrument card beside them counts (Origin: the inflows, First pass: the clearance), so
- *  their key is the first row of that card and comes and goes with it; a ramp (pressure, drop, flow, heat) explains the figure's colouring, so it stands in the foot of the story card (key-dock.ts). docs/HUMANIZED-DESIGN.md has the rule. */
+/** Where a lens's key stands (Mohammad, 22 Nov: "just choose best location"). The stream lenses name the same things the instrument card beside them counts
+ *  (Origin: the inflows, First pass: the clearance), so their key is the first row of that card and comes and goes with it; every other key stands beside the
+ *  slide pill, joined to it (2 Dec, option B; key-dock.ts). docs/HUMANIZED-DESIGN.md has the rule. */
 export const CARD_KEY_LENSES: readonly string[] = ['origin', 'firstpass'];
 export const keyPlace = (lens: string): 'card' | 'dock' => (CARD_KEY_LENSES.includes(lens) ? 'card' : 'dock');
 
@@ -96,6 +86,3 @@ export const keyPlace = (lens: string): 'card' | 'dock' => (CARD_KEY_LENSES.incl
  */
 export const keyNameShown = (lensName: string, controls: readonly string[]): boolean => !controls.includes(lensName.trim().toLowerCase());
 
-/** What a key can give up to stand in the teaching card (Mohammad, 28 Nov: "drop cm/s and stuff"): its unit,
- *  then (named swatches only: their words say it) its name too. A ramp keeps its name, a bar alone says nothing. */
-export const keyLeans = (m: KeyModel): { unit: boolean; bare: boolean } => ({ unit: !!m.unit, bare: !!m.swatches });

@@ -11,7 +11,8 @@
 // @ts-ignore plain JS copied from the 2D app
 import { releaseSpeed, carryCurve, cssCurve, D_SMALL, EASE_ARRIVE } from '../tests/copied/ease.copied.js';
 import { follow, glide, type Glide } from '../menu/motion.ts';
-import { PULL_AWAY_FALLBACK_MS, PULL_CLICK_SWALLOW_MS } from './motion.ts';
+import { PULL_AWAY_FALLBACK_MS } from './motion.ts';
+import { ownsDrag, AXIS_AT, CLICK_SWALLOW_MS } from './gesture.ts';
 import { readStyle } from '../layout-snap.ts';
 import { clock } from '../../clock/frame.ts';
 import { releaseTo, type Detent } from './sheet-stops.ts';
@@ -36,8 +37,6 @@ export interface PullApi {
   tag?: string;
 }
 
-// Controls that keep their own drags: fields, sliders, an editable text.
-const FIELDS = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]), select, textarea, [role="slider"], [contenteditable], .range-wrap, .stent-editor';
 // The scrolling box under the finger, if there is one (2D dock-sheet.js scroller): a pull that starts in content scrolled away from its top scrolls it back first, it never moves the sheet.
 const scroller = (t: Element, card: HTMLElement): HTMLElement | null => {
   for (let n: Element | null = t; n && n !== card; n = n.parentElement) {
@@ -45,7 +44,7 @@ const scroller = (t: Element, card: HTMLElement): HTMLElement | null => {
   }
   return null;
 };
-const MOVE = 6, RUBBER = 60;
+const MOVE = AXIS_AT, RUBBER = 60;
 const ty = (el: HTMLElement) => (v: number) => { el.style.translate = v ? `0px ${v}px` : ''; };
 const TAIL = '--sheet-tail';
 const tail = (el: HTMLElement, px: number) => { if (px > 0) el.style.setProperty(TAIL, `${Math.ceil(px)}px`); else el.style.removeProperty(TAIL); };
@@ -75,7 +74,7 @@ export function attachSheetPull(card: HTMLElement, pos: HTMLElement, api: PullAp
   const onDown = (e: PointerEvent) => {
     if (st || !api.enabled() || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const t = e.target as Element | null;
-    if (!t || t.closest(FIELDS)) return;
+    if (!t || ownsDrag(t)) return;
     const h = api.heights(), sc = scroller(t, card);
     const carry = run ? off : 0;
     if (run) { run.stop(); run = null; }
@@ -121,7 +120,7 @@ export function attachSheetPull(card: HTMLElement, pos: HTMLElement, api: PullAp
     if (!s || (e && e.pointerId !== s.id)) return;
     st = null;
     if (!s.moved) return;
-    swallow = clock.now() + PULL_CLICK_SWALLOW_MS;
+    swallow = clock.now() + CLICK_SWALLOW_MS;
     s.m?.flush(); s.m?.stop();
     // (px per ms down, as the finger lifted)
     const speed: number = releaseSpeed(s.trail, clock.now());
