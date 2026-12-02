@@ -3,8 +3,6 @@
 
 /** An element's box on the page, in CSS px (transforms included). */
 export const readBox = (el: Element): DOMRect => el.getBoundingClientRect();
-/** The box of anything that has one (an element, or the stand-in a test gives the card zoom): the read, written once here. */
-export const readRect = <R>(el: { getBoundingClientRect(): R }): R => el.getBoundingClientRect();
 /** An element's computed style. */
 export const readStyle = (el: Element, pseudo?: string): CSSStyleDeclaration => getComputedStyle(el, pseudo);
 /** The box of a run of text inside a text node, or of one word of it: one rect per line the run covers. */

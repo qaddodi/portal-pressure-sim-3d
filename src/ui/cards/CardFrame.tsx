@@ -11,7 +11,7 @@ import { CREDIT } from '../shell/words.ts';
 import { layoutOf, radius, isSideways } from '../layout/rules2d.ts';
 import { centredKind, centredBox, panelVisual, footRadius } from '../layout/plan.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
-import { carrierZoomOf, scaleOf } from '../charts/fit.ts';
+import { scaleOf } from '../charts/fit.ts';
 import { heldBy, openCharts } from './card-want.ts';
 import { CONTENT_RESIZED } from './content-resized.ts';
 import { beginSink, beginReveal, finishSink, finishReveal, settle, committed, shiftWords, type GlideHost } from './card-glide.ts';
@@ -176,7 +176,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
       // A pass the observer makes after the card landed fits to the box the card LANDED with when that is the smaller room (the box never grows, so what came after the lock, a late row, a title re-broken, a table's heads
       // set again, zooms down into it instead of standing clipped: A-D1, A-D2, C-D1 of capture 3531bdfa).
       if (card && cs && centredKind(entry.id) === 'panel') {
-        const screenRoom = centredBox(vp, 'panel', panelVisual({ id: entry.id, visual })).maxH, size = () => el.getBoundingClientRect().height / (scaleOf(el) * carrierZoomOf(el)) + pad + 2 + heldBy(el);   // (+ what a picture held to its room still wants: the content zooms down until the picture has its height, never drawn past the panel, Plan 43)
+        const screenRoom = centredBox(vp, 'panel', panelVisual({ id: entry.id, visual })).maxH, size = () => el.getBoundingClientRect().height / scaleOf(el) + pad + 2 + heldBy(el);   // (+ what a picture held to its room still wants: the content zooms down until the picture has its height, never drawn past the panel, Plan 43)
         const landed = !full && gate.current && box.current.key === lockKey && box.current.h > 0 ? box.current.h : Infinity;
         const room = Math.min(screenRoom, landed);
         const cur = parseFloat(card.style.getPropertyValue('--pz-fit')) || 1;
@@ -188,7 +188,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
         let k = full ? 1 : cur, hgt = size();
         for (let n = 0; n < 8 && hgt > room && k > floor; n++) { k = Math.max(floor, k * Math.min(0.97, (room / hgt) ** 0.9)); card.style.setProperty('--pz-fit', k.toFixed(3)); hgt = size(); }
       }
-      const h = Math.ceil(el.getBoundingClientRect().height / (scaleOf(el) * carrierZoomOf(el)) + pad) + 2;   // (a card zoom is a transform: its rect is that many times the card's own height)
+      const h = Math.ceil(el.getBoundingClientRect().height / scaleOf(el) + pad) + 2;   // (a card zoom is a transform: its rect is that many times the card's own height)
       // The box is decided once (box-lock.ts, Plan 45): once the card is let in, a measure the observer makes (a reading changed its width, a chart drew, a font swapped) never shrinks it or moves it;
       // a taller one still grows it by the glide (words are never clipped) and is logged for the audit. A new key, width, step or viewport (this effect's own first pass) takes the lock again.
       if (waitsForCharts(fresh, gate.current, openCharts(el))) { waitsCharts.current = true; return; }
