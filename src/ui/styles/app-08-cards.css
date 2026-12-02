@@ -285,7 +285,7 @@ canvas.wgl.wgl, canvas.wgl.wgl + canvas.trace-gl { position: absolute; left: cal
   .picking .instr-tab:not([aria-selected="true"]) { box-shadow: none; color: var(--accent-ink); }
   :is(.treat-tabs, .ws-tabs) { margin: 2px 12px 10px; gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface-2); }   /* (Treat's tabs wear the phone's one segmented pill on every screen, 16 Nov 2026; Tests' row wears it too since 27 Nov: one tab look for every panel, text or icon, PanelHead's Tabs. Shown by the raised part and weight, never an underline: review ST-14.) */
   :is(.treat-tabs, .ws-tabs) .instr-tab, :is(.treat-tabs, .ws-tabs) .instr-tab[aria-selected="true"] { flex: 1 1 0; justify-content: center; height: 30px; margin-left: 0; padding: 0 8px; border-radius: 7px; font-weight: 600; color: var(--text-2); }
-  :is(.treat-tabs, .ws-tabs) .instr-tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); }
+  :is(.treat-tabs, .ws-tabs) .instr-tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-raised); }
   @media (forced-colors: none) { .instr-tabs:is(.treat-tabs, .ws-tabs).seg-glide::before { display: block; } .instr-tabs:is(.treat-tabs, .ws-tabs).seg-glide .instr-tab[aria-selected="true"] { background: none; box-shadow: none; } } @media (hover: hover) { :is(.treat-tabs, .ws-tabs) .instr-tab:hover { color: var(--text); } }
   .instrument-workspace .dock-head { padding: var(--card-head-pad) !important; }
   .instrument-workspace .dock-pane { padding-left: 16px; padding-right: 16px; }
@@ -345,10 +345,10 @@ canvas.wgl.wgl, canvas.wgl.wgl + canvas.trace-gl { position: absolute; left: cal
 .pressure-switch { display: flex; gap: 2px; flex: none; align-self: flex-start; padding: 2px; border-radius: 9px; background: var(--surface-2); }
 .ps-btn { height: 26px; padding: 0 12px; border: 0; border-radius: 7px; background: none; color: var(--text-2); cursor: pointer; font: 600 var(--fs-12) var(--font-ui); white-space: nowrap; transition: none; }
 @media (hover: hover) { .ps-btn:hover { color: var(--text); } }
-.ps-btn[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); }
+.ps-btn[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-raised); }
 .ps-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* The switch's chosen button is the one gliding piece (seg-glide.js), drawn as the button was: surface, a hairline, a soft drop. */
-.pressure-switch.seg-glide::before { border-radius: 7px; box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); }
+.pressure-switch.seg-glide::before { border-radius: 7px; box-shadow: var(--shadow-raised); }
 @media (forced-colors: none) { .pressure-switch.seg-glide .ps-btn[aria-pressed="true"] { background: transparent; box-shadow: none; } }
 @media (pointer: coarse) { .ps-btn { position: relative; } .ps-btn::after { content: ''; position: absolute; inset: -6px -1px; } }   /* (26 px tall: the invisible ring makes 38, inside the pane's 16 px padding) */
 
