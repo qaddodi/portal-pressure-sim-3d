@@ -12,6 +12,7 @@ import { fmt } from '../charts/fmt.ts';
 import { TREAT_WORDS } from '../treat/treat.generated.ts';
 import * as W from './actions.generated.ts';
 import type { FeatureId } from '../shell/features.ts';
+import type { ViewId } from '../shell/views.ts';
 import type { Sel } from './selection.ts';
 
 import type { Params } from './params.ts';
@@ -34,7 +35,8 @@ export interface Act {
   action(a: { kind: string; [k: string]: unknown }): void;
 }
 
-interface Base { id?: string; key?: string; label?: string | null; short?: string; icon?: string; showIf?(env: Env): boolean }
+/** `opens`: the figure view a button goes to. The one rule (snap.ts): a button that opens a view hides itself while that view is the current one, on every card and every screen. */
+interface Base { id?: string; key?: string; label?: string | null; short?: string; icon?: string; opens?: ViewId; showIf?(env: Env): boolean }
 export type Verb = Base & (
   | { type: 'read'; unit: string; value(env: Env): string }
   | { type: 'stat'; value(env: Env): string }
@@ -235,7 +237,7 @@ function liverVerbs(): Verb[] {
     read('L/min', (env) => flowNum(qOf(env, EI.PV_TRUNK!) * 0.06), 'Portal'),
     read('L/min', (env) => flowNum(qOf(env, EI.A_HEP!) * 0.06), 'Arterial'),
     CIRRHOSIS,
-    { type: 'button', id: 'lobule', label: 'Open the lobule view', short: 'Lobule', icon: 'zones', run: (a) => a.feature('view:lobule', 'Lobule view') },
+    { type: 'button', id: 'lobule', label: 'Open the lobule view', short: 'Lobule', icon: 'zones', opens: 'lobule', run: (a) => a.feature('view:lobule', 'Lobule view') },
     { type: 'button', id: 'fibroscan', label: 'FibroScan', short: 'FibroScan', icon: 'probe', run: (a) => { a.feature('fibroscan', 'FibroScan'); } },
   ];
 }
@@ -319,7 +321,7 @@ function lobuleCards(): Map<string, Card> {
   for (const part of ['sin', 'an']) {
     const first = part === 'an' ? W.AN_A : W.SIN_A;
     add(part, part === 'an' ? 'Sinusoidal anastomosis' : 'Sinusoid', { value: lpressure(`l:${part}`, (m) => m.P2), verbs: [about((m, o) => { o.push(first); if (m.fibSin > 0.1) o.push(W.SIN_FIB); if (m.congU > 0.1) o.push(W.SIN_CONG); }),
-      { type: 'button', id: 'sinusoid', label: 'Zoom into the sinusoid', short: 'Sinusoid', icon: 'explore', run: (a) => a.feature('view:sinusoid', 'Sinusoid view') },
+      { type: 'button', id: 'sinusoid', label: 'Zoom into the sinusoid', short: 'Sinusoid', icon: 'explore', opens: 'sinusoid', run: (a) => a.feature('view:sinusoid', 'Sinusoid view') },
       FIB.sin, CIRRHOSIS, stat('Into the central vein', (m) => fixed(m.P3, 'mmHg')), stat('Sinusoidal flow', (m) => pct(m.flow))] });
   }
   add('cv', 'Central vein', { value: lpressure('l:cv', (m) => m.P3), status: (env) => (L(env).congU > 0.1 ? ST.CONGESTED : null),

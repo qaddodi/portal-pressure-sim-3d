@@ -61,6 +61,15 @@ export function growGoal(s: { septU: number; fibPre: number; fibPost: number }):
   return [pS, s.fibPre > 0.03 ? growthForArea(TRACT_AREA, clamp(s.fibPre, 0, 1)) * (1 - TRACT_YIELD * pS) : 0, s.fibPost > 0.05 ? growthForArea(VEIN_AREA, g(s.fibPost)) * (1 - CV_YIELD * pS) : 0];
 }
 
+/** The normal liver's own connective tissue under a stain (Mohammad, 2 Dec 2026, on the stain critique: "thin very slight is OK"): a real slide shows collagen in every portal tract
+ *  and a faint rim at the central vein even with no fibrosis (AASLD, special stains: "normal collagen deposition around the portal tracts", "minimal deposition around the central
+ *  veins"), so at F0 a stained lobule is not bare. The growth each channel shows at least, [septa, tracts, vein], times the stain's eased amount: the earliest strands near the
+ *  tract and vein anchors, about 1 % of the plate (a node render of the strands, 2 Dec). Gross (amount 0) is unchanged; fibrosis above it is unchanged (the larger wins). */
+export const STROMA_GROWTH: readonly [number, number, number] = [0, 0.18, 0.12];
+/** The growth shown: the model's eased growth, never under the normal stroma's share of the stain on screen (`stainK`, 0 to 1, eased). One rule for every stain and state. */
+export const withStroma = (grow: readonly number[], stainK: number): [number, number, number] =>
+  [0, 1, 2].map((i) => Math.max(grow[i]!, STROMA_GROWTH[i]! * clamp(stainK, 0, 1))) as [number, number, number];
+
 /** One step of a channel's growth towards its goal, dt seconds: it closes on the goal with time constant GROW_TAU, at most GROW_RATE a second (so a drag is followed live and a jump is an ease, not a pop). */
 export function easeGrow(p: number, goal: number, dt: number): number {
   const d = goal - p;

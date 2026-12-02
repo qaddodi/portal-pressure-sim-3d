@@ -3,7 +3,7 @@
 import { engine, useEngine } from '../../engine/index.ts';
 import { useUi } from '../ui-store.ts';
 import { useShell } from '../shell/store.ts';
-import { loadPatient } from '../menu/patients.ts';
+import { loadPatient } from '../patients/index.ts';
 import { patient, setParams } from '../../engine/store.ts';
 import { timeline, patientLabel } from '../timeline/index.ts';
 import { snapsOf } from '../../decks/hp/calc.ts';

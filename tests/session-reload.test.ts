@@ -10,7 +10,7 @@ import {
 } from '../src/ui/patients/session-store.ts';
 
 const snapOf = (id: string): Snap => { const e: any = new Engine(); e.loadPreset(id); return e.snapshot(); };   // eslint-disable-line @typescript-eslint/no-explicit-any
-const entry = (id: number, extra: Partial<Entry> = {}): Entry => ({ id, kind: 'change', label: `Change ${id}`, t: id, day: 0, ...extra });
+const entry = (id: number, extra: Partial<Entry> = {}): Entry => ({ id, kind: 'change', label: `Change ${id}`, t: id, day: 0, at: 0, ...extra });
 const free = (over: Partial<SavedFree> = {}): SavedFree => {
   const snap = snapOf('cirr-decomp-tips');
   return { presetId: 'cirr-decomp-tips', patientId: 'cirr-decomp-tips', label: 'Decompensated cirrhosis with a TIPS', snap, view: 'anatomic',

@@ -26,7 +26,7 @@ import type { LookId } from '../../palette.ts';
 import { LOOKS } from '../../../looks/looks.ts';
 import { DOP_BODY_PX, DOP_INK, DOP_RIM_PX, mixHex } from '../edges.ts';
 import { BANDS, BEAD, CABLE, SEAMS, SEAM_INK_PX, SEAM_SOFT, SEAM_SOFT_PX, SWATCH, bodyStations, cableAt, radiusAt, stations, type Station } from './probe-shape.ts';
-import { basisAt, newBasis, toPlate, toScreen, type Basis, type Box, type Pt, type ScreenEnv } from './screen.ts';
+import { basisAt, newBasis, toPlate, toScreen, towardCamera, type Basis, type Box, type Pt, type ScreenEnv } from './screen.ts';
 import type { DopplerSeg } from './state.ts';
 import { addClaim, addStroke } from '../../labels/probe-claims.ts';
 
@@ -99,7 +99,7 @@ export function dopplerPose(id: string, seg: DopplerSeg, out: DopplerPose = { ga
 }
 
 /** The probe's frame: scene = gate + ex * u + ey * v for a screen offset (u along the line of sight, v across it) in px; `U` scene units to a px (radii and thicknesses). */
-interface Frame { gate: Vector3; ex: Vector3; ey: Vector3; U: number }
+interface Frame { gate: Vector3; ex: Vector3; ey: Vector3; /** toward the camera (z with no screen) */ n: Vector3; U: number }
 /** What is drawn: the gate's distance to the face (px), the lumen's radius (px), the probe's size, the flow axis's turn from the line of sight (degrees), how far the marks have closed (0 to 1). */
 interface Draw { D: number; r: number; k: number; phi: number; out: number }
 
@@ -133,7 +133,7 @@ export class DopplerProbe {
   private readonly tmp = new Vector3();
   private readonly tmp2 = new Vector3();
   private readonly w0 = new Vector3(); private readonly w1 = new Vector3(); private readonly w2 = new Vector3(); private readonly axisT = new Vector3();
-  private readonly fr: Frame = { gate: new Vector3(), ex: new Vector3(), ey: new Vector3(), U: len3(1) };
+  private readonly fr: Frame = { gate: new Vector3(), ex: new Vector3(), ey: new Vector3(), n: new Vector3(0, 0, 1), U: len3(1) };
   private readonly geom = makeProbeGeom();
   private shut = false;
   /** the gate's place and the plate's map as last seen, and when they last changed (the view is moving under the hand until VIEW_SETTLE_MS after) */
@@ -225,7 +225,7 @@ export class DopplerProbe {
   private lay(f: Frame, d: Draw, scr: { ox: number; oy: number; ang: number } | null = null): void {
     const S = PROBE.SCALE * d.k, U = f.U, px = (v: number) => v * S * U;
     const g = probeGeomInto(this.geom, d.D, d.r, d.phi, d.k, d.out) as ReturnType<typeof makeProbeGeom>;
-    const { gate, ex, ey } = f;
+    const { gate, ex, ey, n } = f;
     const t = this.tmp, u = this.tmp2;
     const at = (x: number, y: number, o: Vector3): Vector3 => o.copy(gate).addScaledVector(ex, x).addScaledVector(ey, y);
     const axisT = this.axisT.copy(ex).normalize();
@@ -239,7 +239,7 @@ export class DopplerProbe {
     // the seams: a hairline across the body at x, a little short of the outline both sides
     SEAMS.forEach((s, i) => { const h = (radiusAt(s.x) - 0.3) * S; this.seams[i]!.line(at(g.dh + s.x * S, -h, t), at(g.dh + s.x * S, h, u), U * (s.ink ? SEAM_INK_PX : SEAM_SOFT_PX) / 2); });
     // the bead on the grip, facing the viewer
-    this.light.line(at(g.dh + BEAD.x * S, 0, t).setZ(gate.z + 0.004), at(g.dh + BEAD.x * S, 0, u).setZ(gate.z + 0.007), U * BEAD.r, U * BEAD.r * 0.92);
+    this.light.line(at(g.dh + BEAD.x * S, 0, t).addScaledVector(n, 0.004), at(g.dh + BEAD.x * S, 0, u).addScaledVector(n, 0.007), U * BEAD.r, U * BEAD.r * 0.92);
     // the cable, from its free end to the boot (the curve is in the probe's own frame: x along the axis, y across)
     {
       const cb = this.cable, n = cb.n, w = this.w0, w2 = this.w1;
@@ -285,8 +285,7 @@ export class DopplerProbe {
   private frameFor(B: Basis, gate: Vector3, angDeg: number): Frame {
     const c = Math.cos(angDeg * RAD), s = Math.sin(angDeg * RAD), f = this.fr;
     f.gate.copy(gate);
-    toPlate(B, c, s, f.ex); toPlate(B, -s, c, f.ey);
-    f.ex.z = 0; f.ey.z = 0;
+    toPlate(B, c, s, f.ex); toPlate(B, -s, c, f.ey); towardCamera(B, f.n);
     f.U = 1 / B.sc;
     return f;
   }
@@ -307,7 +306,7 @@ export class DopplerProbe {
       this.placedKey = key;
       if (this.pose) {
         const p = this.pose, f = this.fr;
-        f.gate.copy(p.gate); f.ex.copy(p.s).multiplyScalar(len3(1)); f.ey.copy(p.across).multiplyScalar(len3(1)); f.U = len3(1);
+        f.gate.copy(p.gate); f.ex.copy(p.s).multiplyScalar(len3(1)); f.ey.copy(p.across).multiplyScalar(len3(1)); f.U = len3(1); f.n.set(0, 0, 1);
         const phi = Math.atan2(p.across.dot(p.flow), p.s.dot(p.flow)) / RAD;
         this.lay(f, { D: p.rPx + PROBE.GAP, r: p.rPx, k: 1, phi, out: 0 });
       }

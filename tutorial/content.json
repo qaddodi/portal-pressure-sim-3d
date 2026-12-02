@@ -38,7 +38,7 @@
             "Open the link in Safari, Chrome, Edge or Firefox. Nothing installs. On iPhone or iPad, tap Share, then Add to Home Screen, and open the app from its icon for the full screen.",
             "Top left is the patient’s name, **Healthy** at first. It opens the menu: **Present**, **Patients** and **Histories**.",
             "Beside it, over the figure: **Show** (layers on the figure) and the lens name with its color bar, **Pressure** at first.",
-            "Top right: **Treat**, **Tests** and **History**, then the gear for **Settings** and **Search**.",
+            "Top right: **Treat**, **Tests** and **Chart**, then the gear for **Settings** and **Search**.",
             "At the foot: the play bar on the left, and the view switch: **Circuit**, **Anatomy**, **Lobule** and **Sinusoid**."
           ],
           "phoneNote": "On iPhone and on an upright iPad, the patient and the color key stay at the top, and the rest moves to the bar along the bottom: **Treat**, **Tests**, **Search**, **Figure** and **Settings**. A second tap on a tab closes it.",
@@ -301,12 +301,12 @@
           "do": [
             "The play bar runs the heartbeat-scale model. Press and hold play for the speed and for time-lapse, which averages the beat away.",
             "**+1 wk**, **+1 mo** and **+6 mo** jump the disease ahead; **Until something happens** runs until an event.",
-            "**History** lists every change and event, each with a way back to it. Ctrl Z or ⌘Z steps back one change.",
+            "**Chart** opens the patient’s course: its **Story** lists every change and event, each with a way back to it, and **What to graph** draws the readings over time. Ctrl Z or ⌘Z steps back one change.",
             "**Compare from here** (P) freezes this moment and compares the live model with it."
           ],
           "seeText": "Press **Compare from here**, then move the portal vein’s **Thrombus** or jump **+6 mo**. The labels on the figure show ▲ or ▼ where a pressure has moved from the frozen moment.",
           "teach": "Decompensation has precipitants, and you can watch them arrive. The history is also your undo: nothing you do to a patient is lost.",
-          "next": "Open **History** and go back to the frozen moment. Then try **Until something happens** on **Decompensated cirrhosis**."
+          "next": "Open **Chart**, and in its **Story** go back to the frozen moment. Then try **Until something happens** on **Decompensated cirrhosis**."
         }
       ]
     },

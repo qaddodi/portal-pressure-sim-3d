@@ -2,7 +2,7 @@
 // hand-written subscriptions that lived in action/boot.ts (Treat against Tests, Treat against a selection, Treat against a list of shell sheets).
 //   sheet mode (the thumb dock is up): one panel at a time, left and right columns alike, because every panel is a sheet over the same dock.
 //     The one exception: the action card and the Tests card share the foot, because a tap on a structure while Tests is up chooses what Tests reads (tests/from-orders.ts, Tests > IR).
-//   float mode (a wide screen): the right column holds up to two panels side by side, any two of Tests, Treat, History, Compare and Why, when both fit and leave the figure
+//   float mode (a wide screen): the right column holds up to two panels side by side, any two of Tests, Treat, Compare and Why, when both fit and leave the figure
 //     its 400 px (panel-place.ts fitsTogether, passed in as `fits`); otherwise one. Opening another puts away the one opened longest ago (`openNow` is oldest first: wire.ts usePanelOrder).
 //     The full-width timeline chart fills the column alone. The left column (the action card) is never put away by a right-hand panel and puts none away.
 //     (Coordinator, 27 Nov, from the owner's Mac report: History opened beside Tests stood behind it and put Treat away; History and Treat would not stand together.)
@@ -14,7 +14,7 @@ import type { PanelId } from './kinds.ts';
 import { SURFACES } from './kinds.ts';
 
 /** The panels the slot rule governs. */
-export const SLOT_PANELS = ['tests', 'treat', 'history', 'compare', 'why', 'timeline', 'action'] as const satisfies readonly PanelId[];
+export const SLOT_PANELS = ['tests', 'treat', 'compare', 'why', 'timeline', 'action'] as const satisfies readonly PanelId[];
 export type SlotPanel = (typeof SLOT_PANELS)[number];
 
 /** Pairs that share a sheet slot's foot (both up at once in sheet mode), with the reason in the header. */

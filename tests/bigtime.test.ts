@@ -58,7 +58,8 @@ test('the zoom keeps the day under the pointer, stays inside the run and never g
   const full: [number, number] = [0, 100];
   const z = zoomed([0, 100], full, 2, 25);
   assert.deepEqual(z.map((v) => Math.round(v)), [13, 63]);
-  assert.deepEqual(zoomed([40, 45], full, 50, 42).map((v) => +(v).toFixed(2)), [40.8, 43.8]);
+  // (the narrowest window is 2 s of stay time, 2 Dec: a 50x zoom of five days is 0.1 day, well over it)
+  assert.deepEqual(zoomed([40, 45], full, 50, 42).map((v) => +(v).toFixed(2)), [41.96, 42.06]);
   assert.deepEqual(slid([95, 110], full), [85, 100]);
   assert.deepEqual(zoomed([10, 20], full, 0.01, 15), [0, 100]);
 });
@@ -245,9 +246,9 @@ test('the gradients: HVPG, PPG and EUS-PPG are each a series with a toggle; the 
 test('the chart is one tap from the timeline bar: a Chart button beside Compare, and on a phone held upright the word "Chart" takes the second reading\'s place (option 1, 24 Nov)', async () => {
   const { readFileSync } = await import('node:fs');
   const bar = readFileSync(new URL('../src/ui/shell/PlayBar.tsx', import.meta.url), 'utf8');
-  assert.ok(/className="tl-pin tl-chart"[^\n]*toggle\('timeline'\)/.test(bar), 'the bar has a Chart button that toggles the chart');
+  assert.ok(/className="tl-pin tl-chart"[^\n]*runFeature\('chart', BT\.title\)/.test(bar), 'the bar has a Chart button that toggles the chart on What to graph');
   assert.ok(bar.indexOf('tl-pin tl-chart') < bar.indexOf('className="tl-pin" aria-pressed={comparing}'), 'it sits before Compare');
-  assert.ok(/className="rd-chart"[^\n]*toggle\('timeline'\)[^\n]*<span>Chart<\/span>/.test(bar), 'the readout row has the word Chart that toggles the chart');
+  assert.ok(/className="rd-chart"[^\n]*runFeature\('chart', BT\.title\)[^\n]*<span>Chart<\/span>/.test(bar), 'the readout row has the word Chart that toggles the chart');
   assert.ok(/upright \? <ChartWord \/> : stented \? null : <Tile id="ppg"/.test(bar), 'upright: HVPG stays, the Chart word takes PPG\'s place');
   assert.ok(/LOBULE_TILES\.slice\(0, upright \? 1 : LOBULE_TILES\.length\)/.test(bar) && /\{upright && <ChartWord \/>\}/.test(bar), 'upright in the lobule: Sinusoids stays, Portal in gives its place');
   assert.ok(!/open\('timeline'\)/.test(bar), 'the jump menu no longer carries the row the button replaced');
@@ -353,7 +354,7 @@ test('"What to graph" rows: a tick circle before every name (filled when on, a r
   assert.ok(/<span className="bt-tick" aria-hidden="true" \/>\s*<span className="bt-name">/.test(tsx), 'the tick comes first in the row');
   assert.ok(/\.bt-row\[aria-pressed="true"\] \.bt-tick \{ background: currentColor/.test(css), 'filled when on');
   assert.ok(/\.bt-tick \{[^}]*border: 2px solid/.test(css), 'a ring when off');
-  for (const sel of ['.bt-row .bt-name', '.bt-list .bt-what']) assert.ok(new RegExp(`${sel.replace(/\./g, '\\.')} \\{[^}]*var\\(--ui\\)`).test(css), `${sel} is Inter`);
+  for (const sel of ['.bt-row .bt-name']) assert.ok(new RegExp(`${sel.replace(/\./g, '\\.')} \\{[^}]*var\\(--ui\\)`).test(css), `${sel} is Inter`);
   assert.ok(!/var\(--display\)[^}]*\/\* \(a name is serif/.test(css));
 });
 
@@ -430,28 +431,27 @@ test('every measure draws in every look and width on its own lane, with its own 
   assert.ok(ALL_NEW.every((k) => !MEASURE_OF[k]!.on), 'all off until chosen');
 });
 
-test('root cause (a phone\'s What to graph / What happened could not scroll or be pulled down): the raised panel scrolls its body at the standard row height, lists every event on one page, and is a sheet of its own whose touches the card around it never sees', async () => {
+test('root cause (a phone\'s What to graph could not scroll or be pulled down): the raised panel scrolls its body at the standard row height and is a sheet of its own whose touches the card around it never sees', async () => {
   const { readFileSync } = await import('node:fs');
   const css = readFileSync(new URL('../src/ui/bigtime/bigtime.css', import.meta.url), 'utf8');
   assert.ok(/\.bt\[data-compact\] \.bt-body \{[^}]*overflow-y: auto/.test(css) && /\.bt\[data-compact\] \.bt-choose \{ --bt-row: 42px/.test(css), 'the body scrolls and the rows keep their height');
-  assert.ok(/\.bt\[data-compact\] \.bt-happen \{ position: static/.test(css), 'the list is in the flow, not a box of the room');
-  const card = readFileSync(new URL('../src/ui/bigtime/TimelineCard.tsx', import.meta.url), 'utf8'), hap = readFileSync(new URL('../src/ui/bigtime/Happened.tsx', import.meta.url), 'utf8');
-  assert.ok(/useSheetSwipe\(side, \(\) => set\(\{ raised: false \}\), \(\) => compact && raised\)/.test(card), 'a pull down closes the panel');
+  const card = readFileSync(new URL('../src/ui/bigtime/TimelineCard.tsx', import.meta.url), 'utf8');
+  assert.ok(/useSheetSwipe\(side, \(\) => set\(\{ raised: false \}\), \(\) => graphUp\)/.test(card) && /const graphUp = compact && raised/.test(card), 'a pull down closes the panel');
   assert.ok(/addEventListener\('pointerdown', keep\)/.test(card) && /addEventListener\('touchstart', keep/.test(card), 'the card around it does not take the touch');
-  assert.ok(/\{compact && <GrabBar \/>\}/.test(card) && /scroll=\{compact\}/.test(card), 'the grab bar, and the list scrolls on a phone');
-  assert.ok(/const per = scroll \? Math\.max\(1, rows\.length\)/.test(hap), 'one page of every row when it scrolls');
+  assert.ok(/\{compact && <GrabBar \/>\}/.test(card), 'the grab bar');
 });
 
-test('the phone\'s two openers are raised buttons (option A): icon, name, up chevron, a fill and a hairline, never the old plain words', async () => {
+test('the phone\'s two foot buttons are raised (option A): What to graph with its icon, name and up chevron, and Undo \u00b7 Redo as the pair; a fill and a hairline, never the old plain words', async () => {
   const { readFileSync } = await import('node:fs');
   const css = readFileSync(new URL('../src/ui/bigtime/bigtime.css', import.meta.url), 'utf8'), card = readFileSync(new URL('../src/ui/bigtime/TimelineCard.tsx', import.meta.url), 'utf8');
-  assert.ok(/\.bt-foot \{ display: grid; grid-template-columns: 1fr 1fr/.test(css) && /\.bt-foot button \{[^}]*height: 46px[^}]*border: 1px solid var\(--edge\)[^}]*border-radius: var\(--r-card\)[^}]*background: var\(--surface-2\)/.test(css), 'two equal raised buttons');
-  assert.ok(/ic-trend/.test(card) && /ic-bullets/.test(card) && (card.match(/ic ic-chev-down bt-go/g) ?? []).length === 1 && (card.match(/ic ic-chev-right bt-go/g) ?? []).length === 1, 'each has its icon: What to graph an up chevron (it raises a sheet), What happened a right one (it goes to a page)');
-  assert.ok(/\.bt-foot \.bt-go \{[^}]*rotate\(180deg\)/.test(css) && /\.bt-foot button\[data-goes="right"\] \.bt-go \{ transform: none; \}/.test(css), 'the chevron points up, and right on the button that goes right');
+  assert.ok(/\.bt-foot \{ display: grid; grid-template-columns: 1fr 1fr/.test(css) && /\.bt-foot > button \{[^}]*height: 46px[^}]*border: 1px solid var\(--edge\)[^}]*border-radius: var\(--r-card\)[^}]*background: var\(--surface-2\)/.test(css), 'two equal raised buttons');
+  assert.ok(/\.bt-foot > \.bt-undo \{[^}]*height: 46px[^}]*border: 1px solid var\(--edge\)[^}]*background: var\(--surface-2\)/.test(css), 'Undo \u00b7 Redo is the second one');
+  assert.ok(/ic-trend/.test(card) && (card.match(/ic ic-chev-down bt-go/g) ?? []).length === 1 && /<UndoRedo \/>/.test(card), 'What to graph has its icon and an up chevron (it raises a sheet); the other is the Undo and Redo pair');
+  assert.ok(/\.bt-foot \.bt-go \{[^}]*rotate\(180deg\)/.test(css), 'the chevron points up');
   assert.ok(readFileSync(new URL('../src/ui/styles/icons.css', import.meta.url), 'utf8').includes('.ic-chev-down {'), 'the atlas has the chevron');
-  assert.ok(/\.ic-trend \{ --ix: 8; --iy: 7; \}/.test(css) && /\.ic-bullets \{ --ix: 9; --iy: 7; \}/.test(css), 'the two drawn icons sit in the free cells');
+  assert.ok(/\.ic-trend \{ --ix: 8; --iy: 7; \}/.test(css), 'the drawn icon sits in a free cell');
   const used = new Set([...readFileSync(new URL('../src/ui/styles/icons.css', import.meta.url), 'utf8').matchAll(/--ix: (\d+); --iy: (\d+)/g)].map((m) => `${m[1]},${m[2]}`));
-  assert.ok(!used.has('8,7') && !used.has('9,7'), 'the cells are free in the generated sheet');
+  assert.ok(!used.has('8,7'), 'the cell is free in the generated sheet');
 });
 
 test('root cause (off variables looked untappable on a phone): the chooser draws every measure as a full row with its ring on every device; the labs only a case gives read "MELD"', async () => {
@@ -463,83 +463,7 @@ test('root cause (off variables looked untappable on a phone): the chooser draws
   assert.deepEqual([...CASE_ONLY], ['Sodium', 'Creatinine', 'Bilirubin', 'INR', 'MELD']);
 });
 
-test('root cause (an opened event popped, with no ease): the details of a row are the app\'s one fade (a grid that eases 0fr to 1fr), kept mounted and asked off, never a removed node', async () => {
-  const { readFileSync } = await import('node:fs');
-  const hap = readFileSync(new URL('../src/ui/bigtime/Happened.tsx', import.meta.url), 'utf8'), css = readFileSync(new URL('../src/ui/bigtime/bigtime.css', import.meta.url), 'utf8');
-  assert.ok(/<Fade on=\{isOpen\} as="div" axis="y"/.test(hap) && /kept\.current\.add\(open\.id\)/.test(hap), 'the block eases and stays mounted');
-  assert.ok(!/\{isOpen && \(/.test(hap), 'no conditional mount');
-  assert.ok(/\.bt-list li > button \{ transition: padding-top var\(--d-small\)/.test(css), 'the opened row\'s own padding eases too');
-});
-
-test('every event of What happened carries a chevron that says it opens: down while shut, up while open, eased', async () => {
-  const { readFileSync } = await import('node:fs');
-  const hap = readFileSync(new URL('../src/ui/bigtime/Happened.tsx', import.meta.url), 'utf8'), css = readFileSync(new URL('../src/ui/bigtime/bigtime.css', import.meta.url), 'utf8');
-  assert.ok(/ic ic-chev-down bt-go/.test(hap));
-  assert.ok(/\.bt-list li\[data-open\] \.bt-go \{ transform: rotate\(180deg\)/.test(css) && /\.bt-list \.bt-go \{[^}]*transition: transform var\(--d-small\)/.test(css));
-  assert.ok(/grid-template-columns: 64px minmax\(0, 1fr\) 16px/.test(css), 'a column for it, so no name runs under it');
-});
-
 import { readFileSync } from 'node:fs';
-test('root cause (a phone had a second, smaller list of what happened beside History): "What happened" opens History, Settings\' page from the right; Settings takes the asked page once its menu is up', async () => {
-  const { useShell } = await import('../src/ui/shell/store.ts');
-  const { openHistoryFromChart } = await import('../src/ui/shell/origin.ts');
-  const card = readFileSync(new URL('../src/ui/bigtime/TimelineCard.tsx', import.meta.url), 'utf8'), settings = readFileSync(new URL('../src/ui/settings/SettingsSheet.tsx', import.meta.url), 'utf8');
-  // the footer's button asks Settings for History; it no longer raises the chart's own list
-  assert.ok(/onClick=\{openHistory\}[^>]*>[^]*?\{BT\.happened\}/.test(card) && /openHistory = openHistoryFromChart/.test(card), 'the phone button asks for History');
-  assert.ok(!/set\(\{ panel: 'happened', raised: true \}\)/.test(card), 'it does not raise the chart\'s own What happened sheet');
-  useShell.setState({ sheet: 'timeline', settingsPage: null, cameFrom: null });
-  openHistoryFromChart();
-  assert.equal(useShell.getState().sheet, 'settings'); assert.equal(useShell.getState().settingsPage, 'history');
-  // Settings pushes it (setPageId) after the menu is up, then clears the ask; an ask while Settings is shut is dropped
-  assert.ok(/clock\.after\(\(\) => \{ setPageId\(asked\); useShell\.setState\(\{ settingsPage: null \}\); \}, ASK_PAGE_MS/.test(settings), 'pushed once the menu is up, then cleared');
-  assert.ok(/if \(!open\) \{ useShell\.setState\(\{ settingsPage: null \}\); return; \}/.test(settings), 'an ask while shut is dropped');
-  assert.ok(/l === 'History'\) push\('history'\)/.test(settings) && /const hist: MenuPage = \{ back: backName \?\? label, title: HIST\.title, body: <HistoryList \/> \}/.test(settings) && /pageId === 'history' \? hist/.test(settings), 'the same page the History row pushes');
-  useShell.setState({ sheet: null, settingsPage: null, cameFrom: null });
-});
-
-test('root cause (Back from History opened by "What happened" went to Settings\' rows, not the chart): every sheet remembers where it was opened from and Back returns there, on every device', async () => {
-  const { useShell } = await import('../src/ui/shell/store.ts');
-  const { openHistoryFromChart, openChartFromHistory, originName } = await import('../src/ui/shell/origin.ts');
-  const st = () => useShell.getState();
-  const reset = () => useShell.setState({ sheet: null, panels: { history: false, compare: false, why: false }, settingsPage: null, cameFrom: null });
-  // chart -> History (a phone) -> Back: the chart, and nothing is left remembered
-  reset(); st().open('timeline');
-  openHistoryFromChart();
-  assert.deepEqual(st().cameFrom, { to: 'settings', from: { sheet: 'timeline' } });
-  st().returnBack();
-  assert.equal(st().sheet, 'timeline'); assert.equal(st().settingsPage, null); assert.equal(st().cameFrom, null);
-  // chart opened on its own: Back (Done) closes it
-  st().returnBack(); assert.equal(st().sheet, null);
-  // History as a panel (laptop, iPad) -> its "See as a chart" -> Back: the panel again; Back again closes it
-  reset(); st().open('history');
-  openChartFromHistory();
-  assert.equal(st().sheet, 'timeline'); assert.deepEqual(st().cameFrom, { to: 'timeline', from: { sheet: 'history' } });
-  // (History is a panel with its own flag, not the menus' slot: its Back names it)
-  st().returnBack(); assert.equal(st().sheet, null); assert.equal(st().panels.history, true);
-  st().returnBack('history'); assert.equal(st().panels.history, false);
-  // Settings' History page -> its chart button -> Back: Settings, asked for its History page again
-  reset(); st().open('settings');
-  openChartFromHistory();
-  assert.equal(st().sheet, 'timeline');
-  st().returnBack();
-  assert.equal(st().sheet, 'settings'); assert.equal(st().settingsPage, 'history');
-  // chart -> History -> its chart button goes back to the chart it came from, not a second chart on top
-  reset(); st().open('timeline'); openHistoryFromChart();
-  openChartFromHistory();
-  assert.equal(st().sheet, 'timeline'); assert.equal(st().cameFrom, null);
-  // an origin dies with its sheet: closed, or swapped for another, and a later plain opening has none
-  reset(); st().open('history'); openChartFromHistory(); st().close();
-  assert.equal(st().cameFrom, null); st().open('timeline'); assert.equal(st().cameFrom, null); st().returnBack(); assert.equal(st().sheet, null);
-  reset(); st().open('history'); openChartFromHistory(); st().open('guide'); assert.equal(st().cameFrom, null);
-  reset();
-  assert.equal(originName({ sheet: 'timeline' }), 'Over time'); assert.equal(originName({ sheet: 'history' }), 'History'); assert.equal(originName({ sheet: 'settings', page: 'history' }), 'History'); assert.equal(originName(null), null);
-  // the places that say it: the chart's Done reads "Back to <where>" and returns; Settings' page Back reads the origin and returns; History's chart buttons use the one door
-  const card = readFileSync(new URL('../src/ui/bigtime/TimelineCard.tsx', import.meta.url), 'utf8'), settings = readFileSync(new URL('../src/ui/settings/SettingsSheet.tsx', import.meta.url), 'utf8'), list = readFileSync(new URL('../src/ui/history/HistoryList.tsx', import.meta.url), 'utf8');
-  assert.ok(/const close = \(\) => useShell\.getState\(\)\.returnBack\(\)/.test(card) && /BT\.backTo\(from\)/.test(card) && (card.match(/onClick=\{close\}>\{doneWord\}/g) ?? []).length === 2, 'both Done buttons of the chart are the one Back');
-  assert.ok(/useOrigin\('settings'\)/.test(settings) && /onBack=\{back\}/.test(settings), 'Settings\' page Back returns to the origin');
-  assert.ok((list.match(/onClick=\{openChartFromHistory\}/g) ?? []).length === 2 && !/open\('timeline'\)/.test(list), 'History opens the chart by the one door');
-});
-
 test('each lane sits on its own darker rounded panel with no outline (owner, 24 Nov: "p2 but without outlines")', () => {
   const src = readFileSync(new URL('../src/ui/bigtime/frame.ts', import.meta.url), 'utf8');
   const at = src.indexOf('a darker rounded panel behind each lane');

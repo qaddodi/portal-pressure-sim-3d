@@ -7,7 +7,7 @@ import { setFigureSwitch } from '../../shell/figure-switch.ts';
 import { useBlood } from '../../../scene/blood/options.ts';
 import { useUi } from '../../ui-store.ts';
 import { leaveTalk } from '../../shell/talk.ts';
-import { loadPatient } from '../../menu/patients.ts';
+import { loadPatient } from '../../patients/index.ts';
 import { clock } from '../../../clock/frame.ts';
 import { createRecorder } from '../watch/recorder.ts';
 import { domSources } from '../watch/sources.ts';

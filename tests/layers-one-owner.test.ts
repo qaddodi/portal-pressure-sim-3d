@@ -22,7 +22,7 @@ test('the top bar\'s popover is not mounted when the sheet owns the rows, and th
 });
 
 test('no sheet kind is shown by two components at once (one Frame or Menu per kind)', () => {
-  const files = ['src/ui/shell/FigureMenu.tsx', 'src/ui/shell/Sheets.tsx', 'src/ui/shell/TopBar.tsx', 'src/ui/shell/PlayBar.tsx', 'src/ui/shell/HelpSheets.tsx', 'src/ui/settings/SettingsSheet.tsx', 'src/ui/history/HistorySheet.tsx', 'src/ui/compare/CompareUi.tsx', 'src/ui/why/WhySheet.tsx'];
+  const files = ['src/ui/shell/FigureMenu.tsx', 'src/ui/shell/Sheets.tsx', 'src/ui/shell/TopBar.tsx', 'src/ui/shell/PlayBar.tsx', 'src/ui/shell/HelpSheets.tsx', 'src/ui/settings/SettingsSheet.tsx', 'src/ui/compare/CompareUi.tsx', 'src/ui/why/WhySheet.tsx'];
   const seen = new Map<string, number>();
   for (const f of files) for (const m of readFileSync(f, 'utf8').matchAll(/<Frame kind="(\w+)"|<Menu id="(\w+)"/g)) { const k = (m[1] ?? m[2])!; seen.set(k, (seen.get(k) ?? 0) + 1); }
   // one Show menu (owner, 1 Dec 2026): the top bar's is `<Menu id="blood">`, the foot's `<Menu id="layers">`; the owner rule above keeps one of them out
@@ -37,7 +37,8 @@ test('Blood and Layers both open the one Show menu where the device keeps it', a
   const { figureSheet } = await import('../src/ui/shell/room.ts');
   for (const d of DEVICES) assert.equal(figureSheet(d), figureRowsOwner(d) === 'sheet' ? 'layers' : 'blood', d);
   const cm = readFileSync('src/ui/shell/context-menu/ContextMenu.tsx', 'utf8'), share = readFileSync('src/ui/shell/share-wire.ts', 'utf8'), bar = readFileSync('src/ui/shell/TopBar.tsx', 'utf8');
-  assert.match(cm, /if \(id === 'layers'\) \{ useShell\.getState\(\)\.open\(figureSheet\(device\)\); return; \}/);
+  // (the right-click menu's Figure row opens its submenu in place, 2 Dec 2026: tests/context-menu-submenus.test.ts; a link still names the one Show menu)
+  assert.match(cm, /if \(id in SUBMENUS\) \{ setPage\(id\); setLast\(id\); setHot\(1\); return; \}/);
   assert.match(share, /sheet === 'blood' \|\| sheet === 'layers' \? figureSheet\(/);
   assert.equal(bar.match(/<FigureMenu\b/g)?.length, 1, 'one Show button on the top bar, in every view');
 });
