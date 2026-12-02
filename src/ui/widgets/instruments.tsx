@@ -25,6 +25,7 @@ import { R, busy, hvpgRunning, startHvpg, useRun } from '../tests/ir/run.ts';
 import { WIDGET_CARD_PAD, scopeFit, widgetPlot } from '../layout/card-size.ts';
 import { CardWidth } from '../layout/slide-scale.ts';
 import { useUi } from '../ui-store.ts';
+import { WAIT_WORDS } from '../charts/fit.ts';
 
 const DopplerPane = lazyRetry(() => LOADERS.doppler().then((m) => ({ default: m.DopplerPane })));
 const EndoPane = lazyRetry(() => LOADERS.endoscopy().then((m) => ({ default: m.EndoPane })));
@@ -77,6 +78,8 @@ export function InstrumentPicture({ id, square }: { id: InstrumentId; square: nu
 /** The HVPG catheter's tracing: finished at the patient's own free and wedged pressures until you press Measure, which runs the catheter on the figure and draws the tracing as it is
  *  taken (the IR measurement the Tests card runs, tests/ir/run.ts: one run, one tracing); its result stays until the patient changes. Measure stands at the end of the card's foot
  *  line (docs/approved/card-controls.md, A1). */
+/** The tracing's height on a widget card, px (the Monitor's own box: Cv.tsx usePaneHost gives it this height inline). */
+export const HVPG_H = 170;
 export function HvpgPicture({ fp }: { fp: Fp }): ReactNode {
   useRun((s) => s.n);
   const lv = levelsOf(fp);
@@ -86,15 +89,19 @@ export function HvpgPicture({ fp }: { fp: Fp }): ReactNode {
     const said = lv ? `: free ${lv.fhvp.toFixed(1)}, wedged ${lv.whvp.toFixed(1)}, HVPG ${lv.hvpg.toFixed(1)} mmHg` : '';
     return { id: 'widget-hvpg', label: () => `HVPG catheter tracing${said}`, active: () => false, frame: (w, h) => hvpgFrame(k, st, w, h, `HVPG catheter tracing${said}`) };
   }, [key]);  // eslint-disable-line react-hooks/exhaustive-deps
-  if (!lv) return null;
   // (a run that has started, or its result: the measurement's own tracing; otherwise the finished one)
-  const measuring = R.t0 != null || !!R.result, running = hvpgRunning(), off = busy();
+  const measuring = R.t0 != null || !!R.result, running = hvpgRunning(), off = busy() || !lv;
+  // With no wedged and free pressures yet (a patient loading: the model's first frames after a load), the card keeps its whole room, the tracing's box and the foot line with Measure,
+  // never its head alone: it had returned nothing, so a card that met it first locked 76 px short and Measure stood past its own edge, under the phone's fold (fold sweep, 1 Dec: 220 px
+  // in a 202 px card at 375 x 667 and 390 x 844; 278 px when it lands with its levels). The box says it waits, as every card's picture does (charts/fit.ts WAIT_WORDS).
   return (
     <>
       <div className="pz-mon pz-hvpg dock-pane-host" data-instrument="hvpg">
-        {measuring
-          ? <Monitor key="run" src={hvpgSource} h={170} deps={[R.result, R.blocked]} className="chart-box hvpg-box" />
-          : <Monitor key="still" src={src} h={170} deps={[key]} className="chart-box hvpg-box" />}
+        {!lv
+          ? <div className="chart-box hvpg-box wg-waitline" style={{ height: HVPG_H }} data-chart-waiting="">{WAIT_WORDS}</div>
+          : measuring
+            ? <Monitor key="run" src={hvpgSource} h={HVPG_H} deps={[R.result, R.blocked]} className="chart-box hvpg-box" />
+            : <Monitor key="still" src={src} h={HVPG_H} deps={[key]} className="chart-box hvpg-box" />}
       </div>
       <div className="wg-actline">
         <span className="wg-actw">Catheter from the neck to the right hepatic vein.</span>
