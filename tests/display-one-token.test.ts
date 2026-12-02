@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { DISPLAY_FAMILY, DISPLAY_STACK, displayLoad } from '../src/ui/type-faces.ts';
 
@@ -66,4 +67,23 @@ test('a title or name rule sets its face from a token, never a family', () => {
     });
   }
   assert.deepEqual(bad, [], 'a title rule sets a font without the display or UI token');
+});
+
+test('everything built from the display face outside the app (share card, launch images, tutorial PDFs) was built from the face as it is now', () => {
+  const css = read('public/fonts/fonts.css');
+  const latin = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]!).find((b) => b.includes(`font-family: '${DISPLAY_FAMILY}'`) && /unicode-range:\s*U\+0000-00FF/.test(b))!;
+  const adj = Number(latin.match(/size-adjust:\s*([\d.]+)%/)![1]) / 100;
+  const hash = createHash('sha256').update(DISPLAY_FAMILY).update(readFileSync(`public/fonts/${latin.match(/url\(([\w.-]+\.woff2)\)/)![1]}`)).update(String(adj)).digest('hex').slice(0, 16);
+  const built = JSON.parse(read('scripts/display-built.json')) as Record<string, string>;
+  for (const k of ['public/brand/og.png', 'public/brand/launch', 'public/guides/tutorial.pdf', 'public/guides/tutorial-iphone.pdf']) {
+    assert.equal(built[k], hash, `${k} was built with another display face or size: rebuild it (og: scripts/og-card.py, launch: scripts/startup-images.py, tutorial: npm run tutorial)`);
+  }
+});
+
+test('no script names the display face or its file: they read it through scripts/display_font.py', () => {
+  for (const f of readdirSync('scripts', { recursive: true }) as string[]) {
+    if (!/\.(py|mjs)$/.test(f) || f === 'display_font.py') continue;
+    const code = read(join('scripts', f)).split('\n').filter((l) => !/^\s*(#|\/\/)/.test(l)).join('\n');
+    assert.doesNotMatch(code.replace(/"""[\s\S]*?"""/g, ''), /Fraunces|fraunces-|Source Serif|source-serif/, `scripts/${f} names the display face`);
+  }
 });

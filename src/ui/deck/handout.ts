@@ -27,7 +27,7 @@ import { samePicture } from '../charts/svg.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 import { GAP, pageCSS, paperOf, printsInDialog, sheetBox, paginate, type Box } from './notes-pages.ts';
 import { AUTHOR } from '../shell/words.ts';
-import { DISPLAY_FAMILY, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
+import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 
 /** The page's side padding on screen, in px, and the room a scaled sheet keeps from the screen's edge besides it (sheetFit). */
 const SIDE = 20, FIT_ROOM = 8;
@@ -93,8 +93,12 @@ const FONTS: [string, string, string][] = [
 ];
 /** The app's own two typefaces, from its own fonts folder, so the page sets in Inter and the display face on any computer (no font is fetched from anywhere else). */
 const fontFaces = (fonts: string): string => (fonts && /^https?:\/\/[^"'()\s]+$/.test(fonts)
-  ? FONTS.map(([f, file, range]) => `@font-face { font-family: '${f}'; font-style: normal; font-weight: 400 700; font-display: block; `
-    + `src: url(${fonts}${file}) format('woff2'); unicode-range: ${range}; }`).join('\n')
+  ? FONTS.map(([f, file, range]) => {
+    // (the display face is drawn at its size-adjust here as in the app: type-faces.ts)
+    const adjust = f === DISPLAY_FAMILY ? `size-adjust: ${Math.round(DISPLAY_SIZE_ADJUST * 100)}%; ` : '';
+    return `@font-face { font-family: '${f}'; font-style: normal; font-weight: 400 700; font-display: block; ${adjust}`
+    + `src: url(${fonts}${file}) format('woff2'); unicode-range: ${range}; }`;
+  }).join('\n')
   : '');
 
 /** The full notes' type and spacing on paper (docs/approved/notes-pdf-layout.md), under a scope: '.full' when printed, '.full.paged' on screen too once the notes tab has laid
