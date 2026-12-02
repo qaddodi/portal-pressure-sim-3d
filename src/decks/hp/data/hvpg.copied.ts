@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/*.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const DECK: CopiedDeck = {
+const DECK_DATA: CopiedDeck = {
  "id": "hvpg",
  "level": "core",
  "title": "Measuring HVPG and PPG",
@@ -51,7 +52,7 @@ export const DECK: CopiedDeck = {
   ],
   [
    "At which HVPG levels does the risk rise?",
-   "An HVPG >5 mmHg is portal hypertension, ≥10 mmHg is CSPH, and from about 12 mmHg the risk of variceal bleeding rises steeply."
+   "An HVPG {fact:hvpg.gt-5-mmhg} is portal hypertension, {fact:hvpg.ge-10-mmhg} is CSPH, and from about 12 mmHg the risk of variceal bleeding rises steeply."
   ],
   [
    "When does the HVPG miss a high portal pressure, and what do you measure instead?",
@@ -59,7 +60,7 @@ export const DECK: CopiedDeck = {
   ],
   [
    "WHVP is 21, FHVP 20 and right atrial pressure 19 mmHg. The HVPG is 1 mmHg. Is the portal pressure normal?",
-   "No. Every pressure is elevated because the right atrial pressure is transmitted back to the liver, so the gradient is small while the portal pressure is >20 mmHg."
+   "No. Every pressure is elevated because the right atrial pressure is transmitted back to the liver, so the gradient is small while the portal pressure is {fact:pressure.gt-20-mmhg}."
   ]
  ],
  "topic": "measuring",
@@ -175,11 +176,11 @@ export const DECK: CopiedDeck = {
    "eq": [
     "<mi>HVPG</mi><mo>=</mo><mi class=\"eq-wedge\">WHVP</mi><mo>−</mo><mi class=\"eq-hv\">FHVP</mi>"
    ],
-   "line": "In this case the HVPG is {hvpg}, which is {>=10 mmHg}: clinically significant portal hypertension.",
-   "notes": "The hepatic venous pressure gradient is the pressure drop across the sinusoids. An HVPG of 1 to 5 mmHg is normal, and an HVPG >5 to <10 mmHg is subclinical portal hypertension. From 10 mmHg varices and decompensation become possible, and the risk rises with the gradient; Baveno VIII advises a nonselective beta-blocker (NSBB), preferably carvedilol, at this stage to prevent decompensation. From about 12 mmHg the risk of variceal bleeding rises steeply, although varix size, red wale signs and liver function determine the bleeding risk: 12 mmHg is not a cut-off, and varices can bleed below it. Before nonhepatic abdominal surgery, an HVPG ≥16 mmHg is associated with higher short-term postoperative mortality (Baveno VIII Table 3). In acute variceal bleeding, an HVPG ≥20 mmHg is one of the criteria for preemptive TIPS (Baveno VIII 5.31). In MASLD cirrhosis the HVPG can underestimate the directly measured portal pressure, because part of the resistance is presinusoidal, so an HVPG just under the threshold does not exclude CSPH. On an NSBB, a fall of ≥10% from baseline, or to ≤12 mmHg, is clinically relevant (Baveno VIII Table 3, stated for primary prophylaxis). Noninvasively, by VCTE an LSM ≥25 kPa rules in CSPH only in viral or alcohol-related cACLD and in MASLD-related cACLD with a BMI <30; for other etiologies or a BMI ≥30 follow the stiffness pathway (Baveno VIII 1.14 to 1.16); an LSM ≤15 kPa with platelets ≥150,000/µL rules it out. Sources: AASLD 2024 3 and 4; Baveno VIII Table 3.",
+   "line": "In this case the HVPG is {hvpg}, which is {fact:csph.hvpg|pill}: clinically significant portal hypertension.",
+   "notes": "The hepatic venous pressure gradient is the pressure drop across the sinusoids. An HVPG of 1 to 5 mmHg is normal, and an HVPG >5 to {fact:hvpg.lt-10-mmhg} is subclinical portal hypertension. From 10 mmHg varices and decompensation become possible, and the risk rises with the gradient; Baveno VIII advises a nonselective beta-blocker (NSBB), preferably carvedilol, at this stage to prevent decompensation. From about 12 mmHg the risk of variceal bleeding rises steeply, although varix size, red wale signs and liver function determine the bleeding risk: 12 mmHg is not a cut-off, and varices can bleed below it. Before nonhepatic abdominal surgery, an HVPG {fact:hvpg.ge-16-mmhg} is associated with higher short-term postoperative mortality (Baveno VIII Table 3). In acute variceal bleeding, an HVPG ≥20 mmHg is one of the criteria for preemptive TIPS (Baveno VIII 5.31). In MASLD cirrhosis the HVPG can underestimate the directly measured portal pressure, because part of the resistance is presinusoidal, so an HVPG just under the threshold does not exclude CSPH. On an NSBB, a fall of {fact:fall.ge-10-pct} from baseline, or to {fact:pressure.le-12-mmhg}, is clinically relevant (Baveno VIII Table 3, stated for primary prophylaxis). Noninvasively, by VCTE an LSM {fact:lsm.ge-25-kpa} rules in CSPH only in viral or alcohol-related cACLD and in MASLD-related cACLD with a BMI <30; for other etiologies or a BMI ≥30 follow the stiffness pathway (Baveno VIII 1.14 to 1.16); an LSM {fact:lsm.le-15-kpa} with platelets {fact:lsm.ruleout.platelets} rules it out. Sources: AASLD 2024 3 and 4; Baveno VIII Table 3.",
    "ask": [
     "On carvedilol, the HVPG falls from 18 to 13 mmHg. Is that a response?",
-    "Yes. It fell by 28%, more than the ≥10% from baseline that Baveno VIII counts as a response in primary prophylaxis, and the ≥20% used after a bleed."
+    "Yes. It fell by 28%, more than the {fact:share.ge-10-pct} from baseline that Baveno VIII counts as a response in primary prophylaxis, and the {fact:share.ge-20-pct} used after a bleed."
    ]
   },
   {
@@ -307,7 +308,7 @@ export const DECK: CopiedDeck = {
     "<mi>PPG</mi><mo>=</mo><msub class=\"eq-pv\"><mi>P</mi><mtext>portal vein</mtext></msub><mo>−</mo><msub class=\"eq-ivc\"><mi>P</mi><mtext>IVC</mtext></msub>"
    ],
    "line": "The HVPG stays normal because the thrombus lies upstream of the sinusoids; a direct measurement would show a PPG of {ppg}.",
-   "notes": "Portal pressure can be measured directly: during TIPS, through a needle into a portal branch (transhepatic or transjugular), or by an endoscopic ultrasound-guided needle. A PPG >5 mmHg is portal hypertension, as for the HVPG, and after a TIPS for variceal bleeding a PPG <12 mmHg is the reference (AASLD 2024). In the model the portal pressure is measured at the confluence, and the large pressure drop is at the thrombus. In practice Doppler ultrasound or CT makes the diagnosis, and a cavernoma is not punctured for a pressure measurement; portal vein thrombosis is used here because it shows the discrepancy between the two gradients most clearly. At the bedside the HVPG misleads in presinusoidal disease such as PSVD or schistosomiasis, with varices and a normal WHVP.",
+   "notes": "Portal pressure can be measured directly: during TIPS, through a needle into a portal branch (transhepatic or transjugular), or by an endoscopic ultrasound-guided needle. A PPG {fact:ppg.gt-5-mmhg} is portal hypertension, as for the HVPG, and after a TIPS for variceal bleeding a PPG {fact:ppg.lt-12-mmhg} is the reference (AASLD 2024). In the model the portal pressure is measured at the confluence, and the large pressure drop is at the thrombus. In practice Doppler ultrasound or CT makes the diagnosis, and a cavernoma is not punctured for a pressure measurement; portal vein thrombosis is used here because it shows the discrepancy between the two gradients most clearly. At the bedside the HVPG misleads in presinusoidal disease such as PSVD or schistosomiasis, with varices and a normal WHVP.",
    "ask": [
     "Another patient has varices, a normal HVPG and a patent portal vein. Which measurement detects the resistance, and where is it obtained?",
     "The PPG, measured in the portal vein itself (at TIPS, transhepatically, or by an EUS-guided needle), upstream of the resistance."
@@ -398,7 +399,7 @@ export const DECK: CopiedDeck = {
    "kicker": "Where HVPG misleads",
    "title": "The HVPG and PPG together separate five patients",
    "line": "Schistosomiasis and portal vein thrombosis (PVT) raise the PPG and leave the HVPG low. Cirrhosis raises both. In right heart failure every pressure is high, but neither gradient rises.",
-   "notes": "Each point is one patient from this talk, plotted with the HVPG on the x-axis and the PPG on the y-axis, with the app's cut-offs (HVPG 5 and 10 mmHg, PPG 6 and 12 mmHg). The HVPG 10 line marks clinically significant portal hypertension (CSPH: an HVPG of 10 mmHg or more, Baveno VIII and AASLD 2024), and an HVPG to its right is CSPH, whatever the PPG. The PPG 12 line marks the bleeding risk and the post-TIPS reference for variceal bleeding (<12 mmHg, AASLD 2024); it is not a CSPH cut-off. In schistosomiasis and portal vein thrombosis the WHVP reflects only the pressure downstream of the resistance. The EUS-PPG measures the portal gradient in such a patient with one transgastric needle into the portal and the hepatic vein. Budd–Chiari is not plotted: the catheter cannot enter the thrombosed veins, so there is no HVPG to plot.",
+   "notes": "Each point is one patient from this talk, plotted with the HVPG on the x-axis and the PPG on the y-axis, with the app's cut-offs (HVPG 5 and 10 mmHg, PPG 6 and 12 mmHg). The HVPG 10 line marks clinically significant portal hypertension (CSPH: an HVPG of {fact:hvpg.ormore-10-mmhg} or more, Baveno VIII and AASLD 2024), and an HVPG to its right is CSPH, whatever the PPG. The PPG 12 line marks the bleeding risk and the post-TIPS reference for variceal bleeding ({fact:ppg.lt-12-mmhg}, AASLD 2024); it is not a CSPH cut-off. In schistosomiasis and portal vein thrombosis the WHVP reflects only the pressure downstream of the resistance. The EUS-PPG measures the portal gradient in such a patient with one transgastric needle into the portal and the hepatic vein. Budd–Chiari is not plotted: the catheter cannot enter the thrombosed veins, so there is no HVPG to plot.",
    "ask": [
     "A patient has varices and an HVPG of 3 mmHg. Which measurement do you obtain next?",
     "The PPG, measured in the portal vein; it is high when the resistance is prehepatic, presinusoidal or in the hepatic veins."
@@ -466,7 +467,7 @@ export const DECK: CopiedDeck = {
    "kicker": "Summary",
    "title": "When the HVPG is reliable",
    "line": "The HVPG tracks the PPG only when the resistance is in the sinusoids or small central veins. Elsewhere, measure the PPG (directly or by EUS) and the absolute pressures.",
-   "notes": "The sinusoids and the small central veins lie between the wedged and the free hepatic venous positions. Cirrhosis is the most common cause, and in sinusoidal obstruction syndrome an HVPG ≥10 mmHg supports the diagnosis. In cirrhosis the HVPG is the standard for diagnosis, prognosis and monitoring treatment. The HVPG is normal with prehepatic and presinusoidal resistance, and near zero when the WHVP and FHVP rise together (post-hepatic, cardiac). The model's pressures for Budd–Chiari are those upstream of the resistance.",
+   "notes": "The sinusoids and the small central veins lie between the wedged and the free hepatic venous positions. Cirrhosis is the most common cause, and in sinusoidal obstruction syndrome an HVPG {fact:hvpg.ge-10-mmhg} supports the diagnosis. In cirrhosis the HVPG is the standard for diagnosis, prognosis and monitoring treatment. The HVPG is normal with prehepatic and presinusoidal resistance, and near zero when the WHVP and FHVP rise together (post-hepatic, cardiac). The model's pressures for Budd–Chiari are those upstream of the resistance.",
    "ask": [
     "Which measurements locate the level of resistance?",
     "The HVPG with the FHVP and the right atrial pressure, and the PPG when it can be measured."
@@ -474,3 +475,4 @@ export const DECK: CopiedDeck = {
   }
  ]
 };
+export const DECK: CopiedDeck = expandFactsIn(DECK_DATA);
