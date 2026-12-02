@@ -1,5 +1,7 @@
 > **Superseded in part (2 Dec 2026):** the card is titled "Chart"; its side column holds **Story** (History's list) and **What to graph**, and **What happened** is retired. See `docs/approved/chart-home.md`. The rest of this page (lanes, colours, "What to graph" rows) still stands.
 
+Its buttons (Done, the foot words, Undo · Redo) are superseded by `docs/approved/buttons.md` and `docs/approved/chart-home.md` (2 Dec 2026).
+
 # Approved: the timeline chart ("Over time", full screen)
 
 **Reference:** the F mocks, `/mnt/project-files/timeline-mocks/final/` (`F-mac.png`, `F-mac-dark.png`, `F-ipad.png`, `F-iphone-1-graph.png`, `F-iphone-2-what-to-graph.png`; generator `gen3.mjs.txt`), chosen in two rounds (entry point 2, look C3). Mohammad, 23 Nov 2026: "ok let's build this one; F. also the blur, only card glass blur like any other card; don't blur the figure underneath."

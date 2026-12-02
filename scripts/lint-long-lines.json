@@ -401,7 +401,6 @@
  "src/ui/action/tap-map.ts": 1,
  "src/ui/action/tap-select.ts": 1,
  "src/ui/bigtime/Chooser.tsx": 3,
- "src/ui/bigtime/TimelineCard.tsx": 4,
  "src/ui/bigtime/day-keys.ts": 1,
  "src/ui/bigtime/facts.ts": 2,
  "src/ui/bigtime/frame.ts": 21,

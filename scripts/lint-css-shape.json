@@ -17,9 +17,6 @@
  "src/ui/action/stent/stent-editor.css": {
   "border-radius": 1
  },
- "src/ui/bigtime/bigtime.css": {
-  "box-shadow": 1
- },
  "src/ui/bigtime/chart-head.css": {
   "border-radius": 2
  },

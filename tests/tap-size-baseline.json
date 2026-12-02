@@ -237,11 +237,6 @@
   "ipad": 16.5,
   "mouse": 8.5
  },
- ".bt .bt-done": {
-  "phone": 26.5,
-  "ipad": 26.5,
-  "mouse": 18.5
- },
  ".bt-all": {
   "phone": 18.5,
   "ipad": 18.5,
@@ -257,23 +252,10 @@
   "ipad": 26.5,
   "mouse": 18.5
  },
- ".bt-seg button": {
-  "phone": 8.5,
-  "ipad": 8.5,
-  "mouse": 0.5
- },
  ".bt-strip": {
   "phone": 10,
   "ipad": 10,
   "mouse": 2
- },
- ".bt-tabs button": {
-  "phone": 26.5,
-  "ipad": 26.5,
-  "mouse": 18.5
- },
- ".bt-undo button": {
-  "mouse": 4
  },
  ".bt-words button": {
   "phone": 8,
@@ -1019,6 +1001,11 @@
  ".treat-pane > .order-grid.three .order-btn": {
   "phone": 8,
   "ipad": 8
+ },
+ ".ui-seg > button": {
+  "phone": 6,
+  "ipad": 6,
+  "mouse": 6
  },
  ".um-acts .btn": {
   "mouse": 4
