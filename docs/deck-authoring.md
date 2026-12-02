@@ -127,6 +127,8 @@ The room commits (thinks, chooses, or guesses a number), then the model reveals:
 `prompt` is the question in the slide's own words, shown on the slide's first card under the kicker "Your turn" (a slide with a case or question keeps those and adds the controls under them).
 `back` names a slide of the same deck. `interactProblems` (`src/decks/interact.ts`) is the one rule for what can be played; a slide that fails it plays without the question and with a notice.
 
+**Every slide that asks keeps its answer back (2 Dec).** A case's question (`caseQ`), a question slide (`question`) and an `interact` are one kind of slide, `asksFirst` (`src/decks/schema.ts`): the first beat is the question, the next beat is the answer. While the question is up the figure holds the state the answer starts from (the slide before's, or the new patient as it starts; `src/decks/hp/answer-hold.ts`), and it eases to the slide's own state when the answer is shown. A question with no controls of its own carries one **Show answer** button (`CardAction`, class `.pz-act`), which does what Next does. `tests/answer-hold.test.ts` holds every question of every talk to this.
+
 **A new way of asking is a new `commit` kind in `interact.ts` and one branch in `src/ui/cards/InteractControls.tsx`. It is never a new slide field.**
 
 ## Adding a slide to a built-in deck
