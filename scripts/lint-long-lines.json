@@ -624,7 +624,7 @@
  "src/ui/deck/user-deck.ts": 1,
  "src/ui/deck/words.ts": 1,
  "src/ui/histories/HistoryPv.tsx": 1,
- "src/ui/histories/courses.ts": 22,
+ "src/ui/histories/courses.ts": 21,
  "src/ui/histories/render.ts": 1,
  "src/ui/histories/types.ts": 1,
  "src/ui/keys/useKeys.ts": 2,

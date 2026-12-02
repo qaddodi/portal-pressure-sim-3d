@@ -99,7 +99,7 @@ const DECK_DATA: CopiedDeck = {
    "notes": "His varices are esophageal, so he undergoes EVL and then takes carvedilol. Such a bleed is high risk, and its phases start in parallel (Baveno VIII Fig. 3, 5.39 to 5.41). In experienced centers the acute phase can be EUS-guided coils with cyanoacrylate. The preemptive TIPS criteria belong to esophageal and GOV1 bleeding, which he did not meet at Child–Pugh B 8 without active bleeding. When neither TIPS nor BRTO is suitable, other endoscopic or surgical options follow after a team discussion. The Gastric varices talk follows this path.",
    "ask": [
     "Why does a fundal bleed lead to TIPS or BRTO, when a controlled esophageal bleed in a Child–Pugh B 8 patient without active bleeding does not lead to a preemptive TIPS?",
-    "A fundal (GOV2 or IGV1) bleed is high risk, so secondary prophylaxis is a TIPS or BRTO. For an esophageal bleed the preemptive TIPS needs Child–Pugh C 10 to 13, or B 8 to 9 with active bleeding, or an HVPG ≥20 mmHg."
+    "A fundal (GOV2 or IGV1) bleed is high risk, so secondary prophylaxis is a TIPS or BRTO. For an esophageal bleed the preemptive TIPS needs Child–Pugh C 10 to 13, or B 8 to 9 with active bleeding, or an HVPG {fact:tips.preemptive.hvpg}."
    ]
   },
   {

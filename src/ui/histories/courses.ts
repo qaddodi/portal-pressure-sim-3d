@@ -221,7 +221,9 @@ export const COURSES: readonly Course[] = [
     ramps: [{ key: 'cirrhosis', from: 90, to: 480, a: 0.7, b: 0.62 }],
     quiet: ['cirrhosis', 'albumin'], settle: 14,
     steps: [
-      { day: 14, id: 'carvedilol', set: { drugs: { carvedilol: true } }, detail: `Compensated cirrhosis with clinically significant portal hypertension: ${factText('drug.dose-6p25-mg')} a day, then ${factText('drug.dose-6p25-mg')} twice a day (12.5 mg a day) after three days, if the systolic pressure stays above 90.` },
+      { day: 14, id: 'carvedilol', set: { drugs: { carvedilol: true } },
+        detail: `Compensated cirrhosis with clinically significant portal hypertension: ${factText('drug.dose-6p25-mg')} a day, `
+          + `then ${factText('drug.dose-6p25-mg')} twice a day (${factText('carvedilol.dose-12p5-mg')} a day) after three days, if the systolic pressure stays above 90.` },
       { day: 60, id: 'daa', note: { title: 'Antiviral treatment started', detail: 'Sofosbuvir and velpatasvir, once a day for 12 weeks. A direct-acting antiviral is safe in compensated cirrhosis.', sev: 'ok' } },
       { day: 228, id: 'svr', note: { title: 'Cured (SVR12)', detail: 'No virus in the blood 12 weeks after the last dose. The cause is gone and the liver slowly softens, but the portal pressure can stay raised.', sev: 'ok' } },
     ],
@@ -246,7 +248,9 @@ export const COURSES: readonly Course[] = [
     quiet: ['cirrhosis', 'albumin'], settle: 14,
     steps: [
       { day: 1, id: 'abstain', note: { title: 'Abstinent from alcohol', detail: 'The cause is removed. The fibrosis can start to regress, and the liver to work better.', sev: 'ok' } },
-      { day: 10, id: 'carvedilol', set: { drugs: { carvedilol: true } }, detail: `Portal hypertension with ascites: ${factText('drug.dose-6p25-mg')} a day, then 12.5 mg a day, while the systolic pressure stays above 90 and the kidneys hold.` },
+      { day: 10, id: 'carvedilol', set: { drugs: { carvedilol: true } },
+        detail: `Portal hypertension with ascites: ${factText('drug.dose-6p25-mg')} a day, then ${factText('carvedilol.dose-12p5-mg')} a day, `
+          + 'while the systolic pressure stays above 90 and the kidneys hold.' },
       { day: 250, id: 'diurOff', set: { diuretics: false }, label: 'Diuretics stopped', detail: 'The ascites has been gone for weeks: spironolactone and furosemide are stopped, and the fluid does not come back.' },
       { day: 620, id: 'recomp', note: { title: 'Recompensated', detail: 'Over a year without alcohol, with no ascites off diuretics, no bleed and no confusion, and the albumin back up (Baveno VIII). Carvedilol goes on while the portal hypertension lasts.', sev: 'ok' } },
     ],
@@ -270,7 +274,7 @@ export const COURSES: readonly Course[] = [
       { day: 20, id: 'bleed', act: 'bleed' },
       { day: 20, id: 'vasoactive', set: vasoOn, label: VASO.label, detail: `${vasoDetail('A vasoactive drug for the bleed:')} Four days.` },
       { day: 20, id: 'band', act: 'band', detail: 'Banding at endoscopy: large varices, and no cirrhosis on the biopsy. The HVPG is normal because the block is before the sinusoids, and it says nothing of the bleeding risk (Baveno VIII).' },
-      { day: 24, id: 'carvedilol', set: { drugs: { ...vasoOff, carvedilol: true } }, detail: 'Secondary prophylaxis: a beta-blocker with banding, 12.5 mg a day.' },
+      { day: 24, id: 'carvedilol', set: { drugs: { ...vasoOff, carvedilol: true } }, detail: `Secondary prophylaxis: a beta-blocker with banding, ${factText('carvedilol.dose-12p5-mg')} a day.` },
       { day: 48, id: 'band2', act: 'band', detail: `Banding again, ${BLEED.evl.interval}, until the varices are gone.` },
       { day: 76, id: 'band3', act: 'band', detail: `The third session: the varices are small and the program ends. Endoscopy again at ${factText('endoscopy.range-3-to-6-months')}, then every year.` },
     ],
@@ -297,7 +301,7 @@ export const COURSES: readonly Course[] = [
       { day: 20, id: 'glue', scope: true, set: { occluded: { C2: true } }, stopsBleed: 'Bleeding controlled by EUS coils and glue', label: 'EUS coils and glue',
         detail: `Endoscopy within ${factText('endoscopy.within-12-hours')}. A band cannot close a varix this large: EUS-guided coils hold cyanoacrylate glue in it, the varix is obliterated and the bleeding stops (Baveno VIII). The gastrorenal shunt stays open, so it is closed next.` },
       { day: 23, id: 'brto', set: { drugs: vasoOff, occluded: { C5: true } }, label: 'BRTO', detail: 'Balloon-occluded retrograde transvenous obliteration of the gastrorenal shunt, three days after the bleed. The varix thromboses; the portal pressure and the ascites can rise afterwards.' },
-      { day: 40, id: 'carvedilol', scope: true, set: { drugs: { carvedilol: true } }, detail: 'Endoscopy after the BRTO finds new large esophageal varices: carvedilol, 12.5 mg a day.' },
+      { day: 40, id: 'carvedilol', scope: true, set: { drugs: { carvedilol: true } }, detail: `Endoscopy after the BRTO finds new large esophageal varices: carvedilol, ${factText('carvedilol.dose-12p5-mg')} a day.` },
       { day: 47, id: 'band', act: 'band', detail: 'The first band session on the new esophageal varices.' },
       { day: 75, id: 'band2', act: 'band', detail: 'A second session, a month on.' },
       { day: 103, id: 'band3', act: 'band', detail: 'The third session, to eradicate them.' },
@@ -330,7 +334,8 @@ export const COURSES: readonly Course[] = [
         day: 114, id: 'egd', scope: true,
         note: { title: 'Screening endoscopy', detail: 'The first look at the varices, in the second trimester, with sedation and fetal monitoring: large varices with red wale signs.', sev: 'danger' },
       },
-      { day: 114, id: 'prop', set: { drugs: { propranolol: true } }, detail: 'Propranolol, 20 mg twice a day, raised to a heart rate of 55 to 60. It is the usual beta-blocker in pregnancy.' },
+      { day: 114, id: 'prop', set: { drugs: { propranolol: true } },
+        detail: `Propranolol, ${factText('propranolol.dose-20-mg')} twice a day, raised to a heart rate of 55 to 60. It is the usual beta-blocker in pregnancy.` },
       // (a beta-blocker or band ligation in primary prophylaxis, not both: owner, 1 Dec 2026, Pregnancy slide 5. Her CSPH calls for the beta-blocker, so she has no bands.)
       {
         day: 191, id: 'third',

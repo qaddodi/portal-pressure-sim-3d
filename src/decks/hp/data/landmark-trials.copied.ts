@@ -51,11 +51,11 @@ const DECK_DATA: CopiedDeck = {
   ],
   [
    "After a variceal bleed, three more units take a man's portal vein pressure from 17 to 20 mmHg with no change in his liver. Which lever moved, and what did the trial find?",
-   "Intravascular volume. In the transfusion trial the HVPG rose in the first 5 days only in the liberal arm, and survival was better with a restrictive threshold of 7 g/dL."
+   "Intravascular volume. In the transfusion trial the HVPG rose in the first 5 days only in the liberal arm, and survival was better with a restrictive threshold of {fact:protein.thresholdof-7-gdl}."
   ],
   [
    "Name the three ways a patient qualifies for a preemptive TIPS.",
-   "Child–Pugh C 10–13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG ≥20 mmHg at the bleed (Baveno VIII 5.31)."
+   "Child–Pugh C 10–13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG {fact:tips.preemptive.hvpg} at the bleed (Baveno VIII 5.31)."
   ]
  ],
  "topic": "more",
@@ -349,7 +349,7 @@ const DECK_DATA: CopiedDeck = {
       "note": "not B"
      },
      [
-      "**HVPG** at the bleed ≥20 mmHg",
+      "**HVPG** at the bleed {fact:tips.preemptive.hvpg}",
       "hvpg",
       ">",
       20
@@ -369,10 +369,10 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Three ways into an early TIPS, and one of them is a pressure",
    "line": "Child–Pugh C qualifies him for an early TIPS. His HVPG of {hvpg} would not: that criterion needs {>=20 mmHg} at the bleed.",
-   "notes": "Baveno VIII 5.31: a preemptive covered TIPS within {fact:tips.window.max}, ideally within 24, for Child–Pugh C 10–13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG ≥20 mmHg at the time of the bleed. The first two come from the 2010 early TIPS trial, the third from an earlier trial in which the HVPG alone selected the patients. The model reads only the HVPG; Child–Pugh is his history.",
+   "notes": "Baveno VIII 5.31: a preemptive covered TIPS within {fact:tips.window.max}, ideally within 24, for Child–Pugh C 10–13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG {fact:tips.preemptive.hvpg} at the time of the bleed. The first two come from the 2010 early TIPS trial, the third from an earlier trial in which the HVPG alone selected the patients. The model reads only the HVPG; Child–Pugh is his history.",
    "ask": [
     "Name the three criteria for a preemptive TIPS.",
-    "Child–Pugh C 10–13; Child–Pugh B >7 with active bleeding at endoscopy; an HVPG ≥20 mmHg at the bleed."
+    "Child–Pugh C 10–13; Child–Pugh B >7 with active bleeding at endoscopy; an HVPG {fact:tips.preemptive.hvpg} at the bleed."
    ]
   },
   {

@@ -387,7 +387,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
     "Right atrial pressure",
     "Echocardiography, then a hemodynamic study if constriction is suspected"
    ],
-   "notes": "Baveno VIII 9.16 screens for PVT in cirrhosis at the same time as HCC surveillance. AASLD 2024 asks, in its HVPG technique list, for the IVC pressure at the hepatic vein outlet and the right atrial pressure beside the FHVP and WHVP: an FHVP more than 2 mmHg above the IVC calls for venography to rule out obstruction between the two. EASL 2025 asks for a hemodynamic study when constrictive pericarditis is suspected. None of the three is in the HVPG.",
+   "notes": "Baveno VIII 9.16 screens for PVT in cirrhosis at the same time as HCC surveillance. AASLD 2024 asks, in its HVPG technique list, for the IVC pressure at the hepatic vein outlet and the right atrial pressure beside the FHVP and WHVP: an FHVP more than {fact:fhvp.morethan-2-mmhg} above the IVC calls for venography to rule out obstruction between the two. EASL 2025 asks for a hemodynamic study when constrictive pericarditis is suspected. None of the three is in the HVPG.",
    "ask": [
     "Which two pressures are added to the FHVP and WHVP?",
     "The IVC pressure at the hepatic vein outlet and the right atrial pressure."

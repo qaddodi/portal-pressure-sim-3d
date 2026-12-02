@@ -74,7 +74,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
      },
      {
       "text": "HVPG, where measured",
-      "cut": "≥20 mmHg",
+      "cut": "{fact:tips.preemptive.hvpg}",
       "note": "not given"
      }
     ],
