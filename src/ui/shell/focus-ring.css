@@ -13,7 +13,6 @@ html:not([data-kbd]) :focus-visible::after { outline: none !important; }
 
 /* the rings that are not outlines: a wrapper's inset ring, a switch's ring (back to their resting paint) */
 html:not([data-kbd]) .um-search:focus-within { box-shadow: inset 0 0 0 1px var(--hairline); }
-html:not([data-kbd]) .switch input:focus-visible + span { box-shadow: inset 0 0 0 1px var(--hairline); }
 
 /* one ring per control: the menu's Search wears its wrapper's ring (app-07-floating.css .um-search:focus-within), never a second one on the bare field inside it */
 .um-search .um-q:focus-visible { outline: none; }

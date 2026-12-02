@@ -1,13 +1,14 @@
 // The one list row (UI production audit, 2 Dec 2026, cause 1: eight row kinds from 28 to 44 px; owner, 2 Dec: "I agree with everything").
 // Every menu and list draws its rows with this: a lead (an icon or a colour bar), the name, a quiet line under it, and at most one end:
 //   check    a pick in a list: the row you are on is told by weight and a check at its end (owner's pick, 2 Dec), never a wash, a ring or a tile
-//   switch   on or off: Show's drawn switch (.sh-sw), so every switch in a menu is the same one
+//   switch   on or off: the one switch (surface/Switch.tsx), the same in every menu and card
 //   chevron  the row opens something (a page, another menu, Settings)
 //   value    the row's current value in words, with a chevron when a press opens its choices
 // Its look is surface/row.css, the one stylesheet that may paint a row's chosen state (tests/chosen-paint.test.ts). Height: 44 px on every device, the Show menu's approved row.
 import type { ReactNode } from 'react';
 import { Icon } from '../shell/icons.tsx';
 import './row.css';
+import { Switch } from './Switch.tsx';
 import { rowRole } from './row-role.ts';
 export { rowRole };
 
@@ -32,7 +33,8 @@ export interface RowProps {
   disabled?: boolean;
 }
 
-const CHECK = (
+/** The check at a chosen row's end, for a list that keeps its own row (UMenu): it shows under [aria-current="true"] as under a checked Row. */
+export const CHECK = (
   <svg className="rw-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
     fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -43,7 +45,7 @@ function End({ end }: { end?: RowEnd }) {
   if (!end) return null;
   switch (end.kind) {
     case 'check': return CHECK;
-    case 'switch': return <span className="sh-sw rw-sw" data-on={end.on ? 'true' : 'false'} aria-hidden="true" />;
+    case 'switch': return <Switch on={end.on} className="rw-sw" />;
     case 'chevron': return <Icon n="chev-right" className="rw-chev" />;
     case 'value': return <span className="rw-value">{end.text}{end.chevron ? <Icon n="chev-right" className="rw-chev" /> : null}</span>;
   }

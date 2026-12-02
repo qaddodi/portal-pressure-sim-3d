@@ -4,7 +4,6 @@
 .umenu[data-tab="present"] .um-col[data-col="histories"], .umenu[data-tab="patients"] .um-col[data-col="histories"] { display: none; }
 .um-t .um-sub { display: block; margin-top: 2px; font-size: var(--fs-12); line-height: 1.35; color: var(--text-2); }
 .um-t .um-sub .hh-danger { color: var(--danger-ink, var(--danger)); font-weight: 600; }
-.um-row[aria-current="true"] .um-sub { color: inherit; opacity: .8; }
 .hh-pv .hh-course { width: calc(100% - 28px); margin: 6px 14px 8px; }
 .um-pv-in h3 { text-wrap: balance; }
 /* the card's buttons (docs/approved/buttons.md): Open as a chart a text button on the title's row, Open patient and Play the case the foot's row (surface/Button.tsx ActionRow) */

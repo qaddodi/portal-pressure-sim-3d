@@ -63,3 +63,10 @@ test('Settings and Help rows are the one Row: a toggle is the one switch, a key 
   const all = ['app-02-controls', 'app-08-cards', 'app-11-deck-visuals', 'ease-states'].map((f) => read(`src/ui/styles/${f}.css`)).join('\n');
   assert.doesNotMatch(blank(all), /\.(lens-opt|mt-sw|bo-ic)\b/, 'the old Settings row and its own switch are gone from the sheets');
 });
+
+test('the main menu marks the deck or patient you are on as every list does: its words by weight and the check, no accent wash', () => {
+  assert.ok(read('src/ui/menu/UMenu.tsx').includes('<span className="um-t rw-cur">{text}{sub}</span>{metas}{trail}{CHECK}'));
+  const sheets = ['src/ui/styles/app-07-floating.css', 'src/ui/histories/histories.css'].map((f) => blank(read(f))).join('\n');
+  const own = [...sheets.matchAll(/([^{}]+)\{[^{}]*\}/g)].map((m) => m[1]!).filter((s) => s.includes('um-row[aria-current'));
+  assert.deepEqual(own, [], 'the row you are on is painted only by surface/row.css');
+});

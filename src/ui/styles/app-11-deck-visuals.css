@@ -306,10 +306,7 @@ body { font-optical-sizing: auto; font-kerning: normal; }
 
 /* Windows high contrast (forced colours) removes backgrounds and shadows, so a control that shows "on" or "selected" by a fill alone, or a focus ring that is a
    box-shadow, shows nothing. The on and selected states are given system colours and the switches an edge. Nothing here applies in any other mode. */
-/* A switch's track turns to the accent by a crossfade: the accent is a layer of its own (::before, under the knob) whose opacity
-   eases; no colour or shadow is ever eased (each repaints the switch every frame). */
-:is(.switch span, .ac-toggle .switch-vis, .ab-tg .switch-vis, .ab-dp-alb .switch-vis)::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent); opacity: 0; transition: opacity var(--d-small) var(--ease); pointer-events: none; }
-:is(.switch input:checked + span, .ac-toggle[aria-checked="true"] .switch-vis, .ab-tg[aria-checked="true"] .switch-vis, .ab-dp-alb[aria-checked="true"] .switch-vis)::before { opacity: 1; }
+/* (A switch's accent crossfade is the one switch's own now: surface/switch.css.) */
 @media (forced-colors: active) {
   .pal-glide { display: none; }
   .pal-list.glides .pal-item.on { forced-color-adjust: none; background: Highlight; color: HighlightText; }
@@ -317,12 +314,6 @@ body { font-optical-sizing: auto; font-kerning: normal; }
   :is(.ib[aria-pressed="true"], .seg button[aria-pressed="true"], .seg button[aria-selected="true"], .instr-tab[aria-selected="true"]) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   :is(.ib[aria-pressed="true"], .instr-tab[aria-selected="true"]) :is(:is(svg, .ic), :is(svg, .ic) *) { stroke: HighlightText; } .instr-tab[aria-selected="true"] :is(.ic, .ic *) { background-color: HighlightText; }
   :is(.modes button[aria-selected="true"], .um-tab[aria-selected="true"])::after { background: Highlight; }
-  :is(.switch span, .ac-toggle .switch-vis, .ab-tg .switch-vis) { border: 1px solid ButtonText; box-shadow: none; }
-  :is(.switch span, .ac-toggle .switch-vis, .ab-tg .switch-vis, .ab-dp-alb .switch-vis)::before { display: none; }
-  :is(.switch input:checked + span, .ac-toggle[aria-checked="true"] .switch-vis, .ab-tg[aria-checked="true"] .switch-vis) { forced-color-adjust: none; background: Highlight; }
-  .switch span::after, .ac-toggle .switch-vis i, .ab-tg .switch-vis i { forced-color-adjust: none; background: ButtonText; box-shadow: none; }
-  .switch input:checked + span::after, .ac-toggle[aria-checked="true"] .switch-vis i, .ab-tg[aria-checked="true"] .switch-vis i { background: HighlightText; }
-  .switch input:focus-visible + span { outline: 2px solid Highlight; outline-offset: 2px; }
   :focus-visible { outline: 2px solid Highlight; }
 }
 
