@@ -17,7 +17,11 @@ const rgb = (name: string): [number, number, number] => {
   return [c[0] * 255, c[1] * 255, c[2] * 255];
 };
 /** The shader's text with its colours written in (2D's `G` and `G01`). */
-export const endoShaderSource = (): string => endoFS((n: string) => rgb(n).map((v) => v.toFixed(1)).join(', '), (n: string) => rgb(n).map((v) => (v / 255).toFixed(4)).join(', '), FIELD_CUT.toFixed(3));
+export const endoShaderSource = (): string => endoFS(
+  (n: string) => rgb(n).map((v) => v.toFixed(1)).join(', '),
+  (n: string) => rgb(n).map((v) => (v / 255).toFixed(4)).join(', '),
+  FIELD_CUT.toFixed(3),
+);
 
 const UNIS = ['uSize', 'uOrigin', 'uGrow', 'uVis', 'uRed', 'uC0', 'uC1', 'uDef', 'uKn'] as const;
 interface Built { gl: WebGL2RenderingContext; gen: number; prog: WebGLProgram; U: Record<string, WebGLUniformLocation | null>; vao: WebGLVertexArrayObject; buf: WebGLBuffer }
@@ -61,7 +65,8 @@ export function endoUnder(read: () => EndoDraw | null, onFail: () => void = () =
     try {
       const g = gl as WebGL2RenderingContext;
       if (!b || b.gl !== g || b.gen !== gen) b = build(g, gen);
-      // (an EVEN side: with an odd one a row of pixels sits exactly on the field's centre line, y = 0, where the shader's atan/sign axis is, and that row drew a hairline across the lumen; scope-geometry.ts)
+      // (an EVEN side: with an odd one a row of pixels sits exactly on the field's centre line, y = 0,
+      // where the shader's atan/sign axis is, and that row drew a hairline across the lumen; scope-geometry.ts)
       const { side, o } = fieldBox(pw, d.size);
       g.useProgram(b.prog);
       g.disable(g.BLEND);

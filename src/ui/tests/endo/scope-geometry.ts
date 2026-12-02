@@ -1,5 +1,6 @@
 // The scope's one circle (Tests › Endoscopy, the slide card, the figure's lens: they are all `ScopeView`). Three things draw it and they must agree on where it is: the field's per-pixel shader
-// (endo-under.ts: a square of device pixels, cut at a circle), the clip the balloon and the bleed are drawn inside, and the bezel ring drawn over both (frame.ts). Each used to keep its own numbers: the
+// (endo-under.ts: a square of device pixels, cut at a circle), the clip the balloon and the bleed
+// are drawn inside, and the bezel ring drawn over both (frame.ts). Each used to keep its own numbers: the
 // shader cut at 1.02 of its radius, which on a large scope stands past the ring's outer edge (R × 0.02 is more than the ring's 3 px half-width once R is over 150 px), so the pink showed outside the
 // ring in a thin, hard-edged, un-smoothed band that came and went along the rim. Now the lumen's circle is this one function, the field is cut ON THE RING'S CENTRE LINE (the ring covers
 // ± half its width of any rounding either way), and `tests/scope-rim.test.ts` pins that for every size and pixel ratio.
@@ -11,7 +12,10 @@ export const RING_W = 7;
 export const RING_W_DARK = 6;
 /** The dark look's outer hairline, CSS px, drawn just outside the ring's body. */
 export const HAIRLINE = 1;
-/** The field's cut, in units of its own radius: the lumen's own circle, which is the ring's centre line. Never above 1 (the field must not stand past the ring) and never below it by more than the ring covers. */
+/**
+ * The field's cut, in units of its own radius: the lumen's own circle, which is the ring's centre line.
+ * Never above 1 (the field must not stand past the ring) and never below it by more than the ring covers.
+ */
 export const FIELD_CUT = 1;
 /** The most the field's square can sit off the lumen's circle, device px: the even-side rounding and the origin's rounding, half a pixel each, and the antialias's own half pixel. */
 export const FIELD_SLACK_PX = 1.5;
@@ -33,7 +37,10 @@ export function scopeCircle(size: number, dark: boolean): ScopeCircle {
   return { cx: size / 2, cy: size / 2, R, ringW, inner: R - ringW / 2, outer, reach: outer + (dark ? HAIRLINE : 0) };
 }
 
-/** The field's square in a chart buffer of `pw` device px (CSS size `size`, so k = pw / size): an even side (an odd one puts a row of pixels on the field's centre line, where the shader's axis is) and its origin. */
+/**
+ * The field's square in a chart buffer of `pw` device px (CSS size `size`, so k = pw / size): an even side
+ * (an odd one puts a row of pixels on the field's centre line, where the shader's axis is) and its origin.
+ */
 export function fieldBox(pw: number, size: number): { k: number; side: number; o: number } {
   const k = pw / Math.max(1, size);
   return { k, side: Math.max(2, 2 * Math.round((pw - 2 * BEZEL_INSET * k) / 2)), o: Math.round(BEZEL_INSET * k) };
