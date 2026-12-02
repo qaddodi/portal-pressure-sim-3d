@@ -634,9 +634,9 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 .instr-tab > :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .instr-tab > .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
 .it-t { display: flex; min-width: 0; }
 .it-t b { font-weight: inherit; overflow: hidden; text-overflow: ellipsis; }
-.instr-tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); }
+.instr-tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-raised); }
 .instr-tab[aria-selected="true"] > :is(svg, .ic) { stroke: var(--accent); } .instr-tab[aria-selected="true"] > .ic { background-color: var(--accent); }
-.instr-tabs.seg-glide::before { border-radius: 7px; box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); }
+.instr-tabs.seg-glide::before { border-radius: 7px; box-shadow: var(--shadow-raised); }
 @media (forced-colors: none) { .instr-tabs.seg-glide .instr-tab[aria-selected="true"] { background: none; box-shadow: none; } }
 .instr-tab[data-slot="1"]::after, .instr-tab[data-slot="2"]::after { content: attr(data-slot); position: absolute; top: -4px; right: -2px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 600 12px/16px var(--font-ui); text-align: center; }
 .picking .instr-tab:not([aria-selected="true"]) { box-shadow: inset 0 0 0 1px var(--accent); }

@@ -196,8 +196,9 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   // an event row's height and its first baseline follow the words' size (a tablet's type is bigger than 12 px): the first row's letters never rise above the card (the nightly walk's iPad finding)
   const rowH = Math.max(ROW_H, Math.ceil(fs * 1.35)), base0 = Math.max(12, Math.ceil(fs * BASELINE_EM) + 2);
   // the room right of the plot holds each line's reading at its end (direction A: the reading stands at the end of the line it reads, never in a second place)
-  const lead = leadOf(W, fs), endCap = phone ? Math.round(W * 0.22) : 150;
-  const endWord = (m: Measure, v: number): string => { const val = (m.row ?? m.words)(v); const both = `${m.short} ${val}`; return measure(both, fs, 600) + 12 <= endCap ? both : val; };
+  const lead = leadOf(W, fs);
+  // (a reading is always said with its name: a bare "12.8" beside four lines read as nobody's, 2 Dec; the room right of the plot widens to the widest, up to its cap below)
+  const endWord = (m: Measure, v: number): string => `${m.short} ${(m.row ?? m.words)(v)}`;
   const endMs = MEASURES_ON(inp);
   // (the widest of the words a measure's readings take: a word reading, "Moderate", is wider than its number)
   const widest = (m: Measure): number => {
@@ -238,8 +239,12 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const marks: { key: string; x: number; n: number }[] = [];
   const placed: Placed[] = [];
   let top: number;
+  // Words never take the lines' room (the Chart rethink, 2 Dec: on a phone the 45° words took the whole plot and no lane was left): the room over the lanes is what the box has after
+  // every chosen lane at 60 px, the medicine rows and the axis; labels that do not fit it fold (a "+N" tick on a phone, a line without words on a wide card).
+  const nLanes = new Set(endMs.map((m) => m.lane)).size, medsH0 = meds.length ? meds.length * MED_H + 6 : 0;
+  const wordRoom = Math.max(0, H - medsH0 - AXIS_H - 18 - (nLanes ? nLanes * 60 + (nLanes - 1) * GAP : 0));
   if (!phone) {
-    const end: number[] = [], told = new Set<string>(), maxRows = Math.max(2, Math.min(3, Math.floor((H * 0.25) / rowH)));
+    const end: number[] = [], told = new Set<string>(), maxRows = Math.max(1, Math.min(3, Math.floor((H * 0.25) / rowH), Math.floor((wordRoom - 14) / rowH)));
     for (const e of lines) {
       // the same event again (Ascites forming, four times) keeps its line and loses its words: the first one says it, History lists every day
       if (e.kind === 'event' && told.has(e.label)) { placed.push({ e, x: X(e.at), r: -1, w: 0 }); continue; }
@@ -267,13 +272,13 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     const boxes: { n0: number; n1: number; a0: number; a1: number }[] = [];
     // the band never takes more than 28% of the box: what does not fit in it folds into a "+N" tick.
     // (root cause of the squashed plot: a label with no free lift took any lift it needed, so the band ran to 44% of the box and the lanes were left 44 to 88 px)
-    const bandCap = Math.max(72, Math.round(H * 0.28));
+    const bandCap = Math.max(36, Math.min(Math.max(72, Math.round(H * 0.28)), wordRoom - 22));
     let band = 36;
     // a label goes in the first of a few lifts (two rows, in effect) where it overlaps no other; with `reach` unlimited it always goes in
     const lay = (it: Item, reach: number): boolean => {
       const len = it.w * R2, xs = Math.min(it.x + 2, W - 6 - len), up = (it.ls.length - 1) * lh;
       for (let lift = 0; lift <= reach; lift += 3) {   // the label's last line starts at (xs, base - lift): n runs across the label, a along it
-        if (reach < 1e8 && lift > 0 && lift + len + up * R2 + fs > bandCap) break;
+        if (reach < 1e8 && lift + len + up * R2 + fs > bandCap) break;
         const n1 = (xs - lift) * R2 + lh * 0.7, n0 = n1 - up - lh * 1.6, a0 = (xs + lift) * R2, a1 = a0 + it.w + 6;
         if (boxes.some((b) => n0 < b.n1 && n1 > b.n0 && a0 < b.a1 && a1 > b.a0)) continue;
         boxes.push({ n0, n1, a0, a1 });
@@ -398,8 +403,10 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     for (const cut of g.s.cuts) {
       const ink = cut.ink === 'danger' ? inkOf(pal, 'danger') : cut.ink === 'text-2' ? t2 : t3;
       shapes.push({ k: 'line', x1: L, y1: Y(cut.v), x2: W - R, y2: Y(cut.v), pen: pen(pal.alpha(ink, 0.75), 1, { dash: [2, 4] }) });
-      say({ x: W - R - 4, y: Y(cut.v) + (cut.below ? 15 : -5), s: cut.word, color: ink, anchor: 'end', size: fs });
-      blockText(W - R - 4, Y(cut.v) + (cut.below ? 15 : -5), measure(cut.word, fs, 400), 'end');
+      // (a word under its line stays inside its lane: in a short lane "CSPH 10" stood on the axis's own words, 2 Dec)
+      const cy = cut.below ? Math.min(Y(cut.v) + 15, g.t + g.h - 3) : Y(cut.v) - 5;
+      say({ x: W - R - 4, y: cy, s: cut.word, color: ink, anchor: 'end', size: fs });
+      blockText(W - R - 4, cy, measure(cut.word, fs, 400), 'end');
     }
   }
   // the x axis

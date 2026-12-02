@@ -1,4 +1,4 @@
-import { createContext, useContext, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { LOOK_IDS, type LookId } from '../../looks/looks.ts';
 import { useLookId as useAppLook } from '../../looks/use-look.ts';
 import { useUi } from '../ui-store.ts';
@@ -42,10 +42,12 @@ interface Props {
   memo?: string;
   /** the instrument's own readings (name, value) a Tests pane shows beside its picture: written after the picture's words in the same hidden table (tests/readings-rows.ts) */
   readings?: readonly (readonly [string, string])[];
+  /** a chart that follows a live source: redrawn on the clock every `every` ms with the build it was last given (no render; its hidden table follows the page's own renders). 0: off */
+  every?: number;
 }
 
 /** One chart: a box that takes its width from the card, a GPU canvas for the shapes and a text layer for the words. */
-export function Chart({ build, deps, label, tag = 'chart', className, painter: painterOut, glide = true, memo, readings }: Props) {
+export function Chart({ build, deps, label, tag = 'chart', className, painter: painterOut, glide = true, memo, readings, every = 0 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const painter = useRef<ChartPainter | null>(null);
   const [w, setW] = useState(0);
@@ -109,6 +111,15 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [w, fit, look, type, device, ...deps]);
+
+  // a live chart between renders: the newest build, at the newest numbers, on the clock (the same box, look and type; a new one of those re-runs the effect above first)
+  const buildNow = useRef(build);
+  buildNow.current = build;
+  useEffect(() => {
+    if (!every || w <= 0) return;
+    const id = clock.every(() => { const p = painter.current; if (p) p.show(buildNow.current({ w, pal: paletteOf(look), type, look, fit }), false); }, every, `${tag}-live`);
+    return () => clock.cancel(id);
+  }, [every, w, fit, look, type, tag]);
 
   // On paper (rendered to markup, no effect runs): the frame the card would draw, at the print width, as one SVG picture, in the light look throughout (a monitor's bedside black too: paper-ink.ts).
   if (env?.print) {

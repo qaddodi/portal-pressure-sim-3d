@@ -16,7 +16,6 @@ export const BT = {
   story: 'Story',
   undo: 'Undo',
   redo: 'Redo',
-  done: 'Done',
   backTo: (name: string) => `Back to ${name}`,
   reset: 'Reset zoom',
   /** the window in words: whole days read "Days 12 to 40"; a shorter one says which day it is on and how long it is ("Day 12 · 2 min") */
