@@ -11,7 +11,7 @@ import { readRect } from '../layout-snap.ts';
 export interface Box { left: number; top: number; width: number; height: number }
 export interface Cur { dx: number; dy: number; s: number }
 export interface Styl { setProperty(n: string, v: string): void; removeProperty(n: string): unknown; getPropertyValue?(n: string): string }
-export interface El { style: Styl; getBoundingClientRect(): Box; closest?(sel: string): El | null; querySelectorAll?(sel: string): ArrayLike<El & { tagName?: string; className?: unknown }> }
+export interface El { style: Styl; getBoundingClientRect(): Box; closest?(sel: string): El | null }
 /** One card group the zoom carries: its elements, where the first stood at rest, and the zoom it lives under (a ladder's cell is not settled). */
 export interface Group { els: El[]; rest: Box; unit: number }
 
@@ -20,37 +20,6 @@ export interface Settled { carriers: { pos: El; was: string; wasTransition: stri
 const TRANSLATE3D = /^translate3d\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px,\s*0(?:px)?\s*\)$/;
 /** How near the cards must stand to where the scale had them, px on the glass. */
 export const SETTLE_TOL = 0.5, SETTLE_FAIL = 1.5, SETTLE_READS = 4;
-
-/** How far a part of a card may stand from where the scale had it, px on the glass, before the zoom is not an enlargement of the card (the same size, the same words on the same lines). */
-export const EXACT_TOL = 2, EXACT_REL = 0.005, EXACT_MAX = 400;
-
-/** The parts of a card whose place and size say how it is laid out: every element in it (the first EXACT_MAX), by its box. */
-export function partsOf(el: El): { el: El & { tagName?: string; className?: unknown }; box: Box }[] {
-  const all = el.querySelectorAll?.('*');
-  if (!all) return [];
-  const out: { el: El & { tagName?: string; className?: unknown }; box: Box }[] = [];
-  for (let i = 0; i < all.length && out.length < EXACT_MAX; i++) {
-    const e = all[i]!, box = readRect(e);
-    if (box.width > 0 && box.height > 0) out.push({ el: e, box });
-  }
-  return out;
-}
-
-/**
- * Where the zoom's parts stand against where the scale had them: the first that is off, or null when every one is within EXACT_TOL. A browser that scales a length in a viewport unit (vh, vw)
- * differently under `zoom` than a px one lays a card out a little differently: a font a tenth smaller, a line that fits more words (Mohammad, 2 Dec, Safari: "all layouts are changing for every
- * slide when I zoom in").
- */
-export function firstOff(was: readonly { el: El; box: Box }[], now: readonly { el: El; box: Box }[]): { el: El; was: Box; now: Box } | null {
-  if (was.length !== now.length) return { el: was[0]?.el ?? now[0]!.el, was: was[0]?.box ?? { left: 0, top: 0, width: 0, height: 0 }, now: now[0]?.box ?? { left: 0, top: 0, width: 0, height: 0 } };
-  for (let i = 0; i < was.length; i++) {
-    const a = was[i]!.box, b = now[i]!.box;
-    // (a browser rounds a box to its own grid: a couple of px on a big box is that, a line gone from a block or a smaller word is ten times as much)
-    const moved = (k: 'left' | 'top' | 'width' | 'height') => Math.abs(a[k] - b[k]) > Math.max(EXACT_TOL, EXACT_REL * Math.max(Math.abs(a[k]), Math.abs(b[k])));
-    if (was[i]!.el !== now[i]!.el || moved('left') || moved('top') || moved('width') || moved('height')) return { el: was[i]!.el, was: a, now: b };
-  }
-  return null;
-}
 
 /** Where `rest` stands after growing `c.s` times about (cx, cy) and moving by (c.dx, c.dy): the box the scale drew. */
 export const grown = (rest: Box, c: Cur, cx: number, cy: number): Box => ({
@@ -68,8 +37,6 @@ export function settleByZoom(groups: readonly Group[], c: Cur, cx: number, cy: n
     if (!m) return null;
     carriers.push({ pos, group: g, x: +m[1]!, y: +m[2]!, was, wasTransition: pos.style.getPropertyValue('transition'), written: '', prevX: NaN, prevLeft: NaN, prevY: NaN, prevTop: NaN });
   }
-  // (the parts of the cards as the scale draws them, read before anything is changed: the zoom must lay them out where these stand)
-  const before = groups.flatMap((g) => g.els.flatMap((e) => partsOf(e)));
   const place = (k: (typeof carriers)[number]) => {
     k.written = `translate(${k.x.toFixed(3)}px, ${k.y.toFixed(3)}px)`;
     k.pos.style.setProperty('transform', k.written);
@@ -111,17 +78,6 @@ export function settleByZoom(groups: readonly Group[], c: Cur, cx: number, cy: n
   }
   // (the place on a whole device pixel of the glass: a card at a half pixel is resampled, snap-px.ts. The glass place is s times the carrier's.)
   for (const k of carriers) { k.x = snapPx(k.x * c.s, dpr) / c.s; k.y = snapPx(k.y * c.s, dpr) / c.s; place(k); }
-  // (and it must BE an enlargement: every part of the cards where the scale had it, so no word moved to another line. If not, the card stays a scale: exact, if softer in Safari.)
-  const off = firstOff(before, groups.flatMap((g) => g.els.flatMap((e) => partsOf(e))));
-  if (off) {
-    // (the first part that is off, for the owner's console: its tag and class, the box the scale gave it and the box the zoom gave it)
-    const r = (b: Box) => `${b.left.toFixed(1)},${b.top.toFixed(1)} ${b.width.toFixed(1)}x${b.height.toFixed(1)}`;
-    const e = off.el as El & { tagName?: string; className?: unknown };
-    const name = `<${String(e.tagName ?? '?').toLowerCase()} class="${String(e.className ?? '')}">`;
-    console.warn(`[zoom] laid out differently than scaled, kept as a scale: ${name} scaled ${r(off.was)} zoomed ${r(off.now)}`);
-    undo();
-    return null;
-  }
   return { carriers: carriers.map(({ pos, was, wasTransition, written }) => ({ pos, was, wasTransition, written })), scaled };
 }
 
