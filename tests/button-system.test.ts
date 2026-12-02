@@ -44,7 +44,11 @@ test('five kinds, one height per device, one radius, one type: a kind sets colou
 test('one primary at most on a surface, and the X is the one close: no file that draws the X also says Done', () => {
   for (const f of walk('src/ui').filter((p) => !p.includes('/debug/'))) {
     const src = read(f);
-    assert.ok((src.match(/kind="primary"/g) ?? []).length <= 1, `${f}: more than one primary`);
+    // (an action row holds one surface's actions: one primary in it at most; outside a row a file draws one surface's lone action)
+    const rows = src.match(/<ActionRow\b[^]*?<\/ActionRow>/g) ?? [];
+    for (const r of rows) assert.ok((r.match(/kind="primary"/g) ?? []).length <= 1, `${f}: an action row with more than one primary`);
+    const rest = rows.reduce((t, r) => t.replace(r, ''), src);
+    assert.ok((rest.match(/kind="primary"/g) ?? []).length <= 1, `${f}: more than one primary`);
     if (src.includes('<CloseX')) assert.ok(!/>Done<|\.done\}|'Done'/.test(src), `${f}: a Done beside the X`);
   }
 });

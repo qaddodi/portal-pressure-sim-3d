@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useDialogs, closeDialog, type DeckDialog } from './dialogs.ts';
 import { addText } from '../talk/library.ts';
 import { W } from './words.ts';
-import { Icon } from '../shell/icons.tsx';
+import { ActionRow, Button } from '../surface/Button.tsx';
 import { Dialog } from '../surface/Dialog.tsx';
 
 function Body({ d }: { d: DeckDialog }) {
@@ -18,24 +18,24 @@ function Body({ d }: { d: DeckDialog }) {
     case 'ask': return (<>
       <h2>{d.title}</h2>
       <label className="sh-field"><span>{d.label}</span><input ref={field} type="text" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') d.done(text); }} autoComplete="off" /></label>
-      <div className="sh-btns"><button type="button" className="sh-btn" onClick={() => d.done(null)}>{W.cancel}</button><button type="button" className="sh-btn" data-primary="true" onClick={() => d.done(text)}>{d.yes}</button></div>
+      <ActionRow><Button kind="secondary" onClick={() => d.done(null)}>{W.cancel}</Button><Button kind="primary" onClick={() => d.done(text)}>{d.yes}</Button></ActionRow>
     </>);
     case 'confirm': return (<>
       <h2>{d.title}</h2><p>{d.body}</p>
-      <div className="sh-btns"><button type="button" className="sh-btn" onClick={() => d.done(false)}>{W.cancel}</button><button type="button" className="sh-btn" data-danger={d.danger || undefined} onClick={() => d.done(true)}>{d.yes}</button></div>
+      <ActionRow><Button kind="secondary" onClick={() => d.done(false)}>{W.cancel}</Button><Button kind={d.danger ? 'danger' : 'secondary'} onClick={() => d.done(true)}>{d.yes}</Button></ActionRow>
     </>);
     case 'link': return (<>
       <h2>{W.copyDialogTitle}</h2><p>{W.copyDialogBody}</p>
       <input ref={field} className="sh-field-in" type="text" readOnly value={d.url} aria-label="Link" onFocus={(e) => e.currentTarget.select()} />
-      <div className="sh-btns"><button type="button" className="sh-btn" data-primary="true" onClick={() => d.done()}>{W.done}</button></div>
+      <ActionRow><Button kind="secondary" onClick={() => d.done()}>{W.done}</Button></ActionRow>
     </>);
     case 'import': return (<>
       <h2>{W.importTitle}</h2><p>{W.importBody}</p>
       <input ref={file} type="file" hidden accept=".js,.mjs,.json,text/javascript,application/javascript,application/json" onChange={async (e) => { const f = e.target.files?.[0]; if (f) add(await f.text()); e.target.value = ''; }} />
-      <button type="button" className="sh-btn" onClick={() => file.current?.click()}><Icon n="download" /> {W.importChoose}</button>
+      <ActionRow className="sh-imp-pick"><Button kind="secondary" icon="download" onClick={() => file.current?.click()}>{W.importChoose}</Button></ActionRow>
       <textarea ref={area} className="sh-imp" rows={8} spellCheck={false} autoCapitalize="off" autoComplete="off" aria-label="Deck file contents" placeholder={W.importPlaceholder} value={text} onChange={(e) => { setText(e.target.value); setErr(''); }} />
       {err && <p className="sh-err" role="alert">{err}</p>}
-      <div className="sh-btns"><button type="button" className="sh-btn" onClick={() => d.done()}>{W.cancel}</button><button type="button" className="sh-btn" data-primary="true" onClick={() => add(text)}>{W.importAdd}</button></div>
+      <ActionRow><Button kind="secondary" onClick={() => d.done()}>{W.cancel}</Button><Button kind="primary" onClick={() => add(text)}>{W.importAdd}</Button></ActionRow>
     </>);
   }
 }

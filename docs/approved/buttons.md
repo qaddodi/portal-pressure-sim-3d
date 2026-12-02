@@ -49,7 +49,19 @@ One `Button` with a **kind**; the kind decides the look, the device decides the 
 - Play the case is the one primary across the side column's foot (it was a 28 px button over the list); on a phone across the card's foot.
 - On a phone Story | What to graph sits under the chart with the chosen pane; the What to graph sheet raised over the chart, its Done and the two foot buttons are gone.
 
+## Moved in the second push (2 Dec 2026)
+
+- **Dialogs** (Reset everything, the library's dialogs, the case's guard): an action row at the right, Cancel (secondary) then the primary or danger. The guard's Leave is a
+  text button in the danger ink beside Stay, the primary, as its approved screens show.
+- **Settings › Advanced:** Valsalva, Rupture a varix and − 500 mL are rows (name and what it does at the left) ending in a Start text button; the tiles are gone.
+- **A model patient's card** (the menu's Histories): Open as a chart is a text button on the title's row; Open patient (secondary) and Play the case (primary) are the foot's row.
+- **A case's stop card:** Continue (or Leave the case at the end) is the primary across the card; Back to this view is a text button, in the shot line and on the folded card.
+  The line over the play bar while a case is left ends in Back to the case, a secondary.
+- **A slide question:** Show answer (CardAction, `.pz-act`) and Lock in and a think question's Show answer (InteractControls, `.pz-int-go`) are the card's one primary,
+  centred at their natural width, across the card on a phone; "Back to ..." after a wrong answer is a text button. None is drawn as the compare chip any more.
+
 ## Still to move onto it
 
-Dialogs (`.sh-btns`), Settings › Advanced (order tiles become rows), the Histories card's three buttons, the case stop card, a slide question's Show answer and
-Lock in (with the Show answer work), and the other copies of the two-part control (`.seg`, `.ac-seg`, `.sr-seg`, `.cmp-seg`, `.dop-seg`).
+The compare bar's Stop (with "the X only closes", the UI audit's W5), the stent card's Done, the remaining hand-drawn buttons the lint rule raw-button counts (its allowance
+falls with each surface), and the other copies of the two-part control (`.seg`, `.ac-seg`, `.sr-seg`, `.cmp-seg`, `.dop-seg`). The button height will read the shared tap token
+`--hit` once it is 44 px on touch everywhere.

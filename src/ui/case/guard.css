@@ -1,12 +1,11 @@
 /* The case's guard (CaseGuard.tsx; docs/approved/play-the-case.md, screens mac-leave, phone-leave, phone-off).
-   The question is the shell's own dialog (.sh-dialog): a kicker over the title, the leave as quiet words in the danger ink, Stay the filled default. Long labels wrap to a second row of
-   buttons on a phone, Stay under Leave, never shrunk. */
+   The question is the shell's own dialog (.sh-dialog): a kicker over the title, the leave as a text button in the danger ink, Stay the primary (surface/Button.tsx). Long labels wrap to
+   a second row of buttons on a phone, Stay under Leave, never shrunk. */
 .cs-guard .cs-kicker { margin: 0 0 6px; font: 600 var(--t-cap) / 1.2 var(--ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
 .cs-guard p + p { margin-top: -8px; }
-.cs-guard .sh-btns { flex-wrap: wrap; }
-.cs-guard .sh-btn { flex: 0 1 auto; padding: 0 18px; line-height: 1.2; }
-.cs-guard .sh-btn.cs-leave { border-color: transparent; color: var(--danger-ink); transition: background-color var(--d-small) var(--ease); }
-@media (hover: hover) { .cs-guard .sh-btn.cs-leave:hover { background: color-mix(in srgb, var(--danger) 8%, transparent); } }
+.cs-guard .ui-actions { flex-wrap: wrap; }
+.cs-guard .ui-b-text.cs-leave { color: var(--danger-ink); }
+@media (hover: hover) { .cs-guard .ui-b.cs-leave:hover { background: color-mix(in srgb, var(--danger) 8%, transparent); } }
 
 /* The line over the play bar once the case is left: "Your own course from Day 70" and Back to the case. It stands where the note does (one gap over the dock and the view pill, above
    a docked action card), and while it is up the note and the zoom pill ride above it by the same transform they ride above that card with, so it never covers them. */
@@ -24,7 +23,5 @@
 .cs-own[data-open="true"] { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; pointer-events: auto; }
 .cs-own-w { flex: 1 1 auto; min-width: 0; text-wrap: balance; }
 .cs-own-w b { font-weight: 600; color: var(--text); }
-.cs-own-back { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-card); background: var(--surface-2);
-  color: var(--text); font: 600 var(--t-body) / 1 var(--ui); cursor: pointer; white-space: nowrap; transition: background-color var(--d-small) var(--ease); }
-.cs-own-back .sh-ic, .cs-own-back .ic { width: 18px; height: 18px; }
-@media (hover: hover) { .cs-own-back:hover { background: var(--surface-3); } }
+/* (Back to the case is a secondary Button, surface/Button.tsx; the line only places it) */
+.cs-own-back { flex: none; }
