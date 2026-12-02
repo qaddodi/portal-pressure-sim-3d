@@ -76,7 +76,7 @@ export function ContextMenu() {
   const sheet = !!k && (mode === 'sheet' || k.at.touch);
   // what the card shows now: its verbs' ids, their words, the switches that are on, the places it links to
   const shows = useMemo(() => {
-    const verbs = new Set<string>(), labels: Record<string, string> = {}, on = new Set<string>(), links: string[] = [], linkVerbs: Extract<Verb, { type: 'link' }>[] = [];
+    const verbs = new Set<string>(), toggles = new Set<string>(), labels: Record<string, string> = {}, on = new Set<string>(), links: string[] = [], linkVerbs: Extract<Verb, { type: 'link' }>[] = [];
     card?.verbs.forEach((v, i) => {
       const vs = snap?.verbs[i];
       if (vs?.show === false) return;
@@ -84,14 +84,15 @@ export function ContextMenu() {
       if (!v.id) return;
       verbs.add(v.id);
       if (v.label && !(v.id in labels)) labels[v.id] = menuLabel(v.label, v.short);
+      if (v.type === 'toggle') toggles.add(v.id);
       if (v.type === 'toggle' && vs?.on) on.add(v.id);
     });
-    return { verbs, labels, on, links, linkVerbs };
+    return { verbs, toggles, labels, on, links, linkVerbs };
   }, [card, snap]);
   const organ = card?.sel.type === 'organ' ? card.sel.id : undefined;
   const show = showRows(view, useUi((s) => s.vp.h));
   const groups = useMemo(() => (k ? groupsFor({
-    kind, view, verbs: shows.verbs, labels: shows.labels, on: shows.on, links: shows.links, edge: card?.edge, organ, touch: k.at.touch, talk, show,
+    kind, view, verbs: shows.verbs, labels: shows.labels, on: shows.on, toggles: shows.toggles, links: shows.links, edge: card?.edge, organ, touch: k.at.touch, talk, show,
   }) : []), [k, view, shows, card, organ, kind, talk, show]);
   // the submenu open in place of the list, by the id of the row that opened it (model.ts SUBMENUS)
   // (`last` is the submenu drawn beside the list: the one open, the one just left while it slides out, or the menu's first chevron row's, so it is drawn and measured before it is ever opened)
@@ -173,8 +174,7 @@ export function ContextMenu() {
     if (id === 'back') { leaveSub(); return; }
     if (id.startsWith('show:')) {
       const act = showAct(id.slice(5), showState);
-      if (act?.do === 'settings') { close(); useShell.getState().open('settings'); }
-      else if (act?.do === 'stain') setStainPick(act.pick);
+      if (act?.do === 'stain') setStainPick(act.pick);
       else if (act) setFigureSwitch(act.key, act.on);
       return;
     }
@@ -213,10 +213,11 @@ export function ContextMenu() {
         {g.rows.map((r) => {
           const i = ++at;
           return (
-            <button key={r.id} type="button" role="menuitem" className="fcm-row" data-hot={(active && hot === i) || undefined}
+            <button key={r.id} type="button" role={r.on === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={r.on} className="fcm-row" data-hot={(active && hot === i) || undefined}
               onPointerEnter={(e) => { if (active && e.pointerType === 'mouse') setHot(i); }} onClick={() => run(r.id)}>
               <span>{r.back && <span className="fcm-chev" aria-hidden="true">‹ </span>}{r.label}</span>
               {r.hint && <small>{r.hint}</small>}
+              {r.on !== undefined && <small className="fcm-state">{r.on ? CM_WORDS.on : CM_WORDS.off}</small>}
               {r.chev && <span className="fcm-chev" aria-hidden="true">›</span>}
             </button>
           );
