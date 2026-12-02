@@ -1,9 +1,9 @@
 // The scope's field shader, the 2D app's own (src/ui/endo-gl.js FS at the pin b3058ef3), cut out by hand: per-pixel mucosa, the four varix columns with their relief and light, the band
-// knuckles and rings, the wet film, the Z-line and the dark lumen. Three changes only (the third: GLSL ES 3.00 spelling, `in` and `out`, for the drawer's WebGL2 context): the colours come from a lookup (`G` 0..255, `G01` 0..1: the scope tokens, scope-tokens.copied.js) and the
+// knuckles and rings, the wet film, the Z-line and the dark lumen. Four changes only (the third: GLSL ES 3.00 spelling, `in` and `out`, for the drawer's WebGL2 context; the fourth: the circle the field is cut at is `CUT` (the 2D app's fixed 1.02) = scope-geometry.ts FIELD_CUT, the ring's centre line, so no pink stands past the bezel): the colours come from a lookup (`G` 0..255, `G01` 0..1: the scope tokens, scope-tokens.copied.js) and the
 // field's origin is a uniform (`uOrigin`, device px) because here it is a square inside the chart's buffer, where the 2D app shades a texture of its own.
 /* eslint-disable */
 export const ENDO_VS = '#version 300 es\nin vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }';
-export const endoFS = (G, G01) => `#version 300 es
+export const endoFS = (G, G01, CUT = '1.000') => `#version 300 es
 precision highp float;
 out vec4 o;
 uniform float uSize, uGrow, uVis, uRed;
@@ -80,7 +80,7 @@ void main() {
   vec2 xy = (gl_FragCoord.xy - uOrigin - 0.5 * uSize) / (0.5 * uSize);
   xy.y = -xy.y;
   float rho = length(xy);
-  if (rho > 1.02) { o = vec4(0.0); return; }
+  if (rho > ${CUT}) { o = vec4(0.0); return; }
   float th = atan(xy.y, xy.x), z = 1.0 / (max(rho, 0.01) * T);
   float ez = 0.012 * (1.0 + z * 0.7), eth = 0.008;
   float vein, uu, cc, qm, kns, a1, a2, a3, a4, a5, b1, b2, b3, b4;

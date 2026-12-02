@@ -9,6 +9,7 @@ import { parseColour } from '../../charts/colour.ts';
 import { scopeTear } from '../copied/endo-motion.copied.js';
 import { bleedShapes } from './bleed.ts';
 import type { FieldState } from './field.ts';
+import { scopeCircle, HAIRLINE } from './scope-geometry.ts';
 
 const tk = (n: string): Rgba => parseColour((SCOPE_TOKENS as Record<string, string>)[n]!);
 
@@ -16,9 +17,9 @@ const tk = (n: string): Rgba => parseColour((SCOPE_TOKENS as Record<string, stri
 export interface OverlayState { balloon: number; jet: number; pool: number; rate?: number; hr?: number; seconds: number; tearGrow: number }
 export interface ScopeView { field: FieldState; over: OverlayState }
 
-/** The frame, `size` px a side. R, the lumen's radius, is the 2D app's: half the box less 4 px for the bezel's outer edge. */
+/** The frame, `size` px a side. The lumen's circle, the clip and the bezel are one geometry (scope-geometry.ts), shared with the field's shader. */
 export function scopeFrame(v: ScopeView, size: number, pal: Palette): Frame {
-  const cx = size / 2, cy = size / 2, R = size / 2 - 4;
+  const { cx, cy, R, ringW } = scopeCircle(size, pal.dark);
   const shapes: Shape[] = [];
   const out = (s: Shape) => shapes.push(s);
   shapes.push({ k: 'clip', x: cx - R, y: cy - R, w: 2 * R, h: 2 * R, r: R });
@@ -38,7 +39,7 @@ export function scopeFrame(v: ScopeView, size: number, pal: Palette): Frame {
   out({ k: 'unclip' });
   // ── the bezel: --scope-rim is one near-black on every look, which is gone on a dark one; there the ring gives 1 px of its 7 to a hairline on its outer edge ──
   const dark = pal.dark;
-  out({ k: 'circle', cx, cy, r: R, pen: { color: tk('scope-rim'), w: dark ? 6 : 7 } });
-  if (dark) out({ k: 'circle', cx, cy, r: R + 3.5, pen: { color: pal.tok('border'), w: 1 } });
+  out({ k: 'circle', cx, cy, r: R, pen: { color: tk('scope-rim'), w: ringW } });
+  if (dark) out({ k: 'circle', cx, cy, r: R + ringW / 2 + HAIRLINE / 2, pen: { color: pal.tok('border'), w: HAIRLINE } });
   return { w: size, h: size, shapes, label: 'Endoscopic view' };
 }
