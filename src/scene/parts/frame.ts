@@ -104,6 +104,7 @@ export const framePart = scenePart<CelScene>()({
         const lob3 = this.microReady && this.lobule3d.update(this.micro3d, under, now, this.flowRate.value, false, this.fadeNow);
         // (the strands painted again for the zoom, once the camera rests: strand-detail.ts)
         const det3 = this.microReady && this.lobule3d.stepDetail(this.rig.camera, this.rig.isMoving, this.rig.viewWidth);
+        if (this.microReady) this.lobule3d.stepLines(this.rig.camera, this.rig.viewWidth);
         if (this.microReady) this.sinus3d.setLobuleTop(this.lobule3d.diveTopZ());
         const sin3 = this.microReady && this.sinus3d.update(this.micro3d, this.flowRate.value);
         if (this.microReady) this.micro!.sinus.holdScale(this.rig.camera.position);

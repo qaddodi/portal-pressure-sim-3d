@@ -124,6 +124,8 @@ const SITES: Record<string, { n: number; how: 'graph' | 'micro' | 'stand-in' | '
   'scene/lobule/hepatocytes.ts': { n: 1, how: 'micro', why: 'the lobule\'s cell plate (V1), made in the idle priming after its module loads; it fades in over the tiles, so a first compile shows nothing missing' },
   'scene/micro3d/cel3d.ts': { n: 2, how: 'micro', why: 'microMaterials: every part of both views' },
   'scene/devices/contact-shadow.ts': { n: 1, how: 'graph', why: 'the soft shadow of a device tube (the balloon\'s and the catheters\' are made with them)' },
+  // (the strands' thin lines: a part of their own, made when the worker's first plate brings the centre lines, in the group before the priming's compile pass; the first compile is under the tiles)
+  'scene/lobule/strand-lines.ts': { n: 1, how: 'micro', why: 'the strands\' thin lines, laid in the lobule\'s group with the first plate, compiled with the views' },
   'scene/lobule/field.ts': { n: 1, how: 'graph', why: 'the neighbouring lobules' },
   'scene/focus-reveal/glsl.ts': { n: 1, how: 'graph', why: 'the focus reveal\'s see-through fill and line of the stomach (meshes in its group from boot, hidden until a focus is looked at; compile builds hidden ones)' },
 };

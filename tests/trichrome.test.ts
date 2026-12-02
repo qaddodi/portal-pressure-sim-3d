@@ -74,10 +74,29 @@ test('the neighbours\' tile is painted in the stain only with the lens on, and h
     const T = triPalette(look === 'dark');
     const on = colourLog(); paintFieldTile(look, fs, (w, h) => ({ width: w, height: h, getContext: () => on.ctx }) as unknown as HTMLCanvasElement, undefined, true);
     const off = colourLog(); paintFieldTile(look, fs, (w, h) => ({ width: w, height: h, getContext: () => off.ctx }) as unknown as HTMLCanvasElement);
-    assert.ok(on.seen.has(hexOf(T.cyto1)) && on.seen.has(hexOf(T.loose)), 'its plates pink, its bands pale blue');
+    assert.ok(on.seen.has(hexOf(T.cyto1)) && on.seen.has(hexOf(T.disse)), 'its plates pink, its gaps and borders Disse pale pink');
+    assert.ok(!on.seen.has(hexOf(T.loose)), 'the loose-collagen blue is never the ground');
     assert.ok(!off.seen.has(hexOf(T.cyto1)), 'untouched with the lens off');
   }
   for (const u of ['uTri', 'uXf', 'tileB']) assert.match(LOBULE_FIELD_FS, new RegExp(`uniform \\w+ ${u};`), u);
+});
+
+// ---- Mohammad 2 Dec: Trichrome, Healthy, "the background lobules' interportal venules and central veins are highlighting blue. They shouldn't." ----
+// The rule, for every stain and look: with no scar (all five state values at their healthy rest) the neighbours' tile paints no collagen colour. Blue is the collagen's colour under the Trichrome and
+// belongs to the fibrous bands, tracts and cuffs only, which are drawn only with scar; the ground (plate centres, sinusoid strokes, border bands) was the loose-collagen blue and lit every central vein and border.
+test('a healthy tile paints no blue under any stain: collagen blue is only for scar', () => {
+  const healthy = { su: 0, pre: 0, post: 0, sin: 0, cong: 0 };
+  for (const look of ['dark', 'light'] as const) for (const kind of [true, 'trichrome', 'hne', 'reticulin'] as const) {
+    const log = colourLog();
+    paintFieldTile(look, healthy, (w, h) => ({ width: w, height: h, getContext: () => log.ctx }) as unknown as HTMLCanvasElement, undefined, kind);
+    assert.ok(log.seen.size > 0, `${look} ${kind}: something was painted`);
+    for (const c of log.seen) {
+      const m = /^#([0-9A-F]{2})([0-9A-F]{2})([0-9A-F]{2})$/.exec(c);
+      if (!m) continue;
+      const [r, , b] = [parseInt(m[1]!, 16), 0, parseInt(m[3]!, 16)];
+      assert.ok(b <= r, `${look} ${kind}: ${c} is bluer than it is red in a tile with no scar`);
+    }
+  }
 });
 
 // ---- Mohammad 30 Nov 9:44 PM ET: "the one we're looking at just SNAPS into trichrome; make everything fade at same rate into and out of trichrome" ----

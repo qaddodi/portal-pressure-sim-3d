@@ -43,6 +43,25 @@ export function linearTone(hex: string, out = new Color()): Color {
   return out.setRGB(channel(((n >> 16) & 255) / 255), channel(((n >> 8) & 255) / 255), channel((n & 255) / 255));
 }
 
+/**
+ * The four built-in materials' designed colours (owner's choice, 2 Dec 2026: "keep the current look"). The lobule's mark, the shunt's guide, the Doppler's wedge and the scope's fan have always drawn
+ * DARKER than their tokens' hex (the light looks' Doppler glow `#1f2433` draws as `#030408`), because they are three's built-in materials and went through its conversion into the pass's texture. The
+ * look is kept, and the colours it comes to are written here as the designed values: a token's hex (left side, lower case) and the colour the figure draws for it (right side, sRGB numbers).
+ * The tokens themselves are the page's too and do not change. A token that moves needs its row moved (tests/colour-pipeline.test.ts holds every row to the conversion, and every token to a row).
+ */
+export const BUILT_IN_TONES: Readonly<Record<string, string>> = {
+  '#2e4bb8': '#07127a', '#c23f2a': '#8a0d06', '#1f2433': '#030408', '#5c1938': '#1b020a',
+  '#3652b8': '#09167a', '#aa3622': '#670904', '#541835': '#170209',
+  '#7c9bff': '#3354ff', '#f2634d': '#e22013', '#f4f6ff': '#e7ebff', '#f3c3da': '#e58bb3',
+};
+
+/** A built-in material's colour for a token's hex: the designed value of `BUILT_IN_TONES`, or, for a colour not in the table (the shunt guide reads the page's own `--accent`),
+ *  the same conversion that made the table. */
+export function builtInTone(hex: string, out = new Color()): Color {
+  const drawn = BUILT_IN_TONES[hex.toLowerCase()];
+  return drawn ? rawColor(drawn, out) : linearTone(hex, out);
+}
+
 /** Two sRGB colours (numbers as written) mixed by `k` in linear light and returned as sRGB numbers: the mix the page's ground has always had between a look's ground and the circuit map's. */
 export function mixInLinear(a: Color, b: Color, k: number, out = a): Color {
   const lin = (x: number): number => channel(x);

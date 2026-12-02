@@ -4,7 +4,8 @@ import { useTokens } from './from2d/lobule-paint.generated.js';
 import { buildLobule } from './geometry.ts';
 import { PLATE_BOX, PLATE_PX, PLATE_S, paintPlateWorld, plateInput, plateShape, type PlateState } from './plate.ts';
 import { lookColours } from './lz-colours.ts';
-import { paintStrands, paintStrandTimes } from './strands.ts';
+import { paintStrands, paintStrandTimes, strandLines } from './strands.ts';
+import { packStrandLines, type LineBuffers } from './strand-lines.ts';
 import { sinRadius } from './widths.ts';
 import type { LookId } from '../../looks/looks.ts';
 import type { StainKind } from './trichrome.ts';
@@ -13,7 +14,8 @@ export interface PlateAsk { id: number; look: LookId; s: PlateState; zones: bool
   /** the stain shown (stain.ts): the tissue is painted in it (trichrome.ts, reticulin.ts) */ stain?: StainKind | null;
   /** also paint the strands (the look, or the stain their right half wears, changed: strandStain) */ strands?: boolean;
   /** the stain the strands' right half is painted in (the Trichrome's unless the Reticulin is shown) */ strandStain?: StainKind;
-  /** also give the strands' arrival times (the first painting, or after the lobule's rasters were let go) */ times?: boolean }
+  /** also give the strands' arrival times (the first painting, or after the lobule's rasters were let go) */ times?: boolean;
+  /** also give the thin lines' centre lines (strand-lines.ts), once */ lines?: boolean }
 
 const net = buildLobule();
 const shape = { ...plateShape(net), cells: [] };
@@ -22,7 +24,7 @@ let canvas: OffscreenCanvas | null = null;
 const ctxOf = (c: OffscreenCanvas) => c.getContext('2d') as unknown as CanvasRenderingContext2D;
 
 self.onmessage = async (e: MessageEvent<PlateAsk>) => {
-  const { id, look, s, zones, skip, cvR, times, stain, strands, strandStain } = e.data;
+  const { id, look, s, zones, skip, cvR, times, lines, stain, strands, strandStain } = e.data;
   const post = (m: unknown, t?: Transferable[]) => (self as unknown as { postMessage(m: unknown, t?: Transferable[]): void }).postMessage(m, t);
   try {
     canvas ??= new OffscreenCanvas(PLATE_PX, PLATE_PX);
@@ -41,7 +43,7 @@ self.onmessage = async (e: MessageEvent<PlateAsk>) => {
     const B = PLATE_BOX * PLATE_S, sc = PLATE_PX / (2 * B);
     paintPlateWorld(wrapped, PLATE_PX, sc, -B, -B, { ...plateInput(shape, sins, cvR, s, look, stain ?? null), zonesOn: zones });
     const bmp = await createImageBitmap(canvas, { imageOrientation: 'flipY', premultiplyAlpha: 'premultiply' });
-    const out: { id: number; bmp: ImageBitmap; sbmp?: ImageBitmap; stbmp?: ImageBitmap } = { id, bmp }, tr: Transferable[] = [bmp];
+    const out: { id: number; bmp: ImageBitmap; sbmp?: ImageBitmap; stbmp?: ImageBitmap; lines?: LineBuffers } = { id, bmp }, tr: Transferable[] = [bmp];
     if (strands) {
       // the strands (strands.ts): the look's colours and the stain's, two plates wide
       let sCanvas: OffscreenCanvas | null = new OffscreenCanvas(PLATE_PX * 2, PLATE_PX);
@@ -55,6 +57,10 @@ self.onmessage = async (e: MessageEvent<PlateAsk>) => {
       paintStrandTimes(ctxOf(tCanvas), PLATE_PX, sc, B, shape, cvR * PLATE_S);
       try { out.stbmp = await createImageBitmap(tCanvas, { imageOrientation: 'flipY', premultiplyAlpha: 'none' }); tr.push(out.stbmp); }
       finally { tCanvas.width = 1; tCanvas.height = 1; tCanvas = null; }
+    }
+    if (lines) {
+      // (the thin lines' centre lines, once: the shader draws them at the screen's resolution, strand-lines.ts)
+      out.lines = packStrandLines(strandLines(shape, PLATE_PX, sc, B, cvR * PLATE_S)); tr.push(out.lines.data.buffer, out.lines.index.buffer);
     }
     post(out, tr);
   } catch (err) { post({ id, error: String(err) }); }

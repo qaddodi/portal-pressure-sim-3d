@@ -84,8 +84,9 @@ const HAND = {
     text: `>${SSM_CUTS.ruleIn} kPa`, value: SSM_CUTS.ruleIn, unit: 'kPa',
     means: 'A spleen stiffness above 55 kPa on the 100 Hz probe rules CSPH in (compensated advanced chronic liver disease of any cause).',
     source: { doc: B8, ref: '1.16c', quote: null },
-    check: 'conflict',
-    note: 'The statement says ">55"; Baveno VIII Figs. 1 and 2 print "≥55" (the engine\'s ssm-cuts.js and the slide notes say so). The app follows the statement.',
+    check: 'unchecked',
+    note: 'Owner ruling, 2 Dec 2026: the app prints ">55 kPa" everywhere, as statement 1.16c reads. '
+      + 'Baveno VIII Figs. 1 and 2 print "≥55"; only the one speaker note that names that difference may say so (ssm.ge-55-kpa).',
     guard: ['>55 kPa'],
   },
   'ssm.spare': {

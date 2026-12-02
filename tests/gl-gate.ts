@@ -103,6 +103,7 @@ export const RAW_HOSTS: { programs: string[]; file: string; list: RegExp | null;
   { programs: ['charts'], file: 'src/ui/charts/gl.ts', list: null, literals: true },
   { programs: ['doppler spectrum (chart)'], file: 'src/ui/tests/doppler/spectrum-gl.ts', list: /const UNIS = \[([^\]]*)\]/, literals: false },
   { programs: ['endoscopic field'], file: 'src/ui/tests/endo/endo-under.ts', list: /const UNIS = \[([^\]]*)\]/, literals: false },
+  { programs: ['gastric field'], file: 'src/ui/tests/endo/gastric-under.ts', list: /const UNIS = \[([^\]]*)\]/, literals: false },
   { programs: ['fibroscan map'], file: 'src/ui/tests/fibro/copied/fibro-gl.copied.js', list: /const UNIS = \[([^\]]*)\]/, literals: false },
   { programs: ['fibroscan map (show)'], file: 'src/ui/tests/fibro/copied/fibro-gl.copied.js', list: /for \(const n of \[([^\]]*)\]\) g\.S\[n\]/, literals: false },
 ];

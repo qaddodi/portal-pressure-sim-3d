@@ -86,9 +86,16 @@ test('the nodule rim: under silver only, a black line along both edges of each m
       set: (t, p: string, v) => { if (p === 'fillStyle' && typeof v === 'string') seen.add(v); t[p] = v; return true; },
     });
     const B = PLATE_BOX * PLATE_S, n = 512;
-    paintStrands(ctx as never, n, n / (2 * B), B, plateShape(buildLobule()), DISC_R.cv * PLATE_S, true, stain);
+    // (the rim's ribbons are the painter's own still, asked for here: the page draws them from their centre lines, strand-lines.ts, and the raster is made without them)
+    paintStrands(ctx as never, n, n / (2 * B), B, plateShape(buildLobule()), DISC_R.cv * PLATE_S, true, stain, undefined, true);
     const black = `rgb(${RET_HEX.fibre.slice(1).match(/../g)!.map((h) => parseInt(h, 16)).join(',')})`;
     assert.equal([...seen].some((c) => c.replace(/\s/g, '') === black), stain === 'reticulin', stain);
+    const bare = new Set<string>(), ctx2 = new Proxy({} as Record<string, unknown>, {
+      get: (t, p: string) => (p in t ? t[p] : () => undefined),
+      set: (t, p: string, v) => { if (p === 'fillStyle' && typeof v === 'string') bare.add(v); t[p] = v; return true; },
+    });
+    paintStrands(ctx2 as never, n, n / (2 * B), B, plateShape(buildLobule()), DISC_R.cv * PLATE_S, true, stain);
+    assert.equal([...bare].some((c) => c.replace(/\s/g, '') === black), false, `${stain}: no raster of the thin lines`);
   }
 });
 

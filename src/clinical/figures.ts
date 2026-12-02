@@ -2134,14 +2134,6 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥40 kPa(?![\\w/])"],
   },
-  "stiffness.ge-55-kpa": {
-    text: "≥55 kPa", value: 55, unit: "kPa",
-    means: "Read in the talks as: “ed causes, ANTICIPATE probability …, or spleen stiffness ≥55 kPa), the window for preemptive TIPS and anticoagulat”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])≥55 kPa(?![\\w/])"],
-  },
   "stiffness.gt-50-kpa": {
     text: ">50 kPa", value: 50, unit: "kPa",
     means: "Read in the talks as: “LSM and SSM with the platelet count and the BMI (1.14). Older cut-offs, <21 and >50 kPa, came from the 50 Hz probe in viral hepatitis and”.",

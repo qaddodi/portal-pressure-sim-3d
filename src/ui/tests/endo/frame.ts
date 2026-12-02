@@ -14,11 +14,16 @@ import { scopeCircle, HAIRLINE } from './scope-geometry.ts';
 const tk = (n: string): Rgba => parseColour((SCOPE_TOKENS as Record<string, string>)[n]!);
 
 /** What goes over the field. */
-export interface OverlayState { balloon: number; jet: number; pool: number; rate?: number; hr?: number; seconds: number; tearGrow: number }
-export interface ScopeView { field: FieldState; over: OverlayState }
+export interface OverlayState {
+  balloon: number; jet: number; pool: number; rate?: number; hr?: number; seconds: number; tearGrow: number;
+  /** where the tear is, in units of the lumen's radius (y down), when it is not on an esophageal column (the retroflexed stomach's varix: gastric-layout.ts);
+   *  its blood on the wall is then the field's own */
+  tear?: { x: number; y: number };
+}
+export interface ScopeView { field?: FieldState; over: OverlayState }
 
 /** The frame, `size` px a side. The lumen's circle, the clip and the bezel are one geometry (scope-geometry.ts), shared with the field's shader. */
-export function scopeFrame(v: ScopeView, size: number, pal: Palette): Frame {
+export function scopeFrame(v: ScopeView, size: number, pal: Palette, label = 'Endoscopic view'): Frame {
   const { cx, cy, R, ringW } = scopeCircle(size, pal.dark);
   const shapes: Shape[] = [];
   const out = (s: Shape) => shapes.push(s);
@@ -33,13 +38,14 @@ export function scopeFrame(v: ScopeView, size: number, pal: Palette): Frame {
   }
   // ── the bleed ──
   if (o.jet > 0) {
-    const tear = scopeTear(o.tearGrow) as { x: number; y: number };
-    for (const s of bleedShapes({ cx, cy, R, jx: cx + tear.x * R, jy: cy + tear.y * R, t: o.seconds, a: o.jet, rate: o.rate, fill: o.pool, hr: o.hr })) out(s);
+    const tear = o.tear ?? (scopeTear(o.tearGrow) as { x: number; y: number });
+    const wall = !o.tear;
+    for (const s of bleedShapes({ cx, cy, R, jx: cx + tear.x * R, jy: cy + tear.y * R, t: o.seconds, a: o.jet, rate: o.rate, fill: o.pool, hr: o.hr, wall })) out(s);
   }
   out({ k: 'unclip' });
   // ── the bezel: --scope-rim is one near-black on every look, which is gone on a dark one; there the ring gives 1 px of its 7 to a hairline on its outer edge ──
   const dark = pal.dark;
   out({ k: 'circle', cx, cy, r: R, pen: { color: tk('scope-rim'), w: ringW } });
   if (dark) out({ k: 'circle', cx, cy, r: R + ringW / 2 + HAIRLINE / 2, pen: { color: pal.tok('border'), w: HAIRLINE } });
-  return { w: size, h: size, shapes, label: 'Endoscopic view' };
+  return { w: size, h: size, shapes, label };
 }

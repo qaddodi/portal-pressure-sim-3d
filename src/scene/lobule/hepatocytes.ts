@@ -26,6 +26,7 @@ import type { LookId } from '../../looks/looks.ts';
 import { triPalette, TRI_NUC_MIX } from './trichrome.ts';
 import { retPalette, hnePalette, mixByStain, type StainWeights } from './trichrome.ts';
 import type { StainKind } from './trichrome.ts';
+import { MICRO_DPR } from '../micro3d/cel3d.ts';
 
 /** The one switch: 'granular-zones' is V1 (the cell plate, the tiles hidden); 'tiles' brings back the 3D tiles exactly as they were. */
 export const HEPATOCYTE_LOOK: 'granular-zones' | 'tiles' = 'granular-zones';
@@ -36,6 +37,20 @@ export const CELL_FINISH: 'flat' | 'granular' = 'flat';
  * The line's place moves with smooth noise, 1.6 px over about 20 px plus 0.5 px over 7. 'straight' brings back the straight bisectors.
  */
 export const CELL_BORDER: 'wander' | 'straight' = 'wander';
+
+/**
+ * The cell-to-cell border zoomed out is a weight in CSS px, never in the canvas's own pixels (Mohammad 2 Dec: "too thick when zoomed out ... medium thick").
+ * Root cause of the drift: the minimum half width was 0.85 of a CANVAS pixel, and the canvas ratio now differs by screen (2x on a Mac or iPad, 1.5x on a 3x iPhone,
+ * 1x on Soft or while moving), so the same line was 0.85 CSS px wide on a Mac and 1.13 on an iPhone, and changed again with Figure detail. A CSS px is the one unit
+ * every screen shares (the vessels' ink and the plate's clean line already are, 8fed46af): half width BORDER_FAR_HALF_CSS of a CSS px, the ink's extra depth
+ * BORDER_FAR_DL OKLab lightness, both easing in as a screen px grows from BORDER_FAR_FROM_CSS to BORDER_FAR_TO_CSS plate px (a CSS px, so 1.4 to 4.4 is what 0.7 to 2.2 was at 2x).
+ * Near zoom (more than a plate px of border to a screen px) is unchanged: 1 plate px.
+ */
+export const BORDER_FAR_HALF_CSS = 0.4;
+export const BORDER_FAR_DL = 0.05;
+export const BORDER_FAR_FROM_CSS = 1.4, BORDER_FAR_TO_CSS = 4.4;
+/** The JS twin of the shader's border: the half width in plate px where a canvas px is `fw` plate px and the canvas draws at pixel ratio `dpr`. */
+export const borderHalfPx = (fw: number, dpr: number): number => Math.max(1.0, BORDER_FAR_HALF_CSS * fw * dpr);
 
 /** The plate's side in px (the marks plate's): every length below is in these px, y down from the plate's top left, as the plate's canvas. */
 export const PX = PLATE_PX;
@@ -505,6 +520,7 @@ uniform vec3 uZ1T;
 uniform vec3 uNucFillT;
 uniform float uTriK;        // the Trichrome lens, 0 off to 1 on: the ONE eased value the whole scene reads (lobule3d.ts stepStain), never glided here
 uniform float uInkDL;       // its cell outline's lightness offset
+uniform float uDpr;         // the canvas's pixel ratio (micro3d/cel3d.ts MICRO_DPR, set by the renderer): the far border is BORDER_FAR_HALF_CSS CSS px on every screen
 uniform float uMemT;        // how much of the cells' outline the stain keeps: 1 the Trichrome, 0 the Reticulin (silver outlines the plate on its sinusoid faces, never cell from cell)
 ${FADE_GLSL}
 vec3 z3() { return mix(uZ3, uZ3T, uTriK); }
@@ -512,6 +528,10 @@ vec3 z1() { return mix(uZ1, uZ1T, uTriK); }
 const float PX = ${f(PX)};
 const float GAP = ${f(GAP)};
 const float WANDER = ${CELL_BORDER === 'wander' ? '1.0' : '0.0'};
+const float BORDER_HALF = ${f(BORDER_FAR_HALF_CSS)};
+const float BORDER_DL = ${f(BORDER_FAR_DL)};
+const float FAR_FROM = ${f(BORDER_FAR_FROM_CSS)};
+const float FAR_TO = ${f(BORDER_FAR_TO_CSS)};
 const float FLAT = ${CELL_FINISH === 'flat' ? '1.0' : '0.0'};
 const float SEED_W = ${f(SEED_W)};
 const float SEED_ROWS = ${f(SEED_ROWS)};
@@ -636,11 +656,12 @@ vec4 cellAt(vec2 P, float lay, float sdNow, float fw) {
     o = mix(o, liftL(mix(nc, cy, 0.2), mix(-0.16, mix(-0.3, -0.22, uDark), FLAT)), aaw(abs(ed), max(mix(0.32, 0.9, FLAT), FLAT * 0.5 * fw), h) * 0.9);   // (the rim never thinner than a device pixel)
   }
   // the membrane: a thin deeper line of the cell's own colour where it meets a neighbour or the space of Disse
-  // (zoomed out the border grows with the screen pixel: half width at least 0.85 px of it, a deeper ink as the pixel grows)
+  // (zoomed out the border grows with the screen pixel, in CSS px: half width at least BORDER_HALF of one, a deeper ink as the pixel grows; the canvas ratio is out of it, see BORDER_FAR_HALF_CSS)
   // (Mohammad 30 Nov: border between each hepatocyte more prominent when zoomed out; flat finish only, near zoom unchanged)
-  float far = FLAT * smoothstep(0.7, 2.2, fw);
-  float inkL = mix(mix(mix(-0.31, -0.27, uDark), mix(-0.3, -0.22, uDark), FLAT), uInkDL, uTriK) - 0.07 * far;
-  float inkW = max(mix(0.6, 1.0, FLAT), FLAT * 0.85 * fw);
+  float fwCss = fw * uDpr;
+  float far = FLAT * smoothstep(FAR_FROM, FAR_TO, fwCss);
+  float inkL = mix(mix(mix(-0.31, -0.27, uDark), mix(-0.3, -0.22, uDark), FLAT), uInkDL, uTriK) - BORDER_DL * far;
+  float inkW = max(mix(0.6, 1.0, FLAT), FLAT * BORDER_HALF * fwCss);
   o = mix(o, liftL(cy, inkL), aaw(mix(bd, eInk, FLAT), inkW, h) * mix(0.8, 0.95, FLAT) * mix(1.0, uMemT, uTriK));
   // (flat finish: ink only between cells; a vessel has its own casing, and the half-resolution wall field made a ladder of it in thin slivers)
   // a dying zone 3 cell pales toward a ghost and loses its nucleus; it does not shrink
@@ -691,7 +712,7 @@ export class CellPlate {
         uZ3: { value: new Vector3() }, uZ1: { value: new Vector3() },
         uNucFill: { value: new Vector3() }, uNucRim: { value: new Vector3() }, uNucleolus: { value: new Vector3() }, uLipo: { value: new Vector3() }, fade,
         uDisse: { value: new Vector3() }, uZ3T: { value: new Vector3() }, uZ1T: { value: new Vector3() }, uNucFillT: { value: new Vector3() }, uTriK: { value: 0 },
-          uInkDL: { value: -0.22 }, uMemT: { value: 1 } },
+          uInkDL: { value: -0.22 }, uMemT: { value: 1 }, uDpr: MICRO_DPR },
       transparent: true, depthWrite: false, depthTest: true, side: DoubleSide,
       blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
     });
