@@ -5,6 +5,7 @@
 import { DoubleSide, EqualStencilFunc, MeshBasicMaterial, ZeroStencilOp } from 'three';
 import { AlwaysStencilFunc, BackSide, KeepStencilOp, NotEqualStencilFunc, ReplaceStencilOp, type BufferGeometry, BufferAttribute, Color, DataTexture, Float32BufferAttribute, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, type Raycaster, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
 import { PICK_OF } from './pick.ts';
+import { organDisplacement } from './displacement.ts';
 import { ORGAN_FS, ORGAN_INK_VS, ORGAN_VS } from './organ-shader.ts';
 import type { OrganTones2D } from '../../looks/organ-tones.copied.ts';
 import { ORGAN_MESHES, bakedOrgans } from './meshes.ts';
@@ -302,6 +303,8 @@ export class OrganLayer {
       const o = new CelObject(g, { tone: st.tone, bands: 3, spec: 0, px: st.px }, this.shared);
       const seat = useOrganShader(o, g, id, this.uDepth);
       if (seat) this.seats.set(id, seat);
+      // (the hull's reach on the geometry's rest sphere, bounds.ts: the outline and the seat are the only vertex work; the fill never moves)
+      this.shared.bounds.add(o.group.children[0] as Mesh, organDisplacement(o.ink, seat));
       this.art.attach(id, o.toon, o.ink, g, seat);
       if (this.phone) o.setPhone(true);
       o.ink.uniforms.px!.value = ORGAN_STYLE[id]!.px;

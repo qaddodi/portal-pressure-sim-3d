@@ -2,6 +2,7 @@ import {
   BackSide, type BufferGeometry, Color, DataTexture, FloatType, Group, KeepStencilOp, LinearSRGBColorSpace, Mesh, NearestFilter, NotEqualStencilFunc, ReplaceStencilOp, RGBAFormat, ShaderMaterial, type Texture, Vector2, Vector3,
 } from 'three';
 import '../colour.ts';   // (the figure's colour decision, made before the first colour is set)
+import { BoundsKeeper } from '../bounds.ts';
 import { HI_NONE, INK_FS, INK_VS, TOON_FS, TOON_VS } from './shaders.ts';
 import { CEL_LIGHT_UNIT } from '../cel-glsl.ts';
 import { type Palette, type ToneKey, flowMarkColours, highlightColour } from '../palette.ts';
@@ -27,6 +28,8 @@ export interface CelShared {
   /** The camera's rest eye (the shot's own yaw and pitch, no turn or tilt), in world space, and how far the eye is turned off it (0 at rest, 1 at the 25° turn limit): the ascites hull reads them. */
   restEye: { value: Vector3 };
   offRest: { value: number };
+  /** The scene's culling keeper (bounds.ts): the meshes whose vertex stage moves them register here, with what it can add to their rest sphere. */
+  bounds: BoundsKeeper;
 }
 
 export function createShared(): CelShared {
@@ -44,6 +47,7 @@ export function createShared(): CelShared {
     shadow: { value: 1 },
     restEye: { value: new Vector3(0, 0, 1) },
     offRest: { value: 0 },
+    bounds: new BoundsKeeper(),
   };
 }
 

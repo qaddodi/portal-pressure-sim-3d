@@ -10,6 +10,7 @@
 // Two instances, one pipeline. The vessels' (`run`, GLOW_LAYER): mask, blur and lay after the figure's two passes, over the figure. The organs' (ORGAN_GLOW_LAYER, `prepare` before the figure's first pass, and `figure`, the
 // lay as a quad IN the figure at the organ's own place in its draw order, behind the vessels): the same blur, so the organ's glow is a true distance fall-off (a Gaussian of the organ's silhouette), not stacked hulls.
 import { AddEquation, Color, CustomBlending, DataTexture, HalfFloatType, LinearFilter, Mesh, NoBlending, OneFactor, OneMinusSrcAlphaFactor, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, SrcAlphaFactor, UnsignedByteType, Vector2, WebGLRenderTarget, ZeroFactor, type Camera, type TextureDataType, type WebGLRenderer } from 'three';
+import { layerListsOf } from './layer-index.ts';
 import { BLUR_TAPS, GLOW_A_MAX, GLOW_GAIN, GLOW_LAYER, GLOW_SIGMA, blurTaps } from './glow.ts';
 import { glslNum as F } from './cel-glsl.ts';
 import { gate } from './gate.ts';
@@ -109,13 +110,14 @@ export class GlowFx {
   prepare(gl: WebGLRenderer, cam: Camera, figure: Scene, dpr: number): void {
     this.ensure(gl);
     const mask = this.mask!, a = this.a!, b = this.b!;
-    const target = gl.getRenderTarget(), clear = gl.getClearColor(new Color()), clearA = gl.getClearAlpha(), ac = gl.autoClear, layers = cam.layers.mask, bg = figure.background;
-    gl.autoClear = false; figure.background = null;
+    const target = gl.getRenderTarget(), clear = gl.getClearColor(new Color()), clearA = gl.getClearAlpha(), ac = gl.autoClear, layers = cam.layers.mask;
+    gl.autoClear = false;
     // 1. the mask
     gl.setRenderTarget(mask); gl.setClearColor(0x000000, 0); gl.clear(true, false, false);
     cam.layers.set(this.layer);
-    gl.render(figure, cam);
-    cam.layers.mask = layers; figure.background = bg;
+    // (the glow's meshes only: the layer's own list, not a walk of the whole figure, layer-index.ts)
+    layerListsOf(figure).pass.render(gl, cam, 1 << this.layer);
+    cam.layers.mask = layers;
     // 2. the blur: half size, the mask read with its own linear filter
     const { spacing, sigma } = blurTaps(GLOW_SIGMA * dpr / 2);
     this.quad.material = this.blur;

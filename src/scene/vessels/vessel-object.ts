@@ -20,6 +20,8 @@ import type { CircuitShared } from '../circuit/uniforms.ts';
 import { cavaWholeAlpha } from './fades.ts';
 import { SKIN_CUT_C_NONE, SKIN_CUT_NONE, SKIN_HIDDEN, SKIN_HOLE_NONE } from './skin/types.ts';
 import { GLOW_LAYER } from '../glow.ts';
+import type { BoundsKeeper, Displacement } from '../bounds.ts';
+import { attributeMax, tubeDisplacement } from './displacement.ts';
 import { FAINT_ONLY_LAYER } from '../layers.ts';
 
 /** Uniforms every vessel shares: the two lens textures held for the crossfade, their stream colours, and the cross-fade itself. */
@@ -102,6 +104,9 @@ const lookOf = (p: Palette): LookId => ((Object.keys(PALETTES) as LookId[]).find
 
 /** One vessel: the scene's CelObject (highlight, flow-mark fade) with the toon and ink passes merged into one lens- and blood-aware draw. `ink`
  *  stays as the highlight's handle on the uniforms (colour, hiOn, hiDir, ...) but is never drawn. */
+/** The uniforms a tube's reach reads live (bounds.ts). */
+const tu0 = (m: ShaderMaterial): { inflate: { value: unknown }; hiPx: { value: unknown } } => ({ inflate: m.uniforms.inflate!, hiPx: m.uniforms.hiPx! });
+
 export class VesselObject extends CelObject {
   readonly artery: boolean;
 
@@ -135,8 +140,11 @@ export class VesselObject extends CelObject {
     old.dispose();
     // One mesh, one material, one draw: the outline is part of the tube (the vertex stage builds it ink wider than its lumen, the fragment stage paints the band), so it is continuous by construction.
     this.toonMesh.material = toon;
-    // (the mesh's bounding sphere is the body course's; in the Circuit the vertices stand on the map, far from it, so a vessel was culled once the camera came in on the map and its body sphere left the view)
-    this.toonMesh.frustumCulled = false;
+    // THE TUBE'S BOUNDS (bounds.ts): the body course's sphere, padded by what the vertex stage can add (a live width, the line, the crossing shadow's band); in the Circuit the vertices stand on the map, far from that
+    // sphere, so the keeper leaves the tube to be drawn whole while the Circuit is on (a vessel was culled once the camera came in on the map and its body sphere left the view)
+    this.bounds = shared.bounds;
+    this.reach = tubeDisplacement((opts.vessel?.radius ?? 0) * attributeMax(this.toonMesh.geometry, 'rk'), tu0(toon));
+    this.bounds.add(this.toonMesh, this.reach);
     (this as unknown as { toon: ShaderMaterial }).toon = toon;
     // the ink is part of this draw now: its mesh goes, and `ink.uniforms` becomes the handle on the merged material's own uniforms
     this.group.remove(this.group.children[0]!);
@@ -148,7 +156,7 @@ export class VesselObject extends CelObject {
     const glow = new ShaderMaterial({ name: 'vessel glow', vertexShader: VESSEL_VS, fragmentShader: VESSEL_FS, precision: 'highp', side: DoubleSide, transparent: true, depthWrite: false, depthTest: false, defines: { GLOW: 1 }, uniforms: tu,
       blending: CustomBlending, blendEquation: MaxEquation, blendSrc: OneFactor, blendDst: OneFactor });
     const gm = (this.glowMesh = new Mesh(this.toonMesh.geometry, glow));
-    gm.frustumCulled = false; gm.visible = false; gm.name = 'highlight/glow'; gm.renderOrder = 30;
+    this.bounds.add(gm, this.reach); gm.visible = false; gm.name = 'highlight/glow'; gm.renderOrder = 30;
     gm.layers.set(GLOW_LAYER);   // (not the figure's passes: the glow's own mask pass draws it)
     this.group.add(gm);
     // THE CROSSING SHADOW (cel-ink.ts SHADOW): the same geometry and uniforms once more, through the program built with SHADOW: the tube made SHADOW_PX wider than its line, laid behind its own depth, blended over what is behind it.
@@ -156,12 +164,15 @@ export class VesselObject extends CelObject {
     if (opts.shadow) {
       const mat = shadowStencil(new ShaderMaterial({ name: 'vessel crossing shadow', vertexShader: VESSEL_VS, fragmentShader: VESSEL_FS, precision: 'highp', side: DoubleSide, transparent: true, depthWrite: false, depthTest: true, defines: { SHADOW: 1 }, uniforms: tu }));
       const sm = (this.shadowMesh = new Mesh(this.toonMesh.geometry, mat));
-      sm.frustumCulled = false; sm.name = 'crossing/shadow'; sm.renderOrder = 3;
+      this.bounds.add(sm, this.reach); sm.name = 'crossing/shadow'; sm.renderOrder = 3;
       sm.raycast = () => {};   // (the pick is the tube's)
       this.group.add(sm);
     }
   }
 
+  /** The scene's culling keeper and this tube's reach for it (bounds.ts): what its vertex stage can add to the geometry's rest sphere. */
+  readonly bounds: BoundsKeeper;
+  readonly reach: Displacement;
   /** The crossing shadow's draw (null where this vessel casts none). */
   shadowMesh: Mesh | null = null;
   private skinHidden = false;
@@ -514,7 +525,7 @@ export class VesselObject extends CelObject {
     const mat = markVesselStencil(markBlends(new ShaderMaterial({ name: 'vessel veil', vertexShader: this.toon.vertexShader, fragmentShader: this.toon.fragmentShader, uniforms: this.toon.uniforms, precision: 'highp', side: DoubleSide, transparent: false, depthWrite: true, defines: { VEIL: 1, ...vdbgDefines() } })));
     if (this.tip) setBlendState(mat, true);   // (a fade zone blends; nothing else does)
     const mesh = new Mesh(this.toonMesh.geometry, mat);
-    mesh.matrixAutoUpdate = true; mesh.renderOrder = VEIL_ORDER; mesh.frustumCulled = false;
+    mesh.matrixAutoUpdate = true; mesh.renderOrder = VEIL_ORDER; this.bounds.add(mesh, this.reach);
     mesh.layers.set(overLayer);
     this.group.add(mesh);
     this.veil = { mesh, mat, overLayer, faint, whole: false };
@@ -570,7 +581,7 @@ export class VesselObject extends CelObject {
     if (!v || lift === this.lift) return;
     this.lift = lift;
   }
-  override dispose(): void { this.veil?.mat.dispose(); (this.glowMesh?.material as ShaderMaterial | undefined)?.dispose(); (this.shadowMesh?.material as ShaderMaterial | undefined)?.dispose(); super.dispose(); }
+  override dispose(): void { for (const m of [this.toonMesh, this.glowMesh, this.shadowMesh, this.veil?.mesh]) if (m) this.bounds.remove(m); this.veil?.mat.dispose(); (this.glowMesh?.material as ShaderMaterial | undefined)?.dispose(); (this.shadowMesh?.material as ShaderMaterial | undefined)?.dispose(); super.dispose(); }
 
   /** A closed potential collateral: a dotted thread with no ink. */
   setDotted(on: boolean): void { this.toon.uniforms.dotted!.value = on ? 1 : 0; this.toon.uniforms.inkOn!.value = on ? 0 : 1; }

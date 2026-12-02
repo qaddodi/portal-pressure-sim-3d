@@ -5,6 +5,7 @@ import { Color, DepthStencilFormat, DepthTexture, LinearFilter, MeshBasicMateria
 import { ORGAN_BACK_LAYER, ORGAN_MAP_LAYER } from '../layers.ts';
 import { ORGAN_VEIL_U, resetOrganVeil } from './uniforms.ts';
 import { sceneKey } from './scene-key.ts';
+import { layerListsOf } from '../layer-index.ts';
 
 const WHITE = new MeshBasicMaterial({ color: 0xffffff, side: DoubleSide, fog: false });
 const tmp = new Color();
@@ -42,25 +43,25 @@ export class OrganMap {
     // (the clear colour is part of the picture: the page's background under the organs' colour)
     const cc = gl.getClearColor(tmp);
     scene.updateMatrixWorld();
-    const key = sceneKey(scene, cam, (1 << ORGAN_MAP_LAYER) | (1 << ORGAN_BACK_LAYER), fullW, fullH, [+want.veil, +want.see, cc.r, cc.g, cc.b, gl.getClearAlpha()]);
+    // (the maps draw a few meshes on layers of their own: the layer lists find them without walking the whole scene, layer-index.ts)
+    const lists = layerListsOf(scene), mapMask = (1 << ORGAN_MAP_LAYER) | (1 << ORGAN_BACK_LAYER);
+    const key = sceneKey(scene, cam, mapMask, fullW, fullH, [+want.veil, +want.see, cc.r, cc.g, cc.b, gl.getClearAlpha()], lists.index.forMask(mapMask));
     if (Number.isNaN(key)) { this.stats.unkeyed++; this.key = NaN; this.drawn = 0; }
     else if (key !== this.key) { this.key = key; this.drawn = 0; this.kept = 0; }
     if (this.drawn >= 2 && this.kept < OrganMap.KEEP_MAX) { this.kept++; this.stats.kept++; return; }
     this.drawn++; this.kept = 0; this.stats.drawn++;
     const rt0 = gl.getRenderTarget(), mask = cam.layers.mask, ac = gl.autoClear, a0 = gl.getClearAlpha(), c0 = gl.getClearColor(tmp).clone();
-    const bg = scene.background, ov = scene.overrideMaterial;
     gl.autoClear = true;
     if (want.veil && this.map) {
       gl.setRenderTarget(this.map); gl.setClearColor(c0, 0);
-      cam.layers.set(ORGAN_MAP_LAYER); scene.background = null;
-      gl.render(scene, cam);
+      cam.layers.set(ORGAN_MAP_LAYER);
+      lists.pass.render(gl, cam, 1 << ORGAN_MAP_LAYER);
     }
     if (want.see && this.back) {
       gl.setRenderTarget(this.back); gl.setClearColor(0x000000, 0);
-      cam.layers.set(ORGAN_BACK_LAYER); scene.overrideMaterial = WHITE;
-      gl.render(scene, cam);
+      cam.layers.set(ORGAN_BACK_LAYER);
+      lists.pass.render(gl, cam, 1 << ORGAN_BACK_LAYER, WHITE);
     }
-    scene.background = bg; scene.overrideMaterial = ov;
     cam.layers.mask = mask; gl.autoClear = ac; gl.setClearColor(c0, a0); gl.setRenderTarget(rt0);
   }
 

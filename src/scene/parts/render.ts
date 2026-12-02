@@ -30,6 +30,10 @@ export const renderPart = scenePart<CelScene>()({
     // Two passes, as the 2D figure paints: the organs first, then the vessels (and what is in them) over the cleared depth, so no organ's relief ever hides a vessel and a joined
     // vessel never looks cut. (The vessels keep their own depth among themselves: their tiers.)
     const cam = this.rig.camera, mask = cam.layers.mask, ac = gl.autoClear;
+    // the scene's matrices once, here: the mask passes draw from the layer lists (layer-index.ts), which never update them, and the bounds below read them
+    this.scene.updateMatrixWorld();
+    // every displaced mesh's bounding sphere for this frame, and culling off where the Circuit has the vertices on the map (bounds.ts)
+    this.shared.bounds.update(cam, this.shared.res.value.y, this.circuit.t);
     const inspectEnd = this.inspectBegin();   // (the inspector's hidden layers and wireframes: null, and nothing done, on every page without the panel)
     // the figure is drawn into a texture of the canvas's size and filtered onto the canvas once (post-aa.ts), unless the pass is off or the device refused it
     // depth of field in the dive (desktop only, post-dof.ts): zero cost unless its strength is above 0; the vessels' pass then keeps the depth the first pass drew (it draws nothing once the body is gone)
@@ -106,6 +110,8 @@ export const renderPart = scenePart<CelScene>()({
     if (!this.rig.placed) return;
     this.shared.dpr.value = dpr; this.blood.shared.dpr.value = dpr; this.disease.organs.setDpr(dpr); MICRO_DPR.value = dpr;
     const cam = this.rig.camera, mask = cam.layers.mask, ac = gl.autoClear;
+    this.scene.updateMatrixWorld();
+    this.shared.bounds.update(cam, this.shared.res.value.y, this.circuit.t);
     gl.setClearColor(this.clearColor());
     confine(into, region); gl.setRenderTarget(into);
     gl.autoClear = true; cam.layers.set(0);
