@@ -66,7 +66,8 @@ The list and the submenu are two panes side by side on one track, both always in
 height of the pane showing (`--d-small`, `--ease`); the pane waiting is `inert` and fades (opacity), so neither ever mounts or unmounts. Reduced motion stops the slide and keeps the cross-fade. Float and touch sheet
 are the same code (`ContextMenu.tsx`, `context-menu.css` `.fcm-track`, `.fcm-pane`). Every future submenu (an entry in `SUBMENUS`) gets it. Pinned by `tests/context-menu-submenu-motion.test.ts`. No entry added to `tests/pop-allow.json`.
 
-### A switch says its state both ways (his 2 Dec 2026, 2:56 PM ET: "off doesn't show")
-A row that is a switch (`CmRow.on`: true or false) ends in the word **on** (ink) or **off** (grey), in words because this menu draws no switch, pill or dot (`context-menu.css` `.fcm-state`), with `role="menuitemcheckbox"` and
-`aria-checked`. One row component draws every switch of the menu: the Figure submenu's Zones, Lymph, Bile (or Collateral routes) and the Treat group's card switches (Stent open, Gastric and Esophageal balloon;
-`CmInput.toggles`). Buttons (Band, Occlude, Remove) carry no state. The stain pick marks only the chosen stain "on" (a pick, not a switch).
+### A switch is drawn, on and off (his 2 Dec 2026, 2:56 PM ET "off doesn't show", then 3:00 PM "Yeah switch is better")
+A row that is a switch (`CmRow.on`: true or false) ends in the **Show menu's own switch** (`.sh-sw`, shell.css, coloured by `data-on` here and by `aria-checked` in Show), drawn on and off, with `role="menuitemcheckbox"` and `aria-checked`.
+This relaxes this menu's words-only rule for switch rows only (everything else stays words). One row component draws every switch of the menu: the Figure submenu's Zones, Lymph, Bile (or Collateral routes) and the
+Treat group's card switches (Stent open, Gastric and Esophageal balloon; `CmInput.toggles`). Buttons (Band, Occlude, Remove) carry no state. The stain pick marks only the chosen stain "on" (a pick, not a switch).
+Pinned by `tests/context-menu-submenus.test.ts`.

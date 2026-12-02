@@ -78,7 +78,7 @@ function Tile({ id, k, value, from, sev, word, ticks, scale = MMHG, unit = 'mmHg
 /** The timeline chart's button on a phone held upright (owner picked option 1 of timeline-bar-mocks-24nov, 24 Nov): the plain word with its icon, at the foot of the readout row where the second reading was. */
 function ChartWord() {
   const charting = useShell((s) => s.sheet === 'timeline');
-  return <button type="button" className="rd-chart" aria-pressed={charting} aria-haspopup="dialog" aria-label={BT.open} title={BT.open} onClick={() => useShell.getState().toggle('timeline')}><I n="chart" className="mi-ic" /><span>Chart</span></button>;
+  return <button type="button" className="rd-chart" aria-pressed={charting} aria-haspopup="dialog" aria-label={BT.open} title={BT.open} onClick={() => runFeature('chart', BT.title)}><I n="chart" className="mi-ic" /><span>Chart</span></button>;
 }
 
 /** The lobule's flows against the healthy patient's, in percent (2D lobuleFlows × 100): the sinusoids' and the portal venule's; null before the model has run. */
@@ -169,7 +169,7 @@ export function Timeline({ phone }: { phone: boolean }) {
         </Menu>
       </div>
       <button type="button" className="tl-hist" aria-haspopup="dialog" aria-label={pb.controls[3]} title={PLAY_TITLES.history} onClick={() => runFeature('history', pb.controls[3])}><I n="clock" className="mi-ic" /><span className="tl-hl">{pb.controls[3]}</span><span className="tl-hc">{histCount > 0 ? histCount : ''}</span></button>
-      <button type="button" className="tl-pin tl-chart" aria-pressed={charting} aria-haspopup="dialog" aria-label={BT.open} title={BT.open} onClick={() => useShell.getState().toggle('timeline')}><I n="chart" className="mi-ic" /><span>Chart</span></button>
+      <button type="button" className="tl-pin tl-chart" aria-pressed={charting} aria-haspopup="dialog" aria-label={BT.open} title={BT.open} onClick={() => runFeature('chart', BT.title)}><I n="chart" className="mi-ic" /><span>Chart</span></button>
       <button type="button" className="tl-pin" aria-pressed={comparing} aria-label={comparing ? CMP.stop : pb.controls[5]} title={comparing ? PLAY_TITLES.stopCompare : PLAY_TITLES.compare} onClick={() => runFeature('compare', pb.controls[5])}><I n="compare" className="mi-ic" /><span>{comparing ? 'Stop' : 'Compare'}</span></button>
     </div>
   );

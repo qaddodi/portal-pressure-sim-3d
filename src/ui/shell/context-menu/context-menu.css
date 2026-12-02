@@ -35,9 +35,7 @@
 .fcm-title + .fcm-row { border-top: 0; }
 .fcm-row small { font: 500 12px var(--font-ui); color: var(--text-3); }
 .fcm-chev { color: var(--text-3); font-size: 14px; }
-/* A switch row says its state both ways, in words (owner, 2 Dec 2026: "off doesn't show"; this menu is words only, no switch drawn): "on" in the ink, "off" in the grey. */
-.fcm-row small.fcm-state { color: var(--text-3); }
-.fcm-row[aria-checked="true"] small.fcm-state { color: var(--text); }
+/* A switch row wears the Show menu's own switch (`.sh-sw`, shell.css, which colours it for `data-on="true"` as well as for its own row's `aria-checked`): on or off it is drawn, never missing (owner, 2 Dec 2026: "Yeah switch is better"). */
 .fcm-row[data-hot] { background: var(--accent-soft); }
 .fcm-row:focus-visible { outline: none; }
 

@@ -217,7 +217,7 @@ export function ContextMenu() {
               onPointerEnter={(e) => { if (active && e.pointerType === 'mouse') setHot(i); }} onClick={() => run(r.id)}>
               <span>{r.back && <span className="fcm-chev" aria-hidden="true">‹ </span>}{r.label}</span>
               {r.hint && <small>{r.hint}</small>}
-              {r.on !== undefined && <small className="fcm-state">{r.on ? CM_WORDS.on : CM_WORDS.off}</small>}
+              {r.on !== undefined && <span className="sh-sw" data-on={r.on} aria-hidden="true" />}
               {r.chev && <span className="fcm-chev" aria-hidden="true">›</span>}
             </button>
           );

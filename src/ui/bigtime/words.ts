@@ -10,10 +10,12 @@ export function spanWord(days: number): string {
 }
 
 export const BT = {
-  title: 'Over time',
+  title: 'Chart',
   open: 'See as a chart',
   graph: 'What to graph',
-  happened: 'What happened',
+  story: 'Story',
+  undo: 'Undo',
+  redo: 'Redo',
   done: 'Done',
   backTo: (name: string) => `Back to ${name}`,
   reset: 'Reset zoom',
@@ -30,11 +32,8 @@ export const BT = {
   caseNote: 'Not made by the model. Shown only when the case gives a value, as a step on the day it was drawn.',
   empty: 'Nothing to draw yet.',
   emptyHint: ' Move the clock on and the lines draw here.',
-  shortHint: 'Only today is recorded. Move the clock on and the lines draw here.',
-  earlier: 'Earlier',
-  later: 'Later',
-  nothingHappened: 'Nothing has happened yet.',
   route: 'Route',
   stent: 'Stent',
   tipsRoute: 'Right portal vein to right hepatic vein',
+  shortHint: 'Only today is recorded. Move the clock on and the lines draw here.',
 } as const;

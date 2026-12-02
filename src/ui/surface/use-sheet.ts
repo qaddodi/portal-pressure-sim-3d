@@ -75,14 +75,14 @@ export function usePanelSheet(o: SheetOpts): SheetCtl {
 }
 
 /**
- * A shell frame's sheet, for the panels still on a Frame (History, Compare, Why): their stops on this screen, the one pull and the grab bar while surfaces are sheets; null
+ * A shell frame's sheet, for the panels still on a Frame (Compare, Why): their stops on this screen, the one pull and the grab bar while surfaces are sheets; null
  * for a frame that is no such panel (it keeps the close-only pull down). The panel's stylesheet sizes it by `data-sheet` and the stops' custom properties (shell.css).
  */
 export function useFrameSheet(kind: string, ref: RefObject<HTMLElement | null>, open: boolean): (SheetCtl & { style?: CSSProperties; data?: Detent }) | null {
   const panel = kind in PANEL_FITS ? (kind as SheetPanel) : null;
   const vp = useUi((s) => s.vp), device = useUi((s) => s.device), sheet = useSurfaceMode() === 'sheet';
   const caseUp = useCaseBarUp();
-  const stops = useMemo(() => stopsFor(vp, device, PANEL_FITS[panel ?? 'history']), [vp, device, panel, caseUp]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const stops = useMemo(() => stopsFor(vp, device, PANEL_FITS[panel ?? 'compare']), [vp, device, panel, caseUp]);  // eslint-disable-line react-hooks/exhaustive-deps
   const ctl = usePanelSheet({ ref, on: !!panel && sheet && open, stops, close: closeShell(kind), tag: `${kind}-sheet` });
   if (!panel) return null;
   // (`data`: the stop as the stylesheet reads it, only while it is a sheet)

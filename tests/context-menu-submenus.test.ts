@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { VIEWS } from '../src/ui/shell/views.ts';
 import { showRows } from '../src/ui/shell/show-rows.ts';
-import { BACK_ROW, CM_WORDS, SUBMENUS, STAIN_ORDER, flatRows, groupsFor, showAct, submenuKey, type CmKind, type CmShowState } from '../src/ui/shell/context-menu/model.ts';
+import { BACK_ROW, SUBMENUS, STAIN_ORDER, flatRows, groupsFor, showAct, submenuKey, type CmKind, type CmShowState } from '../src/ui/shell/context-menu/model.ts';
+import { readFileSync } from 'node:fs';
 import { STAIN_ID } from '../src/ui/shell/figure-switch.ts';
 import { UI } from '../src/ui/strings.generated.ts';
 
@@ -74,5 +75,12 @@ test('every switch row of the menu says on or off: the card\'s switches in Treat
     for (const r of rows.filter((x) => toggles.has(x.id))) assert.equal(r.on, state.has(r.id), `${r.id} says ${state.has(r.id) ? 'on' : 'off'}`);
     for (const r of rows.filter((x) => !toggles.has(x.id))) assert.equal(r.on, undefined, `${r.id} is a button, not a switch`);
   }
-  assert.deepEqual([CM_WORDS.on, CM_WORDS.off], ['on', 'off']);
+});
+
+test('a switch row wears the Show menu\'s own switch, not a copy: the one class, coloured for both menus', () => {
+  const tsx = readFileSync('src/ui/shell/context-menu/ContextMenu.tsx', 'utf8'), shell = readFileSync('src/ui/shell/shell.css', 'utf8'), own = readFileSync('src/ui/shell/context-menu/context-menu.css', 'utf8');
+  assert.ok(tsx.includes('r.on !== undefined && <span className="sh-sw" data-on={r.on} aria-hidden="true" />'), 'drawn for every row that carries on, true or false');
+  assert.ok(shell.includes('.sh-sw[data-on="true"] { background: var(--accent); }') && shell.includes('.sh-sw[data-on="true"]::after { transform: translateX(16px); }'));
+  assert.ok(!own.replace(/\/\*[\s\S]*?\*\//g, '').includes('.sh-sw'), 'the menu\'s own stylesheet does not restyle the switch');
+  assert.ok(!own.includes('fcm-state'), 'no on and off words');
 });

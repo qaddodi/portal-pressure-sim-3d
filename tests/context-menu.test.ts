@@ -300,7 +300,7 @@ test('the menu\'s class names are its own: no other stylesheet declares one (".c
   const classes = new Set([...strip(readFileSync(mine, 'utf8')).matchAll(/\.([a-z][\w-]*)/g)].map((m) => m[1]!).filter((c) => /^fcm/.test(c)));
   assert.ok(classes.size >= 8);
   const tsx = readFileSync('src/ui/shell/context-menu/ContextMenu.tsx', 'utf8');
-  for (const c of tsx.matchAll(/(?:className=\{?[`"'])([^`"'{$]*)/g)) for (const w of c[1]!.split(/\s+/).filter(Boolean)) assert.ok(/^fcm|^leaving$|^out$/.test(w), `${w} is not a prefixed class`);
+  for (const c of tsx.matchAll(/(?:className=\{?[`"'])([^`"'{$]*)/g)) for (const w of c[1]!.split(/\s+/).filter(Boolean)) assert.ok(/^fcm|^leaving$|^out$|^sh-sw$/.test(w), `${w} is not a prefixed class`);   // (sh-sw: the Show menu's own switch, shared on purpose, 2 Dec 2026)
   for (const f of walk('src').filter((p) => p !== mine && p !== 'src/ui/glass.css')) {
     const css = strip(readFileSync(f, 'utf8'));
     for (const c of [...classes, 'cm']) if (new RegExp(`\\.${c}(?![\\w-])`).test(css) && c !== 'cm') assert.fail(`${f} declares .${c}`);

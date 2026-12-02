@@ -81,7 +81,6 @@ export function sheetStops({ H, R, tablet, fit, vesselCard = false }: StopsIn): 
 export const PANEL_FITS = {
   tests: { kind: 'flex', least: 0 },
   treat: { kind: 'words', h: Infinity },
-  history: { kind: 'list' },
   compare: { kind: 'words', h: Infinity },
   why: { kind: 'words', h: Infinity },
   action: { kind: 'words', h: Infinity },
