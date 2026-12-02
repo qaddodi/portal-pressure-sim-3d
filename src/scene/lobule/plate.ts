@@ -84,7 +84,8 @@ export function plateInput(G: ReturnType<typeof plateShape>, sins: readonly SinC
 }
 
 /** The one painting of a state (2D's painter): the page, the worker and the tests all paint through here. The central vein's collagen is not painted, cv-band.ts draws it from its radius. */
-export function paintPlateWorld(w: CanvasRenderingContext2D, n: number, sc: number, bx: number, by: number, input: ReturnType<typeof plateInput> & { zonesOn?: boolean }): void {
+type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+export function paintPlateWorld(w: Ctx2D, n: number, sc: number, bx: number, by: number, input: ReturnType<typeof plateInput> & { zonesOn?: boolean }): void {
   paintWorldInto(w, n, sc, bx, by, input);
 }
 
@@ -158,6 +159,9 @@ uniform sampler2D uStrT;
 // uDet: its corner (u, v from the top), its side, how much of it shows (0: none); uDetHalf: 1 when it holds the stain's half, 0 the look's
 // (it shows only with the half it holds)
 uniform sampler2D uStrD;
+// the tissue's own window (mapD, with uDetT 1): the plate's painting again at the same window, with the same fade uDet.w
+uniform sampler2D mapD;
+uniform float uDetT;
 uniform vec4 uDet;
 uniform float uDetHalf;
 uniform float uStrK;
@@ -175,6 +179,12 @@ vec4 plateAt(vec2 uv, float bias) {
   if (uBaseK > 0.5) return vec4(0.0);   // (the vein's scar mesh holds no tissue and none of the collagen layer: its band is cv-band.ts, in main)
   vec4 a = texture2D(map, uv, bias);
   if (mixB > 0.0) { a = mix(a, texture2D(mapB, uv, bias), mixB); }
+  // (the window, where it holds the tissue: the same painting at the zoom's own resolution; its levels follow its own texel size, so the same bias is the same blur in the world)
+  if (uDetT > 0.5 && uDet.w > 0.0) {
+    vec2 q = vec2((uv.x - uDet.x) / uDet.z, 1.0 - ((1.0 - uv.y) - uDet.y) / uDet.z);
+    float kw = uDet.w * smoothstep(0.0, 0.03, min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y)));
+    a = mix(a, texture2D(mapD, clamp(q, 0.0, 1.0), bias), kw);
+  }
   return a;
 }
 vec4 plateTex(vec2 uv) { return plateAt(uv, 0.0); }
