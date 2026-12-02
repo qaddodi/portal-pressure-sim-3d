@@ -9,6 +9,7 @@ import { useHidden } from '../tests/hidden.ts';
 import { buildData, type Data } from './data.ts';
 import { chartRecord } from '../record/index.ts';
 import { entryInOf, type EntryIn } from './marks.ts';
+import { MIN_WIN } from './presets.ts';
 
 export const TICK_MS = 250;
 
@@ -18,10 +19,16 @@ export function entriesNow(): EntryIn[] {
   return es.filter((_, i) => !timeline.isFuture(i)).map(entryInOf);
 }
 
-/** The run the Chart can show, in stay days: the day points' span widened to what the record keeps, so "Now" ends at the live edge (`chartRecord.head()`) and a 10 s window can reach it */
+/**
+ * The run the Chart can show, in stay days: what is recorded and nothing else. The day points' span, widened to what the record keeps (so "Now" ends at the live edge, `chartRecord.head()`, and a
+ * 10 s window can reach it). One day point and nothing finer is a run of the point's own width, never more; a run is at least 2 s wide (the narrowest window) and, with nothing kept but the point, a day.
+ * (Root cause of "it zooms into empty space", 2 Dec: with one day recorded this was made a 30-day run, so every clamp, every zoom and "All" were on 30 days of nothing.)
+ */
 export function fullOf(days: readonly [number, number], span: readonly [number, number] | null, head: number | null): [number, number] {
-  if (!span) return [days[0], days[1]];
-  return [Math.min(days[0], span[0]), Math.max(days[1], span[1], head ?? -Infinity)];
+  const a = span ? Math.min(days[0], span[0]) : days[0];
+  const b = span ? Math.max(days[1], span[1], head ?? -Infinity) : days[1];
+  if (b - a >= MIN_WIN) return [a, b];
+  return [a, a + (span ? MIN_WIN : 1)];
 }
 
 export function useBigData(on: boolean): Data {

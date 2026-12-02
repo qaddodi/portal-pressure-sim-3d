@@ -104,7 +104,12 @@ export function TimelineCard() {
   const now = (): Win => useBig.getState().win ?? full;
   // a window a hand made: the whole run is "All", anything else is no preset
   const put = (w: readonly [number, number]) => { if (w[1] - w[0] >= full[1] - full[0] - 1e-9) set({ win: null, preset: 'all' }); else hand(w); };
-  const zoomAt = (clientX: number) => { zoomedAt.current = clock.nowReal(); eased(zoomBy(now(), 4, clientX)); };
+  // a double-tap zooms in 4x at the point; where it cannot zoom in (the window is already as fine as the record is there, or the point is empty) it fits everything recorded instead
+  const zoomAt = (clientX: number) => {
+    zoomedAt.current = clock.nowReal();
+    const b = now(), z = zoomBy(b, 4, clientX);
+    if (z[1] - z[0] >= (b[1] - b[0]) * 0.999) eased(null, 'all'); else eased(z);
+  };
   const onEnter = (e: RPointerEvent<HTMLDivElement>) => measureBox(e.currentTarget);
   const onDown = (e: RPointerEvent<HTMLDivElement>) => {
     measureBox(e.currentTarget);
@@ -184,7 +189,7 @@ export function TimelineCard() {
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const m = keyMove(e.key, e.shiftKey), base = now(), w = base[1] - base[0];
     if (!m) return;
-    e.preventDefault();
+    e.preventDefault(); e.stopPropagation();
     // (Alt with an arrow still moves the pinned day, as the arrows did before they panned)
     if (e.altKey && m.kind === 'pan') { const at = shown ?? w1, step = Math.max(SEC, w / 40); set({ pin: Math.max(full[0], Math.min(full[1], at + Math.sign(m.by) * step)) }); return; }
     if (m.kind === 'pan') put(panPaced(base, full, axis(), m.by));
@@ -193,6 +198,7 @@ export function TimelineCard() {
       put(zoomPaced(base, full, ax, m.factor, mid, undefined, floorAt(chartRecord.visits(), mid)));
     }
     else if (m.kind === 'now') goNow();
+    else if (m.kind === 'fit') eased(null, 'all');
     else eased(slid([full[0], full[0] + w], full));
   };
 

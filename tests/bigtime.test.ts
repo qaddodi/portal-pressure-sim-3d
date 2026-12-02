@@ -8,6 +8,7 @@ import { measure } from '../src/ui/charts/measure.ts';
 import { before, isTips, tipsFacts, readingsAt } from '../src/ui/bigtime/facts.ts';
 import { paceOf, scaleFor, scaleWord } from '../src/ui/bigtime/pace.ts';
 import { zoomed, slid, useBig } from '../src/ui/bigtime/store.ts';
+import { fullOf } from '../src/ui/bigtime/use-data.ts';
 import { dayExtras } from '../src/ui/bigtime/day-keys.ts';
 import { MEASURES, MEASURE_OF, heWord } from '../src/ui/bigtime/measures.ts';
 import { ctxOf, eachLook, judge } from './charts-helpers.ts';
@@ -93,10 +94,10 @@ test('the data: the run is the days recorded, the hidden measures are left out, 
   assert.equal(baseName('Paracentesis'), 'Paracentesis');
 });
 
-test('one day only: the run is shown over thirty days and each reading is a dot, not a blank card', () => {
+test('one day only: the run is what is recorded (a day, or the seconds kept), never thirty invented days, and each reading is a dot, not a blank card', () => {
   const one = buildData({ calm: (k) => (k === 'CONF' || k === 'hvpg' ? { x: [0], mid: [k === 'hvpg' ? 2.3 : 9] } : null), entries: [], labelsOf: LABELS, hidden: null });
-  assert.equal(one.empty, false); assert.equal(one.short, true); assert.deepEqual(one.full, [0, 30]);
-  const f = bigFrame({ ...inp(), series: one.series, hvpg: one.hvpg, on: ['pv', 'hvpg'], lines: [], meds: [], full: one.full, win: one.full, cursor: null }, ctxOf('light', 760)).frame;
+  assert.equal(one.empty, false); assert.equal(one.short, true); assert.deepEqual(one.full, [0, 0], 'one day recorded is a run of its own width: nothing invented');
+  const f = bigFrame({ ...inp(), series: one.series, hvpg: one.hvpg, on: ['pv', 'hvpg'], lines: [], meds: [], full: fullOf(one.full, null, null), win: fullOf(one.full, null, null), cursor: null }, ctxOf('light', 760)).frame;
   assert.equal(f.shapes.filter((s) => s.k === 'circle').length, 2);
 });
 
