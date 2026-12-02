@@ -19,7 +19,8 @@ import { paceOf, scaleWord, type Pace } from './pace.ts';
 import { TRACE_KEY_OF } from './measures.ts';
 import { startFrom } from './data.ts';
 import type { Band, RecordSource, Visit } from './reader-types.ts';
-import { asBand, capPoints, clockWord, decimalsFor, lengthWord, maxBinFor, meanChoice, placeWords, showsEkg, SMOOTH_S, ticksOf, trailingMean, wordW, DAY_S, type AxisWord } from './lod.ts';
+import { asBand, bucketBand, secPerPx, smoothFor } from './lod.ts';
+import { capPoints, clockWord, decimalsFor, lengthWord, maxBinFor, meanChoice, placeWords, showsEkg, SMOOTH_S, ticksOf, trailingMean, wordW, DAY_S, type AxisWord } from './lod.ts';
 import { ekgLane, type EkgIn } from './ekg-lane.ts';
 
 export interface BigIn {
@@ -516,9 +517,17 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
         if (f.slow) { line(pointsIn({ x: f.slow.x, y: f.slow.y.map((v) => v * k) }, f.a, f.b, X, Y), col, fill, false); continue; }
         const b = f.band;
         if (!b || !b.n) continue;
+        // a pixel that holds more than about half a beat cannot show the beat: the line is the mean (whole beats to a bucket) with a faint trough-to-peak band behind it
+        const spp = secPerPx(f.b - f.a, Math.abs(X(f.b) - X(f.a))), smooth = smoothFor(spp);
+        const bk = smooth ? bucketBand(b.x, b.lo, b.hi, b.mean, b.n, spp) : null;
+        const cnt = bk ? bk.x.length : b.n;
         const mid: number[] = [], hi: number[] = [], lo: number[] = [];
-        for (let i = 0; i < b.n; i++) { const x = X(b.x[i]! + b.bin / 2); mid.push(x, Y(b.mean[i]! * k)); hi.push(x, Y(b.hi[i]! * k)); lo.push(x, Y(b.lo[i]! * k)); }
-        if (asBandNow && b.n > 1) shapes.push({ k: 'band', top: hi, bottom: lo, fill: pal.alpha(col, 0.24) });
+        for (let i = 0; i < cnt; i++) {
+          const x = X(bk ? bk.x[i]! : b.x[i]! + b.bin / 2), mn = bk ? bk.mean[i]! : b.mean[i]!, top = bk ? bk.hi[i]! : b.hi[i]!, bot = bk ? bk.lo[i]! : b.lo[i]!;
+          mid.push(x, Y(mn * k)); hi.push(x, Y(top * k)); lo.push(x, Y(bot * k));
+        }
+        if ((asBandNow || smooth) && cnt > 1) shapes.push({ k: 'band', top: hi, bottom: lo, fill: pal.alpha(col, 0.2) });
+        if (smooth) { line(mid, col, false, false); continue; }
         if (meanMode && !asBandNow) {
           const sm = trailingMean(b.x, b.mean, SMOOTH_S / DAY_S, b.n), pm: number[] = [];
           for (let i = 0; i < b.n; i++) pm.push(mid[i * 2]!, Y(sm[i]! * k));

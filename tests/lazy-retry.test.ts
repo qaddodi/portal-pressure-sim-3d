@@ -46,7 +46,7 @@ test('every instrument loader goes through retryImport, and every lazy pane sits
   const lines = loaders.split('\n').filter((x) => /import\(/.test(x));
   assert.ok(lines.length >= 6);
   for (const x of lines) assert.match(x, /retryImport\(/, x);
-  for (const f of ['src/ui/tests/TestsLayer.tsx', 'src/ui/talk/ToolCardBody.tsx', 'src/ui/tests/trace/PressureTab.tsx']) {
+  for (const f of ['src/ui/tests/TestsLayer.tsx', 'src/ui/talk/ToolCardBody.tsx']) {
     const t = readFileSync(f, 'utf8');
     assert.ok(!/<Suspense/.test(t), `${f} has a bare Suspense`);
     assert.match(t, /<LazyBoundary[ >]/, f);

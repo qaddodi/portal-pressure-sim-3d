@@ -145,11 +145,13 @@ test('the Pressure chart leaves the HVPG bracket out and its figure reads "—" 
 });
 
 import { useMeasured, hvpgNote } from '../src/ui/tests/hidden.ts';
-import { heroOf } from '../src/ui/tests/trace/live.ts';
+import { beatHero } from '../src/ui/tests/slide/beat-hero.ts';
+
+const heroOf = (v: number, _range: string, hid: ReadonlySet<string> | null, measured: number | null) => beatHero(v, null, hid, measured).hero;
 import { readoutValue } from '../src/ui/tests/readouts-model.ts';
 import { TILES } from '../src/ui/tests/copied/dock-tiles.copied.js';
 
-test('the measured flag (2D lastHVPG, hvpgMeasured): the IR measurement sets it, a new patient clears it; the Readouts tile, the Over time header and the IR note read it', () => {
+test('the measured flag (2D lastHVPG, hvpgMeasured): the IR measurement sets it, a new patient clears it; the Readouts tile, the beat card header and the IR note read it', () => {
   const hv = (TILES as Array<{ id: string }>).find((t) => t.id === 'hvpg') as never;
   const hid = new Set(['trueHVPG']);
   useMeasured.getState().clear();

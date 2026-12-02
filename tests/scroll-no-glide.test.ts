@@ -8,7 +8,6 @@ import { blend } from '../src/ui/charts/morph.ts';
 import { glides } from '../src/ui/charts/painter.ts';
 import type { Frame, LineShape } from '../src/ui/charts/scene.ts';
 import { beatFrame } from '../src/ui/tests/slide/beat-frame.ts';
-import { traceFrame } from '../src/ui/tests/trace/model.ts';
 import { DopplerModel } from '../src/ui/tests/doppler/model.ts';
 import { vitalsFrame } from '../src/ui/charts/vitals/model.ts';
 
@@ -33,8 +32,7 @@ test('every frame laid out on time says so, and a frame that says so is never gl
   const f = recorded(30);
   const frames: Record<string, Frame> = {
     beats: beat(f, 20),
-    overTime: traceFrame(asRec(f) as never, { range: 'beats', chosen: new Set(['CONF', 'whvp', 'RHV'] as const), smooth: false, ekg: false, lane: true, head: 20, ends: {}, hvpg: 12, hr: 72 }, { w: 460, h: 250, pal, fs: 13 }).frame,
-    minutes: traceFrame(asRec(f) as never, { range: 'minutes' as never, chosen: new Set(['CONF', 'whvp', 'RHV'] as const), smooth: false, ekg: false, lane: true, head: 20, ends: {}, hvpg: 12, hr: 72 }, { w: 460, h: 250, pal, fs: 13 }).frame,
+    withheld: beatFrame({ rec: asRec(f) as never, head: 20, now: NOW, before: null, ekg: true, noPv: false, noHvpg: true, headed: true }, { w: 356, h: 223, pal }).frame,
     doppler: new DopplerModel().frameFor(400, 190, 1000, 'x'),
     vitals: vitalsFrame({ ids: ['hr'], cells: [{ id: 'hr', k: 'hr', title: 'HR', u: '/min', d: 0, v: 72, s: NaN, dia: NaN, bad: false } as never], strip: null }, 360, pal),
   };

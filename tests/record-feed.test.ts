@@ -3,7 +3,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { SampleFeed, CHANNELS, KEEP_S, type FeedFrame } from '../src/ui/tests/feed.ts';
-import { TRACES } from '../src/ui/tests/trace/model.ts';
+import { TRACES } from '../src/ui/charts/trace-shared.ts';
 import { chartRecord } from '../src/ui/record/record.ts';
 import { TRACE_KEYS, CHANNELS as REC_CHANNELS, RAW_KEEP_S } from '../src/ui/record/record.ts';
 

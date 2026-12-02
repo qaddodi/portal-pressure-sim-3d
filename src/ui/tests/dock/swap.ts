@@ -3,11 +3,9 @@
 //   2. the new pane is built first, hidden in place (`.active.staging`: opacity 0, ignoring touches, in the same grid cell), given two frames to size and draw, at most STAGE_MAX ms;
 //   3. then the card swaps in one task: the new pane is `.landed` (no entrance of its own) and the old one stays over it as `.pane-out`, fading out over D_FLIP, then goes.
 // A swipe keeps its own way (swipe.ts: the neighbour was built beside the finger; its pane lands without staging or fade). The latest ask wins; a swipe, a close or STAGE_MAX ends the wait.
-// The pane that changes with the Pressure tab's own switch (Along the circuit / Over time) is the same tab: it swaps in place and plays the CSS crossfade.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { clock, type TimerId } from '../../../clock/frame.ts';
 import type { PaneId } from '../panes.ts';
-import { tabOf } from '../panes.ts';
 import { afterLoad } from './lazy.ts';
 // @ts-ignore plain JS copied from the 2D app
 import { afterMs } from '../copied/motion.copied.js';
@@ -67,7 +65,6 @@ export function usePaneSwap(open: boolean, pane: PaneId, second: PaneId | null, 
     }
     const cur = shownRef.current;
     if (pane === cur) { cancel(); return; }
-    if (tabOf(pane) === tabOf(cur)) { cancel(); setShown(pane); setLanded(null); return; }   // (the Pressure tab's own switch: in place, the CSS crossfade)
     if (skip.current === pane) { skip.current = null; cancel(); setShown(pane); setLanded(pane); setLeaving((l) => l.filter((x) => x.id !== pane)); return; }
     cancel();
     const mine = seq.current;
