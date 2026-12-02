@@ -4,7 +4,6 @@ import { isFirst, isLast } from './presenter-machine.ts';
 import { SettingsMenu } from '../settings/SettingsMenu.tsx';
 import { barOf } from '../layout/plan.ts';
 import { layoutOf, isSideways } from '../layout/rules2d.ts';
-import { Button } from '../surface/Button.tsx';
 import { Icon } from '../shell/icons.tsx';
 import { stopTalk } from '../shell/talk.ts';
 import { finishTalk } from '../cards/finish.ts';
@@ -46,11 +45,10 @@ export function PresenterBar() {
         )}
         {<button type="button" className="ib pzb-next" aria-label="Next slide" title={end ? 'Finish (→)' : 'Next (→)'} onClick={() => (atEnd(useUi.getState()) ? finishTalk() : move('next'))}><Chevron dir="r" /></button>}
         <SettingsMenu />
-        {/* the pill ends with End talk: the X only closes a surface (the UI audit's W5), Esc ends it too. In words on a wide screen; a phone's corner pill has no room for
-            them beside its four (tap-cells.test.ts), so there it is the stop square, named End talk (2D: "Exit the presentation") */}
-        {stacked || sideways
-          ? <button type="button" className="ib pzb-exit" aria-label="End talk (Exit the presentation)" title="End talk" onClick={() => stopTalk()}><Icon n="stop" /></button>
-          : <Button kind="text" quiet className="pzb-exit" aria-label="End talk (Stop presenting)" title="End talk (Esc)" onClick={() => stopTalk()}>End talk</Button>}
+        {/* the pill ends with End talk, Esc too: the way-out arrow, never the X, which only closes a surface (the UI audit's W5), nor the recorder's stop beside it. An icon in its 44 px box on every
+            screen: words would widen the pill, which the figure's free room and a phone's corner (tap-cells.test.ts) are measured around (2D: "Exit the presentation") */}
+        <button type="button" className="ib pzb-exit" aria-label={stacked || sideways ? 'End talk (Exit the presentation)' : 'End talk (Stop presenting)'}
+          title={stacked || sideways ? 'End talk' : 'End talk (Esc)'} onClick={() => stopTalk()}><Icon n="exit" /></button>
       </div>
     </>
   );
