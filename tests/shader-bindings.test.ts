@@ -20,7 +20,7 @@ const byName = (n: string) => programs.find((p) => p.name === n || p.name.starts
 test('the loader holds the whole app: 77+ programs, the organs, the micro views, the skin\'s variants, the late classes', () => {
   assert.ok(programs.length >= 77, `${programs.length} programs`);
   const names = programs.map((p) => p.name);
-  for (const want of ['micro3d toon', 'micro3d ink', 'organ wash', 'lobule plate', 'bleed jet ink', 'post aa', 'glow blur', 'skin (copy 2, VDBG, SKIN_NOMARKS)', 'skin (copy 1, SKIN_NOHEADS)']) assert.ok(names.some((n) => n === want || n.startsWith(want + ' ')), `${want} is among the programs`);
+  for (const want of ['micro3d toon', 'micro3d ink', 'organ wash', 'lobule plate', 'bleed jet ink', 'post aa', 'post copy', 'glow blur', 'skin (copy 2, VDBG, SKIN_NOMARKS)', 'skin (copy 1, SKIN_NOHEADS)']) assert.ok(names.some((n) => n === want || n.startsWith(want + ' ')), `${want} is among the programs`);
   assert.ok(programs.some((p) => p.material?.name === 'lobule marks'), 'the lobule\'s marks');
   assert.ok(programs.some((p) => p.flags?.vcol), 'a vertex-colour program is read (the lobule parts)');
   assert.ok(programs.some((p) => p.flags?.inst && !p.flags.instcol) && programs.some((p) => p.flags?.instcol), 'an InstancedMesh is read with and without instance colours');
