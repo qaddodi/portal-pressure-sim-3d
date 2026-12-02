@@ -27,7 +27,7 @@ export function EndoWait({ site, off }: { site: ScopeSite; off: boolean }) {
   return (
     <div className="endo-wait" data-on={on || undefined} role="status" aria-hidden={on ? undefined : true}>
       <i />
-      <span>{on ? G.waiting : ''}</span>
+      <span>{G.waiting}</span>
     </div>
   );
 }
