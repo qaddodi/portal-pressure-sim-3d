@@ -1,7 +1,7 @@
 // One clock per view (direction A, owner 2 Dec 2026; the Chart rethink page): what a window of the Chart is. Pure, so the frame, the header and the tests read one rule.
 // A window that lies inside one bedside visit is that visit's own minutes, counted from its start. Any other window is days (or the hours of a day), and each visit in it
 // stands where it truly is. A window never mixes the two clocks.
-import { DAY_S } from './lod.ts';
+import { clockWord, DAY_S } from './lod.ts';
 import type { RecordReader, Visit } from './reader-types.ts';
 import { MEASURE_OF, TRACE_KEY_OF } from './measures.ts';
 import { FOLLOW_S } from './marks.ts';
@@ -11,11 +11,26 @@ import { valueAt, type Series } from './record.ts';
 /** how far past a visit's edge (a share of the window) a window may reach and still be that visit's: an ease or a pinch that ends a hair outside it stays in minutes */
 export const VIEW_TOL = 0.02;
 
-/** the visit a window is inside, or null when the window is days */
-export function viewVisit<V extends Visit>(win: readonly [number, number], visits: readonly V[]): V | null {
+/** Each day's time at the bedside as one stretch: from its first visit's start to its last visit's end. A day's visits share one clock, counted from its first visit's start: a change
+ *  that restarts the model's own time cuts a new visit (record.ts GAP_S), and the clock must not restart with it (root cause, 2 Dec: two visits of Day 0, back to back, made a
+ *  2 min window a days window, tinted blue end to end, its ticks "0:00 0:00 0:01" and its moments counted from the second visit's start). */
+export function bedsideDays<V extends Visit>(visits: readonly V[]): Visit[] {
+  const by = new Map<number, Visit>();
+  for (const v of visits) { const d = by.get(v.day); by.set(v.day, d ? { a: Math.min(d.a, v.a), b: Math.max(d.b, v.b), day: v.day } : { a: v.a, b: v.b, day: v.day }); }
+  return [...by.values()].sort((x, y) => x.a - y.a);
+}
+
+/** the bedside day a window is inside (its stretch, `bedsideDays`), or null when the window is days */
+export function viewVisit(win: readonly [number, number], visits: readonly Visit[]): Visit | null {
   const [a, b] = win, tol = Math.max(0, b - a) * VIEW_TOL;
-  for (const v of visits) if (a >= v.a - tol && b <= v.b + tol) return v;
+  for (const v of bedsideDays(visits)) if (a >= v.a - tol && b <= v.b + tol) return v;
   return null;
+}
+
+/** a moment at the bedside on the day's one clock ("Day 0 · 2:30"), or null when no visit holds it. The crosshair, the Story and the axis all count it this way. */
+export function bedsideWord(at: number, visits: readonly Visit[], decimals = 0): string | null {
+  const d = bedsideDays(visits.filter((v) => at >= v.a - 1e-9 && at <= v.b + 1e-9).slice(0, 1).flatMap((v) => visits.filter((x) => x.day === v.day)))[0];
+  return d ? `Day ${d.day} · ${clockWord((at - d.a) * DAY_S, decimals)}` : null;
 }
 
 /** what the window is, in the header's words: "Day 0 · at the bedside" inside a visit, "Day 3" for one day or less, else "Days 0 to 12" */

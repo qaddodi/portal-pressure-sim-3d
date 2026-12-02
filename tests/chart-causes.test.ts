@@ -52,3 +52,13 @@ test('one full-height line for the cause; what followed is a mark on the axis, a
   const dots = f.frame.shapes.filter((s) => s.k === 'circle' && (Math.abs(s.cx - g.X(C + 12 * S)) < 1e-6 || Math.abs(s.cx - g.X(C + 16 * S)) < 1e-6));
   assert.equal(dots.length, 2, 'CSPH and Bleeding more likely are dots on the HVPG line');
 });
+
+test('a crowd of changes in a minute never stands more than three rows over the lanes, on every width and height', () => {
+  const S = 1 / 86400;
+  const lines: MarkLine[] = Array.from({ length: 9 }, (_, i) => ({ id: i + 1, at: (10 + i * 6) * S, day: 0, label: `Change number ${i + 1} made`, kind: 'change', tone: 'change' }));
+  for (const w of [560, 760, 1340]) for (const h of [420, 640, 900]) {
+    const f = bigFrame({ series: {}, hvpg: null, on: [], lines, meds: [], full: [0, 120 * S], win: [0, 120 * S], cursor: null, h }, ctxOf('dark', w));
+    const ys = new Set(f.frame.shapes.filter((s) => s.k === 'text' && /^Change number/.test(s.s)).map((s) => Math.round((s as TextShape).y)));
+    assert.ok(ys.size <= 3, `${w}x${h}: ${ys.size} rows`);
+  }
+});

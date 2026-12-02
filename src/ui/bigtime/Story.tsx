@@ -29,8 +29,8 @@ import { useBig } from './store.ts';
 import { leaveChart, momentFor } from './story-pins.ts';
 import { BT } from './words.ts';
 import { chartRecord } from '../record/index.ts';
-import { bedsideOf } from './view.ts';
-import { clockWord, DAY_S } from './lod.ts';
+import { bedsideOf, bedsideWord } from './view.ts';
+import { DAY_S } from './lod.ts';
 import '../history/history.css';
 
 /** The story as the page has it now: History's entries and the day record (its future too). Made again when History or the days change, or today's point moved. */
@@ -113,8 +113,8 @@ export function MomentWords({ m, v, say = null }: { m: Extract<Moment, { type: '
 
 /** a card's moment on the stay clock, as the Chart's crosshair says it: "Day 0 · 2:30" inside a bedside visit (its own time from its start), else the day */
 const whenOf = (m: Moment): string => {
-  const at = m.type === 'key' ? m.at : undefined, v = at != null ? chartRecord.visits().find((x) => at >= x.a - 1e-9 && at <= x.b + 1e-9) : undefined;
-  return v && at != null ? `${STORY.day(m.day)} · ${clockWord((at - v.a) * DAY_S)}` : STORY.day(m.day);
+  const at = m.type === 'key' ? m.at : undefined;
+  return (at != null ? bedsideWord(at, chartRecord.visits()) : null) ?? STORY.day(m.day);
 };
 
 function MomentCard({ m, v, n, here }: { m: Moment; v: View; n: number; here: boolean }) {

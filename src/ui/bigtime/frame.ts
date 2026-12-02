@@ -16,7 +16,7 @@ import { MEASURE_OF, HVPG, HE_CUTS, laneOf, type LaneId, type Measure } from './
 import { causesOf, ON_LINE, type MarkLine, type MedBar, type Tone } from './marks.ts';
 import { maxOf, pointsIn, tickStep, valueAt, type Series } from './record.ts';
 import { linearOf, type Pace } from './pace.ts';
-import { beadRoom, dayWord, joinedSeries, viewVisit } from './view.ts';
+import { beadRoom, bedsideDays, bedsideWord, dayWord, joinedSeries, viewVisit } from './view.ts';
 import { TRACE_KEY_OF } from './measures.ts';
 import { startFrom } from './data.ts';
 import type { Band, RecordSource, Visit } from './reader-types.ts';
@@ -212,7 +212,8 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const [x0, x1] = inp.win, span = Math.max(1e-6, x1 - x0);
   // one scale across the window (direction A: one clock per view); the pieces only say where each bedside visit is
   const visits = inp.visits ?? inp.rec?.visits() ?? [];
-  const pace = linearOf(inp.full, visits), p0 = pace.at(x0), pspan = Math.max(1e-6, pace.at(x1) - p0);
+  // (a day's visits are one stretch on one clock: view.ts bedsideDays)
+  const pace = linearOf(inp.full, bedsideDays(visits)), p0 = pace.at(x0), pspan = Math.max(1e-6, pace.at(x1) - p0);
   const X = (d: number) => L + (pace.at(d) - p0) / pspan * plotW;
   const dayAt = (x: number) => pace.day(p0 + (x - L) / plotW * pspan);
   const axH0 = AXIS_H;
@@ -238,13 +239,14 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const placed: Placed[] = [];
   let top: number;
   if (!phone) {
-    const end: number[] = [], told = new Set<string>(), maxRows = Math.max(2, Math.floor((H * 0.25) / rowH));
+    const end: number[] = [], told = new Set<string>(), maxRows = Math.max(2, Math.min(3, Math.floor((H * 0.25) / rowH)));
     for (const e of lines) {
       // the same event again (Ascites forming, four times) keeps its line and loses its words: the first one says it, History lists every day
       if (e.kind === 'event' && told.has(e.label)) { placed.push({ e, x: X(e.at), r: -1, w: 0 }); continue; }
       const nw = nWord(e), w = measure(e.label, fs, e.tone === 'change' ? 600 : 500) + (nw ? 6 + measure(nw, fs, 500) : 0), x = Math.min(X(e.at) + 5, W - 6 - w);
       let r = 0; while (end[r] != null && end[r]! > x - 8) r++;
-      // the rows never stand taller than a quarter of the card (a crowd of events piled rows past the card's top, owner 2 Dec): a label with no room keeps its line and loses its words
+      // the rows never stand taller than a quarter of the card (a crowd of events piled rows past the card's top, owner 2 Dec), and never more than three (eight changes in a minute stood
+      // eight rows tall over the lanes, 2 Dec): a label with no room keeps its line and loses its words; the Story lists every one
       if (r >= maxRows) { placed.push({ e, x: X(e.at), r: -1, w: 0 }); continue; }
       told.add(e.label);
       end[r] = x + w; placed.push({ e, x, r, w });
@@ -403,7 +405,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   // the x axis
   shapes.push({ k: 'line', x1: L, y1: bottom + 0.5, x2: W - R, y2: bottom + 0.5, pen: pen(hair2, 1) });
   const cx = inp.cursor == null ? null : X(inp.cursor);
-  // One clock per view (direction A, owner 2 Dec 2026): the axis has one scale. A window inside one bedside visit counts that visit's own time from its start;
+  // One clock per view (direction A, owner 2 Dec 2026): the axis has one scale. A window inside one day's time at the bedside counts that day's clock (view.ts bedsideDays);
   // any other window is days (or the hours of a day), and each visit in it stands where it truly is: tinted when it is wide enough to see, and always a bead on the axis.
   // (root cause of "0, 3 min, 3 min, 2:30, Day 0, 1 ... 14, 1/3 scale": minutes were carved into a day axis, so one window mixed two clocks and the words repeated.)
   const visitTint = pal.alpha(pal.tok('accent'), pal.dark ? 0.18 : 0.11), visitInk = inkOf(pal, 'accent');
@@ -415,7 +417,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const inside = viewVisit([x0, x1], visits);
   if (!inside) {
     const y0p = top + medsH, hh = bottom - y0p;
-    for (const v of visits) {
+    for (const v of bedsideDays(visits)) {
       if (v.b < x0 || v.a > x1) continue;
       const xa = Math.max(L, X(v.a)), xb = Math.min(W - R, X(v.b)), xm = X((Math.max(x0, v.a) + Math.min(x1, v.b)) / 2);
       if (xb - xa >= 3) shapes.push({ k: 'rect', x: xa, y: y0p, w: xb - xa, h: hh, fill: visitTint });
@@ -431,8 +433,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   }
   // the crosshair's moment: in a visit it counts that visit's own time ("Day 70 · 5:14.62"), else it is the day (and the hour, in a window under two days)
   if (cx != null && inp.cursor != null) {
-    const vp = visits.find((v) => inp.cursor! >= v.a && inp.cursor! <= v.b);
-    addWord(vp ? `Day ${vp.day} · ${clockWord((inp.cursor - vp.a) * DAY_S, decimalsFor(span))}` : dayWord(inp.cursor, span), cx, 'cursor', 0, 600);
+    addWord(bedsideWord(inp.cursor, visits, decimalsFor(span)) ?? dayWord(inp.cursor, span), cx, 'cursor', 0, 600);
   }
   for (const w of placeWords(axWords)) {
     const color = w.kind === 'cursor' ? text : w.kind === 'visit' ? visitInk : t3;

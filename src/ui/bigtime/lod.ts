@@ -74,7 +74,9 @@ export function ticksOf(a: number, b: number, px: number, per: number, origin: V
     for (let t = Math.ceil((a - o) / step - 1e-9) * step; o + t <= b + 1e-12; t += step) {
       const at = o + t, sec = t * DAY_S;
       const hour = Math.floor((sec % DAY_S) / 3600 + 1e-9), minute = String(Math.floor((sec % 3600) / 60 + 1e-9)).padStart(2, '0');
-      const word = origin ? clockWord(sec, 0) : sec % DAY_S < 1e-6 ? `Day ${Math.round(at)}` : `${hour}:${minute}`;
+      // (a step under a minute says its seconds: "0:00 0:00 0:01" was three ticks a minute apart in words, 2 Dec)
+      const second = String(Math.round(sec % 60)).padStart(2, '0');
+      const word = origin ? clockWord(sec, 0) : sec % DAY_S < 1e-6 ? `Day ${Math.round(at)}` : stepS < 60 ? `${hour}:${minute}:${second}` : `${hour}:${minute}`;
       out.push({ at, word });
     }
     return out;
