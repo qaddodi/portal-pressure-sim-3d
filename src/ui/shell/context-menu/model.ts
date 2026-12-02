@@ -2,6 +2,7 @@
 // in which groups, from one source: the card catalogue's own verb ids (ui/action/cards.ts). A row is a shortcut to a verb the card already has (a vessel that cannot narrow shows no Narrow),
 // or to the instrument a clinician measures that thing with (HVPG on a hepatic vein and the liver, spleen stiffness on the spleen), or a step up or down a level.
 import type { ViewId } from '../views.ts';
+import { showWords, type ShowRowId } from '../show-rows.ts';
 
 /** What the pointer was on: a vessel, an organ, a part of the lobule, or nothing. */
 export type CmKind = 'edge' | 'organ' | 'lobule' | 'empty';
@@ -19,8 +20,7 @@ export const CM_WORDS = {
   open: 'Open card', openHint: 'click', narrow: 'Narrow', clot: 'Clot', cirrhosis: 'Cirrhosis', fibrosis: 'Fibrosis', shunt: 'Add shunt from here',
   doppler: 'Doppler', hvpg: 'HVPG', fibroscan: 'FibroScan', spleenStiff: 'Spleen stiffness', endoscope: 'Endoscopy', ir: 'Test in IR',
   lobule: 'Open the lobule', sinusoid: 'Open the sinusoid', upToLobule: 'Back to the lobule', upToAnatomy: 'Back to the anatomy', reset: 'Reset the view', on: 'on',
-  // (the row opens the one Show menu, owner 1 Dec "5a": its head is Figure; the words say what the Show menu holds in this view)
-  layers: 'Zones, Lymph, Bile, Stain', blood: 'Collateral routes',
+  // (the row opens the one Show menu, owner 1 Dec "5a": its head is Figure; the words say what the Show menu holds in this view, show-rows.ts)
   measure: 'Measure', disease: 'Disease', treat: 'Treat', go: 'Go', layersHead: 'Figure', figureView: 'Figure view',
   goTo: (place: string) => `Go to ${place.charAt(0).toLowerCase()}${place.slice(1)}`,
   views: { anatomic: 'Anatomy', circuit: 'Circuit', lobule: 'Lobule', sinusoid: 'Sinusoid' } as Record<string, string>,
@@ -50,7 +50,7 @@ export interface CmInput {
   /** the organ's id, for an organ */ organ?: string;
   /** a finger made it: "click" means nothing there */ touch?: boolean;
   /** a talk is up: no Figure row (the talk sets its own layers) */ talk?: boolean;
-  /** the lobule's Show rows (zones, lymph, bile, stain) in place of the collateral routes */ lobuleLayers?: boolean;
+  /** what the Show menu holds here (show-rows.ts showRows); left out, the collateral routes; empty (the Sinusoid), no Figure row */ show?: readonly ShowRowId[];
 }
 
 /** The groups of the menu, in order (owner, 1 Dec "all yes": look before you touch): Open card with no heading; then Measure, Disease, Treat, Go. Empty groups are left out.
@@ -64,7 +64,8 @@ export function groupsFor(i: CmInput): CmGroup[] {
   if (i.kind === 'empty') {
     if (i.talk) return out;
     if (i.view !== 'sinusoid') push(null, [{ id: 'reset', label: CM_WORDS.reset }]);   // (in the sinusoid a refit is the way back up: Back to the lobule says it)
-    push(CM_WORDS.layersHead, [{ id: 'layers', label: i.lobuleLayers ? CM_WORDS.layers : CM_WORDS.blood, chev: true }]);
+    const show = i.show ?? ['collaterals'];
+    if (show.length) push(CM_WORDS.layersHead, [{ id: 'layers', label: showWords(show), chev: true }]);
     push(CM_WORDS.go, up);
     return out;
   }

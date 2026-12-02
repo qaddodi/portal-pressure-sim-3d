@@ -1,4 +1,4 @@
-// The Tests panes a slide's data card mounts (the Doppler, the FibroScan, the scope and the wall) are chunks of their own, read in on first use. A card is measured, and let in, at the height its
+// The Tests panes a slide's data card mounts (the Doppler, the FibroScan and the scope) are chunks of their own, read in on first use. A card is measured, and let in, at the height its
 // content has at that moment: while a pane's code was still on its way the card held the placeholder (the pane's `p.plot`, 150 px), so it landed at that height and the pane then arrived taller than
 // its card and was cut off at the foot (capture 15c31759, iPhone: Stiffness 2 lost its FibroScan's last scale line and "LIVER · 50 Hz"; Pregnancy 5 showed half of the wall's circle, each the first
 // use of its pane in the talk). The card layer now asks for the pane here and does not let the card in until it is in (CardLayer `go`), so the card is measured with the pane drawn in it, and
@@ -13,9 +13,9 @@ const LOADERS = {
 } as const;
 export type PaneKey = keyof typeof LOADERS;
 
-/** The pane a slide's instrument kind mounts (the scope and the wall are one pane); null for a kind that is not a lazy pane. */
+/** The pane a slide's instrument kind mounts; null for a kind that is not a lazy pane. */
 export function paneOf(kind: unknown): PaneKey | null {
-  return kind === 'doppler' ? 'doppler' : kind === 'fibroscan' ? 'fibroscan' : kind === 'scope' || kind === 'wall' ? 'endo' : null;
+  return kind === 'doppler' ? 'doppler' : kind === 'fibroscan' ? 'fibroscan' : kind === 'scope' ? 'endo' : null;
 }
 
 const done = new Set<PaneKey>();

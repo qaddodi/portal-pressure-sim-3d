@@ -101,7 +101,7 @@ test('the lining lens draws its line from its own ellipse, exact whatever its tr
 
 test('far off, the sinusoid\'s small shapes lose their line before they are all line (eyes 20 Nov: dark dots across the lumen in the dive)', async () => {
   const { MICRO_FS } = await import('../src/scene/micro3d/cel3d.ts');
-  assert.match(MICRO_FS, /float rp = uRim \* uMicroDpr \* uRimK;/);
+  assert.ok(MICRO_FS.includes('lineCover(dpx, uRim * uRimK)'), 'the rim is the one line rule, its width scaled by the shape\'s share');
   const { RIM_FULL_PX } = await import('../src/scene/micro3d/sinusoid3d.ts');
   assert.ok(RIM_FULL_PX <= 3, 'whole at every landed size');
 });

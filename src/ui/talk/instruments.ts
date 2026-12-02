@@ -25,7 +25,6 @@ export const INSTRUMENTS: readonly InstrumentEntry[] = [
   { kind: 'scope', options: [...COMMON, 'open', 'readings', 'air', 'red'], evidence: 'src/ui/tests/endo/EndoPane.tsx', status: 'plays' },
   { kind: 'hvpg', options: [...COMMON, 'catheter'], evidence: 'src/ui/talk/HvpgTool.tsx', status: 'plays' },
   { kind: 'reading', options: [...COMMON, 'of'], evidence: 'src/ui/talk/ReadingTool.tsx', status: 'plays' },
-  { kind: 'wall', options: [...COMMON], evidence: 'src/ui/tests/endo/WallView.tsx', status: 'plays' },
 ];
 
 export const instrumentOf = (kind: unknown): InstrumentEntry | undefined => INSTRUMENTS.find((x) => x.kind === kind);
@@ -45,15 +44,12 @@ export interface InstrumentPlan {
   organ?: Organ;
   /** the endoscope is drawn down the esophagus */
   scope?: boolean;
-  /** Wall mechanics is the scope pane's second view; the plain scope its first */
-  view?: 'scope' | 'wall';
 }
 
 export function planOf(kind: InstrumentKind, tool: Rec): InstrumentPlan {
   const p: InstrumentPlan = { kind };
   if (kind === 'doppler') p.doppler = { vessel: typeof tool.vessel === 'string' && tool.vessel ? tool.vessel : 'PV_TRUNK', gate: typeof tool.gate === 'string' ? tool.gate : null, figure: tool.probe !== 'scope', points: !!tool.points };
   if (kind === 'fibroscan') p.organ = tool.organ === 'spleen' ? 'spleen' : 'liver';
-  if (kind === 'scope') { p.scope = true; p.view = 'scope'; }
-  if (kind === 'wall') { p.view = 'wall'; }
+  if (kind === 'scope') p.scope = true;
   return p;
 }

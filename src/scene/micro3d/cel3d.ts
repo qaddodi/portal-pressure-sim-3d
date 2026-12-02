@@ -196,6 +196,11 @@ uniform float uRimK;
 varying vec2 vRimUV;
 #endif
 uniform float uMicroDpr;
+// ONE LINE RULE for every line drawn in a fill (GFX-05): how much of a pixel dpx device px from an edge is under a line cssPx CSS px wide.
+// The width is converted with the canvas's ratio, so the line is the same weight on every screen: whole inside, half on the edge's centre
+// line, feathered 0.6 px each side. The shape's rim, the dome's ellipse rim and the Reticulin's fibre and lumen edge all say their distance
+// in device px and call this: the width rule is written once, not once per mechanism.
+float lineCover(float dpx, float cssPx) { float w = cssPx * uMicroDpr; return 1.0 - smoothstep(w - 0.6, w + 0.6, dpx); }
 uniform vec3 uRimCol;
 // the stains' white vessels (docs/approved/white-vessels.md, reticulin.md; Lobule only): uRet its amount (the stain's ONE eased value, stain.ts:
 // every stain, H&E, the Trichrome and the Reticulin, draws its lumens pale and empty). A channel (uRetCh 1: the sinusoids, inlets,
@@ -365,17 +370,17 @@ void main() {
     //  position over every facet, so the line is exact whatever the triangles: from the normal, a long lens's line came and went in nicks between its corners, eyes 20 Nov)
     dpx = (1.0 - rrR) / max(rrG, 1e-5);
 #endif
-    float rp = uRim * uMicroDpr * uRimK;   // (uRimK: the scene's share of the line by how big its shapes are on screen, see MicroOptions.rimK)
-    c = mix(c, uRimCol, 1.0 - smoothstep(rp - 0.6, rp + 0.6, dpx));
+    // (uRimK: the scene's share of the line by how big its shapes are on screen, see MicroOptions.rimK)
+    c = mix(c, uRimCol, lineCover(dpx, uRim * uRimK));
   }
   if (uRet > 0.0) {
     vec3 r = uRetLumen;
     if (uRetCh > 1.5) r = behindC;   // (a cord's own canal, the bile canaliculi: silver leaves it unstained, it melts into the plate)
     else if (uRetCh > 0.5) {
       // (device px from where the lumen begins, positive inside it: the facing's sine against its one screen rate, linear across the tube, so the line is the same width on every facet and ring)
-      float dl = (${F(RET_LUMEN_S)} - sinR) / max(sinG, 1e-5), w = uRetW * uMicroDpr;
-      r = mix(behindC, uRetLumen, smoothstep(-0.6, 0.6, dl));
-      r = mix(r, uRetFibre, (1.0 - smoothstep(w - 0.6, w + 0.6, abs(dl))) * uRetLine);
+      float dl = (${F(RET_LUMEN_S)} - sinR) / max(sinG, 1e-5);
+      r = mix(behindC, uRetLumen, lineCover(-dl, 0.0));
+      r = mix(r, uRetFibre, lineCover(abs(dl), uRetW) * uRetLine);
     }
     c = mix(c, r, uRet);
   }

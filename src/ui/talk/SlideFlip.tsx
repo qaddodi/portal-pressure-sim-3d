@@ -1,4 +1,4 @@
-// The flip button and backs on a slide's data card (docs/approved/card-edit.md, "the same fix in slides", owner 1 Dec 2026): the slide's Doppler, vessel cross-section, FibroScan and scope cards
+// The flip button and backs on a slide's data card (docs/approved/card-edit.md, "the same fix in slides", owner 1 Dec 2026): the slide's Doppler, vessel cross-section and FibroScan cards
 // turn over to their backs, and the card's box never changes (the back is laid over the picture's place, the picture stays under it). A slide's own settings win while it
 // is up: a back's choice lives for that slide only (slide-tune.ts) and the next slide, or this one shown again, starts from its own. The abdomen card needs none (its two rows are on its face).
 import { createPortal } from 'react-dom';

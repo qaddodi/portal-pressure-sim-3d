@@ -8,14 +8,14 @@ import { BACKS, DEFAULT_TUNE } from '../src/ui/cards/back/tunes.ts';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('only a card with a choice of its own has a back: Doppler, FibroScan, Endoscopy and the vessel cross-section', () => {
-  assert.deepEqual(Object.keys(BACKS), ['doppler', 'fibroscan', 'endoscopy', 'lumen']);
+test('only a card with a choice of its own has a back: Doppler, FibroScan and the vessel cross-section (the scope has one view on a slide: no back)', () => {
+  assert.deepEqual(Object.keys(BACKS), ['doppler', 'fibroscan', 'lumen']);
   assert.deepEqual(Object.keys(DEFAULT_TUNE), Object.keys(BACKS), 'every back starts from a default');
   assert.deepEqual(DEFAULT_TUNE.doppler, { mode: 'spectrum', invert: false, sweep: 3 });
   assert.equal(DEFAULT_TUNE.lumen.vessel, 'PV_TRUNK');
   const flip = read('src/ui/cards/back/Flip.tsx');
-  for (const fn of ['DopplerBack', 'FibroBack', 'EndoBack', 'LumenBack']) assert.match(flip, new RegExp(`function ${fn}\\b`));
-  assert.doesNotMatch(flip, /useWidgets|ScoresBack|WhatIfBack|PathBack|FlowsBack|StentBack/, 'no back for a card that is gone');
+  for (const fn of ['DopplerBack', 'FibroBack', 'LumenBack']) assert.match(flip, new RegExp(`function ${fn}\\b`));
+  assert.doesNotMatch(flip, /useWidgets|ScoresBack|WhatIfBack|PathBack|FlowsBack|StentBack|EndoBack/, 'no back for a card that is gone');
 });
 
 test('the back never sizes the card: it is laid over the picture\'s place and the picture stays mounted and the same size under it', () => {
@@ -51,15 +51,13 @@ test('one Vessel row for the Doppler and the cross-section: full names, grouped,
   assert.doesNotMatch(flip, /aria-label="Vessel" value=/, 'no native Vessel select');
 });
 
-test('a slide\'s Doppler, cross-section, FibroScan and scope cards wear the same backs; a slide\'s choice lives for that slide only', async () => {
+test('a slide\'s Doppler, cross-section and FibroScan cards wear the same backs; a slide\'s choice lives for that slide only', async () => {
   const { SLIDE_BACK, slideDefaults } = await import('../src/ui/talk/slide-tune.ts');
   const { useSlideTune } = await import('../src/ui/talk/slide-tune.ts');
-  assert.deepEqual({ ...SLIDE_BACK }, { doppler: 'doppler', lumen: 'lumen', fibroscan: 'fibroscan', scope: 'endoscopy', wall: 'endoscopy' });
+  assert.deepEqual({ ...SLIDE_BACK }, { doppler: 'doppler', lumen: 'lumen', fibroscan: 'fibroscan' });
   for (const id of Object.values(SLIDE_BACK)) assert.ok(id in BACKS, `${id} has a back`);
   assert.deepEqual(slideDefaults({ kind: 'lumen', vessel: 'TIPS' }).lumen, { vessel: 'TIPS' });
   assert.deepEqual(slideDefaults({ kind: 'fibroscan', organ: 'spleen' }).fibroscan, { organ: 'spleen' });
-  assert.deepEqual(slideDefaults({ kind: 'wall' }).endoscopy, { view: 'wall' });
-  assert.deepEqual(slideDefaults({ kind: 'scope' }).endoscopy, { view: 'scope' });
   const st = useSlideTune.getState();
   st.set('a/1', 'lumen', { vessel: 'RHV_IVC' });
   assert.deepEqual(useSlideTune.getState().tunes.lumen, { vessel: 'RHV_IVC' });
@@ -115,7 +113,6 @@ test('rec 57: a slide card has a back only where its own tool offers the choice,
       assert.equal(yes, tool.name == null && tool.site == null && tool.was == null, `${at}: a cross-section that names its place or its before has no vessel choice`);
       assert.equal(d.lumen?.vessel, (tool.vessel as string | undefined) ?? 'PV_TRUNK');
     }
-    if (kind === 'scope' || kind === 'wall') assert.equal(yes, false, `${at}: no slide offers both the scope and the wall`);
   }
   assert.ok(offered.doppler! > 30 && offered.lumen! >= 4 && offered.fibroscan === 2, JSON.stringify(offered));
   // (the probe a back moved goes back to the slide's own vessel when the slide is left)

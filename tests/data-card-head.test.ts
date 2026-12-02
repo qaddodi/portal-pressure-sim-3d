@@ -24,7 +24,7 @@ test('a card with no instrument is "The patient"; dataTitle wins; an instrument 
   assert.equal(cardTitle({ tool: { kind: 'fluid', window: true } }, false), 'Fluid balance');
   assert.equal(cardTitle({ tool: { kind: 'stiffness' } }, false), '', 'a kind 2D titles nowhere has no title');
   assert.equal(cardTitle({ tool: { kind: 'trace', range: 'beats' } }, false), 'Pressure, beat by beat'.replace(' ', ' ').replace(/-/g, '‑'));
-  assert.equal(cardTitle({ tool: { kind: 'wall' } }, false), 'The varix wall, in cross‑section', 'a hyphen in a title never breaks');
+  assert.equal(cardTitle({ tool: { kind: 'evgraph', title: 'What the self-expanding stent changes' } }, false), 'What the self‑expanding stent changes', 'a hyphen in a title never breaks');
   assert.deepEqual(titleUnits('Fluid balance · mL/day'), ['Fluid balance · ', 'mL/day', '']);
   assert.equal(toolShort({ kind: 'path', of: 'x' }, 'not the title', null), null);
 });

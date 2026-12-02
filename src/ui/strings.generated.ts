@@ -12,7 +12,7 @@ export const UI = {
   {
    "id": "btnBlood",
    "label": "Show",
-   "title": "Show: what the figure draws",
+   "title": "Show: layers on the figure",
    "text": "Show"
   },
   {
@@ -578,6 +578,13 @@ export const UI = {
     "section": "Labels",
     "label": "Pressures",
     "hint": "The number beside each vessel’s name"
+   }
+  ],
+  "showMore": [
+   {
+    "menu": "Show",
+    "label": "Labels and flow arrows",
+    "hint": "Set once, in Settings"
    }
   ],
   "layersPhone": [

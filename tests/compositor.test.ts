@@ -150,3 +150,25 @@ test('in the built scene every cava tube sinks behind the organs and no other ve
     assert.ok(withCava > 0, 'a skin with a cava arm exists and sinks');
   } finally { s.dispose(); setSmoothJoins(was); }
 });
+
+// ---- GFX-05: one line rule for the lines drawn in a fill -----------------------------------------------------------------------------------------------------------------
+import { MICRO_FS } from '../src/scene/micro3d/cel3d.ts';
+import { shaderText, driverText, block } from './shader-text.ts';
+
+test('every in-fill line of the micro parts is measured by the one lineCover rule: no second smoothstep of a line width', () => {
+  const fs = shaderText(MICRO_FS);
+  assert.match(shaderText(block(fs, 'float lineCover')), /w = cssPx \* uMicroDpr/);
+  assert.match(driverText(MICRO_FS), /lineCover\(dpx, uRim \* uRimK\)/, 'the shape rim');
+  assert.match(driverText(MICRO_FS), /lineCover\(abs\(dl\), uRetW\) \* uRetLine/, 'the Reticulin fibre line');
+  assert.match(driverText(MICRO_FS), /uRetLumen, lineCover\(-dl, 0\.0\)\)/, 'the Reticulin lumen edge');
+  // (a width rule written again would be a smoothstep(w - 0.6, w + 0.6, ...) outside the function)
+  const outside = driverText(MICRO_FS).replace(/float lineCover[^\n]*\n/, '');
+  assert.doesNotMatch(driverText(outside), /smoothstep\(\s*(w|rp) - 0\.6/);
+});
+
+test('the rule is the old arithmetic: the line is 1 inside, 1/2 on the centre line, 0 at w + 0.6, and the lumen edge is the mirror of the line at zero width', () => {
+  const smooth = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const cover = (dpx: number, css: number, dpr: number): number => { const w = css * dpr; return 1 - smooth(w - 0.6, w + 0.6, dpx); };
+  assert.equal(cover(0, 1.6, 2), 1); assert.ok(Math.abs(cover(3.2, 1.6, 2) - 0.5) < 1e-12); assert.equal(cover(3.9, 1.6, 2), 0);
+  for (const dl of [-1.2, -0.3, 0, 0.4, 2]) assert.ok(Math.abs(cover(-dl, 0, 2) - smooth(-0.6, 0.6, dl)) < 1e-12, `lumen edge at ${dl}`);
+});

@@ -59,7 +59,6 @@ const TABLE: Feature[] = [
   instrument('hvpg', 'The HVPG monitor tracing'),
   done('tool:vitals', 'B11', 'The bedside monitor: EKG strip over heart rate, pressure, output, hemoglobin', 'src/ui/charts/vitals/VitalsCard.tsx'),
   instrument('abdomen', 'The abdomen picture: ascites and the pressure inside'),
-  instrument('wall', 'The varix wall in cross-section'),
   instrument('reading', 'The measurement card: the pressure monitor following the slide\'s procedure'),
   instrument('scope', 'The endoscopic view at the slide\'s varix state'),
   { id: 'tool:course', batch: 'B10', what: 'A course over days', landed: chartDone('curve'), evidence: chartDone('curve') ? 'src/ui/charts/curve/CurveCard.tsx' : undefined },

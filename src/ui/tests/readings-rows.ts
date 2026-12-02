@@ -3,7 +3,6 @@
 // "Doppler trace". Pure: the panes pass the rows to `<Chart readings>` and the test reads them.
 import type { Report } from './doppler/model.ts';
 import type { readingsOf } from './endo/readings.ts';
-import type { wallReadings } from './endo/wall.ts';
 
 export type ReadingRows = readonly (readonly [string, string])[];
 const keep = (rows: [string, string | undefined | null][]): [string, string][] => rows.filter((r): r is [string, string] => !!r[1] && r[1] !== '—').map(([n, v]) => [n, v]);
@@ -22,11 +21,6 @@ export function endoRows(rd: NonNullable<ReturnType<typeof readingsOf>>, pressur
   if (pressureNames) pressureNames.forEach((n, i) => rows.push([n, rd.pressures[i]!]));
   rows.push(['Red wale marks', rd.red]);
   return rows;
-}
-/** Wall mechanics: the stress as a share of the wall's limit and its word, then the law's terms. */
-export function wallRows(r: ReturnType<typeof wallReadings> | null): ReadingRows {
-  if (!r) return [];
-  return keep([['Wall stress', `${r.pct}% of tear point, ${r.word}`], ['Pressure across the wall', r.ptm], ['Radius', r.r], ['Wall thickness', r.w], ['Index', r.index]]);
 }
 /** FibroScan: the organ and its stiffness. */
 export const fibroRows = (organ: string, kpa: string | null, cutoffs: readonly (readonly [string, string])[]): ReadingRows =>
