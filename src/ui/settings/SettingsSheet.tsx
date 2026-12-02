@@ -8,7 +8,7 @@ import { useSettings, FIGURE_DETAIL } from '../../state/settings.ts';
 import { figureDpr } from '../../scene/quality.ts';
 import { DEPTH_ROWS, AUTO_DETAIL_ROW, BUILD_PILL_ROW } from './depth-rows.ts';
 import { needsMotionAsk } from '../../scene/camera/tilt-input.ts';
-import { buildLabel, buildNote } from '../shell/build-pill.ts';
+import { buildLabel, settingsBuildRow } from '../shell/build-pill.ts';
 import { useUpdate } from '../../pwa/update-state.ts';
 import { loadNewestBuild } from '../../boot/reload.ts';
 import { FigurePresets, useFigurePreset } from './FigurePresets.tsx';
@@ -72,22 +72,23 @@ function AutoDetail() {
   return <MenuToggle checked={on} icon={AUTO_DETAIL_ROW.icon} label={AUTO_DETAIL_ROW.label} sub={AUTO_DETAIL_ROW.hint} onChange={(v) => useSettings.getState().set('autoDetail', v)} />;
 }
 
-/**
- * Preview pill (3D only, preview builds only): the switch for the orange tab at the top edge, shown by default. The line under it names this build in plain words, so the commit
- * stays reachable with the pill hidden, and the row under it loads the newest build as the pill's tap does (boot/reload.ts).
- */
+/** Preview pill (3D only, preview builds only): the switch for the orange tab at the top edge. The build itself is the first row of Settings (BuildRow), pill shown or not. */
 function BuildPillRow() {
   const on = useSettings((s) => s.showBuildPill);
+  return <MenuToggle checked={on} icon={BUILD_PILL_ROW.icon} label={BUILD_PILL_ROW.label} sub={BUILD_PILL_ROW.hint} onChange={(v) => useSettings.getState().set('showBuildPill', v)} />;
+}
+
+/**
+ * The first row of Settings (3D only, preview builds only): the build this page runs and the update, ONE element. Current: just "Build 56cb768a" (nothing to tap, so not a button).
+ * A newer build is out: the same row turns into a button with "Update now" at its end, in the accent; it loads the newest build as the pill's tap does (boot/reload.ts), and never by itself.
+ */
+function BuildRow() {
   const newer = useUpdate((u) => u.commit);
   const [busy, setBusy] = useState(false);
+  const { text, action } = settingsBuildRow(buildLabel(import.meta.env.VITE_BUILD as string | undefined), newer, busy);
   const reload = () => { if (busy) return; setBusy(true); void loadNewestBuild(); };
-  const rowLabel = busy ? BUILD_PILL_ROW.reloading : newer !== null ? BUILD_PILL_ROW.updateNow : BUILD_PILL_ROW.update;
-  const note = buildNote(buildLabel(import.meta.env.VITE_BUILD as string | undefined), newer);
-  return (<>
-    <MenuToggle checked={on} icon={BUILD_PILL_ROW.icon} label={BUILD_PILL_ROW.label} sub={BUILD_PILL_ROW.hint} onChange={(v) => useSettings.getState().set('showBuildPill', v)} />
-    <small className="fs-hint">{note}</small>
-    <MenuItem icon="reset" className={newer !== null ? 'upd-ready' : undefined} label={rowLabel} title={BUILD_PILL_ROW.updateHint} onClick={reload} />
-  </>);
+  if (action === null) return <div className="menu-item menu-static" id="settings-build"><I n="info" className="mi-ic" /><span>{text}</span></div>;
+  return <MenuItem icon="reset" className="upd-ready" id="settings-build" label={text} kb={action} title={BUILD_PILL_ROW.updateHint} onClick={reload} />;
 }
 
 function useFullscreen() {
@@ -225,6 +226,7 @@ export function SettingsSheet({ place = 'top' }: { place?: 'top' | 'bar' }) {
         if (!rows.length) return null;
         return (<Fragment key={i}>
           <MenuGroup title={sec.title}>
+            {i === 0 && import.meta.env.VITE_CHANNEL === 'preview' ? <BuildRow /> : null}
             {sec.title === 'Appearance' ? <Looks names={rows.map((r) => r.row)} /> : rows.map(({ row }) => {
               if (row.label.startsWith('Figure detail: ') || row.label === 'Blur effect' || row.label === 'Sharp while moving') return null;   // (under Figure > More: FigureMore)
               if (row.label === 'Figure detail') return <FigurePresets key={row.label} onMore={() => setPageId('figure')} />;

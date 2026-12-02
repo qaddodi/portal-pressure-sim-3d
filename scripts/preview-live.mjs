@@ -4,6 +4,8 @@
 //   node scripts/preview-live.mjs [commit]      default: HEAD. Polls /preview/build-info.txt every 10 s until it names the commit; gives up after 5 minutes.
 //
 // Exit 0 and "live: <commit>" only when the deployed file names the commit (or names a later commit that contains it); exit 1 and "NOT LIVE" (with what is served instead) otherwise. No thread says "live" without this printing it.
+// A deploy GitHub never started is started here (2 Dec: GitHub took 16 minutes to start a run for a push, and one push had none after 8): when no Pages run names the commit KICK_AFTER_S
+// after the poll begins, the workflow is dispatched once on the preview branch (`gh api`, the same build a push starts; pushes and dispatches share the deploy's concurrency group).
 // PREVIEW_INFO_URL overrides the address; PREVIEW_WAIT_S and PREVIEW_EVERY_S shorten the wait. The fetch is curl, so the cloud's proxy settings apply as they do for every other tool.
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -30,6 +32,24 @@ export function verdict(info, want, minutes, inside = false) {
   return { live: false, line: `NOT LIVE after ${minutes} min: ${serving}, expected ${want}. The deploy may have failed or still be running: check the Pages run before saying "live".` };
 }
 
+export const KICK_AFTER_S = 60, PREVIEW_BRANCH = 'claude/project-thread-ge1swr', REPO = 'qaddodi/portal-pressure-sim-3d';
+/** Whether no run among `runs` ({head_sha}) builds the commit or one that contains it (`inside(sha)`): then GitHub never started its deploy and the poll starts one. */
+/** @param {{ head_sha: string }[]} runs @param {string} want @param {(sha: string) => boolean} [inside] */
+export function kickNeeded(runs, want, inside = () => false) {
+  return !runs.some((r) => namesCommit(r.head_sha, want) || inside(r.head_sha));
+}
+const gh = (...a) => { try { return execFileSync('gh', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; } };
+/** Dispatches the Pages workflow when no run builds the commit; says what it did. Null when nothing was needed or `gh` cannot answer. */
+function kick(want) {
+  const out = gh('api', `repos/${REPO}/actions/runs?branch=${PREVIEW_BRANCH}&per_page=10`, '--jq', '[.workflow_runs[] | {head_sha}]');
+  if (out == null) return null;
+  let runs = [];
+  try { runs = JSON.parse(out); } catch { return null; }
+  if (!kickNeeded(runs, want, (sha) => git('merge-base', '--is-ancestor', want, sha))) return null;
+  const ok = gh('api', '-X', 'POST', `repos/${REPO}/actions/workflows/pages.yml/dispatches`, '-f', `ref=${PREVIEW_BRANCH}`) != null;
+  return ok ? `no deploy started for ${want} after ${KICK_AFTER_S} s: started one (workflow_dispatch on ${PREVIEW_BRANCH})` : `no deploy started for ${want}, and starting one failed`;
+}
+
 const fetchInfo = (url) => {
   try { return execFileSync('curl', ['-fsS', '--max-time', '15', '-H', 'Cache-Control: no-cache', `${url}${url.includes('?') ? '&' : '?'}t=${process.hrtime.bigint()}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; }
 };
@@ -48,10 +68,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const waitS = Number(process.env.PREVIEW_WAIT_S) || 300, everyS = Number(process.env.PREVIEW_EVERY_S) || 10;
   const t0 = process.hrtime.bigint();
   const elapsedS = () => Number((process.hrtime.bigint() - t0) / 1_000_000_000n);
-  let info = {};
+  let info = {}, kicked = false;
   for (;;) {
     info = parseBuildInfo(fetchInfo(url));
     if (namesCommit(info.commit, want) || elapsedS() >= waitS || containedIn(want, info.commit, info.branch)) break;
+    if (!kicked && elapsedS() >= KICK_AFTER_S && !process.env.PREVIEW_INFO_URL) { kicked = true; const said = kick(want); if (said) console.log(said); }
     await sleep(everyS * 1000);
   }
   const v = verdict(info, want, Math.round(elapsedS() / 60), !namesCommit(info.commit, want) && containedIn(want, info.commit, info.branch));
