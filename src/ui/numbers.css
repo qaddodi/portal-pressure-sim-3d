@@ -22,13 +22,13 @@
 /* The universal rule: every element, proportional lining figures, and the body's cv11 and ss01 (which the `font` shorthand resets; the GPU words' atlas draws the same, glyph-atlas.mjs STYLE: in the fonts as shipped the two features change no glyph, checked pixel for pixel in Inter and JetBrains Mono; Fraunces ships neither). Written `html *`, one type heavier than a bare `*`. */
 html *, html *::before, html *::after { font-variant-numeric: lining-nums proportional-nums; font-feature-settings: 'cv11', 'ss01'; }
 html:root :where(.pz-lapse, .tl-speed, .stage-clock, .fps-counter, .tr-pips, .pzb-n, .dop-vel, .dop-stats dd, .endo-num, .lg-num, .lg-scale, .dop-ticks, .um-m,
-  .ab-big > b, .pt-num, .ac-num, .ac-stats, .ctl-val, .metric .val, .metric .v, .vital b, .sh-count, .dk-jump-list .n, .pzj-list .n,
-  .pz-prail-n, .boot-pct, .pv-clock, .text-size button, .cmp-table td, .kv dd, .hvpg-kv dd, .why-row .val, .pzv, .tr-rs, .pzk-axis,
-  .dk-outline ol li::before, .dk-chk-q::before, .pzc-q::before, .pz-outline ol li::before),
+  .ab-big > b, .pt-num, .ac-num, .ac-stats, .ctl-val, .metric .val, .metric .v, .vital b, .dk-jump-list .n, .pzj-list .n,
+  .pz-prail-n, .boot-pct, .text-size button, .cmp-table td, .kv dd, .hvpg-kv dd, .why-row .val, .pzv, .tr-rs,
+  .pzc-q::before, .pz-outline ol li::before),
 html:root :where(.pz-lapse, .tl-speed, .stage-clock, .fps-counter, .tr-pips, .pzb-n, .dop-vel, .dop-stats dd, .endo-num, .lg-num, .lg-scale, .dop-ticks, .um-m,
-  .ab-big > b, .pt-num, .ac-num, .ac-stats, .ctl-val, .metric .val, .metric .v, .vital b, .sh-count, .dk-jump-list .n, .pzj-list .n,
-  .pz-prail-n, .boot-pct, .pv-clock, .text-size button, .cmp-table td, .kv dd, .hvpg-kv dd, .why-row .val, .pzv, .tr-rs, .pzk-axis,
-  .dk-outline ol li::before, .dk-chk-q::before, .pzc-q::before, .pz-outline ol li::before) * { font-variant-numeric: lining-nums tabular-nums; }
+  .ab-big > b, .pt-num, .ac-num, .ac-stats, .ctl-val, .metric .val, .metric .v, .vital b, .dk-jump-list .n, .pzj-list .n,
+  .pz-prail-n, .boot-pct, .text-size button, .cmp-table td, .kv dd, .hvpg-kv dd, .why-row .val, .pzv, .tr-rs,
+  .pzc-q::before, .pz-outline ol li::before) * { font-variant-numeric: lining-nums tabular-nums; }
 
 /* The criteria card's "This case" readings are proportional ("82 ×1 0³/µL", capture 2c00c0ce, Pregnancy 7): named and stacked so no tabular rule on the row outranks the universal one. */
 .deck-ui.deck-ui .pz-crit .pzc-end.pzc-end, .deck-ui.deck-ui .pz-crit .pzc-end.pzc-end * { font-variant-numeric: lining-nums proportional-nums; }
