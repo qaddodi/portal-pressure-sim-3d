@@ -85,7 +85,13 @@ const host: TimelineHost = {
 
 export const timeline = new Timeline(host);
 
-const publish = () => useTimeline.setState((s) => ({ rev: s.rev + 1, count: timeline.count(), canUndo: timeline.canUndo(), canRedo: timeline.canRedo() }));
+/** Something to undo beyond History: the session a patient switch or Restart replaced (patients/keep.ts). Undo reaches it when History has nothing older. */
+interface UndoBeyond { can(): boolean; run(): void }
+let beyond: UndoBeyond | null = null;
+export function setUndoBeyond(b: UndoBeyond | null): void { beyond = b; publish(); }
+const publish = () => useTimeline.setState((s) => ({ rev: s.rev + 1, count: timeline.count(), canUndo: timeline.canUndo() || !!beyond?.can(), canRedo: timeline.canRedo() }));
+/** Tell the controls that read Undo that what lies beyond History changed. */
+export const republishUndo = publish;
 timeline.onChange(publish);
 
 /** 2D: the labels of the jumps (timeline.js JUMPS). */
@@ -105,7 +111,7 @@ export function startTimeline(): () => void {
   const off = onFrame((f) => { if (f.events?.length) timeline.addEvents(f.events as EventIn[]); });
   const offs = [
     // (the learner's Undo and Redo move the model off the case's course: in a case they ask first, case/guard.ts)
-    registerFeature('undo', () => { guarded('undo', '', () => { timeline.undo(); }); }),
+    registerFeature('undo', () => { guarded('undo', '', () => { if (!timeline.canUndo() && beyond?.can()) beyond.run(); else timeline.undo(); }); }),
     registerFeature('redo', () => { guarded('redo', '', () => { timeline.redo(); }); }),
   ];
   return () => { started = false; off(); for (const o of offs) o(); };

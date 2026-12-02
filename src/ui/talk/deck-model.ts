@@ -40,7 +40,7 @@ export async function applyModel(m: SlideModel, blend = false): Promise<boolean>
         return true;
       } catch { if (mine !== token) return false; /* the second engine is down: the patient is put in whole, below */ }
     }
-    const ok = (await loadPatient(m.preset)) && mine === token;
+    const ok = (await loadPatient(m.preset, { as: 'quiet' })) && mine === token;
     if (ok && m.params) { sendParams(m.params, { settle: true }); rebase(); }   // (the new patient's own settings are the base; the slide's changes are the talk's, not his)
     return ok;
   }
@@ -72,7 +72,7 @@ export const captureSaved = (): Saved => ({ preset: useEngine.getState().presetI
 /** Puts the patient back (the preset and its parameters). */
 export async function restoreSaved(s: Saved): Promise<void> {
   if (!s.preset) return;
-  if (!(await loadPatient(s.preset))) return;
+  if (!(await loadPatient(s.preset, { as: 'quiet' }))) return;
   if (s.params) sendParams(s.params, { settle: true, replace: true });   // (the base stays the loaded preset's own settings: what he had changed before the talk is still his, listed in Treat)
   useShell.setState({ patientId: s.preset });
 }

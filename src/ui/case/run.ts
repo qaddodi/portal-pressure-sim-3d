@@ -102,7 +102,7 @@ function land(i: number, eased: boolean): void {
 /** Start playing a model patient's case from its first stop (the patient as they came). False when it is not one, or it has fewer than two stops. */
 export async function startCase(id: string): Promise<boolean> {
   endCase();
-  if (!historyOf(id) || !(await asCase(() => openHistory(id)))) return false;
+  if (!historyOf(id) || !(await asCase(() => openHistory(id, { as: 'quiet' })))) return false;
   const made = await caseFor(id);
   if (!made || made.stops.length < 2) return false;
   const { story, stops, asc } = made;
@@ -187,7 +187,7 @@ export async function backToCase(): Promise<boolean> {
   const s = useCase.getState();
   if (s.phase !== 'left' || !s.id) return false;
   const id = s.id, at = s.at;
-  if (!(await asCase(() => openHistory(id)))) return false;
+  if (!(await asCase(() => openHistory(id, { as: 'quiet' })))) return false;
   // (another patient was opened while the history came in: the case is not taken back over it)
   const now = useCase.getState();
   if (now.phase !== 'left' || now.id !== id) return false;

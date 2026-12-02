@@ -14,16 +14,23 @@ import { switchBegins, switchLands, switchEnds } from './switching.ts';
 import { isHistory } from '../histories/meta.ts';
 import { openHistory, historyLetGo } from '../histories/open.ts';
 import { caseAsk } from '../case/guard.ts';
+import { switchKeep, keepWords } from './keep.ts';
 
 let loadGen = 0;
+/** How a patient is being opened: `switch` (the learner's own: the session it replaces is kept, with an Undo), `restart` (the same, in Restart's words),
+ *  `quiet` (a talk's end, a case's start: not the learner's session, nothing kept, nothing said). */
+export interface LoadOpts { as?: 'switch' | 'restart' | 'quiet' }
 
 /** Load a patient. Patients tapped in quick succession: the engine loads them in order, so only the last one's answer is applied (2D loadPreset's presetGen). */
-export async function loadPatient(id: string): Promise<boolean> {
+export async function loadPatient(id: string, opt: LoadOpts = {}): Promise<boolean> {
+  const as = opt.as ?? 'switch';
   const yours = isYours(id);   // (a patient made from readings on this device: the engine is told the saved list first)
   if (!yours && !UI.presets.some((p) => p.id === id)) return false;
   // (another patient ends a case: while one plays it asks first, case/guard.ts)
   const q = caseAsk('patient', patientLabel(id));
   if (q && !(await q)) return false;
+  const keeping = as !== 'quiet';
+  const kept = keeping ? await switchKeep.begin() : null;   // (the session this switch would lose, kept before anything changes: keep.ts)
   const gen = ++loadGen;
   changeAhead();   // (the cards keep the patient before this one faintly for a few seconds: rec 83)
   historyLetGo();
@@ -33,17 +40,18 @@ export async function loadPatient(id: string): Promise<boolean> {
     if (yours) await syncYours();
     params = (await engine().request<{ type: 'presetLoaded'; id: string; params: unknown }>({ type: 'preset', id })).params;
   } catch (e) {
-    if (gen === loadGen) { switchEnds(); useShell.getState().say(PATIENT_FAILED, 'bad'); }
+    if (gen === loadGen) { switchEnds(); useShell.getState().say(PATIENT_FAILED, 'bad'); if (keeping) switchKeep.ended(); } else if (keeping) switchKeep.replaced();
     console.error(e);
     return false;
   }
-  if (gen !== loadGen) return false;
+  if (gen !== loadGen) { if (keeping) switchKeep.replaced(); return false; }
   params = sanitizeParams(params);   // (the figure reads this copy: it holds the clamped set the worker holds, audit W4)
   setParams(params); presetStarted(id, params as Parameters<typeof presetStarted>[1]);   // (the patient's own settings: the engine store keeps them, and Treat's change history starts from them)
   useEngine.setState({ presetId: id });
   useShell.setState({ patientId: id });
   timeline.reset(patientLabel(id));
   switchLands();
+  if (keeping) switchKeep.landed(kept, keepWords(as, patientLabel(id)));
   return true;
 }
 
@@ -54,7 +62,6 @@ export async function restartPatient(): Promise<boolean> {
   if (q && !(await q)) return false;
   useCompare.getState().stop();
   const id = useEngine.getState().presetId || 'healthy';
-  if (!(await (isHistory(id) ? openHistory(id) : loadPatient(id)))) return false;
-  useShell.getState().say(`Restarted: ${patientLabel(id) || 'patient'}.`);
-  return true;
+  // (the note, "Restarted", and its Undo are said where the patient lands: keep.ts)
+  return await (isHistory(id) ? openHistory(id, { as: 'restart' }) : loadPatient(id, { as: 'restart' }));
 }
