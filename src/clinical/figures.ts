@@ -349,6 +349,13 @@ export const FIGURES = {
     check: 'unchecked',
     guard: ["\\bevery\\s+(?:about\\s+)?1 to 4 weeks(?![\\w/])"],
   },
+  "fall.ge-10-pct": {
+    text: "≥10%", value: 10, unit: "%",
+    means: "Read in the talks as: “o an HVPG just under the threshold does not exclude CSPH. On an NSBB, a fall of ≥10% from baseline, or to ≤12 mmHg, is clinically rele”.",
+    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
+    check: 'unchecked',
+    guard: ["(?<![\\w.,<>≥≤])≥10%(?![\\w/])"],
+  },
   "fall.ormore-20-pct": {
     text: "20%", value: 20, unit: "%",
     means: "Read in the talks as: “Baveno VIII Table 3); after a bleed, in secondary prophylaxis, the fall must be 20% or more. Carvedilol lies below propranolol all th”.",
@@ -860,6 +867,13 @@ export const FIGURES = {
     check: 'unchecked',
     guard: ["(?<![\\w.,<>≥≤])>25 kPa(?![\\w/])"],
   },
+  "lsm.le-15-kpa": {
+    text: "≤15 kPa", value: 15, unit: "kPa",
+    means: "Read in the talks as: “es or a BMI ≥30 follow the stiffness pathway (Baveno VIII 1.14 to 1.16); an LSM ≤15 kPa with platelets ≥150,000/µL rules it out. Sources:”.",
+    source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.14, 1.16", quote: null },
+    check: 'unchecked',
+    guard: ["(?<![\\w.,<>≥≤])≤15 kPa(?![\\w/])"],
+  },
   "lsm.lt-10-kpa": {
     text: "<10 kPa", value: 10, unit: "kPa",
     means: "Read in the talks as: “mendation), by the HVPG off carvedilol (7.16). Without HVPG measurement, an LSM <10 kPa, or <15 kPa with an SSM <25 kPa, may rule out CSP”.",
@@ -1007,6 +1021,13 @@ export const FIGURES = {
     check: 'unchecked',
     guard: ["(?<![\\w.,<>≥≤])≥6 mmHg(?![\\w/])"],
   },
+  "ppg.gt-5-mmhg": {
+    text: ">5 mmHg", value: 5, unit: "mmHg",
+    means: "Read in the talks as: “nshepatic or transjugular), or by an endoscopic ultrasound-guided needle. A PPG >5 mmHg is portal hypertension, as for the HVPG, and afte”.",
+    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
+    check: 'unchecked',
+    guard: ["(?<![\\w.,<>≥≤])>5 mmHg(?![\\w/])"],
+  },
   "ppg.le-5-mmhg": {
     text: "≤5 mmHg", value: 5, unit: "mmHg",
     means: "Read in the talks as: “re drop from the portal vein to the IVC, the portal pressure gradient (PPG), is ≤5 mmHg, and the hepatic venous pressure gradient (HVPG),”.",
@@ -1091,6 +1112,13 @@ export const FIGURES = {
     check: 'unchecked',
     guard: ["(?<![\\w.,<>≥≤])>12 mmHg(?![\\w/])"],
   },
+  "pressure.gt-20-mmhg": {
+    text: ">20 mmHg", value: 20, unit: "mmHg",
+    means: "Read in the talks as: “mitted back to the liver, so the gradient is small while the portal pressure is >20 mmHg. ] ], topic: measuring, short: Measu”.",
+    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
+    check: 'unchecked',
+    guard: ["(?<![\\w.,<>≥≤])>20 mmHg(?![\\w/])"],
+  },
   "pressure.gt-5-mmhg": {
     text: ">5 mmHg", value: 5, unit: "mmHg",
     means: "Read in the talks as: “ertension, and is it clinically significant?, It has portal hypertension (>5 mmHg), but not yet a clinically significant one (<10 m”.",
@@ -1111,6 +1139,13 @@ export const FIGURES = {
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     guard: ["(?<![\\w.,<>≥≤])≤10 mmHg(?![\\w/])"],
+  },
+  "pressure.le-12-mmhg": {
+    text: "≤12 mmHg", value: 12, unit: "mmHg",
+    means: "Read in the talks as: “hreshold does not exclude CSPH. On an NSBB, a fall of ≥10% from baseline, or to ≤12 mmHg, is clinically relevant (Baveno VIII Table 3, sta”.",
+    source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
+    check: 'unchecked',
+    guard: ["(?<![\\w.,<>≥≤])≤12 mmHg(?![\\w/])"],
   },
   "pressure.le-5-mmhg": {
     text: "≤5 mmHg", value: 5, unit: "mmHg",
@@ -1244,6 +1279,20 @@ export const FIGURES = {
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     guard: ["(?<![\\w.,<>≥≤])<1\\.1 g/dL(?![\\w/])"],
+  },
+  "share.ge-10-pct": {
+    text: "≥10%", value: 10, unit: "%",
+    means: "Read in the talks as: “om 18 to 13 mmHg. Is that a response?, Yes. It fell by 28%, more than the ≥10% from baseline that Baveno VIII counts as a respon”.",
+    source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
+    check: 'unchecked',
+    guard: ["(?<![\\w.,<>≥≤])≥10%(?![\\w/])"],
+  },
+  "share.ge-20-pct": {
+    text: "≥20%", value: 20, unit: "%",
+    means: "Read in the talks as: “baseline that Baveno VIII counts as a response in primary prophylaxis, and the ≥20% used after a bleed. ] }, { id: pres”.",
+    source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
+    check: 'unchecked',
+    guard: ["(?<![\\w.,<>≥≤])≥20%(?![\\w/])"],
   },
   "share.ge-30-pct": {
     text: "≥30%", value: 30, unit: "%",

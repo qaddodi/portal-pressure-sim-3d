@@ -1,7 +1,9 @@
 // Copied from src/ui/decks/hvpg.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // Words and checks are the 2D app's, character for character; the 3D fields are in hvpg.ts.
 
-export const HVPG_COPIED = {
+import { expandFactsIn } from '../clinical/expand.ts';
+
+const HVPG_COPIED_DATA = {
   "id": "hvpg",
   "title": "Measuring HVPG and PPG",
   "level": "core",
@@ -50,7 +52,7 @@ export const HVPG_COPIED = {
     ],
     [
       "At which HVPG levels does the risk rise?",
-      "An HVPG >5 mmHg is portal hypertension, ≥10 mmHg is CSPH, and from about 12 mmHg the risk of variceal bleeding rises steeply."
+      "An HVPG {fact:hvpg.gt-5-mmhg} is portal hypertension, {fact:hvpg.ge-10-mmhg} is CSPH, and from about 12 mmHg the risk of variceal bleeding rises steeply."
     ]
   ],
   "slides": [
@@ -107,8 +109,8 @@ export const HVPG_COPIED = {
       "id": "hvpg",
       "kicker": "Measuring portal pressure",
       "title": "HVPG measures the pressure drop across the sinusoids",
-      "line": "In this case the HVPG is {hvpg}, which is {>=10 mmHg}: clinically significant portal hypertension.",
-      "notes": "The hepatic venous pressure gradient is the pressure drop across the sinusoids. An HVPG of 1 to 5 mmHg is normal, and an HVPG >5 to <10 mmHg is subclinical portal hypertension. From 10 mmHg varices and decompensation become possible, and the risk rises with the gradient; Baveno VIII advises a nonselective beta-blocker (NSBB), preferably carvedilol, at this stage to prevent decompensation. From about 12 mmHg the risk of variceal bleeding rises steeply, although varix size, red wale signs and liver function determine the bleeding risk: 12 mmHg is not a cut-off, and varices can bleed below it. Before nonhepatic abdominal surgery, an HVPG ≥16 mmHg is associated with higher short-term postoperative mortality (Baveno VIII Table 3). In acute variceal bleeding, an HVPG ≥20 mmHg is one of the criteria for preemptive TIPS (Baveno VIII 5.31). In MASLD cirrhosis the HVPG can underestimate the directly measured portal pressure, because part of the resistance is presinusoidal, so an HVPG just under the threshold does not exclude CSPH. On an NSBB, a fall of ≥10% from baseline, or to ≤12 mmHg, is clinically relevant (Baveno VIII Table 3, stated for primary prophylaxis). Noninvasively, by VCTE an LSM ≥25 kPa rules in CSPH only in viral or alcohol-related cACLD and in MASLD-related cACLD with a BMI <30; for other etiologies or a BMI ≥30 follow the stiffness pathway (Baveno VIII 1.14 to 1.16); an LSM ≤15 kPa with platelets ≥150,000/µL rules it out. Sources: AASLD 2024 3 and 4; Baveno VIII Table 3.",
+      "line": "In this case the HVPG is {hvpg}, which is {fact:csph.hvpg|pill}: clinically significant portal hypertension.",
+      "notes": "The hepatic venous pressure gradient is the pressure drop across the sinusoids. An HVPG of 1 to 5 mmHg is normal, and an HVPG >5 to {fact:hvpg.lt-10-mmhg} is subclinical portal hypertension. From 10 mmHg varices and decompensation become possible, and the risk rises with the gradient; Baveno VIII advises a nonselective beta-blocker (NSBB), preferably carvedilol, at this stage to prevent decompensation. From about 12 mmHg the risk of variceal bleeding rises steeply, although varix size, red wale signs and liver function determine the bleeding risk: 12 mmHg is not a cut-off, and varices can bleed below it. Before nonhepatic abdominal surgery, an HVPG {fact:hvpg.ge-16-mmhg} is associated with higher short-term postoperative mortality (Baveno VIII Table 3). In acute variceal bleeding, an HVPG ≥20 mmHg is one of the criteria for preemptive TIPS (Baveno VIII 5.31). In MASLD cirrhosis the HVPG can underestimate the directly measured portal pressure, because part of the resistance is presinusoidal, so an HVPG just under the threshold does not exclude CSPH. On an NSBB, a fall of {fact:fall.ge-10-pct} from baseline, or to {fact:pressure.le-12-mmhg}, is clinically relevant (Baveno VIII Table 3, stated for primary prophylaxis). Noninvasively, by VCTE an LSM {fact:lsm.ge-25-kpa} rules in CSPH only in viral or alcohol-related cACLD and in MASLD-related cACLD with a BMI <30; for other etiologies or a BMI ≥30 follow the stiffness pathway (Baveno VIII 1.14 to 1.16); an LSM {fact:lsm.le-15-kpa} with platelets {fact:lsm.ruleout.platelets} rules it out. Sources: AASLD 2024 3 and 4; Baveno VIII Table 3.",
       "ask": [
         "On carvedilol, the HVPG falls from 18 to 13 mmHg. Is that a response?",
         "Yes. It fell by 28%, more than the 10% from baseline that Baveno VIII calls a clinically relevant response on an NSBB."
@@ -141,3 +143,4 @@ export const HVPG_COPIED = {
     }
   ]
 } as const;
+export const HVPG_COPIED = expandFactsIn(HVPG_COPIED_DATA);

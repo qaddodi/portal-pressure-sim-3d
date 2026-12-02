@@ -30,7 +30,7 @@ test('clinical wording: Baveno VIII only, never VII; cut-offs as the engine stat
   assert.ok(!/Baveno VII(?!I)/.test(all) && !/Baveno 7/.test(all), 'Baveno VII appears');
   assert.deepEqual([HVPG_CUTS.amber, HVPG_CUTS.red], [5, 10]);
   const hvpg = HVPG_DECK.slides.find((s) => s.id === 'hvpg')!;
-  assert.match(hvpg.line, /\{>=10 mmHg\}/);
+  assert.match(hvpg.line, /\{(?:>=|≥)10 mmHg\}/);   // (the fact prints the symbol; the 2D source spelled it ">=")
 });
 
 test('every line parses, a cut-off reads with its symbol, and values fill in as the 2D app prints them', () => {
