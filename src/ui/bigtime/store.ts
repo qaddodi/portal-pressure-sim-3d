@@ -19,8 +19,6 @@ interface BigState {
   panel: Panel;
   /** Beats or Mean for windows of two minutes or less: false (the default) draws the beats, true their trailing mean (WS3a, frame.ts, lod.ts MEAN_CHOICE_S) */
   mean: boolean;
-  /** a phone: the side column is raised as a sheet over the chart */
-  raised: boolean;
   set(p: Partial<Omit<BigState, 'set' | 'toggle' | 'toggleMark' | 'setMany' | 'clearAll' | 'usual'>>): void;
   toggle(id: string): void;
   /** a whole section at once: every listed measure drawn (true) or not */
@@ -33,7 +31,7 @@ interface BigState {
 }
 export const DEFAULT_ON: Record<string, boolean> = Object.fromEntries(MEASURES.map((m) => [m.id, m.on]));
 export const useBig = create<BigState>((set, get) => ({
-  on: { ...DEFAULT_ON }, hidden: new Set(), win: null, preset: null, cursor: null, pin: null, panel: 'story', mean: false, raised: false,
+  on: { ...DEFAULT_ON }, hidden: new Set(), win: null, preset: null, cursor: null, pin: null, panel: 'story', mean: false,
   set: (p) => set(p),
   toggle: (id) => set({ on: { ...get().on, [id]: !get().on[id] } }),
   setMany: (ids, on) => set({ on: { ...get().on, ...Object.fromEntries(ids.map((id) => [id, on])) } }),

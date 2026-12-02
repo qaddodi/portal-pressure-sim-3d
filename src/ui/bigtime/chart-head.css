@@ -1,10 +1,18 @@
 /* The Chart's header (WS3b): title and window, the recessed presets control, Now, and the reading. Tokens only; moves are colour and opacity. */
-.ch-head { display: flex; flex-direction: column; gap: 6px; padding-bottom: 6px; }
-.ch-top { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.ch-head { container: ch-head / inline-size; display: flex; flex-direction: column; gap: 6px; padding-bottom: 6px; }
+.ch-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-width: 0; }
 .ch-top h2 { margin: 0; font: 600 var(--t-val) / 1.2 var(--display); white-space: nowrap; }
 .ch-win { min-width: 0; font: 500 var(--t-lab) / 1.2 var(--ui); color: var(--text-2); white-space: nowrap; }
-.ch-done { margin-left: auto; }
 .ch-controls { display: flex; align-items: center; gap: 22px; margin-left: auto; min-width: 0; }
+/* the head's tools (docs/approved/buttons.md, the Chart): Undo and Redo, and the X on a phone, at the title row's right */
+.ch-tools { display: flex; align-items: center; gap: 2px; flex: none; margin-left: auto; }
+.ch-controls + .ch-tools { margin-left: -6px; }
+/* a main column too narrow for one row (an iPad, a small Mac window) puts the scales on a row of their own under the title, as a phone does */
+@container ch-head (max-width: 760px) {
+  .ch-controls { order: 1; flex: 1 0 100%; margin-left: -9px; }
+  .ch-controls + .ch-tools { margin-left: auto; }
+  .ch-controls > .ch-state { margin-left: auto; }
+}
 /* the scales as words, told by weight (owner's pick A, 2 Dec): the chosen one heavier and brighter, the rest lighter; no box, no thumb, no underline. The heavy width is held by a hidden copy so nothing shifts. */
 .ch-words { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .ch-head[data-compact] .ch-words { margin-left: -9px; }

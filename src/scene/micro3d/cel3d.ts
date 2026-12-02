@@ -251,6 +251,7 @@ uniform float uFlowK;      // how strong (0 none)
 uniform float uFlowHead;   // (kept for the API: every head is THE flow head now)
 uniform vec3 uFlowCol;
 uniform float uFlowR;      // the tube's radius (local units): the heads' size
+uniform float uFlowDir;    // the way the blood runs along the tube: +1 with its path, -1 against it, between them a head fading through the turn (lobule/flow-dir.ts dirOfFlow)
 uniform float uFlowDark;   // 1: the blood's heads, near black as the Anatomy's
 uniform vec3 uFlowInk;     // their colour (LENS_SHARED.chevron)
 uniform float uDpr;        // device px per CSS px (the heads' sizes are the Anatomy's, in CSS px)
@@ -271,8 +272,9 @@ vec2 flowHeads() {
   float kp = chevKeep(j, n0, lv);
   float hw = chevHw(R, wpc) * chevSize(kp);
   if (abs(x) > 2.0 * hw + 4.0 * pxA) return vec2(0.0);
-  float k = chevAlpha(kp) * smoothstep(${F(CHEV.MIN_R_PX)} * wpc, ${F(CHEV.MIN_R_PX + 0.6)} * wpc, R);
-  return chevHead(x, abs(vAcross) * R, hw, pxA, 0.0) * k;
+  // (the head's point leads the way the blood goes: against the path's own direction its point is turned round, and it fades out over the turn, so it never flips in sight)
+  float k = chevAlpha(kp) * smoothstep(${F(CHEV.MIN_R_PX)} * wpc, ${F(CHEV.MIN_R_PX + 0.6)} * wpc, R) * smoothstep(0.25, 1.0, abs(uFlowDir));
+  return chevHead((uFlowDir < 0.0 ? -x : x), abs(vAcross) * R, hw, pxA, 0.0) * k;
 }
 #endif
 #if defined(GAPS) || defined(HOLES)
@@ -650,7 +652,7 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
       uHole: { value: 0 }, uGran: { value: new Vector2(0, 0.39) }, uRim: { value: o.rim ?? 0 }, uRimUp: { value: o.rimUp ? 1 : 0 }, uRimK: o.rimK ?? { value: 1 }, uMicroDpr: MICRO_DPR, uRimCol: { value: rawRGB(new Color(), o.ink ?? [0.1, 0.08, 0.1]) }, uWash: { value: new Vector4(0, 0, 0, 0) }, uWashCol: { value: new Color(1, 0.7, 0.2) }, uWashR: { value: 0 },
       uHaze: haze.uHaze, uHazeCol: haze.uHazeCol,
       uFlowT: { value: 0 }, uFlowPitch: { value: 0.12 }, uFlowK: { value: 0 }, uFlowHead: { value: 0 }, uFlowCol: { value: new Color(1, 1, 1) },
-      uFlowR: { value: 0.02 }, uDpr: { value: 2 }, uFlowDark: { value: 0 }, uFlowInk: { value: rawRGB(new Color(), hexRGB(LENS_SHARED.chevron)) },
+      uFlowR: { value: 0.02 }, uDpr: { value: 2 }, uFlowDark: { value: 0 }, uFlowDir: { value: 1 }, uFlowInk: { value: rawRGB(new Color(), hexRGB(LENS_SHARED.chevron)) },
       // (every toon carries the gaps' uniforms too, a blank texture and no slots where it has none, so a program read without GAPS still finds each one)
       uGaps: { value: o.gaps?.tex ?? NO_GAPS }, uGapX: { value: o.gaps?.x ?? new Vector4(0, 0, 0, 0) }, uHoleP: { value: new Vector2(o.holes?.s ?? 0, o.holes?.dx ?? 0) },
       // (every toon carries the stain's uniforms, at 0 where it has none)
@@ -724,6 +726,8 @@ export class MicroPart {
     u.uFlowR!.value = r; u.uFlowDark!.value = dark ? 1 : 0;
     u.uDpr!.value = dpr;
   }
+  /** The way the marks run along this tube: lobule/flow-dir.ts dirOfFlow of its bed's signed flow (+1 with the path, -1 against it). */
+  setFlowDir(dir: number): void { this.mats.toon.uniforms.uFlowDir!.value = dir; }
   set renderOrder(o: number) { this.toonMesh.renderOrder = o; if (this.inkMesh) this.inkMesh.renderOrder = o; }
   dispose(): void { this.geometry.dispose(); this.mats.toon.dispose(); this.mats.ink?.dispose(); }
 }

@@ -20,7 +20,7 @@ test('the Anatomy\'s vessels and the 3D lobule and sinusoid include the one chev
   assert.equal(VESSEL_FS.split('float chevD(').length - 1, 1);
   assert.equal(MICRO_FS.split('float chevD(').length - 1, 1);
   // the cel3d marks are the shared head, not a stripe
-  assert.match(MICRO_FS, /return chevHead\(x, abs\(vAcross\) \* R, hw, pxA, 0\.0\) \* k;/);
+  assert.match(MICRO_FS, /return chevHead\(\(uFlowDir < 0\.0 \? -x : x\), abs\(vAcross\) \* R, hw, pxA, 0\.0\) \* k;/);
   assert.doesNotMatch(MICRO_FS, /float chev = smoothstep\(0\.0, wa, f\)/, 'no stripe chevron left');
 });
 

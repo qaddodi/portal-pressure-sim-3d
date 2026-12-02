@@ -12,9 +12,15 @@ export const updateText = (label: string, newer: string | null): string =>
   newer === null ? `PREVIEW${label ? ` · ${label}` : ''}`
     : `NEW BUILD · TAP TO UPDATE${label ? ` · on ${label}` : ''}`;   // (short: one line on a phone; the new commit is in the build note once reloaded)
 
-/** The build in plain words, for the line in Settings that stands in for the pill while it is hidden: "Build 56cb768a", with a newer build named when one is out. */
-export const buildNote = (label: string, newer: string | null): string =>
-  `Build ${label || 'local'}${newer !== null ? ' · a newer build is out' : ''}`;
+/** The build in plain words, the words of Settings' first row: "Build 56cb768a". Whether a newer one is out is not in these words: the row's action says "Update now" then (settingsBuildRow). */
+export const buildNote = (label: string): string => `Build ${label || 'local'}`;
+
+/**
+ * Settings' first row (preview builds): ONE element for the build and the update. `action` is null while this page runs the newest build (the row is only the build, nothing to tap);
+ * when a newer one is out (`newer`: its commit, '' when not known) the row is a button whose action says "Update now" (and "Reloading…" once tapped).
+ */
+export const settingsBuildRow = (label: string, newer: string | null, busy: boolean): { text: string; action: string | null } =>
+  ({ text: buildNote(label), action: busy ? 'Reloading…' : newer !== null ? 'Update now' : null });
 
 /** This copy's service worker scope and cache-name prefix (2D: `pps@<scope path>@`; the 3D app's caches use `pps3d@`). */
 export const cachePrefix = (href: string) => `pps3d@${new URL('./', href).pathname}@`;

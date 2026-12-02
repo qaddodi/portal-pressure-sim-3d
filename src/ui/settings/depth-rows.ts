@@ -19,9 +19,9 @@ export const AUTO_DETAIL_ROW = { label: 'Auto detail', hint: 'Lets the figure so
 
 /**
  * Preview pill (Settings › Diagnostics, preview builds only; 3D only, so not in the 2D parity table): shows or hides the orange build tab at the top edge.
- * Hiding it keeps the build in the line under the switch.
+ * The build and "Update now" are one row at the top of Settings (SettingsSheet BuildRow), whether or not the pill is shown.
  */
 export const BUILD_PILL_ROW = {
   label: 'Preview pill', hint: 'The orange tab at the top that names this build; tap it to load the newest', icon: 'info',
-  update: 'Reload newest build', updateNow: 'Update now', reloading: 'Reloading…', updateHint: 'Loads the newest build and comes back to this same screen',
+  updateHint: 'Loads the newest build and comes back to this same screen',
 };

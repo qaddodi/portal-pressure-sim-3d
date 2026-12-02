@@ -19,6 +19,7 @@ import { useUi } from '../../ui/ui-store.ts';
 import { levelFor } from '../labels/free-set.ts';
 import { useShell } from '../../ui/shell/store.ts';
 import { useLabels } from '../labels/store.ts';
+import { pressureSays } from '../labels/unit-rule.ts';
 import { cel } from '../api.ts';
 import { DIM_ALPHA, labelOpacity } from '../labels/alpha.ts';
 import { CaptionGhosts, CaptionRide, paintCaption, hideCaption, type Spot } from '../labels/ride.ts';
@@ -150,7 +151,7 @@ export function SinusoidCaptions() {
       const free = namesFree(cel.rig.targetRoom, { w: vp.w, h: vp.h }, useFootNote.getState().rect);
       const built = buildSinusoidNames({
         view: cel.sinus, proj, vp, measure, size, stage: { w: vp.w, h: vp.h }, free, insTop: vp.safe.top + BAR, edge: edgeOf(vp), walls: wallsOf(useUi.getState().boxes),
-        model: m ? { P1: m.P1, P2: m.P2, P3: m.P3, lymph: m.lymph, lyProt: m.lyProt } : null, explain: st.explain, lit: st.lit,
+        model: m ? { P1: m.P1, P2: m.P2, P3: m.P3, lymph: m.lymph, lyProt: m.lyProt } : null, pUnit: pUnit(), explain: st.explain, lit: st.lit,
       });
       const next = level === 'none' ? [] : built;
       // (2D's layout is the place; the ride carries each name by its dot, the box standing where the layout put it against that dot)
@@ -171,11 +172,14 @@ export function SinusoidCaptions() {
       return { spots, write };
     };
 
+    /** the pressures say mmHg unless the key in force (a slide's, or in free play the lens itself) already says it */
+    const pUnit = () => pressureSays({ presenting: useLabels.getState().presenting, key: useLabels.getState().keyLean ? null : useLabels.getState().key, lens: cel.lobule.currentLens });
+
     /** The readings as the model has them now, written in place into the names that stand (no solve, no jump): the numbers move with the pulse and the treatments, the places do not. */
     const refreshReadings = () => {
       const m = readModel(cel.lobule.inkContext()?.model), cm = m ? { P1: m.P1, P2: m.P2, P3: m.P3, lymph: m.lymph, lyProt: m.lyProt } : null;
       for (const p of placed) {
-        const v = readingOf(p.key, cm, cel.sinus.porosity, cel.sinus.isPortrait);
+        const v = readingOf(p.key, cm, cel.sinus.porosity, cel.sinus.isPortrait, pUnit());
         if (v === null || v === p.value || !p.value) continue;
         p.value = v;
         const e = els.get(p.key);
@@ -190,7 +194,7 @@ export function SinusoidCaptions() {
       const fr = namesFree(cel.rig.targetRoom, { w: vp.w, h: vp.h }, useFootNote.getState().rect);
       return [vp.w, vp.h, wallsOf(useUi.getState().boxes).map((b) => `${b.x},${b.y},${b.w},${b.h}`).join(';'), cel.sinus.isPortrait,
         levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), [fr.l, fr.t, fr.r, fr.b].join(','), lookRef.current, st.explain, [...st.lit].join(' '),
-        Math.round(cel.sinus.porosity * 100), readingsSig(m ? { P1: m.P1, P2: m.P2, P3: m.P3, lymph: m.lymph, lyProt: m.lyProt } : null)].join('|');
+        Math.round(cel.sinus.porosity * 100), readingsSig(m ? { P1: m.P1, P2: m.P2, P3: m.P3, lymph: m.lymph, lyProt: m.lyProt } : null, pUnit())].join('|');
     };
     const view = () => { const { vp } = useUi.getState(); return { x0: 0, y0: vp.safe.top + BAR, x1: vp.w, y1: vp.h }; };
     const walls = () => wallsOf(useUi.getState().boxes).map((r) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h }));

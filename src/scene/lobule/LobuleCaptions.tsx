@@ -20,7 +20,8 @@ import { type Placement, STAY, solve } from '../labels/solver.ts';
 import { restyle, writeTone } from '../labels/roll.ts';
 import { toneCss } from '../../ui/deck/figure-plan.ts';
 import { LS, baselineAt, fontPx, lookVars, typeVars } from '../labels/type.ts';
-import { keyStates } from '../labels/unit-rule.ts';
+import { lymphSays, pressureSays } from '../labels/unit-rule.ts';
+import { LYMPH_UNIT } from '../../ui/charts/fluid/lymph-day.generated.js';
 import { stainGoal } from './trichrome.ts';
 import { type CapMeta, buildLobuleCaptions, lobuleLabelView, readingSig, readingText } from './captions.ts';
 import { footBlocker, useFootNote } from '../../ui/shell/foot-note.ts';
@@ -98,10 +99,13 @@ export function LobuleCaptions() {
       return e;
     };
 
-    /** a slide is on: its readings carry their unit */
+    /** a slide is on */
     const onSlide = () => useLabels.getState().presenting;
-    /** a pressure carries its unit on a slide unless the slide's lens key already says it (labels/unit-rule.ts) */
-    const pUnit = () => onSlide() && !keyStates(useLabels.getState().keyLean ? null : useLabels.getState().key, 'mmHg');
+    /** the key in force: a slide's (none while it leans out for the teaching card), or in free play the lens itself (labels/unit-rule.ts pressureSays) */
+    const unitEnv = () => ({ presenting: onSlide(), key: useLabels.getState().keyLean ? null : useLabels.getState().key, lens: cel.lobule.currentLens });
+    /** a pressure says mmHg unless the key in force already says it; lymph says mL/day (no key counts in it) */
+    const pUnit = () => pressureSays(unitEnv());
+    const lUnit = () => lymphSays(unitEnv(), LYMPH_UNIT);
     const solveNow = (was: ReadonlyMap<string, Placement> = NO_WAS): Placed => {
       const { vp } = useUi.getState();
       const level = levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting);
@@ -112,7 +116,7 @@ export function LobuleCaptions() {
       const inView = (x: number, y: number) => x > vw.x0 + ROOM && x < vw.x1 - ROOM && y > vw.y0 + ROOM && y < vw.y1 - ROOM && !bl.some((b) => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1);
       const built = buildLobuleCaptions({
         proj, vp, measure, net: cel.lobule.net, layers: { zones: L.zones, lymph: L.lymph, stain: stainGoal(L) !== null }, oxygen: cel.lobule.currentLens === 'oxygen', hide: !m, inView,
-        unit: onSlide(), pUnit: pUnit(), must: new Set(useFigure.getState().reads),
+        unit: lUnit(), pUnit: pUnit(), must: new Set(useFigure.getState().reads),
       });
       const items = level === 'none' ? built.items.filter((it) => it.id.startsWith('z:')) : built.items;
       // (the pair of readings, labels/pair.ts: the Sinusoids name stands straight above its ring, over the vessel,
@@ -163,7 +167,7 @@ export function LobuleCaptions() {
           }
           e.root.setAttribute('aria-label', mt.label);
           if (e.val) {
-            const v = !f.value ? '' : m ? readingText(mt.read, m, false, onSlide(), pUnit()) : '?';
+            const v = !f.value ? '' : m ? readingText(mt.read, m, false, lUnit(), pUnit()) : '?';
             if (e.valText !== v) { e.valText = v; e.val.textContent = v; }
           }
         }
@@ -179,7 +183,7 @@ export function LobuleCaptions() {
         const mt = metas.get(id), e = els.get(id);
         if (!mt || !e?.val) continue;
         const f = mt.forms[Math.min(p.form, mt.forms.length - 1)]!;
-        const v = !f.value ? '' : m ? readingText(mt.read, m, false, onSlide(), pUnit()) : '?';
+        const v = !f.value ? '' : m ? readingText(mt.read, m, false, lUnit(), pUnit()) : '?';
         if (e.valText !== v) { e.valText = v; e.val.textContent = v; }
       }
     };
@@ -191,7 +195,7 @@ export function LobuleCaptions() {
       const { vp, boxes } = useUi.getState();
       const L = cel.lobule.currentLayers, m = readModel(cel.lobule.inkContext()?.model);
       return [vp.w, vp.h, L.zones, L.lymph, levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), boxKey(rectToBox(boxes.free)), blockers().map(boxKey).join(';'), boxKey(view()), calloutClaims.rings.map(boxKey).join(';'), lookRef.current,
-        readingSig(m, onSlide(), pUnit()), onSlide(), pUnit(), figSig(),
+        readingSig(m, lUnit(), pUnit()), lUnit(), pUnit(), figSig(),
         cel.lobule.currentLens === 'oxygen'].join('|');   // (the readings' widths, never their values: a value that moves a tenth is written in place, refreshReadings, and sends nothing through a fade)
     };
     const hand = new HandWatch();
