@@ -7,6 +7,7 @@ import { paceOf, visitPieces, VISIT_MIN_PX } from '../src/ui/bigtime/pace.ts';
 import { asBand, capPoints, clockWord, lengthWord, maxBinFor, meanChoice, placeWords, showsEkg, ticksOf, trailingMean, TICK_STEPS_S, type AxisWord } from '../src/ui/bigtime/lod.ts';
 import { bigFrame, type BigIn } from '../src/ui/bigtime/frame.ts';
 import { MEASURES, TRACE_KEY_OF } from '../src/ui/bigtime/measures.ts';
+import { fullOf } from '../src/ui/bigtime/use-data.ts';
 import { tickStep, type Series } from '../src/ui/bigtime/record.ts';
 import type { Band, RecordSource, TraceKey, Visit } from '../src/ui/bigtime/reader-types.ts';
 import type { MarkLine } from '../src/ui/bigtime/marks.ts';
@@ -170,4 +171,10 @@ test('no record, no visits: the frame is what it was (the days only)', () => {
 test('the pressure measures are the record\'s traces; the rest are slow', () => {
   assert.deepEqual(Object.keys(TRACE_KEY_OF).sort(), ['hv', 'hvpg', 'ivc', 'pv', 'ra', 'sv', 'smv', 'var', 'wedge'].sort());
   for (const id of Object.keys(TRACE_KEY_OF)) assert.ok(MEASURES.some((m) => m.id === id));
+});
+
+test('the run reaches the record\'s live edge: Now and the short presets can end there', () => {
+  assert.deepEqual(fullOf([0, 120], null, null), [0, 120]);
+  assert.deepEqual(fullOf([0, 120], [0, 120.004], 120.0039), [0, 120.004]);
+  assert.deepEqual(fullOf([5, 120], [2, 119], 120.5), [2, 120.5]);
 });
