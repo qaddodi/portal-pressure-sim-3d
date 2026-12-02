@@ -8,6 +8,7 @@ import { Chart } from '../charts/Chart.tsx';
 import { clock } from '../../clock/frame.ts';
 import { Tweened, easeArrive, linear } from '../../clock/tween.ts';
 import { I, Icon } from '../shell/icons.tsx';
+import { Button } from '../surface/Button.tsx';
 import { useCase } from './store.ts';
 import { continueCase, goStop, leaveCase, nextStop, pauseCase, resumeCase } from './run.ts';
 import { caseAxis, caseStripScene, railY, stopAtFrac, CASE_STRIP } from './strip.ts';
@@ -120,7 +121,8 @@ export function CaseBar({ cv, thumb, exploring, on }: { cv: CaseView | null; thu
     </div>
   );
   const when = <div className="cb-when" aria-live="off"><b>{words.day}</b><small>{words.small}</small></div>;
-  const leave = <button type="button" className="cb-leave" onClick={() => leaveCase()}><Icon n="close" /><span>{thumb ? CASE.leaveShort : CASE.leave}</span></button>;
+  // (Leave is words, never the X, which only closes a surface: the UI audit's W5)
+  const leave = <Button kind="text" quiet className="cb-leave" onClick={() => leaveCase()}>{thumb ? CASE.leaveShort : CASE.leave}</Button>;
   // (the thumb bar, phone and upright iPad: two rows, the strip without the stops' names, its height from the one sum, case/room.ts)
   const strip = cv && <CaseStrip cv={cv} at={s.at} day={dragDay ?? s.day} h={thumb ? CASE_STRIP_H.bare : CASE_STRIP_H.names} names={!thumb} onDrag={setDragDay} onBuilt={onBuilt} />;
   const rows = thumb ? { height: CASE_BAR_THUMB_H, paddingTop: CASE_BAR_ROWS.PAD_T, paddingBottom: CASE_BAR_ROWS.PAD_B, rowGap: CASE_BAR_ROWS.GAP } : undefined;

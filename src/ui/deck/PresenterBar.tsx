@@ -54,8 +54,10 @@ export function PresenterBar() {
         )}
         {<button type="button" className="ib pzb-next" aria-label="Next slide" title={end ? 'Finish (→)' : 'Next (→)'} onClick={() => (atEnd(useUi.getState()) ? finishTalk() : move('next'))}><Chevron dir="r" /></button>}
         <SettingsMenu />
-        {/* 2D presenter-scales.js: the pill ends with Exit (a phone: "Exit the presentation", a wide screen: "Stop presenting", Esc) */}
-        <button type="button" className="ib pzb-exit" aria-label={stacked || sideways ? 'Exit the presentation' : 'Stop presenting'} title={stacked || sideways ? 'Exit' : 'Stop (Esc)'} onClick={() => stopTalk()}><Icon n="close" /></button>
+        {/* the pill ends with End talk, Esc too: the way-out arrow, never the X, which only closes a surface (the UI audit's W5), nor the recorder's stop beside it. An icon in its 44 px box on every
+            screen: words would widen the pill, which the figure's free room and a phone's corner (tap-cells.test.ts) are measured around (2D: "Exit the presentation") */}
+        <button type="button" className="ib pzb-exit" aria-label={stacked || sideways ? 'End talk (Exit the presentation)' : 'End talk (Stop presenting)'}
+          title={stacked || sideways ? 'End talk' : 'End talk (Esc)'} onClick={() => stopTalk()}><Icon n="exit" /></button>
       </div>
     </>
   );
