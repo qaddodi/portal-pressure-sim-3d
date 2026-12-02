@@ -88,6 +88,20 @@ test('a phone sheet\'s X is a 44 px target and the title does not move for it', 
   assert.match(thumb, /html\.thumb-ui :is\([^)]*\.card-close[^)]*\)::after \{ content: ''; position: absolute; inset: auto; left: 50%; top: 50%; width: max\(100%, 44px\); height: max\(100%, 44px\)/);
 });
 
+test('an X standing in the tabbed head row is centred with the tabs: a flex item with no offset left over from the phone head', () => {
+  const css = read('src/ui/surface/panel-head.css');
+  const rule = rules(css).find((r) => /\.card-head\.tabbed \.card-close\.card-close$/.test(r.sel.trim()));
+  assert.ok(rule, 'the tabbed head places its X');
+  assert.match(rule.body, /position:\s*relative/, 'in the row, not out of it');
+  assert.match(rule.body, /inset:\s*auto/, 'every offset the phone head set (top 50%, right 0) is cleared: top 50% on a relative X pushes it under the tabs');
+  assert.match(rule.body, /align-self:\s*center/, 'centred on the row');
+  assert.match(rule.body, /transform:\s*none/, 'no leftover translateY(-50%)');
+  // (the general rule: wherever a stylesheet takes the X out of the row with offsets, the tabbed rule above is the one that undoes them, and wins by its specificity)
+  const phone = rules(read('src/ui/styles/app-08-cards.css')).find((r) => /\.card-head \.card-close\.card-close$/.test(r.sel.trim()) && /top:\s*50%/.test(r.body));
+  assert.ok(phone, 'the phone head\'s out-of-row X is the rule the tabbed one undoes');
+  assert.ok((rule.sel.match(/\./g) ?? []).length > (phone.sel.match(/\./g) ?? []).length, 'the tabbed rule is the more specific');
+});
+
 test('the tab row fit rule: in the head row when the tabs fit beside the title and the X, else a row of their own', () => {
   // Tests: icon tabs, the title steps aside (lead 0). A 600 px card keeps them in the row; the names step down by fitTabs on the room the row leaves.
   const wide = tabRow({ head: 576, close: 40, lead: 0, variant: 'icon', n: 8, open: 'Pressure' });
