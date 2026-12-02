@@ -3,9 +3,9 @@
 //   1. the table is well formed (a key, a printed text, a one-sentence meaning, a source, a check that says how far the source has been read, and typed forms to refuse);
 //   2. a number the engine also holds (the CSPH line, the stiffness cut-offs) is the engine's own, so the words and the model cannot disagree;
 //   3. a {fact:key} token names a key, every key is read somewhere, and no talk, say line or About page reaches a reader with a token left in it;
-//   4. no fact's typed form appears outside the table beyond the counts in tests/clinical-typed-allow.json (it only goes down), and a clinical quantity typed on a surface that carries
-//      clinical words (the talks, say lines, histories, About, handout) may not exceed tests/clinical-numbers-allow.json (it only goes down, a new file starts at none): a new clinical
-//      number goes into the table first (scripts/clinical-guard.mjs says where each one is);
+//   4. no fact's typed form appears outside the table beyond the counts in tests/clinical-typed-allow.json (it only goes down), and every other clinical quantity typed on a surface that
+//      carries clinical words (the talks, say lines, histories, About, handout: a trial result, a case value, a model output) is listed in tests/clinical-figures-inventory.json, which is pinned:
+//      adding, removing or changing one fails until the list is rewritten on purpose (scripts/clinical-guard.mjs says where each one is);
 //   5. a reviewer's sign-off (src/clinical/signoff.json) is keyed to the fact it read: it names a key that exists and the fact as it was when read, so a changed fact shows as unreviewed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,7 +18,7 @@ import { HP_LOADERS } from '../src/decks/hp/raw.ts';
 import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
 import { SAY } from '../src/decks/say/index.ts';
 import { ABOUT, PRIVACY } from '../src/ui/shell/about.copied.ts';
-import { compare, countNumbers, countTyped, srcFiles, typedAllow, numbersAllow } from '../scripts/clinical-guard.mjs';
+import { compare, compareInventory, countTyped, inventory, pinnedInventory, srcFiles, typedAllow } from '../scripts/clinical-guard.mjs';
 // @ts-ignore the pinned engine copy is plain JS
 import { HVPG_CUTS } from '../src/engine/hales/portal/pressure-cuts.js';
 // @ts-ignore the pinned engine copy is plain JS
@@ -98,10 +98,10 @@ test('no fact is typed anywhere but the table beyond what is already counted (th
   assert.deepEqual(under, [], 'fewer typed forms than the allowance: lower it with node scripts/clinical-guard.mjs --update');
 });
 
-test('no new clinical quantity is typed on a surface that carries clinical words (the counts only go down)', () => {
-  const { over, under } = compare(countNumbers(), numbersAllow(), 'numbers');
-  assert.deepEqual(over, [], 'a dose, a duration, a threshold or a definition was typed in the words: put it in src/clinical/facts.ts with its source and read it with {fact:key}');
-  assert.deepEqual(under, [], 'fewer typed quantities than the allowance: lower it with node scripts/clinical-guard.mjs --update');
+test('every clinical quantity typed on a word surface is in the pinned inventory, and nothing in it has moved (a rule is a fact; the rest is pinned)', () => {
+  const { added, removed } = compareInventory(inventory(), pinnedInventory());
+  assert.deepEqual(added, [], 'a quantity was typed in the words: if it is a dose, a duration, a threshold or a definition, put it in the table with its source and read it with {fact:key}; if it is a trial result, a case value or a model output, run node scripts/clinical-guard.mjs --inventory and review the diff');
+  assert.deepEqual(removed, [], 'a pinned quantity is gone or changed: run node scripts/clinical-guard.mjs --inventory so the list says what the words say, and review the diff');
 });
 
 test('a reviewer\'s sign-off names a fact that exists and the fact as it was when read; a changed fact is listed as unreviewed', (t) => {

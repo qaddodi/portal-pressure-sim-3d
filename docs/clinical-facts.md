@@ -30,10 +30,13 @@ with itself or the source; the `note` says where, and the owner rules). The test
 1. **Typed forms.** Each fact's `guard` is the words around its number that make it that fact (`fall of ≥10%`, `<90 mmHg`). A file under `src/` may hold at most the count in
    `tests/clinical-typed-allow.json`, which is 0 for a file not listed. A surface that has been migrated is at 0.
 2. **Every other clinical quantity** on a surface that carries clinical words (the talks, the say lines, the histories, About, the handout; `WORD_SURFACES`): a number with a clinical unit that
-   is not a reading's brace and not a fact token counts against `tests/clinical-numbers-allow.json` per file. A file may not gain one, and a new file starts at none.
+   is not a reading's brace and not a fact token is a trial result, a patient's value in a case, or a model output a slide describes. Each is listed in
+   `tests/clinical-figures-inventory.json` with the two words before it and a kind (`trial`, `case`, `model`, `teaching`). The list is **pinned**: adding, removing or changing one fails the test
+   until `node scripts/clinical-guard.mjs --inventory` writes the new list, so the change shows in the diff for a reviewer. A model output that a note can read live is written with its reading
+   token (`{hvpg}`, tests/notes-live-numbers.test.ts) and so is not in the list at all.
 
-Both lists only go down. When you remove typed forms: `node scripts/clinical-guard.mjs --update`. When the test says a number is over its allowance, the fix is never to raise the allowance:
-add the number to the table (with its source), then read it with `{fact:key}`. `node scripts/clinical-guard.mjs` lists what is over and what is under.
+The typed-form allowances only go down. When you remove typed forms: `node scripts/clinical-guard.mjs --update`. When the test says a number is over its allowance, the fix is never to raise the allowance:
+add the number to the table (with its source), then read it with `{fact:key}`. A new fact's old typed forms are its starting debt: `node scripts/clinical-guard.mjs --register` records them (nothing already allowed may grow). `node scripts/clinical-guard.mjs` lists what is over and what is under.
 
 ## Adding or changing a fact
 
