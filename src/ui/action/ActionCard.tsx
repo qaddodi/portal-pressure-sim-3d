@@ -16,6 +16,7 @@ import { Icon } from '../shell/icons.tsx';
 import { useUi } from '../ui-store.ts';
 import { sheetFoot, pillSpace } from '../shell/room.ts';
 import { useSelection } from './selection.ts';
+import { useShell } from '../shell/store.ts';
 import { cardFor, type Card, type Verb } from './cards.ts';
 import { sameSnap, snapOf, type Snap, type VerbSnap } from './snap.ts';
 import { appAct } from './act.ts';
@@ -44,7 +45,8 @@ function useSnap(card: Card): Snap | null {
   useEffect(() => {
     const run = () => { const e = envNow(); if (!e) return; const n = snapOf(card, e); setS((prev) => (prev && sameSnap(prev, n) ? prev : n)); };
     run();
-    const off = [useEngine.subscribe(run), useParamsTick.subscribe(run), useLens.subscribe(run)];
+    // (and the figure's view: a button that goes to the view the figure is in is not drawn, snap.ts opensHere)
+    const off = [useEngine.subscribe(run), useParamsTick.subscribe(run), useLens.subscribe(run), useShell.subscribe((s, p) => { if (s.view !== p.view) run(); })];
     return () => off.forEach((f) => f());
   }, [card]);
   return s;

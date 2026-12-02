@@ -22,9 +22,10 @@ import { useBigData } from './use-data.ts';
 import { chartRecord } from '../record/index.ts';
 import { useBox } from './use-box.ts';
 import { useGlide } from './use-glide.ts';
+import { MIN_WIN } from './presets.ts';
 import { BT } from './words.ts';
 
-const MIN_DAYS = 3, GRIP = 10;
+const GRIP = 10;
 type Grab = { mode: 'l' | 'r' | 'move'; off: number; w: number };
 
 export function TimelineCard() {
@@ -124,7 +125,7 @@ export function TimelineCard() {
     const g = grab.current;
     if (!g) return;
     const d = sd(e.clientX - stripRect.current);
-    set({ win: g.mode === 'l' ? [Math.max(full[0], Math.min(d, w1 - MIN_DAYS)), w1] : g.mode === 'r' ? [w0, Math.min(full[1], Math.max(d, w0 + MIN_DAYS))] : slid([d - g.off, d - g.off + g.w], full) });
+    set({ win: g.mode === 'l' ? [Math.max(full[0], Math.min(d, w1 - MIN_WIN)), w1] : g.mode === 'r' ? [w0, Math.min(full[1], Math.max(d, w0 + MIN_WIN))] : slid([d - g.off, d - g.off + g.w], full) });
   };
   const stripUp = () => { grab.current = null; setDrag(false); };
 

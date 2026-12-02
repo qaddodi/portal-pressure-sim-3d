@@ -11,7 +11,6 @@ import { stageBottom, stageTop } from '../place.ts';
 import { useShell } from '../store.ts';
 import { useTalkOn } from '../../../state/deck.ts';
 import { useUi } from '../../ui-store.ts';
-import { figureSheet } from '../room.ts';
 import { showRows } from '../show-rows.ts';
 import { runFeature } from '../features.ts';
 import { cardFor, normalizeSel, type Verb } from '../../action/cards.ts';
@@ -27,7 +26,9 @@ import { useTests } from '../../tests/store.ts';
 import { useEngine } from '../../../engine/store.ts';
 import { useLens } from '../../../scene/lenses/store.ts';
 import { closeContextMenu, useContextMenu } from './store.ts';
-import { CM_WORDS, flatRows, groupsFor, menuLabel, placeFloat, type CmKind, type CmRowId } from './model.ts';
+import { CM_WORDS, BACK_ROW, SUBMENUS, flatRows, groupsFor, menuLabel, placeFloat, showAct, submenuKey, type CmKind, type CmRowId, type CmShowState } from './model.ts';
+import { useBlood } from '../../../scene/blood/options.ts';
+import { setFigureSwitch, setStainPick, stainOfFigure } from '../figure-switch.ts';
 import './context-menu.css';
 
 /** How long the menu takes to leave (a state change: --d-flip), and the entrance is --d-small. */
@@ -40,7 +41,7 @@ function useSnap(card: ReturnType<typeof cardFor>): Snap | null {
     if (!card) { setS(null); return; }
     const run = () => { const e = envNow(); if (!e) return; const n = snapOf(card, e); setS((p) => (p && sameSnap(p, n) ? p : n)); };
     run();
-    const off = [useEngine.subscribe(run), useParamsTick.subscribe(run), useLens.subscribe(run)];
+    const off = [useEngine.subscribe(run), useParamsTick.subscribe(run), useLens.subscribe(run), useShell.subscribe((s, p) => { if (s.view !== p.view) run(); })];
     return () => off.forEach((f) => f());
   }, [card]);
   return s;
@@ -70,7 +71,6 @@ export function ContextMenu() {
   const snap = useSnap(card);
   const view = useShell((s) => s.view);
   const talk = useTalkOn();
-  const device = useUi((s) => s.device);
   const ref = useRef<HTMLDivElement>(null);
   const [hot, setHot] = useState(0);
   const sheet = !!k && (mode === 'sheet' || k.at.touch);
@@ -93,11 +93,17 @@ export function ContextMenu() {
   const groups = useMemo(() => (k ? groupsFor({
     kind, view, verbs: shows.verbs, labels: shows.labels, on: shows.on, links: shows.links, edge: card?.edge, organ, touch: k.at.touch, talk, show,
   }) : []), [k, view, shows, card, organ, kind, talk, show]);
-  const rows = useMemo(() => flatRows(groups), [groups]);
+  // the submenu open in place of the list, by the id of the row that opened it (model.ts SUBMENUS)
+  const [page, setPage] = useState<string | null>(null);
+  const figure = useShell((s) => s.figure), collaterals = useBlood((s) => s.collaterals);
+  const showState: CmShowState = { collaterals, zones: figure.zones, lymph: figure.lymph, bile: figure.bile, stain: stainOfFigure(figure) };
+  const subGroups = page && SUBMENUS[page] ? [{ title: null, rows: [BACK_ROW] }, ...SUBMENUS[page]!(show, showState)] : null;
+  const shownGroups = subGroups ?? groups;
+  const rows = flatRows(shownGroups);
   const close = closeContextMenu;
   useOutsidePress(open && !sheet, [ref], close);
   // a new opening starts with Open card hot again
-  useEffect(() => { setHot(0); }, [n]);
+  useEffect(() => { setHot(0); if (open) setPage(null); }, [n, open]);
   // the floating menu stands at the pointer, moved back inside the room between the top bar and the foot. Its size comes from its own resize observer (no layout read), which reports before
   // the first paint, so it is never seen at the corner; its height is cut by the stylesheet (max-height) to the room under the top bar.
   useLayoutEffect(() => {
@@ -116,6 +122,9 @@ export function ContextMenu() {
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => {
+      const sub = submenuKey(e.key, { page: !!page, hot: rows[hot] });
+      if (sub === 'back') { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); leaveSub(); return; }
+      if (sub === 'open') { e.preventDefault(); e.stopPropagation(); run(rows[hot]!.id); return; }
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); close(); return; }
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); setHot((h) => (h + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length); return; }
       if (e.key === 'Enter' && rows[hot]) { e.preventDefault(); e.stopPropagation(); run(rows[hot]!.id); }
@@ -129,10 +138,26 @@ export function ContextMenu() {
 
   /** Every row on a thing begins with what a click would do (the thing is selected, its card follows); the verb is then the card's own. The rows on empty space, the instruments that
    *  leave the card, and the steps between views do not select. */
+  /** Out of a submenu, back to the list with the row that opened it hot. */
+  function leaveSub(): void {
+    const from = page;
+    setPage(null);
+    setHot(Math.max(0, flatRows(groups).findIndex((r) => r.id === from)));
+  }
+
   function run(id: CmRowId): void {
     const t = k!.target, c = card;
+    // a chevron row opens its submenu in place; the Back row, a Show switch and a stain pick leave the menu up (a switch is flipped again, a pick changed)
+    if (id in SUBMENUS) { setPage(id); setHot(1); return; }
+    if (id === 'back') { leaveSub(); return; }
+    if (id.startsWith('show:')) {
+      const act = showAct(id.slice(5), showState);
+      if (act?.do === 'settings') { close(); useShell.getState().open('settings'); }
+      else if (act?.do === 'stain') setStainPick(act.pick);
+      else if (act) setFigureSwitch(act.key, act.on);
+      return;
+    }
     close();
-    if (id === 'layers') { useShell.getState().open(figureSheet(device)); return; }
     if (id === 'reset') { refitFigure(); return; }
     if (id === 'up') { goToView(view === 'sinusoid' ? 'lobule' : 'anatomic'); return; }
     if (id === 'lobule') { runFeature('view:lobule', 'Lobule view'); return; }
@@ -170,7 +195,7 @@ export function ContextMenu() {
           {reads.length > 0 && <div className="fcm-sub">{reads.map((r, i) => <span key={r.u}>{i > 0 && ' · '}<b>{r.v}</b> {r.u}</span>)}</div>}
         </div>
         <div className="fcm-list">
-        {groups.map((g, gi) => (
+        {shownGroups.map((g, gi) => (
           <div key={gi} className="fcm-group" role="group" aria-label={g.title ?? undefined}>
             {g.title && <div className="fcm-title">{g.title}</div>}
             {g.rows.map((r) => {
@@ -178,7 +203,9 @@ export function ContextMenu() {
               return (
                 <button key={r.id} type="button" role="menuitem" className="fcm-row" data-hot={hot === i || undefined}
                   onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHot(i); }} onClick={() => run(r.id)}>
-                  <span>{r.label}</span>{r.hint && <small>{r.hint}</small>}{r.chev && <span className="fcm-chev" aria-hidden="true">›</span>}
+                  <span>{r.back && <span className="fcm-chev" aria-hidden="true">‹ </span>}{r.label}</span>
+                  {r.hint && <small>{r.hint}</small>}
+                  {r.chev && <span className="fcm-chev" aria-hidden="true">›</span>}
                 </button>
               );
             })}

@@ -29,6 +29,8 @@ for (const rec of Object.values<J>(fx.readings)) if (rec['edge:V_INT'] && !rec['
 // mean of the vein's two ends on the four it had (the portal vein's right branch, the inferior vena cava below the heart, the right hepatic vein and its posterior arm), so those four now say what their own label says.
 // The collaterals C3 and C6 and REX, S_PC and S_MC (the Circuit's five re-landed ends) now end at the junction node the table names, not at the node it was drawn near, so what they read comes from there. Each is listed with its reason; every other reading is 2D's.
 const DEPARTED: Record<string, Record<string, string>> = {
+  // (2 Dec glue audit: 2D read the esophageal varices of an isolated fundal varix "Obliterated" though nothing was done to them; only a treated varix reads so now, procedure-names.js treatedVarix)
+  'organ:varices': { '*': 'untreated esophageal varices read the bed\'s pressure, not Obliterated' },
   'edge:IVC_IS': { pressure: 'reads its label' }, 'edge:PVH_R': { pressure: 'reads its label' },
   'edge:RHV_IVC': { pressure: 'reads its label', drop: 'a vein whose card reads one place has no drop' }, 'edge:POST_R_RHV': { pressure: 'reads its label', drop: 'a vein whose card reads one place has no drop' },
   // (each of these five ends at a junction node the table names, so every reading of it, its span included, comes from there)
