@@ -196,8 +196,9 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   // an event row's height and its first baseline follow the words' size (a tablet's type is bigger than 12 px): the first row's letters never rise above the card (the nightly walk's iPad finding)
   const rowH = Math.max(ROW_H, Math.ceil(fs * 1.35)), base0 = Math.max(12, Math.ceil(fs * BASELINE_EM) + 2);
   // the room right of the plot holds each line's reading at its end (direction A: the reading stands at the end of the line it reads, never in a second place)
-  const lead = leadOf(W, fs), endCap = phone ? Math.round(W * 0.22) : 150;
-  const endWord = (m: Measure, v: number): string => { const val = (m.row ?? m.words)(v); const both = `${m.short} ${val}`; return measure(both, fs, 600) + 12 <= endCap ? both : val; };
+  const lead = leadOf(W, fs);
+  // (a reading is always said with its name: a bare "12.8" beside four lines read as nobody's, 2 Dec; the room right of the plot widens to the widest, up to its cap below)
+  const endWord = (m: Measure, v: number): string => `${m.short} ${(m.row ?? m.words)(v)}`;
   const endMs = MEASURES_ON(inp);
   // (the widest of the words a measure's readings take: a word reading, "Moderate", is wider than its number)
   const widest = (m: Measure): number => {
@@ -402,8 +403,10 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     for (const cut of g.s.cuts) {
       const ink = cut.ink === 'danger' ? inkOf(pal, 'danger') : cut.ink === 'text-2' ? t2 : t3;
       shapes.push({ k: 'line', x1: L, y1: Y(cut.v), x2: W - R, y2: Y(cut.v), pen: pen(pal.alpha(ink, 0.75), 1, { dash: [2, 4] }) });
-      say({ x: W - R - 4, y: Y(cut.v) + (cut.below ? 15 : -5), s: cut.word, color: ink, anchor: 'end', size: fs });
-      blockText(W - R - 4, Y(cut.v) + (cut.below ? 15 : -5), measure(cut.word, fs, 400), 'end');
+      // (a word under its line stays inside its lane: in a short lane "CSPH 10" stood on the axis's own words, 2 Dec)
+      const cy = cut.below ? Math.min(Y(cut.v) + 15, g.t + g.h - 3) : Y(cut.v) - 5;
+      say({ x: W - R - 4, y: cy, s: cut.word, color: ink, anchor: 'end', size: fs });
+      blockText(W - R - 4, cy, measure(cut.word, fs, 400), 'end');
     }
   }
   // the x axis
