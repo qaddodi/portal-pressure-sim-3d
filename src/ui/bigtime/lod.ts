@@ -8,14 +8,11 @@ export const DAY_S = 86400;
 export const BIN_PX = 0.5;
 /** Beats or Mean is a choice only for windows up to this (seconds): Over time's two minutes */
 export const MEAN_CHOICE_S = 120;
-/** the EKG lane shows for windows up to this many seconds */
-export const EKG_MAX_S = 30;
 
 /** the widest bin (stay days) a window of `span` days draws from when it is `px` wide: the record picks the coarsest tier at or under it */
 export const maxBinFor = (span: number, px: number): number => (span / Math.max(1, px)) * BIN_PX;
-/** the Beats / Mean choice is offered, and the EKG lane shown */
+/** the Beats / Mean choice is offered */
 export const meanChoice = (span: number): boolean => span * DAY_S <= MEAN_CHOICE_S + 1e-6;
-export const showsEkg = (span: number): boolean => span * DAY_S <= EKG_MAX_S + 1e-6;
 
 /** a line made of at most two points a pixel: each pixel column keeps its lowest and its highest point, in the order they came (a peak is never lost). `pts` is [x, y, x, y, …] in px. */
 export function capPoints(pts: readonly number[], px: number): number[] {
