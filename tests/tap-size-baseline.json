@@ -294,11 +294,6 @@
   "ipad": 12,
   "mouse": 4
  },
- ".chg .chg-x": {
-  "phone": 16,
-  "ipad": 16,
-  "mouse": 8
- },
  ".chg-clear": {
   "phone": 29,
   "ipad": 29,
@@ -322,11 +317,6 @@
   "phone": 12,
   "ipad": 12,
   "mouse": 4
- },
- ".cmp-stop": {
-  "phone": 10,
-  "ipad": 10,
-  "mouse": 2
  },
  ".cmp-table-btn": {
   "phone": 12,
@@ -489,21 +479,6 @@
   "phone": 10,
   "ipad": 10,
   "mouse": 2
- },
- ".ir-chip": {
-  "phone": 12,
-  "ipad": 12,
-  "mouse": 4
- },
- ".ir-chips[data-n=\"0\"] .ir-chip": {
-  "phone": 12,
-  "ipad": 12,
-  "mouse": 4
- },
- ".ir-chips[data-n=\"1\"] .ir-chip": {
-  "phone": 12,
-  "ipad": 12,
-  "mouse": 4
  },
  ".ir-more": {
   "phone": 8,
@@ -949,11 +924,6 @@
   "phone": 14.5,
   "ipad": 14.5,
   "mouse": 18.5
- },
- ".tr-chip": {
-  "phone": 14.4,
-  "ipad": 14.4,
-  "mouse": 12.4
  },
  ".tr-fh": {
   "mouse": 4

@@ -139,7 +139,7 @@ function RecordRow({ touch }: { touch: boolean }) {
   const label = recordRow(phase, RECORD), kb = touch || phase !== 'idle' ? null : '⌥⇧R';
   return (
     <MenuItem
-      icon={on ? 'close' : 'projector'} label={label} kb={kb} title={on ? RECORD.stopHint : RECORD.hint}
+      icon={on ? 'stop' : 'projector'} label={label} kb={kb} title={on ? RECORD.stopHint : RECORD.hint}
       className={on ? 'rec-on' : undefined} onClick={() => { void toggleRecording(); }}
     />
   );

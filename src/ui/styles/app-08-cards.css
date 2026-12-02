@@ -98,8 +98,8 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]),
 .chg + .chg { border-top: 1px solid var(--hairline); }
 .chg-n { flex: 1; min-width: 0; color: var(--text); }
 .chg-v { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
-.chg .chg-x { flex: none; width: 28px; height: 28px; margin-right: -6px; color: var(--text-3); }
-@media (hover: hover) { .chg .chg-x:hover { color: var(--text); } }
+/* (a change's Undo is a quiet text Button, surface/Button.tsx; the row only places it) */
+.chg .chg-x { flex: none; margin: -4px -8px -4px 0; }
 .chg-sub { font-size: var(--fs-12); font-weight: 600; color: var(--text-3); padding: 8px 0 2px; }
 .chg-sub:first-child { padding-top: 0; }
 .chg.about { color: var(--text-2); }

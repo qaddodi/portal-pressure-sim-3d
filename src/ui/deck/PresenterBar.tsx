@@ -4,7 +4,7 @@ import { isFirst, isLast } from './presenter-machine.ts';
 import { SettingsMenu } from '../settings/SettingsMenu.tsx';
 import { barOf } from '../layout/plan.ts';
 import { layoutOf, isSideways } from '../layout/rules2d.ts';
-import { Icon } from '../shell/icons.tsx';
+import { Button } from '../surface/Button.tsx';
 import { stopTalk } from '../shell/talk.ts';
 import { finishTalk } from '../cards/finish.ts';
 import { RECORD_STOP_W, useRecordingNow } from '../capture/RecordIndicator.tsx';
@@ -45,8 +45,8 @@ export function PresenterBar() {
         )}
         {<button type="button" className="ib pzb-next" aria-label="Next slide" title={end ? 'Finish (→)' : 'Next (→)'} onClick={() => (atEnd(useUi.getState()) ? finishTalk() : move('next'))}><Chevron dir="r" /></button>}
         <SettingsMenu />
-        {/* 2D presenter-scales.js: the pill ends with Exit (a phone: "Exit the presentation", a wide screen: "Stop presenting", Esc) */}
-        <button type="button" className="ib pzb-exit" aria-label={stacked || sideways ? 'Exit the presentation' : 'Stop presenting'} title={stacked || sideways ? 'Exit' : 'Stop (Esc)'} onClick={() => stopTalk()}><Icon n="close" /></button>
+        {/* the pill ends with End talk, in words: the X only closes a surface (the UI audit's W5); Esc ends it too */}
+        <Button kind="text" quiet className="pzb-exit" title="End talk (Esc)" onClick={() => stopTalk()}>End talk</Button>
       </div>
     </>
   );

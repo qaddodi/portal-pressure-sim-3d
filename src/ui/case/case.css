@@ -46,9 +46,8 @@
 .cb-fill { position: absolute; top: 7px; height: 4px; left: 0; width: 100%; border-radius: 2px; background: var(--text); opacity: 0.78; transform-origin: 0 50%; transform: scaleX(0); }
 .cb-head { position: absolute; left: -1px; top: 0; bottom: 0; width: 3px; border-radius: 1.5px; background: var(--text); }
 .cb-drag { position: absolute; inset: 0; cursor: ew-resize; touch-action: none; border-radius: var(--r-card); outline-offset: 2px; }
-.cb-leave { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: max(40px, var(--hit)); padding: 0 10px; border: 0; border-radius: var(--r-card); background: transparent; color: var(--text-2); font: 600 var(--t-lab) / 1 var(--ui); white-space: nowrap; transition: background-color var(--d-small) var(--ease-arrive), color var(--d-small) var(--ease-arrive); }
-.cb-leave .sh-ic { width: 16px; height: 16px; }
-@media (hover: hover) { .cb-leave:hover { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); } }
+/* (Leave the case is a quiet text Button, surface/Button.tsx, in words: the X only closes a surface; the bar only places it) */
+.cb-leave { flex: none; }
 /* (the thumb dock, a phone and an upright iPad (owner, 26 Nov: "still not 100% the bottom portion"): the bar stands flush on the tab row, at its width, the two one dock: one glass,
    round only at the dock's top, one hairline between the rows, one shadow round the whole (each part's shadow cut where they meet). Its height and pads are the one sum, set inline
    from case/room.ts (CASE_BAR_THUMB_H), so the strip and its names stay inside it. Its sides are the dock's: the phone's inset, an upright iPad's 70 %.) */
@@ -68,7 +67,7 @@
 .case-bar[data-rows] { flex-direction: column; align-items: stretch; padding-left: 12px; padding-right: 12px; }
 .case-bar[data-rows] .cb-row { flex: none; display: flex; align-items: center; gap: 10px; }
 .case-bar[data-rows] .cb-when { width: auto; }
-.case-bar[data-rows] .cb-leave { margin-left: auto; padding: 0 6px; }
+.case-bar[data-rows] .cb-leave { margin-left: auto; }
 .case-bar[data-rows] .cb-strip { flex: none; align-self: stretch; }
 
 /* ── the cards ── */
