@@ -15,6 +15,7 @@ export const FROZEN = [
   'tests/pop-allow.json',           // nodes that vanish in one frame (tests/no-pop.test.ts)
   'tests/global-slow.json',         // tree-wide test files the pre-push leaves to the nightly because they are slow (scripts/global-checks.mjs)
   'tests/may-skip.json',            // test files that may skip, with the reason (scripts/tests-status.mjs, unexpectedSkips)
+  'tests/chosen-paint-allow.json',  // rules that paint a chosen state outside src/ui/surface/ (tests/chosen-paint.test.ts; UI audit 2 Dec)
 ];
 
 /** The trailer that lets a frozen file rise. */

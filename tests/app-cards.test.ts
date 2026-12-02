@@ -41,12 +41,12 @@ test('the Figure tab is never disabled: 2D dims no tab, and Anatomy and Circuit 
   assert.match(bar, /view === 'sinusoid' && \(t\.id === 'treat' \|\| t\.id === 'tests' \|\| t\.id === 'layers'\)\) goToView\('lobule'\)/, 'from the sinusoid view the tab first goes out to the lobule (2D outOfSin)');
 });
 
-test('the colour-lens menu is the 2D markup (lens-grid of .lens), so its own phone rule makes it one column that fits; our two-column 420 px grid is gone', () => {
-  const top = read('src/ui/shell/TopBar.tsx');
-  assert.match(top, /className="lens-grid"/);
-  assert.match(top, /className=\{`lens\$\{lens === id \? ' on' : ''\}`\}/);
+test('the colour-lens menu is one ruled list of Rows on every device: no tile grid, no two looks picked by a media query (UI audit, 2 Dec)', () => {
+  const top = read('src/ui/shell/TopBar.tsx'), menu = read('src/ui/shell/LensMenu.tsx');
   assert.match(top, /cls="layers-pop"/, 'the 2D popover class sizes it: min(360px, 100vw - 16px)');
+  assert.match(top, /<LensMenu \/>/);
+  assert.match(menu, /<RowGroup label=\{LENS_MENU_LABEL\}>/);
+  assert.match(menu, /end=\{\{ kind: 'check', on: lens === id \}\}/, 'the lens in force: weight and a check');
+  assert.ok(!/lens-grid/.test(menu + top + read('src/ui/styles/app-02-controls.css')), 'the tile grid is gone');
   assert.ok(!/\.sh-grid\b/.test(read('src/ui/shell/shell.css')), 'no min-width: 420px grid');
-  const lens2d = read('src/ui/styles/app-02-controls.css');
-  assert.match(lens2d, /\.lens-grid \{ grid-template-columns: minmax\(0, 1fr\);/, '2D: one column on a phone');
 });

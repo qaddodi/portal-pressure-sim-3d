@@ -13,7 +13,7 @@ const cssFiles = files.filter((f) => f.endsWith('.css'));
 const srcText = files.filter((f) => /\.(tsx?|js)$/.test(f) && !f.includes('/styles/') && !f.includes('/debug/') && !f.startsWith('src/decks/')).map((f) => readFileSync(f, 'utf8')).join('\n');
 
 /** Classes whose pill paint humanized.css strips. */
-const RETIRED = ['tl-hc', 'tb-hc', 'fd-count', 'pzc-hint', 'pz-miss', 'pzt-r', 'cmp-seg', 'dop-tint', 'cmp-table-btn', 'cmp-banner', 'sh-waitcue', 'sh-glnote', 'pz-val', 'pz-gpill', 'hp-chip', 'cmp-badge', 'tr-chip', 'ir-chip', 'fr-pill', 'fr-pillnote', 'fr-mark', 'fr-rc', 'pz-site', 'pz-dz', 'pz-lens-t'];
+const RETIRED = ['tl-hc', 'tb-hc', 'fd-count', 'pzc-hint', 'pz-miss', 'pzt-r', 'cmp-seg', 'dop-tint', 'cmp-table-btn', 'cmp-banner', 'sh-waitcue', 'sh-glnote', 'pz-val', 'pz-gpill', 'hp-chip', 'cmp-badge', 'fr-pill', 'fr-pillnote', 'fr-mark', 'fr-rc', 'pz-site', 'pz-dz', 'pz-lens-t'];
 /** Exceptions, each with its reason. None carries a dot beside words. */
 const ALLOWED: Record<string, string> = {
   'zoom-pill': 'a rounded bar of icon buttons (no words, no dot)', 'float-pill': 'a rounded bar of controls', 'sh-pill': 'a plain button',

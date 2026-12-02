@@ -4,20 +4,17 @@ import { UI } from '../strings.generated.ts';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useShell, LENS_IDS } from './store.ts';
 import { useLens } from '../../scene/lenses/store.ts';
-import { sceneApi } from '../../scene/api.ts';
-import type { LensId } from '../../scene/lenses/model.ts';
-import { lensNoteIn, lensPickable, lensesFor, shownLens } from '../../scene/lenses/in-view.ts';
+import { lensPickable, shownLens } from '../../scene/lenses/in-view.ts';
 import { Menu, menuDomId } from '../surface/Menu.tsx';
 import { I, Icon } from './icons.tsx';
 import { useUpdate } from '../../pwa/update-state.ts';
-import { lensSwatch } from './lens-art.ts';
-import { useLook } from '../../scene/lenses/Legend.tsx';
 import { VIEWS, pillViews, tapView, type ViewId } from './views.ts';
 import { playFold, snapOf, stopFold, type Snap } from './pill-fold.ts';
 import { runFeature, type FeatureId } from './features.ts';
 import { notYet } from './words.ts';
 import { goToView, refitFigure } from './view-actions.ts';
 import { FigureMenu } from './FigureMenu.tsx';
+import { LensMenu } from './LensMenu.tsx';
 import { keyLabel } from './platform.ts';
 import { LensKey } from './LensKey.tsx';
 import { useBarFit } from './use-bar-fit.ts';
@@ -98,25 +95,6 @@ export function LensButton() {
     </>
   );
 }
-/** The lens menu: the lenses the view offers (lenses/in-view.ts lensesFor, the one table), each with what it colours in this view where that differs from the menu's own words. */
-function LensMenu() {
-  const view = useShell((s) => s.view);
-  const lens = shownLens(view, useLens((s) => s.lens));
-  const look = useLook();
-  return (
-    <div className="lens-grid" role="radiogroup" aria-label="Color the vessels by">
-      {lensesFor(view, LENS_IDS).map((id) => {
-        const l = UI.lenses.find((x) => x.id === id)!;
-        return (
-          <button key={id} type="button" role="radio" className={`lens${lens === id ? ' on' : ''}`} aria-checked={lens === id} onClick={() => setLens(id)}>
-            <span className="lens-sw" style={{ background: lensSwatch(id, look) }} /><span className="lens-t">{l.name}</span><span className="lens-d">{lensNoteIn(view, id) ?? l.note}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-export function setLens(id: LensId) { sceneApi.setLens(id); }
 
 function Act({ id, icon, feature, extra, className = '' }: { id: string; icon: string; feature: FeatureId; extra?: React.ReactNode; className?: string }) {
   const t = tb(id);

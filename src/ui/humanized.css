@@ -1,5 +1,5 @@
 /* Humanized design (docs/HUMANIZED-DESIGN.md, section 0): NEVER a pill with a dot, a status chip or a badge. A state is plain words in its colour; a choice is
-   words with an underline; a value in a sentence is bold words. This is where the 2D stylesheets' pills (src/ui/styles) are taken
+   words told by weight, never underlined (surface/Choice.tsx); a value in a sentence is bold words. This is where the 2D stylesheets' pills (src/ui/styles) are taken
    off. Only the paint goes (fill, outline, shadow, rounding); each rule keeps the 2D rule's own spacing, so no line, row or card changes size or re-wraps.
    The paint a rule here takes off (fill, shadow, rounding, backdrop blur, border) is `!important`, as glass.css does: a retired class wins by construction, not by
    the luck of specificity (a copied 2D `:is(… #viewSeg …)` list weighs an id for every class in it, which is how the Protein legend got its black bar back).
@@ -29,12 +29,6 @@ html:root .hp-chip, html:root .hp-chip.high, html:root .hp-chip.rev { padding-in
 /* ── "Showing …" over a compared figure (.cmp-badge): the words with the labels' halo, not a dark tab ── */
 html:root .cmp-badge { padding-inline: 0; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: var(--text); -webkit-text-stroke: 4px var(--label-halo); paint-order: stroke fill; stroke-linejoin: round; }
 
-/* ── choices that were chips: words, the chosen one bold with a line under it ── */
-html:root .tr-chip, html:root .tr-chip[aria-pressed="true"] { border-radius: 0 !important; background: none !important; color: var(--text-2); text-decoration: underline 2px transparent; text-underline-offset: .3em; transition: color var(--d-small) var(--ease), text-decoration-color var(--d-small) var(--ease); }
-html:root .tr-chip[aria-pressed="true"], html:root .tr-chip[aria-pressed="true"] b { color: var(--text); font-weight: 600; text-decoration-color: var(--text); }
-html:root .ir-chip, html:root .ir-chip[aria-pressed="true"] { border-radius: 0 !important; background: none !important; text-decoration: underline 2px transparent; text-underline-offset: .3em; transition: color var(--d-small) var(--ease), text-decoration-color var(--d-small) var(--ease); }
-html:root .ir-chip[aria-pressed="true"] { color: var(--text); text-decoration-color: var(--text); }
-html:root .ir-chips[data-n="0"] .ir-chip, html:root .ir-chips[data-n="1"] .ir-chip { text-decoration: none; }
 
 /* ── the lesion list's tags in the findings tool (.fr-pill, .fr-pillnote): words; a ruled-out lesion is struck through, a leading one is bold ── */
 html:root .fr-pill { padding-inline: 0; margin-inline-end: 8px; border: 0 !important; border-radius: 0 !important; overflow: visible; }
