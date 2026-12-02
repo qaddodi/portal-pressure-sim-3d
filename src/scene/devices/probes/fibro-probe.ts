@@ -18,7 +18,7 @@ import { ArriveTrack } from './ease-track.ts';
 import { D_SMALL, D_SURFACE, EASE_MOVE, cssCurve } from '../../../ui/tests/copied/motion.copied.js';
 import { LOOKS } from '../../../looks/looks.ts';
 import { SCAN_BODY_PX, mixHex } from '../edges.ts';
-import { basisAt, newBasis, toPlate, type Basis, type Box, type ScreenEnv } from './screen.ts';
+import { basisAt, newBasis, toPlate, towardCamera, type Basis, type Box, type ScreenEnv } from './screen.ts';
 import type { RingRun } from './cover.ts';
 import { headCovered, scanTilt, scanTurnOf } from './fibro-place.ts';
 import type { FibroOrgan } from './state.ts';
@@ -90,6 +90,8 @@ export class FibroProbe {
   private readonly headPartsList: ProbePart[] = [];
   // the screen
   private readonly B: Basis = newBasis();
+  /** the way to the camera at the tip: the display stands off the body this way, on every angle (z with no screen) */
+  private readonly nrm = new Vector3(0, 0, 1);
   private U = len3(1);
   private readonly lifted = new Vector3(); private readonly liftPt = { x: 0, y: 0 };
   private turn = 0; private turnGoal = 0; private headGoal = 1; private headAt = 0; private shapeKey = '';
@@ -139,7 +141,7 @@ export class FibroProbe {
 
   /** A direction on the screen (degrees clockwise from +x, y down) as the plate's vector per px there: the legacy figure scale has none (the probe's own turn is the plate's direction). */
   private vec(deg: number, out: Vector3, env: ScreenEnv | null): Vector3 {
-    if (env) { toPlate(this.B, Math.cos(deg * RAD), Math.sin(deg * RAD), out); out.z = 0; return out.multiplyScalar(1); }
+    if (env) return toPlate(this.B, Math.cos(deg * RAD), Math.sin(deg * RAD), out);
     return out.set(Math.cos(deg * RAD), -Math.sin(deg * RAD), 0).multiplyScalar(this.U);
   }
 
@@ -160,8 +162,8 @@ export class FibroProbe {
     this.layPad();
     // the probe's own display along its axis, on the face toward the viewer
     const [sx, , sw, sh] = SCAN.SCREEN as [number, number, number, number, number];
-    const lift = S(R * 0.9);
-    this.screen.line(along(sx - tx, this.a).setZ(tip.z + lift), along(sx + sw - tx, this.b).setZ(tip.z + lift), S(sh / 2 * 0.8));
+    const lift = S(R * 0.9), up = this.nrm;
+    this.screen.line(along(sx - tx, this.a).addScaledVector(up, lift), along(sx + sw - tx, this.b).addScaledVector(up, lift), S(sh / 2 * 0.8));
     // the cable: a short stub behind the body (the path's two ends are on the axis)
     const nn = (SCAN.CABLE as string).match(/-?\d+(\.\d+)?/g)!.map(Number);
     this.cable.line(along(nn[0]! - tx, this.a), along(nn[nn.length - 2]! - tx, this.b), S(1.5));
@@ -170,7 +172,7 @@ export class FibroProbe {
     pos.setXYZ(0, tip.x, tip.y, tip.z); col.setW(0, 0.22);
     for (let i = 0; i < ARC_RINGS; i++) {
       const a = (-SCAN.HALF + (2 * SCAN.HALF * i) / (ARC_RINGS - 1)) / RAD, d = this.vec(this.turn + a, this.a, env).multiplyScalar(SCAN.SPAN);
-      pos.setXYZ(i + 1, tip.x + d.x, tip.y + d.y, tip.z);
+      pos.setXYZ(i + 1, tip.x + d.x, tip.y + d.y, tip.z + d.z);
       col.setW(i + 1, 0);
     }
     pos.needsUpdate = col.needsUpdate = true; this.beamGeo.computeBoundingSphere();
@@ -202,7 +204,7 @@ export class FibroProbe {
     for (let i = 0; i < ARC_RINGS; i++) {
       const a = (-SCAN.HALF + (2 * SCAN.HALF * i) / (ARC_RINGS - 1)) / RAD, g = w.buf.rings[i]!;
       const d = this.vec(this.turn + a, this.a, env).multiplyScalar(rPx);
-      g.c.set(tip.x + d.x, tip.y + d.y, tip.z);
+      g.c.set(tip.x + d.x, tip.y + d.y, tip.z + d.z);
       // the front's tangent is square to its radius
       const n = this.vec(this.turn + a + 90, this.b, env).normalize();
       g.t.copy(n); g.r = this.U * halfPx;
@@ -254,7 +256,7 @@ export class FibroProbe {
     const spleen = this.organ === 'spleen', dt = Math.max(0, dtMs) / 1000;
     if (env) {
       const B = basisAt(env, this.place.tip, this.B);
-      this.U = 1 / B.sc;
+      this.U = 1 / B.sc; towardCamera(B, this.nrm);
       const size = env.size();
       // (a slide's cards turn it only while a slide is presenting; its head fades under any card: 2D scanCards, scanHead)
       const cards: readonly Box[] = env.cards();
@@ -268,10 +270,10 @@ export class FibroProbe {
       if (this.headT.step(nowMs)) moving = true;
       this.screenAt.x = B.ox; this.screenAt.y = B.oy; this.screenAt.turn = this.turn; this.screenAt.headOp = this.headOp;
       // (the display is drawn `lift` above the body's plane in shape(): under a tilted camera it stands off the tip's own spot on the screen, and the number printed on it must stand there too)
-      const R = (SCAN.BODY as [number, number, number, number, number])[3] / 2, up = this.lifted.copy(this.place.tip); up.z += R * 0.9 * this.U;
+      const R = (SCAN.BODY as [number, number, number, number, number])[3] / 2, up = this.lifted.copy(this.place.tip).addScaledVector(this.nrm, R * 0.9 * this.U);
       const q = env.project(up, this.liftPt); this.screenAt.dx = q.x - B.ox; this.screenAt.dy = q.y - B.oy;
-    } else { this.U = len3(1); this.turn = this.turnGoal = SCAN.TURN[this.organ] as number; this.screenAt.turn = this.turn; }
-    const key = `${this.U.toFixed(6)}|${this.turn.toFixed(2)}|${this.B.a.toFixed(3)}|${this.B.b.toFixed(3)}|${this.B.c.toFixed(3)}|${this.B.d.toFixed(3)}`;
+    } else { this.U = len3(1); this.nrm.set(0, 0, 1); this.turn = this.turnGoal = SCAN.TURN[this.organ] as number; this.screenAt.turn = this.turn; }
+    const key = `${this.U.toFixed(6)}|${this.turn.toFixed(2)}|${this.B.a.toFixed(3)}|${this.B.b.toFixed(3)}|${this.B.c.toFixed(3)}|${this.B.d.toFixed(3)}|${(this.B.pz * this.B.sc).toFixed(3)}|${(this.B.qz * this.B.sc).toFixed(3)}`;
     if (key !== this.shapeKey) { this.shapeKey = key; this.shape(env); }
     for (const o of this.headPartsList) { o.present(); o.setAlpha(this.shown * this.headOp); }
     // the tip's tap, once a second from the first frame the probe shows: only the pad moves, a little, along the probe's own axis (2D scanTick / scanStep; none with Reduce Motion)
