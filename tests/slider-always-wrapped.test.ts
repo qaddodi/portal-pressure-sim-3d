@@ -42,12 +42,14 @@ test('a slider speaks the words it shows: aria-valuetext from the value when the
   try {
     const { SliderRow } = await server.ssrLoadModule('/src/ui/controls/SliderRow.tsx');
     const { SwitchNum } = await server.ssrLoadModule('/src/ui/patients/SwitchNum.tsx');
-    const row = (value: unknown, extra: object = {}) => renderToStaticMarkup(createElement(SliderRow, { name: 'Pregnancy', value, frac: 0.5, input: { min: 0, max: 40, value: 20, onChange: () => {}, ...extra } }));
-    assert.match(row('20 weeks'), /aria-valuetext="20 weeks"/);
-    assert.match(row(createElement(SwitchNum, { text: '20 weeks' })), /aria-valuetext="20 weeks"/, 'a value drawn by SwitchNum is spoken as its text');
-    assert.match(row(createElement('span', null, '8.0', ' mm')), /aria-valuetext="8.0 mm"/);
-    assert.match(row('shown', { 'aria-valuetext': 'open' }), /aria-valuetext="open"/, 'the site\'s own words win');
-    assert.doesNotMatch(row(null), /aria-valuetext/);
+    // What a screen reader is told (the attribute's text, or null when there is none): read from the markup by position, not by pattern.
+    const say = (html: string): string | null => { const k = 'aria-valuetext="', i = html.indexOf(k); return i < 0 ? null : html.slice(i + k.length, html.indexOf('"', i + k.length)); };
+    const row = (value: unknown, extra: object = {}) => say(renderToStaticMarkup(createElement(SliderRow, { name: 'Pregnancy', value, frac: 0.5, input: { min: 0, max: 40, value: 20, onChange: () => {}, ...extra } })));
+    assert.equal(row('20 weeks'), '20 weeks');
+    assert.equal(row(createElement(SwitchNum, { text: '20 weeks' })), '20 weeks', 'a value drawn by SwitchNum is spoken as its text');
+    assert.equal(row(createElement('span', null, '8.0', ' mm')), '8.0 mm');
+    assert.equal(row('shown', { 'aria-valuetext': 'open' }), 'open', 'the site\'s own words win');
+    assert.equal(row(null), null);
   } finally { await server.close(); }
 });
 
