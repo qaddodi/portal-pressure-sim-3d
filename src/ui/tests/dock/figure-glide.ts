@@ -38,7 +38,7 @@ export function flipAt(f: Flip, k: number): { translate: string; scale: string }
 const put = (el: HTMLElement, t: { translate: string; scale: string }): void => { el.style.translate = t.translate; el.style.scale = t.scale; };
 
 /** What a Tests pane draws its pictures in: the charts' boxes (2D `.chart-box`: profile, over time, scope, wall, doppler, HVPG, FibroScan), the Over-time beat card and the belly's dial. */
-export const FIGURES = '.dock-pane.active :is(.chart-box, .pt-box, .ab-dial-box)';
+export const FIGURES = '.dock-pane.active :is(.chart-box, .ab-dial-box)';
 
 /** `data-figure-glide` on a figure while it eases: a box that reads its own height from its rect (Cv.tsx) waits for it to end. */
 export const MARK = 'figureGlide';

@@ -505,7 +505,7 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 /* (A test's pane scrolls up and down only, never sideways (Mohammad, 6 Nov, iPhone: "the test cards are scrolling right and left within the same card"): a little
    overflow in the pane made it a sideways scroller, swipe.js ownsSideways then left a sideways swipe to the browser instead of the tab swipe, and the pane slid off
    to the left. overflow-x hidden and touch-action pan-y keep it to the card's width; a box inside it that scrolls sideways on purpose (a table, the chips) keeps its own.) */
-.instrument-workspace .dock-pane :is(.table-wrap, .formula, .pt-chips) { overflow-x: hidden; touch-action: pan-y; }   /* (nothing inside a test scrolls sideways either: a sideways drag is the swipe to the next test) */
+.instrument-workspace .dock-pane :is(.table-wrap, .formula) { overflow-x: hidden; touch-action: pan-y; }   /* (nothing inside a test scrolls sideways either: a sideways drag is the swipe to the next test) */
 /* The pane a tapped tab leaves fades out where it stood, over the new pane fading in (dock.js paneOut). */
 .instrument-workspace .dock-pane.pane-out:not(.active) { display: flex; flex-direction: column; gap: 12px; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 @container ws (max-width: 560px) {
@@ -625,7 +625,6 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 /* (the pill's glass and its other buttons glide to the new size by transform: plate-glide.js glideOnResize, from main.js) */
 .zoom-pill { --pg-border: 0 solid transparent; --pg-shadow: var(--shadow-pill); }
 /* In the tall Instruments card the trace chips wrap instead of scrolling sideways. */
-.instrument-workspace.side .pt-chips { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; padding-right: 0; }
 
 /* Instrument tabs: one slim segmented bar; the chosen instrument is a raised chip. */
 .instr-tabs { display: flex; gap: 2px; margin: 2px 12px 10px; padding: 3px; flex: none; border-radius: 10px; background: var(--surface-2); overflow: hidden; }

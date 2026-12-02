@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 import { STORAGE_PREFIX } from '../../state/settings.ts';
 import type { PaneId } from './panes.ts';
-import { PANES, tabOf } from './panes.ts';
+import { PANES } from './panes.ts';
 
 const KEY = `${STORAGE_PREFIX}tests.v1`;
 interface Saved { pane?: PaneId; /** the sheet's height as a share of the stage and the sideways phone's card width in px (2D `pps.instruments` h and w) */ h?: number | null; w?: number | null }
@@ -16,7 +16,7 @@ export type TestsState = 'open' | 'focus';
 
 interface TestsStore {
   open: boolean;
-  /** the instrument on show (the Pressure tab holds two: 'profile' and 'scope', Over time) */
+  /** the instrument on show */
   pane: PaneId;
   fibro: FibroOrgan;
   state: TestsState;
@@ -62,10 +62,10 @@ export const useTests = create<TestsStore>((set, get) => {
     sheetSize: 0,
     show: (id, o) => {
       if (!PANES[id]) return;
-      const s = get(), same = tabOf(id) === tabOf(s.pane);
+      const s = get(), same = id === s.pane;
       if (o?.alongside && s.open && !same) { set({ open: true, second: id, picking: false }); return; }
-      if (s.second && tabOf(s.second) === tabOf(id) && !same) { set({ open: true, picking: false }); return; }   // (already on show as the second: nothing changes)
-      // a tab shows that instrument alone (the Pressure tab keeps the view it was on: Along the circuit / Over time swap in place and keep the second one)
+      if (s.second === id && !same) { set({ open: true, picking: false }); return; }   // (already on show as the second: nothing changes)
+      // a tab shows that instrument alone
       set({ open: true, pane: id, picking: false, second: same ? s.second : null, sheetSize: s.open ? s.sheetSize : 0 });
       remember();
     },
@@ -78,7 +78,7 @@ export const useTests = create<TestsStore>((set, get) => {
       if (s.second) { set({ second: null, picking: false }); return; }
       set({ picking: !s.picking });
     },
-    pickSecond: (id) => { const s = get(); if (!PANES[id] || tabOf(id) === tabOf(s.pane)) { set({ picking: false }); return; } set({ second: id, picking: false }); },
+    pickSecond: (id) => { const s = get(); if (!PANES[id] || id === s.pane) { set({ picking: false }); return; } set({ second: id, picking: false }); },
     back: () => { const s = get(); if (s.picking) set({ picking: false }); else if (s.state === 'focus') set({ state: 'open' }); else get().close(); },
     endPick: () => { if (get().picking) set({ picking: false }); },
     setSize: (o) => { set({ ...(o.h !== undefined ? { heightRatio: o.h } : {}), ...(o.w !== undefined ? { widthPx: o.w } : {}) }); remember(); },
