@@ -72,6 +72,9 @@ export function spec(sel: string): [number, number, number] {
   c += (s.match(/(^|[\s>+~])[a-z][\w-]*/gi) ?? []).length + (s.match(/::[\w-]+/g) ?? []).length;
   return [a, b, c];
 }
+/** The cascade's layers, first to last (styles/tokens.css). An ordinary declaration in a later layer wins whatever the specificity; an unlayered rule is above every layer. */
+export const LAYER_ORDER = ['tokens', 'base', 'shell', 'components', 'humanized', 'a11y'];
+export const layerRank = (r: { layer?: string }): number => (r.layer ? LAYER_ORDER.indexOf(r.layer) : LAYER_ORDER.length);
 export const cmpSpec = (x: number[], y: number[]): number => x[0]! - y[0]! || x[1]! - y[1]! || x[2]! - y[2]!;
 
 /** A selector list split at its top-level commas (not those inside :is(), :not(), [attr] or quotes). */

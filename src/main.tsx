@@ -5,7 +5,7 @@
 // The first names the cascade's layers once, in order (first line of styles/tokens.css): a layer is placed where first named, so no sheet is read before it (tests/css-layers.test.ts).
 // (the app's base stylesheets, src/ui/styles, begun as the 2D app's: the lifted chrome is styled by them)
 import './ui/styles/index.css';
-// (in the `base` layer, so its place among the sheets decides nothing)
+// (the page rules: in the `components` layer with the sheets it restates, where specificity and then order decide, as the build has always loaded it, after them)
 import './ui/shell/global.css';
 import './boot/started.ts';
 import { engineBooted } from './boot/engine-start.ts';   // (second, before any other module is evaluated: the engine's worker computes the first patient while the main thread builds the scene; boot/engine-start.ts)

@@ -14,7 +14,6 @@ const ORDER = 'tokens, base, shell, components, humanized, a11y';
 /** Which layer each sheet that is not a plain component sheet belongs in. Everything else is `components` until it is reconciled with the shell (see tokens.css). */
 const LAYER_OF: Record<string, string> = {
   'ui/styles/tokens.css': 'tokens',
-  'ui/shell/global.css': 'base', 'ui/shell/ease.css': 'base',
   'ui/humanized.css': 'humanized', 'ui/glass.css': 'humanized',
   'ui/shell/focus-ring.css': 'a11y', 'ui/a11y/a11y.css': 'a11y', 'ui/a11y/reduced.css': 'a11y',
 };

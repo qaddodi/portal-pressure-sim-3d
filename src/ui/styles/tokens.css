@@ -3,7 +3,9 @@
    (`@layer components { … }`). This is the only line that names the order, and a layer is placed where it is first named, so this file is imported before every other sheet (main.tsx
    first, styles/index.css first) and nothing may name a layer before it. tests/css-layers.test.ts holds all of this.
      tokens      the design tokens: custom properties only (this file).
-     base        what is true of every page before any component: the reset, the page, the zero-weight easing (shell/global.css, shell/ease.css).
+     base        what is true of every page before any component. Empty today: the page rules (shell/global.css) and the zero-weight easing (shell/ease.css) restate the lifted 2D sheets' universal
+                 rules and each other by specificity and order (`input { user-select: text }` over `* { user-select: none }`; the look glide's `*` over the easing's `:where` list), and a lower
+                 layer would lose every one of those. They share `components` with them.
      shell       the app's frame: the bars, the dock, the sheets, the menus. Empty today: the shell's sheets and the lifted 2D sheets restate each other by specificity in both directions
                  (a shell rule beats a card's, a card's beats the shell's), so a boundary between them would change the look of about a hundred rules. They share `components` until they are reconciled.
      components  every card, chart, surface, bar and deck: the lifted 2D sheets (styles/app-*.css and the rest) and the 3D sheets of each part.
@@ -213,7 +215,7 @@
   --accent-line: rgba(46, 75, 184, .34);
   --focus: #2E4BB8;
   --ok: #157A58;
-  --caution: #B07A0A;
+  --caution: #8F6208;   /* (Light's amber, deepened for text: #B07A0A was 3.55:1 on the card, #8F6208 is 5.1:1 (Opus 5.5 call, Plan 39). Soft keeps its own #845200 and the dark looks their own #F0B43C below; looks.ts holds the same value for the figure, the charts and tests/colour-tokens.test.ts. It lived in css3d-over-2d.css, a layer above the tokens, where it beat Soft's and Dark's own) */
   --danger: #C23F2A;
   --critical: #85190F;
   --info: #2E4BB8;

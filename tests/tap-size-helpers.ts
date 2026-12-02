@@ -3,7 +3,7 @@
 // A reader of rules, not a layout engine: a height that no rule states is estimated from font size, line height, padding and border and marked as estimated.
 import { readFileSync, readdirSync } from 'node:fs';
 import { layoutClassOf } from '../src/ui/layout/rules2d.ts';
-import { parseCss, stylesheets, splitSel, spec, cmpSpec, type Rule } from './css-parse.ts';
+import { parseCss, stylesheets, splitSel, spec, cmpSpec, layerRank, type Rule } from './css-parse.ts';
 
 export const TOUCH_MIN = 44, MOUSE_MIN = 36;
 export interface Device { id: 'phone' | 'ipad' | 'mouse'; w: number; h: number; coarse: boolean }
@@ -210,7 +210,7 @@ export function measure(): { controls: Control[]; scanned: number; tappable: num
     for (const d of DEVICES) {
       const vars = varsOf[d.id];
       const live = (w: Row): boolean => applies(w, e) && mediaOk(w.rule.ctx, d);
-      const cas = rows.filter((w) => !w.c.pseudoEl && live(w)).sort((a, b) => cmpSpec(a.spec, b.spec) || a.rule.order - b.rule.order);
+      const cas = rows.filter((w) => !w.c.pseudoEl && live(w)).sort((a, b) => layerRank(a.rule) - layerRank(b.rule) || cmpSpec(a.spec, b.spec) || a.rule.order - b.rule.order);
       const get = (...names: string[]): string | undefined => { let v: string | undefined; for (const w of cas) for (const dc of w.rule.decls) if (names.includes(dc.prop)) v = dc.value; return v; };
       const getAll = (): Map<string, string> => { const m = new Map<string, string>(); for (const w of cas) for (const dc of w.rule.decls) m.set(dc.prop, dc.value); return m; };
       const p = getAll();
@@ -235,7 +235,7 @@ export function measure(): { controls: Control[]; scanned: number; tappable: num
       // the invisible ring a coarse pointer gets: a ::before / ::after with negative inset
       let ringH: number | null = null, ringW: number | null = null;
       if (d.coarse) {
-        const ring = rows.filter((x) => x.c.pseudoEl && live(x) && x.rule.decls.some((dc) => dc.prop === 'content')).sort((a, b) => cmpSpec(a.spec, b.spec) || a.rule.order - b.rule.order);
+        const ring = rows.filter((x) => x.c.pseudoEl && live(x) && x.rule.decls.some((dc) => dc.prop === 'content')).sort((a, b) => layerRank(a.rule) - layerRank(b.rule) || cmpSpec(a.spec, b.spec) || a.rule.order - b.rule.order);
         let t = 0, r = 0, b = 0, l = 0, any = false;
         for (const x of ring) for (const dc of x.rule.decls) {
           if (dc.prop === 'inset') { const s = sides(dc.value, vars); if (s) { [t, r, b, l] = s; any = true; } }

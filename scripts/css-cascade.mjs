@@ -6,6 +6,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { layoutsOf } from './layout-prefix.mjs';
 
+/** The cascade's layers, first to last (styles/tokens.css names them; scripts/css-layers.mjs). A later layer wins an ordinary tie, an earlier one an `!important` tie. */
+export const LAYER_ORDER = ['tokens', 'base', 'shell', 'components', 'humanized', 'a11y'];
+
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
   const u = new URL(d.name + (d.isDirectory() ? '/' : ''), dir);
@@ -18,6 +21,7 @@ export function loadRules(root = new URL('../src/', import.meta.url)) {
   const rules = []; let order = 0;
   for (const f of walk(root).sort((a, b) => a.pathname.localeCompare(b.pathname))) {
     const css = strip(readFileSync(f, 'utf8'));
+    const layer = LAYER_ORDER.indexOf(/^\s*@layer\s+([\w-]+)\s*\{/m.exec(css.replace(/@layer[^{;]*;/g, ''))?.[1] ?? '');   // (a sheet is one layer, as its first and last line; -1: none, which an unlayered rule would beat)
     for (const m of css.matchAll(/([^{}@;][^{}]*)\{([^{}]*)\}/g)) {
       const decls = new Map();
       for (const d of splitTop(m[2], ';')) {
@@ -26,7 +30,7 @@ export function loadRules(root = new URL('../src/', import.meta.url)) {
         if (important) value = value.replace(/\s*!important\s*$/, '');
         decls.set(prop, { value, important });
       }
-      for (const sel of splitTop(layoutsOf(m[1].trim()).sel, ',')) rules.push({ selector: sel, decls, order: order++, file: f.pathname.split('/src/')[1] });
+      for (const sel of splitTop(layoutsOf(m[1].trim()).sel, ',')) rules.push({ selector: sel, decls, order: order++, layer, file: f.pathname.split('/src/')[1] });
     }
   }
   return rules;
@@ -115,8 +119,10 @@ export function resolve(rules, chain, props) {
     for (const r of rules) {
       const d = r.decls.get(p);
       if (!d || !matches(r.selector, nodes)) continue;
-      const key = { imp: d.important ? 1 : 0, spec: specificity(r.selector), order: r.order };
-      if (!best || key.imp > best.key.imp || (key.imp === best.key.imp && (cmp(key.spec, best.key.spec) > 0 || (cmp(key.spec, best.key.spec) === 0 && key.order > best.key.order)))) best = { key, value: d.value, rule: r };
+      // the winner: `!important` first, then the layer (the later one for an ordinary declaration, the earlier one for an important one; an unlayered rule is above them all, and below them all when important), then specificity, then source order
+      const key = { imp: d.important ? 1 : 0, layer: r.layer < 0 ? (d.important ? -1 : LAYER_ORDER.length) : (d.important ? -r.layer : r.layer), spec: specificity(r.selector), order: r.order };
+      const beats = (a, b) => a.imp - b.imp || a.layer - b.layer || cmp(a.spec, b.spec) || a.order - b.order;
+      if (!best || beats(key, best.key) > 0) best = { key, value: d.value, rule: r };
     }
     out[p] = best ? best.value : null;
     out[p + ':rule'] = best ? `${best.rule.file}: ${best.rule.selector}` : null;
