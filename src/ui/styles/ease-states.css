@@ -12,5 +12,6 @@
 
 /* A newer build is out: the build row at the top of Settings (its "Update now"), and the Settings gear / tab, take the accent (colour only: no glow, dot or badge); it eases in and back like every colour. */
 .menu-item.upd-ready { color: var(--accent); font-weight: 600; transition: color var(--d-small) var(--ease-arrive); }
-.menu-item.upd-ready .kb { color: var(--accent); }   /* (the row's action, "Update now", at its end) */
+.menu-item.upd-ready, .menu-item.menu-static.upd-ready { color: var(--accent); }
+.menu-item.upd-ready .kb { color: var(--accent); }   /* (a row's action at its end) */
 .ib.upd-ready, .nb-tab.upd-ready { color: var(--accent); transition: color var(--d-small) var(--ease-arrive); }

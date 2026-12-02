@@ -1,6 +1,8 @@
 // The shell's icons: one stroke family (24 px grid, 1.8 stroke, round caps), drawn as inline paths so nothing loads and nothing flashes in.
 const P: Record<string, string> = {
   menu: 'M4 7h16M4 12h16M4 17h10',
+  // (two sheets, the front one whole: copy)
+  copy: 'M9 9h10v11H9zM15 9V5H5v11h4',
   // Cards (owner, 1 Dec 2026 5:55 PM: the line chart "doesn't make any sense"): two stacked cards, the front one whole and the back one's edge peeking out at its left and foot
   cards: 'M9.5 3.5h7.5a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5H9.5A2.5 2.5 0 0 1 7 15V6a2.5 2.5 0 0 1 2.5-2.5zM4.5 7.5v10a2.5 2.5 0 0 0 2.5 2.5h9',
   // (the case bar's stop to stop, and its Look closer rows: a view or a Tests card, ui/case)
