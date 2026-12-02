@@ -5,7 +5,7 @@ import test from 'node:test';
 import { shaderText } from './shader-text.ts';
 import assert from 'node:assert/strict';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
-import { cellDataSteps, sdAt, GAP, CELLS_FS } from '../src/scene/lobule/hepatocytes.ts';
+import { cellDataSteps, sdAt, GAP, CELLS_FS, borderHalfPx } from '../src/scene/lobule/hepatocytes.ts';
 import type { CellData } from '../src/scene/lobule/hepatocytes.ts';
 
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -29,7 +29,7 @@ test('wandering borders stay whole: no more separate ink pieces than the straigh
   for (const lay of ['healthy', 'cirrhosis'] as const) {
     const seeds = d[lay].seeds.filter((s) => s.area > 0);
     for (const fw of [0.7, 1.9]) {
-      const h = Math.max(0.6, 0.7 * fw), w = Math.max(1.0, 0.85 * fw), n = Math.floor(300 / fw);
+      const h = Math.max(0.6, 0.7 * fw), w = borderHalfPx(fw, 2), n = Math.floor(300 / fw);
       const pieces = (wander: boolean): number => {
         const mask = new Uint8Array(n * n);
         for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
