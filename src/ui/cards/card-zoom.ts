@@ -45,61 +45,16 @@ export function emptyTap(target: EventTarget | null, card: Element): boolean {
   return true;
 }
 
-interface Styled {
-  style: { setProperty(n: string, v: string): void; removeProperty(n: string): unknown; getPropertyValue?(n: string): string };
-  getBoundingClientRect(): Box;
-  contains?(n: unknown): boolean;
-  closest?(sel: string): Styled | null;
-}
+interface Styled { style: { setProperty(n: string, v: string): void; removeProperty(n: string): unknown }; getBoundingClientRect(): Box; contains?(n: unknown): boolean }
 /** An element that takes an attribute (a ladder's panel and its card, while the panel is zoomed). */
 interface Attr { setAttribute(n: string, v: string): void; removeAttribute(n: string): void }
 interface Rider { els: Styled[]; rest: Box; focus: boolean; unit: number }
 interface Run { from: Cur; to: Cur; elapsed: number; ms: number; done: () => void; into: boolean }
 type Mark = { dataset: Record<string, string | undefined> };
-interface Settled { els: { el: Styled; now: string }[]; pos: { el: Styled; was: string; to: string }[] }
-/** The inline custom property a settled card carries its growth in (charts/fit.ts scaleOf reads it as it reads `scale`; a write of it is never a change of size). */
-export const SCALE_VAR = '--zoom-s';
 
 export function createCardZoom(clock: Clock = theClock) {
-  let st: { riders: Rider[]; plan: Cur; cur: Cur; cx: number; cy: number; run: Run | null; closing: Promise<void> | null; veil: { classList: { add(c: string): void; remove(c: string): void } } | null; mark: Mark | null; cell: { cell: Attr; card: Attr | null } | null; held: ZoomHolder; settled: Settled | null } | null = null;
+  let st: { riders: Rider[]; plan: Cur; cur: Cur; cx: number; cy: number; run: Run | null; closing: Promise<void> | null; veil: { classList: { add(c: string): void; remove(c: string): void } } | null; mark: Mark | null; cell: { cell: Attr; card: Attr | null } | null; held: ZoomHolder } | null = null;
   let hold: Hold | null = null, off: (() => void) | null = null;
-  /**
-   * The glide in has landed: the cards stand as ONE 2D `transform` (translate then scale, the same matrix the `translate` and `scale` properties made) and their carriers' `translate3d` is a plain
-   * `translate`. Safari draws a layer of its own at the size it first saw and stretches that picture; it follows a `transform` it can read, not the individual `scale` property, and a 3D transform on
-   * the carrier keeps the whole card in a layer of its own (Mohammad, 2 Dec, Safari: the landed zoom was still the resting card's picture, soft). Undone before the glide home and at the end.
-   */
-  const settle = (z: NonNullable<typeof st>) => {
-    if (z.settled) return;
-    const c = z.cur, back: Settled = { els: [], pos: [] };
-    for (const r of z.riders) for (const el of r.els) {
-      // (a rider the rail holds a transform on keeps the properties: the two never share one)
-      if (!el.style.getPropertyValue || el.style.getPropertyValue('transform')) continue;
-      const now = `translate(${(c.dx / r.unit).toFixed(2)}px, ${(c.dy / r.unit).toFixed(2)}px) scale(${c.s.toFixed(4)})`;
-      el.style.removeProperty('translate'); el.style.removeProperty('scale');
-      el.style.setProperty('transform', now); el.style.setProperty(SCALE_VAR, c.s.toFixed(4));
-      back.els.push({ el, now });
-      const pos = el.closest?.('.dk-pos');
-      if (pos && !back.pos.some((b) => b.el === pos)) {
-        const was = pos.style.getPropertyValue?.('transform') ?? '', m = /^translate3d\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px,\s*0(?:px)?\s*\)$/.exec(was);
-        if (m) { const to = `translate(${m[1]}px, ${m[2]}px)`; pos.style.setProperty('transform', to); back.pos.push({ el: pos, was, to }); }
-      }
-    }
-    z.settled = back;
-  };
-  const unsettle = (z: NonNullable<typeof st>) => {
-    const b = z.settled;
-    if (!b) return;
-    z.settled = null;
-    const c = z.cur;
-    for (const { el, now } of b.els) {
-      // (only what this wrote is taken back: a transform written since is the rail's)
-      if (el.style.getPropertyValue?.('transform') === now || el.style.getPropertyValue?.('transform') === '') el.style.removeProperty('transform');
-      el.style.removeProperty(SCALE_VAR);
-      const r = z.riders.find((x) => x.els.includes(el))!;
-      el.style.setProperty('translate', `${(c.dx / r.unit).toFixed(2)}px ${(c.dy / r.unit).toFixed(2)}px`); el.style.setProperty('scale', c.s.toFixed(4));
-    }
-    for (const { el, was, to } of b.pos) if (el.style.getPropertyValue?.('transform') === to) el.style.setProperty('transform', was);
-  };
   const lerp = (r: Run, e: number): Cur => ({ dx: r.from.dx + (r.to.dx - r.from.dx) * e, dy: r.from.dy + (r.to.dy - r.from.dy) * e, s: r.from.s + (r.to.s - r.from.s) * e });
   const paint = () => {
     if (!st) return;
@@ -122,10 +77,7 @@ export function createCardZoom(clock: Clock = theClock) {
   const wake = () => { if (!off) off = clock.on('tween', step, 30); if (!hold) hold = clock.hold('card-zoom', DOM); };
   const sleep = () => { hold?.release(); hold = null; off?.(); off = null; };
   /** The glide in has landed: body[data-card-zoom] is "up" (it is "" while the zoom glides in, "back" while it glides home, absent at rest: the Doppler's own layer goes only while it stands still, css3d-over-2d.css). */
-  const landed = () => {
-    if (st?.mark && !st.closing) st.mark.dataset.cardZoom = 'up';
-    if (st && !st.closing) settle(st);
-  };
+  const landed = () => { if (st?.mark && !st.closing) st.mark.dataset.cardZoom = 'up'; };
   function drive(to: Cur, ms: number, into = false): Promise<void> {
     return new Promise((done) => {
       if (!st) { done(); return; }
@@ -137,13 +89,9 @@ export function createCardZoom(clock: Clock = theClock) {
   }
   function end() {
     if (!st) return;
-    const s = st;
-    unsettle(s);
-    st = null;
+    const s = st; st = null;
     s.run?.done(); sleep();
-    for (const r of s.riders) for (const el of r.els) {
-      for (const n of ['translate', 'scale', 'transform-origin', SCALE_VAR]) el.style.removeProperty(n);
-    }
+    for (const r of s.riders) for (const el of r.els) { el.style.removeProperty('translate'); el.style.removeProperty('scale'); el.style.removeProperty('transform-origin'); }
     s.veil?.classList.remove('on');
     if (s.mark) delete s.mark.dataset.cardZoom;
     if (s.cell) { s.cell.cell.removeAttribute('data-zoomed'); s.cell.card?.removeAttribute('data-cell-zoom'); }
@@ -164,7 +112,7 @@ export function createCardZoom(clock: Clock = theClock) {
       const unit = o.unit && o.unit > 0 ? o.unit : 1;
       const riders: Rider[] = [{ els: o.focus, rest: box, focus: true, unit }, ...o.others.map((els) => ({ els, rest: els[0]!.getBoundingClientRect(), focus: false, unit: 1 }))];
       const held: ZoomHolder = { k: plan.s, els: riders.flatMap((r) => r.els) };
-      st = { riders, plan, cur: { dx: 0, dy: 0, s: 1 }, cx, cy, run: null, closing: null, veil: o.veil ?? null, mark: o.mark ?? null, cell: o.cell ?? null, held, settled: null };
+      st = { riders, plan, cur: { dx: 0, dy: 0, s: 1 }, cx, cy, run: null, closing: null, veil: o.veil ?? null, mark: o.mark ?? null, cell: o.cell ?? null, held };
       for (const r of riders) for (const el of r.els) el.style.setProperty('transform-origin', `${((cx - r.rest.left) / r.unit).toFixed(2)}px ${((cy - r.rest.top) / r.unit).toFixed(2)}px`);
       if (st.mark) st.mark.dataset.cardZoom = '';
       if (st.cell) { st.cell.cell.setAttribute('data-zoomed', ''); st.cell.card?.setAttribute('data-cell-zoom', ''); }
@@ -179,7 +127,6 @@ export function createCardZoom(clock: Clock = theClock) {
       if (!st) return Promise.resolve();
       if (st.closing) return st.closing;
       const s = st;
-      unsettle(s);
       s.veil?.classList.remove('on');
       if (s.mark) s.mark.dataset.cardZoom = 'back';   // (gliding home: the slide pill and the veil come back now, not after the glide: deck-ui.css)
       s.cell?.card?.setAttribute('data-cell-zoom', 'back');   // (the other panels come back up while it glides home: deck-ui.css)

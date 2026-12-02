@@ -24,9 +24,7 @@ export function fitOf(el: Element): number {
 export function scaleOf(el: Element): number {
   let k = 1;
   for (let a: Element | null = el; a && a !== el.ownerDocument.body; a = a.parentElement) {
-    const st = (a as HTMLElement).style;
-    // (the card zoom is the `scale` property while it glides and one `transform` once it has landed, which says its growth in `--zoom-s`: card-zoom.ts settle)
-    const sc = parseFloat(st?.getPropertyValue('scale') ?? '') || parseFloat(st?.getPropertyValue('--zoom-s') ?? '');
+    const sc = parseFloat((a as HTMLElement).style?.getPropertyValue('scale') ?? '');
     if (sc > 0 && Number.isFinite(sc)) k *= sc;
   }
   return k;
@@ -35,7 +33,7 @@ export function scaleOf(el: Element): number {
 /** The box's width in its own pixels: its rect divided by the zoom it lives under (the card's fit, `fitOf`, passed when already read) and by the transform scale (`scaleOf`). */
 export const ownWidth = (el: Element, z: number = fitOf(el)): number => Math.round(el.getBoundingClientRect().width / (z * scaleOf(el)));
 
-const MOTION = /(?:^|;)\s*(?:translate|scale|transform-origin|transform|opacity|--zoom-s)\s*:[^;]*/g;
+const MOTION = /(?:^|;)\s*(?:translate|scale|transform-origin|transform|opacity)\s*:[^;]*/g;
 const stripped = (s: string | null) => (s ?? '').replace(MOTION, '').replace(/[;\s]+/g, ' ').trim();
 /** Whether style attributes changed in something other than motion (`translate`, `scale`, `transform`, `opacity`: the clock's per-frame writes and the card zoom). Those never change the size of a box or the zoom it lives
  *  under, so a pass that looks again "when the card's style changes" ignores them: it ran on every frame of a card zoom and of a rail glide (needs `attributeOldValue`). */
