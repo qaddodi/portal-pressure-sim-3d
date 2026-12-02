@@ -163,9 +163,12 @@
 
 /* diagnostics: bottom-left, never over the controls it measures */
 .sh-diag { position: absolute; left: calc(var(--safe-l, 0px) + var(--m-fps-inset)); bottom: calc(var(--safe-b, 0px) + var(--m-fps-inset) + var(--sh-h) + var(--sheet-gap)); display: flex; flex-direction: column; gap: 4px; pointer-events: none; z-index: 6; }
-.sh-diag-box { margin: 0; padding: 4px 8px; border-radius: var(--r-card); background: rgb(0 0 0 / 0.72); color: #fff; font: var(--t-cap) / 1.35 ui-monospace, Menlo, monospace; white-space: pre-wrap; max-width: min(520px, 92vw);
+/* the breakdown is a panel of its own: it stands no taller than 38% of the screen, scrolls inside, and its Copy button stays at the top while the text moves under it */
+.sh-diag-box { display: flex; flex-direction: column; margin: 0; padding: 4px 8px 6px; border-radius: var(--r-card); background: rgb(0 0 0 / 0.72); color: #fff; font: var(--t-cap) / 1.35 ui-monospace, Menlo, monospace; max-width: min(520px, 92vw); max-height: 38vh; overflow: hidden;
   opacity: 0; visibility: hidden; transition: opacity var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small); }
-.sh-diag-box[data-on="true"] { opacity: 1; visibility: visible; transition-delay: 0s; }
+.sh-diag-text { margin: 4px 0 0; white-space: pre-wrap; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; min-height: 0; }
+.sh-diag-copy { flex: none; align-self: flex-start; }
+.sh-diag-box[data-on="true"] { opacity: 1; visibility: visible; transition-delay: 0s; pointer-events: auto; }
 
 
 /* ════════ the 2D app's chrome, from its stylesheets (every number is in metrics.ts with the rule it comes from) ════════ */
