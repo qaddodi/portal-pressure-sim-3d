@@ -12,6 +12,7 @@ import { useShell } from '../store.ts';
 import { useTalkOn } from '../../../state/deck.ts';
 import { useUi } from '../../ui-store.ts';
 import { figureSheet } from '../room.ts';
+import { showRows } from '../show-rows.ts';
 import { runFeature } from '../features.ts';
 import { cardFor, normalizeSel, type Verb } from '../../action/cards.ts';
 import { snapOf, sameSnap, type Snap } from '../../action/snap.ts';
@@ -88,9 +89,10 @@ export function ContextMenu() {
     return { verbs, labels, on, links, linkVerbs };
   }, [card, snap]);
   const organ = card?.sel.type === 'organ' ? card.sel.id : undefined;
+  const show = showRows(view, useUi((s) => s.vp.h));
   const groups = useMemo(() => (k ? groupsFor({
-    kind, view, verbs: shows.verbs, labels: shows.labels, on: shows.on, links: shows.links, edge: card?.edge, organ, touch: k.at.touch, talk, lobuleLayers: view === 'lobule' || view === 'sinusoid',
-  }) : []), [k, view, shows, card, organ, kind, talk]);
+    kind, view, verbs: shows.verbs, labels: shows.labels, on: shows.on, links: shows.links, edge: card?.edge, organ, touch: k.at.touch, talk, show,
+  }) : []), [k, view, shows, card, organ, kind, talk, show]);
   const rows = useMemo(() => flatRows(groups), [groups]);
   const close = closeContextMenu;
   useOutsidePress(open && !sheet, [ref], close);

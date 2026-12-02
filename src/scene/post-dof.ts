@@ -56,6 +56,21 @@ export const DOF_MAX_FRAC = 0.005, DOF_SPAN = 0.35;
 export const DOF_SLAB_LOBULE = 0.75 * LOBULE_T * LOBULE_SCALE, DOF_SLAB_SINUSOID = 1.0 * SIN_SCALE;
 /** The focus band's biggest circle, as a share of the picture's height (2%: about 34 px on an iPhone's 1688 px). */
 export const DOF_BAND_FRAC = 0.02;
+/** The least run (a share of the picture's height) the band takes from sharp to its biggest circle, whatever the world's own run is on screen.
+ *  The run is a length in the scene, so a close zoom or a wide screen could push most of it past the picture's edge and leave a wall of blur
+ *  at the sharp band's end (Mohammad 2 Dec 2026: "the far away blur in the sinusoid view, the change is abrupt"). */
+export const DOF_BAND_RUN_MIN = 0.2;
+/** The blur's rise from the sharp band to its biggest circle, over `t` (0 at the band's edge .. 1 at the run's end): an ease in AND out, no slope at the edge,
+ *  so the blur grows from nothing. It used to ease OUT, `t * (2 - t)`, which starts at twice the average slope and reads as a line where sharp turns blurred.
+ *  The gather's `bandCoc` is this, line for line. */
+export const bandEase = (t: number): number => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
+/** How much of the half-size blur is laid over the picture, for the gather's alpha `a` (the circle over the biggest circle, 0 .. 1): from none, so no step where
+ *  the blur starts (it used to wait until `a` = 0.1, then rise to whole by 0.5). The half-size copy is a touch softer than the full-size picture even with no
+ *  circle at all, so it is eased in from nothing rather than switched on. The mix shader's `smoothstep(DOF_MIX_FROM, DOF_MIX_TO, a)` is `mixWeight`. */
+export const DOF_MIX_FROM = 0, DOF_MIX_TO = 0.5;
+export const mixWeight = (a: number): number => smooth(DOF_MIX_FROM, DOF_MIX_TO, a);
+/** The run (px) the band takes from sharp to whole for a world run of `run` px on a picture `h` px high. */
+export const bandRunPx = (run: number, h: number): number => Math.max(run, DOF_BAND_RUN_MIN * h, 1);
 /** The whole-screen blur of the Anatomy <-> Lobule move, at its peak (the Sinusoid's focus pull holds more, sinusoid3d FOCUS_PEAK, owner 27 Nov). */
 export const DOF_DIVE_PEAK = 0.4;
 /** The blur over a lobule the move only passes through (Anatomy <-> Sinusoid), at its peak: stronger than the landing dive's
@@ -155,7 +170,8 @@ float bandCoc(vec2 uv) {
   if (bandK.w <= 0.0) return 0.0;
   vec2 p = uv / texel;
   float d = abs(dot(band.xy, p) - band.z);
-  float t = clamp((d - bandK.x) / max(bandK.y, 1e-3), 0.0, 1.0), k = t * (2.0 - t);   // (eases out: the blur comes in quickly past the sharp band, then settles)
+  // (eases in and out, bandEase: the blur grows from nothing past the sharp band, no line where it starts)
+  float t = clamp((d - bandK.x) / max(bandK.y, 1e-3), 0.0, 1.0), k = t * t * (3.0 - 2.0 * t);
   if (bandAK.y > 0.0) k = max(k, smoothstep(bandAK.x, bandAK.x + bandAK.y, abs(dot(bandA.xy, p) - bandA.z)));
   return mix(1.0, k, bandO) * bandK.z * bandK.w;
 }
@@ -199,7 +215,7 @@ uniform sampler2D tBlur;
 varying vec2 vUv;
 void main() {
   vec4 b = texture2D(tBlur, vUv);
-  float w = smoothstep(0.1, 0.5, b.a);
+  float w = smoothstep(${DOF_MIX_FROM.toFixed(1)}, ${DOF_MIX_TO.toFixed(1)}, b.a);   // (mixWeight: from none, so the blur's start is never a step)
   if (w <= 0.0) discard;
   gl_FragColor = vec4(b.rgb, w);
 }`;
@@ -286,7 +302,7 @@ export class PostDof {
     const d0 = Math.abs(nx * px(e0, _c).x + ny * _c.y - c), d1 = Math.abs(nx * px(e1, _c).x + ny * _c.y - c);
     const u = this.gather.uniforms;
     (u.band!.value as Vector4).set(nx, ny, c, 0);
-    (u.bandK!.value as Vector4).set(d0, Math.max(d1 - d0, 1), DOF_BAND_FRAC * h, k);
+    (u.bandK!.value as Vector4).set(d0, bandRunPx(d1 - d0, h), DOF_BAND_FRAC * h, k);
     if (ends) {
       const tx = dx / l, ty = dy / l, cm = tx * px(ends.mid, _c).x + ty * _c.y;
       const g0 = Math.abs(tx * px(ends.f0, _c).x + ty * _c.y - cm), g1 = Math.abs(tx * px(ends.f1, _c).x + ty * _c.y - cm);

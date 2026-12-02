@@ -4,11 +4,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PerspectiveCamera, Plane, Raycaster, Vector2, Vector3, Vector4, WebGLRenderTarget, type Material } from 'three';
-import { DOF_COPY_FS, DOF_GATHER_FS, DOF_MAX_FRAC, DOF_MIN_WIDTH, DOF_MIX_FS, DOF_SPAN, DOF_TAPS, PostDof, cocPx, dofAllowed, dofShare, planeUniform, type DofEnv } from '../src/scene/post-dof.ts';
+import { DOF_BAND_RUN_MIN, DOF_COPY_FS, DOF_GATHER_FS, DOF_MAX_FRAC, DOF_MIN_WIDTH, DOF_MIX_FROM, DOF_MIX_FS, DOF_MIX_TO, DOF_SPAN, DOF_TAPS, PostDof, bandEase, bandRunPx, cocPx, dofAllowed, dofShare, mixWeight, planeUniform, type DofEnv } from '../src/scene/post-dof.ts';
 import { PostAA } from '../src/scene/post-aa.ts';
 import { installShaderGuard } from '../src/debug/shader-guard.ts';
 import { GL_FILES, namedSources, rawPrograms } from '../src/debug/gl-registry.ts';
 import { sceneSource } from './helpers/scene-source.ts';
+import { shaderText } from './shader-text.ts';
 
 const MAC: DofEnv = { coarsePointer: false, hover: true, width: 1440, reducedMotion: false, touchMac: false };
 const gl = (w: number, h: number) => ({ getDrawingBufferSize: (v: Vector2) => v.set(w, h) });
@@ -227,4 +228,60 @@ test('the focus band: drawn without a depth texture (every device), sharp on its
   assert.ok(bk.x > 0 && bk.y > 0 && bk.z > 0, 'sharp half width, a run, a biggest circle');
   assert.equal(d.bandFrame(cam, new Vector3(), new Vector3(), new Vector3(), new Vector3(), 1000, 1000, 0), 0, 'strength 0: none');
   assert.match(DOF_GATHER_FS, /bandCoc/);
+});
+
+// ---- the ramp from sharp to blurred is gradual (Mohammad 2 Dec 2026: "the far away blur in the sinusoid view, the change is abrupt") ------------------------------------------------------------
+// The root: the blur's rise past the sharp band eased OUT (`t * (2 - t)`: twice the average slope at its first pixel) and the mix laid the half-size blur over the picture only from a circle of 10% of the biggest
+// (`smoothstep(0.1, 0.5, a)`), so the picture went from sharp to half-blurred in a few dozen pixels, and a run that fell mostly off a close or wide picture left it a wall. Both live in the shared pass, so the
+// sinusoid's band, the dive's whole-screen blur and the lobule's far plates (the depth's circle, the same mix) all share the fix.
+
+/** What the eye sees at distance `d` px past the sharp band: the band's circle (a share of its biggest) times how much of the blur is laid over (the mix reads that circle as its alpha). */
+const seen = (d: number, run: number): number => { const k = bandEase(d / run); return k * mixWeight(k); };
+
+test('the band\'s rise starts from no slope and has no steep stretch: the same shape as the shader, line for line', () => {
+  assert.match(shaderText(DOF_GATHER_FS), /k = t \* t \* \(3\.0 - 2\.0 \* t\);/, 'the shader eases in and out');
+  assert.doesNotMatch(shaderText(DOF_GATHER_FS), /k = t \* \(2\.0 - t\)/, 'not the old ease-out, which starts at twice the average slope');
+  assert.equal(bandEase(0), 0); assert.equal(bandEase(1), 1); assert.equal(bandEase(-3), 0); assert.equal(bandEase(7), 1);
+  for (let i = 0; i <= 200; i++) { const t = i / 200, e = bandEase(t); assert.ok(Math.abs(e - t * t * (3 - 2 * t)) < 1e-12); }
+  const slope = (t: number) => (bandEase(t + 1e-4) - bandEase(t)) / 1e-4;
+  assert.ok(slope(0) < 1e-3, `no slope at the edge: ${slope(0)}`);
+  assert.ok(slope(1 - 1e-4) < 1e-2, 'and none where it reaches the biggest circle');
+  for (let i = 0; i <= 100; i++) assert.ok(slope(i / 100) <= 1.5 + 1e-3, 'never steeper than 1.5 times the average');
+});
+
+test('the mix lays the blur over from nothing: no step where it starts', () => {
+  assert.match(shaderText(DOF_MIX_FS), /smoothstep\(0\.0, 0\.5, b\.a\)/, 'the shader reads the same numbers as mixWeight');
+  assert.equal(DOF_MIX_FROM, 0, 'from a circle of nothing (it was 0.1: nothing at all, then a rise)');
+  assert.equal(mixWeight(0), 0); assert.equal(mixWeight(DOF_MIX_TO), 1); assert.equal(mixWeight(1), 1);
+  assert.ok(mixWeight(0.01) < 0.01, 'a hair of circle is a hair of blur');
+  for (let i = 0; i < 1000; i++) assert.ok(mixWeight((i + 1) / 1000) >= mixWeight(i / 1000), 'never goes back');
+});
+
+test('what is seen rises smoothly past the sharp band at every run: no pixel step, no line (any picture size, any zoom)', () => {
+  // a step is one pixel's change in what is seen (a share of the biggest circle): a line reads when it is a large part of the whole ramp in one pixel. The old curve's worst pixel was 3.1 times the average at a 335 px run, and it came right at the start.
+  for (const run of [60, 120, 200, 335, 600, 1200]) {
+    let worst = 0, prev = 0;
+    for (let d = 1; d <= run; d++) { const v = seen(d, run); assert.ok(v >= prev - 1e-12, 'never goes back'); worst = Math.max(worst, v - prev); prev = v; }
+    assert.ok(Math.abs(prev - 1) < 1e-9, 'whole at the end of the run');
+    assert.ok(worst * run <= 2.6, `at a run of ${run} px the worst pixel moves ${(worst * 100).toFixed(2)}% (${(worst * run).toFixed(2)} times the average)`);
+    // and the first stretch is gentle: a tenth of the run in, less than 1% of the blur is seen (the old curve had 2.5% there, 41% a quarter in)
+    assert.ok(seen(run * 0.1, run) < 0.01, `a tenth in: ${seen(run * 0.1, run)}`);
+    assert.ok(seen(run * 0.25, run) < 0.1, `a quarter in: ${seen(run * 0.25, run)}`);
+  }
+  // the old way, kept here to show the test would have failed: the ease-out times the 0.1..0.5 gate
+  const old = (d: number, run: number) => { const t = Math.min(1, d / run), k = t * (2 - t), w = Math.min(1, Math.max(0, (k - 0.1) / 0.4)); return k * w * w * (3 - 2 * w); };
+  assert.ok(old(335 * 0.25, 335) > 0.1, 'the old curve had more than a tenth of the blur a quarter of the way in');
+});
+
+test('the run is never narrower than a share of the picture, so it is gradual on every screen size and aspect', () => {
+  assert.equal(bandRunPx(30, 1000), DOF_BAND_RUN_MIN * 1000, 'a short world run is stretched to the share');
+  assert.equal(bandRunPx(500, 1000), 500, 'a long one is kept');
+  assert.equal(bandRunPx(0, 0), 1, 'never zero');
+  for (const h of [600, 844, 1000, 1688, 2200]) assert.ok(bandRunPx(0, h) >= DOF_BAND_RUN_MIN * h);
+  const d = new PostDof(() => false, null);
+  const cam = new PerspectiveCamera(40, 1, 0.1, 100); cam.position.set(0, 0, 10); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+  // a world run of one pixel: sharp half width at 0.5 units, whole 0.01 units farther, on a picture 1000 px high
+  d.bandFrame(cam, new Vector3(-1, 0, 0), new Vector3(1, 0, 0), new Vector3(0, 0.5, 0), new Vector3(0, 0.51, 0), 1000, 1000, 1);
+  const bk = d.gather.uniforms.bandK!.value as Vector4;
+  assert.ok(bk.y >= DOF_BAND_RUN_MIN * 1000 - 1e-9, `bandFrame hands the shader the stretched run: ${bk.y}`);
 });

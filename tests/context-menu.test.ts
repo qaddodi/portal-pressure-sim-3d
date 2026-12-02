@@ -6,12 +6,13 @@ import { readFileSync } from 'node:fs';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
 import { cardFor, normalizeSel } from '../src/ui/action/cards.ts';
 import { CM_WORDS, LIVER_VESSELS, ROW_CHARS, flatRows, groupsFor, menuLabel, placeFloat, type CmInput, type CmKind } from '../src/ui/shell/context-menu/model.ts';
+import { showRows } from '../src/ui/shell/show-rows.ts';
 import { createGestures, HOLD_MS, type GestureEnv, type GestureHost } from '../src/scene/gesture/controller.ts';
 import { cardKeys, focusCardVerb } from '../src/ui/action/card-keys.ts';
 import { openContextMenu, closeContextMenu, useContextMenu } from '../src/ui/shell/context-menu/store.ts';
 
 const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-const VIEWS = ['anatomic', 'circuit', 'lobule', 'sinusoid'];
+const VIEWS = ['anatomic', 'circuit', 'lobule', 'sinusoid'] as const;
 const ids = (g: ReturnType<typeof groupsFor>) => flatRows(g).map((r) => r.id);
 
 /** What the menu is given for an organ: its card's verbs, words, links, as the menu reads them (switches off). */
@@ -81,12 +82,14 @@ test('an organ, a lobule part and empty space: their own rows; empty space leads
   const part = groupsFor({ kind: 'lobule', view: 'lobule', verbs: new Set() });
   assert.deepEqual(ids(part), ['open', 'sinusoid', 'up']);
   assert.equal(flatRows(part).at(-1)!.label, 'Back to the anatomy');
-  const want: Record<string, string[]> = { anatomic: ['reset', 'layers'], circuit: ['reset', 'layers'], lobule: ['reset', 'layers', 'up'], sinusoid: ['layers', 'up'] };
+  // (the sinusoid has no Show menu, so no Figure row: show-rows.ts)
+  const want: Record<string, string[]> = { anatomic: ['reset', 'layers'], circuit: ['reset', 'layers'], lobule: ['reset', 'layers', 'up'], sinusoid: ['up'] };
   for (const view of VIEWS) {
-    const empty = groupsFor({ kind: 'empty', view, verbs: new Set(), lobuleLayers: view === 'lobule' || view === 'sinusoid' });
+    const empty = groupsFor({ kind: 'empty', view, verbs: new Set(), show: showRows(view, 800) });
     assert.deepEqual(ids(empty), want[view], view);
   }
-  assert.equal(flatRows(groupsFor({ kind: 'empty', view: 'lobule', verbs: new Set(), lobuleLayers: true }))[1]!.label, 'Zones, Lymph, Bile, Stain');
+  assert.equal(flatRows(groupsFor({ kind: 'empty', view: 'lobule', verbs: new Set(), show: showRows('lobule', 400) }))[1]!.label, 'Zones, Lymph, Bile, Stain');   // (no stain pill under 500 px high: Stain stays in Show)
+  assert.equal(flatRows(groupsFor({ kind: 'empty', view: 'lobule', verbs: new Set(), show: showRows('lobule', 800) }))[1]!.label, 'Zones, Lymph, Bile', 'the pill carries the stain');
   assert.equal(flatRows(groupsFor({ kind: 'empty', view: 'anatomic', verbs: new Set() }))[1]!.label, 'Collateral routes');
 });
 

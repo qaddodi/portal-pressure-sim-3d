@@ -682,7 +682,7 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
 .endo-read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; min-width: 0; }
 .endo-read dt { font-size: var(--fs-12); font-weight: 500; color: var(--text-3); line-height: 1.3; }
 .endo-read dd { margin: 0; font-variant-numeric: tabular-nums; }
-.endo-g, .endo-stress { grid-column: 1 / -1; }
+.endo-g { grid-column: 1 / -1; }
 .endo-grade { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: var(--fs-16); color: var(--text-2); }
 .endo-grade b { font-size: 26px; font-weight: 700; line-height: 1.05; letter-spacing: -.01em; color: var(--text); }
 .endo-grade span { font-weight: 600; color: var(--text); }
@@ -695,13 +695,6 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
 .endo-grade[data-sev] :is(b, b:empty + span) { color: var(--sev-ink, var(--text)) !important; }
 /* Stigmata seen: the word in red (no dot). */
 .endo-chip.endo-red[data-on="true"] .endo-chip-v { color: var(--danger-ink); }
-.endo-stress { display: grid; gap: 2px; }
-.endo-stress-v { font-size: var(--fs-14); font-weight: 600; color: var(--text); }
-.endo-bar { position: relative; margin-top: 4px; height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
-.endo-bar i { position: absolute; inset: 0 auto 0 0; width: 100%; translate: -100% 0; border-radius: inherit; background: var(--ok); transition: translate var(--d-surface) var(--ease); }   /* (filled by sliding in inside its track: no width laid out per frame) */
-.endo-bar[data-sev="caution"] i { background: var(--caution); }
-.endo-bar[data-sev="danger"] i { background: var(--danger); }
-.endo-bar[data-sev="critical"] i { background: var(--critical); }
 .endo-tile { padding: 6px 10px; border-radius: var(--r-control); background: var(--surface-2); min-width: 0; }
 .endo-num { font-size: var(--fs-16); font-weight: 600; color: var(--text); white-space: nowrap; }
 .endo-chip { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; min-width: 0; padding: 4px 10px; border-radius: var(--r-control); border: 1px solid var(--hairline); transition: none; }
@@ -710,7 +703,7 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
 /* A chip that is on keeps its fill and gains a 3px edge drawn inside it (856bf8e), so the tile never changes size. */
 .endo-chip[data-on="true"] { border-color: transparent; box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent); }
 .endo-chip.endo-red[data-on="true"] { box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--danger) 55%, transparent); }
-@media (prefers-reduced-motion: reduce) { .endo-bar i { transition: none; } .endo-chip, .endo-grade :is(b, span), .endo-chip-v { transition-property: opacity; } }
+@media (prefers-reduced-motion: reduce) { .endo-chip, .endo-grade :is(b, span), .endo-chip-v { transition-property: opacity; } }
 /* In a narrow card the chips each take a line, so a long red-sign reading still fits. */
 @container (max-width: 449px) {
   .endo-chip { grid-column: 1 / -1; }
@@ -821,7 +814,6 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
   .endo-stage { --stage-min: 110px; }
   .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view { row-gap: 8px; }
   .endo-grade b { font-size: 20px; }
-  .endo-stress-v { font-size: var(--fs-12); }
   .endo-tile, .endo-chip { padding-top: 3px; padding-bottom: 3px; }
   .instrument-workspace .instrument-view.pt .pt-box, .instrument-workspace.float-ui .instrument-view.dop .dop-box { min-height: 100px; }
   .instrument-workspace.float-ui .dock-pane .instrument-view > .chart-box:not(.square) { min-height: 100px; }
