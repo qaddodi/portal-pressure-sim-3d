@@ -13,7 +13,7 @@ import { LSM_CUTS } from '../../engine/hales/portal/lsm-cuts.js';
 import { SSM_CUTS } from '../../engine/hales/portal/ssm-cuts.js';
 import { MAP_BETA_CUT } from '../../engine/hales/portal/kidney-cuts.js';
 import { MEASURE_OF, HVPG, HE_CUTS, laneOf, type LaneId, type Measure } from './measures.ts';
-import type { MarkLine, MedBar, Tone } from './marks.ts';
+import { causesOf, ON_LINE, type MarkLine, type MedBar, type Tone } from './marks.ts';
 import { maxOf, pointsIn, tickStep, valueAt, type Series } from './record.ts';
 import { linearOf, type Pace } from './pace.ts';
 import { beadRoom, dayWord, viewVisit } from './view.ts';
@@ -238,7 +238,14 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const say = (s: Omit<Extract<Shape, { k: 'text' }>, 'k' | 'size' | 'halo'> & { size?: number; halo?: boolean }): void => { const { halo: h, size, ...rest } = s; shapes.push({ k: 'text', size: size ?? fs, ...(h === false ? {} : { halo }), ...rest }); };
 
   // ── what is in the window ──
-  const lines = inp.lines.filter((e) => e.at >= x0 - 1e-6 && e.at <= x1 + 1e-6).sort((a, b) => a.at - b.at);
+  const inWin = (e: MarkLine): boolean => e.at >= x0 - 1e-6 && e.at <= x1 + 1e-6;
+  // what followed what (marks.ts causesOf): a change, or an event nothing caused, is a cause with its line and its words; the events it set off within seconds are marks on the axis
+  // (and a dot on their own line where they are a drawn cut-off crossed), never eight headlines of their own (the Chart rethink, direction A)
+  const causes = causesOf(inp.lines);
+  const followN = new Map(causes.map((c) => [c.head.id, c.follows.filter(inWin).length]));
+  const lines = causes.map((c) => c.head).filter(inWin);
+  const follows = causes.flatMap((c) => c.follows).filter(inWin);
+  const nWord = (e: MarkLine): string => { const n = followN.get(e.id) ?? 0; return n ? (phone ? ` +${n}` : `${n} followed`) : ''; };
   const meds = inp.meds.filter((m) => m.spans.some((s) => (s.to ?? Infinity) >= x0 && s.from <= x1));
   // ── the words over the plot: event labels in rows (a wide card) or upright (a phone) ──
   type Placed = { e: MarkLine; x: number; r: number; w: number; xs?: number; lift?: number; ls?: string[]; plus?: number };
@@ -250,7 +257,7 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     for (const e of lines) {
       // the same event again (Ascites forming, four times) keeps its line and loses its words: the first one says it, History lists every day
       if (e.kind === 'event' && told.has(e.label)) { placed.push({ e, x: X(e.at), r: -1, w: 0 }); continue; }
-      const w = measure(e.label, fs, e.tone === 'change' ? 600 : 500), x = Math.min(X(e.at) + 5, W - 6 - w);
+      const nw = nWord(e), w = measure(e.label, fs, e.tone === 'change' ? 600 : 500) + (nw ? 6 + measure(nw, fs, 500) : 0), x = Math.min(X(e.at) + 5, W - 6 - w);
       let r = 0; while (end[r] != null && end[r]! > x - 8) r++;
       // the rows never stand taller than a quarter of the card (a crowd of events piled rows past the card's top, owner 2 Dec): a label with no room keeps its line and loses its words
       if (r >= maxRows) { placed.push({ e, x: X(e.at), r: -1, w: 0 }); continue; }
@@ -267,7 +274,7 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     for (const e of lines) {
       if (e.kind === 'event' && told.has(e.label)) { placed.push({ e, x: X(e.at), r: -1, w: 0, ls: [] }); continue; }
       told.add(e.label);
-      const wt = e.tone === 'change' ? 600 : 500, one = measure(e.label, fs, wt), ls = one * R2 > capLen ? wrap2(e.label, fs, Math.max(80, capLen / R2 * 0.55)) : [e.label];
+      const lab = e.label + nWord(e), wt = e.tone === 'change' ? 600 : 500, one = measure(lab, fs, wt), ls = one * R2 > capLen ? wrap2(lab, fs, Math.max(80, capLen / R2 * 0.55)) : [lab];
       items.push({ e, x: X(e.at), ls, w: Math.max(...ls.map((l) => measure(l, fs, wt))) });
     }
     const boxes: { n0: number; n1: number; a0: number; a1: number }[] = [];
@@ -539,7 +546,13 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   // event words
   for (const p of placed) {
     const ink = toneInk(pal, p.e.tone), weight = p.e.tone === 'change' ? 600 : 500;
-    if (!phone) { if (p.r >= 0) { say({ x: p.x, y: p.r * rowH + base0, s: p.e.label, color: ink, weight }); blockText(p.x, p.r * rowH + base0, p.w, 'start'); } }
+    if (!phone) {
+      if (p.r >= 0) {
+        const y = p.r * rowH + base0, nw = nWord(p.e);
+        say({ x: p.x, y, s: p.e.label, color: ink, weight }); blockText(p.x, y, p.w, 'start');
+        if (nw) say({ x: p.x + measure(p.e.label, fs, weight) + 6, y, s: nw, color: inkOf(pal, 'accent'), weight: 500 });
+      }
+    }
     else if (p.plus) {
       const y0 = top - 8 - (p.lift ?? 0), pt = `+${p.plus}`;
       say({ x: p.xs ?? p.x, y: y0, s: pt, color: t2, weight: 600, rot: -45, anchor: 'start' });
@@ -658,6 +671,18 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       say({ x: tx, y, s: e.s, color: ink, weight: 600, baseline: 'middle', halo: false });
       blockText(tx, y + fs * 0.35, measure(e.s, fs, 600));
     });
+  }
+  // what followed each cause: a short mark in its tone on the axis at its moment; one that is a drawn line crossing its drawn cut-off is a dot on that line instead
+  for (const f of follows) {
+    const x = X(f.at), lane = f.code ? ON_LINE[f.code] : undefined;
+    const g = lane ? geoLanes.find((q) => (lane === 'hvpg' ? q.s.zone : q.s.ms.some((m) => m.id === lane))) : undefined;
+    const v = g && lane ? readOf(lane, lane === 'hvpg' ? inp.hvpg : inp.series[lane], f.at) : null;
+    if (g && v != null) {
+      const k = lane === 'shunt' ? 100 : 1, y = g.t + g.h - Math.min(v * k, g.s.max * 1.02) / g.s.max * (g.h - TITLE_H);
+      shapes.push({ k: 'circle', cx: x, cy: y, r: 3.6, fill: toneInk(pal, f.tone), pen: pen(pal.tok('surface'), 1.4) });
+      continue;
+    }
+    shapes.push({ k: 'line', x1: x, y1: bottom + 1, x2: x, y2: bottom + 8, pen: pen(toneInk(pal, f.tone), 2, { cap: 'round' }) });
   }
   // the crosshair
   if (cx != null && inp.cursor != null) {
