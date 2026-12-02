@@ -66,7 +66,7 @@ test('the retired pills do not come back in the app\'s own stylesheets', () => {
 });
 
 test('the History row has no dot and the Legend key has no round swatch', () => {
-  assert.doesNotMatch(readFileSync('src/ui/history/HistoryList.tsx', 'utf8'), /hist-dot/);
+  assert.doesNotMatch(readFileSync('src/ui/bigtime/Story.tsx', 'utf8'), /hist-dot/);
   assert.doesNotMatch(readFileSync('src/scene/lenses/legend.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), /\.lg-dots i\s*\{[^}]*border-radius:\s*50%/);
 });
 

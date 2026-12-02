@@ -27,6 +27,9 @@ import { VANISH_BELOW, HEAD_FORE_MIN, HEAD_FORE_FROM, HEAD_FORE_TO, CAP_CARVED_G
 /** The tube's ring is a polygon of TUBE_RADIAL sides: its corners stand 1 / cos(pi / n) - 1 of the radius outside its flats. The tube is built that much fatter, so the silhouette never falls inside the outline. */
 /** plainHere(): within this many CSS px of a joined end, a seam or a hole the tube keeps its whole hull (the junction owns that edge). */
 export const PLAIN_EDGE_PX = 6;
+/** How far, in device px, a tube stays drawn past the seam where a junction skin takes over: it covers every sample of a pixel whose centre is past the cut
+ *  (a multisampled pixel's samples lie within 0.71 px of its centre). */
+export const SEAM_OVERLAP_PX = 1.5;
 export const TUBE_SAG = 1 / Math.cos(Math.PI / TUBE_RADIAL) - 1;
 /** How much of a tube's own round depth its pixels keep. The figure is a stack of tiers 0.01 to 0.02 apart (frame2d.ts TIER_Z) whose order is the 2D figure's over and under (the hepatic artery between the cava and the portal vein),
  *  but a round tube's front stands its RADIUS in front of its axis: the cava (z -0.02, radius 0.027) bulged 0.007, past the hepatic artery's axis (z 0.0) and its own front (0.005), and hid it (Mohammad, 20 Nov: "fix the hepatic artery
@@ -449,13 +452,24 @@ varying vec2 vLensR;
 // junction skins (skin/types.ts): the tube has a seam at either end
 // (a divided vein's start is its tied, round end: no skin joins it there, so the tube is not cut at its start seam: the skin arm there is absent, arm-twins.ts liveFadeAt)
 float skinStartCut() { return stump.x > 0.0 ? -1.0 : skinCut.x; }
-bool inSkinHole(vec2 h) { return h.y > h.x && vUv.x > h.x + ${F(SKIN_CUT_EPS)} && vUv.x < h.y - ${F(SKIN_CUT_EPS)}; }
+// THE TUBE'S CUT HAS AN OVERLAP (2 Dec, Mohammad: seams across the vessels after the 4x multisampled target).
+// ROOT CAUSE: a discard drops the WHOLE fragment, decided from the pixel's centre. With one sample that is exact; with four, a pixel on the seam
+// whose centre is past the cut drops the tube's fragment for all four samples, including those still on the tube's side, and the skin (which starts
+// at the seam ring, not before it) does not cover them: the samples show what is behind, and the resolve is a pixel a quarter dark, in a dotted
+// line across the vein at every seam. So the tube stays drawn SEAM_OVERLAP_PX device px past its cut (more than any sample is from the pixel's
+// centre), where the skin, the same surface there, draws with it (tests/seam-overlap.test.ts). Reads: res, projY, dpr, vCen, vArcLen, vU.
+float seamPadU() {
+  float wpcA = ${wpcGlsl('vCen.z', 'projY', 'vU')};
+  return ${F(SEAM_OVERLAP_PX)} / max(dpr * vArcLen * vU / max(wpcA, 1e-6), 1e-3);
+}
+float cutEps() { return ${F(SKIN_CUT_EPS)} + seamPadU(); }
+bool inSkinHole(vec2 h) { return h.y > h.x && vUv.x > h.x + cutEps() && vUv.x < h.y - cutEps(); }
 // (a dotted thread, a closed potential collateral, is never cut: it runs on into the trunk's wall, and the skin there is a plain trunk, its growth 0: skin-set.ts sync, spec 10.2. A hole is the host's own and is never a dotted thread's)
-bool skinPastC() { return circT > 0.0 && dotted < 0.5 && ((skinCutC.x >= 0.0 && vUv.x < skinCutC.x - ${F(SKIN_CUT_EPS)}) || (skinCutC.y <= 1.0 && vUv.x > skinCutC.y + ${F(SKIN_CUT_EPS)})); }
+bool skinPastC() { return circT > 0.0 && dotted < 0.5 && ((skinCutC.x >= 0.0 && vUv.x < skinCutC.x - cutEps()) || (skinCutC.y <= 1.0 && vUv.x > skinCutC.y + cutEps())); }
 bool skinCutOn() { return dotted < 0.5 && (skinStartCut() >= 0.0 || skinCut.y <= 1.0) || skinHole.y > skinHole.x || skinHole2.y > skinHole2.x; }
-float skinWeldAtC() { return (dotted < 0.5 && skinCutC.x >= 0.0 && vUv.x < skinCutC.x - ${F(SKIN_CUT_EPS)}) ? skinWeldC.x : (dotted < 0.5 && skinCutC.y <= 1.0 && vUv.x > skinCutC.y + ${F(SKIN_CUT_EPS)}) ? skinWeldC.y : 1.0; }
-float skinWeldAt() { return (dotted < 0.5 && skinStartCut() >= 0.0 && vUv.x < skinStartCut() - ${F(SKIN_CUT_EPS)}) ? skinWeld.x : (dotted < 0.5 && skinCut.y <= 1.0 && vUv.x > skinCut.y + ${F(SKIN_CUT_EPS)}) ? skinWeld.y : (inSkinHole(skinHole) || inSkinHole(skinHole2)) ? skinWeld.z : 1.0; }
-bool skinPast() { return (dotted < 0.5 && ((skinStartCut() >= 0.0 && vUv.x < skinStartCut() - ${F(SKIN_CUT_EPS)}) || (skinCut.y <= 1.0 && vUv.x > skinCut.y + ${F(SKIN_CUT_EPS)}))) || inSkinHole(skinHole) || inSkinHole(skinHole2); }
+float skinWeldAtC() { return (dotted < 0.5 && skinCutC.x >= 0.0 && vUv.x < skinCutC.x - cutEps()) ? skinWeldC.x : (dotted < 0.5 && skinCutC.y <= 1.0 && vUv.x > skinCutC.y + cutEps()) ? skinWeldC.y : 1.0; }
+float skinWeldAt() { return (dotted < 0.5 && skinStartCut() >= 0.0 && vUv.x < skinStartCut() - cutEps()) ? skinWeld.x : (dotted < 0.5 && skinCut.y <= 1.0 && vUv.x > skinCut.y + cutEps()) ? skinWeld.y : (inSkinHole(skinHole) || inSkinHole(skinHole2)) ? skinWeld.z : 1.0; }
+bool skinPast() { return (dotted < 0.5 && ((skinStartCut() >= 0.0 && vUv.x < skinStartCut() - cutEps()) || (skinCut.y <= 1.0 && vUv.x > skinCut.y + cutEps()))) || inSkinHole(skinHole) || inSkinHole(skinHole2); }
 
 // PLAN 12, THE OUTER EDGE ON THE TRUE CIRCLE. The tube is built wider than the circle of its lumen plus line (the ring is a 14-sided polygon built TUBE_SAG fatter so its flats stand on the circle and its corners outside it), so the outer edge of its
 // hull wobbles up to a pixel or more past the circle. Where the tube is PLAIN the hull is wider than the circle for that one reason only, and the pixels past the circle go. The reasons the hull is legitimately wider are every one a "no" below, in this one

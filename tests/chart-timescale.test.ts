@@ -7,6 +7,7 @@ import { paceOf, visitPieces, VISIT_MIN_PX } from '../src/ui/bigtime/pace.ts';
 import { asBand, capPoints, clockWord, lengthWord, maxBinFor, meanChoice, placeWords, showsEkg, ticksOf, trailingMean, TICK_STEPS_S, type AxisWord } from '../src/ui/bigtime/lod.ts';
 import { bigFrame, type BigIn } from '../src/ui/bigtime/frame.ts';
 import { MEASURES, TRACE_KEY_OF } from '../src/ui/bigtime/measures.ts';
+import { fullOf } from '../src/ui/bigtime/use-data.ts';
 import { tickStep, type Series } from '../src/ui/bigtime/record.ts';
 import type { Band, RecordSource, TraceKey, Visit } from '../src/ui/bigtime/reader-types.ts';
 import type { MarkLine } from '../src/ui/bigtime/marks.ts';
@@ -23,6 +24,8 @@ const TIERS = [0.004, 0.1, 1, 60].map((s) => s * S);
 const wave = (t: number) => Math.sin((t / (0.8 * S)) * Math.PI * 2);
 const fake: RecordSource = {
   visits: () => VISITS,
+  beats: (a, b) => Float64Array.from(BEATS.filter((t) => t >= a && t <= b)),
+  hr: () => 75,
   band(key: TraceKey, a: number, b: number, maxBin: number): Band {
     const bin = [...TIERS].reverse().find((t) => t <= maxBin + 1e-15) ?? TIERS[0]!;
     const n = Math.max(0, Math.floor((b - a) / bin) + 1), x = new Float64Array(n), lo = new Float32Array(n), hi = new Float32Array(n), mean = new Float32Array(n);
@@ -170,4 +173,31 @@ test('no record, no visits: the frame is what it was (the days only)', () => {
 test('the pressure measures are the record\'s traces; the rest are slow', () => {
   assert.deepEqual(Object.keys(TRACE_KEY_OF).sort(), ['hv', 'hvpg', 'ivc', 'pv', 'ra', 'sv', 'smv', 'var', 'wedge'].sort());
   for (const id of Object.keys(TRACE_KEY_OF)) assert.ok(MEASURES.some((m) => m.id === id));
+});
+
+test('the run reaches the record\'s live edge: Now and the short presets can end there', () => {
+  assert.deepEqual(fullOf([0, 120], null, null), [0, 120]);
+  assert.deepEqual(fullOf([0, 120], [0, 120.004], 120.0039), [0, 120.004]);
+  assert.deepEqual(fullOf([5, 120], [2, 119], 120.5), [2, 120.5]);
+});
+
+test('the hand-over inside a visit: the HVPG is read up to the stent\'s second, the PSG from it on', () => {
+  const stentAt = VISITS[3]!.a + 10 * MIN, calls: string[] = [];
+  const spy: RecordSource = {
+    visits: fake.visits,
+    band: (k, a, b, m) => { if (k === 'hvpg') calls.push(`hvpg ${a} ${b}`); return fake.band(k, a, b, m); },
+    slow: (k, a, b, m) => { if (k === 'ppg') calls.push(`ppg ${a} ${b}`); return fake.slow(k, a, b, m); },
+  };
+  bigFrame(inp({ rec: spy, win: [VISITS[3]!.a, VISITS[3]!.b], stentAt, stentDay: Math.floor(stentAt), on: ['pv', 'hvpg'] }), ctxOf('light', 1024));
+  const hv = calls.filter((c) => c.startsWith('hvpg')).map((c) => c.split(' ').map(Number)), pp = calls.filter((c) => c.startsWith('ppg')).map((c) => c.split(' ').map(Number));
+  assert.ok(hv.length && hv.every((c) => c[2]! <= stentAt + 1e-12), 'no HVPG at or after the stent');
+  assert.ok(pp.length && pp.every((c) => c[1]! >= stentAt - 1e-12), 'no PSG before the stent');
+});
+
+test('the EKG lane takes its beats from the record when the caller gives none, and only for windows of 30 s or less', () => {
+  const own = (win: [number, number]) => bigFrame(inp({ win, ekg: null }), ctxOf('light', 1024)).geo.lanes.some((l) => l.id === 'ekg');
+  assert.ok(own(WINDOWS['10 s']!));
+  assert.ok(!own(WINDOWS['2 min']!));
+  const none: RecordSource = { ...fake, beats: () => new Float64Array(0) };
+  assert.ok(!bigFrame(inp({ win: WINDOWS['10 s']!, ekg: null, rec: none }), ctxOf('light', 1024)).geo.lanes.some((l) => l.id === 'ekg'), 'no beats kept, no lane');
 });

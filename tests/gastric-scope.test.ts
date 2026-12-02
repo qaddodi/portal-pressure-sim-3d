@@ -3,9 +3,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gastricReadings, gastricType, glueWhy, siteKey, siteOf, siteShown, GASTRIC_WORDS } from '../src/ui/tests/endo/gastric.ts';
-import { GASTRIC_LAYOUT, SARIN_TYPES, LOBES, CAPS } from '../src/ui/tests/endo/gastric-layout.ts';
+import { GASTRIC_LAYOUT, SARIN_TYPES } from '../src/ui/tests/endo/gastric-layout.ts';
 import { GastricMotion, type GastricIn } from '../src/ui/tests/endo/gastric-motion.ts';
-import { gastricUniforms } from '../src/ui/tests/endo/gastric-under.ts';
+import { gastricInputs } from '../src/ui/tests/endo/gastric-under.ts';
+import { MAX_PIECES } from '../src/ui/tests/endo/gastric-shader.ts';
+import { scene, capsule, project, onWall, type V3 } from '../src/ui/tests/endo/gastric-scene.ts';
 import { gastricShaderSource, GL_PROGRAMS } from '../src/ui/tests/endo/gastric-shader.ts';
 import { bleedShapes } from '../src/ui/tests/endo/bleed.ts';
 import { scopeFrame } from '../src/ui/tests/endo/frame.ts';
@@ -88,25 +90,29 @@ test('a glued varix keeps the size it had; a new type grows in as the old one si
   assert.equal(m.state.lay.GOV2, 0); assert.equal(m.state.lay.IGV1, 0);
 });
 
-test('the shader\'s lobes and columns: only the shown type stands, each sized by the varix; the tear lies on a lobe', () => {
-  assert.ok(LOBES > 10 && CAPS > 10);
+test('the shader\'s varix pieces: only the shown type stands, each sized by the varix; the tear lies on a varix', () => {
   const st = { grow: 1, lay: { GOV2: 0, IGV1: 1 }, red: 0, glue: 0, blood: 0, tear: { x: 0, y: 0 }, cast: { x: 0, y: 0, r: 0 } };
-  const u = gastricUniforms(st);
-  const w = (a: Float32Array) => Array.from({ length: a.length / 4 }, (_, i) => a[i * 4 + 3]!);
-  assert.ok(w(u.lobe).some((x) => x > 0) && w(u.lobe).some((x) => x === 0), 'the IGV1 cluster stands, GOV2\'s lobes are flat');
-  assert.ok(Array.from({ length: CAPS }, (_, i) => u.capR[i * 4 + 2]!).every((x) => x === 0), 'IGV1 has no columns');
-  const small = gastricUniforms({ ...st, grow: 0 });
-  assert.ok(small.lobe[2]! < u.lobe[2]!, 'a small varix: smaller lobes');
+  const u = gastricInputs(st), sc = scene();
+  assert.ok(sc.types.IGV1.pieces.length + sc.types.GOV2.pieces.length <= MAX_PIECES, 'every piece fits the texture');
+  assert.equal(u.range[1], 0, 'GOV2 does not stand'); assert.equal(u.range[3], sc.types.IGV1.pieces.length);
+  assert.ok(u.bounds[3] === 0 && u.bounds[7]! > 0, 'only IGV1 has a bound');
+  const rad = (i: Float32Array, k: number) => { let m = 0; for (let j = 0; j < k; j++) m = Math.max(m, i[j * 8 + 3]!); return m; };
+  const n = sc.types.GOV2.pieces.length + sc.types.IGV1.pieces.length;
+  const small = gastricInputs({ ...st, grow: 0 });
+  assert.ok(rad(small.pieces, n) < rad(u.pieces, n), 'a small varix: thinner veins');
   for (const t of SARIN_TYPES) {
-    const L = GASTRIC_LAYOUT[t], on = L.clusters.some((c) => c.lobes.some((l) => Math.hypot(l.x - L.tear.x, l.y - L.tear.y) < l.r));
-    assert.ok(on, `${t}: the tear is on a lobe`);
+    const L = sc.types[t], at = onWall(L.tear[1][0], L.tear[1][1], (p: V3) => Math.min(...L.pieces.map((q) => capsule(p, q.a1, q.b1, q.ra1, q.rb1))));
+    const d = Math.min(...L.pieces.map((q) => capsule(at.p, q.a1, q.b1, q.ra1, q.rb1)));
+    assert.ok(d < 0.01, `${t}: the tear is on a varix (${d.toFixed(3)} cm off)`);
+    const [x, y] = project(at.p);
+    assert.ok(Math.hypot(x - GASTRIC_LAYOUT[t].tear.x, y - GASTRIC_LAYOUT[t].tear.y) < 0.02, `${t}: the overlay's tear is where the varix is`);
   }
 });
 
 test('the program is raw GLSL ES 3.00, found by the scan as one (gl-auto raw), with its sizes written in', () => {
   const fs = gastricShaderSource();
   assert.match(fs, /^#version 300 es\n/);
-  assert.match(fs, new RegExp(`uLobe\\[${LOBES}\\]`)); assert.match(fs, new RegExp(`uCapA\\[${CAPS}\\]`));
+  assert.match(fs, new RegExp(`i < ${MAX_PIECES}`));
   const [p] = programsOfModule('ui/tests/endo/gastric-shader.ts', { GL_PROGRAMS });
   assert.equal(p!.kind, 'raw'); assert.equal(p!.fragmentGlsl, fs, 'given to WebGL as it stands: no three.js prefix');
 });

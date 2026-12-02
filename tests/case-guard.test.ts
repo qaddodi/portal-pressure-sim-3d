@@ -214,9 +214,9 @@ test('leaveCase keeps the stop; Back to the case is only for a left case', async
   assert.equal(await backToCase(), false);
 });
 
-test('the steps that only look never ask: History and its Show on the figure, Compare, the sheets', () => {
+test('the steps that only look never ask: the Chart\'s Story and its Show on the figure, Compare, the sheets', () => {
   inCase('stop');
-  useShell.getState().open('history');
+  useShell.getState().open('timeline');
   timeline.goTo(0, { quiet: true });
   useShell.getState().toggle('compare');
   useShell.getState().close();

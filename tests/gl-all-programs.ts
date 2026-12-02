@@ -5,9 +5,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { ShaderMaterial } from 'three';
+import { Float32BufferAttribute, type ShaderMaterial } from 'three';
 import { organsReady, setOrganData } from '../src/scene/organs/meshes.ts';
-import { organMask } from '../src/scene/organs/glow-mask.ts';
+import { organMask, organTakesGlow } from '../src/scene/organs/glow-mask.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { PostAA } from '../src/scene/post-aa.ts';
 import { PostDof } from '../src/scene/post-dof.ts';
@@ -43,8 +43,24 @@ function lateMaterials(scene: CelScene): ShaderMaterial[] {
   out.push((bleed as unknown as { inkMat: ShaderMaterial }).inkMat);
   // the strands' thin lines (lobule/strand-lines.ts): the lobule makes its material when the worker's first plate brings the centre lines, with the plate's own uniform objects
   out.push(lineMaterial({ fade: { value: 1 }, opacity: { value: 1 }, uTri: { value: 0 }, uSG: { value: 0 } }, 1, 2048));
-  const organ = (scene as unknown as { disease: { organs: { objects: Parameters<typeof organMask>[1][] } } }).disease.organs.objects[0];
-  if (organ) out.push((organMask('liver', organ).material as ShaderMaterial));
+  // an organ's glow mask is made from the part's own attributes (organs/glow-mask.ts organMaskVs): every organ's real mask, one per program
+  type Organ = Parameters<typeof organMask>[1];
+  const organs = (scene as unknown as { disease: { organs: { byId: Map<string, Organ> } } }).disease.organs.byId;
+  const seen = new Set<string>();
+  const addMask = (id: string, o: Organ): void => {
+    const m = organMask(id, o).material as ShaderMaterial, key = m.vertexShader + m.fragmentShader;
+    if (!seen.has(key)) { seen.add(key); out.push(m); }
+  };
+  for (const [id, o] of organs) if (organTakesGlow(id)) addMask(id, o);
+  // (the placed stomach in both states: with its art in, cut and fading at the esophagus's top, and with no art file, cut and with no fade of its own)
+  const stomach = organs.get('stomach');
+  if (stomach) {
+    const g = stomach.toonMesh.geometry.clone();
+    if (!g.getAttribute('esoA')) g.setAttribute('esoA', new Float32BufferAttribute(new Float32Array(g.getAttribute('position').count).fill(1), 1));
+    addMask('stomach', { ...stomach, toonMesh: { geometry: g } } as unknown as Organ);
+    g.deleteAttribute('esoA');
+    addMask('stomach', { ...stomach, toonMesh: { geometry: g } } as unknown as Organ);
+  }
   return out;
 }
 
