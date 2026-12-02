@@ -65,7 +65,8 @@ test('one entry, one sheet: the one Chart control (the play bar\'s button, or th
   off(); reset();
   assert.ok(chartCompact(PHONE) && !chartCompact(WIDE));
   // every door is that one, and none is named History: the bar, the readout's word, Settings' row, the menu's link, the Histories menu's chart, the audit's captures
-  assert.match(read('src/ui/history/bind.ts'), /registerFeature\('chart', \(\) => \{ void import\('\.\.\/bigtime\/open\.ts'\)\.then\(\(m\) => m\.toggleChart\(\)\)/);
+  const bind = read('src/ui/history/bind.ts');
+  assert.ok(bind.includes("registerFeature('chart', () => { void pressChart(); })") && bind.includes('.toggleChart()'), 'the one feature runs pressChart, which toggles the sheet once the door is in');
   assert.equal((read('src/ui/shell/PlayBar.tsx').match(/runFeature\('chart', BT\.title\)/g) ?? []).length, 2, 'the bar\'s Chart button and the phone\'s readout word');
   assert.doesNotMatch(read('src/ui/shell/PlayBar.tsx'), /tl-hist|runFeature\('history'/, 'no second button for History');
   for (const [f, re] of [['src/ui/histories/HistoryPv.tsx', /openChart\(\)/], ['src/ui/debug/audit/capture-promo-extra.ts', /openChart\(/]] as const) assert.match(read(f), re, f);
@@ -128,4 +129,48 @@ test('one Chart, one control, one surface: no other button, menu row or sheet sa
   // nothing else draws the course over time: the old day-lane strip is not rendered anywhere
   const strip = sources().filter((f) => /timeline\/strip\.ts/.test(code(f)) && !/story-view\.ts$|case\/strip\.ts$/.test(f));   // (the case bar's rail uses the axis, it is not the chart)
   assert.deepEqual(strip, [], 'no second chart strip');
+});
+
+test('the Chart opens with a card up, on a phone and a wide screen alike: it puts away every card beside it, and a press that cannot load the door says so (owner, 2 Dec: "no chart on phone?")', async () => {
+  const { putsAway, SLOT_PANELS } = await import('../src/ui/surface/slots.ts');
+  const { pressChart } = await import('../src/ui/history/bind.ts');
+  const { lazyPart } = await import('../src/boot/lazy-part.ts');
+  // the slot table: the Chart is the full-width panel, so nothing stands beside it in either mode, and it puts away whatever is up
+  const others = SLOT_PANELS.filter((p) => p !== 'timeline');
+  for (const mode of ['sheet', 'float'] as const) {
+    for (const up of others) {
+      const away = putsAway('timeline', [up], mode);
+      if (mode === 'sheet' || up !== 'action') assert.deepEqual(away, [up], `${mode}: ${up} goes when the Chart comes up`);
+      // (and coming up over the Chart, it puts the Chart away: one sheet over the figure at a time)
+      if (mode === 'sheet' || up !== 'action') assert.deepEqual(putsAway(up, ['timeline'], mode), ['timeline'], `${mode}: the Chart goes when ${up} comes up`);
+    }
+  }
+  // a press whose door will not come in leaves the sheet shut AND says why, in the words of a failed part; it never does nothing
+  reset(PHONE);
+  const dead = lazyPart<typeof import('../src/ui/bigtime/open.ts')>(() => Promise.reject(new Error('Failed to fetch dynamically imported module')));
+  assert.equal(await pressChart(dead), false);
+  assert.equal(useShell.getState().sheet, null, 'no sheet');
+  assert.ok(useShell.getState().toast?.tone === 'bad' && /part|version|connection/.test(useShell.getState().toast!.text), 'a note says the part did not come');
+  // and the press that can load opens the sheet, on a phone
+  const live = lazyPart(() => import('../src/ui/bigtime/open.ts'));
+  assert.equal(await pressChart(live), true);
+  assert.equal(useShell.getState().sheet, 'timeline');
+  reset();
+});
+
+test('a segmented control is made of the shared tokens, so it reads the same in light and dark: no stylesheet mixes a colour with literal black or white, and the Chart\'s Story / What to graph switch is the Tests tab strip\'s track and lifted part (owner, 2 Dec, light mode)', async () => {
+  const postcss = (await import('postcss')).default;
+  const walk = (dir: string, out: string[] = []): string[] => { for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) walk(p, out); else if (n.endsWith('.css')) out.push(p); } return out; };
+  const offenders: string[] = [];
+  const decl = (css: string, sel: string, prop: string): string | undefined => { let v: string | undefined; postcss.parse(css).walkRules((r) => { if (r.selector === sel) r.walkDecls(prop, (d) => { v = d.value; }); }); return v; };
+  // (the lifted 2D sheets in src/ui/styles are their own; every sheet the 3D app wrote is held to it)
+  for (const f of walk('src/ui').filter((q) => !q.startsWith('src/ui/styles/'))) postcss.parse(read(f)).walkDecls((d) => {
+    if (d.value.includes('color-mix(') && d.value.split(/[\s,()]+/).some((w) => w === 'black' || w === 'white')) offenders.push(`${f}: ${d.parent && 'selector' in d.parent ? d.parent.selector : ''} { ${d.prop} }`);
+  });
+  assert.deepEqual(offenders, [], 'a colour mixed with literal black or white is one theme\'s colour: mix the theme\'s own tokens');
+  const bt = read('src/ui/bigtime/bigtime.css'), tabs = read('src/ui/styles/app-07-floating.css');
+  assert.equal(decl(bt, '.bt-seg', 'background'), decl(tabs, '.instr-tabs', 'background'), 'the same recessed track as the Tests tab strip');
+  assert.equal(decl(bt, '.bt-seg button[aria-pressed="true"]', 'background'), decl(tabs, '.instr-tab[aria-selected="true"]', 'background'), 'the same lifted part');
+  assert.equal(decl(bt, '.bt-seg button[aria-pressed="true"]', 'box-shadow'), decl(tabs, '.instr-tab[aria-selected="true"]', 'box-shadow'), 'the same soft edge');
+  assert.equal(decl(bt, '.bt-seg button', 'color'), decl(tabs, '.instr-tab', 'color'), 'the other part reads in the second text colour');
 });
