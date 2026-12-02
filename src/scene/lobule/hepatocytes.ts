@@ -160,8 +160,8 @@ function* edt(mask: Uint8Array, n: number, out: { d?: Float32Array }): Generator
     for (let q = 0; q < n; q++) { while (z[k + 1]! < q) k++; const p = v[k]!; o[q] = (q - p) * (q - p) + g[p]!; }
     for (let q = 0; q < n; q++) f[off + q * stride] = o[q]!;
   };
-  for (let x = 0; x < n; x++) { pass(x, n); if (x % 96 === 95) yield; }
-  for (let y = 0; y < n; y++) { pass(y * n, 1); if (y % 96 === 95) yield; }
+  for (let x = 0; x < n; x++) { pass(x, n); if (x % 48 === 47) yield; }
+  for (let y = 0; y < n; y++) { pass(y * n, 1); if (y % 48 === 47) yield; }
   const d = new Float32Array(n * n); for (let i = 0; i < n * n; i++) d[i] = Math.sqrt(f[i]!);
   out.d = d;
 }
@@ -302,12 +302,16 @@ function* layoutSteps(sdPx: Float32Array, cir: boolean, out: { layout?: CellLayo
   };
   yield* assign();
   { const sx = new Float64Array(seeds.length), sy = new Float64Array(seeds.length), sn = new Float64Array(seeds.length);
-    for (let id = 0; id < nId; id++) { const l = l1[id]!; if (l < 0 || sA[id]! <= GAP) continue; sx[l] += (id % ID_N + 0.5) * T; sy[l] += (Math.floor(id / ID_N) + 0.5) * T; sn[l]++; }
+    for (let id = 0; id < nId; id++) {
+      if (id % TEXEL_YIELD === TEXEL_YIELD - 1) yield;
+      const l = l1[id]!; if (l < 0 || sA[id]! <= GAP) continue; sx[l] += (id % ID_N + 0.5) * T; sy[l] += (Math.floor(id / ID_N) + 0.5) * T; sn[l]++;
+    }
     seeds.forEach((s, j) => { if (sn[j]) { s.x = sx[j]! / sn[j]!; s.y = sy[j]! / sn[j]!; } }); }
   yield* assign();
   // each cell's area, centroid, widest point (its in-radius) and nucleus
   const cells = seeds.map(() => ({ n: 0, cx: 0, cy: 0, inr: 0, bx: 0, by: 0 }));
   for (let id = 0; id < nId; id++) {
+    if (id % TEXEL_YIELD === TEXEL_YIELD - 1) yield;
     const l = l1[id]!; if (l < 0 || sA[id]! <= GAP) continue;
     const c = cells[l]!, x = (id % ID_N + 0.5) * T, y = (Math.floor(id / ID_N) + 0.5) * T, bd = Math.min(eA[id]!, sA[id]! - GAP);
     c.n++; c.cx += x; c.cy += y; if (bd > c.inr) { c.inr = bd; c.bx = x; c.by = y; }
@@ -326,6 +330,7 @@ function* layoutSteps(sdPx: Float32Array, cir: boolean, out: { layout?: CellLayo
   // the id map: three 10-bit ids a texel (1023: none)
   const ids = new Uint8Array(nId * 4), enc = (v: number) => (v < 0 ? 1023 : v);
   for (let id = 0; id < nId; id++) {
+    if (id % TEXEL_YIELD === TEXEL_YIELD - 1) yield;
     const a = enc(l1[id]!), b = enc(l2[id]!), c = enc(l3[id]!);
     ids[4 * id] = a & 255; ids[4 * id + 1] = (a >> 8) | ((b & 63) << 2); ids[4 * id + 2] = (b >> 6) | ((c & 15) << 4); ids[4 * id + 3] = c >> 4;
   }
@@ -374,6 +379,10 @@ function* frameSteps(tissue: Uint8Array, X: Float64Array, Y: Float64Array, W: Fl
   out.ids = ids;
 }
 
+/** How many seeds of a seeds-by-seeds search one step of the morph's preparation takes. */
+const MORPH_YIELD_SEEDS = 48;
+/** How many texels of a per-texel pass of a layout one step takes. */
+const TEXEL_YIELD = 32768;
 /** The healthy-side twin of every cirrhotic seed (matched one to one nearest first, the rest bud off the nearest healthy cell), then the keyframes between. */
 function* morphSteps(sdPx: Float32Array, H: CellLayout, C: CellLayout, out: { morph?: MorphData }): Generator<void> {
   const tissue = new Uint8Array(ID_N * ID_N), T0 = PX / ID_N;
@@ -383,22 +392,32 @@ function* morphSteps(sdPx: Float32Array, H: CellLayout, C: CellLayout, out: { mo
   }
   const nH = H.seeds.length, nC = C.seeds.length, mate = new Int32Array(nC).fill(-1), taken = new Uint8Array(nH);
   const pairs: [number, number][] = [];   // (the nearest cirrhotic seed of each healthy one, shortest first)
-  const near = H.seeds.map((h) => { let b = -1, bd = 1e18; C.seeds.forEach((c, j) => { const d = (c.x - h.x) ** 2 + (c.y - h.y) ** 2; if (d < bd) { bd = d; b = j; } }); return [bd, b] as const; });
+  // (each of these loops is a seeds-by-seeds search: a slice may end every MORPH_YIELD_SEEDS of them, so none is one step of tens of ms: perf budget, 2 Dec)
+  const near: (readonly [number, number])[] = [];
+  for (let k = 0; k < nH; k++) {
+    const h = H.seeds[k]!; let b = -1, bd = 1e18;
+    for (let j = 0; j < nC; j++) { const c = C.seeds[j]!, d = (c.x - h.x) ** 2 + (c.y - h.y) ** 2; if (d < bd) { bd = d; b = j; } }
+    near.push([bd, b]);
+    if (k % MORPH_YIELD_SEEDS === MORPH_YIELD_SEEDS - 1) yield;
+  }
   const order = H.seeds.map((_, i) => i).sort((a, b) => near[a]![0] - near[b]![0]);
+  let done = 0;
   for (const i of order) {
     const h = H.seeds[i]!; let b = -1, bd = 1e18;
     for (let j = 0; j < nC; j++) { if (mate[j]! >= 0) continue; const c = C.seeds[j]!, d = (c.x - h.x) ** 2 + (c.y - h.y) ** 2; if (d < bd) { bd = d; b = j; } }
     if (b >= 0) { mate[b] = i; taken[i] = 1; pairs.push([i, b]); }
+    if (++done % MORPH_YIELD_SEEDS === 0) yield;
   }
-  yield;
   const from: CellSeed[] = [], bud: boolean[] = [];
   for (let j = 0; j < nC; j++) {
     const c = C.seeds[j]!;
     if (mate[j]! >= 0) { from.push(H.seeds[mate[j]!]!); bud.push(false); continue; }
-    let b = 0, bd = 1e18; H.seeds.forEach((h, i) => { const d = (c.x - h.x) ** 2 + (c.y - h.y) ** 2; if (d < bd) { bd = d; b = i; } });
+    let b = 0, bd = 1e18;
+    for (let i = 0; i < nH; i++) { const h = H.seeds[i]!, d = (c.x - h.x) ** 2 + (c.y - h.y) ** 2; if (d < bd) { bd = d; b = i; } }
     const p = H.seeds[b]!;
     // (a bud waits ON its parent with a weight so low it owns nothing; as the weight rises it is born, beside the parent, once the two have drawn apart)
     from.push({ ...p, w: BUD_W, rn: 0, bi: false, area: 0 }); bud.push(true);
+    if (j % MORPH_YIELD_SEEDS === MORPH_YIELD_SEEDS - 1) yield;
   }
   yield;
   // (frames 0 to 8 in the morph's own index space, the cirrhotic seeds'; 8 is the cirrhotic layout's own map; the plate uses each as it lands)
