@@ -21,11 +21,16 @@ export const skinShadeK = (k: number, scenePerCssPx: number): number => Math.max
 /** A seam ring's normal is the TUBE's (the cut tube and the skin meet on one shade), which on the side of a crotch differs from the union's gradient by up to 13 degrees. A vertex of the ring belongs wholly to its own arm (weight 1, mesh.ts weightsAt), so the
  *  pixel keeps the lerped vertex normal where its arm's weight is within this of 1 and takes the gradient below it: a ring pixel is the tube's pixel exactly, and the hand-over is a smoothstep over the first triangle. */
 export const SKIN_RING_W_FROM = 0.97;
-/** THE SHADE'S NORMAL IS CONTINUOUS ACROSS AN AXIS JOINT (Mohammad, 2 Dec: a faint lengthwise dotted line on the right portal vein). The cel shade is a hard threshold of n.L, so the line where it flips runs along the vessel and every jump of the normal
- *  is a step in it: dotted. ROOT CAUSE (measured on every skin, tests/skin-normal-continuity.test.ts): an arm's capsule is three straight segments, and the gradient was the NEAREST segment's alone, so on the bisector plane at an axis joint the normal
- *  jumped by the bend (16 to 21 degrees on the right portal vein's arms, 93 at CONF, 77 at IVCS), by the slope term that exists only strictly inside a segment (it cut in and out at each end), and by the axis the light is built from (celTubeLight(axis)
- *  followed the nearest segment too). The two halves of a run through a node had the same step where one overtakes the other. The shade now reads the segments that are within `SKIN_AXIS_BLEND` radii of the nearest one, weighted 1 to 0 by smoothstep over
- *  that distance (equal at a tie, so nothing steps), the slope term fades over the last `SKIN_SLOPE_FADE` of a segment instead of stopping, and the run's halves hand over by the same smoothstep around their tie. Only the SHADE's normal and light:
+/** THE SHADE'S NORMAL IS CONTINUOUS ACROSS AN AXIS JOINT (Mohammad, 2 Dec: a faint lengthwise dotted line on the right portal vein). The cel shade is a hard threshold of
+ *  n.L, so the line where it flips runs along the vessel and every jump of the normal
+ *  is a step in it: dotted. ROOT CAUSE (measured on every skin, tests/skin-normal-continuity.test.ts): an arm's capsule is three straight segments, and the gradient was the
+ *  NEAREST segment's alone, so on the bisector plane at an axis joint the normal
+ *  jumped by the bend (16 to 21 degrees on the right portal vein's arms, 93 at CONF, 77 at IVCS), by the slope term that exists only strictly inside a segment (it cut in
+ *  and out at each end), and by the axis the light is built from (celTubeLight(axis)
+ *  followed the nearest segment too). The two halves of a run through a node had the same step where one overtakes the other. The shade now reads the segments that are
+ *  within `SKIN_AXIS_BLEND` radii of the nearest one, weighted 1 to 0 by smoothstep over
+ *  that distance (equal at a tie, so nothing steps), the slope term fades over the last `SKIN_SLOPE_FADE` of a segment instead of stopping, and the run's halves hand over
+ *  by the same smoothstep around their tie. Only the SHADE's normal and light:
  *  the outline, the mesh and its normals (sdf.ts) are untouched. The GLSL and the twin below are one rule. */
 export const SKIN_AXIS_BLEND = 0.5;
 export const SKIN_SLOPE_FADE = 0.15;
@@ -37,7 +42,8 @@ export const skinNormalGlsl = (arms: number, SKIN_AXIS_PTS: number, absent: (sw:
 vec3 gArmAxis = vec3(0.0);
 vec3 gSkinLight = vec3(0.0);
 float gArmRadBlend = 0.0;
-// one arm's signed distance to its live capsule (the radius at the closest point of its four-point axis, times the arm's live width) and the distance's gradient: sdf.ts sdArmGrad. The gradient and the axis (for the light) are the weighted
+// one arm's signed distance to its live capsule (the radius at the closest point of its four-point axis, times the arm's live width) and the distance's gradient: sdf.ts
+// sdArmGrad. The gradient and the axis (for the light) are the weighted
 // mean over the segments within SKIN_AXIS_BLEND radii of the nearest, the slope term faded at a segment's ends, so neither steps at a joint of the axis (SKIN_AXIS_BLEND)
 float skinArmSd3(vec3 p, int arm, float sw, out vec3 g, out float rad) {
   float best = 1.0e20, bt = 0.0, rMin = 1.0e20;
@@ -120,7 +126,8 @@ vec3 skinNormalExact(vec3 p, float k, vec3 fallback) {
 export interface TwinArm { pts: ArrayLike<number>; r: ArrayLike<number>; mate?: number; /** the arm's live width (1 at rest) */ sw?: number; /** absent from the skin */ off?: boolean }
 const absentOf = (sw: number, from: number): number => { const t = Math.min(1, Math.max(0, sw / from)); return t * t * (3 - 2 * t); };
 const ssTwin = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-/** The twin of skinArmSd3: the distance and its gradient (into g), and the axis the light is built from (into axis, unit or zero). `blend` false is the nearest segment alone (sdf.ts sdArmGrad), the rule before 2 Dec, which the tests hold against the CPU's gradient. */
+/** The twin of skinArmSd3: the distance and its gradient (into g), and the axis the light is built from (into axis, unit or zero). `blend` false is the nearest segment alone
+ *  (sdf.ts sdArmGrad), the rule before 2 Dec, which the tests hold against the CPU's gradient. */
 function armSd3(a: TwinArm, x: number, y: number, z: number, sw: number, g: number[], axis: number[] = [0, 0, 0], blend = true, radOut?: number[]): number {
   const P = a.pts, R = a.r, n = 4;
   let best = Infinity, bt = 0, bi = 0, rMin = Infinity;
@@ -160,7 +167,8 @@ function armSd3(a: TwinArm, x: number, y: number, z: number, sw: number, g: numb
   if (radOut) { radOut[0] = rb; radOut[1] = rn; }
   return d - rn;
 }
-/** One arm's signed distance at a point as the shade's twin reads it (the nearest segment's, the radius at its nearest point): for the tests that look for where two arms, or two of one arm's segments, tie. */
+/** One arm's signed distance at a point as the shade's twin reads it (the nearest segment's, the radius at its nearest point): for the tests that look for where two arms, or
+ *  two of one arm's segments, tie. */
 export const skinArmTwinSd = (a: TwinArm, x: number, y: number, z: number, sw = 1): number => armSd3(a, x, y, z, sw, [0, 0, 0], [0, 0, 0], false);
 /** The segment of the arm's axis a point is nearest, and where on it (0 at its start, 1 at its end; clamped). */
 export function skinArmNearestSeg(a: TwinArm, x: number, y: number, z: number): number {
@@ -174,7 +182,10 @@ export function skinArmNearestSeg(a: TwinArm, x: number, y: number, z: number): 
   return bi;
 }
 /** The twin of skinNormalExact: the UNIT gradient of the live union at (x, y, z), or `fallback` when there is none. `absentFrom` is SKIN_ARM_ABSENT. */
-export function skinNormalTwin(arms: readonly TwinArm[], k: number, x: number, y: number, z: number, absentFrom: number, fallback: [number, number, number] = [0, 0, 1], distOut?: number[], blend = true, lightOut?: number[]): [number, number, number] {
+export function skinNormalTwin(
+  arms: readonly TwinArm[], k: number, x: number, y: number, z: number, absentFrom: number,
+  fallback: [number, number, number] = [0, 0, 1], distOut?: number[], blend = true, lightOut?: number[],
+): [number, number, number] {
   let acc = 0, first = true;
   const g = [0, 0, 0], ug = [0, 0, 0], mg = [0, 0, 0], ux = [0, 0, 0], mx = [0, 0, 0], ri = [0, 0], rm = [0, 0];
   let lt: number[] = [...CEL_LIGHT_UNIT];
