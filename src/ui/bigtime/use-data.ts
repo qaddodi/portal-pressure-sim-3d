@@ -20,8 +20,9 @@ export function entriesNow(): EntryIn[] {
 }
 
 /**
- * The run the Chart can show, in stay days: what is recorded and nothing else. The day points' span, widened to what the record keeps (so "Now" ends at the live edge, `chartRecord.head()`, and a
- * 10 s window can reach it). One day point and nothing finer is a run of the point's own width, never more; a run is at least 2 s wide (the narrowest window) and, with nothing kept but the point, a day.
+ * The run the Chart can show, in stay days: what is recorded and nothing else. The day points' span, widened to what the record keeps
+ * (so "Now" ends at the live edge, `chartRecord.head()`, and a 10 s window can reach it). One day point and nothing finer is a run of the point's
+ * own width, never more; a run is at least 2 s wide (the narrowest window) and, with nothing kept but the point, a day.
  * (Root cause of "it zooms into empty space", 2 Dec: with one day recorded this was made a 30-day run, so every clamp, every zoom and "All" were on 30 days of nothing.)
  */
 export function fullOf(days: readonly [number, number], span: readonly [number, number] | null, head: number | null): [number, number] {
