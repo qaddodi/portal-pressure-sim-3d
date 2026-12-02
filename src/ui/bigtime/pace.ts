@@ -111,3 +111,22 @@ function carve(day: Piece[], opts: PaceOpts, f0: number, f1: number): Piece[] {
 
 /** the bedside pieces of an axis */
 export const visitPieces = (pace: Pace): readonly (Piece & { visit: Visit })[] => pace.pieces.filter((p): p is Piece & { visit: Visit } => !!p.visit);
+
+/**
+ * The Chart's axis (direction A, owner 2 Dec 2026: "one clock per view"): one scale everywhere, so a step of x means the same time across the whole window.
+ * Inside a bedside visit the window is that visit's minutes; across the stay it is days, and a visit is where it truly is (a bead when it is thinner than a few pixels).
+ * The pieces are kept only to say where each visit is (the record is read per visit); every piece has the scale 1.
+ */
+export function linearOf(full: readonly [number, number], visits: readonly Visit[] = []): Pace {
+  const [f0, f1] = full;
+  const pieces: Piece[] = [];
+  let at = f0;
+  for (const v of [...visits].sort((x, y) => x.a - y.a)) {
+    const a = Math.max(f0, v.a), b = Math.min(f1, v.b), last = pieces[pieces.length - 1];
+    if (b - a < 1e-9 || (last && a < last.b)) continue;
+    if (a > at + 1e-12) pieces.push({ a: at, b: a, w: 1 });
+    pieces.push({ a, b, w: 1, visit: { a, b, day: v.day } }); at = b;
+  }
+  if (f1 > at + 1e-12 || !pieces.length) pieces.push({ a: at, b: Math.max(f1, at + 1e-9), w: 1 });
+  return { pieces, flat: true, at: (d) => d - f0, day: (p) => f0 + p };
+}

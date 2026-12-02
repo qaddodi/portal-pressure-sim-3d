@@ -329,10 +329,11 @@ test('the event-paced axis: a crowd of events gets more room per day than a quie
   assert.ok(paceOf([], [0, 100]).flat && paceOf([10, 50, 90], [0, 100]).pieces.length >= 1);
 });
 
-test('the chart draws the paced axis: the scale said under it, x grows with day, the card\'s pointer inverts it, a zoomed window keeps the same pieces', () => {
+test('one clock per view (direction A, 2 Dec): the chart\'s axis has one scale, no folded or opened pieces and no scale words; the card\'s pointer inverts it; a zoomed window keeps it', () => {
   const c = ctxOf('light', 1200), r = bigFrame(inp(), c), g = r.geo;
-  assert.ok(r.frame.shapes.some((s) => s.k === 'text' && /scale$/.test(s.s)), 'a scale word under the axis');
-  for (let d = g.x0; d < g.x1 - 1; d += 3) { assert.ok(g.X(d + 1) > g.X(d)); assert.ok(Math.abs(g.dayAt(g.X(d)) - d) < 1e-6); }
+  assert.ok(!r.frame.shapes.some((s) => s.k === 'text' && /scale$/.test(s.s)), 'no scale word under the axis');
+  const step = g.X(g.x0 + 1) - g.X(g.x0);
+  for (let d = g.x0; d < g.x1 - 1; d += 3) { assert.ok(Math.abs(g.X(d + 1) - g.X(d) - step) < 1e-6, 'one scale everywhere'); assert.ok(Math.abs(g.dayAt(g.X(d)) - d) < 1e-6); }
   assert.ok(Math.abs(g.X(g.x0) - g.L) < 1e-6 && Math.abs(g.X(g.x1) - (g.w - g.R)) < 1e-6);
   const z = bigFrame(inp({ win: [60, 90] }), c).geo;
   assert.ok(Math.abs(z.X(60) - z.L) < 1e-6 && Math.abs(z.X(90) - (z.w - z.R)) < 1e-6);

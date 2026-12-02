@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { paceOf, visitPieces, VISIT_MIN_PX } from '../src/ui/bigtime/pace.ts';
 import { capPoints, clockWord, lengthWord, maxBinFor, meanChoice, placeWords, showsEkg, ticksOf, TICK_STEPS_S, type AxisWord } from '../src/ui/bigtime/lod.ts';
+import { BEAD_HIT_PX } from '../src/ui/bigtime/view.ts';
 import { bigFrame, type BigIn } from '../src/ui/bigtime/frame.ts';
 import { MEASURES, TRACE_KEY_OF } from '../src/ui/bigtime/measures.ts';
 import { fullOf } from '../src/ui/bigtime/use-data.ts';
@@ -148,18 +149,22 @@ test('the axis answers x and back through the frame, with visits in it', () => {
     assert.ok(Math.abs(geo.dayAt(geo.X(d)) - d) < 1e-6, `day ${d}`);
   }
   assert.equal(geo.visits.length, VISITS.length);
-  for (const v of geo.visits) assert.ok(v.x1 - v.x0 >= 36 - 0.5 || geo.visits.length > 8);
+  // (direction A: a visit stands at its true width on a days window; a thin one answers a tap about its bead)
+  for (const v of geo.visits) assert.ok(v.x1 - v.x0 >= BEAD_HIT_PX - 0.5);
 });
 
-test('one visit at 10 s: the EKG lane on top, beats as a line; at the whole stay each visit is a tinted piece with its length under it', () => {
+test('one visit at 10 s: the EKG lane on top, beats as a line; at the whole stay each visit is a bead on the axis, and its length is said where it clears the words beside it', () => {
   const ten = bigFrame(inp({ win: WINDOWS['10 s']! }), ctxOf('light', 1024));
   assert.equal(ten.geo.lanes[0]!.id, 'ekg');
   assert.ok(ten.frame.shapes.some((s) => s.k === 'text' && s.s === 'EKG (schematic)'));
   assert.ok(!bigFrame(inp({ win: WINDOWS['2 min']! }), ctxOf('light', 1024)).geo.lanes.some((l) => l.id === 'ekg') || showsEkg(120 * S) === false);
   const all = bigFrame(inp(), ctxOf('light', 1024));
   const words = all.frame.shapes.filter((s): s is TextShape => s.k === 'text').map((t) => t.s);
-  for (const w of ['5 min', '3 min', '12 min', '20 min', '2 min']) assert.ok(words.includes(w), `"${w}" under its visit`);
-  assert.ok(all.frame.shapes.filter((s) => s.k === 'band').length >= 3, 'a band (trough to peak) inside the visits');
+  const beads = all.frame.shapes.filter((s) => s.k === 'circle' && Math.abs(s.cy - (all.geo.bottom + 0.5)) < 1e-6);
+  assert.equal(beads.length, VISITS.length, 'a bead on the axis for every visit');
+  assert.ok(['5 min', '3 min', '12 min', '20 min', '2 min'].filter((w) => words.includes(w)).length >= 3, 'the lengths said where they clear');
+  const one = bigFrame(inp({ win: [VISITS[0]!.a, VISITS[0]!.b] }), ctxOf('light', 1024));
+  assert.ok(one.frame.shapes.some((s) => s.k === 'band'), 'inside a visit its pressures are a band with the mean through it');
 });
 
 test('no record, no visits: the frame is what it was (the days only)', () => {

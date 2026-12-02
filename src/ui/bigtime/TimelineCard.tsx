@@ -148,7 +148,9 @@ export function TimelineCard() {
     const d = dayOf(e.clientX);
     set(e.pointerType === 'mouse' ? { cursor: d, pin: pin != null && Math.abs(pin - d) < (w1 - w0) / 80 ? null : d } : { pin: d, cursor: null });
     // a tap on a stretch at the bedside eases to it (unless the window is already about that visit)
-    const v = isTap ? visitAt(chartRecord.visits(), d) : null;
+    // (a visit thinner than a fingertip on a days window answers about its bead: the frame's own hit room, view.ts beadRoom)
+    const lx = e.clientX - (rect.current?.left ?? 0);
+    const v = isTap ? (geo.current?.visits.find((g) => lx >= g.x0 && lx <= g.x1)?.visit ?? visitAt(chartRecord.visits(), d)) : null;
     if (v && now()[1] - now()[0] > (v.b - v.a) * 1.5) eased(slid(visitWindow(v), full));
   };
   const onDouble = (e: React.MouseEvent<HTMLDivElement>) => { if (clock.nowReal() - zoomedAt.current > 600) { if (!rect.current) measureBox(e.currentTarget); zoomAt(e.clientX); } };
@@ -226,7 +228,8 @@ export function TimelineCard() {
   }, [full[0], full[1]]);
 
   const build = (c: ChartCtx) => { const r = bigFrame(inp(plot.h), c); geo.current = r.geo; return r.frame; };
-  const stripBuild = (c: ChartCtx) => stripFrame(inp(plot.h), c, leadOf(c.w, Math.max(12, c.type.sm))).frame;
+  // (the strip lines up with the plot above it: the plot's own left and right room, which follow its readings at the line ends)
+  const stripBuild = (c: ChartCtx) => stripFrame(inp(plot.h), c, geo.current ? { L: geo.current.L, R: geo.current.R } : leadOf(c.w, Math.max(12, c.type.sm))).frame;
   const deps = [data, ids.join(), lines, meds, w0, w1, shown, plot.h, open, chartRecord.version, mean];
   // Done closes the sheet
   const close = () => useShell.getState().close();
