@@ -74,7 +74,7 @@ test('a link that names no talk opens nothing and says so; it never throws', asy
   assert.equal(landOn('hvpg', NaN, 12), 0); assert.equal(landOn('hvpg', 4.9, 12), 4); assert.equal(landOn('hvpg', '7', 12), 7); assert.equal(landOn('hvpg', 5, 0), 0);
   // the link, when the talk is not there, uses 2D's words and leaves the app in free play
   const link = src('src/ui/shell/open-link.ts');
-  assert.match(link, /if \(!startTalk\(l\.script\.id, l\.script\.slide\)\)/); assert.match(link, /W\.notFound/);
+  assert.match(link, /if \(!startTalk\(l\.script\.id, slide\)\)/); assert.match(link, /const slide = back\?\.talk\?\.id === l\.script\.id \? back\.talk\.slide : l\.script\.slide/); assert.match(link, /W\.notFound/);
   assert.ok(!/deckOf\(/.test(link), 'the link no longer asks whether the talk is already read');
 });
 

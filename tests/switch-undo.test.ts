@@ -128,9 +128,13 @@ const src = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url),
 test('Restart and a switch are kept in the one place a patient lands (patients/index.ts, histories/open.ts); a talk\'s and a case\'s own openings are quiet', () => {
   const idx = src('ui/patients/index.ts'), open = src('ui/histories/open.ts');
   assert.match(idx, /switchKeep\.begin\(\)[\s\S]*?\+\+loadGen/, 'the session is kept before anything changes');
-  assert.match(idx, /switchKeep\.landed\(kept, keepWords\(as, patientLabel\(id\)\)\)/);
+  assert.match(idx, /keep\?\.switchKeep\.landed\(kept, keep\.keepWords\(as, patientLabel\(id\)\)\)/);
   assert.match(open, /switchKeep\.begin\(\)[\s\S]*?\+\+gen/);
-  assert.match(open, /switchKeep\.landed\(kept, keepWords\(as, patientLabel\(id\)\)\)/);
+  assert.match(open, /keep\?\.switchKeep\.landed\(kept, keep\.keepWords\(as, patientLabel\(id\)\)\)/);
+  // (the keeper is a chunk of its own, read in by the idle ladder: the boot entry is at its file ceiling)
+  assert.match(src('ui/patients/switching.ts'), /keepPart = lazyPart<typeof import\('\.\/keep\.ts'\)>\(\(\) => import\('\.\/keep\.ts'\)\)/);
+  assert.match(src('boot/warm.ts'), /id: 'module:keep', run: \(\) => keepPart\.load\(\)/);
+  assert.doesNotMatch(idx + open, /from '(\.\.|\.)\/(patients\/)?keep\.ts'/, 'no static import: it would pull the keeper into the boot entry');
   assert.match(idx, /loadPatient\(id, \{ as: 'restart' \}\)/); assert.match(idx, /openHistory\(id, \{ as: 'restart' \}\)/);
   assert.doesNotMatch(idx, /say\(`Restarted/, 'the Restarted note is said where the patient lands, with its Undo');
   assert.match(src('ui/talk/deck-model.ts'), /loadPatient\(s\.preset, \{ as: 'quiet' \}\)/);

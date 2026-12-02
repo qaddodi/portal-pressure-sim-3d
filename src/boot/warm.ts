@@ -7,6 +7,7 @@
 import { loadToolCard } from '../ui/talk/tool-card-load.ts';
 import { loadStentPanel } from '../ui/action/stent/stent-load.ts';
 import { loadDeckUi } from '../ui/shell/deck-ui-load.ts';
+import { keepPart } from '../ui/patients/switching.ts';
 import { need, LOADERS } from '../ui/tests/dock/lazy.ts';
 import { sharedContext } from '../ui/charts/gl.ts';
 import { PROGRAM_SETS, warmSet, type Prog } from './warm-programs.ts';
@@ -35,6 +36,7 @@ export const RUNGS: readonly Rung[] = [
   { id: 'module:stent', run: () => loadStentPanel() },   // (the TIPS, DIPS and custom shunt cards' editor: a chunk of its own, 25 Nov)
   { id: 'module:talk-ui', run: () => loadDeckUi() },   // (a talk's own UI: cards, wallet, presenter pill; a chunk of its own, 24 Nov)
   { id: 'module:talk', run: () => loadToolCard() },   // (a talk's charts)
+  { id: 'module:keep', run: () => keepPart.load() },   // (the session a patient switch or Restart keeps for its Undo: patients/keep.ts)
   // (the Lobule's baked weld plan, 1.7 MB: read in here, after the cover, instead of at boot; the rung's run starts the Lobule's use of it, and the micro views' preparation
   // goes on from there. A page that saves data skips the whole
   // ladder and reads it when the Lobule is first asked for)
