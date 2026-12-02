@@ -1,6 +1,6 @@
 // The one switch (UI production audit, 2 Dec 2026; controls review C5): Show, Settings, the right-click menu, Treat's action card, Abdomen's diuretics and albumin and
-// Settings › Advanced each drew an on/off switch of their own (five sizes, three thumbs, two eases). Every on/off control now draws surface/Switch.tsx, and only
-// surface/switch.css slides a thumb or fills a track for "on".
+// Settings › Advanced each drew an on/off switch of their own (five sizes, three thumbs, two eases). Every on/off control now draws Switch (surface/Row.tsx), and only
+// surface/row.css slides a thumb or fills a track for "on".
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -11,15 +11,15 @@ const files = walk('src');
 const noComments = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, ' ');
 
 test('every on/off control draws the one switch: a file with role="switch" renders <Switch', () => {
-  const bad = files.filter((f) => /\.tsx$/.test(f) && !f.endsWith('surface/Switch.tsx'))
+  const bad = files.filter((f) => /\.tsx$/.test(f) && !f.endsWith('surface/Row.tsx'))
     .filter((f) => { const s = readFileSync(f, 'utf8'); return /role=["']switch["']/.test(s) && !/<Switch\b/.test(s); });
-  assert.deepEqual(bad, [], 'draw the mark with surface/Switch.tsx (or a Row with a switch end), not a track of your own');
+  assert.deepEqual(bad, [], 'draw the mark with Switch (surface/Row.tsx) (or a Row with a switch end), not a track of your own');
 });
 
-test('only surface/switch.css slides a thumb or fills a track for "on"', () => {
+test('only surface/row.css (the one switch\'s rules) slides a thumb or fills a track for "on"', () => {
   const ON = /(\[aria-checked="true"\]|:checked|\[data-on(="true")?\])/;
   const bad: string[] = [];
-  for (const f of files.filter((x) => x.endsWith('.css') && !x.endsWith('surface/switch.css'))) {
+  for (const f of files.filter((x) => x.endsWith('.css') && !x.endsWith('surface/row.css'))) {
     for (const m of noComments(readFileSync(f, 'utf8')).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       if (ON.test(m[1]!) && /transform:\s*translateX\(/.test(m[2]!)) bad.push(`${f}: ${m[1]!.trim().slice(0, 80)}`);
     }
@@ -39,7 +39,7 @@ function rules(css: string): Map<string, Record<string, string>> {
 }
 
 test('the switch has two sizes on one set of rules, eases on the compositor, and answers forced colours', () => {
-  const src = readFileSync('src/ui/surface/switch.css', 'utf8'), r = rules(src);
+  const src = readFileSync('src/ui/surface/row.css', 'utf8'), r = rules(src);
   assert.equal(r.get('.sw')?.['--sw-w'], '38px', 'Show\'s 38 x 22, the approved switch');
   assert.equal(r.get('.sw')?.['--sw-h'], '22px');
   assert.deepEqual([r.get('.sw[data-size="s"]')?.['--sw-w'], r.get('.sw[data-size="s"]')?.['--sw-h']], ['30px', '18px'], 'the card row\'s size, the same drawing');

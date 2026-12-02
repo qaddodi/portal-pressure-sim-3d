@@ -152,4 +152,4 @@
 .ad-scroll > :first-child { margin-top: 0; }
 
 .ac-x::after { content: ''; position: absolute; inset: -6px; }   /* (the close button is 32 px: a thumb gets 44) */
-.ac-toggle .ac-sw { margin-left: auto; }   /* (the one switch, surface/Switch.tsx, at the row's end) */
+.ac-toggle .ac-sw { margin-left: auto; }   /* (the one switch, Switch in surface/Row.tsx, at the row's end) */

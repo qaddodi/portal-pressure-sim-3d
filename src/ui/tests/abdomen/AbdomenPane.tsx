@@ -2,7 +2,7 @@
 // beside it (a chart frame), the drain on its other side, the abdominal pressure as a slim bar, and the tap's three numbers; then what you change: serum albumin and diuretics, in the app's control words.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { I } from '../../shell/icons.tsx';
-import { Switch } from '../../surface/Switch.tsx';
+import { Switch } from '../../surface/Row.tsx';
 import { usePaneHost } from '../Cv.tsx';
 import { clock } from '../../../clock/frame.ts';
 import { latest, useEngine } from '../../../engine/index.ts';

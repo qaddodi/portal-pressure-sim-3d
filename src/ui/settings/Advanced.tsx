@@ -13,7 +13,7 @@ import { ADV_ACTS, ADV_CONTROLS, ADV_SECTIONS, advChanged, advGet, advLabel, adv
 import { SliderRow } from '../controls/SliderRow.tsx';
 import { Button } from '../surface/Button.tsx';
 import './advanced.css';
-import { Switch } from '../surface/Switch.tsx';
+import { Switch } from '../surface/Row.tsx';
 
 
 /** the word of an action row's button */
