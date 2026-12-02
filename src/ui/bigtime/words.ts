@@ -1,4 +1,14 @@
 // The words of the timeline chart card (docs/approved/timeline-chart.md). Plain words, no abbreviations a student must look up.
+/** How long a stretch of stay days is, in the words a clinician says it: "8 s", "2 min", "1 h 20 min", "3 days". */
+export function spanWord(days: number): string {
+  // (whole seconds first: 120 s is 120 / 86400 days and back is 119.99999..)
+  const t = Math.max(0, Math.round(days * 86400));
+  if (t < 60) return `${Math.max(1, t)} s`;
+  if (t < 3600) { const m = Math.floor(t / 60), r = t - m * 60; return r === 0 || m >= 10 ? `${m + (m >= 10 && r >= 30 ? 1 : 0)} min` : `${m} min ${r} s`; }
+  if (t < 86400) { const h = Math.floor(t / 3600), m = Math.round((t - h * 3600) / 60); return m === 0 || m === 60 ? `${h + (m === 60 ? 1 : 0)} h` : `${h} h ${m} min`; }
+  return days < 10 ? `${+days.toFixed(1)} days` : `${Math.round(days)} days`;
+}
+
 export const BT = {
   title: 'Chart',
   open: 'See as a chart',
@@ -9,7 +19,12 @@ export const BT = {
   done: 'Done',
   backTo: (name: string) => `Back to ${name}`,
   reset: 'Reset zoom',
-  range: (a: number, b: number) => `Days ${Math.round(a)} to ${Math.round(b)}`,
+  /** the window in words: whole days read "Days 12 to 40"; a shorter one says which day it is on and how long it is ("Day 12 · 2 min") */
+  range: (a: number, b: number) => (b - a >= 1.5 ? `Days ${Math.round(a)} to ${Math.round(b)}` : `Day ${Math.floor(a + 1e-9)} · ${spanWord(b - a)}`),
+  now: 'Now',
+  presets: 'How much time',
+  /** the preset words come from presets.ts (PRESETS): 10 s, 2 min, 1 h, Days, All */
+  customWindow: 'Custom',
   day: (d: number) => `Day ${Math.round(d)}`,
   barsOnChart: 'bars on the chart',
   medsTitle: 'Medicines and procedures',

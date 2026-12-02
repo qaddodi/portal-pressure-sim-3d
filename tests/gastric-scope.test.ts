@@ -69,17 +69,17 @@ test('Glue refuses as the figure\'s glue play does, and says what it does', () =
   assert.equal(procLabel('glue'), 'Glue (cyanoacrylate)');
   const r = gastricReadings(frame({ gastricVarix: GV }))!;
   assert.equal(r.type, 'IGV1'); assert.equal(r.grade, 'Large'); assert.equal(r.diam, '9.0 mm'); assert.equal(r.redOn, true);
-  const g = gastricReadings(frame({ gastricVarix: vx({ closed: true, d: 1.9 }) }))!;
+  const g = gastricReadings(frame({ gastricVarix: vx({ closed: true, d: 1.9 }) }, { occluded: { C2: true } }))!;
   assert.equal(g.grade, GASTRIC_WORDS.glued); assert.equal(g.redOn, false); assert.equal(g.diam, '—');
 });
 
 test('a glued varix keeps the size it had; a new type grows in as the old one sinks; Reduce Motion lands at once', () => {
   const m = new GastricMotion(), at = (inp: GastricIn, from: number, ms: number) => { let busy = true; for (let t = from; t < from + ms; t += 33) busy = m.step(inp, t); return busy; };
-  const open: GastricIn = { type: 'IGV1', d: 9, closed: false, red: true, bleeding: false, snap: false };
+  const open: GastricIn = { type: 'IGV1', d: 9, closed: false, glued: false, red: true, bleeding: false, snap: false };
   at(open, 1000, 3000);
   const big = m.state.grow;
   assert.ok(big > 0.9 && m.state.lay.IGV1 === 1 && m.state.red === 1);
-  assert.equal(at({ ...open, closed: true, d: 1.9 }, 5000, 3000), false);
+  assert.equal(at({ ...open, closed: true, glued: true, d: 1.9 }, 5000, 3000), false);
   assert.equal(m.state.grow, big, 'the cast hardens it, it does not empty');
   assert.equal(m.state.glue, 1); assert.equal(m.state.red, 0);
   m.step({ ...open, type: 'GOV2' }, 9000); m.step({ ...open, type: 'GOV2' }, 9033);

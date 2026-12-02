@@ -6,6 +6,7 @@ import { pen, type Frame, type Shape } from '../charts/scene.ts';
 import type { ChartCtx } from '../charts/Chart.tsx';
 import { valueAt, type Series } from '../bigtime/record.ts';
 import { paceOf, type Pace } from '../bigtime/pace.ts';
+import type { Visit } from '../bigtime/reader-types.ts';
 import { colourOf, inkOf } from '../bigtime/frame.ts';
 import type { MedBar } from '../bigtime/marks.ts';
 import type { Chapter, Tone } from './story.ts';
@@ -33,6 +34,8 @@ export interface StripIn {
   cut: number | null;
   /** the day the first stent went in, or null: after it the gradient is the PSG, against its target (hv-flag.ts, F-17) */
   stentDay?: number | null;
+  /** the bedside visits (stay days): pieces of their own on the same axis the Chart draws; whoever draws the playhead over this strip passes the same list to `stripAxis` */
+  visits?: readonly Visit[];
 }
 
 /** the strip's sides: the plot runs from L to w - R (the playhead layer stands over the same span) */
@@ -40,8 +43,8 @@ export const STRIP_PAD = { L: 12, R: 12 } as const;
 const FS = 12, PLOT = 76, TOP = 8, MED_H = 22, AXIS_H = 20;
 
 /** where a day sits along the strip, 0 at the start and 1 at today: the paced axis, from the key days (the scene and the playhead both read it) */
-export function stripAxis(keyDays: readonly number[], full: readonly [number, number]): { pace: Pace; frac(day: number): number } {
-  const pace = paceOf(keyDays, full), a = pace.at(full[0]), span = Math.max(1e-9, pace.at(full[1]) - a);
+export function stripAxis(keyDays: readonly number[], full: readonly [number, number], visits: readonly Visit[] = [], plotW = 600): { pace: Pace; frac(day: number): number } {
+  const pace = paceOf(keyDays, full, { visits, plotW }), a = pace.at(full[0]), span = Math.max(1e-9, pace.at(full[1]) - a);
   return { pace, frac: (d) => Math.max(0, Math.min(1, (pace.at(d) - a) / span)) };
 }
 
@@ -52,7 +55,7 @@ export function stripScene(inp: StripIn, c: ChartCtx): Frame {
   const meds = inp.meds.filter((b) => b.spans.length);
   const H = TOP + PLOT + (meds.length ? meds.length * MED_H + 4 : 0) + AXIS_H;
   if (W < 60) return { w: W, h: H, shapes, label };
-  const { L, R } = STRIP_PAD, axis = stripAxis(inp.marks.map((k) => k.day), inp.full);
+  const { L, R } = STRIP_PAD, axis = stripAxis(inp.marks.map((k) => k.day), inp.full, inp.visits, W - L - R);
   const X = (d: number) => L + axis.frac(d) * (W - L - R);
   const t3 = c.pal.tok('text-3'), grid = c.pal.tok('grid'), surface = c.pal.tok('surface'), base = TOP + PLOT;
   // the chapters: every other one a faint band, so where one ends shows without a word

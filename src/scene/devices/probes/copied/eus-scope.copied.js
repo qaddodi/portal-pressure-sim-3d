@@ -124,7 +124,7 @@ export const EUS_GLUE_ROUTE = {
 
 // (The varix's centreline round the needle's point, GLUE_PATH_HALF world units each way, resampled every GLUE_PATH_STEP with its unit
 // tangent: the coil is laid along it, so it follows the vessel's own course and never cuts across a bend.)
-const GLUE_PATH_HALF = 16, GLUE_PATH_STEP = 0.5;
+export const GLUE_PATH_HALF = 16, GLUE_PATH_STEP = 0.5;
 /** The stretch of polyline P from a length GLUE_PATH_HALF before the point at f to as far after it: { x, y, tx, ty, n, at } (at: the
  *  index of the point at f). Made once, as the route is laid. */
 export function lumenPath(P, f, half) {
