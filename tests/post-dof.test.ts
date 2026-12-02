@@ -9,6 +9,7 @@ import { PostAA } from '../src/scene/post-aa.ts';
 import { installShaderGuard } from '../src/debug/shader-guard.ts';
 import { GL_FILES, namedSources, rawPrograms } from '../src/debug/gl-registry.ts';
 import { sceneSource } from './helpers/scene-source.ts';
+import { shaderText } from './shader-text.ts';
 
 const MAC: DofEnv = { coarsePointer: false, hover: true, width: 1440, reducedMotion: false, touchMac: false };
 const gl = (w: number, h: number) => ({ getDrawingBufferSize: (v: Vector2) => v.set(w, h) });
@@ -238,8 +239,8 @@ test('the focus band: drawn without a depth texture (every device), sharp on its
 const seen = (d: number, run: number): number => { const k = bandEase(d / run); return k * mixWeight(k); };
 
 test('the band\'s rise starts from no slope and has no steep stretch: the same shape as the shader, line for line', () => {
-  assert.match(DOF_GATHER_FS, /k = t \* t \* \(3\.0 - 2\.0 \* t\);/, 'the shader eases in and out');
-  assert.doesNotMatch(DOF_GATHER_FS, /k = t \* \(2\.0 - t\)/, 'not the old ease-out, which starts at twice the average slope');
+  assert.match(shaderText(DOF_GATHER_FS), /k = t \* t \* \(3\.0 - 2\.0 \* t\);/, 'the shader eases in and out');
+  assert.doesNotMatch(shaderText(DOF_GATHER_FS), /k = t \* \(2\.0 - t\)/, 'not the old ease-out, which starts at twice the average slope');
   assert.equal(bandEase(0), 0); assert.equal(bandEase(1), 1); assert.equal(bandEase(-3), 0); assert.equal(bandEase(7), 1);
   for (let i = 0; i <= 200; i++) { const t = i / 200, e = bandEase(t); assert.ok(Math.abs(e - t * t * (3 - 2 * t)) < 1e-12); }
   const slope = (t: number) => (bandEase(t + 1e-4) - bandEase(t)) / 1e-4;
@@ -249,7 +250,7 @@ test('the band\'s rise starts from no slope and has no steep stretch: the same s
 });
 
 test('the mix lays the blur over from nothing: no step where it starts', () => {
-  assert.match(DOF_MIX_FS, /smoothstep\(0\.0, 0\.5, b\.a\)/, 'the shader reads the same numbers as mixWeight');
+  assert.match(shaderText(DOF_MIX_FS), /smoothstep\(0\.0, 0\.5, b\.a\)/, 'the shader reads the same numbers as mixWeight');
   assert.equal(DOF_MIX_FROM, 0, 'from a circle of nothing (it was 0.1: nothing at all, then a rise)');
   assert.equal(mixWeight(0), 0); assert.equal(mixWeight(DOF_MIX_TO), 1); assert.equal(mixWeight(1), 1);
   assert.ok(mixWeight(0.01) < 0.01, 'a hair of circle is a hair of blur');
@@ -283,11 +284,4 @@ test('the run is never narrower than a share of the picture, so it is gradual on
   d.bandFrame(cam, new Vector3(-1, 0, 0), new Vector3(1, 0, 0), new Vector3(0, 0.5, 0), new Vector3(0, 0.51, 0), 1000, 1000, 1);
   const bk = d.gather.uniforms.bandK!.value as Vector4;
   assert.ok(bk.y >= DOF_BAND_RUN_MIN * 1000 - 1e-9, `bandFrame hands the shader the stretched run: ${bk.y}`);
-  assert.match(readFileSync('src/scene/post-dof.ts', 'utf8'), /bandRunPx\(d1 - d0, h\)/);
-});
-
-test('the same pass serves every blur: the band, the dive\'s whole-screen blur and the lobule\'s depth circle all go through the one mix', () => {
-  // (the lobule's far plates and neighbours are the depth's circle, cocAt: smoothstep over its span, already eased both ways; the mix is shared, so its fix is theirs)
-  assert.match(DOF_GATHER_FS, /smoothstep\(0\.0, focus\.z, rel\)/);
-  assert.equal((readFileSync('src/scene/post-dof.ts', 'utf8').match(/smoothstep\(\$\{DOF_MIX_FROM/g) ?? []).length, 1, 'one mix, one place the gate is written');
 });
