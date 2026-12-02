@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseSettings, DEFAULTS, useSettings } from '../src/state/settings.ts';
-import { buildNote } from '../src/ui/shell/build-pill.ts';
+import { buildNote, settingsBuildRow } from '../src/ui/shell/build-pill.ts';
 
 const src = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
@@ -29,11 +29,13 @@ test('hiding it is saved and read back on reload; showing it again is saved too'
   assert.equal(useSettings.getState().showBuildPill, false, 'Reset everything hides the pill again');
 });
 
-test('the build note names the commit (no checks), and a newer build when one is out', () => {
-  assert.equal(buildNote('56cb768a', null), 'Build 56cb768a');
-  assert.equal(buildNote('', null), 'Build local');
-  assert.equal(buildNote('56cb768a', 'abc12345'), 'Build 56cb768a · a newer build is out');
-  assert.equal(buildNote('56cb768a', ''), 'Build 56cb768a · a newer build is out', 'the worker said so without a commit');
+test('the build row names the commit; its action is Update now only when a newer build is out', () => {
+  assert.equal(buildNote('56cb768a'), 'Build 56cb768a');
+  assert.equal(buildNote(''), 'Build local');
+  assert.deepEqual(settingsBuildRow('56cb768a', null, false), { text: 'Build 56cb768a', action: null }, 'current: just the build');
+  assert.deepEqual(settingsBuildRow('56cb768a', 'abc12345', false), { text: 'Build 56cb768a', action: 'Update now' });
+  assert.deepEqual(settingsBuildRow('56cb768a', '', false), { text: 'Build 56cb768a', action: 'Update now' }, 'the worker said so without a commit');
+  assert.deepEqual(settingsBuildRow('56cb768a', 'abc12345', true), { text: 'Build 56cb768a', action: 'Reloading…' });
 });
 
 test('the pill draws nothing while hidden, and Settings offers the switch on a preview build only', () => {
@@ -55,15 +57,28 @@ test('the pill and Settings reload through the one path (boot/reload.ts loadNewe
   }
 });
 
-test('Settings › Diagnostics has the reload row beside the pill switch, on preview builds only, whether or not the pill is shown', () => {
+test('the build and the update are ONE row, the very first row of Settings (every size: one sheet serves Mac, iPad and iPhone), on preview builds only', () => {
   const sheet = src('../src/ui/settings/SettingsSheet.tsx');
-  const row = sheet.slice(sheet.indexOf('function BuildPillRow'), sheet.indexOf('function useFullscreen'));
-  assert.match(row, /<MenuItem icon="reset"[^>]*onClick=\{reload\}/);
+  // the first group's first child is the build row, ahead of Send feedback and every other row
+  const first = sheet.slice(sheet.indexOf('<MenuGroup title={sec.title}>'));
+  const firstChild = first.slice(first.indexOf('\n') + 1).trimStart();
+  assert.match(firstChild, /^\{i === 0 && import\.meta\.env\.VITE_CHANNEL === 'preview' \? <BuildRow \/> : null\}/);
+  assert.equal(sheet.split('<BuildRow />').length - 1, 1, 'drawn once, nowhere else');
+  assert.equal(sheet.indexOf('<MenuGroup title={sec.title}>'), sheet.lastIndexOf('<MenuGroup title={sec.title}>'), 'one Settings group renderer: no second layout for another size');
+  // Send feedback (the first listed row) is in the same first group, after it
+  const rows = src('../src/ui/settings/rows.ts');
+  assert.match(rows.slice(rows.indexOf('SECTIONS')), /^SECTIONS[^\n]*\n\s*\{ title: null, rows: \[\n\s*\{ row: settingsRow\(null, 'Send feedback'\) \}/);
+  // the row: current = not a button; newer = a button with Update now at its end; the old separate note and reload row are gone
+  const row = sheet.slice(sheet.indexOf('function BuildRow'), sheet.indexOf('function useFullscreen'));
+  assert.match(row, /action === null\) return <div className="menu-item menu-static"/);
+  assert.match(row, /<MenuItem[^>]*kb=\{action\}[^>]*onClick=\{reload\}/);
   assert.ok(!/if \(!on\)|on \?/.test(row), 'the row does not depend on the pill switch');
+  assert.ok(!/Reload newest build|buildNote|a newer build is out/.test(sheet), 'no separate build line or reload row remains');
+  assert.doesNotMatch(sheet.slice(sheet.indexOf('function BuildPillRow'), sheet.indexOf('function BuildRow')), /useUpdate|loadNewestBuild|buildLabel/, 'the pill switch holds no build or update');
 });
 
-test('a newer build turns Update now and the Settings gear/tab accent, colour only, and never reloads by itself', () => {
-  assert.match(src('../src/ui/settings/SettingsSheet.tsx'), /newer !== null \? 'upd-ready'/);
+test('a newer build turns the build row\'s Update now and the Settings gear/tab accent, colour only, and never reloads by itself', () => {
+  assert.match(src('../src/ui/settings/SettingsSheet.tsx'), /className="upd-ready"/);
   assert.match(src('../src/ui/shell/TopBar.tsx'), /settingsNewer \? 'ib upd-ready'/);
   assert.match(src('../src/ui/shell/ThumbBar.tsx'), /settings' && newer \? 'nb-tab upd-ready'/);
   const css = src('../src/ui/styles/ease-states.css');
