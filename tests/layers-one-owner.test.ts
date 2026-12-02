@@ -37,7 +37,8 @@ test('Blood and Layers both open the one Show menu where the device keeps it', a
   const { figureSheet } = await import('../src/ui/shell/room.ts');
   for (const d of DEVICES) assert.equal(figureSheet(d), figureRowsOwner(d) === 'sheet' ? 'layers' : 'blood', d);
   const cm = readFileSync('src/ui/shell/context-menu/ContextMenu.tsx', 'utf8'), share = readFileSync('src/ui/shell/share-wire.ts', 'utf8'), bar = readFileSync('src/ui/shell/TopBar.tsx', 'utf8');
-  assert.match(cm, /if \(id === 'layers'\) \{ useShell\.getState\(\)\.open\(figureSheet\(device\)\); return; \}/);
+  // (the right-click menu's Figure row opens its submenu in place, 2 Dec 2026: tests/context-menu-submenus.test.ts; a link still names the one Show menu)
+  assert.match(cm, /if \(id in SUBMENUS\) \{ setPage\(id\); setHot\(1\); return; \}/);
   assert.match(share, /sheet === 'blood' \|\| sheet === 'layers' \? figureSheet\(/);
   assert.equal(bar.match(/<FigureMenu\b/g)?.length, 1, 'one Show button on the top bar, in every view');
 });
