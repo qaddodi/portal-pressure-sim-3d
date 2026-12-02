@@ -75,7 +75,8 @@ export class StrandDetail {
     const ah = f.ahead ?? null, aKey = ah ? StrandDetail.keyOf(ah.plateKey, ah.half, ah.stain) : '';
     const aRect = ah && !f.moving ? visibleUvRect(f.camera, f.plate, f.side) : null, aWant = aRect ? wantWindow(aRect, f.devW) : null;
     const aServed = (w: DetailWindow | null, k: string): boolean => !!w && k === aKey && !!aRect && windowServes(w, aRect, f.devW);
-    if (ah && aWant && rested && !this.dead && !aServed(this.cur?.win ?? null, this.cur?.key ?? '') && !aServed(this.next?.win ?? null, this.next?.key ?? '') && !(this.asked && aServed(this.asked.win, this.asked.key))) {
+    const aNeed = !!ah && !!aWant && rested && !this.dead && !aServed(this.cur?.win ?? null, this.cur?.key ?? '') && !aServed(this.next?.win ?? null, this.next?.key ?? '');
+    if (ah && aWant && aNeed && !(this.asked && aServed(this.asked.win, this.asked.key))) {
       this.ask(aWant, aKey, { ...f, half: ah.half, stain: ah.stain, tissue: ah.tissue });
     }
     // (frames are wanted while it fades and while the camera has not yet rested for the first ask; the worker's answer wakes the clock itself)
