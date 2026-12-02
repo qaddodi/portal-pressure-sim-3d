@@ -3,13 +3,13 @@
 // size, grown by the same times as the raster's strands, coloured by the same palette, under the vessels and over the plate. Node only (no GPU): the data, the packing, the shader's text, the wiring.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { PLATE_BOX, PLATE_PX, PLATE_S, plateShape } from '../src/scene/lobule/plate.ts';
 import { DISC_R } from '../src/scene/lobule/widths.ts';
 import { NOD_RIM_LAYER, STRAND_FADE, STRAND_FLANK_LAG, STRAND_FRONT_H, STRAND_T_MAX, lineColours, strandLines } from '../src/scene/lobule/strands.ts';
 import { LINE_STRIDE, MIN_HALF_PX, STRAND_LINES_FS, STRAND_LINES_VS, packStrandLines } from '../src/scene/lobule/strand-lines.ts';
 import { retPalette } from '../src/scene/lobule/trichrome.ts';
+import { shaderText } from './shader-text.ts';
 
 const B = PLATE_BOX * PLATE_S, sc = PLATE_PX / (2 * B), G = plateShape(buildLobule());
 const lines = strandLines(G, PLATE_PX, sc, B, DISC_R.cv * PLATE_S);
@@ -62,30 +62,19 @@ test('the colours are the raster\'s palette, one source: the silver\'s fibre is 
 
 test('the shader: derivative before the dissolve, a one-pixel edge, the growth front of the raster\'s strands, a width floor that keeps the ink', () => {
   // (the same constants as the plate's strands: strands.ts, and plate.ts frontS 0.022 / 0.97)
-  assert.match(STRAND_LINES_FS, new RegExp(`LINE_LAG = ${STRAND_FLANK_LAG.toFixed(3)}`));
-  assert.match(STRAND_LINES_FS, new RegExp(`LINE_T_MAX = ${STRAND_T_MAX.toFixed(2)}`));
-  assert.match(STRAND_LINES_FS, new RegExp(`LINE_H = ${STRAND_FRONT_H.toFixed(3)}`));
+  assert.match(shaderText(STRAND_LINES_FS), new RegExp(`LINE_LAG = ${STRAND_FLANK_LAG.toFixed(3)}`));
+  assert.match(shaderText(STRAND_LINES_FS), new RegExp(`LINE_T_MAX = ${STRAND_T_MAX.toFixed(2)}`));
+  assert.match(shaderText(STRAND_LINES_FS), new RegExp(`LINE_H = ${STRAND_FRONT_H.toFixed(3)}`));
   // (tests/no-derivative-after-discard.test.ts: every derivative read first)
   assert.ok(STRAND_LINES_FS.indexOf('fwidth(vSide)') > 0 && STRAND_LINES_FS.indexOf('fwidth(vSide)') < STRAND_LINES_FS.indexOf('if (fadedOut()) discard;'));
-  assert.match(STRAND_LINES_FS, /float cov = clamp\(\(1\.0 - abs\(vSide\)\) \/ aa, 0\.0, 1\.0\);/);
-  assert.match(STRAND_LINES_FS, /smoothstep\(t - LINE_H, t \+ LINE_H, uSG\)/);
+  assert.match(shaderText(STRAND_LINES_FS), /float cov = clamp\(\(1\.0 - abs\(vSide\)\) \/ aa, 0\.0, 1\.0\);/);
+  assert.match(shaderText(STRAND_LINES_FS), /smoothstep\(t - LINE_H, t \+ LINE_H, uSG\)/);
   // (the rim only with the stain on and the stain drawing it; the fibres always)
-  assert.match(STRAND_LINES_FS, /\(rim \? uTri \* uRim : 1\.0\)/);
+  assert.match(shaderText(STRAND_LINES_FS), /\(rim \? uTri \* uRim : 1\.0\)/);
   // (a line narrower than MIN_HALF_PX is widened and its alpha scaled by true width over the widened one)
-  assert.match(STRAND_LINES_VS, /float hw = aS\.y \* k, w = max\(hw, uMinHalf\);/);
-  assert.match(STRAND_LINES_VS, /vC = vec3\(aC\.x \* \(hw \/ max\(w, 1e-9\)\), aC\.y, aC\.z\);/);
+  assert.match(shaderText(STRAND_LINES_VS), /float hw = aS\.y \* k, w = max\(hw, uMinHalf\);/);
+  assert.match(shaderText(STRAND_LINES_VS), /vC = vec3\(aC\.x \* \(hw \/ max\(w, 1e-9\)\), aC\.y, aC\.z\);/);
   assert.ok(MIN_HALF_PX >= 0.5 && MIN_HALF_PX <= 1);
   // (the canvas's y runs down, the plate's up: the normal and the place are flipped the same way)
-  assert.match(STRAND_LINES_VS, /0\.5 - position\.y \/ uPlatePx/); assert.match(STRAND_LINES_VS, /vec2 n = vec2\(aN\.x, -aN\.y\);/);
-});
-
-test('the wiring: over the plate, under the vessels, the plate\'s own dissolve, dip, stain amount and stage; lines come from the worker, or are made on a page with none', () => {
-  const l3 = readFileSync('src/scene/micro3d/lobule3d.ts', 'utf8'), wk = readFileSync('src/scene/lobule/plate-worker.ts', 'utf8'), fr = readFileSync('src/scene/parts/frame.ts', 'utf8');
-  assert.match(l3, /m\.renderOrder = -1\.9/);
-  assert.match(l3, /this\.marks\.renderOrder = -2/); assert.match(l3, /v\.renderOrder = -1;/);
-  assert.match(l3, /lineMaterial\(\{ fade: this\.fade, opacity: this\.marksMat\.uniforms\.opacity!, uTri: this\.marksMat\.uniforms\.uTri!, uSG: this\.marksMat\.uniforms\.uSG! \}/);
-  assert.match(l3, /if \(extra\?\.lines\) this\.installLines\(extra\.lines\)/);
-  assert.match(l3, /this\.installLines\(packStrandLines\(strandLines\(this\.shape, PLATE_PX, sc, B, DISC_R\.cv \* PLATE_S\)\)\)/);
-  assert.match(wk, /out\.lines = packStrandLines\(strandLines\(shape, PLATE_PX, sc, B, cvR \* PLATE_S\)\)/);
-  assert.match(fr, /this\.lobule3d\.stepLines\(this\.rig\.camera, this\.rig\.viewWidth\)/);
+  assert.match(shaderText(STRAND_LINES_VS), /0\.5 - position\.y \/ uPlatePx/); assert.match(shaderText(STRAND_LINES_VS), /vec2 n = vec2\(aN\.x, -aN\.y\);/);
 });

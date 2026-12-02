@@ -8,10 +8,10 @@
 //   - the dissolve (`fade`), the marks' dip (`opacity`) and the stain's amount (`uTri`) are the plate's own uniform objects, shared, so the lines go and come with the plate
 import { BufferGeometry, InterleavedBuffer, InterleavedBufferAttribute, ShaderMaterial, CustomBlending, OneFactor, OneMinusSrcAlphaFactor, DoubleSide, Uint32BufferAttribute, Vector3 } from 'three';
 import { FADE_GLSL } from '../materials/shaders.ts';
-import { STRAND_FLANK_LAG, STRAND_FRONT_H, STRAND_T_MAX, type StrandLine } from './strands.ts';
+import { LINE_MIN_HALF_PX, STRAND_FLANK_LAG, STRAND_FRONT_H, STRAND_T_MAX, type StrandLine } from './strands.ts';
 
 /** Each side of a line is at least this many device px wide. */
-export const MIN_HALF_PX = 0.7;
+export const MIN_HALF_PX = LINE_MIN_HALF_PX;
 /** One vertex: plate px x, y, an unused z, the normal (x, y), the side (-1 or 1 across the ribbon), the half width in plate px,
  *  the arrival (0 to 1, 1 never), the alpha, the hue, the kind (2 fibre, 3 rim). */
 export const LINE_STRIDE = 11;

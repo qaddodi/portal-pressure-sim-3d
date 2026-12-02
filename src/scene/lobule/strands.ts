@@ -490,6 +490,8 @@ export function paintStrandTimes(c: Ctx, n: number, sc: number, B: number, G0: C
 /** The thin lines (the bright fine fibres, layer 2, and the nodule's rim in the silver, layer 3) as centre lines for the shader (strand-lines.ts): the same ribbons the painter drew, sampled every
  *  LINE_STEP plate px, each sample with its place, normal, half width and the slider value at which it arrives (the times' own rule: the first of K steps that covers it). Plate px, v from the top. */
 export const LINE_STEP = 8, LINE_K = 96;
+/** Each side of a thin line is at least this many device px wide (strand-lines.ts widens a thinner one and keeps its ink as alpha). */
+export const LINE_MIN_HALF_PX = 0.7;
 export interface StrandLine { layer: 2 | 3; al: number; hue: number; x: number[]; y: number[]; nx: number[]; ny: number[]; hw: number[]; t: number[] }
 export function strandLines(G0: CollagenShape, n: number, sc: number, B: number, cvRpx: number): StrandLine[] {
   const bt = built(G0, sc, B, cvRpx), f = bt.f, out: StrandLine[] = [];

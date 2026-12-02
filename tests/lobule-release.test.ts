@@ -7,6 +7,8 @@ const { CelScene } = await import('../src/scene/scene.ts');
 const { PLATE_PX } = await import('../src/scene/lobule/plate.ts');
 const { Lobule3D, LOBULE_RELEASE_MS } = await import('../src/scene/micro3d/lobule3d.ts');
 const { clock } = await import('../src/clock/frame.ts');
+const { ORDER } = await import('../src/scene/compositor.ts');
+const later = (): Promise<void> => new Promise((r) => setTimeout(r, 30));
 const scene = new CelScene();
 
 type Ask = { times?: boolean; strands?: boolean };
@@ -14,7 +16,8 @@ type Done = (b: unknown, extra?: Record<string, unknown>) => void;
 interface Lob {
   plates: unknown; plateIn: boolean; releases: number; releaseRasters(): void;
   strNow: unknown; strTimes: unknown; marksKey: string; texFront: unknown; awayTimer: unknown;
-  lines: { visible: boolean; renderOrder: number; parent: unknown } | null; group: unknown;
+  lines: { renderOrder: number; parent: unknown } | null; group: unknown;
+  strNext: unknown; texSpare: unknown; atlas?: unknown;
   update(on: boolean, under: number, now: number, rate: number, force: boolean): boolean;
 }
 const bitmaps: { open: boolean }[] = [];
@@ -31,6 +34,9 @@ test('out of sight for a while: the rasters go; shown again: the worker paints t
   for (let i = 0; i < 60 && !(lob.strNow && lob.strTimes && lob.marksKey); i++) lob.update(true, 0, 0, 1, true);
   assert.ok(lob.plateIn, 'the first plate is in'); assert.ok(lob.strNow && lob.strTimes);
   assert.equal(asks.length, 1, 'nothing else was asked of the worker');
+  // (the table in texture-budget.ts is the code: the strands keep their mips, the times have none, no spare plate stays after a crossfade, no collagen atlas is made)
+  assert.equal((lob.strNow as { generateMipmaps: boolean }).generateMipmaps, true); assert.equal((lob.strTimes as { generateMipmaps: boolean }).generateMipmaps, false);
+  assert.equal(lob.texSpare, null, 'no spare plate once a crossfade has ended'); assert.equal(lob.strNext, null); assert.equal('atlas' in lob, false, 'no collagen atlas');
   // the camera leaves: a timer is set (a still view has no frames), and the rasters go when it fires
   const timers = clock.stats().timers.length;
   lob.update(false, 0, 0, 1, false);
@@ -74,13 +80,14 @@ test('the thin lines (strand-lines.ts): geometry made once from the worker\'s ce
   assert.equal(lines(), null, 'none before the worker brings them');
   asks[0]!.done(bitmap(), { strands: bitmap(), strandTimes: bitmap(), lines: packed });
   for (let i = 0; i < 60 && !(lob.strNow && lob.marksKey); i++) lob.update(true, 0, 0, 1, true);
-  assert.ok(lines(), 'the lines are in'); assert.equal(lines()!.visible, true); assert.ok(lines()!.parent, 'in the lobule\'s group, so it takes the one fade');
-  assert.equal(lines()!.renderOrder, -1.9, 'over the plate (-2), under the vessels (-1)');
+  await later();
+  assert.ok(lines(), 'the lines are in (a part of their own, made when they arrive)'); assert.ok(lines()!.parent, 'in the lobule\'s group while the strands are shown, so it takes the one fade');
+  assert.equal(lines()!.renderOrder, ORDER.lobuleLines, 'over the plate, under the vessels');
   const mesh = lines();
   lob.update(false, 0, 0, 1, false); lob.releaseRasters();
-  assert.equal(lines(), mesh, 'kept'); assert.equal(lines()!.visible, false, 'hidden while the strands are away');
+  assert.equal(lines(), mesh, 'kept'); assert.equal(lines()!.parent, null, 'out of the group while the strands are away');
   lob.update(true, 0, 0, 1, true);
   asks[1]!.done(bitmap(), { strands: bitmap(), strandTimes: bitmap(), lines: packed });
   for (let i = 0; i < 60 && !(lob.strNow && lob.marksKey); i++) lob.update(true, 0, 0, 1, true);
-  assert.equal(lines(), mesh, 'not made twice'); assert.equal(lines()!.visible, true);
+  assert.equal(lines(), mesh, 'not made twice'); assert.ok(lines()!.parent, 'back with the strands');
 });

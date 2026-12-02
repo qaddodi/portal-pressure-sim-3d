@@ -48,7 +48,8 @@ test('the passes draw different camera layers, in the order the figure is drawn,
 });
 
 test('the organs pass: lobule, flank, shell back, then organs in two slots each, the gut, the pool over every organ and its line', () => {
-  const lobule = [ORDER.lobuleGround, ORDER.lobuleCells, ORDER.lobuleField, ORDER.lobuleCellPlate, ORDER.lobuleMarks, ORDER.bile, ORDER.lymph, ORDER.lobuleVessels];
+  const lobule = [ORDER.lobuleGround, ORDER.lobuleCells, ORDER.lobuleField, ORDER.lobuleCellPlate, ORDER.lobuleMarks, ORDER.lobuleLines, ORDER.bile, ORDER.lymph, ORDER.lobuleVessels];
+  assert.ok(ORDER.lobuleMarks < ORDER.lobuleLines && ORDER.lobuleLines < ORDER.bile, 'the strands\' thin lines are over the marks plate and under every vessel');
   assert.ok(Math.max(...lobule) <= organOrder(0), 'the lobule\'s space is drawn before the first organ\'s fill');
   assert.ok(ORDER.flank < ORDER.shellBack && ORDER.shellBack < organOrder(0), 'the flank, then the water\'s back, before the first organ\'s fill (the organs sit in the water)');
   assert.ok(ORDER.bile < ORDER.lymph && ORDER.lymph < ORDER.lobuleVessels, 'bile under lymph under every blood vessel (lobule-bile-under)');

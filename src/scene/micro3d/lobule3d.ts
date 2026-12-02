@@ -14,7 +14,7 @@
 // names, the taps and the clock. Flow marks: 2D's chevrons ride on the flat view's own tubes, which are hidden here, so this scene shows none (the blood's colour along each sinusoid
 // still runs from the portal's to the central vein's).
 import { ORDER } from '../compositor.ts';
-import { LinearSRGBColorSpace, ShapeUtils, Vector2, CanvasTexture, CustomBlending, DataTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, ShaderMaterial, Float32BufferAttribute, Texture, Vector3, Vector4, type BufferAttribute, type BufferGeometry } from 'three';
+import { LinearSRGBColorSpace, Sphere, ShapeUtils, Vector2, CanvasTexture, CustomBlending, DataTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, ShaderMaterial, Float32BufferAttribute, Texture, Vector3, Vector4, type BufferAttribute, type BufferGeometry } from 'three';
 import type { CelShared } from '../materials/cel.ts';
 import type { CelObject } from '../materials/cel.ts';
 import type { LobuleView } from '../lobule/view.ts';
@@ -43,8 +43,8 @@ import { easeGrow, growGoal } from '../lobule/growth.ts';
 import { CV_FILL, CV_MESH_IN, CV_WALL, cvScarGrowth } from '../lobule/cv-intima.ts';
 import { cvGeom } from '../lobule/cv-band.ts';
 import { CellPlate, HEPATOCYTE_LOOK, deadAmount } from '../lobule/hepatocytes.ts';
-import { lineColours, paintStrands, paintStrandTimes, septaG, strandLines, tractRingG, veinRingG } from '../lobule/strands.ts';
-import { MIN_HALF_PX, lineGeometry, lineMaterial, packStrandLines, type LineBuffers } from '../lobule/strand-lines.ts';
+import { LINE_MIN_HALF_PX, lineColours, paintStrands, paintStrandTimes, septaG, strandLines, tractRingG, veinRingG } from '../lobule/strands.ts';
+import type { LineBuffers } from '../lobule/strand-lines.ts';
 import { LOBULE_PLATE_FS, LOBULE_PLATE_VS, LOBULE_SCAR_VS, PLATE_BOX, paintPlateWorld, defaultCanvas, PLATE_PX, PLATE_S, type PlateState, plateInput, plateKey, plateQuantizer, plateShape } from '../lobule/plate.ts';
 import { tissueInk } from '../lobule/cel.ts';
 import { hexToRgb01 } from '../lenses/oklab.ts';
@@ -240,7 +240,8 @@ export class Lobule3D {
   private strLook = '';
   /** The strands' thin lines (strand-lines.ts): geometry over the plate, drawn at the screen's own resolution. Made once, when the lines arrive. */
   private lines: Mesh | null = null;
-  private readonly lineMat: ShaderMaterial;
+  private lineMat: ShaderMaterial | null = null;
+  private linesAsked = false;
   private readonly lineCols = new Map<string, ReturnType<typeof lineColours>>();
   /** The timer that lets the rasters go once the lobule has been out of sight for LOBULE_RELEASE_MS (cancelled when it is seen again). */
   private awayTimer: ReturnType<typeof clock.after> | null = null;
@@ -365,8 +366,6 @@ export class Lobule3D {
     const side = 2 * PLATE_BOX * R;
     this.marks = new Mesh(new PlaneGeometry(side, side), this.marksMat);
     this.marks.position.z = LZ.marks; this.marks.name = 'lobule3d/marks'; this.marks.frustumCulled = false;
-    // (the thin lines share the plate's dissolve, dip, stain amount and septa stage: the same objects)
-    this.lineMat = lineMaterial({ fade: this.fade, opacity: this.marksMat.uniforms.opacity!, uTri: this.marksMat.uniforms.uTri!, uSG: this.marksMat.uniforms.uSG! }, side, PLATE_PX);
     this.texFront = this.tex;
     // (V1's cells lie just over the tiles' tops, so they cover the tiles; they write no depth, so every vessel and the marks still draw over them. The neighbours' field is -3. Their data is built
     //  in the idle priming with the tiles, primeCells, so the lobule's first shown frame already has them: the tiles are hidden from then on)
@@ -1039,7 +1038,7 @@ export class Lobule3D {
     if (!this.strTimes) {
       const tv = defaultCanvas(PLATE_PX), tctx = tv?.getContext('2d');
       if (tv && tctx) { paintStrandTimes(tctx, PLATE_PX, sc, B, this.shape, DISC_R.cv * PLATE_S); this.installStrandTimes(tv); }
-      this.installLines(packStrandLines(strandLines(this.shape, PLATE_PX, sc, B, DISC_R.cv * PLATE_S)));
+      this.installLines((m) => m.packStrandLines(strandLines(this.shape, PLATE_PX, sc, B, DISC_R.cv * PLATE_S)));
     }
   }
 
@@ -1059,9 +1058,10 @@ export class Lobule3D {
   }
   /** The thin lines' colours: the look's and the stain's fibre of the strands on screen, mixed toward the ones crossing in as that plate fades in (the raster's own halves, mixed by the same mixB). */
   private syncLines(): void {
-    const m = this.lines; if (!m) return;
-    m.visible = !!this.strNow;
-    const f = this.flat, rd = this.plateReady, u = this.lineMat.uniforms;
+    const m = this.lines, mat = this.lineMat; if (!m || !mat) return;
+    // (in the lobule's group while the strands are on screen, out of it when they are let go)
+    if (this.strNow) { if (!m.parent) this.group.add(m); } else m.removeFromParent();
+    const f = this.flat, rd = this.plateReady, u = mat.uniforms;
     const col = (look: string, stain: StainKind): ReturnType<typeof lineColours> => {
       const key = `${look}|${stain}`; let c = this.lineCols.get(key);
       if (!c) { c = lineColours(lookColours(look as LookId).dark, stain); this.lineCols.set(key, c); }
@@ -1072,22 +1072,30 @@ export class Lobule3D {
     mixTo(u.uLineL!, a.look, b.look); mixTo(u.uLineS!, a.stain, b.stain); mixTo(u.uRimInk!, a.rimInk, b.rimInk);
     u.uRim!.value = a.rim + (b.rim - a.rim) * k;
   }
-  /** The thin lines arrived (the worker's, or worked out here on a page with none): the geometry is made once. */
-  private installLines(b: LineBuffers): void {
-    if (this.lines) return;
-    const m = new Mesh(lineGeometry(b), this.lineMat);
-    m.position.z = LZ.marks + 0.0003; m.name = 'lobule3d/strand-lines'; m.frustumCulled = false; m.renderOrder = -1.9;
-    this.lines = m; this.group.add(m); this.syncLines();
+  /** The thin lines arrived (the worker's, or worked out here on a page with none): the geometry and material are made once, in a part of their own (the first picture does not draw them). */
+  private installLines(b: LineBuffers | ((m: typeof import('../lobule/strand-lines.ts')) => LineBuffers)): void {
+    if (this.lines || this.linesAsked) return;
+    this.linesAsked = true;
+    void import('../lobule/strand-lines.ts').then((m) => {
+      const side = 2 * PLATE_BOX * LOBULE_R, u = this.marksMat.uniforms;
+      // (the thin lines share the plate's dissolve, dip, stain amount and septa stage: the same objects)
+      const mat = m.lineMaterial({ fade: this.fade, opacity: u.opacity!, uTri: u.uTri!, uSG: u.uSG! }, side, PLATE_PX), g = m.lineGeometry(typeof b === 'function' ? b(m) : b);
+      // (the plate's own sphere: the geometry's points are plate px, not the scene's units)
+      g.boundingSphere = new Sphere(new Vector3(), side);
+      const mesh = new Mesh(g, mat);
+      mesh.position.z = LZ.marks + 0.0003; mesh.name = 'lobule3d/strand-lines'; mesh.renderOrder = ORDER.lobuleLines;
+      this.lineMat = mat; this.lines = mesh; this.syncLines(); clock.invalidate('strand-lines');
+    });
   }
   /** The thin lines' least width, once a frame: MIN_HALF_PX device px each side, in the plate's local units at the camera's distance (one projected step along the plate's x). */
   stepLines(camera: Camera, camW: number): void {
-    const m = this.lines; if (!m || !m.visible) return;
+    const m = this.lines, mat = this.lineMat; if (!m || !mat || !m.parent) return;
     const side = 2 * PLATE_BOX * LOBULE_R, a = LINE_A.set(0, 0, 0), b = LINE_B.set(0.01 * side, 0, 0);
     this.marks.updateWorldMatrix(true, false); camera.updateMatrixWorld();
     a.applyMatrix4(this.marks.matrixWorld).project(camera); b.applyMatrix4(this.marks.matrixWorld).project(camera);
     const aspect = (camera as { aspect?: number }).aspect ?? 1, devW = camW * MICRO_DPR.value;
     const px = Math.hypot((b.x - a.x) * devW / 2, (b.y - a.y) * devW / 2 / aspect) / (0.01 * side);
-    this.lineMat.uniforms.uMinHalf!.value = px > 1e-6 ? MIN_HALF_PX / px : 0;
+    mat.uniforms.uMinHalf!.value = px > 1e-6 ? LINE_MIN_HALF_PX / px : 0;
   }
   /** The strands' detail window (strand-detail.ts), one frame, after `update`: once the camera rests on a zoomed view, the strands on screen are painted again for it and laid over the plate's
    *  own picture, so a septum is as sharp at the triad's zoom as at the fit. It is let go while the plate changes (a look, a stain, a crossfade). True while it fades or waits for the camera to rest. */
