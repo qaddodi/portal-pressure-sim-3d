@@ -11,7 +11,7 @@ import type { CelObject, CelShared } from './cel.ts';
 import { RES_FS, RES_VS, RESISTOR_FLAGS } from '../circuit/resistors.ts';
 import { JET_INK_FLAGS, JET_INK_FS, JET_INK_VS } from '../disease/bleed.ts';
 import { HALO_FLAGS } from '../highlight.ts';
-import { ORGAN_MASK_FLAGS, ORGAN_MASK_FS, ORGAN_MASK_VS } from '../organs/glow-mask.ts';
+import { ORGAN_MASK_FLAGS, ORGAN_MASK_VARIANTS, organMaskFs, organMaskVs } from '../organs/glow-mask.ts';
 
 /** One triangle with the attributes any of these shaders declares (a program's compile reads none of them). */
 const triangle = (extra: readonly [string, number][] = []): BufferGeometry => {
@@ -36,7 +36,12 @@ export function programPrototypes(shared: CelShared): Group {
   // the Circuit's resistor ribbons (made when the Circuit first opens)
   add('circuit resistors', triangle(), new ShaderMaterial({ name: 'circuit resistors', vertexShader: RES_VS, fragmentShader: RES_FS, ...RESISTOR_FLAGS, uniforms: {} }));
   // an organ's glow mask (made when an organ is first lit: organs/glow-mask.ts)
-  add('organ glow mask', triangle(), new ShaderMaterial({ name: 'organ glow mask', vertexShader: ORGAN_MASK_VS, fragmentShader: ORGAN_MASK_FS, ...ORGAN_MASK_FLAGS, uniforms: {} }));
+  // (one per variant: a part with an open end carries esoA, the placed stomach cutA; glow-mask.ts organMaskVs)
+  for (const [esoA, cutA] of ORGAN_MASK_VARIANTS) {
+    const name = `organ glow mask${esoA ? ' esoA' : ''}${cutA ? ' cutA' : ''}`;
+    add(name, triangle([...(esoA ? [['esoA', 1] as [string, number]] : []), ...(cutA ? [['cutA', 1] as [string, number]] : [])]),
+      new ShaderMaterial({ name: 'organ glow mask', vertexShader: organMaskVs(esoA, cutA), fragmentShader: organMaskFs(esoA, cutA), ...ORGAN_MASK_FLAGS, uniforms: {} }));
+  }
   // the bleed jet's ink (made when a bleed first shows; its fill is the device toon the scene holds)
   add('bleed jet ink', triangle([['tang', 3], ['ik', 1]]), new ShaderMaterial({ name: 'bleed jet ink', vertexShader: JET_INK_VS, fragmentShader: JET_INK_FS, ...JET_INK_FLAGS, uniforms: {} }));
   return root;

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Engine } from '../src/engine/hales/portal/engine.js';
 import { computeMetrics } from '../src/engine/hales/portal/metrics.js';
-import { PRESETS, defaultParams } from '../src/engine/hales/portal/scenario.js';
+import { PRESETS, defaultParams, deepMerge } from '../src/engine/hales/portal/scenario.js';
 import { ENDO, PLUGS, PROCS } from '../src/scene/procedures/copied/proc-anim.js';
 import { PROCEDURES } from '../src/scene/procedures/copied/procedure-names.js';
 import { OCCLUSIONS, isOcclusionProcedureKey, occlusionOf, treatedVarix, varixGlued } from '../src/scene/procedures/copied/procedure-names.js';
@@ -103,4 +103,32 @@ test('the TIPS\'s coil and the EUS coil are one wire: layCoil on the vein\'s dra
   // the wire stays inside the vein: every sample within a lumen of the vein's course
   for (const q of line) { let best = Infinity; for (const p of cur) best = Math.min(best, Math.hypot(p[0]! - q[0], p[1]! - q[1])); assert.ok(best <= rad + 1e-6, `the coil leaves the vein by ${(best - rad).toFixed(2)}`); }
   assert.equal(coilLine(0, coilVessel(cur, 0.83, rad, -1)).length, 0, 'none before it is pushed out');
+});
+
+test('the glue is gray in every look and on every surface (the EUS cast, the scope glue, the scope\'s own view); the sclerosant stays a warm white, so the two never read alike', async () => {
+  const { DEVICE_TOKENS } = await import('../src/scene/procedures/copied/device-tokens.copied.ts');
+  const { SCLEROSANT } = await import('../src/scene/devices/device-object.ts');
+  const { SCOPE_TOKENS } = await import('../src/ui/tests/copied/scope-tokens.copied.js') as { SCOPE_TOKENS?: Record<string, string> };
+  const rgb = (h: string): number[] => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const spread = (c: number[]): number => Math.max(...c) - Math.min(...c);
+  for (const look of ['light', 'soft', 'dark', 'navy', 'black'] as const) {
+    const c = rgb(DEVICE_TOKENS[look].glue);
+    assert.ok(spread(c) <= 24, `glue is gray in ${look}: ${DEVICE_TOKENS[look].glue}`);
+    assert.ok(c.every((x) => x >= 150), `and light enough to read on the vessel in ${look}`);
+    assert.notEqual(SCLEROSANT[look], DEVICE_TOKENS[look].glue);
+  }
+  if (SCOPE_TOKENS?.['gastric-glue']) assert.ok(spread((SCOPE_TOKENS['gastric-glue'].match(/\d+/g) ?? []).map(Number)) <= 24);
+});
+
+test('glue stops a bleeding fundal varix as it goes in (like a band), in the pinned engine; BRTO does not stop it at once, and the history says "controlled by glue"', async () => {
+  const make = (): Engine => { const e = new Engine(); const p = PRESETS.find((x) => x.id === 'gastric-varix')!; e.setParams(deepMerge(e.params, p.apply(e.params))); e.settle(); e.rupture('GV', 0.6); for (let i = 0; i < 10; i++) e.step(0.1); return e; };
+  const glued = make();
+  assert.ok(glued.bleed?.active);
+  glued.setParams(deepMerge(glued.params, { occluded: { C2: true } }));
+  assert.equal(glued.bleed?.active, false);
+  const brto = make();
+  brto.setParams(deepMerge(brto.params, { occluded: { C5: true } }));
+  assert.ok(brto.bleed?.active);
+  const { COURSES } = await import('../src/ui/histories/courses.ts');
+  assert.equal(COURSES.some((c) => c.steps.some((s) => 'stopsBleed' in s)), false, 'no history scripts a hemostasis the model does not make');
 });

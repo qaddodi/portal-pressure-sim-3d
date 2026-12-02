@@ -332,6 +332,9 @@ export class Engine {
     this.params = structuredClone(p);
     this._ease = null;
     if (prev.seed !== p.seed) this.rng = makeRng(p.seed);
+    // Glue stops a fundal bleed as it goes in, as a band stops an esophageal one (band()): cyanoacrylate polymerizes within seconds and the varix is cast (Baveno VIII 5.40; owner, 2 Dec 2026).
+    // It does not wait for the clot's 45 s of slack pressure (fastProcesses), which glue neither hastens nor needs.
+    if (this.bleed?.active && this.bleed.site === 'GV' && !prev.occluded?.C2 && p.occluded?.C2) this.stopBleed('glue');
   }
   /** setParams with the numbers that changed eased in over about PARAM_EASE_S of model time (switches and choices at once).
    *  A number missing on one side (a narrowing added or taken away) counts as 0 there (a stent's geometry: its default, missingAs). */
@@ -1530,7 +1533,7 @@ export class Engine {
     if (!this.bleed.active) return;
     const site = this.bleed.site;
     this.bleed = { active: false, site: null, G: 0, clot: 0, total: this.bleed.total };
-    this.pushEvent({ id: 'BLEED_STOPPED', severity: 'ok', title: reason === 'band' ? 'Bleeding controlled by banding' : reason === 'balloon' ? 'Bleeding controlled by balloon tamponade' : 'Bleeding stopped (clot formed)', anchor: reason === 'balloon' ? site : 'VAR' });
+    this.pushEvent({ id: 'BLEED_STOPPED', severity: 'ok', title: reason === 'band' ? 'Bleeding controlled by banding' : reason === 'balloon' ? 'Bleeding controlled by balloon tamponade' : reason === 'glue' ? 'Bleeding controlled by glue' : 'Bleeding stopped (clot formed)', anchor: reason === 'balloon' || reason === 'glue' ? site : 'VAR' });
   }
 
   band() {

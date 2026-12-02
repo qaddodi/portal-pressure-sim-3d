@@ -210,6 +210,9 @@ function room(n: number) {
 
 interface FutureStore { ix: Int32Array; n: Uint16Array; lo: Float32Array; hi: Float32Array; mean: Float32Array; slow: Float32Array; count: number; from: number; head: number; visits: Visit[] }
 
+/** the beats kept (the raw ring's 150 s at the fastest heart: 250 a minute is 625) */
+const BEAT_CAP = 1024;
+
 export class StayRecord implements RecordReader {
   version = 0;
   readonly raw = new RawRing();
@@ -223,6 +226,9 @@ export class StayRecord implements RecordReader {
   private base = 0;
   private lastX = -Infinity;
   private gen = NaN;
+  /** the moments the heart phase wrapped (stay seconds), a ring; and the phase of the sample before, and the newest frame's heart rate */
+  private readonly bx = new Float64Array(BEAT_CAP);
+  private bStart = 0; private bLen = 0; private prevPh = NaN; private lastHr = NaN;
   private future: FutureStore | null = null;
   private readonly v9 = new Float64Array(NK);
   private readonly cols: (ArrayLike<number> | undefined)[] = new Array(NCH).fill(undefined);
@@ -268,19 +274,26 @@ export class StayRecord implements RecordReader {
       }
     }
     if (extras && this.open) this.t1.addSlow(extras);
+    const hr = extras?.hr;
+    if (hr != null && hr === hr) this.lastHr = hr;
     if (laid) { this.vis[this.vis.length - 1]!.b = this.lastX / DAY; this.version++; }
   }
 
   private startVisit(x: number, day: number, base: number) {
-    this.open = true; this.curDay = day; this.base = base;
+    this.open = true; this.curDay = day; this.base = base; this.prevPh = NaN;
     this.vis.push({ a: x / DAY, b: x / DAY, day });
     if (this.vis.length > 4096) this.vis.splice(0, this.vis.length - 4096);
     this.lastX = Math.max(this.lastX, x - 1e-6);
   }
+  private pushBeat(x: number) {
+    let s: number;
+    if (this.bLen < BEAT_CAP) { s = (this.bStart + this.bLen) % BEAT_CAP; this.bLen++; } else { s = this.bStart; this.bStart = (this.bStart + 1) % BEAT_CAP; }
+    this.bx[s] = x;
+  }
   /** the bedside stretch is over (the disease clock ran, the model jumped): what is filling is sealed into the tiers above */
   endVisit() {
     if (!this.open) return;
-    this.open = false;
+    this.open = false; this.prevPh = NaN;
     this.flush();
   }
   /** close every filling bin, finest first, so each lands in the next tier up */
@@ -292,6 +305,12 @@ export class StayRecord implements RecordReader {
     for (let c = 0; c < NCH; c++) { const a = cols[c]; v[c * cap + slot] = a ? (a[i] ?? NaN) : NaN; }
     for (let k = 0; k < NK; k++) { const a = cols[KEY_COL[k]!]; this.v9[k] = a ? (a[i] ?? NaN) : NaN; }
     this.t0.addSample(x, this.v9);
+    // (the heart phase runs 0 to 1 and wraps to the start of the next beat)
+    const ph = cols[0] ? cols[0][i]! : NaN;
+    if (ph === ph) {
+      if (this.prevPh === this.prevPh && ph < this.prevPh - 0.5) this.pushBeat(x);
+      this.prevPh = ph;
+    }
     this.lastX = x;
   }
 
@@ -300,7 +319,7 @@ export class StayRecord implements RecordReader {
   /** Start over (a new patient). */
   clearAll() {
     this.raw.clear(); this.t0.clear(); this.t1.clear(); this.t2.clear();
-    this.vis.length = 0; this.open = false; this.lastX = -Infinity; this.future = null; this.version++;
+    this.vis.length = 0; this.open = false; this.lastX = -Infinity; this.future = null; this.bLen = 0; this.prevPh = NaN; this.lastHr = NaN; this.version++;
   }
   /** The model was given another state (a patient, a restore): with no moment, the record starts over; with one (History went back to it, in stay days) everything up to it stays. */
   restart(keepAt: StayDays | null, gen?: number) {
@@ -312,6 +331,7 @@ export class StayRecord implements RecordReader {
   }
   private truncateAfter(sec: number) {
     this.endVisit();
+    while (this.bLen && this.bx[(this.bStart + this.bLen - 1) % BEAT_CAP]! > sec) this.bLen--;
     this.raw.truncateAfter(sec); this.t0.truncateAfter(sec); this.t1.truncateAfter(sec); this.t2.truncateAfter(sec);
     while (this.vis.length && this.vis[this.vis.length - 1]!.a * DAY > sec) this.vis.pop();
     const lv = this.vis[this.vis.length - 1];
@@ -405,6 +425,7 @@ export class StayRecord implements RecordReader {
     const day = v.day, base = this.base;
     this.open = false;
     raw.truncateAfter(first - 1e-9);
+    while (this.bLen && this.bx[(this.bStart + this.bLen - 1) % BEAT_CAP]! >= first - 1e-9) this.bLen--;
     this.t0.dropFrom(first); this.t1.dropFrom(first); this.t2.dropFrom(first);
     this.vis.pop();
     const lv = this.vis[this.vis.length - 1];
@@ -439,6 +460,12 @@ export class StayRecord implements RecordReader {
   head(): StayDays | null { return this.lastX === -Infinity ? null : this.lastX / DAY; }
   visits(): readonly Visit[] { return this.vis; }
   futureFrom(): StayDays | null { return this.future ? this.future.from / DAY : null; }
+  hr(): number | null { return this.lastHr === this.lastHr ? this.lastHr : null; }
+  beats(a: StayDays, b: StayDays): Float64Array {
+    const aS = a * DAY, bS = b * DAY, out: number[] = [];
+    for (let i = 0; i < this.bLen; i++) { const x = this.bx[(this.bStart + i) % BEAT_CAP]!; if (x >= aS && x <= bS) out.push(x / DAY); }
+    return Float64Array.from(out);
+  }
 
   /** the tier to read a window from: the coarsest whose bin fits `maxS`, or a coarser one when the finer have let the window's start go (-1 is the raw ring) */
   private choose(aS: number, maxS: number, lowest: -1 | 1): number {
@@ -540,12 +567,12 @@ export class StayRecord implements RecordReader {
   /** bytes the record holds now (the typed rings it has made) */
   get bytes() {
     const f = this.future, fb = f ? f.ix.byteLength + f.n.byteLength + f.lo.byteLength * 3 + f.slow.byteLength : 0;
-    return this.raw.bytes + this.t0.bytes + this.t1.bytes + this.t2.bytes + fb;
+    return this.raw.bytes + this.t0.bytes + this.t1.bytes + this.t2.bytes + this.bx.byteLength + fb;
   }
   /** bytes the record can hold at most (every ring full, no future) */
   static get maxBytes() {
     const tier = (cap: number, ns: number) => cap * (4 + 2 + 12 * NK + 4 * ns);
-    return RAW_CAP * (8 + 4 * NCH) + tier(T0_CAP, 0) + tier(T1_CAP, NS) + tier(T2_CAP, NS);
+    return RAW_CAP * (8 + 4 * NCH) + tier(T0_CAP, 0) + tier(T1_CAP, NS) + tier(T2_CAP, NS) + BEAT_CAP * 8;
   }
 }
 

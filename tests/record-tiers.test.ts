@@ -118,3 +118,18 @@ test('the slow measures come back inside a visit as a series in stay days', () =
   assert.equal(rec.slow('nope', 0, 1, 0.1), null);
   assert.equal(rec.slow('hr', 5, 6, 0.1), null, 'no data there: none, not zero');
 });
+
+test('the beats are the moments the heart phase wrapped, in stay days, for the window asked; the heart rate is the newest frame\'s', () => {
+  const rec = new StayRecord();
+  assert.equal(rec.hr(), null);
+  feedRun(rec, 100, 20, { extras: true });
+  const b = rec.beats(100 / DAY, 120 / DAY);
+  assert.ok(b.length >= 23 && b.length <= 25, `${b.length} beats in 20 s at 1.2 a second`);
+  for (let i = 1; i < b.length; i++) assert.ok(Math.abs((b[i]! - b[i - 1]!) * DAY - 1 / 1.2) < 0.01, 'a beat every 0.83 s');
+  assert.equal(rec.beats(110 / DAY, 112 / DAY).length >= 2 && rec.beats(110 / DAY, 112 / DAY).length <= 3, true);
+  assert.equal(rec.beats(0, 50 / DAY).length, 0);
+  assert.equal(rec.hr(), 70);
+  rec.restart(null, 9);
+  assert.equal(rec.beats(0, 1).length, 0);
+  assert.equal(rec.hr(), null);
+});

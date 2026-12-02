@@ -111,7 +111,7 @@ test('the gastric course glues the varix the day it bleeds, and the days list sa
   assert.equal(glue.day, c.steps.find((s) => s.act === 'bleed')!.day);
   assert.deepEqual(glue.set, { occluded: { C2: true } }, 'the engine\'s own EUS coils and glue (C2: the varix obliterated, the shunt left open)');
   const b: Baked = await LOAD[c.id]!();
-  assert.ok(b.entries.some((e) => e.evId === 'BLEED_STOPPED' && /EUS coils and glue/.test(e.label)));
+  assert.ok(b.entries.some((e) => e.evId === 'BLEED_STOPPED' && e.label === 'Bleeding controlled by glue'), 'the engine says it (the glue seals a fundal bleed as a band seals an esophageal one)');
   assert.ok(b.entries.some((e) => e.kind === 'change' && e.label === 'EUS coils and glue'));
 });
 

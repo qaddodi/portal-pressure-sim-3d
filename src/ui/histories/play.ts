@@ -136,13 +136,7 @@ export function playCourse(c: Course, onDay?: (e: Eng, m: unknown, day: number) 
       if (s.scope || s.act === 'band') scope();
       if (s.act) act(s);
       if (s.set) { e.setParams(deepMerge(e.params, s.set)); e.settle(); change(s); }
-      // (hemostasis by the step's own word: the engine ends the bleed and says so in the days list, as a band's does)
-      if (s.stopsBleed) {
-        e.stopBleed('clot'); drain();
-        // (the engine words a bleed that stops by itself "clot formed"; a step that stopped it says how)
-        const stopped = typeof s.stopsBleed === 'string' ? entries.findLast((x) => x.evId === 'BLEED_STOPPED' && x.day === e.day) : undefined;
-        if (stopped) stopped.label = s.stopsBleed as string;
-      }
+      // (a bleed ends by the model's own rule: a band, the glue's seal (the engine's setParams), the balloon, or the clot; the days list carries the engine's words)
       if (!s.scope) addNote(s);
       note();   // (the same day again: a change is a step in the days list)
     }

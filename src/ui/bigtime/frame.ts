@@ -181,7 +181,17 @@ export function wrap2(t: string, fs: number, limit = 96): string[] {
 /** the room left of the plot (the lane's numbers) and right of it, by the chart's width: the strip under it keeps the same */
 export const leadOf = (w: number): { L: number; R: number } => (w < 560 ? { L: 38, R: 8 } : { L: 40, R: 12 });
 
-export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
+/** the EKG lane's beats: the caller's, else the record's own for a window the lane shows in (a second of beats either side, so the waves at the edges are whole); none while no beat has been kept */
+function ekgOf(inp: BigIn): EkgIn | null {
+  if (inp.ekg) return inp.ekg;
+  const [a, b] = inp.win, rec = inp.rec;
+  if (!rec?.beats || !showsEkg(b - a)) return null;
+  const beats = rec.beats(a - 2 / DAY_S, b + 2 / DAY_S);
+  return beats.length > 1 ? { beats, hr: rec.hr?.() ?? 70 } : null;
+}
+
+export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
+  const inp: BigIn = { ...inp0, ekg: ekgOf(inp0) };
   const pal = c.pal, fs = Math.max(12, c.type.sm), W = Math.max(120, Math.round(c.w)), H = Math.max(160, Math.round(inp.h));
   const phone = W < 560;
   const { L, R } = leadOf(W), plotW = W - L - R;
