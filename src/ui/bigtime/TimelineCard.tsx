@@ -23,7 +23,6 @@ import { useBigData } from './use-data.ts';
 import { chartRecord } from '../record/index.ts';
 import { useBox } from './use-box.ts';
 import { useGlide } from './use-glide.ts';
-import { chartRecord } from '../record/index.ts';
 import { ChartHead } from './Header.tsx';
 import { useFollowLive } from './follow.ts';
 import { twoFinger, followTol } from './moves.ts';
