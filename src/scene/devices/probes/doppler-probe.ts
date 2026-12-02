@@ -515,11 +515,6 @@ export class DopplerProbe {
   }
   setPhone(phone: boolean): void { for (const o of this.parts) o.setPhone(phone); }
   /** The pose the probe is laid at now (for tests and tags). */
-  /** The head's outline on the screen for the label layer (labels/probe-cover.ts); null while it is not shown. */
-  coverRuns(): { runs: { rings: readonly Ring[]; from: number; to: number }[]; sc: number; alpha: number } | null {
-    const a = this.shown * this.headA;
-    return a > 0.01 && this.fr.U > 0 ? { runs: [{ rings: this.head.rings, from: 0, to: this.head.n - 1 }], sc: 1 / this.fr.U, alpha: a } : null;
-  }
   get placed(): DopplerPose | null { return this.shown > 0 ? this.pose : null; }
   /** What the probe takes of the figure once it stands (stage px, appended to `out`): the body, the line of sight from its face to the gate and the gate with the flow axis. Nothing while it is not placed or is leaving, so
    *  the labels have it as an obstacle from the moment it is chosen and give the room back as it goes. */
