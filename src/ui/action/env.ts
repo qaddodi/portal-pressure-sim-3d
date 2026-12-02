@@ -2,10 +2,11 @@
 import { latest, patient } from '../../engine/store.ts';
 import { useLens } from '../../scene/lenses/store.ts';
 import { currentParams } from './params.ts';
+import { useShell } from '../shell/store.ts';
 import type { Env } from './read.ts';
 
 export function envNow(): Env | null {
   const f = latest.frame, p = currentParams();
   if (!f || !p) return null;
-  return { f, p, ref: patient.reference, lens: useLens.getState().lens };
+  return { f, p, ref: patient.reference, lens: useLens.getState().lens, view: useShell.getState().view };
 }

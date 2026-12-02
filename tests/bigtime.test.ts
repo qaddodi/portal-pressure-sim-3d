@@ -58,7 +58,8 @@ test('the zoom keeps the day under the pointer, stays inside the run and never g
   const full: [number, number] = [0, 100];
   const z = zoomed([0, 100], full, 2, 25);
   assert.deepEqual(z.map((v) => Math.round(v)), [13, 63]);
-  assert.deepEqual(zoomed([40, 45], full, 50, 42).map((v) => +(v).toFixed(2)), [40.8, 43.8]);
+  // (the narrowest window is 2 s of stay time, 2 Dec: a 50x zoom of five days is 0.1 day, well over it)
+  assert.deepEqual(zoomed([40, 45], full, 50, 42).map((v) => +(v).toFixed(2)), [41.96, 42.06]);
   assert.deepEqual(slid([95, 110], full), [85, 100]);
   assert.deepEqual(zoomed([10, 20], full, 0.01, 15), [0, 100]);
 });

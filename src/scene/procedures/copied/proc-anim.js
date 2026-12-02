@@ -11,6 +11,7 @@
 import { frameFor, cancelFrame } from './shims.js';
 import { ease, cruise, k01, legMs, ROUTE_LEN, BALLOON_IN_MS, BALLOON_OUT_MS } from './hvpg-clock.js';
 import { COIL_B } from './proc-routes.js';
+import { PROCEDURES } from './procedure-names.js';
 import { easeMove, createReversible, reduced } from './shims.js';
 import { NODES } from '../../../engine/hales/portal/topology.js';
 import { hvpgSev, ppgSev, hvBlocked, EUS_SITE_NOTE } from '../../../engine/hales/portal/pressure-cuts.js';
@@ -460,7 +461,7 @@ const GLUE_MARKS = GLUE_STEPS.map((s, i) => Object.freeze([{ edges: [s[5]], labe
 const glueHad = (p) => !!p.occluded?.C2;
 export const ENDO = {
   eusglue: {
-    name: 'EUS coils and glue', label: 'EUS coils and glue', T: GLUE_T, stops: GLUE_STOPS, shotMs: GLUE_SHOT_MS, holdEnd: true,
+    name: PROCEDURES.eusglue.label, label: PROCEDURES.eusglue.label, T: GLUE_T, stops: GLUE_STOPS, shotMs: GLUE_SHOT_MS, holdEnd: true,
     markT: [...GLUE_STOPS.slice(0, -1), GLUE_T.apply], parkMs: 600,   // (the last callout at apply, with the X; parkMs: the parked scope's fade when the slide moves on)
     steps: GLUE_STEPS,
     marks: (i) => GLUE_MARKS[i] || GLUE_MARKS[0],
@@ -479,7 +480,7 @@ export const ENDO = {
 const plugCan = (p) => (!p.spontaneous?.C6 ? 'There is no splenorenal shunt.' : p.occluded?.C6 ? 'The splenorenal shunt is already closed.' : '');
 export const PLUGS = {
   brtoC6: {
-    name: 'Shunt embolization', label: 'Shunt embolization', T: OBLIT_TS.brtoC6, stops: OBLIT_STOPS.brtoC6, shotMs: OBLIT_SHOT_MS, holdEnd: true,
+    name: PROCEDURES.shuntEmbolization.label, label: PROCEDURES.shuntEmbolization.label, T: OBLIT_TS.brtoC6, stops: OBLIT_STOPS.brtoC6, shotMs: OBLIT_SHOT_MS, holdEnd: true,
     steps: [
       ['enter', 'Catheter in', 'Up from the right femoral vein, through the IVC and the left renal vein into the splenorenal shunt.', 'In', 'way', 'C6', ['IVCI', 'LRV'], 0.85],
       ['balloon', 'Balloon inflated', 'An occlusion balloon is inflated in the shunt near the renal vein, so the sclerosant cannot wash out into the systemic circulation.', 'Balloon', 'tip', 'C6', ['LRV'], 0.8],
@@ -498,7 +499,7 @@ export const PLUGS = {
   // then the catheter goes on over the wire along the portal trunk and up the coronary vein, the varices' feeder, and coils fill it before the stent goes in.
   // The model takes the stent and the closed coronary vein together (occluded.C1a: the esophageal varices lose their feeder, engine.js varixObliterated).
   tipscoil: {
-    name: 'TIPS with coils', label: 'TIPS with coils', balloonSpan: 'tract', T: TIPS_COIL_T, stops: TIPS_COIL_STOPS, holdT: TIPS_COIL_T.back,
+    name: PROCEDURES.tipsCoils.label, label: PROCEDURES.tipsCoils.label, balloonSpan: 'tract', T: TIPS_COIL_T, stops: TIPS_COIL_STOPS, holdT: TIPS_COIL_T.back,
     steps: [
       ['enter', 'Catheter in', 'Right internal jugular access: the catheter passes through the SVC and the IVC into the right hepatic vein.', 'In', 'way', 'RHV_IVC', ['IVCS', 'RHV'], 0.5],
       ['needle', 'Needle across', 'A needle is passed through the liver parenchyma from the hepatic vein into the right portal vein. A guidewire is advanced into the portal trunk, and the catheter follows over it.', 'Needle', 'tip', 'TIPS', ['RHV'], 0.5],
