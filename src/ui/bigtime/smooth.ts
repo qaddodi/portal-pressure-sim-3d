@@ -11,9 +11,14 @@ export const BEAT_S = 0.8;
 /** px per beat at which the beats are drawn in full / not at all (smoothstep between) */
 export const BEAT_FULL_PX = 10;
 export const BEAT_NONE_PX = 4;
-/** the width of the mean, in px of time, and its floor in seconds: two beats null the beat, and a breath (about four seconds) is carried as a wave until the window passes it */
+/** A breath, seconds (the model's own, the readout's window: display-mean's BREATH_S). */
+export const BREATH_S = 4;
+/**
+ * the width of the mean, in px of time, and its floor in seconds: two breaths (a triangle of two boxes, each one breath wide) null the beat and the breath both, so the line is the number the readout gives
+ * at every zoom (owner's pick D, then "average out the breath": RA, IVC and FHVP no longer zig-zag with breathing)
+ */
 export const SMOOTH_PX = 20;
-export const SMOOTH_MIN_S = 2 * BEAT_S;
+export const SMOOTH_MIN_S = 2 * BREATH_S;
 /** the width of the envelope's rounding, px */
 export const ENV_PX = 4;
 /** a column of the grid, px */

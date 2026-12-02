@@ -19,7 +19,7 @@ import { paceOf, scaleWord, type Pace } from './pace.ts';
 import { TRACE_KEY_OF } from './measures.ts';
 import { startFrom } from './data.ts';
 import type { Band, RecordSource, Visit } from './reader-types.ts';
-import { meanWeight, secPerPx, smoothBand } from './smooth.ts';
+import { meanWeight, meanWidthS, secPerPx, smoothBand } from './smooth.ts';
 import { capPoints, clockWord, decimalsFor, lengthWord, maxBinFor, placeWords, showsEkg, ticksOf, wordW, DAY_S, type AxisWord } from './lod.ts';
 import { ekgLane, type EkgIn } from './ekg-lane.ts';
 import { BASELINE_EM } from '../charts/text-layer.ts';
@@ -301,7 +301,11 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
         if (id === 'ppg' && psgOnly) a = Math.max(a, stentX!);
         if (!(b > a)) continue;
         const mb = maxBinFor(b - a, Math.abs(X(b) - X(a))), tk = TRACE_KEY_OF[id];
-        if (tk) { const band = inp.rec.band(tk, a, b, mb); if (band.n) { list.push({ a, b, band }); for (let i = 0; i < band.n; i++) peaks.set(id, Math.max(peaks.get(id) ?? 0, band.hi[i]!)); } }
+        // the mean looks half its width past each edge of the window (smooth.ts), so the record is read that far past it, inside the visit: an edge is then as smooth as the middle
+        // (never past the hand-over: the HVPG ends at the stent's second and the gradient across it begins there)
+        const lo0 = id === 'ppg' && psgOnly ? Math.max(pc.a, stentX!) : pc.a, hi0 = id === 'hvpg' && stentX != null ? Math.min(pc.b, stentX) : pc.b;
+        const pad = meanWidthS(secPerPx(b - a, Math.abs(X(b) - X(a))), 1) / DAY_S / 2 + mb;
+        if (tk) { const band = inp.rec.band(tk, Math.max(lo0, a - pad), Math.min(hi0, b + pad), mb); if (band.n) { list.push({ a, b, band }); for (let i = 0; i < band.n; i++) peaks.set(id, Math.max(peaks.get(id) ?? 0, band.hi[i]!)); } }
         else { const sl = inp.rec.slow(m.key, a, b, mb); if (sl && sl.x.length) { list.push({ a, b, slow: sl }); for (const v of sl.y) peaks.set(id, Math.max(peaks.get(id) ?? 0, v)); } }
       }
       got.set(id, list);
@@ -540,8 +544,12 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
         // one continuous model (smooth.ts): the mean through the record, the beats faded in as a pixel falls under 10 px a beat, the band faded out as they come
         const sm = smoothBand(b, secPerPx(f.b - f.a, Math.abs(X(f.b) - X(f.a))), meanWeight(!!inp.mean, span * DAY_S));
         const cnt = sm.x.length, mid: number[] = [], hi: number[] = [], lo: number[] = [];
-        for (let i = 0; i < cnt; i++) { const x = X(sm.x[i]!); mid.push(x, Y(sm.line[i]! * k)); hi.push(x, Y(sm.hi[i]! * k)); lo.push(x, Y(sm.lo[i]! * k)); }
-        if (cnt > 1 && sm.detail < 0.995) shapes.push({ k: 'band', top: hi, bottom: lo, fill: pal.alpha(col, 0.2 * (1 - sm.detail)) });
+        // (the record was read past the window for the mean's sake: only the points in view, and one past each side to carry the line to the edge, are drawn)
+        let i0 = 0, i1 = cnt - 1;
+        while (i0 < cnt - 1 && X(sm.x[i0 + 1]!) < L) i0++;
+        while (i1 > i0 && X(sm.x[i1 - 1]!) > L + plotW) i1--;
+        for (let i = i0; i <= i1; i++) { const x = X(sm.x[i]!); mid.push(x, Y(sm.line[i]! * k)); hi.push(x, Y(sm.hi[i]! * k)); lo.push(x, Y(sm.lo[i]! * k)); }
+        if (i1 > i0 && sm.detail < 0.995) shapes.push({ k: 'band', top: hi, bottom: lo, fill: pal.alpha(col, 0.2 * (1 - sm.detail)) });
         line(mid, col, false, false);
       }
     };
