@@ -24,6 +24,7 @@ import { useTalkOn } from '../../state/deck.ts';
 import { SheetClip } from './SheetClip.tsx';
 import { CaseGuardDialog, CaseOwnLine } from '../case/CaseGuard.tsx';
 import { Dialog } from '../surface/Dialog.tsx';
+import { ActionRow, Button } from '../surface/Button.tsx';
 
 function ResetDialog() {
   const open = useShell((s) => s.dialog === 'reset');
@@ -32,10 +33,10 @@ function ResetDialog() {
     <Dialog id="reset" size="s" open={open} role="alertdialog" label={RESET.title} onCancel={close} className="sh-dialog">
       <h2>{RESET.title}</h2>
       <p>{RESET.body}</p>
-      <div className="sh-btns">
-        <button type="button" className="sh-btn" onClick={close}>{RESET.cancel}</button>
-        <button type="button" className="sh-btn" data-danger="true" onClick={resetEverything}>{RESET.go}</button>
-      </div>
+      <ActionRow>
+        <Button kind="secondary" onClick={close}>{RESET.cancel}</Button>
+        <Button kind="danger" onClick={resetEverything}>{RESET.go}</Button>
+      </ActionRow>
     </Dialog>
   );
 }

@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MomentWords } from '../bigtime/Story.tsx';
 import { Icon } from '../shell/icons.tsx';
+import { Button } from '../surface/Button.tsx';
 import { useShell } from '../shell/store.ts';
 import { useCase } from './store.ts';
 import { continueCase, endCase } from './run.ts';
@@ -61,8 +62,8 @@ function Go({ s, short, children }: { s: StopShown; short: boolean; children?: R
   const words = short ? s.nextShort : s.next;
   return (
     <div className="cs-go">
-      {words ? <button type="button" className="cs-btn primary" onClick={() => continueCase()}><span>{words}</span><Icon n="chev-right" /></button>
-        : <button type="button" className="cs-btn primary" onClick={() => endCase()}><span>{CASE.leave}</span></button>}
+      {/* (the card's one primary: Continue to the next stop, or Leave the case at the last) */}
+      <Button kind="primary" wide {...(words ? { iconEnd: 'chev-right' } : {})} onClick={() => { if (words) continueCase(); else endCase(); }}>{words || CASE.leave}</Button>
       {children}
     </div>
   );
@@ -74,7 +75,7 @@ function ShotLine({ s, moved, back }: { s: StopShown; moved: boolean; back(): vo
     <p className="cs-shot">
       <Icon n="camera" />
       <span>{moved ? CASE.moved : shotWords(shotNow(s.stop, ready))}</span>
-      {moved && <button type="button" className="cs-link" onClick={back}>{CASE.back}</button>}
+      {moved && <Button kind="text" className="cs-link" onClick={back}>{CASE.back}</Button>}
     </p>
   );
 }
@@ -115,7 +116,7 @@ export function StopCards({ cv, s, on, fold, moved, back, sheet, onHeight }: Car
           {s && <>
             <span className="cs-kick">{s.kicker}</span>
             <h2 className="cs-title">{s.stop.title}</h2>
-            <Go s={s} short>{moved && <button type="button" className="cs-btn plain" onClick={back}><Icon n="camera" /><span>{CASE.back}</span></button>}</Go>
+            <Go s={s} short>{moved && <Button kind="text" icon="camera" onClick={back}>{CASE.back}</Button>}</Go>
           </>}
         </section>
       )}
