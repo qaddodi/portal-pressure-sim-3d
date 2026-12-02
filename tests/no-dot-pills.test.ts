@@ -82,8 +82,8 @@ test('no chart frame draws a capsule (a rectangle rounded to half its height) ro
 // Small round marks (a dot bullet, a hollow ring before words, a numbered circle, a row of pips): any rule that rounds a box of 26 px or less to a circle on a class the app makes.
 // Each is either listed here as a control or a figure mark with its reason, or it is retired (humanized.css must name it). A new one fails.
 const ROUND_ALLOWED: Record<string, string> = {
-  '.cl-lead-dot': 'the callout leader\'s anchor on the figure', '.ac-switch': 'on/off switch knob', '.switch': 'on/off switch knob', '.switch-vis': 'on/off switch knob',
-  '.sh-sw': 'on/off switch knob', '.mt-sw': 'on/off switch knob', '.sl-start': 'slider thumb', '.info-i': 'the info button\'s "i"', '.look-spin': 'a spinner',
+  '.cl-lead-dot': 'the callout leader\'s anchor on the figure', '.sw': 'on/off switch knob (the one switch, surface/Switch.tsx)',
+  '.sl-start': 'slider thumb', '.info-i': 'the info button\'s "i"', '.look-spin': 'a spinner',
   '.sh-waitcue': 'a spinner', '.bt-tick': 'the Over time "What to graph" tick circle, owner-picked (graph-rows mock A, 24 Nov; docs/approved/timeline-chart.md)', '.pz-prail-dot': 'the owner-picked step rail (mock A)', '.pz-prail-at': 'the step rail\'s play button (mock A)', '.sh-toast': 'excluded: the notes redesign',
 };
 const ROUND_RETIRED = ['.pzc-c', '.pz-nm', '.pzk-n', '.ms-dot', '.hvpg-steps', '.instr-tab', '.tr-pips', '.dk-obj'];
@@ -127,7 +127,7 @@ const ALLOWED_ANY: Record<string, string> = {
 };
 Object.assign(ALLOWED_ANY, {
   'lb-anchor': 'a leader\'s anchor mark on the figure', 'sv-mark': 'the Protein callout\'s circle beside its word on the figure: the key\'s swatch, in the particle\'s colour (owner-approved 26 Nov, "circle beside the word"), not a status pill', 'lz-co-ring': 'a ring drawn on the figure', 'lb-bar': 'the lens key\'s colour bar (no words in it)', 'pzc-rule': 'a thin rule line, no words',
-  'info-i': 'the info button\'s "i"', 'sl-start': 'slider thumb', 'switch-vis': 'on/off switch knob', 'sh-sw': 'on/off switch knob', 'mt-sw': 'on/off switch knob', 'look-spin': 'a spinner',
+  'info-i': 'the info button\'s "i"', 'sl-start': 'slider thumb', 'sw': 'on/off switch knob (the one switch)', 'look-spin': 'a spinner',
   'ab-belly': 'figure art (the belly drawing)', 'pz-lens-disc': 'the scope lens on the figure', 'pz-lens-x': 'the scope lens\' close button (an icon)', 'pz-lens-hit': 'the scope lens\' hit area',
   'pz-nm': 'retired in humanized.css (ROUND_RETIRED)', 'ms-fill': 'retired in humanized.css (display: none)',
   'instr-tab': 'retired in humanized.css (ROUND_RETIRED)', 'pzc-c': 'retired in humanized.css (ROUND_RETIRED)',

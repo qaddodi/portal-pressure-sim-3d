@@ -12,7 +12,7 @@
  },
  "src/ui/action/action.css": {
   "border-radius": 3,
-  "box-shadow": 3
+  "box-shadow": 2
  },
  "src/ui/action/stent/stent-editor.css": {
   "border-radius": 1
@@ -58,7 +58,7 @@
   "box-shadow": 3
  },
  "src/ui/shell/focus-ring.css": {
-  "box-shadow": 2
+  "box-shadow": 1
  },
  "src/ui/shell/global.css": {
   "box-shadow": 1
@@ -67,8 +67,8 @@
   "border-radius": 2
  },
  "src/ui/shell/shell.css": {
-  "border-radius": 5,
-  "box-shadow": 9
+  "border-radius": 4,
+  "box-shadow": 8
  },
  "src/ui/styles/app-01-chrome.css": {
   "border-radius": 6,
@@ -76,11 +76,11 @@
  },
  "src/ui/styles/app-02-controls.css": {
   "border-radius": 7,
-  "box-shadow": 18
+  "box-shadow": 15
  },
  "src/ui/styles/app-03-layouts.css": {
   "border-radius": 12,
-  "box-shadow": 17
+  "box-shadow": 15
  },
  "src/ui/styles/app-04-presenter.css": {
   "border-radius": 8,
@@ -100,7 +100,7 @@
  },
  "src/ui/styles/app-08-cards.css": {
   "border-radius": 12,
-  "box-shadow": 13
+  "box-shadow": 9
  },
  "src/ui/styles/app-09-tests.css": {
   "border-radius": 12,

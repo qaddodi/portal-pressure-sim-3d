@@ -34,6 +34,7 @@ import { glideHeight } from '../surface/height-glide.ts';
 import { cardKeys } from './card-keys.ts';
 import { aboutLead, layoutOf, type Block, type Placed } from './card-order.ts';
 import { usePanelShell } from '../surface/wire.ts';
+import { Switch } from '../surface/Switch.tsx';
 
 // ── the number keys: the card's first nine controls, in the order the card lists them (a slider takes the focus so the arrow keys move it), and its Remove: card-keys.ts ──
 export { triggerCardVerb, removeFromCard, cardIsOpen, focusCardVerb } from './card-keys.ts';
@@ -88,7 +89,7 @@ function VerbView({ card, v, vs, index, setRef }: { card: Card; v: Verb; vs: Ver
     case 'toggle':
       return (
         <button type="button" className="ac-c ac-toggle" role="switch" aria-checked={!!vs.on} aria-label={v.label ?? ''} onClick={() => updateParams((p) => { v.set(p, !vs.on); return p; }, { label: `${v.hist || v.label} ${vs.on ? 'off' : 'on'}` })}>
-          <span className="ctl-top">{v.icon && <OrderIcon n={v.icon} className="ac-ic" />}<span className="ctl-name">{v.short || v.label}</span><span className="ac-switch" data-on={vs.on || undefined}><i /></span></span>
+          <span className="ctl-top">{v.icon && <OrderIcon n={v.icon} className="ac-ic" />}<span className="ctl-name">{v.short || v.label}</span><Switch on={!!vs.on} size="s" className="ac-sw" /></span>
         </button>
       );
     case 'seg':

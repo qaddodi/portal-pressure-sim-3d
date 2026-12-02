@@ -10,7 +10,7 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** The sheets that may paint a chosen state: the parts' own. */
-export const OWNERS = new Set(['src/ui/surface/row.css', 'src/ui/surface/choice.css', 'src/ui/surface/seg.css', 'src/ui/surface/button.css']);
+export const OWNERS = new Set(['src/ui/surface/row.css', 'src/ui/surface/switch.css', 'src/ui/surface/choice.css', 'src/ui/surface/seg.css', 'src/ui/surface/button.css']);
 const STATE = /\[aria-(pressed|selected|checked)=["']?true["']?\]|\[aria-current|\[data-on|\.on(?![\w-])/;
 const PAINT = /(^|;|\{)\s*(background(-color)?|color|border(-color)?|box-shadow|font-weight|text-decoration(-color|-line)?|outline)\s*:/;
 

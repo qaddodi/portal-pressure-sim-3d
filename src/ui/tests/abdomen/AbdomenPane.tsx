@@ -2,6 +2,7 @@
 // beside it (a chart frame), the drain on its other side, the abdominal pressure as a slim bar, and the tap's three numbers; then what you change: serum albumin and diuretics, in the app's control words.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { I } from '../../shell/icons.tsx';
+import { Switch } from '../../surface/Switch.tsx';
 import { usePaneHost } from '../Cv.tsx';
 import { clock } from '../../../clock/frame.ts';
 import { latest, useEngine } from '../../../engine/index.ts';
@@ -106,7 +107,7 @@ export function AbdomenPane({ square }: { square?: number }) {
       <button type="button" className="ab-row ab-tg" role="switch" aria-checked={v.diuretics} title={WORDS.diureticsTip} onClick={() => updateParams((p) => { p.diuretics = !p.diuretics; return p; }, { label: WORDS.diuretics })}>
         <I n="pill" />
         <span className="ab-txt"><b>{WORDS.diuretics}</b><small>{WORDS.diureticsSub}</small></span>
-        <span className="switch-vis" aria-hidden="true"><i /></span>
+        <Switch on={v.diuretics} />
       </button>
     </div>
   );
@@ -143,7 +144,7 @@ export function AbdomenPane({ square }: { square?: number }) {
               <Stepper label={WORDS.volumeToDrain} less={WORDS.decrease} more={WORDS.increase} unit="L" value={L} min={1} max={10} step={0.5} dp={1} onSet={setL} live />
               <button type="button" className={`ab-dp-alb${warn ? ' ab-warn' : ''}`} role="switch" aria-checked={alb} title={albuminTip(L, warn)} onClick={() => setAlb(!alb)}>
                 <span className="ab-dp-at"><b>{WORDS.albumin}</b><small className={warn ? 'ab-warn' : undefined}>{albuminText(L, alb)}</small></span>
-                <span className="switch-vis" aria-hidden="true"><i /></span>
+                <Switch on={alb} size="s" />
               </button>
               <button type="button" className="ab-drain" disabled={!fluid} onClick={() => appEnv.action({ kind: 'paracentesis', mL: L * 1000, albumin: alb })}>{fluid ? WORDS.drain : WORDS.noAscites}</button>
             </div>
