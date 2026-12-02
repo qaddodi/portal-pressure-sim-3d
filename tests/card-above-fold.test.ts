@@ -153,3 +153,12 @@ test('Watch a procedure on a short phone: the rows first, the rail\'s room under
   assert.equal((c.match(/\.wg-wtop \{[^}]*[{;\s]order:/g) ?? []).length, 1, 'the one order rule is the short phone\'s');
   assert.match(read('src/ui/widgets/watch.tsx'), /<div className="wg-wtop"[\s\S]*<ul className="wg-wl">/, 'the source keeps B1\'s order');
 });
+
+test('the HVPG card keeps its whole room (the tracing\'s box and Measure\'s foot line) before the patient\'s levels come, never its head alone', () => {
+  const src = read('src/ui/widgets/instruments.tsx');
+  const body = src.slice(src.indexOf('export function HvpgPicture('), src.indexOf('\n}\n', src.indexOf('export function HvpgPicture(')));
+  assert.doesNotMatch(body, /return null/);
+  assert.match(body, /!lv\s*\?\s*<div className="chart-box hvpg-box wg-waitline" style=\{\{ height: HVPG_H \}\} data-chart-waiting="">/);
+  assert.equal((body.match(/<div className="wg-actline">/g) ?? []).length, 1, 'one foot line in every state');
+  assert.match(body, /off = busy\(\) \|\| !lv/);
+});
