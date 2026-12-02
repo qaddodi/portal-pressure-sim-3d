@@ -18,24 +18,24 @@
 
 /* primary: the ink, its words in the card's colour (look B) */
 .ui-b-primary { background: var(--text); color: var(--surface); }
-@media (hover: hover) { .ui-b-primary:not(:disabled):hover { background: color-mix(in srgb, var(--text) 84%, var(--surface)); } }
+@media (hover: hover) { .ui-b.ui-b-primary:not(:disabled):hover { background: color-mix(in srgb, var(--text) 84%, var(--surface)); } }
 /* secondary: the raised fill with a hairline */
 .ui-b-secondary { background: var(--surface-2); border-color: var(--edge); }
-@media (hover: hover) { .ui-b-secondary:not(:disabled):hover { background: var(--surface-3); } }
+@media (hover: hover) { .ui-b.ui-b-secondary:not(:disabled):hover { background: var(--surface-3); } }
 /* text: accent words; the box shows on hover and press */
 .ui-b-text { padding: 0 8px; color: var(--accent); }
 .ui-b-text.ui-b-quiet { color: var(--text-2); }
-@media (hover: hover) { .ui-b-text:not(:disabled):hover { background: var(--accent-soft); } }
+@media (hover: hover) { .ui-b.ui-b-text:not(:disabled):hover { background: var(--accent-soft); } }
 .ui-b-text:not(:disabled):active { background: var(--accent-soft); }
 .ui-b-text:disabled { color: var(--text-3); opacity: 1; font-weight: 500; }
 /* icon: square, the second text colour */
 .ui-b-icon { width: var(--ui-b-h); padding: 0; color: var(--text-2); }
 .ui-b-icon .ui-b-ic { width: 18px; height: 18px; }
-@media (hover: hover) { .ui-b-icon:not(:disabled):hover { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); } }
+@media (hover: hover) { .ui-b.ui-b-icon:not(:disabled):hover { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); } }
 .ui-b-icon:not(:disabled):active { background: color-mix(in srgb, var(--text) 10%, transparent); }
 /* danger: a step that cannot be undone */
 .ui-b-danger { background: var(--danger); color: var(--on-danger, var(--surface)); }
-@media (hover: hover) { .ui-b-danger:not(:disabled):hover { background: color-mix(in srgb, var(--danger) 86%, var(--text)); } }
+@media (hover: hover) { .ui-b.ui-b-danger:not(:disabled):hover { background: color-mix(in srgb, var(--danger) 86%, var(--text)); } }
 
 /* the action row: at the right on a wide surface; in a column 400 px or narrower (a side card, a phone) its buttons share the width */
 .ui-actions { container-type: inline-size; display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; }
