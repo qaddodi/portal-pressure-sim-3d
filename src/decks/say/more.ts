@@ -189,7 +189,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     summary: 'Treating the cause is the best long-term treatment of portal hypertension. It works over years, and CSPH can persist when the HVPG starts high.',
   },
   'choose-treatment': {
-    a1: 'Child–Pugh B 8 without active bleeding at endoscopy does not meet the preemptive TIPS criteria. Carvedilol and banding every {fact:banding.every-1-to-4-weeks} to eradication.',
+    a1: 'Child–Pugh B 8 without active bleeding at endoscopy does not meet the preemptive TIPS criteria. Carvedilol and banding {fact:bleed.evl.interval} to eradication.',
     a2: 'A 5 L paracentesis every two weeks on full-dose diuretics, no HE, bilirubin 1.8. He is a TIPS candidate, and the ascites falls over four weeks.',
     'a2-fluid': 'After the TIPS, lymph formation falls within what the lymphatics carry. Almost nothing leaks, so the ascites stops coming back.',
     a3: 'New thrombus occluding {fact:share.gt-50-pct} of the main portal vein in compensated cirrhosis. Exclude tumor invasion, then anticoagulate for {fact:interval.ge-6-months}.',
@@ -225,7 +225,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
   doppler: {
     probe: 'Above the baseline is flow toward the transducer, which for the portal vein means toward the liver. Normal is {fact:velocity.ge-15-cms}.',
     hepatic: 'Hepatic vein flow runs toward the heart, below the baseline: S and D waves, a small v, and a brief reversal with atrial contraction.',
-    meal: 'Portal flow rises 40 to 80% within 30 minutes of a meal. Scan fasting, or you overestimate the velocity and miss slow flow.',
+    meal: 'Portal flow rises {fact:flow.range-40-to-80-pct} within 30 minutes of a meal. Scan fasting, or you overestimate the velocity and miss slow flow.',
     slow: 'Sinusoidal resistance slows the portal flow. A main portal vein velocity {fact:velocity.lt-15-cms}, angle-corrected, supports portal hypertension.',
     normal: 'Read every waveform in the same order: direction, then velocity, then shape. Normal is hepatopetal, continuous, with mild respiratory variation.',
     a1: 'Below the baseline: hepatofugal flow, out through a splenorenal shunt. It means a large spontaneous shunt and a worse prognosis.',
@@ -277,7 +277,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
   },
   sites: {
     overview: 'Follow the numbers from the splanchnic veins to the right atrium. Portal hypertension is named for where along that route the resistance sits.',
-    healthy: 'In a healthy liver every drop is small; a normal HVPG runs 1–5 mmHg.',
+    healthy: 'In a healthy liver every drop is small; a normal HVPG runs {fact:hvpg.range-1-dash-5-mmhg}.',
     pvt: 'A thrombus in the portal vein: the portal pressure is high, the HVPG normal, because the catheter wedges downstream of it.',
     presin: 'Schistosomiasis: fibrosis in the portal venules, upstream of the sinusoids. The HVPG stays near normal.',
     sin: 'Cirrhosis: the resistance is in the sinusoids, so the wedge reads it and the HVPG rises with the portal pressure.',
@@ -329,7 +329,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     backup: 'Upstream of the stenosis, main portal velocity falls again and the varices refill.',
     fix: 'Doppler raises the suspicion; TIPS venography measures the gradient. Angioplasty or a new stent brings the PPG back down.',
     relation: 'At about 40% stenosis the PPG crosses 12 mmHg. Portal velocity drops below {fact:velocity.below-30-cms} at about 50%.',
-    summary: 'Stenosis shows as a stent velocity outside 90 to 190 cm/s, a main portal velocity {fact:velocity.lt-30-cms}, or hepatopetal left portal flow. Always compare with the baseline.',
+    summary: 'Stenosis shows as a stent velocity outside {fact:velocity.range-90-to-190-cms}, a main portal velocity {fact:velocity.lt-30-cms}, or hepatopetal left portal flow. Always compare with the baseline.',
   },
   'two-inflows': {
     dual: 'About three quarters of hepatic blood flow comes by the portal vein and a quarter by the artery. Each supplies about half the oxygen.',

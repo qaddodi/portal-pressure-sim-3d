@@ -136,7 +136,7 @@ const SITES_DATA: CopiedDeck = {
    "eq": [
     "<mi>HVPG</mi><mo>=</mo><mi class=\"eq-wedge\">WHVP</mi><mo>−</mo><mi class=\"eq-hv\">FHVP</mi>"
    ],
-   "line": "The HVPG is wedged [sinusoidal pressure](sin) minus free [hepatic vein](fhvp) pressure: normally 1 to 5 mmHg, {hvpg} here. Pressure falls little from the [portal vein](pv) to the [right atrium](ra).",
+   "line": "The HVPG is wedged [sinusoidal pressure](sin) minus free [hepatic vein](fhvp) pressure: normally {fact:pressure.range-1-to-5-mmhg}, {hvpg} here. Pressure falls little from the [portal vein](pv) to the [right atrium](ra).",
    "notes": "The wedged hepatic venous pressure (WHVP) is recorded with a balloon catheter occluding a hepatic vein: with flow stopped, the static column of blood transmits the sinusoidal pressure; the free pressure (FHVP) is recorded with the balloon deflated. An HVPG {fact:hvpg.gt-5-mmhg} is portal hypertension; from 10 mmHg, clinically significant portal hypertension, varices and decompensation become possible, and the risk rises with the gradient; from about 12 mmHg the risk of variceal bleeding rises. The portal pressure gradient (PPG) is the portal vein pressure minus the IVC pressure, measured directly. The profile in the data card runs from the splanchnic veins to the right atrium: the HVPG bracket under the station names runs from the sinusoids, which the WHVP reflects, to the hepatic vein.",
    "ask": [
     "What does the wedged pressure measure?",
