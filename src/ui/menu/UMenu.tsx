@@ -35,7 +35,7 @@ import { canPresenterView } from '../deck/presenter-link.ts';
 import { useScripts, newScript, addStep, removeScript, exportScript, shareScript, shareDeck, shareView, notes, present, presenterView } from '../talk/library.ts';
 import { UI } from '../strings.generated.ts';
 import { presentTopics, patientGroups, LEVELS, slideCount, type DeckMeta } from './library.ts';
-import { loadPatient } from './patients.ts';
+import { loadPatient } from '../patients/index.ts';
 import { openFromReadings } from '../readings/FromReadings.tsx';
 import { GROUP_WHERE, MENU_TABS, fold, filterRows, emptyNoteOf, stepRow, stepTab, wordsOf, chipsOf, type Snap } from './umenu-logic.ts';
 import { HISTORIES } from '../histories/index.generated.ts';

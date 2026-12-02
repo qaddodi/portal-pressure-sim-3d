@@ -12,7 +12,7 @@ import { runFeature, type FeatureId } from '../shell/features.ts';
 import { goToView } from '../shell/view-actions.ts';
 import { VIEWS, VIEW_WORDS, viewCommandTitle } from '../shell/views.ts';
 import { jump, restart } from '../shell/transport.ts';
-import { loadPatient } from '../menu/patients.ts';
+import { loadPatient } from '../patients/index.ts';
 import { PLAYABLE } from '../menu/library.ts';
 import { lensToast } from '../shell/words.ts';
 import { notYet } from '../shell/words.ts';
