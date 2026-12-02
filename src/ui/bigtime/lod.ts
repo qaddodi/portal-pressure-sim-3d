@@ -94,7 +94,8 @@ export function ticksOf(a: number, b: number, px: number, per: number, origin: V
     const step = stepS / DAY_S, o = origin ? origin.a : Math.floor(a);
     for (let t = Math.ceil((a - o) / step - 1e-9) * step; o + t <= b + 1e-12; t += step) {
       const at = o + t, sec = t * DAY_S;
-      const word = origin ? clockWord(sec, 0) : sec % DAY_S < 1e-6 ? `Day ${Math.round(at)}` : `${Math.floor(((sec % DAY_S) / 3600) + 1e-9)}:${String(Math.floor((sec % 3600) / 60 + 1e-9)).padStart(2, '0')}`;
+      const hour = Math.floor((sec % DAY_S) / 3600 + 1e-9), minute = String(Math.floor((sec % 3600) / 60 + 1e-9)).padStart(2, '0');
+      const word = origin ? clockWord(sec, 0) : sec % DAY_S < 1e-6 ? `Day ${Math.round(at)}` : `${hour}:${minute}`;
       out.push({ at, word });
     }
     return out;
@@ -111,7 +112,7 @@ function dayTicks(a: number, b: number, px: number, per: number, dayStep: (span:
 export const wordW = (s: string, fs: number, weight = 400): number => measure(s, fs, weight);
 
 export interface AxisWord { x: number; s: string; w: number; prio: number; weight: number; kind: 'visit' | 'tick' | 'cursor' | 'scale' }
-/** The words along the axis, placed by priority (the cursor's, then a visit's length, then the ticks): a word goes in only if it clears every word already placed by `gap` px. No two words ever touch. */
+/** The words along the axis, placed by priority (the cursor's, a visit's length, then the ticks): a word goes in only if it clears every word placed by `gap` px. No two ever touch. */
 export function placeWords(ws: readonly AxisWord[], gap = 8): AxisWord[] {
   const out: AxisWord[] = [];
   for (const w of [...ws].sort((p, q) => p.prio - q.prio || p.x - q.x)) {

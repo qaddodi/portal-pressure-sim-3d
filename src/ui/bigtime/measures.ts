@@ -1,6 +1,7 @@
 // The measures the timeline chart can draw (docs/approved/timeline-chart.md): what each is called, its unit and lane, where the record keeps it (feed.ts `days`, day-keys.ts) and how its reading is worded.
 // Pure data and words. The model makes no bilirubin, INR, creatinine or sodium: those are the case's own and appear as words only (CASE_ONLY).
 import { fmt } from '../charts/fmt.ts';
+import type { TraceKey } from './reader-types.ts';
 
 /** the encephalopathy risk index's words (metrics.js heRisk: Low under 0.2, Moderate under 0.45, else High; the engine keeps the cuts inline, tests/bigtime.test.ts pins these to its label) */
 export const HE_CUTS = Object.freeze({ moderate: 0.2, high: 0.45 });
@@ -91,4 +92,4 @@ export const CASE_ONLY = ['Sodium', 'Creatinine', 'Bilirubin', 'INR', 'MELD'] as
 export const laneOf = (lane: LaneId): readonly Measure[] => MEASURES.filter((m) => m.lane === lane);
 
 /** the record's trace key of each pressure measure (src/ui/record/types.ts TraceKey): these are read from the tiers; every other measure is a slow one (`record.slow`) */
-export const TRACE_KEY_OF: Readonly<Record<string, 'CONF' | 'whvp' | 'RHV' | 'RA' | 'IVCS' | 'VAR' | 'SV' | 'SMV' | 'hvpg'>> = { pv: 'CONF', wedge: 'whvp', hv: 'RHV', ra: 'RA', ivc: 'IVCS', var: 'VAR', sv: 'SV', smv: 'SMV', hvpg: 'hvpg' };
+export const TRACE_KEY_OF: Readonly<Record<string, TraceKey>> = { pv: 'CONF', wedge: 'whvp', hv: 'RHV', ra: 'RA', ivc: 'IVCS', var: 'VAR', sv: 'SV', smv: 'SMV', hvpg: 'hvpg' };

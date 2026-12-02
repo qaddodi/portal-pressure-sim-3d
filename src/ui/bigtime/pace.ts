@@ -74,8 +74,9 @@ export function paceOf(days: readonly number[], full: readonly [number, number],
 }
 
 /**
- * The bedside visits carved out of the day pieces (WS3a, docs/approved/chart-timescale.md). Each visit becomes a piece of its own, opened to at least `minPx` of the plot on the whole stay: with `k` visits and the
- * rest of the axis `R` scaled days wide, each visit takes `v` scaled days where v = f (R + sum of visits), f = minPx / plotW (kept under 0.6 / k so the visits never take the whole plot). The day pieces keep their scales.
+ * The bedside visits carved out of the day pieces (WS3a, docs/approved/chart-timescale.md). Each visit becomes a piece of its own, opened to at least `minPx` of the plot on the whole stay:
+ * with `k` visits and the rest of the axis `R` scaled days wide, each visit takes `v` scaled days where v = f (R + sum of visits), f = minPx / plotW
+ * (kept under 0.6 / k so the visits never take the whole plot). The day pieces keep their scales.
  */
 function carve(day: Piece[], opts: PaceOpts, f0: number, f1: number): Piece[] {
   const vs: Visit[] = [];

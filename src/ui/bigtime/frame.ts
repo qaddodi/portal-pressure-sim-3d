@@ -298,7 +298,8 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const nL = Math.max(1, specs.length);
   const free = Math.max(floor * nL, avail - gap * (nL - 1)), wsum = specs.reduce((a, s) => a + WEIGHT[s.id], 0) || 1;
   let y = top + medsH;
-  // each lane takes its weighted share, but never under the floor: a lane that would be short is held at the floor and the rest share what is left (root cause of a 20 px EKG lane when many lanes are chosen)
+  // each lane takes its weighted share, but never under the floor: a lane that would be short is held at the floor and the rest share what is left
+  // (root cause of a 20 px EKG lane when many lanes are chosen)
   const hs = specs.map((s) => (specs.length ? free * WEIGHT[s.id] / wsum : free)), held = new Set<number>();
   for (let it = 0; it < specs.length; it++) {
     const low = hs.findIndex((h, i) => !held.has(i) && h < floor - 1e-9);
@@ -310,7 +311,8 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const geoLanes = specs.map((s, i) => { const h = hs[i]!, g = { s, t: y, h }; y += h + gap; return g; });
   const bottom = specs.length ? y - gap : top + medsH + free;
   const frame = (): Frame => ({ w: W, h: bottom + axH, shapes, label: '' });
-  const geo: Geo = { w: W, h: bottom + axH, L, R, top, bottom, x0, x1, X, dayAt, pace, visits: pace.pieces.filter((p) => p.visit).map((p) => ({ visit: p.visit!, x0: X(p.a), x1: X(p.b) })), lanes: geoLanes.map((g) => ({ id: g.s.id, t: g.t, h: g.h })), groups: marks };
+  const geoVisits = pace.pieces.filter((p) => p.visit).map((p) => ({ visit: p.visit!, x0: X(p.a), x1: X(p.b) }));
+  const geo: Geo = { w: W, h: bottom + axH, L, R, top, bottom, x0, x1, X, dayAt, pace, visits: geoVisits, lanes: geoLanes.map((g) => ({ id: g.s.id, t: g.t, h: g.h })), groups: marks };
 
   // a darker rounded panel behind each lane, its own and without an outline (owner, 24 Nov: "p2 but without outlines"); the last one also holds the day axis
   const panel = pal.dark ? pal.alpha([0, 0, 0, 1], 0.38) : pal.alpha(pal.tok('text'), 0.045), padP = Math.min(4, gap / 2 - 1);
@@ -385,7 +387,10 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     const vp = pace.pieces.find((p) => p.visit && inp.cursor! >= p.a && inp.cursor! <= p.b)?.visit;
     addWord(vp ? `Day ${vp.day} · ${clockWord((inp.cursor - vp.a) * DAY_S, decimalsFor(span))}` : `Day ${Math.round(inp.cursor)}`, cx, 'cursor', 0, 600);
   }
-  for (const w of placeWords(axWords)) say({ x: w.x, y: bottom + 19, s: w.s, color: w.kind === 'cursor' ? text : w.kind === 'visit' ? visitInk : t3, weight: w.weight === 400 ? 400 : 600, anchor: 'middle', halo: w.kind === 'cursor' });
+  for (const w of placeWords(axWords)) {
+    const color = w.kind === 'cursor' ? text : w.kind === 'visit' ? visitInk : t3;
+    say({ x: w.x, y: bottom + 19, s: w.s, color, weight: w.weight === 400 ? 400 : 600, anchor: 'middle', halo: w.kind === 'cursor' });
+  }
   // the medicine bars
   const barTop = top;
   meds.forEach((m, i) => {
@@ -473,7 +478,11 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     if (g.s.id === 'ekg') {
       // the schematic EKG over the window, timed to the model's beats; a sample's height is a fraction of the R wave
       const e = inp.ekg ? ekgLane(inp.ekg, x0, x1) : null, Ye = (v: number) => g.t + g.h - 3 - ((v + 0.3) / 1.3) * (g.h - TITLE_H - 3);
-      if (e && e.x.length > 1) { const pts: number[] = []; for (let i = 0; i < e.x.length; i++) pts.push(X(e.x[i]!), Ye(e.v[i]!)); shapes.push({ k: 'path', pts: capPoints(pts, plotW), pen: pen(text, 1.5, { cap: 'round', join: 'round' }) }); }
+      if (e && e.x.length > 1) {
+        const pts: number[] = [];
+        for (let i = 0; i < e.x.length; i++) pts.push(X(e.x[i]!), Ye(e.v[i]!));
+        shapes.push({ k: 'path', pts: capPoints(pts, plotW), pen: pen(text, 1.5, { cap: 'round', join: 'round' }) });
+      }
       continue;
     }
     const Y = (v: number) => g.t + g.h - Math.min(v, g.s.max * 1.02) / g.s.max * (g.h - TITLE_H);
@@ -496,7 +505,11 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
         const mid: number[] = [], hi: number[] = [], lo: number[] = [];
         for (let i = 0; i < b.n; i++) { const x = X(b.x[i]! + b.bin / 2); mid.push(x, Y(b.mean[i]! * k)); hi.push(x, Y(b.hi[i]! * k)); lo.push(x, Y(b.lo[i]! * k)); }
         if (asBandNow && b.n > 1) shapes.push({ k: 'band', top: hi, bottom: lo, fill: pal.alpha(col, 0.24) });
-        if (meanMode && !asBandNow) { const sm = trailingMean(b.x, b.mean, SMOOTH_S / DAY_S, b.n), pm: number[] = []; for (let i = 0; i < b.n; i++) pm.push(mid[i * 2]!, Y(sm[i]! * k)); line(pm, col, false, false); }
+        if (meanMode && !asBandNow) {
+          const sm = trailingMean(b.x, b.mean, SMOOTH_S / DAY_S, b.n), pm: number[] = [];
+          for (let i = 0; i < b.n; i++) pm.push(mid[i * 2]!, Y(sm[i]! * k));
+          line(pm, col, false, false);
+        }
         else line(mid, col, false, false);
       }
     };
