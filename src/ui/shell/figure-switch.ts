@@ -66,37 +66,28 @@ export function setStainPick(v: StainPick): void {
   setFigureSwitch(v, true);
 }
 
-// ---- The stain pill's tiles (owner, 2 Dec 2026: "Stain switcher: A", docs/approved/stain-pill.md): a tiny micrograph of each stain before its word, drawn in the stain's own hexes.
-// The colours are the figure's (trichrome.ts TRI_HEX, HNE_HEX, RET_HEX): copied here as plain strings so the shell does not import the scene's stain module, and held to them by
-// tests/stain-pill.test.ts, one source. Gross has no stain and no hex in the figure yet: the tan is the mock's own (mocks/stain-switcher/render.py), a placeholder.
-export type TileShape =
-  | { k: 'rect'; fill: string; o?: number }
-  | { k: 'circle'; x: number; y: number; r: number; fill: string; o?: number }
-  | { k: 'poly'; pts: string; fill: string }
-  | { k: 'line'; x1: number; y1: number; x2: number; y2: number; stroke: string; w: number }
-  | { k: 'ring'; x: number; y: number; r: number; stroke: string; w: number };
-
-const circles = (pts: readonly (readonly [number, number])[], r: number, fill: string): TileShape[] => pts.map(([x, y]) => ({ k: 'circle', x, y, r, fill }));
+// ---- The stain pill's drops (owner, 2 Dec 2026: "let's implement A", the washed drop, with the net for reticulin; docs/approved/stain-pill.md): a drop of each stain before its word, a wash
+// from the stain's light colour to its deep one, one highlight, a hairline edge. Gross has no stain: the empty drop. The light colours are the figure's own hexes (trichrome.ts TRI_HEX, HNE_HEX,
+// RET_HEX), copied here as plain strings so the shell does not import the scene's stain module, and held to them by tests/stain-pill.test.ts, one source. The deep colours of H&E and the
+// reticulin pink, and Gross's neutral, are the mock's own (mocks/stain-switcher/v3/drops.py), not in the figure.
+export interface Drop { from: string; to: string; edge: string; /** fibre lines (polylines on the 100 x 100 drop), clipped to the drop */ fibres?: readonly string[]; empty?: boolean }
 
 export const TILE_HEX = {
-  gross: '#B9806B', grossLight: '#C48E78', grossDark: '#AB725D',
-  hneCyto: '#EFA3C0', hneCyto3: '#E58DB1', hneNucleus: '#4A2C7A',
-  triCyto: '#D27C90', triCyto3: '#B44E68', triCollagen: '#4F7DB8', triDense: '#28508F', triNucleus: '#2C2850',
-  retCyto: '#EBB4C8', retLumen: '#FAF0F3', retFibre: '#14110F',
+  hneCyto: '#EFA3C0', hneDeep: '#7B4BB3', hneNucleus: '#4A2C7A',
+  triCyto: '#D27C90', triCollagen: '#4F7DB8', triDense: '#28508F',
+  retCyto: '#EBB4C8', retDeep: '#E4A0BA', retFibre: '#14110F',
+  grossEdge: '#7A6A5A', grossFill: '#F4EBDD',
 } as const;
 const H = TILE_HEX;
+/** The drop's outline on a 100 x 100 square: a tip at the top over a circle of radius 31 (tangent points worked out in the mock). */
+export const DROP_PATH = 'M50 5 L76.2 46.4 A31 31 0 1 1 23.8 46.4 Z';
+/** The highlight: a short arc on the drop's lower left. */
+export const DROP_GLOSS = 'M43.2 84.8 A20 20 0 0 1 30.3 69.5';
 
-/** Each stain's tile on a 100 x 100 square (drawn by TopBar.tsx StainTile, clipped to a rounded square by the stylesheet). */
-export const TILES: Record<'gross' | 'hne' | 'trichrome' | 'reticulin', readonly TileShape[]> = {
-  gross: [{ k: 'rect', fill: H.gross }, { k: 'circle', x: 28, y: 30, r: 26, fill: H.grossLight }, { k: 'circle', x: 74, y: 62, r: 30, fill: H.grossDark },
-    { k: 'circle', x: 40, y: 82, r: 22, fill: H.grossLight }, { k: 'circle', x: 80, y: 18, r: 18, fill: H.gross }],
-  hne: [{ k: 'rect', fill: H.hneCyto }, { k: 'circle', x: 50, y: 50, r: 40, fill: H.hneCyto3, o: 0.5 },
-    ...circles([[24, 28], [62, 22], [80, 56], [42, 60], [22, 78], [68, 84]], 8.5, H.hneNucleus)],
-  trichrome: [{ k: 'rect', fill: H.triCyto }, { k: 'circle', x: 50, y: 50, r: 38, fill: H.triCyto3, o: 0.5 },
-    { k: 'poly', pts: '-5,66 60,-5 105,-5 105,18 32,105 -5,105', fill: H.triCollagen }, { k: 'poly', pts: '-5,76 52,10 70,10 -5,96', fill: H.triDense },
-    ...circles([[78, 48], [62, 72], [86, 80], [26, 20]], 7.5, H.triNucleus)],
-  reticulin: [{ k: 'rect', fill: H.retCyto },
-    { k: 'line', x1: -5, y1: 25, x2: 105, y2: 35, stroke: H.retFibre, w: 4.5 }, { k: 'line', x1: -5, y1: 62, x2: 105, y2: 52, stroke: H.retFibre, w: 4.5 },
-    { k: 'line', x1: 30, y1: -5, x2: 40, y2: 105, stroke: H.retFibre, w: 4.5 }, { k: 'line', x1: 72, y1: -5, x2: 66, y2: 105, stroke: H.retFibre, w: 4.5 },
-    { k: 'circle', x: 50, y: 44, r: 12, fill: H.retLumen }, { k: 'ring', x: 50, y: 44, r: 12, stroke: H.retFibre, w: 4.5 }],
+export const DROPS: Record<StainPick, Drop> = {
+  gross: { from: H.grossFill, to: H.grossFill, edge: H.grossEdge, empty: true },
+  hne: { from: H.hneCyto, to: H.hneDeep, edge: H.hneNucleus },
+  trichrome: { from: H.triCyto, to: H.triCollagen, edge: H.triDense },
+  // reticulin: the net of black fibres (the figure's own fibre colour) over pale pink, as the stain looks
+  reticulin: { from: H.retCyto, to: H.retDeep, edge: H.retFibre, fibres: ['20,50 45,44 80,52', '20,72 50,66 80,74', '40,30 44,60 38,95', '62,30 58,60 64,95'] },
 };

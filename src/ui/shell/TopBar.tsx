@@ -30,7 +30,7 @@ import { useTalkOn } from '../../state/deck.ts';
 import { useSettings } from '../../state/settings.ts';
 import { fadeAttrs } from '../fade.tsx';
 import { useUi } from '../ui-store.ts';
-import { STAIN_ID, setStainPick, stainOfFigure, TILES, type StainPick, type TileShape } from './figure-switch.ts';
+import { STAIN_ID, setStainPick, stainOfFigure, DROPS, DROP_PATH, DROP_GLOSS, type StainPick } from './figure-switch.ts';
 import { stainPillOn } from './room.ts';
 import { isCustomCase } from '../action/case-name.ts';
 import { currentParams, useParamsTick } from '../action/params.ts';
@@ -203,16 +203,30 @@ export { notYet };
 // not during the flight, not on the Sinusoid, and eases in (fade.tsx on its face and its choices, shell.css);
 // never on a screen under 500 px high (room.ts STAIN_PILL_MIN_H; there the pick stays in Show > Stain).
 // It sets the same pick as Show > Stain (figure-switch.ts setStainPick), so the two never disagree. (One file with the view pill: the boot entry's file ceiling.)
-function Shape({ s }: { s: TileShape }) {
-  if (s.k === 'rect') return <rect width="100" height="100" fill={s.fill} />;
-  if (s.k === 'circle') return <circle cx={s.x} cy={s.y} r={s.r} fill={s.fill} opacity={s.o} />;
-  if (s.k === 'poly') return <polygon points={s.pts} fill={s.fill} />;
-  if (s.k === 'line') return <line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={s.stroke} strokeWidth={s.w} />;
-  return <circle cx={s.x} cy={s.y} r={s.r} fill="none" stroke={s.stroke} strokeWidth={s.w} />;
-}
-/** A stain's tile: a tiny micrograph in the stain's own colours (figure-switch.ts TILES), on a rounded square. Decoration: the word beside it says it. */
+/** A stain's drop (figure-switch.ts DROPS): a wash from the light colour to the deep one, a highlight, a hairline edge, and for reticulin its net of fibres. Gross is the empty drop.
+ *  Decoration: the word beside it says it. The gradient ids are per stain, so one pill is the only place they live. */
 export function StainTile({ kind }: { kind: StainPick }) {
-  return <span className="ns-tile" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false">{TILES[kind].map((s, i) => <Shape key={i} s={s} />)}</svg></span>;
+  const d = DROPS[kind];
+  return (
+    <span className="ns-drop" aria-hidden="true">
+      <svg viewBox="0 0 100 100" focusable="false">
+        <defs>
+          <linearGradient id={`ns-wash-${kind}`} x1=".4" y1="0" x2=".6" y2="1"><stop offset="0" stopColor={d.from} /><stop offset="1" stopColor={d.to} /></linearGradient>
+          <clipPath id={`ns-clip-${kind}`}><path d={DROP_PATH} /></clipPath>
+        </defs>
+        {d.empty
+          ? <path d={DROP_PATH} fill={d.from} fillOpacity=".35" stroke={d.edge} strokeOpacity=".85" strokeWidth="6" strokeLinejoin="round" />
+          : <path d={DROP_PATH} fill={`url(#ns-wash-${kind})`} />}
+        {d.fibres && (
+          <g clipPath={`url(#ns-clip-${kind})`} fill="none" stroke={d.edge} strokeOpacity=".92" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+            {d.fibres.map((f) => <polyline key={f} points={f} />)}
+          </g>
+        )}
+        <path d={DROP_GLOSS} fill="none" stroke="#fff" strokeOpacity={d.empty ? '.67' : '.75'} strokeWidth="6" strokeLinecap="round" />
+        {!d.empty && <path d={DROP_PATH} fill="none" stroke={d.edge} strokeOpacity=".28" strokeWidth="2.5" strokeLinejoin="round" />}
+      </svg>
+    </span>
+  );
 }
 
 export function StainPill() {
