@@ -22,6 +22,9 @@ import { D_SMALL, EASE_IN } from '../motion.ts';
 
 import { clock } from '../../clock/frame.ts';
 import { mark } from '../../clock/blocks.ts';
+import { holdAwakeWhileTalk } from './talk-awake.ts';
+
+holdAwakeWhileTalk();   // (the screen stays awake while a talk is on, on this page as in the presenter's window: talk-awake.ts)
 let saved: Saved | null = null;
 let chartsAsked = false;
 /** A start overtaken by a newer start, or by leaving (2D startGen): the older one installs nothing. */
