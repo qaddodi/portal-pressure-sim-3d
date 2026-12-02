@@ -415,8 +415,6 @@
 .pz-tool .dop-btns:not(:where(.wg-back *)),
 .pz-tool .btn:not(:where(.wg-back *)),
 .pz-tool .ctl-sub:not(:where(.wg-back *)),
-.pz-tool .pt-range:not(:where(.wg-back *)),
-.pz-tool .pt-chips:not(:where(.wg-back *)),
 .pz-tool .ab-ctl:not(:where(.wg-back *)) { display: none; }
 .pz-tool .dop-head:empty, .pz-tool .dop-head:not(:has(> :not(select):not(.dop-btns))) { display: none; }
 /* The Doppler monitor fills its card's width with rounded corners; a tight card shortens it (--pz-dk), never narrows it. */

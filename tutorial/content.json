@@ -161,7 +161,7 @@
           "do": [
             "Load **Clinically significant PH** and open **Tests** (I on a Mac).",
             "Go along the tabs: **Pressure**, **IR**, **Doppler**, **Endoscopy**, **Ascites**, **FibroScan**, **Readouts** and **Trials**. On a narrow card two of them read **Scope** and **Fibro**.",
-            "Under **Pressure**, the small switch turns the profile into **Over time**: the readings across the days, with each change and event marked."
+            "Under **Pressure**, the profile draws the pressure along the circuit, from the splanchnic bed to the right atrium. For the same readings over time, open **Chart** on the play bar."
           ],
           "table": "tests",
           "teach": "The HVPG, the portal Doppler, the varix and the LSM are four views of one rise in resistance. When one moves, the others follow, and when they disagree the model is showing you why.",
@@ -490,7 +490,7 @@
       [
         "HVPG",
         "12 mmHg",
-        "Where this model’s varices start to bleed: the faint “Bleed risk” line on Over time",
+        "Where this model’s varices start to bleed: the faint “Bleed risk” line on the Chart",
         "The model"
       ],
       [
@@ -601,7 +601,7 @@
     "tests": [
       [
         "Pressure",
-        "The pressure profile from the splanchnic bed to the right atrium, with the switch to Over time",
+        "The pressure profile along the circuit, from the splanchnic bed to the right atrium",
         "Where along the route the pressure is lost"
       ],
       [

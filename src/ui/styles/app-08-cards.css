@@ -302,11 +302,10 @@ canvas.wgl.wgl, canvas.wgl.wgl + canvas.trace-gl { position: absolute; left: cal
   .dock-pane[data-pane="profile"] .chart-side .legend-inline { margin: 0 0 0 auto; }
   .dock-pane[data-pane="profile"] .chart-side .ctl-sub:empty { display: none; }
   .instrument-workspace .dock-pane[data-pane="profile"] .instrument-view .chart-box { flex: 1 1 auto; height: auto; min-height: 240px; }
-  /* Paired with Over time, each pane has half the card: the charts shrink to fit their half, so the tilted
-     station names and the trace chips stay inside their pane instead of running under the next one. */
-  .instrument-workspace .dock-body.pair .dock-pane:is([data-pane="profile"], [data-pane="scope"]) { overflow: hidden; }
+  /* Paired with another test, each pane has half the card: the charts shrink to fit their half, so the tilted
+     station names stay inside their pane instead of running under the next one. */
+  .instrument-workspace .dock-body.pair .dock-pane[data-pane="profile"] { overflow: hidden; }
   .instrument-workspace .dock-body.pair .dock-pane[data-pane="profile"] .instrument-view .chart-box { flex: 1 1 0; min-height: 140px; }
-  .instrument-workspace .dock-body.pair .instrument-view.pt .pt-box { min-height: 120px; }
 }
 /* On a short desktop screen the paired Pressure pane drops its three-line caption, so the chart keeps its height. */
 @media (min-width: 1024px) and (pointer: fine) and (max-height: 999px) {
@@ -353,7 +352,6 @@ canvas.wgl.wgl, canvas.wgl.wgl + canvas.trace-gl { position: absolute; left: cal
 .pressure-switch.seg-glide::before { border-radius: 7px; box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); }
 @media (forced-colors: none) { .pressure-switch.seg-glide .ps-btn[aria-pressed="true"] { background: transparent; box-shadow: none; } }
 @media (pointer: coarse) { .ps-btn { position: relative; } .ps-btn::after { content: ''; position: absolute; inset: -6px -1px; } }   /* (26 px tall: the invisible ring makes 38, inside the pane's 16 px padding) */
-.instrument-workspace .dock-pane.active:not(.landed):is([data-pane="profile"], [data-pane="scope"]) { animation: crossfade var(--d-small) var(--ease); }
 
 /* Treat's Drugs / Fluids / Procedures tabs reuse the Tests card's tab row (.instr-tabs); the pane under it needs no extra top gap. */
 .treat-card .instr-tab { flex: 1 1 0; }
@@ -445,7 +443,7 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
   .instrument-workspace.float-ui .dock-pane > .instrument-view { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
   .instrument-workspace.float-ui .dock-pane .instrument-view > .chart-box:not(.square) { flex: 1 1 0; height: auto; min-height: 130px; }
   .instrument-workspace.float-ui .dock-pane .instrument-view > .chart-side { flex: none; gap: 6px; }
-  /* Pressure and Over time */
+  /* Pressure */
   .instrument-workspace.float-ui .dock-pane[data-pane="profile"] .chart-side .sub { margin: 0; font-size: var(--fs-12); line-height: 1.45; color: var(--text-3); }
   /* HVPG */
   .instrument-workspace.float-ui .instrument-view[data-pane="hvpg"] > .hvpg-bar { flex: none; }
@@ -467,15 +465,13 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
 }
 /* A sheet's panes are sized by the sheet, so what they show can follow its height. */
 .instrument-workspace.float-ui .dock-pane { container-type: size; }
-/* The Pressure switch sits above Over time: the trace takes what is left under it, not a whole pane's height. */
-.instrument-workspace .dock-pane.active > .instrument-view.pt { flex: 1 1 auto; min-height: 0; }
 /* Scope on a tablet sheet: the view is sized to the sheet's height, the readings beside it wide enough not to wrap. */
 @media (min-width: 768px) and (orientation: landscape), (min-width: 1101px) {
   .instrument-workspace.float-ui:not(.side) .dock-pane .instrument-view > .chart-box:not(.square) { max-height: calc(100cqh - 52px); }
 }
 /* In a short narrow card (a phone sheet at its middle height) the explanatory lines step aside so the picture keeps its room. */
 @container (max-height: 520px) and (max-width: 649px) {
-  .dock-pane[data-pane="profile"] .chart-side .sub, .dock-pane[data-pane="scope"] .chart-side .sub,
+  .dock-pane[data-pane="profile"] .chart-side .sub,
   .instrument-view[data-pane="hvpg"] .hvpg-note, .dop-report > .dop-note,
   .instrument-view[data-pane="fibroscan"] > .ctl-sub, .dock-pane[data-pane="endoscopy"] .chart-side > .ctl-sub { display: none; }
 }
@@ -807,12 +803,8 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
   .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view { row-gap: 8px; }
   .endo-grade b { font-size: 20px; }
   .endo-tile, .endo-chip { padding-top: 3px; padding-bottom: 3px; }
-  .instrument-workspace .instrument-view.pt .pt-box, .instrument-workspace.float-ui .instrument-view.dop .dop-box { min-height: 100px; }
+  .instrument-workspace.float-ui .instrument-view.dop .dop-box { min-height: 100px; }
   .instrument-workspace.float-ui .dock-pane .instrument-view > .chart-box:not(.square) { min-height: 100px; }
-  .instrument-workspace .pt-chips { gap: 4px; }
-  .instrument-workspace .pt-chips .pt-chip { height: 24px; padding: 0 7px; gap: 4px; font-size: var(--fs-12); }
-  .instrument-workspace .pt-chips .pt-range { height: 24px; }   /* (as tall as the pills beside it) */
-  .instrument-workspace .pt-chips .pt-range button { padding-inline: 8px; }
 }
 /* Tests card: each picture keeps its own shape (Doppler and HVPG wide, FibroScan square). Its box takes the
    shape's height and gives some back if the card is short; the picture fits inside, centred, never stretched. */

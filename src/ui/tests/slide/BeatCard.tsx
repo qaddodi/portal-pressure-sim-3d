@@ -9,15 +9,12 @@ import type { ChartPainter } from '../../charts/painter.ts';
 import { SampleFeed, feed, record, recordOf, startFeed } from '../feed.ts';
 import { samplesOf, type RecPack } from '../../charts/baked/notes.ts';
 import { metricsOf } from '../frame.ts';
-import { hvpgWordOf, sevTok } from '../trace/model.ts';
-import { fmt } from '../../charts/fmt.ts';
-import { hiddenNow } from '../hidden.ts';
-import { OverTimePane } from '../trace/OverTimePane.tsx';
+import { hiddenNow, useMeasured } from '../hidden.ts';
+import { beatHero } from './beat-hero.ts';
 import { beatFrame, beatReadings, BEAT_CARD_S, type BeatReadings } from './beat-frame.ts';
 import { setBeatCard } from './beat-agree.ts';
 
 type Fp = Record<string, unknown> | null;
-const NOT_SHOWN = '—';
 
 export interface BeatCardProps {
   /** the slide's settled state (its fingerprint): the numbers on the card */
@@ -59,8 +56,8 @@ export function BeatCard({ fp, before = null, deltaLabel, ekg = true, bp = false
     // (A slide's numbers are its settled state's; a number it does not give is the live one's.)
     const now: BeatReadings = pin ? { whvp: Number.isFinite(pin.whvp) ? pin.whvp : live.whvp, fhvp: Number.isFinite(pin.fhvp) ? pin.fhvp : live.fhvp, pv: Number.isFinite(pin.pv) ? pin.pv : live.pv, hr: Number.isFinite(pin.hr) ? pin.hr : live.hr, hvpg: Number.isFinite(pin.hvpg) ? pin.hvpg : live.hvpg, sbp: Number.isFinite(pin.sbp) ? pin.sbp : live.sbp, dbp: Number.isFinite(pin.dbp) ? pin.dbp : live.dbp } : live;
     const head = rec0 ? rec0.head : feed.headNow(f, wall.current, clock.now());   // (the trace's own clock, forward only: never the model's, which runs backwards while a slide eases in)
-    const noPv = !!hid?.has('pv');
-    return beatFrame({ rec: (rec0 ? rec0.rec : record) as never, head, now, before: s.before ? { r: beatReadings(s.before), label: s.deltaLabel || 'before' } : null, ekg: s.ekg, noPv, headed: true, bp: s.bp }, { w: Math.round(c.w), h, pal: c.pal }).frame;
+    const noPv = !!hid?.has('pv'), noHvpg = !!hiddenNow()?.has('trueHVPG');
+    return beatFrame({ rec: (rec0 ? rec0.rec : record) as never, head, now, noHvpg, before: s.before ? { r: beatReadings(s.before), label: s.deltaLabel || 'before' } : null, ekg: s.ekg, noPv, headed: true, bp: s.bp }, { w: Math.round(c.w), h, pal: c.pal }).frame;
   };
   const draw = () => { const c = ctx.current, p = painter.current; if (c && p) p.show(frame(c), false); };
   const sync = () => {
@@ -77,24 +74,28 @@ export function BeatCard({ fp, before = null, deltaLabel, ekg = true, bp = false
     setBeatCard(me);   // (a capture waits until the strip agrees with the numbers: beat-agree.ts)
     return () => { off(); tick(); want(); hold.current?.release(); hold.current = null; setBeatCard(me, true); };
   }, [h]);  // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { dirty.current = true; clock.invalidate('beat-card', DOM); }, [fp, before, deltaLabel, ekg, bp, h]);
-
   // the header, as strings: a re-render only when a word changes
   const pinned = useMemo(() => (fp ? beatReadings(fp) : null), [fp]);
-  const hero = useEngine((s) => { void s.frames; const m = metricsOf(latest.frame), v = pinned && Number.isFinite(pinned.hvpg) ? pinned.hvpg : (m?.hvpg as number); return Number.isFinite(v) ? `${fmt(Math.max(0, v), 1)}|${hvpgWordOf(Math.max(0, v))}|${sevTok(Math.max(0, v))}` : `${NOT_SHOWN}||none`; });
-  const [num, word, sev] = hero.split('|');
-  if (hid?.has('trueHVPG')) return <OverTimePane plot={h} />;
+  // (withheld, the header says what stands in the HVPG's place, beat-hero.ts, and the plot leaves the wedged and free pressures out)
+  const heroJson = useEngine((s) => {
+    void s.frames;
+    const m = metricsOf(latest.frame), v = pinned && Number.isFinite(pinned.hvpg) ? pinned.hvpg : (m?.hvpg as number), ppg = (fp?.ppg ?? m?.ppg ?? null) as number | null;
+    return JSON.stringify(beatHero(v, ppg, hiddenNow(), useMeasured.getState().lastHVPG?.hvpg ?? null));
+  });
+  const { hero: { k, num, word, sev }, withheld } = JSON.parse(heroJson) as ReturnType<typeof beatHero>;
+  useEffect(() => { dirty.current = true; clock.invalidate('beat-card', DOM); }, [fp, before, deltaLabel, ekg, bp, h, withheld]);
+
   return (
     <div className="pt" data-slide="beats">
       <div className="pt-head">
         <div className="pt-hero">
-          <span className="pt-k">HVPG</span>
+          <span className="pt-k">{k}</span>
           <span className="pt-v"><b className="pt-num">{num}</b><small>mmHg</small></span>
           <span className="pt-st"><span className="pt-sev" data-sev={sev}>{word}</span></span>
         </div>
       </div>
       <div className="pt-box" style={{ height: h }}>
-        <Chart tag="beat-card" painter={painter} deps={[h, fp, before, deltaLabel, ekg, bp]} label="Pressure beat by beat" build={(c) => { ctx.current = c; return frame(c); }} />
+        <Chart tag="beat-card" painter={painter} deps={[h, fp, before, deltaLabel, ekg, bp, withheld]} label="Pressure beat by beat" build={(c) => { ctx.current = c; return frame(c); }} />
       </div>
     </div>
   );

@@ -12,7 +12,7 @@ import { bandsPlaced } from '../action/bands-on.ts';
 import { createFreewheel } from './copied/freewheel.copied.js';
 import { recordDay, calmedDays } from '../../engine/hales/portal/trail-calm.js';
 import { treatmentKey } from '../../engine/hales/portal/change-events.js';
-import { TRACES, LAG_S } from './trace/model.ts';
+import { TRACES, LAG_S } from '../charts/trace-shared.ts';
 import { dayExtras } from '../bigtime/day-keys.ts';
 
 import { clock } from '../../clock/frame.ts';
@@ -28,7 +28,7 @@ export const BIN_S = 0.25;
 type Packed = Record<string, ArrayLike<number>>;
 /** the columns the trace lines and the HVPG lane read (2D KEYS): what the freewheel replays */
 export const KEYS = [...TRACES.map((t) => t.id), 'hvpg'] as const;
-/** a time-lapse's newest sample's seconds the trace runs behind the model (2D LAG_S, trace/model.ts): the freewheel lays samples this far ahead of its head */
+/** a time-lapse's newest sample's seconds the trace runs behind the model (2D LAG_S, charts/trace-shared.ts): the freewheel lays samples this far ahead of its head */
 const FW_LAG_S = 0.12;
 /** the frames' own fields the feed reads (the engine's frame, loosely: the params and the bands change the Days chart's steps) */
 export type FeedFrame = Pick<EngineFrame, 'jump'> & {

@@ -1,10 +1,9 @@
-// External card review, 1 Dec 2026 (#8 #10 #11): the Doppler chart's name follows its display, the Trend card names its plotted window apart from the change summary's period, every card
-// control is 44 px on touch, and the flip icon says settings (not refresh). (#5, the blood card's title, and #12, the ring on the gallery's surfaces, went with the widget cards, 2 Dec.)
+// External card review, 1 Dec 2026 (#8 #11): the Doppler chart's name follows its display, every card
+// control is 44 px on touch, and the flip icon says settings (not refresh). (#5, the blood card's title, and #12, the ring on the gallery's surfaces, went with the widget cards, 2 Dec; #10, the Trend card's plotted window, went with the Over time pane, which the Chart replaced.)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dopplerChartName, dopModeOf } from '../src/ui/tests/doppler/model.ts';
-import { plotWindow } from '../src/ui/tests/trace/live.ts';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const noComments = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -18,16 +17,6 @@ test('#8 the Doppler chart is named for the display on screen, on the card, the 
   for (const f of ['src/ui/tests/doppler/model.ts', 'src/ui/tests/doppler/DopplerPane.tsx', 'src/ui/tests/doppler/print.tsx']) {
     assert.doesNotMatch(noComments(read(f)).replace(/dopplerChartName = [^\n]*/, ''), /'Spectral Doppler'|"Spectral Doppler"|`Spectral Doppler/, `${f} names the chart by its display`);
   }
-});
-
-test('#10 the Trend card says the window it plots beside the plot, and its change summary names its own period', () => {
-  assert.equal(plotWindow('beats'), 'Plotted: last 10 s');
-  assert.equal(plotWindow('minutes'), 'Plotted: last 2 min');
-  assert.match(plotWindow('days'), /^Plotted: /);
-  assert.match(read('src/ui/tests/trace/OverTimePane.tsx'), /className="pt-win">\{plotWindow\(range\)\}/);
-  const live = read('src/ui/tests/trace/live.ts');
-  assert.match(live, /over the last 2 min/);
-  assert.doesNotMatch(live, /'in 2 min'|`in \$\{/, 'the summary is "over the last ...", never a bare "in"');
 });
 
 test('#11 on touch every card surface reads --hit 44, the flip button and the words reach 44 px, and the flip says settings or back, not refresh', () => {
