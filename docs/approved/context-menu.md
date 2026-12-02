@@ -54,3 +54,14 @@ The empty figure's LAYERS group is now titled **Figure**. Its row opens the one 
 foot's Figure sheet on a phone), in every view. The row says what Show holds there: "Flow arrows, Collateral routes" (Anatomy, Circuit), "Zones, Lymph, Bile, Stain" (Lobule; "Zones, Lymph, Bile" where the stain pill is up; none in the Sinusoid, 2 Dec).
 
 **1 Dec 2026, 5:52 PM (his ruling on card fonts, docs/approved/type.md: "You can't use AI fonts. Just use the unified font"):** a card's own menu (right-click on the clicked vessel or organ card) names the card in Inter 600, as the card does (`.fcm-name.fcm-card`). The figure's menu (vessels, organs, the lobule, the view) keeps the display face.
+
+## 2 Dec 2026, his "submenus in right click menus don't work": submenus open in place
+The Figure row (chevron) used to close the menu and open the Show menu elsewhere (the top bar's popover, or the foot sheet), so nothing opened where he clicked. A chevron now opens its submenu **in place of the list**,
+under a Back row (`‹ Figure`), in the float and in the touch sheet alike: click, tap, Enter or the right arrow opens it; the left arrow, Esc or Back goes out (a second Esc puts the menu away). Its rows are the Show rows for
+this view and screen (`show-rows.ts`): switches that say "on", the stain pick where the pill is not up, then "Labels and flow arrows" (to Settings). A switch or a pick leaves the menu up so several can be changed.
+Root: the rule "a chevron is only on a row SUBMENUS can open, with rows to show" (`model.ts` SUBMENUS), pinned in every view, kind and height by `tests/context-menu-submenus.test.ts`. No hover-open: a menu whose list swaps under a moving mouse is worse than one click.
+
+### Submenus never pop (his 2 Dec 2026: "submenus should always be a transition NEVER pop")
+The list and the submenu are two panes side by side on one track, both always in the page. Opening slides the track one pane left, Back slides it home (`--d-small`, `--ease-move`); the list glides to the
+height of the pane showing (`--d-small`, `--ease`); the pane waiting is `inert` and fades (opacity), so neither ever mounts or unmounts. Reduced motion stops the slide and keeps the cross-fade. Float and touch sheet
+are the same code (`ContextMenu.tsx`, `context-menu.css` `.fcm-track`, `.fcm-pane`). Every future submenu (an entry in `SUBMENUS`) gets it. Pinned by `tests/context-menu-submenu-motion.test.ts`. No entry added to `tests/pop-allow.json`.
