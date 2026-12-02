@@ -101,7 +101,8 @@ export function keyRoom(vp: Viewport, more = 0): number | null {
 }
 
 /** The widest the key stands, px: where the pill stands in the words card, the room from the card's inner edge to the pill (keyRoom); on a phone on its side, the figure's column,
- *  from the pill's right edge back to the column's left (the key stands on the pill and never over the card column, the 28 Nov SE's 568 px: Origin's five swatches wrap in two rows). Null on a wide screen. */
+ *  from the pill's right edge back to the column's left (the key stands on the pill and never over the card column, the 28 Nov SE's 568 px: Origin's
+ *  five swatches wrap in two rows). Null on a wide screen. */
 export function keyWidthLimit(vp: Viewport, more = 0): number | null {
   if (!isSideways(vp.w, vp.h)) return keyRoom(vp, more);
   return Math.max(0, pillBox(vp, more).x1 - sideBox(vp).figL);
