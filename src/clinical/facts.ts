@@ -55,6 +55,9 @@ export interface Fact {
   guard: readonly string[];
   /** a fact whose words a talk still types (a talk is read aloud, and data) is held equal to the table by another test: its path. Such a fact has no `guard` and is not counted as unread. */
   guardedBy?: string;
+  /** `'words'`: the guard counts typed forms on the surfaces that carry clinical words only (the talks, the say lines, the histories, About, the handout),
+   *  where the figures are read; a number in a chart or a card's code is its own. Left out, the guard counts every file under src/. */
+  scope?: 'words';
 }
 
 const B8 = 'Baveno VIII';

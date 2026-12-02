@@ -195,7 +195,6 @@
   ],
   "src/decks/ag/endoscopy.copied.ts": [
    "model | rupture threshold | 70%",
-   "teaching | insufflation from | 0 to 20 mmHg",
    "teaching | of about | 9 mmHg",
    "teaching | pressure is | 18 mmHg",
    "teaching | pressure is | 10 mmHg",
@@ -789,8 +788,7 @@
    "case | only about | 44%"
   ],
   "src/decks/templates.ts": [
-   "case | gradient of | 14 mmHg",
-   "teaching | gradient of | 10 mmHg"
+   "case | gradient of | 14 mmHg"
   ],
   "src/ui/deck/handout.ts": [
    "teaching | .pic width | 100%",
@@ -799,18 +797,11 @@
   ],
   "src/ui/histories/courses.ts": [
    "teaching | TIPS in | 24 hours",
-   "case | 'Endoscopy within | 12 hours",
-   "teaching | TIPS within | 24 hours",
-   "teaching | portal hypertension | 6.25 mg",
-   "teaching | day then | 6.25 mg",
    "teaching | a day | 12.5 mg",
    "teaching | day for | 12 weeks",
    "teaching | the blood | 12 weeks",
-   "teaching | with ascites | 6.25 mg",
    "teaching | day then | 12.5 mg",
    "teaching | with banding | 12.5 mg",
-   "teaching | again at | 3 to 6 months",
-   "teaching | 'Endoscopy within | 12 hours",
    "teaching | varices carvedilol | 12.5 mg",
    "teaching | detail 'Propranolol | 20 mg",
    "teaching | again about | 6 weeks",

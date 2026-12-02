@@ -11,6 +11,7 @@
 // Every place that reads a tile's rating (the tile, its bar, the colour of a number in the words) asks here, never the 2D table directly, so the rule is one rule.
 import { rateOf as rateOf2d, rateShown as rateShown2d, tileOf, tileShown, RAW, SCALE as SCALE2d } from '../deck/from2d/table-marks.js';
 import { lsmContext } from '../cuts.ts';
+import { factText } from '../../clinical/facts.ts';
 
 export type Rating = readonly [string | null, string];
 type Fp = Readonly<Record<string, number | null | undefined>>;
@@ -70,7 +71,7 @@ export function rateOf(k: string, f: Fp | null | undefined): Rating {
   }
   if (k === 'hvpgFall') {
     const cut = typeof f?.respCut === 'number' ? f.respCut : RESPONSE_CUT.primary;
-    return v == null ? NONE : v >= cut ? ['ok', `≥${cut}%`] : f?.respAt != null && f.respAt <= RESPONSE_HVPG_AT ? ['ok', '≤12 mmHg'] : ['hi', `<${cut}%`];
+    return v == null ? NONE : v >= cut ? ['ok', `≥${cut}%`] : f?.respAt != null && f.respAt <= RESPONSE_HVPG_AT ? ['ok', factText('nsbb.response.hvpg')] : ['hi', `<${cut}%`];
   }
   const r = rateOf2d(k, f) as Rating;
   // (a scar-free liver's HVPG at 10 or more is portal hypertension, not CSPH: the word, and its red, stay off)

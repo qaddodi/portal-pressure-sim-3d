@@ -153,7 +153,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
    "kicker": "Insufflation",
    "title": "Insufflation flattens the varix seen at endoscopy",
    "line": "Insufflation raises the intraluminal pressure around the varix, so it looks narrower, and at a high enough pressure it looks flat.",
-   "notes": "The slider sets the intraluminal (esophageal) pressure from insufflation, from 0 to 20 mmHg. That is a teaching range, not a clinical one, and not a setting on an endoscope. The varix keeps its size grade, because its resting diameter does not change; only its apparent size does. The intravariceal pressure and the HVPG are held constant, a teaching assumption rather than a claim that insufflation never changes the circulation. This is not advice to insufflate until a varix flattens.",
+   "notes": "The slider sets the intraluminal (esophageal) pressure from insufflation, from {fact:pressure.range-0-to-20-mmhg}. That is a teaching range, not a clinical one, and not a setting on an endoscope. The varix keeps its size grade, because its resting diameter does not change; only its apparent size does. The intravariceal pressure and the HVPG are held constant, a teaching assumption rather than a claim that insufflation never changes the circulation. This is not advice to insufflate until a varix flattens.",
    "ask": [
     "What does insufflation do to the varix seen at endoscopy?",
     "It raises the intraluminal pressure, so the varix looks narrower and, at a high enough pressure, flat. Its resting size is unchanged."

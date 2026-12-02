@@ -11,6 +11,7 @@ export const FIGURES = {
     means: "Read in the talks as: “eno VIII 8.28, 8.29, 8.30, rows: [ **Imaging and AFP** about every 6 months, **AFP >15 ng/mL** raises suspicion of HCC”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 8.28, 8.29, 8.30", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bevery\\s+(?:about\\s+)?6 months(?![\\w/])"],
   },
   "albumin.dose-1-gkg": {
@@ -18,6 +19,7 @@ export const FIGURES = {
     means: "Read in the talks as: “What albumin dose goes with antibiotics for SBP?, 1.5 g/kg on day 1 and 1 g/kg on day 3. ], [ Does Baveno VIII set an a”.",
     source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])1 g/kg(?![\\w/])"],
   },
   "albumin.dose-1p5-gkg": {
@@ -25,6 +27,7 @@ export const FIGURES = {
     means: "Read in the talks as: “after 5 L. ], [ What albumin dose goes with antibiotics for SBP?, 1.5 g/kg on day 1 and 1 g/kg on day 3. ], [ Does”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])1\\.5 g/kg(?![\\w/])"],
   },
   "albumin.dose-36-to-48-g": {
@@ -32,6 +35,7 @@ export const FIGURES = {
     means: "Read in the talks as: “5 L, albumin is recommended at … per liter removed: 36 to 48 g here. His serum albumin is a separate reading and”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])36 to 48 g(?![\\w/])"],
   },
   "albumin.dose-40-g": {
@@ -39,6 +43,7 @@ export const FIGURES = {
     means: "Read in the talks as: “440 patients at 33 hospitals in Italy to standard care with or without albumin, 40 g twice weekly for 2 weeks and then 40 g weekly. Th”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])40 g(?![\\w/])"],
   },
   "albumin.gt-5-l": {
@@ -46,6 +51,7 @@ export const FIGURES = {
     means: "Read in the talks as: “6.18). ], [ How much albumin goes with a large-volume paracentesis of >5 L?, … for every liter of”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.18", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>5 L(?![\\w/])"],
   },
   "anticipate.ge-75-pct": {
@@ -53,6 +59,7 @@ export const FIGURES = {
     means: "Read in the talks as: “(BMI <30) MASLD cirrhosis. At a BMI ≥30, ANTICIPATE-NASH decides: a probability ≥75% means CSPH. ], [ A man with MASLD cirrho”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.42", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥75%(?![\\w/])"],
   },
   "anticipate.lt-75-pct": {
@@ -60,6 +67,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ime. She feels well, with no ascites or bleeding. Her ANTICIPATE probability is <75%., caseQ: Where does she fall on the first-”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.16c", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<75%(?![\\w/])"],
   },
   "anticipate.ormore-75-pct": {
@@ -67,6 +75,7 @@ export const FIGURES = {
     means: "Read in the talks as: “CSPH present when a validated model such as ANTICIPATE puts its probability at 75% or more. Note: in the model the patient is off ca”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 2.13", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])75% or more\\b"],
   },
   "anticoagulation.atleast-6-months": {
@@ -74,6 +83,7 @@ export const FIGURES = {
     means: "Read in the talks as: “therapeutic anticoagulation is started at once (9.6) and continued for at least 6 months (9.8)., ask: [ What does Doppler show”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 9.6, 9.8, 9.10", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bat least\\s+(?:about\\s+)?6 months(?![\\w/])"],
   },
   "anticoagulation.every-3-months": {
@@ -81,6 +91,7 @@ export const FIGURES = {
     means: "Read in the talks as: “anticoagulation is stopped, Baveno VIII 9.21 sets it at 1 month and then every 3 months., ask: [ How is recanalization checked”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 9.21", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bevery\\s+(?:about\\s+)?3 months(?![\\w/])"],
   },
   "anticoagulation.within-6-months": {
@@ -88,6 +99,7 @@ export const FIGURES = {
     means: "Read in the talks as: “line: In cirrhosis, anticoagulation can recanalize the portal vein within 6 months; here the portal pressure falls to {pv}., no”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 9.18, 9.21", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?6 months(?![\\w/])"],
   },
   "banding.every-50-days": {
@@ -95,6 +107,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ed 1 to 4 weeks apart. The model loses one banding session's effect about every 50 days, a simplification of how varices return. (AASLD 2”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.48", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bevery\\s+(?:about\\s+)?50 days(?![\\w/])"],
   },
   "bilirubin.ge-3-mgdl": {
@@ -102,6 +115,7 @@ export const FIGURES = {
     means: "Read in the talks as: “: <, value: 1.5 }, with **Child–Pugh ≥9** and **bilirubin ≥3 mg/dL**, or **sodium ≤130 mEq/L** or **creatinin”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.5", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥3 mg/dL(?![\\w/])"],
   },
   "bilirubin.gt-3-mgdl": {
@@ -109,6 +123,7 @@ export const FIGURES = {
     means: "Read in the talks as: “protein ascites, and advanced liver failure (Child–Pugh score >9 with bilirubin >3 mg/dL) or impaired renal function (creatinine >1.2 mg/d”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>3 mg/dL(?![\\w/])"],
   },
   "bilirubin.lt-1-mgdl": {
@@ -116,6 +131,7 @@ export const FIGURES = {
     means: "Read in the talks as: “creen with EGD at diagnosis unless the SSM is … with a bilirubin <1 mg/dL (8.46, 8.47)., ask: [ LSM 6 kPa with l”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 8.46, 8.47", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<1 mg/dL(?![\\w/])"],
   },
   "bleed.range-1-to-4-weeks": {
@@ -123,6 +139,7 @@ export const FIGURES = {
     means: "Read in the talks as: “Banding is repeated 1 to 4 weeks apart until the varices are eradicated”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])1 to 4 weeks(?![\\w/])"],
   },
   "carvedilol.dose-12p5-mgday": {
@@ -130,6 +147,7 @@ export const FIGURES = {
     means: "Read in the talks as: “axis rule., notes: Carvedilol is started at 6.25 mg/day and increased to 12.5 mg/day if blood pressure allows. It reduces portal inflo”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 3.18", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])12\\.5 mg/day(?![\\w/])"],
   },
   "carvedilol.dose-6p25-mgday": {
@@ -137,6 +155,7 @@ export const FIGURES = {
     means: "Read in the talks as: “imary} is the primary-prophylaxis rule., notes: Carvedilol is started at 6.25 mg/day and increased to 12.5 mg/day if blood pressure al”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 3.15, 3.18", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])6\\.25 mg/day(?![\\w/])"],
   },
   "carvedilol.dose-6p25-to-12p5-mgday": {
@@ -144,6 +163,7 @@ export const FIGURES = {
     means: "Read in the talks as: “or an HVPG … is the response., notes: Carvedilol 6.25 to 12.5 mg/day. Its α1 blockade relaxes activated, contractile h”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.25", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])6\\.25 to 12\\.5 mg/day(?![\\w/])"],
   },
   "ceftriaxone.dose-1-gday": {
@@ -151,6 +171,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ng splanchnic inflow. Give a third-generation cephalosporin such as ceftriaxone 1 g/day IV (5.10, 5.11), for up to 5 days (AASLD 2024), s”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.10, 5.11", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])1 g/day(?![\\w/])"],
   },
   "ceftriaxone.upto-5-days": {
@@ -158,6 +179,7 @@ export const FIGURES = {
     means: "Read in the talks as: “generation cephalosporin such as ceftriaxone 1 g/day IV (5.10, 5.11), for up to 5 days (AASLD 2024), stopping at discharge if that comes”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.10, 5.11", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bup to\\s+(?:about\\s+)?5 days(?![\\w/])"],
   },
   "ceftriaxone.within-12-hours": {
@@ -165,6 +187,7 @@ export const FIGURES = {
     means: "Read in the talks as: “Octreotide and ceftriaxone at once, transfusion as needed, band ligation within 12 hours. ] } ], topic: complications, short”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?12 hours(?![\\w/])"],
   },
   "creatinine.ge-1p2-mgdl": {
@@ -172,6 +195,7 @@ export const FIGURES = {
     means: "Read in the talks as: “9** and **bilirubin ≥3 mg/dL**, or **sodium ≤130 mEq/L** or **creatinine ≥1.2 mg/dL** ], verdict: Two questions: decompen”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.5, 4.12", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥1\\.2 mg/dL(?![\\w/])"],
   },
   "creatinine.gt-1p2-mgdl": {
@@ -179,6 +203,7 @@ export const FIGURES = {
     means: "Read in the talks as: “d–Pugh score >9 with bilirubin >3 mg/dL) or impaired renal function (creatinine >1.2 mg/dL, BUN >25 mg/dL or sodium <130 mEq/L); in the tria”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>1\\.2 mg/dL(?![\\w/])"],
   },
   "creatinine.gt-25-mgdl": {
@@ -186,6 +211,7 @@ export const FIGURES = {
     means: "Read in the talks as: “with bilirubin >3 mg/dL) or impaired renal function (creatinine >1.2 mg/dL, BUN >25 mg/dL or sodium <130 mEq/L); in the trial behind this,”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>25 mg/dL(?![\\w/])"],
   },
   "creatinine.lt-3-mgdl": {
@@ -193,6 +219,7 @@ export const FIGURES = {
     means: "Read in the talks as: “igure sets the limits as Child–Pugh C <14 (so A and B too), age <75, creatinine <3 mg/dL and no heart failure. When a TIPS is contraindica”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.41, 6.9, 1.3, 1.1, 5.31", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<3 mg/dL(?![\\w/])"],
   },
   "creatinine.under-3-mgdl": {
@@ -200,6 +227,7 @@ export const FIGURES = {
     means: "Read in the talks as: “itions to the preemptive TIPS of statement 5.31: age under 75, creatinine under 3 mg/dL and no heart failure. AASLD 2024 notes that the t”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.31", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bunder\\s+(?:about\\s+)?3 mg/dL(?![\\w/])"],
   },
   "csphmissed.lt-10-pct": {
@@ -207,6 +235,7 @@ export const FIGURES = {
     means: "Read in the talks as: “doscopy; repeat LSM and platelets in 12 months., notes: Of patients who meet this rule-out, <10% have CSPH. Without CSPH an NSBB i”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<10%(?![\\w/])"],
   },
   "diuretics.upto-18-months": {
@@ -214,6 +243,7 @@ export const FIGURES = {
     means: "Read in the talks as: “lbumin to patients with uncomplicated ascites on diuretics, in Italy, for up to 18 months, and counted deaths.', macht: 'MACHT added mi”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bup to\\s+(?:about\\s+)?18 months(?![\\w/])"],
   },
   "doppler.every-6-months": {
@@ -221,6 +251,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ein thrombosis (PVT) can coexist (8.40), so Doppler ultrasound is advised every 6 months once there are signs of portal hypertension (8.50”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 8.40, 8.50, 8.53", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bevery\\s+(?:about\\s+)?6 months(?![\\w/])"],
   },
   "drug.dose-1-gkg": {
@@ -228,6 +259,7 @@ export const FIGURES = {
     means: "Read in the talks as: “, rows: [ **Spontaneous bacterial peritonitis**: 1.5 g/kg on day 1, 1 g/kg on day 3, **AKI** >stage 1A: 1 g/kg a day”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.18, 6.10", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])1 g/kg(?![\\w/])"],
   },
   "drug.dose-1-mg": {
@@ -235,6 +267,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ariceal bleeding (2 mg IV every 4 to 6 hours for the first 24 to 48 hours, then 1 mg every 4 to 6 hours, AASLD 2024), and it lowers th”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.9", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])1 mg(?![\\w/])"],
   },
   "drug.dose-12p5-mgday": {
@@ -242,6 +275,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ng endoscopy for most patients who take it. The dose is titrated (6.25 mg, then 12.5 mg/day), keeping systolic blood pressure {fact:pressure.”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 3.15", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])12\\.5 mg/day(?![\\w/])"],
   },
   "drug.dose-160-mgday": {
@@ -249,6 +283,7 @@ export const FIGURES = {
     means: "Read in the talks as: “slow or hyperkalemia develops. Both are increased in a 100:40 ratio to 400 and 160 mg/day. That sodium restriction is about 5 g of salt; th”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])160 mg/day(?![\\w/])"],
   },
   "drug.dose-1p5-gkg": {
@@ -256,6 +291,7 @@ export const FIGURES = {
     means: "Read in the talks as: “Any one of these., rows: [ **Spontaneous bacterial peritonitis**: 1.5 g/kg on day 1, 1 g/kg on day 3, **AKI** >stage”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.18, 6.10", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])1\\.5 g/kg(?![\\w/])"],
   },
   "drug.dose-200-mgday": {
@@ -263,6 +299,7 @@ export const FIGURES = {
     means: "Read in the talks as: “r 2 weeks and then 40 g weekly. The diuretics were an aldosterone antagonist at 200 mg/day or more and furosemide at 25 mg/day or more. Surv”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.62", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])200 mg/day(?![\\w/])"],
   },
   "drug.dose-30-to-40-g": {
@@ -270,6 +307,7 @@ export const FIGURES = {
     means: "Read in the talks as: “… for every liter of ascites removed, which is about 30 to 40 g after 5 L. ], [ What albumin dose goes w”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])30 to 40 g(?![\\w/])"],
   },
   "drug.dose-35-to-45-g": {
@@ -277,6 +315,7 @@ export const FIGURES = {
     means: "Read in the talks as: “tton to compare with and without albumin. For this LVP of about 6 L, give about 35 to 45 g of 20% albumin, during or after the procedure; it”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])35 to 45 g(?![\\w/])"],
   },
   "drug.dose-36-to-48-g": {
@@ -284,6 +323,7 @@ export const FIGURES = {
     means: "Read in the talks as: “y dysfunction better: less AKI, less hyponatremia, slower reaccumulation. About 36 to 48 g, at … per liter of ascites”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])36 to 48 g(?![\\w/])"],
   },
   "drug.dose-400-mgday": {
@@ -291,6 +331,7 @@ export const FIGURES = {
     means: "Read in the talks as: “egimen treats grade 2 ascites; the doses are increased stepwise to a maximum of 400 mg/day of spironolactone and 160 mg/day of furosemide. W”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.5", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])400 mg/day(?![\\w/])"],
   },
   "drug.dose-6p25-mg": {
@@ -298,6 +339,7 @@ export const FIGURES = {
     means: "Read in the talks as: “es the screening endoscopy for most patients who take it. The dose is titrated (6.25 mg, then 12.5 mg/day), keeping systolic blood pressu”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 3.15", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])6\\.25 mg(?![\\w/])"],
   },
   "drug.dose-6p25-to-12p5-mgday": {
@@ -305,6 +347,7 @@ export const FIGURES = {
     means: "Read in the talks as: “I 3.15, Table 3; AASLD 2024. Carvedilol is the preferred NSBB. AASLD 2024 gives 6.25 to 12.5 mg/day, started low and increased if blood pressure allo”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 3.15, 6.25", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])6\\.25 to 12\\.5 mg/day(?![\\w/])"],
   },
   "egd.every-2-years": {
@@ -312,6 +355,7 @@ export const FIGURES = {
     means: "Read in the talks as: “exactly 40 kPa or 1 mg/dL is not spared. When EGD is done, it is repeated every 2 years if it shows no varices and every year if it shows”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 8.47, 8.46", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bevery\\s+(?:about\\s+)?2 years(?![\\w/])"],
   },
   "endoscopy.range-3-to-6-months": {
@@ -319,6 +363,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ressure behind it unchanged, so new varices form as the bands slough. Endoscopy 3 to 6 months after eradication, then every {fact:eradication.e”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])3 to 6 months(?![\\w/])"],
   },
   "endoscopy.within-12-hours": {
@@ -326,6 +371,7 @@ export const FIGURES = {
     means: "Read in the talks as: “one, restrictive transfusion and, after initial resuscitation, endoscopy within 12 hours of presentation (as soon as feasible if instabili”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.18, 5.29", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?12 hours(?![\\w/])"],
   },
   "eradication.every-6-to-12-months": {
@@ -333,6 +379,7 @@ export const FIGURES = {
     means: "Read in the talks as: “form as the bands slough. Endoscopy 3 to 6 months after eradication, then every 6 to 12 months, finds them and bands them again. ], [ W”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bevery\\s+(?:about\\s+)?6 to 12 months(?![\\w/])"],
   },
   "erythromycin.dose-250-mg": {
@@ -340,6 +387,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ecause it speeds clearance of blood from the bowel (5.22, strong). Erythromycin 250 mg IV, 30 to 120 minutes before endoscopy, clears bl”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.22, 5.20", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])250 mg(?![\\w/])"],
   },
   "evl.every-1-dash-4-weeks": {
@@ -347,6 +395,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ts <75; age alone does not exclude a TIPS). Otherwise carvedilol plus EVL every 1–4 weeks until eradication. ], mark: { edges”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bevery\\s+(?:about\\s+)?1–4 weeks(?![\\w/])"],
   },
   "fall.ge-10-pct": {
@@ -354,6 +403,7 @@ export const FIGURES = {
     means: "Read in the talks as: “o an HVPG just under the threshold does not exclude CSPH. On an NSBB, a fall of ≥10% from baseline, or to ≤12 mmHg, is clinically rele”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥10%(?![\\w/])"],
   },
   "fall.ormore-20-pct": {
@@ -361,6 +411,7 @@ export const FIGURES = {
     means: "Read in the talks as: “Baveno VIII Table 3); after a bleed, in secondary prophylaxis, the fall must be 20% or more. Carvedilol lies below propranolol all th”.",
     source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])20% or more\\b"],
   },
   "fall.under-20-pct": {
@@ -368,6 +419,7 @@ export const FIGURES = {
     means: "Read in the talks as: “HVPG falls from 18 to 17 mmHg. Is that a response?, No: a 6% fall is under 20%, and 17 mmHg is still above 12, so it fails both”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 4.8", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bunder\\s+(?:about\\s+)?20%(?![\\w/])"],
   },
   "fhvp.above-6-mmhg": {
@@ -375,6 +427,7 @@ export const FIGURES = {
     means: "Read in the talks as: “fibrosis. In the model LSM rises about 2 kPa for each mmHg of FHVP above about 6 mmHg, whatever the cause; that slope is the model's ow”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\babove\\s+(?:about\\s+)?6 mmHg(?![\\w/])"],
   },
   "fhvp.gt-2-mmhg": {
@@ -382,6 +435,7 @@ export const FIGURES = {
     means: "Read in the talks as: “expects the free hepatic vein and IVC pressures to be almost identical; an FHVP >2 mmHg above the IVC pressure calls for a venogram. Inte”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>2 mmHg(?![\\w/])"],
   },
   "figure.within-1-year": {
@@ -389,6 +443,7 @@ export const FIGURES = {
     means: "Read in the talks as: “OHE or jaundice) or, after a first ascites, ≥3 large-volume paracenteses within 1 year, SBP or HRS-AKI; after a variceal bleed, rebleedi”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 4.1", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?1 year(?![\\w/])"],
   },
   "flow.ge-15-cms": {
@@ -396,6 +451,7 @@ export const FIGURES = {
     means: "Read in the talks as: “irection and velocity of portal flow?, Toward the liver (hepatopetal), at ≥15 cm/s, usually 20 to 40 cm/s. ] }, { id:”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥15 cm/s(?![\\w/])"],
   },
   "flow.lt-15-cms": {
@@ -403,6 +459,7 @@ export const FIGURES = {
     means: "Read in the talks as: “He has CSPH, with a portal pressure of {pv}. Slow portal vein flow, especially <15 cm/s, raises the risk of PVT, and an elevated INR does”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<15 cm/s(?![\\w/])"],
   },
   "flow.lt-55-pct": {
@@ -410,6 +467,7 @@ export const FIGURES = {
     means: "Read in the talks as: “r a portocaval shunt, he lands well below the 12 mmHg line with sinusoidal flow <55% of normal and almost all portal flow bypassing th”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<55%(?![\\w/])"],
   },
   "flow.range-20-to-40-cms": {
@@ -417,6 +475,7 @@ export const FIGURES = {
     means: "Read in the talks as: “portal flow is continuous (monophasic) with mild respiratory phasicity, usually 20 to 40 cm/s, as this monitor reads it. In health the portal f”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])20 to 40 cm/s(?![\\w/])"],
   },
   "flow.range-40-to-80-pct": {
@@ -424,6 +483,7 @@ export const FIGURES = {
     means: "Read in the talks as: “e (gradient = flow × resistance)., notes: In humans portal flow rises by 40 to 80% after a meal; the model shows a rise of about 50%”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])40 to 80%(?![\\w/])"],
   },
   "followup.every-6-months": {
@@ -431,6 +491,7 @@ export const FIGURES = {
     means: "Read in the talks as: “again; it is not a cure. The cirrhosis persists and still needs follow-up every 6 months with hepatocellular carcinoma (HCC) surveillance”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 7.9, 7.13, 7.14", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bevery\\s+(?:about\\s+)?6 months(?![\\w/])"],
   },
   "furosemide.dose-160-mgday": {
@@ -438,6 +499,7 @@ export const FIGURES = {
     means: "Read in the talks as: “d together. Maximum diuretic doses are spironolactone 400 mg/day and furosemide 160 mg/day, with about 2 g/day of sodium; diuretics cannot b”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])160 mg/day(?![\\w/])"],
   },
   "furosemide.dose-2-g": {
@@ -445,6 +507,7 @@ export const FIGURES = {
     means: "Read in the talks as: “this is not refractory.', diuretics: 'Spironolactone with furosemide and a 2 g sodium restriction. The ascites falls and creeps”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])2 g(?![\\w/])"],
   },
   "furosemide.dose-2-gday": {
@@ -452,6 +515,7 @@ export const FIGURES = {
     means: "Read in the talks as: “unter renal sodium retention, line: Spironolactone with furosemide and a 2 g/day sodium restriction produce a natriuresis, so less”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])2 g/day(?![\\w/])"],
   },
   "furosemide.dose-25-mgday": {
@@ -459,6 +523,7 @@ export const FIGURES = {
     means: "Read in the talks as: “iuretics were an aldosterone antagonist at 200 mg/day or more and furosemide at 25 mg/day or more. Survival at 18 months was 77% with album”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.62", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])25 mg/day(?![\\w/])"],
   },
   "furosemide.dose-40-mgday": {
@@ -466,6 +531,7 @@ export const FIGURES = {
     means: "Read in the talks as: “imply raise peritoneal reabsorption. Spironolactone 100 mg/day, with furosemide 40 mg/day for recurrent ascites. EASL advises spironolacton”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])40 mg/day(?![\\w/])"],
   },
   "furosemide.dose-400-mg": {
@@ -473,6 +539,7 @@ export const FIGURES = {
     means: "Read in the talks as: “What are the maximum daily doses of spironolactone and furosemide?, 400 mg of spironolactone and 160 mg of furosemide. ]”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])400 mg(?![\\w/])"],
   },
   "gradient.cutoff-12-mmhg": {
@@ -480,6 +547,7 @@ export const FIGURES = {
     means: "Read in the talks as: “: [ After a TIPS for variceal bleeding, which gradient is read against the 12 mmHg reference?, The PPG, the portal vein pressu”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])12 mmHg (?:cut-off|line|reference|rule|threshold|criterion|target)\\b"],
   },
   "gradient.ge-10-mmhg": {
@@ -487,6 +555,7 @@ export const FIGURES = {
     means: "Read in the talks as: “er ascites develops. Portal hypertension is a portal pressure gradient >5 mmHg; ≥10 mmHg is clinically significant., ask: [ Nam”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥10 mmHg(?![\\w/])"],
   },
   "gradient.gt-5-mmhg": {
@@ -494,6 +563,7 @@ export const FIGURES = {
     means: "Read in the talks as: “nd risk rises., notes: Portal hypertension is a portal pressure gradient >5 mmHg; in cirrhosis it is measured as the HVPG. An HVPG”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>5 mmHg(?![\\w/])"],
   },
   "gradient.le-5-mmhg": {
@@ -501,6 +571,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ains it., ask: [ What is the normal portal pressure gradient?, ≤5 mmHg, because healthy sinusoids offer little resistanc”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≤5 mmHg(?![\\w/])"],
   },
   "gradient.lt-10-mmhg": {
@@ -508,6 +579,7 @@ export const FIGURES = {
     means: "Read in the talks as: “h risks. Because the HVPG can underestimate the gradient in MASLD, a value just <10 mmHg does not exclude CSPH: in milder cirrhosis the PP”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 2.5", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<10 mmHg(?![\\w/])"],
   },
   "gradient.lt-12-mmhg": {
@@ -515,6 +587,7 @@ export const FIGURES = {
     means: "Read in the talks as: “riceal bleeding?, No: a beta-blocker is not required once the gradient is <12 mmHg. ] }, { id: cure, preset: ci”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.5, 6.6", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<12 mmHg(?![\\w/])"],
   },
   "gradient.range-1-to-5-mmhg": {
@@ -522,6 +595,7 @@ export const FIGURES = {
     means: "Read in the talks as: “after a year, with the HVPG and the PPG on one scale. In health the gradient is 1 to 5 mmHg. Once portal hypertension is clinically significa”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])1 to 5 mmHg(?![\\w/])"],
   },
   "gradient.under-12-mmhg": {
@@ -529,6 +603,7 @@ export const FIGURES = {
     means: "Read in the talks as: “(AASLD 2024: no beta-blocker is needed after a TIPS once the gradient is under 12 mmHg, stated for gastric varices)., ask: [”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.5, 6.6", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bunder\\s+(?:about\\s+)?12 mmHg(?![\\w/])"],
   },
   "hemoglobin.below-7-gdl": {
@@ -536,6 +611,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ith or without cirrhosis. One arm was transfused when the hemoglobin fell below 7 g/dL (restrictive), the other below 9 g/dL (liberal).”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bbelow\\s+(?:about\\s+)?7 g/dL(?![\\w/])"],
   },
   "hemoglobin.below-9-gdl": {
@@ -543,6 +619,7 @@ export const FIGURES = {
     means: "Read in the talks as: “transfused when the hemoglobin fell below 7 g/dL (restrictive), the other below 9 g/dL (liberal). The model's hemoglobin does not fall a”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bbelow\\s+(?:about\\s+)?9 g/dL(?![\\w/])"],
   },
   "hemoglobin.cutoff-7-gdl": {
@@ -550,6 +627,7 @@ export const FIGURES = {
     means: "Read in the talks as: “l's hemoglobin has not fallen at the moment of the bleed, so it cannot show the 7 g/dL threshold; the units are a volume that brings the”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])7 g/dL (?:cut-off|line|reference|rule|threshold|criterion|target)\\b"],
   },
   "hemoglobin.lt-7-gdl": {
@@ -557,6 +635,7 @@ export const FIGURES = {
     means: "Read in the talks as: “te. The transfusion is restrictive: Baveno VIII 5.4 gives blood at a hemoglobin <7 g/dL, aiming for …, never to”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.3, 5.4", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<7 g/dL(?![\\w/])"],
   },
   "hemoglobin.lt-9-gdl": {
@@ -564,6 +643,7 @@ export const FIGURES = {
     means: "Read in the talks as: “thresholds did the trial compare?, A hemoglobin <7 g/dL (restrictive) and <9 g/dL (liberal). ] }, { id: transfusion-a”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<9 g/dL(?![\\w/])"],
   },
   "hvpg.above-10-mmhg": {
@@ -571,6 +651,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ts and she continues carvedilol., notes: When the HVPG starts well above 10 mmHg, CSPH often persists after cure, and so does the”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\babove\\s+(?:about\\s+)?10 mmHg(?![\\w/])"],
   },
   "hvpg.above-12-mmhg": {
@@ -578,6 +659,7 @@ export const FIGURES = {
     means: "Read in the talks as: “odel that includes BMI decides. Over two years the model's HVPG has risen above 12 mmHg. LSM and platelet count are inexpensive and repea”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.16a", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\babove\\s+(?:about\\s+)?12 mmHg(?![\\w/])"],
   },
   "hvpg.above-5-mmhg": {
@@ -585,6 +667,7 @@ export const FIGURES = {
     means: "Read in the talks as: “site: sin, title: In sinusoidal portal hypertension, the HVPG is above 5 mmHg, vignette: A 52-year-old man with hepatiti”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\babove\\s+(?:about\\s+)?5 mmHg(?![\\w/])"],
   },
   "hvpg.below-10-mmhg": {
@@ -592,6 +675,7 @@ export const FIGURES = {
     means: "Read in the talks as: “d falls between 10 and 15 kPa, suggestive of cACLD, and his HVPG is still below 10 mmHg.', 'fibrosis-lobule': 'Collagen fills the spa”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bbelow\\s+(?:about\\s+)?10 mmHg(?![\\w/])"],
   },
   "hvpg.exceed-10-mmhg": {
@@ -599,6 +683,7 @@ export const FIGURES = {
     means: "Read in the talks as: “: Summary, site: sin, title: Varices grow once the HVPG exceeds 10 mmHg, line: At an HVPG <10 mmHg t”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bexceeds?\\s+(?:about\\s+)?10 mmHg(?![\\w/])"],
   },
   "hvpg.ge-10-mmhg": {
@@ -606,6 +691,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ly significant portal hypertension (CSPH). Ascites can develop once the HVPG is ≥10 mmHg, the CSPH threshold, and the risk rises with the”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 7.4, 7.15, 7.18", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥10 mmHg(?![\\w/])"],
   },
   "hvpg.ge-16-mmhg": {
@@ -613,6 +699,7 @@ export const FIGURES = {
     means: "Read in the talks as: “dominal surgery, and what may be considered before major surgery?, An HVPG ≥16 mmHg in a candidate for non-hepatic abdominal surgery”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 3.13, 3.20, 3.7, 3.10", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥16 mmHg(?![\\w/])"],
   },
   "hvpg.ge-6-mmhg": {
@@ -620,6 +707,7 @@ export const FIGURES = {
     means: "Read in the talks as: “(Groszmann, N Engl J Med 2005) randomized 213 patients with cirrhosis, an HVPG ≥6 mmHg and no varices to timolol or placebo. Varices for”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥6 mmHg(?![\\w/])"],
   },
   "hvpg.gt-12-mmhg": {
@@ -627,6 +715,7 @@ export const FIGURES = {
     means: "Read in the talks as: “does., ask: [ Why can LSM rule CSPH in or out, yet not track an HVPG >12 mmHg?, Above 10 to 12 mmHg the HVPG rises mostly”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>12 mmHg(?![\\w/])"],
   },
   "hvpg.gt-5-mmhg": {
@@ -634,6 +723,7 @@ export const FIGURES = {
     means: "Read in the talks as: “essure; the free pressure (FHVP) is recorded with the balloon deflated. An HVPG >5 mmHg is portal hypertension; from 10 mmHg, clinically”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>5 mmHg(?![\\w/])"],
   },
   "hvpg.lt-10-mmhg": {
@@ -641,6 +731,7 @@ export const FIGURES = {
     means: "Read in the talks as: “he drug be stopped, and what if the varices are still there?, Yes: an HVPG <10 mmHg off carvedilol confirms that CSPH has resolved. V”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 7.16, 7.18, 7.4, 7.19, 2.5, 3.16, 7.15", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<10 mmHg(?![\\w/])"],
   },
   "hvpg.lt-12-mmhg": {
@@ -648,6 +739,7 @@ export const FIGURES = {
     means: "Read in the talks as: “of a variceal bleed change with the HVPG?, Varices rarely bleed at an HVPG <12 mmHg; above it the risk rises with the gradient, varix”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<12 mmHg(?![\\w/])"],
   },
   "hvpg.lt-2-mmhg": {
@@ -655,6 +747,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ow the line. Congestion raises the FHVP and WHVP together, which holds the HVPG <2 mmHg, and it can take LSM beyond 15 and even 25 kPa wi”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<2 mmHg(?![\\w/])"],
   },
   "hvpg.ormore-10-mmhg": {
@@ -662,6 +755,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ater and ends in the indeterminate zone, but her HVPG is still {hvpg}, which is 10 mmHg or more, so carvedilol is continued., notes”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 2.5", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])10 mmHg or more\\b"],
   },
   "hvpg.ormore-20-mmhg": {
@@ -669,6 +763,7 @@ export const FIGURES = {
     means: "Read in the talks as: “Child–Pugh B above 7 with active bleeding at the first endoscopy, or an HVPG of 20 mmHg or more at the time of the bleed. Acute-on-chroni”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.31", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])20 mmHg or more\\b"],
   },
   "hvpg.range-1-dash-5-mmhg": {
@@ -676,6 +771,7 @@ export const FIGURES = {
     means: "Read in the talks as: “its.', healthy: 'In a healthy liver every drop is small; a normal HVPG runs 1–5 mmHg.', pvt: 'A thrombus in the portal vein: the p”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])1–5 mmHg(?![\\w/])"],
   },
   "hvpg.range-1-to-5-mmhg": {
@@ -683,6 +779,7 @@ export const FIGURES = {
     means: "Read in the talks as: “regulate portal inflow. Normal sinusoids are wide and numerous, so the HVPG is 1 to 5 mmHg., ask: [ Which resistance regulates po”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])1 to 5 mmHg(?![\\w/])"],
   },
   "hvpg.range-10-to-12-mmhg": {
@@ -690,6 +787,7 @@ export const FIGURES = {
     means: "Read in the talks as: “rule CSPH in or out, yet not track an HVPG >12 mmHg?, Above 10 to 12 mmHg the HVPG rises mostly with portal inflow and vasc”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])10 to 12 mmHg(?![\\w/])"],
   },
   "hvpg.under-10-mmhg": {
@@ -697,6 +795,7 @@ export const FIGURES = {
     means: "Read in the talks as: “, together: 'Press the buttons with both lesions back. The HVPG falls under 10 mmHg while the portal pressure stays high.', measu”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bunder\\s+(?:about\\s+)?10 mmHg(?![\\w/])"],
   },
   "hvpgfall.ge-10-pct": {
@@ -704,6 +803,7 @@ export const FIGURES = {
     means: "Read in the talks as: “onder, carvedilol lowers her HVPG only from {hvpg@rise} to {hvpg}, short of the ≥10% fall Baveno VIII counts as a response. It is star”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.3, 0.82, 1.3", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥10%(?![\\w/])"],
   },
   "imaging.every-3-months": {
@@ -711,6 +811,7 @@ export const FIGURES = {
     means: "Read in the talks as: “9.26, 9.27, rows: [ **Repeat imaging** within 6 weeks, then every 3 months, If the thrombus **progresses**, start ant”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 9.22, 9.26, 9.27, 9.20, 9.21", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bevery\\s+(?:about\\s+)?3 months(?![\\w/])"],
   },
   "imaging.within-6-weeks": {
@@ -718,6 +819,7 @@ export const FIGURES = {
     means: "Read in the talks as: “: Baveno VIII 9.22, 9.26, 9.27, rows: [ **Repeat imaging** within 6 weeks, then every 3 months, If the thrombus **pr”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 9.22, 9.26, 9.27", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?6 weeks(?![\\w/])"],
   },
   "interval.atleast-6-weeks": {
@@ -725,6 +827,7 @@ export const FIGURES = {
     means: "Read in the talks as: “flare is the greater risk, while mycophenolate is stopped and replaced at least 6 weeks before conception because it is teratogenic. That”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bat least\\s+(?:about\\s+)?6 weeks(?![\\w/])"],
   },
   "interval.every-15-days": {
@@ -732,6 +835,7 @@ export const FIGURES = {
     means: "Read in the talks as: “patients, double blind, to midodrine 15 to 30 mg a day plus albumin 40 g every 15 days, or to placebos, for up to a year. The complicati”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bevery\\s+(?:about\\s+)?15 days(?![\\w/])"],
   },
   "interval.every-2-weeks": {
@@ -739,6 +843,7 @@ export const FIGURES = {
     means: "Read in the talks as: “nse is assessed on ascites, bilirubin, creatinine and INR together, about every 2 weeks (Baveno VIII 8.35). ], [ Why is a standa”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 8.35", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bevery\\s+(?:about\\s+)?2 weeks(?![\\w/])"],
   },
   "interval.every-3-months": {
@@ -746,6 +851,7 @@ export const FIGURES = {
     means: "Read in the talks as: “e trunk, so anticoagulate. A smaller one is reimaged within 6 weeks, then every 3 months.', 'pvt-anticoag': 'In cirrhosis, anticoagula”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bevery\\s+(?:about\\s+)?3 months(?![\\w/])"],
   },
   "interval.every-4-to-6-hours": {
@@ -753,6 +859,7 @@ export const FIGURES = {
     means: "Read in the talks as: “eding (2 mg IV every 4 to 6 hours for the first 24 to 48 hours, then 1 mg every 4 to 6 hours, AASLD 2024), and it lowers the portal pressure m”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.9", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bevery\\s+(?:about\\s+)?4 to 6 hours(?![\\w/])"],
   },
   "interval.every-6-months": {
@@ -760,6 +867,7 @@ export const FIGURES = {
     means: "Read in the talks as: “is, so the cause is treated: weight loss, glycemic control and ultrasound every 6 months for HCC surveillance. The chart shows the first v”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bevery\\s+(?:about\\s+)?6 months(?![\\w/])"],
   },
   "interval.ge-3-weeks": {
@@ -767,6 +875,7 @@ export const FIGURES = {
     means: "Read in the talks as: “k of each LVP. The covered TIPS trial enrolled patients who needed ≥2 LVPs over ≥3 weeks., notes: The chart is the model's: her asc”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥3 weeks(?![\\w/])"],
   },
   "interval.ge-6-months": {
@@ -774,6 +883,7 @@ export const FIGURES = {
     means: "Read in the talks as: “How long is anticoagulation continued after recent PVT without cirrhosis?, ≥6 months, and longer when a permanent prothrombotic risk f”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 9.20, 9.5, 9.6, 9.8, 9.10, 9.14, 9.19", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥6 months(?![\\w/])"],
   },
   "interval.gt-10-years": {
@@ -781,6 +891,7 @@ export const FIGURES = {
     means: "Read in the talks as: “e most common first event. It changes the prognosis: median survival falls from >10 years to about 2 years. New-onset ascites needs a diagn”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>10 years(?![\\w/])"],
   },
   "interval.gt-6-months": {
@@ -788,6 +899,7 @@ export const FIGURES = {
     means: "Read in the talks as: “, title: Recompensation, lead: All five; the first four each for >6 months., rule: Baveno VIII 7.4, rows: [”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 7.4", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>6 months(?![\\w/])"],
   },
   "interval.range-1-to-4-weeks": {
@@ -795,6 +907,7 @@ export const FIGURES = {
     means: "Read in the talks as: “Banding is repeated 1 to 4 weeks apart until the varices are eradicated”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])1 to 4 weeks(?![\\w/])"],
   },
   "interval.range-2-to-3-hours": {
@@ -802,6 +915,7 @@ export const FIGURES = {
     means: "Read in the talks as: “y to cACLD, with LSM measured fasting: a meal raises LSM by a fifth or more for 2 to 3 hours, and a hepatitis flare raises it too, so repeat t”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])2 to 3 hours(?![\\w/])"],
   },
   "interval.range-24-to-48-hours": {
@@ -809,6 +923,7 @@ export const FIGURES = {
     means: "Read in the talks as: “considered, in experienced centers, only if ischemia persists or worsens after 24 to 48 hours of anticoagulation (9.14). Neither thrombolysis n”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 9.7, 9.14, 9.10a", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])24 to 48 hours(?![\\w/])"],
   },
   "interval.range-24-to-72-hours": {
@@ -816,6 +931,7 @@ export const FIGURES = {
     means: "Read in the talks as: “o the first hemoglobin is close to normal even in shock. It falls over the next 24 to 72 hours as interstitial fluid and infusions restore the p”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])24 to 72 hours(?![\\w/])"],
   },
   "interval.range-4-to-6-months": {
@@ -823,6 +939,7 @@ export const FIGURES = {
     means: "Read in the talks as: “odel reduces the ascites within weeks, though not to zero. In patients it takes 4 to 6 months, about 80% clear it, and diuretics are used with”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])4 to 6 months(?![\\w/])"],
   },
   "interval.range-6-to-12-weeks": {
@@ -830,6 +947,7 @@ export const FIGURES = {
     means: "Read in the talks as: “s maintained. The model returns to baseline at once; in patients it takes about 6 to 12 weeks; no Baveno VIII statement gives that figure (8.20”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 8.20", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])6 to 12 weeks(?![\\w/])"],
   },
   "interval.upto-10-years": {
@@ -837,6 +955,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ents by 1 year (in one series the varices disappeared or decreased in 83% up to 10 years after surgery). Variceal rebleeding after a dista”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bup to\\s+(?:about\\s+)?10 years(?![\\w/])"],
   },
   "interval.upto-14-days": {
@@ -844,6 +963,7 @@ export const FIGURES = {
     means: "Read in the talks as: “s: CONFIRM (Wong, N Engl J Med 2021) randomized 300 patients 2 to 1 for up to 14 days, and 32% (63 of 199) reversed with terlipressin a”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.006", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bup to\\s+(?:about\\s+)?14 days(?![\\w/])"],
   },
   "interval.within-12-months": {
@@ -851,6 +971,7 @@ export const FIGURES = {
     means: "Read in the talks as: “staged first (6.9). Recurrent ascites returns on three or more occasions within 12 months despite sodium restriction and diuretics; refract”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.4, 6.9", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?12 months(?![\\w/])"],
   },
   "interval.within-24-hours": {
@@ -858,6 +979,7 @@ export const FIGURES = {
     means: "Read in the talks as: “andomized 63 high-risk patients, Child–Pugh C or B with active bleeding, within 24 hours of admission, after vasoactive drugs and endoscop”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.31", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?24 hours(?![\\w/])"],
   },
   "interval.within-3-weeks": {
@@ -865,6 +987,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ines or from pyrrolizidine alkaloids in herbal teas. It usually presents within 3 weeks of HSCT, although late-onset forms occur., a”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?3 weeks(?![\\w/])"],
   },
   "interval.within-5-days": {
@@ -872,6 +995,7 @@ export const FIGURES = {
     means: "Read in the talks as: “is that, and what comes next?, Treatment failure, because he rebled within 5 days. Consider a rescue TIPS; if the bleeding is not c”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?5 days(?![\\w/])"],
   },
   "interval.within-6-months": {
@@ -879,6 +1003,7 @@ export const FIGURES = {
     means: "Read in the talks as: “months, the favorable case, not the average; untreated, it persists, and within 6 months the varices enlarge, splenomegaly develops and th”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?6 months(?![\\w/])"],
   },
   "interval.within-6-weeks": {
@@ -886,6 +1011,7 @@ export const FIGURES = {
     means: "Read in the talks as: “d–Pugh class C and a high MELD score are the main risk factors for death within 6 weeks. Give enough volume to maintain organ perfusion a”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?6 weeks(?![\\w/])"],
   },
   "interval.within-7-days": {
@@ -893,6 +1019,7 @@ export const FIGURES = {
     means: "Read in the talks as: “t 6 weeks., notes: Secondary prophylaxis starts before discharge, within 7 days of admission. The acute treatment did not lower t”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?7 days(?![\\w/])"],
   },
   "iqr.lt-30-pct": {
@@ -900,6 +1027,7 @@ export const FIGURES = {
     means: "Read in the talks as: “the LSM in kPa as the median of 10 valid measurements, with an IQR/median ratio <30%. A normal liver measures 4 to 6 kPa. Obesity, nar”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<30%(?![\\w/])"],
   },
   "lsm.cutoff-25-kpa": {
@@ -907,6 +1035,7 @@ export const FIGURES = {
     means: "Read in the talks as: “Why is an LSM of 27 kPa not enough to rule CSPH in at a BMI of 34?, The 25 kPa rule is for viral, alcohol-associated and non-obe”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.14, 1.16", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])25 kPa (?:cut-off|line|reference|rule|threshold|criterion|target)\\b"],
   },
   "lsm.ge-10-kpa": {
@@ -914,6 +1043,7 @@ export const FIGURES = {
     means: "Read in the talks as: “1.4, 1.10, 2.3, rows: [ Measure it **fasting**, Index LSM **≥10 kPa**: repeat it or add a second test, Act on”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.4, 1.10, 2.3, 1.16, 3.1, 3.2", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥10 kPa(?![\\w/])"],
   },
   "lsm.ge-15-kpa": {
@@ -921,6 +1051,7 @@ export const FIGURES = {
     means: "Read in the talks as: “2, 1.16, 3.1, 3.2, 4.1. The cACLD thresholds are an LSM ≥10 kPa (suggested) and ≥15 kPa (indicated). The second stage, cACLD with CSPH, i”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.16, 3.1, 3.2", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥15 kPa(?![\\w/])"],
   },
   "lsm.ge-25-kpa": {
@@ -928,6 +1059,7 @@ export const FIGURES = {
     means: "Read in the talks as: “path starts from her LSM and platelet count; in non-obese MASLD the rule-in at ≥25 kPa needs no HVPG measurement., ask: [ Whe”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.16, 3.2", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥25 kPa(?![\\w/])"],
   },
   "lsm.gt-15-kpa": {
@@ -935,6 +1067,7 @@ export const FIGURES = {
     means: "Read in the talks as: “<10 kPa makes compensated advanced chronic liver disease (cACLD) unlikely, and >15 kPa makes it highly likely., notes: Baveno VII”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>15 kPa(?![\\w/])"],
   },
   "lsm.gt-20-kpa": {
@@ -942,6 +1075,7 @@ export const FIGURES = {
     means: "Read in the talks as: “15,000/µL. How likely is CSPH?, Likely: in the indeterminate zone, an LSM >20 kPa with thrombocytopenia gives ANTICIPATE a high pro”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.15, 1.16", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>20 kPa(?![\\w/])"],
   },
   "lsm.gt-25-kpa": {
@@ -949,6 +1083,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ith a spleen stiffness measurement (SSM) <25 kPa, may rule CSPH out, and an LSM >25 kPa may rule it in (7.19). Varices and collaterals ma”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 7.16, 7.19, 7.17", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>25 kPa(?![\\w/])"],
   },
   "lsm.le-15-kpa": {
@@ -956,6 +1091,7 @@ export const FIGURES = {
     means: "Read in the talks as: “es or a BMI ≥30 follow the stiffness pathway (Baveno VIII 1.14 to 1.16); an LSM ≤15 kPa with platelets ≥150,000/µL rules it out. Sources:”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.14, 1.16", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≤15 kPa(?![\\w/])"],
   },
   "lsm.lt-10-kpa": {
@@ -963,6 +1099,7 @@ export const FIGURES = {
     means: "Read in the talks as: “mendation), by the HVPG off carvedilol (7.16). Without HVPG measurement, an LSM <10 kPa, or <15 kPa with an SSM <25 kPa, may rule out CSP”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 7.18, 7.16, 7.19, 3.14b, 1.6, 9.11, 7.15, 1.3", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<10 kPa(?![\\w/])"],
   },
   "lsm.lt-12-kpa": {
@@ -970,6 +1107,7 @@ export const FIGURES = {
     means: "Read in the talks as: “hepatitis C is cured, which LSM and platelet count rule out CSPH?, An LSM <12 kPa with platelets >150,000/µL (Baveno VIII). An HVPG”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 7.19", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<12 kPa(?![\\w/])"],
   },
   "lsm.lt-15-kpa": {
@@ -977,6 +1115,7 @@ export const FIGURES = {
     means: "Read in the talks as: “by the HVPG off carvedilol (7.16). Without HVPG measurement, an LSM <10 kPa, or <15 kPa with an SSM <25 kPa, may rule out CSPH (7.19). Va”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 7.18, 7.16, 7.19, 3.14b, 1.19, 7.19b, 1.14", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<15 kPa(?![\\w/])"],
   },
   "lsm.lt-20-kpa": {
@@ -984,6 +1123,7 @@ export const FIGURES = {
     means: "Read in the talks as: “hs. A patient who cannot take an NSBB has screening endoscopy unless the LSM is <20 kPa with platelets …, or t”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.16, 1.19", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<20 kPa(?![\\w/])"],
   },
   "lsm.lt-7-kpa": {
@@ -991,6 +1131,7 @@ export const FIGURES = {
     means: "Read in the talks as: “it travels, the stiffer the liver. Normal liver stiffness measurement (LSM) is <7 kPa., notes: VCTE (FibroScan) reports the LSM”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<7 kPa(?![\\w/])"],
   },
   "lsm.range-10-to-15-kpa": {
@@ -998,6 +1139,7 @@ export const FIGURES = {
     means: "Read in the talks as: “patitis flare raises it too, so repeat the LSM once the ALT improves. An LSM of 10 to 15 kPa suggests cACLD and >15 kPa makes it”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])10 to 15 kPa(?![\\w/])"],
   },
   "lsm.range-15-to-19p9-kpa": {
@@ -1005,6 +1147,7 @@ export const FIGURES = {
     means: "Read in the talks as: “less of the platelet count, at 20 to 24.9 kPa with platelets <150,000/µL, or at 15 to 19.9 kPa with platelets <110,000/µL; it is excluded at an”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])15 to 19\\.9 kPa(?![\\w/])"],
   },
   "lsm.range-15-to-25-kpa": {
@@ -1012,6 +1155,7 @@ export const FIGURES = {
     means: "Read in the talks as: “s the LSM and platelets and leaves the probability to the calculator. An LSM of 15 to 25 kPa is the indeterminate zone, where a model or splee”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])15 to 25 kPa(?![\\w/])"],
   },
   "lsm.range-20-to-24p9-kpa": {
@@ -1019,6 +1163,7 @@ export const FIGURES = {
     means: "Read in the talks as: “PH is presumed at an LSM … regardless of the platelet count, at 20 to 24.9 kPa with platelets <150,000/µL, or at 15 to 19.9 kPa”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.19", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])20 to 24\\.9 kPa(?![\\w/])"],
   },
   "lsmfall.ge-30-pct": {
@@ -1026,6 +1171,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ted cACLD, Baveno VIII (2.13) links a weight loss of ≥10% with a fall in LSM of ≥30%. A confirmed change of ≥30% goes with a meaningfu”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 2.13, 0.7, 2.6", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥30%(?![\\w/])"],
   },
   "lsmfall.gt-30-pct": {
@@ -1033,6 +1179,7 @@ export const FIGURES = {
     means: "Read in the talks as: “lies before the sinusoids. The second patient has no CSPH, and his LSM falls by >30%. The BMI, the drugs and the alcohol are not in th”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>30%(?![\\w/])"],
   },
   "lvp.every-10-days": {
@@ -1040,6 +1187,7 @@ export const FIGURES = {
     means: "Read in the talks as: “{ text: Recurrent or refractory ascites, note: LVP every 10 days, met: true, lit: true },”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.3, 6.11", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bevery\\s+(?:about\\s+)?10 days(?![\\w/])"],
   },
   "map.above-65-mmhg": {
@@ -1047,6 +1195,7 @@ export const FIGURES = {
     means: "Read in the talks as: “how the 7 g/dL threshold; the units are a volume that brings the MAP back above 65 mmHg. The model keeps carvedilol on throughout, so the”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\babove\\s+(?:about\\s+)?65 mmHg(?![\\w/])"],
   },
   "map.below-65-mmhg": {
@@ -1054,6 +1203,7 @@ export const FIGURES = {
     means: "Read in the talks as: “m says continue carvedilol.', hold: 'A large hemorrhage drops the MAP below 65 mmHg. Dose-reduce or stop carvedilol, and restart once”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bbelow\\s+(?:about\\s+)?65 mmHg(?![\\w/])"],
   },
   "map.ge-65-mmhg": {
@@ -1061,6 +1211,7 @@ export const FIGURES = {
     means: "Read in the talks as: “n. Both values can still be within their normal ranges (4 to 8 L/min, and a MAP ≥65 mmHg): what counts is the change from baseline, not a”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥65 mmHg(?![\\w/])"],
   },
   "map.gt-65-mmhg": {
@@ -1068,6 +1219,7 @@ export const FIGURES = {
     means: "Read in the talks as: “e vasodilation, as a lower arterial tone, and the model's reflexes keep the MAP >65 mmHg. A real infection can take the MAP lower and caus”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>65 mmHg(?![\\w/])"],
   },
   "midodrine.dose-15-to-30-mg": {
@@ -1075,6 +1227,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ACHT (Solà, J Hepatol 2018) randomized 196 patients, double blind, to midodrine 15 to 30 mg a day plus albumin 40 g every 15 days, or to plac”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])15 to 30 mg(?![\\w/])"],
   },
   "nicer.ge-75-pct": {
@@ -1082,6 +1235,7 @@ export const FIGURES = {
     means: "Read in the talks as: “eds a BMI <30. At hers, ANTICIPATE-NASH or NICER estimates the probability, and ≥75% means CSPH.', start: 'A different patient: LS”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥75%(?![\\w/])"],
   },
   "octreotide.dose-50-ug": {
@@ -1089,6 +1243,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ly transient., notes: Suspected variceal bleeding: octreotide at once (a 50 µg bolus, then 25 to 50 µg/h), continued for 2 to 5”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.7", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])50 µg(?![\\w/])"],
   },
   "ppg.below-12-mmhg": {
@@ -1096,6 +1251,7 @@ export const FIGURES = {
     means: "Read in the talks as: “irculation is more hyperdynamic. In the table an 8 mm stent takes the PPG below 12 mmHg and a 12 mm stent only a little lower, while a sh”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bbelow\\s+(?:about\\s+)?12 mmHg(?![\\w/])"],
   },
   "ppg.cutoff-12-mmhg": {
@@ -1103,6 +1259,7 @@ export const FIGURES = {
     means: "Read in the talks as: “pg.lt-12-mmhg}. Why not dilate it to 12 mm?, The PPG is already under the 12 mmHg reference. A wider stent lowers it slightly more”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.5", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])12 mmHg (?:cut-off|line|reference|rule|threshold|criterion|target)\\b"],
   },
   "ppg.exceed-12-mmhg": {
@@ -1110,6 +1267,7 @@ export const FIGURES = {
     means: "Read in the talks as: “is raises the PPG and lowers portal vein velocity, line: The PPG exceeds 12 mmHg at about 40% stenosis, and main portal vein veloc”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bexceeds?\\s+(?:about\\s+)?12 mmHg(?![\\w/])"],
   },
   "ppg.ge-10-mmhg": {
@@ -1117,6 +1275,7 @@ export const FIGURES = {
     means: "Read in the talks as: “Explain why the HVPG can underestimate the PPG in MASLD with obesity, and why ≥10 mmHg still counts, Use ANTICIPATE-NASH instead of”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥10 mmHg(?![\\w/])"],
   },
   "ppg.ge-12-mmhg": {
@@ -1124,6 +1283,7 @@ export const FIGURES = {
     means: "Read in the talks as: “oids being the site of the resistance. A PPG ≥6 mmHg is portal hypertension and ≥12 mmHg marks the risk of variceal bleeding. The measurem”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥12 mmHg(?![\\w/])"],
   },
   "ppg.ge-6-mmhg": {
@@ -1131,6 +1291,7 @@ export const FIGURES = {
     means: "Read in the talks as: “he PPG does not depend on the sinusoids being the site of the resistance. A PPG ≥6 mmHg is portal hypertension and ≥12 mmHg marks the ris”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥6 mmHg(?![\\w/])"],
   },
   "ppg.gt-5-mmhg": {
@@ -1138,6 +1299,7 @@ export const FIGURES = {
     means: "Read in the talks as: “nshepatic or transjugular), or by an endoscopic ultrasound-guided needle. A PPG >5 mmHg is portal hypertension, as for the HVPG, and afte”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>5 mmHg(?![\\w/])"],
   },
   "ppg.le-5-mmhg": {
@@ -1145,6 +1307,7 @@ export const FIGURES = {
     means: "Read in the talks as: “re drop from the portal vein to the IVC, the portal pressure gradient (PPG), is ≤5 mmHg, and the hepatic venous pressure gradient (HVPG),”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≤5 mmHg(?![\\w/])"],
   },
   "ppg.lt-12-mmhg": {
@@ -1152,6 +1315,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ter a TIPS, site: sin, title: After a TIPS that brings the PPG to <12 mmHg, a beta-blocker is not required, line: Aft”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 4.13, 6.5, 2.5, 5.37", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<12 mmHg(?![\\w/])"],
   },
   "ppg.lt-2-mmhg": {
@@ -1159,6 +1323,7 @@ export const FIGURES = {
     means: "Read in the talks as: “al vein, before the resistance. ], [ The HVPG, EUS-PPG and PPG are all <2 mmHg, yet the portal vein pressure is 20 mmHg. What do”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<2 mmHg(?![\\w/])"],
   },
   "ppg.past-12-mmhg": {
@@ -1166,6 +1331,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ent decides.', dysfunction: 'As the stent narrows, the PPG climbs back past 12 mmHg and the original indication returns. Doppler scre”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bpast\\s+(?:about\\s+)?12 mmHg(?![\\w/])"],
   },
   "ppg.under-12-mmhg": {
@@ -1173,6 +1339,7 @@ export const FIGURES = {
     means: "Read in the talks as: “for 24 hours at most.', rescue: 'A covered rescue TIPS brings the PPG under 12 mmHg and the bleeding stops. The cost is portal flow t”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bunder\\s+(?:about\\s+)?12 mmHg(?![\\w/])"],
   },
   "pressure.above-8-mmhg": {
@@ -1180,6 +1347,7 @@ export const FIGURES = {
     means: "Read in the talks as: “a right atrial pressure above which a TIPS is refused; the tile's rating (above 8 mmHg is high) is the app's own., ask: [ In”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\babove\\s+(?:about\\s+)?8 mmHg(?![\\w/])"],
   },
   "pressure.below-65-mmhg": {
@@ -1187,6 +1355,7 @@ export const FIGURES = {
     means: "Read in the talks as: “lood pressure stays low (systolic below 90 mmHg or mean arterial pressure below 65 mmHg) and/or there is HRS-AKI. 4.7: it should be resta”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 4.7", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bbelow\\s+(?:about\\s+)?65 mmHg(?![\\w/])"],
   },
   "pressure.below-90-mmhg": {
@@ -1194,6 +1363,7 @@ export const FIGURES = {
     means: "Read in the talks as: “dose-reduced or discontinued when the blood pressure stays low (systolic below 90 mmHg or mean arterial pressure below 65 mmHg) and/or t”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 4.7", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bbelow\\s+(?:about\\s+)?90 mmHg(?![\\w/])"],
   },
   "pressure.cutoff-12-mmhg": {
@@ -1201,6 +1371,7 @@ export const FIGURES = {
     means: "Read in the talks as: “. With a TIPS, a mesocaval shunt or a portocaval shunt, he lands well below the 12 mmHg line with sinusoidal flow <55% o”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])12 mmHg (?:cut-off|line|reference|rule|threshold|criterion|target)\\b"],
   },
   "pressure.ge-10-mmhg": {
@@ -1208,6 +1379,7 @@ export const FIGURES = {
     means: "Read in the talks as: “y and less completely, and in some patients with CSPH before treatment it stays ≥10 mmHg. Whether carvedilol can be stopped once CSPH reso”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 3.10, 3.11", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥10 mmHg(?![\\w/])"],
   },
   "pressure.ge-2-mmhg": {
@@ -1215,6 +1387,7 @@ export const FIGURES = {
     means: "Read in the talks as: “li, k: [ BRTO of a gastrorenal shunt raises portal pressure by ≥2 mmHg ] }, { t: li, k”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥2 mmHg(?![\\w/])"],
   },
   "pressure.gt-12-mmhg": {
@@ -1222,6 +1395,7 @@ export const FIGURES = {
     means: "Read in the talks as: “mmHg on propranolol. Has she responded?, No. That is a 6% fall and still >12 mmHg; in primary prophylaxis a response needs a fall o”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 16.5", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>12 mmHg(?![\\w/])"],
   },
   "pressure.gt-20-mmhg": {
@@ -1229,6 +1403,7 @@ export const FIGURES = {
     means: "Read in the talks as: “mitted back to the liver, so the gradient is small while the portal pressure is >20 mmHg. ] ], topic: measuring, short: Measu”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>20 mmHg(?![\\w/])"],
   },
   "pressure.gt-5-mmhg": {
@@ -1236,6 +1411,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ertension, and is it clinically significant?, It has portal hypertension (>5 mmHg), but not yet a clinically significant one (<10 m”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>5 mmHg(?![\\w/])"],
   },
   "pressure.gt-90-mmhg": {
@@ -1243,6 +1419,7 @@ export const FIGURES = {
     means: "Read in the talks as: “e dose is titrated (6.25 mg, then 12.5 mg/day), keeping systolic blood pressure >90 mmHg. The tile shows the percent fall from the previou”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 3.18", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>90 mmHg(?![\\w/])"],
   },
   "pressure.le-10-mmhg": {
@@ -1250,6 +1427,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ok, class:  }, k: [ ≤10 mmHg ] }, {”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≤10 mmHg(?![\\w/])"],
   },
   "pressure.le-12-mmhg": {
@@ -1257,6 +1435,7 @@ export const FIGURES = {
     means: "Read in the talks as: “hreshold does not exclude CSPH. On an NSBB, a fall of ≥10% from baseline, or to ≤12 mmHg, is clinically relevant (Baveno VIII Table 3, sta”.",
     source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≤12 mmHg(?![\\w/])"],
   },
   "pressure.le-5-mmhg": {
@@ -1264,6 +1443,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ok, class:  }, k: [ ≤5 mmHg ] }, {”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≤5 mmHg(?![\\w/])"],
   },
   "pressure.lt-10-mmhg": {
@@ -1271,6 +1451,7 @@ export const FIGURES = {
     means: "Read in the talks as: “he way in two years, so she stays ≥10 mmHg; he started at 11.1 mmHg and fell to <10 mmHg. ] }, { id: summary, visual:”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<10 mmHg(?![\\w/])"],
   },
   "pressure.lt-12-mmhg": {
@@ -1278,6 +1459,7 @@ export const FIGURES = {
     means: "Read in the talks as: “mallest diameter that works, dilated stepwise (6.5, 6.6). For variceal bleeding <12 mmHg is the reference (AASLD 2024: no beta-blocker is”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.5, 6.6", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<12 mmHg(?![\\w/])"],
   },
   "pressure.lt-6-mmhg": {
@@ -1285,6 +1467,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ok, class:  }, k: [ <6 mmHg ] }, {”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<6 mmHg(?![\\w/])"],
   },
   "pressure.range-0-to-20-mmhg": {
@@ -1292,6 +1475,7 @@ export const FIGURES = {
     means: "Read in the talks as: “7772), with a wide spread. That is context, not a dose, and the slider range of 0 to 20 mmHg is a teaching range., ask: [ The intra”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])0 to 20 mmHg(?![\\w/])"],
   },
   "pressure.range-1-to-5-mmhg": {
@@ -1299,6 +1483,7 @@ export const FIGURES = {
     means: "Read in the talks as: “significant portal hypertension (CSPH)?, ≥10 mmHg. Normal is 1 to 5 mmHg, and >5 to <10 mmHg is subclini”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])1 to 5 mmHg(?![\\w/])"],
   },
   "pressure.range-17-to-24-mmhg": {
@@ -1306,6 +1491,7 @@ export const FIGURES = {
     means: "Read in the talks as: “2.8 g/dL over 60 days, without diuretics. Sinusoidal pressure rises from about 17 to 24 mmHg. The lymphatics dilate and carry more, yet the as”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 4.0", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])17 to 24 mmHg(?![\\w/])"],
   },
   "pressure.under-1-mmhg": {
@@ -1313,6 +1499,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ifference between the two widens as the sinusoidal resistance grows, from under 1 mmHg in mild cirrhosis to about 2 mmHg in advanced dis”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bunder\\s+(?:about\\s+)?1 mmHg(?![\\w/])"],
   },
   "protein.below-9-gdl": {
@@ -1320,6 +1507,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ce) lowered rebleeding and death compared with a liberal one (transfusing below 9 g/dL, to a target of 9 to 11). That was Villanueva's t”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bbelow\\s+(?:about\\s+)?9 g/dL(?![\\w/])"],
   },
   "protein.cutoff-7-gdl": {
@@ -1327,6 +1515,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ion raises the portal pressure more than the blood pressure, the reason for the 7 g/dL rule.', summary: 'Vital signs track the volum”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])7 g/dL (?:cut-off|line|reference|rule|threshold|criterion|target)\\b"],
   },
   "protein.ge-2p5-gdl": {
@@ -1334,6 +1523,7 @@ export const FIGURES = {
     means: "Read in the talks as: “nsion?, ≥1.1 g/dL. ], [ A high SAAG with an ascitic total protein ≥2.5 g/dL. Where is the problem?, Post-hepatic or card”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥2\\.5 g/dL(?![\\w/])"],
   },
   "protein.gt-2p5-gdl": {
@@ -1341,6 +1531,7 @@ export const FIGURES = {
     means: "Read in the talks as: “essure the heart adds; the right atrium shows it. A high ascitic fluid protein (>2.5 g/dL) also points to a cardiac source (AASLD 2021). Th”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>2\\.5 g/dL(?![\\w/])"],
   },
   "protein.lt-1p5-gdl": {
@@ -1348,6 +1539,7 @@ export const FIGURES = {
     means: "Read in the talks as: “loses the fenestrae and lays down a basement membrane. An ascitic total protein <1.5 g/dL reflects low opsonic activity and a higher risk o”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 4.12, 1.5", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<1\\.5 g/dL(?![\\w/])"],
   },
   "protein.lt-2p5-gdl": {
@@ -1355,6 +1547,7 @@ export const FIGURES = {
     means: "Read in the talks as: “nto blood culture bottles at the bedside. Cirrhotic ascites has a total protein <2.5 g/dL, because sinusoidal capillarization closes the fe”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<2\\.5 g/dL(?![\\w/])"],
   },
   "protein.range-7-to-9-gdl": {
@@ -1362,6 +1555,7 @@ export const FIGURES = {
     means: "Read in the talks as: “7-gdl}, aiming for 7 to 8., notes: The restrictive strategy (a target of 7 to 9 g/dL in the trial, about 7 in AASLD guidance) lowered”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])7 to 9 g/dL(?![\\w/])"],
   },
   "rebleeding.within-1-year": {
@@ -1369,6 +1563,7 @@ export const FIGURES = {
     means: "Read in the talks as: “rebleeding, recurrent OHE, or after ascites ≥3 large-volume paracenteses within 1 year, SBP or HRS-AKI, is further decompensation (4.1).”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 3.3, 4.1", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?1 year(?![\\w/])"],
   },
   "rebleeding.within-5-days": {
@@ -1376,6 +1571,7 @@ export const FIGURES = {
     means: "Read in the talks as: “no VIII defines treatment failure as uncontrolled bleeding or rebleeding within 5 days of the index bleed. ] }, { id: rebl”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.6, 5.16", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?5 days(?![\\w/])"],
   },
   "recurs.within-4-weeks": {
@@ -1383,6 +1579,7 @@ export const FIGURES = {
     means: "Read in the talks as: “emoved. ], [ When is ascites called refractory?, It recurs within 4 weeks of LVP despite maximum diuretic doses and sodium”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?4 weeks(?![\\w/])"],
   },
   "refractory.within-4-weeks": {
@@ -1390,6 +1587,7 @@ export const FIGURES = {
     means: "Read in the talks as: “alls and creeps up only slowly.', refractory: 'Refractory means back within 4 weeks of LVP on maximum diuretics, or diuretics that ca”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?4 weeks(?![\\w/])"],
   },
   "rifaximin.dose-550-mg": {
@@ -1397,6 +1595,7 @@ export const FIGURES = {
     means: "Read in the talks as: “and the decision is individualized (6.15). In the US rifaximin is available as 550 mg, and this use is off-label., ask: [ He”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.14, 6.15", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])550 mg(?![\\w/])"],
   },
   "rifaximin.dose-600-mg": {
@@ -1404,6 +1603,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ifaximin, so the result is the trial's (Bureau, Ann Intern Med 2021): rifaximin 600 mg twice daily, continued to 168 days after the TIPS”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])600 mg(?![\\w/])"],
   },
   "saag.ge-1p1-gdl": {
@@ -1411,6 +1611,7 @@ export const FIGURES = {
     means: "Read in the talks as: “scites ], checks: [ [ What SAAG points to portal hypertension?, ≥1.1 g/dL. ], [ A high SAAG with an ascitic total”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥1\\.1 g/dL(?![\\w/])"],
   },
   "saag.lt-1p1-gdl": {
@@ -1418,6 +1619,7 @@ export const FIGURES = {
     means: "Read in the talks as: “with about 97% accuracy, whatever the cause of the portal hypertension. A SAAG <1.1 g/dL points to peritoneal disease or a very low serum”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<1\\.1 g/dL(?![\\w/])"],
   },
   "share.ge-10-pct": {
@@ -1425,6 +1627,7 @@ export const FIGURES = {
     means: "Read in the talks as: “om 18 to 13 mmHg. Is that a response?, Yes. It fell by 28%, more than the ≥10% from baseline that Baveno VIII counts as a respon”.",
     source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥10%(?![\\w/])"],
   },
   "share.ge-20-pct": {
@@ -1432,6 +1635,7 @@ export const FIGURES = {
     means: "Read in the talks as: “baseline that Baveno VIII counts as a response in primary prophylaxis, and the ≥20% used after a bleed. ] }, { id: pres”.",
     source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥20%(?![\\w/])"],
   },
   "share.ge-30-pct": {
@@ -1439,6 +1643,7 @@ export const FIGURES = {
     means: "Read in the talks as: “) links a weight loss of ≥10% with a fall in LSM of ≥30%. A confirmed change of ≥30% goes with a meaningful change in the risk of live”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 2.13, 2.9, 1.4", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥30%(?![\\w/])"],
   },
   "share.ge-50-pct": {
@@ -1446,6 +1651,7 @@ export const FIGURES = {
     means: "Read in the talks as: “lusion graded?, Partial: the remnant lumen is <50% but not 0%. Minimal is ≥50%; complete is 0%. ] }, { id: cath,”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥50%(?![\\w/])"],
   },
   "share.ge-60-pct": {
@@ -1453,6 +1659,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ical, class:  }, k: [ ≥60% ] } ]”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥60%(?![\\w/])"],
   },
   "share.ge-7-to-10-pct": {
@@ -1460,6 +1667,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ncertain cases and evaluation before liver resection. The weight-loss target is ≥7 to 10%, with control of lipids and alcohol abstinence as”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥7 to 10%(?![\\w/])"],
   },
   "share.ge-75-pct": {
@@ -1467,6 +1675,7 @@ export const FIGURES = {
     means: "Read in the talks as: “rule needs a BMI <30; a model that includes the BMI estimates the probability: ≥75% means CSPH., notes: The rule-in also cover”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥75%(?![\\w/])"],
   },
   "share.ge-90-pct": {
@@ -1474,6 +1683,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ical, class:  }, k: [ ≥90% ] } ]”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥90%(?![\\w/])"],
   },
   "share.gt-50-pct": {
@@ -1481,6 +1691,7 @@ export const FIGURES = {
     means: "Read in the talks as: “surveillance ultrasound in Child–Pugh A cirrhosis finds new thrombus occluding >50% of the main portal vein. Anticoagulate?, Yes”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 9.19", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>50%(?![\\w/])"],
   },
   "share.gt-75-pct": {
@@ -1488,6 +1699,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ok, class:  }, k: [ >75% of normal ] },”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>75%(?![\\w/])"],
   },
   "share.gt-90-pct": {
@@ -1495,6 +1707,7 @@ export const FIGURES = {
     means: "Read in the talks as: “shows the resistance. ], [ What gives a meso-Rex bypass a success rate >90%?, A patent intrahepatic portal venous system”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 9.31", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>90%(?![\\w/])"],
   },
   "share.le-55-pct": {
@@ -1502,6 +1715,7 @@ export const FIGURES = {
     means: "Read in the talks as: “nger, class:  }, k: [ ≤55% ] }, {”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≤55%(?![\\w/])"],
   },
   "share.lt-10-pct": {
@@ -1509,6 +1723,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ok, class:  }, k: [ <10% ] }, {”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<10%(?![\\w/])"],
   },
   "share.lt-40-pct": {
@@ -1516,6 +1731,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ok, class:  }, k: [ <40% of rupture threshold ] },”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<40%(?![\\w/])"],
   },
   "share.lt-50-pct": {
@@ -1523,6 +1739,7 @@ export const FIGURES = {
     means: "Read in the talks as: “lumen of 40%. How is the occlusion graded?, Partial: the remnant lumen is <50% but not 0%. Minimal is ≥50%; complete is 0%.”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 9.18, 9.21, 9.19", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<50%(?![\\w/])"],
   },
   "share.ormore-50-pct": {
@@ -1530,6 +1747,7 @@ export const FIGURES = {
     means: "Read in the talks as: “hyperplasia, muscularized portal venules, or stenosis of the portal venules in 50% or more of the portal tracts), 2 for a minor lesi”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])50% or more\\b"],
   },
   "share.range-10-to-15-pct": {
@@ -1537,6 +1755,7 @@ export const FIGURES = {
     means: "Read in the talks as: “leed each year, and an acute variceal bleed carries a 6-week mortality of about 10 to 15% (AASLD 2024). Large varices are treated with an N”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])10 to 15%(?![\\w/])"],
   },
   "share.range-10-to-29-pct": {
@@ -1544,6 +1763,7 @@ export const FIGURES = {
     means: "Read in the talks as: “tion, class:  }, k: [ 10 to 29% ] }, {”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])10 to 29%(?![\\w/])"],
   },
   "share.range-30-to-59-pct": {
@@ -1551,6 +1771,7 @@ export const FIGURES = {
     means: "Read in the talks as: “nger, class:  }, k: [ 30 to 59% ] }, {”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])30 to 59%(?![\\w/])"],
   },
   "share.range-40-to-69-pct": {
@@ -1558,6 +1779,7 @@ export const FIGURES = {
     means: "Read in the talks as: “tion, class:  }, k: [ 40 to 69%, or diameter ≥5 mm ] },”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])40 to 69%(?![\\w/])"],
   },
   "share.range-56-to-75-pct": {
@@ -1565,6 +1787,7 @@ export const FIGURES = {
     means: "Read in the talks as: “tion, class:  }, k: [ 56 to 75% ] }, {”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])56 to 75%(?![\\w/])"],
   },
   "share.range-70-to-89-pct": {
@@ -1572,6 +1795,7 @@ export const FIGURES = {
     means: "Read in the talks as: “nger, class:  }, k: [ 70 to 89% ] }, {”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])70 to 89%(?![\\w/])"],
   },
   "share.under-20-pct": {
@@ -1579,6 +1803,7 @@ export const FIGURES = {
     means: "Read in the talks as: “recanalization was 62% when treatment began within a week of symptoms and under 20% when later. In the model the thrombus clears comp”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bunder\\s+(?:about\\s+)?20%(?![\\w/])"],
   },
   "share.under-50-pct": {
@@ -1586,6 +1811,7 @@ export const FIGURES = {
     means: "Read in the talks as: “y perpendicular to the main portal vein (9.3). Partial occlusion is an RL under 50% but not 0%, and complete occlusion an RL of 0%. T”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 9.3", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bunder\\s+(?:about\\s+)?50%(?![\\w/])"],
   },
   "sodium.dose-2-gday": {
@@ -1593,6 +1819,7 @@ export const FIGURES = {
     means: "Read in the talks as: “tes to {asc} in a month., notes: Moderate sodium restriction means about 2 g/day of sodium (5 g of salt), and this regimen treats”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])2 g/day(?![\\w/])"],
   },
   "sodium.dose-5-g": {
@@ -1600,6 +1827,7 @@ export const FIGURES = {
     means: "Read in the talks as: “eased in a 100:40 ratio to 400 and 160 mg/day. That sodium restriction is about 5 g of salt; there is no fluid restriction unless the”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.5", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])5 g(?![\\w/])"],
   },
   "spironolactone.dose-100-mgday": {
@@ -1607,6 +1835,7 @@ export const FIGURES = {
     means: "Read in the talks as: “kidneys, so here diuretics simply raise peritoneal reabsorption. Spironolactone 100 mg/day, with furosemide 40 mg/day for recurrent ascites.”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])100 mg/day(?![\\w/])"],
   },
   "spironolactone.dose-160-mg": {
@@ -1614,6 +1843,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ily doses of spironolactone and furosemide?, 400 mg of spironolactone and 160 mg of furosemide. ] }, { id: cure,”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])160 mg(?![\\w/])"],
   },
   "spironolactone.dose-160-mgday": {
@@ -1621,6 +1851,7 @@ export const FIGURES = {
     means: "Read in the talks as: “e doses are increased stepwise to a maximum of 400 mg/day of spironolactone and 160 mg/day of furosemide. Weight loss should not exceed abou”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.5", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])160 mg/day(?![\\w/])"],
   },
   "spironolactone.dose-400-mgday": {
@@ -1628,6 +1859,7 @@ export const FIGURES = {
     means: "Read in the talks as: “r transplantation discussed together. Maximum diuretic doses are spironolactone 400 mg/day and furosemide 160 mg/day, with about 2 g/day of”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])400 mg/day(?![\\w/])"],
   },
   "ssm.above-40-kpa": {
@@ -1635,6 +1867,7 @@ export const FIGURES = {
     means: "Read in the talks as: “s or histology, not by a score, line: A spleen stiffness of {ssm}, above 40 kPa without a myeloproliferative neoplasm, is a speci”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\babove\\s+(?:about\\s+)?40 kPa(?![\\w/])"],
   },
   "ssm.ge-55-kpa": {
@@ -1642,6 +1875,7 @@ export const FIGURES = {
     means: "Read in the talks as: “her LSM crosses 10, 15 and 25 kPa. Baveno VIII Fig. 1 prints the SSM cut-off as ≥55 kPa where statement 1.16c says …; the”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.16c", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥55 kPa(?![\\w/])"],
   },
   "ssm.gt-40-kpa": {
@@ -1649,6 +1883,7 @@ export const FIGURES = {
     means: "Read in the talks as: “available, is high because it tracks portal pressure; Baveno VIII counts an SSM >40 kPa as a specific sign of portal hypertension here (8”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 8.44", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>40 kPa(?![\\w/])"],
   },
   "ssm.lt-25-kpa": {
@@ -1656,6 +1891,7 @@ export const FIGURES = {
     means: "Read in the talks as: “edilol (7.16). Without HVPG measurement, an LSM <10 kPa, or <15 kPa with an SSM <25 kPa, may rule out CSPH (7.19). Varices and collateral”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 7.18, 7.16, 7.19, 1.19, 7.19b, 1.14", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<25 kPa(?![\\w/])"],
   },
   "stent.gt-190-cms": {
@@ -1663,6 +1899,7 @@ export const FIGURES = {
     means: "Read in the talks as: “{ id: narrow, title: Stenosed TIPS, note: [ >190 cm/s at the stenosis, <90 elsewhere, Hepatopet”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>190 cm/s(?![\\w/])"],
   },
   "stent.gt-50-cms": {
@@ -1670,6 +1907,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ent velocity <90 or >190 cm/s at the proximal, mid or distal stent, a change of >50 cm/s from the baseline study, and a main portal vein v”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>50 cm/s(?![\\w/])"],
   },
   "stent.lt-90-cms": {
@@ -1677,6 +1915,7 @@ export const FIGURES = {
     means: "Read in the talks as: “In this case the jet at the stenosis is {>190 cm/s} and the rest of the stent {<90 cm/s}; Doppler criteria vary, and venography with pres”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<90 cm/s(?![\\w/])"],
   },
   "stent.range-140-to-170-cms": {
@@ -1684,6 +1923,7 @@ export const FIGURES = {
     means: "Read in the talks as: “n peak velocities were about 140 cm/s proximally, 150 to 185 cm/s mid stent and 140 to 170 cm/s distally (Mitchell et al., 2025). These cut-offs”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])140 to 170 cm/s(?![\\w/])"],
   },
   "stiffness.above-25-kpa": {
@@ -1691,6 +1931,7 @@ export const FIGURES = {
     means: "Read in the talks as: “titute for HVPG measurement at a first visit. The HVPG rises faster above about 25 kPa, where LSM no longer tracks the gradient closely”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\babove\\s+(?:about\\s+)?25 kPa(?![\\w/])"],
   },
   "stiffness.above-40-kpa": {
@@ -1698,6 +1939,7 @@ export const FIGURES = {
     means: "Read in the talks as: “tology, with cirrhosis excluded on an adequate biopsy. A spleen stiffness above 40 kPa counts as specific.', 'psvd-care': 'If he ble”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\babove\\s+(?:about\\s+)?40 kPa(?![\\w/])"],
   },
   "stiffness.cutoff-25-kpa": {
@@ -1705,6 +1947,7 @@ export const FIGURES = {
     means: "Read in the talks as: “H often persists, and the beta-blocker is continued. ], [ Why does the 25 kPa rule-in not apply at a BMI ≥30?, A high LSM”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.14, 1.16", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])25 kPa (?:cut-off|line|reference|rule|threshold|criterion|target)\\b"],
   },
   "stiffness.ge-10-kpa": {
@@ -1712,6 +1955,7 @@ export const FIGURES = {
     means: "Read in the talks as: “fore you call it cirrhosis.', reliable: 'Measure fasting, confirm any value ≥10 kPa, and act on the most recent one. In alcohol-assoc”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥10 kPa(?![\\w/])"],
   },
   "stiffness.ge-25-kpa": {
@@ -1719,6 +1963,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ace him?, In the indeterminate zone: it is not … and not ≥25 kPa. ANTICIPATE …, NICER {fact”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥25 kPa(?![\\w/])"],
   },
   "stiffness.ge-40-kpa": {
@@ -1726,6 +1971,7 @@ export const FIGURES = {
     means: "Read in the talks as: “T and presinusoidal disease such as schistosomiasis. In PVT, a spleen stiffness ≥40 kPa means EGD cannot be spared (Baveno VIII 9.11).”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 9.11", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥40 kPa(?![\\w/])"],
   },
   "stiffness.ge-55-kpa": {
@@ -1733,6 +1979,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ed causes, ANTICIPATE probability …, or spleen stiffness ≥55 kPa), the window for preemptive TIPS and anticoagulat”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥55 kPa(?![\\w/])"],
   },
   "stiffness.gt-50-kpa": {
@@ -1740,6 +1987,7 @@ export const FIGURES = {
     means: "Read in the talks as: “LSM and SSM with the platelet count and the BMI (1.14). Older cut-offs, <21 and >50 kPa, came from the 50 Hz probe in viral hepatitis and”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 7.19b, 1.14", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>50 kPa(?![\\w/])"],
   },
   "stiffness.lt-7-kpa": {
@@ -1747,6 +1995,7 @@ export const FIGURES = {
     means: "Read in the talks as: “through the right lobe. The stiffer the liver, the faster it travels; normal is <7 kPa.', fibrosis: 'Hepatitis B, lost to follow-up.”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<7 kPa(?![\\w/])"],
   },
   "stiffness.range-10-to-15-kpa": {
@@ -1754,6 +2003,7 @@ export const FIGURES = {
     means: "Read in the talks as: “act:lsm.gt-15-kpa} makes it highly likely., notes: Baveno VIII adds that 10 to 15 kPa suggests cACLD, and that the rule-out holds only”.",
     source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])10 to 15 kPa(?![\\w/])"],
   },
   "stiffness.range-15-to-20-kpa": {
@@ -1761,6 +2011,7 @@ export const FIGURES = {
     means: "Read in the talks as: “veno VIII stays indeterminate at 20 to 25 kPa with platelets <150,000/µL and at 15 to 20 kPa with platelets <110,000/µL, and at exactly 15 kPa”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])15 to 20 kPa(?![\\w/])"],
   },
   "stiffness.range-20-to-25-kpa": {
@@ -1768,6 +2019,7 @@ export const FIGURES = {
     means: "Read in the talks as: “VPG can decide. So AASLD presumes CSPH where Baveno VIII stays indeterminate at 20 to 25 kPa with platelets <150,000/µL and at 15 to 20 kPa wi”.",
     source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])20 to 25 kPa(?![\\w/])"],
   },
   "stiffness.range-4-to-6-kpa": {
@@ -1775,6 +2027,7 @@ export const FIGURES = {
     means: "Read in the talks as: “rements, with an IQR/median ratio <30%. A normal liver measures 4 to 6 kPa. Obesity, narrow intercostal spaces and ascites c”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])4 to 6 kPa(?![\\w/])"],
   },
   "surveillance.every-6-months": {
@@ -1782,6 +2035,7 @@ export const FIGURES = {
     means: "Read in the talks as: “bilirubin, creatinine and INR, and chronic disease needs HCC surveillance every 6 months., ask: [ Which step decompresses the l”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bevery\\s+(?:about\\s+)?6 months(?![\\w/])"],
   },
   "terlipressin.dose-2-mg": {
@@ -1789,6 +2043,7 @@ export const FIGURES = {
     means: "Read in the talks as: “es: Terlipressin is a first-line vasoactive drug for acute variceal bleeding (2 mg IV every 4 to 6 hours for the first 24 to 48 hour”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])2 mg(?![\\w/])"],
   },
   "terlipressin.dose-2-to-3-mg": {
@@ -1796,6 +2051,7 @@ export const FIGURES = {
     means: "Read in the talks as: “sin (Baveno VIII 6.18) is preferably given as a continuous infusion starting at 2 to 3 mg in 24 hours, which causes fewer adverse events th”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.18, 6.19", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])2 to 3 mg(?![\\w/])"],
   },
   "terlipressin.every-4-to-6-hours": {
@@ -1803,6 +2059,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ssin is a first-line vasoactive drug for acute variceal bleeding (2 mg IV every 4 to 6 hours for the first 24 to 48 hours, then 1 mg every 4 t”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bevery\\s+(?:about\\s+)?4 to 6 hours(?![\\w/])"],
   },
   "tips.within-1-week": {
@@ -1810,6 +2067,7 @@ export const FIGURES = {
     means: "Read in the talks as: “.33). If the window is missed, a TIPS within 2 weeks for Child–Pugh C or within 1 week for Child–Pugh B may still help (5.32). AASLD 202”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.33, 5.32", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?1 week(?![\\w/])"],
   },
   "tips.within-168-days": {
@@ -1817,6 +2075,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ifaximin started 14 days before a TIPS lowered the incidence of overt HE within 168 days from 53% to 34%, and Baveno VIII advises consider”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.5, 6.16", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?168 days(?![\\w/])"],
   },
   "tips.within-2-weeks": {
@@ -1824,6 +2083,7 @@ export const FIGURES = {
     means: "Read in the talks as: “bsolute contraindications either (5.33). If the window is missed, a TIPS within 2 weeks for Child–Pugh C or within 1 week for Child–Pugh”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.33, 5.32", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?2 weeks(?![\\w/])"],
   },
   "tips.within-24-hours": {
@@ -1831,6 +2091,7 @@ export const FIGURES = {
     means: "Read in the talks as: “th sclerotherapy. 52 of them qualified and were randomized, 26 to a TIPS within 24 hours. Failure rates were 50% in the control arm and 12”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.18, 1.9", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?24 hours(?![\\w/])"],
   },
   "velocity.below-30-cms": {
@@ -1838,6 +2099,7 @@ export const FIGURES = {
     means: "Read in the talks as: “on: 'At about 40% stenosis the PPG crosses 12 mmHg. Portal velocity drops below 30 cm/s at about 50%.', summary: 'Stenosis shows as a”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bbelow\\s+(?:about\\s+)?30 cm/s(?![\\w/])"],
   },
   "velocity.exceed-190-cms": {
@@ -1845,6 +2107,7 @@ export const FIGURES = {
     means: "Read in the talks as: “y.lt-30-cms}. Stenoses form mostly at the hepatic vein end, where a jet exceeds 190 cm/s while velocity in the rest of the stent is low. T”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bexceeds?\\s+(?:about\\s+)?190 cm/s(?![\\w/])"],
   },
   "velocity.ge-15-cms": {
@@ -1852,6 +2115,7 @@ export const FIGURES = {
     means: "Read in the talks as: “Above the baseline means toward the transducer. Normal portal vein velocity is ≥15 cm/s, usually 20 to 40 cm/s. Every case that follows i”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.9", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥15 cm/s(?![\\w/])"],
   },
   "velocity.gt-190-cms": {
@@ -1859,6 +2123,7 @@ export const FIGURES = {
     means: "Read in the talks as: “Signs of TIPS stenosis besides the hepatopetal branch: a stent velocity <90 or >190 cm/s at the proximal, mid or distal stent, a change of”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>190 cm/s(?![\\w/])"],
   },
   "velocity.gt-30-cms": {
@@ -1866,6 +2131,7 @@ export const FIGURES = {
     means: "Read in the talks as: “With the stent patent, main portal vein velocity rises above baseline, usually {>30 cm/s}. A later fall to {<30 cm/s} is one sign of TIPS”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>30 cm/s(?![\\w/])"],
   },
   "velocity.gt-50-cms": {
@@ -1873,6 +2139,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ly, often highest mid stent in 8 mm stents (Mitchell et al., 2025). A change of >50 cm/s from the baseline study also suggests stenosis, a”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>50 cm/s(?![\\w/])"],
   },
   "velocity.lt-15-cms": {
@@ -1880,6 +2147,7 @@ export const FIGURES = {
     means: "Read in the talks as: “inusoidal resistance slows portal flow to {pvVel}. A main portal vein velocity {<15 cm/s}, measured with the angle corrected, supports por”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.9", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<15 cm/s(?![\\w/])"],
   },
   "velocity.lt-16-cms": {
@@ -1887,6 +2155,7 @@ export const FIGURES = {
     means: "Read in the talks as: “ocity is the mean along the vein; the published cut-offs use the peak velocity, <16 cm/s together with a dilated vein (Iranpour 2016; McNa”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<16 cm/s(?![\\w/])"],
   },
   "velocity.lt-30-cms": {
@@ -1894,6 +2163,7 @@ export const FIGURES = {
     means: "Read in the talks as: “, a change of >50 cm/s from the baseline study, and a main portal vein velocity <30 cm/s. Stenoses form mostly at the hepatic vein end, wh”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<30 cm/s(?![\\w/])"],
   },
   "velocity.lt-9-cms": {
@@ -1901,6 +2171,7 @@ export const FIGURES = {
     means: "Read in the talks as: “nous blood directly into the systemic circulation. The model calls any velocity <9 cm/s stasis, and the stagnant-flow warning appears. Sl”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.13", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<9 cm/s(?![\\w/])"],
   },
   "velocity.lt-90-cms": {
@@ -1908,6 +2179,7 @@ export const FIGURES = {
     means: "Read in the talks as: “line: Sample the portal end, the middle and the hepatic vein end. A velocity {<90 cm/s} or {>190 cm/s}, or a change of 50 cm/s from base”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<90 cm/s(?![\\w/])"],
   },
   "velocity.past-190-cms": {
@@ -1915,6 +2187,7 @@ export const FIGURES = {
     means: "Read in the talks as: “is normal here.', narrow: 'Six months on, ascites is back. A focal jet past 190 cm/s, low velocity elsewhere, and the PPG has risen.',”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bpast\\s+(?:about\\s+)?190 cm/s(?![\\w/])"],
   },
   "velocity.range-150-to-185-cms": {
@@ -1922,6 +2195,7 @@ export const FIGURES = {
     means: "Read in the talks as: “rmed patent at venography, mean peak velocities were about 140 cm/s proximally, 150 to 185 cm/s mid stent and 140 to 170 cm/s distally (Mitchell”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])150 to 185 cm/s(?![\\w/])"],
   },
   "velocity.range-20-to-40-cms": {
@@ -1929,6 +2203,7 @@ export const FIGURES = {
     means: "Read in the talks as: “e transducer. Normal portal vein velocity is ≥15 cm/s, usually 20 to 40 cm/s. Every case that follows is read the same way.,”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])20 to 40 cm/s(?![\\w/])"],
   },
   "velocity.range-90-to-190-cms": {
@@ -1936,6 +2211,7 @@ export const FIGURES = {
     means: "Read in the talks as: “}, { id: jet, title: Patent TIPS, note: [ 90 to 190 cm/s at each point, Toward the stent ]”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])90 to 190 cm/s(?![\\w/])"],
   },
   "velocity.under-30-cms": {
@@ -1943,6 +2219,7 @@ export const FIGURES = {
     means: "Read in the talks as: “adient for ascites. On Doppler, a slower main portal vein (conventionally under 30 cm/s, or a clear fall from the baseline study) and int”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["\\bunder\\s+(?:about\\s+)?30 cm/s(?![\\w/])"],
   },
   "volume.gt-5-l": {
@@ -1950,6 +2227,7 @@ export const FIGURES = {
     means: "Read in the talks as: “on). The model has no kidneys, and its circulatory dysfunction needs removal of >5 L without albumin, so it shows the drainage and the”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>5 L(?![\\w/])"],
   },
   "volume.lt-5-l": {
@@ -1957,6 +2235,7 @@ export const FIGURES = {
     means: "Read in the talks as: “acentesis circulatory dysfunction better than saline or synthetic colloids. For <5 L, albumin is optional. LVP is safe in a single ses”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<5 L(?![\\w/])"],
   },
   "weightloss.ge-10-pct": {
@@ -1964,6 +2243,7 @@ export const FIGURES = {
     means: "Read in the talks as: “75% or more. In MASLD-related cACLD, Baveno VIII (2.13) links a weight loss of ≥10% with a fall in LSM of ≥30%. A confirmed change of”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 2.13, 2.6", quote: null },
     check: 'unchecked',
+    scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥10%(?![\\w/])"],
   },
 } as const satisfies Record<string, Fact>;
