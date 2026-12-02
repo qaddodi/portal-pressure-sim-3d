@@ -19,7 +19,7 @@ import { LENS_SHARED } from '../lenses/tokens.copied.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import { PREMULT_OVER } from '../materials/premult.ts';
 import { CEL_LIGHT_UNIT } from '../cel-glsl.ts';
-import { RET_LUMEN_S, RET_CEN_MAX, WALL_TISSUE, type WallTissue } from '../lobule/trichrome.ts';
+import { RET_LUMEN_S, RET_CEN_MAX, STROMA_GLSL, STROMA_N, WALL_TISSUE, type WallTissue } from '../lobule/trichrome.ts';
 import { SHAPE_VS_APPLY, SHAPE_VS_DECL, shapeUniform } from './sinusoid-shape.ts';
 
 // ---- What the Lobule's vessels have behind them under a stain (Mohammad, 2 Dec 2026: "stray pink bands and gaps along the portal venule edge") ----
@@ -35,6 +35,8 @@ export const BEHIND_T_MAX = 0.97, BEHIND_FRONT_H = 0.022;
 export interface BehindUniforms {
   uStr: { value: Texture }; uStrT: { value: Texture }; uStrD: { value: Texture }; uSG: { value: number }; uTG: { value: number }; uVG: { value: number };
   uDet: { value: Vector4 }; uDetHalf: { value: number }; uBehindSide: { value: number };
+  /** The normal stroma (trichrome.ts STROMA_GLSL): the stain's eased amount, the triads' centres and (tract reach, vein radius), in the plate's uv. */
+  uStroma: { value: number }; uStromaC: { value: Vector2[] }; uStromaR: { value: Vector2 };
 }
 const clear = (): DataTexture => { const t = new DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return t; };
 /** The arrival times' texel for 'never' (255, 128, 0, 0 reads as no strand anywhere). */
@@ -42,6 +44,7 @@ const never = (): DataTexture => { const t = new DataTexture(new Uint8Array([255
 export const behindUniforms = (): BehindUniforms => ({
   uStr: { value: clear() }, uStrT: { value: never() }, uStrD: { value: clear() }, uSG: { value: 0 }, uTG: { value: 0 }, uVG: { value: 0 },
   uDet: { value: new Vector4(0, 0, 1, 0) }, uDetHalf: { value: 0 }, uBehindSide: { value: 1 },
+  uStroma: { value: 0 }, uStromaC: { value: Array.from({ length: STROMA_N }, () => new Vector2(-9, -9)) }, uStromaR: { value: new Vector2() },
 });
 
 /** The shader chunk: the uniforms and `retBehind(xy, cyto)`, the colour of the plate there with the strands laid over `cyto`
@@ -56,11 +59,12 @@ uniform float uVG;
 uniform vec4 uDet;
 uniform float uDetHalf;
 uniform float uBehindSide;
+${STROMA_GLSL}
 float behindFront(float t, float p) { return t > 0.995 ? 0.0 : smoothstep(t - ${BEHIND_FRONT_H.toFixed(3)}, t + ${BEHIND_FRONT_H.toFixed(3)}, p); }
 vec3 retBehind(vec2 xy, vec3 cyto) {
   vec2 uv = clamp(xy / uBehindSide + 0.5, 0.0, 1.0);
   vec3 at = texture2D(uStrT, uv).rgb / ${BEHIND_T_MAX.toFixed(2)};
-  float vis = max(max(behindFront(at.r, uSG), behindFront(at.g, uTG)), behindFront(at.b, uVG));
+  float vis = max(max(max(behindFront(at.r, uSG), behindFront(at.g, uTG)), behindFront(at.b, uVG)), stromaVis(uv, at));
   vec4 st = texture2D(uStr, vec2(0.5 + uv.x * 0.5, uv.y));
   vec2 qd = vec2((uv.x - uDet.x) / uDet.z, 1.0 - ((1.0 - uv.y) - uDet.y) / uDet.z);
   vec4 sd = texture2D(uStrD, clamp(qd, 0.0, 1.0));
@@ -410,6 +414,12 @@ uniform float px;
 uniform float uRet;
 uniform float uRetWallK;
 uniform float uRetWallR;
+// (the mouths' centres, local units: the wall's own centre, so its fragments know where they lie across it and round it; varyings in CSS px, as res and px are)
+uniform vec2 uRetCen[${RET_CEN_MAX}];
+uniform float uRetNCen;
+varying vec2 vWallC;
+varying float vWallR;
+varying float vWallW;
 uniform vec2 res;
 uniform vec3 tint;
 uniform float inflate;
@@ -478,9 +488,14 @@ ${SHAPE_VS_APPLY}
   // only a normal that faces sideways on screen pushes the line out: a face toward the viewer (a tile's top, the inner ring of a bevel) stays put, so the hull never folds
   // over the face and draws creases across it
   float w = px;
+  vWallC = vec2(-1e5); vWallR = 0.0; vWallW = 0.0;
   if (uRet > 0.0 && uRetWallK > 0.0) {
     float rW = uRetWallR * length(modelViewMatrix[0].xyz) * abs(projectionMatrix[1][1]) / max(c.w, 1e-5) * res.y * 0.5;
     w = mix(px, max(px, uRetWallK * rW), uRet);
+    vec2 cen = p.xy; float dc = 1e18;
+    for (int i = 0; i < ${RET_CEN_MAX}; i++) { if (float(i) >= uRetNCen) break; vec2 q = p.xy - uRetCen[i]; if (dot(q, q) < dc) { dc = dot(q, q); cen = uRetCen[i]; } }
+    vec4 cc = projectionMatrix * modelViewMatrix * vec4(cen, p.z, 1.0);
+    vWallC = (cc.xy / cc.w * 0.5 + 0.5) * res; vWallR = rW; vWallW = w;
   }
 #ifdef INKR
   // (the tube's own radius on screen, in the units px is in: a hull wider than the strip of tube beside its wall shows only ink, a black sliver. Never more than half the radius, and a line that thins out fades)
@@ -519,19 +534,33 @@ uniform float uRet;
 uniform vec3 uRetHull;
 // (a channel's or a canal's hull wears what is behind it, not a fixed cord pink: cel3d.ts (RET_BEHIND_GLSL))
 uniform float uRetBehindK;
-// (the ductule's epithelium under a stain: its nuclei, uRetDots of them round each mouth (centres uRetCen, uRetNCen of them), in the stain's nuclear colour uRetDotC; 0 dots: a plain wall)
+// (a wall by tissue under a stain, trichrome.ts WALL_TISSUE: where a fragment lies across the wall (0 at the lumen, 1 at its outer edge) and round it, from the wall's centre, the lumen's radius
+//  and the wall's width in CSS px (vWall*, MICRO_INK_VS). The ductule (uRetDots cells): a ring of cuboidal cells, a faint border between each, a round nucleus in each in uRetDotC.
+//  The arteriole: the muscle coat in layers, its outer edge the dark adventitial line uRetEdge. uMicroDpr turns the fragment's device px into CSS px.)
 uniform float uRetDots;
-uniform vec2 uRetCen[${RET_CEN_MAX}];
-uniform float uRetNCen;
 uniform vec3 uRetDotC;
+uniform vec3 uRetEdge;
+uniform float uMicroDpr;
+varying vec2 vWallC;
+varying float vWallR;
+varying float vWallW;
 ${RET_BEHIND_GLSL}
 void main() {
   vec3 hullC = uRetHull;
   if (uRet > 0.0 && uRetBehindK > 0.5) hullC = retBehind(vXY, uRetHull);
-  if (uRet > 0.0 && uRetDots > 0.0) {
-    vec2 d = vec2(1e9);
-    for (int i = 0; i < ${RET_CEN_MAX}; i++) { if (float(i) >= uRetNCen) break; vec2 q = vXY - uRetCen[i]; if (dot(q, q) < dot(d, d)) d = q; }
-    hullC = mix(hullC, uRetDotC, smoothstep(0.3, 0.7, cos(uRetDots * atan(d.y, d.x))));
+  if (uRet > 0.0 && vWallW > 0.0) {
+    vec2 q = gl_FragCoord.xy / max(uMicroDpr, 1.0) - vWallC;
+    float rr = clamp((length(q) - vWallR) / vWallW, 0.0, 1.0), ang = atan(q.y, q.x);
+    if (uRetDots > 0.0) {
+      // (px along the ring's middle from the cell's own middle; |f| 0.5 is the border with the next cell)
+      float f = fract(ang * uRetDots / 6.2831853) - 0.5, arcPx = 6.2831853 / uRetDots * (vWallR + 0.5 * vWallW);
+      hullC = mix(hullC, hullC * 0.78, 1.0 - smoothstep(0.5, 1.2, (0.5 - abs(f)) * arcPx));
+      float nr = min(0.27 * vWallW, 0.3 * arcPx), dn = length(vec2(f * arcPx, (rr - 0.5) * vWallW));
+      hullC = mix(hullC, uRetDotC, 1.0 - smoothstep(nr - 0.6, nr + 0.6, dn));
+    } else {
+      hullC *= 1.0 - 0.09 * (0.5 + 0.5 * cos(rr * 18.849556));
+      hullC = mix(hullC, uRetEdge, smoothstep(0.82, 0.95, rr));
+    }
   }
   if (fadedOut()) discard;
   if (uHole > 0.0 && length(vXY) < uHole) discard;
@@ -642,6 +671,7 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
       uRetWallK: { value: o.ret?.mode === 'wall' ? WALL_TISSUE[o.ret.tissue ?? 'vein'].k : 0 }, uRetWallR: { value: 0 },
       uRetDots: { value: o.ret?.mode === 'wall' ? WALL_TISSUE[o.ret.tissue ?? 'vein'].dots : 0 },
       uRetCen: { value: Array.from({ length: RET_CEN_MAX }, () => new Vector2()) }, uRetNCen: { value: 0 }, uRetDotC: { value: o.ret?.u.ductNuc ?? new Color() },
+      uRetEdge: { value: o.ret?.u.hullWall ?? new Color() }, uMicroDpr: MICRO_DPR,
       uRetBehindK: { value: o.ret && o.ret.mode !== 'wall' ? 1 : 0 }, ...(o.ret?.u.behind ?? NO_BEHIND) },
     side: DoubleSide, transparent: !!o.transparent, depthWrite: !o.transparent, ...PREMULT_OVER,
     // (the hull's faces toward the viewer sit INK_BACK behind the shape's own in the vertex shader, but that is a share of the eye's distance: where the depth buffer cannot tell the two apart, a flat top such as the

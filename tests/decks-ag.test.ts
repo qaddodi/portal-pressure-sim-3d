@@ -1,5 +1,6 @@
 // Batch B13a: decks A to G. The copy is the 2D app's (words, steps, camera names), every slide has a camera and a dependency list, no field of a 2D slide is
 // dropped, and every {number} in the words is the engine's, printed as the 2D app prints it.
+import { OWN_3D_SLIDES } from '../src/parity/own-slides.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { varixFloorWord } from '../src/ui/cuts.ts';
 import { test } from 'node:test';
@@ -35,10 +36,12 @@ test('the batch is the 14 decks whose ids run A to G, all of the 2D inventory\'s
   assert.deepEqual([...AG_IDS].sort(), inv.map((d) => d.id).sort());
   assert.equal(decks.length, 14);
   for (const d of decks) {
-    assert.deepEqual(d.slides.map((s) => s.id), inventory.decks.find((x) => x.id === d.id)!.slides.map((s) => s.id), `${d.id}: the slide ids and their order are the 2D app's`);
+    // (the slides the 3D talk added have no 2D row: own-slides.ts)
+    const own = d.slides.filter((s) => !OWN_3D_SLIDES.includes(`${d.id}/${s.id}`));
+    assert.deepEqual(own.map((s) => s.id), inventory.decks.find((x) => x.id === d.id)!.slides.map((s) => s.id), `${d.id}: the slide ids and their order are the 2D app's`);
   }
-  assert.equal(slides.length, 167);
-  for (const { deck, slide } of slides) assert.ok(inventory.rows.some((r) => r.id === `slide:${deck.id}/${slide.id}`), `${deck.id}/${slide.id} has an inventory row`);
+  assert.equal(slides.length, 167 + 2);   // (PARTO and CARTO, 2 Dec 2026)
+  for (const { deck, slide } of slides) assert.ok(OWN_3D_SLIDES.includes(`${deck.id}/${slide.id}`) || inventory.rows.some((r) => r.id === `slide:${deck.id}/${slide.id}`), `${deck.id}/${slide.id} has an inventory row`);
   assert.ok(isAgDeck('albumin') && !isAgDeck('hvpg'));
 });
 
@@ -89,14 +92,16 @@ test('Circuit slides carry a circuit camera, lobule slides a lobule camera, the 
 
 // ---- the model's steps and the numbers ----
 /** The index of the slide whose engine state slide i shows: its own, or the last before it that changed the model (the first slide always has its own). */
+/** The deck's slides the 2D app has (the fixtures below are 2D's: a slide the 3D talk added, own-slides.ts, has no row there). */
+const twoD = (d: CopiedDeck): CopiedSlide[] => d.slides.filter((s) => !OWN_3D_SLIDES.includes(`${d.id}/${s.id}`));
 const stateOf = (slides: readonly CopiedSlide[]): number[] => { let last = 0; return slides.map((s, i) => (changes(s) || i === 0 ? (last = i) : last)); };
 
 test('the chain is the 2D presenter\'s own rule (the outline first, then a step per slide), and the fixture has the same slides', () => {
   for (const d of decks) {
-    const chain = chainOf(d.slides), own = stateOf(d.slides), fx = nums.decks[d.id]!;
-    assert.equal(chain.length, d.slides.length + 1);
-    assert.deepEqual(fx.slides.map((s) => s.id), d.slides.map((s) => s.id), d.id);
-    d.slides.forEach((s: CopiedSlide, i) => {
+    const chain = chainOf(twoD(d)), own = stateOf(twoD(d)), fx = nums.decks[d.id]!;
+    assert.equal(chain.length, twoD(d).length + 1);
+    assert.deepEqual(fx.slides.map((s) => s.id), twoD(d).map((s) => s.id), d.id);
+    twoD(d).forEach((s: CopiedSlide, i) => {
       assert.equal(fx.slides[i]!.models, changes(s) || i === 0, `${d.id}/${s.id}: the fixture and the steps agree on which slides move the model`);
       assert.equal(JSON.stringify(fx.slides[own[i]!]!.fp), JSON.stringify(fx.slides[i]!.fp), `${d.id}/${s.id} shows the state of slide ${own[i]}`);
     });
@@ -114,8 +119,8 @@ test('every {number} in a slide\'s words is a reading the engine gives, printed 
       assert.equal(b.kind === 'value' ? (b.at ? 'tile-at' : 'tile') : b.kind === 'cut' ? 'cutoff' : b.kind, tk.kind, where);
       if (b.kind !== 'value') continue;
       assert.ok(tk.shown, `${where}: the engine gives no number for it`);
-      const slideId = tk.where.startsWith('check') ? d.slides.at(-1)!.id : tk.where.split(/[.[]/)[0]!;
-      const own = stateOf(d.slides), idx = (id: string) => d.slides.findIndex((s) => s.id === id);
+      const slideId = tk.where.startsWith('check') ? twoD(d).at(-1)!.id : tk.where.split(/[.[]/)[0]!;
+      const own = stateOf(twoD(d)), idx = (id: string) => twoD(d).findIndex((s) => s.id === id);
       const fp = fx.slides[b.at ? idx(b.at) : own[idx(slideId)]!]!.fp;
       // (28 Nov review: a varix under the engine's 2.5 mm cut-off is the vein's own caliber and prints "None", never a size)
       assert.equal(valueText(b.key, fp, b.whole), varixFloorWord(b.key, fp[b.key] as number) ?? tk.shown, where);

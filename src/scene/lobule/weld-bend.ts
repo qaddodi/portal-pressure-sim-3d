@@ -11,7 +11,8 @@ import { splayCourses } from './weld-splay.ts';
 import type { V3, WeldCourse } from './welds.ts';
 
 /** The arteriole's and the bile duct's mouths are drawn this much wider than their tube (the scene's HA_K and BD_K). */
-export const HA_K = 1.7, BD_K = 1.4;
+import { HA_K, BD_K } from './widths.ts';
+export { HA_K, BD_K };
 /** The heights the scene lays its tubes at (lobule3d.ts LZ.tube and OVER_Z; tests/lobule-drawn-source.test.ts holds them equal): the splay turns arms in 3D, so the bend sees the same heights the planner does. */
 export const Z_TUBE = 0.008, Z_OVER = 0.028;
 const hyp = Math.hypot;

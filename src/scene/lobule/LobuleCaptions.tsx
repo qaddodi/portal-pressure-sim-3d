@@ -21,6 +21,7 @@ import { restyle, writeTone } from '../labels/roll.ts';
 import { toneCss } from '../../ui/deck/figure-plan.ts';
 import { LS, baselineAt, fontPx, lookVars, typeVars } from '../labels/type.ts';
 import { keyStates } from '../labels/unit-rule.ts';
+import { stainGoal } from './trichrome.ts';
 import { type CapMeta, buildLobuleCaptions, lobuleLabelView, readingSig, readingText } from './captions.ts';
 import { footBlocker, useFootNote } from '../../ui/shell/foot-note.ts';
 import { creditClaim } from '../labels/credit-claim.ts';
@@ -110,7 +111,7 @@ export function LobuleCaptions() {
       const ROOM = 64;   // (a tract takes the names only with room round it for them: the venule at least this far inside the view)
       const inView = (x: number, y: number) => x > vw.x0 + ROOM && x < vw.x1 - ROOM && y > vw.y0 + ROOM && y < vw.y1 - ROOM && !bl.some((b) => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1);
       const built = buildLobuleCaptions({
-        proj, vp, measure, net: cel.lobule.net, layers: { zones: L.zones, lymph: L.lymph }, oxygen: cel.lobule.currentLens === 'oxygen', hide: !m, inView,
+        proj, vp, measure, net: cel.lobule.net, layers: { zones: L.zones, lymph: L.lymph, stain: stainGoal(L) !== null }, oxygen: cel.lobule.currentLens === 'oxygen', hide: !m, inView,
         unit: onSlide(), pUnit: pUnit(), must: new Set(useFigure.getState().reads),
       });
       const items = level === 'none' ? built.items.filter((it) => it.id.startsWith('z:')) : built.items;

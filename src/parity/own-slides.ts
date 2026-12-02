@@ -7,10 +7,12 @@ import type { Row } from './claim.ts';
 export const OWN_3D_SLIDES: readonly string[] = [
   'varices/gastric', 'varices/redwale', 'varices/primary', 'varices/secondary',
   // (the trichrome teaching slides: Mohammad, 30 Nov 2026, "integrate the trichrome in some slides ... with some teaching points")
+  // (PARTO and CARTO, the gastrorenal shunt's other two closures: Mohammad, 2 Dec 2026, "Yes should get everything")
+  'gastric-varices/parto', 'gastric-varices/carto',
   'lobule/stain', 'lobule/schisto-stain', 'lobule/cirr-stain', 'lobule/sos-stain', 'ncph/psvd-stain',
 ];
-/** The batch that carries a deck's slides: H to P is B13b, R to W B13c. */
-const batchOf = (id: string): string => (/^[h-p]/i.test(id) ? 'B13b' : 'B13c');
+/** The batch that carries a deck's slides: A to G is B13a, H to P B13b, R to W B13c. */
+const batchOf = (id: string): string => (/^[a-g]/i.test(id) ? 'B13a' : /^[h-p]/i.test(id) ? 'B13b' : 'B13c');
 export const OWN_SLIDE_ROWS: readonly Row[] = OWN_3D_SLIDES.map((id) => (
   { id: `slide:${id}`, area: 'slide', batch: batchOf(id), label: `${id.split('/')[1]} (a slide the 3D talk adds)` }
 ));
