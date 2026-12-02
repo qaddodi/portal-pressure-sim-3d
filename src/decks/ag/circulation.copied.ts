@@ -242,7 +242,7 @@ const CIRCULATION_DATA: CopiedDeck = {
    ],
    "kicker": "Definition",
    "site": "sin",
-   "title": "In sinusoidal portal hypertension, the HVPG is above 5 mmHg",
+   "title": "In sinusoidal portal hypertension, the HVPG is above {fact:hvpg.above-5-mmhg}",
    "vignette": "A 52-year-old man with hepatitis C cirrhosis comes to his first hepatology visit. He has never bled or had ascites, and his platelets are 90,000/µL.",
    "line": "In this case of compensated cirrhosis, the HVPG is {hvpg}. An HVPG >5 to {fact:hvpg.lt-10-mmhg} is subclinical; from 10 mmHg varices and ascites become possible and risk rises.",
    "notes": "Portal hypertension is a portal pressure gradient {fact:gradient.gt-5-mmhg}; in cirrhosis it is measured as the HVPG. An HVPG {fact:csph.hvpg} is clinically significant portal hypertension (CSPH); the decompensation it makes possible includes variceal bleeding and encephalopathy as well as ascites. From about 12 mmHg the risk of variceal bleeding rises. In this cirrhotic liver the largest pressure drop is across the sinusoids. The HVPG measures that drop, so it defines portal hypertension only where the resistance is sinusoidal. In presinusoidal portal hypertension (portal vein thrombosis, schistosomiasis, portosinusoidal vascular disorder) the resistance lies upstream of the wedged pressure and the HVPG can be normal while the portal pressure is high.",

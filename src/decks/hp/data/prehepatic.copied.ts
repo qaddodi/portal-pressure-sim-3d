@@ -98,7 +98,7 @@ const DECK_DATA: CopiedDeck = {
    "vignette": "A 39-year-old woman with homozygous factor V Leiden who takes an OCP has had 4 days of constant periumbilical pain. Her liver tests and platelet count are normal.",
    "caseQ": "Will her HVPG be elevated?",
    "line": "Portal pressure rises steeply upstream of the thrombus; contrast CT confirms the thrombus and shows any extension into the superior mesenteric vein, which risks mesenteric ischemia.",
-   "notes": "Source: Baveno VIII 9.2, 9.6 to 9.8. Acute portal vein thrombosis presents with abdominal pain, sometimes fever, or is found incidentally on imaging. Doppler ultrasound is the first-line test, and multiphase CT also assesses local factors (9.2). Look for a cause: a myeloproliferative neoplasm (test for JAK2), an inherited thrombophilia, local inflammation (pancreatitis, appendicitis, diverticulitis), abdominal surgery or cirrhosis (9.4, 9.5). With superior mesenteric extension, look for clinical and radiological signs of intestinal ischemia (9.7). Without cirrhosis, recent PVT rarely resolves spontaneously, and recanalization is more likely the earlier anticoagulation is started, so therapeutic anticoagulation is started at once (9.6) and continued for at least 6 months (9.8).",
+   "notes": "Source: Baveno VIII 9.2, 9.6 to 9.8. Acute portal vein thrombosis presents with abdominal pain, sometimes fever, or is found incidentally on imaging. Doppler ultrasound is the first-line test, and multiphase CT also assesses local factors (9.2). Look for a cause: a myeloproliferative neoplasm (test for JAK2), an inherited thrombophilia, local inflammation (pancreatitis, appendicitis, diverticulitis), abdominal surgery or cirrhosis (9.4, 9.5). With superior mesenteric extension, look for clinical and radiological signs of intestinal ischemia (9.7). Without cirrhosis, recent PVT rarely resolves spontaneously, and recanalization is more likely the earlier anticoagulation is started, so therapeutic anticoagulation is started at once (9.6) and continued for at least {fact:anticoagulation.atleast-6-months} (9.8).",
    "ask": [
     "What does Doppler show in acute occlusive PVT?",
     "No flow in the main portal vein; an acute thrombus can be nearly anechoic, so the absent color Doppler signal matters more than the grayscale image. Doppler is the first-line test and multiphase CT confirms it (Baveno VIII 9.2)."
@@ -126,7 +126,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "pre",
    "title": "CT grades the occlusion by the remnant lumen",
    "line": "On CT, occlusion is graded by the remnant portal lumen. Here no lumen remains, a complete occlusion; a remnant lumen {>=50%} would be minimal occlusion.",
-   "notes": "Doppler suggests the thrombus and multiphase CT confirms it (Baveno VIII 9.2). By the VALDIG criteria the remnant lumen (RL) is a percentage of the largest diameter of the vein, read on CT or MRI in the portal venous phase, in a plane strictly perpendicular to the main portal vein (9.3). Partial occlusion is an RL under 50% but not 0%, and complete occlusion an RL of 0%. The model does not draw the percentage; it is read on imaging. Drag Clot size on the previous slide to see the Doppler change as the lumen narrows.",
+   "notes": "Doppler suggests the thrombus and multiphase CT confirms it (Baveno VIII 9.2). By the VALDIG criteria the remnant lumen (RL) is a percentage of the largest diameter of the vein, read on CT or MRI in the portal venous phase, in a plane strictly perpendicular to the main portal vein (9.3). Partial occlusion is an RL under {fact:share.under-50-pct} but not 0%, and complete occlusion an RL of 0%. The model does not draw the percentage; it is read on imaging. Drag Clot size on the previous slide to see the Doppler change as the lumen narrows.",
    "ask": [
     "CT shows a remnant portal lumen of 40%. How is the occlusion graded?",
     "Partial: the remnant lumen is {fact:share.lt-50-pct} but not 0%. Minimal is {fact:share.ge-50-pct}; complete is 0%."
@@ -208,7 +208,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "pre",
    "title": "Early anticoagulation can recanalize the portal vein",
    "line": "Start anticoagulation at once and continue it for {fact:interval.ge-6-months}; here the vein recanalizes and the PPG falls to {ppg}.",
-   "notes": "Source: Baveno VIII 9.6, 9.8. In recent PVT without cirrhosis the thrombus rarely resolves spontaneously and recanalization follows early treatment, so anticoagulation is given at a therapeutic dose (9.6, strong), and the minimum duration is also a strong recommendation (9.8, strong). The thrombophilia workup should not delay it. Baveno VIII and AASLD 2024 give no recanalization rate, but EASL 2025 does: in a European prospective study of recent PVT without cirrhosis, anticoagulation recanalized the portal vein in 39%, the splenic vein in 80% and the superior mesenteric vein in 73%, and splenic vein obstruction and ascites predicted failure; in a retrospective study recanalization was 62% when treatment began within a week of symptoms and under 20% when later. In the model the thrombus clears completely over 6 months, the favorable case, not the average; untreated, it persists, and within 6 months the varices enlarge, splenomegaly develops and the platelet count falls: the cavernous transformation of a later slide.",
+   "notes": "Source: Baveno VIII 9.6, 9.8. In recent PVT without cirrhosis the thrombus rarely resolves spontaneously and recanalization follows early treatment, so anticoagulation is given at a therapeutic dose (9.6, strong), and the minimum duration is also a strong recommendation (9.8, strong). The thrombophilia workup should not delay it. Baveno VIII and AASLD 2024 give no recanalization rate, but EASL 2025 does: in a European prospective study of recent PVT without cirrhosis, anticoagulation recanalized the portal vein in 39%, the splenic vein in 80% and the superior mesenteric vein in 73%, and splenic vein obstruction and ascites predicted failure; in a retrospective study recanalization was 62% when treatment began within a week of symptoms and under {fact:share.under-20-pct} when later. In the model the thrombus clears completely over 6 months, the favorable case, not the average; untreated, it persists, and within {fact:interval.within-6-months} the varices enlarge, splenomegaly develops and the platelet count falls: the cavernous transformation of a later slide.",
    "ask": [
     "How long is anticoagulation continued for recent PVT without cirrhosis?",
     "{fact:interval.ge-6-months}, started as soon as possible (Baveno VIII 9.6, 9.8); long term when a permanent major risk factor remains (9.10)."
@@ -512,7 +512,7 @@ const DECK_DATA: CopiedDeck = {
     "lead": "In cirrhosis, a recent thrombus under half the lumen with no anticoagulant.",
     "rule": "Baveno VIII 9.22, 9.26, 9.27",
     "rows": [
-     "**Repeat imaging** within 6 weeks, then every 3 months",
+     "**Repeat imaging** within {fact:imaging.within-6-weeks}, then every {fact:imaging.every-3-months}",
      "If the thrombus **progresses**, start anticoagulation",
      "**TIPS** for main portal vein thrombosis that does not improve",
      "**TIPS first** if anticoagulation is contraindicated"
@@ -522,11 +522,11 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Before anticoagulation",
    "site": "pre",
    "title": "A recent thrombus over half the lumen is anticoagulated; a smaller one is monitored",
-   "line": "This thrombus fills more than half the trunk, so anticoagulate at once. Only a smaller thrombus is left untreated: repeat imaging within 6 weeks, then every 3 months, and start anticoagulation if it progresses; main portal vein thrombosis that does not improve may need TIPS.",
+   "line": "This thrombus fills more than half the trunk, so anticoagulate at once. Only a smaller thrombus is left untreated: repeat imaging within {fact:imaging.within-6-weeks}, then every {fact:imaging.every-3-months}, and start anticoagulation if it progresses; main portal vein thrombosis that does not improve may need TIPS.",
    "notes": "Baveno VIII 9.22: that surveillance of an untreated PVT in cirrhosis applies especially to patients listed for transplant, and anticoagulation on progression is a weak recommendation. 9.26: TIPS can be considered there in patients with complications of portal hypertension and in transplant candidates. 9.27: with a contraindication to anticoagulation, TIPS may be considered first for those complications (weak). 9.28: after TIPS, routine anticoagulation is not recommended. If an anticoagulant is chosen, 9.25 names no preferred DOAC, and 9.23 says to weigh age, frailty, renal function, decompensation and platelets <50,000/µL case by case. If variceal bleeding occurs with PVT, manage it as in patients without PVT; TIPS with portal vein recanalization is for selected patients with ascites, documented progression or transplant candidacy (5.45).",
    "ask": [
     "A patient with cirrhosis has a recent portal trunk thrombus filling more than half the lumen. What is done, and what if it fills less?",
-    "Anticoagulate: Baveno VIII advises it for a recent complete or {fact:share.gt-50-pct} trunk thrombus. A smaller thrombus is monitored: imaging within 6 weeks, then every 3 months, and anticoagulation if it progresses (9.22)."
+    "Anticoagulate: Baveno VIII advises it for a recent complete or {fact:share.gt-50-pct} trunk thrombus. A smaller thrombus is monitored: imaging within {fact:imaging.within-6-weeks}, then every {fact:imaging.every-3-months}, and anticoagulation if it progresses (9.22)."
    ]
   },
   {
@@ -566,8 +566,8 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Anticoagulation",
    "site": "sin",
    "title": "Anticoagulation recanalizes the portal vein over months",
-   "line": "In cirrhosis, anticoagulation can recanalize the portal vein within 6 months; here the portal pressure falls to {pv}.",
-   "notes": "Source: Baveno VIII 9.18 to 9.21. Baveno VIII advises anticoagulation for transplant candidates with any PVT (9.18), and considers it for recent partial ({fact:share.lt-50-pct} remnant lumen) or complete thrombosis of the main portal vein and for symptomatic PVT (9.19). Transplant candidates continue it until transplant; other patients receive at least six months, and long-term use is considered whether or not the vein recanalizes (9.20). If it is stopped, imaging at 1 month and then every 3 months looks for recurrence or progression (9.21). Baveno VIII and AASLD 2024 give no recanalization rate for cirrhosis; EASL 2025 does. In a meta-analysis of 353 patients, anticoagulation gave recanalization in 71% against 42% without it, and complete recanalization in 53% against 33%, with less progression (9% against 33%); an individual-patient meta-analysis of 500 patients with mostly non-occlusive PVT gave 58% against 33%, and anticoagulation lowered all-cause mortality (subdistribution HR 0.6), independent of recanalization, which is a reason to treat. AASLD 2020 adds that PVT in cirrhosis recanalizes spontaneously in up to 40%.",
+   "line": "In cirrhosis, anticoagulation can recanalize the portal vein within {fact:anticoagulation.within-6-months}; here the portal pressure falls to {pv}.",
+   "notes": "Source: Baveno VIII 9.18 to 9.21. Baveno VIII advises anticoagulation for transplant candidates with any PVT (9.18), and considers it for recent partial ({fact:share.lt-50-pct} remnant lumen) or complete thrombosis of the main portal vein and for symptomatic PVT (9.19). Transplant candidates continue it until transplant; other patients receive at least six months, and long-term use is considered whether or not the vein recanalizes (9.20). If it is stopped, imaging at 1 month and then every {fact:imaging.every-3-months} looks for recurrence or progression (9.21). Baveno VIII and AASLD 2024 give no recanalization rate for cirrhosis; EASL 2025 does. In a meta-analysis of 353 patients, anticoagulation gave recanalization in 71% against 42% without it, and complete recanalization in 53% against 33%, with less progression (9% against 33%); an individual-patient meta-analysis of 500 patients with mostly non-occlusive PVT gave 58% against 33%, and anticoagulation lowered all-cause mortality (subdistribution HR 0.6), independent of recanalization, which is a reason to treat. AASLD 2020 adds that PVT in cirrhosis recanalizes spontaneously in up to 40%.",
    "ask": [
     "The portal vein has recanalized after 6 months of anticoagulation in cirrhosis. Must anticoagulation be stopped?",
     "No. Baveno VIII 9.20: continue for {fact:interval.ge-6-months}, and consider long-term use whether or not the vein recanalizes; transplant candidates continue until transplant."
@@ -622,7 +622,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Portal pressure tracked the thrombus; the HVPG did not follow it",
    "line": "The gap between the portal pressure and WHVP lines is the pressure drop across the thrombus; imaging, not the HVPG, shows whether the vein has recanalized.",
-   "notes": "The chart plots portal pressure, WHVP, FHVP and the HVPG at each step. The imaging is Doppler or CT, and after anticoagulation is stopped, Baveno VIII 9.21 sets it at 1 month and then every 3 months.",
+   "notes": "The chart plots portal pressure, WHVP, FHVP and the HVPG at each step. The imaging is Doppler or CT, and after anticoagulation is stopped, Baveno VIII 9.21 sets it at 1 month and then every {fact:anticoagulation.every-3-months}.",
    "ask": [
     "How is recanalization checked?",
     "By repeat imaging, Doppler or CT, not by the HVPG, which does not follow the thrombus."

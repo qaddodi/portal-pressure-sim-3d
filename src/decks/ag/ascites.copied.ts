@@ -29,7 +29,7 @@ const ASCITES_DATA: CopiedDeck = {
   ],
   [
    "When is ascites called refractory?",
-   "It recurs within 4 weeks of LVP despite maximum diuretic doses and sodium restriction, or diuretics cannot be given because of AKI, hyponatremia or hyperkalemia."
+   "It recurs within {fact:recurs.within-4-weeks} of LVP despite maximum diuretic doses and sodium restriction, or diuretics cannot be given because of AKI, hyponatremia or hyperkalemia."
   ],
   [
    "Ten days after a 6 L paracentesis with albumin, tense ascites has reaccumulated on full-dose diuretics. What has not changed?",
@@ -526,10 +526,10 @@ const ASCITES_DATA: CopiedDeck = {
    "kicker": "Large-volume paracentesis",
    "title": "Give albumin with a paracentesis of {fact:albumin.gt-5-l}",
    "line": "LVP drains the whole 6 L, and the portal pressure falls slightly. When {fact:volume.gt-5-l} is removed, give {fact:albumin.lvp.dose|pill} of albumin per liter of ascites removed.",
-   "notes": "In the model, albumin raises the serum albumin and the plasma oncotic pressure, and the ascites reaccumulates more slowly on \"Ascites returns in two weeks\". The model shows only the albumin: the serum albumin tile rises from 2.4 g/dL. It has no renin, serum sodium or renal function, which is where post-paracentesis circulatory dysfunction shows, and in patients the heart rate and blood pressure barely change, so there is no button to compare with and without albumin. For this LVP of about 6 L, give about 35 to 45 g of 20% albumin, during or after the procedure; it prevents post-paracentesis circulatory dysfunction better than saline or synthetic colloids. For {fact:volume.lt-5-l}, albumin is optional. LVP is safe in a single session of a few hours. The slight fall in portal pressure comes from the lower IAP, and the variceal pressure falls with it. After removal of {fact:volume.gt-5-l}, splanchnic vasodilation worsens and the effective arterial blood volume falls over the following days: post-paracentesis circulatory dysfunction, with a rise in plasma renin, hyponatremia, AKI and faster reaccumulation of ascites.",
+   "notes": "In the model, albumin raises the serum albumin and the plasma oncotic pressure, and the ascites reaccumulates more slowly on \"Ascites returns in two weeks\". The model shows only the albumin: the serum albumin tile rises from 2.4 g/dL. It has no renin, serum sodium or renal function, which is where post-paracentesis circulatory dysfunction shows, and in patients the heart rate and blood pressure barely change, so there is no button to compare with and without albumin. For this LVP of about 6 L, give about {fact:drug.dose-35-to-45-g} of 20% albumin, during or after the procedure; it prevents post-paracentesis circulatory dysfunction better than saline or synthetic colloids. For {fact:volume.lt-5-l}, albumin is optional. LVP is safe in a single session of a few hours. The slight fall in portal pressure comes from the lower IAP, and the variceal pressure falls with it. After removal of {fact:volume.gt-5-l}, splanchnic vasodilation worsens and the effective arterial blood volume falls over the following days: post-paracentesis circulatory dysfunction, with a rise in plasma renin, hyponatremia, AKI and faster reaccumulation of ascites.",
    "ask": [
     "Why give albumin rather than saline after a 6 L paracentesis, and how much?",
-    "It prevents post-paracentesis circulatory dysfunction better: less AKI, less hyponatremia, slower reaccumulation. About 36 to 48 g, at {fact:albumin.lvp.dose} per liter of ascites removed."
+    "It prevents post-paracentesis circulatory dysfunction better: less AKI, less hyponatremia, slower reaccumulation. About {fact:drug.dose-36-to-48-g}, at {fact:albumin.lvp.dose} per liter of ascites removed."
    ],
    "procedure": "paracentesis"
   },
@@ -565,7 +565,7 @@ const ASCITES_DATA: CopiedDeck = {
    "notes": "The liver and intestine still produce more lymph than the lymphatics can drain, and it keeps weeping from the liver surface.",
    "ask": [
     "The ascites has reaccumulated two weeks after LVP. Is this refractory ascites?",
-    "No: he has had no diuretics. Ascites is refractory when it recurs within 4 weeks despite maximum diuretic doses and sodium restriction, or when diuretics cannot be given."
+    "No: he has had no diuretics. Ascites is refractory when it recurs within {fact:recurs.within-4-weeks} despite maximum diuretic doses and sodium restriction, or when diuretics cannot be given."
    ]
   },
   {
@@ -601,11 +601,11 @@ const ASCITES_DATA: CopiedDeck = {
    ],
    "kicker": "Treatment",
    "title": "Diuretics counter renal sodium retention",
-   "line": "Spironolactone with furosemide and a 2 g/day sodium restriction produce a natriuresis, so less sodium and water are retained and the ascites stabilizes at {asc}.",
-   "notes": "The model has no kidneys, so here diuretics simply raise peritoneal reabsorption. Spironolactone 100 mg/day, with furosemide 40 mg/day for recurrent ascites. EASL advises spironolactone alone for a first episode, adding furosemide if weight loss is slow or hyperkalemia develops. Both are increased in a 100:40 ratio to 400 and 160 mg/day. That sodium restriction is about 5 g of salt; there is no fluid restriction unless the serum sodium is <125 mEq/L. Aim for a weight loss of up to 0.5 kg/day without peripheral edema, 1 kg/day with it. Reduce or stop for AKI, a serum sodium <125 mEq/L, hepatic encephalopathy or muscle cramps. Diuresis also concentrates the ascites, so its total protein rises.",
+   "line": "Spironolactone with furosemide and a {fact:furosemide.dose-2-gday} sodium restriction produce a natriuresis, so less sodium and water are retained and the ascites stabilizes at {asc}.",
+   "notes": "The model has no kidneys, so here diuretics simply raise peritoneal reabsorption. Spironolactone {fact:spironolactone.dose-100-mgday}, with furosemide {fact:furosemide.dose-40-mgday} for recurrent ascites. EASL advises spironolactone alone for a first episode, adding furosemide if weight loss is slow or hyperkalemia develops. Both are increased in a 100:40 ratio to 400 and {fact:drug.dose-160-mgday}. That sodium restriction is about {fact:sodium.dose-5-g} of salt; there is no fluid restriction unless the serum sodium is <125 mEq/L. Aim for a weight loss of up to 0.5 kg/day without peripheral edema, 1 kg/day with it. Reduce or stop for AKI, a serum sodium <125 mEq/L, hepatic encephalopathy or muscle cramps. Diuresis also concentrates the ascites, so its total protein rises.",
    "ask": [
     "Starting doses of spironolactone and furosemide?",
-    "Spironolactone 100 mg/day, with furosemide 40 mg/day for recurrent ascites; both are increased in a 100:40 ratio to 400 and 160 mg/day."
+    "Spironolactone {fact:spironolactone.dose-100-mgday}, with furosemide {fact:furosemide.dose-40-mgday} for recurrent ascites; both are increased in a 100:40 ratio to 400 and {fact:drug.dose-160-mgday}."
    ]
   },
   {
@@ -626,16 +626,16 @@ const ASCITES_DATA: CopiedDeck = {
     "ticks": false,
     "lead": "Either one makes it refractory.",
     "rows": [
-     "Recurs **within 4 weeks** on **maximum diuretic doses** and **sodium restriction**",
+     "Recurs **within {fact:recurs.within-4-weeks}** on **maximum diuretic doses** and **sodium restriction**",
      "Or **diuretics cannot be given** (AKI, hyponatremia, hyperkalemia)"
     ]
    },
    "kicker": "Refractory ascites",
    "title": "Refractory ascites recurs despite maximum diuretic therapy",
-   "line": "Ascites is refractory when it recurs within 4 weeks of LVP despite maximum diuretic doses, or when diuretics cannot be given. Here it stabilizes at {asc}: not refractory.",
-   "notes": "Sources: the International Ascites Club definition of refractory ascites, which EASL and AASLD use; Baveno VIII 6.3 and 6.4 for TIPS. Patients with recurrent or refractory ascites should be considered for a TIPS, with the TIPS and liver transplantation discussed together. Maximum diuretic doses are spironolactone 400 mg/day and furosemide 160 mg/day, with about 2 g/day of sodium; diuretics cannot be given when they must be stopped for AKI, a serum sodium <125 mEq/L, hyperkalemia or hepatic encephalopathy. Baveno VIII names refractory ascites without defining it, so the definition here is the International Ascites Club's.",
+   "line": "Ascites is refractory when it recurs within {fact:recurs.within-4-weeks} of LVP despite maximum diuretic doses, or when diuretics cannot be given. Here it stabilizes at {asc}: not refractory.",
+   "notes": "Sources: the International Ascites Club definition of refractory ascites, which EASL and AASLD use; Baveno VIII 6.3 and 6.4 for TIPS. Patients with recurrent or refractory ascites should be considered for a TIPS, with the TIPS and liver transplantation discussed together. Maximum diuretic doses are spironolactone {fact:spironolactone.dose-400-mgday} and furosemide {fact:furosemide.dose-160-mgday}, with about {fact:furosemide.dose-2-gday} of sodium; diuretics cannot be given when they must be stopped for AKI, a serum sodium <125 mEq/L, hyperkalemia or hepatic encephalopathy. Baveno VIII names refractory ascites without defining it, so the definition here is the International Ascites Club's.",
    "ask": [
-    "Ascites recurs three weeks after LVP, on spironolactone 400 mg/day and furosemide 160 mg/day. What is the label, and what do you consider?",
+    "Ascites recurs three weeks after LVP, on spironolactone {fact:spironolactone.dose-400-mgday} and furosemide {fact:furosemide.dose-160-mgday}. What is the label, and what do you consider?",
     "Refractory ascites. Consider a TIPS and discuss transplantation, if there is no recurrent hepatic encephalopathy, heart failure or severe pulmonary hypertension."
    ]
   },
@@ -704,7 +704,7 @@ const ASCITES_DATA: CopiedDeck = {
    "kicker": "Refractory ascites",
    "title": "If his ascites becomes refractory, a TIPS can control it",
    "line": "A TIPS lowers the portal pressure gradient (PPG) to {ppg}, and here the ascites falls over weeks to {asc}. The main risk is hepatic encephalopathy, so consider rifaximin before the TIPS.",
-   "notes": "Sinusoidal pressure falls, so less lymph forms; in exchange, portal perfusion of the liver falls. In recurrent or refractory ascites, a covered TIPS improves survival over repeated paracentesis in selected patients (Baveno VIII 6.3). In the trial by Bureau et al (Gastroenterology 2017, 62 patients with recurrent ascites), 1-year transplant-free survival was 93% with a covered TIPS and 52% with LVP plus albumin; the stent is dilated only as far as needed (6.5). The usual contraindications are recurrent hepatic encephalopathy, heart failure, pulmonary hypertension and advanced liver failure. Before the procedure, the history of overt hepatic encephalopathy and its treatment are reviewed (6.14), a prior episode is not an absolute contraindication (6.15), and rifaximin is a strong recommendation (6.16). Resolution can take months, with diuretics continued at first. The model resolves it faster. No PPG target is set for ascites: Baveno VIII asks for the smallest diameter that works, dilated stepwise (6.5, 6.6). For variceal bleeding {fact:pressure.lt-12-mmhg} is the reference (AASLD 2024: no beta-blocker is needed after a TIPS once the gradient is under 12 mmHg, stated for gastric varices).",
+   "notes": "Sinusoidal pressure falls, so less lymph forms; in exchange, portal perfusion of the liver falls. In recurrent or refractory ascites, a covered TIPS improves survival over repeated paracentesis in selected patients (Baveno VIII 6.3). In the trial by Bureau et al (Gastroenterology 2017, 62 patients with recurrent ascites), 1-year transplant-free survival was 93% with a covered TIPS and 52% with LVP plus albumin; the stent is dilated only as far as needed (6.5). The usual contraindications are recurrent hepatic encephalopathy, heart failure, pulmonary hypertension and advanced liver failure. Before the procedure, the history of overt hepatic encephalopathy and its treatment are reviewed (6.14), a prior episode is not an absolute contraindication (6.15), and rifaximin is a strong recommendation (6.16). Resolution can take months, with diuretics continued at first. The model resolves it faster. No PPG target is set for ascites: Baveno VIII asks for the smallest diameter that works, dilated stepwise (6.5, 6.6). For variceal bleeding {fact:pressure.lt-12-mmhg} is the reference (AASLD 2024: no beta-blocker is needed after a TIPS once the gradient is under {fact:gradient.under-12-mmhg}, stated for gastric varices).",
    "ask": [
     "Name a contraindication to a TIPS for ascites.",
     "Recurrent hepatic encephalopathy, heart failure, pulmonary hypertension or advanced liver failure."
@@ -738,7 +738,7 @@ const ASCITES_DATA: CopiedDeck = {
    "kicker": "Complications",
    "title": "Monitor every patient with ascites for four complications",
    "line": "Perform a diagnostic paracentesis on every admission to exclude SBP. HRS-AKI calls for terlipressin with albumin. The model has no kidneys, infection or serum sodium, so this card lists them.",
-   "notes": "Spontaneous bacterial peritonitis: the admission paracentesis applies to every patient admitted with decompensation (Baveno VIII Table 3); antibiotics are started promptly and short-term albumin is given in SBP, in AKI above stage 1A and after large-volume paracentesis (Table 3). The ascitic PMN cut-off and the albumin dose for LVP are on the earlier slides. Hepatorenal syndrome with acute kidney injury (HRS-AKI): terlipressin (Baveno VIII 6.18) is preferably given as a continuous infusion starting at 2 to 3 mg in 24 hours, which causes fewer adverse events than boluses (6.19), and norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not tolerated (6.20); transplant evaluation follows. Serum sodium is monitored on terlipressin because of the risk of hyponatremia (5.9). After an episode of SBP, antibiotic prophylaxis should be considered to prevent a recurrence (6.21), and it is stopped if the patient recompensates (6.22). In further decompensation a PPI is withdrawn unless there is a clear indication (6.24). Hepatic hydrothorax, usually right-sided, is treated as ascites, with a TIPS when it is refractory; a chest tube is avoided. Nonselective beta-blockers are dose-reduced or stopped when the systolic pressure stays {fact:carvedilol.hold.sbp} or AKI develops. Any of these is a reason to consider liver transplantation.",
+   "notes": "Spontaneous bacterial peritonitis: the admission paracentesis applies to every patient admitted with decompensation (Baveno VIII Table 3); antibiotics are started promptly and short-term albumin is given in SBP, in AKI above stage 1A and after large-volume paracentesis (Table 3). The ascitic PMN cut-off and the albumin dose for LVP are on the earlier slides. Hepatorenal syndrome with acute kidney injury (HRS-AKI): terlipressin (Baveno VIII 6.18) is preferably given as a continuous infusion starting at {fact:terlipressin.dose-2-to-3-mg} in 24 hours, which causes fewer adverse events than boluses (6.19), and norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not tolerated (6.20); transplant evaluation follows. Serum sodium is monitored on terlipressin because of the risk of hyponatremia (5.9). After an episode of SBP, antibiotic prophylaxis should be considered to prevent a recurrence (6.21), and it is stopped if the patient recompensates (6.22). In further decompensation a PPI is withdrawn unless there is a clear indication (6.24). Hepatic hydrothorax, usually right-sided, is treated as ascites, with a TIPS when it is refractory; a chest tube is avoided. Nonselective beta-blockers are dose-reduced or stopped when the systolic pressure stays {fact:carvedilol.hold.sbp} or AKI develops. Any of these is a reason to consider liver transplantation.",
    "ask": [
     "A man with ascites is admitted with confusion. What is the first test?",
     "A diagnostic paracentesis, to exclude spontaneous bacterial peritonitis and other infection."
@@ -783,7 +783,7 @@ const ASCITES_DATA: CopiedDeck = {
    "kicker": "Complications",
    "title": "Carvedilol is dose-reduced or stopped for hypotension or HRS-AKI",
    "line": "Suppose he is on carvedilol and develops HRS-AKI, with a systolic pressure of {84 mmHg}. The algorithm says dose-reduce or stop, and restart once both have resolved.",
-   "notes": "Baveno VIII 4.6: in decompensated cirrhosis carvedilol, or another nonselective beta-blocker, should be dose-reduced or discontinued when the blood pressure stays low (systolic below 90 mmHg or mean arterial pressure below 65 mmHg) and/or there is HRS-AKI. 4.7: it should be restarted and re-titrated once the HRS-AKI has resolved and/or the blood pressure has recovered. Either problem is enough. A patient whose carvedilol is already held and who still has either problem stays off it. The model has no kidneys and no systolic pressure, so these values are set for the case, not read from the model; the Kidney in cirrhosis talk shows the MAP and the abdominal perfusion pressure (MAP − IAP) that carvedilol and hemorrhage change.",
+   "notes": "Baveno VIII 4.6: in decompensated cirrhosis carvedilol, or another nonselective beta-blocker, should be dose-reduced or discontinued when the blood pressure stays low (systolic below {fact:pressure.below-90-mmhg} or mean arterial pressure below {fact:pressure.below-65-mmhg}) and/or there is HRS-AKI. 4.7: it should be restarted and re-titrated once the HRS-AKI has resolved and/or the blood pressure has recovered. Either problem is enough. A patient whose carvedilol is already held and who still has either problem stays off it. The model has no kidneys and no systolic pressure, so these values are set for the case, not read from the model; the Kidney in cirrhosis talk shows the MAP and the abdominal perfusion pressure (MAP − IAP) that carvedilol and hemorrhage change.",
    "ask": [
     "A man with ascites on carvedilol develops HRS-AKI. What do you do with the carvedilol, and when is it restarted?",
     "Reduce the dose or stop it. Restart and re-titrate once the HRS-AKI has resolved and the pressure has recovered."

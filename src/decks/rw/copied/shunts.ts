@@ -161,7 +161,7 @@ const SHUNTS_DATA: CopiedDeck = {
      "**Rebleeding** despite a **beta-blocker** and **band ligation**",
      {
       "text": "Recurrent or refractory ascites",
-      "note": "LVP every 10 days",
+      "note": "LVP every {fact:lvp.every-10-days}",
       "met": true,
       "lit": true
      },
@@ -176,7 +176,7 @@ const SHUNTS_DATA: CopiedDeck = {
    "key": [
     "asc"
    ],
-   "vignette": "A 66-year-old woman with alcohol-associated cirrhosis, abstinent for 3 years, has needed LVP every 10 days for 3 months despite maximal diuretics. Bilirubin 1.6 mg/dL; no prior hepatic encephalopathy.",
+   "vignette": "A 66-year-old woman with alcohol-associated cirrhosis, abstinent for 3 years, has needed LVP every {fact:lvp.every-10-days} for 3 months despite maximal diuretics. Bilirubin 1.6 mg/dL; no prior hepatic encephalopathy.",
    "kicker": "Selecting patients for TIPS",
    "site": "sin",
    "title": "Four indications for TIPS",
@@ -204,7 +204,7 @@ const SHUNTS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "For her recurrent ascites, a TIPS comes first",
    "line": "For recurrent or refractory ascites Baveno VIII recommends considering TIPS, with liver transplant discussed alongside. The stent is dilated only as far as needed.",
-   "notes": "The chart is the Baveno VIII ascites algorithm (6.3 to 6.11), highlighted for this patient. She has needed large-volume paracentesis (LVP) every 10 days despite maximal diuretics, her bilirubin is 1.6 mg/dL and she has no history of hepatic encephalopathy, so she is a TIPS candidate. Renal function is assessed and chronic kidney disease staged first (6.9). The stent may be dilated only to the smallest diameter that gives an adequate response, to limit overshunting (6.5), and dilated stepwise if the ascites does not improve (6.6); the next slides show the pre-TIPS evaluation and the stent diameter. For a patient who is not a TIPS candidate, the other branches of the algorithm are long-term albumin (6.10) and, if not a transplant candidate, an indwelling drainage device (6.11).",
+   "notes": "The chart is the Baveno VIII ascites algorithm (6.3 to 6.11), highlighted for this patient. She has needed large-volume paracentesis (LVP) every {fact:lvp.every-10-days} despite maximal diuretics, her bilirubin is 1.6 mg/dL and she has no history of hepatic encephalopathy, so she is a TIPS candidate. Renal function is assessed and chronic kidney disease staged first (6.9). The stent may be dilated only to the smallest diameter that gives an adequate response, to limit overshunting (6.5), and dilated stepwise if the ascites does not improve (6.6); the next slides show the pre-TIPS evaluation and the stent diameter. For a patient who is not a TIPS candidate, the other branches of the algorithm are long-term albumin (6.10) and, if not a transplant candidate, an indwelling drainage device (6.11).",
    "ask": [
     "What does Baveno VIII advise for recurrent or refractory ascites, and what is discussed with it?",
     "Consider TIPS, and discuss TIPS and liver transplant together. Dilate the stent only to the smallest diameter that gives an adequate response."
@@ -365,8 +365,8 @@ const SHUNTS_DATA: CopiedDeck = {
    "delta": "reasons",
    "kicker": "The stent",
    "site": "sin",
-   "title": "TIPS lowers the PPG below the 12 mmHg reference",
-   "line": "A covered {fact:tips.stent.range} stent runs from a hepatic vein to the portal vein. The PPG falls to {ppg}, under the 12 mmHg reference for a variceal bleed. For her ascites the stent is small.",
+   "title": "TIPS lowers the PPG below the {fact:ppg.cutoff-12-mmhg} reference",
+   "line": "A covered {fact:tips.stent.range} stent runs from a hepatic vein to the portal vein. The PPG falls to {ppg}, under the {fact:ppg.cutoff-12-mmhg} reference for a variceal bleed. For her ascites the stent is small.",
    "notes": "Here the veins are the right hepatic and right portal veins, and the stent gives portal blood a low-resistance pathway to the systemic circulation. The PPG is measured before and after, and the variceal reference is from AASLD 2024. On Doppler the stent shows continuous flow toward the heart along its whole length; a marked fall or rise in velocity from the prior study suggests stenosis. The tiles compare with the same patient before TIPS. For recurrent ascites the stent is chosen small and widened only if the ascites persists (next slide).",
    "ask": [
     "What does Doppler show in a patent TIPS?",
@@ -508,7 +508,7 @@ const SHUNTS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A distal splenorenal shunt (DSRS) decompresses the varices selectively",
    "line": "The splenic vein joins the left renal vein, with the coronary vein ligated. The varices decompress at once; the PPG barely moves, from {ppg@own} to {ppg}.",
-   "notes": "The splenic vein is divided close to its junction with the portal vein, and its portal end is ligated. Ligating the coronary (left gastric) vein stops portal pressure reaching the esophageal varices through it. Blood from the gastroesophageal varices drains through the short gastric veins and the spleen to the left renal vein, while superior mesenteric vein (SMV) flow continues to perfuse the liver at portal pressure. The operation also mobilizes the splenic vein from the pancreas and ligates the small pancreatic branches between them (splenopancreatic disconnection), together with the coronary and gastroepiploic veins, so pancreatic collaterals do not develop later and the shunt stays selective. The varices themselves regress more slowly, over weeks to months: they are small by about 3 months and absent, or too small to grade, in most patients by 1 year (in one series the varices disappeared or decreased in 83% up to 10 years after surgery). Variceal rebleeding after a distal splenorenal shunt (DSRS) is uncommon, 5.5% in a randomized trial against TIPS, and when it occurs the shunt has usually stenosed or thrombosed, which repressurizes the varices. Ascites is not relieved and can worsen; refractory ascites is a contraindication. Hepatic encephalopathy is less common than after a total portosystemic shunt or TIPS. It is now rarely performed: it suits patients with preserved liver function and recurrent variceal bleeding, usually when TIPS is not an option. The tiles compare with the same patient without the shunt. On the figure, colored by origin, splenic blood leaves through the shunt, while the portal vein carries only mesenteric venous blood.",
+   "notes": "The splenic vein is divided close to its junction with the portal vein, and its portal end is ligated. Ligating the coronary (left gastric) vein stops portal pressure reaching the esophageal varices through it. Blood from the gastroesophageal varices drains through the short gastric veins and the spleen to the left renal vein, while superior mesenteric vein (SMV) flow continues to perfuse the liver at portal pressure. The operation also mobilizes the splenic vein from the pancreas and ligates the small pancreatic branches between them (splenopancreatic disconnection), together with the coronary and gastroepiploic veins, so pancreatic collaterals do not develop later and the shunt stays selective. The varices themselves regress more slowly, over weeks to months: they are small by about 3 months and absent, or too small to grade, in most patients by 1 year (in one series the varices disappeared or decreased in 83% up to {fact:interval.upto-10-years} after surgery). Variceal rebleeding after a distal splenorenal shunt (DSRS) is uncommon, 5.5% in a randomized trial against TIPS, and when it occurs the shunt has usually stenosed or thrombosed, which repressurizes the varices. Ascites is not relieved and can worsen; refractory ascites is a contraindication. Hepatic encephalopathy is less common than after a total portosystemic shunt or TIPS. It is now rarely performed: it suits patients with preserved liver function and recurrent variceal bleeding, usually when TIPS is not an option. The tiles compare with the same patient without the shunt. On the figure, colored by origin, splenic blood leaves through the shunt, while the portal vein carries only mesenteric venous blood.",
    "ask": [
     "Why is the distal splenorenal shunt (DSRS) called selective?",
     "It decompresses the varices through the spleen to the left renal vein, while SMV flow continues to perfuse the liver at portal pressure."
@@ -535,7 +535,7 @@ const SHUNTS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Every shunt trades a lower PPG for less sinusoidal flow",
    "line": "From {ppg}, a drug lowers the PPG slightly and preserves sinusoidal flow. Each shunt lowers the PPG further and diverts more of that flow.",
-   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current position. The drugs move him a little, down and slightly to the left. With a TIPS, a mesocaval shunt or a portocaval shunt, he lands well below the 12 mmHg line with sinusoidal flow {fact:flow.lt-55-pct} of normal and almost all portal flow bypassing the liver. A larger stent lies further down and to the left than a smaller one. Dot size reflects the share of portal flow that bypasses the liver. These are the model's numbers for one patient, not trial results.",
+   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current position. The drugs move him a little, down and slightly to the left. With a TIPS, a mesocaval shunt or a portocaval shunt, he lands well below the {fact:pressure.cutoff-12-mmhg} line with sinusoidal flow {fact:flow.lt-55-pct} of normal and almost all portal flow bypassing the liver. A larger stent lies further down and to the left than a smaller one. Dot size reflects the share of portal flow that bypasses the liver. These are the model's numbers for one patient, not trial results.",
    "ask": [
     "Which treatment on the chart lowers the PPG the most, and what does it cost?",
     "The portocaval shunt lowers the PPG to about 3 mmHg, and all portal flow bypasses the liver."

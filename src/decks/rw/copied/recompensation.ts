@@ -80,7 +80,7 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "site": "sin",
    "title": "He is at the second of four stages",
    "line": "An HVPG of {hvpg} is {fact:csph.hvpg|pill}: compensated cirrhosis with CSPH. Ascites would move him to the third stage, and recompensation is the way back.",
-   "notes": "Source: Baveno VIII Fig. 2, 3.1 to 3.3, 4.1, 7.4. Compensated cirrhosis means no decompensation now or before, and it has two stages, without and with CSPH (3.2). Other markers place a patient in the second stage too: a liver stiffness measurement (LSM) {fact:lsm.ge-25-kpa} (only in viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; the stiffness pathway covers other cases), varices or portosystemic collaterals. The first decompensation is clinically evident ascites, variceal bleeding or overt hepatic encephalopathy (3.3); further decompensation, the fourth stage, is a second decompensating event (ascites, bleeding, OHE or jaundice) or, after a first ascites, ≥3 large-volume paracenteses within 1 year, SBP or HRS-AKI; after a variceal bleed, rebleeding; after OHE, recurrent OHE (4.1). Recompensation runs back from the decompensated stages: the cause removed, controlled or suppressed, no ascites off diuretics and no HE off treatment for >6 consecutive months, no rebleeding if bleeding was a decompensating event, and Child–Pugh A5 or A6 (7.4). The next slides take him down to the third and back.",
+   "notes": "Source: Baveno VIII Fig. 2, 3.1 to 3.3, 4.1, 7.4. Compensated cirrhosis means no decompensation now or before, and it has two stages, without and with CSPH (3.2). Other markers place a patient in the second stage too: a liver stiffness measurement (LSM) {fact:lsm.ge-25-kpa} (only in viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; the stiffness pathway covers other cases), varices or portosystemic collaterals. The first decompensation is clinically evident ascites, variceal bleeding or overt hepatic encephalopathy (3.3); further decompensation, the fourth stage, is a second decompensating event (ascites, bleeding, OHE or jaundice) or, after a first ascites, ≥3 large-volume paracenteses within {fact:figure.within-1-year}, SBP or HRS-AKI; after a variceal bleed, rebleeding; after OHE, recurrent OHE (4.1). Recompensation runs back from the decompensated stages: the cause removed, controlled or suppressed, no ascites off diuretics and no HE off treatment for >6 consecutive months, no rebleeding if bleeding was a decompensating event, and Child–Pugh A5 or A6 (7.4). The next slides take him down to the third and back.",
    "ask": [
     "What separates the two stages of compensated cirrhosis?",
     "Whether clinically significant portal hypertension (CSPH) is present: an HVPG {fact:csph.hvpg}, or an LSM {fact:lsm.rulein} (viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; otherwise the stiffness pathway), varices or collaterals (Baveno VIII 3.2)."
@@ -168,10 +168,10 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Sodium restriction and diuretics control the ascites",
    "line": "Spironolactone, furosemide and moderate sodium restriction reduce the ascites to {asc} in a month.",
-   "notes": "Moderate sodium restriction means about 2 g/day of sodium (5 g of salt), and this regimen treats grade 2 ascites; the doses are increased stepwise to a maximum of 400 mg/day of spironolactone and 160 mg/day of furosemide. Weight loss should not exceed about 0.5 kg/day without peripheral edema. Monitor the serum sodium, potassium and creatinine. An NSBB, preferably carvedilol, is also advised with ascites and varices, but this case leaves it out. Baveno VIII advises dose reduction or discontinuation when the systolic pressure stays {fact:carvedilol.hold.sbp} (or the MAP {fact:carvedilol.hold.map}) or AKI develops, and restarting it when these resolve.",
+   "notes": "Moderate sodium restriction means about {fact:sodium.dose-2-gday} of sodium ({fact:sodium.dose-5-g} of salt), and this regimen treats grade 2 ascites; the doses are increased stepwise to a maximum of {fact:drug.dose-400-mgday} of spironolactone and {fact:spironolactone.dose-160-mgday} of furosemide. Weight loss should not exceed about 0.5 kg/day without peripheral edema. Monitor the serum sodium, potassium and creatinine. An NSBB, preferably carvedilol, is also advised with ascites and varices, but this case leaves it out. Baveno VIII advises dose reduction or discontinuation when the systolic pressure stays {fact:carvedilol.hold.sbp} (or the MAP {fact:carvedilol.hold.map}) or AKI develops, and restarting it when these resolve.",
    "ask": [
     "What are the maximum daily doses of spironolactone and furosemide?",
-    "400 mg of spironolactone and 160 mg of furosemide."
+    "{fact:furosemide.dose-400-mg} of spironolactone and {fact:spironolactone.dose-160-mg} of furosemide."
    ]
   },
   {
@@ -262,7 +262,7 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Baveno VIII criteria for recompensation",
    "line": "He is off diuretics, and ascites has not recurred on imaging. With the cause removed and Child–Pugh A5 or A6, the cause, the ascites and the HE criteria must each last >6 consecutive months for recompensation.",
-   "notes": "Source: Baveno VIII 7.4. Baveno VIII requires all of the criteria: the cause removed, controlled or suppressed; no clinical HE off lactulose, rifaximin or LOLA; and, after a variceal bleed, no recurrent variceal bleeding (carvedilol or an NSBB may be continued). Recompensation means the disease behaves as compensated cirrhosis again; it is not a cure. The cirrhosis persists and still needs follow-up every 6 months with hepatocellular carcinoma (HCC) surveillance and, while CSPH persists, the NSBB. If the cause recurs, decompensation can follow.",
+   "notes": "Source: Baveno VIII 7.4. Baveno VIII requires all of the criteria: the cause removed, controlled or suppressed; no clinical HE off lactulose, rifaximin or LOLA; and, after a variceal bleed, no recurrent variceal bleeding (carvedilol or an NSBB may be continued). Recompensation means the disease behaves as compensated cirrhosis again; it is not a cure. The cirrhosis persists and still needs follow-up every {fact:followup.every-6-months} with hepatocellular carcinoma (HCC) surveillance and, while CSPH persists, the NSBB. If the cause recurs, decompensation can follow.",
    "ask": [
     "After recompensation, does HCC surveillance stop?",
     "No: the cirrhosis persists, so surveillance continues."
@@ -376,18 +376,18 @@ const RECOMPENSATION_DATA: CopiedDeck = {
     "rows": [
      "**Milder** liver disease and portal hypertension at decompensation",
      "**Sooner** treatment of the cause after decompensation",
-     "**Hepatology** follow-up every 6 months",
+     "**Hepatology** follow-up every {fact:followup.every-6-months}",
      "HCC **surveillance** continues"
     ]
    },
    "kicker": "Recompensation",
    "site": "sin",
    "title": "Early treatment of the cause makes recompensation more likely",
-   "line": "Milder disease and earlier treatment of the cause make recompensation more likely. The risk persists: hepatology follow-up every 6 months and HCC surveillance continue.",
+   "line": "Milder disease and earlier treatment of the cause make recompensation more likely. The risk persists: hepatology follow-up every {fact:followup.every-6-months} and HCC surveillance continue.",
    "notes": "Baveno VIII 7.9: a higher Child–Pugh or MELD score at decompensation, or a further decompensation, makes recompensation less likely. 7.10: so do high-risk varices (portal hypertension that is more severe). 7.11: a shorter time from decompensation to treating the cause may raise the chance. 7.12: the type and number of events may matter. 7.13 covers the follow-up. 7.14: the risk of HCC is lower than in decompensated patients but not eliminated. None of these makes recompensation a cure.",
    "ask": [
-    "A recompensated patient asks whether he can stop his visits every 6 months and his HCC surveillance imaging. What do you say?",
-    "No. He remains in hepatology follow-up every 6 months, and HCC surveillance continues (Baveno VIII 7.13, 7.14)."
+    "A recompensated patient asks whether he can stop his visits every {fact:interval.every-6-months} and his HCC surveillance imaging. What do you say?",
+    "No. He remains in hepatology follow-up every {fact:followup.every-6-months}, and HCC surveillance continues (Baveno VIII 7.13, 7.14)."
    ]
   },
   {

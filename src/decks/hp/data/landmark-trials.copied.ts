@@ -254,7 +254,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "After a variceal bleed, how much blood to give is a trial question",
    "line": "One unit of packed red cells brings his blood pressure to {map}. His portal vein pressure is {pv}. The transfusion trial asked when to give the next unit.",
-   "notes": "The transfusion trial (Villanueva, N Engl J Med 2013) randomized 921 adults with severe acute upper GI bleeding of any cause, with or without cirrhosis. One arm was transfused when the hemoglobin fell below 7 g/dL (restrictive), the other below 9 g/dL (liberal). The model's hemoglobin does not fall at the moment of the bleed; it falls over hours as plasma refills the circulation (the variceal bleeding talk shows it), so this slide shows his blood pressure and heart rate instead.",
+   "notes": "The transfusion trial (Villanueva, N Engl J Med 2013) randomized 921 adults with severe acute upper GI bleeding of any cause, with or without cirrhosis. One arm was transfused when the hemoglobin fell below {fact:hemoglobin.below-7-gdl} (restrictive), the other below {fact:hemoglobin.below-9-gdl} (liberal). The model's hemoglobin does not fall at the moment of the bleed; it falls over hours as plasma refills the circulation (the variceal bleeding talk shows it), so this slide shows his blood pressure and heart rate instead.",
    "ask": [
     "Which two transfusion thresholds did the trial compare?",
     "A hemoglobin {fact:hemoglobin.lt-7-gdl} (restrictive) and {fact:hemoglobin.lt-9-gdl} (liberal)."
@@ -425,7 +425,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "After a high-risk bleed, an early TIPS improved one-year survival",
    "cite": "Baveno VIII 5.31",
    "line": "The stent drops his PPG from {ppg@who-tips} to {ppg}, under the {12 mmHg} reference after a TIPS for bleeding. Sinusoidal flow falls from {liver@who-tips} to {liver}.",
-   "notes": "The early TIPS trial (García-Pagán, N Engl J Med 2010) randomized 63 high-risk patients, Child–Pugh C or B with active bleeding, within 24 hours of admission, after vasoactive drugs and endoscopic therapy: a covered TIPS within {fact:trial.early-tips.window}, or continued drugs with EVL. Rebleeding or failure to control bleeding fell from 14 of 31 to 1 of 32, and 1-year survival was 86% against 61%. AASLD 2024 needs no beta-blocker after a TIPS under that reference (stated for gastric varices); the lost portal perfusion of the sinusoids is the reason the stent is kept for high-risk patients.",
+   "notes": "The early TIPS trial (García-Pagán, N Engl J Med 2010) randomized 63 high-risk patients, Child–Pugh C or B with active bleeding, within {fact:interval.within-24-hours} of admission, after vasoactive drugs and endoscopic therapy: a covered TIPS within {fact:trial.early-tips.window}, or continued drugs with EVL. Rebleeding or failure to control bleeding fell from 14 of 31 to 1 of 32, and 1-year survival was 86% against 61%. AASLD 2024 needs no beta-blocker after a TIPS under that reference (stated for gastric varices); the lost portal perfusion of the sinusoids is the reason the stent is kept for high-risk patients.",
    "ask": [
     "What did the 2010 early TIPS trial find?",
     "In high-risk patients after a controlled variceal bleed, an early covered TIPS improved 1-year survival over drugs and EVL."
@@ -494,11 +494,11 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Where the HVPG criterion came from",
    "cite": "Baveno VIII 5.31",
-   "line": "In this earlier trial the HVPG alone picked who was randomized: {>=20 mmHg} within 24 hours of admission. An early TIPS lowered treatment failure.",
-   "notes": "Monescillo (Hepatology 2004) measured the HVPG in 116 patients with acute variceal bleeding treated with sclerotherapy. 52 of them qualified and were randomized, 26 to a TIPS within 24 hours. Failure rates were 50% in the control arm and 12% in the TIPS arm. The stents were uncovered and the control was sclerotherapy, so the trial is the origin of the HVPG criterion in Baveno VIII 5.31 rather than a model of today's care. This man's HVPG, read before his stent, was under the line.",
+   "line": "In this earlier trial the HVPG alone picked who was randomized: {>=20 mmHg} within {fact:interval.within-24-hours} of admission. An early TIPS lowered treatment failure.",
+   "notes": "Monescillo (Hepatology 2004) measured the HVPG in 116 patients with acute variceal bleeding treated with sclerotherapy. 52 of them qualified and were randomized, 26 to a TIPS within {fact:tips.within-24-hours}. Failure rates were 50% in the control arm and 12% in the TIPS arm. The stents were uncovered and the control was sclerotherapy, so the trial is the origin of the HVPG criterion in Baveno VIII 5.31 rather than a model of today's care. This man's HVPG, read before his stent, was under the line.",
    "ask": [
     "Which trial gave Baveno VIII its HVPG criterion for an early TIPS?",
-    "Monescillo 2004: an HVPG ≥20 mmHg within 24 hours of admission selected the patients, and an early TIPS lowered treatment failure."
+    "Monescillo 2004: an HVPG ≥20 mmHg within {fact:tips.within-24-hours} of admission selected the patients, and an early TIPS lowered treatment failure."
    ]
   },
   {
@@ -695,7 +695,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "The stent sends portal blood past the liver; rifaximin beforehand cut overt HE",
    "cite": "Baveno VIII 6.16",
    "line": "Now {shunt} of her portal flow bypasses the sinusoids, and her HE risk rises to {he}. In the trial, rifaximin started 14 days before the TIPS lowered overt HE.",
-   "notes": "Colored by flow, the stent carries most of the portal blood straight to the hepatic vein, so ammonia and other gut-derived toxins that the liver would clear reach the brain. The model has no rifaximin, so the result is the trial's (Bureau, Ann Intern Med 2021): rifaximin 600 mg twice daily, continued to 168 days after the TIPS, against placebo; overt HE within 168 days in 34% against 53%. Baveno VIII 6.16: rifaximin should be considered to prevent HE in candidates for an elective TIPS.",
+   "notes": "Colored by flow, the stent carries most of the portal blood straight to the hepatic vein, so ammonia and other gut-derived toxins that the liver would clear reach the brain. The model has no rifaximin, so the result is the trial's (Bureau, Ann Intern Med 2021): rifaximin {fact:rifaximin.dose-600-mg} twice daily, continued to 168 days after the TIPS, against placebo; overt HE within {fact:tips.within-168-days} in 34% against 53%. Baveno VIII 6.16: rifaximin should be considered to prevent HE in candidates for an elective TIPS.",
    "ask": [
     "Why does a TIPS raise the risk of hepatic encephalopathy, and what is given first?",
     "It diverts portal blood around the liver, so gut-derived toxins reach the brain; rifaximin, started 14 days before an elective TIPS."

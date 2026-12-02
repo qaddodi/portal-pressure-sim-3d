@@ -12,7 +12,7 @@ const GRADIENTS_DATA: CopiedDeck = {
  "objectives": [
   "Describe how each gradient is measured and which two pressures it subtracts",
   "Predict which gradient misses the resistance in each patient, and when none of them helps",
-  "Interpret the post-TIPS PPG against the 12 mmHg reference for variceal bleeding"
+  "Interpret the post-TIPS PPG against the {fact:ppg.cutoff-12-mmhg} reference for variceal bleeding"
  ],
  "checks": [
   [
@@ -399,7 +399,7 @@ const GRADIENTS_DATA: CopiedDeck = {
    "line": "The catheter measures the portal pressure through the covered 8 mm stent, then the IVC pressure. For a variceal bleed the reference is {fact:pressure.lt-12-mmhg|pill}.",
    "notes": "Press Next to take the measurement. A TIPS is a low-resistance portosystemic channel from the portal vein to a hepatic vein. AASLD 2024 gives that reference in its discussion of gastric varices: an NSBB is not required after a TIPS once the portosystemic gradient is {fact:gradient.lt-12-mmhg}. Baveno VIII sets no gradient for ascites, where the response decides (6.5, 6.6). Baveno VIII Table 3 adds that the immediate post-TIPS PPG may be changed by anesthesia, vasoactive drugs or hemodynamic instability, so a measurement in a stable, nonsedated patient better reflects the long-term value. No guideline names EUS-PPG or the HVPG as a way to check a TIPS.",
    "ask": [
-    "After a TIPS for variceal bleeding, which gradient is read against the 12 mmHg reference?",
+    "After a TIPS for variceal bleeding, which gradient is read against the {fact:gradient.cutoff-12-mmhg} reference?",
     "The PPG, the portal vein pressure minus the IVC pressure; not the HVPG."
    ]
   },
