@@ -313,9 +313,6 @@ export interface PathOpts {
   /** the room the card LANDED with: it picks the form (the whole chart or the small map) once;
    *  a later, smaller room only tightens the picture in that form, so a kept card never flips between the two */
   formRoom?: number;
-  /** the gallery's one Baveno VIII path card (owner, rec 80d): the paths its face can turn to. The picture stands at the tallest of them at this width (each laid out for its worst
-   *  patient, the room a live path keeps for every outcome), so the card never changes size when the patient moves it from one path to another (frame.ts pathFrame) */
-  stand?: readonly string[];
   /** the form already picked from `formRoom` (set inside pathLayout, never by a caller) */
   keep?: 'chart' | 'map';
 }

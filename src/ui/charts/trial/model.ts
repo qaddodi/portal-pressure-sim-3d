@@ -1,7 +1,7 @@
 // The trial card as data (ported from the 2D app's tool-trial.js): one landmark trial, laid out at a width and a base type size. Pure: the same trial,
 // width, size and fit always give the same drawing. The trial records and the fit rules are copied from the 2D app by the retired copy script.
 import { TRIALS, type Trial, type TrialArm } from './trials.generated.ts';
-import { FITS_HEAD, fitsWords, groupOf, lcFirst, possiblyWords, whyNot } from './trial-fit.generated.js';
+import { fitsWords, groupOf, lcFirst, possiblyWords } from './trial-fit.generated.js';
 import type { Measure } from '../flows/layout.ts';
 
 export { fitTrial, metricsOfFp } from './trial-fit.generated.js';
@@ -74,20 +74,6 @@ export function fitWords(fit: Fit | null | undefined): string | null {
   }
   return groupOf(fit) === 'possible' ? possiblyWords(fit) : 'Cannot tell from the model';
 }
-/** The fit line in short, the verdict and its one reason (the widget's Closest trial, whose card stands at the tallest any trial needs: the full line, with every rule still open,
- *  made that height about 500 px on a Mac; the Tests Trials pane keeps every rule). */
-export function fitWordsShort(fit: Fit | null | undefined): string | null {
-  if (!fit) return null;
-  if (fit.verdict === 'fits') return FITS_HEAD;
-  if (fit.verdict === 'no') { const w = whyNot(fit) as string | null; return w ? `Does not fit: ${lcFirst(w)}` : fitWords(fit); }
-  return fitWords(fit);
-}
-
-/** A line under the card's own trial, where its fixed height leaves room: a trial's name (or what trials need) and why, in a line or two. `names`: trials listed
- *  in its second line, as many as fit two lines and then "and N more". */
-export interface RestRow { head: string; why?: string; names?: readonly string[] }
-export interface RestList { title: string; rows: readonly RestRow[] }
-
 export interface TText { x: number; y: number; t: string; look: string; anchor: 'start' | 'middle' | 'end' }
 export interface TRect { x: number; y: number; w: number; h: number; r: number; look: string; tone?: string }
 export interface TPath { pts: number[]; look: string }
@@ -97,12 +83,6 @@ export interface TrialPressure { from: number | null; to: number | null }
 export const PRESSURE_MAX = 16, CSPH_MMHG = 10;
 export interface TrialOpts {
   head?: boolean; zero?: boolean; compact?: boolean; pressure?: TrialPressure | null;
-  /** the least height the card stands at (the widget's Closest trial: the tallest any trial can need, so the card never grows when another trial becomes closest) */
-  minH?: number;
-  /** the fit line in short (fitWordsShort) */
-  shortFit?: boolean;
-  /** lines that fill the room the fixed height leaves under the trial, as many as fit whole */
-  rest?: RestList | null;
 }
 
 /** The HVPG scale alone (owner, 29 Nov): a scale from 0 to 16 mmHg with the CSPH line at 10, the fall from the earlier HVPG to this one as a band, the two numbers and the percent fall.
@@ -141,7 +121,7 @@ export function pressureLayout(pressure: TrialPressure, W: number, f: number, me
 /** The card's drawing for trial t at width W and base type size f. head false: no name or source line (the Tests card's open trial). zero: every bar at no width (the
  *  drawing a grow starts from). compact: the phone's card, the two large numbers carry the arms without their bars or their people. */
 export function trialLayout(t: Trial, W: number, f: number, meas: Measure, fit: Fit | null = null,
-  { head = true, zero = false, compact = false, pressure = null, minH = 0, shortFit = false, rest = null }: TrialOpts = {}): TrialLayout {
+  { head = true, zero = false, compact = false, pressure = null }: TrialOpts = {}): TrialLayout {
   const texts: TText[] = [], rects: TRect[] = [], paths: TPath[] = [];
   const px = (look: string) => TYPE[look]![1] * f, wt = (look: string) => TYPE[look]![0], lh = (look: string) => px(look) * 1.32;
   const mt = (s: string, look: string) => meas(s, px(look), wt(look));
@@ -207,7 +187,7 @@ export function trialLayout(t: Trial, W: number, f: number, meas: Measure, fit: 
   if (eff) { y += f * 0.5; lines(eff, 'trial.eff', ALL_LINES); }
   if (t.note) { y += f * 0.3; lines(t.note, 'trial.note', ALL_LINES); }
   if (t.status !== 'checked') { y += f * 0.3; lines(UNCHECKED, 'trial.warn', 1); }
-  const fw = shortFit ? fitWordsShort(fit) : fitWords(fit);
+  const fw = fitWords(fit);
   if (fw) {
     y += f * 0.9;
     const d = Math.round(px('trialfit.t') * 1.15), tx = d + f * 0.55, top = y;
@@ -220,101 +200,11 @@ export function trialLayout(t: Trial, W: number, f: number, meas: Measure, fit: 
     else paths.push({ pts: fit!.verdict === 'fits' ? [cx - r * 0.34, cy + r * 0.02, cx - r * 0.08, cy + r * 0.28, cx + r * 0.36, cy - r * 0.24] : [cx - q, cy, cx + q, cy], look: 'trialfit.x' });
     y = Math.max(y, cy + r);
   }
-  const H = Math.max(minH, Math.ceil(y + f * 0.35));
-  if (rest) packRest(rest, { texts, rects, paths, H }, y + f * 1.2, W, f, meas);
-  return { texts, rects, paths, H };
-}
-
-/** Lays `rest` into the room between y and the card's foot: a hairline, its title, then whole rows while they fit (never a row cut, never the card taller). */
-function packRest(rest: RestList, L: TrialLayout, y0: number, W: number, f: number, meas: Measure): void {
-  // (a list of trial names takes two lines, or more while every row still fits, so few rows fill the room rather than leave it empty)
-  for (let max = 8; max > 2; max--) {
-    const T: TrialLayout = { texts: [], rects: [], paths: [], H: L.H };
-    if (packRestAt(rest, T, y0, W, f, meas, max) === rest.rows.length) { L.texts.push(...T.texts); L.rects.push(...T.rects); return; }
-  }
-  packRestAt(rest, L, y0, W, f, meas, 2);
-}
-function packRestAt(rest: RestList, L: TrialLayout, y0: number, W: number, f: number, meas: Measure, maxNames: number): number {
-  const px = (look: string) => TYPE[look]![1] * f, wt = (look: string) => TYPE[look]![0], lh = (look: string) => px(look) * 1.32;
-  const wrap = (s: string, look: string) => wrapWords(s, W, px(look), wt(look), meas, ALL_LINES);
-  const foot = L.H - f * 0.35;
-  const whyOf = (r: RestRow): string[] => {
-    if (!r.names?.length) return r.why ? wrap(r.why, 'trial.src') : [];
-    const n = r.names.length;
-    for (let k = n; k >= 1; k--) {
-      const s = `${r.why ? `${r.why}: ` : ''}${r.names.slice(0, k).join(', ')}${k < n ? `, and ${n - k} more` : ''}`;
-      const ls = wrap(s, 'trial.src');
-      if (ls.length <= maxNames || k === 1) return ls;
-    }
-    return [];
-  };
-  const blocks: { lines: [string, string][]; h: number }[] = [];
-  for (const r of rest.rows) {
-    const lines: [string, string][] = [...wrap(r.head, 'trial.lab').map((l) => [l, 'trial.lab'] as [string, string]), ...whyOf(r).map((l) => [l, 'trial.src'] as [string, string])];
-    blocks.push({ lines, h: lines.reduce((a, [, k]) => a + lh(k), 0) + f * 0.55 });
-  }
-  const titleH = f * 0.8 + lh('trial.src');
-  let y = y0;
-  if (!blocks.length || y + titleH + blocks[0]!.h - f * 0.55 > foot) return 0;
-  L.rects.push({ x: 0, y, w: W, h: 1, r: 0, look: 'trial.track' });
-  y += f * 0.8;
-  L.texts.push({ x: 0, y: y + px('trial.src'), t: rest.title, look: 'trial.v', anchor: 'start' });
-  y += lh('trial.src') + f * 0.35;
-  let n = 0;
-  for (const b of blocks) {
-    if (y + b.h - f * 0.55 > foot) break;
-    for (const [t, k] of b.lines) { L.texts.push({ x: 0, y: y + px(k), t, look: k, anchor: 'start' }); y += lh(k); }
-    y += f * 0.55;
-    n++;
-  }
-  return n;
+  return { texts, rects, paths, H: Math.ceil(y + f * 0.35) };
 }
 
 /** The card's spoken summary (and whether the patient fits). */
 export function trialWords(t: Trial, fit: Fit | null = null): string {
   const eff = effectOf(t), fw = fitWords(fit);
   return `${t.name}, ${trialSource(t)}. ${t.setting}. ${t.endpoint}: ${t.arms.map((a) => `${a.label} ${a.rate}%`).join(', ')}${t.km ? ' (Kaplan–Meier)' : ''}.${eff ? ` ${eff}.` : ''}${fw ? ` ${fw}.` : ''}${t.status === 'checked' ? '' : ` ${UNCHECKED}.`}`;
-}
-
-/** A value the model gives in words, as long as the longest it gives ("No ascites; earlier decompensation not in the model"), for the tallest fit line. */
-const LONG_VALUE = 'No ascites; earlier decompensation not in the model, as recorded';
-/** Every fit line a trial can carry, at its longest: none, each rule that can keep the patient out (with the longest value), a full match naming every rule
- *  still open and every rule from a case history, a partial match and cannot tell. */
-function fitsOf(t: Trial): (Fit | null)[] {
-  const entry = (t as { entry?: { rule?: string; minor?: boolean }[] }).entry ?? [];
-  const rule = (e: { rule?: string }) => String(e.rule ?? '');
-  const no = entry.map((e) => ({ verdict: 'no' as const, rows: [{ rule: rule(e), state: 'no', value: LONG_VALUE }] }));
-  const rows = entry.map((e) => (e.minor ? { rule: rule(e), state: 'na', defining: false } : { rule: rule(e), state: 'yes', source: 'case', defining: true }));
-  return [null, ...no, { verdict: 'fits', rows, met: entry.length, of: entry.length }, { verdict: 'unknown', rows: [], met: 9, of: 9 }, { verdict: 'unknown', rows: [], met: 0, of: 0 }];
-}
-/** The tallest any trial card can stand at this width and size, over every trial and every fit line it can carry (the widget's Closest trial lands at this height). */
-export function tallestTrialH(ids: readonly string[], W: number, f: number, meas: Measure, opts: TrialOpts = {}): number {
-  let h = 0;
-  for (const id of ids) {
-    const t = trialOf(id);
-    if (t) for (const fit of fitsOf(t)) h = Math.max(h, trialLayout(t, W, f, meas, fit, { ...opts, minH: 0, rest: null }).H);
-  }
-  return h;
-}
-
-/** The words of the Closest trial card when no trial is near the patient (owner, 1 Dec 3:21 PM: "closest trial is just empty; shouldn't be"). */
-export const NO_TRIAL = {
-  head: 'No trial is close to this patient yet',
-  body: 'The landmark trials enrolled patients with cirrhosis and portal hypertension. Here is what each needs that this patient does not have.',
-} as const;
-/** That card's layout: its two lines, then what the trials need (`rest`), packed down the card's height `minH` (the height a trial's card takes on that screen, so the card
- *  never changes size when a trial comes near, and its room is used, not left empty). */
-export function noTrialLayout(W: number, f: number, meas: Measure, minH = 0, rest: RestList | null = null): TrialLayout {
-  const texts: TText[] = [];
-  const px = (look: string) => TYPE[look]![1] * f, wt = (look: string) => TYPE[look]![0], lh = (look: string) => px(look) * 1.32;
-  let y = 0;
-  const lines = (s: string, look: string) => {
-    for (const l of wrapWords(s, W, px(look), wt(look), meas, ALL_LINES)) { texts.push({ x: 0, y: y + px(look), t: l, look, anchor: 'start' }); y += lh(look); }
-  };
-  lines(NO_TRIAL.head, 'trial.name');
-  y += f * 0.35;
-  lines(NO_TRIAL.body, 'trial.v');
-  const L: TrialLayout = { texts, rects: [], paths: [], H: Math.max(minH, Math.ceil(y + f * 0.35)) };
-  if (rest) packRest(rest, L, y + f * 0.9, W, f, meas);
-  return L;
 }

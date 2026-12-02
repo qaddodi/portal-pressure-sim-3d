@@ -35,7 +35,7 @@ import { clock } from '../../../clock/frame.ts';
 export type DopMode = 'spectrum' | 'velocity' | 'variance';
 /** The display a slide's `mode` word names (Spectrum unless it says color or variance). */
 export const dopModeOf = (w: string | undefined): DopMode => (w === 'color' || w === 'colour' || w === 'velocity' ? 'velocity' : w === 'variance' ? 'variance' : 'spectrum');
-/** The chart's accessible name for the display on screen: Spectral, Color or Variance Doppler (external review #8, 1 Dec 2026; one source for the widget, the slide card and the notes). */
+/** The chart's accessible name for the display on screen: Spectral, Color or Variance Doppler (external review #8, 1 Dec 2026; one source for the slide card and the notes). */
 export const dopplerChartName = (mode: DopMode): string => (mode === 'velocity' ? 'Color Doppler' : mode === 'variance' ? 'Variance Doppler' : 'Spectral Doppler');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;

@@ -27,14 +27,10 @@ export interface PlaneIn {
   walk?: WalkState;
   /** where Baveno VIII's rules do not apply to the case ('congested' or 'vascular': charts/stiff/context.ts): the dot stays, dimmed, and the reading says so instead of naming a zone */
   ctx?: string | null;
-  /** a widget card stands at the tallest the reading under the plot can need (three lines), whatever the patient (rec 75) */
-  reserve?: boolean;
   /** the room the card leaves the chart, px (2D --pz-room): the guideline card's graph is never taller than it less the key and the reading */
   room?: number;
   /** the plot's height, px; the default is the 2D one at this width */
   height?: number;
-  /** the trail's opacity, 0 to 1 (a live card's last change eases its stop in and out, the Pressure card's own fade: rec 83, charts/before-fade.ts); absent, 1 */
-  trailA?: number;
 }
 export interface PlaneOut { frame: Frame; layout: PlaneLayout; /** the plot's own height (the key and the reading come under it) */ plotH: number }
 
@@ -121,12 +117,12 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
     for (let i = 0; i + 1 < w.length; i += 2) pts.push(L.X(w[i]!), L.Y(w[i + 1]!));
     if (dot) pts.push(dot.x, dot.y);
     if (st.length) {
-      const wl = lk('plane.walk'), ta = Math.min(1, Math.max(0, spec.trailA ?? 1)), mul = (cl: Rgba | undefined): Rgba | undefined => (cl && ta < 1 ? withAlpha(cl, ta) : cl);
-      if (pts.length >= 4) shapes.push({ k: 'path', pts, pen: { color: mul(fade(wl.stroke, wl.strokeOpacity))!, w: wl.width!, cap: wl.cap, join: wl.join } });
+      const wl = lk('plane.walk');
+      if (pts.length >= 4) shapes.push({ k: 'path', pts, pen: { color: fade(wl.stroke, wl.strokeOpacity)!, w: wl.width!, cap: wl.cap, join: wl.join } });
       st.forEach((s, i) => {
         const sl = lk('plane.stop'), nm = L.trail.names[i];
-        shapes.push({ k: 'circle', cx: s.x, cy: s.y, r: 5, pen: { color: mul(sl.stroke)!, w: sl.width! } });
-        if (nm) say(nm.x, nm.y, s.name, lk('plane.sn'), { anchor: nm.anchor, ...(ta < 1 ? { alpha: ta } : {}) });
+        shapes.push({ k: 'circle', cx: s.x, cy: s.y, r: 5, pen: { color: sl.stroke!, w: sl.width! } });
+        if (nm) say(nm.x, nm.y, s.name, lk('plane.sn'), { anchor: nm.anchor });
       });
     }
     for (const cw of L.cardWords) lines(cw.x, cw.y, cw.lines, lk(L.guide ? 'plane.gzt' : 'plane.zt', { tone: cw.z.tone || 'none', cw: true, onl: !!cw.onLine }), cw.fs ?? fs, 'middle');
@@ -202,14 +198,12 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
       y += rh;
     }
     const reading = spec.ring ? planeReading(pl, spec.ring, spec.ctx) : '';
-    let lines3 = 0;
     if (reading) {
       y += 4;
       const rl = wrapWords(reading, W, fs, 400, measure, 3);
       rl.forEach((t, i) => say(W / 2, y + fs * (1 + i * 1.3), t, { fill: text2, weight: 400 } as Look, { anchor: 'middle' }));
-      y += rl.length * fs * 1.3; lines3 = rl.length;
+      y += rl.length * fs * 1.3;
     }
-    if (spec.reserve && lines3 < 3) y += (lines3 ? 0 : 4) + (3 - lines3) * fs * 1.3;
   } else if (pl.noWords) { ckey(); source(); }
   else if (pl.key === 'never') source();
   else if (pl.key !== false) { fullKey(); source(); }

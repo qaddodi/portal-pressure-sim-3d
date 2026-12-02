@@ -18,13 +18,13 @@ test('the viewport allows scaling (WCAG 1.4.4), the body takes no double-tap zoo
   assert.ok(readFileSync('src/main.tsx', 'utf8').includes('installNoPageZoom()'));
 });
 
-test('everywhere (the figure, a pinned or gallery card, a sheet, a slide card, the bars) the document cancels pinch gestures, two-finger moves, Ctrl + wheel and the browser\'s right-click menu', () => {
+test('everywhere (the figure, a sheet, a slide card, the bars) the document cancels pinch gestures, two-finger moves, Ctrl + wheel and the browser\'s right-click menu', () => {
   const calls: Record<string, ((e: any) => void)[]> = {};
   const doc = { addEventListener: (t: string, f: (e: any) => void) => { (calls[t] ??= []).push(f); }, removeEventListener: (t: string, f: (e: any) => void) => { calls[t] = (calls[t] ?? []).filter((x) => x !== f); } } as unknown as Document;
   const off = installNoPageZoom(doc);
   const fire = (t: string, e: Record<string, unknown>) => { let stopped = false; for (const f of calls[t] ?? []) f({ cancelable: true, preventDefault: () => { stopped = true; }, ...e }); return stopped; };
   const el = (...on: string[]) => ({ closest: (sel: string) => (sel.split(',').map((x) => x.trim()).some((x) => on.includes(x)) ? {} : null) });
-  const hosts = { figure: el(FIGURE), pinned: el('.wg-col'), gallery: el('.wg-list'), sheet: el('.treat-card'), slide: el('.pz-data'), bar: el() };
+  const hosts = { figure: el(FIGURE), sheet: el('.treat-card'), slide: el('.pz-data'), bar: el() };
   for (const [name, target] of Object.entries(hosts)) {
     for (const t of ['gesturestart', 'gesturechange', 'gestureend']) assert.ok(fire(t, { target }), `${t} on ${name}`);
     assert.ok(fire('touchmove', { touches: [1, 2], target }), `two fingers on ${name}`);

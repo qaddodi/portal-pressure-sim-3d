@@ -26,9 +26,8 @@ import { Cv, useCv, usePaneHost } from '../Cv.tsx';
 import { useSlidePin } from '../slide/pin.ts';
 import { observeThenFit } from '../../layout/fit-later.ts';
 import { fadeAttrs } from '../../fade.tsx';
-import { useRest } from '../../cards/CardBoundary.tsx';
 
-/** A widget card's kept settings: the display, the flow direction (invert) and the sweep window in seconds. */
+/** A slide card's kept settings (set on its back): the display, the flow direction (invert) and the sweep window in seconds. */
 export interface DopTune { mode: DopMode; invert: boolean; sweep: number }
 function applyTune(m: DopplerModel, t: DopTune): void {
   m.mode = t.mode; m.invert = t.invert;
@@ -38,10 +37,8 @@ function applyTune(m: DopplerModel, t: DopTune): void {
 
 const same = (a: Report | null, b: Report) => !!a && JSON.stringify(a) === JSON.stringify(b);
 
-export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose beats the trace reshapes with (shape-bank.ts) */ bank?: BankSpec | null; /** a slide's own options (2D tool: mode, calipers, pair, scale, baseline, waves); the next slide returns to the defaults unless it names them */ options?: Record<string, unknown>; /** a slide's data card: the slide's own steady reading (slide/pin.ts), the stent's three places named but not picked (2D createDoppler pickGate: false) */ slide?: boolean; /** a widget card's own settings (widgets/store.ts): the display, the flow direction and the sweep window in seconds, kept with the card */ tune?: DopTune; onTune?(t: DopTune): void }) {
+export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose beats the trace reshapes with (shape-bank.ts) */ bank?: BankSpec | null; /** a slide's own options (2D tool: mode, calipers, pair, scale, baseline, waves); the next slide returns to the defaults unless it names them */ options?: Record<string, unknown>; /** a slide's data card: the slide's own steady reading (slide/pin.ts), the stent's three places named but not picked (2D createDoppler pickGate: false) */ slide?: boolean; /** a slide card's own settings: the display, the flow direction and the sweep window in seconds, kept with the card */ tune?: DopTune; onTune?(t: DopTune): void }) {
   const model = useRef<DopplerModel | null>(null);
-  // (a widget card's gate, cards/CardBoundary.tsx: while its card is unseen the spectrum keeps the model's record but draws nothing and holds no clock; a Tests pane or a slide's card never rests)
-  const rest = useRest();
   if (!model.current) { model.current = new DopplerModel(); model.current.gpu = typeof WebGL2RenderingContext !== 'undefined'; model.current.slide = !!p.slide; if (p.options) model.current.configure(p.options); if (p.tune) applyTune(model.current, p.tune); }
   const m = model.current;
   m.slide = !!p.slide;
@@ -51,11 +48,11 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
   const [mode, setMode] = useState<DopMode>(m.mode);
   const [invert, setInvert] = useState(m.invert);
   const [sweepIndex, setSweepIndex] = useState(m.sweepIndex);
-  // a widget card's settings changed on its back: the same state the pane's own buttons write
+  // the card's settings changed on its back: the same state the pane's own buttons write
   const tuneKey = p.tune ? `${p.tune.mode}|${p.tune.invert}|${p.tune.sweep}` : '';
   useEffect(() => { if (!p.tune) return; applyTune(m, p.tune); setMode(m.mode); setInvert(m.invert); setSweepIndex(m.sweepIndex); }, [tuneKey]);  // eslint-disable-line react-hooks/exhaustive-deps
   const tuned = () => p.onTune?.({ mode: m.mode, invert: m.invert, sweep: WINDOWS[m.sweepIndex]! });
-  // (a widget card with no kept settings yet reports the ones it opened with, so its back says what the card shows)
+  // (a card with no kept settings yet reports the ones it opened with, so its back says what the card shows)
   useEffect(() => { if (!p.tune) tuned(); }, []);  // eslint-disable-line react-hooks/exhaustive-deps
   // (the report is the pane's first render, not an effect's: tiles, note and gauge empty on the first paint made the card grow when they came, 24 Nov)
   const [rep, setRep] = useState<Report | null>(() => { if (latest.frame) m.ingest(latest.frame); return m.report(); });
@@ -104,20 +101,18 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
     if (!feed.n || feed.last - feed.t[0]! < 14) void feed.backfill(14).then(() => { m.reset(); if (latest.frame) m.ingest(latest.frame); dirty.current = true; refresh(); clock.invalidate('doppler', DOM); });
     let hold: { release(): void } | null = null;
     const sync = () => {
-      const live = m.live && !rest.resting;
+      const live = m.live;
       if (live && !hold) hold = clock.hold('doppler', { steady: true, draws: 'dom' }); else if (!live && hold) { hold.release(); hold = null; }
     };
     const off = onFrame((f) => {
       m.ingest(f);
-      if (rest.resting) { sync(); return; }
       refresh(); dirty.current = true;
       sync();
       clock.invalidate('doppler', DOM);
     });
     const tick = clock.on('tween', () => { if (dirty.current || hold) { dirty.current = false; draw(); } });
-    const wake = rest.listen(() => { sync(); if (!rest.resting) { refresh(); dirty.current = true; clock.invalidate('doppler', DOM); } });
     sync();
-    return () => { off(); tick(); wake(); hold?.release(); };
+    return () => { off(); tick(); hold?.release(); };
   }, []);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { dirty.current = true; clock.invalidate('doppler', DOM); }, [mode, invert, sweepIndex, h, probe, gate]);
   // a card zoom opened or went home: the canvas has a new pixel ratio, so the spectrum's grid is built again at it (the trace is rebuilt from time each frame, model.ts)

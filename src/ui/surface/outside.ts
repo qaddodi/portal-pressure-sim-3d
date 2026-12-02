@@ -43,20 +43,3 @@ export function useOutsidePress(open: boolean, inside: readonly RefObject<Elemen
     return () => window.removeEventListener('pointerdown', away, true);
   }, [open]);
 }
-
-// Esc closes the topmost thing first (external card review, 1 Dec 2026, #6: one Esc with a card's Vessel list open shut the whole gallery). Every Esc listener is the window's, in the
-// capture phase, so which one hears the key first is only the order they were added in: the gallery's (added when the cards first loaded) ran before the Vessel list's (added when it
-// opened) and shut Cards under it. A popup that stands over a surface (a card's Vessel list, a card's right-click menu) holds Esc while it is up; a surface under it (the gallery, the
-// phone's card) leaves the key alone while any popup holds it, whatever order the listeners were added in. The popup's own listener closes it and gives the focus back to its opener.
-const escHolds: object[] = [];
-/** A popup holds Esc from now until the returned release (a release that already ran does nothing). */
-function holdEsc(): () => void {
-  const me = {};
-  escHolds.push(me);
-  return () => { const i = escHolds.indexOf(me); if (i >= 0) escHolds.splice(i, 1); };
-}
-/** Whether a popup stands over the surfaces and holds Esc: a surface's Esc does nothing while one does. */
-/** Holds Esc while `open` (a popup's hook). */
-export function useHoldEsc(open: boolean): void {
-  useEffect(() => (open ? holdEsc() : undefined), [open]);
-}

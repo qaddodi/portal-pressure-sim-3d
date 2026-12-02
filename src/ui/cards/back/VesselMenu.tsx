@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { VESSEL_GROUPS, vesselName } from './vessel-groups.ts';
 import { usePresence } from '../../surface/presence.ts';
-import { useHoldEsc, useOutsidePress, usePopupOf } from '../../surface/outside.ts';
+import { useOutsidePress, usePopupOf } from '../../surface/outside.ts';
 import { D_SMALL, LEAVE_SLACK_MS } from '../../motion.ts';
 import { readBox } from '../../layout-snap.ts';
 
@@ -16,8 +16,6 @@ export function VesselMenu({ value, onPick }: { value: string; onPick(id: string
   useOutsidePress(open, [btn, pop], () => setOpen(false));
   // (drawn on the body, but the card's: a press on it is a press inside the surface that holds the card, surface/outside.ts)
   usePopupOf(pop, btn);
-  // (it holds Esc while it is up: the first Esc closes the list and gives the focus back to Vessel, never the card or the gallery under it; surface/outside.ts)
-  useHoldEsc(open);
   useEffect(() => {
     if (!open) return;
     const items = () => [...(pop.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? [])];
@@ -33,7 +31,7 @@ export function VesselMenu({ value, onPick }: { value: string; onPick(id: string
       e.preventDefault(); e.stopPropagation();
       list[to === 'first' ? 0 : to === 'last' ? list.length - 1 : Math.min(list.length - 1, Math.max(0, at < 0 ? (to === 1 ? 0 : list.length - 1) : at + to))]!.focus({ preventScroll: false });
     };
-    // The menu is laid where the button was when it opened: if the page moves under it (the gallery scrolls, the window changes size) it would stand where nothing is, so it closes. A scroll inside
+    // The menu is laid where the button was when it opened: if the page moves under it (the card moves, the window changes size) it would stand where nothing is, so it closes. A scroll inside
     // the menu's own list is the list's.
     const away = (e: Event) => { if (e.type === 'scroll' && pop.current && e.target instanceof Node && pop.current.contains(e.target)) return; setOpen(false); };
     window.addEventListener('keydown', key, true);

@@ -97,6 +97,10 @@ const pick = (s: Settings): Settings => ({ look: s.look, lookChosen: s.lookChose
 /** The person's own values of the switches lite quiets (LITE_KEYS), whatever the figure reads while lite stands. Saved in place of the quiet ones, so a reload in lite still holds them. */
 const ownOf = (s: Settings): LiteOwn => Object.fromEntries(LITE_KEYS.map((k) => [k, s[k]])) as LiteOwn;
 const isLiteKey = (k: string): k is (typeof LITE_KEYS)[number] => (LITE_KEYS as readonly string[]).includes(k);
+/** Keys a retired feature left on a device (the widget cards' pins, deleted 2 Dec 2026): taken off once, at the first read, so nothing it stored lingers. */
+export const RETIRED_KEYS: readonly string[] = [`${STORAGE_PREFIX}widgets.v1`];
+const dropRetired = (): void => { try { for (const k of RETIRED_KEYS) localStorage.removeItem(k); } catch { /* no storage here: nothing was kept */ } };
+dropRetired();
 const initial = read();
 let own: LiteOwn = ownOf(initial);
 const save = (s: Settings) => { try { localStorage.setItem(KEY, JSON.stringify({ ...pick(s), ...own, figureV: FIGURE_SETTINGS_VERSION, pillV: BUILD_PILL_VERSION })); } catch { /* private window: the choice lasts for this visit */ } };

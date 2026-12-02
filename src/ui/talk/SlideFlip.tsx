@@ -38,7 +38,7 @@ export function SlideFlip({ deck, slide, children }: { deck: Deck; slide: Slide;
   useLayoutEffect(() => { setBox(card && !paper ? anchor.current?.closest<HTMLElement>('.pz-tool') ?? null : null); }, [card, paper]);
   // (a slide's settings go with it)
   useEffect(() => () => reset(key), [key, reset]);
-  // The Doppler back's Vessel row moves the model's one probe, which the Tests card and the gallery card share: when the slide is left the probe goes back to the vessel the slide itself set
+  // The Doppler back's Vessel row moves the model's one probe, which the Tests card and the slide card share: when the slide is left the probe goes back to the vessel the slide itself set
   // (a layout cleanup runs before the next slide's own options are set, so it never undoes them).
   const ownVessel = card === 'doppler' && typeof tool?.vessel === 'string' && tool.vessel ? tool.vessel : null;
   useLayoutEffect(() => {

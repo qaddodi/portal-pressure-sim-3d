@@ -1,6 +1,6 @@
 // The browser's own page zoom never fires from a pinch, anywhere in the app (owner, rule 12 "Pinch zoom off"; 1 Dec 3:20 PM: "when i pinched to zoom while mouse on top of
 // those cards the browser actually zoomed in.. annoying"). Before, only a pinch on the figure was cancelled (F14 of the independent review left the page's zoom to cards and
-// bars), so a pinch over a pinned card, the gallery, a sheet or a slide card zoomed the whole page. Ctrl/⌘ + / − / 0 stays the browser's keyboard zoom, left to the person.
+// bars), so a pinch over a sheet or a slide card zoomed the whole page. Ctrl/⌘ + / − / 0 stays the browser's keyboard zoom, left to the person.
 //  - gesturestart/change/end (Safari's pinch events, on iOS and on a Mac trackpad) are cancelled everywhere;
 //  - a touch with two fingers is not given to the browser to zoom (touchmove cancelled; a one-finger touch is left alone, so taps, scrolls and sliders keep working);
 //  - Ctrl/⌘ + wheel (a Mac trackpad pinch in Chrome and Firefox, and Ctrl + scroll) is cancelled everywhere; the figure's own wheel handler still sees it;

@@ -97,7 +97,7 @@ export function DeckUi() {
   useEffect(() => { mark('deck-ui:effects'); }, []);
 
   const layout = layoutOf(vp.w, vp.h), sideways = isSideways(vp.w, vp.h);
-  // (the card layer's root classes and type variables: layout/slide-scale.ts, the one place a widget card reads them too)
+  // (the card layer's root classes and type variables: layout/slide-scale.ts)
   const vars = slideVars(vp.w, vp.h);
   const cls = `deck-ui ${slideClasses(vp.w, vp.h)}`;
   return (
