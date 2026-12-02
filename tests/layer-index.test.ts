@@ -36,6 +36,36 @@ test('the list is what the walk draws: the layer\'s meshes, in the walk\'s order
   assert.ok(pass.listFor(1 << GLOW_LAYER).includes(m5)); assert.equal(visibleChain(m5), true);
 });
 
+test('a layer enabled, disabled or switched on an object AFTER the index has seen it is noticed at the next ask (the list equals the walk, on every mask layer)', () => {
+  const root = new Scene(), g = new Group();
+  root.add(g);
+  const plain = mesh(0), lit = mesh(GLOW_LAYER), moved = mesh(ORGAN_MAP_LAYER);
+  g.add(plain, lit, moved);
+  const idx = new LayerIndex(root), pass = new LayerPass(idx);
+  const same = (): void => { for (const l of MASK_LAYERS) assert.deepEqual(pass.listFor(1 << l), walk(root, 1 << l), `layer ${l}`); };
+  same();
+  assert.equal(idx.builds, 1);
+  // a mesh the index passed over (it was on no mask layer) gets one afterwards
+  plain.layers.enable(GLOW_LAYER);
+  assert.ok(pass.listFor(1 << GLOW_LAYER).includes(plain), 'enable');
+  same();
+  // a listed mesh loses its layer
+  lit.layers.disable(GLOW_LAYER);
+  assert.equal(pass.listFor(1 << GLOW_LAYER).includes(lit), false, 'disable');
+  same();
+  // set and toggle, and a second ask in between does not walk again
+  moved.layers.set(ORGAN_BACK_LAYER);
+  assert.ok(pass.listFor(1 << ORGAN_BACK_LAYER).includes(moved) && !pass.listFor(1 << ORGAN_MAP_LAYER).includes(moved), 'set');
+  moved.layers.toggle(ORGAN_GLOW_LAYER);
+  same();
+  const builds = idx.builds;
+  same(); same();
+  assert.equal(idx.builds, builds, 'a still scene (layers too) is not walked again');
+  // the in-figure helper `inVesselPass` and `layers.set` on a subtree are layer changes of the same kind
+  g.traverse((c) => c.layers.enable(ORGAN_MAP_LAYER));
+  same();
+});
+
 test('a pass hands the renderer a holder scene with exactly the list, the objects keep their parents (and so their world matrices), the override is the pass\'s, and nothing is left behind', () => {
   const root = new Scene(), g = new Group(); root.add(g);
   const m = mesh(GLOW_LAYER); g.add(m);
