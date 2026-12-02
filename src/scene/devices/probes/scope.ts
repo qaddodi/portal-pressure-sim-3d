@@ -5,6 +5,7 @@
 //   'eus'    the linear echoendoscope to a station in the stomach: its bending section turns the tip until the needle's line from the working channel meets the target (eusPose, the 2D app's own), the
 //            ultrasound sector fans out, and the 25-gauge needle crosses the wall into the left portal vein (station 'pv') or the left hepatic vein (station 'hv').
 // The route, the stations, the targets, the bend's limits and the needle's exit are the 2D app's, copied by script; the scope travels at a steady pace and eases between places, never cutting.
+import { ORDER } from '../../compositor.ts';
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, RingGeometry, Vector3 } from 'three';
 import { linearTone } from '../../materials/cel.ts';
 import type { CelShared } from '../../materials/cel.ts';
@@ -286,7 +287,7 @@ export class EndoScope {
     for (let r = 1; r < FAN_ROWS; r++) for (let j = 0; j < FAN_COLS - 1; j++) { const a = 1 + (r - 1) * FAN_COLS + j, b = a + FAN_COLS; idx.push(a, b, a + 1, a + 1, b, b + 1); }
     this.fanGeo.setIndex(idx);
     this.fanMesh = new Mesh(this.fanGeo, this.fanMat);
-    this.fanMesh.renderOrder = 1000; this.fanMesh.frustumCulled = false; this.fanMesh.visible = false;
+    this.fanMesh.renderOrder = ORDER.device; this.fanMesh.frustumCulled = false; this.fanMesh.visible = false;
     this.group.add(this.fanMesh);
     {
       const n = GLOW_SEGS, pos = new Float32Array((n + 1) * 3), col = new Float32Array((n + 1) * 4), idx: number[] = [];
@@ -296,7 +297,7 @@ export class EndoScope {
       this.glowGeo.setAttribute('color', new BufferAttribute(col, 4));
       this.glowGeo.setIndex(idx);
       this.glowMesh = new Mesh(this.glowGeo, this.glowMat);
-      this.glowMesh.renderOrder = 1001; this.glowMesh.frustumCulled = false; this.glowMesh.visible = false;
+      this.glowMesh.renderOrder = ORDER.deviceGlow; this.glowMesh.frustumCulled = false; this.glowMesh.visible = false;
       this.group.add(this.glowMesh);
     }
     this.setTargets();

@@ -2,6 +2,7 @@
 // shaders run (shaders.ts), so a test can hold the shader's numbers to the 2D app's: the outline is `LINE_R` of the radius held between LINE_MIN and LINE_MAX CSS px (converted with the screen's pixel ratio in the shaders), in the look's casing
 // colour at the look's casing alpha; the fill is exactly two tones (shade, base) lit by the one WORLD light (CEL_STYLE.LIGHT, n.L), so two pieces of one vein shade the
 // same at a join and a camera that orbits changes no shade; there is no highlight and no rim.
+import { STENCIL } from '../compositor.ts';
 import { AlwaysStencilFunc, EqualStencilFunc, KeepStencilOp, ReplaceStencilOp, type Material } from 'three';
 import type { LookId } from '../../looks/looks.ts';
 import { CEL_STYLE } from '../cel-style.ts';
@@ -113,8 +114,8 @@ export function tubeInk(look: LookId, base: readonly [number, number, number], r
 export const SHADOW_PX = 3;
 export const SHADOW_FEATHER = 0.55;
 /** The stencil bit only an opaque vessel surface writes in the vessels' pass (tubes, the cava veil, junction skins): the crossing shadow is drawn only where it is set, so it falls on a vessel and never on the liver or the page.
- *  Bit 1 is the strand ink's (cel.ts), bit 2 the gut's (organs/layer.ts): the three write masks are disjoint. */
-export const VESSEL_STENCIL = 4;
+ *  Every stencil bit has one owner, declared in scene/compositor.ts STENCIL (the vessel bit was 4, the caudate's: GFX-11). */
+export const VESSEL_STENCIL = STENCIL.VESSEL;
 /** A vessel surface writes the vessel bit wherever it is drawn. */
 export function markVesselStencil<M extends Material>(m: M): M {
   m.stencilWrite = true; m.stencilRef = VESSEL_STENCIL; m.stencilFuncMask = VESSEL_STENCIL; m.stencilWriteMask = VESSEL_STENCIL;

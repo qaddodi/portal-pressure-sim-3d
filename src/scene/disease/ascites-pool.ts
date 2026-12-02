@@ -1,5 +1,6 @@
 // The ascites pool's shared pieces (21 Nov 2026): the numbers, 2D's fluidAt tone, the cavity polygon, the ripple/slosh sums and the GLSL chunks the hull's program (ascites-hull-glsl.ts) is built from.
 // Split from ascites.ts (which re-exports all of it) so that the hull's files and the layer do not import each other: ascites.ts imports the hull, the hull imports this.
+import { ORDER } from '../compositor.ts';
 import { LIVER_CUT_FS } from './liver-edge.ts';
 import { PLACED_ORGAN_RINGS } from '../anatomy/placed-organs.generated.ts';
 import { gutEdges, placedCavity } from './ascites-cavity.ts';
@@ -8,7 +9,7 @@ import type { LookId } from '../../looks/looks.ts';
 /** 2D paints the pool over the organ plate and the vessels (veins-gl.js fluidAt), so it is drawn after every organ and its ink (organs run to renderOrder 2 * 9 + 1) and ignores depth: the pool washes what lies in it, as in 2D. */
 /** GLSL chunks only (POOL_COMMON_GLSL, POOL_BASE_GLSL): the program that uses them is the hull's (ascites-hull-glsl.ts GL_PROGRAMS). */
 export const GL_ON_SCENE_GRAPH = 'chunks spliced into the ascites hull program (ascites-hull-glsl.ts)';
-export const POOL_ORDER = 19;
+export const POOL_ORDER = ORDER.pool;
 /** The pool's ink in each look: tokens.css --ascites (the straw) and --ascites-a (its opacity at depth). Dark, Navy and Black share the dark block's; Soft has its own. */
 export const ASCITES_INK: Readonly<Record<LookId, { hex: string; a: number }>> = {
   light: { hex: '#E0C677', a: 0.4 }, soft: { hex: '#DCB95E', a: 0.42 },

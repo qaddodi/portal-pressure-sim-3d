@@ -2,6 +2,7 @@
 // shows it: a halo of the part's own shape under it, in the look's highlight colour, that fades in and out and, along a vessel, thins out toward both ends (the same way a vein's highlight in the anatomy does).
 // The shapes are pure (lobule radii, y down) so the tests build them in node; the mesh is the only part that needs three.
 import { linearTone } from '../materials/cel.ts';
+import { ORDER } from '../compositor.ts';
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial } from 'three';
 import type { LobuleHit, PickTube } from './pick.ts';
 import type { LobuleNet, P2 } from './geometry.ts';
@@ -91,7 +92,7 @@ export class LobuleMark {
   private readonly mat = new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, opacity: 0 });
   constructor(parent: Group) {
     this.mesh = new Mesh(new BufferGeometry(), this.mat);
-    this.mesh.frustumCulled = false; this.mesh.visible = false; this.mesh.name = 'lobule/mark'; this.mesh.renderOrder = 1;
+    this.mesh.frustumCulled = false; this.mesh.visible = false; this.mesh.name = 'lobule/mark'; this.mesh.renderOrder = ORDER.lobuleMark;
     parent.add(this.mesh);
   }
   setColour(hex: string): void { linearTone(hex, this.mat.color); }

@@ -4,7 +4,7 @@ import { lapTimer } from '../any-moving.ts';
 import { WebGLRenderer, type WebGLRenderTarget } from 'three';
 import { MICRO_DPR } from '../micro3d/cel3d.ts';
 import { splitRegions, confine, type Region } from '../twin/region.ts';
-import { VESSEL_LAYER } from '../layers.ts';
+import { PASSES } from '../compositor.ts';
 import { ORGAN_VEIL, vesselZoomK, seeZoomK, veilShare } from '../organ-veil/config.ts';
 import { ORGAN_VEIL_U, resetOrganVeil } from '../organ-veil/uniforms.ts';
 import { FOCUS_REVEAL_U, resetFocusReveal } from '../focus-reveal/uniforms.ts';
@@ -82,13 +82,13 @@ export const renderPart = scenePart<CelScene>()({
       sp.drawTwin(gl, into, r.twin, dpr); gl.setClearColor(this.clearColor());
       confine(into, r.main); gl.setRenderTarget(into);   // (a target's scissor is taken when it is set)
     }
-    cam.layers.set(0);
+    cam.layers.set(PASSES.organs.layer);
     lap('render: setup (dof, band, blur frame)');
     gl.render(this.scene, cam);
     lap('render: pass 1, layer 0 (organs; the lobule and the sinusoid are drawn here too)');
     gl.autoClear = false;
-    if (!dof) { gl.clearDepth(); gl.clearStencil(); }   // (the outlines' stencil goes with the depth: each pass inks a pixel once, vessel-object.ts hullMat)
-    cam.layers.set(VESSEL_LAYER);
+    if (!dof) { gl.clearDepth(); gl.clearStencil(); }   // (the stencil goes with the depth; every bit has one owner whichever way, scene/compositor.ts)
+    cam.layers.set(PASSES.vessels.layer);
     gl.render(this.scene, cam);
     lap('render: pass 2, vessel layer');
     if (sp && into) { confine(into, null); gl.setRenderTarget(into); }
@@ -114,10 +114,10 @@ export const renderPart = scenePart<CelScene>()({
     this.shared.bounds.update(cam, this.shared.res.value.y, this.circuit.t);
     gl.setClearColor(this.clearColor());
     confine(into, region); gl.setRenderTarget(into);
-    gl.autoClear = true; cam.layers.set(0);
+    gl.autoClear = true; cam.layers.set(PASSES.organs.layer);
     gl.render(this.scene, cam);
     gl.autoClear = false; gl.clearDepth(); gl.clearStencil();
-    cam.layers.set(VESSEL_LAYER);
+    cam.layers.set(PASSES.vessels.layer);
     gl.render(this.scene, cam);
     gl.autoClear = ac; cam.layers.mask = mask;
     confine(into, null); gl.setRenderTarget(into);

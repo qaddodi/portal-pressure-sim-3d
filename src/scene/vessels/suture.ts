@@ -13,6 +13,7 @@
 //   - its alpha is the tube's fade at the seam times how much of the tube is there (the shunt's drawing on and off) times the weld's share (the tube's cut end, drawn where the skin is not, wears its own stitches until the skin has it), and it goes with the
 //     Circuit's change as the skin does (SKIN_CIRC_SPAN).
 // Only where the skin cut the tube's own stitches away: the objects come from `SkinSet.seamsOf`, which lists the arms of the drawn skins. An end the tube still draws itself (no skin, a growing arm the skin dropped) has none.
+import { ORDER } from '../compositor.ts';
 import { BufferAttribute, BufferGeometry, Mesh, ShaderMaterial, type IUniform } from 'three';
 import type { DataTexture, Texture } from 'three';
 import { markBlends, setBlendState } from '../materials/warm.ts';
@@ -159,7 +160,7 @@ export class SutureObject {
     this.mesh.name = `suture:${vesselId}:${end}`;
     this.mesh.frustumCulled = false;   // (the vertex stage places it)
     this.mesh.layers.set(VESSEL_LAYER);   // (the arm's front copy's: the vessels' pass)
-    this.mesh.renderOrder = 4;   // (after the tubes' veil copy 2 and the crossing shadow 3: the thread lies over the line)
+    this.mesh.renderOrder = ORDER.thread;   // (after the tubes' veil copy 2 and the crossing shadow 3: the thread lies over the line)
     gate(this.mesh, 0);
     this.mesh.raycast = () => {};   // (the pick is the tube's)
   }

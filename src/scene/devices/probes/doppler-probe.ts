@@ -7,6 +7,7 @@
 //  - with a screen (the scene's), the search picks the side, end and distance clear of the Tests card, the slide's cards and the bars, and of the labels where a side allows; the probe swings round the
 //    gate to a new place in real time, swings out (turning 60 degrees away from the vessel and fading) when it goes or its vessel changes, and comes back already turned to its place;
 //  - without one (node tests, a bare layer) it keeps the 2D numbers at the figure's own scale, on the side that looks out from the figure's middle, and eases in and out.
+import { ORDER } from '../../compositor.ts';
 import { Mesh, Vector3, BufferGeometry, BufferAttribute, MeshBasicMaterial, DoubleSide, Color, Group } from 'three';
 import { linearTone } from '../../materials/cel.ts';
 import type { CelShared } from '../../materials/cel.ts';
@@ -216,7 +217,7 @@ export class DopplerProbe {
     this.wedgeGeo.setAttribute('color', new BufferAttribute(new Float32Array([0, 0, 0, WEDGE_STOPS[0], 0, 0, 0, WEDGE_STOPS[2], 0, 0, 0, WEDGE_STOPS[2], 0, 0, 0, WEDGE_STOPS[1], 0, 0, 0, WEDGE_STOPS[1]]), 4));
     this.wedgeGeo.setIndex([0, 3, 4, 3, 1, 2, 3, 2, 4]);
     this.wedge = new Mesh(this.wedgeGeo, this.wedgeMat);
-    this.wedge.renderOrder = 1000; this.wedge.frustumCulled = false; this.wedge.visible = false;
+    this.wedge.renderOrder = ORDER.device; this.wedge.frustumCulled = false; this.wedge.visible = false;
     this.group.add(this.wedge);
   }
 

@@ -13,6 +13,7 @@
 // It reads the flat view's state (eased values, layers, widths as they swell and shrink, lens colours), so the two never disagree: this file draws, the flat view keeps the model, the
 // names, the taps and the clock. Flow marks: 2D's chevrons ride on the flat view's own tubes, which are hidden here, so this scene shows none (the blood's colour along each sinusoid
 // still runs from the portal's to the central vein's).
+import { ORDER } from '../compositor.ts';
 import { LinearSRGBColorSpace, ShapeUtils, Vector2, CanvasTexture, CustomBlending, DataTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, ShaderMaterial, Float32BufferAttribute, Texture, Vector3, Vector4, type BufferAttribute, type BufferGeometry } from 'three';
 import type { CelShared } from '../materials/cel.ts';
 import type { CelObject } from '../materials/cel.ts';
@@ -85,10 +86,10 @@ export const LYMPH_Z = OVER_Z - 0.0095;
 export const LYMPH_UNDER_Z = LZ.disse - 0.01;
 /** The scene's fade is taken as whole from here up (FADE_GLSL's screen pattern drops pixels below 0.999). */
 /** Where the bile is drawn: before every blood vessel and the lymph (all -1), writing no depth. */
-export const BILE_ORDER = -1.8;
+export const BILE_ORDER = ORDER.bile;
 /** The lymph channels beside a sinusoid are drawn just after the bile and before every blood vessel, and write no depth:
  *  the sinusoid's outline (its hull behind the wall) is drawn over them, never lost to them (Mohammad 30 Nov 2026, "no outline between vessel and lymph vessel"). */
-export const LYMPH_ORDER = -1.7;
+export const LYMPH_ORDER = ORDER.lymph;
 /** The distances from the centre (lobule radii) the dive's view of the lobule spans round the sinusoid's station (rho 0.45): diveTopZ. */
 export const DIVE_RHO: readonly [number, number] = [0.3, 0.6];
 export const FADE_SNAP = 0.98;
@@ -359,16 +360,16 @@ export class Lobule3D {
     // (V1's cells lie just over the tiles' tops, so they cover the tiles; they write no depth, so every vessel and the marks still draw over them. The neighbours' field is -3. Their data is built
     //  in the idle priming with the tiles, primeCells, so the lobule's first shown frame already has them: the tiles are hidden from then on)
     this.hep = HEPATOCYTE_LOOK === 'granular-zones' ? new CellPlate(this.flat.net, side, this.fade, LZ.cellTop + 0.004) : null;
-    if (this.hep) { this.hep.mesh.renderOrder = -2.5; this.group.add(this.hep.mesh); }
+    if (this.hep) { this.hep.mesh.renderOrder = ORDER.lobuleCellPlate; this.group.add(this.hep.mesh); }
     // draw order: the ground and the tiles, then the marks over them, then every vessel (depth-tested against the tiles)
-    this.ground.renderOrder = -6; this.cells.renderOrder = -5; this.nuclei.renderOrder = -5;
+    this.ground.renderOrder = ORDER.lobuleGround; this.cells.renderOrder = ORDER.lobuleCells; this.nuclei.renderOrder = ORDER.lobuleCells;
     const vessels = [this.sin.s0, this.sin.s1, this.sin.s2, this.sin.an, this.inlets, this.twigs, this.lt, this.duct, this.bile, this.mouthPv, this.mouthHa, this.mouthBd, this.mouthLv, this.mouthCv];
     // (the flat view's field of neighbour lobules is see-through and so draws after every solid part; the marks, drawn among the solids, were painted over by it outside the hexagon, which
     // cut the periportal scar off at the edge: Mohammad 20 Nov "it's clipped like at the hexagon". The marks and the vessels draw in the see-through list after the field instead, the vessels
     // still writing and testing depth, opaque as before)
-    this.marksMat.transparent = true; this.marks.renderOrder = -2;
+    this.marksMat.transparent = true; this.marks.renderOrder = ORDER.lobuleMarks;
     for (const v of vessels) {
-      v.renderOrder = -1;
+      v.renderOrder = ORDER.lobuleVessels;
       for (const m of [v.toonMesh, v.inkMesh]) if (m) { const mat = m.material as ShaderMaterial; mat.transparent = true; mat.depthWrite = true; }
     }
     // (the bile lies in the lowest tier, UNDER every blood vessel and the lymph, as 2D draws it (lobule-pick.js tiers; Mohammad 20 Nov 2026: "bile ducts go right through blood vessels still in lobule"): it is drawn before them and
@@ -377,7 +378,7 @@ export class Lobule3D {
     for (const m of [this.bile.inkMesh!, this.bile.toonMesh]) (m.material as ShaderMaterial).depthWrite = false;
     this.duct.inkMesh!.renderOrder = LYMPH_ORDER - 0.05; this.duct.toonMesh.renderOrder = LYMPH_ORDER;
     for (const m of [this.duct.inkMesh!, this.duct.toonMesh]) (m.material as ShaderMaterial).depthWrite = false;
-    this.cvScar.renderOrder = 0;
+    this.cvScar.renderOrder = ORDER.lobuleScar;
     for (const p of [this.ground, this.cells, this.nuclei, ...vessels, this.cvScar]) this.group.add(p.group);
     this.group.add(this.marks);
     // (the vessels' meshes are the constructor's heavy part: Scene's idle slices build them in a slice of their own, prepareVessels, hidden; update() builds them at once if nobody has)
