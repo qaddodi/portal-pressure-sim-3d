@@ -1,10 +1,12 @@
 /* The Story's cards (docs/approved/timeline-story.md, option A; placed in the Chart, docs/approved/chart-home.md). Tokens only; moves are opacity and transform only. The list scrolls inside its room (approved, 26 Nov). */
 .hs-story { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 /* (Play the case, for a model patient: one button over the list, the app's own small primary; .fade-in is its eased room: fade.tsx) */
-.hs-case { flex: none; }
-.hs-case-row { display: flex; padding: 0 10px 8px; }
-.hs-case .btn { gap: 6px; }
-.hs-case .mi-ic { width: var(--ic-s); height: var(--ic-s); }
+/* Play the case on the case's first chapter head: a word in the accent with its icon, at the head's right, the full 44 px to tap */
+.hs-ch-h { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
+.hs-ch-h > h3, .hs-ch-h > p { grid-column: 1; }
+.hs-ch-h > .hs-case { grid-column: 2; grid-row: 1 / span 2; }
+.hs-play { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 2px; border: 0; background: none; font: 600 var(--t-body) / 1.2 var(--ui); color: var(--accent); white-space: nowrap; }
+.hs-play .mi-ic { width: var(--ic-s); height: var(--ic-s); }
 
 /* ── the list ── */
 .hs-list { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 0 10px 12px; }
