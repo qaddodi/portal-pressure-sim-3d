@@ -233,3 +233,18 @@ test('very zoomed out the lines are smoothed: a pixel that holds more than half 
     }
   }
 });
+
+test('one fit rule: at every size and every type size, lane titles (names and readings), event labels and lane numbers stay inside the card', () => {
+  for (const device of ['phone-portrait', 'tablet-portrait', 'desktop'] as const) {
+    for (const w of [320, 343, 430, 560, 700, 1024, 1340]) {
+      for (const cursor of [null, 64.0005]) {
+        const { frame } = bigFrame(inp({ on: ALL, cursor, win: [0, 120], lines: [...LINES, { id: 9, day: 100, at: 100, label: 'Tricuspid repair and heart failure treatment', tone: 'change', kind: 'change' }] }), ctxOf('light', w, device));
+        for (const t of frame.shapes.filter((s): s is TextShape => s.k === 'text' && !s.rot)) {
+          const m = measure(t.s, t.size, t.weight ?? 500), x0 = t.anchor === 'end' ? t.x - m : t.anchor === 'middle' ? t.x - m / 2 : t.x;
+          assert.ok(x0 >= -0.5 && x0 + m <= frame.w + 0.5, `${device} ${w}${cursor == null ? '' : ' cursor'}: "${t.s}" runs ${Math.max(-x0, x0 + m - frame.w).toFixed(1)} px outside the card`);
+          assert.ok(t.y - 0.864 * t.size >= -0.5, `${device} ${w}: "${t.s}" rises above the card`);
+        }
+      }
+    }
+  }
+});
