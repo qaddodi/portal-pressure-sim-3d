@@ -114,6 +114,10 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
    `!important` because the chart's words carry theirs inline. Every card type of every deck is a .dk-card, so none is left out and a new one needs nothing. The other half of the rule is snap-px.ts: the
    places written for those layers are whole device pixels. Pinned by tests/card-zoom-sharp.test.ts. */
 :is(.dk-pos, .dk-plate, .dk-card, .dk-card *) { will-change: auto !important; }
+/* ?zoom2d=1 (off by default; cards/card-zoom.ts): while a card is zoomed it is drawn as a plain 2D layer, to compare with the ordinary zoom in Safari. The carrier holds a flat translate (card-zoom.ts
+   flatCarrier), no card has a backdrop blur (a solid fill, the card's own surface, in its place: the blur is a layer of its own that Safari rasterises at its first scale), and nothing is contained.
+   The scale is the zoom's own, from the same resting layout, so the card is the same enlargement. Only while body[data-zoom2d] stands, which the zoom writes and takes off. */
+body[data-zoom2d] .dk-card { background-color: var(--surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; contain: none !important; }
 
 /* ── Plan 43: a row of choices is one line per button, sized to its words, never cut ──
    Every choice is one line, on every screen (2D had `nowrap` only on a phone: a label that wrapped inside its button made a two-line, oversized box, "Normal / heart"). On a wide or short screen the button is
