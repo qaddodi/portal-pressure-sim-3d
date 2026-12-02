@@ -357,7 +357,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Year 8: a first variceal bleed despite carvedilol",
    "line": "He has hematemesis from a {varix} varix. Octreotide or terlipressin, ceftriaxone and band ligation control it. He was already taking carvedilol. What prevents rebleeding?",
-   "notes": "The acute bleed is managed as in the Acute variceal bleeding talk, with endoscopy within {fact:endoscopy.within-12-hours}. The decision here comes afterward, once he is stable. The question is whether carvedilol has failed. He is Child–Pugh B 8 with no active bleeding at endoscopy, and his HVPG is under the 20 mmHg of the third criterion, so he is not a preemptive TIPS candidate (Baveno VIII 5.31).",
+   "notes": "The acute bleed is managed as in the Acute variceal bleeding talk, with endoscopy within {fact:endoscopy.within-12-hours}. The decision here comes afterward, once he is stable. The question is whether carvedilol has failed. He is Child–Pugh B 8 with no active bleeding at endoscopy, and his HVPG is under the {fact:hvpg.under-20-mmhg} of the third criterion, so he is not a preemptive TIPS candidate (Baveno VIII 5.31).",
    "ask": [
     "A man bleeds from varices while taking carvedilol. Has carvedilol failed?",
     "Not on that fact alone. Baveno VIII 4.8 combines carvedilol with banding whether or not he was taking carvedilol before."

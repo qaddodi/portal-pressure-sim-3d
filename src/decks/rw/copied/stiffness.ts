@@ -43,7 +43,7 @@ const STIFFNESS_DATA: CopiedDeck = {
  "checks": [
   [
    "LSM is 13 kPa and platelets are 180,000/µL. Is CSPH present, and is screening endoscopy needed?",
-   "CSPH is ruled out (LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets}), so no carvedilol and no screening endoscopy. Repeat LSM and platelets in 12 months."
+   "CSPH is ruled out (LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets}), so no carvedilol and no screening endoscopy. Repeat LSM and platelets in {fact:interval.in-12-months}."
   ],
   [
    "What LSM rules CSPH in at a first visit, and in whom does that rule not apply?",
@@ -258,7 +258,7 @@ const STIFFNESS_DATA: CopiedDeck = {
    "kicker": "The rules",
    "title": "LSM and platelets classify most patients at a first visit",
    "line": "Baveno VIII defines three zones by LSM and platelet count: CSPH ruled out, CSPH ruled in, and an indeterminate zone between.",
-   "notes": "These rules apply to cACLD, with LSM measured fasting: a meal raises LSM by a fifth or more for {fact:interval.range-2-to-3-hours}, and a hepatitis flare raises it too, so repeat the LSM once the ALT improves. An LSM of {fact:lsm.range-10-to-15-kpa} suggests cACLD and {fact:lsm.gt-15-kpa} makes it highly likely. The {fact:stiffness.cutoff-25-kpa} rule-in holds for viral and alcohol-associated disease and for MASLD with a BMI <30. The indeterminate zone is resolved by a validated model, ANTICIPATE (ANTICIPATE-NASH at a BMI ≥30), or by an SSM {fact:ssm.rulein}, and an indeterminate result can be repeated in 12 months. A patient who cannot take an NSBB has screening endoscopy unless the LSM is {fact:lsm.lt-20-kpa} with platelets {fact:lsm.ruleout.platelets}, or the SSM is {fact:ssm.spare}. A first visit needs only a fasting VCTE and a CBC. (Baveno VIII 1.15, 1.16, 1.19.)",
+   "notes": "These rules apply to cACLD, with LSM measured fasting: a meal raises LSM by a fifth or more for {fact:interval.range-2-to-3-hours}, and a hepatitis flare raises it too, so repeat the LSM once the ALT improves. An LSM of {fact:lsm.range-10-to-15-kpa} suggests cACLD and {fact:lsm.gt-15-kpa} makes it highly likely. The {fact:stiffness.cutoff-25-kpa} rule-in holds for viral and alcohol-associated disease and for MASLD with a BMI <30. The indeterminate zone is resolved by a validated model, ANTICIPATE (ANTICIPATE-NASH at a BMI ≥30), or by an SSM {fact:ssm.rulein}, and an indeterminate result can be repeated in {fact:interval.in-12-months}. A patient who cannot take an NSBB has screening endoscopy unless the LSM is {fact:lsm.lt-20-kpa} with platelets {fact:lsm.ruleout.platelets}, or the SSM is {fact:ssm.spare}. A first visit needs only a fasting VCTE and a CBC. (Baveno VIII 1.15, 1.16, 1.19.)",
    "ask": [
     "Which two numbers does a first visit use, and what are the three zones?",
     "LSM and the platelet count. CSPH ruled out, CSPH ruled in, or an indeterminate zone in between."
@@ -299,10 +299,10 @@ const STIFFNESS_DATA: CopiedDeck = {
    "kicker": "The rules",
    "title": "Her LSM and platelet count place her on the chart",
    "line": "Her LSM is {lsm} and her platelet count {plt}. The lit branches are her path through the Baveno VIII first-visit algorithm.",
-   "notes": "The chart is Baveno VIII Fig. 1, for a patient with suspected cACLD. An LSM {fact:lsm.lt-10-kpa} rules cACLD out (1.3), and testing is repeated according to the etiology. An LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets} rules CSPH out (1.15): repeat the LSM in 12 months. An LSM {fact:lsm.rulein} rules CSPH in (1.16b) in viral and alcohol-associated disease and in MASLD with a BMI <30, and carvedilol is started. Between the two, or with platelets <150,000/µL, is the indeterminate zone (1.17): an ANTICIPATE probability {fact:anticipate.rulein} (ANTICIPATE-NASH at a BMI ≥30), a NICER probability {fact:anticipate.rulein}, or an SSM {fact:ssm.rulein} (1.14, 1.16) rules CSPH in. If none does, repeat the tests in 12 months or add SSM, and a patient who cannot take an NSBB has screening endoscopy unless the LSM is {fact:lsm.lt-20-kpa} with platelets {fact:lsm.ruleout.platelets}, or the SSM is {fact:ssm.spare} (1.19). Her numbers place her in the indeterminate zone, and her SSM of {ssm} does not rule CSPH in. ANTICIPATE is not in the model, so her probability is given as a fact of the case. She is a new patient, not the woman of the spleen slides, whose platelets are lower. Drag Fibrosis to carry her through the chart: her LSM crosses 10, 15 and 25 kPa. Baveno VIII Fig. 1 prints the SSM cut-off as {fact:ssm.ge-55-kpa} where statement 1.16c says {fact:ssm.rulein}; the chart follows the statement.",
+   "notes": "The chart is Baveno VIII Fig. 1, for a patient with suspected cACLD. An LSM {fact:lsm.lt-10-kpa} rules cACLD out (1.3), and testing is repeated according to the etiology. An LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets} rules CSPH out (1.15): repeat the LSM in {fact:interval.in-12-months}. An LSM {fact:lsm.rulein} rules CSPH in (1.16b) in viral and alcohol-associated disease and in MASLD with a BMI <30, and carvedilol is started. Between the two, or with platelets <150,000/µL, is the indeterminate zone (1.17): an ANTICIPATE probability {fact:anticipate.rulein} (ANTICIPATE-NASH at a BMI ≥30), a NICER probability {fact:anticipate.rulein}, or an SSM {fact:ssm.rulein} (1.14, 1.16) rules CSPH in. If none does, repeat the tests in {fact:interval.in-12-months} or add SSM, and a patient who cannot take an NSBB has screening endoscopy unless the LSM is {fact:lsm.lt-20-kpa} with platelets {fact:lsm.ruleout.platelets}, or the SSM is {fact:ssm.spare} (1.19). Her numbers place her in the indeterminate zone, and her SSM of {ssm} does not rule CSPH in. ANTICIPATE is not in the model, so her probability is given as a fact of the case. She is a new patient, not the woman of the spleen slides, whose platelets are lower. Drag Fibrosis to carry her through the chart: her LSM crosses 10, 15 and 25 kPa. Baveno VIII Fig. 1 prints the SSM cut-off as {fact:ssm.ge-55-kpa} where statement 1.16c says {fact:ssm.rulein}; the chart follows the statement.",
    "ask": [
     "A patient in the indeterminate zone has an ANTICIPATE probability {fact:anticipate.lt-75-pct} and an SSM of 48 kPa. Is CSPH ruled in?",
-    "No. It takes an ANTICIPATE probability {fact:anticipate.rulein} or an SSM {fact:ssm.rulein}. Repeat the tests in 12 months."
+    "No. It takes an ANTICIPATE probability {fact:anticipate.rulein} or an SSM {fact:ssm.rulein}. Repeat the tests in {fact:interval.in-12-months}."
    ]
   },
   {
@@ -330,7 +330,7 @@ const STIFFNESS_DATA: CopiedDeck = {
    "notes": "This is the Baveno VIII first-visit algorithm again (Fig. 1, 1.15 to 1.17), lit for the same patient. CSPH is ruled out at an LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets} and ruled in at an LSM {fact:lsm.rulein} in viral and alcohol-associated disease and in MASLD with a BMI <30; the zone between them, or with platelets <150,000/µL, is indeterminate (1.14, 1.16, 1.17). Case 3 below has the same LSM with platelets near 100,000/µL, and he is indeterminate too. For the speaker only, if asked about the US guidance: AASLD 2024 (guidance statement 7) uses a different rule of five from the same two numbers: CSPH is presumed at an LSM {fact:lsm.rulein} regardless of the platelet count, at {fact:lsm.range-20-to-24p9-kpa} with platelets <150,000/µL, or at {fact:lsm.range-15-to-19p9-kpa} with platelets <110,000/µL; it is excluded at an LSM {fact:lsm.lt-15-kpa} with platelets {fact:lsm.ruleout.platelets}; all other combinations are indeterminate, and SSM or the HVPG can decide. So AASLD presumes CSPH where Baveno VIII stays indeterminate at {fact:stiffness.range-20-to-25-kpa} with platelets <150,000/µL and at {fact:stiffness.range-15-to-20-kpa} with platelets <110,000/µL, and at exactly 15 kPa Baveno VIII rules CSPH out where AASLD does not. AASLD advises caution with its rule in MASLD with obesity, an ALT >3 times the upper limit of normal, and primary sclerosing cholangitis with a dominant stricture, where it is less well calibrated.",
    "ask": [
     "A patient has an LSM of 22 kPa and platelets of 120,000/µL. Where does Baveno VIII place him?",
-    "In the indeterminate zone: it is not {fact:lsm.ruleout} and not {fact:stiffness.ge-25-kpa}. ANTICIPATE {fact:anticipate.rulein}, NICER {fact:anticipate.rulein} or an SSM {fact:ssm.rulein} decides; if none does, re-evaluate in 12 months."
+    "In the indeterminate zone: it is not {fact:lsm.ruleout} and not {fact:stiffness.ge-25-kpa}. ANTICIPATE {fact:anticipate.rulein}, NICER {fact:anticipate.rulein} or an SSM {fact:ssm.rulein} decides; if none does, re-evaluate in {fact:interval.in-12-months}."
    ]
   },
   {
@@ -358,11 +358,11 @@ const STIFFNESS_DATA: CopiedDeck = {
    "kicker": "Case 1",
    "site": "sin",
    "title": "Case 1: CSPH is ruled out",
-   "line": "LSM is {lsm}, platelets {plt}: LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets} rules CSPH out. No carvedilol and no screening endoscopy; repeat LSM and platelets in 12 months.",
-   "notes": "Of patients who meet this rule-out, {fact:csphmissed.lt-10-pct} have CSPH. Without CSPH an NSBB is not used to prevent decompensation, and screening endoscopy is spared because the LSM is also {fact:lsm.lt-20-kpa} with that platelet count. An LSM of {fact:lsm.range-10-to-15-kpa} still suggests cACLD, so he stays in follow-up, and the hepatitis C is treated. The etiology matters for the next cases, because the rule-in applies to viral and alcohol-associated disease and to MASLD with a BMI <30. His SSM, on the card, is well under the 40 kPa that spares screening endoscopy. (Baveno VIII 1.9, 1.15, 1.19.)",
+   "line": "LSM is {lsm}, platelets {plt}: LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets} rules CSPH out. No carvedilol and no screening endoscopy; repeat LSM and platelets in {fact:endoscopy.in-12-months}.",
+   "notes": "Of patients who meet this rule-out, {fact:csphmissed.lt-10-pct} have CSPH. Without CSPH an NSBB is not used to prevent decompensation, and screening endoscopy is spared because the LSM is also {fact:lsm.lt-20-kpa} with that platelet count. An LSM of {fact:lsm.range-10-to-15-kpa} still suggests cACLD, so he stays in follow-up, and the hepatitis C is treated. The etiology matters for the next cases, because the rule-in applies to viral and alcohol-associated disease and to MASLD with a BMI <30. His SSM, on the card, is well under the {fact:ssm.under-40-kpa} that spares screening endoscopy. (Baveno VIII 1.9, 1.15, 1.19.)",
    "ask": [
     "Does he need screening endoscopy or carvedilol?",
-    "Neither. CSPH is ruled out, so repeat LSM and platelets in 12 months."
+    "Neither. CSPH is ruled out, so repeat LSM and platelets in {fact:interval.in-12-months}."
    ]
   },
   {
@@ -433,17 +433,17 @@ const STIFFNESS_DATA: CopiedDeck = {
    "sides": [
     {
      "who": "Baveno VIII",
-     "text": "Indeterminate zone: neither rule applies. Re-evaluating in 12 months may be the preferred strategy (1.17), or ANTICIPATE {fact:anticipate.rulein} or an SSM {fact:ssm.rulein} decides. Endoscopy or an HVPG settles the grey zone; there is no beta-blocker indication until CSPH is shown (1.19)."
+     "text": "Indeterminate zone: neither rule applies. Re-evaluating in {fact:interval.in-12-months} may be the preferred strategy (1.17), or ANTICIPATE {fact:anticipate.rulein} or an SSM {fact:ssm.rulein} decides. Endoscopy or an HVPG settles the grey zone; there is no beta-blocker indication until CSPH is shown (1.19)."
     },
     {
      "who": "What decides it",
-     "text": "ANTICIPATE {fact:anticipate.rulein} or an SSM {fact:ssm.rulein} rules CSPH in (1.14, 1.16), and an SSM {fact:ssm.spare} spares the screening endoscopy (1.19). If none of them decides, re-evaluate in 12 months (1.17)."
+     "text": "ANTICIPATE {fact:anticipate.rulein} or an SSM {fact:ssm.rulein} rules CSPH in (1.14, 1.16), and an SSM {fact:ssm.spare} spares the screening endoscopy (1.19). If none of them decides, re-evaluate in {fact:interval.in-12-months} (1.17)."
     }
    ],
    "notes": "Between 15 and 25 kPa, or with platelets <150,000/µL, Baveno VIII does not decide on LSM alone. He is not obese, so the rules and the model both apply. ANTICIPATE estimates the probability of CSPH from LSM and platelet count, and an SSM {fact:ssm.rulein} with the 100 Hz probe also establishes it. Splenomegaly fits portal hypertension but does not establish it. Baveno VIII leaves him there: it prefers re-evaluation at 12 months (1.17, weak), and sends to screening endoscopy only a patient who cannot take an NSBB, unless LSM {fact:lsm.spare} with platelets {fact:lsm.ruleout.platelets} or SSM {fact:ssm.spare} spares it (1.19). AASLD 2024 reads the same numbers differently: its rule of five lets CSPH be presumed at an LSM of {fact:lsm.range-20-to-24p9-kpa} with platelets <150,000/µL (statement 7), an NSBB, preferably carvedilol, is to be considered for CSPH (statements 12, 14), and a patient who takes one needs no screening endoscopy. The model agrees with AASLD here, as his HVPG on the card shows. His SSM, on the card, lies between the two spleen cut-offs: too high to spare endoscopy (1.19) and too low to establish CSPH (1.16c), which is why he remains indeterminate. Most centers do not need HVPG measurement for this decision. (Baveno VIII 1.16, 1.17, 1.19; AASLD 2024 statements 7, 12, 14.)",
    "ask": [
     "An LSM of 21 kPa with platelets of 99,000/µL: what does Baveno VIII do?",
-    "He is indeterminate: re-evaluate in 12 months or add ANTICIPATE or an SSM; otherwise endoscopy or an HVPG decides (1.17, 1.19). No beta-blocker is indicated until CSPH is shown."
+    "He is indeterminate: re-evaluate in {fact:interval.in-12-months} or add ANTICIPATE or an SSM; otherwise endoscopy or an HVPG decides (1.17, 1.19). No beta-blocker is indicated until CSPH is shown."
    ]
   },
   {

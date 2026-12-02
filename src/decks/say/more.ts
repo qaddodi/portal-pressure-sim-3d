@@ -134,7 +134,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     groszmann: 'In another patient, an HVPG {fact:hvpg.lt-10-mmhg} and no varices. Timolol prevented neither varices nor bleeding, and caused more serious adverse events.',
     bleed: 'Child–Pugh C 11, banded this morning, octreotide running. One unit is in; the transfusion trial asked when to give the next.',
     'transfusion-arms': 'Two more units raise his portal pressure. In the trial the HVPG rose only in the liberal arm, and survival was lower.',
-    'who-tips': 'Child–Pugh C qualifies him for an early TIPS. His HVPG would not: that criterion needs ≥20 mmHg at the bleed.',
+    'who-tips': 'Child–Pugh C qualifies him for an early TIPS. His HVPG would not: that criterion needs {fact:tips.preemptive.hvpg} at the bleed.',
     earlytips: 'The 2010 trial: a covered TIPS within {fact:trial.early-tips.window} in high-risk patients improved one-year survival. Watch the PPG fall and the sinusoidal flow go with it.',
     lvtips: 'The second trial took any Child–Pugh B or C, a wider group than today\'s criteria. Transplant-free survival was again better with an early TIPS.',
     monescillo: 'Here the HVPG alone chose who was randomized: ≥20 mmHg within {fact:tips.within-24-hours}. An early TIPS lowered treatment failure.',
@@ -328,7 +328,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     warn: 'Hepatopetal left portal flow looks normal, but after a TIPS it suggests stenosis. It is easy to miss.',
     backup: 'Upstream of the stenosis, main portal velocity falls again and the varices refill.',
     fix: 'Doppler raises the suspicion; TIPS venography measures the gradient. Angioplasty or a new stent brings the PPG back down.',
-    relation: 'At about 40% stenosis the PPG crosses 12 mmHg. Portal velocity drops below {fact:velocity.below-30-cms} at about 50%.',
+    relation: 'At about 40% stenosis the PPG crosses {fact:ppg.crosses-12-mmhg}. Portal velocity drops below {fact:velocity.below-30-cms} at about 50%.',
     summary: 'Stenosis shows as a stent velocity outside {fact:velocity.range-90-to-190-cms}, a main portal velocity {fact:velocity.lt-30-cms}, or hepatopetal left portal flow. Always compare with the baseline.',
   },
   'two-inflows': {

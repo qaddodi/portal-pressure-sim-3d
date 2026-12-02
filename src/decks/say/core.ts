@@ -42,7 +42,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     aasld: 'Neither rule applies, so she is indeterminate. ANTICIPATE, NICER or a spleen stiffness {fact:ssm.rulein} decides.',
     a1: 'LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets} rules CSPH out. No carvedilol, no screening endoscopy; repeat both in a year.',
     a2: 'LSM {fact:lsm.rulein} rules CSPH in without an HVPG. She starts carvedilol, and on carvedilol she needs no screening endoscopy.',
-    a3: 'Neither rule applies to him. Baveno VIII suggests repeating in 12 months, or letting ANTICIPATE or spleen stiffness decide.',
+    a3: 'Neither rule applies to him. Baveno VIII suggests repeating in {fact:interval.in-12-months}, or letting ANTICIPATE or spleen stiffness decide.',
     a4: 'The {fact:stiffness.cutoff-25-kpa} rule needs a BMI <30. At a BMI of 36 his LSM cannot rule CSPH in; his spleen stiffness {fact:ssm.rulein} does.',
     a5: 'A low LSM with big varices and a big spleen. That is vascular liver disease, and the stiffness zones simply do not apply.',
     heart: 'Congestion stiffens the liver as much as fibrosis does. Check the JVP and get an echo before you call it cirrhosis.',

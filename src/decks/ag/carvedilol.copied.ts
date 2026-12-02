@@ -17,7 +17,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
  "checks": [
   [
    "Cirrhosis, liver stiffness measurement (LSM) 12 kPa, platelets 160,000/µL. Does she start carvedilol?",
-   "No. CSPH is ruled out, and Baveno VIII advises against a nonselective beta-blocker (NSBB) to prevent decompensation without CSPH. LSM is repeated in 12 months."
+   "No. CSPH is ruled out, and Baveno VIII advises against a nonselective beta-blocker (NSBB) to prevent decompensation without CSPH. LSM is repeated in {fact:interval.in-12-months}."
   ],
   [
    "A man with CSPH takes carvedilol. Does he need a screening endoscopy?",
@@ -94,7 +94,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "notes": "Source: Baveno VIII 1.15, 3.16. The rule-out thresholds are an LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets}. She has cirrhosis, so the cause is treated: weight loss, glycemic control and ultrasound every {fact:interval.every-6-months} for HCC surveillance. The chart shows the first visit as Baveno VIII draws it, lit for her own LSM and platelet count.",
    "ask": [
     "A woman with compensated cirrhosis has an LSM of 12 kPa and platelets of 160,000/µL. Does she need carvedilol?",
-    "No. CSPH is ruled out, and an NSBB does not prevent decompensation without CSPH. Repeat LSM in 12 months."
+    "No. CSPH is ruled out, and an NSBB does not prevent decompensation without CSPH. Repeat LSM in {fact:interval.in-12-months}."
    ]
   },
   {
