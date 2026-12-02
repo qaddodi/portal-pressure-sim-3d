@@ -8,6 +8,7 @@ import { ENDO_VS, endoFS } from '../copied/endo-shader.copied.js';
 import { SCOPE_TOKENS } from '../copied/scope-tokens.copied.js';
 import type { FieldState } from './field.ts';
 import { ENDO_PROGRAM, takeWarm } from '../../../boot/warm-programs.ts';
+import { FIELD_CUT, fieldBox } from './scope-geometry.ts';
 
 const rgb = (name: string): [number, number, number] => {
   const t = (SCOPE_TOKENS as Record<string, string>)[name.replace(/^--/, '')];
@@ -16,7 +17,7 @@ const rgb = (name: string): [number, number, number] => {
   return [c[0] * 255, c[1] * 255, c[2] * 255];
 };
 /** The shader's text with its colours written in (2D's `G` and `G01`). */
-export const endoShaderSource = (): string => endoFS((n: string) => rgb(n).map((v) => v.toFixed(1)).join(', '), (n: string) => rgb(n).map((v) => (v / 255).toFixed(4)).join(', '));
+export const endoShaderSource = (): string => endoFS((n: string) => rgb(n).map((v) => v.toFixed(1)).join(', '), (n: string) => rgb(n).map((v) => (v / 255).toFixed(4)).join(', '), FIELD_CUT.toFixed(3));
 
 const UNIS = ['uSize', 'uOrigin', 'uGrow', 'uVis', 'uRed', 'uC0', 'uC1', 'uDef', 'uKn'] as const;
 interface Built { gl: WebGL2RenderingContext; gen: number; prog: WebGLProgram; U: Record<string, WebGLUniformLocation | null>; vao: WebGLVertexArrayObject; buf: WebGLBuffer }
@@ -60,7 +61,8 @@ export function endoUnder(read: () => EndoDraw | null, onFail: () => void = () =
     try {
       const g = gl as WebGL2RenderingContext;
       if (!b || b.gl !== g || b.gen !== gen) b = build(g, gen);
-      const k = pw / Math.max(1, d.size), side = Math.max(2, 2 * Math.round((pw - 8 * k) / 2)), o = Math.round(4 * k);   // (an EVEN side: with an odd one a row of pixels sits exactly on the field's centre line, y = 0, where the shader's atan/sign axis is, and that row drew a hairline across the lumen)
+      // (an EVEN side: with an odd one a row of pixels sits exactly on the field's centre line, y = 0, where the shader's atan/sign axis is, and that row drew a hairline across the lumen; scope-geometry.ts)
+      const { side, o } = fieldBox(pw, d.size);
       g.useProgram(b.prog);
       g.disable(g.BLEND);
       g.viewport(o, ph - o - side, side, side);   // (the box is square: the same margin each side; GL counts rows from the bottom)
