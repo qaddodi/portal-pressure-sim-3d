@@ -3,6 +3,8 @@
 One way to author a slide, whoever you are and whichever deck it is in. The built-in decks (42 of them), a script you build in the app, and a deck file you import all play through the
 same path and can use the same fields. If a field works on one slide it works on every slide.
 
+This page is checked against the code: `tests/deck-author-guide.test.ts` reads its tables and fails when a field, registry value, API or file it names is not the real one, so edit the page and the code together.
+
 The 2D app has its own author guides (`docs/deck-authoring-guide.md`, `docs/deck-authoring-quick-guide.md` and `docs/deck-behavior-vision.md` in the 2D repo). They describe the deck
 format itself, which is the same format this app reads. This page covers what is specific to the 3D app: where a slide's fields go, what the 3D app adds, templates, questions for the
 room, and how to write your own.
@@ -50,6 +52,8 @@ ordinary fields:
 | `split` | the split orbit, healthy liver beside this slide's patient |
 | `interact` | a question the room answers before the model reveals (below) |
 
+Four more passes run in `withOverlay` on every built-in deck as it loads and change slides by what they carry (`overlay/controls.ts` the buttons and sliders, `overlay/ladder.ts` the pressure ladder in place of station tiles, `overlay/instruments.ts` a tiles-only card's instrument, `overlay/lobule.ts` the lobule strip); they add no field.
+
 Because they are ordinary fields, **you can write them on a slide of your own** and get the same behaviour. To add one to a built-in slide, add a line to its table in `overlay.ts`.
 `tests/deck-overlay.test.ts` fails if a key names a slide that does not exist, if applying the overlay twice changes anything, or if any other table keyed by `deck/slide` appears outside
 the overlay.
@@ -62,6 +66,35 @@ In the app you can build a script (a patient and its settings per step) or impor
 Whatever the app cannot play is left out and **said in plain words** (`notices`), never dropped quietly: an unknown preset, a tool or visual that does not exist, a catheter state that
 is not one of ours, a camera or lens neither app has, a procedure that is not played, an `interact` that cannot be played. If your deck's id is already a built-in deck's, it is saved as
 `my-<id>`. Writing a built-in deck out as your own plays as the same slides with no notices; `tests/deck-author.test.ts` holds that for all 42.
+
+## What a slide may name (the registries)
+
+Each list below is read from the code, not typed here a second time. A value outside its list is left out with a notice (your own deck) or fails the deck's test (a built-in one).
+
+| Registry | Values | Where |
+|---|---|---|
+| `CHART_TOOLS` | `criteria`, `path`, `profile`, `curve`, `course`, `fluid`, `stent`, `lumen`, `flows`, `plane`, `trial`, `forest`, `trace`, `shift`, `stiffness`, `flowtime`, `saag`, `evgraph`, `vitals`, `menu`, `scores`, `lobule` | `src/decks/charts.ts`, the `tool.kind` of a chart in the data card |
+| `INSTRUMENT_TOOLS` | `doppler`, `fibroscan`, `abdomen`, `reading`, `hvpg`, `scope` | `src/decks/charts.ts`, the `tool.kind` of a Tests device mounted in the data card |
+| `VISUALS` | `table`, `ladders`, `outline`, `check`, `plane`, `scale`, `quadrant`, `walls`, `allpatients` | `src/decks/author.ts`, the `visual` that replaces the figure's card |
+| `PROCEDURE_PLAYS` | `tips`, `tipsgrad`, `brto`, `parto`, `carto`, `bato`, `hvpgcath`, `irivc`, `irpv`, `eus`, `eusglue`, `rex`, `evl`, `tamponade`, `dips`, `dsrs`, `paracentesis` | `src/scene/procedures/plays.ts`, the `procedure` a slide plays on the figure |
+| `SLIDE_OWNED_LAYERS` | `zones`, `trichrome`, `reticulin`, `hne` | `src/ui/deck/procs-plan.ts`, the lobule `layers` a slide switches on |
+| `COMMIT_KINDS` | `think`, `choose`, `predict` | `src/decks/interact.ts`, the ways the room commits |
+| `OCCLUSION_HOW` | `brto`, `parto`, `carto` | `src/scene/procedures/copied/procedure-names.js`, how the gastrorenal shunt was closed |
+
+### The figure
+
+- **The lobule's layers.** `layers: ['trichrome']` (or `zones`, `reticulin`, `hne`) eases that layer on while the slide is up and off when it is not; a slide's layers replace the viewer's stain and zones only (their lymph and bile stay theirs), and the viewer's own picks come back when the talk closes. The five stain slides (`lobule/stain`, `lobule/schisto-stain`, `lobule/cirr-stain`, `lobule/sos-stain`, `ncph/psvd-stain`) are ordinary slides that name `layers: ['trichrome']` with a lobule camera (`lobule`, `lobule:central`), some with a `compare` that switches the patient.
+- **The Show menu is the viewer's, not the slide's.** Its rows per view are one table (`VIEW_ROWS` in `src/ui/shell/show-rows.ts`: Collateral routes, Zones 1 to 3, Lymph, Bile, Stain), and the Stain pill above the lobule and Show > Stain are one pick. A slide never writes a menu row; it asks for `layers`, `lens`, `view` and `cam`, and the menu follows.
+- **How a vessel was closed.** The engine knows only `params.occluded[vessel]`. Everything the app says or draws about how (the scope's cast, the Treat list's words, the story's rows, a varix card's title) reads one table, `OCCLUSIONS` in `src/scene/procedures/copied/procedure-names.js` (vessel, material, procedure, the Treat words, the varix it treats, and for the gastrorenal shunt `how`). A slide that shows the shunt closed by plug and sponge writes `params: { occluded: { C5: true }, occludedBy: { C5: 'parto' } }` with `procedure: 'parto'`; `carto` is coils then sclerosant, and a shunt closed with no `occludedBy` reads as BRTO. **To add a way of closing a vessel**: one row in `OCCLUSIONS` (and a procedure key if it plays). Pinned by `tests/occlusion.test.ts` and `tests/parto-carto.test.ts`.
+
+### The Chart is not a slide field
+
+The Chart (the patient's course over time, with Story and What to graph) replaced the History and Over time panels. It is the viewer's tool, opened from the play bar's Chart button, a case's look or the Tests card through one door, `openChart({ side, win, preset })` in `src/ui/bigtime/open.ts` (`runFeature('chart', …)` from `src/ui/shell/features.ts` runs the Chart button's press, `toggleChart`, which opens the same sheet or closes it). A slide does not embed it. The slide's own graphs are `tool` kinds and `visual`s from the table above, and `plane`, `cohort`, `graph` and `milestone` are the fields those cards read.
+
+### Sliders and looks
+
+- Every slider a slide puts in front of the room (`whatIf`, the `predict` guess) is the one `SliderRow` (`src/ui/controls/SliderRow.tsx`): you write the reading and its range, never a control. `tests/slider-always-wrapped.test.ts` fails if an `<input type="range">` is written anywhere else.
+- A slide's words carry no style: no font, colour or markup beyond the line's own (`{reading}` and the bold and cut-off marks). Titles and names are set in the one display face, `--display` (Fraunces, `src/ui/shell/global.css`; `tests/display-one-token.test.ts`). A colour for a device is a token, such as `--dev-glue` (the gray of cyanoacrylate, `src/ui/styles/tokens.css`), never a value written into a slide.
 
 ## Templates
 
@@ -96,6 +129,24 @@ The room commits (thinks, chooses, or guesses a number), then the model reveals:
 
 **A new way of asking is a new `commit` kind in `interact.ts` and one branch in `src/ui/cards/InteractControls.tsx`. It is never a new slide field.**
 
+## Adding a slide to a built-in deck
+
+A slide the 2D deck never had (the five stain slides on 30 Nov, PARTO and CARTO on 2 Dec) is written into the deck's file in the order it plays, and then **five places must agree**. Each is read by a test, so a missed one fails and says which:
+
+| Touch | Where | Pinned by |
+|---|---|---|
+| the slide's fields | the deck's `src/decks/*/…copied.ts`, between its neighbours | `decks-all-play`, `deck-card-fields`, `deck-readiness` |
+| its row as "a slide the 3D talk adds" | `OWN_3D_SLIDES` in `src/parity/own-slides.ts` | `decks-ag`, `decks-hp-data`, `decks-rw-copy`, `tiles-2d` (they read the 2D slides and skip this one) |
+| its say line (the first words of the notes) | `src/decks/say/more.ts` (or `core.ts`) | `say-lines` |
+| the menu's slide count | `slides` of the deck in `src/ui/strings.generated.ts` | `decks-all-play` |
+| the slide totals the tests hold | the counts in `decks-ag` and `deck-readiness` | those two |
+
+A slide that only the 3D talk has is not compared with the 2D app's numbers: the engine-departures record (`tests/engine-departures.test.ts`) lists the 2D slides and their parts only, and a 3D-only slide is recorded after the slide it follows without being compared. If the engine moves, the pin test says to re-record (`npm run gen:departures`).
+
+### A slide whose words are too long
+
+It is cut into more slides, never into pages: `SPLIT_PAGES` in `src/decks/overlay.ts` says how many a slide becomes (`<id>`, `<id>-2`, …), and the menu count follows (`splitExtra`). Write the slide whole; add a line there only if its card is measured to overflow.
+
 ## What a slide needs (readiness)
 
 `readiness(slide)` in `src/decks/hp/hooks.ts` is the one answer to "can this slide play whole?" for every deck, copied or written by you. A slide's fields name the features it needs (a tool, a
@@ -124,6 +175,22 @@ The 2D numbers recorded in `tests/fixtures/` are frozen references for the engin
 
 After a deck's words or numbers change, rebake its charts: `node scripts/bake-charts.mjs` (`--check` says which are stale). To read a talk as a person does, `npm run export:lectures -- <decks|all> --notes`.
 
+## The APIs this guide names
+
+| API | File |
+|---|---|
+| `loadSource` | `src/decks/source.ts` |
+| `withOverlay` | `src/decks/overlay.ts` |
+| `toDeck` | `src/decks/hp/deck.ts` |
+| `authorDeck` | `src/decks/author.ts` |
+| `expandTemplate` | `src/decks/templates.ts` |
+| `interactProblems` | `src/decks/interact.ts` |
+| `readiness` | `src/decks/hp/hooks.ts` |
+| `openChart` | `src/ui/bigtime/open.ts` |
+| `runFeature` | `src/ui/shell/features.ts` |
+| `showRows` | `src/ui/shell/show-rows.ts` |
+| `occlusionOf` | `src/scene/procedures/copied/procedure-names.js` |
+
 ## Checks to run
 
-`npx tsc --noEmit`, `node scripts/lint.mjs`, and `node --test tests/deck-*.test.ts tests/decks-all-play.test.ts`.
+`npx tsc --noEmit`, `node scripts/lint.mjs`, and `node --test tests/deck-*.test.ts tests/decks-all-play.test.ts tests/say-lines.test.ts`.

@@ -6,7 +6,7 @@
 //   - a bedside visit is ONE axis piece however many day pieces it crosses (no repeated label), event labels stay in the top quarter, no dot where the data has stopped.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { detailOf, meanWeight, meanWidthS, secPerPx, smoothBand, BEAT_FULL_PX, BEAT_NONE_PX, BEAT_S, SMOOTH_MIN_S, boxMean, type BandIn } from '../src/ui/bigtime/smooth.ts';
+import { detailOf, meanWeight, meanWidthS, secPerPx, smoothBand, BEAT_FULL_PX, BEAT_NONE_PX, BEAT_S, BREATH_S, SMOOTH_MIN_S, boxMean, type BandIn } from '../src/ui/bigtime/smooth.ts';
 import { paceOf, visitPieces } from '../src/ui/bigtime/pace.ts';
 import { bigFrame, type BigIn } from '../src/ui/bigtime/frame.ts';
 import { MEASURES } from '../src/ui/bigtime/measures.ts';
@@ -17,13 +17,13 @@ import { ctxOf } from './charts-helpers.ts';
 import type { CircleShape, TextShape } from '../src/ui/charts/scene.ts';
 
 const S = 1 / 86400;
-/** a visit's pressure: beats at 75 a minute (amp 5), a breath every 4.3 s (1.6), slow drift; `beats: false` leaves the beat out */
-function visit(lenS: number, o: { beats?: boolean; breath?: boolean } = {}) {
+/** a visit's pressure: beats at 75 a minute (amp 5), a breath every 4.3 s (1.6), slow drift; `beats`, `breath` and `drift` false leave each out */
+function visit(lenS: number, o: { beats?: boolean; breath?: boolean; drift?: boolean } = {}) {
   const dt = 0.004, n = Math.floor(lenS / dt), y = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const t = i * dt, ph = (t * 1.25) % 1;
     const pulse = o.beats === false ? 0 : 5 * Math.exp(-(((ph - 0.14) / 0.09) ** 2)) + 2 * Math.exp(-(((ph - 0.42) / 0.12) ** 2));
-    y[i] = 9 + (o.breath === false ? 0 : 1.6 * Math.sin((2 * Math.PI * t) / 4.3)) + 2 * Math.sin((t / lenS) * 3) + pulse;
+    y[i] = 9 + (o.breath === false ? 0 : 1.6 * Math.sin((2 * Math.PI * t) / 4.3)) + (o.drift === false ? 0 : 2 * Math.sin((t / lenS) * 3)) + pulse;
   }
   const tiers = [0.004, 0.1, 1, 60].map((binS) => {
     const per = Math.max(1, Math.round(binS / dt)), m = Math.ceil(n / per), lo = new Float32Array(m), hi = new Float32Array(m), mean = new Float32Array(m);
@@ -46,19 +46,21 @@ function visit(lenS: number, o: { beats?: boolean; breath?: boolean } = {}) {
   return { y, n, lenS, band };
 }
 const V = visit(300), PX = 800;
-const win = (c: number, w: number, force?: number) => {
-  const a = Math.max(0, c - w / 2) * S, b = Math.min(V.lenS, c + w / 2) * S, spp = secPerPx(b - a, PX);
-  return { sm: smoothBand(V.band(a, b, (b - a) / PX * 0.5, force), spp), spp };
+/** a window of `w` seconds centred on `c`, as the frame reads it: the record is read half the mean's width past each edge, and what is smoothed is the whole of it */
+const FLAT = visit(300, { drift: false });
+const win = (c: number, w: number, force?: number, rec = V) => {
+  const a = Math.max(0, c - w / 2) * S, b = Math.min(V.lenS, c + w / 2) * S, spp = secPerPx(b - a, PX), pad = meanWidthS(spp, 1) * S / 2;
+  return { sm: smoothBand(rec.band(Math.max(0, a - pad), Math.min(rec.lenS * S, b + pad), (b - a) / PX * 0.5, force), spp), spp, a, b };
 };
 /** the value of a smoothed curve at a moment (days), by the line between its points */
 const at = (x: number[], y: number[], t: number): number => { let j = 0; while (j < x.length - 2 && x[j + 1]! < t) j++; const f = (t - x[j]!) / (x[j + 1]! - x[j]! || 1); return y[j]! + (y[j + 1]! - y[j]!) * Math.min(1, Math.max(0, f)); };
 
-test('the rules of the model: beats fade in between 4 and 10 px a beat, the mean is never narrower than two beats and never narrows as the pixel grows, Mean eases out by four minutes', () => {
+test('the rules of the model: beats fade in between 4 and 10 px a beat, the mean is never narrower than two breaths and never narrows as the pixel grows, Mean eases out by four minutes', () => {
   assert.equal(detailOf(BEAT_S / BEAT_FULL_PX), 1); assert.equal(detailOf(BEAT_S / BEAT_FULL_PX / 4), 1);
   assert.equal(detailOf(BEAT_S / BEAT_NONE_PX), 0); assert.equal(detailOf(5), 0);
   let prev = 1;
   for (let spp = 0.01; spp < 3; spp *= 1.02) { const d = detailOf(spp); assert.ok(d <= prev + 1e-12, 'more time a pixel never draws more of the beats'); prev = d; }
-  assert.ok(meanWidthS(0.001) >= SMOOTH_MIN_S - 1e-12 && SMOOTH_MIN_S >= 2 * BEAT_S - 1e-12);
+  assert.ok(meanWidthS(0.001) >= SMOOTH_MIN_S - 1e-12 && SMOOTH_MIN_S >= 2 * BREATH_S - 1e-12);
   let w = 0;
   for (let spp = 0.001; spp < 50; spp *= 1.02) { const x = meanWidthS(spp, 1); assert.ok(x >= w - 1e-12); w = x; }
   assert.equal(meanWeight(false, 10), 0); assert.equal(meanWeight(true, 120), 1); assert.equal(meanWeight(true, 240), 0);
@@ -101,6 +103,15 @@ test('no beat ripple is left in the mean once a pixel holds under 4 px a beat: n
     let ripple = 0;
     for (let i = 1; i < mid.length - 1; i++) ripple = Math.max(ripple, Math.abs(mid[i + 1]! - 2 * mid[i]! + mid[i - 1]!));
     assert.ok(ripple < 0.05, `${spp} s a pixel: the mean ripples ${ripple.toFixed(3)} mmHg a point (second difference)`);
+  }
+});
+
+test('the mean carries no breath: the line is the readout (a mean over whole breaths) at every zoom, not a wave that zig-zags with breathing', () => {
+  for (const w of [10, 40, 120, 300]) {
+    // a visit of beats and breath with no drift: the mean is flat, whatever is left is the breath (which alone swings 3.2 mmHg)
+    const { sm, a, b } = win(150, w, undefined, FLAT), // (a visit's own two ends have no record beyond them: four seconds in from them is as far as the mean can be read)
+    y = sm.mean.filter((_, i) => sm.x[i]! >= Math.max(a, 4 * S) && sm.x[i]! <= Math.min(b, (FLAT.lenS - 4) * S));
+    assert.ok(Math.max(...y) - Math.min(...y) < 0.25, `${w} s: the mean still swings ${(Math.max(...y) - Math.min(...y)).toFixed(2)} mmHg with the breath`);
   }
 });
 
