@@ -15,7 +15,7 @@ export const rowId = (r: Row) => `settings:${r.section ?? 'Top'}/${r.label}`;
 export interface Section { title: string | null; rows: { row: Row; phone?: boolean; talk?: boolean }[] }
 export const SECTIONS: readonly Section[] = [
   { title: null, rows: [
-    { row: settingsRow(null, 'Send feedback') }, { row: settingsRow(null, 'History'), phone: true }, { row: settingsRow(null, 'Help'), phone: true }, { row: settingsRow(null, 'Enter full screen') },
+    { row: settingsRow(null, 'Send feedback') }, { row: settingsRow(null, 'Chart'), phone: true }, { row: settingsRow(null, 'Help'), phone: true }, { row: settingsRow(null, 'Enter full screen') },
   ] },
   { title: 'Appearance', rows: ['Light', 'Soft', 'Dark', 'Navy', 'Black', 'System'].map((l) => ({ row: settingsRow('Appearance', l) })) },
   { title: 'Display', rows: [
@@ -31,6 +31,6 @@ export const SECTIONS: readonly Section[] = [
 /** Rows that do their 2D work today (the rest are on the sheet with the 2D words and stored, but nothing behind them yet). */
 export const WIRED: ReadonlySet<string> = new Set([
   'Appearance/Light', 'Appearance/Soft', 'Appearance/Dark', 'Appearance/Navy', 'Appearance/Black', 'Appearance/System',
-  'Display/Keyboard shortcuts', 'Display/Blur effect', 'Display/Figure detail', 'Display/Figure detail: Less detail', 'Display/Figure detail: More detail', 'Display/Sharp while moving', 'Diagnostics/Show frame rate', 'Diagnostics/Show frame breakdown', 'Top/History', 'Top/Reset everything…', 'Top/Enter full screen', 'Top/Help', 'Model/Advanced physiology',
+  'Display/Keyboard shortcuts', 'Display/Blur effect', 'Display/Figure detail', 'Display/Figure detail: Less detail', 'Display/Figure detail: More detail', 'Display/Sharp while moving', 'Diagnostics/Show frame rate', 'Diagnostics/Show frame breakdown', 'Top/Chart', 'Top/Reset everything…', 'Top/Enter full screen', 'Top/Help', 'Model/Advanced physiology',
 ]);
 export const isWired = (r: Row) => WIRED.has(`${r.section ?? 'Top'}/${r.label}`);

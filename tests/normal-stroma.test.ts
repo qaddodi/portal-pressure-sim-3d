@@ -40,19 +40,22 @@ import { createShared } from '../src/scene/materials/cel.ts';
 import { LobuleView } from '../src/scene/lobule/view.ts';
 import { Lobule3D } from '../src/scene/micro3d/lobule3d.ts';
 
-test('the Lobule shows it on both collagen layers (the painter\'s and the strands\'), in step with the stain, for every stain', () => {
+test('the Lobule shows it on both collagen layers (the painter\'s and the strands\'), in step with the stain, for every stain', async () => {
   const flat = new LobuleView(createShared()), l3 = new Lobule3D(flat, createShared());
   flat.setVisible(true); l3.buildForTest('dark');
   const u = (l3 as unknown as { marksMat: { uniforms: Record<string, { value: number & { x: number; y: number; z: number } }> } }).marksMat.uniforms;
   const real = performance.now.bind(performance); let fake = real(), t = 1000;
   const frame = () => { t += 50; fake += 50; flat.update(t); l3.update(true, 0, t, 1, false); };
   performance.now = () => fake;
+  const on = () => (u.uTri!.value as unknown as number);
   try {
     frame();
     const want = withStroma(healthy, 1);
+    // (the Trichrome first: in node the strands are not repainted, so a stain comes on from Gross only in the strands' first painting, the Trichrome's; the others cross from it)
     for (const kind of ['trichrome', 'hne', 'reticulin'] as const) {
       flat.setLayers({ trichrome: kind === 'trichrome', hne: kind === 'hne', reticulin: kind === 'reticulin' });
-      for (let i = 0; i < 40; i++) frame();
+      // (a stain waits for its strands' painting, which may finish off the frame loop: step until it is on, or 200 frames)
+      for (let i = 0; i < 200 && !(on() === 1); i++) { frame(); await new Promise((r) => setTimeout(r, 5)); }
       assert.equal(u.uTri!.value, 1, `${kind}: the stain is on`);
       assert.ok(Math.abs(u.uP!.value.y - want[1]) < 1e-9 && Math.abs(u.uP!.value.z - want[2]) < 1e-9, `${kind}: the painter's tract and vein growth are the stroma's`);
       assert.ok(Math.abs(u.uTG!.value - tractRingG(want[1], 0)) < 1e-9 && Math.abs(u.uVG!.value - veinRingG(want[2], 0)) < 1e-9, `${kind}: the strands' rings are the stroma's`);

@@ -29,16 +29,18 @@ test('the dock keeps the 2D numbers (in the copied 2D stylesheets)', () => {
 });
 
 test('the play bar has the 2D timeline\'s structure and class names', () => {
-  for (const c of ['vdock', 'stage-bar bottom', 'timeline', 'tl-left', 'tl-split', 'tl-speed', 'ib play', 'tl-restart', 'tl-time', 'tl-t-long', 'tl-t-short', 'tl-jumps', 'tl-ff', 'tl-hist', 'tl-hl', 'tl-hc', 'tl-pin', 'readouts', 'metric inert primary'])
+  for (const c of ['vdock', 'stage-bar bottom', 'timeline', 'tl-left', 'tl-split', 'tl-speed', 'ib play', 'tl-restart', 'tl-time', 'tl-t-long', 'tl-t-short', 'tl-jumps', 'tl-ff', 'tl-chart', 'tl-pin', 'readouts', 'metric inert primary'])
     assert.ok(tsx.includes(c), `PlayBar.tsx has no .${c} (2D timeline.js / dock.js)`);
-  // the order of the row: split and restart, the clock, jump ahead, History, Compare (2D timeline.js root.replaceChildren)
+  // the order of the row: split and restart, the clock, jump ahead, Chart, Compare (2D timeline.js root.replaceChildren)
   const at = (s: string) => tsx.indexOf(s);
-  assert.ok(at('className="tl-left"') < at('className="tl-time"') && at('className="tl-time"') < at('className="tl-jumps"') && at('className="tl-jumps"') < at('className="tl-hist"') && at('className="tl-hist"') < at('className="tl-pin"'));
+  assert.ok(at('className="tl-left"') < at('className="tl-time"') && at('className="tl-time"') < at('className="tl-jumps"') && at('className="tl-jumps"') < at('className="tl-pin tl-chart"') && at('className="tl-pin tl-chart"') < at('className="tl-pin"'));
+  // one Chart entry: History's own button is gone (chart-home)
+  assert.ok(!tsx.includes('tl-hist'), 'PlayBar.tsx still has a History button');
   // the strip comes after the row in the markup (the grid puts it right, or above on a phone)
   assert.ok(at('<Timeline') < at('<Readouts'));
 });
 
-test('Restart is in the page and hidden, as in 2D; History shows on every size', () => {
+test('Restart is in the page and hidden, as in 2D; the Chart pin shows on every size', () => {
   assert.match(css, /\.tl-restart[^{]*\{[^}]*display: none/);
-  assert.doesNotMatch(css, /\.vdock \.tl-hist \{[^}]*display: none/);
+  assert.doesNotMatch(css, /\.vdock \.tl-chart \{[^}]*display: none/);
 });

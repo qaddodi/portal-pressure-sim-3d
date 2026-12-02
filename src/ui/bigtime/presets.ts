@@ -82,3 +82,10 @@ export function keyMove(key: string, shift = false): KeyMove | null {
     default: return null;
   }
 }
+
+/** The visit that holds a moment (visits are in order and do not overlap), or null */
+export function visitAt<V extends { a: StayDays; b: StayDays }>(visits: readonly V[], day: StayDays): V | null {
+  let lo = 0, hi = visits.length - 1;
+  while (lo <= hi) { const m = (lo + hi) >> 1, v = visits[m]!; if (day < v.a) hi = m - 1; else if (day > v.b) lo = m + 1; else return v; }
+  return null;
+}

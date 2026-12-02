@@ -31,7 +31,7 @@ import { type InkContext, type Seg, inkAcross, inkAt, inkSignature, laneShares, 
 import { lookColours } from '../lobule/lz-colours.ts';
 import { TRI_EASE_MS, triEase, triPalette } from '../lobule/trichrome.ts';
 import { RET_LINE_CSS, retPalette } from '../lobule/trichrome.ts';
-import { stainGoal, stainSuffix, stepStainState, stainWeights, mixByStain, hnePalette, wallInkRgb, type StainKind, type StainWeights } from '../lobule/trichrome.ts';
+import { stainGoal, stainSuffix, stepStainState, stainWeights, mixByStain, hnePalette, wallTissueRgb, type StainKind, type StainWeights } from '../lobule/trichrome.ts';
 import { LOBULE_PALETTES } from '../lobule/tones.ts';
 import { cordToneInto } from '../lobule/from2d/lobule-look.generated.js';
 import { useTokens } from '../lobule/from2d/lobule-paint.generated.js';
@@ -336,8 +336,9 @@ export class Lobule3D {
     this.duct = mk('lymph-channels', { inkR: true, px: S.LINE_SMALL * 0.8, flow: true, swell: true, hug: true, hugGap: VESSEL_LINE * 1.5, ret: ch });
     this.bile = mk('canaliculi', { inkR: true, px: S.LINE_SMALL * 0.7, flow: true, ret: cord });
     this.mouthPv = mk('portal-venules', { px: VESSEL_LINE, ret: wall });
-    this.mouthHa = mk('arterioles', { px: VESSEL_LINE * 0.8, ret: wall });
-    this.mouthBd = mk('ductules', { px: S.LINE_SMALL, ret: wall });
+    // (under a stain the triad is told apart by its walls, trichrome.ts WALL_TISSUE: the arteriole's muscle coat, the ductule's beaded epithelium; the venule, lymphatic and vein keep the thin line)
+    this.mouthHa = mk('arterioles', { px: VESSEL_LINE * 0.8, ret: { ...wall, tissue: 'muscle' } });
+    this.mouthBd = mk('ductules', { px: S.LINE_SMALL, ret: { ...wall, tissue: 'duct' } });
     this.mouthLv = mk('lymphatics', { px: S.LINE_SMALL, ret: wall });
     this.mouthCv = mk('central-vein', { px: VESSEL_LINE, ret: wall });
     // the marks plate (above the tiles, under the vessels: drawn after the tiles, testing depth and writing none, the vessels after it)
@@ -874,8 +875,9 @@ export class Lobule3D {
       // (the channel's outer share and the canals melt into the plate: the cords' mid colour of each stain, mixed by the stains' shares; a wall's dark line is each stain's own)
       const midOf = (a: readonly number[], b: readonly number[]): [number, number, number] => [0, 1, 2].map((i) => (a[i]! + b[i]!) / 2) as [number, number, number];
       const mid = mixByStain(w, { hne: midOf(H.cyto1, H.cyto3), trichrome: midOf(T.cyto1, T.cyto3), reticulin: midOf(R.cyto1, R.cyto3) });
-      const ink = mixByStain(w, { hne: wallInkRgb('hne'), trichrome: wallInkRgb('trichrome'), reticulin: wallInkRgb('reticulin') });
-      this.retU.uRetCyto.value.setRGB(...mid, LinearSRGBColorSpace); this.retU.hullCyto.setRGB(...mid, LinearSRGBColorSpace); this.retU.hullWall.setRGB(...ink, LinearSRGBColorSpace);
+      const wt = wallTissueRgb(w);
+      this.retU.uRetCyto.value.setRGB(...mid, LinearSRGBColorSpace); this.retU.hullCyto.setRGB(...mid, LinearSRGBColorSpace); this.retU.hullWall.setRGB(...wt.vein, LinearSRGBColorSpace);
+      this.retU.hullMuscle.setRGB(...wt.muscle, LinearSRGBColorSpace); this.retU.hullDuct.setRGB(...wt.duct, LinearSRGBColorSpace); this.retU.ductNuc.setRGB(...wt.nucleus, LinearSRGBColorSpace);
     }
     return this.stainShown !== goal || this.triK !== (goal ? 1 : 0) || this.retU.uRetW.value !== wGoal || (goal !== null && this.strandStain !== goal);
   }
@@ -1330,6 +1332,13 @@ export class Lobule3D {
         for (let v = before; v < b.count; v++) AC.push(Math.max(-1, Math.min(1, (b.p[v * 3]! - cx) / (r * R))));
       }
       for (let v = 0; v < b.count; v++) W.push(seg === 'cv' ? 1 : 0);
+      // (each mouth's centre, for a wall whose cells bead it under a stain: the ductule's nuclei, trichrome.ts WALL_TISSUE)
+      const ink = part.inkMesh?.material as ShaderMaterial | undefined, cen = ink?.uniforms.uRetCen?.value as Vector2[] | undefined;
+      if (ink && cen) {
+        const n = Math.min(cen.length, cs.length);
+        cs.slice(0, n).forEach((c, i) => { const p = c.pts[Math.floor(c.pts.length / 2)]!; cen[i]!.set(p[0] * R, -p[1] * R); });
+        ink.uniforms.uRetNCen!.value = n; ink.uniforms.uRetWallR!.value = r * R;
+      }
       yield* coloured(part, b, seg, W, K, undefined, { ac: AC });
     };
     // each pool's top: a hair above the tallest tube that runs into it (the inlets into the venule, the twigs into the arteriole, the canals of Hering into the ductule, the terminal

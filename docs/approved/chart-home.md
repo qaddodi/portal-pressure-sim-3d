@@ -16,12 +16,14 @@ One sheet, titled **Chart**, holds everything about the patient's course. Histor
 - **Show on the figure**, **Compare with now** and **Play the case** close the sheet first (it covers the figure), then act. **Undo** and **Redo** are the play bar's own features, so a case still asks first.
 - The Story opens at the moment the figure is at, the playhead on its day.
 
-## The doors
+## One entry
 
-One function opens the sheet: `openChart({ side })` (`bigtime/open.ts`). The play bar's **History** button toggles it on Story, its **Chart** button (and the phone's readout word) on What to graph; Settings' History row and the menu's History link open it on Story; the Histories menu's "as a chart" opens it on What to graph. Beside the figure, a bar button for the side that is not showing turns the sheet to that side; a press for the side showing closes it. On a phone there is one layout, so either button closes it and neither raises What to graph over the chart.
+There is one control, **Chart**, and it is the same on every device (Mohammad, 2 Dec: "are we not unifying everything? just whatever is better and unified"). The separate History button is gone: the top bar's slot that was History is Chart (chart icon, with the course's count), the play bar's History and Chart buttons are one Chart button, the phone's readout word is Chart, Settings' History row and the menu's History link are Chart. They all open the same sheet through one feature (`'chart'`, `history/bind.ts`) and one door (`bigtime/open.ts`): `toggleChart()` opens it the way it was left (Story the first time) and closes it when it is up; `openChart({ side, win, preset })` is for callers that name a side, a window or a preset (a case's look, the audit's captures).
 
-Settings no longer has a History page; the "Back to ..." door between History and the chart is gone (nothing goes to History and back).
+No control opens the Chart over its own content: on a phone nothing raises What to graph over the chart, because that would hide what was just asked for; What to graph is the foot button there, and the second tab beside the figure.
+
+Settings no longer has a History page, and the "Back to ..." door between History and the chart is gone (nothing goes to History and back). The tutorial's words and its two PDFs say Chart.
 
 ## Rules the tests pin (`tests/chart-home.test.ts`)
 
-No surface renders What happened or a History panel; both bar buttons open the same sheet through the one door; every History action is reachable from the Story; the story and the chart's playhead follow each other by the one pin.
+No surface renders What happened or a History panel; every Chart control opens the same sheet through the one door, and no control is named History; every History action is reachable from the Story; the story and the chart's playhead follow each other by the one pin.

@@ -15,7 +15,7 @@ import type { HistoryMeta } from './types.ts';
 export async function openFromMenu(id: string, asChart: boolean): Promise<void> {
   if (!(await openHistory(id))) return;
   const sh = useShell.getState();
-  if (asChart) openChart({ side: 'graph' }); else sh.close();
+  if (asChart) openChart(); else sh.close();
 }
 
 /** Play the case, then the menu goes (it stays when the case could not start). */
