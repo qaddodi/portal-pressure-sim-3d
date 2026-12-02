@@ -8,6 +8,7 @@ import type { CaptureMsg } from '../audit/capture-child.ts';
 import type { ZipFile } from '../../capture/zip.ts';
 import { commitOf } from '../../../boot/release.ts';
 import { clock } from '../../../clock/frame.ts';
+import { DISPLAY_STACK } from '../../type-faces.ts';
 import { readBox } from '../../layout-snap.ts';
 import { frameSink, stopOverdue, STOP_GRACE_MS } from '../audit/capture-keep.ts';
 import { openSession, idbBackend, type Session } from '../audit/capture-store.ts';
@@ -52,7 +53,7 @@ const blobOf = (c: HTMLCanvasElement, type: string, q?: number) => new Promise<B
 
 /** The logo's picture (null when it cannot be had: the name stands alone) and the name's font, loaded before the first picture is drawn. */
 async function brandNow(doc: Document): Promise<Brand> {
-  const family = '"Source Serif 4", Georgia, serif';
+  const family = DISPLAY_STACK;
   try { await doc.fonts.load(`600 40px ${family}`); } catch { /* the fallback serif draws */ }
   const mark = await new Promise<HTMLImageElement | null>((ok) => {
     const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null);

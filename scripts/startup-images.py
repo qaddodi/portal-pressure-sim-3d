@@ -2,7 +2,7 @@
 """iPhone / iPad home-screen launch images (splash plan A8, 22 Nov 2026).
 
 Without a startup image an iOS home-screen launch shows a plain screen until the page paints. These images are the cover as it looks at its first paint (index.html #boot: the look's ground, the 64 px mark, the
-name in Source Serif 4 600 20 px, the same centring, and the empty track of the wait bar, which the cover has from its first paint), for Light and Dark, so the launch screen, the cover and the figure follow on with nothing changing between them.
+name in Fraunces 600 20 px, the same centring, and the empty track of the wait bar, which the cover has from its first paint), for Light and Dark, so the launch screen, the cover and the figure follow on with nothing changing between them.
 
 Run by hand when the cover's look changes (a manual tool, in no workflow, no browser):   pip install pillow fonttools brotli;  python3 scripts/startup-images.py
 It writes public/brand/launch/*.png and the <link rel="apple-touch-startup-image"> block between the markers in index.html. tests/startup-images.test.ts checks the files, their sizes and the grounds.
@@ -25,9 +25,9 @@ BAR_W, BAR_H = 172, 3
 MARK, GAP, NAME_PX, BAR_BLOCK = 64, 16, 20, 29   # (the cover: mark, flex gap, name size, the progress block: its 4 px margin, the 3 px bar, 6 px and the 16 px row of the stage and percent, laid out even while still invisible)
 
 def font(px):
-    cache = os.path.join('/tmp', 'source-serif-600-opsz20.ttf')
+    cache = os.path.join('/tmp', 'fraunces-600-opsz20.ttf')
     if not os.path.exists(cache):
-        f = TTFont(os.path.join(ROOT, 'public/fonts/source-serif-4-latin.woff2'))
+        f = TTFont(os.path.join(ROOT, 'public/fonts/fraunces-latin.woff2'))
         g = instancer.instantiateVariableFont(f, {'wght': 600, 'opsz': 20}); g.flavor = None; g.save(cache)
     return ImageFont.truetype(cache, px)
 

@@ -36,7 +36,7 @@ three rules hold them to their slide on every talk:
   ignores page rules, gets a smaller sheet. Every sheet ends with the copyright line (words.ts CREDIT) and the page
   number, and both title blocks name the author (words.ts AUTHOR). Black ink on white; the On screen panel keeps its
   faint fill when printed.
-- Type is the app's own: Source Serif 4 for the title and slide titles, Inter for everything else, loaded from the app's `fonts/` folder.
+- Type is the app's own: Fraunces for the title and slide titles, Inter for everything else, loaded from the app's `fonts/` folder.
 
 On screen (the tab that opens) the page is one readable column with a "Print or save as PDF" button; the button is not on the paper.
 
