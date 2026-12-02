@@ -110,7 +110,7 @@ test('a surgical shunt\'s sewn ends leave their hosts end to side, and on the sc
 test('with every shunt shown, each one\'s tube is drawn on its own course (no vessel is moved off it) and both its ends are welded into their veins\' skins', () => {
   const N = (EDGES as unknown[]).length;
   const f: EngineFrame = {
-    type: 'frame', changed: true, gen: 1, jump: false, t: 1, day: 0, running: true, speed: 1, clock: 'hemo', pulsing: false, morphing: false, settling: false, phase: 0,
+    type: 'frame', changed: true, gen: 1, jump: false, t: 1, day: 0, clockS: 1, running: true, speed: 1, clock: 'hemo', pulsing: false, morphing: false, settling: false, phase: 0,
     P: new Float32Array(60), Pf: new Float32Array(60), Q: new Float32Array(N).fill(1), Qf: new Float32Array(N).fill(1), ext: new Float32Array(N), D: new Float32Array(N).fill(5),
     metrics: { hvpg: 5, whvp: 10, fhvp: 5 } as never, events: [], paramsRev: 0,
   };

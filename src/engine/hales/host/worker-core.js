@@ -290,7 +290,7 @@ export function createCore(post) {
       type: 'frame',
       changed: frameDirty || held, gen,
       jump: jumpDirty || clock !== postedClock,
-      t: eng.t, day: eng.day, running, speed, clock, probe,
+      t: eng.t, day: eng.day, clockS: eng.clockS, running, speed, clock, probe,
       parkSecs: parkSecs(),
       lapseDay: lapse?.bedside ? lapse.total - lapse.left : undefined,
       pulsing: !!(eng.params.pulsatile || eng.beat),
@@ -609,7 +609,7 @@ export function createCore(post) {
         if (r.ruptured) { clock = 'hemo'; break; }
         if (untilEvent && eng.eventCount > n0) break;
       }
-      if (restartClock) { eng.day = 0; eng.t = 0; eng.eventLog = []; eng.newEvents = []; }
+      if (restartClock) { eng.restartClock(); eng.eventLog = []; eng.newEvents = []; }
       paramsDirty = true;
     },
     settle() { eng.settle(); },

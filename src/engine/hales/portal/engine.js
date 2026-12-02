@@ -257,10 +257,19 @@ export class Engine {
     this.reset(seed ?? this.params.seed);
   }
 
+  // ───────────────────────── the stay clock ─────────────────────────
+  /** Seconds since this patient began: the bedside seconds (`t`) plus 86400 for every disease day (and `f * 86400` for a fraction of one).
+   *  Bookkeeping only: no reading, event or random draw reads it. It is `t` plus a running total, so every place that puts `t` back after
+   *  a numerical relaxation (settle, relax, settleQuick, finishInfusions) puts it back too. */
+  get clockS() { return this.t + this.daysS; }
+  /** A new stay starts: the bedside seconds, the day counter and the disease days' seconds all go back to zero. */
+  restartClock() { this.t = 0; this.day = 0; this.daysS = 0; }
+
   // ───────────────────────── state ─────────────────────────
   reset(seed = 1) {
     this.t = 0;
     this.day = 0;
+    this.daysS = 0;
     this.rng = makeRng(seed);
     this.baro = 1; this.MAPf = 93; this.habr = 1;
     // Display filters start over from the new state (a non-finite run must not leak into the next patient).
@@ -425,8 +434,7 @@ export class Engine {
     this.blood.ref = this.bloodVolume(); this.blood.inf0 = this.blood.infused;
     // (A preset is a patient at rest: the kidney holds back no more than the pressure makes now, so its ascites is as the preset left it, and only a change made from here is lagged: ASC_HOLD.)
     this.slow.ascHold = 0; this._exM = null; this.slow.ascHold = this.starling().excess; this.slow.ascExS = this.slow.ascHold;
-    this.day = 0;
-    this.t = 0;
+    this.restartClock();
     this.eventLog = [];
     this.newEvents = [];
     this.evState = {}; this.evAvg = null; this.vGrow = { VAR: 1, GV: 1 };
@@ -1256,6 +1264,7 @@ export class Engine {
     const out = { ruptured: false };
     this.settleQuick();
     this.slowStep(f);
+    this.daysS += f * 86400;
     this.dayFrac = (this.dayFrac || 0) + f;
     while (this.dayFrac >= 1 - 1e-9) { this.dayFrac -= 1; this.day += 1; }
     detectEvents(this);
@@ -1278,7 +1287,7 @@ export class Engine {
     for (let d = 0; d < n; d++) {
       this.settleQuick();
       this.slowStep(1);
-      this.day += 1;
+      this.day += 1; this.daysS += 86400;
       if (!silent) detectEvents(this);
       if (!noRupture) this.rollRupture(1, out);
       if (out.ruptured) break;
@@ -1584,7 +1593,7 @@ export class Engine {
   }
 
   pushEvent(ev) {
-    const e = { ...ev, t: this.t, day: this.day, key: `${ev.id}-${this.eventCount++}` };
+    const e = { ...ev, t: this.t, day: this.day, clockS: this.clockS, key: `${ev.id}-${this.eventCount++}` };
     this.newEvents.push(e);
     this.eventLog.push(e);
     if (this.eventLog.length > 200) this.eventLog.shift();
@@ -1857,7 +1866,7 @@ export class Engine {
    *  display windows refill (display-mean.js seed) instead of reading the first seconds' partial windows. */
   snapshot({ rest = false } = {}) {
     return structuredClone({
-      params: this.paramsTarget(), V: Array.from(this.V), P: Array.from(this.P), Q: Array.from(this.Q), t: this.t, day: this.day,
+      params: this.paramsTarget(), V: Array.from(this.V), P: Array.from(this.P), Q: Array.from(this.Q), t: this.t, day: this.day, clockS: this.clockS, daysS: this.daysS,
       baro: this.baro, MAPf: this.MAPf, habr: this.habr, hr: this.hr, slow: this.slow, blood: this.blood,
       cyc: this.cyc || 0, COf: this.COf, qpm: this.qpm,   // (qpm: the buffer response's averaged portal inflow, portalInflowMean) (EXT-ENG-1: the beat's phase and the cardiac-output filter belong to the moment too)
       lv: this.lv,   // (the lungs' and ventricle's share of the beat, lvStep)
@@ -1878,6 +1887,8 @@ export class Engine {
       bleed: c.bleed, infusions: c.infusions, bands: c.bands, iap: c.iap, valsalva: c.valsalva || { until: -1, start: -1 }, evState: c.evState || {} });
     // EXT-ENG-1: the moment's own beat phase and cardiac-output filter. A snapshot made before they were kept has neither: the beat then starts
     // at phase 0 and the filter at the first step's output, not the later moment's values this engine happened to hold.
+    // (The stay clock is the moment's own. A snapshot from before it was kept: its day counter's seconds on top of its bedside seconds.)
+    this.daysS = Number.isFinite(c.daysS) ? c.daysS : Number.isFinite(c.clockS) ? c.clockS - c.t : c.day * 86400;
     this.cyc = Number.isFinite(c.cyc) ? c.cyc : 0; this.COf = Number.isFinite(c.COf) ? c.COf : undefined;
     this.lv = c.lv || null;
     this.evAvg = null; this.evStart = null;   // (the events' breath average, events.js, starts over from the restored state, which is not a patient settling in)

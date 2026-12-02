@@ -2,22 +2,22 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "6161f3a948911c783b9e37745edc0065bf35eab1"
+    "commit": "647187291c1ba4a1045d6ef8b8b1da3e02e54624"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
     "hales/core/gap.js": "3aabfbb29bc150a8a87d8fe1dfce6c9cc1458a9f5ddf8b1073daa90c0f14bc2a",
     "hales/core/linalg.js": "4f20e14f7cd672004733371223debe801bfc81243c76226dae7b5d81556c86ba",
     "hales/core/physiology.js": "6b0ff3aa7550ade04f13177babfebee7ca81acc2da1406c84e556ba9b7a5286f",
-    "hales/host/protocol.d.ts": "0dfa9568b6519f4cd4a1028d37018d200034fa926c61e43ee1eac352a1e0f30f",
+    "hales/host/protocol.d.ts": "adea2700fe60da21a023d1ee3c79c7e2934f2f7955e269c3eab8f4d23cddeada",
     "hales/host/worker-core.d.ts": "e4be08c47a7708663807a3a3dae456856275c2fff3a314452089e5a762e35c8f",
-    "hales/host/worker-core.js": "2ae57afb42caecd01d05959894cab0b06485bcf78b0b317cc3efb1453f517a63",
+    "hales/host/worker-core.js": "75bfc3e6eb1de58af0ef424163c60e9251ab2f51bbeb532626b04e731f7854ab",
     "hales/portal/ascites-cuts.js": "2c6d4c43ba48e1ccfdb98891bab2bbeff647b9e4cf8ff01996b82f458e0f9d4e",
     "hales/portal/bedside-mean.js": "cb58c2dca1688dc952e885df98d3b6347e44e401c4dbf31a3e804e90b6a3163e",
-    "hales/portal/bedside-rest.js": "26bbf32f4fd82ddc370d496b7c8caefa36dec9f4b630d4745b1fad55c1875788",
+    "hales/portal/bedside-rest.js": "45b9506665e806cfca8bab3cbb73b6832c724337219ec06de490e7a39b8113df",
     "hales/portal/change-events.js": "f25e06a42083474c447c1b1b52a7133db3f9d419a390160775ecde4c0833e646",
     "hales/portal/display-mean.js": "607b08cbc06b175bc45192e6f4cbe2e9eb32a05cfd47b8d653730f1690c20b3f",
-    "hales/portal/engine.js": "00817435abda3cb63fb8679afa5e6dfb0b034cfb16cb40eecddb2220bffd95d5",
+    "hales/portal/engine.js": "778a4596104a8058b063bbf68e7779244dd2f5510c17f344328cd4ebb2e54c5c",
     "hales/portal/events.js": "c3a1a5e5f331985422d9868c9c87418d9b2a5819f8f951bea94c894c8e484af8",
     "hales/portal/explain-ids.js": "326c21384fb0757403a9fb924d7aff0395e970dbb09a11d2aff3f5c5c09a70d4",
     "hales/portal/explain.js": "4bd3405d5ec6e7e30c40a8e68c707406b3afaaaa7332458df8d79903209228f1",
