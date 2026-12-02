@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { PRESETS } from '../../engine/hales/portal/scenario.js';
 import { builtinDeck, loadBuiltin } from '../../decks/registry.ts';
 import { useShell, type MenuTab } from '../shell/store.ts';
+import { openChart } from '../bigtime/open.ts';
 import { usePresence } from '../surface/presence.ts';
 import { Menu, useMenu } from '../surface/Menu.tsx';
 import { leaveMs, PREVIEW_HIDE_MS, PREVIEW_NEXT_MS, PREVIEW_REST_MS } from '../surface/motion.ts';
@@ -463,7 +464,7 @@ export function UMenu() {
         <Fade as="button" type="button" className="um-link um-other" on={!!empty.other} onClick={() => empty.otherTab && setTab(empty.otherTab, true)}>{empty.other}</Fade></Fade>
       <footer className="um-foot">
         <button type="button" className="um-link" onClick={() => { close(); shareView(patientId); }}><I n="share" /><span>Copy link to this view</span></button>
-        <button type="button" className="um-link" onClick={() => useShell.getState().open('history')}><I n="clock" /><span>History</span></button>
+        <button type="button" className="um-link" onClick={() => openChart({ side: 'story' })}><I n="clock" /><span>History</span></button>
         <button type="button" className="um-link" onClick={() => useShell.setState({ sheet: 'help' })}><I n="help" /><span>Help</span></button>
         <span className="um-esc">Esc closes</span>
       </footer>

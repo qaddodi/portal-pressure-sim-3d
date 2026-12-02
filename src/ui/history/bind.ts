@@ -1,4 +1,11 @@
-// The History control of the top bar, the play bar and Settings: open or close the panel (2D: openHistory / closeHistory; the play bar's clock opens the same one).
+// The History and Chart controls of the play bar (and Settings): both open the one Chart sheet through its door (bigtime/open.ts), History on its Story side, Chart on What to graph.
+// The door, the chart's store and the record behind them are read in when a button is pressed, not before the first picture (the sheets are read in at the first touch anyway: shell/SheetsSlot.tsx;
+// tests/boot-entry.test.ts).
 import { registerFeature } from '../shell/features.ts';
-import { useShell } from '../shell/store.ts';
-export function startHistory(): () => void { return registerFeature('history', () => useShell.getState().toggle('history')); }
+import type { Panel } from '../bigtime/store.ts';
+
+const toggle = (side: Panel) => () => { void import('../bigtime/open.ts').then((m) => m.toggleChart(side)); };
+export function startHistory(): () => void {
+  const offs = [registerFeature('history', toggle('story')), registerFeature('chart', toggle('graph'))];
+  return () => { for (const o of offs) o(); };
+}

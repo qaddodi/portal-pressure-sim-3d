@@ -76,7 +76,7 @@ test('the toasts are the shell\'s own: a line, a line in the bad tone, a line wi
 
 test('the sheets open from the 2D buttons: each opener is in the top bar\'s table and each sheet is mounted', () => {
   const sheets = src('src/ui/shell/Sheets.tsx');
-  for (const m of ['<TreatCard', '<HistorySheet', '<DifferencesSheet', '<SettingsSheet', '<UMenu', '<SearchSheet']) assert.ok(sheets.includes(m), m);
+  for (const m of ['<TreatCard', '<DifferencesSheet', '<SettingsSheet', '<UMenu', '<SearchSheet']) assert.ok(sheets.includes(m), m);
   assert.match(src('src/ui/tests/TestsLayer.tsx'), /registerFeature\('tests'/);
   for (const id of ['sheet/treat', 'sheet/history', 'sheet/compare', 'sheet/settings', 'sheet/menu-patients', 'sheet/palette', 'sheet/tests']) assert.equal(byId.get(`card:${id}`)?.wired, true, id);
 });

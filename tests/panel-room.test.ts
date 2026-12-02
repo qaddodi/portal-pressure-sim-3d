@@ -1,5 +1,5 @@
 // The one room channel (menu unification, stage 2: surface/room.ts usePanelRoom). Every open float panel's box is in it, published by the panel shell (wire.ts usePanelShell,
-// Tests by its own layer), and the figure's room is the screen minus all of them: History, Compare, Why, Treat and Tests at the right, the action card at the left. The figure
+// Tests by its own layer), and the figure's room is the screen minus all of them: Compare, Why, Treat and Tests at the right, the action card at the left. The figure
 // is panned into what they leave, never zoomed (figureRoom keeps the room's size), and the names read the same boxes (chrome-claims.ts).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -13,8 +13,8 @@ import type { PanelId } from '../src/ui/surface/kinds.ts';
 
 const vpOf = (w: number, h: number): Viewport => ({ w, h, safe: { top: 0, right: 0, bottom: 0, left: 0 } });
 const read = (p: string) => readFileSync(p, 'utf8');
-const SETS: readonly (readonly PanelId[])[] = [['history'], ['compare'], ['why'], ['treat'], ['tests'], ['action'], ['tests', 'treat'], ['treat', 'history'], ['history', 'compare'],
-  ['compare', 'why'], ['action', 'history'], ['action', 'tests'], ['action', 'treat']];
+const SETS: readonly (readonly PanelId[])[] = [['compare'], ['why'], ['treat'], ['tests'], ['action'], ['tests', 'treat'], ['treat', 'why'], ['treat', 'compare'],
+  ['compare', 'why'], ['action', 'why'], ['action', 'tests'], ['action', 'treat']];
 
 /** Publishes each panel's box as the shell stands it (right-hand panels stepped by the column, oldest first). */
 function publish(vp: Viewport, ids: readonly PanelId[]): Record<string, Rect> {
@@ -54,7 +54,7 @@ test('every panel publishes through the shell or its own layer, and the figure, 
   const wire = read('src/ui/surface/wire.ts');
   assert.match(wire, /publishPanel\(id, rect && place \? \{ rect, side: place\.column === 'left' \? 'left' : 'right', \.\.\.\(takesRoom\(id\) \? \{\} : \{ still: true \}\) \} : null\)/, 'the shell publishes a float panel\'s box');
   for (const [f, id] of [['src/ui/treat/TreatCard.tsx', 'treat'], ['src/ui/action/ActionCard.tsx', 'action']] as const) assert.match(read(f), new RegExp(`usePanelShell\\('${id}', open, ref, true\\)`), `${id}`);
-  for (const [f, id] of [['src/ui/history/HistorySheet.tsx', 'history'], ['src/ui/compare/DifferencesSheet.tsx', 'compare'], ['src/ui/why/WhySheet.tsx', 'why']] as const) assert.match(read(f), new RegExp(`<ShellPanel id="${id}"`));
+  for (const [f, id] of [['src/ui/compare/DifferencesSheet.tsx', 'compare'], ['src/ui/why/WhySheet.tsx', 'why']] as const) assert.match(read(f), new RegExp(`<ShellPanel id="${id}"`));
   assert.match(read('src/ui/tests/TestsLayer.tsx'), /publishPanel\('tests', up \?/);
   assert.match(read('src/ui/shell/Shell.tsx'), /figureRoom\(base, boxesOf\(panels\), caseCut\)/, 'the camera\'s room');
   assert.match(read('src/ui/shell/Shell.tsx'), /panelReach\(vp\.w, boxesOf\(s\.boxes\)\)/, 'the zoom pill\'s reach');

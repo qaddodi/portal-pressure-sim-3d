@@ -8,7 +8,7 @@ import { SHEETS_OVER_PILL } from '../src/ui/shell/sheets-over-pill.ts';
 import { MENU_IDS } from '../src/ui/surface/menu-head.ts';
 
 test('every sheet that rises over the dock puts the view pill away: every menu of the shell, and the shell\'s own sheets', () => {
-  for (const k of ['search', 'history', 'compare', 'why', 'guide', 'timeline']) assert.ok(SHEETS_OVER_PILL.has(k), k);
+  for (const k of ['search', 'compare', 'why', 'guide', 'timeline']) assert.ok(SHEETS_OVER_PILL.has(k), k);
   for (const k of MENU_IDS) assert.ok(SHEETS_OVER_PILL.has(k), `${k} is a sheet on the dock`);
   for (const k of ['menu', 'settings', 'help', 'readings', 'blood', 'layers', 'lens', 'speed', 'jump']) assert.ok(SHEETS_OVER_PILL.has(k), k);
   // the menus that rise from the timeline bar float above it on a wide screen, and are sheets on the dock on a phone: both stand where the pill hangs (24 Nov: the fast-forward menu's foot was covered)

@@ -1,0 +1,84 @@
+// The Chart's presets and the moves that change its window (docs/approved/chart-timescale.md, picked 2 Dec 2026): 10 s, 2 min, 1 h, Days, All, each a window of stay days
+// (a float: stay seconds / 86400, the contract's one unit) and nothing else. Pure: the card, the keys, openChart and the tests all read these, so a word means one window everywhere.
+
+
+import { SECOND, type StayDays } from '../record/index.ts';
+
+export type { StayDays };
+/** one second in stay days */
+export const SEC: StayDays = SECOND;
+export type Preset = '10s' | '2m' | '1h' | 'days' | 'all';
+export type Win = readonly [StayDays, StayDays];
+
+/** The narrowest window the Chart shows: two seconds, a couple of beats */
+export const MIN_WIN: StayDays = 2 * SEC;
+
+export interface PresetRow { id: Preset; word: string; /** the window's length in stay days; null: the whole stay */ span: StayDays | null }
+export const PRESETS: readonly PresetRow[] = [
+  { id: '10s', word: '10 s', span: 10 * SEC },
+  { id: '2m', word: '2 min', span: 120 * SEC },
+  { id: '1h', word: '1 h', span: 3600 * SEC },
+  { id: 'days', word: 'Days', span: 7 },
+  { id: 'all', word: 'All', span: null },
+];
+
+/** What a preset reads of the record: its newest moment (the live edge), its first and last kept moment, and the moment pinned on the chart, if any */
+export interface PresetView { head: StayDays | null; span: Win | null; pin?: StayDays | null }
+
+/** the presets whose right edge is the live edge ("Now"); a longer look back ends at the pinned moment when there is one */
+const ENDS_AT_NOW: ReadonlySet<Preset> = new Set<Preset>(['10s', '2m']);
+
+/**
+ * The window a preset means, or null for the whole stay (which follows the stay as it grows). It ends at the live edge (10 s, 2 min) or at the pinned moment if one is on the chart
+ * (1 h, Days), and is as long as its word says; a stay that holds less is shown from its first moment, never padded with time that was not kept.
+ */
+export function presetWindow(preset: Preset, v: PresetView): Win | null {
+  const row = PRESETS.find((p) => p.id === preset)!;
+  if (row.span == null || !v.span) return null;
+  const [s0, s1] = v.span, head = Math.min(s1, v.head ?? s1);
+  const pinned = !ENDS_AT_NOW.has(preset) && v.pin != null && v.pin >= s0 && v.pin <= s1;
+  const end = pinned ? v.pin! : head;
+  return [Math.max(s0, end - row.span), end];
+}
+
+/** whether a window's right edge is at the live edge (within `tol` days: about a pixel) */
+export const atHead = (win: Win, head: StayDays | null, tol: number): boolean => head != null && win[1] >= head - Math.max(tol, 1e-12);
+
+/** a window moved so it ends at `head`, its width kept */
+export const toHead = (win: Win, head: StayDays): Win => [head - (win[1] - win[0]), head];
+
+/** The window that holds one visit, with a little air either side */
+export function visitWindow(v: { a: StayDays; b: StayDays }): Win {
+  const mid = (v.a + v.b) / 2, half = Math.max(MIN_WIN, (v.b - v.a) * 1.08) / 2;
+  return [mid - half, mid + half];
+}
+
+/** Which preset a window is (within a hair), or null when a hand made it; null window is All */
+export function presetOf(win: Win | null, v: PresetView): Preset | null {
+  if (win == null) return 'all';
+  for (const p of PRESETS) {
+    if (p.id === 'all') continue;
+    const w = presetWindow(p.id, v);
+    if (w && Math.abs(w[0] - win[0]) <= 0.5 * SEC && Math.abs(w[1] - win[1]) <= 0.5 * SEC) return p.id;
+  }
+  return null;
+}
+
+export type KeyMove =
+  | { kind: 'pan'; by: number }
+  | { kind: 'zoom'; factor: number }
+  | { kind: 'now' }
+  | { kind: 'start' };
+
+/** What a key does to the window: arrows pan a tenth of it (Shift: a whole window), + and - zoom by 2x, End goes to now, Home to the first moment. Anything else: null. */
+export function keyMove(key: string, shift = false): KeyMove | null {
+  switch (key) {
+    case 'ArrowLeft': return { kind: 'pan', by: shift ? -1 : -0.1 };
+    case 'ArrowRight': return { kind: 'pan', by: shift ? 1 : 0.1 };
+    case '+': case '=': return { kind: 'zoom', factor: 2 };
+    case '-': case '_': return { kind: 'zoom', factor: 0.5 };
+    case 'End': return { kind: 'now' };
+    case 'Home': return { kind: 'start' };
+    default: return null;
+  }
+}

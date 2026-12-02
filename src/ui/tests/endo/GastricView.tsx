@@ -10,26 +10,29 @@ import type { ChartPainter } from '../../charts/painter.ts';
 import { OrderIcon } from '../../action/icons.tsx';
 import { updateParams } from '../../action/params.ts';
 import { appEnv } from '../../treat/env.ts';
+import { sceneApi } from '../../../scene/api.ts';
 import { procLabel } from '../../../scene/procedures/copied/procedure-names.js';
 import { gastricUp } from '../../../engine/hales/portal/scenario.js';
 import { ENDO_WORDS as W } from '../copied/endo-words.copied.js';
 import { metricsOf } from '../frame.ts';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
 import { EusPpg } from './EusPpg.tsx';
+import { EndoWait } from './EndoWait.tsx';
 import { OverlayMotion } from './motion.ts';
 import { scopeFrame, type OverlayState } from './frame.ts';
 import { GastricMotion } from './gastric-motion.ts';
 import { gastricUnder } from './gastric-under.ts';
 import { GASTRIC_WORDS as G, gastricReadings, gastricType, glueWhy } from './gastric.ts';
+import { varixGlued } from '../../../scene/procedures/copied/procedure-names.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const EMPTY = { present: false, closed: false, type: '—', typeOn: false, grade: '—', sev: 'ok', diam: '—', wall: '—', red: W.red.none, redOn: false, label: G.viewAria };
+const EMPTY = { present: false, closed: false, glued: false, type: '—', typeOn: false, grade: '—', sev: 'ok', diam: '—', wall: '—', red: W.red.none, redOn: false, label: G.viewAria };
 
 /** The glue goes in: the model closes the fundal varix (occluded.C2, the same change the EUS coils-and-glue play makes: proc-anim.js ENDO.eusglue.apply). */
 export function glueNow(): void {
-  if (updateParams({ occluded: { C2: true } }, { label: procLabel('glue') })) appEnv.say(G.glueSaid);
+  if (updateParams({ occluded: { C2: true } }, { label: procLabel('glue') })) { appEnv.say(G.glueSaid); sceneApi.procedure.castGlue(); }
 }
 
 export function GastricView({ square, ghost = false }: { square: number; /** on its way out of the card's switch: it fades over the new view */ ghost?: boolean }) {
@@ -56,7 +59,8 @@ export function GastricView({ square, ghost = false }: { square: number; /** on 
     const f = latest.frame as Any, m = metricsOf(f), c = ctx.current, p = painter.current;
     if (!f || !m || !c || !p) return;
     const gx = (m as Any).gastricVarix ?? {}, bleedNow = !!(f.bleed?.active && f.bleed.site === 'GV');
-    const busy = field.current.step({ type: gastricType(m as Any), d: gx.d ?? 0, closed: !!gx.closed, red: !!gx.redWale, bleeding: bleedNow, snap: f.running === false || !!f.jump || still() }, now);
+    const snap = f.running === false || !!f.jump || still();
+    const busy = field.current.step({ type: gastricType(m as Any), d: gx.d ?? 0, closed: !!gx.closed, glued: varixGlued(f.params), red: !!gx.redWale, bleeding: bleedNow, snap }, now);
     const moving = over.current.step(now, { balloon: false, shut: gastricUp(f.params || {}), bleedNow, total: f.bleed?.total ?? 0, still: still() });
     const bleeding = bleedNow || over.current.jet > 0;
     const s = field.current.state, o = over.current, q = (x: number) => Math.round(x * 64);
@@ -87,6 +91,7 @@ export function GastricView({ square, ghost = false }: { square: number; /** on 
           <Cv at={cv.ref}>
             <Chart tag="endo-scope" painter={painter} deps={[square, look]} label={rd.label} build={(c) => { ctx.current = c; return build(c); }} />
           </Cv>
+          <EndoWait site="gas" off={ghost || host.slide} />
         </div>
         <span className="endo-pos">{G.position}</span>
       </div>

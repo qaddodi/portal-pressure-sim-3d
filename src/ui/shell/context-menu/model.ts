@@ -2,16 +2,19 @@
 // in which groups, from one source: the card catalogue's own verb ids (ui/action/cards.ts). A row is a shortcut to a verb the card already has (a vessel that cannot narrow shows no Narrow),
 // or to the instrument a clinician measures that thing with (HVPG on a hepatic vein and the liver, spleen stiffness on the spleen), or a step up or down a level.
 import type { ViewId } from '../views.ts';
-import { showWords, type ShowRowId } from '../show-rows.ts';
+import { showWords, ROW_LABEL, type ShowRowId } from '../show-rows.ts';
+import { UI } from '../../strings.generated.ts';
 
 /** What the pointer was on: a vessel, an organ, a part of the lobule, or nothing. */
 export type CmKind = 'edge' | 'organ' | 'lobule' | 'empty';
 export type CmRowId = 'open' | 'narrow' | 'clot' | 'cirrhosis' | 'fibrosis' | 'shunt' | 'stent' | 'band' | 'balloon-gas' | 'balloon' | 'occlude' | 'remove'
-  | 'doppler' | 'hvpg' | 'fibroscan' | 'spleen-stiff' | 'endoscope' | 'ir' | 'lobule' | 'sinusoid' | 'up' | 'reset' | 'layers' | `link:${number}`;
+  | 'doppler' | 'hvpg' | 'fibroscan' | 'spleen-stiff' | 'endoscope' | 'ir' | 'lobule' | 'sinusoid' | 'up' | 'reset' | 'layers' | 'back' | `show:${string}` | `link:${number}`;
 interface CmRow {
   id: CmRowId; label: string;
-  /** a small word at the right (Open card: "click"; a switch that is on: "on") */ hint?: string;
-  /** a chevron: the row opens a menu of its own (Layers) */ chev?: boolean;
+  /** a small word at the right (Open card: "click"; the stain picked: "on") */ hint?: string;
+  /** the row is a switch: true or false, drawn as the Show menu's switch, on or off (one row, every switch of the menu) */ on?: boolean;
+  /** a chevron: the row opens a menu of its own, in place of the list (Figure); a row with one has an entry in SUBMENUS */ chev?: boolean;
+  /** the row that goes back out of a submenu: a chevron to the left of its words */ back?: boolean;
 }
 interface CmGroup { title: string | null; rows: CmRow[] }
 
@@ -45,6 +48,7 @@ export interface CmInput {
   /** the ids of the verbs the card shows now (narrow, clot, shunt, doppler, ir, lobule, band, fibroscan…) */ verbs: ReadonlySet<string>;
   /** the card's own words for a verb, where the menu takes them (a treatment: "Stent open", "Remove TIPS", "Occlude (BRTO)") */ labels?: Readonly<Record<string, string>>;
   /** the switches that are on now */ on?: ReadonlySet<string>;
+  /** the ids of the card's switches, on or off: their rows show the state both ways */ toggles?: ReadonlySet<string>;
   /** the places the card links to ("Left gastric vein"), in its order */ links?: readonly string[];
   /** the vessel's id, for a vessel */ edge?: string;
   /** the organ's id, for an organ */ organ?: string;
@@ -82,7 +86,7 @@ export function groupsFor(i: CmInput): CmGroup[] {
   // Disease: the card's sliders that make the patient sick
   push(CM_WORDS.disease, DISEASE_IDS.filter(has).map((id) => ({ id, label: CM_WORDS[id] })));
   // Treat: the card's treatments
-  push(CM_WORDS.treat, TREAT_IDS.filter(has).map((id): CmRow => ({ id, label: id === 'shunt' ? CM_WORDS.shunt : i.labels?.[id] ?? id, hint: i.on?.has(id) ? CM_WORDS.on : undefined })));
+  push(CM_WORDS.treat, TREAT_IDS.filter(has).map((id): CmRow => ({ id, label: id === 'shunt' ? CM_WORDS.shunt : i.labels?.[id] ?? id, on: i.toggles?.has(id) ? !!i.on?.has(id) : undefined })));
   // Go: down a level, back up, and the places the card links to
   const go: CmRow[] = [];
   const down = i.view === 'lobule' ? i.kind === 'lobule' : i.view === 'anatomic' || i.view === 'circuit' ? (i.kind === 'edge' ? LIVER_VESSELS.has(i.edge ?? '') : has('lobule')) : false;
@@ -91,6 +95,48 @@ export function groupsFor(i: CmInput): CmGroup[] {
   (i.links ?? []).forEach((l, n) => go.push({ id: `link:${n}`, label: CM_WORDS.goTo(l) }));
   push(CM_WORDS.go, go);
   return out;
+}
+
+// ---- Submenus (owner, 2 Dec 2026: "submenus in right click menus don't work").
+// A row with a chevron opens its submenu IN PLACE: the menu's list is swapped for the submenu's rows, under a Back row,
+// so it is the same box on a mouse and as the sheet on a finger, and needs no second box to place. Click, Enter and the right arrow open it;
+// the left arrow, Esc and Back close it (Esc a second time puts the menu away). The one rule: a row may carry a chevron only if SUBMENUS has
+// the rows it opens, so a chevron never promises a menu that is not there (tests/context-menu-submenus.test.ts).
+/** What the Show switches stand at now (read from their owners by the menu). */
+export interface CmShowState { collaterals: boolean; zones: boolean; lymph: boolean; bile: boolean; stain: 'gross' | 'hne' | 'trichrome' | 'reticulin' }
+export const STAIN_ORDER = ['gross', 'hne', 'trichrome', 'reticulin'] as const;
+/** The Figure submenu: the Show rows that apply here (each switch shows its state on and off; the stain is one pick under its own heading, the one picked marked "on"). */
+export function figureSubmenu(show: readonly ShowRowId[], st: CmShowState): CmGroup[] {
+  const sw = show.filter((r) => r !== 'stain').map((r): CmRow => ({ id: `show:${r}`, label: ROW_LABEL[r], on: !!st[r as 'zones'] }));
+  const out: CmGroup[] = [];
+  if (sw.length) out.push({ title: null, rows: sw });
+  if (show.includes('stain')) {
+    const picks = UI.menus.stain.map((r, i): CmRow => ({ id: `show:stain:${STAIN_ORDER[i]}`, label: r.label, hint: st.stain === STAIN_ORDER[i] ? CM_WORDS.on : undefined }));
+    out.push({ title: ROW_LABEL.stain, rows: picks });
+  }
+  return out;
+}
+/** The submenus by the id of the row that opens them. Each takes what the menu knows now and returns its groups (empty: nothing to open). */
+export const SUBMENUS: Record<string, (show: readonly ShowRowId[], st: CmShowState) => CmGroup[]> = { layers: figureSubmenu };
+/** How the two panes stand while a submenu is open or not: the track's place (the list, or one pane left to the submenu), which pane waits inert (and fades), and the height the list glides to.
+ *  Both panes are always in the page, so opening and Back are slides and a height glide, never a mount (owner, 2 Dec 2026: "submenus should always be a transition NEVER pop"). */
+export function submenuPose(page: string | null, heights: { main: number | null; sub: number | null }): { track: 'main' | 'sub'; mainInert: boolean; subInert: boolean; height: number | null } {
+  return { track: page ? 'sub' : 'main', mainInert: !!page, subInert: !page, height: page ? heights.sub : heights.main };
+}
+
+/** What a Show row of the submenu does (its id after "show:"): flip a switch to the other state, pick a stain, or go to Settings. Pure, so the menu and the test read the one rule. */
+export type CmShowAct = { do: 'switch'; key: 'collaterals' | 'zones' | 'lymph' | 'bile'; on: boolean } | { do: 'stain'; pick: (typeof STAIN_ORDER)[number] };
+export function showAct(what: string, st: CmShowState): CmShowAct | null {
+  if (what.startsWith('stain:')) { const pick = STAIN_ORDER.find((s) => s === what.slice(6)); return pick ? { do: 'stain', pick } : null; }
+  if (what === 'collaterals' || what === 'zones' || what === 'lymph' || what === 'bile') return { do: 'switch', key: what, on: !st[what] };
+  return null;
+}
+/** The row that goes back out of a submenu, first in the submenu's list. */
+export const BACK_ROW: CmRow = { id: 'back', label: CM_WORDS.layersHead, back: true };
+/** What a key does in the menu, apart from walking the rows: open the hot row's submenu, or go back out of one. */
+export function submenuKey(key: string, st: { page: boolean; hot?: CmRow }): 'open' | 'back' | null {
+  if (st.page) return key === 'ArrowLeft' || key === 'Escape' ? 'back' : null;
+  return (key === 'ArrowRight' || key === 'Enter') && st.hot?.id && st.hot.id in SUBMENUS ? 'open' : null;
 }
 
 /** Every row of the groups, flat, in the order the arrow keys walk them. */

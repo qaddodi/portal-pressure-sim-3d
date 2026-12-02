@@ -1,6 +1,6 @@
 // One panel head (menu unification, stage 1: reports/menu-unification.md 3.2 "Head", section 5 tests/panel-head.test.ts). Root cause pinned: every panel drew its own head,
 // in three fonts and paddings with two kinds of X, and a 2D phone rule (#app.thumb .card-close { display: none }) hid Treat's and Tests' X while History kept its own.
-// Now Treat, Tests, History, Compare and Why render <PanelHead>, whose X is the one CloseX; no stylesheet hides an X on any device; and where a tab strip stands (in the
+// Now Treat, Tests, Compare and Why render <PanelHead>, whose X is the one CloseX; no stylesheet hides an X on any device; and where a tab strip stands (in the
 // head row or under it) and how far its names step down is the one measured rule, tab-fit.ts tabRow. Node only: the head is rendered to markup (bundled by vite, CSS dropped).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,13 +16,13 @@ const walk = (dir: string, out: string[] = []): string[] => {
   return out;
 };
 
-test('Treat, Tests, History, Compare and Why render the one panel head', () => {
+test('Treat, Tests, Compare and Why render the one panel head', () => {
   assert.match(read('src/ui/treat/TreatCard.tsx'), /<PanelHead\b/, 'Treat');
   assert.match(read('src/ui/tests/TestsLayer.tsx'), /<PanelHead\b/, 'Tests');
   // (History, Compare and Why are panels of the panel shell since stage 2: its plain panel draws the one panel head)
   const shell = read('src/ui/surface/Panel.tsx');
   assert.match(shell, /export function ShellPanel[\s\S]*?<PanelHead title=\{head \?\? label\}/, 'the shell\'s plain panel draws the panel head');
-  for (const [file, kind] of [['src/ui/history/HistorySheet.tsx', 'history'], ['src/ui/compare/DifferencesSheet.tsx', 'compare'], ['src/ui/why/WhySheet.tsx', 'why']] as const) {
+  for (const [file, kind] of [['src/ui/compare/DifferencesSheet.tsx', 'compare'], ['src/ui/why/WhySheet.tsx', 'why']] as const) {
     const src = read(file);
     assert.match(src, new RegExp(`<ShellPanel id="${kind}"`), `${kind} is a panel of the shell`);
     assert.doesNotMatch(src, /<Frame\b/, `${kind} left the Frame`);

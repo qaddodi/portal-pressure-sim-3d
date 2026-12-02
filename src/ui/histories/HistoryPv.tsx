@@ -4,6 +4,7 @@
 import { Chart } from '../charts/Chart.tsx';
 import { courseScene } from './course-scene.ts';
 import { useShell } from '../shell/store.ts';
+import { openChart } from '../bigtime/open.ts';
 import { openHistory } from './open.ts';
 import { playCase } from '../case/doors.ts';
 import { I } from '../shell/icons.tsx';
@@ -14,7 +15,7 @@ import type { HistoryMeta } from './types.ts';
 export async function openFromMenu(id: string, asChart: boolean): Promise<void> {
   if (!(await openHistory(id))) return;
   const sh = useShell.getState();
-  if (asChart) sh.open('timeline'); else sh.close();
+  if (asChart) openChart({ side: 'graph' }); else sh.close();
 }
 
 /** Play the case, then the menu goes (it stays when the case could not start). */

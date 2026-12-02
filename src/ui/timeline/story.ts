@@ -5,6 +5,7 @@ import { valueAt, type Series } from '../bigtime/record.ts';
 import { before, beforeAction, SETTLE_DAYS } from '../bigtime/facts.ts';
 import type { Entry } from './model.ts';
 import { PSG, stentedBy } from '../../engine/hv-flag.ts';
+import { isOcclusionProcedureKey } from '../../scene/procedures/copied/procedure-names.js';
 
 /** The fields of an entry the rule reads (a baked EntryOut and a page's Entry both have them). */
 export interface StoryEntryIn { kind: string; sev?: string; step?: string; evId?: string }
@@ -16,7 +17,7 @@ export const isKeyEntry = (e: StoryEntryIn): boolean =>
 
 /** One of History's entries as the story reads it: its place in History (`i`), whether it can be shown on the figure (`go`), whether it is ahead of the moment the model is at. */
 export interface StoryEntry extends StoryEntryIn {
-  i: number; label: string; day: number; detail?: string; keys?: readonly string[]; action?: boolean;
+  i: number; label: string; day: number; /** the entry's moment in stay days (Entry.at) */ at?: number; detail?: string; keys?: readonly string[]; action?: boolean;
   go?: boolean; future?: boolean;
   /** a stent is in at this entry (a TIPS or a DIPS in its parameters): the card hides the HVPG and says the gradient across the stent (hv-flag.ts PSG, F-17) */
   stented?: boolean;
@@ -60,7 +61,7 @@ export function storyEntries(tl: { entries(): readonly Entry[]; isFuture(i: numb
   return tl.entries().map((e, i) => {
     const p = e.snap?.params ?? e.params, on = e.kind === 'start' && labelsOf && p != null ? [...labelsOf(p)].filter(([k]) => MEDICINE(k)) : null;
     return {
-      i, kind: e.kind, label: e.label, day: e.day, ...(e.sev ? { sev: e.sev } : {}), ...(e.step ? { step: e.step } : {}), ...(e.evId ? { evId: e.evId } : {}),
+      i, kind: e.kind, label: e.label, day: e.day, at: e.at, ...(e.sev ? { sev: e.sev } : {}), ...(e.step ? { step: e.step } : {}), ...(e.evId ? { evId: e.evId } : {}),
       ...(e.detail ? { detail: e.detail } : {}), ...(e.keys ? { keys: e.keys } : {}), ...(e.action ? { action: true } : {}), go: !!e.snap, future: tl.isFuture(i),
       ...(on?.length ? { on } : {}), ...(stentedBy(p) ? { stented: true } : {}),
     };
@@ -71,9 +72,9 @@ export function storyEntries(tl: { entries(): readonly Entry[]; isFuture(i: numb
 export const MIN_CHAPTER_DAYS = 3;
 
 const MEDICINE = (k: string): boolean => k.startsWith('drug:') || k === 'diuretics' || k === 'anticoag';
-// (occ:C5 is BRTO, occ:C2 the EUS-guided coils and glue: both close a gastric varix)
-const PROCEDURES = new Set(['tips', 'dips', 'portocaval', 'dsrs', 'mesocaval', 'rex', 'splenicRx', 'occ:C5', 'occ:C2']);
-const PROCEDURE = (k: string): boolean => PROCEDURES.has(k) || k.startsWith('cs:');
+// (an `occ:` key is a procedure when procedure-names.js names it: BRTO, glue, shunt embolization, the TIPS's coils)
+const PROCEDURES = new Set(['tips', 'dips', 'portocaval', 'dsrs', 'mesocaval', 'rex', 'splenicRx']);
+const PROCEDURE = (k: string): boolean => PROCEDURES.has(k) || k.startsWith('cs:') || isOcclusionProcedureKey(k);
 const isMedicine = (e: StoryEntry): boolean => !!e.keys?.length && e.keys.every(MEDICINE);
 const isProcedure = (e: StoryEntry): boolean => e.kind === 'change' && !e.action && !!e.keys?.some(PROCEDURE);
 
