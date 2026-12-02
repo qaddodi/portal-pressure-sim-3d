@@ -8,9 +8,10 @@ import { useOutsidePress, usePopupOf } from '../../surface/outside.ts';
 import { D_SMALL, LEAVE_SLACK_MS } from '../../motion.ts';
 import { readBox } from '../../layout-snap.ts';
 
-export function VesselMenu({ value, onPick }: { value: string; onPick(id: string): void }): ReactNode {
+/** `side` is the edge of the button the list lines up with: the card backs' button sits at the row's right ('end'), the Tests Doppler's at the left of its head ('start'). */
+export function VesselMenu({ value, onPick, side = 'end', className }: { value: string; onPick(id: string): void; side?: 'start' | 'end'; className?: string }): ReactNode {
   const [open, setOpen] = useState(false);
-  const [at, setAt] = useState({ top: 0, right: 0, maxH: 320 });
+  const [at, setAt] = useState<{ top: number; right?: number; left?: number; maxH: number }>({ top: 0, right: 0, maxH: 320 });
   const btn = useRef<HTMLButtonElement>(null), pop = useRef<HTMLDivElement>(null);
   const p = usePresence(open, D_SMALL + LEAVE_SLACK_MS);
   useOutsidePress(open, [btn, pop], () => setOpen(false));
@@ -50,17 +51,19 @@ export function VesselMenu({ value, onPick }: { value: string; onPick(id: string
       const r = readBox(btn.current), room = window.innerHeight - r.bottom - 12, above = r.top - 12;
       // (below the row when there is room for most of the list, else above it)
       const up = room < 240 && above > room;
-      setAt({ top: up ? Math.max(8, r.top - Math.min(above, 420) - 4) : r.bottom + 4, right: Math.max(8, window.innerWidth - r.right), maxH: Math.min(up ? above : room, 420) });
+      const top = up ? Math.max(8, r.top - Math.min(above, 420) - 4) : r.bottom + 4, maxH = Math.min(up ? above : room, 420);
+      // (the list is 260 px at most: lined up with the button's near edge, and never past the window's)
+      setAt(side === 'start' ? { top, left: Math.max(8, Math.min(r.left, window.innerWidth - 260 - 8)), maxH } : { top, right: Math.max(8, window.innerWidth - r.right), maxH });
     }
     setOpen((o) => !o);
   };
   return (
     <>
-      <button ref={btn} type="button" className="wg-vbtn" aria-haspopup="listbox" aria-expanded={open} aria-label="Vessel" onClick={toggle}>
+      <button ref={btn} type="button" className={className ? `wg-vbtn ${className}` : 'wg-vbtn'} data-side={side} aria-haspopup="listbox" aria-expanded={open} aria-label="Vessel" onClick={toggle}>
         <span>{vesselName(value)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
       </button>
       {p.shown ? createPortal(
-        <div ref={pop} data-popup className={`wg-vmenu${p.leaving ? ' leaving' : ''}`} role="listbox" aria-label="Vessel" style={{ top: at.top, right: at.right, maxHeight: at.maxH }}>
+        <div ref={pop} data-popup className={`wg-vmenu${p.leaving ? ' leaving' : ''}`} role="listbox" aria-label="Vessel" style={{ top: at.top, right: at.right, left: at.left, maxHeight: at.maxH }}>
           {VESSEL_GROUPS.map((g) => (
             <div key={g.group} role="group" aria-label={g.group}>
               <div className="wg-vg">{g.group}</div>

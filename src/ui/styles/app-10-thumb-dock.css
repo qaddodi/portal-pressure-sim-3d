@@ -41,23 +41,21 @@
 @media (max-width: 359px) { .nb-views :is(#viewSeg, #stainSeg) button { padding: 0 10px; font-size: var(--fs-12); } }   /* (the full 14 px pill is 340 px wide with four buttons, so it fits from 360 up) */
 @media (max-width: 299px) { .nb-views :is(#viewSeg, #stainSeg) button { padding: 0 6px; } }   /* (Safari's page zoom lays a 390 phone out 260 wide: the pill is 245 px, not 278) */
 /* A phone: the cards (Tests, Treat, Details) and the menus sit above the dock, inset like it, round on every corner. */
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .app.thumb :is(.panel, .treat-card, .instrument-workspace.float-ui:not(.side)) {
-    left: calc(var(--safe-l) + 6px) !important; right: calc(var(--safe-r) + 6px) !important; bottom: var(--nb-occ, calc(var(--vdock-h) + 14px)) !important;
-    border-radius: var(--r-sheet) !important; padding-bottom: 0; max-height: calc(100% - var(--top-safe) - var(--nb-occ, var(--vdock-h)) - 22px);
-  }
-  .app.thumb .instrument-workspace .dock-pane { padding-bottom: 16px; }
-  /* No grabber on the top edge (15 Oct, Mohammad: it covered the titles and the Tests tabs): a drag from anywhere on the
-     card moves it, up to Full and down to Half or closed. The button stays for the keyboard (Half/Full), seen only on focus,
-     and never takes a touch, so the head under it gets the tap or the drag. */
-  .app.thumb :is(.panel-grab, .sheet-grab) { pointer-events: none; }
-  html.thumb-ui .menu.as-sheet { box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); left: calc(var(--safe-l) + 6px) !important; right: calc(var(--safe-r) + 6px); --thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); bottom: var(--thumb-bot); max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); padding-bottom: 10px; border-radius: var(--r-sheet); }
-  /* (16 Nov 2026) The Layers sheet and the Colored-by sheet change the figure, so they stop at under half the screen: the camera frames the figure in the strip above
-     them (util.js popover `safe`), each toggle shows, and the rows scroll. The rule is tied to --thumb-top and --thumb-bot as the sheet's own cap is. */
-  /* (Layers stops under half the screen on purpose: its rows change the figure, which stays in view in the strip above it as each is toggled; tests/layers-sheet*.test.js. A tester asked for it to take the room on 18 Nov 2026; the figure strip is the rule.) */
-  html.thumb-ui .menu.as-sheet.layers-pop { max-height: min(48dvh, calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px))); }
-  html.thumb-ui .why-pop.as-sheet { box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); left: calc(var(--safe-l) + 6px); right: calc(var(--safe-r) + 6px); --thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); bottom: var(--thumb-bot); max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); padding-bottom: 14px; border-radius: var(--r-sheet); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb :is(.panel, .treat-card, .instrument-workspace.float-ui:not(.side)) {
+  left: calc(var(--safe-l) + 6px) !important; right: calc(var(--safe-r) + 6px) !important; bottom: var(--nb-occ, calc(var(--vdock-h) + 14px)) !important;
+  border-radius: var(--r-sheet) !important; padding-bottom: 0; max-height: calc(100% - var(--top-safe) - var(--nb-occ, var(--vdock-h)) - 22px);
 }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .instrument-workspace .dock-pane { padding-bottom: 16px; }
+/* No grabber on the top edge (15 Oct, Mohammad: it covered the titles and the Tests tabs): a drag from anywhere on the
+   card moves it, up to Full and down to Half or closed. The button stays for the keyboard (Half/Full), seen only on focus,
+   and never takes a touch, so the head under it gets the tap or the drag. */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb :is(.panel-grab, .sheet-grab) { pointer-events: none; }
+html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .menu.as-sheet { box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); left: calc(var(--safe-l) + 6px) !important; right: calc(var(--safe-r) + 6px); --thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); bottom: var(--thumb-bot); max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); padding-bottom: 10px; border-radius: var(--r-sheet); }
+/* (16 Nov 2026) The Layers sheet and the Colored-by sheet change the figure, so they stop at under half the screen: the camera frames the figure in the strip above
+   them (util.js popover `safe`), each toggle shows, and the rows scroll. The rule is tied to --thumb-top and --thumb-bot as the sheet's own cap is. */
+/* (Layers stops under half the screen on purpose: its rows change the figure, which stays in view in the strip above it as each is toggled; tests/layers-sheet*.test.js. A tester asked for it to take the room on 18 Nov 2026; the figure strip is the rule.) */
+html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .menu.as-sheet.layers-pop { max-height: min(48dvh, calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px))); }
+html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop.as-sheet { box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); left: calc(var(--safe-l) + 6px); right: calc(var(--safe-r) + 6px); --thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); bottom: var(--thumb-bot); max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); padding-bottom: 14px; border-radius: var(--r-sheet); }
 /* Fit and the circuit's turn upright live in the Layers tab's menu (15 Oct, option 2), so nothing floats over the figure
    above the dock, the sinusoid view included, which keeps the dock (2 Nov): its view pill goes back out to the lobule. */
 .app.thumb .zoom-pill { display: none !important; }
@@ -157,28 +155,24 @@
 /* (13 Nov 2026, B) A vessel's or organ's card on a phone stands above the view switch (which stays up and live), 12 px from each side:
    8 px over the pill, which floats 42 px over the dock's top edge. It rises 24 px from where it stands and sinks back 16 px, and a pull down
    puts it away (card.js) behind the dock, cut at the dock's top edge as the other sheets are. It stays out of the way while Details is up. */
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .app.thumb:not(.dock-open) .action-card.docked {
-    bottom: calc(var(--nb-occ, calc(var(--vdock-h) + 14px)) + 50px);
-    clip-path: polygon(-40px -40px, calc(100% + 40px) -40px, calc(100% + 40px) calc(100% + 40px), 100% calc(100% + 40px), 100% calc(100% + 0px + var(--r-sheet)), calc(100% - var(--r-sheet) * .134) calc(100% + 0px + var(--r-sheet) * .5), calc(100% - var(--r-sheet) * .5) calc(100% + 0px + var(--r-sheet) * .134), calc(100% - var(--r-sheet)) calc(100% + 0px), var(--r-sheet) calc(100% + 0px), calc(var(--r-sheet) * .5) calc(100% + 0px + var(--r-sheet) * .134), calc(var(--r-sheet) * .134) calc(100% + 0px + var(--r-sheet) * .5), 0 calc(100% + 0px + var(--r-sheet)), 0 calc(100% + 40px), -40px calc(100% + 40px));   /* (18 Nov 2026, the tester at 390 px: a card pulled down slid under the view-switch pill with its Stenosis row and slider track showing behind and beside it. The cut is the card's own foot, where its glass is cut too (main.js sheetGlass cut), not the dock's top edge 50 px lower: words, paper and glass go behind the foot together.) */
-  }
-  .app.thumb:not(.dock-open) .action-card.docked { --ac-max: calc(100% - var(--nb-occ, calc(var(--vdock-h) + 14px)) - 50px - var(--top-safe, 56px) - 56px); }   /* (the room between the case pill and the view switch) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb:not(.dock-open) .action-card.docked {
+  bottom: calc(var(--nb-occ, calc(var(--vdock-h) + 14px)) + 50px);
+  clip-path: polygon(-40px -40px, calc(100% + 40px) -40px, calc(100% + 40px) calc(100% + 40px), 100% calc(100% + 40px), 100% calc(100% + 0px + var(--r-sheet)), calc(100% - var(--r-sheet) * .134) calc(100% + 0px + var(--r-sheet) * .5), calc(100% - var(--r-sheet) * .5) calc(100% + 0px + var(--r-sheet) * .134), calc(100% - var(--r-sheet)) calc(100% + 0px), var(--r-sheet) calc(100% + 0px), calc(var(--r-sheet) * .5) calc(100% + 0px + var(--r-sheet) * .134), calc(var(--r-sheet) * .134) calc(100% + 0px + var(--r-sheet) * .5), 0 calc(100% + 0px + var(--r-sheet)), 0 calc(100% + 40px), -40px calc(100% + 40px));   /* (18 Nov 2026, the tester at 390 px: a card pulled down slid under the view-switch pill with its Stenosis row and slider track showing behind and beside it. The cut is the card's own foot, where its glass is cut too (main.js sheetGlass cut), not the dock's top edge 50 px lower: words, paper and glass go behind the foot together.) */
 }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb:not(.dock-open) .action-card.docked { --ac-max: calc(100% - var(--nb-occ, calc(var(--vdock-h) + 14px)) - 50px - var(--top-safe, 56px) - 56px); }   /* (the room between the case pill and the view switch) */
 
 /* (17 Oct, Mohammad) An upright iPad has the iPhone's bottom bar and cards, "scaled down proportionally, similar to how much we
    scaled down the teaching cards on ipad": the bar, the cards over it and the menu sheets take the deck cards' 70 % of the width,
    centred. Heights: "proportional to the ipad proportions vertically ... and not fill the whole screen ever": a card's Full
    stops at 62 % of the screen (main.js sheetBehaviour: Half 45 %, an iPhone's share), the figure in view above it. */
-@media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
-  .app.thumb .vdock:not(.mini) { left: 15%; right: 15%; }
-  .app.thumb :is(.panel, .treat-card, .instrument-workspace.float-ui:not(.side)) { left: 15% !important; right: 15% !important; max-height: min(62%, calc(100% - var(--top-safe) - var(--nb-occ, var(--vdock-h)) - 22px)); }
-  .app.thumb:not(.dock-open) .action-card.docked { left: 15% !important; right: 15%; }
-  .app.thumb.dock-open:not(.instrument-focus) .action-card.docked { left: 15% !important; right: 15%; }   /* (over the Tests card: the same 70 %, not the whole width) */
-  html.thumb-ui .umenu.sheet { left: 15% !important; right: 15%; height: min(62dvh, var(--menu-h, 62dvh)); }   /* (the library menu: the tablet's 70 % and its 62 % Full, as the other menus) */
-  html.thumb-ui .menu.as-sheet { left: 15% !important; right: 15%; max-height: min(62dvh, calc(100dvh - var(--thumb-bot, var(--thumb-occ, 0px)) - max(72px, var(--thumb-top, 0px) + 8px))); }   /* (History's list scrolls under its head, as on the phone) */
-  html:not(.thumb-ui) .menu.as-sheet { left: 15% !important; right: 15%; max-height: 62dvh; }   /* (a talk has no thumb dock, and Settings there is the same 70 % and 62 % as every other sheet on the iPad) */
-  .why-pop.as-sheet { left: 15%; right: 15%; max-height: min(62dvh, calc(100dvh - var(--thumb-bot, var(--thumb-occ, 0px)) - max(72px, var(--thumb-top, 0px) + 8px))); }   /* (Why?: the same 70 % and 62 % as the other sheets) */
-}
+:where(:root[data-layout="tablet-tall"]) .app.thumb .vdock:not(.mini) { left: 15%; right: 15%; }
+:where(:root[data-layout="tablet-tall"]) .app.thumb :is(.panel, .treat-card, .instrument-workspace.float-ui:not(.side)) { left: 15% !important; right: 15% !important; max-height: min(62%, calc(100% - var(--top-safe) - var(--nb-occ, var(--vdock-h)) - 22px)); }
+:where(:root[data-layout="tablet-tall"]) .app.thumb:not(.dock-open) .action-card.docked { left: 15% !important; right: 15%; }
+:where(:root[data-layout="tablet-tall"]) .app.thumb.dock-open:not(.instrument-focus) .action-card.docked { left: 15% !important; right: 15%; }   /* (over the Tests card: the same 70 %, not the whole width) */
+html:where([data-layout="tablet-tall"]).thumb-ui .umenu.sheet { left: 15% !important; right: 15%; height: min(62dvh, var(--menu-h, 62dvh)); }   /* (the library menu: the tablet's 70 % and its 62 % Full, as the other menus) */
+html:where([data-layout="tablet-tall"]).thumb-ui .menu.as-sheet { left: 15% !important; right: 15%; max-height: min(62dvh, calc(100dvh - var(--thumb-bot, var(--thumb-occ, 0px)) - max(72px, var(--thumb-top, 0px) + 8px))); }   /* (History's list scrolls under its head, as on the phone) */
+html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15% !important; right: 15%; max-height: 62dvh; }   /* (a talk has no thumb dock, and Settings there is the same 70 % and 62 % as every other sheet on the iPad) */
+:where(:root[data-layout="tablet-tall"]) .why-pop.as-sheet { left: 15%; right: 15%; max-height: min(62dvh, calc(100dvh - var(--thumb-bot, var(--thumb-occ, 0px)) - max(72px, var(--thumb-top, 0px) + 8px))); }   /* (Why?: the same 70 % and 62 % as the other sheets) */
 
 /* ── History beside Treat and Tests (15 Oct) ───────────────────────
    History left the play bar: on a Mac, an iPad held sideways and a phone held sideways it is a top-bar button
@@ -230,61 +224,60 @@
 /* ── Tests card on a phone (15 Oct, Mohammad) ─────────────────────
    The scope fills the card's width (its height the room left), the band button sits right under it, and the five
    readings stand compact under the button, three and two. (The X stays on every card, as on every panel: owner, 27 Nov; a pull down closes it too.) */
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(110px, 1fr) auto auto; gap: 10px; }
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-stage { grid-column: 1; grid-row: 1; }
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-stage > .chart-box.square { width: min(100cqw, max(100cqh - 24px, var(--stage-min))); }
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .btn { grid-row: 2; grid-column: 1; }
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .ctl-sub { display: none; }
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read { grid-column: 1; grid-row: 3; display: flex; flex-wrap: nowrap; gap: 5px; }
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { flex: 1 1 0; min-width: 0; min-height: 52px; padding: 6px 7px; gap: 2px; border-radius: var(--r-control); }
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] :is(.endo-grade span, .endo-more) { left: 7px; right: 7px; }
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div::after { height: 10px; }
-  #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] :is(.endo-grade span, .endo-more) { bottom: 5px; }
-  #app.thumb .endo-stage { --stage-min: 110px; justify-content: flex-end; }
-  /* (A phone's five readings: three and two where the pane is under 450 px, the card's own grid, so each is wide enough for its 12 px words and a number a person can read; five in a row left the values 8 to 12 px and the captions 6 to 9.) */
-  @container tpane (max-width: 449px) {
-    #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
-    #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { grid-column: span 2; }
-    #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > :nth-child(n + 4) { grid-column: span 3; }
-  }
-
-  /* HVPG: the monitor the card's full width, the readings over it with Measure HVPG at their right (15 Oct, always in view); the steps and words under
-     the monitor only at Full. */
-  #app.thumb [data-pane="hvpg"] > .hvpg-bar { order: 0; flex: none; flex-wrap: nowrap; gap: 10px; }
-  #app.thumb [data-pane="hvpg"] .hvpg-kv { order: 0; flex: 1 1 auto; min-width: 0; gap: 12px; }
-  #app.thumb [data-pane="hvpg"] > .hvpg-box, #app.thumb [data-pane="hvpg"] .hvpg-ir .hvpg-box { --cv-w: 100cqw; --cv-h: 100cqh; order: 1; width: auto; max-width: none; aspect-ratio: auto; flex: 1 1 0 !important; min-height: 130px !important; max-height: none; margin-inline: -10px; }
-  #app.thumb [data-pane="hvpg"] .hvpg-bar > .btn { order: 1; margin-left: auto; min-height: 36px; padding-inline: 12px; }
-  #app.thumb [data-pane="hvpg"] > .chart-side { order: 3; }
-  #app.thumb .instrument-workspace.sheet-half [data-pane="hvpg"] > .chart-side { display: none; }
-  /* Doppler: the reading, the flow's direction and the waveform's name in the monitor's top strip, as on a slide's data card
-     (doppler.js reads --dop-ov); the gauge and the tiles under the monitor. */
-  #app.thumb .instrument-view.dop .dop-main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto; row-gap: 0; }
-  #app.thumb .instrument-view.dop .dop-box { --dop-ov: 1; grid-area: 1 / 1 / 3 / 2; min-height: 130px !important; }
-  #app.thumb .instrument-view.dop .dop-report { grid-area: 1 / 1 / 6 / 2; display: grid; grid-template-rows: subgrid; grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; column-gap: calc(.6em * var(--dop-k, 1)); margin-inline: -10px; padding: 0 12px 0 12px; min-width: 0; }
-  /* (what the report lays over the monitor, and the gauge's hanging words, never run past the card's width; the clip stands 10 px out on
-     each side, where the monitor and the report reach (margin-inline: -10px): clipped at the content's edge, the monitor lost 10 px each side,
-     its scale's 100 and "cm/s" cut on the right and its words hard against the left, and the rightmost tile's number (CI), reaching past the
-     clip, was not drawn at all (gl-words draws only words that fit whole). Mohammad's iPhone, 13 Nov 2026.) */
-  #app.thumb .instrument-view.dop .dop-main { overflow-x: clip; margin-inline: -10px; padding-inline: 10px; }
-  #app.thumb .instrument-view.dop .dop-velrow { display: contents; }
-  #app.thumb .instrument-view.dop :is(.dop-vel, .dop-dir, .dop-pattern) { grid-row: 1; align-self: start; position: relative; z-index: 1; padding-top: 8px; margin: 0; white-space: nowrap; pointer-events: none; color: var(--white); text-shadow: 0 0 2px var(--black), 0 0 3px var(--black); }
-  #app.thumb .instrument-view.dop .dop-vel { grid-column: 1; }
-  #app.thumb .instrument-view.dop .dop-dir { grid-column: 2; font-size: max(12px, calc(var(--fs-14) * var(--dop-k, 1))); gap: calc(.45em * var(--dop-k, 1)); padding-top: calc(8px + .3em); }
-  #app.thumb .instrument-view.dop .dop-dir:is([data-sev="danger"], [data-sev="critical"]) { color: color-mix(in srgb, var(--danger) 70%, var(--white)); }
-  #app.thumb .instrument-view.dop .dop-pattern { grid-column: 3; justify-self: start; font-size: max(12px, calc(var(--fs-14) * var(--dop-k, 1))); padding-top: calc(8px + .3em); color: rgb(var(--white-rgb) / .8); }
-  #app.thumb .instrument-view.dop .dop-pattern::before { content: '·'; margin-right: .45em; color: rgb(var(--white-rgb) / .6); }
-  #app.thumb .instrument-view.dop .dop-vel b { font-size: calc(var(--fs-20) * var(--dop-k, 1)); color: var(--white); }
-  #app.thumb .instrument-view.dop .dop-vel small { font-size: max(12px, calc(var(--fs-12) * var(--dop-k, 1))); color: rgb(var(--white-rgb) / .6); }
-  #app.thumb .instrument-view.dop .dop-range { grid-row: 3; grid-column: 1 / -1; margin: 8px -2px 0 -2px; }
-  /* (A short phone's half sheet has no room for the range bar under the monitor's 130 px floor: it ran over the monitor's bottom
-     labels on a 375 x 667 phone. It goes, as the note does at Half; the tiles keep the readings, and Full shows it.) */
-  @media (max-height: 700px) { #app.thumb .instrument-workspace.sheet-half .instrument-view.dop .dop-range { display: none; } }
-  #app.thumb .instrument-view.dop .dop-stats { grid-row: 4; grid-column: 1 / -1; margin: 8px -2px 0 -2px; }
-  /* The one-line reading of the pattern is under the tiles only at Full (it is dropped at Half to keep the monitor's room). */
-  #app.thumb .instrument-view.dop .dop-note { display: none; grid-row: 5; grid-column: 1 / -1; margin: 8px -2px 0; font-size: var(--fs-14); color: var(--text-2); }
-  #app.thumb .instrument-workspace:not(.sheet-half) .instrument-view.dop .dop-report > .dop-note:not(:empty) { display: block; }   /* (it fades in with a pull to Full, dock-sheet.js) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(110px, 1fr) auto auto; gap: 10px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-stage { grid-column: 1; grid-row: 1; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-stage > .chart-box.square { width: min(100cqw, max(100cqh - 24px, var(--stage-min))); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .btn { grid-row: 2; grid-column: 1; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .ctl-sub { display: none; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read { grid-column: 1; grid-row: 3; display: flex; flex-wrap: nowrap; gap: 5px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { flex: 1 1 0; min-width: 0; min-height: 52px; padding: 6px 7px; gap: 2px; border-radius: var(--r-control); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] :is(.endo-grade span, .endo-more) { left: 7px; right: 7px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div::after { height: 10px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] :is(.endo-grade span, .endo-more) { bottom: 5px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .endo-stage { --stage-min: 110px; justify-content: flex-end; }
+/* (A phone's five readings: three and two where the pane is under 450 px, the card's own grid, so each is wide enough for its 12 px words and a number a person can read; five in a row left the values 8 to 12 px and the captions 6 to 9.) */
+@container tpane (max-width: 449px) {
+  :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+  :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { grid-column: span 2; }
+  :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > :nth-child(n + 4) { grid-column: span 3; }
 }
+
+/* HVPG: the monitor the card's full width, the readings over it with Measure HVPG at their right (15 Oct, always in view); the steps and words under
+   the monitor only at Full. */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb [data-pane="hvpg"] > .hvpg-bar { order: 0; flex: none; flex-wrap: nowrap; gap: 10px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb [data-pane="hvpg"] .hvpg-kv { order: 0; flex: 1 1 auto; min-width: 0; gap: 12px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb [data-pane="hvpg"] > .hvpg-box,
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb [data-pane="hvpg"] .hvpg-ir .hvpg-box { --cv-w: 100cqw; --cv-h: 100cqh; order: 1; width: auto; max-width: none; aspect-ratio: auto; flex: 1 1 0 !important; min-height: 130px !important; max-height: none; margin-inline: -10px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb [data-pane="hvpg"] .hvpg-bar > .btn { order: 1; margin-left: auto; min-height: 36px; padding-inline: 12px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb [data-pane="hvpg"] > .chart-side { order: 3; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-workspace.sheet-half [data-pane="hvpg"] > .chart-side { display: none; }
+/* Doppler: the reading, the flow's direction and the waveform's name in the monitor's top strip, as on a slide's data card
+   (doppler.js reads --dop-ov); the gauge and the tiles under the monitor. */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-view.dop .dop-main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto; row-gap: 0; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-view.dop .dop-box { --dop-ov: 1; grid-area: 1 / 1 / 3 / 2; min-height: 130px !important; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-view.dop .dop-report { grid-area: 1 / 1 / 6 / 2; display: grid; grid-template-rows: subgrid; grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; column-gap: calc(.6em * var(--dop-k, 1)); margin-inline: -10px; padding: 0 12px 0 12px; min-width: 0; }
+/* (what the report lays over the monitor, and the gauge's hanging words, never run past the card's width; the clip stands 10 px out on
+   each side, where the monitor and the report reach (margin-inline: -10px): clipped at the content's edge, the monitor lost 10 px each side,
+   its scale's 100 and "cm/s" cut on the right and its words hard against the left, and the rightmost tile's number (CI), reaching past the
+   clip, was not drawn at all (gl-words draws only words that fit whole). Mohammad's iPhone, 13 Nov 2026.) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-view.dop .dop-main { overflow-x: clip; margin-inline: -10px; padding-inline: 10px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-view.dop .dop-velrow { display: contents; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-view.dop :is(.dop-vel, .dop-dir, .dop-pattern) { grid-row: 1; align-self: start; position: relative; z-index: 1; padding-top: 8px; margin: 0; white-space: nowrap; pointer-events: none; color: var(--white); text-shadow: 0 0 2px var(--black), 0 0 3px var(--black); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-view.dop .dop-vel { grid-column: 1; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-view.dop .dop-dir { grid-column: 2; font-size: max(12px, calc(var(--fs-14) * var(--dop-k, 1))); gap: calc(.45em * var(--dop-k, 1)); padding-top: calc(8px + .3em); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-view.dop .dop-dir:is([data-sev="danger"], [data-sev="critical"]) { color: color-mix(in srgb, var(--danger) 70%, var(--white)); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-view.dop .dop-pattern { grid-column: 3; justify-self: start; font-size: max(12px, calc(var(--fs-14) * var(--dop-k, 1))); padding-top: calc(8px + .3em); color: rgb(var(--white-rgb) / .8); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-view.dop .dop-pattern::before { content: '·'; margin-right: .45em; color: rgb(var(--white-rgb) / .6); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-view.dop .dop-vel b { font-size: calc(var(--fs-20) * var(--dop-k, 1)); color: var(--white); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-view.dop .dop-vel small { font-size: max(12px, calc(var(--fs-12) * var(--dop-k, 1))); color: rgb(var(--white-rgb) / .6); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-view.dop .dop-range { grid-row: 3; grid-column: 1 / -1; margin: 8px -2px 0 -2px; }
+/* (A short phone's half sheet has no room for the range bar under the monitor's 130 px floor: it ran over the monitor's bottom
+   labels on a 375 x 667 phone. It goes, as the note does at Half; the tiles keep the readings, and Full shows it.) */
+@media (max-height: 700px) { :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-workspace.sheet-half .instrument-view.dop .dop-range { display: none; } }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-view.dop .dop-stats { grid-row: 4; grid-column: 1 / -1; margin: 8px -2px 0 -2px; }
+/* The one-line reading of the pattern is under the tiles only at Full (it is dropped at Half to keep the monitor's room). */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-view.dop .dop-note { display: none; grid-row: 5; grid-column: 1 / -1; margin: 8px -2px 0; font-size: var(--fs-14); color: var(--text-2); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-workspace:not(.sheet-half) .instrument-view.dop .dop-report > .dop-note:not(:empty) { display: block; }   /* (it fades in with a pull to Full, dock-sheet.js) */
 /* (Tests card on a phone) the neighbouring tab's pane, shown beside the open one while a sideways drag pages between them. */
 .dock-pane.swipe-peer { display: flex; flex-direction: column; gap: 16px; animation: none; }
 .dock-body:has(.swipe-peer) .dock-pane.active { animation: none; }
@@ -332,34 +325,32 @@
 /* A phone held sideways: little height, width to spare. The monitor and its strip on the left, at the 1.6 shape fitted to the card's
    visible height (--dop-mw, read by the children against .dop-main, a size container; the canvas sits top left in its box), the range bar and the stent's tiles in a column beside it: everything
    shows at once, nothing over the monitor, no scrolling. */
-@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  #app .instrument-workspace.side .dock-pane > .instrument-view.dop { display: flex; flex-direction: column; min-height: 0; }
-  #app .instrument-workspace.side .instrument-view.dop .dop-main { --dop-side: 124px; --dop-mw: min(calc(100cqw - var(--dop-side) - 12px), calc(100cqh * 1.6)); container-type: size; flex: 1 1 0 !important; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  #app .instrument-workspace.side .instrument-view.dop .dop-box { grid-area: 1 / 1 / 3 / 2; justify-self: start; width: var(--dop-mw); --cv-l: 0px; --cv-t: 0px; aspect-ratio: auto; min-height: 0 !important; max-height: none !important; height: auto !important; }
-  /* (the report spans both: the strip's words over the monitor, the range bar and tiles in its last column, 12 px clear of the monitor) */
-  #app .instrument-workspace.side .instrument-view.dop .dop-report { grid-area: 1 / 1 / 3 / 3; grid-template-columns: auto auto minmax(0, 1fr) calc(100cqw - var(--dop-mw)); column-gap: 0; padding: 0 0 0 12px; }
-  #app .instrument-workspace.side .instrument-view.dop .dop-report :is(.dop-dir, .dop-pattern) { margin-left: calc(.6em * var(--dop-k, 1)); }
-  #app .instrument-workspace.side .instrument-view.dop .dop-range { grid-area: 1 / 4; align-self: start; margin: 0 0 0 12px; }
-  #app .instrument-workspace.side .instrument-view.dop .dop-stats { grid-area: 2 / 4; align-self: start; margin: 8px 0 0 12px; display: flex; flex-direction: column; gap: 4px; }
-  #app .instrument-workspace.side .instrument-view.dop .dop-stats dt { font-size: 12px; }
-  #app .instrument-workspace.side .instrument-view.dop .dop-stats { gap: 3px; }
-  #app .instrument-workspace.side .instrument-view.dop .dop-stats > div:not([hidden]) { flex: none; display: flex; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 6px; padding: 2px 8px; }
-  /* (An iPhone SE on its side leaves the monitor under 100 px: the range bar goes, as on a short phone's half sheet, and the tiles keep
-     the readings in slimmer rows.) */
-  @media (max-height: 340px) {
-    #app .instrument-workspace.side .instrument-view.dop .dop-range { display: none; }
-    #app .instrument-workspace.side .instrument-view.dop .dop-stats { grid-row: 1 / 3; margin-top: 0; gap: 2px; }
-    #app .instrument-workspace.side .instrument-view.dop .dop-stats > div:not([hidden]) { padding: 1px 8px; }
-    #app .instrument-workspace.side .instrument-view.dop .dop-stats dd { font-size: 14px; }
-  }
-  #app .instrument-workspace.side .instrument-view.dop .dop-note { display: none; }
-  /* (the range's numbers in the narrow column as one line, "90–190 cm/s", right-aligned: placed under the band they ran into each other) */
-  #app .instrument-workspace.side .instrument-view.dop .dop-ticks { position: static; container-type: normal; display: flex; justify-content: flex-end; height: auto; margin-top: 4px; font-size: var(--fs-12); line-height: 1.3; }
-  #app .instrument-workspace.side .instrument-view.dop .dop-ticks > span { position: static; transform: none !important; translate: none !important; }
-  #app .instrument-workspace.side .instrument-view.dop .dop-ticks > .dop-g-zero { display: none; }
-  #app .instrument-workspace.side .instrument-view.dop .dop-ticks > .dop-g-lo::after { content: '–'; }
-  #app .instrument-workspace.side .instrument-view.dop .dop-ticks > span::after { position: static; }
+:where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .dock-pane > .instrument-view.dop { display: flex; flex-direction: column; min-height: 0; }
+:where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .instrument-view.dop .dop-main { --dop-side: 124px; --dop-mw: min(calc(100cqw - var(--dop-side) - 12px), calc(100cqh * 1.6)); container-type: size; flex: 1 1 0 !important; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+:where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .instrument-view.dop .dop-box { grid-area: 1 / 1 / 3 / 2; justify-self: start; width: var(--dop-mw); --cv-l: 0px; --cv-t: 0px; aspect-ratio: auto; min-height: 0 !important; max-height: none !important; height: auto !important; }
+/* (the report spans both: the strip's words over the monitor, the range bar and tiles in its last column, 12 px clear of the monitor) */
+:where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .instrument-view.dop .dop-report { grid-area: 1 / 1 / 3 / 3; grid-template-columns: auto auto minmax(0, 1fr) calc(100cqw - var(--dop-mw)); column-gap: 0; padding: 0 0 0 12px; }
+:where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .instrument-view.dop .dop-report :is(.dop-dir, .dop-pattern) { margin-left: calc(.6em * var(--dop-k, 1)); }
+:where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .instrument-view.dop .dop-range { grid-area: 1 / 4; align-self: start; margin: 0 0 0 12px; }
+:where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .instrument-view.dop .dop-stats { grid-area: 2 / 4; align-self: start; margin: 8px 0 0 12px; display: flex; flex-direction: column; gap: 4px; }
+:where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .instrument-view.dop .dop-stats dt { font-size: 12px; }
+:where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .instrument-view.dop .dop-stats { gap: 3px; }
+:where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .instrument-view.dop .dop-stats > div:not([hidden]) { flex: none; display: flex; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 6px; padding: 2px 8px; }
+/* (An iPhone SE on its side leaves the monitor under 100 px: the range bar goes, as on a short phone's half sheet, and the tiles keep
+   the readings in slimmer rows.) */
+@media (max-height: 340px) {
+  :where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .instrument-view.dop .dop-range { display: none; }
+  :where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .instrument-view.dop .dop-stats { grid-row: 1 / 3; margin-top: 0; gap: 2px; }
+  :where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .instrument-view.dop .dop-stats > div:not([hidden]) { padding: 1px 8px; }
+  :where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .instrument-view.dop .dop-stats dd { font-size: 14px; }
 }
+:where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .instrument-view.dop .dop-note { display: none; }
+/* (the range's numbers in the narrow column as one line, "90–190 cm/s", right-aligned: placed under the band they ran into each other) */
+:where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .instrument-view.dop .dop-ticks { position: static; container-type: normal; display: flex; justify-content: flex-end; height: auto; margin-top: 4px; font-size: var(--fs-12); line-height: 1.3; }
+:where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .instrument-view.dop .dop-ticks > span { position: static; transform: none !important; translate: none !important; }
+:where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .instrument-view.dop .dop-ticks > .dop-g-zero { display: none; }
+:where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .instrument-view.dop .dop-ticks > .dop-g-lo::after { content: '–'; }
+:where(:root[data-layout="phone-side"]) #app .instrument-workspace.side .instrument-view.dop .dop-ticks > span::after { position: static; }
 
 /* ── Tests card tiles: one style on every tab, the Readouts tiles': the name in sentence case over the value, both left
    aligned, on the same flat tile. (A highlighted tile keeps its own edge: Doppler's chosen stent third, the stigmata.) */
@@ -405,11 +396,9 @@
 .app.thumb .vdock .readouts:not(.all) .metric .k { flex: none; overflow: visible; }
 .app.thumb .vdock .timeline .tl-jumps { margin-left: 0; }
 /* A phone: the clock keeps only its own width (not the Mac's 64 px column), so the lobule's two readings fit whole. */
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .app.thumb .vdock .timeline .tl-time { min-width: 5ch; margin-left: 6px; }   /* (five tabular figures, "10:00": the clock's width holds as 9:59 turns to 10:00, so the fast-forward button and the readings beside it never step) */
-  .app.thumb .vdock .readouts:not(.all) { padding-right: 6px; }
-  .app.thumb .vdock .readouts:not(.all) .ro-tiles { column-gap: 2px; }   /* (a number stays 8 px from the next tile's flash; sweep 01 #17) */
-}
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .vdock .timeline .tl-time { min-width: 5ch; margin-left: 6px; }   /* (five tabular figures, "10:00": the clock's width holds as 9:59 turns to 10:00, so the fast-forward button and the readings beside it never step) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .vdock .readouts:not(.all) { padding-right: 6px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .vdock .readouts:not(.all) .ro-tiles { column-gap: 2px; }   /* (a number stays 8 px from the next tile's flash; sweep 01 #17) */
 /* A narrow phone (iPhone SE, 375 px and less): a little less room around the numbers so both fit. */
 @media (max-width: 380px) {
   .app.thumb .vdock .timeline { gap: 4px; }
@@ -450,14 +439,12 @@
 .app.thumb .vdock .readouts:not(.all) .metric { pointer-events: auto; }
 /* A phone held sideways: the same, the play row packed by play and the readings spread evenly over the rest (16 Oct: a 145 px
    empty run sat between the clock and the jump button, and more past the last reading). */
-@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  .vdock:not(.mini) { grid-template-columns: auto minmax(0, 1fr); }
-  .vdock:not(.mini) .timeline .tl-jumps { margin-left: 0; }
-  .vdock:not(.mini) .readouts:not(.all) { width: auto; }
-  .vdock:not(.mini) .readouts:not(.all) :is(.ro-row, .ro-group, .ro-tiles) { flex: 1 1 auto; min-width: 0; padding-left: 0; padding-right: 0; }
-  .vdock:not(.mini) .readouts:not(.all) .ro-tiles { justify-content: space-evenly; margin-right: -3px; }
-  .vdock:not(.mini) .readouts:not(.all) .metric.primary { flex: none; width: max-content; }
-}
+:where(:root[data-layout="phone-side"]) .vdock:not(.mini) { grid-template-columns: auto minmax(0, 1fr); }
+:where(:root[data-layout="phone-side"]) .vdock:not(.mini) .timeline .tl-jumps { margin-left: 0; }
+:where(:root[data-layout="phone-side"]) .vdock:not(.mini) .readouts:not(.all) { width: auto; }
+:where(:root[data-layout="phone-side"]) .vdock:not(.mini) .readouts:not(.all) :is(.ro-row, .ro-group, .ro-tiles) { flex: 1 1 auto; min-width: 0; padding-left: 0; padding-right: 0; }
+:where(:root[data-layout="phone-side"]) .vdock:not(.mini) .readouts:not(.all) .ro-tiles { justify-content: space-evenly; margin-right: -3px; }
+:where(:root[data-layout="phone-side"]) .vdock:not(.mini) .readouts:not(.all) .metric.primary { flex: none; width: max-content; }
 .app:not(.presenting) .vdock .readouts:not(.all) .metric .val { display: inline-block; min-width: var(--vr, 0px); text-align: left; font-variant-numeric: tabular-nums; }   /* (room for the tile's usual reading, set per tile in dock.js, so a reading keeps its width as it changes; the spare room falls after the value) */
 @media (min-width: 1000px), (orientation: landscape) and (max-height: 500px) {   /* (a Mac, where the unit shows: the room is kept after "mmHg" instead, so the unit stays beside its value) */
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric:is([data-id="hvpg"], [data-id="ppg"]) .val { min-width: var(--vr, 0px); text-align: right; }
@@ -495,25 +482,21 @@
 /* The colour key in the top bar is never squeezed (16 Oct): its scale keeps its width, and so its numbers, on every phone,
    upright or sideways; the patient's name gives way instead (its short form, on up to two 12 px lines). */
 .lg-scale { flex: none; }
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  /* (The bar is not a size container here, so it is as wide as its key: a container is zero wide until it is given room.) */
-  .app.thumb .topbar { flex-wrap: nowrap; }
-  .app.thumb .topbar .stage-bar.top { container-type: normal; }
-  /* (Both give way, down to what they need: the name its longest word, the key its caption and a 48 px scale with its end numbers.) */
-  .app.thumb .topbar :is(.stage-bar.top, .sb-right, .lens-btn, .legend) { flex: 0 1 auto; min-width: min-content; overflow: visible; }
-  .app.thumb .topbar .lg-scale { flex: none; width: clamp(48px, calc(100vw - 302px), 88px); }   /* (88 px from a 390 px phone up, 48 at 320: an empty box adds only its width to the bar's size, so it is set by the screen) */
-  .app.thumb .topbar .legend { gap: 13px; }   /* (9 px between the caption and the first number, which hangs past the scale's end by half its width) */
-  .app.thumb .topbar .tb-id { flex: 0 1 auto; min-width: min-content; margin-right: auto; }
-  /* The name's room is the most the widest key (Velocity, 216 px at 390) leaves it, whichever key shows, so a long name wraps the same
-     on every lens ("Decomp. cirrhosis" jumped between one line and two as the key changed width). The key's scale is the clamp above. */
-  .app.thumb .topbar .tb-id { max-width: calc(100% - 136px - clamp(48px, calc(100vw - 302px), 88px)); }
-  .topbar .lg-cats:not(.lg-dots) { display: grid; gap: 1px 0; line-height: 1.25; }   /* (Physiological over Reversed) */
-}
+/* (The bar is not a size container here, so it is as wide as its key: a container is zero wide until it is given room.) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .topbar { flex-wrap: nowrap; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .topbar .stage-bar.top { container-type: normal; }
+/* (Both give way, down to what they need: the name its longest word, the key its caption and a 48 px scale with its end numbers.) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .topbar :is(.stage-bar.top, .sb-right, .lens-btn, .legend) { flex: 0 1 auto; min-width: min-content; overflow: visible; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .topbar .lg-scale { flex: none; width: clamp(48px, calc(100vw - 302px), 88px); }   /* (88 px from a 390 px phone up, 48 at 320: an empty box adds only its width to the bar's size, so it is set by the screen) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .topbar .legend { gap: 13px; }   /* (9 px between the caption and the first number, which hangs past the scale's end by half its width) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .topbar .tb-id { flex: 0 1 auto; min-width: min-content; margin-right: auto; }
+/* The name's room is the most the widest key (Velocity, 216 px at 390) leaves it, whichever key shows, so a long name wraps the same
+   on every lens ("Decomp. cirrhosis" jumped between one line and two as the key changed width). The key's scale is the clamp above. */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .topbar .tb-id { max-width: calc(100% - 136px - clamp(48px, calc(100vw - 302px), 88px)); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .topbar .lg-cats:not(.lg-dots) { display: grid; gap: 1px 0; line-height: 1.25; }   /* (Physiological over Reversed) */
 /* A phone held sideways: the key keeps its whole width too, so the bar's fit (main.js) sees what it needs and compacts or takes two rows. */
-@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  #app:not(.thumb) .topbar :is(.sb-right, .lens-btn, .legend) { min-width: min-content; }
-  #app:not(.thumb) .topbar .lg-scale { min-width: 48px; }
-}
+:where(:root[data-layout="phone-side"]) #app:not(.thumb) .topbar :is(.sb-right, .lens-btn, .legend) { min-width: min-content; }
+:where(:root[data-layout="phone-side"]) #app:not(.thumb) .topbar .lg-scale { min-width: 48px; }
 @media (max-width: 359px) {
   .app.thumb .topbar .legend { gap: 9px; }   /* (the narrowest phones: 5 px between the caption and the first number) */
 }

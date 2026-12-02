@@ -3,12 +3,14 @@
 // between the top bar and the foot), rests at the foot as a sheet with a grab bar, its title and an X where every surface is a sheet, and closes on a press outside, its X, a choice,
 // the count again, a pull down, or Esc and G (the presenter's keys, deck/clicker.ts). Its open state stays the deck's (useUi.jump). It keeps the 2D app's markup and classes
 // (presenter.js toggleJump: .pz-jump > .pzj-h, .pzj-list), so its lifted stylesheet (styles/app-05-presenter-cards.css) draws it, and it stays in the deck layer (`inline`).
+// Its rows are the one Row (surface/Row.tsx, UI audit 2 Dec): the slide on show by weight and a check, as in every menu, not a tint.
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useUi } from '../ui-store.ts';
 import { W } from './words.ts';
 import { viewsOf, jumpGroups } from './presenter-views.ts';
 import { Menu, useMenu, type MenuState } from '../surface/Menu.tsx';
+import { Row, RowGroup } from '../surface/Row.tsx';
 
 export function JumpList() {
   const deck = useUi((s) => s.deck), open = useUi((s) => s.jump), at = useUi((s) => s.pos.stop);
@@ -17,7 +19,7 @@ export function JumpList() {
   const ref = ctl.ref;
   useEffect(() => {
     if (!open) return;
-    const cur = ref.current?.querySelector<HTMLElement>('[aria-current]');
+    const cur = ref.current?.querySelector<HTMLElement>('[aria-checked="true"]');
     cur?.focus({ preventScroll: true }); cur?.scrollIntoView({ block: 'center' });
     const key = (e: KeyboardEvent) => {
       const btns = [...(ref.current?.querySelectorAll<HTMLElement>('.pzj-list button') ?? [])], i = btns.indexOf(document.activeElement as HTMLElement);
@@ -35,9 +37,10 @@ export function JumpList() {
         {groups.map((g, gi) => (
           <section key={gi}>
             {g.k ? <h3>{g.k}</h3> : null}
-            <ol>{g.items.map((i) => (
-              <li key={i}><button type="button" aria-current={i === at ? 'true' : undefined} onClick={() => { state.close(); useUi.getState().go(i); }}><span className="n">{i + 1}</span><span className="t">{views[i].title}</span></button></li>
-            ))}</ol>
+            <RowGroup label={g.k || deck.title}>{g.items.map((i) => (
+              <Row key={i} lead={<span className="n">{i + 1}</span>} name={views[i].title} end={{ kind: 'check', on: i === at }}
+                onClick={() => { state.close(); useUi.getState().go(i); }} />
+            ))}</RowGroup>
           </section>
         ))}
       </div>

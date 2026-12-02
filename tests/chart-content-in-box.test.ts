@@ -214,7 +214,7 @@ test('a style write that is only motion does not make a chart look again; a fit 
 
 test('the card and its chart take their sizes from a rect with the card zoom divided out', () => {
   const frame = readFileSync(new URL('../src/ui/cards/CardFrame.tsx', import.meta.url), 'utf8');
-  assert.equal([...frame.matchAll(/getBoundingClientRect\(\)\.height/g)].length, [...frame.matchAll(/getBoundingClientRect\(\)\.height \/ \(scaleOf\(el\) \* carrierZoomOf\(el\)\)/g)].length, 'every height CardFrame reads of its words is divided by the transform scale and by the zoom its carrier lives under once a card zoom has landed (card-zoom-settle.ts)');
+  assert.equal([...frame.matchAll(/getBoundingClientRect\(\)\.height/g)].length, [...frame.matchAll(/getBoundingClientRect\(\)\.height \/ scaleOf\(el\)/g)].length, 'every height CardFrame reads of its words is divided by the transform scale');
   const chart = readFileSync(new URL('../src/ui/charts/Chart.tsx', import.meta.url), 'utf8');
   assert.match(chart, /ownWidth\(el, z\)/);
   assert.match(chart, /sizeStyleMoved\(recs, el\)/);

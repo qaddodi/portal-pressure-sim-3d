@@ -593,7 +593,7 @@
  "src/ui/debug/watch/mount.ts": 2,
  "src/ui/debug/watch/sources.ts": 6,
  "src/ui/deck/DeckDialogs.tsx": 3,
- "src/ui/deck/JumpList.tsx": 2,
+ "src/ui/deck/JumpList.tsx": 1,
  "src/ui/deck/PresenterBar.tsx": 3,
  "src/ui/deck/cath-clock.ts": 5,
  "src/ui/deck/cath-shot.ts": 4,

@@ -7,6 +7,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { VESSEL_FS, SEAM_OVERLAP_PX, SEAM_SAMPLES } from '../src/scene/vessels/shaders.ts';
+import { SKIN_VS, SKIN_DEPTH_LIFT_PX, SKIN_DEPTH_LIFT_MIN, SKIN_DEPTH_LIFT_MAX } from '../src/scene/vessels/skin/shaders.ts';
+import { TIER_Z } from '../src/scene/frame2d.ts';
 import { block, shaderText } from './shader-text.ts';
 
 /** The patterns a driver may use: the standard 4x (what the shader counts with), and a regular 2x2 grid (some drivers'). */
@@ -87,4 +89,19 @@ test('every predicate that cuts the tube for a junction skin reads the padded ep
   // the derivatives are taken at the top of main, before any discard
   const main = fs.slice(fs.indexOf('void main() {'));
   assert.ok(main.indexOf('gSeamP = seamShare(') > 0 && main.indexOf('gSeamP = seamShare(') < main.indexOf('frontOut(vUv.x'), 'the share is taken in uniform control flow, before the first discard');
+});
+
+// THE OTHER HALF (2 Dec, Mohammad, "still"): after the share was counted, ticks stayed along the IVC's seams. ROOT CAUSE: the tube's overhang past its cut is still a fragment, and a fragment writes depth whatever it adds to
+// the colour: on some facets of the seam ring the skin lay a hair behind that overhang and was refused, leaving the pixel to a tube that had given its samples up. THE RULE: the skin takes the hand-over in FRONT of the tube it
+// replaces, by about the pad's own size in px, never more than a fraction of the narrowest tier gap. (The tube writes no gl_FragDepth: that would give every sample of a pixel one depth and alias every crossing.)
+test('the skin is lifted in front of the tube it takes over, by the pad\'s own size and far less than a tier gap', () => {
+  const vs = shaderText(SKIN_VS);
+  assert.ok(vs.includes('c.z -= liftZ *'), 'the skin\'s vertex stage lifts its depth toward the camera');
+  assert.ok(vs.includes('wpcV / SKIN_U'), 'the lift is in px of the figure, so it follows the zoom');
+  assert.ok(SKIN_DEPTH_LIFT_PX >= 1.5 * SEAM_OVERLAP_PX, 'the lift covers the overhang (SEAM_OVERLAP_PX) with a margin for a tilted camera');
+  const gaps = Object.values(TIER_Z).sort((a, b) => a - b).map((z, i, all) => (i ? z - all[i - 1]! : Infinity)).filter((g) => g > 0);
+  const narrowest = Math.min(...gaps.filter((g) => g < Infinity));
+  assert.ok(SKIN_DEPTH_LIFT_MAX <= 0.5 * narrowest, `the lift (${SKIN_DEPTH_LIFT_MAX}) stays under half the narrowest tier gap (${narrowest})`);
+  assert.ok(SKIN_DEPTH_LIFT_MIN < SKIN_DEPTH_LIFT_MAX);
+  assert.ok(!shaderText(VESSEL_FS).includes('gl_FragDepth'), 'a tube never writes its own depth (one depth for every sample of a pixel aliases a crossing)');
 });

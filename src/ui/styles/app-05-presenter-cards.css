@@ -212,18 +212,18 @@
 .pz.stack .pz-bar .ib :is(svg, .ic) { width: 18px; height: 18px; }
 .pz.stack .pz-bar button.pzb-n { min-width: 5em; min-height: 44px; margin-block: -4px; padding: 0 4px; font-size: calc(var(--s-body) * .9); font-variant-numeric: tabular-nums; }   /* (room for "10 / 13": the pill keeps one width on every slide) */
 .pz.stack .pz-quad { max-height: none; }/* An upright tablet uses the phone's compact table (one line per row, no sideways scroll), drawn larger. */
-@media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
-  .pz-table table { font-size: var(--s-body); }
-  .pz-table tr { grid-template-columns: minmax(10rem, 1.8fr) repeat(var(--nc, 7), minmax(0, 1fr)) var(--asc-w, 0px); }
-  .pz-table thead th, .pz-table thead th.num { font-size: var(--s-cap); letter-spacing: .02em; }
-  .pz-table thead th:first-child { padding-left: 14px; }
-  .pz-table tbody th[scope="row"] { padding-left: 14px; }
-  .pz-table .tn { font-size: var(--s-body); }
-  .pz-table .vs { font-size: var(--s-cap); }
-  .pz-table td.num { font-size: var(--s-val); }
-  .pz-table td.asc { font-size: var(--s-lab); }
-  .pz-table td.note { padding-left: 14px; font-size: var(--s-lab); }
-  .pz-table .pz-foot { position: static; }}
+:where(:root[data-layout="tablet-tall"]) .pz-table table { font-size: var(--s-body); }
+:where(:root[data-layout="tablet-tall"]) .pz-table tr { grid-template-columns: minmax(10rem, 1.8fr) repeat(var(--nc, 7), minmax(0, 1fr)) var(--asc-w, 0px); }
+:where(:root[data-layout="tablet-tall"]) .pz-table thead th,
+:where(:root[data-layout="tablet-tall"]) .pz-table thead th.num { font-size: var(--s-cap); letter-spacing: .02em; }
+:where(:root[data-layout="tablet-tall"]) .pz-table thead th:first-child { padding-left: 14px; }
+:where(:root[data-layout="tablet-tall"]) .pz-table tbody th[scope="row"] { padding-left: 14px; }
+:where(:root[data-layout="tablet-tall"]) .pz-table .tn { font-size: var(--s-body); }
+:where(:root[data-layout="tablet-tall"]) .pz-table .vs { font-size: var(--s-cap); }
+:where(:root[data-layout="tablet-tall"]) .pz-table td.num { font-size: var(--s-val); }
+:where(:root[data-layout="tablet-tall"]) .pz-table td.asc { font-size: var(--s-lab); }
+:where(:root[data-layout="tablet-tall"]) .pz-table td.note { padding-left: 14px; font-size: var(--s-lab); }
+:where(:root[data-layout="tablet-tall"]) .pz-table .pz-foot { position: static; }
 /* An upright tablet's table with few columns and a text note or two (Doppler, TIPS Doppler, Endoscopy, Shunts) keeps the sideways
    layout: each note in its own column under its heading, and each row's kicker in its site's colour over the name (Mohammad, 17 Oct:
    the stacked rows dropped both). Tables with more columns keep the compact rows; a phone keeps them too (no room for the columns). */
@@ -507,14 +507,8 @@
 .pzj-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 8px 18px; border-bottom: 1px solid var(--border); font: 600 var(--fs-14) var(--font-ui); color: var(--text-2); }
 .pzj-list { overflow-y: auto; overscroll-behavior: contain; padding: 6px 8px 12px; }
 .pzj-list h3 { margin: 12px 10px 4px; font: 600 var(--fs-12)/1.3 var(--font-ui); letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); }
-.pzj-list ol { list-style: none; margin: 0; padding: 0; }
-.pzj-list button { display: flex; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: none; font: 500 var(--fs-16)/1.35 var(--font-ui); color: var(--text); text-align: left; cursor: pointer; }
-.pzj-list button:focus-visible { background: var(--surface-2); outline: 2px solid var(--focus); outline-offset: -2px; }
-@media (hover: hover) { .pzj-list button { --hv-bg: var(--surface-2); } .pzj-list button:hover::before { opacity: 1 } .pzj-list button:hover { outline: none; } }
-.pzj-list button[aria-current] { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
-.pzj-list .n { min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-3); }
+.pzj-list .n { min-width: 2ch; text-align: right; font: 500 var(--fs-16)/1 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-3); }
 @media (pointer: coarse) {
-  .pzj-list button { padding-block: 11.2px; }   /* (21.6 + 22.4: a 44 px row for a finger; 37.6 px before) */
   .pzj-h .ib { width: 44px; height: 44px; margin-block: -2px; }   /* (the header keeps its height) */
 }
 .pz.stack .pz-jump { left: 8px; right: 8px; width: auto; translate: none; bottom: calc(72px + var(--pz-sb)); max-height: min(calc(100% - 96px - max(0px, var(--pz-sb) - 20px)), calc(100% - 80px - var(--pz-sb) - var(--safe-t))); }   /* (the height gives back what --pz-sb lifts the bottom by above 20 px: in Safari on a home-indicator iPhone a long list's top and its close button were 30 px off the screen; and its top stays 8 px under the status bar or island where the page runs beneath it) */
@@ -575,16 +569,14 @@
 .pz.stack .pzo-obj { padding: 12px 14px; border-radius: 14px; }
 /* A phone on its side (844 x 390): the outline slide's panel is 316 px tall, its lettering never under 12 px and never zoomed to fit (a fit that zoomed it had taken the Outline to 8.7 px, the deck sweep, 19 Nov 2026), so its
    room is made by layout: the deck's title one line at the big size, the outline and the objectives side by side, the lists a little closer. */
-@media (orientation: landscape) and (max-height: 500px) {
-  .pz-outline { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px 22px; }
-  .pz-panel[data-visual="outline"] .pz-ph { gap: 6px; padding-top: 0; }
-  .pz-panel[data-visual="outline"] .pz-dtitle { font-size: var(--s-big); max-width: none; text-wrap: balance; }
-  .pz-outline h2.pz-sub { margin-bottom: .4em; }
-  .pz-outline ol li { padding: .3em 0; }
-  .pzo-obj { padding: 8px 14px 6px; border-radius: 14px; }
-  .pz-outline ul { gap: .3em; }
-  .pz-outline :is(ol, ul) { line-height: 1.3; }
-}
+:where(:root[data-layout="phone-side"]) .pz-outline { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px 22px; }
+:where(:root[data-layout="phone-side"]) .pz-panel[data-visual="outline"] .pz-ph { gap: 6px; padding-top: 0; }
+:where(:root[data-layout="phone-side"]) .pz-panel[data-visual="outline"] .pz-dtitle { font-size: var(--s-big); max-width: none; text-wrap: balance; }
+:where(:root[data-layout="phone-side"]) .pz-outline h2.pz-sub { margin-bottom: .4em; }
+:where(:root[data-layout="phone-side"]) .pz-outline ol li { padding: .3em 0; }
+:where(:root[data-layout="phone-side"]) .pzo-obj { padding: 8px 14px 6px; border-radius: 14px; }
+:where(:root[data-layout="phone-side"]) .pz-outline ul { gap: .3em; }
+:where(:root[data-layout="phone-side"]) .pz-outline :is(ol, ul) { line-height: 1.3; }
 .app.pz-hi .pzt-r { align-self: center; padding: .22em .7em; border-radius: var(--r-pill); background: var(--text-2); color: var(--surface); transition: none; }
 .app.pz-hi .pz-tile[data-rate="hi"] .pzt-r { background: var(--danger); color: var(--stage-bg); }
 .app.pz-hi .pz-tile[data-rate="mid"] .pzt-r { background: var(--caution); color: var(--on-caution); }

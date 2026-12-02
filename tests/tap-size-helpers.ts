@@ -2,6 +2,7 @@
 // an iPad and a mouse screen, and whether it clears the rule in docs/HUMANIZED-DESIGN.md section 3a (44 px on touch, 36 on a mouse; an invisible ring does not count).
 // A reader of rules, not a layout engine: a height that no rule states is estimated from font size, line height, padding and border and marked as estimated.
 import { readFileSync, readdirSync } from 'node:fs';
+import { layoutClassOf } from '../src/ui/layout/rules2d.ts';
 import { parseCss, stylesheets, splitSel, spec, cmpSpec, type Rule } from './css-parse.ts';
 
 export const TOUCH_MIN = 44, MOUSE_MIN = 36;
@@ -14,10 +15,13 @@ export const DEVICES: Device[] = [
 
 // ── media conditions ────────────────────────────────────────────────────────
 const px = (s: string): number => parseFloat(s);
-function mediaOk(ctx: string, d: Device): boolean {
+export function mediaOk(ctx: string, d: Device): boolean {
   if (!ctx) return true;
   for (const part of ctx.split(' && ')) {
     if (/^@(supports|layer|container)/i.test(part)) continue;
+    // a rule for some screen classes (css-parse.ts layoutsOf): it applies when the device is in one of them
+    const lay = /^@layout\(([^)]*)\)$/.exec(part);
+    if (lay) { if (!lay[1]!.split(',').map((x) => x.trim()).includes(layoutClassOf(d.w, d.h))) return false; continue; }
     const q = part.replace(/^@media\s*/i, '').trim();
     const ors = q.split(/\s*,\s*/);
     const okOr = ors.some((alt) => {
@@ -105,6 +109,17 @@ function lastCompound(sel: string): { anc: string; c: Compound } | null {
 const TAP_TAGS = new Set(['button', 'a', 'summary', 'select', 'input', 'textarea']);
 const TAP_ROLES = /^(button|tab|switch|menuitem|menuitemradio|menuitemcheckbox|checkbox|radio|option|slider|link)$/;
 /** Class names put on a control in the source: a button, link, role=button/tab/switch… or anything with a click or press handler. */
+/** The brace depth at a place in a tag's text, quotes skipped. */
+function depthAt(body: string, at: number): number {
+  let d = 0, q = '';
+  for (let i = 0; i < at; i++) {
+    const ch = body[i]!;
+    if (q) { if (ch === q && body[i - 1] !== '\\') q = ''; continue; }
+    if (ch === '"' || ch === "'" || ch === '`') q = ch; else if (ch === '{') d++; else if (ch === '}') d--;
+  }
+  return d;
+}
+
 export function tappableClasses(): Set<string> {
   const out = new Set<string>();
   const root = new URL('../src/', import.meta.url);
@@ -129,7 +144,8 @@ export function tappableClasses(): Set<string> {
       const role = /\brole=["']([\w-]+)["']/.exec(body)?.[1];
       const tappable = TAP_TAGS.has(tag) || (role != null && TAP_ROLES.test(role)) || /\bon(Click|PointerDown|PointerUp|MouseDown|TouchStart)=/.test(body);
       if (!tappable) continue;
-      const cm = /\b(?:className|class)=(?:"([^"]*)"|'([^']*)'|\{)/.exec(body);
+      // (the tag's own className, at brace depth 0: a className inside a prop's JSX, `lead={<span className="n">}`, is a child's, not the control's)
+      const cm = [...body.matchAll(/\b(?:className|class)=(?:"([^"]*)"|'([^']*)'|\{)/g)].find((x) => depthAt(body, x.index!) === 0);
       if (!cm) continue;
       if (cm[1] != null) addList(cm[1]); else if (cm[2] != null) addList(cm[2]);
       else { let d = 1, j = cm.index + cm[0].length; const s0 = j; for (; j < body.length && d > 0; j++) { if (body[j] === '{') d++; else if (body[j] === '}') d--; } lits(body.slice(s0, j - 1)); }

@@ -85,12 +85,10 @@
 
 /* ---- The phone's sheet (520 px at rest): the same cards, the same plain figures ---- */
 /* Doppler: the vessel's name keeps room beside the switch, and the figures share the row without their units (the axis names cm/s). */
-#app.thumb .instrument-view.dop .dop-vessel { flex: 1 1 76px; min-width: 76px; }
 #app.thumb .instrument-view.dop .dop-btns { gap: 2px; }
 #app.thumb .dop-mode-opt { padding: 0 5px; }
 #app.thumb .instrument-workspace .dop-inv { width: 28px; }
 #app.thumb .instrument-view.dop .dop-sweep { width: 58px; flex-basis: 58px; padding-inline: 7px; gap: 5px; }
-#app.thumb .instrument-view.dop .dop-vessel { padding: 0 24px 0 10px; }
 #app.thumb .instrument-view.dop .dop-head { gap: 4px; }
 #app.thumb .instrument-view.dop .dop-stats > div:not([hidden]) { padding: 0 6px; }
 #app.thumb .instrument-view.dop .dop-stats dd { font-size: 19px; }
