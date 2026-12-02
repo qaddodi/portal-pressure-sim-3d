@@ -19,11 +19,6 @@
   "ipad": 26.5,
   "mouse": 18.5
  },
- "#app.thumb .instrument-view.dop .dop-vessel": {
-  "phone": 10,
-  "ipad": 10,
-  "mouse": 2
- },
  "#app.thumb .instrument-workspace .dock-pane[data-pane=\"endoscopy\"] > .instrument-view[data-pane=\"endoscopy\"] .chart-side > .btn": {
   "phone": 4,
   "ipad": 4
@@ -132,11 +127,6 @@
   "ipad": 26.5,
   "mouse": 18.5
  },
- ".ac-c .ctl-top": {
-  "phone": 28,
-  "ipad": 28,
-  "mouse": 20
- },
  ".ac-card .ac-seg.ac-seg button": {
   "phone": 16,
   "ipad": 16,
@@ -171,11 +161,6 @@
   "phone": 26.5,
   "ipad": 26.5,
   "mouse": 18.5
- },
- ".ac-toggle .ctl-top": {
-  "phone": 26,
-  "ipad": 26,
-  "mouse": 18
  },
  ".ac-x": {
   "phone": 12,
@@ -377,11 +362,6 @@
   "ipad": 14,
   "mouse": 6
  },
- ".dop-vessel": {
-  "phone": 10,
-  "ipad": 10,
-  "mouse": 2
- },
  ".drug": {
   "phone": 0.5,
   "ipad": 0.5
@@ -475,11 +455,6 @@
   "ipad": 14,
   "mouse": 6
  },
- ".instrument-workspace.side .dop-vessel": {
-  "phone": 10,
-  "ipad": 10,
-  "mouse": 2
- },
  ".ir-more": {
   "phone": 8,
   "ipad": 8
@@ -502,11 +477,6 @@
  ".lens-btn": {
   "phone": 2,
   "ipad": 2
- },
- ".lens-opt": {
-  "phone": 4,
-  "ipad": 4,
-  "mouse": 2.5
  },
  ".link": {
   "phone": 26.5,
@@ -730,10 +700,6 @@
  },
  ".pzj-h .ib": {
   "mouse": 2
- },
- ".pzj-list button": {
-  "phone": 6.4,
-  "ipad": 6.4
  },
  ".readouts:not(.all) .metric": {
   "phone": 22.5,
@@ -1072,11 +1038,6 @@
  },
  ":is(.treat-tabs, .ws-tabs) .instr-tab": {
   "mouse": 6
- },
- ":root #app .t-card .instrument-view.dop .dop-head .dop-vessel": {
-  "phone": 10,
-  "ipad": 10,
-  "mouse": 2
  },
  ":root .cmp-table-btn": {
   "phone": 12,
