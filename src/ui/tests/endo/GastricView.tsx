@@ -10,12 +10,14 @@ import type { ChartPainter } from '../../charts/painter.ts';
 import { OrderIcon } from '../../action/icons.tsx';
 import { updateParams } from '../../action/params.ts';
 import { appEnv } from '../../treat/env.ts';
+import { sceneApi } from '../../../scene/api.ts';
 import { procLabel } from '../../../scene/procedures/copied/procedure-names.js';
 import { gastricUp } from '../../../engine/hales/portal/scenario.js';
 import { ENDO_WORDS as W } from '../copied/endo-words.copied.js';
 import { metricsOf } from '../frame.ts';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
 import { EusPpg } from './EusPpg.tsx';
+import { EndoWait } from './EndoWait.tsx';
 import { OverlayMotion } from './motion.ts';
 import { scopeFrame, type OverlayState } from './frame.ts';
 import { GastricMotion } from './gastric-motion.ts';
@@ -30,7 +32,7 @@ const EMPTY = { present: false, closed: false, glued: false, type: '—', typeOn
 
 /** The glue goes in: the model closes the fundal varix (occluded.C2, the same change the EUS coils-and-glue play makes: proc-anim.js ENDO.eusglue.apply). */
 export function glueNow(): void {
-  if (updateParams({ occluded: { C2: true } }, { label: procLabel('glue') })) appEnv.say(G.glueSaid);
+  if (updateParams({ occluded: { C2: true } }, { label: procLabel('glue') })) { appEnv.say(G.glueSaid); sceneApi.procedure.castGlue(); }
 }
 
 export function GastricView({ square, ghost = false }: { square: number; /** on its way out of the card's switch: it fades over the new view */ ghost?: boolean }) {
@@ -89,6 +91,7 @@ export function GastricView({ square, ghost = false }: { square: number; /** on 
           <Cv at={cv.ref}>
             <Chart tag="endo-scope" painter={painter} deps={[square, look]} label={rd.label} build={(c) => { ctx.current = c; return build(c); }} />
           </Cv>
+          <EndoWait site="gas" off={ghost || host.slide} />
         </div>
         <span className="endo-pos">{G.position}</span>
       </div>

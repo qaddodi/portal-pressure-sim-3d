@@ -113,8 +113,10 @@ const lumenOf = (id: string): number => (NETWORK_BY_ID.get(id)?.radius ?? 0.015)
 
 /** Where the cast lies at a share `col` of the glue in (0..1): from the needle's point it sets on the coil first (its span, a little behind the point), then widens to the spread each way, as shares of the
  *  varix's course (stage-cath.js, the glue's tint). null before any glue. */
-export function castRange(col: number, g: Pick<GlueVarix, 'f' | 'rad' | 'path'>): { lo: number; hi: number } | null {
+export function castRange(col: number, g: Pick<GlueVarix, 'f' | 'rad' | 'path'>, coiled = true): { lo: number; hi: number } | null {
   if (!(col > 0.001)) return null;
+  // glue with no coil under it (the scope's own glue, no EUS needle): it spreads from the point to the same reach each way
+  if (!coiled) { const w = Math.max(GLUE_SPREAD, 0) * ease(col); return { lo: g.f - w, hi: g.f + w }; }
   const cr = coilReach(g as never, { dir: 1, rho: 0, span: 0 }) as { dir: number; rho: number; span: number }, L = g.path.len || 0;
   const reach = L > 0 && cr.span > 0 ? (cr.span + cr.rho * 0.6 + 1) / L : 0, W = Math.max(GLUE_SPREAD, reach);
   const cd = cr.dir, behind = L > 0 ? (cr.rho * 0.6 + 1) / L : 0;
@@ -132,7 +134,7 @@ export function glueTarget3(out = new Vector3()): Vector3 {
   return out.set(x3(p[0]), y3(p[1]), depthOn(P, p[0], p[1], z0()));
 }
 
-export interface GlueState { coil: number; column: number; flash: number; opacity: number }
+export interface GlueState { coil: number; column: number; flash: number; opacity: number; /** false: glue only, no coil under it (the scope's glue; default true) */ coiled?: boolean }
 
 export class GlueCast {
   readonly group = new Group();
@@ -218,7 +220,7 @@ export class GlueCast {
     const coilOn = op > 0.002 && this.coilN > 1;
     this.coil.show(coilOn); if (coilOn) this.coil.setAlpha(op);
     // the cast: an opaque plug as wide as the lumen, its ends soft, from lo to hi along the varix
-    const range = op > 0.002 ? castRange(col, g) : null;
+    const range = op > 0.002 ? castRange(col, g, s.coiled !== false) : null;
     if (range) {
       const rs = this.castRings, p = new Vector3(), t = new Vector3(), lo = Math.max(0, range.lo), hi = Math.min(1, range.hi), span = (hi - lo) * this.course.L, soft = Math.max(2, g.rad * 0.7);
       for (let i = 0; i < CAST_RINGS; i++) {

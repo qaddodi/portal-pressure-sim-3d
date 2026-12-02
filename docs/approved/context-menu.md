@@ -58,5 +58,15 @@ foot's Figure sheet on a phone), in every view. The row says what Show holds the
 ## 2 Dec 2026, his "submenus in right click menus don't work": submenus open in place
 The Figure row (chevron) used to close the menu and open the Show menu elsewhere (the top bar's popover, or the foot sheet), so nothing opened where he clicked. A chevron now opens its submenu **in place of the list**,
 under a Back row (`‹ Figure`), in the float and in the touch sheet alike: click, tap, Enter or the right arrow opens it; the left arrow, Esc or Back goes out (a second Esc puts the menu away). Its rows are the Show rows for
-this view and screen (`show-rows.ts`): switches that say "on", the stain pick where the pill is not up, then "Labels and flow arrows" (to Settings). A switch or a pick leaves the menu up so several can be changed.
+this view and screen (`show-rows.ts`): switches that say "on" or "off", the stain pick where the pill is not up, and nothing else (his 2:56 PM ET: "remove labels and flow arrows"; the Show popover in the top bar keeps its Settings row). A switch or a pick leaves the menu up so several can be changed.
 Root: the rule "a chevron is only on a row SUBMENUS can open, with rows to show" (`model.ts` SUBMENUS), pinned in every view, kind and height by `tests/context-menu-submenus.test.ts`. No hover-open: a menu whose list swaps under a moving mouse is worse than one click.
+
+### Submenus never pop (his 2 Dec 2026: "submenus should always be a transition NEVER pop")
+The list and the submenu are two panes side by side on one track, both always in the page. Opening slides the track one pane left, Back slides it home (`--d-small`, `--ease-move`); the list glides to the
+height of the pane showing (`--d-small`, `--ease`); the pane waiting is `inert` and fades (opacity), so neither ever mounts or unmounts. Reduced motion stops the slide and keeps the cross-fade. Float and touch sheet
+are the same code (`ContextMenu.tsx`, `context-menu.css` `.fcm-track`, `.fcm-pane`). Every future submenu (an entry in `SUBMENUS`) gets it. Pinned by `tests/context-menu-submenu-motion.test.ts`. No entry added to `tests/pop-allow.json`.
+
+### A switch says its state both ways (his 2 Dec 2026, 2:56 PM ET: "off doesn't show")
+A row that is a switch (`CmRow.on`: true or false) ends in the word **on** (ink) or **off** (grey), in words because this menu draws no switch, pill or dot (`context-menu.css` `.fcm-state`), with `role="menuitemcheckbox"` and
+`aria-checked`. One row component draws every switch of the menu: the Figure submenu's Zones, Lymph, Bile (or Collateral routes) and the Treat group's card switches (Stent open, Gastric and Esophageal balloon;
+`CmInput.toggles`). Buttons (Band, Occlude, Remove) carry no state. The stain pick marks only the chosen stain "on" (a pick, not a switch).

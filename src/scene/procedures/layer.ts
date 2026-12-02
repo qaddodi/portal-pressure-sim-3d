@@ -29,6 +29,8 @@ import { type StepClock, makeStepClock, aim as aimClock, stepClock, landed } fro
 const procFrame = procFrameJs as (kind: string, t: number, stops?: Record<string, [number, number]> | null, into?: object | null, from?: number) => Rec;
 /** How a procedure's devices leave when the slide is left (2D presenter-lapse.js cathOut): the balloon and the column to nothing in 400 ms, the whole device's opacity in 650 ms, in place. */
 export const LEAVE_BALLOON_MS = 400, LEAVE_MS = 650;
+/** The scope's glue cast: how long it takes to fill, stands, and eases away. */
+export const EGD_FILL_MS = 1800, EGD_HOLD_MS = 2000, EGD_FADE_MS = 900;
 const smooth = (k: number): number => { const x = Math.min(1, Math.max(0, k)); return x * x * (3 - 2 * x); };
 interface Leaving { t: number; from: CatheterState | null; glue: GlueLast | null }
 interface GlueLast { coil: number; column: number; flash: number; opacity: number }
@@ -113,6 +115,8 @@ export class ProcedureLayer {
   readonly glue: GlueCast;
   /** What the glue slide's procedure asks of the scope this frame (null with no glue procedure on the figure). */
   glueDrive: ScopeDrive | null = null;
+  /** The scope's glue (Endoscopy › Stomach): the same cast the EUS glue leaves, with no coil, played once on the clock (ms since the button). */
+  private egd: { t: number } | null = null;
   constructor(shared: CelShared) { this.shared = shared; this.group.name = 'procedures'; this.tamponade = new Tamponade(shared); this.group.add(this.tamponade.group); this.paracentesis = new ParacentesisNeedle(shared); this.group.add(this.paracentesis.group); this.bands = new Bands(shared); this.group.add(this.bands.group); this.glue = new GlueCast(shared); this.group.add(this.glue.group); }
 
   /** Every object the layer draws, for the scene's look and phone switches and for disposal. */
@@ -356,9 +360,13 @@ export class ProcedureLayer {
     r?.onStop?.(); d?.onStop?.();
   }
 
+  /** The scope's glue goes into the fundal varix: the cast fills, stands, then eases away (the ring and X the model leaves are the vessel's, not this). */
+  playEgdGlue(): void { this.stop(false); this.egd = { t: 0 }; this.dirty = true; }
+
   /** Take the devices off the figure: at once, or (`fadeMs`) easing out in place as 2D's cathOut does when a slide is left, so nothing pops (the device a leaving slide's step left standing, the glue's coil and cast). */
   clear(fadeMs = 0): void {
     const c0 = this.shown, g0 = this.glueLast;
+    this.egd = null;
     if (fadeMs > 0 && ((c0 && c0.current.opacity > 0.02) || (g0 && g0.opacity > 0.02))) {
       this.leaving = { t: 0, from: c0 && c0.current.opacity > 0.02 ? { ...c0.current } : null, glue: g0 && g0.opacity > 0.02 ? { ...g0 } : null };
       this.held = null; this.glueDrive = null; this.dirty = true;
@@ -392,6 +400,16 @@ export class ProcedureLayer {
     stentMoving = this.tamponade.update(dt) || stentMoving;
     stentMoving = this.bands.update(dt) || stentMoving;
     stentMoving = this.paracentesis.update() || stentMoving;
+    const eg = this.egd;
+    if (eg) {
+      eg.t += dt;
+      const fill = smooth(eg.t / EGD_FILL_MS), out = smooth((eg.t - EGD_FILL_MS - EGD_HOLD_MS) / EGD_FADE_MS);
+      if (out >= 1) { this.egd = null; this.glueLast = null; this.glue.clear(); this.dirty = true; return true; }
+      this.glueLast = { coil: 0, column: fill, flash: 0, opacity: 1 - out };
+      this.glue.set({ ...this.glueLast, coiled: false });
+      this.dirty = true;
+      return true;
+    }
     const sr = this.step;
     if (sr) {
       if (now < sr.pauseUntil) return true;   // (the camera is landing: nothing moves yet)
