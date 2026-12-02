@@ -87,17 +87,19 @@ function carve(day: Piece[], opts: PaceOpts, f0: number, f1: number): Piece[] {
     vs.push({ a, b, day: v.day });
   }
   if (!vs.length) return day;
-  const segs: Piece[] = [];
+  // each visit is ONE piece, however many day pieces it crosses (one scale across it: a visit split in two pieces repeated its label and broke its slopes);
+  // the day pieces keep what no visit covers
+  const segs: Piece[] = vs.map((v) => ({ a: v.a, b: v.b, w: 1, visit: v }));
   for (const p of day) {
     let at = p.a;
     for (const v of vs) {
       if (v.b <= at || v.a >= p.b) continue;
       if (v.a > at + 1e-12) segs.push({ a: at, b: v.a, w: p.w });
-      const a = Math.max(v.a, at), b = Math.min(v.b, p.b);
-      segs.push({ a, b, w: 1, visit: v }); at = b;
+      at = Math.max(at, v.b);
     }
     if (p.b > at + 1e-12) segs.push({ a: at, b: p.b, w: p.w });
   }
+  segs.sort((p, q) => p.a - q.a);
   const plotW = Math.max(60, opts.plotW ?? 800), k = segs.filter((s) => s.visit).length;
   const f = Math.min((opts.minPx ?? VISIT_MIN_PX) / plotW, 0.6 / Math.max(1, k));
   const rest = segs.reduce((n, s) => (s.visit ? n : n + (s.b - s.a) * s.w), 0);

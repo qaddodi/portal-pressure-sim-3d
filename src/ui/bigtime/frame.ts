@@ -19,8 +19,8 @@ import { paceOf, scaleWord, type Pace } from './pace.ts';
 import { TRACE_KEY_OF } from './measures.ts';
 import { startFrom } from './data.ts';
 import type { Band, RecordSource, Visit } from './reader-types.ts';
-import { asBand, bucketBand, secPerPx, smoothFor } from './lod.ts';
-import { capPoints, clockWord, decimalsFor, lengthWord, maxBinFor, meanChoice, placeWords, showsEkg, SMOOTH_S, ticksOf, trailingMean, wordW, DAY_S, type AxisWord } from './lod.ts';
+import { meanWeight, meanWidthS, secPerPx, smoothBand } from './smooth.ts';
+import { capPoints, clockWord, decimalsFor, lengthWord, maxBinFor, placeWords, showsEkg, ticksOf, wordW, DAY_S, type AxisWord } from './lod.ts';
 import { ekgLane, type EkgIn } from './ekg-lane.ts';
 import { BASELINE_EM } from '../charts/text-layer.ts';
 
@@ -225,13 +225,15 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const placed: Placed[] = [];
   let top: number;
   if (!phone) {
-    const end: number[] = [], told = new Set<string>();
+    const end: number[] = [], told = new Set<string>(), maxRows = Math.max(2, Math.floor((H * 0.25) / rowH));
     for (const e of lines) {
       // the same event again (Ascites forming, four times) keeps its line and loses its words: the first one says it, History lists every day
       if (e.kind === 'event' && told.has(e.label)) { placed.push({ e, x: X(e.at), r: -1, w: 0 }); continue; }
-      told.add(e.label);
       const w = measure(e.label, fs, e.tone === 'change' ? 600 : 500), x = Math.min(X(e.at) + 5, W - 6 - w);
       let r = 0; while (end[r] != null && end[r]! > x - 8) r++;
+      // the rows never stand taller than a quarter of the card (a crowd of events piled rows past the card's top, owner 2 Dec): a label with no room keeps its line and loses its words
+      if (r >= maxRows) { placed.push({ e, x: X(e.at), r: -1, w: 0 }); continue; }
+      told.add(e.label);
       end[r] = x + w; placed.push({ e, x, r, w });
     }
     top = 6 + Math.max(2, end.length) * rowH + 8;
@@ -299,7 +301,14 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
         if (id === 'ppg' && psgOnly) a = Math.max(a, stentX!);
         if (!(b > a)) continue;
         const mb = maxBinFor(b - a, Math.abs(X(b) - X(a))), tk = TRACE_KEY_OF[id];
-        if (tk) { const band = inp.rec.band(tk, a, b, mb); if (band.n) { list.push({ a, b, band }); for (let i = 0; i < band.n; i++) peaks.set(id, Math.max(peaks.get(id) ?? 0, band.hi[i]!)); } }
+        // the mean looks half its width past each edge of the window (smooth.ts), so the record is read that far past it, inside the visit: an edge is then as smooth as the middle
+        // (never past the hand-over: the HVPG ends at the stent's second and the gradient across it begins there)
+        const lo0 = id === 'ppg' && psgOnly ? Math.max(pc.a, stentX!) : pc.a, hi0 = id === 'hvpg' && stentX != null ? Math.min(pc.b, stentX) : pc.b;
+        const pad = meanWidthS(secPerPx(b - a, Math.abs(X(b) - X(a))), 1) / DAY_S / 2 + mb;
+        if (tk) {
+          const band = inp.rec.band(tk, Math.max(lo0, a - pad), Math.min(hi0, b + pad), mb);
+          if (band.n) { list.push({ a, b, band }); for (let i = 0; i < band.n; i++) peaks.set(id, Math.max(peaks.get(id) ?? 0, band.hi[i]!)); }
+        }
         else { const sl = inp.rec.slow(m.key, a, b, mb); if (sl && sl.x.length) { list.push({ a, b, slow: sl }); for (const v of sl.y) peaks.set(id, Math.max(peaks.get(id) ?? 0, v)); } }
       }
       got.set(id, list);
@@ -441,6 +450,8 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       const b = f.band;
       if (b && b.n) { let lo = 0, hi = b.n - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (b.x[mid]! <= day) lo = mid; else hi = mid - 1; } return b.mean[lo]!; }
     }
+    // (the line stops where its data does: past its last day, or before its first, the crosshair has no reading and no dot)
+    if (s && s.x.length && (day < s.x[0]! - 1e-9 || day > s.x[s.x.length - 1]! + 1e-9)) return null;
     return valueAt(s, day);
   };
   const at = inp.cursor ?? inp.full[1];   // (the words of a reading, only when the crosshair is down)
@@ -505,7 +516,6 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     if (atx < x1) out.push([atx, x1]);
     return out;
   };
-  const meanMode = !!inp.mean && meanChoice(span), asBandNow = asBand(span);
   for (const g of geoLanes) {
     if (g.s.id === 'ekg') {
       // the schematic EKG over the window, timed to the model's beats; a sample's height is a fraction of the R wave
@@ -534,23 +544,16 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
         if (f.slow) { line(pointsIn({ x: f.slow.x, y: f.slow.y.map((v) => v * k) }, f.a, f.b, X, Y), col, fill, false); continue; }
         const b = f.band;
         if (!b || !b.n) continue;
-        // a pixel that holds more than about half a beat cannot show the beat: the line is the mean (whole beats to a bucket) with a faint trough-to-peak band behind it
-        const spp = secPerPx(f.b - f.a, Math.abs(X(f.b) - X(f.a))), smooth = smoothFor(spp);
-        const bk = smooth ? bucketBand(b.x, b.lo, b.hi, b.mean, b.n, spp) : null;
-        const cnt = bk ? bk.x.length : b.n;
-        const mid: number[] = [], hi: number[] = [], lo: number[] = [];
-        for (let i = 0; i < cnt; i++) {
-          const x = X(bk ? bk.x[i]! : b.x[i]! + b.bin / 2), mn = bk ? bk.mean[i]! : b.mean[i]!, top = bk ? bk.hi[i]! : b.hi[i]!, bot = bk ? bk.lo[i]! : b.lo[i]!;
-          mid.push(x, Y(mn * k)); hi.push(x, Y(top * k)); lo.push(x, Y(bot * k));
-        }
-        if ((asBandNow || smooth) && cnt > 1) shapes.push({ k: 'band', top: hi, bottom: lo, fill: pal.alpha(col, 0.2) });
-        if (smooth) { line(mid, col, false, false); continue; }
-        if (meanMode && !asBandNow) {
-          const sm = trailingMean(b.x, b.mean, SMOOTH_S / DAY_S, b.n), pm: number[] = [];
-          for (let i = 0; i < b.n; i++) pm.push(mid[i * 2]!, Y(sm[i]! * k));
-          line(pm, col, false, false);
-        }
-        else line(mid, col, false, false);
+        // one continuous model (smooth.ts): the mean through the record, the beats faded in as a pixel falls under 10 px a beat, the band faded out as they come
+        const sm = smoothBand(b, secPerPx(f.b - f.a, Math.abs(X(f.b) - X(f.a))), meanWeight(!!inp.mean, span * DAY_S));
+        const cnt = sm.x.length, mid: number[] = [], hi: number[] = [], lo: number[] = [];
+        // (the record was read past the window for the mean's sake: only the points in view, and one past each side to carry the line to the edge, are drawn)
+        let i0 = 0, i1 = cnt - 1;
+        while (i0 < cnt - 1 && X(sm.x[i0 + 1]!) < L) i0++;
+        while (i1 > i0 && X(sm.x[i1 - 1]!) > L + plotW) i1--;
+        for (let i = i0; i <= i1; i++) { const x = X(sm.x[i]!); mid.push(x, Y(sm.line[i]! * k)); hi.push(x, Y(sm.hi[i]! * k)); lo.push(x, Y(sm.lo[i]! * k)); }
+        if (i1 > i0 && sm.detail < 0.995) shapes.push({ k: 'band', top: hi, bottom: lo, fill: pal.alpha(col, 0.2 * (1 - sm.detail)) });
+        line(mid, col, false, false);
       }
     };
     if (g.s.zone && inp.hvpg) measureLine('hvpg', inp.hvpg, colourOf(pal, HVPG.tok), 1, false);
