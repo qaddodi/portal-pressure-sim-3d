@@ -375,7 +375,6 @@ html.thumb-ui .umenu.sheet { --edge-y: calc(100% + 8px); }   /* (no grabber on a
 .umenu.sheet .um-grab::before { content: ''; position: absolute; left: 50%; top: 6px; width: 40px; height: 4px; border-radius: 2px; background: var(--border-strong); transform: translateX(-50%); }
 .umenu.sheet .um-top { padding: 2px 10px 10px 14px; touch-action: none; }
 .umenu.sheet .um-search { height: 40px; }
-.umenu.sheet .um-q { font-size: var(--fs-16); }
 .umenu.sheet .um-x { display: inline-flex; }
 .umenu.sheet .um-cols { display: block; overflow-y: auto; overscroll-behavior: contain; }
 .umenu.sheet .um-col { overflow: visible; padding: 0 8px 8px; }
