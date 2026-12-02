@@ -11,7 +11,9 @@ test('the dive frame is never switched on at setView: only fadeBody shows it, on
 });
 test('in a dive the room moves with the aim (one clock), never on its own', () => {
   const s = readFileSync('src/scene/camera/rig.ts', 'utf8');
-  assert.match(s, /diveRoomShare\(a\.shot\.r, b\.shot\.r, r\)/);
+  assert.match(s, /diveRoomMove\(a\.shot\.r, b\.shot\.r, r\)/, 'the room share is the one function the rig also reads (roomShareOf)');
+  assert.match(s, /roomShareOf[^{]*\{\s*return diveRoomMove\(/);
+  assert.match(s, /return diveRoomShare\(ra, rb, r\)|const m = diveRoomShare\(ra, rb, r\)/, 'and it starts from the zoom\'s own share');
 });
 test('blendPose runs for a plain move and for a dive (a throw here freezes every camera move)', async () => {
   const { blendPose } = await import('../src/scene/camera/rig.ts');

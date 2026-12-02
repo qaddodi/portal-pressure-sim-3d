@@ -40,11 +40,11 @@ export function footHeight(d: DeviceClass): number {
 }
 /** The shortest screen that keeps the stain pill: a phone held sideways (390 high or less) has no room to give 50 px to the figure, so there the pick stays in Show > Stain only. */
 export const STAIN_PILL_MIN_H = 500;
-/** Whether the stain pill is up: on the Lobule and the Sinusoid only (the stain does nothing on the Anatomy or the Circuit), and on a screen tall enough to spare its slot
- *  (docs/approved/stain-pill.md). One rule for the pill, the figure's room and the lift. */
-export const stainPillOn = (view: string | undefined, h: number): boolean => (view === 'lobule' || view === 'sinusoid') && h >= STAIN_PILL_MIN_H;
-/** The slot the stain pill takes over the view pill (its gap and its height, the view pill's own): the Lobule's and the Sinusoid's room,
- *  the zoom pill and the note stand clear of it; 0 elsewhere. */
+/** Whether the stain pill is up at `view`: the Lobule only (owner, 2 Dec 2026: "only appear once we're at the level of the lobule"; the Sinusoid, the Anatomy and the Circuit have none),
+ *  and on a screen tall enough to spare its slot (docs/approved/stain-pill.md). The pill asks it of the view the camera has ARRIVED at (store `landed`); the room of the flight asks it of the view
+ *  it flies to, so the lobule's room is the same before the pill fades in and after. */
+export const stainPillOn = (view: string | null | undefined, h: number): boolean => view === 'lobule' && h >= STAIN_PILL_MIN_H;
+/** The slot the stain pill takes over the view pill (its gap and its height, the view pill's own): the Lobule's room, the zoom pill and the note stand clear of it; 0 elsewhere. */
 export const stainSlot = (view: string | undefined, h: number): number => (stainPillOn(view, h) ? M.viewGapAbove + viewPillHeight() : 0);
 /** The slot the view pill takes above the dock (its gap and its height): the open action card stands over it (the pill fades out underneath), so its foot sits this much lower. */
 export const pillSpace = (): number => M.viewGapAbove + viewPillHeight();

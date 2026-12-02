@@ -30,16 +30,16 @@
    gap and the bar's edge keep the canvas's colour.) */
 .nb-views > .vp-face { position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100%; translate: -50% 0; border-radius: inherit; background: var(--glass); box-shadow: 0 0 1px rgb(var(--night-rgb) / .04), inset 0 0 0 1px var(--hairline); pointer-events: none; }
 .app:not(.presenting) .vdock:not(.mini) > .nb-views { bottom: calc(100% + 8px); }   /* (8 px above the play bar) */
-.nb-views #viewSeg { position: relative; display: flex; gap: 2px; min-width: 0; height: auto; padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.nb-views #viewSeg button { position: relative; flex: 0 0 auto; min-width: 0; min-height: 0; height: 30px; padding: 0 14px; border-radius: 15px; font-size: var(--fs-14); font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+.nb-views :is(#viewSeg, #stainSeg) { position: relative; display: flex; gap: 2px; min-width: 0; height: auto; padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.nb-views :is(#viewSeg, #stainSeg) button { position: relative; flex: 0 0 auto; min-width: 0; min-height: 0; height: 30px; padding: 0 14px; border-radius: 15px; font-size: var(--fs-14); font-weight: 600; letter-spacing: 0; white-space: nowrap; }
 /* (The painted pill is 30 px; the touch reaches 7 px past it above and below, 44 px in all, unseen.) */
-.nb-views #viewSeg button::after { content: ""; position: absolute; inset: -7px 0; }
-.nb-views #viewSeg button[aria-pressed="true"] { background: color-mix(in srgb, var(--text) 9%, transparent); box-shadow: none; color: var(--text); }
+.nb-views :is(#viewSeg, #stainSeg) button::after { content: ""; position: absolute; inset: -7px 0; }
+.nb-views :is(#viewSeg, #stainSeg) button[aria-pressed="true"] { background: color-mix(in srgb, var(--text) 9%, transparent); box-shadow: none; color: var(--text); }
 /* (The gliding piece, seg-glide.js, wears this look: a 30 px pill tinted with the text colour. While the pill folds it travels on the fold's clock, below.) */
-.nb-views #viewSeg.seg-glide::before { background: color-mix(in srgb, var(--text) 9%, transparent); box-shadow: none; border-radius: 15px; }
-@media (forced-colors: none) { .nb-views #viewSeg.seg-glide button[aria-pressed="true"] { background: transparent; } }
-@media (max-width: 359px) { .nb-views #viewSeg button { padding: 0 10px; font-size: var(--fs-12); } }   /* (the full 14 px pill is 340 px wide with four buttons, so it fits from 360 up) */
-@media (max-width: 299px) { .nb-views #viewSeg button { padding: 0 6px; } }   /* (Safari's page zoom lays a 390 phone out 260 wide: the pill is 245 px, not 278) */
+.nb-views :is(#viewSeg, #stainSeg).seg-glide::before { background: color-mix(in srgb, var(--text) 9%, transparent); box-shadow: none; border-radius: 15px; }
+@media (forced-colors: none) { .nb-views :is(#viewSeg, #stainSeg).seg-glide button[aria-pressed="true"] { background: transparent; } }
+@media (max-width: 359px) { .nb-views :is(#viewSeg, #stainSeg) button { padding: 0 10px; font-size: var(--fs-12); } }   /* (the full 14 px pill is 340 px wide with four buttons, so it fits from 360 up) */
+@media (max-width: 299px) { .nb-views :is(#viewSeg, #stainSeg) button { padding: 0 6px; } }   /* (Safari's page zoom lays a 390 phone out 260 wide: the pill is 245 px, not 278) */
 /* A phone: the cards (Tests, Treat, Details) and the menus sit above the dock, inset like it, round on every corner. */
 @media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
   .app.thumb :is(.panel, .treat-card, .instrument-workspace.float-ui:not(.side)) {

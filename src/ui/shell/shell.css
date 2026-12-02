@@ -216,24 +216,22 @@ html.thumb-ui:has(.sh-toast[data-on="true"]) .stage-credit { opacity: 0; pointer
 .sh-glnote .sh-glnote-alt { background: transparent; color: var(--accent); border: 1px solid var(--edge); }
 @media (prefers-reduced-motion: reduce) { .sh-crash, .sh-lazyfail { animation: none; } .sh-glnote { transition: none; } }
 
-/* The stain pill (docs/approved/stain-pill.md, mock A): the view pill's own look (app-10-thumb-dock.css .nb-views: padding 6, radius 21, glass and a hairline; buttons 30 tall, radius 15,
-   14 px 600, the chosen one tinted with the text colour at 9%), 8 px above it, a tissue tile before each word. .nb-stain is only the anchor; the pill is .ns-seg, which fades on and off
-   (fade.tsx) so the anchor, a direct child of .nb-views, takes the sheets' and the case bar's rules and the fade carries the view change. */
-.nb-views > .nb-stain { --nb-gap: 8px; --nb-r: 21px; --nb-br: 15px; position: absolute; left: 50%; bottom: calc(100% + var(--nb-gap)); translate: -50% 0; width: max-content; max-width: calc(100vw - 16px); pointer-events: none; }
-.nb-stain > .ns-seg { display: flex; gap: 2px; padding: 6px; border-radius: var(--nb-r); background: var(--glass); box-shadow: 0 0 1px rgb(var(--night-rgb) / .04), inset 0 0 0 1px var(--hairline); pointer-events: auto; }
-.ns-seg button { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 30px; min-width: 0; padding: 0 12px 0 6px; border: 0; border-radius: var(--nb-br); background: transparent;
-  color: var(--text-2); font: 600 var(--fs-14)/1 var(--font-ui); letter-spacing: 0; white-space: nowrap; cursor: pointer; transition: background-color var(--d-flip) var(--ease), color var(--d-flip) var(--ease); }
-/* (The painted pill is 30 px; the touch reaches 7 px past it above and below, 44 px in all, unseen: as the view pill.) */
-.ns-seg button::after { content: ""; position: absolute; inset: -7px -1px; }
-.ns-seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); }
-@media (hover: hover) { .ns-seg button:not([aria-pressed="true"]):hover { color: var(--text); } }
+/* The stain pill (docs/approved/stain-pill.md, mock A) is a second view pill: `.nb-views.nb-stain` with a face and a `.seg` (#stainSeg), so its glass (glass.css), its gliding choice (seg-glide),
+   its sheet-stepping and case rules and its button look (app-10-thumb-dock.css names both ids) are the view pill's own. Only what is the stain's own is here: where it stands, a tile before
+   each word, and how it comes. */
+/* (8 px over the view pill: the gap and the pill's own 42 px, so it does not move when it fades.) */
+.app:not(.presenting) .vdock:not(.mini) > .nb-views.nb-stain { --nb-gap: 8px; --nb-h: 42px; bottom: calc(100% + var(--nb-gap) + var(--nb-h) + var(--nb-gap)); }
+/* It comes with the camera's arrival and goes as another view is asked for: a fade and a short rise (a calm one: the pill is not what the eye is following), on the surface's own time. */
+.nb-views.nb-stain[data-fade] { transform: translateY(0); transition: opacity var(--d-surface) var(--ease-arrive), transform var(--d-surface) var(--ease-arrive), visibility var(--d-surface) linear, display var(--d-surface) allow-discrete; }
+.nb-views.nb-stain[data-fade="off"] { transform: translateY(8px); }
+@starting-style { .nb-views.nb-stain[data-fade="on"] { transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .nb-views.nb-stain[data-fade] { transform: none; transition-duration: var(--d-small); } }
+.nb-views.nb-stain #stainSeg button { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px 0 6px; }
 .ns-tile { --tile: 18px; flex: none; width: var(--tile); height: var(--tile); border-radius: calc(var(--tile) * .28); overflow: hidden; box-shadow: inset 0 0 0 .75px color-mix(in srgb, var(--text) 22%, transparent); }
 .ns-tile svg { display: block; width: 100%; height: 100%; }
-/* A phone: the full pill is 381 px, which the screen's less 16 px holds from 397. From 420 down the tile and the paddings tighten, from 360 to 419 again (334 px: the view pill is 340, so it fits from 350),
-   under 360 the words step to 12 px as the view pill's do, and a 319 or less (a page-zoomed phone: Safari lays a 390 phone out 260 wide) drops the tiles and keeps all four words. tests/stain-pill.test.ts holds every width to the screen's less 16 px. */
-@media (max-width: 419px) { .ns-seg button { gap: 4px; padding: 0 6px 0 4px; } .ns-tile { --tile: 16px; } }
-@media (max-width: 359px) { .ns-seg button { gap: 4px; padding: 0 6px 0 3px; font-size: var(--fs-12); } .ns-tile { --tile: 14px; } }
-@media (max-width: 319px) { .ns-seg button { gap: 0; padding: 0 4px; } .ns-tile { display: none; } }
-@media (forced-colors: active) { .ns-seg button[aria-pressed="true"] { outline: 2px solid Highlight; } }
-/* (A screen under 500 px high, a phone held sideways, has no pill: room.ts STAIN_PILL_MIN_H; the fade in TopBar.tsx StainPill takes it away, this keeps a stale paint from showing it.) */
-@media (max-height: 499px) { .nb-views > .nb-stain { display: none; } }
+/* A phone: the full pill is 381 px, which the screen's less 16 px holds from 397. From 420 down the tile and the paddings tighten, from 360 to 419 again (334 px: the view pill is 340, so it fits
+   from 350), under 360 the words step to 12 px as the view pill's do, and a 319 or less (a page-zoomed phone: Safari lays a 390 phone out 260 wide) drops the tiles and keeps all four words.
+   tests/stain-pill.test.ts holds every width to the screen's less 16 px. */
+@media (max-width: 419px) { .nb-views.nb-stain #stainSeg button { gap: 4px; padding: 0 6px 0 4px; } .ns-tile { --tile: 16px; } }
+@media (max-width: 359px) { .nb-views.nb-stain #stainSeg button { gap: 4px; padding: 0 6px 0 3px; font-size: var(--fs-12); } .ns-tile { --tile: 14px; } }
+@media (max-width: 319px) { .nb-views.nb-stain #stainSeg button { gap: 0; padding: 0 4px; } .ns-tile { display: none; } }

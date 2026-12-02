@@ -197,11 +197,11 @@ export function TopBar() {
 export { notYet };
 
 // ---- The stain pill (owner, 2 Dec 2026: "a stain switcher above the pill for anatomy, lobule, sinusoid ... looks like a pill and has the 4 choices"; he picked mock A, a tissue tile and the
-// word, docs/approved/stain-pill.md). It stands 8 px above the view pill, inside .nb-views so it keeps every rule the view pill has (steps aside for a sheet, rides up with a case's bar, goes
-// while a talk plays). It shows on the Lobule and the Sinusoid only (the stain does nothing on the Anatomy or the Circuit, so there it is not drawn and the figure keeps its room), and not on a
-// screen under 500 px high (a phone held sideways: it would take 50 px of the figure's room; room.ts STAIN_PILL_MIN_H, there the pick stays in Show > Stain). It sets the same pick as Show > Stain
-// (figure-switch.ts setStainPick), so the two never disagree. It fades with the view change (fade.tsx), never pops. Its look is in shell.css. (One file with the view pill:
-// the boot entry's file ceiling.)
+// word, docs/approved/stain-pill.md). It IS a second view pill: a `.nb-views` with its own face (.vp-face) and a `.seg` (#stainSeg), so it wears the view pill's rules and nothing of its own:
+// the shared glass blur (glass.css lists .nb-views > .vp-face), the gliding selection (seg-glide.copied.ts finds every .seg), the dock's look (app-10-thumb-dock.css, which names both ids), and
+// stepping aside for a sheet, a case bar or a talk. It stands 8 px above the view pill. It appears once the camera has ARRIVED at the lobule (store `landed`, view-actions.ts watchLanding),
+// not during the flight, not on the Sinusoid, and eases in (fade.tsx, shell.css); never on a screen under 500 px high (room.ts STAIN_PILL_MIN_H; there the pick stays in Show > Stain).
+// It sets the same pick as Show > Stain (figure-switch.ts setStainPick), so the two never disagree. (One file with the view pill: the boot entry's file ceiling.)
 function Shape({ s }: { s: TileShape }) {
   if (s.k === 'rect') return <rect width="100" height="100" fill={s.fill} />;
   if (s.k === 'circle') return <circle cx={s.x} cy={s.y} r={s.r} fill={s.fill} opacity={s.o} />;
@@ -215,11 +215,12 @@ export function StainTile({ kind }: { kind: StainPick }) {
 }
 
 export function StainPill() {
-  const view = useShell((s) => s.view), h = useUi((s) => s.vp.h);
+  const landed = useShell((s) => s.landed), h = useUi((s) => s.vp.h);
   const at = useShell((s) => stainOfFigure(s.figure));
   return (
-    <div className="nb-stain">
-      <div className="ns-seg" id="stainSeg" role="group" aria-label={UI.menus.stain[0]!.section} data-stain-pills {...fadeAttrs(stainPillOn(view, h))}>
+    <div className="nb-views nb-stain" id="nbStain" {...fadeAttrs(stainPillOn(landed, h))}>
+      <span className="vp-face" aria-hidden="true" />
+      <div className="seg" id="stainSeg" role="group" aria-label={UI.menus.stain[0]!.section} data-stain-pills>
         {UI.menus.stain.map((r) => {
           const id = STAIN_ID[r.label]!;
           return <button key={id} type="button" data-stain={id} aria-pressed={at === id} title={r.hint} onClick={() => setStainPick(id)}><StainTile kind={id} />{r.label}</button>;

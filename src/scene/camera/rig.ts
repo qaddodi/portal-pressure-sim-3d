@@ -169,7 +169,9 @@ export function arcSize(ra: number, rb: number): number {
 }
 const geo = (a: number, b: number, k: number) => (k <= 0 ? a : k >= 1 ? b : a > 0 && b > 0 ? a * Math.pow(b / a, k) : lerp(a, b, k));   // (exact at both ends: a move lands on its shot to the last digit)
 /** The room's share in a dive (blendDive's q) at the pose `c` between `a` and `b`. */
-function roomShareOf(a: Pose, b: Pose, c: Pose): number { return diveRoomShare(a.shot.r, b.shot.r, c.shot.r); }
+function roomShareOf(a: Pose, b: Pose, c: Pose): number {
+  return diveRoomMove(a.shot.r, b.shot.r, c.shot.r);
+}
 /** The room's share in a dive with the camera at distance r (a.r to b.r): the zoom's own share, log(a/r) / log(a/b), the same both ways. Tied to the aim's share q (21539e4) the room and the aim
  *  ran on different profiles and pulled the place dived to one way and back on screen (the zoom out of the sinusoid zigzagged); on the zoom's share it moves one way. tests/camera-one-shot.test.ts traces it. */
 export function diveRoomShare(ra: number, rb: number, r: number): number {
@@ -185,6 +187,15 @@ export function diveRoomShare(ra: number, rb: number, r: number): number {
  *  off-centre spot (130 px up and left on a Mac) for the first fifth of the move and then slid it to the middle at a steady pace over the rest:
  *  the liver's neighbourhood magnified where it stood, then a pan across tissue grown a hundred times, the two legs. Out is the same run backward. */
 export const AIM_SETTLE = 0.4;
+/** How far the room has gone in a dive at the camera's distance r. A dive from or to the body settles the place on the middle of the room by AIM_SETTLE (aimShare), so the room
+ *  goes the same way, on the same share: a place already in the middle of a room that is still gliding drifted the rest of the move toward where the room ends (the iPad's Lobule
+ *  dive, 2 Dec 2026: the stain pill moved the lobule's room 21 px up from the Anatomy's, and the lobule overshot its landing by 12 px and crept back for a second).
+ *  Inside the liver (lobule <-> sinusoid) it is the zoom's own share, as before. */
+export function diveRoomMove(ra: number, rb: number, r: number): number {
+  const m = diveRoomShare(ra, rb, r);
+  if (Math.max(ra, rb) < BODY_R_MIN) return m;
+  return ra >= rb ? aimShare(m) : 1 - aimShare(1 - m);
+}
 export function aimShare(kc: number): number { const t = Math.min(1, Math.max(0, kc / AIM_SETTLE)); return t * t * (3 - 2 * t); }
 function blendDive(a: Pose, b: Pose, k: number, arc = 1, z?: ZoomEnds): Pose {
   const swing = arc * arcSize(a.shot.r, b.shot.r) * arcBell(k);
@@ -219,7 +230,7 @@ function blendDive(a: Pose, b: Pose, k: number, arc = 1, z?: ZoomEnds): Pose {
       ...narrowOf(a.shot, b.shot, (x, y) => geo(x, y, k)),
       ...keepOf(a.shot, b.shot, k),
     },
-    room: (() => { const m = diveRoomShare(a.shot.r, b.shot.r, r); return { x: lerp(a.room.x, b.room.x, m), y: lerp(a.room.y, b.room.y, m), w: lerp(a.room.w, b.room.w, m), h: lerp(a.room.h, b.room.h, m) }; })(),
+    room: (() => { const m = diveRoomMove(a.shot.r, b.shot.r, r); return { x: lerp(a.room.x, b.room.x, m), y: lerp(a.room.y, b.room.y, m), w: lerp(a.room.w, b.room.w, m), h: lerp(a.room.h, b.room.h, m) }; })(),
   };
 }
 

@@ -39,6 +39,8 @@ export interface Transport { running: boolean; speed: number; lapse: number; tim
 
 interface ShellState {
   view: ViewId;
+  /** the view the camera has ARRIVED at: the view once its flight is over, null from the moment another is asked for (view-actions.ts watchLanding); the stain pill waits for it */
+  landed: ViewId | null;
   /** the views the scene can draw (Anatomy now; the Circuit and the lobule batches turn theirs on with `markViewReady`) */
   ready: Record<ViewId, boolean>;
   sheet: Sheet;
@@ -139,6 +141,7 @@ const hiding = (s: Up, p: Place): Partial<ShellState> => (!isUp(s, p) ? {} : isS
 
 export const useShell = create<ShellState>((set, get) => ({
   view: 'anatomic',
+  landed: 'anatomic',
   ready: { circuit: true, anatomic: true, lobule: true, sinusoid: true },
   sheet: null, panels: NO_PANELS, dialog: null, aboutSection: null, menuTab: 'present', menuQuery: '', helpSection: null, settingsPage: null, cameFrom: null, toast: null, toastRun: null,
   figure: loadFigure(),
