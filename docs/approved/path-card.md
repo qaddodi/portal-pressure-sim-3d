@@ -1,6 +1,6 @@
 # Path card (the guideline algorithm instrument card)
 
-> **Widget cards deleted 2 Dec 2026** (owner: "delete it yes"). The live and merged gallery path cards went with them; the slides' path cards are unchanged, and a path card's patient carries `model: true` only for the clinical rule that reads it.
+> **Widget cards deleted 2 Dec 2026** (owner: "delete it yes"). The live and merged gallery path cards went with them; the slides' path cards are unchanged, and the paths' "read the live model" branches (the `model` patient and the outcomes only it could light: no ascites, grade 1, first line, responding, no clot, not on carvedilol) were deleted with them (owner, 2 Dec 2026).
 
 Approved 30 Nov 2026: **the card as it is today stays** (the full branching tree where it fits, the small map where it does not). Improve it a little only.
 

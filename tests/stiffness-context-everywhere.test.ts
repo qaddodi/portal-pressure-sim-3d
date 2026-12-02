@@ -82,7 +82,7 @@ test('the first-visit path and the carvedilol path: where the rules do not apply
   for (const id of ids) {
     const f = await fpOf(id), ctx = trueCtx(f);
     const first = patientOf('first-visit', { lsm: f.lsm, plt: f.plt, bmi: false, ant: false }, f);
-    const stop = patientOf('stopcarv', { model: true, carv: true }, f);
+    const stop = patientOf('stopcarv', {}, f);
     for (const [of, p] of [['first-visit', first], ['stopcarv', stop]] as const) {
       const out = outcomeOf(of, litOf(of, p));
       if (!ctx) { assert.notEqual(out, 'ctx', `${id} ${of}`); assert.equal((p as { ctx?: string }).ctx, undefined, `${id} ${of}`); continue; }

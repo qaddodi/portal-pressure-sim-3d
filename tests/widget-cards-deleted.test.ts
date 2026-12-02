@@ -54,3 +54,19 @@ test('nothing the widgets alone set is left: no rest gate, no Before-line fade, 
   assert.equal(existsSync('src/ui/charts/before-fade.ts'), false);
   assert.equal(existsSync('src/ui/charts/thennow'), false);
 });
+
+test('the four live-model path cards are gone: no `model` patient, no off / none / g1 / first / resp outcome, no live-only words', async () => {
+  const dir = 'src/ui/charts/path/algos';
+  for (const f of ['ascites', 'pvtocc', 'stopcarv', 'holdcarv']) {
+    const s = readFileSync(`${dir}/${f}.generated.js`, 'utf8');
+    assert.ok(!/\.model\b|patient\??\.model|model: true|the gallery card|live: true \}/.test(s), `${f} still reads a patient that carries \`model\``);
+    assert.ok(!/No ascites in the model|No clot in the model|Not on carvedilol|Responding to diuretics|First line: sodium/.test(s), `${f} still says a live-only reading`);
+  }
+  const { PATHS, OUTCOMES } = await import('../src/ui/charts/path/model.ts');
+  void PATHS;
+  const O = OUTCOMES as Record<string, readonly string[]>;
+  assert.deepEqual([...O.ascites!], ['tips', 'lt', 'drain']);
+  assert.deepEqual([...O.pvtocc!], ['min', 'par', 'com']);
+  assert.deepEqual([...O.stopcarv!], ['stop', 'keep', 'ctx']);
+  assert.deepEqual([...O.holdcarv!], ['low', 'okk', 'back']);
+});
