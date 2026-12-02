@@ -1,5 +1,5 @@
 // The panel shell's place rule on a wide screen (menu unification, stage 2: surface/panel-place.ts). For five float screens, a Mac's, a big monitor's, an iPad held sideways
-// (two sizes) and an iPhone held sideways: each panel's column comes from the surface table, Treat, History, Compare and Why are the right column's standard 420 px (38 % of a
+// (two sizes) and an iPhone held sideways: each panel's column comes from the surface table, Treat, Compare and Why are the right column's standard 420 px (38 % of a
 // phone held sideways), Tests keeps its own wide tier (tests/place.ts, 500 to 600 px), the left column is M.sideCardW, every panel stands under the top bar and over the foot,
 // and a step moves the box left by exactly the step, never up or down.
 import assert from 'node:assert/strict';
@@ -14,7 +14,7 @@ import { M } from '../src/ui/shell/metrics.ts';
 
 const vpOf = (w: number, h: number): Viewport => ({ w, h, safe: { top: 0, right: 0, bottom: 0, left: 0 } });
 const SCREENS = [[1180, 820], [1366, 1024], [1440, 900], [1920, 1080], [844, 390]] as const;
-const IDS: readonly PanelId[] = ['tests', 'treat', 'history', 'compare', 'why', 'action', 'timeline'];
+const IDS: readonly PanelId[] = ['tests', 'treat', 'compare', 'why', 'action', 'timeline'];
 
 test('every screen here is float mode (the shell places its panels)', () => {
   for (const [w, h] of SCREENS) assert.equal(surfaceModeOf(w, h), 'float', `${w}x${h}`);
@@ -24,12 +24,12 @@ test('the column is the surface table\'s, and the widths: 420 standard, Tests\' 
   for (const [w, h] of SCREENS) {
     const vp = vpOf(w, h), d = deviceClass(w, h), at = `${w}x${h}`;
     for (const id of IDS) assert.equal(panelPlace(id, vp, d).column, SURFACES[id].column, `${at} ${id}: its column`);
-    for (const id of ['treat', 'history', 'compare', 'why'] as const) {
+    for (const id of ['treat', 'compare', 'why'] as const) {
       const p = panelPlace(id, vp, d);
       assert.equal(p.rect.w, stdWidth(w), `${at} ${id}: the standard width`);
       if (w >= 1180) assert.equal(p.rect.w, PANEL_STD, `${at} ${id}: 420 px on a wide screen`);
     }
-    if (w === 844) assert.equal(panelPlace('history', vp, d).rect.w, Math.round(844 * 0.38), 'held sideways: 38 % of the screen');
+    if (w === 844) assert.equal(panelPlace('why', vp, d).rect.w, Math.round(844 * 0.38), 'held sideways: 38 % of the screen');
     const t = panelPlace('tests', vp, d);
     assert.deepEqual(t.rect, testsPlace(vp, d).rect, `${at}: Tests stands where its own rule puts it`);
     if (w >= 1366) assert.ok(t.rect.w >= 500 && t.rect.w <= 600, `${at}: Tests' wide tier (${t.rect.w})`);
@@ -37,7 +37,7 @@ test('the column is the surface table\'s, and the widths: 420 standard, Tests\' 
   }
 });
 
-test('every panel stands under the top bar and over the foot, inside the screen; the right column ends at the band\'s right edge; History is tall', () => {
+test('every panel stands under the top bar and over the foot, inside the screen; the right column ends at the band\'s right edge; the full-width Chart is tall', () => {
   for (const [w, h] of SCREENS) {
     const vp = vpOf(w, h), d = deviceClass(w, h), b = panelBand(vp, d), at = `${w}x${h}`;
     assert.equal(b.top, topBarH(vp, layoutClass(false)) + PANEL_TOP_GAP, `${at}: the band starts ${PANEL_TOP_GAP} px under the top bar`);
@@ -59,7 +59,7 @@ test('every panel stands under the top bar and over the foot, inside the screen;
 test('the step aside: a box moves left by exactly its step, never up or down, and the oldest has none', () => {
   for (const [w, h] of SCREENS) {
     const vp = vpOf(w, h), d = deviceClass(w, h);
-    for (const id of ['treat', 'history', 'compare', 'why'] as const) {
+    for (const id of ['treat', 'compare', 'why'] as const) {
       const at0 = placedBox(panelPlace(id, vp, d), 300), step = 432, at1 = placedBox(panelPlace(id, vp, d, { step }), 300);
       assert.equal(at0.x - at1.x, step, `${w}x${h} ${id}`);
       assert.deepEqual([at1.y, at1.w, at1.h], [at0.y, at0.w, at0.h]);

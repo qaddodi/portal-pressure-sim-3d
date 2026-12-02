@@ -175,3 +175,33 @@ export function hnePlateRgb(): { col: V3; dis: V3; gap: V3 } {
   const p = hnePalette();
   return { col: p.collD, dis: p.collM, gap: p.disse };
 }
+
+// ---- The portal triad's walls under a stain (kept in this file: the boot entry's file ceiling) ----
+// The portal triad's walls under a stain (Mohammad picked option A "walls by tissue", 2 Dec 2026, on the stain critique: "the triad can't be told apart under the stains").
+// On a slide the three tract vessels are told apart by their walls, not their colour: the portal venule a hairline wall round the largest lumen, the hepatic arteriole a thick
+// muscular coat about as wide as its small lumen, the bile ductule a ring of cuboidal cells whose nuclei bead it. Every lumen stays the pale empty lumen (white-vessels.md);
+// only the wall changes, in each stain's own colours. Gross keeps the live colours (the stain's amount is 0 there). One table: the vessels' shader (cel3d.ts MICRO_INK_*) reads it.
+
+export type WallTissue = 'vein' | 'muscle' | 'duct';
+/** Each wall's width under the stain as a share of its mouth's radius (k; 0: the part's own thin line), so it scales with the vessel, and the nuclei round a ductule's mouth (dots; 0: none).
+ *  A small muscular artery's media is about as thick as its lumen's radius; a ductule's cuboidal cells about half its radius. */
+export const WALL_TISSUE: Record<WallTissue, { k: number; dots: number }> = { vein: { k: 0, dots: 0 }, muscle: { k: 0.8, dots: 0 }, duct: { k: 0.5, dots: 7 } };
+/** The most mouths of one kind the shader looks for a ductule's centre among. */
+export const RET_CEN_MAX = 8;
+
+/** The tissues' colours under each stain. Muscle: eosin's deeper pink in H&E, the Masson's red (Biebrich scarlet) in the Trichrome, the denser brown-black framework under silver.
+ *  The ductule's cells: each stain's cytoplasm a touch deeper than the cords', with its nuclei (haematoxylin violet, Weigert's near-black, nuclear fast red). */
+export const WALL_TISSUE_HEX: Record<StainKind, { muscle: string; duct: string; nucleus: string }> = {
+  hne: { muscle: '#C04A7A', duct: '#D58AB2', nucleus: '#4A2C7A' },
+  trichrome: { muscle: '#A3223D', duct: '#C46A84', nucleus: '#2C2850' },
+  reticulin: { muscle: '#3E302A', duct: '#DFA2BA', nucleus: '#A84A6E' },
+};
+const K: readonly StainKind[] = ['hne', 'trichrome', 'reticulin'];
+const per = (f: (k: StainKind) => [number, number, number]) => Object.fromEntries(K.map((k) => [k, f(k)])) as Record<StainKind, [number, number, number]>;
+/** The walls' colours for the stains on screen (their shares, stainWeights): a vein's dark line (trichrome.ts WALL_INK), the muscle coat, the ductule's cells and nuclei. */
+export function wallTissueRgb(w: StainWeights): { vein: [number, number, number]; muscle: [number, number, number]; duct: [number, number, number]; nucleus: [number, number, number] } {
+  return {
+    vein: mixByStain(w, per(wallInkRgb)), muscle: mixByStain(w, per((k) => hex(WALL_TISSUE_HEX[k].muscle))),
+    duct: mixByStain(w, per((k) => hex(WALL_TISSUE_HEX[k].duct))), nucleus: mixByStain(w, per((k) => hex(WALL_TISSUE_HEX[k].nucleus))),
+  };
+}

@@ -4,7 +4,7 @@ import { calmedDays } from '../../engine/hales/portal/trail-calm.js';
 import type { Series } from '../bigtime/record.ts';
 import { drawable, stentDayOf, cutFrom } from '../bigtime/data.ts';
 import { MEASURE_OF } from '../bigtime/measures.ts';
-import { marksOf, type EntryIn, type MedBar } from '../bigtime/marks.ts';
+import { marksOf, entryInOf, type EntryIn, type MedBar } from '../bigtime/marks.ts';
 import type { Entry } from './model.ts';
 import { storyEntries, storyOf, CARD_READINGS, type Chapter, type ChapterStart, type Moment, type Tone } from './story.ts';
 import { STRIP_METRICS, type StripMetric } from './strip.ts';
@@ -64,7 +64,7 @@ export function viewOf(i: ViewIn): View {
   const series: Record<string, Series> = {}, metrics: StripMetric[] = [];
   const shown = new Set(drawable(i.hidden).map((m) => m.id));
   // (a stent is in from some day on: no HVPG after it, F-17; the courses before it keep theirs)
-  const stentDay = stentDayOf(i.tl.entries().map((e) => ({ day: e.day, params: e.snap ? e.snap.params : e.params })));
+  const stentDay = stentDayOf(i.tl.entries().map((e) => ({ day: e.day, at: e.at, params: e.snap ? e.snap.params : e.params })));
   const cutHv = (id: string, s: Series): Series | null => (MEASURE_OF[id]?.hide === 'trueHVPG' ? cutFrom(s, stentDay) : s);
   for (const m of STRIP_METRICS) {
     if (!shown.has(m.id)) continue;
@@ -91,9 +91,7 @@ export function viewOf(i: ViewIn): View {
   const hereM = (hereI >= 0 ? moments.find((m) => m.ids.includes(hereI)) : null) ?? moments[moments.length - 1]!;
   const marks = moments.filter((m): m is Extract<Moment, { type: 'key' }> => m.type === 'key').map((m) => ({ day: m.day, tone: m.head.tone }));
   // the medicines from every entry, the ones ahead included (the strip draws the whole course; the future part is veiled)
-  const ins: EntryIn[] = es.map((e) => ({
-    id: e.id, kind: e.kind, label: e.label, day: e.day, ...(e.sev ? { sev: e.sev } : {}), ...(e.keys ? { keys: e.keys } : {}), ...(e.action ? { action: true } : {}),
-    ...(e.snap ? { params: e.snap.params } : e.params != null ? { params: e.params } : {}) }));
+  const ins: EntryIn[] = es.map(entryInOf);
   const { meds } = marksOf(ins, i.labelsOf);
   const begin = es[0]?.day ?? 0;
   return {

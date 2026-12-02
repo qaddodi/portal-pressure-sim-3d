@@ -12,3 +12,8 @@ Question (2 Dec, ~1:05 AM UTC): "do you think we should make the trichrome and H
 Coloured wall rings (C), real walls and red cells (D). Mock D's notes: H&E pink a little hot against a real slide; H&E has no dark-look lightness shift.
 
 Pinned by `tests/white-vessels.test.ts` and `tests/reticulin.test.ts`.
+
+## Walls by tissue (option A, picked by Mohammad, 2 Dec 2026, on the stain critique: the triad could not be told apart under the stains)
+- Lumens stay pale and empty. The walls tell the triad apart, as on a slide: the portal venule keeps the thin dark line; the hepatic arteriole wears a thick muscle coat (0.8 of its mouth's radius on screen, never under its line), in the stain's muscle colour (H&E #C04A7A, Trichrome red #A3223D, Reticulin dark framework #3E302A); the bile ductule a ring of cuboidal cells (0.5 of its radius) in the stain's cell colour (#D58AB2, #C46A84, #DFA2BA) beaded by 7 nuclei (#4A2C7A, #2C2850, nuclear fast red #A84A6E). The lymphatic and the central vein keep the thin line.
+- One table, `src/scene/lobule/trichrome.ts` (its walls by tissue section); the vessels' ink shader (`cel3d.ts` MICRO_INK_*: uRetWallK, uRetWallR, uRetDots) reads it. Gross is unchanged. `tests/wall-tissue.test.ts`.
+- Not built: the neighbouring lobules' tile (blurred) keeps its plain pale lumens.

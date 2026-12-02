@@ -5,4 +5,4 @@
 // shell's own sheets (History, Compare, Why?, the Guide, the timeline chart, Search). tests/sheet-over-pill.test.ts holds it to surface/kinds.ts.
 import { MENU_IDS } from '../surface/menu-head.ts';
 
-export const SHEETS_OVER_PILL: ReadonlySet<string> = new Set([...MENU_IDS, 'search', 'history', 'compare', 'why', 'guide', 'timeline']);
+export const SHEETS_OVER_PILL: ReadonlySet<string> = new Set([...MENU_IDS, 'search', 'compare', 'why', 'guide', 'timeline']);

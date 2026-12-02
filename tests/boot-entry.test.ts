@@ -130,6 +130,11 @@ test('the sheets (menu, Settings, Search, History, the timeline chart, Why, the 
   assert.deepEqual([ok.ready(), ok.get()], [false, null]);
 });
 
+test('the Guide dialog\'s code is read in with the sheets: the keys open it through the store, not by importing it', () => {
+  // (useKeys imported HelpSheets.tsx for a one-line openGuide and brought nine files of dialog, menu and icon code into the boot entry; openGuide lives in the shell store)
+  assert.ok(!files.includes('src/ui/shell/HelpSheets.tsx'), chain('src/ui/shell/HelpSheets.tsx'));
+});
+
 test('the boot entry stays within its file budget (what a normal load parses and runs before the first picture)', () => {
   // A change that makes this fail has pulled something in that the first picture does not draw: load it with a dynamic import (ui/shell/sheets-load.ts + SheetsSlot.tsx is the pattern; boot/lazy-part.ts
   // makes the loader). `node scripts/boot-graph.mjs` names the parts that would take the most files with them. Do not raise the ceiling.
