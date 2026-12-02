@@ -6,6 +6,7 @@ import {
   FIT_K, IDENTITY, K_MAX, K_MIN, type Pt, type Rect, anchorAt, clamp, hardPan, homePan, limitK, panFor, restingView, sameView, softK, softPan, unsoftPan, zoomAbout,
 } from './view.ts';
 import { createWheelGlide, isPadWheel } from './wheel-glide.ts';
+import { TAP_SLOP_TOUCH, TAP_SLOP_MOUSE, DOUBLE_TAP_MS, DOUBLE_TAP_PX, HOLD_MS } from '../../ui/surface/gesture.ts';
 
 // The figure's gestures, on every device. The 2D app's pan and zoom, ported number for number (src/ui/stage-gestures.js there): zoom about the pointer,
 // the soft limits and their spring-back, the rubber band past the figure, the flick, the wheel glide, the trackpad's pinch and two-finger scroll, a double click.
@@ -78,10 +79,9 @@ export interface GestureHost {
   context(x: number, y: number, touch?: boolean): void;
 }
 
-export const TAP_SLOP_TOUCH = 8, TAP_SLOP_MOUSE = 4;
-export const DOUBLE_TAP_MS = 320, DOUBLE_TAP_PX = 30;
-/** A finger held this long without moving turns from a pan into a turn and tilt of the camera (owner, 25 Nov: "if I hold my finger without moving ... tilting rather than panning"). */
-export const HOLD_MS = 380;
+// (the tap, double tap and hold are the gesture table's, ui/surface/gesture.ts, one set for the figure and every other recogniser. HOLD_MS: a finger held this
+// long without moving turns from a pan into a turn and tilt of the camera, owner 25 Nov: "if I hold my finger without moving ... tilting rather than panning")
+export { TAP_SLOP_TOUCH, TAP_SLOP_MOUSE, DOUBLE_TAP_MS, DOUBLE_TAP_PX, HOLD_MS };
 /** One-finger zoom after a double tap (Google Maps): the zoom's log per pixel of slide; sliding down zooms in, up zooms out. */
 export const DZOOM_PER_PX = 0.007;
 /** A touch that starts this close to the screen's edge is the system's (the 2D app's systemEdge). */

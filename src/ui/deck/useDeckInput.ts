@@ -10,8 +10,8 @@ import { W } from './words.ts';
 import { createLaser, type Laser } from './laser.ts';
 import './laser.css';
 
-const OWNERS = 'button, a[href], [role="button"], [role="radio"], [role="tab"], [role="switch"], [tabindex="0"]';
-const ARROW_OWNERS = 'input, select, textarea, [contenteditable], [role="slider"], [role="separator"], [role="menu"], [role="menuitem"], [role="listbox"], [role="option"], [role="radiogroup"], [role="tablist"], [role="spinbutton"]';
+// (which controls keep Enter and the arrows: the gesture table, surface/gesture.ts)
+const OWNERS = `${PRESSES}, [tabindex="0"]`;
 
 // Whether the person is using the keyboard to move about: a press, touch or click turns it off, a Tab turns it on (a clicker's Space after a mouse click is still the talk's).
 let keyboardNav = true;
@@ -38,8 +38,8 @@ export function useDeckInput() {
       const t = e.target as HTMLElement | null;
       const ownsEnter = keyboardNav && !!t?.closest?.(OWNERS) && !!t.matches?.(':focus-visible');
       const a = clickerKey(e, {
-        digits, jumpOpen: ui.jump, wallet: !!ui.boxes.strip, controlOwnsEnter: ownsEnter, controlOwnsArrows: !!t?.closest?.(ARROW_OWNERS),
-        inField: !!t?.closest?.('input, textarea, select, [contenteditable="true"]'), stops: ui.stops.length,
+        digits, jumpOpen: ui.jump, wallet: !!ui.boxes.strip, controlOwnsEnter: ownsEnter, controlOwnsArrows: !!t?.closest?.(ARROW_KEYS),
+        inField: keyTarget(t) === 'text' || keyTarget(t) === 'range', stops: ui.stops.length,
       });
       if (!a) return;
       e.preventDefault(); e.stopImmediatePropagation();
@@ -54,6 +54,7 @@ export function useDeckInput() {
 
 import { useDialogs } from './dialogs.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
+import { PRESSES, ARROW_KEYS, keyTarget } from '../surface/gesture.ts';
 const useDialogOpen = () => !!useDialogs.getState().dialog;
 
 function carryOut(a: ClickAct, ui: ReturnType<typeof useUi.getState>, sh: ReturnType<typeof useShell.getState>, laser: Laser, d: { digits(): string; set(v: string): void; clear(): void }): void {

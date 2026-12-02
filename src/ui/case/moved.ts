@@ -3,9 +3,10 @@
 import { useEffect, useState } from 'react';
 import { useShell } from '../shell/store.ts';
 import type { ViewId } from '../shell/views.ts';
+import { TAP_SLOP_TOUCH } from '../surface/gesture.ts';
 
-/** a drag shorter than this is a tap (the gestures' own slop for a touch, scene/gesture/controller.ts) */
-const SLOP = 8;
+/** a drag shorter than this is a tap (the gesture table's slop for a touch, surface/gesture.ts) */
+const SLOP = TAP_SLOP_TOUCH;
 
 /** True once the figure has been moved at the stop `key` (its shot's view `view`); `reset` takes it back to false (Back to this view). Listens only while `on`. */
 export function useFigureMoved(key: string, view: ViewId | null, on: boolean): [boolean, () => void] {

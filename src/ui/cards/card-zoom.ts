@@ -11,6 +11,7 @@ import { clock as theClock, type Clock, type FrameInfo, type Hold, clock, DOM } 
 import { easeArrive } from '../../clock/tween.ts';
 import type { Layout } from '../layout/rules2d.ts';
 import { zoomKHold, zoomKRelease, type ZoomHolder } from './zoom-k.ts';
+import { CONTROLS } from '../surface/gesture.ts';
 export { zoomKOf, onZoomK } from './zoom-k.ts';
 
 export const ZOOM_MAX = 2.2, ZOOM_MIN = 1.2, ZOOM_MS = 520, SHUT_MS = 440;
@@ -35,7 +36,8 @@ export function zoomPlan(card: Box, area: Box, margin = zoomMargin(area)): Cur |
 }
 
 /** What a tap leaves alone: controls, and anything drawn to be pressed. */
-export const LIVE = 'a[href], button, input, select, textarea, label, summary, [role="button"], [role="slider"], [role="tab"], [role="switch"], [role="checkbox"], [contenteditable="true"], .range-wrap, .pz-lip, [data-no-zoom]';
+// (every control in the gesture table, surface/gesture.ts, the slider's whole row among them: a press just off its dot is the slider's, never a zoom)
+export const LIVE = `${CONTROLS}, .pz-lip, [data-no-zoom]`;
 /** Whether a tap that came down on `target` (inside `card`) is on an empty part of the card, so it zooms it. */
 export function emptyTap(target: EventTarget | null, card: Element): boolean {
   for (let n = target as Element | null; n && n !== card; n = n.parentElement) {

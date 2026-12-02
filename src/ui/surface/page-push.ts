@@ -11,6 +11,7 @@ import { follow, glide, type Glide } from '../menu/motion.ts';
 import { reduced, D_FLIP } from '../a11y/motion.ts';
 
 import { clock } from '../../clock/frame.ts';
+import { ownsDrag, AXIS_AT } from './gesture.ts';
 export const PAGE_AWAY = 0.3;   // (how far, as a share of the page's width, what it covers slides back as the page comes in)
 
 export interface Push { pop(v?: number): void; at(): number; popped(): boolean; dispose(): void }
@@ -82,14 +83,14 @@ export function pushPage(page: HTMLElement, away: HTMLElement[], width: number, 
   page.style.touchAction = 'pan-y';
   const down = (e: PointerEvent) => {
     s = null;
-    if (popped || e.pointerType === 'mouse' || !e.isPrimary || (e.target as HTMLElement).closest?.('input[type="range"], textarea, [contenteditable]')) return;
+    if (popped || e.pointerType === 'mouse' || !e.isPrimary || ownsDrag(e.target as Element)) return;
     s = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, trail: [], t: 0, dx: 0 };
   };
   const drag = (e: PointerEvent) => {
     if (!s || e.pointerId !== s.id || popped) return;
     if (!s.on) {
       const dx = e.clientX - s.x, dy = e.clientY - s.y;
-      if (Math.hypot(dx, dy) < 8) return;
+      if (Math.hypot(dx, dy) < AXIS_AT) return;
       if (!(dx > 0 && dx > Math.abs(dy) * 1.2)) { s = null; return; }   // (a scroll, or a drag the other way: not this page's)
       run?.stop(); run = null;   // (caught while it is still coming in: the finger takes it from where it stands)
       backTo(1);
