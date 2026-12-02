@@ -117,6 +117,12 @@ export function figureSubmenu(show: readonly ShowRowId[], st: CmShowState): CmGr
 }
 /** The submenus by the id of the row that opens them. Each takes what the menu knows now and returns its groups (empty: nothing to open). */
 export const SUBMENUS: Record<string, (show: readonly ShowRowId[], st: CmShowState) => CmGroup[]> = { layers: figureSubmenu };
+/** How the two panes stand while a submenu is open or not: the track's place (the list, or one pane left to the submenu), which pane waits inert (and fades), and the height the list glides to.
+ *  Both panes are always in the page, so opening and Back are slides and a height glide, never a mount (owner, 2 Dec 2026: "submenus should always be a transition NEVER pop"). */
+export function submenuPose(page: string | null, heights: { main: number | null; sub: number | null }): { track: 'main' | 'sub'; mainInert: boolean; subInert: boolean; height: number | null } {
+  return { track: page ? 'sub' : 'main', mainInert: !!page, subInert: !page, height: page ? heights.sub : heights.main };
+}
+
 /** What a Show row of the submenu does (its id after "show:"): flip a switch to the other state, pick a stain, or go to Settings. Pure, so the menu and the test read the one rule. */
 export type CmShowAct = { do: 'switch'; key: 'collaterals' | 'zones' | 'lymph' | 'bile'; on: boolean } | { do: 'stain'; pick: (typeof STAIN_ORDER)[number] } | { do: 'settings' };
 export function showAct(what: string, st: CmShowState): CmShowAct | null {
