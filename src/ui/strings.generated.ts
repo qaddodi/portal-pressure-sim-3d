@@ -2043,10 +2043,6 @@ export const UI = {
    "name": "Pressure"
   },
   {
-   "id": "scope",
-   "name": "Pressure over time"
-  },
-  {
    "id": "hvpg",
    "name": "IR (HVPG)"
   },

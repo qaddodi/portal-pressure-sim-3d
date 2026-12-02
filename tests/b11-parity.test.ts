@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BUILT_PANES, PANES, TABS, tabOf, PANE_ORDER, shortName, tinyName } from '../src/ui/tests/panes.ts';
+import { BUILT_PANES, PANES, TABS, PANE_ORDER, shortName, tinyName } from '../src/ui/tests/panes.ts';
 import { claims } from '../src/parity/b11.ts';
 import { testsPlace, sideWidth, roomWith } from '../src/ui/tests/place.ts';
 import { freeRoom } from '../src/ui/shell/room.ts';
@@ -10,11 +10,11 @@ import { deviceClass } from '../src/ui/layout/device.ts';
 const layer = readFileSync(new URL('../src/ui/tests/TestsLayer.tsx', import.meta.url), 'utf8');
 const panesDir = readFileSync(new URL('../src/ui/tests/panes.ts', import.meta.url), 'utf8');
 
-test('the tabs are the 2D dock\'s: nine instruments, Over time under Pressure, the 2D short names', () => {
-  assert.deepEqual(PANE_ORDER, ['profile', 'scope', 'hvpg', 'doppler', 'endoscopy', 'abdomen', 'fibroscan', 'readouts', 'trials']);
-  assert.deepEqual(TABS, PANE_ORDER.filter((id) => id !== 'scope'));
-  assert.equal(tabOf('scope'), 'profile');
-  assert.equal(PANES.scope.name, 'Pressure over time');
+test('the tabs are the 2D dock\'s: eight instruments, one tab each (Over time left Pressure for the Chart), the 2D short names', () => {
+  assert.deepEqual(PANE_ORDER, ['profile', 'hvpg', 'doppler', 'endoscopy', 'abdomen', 'fibroscan', 'readouts', 'trials']);
+  assert.deepEqual(TABS, PANE_ORDER);
+  assert.equal(PANES.profile.name, 'Pressure');
+  assert.equal(shortName('profile'), 'Pressure');
   assert.equal(PANES.hvpg.name, 'IR (HVPG)');
   assert.equal(shortName('hvpg'), 'IR');
   assert.equal(tinyName('endoscopy'), 'Scope');

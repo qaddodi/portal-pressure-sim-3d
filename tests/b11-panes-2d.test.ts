@@ -40,8 +40,6 @@ test('every pane\'s view is 2D\'s .instrument-view with its data-pane, and its s
     ['src/ui/tests/fibro/FibroPane.tsx', [/className="pressure-switch fs-organ" role="group" aria-label="Organ" style=\{\{ position: 'relative', zIndex: 2, flex: 'none', minHeight: 30 \}\}/, /className=\{host\.view\} data-pane="fibroscan"/, /className="chart-box fibroscan-box"/, /className="kv compact fs-key" style=\{\{ flex: 'none' \}\} aria-label="Cut-offs, kPa"/]],
     ['src/ui/tests/endo/EndoPane.tsx', [/className="pressure-switch" role="group" aria-label=\{W\.switchAria\}/, /className=\{host\.view( \+ \(ghost \? ' endo-ghost' : ''\))?\} data-pane="endoscopy"/, /className="endo-stage"/, /className="chart-box square"/, /className="btn primary"/]],
     ['src/ui/tests/abdomen/AbdomenPane.tsx', [/className=\{`ab \$\{host\.view\}`\} data-pane="abdomen" data-belly="84"/, /className="ab-vol-l"><div className="ab-trend"/, /className="ab-belly"/, /className="ab-belly-fill" style=\{\{ translate: riseTxt\(v\.fill\) \}\}/, /className="ab-big"/, /className="ab-rate" data-dir=\{v\.rateDir\}/, /className="ab-dial-box svg-gl-box"/, /className="ab-iap-fill" data-sev=\{v\.iapSev\} style=\{\{ translate: slideTxt\(v\.iapFill\) \}\}/, /<I n="drop" \/>/, /<I n="pill" \/>/, /ab-dp-alb\$\{warn \? ' ab-warn' : ''\}/]],
-    ['src/ui/tests/trace/OverTimePane.tsx', [/className=\{`pt \$\{host\.view\}`\} data-pane="scope"/, /className="chart-box pt-box"/, /className="seg pt-range"/]],
-    ['src/ui/tests/trace/PressureTab.tsx', [/className="pressure-switch" role="group" aria-label="Pressure view"/]],
     ['src/ui/tests/profile/ProfilePane.tsx', [/className=\{host\.view\} data-pane="profile"/]],
     ['src/ui/tests/doppler/DopplerPane.tsx', [/className="dop instrument-view" data-pane="doppler"/, /className="chart-box dark dop-box"/]],
     ['src/ui/trials/TrialsPane.tsx', [/className="instrument-view trials-view" data-pane="trials" data-mode=\{mode\}/, /className="pressure-switch" role="group" aria-label="Trials view"/, /className="ps-btn" data-view=\{v\}/, /className="tr-body"/]],
@@ -54,14 +52,14 @@ test('every pane\'s view is 2D\'s .instrument-view with its data-pane, and its s
 
 test('no pane carries a class or a stylesheet of ours for its layout: the invented rules are gone', () => {
   for (const gone of ['src/ui/tests/abdomen/abdomen.css', 'src/ui/tests/fibro/fibro.css', 'src/ui/tests/endo/endo.css', 'src/ui/tests/endo/wall.copied.css', 'src/ui/tests/doppler/doppler.css']) assert.ok(!existsSync(new URL(`../${gone}`, import.meta.url)), `${gone} is gone`);
-  const tsx = ['ir/IrPane.tsx', 'ir/TipsView.tsx', 'ir/CurvesView.tsx', 'ir/CompareView.tsx', 'ir/Monitor.tsx', 'ir/HandOver.tsx', 'fibro/FibroPane.tsx', 'endo/EndoPane.tsx', 'endo/GastricView.tsx', 'endo/EusPpg.tsx', 'abdomen/AbdomenPane.tsx', 'trace/OverTimePane.tsx', 'trace/PressureTab.tsx', 'profile/ProfilePane.tsx', 'doppler/DopplerPane.tsx']
+  const tsx = ['ir/IrPane.tsx', 'ir/TipsView.tsx', 'ir/CurvesView.tsx', 'ir/CompareView.tsx', 'ir/Monitor.tsx', 'ir/HandOver.tsx', 'fibro/FibroPane.tsx', 'endo/EndoPane.tsx', 'endo/GastricView.tsx', 'endo/EusPpg.tsx', 'abdomen/AbdomenPane.tsx', 'profile/ProfilePane.tsx', 'doppler/DopplerPane.tsx']
     .map((f) => [f, read(`src/ui/tests/${f}`)] as const);
   const OURS = /\b(t-seg|fs-pane|fs-box|fs-bar|ir-pane|ir-side|pt-tab|pt-stack|en-view|en-wall|en-stage|en-pic|en-side|en-band|ir-stent-line)\b|className="en"/;
   for (const [f, src] of tsx) assert.doesNotMatch(src, OURS, `${f} has a class of ours`);
   // a pane never nests a second .dock-pane (a size container: it collapsed), and never sets the card's padding itself
   for (const [f, src] of tsx) { assert.doesNotMatch(src, /className="dock-pane"/, `${f} nests a .dock-pane`); assert.doesNotMatch(src, /padding/i, `${f} sets a padding`); }
   // what is left of the panes' own stylesheets lays nothing out
-  for (const f of ['src/ui/tests/ir/ir.css', 'src/ui/tests/trace/trace.css']) {
+  for (const f of ['src/ui/tests/ir/ir.css']) {
     for (const [sel, body] of rulesOf(read(f))) { if (sel.startsWith('@')) continue; assert.doesNotMatch(body, /\b(display|padding|margin|gap|flex|grid|width|height)\s*:/, `${f}: ${sel} lays out`); }
   }
   assert.doesNotMatch(read('src/ui/tests/tests.css'), /\.t-seg/);
@@ -74,10 +72,10 @@ test('the chart\'s place in its box is 2D\'s canvas rules with `canvas` rewritte
   assert.match(css, /\.instrument-workspace :is\(\.dop-box, \.hvpg-box, \.fibroscan-box\) > \.cv \{ inset: auto; left: var\(--cv-l\); top: var\(--cv-t\); margin: 0; width: var\(--cv-w\); height: var\(--cv-h\);/);
   assert.doesNotMatch(css.split('\n').slice(1).join('\n'), /\bcanvas\b|\.pz\b|\.pz-/);
   // each instrument's box holds a .cv, and the chart is drawn at the height the stylesheet gave it (the handed height only until the box has one)
-  for (const f of ['ir/Monitor.tsx', 'fibro/FibroPane.tsx', 'endo/EndoPane.tsx', 'endo/GastricView.tsx', 'trace/OverTimePane.tsx', 'profile/ProfilePane.tsx', 'doppler/DopplerPane.tsx']) assert.match(read(`src/ui/tests/${f}`), /<Cv at=\{cv\.ref\}>/, `${f} draws into a .cv`);
+  for (const f of ['ir/Monitor.tsx', 'fibro/FibroPane.tsx', 'endo/EndoPane.tsx', 'endo/GastricView.tsx', 'profile/ProfilePane.tsx', 'doppler/DopplerPane.tsx']) assert.match(read(`src/ui/tests/${f}`), /<Cv at=\{cv\.ref\}>/, `${f} draws into a .cv`);
   assert.equal(cvHeight(0, 212.4), 212); assert.equal(cvHeight(263, 212), 263);
   // in the Tests card no box is handed a height inline (2D sizes it: a share of the card, a shape); only a slide's card, which has no 2D wrapper yet, keeps the handed one
-  for (const f of ['ir/Monitor.tsx', 'fibro/FibroPane.tsx', 'trace/OverTimePane.tsx', 'profile/ProfilePane.tsx', 'doppler/DopplerPane.tsx']) assert.doesNotMatch(read(`src/ui/tests/${f}`), /style=\{\{ height: h \}\}/, `${f} sets its box's height inline`);
+  for (const f of ['ir/Monitor.tsx', 'fibro/FibroPane.tsx', 'profile/ProfilePane.tsx', 'doppler/DopplerPane.tsx']) assert.doesNotMatch(read(`src/ui/tests/${f}`), /style=\{\{ height: h \}\}/, `${f} sets its box's height inline`);
 });
 
 test('every container the panes\' 2D container queries ask for is on 2D\'s own element in the card', () => {
@@ -94,7 +92,7 @@ test('every container the panes\' 2D container queries ask for is on 2D\'s own e
   // the side card says one column the way 2D does (.instrument-workspace.side { --one-col: 1 }), and the card hands 2D's two sizes to its panes
   assert.match(layer, /side \? ' side' : ''/); assert.match(layer, /--plot-h/); assert.match(layer, /--square-size/);
   // nothing of ours overrides a container on the card or the pane
-  for (const f of ['src/ui/tests/tests.css', 'src/ui/tests/ir/ir.css', 'src/ui/tests/trace/trace.css']) assert.doesNotMatch(read(f), /container(-type|-name)?\s*:/, `${f} sets a container`);
+  for (const f of ['src/ui/tests/tests.css', 'src/ui/tests/ir/ir.css']) assert.doesNotMatch(read(f), /container(-type|-name)?\s*:/, `${f} sets a container`);
 });
 
 test('the belly\'s fluid and the pressure bar are written as 2D writes them (translate only)', () => {

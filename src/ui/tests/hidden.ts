@@ -3,7 +3,7 @@
 // (store.js `showHvpg`, now fixed true), so what is left hidden in Explore is a Budd-Chiari patient's: the hepatic veins take no catheter (pressure-cuts.js hvBlocked), so the true HVPG
 // stays unmeasured whatever else is set, on a slide too (27 Nov: "Not measurable" on every surface; the set then also holds HV_BLOCKED, so a pane says
 // "Not measurable", not "Not measured"). A Presenter slide otherwise shows the figures as they are. Every Tests pane reads this one set (the Pressure chart and its three figures, the Readouts, the
-// Trials card, Over time), so they say "not measured" together.
+// Trials card and the beat card of a slide), so they say "not measured" together.
 import { hvpgBlockedBy, stentedBy, HV_STENTED } from '../../engine/hv-flag.ts';
 import { create } from 'zustand';
 import { useShell } from '../shell/store.ts';

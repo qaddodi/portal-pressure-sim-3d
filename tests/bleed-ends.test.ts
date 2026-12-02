@@ -30,6 +30,6 @@ test('every bleed is stopped within a few days of its rupture, and no kept model
 
 test('a course whose bleed nothing ends is an error the generator stops on, never a stomach full of blood', () => {
   const brto = COURSES.find((c) => c.id === 'hist-brto')!;
-  const noEnd: Course = { ...brto, steps: brto.steps.map((s) => { const { stopsBleed: _, ...rest } = s; return rest; }) };
+  const noEnd: Course = { ...brto, steps: brto.steps.filter((s) => s.id !== 'glue') };
   assert.throws(() => playCourse(noEnd), /still going on/);
 });

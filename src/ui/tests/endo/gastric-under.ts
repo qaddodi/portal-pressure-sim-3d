@@ -3,7 +3,9 @@
 // they change, sized by the varix and weighted by how much of each type shows.
 //
 // The march is drawn into a texture once and copied while its inputs hold (the same program with uCopy): a bleed's jet animating over the field, a sheet gliding, costs one copy a frame.
-import type { Under } from '../../charts/gl.ts';
+// The texture is written only through drawIntoTexture (charts/gl.ts), which takes it off every unit and puts the chart's own target back by name (2 Dec: reading the bound framebuffer AFTER
+// binding the new one to attach it sent the copy back into the texture it read, a feedback loop, and the field stayed black).
+import { drawIntoTexture, type Under } from '../../charts/gl.ts';
 import { GASTRIC_PROGRAM, takeWarm } from '../../../boot/warm-programs.ts';
 import { fieldBox } from './scope-geometry.ts';
 import { CASTS, GASTRIC_VS, MAX_PIECES, SPOTS, gastricShaderSource } from './gastric-shader.ts';
@@ -145,9 +147,11 @@ export function gastricUnder(read: () => GastricDraw | null, onFail: () => void 
           g.bindTexture(g.TEXTURE_2D, b.prev);
           g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, side, side, 0, g.RGBA, g.UNSIGNED_BYTE, null);
           g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.NEAREST); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.NEAREST);
+          g.bindTexture(g.TEXTURE_2D, null);
           b.fbo = g.createFramebuffer()!;
           g.bindFramebuffer(g.FRAMEBUFFER, b.fbo);
           g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, b.prev, 0);
+          g.bindFramebuffer(g.FRAMEBUFFER, null);
           b.side = side;
         }
         inp = gastricInputs(s, inp);
@@ -158,15 +162,7 @@ export function gastricUnder(read: () => GastricDraw | null, onFail: () => void 
         g.uniform1f(b.U.uRed!, s.red); g.uniform1f(b.U.uGlue!, s.glue); g.uniform1f(b.U.uBleed!, s.blood);
         g.uniform4i(b.U.uRange!, ...inp.range); g.uniform4fv(b.U.uVB!, inp.bounds); g.uniform4fv(b.U.uCast!, inp.cast); g.uniform4fv(b.U.uSpot!, inp.spot);
         g.uniform4f(b.U.uTrail!, ...inp.trail);
-        const was = g.getParameter(g.FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
-        const scissor = g.isEnabled(g.SCISSOR_TEST), stencil = g.isEnabled(g.STENCIL_TEST);
-        g.disable(g.SCISSOR_TEST); g.disable(g.STENCIL_TEST);
-        g.bindFramebuffer(g.FRAMEBUFFER, b.fbo);
-        g.viewport(0, 0, side, side);
-        draw(false, 0, 0);
-        g.bindFramebuffer(g.FRAMEBUFFER, was);
-        if (scissor) g.enable(g.SCISSOR_TEST);
-        if (stencil) g.enable(g.STENCIL_TEST);
+        drawIntoTexture(g, b.fbo!, b.prev, side, () => draw(false, 0, 0));
         b.key = key;
       }
       // (then the copy, into the chart's square; GL counts rows from the bottom)

@@ -34,7 +34,6 @@ test('the background slot waits on motion holds only', () => {
 const STEADY: Record<string, string> = {
   'src/ui/tests/doppler/DopplerPane.tsx': "clock.hold('doppler', { steady: true, draws: 'dom' })",
   'src/ui/charts/vitals/VitalsCard.tsx': "clock.hold('vitals', { steady: true, draws: 'dom' })",
-  'src/ui/tests/trace/OverTimePane.tsx': "clock.hold('trace', { steady: true, draws: 'dom' })",
   'src/ui/tests/slide/BeatCard.tsx': "clock.hold('beat-card', { steady: true, draws: 'dom' })",
   'src/ui/tests/fibro/FibroPane.tsx': "clock.hold(TAG, { steady: true, draws: 'dom' })",
 };

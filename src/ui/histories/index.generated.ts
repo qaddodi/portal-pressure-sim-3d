@@ -1513,17 +1513,17 @@ export const HISTORIES: readonly HistoryMeta[] = [
    23.3,
    23.3,
    23.3,
-   23,
+   23.1,
    24.8,
    24.4,
-   23.9,
+   24,
    20.1,
-   19.8,
+   19.9,
    19.6,
    19.4,
    19.2,
    19.1,
-   19.1,
+   19.2,
    19.1,
    19,
    18.9,
@@ -1541,7 +1541,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
    18.8,
    18.8,
    18.8,
-   18.9,
+   18.8,
    18.9,
    18.9,
    18.9,
@@ -1761,10 +1761,12 @@ export const HISTORIES: readonly HistoryMeta[] = [
      "lens": "flow",
      "look": [
       {
-       "tool": "scope",
+       "tool": "chart",
        "label": "Pressure over time",
        "pane": {
-        "range": "days"
+        "chart": {
+         "preset": "days"
+        }
        }
       }
      ]
@@ -1787,10 +1789,12 @@ export const HISTORIES: readonly HistoryMeta[] = [
      "lens": "flow",
      "look": [
       {
-       "tool": "scope",
+       "tool": "chart",
        "label": "Pressure over time",
        "pane": {
-        "range": "days"
+        "chart": {
+         "preset": "days"
+        }
        }
       }
      ]

@@ -19,8 +19,10 @@ import { paceOf, scaleWord, type Pace } from './pace.ts';
 import { TRACE_KEY_OF } from './measures.ts';
 import { startFrom } from './data.ts';
 import type { Band, RecordSource, Visit } from './reader-types.ts';
-import { asBand, capPoints, clockWord, decimalsFor, lengthWord, maxBinFor, meanChoice, placeWords, showsEkg, SMOOTH_S, ticksOf, trailingMean, wordW, DAY_S, type AxisWord } from './lod.ts';
+import { asBand, bucketBand, secPerPx, smoothFor } from './lod.ts';
+import { capPoints, clockWord, decimalsFor, lengthWord, maxBinFor, meanChoice, placeWords, showsEkg, SMOOTH_S, ticksOf, trailingMean, wordW, DAY_S, type AxisWord } from './lod.ts';
 import { ekgLane, type EkgIn } from './ekg-lane.ts';
+import { BASELINE_EM } from '../charts/text-layer.ts';
 
 export interface BigIn {
   /** the record by measure id, in the record's own units (a pressure in mmHg, ascites in L, the shunt as 0..1) */
@@ -179,12 +181,28 @@ export function wrap2(t: string, fs: number, limit = 96): string[] {
 }
 
 /** the room left of the plot (the lane's numbers) and right of it, by the chart's width: the strip under it keeps the same */
-export const leadOf = (w: number): { L: number; R: number } => (w < 560 ? { L: 38, R: 8 } : { L: 40, R: 12 });
+/** the room left of the plot is also at least a lane's widest number ("000") and its margins at the words' size `fs`: a tablet's bigger type never runs a lane's numbers past the card's left edge */
+export const leadOf = (w: number, fs = 12): { L: number; R: number } => {
+  const base = w < 560 ? { L: 38, R: 8 } : { L: 40, R: 12 };
+  return { L: Math.max(base.L, Math.ceil(measure('000', fs, 400) + 10)), R: base.R };
+};
 
-export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
+/** the EKG lane's beats: the caller's, else the record's own for a window the lane shows in (a second of beats either side, so the waves at the edges are whole); none while no beat has been kept */
+function ekgOf(inp: BigIn): EkgIn | null {
+  if (inp.ekg) return inp.ekg;
+  const [a, b] = inp.win, rec = inp.rec;
+  if (!rec?.beats || !showsEkg(b - a)) return null;
+  const beats = rec.beats(a - 2 / DAY_S, b + 2 / DAY_S);
+  return beats.length > 1 ? { beats, hr: rec.hr?.() ?? 70 } : null;
+}
+
+export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
+  const inp: BigIn = { ...inp0, ekg: ekgOf(inp0) };
   const pal = c.pal, fs = Math.max(12, c.type.sm), W = Math.max(120, Math.round(c.w)), H = Math.max(160, Math.round(inp.h));
   const phone = W < 560;
-  const { L, R } = leadOf(W), plotW = W - L - R;
+  // an event row's height and its first baseline follow the words' size (a tablet's type is bigger than 12 px): the first row's letters never rise above the card (the nightly walk's iPad finding)
+  const rowH = Math.max(ROW_H, Math.ceil(fs * 1.35)), base0 = Math.max(12, Math.ceil(fs * BASELINE_EM) + 2);
+  const { L, R } = leadOf(W, fs), plotW = W - L - R;
   const [x0, x1] = inp.win, span = Math.max(1e-6, x1 - x0);
   // the days are paced by their events (pace.ts): X and dayAt look through the window onto one axis whose scale is constant inside each piece
   const visits = inp.visits ?? inp.rec?.visits() ?? [];
@@ -216,7 +234,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       let r = 0; while (end[r] != null && end[r]! > x - 8) r++;
       end[r] = x + w; placed.push({ e, x, r, w });
     }
-    top = 6 + Math.max(2, end.length) * ROW_H + 8;
+    top = 6 + Math.max(2, end.length) * rowH + 8;
   } else {
     // a phone sets each label at 45°, reading up and to the right from its line (owner, 24 Nov). A label is one line unless it would stand taller than the band's cap, then two.
     // Labels whose lines are closer than a text line apart cannot all be read: they merge into one "+N" tick at the first of them, and a tap on it opens that group (its labels are then lifted along their lines until none overlaps).
@@ -432,7 +450,17 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     const hvAt = readOf('hvpg', inp.hvpg, at);
     const hv = g.s.zone && !stentAt(at) ? [{ name: HVPG.name, val: hvAt == null ? null : hvAt.toFixed(1).replace('-', '−'), ink: inkOf(pal, HVPG.tok) }] : [];
     const parts: { name: string; val: string | null; ink: Rgba }[] = [...hv, ...g.s.ms.map((m) => { const v = readOf(m.id, inp.series[m.id], at); return { name: m.id === 'ppg' && stentAt(at) ? PSG.short : m.short, val: v == null ? null : m.words(v), ink: inkOf(pal, m.tok) }; })];
-    for (const p of parts) {
+    // a title is one line: a part goes in only while it (name, and the reading under the crosshair) fits the card with room left for the "+N" that says how many more there are;
+    // the rest is the crosshair's dots and the list (the nightly walk's phone finding: SV and SMV ran past the card)
+    const room = W - 6, more = (n: number) => `+${n}`;
+    const need = (p: { name: string; val: string | null }) => measure(`${p.name} `, fs, 500) + (p.val && inp.cursor != null ? measure(p.val, fs, 600) : 0);
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i]!, left = parts.length - i - 1, tail = left ? measure(more(left), fs, 600) + 6 : 0;
+      if (x + need(p) + tail > room && i > 0) {
+        const n = parts.length - i, mw = measure(more(n), fs, 600);
+        say({ x: Math.min(x, room - mw), y: g.t + 14, s: more(n), color: t2, weight: 600 }); blockText(Math.min(x, room - mw), g.t + 14, mw);
+        break;
+      }
       const nm = `${p.name} `;
       say({ x, y: g.t + 14, s: nm, color: p.ink, weight: 500 }); blockText(x, g.t + 14, measure(nm.trimEnd(), fs, 500)); x += measure(nm, fs, 500);
       if (p.val && inp.cursor != null) { say({ x, y: g.t + 14, s: p.val, color: p.ink, weight: 600 }); blockText(x, g.t + 14, measure(p.val, fs, 600)); x += measure(p.val, fs, 600); }
@@ -444,7 +472,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   // event words
   for (const p of placed) {
     const ink = toneInk(pal, p.e.tone), weight = p.e.tone === 'change' ? 600 : 500;
-    if (!phone) { if (p.r >= 0) { say({ x: p.x, y: p.r * ROW_H + 12, s: p.e.label, color: ink, weight }); blockText(p.x, p.r * ROW_H + 12, p.w, 'start'); } }
+    if (!phone) { if (p.r >= 0) { say({ x: p.x, y: p.r * rowH + base0, s: p.e.label, color: ink, weight }); blockText(p.x, p.r * rowH + base0, p.w, 'start'); } }
     else if (p.plus) {
       const y0 = top - 8 - (p.lift ?? 0), pt = `+${p.plus}`;
       say({ x: p.xs ?? p.x, y: y0, s: pt, color: t2, weight: 600, rot: -45, anchor: 'start' });
@@ -461,7 +489,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   // event lines (behind the traces), then the traces
   shapes.push({ k: 'clip', x: L, y: 0, w: plotW, h: bottom + 1 });
   for (const p of placed) {
-    const ink = toneInk(pal, p.e.tone), line0 = p.plus ? top - 8 - (p.lift ?? 0) : p.r < 0 ? top - 6 : phone ? top - 8 - (p.lift ?? 0) - Math.max(0, p.x - (p.xs ?? p.x)) : p.r * ROW_H + 14;
+    const ink = toneInk(pal, p.e.tone), line0 = p.plus ? top - 8 - (p.lift ?? 0) : p.r < 0 ? top - 6 : phone ? top - 8 - (p.lift ?? 0) - Math.max(0, p.x - (p.xs ?? p.x)) : p.r * rowH + base0 + 2;
     const x = X(p.e.at), pn = pen(pal.alpha(ink, p.e.tone === 'change' ? 0.85 : 0.55), p.e.tone === 'change' ? 1.6 : 1);
     // the line passes behind every word, its own included (a label set against the box's edge lies across its own line):
     // it is drawn in the pieces no word covers, so no word is ever struck through
@@ -506,9 +534,17 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
         if (f.slow) { line(pointsIn({ x: f.slow.x, y: f.slow.y.map((v) => v * k) }, f.a, f.b, X, Y), col, fill, false); continue; }
         const b = f.band;
         if (!b || !b.n) continue;
+        // a pixel that holds more than about half a beat cannot show the beat: the line is the mean (whole beats to a bucket) with a faint trough-to-peak band behind it
+        const spp = secPerPx(f.b - f.a, Math.abs(X(f.b) - X(f.a))), smooth = smoothFor(spp);
+        const bk = smooth ? bucketBand(b.x, b.lo, b.hi, b.mean, b.n, spp) : null;
+        const cnt = bk ? bk.x.length : b.n;
         const mid: number[] = [], hi: number[] = [], lo: number[] = [];
-        for (let i = 0; i < b.n; i++) { const x = X(b.x[i]! + b.bin / 2); mid.push(x, Y(b.mean[i]! * k)); hi.push(x, Y(b.hi[i]! * k)); lo.push(x, Y(b.lo[i]! * k)); }
-        if (asBandNow && b.n > 1) shapes.push({ k: 'band', top: hi, bottom: lo, fill: pal.alpha(col, 0.24) });
+        for (let i = 0; i < cnt; i++) {
+          const x = X(bk ? bk.x[i]! : b.x[i]! + b.bin / 2), mn = bk ? bk.mean[i]! : b.mean[i]!, top = bk ? bk.hi[i]! : b.hi[i]!, bot = bk ? bk.lo[i]! : b.lo[i]!;
+          mid.push(x, Y(mn * k)); hi.push(x, Y(top * k)); lo.push(x, Y(bot * k));
+        }
+        if ((asBandNow || smooth) && cnt > 1) shapes.push({ k: 'band', top: hi, bottom: lo, fill: pal.alpha(col, 0.2) });
+        if (smooth) { line(mid, col, false, false); continue; }
         if (meanMode && !asBandNow) {
           const sm = trailingMean(b.x, b.mean, SMOOTH_S / DAY_S, b.n), pm: number[] = [];
           for (let i = 0; i < b.n; i++) pm.push(mid[i * 2]!, Y(sm[i]! * k));
