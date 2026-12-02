@@ -19,7 +19,7 @@ import { LENS_SHARED } from '../lenses/tokens.copied.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import { PREMULT_OVER } from '../materials/premult.ts';
 import { CEL_LIGHT_UNIT } from '../cel-glsl.ts';
-import { RET_LUMEN_NV } from '../lobule/trichrome.ts';
+import { RET_LUMEN_S } from '../lobule/trichrome.ts';
 import { SHAPE_VS_APPLY, SHAPE_VS_DECL, shapeUniform } from './sinusoid-shape.ts';
 
 const hexRGB = (h: string): [number, number, number] => { const n = parseInt(h.slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
@@ -270,6 +270,8 @@ void main() {
 #endif
   float nvR = abs(dot(normalize(vN), uRimUp > 0.5 ? vec3(0.0, 0.0, 1.0) : normalize(vVD)));
   float nvG = length(vec2(dFdx(nvR), dFdy(nvR)));
+  // (the facing's sine, linear in screen position across any round shape, and its one slope: the Reticulin's lumen edge is measured in it, RET_LUMEN_S)
+  float sinR = sqrt(max(0.0, 1.0 - nvR * nvR)), sinG = length(vec2(dFdx(sinR), dFdy(sinR)));
 #ifdef RIM_UV
   float rrR = length(vRimUV), rrG = length(vec2(dFdx(rrR), dFdy(rrR)));
 #endif
@@ -317,8 +319,8 @@ void main() {
     vec3 r = uRetLumen;
     if (uRetCh > 1.5) r = uRetCyto;   // (a cord's own canal, the bile canaliculi: silver leaves it unstained, it melts into the plate)
     else if (uRetCh > 0.5) {
-      // (device px from where the lumen begins, positive inside it: the facing over its screen rate, as the rim line measures its distance)
-      float dl = (nvR - ${F(RET_LUMEN_NV)}) / max(nvG, 1e-5), w = uRetW * uMicroDpr;
+      // (device px from where the lumen begins, positive inside it: the facing's sine against its one screen rate, linear across the tube, so the line is the same width on every facet and ring)
+      float dl = (${F(RET_LUMEN_S)} - sinR) / max(sinG, 1e-5), w = uRetW * uMicroDpr;
       r = mix(uRetCyto, uRetLumen, smoothstep(-0.6, 0.6, dl));
       r = mix(r, uRetFibre, (1.0 - smoothstep(w - 0.6, w + 0.6, abs(dl))) * uRetLine);
     }

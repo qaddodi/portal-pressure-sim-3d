@@ -154,6 +154,11 @@ uniform vec3 uTriCyto1;
 uniform sampler2D uStr;
 uniform sampler2D uStrB;
 uniform sampler2D uStrT;
+// the detail window (strand-detail.ts): the half of the strands on screen painted again for the zoom, in a window of the plate; uDet: its corner (u, v from the top), its side, how much of it shows (0: none);
+// uDetHalf: 1 when it holds the stain's half, 0 the look's (it shows only with the half it holds)
+uniform sampler2D uStrD;
+uniform vec4 uDet;
+uniform float uDetHalf;
 uniform float uStrK;
 uniform float uTG;          // the tract rings' growth (strands.ts tractRingG of uP.y and uSG, set each frame)
 uniform float uVG;          // the vein rings' growth (strands.ts veinRingG of uP.z and uSG)
@@ -274,7 +279,11 @@ void main() {
     vec2 uvL = vec2(uvC.x * 0.5, uvC.y), uvR = vec2(0.5 + uvC.x * 0.5, uvC.y);
     vec4 sn = texture2D(uStr, uvL), st = texture2D(uStr, uvR);
     if (mixB > 0.0) { sn = mix(sn, texture2D(uStrB, uvL), mixB); st = mix(st, texture2D(uStrB, uvR), mixB); }
-    kl = mix(sn, st, uTri) * vis; cov = kl.a; fr = vec2(0.0); gWs = 1.0;
+    // (the window: read here with the other textures, before any discard; where it shows, its sharper picture of the same strands replaces the plate's, the plate's arrival times still gating it)
+    vec2 qd = vec2((uvC.x - uDet.x) / uDet.z, 1.0 - ((1.0 - uvC.y) - uDet.y) / uDet.z);
+    vec4 sd = texture2D(uStrD, clamp(qd, 0.0, 1.0));
+    float kd = uDet.w * smoothstep(0.0, 0.03, min(min(qd.x, 1.0 - qd.x), min(qd.y, 1.0 - qd.y))) * mix(1.0 - uTri, uTri, uDetHalf);
+    kl = mix(mix(sn, st, uTri), sd, kd) * vis; cov = kl.a; fr = vec2(0.0); gWs = 1.0;
   }
   vec3 c = p.rgb / max(p.a, 1e-4);
   vec4 m = plateTexLod(vUv, 3.0);

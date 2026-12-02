@@ -46,5 +46,13 @@ The app draws it in `src/scene/lobule/trichrome.ts` (its Reticulin section: the 
 - Collapse (necrosis) and plate thickening or NRH need a new cell layout; not built, not faked.
 - The app's sinusoids run radially; his slides show a finer mesh.
 
+## Sharpness (2 Dec 2026, his zoomed capture of the Reticulin in fibrosis: "low quality? am I imagining?")
+- ROOT CAUSE, strands: the septa were one fixed PLATE_PX raster (about 840 px per lobule radius), never repainted for the camera, so at a station's zoom they were upscaled 2.5 to 3 times: soft edges,
+  grey haze, fibres thick and blurred. Fixed for every stain by the strand detail window (`lobule/strand-detail.ts`, `strand-detail-layer.ts`, `strand-detail-worker.ts`; `uStrD` in plate.ts): once
+  the camera rests on a zoomed view, the strands on screen are painted again by the same painter at the screen's resolution and laid over the plate's picture. `tests/strand-detail.test.ts`.
+- ROOT CAUSE, vessel line: the lumen edge was read from the facing's slope per pixel quad, which differs on every facet and ring, so the black line wandered and stair-stepped. It is now measured in
+  the facing's sine (`RET_LUMEN_S`), linear across any round tube.
+- Cells are covered from the first trace of collagen (`TRI_COVER`), so no ghost nuclei show through a septum's soft edge (every stain).
+
 ## Rejected
 - Option 1 Gray straw and option 3 Pink with a collapse band (not picked).

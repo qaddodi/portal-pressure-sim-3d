@@ -102,10 +102,12 @@ export const framePart = scenePart<CelScene>()({
         // (the lobule stays whole under the sinusoid until the sinusoid is whole over it, then stands aside: both dissolving at once let the page show through, docs/decisions.md "Lobule to sinusoid handoff")
         const dv = this.sinus.diveShareNow, under = !this.sinus.isVisible ? 0 : dv == null ? 1 : smoothstep01(LOBULE_UNDER_FROM, LOBULE_UNDER_FROM + 0.04, dv);
         const lob3 = this.microReady && this.lobule3d.update(this.micro3d, under, now, this.flowRate.value, false, this.fadeNow);
+        // (the strands painted again for the zoom, once the camera rests: strand-detail.ts)
+        const det3 = this.microReady && this.lobule3d.stepDetail(this.rig.camera, this.rig.isMoving, this.rig.viewWidth);
         if (this.microReady) this.sinus3d.setLobuleTop(this.lobule3d.diveTopZ());
         const sin3 = this.microReady && this.sinus3d.update(this.micro3d, this.flowRate.value);
         if (this.microReady) this.micro!.sinus.holdScale(this.rig.camera.position);
-        return anyMoving(lob3, sin3, lobMoving, sinMoving);
+        return anyMoving(lob3, det3, sin3, lobMoving, sinMoving);
       } },
       { id: 'procedures', step: ({ now }) => {
         const procMoving = this.procs.update(now);
