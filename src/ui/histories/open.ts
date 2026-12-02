@@ -16,6 +16,8 @@ import { LOAD } from './index.generated.ts';
 import { historyOf } from './meta.ts';
 import { entriesOf } from './entries.ts';
 import { caseAsk } from '../case/guard.ts';
+import { switchKeep, keepWords } from '../patients/keep.ts';
+import type { LoadOpts } from '../patients/index.ts';
 import { useCase } from '../case/store.ts';
 
 /** how long the days may take to come in before the patient opens anyway */
@@ -23,21 +25,24 @@ const DAYS_WAIT_MS = 1500;
 let gen = 0;
 
 /** Open a model patient as they are today. False when there is no such patient (or it could not be read). */
-export async function openHistory(id: string): Promise<boolean> {
+export async function openHistory(id: string, opt: LoadOpts = {}): Promise<boolean> {
+  const as = opt.as ?? 'switch';
   const load = LOAD[id];
   if (!load || !historyOf(id)) return false;
   // (in a case, another patient, or this one opened again as they are today, ends it: it asks first, case/guard.ts; the case's own opening passes)
   const q = caseAsk(id === useCase.getState().id ? 'restart' : 'patient', id === useCase.getState().id ? '' : patientLabel(id));
   if (q && !(await q)) return false;
+  const keeping = as !== 'quiet';
+  const kept = keeping ? await switchKeep.begin() : null;   // (the session this opening would lose, kept before anything changes: patients/keep.ts)
   const mine = ++gen;
   switchBegins();
   let baked;
   try { baked = await load(); } catch (e) {
-    if (mine === gen) { switchEnds(); useShell.getState().say(PATIENT_FAILED, 'bad'); }
+    if (mine === gen) { switchEnds(); useShell.getState().say(PATIENT_FAILED, 'bad'); if (keeping) switchKeep.ended(); } else if (keeping) switchKeep.replaced();
     console.error(e);
     return false;
   }
-  if (mine !== gen) return false;
+  if (mine !== gen) { if (keeping) switchKeep.replaced(); return false; }
   useCompare.getState().stop();
   const params = sanitizeParams(baked.snap.params);
   const landed = feed.seedDays(baked.days);   // (laid in when the frame that replaced the model's state arrives)
@@ -48,8 +53,9 @@ export async function openHistory(id: string): Promise<boolean> {
   timeline.adopt(entriesOf(baked, patientLabel(id)), baked.snap.params);
   // (the card or the chart that opens next draws the days: it waits for them, a second at most, so it never shows the last patient's)
   await Promise.race([landed, new Promise<void>((done) => { clock.afterReal(done, DAYS_WAIT_MS, 'histories-open'); })]);
-  if (mine !== gen) return false;
+  if (mine !== gen) { if (keeping) switchKeep.replaced(); return false; }
   switchLands();
+  if (keeping) switchKeep.landed(kept, keepWords(as, patientLabel(id)));
   return true;
 }
 

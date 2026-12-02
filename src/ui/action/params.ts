@@ -36,6 +36,14 @@ export function presetStarted(id: string, params: Params): void {
   base = { id, params: structuredClone(params) }; past = []; future = []; bump();
   for (const h of hooks) h({ label: '', history: false });
 }
+/** The learner's change history as it stands (the base the changes count from, the changes, and the ones Redo would bring back), copied, so a patient switch can be taken back (patients/keep.ts). */
+export interface KeptChanges { base: { id: string; params: Params } | null; past: Entry[]; future: Entry[] }
+export const keepChanges = (): KeptChanges => ({ base: base ? { id: base.id, params: structuredClone(base.params) } : null, past: structuredClone(past), future: structuredClone(future) });
+/** Put a kept change history back (the settings themselves are sent to the model by the caller: this is only the list Treat and Undo read). */
+export function putChanges(k: KeptChanges): void {
+  base = k.base ? { id: k.base.id, params: structuredClone(k.base.params) } : null; past = structuredClone(k.past); future = structuredClone(k.future); bump();
+  for (const h of hooks) h({ label: '', history: false });
+}
 /** The loaded patient's own settings (the 2D `presetBase`), or null when there is none yet. */
 /** The patient as it stands now becomes the base: a slide's state, a link's or a restored patient's is a fact about the patient, not a change of the learner's. Treat's "Your changes" counts from
  *  here, Clear all returns here, and Undo does not walk back through what came before it. */

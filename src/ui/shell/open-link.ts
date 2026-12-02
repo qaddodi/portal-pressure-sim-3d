@@ -9,19 +9,37 @@ import { startTalk } from './talk.ts';
 import { noPatientCalled } from './words.ts';
 import { UI } from '../strings.generated.ts';
 import { openSharedFromAddress, watchSharedAddress } from './share-wire.ts';
+import { savedForThisLoad, restoreFree, startSessionKeep } from '../patients/session-wire.ts';
 
 export async function applyDeepLink(search: string): Promise<void> {
+  // (the session is kept from here on, not before: what a reload brings back is read first, so a write of the fresh page never replaces it)
+  try { await openFromAddress(search); } finally { startSessionKeep(); }
+}
+
+async function openFromAddress(search: string): Promise<void> {
   watchSharedAddress();   // (a share link pasted into the open tab later is applied as at start)
   // A shared script (#script=…) adds itself to this device's library; the menu opens at Present so it shows (the 2D app opens it at Your scripts).
   if (readScriptLink()) { useShell.setState({ sheet: 'menu', menuTab: 'present' }); return; }
   const l = parseDeepLink(search), sh = useShell.getState();
   // A shared scenario (#s=…, shell/share.ts): the patient with its settings, view, selection and camera. A talk's link (?script=) wins, as it names where to be.
   if (!l.script && await openSharedFromAddress()) return;
+  // A reload, or a tab the browser discarded and reopened, brings the tab's last session back (patients/session-store.ts):
+  // the patient as it was, with its History, and the talk at the slide it was left on.
+  // An address that names a patient or a talk wins, except where it names the very one the session was in:
+  // the work there comes back too, and a talk's own slide, not the one in the link.
+  const back = savedForThisLoad();
+  if (back?.free && (!l.preset || back.free.presetId === l.preset) && (!l.script || back.talk?.id === l.script.id)) restoreFree(back.free);
   if (l.script) {
     // (2D presenter-start.js: a talk that is not there says so and opens nothing; a slide past the end opens the last one. The talk is read first when it is one read on opening.)
-    if (!startTalk(l.script.id, l.script.slide)) sh.say(W.notFound, 'bad');
+    const slide = back?.talk?.id === l.script.id ? back.talk.slide : l.script.slide;
+    if (!startTalk(l.script.id, slide)) sh.say(W.notFound, 'bad');
     return;
   }
+  if (back && !l.preset && !l.home) {
+    if (back.talk && !startTalk(back.talk.id, back.talk.slide)) sh.say(W.notFound, 'bad');
+    if (back.free || back.talk) return;
+  }
+  if (l.preset && back?.free?.presetId === l.preset) return;   // (the session was in this patient: it is back, nothing to load over it)
   if (l.preset) {
     if (UI.presets.some((p) => p.id === l.preset)) { await loadPatient(l.preset); return; }
     useShell.setState({ sheet: 'menu', menuTab: 'patients', menuQuery: queryFromId(l.preset) });

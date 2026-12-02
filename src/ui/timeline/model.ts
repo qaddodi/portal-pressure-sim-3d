@@ -284,6 +284,9 @@ export class Timeline {
   load(s: { entries: Entry[]; cursor: number; baseline: unknown; trimmed?: boolean }): void {
     if (this.pending) this.host.cancel(this.pending.timer);
     this.gen++; this.pending = null; this.lastEv = {};
-    this.entries_ = s.entries; this.cursor_ = s.cursor; this.baseline = s.baseline; this.trimmed_ = !!s.trimmed; this.fire();
+    this.entries_ = s.entries; this.cursor_ = s.cursor; this.baseline = s.baseline; this.trimmed_ = !!s.trimmed;
+    // (a history that came from another page, a reload's, has ids this page's counter has not reached: new entries must not share one)
+    for (const e of s.entries) if (e.id > this.seq) this.seq = e.id;
+    this.fire();
   }
 }

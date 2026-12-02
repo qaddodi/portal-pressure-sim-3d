@@ -19,6 +19,8 @@ function ClearRow() {
   const [asking, setAsking] = useState(false);
   const wipe = () => {
     try { for (const k of Object.keys(localStorage)) if (k.startsWith(STORAGE_PREFIX)) localStorage.removeItem(k); } catch { /* storage unavailable: nothing was stored */ }
+    // (this tab's kept session too: patients/session-store.ts)
+    try { for (const k of Object.keys(sessionStorage)) if (k.startsWith(STORAGE_PREFIX)) sessionStorage.removeItem(k); } catch { /* storage unavailable: nothing was stored */ }
     useShell.setState({ dialog: null }); useShell.getState().say('Done. Everything saved on this device is cleared.');
     location.replace(resetUrl(location.href));
   };
