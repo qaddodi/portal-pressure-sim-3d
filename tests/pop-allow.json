@@ -13,7 +13,6 @@
   "scene/lobule/LobuleCaptions.tsx": 3,
   "scene/sinusoid/SinusoidCaptions.tsx": 3,
   "ui/action/shunt.ts": 1,
-  "ui/cards/title-balance.ts": 1,
   "ui/charts/looks.ts": 1,
   "ui/charts/painter.ts": 1,
   "ui/charts/text-layer.ts": 3,
