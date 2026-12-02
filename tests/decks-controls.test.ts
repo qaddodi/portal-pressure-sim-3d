@@ -80,7 +80,7 @@ test('a time-lapse slide carries its days and counter words, and plays only from
   assert.equal(lapseText({ lapse: { from: 'a', to: 'b' } }, 60, 60, true), 'b');
   const s = (o: object) => ({ id: 'x', days: 30, lapse: { seconds: 8 }, ...o }) as never;
   assert.equal(playsLapse(s({}), 3), true);
-  assert.equal(playsLapse(s({ preset: 'csph' }), 3), false, 'a patient of its own is loaded, not aged');
+  assert.equal(playsLapse(s({ preset: 'csph' }), 3), true, 'a patient of its own plays its days from its own start (it is not shown only at its end)');
   assert.equal(playsLapse(s({}), 0), false, 'the first slide has no state before it');
   let n = 0;
   for (const { id } of UI.decks) { const d = (await loadBuiltin(id))!; for (const sl of d.slides) if (sl.lapse) { n++; assert.ok(sl.lapse.days > 0, `${id}/${sl.id}`); } }
