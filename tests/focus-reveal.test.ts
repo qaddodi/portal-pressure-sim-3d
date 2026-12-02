@@ -98,6 +98,18 @@ test('FocusReveal follows the look: the camera on the junction eases it in, away
   assert.equal(fr.strength, 0, 'the next slide is not: gone');
 });
 
+test('a device that opened the focus shows it at any zoom and place in the room, eases in and out, and the camera\'s look does not hold it', () => {
+  const fr = new FocusReveal();
+  fr.setOpened(['gej']);
+  let n = 0, moving = true;
+  while (moving && n < 1000) { moving = fr.step(1 / 60, () => ({ u: 1, zoom: 1 })); n++; if (n === 1) assert.ok(fr.strength > 0 && fr.strength < 0.05, 'eased, not switched'); }
+  assert.equal(fr.strength, 1, 'the whole figure, the focus on the room\'s edge: still open');
+  assert.equal(fr.step(1 / 60, () => null), false, 'no stage yet: the device still holds it');
+  fr.setOpened([]);
+  for (let i = 0; i < 600; i++) fr.step(1 / 60, () => ({ u: 1, zoom: 1 }));
+  assert.equal(fr.strength, 0, 'the scope leaves: gone');
+});
+
 test('lookOf measures the focus in the room the cards leave, not the whole canvas', () => {
   const rig = (x: number, y: number, room = { x: 400, y: 0, w: 800, h: 800 }) => ({ project: () => ({ x, y }), pose: { room }, stageSize: { w: 1200, h: 800 }, zoomOverWhole: 1.7 });
   assert.deepEqual(lookOf(rig(800, 400), GEJ), { u: 0, zoom: 1.7 });
@@ -216,4 +228,19 @@ test('the reveal\'s programs parse', { skip: !parse }, () => {
   parse!(ORGAN_FS.replace(/^\n/, ''));
   parse!(revealPassFs(ORGAN_FS).replace(/^\n/, ''));
   parse!(revealPassFs(INK_FS).replace(/^\n/, ''));
+});
+
+test('the probe layer opens the junction exactly while the Tests card asks the scope to the Stomach site, never on a slide\'s scope or another site', async () => {
+  const { ProbeLayer } = await import('../src/scene/devices/probes/layer.ts');
+  const { useProbes } = await import('../src/scene/devices/probes/state.ts');
+  const { createShared } = await import('../src/scene/materials/cel.ts');
+  const layer = new ProbeLayer(createShared(), { organBox: () => null, kpa: () => null });
+  const set = (o: Record<string, unknown>) => useProbes.getState().setEndoscope(o as never);
+  set({ on: false, site: 'gas', mode: 'scope', place: false }); assert.deepEqual(layer.opens, [], 'scope off');
+  set({ on: true }); assert.deepEqual(layer.opens, ['gej'], 'Stomach site');
+  set({ site: 'eso' }); assert.deepEqual(layer.opens, [], 'esophagus site');
+  set({ site: 'gas', mode: 'eus' }); assert.deepEqual(layer.opens, [], 'the EUS run');
+  set({ mode: 'scope', place: true }); assert.deepEqual(layer.opens, [], 'a slide\'s placed scope');
+  set({ on: false, place: false });
+  layer.dispose();
 });
