@@ -22,6 +22,7 @@ import { landsDone, morphMsFor, opensBefore } from './slide-motion.ts';
 import { useVariant } from '../../ui/talk/variant-words.ts';
 import { withVariant, releaseVariantOff } from '../../ui/talk/shown-state.ts';
 import { warmControls } from '../../ui/talk/controls-run.ts';
+import { holdOf, patientStart } from './answer-hold.ts';
 import { setShownFp } from '../../scene/labels/settled.ts';
 import { HV_BLOCKED_KEY, HV_READINGS, hvpgNotMeasurable, hvpgBesideStent } from '../../engine/hv-flag.ts';
 
@@ -96,7 +97,12 @@ export function linkStates(deck: Deck): () => void {
     // (a procedure that is an engine action, a band or a tap, has no params to undo: the state before it is the slide before's, as procs-link.ts snapsOfSlide runs it)
     const morph = !!(cs0?.procedure && (specOf(procKindOf(cs0.procedure) ?? '') as { morph?: boolean } | null)?.morph);
     const before = (res?.[i]?.before as { snap?: unknown } | null | undefined)?.snap ?? (morph && i > 0 ? res?.[i - 1]?.snap : undefined);
-    const snap = before && opensBefore(cs0, true, landsDone(from, pos.stop)) ? before : own;
+    // (a question's beat keeps the answer back: the figure stands where the answer starts from, and eases to the slide's own state when the answer is shown, answer-hold.ts)
+    const hold = stop.kind === 'slide' ? holdOf(deck.slides[i]!, cs0, viewAt(stops, pos).words, i) : null;
+    const held = hold === 'before' ? (i > 0 ? res?.[i - 1]?.snap : undefined) : hold === 'patient' && cs0 ? patientStart(cs0.preset as string, cs0.presetDays, sync) : null;
+    // (not in yet: the figure stays as it is until it is, then this runs again)
+    if (held === undefined && hold) return;
+    const snap = held ? held : before && opensBefore(cs0, true, landsDone(from, pos.stop)) ? before : own;
     if (snap && snap !== morphed) {
       morphed = snap;
       const cs = cs0;

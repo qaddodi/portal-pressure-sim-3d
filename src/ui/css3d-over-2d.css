@@ -109,12 +109,13 @@ html.thumb-ui .sheet-layer { clip-path: inset(0 0 max(0px, calc(var(--sheet-foot
 html .umenu:has(.um-empty[data-fade="off"]) .um-cols { flex: 1 1 auto; }
 html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
 .um-empty > .fade-in { display: flex; flex-direction: column; align-items: center; }
-/* A zoomed card stays sharp (Plan 43, cards/card-zoom.ts; Mohammad, 2 Dec: "when I'm zooming a card in the slides on Mac, it's low quality"). The zoom is a CSS `scale` on the card, and a browser keeps a layer that
-   declares `will-change: transform` at the raster scale it first drew at, then stretches that picture: every chart word (charts/text-layer.ts writes it on each span, inline), the Doppler box (2D), the
-   case card's placeholder and the card's own carrier (.dk-pos) came out soft at 2.2 times. The first fix named only the Doppler box; this is the rule for ALL of them: once the glide in has landed ("up" is
-   written then, "" while it glides, "back" while it goes home), nothing in a zoomed card, nor the carrier of any card, is held at a raster scale, so the browser draws it again at its size on the glass times
-   the device ratio. `!important` because the chart's words carry theirs inline. Every card type of every deck is a .dk-card, so no card is left out and a new one needs nothing. Pinned by tests/card-zoom-sharp.test.ts. */
-body[data-card-zoom="up"] :is(.dk-pos, .dk-plate, .dk-card, .dk-card *) { will-change: auto !important; }
+/* Cards stay sharp, at rest and zoomed (Plan 43, cards/card-zoom.ts; Mohammad, 2 Dec: "when I'm zooming a card in the slides on Mac, it's low quality", then "even the teaching slide is not sharp", Safari).
+   A layer that declares `will-change: transform` is kept by the browser at the raster scale it first drew at; a card zoom is a CSS `scale`, so every chart word (charts/text-layer.ts writes it inline on each
+   span), the Doppler box (2D), the case placeholder and the card carrier (.dk-pos) were stretched, soft at 2.2 times. So no card, its plate, its carrier or anything inside a card is ever pinned: a 3D
+   transform (translate3d, which every card carrier and chart word has) already gives the layer of its own that a glide needs, and a browser raises one for any transition or animation by itself.
+   `!important` because the chart's words carry theirs inline. Every card type of every deck is a .dk-card, so none is left out and a new one needs nothing. The other half of the rule is snap-px.ts: the
+   places written for those layers are whole device pixels. Pinned by tests/card-zoom-sharp.test.ts. */
+:is(.dk-pos, .dk-plate, .dk-card, .dk-card *) { will-change: auto !important; }
 
 /* ── Plan 43: a row of choices is one line per button, sized to its words, never cut ──
    Every choice is one line, on every screen (2D had `nowrap` only on a phone: a label that wrapped inside its button made a two-line, oversized box, "Normal / heart"). On a wide or short screen the button is

@@ -154,6 +154,7 @@ function ChapterBlock({ c, v, first, n0, aheadAt }: { c: Chapter; v: View; first
   const named = !!c.label;
   return (
     <section className="hs-ch" data-from={c.from}>
+      {/* Play the case is the case's own: it sits on its first chapter's head, never as a button of its own over the chart (the Chart rethink, 2 Dec) */}
       {named && <header className="hs-ch-h"><h3>{c.label}</h3><p>{`${STORY.days(c.from, c.to)} · ${STORY.span(c.from, c.to)}`}</p></header>}
       {c.moments.map((m, k) => {
         const key = momentKey(m);
@@ -260,7 +261,11 @@ export function Story({ onPick }: { onPick(day: number): void }) {
   return (
     <div className="hs-story">
       <div ref={list} className="hs-list" onClick={tap}>
-        {v.chapters.map((c, k) => { const b = <ChapterBlock key={`${c.from}:${c.label}`} c={c} v={v} first={k === 0} n0={n} aheadAt={aheadAt} />; n += c.moments.length; return b; })}
+        {v.chapters.map((c, k) => {
+          const b = <ChapterBlock key={`${c.from}:${c.label}`} c={c} v={v} first={k === 0} n0={n} aheadAt={aheadAt} />;
+          n += c.moments.length;
+          return b;
+        })}
       </div>
     </div>
   );

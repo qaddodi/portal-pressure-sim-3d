@@ -21,7 +21,7 @@ const ASKS: Record<string, { calls: string[]; tap: string }> = {
   'src/scene/camera/tilt-input.ts': { calls: ['requestPermission'], tap: 'the Gentle tilt switch in Settings (tiltMotion), or the first tap after it was turned on; never on load, never with the switch off' },
   'src/ui/deck/handout.ts': { calls: ['window.open'], tap: 'Print notes of a talk (library.ts opens the tab at the tap and hands it in)' },
   'src/ui/deck/useDeckInput.ts': { calls: ['requestFullscreen'], tap: 'the full-screen key' },
-  'src/ui/settings/SettingsSheet.tsx': { calls: ['requestFullscreen'], tap: 'the Full screen switch in Settings' },
+  'src/ui/settings/SettingsSheet.tsx': { calls: ['requestFullscreen', 'navigator.clipboard'], tap: 'the Full screen switch in Settings; the copy icon of the build row' },
   'src/ui/capture/save-files.ts': { calls: ['navigator.share'], tap: 'the Save or Share button of a capture' },
   'src/ui/capture/capture.ts': { calls: ['navigator.share', 'navigator.clipboard'], tap: 'the Share and Copy buttons of a capture' },
   'src/ui/shell/figure-image-dom.ts': { calls: ['navigator.clipboard', '.click()'], tap: 'Save figure and Copy figure' },
