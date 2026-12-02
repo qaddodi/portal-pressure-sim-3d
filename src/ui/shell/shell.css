@@ -114,8 +114,8 @@
 .sh-dialog { padding: 22px; border-radius: var(--r-sheet); border: 1px solid var(--edge); background: var(--surface);
   box-shadow: 0 24px 56px -16px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 2.4)); }
 .sh-dialog h2 { margin: 0 0 8px; font: 600 var(--t-val) / 1.2 var(--display); } .sh-dialog p { margin: 0 0 18px; color: var(--text-2); font: 400 var(--t-body) / 1.45 var(--ui); }
-.sh-btns { display: flex; justify-content: flex-end; gap: 10px; } .sh-btn { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--edge); background: transparent; font: 600 var(--t-body) / 1 var(--ui); }
-.sh-btn[data-danger="true"] { background: var(--danger); border-color: var(--danger); color: var(--on-danger); }
+.sh-btn { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--edge); background: transparent; font: 600 var(--t-body) / 1 var(--ui); }
+/* (a dialog's buttons are the one Button in its action row, surface/Button.tsx: Cancel then the primary or danger, at the right) */
 
 /* the library's dialogs (a name, a link, the import box) */
 .sh-dialog--deck { overflow: hidden; }
@@ -124,8 +124,7 @@
 .sh-field-in { margin: 0 0 18px; }
 .sh-imp { display: block; margin: 12px 0 14px; resize: none; font: 400 var(--t-lab) / 1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .sh-err { margin: 0 0 12px; color: var(--danger); font: 600 var(--t-body) / 1.35 var(--ui); }
-.sh-btn[data-primary="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.sh-btn svg { width: 18px; height: 18px; vertical-align: -4px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sh-imp-pick { justify-content: flex-start; }
 
 /* the Present menu: a talk's row, its ⓘ preview and its acts; your scripts */
 .sh-pv { grid-column: 1 / -1; margin: 0 10px 8px; padding: 12px 14px; border-radius: var(--r-sheet); background: color-mix(in srgb, var(--text) 5%, transparent); display: grid; gap: 8px; }

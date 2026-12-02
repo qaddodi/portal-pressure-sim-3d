@@ -1,11 +1,9 @@
 /* The one button and the one two-part control (Button.tsx, Seg.tsx; docs/approved/buttons.md, owner's pick B "Ink", 2 Dec 2026).
-   One height per device (36 px with a mouse, 44 px on touch, visible: no invisible ring), one radius (the card's), Inter 600 at the body size. Colours are the look's own tokens, so Light, Soft,
-   Dark, Navy and Black need nothing more. Moves are colour and scale only, on the shared tokens. */
-:root { --ui-b-h: 36px; }
-@media (pointer: coarse) { :root { --ui-b-h: 44px; } }
+   One height per device, the shared tap token --hit (36 px with a mouse, 44 px on touch, visible: no invisible ring; styles/tokens.css), one radius (the card's),
+   Inter 600 at the body size. Colours are the look's own tokens, so Light, Soft, Dark, Navy and Black need nothing more. Moves are colour and scale only, on the shared tokens. */
 
 .ui-b { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-width: 0;
-  height: var(--ui-b-h); padding: 0 16px; margin: 0; border: 1px solid transparent; border-radius: var(--r-card);
+  height: var(--hit); padding: 0 16px; margin: 0; border: 1px solid transparent; border-radius: var(--r-card);
   background: transparent; color: var(--text); font: 600 var(--t-body) / 1 var(--ui); white-space: nowrap;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: background-color var(--d-small) var(--ease), color var(--d-small) var(--ease),
@@ -29,7 +27,7 @@
 .ui-b-text:not(:disabled):active { background: var(--accent-soft); }
 .ui-b-text:disabled { color: var(--text-3); opacity: 1; font-weight: 500; }
 /* icon: square, the second text colour */
-.ui-b-icon { width: var(--ui-b-h); padding: 0; color: var(--text-2); }
+.ui-b-icon { width: var(--hit); padding: 0; color: var(--text-2); }
 .ui-b-icon .ui-b-ic { width: 18px; height: 18px; }
 @media (hover: hover) { .ui-b.ui-b-icon:not(:disabled):hover { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); } }
 .ui-b-icon:not(:disabled):active { background: color-mix(in srgb, var(--text) 10%, transparent); }
@@ -43,7 +41,7 @@
 
 /* the one raised control of two to four parts: a recessed track, the chosen part lifted on it */
 .ui-seg { display: flex; gap: 2px; min-width: 0; padding: 3px; border-radius: var(--r-card); background: var(--surface-2); }
-.ui-seg > button { flex: 1 1 0; min-width: 0; height: calc(var(--ui-b-h) - 6px); padding: 0 12px; margin: 0; border: 0; border-radius: calc(var(--r-card) - 3px); background: transparent;
+.ui-seg > button { flex: 1 1 0; min-width: 0; height: var(--hit); padding: 0 12px; margin: 0; border: 0; border-radius: calc(var(--r-card) - 3px); background: transparent;
   color: var(--text-2); font: 600 var(--t-body) / 1 var(--ui); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: background-color var(--d-small) var(--ease), color var(--d-small) var(--ease), box-shadow var(--d-small) var(--ease); }
 .ui-seg > button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-raised); }
