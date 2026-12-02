@@ -151,7 +151,7 @@ test('the crosshair has no dot and no reading where a line has stopped (past its
 });
 
 test('event labels never stand taller than a quarter of the card, and a crowd keeps every line', () => {
-  const crowd: MarkLine[] = Array.from({ length: 40 }, (_, i) => ({ id: i + 1, day: i * 2, at: i * 2 + 0.2, label: `Event number ${i + 1} with a long name`, tone: i % 2 ? 'change' : 'event', kind: i % 2 ? 'change' : 'event' } as MarkLine));
+  const crowd: MarkLine[] = Array.from({ length: 40 }, (_, i) => ({ id: i + 1, day: i * 2, at: i * 2 + 0.2, label: `Event number ${i + 1} with a long name`, tone: i % 2 ? 'change' : 'danger', kind: i % 2 ? 'change' : 'event' }));
   for (const [dev, w, h] of [['desktop', 1024, 760], ['desktop', 1340, 500], ['tablet-portrait', 700, 900]] as const) {
     const { frame } = bigFrame(base({ lines: crowd, h }), ctxOf('light', w, dev));
     const ys = frame.shapes.filter((s): s is TextShape => s.k === 'text' && !s.rot && /^Event number/.test(s.s)).map((s) => s.y);
@@ -163,7 +163,7 @@ test('event labels never stand taller than a quarter of the card, and a crowd ke
 
 test('a visit says its length once: the labels along the axis are never repeated for one visit', () => {
   const rec: RecordSource = { visits: () => [VIS(20.25, 5 * MIN, 20)], band: () => ({ x: [], lo: [], hi: [], mean: [], n: 0, bin: 1 }) as never, slow: () => null as never };
-  const lines: MarkLine[] = [{ id: 1, day: 20, at: 20.1, label: 'A', tone: 'change', kind: 'change' }, { id: 2, day: 20, at: 20.35, label: 'B', tone: 'event', kind: 'event' } as MarkLine];
+  const lines: MarkLine[] = [{ id: 1, day: 20, at: 20.1, label: 'A', tone: 'change', kind: 'change' }, { id: 2, day: 20, at: 20.35, label: 'B', tone: 'danger', kind: 'event' }];
   const { frame } = bigFrame(base({ rec, lines, win: [0, 120] }), ctxOf('light', 1024));
   const said = frame.shapes.filter((s): s is TextShape => s.k === 'text' && /5 min/.test(s.s));
   assert.ok(said.length <= 1, `"5 min" is said ${said.length} times`);
