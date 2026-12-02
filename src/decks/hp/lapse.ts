@@ -18,8 +18,16 @@ export function lapseText(s: { lapse?: { from?: string; to?: string } | null }, 
   return l?.to ? (done ? l.to : `${l.from} → ${l.to}`) : done ? `${words(n)} later` : `Day ${Math.round(d)} of ${n}`;
 }
 
-/** Whether a slide plays its days on the live figure from the slide before's state: a time-lapse of days with no patient of its own to load first. */
-export const playsLapse = (s: CopiedSlide | undefined, i: number): s is CopiedSlide => !!s && !!s.lapse && typeof s.days === 'number' && s.days > 0 && !s.preset && i > 0;
+/** Whether a slide plays its days on the live figure: every time-lapse of days does (owner, 2 Dec 2026: a slide opened already at its end, "6 months later" and the chart complete).
+ *  A slide with no patient of its own ages the slide before's state; a slide with its own patient (a preset, with params) plays from that patient's start, the state the engine keeps for it
+ *  (`start`, the params set and settled, no day run yet: engine worker-core 'sequence'). One rule for both, so no deck's timeline is shown only at its end. */
+export const playsLapse = (s: CopiedSlide | undefined, i: number): s is CopiedSlide => !!s && !!s.lapse && typeof s.days === 'number' && s.days > 0 && (!!s.preset || i > 0);
+
+/** Where a time-lapse slide's days begin: its own patient's start (a slide with a preset), or the slide before's settled state. Null while that state is not in (the slide then shows where the days end). */
+export function lapseStart(s: CopiedSlide, i: number, results: readonly ({ snap?: unknown; start?: unknown } | undefined)[] | undefined): unknown {
+  if (s.preset) return (results?.[i]?.start as { snap?: unknown } | null | undefined)?.snap ?? null;
+  return results?.[i - 1]?.snap ?? null;
+}
 
 const SETTLE_MS = 650, TICK_MS = 150, FAST_TICK_MS = 50, LAND_MS = 600, TAIL_MS = 150;
 /** The camera's slow push for a lapse (lapse-push.ts `pushFor`; handed in, so this file never reaches the scene): begin it to end at `endAt`, bring it to its end in `ms`, drop one not begun. */

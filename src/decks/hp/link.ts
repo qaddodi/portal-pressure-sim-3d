@@ -12,7 +12,7 @@ import { mergeStates } from '../../ui/charts/baked/view.ts';
 import { copiedOf } from './deck.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { viewAt } from '../../ui/deck/presenter-machine.ts';
-import { playLapse, playsLapse, readyLapse, showLapseEnd, stopLapse } from './lapse.ts';
+import { lapseStart, playLapse, playsLapse, readyLapse, showLapseEnd, stopLapse } from './lapse.ts';
 import { slideLanded, onLanded } from '../../ui/deck/landing.ts';
 import { pushFor, showPushEnd } from './lapse-push.ts';
 import { pushShotOf } from './lapse-cam.ts';
@@ -99,11 +99,12 @@ export function linkStates(deck: Deck): () => void {
       morphed = snap;
       const cs = cs0;
       const key = `${deck.id}/${ids[i]}`, cam = cs && stop.kind === 'slide' ? pushShotOf(cs) : null;
-      if (playsLapse(cs, i) && res?.[i - 1]?.snap && !(from > pos.stop)) {
+      const lapseFrom = cs && playsLapse(cs, i) ? lapseStart(cs, i, res) : null;
+      if (cs && lapseFrom && !(from > pos.stop)) {
         // a time-lapse: the days play on the live figure from the slide before's state (the camera pushing slowly to where they end), then it eases to this slide's computed end;
         // Next runs what is left of the days out (ui/deck/lapse-next.ts)
         // (the figure eases to where the days start at the press, with the camera; the days themselves begin once the slide has landed)
-        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, start = res[i - 1]!.snap, push = cam ? pushFor(cam) : null;
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, start = lapseFrom, push = cam ? pushFor(cam) : null;
         readyLapse(key, cs);
         try { engine().send({ type: 'morph', snap: start, ms: MORPH_MS }); } catch { /* the engine is not up yet */ }
         waiting = { stop: pos.stop, run: () => playLapse(key, cs, start, snap, () => {}, reduce, push, true) };
