@@ -22,7 +22,7 @@ test('the pill is for the Lobule only (not the Sinusoid, the Anatomy or the Circ
 });
 
 test('it comes once the camera has ARRIVED, not during the flight: it reads the view the camera landed at, which is cleared the moment another view is asked for', () => {
-  assert.match(pill, /useShell\(\(s\) => s\.landed\)/); assert.match(pill, /fadeAttrs\(stainPillOn\(landed, h\)\)/);
+  assert.match(pill, /useShell\(\(s\) => s\.landed\)/); assert.match(pill, /const fade = fadeAttrs\(stainPillOn\(landed, h\)\)/);
   assert.doesNotMatch(pill, /stainPillOn\(view/, 'never the view asked for: that is the start of the flight');
   const va = src('src/ui/shell/view-actions.ts');
   assert.match(va, /if \(s\.view === p\.view\) return;\s*if \(s\.landed != null\) useShell\.setState\(\{ landed: null \}\)/, 'cleared as soon as the view changes');
@@ -35,11 +35,13 @@ test('arrived means still for two looks and 250 ms in', async () => {
   assert.equal(hasArrived(0, 900), false); assert.equal(hasArrived(1, 900), false); assert.equal(hasArrived(2, 200), false); assert.equal(hasArrived(2, 250), true); assert.equal(hasArrived(5, 1500), true);
 });
 
-test('it eases in and out (a fade and a short rise on the surface\'s own time), never pops', () => {
-  assert.match(css, /\.nb-views\.nb-stain\[data-fade\] \{[^}]*transition: opacity var\(--d-surface\)[^}]*transform var\(--d-surface\)/);
-  assert.match(css, /\.nb-views\.nb-stain\[data-fade="off"\] \{ transform: translateY\(8px\)/);
-  assert.match(css, /@starting-style \{ \.nb-views\.nb-stain\[data-fade="on"\]/);
-  assert.match(css, /prefers-reduced-motion: reduce\) \{ \.nb-views\.nb-stain\[data-fade\] \{ transform: none/, 'Reduce Motion fades only');
+test('it eases in and out (its face and choices fade and rise on the surface\'s own time, never the box: a faded whole loses its blur), never pops', () => {
+  assert.match(pill, /<span className="vp-face" aria-hidden="true" \{\.\.\.fade\} \/>/); assert.match(pill, /data-stain-pills \{\.\.\.fade\}/);
+  assert.match(css, /> \.nb-views\.nb-stain > \[data-fade\] \{[^}]*transition: opacity var\(--d-surface\)[^}]*transform var\(--d-surface\)/);
+  assert.match(css, /> \.nb-views\.nb-stain > \[data-fade="off"\] \{ transform: translateY\(8px\)/);
+  assert.match(css, /@starting-style \{ \.app \.vdock:not\(\.mini\) > \.nb-views\.nb-stain > \[data-fade="on"\]/);
+  assert.match(css, /prefers-reduced-motion: reduce\) \{ \.app \.vdock:not\(\.mini\) > \.nb-views\.nb-stain > \[data-fade\] \{ transform: none/, 'Reduce Motion fades only');
+  assert.doesNotMatch(css, /\.nb-views\.nb-stain\[data-fade/, 'nothing fades the box');
 });
 
 test('the room: the Lobule\'s leaves the slot clear, every other view\'s is as it was (the Sinusoid, Anatomy and Circuit have no pill)', () => {
@@ -79,7 +81,7 @@ test('the tiles wear the figure\'s own stain hexes (one source)', () => {
 
 // ---- built as a second view pill: shared code, not copied styles (owner, 2 Dec 2026: the glass, the sliding choice) ----
 test('it is a second .nb-views with its own face and a .seg: so it gets the view pill\'s glass blur, its gliding choice and its rules', () => {
-  assert.match(pill, /className="nb-views nb-stain" id="nbStain"/); assert.match(pill, /<span className="vp-face" aria-hidden="true" \/>/); assert.match(pill, /className="seg" id="stainSeg"/);
+  assert.match(pill, /className="nb-views nb-stain" id="nbStain"/); assert.match(pill, /<span className="vp-face" aria-hidden="true"/); assert.match(pill, /className="seg" id="stainSeg"/);
   assert.match(dock, /<StainPill \/>/);
   assert.match(glass, /\.nb-views > \.vp-face/, 'the one glass list names the view pill\'s face, so the stain pill\'s is blurred with it');
   assert.match(glide, /const SEL = '\.seg,/, 'the sliding choice finds every .seg');
