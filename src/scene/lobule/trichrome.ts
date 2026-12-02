@@ -184,17 +184,17 @@ export function hnePlateRgb(): { col: V3; dis: V3; gap: V3 } {
 
 export type WallTissue = 'vein' | 'muscle' | 'duct';
 /** Each wall's width under the stain as a share of its mouth's radius (k; 0: the part's own thin line), so it scales with the vessel, and the nuclei round a ductule's mouth (dots; 0: none).
- *  A small muscular artery's media is about as thick as its lumen's radius; a ductule's cuboidal cells about half its radius. */
-export const WALL_TISSUE: Record<WallTissue, { k: number; dots: number }> = { vein: { k: 0, dots: 0 }, muscle: { k: 0.8, dots: 0 }, duct: { k: 0.5, dots: 7 } };
+ *  The arteriole's coat at 0.45 of its radius (0.8 read as a flat crimson disc, Mohammad 2 Dec: "needs a bit of work"); a ductule's cuboidal cells about half its radius. */
+export const WALL_TISSUE: Record<WallTissue, { k: number; dots: number }> = { vein: { k: 0, dots: 0 }, muscle: { k: 0.45, dots: 0 }, duct: { k: 0.5, dots: 7 } };
 /** The most mouths of one kind the shader looks for a ductule's centre among. */
 export const RET_CEN_MAX = 8;
 
 /** The tissues' colours under each stain. Muscle: eosin's deeper pink in H&E, the Masson's red (Biebrich scarlet) in the Trichrome, the denser brown-black framework under silver.
  *  The ductule's cells: each stain's cytoplasm a touch deeper than the cords', with its nuclei (haematoxylin violet, Weigert's near-black, nuclear fast red). */
 export const WALL_TISSUE_HEX: Record<StainKind, { muscle: string; duct: string; nucleus: string }> = {
-  hne: { muscle: '#C04A7A', duct: '#D58AB2', nucleus: '#4A2C7A' },
-  trichrome: { muscle: '#A3223D', duct: '#C46A84', nucleus: '#2C2850' },
-  reticulin: { muscle: '#3E302A', duct: '#DFA2BA', nucleus: '#A84A6E' },
+  hne: { muscle: '#C7709A', duct: '#D58AB2', nucleus: '#4A2C7A' },
+  trichrome: { muscle: '#A9455C', duct: '#C46A84', nucleus: '#2C2850' },
+  reticulin: { muscle: '#6E5A52', duct: '#DFA2BA', nucleus: '#A84A6E' },
 };
 const K: readonly StainKind[] = ['hne', 'trichrome', 'reticulin'];
 const per = (f: (k: StainKind) => [number, number, number]) => Object.fromEntries(K.map((k) => [k, f(k)])) as Record<StainKind, [number, number, number]>;
@@ -204,4 +204,54 @@ export function wallTissueRgb(w: StainWeights): { vein: [number, number, number]
     vein: mixByStain(w, per(wallInkRgb)), muscle: mixByStain(w, per((k) => hex(WALL_TISSUE_HEX[k].muscle))),
     duct: mixByStain(w, per((k) => hex(WALL_TISSUE_HEX[k].duct))), nucleus: mixByStain(w, per((k) => hex(WALL_TISSUE_HEX[k].nucleus))),
   };
+}
+
+// ---- The normal liver's stroma under a stain (kept in this file: the boot entry's file ceiling) ----
+// A real slide shows collagen in every portal tract and a faint rim at the central vein even with no fibrosis (Mohammad, 2 Dec 2026, on the stain critique:
+// "thin very slight is OK"). It was drawn as the fibrosis' own early growth (a share of the strands' reveal), but early growth is the front of a ring that
+// spreads out from each triad, so the healthy tract wore partial concentric arcs round the venule: "blue rings ... halo artefacts rather than stroma" (2 Dec).
+// Now the stroma is a place, not a time: the tract's strands shown whole inside the tract's own reach round each triad, and the vein's inside a thin rim,
+// at the stain's eased amount. No reveal front, so no ring at any zoom; fibrosis above it is unchanged (the larger shows). One chunk for the plate and every
+// vessel's backing (plate.ts, cel3d.ts RET_BEHIND_GLSL), in the plate's uv (the strands' arrival-times texture's own).
+
+/** The stroma's opacity at a full stain, the tract's reach as a share of the farthest triad vessel's outer edge (whole to `soft` of it, then fading out), and the vein's
+ *  rim in its radii (in, out: each a soft edge). */
+export const STROMA = { k: 0.75, reach: 1.25, soft: 0.75, cvIn: [1.0, 1.06], cvOut: [1.1, 1.22] } as const;
+/** The triads the chunk looks at (the lobule's six corners, geometry.ts; tests/normal-stroma.test.ts pins it). */
+export const STROMA_N = 6;
+const sm = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+/** The stroma's coverage at a point of the plate (uv), given the strands' arrival times there (`at`, 0 to 1; above 0.995 none) and the uniforms' values:
+ *  the stain's eased amount, the triads' centres and (tract reach, vein radius) in uv, the vein's centre being the plate's. The shader's twin (STROMA_GLSL). */
+export function stromaVis(uv: readonly [number, number], at: readonly [number, number, number], u: { k: number; c: readonly (readonly [number, number])[]; r: readonly [number, number] }): number {
+  if (u.k <= 0) return 0;
+  let dT = 1e9;
+  for (const c of u.c) dT = Math.min(dT, Math.hypot(uv[0] - c[0], uv[1] - c[1]));
+  const R = u.r[0], cv = u.r[1], dC = Math.hypot(uv[0] - 0.5, uv[1] - 0.5);
+  const mT = at[1] > 0.995 ? 0 : 1 - sm(STROMA.soft * R, R, dT);
+  const mC = at[2] > 0.995 ? 0 : sm(cv * STROMA.cvIn[0], cv * STROMA.cvIn[1], dC) * (1 - sm(cv * STROMA.cvOut[0], cv * STROMA.cvOut[1], dC));
+  return STROMA.k * u.k * Math.max(mT, mC);
+}
+/** The shader chunk: the uniforms and `stromaVis(uv, at)` (uStromaR: tract reach, vein radius, in uv). */
+export const STROMA_GLSL = /* glsl */ `
+uniform float uStroma;
+uniform vec2 uStromaC[${STROMA_N}];
+uniform vec2 uStromaR;
+float stromaVis(vec2 uv, vec3 at) {
+  if (uStroma <= 0.0) return 0.0;
+  float dT = 1e9;
+  for (int i = 0; i < ${STROMA_N}; i++) dT = min(dT, length(uv - uStromaC[i]));
+  float R = uStromaR.x, cv = uStromaR.y, dC = length(uv - 0.5);
+  float mT = at.g > 0.995 ? 0.0 : 1.0 - smoothstep(${STROMA.soft.toFixed(2)} * R, R, dT);
+  float mC = at.b > 0.995 ? 0.0 : smoothstep(cv * ${STROMA.cvIn[0].toFixed(2)}, cv * ${STROMA.cvIn[1].toFixed(2)}, dC)
+    * (1.0 - smoothstep(cv * ${STROMA.cvOut[0].toFixed(2)}, cv * ${STROMA.cvOut[1].toFixed(2)}, dC));
+  return ${STROMA.k.toFixed(2)} * uStroma * max(mT, mC);
+}`;
+/** The stroma's place in the plate's uv (y up, the plate `box` lobule radii from its centre to an edge): each triad's centre, and (the tract's reach: STROMA.reach times
+ *  the farthest outer edge of any of a triad's vessels from its centre, `edges` the drawn radii of [ha, bd, lv]; the vein's radius `cv`). */
+export function stromaUv(triads: readonly { x: number; y: number; ha: readonly number[]; bd: readonly number[]; lv: readonly number[] }[], edges: readonly [number, number, number],
+  cv: number, box: number): { c: [number, number][]; r: [number, number] } {
+  const s = 1 / (2 * box);
+  let far = 0;
+  for (const t of triads) [t.ha, t.bd, t.lv].forEach((v, i) => { far = Math.max(far, Math.hypot(v[0]! - t.x, v[1]! - t.y) + edges[i]!); });
+  return { c: triads.map((t) => [0.5 + t.x * s, 0.5 - t.y * s]), r: [STROMA.reach * far * s, cv * s] };
 }

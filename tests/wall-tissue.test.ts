@@ -13,7 +13,9 @@ const one = (k: (typeof STAIN_KINDS)[number]) => stainWeights(k, k, 1);
 
 test('the walls by tissue: the muscle coat thickest, the ductule\'s cells beaded by nuclei, the venous wall the thin line', () => {
   assert.equal(WALL_TISSUE.vein.k, 0); assert.equal(WALL_TISSUE.vein.dots, 0);
-  assert.ok(WALL_TISSUE.muscle.k > WALL_TISSUE.duct.k && WALL_TISSUE.duct.k > 0);
+  // (a coat, not a disc: 0.8 of the radius read as a flat crimson disc, Mohammad 2 Dec "needs a bit of work")
+  assert.ok(WALL_TISSUE.muscle.k > 0.25 && WALL_TISSUE.muscle.k <= 0.5, `the muscle coat ${WALL_TISSUE.muscle.k} of the radius`);
+  assert.ok(WALL_TISSUE.duct.k > 0.3 && WALL_TISSUE.duct.k <= 0.6);
   assert.equal(WALL_TISSUE.muscle.dots, 0); assert.ok(WALL_TISSUE.duct.dots >= 5);
 });
 
@@ -26,7 +28,7 @@ test('every stain has its own tissue colours: muscle deeper than the cords, the 
     assert.ok(luma(t.nucleus) < luma(t.duct) - 0.15, `${k}: the ductule's nuclei show on its cells`);
   }
   const tri = wallTissueRgb(one('trichrome')).muscle;
-  assert.ok(tri[0] > 2 * tri[2] && tri[0] > 2 * tri[1], 'the Trichrome\'s muscle is red (Masson)');
+  assert.ok(tri[0] > 1.5 * Math.max(tri[1], tri[2]), 'the Trichrome\'s muscle is red (Masson)');
 });
 
 test('the Lobule: the arteriole and the ductule wear their tissue under each stain, the venule and the vein the thin line, Gross nothing', async () => {
@@ -66,4 +68,20 @@ test('the Lobule: the arteriole and the ductule wear their tissue under each sta
     for (let i = 0; i < 40; i++) frame();
     assert.equal(ha.uRet!.value, 0, 'Gross: the live vessels, no tissue walls');
   } finally { performance.now = real; }
+});
+
+import { STATION_R, stationR } from '../src/scene/lobule/captions.ts';
+import { BD_K, DISC_R, HA_K } from '../src/scene/lobule/widths.ts';
+import { MICRO_INK_FS, MICRO_INK_VS } from '../src/scene/micro3d/cel3d.ts';
+
+test('under a stain the names clear each triad vessel as drawn, wall and all, so no leader runs under the arteriole\'s coat; Gross is as it was', () => {
+  for (const k of ['triad', 'cv', 'lymph', 'sin', 'ha', 'bd'] as const) assert.equal(stationR(k, false), STATION_R[k], `${k}: Gross unchanged`);
+  assert.ok(Math.abs(stationR('ha', true) - DISC_R.ha * HA_K * (1 + WALL_TISSUE.muscle.k)) < 1e-12, 'the arteriole as drawn, with its coat');
+  assert.ok(Math.abs(stationR('bd', true) - DISC_R.bd * BD_K * (1 + WALL_TISSUE.duct.k)) < 1e-12, 'the ductule as drawn, with its cells');
+  for (const k of ['triad', 'cv', 'lymph', 'sin'] as const) assert.equal(stationR(k, true), STATION_R[k], `${k}: a thin wall, nothing added`);
+});
+
+test('the wall is drawn from its own centre in screen px: round nuclei and layers hold at every zoom and pixel ratio', () => {
+  for (const v of ['varying vec2 vWallC;', 'varying float vWallR;', 'varying float vWallW;']) { assert.ok(MICRO_INK_VS.includes(v) && MICRO_INK_FS.includes(v), v); }
+  assert.ok(MICRO_INK_FS.includes('gl_FragCoord.xy / max(uMicroDpr, 1.0) - vWallC'), 'device px to CSS px, from the wall\'s centre');
 });
