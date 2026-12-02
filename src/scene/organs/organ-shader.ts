@@ -267,13 +267,18 @@ void main() {
   gl_Position = c;
 }`;
 
-/** The one rule for where the stomach's cut drops a fragment (placed.ts stomachCut): the cut's attribute, INTERPOLATED across the triangle, below one half. The fill, its outline and the gut's depth pass all discard by this
- *  exact line, and none may step the attribute per vertex first (a triangle across the cut then keeps a different part of itself in each pass: the depth pass wrote a wall the fill had cut away, the funnel behind it lost
- *  the depth test, and the page showed through along the pylorus as a dark seam; tests/gut-cut-one-rule.test.ts). */
+/**
+ * The one rule for where the stomach's cut (placed.ts stomachCut) drops a fragment: the cut's attribute, INTERPOLATED across the triangle, below one half. The fill, its outline and the gut's
+ * depth pass all discard by this exact line, and none may step the attribute per vertex first: a triangle across the cut then keeps a different part of itself in each pass, the depth pass wrote
+ * a wall the fill had cut away, the funnel behind it lost the depth test, and the page showed through along the pylorus as a dark seam (tests/gut-cut-one-rule.test.ts).
+ */
 export const CUT_DISCARD = 'if (vCut < 0.5) discard;';
 
-/** The approved placement's gut depth pass (layer.ts GUT_RENDER `pre`): each gut part's depth before any gut fill, no colour, so a pixel keeps only the nearest wall of the one gut surface. A part's own alpha (`esoA`: the rectum's
- *  fade) and the stomach's cut (`cutA`, by CUT_DISCARD, the fill's own line) drop it where its fill is gone, and so does the body's dissolve below one half; attributes a part has not got are not read. */
+/**
+ * The approved placement's gut depth pass (layer.ts GUT_RENDER `pre`): each gut part's depth before any gut fill, no colour, so a pixel keeps only the nearest wall of the one gut surface. A part's
+ * own alpha (`esoA`: the rectum's fade) and the stomach's cut (`cutA`, by CUT_DISCARD, the fill's own line) drop it where its fill is gone, and so does the body's dissolve below one half;
+ * attributes a part has not got are not read.
+ */
 export const organPreVs = (esoA: boolean, cutA: boolean): string => /* glsl */ `
 ${esoA ? 'attribute float esoA;\n' : ''}${cutA ? 'attribute float cutA;\nvarying float vCut;\n' : ''}varying float vA;
 void main() {

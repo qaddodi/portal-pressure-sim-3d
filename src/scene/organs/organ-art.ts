@@ -86,7 +86,7 @@ const f = (v: number) => v.toFixed(5);
 /** The stomach's move (placed-map.ts), which the oesophagus's own gradient undoes to find its place on the 2D figure. */
 const ESO_MAP = planeMap('stomach');
 export interface PatchOpts { art: boolean; eso: ArtData['eso'] | null; /** the organ fades out along y (the colon's rectum): fill and outline both, by the per-vertex `esoA` */ fade?: boolean;
-  /** the placed stomach's cut (placed.ts stomachCut): fill, outline and depth pass drop where the interpolated `cutA` is under one half (CUT_DISCARD), a clean edge inside the duodenum's funnel */ cut?: boolean;
+  /** the placed stomach's cut (stomachCut): fill, outline and depth pass drop by CUT_DISCARD, a clean edge in the funnel */ cut?: boolean;
   /** the placed duodenum wears the stomach's look by the per-vertex `tos` (gut-tubes.ts stomachShare): the stomach's wash over the stomach's box, and its layer */ tos?: boolean }
 
 /** The patched shaders of an organ: its fill (vertex and fragment), and for the esophagus the ink's. Pure strings (tests read them). */
