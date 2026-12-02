@@ -40,13 +40,8 @@
 .sh-pill[data-off="true"] { color: var(--text-3); }
 
 .sh-title { margin: 6px 10px 4px; font: 600 var(--t-cap) / 1 var(--ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
-.sh-row { width: 100%; display: grid; grid-template-columns: 24px 1fr auto; column-gap: 12px; align-items: center; min-height: 44px; padding: 8px 10px; border: 0; border-radius: var(--r-card); background: transparent; text-align: left; font: 500 var(--t-body) / 1.25 var(--ui); color: var(--text); }
-.sh-row:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
-.sh-row > .sh-ic { color: var(--text-2); }
-.sh-row .sh-t { font-weight: 600; } .sh-row .sh-d { grid-column: 2 / 4; color: var(--text-2); font-size: var(--t-lab); line-height: 1.3; }
-.sh-row kbd { font: 600 var(--t-cap) / 1 var(--ui); color: var(--text-3); border: 1px solid var(--edge); border-radius: var(--r-control); padding: 3px 6px; }
-.sh-row[aria-checked="true"] .sh-sw, .sh-row[aria-pressed="true"] .sh-sw, .sh-sw[data-on="true"] { background: var(--accent); }
-.sh-row[aria-checked="true"] .sh-sw::after, .sh-sw[data-on="true"]::after { transform: translateX(16px); }
+.sh-sw[data-on="true"] { background: var(--accent); }
+.sh-sw[data-on="true"]::after { transform: translateX(16px); }
 .sh-sw { flex: none; width: 38px; height: 22px; border-radius: 999px; background: color-mix(in srgb, var(--text) 22%, transparent); position: relative; transition: background-color var(--d-small) var(--ease-arrive); }
 .sh-sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform var(--d-small) var(--ease-arrive); box-shadow: 0 1px 2px rgb(0 0 0 / 0.3); }
 .sh-sep { height: 1px; margin: 6px 8px; background: var(--edge); }
@@ -55,7 +50,8 @@
 .sh-seg-row button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); border-color: transparent; }
 
 /* ── the shell's plain panels (History, Compare, Why: surface/Panel.tsx ShellPanel) and the timeline chart: a panel on a laptop, a sheet from the foot on a phone ── */
-.sh-sheet { position: absolute; z-index: 3; display: flex; flex-direction: column; overflow: hidden; pointer-events: auto; border: 1px solid var(--edge); background: var(--surface); border-radius: var(--r-sheet);
+/* a card's frame never scrolls, not even by script: clip, never hidden (a hidden box is a scroll container, so a list's scrollIntoView moved the whole card and cut the Chart's title off on iPhone, 2 Dec) */
+.sh-sheet { position: absolute; z-index: 3; display: flex; flex-direction: column; overflow: clip; pointer-events: auto; border: 1px solid var(--edge); background: var(--surface); border-radius: var(--r-sheet);
   box-shadow: 0 1px 2px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 0.8)), 0 24px 56px -16px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 2.2));
   opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity var(--d-small) var(--ease-arrive), transform var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small), translate var(--d-small) var(--ease-arrive);
   /* (a right-hand panel stands left of every panel opened before it in the column, --pl-step from surface/panel-place.ts columnSteps, and glides there and back) */
@@ -118,8 +114,8 @@
 .sh-dialog { padding: 22px; border-radius: var(--r-sheet); border: 1px solid var(--edge); background: var(--surface);
   box-shadow: 0 24px 56px -16px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 2.4)); }
 .sh-dialog h2 { margin: 0 0 8px; font: 600 var(--t-val) / 1.2 var(--display); } .sh-dialog p { margin: 0 0 18px; color: var(--text-2); font: 400 var(--t-body) / 1.45 var(--ui); }
-.sh-btns { display: flex; justify-content: flex-end; gap: 10px; } .sh-btn { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--edge); background: transparent; font: 600 var(--t-body) / 1 var(--ui); }
-.sh-btn[data-danger="true"] { background: var(--danger); border-color: var(--danger); color: var(--on-danger); }
+.sh-btn { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--edge); background: transparent; font: 600 var(--t-body) / 1 var(--ui); }
+/* (a dialog's buttons are the one Button in its action row, surface/Button.tsx: Cancel then the primary or danger, at the right) */
 
 /* the library's dialogs (a name, a link, the import box) */
 .sh-dialog--deck { overflow: hidden; }
@@ -128,12 +124,9 @@
 .sh-field-in { margin: 0 0 18px; }
 .sh-imp { display: block; margin: 12px 0 14px; resize: none; font: 400 var(--t-lab) / 1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .sh-err { margin: 0 0 12px; color: var(--danger); font: 600 var(--t-body) / 1.35 var(--ui); }
-.sh-btn[data-primary="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.sh-btn svg { width: 18px; height: 18px; vertical-align: -4px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sh-imp-pick { justify-content: flex-start; }
 
 /* the Present menu: a talk's row, its ⓘ preview and its acts; your scripts */
-.sh-lrow { display: grid; grid-template-columns: 1fr 44px; align-items: center; }
-.sh-lrow > .sh-row { min-width: 0; }
 .sh-pv { grid-column: 1 / -1; margin: 0 10px 8px; padding: 12px 14px; border-radius: var(--r-sheet); background: color-mix(in srgb, var(--text) 5%, transparent); display: grid; gap: 8px; }
 .sh-pv h3 { margin: 0; font: 600 var(--t-val) / 1.25 var(--display); }
 .sh-pv p { margin: 0; font: 400 var(--t-body) / 1.4 var(--ui); color: var(--text-2); }
@@ -164,7 +157,6 @@
 
 /* the sheets' extras */
 .sh-hit-row b { font-weight: 600; color: var(--accent); }
-.sh-row[role="radio"] { grid-template-columns: 24px 1fr auto; }
 .sh-guide { padding: 0 12px 8px; } .sh-guide p { margin: 8px 0; font: 400 var(--t-body) / 1.5 var(--ui); color: var(--text-2); } .sh-guide ul { margin: 6px 0; padding-left: 20px; color: var(--text-2); font: 400 var(--t-body) / 1.5 var(--ui); }
 .sh-guide li { margin: 6px 0; } .sh-guide .sh-disclaimer { color: var(--text-3); font-size: var(--t-lab); }
 .sh-entries { display: grid; gap: 8px; margin: 10px 0 4px; } .sh-entries div { padding: 10px 12px; border: 1px solid var(--edge); border-radius: var(--r-sheet); }

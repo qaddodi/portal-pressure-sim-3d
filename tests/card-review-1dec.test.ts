@@ -22,8 +22,10 @@ test('#8 the Doppler chart is named for the display on screen, on the card, the 
 test('#11 on touch every card surface reads --hit 44, the flip button and the words reach 44 px, and the flip says settings or back, not refresh', () => {
   const tap = noComments(read('src/ui/styles/tap-size.css'));
   const coarse = tap.slice(tap.indexOf('@media (pointer: coarse)'));
-  for (const sel of ['.wg-vmenu', '.wg-back', '.pz-tool', '.pz-data']) assert.ok(coarse.includes(sel), `${sel} is lifted to 44`);
-  assert.match(coarse, /--hit: 44px/);
+  // (since W4, 2 Dec: --hit is one number in tokens.css, 44 on touch for every control that reads it; no surface sets it for itself)
+  const tokens = noComments(read('src/ui/styles/tokens.css'));
+  assert.match(tokens, /@media \(pointer: coarse\) \{ :root \{ --hit: 44px; \} \}/, 'touch reads 44 everywhere');
+  assert.doesNotMatch(coarse, /--hit:/, 'no surface lifts --hit for itself');
   assert.match(coarse, /\.wg-words button[^{]*\{ min-width: 44px/);
   assert.match(coarse, /\.wg-flip \{ margin-block: -12px/, 'the flip button\'s extra height comes out of its margin, so the head keeps its line and no card grows');
   // every card control sized by --hit has the 36 px mouse floor and no fixed smaller touch size

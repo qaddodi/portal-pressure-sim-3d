@@ -2,6 +2,7 @@
 // Before and after the commit are drawn in the SAME place (stacked in one grid cell, the idle one hidden), so the card never changes size when the room commits (the rule for every card).
 import { useEffect, useState } from 'react';
 import { SliderRow } from '../controls/SliderRow.tsx';
+import { Button } from '../surface/Button.tsx';
 import type { Slide, Deck } from '../../decks/schema.ts';
 import { wasRight } from '../../decks/interact.ts';
 import { useInteract } from '../deck/interact-state.ts';
@@ -27,7 +28,6 @@ export function InteractControls({ slide, deck }: { slide: Slide; deck: Deck }) 
     <div className="pz-int" role="group" aria-label="Your turn" data-kind={c.kind} data-done={done ? '' : undefined}>
       <div className="pz-int-stack">
         <div className="pz-int-ask" aria-hidden={done ? true : undefined} inert={done || undefined}>
-          {c.kind === 'think' ? <button type="button" className="pz-int-go pz-abb" onClick={() => commit(null)}>Show answer</button> : null}
           {c.kind === 'choose' ? (
             <div className="pz-ab pz-int-opts" role="group" aria-label="Choose one">
               {c.options.map((o, k) => <button key={k} type="button" className="pz-abb" data-audit-select="" data-on={answer === k ? '' : undefined} onClick={() => commit(k)}>{o.text}</button>)}
@@ -37,15 +37,17 @@ export function InteractControls({ slide, deck }: { slide: Slide; deck: Deck }) 
             <div className="pz-int-guess">
               <SliderRow name="Your guess" value={num(guess, c.unit)} frac={(guess - c.min) / (c.max - c.min || 1)}
                 input={{ min: c.min, max: c.max, step: c.step ?? 1, value: guess, 'aria-label': `Your guess for ${c.reading}`, onChange: (e) => setGuess(+e.target.value) }} />
-              <button type="button" className="pz-int-go pz-abb" onClick={() => commit(guess)}>Lock in</button>
             </div>
           ) : null}
+          {/* (the question's one primary: Show answer for a think, Lock in under the guess) */}
+          {c.kind === 'choose' ? null
+            : <Button kind="primary" className="pz-int-go" onClick={() => commit(c.kind === 'predict' ? guess : null)}>{c.kind === 'predict' ? 'Lock in' : 'Show answer'}</Button>}
         </div>
         <div className="pz-int-said" aria-hidden={done ? undefined : true} aria-live="polite" data-right={done && c.kind === 'choose' ? String(right) : undefined}>
           {c.kind === 'choose' && chosen ? <p className="pz-int-p">{say}</p> : null}
           {c.kind === 'predict' && answer != null ? <p className="pz-int-p">{say}</p> : null}
           {it.reveal ? <p className="pz-int-p">{it.reveal}</p> : null}
-          {done && !right && backAt >= 0 ? <button type="button" className="pz-int-back pz-abb" onClick={() => go(backAt + 1)}>Back to “{deck.slides[backAt]!.title}”</button> : null}
+          {done && !right && backAt >= 0 ? <Button kind="text" className="pz-int-back" onClick={() => go(backAt + 1)}>{`Back to “${deck.slides[backAt]!.title}”`}</Button> : null}
         </div>
       </div>
     </div>

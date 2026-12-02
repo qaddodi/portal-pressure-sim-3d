@@ -8,7 +8,7 @@ const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'u
 const pane = read('src/ui/trials/TrialsPane.tsx'), mine = read('src/ui/trials/trials.css'), theirs = read('src/ui/styles/tests-card.css');
 
 test('every node class 2D\'s trials-pane.js builds is built here, and 2D\'s stylesheet has its rule', () => {
-  for (const c of ['tr-l1', 'tr-nm', 'tr-rs', 'tr-vs', 'tr-l2', 'tr-why', 'tr-pips', 'tr-fold', 'tr-fh', 'tr-ft', 'tr-fc', 'tr-fn', 'tr-chev', 'tr-chips', 'tr-chip', 'tr-fb', 'tr-items', 'tr-exp', 'tr-rules', 'tr-rule', 'tr-rsep', 'tr-lab', 'tr-src']) {
+  for (const c of ['tr-l1', 'tr-nm', 'tr-rs', 'tr-vs', 'tr-l2', 'tr-why', 'tr-pips', 'tr-fold', 'tr-fh', 'tr-ft', 'tr-fc', 'tr-fn', 'tr-chev', 'tr-chips', 'tr-fb', 'tr-items', 'tr-exp', 'tr-rules', 'tr-rule', 'tr-rsep', 'tr-lab', 'tr-src']) {
     assert.ok(pane.includes(c), `TrialsPane.tsx builds .${c}`);
     if (c !== 'tr-ft' && c !== 'tr-fn') assert.ok(new RegExp(`\\.${c}\\b`).test(theirs), `2D's tests-card.css styles .${c}`);   // (those two are script hooks in 2D)
   }
@@ -16,7 +16,8 @@ test('every node class 2D\'s trials-pane.js builds is built here, and 2D\'s styl
 });
 
 test('the not-this-patient fold keeps its chips under its head whether it is open or shut (2D), and a chip opens the fold', () => {
-  assert.match(pane, /className="tr-chips"[\s\S]*?<Fold className="tr-fb"/, 'the chips are outside the fold');
+  // (the chips are a Choice by weight since 2 Dec, UI audit: the ink-filled chip was a chosen look of its own; tests/chosen-paint.test.ts)
+  assert.match(pane, /<Choice className="tr-chips"[\s\S]*?<Fold className="tr-fb"/, 'the chips are outside the fold');
   assert.match(pane, /setFolds\(\(f\) => \(\{ \.\.\.f, no: true \}\)\)/, 'a chip opens the fold');
   assert.doesNotMatch(pane, /chips\.length > 1/, 'no extra condition 2D does not have');
 });

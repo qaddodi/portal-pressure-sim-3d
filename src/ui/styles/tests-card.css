@@ -25,7 +25,7 @@
 .dop-modes { display: flex; gap: 2px; flex: none; padding: 2px; border-radius: 9px; background: var(--surface-2); }
 .dop-mode-opt { height: 26px; padding: 0 10px; border: 0; border-radius: 7px; background: none; color: var(--text-2); cursor: pointer; font: 600 var(--fs-12) var(--font-ui); white-space: nowrap; transition: none; }
 @media (hover: hover) { .dop-mode-opt:hover { color: var(--text); } }
-.dop-mode-opt[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); }
+.dop-mode-opt[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-raised); }
 .dop-mode-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .dop-btns { align-items: center; }
 .instrument-workspace .dop-inv { width: 30px; padding: 0; justify-content: center; }
@@ -149,7 +149,7 @@
 /* A row: line 1 the name and the two rates with the outcome word, line 2 why it is here. */
 .tr-row { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 9px 0; border: 0; border-radius: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .tr-items > .tr-row + .tr-row, .tr-items > .tr-exp + .tr-row { border-top: 1px solid var(--hairline); }
-.tr-row:focus-visible, .tf-hit:focus-visible, .tr-fh:focus-visible, .tr-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tr-row:focus-visible, .tf-hit:focus-visible, .tr-fh:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .tr-l1 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; min-width: 0; }   /* (a name and its numbers that do not fit one line put the numbers under it, at the right: a name is never squeezed onto two lines against them) */
 .tr-nm { min-width: 0; flex: 0 1 auto; font: 500 15px/1.3 var(--font-ui); color: var(--text); }
 .tr-rs { flex: none; margin-left: auto; text-align: right; font: 600 14px/1.3 var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
@@ -171,13 +171,9 @@
 .tr-fc { display: inline-flex; align-items: center; gap: 8px; color: var(--text-3); font-weight: 500; font-variant-numeric: tabular-nums; }
 .tr-chev { width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform var(--d-small) var(--ease); }
 .tr-fh[aria-expanded="true"] .tr-chev { transform: translateY(1px) rotate(225deg); }
-.tr-chips { position: relative; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; }
-.tr-chip { display: inline-flex; align-items: baseline; gap: 4px; padding: 4px 10px; border: 0; border-radius: 999px; background: var(--surface-2); color: var(--text-2); font: 500 12px/1.3 var(--font-ui); font-variant-numeric: tabular-nums; cursor: pointer; }
-.tr-chip b { font-weight: 600; color: var(--text); }
-.tr-chip[aria-pressed="true"] { background: var(--text); color: var(--surface); }
-.tr-chip[aria-pressed="true"] b { color: var(--surface); }
+.tr-chips { position: relative; display: flex; flex-wrap: wrap; gap: 0 2px; padding-top: 6px; font-size: 12px; }   /* (what keeps the trials out: a Choice by weight, surface/Choice.tsx) */
 .tr-fb { padding-top: 4px; }
-@media (pointer: coarse) { .tr-fh { min-height: 44px; } .tr-chip { padding: 7px 12px; } }
+@media (pointer: coarse) { .tr-fh { min-height: 44px; } }
 /* The open trial: lesson, the deck's design A drawing, the rules as a checklist, the Model line, Baveno VIII in short, the source. */
 .tr-exp { display: flex; flex-direction: column; gap: 10px; padding: 10px 0 14px; font: 500 13px/1.35 var(--font-ui); color: var(--text); }
 .tr-lesson { font: 600 14px/1.4 var(--font-ui); color: var(--text); text-wrap: pretty; }

@@ -264,6 +264,13 @@ export const RULES = {
       return ms(o) || (o?.type === 'ObjectExpression' && o.properties.some((q) => q.type === 'Property' && !q.computed && q.key.name === 'duration' && ms(q.value)));
     },
   },
+  /** One button (owner's pick B "Ink", 2 Dec 2026; docs/approved/buttons.md): a pressable thing in src/ui is a Button of a kind (surface/Button.tsx), a choice is the one Seg
+   *  (surface/Seg.tsx), a close is CloseX; a raw `<button>` element outside src/ui/surface/ is a look picked by proximity again. The allowance is today's hand-drawn buttons
+   *  and it only goes down as each surface moves onto the system. The debug tools and the 2D copies are not the app's buttons. */
+  'raw-button': {
+    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/surface', 'src/ui/debug') && !/\.copied\.|\/copied\//.test(p),
+    visit: (n) => n.type === 'JSXOpeningElement' && n.name.type === 'JSXIdentifier' && n.name.name === 'button',
+  },
   /** Over time left the Tests card (owner, 2 Dec: the stay over time is the Chart's, src/ui/bigtime). No source names the Tests pane `scope` (a look's `tool: 'scope'`, `show('scope')`, `data-pane="scope"`),
    *  its store `useTrace`, its pane or its switch (`OverTimePane`, `PressureTab`, `PRESSURE_VIEWS`). A slide tool of kind 'scope' is the endoscope's and is not this. */
   'over-time-pane': {
@@ -359,4 +366,46 @@ export function judgeLongLines(counts, allow) {
   for (const [p, n] of Object.entries(counts)) { const a = allow[p] ?? 0; if (n > a) over.push({ path: p, count: n, allowed: a }); else if (n < a) under.push({ path: p, count: n, allowed: a }); }
   for (const p of Object.keys(allow)) if (!counts[p]) gone.push(p);
   return { over, under, gone };
+}
+
+/** Rules `raw-radius` and `raw-shadow` (ratchets, scripts/lint-css-shape.json; W4 of the UI production audit, 2 Dec): corners and shadows are tokens. A `border-radius` (any corner) whose value states a
+ *  length in px with no token in it (`var(--r-card)`, `calc(var(--r-sheet) - 8px)` are fine; `7px` and `0 0 6px 6px` are raw), and a `box-shadow` that is more than tokens and `none`
+ *  (`var(--shadow-2)`, `var(--shadow-raised)`, `none`; a ring or a drop typed out is raw), are counted per stylesheet. A file may not gain one and a new file may have none; `node scripts/lint.mjs --update` only lowers.
+ *  The prompt for a hit: use `--r-control`, `--r-card`, `--r-sheet`, `--r-pill`, or a `--shadow-*` token (tokens.css), or add the token. */
+export const CSS_SHAPE_KINDS = ['border-radius', 'box-shadow'];
+export const cssShapeExempt = (p) => vendored(p) || /\.copied\./.test(p) || p.endsWith('ui/styles/tokens.css');
+/** the raw hits of one stylesheet's text: { 'border-radius': n, 'box-shadow': n } (a kind with no hit is absent) */
+export function cssShapeOf(text) {
+  const out = {};
+  const css = text.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const m of css.matchAll(/(?:^|[;{}\s])(border(?:-(?:top|bottom|start|end)-(?:left|right|start|end))?-radius|box-shadow)\s*:\s*([^;{}]+)/g)) {
+    const value = m[2].replace(/!important\s*$/i, '').trim();
+    let raw;
+    if (m[1] === 'box-shadow') raw = value.replace(/var\(--shadow-[\w-]+\)/g, '').replace(/[\s,]|\b(none|inherit|initial|unset|revert)\b/g, '') !== '';
+    else raw = !/var\(/.test(value) && /(?:^|[\s(,])-?(?:\d*\.\d+|[1-9]\d*)px\b/.test(value);
+    if (raw) { const k = m[1] === 'box-shadow' ? 'box-shadow' : 'border-radius'; out[k] = (out[k] ?? 0) + 1; }
+  }
+  return out;
+}
+export function cssShape(files) {
+  const out = {};
+  for (const { path, text } of files) { if (cssShapeExempt(path)) continue; const c = cssShapeOf(text); if (Object.keys(c).length) out[path] = c; }
+  return out;
+}
+/** Compare per-file counts with the allowances: `over` names each file and kind with more than its allowance (0 when unlisted), `under` each with fewer (a prompt to lower it). */
+export function judgeCssShape(counts, allow) {
+  const over = [], under = [];
+  for (const [p, c] of Object.entries(counts)) for (const k of CSS_SHAPE_KINDS) { const n = c[k] ?? 0, a = allow[p]?.[k] ?? 0; if (n > a) over.push({ path: p, kind: k, count: n, allowed: a }); }
+  for (const [p, c] of Object.entries(allow)) for (const k of CSS_SHAPE_KINDS) { const a = c[k] ?? 0, n = counts[p]?.[k] ?? 0; if (n < a) under.push({ path: p, kind: k, count: n, allowed: a }); }
+  return { over, under };
+}
+/** The allowances lowered to what stands now (a kind may only go down; a file or kind with no hit left is dropped). */
+export function lowerCssShape(counts, allow) {
+  const out = {};
+  for (const p of Object.keys(allow).sort()) {
+    const e = {};
+    for (const k of CSS_SHAPE_KINDS) { const n = Math.min(counts[p]?.[k] ?? 0, allow[p]?.[k] ?? 0); if (n) e[k] = n; }
+    if (Object.keys(e).length) out[p] = e;
+  }
+  return out;
 }

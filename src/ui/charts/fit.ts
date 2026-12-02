@@ -1,4 +1,5 @@
 import type { Frame } from './scene.ts';
+import { readStyle } from '../layout-snap.ts';
 import type { Palette } from './palette.ts';
 import { ROLL_GLIDE } from '../../clock/tween.ts';
 // The zoom a chart's box lives under (the card's fit), so a chart sizes itself in its own pixels, not the screen's.
@@ -28,6 +29,17 @@ export function scaleOf(el: Element): number {
     if (sc > 0 && Number.isFinite(sc)) k *= sc;
   }
   return k;
+}
+
+/**
+ * The zoom a card's carrier (.dk-pos) lives under once a card zoom has landed (card-zoom-settle.ts lays the card out at its zoomed size with `zoom`, not a scale): a rect read inside it is that many
+ * times the card's own size. `fitOf` counts it for a chart's width already (it multiplies every ancestor's zoom); the card's own height, measured from a rect, divides it out with `scaleOf`.
+ * 1 when the card is not zoomed.
+ */
+export function carrierZoomOf(el: Element): number {
+  const pos = el.closest?.('.dk-pos');
+  const z = pos ? parseFloat(readStyle(pos).getPropertyValue('zoom')) : 1;
+  return z > 0 && Number.isFinite(z) ? z : 1;
 }
 
 /** The box's width in its own pixels: its rect divided by the zoom it lives under (the card's fit, `fitOf`, passed when already read) and by the transform scale (`scaleOf`). */

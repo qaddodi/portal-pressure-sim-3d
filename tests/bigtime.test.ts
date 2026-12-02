@@ -141,8 +141,9 @@ test('a phone sets the event names at 45° (none over another); a wide card sets
 });
 
 test('no cursor: the lane titles are the names alone (a reading at the left edge would be the newest day beside a line that starts elsewhere) and there is no crosshair; nothing chosen says so', () => {
-  const f = bigFrame(inp({ cursor: null }), ctxOf('light', 760)).frame;
-  assert.ok(!f.shapes.some((s) => s.k === 'text' && /^Day \d/.test(s.s)));
+  const r0 = bigFrame(inp({ cursor: null }), ctxOf('light', 760)), f = r0.frame;
+  // (no crosshair word: the one "Day N" under the axis is its first tick, at the axis's left)
+  assert.ok(!f.shapes.some((s) => s.k === 'text' && /^Day \d/.test(s.s) && s.weight === 600), 'no crosshair word');
   const titles = f.shapes.filter((s): s is TextShape => s.k === 'text' && s.weight === 600 && s.y < 400 && /\d/.test(s.s) && s.x < 300 && !/^\d+$/.test(s.s) && !s.s.startsWith('Day'));
   assert.deepEqual(titles.filter((t) => /(mmHg| L|%)$|^\d+\.\d$/.test(t.s)).map((t) => t.s), [], 'no reading in a lane title without the crosshair');
   const none = bigFrame(inp({ on: [], hvpg: null, meds: [], lines: [] }), ctxOf('light', 760)).frame.shapes.filter((s): s is TextShape => s.k === 'text');
@@ -459,27 +460,18 @@ test('every measure draws in every look and width on its own lane, with its own 
   assert.ok(ALL_NEW.every((k) => !MEASURE_OF[k]!.on), 'all off until chosen');
 });
 
-test('root cause (a phone\'s What to graph could not scroll or be pulled down): the raised panel scrolls its body at the standard row height and is a sheet of its own whose touches the card around it never sees', async () => {
+// (docs/approved/buttons.md) Story | What to graph is the one two-part control under the chart, Undo, Redo and the X the head's tools, Play the case the foot's primary
+test('a phone\'s Chart follows the placement rules, and no sheet is raised over the chart', async () => {
   const { readFileSync } = await import('node:fs');
   const css = readFileSync(new URL('../src/ui/bigtime/bigtime.css', import.meta.url), 'utf8');
-  assert.ok(/\.bt\[data-compact\] \.bt-body \{[^}]*overflow-y: auto/.test(css) && /\.bt\[data-compact\] \.bt-choose \{ --bt-row: 42px/.test(css), 'the body scrolls and the rows keep their height');
   const card = readFileSync(new URL('../src/ui/bigtime/TimelineCard.tsx', import.meta.url), 'utf8');
-  assert.ok(/useSheetSwipe\(side, \(\) => set\(\{ raised: false \}\), \(\) => graphUp\)/.test(card) && /const graphUp = compact && raised/.test(card), 'a pull down closes the panel');
-  assert.ok(/addEventListener\('pointerdown', keep\)/.test(card) && /addEventListener\('touchstart', keep/.test(card), 'the card around it does not take the touch');
-  assert.ok(/\{compact && <GrabBar \/>\}/.test(card), 'the grab bar');
-});
-
-test('the phone\'s two foot buttons are raised (option A): What to graph with its icon, name and up chevron, and Undo \u00b7 Redo as the pair; a fill and a hairline, never the old plain words', async () => {
-  const { readFileSync } = await import('node:fs');
-  const css = readFileSync(new URL('../src/ui/bigtime/bigtime.css', import.meta.url), 'utf8'), card = readFileSync(new URL('../src/ui/bigtime/TimelineCard.tsx', import.meta.url), 'utf8');
-  assert.ok(/\.bt-foot \{ display: grid; grid-template-columns: 1fr 1fr/.test(css) && /\.bt-foot > button \{[^}]*height: 46px[^}]*border: 1px solid var\(--edge\)[^}]*border-radius: var\(--r-card\)[^}]*background: var\(--surface-2\)/.test(css), 'two equal raised buttons');
-  assert.ok(/\.bt-foot > \.bt-undo \{[^}]*height: 46px[^}]*border: 1px solid var\(--edge\)[^}]*background: var\(--surface-2\)/.test(css), 'Undo \u00b7 Redo is the second one');
-  assert.ok(/ic-trend/.test(card) && (card.match(/ic ic-chev-down bt-go/g) ?? []).length === 1 && /<UndoRedo \/>/.test(card), 'What to graph has its icon and an up chevron (it raises a sheet); the other is the Undo and Redo pair');
-  assert.ok(/\.bt-foot \.bt-go \{[^}]*rotate\(180deg\)/.test(css), 'the chevron points up');
-  assert.ok(readFileSync(new URL('../src/ui/styles/icons.css', import.meta.url), 'utf8').includes('.ic-chev-down {'), 'the atlas has the chevron');
-  assert.ok(/\.ic-trend \{ --ix: 8; --iy: 7; \}/.test(css), 'the drawn icon sits in a free cell');
-  const used = new Set([...readFileSync(new URL('../src/ui/styles/icons.css', import.meta.url), 'utf8').matchAll(/--ix: (\d+); --iy: (\d+)/g)].map((m) => `${m[1]},${m[2]}`));
-  assert.ok(!used.has('8,7'), 'the cell is free in the generated sheet');
+  assert.ok(/\{compact && <>\{seg\}\{panes\}<PlayCase \/><\/>\}/.test(card), 'under the chart: the switch, the chosen pane, the primary');
+  assert.ok(/const tools = <>\{<UndoRedo \/>\}\{compact && x\}<\/>;/.test(card), 'the X joins Undo and Redo in the head on a phone');
+  assert.ok(/<header className="bt-tabs">\{seg\}\{x\}<\/header>/.test(card), 'beside the chart, the side column\'s head holds the switch and the X');
+  assert.ok(!/raised|bt-foot|bt-done|bt-sidefoot|useSheetSwipe|BT\.done/.test(card), 'no raised sheet, no foot pair, no Done beside the X');
+  // (What to graph keeps the standard row height on a phone and scrolls in its pane: owner, 24 Nov)
+  assert.ok(/\.bt-scroll \{[^}]*overflow-y: auto/.test(css) && /\.bt\[data-compact\] \.bt-choose \{ --bt-row: 42px/.test(css), 'the pane scrolls and the rows keep their height');
+  assert.ok(!/\.bt-foot|\.bt-done|data-raised|\.ic-trend/.test(css), 'the old foot buttons\' rules are gone');
 });
 
 test('root cause (off variables looked untappable on a phone): the chooser draws every measure as a full row with its ring on every device; the labs only a case gives read "MELD"', async () => {
@@ -508,7 +500,7 @@ test('a group has its own control (owner, 24 Nov; a word since 2 Dec): All draws
   assert.ok(ids.every((id) => useBig.getState().on[id]));
   const chooser = readFileSync(new URL('../src/ui/bigtime/Chooser.tsx', import.meta.url), 'utf8'), card = readFileSync(new URL('../src/ui/bigtime/TimelineCard.tsx', import.meta.url), 'utf8'), css = readFileSync(new URL('../src/ui/bigtime/bigtime.css', import.meta.url), 'utf8');
   assert.ok(chooser.includes("n === ms.length ? 'hide all' : 'graph all'") && chooser.includes('setMany(ms.map((m) => m.id), n !== ms.length)'), 'the group control draws all, or clears when all is drawn');
-  assert.ok(/className="bt-seg"/.test(card) && /\.bt-seg button\[aria-pressed="true"\]/.test(css), 'one raised control');
+  assert.ok(/<Seg className="bt-seg"/.test(card) && /\.bt-seg \{ flex: 1; \}/.test(css), 'one raised control: the shared Seg');
 });
 
 // ── the full-chart defects seen in the promotion pictures (27 Nov): stacked tick numbers, words struck by lines, a squashed phone plot, the note over a lane, a clipped last tick ──
@@ -564,8 +556,8 @@ test('root cause (the phone plot squashed): the label band never takes more than
   });
 });
 
-test('root cause (the note over the chart, the clipped last tick): "N more chosen" sits under the axis, and every axis number lies inside the box', () => {
-  const many = cin(300, { on: [...cin(300).on, 'sv', 'smv'] });
+test('root cause (the note over the chart, the clipped last tick): "N more chosen" sits under the axis, and every axis number lies inside the box (a 220 px box: since words never take the lanes\' room, 300 px holds all five)', () => {
+  const many = cin(220, { on: [...cin(220).on, 'sv', 'smv'] });
   const f = bigFrame({ ...many, on: ['pv', 'wedge', 'hvpg', 'asc', 'shunt'] }, ctxOf('light', 358));
   const note = f.frame.shapes.find((s): s is TextShape => s.k === 'text' && /no room/.test(s.s));
   assert.ok(note && note.y > f.geo.bottom + 24, 'the note is below the axis numbers, not over a lane');
@@ -589,4 +581,38 @@ test('a history line needs two readings: one reading draws no line, so no stray 
   assert.equal(drawsLine(pointsIn(two, 6, 7, X, Y)), true);
   // every path a chooser row's line draws goes through that guard
   assert.match(readFileSync(new URL('../src/ui/bigtime/Chooser.tsx', import.meta.url), 'utf8'), /drawsLine\(pts\) \? \[\{ k: 'path'/);
+});
+
+// (Play the case, mid-screen over the list then, is the foot's one primary since the button system: docs/approved/buttons.md, the phone's Chart test above)
+test('the iPhone sheet (owner, 2 Dec: "the chart timeline is a mess on iPhone"): no card frame can be scrolled by script, the plot takes the larger share', async () => {
+  const { readFileSync } = await import('node:fs');
+  const shell = readFileSync(new URL('../src/ui/shell/shell.css', import.meta.url), 'utf8'), css = readFileSync(new URL('../src/ui/bigtime/bigtime.css', import.meta.url), 'utf8');
+  const story = readFileSync(new URL('../src/ui/bigtime/Story.tsx', import.meta.url), 'utf8');
+  // root cause of the title cut off at the sheet's top: a hidden overflow is a scroll container, so the Story's scrollIntoView scrolled the card itself
+  assert.ok(/\n\.sh-sheet \{[^}]*overflow: clip/.test(shell) && !/\n\.sh-sheet \{[^}]*overflow: hidden/.test(shell), 'every card frame clips');
+  assert.ok(/\.sh-sheet\[data-kind="timeline"\] > \.sh-sheet-body \{[^}]*overflow: clip/.test(css), 'the Chart\'s body clips');
+  const grow = (sel: string) => Number(new RegExp(`\\.bt\\[data-compact\\] \\.${sel} \\{ flex: ([\\d.]+) 1 0`).exec(css)?.[1]);
+  assert.ok(grow('bt-plot') > grow('bt-body'), `the plot owns the first screen (${grow('bt-plot')} to ${grow('bt-body')})`);
+  assert.ok(!/<PlayCase \/>/.test(story), 'Play the case is not in the list, over the chart');
+});
+
+test('a Story moment scrolled to rests under its chapter\'s sticky heading, the first one too (2 Dec, iPhone: the heading stood over the first card)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../src/ui/history/history.css', import.meta.url), 'utf8');
+  const head = /\.hs-ch-h \{[^}]*padding: (\d+)px \d+px (\d+)px/.exec(css);
+  assert.ok(head, 'the heading has its padding');
+  const pad = Number(head![1]) + Number(head![2]);
+  assert.ok(new RegExp(`--hs-head: calc\\(${pad}px \\+ var\\(--t-name\\) \\* 1\\.2 \\+ 2px \\+ var\\(--t-cap\\) \\* 1\\.3\\)`).test(css), 'the margin is the heading\'s own height');
+  assert.ok(/\.hs-mo \{[^}]*scroll-margin-top: var\(--hs-head\)/.test(css) && !/data-first\][^{]*\{[^}]*scroll-margin-top: 0/.test(css), 'every moment, the first included');
+});
+
+test('the axis and the readings say what they are: the first day tick reads "Day N", every line-end reading carries its name, and a cut-off word under its line stays in its lane', () => {
+  for (const w of [320, 390, 760, 1340]) {
+    const r = bigFrame(inp({ cursor: null }), ctxOf('dark', w));
+    const words = r.frame.shapes.filter((s): s is TextShape => s.k === 'text');
+    assert.ok(words.some((t) => /^Day \d+$/.test(t.s) && t.y > r.geo.bottom), `${w}: the days are said`);
+    const ends = words.filter((t) => t.x >= r.geo.w - r.geo.R - 1 && /\d/.test(t.s));
+    for (const e of ends) assert.ok(/[A-Za-z]/.test(e.s), `${w}: "${e.s}" names its line`);
+    for (const t of words.filter((x) => /^CSPH|^Bleed risk/.test(x.s))) assert.ok(t.y <= r.geo.bottom, `${w}: "${t.s}" stays in its lane`);
+  }
 });

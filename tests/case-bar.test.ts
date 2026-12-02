@@ -12,6 +12,7 @@ import type { Stop } from '../src/ui/case/types.ts';
 import { caseViewOf } from '../src/ui/case/view.ts';
 import { caseAxis, placeNames, stopAtFrac, stripNames, stripNeeds, NAME_GAP } from '../src/ui/case/strip.ts';
 import { fillTransform, headTransform, playedFrac } from '../src/ui/case/played.ts';
+import { parseCss } from './css-parse.ts';
 import { caseLiftFor, caseRoom, CASE_BAR_H, CASE_BAR_ROWS, CASE_BAR_THUMB_H, CASE_STRIP_H } from '../src/ui/case/room.ts';
 import { M } from '../src/ui/shell/metrics.ts';
 import { barWords, chapterAt, continueWords, dragWords, inDays, kickerWords, passedNotes, shortName, SHORT_MAX, shotWords, travelWords, lookSide } from '../src/ui/case/words.ts';
@@ -180,9 +181,12 @@ test('the thumb bar is the sum of its rows, its strip has the room its drawing n
   assert.ok(R.PAD_T + CASE_STRIP_H.names + R.PAD_B <= CASE_BAR_H, 'the one-row bar holds the strip with its names');
   assert.equal(caseLiftFor('phone-portrait', true), CASE_BAR_THUMB_H - M.phoneTimelineH, 'no gap between the bar and the tab row');
   const css = readFileSync(new URL('../src/ui/case/case.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const px = (sel: string, prop: string) => Number(new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{[^}]*?${prop}:\\s*(\\d+)px`).exec(css)?.[1]);
   // the buttons' row: the buttons, the group's padding and its edge, both sides
-  assert.equal(R.ROW, px('.cb-ib', 'height') + 2 * px('.cb-ctl', 'padding') + 2, 'the buttons fit their row');
+  // (the buttons are max(40px, --hit) tall, 44 on a touch screen; the group's padding is what the row's 48 leaves, so the row is the same sum on a mouse (40 + 2 x 3 + 2) and on touch (44 + 2 x 1 + 2))
+  const rule = (sel: string) => new Map(parseCss('case.css', css).find((r) => r.sel === sel)?.decls.map((d) => [d.prop, d.value]));
+  assert.equal(rule('.cb-ib').get('height'), 'max(40px, var(--hit))', 'the buttons are the touch --hit');
+  assert.equal(rule('.cb-ib').get('width'), 'max(40px, var(--hit))');
+  assert.equal(rule('.cb-ctl').get('padding'), `calc((${R.ROW}px - 2px - max(40px, var(--hit))) / 2)`, 'the group takes what the row leaves the buttons');
   const thumb = /\.case-layer\[data-thumb\] \.case-bar \{([^}]*)\}/.exec(css)?.[1] ?? '';
   const bottom = /bottom:\s*calc\(([^;]*)\);/.exec(thumb)?.[1] ?? '';
   assert.deepEqual(bottom.split('+').map((t) => t.trim().replace(/,.*$/, '').replace(/^var\(/, '')).sort(),
