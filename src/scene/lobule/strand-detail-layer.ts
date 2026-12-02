@@ -4,7 +4,7 @@ import { Texture, LinearFilter, LinearMipmapLinearFilter, type Camera, type Obje
 import { DETAIL_REST_MS, stepDetailFade, visibleUvRect, wantWindow, windowServes, type DetailWindow } from './strand-detail.ts';
 import type { DetailAsk, DetailTissue } from './strand-detail-worker.ts';
 import type { LookId } from '../../looks/looks.ts';
-import type { StainKind } from './trichrome.ts';
+import { triEase, type StainKind } from './trichrome.ts';
 
 /** The plate shader's window uniforms (plate.ts). */
 export interface DetailUniforms { uStrD: { value: Texture }; uDet: { value: Vector4 }; uDetHalf: { value: number }; mapD: { value: Texture }; uDetT: { value: number } }
@@ -13,6 +13,9 @@ export interface DetailFrame {
   camera: Camera; plate: Object3D; side: number; devW: number; moving: boolean; calm: boolean; now: number; look: LookId; half: 'look' | 'stain'; stain: StainKind;
   /** The tissue plate on screen (its key and the state it was painted for), repeated in the window when given. */
   plateKey: string; tissue: DetailTissue | null;
+  /** What the screen is about to wear while a plate crosses in (its key, half, stain and the state it was painted for): its window is painted DURING the crossing, so the fine fibres return with the new
+   *  stain instead of a paint after it. Null when nothing is crossing. */
+  ahead?: { plateKey: string; half: 'look' | 'stain'; stain: StainKind; tissue: DetailTissue | null } | null;
 }
 
 /** A window's pictures: the strands', and the tissue plate's when it was painted too. */
@@ -60,13 +63,21 @@ export class StrandDetail {
     if (this.cur) {
       const w = this.cur.win;
       this.u.uDetHalf.value = this.cur.key.split('|').slice(-2)[0] === 'stain' ? 1 : 0;
-      this.u.uDet.value.set(w.u, w.v, w.s, this.k);
+      // (the window's share runs on the stain's own curve, trichrome.ts triEase, with its time)
+      this.u.uDet.value.set(w.u, w.v, w.s, triEase(this.k));
     } else this.u.uDet.value.set(0, 0, 1, 0);
     // ask for a window once the camera has rested, if none serves what the screen shows
     const rested = f.now - this.movedAt >= DETAIL_REST_MS;
     const serving = (w: DetailWindow | null, k: string): boolean => !!w && k === key && !!rect && windowServes(w, rect, f.devW);
     const need = !!want && rested && !this.dead && !serving(this.cur?.win ?? null, this.cur?.key ?? '') && !serving(this.next?.win ?? null, this.next?.key ?? '');
     if (need && want && !(this.asked && this.asked.key === key && serving(this.asked.win, key))) this.ask(want, key, f);
+    // while a plate crosses in, the window for what it brings is painted now (the camera has rested), so it is waiting when the crossing ends
+    const ah = f.ahead ?? null, aKey = ah ? StrandDetail.keyOf(ah.plateKey, ah.half, ah.stain) : '';
+    const aRect = ah && !f.moving ? visibleUvRect(f.camera, f.plate, f.side) : null, aWant = aRect ? wantWindow(aRect, f.devW) : null;
+    const aServed = (w: DetailWindow | null, k: string): boolean => !!w && k === aKey && !!aRect && windowServes(w, aRect, f.devW);
+    if (ah && aWant && rested && !this.dead && !aServed(this.cur?.win ?? null, this.cur?.key ?? '') && !aServed(this.next?.win ?? null, this.next?.key ?? '') && !(this.asked && aServed(this.asked.win, this.asked.key))) {
+      this.ask(aWant, aKey, { ...f, half: ah.half, stain: ah.stain, tissue: ah.tissue });
+    }
     // (frames are wanted while it fades and while the camera has not yet rested for the first ask; the worker's answer wakes the clock itself)
     return this.k !== (shows ? 1 : 0) || (f.calm && !!want && !rested);
   }

@@ -175,3 +175,35 @@ test('the stain\'s crossing and the pill\'s sliding highlight are one time and o
   const lob = src('src/scene/micro3d/lobule3d.ts');
   assert.match(lob, /ms = stainOnly \? TRI_EASE_MS : PLATE_CROSS_MS/); assert.match(lob, /const e = stainOnly \? triEase\(this\.crossT\)/);
 });
+
+// ---- the whole picture changes together: the fine fibres leave and return on the stain's own time and curve, and not before the rest (owner, 2 Dec 2026) ----
+test('the fine-fibre window fades on the stain\'s time and curve, starts only when the change does, and its replacement is painted during the crossing', async () => {
+  const { DETAIL_FADE_MS } = await import('../src/scene/lobule/strand-detail.ts');
+  const { TRI_EASE_MS, triEase } = await import('../src/scene/lobule/trichrome.ts');
+  assert.equal(DETAIL_FADE_MS, TRI_EASE_MS, 'the window and the stain take one time');
+  const { StrandDetail } = await import('../src/scene/lobule/strand-detail-layer.ts');
+  const { Texture, Vector4, Object3D, PerspectiveCamera } = await import('three');
+  const blank = new Texture(), u = { uStrD: { value: blank }, uDet: { value: new Vector4() }, uDetHalf: { value: 0 }, mapD: { value: blank }, uDetT: { value: 0 } };
+  const d = new StrandDetail(u, blank, () => undefined) as unknown as { step(f: unknown): boolean; cur: unknown; dead: boolean };
+  const key = StrandDetail.keyOf('plate', 'stain', 'hne');
+  d.dead = true; d.cur = { tex: new Texture(), tissue: null, win: { u: 0, v: 0, s: 0.3 }, key };
+  const cam = new PerspectiveCamera(), plate = new Object3D();
+  const frame = (now: number, calm: boolean) => d.step({ camera: cam, plate, side: 1, devW: 1000, moving: false, calm, now, look: 'dark', half: 'stain', stain: 'hne', plateKey: 'plate', tissue: null, ahead: null });
+  let t = 1000; frame(t, true);
+  for (let i = 0; i < 40; i++) { t += 16; frame(t, true); }
+  assert.equal(u.uDet.value.w, 1, 'a settled window shows whole');
+  // the click on another stain, while it is painted: nothing of the screen has changed, so the window stays
+  for (let i = 0; i < 10; i++) { t += 16; frame(t, true); assert.equal(u.uDet.value.w, 1, 'it stays until the change starts'); }
+  // the change starts (calm goes false): it leaves over the stain's own time, on its curve
+  const t0 = t, seen: number[] = [];
+  for (let i = 0; i < 40; i++) { t += 16; frame(t, false); seen.push(u.uDet.value.w); }
+  const gone = seen.findIndex((v) => v === 0) + 1;
+  assert.ok(gone * 16 >= TRI_EASE_MS - 16 && gone * 16 <= TRI_EASE_MS + 32, `it left in ${gone * 16} ms, the stain's is ${TRI_EASE_MS}`);
+  const mid = seen[Math.floor(TRI_EASE_MS / 16 / 2) - 1]!;
+  assert.ok(Math.abs(mid - triEase(1 - (Math.floor(TRI_EASE_MS / 16 / 2) * 16) / TRI_EASE_MS)) < 0.06, 'on the stain\'s curve');
+  assert.ok(t - t0 > 0);
+  // the scene keeps the window through the wait for the paint (no early leave at the click) and hands the layer what a plate that has come brings
+  const lob = (await import('node:fs')).readFileSync('src/scene/micro3d/lobule3d.ts', 'utf8');
+  assert.ok(!lob.includes('(half === \'look\' || this.stainShown === stain)'), 'the click on a stain still being painted no longer drops the window');
+  assert.ok(lob.includes('const ahead = rd ?') && lob.includes('tissue: this.plateParams, ahead,'), 'a plate that has come hands its window to the layer');
+});
