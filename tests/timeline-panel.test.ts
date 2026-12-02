@@ -75,18 +75,17 @@ test('the view: the figure at today, or at the moment History went back to with 
   }
 });
 
-test('the panel keeps the rules: a scroll moves only the playhead (no restore, no layout read), the figure moves on its button, the playhead is a transform on the clock', () => {
-  const src = readFileSync('src/ui/history/HistoryList.tsx', 'utf8');
+test('the Story keeps the rules: a scroll moves only the chart\'s playhead (no restore, no layout read), the figure moves on its button, the chart\'s own pin scrolls the story back', () => {
+  const src = readFileSync('src/ui/bigtime/Story.tsx', 'utf8');
   assert.equal((src.match(/timeline\.goTo\(/g) ?? []).length, 1, 'one way to move the figure');
   assert.match(src, /className="hs-go" onClick=\{\(\) => \{[^}]*timeline\.goTo\(go\)/, 'and it is the button');
   assert.match(src, /new IntersectionObserver\(/, 'the browser says which card crosses the line');
   assert.doesNotMatch(src, /addEventListener\('scroll'|onScroll=/, 'no work on every scroll event');
   assert.doesNotMatch(src, /getBoundingClientRect|offsetTop|offsetHeight/);
-  assert.match(src, /clock\.on\('tween', apply/);
-  assert.match(src, /style\.transform = `translateX\(/);
+  assert.match(src, /pin === own\.current/, 'the story\'s own pin does not scroll it back');
   const css = readFileSync('src/ui/history/history.css', 'utf8');
-  assert.equal(stdWidth(1440), 420, 'Mac and iPad on its side: History is the right column\'s standard width, placed by the panel shell');
-  assert.ok(TALL.has('history'), 'and as tall as the room');
+  assert.equal(stdWidth(1440), 420, 'the right column\'s standard width (Compare, Why) is unchanged');
+  assert.ok(!TALL.has('history' as never), 'History is no panel of its own');
   assert.match(readFileSync('src/ui/shell/shell.css', 'utf8'), /--panel-std: clamp\(290px, 38vw, 420px\)/, '420 px at the right (owner, 27 Nov, section 6 question 3)');
   assert.equal(stdWidth(844), 321, 'held sideways: the right column, 38 % of the screen');
   assert.match(css, /\.hs-ch-h \{ position: sticky;[^}]*background: var\(--surface\)/, 'the chapter headings are solid where they stick (no blur to ghost through)');

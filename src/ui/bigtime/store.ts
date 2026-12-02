@@ -1,10 +1,9 @@
-// The timeline chart's own state: what is drawn, the days shown, the day the crosshair reads, which side column is up. Nothing here is per-frame.
+// The timeline chart's own state: what is drawn, the days shown, the day the crosshair reads, which side column is up (Story or What to graph). Nothing here is per-frame.
 import { create } from 'zustand';
 import { MEASURES } from './measures.ts';
 import { MIN_WIN, type Preset } from './presets.ts';
 
-// ('story' is the side column's list under its new name, 2 Dec: 'happened' stays until the one-home thread retires What happened)
-export type Panel = 'graph' | 'story' | 'happened';
+export type Panel = 'story' | 'graph';
 interface BigState {
   /** a measure by id: drawn (true) or not */
   on: Record<string, boolean>;
@@ -14,16 +13,14 @@ interface BigState {
   win: readonly [number, number] | null;
   /** the preset the window is (a button pressed, or openChart's); the card turns it into a window once it can read the record, and a hand on the chart sets it back to null */
   preset: Preset | null;
-  /** the day the crosshair is on now, and the day it was pinned to (a click, a finger's lift, a row of What happened) */
+  /** the day the crosshair is on now, and the day it was pinned to (a click, a finger's lift, a card of the Story) */
   cursor: number | null;
   pin: number | null;
   panel: Panel;
+  /** Beats or Mean for windows of two minutes or less: false (the default) draws the beats, true their trailing mean (WS3a, frame.ts, lod.ts MEAN_CHOICE_S) */
+  mean: boolean;
   /** a phone: the side column is raised as a sheet over the chart */
   raised: boolean;
-  /** the row of What happened that is open (an entry id) */
-  row: number | null;
-  /** the page of What happened (-1: the newest, followed as rows come) */
-  page: number;
   set(p: Partial<Omit<BigState, 'set' | 'toggle' | 'toggleMark' | 'setMany'>>): void;
   toggle(id: string): void;
   /** a whole section at once: every listed measure drawn (true) or not */
@@ -32,7 +29,7 @@ interface BigState {
 }
 export const DEFAULT_ON: Record<string, boolean> = Object.fromEntries(MEASURES.map((m) => [m.id, m.on]));
 export const useBig = create<BigState>((set, get) => ({
-  on: { ...DEFAULT_ON }, hidden: new Set(), win: null, preset: null, cursor: null, pin: null, panel: 'graph', raised: false, row: null, page: -1,
+  on: { ...DEFAULT_ON }, hidden: new Set(), win: null, preset: null, cursor: null, pin: null, panel: 'story', mean: false, raised: false,
   set: (p) => set(p),
   toggle: (id) => set({ on: { ...get().on, [id]: !get().on[id] } }),
   setMany: (ids, on) => set({ on: { ...get().on, ...Object.fromEntries(ids.map((id) => [id, on])) } }),

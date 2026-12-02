@@ -23,6 +23,7 @@ import { endoUnder } from './endo-under.ts';
 import { EusPpg, useEusReset } from './EusPpg.tsx';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
 import { GastricView } from './GastricView.tsx';
+import { EndoWait } from './EndoWait.tsx';
 import { useScope } from './scope-state.ts';
 import { GASTRIC_WORDS as G, siteKey, siteShown, type ScopeSite } from './gastric.ts';
 import { useSlidePin, pinnedVarix } from '../slide/pin.ts';
@@ -132,6 +133,7 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false }: S
           <Cv at={cv.ref}>
             <Chart tag="endo-scope" painter={painter} deps={[square, look]} label={r?.label ?? W.viewAria} readings={readingRows} build={(c) => { ctx.current = c; return build(c); }} />
           </Cv>
+          <EndoWait site="eso" off={ghost || host.slide} />
         </div>
         <span className="endo-pos">{W.position}</span>
       </div>

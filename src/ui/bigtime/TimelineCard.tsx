@@ -1,5 +1,5 @@
-// The timeline chart's card (docs/approved/timeline-chart.md): the chart and its strip on the left, "What to graph" or "What happened" beside it 
-// (on a phone "What to graph" is a sheet raised from the foot; "What happened" opens History, the page Settings pushes in from the right).
+// The Chart's card (docs/approved/timeline-chart.md, chart-home.md): the chart and its strip on the left, the side column beside it holds Story (History's list) and What to graph.
+// On a phone the chart is on top with the Story scrolling under it; "What to graph" is a sheet raised from the foot, with Undo and Redo beside its button.
 // The chart is one frame (frame.ts) drawn by the chart GPU; this file is the card around it and the pointer: hover or drag moves the crosshair, the wheel or a pinch zooms the days, the strip
 // under the chart moves the window.
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
@@ -7,18 +7,19 @@ import { clock, type TimerId } from '../../clock/frame.ts';
 import { Chart, type ChartCtx } from '../charts/Chart.tsx';
 import { readBox } from '../layout-snap.ts';
 import { useShell } from '../shell/store.ts';
-import { originName, openHistoryFromChart, useOrigin } from '../shell/origin.ts';
 import { useSurfaceMode } from '../surface/mode.ts';
 import { GrabBar } from '../surface/parts.tsx';
 import { useSheetSwipe } from '../shell/use-sheet-swipe.ts';
 import { useUi } from '../ui-store.ts';
 import { Chooser } from './Chooser.tsx';
-import { Happened } from './Happened.tsx';
+import { Story, UndoRedo } from './Story.tsx';
+import { chartCompact } from './compact.ts';
 import { baseName } from './data.ts';
 import { bigFrame, leadOf, stripFrame, type BigIn, type Geo } from './frame.ts';
 import { MEASURES } from './measures.ts';
 import { slid, useBig, zoomed } from './store.ts';
 import { useBigData } from './use-data.ts';
+import { chartRecord } from '../record/index.ts';
 import { useBox } from './use-box.ts';
 import { useGlide } from './use-glide.ts';
 import { MIN_WIN } from './presets.ts';
@@ -30,8 +31,8 @@ type Grab = { mode: 'l' | 'r' | 'move'; off: number; w: number };
 export function TimelineCard() {
   const data = useBigData(true);
   const on = useBig((s) => s.on), hidden = useBig((s) => s.hidden), win = useBig((s) => s.win), cursor = useBig((s) => s.cursor), pin = useBig((s) => s.pin);
-  const panel = useBig((s) => s.panel), raised = useBig((s) => s.raised), set = useBig.getState().set;
-  const vp = useUi((s) => s.vp), thumb = useSurfaceMode() === 'sheet', compact = thumb || vp.w < 760 || vp.h < 520;
+  const panel = useBig((s) => s.panel), mean = useBig((s) => s.mean), raised = useBig((s) => s.raised), set = useBig.getState().set;
+  const vp = useUi((s) => s.vp), thumb = useSurfaceMode() === 'sheet', compact = chartCompact(vp, thumb);
   const full = data.full;
   const [drag, setDrag] = useState(false), [fresh, setFresh] = useState(false), [open, setOpen] = useState<string | null>(null);
   const target = useMemo<[number, number]>(() => (win ? slid(win, full) : [full[0], full[1]]), [win, full]);
@@ -50,7 +51,7 @@ export function TimelineCard() {
   const ids = MEASURES.filter((m) => on[m.id] && data.series[m.id]).map((m) => m.id);
   const lines = useMemo(() => data.lines.filter((l) => !(l.kind === 'change' && hidden.has(baseName(l.label)))), [data.lines, hidden]);
   const meds = useMemo(() => data.meds.filter((m) => !hidden.has(m.key)), [data.meds, hidden]);
-  const inp = (h: number): BigIn => ({ series: data.series, hvpg: data.hvpg, stentDay: data.stentDay, on: ids, lines, meds, full, win: [w0, w1], cursor: shown, open, h });
+  const inp = (h: number): BigIn => ({ series: data.series, hvpg: data.hvpg, stentDay: data.stentDay, on: ids, lines, meds, full, win: [w0, w1], cursor: shown, open, h, rec: chartRecord, mean });
 
   // ── the pointer on the chart ──
   const rect = useRef<{ left: number; top: number; w: number } | null>(null);
@@ -138,29 +139,29 @@ export function TimelineCard() {
 
   const build = (c: ChartCtx) => { const r = bigFrame(inp(plot.h), c); geo.current = r.geo; return r.frame; };
   const stripBuild = (c: ChartCtx) => stripFrame(inp(plot.h), c, leadOf(c.w)).frame;
-  const deps = [data, ids.join(), lines, meds, w0, w1, shown, plot.h, open];
-  // Done is Back when the chart was opened from History (shell/origin.ts): it returns there, as History's Back returns here; opened on its own it just closes
-  const from = originName(useOrigin('timeline'));
-  const close = () => useShell.getState().returnBack();
-  const doneWord = from ? BT.backTo(from) : BT.done;
-  // On a phone "What happened" is History, the page Settings pushes from the right (not a second list of its own): one list of what happened, one way to it
-  const openHistory = openHistoryFromChart;
-  // A phone's raised panel (What to graph, What happened) is a bottom sheet of its own: a pull down from anywhere on it, from the top of its list, shuts it as every sheet does (shell/sheet-swipe.ts). The card around it is a sheet too and
+  const deps = [data, ids.join(), lines, meds, w0, w1, shown, plot.h, open, chartRecord.version, mean];
+  // Done closes the sheet
+  const close = () => useShell.getState().close();
+  const doneWord = BT.done;
+  // A phone's raised panel (What to graph) is a bottom sheet of its own: a pull down from anywhere on it, from the top of its list, shuts it as every sheet does (shell/sheet-swipe.ts). The card around it is a sheet too and
   // closes the whole chart on a pull, so a touch that begins inside the panel does not reach it (root cause of "I can't swipe it down": the pull was the card's, or nobody's).
   const side = useRef<HTMLElement>(null);
-  useSheetSwipe(side, () => set({ raised: false }), () => compact && raised);
+  const graphUp = compact && raised;
+  useSheetSwipe(side, () => set({ raised: false }), () => graphUp);
   useEffect(() => {
     const el = side.current;
-    if (!el || !compact || !raised) return;
+    if (!el || !graphUp) return;
     const keep = (e: Event) => e.stopPropagation();
     el.addEventListener('pointerdown', keep); el.addEventListener('touchstart', keep, { passive: true });
     return () => { el.removeEventListener('pointerdown', keep); el.removeEventListener('touchstart', keep); };
-  }, [compact, raised]);
+  }, [graphUp]);
+  // (the Story is drawn once: in the side column beside the chart, or under it on a phone)
+  const story = <div className="bt-story"><Story onPick={pick} /></div>;
   const sideHead = compact ? null : (
     <header className="bt-tabs">
       <div className="bt-seg">
+        <button type="button" aria-pressed={panel === 'story'} onClick={() => set({ panel: 'story' })}>{BT.story}</button>
         <button type="button" aria-pressed={panel === 'graph'} onClick={() => set({ panel: 'graph' })}>{BT.graph}</button>
-        <button type="button" aria-pressed={panel === 'happened'} onClick={() => set({ panel: 'happened' })}>{BT.happened}</button>
       </div>
       <button type="button" className="bt-done" onClick={close}>{doneWord}</button>
     </header>
@@ -192,21 +193,27 @@ export function TimelineCard() {
             </div>
           </>
         )}
+        {compact && story}
         {compact && (
           <footer className="bt-foot">
             <button type="button" onClick={() => set({ panel: 'graph', raised: true })}><i className="ic ic-trend" aria-hidden="true" />{BT.graph}<i className="ic ic-chev-down bt-go" aria-hidden="true" /></button>
-            <button type="button" data-quiet data-goes="right" onClick={openHistory}>
-              <i className="ic ic-bullets" aria-hidden="true" />{BT.happened}<i className="ic ic-chev-right bt-go" aria-hidden="true" />
-            </button>
+            <UndoRedo />
           </footer>
         )}
       </div>
-      <aside ref={side} className="bt-side" aria-label={panel === 'graph' ? BT.graph : BT.happened} inert={compact && !raised}>
+      <aside ref={side} className="bt-side" aria-label={compact || panel === 'graph' ? BT.graph : BT.story} inert={compact ? !raised : false}>
         {compact && <GrabBar />}
-        {compact ? <header className="bt-tabs"><h2>{panel === 'graph' ? BT.graph : BT.happened}</h2><button type="button" className="bt-done" onClick={() => set({ raised: false })}>{BT.done}</button></header> : sideHead}
+        {compact ? <header className="bt-tabs"><h2>{BT.graph}</h2><button type="button" className="bt-done" onClick={() => set({ raised: false })}>{BT.done}</button></header> : sideHead}
+        {/* (beside the chart both parts stay drawn and the one not chosen is eased out, so the story keeps its place while What to graph is up) */}
         <div className="bt-body">
-          {panel === 'graph' ? <Chooser data={data} at={at} /> : <Happened data={data} onPick={pick} scroll={compact} />}
+          {compact ? <Chooser data={data} at={at} /> : (
+            <>
+              <div className="bt-pane" data-on={panel === 'story' || undefined} inert={panel !== 'story'}>{story}</div>
+              <div className="bt-pane bt-scroll" data-on={panel === 'graph' || undefined} inert={panel !== 'graph'}><Chooser data={data} at={at} /></div>
+            </>
+          )}
         </div>
+        {!compact && panel === 'story' && <footer className="bt-sidefoot"><UndoRedo /></footer>}
       </aside>
     </div>
   );
