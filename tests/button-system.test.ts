@@ -22,12 +22,15 @@ const rules = (css: string): Map<string, Map<string, string>> => {
 test('five kinds, one height per device, one radius, one type: a kind sets colour only, never its own size', () => {
   assert.deepEqual([...BUTTON_KINDS], ['primary', 'secondary', 'text', 'icon', 'danger']);
   const css = read('src/ui/surface/button.css'), r = rules(css);
-  assert.equal(r.get(':root')?.get('--ui-b-h'), '36px', 'a mouse: 36 px');
-  let touch = '';
-  postcss.parse(css).walkAtRules('media', (a) => { if (a.params.includes('pointer: coarse')) a.walkDecls('--ui-b-h', (d) => { touch = d.value; }); });
+  // (the height is the shared tap token, styles/tokens.css: 36 px with a mouse, 44 px on touch)
+  const tokens = read('src/ui/styles/tokens.css');
+  let mouse = '', touch = '';
+  postcss.parse(tokens).walkDecls('--hit', (d) => { if (d.parent?.parent?.type === 'atrule') touch = d.value; else if (!mouse) mouse = d.value; });
+  assert.equal(mouse, '36px', 'a mouse: 36 px');
   assert.equal(touch, '44px', 'touch: 44 px, visible');
+  assert.ok(!css.includes('--ui-b-h') && !/--hit\s*:/.test(css), 'the button sets no height token of its own');
   const base = r.get('.ui-b')!;
-  assert.equal(base.get('height'), 'var(--ui-b-h)');
+  assert.equal(base.get('height'), 'var(--hit)');
   assert.equal(base.get('border-radius'), 'var(--r-card)', 'the card\'s radius');
   assert.match(base.get('font') ?? '', /^600 var\(--t-body\)/, 'Inter 600 at the body size');
   for (const k of BUTTON_KINDS) {
@@ -36,9 +39,9 @@ test('five kinds, one height per device, one radius, one type: a kind sets colou
     for (const p of ['height', 'min-height', 'font', 'font-size', 'border-radius']) assert.ok(!own!.has(p), `${k} sets its own ${p}`);
   }
   // (the icon kind is a square of the one height)
-  assert.equal(r.get('.ui-b-icon')?.get('width'), 'var(--ui-b-h)');
+  assert.equal(r.get('.ui-b-icon')?.get('width'), 'var(--hit)');
   // the one two-part control stands on the same height
-  assert.match(r.get('.ui-seg > button')?.get('height') ?? '', /var\(--ui-b-h\)/);
+  assert.match(r.get('.ui-seg > button')?.get('height') ?? '', /var\(--hit\)/);
 });
 
 test('one primary at most on a surface, and the X is the one close: no file that draws the X also says Done', () => {

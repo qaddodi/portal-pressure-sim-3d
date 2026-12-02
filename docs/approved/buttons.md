@@ -26,7 +26,7 @@ One `Button` with a **kind**; the kind decides the look, the device decides the 
 | icon | a square of the button's height | close, previous and next, undo and redo, where words do not fit | named by its label |
 | danger | the warning colour as a fill | a step that cannot be undone | never beside a primary |
 
-- **One height:** `--ui-b-h`, 36 px with a mouse, 44 px on touch, visible (no invisible ring). **One radius:** the card's (`--r-card`). **One type:** Inter 600 at the body size.
+- **One height:** `--hit`, 36 px with a mouse, 44 px on touch, visible (no invisible ring). **One radius:** the card's (`--r-card`). **One type:** Inter 600 at the body size.
 - **Moves:** colour and a small press scale on the shared tokens; nothing pops.
 - **A choice is not a button:** words told by weight, or the one raised control of two to four parts, `Seg` (the Tests tab strip's track and lifted part). The
   compare chips of a slide stay chips and are never an action.
@@ -63,5 +63,4 @@ One `Button` with a **kind**; the kind decides the look, the device decides the 
 ## Still to move onto it
 
 The compare bar's Stop (with "the X only closes", the UI audit's W5), the stent card's Done, the remaining hand-drawn buttons the lint rule raw-button counts (its allowance
-falls with each surface), and the other copies of the two-part control (`.seg`, `.ac-seg`, `.sr-seg`, `.cmp-seg`, `.dop-seg`). The button height will read the shared tap token
-`--hit` once it is 44 px on touch everywhere.
+falls with each surface), and the other copies of the two-part control (`.seg`, `.ac-seg`, `.sr-seg`, `.cmp-seg`, `.dop-seg`).
