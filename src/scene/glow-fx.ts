@@ -115,7 +115,7 @@ export class GlowFx {
     // 1. the mask
     gl.setRenderTarget(mask); gl.setClearColor(0x000000, 0); gl.clear(true, false, false);
     cam.layers.set(this.layer);
-    // (the glow's meshes only: the layer's own list, not a walk of the whole figure, layers.ts)
+    // (the glow's meshes only: the layer's own list, not a walk of the whole figure, compositor.ts)
     layerListsOf(figure).pass.render(gl, cam, 1 << this.layer);
     cam.layers.mask = layers;
     // 2. the blur: half size, the mask read with its own linear filter

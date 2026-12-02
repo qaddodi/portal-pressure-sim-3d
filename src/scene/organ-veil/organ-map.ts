@@ -42,7 +42,7 @@ export class OrganMap {
     // (the clear colour is part of the picture: the page's background under the organs' colour)
     const cc = gl.getClearColor(tmp);
     scene.updateMatrixWorld();
-    // (the maps draw a few meshes on layers of their own: the layer lists find them without walking the whole scene, layers.ts)
+    // (the maps draw a few meshes on layers of their own: the layer lists find them without walking the whole scene, compositor.ts)
     const lists = layerListsOf(scene), mapMask = (1 << ORGAN_MAP_LAYER) | (1 << ORGAN_BACK_LAYER);
     const key = sceneKey(scene, cam, mapMask, fullW, fullH, [+want.veil, +want.see, cc.r, cc.g, cc.b, gl.getClearAlpha()], lists.index.forMask(mapMask));
     if (Number.isNaN(key)) { this.stats.unkeyed++; this.key = NaN; this.drawn = 0; }

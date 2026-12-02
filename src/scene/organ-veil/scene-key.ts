@@ -62,7 +62,7 @@ export function sceneKey(scene: Object3D, cam: Camera, mask: number, w: number, 
   const k = new KeyHash();
   k.num(w); k.num(h); k.nums(extra);
   k.nums(cam.matrixWorld.elements); k.nums(cam.projectionMatrix.elements);
-  // `objects`: the layers' own list (layers.ts), in the walk's order, in place of walking the whole scene for them
+  // `objects`: the layers' own list (compositor.ts), in the walk's order, in place of walking the whole scene for them
   const each = (fn: (o: Object3D) => void): void => { if (objects) { for (const o of objects) if (visibleChain(o)) fn(o); } else scene.traverseVisible(fn); };
   each((o) => {
     if ((o.layers.mask & mask) === 0) return;
