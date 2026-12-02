@@ -30,7 +30,7 @@ export const renderPart = scenePart<CelScene>()({
     // Two passes, as the 2D figure paints: the organs first, then the vessels (and what is in them) over the cleared depth, so no organ's relief ever hides a vessel and a joined
     // vessel never looks cut. (The vessels keep their own depth among themselves: their tiers.)
     const cam = this.rig.camera, mask = cam.layers.mask, ac = gl.autoClear;
-    // the scene's matrices once, here: the mask passes draw from the layer lists (layers.ts), which never update them, and the bounds below read them
+    // the scene's matrices once, here: the mask passes draw from the layer lists (compositor.ts), which never update them, and the bounds below read them
     this.scene.updateMatrixWorld();
     // every displaced mesh's bounding sphere for this frame, and culling off where the Circuit has the vertices on the map (bounds.ts)
     this.shared.bounds.update(cam, this.shared.res.value.y, this.circuit.t);
