@@ -1,17 +1,18 @@
 // How a shader file the registry was never told about gets compiled: the GLSL compile test and the ?gl page find every file that holds GLSL by scanning (scripts/gl-scan.mjs) and read its programs
 // from the module itself, so a new shader needs nothing in gl-registry.ts. A file gives its programs by either
-//   - `export const GL_PROGRAMS: readonly GlSpec[]`  (explicit: a name, the two stages, and the defines it is built with), or
+//   - `export const GL_PROGRAMS: readonly GlSpec[]`  (explicit: a name, the two stages, and the defines it is built with; `raw: true` for a program given to WebGL as it stands, a chart's
+//     `#version 300 es` source with no three.js prefix), or
 //   - exports named `<STEM>_VS` and `<STEM>_FS` (a pair by stem: MICRO_VS / MICRO_FS), or one `_VS` and several `_FS` (`DOF_VS` with `DOF_COPY_FS`, ...: every fragment shader with that vertex shader), or
 //   - `export const GL_ON_SCENE_GRAPH = 'why'` when its programs are materials the scene graph holds (found there, nothing to compile from the module).
 // A scanned file that gives none of these fails the test with this note.
-import { type Program, lateMaterialProgram } from './gl-programs.ts';
+import { type Program, lateMaterialProgram, rawProgram } from './gl-programs.ts';
 
-export interface GlSpec { name: string; vs: string; fs: string; defines?: Record<string, unknown> }
+export interface GlSpec { name: string; vs: string; fs: string; defines?: Record<string, unknown>; /** given to WebGL as it stands (rawProgram), not as a three.js material */ raw?: boolean }
 
 /** The programs a module gives (see the top of this file); empty when it gives none. */
 export function programsOfModule(file: string, mod: Record<string, unknown>): Program[] {
   const explicit = mod.GL_PROGRAMS as readonly GlSpec[] | undefined;
-  if (Array.isArray(explicit)) return explicit.map((s) => lateMaterialProgram(s.name, s.vs, s.fs, s.defines));
+  if (Array.isArray(explicit)) return explicit.map((s) => (s.raw ? rawProgram(s.name, s.vs, s.fs) : lateMaterialProgram(s.name, s.vs, s.fs, s.defines)));
   const strings = Object.entries(mod).filter(([, v]) => typeof v === 'string') as [string, string][];
   const vs = strings.filter(([k]) => /_VS$/.test(k)), fs = strings.filter(([k]) => /_FS$/.test(k));
   const out: Program[] = [];

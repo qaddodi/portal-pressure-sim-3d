@@ -22,7 +22,9 @@ import { endoUnder } from './endo-under.ts';
 import { EusPpg, useEusReset } from './EusPpg.tsx';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
 import { WallView } from './WallView.tsx';
+import { GastricView } from './GastricView.tsx';
 import { useScope } from './scope-state.ts';
+import { GASTRIC_WORDS as G, siteKey, siteShown, type ScopeSite } from './gastric.ts';
 import { useSlidePin, pinnedVarix } from '../slide/pin.ts';
 import { endoRows } from '../readings-rows.ts';
 import { cornerWords, readingsOf, scopeOptions, type EndoOpt } from './readings.ts';
@@ -162,35 +164,48 @@ export function EndoPane({ square, options, view: viewAs }: PaneProps & {
   const opt = useMemo(() => ({ air, red, readings }), [air, red, readings]);
   useEffect(() => { useScope.getState().setActive(true); return () => useScope.getState().setActive(false); }, []);
   const sq = Math.max(150, Math.round(square));
-  const [out, setOut] = useState<'scope' | 'wall' | null>(null), was = useRef(view);
+  const host = usePaneHost(), slide = host.slide;
+  // where the scope looks (gastric.ts): the learner's tap while the model's state it was made under holds, else the model's own choice (the bleeding varix, or the only one).
+  // A slide's card is the esophagus's (its numbers are pinned to the esophageal varix: slide/pin.ts).
+  const tap = useScope((s) => s.tap), preset = useEngine((s) => s.presetId);
+  const site: ScopeSite = useEngine((s) => { void s.frames; return slide ? 'eso' : siteShown(latest.frame, s.presetId, tap); });
+  useEffect(() => { if (tap && tap.key === null) useScope.getState().askSite(tap.site, siteKey(latest.frame, preset)); }, [tap, preset]);
+  useEffect(() => { useScope.getState().setSite(site); }, [site]);
+  const shown: 'scope' | 'wall' | 'gas' = view === 'wall' ? 'wall' : site === 'gas' ? 'gas' : 'scope';
+  const [out, setOut] = useState<'scope' | 'wall' | 'gas' | null>(null), was = useRef<'scope' | 'wall' | 'gas'>(shown);
   useLayoutEffect(() => {
-    if (was.current === view) return;
-    setOut(was.current); was.current = view;
+    if (was.current === shown) return;
+    setOut(was.current); was.current = shown;
     const t = clock.after(() => setOut(null), still() ? 0 : D_SMALL + 40);
     return () => clock.cancel(t);
-  }, [view]);
+  }, [shown]);
   // 2D's own markup (instruments.js createEndoscopy, createVarixWall; dock.js puts the view switch, the pane's own row, above the views and writes the open view on the pane as data-sub, which the 2D
   // stylesheet shows one view by). The pane is the Tests card's own element, so its data-sub is written on it here, before the paint, and taken off when the tab is left.
-  const host = usePaneHost(), slide = host.slide;
   useLayoutEffect(() => {
     const pane = slide ? null : document.getElementById('pane-endoscopy');   // (the tab's panel: the id is 2D's own, dock.js `'pane-' + id`)
     if (!pane) return;
     pane.dataset.sub = view;
     return () => { delete pane.dataset.sub; };
   }, [view, slide]);
+  // (choosing a site shows the endoscopic view: the wall's mechanics are the esophageal varix's)
+  const pick = (id: ScopeSite) => { useScope.getState().askSite(id, siteKey(latest.frame, preset)); useScope.getState().setView('scope'); };
   return (
     <>
       {!host.slide && (
+        // one switch for the three things the tab shows: the esophagus, the stomach retroflexed, the varix wall's mechanics (one row, so the card is no taller than it was: tests/sheet-content-fits)
         <div className="pressure-switch" role="group" aria-label={W.switchAria}>
-          {(W.views as [string, string][]).map(([id, label]) => (
-            <button key={id} type="button" className="ps-btn" data-view={id} aria-pressed={view === id} onClick={() => useScope.getState().setView(id as 'scope' | 'wall')}>{label}</button>
+          {G.choices.map(([id, label]) => (
+            <button key={id} type="button" className="ps-btn" data-view={id === 'wall' ? 'wall' : 'scope'} data-site={id === 'wall' ? undefined : id}
+              aria-pressed={id === 'wall' ? view === 'wall' : view === 'scope' && site === id} onClick={() => (id === 'wall' ? useScope.getState().setView('wall') : pick(id))}>{label}</button>
           ))}
         </div>
       )}
       {/* (the view that was open stays for one fade over the new one, then goes: the swap never pops) */}
       {out === 'scope' && <ScopeView key="scope-out" ghost square={sq} opt={opt} slide={!!options} fill={!!options} />}
+      {out === 'gas' && <GastricView key="gas-out" ghost square={sq} />}
       {out === 'wall' && <WallView key="wall-out" ghost square={sq} slide={!!options} />}
-      {view === 'scope' ? <ScopeView key="scope" square={sq} opt={opt} slide={!!options} fill={!!options} /> : <WallView key="wall" square={sq} slide={!!options} />}
+      {shown === 'scope' ? <ScopeView key="scope" square={sq} opt={opt} slide={!!options} fill={!!options} />
+        : shown === 'gas' ? <GastricView key="gas" square={sq} /> : <WallView key="wall" square={sq} slide={!!options} />}
     </>
   );
 }

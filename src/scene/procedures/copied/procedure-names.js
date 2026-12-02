@@ -14,6 +14,8 @@ export const PROCEDURES = Object.freeze({
   bato: { label: 'BATO', long: 'Balloon-occluded antegrade transvenous obliteration (BATO)' },
   dsrs: { label: 'Distal splenorenal shunt (DSRS)', long: 'Distal splenorenal shunt (DSRS), the selective surgical shunt also called the Warren shunt' },
   paracentesis: { label: 'Paracentesis', long: 'Large-volume paracentesis' },
+  // (the gastric varices' button in the scope's stomach view: owner, 2 Dec 2026, "Glue (cyanoacrylate)", not Band)
+  glue: { label: 'Glue (cyanoacrylate)', long: 'Cyanoacrylate glue injection of gastric varices' },
 });
 
 /** The button's words for a procedure. */

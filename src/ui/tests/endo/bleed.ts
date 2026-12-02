@@ -31,25 +31,29 @@ export interface BleedIn {
   /** 0..1: the bleed easing in or out */
   a: number;
   rate: number | undefined; fill: number; hr: number | undefined;
+  /** the rivulet round the tube and the pool at the bottom of the lumen (the esophagus: true, the default). False where the field draws the blood on the wall itself and there is no
+   *  tube to run round (the retroflexed stomach, gastric-shader.ts): the haze, the jet, its drops and the tear only. */
+  wall?: boolean;
 }
 
 /** The bleed as flat shapes, to go inside the lumen's clip. */
 export function bleedShapes(o: BleedIn): Shape[] {
-  const { cx, cy, R, jx, jy, t, a, rate, fill, hr } = o;
+  const { cx, cy, R, jx, jy, t, a, rate, fill, hr } = o, wall = o.wall ?? true;
   const out: Shape[] = [];
   if (a <= 0.003) return out;
   const jet = tk('scope-blood-jet'), fresh = tk('scope-blood-fresh'), pool = tk('scope-blood-pool'), edge = tk('scope-blood-pool-edge'), top = tk('scope-blood-pool-top'), haze = tk('scope-blood-haze');
   const white: Rgba = [1, 1, 1, 1];
   const A = (c: Rgba, k: number): Rgba => withAlpha(c, k * a);
   const spurt = smooth(25, 70, rate || 50), p = bleedPulse(t, hr) as number;
-  const { phi } = scopePool(fill) as { phi: number };
+  // (with no pool on the wall nothing falls into one: the angle stands past the lumen)
+  const phi = wall ? (scopePool(fill) as { phi: number }).phi : Math.PI / 2;
   const tx = (jx - cx) / R, ty = (jy - cy) / R, th0 = Math.atan2(ty, tx), rho0 = Math.hypot(tx, ty);
   // the red haze over the view, thicker as the pool grows
   out.push({ k: 'rect', x: cx - R, y: cy - R, w: 2 * R, h: 2 * R, fill: A(haze, 0.04 + 0.2 * fill) });
   // blood on the wall: a rivulet runs from the tear round the tube (a little deeper as it goes), wider as it nears the pool, over a soft stain
   const span = phi - th0, far = 0.52 - 0.42 * fill, rhoEnd = Math.min(0.8, Math.max(0.4, far + 0.1));
   const stain = (x: number, y: number, r: number, k: number) => { out.push({ k: 'circle', cx: x, cy: y, r, fill: A(jet, 0.3 * k) }, { k: 'circle', cx: x, cy: y, r: r * 0.55, fill: A(jet, 0.3 * k) }); };
-  if (span > 0.06) {
+  if (wall && span > 0.06) {
     const MAIN = new Float64Array(2 * (NMAIN + 1)), W = new Float64Array(NMAIN + 1), WIDE = new Float64Array(NMAIN + 1);
     for (let i = 0; i <= NMAIN; i++) {
       const u = i / NMAIN, ang = th0 + span * u, rho = rho0 + (rhoEnd - rho0) * u + 0.006 * Math.sin(u * 9 + 1.7);
@@ -71,39 +75,41 @@ export function bleedShapes(o: BleedIn): Shape[] {
     for (let i = 0; i <= NMAIN; i++) run.push(MAIN[2 * i]!, MAIN[2 * i + 1]!);
     out.push({ k: 'path', pts: run, pen: { color: A(fresh, 0.3), w: R * 0.014, dash: [R * 0.05, R * 0.1], cap: 'butt' } });
   }
-  // the pool: the wedge from the centre between the two edges; its far end fades into the dark (the less blood, the nearer the lens it begins), dark where far and brighter toward the lens
-  const sector = (r0: number, r1: number, g: number): number[] => {
-    const pts: number[] = [];
-    const n0 = Math.max(2, Math.round(NE * (r1 - r0) / 1.04));
-    for (let i = 0; i <= n0; i++) { const rho = r0 + ((r1 - r0) * i) / n0, ang = edgeAng(t, phi, g, 1, rho); pts.push(cx + Math.cos(ang) * rho * R, cy + Math.sin(ang) * rho * R); }
-    const a0 = edgeAng(t, phi, g, 1, r1), a1 = edgeAng(t, phi, g, -1, r1), arc = Math.max(3, Math.round(Math.abs(a1 - a0) * 8));
-    for (let i = 1; i < arc; i++) { const ang = a0 + ((a1 - a0) * i) / arc; pts.push(cx + Math.cos(ang) * r1 * R, cy + Math.sin(ang) * r1 * R); }
-    for (let i = n0; i >= 0; i--) { const rho = r0 + ((r1 - r0) * i) / n0, ang = edgeAng(t, phi, g, -1, rho); pts.push(cx + Math.cos(ang) * rho * R, cy + Math.sin(ang) * rho * R); }
-    return pts;
-  };
-  const f0 = Math.max(0.02, far - 0.1), RMAX = 1.04;
-  out.push({ k: 'path', pts: sector(f0, RMAX, 0.07), closed: true, fill: A(edge, 0.3) });
-  out.push({ k: 'path', pts: sector(f0, far + 0.2, 0), closed: true, fill: A(pool, 0.5) });
-  out.push({ k: 'path', pts: sector(far + 0.2, RMAX, 0), closed: true, fill: A(pool, 1) });
-  out.push({ k: 'path', pts: sector(0.5, RMAX, 0), closed: true, fill: A(top, 0.55) });
-  out.push({ k: 'path', pts: sector(0.92, RMAX, 0), closed: true, fill: A(edge, 0.7) });
-  // brighter toward the lens, and the scope's light as one soft patch low on the surface
-  const lens = sector(Math.max(f0, 0.45), RMAX, 0);
-  out.push({ k: 'path', pts: lens, closed: true, fill: A(fresh, 0.12) });
-  const gx = cx + R * 0.05 + Math.sin(t * 0.9) * R * 0.012, gy = cy + R * 0.7;
-  out.push({ k: 'path', pts: ellipse(gx, gy, R * 0.2, R * 0.08), closed: true, fill: A(white, 0.18) });
-  // ripples: arcs about the centre moving out across the surface
-  for (let i = 0; i < 4; i++) {
-    const u = frac(t * 0.16 + i / 4), rho = 0.16 + 0.82 * u, al = 0.4 * Math.pow(1 - u, 0.8) * smooth(0, 0.15, u);
-    const arc: number[] = [];
-    for (let j = 0; j <= 24; j++) { const ang = phi + ((Math.PI - 2 * phi) * j) / 24; arc.push(cx + Math.cos(ang) * rho * R, cy + Math.sin(ang) * rho * R); }
-    out.push({ k: 'path', pts: arc, pen: { color: A(fresh, al), w: Math.max(1, R * 0.005) } });
-  }
-  // its wet edges, where the surface meets the wall: a thin bright line, from where the pool begins
-  for (const side of [1, -1]) {
-    const e: number[] = [];
-    for (let i = 0; i < NE; i++) { const rho = ((i + 1) / NE) * 1.04; if (rho > far + 0.08) { const ang = edgeAng(t, phi, 0, side, rho); e.push(cx + Math.cos(ang) * rho * R, cy + Math.sin(ang) * rho * R); } }
-    if (e.length >= 4) out.push({ k: 'path', pts: e, pen: { color: A(fresh, 0.5), w: Math.max(1, R * 0.006) } });
+  if (wall) {
+    // the pool: the wedge from the centre between the two edges; its far end fades into the dark (the less blood, the nearer the lens it begins), dark where far and brighter toward the lens
+    const sector = (r0: number, r1: number, g: number): number[] => {
+      const pts: number[] = [];
+      const n0 = Math.max(2, Math.round(NE * (r1 - r0) / 1.04));
+      for (let i = 0; i <= n0; i++) { const rho = r0 + ((r1 - r0) * i) / n0, ang = edgeAng(t, phi, g, 1, rho); pts.push(cx + Math.cos(ang) * rho * R, cy + Math.sin(ang) * rho * R); }
+      const a0 = edgeAng(t, phi, g, 1, r1), a1 = edgeAng(t, phi, g, -1, r1), arc = Math.max(3, Math.round(Math.abs(a1 - a0) * 8));
+      for (let i = 1; i < arc; i++) { const ang = a0 + ((a1 - a0) * i) / arc; pts.push(cx + Math.cos(ang) * r1 * R, cy + Math.sin(ang) * r1 * R); }
+      for (let i = n0; i >= 0; i--) { const rho = r0 + ((r1 - r0) * i) / n0, ang = edgeAng(t, phi, g, -1, rho); pts.push(cx + Math.cos(ang) * rho * R, cy + Math.sin(ang) * rho * R); }
+      return pts;
+    };
+    const f0 = Math.max(0.02, far - 0.1), RMAX = 1.04;
+    out.push({ k: 'path', pts: sector(f0, RMAX, 0.07), closed: true, fill: A(edge, 0.3) });
+    out.push({ k: 'path', pts: sector(f0, far + 0.2, 0), closed: true, fill: A(pool, 0.5) });
+    out.push({ k: 'path', pts: sector(far + 0.2, RMAX, 0), closed: true, fill: A(pool, 1) });
+    out.push({ k: 'path', pts: sector(0.5, RMAX, 0), closed: true, fill: A(top, 0.55) });
+    out.push({ k: 'path', pts: sector(0.92, RMAX, 0), closed: true, fill: A(edge, 0.7) });
+    // brighter toward the lens, and the scope's light as one soft patch low on the surface
+    const lens = sector(Math.max(f0, 0.45), RMAX, 0);
+    out.push({ k: 'path', pts: lens, closed: true, fill: A(fresh, 0.12) });
+    const gx = cx + R * 0.05 + Math.sin(t * 0.9) * R * 0.012, gy = cy + R * 0.7;
+    out.push({ k: 'path', pts: ellipse(gx, gy, R * 0.2, R * 0.08), closed: true, fill: A(white, 0.18) });
+    // ripples: arcs about the centre moving out across the surface
+    for (let i = 0; i < 4; i++) {
+      const u = frac(t * 0.16 + i / 4), rho = 0.16 + 0.82 * u, al = 0.4 * Math.pow(1 - u, 0.8) * smooth(0, 0.15, u);
+      const arc: number[] = [];
+      for (let j = 0; j <= 24; j++) { const ang = phi + ((Math.PI - 2 * phi) * j) / 24; arc.push(cx + Math.cos(ang) * rho * R, cy + Math.sin(ang) * rho * R); }
+      out.push({ k: 'path', pts: arc, pen: { color: A(fresh, al), w: Math.max(1, R * 0.005) } });
+    }
+    // its wet edges, where the surface meets the wall: a thin bright line, from where the pool begins
+    for (const side of [1, -1]) {
+      const e: number[] = [];
+      for (let i = 0; i < NE; i++) { const rho = ((i + 1) / NE) * 1.04; if (rho > far + 0.08) { const ang = edgeAng(t, phi, 0, side, rho); e.push(cx + Math.cos(ang) * rho * R, cy + Math.sin(ang) * rho * R); } }
+      if (e.length >= 4) out.push({ k: 'path', pts: e, pen: { color: A(fresh, 0.5), w: Math.max(1, R * 0.006) } });
+    }
   }
   // the jet: a stream from the tear toward the axis (narrow mouth, widening, arcing under gravity, necking into beads, a spray off its tip), cel-drawn, then the drops it throws, each a cel drop
   if (spurt > 0) {

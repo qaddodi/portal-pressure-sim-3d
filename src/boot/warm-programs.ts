@@ -9,6 +9,7 @@ import { clock } from '../clock/frame.ts';
 /** The names the programs go by: the ?gl list's (src/debug/gl-registry.ts), so one name is one program everywhere. */
 export const SPECTRUM_PROGRAM = 'doppler spectrum (chart)';
 export const ENDO_PROGRAM = 'endoscopic field';
+export const GASTRIC_PROGRAM = 'gastric field';
 
 export interface Prog { name: string; vs: string; fs: string; /** attribute locations bound before linking, as the instrument's own build does */ bind: [string, number][] }
 
@@ -16,6 +17,11 @@ export interface Prog { name: string; vs: string; fs: string; /** attribute loca
 export const PROGRAM_SETS: { name: string; load: () => Promise<Prog[]> }[] = [
   { name: SPECTRUM_PROGRAM, load: async () => { const m = await import('../ui/tests/doppler/spectrum-gl.ts'); return [{ name: SPECTRUM_PROGRAM, vs: m.SPECTRUM_VS, fs: m.SPECTRUM_FS, bind: [['q', 0]] }]; } },
   { name: ENDO_PROGRAM, load: async () => { const [e, c] = await Promise.all([import('../ui/tests/endo/endo-under.ts'), import('../ui/tests/copied/endo-shader.copied.js')]); return [{ name: ENDO_PROGRAM, vs: c.ENDO_VS, fs: e.endoShaderSource(), bind: [['p', 0]] }]; } },
+  // (the retroflexed stomach's field, Endoscopy's second site: endo/gastric-shader.ts)
+  { name: GASTRIC_PROGRAM, load: async () => {
+    const g = await import('../ui/tests/endo/gastric-shader.ts');
+    return [{ name: GASTRIC_PROGRAM, vs: g.GASTRIC_VS, fs: g.gastricShaderSource(), bind: [['p', 0]] }];
+  } },
 ];
 /** Programs in ?gl's raw list that the ladder does not compile, and why (tests/warm-ladder.test.ts: anything else not on the ladder fails). */
 export const NOT_WARMED: Record<string, string> = {
