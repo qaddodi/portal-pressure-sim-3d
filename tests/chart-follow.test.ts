@@ -7,6 +7,7 @@ import { presetWindow, visitAt, SEC, type PresetView } from '../src/ui/bigtime/p
 import { heroOf, hvpgOver, overWords } from '../src/ui/bigtime/hero.ts';
 import { HV_STENTED } from '../src/engine/hv-flag.ts';
 import type { RecordReader, Band } from '../src/ui/record/index.ts';
+import { heroOf as overTimeHero } from '../src/ui/tests/trace/live.ts';
 
 const HEAD = 70 + 600 * SEC, VIEW: PresetView = { head: HEAD, span: [0, HEAD], pin: null };
 const base = (o: Partial<FollowIn> = {}): FollowIn => ({ win: [HEAD - 120 * SEC, HEAD], preset: null, head: HEAD, running: true, paused: false, plotW: 900, view: VIEW, ...o });
@@ -86,4 +87,16 @@ test('hvpgOver reads the first and last 3% of the window from the record, and nu
   assert.equal(r.change.over, 'over the last 2 min');
   const none = hvpgOver({ band: () => band(0, 0, 1, () => 0) } as Pick<RecordReader, 'band'>, [0, 1], false);
   assert.deepEqual([none.at, none.change.d], [null, null]);
+});
+
+// (Over time keeps its own copy of the reading's words until it leaves Tests, which deletes live.ts: the boot file budget does not allow the Tests pane to pull the Chart's files in. Until then the two must say the same.)
+test('the Chart\'s reading says what Over time\'s says, for every case the rules cover', () => {
+  const cases: [number, ReadonlySet<string> | null, number | null, number | null][] = [
+    [14.2, null, null, null], [8.1, null, null, null], [NaN, null, null, null], [11, new Set([HV_STENTED]), null, 5.5], [11, new Set([HV_STENTED]), null, 15],
+    [11, new Set([HV_STENTED]), null, null], [11, new Set(['hvBlocked']), null, null], [11, new Set(['trueHVPG']), 9.2, null], [11, new Set(['trueHVPG']), null, null],
+  ];
+  for (const [v, hid, meas, ppg] of cases) {
+    const a = heroOf(v, hid, meas, ppg, null), b = overTimeHero(v, 'beats', hid, meas, ppg);
+    assert.deepEqual({ ...a, delta: '', dir: '' }, { ...b, delta: '', dir: '' }, `${v} ${[...(hid ?? [])]}`);
+  }
 });

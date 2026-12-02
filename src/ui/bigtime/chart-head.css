@@ -16,8 +16,8 @@
 .ch-now .ic { font-size: 0.8em; }
 /* the reading: HVPG (or PSG), its number, its band in words, and its change over the window; the change keeps its line when empty so the header never jumps */
 .ch-hero { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin: 0; font: 500 var(--t-lab) / 1.2 var(--ui); color: var(--text-2); min-width: 0; }
-.ch-k { font-weight: 600; color: var(--text-3); letter-spacing: 0.02em; }
-.ch-num { font: 600 var(--t-val) / 1 var(--ui); letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+.ch-k { font-weight: 600; color: var(--text-3); }
+.ch-num { font: 600 var(--t-val) / 1 var(--ui); letter-spacing: var(--ls-tight); color: var(--text); font-variant-numeric: tabular-nums; }
 .ch-hero small { margin-left: -4px; color: var(--text-3); font-weight: 500; }
 .ch-word { font-weight: 600; }
 .ch-hero[data-sev="caution"] .ch-word { color: var(--caution-ink); }
