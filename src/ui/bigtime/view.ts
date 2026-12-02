@@ -6,6 +6,7 @@ import type { RecordReader, Visit } from './reader-types.ts';
 import { MEASURE_OF, TRACE_KEY_OF } from './measures.ts';
 import { FOLLOW_S } from './marks.ts';
 import type { Bedside } from '../timeline/story.ts';
+import { valueAt, type Series } from './record.ts';
 
 /** how far past a visit's edge (a share of the window) a window may reach and still be that visit's: an ease or a pinch that ends a hair outside it stays in minutes */
 export const VIEW_TOL = 0.02;
@@ -67,4 +68,44 @@ export function bedsideOf(rec: Pick<RecordReader, 'band' | 'slow' | 'visits'>): 
     read(id, at) { const v = visitOf(at); return v ? meanOver(rec, id, Math.max(v.a, at - READ_S / DAY_S), Math.max(at, Math.min(v.b, v.a + READ_S / DAY_S))) : null; },
     settled(at) { const v = visitOf(at); return v ? Math.min(v.b, at + FOLLOW_S / DAY_S) : null; },
   };
+}
+
+/** how much of a visit's edge one reading means: the last (or first) breath, as the bedside reads it */
+export const EDGE_S = 4;
+
+/** One record for a measure (the Chart rethink, 2 Dec 2026): the day points with each visit's own first and last readings laid in where the visit stands, and the day points inside a visit
+ *  left out, so the line between visits and every reading agree with the bedside record. Root cause of the title's "PV 7.9" beside a line ending at 30: the day point, taken before the change,
+ *  was read where the bedside record had already moved on. The one place the Chart's lines, their end readings and What to graph's readings come from. `cut`: the HVPG ends at the stent,
+ *  and the PSG begins there. */
+export function joinedSeries(rec: Pick<RecordReader, 'band' | 'slow'> | null | undefined, visits: readonly Visit[], id: string, s: Series | null | undefined,
+  cut: { hvpgTo?: number | null; ppgFrom?: number | null } = {}): Series | null {
+  if (!s || !rec || !visits.length) return s ?? null;
+  const edge = (a: number, b: number, last: boolean): number | null => {
+    const w = Math.min(b - a, EDGE_S / DAY_S);
+    return meanOver(rec, id, last ? b - w : a, last ? b : a + w, last);
+  };
+  const pts: [number, number, number][] = [];
+  for (let i = 0; i < s.x.length; i++) { const x = s.x[i]!; if (!visits.some((v) => x > v.a + 1e-9 && x < v.b - 1e-9)) pts.push([x, s.y[i]!, 0]); }
+  for (const v of visits) {
+    let a = v.a, b = v.b;
+    if (id === 'hvpg' && cut.hvpgTo != null) b = Math.min(b, cut.hvpgTo);
+    if (id === 'ppg' && cut.ppgFrom != null) a = Math.max(a, cut.ppgFrom);
+    if (!(b > a)) continue;
+    const va = edge(a, b, false), vb = edge(a, b, true);
+    if (va != null) pts.push([a, va, 1]);
+    if (vb != null) pts.push([b, vb, 1]);
+  }
+  // in time order; at one moment the bedside reading wins over a day point
+  pts.sort((p, q) => p[0] - q[0] || p[2] - q[2]);
+  const x: number[] = [], y: number[] = [];
+  for (const [px, py] of pts) { if (x.length && Math.abs(x[x.length - 1]! - px) < 1e-9) { y[y.length - 1] = py; continue; } x.push(px); y.push(py); }
+  return x.length ? { x, y } : s;
+}
+
+/** A measure's reading now: the end of its one record (`joinedSeries`), the same number the line's end says while the window ends at now. What to graph reads it (owner, 2 Dec:
+ *  "the numbers on the right should be live"), never the crosshair's moment. */
+export function liveReading(rec: Pick<RecordReader, 'band' | 'slow'> | null | undefined, visits: readonly Visit[], id: string, s: Series | null | undefined,
+  end: number, cut: { hvpgTo?: number | null } = {}): number | null {
+  const j = joinedSeries(rec, visits, id, s, cut);
+  return j ? valueAt(j, end) : null;
 }

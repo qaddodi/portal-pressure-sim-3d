@@ -486,7 +486,7 @@ test('root cause (off variables looked untappable on a phone): the chooser draws
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../src/ui/bigtime/Chooser.tsx', import.meta.url), 'utf8'), card = readFileSync(new URL('../src/ui/bigtime/TimelineCard.tsx', import.meta.url), 'utf8');
   assert.ok(!/compact/.test(src) && !/!compact \|\|/.test(src), 'no row is held back for a phone');
-  assert.ok(/<Chooser data=\{data\} at=\{at\} \/>/.test(card));
+  assert.ok(/<Chooser data=\{data\} \/>/.test(card));
   const { CASE_ONLY } = await import('../src/ui/bigtime/measures.ts');
   assert.deepEqual([...CASE_ONLY], ['Sodium', 'Creatinine', 'Bilirubin', 'INR', 'MELD']);
 });

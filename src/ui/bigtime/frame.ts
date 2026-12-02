@@ -16,13 +16,12 @@ import { MEASURE_OF, HVPG, HE_CUTS, laneOf, type LaneId, type Measure } from './
 import { causesOf, ON_LINE, type MarkLine, type MedBar, type Tone } from './marks.ts';
 import { maxOf, pointsIn, tickStep, valueAt, type Series } from './record.ts';
 import { linearOf, type Pace } from './pace.ts';
-import { beadRoom, dayWord, meanOver, viewVisit } from './view.ts';
+import { beadRoom, dayWord, joinedSeries, viewVisit } from './view.ts';
 import { TRACE_KEY_OF } from './measures.ts';
 import { startFrom } from './data.ts';
 import type { Band, RecordSource, Visit } from './reader-types.ts';
 import { meanWeight, meanWidthS, secPerPx, smoothBand } from './smooth.ts';
-import { capPoints, clockWord, decimalsFor, lengthWord, maxBinFor, placeWords, showsEkg, ticksOf, wordW, DAY_S, type AxisWord } from './lod.ts';
-import { ekgLane, type EkgIn } from './ekg-lane.ts';
+import { capPoints, clockWord, decimalsFor, lengthWord, maxBinFor, placeWords, ticksOf, wordW, DAY_S, type AxisWord } from './lod.ts';
 import { BASELINE_EM } from '../charts/text-layer.ts';
 
 export interface BigIn {
@@ -53,8 +52,6 @@ export interface BigIn {
   mean?: boolean;
   /** the stay moment the first stent opened (WS4 `Data.stentAt`): the HVPG ends there, the PSG begins; falls back to the stent's day */
   stentAt?: number | null;
-  /** the beats the EKG lane is timed by (windows of 30 s or less); none: no lane */
-  ekg?: EkgIn | null;
 }
 
 /** where things are in the box, for the card's pointer (a day from an x) */
@@ -70,11 +67,10 @@ export interface Geo {
   groups: readonly { key: string; x: number; n: number }[];
 }
 
-const WEIGHT: Record<LaneId, number> = { ekg: 0.8, p: 3, hvpg: 1.5, stiff: 1.5, spl: 1.3, plt: 1.3, asc: 1.7, shunt: 1.7, co: 1.4, bp: 1.4, hr: 1.2, vx: 1.3, he: 1.3, habr: 1.2 };
-const ORDER: readonly LaneId[] = ['ekg', 'p', 'hvpg', 'stiff', 'spl', 'plt', 'asc', 'shunt', 'co', 'bp', 'hr', 'vx', 'he', 'habr'];
+// (no EKG lane: owner, 2 Dec, "no need for EKG graph on chart"; the beats still time the bands and the Beats choice)
+const WEIGHT: Record<LaneId, number> = { p: 3, hvpg: 1.5, stiff: 1.5, spl: 1.3, plt: 1.3, asc: 1.7, shunt: 1.7, co: 1.4, bp: 1.4, hr: 1.2, vx: 1.3, he: 1.3, habr: 1.2 };
+const ORDER: readonly LaneId[] = ['p', 'hvpg', 'stiff', 'spl', 'plt', 'asc', 'shunt', 'co', 'bp', 'hr', 'vx', 'he', 'habr'];
 export const ROW_H = 17, MED_H = 24, AXIS_H = 24, GAP = 22;
-/** the time a visit's first or last reading is the mean of, seconds: one breath (the readout's own window, engine display-mean.js) */
-const EDGE_S = 4;
 /** the strip at the top of each lane that holds its title: the lines are drawn below it, so a title never sits on a curve */
 export const TITLE_H = 20;
 
@@ -110,7 +106,6 @@ const hvpgTicks = (max: number): number[] => { const st = max > 30 ? 10 : 5; ret
 /** the highest reading a measure's visit bands reach in the window (raw units), 0 when none: a lane's top takes in the beats' peaks so a band is never clipped */
 type Peaks = (id: string) => number;
 function specOf(id: LaneId, inp: BigIn, pk: Peaks): LaneSpec | null {
-  if (id === 'ekg') return inp.ekg && showsEkg(inp.win[1] - inp.win[0]) ? { id, ms: [], max: 1, ticks: [], cuts: [] } : null;
   if (id === 'hvpg') {
     // the gradients' lane: the HVPG with its zones when it is on, the PPG and the EUS-PPG as lines of their own
     // (a stent is in: the HVPG line ends the day before it, and the gradient across the stent, the PPG's line, is drawn after it though it was not chosen: F-17)
@@ -195,17 +190,7 @@ export const leadOf = (w: number, fs = 12): { L: number; R: number } => {
   return { L: Math.max(base.L, Math.ceil(measure('000', fs, 400) + 10)), R: base.R };
 };
 
-/** the EKG lane's beats: the caller's, else the record's own for a window the lane shows in (a second of beats either side, so the waves at the edges are whole); none while no beat has been kept */
-function ekgOf(inp: BigIn): EkgIn | null {
-  if (inp.ekg) return inp.ekg;
-  const [a, b] = inp.win, rec = inp.rec;
-  if (!rec?.beats || !showsEkg(b - a)) return null;
-  const beats = rec.beats(a - 2 / DAY_S, b + 2 / DAY_S);
-  return beats.length > 1 ? { beats, hr: rec.hr?.() ?? 70 } : null;
-}
-
-export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
-  const inp: BigIn = { ...inp0, ekg: ekgOf(inp0) };
+export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const pal = c.pal, fs = Math.max(12, c.type.sm), W = Math.max(120, Math.round(c.w)), H = Math.max(160, Math.round(inp.h));
   const phone = W < 560;
   // an event row's height and its first baseline follow the words' size (a tablet's type is bigger than 12 px): the first row's letters never rise above the card (the nightly walk's iPad finding)
@@ -345,33 +330,10 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   // One record for a measure (the Chart rethink, 2 Dec 2026): the day points with each visit's own first and last readings laid in where the visit stands, and the day points inside
   // a visit left out, so the line between visits and every reading agree with the bedside record. Root cause of the title's "PV 7.9" beside a line ending at 30: the day point,
   // taken before the change, was read where the bedside record had already moved on.
-  const edgeOf = (id: string, a: number, b: number, last: boolean): number | null => {
-    if (!inp.rec) return null;
-    const w = Math.min(b - a, EDGE_S / DAY_S);
-    return meanOver(inp.rec, id, last ? b - w : a, last ? b : a + w, last);
-  };
   const joinedOf = new Map<string, Series | null>();
   const joined = (id: string, s: Series | null | undefined): Series | null => {
-    if (!s || !inp.rec || !visits.length) return s ?? null;
-    if (joinedOf.has(id)) return joinedOf.get(id)!;
-    const pts: [number, number, number][] = [];
-    for (let i = 0; i < s.x.length; i++) { const x = s.x[i]!; if (!visits.some((v) => x > v.a + 1e-9 && x < v.b - 1e-9)) pts.push([x, s.y[i]!, 0]); }
-    for (const v of visits) {
-      let a = v.a, b = v.b;
-      if (id === 'hvpg' && stentX != null) b = Math.min(b, stentX);
-      if (id === 'ppg' && psgOnly) a = Math.max(a, stentX!);
-      if (!(b > a)) continue;
-      const va = edgeOf(id, a, b, false), vb = edgeOf(id, a, b, true);
-      if (va != null) pts.push([a, va, 1]);
-      if (vb != null) pts.push([b, vb, 1]);
-    }
-    // in time order; at one moment the bedside reading wins over a day point
-    pts.sort((p, q) => p[0] - q[0] || p[2] - q[2]);
-    const x: number[] = [], y: number[] = [];
-    for (const [px, py] of pts) { if (x.length && Math.abs(x[x.length - 1]! - px) < 1e-9) { y[y.length - 1] = py; continue; } x.push(px); y.push(py); }
-    const out = x.length ? { x, y } : s;
-    joinedOf.set(id, out);
-    return out;
+    if (!joinedOf.has(id)) joinedOf.set(id, joinedSeries(inp.rec, visits, id, s, { hvpgTo: stentX, ppgFrom: psgOnly ? stentX : null }));
+    return joinedOf.get(id)!;
   };
   const chosen = ORDER.map((id) => specOf(id, inp, (k) => peaks.get(k) ?? 0)).filter((s): s is LaneSpec => !!s);
   const medRows = meds.length, medsH = medRows ? medRows * MED_H + 6 : 0;
@@ -511,7 +473,6 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const at = inp.cursor ?? inp.full[1];   // (the words of a reading, only when the crosshair is down)
   for (const g of geoLanes) {
     let x = L + 8;
-    if (g.s.id === 'ekg') { say({ x, y: g.t + 14, s: 'EKG (schematic)', color: t3, weight: 500 }); blockText(x, g.t + 14, measure('EKG (schematic)', fs, 500)); continue; }
     const hvAt = readOf('hvpg', inp.hvpg, at);
     const hv = g.s.zone && !stentAt(at) ? [{ name: HVPG.name, val: hvAt == null ? null : hvAt.toFixed(1).replace('-', '−'), ink: inkOf(pal, HVPG.tok) }] : [];
     const parts: { name: string; val: string | null; ink: Rgba }[] = [...hv, ...g.s.ms.map((m) => { const v = readOf(m.id, inp.series[m.id], at); return { name: m.id === 'ppg' && stentAt(at) ? PSG.short : m.short, val: v == null ? null : m.words(v), ink: inkOf(pal, m.tok) }; })];
@@ -577,16 +538,6 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     return out;
   };
   for (const g of geoLanes) {
-    if (g.s.id === 'ekg') {
-      // the schematic EKG over the window, timed to the model's beats; a sample's height is a fraction of the R wave
-      const e = inp.ekg ? ekgLane(inp.ekg, x0, x1) : null, Ye = (v: number) => g.t + g.h - 3 - ((v + 0.3) / 1.3) * (g.h - TITLE_H - 3);
-      if (e && e.x.length > 1) {
-        const pts: number[] = [];
-        for (let i = 0; i < e.x.length; i++) pts.push(X(e.x[i]!), Ye(e.v[i]!));
-        shapes.push({ k: 'path', pts: capPoints(pts, plotW), pen: pen(text, 1.5, { cap: 'round', join: 'round' }) });
-      }
-      continue;
-    }
     const Y = (v: number) => g.t + g.h - Math.min(v, g.s.max * 1.02) / g.s.max * (g.h - TITLE_H);
     const line = (pts: number[], col: Rgba, fill: boolean, one: boolean): void => {
       const cp = capPoints(pts, plotW);
@@ -628,7 +579,6 @@ export function bigFrame(inp0: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   shapes.push({ k: 'unclip' });
   // each line's reading at its end, right of the plot, in the measure's ink, the words pushed apart a line's height with a hairline back to the end they read
   for (const g of geoLanes) {
-    if (g.s.id === 'ekg') continue;
     const Y = (v: number) => g.t + g.h - Math.min(v, g.s.max * 1.02) / g.s.max * (g.h - TITLE_H);
     const ms: Measure[] = [...(g.s.zone && inp.hvpg && MEASURE_OF.hvpg ? [MEASURE_OF.hvpg] : []), ...g.s.ms];
     const ends: { m: Measure; x: number; y: number; s: string }[] = [];

@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bigFrame, type BigIn } from '../src/ui/bigtime/frame.ts';
-import { beadRoom, BEAD_HIT_PX, dayWord, viewVisit, viewWord } from '../src/ui/bigtime/view.ts';
+import { beadRoom, BEAD_HIT_PX, dayWord, liveReading, viewVisit, viewWord } from '../src/ui/bigtime/view.ts';
 import type { Series } from '../src/ui/bigtime/record.ts';
 import type { Band, RecordSource, TraceKey, Visit } from '../src/ui/bigtime/reader-types.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
@@ -81,4 +81,15 @@ test('the reading stands at the end of the line it reads, in the room right of t
     assert.match(end!.s, /29\.9$/, `${w}: it reads the line's own end (${end!.s})`);
     assert.ok(end!.x + 1 <= f.geo.w, `${w}: inside the card`);
   }
+});
+
+test('What to graph reads now (owner, 2 Dec: "the numbers on the right should be live"): the end of the line\'s own record, the number the line\'s end says, wherever the crosshair is', () => {
+  // a run that ends inside the first visit: the line's end and What to graph say the same, with the crosshair at 0:00
+  for (const w of [320, 1340]) {
+    const f = bigFrame(inp({ win: [0, V0.b], full: [0, V0.b], cursor: 0 }), ctxOf('dark', w));
+    const end = words(f).find((t) => /^PV \d|^\d+\.\d$/.test(t.s) && t.x >= f.geo.w - f.geo.R - 1)!;
+    const live = liveReading(rec, [V0, V4], 'pv', days, V0.b)!;
+    assert.equal(live.toFixed(1), end.s.replace(/^PV /, ''), `${w}: What to graph says what the line's end says`);
+  }
+  assert.equal(liveReading(rec, [V0, V4], 'pv', days, 6), 31.1, 'past the last visit: the last day point');
 });
