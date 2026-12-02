@@ -27,7 +27,8 @@ test('the Tests card has the usual-speed row and no gauge; a slide\'s card keeps
     const dl = (h: string) => h.slice(h.indexOf('<dl'), h.indexOf('</dl>'));
     assert.match(dl(card), /<div class="dop-usual"[^>]*><dt>Usual speed<\/dt><dd>[^<]*<\/dd><\/div>$/, 'the last row of the figures says the usual speed');
     assert.ok(!card.includes('dop-range'), 'no gauge on the Tests card');
-    assert.match(card, /<select[^>]*class="select dop-vessel"[^>]*style="width:(\d+)px"/, 'the vessel select is as wide as its name (measured), so the chevron stands after it without field-sizing');
+    assert.match(card, /<button[^>]*class="wg-vbtn dop-vessel"[^>]*aria-haspopup="listbox"[^>]*aria-label="Vessel"/, 'the vessel is the card backs\' VesselMenu button, not a native select (M5, 2 Dec)');
+    assert.ok(!card.includes('<select'), 'no native select in the Doppler pane');
     assert.ok(!slide.includes('dop-usual'), 'a slide\'s card has no such row');
   } finally { await server.close(); }
 });
@@ -52,7 +53,7 @@ function weakerThanOurs(pre: string[], chain: string[], prop: string, ourProp = 
 test('doppler-card.css decides every property it sets, on a laptop, a phone and a tablet at the side', () => {
   const HEAD = [...CARD, 'div.dop-head'];
   const sets: [string[], string[]][] = [
-    [[...HEAD, 'select.select.dop-vessel'], ['background-color', 'border-color', 'padding', 'flex', 'width', 'min-width', 'max-width', 'font-size', 'font-weight', 'color', 'box-shadow']],
+    [[...HEAD, 'button.wg-vbtn.dop-vessel'], ['flex', 'min-width', 'max-width', 'font-size']],
     [[...HEAD, 'div.dop-btns', 'div.dop-modes', 'button.dop-mode-opt'], ['color', 'transition']],
     [[...HEAD, 'div.dop-btns', 'div.dop-modes', 'button.dop-mode-opt[aria-pressed=true]'], ['color']],
     [[...HEAD, 'div.dop-btns', 'button.dop-tint.dop-sweep'], ['color']],

@@ -38,7 +38,7 @@ test('a choice between words is told by weight only, and holds its chosen width 
 });
 
 test('the menus moved onto Row draw no row of their own (lens, Show, Figure, speed, jump)', () => {
-  for (const f of ['src/ui/shell/LensMenu.tsx', 'src/ui/shell/FigureMenu.tsx', 'src/ui/shell/PlayBar.tsx']) {
+  for (const f of ['src/ui/shell/LensMenu.tsx', 'src/ui/shell/FigureMenu.tsx', 'src/ui/shell/PlayBar.tsx', 'src/ui/shell/Menu.tsx', 'src/ui/deck/JumpList.tsx']) {
     const s = read(f);
     assert.match(s, /<Row /, `${f} uses Row`);
     assert.doesNotMatch(s, /className="(sh-row|lens|lens-opt|menu-item)["\s]/, `${f} draws no row of its own`);
@@ -54,4 +54,12 @@ test('Trials and the TIPS stent picker choose by weight, never by underline or a
   const css = read('src/ui/humanized.css') + read('src/ui/styles/tests-card.css') + read('src/ui/styles/app-06-plate.css');
   assert.doesNotMatch(css, /\.(tr-chip|ir-chip)\b/, 'the chip rules are gone');
   assert.doesNotMatch(css, /\.(tr-need|ir-stent)[^{]*\{[^}]*(text-decoration|background|box-shadow)/, 'no chosen word is underlined or filled');
+});
+
+test('Settings and Help rows are the one Row: a toggle is the one switch, a key hint is the row\'s value', () => {
+  const m = read('src/ui/shell/Menu.tsx');
+  assert.match(m, /export function MenuToggle[\s\S]*?<Row [^>]*end=\{\{ kind: 'switch', on: checked \}\}/);
+  assert.match(m, /export function MenuItem[\s\S]*?<Row /);
+  const all = ['app-02-controls', 'app-08-cards', 'app-11-deck-visuals', 'ease-states'].map((f) => read(`src/ui/styles/${f}.css`)).join('\n');
+  assert.doesNotMatch(blank(all), /\.(lens-opt|mt-sw|bo-ic)\b/, 'the old Settings row and its own switch are gone from the sheets');
 });

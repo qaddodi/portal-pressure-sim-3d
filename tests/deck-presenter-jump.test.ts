@@ -33,7 +33,7 @@ test('the list and the black screen use the 2D app\'s classes, so its lifted sty
   for (const cls of ['pzj-list', 'pz-black']) assert.ok(src.includes(cls), cls);
   assert.ok(!/dk-jump|dk-black/.test(src), 'no second set of classes');
   const css = readFileSync('src/ui/styles/app-05-presenter-cards.css', 'utf8');
-  for (const rule of ['.pz-jump {', '.pz-black {', '.pz-black.on {', '.pzj-list button']) assert.ok(css.includes(rule), rule);
+  for (const rule of ['.pz-jump {', '.pz-black {', '.pz-black.on {', '.pzj-list .n']) assert.ok(css.includes(rule), rule);   // (its rows are the one Row since the UI audit of 2 Dec: tests/surface-row.test.ts)
 });
 
 test('the notes window keeps its screen awake with the 2D wake-lock (asked again when the page returns), not a copy of it', () => {
