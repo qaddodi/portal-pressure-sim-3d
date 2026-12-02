@@ -36,6 +36,21 @@ test('a SliderRow mounts: name, one wrapped range input with --p, value; a start
   } finally { await server.close(); }
 });
 
+test('a slider speaks the words it shows: aria-valuetext from the value when the site gives none, the site\'s own when it does', { timeout: 120_000 }, async () => {
+  // Mohammad, 2 Dec 2026 (controls review M2): Pregnancy read "20" to VoiceOver while the row showed "20 weeks".
+  const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true } });
+  try {
+    const { SliderRow } = await server.ssrLoadModule('/src/ui/controls/SliderRow.tsx');
+    const { SwitchNum } = await server.ssrLoadModule('/src/ui/patients/SwitchNum.tsx');
+    const row = (value: unknown, extra: object = {}) => renderToStaticMarkup(createElement(SliderRow, { name: 'Pregnancy', value, frac: 0.5, input: { min: 0, max: 40, value: 20, onChange: () => {}, ...extra } }));
+    assert.match(row('20 weeks'), /aria-valuetext="20 weeks"/);
+    assert.match(row(createElement(SwitchNum, { text: '20 weeks' })), /aria-valuetext="20 weeks"/, 'a value drawn by SwitchNum is spoken as its text');
+    assert.match(row(createElement('span', null, '8.0', ' mm')), /aria-valuetext="8.0 mm"/);
+    assert.match(row('shown', { 'aria-valuetext': 'open' }), /aria-valuetext="open"/, 'the site\'s own words win');
+    assert.doesNotMatch(row(null), /aria-valuetext/);
+  } finally { await server.close(); }
+});
+
 test('one length: the track is the same --len everywhere and never the card width', () => {
   const css = readFileSync('src/ui/styles/slider-row.css', 'utf8');
   assert.match(css, /\.sl-row \{ --len: 140px;/);

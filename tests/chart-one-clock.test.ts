@@ -3,7 +3,8 @@
 // Every reading (a lane title under the crosshair, the reading at a line's end) is the line's own: the day points and the bedside record are one series.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bigFrame, type BigIn } from '../src/ui/bigtime/frame.ts';
+import { visitWindow } from '../src/ui/bigtime/presets.ts';
+import { bigFrame, leadOf, stripFrame, STRIP_MIN_PX, type BigIn } from '../src/ui/bigtime/frame.ts';
 import { beadRoom, BEAD_HIT_PX, bedsideWord, dayWord, liveReading, viewVisit, viewWord } from '../src/ui/bigtime/view.ts';
 import type { Series } from '../src/ui/bigtime/record.ts';
 import type { Band, RecordSource, TraceKey, Visit } from '../src/ui/bigtime/reader-types.ts';
@@ -116,5 +117,23 @@ test('a day\'s visits are one clock (owner, 2 Dec: "why is there a blue backgrou
       const ax = axisWords(bigFrame(inp({ visits: [A, B], full: [0, 6], win }), ctxOf('light', w)));
       assert.equal(new Set(ax).size, ax.length, `${w} ${win}: ${ax.join(' ')}`);
     }
+  }
+});
+
+test('the stay strip is the navigator: a bead for each day at the bedside where it truly is, the same one record as the plot, and a window\'s frame never thinner than STRIP_MIN_PX', () => {
+  for (const w of [320, 390, 760, 1340]) {
+    const c = ctxOf('light', w), acc = c.pal.tok('accent');
+    const st = stripFrame(inp({ win: [0, 10 * S] }), c, leadOf(w));
+    const beads = st.frame.shapes.filter((s) => s.k === 'circle' && s.fill && [0, 1, 2].every((i) => Math.abs((s.fill as readonly number[])[i]! - acc[i]!) < 1e-6));
+    assert.equal(beads.length, 2, `${w}: Day 0 and Day 4 at the bedside`);
+    const handles = st.frame.shapes.filter((s) => s.k === 'rect' && s.h === 22).map((s) => (s as { x: number }).x + 2.5);
+    assert.equal(handles.length, 2);
+    assert.ok(handles[1]! - handles[0]! >= STRIP_MIN_PX - 1e-6, `${w}: a 10 s window over six days still shows its frame`);
+  }
+});
+
+test('a visit opened by a tap on its bead reads in its own minutes: its window\'s air stays inside the view rule', () => {
+  for (const v of [V0, V4, { a: 7, b: 7 + 20 * MIN, day: 7 }, { a: 9, b: 9 + 5 * S, day: 9 }]) {
+    assert.ok(viewVisit(visitWindow(v), [v]), `${v.day}: a ${Math.round((v.b - v.a) / S)} s visit opens in minutes`);
   }
 });

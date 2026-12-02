@@ -13,11 +13,11 @@
 }
 .deck-ui[data-device="phone-portrait"], .deck-ui[data-device="phone-landscape"] { --rise: 16px; }
 /* a stacked screen's data card: the 2D app's 10 px by 12 px */
-.deck-ui:is([data-layout="stack"], [data-layout="tab"]) .dk-card[data-card="ladder"] .dk-in { padding: 10px 12px; }
+.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-card[data-card="ladder"] .dk-in { padding: 10px 12px; }
 /* a stacked words card keeps its foot clear for the pill that stands in it */
-.deck-ui:is([data-layout="stack"], [data-layout="tab"]) .dk-card:not([data-card="ladder"]) .dk-in { padding-bottom: calc(var(--pad-y) + 50px); }
+.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-card:not([data-card="ladder"]) .dk-in { padding-bottom: calc(var(--pad-y) + 50px); }
 /* an iPhone's credit row (plan.ts CRED_ROW: 20 px) stands under the pill in the same foot; 2D shows it from 601 px tall, and the floating credit (shell/Credit.tsx) yields to it (chrome-3d.css) */
-@media (min-height: 601px) { .deck-ui:is([data-layout="stack"], [data-layout="tab"]) .dk-card:not([data-card="ladder"]) .dk-in { padding-bottom: calc(var(--pad-y) + 50px + 20px); } }
+@media (min-height: 601px) { .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-card:not([data-card="ladder"]) .dk-in { padding-bottom: calc(var(--pad-y) + 50px + 20px); } }
 .deck-ui [hidden] { display: none !important; }
 
 /* ── a card's place (transform only) and its surface ── */
@@ -57,7 +57,7 @@
 .deck-ui, .deck-ui .dk-pos, .deck-ui .dk-bar, .deck-ui .dk-card :not(input) { touch-action: none; }
 /* the quick check's list is a scroll box in 2D's rules, and a touch inside a scroll box takes that box's own touch-action, not the card's: the list never scrolls here (a card pages, it does not scroll), so a swipe that starts on a question is the card's */
 .deck-ui .dk-card .pz-check { overflow: visible; }
-.deck-ui[data-layout="stack"] .dk-card .pz-check, .deck-ui[data-layout="tab"] .dk-card .pz-check, .deck-ui[data-layout="stack"] .dk-card .pz-check *, .deck-ui[data-layout="tab"] .dk-card .pz-check * { touch-action: none; }
+.deck-ui[data-layout="phone"] .dk-card .pz-check, .deck-ui[data-layout="tablet-tall"] .dk-card .pz-check, .deck-ui[data-layout="phone"] .dk-card .pz-check *, .deck-ui[data-layout="tablet-tall"] .dk-card .pz-check * { touch-action: none; }
 
 /* the outer shadow is the plate's (a height glide clips the card); the card keeps the 2D hairline */
 .deck-ui.pz .dk-card[data-card].pz-shade, .deck-ui.pz .dk-card[data-card].pz-data { box-shadow: inset 0 0 0 1px var(--glass-edge); }
@@ -120,28 +120,28 @@
 /* the 2D app's pill (.pz-bar.pzb-pill): 44 px tall, back, where you are, next, settings; a wide screen's lower right, a phone's inside the words card's foot */
 .dk-bar { position: absolute; z-index: 4; pointer-events: auto; box-sizing: border-box; }   /* above the cards: on a phone the pill stands inside the words card's foot, and the cards come after it in the page */
 .deck-ui .pz-jump { z-index: 5; }   /* the slide list over the pill */
-.deck-ui[data-layout="stack"] .dk-bar.phone { display: inline-flex; border-radius: var(--r-sheet); }
+.deck-ui[data-layout="phone"] .dk-bar.phone { display: inline-flex; border-radius: var(--r-sheet); }
 /* the phone's pill is small: 32 px, its icons 16 px; every button keeps its 44 px tap box by reaching over its neighbours' edges (a 6 px negative margin each side), so a smaller look is not a smaller target */
-.deck-ui[data-layout="stack"] .dk-bar.phone { --tap-ox: 0px; }   /* (how far each button's box reaches over its slot, each side: the one number the margins and the tap cells below share) */
-.deck-ui[data-layout="tab"] .dk-bar.phone { --tap-ox: 3px; }   /* (an upright iPad: 2D's own `.pz.stack .pz-bar .ib { margin: -4px -3px }`, tests/tap-cells.test.ts holds the 3) */
-.deck-ui[data-layout="stack"] .dk-bar.phone .ib { width: 44px; height: 44px; margin: 0 calc(-1 * var(--tap-ox)); }
-.deck-ui[data-layout="stack"] .dk-bar.phone .ib :is(svg, .ic) { width: 16px; height: 16px; }
+.deck-ui[data-layout="phone"] .dk-bar.phone { --tap-ox: 0px; }   /* (how far each button's box reaches over its slot, each side: the one number the margins and the tap cells below share) */
+.deck-ui[data-layout="tablet-tall"] .dk-bar.phone { --tap-ox: 3px; }   /* (an upright iPad: 2D's own `.pz.stack .pz-bar .ib { margin: -4px -3px }`, tests/tap-cells.test.ts holds the 3) */
+.deck-ui[data-layout="phone"] .dk-bar.phone .ib { width: 44px; height: 44px; margin: 0 calc(-1 * var(--tap-ox)); }
+.deck-ui[data-layout="phone"] .dk-bar.phone .ib :is(svg, .ic) { width: 16px; height: 16px; }
 /* The pill's two ends (Back, Exit) are 28 px slots, not 32 (Plan 44, Mohammad 23 Nov: "on iPhone make the pill little less wide"): the same rule with a deeper reach, 8 px each side, so the box is still 44 px, the icon is still
    centred in its slot (a 16 px icon, 6 px clear of the end; the 16 px curve is 2.1 px in at the icon's top row) and the cell, which reaches out past the pill's end by the same 2 x --tap-ox, is still 44 px wide. */
-.deck-ui[data-layout="stack"] .dk-bar.phone > .ib:is(:first-child, :last-child) { --tap-ox: 8px; }
-.deck-ui[data-layout="stack"] .dk-bar.phone > button.pzb-n { min-width: 3.7em; min-height: 44px; margin-block: 0; padding: 0; font-size: var(--t-lab); }
+.deck-ui[data-layout="phone"] .dk-bar.phone > .ib:is(:first-child, :last-child) { --tap-ox: 8px; }
+.deck-ui[data-layout="phone"] .dk-bar.phone > button.pzb-n { min-width: 3.7em; min-height: 44px; margin-block: 0; padding: 0; font-size: var(--t-lab); }
 /* ── the pill's tap cells (root fix, 20 Nov, review item P2): a button's 44 px box reaches over its neighbours, so the boxes overlapped (12 px between two buttons here, 6 px on an
    upright iPad) and whichever came later in the page took the shared strip: Back lost 6 px to the count, Next and the gear were 32 px wide. The boxes stay as they are (they paint
    the press tint and place the icon, so the look is the same); the touch moves off them onto a pseudo-element that is each button's own cell: its slot (the 32 px it takes in the pill)
    and 44 px tall, never over a neighbour. The two ends reach out past the pill's edge for the rest of their 44 px (Back to the left, Exit to the right); the count, being wide, is
    its slot. ::after is free here (the press tint is ::before). The gear's sheet is a sibling of its button, so it is not touched. */
-.deck-ui:is([data-layout="stack"], [data-layout="tab"]) .dk-bar.phone > :is(.ib, button.pzb-n),
-.deck-ui:is([data-layout="stack"], [data-layout="tab"]) .dk-bar.phone .dk-settings > .ib { pointer-events: none; }
-.deck-ui:is([data-layout="stack"], [data-layout="tab"]) .dk-bar.phone > :is(.ib, button.pzb-n)::after,
-.deck-ui:is([data-layout="stack"], [data-layout="tab"]) .dk-bar.phone .dk-settings > .ib::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--tap-ox); right: var(--tap-ox); pointer-events: auto; }
-.deck-ui:is([data-layout="stack"], [data-layout="tab"]) .dk-bar.phone > button.pzb-n::after { left: 0; right: 0; }
-.deck-ui:is([data-layout="stack"], [data-layout="tab"]) .dk-bar.phone > .ib:first-child::after { left: calc(-1 * var(--tap-ox)); }
-.deck-ui:is([data-layout="stack"], [data-layout="tab"]) .dk-bar.phone > .ib:last-child::after { right: calc(-1 * var(--tap-ox)); }
+.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone > :is(.ib, button.pzb-n),
+.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone .dk-settings > .ib { pointer-events: none; }
+.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone > :is(.ib, button.pzb-n)::after,
+.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone .dk-settings > .ib::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--tap-ox); right: var(--tap-ox); pointer-events: auto; }
+.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone > button.pzb-n::after { left: 0; right: 0; }
+.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone > .ib:first-child::after { left: calc(-1 * var(--tap-ox)); }
+.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone > .ib:last-child::after { right: calc(-1 * var(--tap-ox)); }
 
 /* Reduce Motion: src/ui/a11y/reduced.css (nothing travels, nothing pops: everything cross-fades) */
 
@@ -267,7 +267,7 @@ html[data-noglass] .deck-ui .dk-bar[data-leaving] { opacity: 0; transition: opac
 .deck-ui.pz .pz-tool > .pz-prof { height: auto; min-height: 0; max-height: none; }
 
 /* The dock (ui/cards/dock.ts): up and down are the finger's on a phone or an upright iPad, wherever it lands on a card, so the browser keeps none of them */
-.deck-ui[data-layout="stack"] .dk-card, .deck-ui[data-layout="tab"] .dk-card { touch-action: none; }
+.deck-ui[data-layout="phone"] .dk-card, .deck-ui[data-layout="tablet-tall"] .dk-card { touch-action: none; }
 
 /* A card hangs from the edge that stays where it is when its height changes (CardFrame.tsx: the foot of a phone's words card, the middle of a centred card): the place `.dk-pos` is at is that
    edge, a zero-height box, and the card grows from it by itself in the frame its words change. (After the 2D reset rules above: the same specificity, so it has to come last.) */
@@ -372,28 +372,28 @@ body[data-card-zoom] .pz-zbtn :is(svg, .ic):last-child { display: block; }
    One card column at the left: the words centred, the instrument under it bleeding off the foot; a swipe up slides both up, a swipe down brings them back. The figure has the rest of the screen and
    the pill stands at the foot of its column. The planner (plan.ts sideBox, columnOf) places everything; these are the type, the pill and the credit. */
 /* the words card's foot keeps a row for the credit line (the iPhone's rule, 20 px) */
-.deck-ui[data-sideways] .dk-card:has(.pz-cred) .dk-in { padding-bottom: calc(var(--pad-y) + 20px / var(--pz-fit, 1)); }   /* (the card's fit zooms `.dk-in`, padding with it, but the © line stays 12 px at the card's foot: the room kept for it is 20 px on the screen at any fit; at a fit of 0.5 it was 10 and the line stood on the buttons, iPhone on its side, 23 Nov 2026) */
+.deck-ui[data-layout="phone-side"] .dk-card:has(.pz-cred) .dk-in { padding-bottom: calc(var(--pad-y) + 20px / var(--pz-fit, 1)); }   /* (the card's fit zooms `.dk-in`, padding with it, but the © line stays 12 px at the card's foot: the room kept for it is 20 px on the screen at any fit; at a fit of 0.5 it was 10 and the line stood on the buttons, iPhone on its side, 23 Nov 2026) */
 /* the sideways pill's cells: the phone pill's rules for an iPhone on its side (the originals above stay the stack's and the tab's, tests/tap-cells.test.ts) */
-.deck-ui[data-sideways] .dk-bar.phone { display: inline-flex; border-radius: var(--r-sheet); }
-.deck-ui[data-sideways] .dk-bar.phone { --tap-ox: 0px; }   /* (how far each button's box reaches over its slot, each side: the one number the margins and the tap cells below share) */
-.deck-ui[data-sideways] .dk-bar.phone .ib { width: 44px; height: 44px; margin: 0 calc(-1 * var(--tap-ox)); }
-.deck-ui[data-sideways] .dk-bar.phone .ib :is(svg, .ic) { width: 16px; height: 16px; }
-.deck-ui[data-sideways] .dk-bar.phone > .ib:is(:first-child, :last-child) { --tap-ox: 8px; }
-.deck-ui[data-sideways] .dk-bar.phone > button.pzb-n { min-width: 3.7em; min-height: 44px; margin-block: 0; padding: 0; font-size: var(--t-lab); }
-.deck-ui[data-sideways] .dk-bar.phone > :is(.ib, button.pzb-n),
-.deck-ui[data-sideways] .dk-bar.phone .dk-settings > .ib { pointer-events: none; }
-.deck-ui[data-sideways] .dk-bar.phone > :is(.ib, button.pzb-n)::after,
-.deck-ui[data-sideways] .dk-bar.phone .dk-settings > .ib::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--tap-ox); right: var(--tap-ox); pointer-events: auto; }
-.deck-ui[data-sideways] .dk-bar.phone > button.pzb-n::after { left: 0; right: 0; }
-.deck-ui[data-sideways] .dk-bar.phone > .ib:first-child::after { left: calc(-1 * var(--tap-ox)); }
-.deck-ui[data-sideways] .dk-bar.phone > .ib:last-child::after { right: calc(-1 * var(--tap-ox)); }
+.deck-ui[data-layout="phone-side"] .dk-bar.phone { display: inline-flex; border-radius: var(--r-sheet); }
+.deck-ui[data-layout="phone-side"] .dk-bar.phone { --tap-ox: 0px; }   /* (how far each button's box reaches over its slot, each side: the one number the margins and the tap cells below share) */
+.deck-ui[data-layout="phone-side"] .dk-bar.phone .ib { width: 44px; height: 44px; margin: 0 calc(-1 * var(--tap-ox)); }
+.deck-ui[data-layout="phone-side"] .dk-bar.phone .ib :is(svg, .ic) { width: 16px; height: 16px; }
+.deck-ui[data-layout="phone-side"] .dk-bar.phone > .ib:is(:first-child, :last-child) { --tap-ox: 8px; }
+.deck-ui[data-layout="phone-side"] .dk-bar.phone > button.pzb-n { min-width: 3.7em; min-height: 44px; margin-block: 0; padding: 0; font-size: var(--t-lab); }
+.deck-ui[data-layout="phone-side"] .dk-bar.phone > :is(.ib, button.pzb-n),
+.deck-ui[data-layout="phone-side"] .dk-bar.phone .dk-settings > .ib { pointer-events: none; }
+.deck-ui[data-layout="phone-side"] .dk-bar.phone > :is(.ib, button.pzb-n)::after,
+.deck-ui[data-layout="phone-side"] .dk-bar.phone .dk-settings > .ib::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--tap-ox); right: var(--tap-ox); pointer-events: auto; }
+.deck-ui[data-layout="phone-side"] .dk-bar.phone > button.pzb-n::after { left: 0; right: 0; }
+.deck-ui[data-layout="phone-side"] .dk-bar.phone > .ib:first-child::after { left: calc(-1 * var(--tap-ox)); }
+.deck-ui[data-layout="phone-side"] .dk-bar.phone > .ib:last-child::after { right: calc(-1 * var(--tap-ox)); }
 /* the type: the approved mock's sizes (title 20, words 13.5, the card's small words 12, the instrument's numbers 28); nothing below 12 px */
-.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-sideways] :is(.pz-text, .pz-panel, .pz-data, .pz-table) {
+.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-layout="phone-side"] :is(.pz-text, .pz-panel, .pz-data, .pz-table) {
   --s-cap: 12px; --s-lab: 13px; --s-body: 13.5px; --s-val: 16px; --s-big: 26px; --s-title: calc(20px * var(--pz-tk, 1));
 }
-.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-sideways] .pz-data { --s-cap: 12px; --s-lab: 12px; --s-body: 12.5px; --s-val: 15px; --s-big: 28px; }
-.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-sideways] .pz-text .pz-h { line-height: 1.17; }
-.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-sideways] .pz-text :is(.pz-line, p) { line-height: 1.42; }
+.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-layout="phone-side"] .pz-data { --s-cap: 12px; --s-lab: 12px; --s-body: 12.5px; --s-val: 15px; --s-big: 28px; }
+.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-layout="phone-side"] .pz-text .pz-h { line-height: 1.17; }
+.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-layout="phone-side"] .pz-text :is(.pz-line, p) { line-height: 1.42; }
 /* the pill: the phone's own (32 px tall, its icons 16 px, every button keeps its 44 px tap box), glass like the iPhone's */
 .pz[data-sideways] .pz-bar.phone { left: auto; top: auto; translate: none; max-width: none; height: 32px; gap: 0; padding: 0; overflow: visible; --gl-glass: 1; --gl-tint: var(--glass-tint); background: var(--gl-tint); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); border-radius: var(--r-sheet); box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow); transition: translate var(--d-surface) var(--ease-arrive), opacity var(--d-small) var(--ease); }
 .pz[data-sideways] .pz-bar.phone.idle { opacity: 1; pointer-events: auto; transform: none; }
@@ -401,4 +401,4 @@ body[data-card-zoom] .pz-zbtn :is(svg, .ic):last-child { display: block; }
 .pz[data-sideways] .pz-bar.phone .ib :is(svg, .ic) { width: 16px; height: 16px; }
 .pz[data-sideways] .pz-bar.phone button.pzb-n { min-width: 3.8em; min-height: 44px; margin-block: -6px; padding: 0 4px; font-size: var(--t-lab); font-variant-numeric: tabular-nums; }
 /* the credit, in the foot of the words' card (as the iPhone's, upright), one 12 px line centred; the floating one fades while a card stands on its row (Credit.tsx: footClear against the cards) */
-.deck-ui:is([data-sideways], [data-layout="tab"]) .dk-card .pz-cred { display: block; position: absolute; left: 11px; right: 11px; bottom: calc(var(--sh-gap) * 0.75); text-align: center; font: 500 var(--t-cap)/1.42 var(--ui); letter-spacing: 0; white-space: nowrap; color: var(--text-3); pointer-events: none; user-select: none; }
+.deck-ui:is([data-layout="phone-side"], [data-layout="tablet-tall"]) .dk-card .pz-cred { display: block; position: absolute; left: 11px; right: 11px; bottom: calc(var(--sh-gap) * 0.75); text-align: center; font: 500 var(--t-cap)/1.42 var(--ui); letter-spacing: 0; white-space: nowrap; color: var(--text-3); pointer-events: none; user-select: none; }
