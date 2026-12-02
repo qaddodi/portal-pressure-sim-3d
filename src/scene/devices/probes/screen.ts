@@ -28,14 +28,16 @@ export interface ScreenEnv {
 /**
  * The map from the screen to the figure at a scene point, ONE rule for every device that stands on the body (the Doppler probe, the FibroScan probe, whatever comes next).
  *
- * A device is a screen-sized thing (a probe is 65 or 220 px at any zoom, 2D's own numbers), anchored at a 3D point on the body and drawn in the plane through that point that FACES THE CAMERA (a
- * billboard anchored at the point), never in the figure's own plane. The figure's plane turns edge-on when the figure is orbited to the side: a map taken from it (the inverse of the plate's
- * 2 by 2) goes to infinity there and the probe grew into a disc the size of the screen (owner, 2 Dec 2026: "the fibroscan probe is insane when I move around"). The camera's own plane never degenerates.
+ * A device is a screen-sized thing (a probe is 65 or 220 px at any zoom, 2D's own numbers), anchored at a 3D point on the body and drawn in the plane through that point
+ * that FACES THE CAMERA (a billboard anchored at the point), never in the figure's own plane. The figure's plane turns edge-on when the figure is orbited to the side:
+ * a map taken from it (the inverse of the plate's 2 by 2) goes to infinity there and the probe grew into a disc the size of the screen
+ * (owner, 2 Dec 2026: "the fibroscan probe is insane when I move around"). The camera's own plane never degenerates.
  *
- * `px`/`qx`.. are the scene vectors that one screen px right and one screen px down are, at the point, in the plane facing the camera (the pseudo-inverse of the 2 by 3 map the projection has at the point:
- * the minimum-norm solution, which is square to the view line). `n` is the unit vector from the point toward the camera. `sc` is the px a scene unit takes facing the camera: it depends on the
- * distance only, never on the turn, so a probe keeps its size on every angle. `a b c d` are the figure's plate map (screen per scene x and y), kept for the plate's own directions (a vessel's heading) and
- * as the view's signature; `ia ib ic id` its inverse (singular when the plate is edge-on: nothing sizes or places a device with it).
+ * `px`/`qx`.. are the scene vectors that one screen px right and one screen px down are, at the point, in the plane facing the camera
+ * (the pseudo-inverse of the 2 by 3 map the projection has at the point: the minimum-norm solution, which is square to the view line).
+ * `n` is the unit vector from the point toward the camera. `sc` is the px a scene unit takes facing the camera: it depends on the distance only,
+ * never on the turn, so a probe keeps its size on every angle. `a b c d` are the figure's plate map (screen per scene x and y), kept for the plate's own
+ * directions (a vessel's heading) and as the view's signature; `ia ib ic id` its inverse (singular when the plate is edge-on: nothing sizes or places a device with it).
  */
 export interface Basis {
   ox: number; oy: number;

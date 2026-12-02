@@ -273,7 +273,8 @@ export class FibroProbe {
       const R = (SCAN.BODY as [number, number, number, number, number])[3] / 2, up = this.lifted.copy(this.place.tip).addScaledVector(this.nrm, R * 0.9 * this.U);
       const q = env.project(up, this.liftPt); this.screenAt.dx = q.x - B.ox; this.screenAt.dy = q.y - B.oy;
     } else { this.U = len3(1); this.nrm.set(0, 0, 1); this.turn = this.turnGoal = SCAN.TURN[this.organ] as number; this.screenAt.turn = this.turn; }
-    const key = `${this.U.toFixed(6)}|${this.turn.toFixed(2)}|${this.B.a.toFixed(3)}|${this.B.b.toFixed(3)}|${this.B.c.toFixed(3)}|${this.B.d.toFixed(3)}|${(this.B.pz * this.B.sc).toFixed(3)}|${(this.B.qz * this.B.sc).toFixed(3)}`;
+    const Bk = this.B, view = [Bk.a, Bk.b, Bk.c, Bk.d, Bk.pz * Bk.sc, Bk.qz * Bk.sc].map((v) => v.toFixed(3)).join('|');
+    const key = `${this.U.toFixed(6)}|${this.turn.toFixed(2)}|${view}`;;
     if (key !== this.shapeKey) { this.shapeKey = key; this.shape(env); }
     for (const o of this.headPartsList) { o.present(); o.setAlpha(this.shown * this.headOp); }
     // the tip's tap, once a second from the first frame the probe shows: only the pad moves, a little, along the probe's own axis (2D scanTick / scanStep; none with Reduce Motion)
