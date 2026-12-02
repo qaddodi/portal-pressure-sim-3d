@@ -4,9 +4,11 @@ import { create } from 'zustand';
 import { LOOK_IDS, type LookChoice } from '../looks/looks.ts';
 import { LITE_KEYS, withLite, type LiteBy, type LiteOwn } from './lite.ts';
 
-/** Settings › Figure detail: the figure's pixel-ratio cap (parity plan section 6: the 2D megapixel steps become 1x, 1.5x and 2x). Names follow the 2D app's words
- *  (fig-detail-words.js): Standard is the default, one step below is Soft, one above Sharp. */
-export const FIGURE_DETAIL = [{ name: 'Soft', dpr: 1 }, { name: 'Standard', dpr: 1.5 }, { name: 'Sharp', dpr: 2 }] as const;
+/** Settings › Figure detail: three steps, each aimed at a rung of the screen's own ladder of pixel ratios
+ *  (scene/quality.ts ratioLadder: the ratios the screen divides by a whole number, so no edge is ever resampled). What a step does therefore depends on the device: Soft is
+ *  always 1x; Standard is the rung nearest 1.5x (2x on a 2x Mac or iPad, 1.5x on a 3x iPhone); Sharp is the top rung, up to 2x
+ *  (the same as Standard on a 2x screen, which the sheet says). Names follow the 2D app's words (fig-detail-words.js): Standard is the default, one step below is Soft, one above Sharp. */
+export const FIGURE_DETAIL = [{ name: 'Soft', aim: 'floor' }, { name: 'Standard', aim: 'default' }, { name: 'Sharp', aim: 'top' }] as const;
 export const FIGURE_DETAIL_DEFAULT = 1;
 
 export interface Settings {

@@ -144,7 +144,7 @@ The lobule is a histology plate, as 2D draws it (`/mnt/project-files/rebuild-3d/
 
 `src/scene/post-dof.ts`, behind Settings > Figure depth > depth of field (`useSettings.dof`, on by default). Only a laptop or desktop (`dofAllowed`: fine pointer, hover, window of 900 CSS px or more, not an iPad that says "Mac",
 no reduced motion); a phone or an iPad never makes the depth texture, the half-size target or the programs. Its strength is a function of the camera's distance to the place dived to (`dofShare`: 1 from the lobule's framing
-in, 0 where the body is gone, `DIVE_IN`), so the way in and the way out are one picture. The figure's FXAA texture carries a depth texture; a half-size gather (10 golden-angle taps, each weighted by its own circle of confusion, so
+in, 0 where the body is gone, `DIVE_IN`), so the way in and the way out are one picture. The figure's anti-aliasing target (MSAA, post-aa.ts) carries a depth texture; a half-size gather (10 golden-angle taps, each weighted by its own circle of confusion, so
 ink lines in focus never bloom) and a full-size blend run before the FXAA pass, and only while the strength is above 0. The lobule's plates, the neighbour field and the sinusoid's tissue write no depth, so a pixel with none
 is taken to lie on the plane through the camera's target facing +z (`planeUniform`): with the camera square on, the plane is all in focus and only what stands off it (a vessel past the sharp slab) blurs; tilt and turn
 put the far side of the plane out of focus. While the pass runs the vessels' pass does not clear the depth (it draws nothing once the body is gone). A refused program turns the blur off (shader guard) and the figure is

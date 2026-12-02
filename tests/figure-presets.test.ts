@@ -27,7 +27,7 @@ test('Balanced is what the app starts with, on a Mac and on a phone', () => {
 
 test('Cool is the low-cost end: soft 1x that stays 1x in a gesture, no glass, and every depth effect off; Auto detail stays on', () => {
   const c = presetValues('cool');
-  assert.equal(FIGURE_DETAIL[c.figureDetail].dpr, 1);
+  assert.equal(FIGURE_DETAIL[c.figureDetail].aim, 'floor');
   assert.equal(c.blur, false); assert.equal(c.sharpMoving, false); assert.equal(c.autoDetail, true);
   for (const k of DEPTH_KEYS) assert.equal(c[k], false, k);
 });
@@ -35,7 +35,7 @@ test('Cool is the low-cost end: soft 1x that stays 1x in a gesture, no glass, an
 test('Rich is every effect on at the sharpest detail, held (Auto detail off), on a phone too', () => {
   {
     const r = presetValues('rich');
-    assert.equal(FIGURE_DETAIL[r.figureDetail].dpr, 2);
+    assert.equal(FIGURE_DETAIL[r.figureDetail].aim, 'top');
     assert.equal(r.blur, true); assert.equal(r.autoDetail, false);
     for (const k of DEPTH_KEYS) assert.equal(r[k], true, k);
   }

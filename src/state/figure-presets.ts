@@ -11,7 +11,7 @@ export const PRESET_KEYS = ['blur', 'figureDetail', 'autoDetail', 'sharpMoving',
 export type PresetKey = (typeof PRESET_KEYS)[number];
 export type PresetValues = Pick<Settings, PresetKey>;
 
-const SOFT = 0, SHARP = 2;   // (indexes into FIGURE_DETAIL: Soft 1x, Standard 1.5x, Sharp 2x)
+const SOFT = 0, SHARP = 2;   // (indexes into FIGURE_DETAIL: Soft the 1x floor, Standard the default rung, Sharp the top rung of the screen)
 
 /**
  * Cool: the low-cost end, for a phone, an old laptop or a long talk. Everything that asks the GPU for more than the flat figure is off: the soft 1x picture that stays 1x in a gesture,

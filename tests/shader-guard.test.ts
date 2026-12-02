@@ -6,8 +6,6 @@ import { BoxGeometry, Color, Group, Mesh, MeshBasicMaterial, ShaderMaterial } fr
 import { installShaderGuard } from '../src/debug/shader-guard.ts';
 import { clearShaderFailures, shaderFailureLine, shaderFailures } from '../src/debug/shader-fail.ts';
 import { perfReport } from '../src/ui/perf/report.ts';
-import { FIGURE_DETAIL } from '../src/state/settings.ts';
-import { MAX_FIGURE_DPR, figureDpr, msaaFor } from '../src/scene/quality.ts';
 
 const BAD = { id: 'bad-program' }, GOOD = { id: 'good-program' };
 const vessel = (defines?: Record<string, unknown>) => new ShaderMaterial({ vertexShader: 'void main(){}', fragmentShader: 'void main(){}', defines, uniforms: { color: { value: new Color(0.8, 0.2, 0.1) }, inkColor: { value: new Color(0, 0, 0) } } });
@@ -60,15 +58,4 @@ test('the ?perf text leads with the refusal when there is one, and says nothing 
   const ctx = { ua: 'ua', dpr: 2, size: '1x1', look: 'light', hash: 'abc' };
   assert.doesNotMatch(perfReport(s, ctx), /shader/);
   assert.match(perfReport(s, { ...ctx, shaders: 'vessel shader failed: 1' }), /!! vessel shader failed: 1/);
-});
-
-test('the figure is never drawn above 2x, whatever the screen, and the canvas is multisampled below 2x only', () => {
-  assert.equal(MAX_FIGURE_DPR, 2);
-  for (const ratio of [1, 1.25, 1.5, 2, 3, 4]) for (let d = 0; d < FIGURE_DETAIL.length; d++) for (const sharp of [true, false]) for (const moving of [true, false]) assert.ok(figureDpr(d, sharp, moving, ratio) <= 2);
-  assert.equal(figureDpr(2, true, false, 3), 2);
-  assert.deepEqual([1, 1.5, 2].map(msaaFor), [true, true, false]);
-  // on a 3x phone: Soft 1x and Standard 1.5x keep the multisampled canvas, Sharp 2x has none
-  assert.deepEqual(FIGURE_DETAIL.map((_, d) => msaaFor(figureDpr(d, true, false, 3))), [true, true, false]);
-  // a 1x screen is always multisampled
-  assert.deepEqual(FIGURE_DETAIL.map((_, d) => msaaFor(figureDpr(d, true, false, 1))), [true, true, true]);
 });

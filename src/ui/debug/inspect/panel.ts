@@ -91,7 +91,7 @@ export function mountInspect(): void {
     for (const l of cel.inspectLayers()) { cel.setInspectShown(l.id, !state.hidden.includes(l.id)); cel.setInspectWire(l.id, state.wired.includes(l.id)); }
     if (!setForce({ collaterals: state.allCollaterals, shunts: state.allShunts, freeze: state.freeze })) { msg.textContent = 'Compare is holding the figure: close it first.'; state.allCollaterals = state.allShunts = state.freeze = false; }
     if (state.ghosts !== ghostsSet) { ghostsSet = state.ghosts; cel.setBlood({ collaterals: state.ghosts }); }
-    cel.post.setMode(state.aa ? 'fxaa' : 'off');
+    cel.post.setMode(state.aa ? 'msaa' : 'off');
     cel.setInspectVessels(state.solo, state.mute);
     cel.rig.setInspect(state.free);
     clock.invalidate('inspect');
@@ -293,7 +293,7 @@ export function mountInspect(): void {
     syncers.push(() => { on.checked = !state.hidden.includes(l.id); wr.checked = state.wired.includes(l.id); });
     tbl.append(el('tr', {}, [el('td', { textContent: l.label }), el('td', {}, [on]), el('td', {}, [wr])]));
   }
-  check(ly, 'Anti-aliasing pass (FXAA)', () => state.aa, (v) => commit({ aa: v }));
+  check(ly, 'Anti-aliasing pass (MSAA)', () => state.aa, (v) => commit({ aa: v }));
 
   // ---- Hunt ----
   const hunt = section('Hunt a speck');

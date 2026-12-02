@@ -1,28 +1,42 @@
-// Anti-aliasing without multisampling (visual review 19 Nov 2026, section 7). The figure is drawn without a multisampled canvas from 2x up (quality.ts), and the vessel's outline
-// is geometry (a hull pushed out in screen pixels), so its outer edge and the body's silhouette are plain stair steps. Multisampling every pass at 4x samples is what a phone cannot
-// spare, and the lines are already soft inside their shaders; what is left is the two geometric edges. One full-screen pass of FXAA (the classic one: luma of the four corners, a
-// direction from their difference, two or four taps along it) takes both, for the cost of one read of the picture: about 1.3 M fragments of nine texture reads on a 2x iPhone, 5 M on a
-// 2x Mac, none of it per vertex. The scene is drawn into a texture of its own size (no depth sharing, no multisampling) and the pass writes the canvas.
+// Anti-aliasing for the figure (GFX-02; owner's choice, 2 Dec 2026: MSAA with a screen-matched pixel ratio). The figure is drawn into a render target of its own with 4 MULTISAMPLED samples (WebGL2,
+// `WebGLRenderTarget({ samples: 4 })`); three resolves it into the target's texture after each draw, and one full-screen pass copies that texture to the canvas.
+// Multisampling takes the two geometric edges
+// (the vessel's outline, a hull pushed out in screen pixels, and the body's silhouette) and every thin silhouette in the scene WITHOUT touching the inside of a line, which is what the old FXAA pass
+// (kept below as the fallback) blurred along with the stair steps. On Apple's tile-based GPUs the resolve happens in tile memory, so the cost is mostly memory, not
+// bandwidth. The shaders keep their own
+// `fwidth` smoothing; the screen-door dissolve's dither is no longer softened by a filter.
 //
-// Modes (`?aa=` on the address): fxaa (the default), msaa (the canvas is multisampled below 2x, as before, and nothing here runs), off (nothing at all). A device that refuses the
-// program draws the scene straight to the canvas (the shader guard tells `fail()`), so a bad driver gives hard edges, never a blank figure.
-// The same texture carries a depth texture, on a laptop or desktop with Settings > Figure depth > depth of field on, for the dive's depth of field (post-dof.ts, after the scene and before this pass).
+// Modes (`?aa=` on the address): msaa (the default), fxaa (the one-pass filter on a target with no samples: for a side-by-side capture, and what a device with no
+// multisampling gets), off (nothing at all:
+// the figure is drawn straight to the canvas). `describe()` says which one is drawing (shown on `?perf`).
+//
+// How it fails soft (GFX-10): a renderer that offers fewer than 2 samples draws the same target with none and resolves it with FXAA; a driver that refuses the FXAA program
+// resolves it with the plain copy;
+// a driver that refuses even the copy tells `onDirect`, and the stage makes the canvas again WITH a depth buffer and a stencil, and the figure draws straight to it. At no
+// step is the figure drawn to a
+// canvas that lacks them (the artery over the portal vein, the IVC through it, the chevrons' outlines doubled).
+// The same target carries a depth texture, on a laptop or desktop with Settings > Figure depth > depth of field on, for the dive's depth of field (post-dof.ts, after the scene and before this pass).
 import { PostDof } from './post-dof.ts';
 import { LinearFilter, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderTarget, type WebGLRenderer } from 'three';
 
-export type AaMode = 'fxaa' | 'msaa' | 'off';
-/** The anti-aliasing the page asks for: `?aa=msaa` or `?aa=off`; anything else is the default, FXAA. */
+export type AaMode = 'msaa' | 'fxaa' | 'off';
+/** The samples the figure's target asks for. A device that offers fewer than 2 gets none (and FXAA); one that offers fewer than this gets what it offers. */
+export const MSAA_SAMPLES = 4;
+/** The anti-aliasing the page asks for: `?aa=fxaa` or `?aa=off`; anything else is the default, MSAA. */
 export function aaMode(search: string = typeof location === 'undefined' ? '' : location.search): AaMode {
   const v = new URLSearchParams(search).get('aa');
-  return v === 'msaa' || v === 'off' ? v : 'fxaa';
+  return v === 'fxaa' || v === 'off' ? v : 'msaa';
 }
 
-/** The depth and stencil the canvas itself is made with. With the pass on the figure is drawn into the pass's own target (which has both), so the canvas keeps neither (about 12 MB less on a 3x phone).
- *  Any page that can ever draw straight to the canvas keeps both: `?aa=msaa` and `?aa=off`, and a page with the inspector (`?inspect`), whose "Anti-aliasing pass" switch turns the pass off LIVE, on a
- *  canvas made with the pass on: with none, every depth test passed and the stencil was a no-op, so the vessels drew in list order (the artery over the portal vein, the IVC through it) and the chevrons'
- *  outlines doubled. The look with the pass off must be the look with it on, edges aside. */
-export function canvasBuffers(mode: AaMode, inspector: boolean): { depth: boolean; stencil: boolean } {
-  const need = mode !== 'fxaa' || inspector;
+/**
+ * The depth and stencil the canvas itself is made with. With the pass on the figure is drawn into the pass's own target (which has both), so the canvas keeps neither
+ * (about 12 MB less on a 3x phone). Any page that can ever draw straight to the canvas keeps both: `?aa=off`, a page that has fallen back to it (`direct`: the pass's copy
+ * program was refused), and a page with the inspector (`?inspect`), whose "Anti-aliasing pass" switch turns the pass off LIVE, on a canvas made with the pass on: with none,
+ * every depth test passed and the stencil was a no-op, so the vessels drew in list order (the artery over the portal vein, the IVC through it) and the chevrons' outlines
+ * doubled. The look with the pass off must be the look with it on, edges aside.
+ */
+export function canvasBuffers(mode: AaMode, inspector: boolean, direct = false): { depth: boolean; stencil: boolean } {
+  const need = mode === 'off' || inspector || direct;
   return { depth: need, stencil: need };
 }
 
@@ -65,16 +79,36 @@ void main() {
   gl_FragColor = vec4((lumaB < lumaMin || lumaB > lumaMax) ? rgbA : rgbB, 1.0);
 }`;
 
+// The plain copy: the resolved texture to the canvas, the picture's own numbers as they are. The pass for MSAA (the samples are already resolved), and FXAA's own fallback.
+export const COPY_FS = /* glsl */ `
+uniform sampler2D tDiffuse;
+varying vec2 vUv;
+void main() {
+  gl_FragColor = vec4(texture2D(tDiffuse, vUv).xyz, 1.0);
+}`;
+
+/** What `PostAA.target` asks of the renderer: the size of its drawing buffer and (when it can say) how many samples a multisampled target may have. */
+export type AaRenderer = Pick<WebGLRenderer, 'getDrawingBufferSize'> & { capabilities?: { maxSamples?: number } };
+
 export class PostAA {
   private mode: AaMode;
+  /** The FXAA program (the fallback resolve). */
   readonly material: ShaderMaterial;
+  /** The plain copy program (MSAA's resolve, and FXAA's own fallback). */
+  readonly copyMaterial: ShaderMaterial;
   private readonly quad = new Scene();
   private readonly cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  private readonly mesh: Mesh;
   private rt: WebGLRenderTarget | null = null;
   private readonly size = new Vector2();
-  private failed = false;
+  private fxaaFailed = false;
+  private copyFailed = false;
   /** Whether the target now carries a depth texture (the depth of field reads it: post-dof.ts). */
   private rtDepth = false;
+  /** The samples the target has now (0: none). */
+  private rtSamples = 0;
+  /** Told when even the plain copy was refused: the stage makes the canvas again with a depth buffer and a stencil (Stage.tsx). */
+  onDirect: (() => void) | null = null;
   /** Depth of field for the dive (desktop only, its own switch); it has no cost, and the target no depth texture, unless it is wanted. */
   readonly dof: PostDof;
 
@@ -85,45 +119,82 @@ export class PostAA {
       name: 'post aa', vertexShader: AA_VS, fragmentShader: AA_FS, depthTest: false, depthWrite: false,
       uniforms: { tDiffuse: { value: null }, resolution: { value: new Vector2(1, 1) } },
     });
-    // a failure the driver reports on this program is told here by the shader guard (debug/shader-guard.ts `extras`)
-    this.material.userData.onFail = () => { this.failed = true; };
-    const mesh = new Mesh(new PlaneGeometry(2, 2), this.material);
-    mesh.frustumCulled = false;
-    this.quad.add(mesh);
+    this.copyMaterial = new ShaderMaterial({
+      name: 'post copy', vertexShader: AA_VS, fragmentShader: COPY_FS, depthTest: false, depthWrite: false,
+      uniforms: { tDiffuse: { value: null } },
+    });
+    // a failure the driver reports on either program is told here by the shader guard (debug/shader-guard.ts `extras`)
+    this.material.userData.onFail = () => { this.fxaaFailed = true; };
+    this.copyMaterial.userData.onFail = () => { this.copyFailed = true; this.free(); this.onDirect?.(); };
+    this.mesh = new Mesh(new PlaneGeometry(2, 2), this.copyMaterial);
+    this.mesh.frustumCulled = false;
+    this.quad.add(this.mesh);
   }
 
-  /** Whether the next frame goes through the pass. */
-  get on(): boolean { return this.mode === 'fxaa' && !this.failed; }
-  /** The inspector's switch (`?inspect`): the pass on ('fxaa') or off, live. 'msaa' is the canvas's own and needs a reload, so it is not offered here. */
-  setMode(m: 'fxaa' | 'off'): void { if (this.mode === m) return; this.mode = m; if (!this.on) this.free(); }
-  get aaMode(): AaMode { return this.mode; }
-  /** The pass is not on from now: the figure draws straight to the canvas (a refused program). */
-  fail(): void { this.failed = true; this.dispose(); }
+  /**
+   * Both programs of the pass: the shader guard watches both, and Stage compiles both under the splash (a device with no samples, or a refused program, falls to the
+   * other without a compile in the frame).
+   */
+  get materials(): ShaderMaterial[] { return [this.material, this.copyMaterial]; }
 
-  /** The texture the scene is to be drawn into, the size of the canvas's drawing buffer; made again when that size changes. Null when the pass is not on. */
-  target(gl: Pick<WebGLRenderer, 'getDrawingBufferSize'>): WebGLRenderTarget | null {
+  /** Whether the next frame goes through the pass (a target, then a resolve onto the canvas). */
+  get on(): boolean { return this.mode !== 'off' && !this.copyFailed; }
+  /** The inspector's switch (`?inspect`): the pass on ('msaa') or off, live. 'fxaa' is a side-by-side for the address, so it is not offered here. */
+  setMode(m: 'msaa' | 'off'): void { if (this.mode === m) return; this.mode = m; if (!this.on) this.free(); }
+  get aaMode(): AaMode { return this.mode; }
+  /** The pass's resolve program was refused (FXAA's): the figure keeps drawing into its target and the plain copy takes it to the canvas. */
+  fail(): void { this.fxaaFailed = true; }
+
+  /** The samples the target gets on this renderer: MSAA_SAMPLES (or what it offers, if less), 0 when the mode is not msaa or the device offers fewer than 2. */
+  samplesFor(gl: AaRenderer): number {
+    if (this.mode !== 'msaa') return 0;
+    const max = gl.capabilities?.maxSamples ?? MSAA_SAMPLES;
+    const n = Math.min(MSAA_SAMPLES, Math.floor(max));
+    return n >= 2 ? n : 0;
+  }
+  /** The program that takes the target to the canvas: FXAA when that is the asked mode, or MSAA could not be had (and the driver took the program); the plain copy otherwise. */
+  private resolver(samples: number): ShaderMaterial {
+    return (this.mode === 'fxaa' || (this.mode === 'msaa' && samples === 0)) && !this.fxaaFailed ? this.material : this.copyMaterial;
+  }
+  /** What is drawing the edges now, for `?perf` and the tests: `aa` ('MSAA 4x', 'FXAA', 'none'), the target's size and its samples. */
+  describe(): { aa: string; samples: number; width: number; height: number } {
+    const samples = this.rtSamples, w = this.rt?.width ?? 0, h = this.rt?.height ?? 0;
+    if (!this.on) return { aa: 'none', samples: 0, width: w, height: h };
+    if (this.mode === 'msaa' && samples >= 2) return { aa: `MSAA ${samples}x`, samples, width: w, height: h };
+    return { aa: this.resolver(samples) === this.material ? 'FXAA' : 'none', samples: 0, width: w, height: h };
+  }
+
+  /** The texture the scene is to be drawn into, the size of the canvas's drawing buffer; made again when that size (or its samples, or its depth texture) changes. Null when the pass is not on. */
+  target(gl: AaRenderer): WebGLRenderTarget | null {
     if (!this.on) return null;
     gl.getDrawingBufferSize(this.size);
     const w = Math.max(1, Math.floor(this.size.x)), h = Math.max(1, Math.floor(this.size.y));
-    const depth = this.dof.wants;
-    if (!this.rt || this.rt.width !== w || this.rt.height !== h || this.rtDepth !== depth) {
+    const depth = this.dof.wants, samples = this.samplesFor(gl);
+    if (!this.rt || this.rt.width !== w || this.rt.height !== h || this.rtDepth !== depth || this.rtSamples !== samples) {
       this.free();
-      this.rtDepth = depth;
-      // (a stencil with the depth: the vessels' outlines mark it so each pixel is inked once, vessels/vessel-object.ts hullMat; no depth sharing and no samples: the two passes of the figure clear and refill the depth in this texture as they did on the canvas)
-      this.rt = new WebGLRenderTarget(w, h, { depthBuffer: true, stencilBuffer: true, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false, samples: 0,
+      this.rtDepth = depth; this.rtSamples = samples;
+      // (a stencil with the depth: the vessels' outlines mark it so each pass inks a pixel once, vessels/vessel-object.ts hullMat. The two passes of the figure clear and refill
+      // the depth in this target as they did
+      // on the canvas, so the multisampled depth is kept between them (storeMultisampledDepthBuffer, three's default). Without the depth of field nobody reads the depth or the
+      // stencil after the passes, so the
+      // resolve leaves them out: each resolve is one blit per draw call into the target, and the depth and stencil are the dearer half of it.)
+      this.rt = new WebGLRenderTarget(w, h, { depthBuffer: true, stencilBuffer: true, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false, samples,
+        resolveDepthBuffer: depth, resolveStencilBuffer: depth, storeMultisampledDepthBuffer: true,
         depthTexture: depth ? this.dof.makeDepth(w, h) : null });   // (a depth texture in place of the depth buffer only when the depth of field wants it)
       (this.material.uniforms.resolution!.value as Vector2).set(1 / w, 1 / h);
     }
     return this.rt;
   }
 
-  /** The pass: the texture the scene was drawn into, filtered onto the canvas. Call with the render target already back on the canvas. */
+  /** The pass: the texture the scene was drawn into, taken onto the canvas. Call with the render target already back on the canvas. */
   resolve(gl: Pick<WebGLRenderer, 'render'>): void {
     if (!this.rt) return;
-    this.material.uniforms.tDiffuse!.value = this.rt.texture;
+    const m = this.resolver(this.rtSamples);
+    m.uniforms.tDiffuse!.value = this.rt.texture;
+    this.mesh.material = m;
     gl.render(this.quad, this.cam);
   }
 
-  private free(): void { this.rt?.depthTexture?.dispose(); this.rt?.dispose(); this.rt = null; }
+  private free(): void { this.rt?.depthTexture?.dispose(); this.rt?.dispose(); this.rt = null; this.rtSamples = 0; }
   dispose(): void { this.free(); this.dof.dispose(); }
 }
