@@ -14,14 +14,19 @@ import { recordDay, calmedDays } from '../../engine/hales/portal/trail-calm.js';
 import { treatmentKey } from '../../engine/hales/portal/change-events.js';
 import { TRACES, LAG_S } from './trace/model.ts';
 import { dayExtras } from '../bigtime/day-keys.ts';
+import { chartRecord } from '../record/record.ts';
+import { CHANNELS as REC_CHANNELS, RAW_KEEP_S } from '../record/record.ts';
 
 import { clock } from '../../clock/frame.ts';
-export const CHANNELS = ['ph', 'vel', 'pvVel', 'hvVel', 'whvp', 'hvpg', 'RA', 'IVCS', 'RHV', 'CONF', 'SIN_R', 'VAR', 'AO', 'SV', 'SMV'] as const;
+// (the record's own list: the channels the stay record keeps are the ones the feed does)
+export const CHANNELS = REC_CHANNELS;
 export type Channel = (typeof CHANNELS)[number];
 /** seconds of model time kept (the two-minute range plus slack) */
-export const KEEP_S = 150;
+export const KEEP_S = RAW_KEEP_S;
 /** a first sample this far ahead of the last kept one is a clock that was set, not the next frame (2D JUMP_S) */
 export const JUMP_S = 0.5;
+/** the stay moment (stay days) that ends disease day `day`, for an entry History goes back to that has none of its own: the whole day is the past (half a second short of the next) */
+export const keepOfDay = (day: number): number => ((day + 1) * 86400 - 0.5) / 86400;
 /** the width of a minutes-range bin, seconds (2D BIN) */
 export const BIN_S = 0.25;
 
@@ -32,7 +37,7 @@ export const KEYS = [...TRACES.map((t) => t.id), 'hvpg'] as const;
 const FW_LAG_S = 0.12;
 /** the frames' own fields the feed reads (the engine's frame, loosely: the params and the bands change the Days chart's steps) */
 export type FeedFrame = Pick<EngineFrame, 'jump'> & {
-  samples?: Packed | null; probe?: string; gen?: number; clock?: string; day?: number; metrics?: Record<string, unknown>; params?: unknown; bands?: unknown; morphing?: boolean; Pf?: ArrayLike<number>;
+  samples?: Packed | null; probe?: string; gen?: number; clock?: string; day?: number; t?: number; clockS?: number; metrics?: Record<string, unknown>; params?: unknown; bands?: unknown; morphing?: boolean; Pf?: ArrayLike<number>;
 };
 /** the bands on (the engine's count wears off a little each day): a whole number, or what a frame without one holds */
 export const bandsOn = (b: unknown): unknown => (typeof b === 'number' ? bandsPlaced(b) : b);
@@ -82,6 +87,8 @@ export class SampleFeed {
   /** the worker's generation the day record belongs to, and the day History is going back to (the next state change keeps the points up to it) */
   private daysGen = -1;
   private keepTo: number | null = null;
+  /** the stay moment History went back to (stay days): the record keeps everything up to it, the days up to its day */
+  private keepAt: number | null = null;
   private calmKept = new Map<string, { ver: number; x: number[]; mid: number[] }>();
   private waiting = false;
   /** this record's generation (a new one each time the record is emptied), and the one that has asked the engine for its past */
@@ -148,7 +155,7 @@ export class SampleFeed {
       this.clear();
       // The day record lives as long as the patient does: a jump of the clock (+1 month, run to the next event) is the same patient some days on, so its points stay. It starts over
       // only for a new patient, a reset or a morph (the worker's `gen` counts those), and goes back to the day of the entry History restored (keepDaysTo).
-      const g = f.gen ?? 0, keep = this.keepTo; this.keepTo = null;
+      const g = f.gen ?? 0, keep = this.keepTo, keepAt = this.keepAt; this.keepTo = null; this.keepAt = null;
       if (g !== this.daysGen) {
         this.daysGen = g;
         // (Going back keeps the later days as the future, as History keeps its later entries: Redo comes back to the whole course, not to a gap.)
@@ -158,6 +165,8 @@ export class SampleFeed {
           for (const d of all) (d.day <= keep ? this.days : this.future).push(d);
           this.futureAt = this.future.length ? keep : null;
         } else { this.days.length = 0; this.future = []; this.futureAt = null; }
+        // (the stay record goes back to the moment as the days do, or starts over with the patient)
+        chartRecord.restart(keep != null ? keepAt ?? keepOfDay(keep) : null, g);
         this.treatKey = null; this.bandsNow = null; this.calmKept.clear(); this.daysVer++;
         this.layInSeed();
       }
@@ -177,7 +186,10 @@ export class SampleFeed {
       this.push(s, this.off);
       this.wantPast(f);
     }
-    if (f.clock && f.day != null && f.metrics) this.noteDay(f);
+    // (the stay record takes every frame, in stay time: its own bedside visits, tiers and slow measures; the day's extras are made once and shared with the Days list)
+    const ex = f.clock && f.day != null && f.metrics ? dayExtras(f) : null;
+    chartRecord.adopt(f, s, ex);
+    if (ex) this.noteDay(f, ex);
   }
 
   /** The trace's own clock, forward only (never the model's: while a slide eases in, the model's clock runs from the old moment to the slide's, here backwards, and the paper slid with it).
@@ -231,7 +243,7 @@ export class SampleFeed {
   layWheel(smp: Packed) { this.push(smp, 0); }
 
   /** Today's readings into the Days list (2D ingest): a treatment or a procedure is a step, so the list cuts its trend there. */
-  private noteDay(f: FeedFrame) {
+  private noteDay(f: FeedFrame, extras: Record<string, number>) {
     const m = f.metrics as Record<string, number>;
     if (f.params) { const k = treatmentKey(f.params); if (k !== this.treatKey) { this.stepNext = this.stepNext || this.treatKey != null; this.treatKey = k; } }
     // (How many bands are on, not how much of the last is left: a band wears off by a fiftieth of a day, and each day's new fraction was a step in the list for the weeks after a banding.)
@@ -239,9 +251,9 @@ export class SampleFeed {
     if (bands !== this.bandsNow) { this.stepNext = this.stepNext || this.bandsNow != null; this.bandsNow = bands; }
     const v: Record<string, number> = { hvpg: m.hvpg! };
     for (const t of TRACES) if (t.day) v[t.id] = m[t.day]!;
-    Object.assign(v, dayExtras(f));   // (the timeline chart's own lanes: ascites, the shunt, the cardiac output, the varix: bigtime/day-keys.ts)
+    Object.assign(v, extras);   // (the timeline chart's own lanes: ascites, the shunt, the cardiac output, the varix: bigtime/day-keys.ts)
     // (Playing the case: the days run along the course kept as the future, so they are its own points, laid in as the model reaches them, never a second copy that ends the course.)
-    if (this.replaying) { this.replayTo(f.day!); this.stepNext = false; return; }
+    if (this.replaying) { this.replayTo(f.day!); chartRecord.consumeFuture(f.day!); this.stepNext = false; return; }
     // (The patient moved past the moment History went back to, or the clock went back: the course after it is not this patient's any more.)
     if (this.future.length && this.futureAt != null && f.day! !== this.futureAt) this.dropFuture();
     const grew = recordDay(this.days, f.day!, v, this.stepNext);
@@ -263,9 +275,9 @@ export class SampleFeed {
     this.daysVer++;
   }
   /** History is restoring the entry of this day: the record keeps its points up to it, not the later ones. */
-  keepDaysTo(day: number) { this.keepTo = day; }
+  keepDaysTo(day: number, at?: number) { this.keepTo = day; this.keepAt = at ?? null; }
   /** Something new was done at the moment History went back to (timeline.ts truncateFuture): the days after it go, as the entries after it do. */
-  dropFuture() { this.futureAt = null; if (this.future.length) { this.future = []; this.daysVer++; } }
+  dropFuture() { this.futureAt = null; chartRecord.dropFuture(); if (this.future.length) { this.future = []; this.daysVer++; } }
   /** The Days list's trace, calmed (2D calmOf): made once for each change of the days, never for a frame that drew the same ones. */
   calmOf(key: string): { x: number[]; mid: number[] } | null {
     const c = this.calmKept.get(key);
@@ -308,6 +320,7 @@ export class SampleFeed {
       this.t = t.concat(this.t);
       for (const k of CHANNELS) this.ch[k] = chs[k].concat(this.ch[k]);
       this.rebin();
+      chartRecord.prepend(s);
       this.beat.reset(); for (let i = 0; i < this.t.length; i++) this.beat.push(this.t[i]!, this.ch.ph[i]!);
       this.version++;
       return true;
@@ -327,7 +340,7 @@ export function startFeed(): void {
 /** A record as a trace reads it, over any feed (the page's own, or one filled from a baked recording for the printed notes). */
 export const recordOf = (feed: SampleFeed) => ({
   get t() { return feed.t; }, get ch() { return feed.ch; }, get binT() { return feed.binT; }, get bin() { return feed.bin; }, get beats() { return feed.beat.times; },
-  get days() { return feed.days; }, get daysVer() { return feed.daysVer; }, keepDaysTo: (day: number) => feed.keepDaysTo(day), calm: (key: string) => feed.calmOf(key),
+  get days() { return feed.days; }, get daysVer() { return feed.daysVer; }, keepDaysTo: (day: number, at?: number) => feed.keepDaysTo(day, at), calm: (key: string) => feed.calmOf(key),
   get future() { return feed.future; }, dropFuture: () => feed.dropFuture(), markStep: () => feed.markStep(), replay: (on: boolean) => feed.replay(on),
 });
 /** The record as a trace reads it (arrays read when asked: a backfill replaces them). */

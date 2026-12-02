@@ -205,3 +205,6 @@ export const useShell = create<ShellState>((set, get) => ({
 
 // An origin belongs to the sheet or panel it was made for: when that is no longer up, it is gone (a menu opened over a panel leaves the panel's origin as it was).
 useShell.subscribe((s) => { const c = s.cameFrom; if (c && !isUp(s, c.to)) useShell.setState({ cameFrom: null }); });
+
+/** Open the Guide dialog (at a section). Here, not with the dialog's own code (HelpSheets.tsx): the keys and the Help rows ask for it at boot, the dialog is read in behind the first picture. */
+export const openGuide = (section: 'keys' | 'present' | null = null) => useShell.setState({ sheet: 'guide', helpSection: section });
