@@ -1,9 +1,10 @@
 // A small CSS cascade resolver for node tests (Plan 37 gate c; postcss is not installed). It answers "what does this property finally resolve to for this element, in this place?"
-// by specificity, then source order, with !important last, from the stylesheets under src/ (the engine is left out). Media blocks are flattened (every block counts: the strictest reading).
+// by specificity, then source order, with !important last, from the stylesheets under src/ (the engine is left out). Media blocks are flattened (every block counts: the strictest reading), and so is the screen-class prefix of a rule (`:where(:root[data-layout=...])`, scripts/layout-prefix.mjs).
 // Supported selector syntax: type, .class, #id, [attr], [attr=v], :root, :not/:is/:where(list), descendant and child combinators. A rule with any other pseudo-class (:hover, :active, ::before…)
 // or a sibling combinator never matches (it is a state or a pseudo-element, not the element at rest).
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { layoutsOf } from './layout-prefix.mjs';
 
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
@@ -25,7 +26,7 @@ export function loadRules(root = new URL('../src/', import.meta.url)) {
         if (important) value = value.replace(/\s*!important\s*$/, '');
         decls.set(prop, { value, important });
       }
-      for (const sel of splitTop(m[1].trim(), ',')) rules.push({ selector: sel, decls, order: order++, file: f.pathname.split('/src/')[1] });
+      for (const sel of splitTop(layoutsOf(m[1].trim()).sel, ',')) rules.push({ selector: sel, decls, order: order++, file: f.pathname.split('/src/')[1] });
     }
   }
   return rules;
