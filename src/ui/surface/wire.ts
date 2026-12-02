@@ -28,7 +28,7 @@ export const panelOrder = (): readonly SlotPanel[] => usePanelOrder.getState().o
 /** The panels that stand in the menus' slot (useShell.sheet). */
 const SLOT_SHEET_PANELS: ReadonlySet<string> = new Set(['timeline']);
 
-const shellPanel = (id: 'history' | 'compare' | 'why') => ({
+const shellPanel = (id: 'compare' | 'why') => ({
   open: () => useShell.getState().panels[id],
   close: () => useShell.getState().closePanel(id),
 });
@@ -42,7 +42,7 @@ export const PANEL_STATE: Record<SlotPanel, { open(): boolean; close(): void }> 
   tests: { open: () => useTests.getState().open, close: () => useTests.getState().close() },
   treat: { open: () => useTreat.getState().open, close: () => useTreat.getState().setOpen(false) },
   action: { open: () => !!useSelection.getState().sel, close: () => selectStructure(null) },
-  history: shellPanel('history'), compare: shellPanel('compare'), why: shellPanel('why'), timeline: slotPanel('timeline'),
+  compare: shellPanel('compare'), why: shellPanel('why'), timeline: slotPanel('timeline'),
 };
 
 /** A panel coming up puts an open menu away (it was chosen from), never the chart standing in the menus' slot: that is the slot table's. */

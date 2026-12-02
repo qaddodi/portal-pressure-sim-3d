@@ -1,10 +1,10 @@
 // The stop's card and the card on the way (docs/approved/play-the-case.md, "The three states"). At a stop: the kicker, the title, what followed and the numbers before and after (History's
-// own moment words, history/HistoryList.tsx MomentWords), "Look closer here", Continue to the next stop, and a line on what the figure shows, with Back to this view once it is moved.
+// own moment words, bigtime/Story.tsx MomentWords), "Look closer here", Continue to the next stop, and a line on what the figure shows, with Back to this view once it is moved.
 // Exploring (a Tests card open at the stop): the card folds to its title and Continue. On the way: the next stop and the days to it, and the smaller events passing as quiet notes.
 // Mac: a card at the left. An upright iPad and an iPhone: a sheet over the foot of the figure; on the iPhone it shows the title, the numbers and Continue (Half), pulled up for the rest
 // (Full) and down to its title (Peek).
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { MomentWords } from '../history/HistoryList.tsx';
+import { MomentWords } from '../bigtime/Story.tsx';
 import { Icon } from '../shell/icons.tsx';
 import { useShell } from '../shell/store.ts';
 import { useCase } from './store.ts';

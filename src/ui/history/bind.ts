@@ -1,4 +1,4 @@
-// The History control of the top bar, the play bar and Settings: open or close the panel (2D: openHistory / closeHistory; the play bar's clock opens the same one).
+// The History control of the top bar, the play bar and Settings toggles the Chart on its Story side (bigtime/open.ts): History's list lives in the Chart's sheet now (2 Dec).
 import { registerFeature } from '../shell/features.ts';
-import { useShell } from '../shell/store.ts';
-export function startHistory(): () => void { return registerFeature('history', () => useShell.getState().toggle('history')); }
+import { toggleChart } from '../bigtime/open.ts';
+export function startHistory(): () => void { return registerFeature('history', () => toggleChart('story')); }
