@@ -1,7 +1,7 @@
 // Add shunt (2D stage-hover.js startShunt / shuntDropOn), the part with no screen in it: which vessels a shunt from one vessel can reach, what a drop on each would make, and the change
 // it makes. The rules are the 2D app's own (shunt-rules.copied.ts, cut out of stage-hover.js by the retired copy script); only the places they measure from are the 3D figure's:
 // a vessel's middle and a station are read off the drawn courses (the same plane as the 2D figure, up to the one linear map, so every distance compares the same way).
-import { EDGES } from '../../engine/hales/portal/topology.js';
+import { EDGES, JUNCTION_HOST_ENDS, partOf } from '../../engine/hales/portal/topology.js';
 import { NETWORK } from '../../scene/vessels/network.ts';
 import { makeShuntRule, type ShuntRule } from './shunt-rules.copied.ts';
 import type { Params } from './params.ts';
@@ -38,11 +38,13 @@ export function figurePlaces(): Places {
 /** The vessels a shunt from `src` can be dropped on, each with what that would make (2D startShunt: every drawn vessel that is not an artery, a shunt or the liver's own, `only` limits the rule). */
 export function shuntTargets(src: string, places: Places, only?: string | null): Map<string, ShuntRule> {
   const out = new Map<string, ShuntRule>();
-  if (!places.drawn(src)) return out;
-  const rule = makeShuntRule({ edgeOf: (id) => EDGE_BY_ID.get(id)!, nodePos: (n) => places.node(n), EI });
+  if (!places.drawn(src) || !EDGE_BY_ID.has(src)) return out;
+  // (a vein the engine cut where something joins it is ONE vein to a shunt: a middle piece of the right portal vein reaches what the whole vein reaches)
+  const hostEnds = (id: string) => (JUNCTION_HOST_ENDS as Record<string, readonly string[]>)[partOf(id)] ?? null;
+  const rule = makeShuntRule({ edgeOf: (id) => EDGE_BY_ID.get(id)!, nodePos: (n) => places.node(n), EI, hostEnds }), host = partOf(src);
   const [wx, wy] = places.mid(src);
   for (const e of edges) {
-    if (e.id === src || e.kind === 'artery' || e.kind === 'arteriole' || e.kind === 'shunt' || e.kind === 'liver' || !places.drawn(e.id)) continue;
+    if (e.id === src || partOf(e.id) === host || e.kind === 'artery' || e.kind === 'arteriole' || e.kind === 'shunt' || e.kind === 'liver' || !places.drawn(e.id)) continue;
     const [tx, ty] = places.mid(e.id);
     const r = rule(src, e.id, wx, wy, tx, ty);
     if (r && (!only || r.key === only)) out.set(e.id, r);
