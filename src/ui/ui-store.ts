@@ -11,6 +11,7 @@ import type { Rect, Viewport } from './layout/device.ts';
 import { deviceClass, type DeviceClass } from './layout/device.ts';
 import type { Plan } from './layout/plan.ts';
 import { isSideways } from './layout/rules2d.ts';
+import { publishLayout } from './layout/layout-class.ts';
 import { walletStart, swap as walletSwap, resetForSlide, type WalletState } from './wallet/wallet-machine.ts';
 import { first, apply, goto, samePos, isLast, type Pos, type Move, type Stop } from './deck/presenter-machine.ts';
 
@@ -144,6 +145,7 @@ export const useUi = create<UiState>((set, get) => ({
     const cur = get().vp;
     const s = cur.safe, n = vp.safe;
     if (cur.w === vp.w && cur.h === vp.h && s.top === n.top && s.right === n.right && s.bottom === n.bottom && s.left === n.left) return;
+    publishLayout(vp.w, vp.h);   // (the root's data-layout, before anything reads the new device)
     set({ vp, device: deviceClass(vp.w, vp.h) });
   },
 

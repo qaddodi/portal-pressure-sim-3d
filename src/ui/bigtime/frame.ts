@@ -654,6 +654,8 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
 }
 
 /** The strip under the chart: the whole run as one thin line, the events as ticks, the window between its two grips. */
+/** the narrowest the stay strip draws the window's frame, px */
+export const STRIP_MIN_PX = 10;
 export function stripFrame(inp: BigIn, c: ChartCtx, lead: { L: number; R: number }): { frame: Frame; geo: { L: number; R: number; X(d: number): number; dayAt(x: number): number; h: number } } {
   const pal = c.pal, W = Math.max(120, Math.round(c.w)), H = 34, { L, R } = lead, pw = W - L - R;
   const [f0, f1] = inp.full, fs = Math.max(1e-6, f1 - f0);
@@ -662,12 +664,22 @@ export function stripFrame(inp: BigIn, c: ChartCtx, lead: { L: number; R: number
   shapes.push({ k: 'line', x1: L, y1: H - 0.5, x2: W - R, y2: H - 0.5, pen: pen(hair2, 1) });
   for (const e of inp.lines) shapes.push({ k: 'line', x1: X(e.at), y1: 2, x2: X(e.at), y2: H, pen: pen(pal.alpha(toneInk(pal, e.tone), e.tone === 'change' ? 0.8 : 0.45), 1) });
   const lead1 = ['pv', 'wedge', 'hv', 'ivc', 'ra', 'var', 'sv', 'smv'].find((id) => inp.on.includes(id) && inp.series[id]);
-  const s = lead1 ? inp.series[lead1]! : inp.hvpg;
+  const visits = inp.visits ?? inp.rec?.visits() ?? [];
+  // (the strip draws the same one record as the plot: the day points with each visit's own readings laid in, view.ts joinedSeries)
+  const s = joinedSeries(inp.rec, visits, lead1 ?? 'hvpg', lead1 ? inp.series[lead1] : inp.hvpg);
   if (s && s.x.length > 1) {
     const peak = Math.max(1e-6, maxOf(s)), Y = (v: number) => H - 5 - v / peak * (H - 12);
     shapes.push({ k: 'path', pts: pointsIn(s, f0, f1, X, Y), pen: pen(pal.alpha(lead1 ? colourOf(pal, MEASURE_OF[lead1]!.tok) : colourOf(pal, HVPG.tok), 0.9), 1.4) });
   }
-  const a = X(inp.win[0]), b = X(inp.win[1]), shade = pal.alpha(pal.tok('surface'), 0.62);
+  // each day's time at the bedside is a bead on the strip, where it truly is (the stay strip as the navigator, direction A step 5): the minutes the plot opens into are seen across the stay
+  for (const v of bedsideDays(visits)) {
+    if (v.b < f0 || v.a > f1) continue;
+    shapes.push({ k: 'circle', cx: X((Math.max(f0, v.a) + Math.min(f1, v.b)) / 2), cy: H - 4, r: 3, fill: pal.tok('accent'), pen: pen(pal.tok('surface'), 1) });
+  }
+  // the window's frame is never thinner than a finger's sliver: a 10 s window over 120 days is a few thousandths of a pixel, and the frame was lost (STRIP_MIN_PX, about its middle)
+  let a = X(inp.win[0]), b = X(inp.win[1]);
+  if (b - a < STRIP_MIN_PX) { const m = (a + b) / 2; a = Math.max(L, Math.min(W - R - STRIP_MIN_PX, m - STRIP_MIN_PX / 2)); b = a + STRIP_MIN_PX; }
+  const shade = pal.alpha(pal.tok('surface'), 0.62);
   if (a > L) shapes.push({ k: 'rect', x: L, y: 0, w: a - L, h: H, fill: shade });
   if (b < W - R) shapes.push({ k: 'rect', x: b, y: 0, w: W - R - b, h: H, fill: shade });
   shapes.push({ k: 'line', x1: a, y1: 0.5, x2: b, y2: 0.5, pen: pen(pal.alpha(pal.tok('text-3'), 0.6), 1) }, { k: 'line', x1: a, y1: H - 0.5, x2: b, y2: H - 0.5, pen: pen(pal.alpha(pal.tok('text-3'), 0.6), 1) });

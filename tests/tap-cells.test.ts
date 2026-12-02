@@ -28,12 +28,13 @@ test('the view pill: 2D\'s segment reaches 7 px past its 30 px capsule above and
 // The talk pill: lay out Back, the count, Next, the gear, Exit the way flex does (margin boxes side by side) and take each button's cell from its ::after.
 const val = (src: string, re: RegExp) => { const m = re.exec(src); assert.ok(m, String(re)); return m!; };
 function cells(layout: 'stack' | 'tab', countW: number) {
-  const ox = px(val(deck, new RegExp(`\\[data-layout="${layout}"\\] \\.dk-bar\\.phone \\{ --tap-ox: ([\\d.]+px); \\}`))[1]!);
+  const attr = layout === 'stack' ? 'phone' : 'tablet-tall';
+  const ox = px(val(deck, new RegExp(`\\[data-layout="${attr}"\\] \\.dk-bar\\.phone \\{ --tap-ox: ([\\d.]+px); \\}`))[1]!);
   const boxW = layout === 'stack' ? px(val(deck, /\.dk-bar\.phone \.ib \{ width: (\d+px); height: 44px; margin: 0 calc\(-1 \* var\(--tap-ox\)\); \}/)[1]!) : px(val(pres2d, /\.pz\.stack \.pz-bar \.ib \{ width: (\d+px); min-width: 0; height: 44px; margin: -4px -(\d+)px; \}/)[1]!);
   if (layout === 'tab') assert.equal(px(val(pres2d, /\.pz\.stack \.pz-bar \.ib \{[^}]*margin: -4px -(\d+px); \}/)[1]!), ox, 'the tab layout\'s overhang is the 2D margin');
   if (layout === 'stack') assert.equal(Number(val(deck, /\.dk-bar\.phone \.ib \{ width: 44px; height: 44px; margin: (\d+) /)[1]!), 0, 'the pill is 44 tall: no vertical reach');
   // Plan 44: an iPhone's two ends (Back, Exit) take a deeper reach, so their slots are narrower (their cells reach out past the pill by the same amount, so they stay 44)
-  const endOx = layout === 'stack' ? px(val(deck, /\[data-layout="stack"\] \.dk-bar\.phone > \.ib:is\(:first-child, :last-child\) \{ --tap-ox: ([\d.]+px); \}/)[1]!) : ox;
+  const endOx = layout === 'stack' ? px(val(deck, /\[data-layout="phone"\] \.dk-bar\.phone > \.ib:is\(:first-child, :last-child\) \{ --tap-ox: ([\d.]+px); \}/)[1]!) : ox;
   const slot = boxW - 2 * ox, endSlot = boxW - 2 * endOx;
   // slots, left to right: Back, count, Next, gear, Exit
   const widths = [endSlot, countW, slot, slot, endSlot];
@@ -78,7 +79,7 @@ test('an upright iPad\'s pill (tab) follows the same rule with 2D\'s own 3 px', 
 });
 
 test('the cells are real in the CSS: the button boxes take no touch, each ::after is its cell, the ends reach out, the count fills its box', () => {
-  const T = '\\.deck-ui:is\\(\\[data-layout="stack"\\], \\[data-layout="tab"\\]\\) \\.dk-bar\\.phone';
+  const T = '\\.deck-ui:is\\(\\[data-layout="phone"\\], \\[data-layout="tablet-tall"\\]\\) \\.dk-bar\\.phone';
   assert.match(deck, new RegExp(`${T} > :is\\(\\.ib, button\\.pzb-n\\),\\s*${T} \\.dk-settings > \\.ib \\{ pointer-events: none; \\}`));
   assert.match(deck, new RegExp(`> :is\\(\\.ib, button\\.pzb-n\\)::after,\\s*${T} \\.dk-settings > \\.ib::after \\{[^}]*top: 0; bottom: 0; left: var\\(--tap-ox\\); right: var\\(--tap-ox\\); pointer-events: auto;`));
   assert.match(deck, new RegExp(`${T} > button\\.pzb-n::after \\{ left: 0; right: 0; \\}`));

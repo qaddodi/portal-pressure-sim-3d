@@ -338,11 +338,6 @@
   "ipad": 22,
   "mouse": 14
  },
- ".cs-link": {
-  "phone": 8,
-  "ipad": 8,
-  "mouse": 10.5
- },
  ".cs-pull": {
   "phone": 8,
   "ipad": 8
@@ -631,10 +626,6 @@
   "ipad": 6
  },
  ".pz-abb": {
-  "phone": 4,
-  "ipad": 4
- },
- ".pz-act": {
   "phone": 4,
   "ipad": 4
  },
@@ -1001,11 +992,6 @@
  ".treat-pane > .order-grid.three .order-btn": {
   "phone": 8,
   "ipad": 8
- },
- ".ui-seg > button": {
-  "phone": 6,
-  "ipad": 6,
-  "mouse": 6
  },
  ".um-acts .btn": {
   "mouse": 4

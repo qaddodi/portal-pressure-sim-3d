@@ -25,9 +25,26 @@ export const isTabletUp = (w: number, h: number) => w >= 700 && w <= 1100 && por
 /** A phone held sideways: the wallet column (the 2D app gives it the Mac and iPad landscape layout, the compact one, and a wallet for a pair). */
 export const isSideways = (w: number, h: number) => isShortSide(w, h) && w <= 1023;
 
-/** phone() in presenter-zoom.js: the stacked layouts; every other screen floats its cards (short under 860 px tall). */
+/** What kind of screen this is, named once for the whole app (W2, UI production audit, 2 Dec): `phone` held upright (and any narrow window), `phone-side` a phone held sideways (the wallet),
+ *  `tablet-tall` an iPad held upright, `wide` a laptop, a desktop or an iPad on its side. The four cells tile every width and height,
+ *  so each screen is in exactly one. `data-layout` on the root holds it (layout/layout-class.ts) and every reader of "what screen is this"
+ *  (surface mode, device class, the thumb dock, the bar's fit, the stylesheets) asks it and nothing else. */
+export type LayoutClass = 'phone' | 'phone-side' | 'tablet-tall' | 'wide';
+export const LAYOUT_CLASSES: readonly LayoutClass[] = ['phone', 'phone-side', 'tablet-tall', 'wide'];
+
+/** The one rule: sideways first (it is the short side, whatever its width), then the upright tablet, then every other narrow or upright screen, and the rest is wide. */
+export function layoutClassOf(w: number, h: number): LayoutClass {
+  if (isSideways(w, h)) return 'phone-side';
+  if (isTabletUp(w, h)) return 'tablet-tall';
+  return isStackMQ(w, h) ? 'phone' : 'wide';
+}
+
+/** phone() in presenter-zoom.js: the stacked layouts; every other screen floats its cards (short under 860 px tall).
+ *  The planner's name for the screen class: stack is `phone`, tab is `tablet-tall`. */
 export function layoutOf(w: number, h: number): Layout {
-  if (isStackMQ(w, h) && !isShortSide(w, h)) return isTabletUp(w, h) ? 'tab' : 'stack';
+  const c = layoutClassOf(w, h);
+  if (c === 'phone') return 'stack';
+  if (c === 'tablet-tall') return 'tab';
   return h <= SHORT_H ? 'short' : 'wide';
 }
 

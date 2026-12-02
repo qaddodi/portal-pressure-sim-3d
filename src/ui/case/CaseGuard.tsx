@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 import { useGuard, stayInCase, leaveForStep, type Ask } from './guard.ts';
 import { useCase } from './store.ts';
-import { Icon } from '../shell/icons.tsx';
+import { ActionRow, Button } from '../surface/Button.tsx';
 import { Dialog } from '../surface/Dialog.tsx';
 import './guard.css';
 
@@ -23,10 +23,10 @@ export function CaseGuardDialog() {
         <h2>{w.title}</h2>
         <p>{w.body}</p>
         {w.keep && <p>{w.keep}</p>}
-        <div className="sh-btns">
-          <button type="button" className="sh-btn cs-leave" onClick={leaveForStep}>{w.leave}</button>
-          <button type="button" ref={stay} className="sh-btn" data-primary="true" onClick={stayInCase}>{w.stay}</button>
-        </div>
+        <ActionRow>
+          <Button kind="text" className="cs-leave" onClick={leaveForStep}>{w.leave}</Button>
+          <Button kind="primary" ref={stay} onClick={stayInCase}>{w.stay}</Button>
+        </ActionRow>
       </>}
     </Dialog>
   );
@@ -47,7 +47,7 @@ export function CaseOwnLine({ away }: { away: boolean }) {
   return (
     <div className="cs-own" data-open={open} role="group" aria-label="Your own course" inert={!open}>
       <span className="cs-own-w"><b>Your own course</b> from Day {Math.round(kept.current ?? 0)}</span>
-      <button type="button" className="cs-own-back" onClick={back}><Icon n="undo" /><span>Back to the case</span></button>
+      <Button kind="secondary" icon="undo" className="cs-own-back" onClick={back}>Back to the case</Button>
     </div>
   );
 }

@@ -2,12 +2,12 @@ import { UI } from '../strings.generated.ts';
 import { useShell } from './store.ts';
 import { useBlood } from '../../scene/blood/options.ts';
 import { Menu, menuDomId } from '../surface/Menu.tsx';
-import { Icon } from './icons.tsx';
 import { tb } from './TopBar.tsx';
 import { I } from './icons.tsx';
 import { refitFigure } from './view-actions.ts';
 import { runFeature } from './features.ts';
 import { figureRowsOwner } from './room.ts';
+import { Row } from '../surface/Row.tsx';
 import { useUi } from '../ui-store.ts';
 import { setFigureSwitch, setStainPick, stainOfFigure, STAIN_ID } from './figure-switch.ts';
 import { showRows, ROW_LABEL, type ShowRowId } from './show-rows.ts';
@@ -46,9 +46,7 @@ function Switch({ id }: { id: Exclude<ShowRowId, 'stain'> }) {
   const checked = blood ? bloodOn : on;
   const flip = () => { setFigureSwitch(id, !checked); };
   return (
-    <button type="button" role="switch" className="sh-row" aria-checked={checked} onClick={() => flip()}>
-      <Icon n={ICON[id] ?? 'info'} /><span className="sh-t">{label}</span><span className="sh-sw" aria-hidden="true" />{hint && <span className="sh-d">{hint}</span>}
-    </button>
+    <Row lead={ICON[id] ?? 'info'} name={label} line={hint} end={{ kind: 'switch', on: checked }} onClick={() => flip()} />
   );
 }
 
@@ -58,9 +56,7 @@ function SettingsPointer() {
   return (
     <>
       <div className="sh-sep" />
-      <button type="button" className="sh-row" onClick={() => useShell.getState().open('settings')}>
-        <Icon n="gear" /><span className="sh-t">{row.label}</span><I n="chev-right" className="chev" /><span className="sh-d">{row.hint}</span>
-      </button>
+      <Row lead="gear" name={row.label} line={row.hint} end={{ kind: 'chevron' }} onClick={() => useShell.getState().open('settings')} />
     </>
   );
 }
@@ -109,8 +105,8 @@ export function LayersSheet() {
   const title = UI.menus.thumbTabs.find((x) => x.id === 'layers')?.label ?? 'Figure';
   return (
     <Menu id="layers" label={title} title={title} width="m">
-      <button type="button" className="sh-row" onClick={() => { useShell.getState().close(); refitFigure(); }}><Icon n="fit" /><span className="sh-t">{fit.label}</span></button>
-      {view === 'circuit' && <button type="button" className="sh-row" onClick={() => { useShell.getState().close(); runFeature('rotate', turn.label); }}><Icon n="rotate" /><span className="sh-t">{turn.label}</span></button>}
+      <Row lead="fit" name={fit.label} onClick={() => { useShell.getState().close(); refitFigure(); }} />
+      {view === 'circuit' && <Row lead="rotate" name={turn.label} onClick={() => { useShell.getState().close(); runFeature('rotate', turn.label); }} />}
       {showRows(view, h).length ? <div className="sh-sep" /> : null}
       <FigureRows view={view} />
     </Menu>

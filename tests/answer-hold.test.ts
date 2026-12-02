@@ -57,11 +57,11 @@ test('the Show answer button: on a case question and a question slide, not on a 
     const html = (slide: object) => renderToStaticMarkup(createElement(CaseCard, { slide: { id: 's', title: 'T', line: 'l', notes: '', ...slide }, deck: { id: 'd', slides: [] }, page: 0, pages: 1 }));
     for (const slide of [{ vignette: 'A man.', caseQ: 'Will it?' }, { question: 'Which one?' }]) {
       const h = html(slide);
-      assert.match(h, /<button[^>]*class="pz-act"[^>]*>Show answer<\/button>/, JSON.stringify(slide));
+      assert.match(h, /<button[^>]*class="ui-b ui-b-primary pz-act"[^>]*><span class="ui-b-w">Show answer<\/span><\/button>/, JSON.stringify(slide));
       assert.doesNotMatch(h, /pz-abb/, 'the card action is not the compare chip');
     }
     assert.doesNotMatch(html({ vignette: 'A man.' }), /Show answer/);
     const own = html({ interact: { prompt: 'Guess', commit: { kind: 'think' } } });
-    assert.doesNotMatch(own, /class="pz-act"/, 'a slide with controls of its own keeps them');
+    assert.doesNotMatch(own, /class="[^"]*pz-act/, 'a slide with controls of its own keeps them');
   } finally { await server.close(); }
 });

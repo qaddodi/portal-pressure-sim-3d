@@ -1,5 +1,5 @@
 // The one button (owner's pick, 2 Dec 2026: the button system review, look B "Ink"; docs/approved/buttons.md). Every pressable thing that is not a choice is a Button with a kind,
-// and the kind decides the look: the device decides the size (--ui-b-h: 36 px with a mouse, 44 on touch), the radius is the card's (--r-card), the type is Inter 600 at the body size.
+// and the kind decides the look: the device decides the size (--hit: 36 px with a mouse, 44 on touch), the radius is the card's (--r-card), the type is Inter 600 at the body size.
 //   primary    the one step a surface is for (Continue, Play the case, Show answer): filled with the ink, its words in the card's colour. One per surface, or none.
 //   secondary  any other action that needs a button (Cancel, Open patient): the raised fill with a hairline.
 //   text       one item's action inside a row, a list or a card (Show on the figure, Update now): accent words; the box shows on hover and press and is the full tap size.
@@ -17,6 +17,8 @@ export { BUTTON_KINDS, type ButtonKind } from './button-kinds.ts';
 type Base = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'children'> & {
   /** an icon of the shell's set (shell/icons.tsx), drawn before the words */
   icon?: string;
+  /** an icon after the words (Continue's chevron: it goes on) */
+  iconEnd?: string;
   /** take the row's width (a lone action in a narrow card, a phone's foot) */
   wide?: boolean;
   /** a text action in the second text colour (Compare with now beside Show on the figure) */
@@ -28,12 +30,13 @@ export type ButtonProps = (Base & { kind: Exclude<ButtonKind, 'icon'>; children:
 /** each kind's class, written whole (scripts/dead-css.mjs reads a class as used only where its name is written) */
 const LOOK: Record<ButtonKind, string> = { primary: 'ui-b-primary', secondary: 'ui-b-secondary', text: 'ui-b-text', icon: 'ui-b-icon', danger: 'ui-b-danger' };
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ kind, icon, wide, quiet, className, children, ...rest }, ref) {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ kind, icon, iconEnd, wide, quiet, className, children, ...rest }, ref) {
   const cls = `ui-b ${LOOK[kind]}${wide ? ' ui-b-wide' : ''}${quiet ? ' ui-b-quiet' : ''}${className ? ` ${className}` : ''}`;
   return (
     <button ref={ref} type="button" className={cls} {...rest}>
       {icon ? <Icon n={icon} className="ui-b-ic" /> : null}
       {kind === 'icon' ? null : <span className="ui-b-w">{children}</span>}
+      {iconEnd && kind !== 'icon' ? <Icon n={iconEnd} className="ui-b-ic" /> : null}
     </button>
   );
 });

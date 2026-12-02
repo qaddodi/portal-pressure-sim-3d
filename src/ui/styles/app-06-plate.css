@@ -309,11 +309,9 @@
 .instrument-view[data-pane="hvpg"][data-view="tips"] > .ir-tips { flex: 1 1 0; min-height: 0; }
 /* The TIPS view (ir-tips.js; 17 Nov 2026, the approved mock tips-cards-elegant.html): a title row, one line of numbers, the stent and its chart, three rows. */
 .ir-top { position: relative; display: flex; align-items: center; gap: 4px 10px; min-height: 36px; flex: none; }
-.ir-chips { display: flex; gap: 2px; }
-.ir-chip { min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--text-2); cursor: pointer; font: 600 var(--fs-16) var(--font-ui); letter-spacing: -.01em; animation: crossfade var(--d-small) var(--ease); }
-.ir-chip[aria-pressed="true"] { color: var(--text); background: color-mix(in srgb, var(--text) 7%, transparent); }
-.ir-chips[data-n="0"] .ir-chip, .ir-chips[data-n="1"] .ir-chip { padding: 0; background: none; color: var(--text); pointer-events: none; }   /* (one stent: its name is the title) */
-.ir-chip:focus-visible, .ir-more:focus-visible, .ir-mi:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ir-chips { display: flex; gap: 2px; font-size: var(--fs-16); }   /* (the stents: a Choice by weight, surface/Choice.tsx; one stent is the title) */
+.ir-one { display: inline-flex; align-items: center; min-height: 32px; color: var(--text); font: 600 var(--fs-16) var(--font-ui); }
+.ir-more:focus-visible, .ir-mi:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .ir-status { display: inline-flex; align-items: center; gap: 6px; font: 500 var(--fs-12) var(--font-ui); color: var(--text-2); white-space: nowrap; }
 .ir-status[data-sev="caution"] { color: var(--caution-ink); }   /* (no status dot, 15 Oct: the state shows in the colour of its own words) */
 .ir-lens { margin: 0 0 0 auto; flex: none; transition: opacity var(--d-small) var(--ease); }
