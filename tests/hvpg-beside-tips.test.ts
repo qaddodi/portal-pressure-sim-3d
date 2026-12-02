@@ -14,6 +14,20 @@ import { HISTORIES } from '../src/ui/histories/index.generated.ts';
 import { dayReadings, numbers, type StoryEntry } from '../src/ui/timeline/story.ts';
 import { tipsFacts, readingsAt } from '../src/ui/bigtime/facts.ts';
 import type { Fp } from '../src/decks/hp/numbers.ts';
+import { hpNumbers } from './engine-departures.ts';
+import { loadBuiltin } from '../src/decks/registry.ts';
+import { chainFor } from '../src/ui/charts/trace/data.ts';
+import { patientFacts, modelLineOf } from '../src/ui/trials/trials-model.ts';
+import { readings as profileReadings } from '../src/ui/tests/profile/readings.ts';
+import { chipsOf } from '../src/ui/menu/umenu-logic.ts';
+import { gapOf, ladderRows } from '../src/ui/cards/ladder-model.ts';
+import { caption } from '../src/ui/a11y/caption.ts';
+import { diffRows } from '../src/ui/compare/model.ts';
+import { stripReading } from '../src/ui/timeline/strip.ts';
+import { buildData, stentDayOf } from '../src/ui/bigtime/data.ts';
+import { heroOf } from '../src/ui/tests/trace/live.ts';
+import { valueText } from '../src/ui/text/tokens.ts';
+import { hiddenOf } from '../src/ui/tests/hidden.ts';
 
 const OPEN = { hvpg: 9.2, ppg: 9.7, pv: 12, ivc: 2.3, whvp: 10, fhvp: 0.8 } as unknown as Fp;
 const STENTED = { ...OPEN, tipsFlow: 1.2, tipsDp: 0.4 } as unknown as Fp;
@@ -79,42 +93,37 @@ test('"What happened" (a TIPS row and the days after it): no HVPG, the PSG with 
   assert.match(readingsAt(2, ser, false), /HVPG/);
 });
 
-// The ratchet: every file that writes "HVPG" as a label for a patient's reading must ask the rule (or the blocked-vein rule it sits beside), or be named here as still to do. A new file that
-// prints an HVPG without asking fails; a file that starts asking comes off the list (the test says so).
-const PENDING: Record<string, string> = {
-  'src/decks/rw/copied/ten-years.ts': 'the ten-years talk\'s cath tool tick after a TIPS (d365) names the HVPG',
-  'src/ui/bigtime/measures.ts': 'the Over time chart still draws the HVPG line after a TIPS',
-  'src/ui/bigtime/frame.ts': 'the Over time chart\'s caption and zone name the HVPG',
-  'src/ui/timeline/strip.ts': 'the timeline strip\'s HVPG reading',
-  'src/ui/compare/model.ts': 'the Compare table\'s HVPG row',
-  'src/ui/a11y/caption.ts': 'the screen-reader caption of the figure',
-  'src/ui/tests/trace/model.ts': 'the Tests pressure trace (the HVPG lane)',
-  'src/ui/tests/profile/model.ts': 'the Tests profile\'s HVPG bracket (the Doppler-style chart already drops it: charts/profile)',
-  'src/ui/tests/slide/beat-frame.ts': 'the beat-by-beat pressure card of the HVPG talk',
-  'src/ui/tests/ir/run.ts': 'the catheter measurement\'s own words',
-  'src/ui/shell/context-menu/model.ts': 'the context menu names the HVPG test',
-  'src/ui/shell/context-menu/ContextMenu.tsx': 'the context menu opens the HVPG test',
-  'src/ui/talk/HvpgTool.tsx': 'the HVPG talk\'s catheter tool (a teaching instrument, drawn for a patient with no stent)',
-  'src/ui/charts/small/frame.ts': 'the small multiples chart',
-  'src/ui/charts/small/model.ts': 'the small multiples chart',
-  'src/ui/charts/trace/frame.ts': 'the pressure trace chart',
-  'src/ui/charts/trace/model.ts': 'the pressure trace chart',
-  'src/ui/charts/legible.ts': 'chart words',
-  'src/ui/charts/profile/wedge.ts': 'the wedge-and-free specimen (a teaching figure, no patient)',
-  'src/ui/charts/flowtime/model.ts': 'the flow over time chart',
-  'src/ui/charts/trial/TrialCard.tsx': 'a trial card\'s own entry criterion (a trial\'s words)',
-  'src/ui/charts/trial/frame.ts': 'a trial card\'s own entry criterion (a trial\'s words)',
-  'src/ui/histories/courses.ts': 'a history\'s Look closer label for the HVPG pane (a button, not a reading)',
-  'src/ui/deck/from2d/table-marks.js': 'the 2D table-marks copy (names the column)',
-  'src/ui/text/words2d.copied.ts': 'the 2D words copy',
-  'src/ui/tests/copied/dock-tiles.copied.js': 'the 2D tile table (the Tests row hides the HVPG in readouts-model)',
-  'src/ui/tests/copied/idle-keys.copied.js': 'the 2D copy',
-  'src/ui/tests/copied/table-marks.copied.js': 'the 2D table-marks copy',
-  'src/ui/tests/profile/copied/anatomy.copied.js': 'the 2D anatomy copy',
-  'src/ui/tests/slide/copied/hvpg-card.copied.js': 'the 2D HVPG card copy',
-  'src/ui/tests/ir/copied/reading-scripts.copied.js': 'the 2D reading scripts copy',
+// The ratchet: every file that writes "HVPG" as a label for a patient's reading must ask the stent rule (hv-flag.ts: stentedBy, hvpgBesideStent, stentedMetrics, hvpgGone, readingGone, goneKeys,
+// HV_STENTED, a stent day, PSG, the profile's hasStent), or be named in EXEMPT with the reason it prints no patient's HVPG. There is no list of surfaces still to do: a new file that prints an HVPG
+// without asking fails, and so does an EXEMPT file that starts asking (take it off) or stops printing an HVPG (take it off).
+const EXEMPT: Record<string, string> = {
+  'src/decks/rw/copied/ten-years.ts': 'a talk\'s words and its cath tool tick (d365) that names the HVPG measured before the stent; its chart and tables go through the rule',
+  'src/ui/bigtime/measures.ts': 'defines the HVPG lane\'s measures; what the Over time chart draws and reads goes through data.ts (stentDay) and frame.ts',
+  'src/ui/tests/slide/beat-frame.ts': 'the beat-by-beat card of the HVPG talk; with a stent in the Tests card is the Pressure chart (BeatCard: the hidden set)',
+  'src/ui/tests/ir/run.ts': 'the catheter run\'s own status words ("HVPG measurement"); the pane shows the PSG, not the readings (IrPane)',
+  'src/ui/shell/context-menu/model.ts': 'names the HVPG test in the menu (an action, not a reading)',
+  'src/ui/shell/context-menu/ContextMenu.tsx': 'opens the HVPG test (an action, not a reading)',
+  'src/ui/talk/HvpgTool.tsx': 'the HVPG talk\'s catheter tool, a teaching instrument for a patient with no stent (no shipped slide with a stent carries it: the data test below)',
+  'src/ui/charts/small/frame.ts': 'the all-patients chart: preset cohorts of the Varices and HVPG talks, none with a stent (the data test below)',
+  'src/ui/charts/small/model.ts': 'the all-patients chart: preset cohorts, none with a stent (the data test below)',
+  'src/ui/charts/trace/model.ts': 'the talk trace chart\'s names and layout; the points it draws go through trace/data.ts and frame.ts',
+  'src/ui/charts/legible.ts': 'a comment about chart lettering colours',
+  'src/ui/charts/profile/wedge.ts': 'the wedge-and-free specimen, a teaching figure with no patient',
+  'src/ui/charts/flowtime/model.ts': 'names the HVPG line a talk may choose; no shipped slide with a stent plots it (the data test below)',
+  'src/ui/charts/trial/TrialCard.tsx': 'a trial\'s own entry criterion (the trial\'s words, about patients before the stent)',
+  'src/ui/charts/trial/frame.ts': 'a trial\'s own entry criterion (the trial\'s words, about patients before the stent)',
+  'src/ui/histories/courses.ts': 'the Look closer label of a history\'s HVPG pane (a button, not a reading)',
+  'src/ui/deck/from2d/table-marks.js': 'the 2D table-marks copy: names the column; the table cell goes through talk/table-model.ts',
+  'src/ui/text/words2d.copied.ts': 'the 2D words copy (names only)',
+  'src/ui/tests/copied/dock-tiles.copied.js': 'the 2D tile table (names the tile); the rows go through readouts-model.ts and tiles-2d.ts',
+  'src/ui/tests/copied/idle-keys.copied.js': 'the 2D copy (compare line); it takes the hidden set\'s answer (CompareLine.tsx)',
+  'src/ui/tests/copied/table-marks.copied.js': 'the 2D table-marks copy (names only)',
+  'src/ui/tests/profile/copied/anatomy.copied.js': 'the 2D anatomy copy (names the bracket; the profile model drops it)',
+  'src/ui/tests/slide/copied/hvpg-card.copied.js': 'the 2D HVPG card copy (the HVPG talk\'s card, no stent)',
+  'src/ui/tests/ir/copied/hvpg-script.copied.js': 'the 2D catheter script copy (the run\'s words; the IR pane shows the PSG beside a stent)',
+  'src/ui/tests/ir/copied/reading-scripts.copied.js': 'the 2D reading scripts copy (the IR pane\'s catheter words; the pane shows the PSG beside a stent)',
 };
-const ASKS = /stentedBy|hvpgBesideStent|hvpgNotMeasurable|readingNotMeasurable|hvpgBlockedBy|NOT_MEASURABLE|PSG/;
+const ASKS = /stentedBy|hvpgBesideStent|stentedMetrics|hvpgGone|readingGone|goneKeys|HV_STENTED|stentDay|PSG|hasStent/;
 const LABEL = /HVPG \$\{|'HVPG'|"HVPG"|`HVPG|name: 'HVPG'|label: 'HVPG'/;
 function files(dir: string, out: string[] = []): string[] {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -123,9 +132,105 @@ function files(dir: string, out: string[] = []): string[] {
   }
   return out;
 }
-test('the ratchet: every file that labels a reading "HVPG" asks the stent rule or is named as still to do; none of the named has since started asking', () => {
+test('the ratchet: every file that labels a reading "HVPG" asks the stent rule or is exempt for a stated reason; no exempt file has since started asking', () => {
   const prints = [...files('src/ui'), ...files('src/decks')].filter((f) => !/decks\/.*\.copied\.ts$/.test(f) && LABEL.test(readFileSync(f, 'utf8')));
   const unaware = prints.filter((f) => !ASKS.test(readFileSync(f, 'utf8')));
-  assert.deepEqual(unaware.filter((f) => !(f in PENDING)), [], 'a file prints an HVPG without asking whether a stent is in: ask hv-flag.ts (stentedBy / hvpgBesideStent), or name it in PENDING with why');
-  assert.deepEqual(Object.keys(PENDING).filter((f) => !unaware.includes(f)), [], 'a file named in PENDING now asks the rule (or no longer prints an HVPG): take it off the list');
+  assert.deepEqual(unaware.filter((f) => !(f in EXEMPT)), [], 'a file prints an HVPG without asking whether a stent is in: ask hv-flag.ts (hvpgGone, stentedBy, hvpgBesideStent …), or name it in EXEMPT with why');
+  assert.deepEqual(Object.keys(EXEMPT).filter((f) => !unaware.includes(f)), [], 'a file named in EXEMPT now asks the rule (or no longer prints an HVPG): take it off the list');
+});
+
+// ---- the second pass: every surface that holds a stent's patient answers by the same rule --------------------------------------------------------------------------------------------------
+const OPENFP = { hvpg: 9.2, ppg: 9.7, whvp: 12, fhvp: 2.8, pv: 12 } as Record<string, number>;
+const STENTFP = { ...OPENFP, tipsFlow: 1.1, ppg: 8.1 } as Record<string, number>;
+
+test('the hidden set (every Tests pane reads it): a stent hides the true HVPG and says why; an open patient is as before', () => {
+  const on = hiddenOf({ params: { tips: { on: true } } }), off = hiddenOf({ params: {} });
+  assert.ok(on?.has('trueHVPG') && on.has('hvStented') && !on.has('hvBlocked'));
+  assert.equal(off, null);
+  assert.ok(hiddenOf({ params: { dips: { on: true } } })?.has('hvStented'));
+});
+
+test('Over time: the HVPG line ends the day before the first stent, the gradient across the stent is drawn after it, and the record before the stent keeps its HVPG', () => {
+  const x = [0, 10, 20, 30], hv = [17, 15, 6, 5], pv = [20, 18, 9, 8];
+  const calm = (k: string) => (k === 'hvpg' ? { x, mid: hv } : k === 'ppg' || k === 'pv' ? { x, mid: pv } : null);
+  const entries = [{ id: 0, kind: 'start' as const, label: 'Start', day: 0, params: {} }, { id: 1, kind: 'change' as const, label: 'TIPS 8 mm', day: 20, keys: ['tips'], params: { tips: { on: true } } }];
+  assert.equal(stentDayOf(entries), 20);
+  const d = buildData({ calm: calm as never, entries, labelsOf: () => new Map(), hidden: hiddenOf({ params: { tips: { on: true } } }) });
+  assert.equal(d.stentDay, 20);
+  assert.deepEqual(d.hvpg?.x, [0, 10], 'the HVPG stops before the stent');
+  const open = buildData({ calm: calm as never, entries: [entries[0]!], labelsOf: () => new Map(), hidden: null });
+  assert.equal(open.stentDay, null); assert.deepEqual(open.hvpg?.x, x);
+});
+
+test('the timeline strip reads no HVPG from the stent\'s day on', () => {
+  const series = { hvpg: { x: [0, 10], y: [17, 8] } };
+  assert.equal(stripReading(series, 'hvpg', 5, 20), '12.5 mmHg');
+  assert.equal(stripReading(series, 'hvpg', 25, 20), null);
+  assert.equal(stripReading(series, 'hvpg', 25, null), '8.0 mmHg');
+});
+
+test('Compare: a column with a stent in has no HVPG (a dash, no change), the other column keeps its number', () => {
+  const A = { hvpg: 12, pv: 20, ppg: 14, pvFlow: 1, liverPerfPct: 80, shuntFraction: 0, varix: {}, ascites: { ratePerDay: 0 }, ra: 3, map: 90, co: 5 } as never;
+  const B = { ...(A as object), hvpg: 5, ppg: 6, tips: { flow: 1 } } as never;
+  const hv = diffRows(A, B).find((r) => r.label === 'HVPG')!;
+  assert.deepEqual([hv.a, hv.b, hv.text], ['12.0', '—', '—']);
+  assert.notEqual(diffRows(A, A).find((r) => r.label === 'HVPG')!.a, '—');
+});
+
+test('the screen-reader caption and the Pressure chart header: the PSG with its target, never an HVPG, beside a stent', () => {
+  const f = { metrics: { pv: 14, hvpg: 8, ppg: 7.2, tips: { flow: 1 }, vitals: {} } } as never;
+  const c = caption(f, { scenario: false });
+  assert.match(c, /Portosystemic gradient 7\.2 mmHg \(at target, target under 12\)/); assert.doesNotMatch(c, /HVPG/);
+  assert.match(caption({ metrics: { pv: 14, hvpg: 8, ppg: 7.2, vitals: {} } } as never, { scenario: false }), /HVPG 8\.0/);
+  const h = heroOf(8, 'beats', hiddenOf({ params: { tips: { on: true } } }), 9.1, 14.5);
+  assert.deepEqual([h.k, h.num, h.word], ['PSG', '14.5', 'Above target']);
+  assert.equal(heroOf(8, 'beats', null, null, 14.5).k, 'HVPG');
+});
+
+test('a slide\'s words and cards: a reading taken through the hepatic vein reads "Use the PSG" at a state with a stent, and a ladder, a plane and a menu chip leave the HVPG out', () => {
+  assert.equal(valueText('hvpg', STENTFP as never), PSG.instead);
+  assert.notEqual(valueText('hvpg', OPENFP as never), PSG.instead);
+  assert.equal(gapOf(STENTFP as never).hvpg, PSG.instead);
+  assert.equal(ladderRows(['hvpg', 'pv'], STENTFP as never)[0]!.value, null);
+  assert.ok(!chipsOf({ hvpg: 9, pv: 12, pvFlow: 1, fp: STENTFP } as never).some((c) => c.word === 'HVPG '));
+  assert.ok(chipsOf({ hvpg: 9, pv: 12, pvFlow: 1, fp: STENTFP } as never).some((c) => c.word === 'PSG '));
+  assert.ok(chipsOf({ hvpg: 9, pv: 12, pvFlow: 1, fp: OPENFP } as never).some((c) => c.word === 'HVPG '));
+});
+
+test('the Tests profile figures: beside a stent the HVPG figure says where to look and the gradient figure is the PSG, with its word', () => {
+  const hid = hiddenOf({ params: { tips: { on: true } } });
+  const r = profileReadings({ hvpg: 9, ppg: 14, pv: 20 }, hid);
+  assert.deepEqual([r[0]!.text, r[0]!.word, r[1]!.name, r[1]!.word], ['—', PSG.instead, 'PSG', 'Above target']);
+});
+
+test('the Trials card: a patient with a stent has no HVPG fact, reads the PSG, and a trial\'s Model line never prints an HVPG beside the stent', () => {
+  const f = patientFacts({ hvpg: 9, ppg: 7, varix: { present: false }, ascites: null }, { tips: { on: true } });
+  assert.equal(f.hvpg, null); assert.equal(f.stented, true); assert.equal(f.ppg, 7);
+  assert.equal(patientFacts({ hvpg: 9, ppg: 7 }, {}).hvpg, 9);
+  const line = modelLineOf({ id: 'x', rx: { name: 'Carvedilol', patch: { drugs: { carvedilol: true } } } } as never, { facts: f, params: { tips: { on: true } }, hidden: hiddenOf({ params: { tips: { on: true } } }), result: { base: { hvpg: 9, ppg: 7, map: 90, hr: 70 }, rx: { hvpg: 7, ppg: 5, map: 90, hr: 60 } } });
+  assert.ok(line.nums == null || (line.nums.lead === 'PSG ' && !/HVPG/.test(line.nums.more)), JSON.stringify(line));
+});
+
+test('the talk charts: the pressures-over-the-talk chart ends where a stent goes in (the milestones style leaves the HVPG out itself), and no shipped slide with a stent plots an HVPG on a chart that has no such rule', async () => {
+  const pts = [{ n: 1, fp: OPENFP }, { n: 2, fp: OPENFP }, { n: 3, fp: STENTFP }] as never;
+  const slides = [{ id: 'a' }, { id: 'b' }, { id: 'c' }] as never;
+  assert.equal(chainFor(slides, [0, 1, 2], [{ fp: OPENFP }, { fp: OPENFP }, { fp: STENTFP }] as never, 2, null).length, 2);
+  assert.equal(chainFor(slides, [0, 1, 2], [{ fp: OPENFP }, { fp: OPENFP }, { fp: STENTFP }] as never, 2, { style: 'milestones' }).length, 3);
+  void pts;
+  // every shipped slide whose state has a stent: a chart that plots a gradient for the HVPG (the plane, the flow-time and all-patients charts) names none
+  const rw = JSON.parse(readFileSync(new URL('./fixtures/rw-numbers.json', import.meta.url), 'utf8')).decks as Record<string, Record<string, number>[]>, hp = hpNumbers();
+  const bad: string[] = [];
+  for (const deck of new Set([...Object.keys(hp), ...Object.keys(rw)])) {
+    const d = await loadBuiltin(deck) as { slides?: { id?: string; tool?: { kind?: string }; visual?: string }[] } | null;
+    if (!d?.slides) continue;
+    const rows = hp[deck] ? hp[deck]!.map((r) => ({ id: r.id, fp: r.fp as Record<string, number> })) : (rw[deck] ?? []).map((fp, i) => ({ id: d.slides![i]?.id, fp }));
+    for (const r of rows) {
+      if (!hvpgBesideStent(r.fp)) continue;
+      const s = d.slides.find((x) => x.id === r.id);
+      if (!s) continue;
+      const kind = s.tool?.kind, chart = kind === 'flowtime' || kind === 'plane' || s.visual === 'allpatients' || s.visual === 'plane';
+      if (chart && /hvpg|whvp|fhvp/i.test(JSON.stringify(s.tool))) bad.push(`${deck}/${r.id}`);
+    }
+  }
+  assert.deepEqual(bad, [], 'a slide with a stent in plots an HVPG on a chart without the stent rule');
 });

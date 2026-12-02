@@ -4,7 +4,7 @@ import { cardFor, shuntable, type Card, type Verb } from './cards.ts';
 import type { Env, Reading, Status } from './read.ts';
 
 export interface VerbSnap { show: boolean; text?: string; lines?: readonly string[]; share?: number; num?: number; on?: boolean; pick?: string | number; note?: string | null }
-export interface Snap { value: Reading | null; status: Status; span: { a: number; b: number; d: number; ok: boolean } | null; verbs: VerbSnap[] }
+export interface Snap { value: Reading | null; status: Status; span: { a: number; b: number; d: number; ok: boolean; gone?: string } | null; verbs: VerbSnap[] }
 
 const r1 = (x: number) => Math.round(x * 10) / 10;
 function verbSnap(card: Card, v: Verb, env: Env): VerbSnap {
@@ -28,7 +28,7 @@ export function snapOf(card: Card, env: Env): Snap {
   return {
     value: v && { v: v.v, u: v.u, d: v.d ?? null, up: !!v.up },
     status: card.status ? card.status(env) : null,
-    span: span && { a: r1(span.a), b: r1(span.b), d: r1(span.d), ok: span.ok && env.lens !== 'neutral' },
+    span: span && { a: r1(span.a), b: r1(span.b), d: r1(span.d), ok: span.ok && env.lens !== 'neutral', ...(span.gone ? { gone: span.gone } : null) },
     verbs: card.verbs.map((x) => verbSnap(card, x, env)),
   };
 }

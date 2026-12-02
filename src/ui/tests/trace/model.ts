@@ -10,6 +10,7 @@ import { withAlpha } from '../../charts/colour.ts';
 import { fmt } from '../../charts/fmt.ts';
 import { measure } from '../../charts/measure.ts';
 import { HVPG_CUTS, hvpgSev, HVPG_WORDS, BLEED_WORD } from '../../../engine/hales/portal/pressure-cuts.js';
+import { PSG, psgAtTarget } from '../../../engine/hv-flag.ts';
 import { laneRoom } from '../copied/trace-lanes.copied.js';
 import { ekgSeries } from '../copied/ekg.copied.js';
 import { limitLabelX } from '../copied/limit-label.copied.js';
@@ -546,8 +547,13 @@ export function traceFrame(rec: Record_, view: TraceView, box: TraceBox, ease: E
 }
 
 /** The chart in a sentence for a screen reader. */
-export function traceLabel(view: Pick<TraceView, 'range'>, hv: number, traces: readonly TraceDef[]): string {
+export function traceLabel(view: Pick<TraceView, 'range'>, hv: number, traces: readonly TraceDef[], psg: number | null = null): string {
   const when = view.range === 'beats' ? 'the last 10 seconds' : view.range === 'minutes' ? 'the last 2 minutes' : 'the days of the disease clock';
   const names = traces.map((t) => t.label).join(', ');
+  // (a stent is in: no HVPG is read beside it, the gradient across the stent is, against its target: hv-flag.ts PSG, F-17)
+  if (psg != null) {
+    const word = (psgAtTarget(+fmt(psg, 1)) ? PSG.ok : PSG.over).toLowerCase();
+    return `Pressure over ${when}${names ? `: ${names}` : ''}. ${PSG.name} ${fmt(psg, 1)} mmHg, ${word}, target under ${PSG.target}.`;
+  }
   return `Pressure over ${when}${names ? `: ${names}` : ''}. HVPG ${fmt(hv, 1)} mmHg, ${hvpgWordOf(hv)}.`;
 }

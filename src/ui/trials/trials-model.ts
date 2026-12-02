@@ -4,7 +4,7 @@ import { TRIALS, BAVENO_VIII, type Trial } from '../charts/trial/trials.generate
 import { fitTrial, failedRows, openDefining, groupOf, countWords, whyNot, lcFirst, stillNeeded, FITS_HEAD, FITS_WORDS, NOT_IN_MODEL } from '../charts/trial/trial-fit.generated.js';
 import { hvpgSev, ppgSev } from '../../engine/hales/portal/pressure-cuts.js';
 import { ptipsByHvpg } from '../../clinical/source.ts';
-import { hvpgBlockedBy } from '../../engine/hv-flag.ts';
+import { hvpgBlockedBy, stentedBy, HV_STENTED, PSG } from '../../engine/hv-flag.ts';
 import { fmt } from '../charts/fmt.ts';
 export { lcFirst };
 
@@ -24,13 +24,14 @@ export const CLOSEST_MAX = 2;
 export { FITS_WORDS, NOT_IN_MODEL };
 
 /** The patient's facts as the card states them: the HVPG (null when it is not known), and the varix and ascites words. `m` is the engine's metrics. */
-export function patientFacts(m: Record<string, any> | null | undefined, p: unknown): { hvpg: number | null; blocked: boolean; varix: string; ascites: string } {
-  const blocked = hvpgBlockedBy(p);
-  const hvpg = blocked ? null : Number.isFinite(m?.hvpg) ? (m!.hvpg as number) : null;
+export function patientFacts(m: Record<string, any> | null | undefined, p: unknown): { hvpg: number | null; ppg: number | null; blocked: boolean; stented: boolean; varix: string; ascites: string } {
+  const blocked = hvpgBlockedBy(p), stented = stentedBy(p);
+  // (no HVPG beside a stent either: the rules that need one are "not known" for this patient, hv-flag.ts, F-17)
+  const hvpg = blocked || stented ? null : Number.isFinite(m?.hvpg) ? (m!.hvpg as number) : null;
   const vx = m?.varix, g = vx?.grade?.label;
   const varix = !vx ? '' : !vx.present || g === 'None' ? 'No varices' : `${g} varices`;
   const a = m?.ascites, asc = !a ? '' : a.grade ? `Ascites ${fmt((a.volume || 0) / 1000, 1)} L` : 'No ascites';
-  return { hvpg, blocked, varix, ascites: asc };
+  return { hvpg, ppg: Number.isFinite(m?.ppg) ? (m!.ppg as number) : null, blocked, stented, varix, ascites: asc };
 }
 
 /** Each trial's fit for this patient, in the order of the trials, then grouped. `history`: the case history fitTrial reads ({ decompensated }). */
@@ -151,7 +152,7 @@ export function bavenoLines(t: Trial, facts: { hvpg: number | null }, bleeding: 
 /** The numbers the Model line starts from and ends on (the engine's whatIf: the patient settled as it is, and with the treatment). */
 export interface Settled { hvpg: number; ppg: number; map: number; hr: number }
 export interface WhatIf { base: Settled; rx: Settled }
-export interface ModelNums { lead: 'HVPG ' | 'PPG '; from: number; to: number; sevFrom: string; sevTo: string; more: string }
+export interface ModelNums { lead: 'HVPG ' | 'PPG ' | 'PSG '; from: number; to: number; sevFrom: string; sevTo: string; more: string }
 export interface ModelLine {
   /** "Model · carvedilol on this patient" */
   head: string;
@@ -164,10 +165,11 @@ export interface ModelLine {
 }
 /** The Model line (TC-T1 to T5): the model's own numbers for this patient settled with the trial's treatment, the one place a model number sits beside a trial. `result`: undefined while it is being worked out, null
  *  when the engine gave none. `live`: the card's own readings, which the line starts from (TC-fit-4), so its first number is the head line's and never a settled copy's. */
-export function modelLineOf(t: Trial, c: { facts: { hvpg: number | null }; albumin?: number | null; params?: unknown; hidden?: ReadonlySet<string> | null; result: WhatIf | null | undefined; live?: Partial<Settled> }): ModelLine {
+export function modelLineOf(t: Trial, c: { facts: { hvpg: number | null; stented?: boolean }; albumin?: number | null; params?: unknown; hidden?: ReadonlySet<string> | null; result: WhatIf | null | undefined; live?: Partial<Settled> }): ModelLine {
   const rx = modelRx(t), head = `Model${rx ? ` · ${rx.name} on this patient` : ''}`;
   const evl = hasEvlArm(t) ? 'Band ligation treats the varix, not the pressure: the model\'s HVPG does not change with it.' : '';
-  const hvNow = Number.isFinite(c.facts.hvpg) ? `${fmt(c.facts.hvpg as number, 1)} mmHg` : 'not measured';
+  const beside = `not read beside a stent: read the ${PSG.short}, target under ${PSG.target}`;
+  const hvNow = Number.isFinite(c.facts.hvpg) ? `${fmt(c.facts.hvpg as number, 1)} mmHg` : c.facts.stented ? beside : 'not measured';
   const line = (state: ModelLine['state'], text: string, sub = ''): ModelLine => ({ head, text, nums: null, sub, state });
   if (!rx) return line('none', 'The model does not run this treatment.', evl);
   if (rx.kind === 'albumin') {
@@ -175,20 +177,21 @@ export function modelLineOf(t: Trial, c: { facts: { hvpg: number | null }; album
     return line('albumin', Number.isFinite(c.albumin) ? `Serum albumin ${fmt(c.albumin as number, 1)} g/dL` : 'Serum albumin not in the model', 'An infusion from Treat raises it in the model. The model does not run the trial\'s long course.');
   }
   // (A reading this case keeps hidden stays hidden here too: the HVPG until it is measured, the portal pressures in the Imaging view.)
-  if (c.hidden?.has('trueHVPG') || (rx.patch?.tips && c.hidden?.has('pv'))) return line('hidden', 'Measure the HVPG to see the model\'s numbers.', evl);
+  if ((c.hidden?.has('trueHVPG') && !c.hidden.has(HV_STENTED)) || (rx.patch?.tips && c.hidden?.has('pv'))) return line('hidden', 'Measure the HVPG to see the model\'s numbers.', evl);
   if (rxOn(rx, c.params)) return line('on', `Already on. HVPG ${hvNow}.`, evl);
   if (c.result === undefined) return line('wait', 'Settling the model…');
   if (!c.result?.base || !c.result?.rx) return line('now', `HVPG now ${hvNow}.`, evl);
   const r = c.result;
   // (A TIPS lowers the portal pressure gradient, which the HVPG does not see: its line leads with the PPG.)
-  const tips = !!rx.patch?.tips, sev = tips ? ppgSev : hvpgSev, k0 = tips ? 'ppg' : 'hvpg';
+  // (a patient with a stent in, or a TIPS this trial would add, is read by the gradient across it, never an HVPG: hv-flag.ts, F-17)
+  const stent = !!c.facts.stented, tips = !!rx.patch?.tips || stent, sev = tips ? ppgSev : hvpgSev, k0 = tips ? 'ppg' : 'hvpg';
   const live = c.live ?? {}, B: Settled = { ...r.base };
   for (const k of ['hvpg', 'ppg', 'map', 'hr'] as const) { const v = k === 'hvpg' ? c.facts.hvpg : live[k]; if (v != null && Number.isFinite(v)) B[k] = v; }
   const at = (k: keyof Settled) => B[k] + (r.rx[k] - r.base[k]);
   const from = B[k0], to = at(k0);
-  const more = tips ? ` · HVPG ${fmt(B.hvpg, 1)} → ${fmt(at('hvpg'), 1)}` : rx.patch?.drugs?.terlipressin ? ` · MAP ${fmt(B.map, 0)} → ${fmt(at('map'), 0)} mmHg` : ` · heart rate ${fmt(B.hr, 0)} → ${fmt(at('hr'), 0)}/min`;
+  const more = tips ? ` · ${PSG.short} target under ${PSG.target}` : rx.patch?.drugs?.terlipressin ? ` · MAP ${fmt(B.map, 0)} → ${fmt(at('map'), 0)} mmHg` : ` · heart rate ${fmt(B.hr, 0)} → ${fmt(at('hr'), 0)}/min`;
   // (TC-T3: the fall in percent, the model's own, beside the trial's response rule where the audit gives one.)
   const pct = Number.isFinite(from) && from > 0 ? Math.round(((to - from) / from) * 100) : null;
   const sub = [pct != null && pct !== 0 ? `${pct < 0 ? '−' : '+'}${Math.abs(pct)}% in the model.` : '', typeof t.response === 'string' ? t.response : '', evl].filter(Boolean).join(' ');
-  return { head, text: '', nums: { lead: tips ? 'PPG ' : 'HVPG ', from, to, sevFrom: sev(from), sevTo: sev(to), more }, sub, state: 'ok' };
+  return { head, text: '', nums: { lead: stent ? `${PSG.short} ` : tips ? 'PPG ' : 'HVPG ', from, to, sevFrom: sev(from), sevTo: sev(to), more }, sub, state: 'ok' };
 }

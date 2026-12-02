@@ -4,7 +4,7 @@
 // stays unmeasured whatever else is set, on a slide too (27 Nov: "Not measurable" on every surface; the set then also holds HV_BLOCKED, so a pane says
 // "Not measurable", not "Not measured"). A Presenter slide otherwise shows the figures as they are. Every Tests pane reads this one set (the Pressure chart and its three figures, the Readouts, the
 // Trials card, Over time), so they say "not measured" together.
-import { hvpgBlockedBy } from '../../engine/hv-flag.ts';
+import { hvpgBlockedBy, stentedBy, HV_STENTED } from '../../engine/hv-flag.ts';
 import { create } from 'zustand';
 import { useShell } from '../shell/store.ts';
 import { useEngine, shownParams } from '../../engine/index.ts';
@@ -23,11 +23,16 @@ export const useMeasured = create<{ hvpgMeasured: boolean; lastHVPG: Measured | 
 // a new patient is a new measurement (2D main.js: presetId, lastHVPG: null, hvpgMeasured: false)
 useEngine.subscribe((s, p) => { if (s.presetId !== p.presetId) useMeasured.getState().clear(); });
 
-const blocked = { params: null as unknown, on: false };
-const blockedNow = (params: unknown): boolean => { if (blocked.params !== params) { blocked.params = params; blocked.on = hvpgBlockedBy(params); } return blocked.on; };
-const cache = { base: undefined as ReadonlySet<string> | null | undefined, nm: null as ReadonlySet<string> | null };
+const blocked = { params: null as unknown, on: false, stent: false };
+const whyHidden = (params: unknown): 'blocked' | 'stented' | null => {
+  if (blocked.params !== params) { blocked.params = params; blocked.on = hvpgBlockedBy(params); blocked.stent = stentedBy(params); }
+  return blocked.on ? 'blocked' : blocked.stent ? 'stented' : null;
+};
+const cache = { base: undefined as ReadonlySet<string> | null | undefined, nm: null as ReadonlySet<string> | null, st: null as ReadonlySet<string> | null };
 /** The marker in the hidden set that says WHY the true HVPG is hidden: its hepatic vein is blocked, so it cannot be measured (the panes then read "Not measurable" where the number would be). */
 export const HV_BLOCKED = 'hvBlocked';
+// (the other reason, F-17, owner 2 Dec: a stent is in, so no HVPG is shown beside it and the panes show the gradient across the stent, the PSG, where it would be: HV_STENTED, hv-flag.ts)
+export { HV_STENTED };
 
 export interface HiddenIn {
   /** the view's own hidden set (2D st.hiddenReadouts) */
@@ -42,12 +47,13 @@ export interface HiddenIn {
 
 /** 2D hiddenNow: the set of readouts hidden now, or null for none. */
 export function hiddenOf({ base = null, presenting = false, measured = false, params }: HiddenIn): ReadonlySet<string> | null {
-  const nm = blockedNow(params);
-  if (base?.has('trueHVPG') && !nm) return base;
-  if (!nm && (presenting || measured || SHOW_HVPG)) return base;
-  // (a blocked hepatic vein hides the true HVPG whatever else is set, a slide included, and says why)
-  if (cache.base !== base || !cache.nm) { cache.base = base; cache.nm = new Set([...(base ?? []), 'trueHVPG', HV_BLOCKED]); }
-  return cache.nm;
+  const why = whyHidden(params);
+  if (base?.has('trueHVPG') && !why) return base;
+  if (!why && (presenting || measured || SHOW_HVPG)) return base;
+  // (a blocked hepatic vein, or a stent in, hides the true HVPG whatever else is set, a slide included, and says why)
+  if (cache.base !== base) { cache.base = base; cache.nm = null; cache.st = null; }
+  if (why === 'blocked') return cache.nm ??= new Set([...(base ?? []), 'trueHVPG', HV_BLOCKED]);
+  return cache.st ??= new Set([...(base ?? []), 'trueHVPG', HV_STENTED]);
 }
 
 /** The set for the patient now on show (outside React). */

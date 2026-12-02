@@ -57,6 +57,7 @@ function Measure({ h }: { h: number }) {
   const psg = stented && pvNow != null && ivcNow != null ? Math.round((pvNow - ivcNow) * 10) / 10 : null;
   const ppg = ppgShown(), watch = watchButtons();
   const caption = procSay() || '', ppgSegs = caption ? [] : ppgCaptionSegs();
+  const sideCaption = stented && (ph === 'idle' || ph === 'result') ? PSG.why : side.caption;
   return (
     <>
       <div className="hvpg-bar">
@@ -79,7 +80,7 @@ function Measure({ h }: { h: number }) {
           </ol>
         )}
         <OwnerNote me="ir" />
-        <p className="ctl-sub hvpg-caption eq-line" aria-live="polite">{ppgSegs.length ? <Toned segs={ppgSegs} /> : caption || (stented && ph === 'idle' ? PSG.why : side.caption)}</p>
+        <p className="ctl-sub hvpg-caption eq-line" aria-live="polite">{ppgSegs.length ? <Toned segs={ppgSegs} /> : caption || sideCaption}</p>
         <div className="hvpg-procs" role="group" aria-label="Play a procedure on the anatomy">
           <span className="hvpg-procs-k">Watch</span>
           {watch.map((b) => (

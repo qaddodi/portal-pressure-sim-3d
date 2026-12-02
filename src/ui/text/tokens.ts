@@ -6,7 +6,7 @@ import { fmt, NOT_SHOWN } from '../charts/fmt.ts';
 import { bedsideMean } from '../../engine/hales/portal/bedside-mean.js';
 import { varixFloorWord } from '../cuts.ts';
 import { VALUE_PENDING } from '../../engine/hales/portal/pressure-cuts.js';
-import { NOT_MEASURABLE, readingNotMeasurable } from '../../engine/hv-flag.ts';
+import { readingGoneWord } from '../../engine/hv-flag.ts';
 
 export type Fp = Readonly<Record<string, number | boolean | null | undefined | number[]>>;
 export { VALUE_PENDING };
@@ -20,7 +20,9 @@ const bp = (sbp: number, dbp: number, map: number) => {
 export function valueText(key: string, fp: Fp | null | undefined, whole = false): string {
   const T = TILE[key], v = fp?.[key];
   // (the HVPG of a patient whose hepatic vein is blocked is no number: ui/cuts.ts, "Not measurable")
-  if (readingNotMeasurable(key, fp)) return NOT_MEASURABLE;
+  // (or beside a stent: no HVPG is read, the PSG is, F-17: hv-flag.ts)
+  const gone = readingGoneWord(key, fp);
+  if (gone) return gone;
   if (!T || typeof v !== 'number' || !Number.isFinite(v)) return VALUE_PENDING;
   const floor = varixFloorWord(key, v);
   if (floor) return floor;

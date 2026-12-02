@@ -3,6 +3,7 @@
 import type { Fp, TalkPoint, TalkSlide } from './model.ts';
 import { talkChain } from './model.ts';
 import { tokensOf } from '../../text/tokens.ts';
+import { hvpgBesideStent } from '../../../engine/hv-flag.ts';
 
 /** One state of a deck: the fingerprint the model reads there and the params it stood on. */
 export interface TalkState { fp: Fp; params: unknown }
@@ -13,8 +14,13 @@ export interface TraceTool { kind?: 'trace'; range?: 'talk' | 'beats'; since?: s
 export const traceProps = (tool: TraceTool | null | undefined) => ({ bands: tool?.bands ?? null, gap: typeof tool?.gap === 'string' ? tool.gap : null, style: tool?.style === 'milestones' ? ('milestones' as const) : null });
 
 /** The talk so far for slide i of a deck: every state up to it once each (talk-chain.js), the chart starting at tool.since when it names one. */
-export const chainFor = (slides: readonly TalkSlide[], stateOf: readonly number[], states: readonly (Partial<TalkState> | undefined)[], i: number, tool?: TraceTool | null): TalkPoint[] =>
-  talkChain(slides, stateOf, states, i, tool?.since ?? null);
+export function chainFor(slides: readonly TalkSlide[], stateOf: readonly number[], states: readonly (Partial<TalkState> | undefined)[], i: number, tool?: TraceTool | null): TalkPoint[] {
+  const pts = talkChain(slides, stateOf, states, i, tool?.since ?? null);
+  // (the pressures chart draws the wedged and free pressures and the HVPG between them at every state: it ends where a stent goes in, F-17, hv-flag.ts; the milestones style keeps going
+  //  and leaves the HVPG out at a stented state itself)
+  const stent = tool?.style === 'milestones' ? -1 : pts.findIndex((p) => hvpgBesideStent(p.fp));
+  return stent > 0 ? pts.slice(0, stent) : pts;
+}
 
 
 /** The states whose HVPG a slide's words cite (`{hvpg@id}`), as the chart's points name them (the slide that holds the state): the readings row keeps these. */

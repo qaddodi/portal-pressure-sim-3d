@@ -1,5 +1,6 @@
 // The three figures under the Along-the-circuit chart (2D charts.js readStrip): HVPG, PPG and the portal vein, each with its word only when it is not normal.
 import { hvpgSev, ppgSev, HVPG_WORDS, PPG_WORDS, NOT_SHOWN, NOT_MEASURABLE } from '../../../engine/hales/portal/pressure-cuts.js';
+import { HV_STENTED, PSG, psgAtTarget } from '../../../engine/hv-flag.ts';
 
 type M = Record<string, number | undefined>;
 
@@ -17,6 +18,14 @@ export function readings(m: M | null, hidden: ReadonlySet<string> | null): { id:
     const rate = on && x.sev ? x.sev(v!) : '';
     // (a hepatic vein that is blocked has no gradient to take: the word, where the number would be; the hidden set says so, tests/hidden.ts HV_BLOCKED)
     const nm = x.id === 'hvpg' && !!hidden?.has('hvBlocked');
+    // (a stent is in: no HVPG figure, a word to look at the PSG instead; the gradient figure is the PSG, with its target: hv-flag.ts, F-17)
+    if (hidden?.has(HV_STENTED)) {
+      if (x.id === 'hvpg') return { id: x.id, name: x.name, text: NOT_SHOWN, word: PSG.instead, sev: '' };
+      if (x.id === 'ppg') {
+        const at = on && psgAtTarget(v!);
+        return { id: x.id, name: PSG.short, text: on ? v!.toFixed(1) : NOT_SHOWN, word: on ? (at ? PSG.ok : PSG.over) : '', sev: on ? (at ? 'ok' : 'caution') : '' };
+      }
+    }
     return { id: x.id, name: x.name, text: nm ? NOT_MEASURABLE : on ? v!.toFixed(1) : NOT_SHOWN, word: rate && rate !== 'ok' ? x.words![rate]![0]! : '', sev: rate };
   });
 }

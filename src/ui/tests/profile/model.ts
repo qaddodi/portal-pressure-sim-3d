@@ -14,6 +14,7 @@ import { tenthGap } from '../../../engine/hales/core/gap.js';
 import { MARK_NAME, hvpgSentence, measuredTop } from '../../charts/profile/wedge.ts';
 import { sampler } from '../../../scene/lenses/oklab.ts';
 import { PRESSURE_RAMP } from '../../../scene/lenses/pressure-ramp.ts';
+import { PSG, HV_STENTED } from '../../../engine/hv-flag.ts';
 import { PROFILE_PATHS, SHORT } from './copied/anatomy.copied.js';
 import { monotoneSegs, curveTester } from './copied/curve-near.copied.js';
 import {
@@ -52,7 +53,8 @@ export interface ProfileOut { frame: Frame; form: Form; /** the axis top, mmHg *
 const curPath = (id?: string): ProfilePath => PATHS.find((p) => p.id === id) ?? PATHS[0]!;
 const nameOf = (path: ProfilePath, n: string): string => path.names?.[n] || (SHORT as Record<string, string>)[n] || n;
 const STATIONS = new Map(PATHS.map((p) => [p.id, p.nodes.filter((n) => !ARTERIAL.has(n))]));
-const DIM_NAME = (k: string) => `${k} `;
+// (a stent is in: the PPG bracket is the gradient across the stent, the PSG, and the HVPG bracket is left out with the hidden set: hv-flag.ts, F-17)
+const DIM_NAME = (k: string, hid?: ReadonlySet<string> | null) => `${k === 'PPG' && hid?.has(HV_STENTED) ? PSG.short : k} `;
 const W = (s: string, size: number, weight: number) => measure(s, size, weight);
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
 
@@ -168,7 +170,7 @@ function stripShapes(inp: ProfileInput, path: ProfilePath, pal: Palette, look: s
     if (d.hiM && measuredTop(d, m) == null) continue;
     const v = gapOf(d, reading(d.hi), reading(d.lo))!;
     const sv = d.sev(v), col = sv === 'danger' ? danger : sv === 'caution' ? caution : muted;
-    const yy = d.k === 'HVPG' ? rh : rp, bx0 = cx[a]!, bx1 = cx[b]!, name = DIM_NAME(d.k), num = fmt(v, 1);
+    const yy = d.k === 'HVPG' ? rh : rp, bx0 = cx[a]!, bx1 = cx[b]!, name = DIM_NAME(d.k, hid), num = fmt(v, 1);
     const w1 = W(name, 12, 600), w2 = W(num, 12.5, 700), lw = w1 + w2, inl = bx1 - bx0 - lw - 16 >= 8, lx = inl ? (bx0 + bx1) / 2 - lw / 2 : bx1 + 8;
     const pen = { color: col, w: 1.5, cap: 'butt' as const };
     out.push({ k: 'line', x1: bx0, y1: yy - 4, x2: bx0, y2: yy + 4, pen }, { k: 'line', x1: bx1, y1: yy - 4, x2: bx1, y2: yy + 4, pen });
@@ -420,7 +422,7 @@ function drawPlot(inp: ProfileInput, path: ProfilePath, pal: Palette, look: stri
     if (d.hiM && wv == null) continue;
     const gapV = tenthGap(d.hiM && m[d.hiM] != null && Number.isFinite(m[d.hiM]) ? m[d.hiM]! : now[a]!, d.loM && m[d.loM] != null && Number.isFinite(m[d.loM]) ? m[d.loM]! : now[b]!, now[a]! - now[b]!)!;
     const sv = d.sev(gapV), col = sv === 'danger' ? danger : sv === 'caution' ? caution : muted;
-    const txt = DIM_NAME(d.k), num = fmt(gapV, 1);
+    const txt = DIM_NAME(d.k, hid), num = fmt(gapV, 1);
     const tw1 = W(txt, 12, 600), tw2 = W(num, 12.5, 700), tw = tw1 + tw2 + 12, x1 = x(b);
     // the labelled marker of the measured value (a square, so it is not read as a station dot), nudged aside where it would sit on the station's own dot
     let mk: { x: number; y: number; s: string; lx: number; ly: number } | null = null;

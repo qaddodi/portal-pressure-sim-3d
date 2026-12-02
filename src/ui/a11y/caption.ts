@@ -5,13 +5,14 @@ import { EDGES } from '../../engine/hales/portal/topology.js';
 import { hvpgSev, HVPG_WORDS } from '../../engine/hales/portal/pressure-cuts.js';
 import { judgeFlow } from '../../scene/lenses/vel-normal.copied.js';
 import { fmt } from '../charts/fmt.ts';
+import { PSG, psgAtTarget, stentedMetrics } from '../../engine/hv-flag.ts';
 
 const EI: Record<string, number> = Object.fromEntries((EDGES as { id: string }[]).map((e, i) => [e.id, i]));
 
 /** What the line reads of an engine frame (a subset of EngineFrame, so a test can hand a small object). */
 export interface CaptionFrame {
   metrics: {
-    pv?: number; hvpg: number; hr?: number; map?: number; vitals?: { hr?: number; map?: number }; pvVel?: number; pvVelMean?: number;
+    pv?: number; hvpg: number; ppg?: number; tips?: unknown; dips?: unknown; hr?: number; map?: number; vitals?: { hr?: number; map?: number }; pvVel?: number; pvVelMean?: number;
     varix?: { present: boolean; grade: { label: string }; redWale?: boolean };
     ascites?: { grade: number; volume: number };
   } & Record<string, unknown>;
@@ -39,7 +40,12 @@ export function caption(f: CaptionFrame | null | undefined, { scenario = true, l
   // The absolute portal pressure is read out as a number with no severity word of its own: no guideline grades it (the 2D app's R09). The gradient carries the
   // interpretation, the band the HVPG tile shows, from the same table (pressure-cuts.js), the number at one decimal as the tile prints and rates it.
   if (!hidden?.has('pv') && m.pv != null) p.push(`Portal pressure ${fmt(m.pv, 0)} mmHg`);
-  if (!hidden?.has('trueHVPG')) { const h = +fmt(m.hvpg, 1); p.push(`HVPG ${fmt(m.hvpg, 1)} mmHg (${(HVPG_WORDS as unknown as Record<string, readonly string[]>)[hvpgSev(h)]![0]})`); }
+  // (a stent is in: no HVPG is read beside it, the gradient across the stent is, against its target: hv-flag.ts PSG, F-17)
+  if (stentedMetrics(m as Readonly<Record<string, unknown>>) && m.ppg != null) {
+    const g = +fmt(m.ppg, 1), word = (psgAtTarget(g) ? PSG.ok : PSG.over).toLowerCase();
+    p.push(`${PSG.name} ${fmt(m.ppg, 1)} mmHg (${word}, target under ${PSG.target})`);
+  }
+  else if (!hidden?.has('trueHVPG')) { const h = +fmt(m.hvpg, 1); p.push(`HVPG ${fmt(m.hvpg, 1)} mmHg (${(HVPG_WORDS as unknown as Record<string, readonly string[]>)[hvpgSev(h)]![0]})`); }
   if (p.length) parts.push(p.join(', ') + '.');
   const q = (f.Qf || f.Q)?.[EI.PV_TRUNK!];
   // The same cut-offs as the Doppler's reading and the figure's labels (vel-normal judgeFlow): a screen-reader listener keeps the direction of a slow flow.

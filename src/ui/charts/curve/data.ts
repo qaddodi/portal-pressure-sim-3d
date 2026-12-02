@@ -4,6 +4,7 @@
 import * as P from './curve-pure.generated.js';
 import * as C from './course-pure.generated.js';
 import type { CurveTool, Goal } from './frame.ts';
+import { hvpgBesideStent } from '../../../engine/hv-flag.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -53,5 +54,7 @@ export function goalOf(t: CurveTool, ser: Any | null, slide: SlideState | null, 
   const ys = ser && live && live.params !== slide.params && P.onCurve(t, live.params, slide.params) ? P.curveAt(ser, goal.x) : null;
   if (ys) goal = { x: goal.x, ys, on: true };
   else if (ser && P.againstOf(t)) { const at = P.curveAt(ser, goal.x); goal = { x: goal.x, ys: goal.ys.map((y, j) => (j ? at?.[j] ?? null : y)) }; }
+  // (a case with a stent in has no HVPG: no ring on an HVPG line, none on an HVPG axis: hv-flag.ts, F-17)
+  if (hvpgBesideStent(fp)) { const ls = P.drawnLines(t) as { k: string }[]; goal = { ...goal, x: P.xKeyOf(t) === 'hvpg' ? NaN : goal.x, ys: goal.ys.map((y, j) => (ls[j]?.k === 'hvpg' ? null : y)) }; }
   return goal;
 }

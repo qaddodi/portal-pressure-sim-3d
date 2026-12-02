@@ -5,6 +5,7 @@ import { look, type Look } from '../looks.ts';
 import { fitHeight, type Frame, type Shape, type TextShape } from '../scene.ts';
 import { bandKeys, bandRuns } from '../plot/rx-bands.generated.js';
 import { hvpgRate } from '../../../engine/hales/portal/pressure-cuts.js';
+import { hvpgBesideStent, PSG } from '../../../engine/hv-flag.ts';
 import { LINES, WEDGE_C, daysOf, f1, keepClear, layoutMiles, layoutTalk, milesHeight, rowPlaces, spanWords, talkHeight, textW, tokName, type Layout, type Run, type TalkPoint } from './model.ts';
 
 const rate = hvpgRate as (v: number) => 'ok' | 'mid' | 'hi';
@@ -193,10 +194,12 @@ function milesFrame(pts: readonly TalkPoint[], runs: readonly Run[], W: number, 
   mi.forEach((i, q) => say(at[q]!.ax, nameY(at[q]!.row), pts[i]!.mile!, lk('talk.ms', { now: i === last }), { anchor: at[q]!.anchor }));
   barShapes(bars, T0 - 4, fs, k);
   // (Each stretch of the line in the colour of where it ends, the cut-offs' own.)
-  pts.slice(1).forEach((p, q) => { const l = lk('talk.line.hv', { rate: rate(p.fp.hvpg as number) }); shapes.push({ k: 'path', pts: [X(q), Y(pts[q]!.fp.hvpg || 0), X(q + 1), Y(p.fp.hvpg || 0)], pen: { color: l.stroke!, w: l.width!, cap: l.cap, join: l.join } }); });
-  pts.forEach((p, i) => { const l = lk('talk.pt', { rate: rate(p.fp.hvpg as number) }); shapes.push({ k: 'circle', cx: X(i), cy: Y(p.fp.hvpg || 0), r: i === last ? 6 : 4, fill: l.fill, pen: { color: l.stroke!, w: l.width! } }); });
-  if (pts.length) { const v = lk('talk.value', { rate: rate(pts[last]!.fp.hvpg as number) }); say(R + 10, Y(pts[last]!.fp.hvpg || 0) + 0.35 * vfs, f1(pts[last]!.fp.hvpg), v, { size: Math.max(v.size ?? vfs, vfs) }); }
+  // (a state with a stent in has no HVPG: no point and no stretch of the line there, hv-flag.ts, F-17)
+  const gone = (p: TalkPoint): boolean => hvpgBesideStent(p.fp);
+  pts.slice(1).forEach((p, q) => { if (gone(p) || gone(pts[q]!)) return; const l = lk('talk.line.hv', { rate: rate(p.fp.hvpg as number) }); shapes.push({ k: 'path', pts: [X(q), Y(pts[q]!.fp.hvpg || 0), X(q + 1), Y(p.fp.hvpg || 0)], pen: { color: l.stroke!, w: l.width!, cap: l.cap, join: l.join } }); });
+  pts.forEach((p, i) => { if (gone(p)) return; const l = lk('talk.pt', { rate: rate(p.fp.hvpg as number) }); shapes.push({ k: 'circle', cx: X(i), cy: Y(p.fp.hvpg || 0), r: i === last ? 6 : 4, fill: l.fill, pen: { color: l.stroke!, w: l.width! } }); });
+  if (pts.length && !gone(pts[last]!)) { const v = lk('talk.value', { rate: rate(pts[last]!.fp.hvpg as number) }); say(R + 10, Y(pts[last]!.fp.hvpg || 0) + 0.35 * vfs, f1(pts[last]!.fp.hvpg), v, { size: Math.max(v.size ?? vfs, vfs) }); }
   void gMax;
-  const label = 'HVPG over the talk so far: ' + pts.map((p) => `${p.when || `slide ${p.n}`}${p.mile ? `, ${p.mile}` : ''}, ${f1(p.fp.hvpg)}`).join('; ') + runs.map((r) => `. ${r.name} from ${pts[r.i0]!.when || `slide ${pts[r.i0]!.n}`}`).join('');
+  const label = 'HVPG over the talk so far: ' + pts.map((p) => `${p.when || `slide ${p.n}`}${p.mile ? `, ${p.mile}` : ''}, ${gone(p) ? `no HVPG beside the stent, ${PSG.short} ${f1(p.fp.ppg)}` : f1(p.fp.hvpg)}`).join('; ') + runs.map((r) => `. ${r.name} from ${pts[r.i0]!.when || `slide ${pts[r.i0]!.n}`}`).join('');
   return { w: W, h: HT, shapes, label };
 }

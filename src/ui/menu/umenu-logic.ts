@@ -1,6 +1,6 @@
 // The main menu's search and its words, as the 2D menu.js has them (fold, matches, filter, GROUP_WHERE). Plain functions, so a node test reaches them.
 // @ts-ignore the pinned engine copy is plain JS
-import { NOT_MEASURABLE } from '../../engine/hv-flag.ts';
+import { NOT_MEASURABLE, PSG, hvpgBesideStent, psgAtTarget } from '../../engine/hv-flag.ts';
 import * as cuts from '../../engine/hales/portal/pressure-cuts.js';
 import { fmt } from '../tests/copied/num.copied.js';
 
@@ -52,9 +52,12 @@ export function chipsOf(s: Snap, hvBlocked = false): Chip[] {
   const title = 'Hepatic venous pressure gradient';
   const hv: Chip = hvBlocked ? { cls: 'hp-chip', title, word: 'HVPG ', value: NOT_MEASURABLE.toLowerCase() }
     : { cls: 'hp-chip ' + sev((cuts as Cuts).HVPG_CUTS, shownOf(s.hvpg)), title, word: 'HVPG ', value: one(s.hvpg) };
-  const out: Chip[] = [hv];
+  // (a patient with a stent in has no HVPG chip: the gradient across the stent leads, the PSG, high when it is not under its target of 12: hv-flag.ts, F-17)
+  const stent = hvpgBesideStent(s.fp as Readonly<Record<string, unknown>> | undefined);
+  const out: Chip[] = stent ? [] : [hv];
   const ppg = s.fp?.ppg;
-  if (ppg != null) out.push({ cls: 'hp-chip ' + sev((cuts as Cuts).PPG_CUTS, shownOf(ppg)), title: 'Portal pressure gradient (portal vein − IVC)', word: 'PPG ', value: one(ppg) });
+  if (stent && ppg != null) out.push({ cls: 'hp-chip ' + (psgAtTarget(ppg) ? 'ok' : 'high'), title: PSG.name, word: `${PSG.short} `, value: one(ppg) });
+  else if (ppg != null) out.push({ cls: 'hp-chip ' + sev((cuts as Cuts).PPG_CUTS, shownOf(ppg)), title: 'Portal pressure gradient (portal vein − IVC)', word: 'PPG ', value: one(ppg) });
   out.push({ cls: 'hp-chip', title: 'Portal vein pressure', word: 'PV ', value: fmt(s.pv, 1) as string });
   if (s.pvFlow < -0.05) out.push({ cls: 'hp-chip rev', title: 'Portal flow is reversed, away from the liver', word: 'Hepatofugal', value: '' });
   return out;

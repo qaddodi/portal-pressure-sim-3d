@@ -6,6 +6,7 @@ import { measure } from '../charts/measure.ts';
 import { pen, type Frame, type Shape } from '../charts/scene.ts';
 import type { Palette } from '../charts/palette.ts';
 import { HVPG_CUTS } from '../../engine/hales/portal/pressure-cuts.js';
+import { PSG } from '../../engine/hv-flag.ts';
 import { VARIX_NONE_MM, VARIX_LARGE_MM } from '../../engine/hales/portal/metrics.js';
 import { FLOW_CUTS } from '../../engine/hales/portal/flow-cuts.js';
 import { LSM_CUTS } from '../../engine/hales/portal/lsm-cuts.js';
@@ -21,6 +22,8 @@ export interface BigIn {
   series: Readonly<Record<string, Series | undefined>>;
   /** the HVPG, or null while the model's true HVPG is not shown (Budd-Chiari) */
   hvpg: Series | null;
+  /** the day the first stent went in, or null: from then on the lane reads the gradient across the stent (the PSG) and no HVPG (hv-flag.ts, F-17) */
+  stentDay?: number | null;
   /** the measures drawn, by id */
   on: readonly string[];
   lines: readonly MarkLine[];
@@ -79,7 +82,9 @@ const hvpgTicks = (max: number): number[] => { const st = max > 30 ? 10 : 5; ret
 function specOf(id: LaneId, inp: BigIn): LaneSpec | null {
   if (id === 'hvpg') {
     // the gradients' lane: the HVPG with its zones when it is on, the PPG and the EUS-PPG as lines of their own
-    const hv = inp.on.includes('hvpg') ? inp.hvpg : null, gs = laneOf('hvpg').filter((m) => m.id !== 'hvpg' && inp.on.includes(m.id) && inp.series[m.id]);
+    // (a stent is in: the HVPG line ends the day before it, and the gradient across the stent, the PPG's line, is drawn after it though it was not chosen: F-17)
+    const hv = inp.on.includes('hvpg') ? inp.hvpg : null, stent = inp.stentDay != null && inp.on.includes('hvpg');
+    const gs = laneOf('hvpg').filter((m) => m.id !== 'hvpg' && (inp.on.includes(m.id) || (stent && m.id === 'ppg')) && inp.series[m.id]);
     if (!hv && !gs.length) return null;
     const max = niceMax(Math.max(maxOf(hv), ...gs.map((m) => maxOf(inp.series[m.id]))), 16, 2);
     return { id, ms: gs, max, ticks: hvpgTicks(max), zone: !!hv, cuts: hv ? [{ v: HVPG_CUTS.bleed, word: `Bleed risk ${HVPG_CUTS.bleed}`, ink: 'danger' }, { v: HVPG_CUTS.red, word: `CSPH ${HVPG_CUTS.red}`, ink: 'danger', below: true }] : [] };
@@ -336,11 +341,12 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     }
   });
   // lane titles: the name in plain weight and, with the crosshair on a day, that day's reading bold in the measure's ink (without one the title is the name alone: a reading at the left edge would be the newest day's, beside a line that starts somewhere else)
+  const stentAt = (day: number | null): boolean => inp.stentDay != null && day != null && day >= inp.stentDay;
   const at = inp.cursor ?? inp.full[1];   // (the words of a reading, only when the crosshair is down)
   for (const g of geoLanes) {
     let x = L + 8;
-    const hv = g.s.zone ? [{ name: HVPG.name, val: valueAt(inp.hvpg, at) == null ? null : valueAt(inp.hvpg, at)!.toFixed(1).replace('-', '−'), ink: inkOf(pal, HVPG.tok) }] : [];
-    const parts: { name: string; val: string | null; ink: Rgba }[] = [...hv, ...g.s.ms.map((m) => { const v = valueAt(inp.series[m.id], at); return { name: m.short, val: v == null ? null : m.words(v), ink: inkOf(pal, m.tok) }; })];
+    const hv = g.s.zone && !stentAt(at) ? [{ name: HVPG.name, val: valueAt(inp.hvpg, at) == null ? null : valueAt(inp.hvpg, at)!.toFixed(1).replace('-', '−'), ink: inkOf(pal, HVPG.tok) }] : [];
+    const parts: { name: string; val: string | null; ink: Rgba }[] = [...hv, ...g.s.ms.map((m) => { const v = valueAt(inp.series[m.id], at); return { name: m.id === 'ppg' && stentAt(at) ? PSG.short : m.short, val: v == null ? null : m.words(v), ink: inkOf(pal, m.tok) }; })];
     for (const p of parts) {
       const nm = `${p.name} `;
       say({ x, y: g.t + 14, s: nm, color: p.ink, weight: 500 }); blockText(x, g.t + 14, measure(nm.trimEnd(), fs, 500)); x += measure(nm, fs, 500);
@@ -397,7 +403,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     shapes.push({ k: 'line', x1: cx, y1: phone ? top - 6 : top - 4, x2: cx, y2: bottom, pen: pen(pal.alpha(text, 0.5), 1) });
     for (const g of geoLanes) {
       const Y = (v: number) => g.t + g.h - Math.min(v, g.s.max * 1.02) / g.s.max * (g.h - TITLE_H);
-      const dots: { v: number | null; col: Rgba }[] = [...(g.s.zone ? [{ v: valueAt(inp.hvpg, inp.cursor), col: colourOf(pal, HVPG.tok) }] : []),
+      const dots: { v: number | null; col: Rgba }[] = [...(g.s.zone && !stentAt(inp.cursor) ? [{ v: valueAt(inp.hvpg, inp.cursor), col: colourOf(pal, HVPG.tok) }] : []),
         ...g.s.ms.map((m) => { const v = valueAt(inp.series[m.id], inp.cursor!); return { v: v == null ? null : m.id === 'shunt' ? v * 100 : v, col: colourOf(pal, m.tok) }; })];
       for (const d of dots) if (d.v != null) shapes.push({ k: 'circle', cx, cy: Y(d.v), r: 3.8, fill: d.col, pen: pen(pal.tok('surface'), 1.6) });
     }
@@ -405,7 +411,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   }
   if (!specs.length) say({ x: L + plotW / 2, y: top + medsH + free / 2, s: 'Nothing chosen. Turn something on under What to graph.', color: t2, anchor: 'middle', size: fs });
   const f = frame();
-  return { frame: { ...f, label: `Over time, day ${Math.round(x0)} to ${Math.round(x1)}: ${specs.map((s) => [...(s.zone ? ['HVPG'] : []), ...s.ms.map((m) => m.name)].join(', ')).join('; ')}.` }, geo };
+  return { frame: { ...f, label: `Over time, day ${Math.round(x0)} to ${Math.round(x1)}: ${specs.map((s) => [...(s.zone ? ['HVPG'] : []), ...s.ms.map((m) => (m.id === 'ppg' && inp.stentDay != null ? `${PSG.name} (${m.name})` : m.name))].join(', ')).join('; ')}.` }, geo };
 }
 
 /** The strip under the chart: the whole run as one thin line, the events as ticks, the window between its two grips. */

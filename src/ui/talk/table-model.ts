@@ -7,7 +7,7 @@ import { COLS, CUT, PRESS, TILE, NO_ASC, atShown, dirAbs, dirRel, rateAbs, effOf
 import { SAAG_PORTAL, TP_HIGH, saagPortal, tpHigh } from '../../engine/hales/portal/ascites-cuts.js';
 import { varixFloorWord } from '../cuts.ts';
 import { NOT_MEASURABLE } from '../../engine/hales/portal/pressure-cuts.js';
-import { hvpgNotMeasurable, HV_READINGS } from '../../engine/hv-flag.ts';
+import { hvpgNotMeasurable, hvpgBesideStent, HV_READINGS } from '../../engine/hv-flag.ts';
 import { lcFirst } from '../../engine/hales/portal/lc-first.js';
 import { bedsideMean } from '../../engine/hales/portal/bedside-mean.js';
 import { fmt } from '../charts/fmt.ts';
@@ -114,7 +114,8 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
   const isRef = (r: ResolvedRow, n: number) => !!r.spec.ref || (rel && !r.spec.vs && n === 0);
   // (a row's blank cells: the ones its words give, and the HVPG of any patient whose hepatic vein is blocked, whatever the row says: ui/cuts.ts)
   const blank = (r: ResolvedRow) => (hvpgNotMeasurable(r.f) ? [...new Set([...(r.spec.blank ?? []), ...HV_READINGS])] : r.spec.blank ?? []);
-  const afterTips = (r: ResolvedRow, k: string, n: number) => k === 'hvpg' && !isRef(r, n) && Number.isFinite(r.f?.tipsFlow);
+  // (beside a stent no row shows an HVPG, the reference row included: hv-flag.ts, F-17)
+  const afterTips = (r: ResolvedRow, k: string, _n: number) => k === 'hvpg' && hvpgBesideStent(r.f);
   const cell = (k: string, r: ResolvedRow, n: number): Cell => {
     const base: Cell = { k, kind: 'dir', text: '', arrow: 0, rate: null, eff: null, miss: '', sr: '' };
     if (blank(r).includes(k)) return { ...base, kind: 'blank', sr: NOT_MEASURABLE.toLowerCase() };

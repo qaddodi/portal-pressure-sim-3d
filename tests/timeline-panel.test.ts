@@ -67,7 +67,8 @@ test('the view: the figure at today, or at the moment History went back to with 
     const w = viewOf({ tl: back.tl, ...split(b, day), hidden: null, labelsOf });
     assert.equal(w.atToday, false); assert.equal(w.cut, day, `${h.id}: the strip veils the days after Day ${day}`);
     assert.equal(w.hereDay, day);
-    const ser = w.series.hvpg ?? w.series.asc!;
+    // (the PPG, not the HVPG: a course with a stent has no HVPG from the stent's day on, F-17)
+    const ser = w.series.ppg ?? w.series.asc!;
     assert.equal(ser.x[ser.x.length - 1], b.days[b.days.length - 1]!.day, `${h.id}: the days kept ahead are read, so a moment ahead has its own numbers`);
     const ahead = w.chapters.flatMap((c) => c.moments).filter((m) => m.future);
     assert.ok(ahead.length > 0 && ahead.every((m) => m.day >= day), `${h.id}: the moments ahead are after the figure's`);
