@@ -47,32 +47,30 @@ test('in the decks: slides on another lens show their key, every key is a lens t
   assert.ok(panels > 20, `panels (${panels})`);
 });
 
-test('the layer watches the key AND its hidden twin, and the controller never docks by the drawn size', async () => {
+test('the layer watches the drawn key alone: its form is the screen\'s, so its size never depends on where it stands (no hidden twin, no ladder: 2 Dec)', async () => {
   const { readFileSync } = await import('node:fs');
   const layer = readFileSync(new URL('../src/scene/labels/LabelLayer.tsx', import.meta.url), 'utf8');
   const ctl = readFileSync(new URL('../src/scene/labels/controller.ts', import.meta.url), 'utf8');
-  assert.match(layer, /keyLayer\.current\?\.querySelectorAll\('\.lb-key'\)/, 'the twin sits in the probe, outside the key wrap: the observer looks through the layer');
-  assert.match(layer, /keyMo\.observe\(h, \{ childList: true \}\)/);
-  assert.doesNotMatch(ctl, /keyNatural \?\? this\.keySize/, 'no fall-back to the drawn size');
+  assert.match(layer, /keyLayer\.current\?\.querySelector\('\.lb-key:not\(\.lb-key-out\)'\)/, 'the key as drawn, never the one fading out');
+  assert.doesNotMatch(layer, /lb-key-twin|lb-key-probe/, 'no hidden twin');
+  assert.doesNotMatch(ctl, /keyNatural|keyShort|keyLean/, 'the dock reads one size');
 });
 
-test('the key stands over the cards (its own layer), under the chrome, and a key too long for the pill\'s row never stands over the card\'s words', async () => {
+test('the key stands over the cards (its own layer), under the chrome, and it stands joined to the pill', async () => {
   const { readFileSync } = await import('node:fs');
   const css = readFileSync(new URL('../src/scene/labels/labels.css', import.meta.url), 'utf8');
   const layer = readFileSync(new URL('../src/scene/labels/LabelLayer.tsx', import.meta.url), 'utf8');
   assert.match(css, /\.lb-key-layer \{ z-index: calc\(var\(--z-cards, 10\) \+ 1\)/, 'above the cards (z 10), below the chrome (20)');
   assert.match(layer, /className="lb-layer lb-key-layer"/);
   // eyes on 943be61: the key was in the layer under the cards (z 5 against 10), so it was "there" in the DOM and never seen
-  const { dockKey } = await import('../src/scene/labels/key-dock.ts');
-  const { planLayout } = await import('../src/ui/layout/plan.ts');
+  const { dockKey, pillBox } = await import('../src/scene/labels/key-dock.ts');
   const vp = { w: 390, h: 844, safe: { top: 47, right: 0, bottom: 34, left: 0 } };
-  const words = planLayout(vp, [{ id: 'teach' as const, slot: 'words' as const, h: 300 }], 'words').cards.find((c) => c.slot === 'words')!.rect;
-  const d = dockKey({ vp, words, natural: { w: 340, h: 22 } });
-  assert.equal(d.at, 'above-pill');
-  assert.ok(d.box.y1 <= words.y - 6, 'above the card, clear of its name tab');
+  const d = dockKey({ vp, size: { w: 160, h: 40 } });
+  assert.equal(d.at, 'beside-pill');
+  assert.equal(d.box.x1, pillBox(vp).x0, 'joined to the pill, in the words card\'s foot (the layer is over the cards)');
 });
 
-test('the key stands where it reads best and only where it is needed (Mohammad, 22 Nov): a stream lens in its data card, a ramp in the story card\'s foot, on every slide that colours the figure', async () => {
+test('the key stands where it reads best and only where it is needed (Mohammad, 22 Nov): a stream lens in its data card, a ramp beside the slide pill, on every slide that colours the figure', async () => {
   assert.equal(keyPlace('origin'), 'card'); assert.equal(keyPlace('firstpass'), 'card');
   assert.equal(keyPlace('drop'), 'dock'); assert.equal(keyPlace('pressure'), 'dock'); assert.equal(keyPlace('velocity'), 'dock');
   let cards = 0, runs = 0, withFigure = 0;

@@ -8,7 +8,9 @@ import { copiedOf } from '../../decks/hp/deck.ts';
 import { figurePlan } from '../../ui/deck/figure-plan.ts';
 import { stationsOfTerms } from './stations.ts';
 import { useLabels } from './store.ts';
-import { KEY_LENSES, keyPlace } from './key.ts';
+import { KEY_LENSES, keyPlace, keyModel, keyNameShown } from './key.ts';
+import { keyRise } from './key-dock.ts';
+import type { Viewport } from '../../ui/layout/device.ts';
 import { DEFAULT_LENS, type LensId } from '../lenses/model.ts';
 import { shownLens } from '../lenses/in-view.ts';
 import { dataKeys, type DataAt } from '../../ui/cards/keep.ts';
@@ -77,6 +79,27 @@ export function keyHomes(i: KeyIn): { card: string | null; dock: string | null }
 /** The lens whose key is the first row of the data card at a stop (null: none). `cardStands`: the data card at this stop is the ladder kind. */
 export function cardKeyAt(stops: Stop[], i: number, pressed: string | null = null, cardStands = true): string | null {
   return keyHomes({ own: ownKeyAt(stops, i), buttons: hasLensButtons(stops, i), pressed, cardStands }).card;
+}
+/** Every lens whose key can stand beside the slide pill at a stop: the slide's own at each beat, and each lens its buttons can put on the figure (a stream lens stands in its
+ *  data card where that card stands, keyHomes). */
+export function dockLensesAt(stops: Stop[], i: number, cardStands: boolean): string[] {
+  const s = stops[i];
+  if (!s || s.kind !== 'slide') return [];
+  const own = Array.from({ length: Math.max(1, s.beats) }, (_, b) => keyAtStop(stops, i, b));
+  const pressed = (s.slide.controls?.compare?.opts ?? []).filter((o) => o.how === 'lens').map((o) => (o.own && !KEY_LENSES.includes(o.lens ?? '') ? own[0] : o.lens ?? null));
+  const docks = [
+    ...own.map((l) => keyHomes({ own: l, buttons: false, pressed: null, cardStands }).dock),
+    ...pressed.map((l) => (l ? keyHomes({ own: null, buttons: true, pressed: l, cardStands }).dock : null)),
+  ];
+  return [...new Set(docks.filter((l): l is string => !!l))];
+}
+/** How much taller the words card stands at a stop so the key beside its pill never covers its words (key-dock.ts keyRise), px: the most any key the slide can show asks
+ *  for. Decided before the card shows, so it never grows while it stands. */
+export function keyRiseAt(stops: Stop[], i: number, vp: Viewport, cardStands: boolean): number {
+  const s = stops[i];
+  if (!s || s.kind !== 'slide') return 0;
+  const controls = controlNamesOf(s.slide);
+  return Math.max(0, ...dockLensesAt(stops, i, cardStands).map((l) => { const m = keyModel(l, 'light')!; return keyRise(m, vp, keyNameShown(m.name, controls)); }));
 }
 /** A lens button was pressed: the lens goes to the one place its key stands (the labels' `pressed`, and the dock's key where the dock is its place). */
 export function pressLens(lens: string): void {

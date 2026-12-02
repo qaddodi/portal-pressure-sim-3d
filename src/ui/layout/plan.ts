@@ -110,6 +110,11 @@ export function columnOf(vp: Viewport, wordsH: number, dataH: number) {
 export const sidePillCentre = (vp: Viewport): number => { const b = sideBox(vp); return (b.figL + b.right) / 2; };
 
 export interface BarPlace { edge: 'foot' | 'card'; rect: Rect }
+/** The words card's column on a phone and an upright iPad, where the pill stands in the card's foot: its left edge and width (an upright iPad's card is 70% of the screen, centred). */
+export function cardColumn(vp: Viewport): { left: number; w: number } {
+  const tab = layoutOf(vp.w, vp.h) === 'tab', w = Math.round(vp.w * (tab ? 0.7 : 1) - (tab ? 0 : 16));
+  return { left: tab ? Math.round((vp.w - w) / 2) : Math.max(8, vp.safe.left), w };
+}
 /** Where the pill stands: lower right of a wide screen (2D `pzb-pill`), centred in the foot of the words' card on a phone, at its lower right on an upright iPad. */
 export function barOf(vp: Viewport): BarPlace {
   const { safe } = vp;
@@ -118,8 +123,7 @@ export function barOf(vp: Viewport): BarPlace {
     const cardBottom = vp.h - footReserve(vp) + 0;
     const phone = layout === 'stack', bh = phone ? BAR_H_PHONE : BAR_H, bw = phone ? PILL_W_PHONE : PILL_W, inset = phone ? PILL_CORNER : 13;
     const y = cardBottom - (phone ? PILL_CORNER : 12) - bh - credRow(vp);
-    const w = Math.round(vp.w * (layout === 'tab' ? 0.7 : 1) - (layout === 'tab' ? 0 : 16));
-    const left = layout === 'tab' ? Math.round((vp.w - w) / 2) : Math.max(8, safe.left);
+    const { left, w } = cardColumn(vp);
     // the lower right corner of the words card, inside it (an iPhone, as an upright iPad: Mohammad, 20 Nov)
     return { edge: 'card', rect: { x: left + w - inset - bw, y, w: bw, h: bh } };
   }
