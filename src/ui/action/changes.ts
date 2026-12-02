@@ -3,6 +3,7 @@
 import { DRUGS } from '../../engine/hales/portal/scenario.js';
 import { EDGES } from '../../engine/hales/portal/topology.js';
 import type { Params } from './params.ts';
+import { occlusionOf } from '../../clinical/occlusion.ts';
 
 export interface Change { key: string; label: string; remove: (q: Params) => void }
 
@@ -48,7 +49,7 @@ export function activeInterventions(p: Params | null | undefined): Change[] {
   // (the esophageal balloon goes on a tube whose gastric balloon is up: it comes off with it)
   if (p.balloonGas) put(worded('balloonGas', 'Gastric balloon', (q) => { q.balloonGas = false; q.balloonEso = false; }));
   if (p.balloonEso) put(worded('balloonEso', 'Esophageal balloon', (q) => { q.balloonEso = false; }));
-  for (const id in p.occluded) put(worded(`occ:${id}`, id === 'C5' ? 'BRTO (gastrorenal shunt occluded)' : `${edgeName(id)} occluded`, (q) => { delete q.occluded[id]; }));
+  for (const id in p.occluded) put(worded(`occ:${id}`, occlusionOf(id)?.change ?? `${edgeName(id)} occluded`, (q) => { delete q.occluded[id]; }));
   if (p.splanchnicTone !== 1) put(numbered('splTone', 'Splanchnic tone ×', '', p.splanchnicTone, 1, 2, (q) => { q.splanchnicTone = 1; }));
   if (p.meal > 0) put(worded('meal', 'After a meal', (q) => { q.meal = 0; }));
   if (p.systemicTone !== 1) put(numbered('sysTone', 'Systemic tone ×', '', p.systemicTone, 1, 2, (q) => { q.systemicTone = 1; }));

@@ -16,6 +16,10 @@ export const PROCEDURES = Object.freeze({
   paracentesis: { label: 'Paracentesis', long: 'Large-volume paracentesis' },
   // (the gastric varices' button in the scope's stomach view: owner, 2 Dec 2026, "Glue (cyanoacrylate)", not Band)
   glue: { label: 'Glue (cyanoacrylate)', long: 'Cyanoacrylate glue injection of gastric varices' },
+  // (the other things that close a vessel, 2 Dec 2026 audit: the slides' own plays and the Treat list's changes say them one way, src/clinical/occlusion.ts)
+  eusglue: { label: 'EUS coils and glue', long: 'EUS-guided coils and cyanoacrylate glue injection of gastric varices' },
+  shuntEmbolization: { label: 'Shunt embolization', long: 'Embolization of a spontaneous portosystemic shunt (coils, plug or sclerosant)' },
+  tipsCoils: { label: 'TIPS with coils', long: 'TIPS with coil embolization of the coronary vein' },
 });
 
 /** The button's words for a procedure. */

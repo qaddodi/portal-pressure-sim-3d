@@ -11,6 +11,8 @@ import { NETWORK, NETWORK_BY_ID } from '../../vessels/network.ts';
 import { type Centreline, centrelineOf } from '../../vessels/centreline.ts';
 import { smoothJoinsOn } from '../../vessels/join-mode.ts';
 import { DeviceObject, TAIL_UNITS, type DeviceTone } from '../device-object.ts';
+import { COIL_RINGS, coilLine, coilVessel, writeCoilRings } from '../coil-wire.ts';
+import { geo3 } from '../../procedures/route-placed.ts';
 import { DEVICE_SIDES, WIRE_SIDES, allocTube, makeRings, showRings, writeRings } from '../tube-rings.ts';
 import { FLASHBACK_K, flashbackEnv, flashbackFront } from '../flashback.ts';
 import { BALLOON_EDGE, CATH_EDGE, type EdgeRule } from '../edges.ts';
@@ -135,7 +137,7 @@ export class ProcCatheter {
   private readonly rings: DeviceObject[] = [];
   /** the portal hit's flashback: the needle's own length filled with portal blood (a sleeve of the needle's course in the portal vein's colour), never a flat ring */
   private readonly flashback: DeviceObject; private readonly flashbackGeo: BufferGeometry;
-  private readonly coil: DeviceObject | null; private readonly coilGeo: BufferGeometry | null; private readonly coilN = 120;
+  private readonly coil: DeviceObject | null; private readonly coilGeo: BufferGeometry | null; 
   private last: CatheterState = { ...CATHETER_IDLE };
   /** The last `set` showed the catheter (its parts fade in and out on their own: `group` stays drawn until the last of them is gone). */
   private active = false;
@@ -201,7 +203,7 @@ export class ProcCatheter {
     }
     // the coil of a TIPS that coils the coronary vein, curling on up the vein past the tip
     if (r.coilAt) {
-      this.coilGeo = allocTube(this.coilN, WIRE_SIDES);
+      this.coilGeo = allocTube(COIL_RINGS, WIRE_SIDES);
       this.coil = mk(this.coilGeo, 'platinum', 3, 'ink', 0.7);
     } else { this.coil = null; this.coilGeo = null; }
     this.set({ ...CATHETER_IDLE });
@@ -448,28 +450,21 @@ export class ProcCatheter {
     });
   }
 
-  /** The coil: pushed out of the tip, it curls on up the vein inside its walls and stays there (a helix on the vein's own centreline past the tip, eus-scope.js layCoil). */
+  /** The coil: pushed out of the tip, it curls on up the vein inside its walls and stays there. The same wire as the EUS coil's (coil-wire.ts: eus-scope.js layCoil on the vein's drawn course). */
   private layCoil(k: number, op: number): void {
-    const c = this.r3.route.coilAt!, geo = this.coilGeo!, N = this.coilN;
-    const lumen = this.r3.lumen(this.r3.tipD(1)), rs = (this.coilRings ||= makeRings(N));
-    const side = new Vector3(), tan = new Vector3(), pos = new Vector3();
-    for (let i = 0; i < N; i++) {
-      const u = i / (N - 1);
-      veinPoint(c.id, c.f, c.dir, COIL_REACH * u, pos, tan);
-      side.set(-tan.y, tan.x, 0).normalize();
-      const ang = u * Math.PI * 2 * 6, rr = lumen * 0.55;
-      rs[i]!.c.copy(pos).addScaledVector(side, Math.cos(ang) * rr).addScaledVector(Z, Math.sin(ang) * rr * 0.4);
-      rs[i]!.t.copy(tan); rs[i]!.r = Math.max(this.rc * 0.3, 0.0012);
-    }
+    const c = this.r3.route.coilAt!, geo = this.coilGeo!, course = geo3()[c.id]?.cur;
+    if (!course) return;
+    const line = coilLine(k, coilVessel(course, c.f, this.r3.lumen(this.r3.tipD(1)) * UNITS_PER_SCENE, c.dir));
+    if (line.length < 2) return;
+    const rs = (this.coilRings ||= makeRings(COIL_RINGS));
+    writeCoilRings(rs, line, course, TIER_Z[NETWORK_BY_ID.get(c.id)?.tier ?? 'net']);
     writeRings(geo, rs, WIRE_SIDES);
-    showRings(geo, 0, Math.round(k * (N - 1)), WIRE_SIDES);
+    showRings(geo, 0, line.length - 1, WIRE_SIDES);
     this.lit.add(this.coil!); this.coil!.setAlpha(op);
   }
   private coilRings: ReturnType<typeof makeRings> | null = null;
 }
 
-/** How far the coil runs on up the vein, in figure units (eus-scope.js COIL_PATH_HALF). */
-const COIL_REACH = 16;
 const Z = new Vector3(0, 0, 1);
 /** A point and direction `len` figure units from share f along vein `id`, going with its drawn course (dir +1) or against it (-1), in the scene. */
 export function veinPoint(id: string, f: number, dir: number, len: number, pos: Vector3, tan: Vector3): void {

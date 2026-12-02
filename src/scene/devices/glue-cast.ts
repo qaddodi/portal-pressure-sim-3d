@@ -13,6 +13,7 @@ import { geo3 } from '../procedures/route-placed.ts';
 import { EUS_GLUE_ROUTE, EUS_GLUE_TARGET, coilReach, layCoil, pointOn } from './probes/copied/eus-scope.copied.js';
 import { DeviceObject } from './device-object.ts';
 import { inVesselPass } from '../compositor.ts';
+import { COIL_RINGS, coilLine, depthOn, writeCoilRings, type CoilVessel } from './coil-wire.ts';
 import { DEVICE_SIDES, WIRE_SIDES, allocTube, makeRings, showRings, writeRings } from './tube-rings.ts';
 
 type P2 = [number, number];
@@ -40,22 +41,18 @@ function resample(c: readonly (readonly number[])[]): number[][] {
   }
   return out;
 }
-/** The depth of a figure point on the varix (scene units): its own course's at the nearest sample. */
-function depthOn(P: readonly number[][], x: number, y: number, flat: number): number {
-  let best = Infinity, z = flat;
-  for (const q of P) { const d = (q[0]! - x) ** 2 + (q[1]! - y) ** 2; if (d < best) { best = d; z = (q[2] ?? flat * U) / U; } }
-  return z;
-}
 /** How far the glue spreads along the varix each way from the needle's point once it has all gone in, as a share of the vessel's course (stage-cath.js GLUE_SPREAD). */
 export const GLUE_SPREAD = 0.3;
-/** The coil's samples at most (eus-scope.js COIL_N), and the cast's rings. */
-export const COIL_RINGS = 73, CAST_RINGS = 40;
+/** The cast's rings (the coil's are coil-wire.ts COIL_RINGS). */
+export const CAST_RINGS = 40;
 const COIL_RADIAL = WIRE_SIDES, CAST_RADIAL = DEVICE_SIDES;
 const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 const ease = (t: number): number => { const k = clamp01(t); return k * k * (3 - 2 * k); };
 
 /** The varix the glue goes into, as the 2D route lays it: C2's course, the needle's point on it, and the stretch of its centreline round the point (lumenPath). */
-export interface GlueVarix { id: string; f: number; rad: number; path: { x: Float64Array; y: Float64Array; tx: Float64Array; ty: Float64Array; n: number; at: number; step: number; len: number } }
+export interface GlueVarix extends CoilVessel { id: string }
+// (the coil's wire is coil-wire.ts's, shared with the TIPS's coil; kept exported here for the callers that read it with the glue)
+export { coilLine };
 export function glueVarix(rad = 0, geo: Record<string, { cur: number[][] }> = geoNow()): GlueVarix {
   const r: { glue?: GlueVarix & { rad: number } } = {};
   (EUS_GLUE_ROUTE as unknown as { after(r: object, geo: object): void }).after(r, geo);
@@ -77,17 +74,6 @@ export function castRange(col: number, g: Pick<GlueVarix, 'f' | 'rad' | 'path'>)
   const u1 = ease(col / 0.55), u2 = ease((col - 0.5) / 0.5);
   const lo1 = g.f + (cLo - g.f) * u1, hi1 = g.f + (cHi - g.f) * u1;
   return { lo: lo1 + (g.f - W - lo1) * u2, hi: hi1 + (g.f + W - hi1) * u2 };
-}
-
-/** The coil's wire as the 2D app lays it (eus-scope.js layCoil, run unchanged) once `k` (0..1) of it is out: its centreline in figure units, or [] when none is drawn (not out yet, or the lumen too narrow). */
-export function coilLine(k: number, g: GlueVarix): P2[] {
-  const V: number[] = [], draws: { first: number; count: number }[] = [];
-  const first = (layCoil as (...a: unknown[]) => number)({ coil: k }, g, () => [0, 0, 0], 0, 1, V, draws, 0);
-  if (first < 0 || !draws.length) return [];
-  const w = draws[0]!, out: P2[] = [];
-  // (each sample is two vertices of six numbers, either side of the centreline: its centre is their middle)
-  for (let i = 0; i < w.count / 2; i++) { const a = (w.first + 2 * i) * 6, b = a + 6; out.push([(V[a]! + V[b]!) / 2, (V[a + 1]! + V[b + 1]!) / 2]); }
-  return out;
 }
 
 /** The point 3D of a figure point on the varix's own plane. */
@@ -174,13 +160,8 @@ export class GlueCast {
       const line = coilLine(coil, g);
       this.coilN = line.length;
       if (line.length > 1) {
-        const rs = this.coilRings, r = Math.max(0.56 * 1.25 / U, 0.0012);
-        for (let i = 0; i < COIL_RINGS; i++) {
-          const j = Math.min(i, line.length - 1), q = line[j]!, a = line[Math.max(0, j - 1)]!, b = line[Math.min(line.length - 1, j + 1)]!;
-          // (the coil curls inside the varix, at the varix's own depth where it lies)
-          const zq = depthOn(this.course.P, q[0], q[1], this.z), za = depthOn(this.course.P, a[0], a[1], this.z), zb = depthOn(this.course.P, b[0], b[1], this.z);
-          rs[i]!.c.set(x3(q[0]), y3(q[1]), zq); rs[i]!.t.set((b[0] - a[0]) / U, -(b[1] - a[1]) / U, zb - za).normalize(); rs[i]!.r = r;
-        }
+        const rs = this.coilRings;
+        writeCoilRings(rs, line, this.course.P, this.z);
         writeRings(this.coilGeo, rs, COIL_RADIAL);
         showRings(this.coilGeo, 0, line.length - 1, COIL_RADIAL);
       }
