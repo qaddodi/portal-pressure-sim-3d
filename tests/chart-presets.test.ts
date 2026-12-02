@@ -1,7 +1,7 @@
 // The Chart's moves through time (WS3b, 2 Dec 2026): each preset's window is what its word says, zoom and pan never leave [2 s, the whole stay], and openChart sets what it is asked.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PRESETS, SEC, MIN_WIN, presetWindow, presetOf, visitWindow, atHead, toHead, keyMove, type Preset, type PresetView, type Win } from '../src/ui/bigtime/presets.ts';
+import { PRESETS, SEC, MIN_WIN, presetRow, presetWindow, presetOf, visitWindow, atHead, toHead, keyMove, type Preset, type PresetView, type Win } from '../src/ui/bigtime/presets.ts';
 import { zoomed, slid } from '../src/ui/bigtime/store.ts';
 import { openPatch } from '../src/ui/bigtime/open.ts';
 import { BT, spanWord } from '../src/ui/bigtime/words.ts';
@@ -78,5 +78,31 @@ test('the words: how long a stretch is, and the window in words', () => {
   assert.equal(spanWord(8 * 60 * SEC), '8 min');
   assert.equal(BT.range(12, 40), 'Days 12 to 40');
   assert.equal(BT.range(12 + 10 * SEC, 12 + 130 * SEC), 'Day 12 · 2 min');
-  assert.deepEqual(PRESETS.map((p) => p.word), ['10 s', '2 min', '1 h', 'Days', 'All']);
+  assert.deepEqual(PRESETS.map((p) => p.word), ['10 s', '2 min', '1 h', '7 days', 'All']);
+});
+
+test('the preset row: only the scales that are recorded, All always, and exactly one word chosen at every window', () => {
+  const words = (r: ReturnType<typeof presetRow>) => r.map((x) => x.word);
+  assert.deepEqual(words(presetRow(3 * 60 * SEC, null, null)), ['10 s', '2 min', 'All'], 'three minutes in');
+  assert.deepEqual(words(presetRow(null, null, null)), ['All'], 'nothing kept');
+  assert.deepEqual(words(presetRow(70, null, null)), ['10 s', '2 min', '1 h', '7 days', 'All']);
+  // every stay length x every way a window can be made: one word is on, and it is the right one
+  for (const len of [0, 5 * SEC, 3 * 60 * SEC, 3600 * SEC, 2, 7, 70, 400]) {
+    const wins: (Win | null)[] = [null, [0, len], [len * 0.5, len], [Math.max(0, len - 40 * SEC), len], [len / 3, len / 3 + 2 * SEC]];
+    const presets: (Preset | null)[] = [null, ...PRESETS.map((p) => p.id)];
+    for (const w of wins) for (const p of presets) {
+      const row = presetRow(len, w, w ? null : p);
+      assert.equal(row.filter((x) => x.on).length, 1, `len ${len} win ${w} preset ${p}: ${JSON.stringify(row)}`);
+      assert.ok(row.some((x) => x.preset === 'all'), 'All is always there');
+      // (every word is a number and a unit, or All)
+      for (const x of row) assert.ok(x.word === 'All' || /^\d+(\.\d)? (s|min|h|days?)( \d+ (s|min))?$/.test(x.word), x.word);
+    }
+  }
+});
+test('a window a hand made shows its own length in its place, and a window as long as the stay is All', () => {
+  const r = presetRow(70, [60, 60 + 40 * SEC], null);
+  assert.deepEqual(r.map((x) => x.word), ['10 s', '40 s', '2 min', '1 h', '7 days', 'All']);
+  assert.equal(r.find((x) => x.on)!.word, '40 s');
+  assert.equal(presetRow(70, [0, 70], null).find((x) => x.on)!.preset, 'all');
+  assert.equal(presetRow(70, [60, 61], '2m').find((x) => x.on)!.preset, '2m', 'a preset asked for stays chosen');
 });

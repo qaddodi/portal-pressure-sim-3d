@@ -63,7 +63,7 @@ test("headNow reads no model time of the frame (the model's clock is not the pap
   assert.ok(body.length > 200);
   assert.doesNotMatch(body, /\bf\??\.t\b/, 'headNow reads f.t');
   assert.doesNotMatch(body, /\.t \?\?/);
-  for (const file of ['slide/BeatCard.tsx', 'trace/OverTimePane.tsx']) {
+  for (const file of ['slide/BeatCard.tsx']) {
     const s = readFileSync(new URL(`../src/ui/tests/${file}`, import.meta.url), 'utf8');
     assert.doesNotMatch(s, /\(f\?\.t \?\? 0\)/, `${file} falls back to the model's clock`);
     assert.match(s, /feed\.headNow\(/, `${file} takes its head from the feed`);

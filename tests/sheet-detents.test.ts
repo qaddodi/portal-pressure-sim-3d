@@ -24,7 +24,7 @@ const FIXTURE = JSON.parse(read('tests/fixtures/tests-sheet-stops.json')) as Row
 const inCase = (bar: boolean) => useCase.setState({ ...CASE_OFF, phase: bar ? 'stop' : 'off' });
 
 test('the Tests sheet stands where it stood, to the pixel, on every phone and upright iPad, with and without a case bar, for every pane and organ at Peek, Half and Full', () => {
-  assert.ok(FIXTURE.length >= 400, 'the fixture covers 390x844, 375x667, 820x1180, 1024x1366, both case states, every pane');
+  assert.ok(FIXTURE.length >= 380, 'the fixture covers 390x844, 375x667, 820x1180, 1024x1366, both case states, every pane');
   for (const r of FIXTURE) {
     inCase(r.caseBar);
     const vp = SCREENS[r.screen]!, d = deviceClass(vp.w, vp.h);

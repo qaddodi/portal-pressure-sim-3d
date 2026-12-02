@@ -121,3 +121,32 @@ export function placeWords(ws: readonly AxisWord[], gap = 8): AxisWord[] {
   }
   return out;
 }
+
+/** A heartbeat, seconds. A pixel that holds more than about half of one cannot show the beat, so the line is smoothed there (owner, 2 Dec: smooth when very zoomed out). */
+export const BEAT_S = 0.8;
+/** seconds of time a pixel holds above which a pulsatile line is drawn as its mean (a faint trough-to-peak band behind it), not as the beats */
+export const SMOOTH_ABOVE_S_PER_PX = BEAT_S / 2;
+export const smoothFor = (secPerPx: number): boolean => secPerPx > SMOOTH_ABOVE_S_PER_PX;
+/** the seconds of time a window of `span` stay days holds in each of `px` pixels */
+export const secPerPx = (span: number, px: number): number => (span * DAY_S) / Math.max(1, px);
+
+/**
+ * A band regrouped into buckets at least a pixel and at least three beats wide (a mean over three beats keeps about a tenth of one beat's swing).
+ * Each bucket's mean is the mean of its bins' means, its trough the lowest trough and its peak the highest peak, so no peak is lost. x is each bucket's centre.
+ */
+export function bucketBand(
+  x: ArrayLike<number>, lo: ArrayLike<number>, hi: ArrayLike<number>, mean: ArrayLike<number>, n: number, secPerPixel: number,
+): { x: number[]; lo: number[]; hi: number[]; mean: number[] } {
+  const out = { x: [] as number[], lo: [] as number[], hi: [] as number[], mean: [] as number[] };
+  if (n <= 0) return out;
+  const w = Math.max(secPerPixel, 3 * BEAT_S) / DAY_S, x0 = x[0]!;
+  let k = -1, sum = 0, cnt = 0, l = 0, h = 0;
+  const flush = () => { if (k >= 0 && cnt) { out.x.push(x0 + (k + 0.5) * w); out.mean.push(sum / cnt); out.lo.push(l); out.hi.push(h); } };
+  for (let i = 0; i < n; i++) {
+    const kk = Math.floor((x[i]! - x0) / w);
+    if (kk !== k) { flush(); k = kk; sum = 0; cnt = 0; l = Infinity; h = -Infinity; }
+    sum += mean[i]!; cnt++; if (lo[i]! < l) l = lo[i]!; if (hi[i]! > h) h = hi[i]!;
+  }
+  flush();
+  return out;
+}

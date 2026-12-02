@@ -85,3 +85,31 @@ test('the pictures are the 3D app\'s ten shots, laid in as JPEGs, each with the 
   for (const [name, f] of Object.entries<any>(edits.files)) for (const p of f.paragraphs) assert.ok(p.find3d, `${name} page ${p.page}: no find3d`);
   assert.equal(Object.keys(edits.pictures).length, 10);
 });
+
+// Root cause (2 Dec 2026, Mohammad's iPhone capture): the iPhone guide still said the bottom bar was "Treat, Tests, Search, Layers, Settings" a week after the app's bar read "Figure": a guide's words were checked
+// against other guide words and never against the app. The rule, for every guide and every control it names: each is a label the app really shows, read from the app's own tables.
+test('every control a guide names in bold is a label the app shows (the bar, the menu tabs, the Tests tabs, Settings, the vessel card), and the bar is listed as it stands', async () => {
+  const { UI } = await import('../src/ui/strings.generated.ts');
+  const { shortName, BUILT_PANES } = await import('../src/ui/tests/panes.ts');
+  const { SECTIONS } = await import('../src/ui/settings/rows.ts');
+  const { cardFor } = await import('../src/ui/action/cards.ts');
+  const labels = new Set<string>([
+    ...UI.menus.thumbTabs.map((t: { label: string }) => t.label), ...UI.menus.mainMenu.tabs.map((t: { label: string }) => t.label), 'Histories', ...BUILT_PANES.map((p) => shortName(p)),
+    ...SECTIONS.flatMap((s) => [...(s.title ? [s.title] : []), ...s.rows.map((r) => r.row.label)]),
+    ...(cardFor({ type: 'edge', id: 'PV_TRUNK' })?.verbs ?? []).map((v) => ('label' in v && typeof v.label === 'string' ? v.label : '')),
+  ]);
+  // (words a guide sets in bold that are not controls: a heading, the build tab, a picture of an icon, or the iPhone's own Share sheet)
+  const NOT_CONTROLS = new Set(['gear', 'PREVIEW', 'Add to Home Screen', 'Main menu', 'Shunt', 'iPhone or iPad:', 'On iPhone', 'Send']);
+  const heading = (s: string) => /^\d$/.test(s) || s.startsWith('http');
+  const bar = UI.menus.thumbTabs.map((t: { label: string }) => t.label).join(', ');
+  for (const f of FILES) {
+    const raw = read(f);
+    // (inline bold: the font is set in the same text block as the word; a heading's font is set in a block of its own, ending in ET)
+    const bold = [...raw.matchAll(/\/F2 [\d.]+ Tf([^()]*)\(((?:\\.|[^\\)])*)\) Tj/g)].filter((m) => !/\bET\b/.test(m[1]!)).map((m) => m[2]!.replace(/\\([()\\])/g, '$1'));
+    assert.ok(bold.length > 8, `${f}: the bold words are read`);
+    for (const b of bold) if (!heading(b) && !NOT_CONTROLS.has(b)) assert.ok(labels.has(b), `${f}: names "${b}", which the app does not show`);
+    const w = words(f), listed = /\(Treat, Tests, Search, ([\w ]+), Settings\)/.exec(w);
+    if (listed) assert.equal(`Treat, Tests, Search, ${listed[1]}, Settings`, bar, `${f}: the bar along the bottom is "${bar}" in the app`);
+    assert.ok(!/Layers/.test(w), `${f}: "Layers" is the figure's old name; the app says Figure`);
+  }
+});

@@ -1,15 +1,16 @@
 // Look closer opens the card in the state its label names (case/look-pane.ts, types.ts LookPane). Root of the bug (capture 0bc14020): `CaseLook` was { tool, label } and openLook only showed the pane,
 // so "Pressures across the stent" opened the IR card on Measure, a stent's "Doppler" sampled whatever vessel the probe stood on last (the portal vein), "Pressure over time" opened the 10 s
-// range on a pregnancy's days, and an HVPG look opened an empty tracing. The rule pinned here, for every course and every stop: a look that names a site or a mode opens in it.
+// window on a pregnancy's days, and an HVPG look opened an empty tracing. The rule pinned here, for every course and every stop: a look that names a site or a mode opens in it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HISTORIES } from '../src/ui/histories/index.generated.ts';
 import { COURSES } from '../src/ui/histories/courses.ts';
 import { PROBES } from '../src/ui/tests/doppler/copied/doppler-tables.copied.js';
-import { RANGES } from '../src/ui/tests/trace/model.ts';
+import { PRESETS } from '../src/ui/bigtime/presets.ts';
+import { useBig } from '../src/ui/bigtime/store.ts';
+import { useShell } from '../src/ui/shell/store.ts';
 import { applyLookPane, openLook, paneOf, RUNS_ON_OPEN, LIVE_ON_OPEN } from '../src/ui/case/look-pane.ts';
 import { useTests } from '../src/ui/tests/store.ts';
-import { useTrace } from '../src/ui/tests/trace/store.ts';
 import { useIr } from '../src/ui/tests/ir/store.ts';
 import { BUILT_PANES } from '../src/ui/tests/panes.ts';
 import type { CaseLook } from '../src/ui/case/types.ts';
@@ -36,10 +37,11 @@ test('a look that names a site or a mode opens in it: the stent, the vessel, the
       if (/stent/i.test(l.label)) assert.ok(l.pane?.stent, `${w}: the stent's pressures open on the TIPS tab`);
       else assert.ok(l.pane?.measure === true || !!l.pane?.watch, `${w}: the HVPG opens measuring, not an empty tracing (or a treatment to watch)`);
     }
-    if (l.tool === 'scope') assert.ok(RANGES.some(([id]) => id === l.pane?.range), `${w}: Over time opens on a range`);
+    if (l.tool === 'chart') assert.ok(PRESETS.some((p) => p.id === l.pane?.chart?.preset), `${w}: the Chart opens at a preset`);
+    assert.notEqual(l.tool, 'scope', `${w}: nothing opens Over time (WS6); the Chart is the home`);
     if (l.pane?.stent) assert.equal(l.tool, 'hvpg', `${w}: a stent tab is the IR card's`);
   }
-  assert.ok(all.some(({ l }) => l.pane?.range === 'days'), 'pregnancy\'s pressure over time opens on the days');
+  assert.ok(all.some(({ l }) => l.pane?.chart?.preset === 'days'), 'pregnancy\'s pressure over time opens the Chart at its days');
   assert.ok(all.some(({ l }) => l.pane?.probe === 'TIPS') && all.some(({ l }) => l.pane?.probe === 'RHV_IVC'), 'the stent\'s and Budd-Chiari\'s Doppler each sample their own vessel');
 });
 
@@ -56,12 +58,12 @@ test('the course table and the baked stops agree on every look\'s state', () => 
 test('opening a look sets the state it names through each pane\'s own store', async () => {
   const none = { tool: 'doppler', label: 'Doppler' } as CaseLook;
   await applyLookPane(none.pane);   // (a look with no state touches nothing)
-  const scope = { tool: 'scope', label: 'Pressure over time', pane: { range: 'days' } } as CaseLook;
-  useTrace.getState().setRange('beats');
-  openLook(scope);
+  const chart = { tool: 'chart', label: 'Pressure over time', pane: { chart: { preset: 'days' } } } as CaseLook;
+  useBig.getState().set({ preset: '10s', win: null });
+  openLook(chart);
   await new Promise((r) => setImmediate(r));
-  assert.equal(useTests.getState().pane, 'scope');
-  assert.equal(useTrace.getState().range, 'days');
+  assert.equal(useShell.getState().sheet, 'timeline', 'the Chart is up');
+  assert.equal(useBig.getState().preset, 'days', 'at the days');
   // an HVPG look asks the IR pane for the measurement (the pane starts it once it is up); the TIPS look is on the TIPS tab, not Measure
   useIr.setState({ view: 'tips', measureAsk: 0, measureServed: 0 });
   await applyLookPane({ measure: true });

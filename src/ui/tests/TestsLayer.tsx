@@ -1,5 +1,5 @@
 // The Tests card (2D dock.js "Instruments card"): a card on the right of a wide screen, a sheet over the foot of a phone or an upright iPad, with a row of tabs (Pressure, IR,
-// Doppler, Endoscopy, Ascites, FibroScan, Readouts, Trials; Over time lives under Pressure). Always in the page and fading; the instrument on show is remembered on the device.
+// Doppler, Endoscopy, Ascites, FibroScan, Readouts, Trials). Always in the page and fading; the instrument on show is remembered on the device.
 // The Tests button, the I key and the search commands open it through the shell's `tests` feature.
 import { SheetClip } from '../shell/SheetClip.tsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
@@ -7,14 +7,13 @@ import { PanelHead } from '../surface/PanelHead.tsx';
 import type { TabItem } from '../surface/Tabs.tsx';
 import { flushSync } from 'react-dom';
 import './tests.css';
-import './trace/trace.css';
 import './dock/dock-side.generated.css';
 import { useUi } from '../ui-store.ts';
 import { layoutOf, cardScale } from '../layout/rules2d.ts';
 import { registerFeature } from '../shell/features.ts';
 import { useTests } from './store.ts';
 import { PaneHost } from './Cv.tsx';
-import { TABS, PANE_ORDER, tabOf, shortName, tinyName, PANES, type PaneId } from './panes.ts';
+import { TABS, PANE_ORDER, shortName, tinyName, PANES, type PaneId } from './panes.ts';
 import { testsPlace, sideVars, HEAD_H, PEEK_H } from './place.ts';
 import { fitPlace } from './pane-need.ts';
 import { useTestsRoom } from './room.ts';
@@ -25,7 +24,6 @@ import { TAB_ICONS } from './copied/dock-words.copied.js';
 import { CompareLine } from './CompareLine.tsx';
 import { ReadoutsPane } from './ReadoutsPane.tsx';
 import { AbdomenPane } from './abdomen/AbdomenPane.tsx';
-import { PressureTab } from './trace/PressureTab.tsx';
 import { startFeed } from './feed.ts';
 import { notYet } from '../shell/words.ts';
 import { probeSelected, handOverStent } from './from-orders.ts';
@@ -57,6 +55,8 @@ import { Fade } from '../fade.tsx';
 
 // each instrument is its own file in its own folder (a thread works in one folder; the stubs say "not in the 3D app yet" until the instrument lands)
 // (the loaders are dock/lazy.ts's: one import each, so a tab touched, a card opened or an idle moment asks for the code before the pane is wanted)
+// (the Pressure tab is Along the circuit alone: the one pane, no switch)
+const ProfilePane = lazyRetry(() => import('./profile/ProfilePane.tsx').then((m) => ({ default: m.ProfilePane })));
 const IrPane = lazyRetry(() => LOADERS.hvpg().then((m) => ({ default: m.IrPane })));
 const DopplerPane = lazyRetry(() => LOADERS.doppler().then((m) => ({ default: m.DopplerPane })));
 const EndoPane = lazyRetry(() => LOADERS.endoscopy().then((m) => ({ default: m.EndoPane })));
@@ -74,8 +74,7 @@ const BUILT: Partial<Record<PaneId, (p: PaneProps) => ReactNode>> = {
   trials: () => <LazyBoundary><TrialsPane /></LazyBoundary>,
   readouts: (p) => <ReadoutsPane narrow={p.narrow} />,
   abdomen: (p) => <AbdomenPane square={p.square} />,
-  scope: (p) => <PressureTab own="scope" {...p} />,
-  profile: (p) => <PressureTab own="profile" {...p} />,
+  profile: (p) => <LazyBoundary height={p.plot}><ProfilePane {...p} /></LazyBoundary>,
   hvpg: (p) => <LazyBoundary height={p.plot}><IrPane {...p} /></LazyBoundary>,
   doppler: (p) => <LazyBoundary height={p.plot}><DopplerPane {...p} /></LazyBoundary>,
   endoscopy: (p) => <LazyBoundary height={p.plot}><EndoPane {...p} /></LazyBoundary>,
@@ -145,7 +144,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
   const split = !!second && canSplit;
   const vars = side ? sideVars(place.rect.w, bodyNow, split ? 2 : 1) : place.vars;
 
-  // the model's samples are kept from the first frame, open or not (2D: the Over time and Doppler traces record every frame from the start)
+  // the model's samples are kept from the first frame, open or not (2D: the Chart's record and the Doppler's trace start with the first frame)
   useEffect(() => { startFeed(); }, []);
   // every segmented control and tab row has one gliding piece (2D seg-glide.js)
   useEffect(() => runSegGlide(), []);
@@ -185,7 +184,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
 
   // the tab row never scrolls: a wide card shows the full names, a narrower one the short names, the tightest only the open tab's name (2D dock.js fitTabs). The one
   // panel head measures it and steps the names (surface/tab-fit.ts tabRow); in a tight row the tabs slide from where they stood (surface/Tabs.tsx).
-  const tab = tabOf(pane);
+  const tab = pane;
   const tabRef = useRef(tab);
   tabRef.current = tab;
 
@@ -223,7 +222,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
       tag: 'tests-swipe', scrollers: false,
       enabled: () => swipeOn(live.current),
       tabs: () => TABS,
-      open: () => tabOf(live.current.pane),
+      open: () => live.current.pane,
       ready: (id) => !need(id),
       width: () => bodyW.current,
       // (the neighbour is built beside the open pane in this same task, so the finger finds it)
@@ -296,9 +295,9 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
   } as CSSProperties;
   // the sizes 2D's dock hands its panes (dock.js sizeObserver: --plot-h, --square-size on the workspace)
   const card = { ['--plot-h' as string]: `${vars.plot}px`, ['--square-size' as string]: `${vars.square}px`, ['--instrument-w' as string]: `${place.rect.w}px` } as CSSProperties;
-  const slotOf = (id: PaneId) => (split && second && tabOf(second) === id ? 2 : 1);
+  const slotOf = (id: PaneId) => (split && second === id ? 2 : 1);
   const tabItems: TabItem[] = TABS.map((id) => {
-    const on = tab === id || (split && !!second && tabOf(second) === id);
+    const on = tab === id || (split && second === id);
     const icon = (TAB_ICONS as Record<string, string>)[id]!;
     return { id, label: shortName(id), short: tinyName(id), icon, title: PANES[id].name, selected: on, slot: on && split && second ? String(slotOf(id)) : '', controls: `pane-${id}` };
   });

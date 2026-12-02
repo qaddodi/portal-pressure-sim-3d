@@ -450,8 +450,7 @@ def mac(kind, d):
         S.add(f'<path d="M' + ' L'.join(f'{px + t * pw:.1f},{py + ph - v / 25 * ph:.1f}' for t, v in pts) + f'" fill="none" stroke="{INK}" stroke-width="3"/>')
         for t, v in pts: S.add(f'<circle cx="{px + t * pw:.1f}" cy="{py + ph - v / 25 * ph:.1f}" r="6" fill="{ramp(v)}" stroke="{INK}" stroke-width="1.5"/>')
         S.add(text(px, py + ph + 24, 'Splanchnic', 12.5, 500, INK3), text(px + pw, py + ph + 24, 'Right atrium', 12.5, 500, INK3, 'end'))
-        seg(S, 1084, y + 340, 220, ['Profile', 'Over time'], 0, 'over-time')
-        return S.svg([(1, 'tests'), (2, 'pressure-tab'), (3, 'over-time')])
+        return S.svg([(1, 'tests'), (2, 'pressure-tab')])
     if kind == 'ir':
         chrome(S, 'Clinically significant PH', 'Circuit'); circuit(S, 70, 250, 1.12, csph)
         panel_ir(S, 1066, 92, 356, csph)

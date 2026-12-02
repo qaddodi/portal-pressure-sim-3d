@@ -2,7 +2,7 @@
 // Pure. The words of the reading are typed once, here: the hidden-until-measured rules, the stent's hand-over and the severity bands come before any number, at every scale.
 import { fmt } from '../charts/fmt.ts';
 import { NOT_MEASURABLE, HV_STENTED, PSG, psgAtTarget } from '../../engine/hv-flag.ts';
-import { hvpgWordOf, sevTok } from '../tests/trace/model.ts';
+import { hvpgWordOf, sevTok } from '../charts/trace-shared.ts';
 import type { RecordReader } from '../record/index.ts';
 import { SEC, type Win } from './presets.ts';
 import { spanWord } from './words.ts';
