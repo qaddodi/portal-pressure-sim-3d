@@ -21,6 +21,13 @@ whose card said the iPhone reads "Embolization · DSRS" for the pair at 57%.
 
 Tests: `tests/menu-frame.test.ts` (every width and look), `tests/key-grid.test.ts`, `tests/card-head-edge.test.ts`, `tests/lint-rules.test.ts`.
 
-## Not yet (owner's call)
-The curve cards still name their dots with the older placement (a ring of spots, numbers and a key when crowded) and their cut-off tags over the plot. Moving them to names in columns and
-cut-offs on the axes is a look change across many slides, to be asked first.
+## The curve cards (built on claude/project-thread-mjm59m, waiting on the owner's pick)
+The recommended option, "names only, keep the tags": each curve card that names its dots names each place once, in a column one gap off its dot (on the side away
+from the plot's middle, its edge aligned to the column), slid up or down only to clear the lines, the other words and the dots, with a straight leader to the dot's rim
+(`sideLabels` in src/ui/charts/dot-labels.ts, used by src/ui/charts/curve/frame.ts). A name stands nearer its own dot than any other (give or take a line), its leader
+is at most six lines of type (ten only when no shorter way exists), never crosses a drawn line, a walk or another name. Over or under the dot is the fallback for a dot
+hemmed in at both sides. The cut-off tags (CSPH ≥10, the kPa cut-offs) are unchanged: they carry clinical words.
+
+Numbers and a key below stay as the last resort, only where no clear place exists: outflow up to 370 px (four dots in a strip one line tall), next-bleed on phones,
+and three cards on the narrowest phone (300 px). `tests/curve-dot-names.test.ts` walks every curve slide of every talk that names its dots at 300, 350, 370, 532
+and 790 px in every look, and pins that list (it only goes down).

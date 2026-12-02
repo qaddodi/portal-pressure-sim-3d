@@ -7,6 +7,7 @@ import type { Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
 import { measure } from '../measure.ts';
 import { keyGrid } from '../key-grid.ts';
+import { groupMarks, leadHitsBox, midline, nameLines, segsCross, sideLabels, type Box, type Placed } from '../dot-labels.ts';
 import { fitHeight, type Frame, type Shape, type TextShape } from '../scene.ts';
 import * as P from './curve-pure.generated.js';
 import { minusFixed } from '../looks2d/num.js';
@@ -33,7 +34,13 @@ export interface CurveSpec {
   /** the room the data card leaves the chart, px (2D --pz-room): the chart is never taller than it; absent or 0: none measured, or a stacked card */
   room?: number;
 }
-export interface CurveOut { frame: Frame; G: Any; fits: boolean; /** the dots' names cannot all stand close and clear (2D needSteps): the dots then carry numbers and a key names them */ crowded: boolean }
+export interface CurveOut {
+  frame: Frame; G: Any; fits: boolean;
+  /** the dots' names cannot all stand clear in their columns (dot-labels.ts sideLabels): the dots then carry numbers and a key names them, the last resort */
+  crowded: boolean;
+  /** where each place's name stands, its dots, and the plot (for tests/curve-dot-names.test.ts) */
+  names?: { placed: Placed[]; groups: { x: number; y: number; r: number; ms: { x: number; y: number; r: number; txt: string }[] }[]; dr: number };
+}
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const tokOf = (v: string) => v.replace(/^--/, '');
@@ -291,18 +298,6 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   const rr = Math.max(5, f * 0.45) + 2, ddr = dr + 2;
   const boxes: number[][] = [...(ok ? [xk ? [cx - 1.5, G.B - 0.8 * f, cx + 1.5, G.B] : [cx - 1.5, G.T - 0.4 * f, cx + 1.5, G.B]] : []),
     ...dotPts.flatMap((d) => d.at.filter(Boolean).map((p) => [p![0] - ddr, p![1] - ddr, p![0] + ddr, p![1] + ddr]))];
-  // whether the dots' names cannot all stand close and clear, as placeDotNames would put them with the case where it is now
-  let crowded = false;
-  {
-    const nd0 = dotPts.filter((d) => d.hasName && d.first);
-    if (nd0.length) {
-      const bx = [...(ok ? ls.flatMap((_: unknown, j: number) => (Number.isFinite(goal!.ys[j]) ? [[cx - rr, Yj(j)(goal!.ys[j] as number) - rr, cx + rr, Yj(j)(goal!.ys[j] as number) + rr]] : [])) : []),
-        ...dotPts.flatMap((d) => d.at.filter(Boolean).map((p) => [p![0] - ddr, p![1] - ddr, p![0] + ddr, p![1] + ddr]))];
-      const sp = P.placeDotNames(nd0.map((d) => ({ x: d.first![0], y: d.first![1], w: 1.08 * cw(d.full, f, true) })), f, ddr, { ...ob, boxes: bx, lines: ob.lines.map((q: Any) => ({ ...q, w: 3 })) });
-      crowded = P.namesCrowded(sp, f);
-    }
-  }
-
   // each line's name on the drawing beside its own line (with against): the first clear spot along it
   const lineNames: { j: number; x: number; y: number; anchor: string }[] = [];
   const named: boolean[] = [];
@@ -336,15 +331,27 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     boxes.push(p.box);
     say(wordShapes, p.x, p.y, q.text, lk('cv.cut', { rate: q.rate }), { anchor: p.anchor });
   });
-  // each dot's name beside its first point
+  // each dot's name in a column one gap off its dot, slid up or down only to clear the lines and words, with a leader to the dot (owner's pick B, carried to
+  // the curve cards, 2 Dec 2026; dot-labels.ts sideLabels). Dots on one spot are named once, together ("Bands · Both"), never two words fighting for one place.
   const nd = dotPts.filter((d) => d.hasName && d.first), leads: Seg[] = [];
-  const spots = P.placeDotNames(nd.map((d) => ({ x: d.first![0], y: d.first![1], w: 1.08 * cw(d.txt, f, true) })), f, ddr, { ...ob, boxes, lines: ob.lines.map((q: Any) => ({ ...q, w: 3 })) });
-  nd.forEach((d, i) => {
-    const pl = spots[i];
-    if (pl.ok) say(wordShapes, pl.x, pl.y, d.txt, lk('cv.dname', { num: !!G.stepKey }), { anchor: pl.anchor });
-    if (pl.ok && pl.lead) { const ll = lk('cv.lead'); leadShapes.push({ k: 'line', x1: pl.lead[0], y1: pl.lead[1], x2: pl.lead[2], y2: pl.lead[3], pen: stroke(ll) }); }
-    if (pl.ok) { boxes.push(pl.box); if (pl.lead) leads.push(seg(pl.lead, 2)); }
+  const dn = lk('cv.dname', { num: !!G.stepKey }), dsz = dn.size ?? f, dw = dn.weight ?? 700;
+  const groups = groupMarks(nd.map((d) => ({ x: d.first![0], y: d.first![1], r: dr, txt: d.txt })));
+  const nameOb = { ...ob, boxes, lines: ob.lines.map((q: Any) => ({ ...q, w: 3 })) };
+  // (a leader is judged for crossings from its name to half a line short of its dot: the dot's own line runs by within a pixel or two of the dot's middle,
+  // and its walk joins there, so the last bit of every leader meets them, whatever side the name stands on)
+  const clear = (l: number[]) => { const dx = l[0]! - l[2]!, dy = l[1]! - l[3]!, d = Math.hypot(dx, dy), k = d > 0.5 * f ? (0.5 * f) / d : 0; return [l[0]!, l[1]!, l[2]! + dx * k, l[3]! + dy * k]; };
+  const own = (i: number) => (b: number[]) => groups[i]!.ms.some((m) => m.x >= b[0]! && m.x <= b[2]! && m.y >= b[1]! && m.y <= b[3]!);
+  const named2 = sideLabels(groups.map((g) => ({ x: g.x, y: g.y, r: g.r, lines: (room: number) => nameLines(g.ms.map((m) => ({ s: m.txt, weight: dw })), room, dsz) })),
+    { L: L + 1, R: R - 1, T: T - 1.3 * f, B: B - 0.15 * f }, f, dsz,
+    (box, lead, i) => P.boxScore(box, nameOb) + (lead ? ob.segs.filter((q: Seg) => (q.w == null || q.w === 2) && segsCross(clear(lead), q)).length
+      + boxes.filter((b) => !own(i)(b) && leadHitsBox(lead, b as Box)).length : 0));
+  named2.placed.forEach((p) => {
+    p.lines.forEach((ln, j) => say(wordShapes, p.x, midline(p.top + (j + 0.5) * p.lh, dsz), ln.s, { ...dn, weight: ln.weight }, { anchor: p.anchor }));
+    if (p.lead) { leadShapes.push({ k: 'line', x1: p.lead[0], y1: p.lead[1], x2: p.lead[2], y2: p.lead[3], pen: stroke(lk('cv.lead')) }); leads.push(seg(p.lead, 2)); }
+    boxes.push(p.box);
   });
+  // (a name with no clear place anywhere: the dots carry numbers and a key under the chart names them, the last resort)
+  const crowded = nd.length > 0 && !named2.ok;
   // `ends`: each line's value where the sweep starts and where it ends ("3.8" at no clot, "19.2" at full block), beside its own end point, so the slide's two numbers are read off the chart (capture af88a9c2)
   if (ser && t.ends) ls.forEach((l: Any, j: number) => {
     const ys = ser.ys[j], xs = lineX(j), Y = Yj(j);
@@ -395,7 +402,7 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   });
   const shapes: Shape[] = [...panelShapes, ...zoneShapes, ...gridShapes, ...cutShapes, ...xCutShapes, ...legendShapes, ...(G.ag && !fits ? altShapes : []), ...axisShapes, ...stepShapes, ...atShapes, ...walkShapes, ...lineShapes, ...leadShapes, ...dotShapes, ...wordShapes];
   // the walks sit under the lines in 2D's order (walks, arrows, lines, leads, dots, names): walks above are pushed with arrows; keep that order
-  return { frame: { w, h, shapes, label }, G, fits, crowded };
+  return { frame: { w, h, shapes, label }, G, fits, crowded, names: { placed: named2.placed, groups, dr } };
 }
 
 export function curveFrame(spec: CurveSpec, c: ChartCtx): CurveOut {
