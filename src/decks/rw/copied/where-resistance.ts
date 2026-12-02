@@ -1,8 +1,9 @@
 // Copied from src/ui/decks.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck "where-resistance" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const WHERE_RESISTANCE: CopiedDeck = {
+const WHERE_RESISTANCE_DATA: CopiedDeck = {
  "id": "where-resistance",
  "level": "advanced",
  "title": "Where is the resistance?",
@@ -612,3 +613,4 @@ export const WHERE_RESISTANCE: CopiedDeck = {
  "short": "Where is the resistance?",
  "head": "Find the resistance"
 };
+export const WHERE_RESISTANCE: CopiedDeck = expandFactsIn(WHERE_RESISTANCE_DATA);

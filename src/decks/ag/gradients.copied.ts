@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/ of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The deck as the 2D app holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
+import { expandFactsIn } from '../../clinical/expand.ts';
 
-export const GRADIENTS: CopiedDeck = {
+const GRADIENTS_DATA: CopiedDeck = {
  "id": "gradients",
  "level": "advanced",
  "title": "HVPG, PPG and EUS-PPG compared",
@@ -238,7 +239,7 @@ export const GRADIENTS: CopiedDeck = {
    "site": "sin",
    "title": "In obese MASLD cirrhosis the HVPG can read <10 mmHg with a PPG ≥12 mmHg",
    "line": "Some of the resistance is thought to be presinusoidal; the model puts it in the portal tracts. The HVPG is {hvpg}, the EUS-PPG {eus} and the PPG {ppg}.",
-   "notes": "In MASLD cirrhosis that presinusoidal part lies in the portal venules and the perisinusoidal fibrosis, which the WHVP does not capture. The HVPG then underestimates the true portal pressure gradient by a few mmHg: Baveno VIII 2.5 and AASLD 2024 statement 5 both say so for obese and MASLD or NASH cirrhosis. The HVPG alone would therefore classify him as free of CSPH. An HVPG ≥10 mmHg still marks a higher risk of decompensation (Baveno VIII 2.5), and an HVPG just <10 mmHg does not rule out CSPH in this case. A direct portal pressure measurement, by PPG or EUS-PPG, includes the presinusoidal component.",
+   "notes": "In MASLD cirrhosis that presinusoidal part lies in the portal venules and the perisinusoidal fibrosis, which the WHVP does not capture. The HVPG then underestimates the true portal pressure gradient by a few mmHg: Baveno VIII 2.5 and AASLD 2024 statement 5 both say so for obese and MASLD or NASH cirrhosis. The HVPG alone would therefore classify him as free of CSPH. An HVPG {fact:csph.hvpg} still marks a higher risk of decompensation (Baveno VIII 2.5), and an HVPG just <10 mmHg does not rule out CSPH in this case. A direct portal pressure measurement, by PPG or EUS-PPG, includes the presinusoidal component.",
    "ask": [
     "An obese patient with MASLD cirrhosis has an HVPG of 9 mmHg and small varices. What may the HVPG miss?",
     "Presinusoidal resistance. The true gradient may be higher, so the HVPG does not rule out CSPH."
@@ -479,3 +480,4 @@ export const GRADIENTS: CopiedDeck = {
   }
  ]
 };
+export const GRADIENTS: CopiedDeck = expandFactsIn(GRADIENTS_DATA);

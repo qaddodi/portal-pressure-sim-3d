@@ -1,8 +1,9 @@
 // Copied from src/ui/decks.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck "recompensation" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const RECOMPENSATION: CopiedDeck = {
+const RECOMPENSATION_DATA: CopiedDeck = {
  "id": "recompensation",
  "level": "advanced",
  "title": "Decompensation and recompensation",
@@ -52,7 +53,7 @@ export const RECOMPENSATION: CopiedDeck = {
    "title": "Compensated cirrhosis with CSPH",
    "cite": "Baveno VIII 3.15",
    "vignette": "A 47-year-old man with alcohol-associated cirrhosis drinks about eight drinks a day. He has never had ascites or variceal bleeding, and his platelets are 90,000/µL.",
-   "line": "The HVPG is {hvpg}, which is {>=10 mmHg}: CSPH, with no ascites or variceal bleeding. Baveno VIII recommends starting carvedilol now; here it is withheld to show the natural history.",
+   "line": "The HVPG is {hvpg}, which is {fact:csph.hvpg|pill}: CSPH, with no ascites or variceal bleeding. Baveno VIII recommends starting carvedilol now; here it is withheld to show the natural history.",
    "notes": "Source: Baveno VIII 3.15. Clinically significant portal hypertension identifies the patients at risk of decompensation. The nonselective beta-blocker (NSBB) is given to prevent decompensation, and Baveno VIII also advises treating the cause. Untreated, the disease progresses.",
    "ask": [
     "What does Baveno VIII advise for compensated cirrhosis with CSPH?",
@@ -78,11 +79,11 @@ export const RECOMPENSATION: CopiedDeck = {
    "kicker": "Compensated",
    "site": "sin",
    "title": "He is at the second of four stages",
-   "line": "An HVPG of {hvpg} is {>=10 mmHg}: compensated cirrhosis with CSPH. Ascites would move him to the third stage, and recompensation is the way back.",
+   "line": "An HVPG of {hvpg} is {fact:csph.hvpg|pill}: compensated cirrhosis with CSPH. Ascites would move him to the third stage, and recompensation is the way back.",
    "notes": "Source: Baveno VIII Fig. 2, 3.1 to 3.3, 4.1, 7.4. Compensated cirrhosis means no decompensation now or before, and it has two stages, without and with CSPH (3.2). Other markers place a patient in the second stage too: a liver stiffness measurement (LSM) ≥25 kPa (only in viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; the stiffness pathway covers other cases), varices or portosystemic collaterals. The first decompensation is clinically evident ascites, variceal bleeding or overt hepatic encephalopathy (3.3); further decompensation, the fourth stage, is a second decompensating event (ascites, bleeding, OHE or jaundice) or, after a first ascites, ≥3 large-volume paracenteses within 1 year, SBP or HRS-AKI; after a variceal bleed, rebleeding; after OHE, recurrent OHE (4.1). Recompensation runs back from the decompensated stages: the cause removed, controlled or suppressed, no ascites off diuretics and no HE off treatment for >6 consecutive months, no rebleeding if bleeding was a decompensating event, and Child–Pugh A5 or A6 (7.4). The next slides take him down to the third and back.",
    "ask": [
     "What separates the two stages of compensated cirrhosis?",
-    "Whether clinically significant portal hypertension (CSPH) is present: an HVPG ≥10 mmHg, or an LSM ≥25 kPa (viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; otherwise the stiffness pathway), varices or collaterals (Baveno VIII 3.2)."
+    "Whether clinically significant portal hypertension (CSPH) is present: an HVPG {fact:csph.hvpg}, or an LSM {fact:lsm.rulein} (viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; otherwise the stiffness pathway), varices or collaterals (Baveno VIII 3.2)."
    ]
   },
   {
@@ -167,7 +168,7 @@ export const RECOMPENSATION: CopiedDeck = {
    "site": "sin",
    "title": "Sodium restriction and diuretics control the ascites",
    "line": "Spironolactone, furosemide and moderate sodium restriction reduce the ascites to {asc} in a month.",
-   "notes": "Moderate sodium restriction means about 2 g/day of sodium (5 g of salt), and this regimen treats grade 2 ascites; the doses are increased stepwise to a maximum of 400 mg/day of spironolactone and 160 mg/day of furosemide. Weight loss should not exceed about 0.5 kg/day without peripheral edema. Monitor the serum sodium, potassium and creatinine. An NSBB, preferably carvedilol, is also advised with ascites and varices, but this case leaves it out. Baveno VIII advises dose reduction or discontinuation when the systolic pressure stays <90 mmHg (or the MAP <65 mmHg) or AKI develops, and restarting it when these resolve.",
+   "notes": "Moderate sodium restriction means about 2 g/day of sodium (5 g of salt), and this regimen treats grade 2 ascites; the doses are increased stepwise to a maximum of 400 mg/day of spironolactone and 160 mg/day of furosemide. Weight loss should not exceed about 0.5 kg/day without peripheral edema. Monitor the serum sodium, potassium and creatinine. An NSBB, preferably carvedilol, is also advised with ascites and varices, but this case leaves it out. Baveno VIII advises dose reduction or discontinuation when the systolic pressure stays {fact:carvedilol.hold.sbp} (or the MAP {fact:carvedilol.hold.map}) or AKI develops, and restarting it when these resolve.",
    "ask": [
     "What are the maximum daily doses of spironolactone and furosemide?",
     "400 mg of spironolactone and 160 mg of furosemide."
@@ -347,7 +348,7 @@ export const RECOMPENSATION: CopiedDeck = {
    "kicker": "Recompensation",
    "site": "sin",
    "title": "Recompensating, but CSPH has not resolved",
-   "line": "Stopping carvedilol requires confirmed resolution of CSPH. His HVPG is {hvpg}, which is {>=10 mmHg}, and his liver stiffness is {lsm}: CSPH persists, so carvedilol is indicated.",
+   "line": "Stopping carvedilol requires confirmed resolution of CSPH. His HVPG is {hvpg}, which is {fact:csph.hvpg|pill}, and his liver stiffness is {lsm}: CSPH persists, so carvedilol is indicated.",
    "notes": "Source: Baveno VIII 7.15 to 7.19. CSPH may resolve over time in a recompensated patient (7.15); the rule on stopping carvedilol is 7.18 (weak). Resolution is confirmed by an HVPG <10 mmHg measured off carvedilol (7.16). Noninvasively, an LSM <10 kPa, or <15 kPa with a spleen stiffness measurement (SSM) <25 kPa, may rule CSPH out, and an LSM >25 kPa may rule it in (7.19). Varices and collaterals may stay after CSPH resolves, so they prove nothing either way (7.17). He has never taken carvedilol, so his HVPG is already an off-drug reading. Neither test clears him: his spleen stiffness is {ssm}. The chart that follows shows why the pressure stays high.",
    "ask": [
     "An HVPG measured off carvedilol is 7 mmHg. May the drug be stopped?",
@@ -470,7 +471,7 @@ export const RECOMPENSATION: CopiedDeck = {
    "kicker": "Summary",
    "site": "sin",
    "title": "He is recompensating, but his HVPG stays ≥10 mmHg",
-   "line": "Ascites moved him up the curve and a year of abstinence brought him back: LSM {lsm}, platelets {plt}, HVPG {hvpg}. That is where he began, still {>=10 mmHg}.",
+   "line": "Ascites moved him up the curve and a year of abstinence brought him back: LSM {lsm}, platelets {plt}, HVPG {hvpg}. That is where he began, still {fact:csph.hvpg|pill}.",
    "notes": "Liver stiffness on the x-axis, the HVPG and the platelets on the y-axis: the model's cirrhosis from mild to severe, each point settled for a year. The dots are his visits. At the first ascites he was at an HVPG of {hvpg@ascites}, an LSM of {lsm@ascites} and platelets of {plt@ascites}; the way back ran down the same curve. Recompensation moves the patient back along the curve, not off it, and it does not mean CSPH has resolved. Baveno VIII defines recompensation by the clinical criteria (7.4), and says CSPH may resolve over time (7.15), confirmed by an HVPG <10 mmHg measured off carvedilol (7.16); carvedilol is stopped only once that is confirmed (7.18). In the model CSPH persists off diuretics, so the NSBB would continue. Varices may persist after CSPH has resolved, so their presence does not show that CSPH persists (7.17). (Baveno VIII 7.4, 7.15 to 7.18, Fig. 2.) One model patient per point; real patients vary far more.",
    "ask": [
     "He has recompensated, with an HVPG still ≥10 mmHg. What about the beta-blocker?",
@@ -530,3 +531,4 @@ export const RECOMPENSATION: CopiedDeck = {
  "short": "Decompensation and recovery",
  "head": "Recompensation"
 };
+export const RECOMPENSATION: CopiedDeck = expandFactsIn(RECOMPENSATION_DATA);

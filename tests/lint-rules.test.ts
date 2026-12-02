@@ -102,6 +102,14 @@ test('long-line: a new line over the limit is caught, existing ones are tolerate
   assert.deepEqual(judgeLongLines({}, { 'src/scene/gone.ts': 4 }).gone, ['src/scene/gone.ts'], 'an allowance whose file is clean (or gone) is a prompt to drop it');
 });
 
+test('long-line: a clinical fact token counts as the words it prints, so moving a number into the table never makes a line long', () => {
+  // (a fact token is longer than its text: the line is judged as the reader sees it)
+  const body = (n: number) => `"line": "${'w'.repeat(n)} {fact:nsbb.response.primary} and {fact:csph.hvpg|pill}.",`;
+  const fits = LONG_LINE - '"line": "'.length - ' ≥10% and {≥10 mmHg}.",'.length;
+  assert.deepEqual(longLines([{ path: 'src/decks/say/x.ts', text: body(fits) }]), {}, 'printed, the line is exactly at the limit');
+  assert.deepEqual(longLines([{ path: 'src/decks/say/x.ts', text: body(fits + 1) }]), { 'src/decks/say/x.ts': 1 }, 'one more printed character is a long line');
+});
+
 test('long-line: the repo has no more long lines than scripts/lint-long-lines.json allows', () => {
   const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) && !e.name.endsWith('.d.ts') ? [`${dir}/${e.name}`] : []);
   const files = walk('src').map((path) => ({ path, text: readFileSync(path, 'utf8') }));

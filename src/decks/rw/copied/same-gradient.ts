@@ -1,8 +1,9 @@
 // Copied from src/ui/decks.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck "same-gradient" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const SAME_GRADIENT: CopiedDeck = {
+const SAME_GRADIENT_DATA: CopiedDeck = {
  "id": "same-gradient",
  "level": "advanced",
  "title": "Same gradient, different patient",
@@ -315,3 +316,4 @@ export const SAME_GRADIENT: CopiedDeck = {
  "short": "Same gradient, different patient",
  "head": "Same gradient"
 };
+export const SAME_GRADIENT: CopiedDeck = expandFactsIn(SAME_GRADIENT_DATA);

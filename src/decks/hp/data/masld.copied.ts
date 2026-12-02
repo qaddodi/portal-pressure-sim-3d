@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/*.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const DECK: CopiedDeck = {
+const DECK_DATA: CopiedDeck = {
  "id": "masld",
  "level": "advanced",
  "title": "MASLD and portal hypertension",
@@ -36,7 +37,7 @@ export const DECK: CopiedDeck = {
  "checks": [
   [
    "A woman with MASLD cirrhosis and a BMI of 35 has an HVPG of 11 mmHg and a PPG of 14 mmHg. Which measurement better reflects the true gradient, and does the HVPG still count?",
-   "The PPG: in MASLD cirrhosis the HVPG can underestimate the gradient. An HVPG ≥10 mmHg still goes with a higher risk of decompensation."
+   "The PPG: in MASLD cirrhosis the HVPG can underestimate the gradient. An HVPG {fact:csph.hvpg} still goes with a higher risk of decompensation."
   ],
   [
    "Why is an LSM of 27 kPa not enough to rule CSPH in at a BMI of 34?",
@@ -163,9 +164,9 @@ export const DECK: CopiedDeck = {
    ],
    "kicker": "The two gradients",
    "site": "sin",
-   "title": "An HVPG ≥10 mmHg still carries the risk",
+   "title": "An HVPG {fact:csph.hvpg} still carries the risk",
    "cite": "Baveno VIII 2.5",
-   "line": "An HVPG of {hvpg} is {>=10 mmHg}, which carries a significantly higher risk of decompensation. A lower HVPG carries a lower risk, but not none.",
+   "line": "An HVPG of {hvpg} is {fact:csph.hvpg|pill}, which carries a significantly higher risk of decompensation. A lower HVPG carries a lower risk, but not none.",
    "notes": "Baveno VIII 2.5 states both risks. Because the HVPG can underestimate the gradient in MASLD, a value just <10 mmHg does not exclude CSPH: in milder cirrhosis the PPG can remain high. On the plane, a dot above the dashed line is a PPG higher than the HVPG, and a dot to the right of the HVPG 10 line is CSPH whatever the PPG.",
    "ask": [
     "In MASLD cirrhosis with obesity the HVPG is 8 mmHg. Does that exclude an elevated portal pressure gradient?",
@@ -192,7 +193,7 @@ export const DECK: CopiedDeck = {
    "title": "At a BMI ≥30, a model that includes the BMI decides, not the 25 kPa rule",
    "cite": "Baveno VIII 1.14, 1.16",
    "line": "Her liver stiffness (LSM) is {lsm} and her platelets {plt}. The 25 kPa rule needs a BMI <30; a model that includes the BMI estimates the probability: ≥75% means CSPH.",
-   "notes": "The rule-in also covers viral and alcohol-associated disease. The models Baveno VIII names for MASLD with obesity are ANTICIPATE-NASH, built on LSM, platelet count and BMI, and NICER. The model has no BMI, so it shows the LSM and platelets and leaves the probability to the calculator. An LSM of 15 to 25 kPa is the indeterminate zone, where a model or spleen stiffness measurement (SSM) decides: an SSM >55 kPa rules CSPH in (1.16). Hers is below that cut-off, so the SSM tile does not decide her case.",
+   "notes": "The rule-in also covers viral and alcohol-associated disease. The models Baveno VIII names for MASLD with obesity are ANTICIPATE-NASH, built on LSM, platelet count and BMI, and NICER. The model has no BMI, so it shows the LSM and platelets and leaves the probability to the calculator. An LSM of 15 to 25 kPa is the indeterminate zone, where a model or spleen stiffness measurement (SSM) decides: an SSM {fact:ssm.rulein} rules CSPH in (1.16). Hers is below that cut-off, so the SSM tile does not decide her case.",
    "ask": [
     "A man with MASH, a BMI of 36 and an LSM of 27 kPa. Is CSPH ruled in?",
     "Not by the 25 kPa rule, which is for a BMI <30. ANTICIPATE-NASH decides: ≥75% means CSPH."
@@ -223,7 +224,7 @@ export const DECK: CopiedDeck = {
    "title": "Without CSPH, a falling LSM can be followed",
    "cite": "Baveno VIII 1.15, 2.6",
    "line": "An LSM of {lsm} with platelets of {plt} rules CSPH out. Without CSPH, Baveno VIII reads a large, confirmed fall in LSM as possible fibrosis regression.",
-   "notes": "The rule-out thresholds are an LSM ≤15 kPa and platelets ≥150,000/µL (Baveno VIII 1.15). LSM is measured fasting and confirmed on repeat measurement (1.4).",
+   "notes": "The rule-out thresholds are an LSM {fact:lsm.ruleout} and platelets {fact:lsm.ruleout.platelets} (Baveno VIII 1.15). LSM is measured fasting and confirmed on repeat measurement (1.4).",
    "ask": [
     "Which patients does the regression statement cover?",
     "Patients with MASLD-related cACLD without CSPH."
@@ -436,3 +437,4 @@ export const DECK: CopiedDeck = {
   }
  ]
 };
+export const DECK: CopiedDeck = expandFactsIn(DECK_DATA);

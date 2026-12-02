@@ -1,8 +1,9 @@
 // Copied from src/ui/decks.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck "shunts" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const SHUNTS: CopiedDeck = {
+const SHUNTS_DATA: CopiedDeck = {
  "id": "shunts",
  "level": "advanced",
  "title": "TIPS and shunts",
@@ -15,7 +16,7 @@ export const SHUNTS: CopiedDeck = {
  "checks": [
   [
    "An 8 mm TIPS is dilated to 10 mm. The PPG falls slightly further and hepatic portal perfusion falls. What did the extra 2 mm gain, and at what cost?",
-   "A small further fall in the gradient, at the cost of less hepatic portal perfusion, so hepatic encephalopathy and liver failure become more likely. That is why stents are usually 8 to 10 mm and not wider."
+   "A small further fall in the gradient, at the cost of less hepatic portal perfusion, so hepatic encephalopathy and liver failure become more likely. That is why stents are usually {fact:tips.stent.range} and not wider."
   ],
   [
    "A 72-year-old woman has refractory ascites and no heart failure. Is her age a reason to rule out a TIPS?",
@@ -365,7 +366,7 @@ export const SHUNTS: CopiedDeck = {
    "kicker": "The stent",
    "site": "sin",
    "title": "TIPS lowers the PPG below the 12 mmHg reference",
-   "line": "A covered 8 to 10 mm stent runs from a hepatic vein to the portal vein. The PPG falls to {ppg}, under the 12 mmHg reference for a variceal bleed. For her ascites the stent is small.",
+   "line": "A covered {fact:tips.stent.range} stent runs from a hepatic vein to the portal vein. The PPG falls to {ppg}, under the 12 mmHg reference for a variceal bleed. For her ascites the stent is small.",
    "notes": "Here the veins are the right hepatic and right portal veins, and the stent gives portal blood a low-resistance pathway to the systemic circulation. The PPG is measured before and after, and the variceal reference is from AASLD 2024. On Doppler the stent shows continuous flow toward the heart along its whole length; a marked fall or rise in velocity from the prior study suggests stenosis. The tiles compare with the same patient before TIPS. For recurrent ascites the stent is chosen small and widened only if the ascites persists (next slide).",
    "ask": [
     "What does Doppler show in a patent TIPS?",
@@ -593,3 +594,4 @@ export const SHUNTS: CopiedDeck = {
  "short": "TIPS and shunts",
  "head": "TIPS and shunts"
 };
+export const SHUNTS: CopiedDeck = expandFactsIn(SHUNTS_DATA);

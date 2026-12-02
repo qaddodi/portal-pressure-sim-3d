@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/ of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The deck as the 2D app holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
+import { expandFactsIn } from '../../clinical/expand.ts';
 
-export const ENCEPHALOPATHY: CopiedDeck = {
+const ENCEPHALOPATHY_DATA: CopiedDeck = {
  "id": "encephalopathy",
  "level": "core",
  "title": "Encephalopathy and shunting",
@@ -609,3 +610,4 @@ export const ENCEPHALOPATHY: CopiedDeck = {
   }
  ]
 };
+export const ENCEPHALOPATHY: CopiedDeck = expandFactsIn(ENCEPHALOPATHY_DATA);

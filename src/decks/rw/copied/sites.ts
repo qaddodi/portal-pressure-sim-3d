@@ -1,8 +1,9 @@
 // Copied from src/ui/decks.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck "sites" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const SITES: CopiedDeck = {
+const SITES_DATA: CopiedDeck = {
  "id": "sites",
  "level": "core",
  "title": "Sites and causes of portal hypertension",
@@ -321,7 +322,7 @@ export const SITES: CopiedDeck = {
    "title": "Sinusoidal obstruction syndrome (SOS): postsinusoidal resistance raises the HVPG",
    "vignette": "A 45-year-old woman, 21 days after myeloablative conditioning for allogeneic HSCT, has tender hepatomegaly, a 4% weight gain and new ascites. Her bilirubin is 2.1 mg/dL.",
    "line": "Sinusoidal endothelial injury raises resistance in the sinusoids and central veins, between the wedged and free positions, so the HVPG rises.",
-   "notes": "Formerly called veno-occlusive disease. The injury is toxic, and the sinusoidal endothelial cells slough. The usual presentation, within weeks of conditioning, adds jaundice to these findings. An HVPG ≥10 mmHg, measured at transjugular biopsy, strongly supports the diagnosis. The model shows an early stage, with an HVPG of about {hvpg}, just above that threshold. Causes: HSCT conditioning, oxaliplatin and pyrrolizidine alkaloids (bush teas).",
+   "notes": "Formerly called veno-occlusive disease. The injury is toxic, and the sinusoidal endothelial cells slough. The usual presentation, within weeks of conditioning, adds jaundice to these findings. An HVPG {fact:csph.hvpg}, measured at transjugular biopsy, strongly supports the diagnosis. The model shows an early stage, with an HVPG of about {hvpg}, just above that threshold. Causes: HSCT conditioning, oxaliplatin and pyrrolizidine alkaloids (bush teas).",
    "ask": [
     "Why does the HVPG rise in sinusoidal obstruction syndrome but not in schistosomiasis?",
     "In sinusoidal obstruction syndrome the resistance is in the sinusoids and central veins, between the wedged and free positions; in schistosomiasis it is in the portal tracts, upstream of them."
@@ -630,3 +631,4 @@ export const SITES: CopiedDeck = {
  "short": "Sites and causes",
  "head": "Sites and causes"
 };
+export const SITES: CopiedDeck = expandFactsIn(SITES_DATA);

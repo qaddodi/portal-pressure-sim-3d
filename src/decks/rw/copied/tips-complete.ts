@@ -1,8 +1,9 @@
 // Copied from src/ui/decks.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck "tips-complete" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const TIPS_COMPLETE: CopiedDeck = {
+const TIPS_COMPLETE_DATA: CopiedDeck = {
  "id": "tips-complete",
  "level": "advanced",
  "title": "TIPS: indication to follow-up",
@@ -15,7 +16,7 @@ export const TIPS_COMPLETE: CopiedDeck = {
  "checks": [
   [
    "A man bleeds from varices and banding controls it. He is Child–Pugh C 11 with a bilirubin of 6 mg/dL. Does the bilirubin rule out a preemptive TIPS?",
-   "No. Once he meets the criteria, a high bilirubin and the MELD score are not absolute contraindications (Baveno VIII 5.33). Place the stent within 72 hours, ideally within 24."
+   "No. Once he meets the criteria, a high bilirubin and the MELD score are not absolute contraindications (Baveno VIII 5.33). Place the stent within {fact:tips.window.max}, ideally within 24."
   ],
   [
    "A TIPS is placed for recurrent ascites. How is the result judged?",
@@ -222,7 +223,7 @@ export const TIPS_COMPLETE: CopiedDeck = {
    "kicker": "Choosing the patient",
    "site": "sin",
    "title": "A high bilirubin and MELD do not rule out a preemptive TIPS",
-   "line": "Place a covered TIPS within 72 hours, ideally within 24, to lower the PPG of {ppg}. Once he meets the criteria, bilirubin, MELD and age alone do not exclude it.",
+   "line": "Place a covered TIPS within {fact:tips.window.max}, ideally within 24, to lower the PPG of {ppg}. Once he meets the criteria, bilirubin, MELD and age alone do not exclude it.",
    "notes": "Baveno VIII 5.31 sets the criteria for a preemptive TIPS after esophageal or GOV1 bleeding: Child–Pugh C 10 to 13, or Child–Pugh B above 7 with active bleeding at the first endoscopy, or an HVPG of 20 mmHg or more at the time of the bleed, with a PTFE-covered stent. Figure 3 adds three conditions: age under 75, creatinine under 3 mg/dL and no heart failure, so a woman of 79 with the same Child–Pugh score is past the age limit and receives carvedilol with banding instead. Acute-on-chronic liver failure, overt encephalopathy and severe alcohol-associated hepatitis are not absolute contraindications either (5.33). If the window is missed, a TIPS within 2 weeks for Child–Pugh C or within 1 week for Child–Pugh B may still help (5.32). AASLD 2024 statement 32 gives the same Child–Pugh criteria; its text adds that mortality after an early TIPS is high when the MELD score is above 19, but still lower than with standard therapy. Statement 32 adds that if TIPS is not available locally, transfer to a center that can place one should be considered. The HVPG is a criterion here because it is measured before the stent; after the stent the reading is the PPG.",
    "ask": [
     "Which findings do not exclude a preemptive TIPS in a patient who meets the criteria?",
@@ -374,7 +375,7 @@ export const TIPS_COMPLETE: CopiedDeck = {
    "site": "sin",
    "title": "The stent reduces the ascites, but most portal blood now bypasses the sinusoids",
    "line": "Two months on, the ascites is {asc} and the PPG {ppg}; {shunt} of portal blood bypasses the liver, and sinusoidal flow has fallen to {liver} of normal.",
-   "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes 4 to 6 months, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A patient who has not cleared the ascites at 12 months despite a widely patent TIPS is referred for transplant evaluation. A covered stent of 8 to 10 mm gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of portal blood that bypasses the liver is called the shunt fraction.",
+   "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes 4 to 6 months, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A patient who has not cleared the ascites at 12 months despite a widely patent TIPS is referred for transplant evaluation. A covered stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of portal blood that bypasses the liver is called the shunt fraction.",
    "ask": [
     "What does a TIPS give up to clear ascites?",
     "Sinusoidal flow: part of the portal blood bypasses the liver."
@@ -749,9 +750,9 @@ export const TIPS_COMPLETE: CopiedDeck = {
    "site": "sin",
    "title": "Dilate the stent only as far as the ascites requires",
    "line": "At 12 mm the PPG is {ppg} and sinusoidal flow is {liver} of normal, with diminishing returns per millimeter. Baveno VIII advises stepwise dilation only if ascites persists.",
-   "notes": "Post-TIPS hepatic encephalopathy is more common with larger stents, older age and prior encephalopathy; liver failure is the feared complication when hepatic reserve is poor, as is heart failure. Baveno VIII aims for the smallest diameter that gives an adequate response (6.5); the stepwise dilation is 6.6. AASLD 2021 prefers a small-diameter covered stent, under 10 mm, because stents of 8 to 10 mm gave less encephalopathy without losing control of the ascites. Persistent hepatic encephalopathy can be treated by TIPS reduction. On the figure, colored by flow, the stent carries far more blood than the sinusoids. (Baveno VIII 6.5, 6.6.)",
+   "notes": "Post-TIPS hepatic encephalopathy is more common with larger stents, older age and prior encephalopathy; liver failure is the feared complication when hepatic reserve is poor, as is heart failure. Baveno VIII aims for the smallest diameter that gives an adequate response (6.5); the stepwise dilation is 6.6. AASLD 2021 prefers a small-diameter covered stent, under 10 mm, because stents of {fact:tips.stent.range} gave less encephalopathy without losing control of the ascites. Persistent hepatic encephalopathy can be treated by TIPS reduction. On the figure, colored by flow, the stent carries far more blood than the sinusoids. (Baveno VIII 6.5, 6.6.)",
    "ask": [
-    "Why are TIPS stents often left at 8 to 10 mm?",
+    "Why are TIPS stents often left at {fact:tips.stent.range}?",
     "To lower the gradient enough while preserving hepatic portal perfusion and limiting the risk of hepatic encephalopathy and heart failure."
    ]
   },
@@ -1511,3 +1512,4 @@ export const TIPS_COMPLETE: CopiedDeck = {
  "short": "TIPS: indication to follow-up",
  "head": "TIPS course"
 };
+export const TIPS_COMPLETE: CopiedDeck = expandFactsIn(TIPS_COMPLETE_DATA);

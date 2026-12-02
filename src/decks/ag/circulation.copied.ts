@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/ of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The deck as the 2D app holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
+import { expandFactsIn } from '../../clinical/expand.ts';
 
-export const CIRCULATION: CopiedDeck = {
+const CIRCULATION_DATA: CopiedDeck = {
  "id": "circulation",
  "level": "foundation",
  "title": "The portal circulation",
@@ -244,7 +245,7 @@ export const CIRCULATION: CopiedDeck = {
    "title": "In sinusoidal portal hypertension, the HVPG is above 5 mmHg",
    "vignette": "A 52-year-old man with hepatitis C cirrhosis comes to his first hepatology visit. He has never bled or had ascites, and his platelets are 90,000/µL.",
    "line": "In this case of compensated cirrhosis, the HVPG is {hvpg}. An HVPG >5 to <10 mmHg is subclinical; from 10 mmHg varices and ascites become possible and risk rises.",
-   "notes": "Portal hypertension is a portal pressure gradient >5 mmHg; in cirrhosis it is measured as the HVPG. An HVPG ≥10 mmHg is clinically significant portal hypertension (CSPH); the decompensation it makes possible includes variceal bleeding and encephalopathy as well as ascites. From about 12 mmHg the risk of variceal bleeding rises. In this cirrhotic liver the largest pressure drop is across the sinusoids. The HVPG measures that drop, so it defines portal hypertension only where the resistance is sinusoidal. In presinusoidal portal hypertension (portal vein thrombosis, schistosomiasis, portosinusoidal vascular disorder) the resistance lies upstream of the wedged pressure and the HVPG can be normal while the portal pressure is high.",
+   "notes": "Portal hypertension is a portal pressure gradient >5 mmHg; in cirrhosis it is measured as the HVPG. An HVPG {fact:csph.hvpg} is clinically significant portal hypertension (CSPH); the decompensation it makes possible includes variceal bleeding and encephalopathy as well as ascites. From about 12 mmHg the risk of variceal bleeding rises. In this cirrhotic liver the largest pressure drop is across the sinusoids. The HVPG measures that drop, so it defines portal hypertension only where the resistance is sinusoidal. In presinusoidal portal hypertension (portal vein thrombosis, schistosomiasis, portosinusoidal vascular disorder) the resistance lies upstream of the wedged pressure and the HVPG can be normal while the portal pressure is high.",
    "ask": [
     "What HVPG defines clinically significant portal hypertension?",
     "≥10 mmHg: from there varices and decompensation become possible, and the risk rises with the gradient."
@@ -275,8 +276,8 @@ export const CIRCULATION: CopiedDeck = {
    "kicker": "Definition",
    "site": "sin",
    "title": "CSPH is the second stage of compensated cirrhosis",
-   "line": "Compensated cirrhosis has two stages, defined by the HVPG. At {hvpg}, which is {>=10 mmHg}, this patient has CSPH. Ascites, variceal bleeding or overt hepatic encephalopathy would mark decompensation.",
-   "notes": "Source: Baveno VIII Fig. 2, 3.1 to 3.3. Cirrhosis is compensated while there is no current or past decompensation. The two stages are without and with clinically significant portal hypertension (CSPH). Besides the HVPG, CSPH is shown by a liver stiffness ≥25 kPa (only in viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; the stiffness pathway covers other cases), varices or collaterals. The ascites must be clinically evident; events after the first decompensation are further decompensation, with a higher mortality. He has never bled or had ascites, so he is compensated, at the second stage. The decompensation and recompensation talk follows the stages in order.",
+   "line": "Compensated cirrhosis has two stages, defined by the HVPG. At {hvpg}, which is {fact:csph.hvpg|pill}, this patient has CSPH. Ascites, variceal bleeding or overt hepatic encephalopathy would mark decompensation.",
+   "notes": "Source: Baveno VIII Fig. 2, 3.1 to 3.3. Cirrhosis is compensated while there is no current or past decompensation. The two stages are without and with clinically significant portal hypertension (CSPH). Besides the HVPG, CSPH is shown by a liver stiffness {fact:lsm.rulein} (only in viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; the stiffness pathway covers other cases), varices or collaterals. The ascites must be clinically evident; events after the first decompensation are further decompensation, with a higher mortality. He has never bled or had ascites, so he is compensated, at the second stage. The decompensation and recompensation talk follows the stages in order.",
    "ask": [
     "Which three events mark the end of compensated cirrhosis?",
     "Clinically evident ascites, variceal bleeding and overt hepatic encephalopathy (Baveno VIII 3.3)."
@@ -358,3 +359,4 @@ export const CIRCULATION: CopiedDeck = {
   }
  ]
 };
+export const CIRCULATION: CopiedDeck = expandFactsIn(CIRCULATION_DATA);

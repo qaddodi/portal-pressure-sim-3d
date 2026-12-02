@@ -16,6 +16,7 @@
 import type { Course } from './types.ts';
 import type { CaseLook } from '../case/types.ts';
 import { ANTIBIOTIC_LINE, BLEED, DIURETICS, diureticRung } from '../../clinical/source.ts';
+import { factText, factValue } from '../../clinical/facts.ts';
 
 /** The bleed's regimen (the drug, its dose and days, the antibiotic, the banding interval) is said in src/clinical/source.ts and nowhere else: a history's words are built from it, and
  *  tests/clinical-source.test.ts keeps the talks' words equal to it. Antibiotic prophylaxis is part of every variceal bleed's first hour (Baveno VIII 5.10 and 5.11 give the class; the dose and
@@ -61,8 +62,8 @@ export const COURSES: readonly Course[] = [
       { day: 70, id: 'bleed', act: 'bleed' },
       { day: 70, id: 'vasoactive', set: vasoOn, label: VASO.label, detail: `${vasoDetail('A vasoactive drug for the bleed:')} Three days.` },
       { day: 70, id: 'band', act: 'band', detail: 'Endoscopic band ligation at the first endoscopy.' },
-      { day: 73, id: 'tips', set: { drugs: { ...vasoOff, carvedilol: false }, tips: { on: true, d: 8 } },
-        detail: 'Pre-emptive, within 72 hours of the bleed: a patient at high risk of rebleeding. The beta-blocker is not needed with a TIPS.' },
+      { day: 73, id: 'tips', set: { drugs: { ...vasoOff, carvedilol: false }, tips: { on: true, d: factValue('tips.stent.default') } },
+        detail: `Pre-emptive, within ${factText('tips.window.max')} of the bleed: a patient at high risk of rebleeding. The beta-blocker is not needed with a TIPS.` },
     ],
     story: 'On carvedilol from Day {carvedilol}, the patient bled on Day {bleed}. A vasoactive drug and a band the same day, then a pre-emptive TIPS on Day {tips}.',
     path: 'Carvedilol, a bleed, banding, TIPS',
@@ -93,7 +94,7 @@ export const COURSES: readonly Course[] = [
       { day: 65, id: 'tap2', act: 'paracentesis', detail: `The fluid was back within ${DIURETICS.refractoryWeeks} weeks of the first tap, on the maximum diuretic doses.` },
       { day: 95, id: 'tap3', act: 'paracentesis', detail: `Back within ${DIURETICS.refractoryWeeks} weeks again, on the maximum diuretic doses.` },
       {
-        day: 110, id: 'tips', set: { tips: { on: true, d: 8 } },
+        day: 110, id: 'tips', set: { tips: { on: true, d: factValue('tips.stent.default') } },
         detail: `The fluid came back within ${DIURETICS.refractoryWeeks} weeks of every tap, on ${diureticRung(2)}: refractory ascites. A TIPS is considered, with transplant.`,
       },
     ],
@@ -170,7 +171,7 @@ export const COURSES: readonly Course[] = [
     quiet: ['sten:', 'albumin'],
     settle: 14,
     steps: [
-      { day: 10, id: 'tips', set: { tips: { on: true, d: 8 } }, detail: 'For ascites that diuretics did not control.' },
+      { day: 10, id: 'tips', set: { tips: { on: true, d: factValue('tips.stent.default') } }, detail: 'For ascites that diuretics did not control.' },
       { day: 140, id: 'doppler', note: { title: 'Doppler shows a narrowed TIPS', detail: 'Slow flow through the stent, and the fluid is coming back.', sev: 'caution' } },
     ],
     story: 'A TIPS on Day {tips} for fluid that diuretics did not control. Months later the stent narrows and the pressure and the fluid climb back; Doppler shows it on Day {doppler}.',
@@ -193,11 +194,12 @@ export const COURSES: readonly Course[] = [
     quiet: ['albumin'], settle: 8,
     steps: [
       { day: 10, id: 'bleed', act: 'bleed' },
-      { day: 10, id: 'vasoactive', set: vasoOn, label: VASO.label, detail: `${vasoDetail('A vasoactive drug until the TIPS:')} A restrictive transfusion (hemoglobin 7 to 8 g/dL) alongside.` },
+      { day: 10, id: 'vasoactive', set: vasoOn, label: VASO.label,
+        detail: `${vasoDetail('A vasoactive drug until the TIPS:')} A restrictive transfusion (hemoglobin ${factText('hb.transfuse.target')}) alongside.` },
       { day: 10, id: 'band', act: 'band', detail: 'Endoscopy within 12 hours: a spurting varix, banded. Active bleeding at endoscopy in a Child-Pugh B patient is a reason for a pre-emptive TIPS.' },
-      { day: 11, id: 'tips', set: { drugs: vasoOff, tips: { on: true, d: 8 } },
-        detail: 'A covered 8 mm TIPS within 24 hours of the bleed (Baveno VIII: within 72 hours, the sooner the better) for a Child-Pugh B patient who was bleeding at endoscopy. The vasoactive drug stops; no beta-blocker is needed with a TIPS.' },
-      { day: 45, id: 'confusion', note: { title: 'Confusion after the TIPS', detail: 'Hepatic encephalopathy, grade 2, in the first weeks: lactulose, titrated to two or three soft stools a day. The stent stays at 8 mm because it cleared.', sev: 'caution' } },
+      { day: 11, id: 'tips', set: { drugs: vasoOff, tips: { on: true, d: factValue('tips.stent.default') } },
+        detail: `A covered ${factText('tips.stent.default')} TIPS within 24 hours of the bleed (Baveno VIII: within ${factText('tips.window.max')}, the sooner the better) for a Child-Pugh B patient who was bleeding at endoscopy. The vasoactive drug stops; no beta-blocker is needed with a TIPS.` },
+      { day: 45, id: 'confusion', note: { title: 'Confusion after the TIPS', detail: `Hepatic encephalopathy, grade 2, in the first weeks: lactulose, titrated to two or three soft stools a day. The stent stays at ${factText('tips.stent.default')} because it cleared.`, sev: 'caution' } },
     ],
     story: 'A first variceal bleed, Child-Pugh B, still bleeding at endoscopy. A vasoactive drug and a band on Day {bleed}, a covered TIPS on Day {tips}. Confusion on Day {confusion} cleared with lactulose.',
     path: 'Bleed, band, TIPS the next day',

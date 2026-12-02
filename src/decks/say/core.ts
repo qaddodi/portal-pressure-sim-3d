@@ -2,8 +2,9 @@
 // The printed notes set it first, large, above the longer note (handout.ts); the Presenter view shows it under the title (presenter-link.ts).
 // Written against each slide's own words and Baveno VIII. A reading of the case is never typed here: say "on the card" and the room reads the live number.
 // tests/say-lines.test.ts holds every core slide to having one, short, with no typed reading and no word the human-writer list bans.
+import { expandFactsIn } from '../../clinical/expand.ts';
 
-export const SAY_CORE: Record<string, Record<string, string>> = {
+const SAY_CORE_DATA: Record<string, Record<string, string>> = {
   circulation: {
     inflow: 'The splenic and superior mesenteric veins join behind the pancreas, and the portal vein brings about three quarters of the liver\'s blood. Each color on the figure is a source.',
     series: 'Two capillary beds in series: gut and spleen first, then the sinusoids. Raise resistance anywhere downstream and every vein upstream feels it.',
@@ -38,11 +39,11 @@ export const SAY_CORE: Record<string, Record<string, string>> = {
     ssm: 'Spleen stiffness follows the portal pressure more closely than liver stiffness does. Read hers on the card beside her HVPG.',
     rules: 'Baveno VIII gives three zones from LSM and platelets: ruled out, ruled in, and the indeterminate zone in between.',
     path: 'Ask the room where she falls first. Then show the lit branches: her LSM and platelets on the first-visit algorithm.',
-    aasld: 'Neither rule applies, so she is indeterminate. ANTICIPATE, NICER or a spleen stiffness >55 kPa decides.',
-    a1: 'LSM ≤15 kPa with platelets ≥150,000/µL rules CSPH out. No carvedilol, no screening endoscopy; repeat both in a year.',
-    a2: 'LSM ≥25 kPa rules CSPH in without an HVPG. She starts carvedilol, and on carvedilol she needs no screening endoscopy.',
+    aasld: 'Neither rule applies, so she is indeterminate. ANTICIPATE, NICER or a spleen stiffness {fact:ssm.rulein} decides.',
+    a1: 'LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets} rules CSPH out. No carvedilol, no screening endoscopy; repeat both in a year.',
+    a2: 'LSM {fact:lsm.rulein} rules CSPH in without an HVPG. She starts carvedilol, and on carvedilol she needs no screening endoscopy.',
     a3: 'Neither rule applies to him. Baveno VIII suggests repeating in 12 months, or letting ANTICIPATE or spleen stiffness decide.',
-    a4: 'The 25 kPa rule needs a BMI <30. At a BMI of 36 his LSM cannot rule CSPH in; his spleen stiffness >55 kPa does.',
+    a4: 'The 25 kPa rule needs a BMI <30. At a BMI of 36 his LSM cannot rule CSPH in; his spleen stiffness {fact:ssm.rulein} does.',
     a5: 'A low LSM with big varices and a big spleen. That is vascular liver disease, and the stiffness zones simply do not apply.',
     heart: 'Congestion stiffens the liver as much as fibrosis does. Check the JVP and get an echo before you call it cirrhosis.',
     reliable: 'Measure fasting, confirm any value ≥10 kPa, and act on the most recent one. In alcohol-associated disease a 30% change matters.',
@@ -57,7 +58,7 @@ export const SAY_CORE: Record<string, Record<string, string>> = {
     redwale: 'Beyond the HVPG, three things predict a first bleed: a large varix, red wale marks, and Child–Pugh B or C.',
     primary: 'For high-risk varices, carvedilol or another NSBB prevents the first bleed. Band ligation is for the patient who cannot take one.',
     secondary: 'After a bleed it is both: an NSBB with banding to eradication. A TIPS comes in early for the high-risk bleed, or later for a rebleed on both.',
-    predesci: 'Carvedilol is for CSPH itself, to prevent decompensation, not just for large varices. Read his fall on the card: ≥10% is a response.',
+    predesci: 'Carvedilol is for CSPH itself, to prevent decompensation, not just for large varices. Read his fall on the card: {fact:nsbb.response.primary} is a response.',
     umbilical: 'The paraumbilical vein off the left portal vein and the rectal veins are the other escape routes. Caput medusae is the first one at the bedside.',
     nograd: 'Severe TR, ascites, no varices. Portal and systemic pressures are both high, so there is no gradient to drive collaterals.',
     relation: 'With an HVPG <10 mmHg the veins keep their size. Above that, varix size and wall stress climb together.',
@@ -70,7 +71,7 @@ export const SAY_CORE: Record<string, Record<string, string>> = {
     start: 'Carvedilol is the preferred NSBB at CSPH: it prevents decompensation and improves survival. We measured her HVPG only to show the fall.',
     scope: 'She takes an NSBB, so endoscopy would not change anything. Only a patient who cannot take one needs screening, unless LSM, platelets or spleen stiffness spare it.',
     ascites: 'Ascites and large varices on carvedilol. Keep it: it still prevents a first bleed, as long as her blood pressure holds.',
-    mapbleed: 'Now she bleeds. Read her blood pressure on the rail against the two hold thresholds: systolic <90 mmHg, MAP <65 mmHg.',
+    mapbleed: 'Now she bleeds. Read her blood pressure on the rail against the two hold thresholds: systolic {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}.',
     low: 'Either threshold, or HRS-AKI, means reduce or stop carvedilol. Any one of the three is enough.',
     restart: 'Two units later her pressure has recovered and she has no HRS-AKI. Restart carvedilol and titrate again.',
     evl: 'After a variceal bleed it is carvedilol plus banding, even though she was already on carvedilol. Her ascites also puts TIPS and transplant on the table.',
@@ -88,7 +89,7 @@ export const SAY_CORE: Record<string, Record<string, string>> = {
     donts: 'No factor VIIa, no tranexamic acid, hold anticoagulants, and band before reaching for clips or powder.',
     band: 'Endoscopy within 12 hours, sooner if he will not stabilize. Banding stops the bleeding, but the portal pressure is unchanged.',
     path: 'Banding controlled it. Now the algorithm asks one question: is he high risk for a preemptive TIPS?',
-    tips: 'Child–Pugh C 10 qualifies. A covered TIPS within 72 hours, ideally 24, cuts rebleeding and mortality.',
+    tips: 'Child–Pugh C 10 qualifies. A covered TIPS within {fact:tips.window.max}, ideally 24, cuts rebleeding and mortality.',
     controlled: 'A second patient: Child–Pugh B 8, no active bleeding at endoscopy, so no preemptive TIPS. Any rebleed before day 5 is treatment failure.',
     rebleed: 'Day 3, hematemesis again on octreotide with the bands in place. Watch the heart rate and pressure turn.',
     failure: 'This is treatment failure: bleeding not controlled, or rebleeding within 5 days. Resuscitate while you plan the next step.',
@@ -104,7 +105,7 @@ export const SAY_CORE: Record<string, Record<string, string>> = {
       + ' balloon-occluded retrograde transvenous obliteration (BRTO) to prevent the next bleed.',
     bands: 'Banding every 1 to 4 weeks to eradication shrinks the varices. The HVPG on the card does not fall.',
     slough: 'Ask the room: will they come back on banding alone? Yes; the pressure behind them never fell. Endoscopy 3 to 6 months after eradication, then every 6 to 12.',
-    nsbb: 'Carvedilol lowers the pressure behind the varices. After a bleed, a response is a fall of ≥20% or an HVPG ≤12 mmHg.',
+    nsbb: 'Carvedilol lowers the pressure behind the varices. After a bleed, a response is a fall of {fact:nsbb.response.secondary} or an HVPG {fact:nsbb.response.hvpg}.',
     secprop: 'Carvedilol with banding comes first. His ascites makes this a second decompensating event, so TIPS and transplant may be considered too.',
     both: 'Both together: banding shrinks the varices, carvedilol keeps the pressure down. Point out that closing a collateral nudges the HVPG back up.',
     held: 'Ten months later the varices have regrown far less than on banding alone. Surveillance endoscopy bands whatever returns.',
@@ -165,7 +166,7 @@ export const SAY_CORE: Record<string, Record<string, string>> = {
     bc: 'Postpartum, right upper quadrant pain, a big tender liver. Same high-SAAG, high-protein pattern, but a normal JVP: look at the hepatic veins.',
     map: 'Read the SAAG first, then the protein. Together they place the cause on this plane.',
     tense: 'Off diuretics four months, now tense ascites. The intra-abdominal pressure rises and the abdominal perfusion pressure falls.',
-    lvp: 'Drain it all in one session. More than 5 L removed calls for 6 to 8 g of albumin per liter.',
+    lvp: 'Drain it all in one session. More than 5 L removed calls for {fact:albumin.lvp.dose} of albumin per liter.',
     back: 'Two weeks later it is back, because the sinusoidal pressure and the sodium retention have not changed. He has had no diuretics, so this is not refractory.',
     diuretics: 'Spironolactone with furosemide and a 2 g sodium restriction. The ascites falls and creeps up only slowly.',
     refractory: 'Refractory means back within 4 weeks of LVP on maximum diuretics, or diuretics that cannot be given. His is not.',
@@ -208,3 +209,4 @@ export const SAY_CORE: Record<string, Record<string, string>> = {
     summary: 'Removing the cause lowered the pressure more than any drug. CSPH persists, so he takes a beta-blocker, and surveillance continues.',
   },
 };
+export const SAY_CORE: Record<string, Record<string, string>> = expandFactsIn(SAY_CORE_DATA);

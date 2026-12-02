@@ -2,14 +2,13 @@
 // The rule, for every talk: a beat monitor (tool trace/beats) whose slide's words give the blood pressure ({map} or "blood pressure") prints it beside the heart rate (tool.bp), so the words and the instrument show one set of numbers.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { AG_LOADERS } from '../src/decks/ag/raw.ts';
+import { HP_LOADERS } from '../src/decks/hp/raw.ts';
+import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
 
-const roots = ['src/decks/ag', 'src/decks/hp/data', 'src/decks/rw/copied'];
-const decks = roots.flatMap((r) => readdirSync(r).filter((f) => /\.ts$/.test(f)).map((f) => `${r}/${f}`)).flatMap((file) => {
-  const m = /CopiedDeck = (\{[\s\S]*?\n\});\s*(?:export const|$)/.exec(readFileSync(file, 'utf8'));
-  if (!m) return [];
-  try { return [JSON.parse(m[1]) as { id: string; slides: { id: string; line?: string; tool?: { kind?: string; range?: string; bp?: boolean } }[] }]; } catch { return []; }
-});
+// (read as the modules export them, with their facts filled in, not as source text: a deck's file may wrap its data, src/clinical/expand.ts)
+type Deck = { id: string; slides: { id: string; line?: string; tool?: { kind?: string; range?: string; bp?: boolean } }[] };
+const decks = (await Promise.all(Object.values({ ...AG_LOADERS, ...HP_LOADERS, ...RW_LOADERS }).map((load) => load()))) as unknown as Deck[];
 
 test('a beat monitor whose words give the blood pressure shows it', () => {
   let seen = 0;

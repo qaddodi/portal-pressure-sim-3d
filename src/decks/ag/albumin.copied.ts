@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/ of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The deck as the 2D app holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
+import { expandFactsIn } from '../../clinical/expand.ts';
 
-export const ALBUMIN: CopiedDeck = {
+const ALBUMIN_DATA: CopiedDeck = {
  "id": "albumin",
  "level": "advanced",
  "title": "Albumin: when to give it",
@@ -28,7 +29,7 @@ export const ALBUMIN: CopiedDeck = {
   ],
   [
    "How much albumin goes with a large-volume paracentesis of >5 L?",
-   "6 to 8 g for every liter of ascites removed, which is about 30 to 40 g after 5 L."
+   "{fact:albumin.lvp.dose} for every liter of ascites removed, which is about 30 to 40 g after 5 L."
   ],
   [
    "What albumin dose goes with antibiotics for SBP?",
@@ -79,7 +80,7 @@ export const ALBUMIN: CopiedDeck = {
      "**Spontaneous bacterial peritonitis**: 1.5 g/kg on day 1, 1 g/kg on day 3",
      "**AKI** >stage 1A: 1 g/kg a day for 2 days",
      {
-      "text": "**Large-volume paracentesis**: 6 to 8 g per liter removed",
+      "text": "**Large-volume paracentesis**: {fact:albumin.lvp.dose} per liter removed",
       "lit": true
      },
      "**HRS-AKI**, together with terlipressin"
@@ -91,7 +92,7 @@ export const ALBUMIN: CopiedDeck = {
    "site": "sin",
    "title": "Short-term albumin has four indications",
    "line": "Baveno VIII recommends albumin for SBP, AKI >stage 1A, large-volume paracentesis (LVP) and HRS-AKI with terlipressin. He has {asc} of ascites, so LVP comes first.",
-   "notes": "Source: Baveno VIII Table 3, the statements of earlier Baveno reports that remain valid. The HRS-AKI indication, with terlipressin, is statement 6.18. Baveno VIII and AASLD 2024 give no dose; the doses on the card are AASLD 2021: 1.5 g/kg on day 1 and 1 g/kg on day 3 for SBP, 1 g/kg a day for 2 days as the volume challenge in AKI, 6 to 8 g for every liter of ascites removed at paracentesis, and 1 g/kg on day 1 then a daily dose with terlipressin in HRS-AKI. Local protocols vary. The model has no infection and no kidney function, so the slides that follow show what it can: the serum albumin, the blood volume and the pressures.",
+   "notes": "Source: Baveno VIII Table 3, the statements of earlier Baveno reports that remain valid. The HRS-AKI indication, with terlipressin, is statement 6.18. Baveno VIII and AASLD 2024 give no dose; the doses on the card are AASLD 2021: 1.5 g/kg on day 1 and 1 g/kg on day 3 for SBP, 1 g/kg a day for 2 days as the volume challenge in AKI, {fact:albumin.lvp.dose} for every liter of ascites removed at paracentesis, and 1 g/kg on day 1 then a daily dose with terlipressin in HRS-AKI. Local protocols vary. The model has no infection and no kidney function, so the slides that follow show what it can: the serum albumin, the blood volume and the pressures.",
    "ask": [
     "Name the four indications for short-term albumin in cirrhosis.",
     "SBP, AKI beyond stage 1A, a large-volume paracentesis, and HRS-AKI together with terlipressin."
@@ -122,14 +123,14 @@ export const ALBUMIN: CopiedDeck = {
    "kicker": "Large-volume paracentesis",
    "site": "sin",
    "title": "Give albumin with large-volume paracentesis",
-   "line": "LVP drains the ascites to {asc}. After a paracentesis of more than 5 L, albumin is recommended at {6 to 8 g} per liter removed. His serum albumin ({salb}) is a separate reading and does not set the dose.",
+   "line": "LVP drains the ascites to {asc}. After a paracentesis of more than 5 L, albumin is recommended at {fact:albumin.lvp.dose|pill} per liter removed. His serum albumin ({salb}) is a separate reading and does not set the dose.",
    "notes": "Source: Baveno VIII Table 3. Albumin maintains the effective arterial blood volume after LVP. Without it, splanchnic vasodilation worsens over the following days, which can cause AKI, hyponatremia and faster reaccumulation of ascites (post-paracentesis circulatory dysfunction). The model has no kidneys, and its circulatory dysfunction needs removal of >5 L without albumin, so it shows the drainage and the serum albumin but no AKI. This dose is AASLD 2021's, as expert opinion; the risk of post-paracentesis circulatory dysfunction may rise above 8 L in one session. Baveno VIII and AASLD 2024 give no dose.",
    "ask": [
     "Why is albumin given with large-volume paracentesis, and how much?",
-    "It protects the effective arterial blood volume and renal function after LVP (Baveno VIII Table 3). The dose is 6 to 8 g for every liter removed when >5 L is drained."
+    "It protects the effective arterial blood volume and renal function after LVP (Baveno VIII Table 3). The dose is {fact:albumin.lvp.dose} for every liter removed when >5 L is drained."
    ],
    "procedure": "paracentesis",
-   "lineAhead": "LVP will drain 6 L. Above 5 L, albumin is recommended at {6 to 8 g} per liter removed: 36 to 48 g here. His serum albumin is a separate reading and does not set the dose."
+   "lineAhead": "LVP will drain 6 L. Above 5 L, albumin is recommended at {fact:albumin.lvp.dose|pill} per liter removed: 36 to 48 g here. His serum albumin is a separate reading and does not set the dose."
   },
   {
    "id": "long",
@@ -491,7 +492,7 @@ export const ALBUMIN: CopiedDeck = {
    "kicker": "Summary",
    "title": "What albumin changes",
    "line": "Albumin protects the circulation after LVP, may improve ascites control in selected patients who cannot have a TIPS, and goes with terlipressin in HRS-AKI. More volume raises the portal pressure. Each row is compared with the row named under it.",
-   "notes": "The four short-term indications also include SBP and AKI beyond stage 1A (Baveno VIII Table 3, 6.18). The long-term use is for recurrent or refractory ascites (6.10, weak). The doses for the short-term indications are from AASLD 2021: 6 to 8 g per liter removed at LVP, 1.5 g/kg then 1 g/kg for SBP, and 1 g/kg then a daily dose with terlipressin in HRS-AKI.",
+   "notes": "The four short-term indications also include SBP and AKI beyond stage 1A (Baveno VIII Table 3, 6.18). The long-term use is for recurrent or refractory ascites (6.10, weak). The doses for the short-term indications are from AASLD 2021: {fact:albumin.lvp.dose} per liter removed at LVP, 1.5 g/kg then 1 g/kg for SBP, and 1 g/kg then a daily dose with terlipressin in HRS-AKI.",
    "ask": [
     "Which of the four indications does the model show best?",
     "LVP and HRS-AKI, through the serum albumin and the pressures. It has no infection and no renal function."
@@ -499,3 +500,4 @@ export const ALBUMIN: CopiedDeck = {
   }
  ]
 };
+export const ALBUMIN: CopiedDeck = expandFactsIn(ALBUMIN_DATA);

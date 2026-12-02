@@ -1,0 +1,50 @@
+# The clinical facts table
+
+Every dose, duration, threshold and definition the app teaches is typed **once**, in `src/clinical/facts.ts`, with the statement it rests on. The talks, the say lines, About, the histories, the
+cards and the tests read it. It is to a clinical constant what the braces (`{hvpg}`) are to a model reading: you never type one. (Review of 2 Dec 2026, roadmap #13, findings F-15, F-16, F-18.)
+
+## Reading a fact
+
+| Where | How |
+|---|---|
+| A deck's words, a say line, About | `{fact:csph.hvpg}` prints the fact as running words (`≥10 mmHg`). `{fact:csph.hvpg\|pill}` prints it as the outlined cut-off the card has always drawn (`{≥10 mmHg}`, parsed by `src/ui/text/tokens.ts`). |
+| Code (a history, a card) | `factText('csph.hvpg')`, `factValue('csph.hvpg')`, `factPill('csph.hvpg')` from `src/clinical/facts.ts`. |
+| Where the engine also holds the number | The fact's value **is** the engine's (it imports `pressure-cuts.js`, `lsm-cuts.js`, `ssm-cuts.js`), and its text is built from it. The words and the model cannot disagree; the engine copy is never edited. |
+
+A token is filled in once, where the data is defined: every deck file (`src/decks/{ag,hp/data,rw/copied}`), the say tables and About keep their data constant exactly as it was (`const X_DATA = { … };`, so the
+tests that read a deck's source still parse it) and export `expandFactsIn(X_DATA)` (`src/clinical/expand.ts`). So whatever reads a deck (the presenter, the baked charts, the export, a test) reads the finished
+words. A token that names no fact is an error at load, never a blank.
+**The HVPG talk is the exception** (`src/decks/hp/data/hvpg.copied.ts`, with `src/decks/hvpg.copied.ts`): it is part of the boot entry, whose file ceiling (`tests/boot-entry.test.ts`, 990) has no room for the table's
+two files, so it still types its numbers and they are counted in the allowances below. Loading that talk lazily would free it; until then, do not put a token in it (the "no token reaches a reader" test fails if you do).
+
+## What a fact carries
+
+`text` (exactly what prints), `value` and `unit`, `means` (one plain sentence, what a reviewer signs), `source` (document, the statement as the app cites it, and `quote`: the source's own
+words, or `null` until someone has copied them), `also` (sources named in speaker notes only: Baveno VIII is the only guideline named on screen), `check` and `guard`.
+
+`check` is honest about how far the source has been read: `unchecked` (cited, never read against the final text; most facts at the start), `matches-pre-proof` (read in the Baveno VIII accepted
+pre-proof and it says this; needs a `quote`), `citation-unverified` (the number is established, the table or statement named for it could not be found: EDU-06) and `conflict` (the app disagrees
+with itself or the source; the `note` says where, and the owner rules). The test prints every conflict with the run.
+
+## The two ratchets (`scripts/clinical-guard.mjs`, `tests/clinical-facts.test.ts`)
+
+1. **Typed forms.** Each fact's `guard` is the words around its number that make it that fact (`fall of ≥10%`, `<90 mmHg`). A file under `src/` may hold at most the count in
+   `tests/clinical-typed-allow.json`, which is 0 for a file not listed. A surface that has been migrated is at 0.
+2. **Every other clinical quantity** on a surface that carries clinical words (the talks, the say lines, the histories, About, the handout; `WORD_SURFACES`): a number with a clinical unit that
+   is not a reading's brace and not a fact token counts against `tests/clinical-numbers-allow.json` per file. A file may not gain one, and a new file starts at none.
+
+Both lists only go down. When you remove typed forms: `node scripts/clinical-guard.mjs --update`. When the test says a number is over its allowance, the fix is never to raise the allowance:
+add the number to the table (with its source), then read it with `{fact:key}`. `node scripts/clinical-guard.mjs` lists what is over and what is under.
+
+## Adding or changing a fact
+
+1. Add the key to `FACTS` (lower-case words and dots: `carvedilol.hold.sbp`). Say what it means in one sentence, cite the statement the way the slides do, set `check` truthfully, and write the `guard`.
+2. Replace every typed form with `{fact:key}` (or `factText` in code). Print the decks before and after (`npm run export:lectures -- all --notes`): the words must not move.
+3. Lower the allowances (`node scripts/clinical-guard.mjs --update`). An unused fact fails the test, so a fact the table holds is a fact some words print.
+4. **Changing a value is a clinical decision, not an edit.** It is the owner's ruling; the sign-off below shows the change as unreviewed.
+
+## Reviewer sign-off (for the outside hepatologist and IR review, EDU-13)
+
+`src/clinical/signoff.json` maps a key to `{ "name", "date": "YYYY-MM-DD", "hash" }`, where `hash` is the first 12 hex characters of the sha256 of the fact's JSON as the reviewer read it. A
+sign-off for a key that is not in the table, or whose hash no longer matches, fails the test, so a changed fact shows as unreviewed until the reviewer reads it again. The test run prints the
+count of unreviewed facts: that list, by key, is the reviewer's worklist.

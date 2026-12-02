@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/ of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The deck as the 2D app holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
+import { expandFactsIn } from '../../clinical/expand.ts';
 
-export const ASCITES: CopiedDeck = {
+const ASCITES_DATA: CopiedDeck = {
  "id": "ascites",
  "level": "advanced",
  "title": "Ascites: why it forms and how it is treated",
@@ -24,7 +25,7 @@ export const ASCITES: CopiedDeck = {
   ],
   [
    "How much albumin is given with large-volume paracentesis?",
-   "6 to 8 g per liter of ascites removed, when >5 L is removed."
+   "{fact:albumin.lvp.dose} per liter of ascites removed, when >5 L is removed."
   ],
   [
    "When is ascites called refractory?",
@@ -524,11 +525,11 @@ export const ASCITES: CopiedDeck = {
    "delta": "tense",
    "kicker": "Large-volume paracentesis",
    "title": "Give albumin with a paracentesis of >5 L",
-   "line": "LVP drains the whole 6 L, and the portal pressure falls slightly. When >5 L is removed, give {6 to 8 g} of albumin per liter of ascites removed.",
+   "line": "LVP drains the whole 6 L, and the portal pressure falls slightly. When >5 L is removed, give {fact:albumin.lvp.dose|pill} of albumin per liter of ascites removed.",
    "notes": "In the model, albumin raises the serum albumin and the plasma oncotic pressure, and the ascites reaccumulates more slowly on \"Ascites returns in two weeks\". The model shows only the albumin: the serum albumin tile rises from 2.4 g/dL. It has no renin, serum sodium or renal function, which is where post-paracentesis circulatory dysfunction shows, and in patients the heart rate and blood pressure barely change, so there is no button to compare with and without albumin. For this LVP of about 6 L, give about 35 to 45 g of 20% albumin, during or after the procedure; it prevents post-paracentesis circulatory dysfunction better than saline or synthetic colloids. For <5 L, albumin is optional. LVP is safe in a single session of a few hours. The slight fall in portal pressure comes from the lower IAP, and the variceal pressure falls with it. After removal of >5 L, splanchnic vasodilation worsens and the effective arterial blood volume falls over the following days: post-paracentesis circulatory dysfunction, with a rise in plasma renin, hyponatremia, AKI and faster reaccumulation of ascites.",
    "ask": [
     "Why give albumin rather than saline after a 6 L paracentesis, and how much?",
-    "It prevents post-paracentesis circulatory dysfunction better: less AKI, less hyponatremia, slower reaccumulation. About 36 to 48 g, at 6 to 8 g per liter of ascites removed."
+    "It prevents post-paracentesis circulatory dysfunction better: less AKI, less hyponatremia, slower reaccumulation. About 36 to 48 g, at {fact:albumin.lvp.dose} per liter of ascites removed."
    ],
    "procedure": "paracentesis"
   },
@@ -737,7 +738,7 @@ export const ASCITES: CopiedDeck = {
    "kicker": "Complications",
    "title": "Monitor every patient with ascites for four complications",
    "line": "Perform a diagnostic paracentesis on every admission to exclude SBP. HRS-AKI calls for terlipressin with albumin. The model has no kidneys, infection or serum sodium, so this card lists them.",
-   "notes": "Spontaneous bacterial peritonitis: the admission paracentesis applies to every patient admitted with decompensation (Baveno VIII Table 3); antibiotics are started promptly and short-term albumin is given in SBP, in AKI above stage 1A and after large-volume paracentesis (Table 3). The ascitic PMN cut-off and the albumin dose for LVP are on the earlier slides. Hepatorenal syndrome with acute kidney injury (HRS-AKI): terlipressin (Baveno VIII 6.18) is preferably given as a continuous infusion starting at 2 to 3 mg in 24 hours, which causes fewer adverse events than boluses (6.19), and norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not tolerated (6.20); transplant evaluation follows. Serum sodium is monitored on terlipressin because of the risk of hyponatremia (5.9). After an episode of SBP, antibiotic prophylaxis should be considered to prevent a recurrence (6.21), and it is stopped if the patient recompensates (6.22). In further decompensation a PPI is withdrawn unless there is a clear indication (6.24). Hepatic hydrothorax, usually right-sided, is treated as ascites, with a TIPS when it is refractory; a chest tube is avoided. Nonselective beta-blockers are dose-reduced or stopped when the systolic pressure stays <90 mmHg or AKI develops. Any of these is a reason to consider liver transplantation.",
+   "notes": "Spontaneous bacterial peritonitis: the admission paracentesis applies to every patient admitted with decompensation (Baveno VIII Table 3); antibiotics are started promptly and short-term albumin is given in SBP, in AKI above stage 1A and after large-volume paracentesis (Table 3). The ascitic PMN cut-off and the albumin dose for LVP are on the earlier slides. Hepatorenal syndrome with acute kidney injury (HRS-AKI): terlipressin (Baveno VIII 6.18) is preferably given as a continuous infusion starting at 2 to 3 mg in 24 hours, which causes fewer adverse events than boluses (6.19), and norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not tolerated (6.20); transplant evaluation follows. Serum sodium is monitored on terlipressin because of the risk of hyponatremia (5.9). After an episode of SBP, antibiotic prophylaxis should be considered to prevent a recurrence (6.21), and it is stopped if the patient recompensates (6.22). In further decompensation a PPI is withdrawn unless there is a clear indication (6.24). Hepatic hydrothorax, usually right-sided, is treated as ascites, with a TIPS when it is refractory; a chest tube is avoided. Nonselective beta-blockers are dose-reduced or stopped when the systolic pressure stays {fact:carvedilol.hold.sbp} or AKI develops. Any of these is a reason to consider liver transplantation.",
    "ask": [
     "A man with ascites is admitted with confusion. What is the first test?",
     "A diagnostic paracentesis, to exclude spontaneous bacterial peritonitis and other infection."
@@ -909,3 +910,4 @@ export const ASCITES: CopiedDeck = {
   }
  ]
 };
+export const ASCITES: CopiedDeck = expandFactsIn(ASCITES_DATA);

@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/ of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The deck as the 2D app holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
+import { expandFactsIn } from '../../clinical/expand.ts';
 
-export const CARVEDILOL: CopiedDeck = {
+const CARVEDILOL_DATA: CopiedDeck = {
  "id": "carvedilol",
  "level": "advanced",
  "title": "Carvedilol, from the first visit to stopping",
@@ -20,7 +21,7 @@ export const CARVEDILOL: CopiedDeck = {
   ],
   [
    "A man with CSPH takes carvedilol. Does he need a screening endoscopy?",
-   "No. Endoscopy would not change his management (Baveno VIII 3.18). Only a patient who cannot take an NSBB needs endoscopy, unless LSM <20 kPa with platelets ≥150,000/µL, or spleen stiffness (SSM) <40 kPa."
+   "No. Endoscopy would not change his management (Baveno VIII 3.18). Only a patient who cannot take an NSBB needs endoscopy, unless LSM {fact:lsm.spare} with platelets {fact:lsm.ruleout.platelets}, or spleen stiffness (SSM) {fact:ssm.spare}."
   ],
   [
    "After a bleed her blood pressure is {map@low} and she takes carvedilol. What now, and when is it restarted?",
@@ -90,7 +91,7 @@ export const CARVEDILOL: CopiedDeck = {
    "site": "sin",
    "title": "An LSM of 12 kPa with normal platelets: no CSPH to treat",
    "line": "Her liver stiffness (LSM) is {lsm} and her platelet count {plt}, ruling out CSPH. Carvedilol does not prevent decompensation without CSPH, so LSM is repeated in a year.",
-   "notes": "Source: Baveno VIII 1.15, 3.16. The rule-out thresholds are an LSM ≤15 kPa with platelets ≥150,000/µL. She has cirrhosis, so the cause is treated: weight loss, glycemic control and ultrasound every 6 months for HCC surveillance. The chart shows the first visit as Baveno VIII draws it, lit for her own LSM and platelet count.",
+   "notes": "Source: Baveno VIII 1.15, 3.16. The rule-out thresholds are an LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets}. She has cirrhosis, so the cause is treated: weight loss, glycemic control and ultrasound every 6 months for HCC surveillance. The chart shows the first visit as Baveno VIII draws it, lit for her own LSM and platelet count.",
    "ask": [
     "A woman with compensated cirrhosis has an LSM of 12 kPa and platelets of 160,000/µL. Does she need carvedilol?",
     "No. CSPH is ruled out, and an NSBB does not prevent decompensation without CSPH. Repeat LSM in 12 months."
@@ -137,11 +138,11 @@ export const CARVEDILOL: CopiedDeck = {
    "kicker": "First visit",
    "site": "sin",
    "title": "Two years later, LSM rules in CSPH",
-   "line": "Her LSM is now {lsm}, which meets {>=25 kPa}, with platelets of {plt}. CSPH is ruled in without HVPG measurement, and carvedilol is started. The next slide shows the algorithm.",
+   "line": "Her LSM is now {lsm}, which meets {fact:lsm.rulein|pill}, with platelets of {plt}. CSPH is ruled in without HVPG measurement, and carvedilol is started. The next slide shows the algorithm.",
    "notes": "Source: Baveno VIII 1.16. That rule-in applies to non-obese MASLD, as here (BMI <30). With obesity the rule does not apply, and a model that includes BMI decides. Over two years the model's HVPG has risen above 12 mmHg. LSM and platelet count are inexpensive and repeatable, which is why they are used to follow patients between HVPG measurements.",
    "ask": [
     "Her LSM was 12 kPa two years ago and is now 29 kPa. What changed?",
-    "CSPH is now ruled in (LSM ≥25 kPa in non-obese MASLD), so carvedilol is started."
+    "CSPH is now ruled in (LSM {fact:lsm.rulein} in non-obese MASLD), so carvedilol is started."
    ]
   },
   {
@@ -172,7 +173,7 @@ export const CARVEDILOL: CopiedDeck = {
    "notes": "Source: Baveno VIII 1.16. The same woman as on the previous slide, two years later. The first-visit path starts from her LSM and platelet count; in non-obese MASLD the rule-in at ≥25 kPa needs no HVPG measurement.",
    "ask": [
     "Where does an LSM of 29 kPa lead on the first-visit path?",
-    "CSPH is ruled in (LSM ≥25 kPa in non-obese MASLD), so carvedilol is started."
+    "CSPH is ruled in (LSM {fact:lsm.rulein} in non-obese MASLD), so carvedilol is started."
    ]
   },
   {
@@ -202,7 +203,7 @@ export const CARVEDILOL: CopiedDeck = {
    "kicker": "Starting",
    "site": "sin",
    "title": "Start carvedilol at CSPH, before decompensation",
-   "line": "Carvedilol lowers her HVPG from {hvpg@rise} to {hvpg}. Baveno VIII recommends it at CSPH to prevent decompensation and to improve survival. A fall of ≥10% counts as a response before any bleed.",
+   "line": "Carvedilol lowers her HVPG from {hvpg@rise} to {hvpg}. Baveno VIII recommends it at CSPH to prevent decompensation and to improve survival. A fall of {fact:nsbb.response.primary} counts as a response before any bleed.",
    "notes": "Source: Baveno VIII 3.15, Table 3; AASLD 2024. Carvedilol is the preferred NSBB. AASLD 2024 gives 6.25 to 12.5 mg/day, started low and increased if blood pressure allows. It reduces portal inflow and lowers intrahepatic resistance, so it lowers the HVPG more than propranolol. Here the HVPG is measured to show the fall; in practice carvedilol is started on the LSM result without HVPG measurement. The three buttons set the strength of her HVPG response: with a non-responder the HVPG falls about 7%, with a usual responder about 19% and with a strong responder about 27% (model values on a decompensated patient).",
    "ask": [
     "When does Baveno VIII recommend starting carvedilol in compensated cirrhosis?",
@@ -227,8 +228,8 @@ export const CARVEDILOL: CopiedDeck = {
       "lit": true
      },
      "**Cannot take an NSBB**: endoscopy for varices",
-     "**No NSBB, LSM <20 kPa** with PLT ≥150,000/µL: no endoscopy",
-     "**No NSBB, SSM <40 kPa**: no endoscopy"
+     "**No NSBB, LSM {fact:lsm.spare}** with PLT {fact:lsm.ruleout.platelets}: no endoscopy",
+     "**No NSBB, SSM {fact:ssm.spare}**: no endoscopy"
     ],
     "verdict": "She takes carvedilol: no endoscopy now."
    },
@@ -244,10 +245,10 @@ export const CARVEDILOL: CopiedDeck = {
    "site": "sin",
    "title": "On carvedilol she needs no screening endoscopy",
    "line": "Endoscopy would not change her treatment, because she already takes an NSBB. Only a patient who cannot take one needs endoscopy, unless LSM with platelets, or spleen stiffness, spares it.",
-   "notes": "Source: Baveno VIII 3.18, 3.19, 1.19. A patient who cannot take an NSBB, from a contraindication or intolerance, has an endoscopy if CSPH cannot be ruled out, and large varices are banded (3.19). The cut-offs that spare the endoscopy are a liver stiffness <20 kPa with a platelet count ≥150,000/µL, or a spleen stiffness <40 kPa (1.19).",
+   "notes": "Source: Baveno VIII 3.18, 3.19, 1.19. A patient who cannot take an NSBB, from a contraindication or intolerance, has an endoscopy if CSPH cannot be ruled out, and large varices are banded (3.19). The cut-offs that spare the endoscopy are a liver stiffness {fact:lsm.spare} with a platelet count {fact:lsm.ruleout.platelets}, or a spleen stiffness {fact:ssm.spare} (1.19).",
    "ask": [
     "A patient with CSPH cannot take an NSBB. His LSM is 18 kPa and his platelet count 170,000/µL. Does he need a screening endoscopy?",
-    "No. LSM <20 kPa with platelets ≥150,000/µL makes screening endoscopy unnecessary (Baveno VIII 1.19)."
+    "No. LSM {fact:lsm.spare} with platelets {fact:lsm.ruleout.platelets} makes screening endoscopy unnecessary (Baveno VIII 1.19)."
    ]
   },
   {
@@ -291,8 +292,8 @@ export const CARVEDILOL: CopiedDeck = {
    "kicker": "Ascites and varices",
    "site": "sin",
    "title": "Ascites and large varices despite carvedilol: continue it",
-   "line": "Six years in, four on carvedilol, she has {asc} of ascites and varices of {varix}. The ascites came despite carvedilol; Baveno VIII still advises it, to prevent a first bleed, while her blood pressure holds. Persistent systolic pressure <90 mmHg, mean arterial pressure <65 mmHg or HRS-AKI calls for a lower dose or stopping it, and it is restarted once these recover.",
-   "notes": "Source: Baveno VIII 4.4; AASLD 2024. Carvedilol also lowers the risk of ascites-related complications, and it is preferred over the other nonselective beta-blockers. AASLD 2024 adds that these drugs are safe and probably beneficial in ascites, but a systolic blood pressure <90 mmHg may abolish the survival benefit, so blood pressure is checked at every visit. Ascites is her first decompensation, and from here she should also be considered for liver transplantation (Baveno VIII 4.3).",
+   "line": "Six years in, four on carvedilol, she has {asc} of ascites and varices of {varix}. The ascites came despite carvedilol; Baveno VIII still advises it, to prevent a first bleed, while her blood pressure holds. Persistent systolic pressure {fact:carvedilol.hold.sbp}, mean arterial pressure {fact:carvedilol.hold.map} or HRS-AKI calls for a lower dose or stopping it, and it is restarted once these recover.",
+   "notes": "Source: Baveno VIII 4.4; AASLD 2024. Carvedilol also lowers the risk of ascites-related complications, and it is preferred over the other nonselective beta-blockers. AASLD 2024 adds that these drugs are safe and probably beneficial in ascites, but a systolic blood pressure {fact:carvedilol.hold.sbp} may abolish the survival benefit, so blood pressure is checked at every visit. Ascites is her first decompensation, and from here she should also be considered for liver transplantation (Baveno VIII 4.3).",
    "ask": [
     "Does ascites mean stopping carvedilol?",
     "No. With ascites and varices it is still recommended, and the dose is reduced only for hypotension or HRS-AKI."
@@ -325,11 +326,11 @@ export const CARVEDILOL: CopiedDeck = {
    "kicker": "Hypotension",
    "site": "sin",
    "title": "A large bleed drops the blood pressure below the hold thresholds",
-   "line": "After 1.3 L of blood loss her blood pressure is {map} and her heart rate rises. The rail marks Baveno VIII 4.6's two thresholds: systolic {<90 mmHg}, MAP {<65 mmHg}.",
+   "line": "After 1.3 L of blood loss her blood pressure is {map} and her heart rate rises. The rail marks Baveno VIII 4.6's two thresholds: systolic {fact:carvedilol.hold.sbp|pill}, MAP {fact:carvedilol.hold.map|pill}.",
    "notes": "Source: Baveno VIII 4.6. The rail shows her blood pressure as a bar from diastolic to systolic with a dot at the MAP. Either one is enough. Hemorrhage narrows the pulse pressure as stroke volume falls. HRS-AKI comes on the next slide. Carvedilol is still on in the model here. Infection and overdiuresis can cause the same hypotension.",
    "ask": [
     "What blood pressure thresholds call for holding carvedilol?",
-    "A systolic blood pressure <90 mmHg or a MAP <65 mmHg (Baveno VIII 4.6)."
+    "A systolic blood pressure {fact:carvedilol.hold.sbp} or a MAP {fact:carvedilol.hold.map} (Baveno VIII 4.6)."
    ]
   },
   {
@@ -356,11 +357,11 @@ export const CARVEDILOL: CopiedDeck = {
    "kicker": "Hypotension",
    "site": "sin",
    "title": "Reduce or stop carvedilol while the blood pressure is low",
-   "line": "A large bleed lowers her blood pressure to {map}. Systolic {<90 mmHg}, MAP {<65 mmHg} or HRS-AKI means carvedilol is reduced or stopped.",
+   "line": "A large bleed lowers her blood pressure to {map}. Systolic {fact:carvedilol.hold.sbp|pill}, MAP {fact:carvedilol.hold.map|pill} or HRS-AKI means carvedilol is reduced or stopped.",
    "notes": "Source: Baveno VIII 4.6; AASLD 2024. The hypotension must be persistent. Any one of the three is enough. Hemorrhage is one cause; infection and overdiuresis are others. The chart reads her blood pressure from the model; the model does not simulate HRS-AKI, so it is a fact of the case: she has none. Carvedilol is still on in the model on this slide, which is the state that triggers the rule.",
    "ask": [
     "She bleeds and her blood pressure falls to 78/57 (64) mmHg while she takes carvedilol. What do you do with the drug?",
-    "Reduce the dose or stop it. The systolic is <90 mmHg and the MAP is <65 mmHg."
+    "Reduce the dose or stop it. The systolic is {fact:carvedilol.hold.sbp} and the MAP is {fact:carvedilol.hold.map}."
    ]
   },
   {
@@ -398,7 +399,7 @@ export const CARVEDILOL: CopiedDeck = {
    "site": "sin",
    "title": "Restart carvedilol once the blood pressure has recovered",
    "line": "After two units her blood pressure has recovered to {map} and her abdominal perfusion pressure (APP) to {rpp}. She has no HRS-AKI, so carvedilol is restarted and re-titrated.",
-   "notes": "Source: Baveno VIII 4.7. A patient whose drug is held and who still has hypotension or HRS-AKI stays off it. The packed red cells win back part of the 1.3 L lost on the previous slide, and the tiles compare with the prebleed state. The transfusion is restrictive: Baveno VIII 5.4 gives blood at a hemoglobin <7 g/dL, aiming for 7 to 8 g/dL, never to replace the volume lost. The model's hemoglobin has not fallen at the moment of the bleed, so it cannot show the 7 g/dL threshold; the units are a volume that brings the MAP back above 65 mmHg. The model keeps carvedilol on throughout, so these numbers show the pressure on the drug; the chart takes the held drug as the case's own facts.",
+   "notes": "Source: Baveno VIII 4.7. A patient whose drug is held and who still has hypotension or HRS-AKI stays off it. The packed red cells win back part of the 1.3 L lost on the previous slide, and the tiles compare with the prebleed state. The transfusion is restrictive: Baveno VIII 5.4 gives blood at a hemoglobin <7 g/dL, aiming for {fact:hb.transfuse.target}, never to replace the volume lost. The model's hemoglobin has not fallen at the moment of the bleed, so it cannot show the 7 g/dL threshold; the units are a volume that brings the MAP back above 65 mmHg. The model keeps carvedilol on throughout, so these numbers show the pressure on the drug; the chart takes the held drug as the case's own facts.",
    "ask": [
     "She had HRS-AKI and carvedilol was stopped. The AKI has resolved and her blood pressure has recovered. What next?",
     "Restart carvedilol and re-titrate to the dose she tolerates (Baveno VIII 4.7)."
@@ -577,7 +578,7 @@ export const CARVEDILOL: CopiedDeck = {
    "kicker": "Stopping",
    "site": "sin",
    "title": "Once CSPH has resolved, carvedilol may be stopped",
-   "line": "A month off carvedilol his HVPG is {hvpg}, which does not meet {>=10 mmHg}. CSPH has resolved, so carvedilol may be stopped, even where varices remain.",
+   "line": "A month off carvedilol his HVPG is {hvpg}, which does not meet {fact:csph.hvpg|pill}. CSPH has resolved, so carvedilol may be stopped, even where varices remain.",
    "notes": "Source: Baveno VIII 7.16 to 7.19. Stopping requires confirmed resolution of CSPH in a recompensated patient (7.18, a weak recommendation), by the HVPG off carvedilol (7.16). Without HVPG measurement, an LSM <10 kPa, or <15 kPa with an SSM <25 kPa, may rule out CSPH (7.19). Varices and collaterals can persist after CSPH resolves and do not confirm or exclude it (7.17). Where no test shows resolution, carvedilol is continued. HCC surveillance continues (7.14).",
    "ask": [
     "His HVPG, off carvedilol, is 8 mmHg, but large varices remain. May carvedilol be stopped?",
@@ -644,12 +645,13 @@ export const CARVEDILOL: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "One drug, from CSPH to recompensation",
-   "line": "Start carvedilol at CSPH and continue it through ascites and varices. Hold it for a systolic <90 mmHg, MAP <65 mmHg or HRS-AKI; stop it once CSPH has resolved.",
+   "line": "Start carvedilol at CSPH and continue it through ascites and varices. Hold it for a systolic {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map} or HRS-AKI; stop it once CSPH has resolved.",
    "notes": "Carvedilol is not started before CSPH is demonstrated. It replaces screening endoscopy, is combined with EVL after a bleed, and is restarted after a hold. A TIPS that brings the PPG to <12 mmHg can replace it. After recompensation it stops only when an HVPG <10 mmHg off the drug, or a low LSM, shows that CSPH has resolved.",
    "ask": [
     "Which three findings hold carvedilol in decompensated cirrhosis?",
-    "A systolic pressure <90 mmHg, a MAP <65 mmHg, or HRS-AKI. Any one is enough."
+    "A systolic pressure {fact:carvedilol.hold.sbp}, a MAP {fact:carvedilol.hold.map}, or HRS-AKI. Any one is enough."
    ]
   }
  ]
 };
+export const CARVEDILOL: CopiedDeck = expandFactsIn(CARVEDILOL_DATA);
