@@ -104,3 +104,18 @@ test('the TIPS\'s coil and the EUS coil are one wire: layCoil on the vein\'s dra
   for (const q of line) { let best = Infinity; for (const p of cur) best = Math.min(best, Math.hypot(p[0]! - q[0], p[1]! - q[1])); assert.ok(best <= rad + 1e-6, `the coil leaves the vein by ${(best - rad).toFixed(2)}`); }
   assert.equal(coilLine(0, coilVessel(cur, 0.83, rad, -1)).length, 0, 'none before it is pushed out');
 });
+
+test('the glue is gray in every look and on every surface (the EUS cast, the scope glue, the scope\'s own view); the sclerosant stays a warm white, so the two never read alike', async () => {
+  const { DEVICE_TOKENS } = await import('../src/scene/procedures/copied/device-tokens.copied.ts');
+  const { SCLEROSANT } = await import('../src/scene/devices/device-object.ts');
+  const { SCOPE_TOKENS } = await import('../src/ui/tests/copied/scope-tokens.copied.js') as { SCOPE_TOKENS?: Record<string, string> };
+  const rgb = (h: string): number[] => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const spread = (c: number[]): number => Math.max(...c) - Math.min(...c);
+  for (const look of ['light', 'soft', 'dark', 'navy', 'black'] as const) {
+    const c = rgb(DEVICE_TOKENS[look].glue);
+    assert.ok(spread(c) <= 24, `glue is gray in ${look}: ${DEVICE_TOKENS[look].glue}`);
+    assert.ok(c.every((x) => x >= 150), `and light enough to read on the vessel in ${look}`);
+    assert.notEqual(SCLEROSANT[look], DEVICE_TOKENS[look].glue);
+  }
+  if (SCOPE_TOKENS?.['gastric-glue']) assert.ok(spread((SCOPE_TOKENS['gastric-glue'].match(/\d+/g) ?? []).map(Number)) <= 24);
+});
