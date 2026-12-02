@@ -7,6 +7,7 @@ import { usePresence } from '../../surface/presence.ts';
 import { useOutsidePress, usePopupOf } from '../../surface/outside.ts';
 import { D_SMALL, LEAVE_SLACK_MS } from '../../motion.ts';
 import { readBox } from '../../layout-snap.ts';
+import './flip.css';   // (the button and the list are drawn here; Tests > Doppler opens before any card back, so without this its chevron had no size)
 import { CHECK } from '../../surface/Row.tsx';   // (the chosen vessel is told by weight and the one check, as every list: owner's pick, 2 Dec)
 
 /** `side` is the edge of the button the list lines up with: the card backs' button sits at the row's right ('end'), the Tests Doppler's at the left of its head ('start'). */

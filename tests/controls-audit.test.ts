@@ -10,16 +10,30 @@ import { FIGURE_DETAIL } from '../src/state/settings.ts';
 const read = (p: string): string => readFileSync(p, 'utf8');
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 
-test('the drain stepper on touch: litres on top, − and + each 44 px tall in a 44 px wide half, the column at least 88 px', () => {
+test('the drain stepper on touch is one line like the serum albumin one: a 140 px column, both buttons --hit, the litres between; only a 320 px phone stacks it', () => {
   const css = read('src/ui/styles/app-08-cards.css');
-  const at = css.indexOf('The drain\'s − and + on touch');
+  const at = css.indexOf("The drain's − and + on touch");
   assert.ok(at > 0, 'the touch rule is there');
-  const block = css.slice(at, css.indexOf('@media', at + 400) > 0 ? css.indexOf('/* A 320 px phone', at) : undefined);
-  assert.match(block, /@media \(pointer: coarse\)/);
-  assert.match(block, /minmax\(88px, 1fr\)/, 'the column takes 88 px at least: two 44 px halves');
-  assert.match(block, /\.ab-dp-sb, [^{]*\.ab-dp-sb \{ min-width: 44px; min-height: var\(--hit\); \}/);
-  assert.match(block, /grid-template-areas: "v v" "m p"/, 'the litres over the two buttons');
-  assert.match(block, /\.ab-dp-vol\.ab-sa \{[^}]*min-height: var\(--hit\)/, 'the serum albumin stepper is 44 tall too');
+  const block = css.slice(at, css.indexOf('/* A 320 px phone', at));
+  const [wide, narrow] = block.split('@media (pointer: coarse) and (max-width: 339px)');
+  assert.ok(narrow, 'the narrow variant is its own media block');
+  assert.match(wide, /@media \(pointer: coarse\)/);
+  assert.match(wide, /minmax\(140px, 1fr\)/, 'the column holds two 44 px buttons and "10.0 L"');
+  assert.match(wide, /\.ab-dp-sb, [^{]*\.ab-dp-sb \{ min-width: 44px; min-height: var\(--hit\); \}/);
+  assert.match(wide, /\.ab-dp-vol \{ min-height: var\(--hit\); \}/);
+  assert.ok(!/grid-template-areas/.test(wide), 'one line: no stacking above 340 px');
+  assert.match(narrow, /grid-template-areas: "v v" "m p"/, 'the 320 px phone: litres over the two buttons');
+  assert.match(narrow, /minmax\(88px, 1fr\)/);
+  assert.match(wide, /\.ab-dp-vol\.ab-sa \{ width: 150px; \}/);
+  const ab = read('src/ui/tests/abdomen/AbdomenPane.tsx');
+  assert.equal((ab.match(/<Stepper /g) ?? []).length, 2, 'the drain and the serum albumin share the one Stepper');
+});
+
+test('the vessel picker loads its own look: VesselMenu imports flip.css, so Tests > Doppler never draws it bare', () => {
+  assert.match(read('src/ui/cards/back/VesselMenu.tsx'), /import '\.\/flip\.css';/);
+  const css = read('src/ui/cards/back/flip.css');
+  assert.match(css, /\.wg-vbtn svg \{ width: 16px; height: 16px;/);
+  assert.match(css, /\.wg-vbtn \{[^}]*border: 0; background: none/);
 });
 
 test('Figure detail is the one Seg of the three steps, in every place Settings draws it', () => {
