@@ -14,6 +14,8 @@ interface BigState {
   cursor: number | null;
   pin: number | null;
   panel: Panel;
+  /** Beats or Mean for windows of two minutes or less: false (the default) draws the beats, true their trailing mean (WS3a, frame.ts, lod.ts MEAN_CHOICE_S) */
+  mean: boolean;
   /** a phone: the side column is raised as a sheet over the chart */
   raised: boolean;
   /** the row of What happened that is open (an entry id) */
@@ -28,7 +30,7 @@ interface BigState {
 }
 export const DEFAULT_ON: Record<string, boolean> = Object.fromEntries(MEASURES.map((m) => [m.id, m.on]));
 export const useBig = create<BigState>((set, get) => ({
-  on: { ...DEFAULT_ON }, hidden: new Set(), win: null, cursor: null, pin: null, panel: 'graph', raised: false, row: null, page: -1,
+  on: { ...DEFAULT_ON }, hidden: new Set(), win: null, cursor: null, pin: null, panel: 'graph', mean: false, raised: false, row: null, page: -1,
   set: (p) => set(p),
   toggle: (id) => set({ on: { ...get().on, [id]: !get().on[id] } }),
   setMany: (ids, on) => set({ on: { ...get().on, ...Object.fromEntries(ids.map((id) => [id, on])) } }),

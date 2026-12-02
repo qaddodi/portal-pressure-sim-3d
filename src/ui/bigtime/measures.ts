@@ -6,7 +6,7 @@ import { fmt } from '../charts/fmt.ts';
 export const HE_CUTS = Object.freeze({ moderate: 0.2, high: 0.45 });
 export const heWord = (v: number): string => (v < HE_CUTS.moderate ? 'Low' : v < HE_CUTS.high ? 'Moderate' : 'High');
 
-export type LaneId = 'p' | 'hvpg' | 'stiff' | 'spl' | 'plt' | 'asc' | 'shunt' | 'co' | 'bp' | 'hr' | 'vx' | 'he' | 'habr';
+export type LaneId = 'ekg' | 'p' | 'hvpg' | 'stiff' | 'spl' | 'plt' | 'asc' | 'shunt' | 'co' | 'bp' | 'hr' | 'vx' | 'he' | 'habr';
 export type GroupId = 'pressures' | 'gradients' | 'stiffness' | 'volume' | 'shunt' | 'liverflow' | 'heart' | 'bp' | 'blood' | 'varix' | 'brain' | 'artery';
 
 export interface Measure {
@@ -89,3 +89,6 @@ export const CASE_ONLY = ['Sodium', 'Creatinine', 'Bilirubin', 'INR', 'MELD'] as
 
 /** which measures the lane holds */
 export const laneOf = (lane: LaneId): readonly Measure[] => MEASURES.filter((m) => m.lane === lane);
+
+/** the record's trace key of each pressure measure (src/ui/record/types.ts TraceKey): these are read from the tiers; every other measure is a slow one (`record.slow`) */
+export const TRACE_KEY_OF: Readonly<Record<string, 'CONF' | 'whvp' | 'RHV' | 'RA' | 'IVCS' | 'VAR' | 'SV' | 'SMV' | 'hvpg'>> = { pv: 'CONF', wedge: 'whvp', hv: 'RHV', ra: 'RA', ivc: 'IVCS', var: 'VAR', sv: 'SV', smv: 'SMV', hvpg: 'hvpg' };
