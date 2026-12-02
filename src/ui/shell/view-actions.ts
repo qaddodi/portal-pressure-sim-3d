@@ -60,10 +60,10 @@ export function zoomFigure(dir: 'in' | 'out'): void {
 /** The A key. */
 export function flipView(): boolean { const to = toggleKey(useShell.getState().view); return to ? goToView(to) : false; }
 
-/** The camera's arrival (owner, 2 Dec 2026: the stain pill "should only appear once we're at the level of the lobule", "once the transition ... is done zooming"):
- *  `landed` is null from the moment a view is asked for, so what waits for it leaves with the very first beat of the ask, before the zoom starts; it is the view again the frame the camera LANDS. The camera's own start and end say so
- *  (rig.ts onMoving, through sceneApi.onCameraMoving), not a poll and not a guessed delay: a flight that starts late still lands before the pill comes. A second tap on the same view
- *  (a refit) asks for no new view and takes nothing away. */
+/** The camera's arrival (owner, 2 Dec 2026: the stain pill "should only appear once we're at the level of the lobule", "once the transition ... is done zooming").
+ *  `landed` is null from the moment a view is asked for, so what waits for it leaves with the very first beat of the ask, before the zoom starts.
+ *  It is the view again the frame the camera LANDS. The camera's own start and end say so (rig.ts onMoving, through sceneApi.onCameraMoving), not a poll and not a guessed delay:
+ *  a flight that starts late still lands before the pill comes. A second tap on the same view (a refit) asks for no new view and takes nothing away. */
 export type LandingEvent = 'start' | 'end' | 'grace';
 /** One rule for the arrival (tests/stain-pill.test.ts). `start`: a flight began. `end`: a flight landed, which is an arrival only if one began after the ask. `grace`: the wait for a flight to
  *  begin is over; a camera already moving is mid-flight (wait for its end), one that is still had nothing to fly (the view was already framed): arrived. */

@@ -151,6 +151,8 @@ const quant = (s: PlateState): PlateState => { const q = (x: number) => Math.rou
 /** Whether two builds of one attribute differ anywhere (exactly: a single float). */
 const differs = (a: Float32Array, b: Float32Array): boolean => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return true; return false; };
 const CELL_EASE_MS = 900, MARKS_DIP_MS = 260, PLATE_CROSS_MS = 700;
+/** The reticulin line's thickening with the sinusoids' fibrosis (not a stain change: it keeps the time it always had, 600 ms). */
+const RET_WIDTH_MS = 600;
 
 /** The scene's fade below which a waiting weld plan may be laid in (nothing of it can be told). */
 const WELD_SWAP_FADE = 0.02;
@@ -844,7 +846,7 @@ export class Lobule3D {
     this.retU.uRet.value = e; this.retU.uRetLine.value = w.reticulin;
     // (the reticulin line thickens as the sinusoids capillarise: eased on the same clock, never a snap)
     const wGoal = RET_LINE_CSS[0] + (RET_LINE_CSS[1] - RET_LINE_CSS[0]) * clamp(this.flat.goalState.fibSin ?? 0, 0, 1), w0 = this.retU.uRetW.value;
-    const wStep = (RET_LINE_CSS[1] - RET_LINE_CSS[0]) * dt / TRI_EASE_MS;
+    const wStep = (RET_LINE_CSS[1] - RET_LINE_CSS[0]) * dt / RET_WIDTH_MS;
     this.retU.uRetW.value = unseen ? wGoal : Math.abs(wGoal - w0) <= wStep ? wGoal : w0 + Math.sign(wGoal - w0) * wStep;
     const dark = lookColours(this.flat.look).dark, wKey = `${w.hne},${w.trichrome},${w.reticulin}`;
     if (this.triDark !== dark || this.triShare !== wKey) {
@@ -944,10 +946,11 @@ export class Lobule3D {
       }
       // (a plate that only changes the stain crosses over the stain's own time, so the tissue goes with the cells and the collagen)
       const bare = (k: string): string => k.replace(/\|s[thr]$/, '').replace(/[thr]$/, '');
-      const ms = rd.key !== this.marksKey && bare(rd.key) === bare(this.marksKey) ? TRI_EASE_MS : PLATE_CROSS_MS;
+      const stainOnly = rd.key !== this.marksKey && bare(rd.key) === bare(this.marksKey), ms = stainOnly ? TRI_EASE_MS : PLATE_CROSS_MS;
       // (the first plate laid in the priming, the Lobule not drawn: at once, as the page's own first painting always was)
       this.crossT = unseen || (this.marksKey === '' && !this.group.visible) ? 1 : Math.min(1, this.crossT + dt / ms);
-      const e = this.crossT * this.crossT * (3 - 2 * this.crossT);
+      // (a plate that only changes the stain crosses on the stain's own curve, the pill's; any other plate on its smoothstep)
+      const e = stainOnly ? triEase(this.crossT) : this.crossT * this.crossT * (3 - 2 * this.crossT);
       this.marksMat.uniforms.mixB!.value = e;
       if (this.crossT >= 1) {
         // the new plate is the front one; the old one's texture is the spare for the next

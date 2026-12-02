@@ -3,6 +3,8 @@
 // nuclei blue-black, the space of Disse pale pink.
 // Only the colours live here, one source for the cells (hepatocytes.ts), the plate shader (plate.ts) and the tissue painter (plate.ts plateInput). The collagen stays UNDER every vessel (fibrosis.md).
 import { fromOklab, toOklab } from '../lenses/oklab.ts';
+import { D_SMALL } from '../../ui/motion.ts';
+import { easeMove } from '../../clock/tween.ts';
 
 type V3 = [number, number, number];
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
@@ -16,10 +18,12 @@ export const liftL = (c: readonly number[], dL: number, chroma = 1): V3 => {
 /** The stain's hexes (mock D1, dark stage). The dark look sits 0.07 of OKLab lightness deeper so it does not glare; the light look wears the same hexes as they are. */
 export const TRI_HEX = { collagen: '#4F7DB8', loose: '#A8C8EA', dense: '#28508F', cyto1: '#D27C90', cyto3: '#B44E68', nucleus: '#2C2850', disse: '#EBD3DA' } as const;
 export const TRI_DARK_DL = -0.07;
-/** The ONE rate and curve of the stain coming on and going off, for every part it touches (the cells, the collagen, the tissue plate, the neighbouring lobules):
- *  a linear ramp on the clock for this long, taken through `triEase`. */
-export const TRI_EASE_MS = 600;
-export const triEase = (k: number): number => { const t = Math.min(1, Math.max(0, k)); return t * t * (3 - 2 * t); };
+/** The ONE rate and curve of the stain coming on, going off and crossing to another stain, for every part it touches (the cells, the collagen, the tissue plate, the neighbouring lobules):
+ *  a linear ramp on the clock for this long, taken through `triEase`. They are the pill's own: the selection of the stain pill slides over --d-small on --ease-move (seg-glide), and the tissue
+ *  crosses over the same time on the same curve, so the figure changes in step with the highlight (Mohammad, 2 Dec 2026: "as fast as the switch between the pill selection highlight moving").
+ *  One token each, ui/motion.ts D_SMALL and EASE_MOVE; tests/stain-pill.test.ts holds the pill's stylesheet to the same two. */
+export const TRI_EASE_MS = D_SMALL;
+export const triEase = easeMove;
 /** The collagen's fibre streaks (the painter's luma over the layer's mean luma, minus 1) kept as lightness, times this. */
 export const TRI_STREAK = 0.42;
 /** The collagen's density, from its relief height (0 to 1): loose at 0.04 and below, dense at 0.45 and above. */

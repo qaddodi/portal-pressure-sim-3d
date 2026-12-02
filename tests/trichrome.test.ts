@@ -108,11 +108,12 @@ test('every part the stain touches eases on the one clock, in and out, at the ne
       const seen = run(on), end = on ? 1 : 0;
       for (const [i, row] of seen.entries()) assert.ok(row.every((v) => v === row[0]), `frame ${i}: the plate, the cells and the neighbours read one value ${row}`);
       const mid = seen.map((r) => r[0]!).filter((v) => v > 0.02 && v < 0.98);
-      assert.ok(mid.length >= 6, `${on ? 'in' : 'out'}: eased over frames, not a snap (${mid.length} frames between)`);
+      assert.ok(mid.length >= Math.floor(TRI_EASE_MS / 50) - 2, `${on ? 'in' : 'out'}: eased over frames, not a snap (${mid.length} frames between)`);
       assert.equal(seen[seen.length - 1]![0], end);
-      // the rate: the value is triEase of a linear ramp over TRI_EASE_MS (12 frames of 50 ms)
-      const k = (on ? seen.findIndex((r) => r[0]! > 0) : seen.findIndex((r) => r[0]! < 1)) + 1;
-      assert.ok(Math.abs(seen[k + 3]![0]! - triEase(on ? (4 * 50) / TRI_EASE_MS : 1 - (4 * 50) / TRI_EASE_MS)) < 0.12, `${on ? 'in' : 'out'}: at the rate of TRI_EASE_MS`);
+      // the rate: the value is triEase of a linear ramp over TRI_EASE_MS (the pill highlight's 240 ms: about 5 frames of 50 ms)
+      // (the first frame that has moved is one frame's step in: three frames after it is 150 ms of the ramp)
+      const k = on ? seen.findIndex((r) => r[0]! > 0) : seen.findIndex((r) => r[0]! < 1);
+      assert.ok(Math.abs(seen[k + 2]![0]! - triEase(on ? (3 * 50) / TRI_EASE_MS : 1 - (3 * 50) / TRI_EASE_MS)) < 0.12, `${on ? 'in' : 'out'}: at the rate of TRI_EASE_MS`);
     }
   } finally { performance.now = real; }
 });

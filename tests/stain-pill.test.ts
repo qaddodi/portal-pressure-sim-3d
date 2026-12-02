@@ -157,3 +157,21 @@ test('the zoom pill and the note stand over the pill\'s slot by the one publishe
   for (const [f, re] of [['src/ui/css3d-over-2d.css', /\.zoom-pill \{[^}]*--stain-lift/], ['src/ui/shell/shell.css', /\.sh-toast \{[^}]*--stain-lift/], ['src/ui/case/guard.css', /\.zoom-pill \{[^}]*--stain-lift/], ['src/ui/case/guard.css', /\.sh-toast \{[^}]*--stain-lift/]] as const)
     assert.match(src(f), re, f);
 });
+
+// ---- the tissue changes in step with the pill's highlight: one time, one curve (owner, 2 Dec 2026) ----
+test('the stain\'s crossing and the pill\'s sliding highlight are one time and one curve, from the same two tokens', async () => {
+  const { TRI_EASE_MS, triEase } = await import('../src/scene/lobule/trichrome.ts');
+  const { D_SMALL, EASE_MOVE } = await import('../src/ui/motion.ts');
+  const { easeMove, cubicBezierOf } = await import('../src/clock/tween.ts');
+  assert.equal(TRI_EASE_MS, D_SMALL, 'the stain takes the pill highlight\'s time'); assert.equal(triEase, easeMove, 'and its curve');
+  // the highlight's own stylesheet takes the same two tokens, and the tokens' TS face is the CSS value
+  const glide = src('src/ui/styles/app-11-deck-visuals.css');
+  assert.match(glide, /\.seg-glide\.glide-gpu::before \{[^}]*transition: translate var\(--d-small\) var\(--ease-move\), scale var\(--d-small\) var\(--ease-move\)/);
+  const tokens = src('src/ui/styles/tokens.css');
+  assert.equal(+/--d-small:\s*(\d+)ms/.exec(tokens)![1]!, D_SMALL); assert.ok(tokens.includes(`--ease-move: ${EASE_MOVE}`));
+  const probe = cubicBezierOf(EASE_MOVE); for (const x of [0, .1, .25, .5, .75, .9, 1]) assert.equal(triEase(x), probe(x));
+  assert.ok(triEase(.5) > .49 && triEase(.5) < .51 && triEase(0) === 0 && triEase(1) === 1);
+  // the tissue plate that only changes the stain crosses on that time and curve, not its own
+  const lob = src('src/scene/micro3d/lobule3d.ts');
+  assert.match(lob, /ms = stainOnly \? TRI_EASE_MS : PLATE_CROSS_MS/); assert.match(lob, /const e = stainOnly \? triEase\(this\.crossT\)/);
+});

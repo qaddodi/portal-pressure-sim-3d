@@ -1,7 +1,7 @@
 // Eased values on the one clock. A Tweened value holds a number; to() glides it to a new target from wherever it is now (a move that
 // is interrupted retargets without a jump). While any value moves, the clock is held awake; when all have landed it is released.
 import { clock, type Clock, type Hold } from './frame.ts';
-import { EASE_ARRIVE } from '../ui/motion.ts';
+import { EASE_ARRIVE, EASE_MOVE } from '../ui/motion.ts';
 
 export type Ease = (t: number) => number;
 
@@ -28,6 +28,13 @@ export function cubicBezier(x1: number, y1: number, x2: number, y2: number): Eas
   };
 }
 
+/** A token's own string ("cubic-bezier(.5, 0, .5, 1)", ui/motion.ts) as the function: the CSS and the function are one curve because the one string makes both. */
+export function cubicBezierOf(css: string): Ease {
+  const n = /cubic-bezier\(([^)]*)\)/.exec(css)?.[1]?.split(',').map(Number);
+  if (!n || n.length !== 4 || n.some((v) => !Number.isFinite(v))) throw new Error(`not a cubic-bezier: ${css}`);
+  return cubicBezier(n[0]!, n[1]!, n[2]!, n[3]!);
+}
+
 /** Motion scale (docs/look-and-feel.md section 7): one curve family, one set of times. */
 export const MOTION = {
   /** camera shot to shot */ shotMs: 950,
@@ -40,6 +47,8 @@ export const easeInOutCubic: Ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 
 /** 2D's --ease-arrive (tokens.css, ease.js EASE_ARRIVE), the one curve for what comes in: the CSS string and the function are the same curve. */
 export const ARRIVE_CSS = EASE_ARRIVE;
 export const easeArrive: Ease = cubicBezier(0.2, 0.8, 0.2, 1);
+/** --ease-move, the curve of a selection sliding along a pill (seg-glide) and of the stain's crossing. */
+export const easeMove: Ease = cubicBezierOf(EASE_MOVE);
 /** The roll's glide: one time and one curve for everything that moves because a number rolled (a card's Roll box easing to its new width, Roll.tsx easeWidth; a chart's words beside
  *  a rolling number, charts/text-layer.ts ends; rec 74). */
 export const ROLL_GLIDE = { duration: MOTION.rollMs, easing: ARRIVE_CSS } as const;
