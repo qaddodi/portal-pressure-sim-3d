@@ -35,8 +35,8 @@ export function InteractControls({ slide, deck }: { slide: Slide; deck: Deck }) 
           ) : null}
           {c.kind === 'predict' ? (
             <div className="pz-int-guess">
-              <SliderRow name="Your guess" value={num(guess, c.unit)} frac={(guess - c.min) / (c.max - c.min || 1)}
-                input={{ min: c.min, max: c.max, step: c.step ?? 1, value: guess, 'aria-label': `Your guess for ${c.reading}`, onChange: (e) => setGuess(+e.target.value) }} />
+              <SliderRow name="Your guess" label={`Your guess for ${c.reading}`} min={c.min} max={c.max} step={c.step ?? 1} value={guess}
+                show={(x) => num(x, c.unit)} onValue={setGuess} />
             </div>
           ) : null}
           {/* (the question's one primary: Show answer for a think, Lock in under the guess) */}

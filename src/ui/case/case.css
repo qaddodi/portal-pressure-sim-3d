@@ -142,7 +142,7 @@
 .cs-card.cs-phone[data-on="true"] { transform: translateY(var(--cs-hide, 0px)); transition-duration: var(--d-surface); transition-delay: var(--d-small), 0s, 0s, var(--d-small); }
 .cs-phone .cs-title { font-size: var(--t-val); }
 .cs-grab { display: block; width: 100%; height: 22px; margin: 0 0 2px; padding: 0; border: 0; background: none; touch-action: none; }
-.cs-grab i { display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: color-mix(in srgb, var(--text) 18%, transparent); }
+.cs-grab i { display: block; width: var(--grab-w); height: var(--grab-h); margin: 0 auto; border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); }
 .cs-pull { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; margin-top: 8px; padding: 0; border: 0; background: none; font: 500 var(--t-cap) / 1.3 var(--ui); color: var(--text-3); text-align: left; }
 .cs-pull .sh-ic { width: 15px; height: 15px; }
 .cs-more { opacity: 0; transition: opacity var(--d-small) var(--ease-arrive); }

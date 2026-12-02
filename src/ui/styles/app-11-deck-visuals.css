@@ -306,7 +306,7 @@ body { font-optical-sizing: auto; font-kerning: normal; }
 
 /* Windows high contrast (forced colours) removes backgrounds and shadows, so a control that shows "on" or "selected" by a fill alone, or a focus ring that is a
    box-shadow, shows nothing. The on and selected states are given system colours and the switches an edge. Nothing here applies in any other mode. */
-/* (A switch's accent crossfade is the one switch's own now: surface/switch.css.) */
+/* (A switch's accent crossfade is the one switch's own now: surface/row.css.) */
 @media (forced-colors: active) {
   .pal-glide { display: none; }
   .pal-list.glides .pal-item.on { forced-color-adjust: none; background: Highlight; color: HighlightText; }

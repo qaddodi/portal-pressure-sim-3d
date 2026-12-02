@@ -78,17 +78,13 @@ function SliderCtl({ v, d, p }: { v: Ctl; d: number; p: unknown }) {
   const lo = lum ? lumLo(d, v.max) : v.min, hi = lum ? d : v.max, step = lum ? LUMEN_STEP : v.step;
   const x = v.get(p) as number;
   const toIn = (s: number) => (lum ? Math.max(lo, lumenShown(d * (1 - s))) : s), fromIn = (y: number) => (lum ? Math.min(v.max, shareFor(lumenShown(y), d)) : y);
-  const fresh = useRef(true);   // the first move of a gesture is one History entry; the rest of the drag edits it
-  const [drag, setDrag] = useState<number | null>(null);
-  const shown = drag ?? x, y = toIn(shown);
-  const text = lum ? (shown > 0.004 ? `${mm1(y)} mm` : v.id === 'waistD' ? 'No waist' : 'Open') : v.id === 'diameter' ? `${mm1(shown)} mm` : splitFirst(v.format(shown));
+  // the slider runs in mm; what it shows is read back from the share that mm writes
+  const text = (y: number) => { const s = fromIn(y); return lum ? (s > 0.004 ? `${mm1(y)} mm` : v.id === 'waistD' ? 'No waist' : 'Open') : v.id === 'diameter' ? `${mm1(s)} mm` : splitFirst(v.format(s)); };
+  const say = (y: number) => { const s = fromIn(y); return lum ? (s > 0.004 ? `${mm1(y)} mm` : 'open') : v.format(s); };
   const name = v.id === 'diameter' ? 'Diameter' : CAPTION[v.id as keyof typeof CAPTION] || v.label;
   return (
-    <SliderRow id={v.id} name={name} value={<SwitchNum text={text} />} frac={(y - lo) / (hi - lo || 1)}
-      input={{ min: lo, max: hi, step, value: y, 'aria-label': name, 'aria-valuetext': lum ? (shown > 0.004 ? `${mm1(y)} mm` : 'open') : v.format(shown),
-        onPointerDown: () => { fresh.current = true; }, onKeyDown: () => { fresh.current = true; },
-        onInput: (e) => { const s = fromIn(parseFloat((e.target as HTMLInputElement).value)); setDrag(s); updateParams((q) => { v.set(q, s); return q; }, { history: fresh.current, label: v.hist || v.label }); fresh.current = false; },
-        onPointerUp: () => setDrag(null), onBlur: () => setDrag(null), onChange: () => { /* (the input event carries it) */ } }} />
+    <SliderRow id={v.id} name={name} label={name} min={lo} max={hi} step={step} value={toIn(x)} show={(y) => <SwitchNum text={text(y)} />} say={say}
+      onValue={(y, first) => { const s = fromIn(y); updateParams((q) => { v.set(q, s); return q; }, { history: first, label: v.hist || v.label }); }} />
   );
 }
 /** "40% · 6.0 mm" → the part the slider's caption prints (the millimetres first, as the tile does). */

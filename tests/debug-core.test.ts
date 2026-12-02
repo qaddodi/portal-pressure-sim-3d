@@ -69,7 +69,7 @@ test('a bug packet round-trips and carries the check sum; a changed packet is re
 });
 
 test('the flags are one table: the live site opens only the live ones; ?debug is the one name for the page and the old spellings hear it', () => {
-  assert.ok(FLAGS.every((f) => /^[a-z]+$/.test(f.id)));
+  assert.ok(FLAGS.every((f) => /^[a-z][a-z0-9]*$/.test(f.id)));   // (letters, and digits after the first: zoom2d)
   assert.equal(new Set(FLAGS.map((f) => f.id)).size, FLAGS.length);
   const live = { pathname: '/portal-pressure-sim-3d/', hostname: 'qaddodi.github.io', search: '?debug&perf' };
   const prev = { pathname: '/portal-pressure-sim-3d/preview/', hostname: 'qaddodi.github.io', search: '?debug=check&watch' };

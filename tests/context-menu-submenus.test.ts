@@ -77,7 +77,7 @@ test('every switch row of the menu says on or off: the card\'s switches in Treat
   }
 });
 
-test('a switch row wears the one switch (surface/Switch.tsx), the same as Show\'s and every card\'s, not a copy', () => {
+test('a switch row wears the one switch (Switch, surface/Row.tsx), the same as Show\'s and every card\'s, not a copy', () => {
   const tsx = readFileSync('src/ui/shell/context-menu/ContextMenu.tsx', 'utf8'), own = readFileSync('src/ui/shell/context-menu/context-menu.css', 'utf8');
   assert.ok(tsx.includes('r.on !== undefined && <Switch on={r.on} />'), 'drawn for every row that carries on, true or false');
   assert.ok(!own.replace(/\/\*[\s\S]*?\*\//g, '').includes('.sw'), 'the menu\'s own stylesheet does not restyle the switch');
