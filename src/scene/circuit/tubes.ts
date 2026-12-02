@@ -4,7 +4,6 @@
 // the body never shows them. Each fades with the map and with its own presence (a branch with its parent; the caudate lane while a slide is about the caudate; a shunt while open).
 import { Float32BufferAttribute, Group, Vector3 } from 'three';
 import { peelAt, peelRank } from './peel.ts';
-import { TIER_Z, x3, y3 } from '../frame2d.ts';
 import { EDGES } from '../../engine/hales/portal/topology.js';
 import { indexOf, hasVessel } from '../../engine/vessel-data.ts';
 import { buildTube } from '../anatomy/vessels.ts';
@@ -17,7 +16,9 @@ import { NETWORK_BY_ID, radiusOf, vesselPx, widthPx } from '../vessels/network.t
 import { CIRC_ARTERY, CIRC_BED, CIRC_BRANCH_MIN, CIRC_VEIN_MAX, CIRC_VEIN_MIN, MIN_PX } from './width.ts';
 import { VesselObject, type LensShared } from '../vessels/vessel-object.ts';
 import { attachCircuit } from './geometry.ts';
-import { CIRCUIT_TREES, CUSTOM_EDGES, CUSTOM_SHUNT_PATH, NODE_CIRCUIT, ROUTER_STATIONS, VB_CIRC } from './data.copied.ts';
+import { CIRCUIT_TREES, CUSTOM_EDGES, NODE_CIRCUIT, ROUTER_STATIONS, VB_CIRC } from './data.copied.ts';
+import { customShuntCourse, resample3 } from './custom-course.ts';
+import type { Vec3 } from '../anatomy/vessels.ts';
 import { CIRCUIT_COURSE_D } from './junction-cuts.ts';
 import { mapCurve } from './course.ts';
 import { MAP_K, mapToScene } from './map.ts';
@@ -86,9 +87,10 @@ function scenePoints(dense: readonly (readonly [number, number])[]): Vector3[] {
   return resample(dense, n).map(([x, y]) => { const p = mapToScene(x, y); return new Vector3(p[0], p[1], p[2]); });
 }
 
-/** The body course of a custom shunt as scene points: its anatomy-plate path (custom-shunt-paths.js) in the plate's own frame, at the tier of the vessels drawn over the rest (2D: an `over` lane). */
-function bodyPoints(d: string, n: number): Vector3[] {
-  return resample(courseOf(d), n).map(([x, y]) => new Vector3(x3(x), y3(y), TIER_Z.over));
+/** The body course of a custom shunt as scene points: laid on the 3D veins the figure draws (custom-course.ts; it was the retired 2D plate's path at one flat depth, which
+ *  missed the veins it names by up to 13 of their radii since the new anatomy). */
+function bodyPoints(course: readonly Vec3[], n: number): Vector3[] {
+  return resample3(course, n).map(([x, y, z]) => new Vector3(x, y, z));
 }
 
 export type TubeKind = 'tree' | 'caud' | 'custom';
@@ -136,8 +138,8 @@ export class CircuitTubes {
     if (caud && d && hasVessel('CAUD')) this.add('CAUD', 'caud', 'CAUD', courseOf(d), radiusOf(widthPx(caud, caud.d ?? caud.dMax ?? 2)), 'sys', caud.d ?? caud.dMax ?? 2, 0, undefined, undefined, undefined, undefined, buryOf(trunkRadius('CV_R'), trunkRadius('IVCS')), caudEnds() ?? undefined);
   }
 
-  /** `body`: the body course of a vessel that lies on the body too (a custom shunt: custom-shunt-paths.js); the tube is built along it and the map course carries it, as every vessel of the figure is. */
-  private add(id: string, kind: TubeKind, edge: string, dense: [number, number][], radius: number, tone: 'portal' | 'sys' | 'artery', baseD: number, widthKind: 0 | 1 | 2, body?: string, circW?: readonly [number, number, number, number], circCap?: readonly [number, number], host?: string, bury?: readonly [number, number], mapEnds?: MapEnds, tree?: readonly [string, number]): Entry {
+  /** `body`: the body course of a vessel that lies on the body too (a custom shunt: custom-course.ts); the tube is built along it and the map course carries it, as every vessel of the figure is. */
+  private add(id: string, kind: TubeKind, edge: string, dense: [number, number][], radius: number, tone: 'portal' | 'sys' | 'artery', baseD: number, widthKind: 0 | 1 | 2, body?: readonly Vec3[], circW?: readonly [number, number, number, number], circCap?: readonly [number, number], host?: string, bury?: readonly [number, number], mapEnds?: MapEnds, tree?: readonly [string, number]): Entry {
     const mapPts = scenePoints(dense);
     let built, courseLens: readonly [number, number] | undefined, bodyPts: Vector3[] | undefined;
     if (body) {
@@ -228,9 +230,10 @@ export class CircuitTubes {
       const dense = courseOf(routeText(pts, 16) as string);
       router.addLine(dense, true);
       this.routed.set(id, dense);
-      const e = edgeById.get(id)!, dmm = open[id]!;
+      const e = edgeById.get(id)!, dmm = open[id]!, radius = radiusOf(widthPx(e, dmm)), body = customShuntCourse(id, radius);
+      if (!body) continue;
       for (const old of this.entries) if (old.id === id) old.dead = true;
-      this.add(id, 'custom', id, dense, radiusOf(widthPx(e, dmm)), e.portal ? 'portal' : 'sys', dmm, 0, CUSTOM_SHUNT_PATH[id], undefined, undefined, undefined, undefined, customEnds(id, dmm) ?? undefined);
+      this.add(id, 'custom', id, dense, radius, e.portal ? 'portal' : 'sys', dmm, 0, body.pts, undefined, undefined, undefined, undefined, customEnds(id, dmm) ?? undefined);
       done.push(id);
     }
     return done;

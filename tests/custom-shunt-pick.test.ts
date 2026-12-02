@@ -8,6 +8,9 @@ import { CUSTOM_EDGES } from '../src/scene/circuit/data.copied.ts';
 import { GLOW_LAYER } from '../src/scene/glow.ts';
 import { VESSEL_LAYER } from '../src/scene/layers.ts';
 import { sceneSource } from './helpers/scene-source.ts';
+import { customShuntCourse, nearestOn } from '../src/scene/circuit/custom-course.ts';
+import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
+import type { Vec3 } from '../src/scene/anatomy/vessels.ts';
 
 const [ID] = CUSTOM_EDGES[0]!, [ID2] = CUSTOM_EDGES[5]!;
 const ctx = (open: Record<string, number>) => ({ ramp: 0, t: 0, body: 1, drawn: () => true, caudPin: false, open });
@@ -23,6 +26,12 @@ test('a custom shunt\'s tube is registered with the highlight and is pickable on
   settle(s, open);
   const [o] = s.tubes.pickable();
   assert.equal(o!.edge!.id, ID);
+  // (its body course is the one laid on the 3D veins, ends on the veins it names: tests/custom-shunt-course.test.ts; never the retired 2D plate path)
+  const body = s.tubes.pickCourses().find((c) => c.id === ID)!.body!, laid = customShuntCourse(ID, body.radius)!;
+  for (const [k, host] of laid.hosts.entries()) {
+    const p = body.pts[k ? body.pts.length - 1 : 0]!;
+    assert.ok(nearestOn(NETWORK_BY_ID.get(host)!.pts as Vec3[], [p.x, p.y, p.z]).d < 1e-4, `the built tube's end ${k} lies on ${host}`);
+  }
   s.pick(ID);
   assert.equal(s.highlight.picked, ID, 'a pick names it');
   settle(s, open, 6);
