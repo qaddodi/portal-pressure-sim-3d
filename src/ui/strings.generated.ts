@@ -578,11 +578,11 @@ export const UI = {
   ],
   "layersPhone": [
    {
-    "menu": "Figure (phone)",
+    "menu": "Show",
     "label": "Fit to screen"
    },
    {
-    "menu": "Figure (phone)",
+    "menu": "Show",
     "label": "Turn upright"
    }
   ],
@@ -626,28 +626,6 @@ export const UI = {
    {
     "label": "First pass",
     "hint": "Hepatic first-pass extraction"
-   }
-  ],
-  "thumbTabs": [
-   {
-    "id": "treat",
-    "label": "Treat"
-   },
-   {
-    "id": "tests",
-    "label": "Tests"
-   },
-   {
-    "id": "search",
-    "label": "Search"
-   },
-   {
-    "id": "layers",
-    "label": "Figure"
-   },
-   {
-    "id": "settings",
-    "label": "Settings"
    }
   ],
   "mainMenu": {

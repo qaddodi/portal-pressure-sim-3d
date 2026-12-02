@@ -28,16 +28,16 @@ test('every chevron row has a submenu with rows, in every view, kind and height'
 });
 
 test('the Figure submenu lists what Show holds here, every switch says its state on and off, and Settings is not in it', () => {
-  const lobule = flatRows(SUBMENUS.layers!(showRows('lobule', 844), { ...OFF, zones: true, bile: false }));
+  const lobule = flatRows(SUBMENUS.show!(showRows('lobule', 844), { ...OFF, zones: true, bile: false }));
   assert.deepEqual(lobule.map((r) => r.id), ['show:zones', 'show:lymph', 'show:bile']);
   assert.deepEqual(lobule.map((r) => r.on), [true, true, false], 'a switch carries true or false, never nothing');
   // (a phone on its side has no pill: the stain pick is in the submenu, one row per stain, the chosen one "on")
-  const side = flatRows(SUBMENUS.layers!(showRows('lobule', 390), { ...OFF, stain: 'hne' }));
+  const side = flatRows(SUBMENUS.show!(showRows('lobule', 390), { ...OFF, stain: 'hne' }));
   assert.deepEqual(side.filter((r) => r.id.startsWith('show:stain:')).map((r) => r.id), STAIN_ORDER.map((s) => `show:stain:${s}`));
   assert.equal(side.find((r) => r.id === 'show:stain:hne')!.hint, 'on');
   assert.equal(side.find((r) => r.id === 'show:stain:gross')!.hint, undefined);
-  assert.deepEqual(flatRows(SUBMENUS.layers!(showRows('anatomic', 844), OFF)).map((r) => [r.id, r.on]), [['show:collaterals', false]]);
-  for (const v of VIEWS.map((x) => x.id)) for (const h of HEIGHTS) assert.ok(!flatRows(SUBMENUS.layers!(showRows(v, h), OFF)).some((r) => r.id === 'show:settings'), 'no Settings row in the right-click submenu');
+  assert.deepEqual(flatRows(SUBMENUS.show!(showRows('anatomic', 844), OFF)).map((r) => [r.id, r.on]), [['show:collaterals', false]]);
+  for (const v of VIEWS.map((x) => x.id)) for (const h of HEIGHTS) assert.ok(!flatRows(SUBMENUS.show!(showRows(v, h), OFF)).some((r) => r.id === 'show:settings'), 'no Settings row in the right-click submenu');
 });
 
 test('the stain picks in the submenu are the stain pill\'s own, in the same order and words', () => {
@@ -45,7 +45,7 @@ test('the stain picks in the submenu are the stain pill\'s own, in the same orde
 });
 
 test('keys: right arrow and Enter open a chevron row, left arrow and Esc go back out of a submenu', () => {
-  const figure = { id: 'layers' as const, label: 'x', chev: true }, plain = { id: 'reset' as const, label: 'y' };
+  const figure = { id: 'show' as const, label: 'x', chev: true }, plain = { id: 'reset' as const, label: 'y' };
   assert.equal(submenuKey('ArrowRight', { page: false, hot: figure }), 'open');
   assert.equal(submenuKey('Enter', { page: false, hot: figure }), 'open');
   assert.equal(submenuKey('ArrowRight', { page: false, hot: plain }), null);
@@ -65,7 +65,7 @@ test('a Show row flips its switch to the other state or picks its stain', () => 
   assert.equal(showAct('stain:nope', OFF), null);
   assert.equal(showAct('chevrons', OFF), null, 'only the Show rows');
   // every row id the submenu draws is one showAct knows
-  for (const v of VIEWS.map((x) => x.id)) for (const h of HEIGHTS) for (const r of flatRows(SUBMENUS.layers!(showRows(v, h), OFF))) assert.ok(showAct(r.id.slice(5), OFF), `${v}/${h}: ${r.id}`);
+  for (const v of VIEWS.map((x) => x.id)) for (const h of HEIGHTS) for (const r of flatRows(SUBMENUS.show!(showRows(v, h), OFF))) assert.ok(showAct(r.id.slice(5), OFF), `${v}/${h}: ${r.id}`);
 });
 
 test('every switch row of the menu says on or off: the card\'s switches in Treat and the Show switches, on every target', () => {
@@ -77,7 +77,7 @@ test('every switch row of the menu says on or off: the card\'s switches in Treat
   }
 });
 
-test('a switch row wears the one switch (surface/Switch.tsx), the same as Show\'s and every card\'s, not a copy', () => {
+test('a switch row wears the one switch (Switch, surface/Row.tsx), the same as Show\'s and every card\'s, not a copy', () => {
   const tsx = readFileSync('src/ui/shell/context-menu/ContextMenu.tsx', 'utf8'), own = readFileSync('src/ui/shell/context-menu/context-menu.css', 'utf8');
   assert.ok(tsx.includes('r.on !== undefined && <Switch on={r.on} />'), 'drawn for every row that carries on, true or false');
   assert.ok(!own.replace(/\/\*[\s\S]*?\*\//g, '').includes('.sw'), 'the menu\'s own stylesheet does not restyle the switch');

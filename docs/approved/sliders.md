@@ -13,3 +13,9 @@ Traits:
 Gone with it (told to the owner in the push report): the icons beside slider names, the visible stage ticks under Cirrhosis (their words stay in the screen-reader description), the What if's end words ("Low", "High"), and the value-above-track layout of Settings.
 
 Rejected (1 Dec 2026): U2 stacked (220 px track, end words), U3 number first (20 px value), U4 ladder (numbered rungs under the track).
+
+## The row owns how a slider behaves (controls review C2, 2 Dec 2026)
+
+Owner's pick (2 Dec 2026): **A, "Tap the value for − and +"** (the controls review, `/mnt/project-files/audits/controls-2dec/`). A tap on the value lays − and + over the track, in the same 140 px (they crossfade; nothing moves), for a step at a time; they fold back after `STEPPER_IDLE_MS` (4 s) untouched, on Escape, or on a second tap of the value. Rejected: B, stops on the track; C, leave it.
+
+A site gives the range (`min`, `max`, `step`), the value, how a value reads (`show`, and `say` when the spoken words differ) and what a move does (`onValue(v, first)`). The row keeps the rest, so no site writes it again: the value under the finger while it is held; one History entry per gesture (`first` is true for the first move of a drag, a key press or a run of − and +); the held look on a finger (`.held`); keys from the gesture table (an arrow a step, Shift with an arrow ten, Page a tenth, Home and End the ends; `keyValue` in `surface/gesture.ts`); the whole 44 px row height to press. `tests/slider-row.test.ts`.

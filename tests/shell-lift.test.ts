@@ -53,7 +53,7 @@ test('4. the top bar is the 2D one: app icon and patient menu, Blood and the len
   for (const c of ['topbar float-ui stage-blocker', 'float-pill tb-id', 'brand-mark', 'menu-btn', 'stage-bar top', 'sb-left', 'sb-right has-face', 'lens-btn', 'id="btnLayers"', 'top-right float-pill stage-blocker', 'tb-act', 'tb-sep', 'pal-btn'])
     assert.ok(tb.includes(c), `TopBar.tsx has no ${c}`);
   assert.ok(at('float-pill tb-id') < at('stage-bar top') && at('stage-bar top') < at('top-right float-pill'), '2D order: patient, figure controls, actions');
-  assert.ok(at('tb-sep') < at('pal-btn'), 'a divider before the gear and Search');
+  assert.ok(at("c.id === 'settings' ? <><span className=\"tb-sep\"") > 0, 'a divider before the gear and Search (the table puts the gear before Search)');
   assert.ok(tb.includes('LensKey'), 'the colour key sits in the lens button');
   assert.match(baseCss, /\.topbar\s*\{[^}]*padding:[^;]*10px/);
 });
@@ -109,7 +109,7 @@ test('a phone\'s Tests sheet rests one sheet gap above the dock (--thumb-occ), w
   assert.equal(pl.kind, 'sheet');
   assert.equal(vp.h - (pl.rect.y + pl.rect.h), vp.safe.bottom + dockInset('phone-portrait') + dockHeight('phone-portrait') + M.sheetGap, 'its foot is the dock\'s top plus the one sheet gap');
   const bar = readFileSync(new URL('../src/ui/shell/ThumbBar.tsx', import.meta.url), 'utf8');
-  assert.match(bar, /aria-pressed=\{t\.id === 'tests' \? testsOpen : t\.id === 'treat' \? treatOpen : undefined\}/);
+  assert.match(bar, /aria-pressed=\{c\.id === 'tests' \? testsOpen : c\.id === 'treat' \? treatOpen : undefined\}/);
 });
 
 test('an upright iPad\'s Tests sheet is the 70 % column in the middle, as 2D\'s (left: 15%; right: 15%), so the tab row shows the short names instead of a cut "Endosc…"', async () => {

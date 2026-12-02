@@ -80,7 +80,7 @@ test('a phone\'s sheet always shows its 36 x 4 grab bar (2D hides it until focus
   const { readFileSync } = await import('node:fs');
   const css = readFileSync(new URL('../src/ui/tests/tests.css', import.meta.url), 'utf8');
   assert.match(css, /\.t-pos\[data-kind="sheet"\] \.sheet-grab \{ opacity: 1;/);
-  assert.match(css, /\.sheet-grab::before \{[^}]*width: 36px; height: 4px;/);
+  // (the bar itself is the grab tokens, tests/grab-bar.test.ts)
 });
 
 test('a drag that starts on a tab (a button) pulls the sheet, and the capture handed to the card does not end it', () => {

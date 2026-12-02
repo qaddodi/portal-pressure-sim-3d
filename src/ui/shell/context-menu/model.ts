@@ -8,12 +8,12 @@ import { UI } from '../../strings.generated.ts';
 /** What the pointer was on: a vessel, an organ, a part of the lobule, or nothing. */
 export type CmKind = 'edge' | 'organ' | 'lobule' | 'empty';
 export type CmRowId = 'open' | 'narrow' | 'clot' | 'cirrhosis' | 'fibrosis' | 'shunt' | 'stent' | 'band' | 'balloon-gas' | 'balloon' | 'occlude' | 'remove'
-  | 'doppler' | 'hvpg' | 'fibroscan' | 'spleen-stiff' | 'endoscope' | 'ir' | 'lobule' | 'sinusoid' | 'up' | 'reset' | 'layers' | 'back' | `show:${string}` | `link:${number}`;
+  | 'doppler' | 'hvpg' | 'fibroscan' | 'spleen-stiff' | 'endoscope' | 'ir' | 'lobule' | 'sinusoid' | 'up' | 'reset' | 'show' | 'back' | `show:${string}` | `link:${number}`;
 interface CmRow {
   id: CmRowId; label: string;
   /** a small word at the right (Open card: "click"; the stain picked: "on") */ hint?: string;
   /** the row is a switch: true or false, drawn as the Show menu's switch, on or off (one row, every switch of the menu) */ on?: boolean;
-  /** a chevron: the row opens a menu of its own, in place of the list (Figure); a row with one has an entry in SUBMENUS */ chev?: boolean;
+  /** a chevron: the row opens a menu of its own, in place of the list (Show); a row with one has an entry in SUBMENUS */ chev?: boolean;
   /** the row that goes back out of a submenu: a chevron to the left of its words */ back?: boolean;
 }
 interface CmGroup { title: string | null; rows: CmRow[] }
@@ -23,8 +23,8 @@ export const CM_WORDS = {
   open: 'Open card', openHint: 'click', narrow: 'Narrow', clot: 'Clot', cirrhosis: 'Cirrhosis', fibrosis: 'Fibrosis', shunt: 'Add shunt from here',
   doppler: 'Doppler', hvpg: 'HVPG', fibroscan: 'FibroScan', spleenStiff: 'Spleen stiffness', endoscope: 'Endoscopy', ir: 'Test in IR',
   lobule: 'Open the lobule', sinusoid: 'Open the sinusoid', upToLobule: 'Back to the lobule', upToAnatomy: 'Back to the anatomy', reset: 'Reset the view', on: 'on',
-  // (the row opens the one Show menu, owner 1 Dec "5a": its head is Figure; the words say what the Show menu holds in this view, show-rows.ts)
-  measure: 'Measure', disease: 'Disease', treat: 'Treat', go: 'Go', layersHead: 'Figure', figureView: 'Figure view',
+  // (the row opens the one Show menu, owner 1 Dec "5a", renamed Show on 2 Dec ("Show everywhere"): its head is Show; the words say what the Show menu holds in this view, show-rows.ts)
+  measure: 'Measure', disease: 'Disease', treat: 'Treat', go: 'Go', showHead: 'Show', figureView: 'Figure view',
   goTo: (place: string) => `Go to ${place.charAt(0).toLowerCase()}${place.slice(1)}`,
   views: { anatomic: 'Anatomy', circuit: 'Circuit', lobule: 'Lobule', sinusoid: 'Sinusoid' } as Record<string, string>,
 } as const;
@@ -53,12 +53,12 @@ export interface CmInput {
   /** the vessel's id, for a vessel */ edge?: string;
   /** the organ's id, for an organ */ organ?: string;
   /** a finger made it: "click" means nothing there */ touch?: boolean;
-  /** a talk is up: no Figure row (the talk sets its own layers) */ talk?: boolean;
-  /** what the Show menu holds here (show-rows.ts showRows); left out, the collateral routes; empty (the Sinusoid), no Figure row */ show?: readonly ShowRowId[];
+  /** a talk is up: no Show row (the talk sets its own layers) */ talk?: boolean;
+  /** what the Show menu holds here (show-rows.ts showRows); left out, the collateral routes; empty (the Sinusoid), no Show row */ show?: readonly ShowRowId[];
 }
 
 /** The groups of the menu, in order (owner, 1 Dec "all yes": look before you touch): Open card with no heading; then Measure, Disease, Treat, Go. Empty groups are left out.
- *  Empty space: Reset the view, Layers, and Go (back up a level). No picture rows: Settings > Capture screen covers them (1 Dec). */
+ *  Empty space: Reset the view, Show, and Go (back up a level). No picture rows: Settings > Capture screen covers them (1 Dec). */
 export function groupsFor(i: CmInput): CmGroup[] {
   const out: CmGroup[] = [];
   const has = (v: string) => i.verbs.has(v);
@@ -69,7 +69,7 @@ export function groupsFor(i: CmInput): CmGroup[] {
     if (i.talk) return out;
     if (i.view !== 'sinusoid') push(null, [{ id: 'reset', label: CM_WORDS.reset }]);   // (in the sinusoid a refit is the way back up: Back to the lobule says it)
     const show = i.show ?? ['collaterals'];
-    if (show.length) push(CM_WORDS.layersHead, [{ id: 'layers', label: showWords(show), chev: true }]);
+    if (show.length) push(CM_WORDS.showHead, [{ id: 'show', label: showWords(show), chev: true }]);
     push(CM_WORDS.go, up);
     return out;
   }
@@ -105,7 +105,7 @@ export function groupsFor(i: CmInput): CmGroup[] {
 /** What the Show switches stand at now (read from their owners by the menu). */
 export interface CmShowState { collaterals: boolean; zones: boolean; lymph: boolean; bile: boolean; stain: 'gross' | 'hne' | 'trichrome' | 'reticulin' }
 export const STAIN_ORDER = ['gross', 'hne', 'trichrome', 'reticulin'] as const;
-/** The Figure submenu: the Show rows that apply here (each switch shows its state on and off; the stain is one pick under its own heading, the one picked marked "on"). */
+/** The Show submenu: the Show rows that apply here (each switch shows its state on and off; the stain is one pick under its own heading, the one picked marked "on"). */
 export function figureSubmenu(show: readonly ShowRowId[], st: CmShowState): CmGroup[] {
   const sw = show.filter((r) => r !== 'stain').map((r): CmRow => ({ id: `show:${r}`, label: ROW_LABEL[r], on: !!st[r as 'zones'] }));
   const out: CmGroup[] = [];
@@ -117,7 +117,7 @@ export function figureSubmenu(show: readonly ShowRowId[], st: CmShowState): CmGr
   return out;
 }
 /** The submenus by the id of the row that opens them. Each takes what the menu knows now and returns its groups (empty: nothing to open). */
-export const SUBMENUS: Record<string, (show: readonly ShowRowId[], st: CmShowState) => CmGroup[]> = { layers: figureSubmenu };
+export const SUBMENUS: Record<string, (show: readonly ShowRowId[], st: CmShowState) => CmGroup[]> = { show: figureSubmenu };
 /** How the two panes stand while a submenu is open or not: the track's place (the list, or one pane left to the submenu), which pane waits inert (and fades), and the height the list glides to.
  *  Both panes are always in the page, so opening and Back are slides and a height glide, never a mount (owner, 2 Dec 2026: "submenus should always be a transition NEVER pop"). */
 export function submenuPose(page: string | null, heights: { main: number | null; sub: number | null }): { track: 'main' | 'sub'; mainInert: boolean; subInert: boolean; height: number | null } {
@@ -132,7 +132,7 @@ export function showAct(what: string, st: CmShowState): CmShowAct | null {
   return null;
 }
 /** The row that goes back out of a submenu, first in the submenu's list. */
-export const BACK_ROW: CmRow = { id: 'back', label: CM_WORDS.layersHead, back: true };
+export const BACK_ROW: CmRow = { id: 'back', label: CM_WORDS.showHead, back: true };
 /** What a key does in the menu, apart from walking the rows: open the hot row's submenu, or go back out of one. */
 export function submenuKey(key: string, st: { page: boolean; hot?: CmRow }): 'open' | 'back' | null {
   if (st.page) return key === 'ArrowLeft' || key === 'Escape' ? 'back' : null;

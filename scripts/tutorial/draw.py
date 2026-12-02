@@ -409,7 +409,7 @@ def phone_chrome(S, patient, view='Circuit', tab=None):
         if on: S.add(rect(67 + i * 76, 721, 74, 24, 7, PAPER, RULE, 1))
         S.add(text(104 + i * 76, 738, v, 12.5, 600 if on else 500, INK if on else INK2, 'middle'))
     S.box('views', 64, 718, 310, 30, 'above')
-    for i, t in enumerate(['Treat', 'Tests', 'Cards', 'Search', 'Figure', 'Settings']):
+    for i, t in enumerate(['Treat', 'Tests', 'Cards', 'Search', 'Show', 'Settings']):
         cx = 33 + i * 64.8
         S.add(text(cx, 790, t, 12, 600 if t == tab else 500, INK if t == tab else INK2, 'middle'))
         S.box('tab-' + t.lower(), cx - tw(t, 12) / 2 - 6, 774, tw(t, 12) + 12, 24, 'below')
@@ -537,9 +537,9 @@ def phone(kind, d):
         popover(S, 60, 104, 316, 'Color the vessels by', d['lensGrid'][:7], 'Pressure drop', 'lens-row')
         return S.svg([(1, 'lens'), (2, 'lens-row')], 20)
     if kind == 'lobule':
-        phone_chrome(S, 'Compensated cirrhosis', 'Lobule', 'Figure'); lobule(S, 195, 280, 140, True)
+        phone_chrome(S, 'Compensated cirrhosis', 'Lobule', 'Show'); lobule(S, 195, 280, 140, True)
         popover(S, 40, 460, 330, '', [('Zones 1 to 3', 'Portal tract to central vein'), ('Lymph', 'Where lymph forms and drains'), ('Bile', 'Where bile forms and drains'), ('Labels and flow arrows', 'Set once, in Settings')], 'Zones 1 to 3', 'zones')
-        return S.svg([(1, 'tab-figure'), (2, 'zones')], 20)
+        return S.svg([(1, 'tab-show'), (2, 'zones')], 20)
     if kind in ('tests', 'ir'):
         phone_chrome(S, 'Clinically significant PH', tab='Tests'); circuit(S, 6, 140, .45, csph)
         y = sheet(480)

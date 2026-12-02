@@ -108,4 +108,8 @@ html[data-noglass] :where(
   .deck-ui .dk-bar[data-leaving] { opacity: 0; transition: opacity var(--d-small) var(--ease-in); }
 }
 html[data-noglass] .vdock > .vd-face { display: none; }
+/* ?zoom2d=1 (off by default; cards/card-zoom.ts): while a card is zoomed it is drawn as a plain 2D layer, to compare with the ordinary zoom in Safari. The carrier holds a flat translate (card-zoom.ts
+   flatCarrier), no card has a backdrop blur (a solid fill, the card's own surface, in its place: the blur is a layer of its own that Safari rasterises at its first scale), and nothing is contained.
+   The scale is the zoom's own, from the same resting layout, so the card is the same enlargement. Only while body[data-zoom2d] stands, which the zoom writes and takes off. */
+body[data-zoom2d] .dk-card { background-color: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; contain: none; }
 }

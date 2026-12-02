@@ -82,8 +82,8 @@ test('an organ, a lobule part and empty space: their own rows; empty space leads
   const part = groupsFor({ kind: 'lobule', view: 'lobule', verbs: new Set() });
   assert.deepEqual(ids(part), ['open', 'sinusoid', 'up']);
   assert.equal(flatRows(part).at(-1)!.label, 'Back to the anatomy');
-  // (the sinusoid has no Show menu, so no Figure row: show-rows.ts)
-  const want: Record<string, string[]> = { anatomic: ['reset', 'layers'], circuit: ['reset', 'layers'], lobule: ['reset', 'layers', 'up'], sinusoid: ['up'] };
+  // (the sinusoid has no Show menu, so no Show row: show-rows.ts)
+  const want: Record<string, string[]> = { anatomic: ['reset', 'show'], circuit: ['reset', 'show'], lobule: ['reset', 'show', 'up'], sinusoid: ['up'] };
   for (const view of VIEWS) {
     const empty = groupsFor({ kind: 'empty', view, verbs: new Set(), show: showRows(view, 800) });
     assert.deepEqual(ids(empty), want[view], view);
@@ -120,7 +120,7 @@ test('every view, every thing: Open card first, Measure before Disease before Tr
 });
 
 test('Copy figure and Save figure are in no menu: not Layers or Blood, not the figure\'s menu (owner, 1 Dec: "those figure options aren\'t necessary"; Settings > Capture screen covers them)', () => {
-  for (const f of ['src/ui/shell/FigureMenu.tsx', 'src/ui/shell/context-menu/ContextMenu.tsx', 'src/ui/shell/context-menu/model.ts']) assert.ok(!/copyFigure|saveFigure|FIGURE_IMAGE|Copy figure|Save figure/.test(src(f)), f);
+  for (const f of ['src/ui/shell/ShowMenu.tsx', 'src/ui/shell/context-menu/ContextMenu.tsx', 'src/ui/shell/context-menu/model.ts']) assert.ok(!/copyFigure|saveFigure|FIGURE_IMAGE|Copy figure|Save figure/.test(src(f)), f);
   assert.match(src('src/ui/shell/Sheets.tsx'), /<ContextMenu \/>/, 'the menu is mounted with the sheets, in every view');
   assert.match(src('src/ui/settings/SettingsSheet.tsx'), /CAPTURE\.row/, 'Capture screen stays in Settings');
 });
@@ -300,7 +300,7 @@ test('the menu\'s class names are its own: no other stylesheet declares one (".c
   const classes = new Set([...strip(readFileSync(mine, 'utf8')).matchAll(/\.([a-z][\w-]*)/g)].map((m) => m[1]!).filter((c) => /^fcm/.test(c)));
   assert.ok(classes.size >= 8);
   const tsx = readFileSync('src/ui/shell/context-menu/ContextMenu.tsx', 'utf8');
-  for (const c of tsx.matchAll(/(?:className=\{?[`"'])([^`"'{$]*)/g)) for (const w of c[1]!.split(/\s+/).filter(Boolean)) assert.ok(/^fcm|^leaving$|^out$/.test(w), `${w} is not a prefixed class`);   // (its switch is the one Switch, surface/Switch.tsx, 2 Dec 2026)
+  for (const c of tsx.matchAll(/(?:className=\{?[`"'])([^`"'{$]*)/g)) for (const w of c[1]!.split(/\s+/).filter(Boolean)) assert.ok(/^fcm|^leaving$|^out$/.test(w), `${w} is not a prefixed class`);   // (its switch is the one Switch, Switch, surface/Row.tsx, 2 Dec 2026)
   for (const f of walk('src').filter((p) => p !== mine && p !== 'src/ui/glass.css')) {
     const css = strip(readFileSync(f, 'utf8'));
     for (const c of [...classes, 'cm']) if (new RegExp(`\\.${c}(?![\\w-])`).test(css) && c !== 'cm') assert.fail(`${f} declares .${c}`);

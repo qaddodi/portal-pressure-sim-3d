@@ -36,7 +36,7 @@
 .fcm-title + .fcm-row { border-top: 0; }
 .fcm-row small { font: 500 12px var(--font-ui); color: var(--text-3); }
 .fcm-chev { color: var(--text-3); font-size: 14px; }
-/* A switch row wears the one switch (surface/Switch.tsx, the same as Show's and every card's): on or off it is drawn, never missing (owner, 2 Dec 2026: "Yeah switch is better"). */
+/* A switch row wears the one switch (Switch, surface/Row.tsx, the same as Show's and every card's): on or off it is drawn, never missing (owner, 2 Dec 2026: "Yeah switch is better"). */
 .fcm-row[data-hot] { background: var(--accent-soft); }
 .fcm-row:focus-visible { outline: none; }
 
@@ -54,7 +54,7 @@ html.thumb-ui .fcm[data-mode="sheet"] { --thumb-bot: max(var(--thumb-occ, 0px), 
 .fcm[data-mode="sheet"] .fcm-sub { font-size: 14px; }
 .fcm[data-mode="sheet"] .fcm-title { font-size: 12px; }
 .fcm[data-mode="sheet"] .fcm-row { height: 44px; font-size: 16px; }
-.fcm-grab { display: block; width: 44px; height: 4px; border-radius: 2px; background: var(--border-strong); margin: 8px auto 0; }
+.fcm-grab { display: block; width: var(--grab-w); height: var(--grab-h); border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); margin: 8px auto 0; }
 /* a finger on a wide screen (an iPad on its side): no dock to rest on, so the sheet stands at the foot as a card, centred */
 :where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .fcm[data-mode="sheet"] { left: 50%; right: auto; width: min(440px, calc(100vw - 16px)); translate: -50% 0; bottom: 8px; border-radius: var(--r-sheet); animation: fcm-in var(--d-small) var(--ease-arrive); }
 :where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .fcm[data-mode="sheet"].leaving { animation: none; opacity: 0; transition: opacity var(--d-flip) var(--ease-in); }

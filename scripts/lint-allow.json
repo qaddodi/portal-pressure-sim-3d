@@ -20,10 +20,12 @@
   "plate-map-literal": 0,
   "hv-blocked-direct": 0,
   "surface-outside-shell": 0,
+  "opener-literal": 0,
   "one-sheet-rule": 0,
   "surface-motion-tokens": 0,
   "raw-button": 148,
   "touch-owner-list": 0,
+  "track-through-scrub": 0,
   "close-icon": 0,
   "over-time-pane": 0,
   "guessed-text-width": 0

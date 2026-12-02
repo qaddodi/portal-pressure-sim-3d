@@ -38,7 +38,7 @@ test('a choice between words is told by weight only, and holds its chosen width 
 });
 
 test('the menus moved onto Row draw no row of their own (lens, Show, Figure, speed, jump)', () => {
-  for (const f of ['src/ui/shell/LensMenu.tsx', 'src/ui/shell/FigureMenu.tsx', 'src/ui/shell/PlayBar.tsx', 'src/ui/shell/Menu.tsx', 'src/ui/deck/JumpList.tsx']) {
+  for (const f of ['src/ui/shell/LensMenu.tsx', 'src/ui/shell/ShowMenu.tsx', 'src/ui/shell/PlayBar.tsx', 'src/ui/shell/Menu.tsx', 'src/ui/deck/JumpList.tsx']) {
     const s = read(f);
     assert.match(s, /<Row /, `${f} uses Row`);
     assert.doesNotMatch(s, /className="(sh-row|lens|lens-opt|menu-item)["\s]/, `${f} draws no row of its own`);

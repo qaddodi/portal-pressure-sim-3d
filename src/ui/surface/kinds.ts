@@ -21,7 +21,8 @@ export interface SurfaceDef {
 export const SURFACES = {
   // menus (useShell.sheet's one slot: one menu at a time)
   menu: { kind: 'menu' }, settings: { kind: 'menu' }, help: { kind: 'menu' }, readings: { kind: 'menu' },
-  blood: { kind: 'menu' }, layers: { kind: 'menu' }, lens: { kind: 'menu' }, speed: { kind: 'menu' }, jump: { kind: 'menu' },
+  // (one Show on every device, 2 Dec: the top bar's popover and the phone's foot sheet are the one `show` menu; the shell makes it a sheet or a float)
+  show: { kind: 'menu' }, lens: { kind: 'menu' }, speed: { kind: 'menu' }, jump: { kind: 'menu' },
   slides: { kind: 'menu' }, 'tips-views': { kind: 'menu' },
   // panels
   tests: { kind: 'panel', column: 'right', wide: true }, treat: { kind: 'panel', column: 'right' },
@@ -52,3 +53,22 @@ export const ESC_ORDER: readonly SurfaceKind[] = ['dialog', 'menu', 'panel'];
 
 /** Whether the surface takes room from the figure (the camera frames the figure in what the panels leave). */
 export const takesRoom = (id: SurfaceId): boolean => kindOf(id) === 'panel' && !(SURFACES[id] as SurfaceDef).still;
+
+// ── What every control that opens a surface says about it (UI production audit W7, 2 Dec) ──
+// One place writes `data-opens`, `aria-haspopup`, `aria-expanded` and `aria-controls`, so a menu opener on the top bar, the thumb bar, the presenter pill or the timeline never says it its own way.
+// Every surface of the shell (a menu, a panel, a dialog) stands in a box with `role="dialog"` (surface/Menu.tsx, PANEL_ROLE),
+// so the one value is `dialog`; "menu" would promise a menu role the box does not have. A listbox opener (the vessel pick) and the Tests IR views'
+// own small menu are not surfaces of the shell and keep their own (lint rule opener-literal). In this file, not its own, for the boot entry's file budget.
+
+/** The one `aria-haspopup` of every opener of a surface: the role its box wears. */
+export const OPENER_POPUP = PANEL_ROLE;
+/** The id of a menu's box (surface/Menu.tsx writes it, an opener's `aria-controls` names it). */
+export const menuDomId = (id: SurfaceId): string => `menu-${id}`;
+
+export interface OpenerProps {
+  'data-opens': SurfaceId; 'aria-haspopup': typeof OPENER_POPUP; 'aria-expanded': boolean; 'aria-controls'?: string;
+}
+/** The attributes of the control that opens `surface`, `open` while it stands. A menu names its box (`aria-controls`); a panel's box mounts with its card, so it names none. */
+export function opener(surface: SurfaceId, open: boolean): OpenerProps {
+  return { 'data-opens': surface, 'aria-haspopup': OPENER_POPUP, 'aria-expanded': open, ...(kindOf(surface) === 'menu' ? { 'aria-controls': menuDomId(surface) } : {}) };
+}

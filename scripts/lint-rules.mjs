@@ -224,6 +224,24 @@ export const RULES = {
       return n.type === 'Property' && !n.computed && (n.key.name === 'role' || n.key.value === 'role') && roles.includes(lit(n.value));
     },
   },
+  /** One way to say "this control opens a surface" (UI production audit W7, 2 Dec 2026): `data-opens`, `aria-haspopup`, `aria-expanded` and `aria-controls` are written by `opener(surface, open)`
+   *  (src/ui/surface/kinds.ts) and nowhere else, so a menu opener on the top bar, the thumb bar, the presenter pill or the timeline never says it its own way. A `data-opens` typed in JSX is flagged,
+   *  and so is a literal `aria-haspopup` of menu, dialog or true (every shell box is `role="dialog"`: a control that promises "menu" lies about it). A listbox is not a surface of the shell, and the
+   *  TIPS views list (src/ui/tests/ir/TipsView.tsx) is its own inline menu: both keep their own. */
+  'opener-literal': {
+    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/debug') && !/\.copied\.|\/copied\//.test(p),
+    visit: (n, _text, p) => {
+      if (n.type !== 'JSXOpeningElement') return [];
+      return n.attributes.filter((a) => {
+        if (a.type !== 'JSXAttribute' || a.name.type !== 'JSXIdentifier') return false;
+        if (a.name.name === 'data-opens') return true;
+        if (a.name.name !== 'aria-haspopup') return false;
+        const v = unwrap(a.value?.type === 'JSXExpressionContainer' ? a.value.expression : a.value);
+        const lit = v?.type === 'Literal' ? v.value : null;
+        return ['menu', 'dialog', 'true'].includes(lit) && !(lit === 'menu' && p === 'src/ui/tests/ir/TipsView.tsx');
+      });
+    },
+  },
   /** One answer to "is this surface a sheet?" (menu unification stage 0, surface/mode.ts): a file that renders a surface (it imports the menu, panel or dialog shell, the panel head or
    *  usePanelShell, or it is in src/ui/surface/) never imports the five old rules that disagreed on a phone held sideways (STACK_MQ, THUMB_MQ / isThumb / useThumb, usesBottomBar, onPhone,
    *  frameIsSheet). It asks sheetMode(), surfaceModeNow() or useSurfaceMode(). A file that decides something else (the top bar's layout, the dock, the figure's room) and renders no surface
@@ -280,6 +298,18 @@ export const RULES = {
       const texts = n.type === 'Literal' && typeof n.value === 'string' ? [n.value] : n.type === 'TemplateLiteral' ? n.quasis.map((q) => q.value.cooked ?? '') : [];
       const kind = /^(input|textarea|select|button|a\[href\]|\[contenteditable|\[role="(slider|separator)"\]|\.range-wrap)(?![\w-])/;
       return texts.some((t) => t.split(',').filter((part) => kind.test(part.trim())).length >= 2);
+    },
+  },
+  /** A track a finger or the arrows move (`role="slider"` or `role="separator"` on an element) takes its press and its keys from surface/gesture.ts (useScrub's ref) and nowhere else
+   *  (controls review M3 and C3, 2 Dec 2026): it carries a ref and no press or key handler of its own. Before it the Chart's strip took focus and no key moved it, the plot read a
+   *  cancelled touch as a tap, and a second finger's let-go ended the first one's drag. */
+  'track-through-scrub': {
+    applies: (p) => p.endsWith('.tsx') && under(p, 'src/ui') && !under(p, 'src/ui/debug'),
+    visit: (n) => {
+      if (n.type !== 'JSXOpeningElement') return false;
+      const attr = (name) => n.attributes.some((a) => a.type === 'JSXAttribute' && a.name.name === name);
+      if (!n.attributes.some((a) => a.type === 'JSXAttribute' && a.name.name === 'role' && ['slider', 'separator'].includes(a.value?.value))) return false;
+      return !attr('ref') || ['onPointerDown', 'onPointerMove', 'onPointerUp', 'onPointerCancel', 'onLostPointerCapture', 'onKeyDown'].some(attr);
     },
   },
   /** The X only closes (the UI audit's W5, owner 2 Dec 2026; docs/approved/buttons.md). The close icon is drawn by a surface's close and nothing else: CloseX (surface/parts.tsx)

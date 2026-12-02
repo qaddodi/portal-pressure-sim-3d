@@ -1,19 +1,20 @@
 // The top bar, on the 2D app's own markup and class names (index.html #topbar): the patient pill (.tb-id), the figure's pill (.stage-bar.top > .sb-right: Layers, Blood and the colour key) and the actions pill
 // (.top-right: Treat, Tests, History, Settings, Search). Its stylesheet is the 2D app's (src/ui/styles); nothing here styles it.
 import { UI } from '../strings.generated.ts';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef } from 'react';
 import { useShell, LENS_IDS } from './store.ts';
 import { useLens } from '../../scene/lenses/store.ts';
 import { lensPickable, shownLens } from '../../scene/lenses/in-view.ts';
-import { Menu, menuDomId } from '../surface/Menu.tsx';
+import { Menu } from '../surface/Menu.tsx';
+import { opener, OPENER_POPUP } from '../surface/kinds.ts';
 import { I, Icon } from './icons.tsx';
 import { useUpdate } from '../../pwa/update-state.ts';
 import { VIEWS, pillViews, tapView, type ViewId } from './views.ts';
 import { playFold, snapOf, stopFold, type Snap } from './pill-fold.ts';
-import { runFeature, type FeatureId } from './features.ts';
+import { runFeature, barControls, barControl, type BarControl } from './features.ts';
+import { useLayout } from '../layout/layout-class.ts';
 import { notYet } from './words.ts';
 import { goToView, refitFigure } from './view-actions.ts';
-import { FigureMenu } from './FigureMenu.tsx';
 import { LensMenu } from './LensMenu.tsx';
 import { keyLabel } from './platform.ts';
 import { LensKey } from './LensKey.tsx';
@@ -73,43 +74,75 @@ function tapPill(id: ViewId, cur: ViewId) {
   if (t.type === 'refit') refitFigure(); else goToView(t.view);
 }
 
-/** The lens button: the colour key and a chevron (2D's #btnLayers). The lens menu (the one menu shell) opens from it; the button stays in the bar, where the 2D stylesheet addresses it. */
-export function LensButton() {
+/** The lens button: the colour key and a chevron (2D's #btnLayers). The lens menu (the one menu shell) opens from it; the button stays in the bar, where the 2D stylesheet addresses it.
+ *  A real button (UI production audit W7, 2 Dec): it was a div that wore `role="button"` and answered Enter and Space by hand. */
+function LensButton({ c }: { c: BarControl }) {
   const view = useShell((s) => s.view);
   // (the name and the key are the lens the view DRAWS: lenses/in-view.ts shownLens, never one it cannot show)
   const lens = shownLens(view, useLens((s) => s.lens));
   const pickable = lensPickable(view, LENS_IDS);
   const open = useShell((s) => s.sheet === 'lens');
-  const toggle = () => { if (pickable) useShell.getState().toggle('lens'); };
   return (
     <>
-      <div className="lens-btn" id="btnLayers" role="button" tabIndex={0} data-opens="lens" aria-haspopup="dialog" aria-expanded={open} aria-controls={menuDomId('lens')} title={tb('btnLayers').title ?? undefined}
-        onClick={toggle} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }}>
+      <button type="button" className="lens-btn" id="btnLayers" {...opener('lens', open)} title={c.tip ?? undefined} onClick={() => { if (pickable) useShell.getState().toggle('lens'); }}>
         <span className="lens-name" id="colorModeLabel">{UI.lenses.find((l) => l.id === lens)?.name ?? ''}</span>
         <LensKey />
-        <I n="chev-down" className="chev" />
-      </div>
-      <Menu id="lens" label={labelOf('btnLayers')} title={labelOf('btnLayers')} cls="layers-pop" width="m" align="end">
+        <I n={c.icon!} className="chev" />
+      </button>
+      <Menu id="lens" label={c.word} title={c.word} cls="layers-pop" width="m" align="end">
         <LensMenu />
       </Menu>
     </>
   );
 }
 
-function Act({ id, icon, feature, extra, className = '' }: { id: string; icon: string; feature: FeatureId; extra?: React.ReactNode; className?: string }) {
-  const t = tb(id);
+/** The Show button: the one menu behind it is ShowMenu (shell/ShowMenu.tsx), mounted with the sheets. A view with no rows (the Sinusoid) hides it (`#app.sin-focus #btnBlood`). */
+function ShowButton({ c }: { c: BarControl }) {
+  const open = useShell((s) => s.sheet === 'show');
   return (
-    <button type="button" className={`${className} tb-act`.trim()} id={id} aria-label={t.label ?? undefined} title={t.title ?? undefined} aria-haspopup="dialog" onClick={() => runFeature(feature, t.label ?? id)}>
-      <I n={icon} /><span>{t.text}</span>{extra}
+    <button type="button" className="chip-btn" id="btnBlood" {...opener('show', open)} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('show')}>
+      <I n={c.icon!} /><span>{c.word}</span><I n="chev-down" className="chev" />
     </button>
   );
+}
+
+/** Treat and Tests: a word and its icon, the panel behind them opened by its feature. */
+function Act({ c, id, className = '' }: { c: BarControl; id: string; className?: string }) {
+  return (
+    <button type="button" className={`${className} tb-act`.trim()} id={id} aria-label={c.word} title={c.tip ?? undefined} aria-haspopup={OPENER_POPUP} onClick={() => runFeature(c.feature!, c.word)}>
+      <I n={c.icon!} /><span>{c.word}</span>
+    </button>
+  );
+}
+
+/** The stylesheets' hooks (the 2D markup's ids) and each bar control's own work. The word, the icon and where it stands are the table's (features.ts), never typed here. */
+function TopControl({ c }: { c: BarControl }) {
+  const sheet = useShell((s) => s.sheet);
+  const settingsNewer = useUpdate((u) => u.commit) !== null;   // (a newer build is out: the gear turns accent, nothing added)
+  switch (c.id) {
+    case 'show': return <ShowButton c={c} />;
+    case 'lens': return <LensButton c={c} />;
+    case 'treat': return <Act c={c} id="btnTreat" />;
+    case 'tests': return <Act c={c} id="tabInstruments" className="measure-launch" />;
+    case 'settings':
+      return (
+        <button type="button" className={settingsNewer ? 'ib upd-ready' : 'ib'} id="btnSettings" {...opener('settings', sheet === 'settings')} aria-label={c.word} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('settings')}><I n={c.icon!} /></button>
+      );
+    case 'search':
+      return (
+        <button type="button" className="pal-btn" id="btnPalette" {...opener('search', sheet === 'search')} aria-label={c.word} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('search')}>
+          <I n={c.icon!} /><span className="pal-l">{c.word}</span><kbd>{keyLabel('Ctrl/⌘ K')}</kbd>
+        </button>
+      );
+    default: return null;
+  }
 }
 
 /** The top bar as index.html has it. A phone or an upright iPad (the 2D "thumb" layout) keeps the patient and the colour key here, the rest in the dock's tab row. */
 export function TopBar() {
   const mode = useTalkOn() ? 'deck' : 'free';
-  const settingsNewer = useUpdate((u) => u.commit) !== null;   // (a newer build is out: the gear turns accent, nothing added)
   const sheet = useShell((s) => s.sheet);
+  const layout = useLayout();
   const view = useShell((s) => s.view);
   const patientId = useShell((s) => s.patientId);
   useParamsTick((s) => s.tick);   // (the name follows the settings: a disease put on the case renames it)
@@ -119,11 +152,13 @@ export function TopBar() {
   // a button that comes or goes, a longer name, a new fit step: the bar glides to it (2D topbar-motion.js)
   useEffect(() => startTopbarMotion(), []);
   const short = pillShort(patient, patientId);
+  // (what stands in the top bar on this screen, and in which of its two pills: the table's, features.ts barControls)
+  const zone = (z: 'figure' | 'actions') => barControls('top', layout).filter((c) => c.at.top?.zone === z);
   return (
     <header ref={barRef} className="topbar float-ui stage-blocker" id="topbar" data-hidden={mode === 'deck' || undefined} aria-label="Top bar">
       <div className="float-pill tb-id">
         <span className="tb-face" aria-hidden="true" />
-        <button type="button" className="menu-btn" id="btnMenu" data-opens="menu" aria-haspopup="dialog" aria-expanded={sheet === 'menu'} title={menu.title ?? undefined} onClick={() => useShell.getState().toggle('menu')}>
+        <button type="button" className="menu-btn" id="btnMenu" {...opener('menu', sheet === 'menu')} title={menu.title ?? undefined} onClick={() => useShell.getState().toggle('menu')}>
           <i className="brand-mark" aria-hidden="true" />
           <span className="scenario-v" id="scenarioName"><span className="sn-l">{patient}</span><span className="sn-s">{short}</span><span className="sn-c">{COMPACT[short] ?? short}</span></span>
           {/* (the name is the words on the button first, then what it does: "Healthy, Menu: presentations and patients". WCAG 2.5.3: the visible words are in it, so voice control that says
@@ -136,19 +171,17 @@ export function TopBar() {
         <div className="sb-left" />
         <div className="sb-right has-face">
           <span className="tb-face" aria-hidden="true" />
-          <FigureMenu />
-          <LensButton />
+          {zone('figure').map((c) => <TopControl key={c.id} c={c} />)}
         </div>
       </div>
       <div className="top-right float-pill stage-blocker">
-        <Act id="btnTreat" icon="pill" feature="treat" />
-        <Act id="tabInstruments" icon="gauge" feature="tests" className="measure-launch" />
-        <span className="tb-sep" aria-hidden="true" />
-        <RecordStop />
-        <button type="button" className={settingsNewer ? 'ib upd-ready' : 'ib'} id="btnSettings" data-opens="settings" aria-haspopup="dialog" aria-expanded={sheet === 'settings'} aria-label={tb('btnSettings').label ?? undefined} title={tb('btnSettings').title ?? undefined} onClick={() => useShell.getState().toggle('settings')}><I n="gear" /></button>
-        <button type="button" className="pal-btn" id="btnPalette" data-opens="search" aria-expanded={sheet === 'search'} aria-label={tb('btnPalette').label ?? undefined} title={tb('btnPalette').title ?? undefined} onClick={() => useShell.getState().toggle('search')}>
-          <I n="search" /><span className="pal-l">Search</span><kbd>{keyLabel('Ctrl/⌘ K')}</kbd>
-        </button>
+        {zone('actions').map((c) => (
+          <Fragment key={c.id}>
+            {/* (the recorder's stop and its rule stand before the gear, where the actions end) */}
+            {c.id === 'settings' ? <><span className="tb-sep" aria-hidden="true" /><RecordStop /></> : null}
+            <TopControl c={c} />
+          </Fragment>
+        ))}
       </div>
     </header>
   );

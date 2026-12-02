@@ -3,7 +3,7 @@
 // A Mac and an iPad on its side: one row at the foot. The thumb dock (iPhone, upright iPad): two rows, the strip under the buttons,
 // the bar flush on the tab row as one dock. The playhead and the played rail are two layers written by transform on the
 // one clock, from one fraction (case/played.ts) (History's strip does the same), so the days running never rebuild the chart.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Chart } from '../charts/Chart.tsx';
 import { clock } from '../../clock/frame.ts';
 import { Tweened, easeArrive, linear } from '../../clock/tween.ts';
@@ -17,6 +17,7 @@ import { barWords, dragWords, CASE } from './words.ts';
 import { nearestStop } from './stops.ts';
 import { CASE_BAR_ROWS, CASE_BAR_THUMB_H, CASE_STRIP_H } from './room.ts';
 import type { CaseView } from './view.ts';
+import { useScrub, type TrackKey } from '../surface/gesture.ts';
 
 /** The strip with its playhead: drawn once per stop (the names' weights), the playhead and the played rail moved on the clock, a drag surface over it. */
 function CaseStrip({ cv, at, day, h, names, onDrag, onBuilt }: { cv: CaseView; at: number; day: number; h: number; names: boolean; onDrag(d: number | null): void; onBuilt(): void }) {
@@ -52,24 +53,25 @@ function CaseStrip({ cv, at, day, h, names, onDrag, onBuilt }: { cv: CaseView; a
     el.addEventListener('pz-chart-built', built);
     return () => el.removeEventListener('pz-chart-built', built);
   }, [onBuilt]);
-  const fracOf = (e: React.PointerEvent) => (width.current > 0 ? Math.max(0, Math.min(1, (e.nativeEvent.offsetX - CASE_STRIP.PAD) / Math.max(1, width.current - 2 * CASE_STRIP.PAD))) : 0);
-  const down = (e: React.PointerEvent) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
+  const fracOf = (e: PointerEvent) => (width.current > 0 ? Math.max(0, Math.min(1, (e.offsetX - CASE_STRIP.PAD) / Math.max(1, width.current - 2 * CASE_STRIP.PAD))) : 0);
+  const down = (e: PointerEvent) => {
     const f = fracOf(e);
     drag.current = { id: e.pointerId, f };
     glide(f, 90);
     onDrag(axis.dayAt(f));
   };
-  const move = (e: React.PointerEvent) => {
+  const move = (e: PointerEvent) => {
     if (drag.current?.id !== e.pointerId) return;
     const f = fracOf(e);
     drag.current.f = f;
     glide(f, 60);
     onDrag(axis.dayAt(f));
   };
-  const up = (e: React.PointerEvent) => {
+  // (a let-go goes to the nearest stop; a cancelled or lost touch goes back where it was)
+  const up = (e: PointerEvent, done: boolean) => {
     const d = drag.current;
     if (d?.id !== e.pointerId) return;
+    if (!done) { cancel(); return; }
     drag.current = null;
     onDrag(null);
     const i = stopAtFrac(stops, axis, d.f);
@@ -78,11 +80,16 @@ function CaseStrip({ cv, at, day, h, names, onDrag, onBuilt }: { cv: CaseView; a
     goStop(i);
   };
   const cancel = () => { drag.current = null; onDrag(null); glide(axis.frac(day), 320); };
-  const keys = (e: React.KeyboardEvent) => {
-    const i = useCase.getState().at;
-    if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); goStop(i - 1); }
-    if (e.key === 'ArrowRight' && i < stops.length - 1) { e.preventDefault(); goStop(i + 1); }
+  // (the keys a slider has, surface/gesture.ts trackKey: the arrows a stop, Page Up and Down three, Home and End the first and the last stop)
+  const keys = (_e: KeyboardEvent, k: TrackKey): boolean => {
+    const i = useCase.getState().at, last = stops.length - 1;
+    if (!k) return false;
+    const to = k.kind === 'start' ? 0 : k.kind === 'end' ? last : Math.max(0, Math.min(last, i + k.by * (k.kind === 'page' ? 3 : 1)));
+    if (to !== i) goStop(to);
+    return true;
   };
+  const surfRef = useCallback((el: HTMLDivElement | null) => { surf.current = el; }, []);
+  const track = useScrub<HTMLDivElement>({ down, move, up, key: keys }, {}, surfRef);
   // (the played rail and the playhead: two layers over the rail's span, the rail grown from the span's start, the playhead moved along it, their middle on the rail's)
   const top = railY(names) - CASE_STRIP.NOTCH / 2 - 3;
   return (
@@ -93,9 +100,9 @@ function CaseStrip({ cv, at, day, h, names, onDrag, onBuilt }: { cv: CaseView; a
           stops: stops.map((s, i) => ({ day: s.day, tone: cv.tones[i] ?? 'info', short: cv.shorts[i] ?? '' })),
         }, c)} />
       <div className="cb-ph-span" aria-hidden="true" style={{ top: `${top}px` }}><i ref={fill} className="cb-fill" /><div ref={head} className="cb-ph"><i className="cb-head" /></div></div>
-      <div ref={surf} className="cb-drag" role="slider" tabIndex={0} aria-label={CASE.strip}
+      <div ref={track} className="cb-drag" role="slider" tabIndex={0} aria-label={CASE.strip}
         aria-valuemin={1} aria-valuemax={stops.length} aria-valuenow={at + 1} aria-valuetext={barWords(useCase.getState()).small}
-        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel} onKeyDown={keys} />
+ />
     </div>
   );
 }

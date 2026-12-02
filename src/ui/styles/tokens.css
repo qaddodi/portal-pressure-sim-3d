@@ -154,6 +154,9 @@
   --sv-gl-bile: var(--bile-duct);
   --sv-gl-albumin: var(--albumin);
   --sv-gl-shade: #2A2430;
+  /* the one grab bar (controls review C4, 2 Dec 2026): every sheet's, card's and strip's bar is drawn with these three; where it sits is its surface's. Before it ten bars
+     were drawn eight ways (34 to 44 px wide, 3 to 5 px tall, five inks). tests/grab-bar.test.ts */
+  --grab-w: 36px; --grab-h: 4px; --grab-ink: color-mix(in srgb, var(--text) 30%, transparent);
   --hit: 36px; /* a control's visible short side: 36 px on a mouse screen, 44 px on touch (below); tests/tap-size.test.ts */
   --font-ui: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-num: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;

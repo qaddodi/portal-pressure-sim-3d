@@ -31,9 +31,7 @@ import { useFollowLive } from './follow.ts';
 import { LINEAR, floorAt, followTol, panPaced, toHeadPaced, zoomPaced } from './moves.ts';
 import { MIN_WIN, SEC, atHead, keyMove, presetWindow, visitAt, visitWindow, type Preset, type PresetView, type Win } from './presets.ts';
 import { BT } from './words.ts';
-import { tapSlop, TAP_MAX_MS, DOUBLE_TAP_MS, DOUBLE_TAP_PX } from '../surface/gesture.ts';
-
-const GRIP = 10;
+import { tapSlop, TAP_MAX_MS, DOUBLE_TAP_MS, DOUBLE_TAP_PX, gripReach, useScrub, type TrackKey } from '../surface/gesture.ts';
 const PANES: readonly SegOption<Panel>[] = [{ value: 'story', label: BT.story }, { value: 'graph', label: BT.graph }];
 type Grab = { mode: 'l' | 'r' | 'move'; off: number; w: number };
 
@@ -117,15 +115,14 @@ export function TimelineCard() {
     if (z[1] - z[0] >= (b[1] - b[0]) * 0.999) eased(null, 'all'); else eased(z);
   };
   const onEnter = (e: RPointerEvent<HTMLDivElement>) => measureBox(e.currentTarget);
-  const onDown = (e: RPointerEvent<HTMLDivElement>) => {
-    measureBox(e.currentTarget);
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+  const onDown = (e: PointerEvent) => {
+    measureBox(e.currentTarget as HTMLElement);
     touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (touches.current.size === 2) { const [a, b] = [...touches.current.values()]; pinch.current = { d: Math.abs(a!.x - b!.x), mx: (a!.x + b!.x) / 2 }; downAt.current = null; return; }
     downAt.current = { t: clock.nowReal(), x: e.clientX, y: e.clientY };
     set({ cursor: dayOf(e.clientX) });
   };
-  const onMove = (e: RPointerEvent<HTMLDivElement>) => {
+  const onMove = (e: PointerEvent) => {
     if (touches.current.has(e.pointerId)) touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (touches.current.size === 2 && pinch.current) {
       // two fingers: the spread zooms and the midpoint's move pans, about the day that was under the midpoint
@@ -134,14 +131,17 @@ export function TimelineCard() {
       pinch.current = { d, mx };
       return;
     }
-    if (e.pointerType === 'mouse' && e.buttons === 0) { if (!rect.current) measureBox(e.currentTarget); set({ cursor: dayOf(e.clientX) }); return; }
     if (touches.current.has(e.pointerId)) set({ cursor: dayOf(e.clientX) });
   };
-  const onUp = (e: RPointerEvent<HTMLDivElement>) => {
+  // (a mouse over the plot with nothing pressed reads the day under it)
+  const onHover = (e: PointerEvent) => { if (e.pointerType !== 'mouse') return; if (!rect.current) measureBox(e.currentTarget as HTMLElement); set({ cursor: dayOf(e.clientX) }); };
+  // a let-go (`done`) may be a tap; a cancelled or lost touch (iOS taking the gesture back) only lets go: it never pins, zooms or opens a visit
+  const onUp = (e: PointerEvent, done: boolean) => {
     const was = touches.current.size, d0 = downAt.current, t = clock.nowReal();
     touches.current.delete(e.pointerId);
     if (was !== 1) { pinch.current = null; return; }
     downAt.current = null;
+    if (!done) { if (e.pointerType !== 'mouse') set({ cursor: null }); return; }
     // a tap: a touch that hardly moved and was short (a drag reads the crosshair and does not pin, zoom or open a visit)
     const isTap = !!d0 && Math.hypot(e.clientX - d0.x, e.clientY - d0.y) < tapSlop(e.pointerType) && t - d0.t < TAP_MAX_MS;
     // a tap on a phone's "+N" tick (in the band of labels) opens that group, a second tap closes it
@@ -194,12 +194,13 @@ export function TimelineCard() {
     plot.ref(el);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plot.ref]);
-  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+  // (the plot's keys pan and zoom, keyMove; they are its own, not a slider's)
+  const onKey = (e: globalThis.KeyboardEvent): boolean => {
     const m = keyMove(e.key, e.shiftKey), base = now(), w = base[1] - base[0];
-    if (!m) return;
-    e.preventDefault(); e.stopPropagation();
+    if (!m) return false;
+    e.stopPropagation();
     // (Alt with an arrow still moves the pinned day, as the arrows did before they panned)
-    if (e.altKey && m.kind === 'pan') { const at = shown ?? w1, step = Math.max(SEC, w / 40); set({ pin: Math.max(full[0], Math.min(full[1], at + Math.sign(m.by) * step)) }); return; }
+    if (e.altKey && m.kind === 'pan') { const at = shown ?? w1, step = Math.max(SEC, w / 40); set({ pin: Math.max(full[0], Math.min(full[1], at + Math.sign(m.by) * step)) }); return true; }
     if (m.kind === 'pan') put(panPaced(base, full, axis(), m.by));
     else if (m.kind === 'zoom') {
       const ax = axis(), mid = shown ?? ax.day((ax.at(base[0]) + ax.at(base[1])) / 2);
@@ -208,29 +209,55 @@ export function TimelineCard() {
     else if (m.kind === 'now') goNow();
     else if (m.kind === 'fit') eased(null, 'all');
     else eased(slid([full[0], full[0] + w], full));
+    return true;
   };
+  const plotTrack = useScrub<HTMLDivElement>({ down: onDown, move: onMove, up: onUp, hover: onHover, key: onKey }, { fingers: 2 }, plotRef);
 
   // ── the strip: the window's grips ──
   const grab = useRef<Grab | null>(null), stripRect = useRef(0);
   const sd = (x: number) => { const l = leadNow(); return full[0] + (x - l.L) / Math.max(1, stripBox.w - l.L - l.R) * (full[1] - full[0]); };
   const sx = (d: number) => { const l = leadNow(); return l.L + (d - full[0]) / Math.max(1e-9, full[1] - full[0]) * (stripBox.w - l.L - l.R); };
-  const stripDown = (e: RPointerEvent<HTMLDivElement>) => {
-    const b = readBox(e.currentTarget); stripRect.current = b.left;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    const x = e.clientX - b.left, a = sx(w0), z = sx(w1), width = w1 - w0;
-    if (Math.abs(x - a) <= GRIP) grab.current = { mode: 'l', off: 0, w: width };
-    else if (Math.abs(x - z) <= GRIP) grab.current = { mode: 'r', off: 0, w: width };
+  const stripDown = (e: PointerEvent) => {
+    const b = readBox(e.currentTarget as HTMLElement); stripRect.current = b.left;
+    const x = e.clientX - b.left, a = sx(w0), z = sx(w1), width = w1 - w0, reach = gripReach(e.pointerType);
+    // (each grip takes a press within half the tap size of it, 44 px for a finger and 24 for a mouse; where the two reaches meet, a narrow window, the nearer grip wins,
+    // and a press between them on the window's own middle third moves the window, so either end and the window can always be taken)
+    const mid = (a + z) / 2, inner = Math.abs(z - a) / 6;
+    if (Math.abs(x - a) <= reach && x <= mid - (z - a > 2 * reach ? 0 : inner)) grab.current = { mode: 'l', off: 0, w: width };
+    else if (Math.abs(x - z) <= reach && x >= mid + (z - a > 2 * reach ? 0 : inner)) grab.current = { mode: 'r', off: 0, w: width };
     else if (x > a && x < z) grab.current = { mode: 'move', off: sd(x) - w0, w: width };
     else { grab.current = { mode: 'move', off: width / 2, w: width }; setDrag(true); hand(slid([sd(x) - width / 2, sd(x) + width / 2], full)); return; }
     setDrag(true);
   };
-  const stripMove = (e: RPointerEvent<HTMLDivElement>) => {
+  const stripMove = (e: PointerEvent) => {
     const g = grab.current;
     if (!g) return;
     const d = sd(e.clientX - stripRect.current);
     hand(g.mode === 'l' ? [Math.max(full[0], Math.min(d, w1 - MIN_WIN)), w1] : g.mode === 'r' ? [w0, Math.min(full[1], Math.max(d, w0 + MIN_WIN))] : slid([d - g.off, d - g.off + g.w], full));
   };
   const stripUp = () => { grab.current = null; setDrag(false); };
+  // (a mouse over the strip: the resize cursor over a grip, the grab cursor over the window, nothing else; data-at, bigtime.css)
+  const stripHover = (e: PointerEvent) => {
+    const el = e.currentTarget as HTMLElement;
+    if (e.pointerType !== 'mouse' || grab.current) return;
+    if (!stripRect.current) stripRect.current = readBox(el).left;
+    const x = e.clientX - stripRect.current, a = sx(w0), z = sx(w1), r = gripReach('mouse');
+    el.dataset.at = Math.abs(x - a) <= r || Math.abs(x - z) <= r ? 'grip' : x > a && x < z ? 'window' : 'run';
+  };
+  const stripEnter = (e: RPointerEvent<HTMLDivElement>) => { stripRect.current = readBox(e.currentTarget).left; };
+  // The strip's keys (the keys a slider has, surface/gesture.ts trackKey): the arrows move the window a tenth of its width, Page Up and Down a whole width, Shift with an arrow
+  // widens or narrows it from its right end, Home and End take it to the start and the end of the run. Before 2 Dec the strip took focus and no key moved it.
+  const stripKey = (e: globalThis.KeyboardEvent, k: TrackKey): boolean => {
+    if (!k) return false;
+    e.stopPropagation();
+    const [a, z] = now(), w = z - a, step = w / 10;
+    if (k.kind === 'start') hand(slid([full[0], full[0] + w], full));
+    else if (k.kind === 'end') hand(slid([full[1] - w, full[1]], full));
+    else if (k.kind === 'grow') hand([a, Math.min(full[1], Math.max(a + MIN_WIN, z + k.by * step))]);
+    else hand(slid([a + k.by * (k.kind === 'page' ? w : step), z + k.by * (k.kind === 'page' ? w : step)], full));
+    return true;
+  };
+  const stripRef = useScrub<HTMLDivElement>({ down: stripDown, move: stripMove, up: stripUp, hover: stripHover, key: stripKey }, {}, stripBox.ref);
 
   const pick = useCallback((day: number) => {
     set({ pin: day });
@@ -276,14 +303,13 @@ export function TimelineCard() {
         ) : (
           <>
             {data.short && <p className="bt-hint">{BT.shortHint}</p>}
-            <div ref={plotRef} className="bt-plot" role="slider" tabIndex={0} aria-label="Day" aria-valuemin={Math.round(full[0])} aria-valuemax={Math.round(full[1])}
+            <div ref={plotTrack} className="bt-plot" role="slider" tabIndex={0} aria-label="Day" aria-valuemin={Math.round(full[0])} aria-valuemax={Math.round(full[1])}
               aria-valuenow={Math.round(at)} aria-valuetext={BT.day(at)}
-              onPointerEnter={onEnter} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={onLeave} onDoubleClick={onDouble} onKeyDown={onKey}>
+              onPointerEnter={onEnter} onPointerLeave={onLeave} onDoubleClick={onDouble}>
               {plot.h > 0 && plot.w > 0 && <Chart tag="bigtime" glide={false} label={`Over time, ${BT.range(w0, w1).toLowerCase()}`} deps={deps} build={build} every={every} />}
             </div>
-            <div ref={stripBox.ref} className="bt-strip" role="slider" tabIndex={0} aria-label="Days shown" aria-valuemin={Math.round(full[0])} aria-valuemax={Math.round(full[1])}
-              aria-valuenow={Math.round(w0)} aria-valuetext={BT.range(w0, w1)}
-              onPointerDown={stripDown} onPointerMove={stripMove} onPointerUp={stripUp} onPointerCancel={stripUp}>
+            <div ref={stripRef} className="bt-strip" role="slider" tabIndex={0} aria-label="Days shown" aria-valuemin={Math.round(full[0])} aria-valuemax={Math.round(full[1])}
+              aria-valuenow={Math.round(w0)} aria-valuetext={BT.range(w0, w1)} onPointerEnter={stripEnter}>
               {plot.w > 0 && <Chart tag="bigtime-strip" glide={false} label="The whole run, with the days shown" deps={deps} build={stripBuild} every={every && Math.max(every, 100)} />}
             </div>
           </>

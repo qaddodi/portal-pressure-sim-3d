@@ -7,6 +7,7 @@ import { clamp } from '../copied/num.copied.js';
 import { sidewaysWidth } from '../place.ts';
 
 import { clock, type TimerId } from '../../../clock/frame.ts';
+import { scrub } from '../../surface/gesture.ts';
 export interface DividerEnv {
   /** the card now: its box and whether it is on the right; the stage's size; the least a sheet leaves above it */
   side(): boolean;
@@ -35,8 +36,8 @@ export function removeGuide(): void { clock.cancel(layerT); guide?.remove(); gui
 /** Wires a divider element. Returns the remover. */
 export function attachDivider(divider: HTMLElement, env: DividerEnv): () => void {
   let drag: { x: number; y: number; w: number; height: number; side: boolean; W: number; H: number; max: number; wNew: number | null; hNew: number | null; pid: number } | null = null;
-  const onDown = (e: PointerEvent) => {
-    if (e.button !== 0 || env.fixed()) return;
+  const onDown = (e: PointerEvent): boolean => {
+    if (env.fixed()) return false;
     const side = env.side(), { W, H, sheetMax } = env.stage(), c = env.card();
     drag = { x: e.clientX, y: e.clientY, w: c.w, height: c.h, side, W, H, max: sheetMax, wNew: null, hNew: null, pid: e.pointerId };
     const d = divider.getBoundingClientRect(), g = guideEl();
@@ -47,39 +48,36 @@ export function attachDivider(divider: HTMLElement, env: DividerEnv): () => void
     clock.cancel(layerT);
     g.classList.add('dg-live', 'on');
     divider.closest('.instrument-workspace')?.classList.add('resizing');
-    try { divider.setPointerCapture(e.pointerId); } catch { /* the pointer is gone */ }
+    return true;
   };
   const onMove = (e: PointerEvent) => {
     if (!drag || !guide) return;
     if (drag.side) { drag.wNew = sidewaysWidth(drag.W, drag.w + drag.x - e.clientX); guide.style.transform = `translate3d(${Math.round(drag.w - drag.wNew)}px, 0, 0)`; }
     else { drag.hNew = clamp((drag.height + drag.y - e.clientY) / drag.H, RATIO_MIN, RATIO_MAX); guide.style.transform = `translate3d(0, ${Math.round(drag.height - sheetHeightOf(drag.H, drag.max, drag.hNew))}px, 0)`; }
   };
-  const onUp = () => {
+  // (a let-go sizes the card; a cancelled or lost drag only takes the guide away)
+  const onUp = (done = false) => {
     const d = drag;
     if (!d) return;
     drag = null;
     guide?.classList.remove('on');
     clock.cancel(layerT); layerT = clock.after(() => guide?.classList.remove('dg-live'), 700);   // (the guide keeps its layer while it fades out)
     divider.closest('.instrument-workspace')?.classList.remove('resizing');
+    if (!done) return;
     if (d.side && d.wNew != null) env.set({ w: d.wNew });
     else if (!d.side && d.hNew != null) env.set({ h: d.hNew });
   };
-  const onKey = (e: KeyboardEvent) => {
+  const onKey = (e: KeyboardEvent): boolean => {
     const grow = e.key === 'ArrowUp' || e.key === 'ArrowLeft', shrink = e.key === 'ArrowDown' || e.key === 'ArrowRight';
-    if ((!grow && !shrink && e.key !== 'Home' && e.key !== 'End') || env.fixed()) return;
-    e.preventDefault();
+    if ((!grow && !shrink && e.key !== 'Home' && e.key !== 'End') || env.fixed()) return false;
     const { W, H } = env.stage(), c = env.card();
     if (env.side()) env.set({ w: sidewaysWidth(W, e.key === 'Home' ? 360 : e.key === 'End' ? W * 0.62 : c.w + (grow ? STEP : -STEP)) });
     else env.set({ h: e.key === 'Home' ? RATIO_MIN : e.key === 'End' ? RATIO_MAX : clamp((env.heightRatio() ?? c.h / H) + (grow ? RATIO_STEP : -RATIO_STEP), RATIO_MIN, RATIO_MAX) });
+    return true;
   };
-  divider.addEventListener('pointerdown', onDown);
-  divider.addEventListener('pointermove', onMove);
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) divider.addEventListener(ev, onUp);
-  divider.addEventListener('keydown', onKey);
+  const off = scrub(divider, () => ({ down: onDown, move: onMove, up: (_e, done) => onUp(done), key: onKey }));
   return () => {
-    divider.removeEventListener('pointerdown', onDown); divider.removeEventListener('pointermove', onMove);
-    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) divider.removeEventListener(ev, onUp);
-    divider.removeEventListener('keydown', onKey);
+    off();
     onUp(); removeGuide();
   };
 }

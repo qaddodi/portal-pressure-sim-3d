@@ -25,20 +25,20 @@ test('Circuit and Anatomy hold the collateral routes, the Lobule its layers and 
   assert.deepEqual(VIEW_ROWS.sinusoid, []);
 });
 
-test('a view with no rows has no Show button, no foot-sheet rows and no Figure row in the right-click menu', () => {
+test('a view with no rows has no Show button, no Show menu on any screen and no Show row in the right-click menu', () => {
   const emptyViews = VIEWS.map((v) => v.id).filter((v) => VIEW_ROWS[v].length === 0);
   assert.deepEqual(emptyViews, ['sinusoid']);
   // the top bar's button: hidden by the stylesheet while the view is the sinusoid (#app.sin-focus), and that class is the shell's for exactly that view
   assert.match(read('src/ui/styles/app-03-layouts.css'), /#app\.sin-focus :is\([^)]*#btnBlood[^)]*\)\s*\{\s*display: none !important/);
   assert.match(read('src/ui/shell/Shell.tsx'), /view === 'sinusoid' \? ' sin-focus' : ''/);
-  // the phone's Figure tab leaves the sinusoid for the lobule instead of opening a sheet
-  assert.match(read('src/ui/shell/ThumbBar.tsx'), /view === 'sinusoid' && \(t\.id === 'treat' \|\| t\.id === 'tests' \|\| t\.id === 'layers'\)\) goToView\('lobule'\)/);
-  // and no menu is mounted for it, whatever the screen
-  assert.match(read('src/ui/shell/FigureMenu.tsx'), /none \? null : <Menu id="blood"/);
+  // the phone's Show tab leaves the sinusoid for the lobule instead of opening a sheet
+  assert.match(read('src/ui/shell/ThumbBar.tsx'), /view === 'sinusoid' && \(c\.id === 'treat' \|\| c\.id === 'tests' \|\| c\.id === 'show'\)\) goToView\('lobule'\)/);
+  // and no menu is mounted for it where nothing else is in it (the zoom pill's Fit and Turn are the phone's)
+  assert.match(read('src/ui/shell/ShowMenu.tsx'), /if \(!rows\.length && !own\) return null;/);
   for (const h of HEIGHTS) {
     assert.deepEqual(showRows('sinusoid', h), []);
     const groups = groupsFor({ kind: 'empty', view: 'sinusoid', verbs: new Set(), show: showRows('sinusoid', h) });
-    assert.ok(!flatRows(groups).some((r) => r.id === 'layers'), `no Figure row in the sinusoid at ${h} px`);
+    assert.ok(!flatRows(groups).some((r) => r.id === 'show'), `no Show row in the sinusoid at ${h} px`);
   }
 });
 
@@ -62,7 +62,7 @@ test('the right-click Figure row says what Show holds on this screen', () => {
 });
 
 test('Show carries no section header, and ends with a row that goes to Settings (labels, flow arrows)', () => {
-  const menu = read('src/ui/shell/FigureMenu.tsx');
+  const menu = read('src/ui/shell/ShowMenu.tsx');
   assert.ok(!/title = lobule/.test(menu) && !/On the figure/.test(menu), 'no "On the figure" or "On the lobule" header over a one-group menu');
   assert.match(menu, /onClick=\{\(\) => useShell\.getState\(\)\.open\('settings'\)\}/);
   assert.deepEqual(UI.menus.showMore.map((r) => r.label), ['Labels and flow arrows']);

@@ -26,12 +26,13 @@ test('a SliderRow mounts: name, one wrapped range input with --p, value; a start
   const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true } });
   try {
   const { SliderRow } = await server.ssrLoadModule('/src/ui/controls/SliderRow.tsx');
-  const html = renderToStaticMarkup(createElement(SliderRow, { name: 'Diameter', value: '8.0 mm', frac: 0.3, input: { min: 6, max: 12, step: 0.5, value: 8, 'aria-label': 'Diameter', onChange: () => {} } }));
+  const row = (extra: object) => renderToStaticMarkup(createElement(SliderRow, { name: 'Diameter', label: 'Diameter', min: 6, max: 12, step: 0.5, value: 7.8, show: (v: number) => `${v.toFixed(1)} mm`, onValue: () => {}, ...extra }));
+  const html = row({});
   assert.match(html, /class="sl-row"/);
-  assert.match(html, /<span class="sl-n">Diameter<\/span><div class="range-wrap" style="--p:0.3"><input[^>]*type="range"/);
-  assert.match(html, /<b class="sl-v">8.0 mm<\/b>/);
+  assert.match(html, /<span class="sl-n">Diameter<\/span><div class="sl-t"><div class="range-wrap" style="--p:0.3"[^>]*><input[^>]*type="range"/);
+  assert.match(html, /class="ui-b ui-b-text sl-v"[^>]*><span class="ui-b-w">7.8 mm<\/span><\/button>/, 'the value is a text Button showing the value');
   assert.doesNotMatch(html, /sl-start|class="normal"/);
-  const wi = renderToStaticMarkup(createElement(SliderRow, { name: 'x', value: 'y', frac: 0.5, start: 0.25, band: { left: '10px', width: '20px' }, input: { min: 0, max: 1, onChange: () => {} } }));
+  const wi = renderToStaticMarkup(createElement(SliderRow, { name: 'x', label: 'x', min: 0, max: 1, step: 0.01, value: 0.5, start: 0.25, show: () => 'y', onValue: () => {}, band: { left: '10px', width: '20px' } }));
   assert.match(wi, /--s:0.25/); assert.match(wi, /sl-start/); assert.match(wi, /class="normal"/);
   } finally { await server.close(); }
 });
@@ -44,11 +45,11 @@ test('a slider speaks the words it shows: aria-valuetext from the value when the
     const { SwitchNum } = await server.ssrLoadModule('/src/ui/patients/SwitchNum.tsx');
     // What a screen reader is told (the attribute's text, or null when there is none): read from the markup by position, not by pattern.
     const say = (html: string): string | null => { const k = 'aria-valuetext="', i = html.indexOf(k); return i < 0 ? null : html.slice(i + k.length, html.indexOf('"', i + k.length)); };
-    const row = (value: unknown, extra: object = {}) => say(renderToStaticMarkup(createElement(SliderRow, { name: 'Pregnancy', value, frac: 0.5, input: { min: 0, max: 40, value: 20, onChange: () => {}, ...extra } })));
+    const row = (value: unknown, extra: object = {}) => say(renderToStaticMarkup(createElement(SliderRow, { name: 'Pregnancy', label: 'Pregnancy', min: 0, max: 40, step: 1, value: 20, show: () => value, onValue: () => {}, ...extra })));
     assert.equal(row('20 weeks'), '20 weeks');
     assert.equal(row(createElement(SwitchNum, { text: '20 weeks' })), '20 weeks', 'a value drawn by SwitchNum is spoken as its text');
     assert.equal(row(createElement('span', null, '8.0', ' mm')), '8.0 mm');
-    assert.equal(row('shown', { 'aria-valuetext': 'open' }), 'open', 'the site\'s own words win');
+    assert.equal(row('shown', { say: () => 'open' }), 'open', 'the site\'s own words win');
     assert.equal(row(null), null);
   } finally { await server.close(); }
 });
@@ -58,3 +59,4 @@ test('one length: the track is the same --len everywhere and never the card widt
   assert.match(css, /\.sl-row \{ --len: 140px;/);
   assert.match(css, /\.sl-row \.range-wrap \{[^}]*width: var\(--len\)/);
 });
+

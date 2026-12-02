@@ -41,7 +41,7 @@
             "Top right: **Treat** and **Tests**, then the gear for **Settings** and **Search**.",
             "At the foot: the play bar on the left, and the view switch: **Circuit**, **Anatomy**, **Lobule** and **Sinusoid**."
           ],
-          "phoneNote": "On iPhone and on an upright iPad, the patient and the color key stay at the top, and the rest moves to the bar along the bottom: **Treat**, **Tests**, **Search**, **Figure** and **Settings**. A second tap on a tab closes it.",
+          "phoneNote": "On iPhone and on an upright iPad, the patient and the color key stay at the top, and the rest moves to the bar along the bottom: **Treat**, **Tests**, **Search**, **Show** and **Settings**. A second tap on a tab closes it.",
           "teach": "There is one model under every control. A number on a label, a tile, a chart and a slide is the same number, read from the same patient.",
           "next": "Press **Search** (⌘K or Ctrl K on a Mac) and type “tips 8”. Search reaches every vessel, patient, treatment and talk by name."
         },

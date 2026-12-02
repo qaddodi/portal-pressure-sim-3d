@@ -10,7 +10,7 @@ import { sheetRoot } from '../SheetClip.tsx';
 import { stageBottom, stageTop } from '../place.ts';
 import { useShell } from '../store.ts';
 import { useTalkOn } from '../../../state/deck.ts';
-import { Switch } from '../../surface/Switch.tsx';
+import { Switch } from '../../surface/Row.tsx';
 import { useUi } from '../../ui-store.ts';
 import { showRows } from '../show-rows.ts';
 import { runFeature } from '../features.ts';

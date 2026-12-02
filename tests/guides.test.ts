@@ -90,18 +90,20 @@ test('the pictures are the 3D app\'s ten shots, laid in as JPEGs, each with the 
 // against other guide words and never against the app. The rule, for every guide and every control it names: each is a label the app really shows, read from the app's own tables.
 test('every control a guide names in bold is a label the app shows (the bar, the menu tabs, the Tests tabs, Settings, the vessel card), and the bar is listed as it stands', async () => {
   const { UI } = await import('../src/ui/strings.generated.ts');
+  const { barControls } = await import('../src/ui/shell/features.ts');
+  const tabs = barControls('thumb', 'phone').map((c) => c.word);
   const { shortName, BUILT_PANES } = await import('../src/ui/tests/panes.ts');
   const { SECTIONS } = await import('../src/ui/settings/rows.ts');
   const { cardFor } = await import('../src/ui/action/cards.ts');
   const labels = new Set<string>([
-    ...UI.menus.thumbTabs.map((t: { label: string }) => t.label), ...UI.menus.mainMenu.tabs.map((t: { label: string }) => t.label), 'Histories', ...BUILT_PANES.map((p) => shortName(p)),
+    ...tabs, ...UI.menus.mainMenu.tabs.map((t: { label: string }) => t.label), 'Histories', ...BUILT_PANES.map((p) => shortName(p)),
     ...SECTIONS.flatMap((s) => [...(s.title ? [s.title] : []), ...s.rows.map((r) => r.row.label)]),
     ...(cardFor({ type: 'edge', id: 'PV_TRUNK' })?.verbs ?? []).map((v) => ('label' in v && typeof v.label === 'string' ? v.label : '')),
   ]);
   // (words a guide sets in bold that are not controls: a heading, the build tab, a picture of an icon, or the iPhone's own Share sheet)
   const NOT_CONTROLS = new Set(['gear', 'PREVIEW', 'Add to Home Screen', 'Main menu', 'Shunt', 'iPhone or iPad:', 'On iPhone', 'Send']);
   const heading = (s: string) => /^\d$/.test(s) || s.startsWith('http');
-  const bar = UI.menus.thumbTabs.map((t: { label: string }) => t.label).join(', ');
+  const bar = tabs.join(', ');
   for (const f of FILES) {
     const raw = read(f);
     // (inline bold: the font is set in the same text block as the word; a heading's font is set in a block of its own, ending in ET)
@@ -110,6 +112,7 @@ test('every control a guide names in bold is a label the app shows (the bar, the
     for (const b of bold) if (!heading(b) && !NOT_CONTROLS.has(b)) assert.ok(labels.has(b), `${f}: names "${b}", which the app does not show`);
     const w = words(f), listed = /\(Treat, Tests, Search, ([\w ]+), Settings\)/.exec(w);
     if (listed) assert.equal(`Treat, Tests, Search, ${listed[1]}, Settings`, bar, `${f}: the bar along the bottom is "${bar}" in the app`);
-    assert.ok(!/Layers/.test(w), `${f}: "Layers" is the figure's old name; the app says Figure`);
+    assert.ok(!/Layers/.test(w), `${f}: "Layers" is the figure's old name; the app says Show`);
+    assert.ok(!/\bFigure,|Figure and Settings|Figure\s+Settings/.test(w), `${f}: the bar's Figure tab is Show now (owner, 2 Dec: "Show everywhere")`);
   }
 });

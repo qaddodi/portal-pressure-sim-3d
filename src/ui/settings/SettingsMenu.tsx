@@ -1,10 +1,11 @@
 import { useShell } from '../shell/store.ts';
 import { Icon } from '../shell/icons.tsx';
 import { SettingsSheet } from './SettingsSheet.tsx';
-import { UI } from '../strings.generated.ts';
+import { barControl } from '../shell/features.ts';
+import { opener } from '../surface/kinds.ts';
 import { RecordStop } from '../capture/RecordIndicator.tsx';
 
-const gear = UI.topbar.find((t) => t.id === 'btnSettings')!;
+const gear = barControl('settings');
 
 /** The presenter pill's gear. It opens the same Settings sheet as the rest of the app (SettingsSheet), standing above the pill. */
 export function SettingsMenu() {
@@ -12,7 +13,7 @@ export function SettingsMenu() {
   return (
     <div className="dk-settings">
       <RecordStop />
-      <button type="button" className="ib" data-opens="settings" aria-haspopup="dialog" aria-expanded={open} aria-label={gear.label ?? undefined} title={gear.title ?? undefined} onClick={() => useShell.getState().toggle('settings')}><Icon n="gear" /></button>
+      <button type="button" className="ib" {...opener('settings', open)} aria-label={gear.word} title={gear.tip ?? undefined} onClick={() => useShell.getState().toggle('settings')}><Icon n={gear.icon!} /></button>
       <SettingsSheet place="bar" />
     </div>
   );

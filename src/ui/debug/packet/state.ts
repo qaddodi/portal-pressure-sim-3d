@@ -10,7 +10,10 @@ const LABELS = ['key', 'all', 'none'];
 const VIEWS = ['anatomic', 'lobule', 'sinusoid'];
 const ID = /^[\w-]{1,40}$/;
 /** The sheets a link may open: the tools that read the figure and nothing that takes typing or a decision (N4) */
-export const SHARE_SHEETS = ['compare', 'layers', 'blood', 'lens'];
+export const SHARE_SHEETS = ['compare', 'show', 'lens'];
+/** The old names of the one Show menu (the phone's Layers and Figure sheet, the top bar's Blood): a link made before 2 Dec still names them, and opens Show. */
+export const SHOW_ALIASES: readonly string[] = ['layers', 'blood'];
+export const sheetName = (x: string): string => (SHOW_ALIASES.includes(x) ? 'show' : x);
 const FIGURE_FLAGS = ['chevrons', 'keyChevrons', 'chips', 'collaterals', 'labels', 'zones', 'lymph', 'bile', 'trichrome', 'reticulin', 'hne'];
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 
@@ -82,7 +85,7 @@ export function cleanExtras(x: unknown): Extras {
   if (typeof x.view === 'string' && VIEWS.includes(x.view)) o.view = x.view;
   if (typeof x.labels === 'string' && LABELS.includes(x.labels)) o.labels = x.labels;
   if (isObj(x.figure)) { const f: Record<string, boolean> = {}; for (const k of FIGURE_FLAGS) if (typeof x.figure[k] === 'boolean') f[k] = x.figure[k] as boolean; if (Object.keys(f).length) o.figure = f; }
-  if (typeof x.sheet === 'string' && SHARE_SHEETS.includes(x.sheet)) o.sheet = x.sheet;
+  if (typeof x.sheet === 'string' && SHARE_SHEETS.includes(sheetName(x.sheet))) o.sheet = sheetName(x.sheet);
   if (typeof x.running === 'boolean') o.running = x.running;
   if (typeof x.speed === 'number' && Number.isFinite(x.speed) && x.speed >= 0 && x.speed <= 1000) o.speed = x.speed;
   for (const k of ['vw', 'vh'] as const) { const v = x[k]; if (typeof v === 'number' && Number.isFinite(v) && v >= 200 && v <= 5000) o[k] = Math.round(v); }

@@ -42,6 +42,7 @@ import { clock, type TimerId } from '../../clock/frame.ts';
 import { Fade } from '../fade.tsx';
 import { PanelHead } from '../surface/PanelHead.tsx';
 import { useCaseBarUp } from '../case/room.ts';
+import { OPENER_POPUP } from '../surface/kinds.ts';
 const L = TREAT_WORDS.lines.labels;
 const closeTreat = () => useTreat.getState().setOpen(false);
 const TAB_IDS: readonly TabId[] = TABS.map((t) => t[0]);
@@ -303,7 +304,7 @@ export function TreatCard() {
             }))}
           </div>
           {phone ? (
-            <button ref={rowRef} type="button" className="tcp-row" aria-haspopup="dialog" onClick={openPage}>
+            <button ref={rowRef} type="button" className="tcp-row" aria-haspopup={OPENER_POPUP} onClick={openPage}>
               <span className="tcp-t">{L.changes}</span><span className="tcp-n">{mine.length || ''}</span><I n="chev-right" />
             </button>
           ) : sections}

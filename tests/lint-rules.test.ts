@@ -28,13 +28,16 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['surface-outside-shell', 'src/ui/x/Card.tsx',
     'const A = () => <section role="dialog" aria-modal="true"><i className="sh-grabbar" /></section>; el.setAttribute(\'role\', \'alertdialog\'); const b = { role: \'menu\' };',
     'const A = () => <Dialog id="reset" size="s" role="alertdialog" label="x"><GrabBar /></Dialog>; const own = t.closest(\'[role="dialog"], [aria-modal="true"]\'); const C = <div role="group" />;'],
+  ['opener-literal', 'src/ui/x/Bar.tsx',
+    'const A = () => <i data-opens="show" aria-haspopup="menu" aria-expanded={open} />; const B = <i aria-haspopup="dialog" />;',
+    'const A = () => <i {...opener(\'show\', open)} />; const B = <i aria-haspopup={OPENER_POPUP} />; const C = <i aria-haspopup="listbox" />;'],
   ['piece-id-literal', 'src/scene/x.ts', "const ids = ['IVC_IS_1', 'PVH_L_2~F:b']; const last = edges.get('ILI_IVC_2');", "const ids = [...piecesOf('IVC_IS'), 'IVC_IS', 'C6']; // (IVC_IS_1 in a comment)\nconst last = lastPieceOf('PVH_L');"],
   ['render-order-literal', 'src/scene/x.ts', 'mesh.renderOrder = 30; m.renderOrder = -1.5;', 'mesh.renderOrder = ORDER.glow; m.renderOrder = organOrder(i) + 1; const o = { renderOrder: 3 };'],
   ['label-layer-clip', 'src/scene/labels/LabelLayer.tsx', "root.style.clipPath = coverClip();", "root.style.opacity = '1'; const o = { clipPath: 'none' };"],
   ['stencil-bit-literal', 'src/scene/x.ts', 'm.stencilRef = 4; m.stencilWriteMask = 2; m.stencilFuncMask = 8;', 'm.stencilRef = STENCIL.VESSEL; m.stencilWriteMask = 0; m.stencilFuncMask = bit;'],
   ['one-sheet-rule', 'src/ui/x/Sheet.tsx',
     "import { Menu } from '../surface/Menu.tsx';\nimport { usesBottomBar } from '../shell/room.ts';\nimport { useThumb } from '../shell/thumb.ts';",
-    "import { Menu } from '../surface/Menu.tsx';\nimport { useSurfaceMode } from '../surface/mode.ts';\nimport { figureRowsOwner } from '../shell/room.ts';"],
+    "import { Menu } from '../surface/Menu.tsx';\nimport { useSurfaceMode } from '../surface/mode.ts';\nimport { zoomPillUp } from '../shell/room.ts';"],
   ['surface-motion-tokens', 'src/ui/treat/X.tsx',
     'const OUT_MS = 320; clock.after(f, 1400); const p = usePresence(open, D_SMALL + 40); el.animate(k, { duration: 240 }); el.animate(k, 180);',
     'const OUT_MS = leaveMs(\'panel\', mode); clock.after(f, DONE_MARK_MS); clock.after(f, 0); const p = usePresence(open, leaveMs(\'menu\', m)); el.animate(k, { duration: D_SMALL * 0.6 });'],
@@ -47,6 +50,9 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['touch-owner-list', 'src/ui/shell/x.ts',
     "const OWN = 'input[type=\"range\"], textarea, [role=\"slider\"]'; const f = (t) => t.closest('button, a[href], select');",
     "import { ownsDrag, OWNS_DRAG } from '../surface/gesture.ts'; const f = (t) => ownsDrag(t) || t.closest(`${OWNS_DRAG}, .sf-layer`); const q = 'button.primary';"],
+  ['track-through-scrub', 'src/ui/x/Strip.tsx',
+    'const A = () => <><div ref={track} role="slider" tabIndex={0} onPointerDown={down} /><div role="separator" tabIndex={0} /><div ref={t} role="slider" onKeyDown={keys} /></>;',
+    'const A = () => <><div ref={track} role="slider" tabIndex={0} onPointerEnter={enter} onDoubleClick={zoom} /><div role="separator" ref={divider} /><div role="group" onKeyDown={k} /></>;'],
   ['over-time-pane', 'src/ui/x.tsx',
     "import { useTrace } from './trace/store.ts'; const look = { tool: 'scope', label: 'Pressure over time' }; useTests.getState().show('scope'); const A = () => <section data-pane=\"scope\" />;",
     "const look = { tool: 'doppler', label: 'Doppler' }; const slide = { kind: 'scope', open: true }; useTests.getState().show('profile'); const A = () => <section data-pane=\"profile\" />; const mode = 'scope';"],
@@ -75,6 +81,8 @@ test('every rule has a case here, and the exempt places stay exempt', () => {
   assert.deepEqual(lint('src/ui/surface/Menu.tsx', 'const A = () => <div role="dialog" aria-modal={sheet}><i className="sh-grabbar" /></div>;'), [], 'the shells write the roles and the grab bar');
   assert.deepEqual(lint('src/ui/tests/ir/TipsView.tsx', 'const A = () => <div className="ir-menu" role="menu" />;'), [], 'the TIPS views menu, inline in its pane');
   assert.deepEqual(lint('src/ui/tests/ir/Other.tsx', 'const A = () => <div role="menu" />;'), ['surface-outside-shell'], 'but no other menu');
+  assert.deepEqual(lint('src/ui/tests/ir/TipsView.tsx', 'const A = () => <i aria-haspopup="menu" />;'), [], 'the TIPS views list says menu: it is its own inline menu');
+  assert.deepEqual(lint('src/ui/tests/ir/Other.tsx', 'const A = () => <i aria-haspopup="menu" />;'), ['opener-literal'], 'but no other control');
   assert.deepEqual(lint('src/ui/shell/Credit.tsx', "import { useThumb } from './thumb.ts';"), [], 'a file that renders no surface may read the bars\' layout');
   assert.deepEqual(lint('src/ui/surface/x.ts', "import { usesBottomBar } from '../shell/room.ts';"), ['one-sheet-rule'], 'nothing in the shells reads an old rule');
   assert.deepEqual(lint('src/ui/surface/mode.ts', "import { THUMB_MQ } from '../shell/thumb.ts';"), [], 'the one rule may name what it replaced');

@@ -81,14 +81,12 @@ function WhatIf({ slide, deck, i }: { slide: Slide; deck: Deck; i: number }) {
   useEffect(() => { const x = w.tool ? toolOptionStart(deck, i, w.tool, w.min) : whatIfStart(deck, i, w.paths, w.min); setV0(x); setV(x); }, [slide.id, deck, i, w, state]);
   // a slide shown again starts with its own state: the charts read the slide's own until the slider is moved
   useEffect(() => { useVariant.getState().set(`${deck.id}/${slide.id}`, null); }, [slide.id, deck.id]);
-  const frac = (x: number) => Math.min(1, Math.max(0, (x - w.min) / (w.max - w.min)));
   const bare = !!w.unit && w.label.toLowerCase().startsWith(w.unit.toLowerCase());
-  const shown = w.unit ? `${v.toFixed(w.step >= 1 ? 0 : 1)}${bare ? '' : ` ${w.unit}`}` : '';
+  const shown = (x: number) => (w.unit ? `${x.toFixed(w.step >= 1 ? 0 : 1)}${bare ? '' : ` ${w.unit}`}` : '');
   return (
     <div className="pz-wi" role="group" aria-label={`What if: ${w.label}`}>
-      <SliderRow name={<><span className="sl-k">What if</span> {w.label}</>} value={shown} frac={frac(v)} start={frac(v0)}
-        input={{ min: w.min, max: w.max, step: w.step, value: v, 'aria-label': `What if: ${w.label}`,
-          onChange: (e) => { const x = +e.target.value; setV(x); if (w.tool) dragToolOption(deck, i, w.tool, x); else dragWhatIf(deck, i, w.paths, x); }, onPointerUp: (e) => e.currentTarget.blur() }} />
+      <SliderRow name={<><span className="sl-k">What if</span> {w.label}</>} label={`What if: ${w.label}`} min={w.min} max={w.max} step={w.step} value={v} start={v0}
+        show={shown} blurOnLetGo onValue={(x) => { setV(x); if (w.tool) dragToolOption(deck, i, w.tool, x); else dragWhatIf(deck, i, w.paths, x); }} />
     </div>
   );
 }

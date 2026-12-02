@@ -5,15 +5,19 @@ import { SettingsMenu } from '../settings/SettingsMenu.tsx';
 import { barOf } from '../layout/plan.ts';
 import { layoutOf, isSideways } from '../layout/rules2d.ts';
 import { Icon } from '../shell/icons.tsx';
+import { barControls } from '../shell/features.ts';
+import { layoutNow } from '../layout/layout-class.ts';
+import { opener } from '../surface/kinds.ts';
 import { stopTalk } from '../shell/talk.ts';
 import { finishTalk } from '../cards/finish.ts';
 import { RECORD_STOP_W, useRecordingNow } from '../capture/RecordIndicator.tsx';
 import { useLabels } from '../../scene/labels/store.ts';
 import { pillReach } from '../../scene/labels/key-dock.ts';
 
-// the 2D app's chev-left / chev-right (its `.ib` rules size and stroke them)
-const Chevron = ({ dir }: { dir: 'l' | 'r' }) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={dir === 'l' ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'} /></svg>
+// the 2D app's chev-left / chev-right (its `.ib` rules size and stroke them); the control's icon in the bar table says which
+const CHEVRON: Record<string, string> = { 'chev-left': 'M15 6l-6 6 6 6', 'chev-right': 'M9 6l6 6-6 6' };
+const Chevron = ({ icon }: { icon: string }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={CHEVRON[icon]} /></svg>
 );
 
 /** The 2D app's pill: Back, where you are, Next (and the settings). Lower right of a wide screen; inside the foot of the words' card on a phone or an upright iPad.
@@ -45,19 +49,37 @@ export function PresenterBar() {
         // an iPhone's pill is anchored by its lower right corner (its width is its buttons', never a guessed one), inside the words card
         ? { ...face, right: vp.w - (place.rect.x + place.rect.w), top: place.rect.y, left: 'auto', bottom: 'auto', height: place.rect.h, width: 'auto' }
         : { ...face, left: place.rect.x - more, top: place.rect.y, width: place.rect.w + more, height: place.rect.h, right: 'auto', bottom: 'auto' }}>
-        {<button type="button" className="ib" aria-label="Previous slide" title="Previous (←)" disabled={first} onClick={() => move('back')}><Chevron dir="l" /></button>}
-        {(
-          // 2D presenter-scales.js: the count is a button that opens the slide list (G); a slide with two beats (a case, then its slide) shows them as strokes under the number
-          <button type="button" className="pzb-n" data-opens="slides" aria-label={`Slide ${pos.stop + 1} of ${stops.length}. Open the slide list`} title="Slide list (G)" aria-expanded={jump} onClick={() => useUi.getState().setJump()}>
-            <span className="pzb-nt">{pos.stop + 1} / {stops.length}</span>
-          </button>
-        )}
-        {<button type="button" className="ib pzb-next" aria-label="Next slide" title={end ? 'Finish (→)' : 'Next (→)'} onClick={() => (atEnd(useUi.getState()) ? finishTalk() : move('next'))}><Chevron dir="r" /></button>}
-        <SettingsMenu />
-        {/* the pill ends with End talk, Esc too: the way-out arrow, never the X, which only closes a surface (the UI audit's W5), nor the recorder's stop beside it. An icon in its 44 px box on every
-            screen: words would widen the pill, which the figure's free room and a phone's corner (tap-cells.test.ts) are measured around (2D: "Exit the presentation") */}
-        <button type="button" className="ib pzb-exit" aria-label={stacked || sideways ? 'End talk (Exit the presentation)' : 'End talk (Stop presenting)'}
-          title={stacked || sideways ? 'End talk' : 'End talk (Esc)'} onClick={() => stopTalk()}><Icon n="exit" /></button>
+        {barControls('pill', layoutNow()).map((c) => {
+          // (the table says what stands in the pill and in which order: Back, the count, Next, the gear, End talk. A wide screen adds the key to a tooltip, a phone has none to press)
+          switch (c.id) {
+            case 'prev': return <button key={c.id} type="button" className="ib" aria-label={c.word} title={c.tip!} disabled={first} onClick={() => move('back')}><Chevron icon={c.icon!} /></button>;
+            case 'slides':
+              // 2D presenter-scales.js: the count is a button that opens the slide list (G); a slide with two beats (a case, then its slide) shows them as strokes under the number
+              return (
+                <button key={c.id} type="button" className="pzb-n" {...opener('slides', jump)} title={c.tip!} onClick={() => useUi.getState().setJump()}
+                  aria-label={`Slide ${pos.stop + 1} of ${stops.length}. Open the ${c.word.toLowerCase()}`}>
+                  <span className="pzb-nt">{pos.stop + 1} / {stops.length}</span>
+                </button>
+              );
+            case 'next':
+              return (
+                <button key={c.id} type="button" className="ib pzb-next" aria-label={c.word} title={end ? 'Finish (→)' : c.tip!} onClick={() => (atEnd(useUi.getState()) ? finishTalk() : move('next'))}>
+                  <Chevron icon={c.icon!} />
+                </button>
+              );
+            case 'settings': return <SettingsMenu key={c.id} />;
+            // the pill ends with End talk, Esc too: the way-out arrow, never the X, which only closes a surface (the UI audit's W5), nor the recorder's stop beside it.
+            // An icon in its 44 px box on every screen: words would widen the pill, which the figure's free room and a phone's corner (tap-cells.test.ts) are measured around.
+            // Its name is the one word everywhere; a screen with Esc says so in the tooltip
+            case 'end-talk':
+              return (
+                <button key={c.id} type="button" className="ib pzb-exit" aria-label={c.word} title={stacked || sideways ? c.word : c.tip!} onClick={() => stopTalk()}>
+                  <Icon n={c.icon!} />
+                </button>
+              );
+            default: return null;
+          }
+        })}
       </div>
     </>
   );

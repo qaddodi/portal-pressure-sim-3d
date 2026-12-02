@@ -16,8 +16,8 @@ const hit = (a: { x: number; y: number; w: number; h: number }, b: typeof a) => 
 test('the presenter pill ends with Exit (2D: "Exit the presentation"), shows the count, and stands above the cards it sits inside', () => {
   const bar = read('src/ui/deck/PresenterBar.tsx');
   assert.match(bar, /stopTalk\(\)/, 'Exit leaves the talk');
-  assert.match(bar, /Exit the presentation/);
-  assert.match(bar, /Stop presenting/, 'a wide screen\'s Exit is 2D\'s "Stop presenting" (Esc)');
+  // (its one name, End talk, and its Esc tooltip are the bar table's: tests/bar-table.test.ts)
+  assert.match(bar, /case 'end-talk'/);
   assert.match(bar, /pzb-nt/, 'the count is drawn on every screen, an iPhone on its side too');
   assert.doesNotMatch(bar, /\{!sideways && \(\s*\/\/ 2D presenter-scales/, 'the count is no longer left out on its side');
   const css = read('src/ui/deck-ui.css');

@@ -40,6 +40,7 @@ import { copiedOf } from '../../decks/hp/deck.ts';
 import { useStates, ensureStates } from '../../decks/hp/calc.ts';
 import { mergeStates } from '../charts/baked/view.ts';
 import { inputsIn, wordsStateIndex } from './inputs-in.ts';
+import { flagValue } from '../debug/flags.ts';
 import { NET_MS, HARD_MS, PANE_MS, SETTLE_MS, giveUpAfter } from './arrival.ts';
 import { tokensOf } from '../text/tokens.ts';
 import { Strip } from '../wallet/Strip.tsx';
@@ -79,6 +80,8 @@ export const MAX_REKEYS = 2;   // (the readiness gate decides when cards come in
 const ZERO: Rect = { x: 0, y: 0, w: 0, h: 0 };
 interface Snap { /** the deck the card was drawn for: a card that is leaving as the talk changes keeps its own deck as it keeps its own slide (the table of Next bleed 11 was asked for with Next bleed's id and the Outflow slide the card still held) */ deck: Deck; /** the lens whose key is the data card's first row (cardKeyAt, asked with the stop the card came from) */ dkey: string | null; slide: Slide | null; /** the slide whose instrument the data card shows (the slide itself, or the one before it whose card stays) */ dslide: Slide | null; pages: number; at: number; trim: boolean; /** the slide's readings as they stood while the card was the current one: a card that leaves keeps its own numbers ("13 mmHg" on Ascites 12 did not turn into the next slide's as it went) */ readings: Readings }
 
+/** `?zoom2d=1` (anything but 0): the zoom draws the cards flat. */
+const zoom2dOn = (): boolean => { const v = flagValue('zoom2d'); return v !== null && v !== '0'; };
 /** Every card on screen: what the presenter says is up, where the planner puts it, kept through a leave and an enter. */
 export function CardLayer({ deck }: { deck: Deck }) {
   const stops = useUi((s) => s.stops);
@@ -330,6 +333,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const reduceMotion = reduced;
   // the room a zoomed card has: the window inside its safe areas (a notch, the home bar), the one box the tap, the corner button and the glide all measure
   const zoomArea = () => ({ left: vp.safe.left, top: vp.safe.top, width: vp.w - vp.safe.left - vp.safe.right, height: vp.h - vp.safe.top - vp.safe.bottom });
+  // ?zoom2d=1 (off by default): the cards' carriers the zoom writes flat; none when the flag is off
+  const flatCarriers = (cards: HTMLElement[]) => (zoom2dOn() ? cards.flatMap((c) => { const k = c.closest<HTMLElement>('.dk-pos'); return k ? [k] : []; }) : undefined);
   // the zoom of one card (the tapped card, or the one whose corner button was pressed), the other card riding with it
   const zoomOpen = (card: HTMLElement) => {
     const live = [...document.querySelectorAll<HTMLElement>('.dk-card[data-card]:not([data-phase="out"])')];
@@ -337,13 +342,16 @@ export function CardLayer({ deck }: { deck: Deck }) {
     const els = (c: HTMLElement) => [c, ...(c.previousElementSibling?.classList.contains('dk-plate') ? [c.previousElementSibling as HTMLElement] : [])];
     cardZoom.open({
       focus: els(card), others: live.filter((c) => c !== card).map(els), reduce: reduceMotion(), veil: zveilRef.current, mark: document.body,
-      area: zoomArea(), layout: plan.layout,
+      area: zoomArea(), layout: plan.layout, flat: flatCarriers(live),
     });
   };
   // one panel of a grid (a ladder's cell, Plan 43 part B): it grows to the middle alone, over its neighbours, which stay where they are and dim
   const zoomCell = (cell: HTMLElement, card: HTMLElement) => {
     if ([...document.querySelectorAll<HTMLElement>('.dk-card[data-card]:not([data-phase="out"])')].some((c) => c.getAttribute('data-phase') === 'wait')) return;
-    cardZoom.open({ focus: [cell], others: [], area: zoomArea(), layout: plan.layout, unit: fitOf(cell), cell: { cell, card }, reduce: reduceMotion(), veil: zveilRef.current, mark: document.body });
+    cardZoom.open({
+      focus: [cell], others: [], area: zoomArea(), layout: plan.layout, unit: fitOf(cell), cell: { cell, card },
+      reduce: reduceMotion(), veil: zveilRef.current, mark: document.body, flat: flatCarriers([card]),
+    });
   };
   // a tap while a zoom is up (or on its way) puts it back, wherever it lands; else on a panel of a grid it zooms that panel; else on the card's empty part it zooms the card
   const zoomTap = (e: React.MouseEvent<HTMLDivElement>) => {

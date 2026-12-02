@@ -1,5 +1,5 @@
 // The one writer of a figure switch (audit W2). A switch has one owner: the Blood menu's five live in the scene's `useBlood` (chevrons, key chevrons, pressure values,
-// potential collaterals, organ names; organ names also in the labels' `useLabels`), the lobule's three layers (zones, lymph, bile) in the shell's `figure`. The menus (FigureMenu)
+// potential collaterals, organ names; organ names also in the labels' `useLabels`), the lobule's three layers (zones, lymph, bile) in the shell's `figure`. The menus (ShowMenu)
 // and a link or bug packet (share-apply) both write through here, so a link changes the figure exactly as the tap does, and `figureNow` (share-wire) reads the owners back.
 import { useBlood, type BloodChoice } from '../../scene/blood/options.ts';
 import { useLabels } from '../../scene/labels/store.ts';

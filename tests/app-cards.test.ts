@@ -32,13 +32,13 @@ test('Treat is `hidden` while closed, as in 2D (its stylesheet puts the phone vi
   assert.match(read('src/ui/styles/app-10-thumb-dock.css'), /:has\(#treatCard:not\(\[hidden\]\)\)/);   // (the 2D rule this answers)
 });
 
-test('the Figure tab is never disabled: 2D dims no tab, and Anatomy and Circuit have Figure content (Fit to screen, Turn upright, the Show rows)', () => {
+test('the Show tab is never disabled: 2D dims no tab, and Anatomy and Circuit have Show content (Fit to screen, Turn upright, the Show rows)', () => {
   const bar = read('src/ui/shell/ThumbBar.tsx');
   assert.ok(!/disabled=/.test(bar), 'no tab of the thumb bar is disabled');
-  const sheet = read('src/ui/shell/FigureMenu.tsx');
-  assert.match(sheet, /<FigureRows view=\{view\} \/>/, 'the sheet holds the Show rows in every view');
+  const sheet = read('src/ui/shell/ShowMenu.tsx');
+  assert.match(sheet, /<ShowRows view=\{view\} \/>/, 'the sheet holds the Show rows in every view');
   assert.match(sheet, /view === 'circuit' &&/, 'and Turn upright in Circuit');
-  assert.match(bar, /view === 'sinusoid' && \(t\.id === 'treat' \|\| t\.id === 'tests' \|\| t\.id === 'layers'\)\) goToView\('lobule'\)/, 'from the sinusoid view the tab first goes out to the lobule (2D outOfSin)');
+  assert.match(bar, /view === 'sinusoid' && \(c\.id === 'treat' \|\| c\.id === 'tests' \|\| c\.id === 'show'\)\) goToView\('lobule'\)/, 'from the sinusoid view the tab first goes out to the lobule (2D outOfSin)');
 });
 
 test('the colour-lens menu is one ruled list of Rows on every device: no tile grid, no two looks picked by a media query (UI audit, 2 Dec)', () => {
