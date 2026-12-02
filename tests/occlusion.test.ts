@@ -42,7 +42,7 @@ test('one procedure, one name: the plays carry the table\'s words, and the Treat
   assert.equal(PLUGS.brtoC6.label, P.shuntEmbolization!.label);
   assert.equal(PLUGS.tipscoil.label, P.tipsCoils!.label);
   for (const r of OCCLUSIONS) {
-    const list = activeInterventions({ ...defaultParams(), occluded: { [r.vessel]: true } } as Any);
+    const list = activeInterventions({ ...defaultParams(), occluded: { [r.vessel]: true }, ...(r.how ? { occludedBy: { [r.vessel]: r.how } } : {}) } as Any);
     const ch = list.find((c) => c.key === `occ:${r.vessel}`);
     assert.equal(ch?.label, r.change, `${r.vessel}: the Treat list's change`);
     assert.ok(isOcclusionProcedureKey(`occ:${r.vessel}`), `${r.vessel}: the story counts it as a procedure`);
@@ -131,4 +131,20 @@ test('glue stops a bleeding fundal varix as it goes in (like a band), in the pin
   assert.ok(brto.bleed?.active);
   const { COURSES } = await import('../src/ui/histories/courses.ts');
   assert.equal(COURSES.some((c) => c.steps.some((s) => 'stopsBleed' in s)), false, 'no history scripts a hemostasis the model does not make');
+});
+
+test('the gastrorenal shunt is closed three ways (BRTO, PARTO, CARTO): one vessel, one engine switch, and the patient records which; no record reads as BRTO', async () => {
+  const C5 = OCCLUSIONS.filter((r) => r.vessel === 'C5');
+  assert.deepEqual(C5.map((r) => r.how), ['brto', 'parto', 'carto']);
+  assert.equal(occlusionOf('C5')?.how, 'brto', 'a patient who loads closed with no record reads as BRTO');
+  assert.equal(occlusionOf('C5', 'parto')?.material, 'plug and gelatin sponge', 'PARTO: plug and gelatin sponge, no sclerosant (Cho 2025)');
+  assert.equal(occlusionOf('C5', 'carto')?.material, 'coil and sclerosant');
+  assert.equal(occlusionOf('C5', 'nonsense')?.how, 'brto');
+  for (const how of ['parto', 'carto']) assert.equal(treatedVarix({ occluded: { C5: true }, occludedBy: { C5: how } }, 'GV')?.vessel, 'C5', `${how} treats the fundal varix as BRTO does`);
+  assert.equal(PROCEDURES.parto.label, 'PARTO'); assert.equal(PROCEDURES.carto.label, 'CARTO');
+  // (the engine closes the same chain whichever way: C5 closed closes C2 with it, and a recorded way changes no number)
+  const a = new Engine(), b = new Engine();
+  const set = (e: Engine, by: object): void => { e.setParams(deepMerge(e.params, { ...PRESETS.find((x) => x.id === 'gastric-varix')!.apply(e.params), occluded: { C5: true }, ...by })); e.settle(); };
+  set(a, {}); set(b, { occludedBy: { C5: 'carto' } });
+  assert.deepEqual(computeMetrics(a), computeMetrics(b));
 });

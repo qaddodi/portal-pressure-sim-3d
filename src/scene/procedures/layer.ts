@@ -8,6 +8,7 @@ import { inVesselPass } from '../compositor.ts';
 import type { CelShared } from '../materials/cel.ts';
 import type { Palette } from '../palette.ts';
 import { ProcCatheter, type CatheterState, type RingName } from '../devices/catheters/proc-catheter.ts';
+import type { DeviceTone } from '../devices/device-object.ts';
 import { route3d, stopsOf } from './route3d.ts';
 import { StentDevice } from '../devices/stent/stent-device.ts';
 import { VeinStent, canStent } from '../devices/stent/vein-stent.ts';
@@ -29,6 +30,8 @@ import { type StepClock, makeStepClock, aim as aimClock, stepClock, landed } fro
 const procFrame = procFrameJs as (kind: string, t: number, stops?: Record<string, [number, number]> | null, into?: object | null, from?: number) => Rec;
 /** How a procedure's devices leave when the slide is left (2D presenter-lapse.js cathOut): the balloon and the column to nothing in 400 ms, the whole device's opacity in 650 ms, in place. */
 export const LEAVE_BALLOON_MS = 400, LEAVE_MS = 650;
+/** What the still column is, by procedure: the sclerosant (translucent warm white) for BRTO, BATO, CARTO and the shunt embolization; PARTO's is gelatin sponge, a pale gray, not a sclerosant. */
+const COLUMN_TONE: Record<string, DeviceTone> = { brto: 'trScler', brtoC6: 'trScler', bato: 'trScler', carto: 'trScler', parto: 'ptfe' };
 /** The scope's glue cast: how long it takes to fill, stands, and eases away. */
 export const EGD_FILL_MS = 1800, EGD_HOLD_MS = 2000, EGD_FADE_MS = 900;
 const smooth = (k: number): number => { const x = Math.min(1, Math.max(0, k)); return x * x * (3 - 2 * x); };
@@ -280,8 +283,9 @@ export class ProcedureLayer {
       this.glueDrive = { u: rec.u, aim: Number(rec.aim ?? 0), fan: Number(rec.fan ?? 0), needle: rec.needle, flash: rec.flash };
     }
     if (c) {
-      const st: CatheterState = { u: rec.u, balloon: rec.balloon, column: rec.column, opacity: rec.opacity, needle: rec.needle, wire: rec.wire, flash: rec.flash, coil: rec.coil ?? 0,
-        ring: ringOf(kind, rec.read ?? 0), columnTone: kind === 'brto' || kind === 'brtoC6' || kind === 'bato' ? 'trScler' : 'trWedge', clock };
+      const st: CatheterState = { u: rec.u, balloon: rec.balloon, column: rec.column, opacity: rec.opacity, needle: rec.needle, wire: rec.wire, flash: rec.flash,
+        coil: rec.coil ?? 0, plug: Number(rec.plug ?? 0),
+        ring: ringOf(kind, rec.read ?? 0), columnTone: COLUMN_TONE[kind] ?? 'trWedge', clock };
       c.set(st);
     }
     this.dirty = true;
@@ -373,7 +377,7 @@ export class ProcedureLayer {
       return;
     }
     this.leaving = null; this.glueLast = null;
-    for (const c of this.caths.values()) c.set({ ...c.current, u: 0, opacity: 0, balloon: 0, column: 0, needle: 0, wire: 0, flash: 0, coil: 0, ring: null });
+    for (const c of this.caths.values()) c.set({ ...c.current, u: 0, opacity: 0, balloon: 0, column: 0, needle: 0, wire: 0, flash: 0, coil: 0, plug: 0, ring: null });
     this.glue.clear(); this.glueDrive = null; this.paracentesis.clear();
     this.shown = null; this.held = null; this.dirty = true;
   }

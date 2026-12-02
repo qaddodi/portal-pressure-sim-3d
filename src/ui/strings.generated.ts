@@ -2200,7 +2200,7 @@ export const UI = {
    "topic": "more",
    "level": "core",
    "minutes": 9,
-   "slides": 12
+   "slides": 14
   },
   {
    "id": "gradients",

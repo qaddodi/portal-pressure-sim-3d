@@ -254,6 +254,10 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     tips: 'Glue controls the bleeding, and the TIPS prevents the next one. The PPG falls and the fundal varix shrinks.',
     brto: 'When a TIPS is not suitable and there is a gastrorenal shunt,'
       + ' balloon-occluded retrograde transvenous obliteration (BRTO) closes it from the left renal vein. The fundal varix closes, but the PPG rises, so repeat endoscopy.',
+    parto: 'Plug-assisted retrograde transvenous obliteration (PARTO) shuts the same shunt with a vascular plug and fills the varix with gelatin sponge, so no balloon is held up for hours.'
+      + ' The varix closes and the PPG rises, as with BRTO.',
+    carto: 'Coil-assisted retrograde transvenous obliteration (CARTO) packs the same shunt with coils, then sclerosant fills the varix behind them.'
+      + ' Same result as BRTO: the varix closes and the PPG rises.',
     bato: 'Balloon-occluded antegrade transvenous obliteration (BATO) reaches the same varices from the portal side. Same result: the varix closes and the PPG rises.',
     svt: 'A soft liver, a pancreatic pseudocyst and a bleeding fundal varix. Splenic vein thrombosis: left-sided portal hypertension with a normal portal pressure.',
     eusglue: 'EUS-guided coils and cyanoacrylate obliterate the bleeding varix. Step through it with Next; the splenic vein is still blocked.',

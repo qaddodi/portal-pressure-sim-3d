@@ -40,6 +40,9 @@ const PROCS: Record<string, { pane: PaneId | null; sel: Sel | null; action?: str
   mesocaval: { pane: null, sel: { type: 'edge', id: 'S_MC' } },
   rex: { pane: null, sel: null },   // (not made for a patient whose portal trunk is open: it says why)
   brto: { pane: null, sel: { type: 'organ', id: 'gastric' } },
+  // (2 Dec 2026, owner: the two other ways to close the gastrorenal shunt are tiles of their own and select what BRTO selects)
+  parto: { pane: null, sel: { type: 'organ', id: 'gastric' } },
+  carto: { pane: null, sel: { type: 'organ', id: 'gastric' } },
   spleen1: { pane: null, sel: { type: 'organ', id: 'spleen' } },
   spleen2: { pane: null, sel: { type: 'organ', id: 'spleen' } },
   // Ascites has one home, the Tests card's Ascites pane: the order opens it and nothing stays selected (2D main.js select)
