@@ -6,12 +6,12 @@
 // and its veil copy (over the organs, seen through them). A skin that has such an arm is drawn the same way: ONE geometry, three meshes with a material each (`defines: { SKIN_COPY: 0 | 1 | 2 }`: one source, three programs), every copy's alpha the sum over the
 // arms of weight x that arm's share of that copy x its fade (skin/shaders.ts), the shares being the arm tube's own (VesselObject.copyShares, written through `setArmCopy`). A copy whose arms all have no share of it is not visible, so a plain junction (every
 // arm (1, 0, 0)) draws only its front copy, as before, and a skin is never visible where its arms are not: it has no visibility of its own, it inherits the arms' shares, fades, layers and grow state.
+import { ORDER, SKIN_COPY_LAYER, SKIN_COPY_ORDER, VESSEL_LAYER, sinks } from '../../compositor.ts';
 import { WEDGE_ABSENT } from '../wedge-glsl.ts';
 import { facetSag } from './facet-sag.ts';
 import { tubeShareOf } from './exact-normal.ts';
 import { skinRankOf } from './skin-rank.ts';
 import { BufferAttribute, BufferGeometry, Color, CustomBlending, DoubleSide, Group, MaxEquation, Mesh, OneFactor, ShaderMaterial, Vector2, Vector3, Vector4, type IUniform, type Object3D } from 'three';
-import { VESSEL_LAYER } from '../../layers.ts';
 import { ORGAN_VEIL_U } from '../../organ-veil/uniforms.ts';
 import { markBlends, setBlendState } from '../../materials/warm.ts';
 import { GLOW_LAYER } from '../../glow.ts';
@@ -23,6 +23,8 @@ import { skinKOf } from './sdf.ts';
 import { armRuleOf } from './fade-rule.ts';
 import { skinDebugOn, skinLeaveOut } from './joins-mode.ts';
 import { markVesselStencil } from '../cel-ink.ts';
+import type { BoundsKeeper } from '../../bounds.ts';
+import { attributeMax, skinDisplacement } from '../../bounds.ts';
 import { vdbgDefines, vdbgUniforms } from '../debug-view.ts';
 import type { SkinArm, SkinMesh, Vec3 } from './types.ts';
 import { SMOOTH } from '../smooth-joins.ts';
@@ -48,9 +50,9 @@ export const SKIN_COPIES = 3;
 /** A copy shows when the arms' shares of it add up to more than this (a share this small draws nothing: the shader discards under 0.004 of alpha anyway). */
 export const COPY_SEEN = 1e-3;
 /** What `layer` each copy is drawn on (the tubes' own): the front copy in the vessels' pass; the solid copy with the organs, hidden by one in front of it; the veil copy in the vessels' pass again (the arm's `overLayer`) and drawn last. */
-export const COPY_LAYER = [VESSEL_LAYER, 0, VESSEL_LAYER] as const;
+export const COPY_LAYER = SKIN_COPY_LAYER;
 /** The veil copy is drawn after the vessels, as the tube's own veil is (vessel-object.ts setBehindOrgans). */
-export const COPY_ORDER = [0, 0, 2] as const;
+export const COPY_ORDER = SKIN_COPY_ORDER;
 
 /** Writes float `i` of a six-float uniform packed in two vectors (the shader's armFlowAt, armWedgeAt). */
 const packSet = (v: Vector4[], i: number, x: number): void => { const q = v[i >> 2]!, c = i & 3; if (c === 0) q.x = x; else if (c === 1) q.y = x; else if (c === 2) q.z = x; else q.w = x; };
@@ -104,8 +106,10 @@ export class SkinObject implements SkinDraw {
   /** the weld pair's share (skin-set.ts): x the mode (+1 the welded skin, -1 the plain trunk, 0 neither), y how much of the welded skin is in */
   private readonly kw = new Vector4(0, 0, 1, SKIN_FIGURE_UNITS);   // (x the blend width skinK, y the mode, z the share, w the units in a scene unit, negative on the Circuit's own skins: skinKW in the shader stages)
 
+  private readonly bounds: BoundsKeeper;
   /** `circuit`: this is a skin of the Circuit's map (circuit/skins.ts): its mesh is built on the map's courses, its program is the one built with SKIN_CIRC and its name says so. */
   constructor(skin: SkinMesh, donor: VesselObject, axes: readonly ArmAxis[], armObjs: readonly VesselObject[], circuit = false) {
+    this.bounds = donor.bounds;
     if (circuit) this.kw.w = -1 / MAP_K;   // (the Circuit's own skins: the map's units, the sign says which: skinKW.w in the shaders)
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(skin.position, 3));
@@ -149,7 +153,10 @@ export class SkinObject implements SkinDraw {
       // (the Circuit's own skins (circuit/skins.ts) are the same programs as the body's: the map's units, with the sign flipped, are skinKW.w, so a map skin compiles nothing the body's skins have not)
       ...vdbgUniforms('skin'),   // (the inspector's view of the skins: none without ?inspect, debug-view.ts)
       tOrgCol: ORGAN_VEIL_U.tOrgCol, tOrgDep: ORGAN_VEIL_U.tOrgDep, ovlP: ORGAN_VEIL_U.ovlP, ovlC: ORGAN_VEIL_U.ovlC,   // (the organ veil, the tube's own rule: organ-veil/)
+      // (a skin with a cava arm reads the veil as the cava does, so the junction shows no patch where the trunk is veiled: the occlusion table, scene/compositor.ts)
+      ovlSink: { value: skin.junction.arms.some((a) => sinks(a.vesselId)) ? 1 : 0 },
     };
+    const reach = skinDisplacement(attributeMax(g, 'restR'), attributeMax(g, 'sagK'), { inflate: uniforms.inflate!, hiPx: uniforms.hiPx! });
     this.copies = Array.from({ length: SKIN_COPIES }, (_, c) => {
       const material = markVesselStencil(markBlends(new ShaderMaterial({
         name: 'skin',
@@ -157,7 +164,9 @@ export class SkinObject implements SkinDraw {
         uniforms,
       })));
       const mesh = new Mesh(g, material);
-      mesh.frustumCulled = false;   // (the vertex stage moves the skin by the live widths: its rest sphere is not where it is drawn)
+      // (the vertex stage moves the skin by the live widths: its rest sphere is padded by the most that can be, bounds.ts;
+      // the Circuit's own skins stand on the map's own widths, which have no such bound: they are drawn whole)
+      if (circuit) mesh.frustumCulled = false; else donor.bounds.add(mesh, reach);
       mesh.name = `skin:${circuit ? 'circuit:' : ''}${skin.junction.node}${c ? (c === 1 ? ':solid' : ':veil') : ''}`;
       mesh.layers.set(COPY_LAYER[c]!);
       mesh.renderOrder = COPY_ORDER[c]!;
@@ -167,7 +176,8 @@ export class SkinObject implements SkinDraw {
     const glowMat = new ShaderMaterial({ name: 'skin-glow', vertexShader: SKIN_VS, fragmentShader: SKIN_FS, precision: 'highp', side: DoubleSide, transparent: true, depthWrite: false, depthTest: false, defines: { ...skinDefines(0), GLOW: 1 }, uniforms,
       blending: CustomBlending, blendEquation: MaxEquation, blendSrc: OneFactor, blendDst: OneFactor });   // (the glow's mask, painted by max with the tubes': glow-fx.ts)
     this.glow = new Mesh(g, glowMat);
-    this.glow.frustumCulled = false; this.glow.visible = false; this.glow.name = `skin:${circuit ? 'circuit:' : ''}${skin.junction.node}:glow`; this.glow.renderOrder = 30;
+    if (circuit) this.glow.frustumCulled = false; else donor.bounds.add(this.glow, reach);
+    this.glow.visible = false; this.glow.name = `skin:${circuit ? 'circuit:' : ''}${skin.junction.node}:glow`; this.glow.renderOrder = ORDER.glow;
     this.glow.layers.set(GLOW_LAYER);
     this.mesh = this.copies[0]!;
     this.material = this.mesh.material as ShaderMaterial;
@@ -260,6 +270,8 @@ export class SkinObject implements SkinDraw {
   }
   setTransparent(on: boolean): void { for (const m of this.copies) { const mat = m.material as ShaderMaterial; setBlendState(mat, on); } }
 
-  dispose(): void { this.mesh.geometry.dispose(); for (const m of this.copies) (m.material as ShaderMaterial).dispose(); (this.glow.material as ShaderMaterial).dispose(); }
+  dispose(): void {
+    for (const m of [...this.copies, this.glow]) this.bounds.remove(m);
+    this.mesh.geometry.dispose(); for (const m of this.copies) (m.material as ShaderMaterial).dispose(); (this.glow.material as ShaderMaterial).dispose(); }
 }
 

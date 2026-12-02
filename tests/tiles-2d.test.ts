@@ -2,6 +2,7 @@
 // num.js, vital-read.js) give for every slide of the decks H to P that has tiles or an instrument with readings in its header, on the 2D engine's state of that slide: which tiles, and per tile its
 // name, number, unit, rating class and word, scale bar and "from" line. The 3D tiles (src/ui/cards/tiles-2d.ts, which TilesCard draws) must equal it, on the 2D engine's numbers and, for
 // the HVPG talk, on the numbers of this app's own engine replaying the talk. No browser.
+import { PSG } from '../src/engine/hv-flag.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { test } from 'node:test';
 import { OWN_3D_SLIDES } from '../src/parity/own-slides.ts';
@@ -58,6 +59,8 @@ function same(a: unknown, b: unknown, at: string): void {
   // (the one departure from 2D: the post-TIPS PPG word is "Below 12 mmHg", not "… reference", so it stays on one row of a narrow tile)
   // (and the reviewer's, 24 Nov 2026: the stiffness tile says what it measures, a stiffness of 15 to 25 kPa reads "Likely cACLD" (Baveno VIII 1.3), and the ascites tile says the size of the volume, never a clinical grade)
   const SAY: Record<string, string> = { Stiffness: 'Liver stiffness', Borderline: 'Likely cACLD', 'HE risk index': 'HE risk (model)', 'Encephalopathy risk': 'HE risk (model)', 'Grade 1': 'Small', 'Grade 2': 'Moderate', 'Grade 3': 'Large', '/1': '' };   // ('/1': the HE risk tile prints no unit, 30 Nov review, 1489d92a)
+  // (and the owner's, 2 Dec 2026, F-17: a patient with a stent in reads the PPG as the PSG, the gradient across the stent; the HVPG tile is hidden, below)
+  if ((b === 'PPG' || b === null) && (a === PSG.name || a === PSG.short)) return;
   assert.deepEqual(a, typeof b === 'string' ? (SAY[b] ?? b.replace(/( 12 mmHg) reference$/, '$1')) : b, at);
 }
 
@@ -91,6 +94,8 @@ async function check(d: CopiedDeck, results: { fp: Fp }[], where: string, live =
     const want = rec ? tilesAt(d.slides, [...results.slice(0, i), { fp: rec, params: (results[i] as { params?: unknown }).params }] as never, i, row.phone)! : null;
     if (want) assert.deepEqual(got.tiles.map((t) => [t.k, t.name, t.unit]), row.tiles.map((t) => [t.k, t.name, t.unit]), `${at}: which tiles, named as in 2D`);
     got.tiles.forEach((t, n) => {
+      // (F-17: beside a stent no HVPG is shown; tests/hvpg-beside-tips.test.ts pins what the tile says instead)
+      if (t.k === 'hvpg' && t.word === PSG.instead) return;
       const ref = want ? want.tiles[n]! : row.tiles[n]!;
       const label = want ? `${at}: tile ${t.k} (engine departure)` : `${at}: tile ${t.k}`;
       // (the ratings the owner took off or changed, 27 Nov 2026 rulings C1 and C2, are not the 2D table's: tests/tile-ratings.test.ts pins what those tiles say; every other field is still the 2D tile's)

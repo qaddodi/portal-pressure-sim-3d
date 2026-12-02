@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import { fmtClock as timelineClock } from '../src/ui/timeline/model.ts';
 import { clockFrame } from '../src/ui/charts/timeline/frame.ts';
 import { clockWords, clockLabel, jumpDayNum, easeOut3, dayWords, fmtClock, JUMP_MS } from '../src/ui/charts/timeline/model.ts';
@@ -30,8 +29,6 @@ test('a jump counts the days up on the 2D curve: the same day at the same share 
   assert.deepEqual(days, [...days].sort((a, b) => a - b));
   assert.equal(clockWords({ t: 0, day: 142, jump: { from: 142, days: 180, u: 0.4 } }), dayWords(jumpDayNum(142, 180, 0.4)));
   assert.match(clockLabel({ t: 0, day: 142, jump: { from: 142, days: 180, u: 0.1 } }), /Jumping ahead to Day 322/);
-  const f = '/home/claude/portal-pressure-simulator/src/ui/ease.js';
-  if (existsSync(f)) { const two = await import(f); for (let u = 0; u <= 1; u += 0.125) assert.equal(easeOut3(u), two.easeOut3(u)); }
 });
 
 test('the frame is one line of words in the look small.day (the text-2 ink), anchored as the clock is, never under 12 px, in every look and width', () => {

@@ -3,6 +3,7 @@
 // A rule is { applies(path), visit(node) }; a hit is { rule, path, line, text }. scripts/lint-allow.json holds each rule's allowance (hits tolerated today); it may only go down.
 import { parseAst } from 'rolldown/parseAst';
 import { JUNCTION_PIECES } from '../src/engine/hales/portal/topology.js';
+import { FACTS } from '../src/clinical/facts.ts';
 
 const under = (p, ...dirs) => dirs.some((d) => p === d || p.startsWith(`${d}/`));
 // the copied engine and its worker host are not this app's code (and the host has no animation frames)
@@ -16,6 +17,8 @@ const SURFACE_FILES = new Set(['src/ui/tests/TestsLayer.tsx', 'src/ui/action/Act
 const SHELLS = new Set(['Dialog', 'DialogPage', 'Menu', 'Panel', 'ShellPanel']);
 
 const unwrap = (n) => { while (n && (n.type === 'ParenthesizedExpression' || n.type === 'TSNonNullExpression' || n.type === 'ChainExpression')) n = n.expression; return n; };
+/** a number written out: 3, -1.5, +2 */
+const numeric = (n) => { n = unwrap(n); return n?.type === 'Literal' && typeof n.value === 'number' || n?.type === 'UnaryExpression' && ['-', '+'].includes(n.operator) && numeric(n.argument); };
 /** a.b.c -> 'a.b.c' (this -> 'this'); '' for anything computed */
 const dotted = (n) => !n ? '' : n.type === 'Identifier' ? n.name : n.type === 'ThisExpression' ? 'this' : n.type === 'MemberExpression' && !n.computed ? `${dotted(n.object)}.${n.property.name}` : '';
 /** the called name: foo() -> 'foo', a.b.foo() -> 'foo' */
@@ -60,6 +63,17 @@ export const RULES = {
   'unsafe-cast': {
     applies: (p) => !vendored(p),
     visit: (n) => n.type === 'TSAsExpression' && (n.typeAnnotation.type === 'TSNeverKeyword' || unwrap(n.expression).type === 'TSAsExpression' && unwrap(n.expression).typeAnnotation.type === 'TSUnknownKeyword'),
+  },
+  /** The figure's draw order and stencil bits are declared once, in src/scene/compositor.ts (GFX-01, GFX-11): no bare number assigned to a `renderOrder`, and none to a stencil ref or mask
+   *  (a stencil bit with two owners leaks from one pass into the next; a render order written where it is used is the 51 numbers that nobody owned). Use ORDER / organOrder / STENCIL. */
+  'render-order-literal': {
+    applies: (p) => !vendored(p) && p !== 'src/scene/compositor.ts',
+    visit: (n) => n.type === 'AssignmentExpression' && n.operator === '=' && n.left.type === 'MemberExpression' && !n.left.computed && n.left.property.name === 'renderOrder' && numeric(n.right),
+  },
+  'stencil-bit-literal': {
+    applies: (p) => !vendored(p) && p !== 'src/scene/compositor.ts',
+    visit: (n) => n.type === 'AssignmentExpression' && n.operator === '=' && n.left.type === 'MemberExpression' && !n.left.computed
+      && ['stencilRef', 'stencilFuncMask', 'stencilWriteMask'].includes(n.left.property.name) && numeric(n.right) && !(n.right.type === 'Literal' && n.right.value === 0),
   },
   /** One background slot: requestIdleCallback / cancelIdleCallback only in src/clock/idle.ts (ask for background time with whenQuiet: it never runs while anything moves or a finger is down). */
   'raw-idle': {
@@ -305,13 +319,15 @@ export function cssProblems(text) {
  *  The existing long lines are not failed: each file's count today is its allowance, so a file may not gain a long line, and a file with none may not get one. A comment goes on its own line, above the code.
  *  The copied engine, the 2D copies (`.copied.`) and generated data (`.generated.`) are not hand-written here and are not counted. `files` is [{ path, text }]; returns { [path]: number of lines over the limit } for the files with any. */
 export const LONG_LINE = 200;
+/** A line as the reader will see it: a clinical fact's token ({fact:key}, src/clinical/facts.ts) counts as the words it prints, so moving a number into the table never lengthens a line. */
+export const printedLine = (l) => l.replace(/\{fact:([\w.-]+)(\|pill)?\}/g, (m, k, pill) => (FACTS[k] ? FACTS[k].text + (pill ? '{}' : '') : m));
 export const longLineExempt = (p) => vendored(p) || /\.(copied|generated)\./.test(p);
 export function longLines(files) {
   const out = {};
   for (const { path, text } of files) {
     if (longLineExempt(path)) continue;
     let n = 0;
-    for (const l of text.split('\n')) if (l.length > LONG_LINE) n++;
+    for (const l of text.split('\n')) if (printedLine(l).length > LONG_LINE) n++;
     if (n) out[path] = n;
   }
   return out;

@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/ of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The deck as the 2D app holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
+import { expandFactsIn } from '../../clinical/expand.ts';
 
-export const ENDOSCOPY: CopiedDeck = {
+const ENDOSCOPY_DATA: CopiedDeck = {
  "id": "endoscopy",
  "level": "core",
  "title": "The varix changes when you insufflate",
@@ -152,7 +153,7 @@ export const ENDOSCOPY: CopiedDeck = {
    "kicker": "Insufflation",
    "title": "Insufflation flattens the varix seen at endoscopy",
    "line": "Insufflation raises the intraluminal pressure around the varix, so it looks narrower, and at a high enough pressure it looks flat.",
-   "notes": "The slider sets the intraluminal (esophageal) pressure from insufflation, from 0 to 20 mmHg. That is a teaching range, not a clinical one, and not a setting on an endoscope. The varix keeps its size grade, because its resting diameter does not change; only its apparent size does. The intravariceal pressure and the HVPG are held constant, a teaching assumption rather than a claim that insufflation never changes the circulation. This is not advice to insufflate until a varix flattens.",
+   "notes": "The slider sets the intraluminal (esophageal) pressure from insufflation, from {fact:pressure.range-0-to-20-mmhg}. That is a teaching range, not a clinical one, and not a setting on an endoscope. The varix keeps its size grade, because its resting diameter does not change; only its apparent size does. The intravariceal pressure and the HVPG are held constant, a teaching assumption rather than a claim that insufflation never changes the circulation. This is not advice to insufflate until a varix flattens.",
    "ask": [
     "What does insufflation do to the varix seen at endoscopy?",
     "It raises the intraluminal pressure, so the varix looks narrower and, at a high enough pressure, flat. Its resting size is unchanged."
@@ -185,7 +186,7 @@ export const ENDOSCOPY: CopiedDeck = {
    "kicker": "Insufflation",
    "title": "Insufflation lowers the transmural pressure of the varix",
    "line": "The pressure inside the varix does not change; insufflation raises the intraluminal pressure, so the transmural pressure falls.",
-   "notes": "AASLD 2024 relates variceal wall tension to the transmural (transluminal) pressure, the diameter and the wall thickness. In this teaching model, transmural pressure = intravariceal pressure − intraluminal pressure; the wall tension falls with it, and the varix looks narrower. An insufflation pressure of about 9 mmHg was reported in one diagnostic study (Ushimaru et al., Sci Rep 2020, PMID 33097772), with a wide spread. That is context, not a dose, and the slider range of 0 to 20 mmHg is a teaching range.",
+   "notes": "AASLD 2024 relates variceal wall tension to the transmural (transluminal) pressure, the diameter and the wall thickness. In this teaching model, transmural pressure = intravariceal pressure − intraluminal pressure; the wall tension falls with it, and the varix looks narrower. An insufflation pressure of about 9 mmHg was reported in one diagnostic study (Ushimaru et al., Sci Rep 2020, PMID 33097772), with a wide spread. That is context, not a dose, and the slider range of {fact:pressure.range-0-to-20-mmhg} is a teaching range.",
    "ask": [
     "The intravariceal pressure is 18 mmHg and the intraluminal pressure is 10 mmHg. What is the transmural pressure?",
     "8 mmHg: the intravariceal pressure minus the intraluminal pressure (18 − 10)."
@@ -309,3 +310,4 @@ export const ENDOSCOPY: CopiedDeck = {
   }
  ]
 };
+export const ENDOSCOPY: CopiedDeck = expandFactsIn(ENDOSCOPY_DATA);

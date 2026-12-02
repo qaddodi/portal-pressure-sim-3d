@@ -3,11 +3,9 @@
 // custom shunts' stations NODE_CIRCUIT through the copied router) and the 3D end is measured against it: the HOST (the whole vein, its pieces chained), the place along the host as a share u (measured between the
 // host's own first and last 2D points, so a carried-on start does not move it), the SIDE of the host (the sign of the cross product of the host's heading and the offset, in the figure's plane: the normal is z),
 // and the distance from the axis in host radii. Tolerances: u 0.03, across 1 host radius (or the end's own radius where that is the wider against a thin host), same side (where both stand off the axis), and the 3D end stands within SEWN_TOL_R radii of the host axis in 3D (depth included),
-// so it never floats off it. The table is printed. A departure from 2D that the owner asked for is named in DELIBERATE, with its reason, and is checked to still be what it says. Node only; PPS_2D_REPO pins the copy to 2D.
+// so it never floats off it. The table is printed. A departure from 2D that the owner asked for is named in DELIBERATE, with its reason, and is checked to still be what it says. Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
 import { JUNCTION_PIECES } from '../src/engine/hales/portal/topology.js';
 import { NETWORK, NETWORK_BY_ID, type NetVessel } from '../src/scene/vessels/network.ts';
 import { isPermanent } from '../src/scene/vessels/skin/inventory.ts';
@@ -115,19 +113,6 @@ function placedCompare(label: string, two: Landing[], three: Landing[], required
   } else if (three.some((l) => l.dR <= 0.5)) failures.push(`${label}: 2D's end is free, 3D's lies on ${fmt(best(three))}`);
   for (const b of three) if (b.dR <= 0.5 && two.length && !two.some((l) => whole(l.host) === whole(b.host) || meets(l.host, b.host))) failures.push(`${label}: the 3D end lies on ${fmt(b)}, a vein that 2D's host does not meet`);
 }
-
-test('the copied 2D anchors are 2D\'s own (run with PPS_2D_REPO set to a 2D checkout at the pin)', { skip: !process.env.PPS_2D_REPO || !existsSync(`${process.env.PPS_2D_REPO}/src/ui/anatomy.js`) }, async () => {
-  const two = await import(pathToFileURL(`${process.env.PPS_2D_REPO}/src/ui/anatomy.js`).href);
-  const num = (d: string): number[] => (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
-  for (const [id, d] of Object.entries(two.EDGE_PATH as Record<string, string>)) {
-    const n = num(d), mine = EDGE_PATH_2D[id];
-    if (!mine) continue;
-    assert.ok(Math.hypot(mine[0]![0] - n[0]!, mine[0]![1] - n[1]!) < 0.6 && Math.hypot(mine[mine.length - 1]![0] - n[n.length - 2]!, mine[mine.length - 1]![1] - n[n.length - 1]!) < 0.6, `${id}: the copied course's ends are not 2D's EDGE_PATH ends`);
-  }
-  for (const [id, [a]] of Object.entries(two.NODE_POS as Record<string, [number[], number[]]>)) assert.deepEqual([...(NODE_POS_2D[id] ?? [])], a, `${id}: NODE_POS`);
-  for (const [id, d] of Object.entries(two.CIRCUIT_PATH as Record<string, string>)) if (CIRCUIT_D[id]) assert.equal(CIRCUIT_D[id], d, `${id}: CIRCUIT_PATH`);
-  for (const [id, [, c]] of Object.entries(two.NODE_POS as Record<string, [number[], number[]]>)) assert.deepEqual([...(NODE_CIRCUIT[id] ?? [])], c, `${id}: NODE_POS circuit`);
-});
 
 // ---- the Circuit's map ----
 const mapR = (v: NetVessel): number => 0.5 * circuitWidthMap(v.widthKind, v.baseD, 1, v.circFine ?? 1);

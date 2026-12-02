@@ -14,7 +14,7 @@ import { bandStepFor, BAND_RECHECK_MS, BAND_LONG_MS } from '../copied/band-settl
 import { COUNT_MS } from '../copied/motion.copied.js';
 import { FILL_SMALL, fillQ } from './copied/display-state.copied.js';
 import { SEV_OF_RATE, NOT_MEASURABLE, NOT_SHOWN } from '../../../engine/hales/portal/pressure-cuts.js';
-import { hvpgBlockedBy } from '../../../engine/hv-flag.ts';
+import { hvpgBlockedBy, stentedBy, PSG } from '../../../engine/hv-flag.ts';
 import { readoutValue, changeFrom, SYSTEMIC, type Band, type Row } from '../readouts-model.ts';
 import { odoPlan, ROLL_TAIL_MS, type Piece } from './odo.ts';
 import type { M } from '../frame.ts';
@@ -258,10 +258,10 @@ export class ReadoutsLive {
     const measured = v != null && !!hidden?.has(t.hideKey);
     let sev: Band, s: string;
     if (v == null) {
-      const nm = t.id === 'hvpg' && hvpgBlockedBy(ctx.params);
-      x.nm = nm; x.noneGlyph = nm ? NOT_SHOWN : '?';
+      const nm = t.id === 'hvpg' && hvpgBlockedBy(ctx.params), st = t.id === 'hvpg' && stentedBy(ctx.params);
+      x.nm = nm || st; x.noneGlyph = nm || st ? NOT_SHOWN : '?';
       this.count(x, null, t.d, eased, now);
-      s = nm ? NOT_MEASURABLE : 'Not measured'; sev = 'none'; x.hist.length = 0;
+      s = nm ? NOT_MEASURABLE : st ? PSG.instead : 'Not measured'; sev = 'none'; x.hist.length = 0;
     } else {
       this.count(x, v, t.d, eased, now);   // (a paused edit or a treatment rolls to the new number: P17)
       const vs = shownOf(v, t.d);   // (the word judges the number shown)

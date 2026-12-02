@@ -2,7 +2,7 @@
 // the future included, so a moment ahead of the figure reads its own numbers), the key moments and medicines the strip marks, and where the figure is. Pure: a test drives it with a baked history.
 import { calmedDays } from '../../engine/hales/portal/trail-calm.js';
 import type { Series } from '../bigtime/record.ts';
-import { drawable } from '../bigtime/data.ts';
+import { drawable, stentDayOf, cutFrom } from '../bigtime/data.ts';
 import { MEASURE_OF } from '../bigtime/measures.ts';
 import { marksOf, type EntryIn, type MedBar } from '../bigtime/marks.ts';
 import type { Entry } from './model.ts';
@@ -35,6 +35,8 @@ export interface View {
   atToday: boolean;
   /** the day the future starts after, when there is a future */
   cut: number | null;
+  /** the day the first stent went in, or null: the HVPG's line ends the day before it and is not read from then on (hv-flag.ts, F-17) */
+  stentDay: number | null;
 }
 
 /** a moment's name in the list (stable while History does not change) */
@@ -61,17 +63,22 @@ export function viewOf(i: ViewIn): View {
   const all = stepped(joined, changeDays);
   const series: Record<string, Series> = {}, metrics: StripMetric[] = [];
   const shown = new Set(drawable(i.hidden).map((m) => m.id));
+  // (a stent is in from some day on: no HVPG after it, F-17; the courses before it keep theirs)
+  const stentDay = stentDayOf(i.tl.entries().map((e) => ({ day: e.day, params: e.snap ? e.snap.params : e.params })));
+  const cutHv = (id: string, s: Series): Series | null => (MEASURE_OF[id]?.hide === 'trueHVPG' ? cutFrom(s, stentDay) : s);
   for (const m of STRIP_METRICS) {
     if (!shown.has(m.id)) continue;
     const c = !own ? calmedDays(all as DayIn[], m.id) : i.calm!(m.id);
-    if (c && c.x.length) { series[m.id] = { x: c.x, y: c.mid }; metrics.push(m.id); }
+    const s = c && c.x.length ? cutHv(m.id, { x: c.x, y: c.mid }) : null;
+    if (s) { series[m.id] = s; metrics.push(m.id); }
   }
   // the readings a card compares that the strip does not draw (the right atrium for a tricuspid repair): a series each, from the same record, not offered as a strip reading
   for (const id of CARD_READINGS) {
     const m = MEASURE_OF[id];
     if (series[id] || !m || !shown.has(id)) continue;
     const c = !own ? calmedDays(all as DayIn[], m.key) : i.calm!(m.key);
-    if (c && c.x.length) series[id] = { x: c.x, y: c.mid };
+    const s = c && c.x.length ? cutHv(id, { x: c.x, y: c.mid }) : null;
+    if (s) series[id] = s;
   }
   const es = i.tl.entries(), entries = storyEntries(i.tl, i.labelsOf);
   const lastDay = all.length ? all[all.length - 1]!.day : 0;
@@ -90,6 +97,6 @@ export function viewOf(i: ViewIn): View {
   const { meds } = marksOf(ins, i.labelsOf);
   const begin = es[0]?.day ?? 0;
   return {
-    chapters, series, metrics, marks, meds, full: [begin, Math.max(begin + 1, end)], here: momentKey(hereM), hereDay: hereM.day, atToday: !ahead, cut: ahead ? hereM.day : null,
+    chapters, series, metrics, marks, meds, full: [begin, Math.max(begin + 1, end)], here: momentKey(hereM), hereDay: hereM.day, atToday: !ahead, cut: ahead ? hereM.day : null, stentDay,
   };
 }

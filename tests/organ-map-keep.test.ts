@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { Color, PerspectiveCamera, Scene, Mesh, BoxGeometry, ShaderMaterial, Vector3 } from 'three';
 import { OrganMap } from '../src/scene/organ-veil/organ-map.ts';
 import { sceneKey } from '../src/scene/organ-veil/scene-key.ts';
-import { ORGAN_MAP_LAYER } from '../src/scene/layers.ts';
+import { ORGAN_MAP_LAYER } from '../src/scene/compositor.ts';
 import { organsReady, setOrganData } from '../src/scene/organs/meshes.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { bodyTargets } from '../src/scene/disease/targets.ts';

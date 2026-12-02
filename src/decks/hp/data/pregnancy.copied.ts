@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/*.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const DECK: CopiedDeck = {
+const DECK_DATA: CopiedDeck = {
  "id": "pregnancy",
  "level": "advanced",
  "title": "Cirrhosis in pregnancy",
@@ -59,8 +60,8 @@ export const DECK: CopiedDeck = {
    "kicker": "Before pregnancy",
    "site": "sin",
    "title": "Compensated cirrhosis before pregnancy",
-   "line": "Her HVPG is {hvpg}, which is {>=10 mmHg}: clinically significant portal hypertension (CSPH). Baveno VIII (3.15, 8.18) would start propranolol now; here it is withheld to show what pregnancy does.",
-   "notes": "Women with compensated cirrhosis can carry a pregnancy, but the risks rise with the severity of the liver disease. Preconception counseling includes EGD within the year before conception (AASLD 2024 statement 55), with large varices treated first; her last EGD is older than that, so she counts as unscreened. Of the nonselective beta-blockers, propranolol is the one named for pregnancy (8.18). Her medications are reviewed for safety in pregnancy. For her autoimmune hepatitis, the disease should be in remission for at least a year before conception; azathioprine and corticosteroids continue through pregnancy, because a flare is the greater risk, while mycophenolate is stopped and replaced at least 6 weeks before conception because it is teratogenic. That advice comes from autoimmune hepatitis guidance, not from the portal hypertension guidelines this talk cites.",
+   "line": "Her HVPG is {hvpg}, which is {fact:csph.hvpg|pill}: clinically significant portal hypertension (CSPH). Baveno VIII (3.15, 8.18) would start propranolol now; here it is withheld to show what pregnancy does.",
+   "notes": "Women with compensated cirrhosis can carry a pregnancy, but the risks rise with the severity of the liver disease. Preconception counseling includes EGD within the year before conception (AASLD 2024 statement 55), with large varices treated first; her last EGD is older than that, so she counts as unscreened. Of the nonselective beta-blockers, propranolol is the one named for pregnancy (8.18). Her medications are reviewed for safety in pregnancy. For her autoimmune hepatitis, the disease should be in remission for at least a year before conception; azathioprine and corticosteroids continue through pregnancy, because a flare is the greater risk, while mycophenolate is stopped and replaced at least {fact:interval.atleast-6-weeks} before conception because it is teratogenic. That advice comes from autoimmune hepatitis guidance, not from the portal hypertension guidelines this talk cites.",
    "ask": [
     "What should a woman with cirrhosis and CSPH have before she conceives?",
     "Counseling on her risks, EGD within the year before conception with large varices treated first, and a nonselective beta-blocker such as propranolol for the CSPH (Baveno VIII 3.15, 8.18)."
@@ -293,7 +294,7 @@ export const DECK: CopiedDeck = {
    "title": "Hemodynamics return to baseline after delivery",
    "cite": "Baveno VIII 8.20",
    "line": "On propranolol the HVPG falls to {hvpg}, and blood volume falls back to {bv}.",
-   "notes": "Propranolol is continued, and Baveno VIII 8.20 says nonselective beta-blockers are safe during breastfeeding. Hepatic decompensation can still occur in the months after delivery, so she is followed closely and EGD is repeated. Postpartum flares of autoimmune hepatitis are common as the immune tolerance of pregnancy ends, so her liver tests are checked every few weeks and immunosuppression is maintained. The model returns to baseline at once; in patients it takes about 6 to 12 weeks; no Baveno VIII statement gives that figure (8.20 is about breastfeeding).",
+   "notes": "Propranolol is continued, and Baveno VIII 8.20 says nonselective beta-blockers are safe during breastfeeding. Hepatic decompensation can still occur in the months after delivery, so she is followed closely and EGD is repeated. Postpartum flares of autoimmune hepatitis are common as the immune tolerance of pregnancy ends, so her liver tests are checked every few weeks and immunosuppression is maintained. The model returns to baseline at once; in patients it takes about {fact:interval.range-6-to-12-weeks}; no Baveno VIII statement gives that figure (8.20 is about breastfeeding).",
    "ask": [
     "Can a mother on propranolol breastfeed?",
     "Yes. Baveno VIII 8.20 says nonselective beta-blockers are safe during breastfeeding."
@@ -345,3 +346,4 @@ export const DECK: CopiedDeck = {
   }
  ]
 };
+export const DECK: CopiedDeck = expandFactsIn(DECK_DATA);

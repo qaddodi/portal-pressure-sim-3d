@@ -1,6 +1,7 @@
 // The line the 2D figure draws on the body for the disease, not on an organ: the flank (the abdominal wall's outline, drawn only once ascites bulges it: stage-transitions.js
 // drawAscites, `.flank`). It lies behind the organs. 2D also draws the navel's ring while the paraumbilical vein is open (caput medusae, stage-diaphragm.js caputK, in quarters); the 3D figure does not (Mohammad, 22 Nov: the tan ring beside the
 // caput's hub was an artefact), but the eased share is kept (`state().navel`).
+import { ORDER } from '../compositor.ts';
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial } from 'three';
 import { rawColor } from '../materials/cel.ts';
 import { type LookId } from '../../looks/looks.ts';
@@ -14,7 +15,7 @@ export const FLANK_W = 1.4, FLANK_A = 0.8;
 /** The plate's line colour in each look (tokens.css --organ-body-line). */
 export const BODY_LINE: Record<LookId, string> = { light: '#CFC1AA', soft: '#B5A791', dark: '#3A3733', navy: '#2C3756', black: '#2A2A2E' };
 /** Before the first organ's fill (order 0): the flank is behind every organ whatever the camera angle. It lies on the belly's plane with the pool (`bellyZ`, ascites.ts) and is kept behind the organs by draw order, not by depth. */
-export const FLANK_ORDER = -1;
+export const FLANK_ORDER = ORDER.flank;
 const QUARTERS = [0, 0.25, 0.5, 0.75, 1];
 
 /** The flank line for a bulge step: the wall's outline without its two top corners, in 2D units. */
@@ -47,7 +48,7 @@ export class Landmarks {
   /** the flank's shown share (0 or 1): it comes in with the first litres, as 2D (u >= 0.04 of 8.5 L) */
   private flankOn = false;
   constructor() {
-    for (const m of [this.flank]) { m.renderOrder = 1; m.frustumCulled = false; m.visible = false; this.group.add(m); }
+    for (const m of [this.flank]) { m.frustumCulled = false; m.visible = false; this.group.add(m); }
     this.flank.renderOrder = FLANK_ORDER;   // (before every organ's fill, which is also where the depth test put it when it sat at -0.4)
     this.flank.position.z = 0;
   }

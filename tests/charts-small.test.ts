@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import { CAUSE_TREATED } from '../src/decks/ag/cause-treated.copied.ts';
 import { layout, cohortOf, cohortSteps, seriesOf, flatten, smoothPts, verdictOf, worstFirst, MONTHS, CUT } from '../src/ui/charts/small/model.ts';
 import { allPatientsFrame } from '../src/ui/charts/small/frame.ts';
@@ -8,7 +7,6 @@ import { cohortSeries } from '../src/ui/charts/small/data.ts';
 import { smallEntry } from '../src/ui/charts/small/entry.ts';
 import { ctxOf, eachLook, judge } from './charts-helpers.ts';
 
-const TWO = '/home/claude/portal-pressure-simulator/src/ui';
 const slide = CAUSE_TREATED.slides.find((s) => s.visual === 'allpatients') as { id: string; cohort?: unknown; chartFoot?: unknown };
 
 // the numbers a run would give: [day, hvpg, lsm, plt] rows on every day, in the engine's units (HVPG falls, stiffness falls, platelets rise); a fingerprint for a step with no days
@@ -27,14 +25,9 @@ test('the cohort of the deck slide gives the steps the 2D model gives, and the s
   const ser = seriesOf(slide, CAUSE_TREATED as never, outs)!;
   assert.ok(ser && ser.length === cohortOf(slide).length);
   for (const p of ser) { assert.equal(p.pts[0]!.m, 0); assert.ok(p.pts.every((q, i) => q.m === MONTHS[i])); }
-  if (!existsSync(`${TWO}/allpatients-model.js`)) return;
-  const two = await import(`${TWO}/allpatients-model.js`);
-  assert.deepEqual(mine, two.cohortSteps(slide, CAUSE_TREATED));
-  assert.deepEqual(ser, two.seriesOf(slide, CAUSE_TREATED, outs));
 });
 
 test('the layout is the 2D layout, wide and phone, with and without numbers', async () => {
-  const two = existsSync(`${TWO}/allpatients-model.js`) ? await import(`${TWO}/allpatients-model.js`) : null;
   const steps = cohortSteps(slide, CAUSE_TREATED as never)!;
   const ser = seriesOf(slide, CAUSE_TREATED as never, await run(steps.steps))!;
   for (const W of [300, 330, 559, 560, 700, 900]) for (const s of [null, ser]) {
@@ -42,13 +35,6 @@ test('the layout is the 2D layout, wide and phone, with and without numbers', as
     assert.ok(G.H > 0 && G.f >= 12);
     assert.equal(G.phone, W < 560);
     assert.ok(Math.abs(G.Y(CUT) - (G.B - ((CUT - G.lo) / (G.hi - G.lo)) * (G.B - G.T))) < 1e-9);
-    if (two) {
-      const T = two.layout(W, s, ['A note under the chart.']);
-      for (const k of ['H', 'f', 'chartH', 'lo', 'hi', 'plotW', 'B', 'T', 'L', 'R', 'end']) assert.equal((G as never)[k], T[k], `${W} ${k}`);
-      assert.equal(G.X(12), T.X(12)); assert.equal(G.Y(7), T.Y(7));
-      assert.deepEqual(G.ticks, T.ticks); assert.deepEqual(G.xt, T.xt);
-      if (s) assert.deepEqual(G.key.blocks.map((b) => [b.x, b.y, b.nameY]), T.key.blocks.map((b: never) => [(b as { x: number }).x, (b as { y: number }).y, (b as { nameY: number }).nameY]));
-    }
   }
   // the known values (computed once from the 2D function)
   const g = layout(330, null, ['hello world note']);

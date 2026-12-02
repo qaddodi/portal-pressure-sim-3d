@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/ of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The deck as the 2D app holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
+import { expandFactsIn } from '../../clinical/expand.ts';
 
-export const DOPPLER: CopiedDeck = {
+const DOPPLER_DATA: CopiedDeck = {
  "id": "doppler",
  "level": "core",
  "title": "Doppler of the portal system",
@@ -92,10 +93,10 @@ export const DOPPLER: CopiedDeck = {
     "Q flow · v̄ mean velocity · A cross-sectional area of the vein"
    ],
    "line": "The spectral display plots velocity over time. Portal vein flow is toward the transducer and the liver, so the waveform is above the baseline, at {>=15 cm/s}.",
-   "notes": "The transducer insonates the vein and measures the Doppler frequency shift of echoes from moving red cells. Flow toward the transducer is displayed in orange-red. Normal portal flow is continuous (monophasic) with mild respiratory phasicity, usually 20 to 40 cm/s, as this monitor reads it. In health the portal flow is about {pvFlow}. The angle of insonation should be <60°, or the velocity is inaccurate.",
+   "notes": "The transducer insonates the vein and measures the Doppler frequency shift of echoes from moving red cells. Flow toward the transducer is displayed in orange-red. Normal portal flow is continuous (monophasic) with mild respiratory phasicity, usually {fact:flow.range-20-to-40-cms}, as this monitor reads it. In health the portal flow is about {pvFlow}. The angle of insonation should be <60°, or the velocity is inaccurate.",
    "ask": [
     "What are the normal direction and velocity of portal flow?",
-    "Toward the liver (hepatopetal), at ≥15 cm/s, usually 20 to 40 cm/s."
+    "Toward the liver (hepatopetal), at {fact:flow.ge-15-cms}, usually {fact:flow.range-20-to-40-cms}."
    ]
   },
   {
@@ -161,7 +162,7 @@ export const DOPPLER: CopiedDeck = {
    "delta": true,
    "kicker": "Doppler",
    "title": "Portal flow rises after a meal",
-   "line": "Within 30 minutes of a meal, the splanchnic arterioles dilate and portal flow rises by 40 to 80%. Scan fasting, or velocity is overestimated and slow flow missed.",
+   "line": "Within 30 minutes of a meal, the splanchnic arterioles dilate and portal flow rises by {fact:flow.range-40-to-80-pct}. Scan fasting, or velocity is overestimated and slow flow missed.",
    "notes": "The response is called postprandial hyperemia. Portal velocity rises by up to 100%, and the rise is still present at 1 hour; it is blunted in cirrhosis. A normal liver accommodates the extra flow with little rise in pressure. The slow flow a meal can mask is that of early cirrhosis. Liver stiffness also rises after a meal, which is why VCTE (FibroScan) is also done fasting.",
    "ask": [
     "Why is portal Doppler done fasting?",
@@ -195,11 +196,11 @@ export const DOPPLER: CopiedDeck = {
    "title": "Cirrhosis lowers portal vein velocity",
    "vignette": "A 62-year-old man with alcohol-associated cirrhosis has large esophageal varices, and his ascites is controlled on diuretics. He comes fasting for a Doppler ultrasound.",
    "caseQ": "What will his portal vein velocity be?",
-   "line": "Sinusoidal resistance slows portal flow to {pvVel}. A main portal vein velocity {<15 cm/s}, measured with the angle corrected, supports portal hypertension; read it with the rest of the examination.",
+   "line": "Sinusoidal resistance slows portal flow to {pvVel}. A main portal vein velocity {fact:velocity.lt-15-cms|pill}, measured with the angle corrected, supports portal hypertension; read it with the rest of the examination.",
    "notes": "As intrahepatic resistance rises, the portal vein also dilates (a main portal vein diameter >13 mm is a supportive but nonspecific sign). The congestion index, cross-sectional area divided by mean velocity, is about 0.07 cm × s in health; >0.1 suggests portal hypertension. These signs are specific but insensitive: a normal Doppler does not exclude clinically significant portal hypertension. Splenomegaly, portosystemic collaterals and hepatofugal flow in a recanalized paraumbilical vein support the diagnosis. The velocity is the mean (time-averaged) velocity, at an insonation angle <60°.",
    "ask": [
     "What portal vein velocity is abnormal?",
-    "A velocity <15 cm/s."
+    "A velocity {fact:velocity.lt-15-cms}."
    ]
   },
   {
@@ -228,10 +229,10 @@ export const DOPPLER: CopiedDeck = {
    "kicker": "The method",
    "title": "Read every waveform in the same order",
    "line": "Read direction first, then velocity, then shape. Normally the portal vein is hepatopetal, above the baseline, at {pvVel}, continuous with mild respiratory variation.",
-   "notes": "Above the baseline means toward the transducer. Normal portal vein velocity is ≥15 cm/s, usually 20 to 40 cm/s. Every case that follows is read the same way.",
+   "notes": "Above the baseline means toward the transducer. Normal portal vein velocity is {fact:velocity.ge-15-cms}, usually {fact:velocity.range-20-to-40-cms}. Every case that follows is read the same way.",
    "ask": [
     "Describe the normal main portal vein waveform.",
-    "Above the baseline (hepatopetal), ≥15 cm/s, continuous with mild respiratory variation."
+    "Above the baseline (hepatopetal), {fact:velocity.ge-15-cms}, continuous with mild respiratory variation."
    ]
   },
   {
@@ -429,10 +430,10 @@ export const DOPPLER: CopiedDeck = {
    "site": "sin",
    "title": "Hepatopetal again: TIPS stenosis",
    "line": "Left portal vein flow is hepatopetal again: the stent no longer draws flow toward it. The TIPS has stenosed, and the PPG has risen to {ppg}.",
-   "notes": "With a patent TIPS, flow in the intrahepatic portal branches is hepatofugal. Signs of TIPS stenosis besides the hepatopetal branch: a stent velocity <90 or >190 cm/s at the proximal, mid or distal stent, a change of >50 cm/s from the baseline study, and a main portal vein velocity <30 cm/s. Stenoses form mostly at the hepatic vein end, where a jet exceeds 190 cm/s while velocity in the rest of the stent is low. TIPS venography with a portosystemic gradient confirms it, and angioplasty or a new stent treats it. The Doppler after TIPS talk covers the stent itself.",
+   "notes": "With a patent TIPS, flow in the intrahepatic portal branches is hepatofugal. Signs of TIPS stenosis besides the hepatopetal branch: a stent velocity <90 or {fact:velocity.gt-190-cms} at the proximal, mid or distal stent, a change of {fact:stent.gt-50-cms} from the baseline study, and a main portal vein velocity {fact:velocity.lt-30-cms}. Stenoses form mostly at the hepatic vein end, where a jet exceeds {fact:velocity.exceed-190-cms} while velocity in the rest of the stent is low. TIPS venography with a portosystemic gradient confirms it, and angioplasty or a new stent treats it. The Doppler after TIPS talk covers the stent itself.",
    "ask": [
     "Name three Doppler signs of TIPS stenosis.",
-    "A stent velocity <90 or >190 cm/s, a main portal vein velocity <30 cm/s, and an intrahepatic portal branch that is hepatopetal again."
+    "A stent velocity <90 or {fact:velocity.gt-190-cms}, a main portal vein velocity {fact:velocity.lt-30-cms}, and an intrahepatic portal branch that is hepatopetal again."
    ]
   },
   {
@@ -469,11 +470,11 @@ export const DOPPLER: CopiedDeck = {
    "kicker": "Summary",
    "site": "sin",
    "title": "A normal portal velocity does not rule out CSPH",
-   "line": "CSPH at an HVPG of {hvpg}, yet main portal vein velocity is still {pvVel}. In the model velocity falls {<15 cm/s} only at an HVPG of about 15.5 mmHg.",
-   "notes": "Each point is the model's cirrhosis from mild to severe, settled for a year, with its velocity and portal flow plotted against the HVPG. The velocity stays near 26 cm/s up to an HVPG of 10 mmHg. The portal flow first rises with the hyperdynamic circulation, then falls as the collaterals carry more of the inflow. So the Doppler signs are specific but insensitive: a normal portal velocity does not exclude CSPH. The model's velocity is the mean along the vein; the published cut-offs use the peak velocity, <16 cm/s together with a dilated vein (Iranpour 2016; McNaughton and Abu-Yousef 2011), and the app marks 15 cm/s. The ring is the CSPH patient. (AASLD 2024 Fig. 2.) One model patient per point; real patients vary far more.",
+   "line": "CSPH at an HVPG of {hvpg}, yet main portal vein velocity is still {pvVel}. In the model velocity falls {fact:velocity.lt-15-cms|pill} only at an HVPG of about 15.5 mmHg.",
+   "notes": "Each point is the model's cirrhosis from mild to severe, settled for a year, with its velocity and portal flow plotted against the HVPG. The velocity stays near 26 cm/s up to an HVPG of 10 mmHg. The portal flow first rises with the hyperdynamic circulation, then falls as the collaterals carry more of the inflow. So the Doppler signs are specific but insensitive: a normal portal velocity does not exclude CSPH. The model's velocity is the mean along the vein; the published cut-offs use the peak velocity, {fact:velocity.lt-16-cms} together with a dilated vein (Iranpour 2016; McNaughton and Abu-Yousef 2011), and the app marks 15 cm/s. The ring is the CSPH patient. (AASLD 2024 Fig. 2.) One model patient per point; real patients vary far more.",
    "ask": [
     "A patient has an HVPG of 12 mmHg and a portal vein velocity of 24 cm/s. Does the normal Doppler rule out CSPH?",
-    "No. The velocity usually falls <15 cm/s only at a much higher gradient, so a normal Doppler does not exclude CSPH."
+    "No. The velocity usually falls {fact:velocity.lt-15-cms} only at a much higher gradient, so a normal Doppler does not exclude CSPH."
    ]
   },
   {
@@ -533,3 +534,4 @@ export const DOPPLER: CopiedDeck = {
   }
  ]
 };
+export const DOPPLER: CopiedDeck = expandFactsIn(DOPPLER_DATA);

@@ -32,10 +32,11 @@ import { dopplerVel } from '../../../scene/lenses/vel-normal.copied.js';
 import type { SpectrumDraw } from './spectrum-gl.ts';
 
 import { clock } from '../../../clock/frame.ts';
+import { factText } from '../../../clinical/facts.ts';
 export type DopMode = 'spectrum' | 'velocity' | 'variance';
 /** The display a slide's `mode` word names (Spectrum unless it says color or variance). */
 export const dopModeOf = (w: string | undefined): DopMode => (w === 'color' || w === 'colour' || w === 'velocity' ? 'velocity' : w === 'variance' ? 'variance' : 'spectrum');
-/** The chart's accessible name for the display on screen: Spectral, Color or Variance Doppler (external review #8, 1 Dec 2026; one source for the widget, the slide card and the notes). */
+/** The chart's accessible name for the display on screen: Spectral, Color or Variance Doppler (external review #8, 1 Dec 2026; one source for the slide card and the notes). */
 export const dopplerChartName = (mode: DopMode): string => (mode === 'velocity' ? 'Color Doppler' : mode === 'variance' ? 'Variance Doppler' : 'Spectral Doppler');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -586,7 +587,7 @@ export class DopplerModel {
       // (the verdict's own judgment of the speed, copied interpret's `out`: the amber flag and the words are one answer)
       const out = it.out as boolean;
       gauge = { p0: pos(n0), p1: pos(n1), pm: pos(mean), pz: pos(0), n0, n1, open: openEnd, out, model,
-        title: model ? `Model band ${n0}–${n1} cm/s (provisional: scaled from the reported 8 to 10 mm range)` : openEnd ? `Usual ≥${n0} cm/s` : `Usual ${n0}–${n1} cm/s` };
+        title: model ? `Model band ${n0}–${n1} cm/s (provisional: scaled from the reported ${factText('tips.stent.range')} range)` : openEnd ? `Usual ≥${n0} cm/s` : `Usual ${n0}–${n1} cm/s` };
       T('Speed').out = out;
       T('Speed').title = gauge.title;
     }

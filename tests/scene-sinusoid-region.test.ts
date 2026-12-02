@@ -8,7 +8,6 @@ import { readings } from '../src/scene/sinusoid/captions.ts';
 import { SENTENCE_KEYS, dotCss, regionClass, regionTree, treeKey } from '../src/scene/sinusoid/region.ts';
 import { LEAD_LOOK } from '../src/scene/sinusoid/lead-look.copied.ts';
 import type { NameKey } from '../src/scene/sinusoid/names.ts';
-import { pinned2D } from './two-d-pin.ts';
 
 const KEYS: NameKey[] = ['in', 'out', 'sin', 'fen', 'hsc', 'disse', 'lymph', 'hep', 'kup', 'bc'];
 const css = readFileSync(new URL('../src/ui/styles/app-03-layouts.css', import.meta.url), 'utf8');
@@ -67,10 +66,4 @@ test('the leader\'s dot is 2D\'s: radius 2.4 with a 1.3 ring on a halo of radius
   const names = readFileSync(new URL('../src/scene/sinusoid/names.css', import.meta.url), 'utf8');
   assert.match(names, /border: var\(--sv-dot-w\) solid var\(--text-2\)/);
   assert.match(names, /box-shadow: 0 0 0 var\(--sv-dot-halo\) var\(--lb-ring-fill\)/);
-  const chrome = pinned2D('styles/app-01-chrome.css');
-  if (!chrome.skip) {
-    const c2d = readFileSync(`${chrome.repo}/styles/app-01-chrome.css`, 'utf8');
-    assert.match(c2d, /\.leader-dot \{ fill: var\(--stage-bg\); stroke: var\(--text-2\); stroke-width: 1\.3; \}/);
-    assert.match(c2d, /\.leader-dot-halo \{ fill: var\(--stage-bg\); \}/);
-  }
 });

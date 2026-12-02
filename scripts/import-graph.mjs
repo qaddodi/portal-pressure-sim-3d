@@ -73,6 +73,41 @@ export function buildGraph(files, read) {
   return graph;
 }
 
+/** { directory -> the files under it, any depth } for a list of repo-relative paths. */
+const dirIndex = (files) => {
+  const dirs = new Map();
+  for (const f of files) for (let d = dirOf(f); d; d = dirOf(d)) { if (!dirs.has(d)) dirs.set(d, []); dirs.get(d).push(f); }
+  return dirs;
+};
+
+/**
+ * The test files that read a whole tree: they, or a helper they import (at any depth), list a directory of more than TREE_WALK files (a walk of `src`, of `tests`, of `scripts`; the same reading `buildGraph`
+ * makes its no-edge rule from). A change to a file in the tree never reaches such a test through the graph, so selecting tests by what changed can never run it (review 2 Dec, REL-05: 239 greps reached
+ * the branch that way); the pre-push runs these every time. Only code in tests/ and scripts/ is read for the listing (`src` is browser code, where `glob` means something else).
+ * @param files  every repo-relative path (tracked and untracked, not ignored)
+ * @param read   (path) => text of a code file
+ * @param graph  optional: the import graph (`buildGraph`)
+ * @returns sorted names like `tests/x.test.ts`
+ */
+export function treeWideTests(files, read, graph = buildGraph(files, read)) {
+  const dirs = dirIndex(files);
+  const walkers = new Set();
+  for (const f of files) {
+    if (!/^(tests|scripts)\//.test(f) || !CODE.test(f)) continue;
+    const text = withoutComments(read(f));
+    if (!LISTS_A_DIRECTORY.test(text)) continue;
+    for (const m of text.matchAll(DIR_TOKEN)) {
+      for (const base of [join(dirOf(f), m[1]), normalize(m[1])]) if (base && (dirs.get(base)?.length ?? 0) > TREE_WALK) walkers.add(f);
+    }
+  }
+  // everything that names a walker, at any depth: breadth first over the edges turned round (safe in a cycle)
+  const back = new Map();
+  for (const [from, deps] of graph) for (const d of deps) { if (!back.has(d)) back.set(d, []); back.get(d).push(from); }
+  const reach = new Set(walkers), queue = [...walkers];
+  for (let i = 0; i < queue.length; i++) for (const up of back.get(queue[i]) ?? []) if (!reach.has(up)) { reach.add(up); queue.push(up); }
+  return files.filter((f) => /^tests\/[^/]+\.test\.ts$/.test(f) && reach.has(f)).sort();
+}
+
 /** How far each file is from what changed: `changed` themselves 0, a file that names one 1, a file that names one of those 2, and so on (breadth first, so the nearest chain wins). */
 export function affectedBy(graph, changed) {
   const back = new Map();

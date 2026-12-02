@@ -1,5 +1,5 @@
-// The listeners of rec 84 (link.ts holds the keys and the store): started once, by the first chart that draws (Chart.tsx), for every card on screen (the gallery's, the pinned ones and a
-// slide's: one code path). Card to figure: the pointer over a linked word (Mac), or a finger pressed and held on it (touch), lights its vessels through the figure's intent (`pointed`, the
+// The listeners of rec 84 (link.ts holds the keys and the store): started once, by the first chart that draws (Chart.tsx), for every card on screen (
+// a slide card: one code path). Card to figure: the pointer over a linked word (Mac), or a finger pressed and held on it (touch), lights its vessels through the figure's intent (`pointed`, the
 // pick's own highlight beside the pick). Figure to card: the vessel under the pointer on the figure (Mac) and the picked vessel mark their words. Nothing here moves the camera, opens or
 // closes a card, or writes to a word but its class.
 import { clock, type TimerId } from '../../clock/frame.ts';

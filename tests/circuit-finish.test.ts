@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Vector3 } from 'three';
+import { type Mesh, Vector3 } from 'three';
 import { COURSES } from '../src/scene/circuit/course.ts';
 import { CIRCUIT_D, CIRCUIT_LABELS, CIRCUIT_NODES, CIRCUIT_TREES, CIRCUIT_ZONES, CUSTOM_EDGES, LANE_CAPTIONS, NODE_CIRCUIT, RES_LABEL, RES_LIVER, RES_SIZES, ROUTER_STATIONS, ZONE_SHORT } from '../src/scene/circuit/data.copied.ts';
 import { mapToScene } from '../src/scene/circuit/map.ts';
@@ -384,9 +384,15 @@ test('a tier is named in 2D\'s mixed case at 10.5 px / 650 at its band, and the 
 });
 
 test('zoomed in on the map: no vessel is culled by its body sphere, corners are rounded, and the names keep clear of the floating bars', async () => {
-  const vo = readFileSync(new URL('../src/scene/vessels/vessel-object.ts', import.meta.url), 'utf8');
-  assert.match(vo, /this\.toonMesh\.frustumCulled = false/, 'the Circuit moves the vertices far from the body course the bounding sphere was taken from');
-  assert.match(vo, /mesh\.frustumCulled = false/);
+  // the Circuit moves the vertices far from the body course the bounding sphere was taken from: while it is on (the smallest share), the keeper leaves every vessel and body skin whole (bounds.ts)
+  {
+    const { CelScene } = await import('../src/scene/scene.ts');
+    const s = new CelScene();
+    s.scene.updateMatrixWorld();
+    s.shared.bounds.update(s.rig.camera, 800, 1e-6);
+    for (const o of s.vessels) for (const m of [o.toonMesh, o.glowMesh, (o as { shadowMesh?: Mesh | null }).shadowMesh]) if (m) assert.equal(m.frustumCulled, false, `${o.edge?.id}: ${m.name}`);
+    s.dispose();
+  }
   const { roundCorners, CORNER_R, mapCourse } = await import('../src/scene/circuit/course.ts');
   const bend = roundCorners([[0, 0], [100, 0], [100, 100]]);
   assert.deepEqual(bend[0], [0, 0]); assert.deepEqual(bend[bend.length - 1], [100, 100]);

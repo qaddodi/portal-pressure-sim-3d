@@ -1,6 +1,6 @@
 // Junction skins drawn as three copies (docs/junction-skin-spec.md 10.4): a junction with an arm the 2D figure draws behind the organs (the cava, the SVC's pieces) is ONE geometry on three meshes, front, solid and veil, each weighted by the arms' own
 // shares of those copies, so a skin is never visible where its arms are not (Mohammad saw a stray floating skin). Node only: the real scene, no browser.
-import { GLOW_LAYER } from '../src/scene/layers.ts';
+import { GLOW_LAYER, VESSEL_LAYER } from '../src/scene/compositor.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CelScene } from '../src/scene/scene.ts';
@@ -8,7 +8,6 @@ import { setSmoothJoins, smoothJoinsOn } from '../src/scene/vessels/join-mode.ts
 import { useSettings } from '../src/state/settings.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { FAINT_ONLY_LAYER, type VesselObject } from '../src/scene/vessels/vessel-object.ts';
-import { VESSEL_LAYER } from '../src/scene/layers.ts';
 import { BACK_EDGES } from '../src/scene/anatomy/source.ts';
 import { CAVA_LIKE } from '../src/scene/vessels/fades.ts';
 import { SkinObject, COPY_LAYER, COPY_ORDER, SKIN_COPIES } from '../src/scene/vessels/skin/skin-object.ts';

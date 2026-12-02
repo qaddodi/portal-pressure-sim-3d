@@ -42,3 +42,51 @@ export function presetBlocked(id: string): boolean {
   const d = (PRESETS as { id: string; apply?: (p: unknown) => unknown }[]).find((x) => x.id === id);
   return !!d?.apply && hvpgBlockedBy(d.apply((defaultParams as () => unknown)()));
 }
+
+// ---- no HVPG beside a TIPS (owner ruling, 2 Dec 2026, review finding F-17) ---------------------------------------------------------------------------------------------------
+// With a stent in (a TIPS or a DIPS) no gradient is called HVPG: the wedged and free hepatic pressures are not what is read, the gradient across the stent is. So wherever a patient has a
+// stent, a surface HIDES the HVPG (a tile, a row, a clause, a bracket, a line) and shows the portosystemic gradient (PSG: the portal vein less the IVC, the PPG's own number) with its target,
+// under 12 mmHg. One rule, here, next to the blocked-vein rule it mirrors; a surface asks `hvpgBesideStent` of a fingerprint (the stent flows are numbers only for a stent that is in) or
+// `stentedBy` of the parameters. tests/hvpg-beside-tips.test.ts holds every surface to it.
+/** Whether the parameters have a stent in: a TIPS or a DIPS. */
+export const stentedBy = (params: unknown): boolean => {
+  const p = params as { tips?: { on?: boolean }; dips?: { on?: boolean } } | null | undefined;
+  return !!p && typeof p === 'object' && !!(p.tips?.on || p.dips?.on);
+};
+/** Whether a state's fingerprint has a stent in (`tipsFlow` and `dipsFlow` are numbers only for a stent that is). */
+export const hvpgBesideStent = (fp: Readonly<Record<string, unknown>> | null | undefined): boolean => !!fp && (fp.tipsFlow != null || fp.dipsFlow != null);
+/** Whether a frame's metrics have a stent in (the engine's `tips` and `dips` are set only for a stent that is in): the same rule for a surface that holds metrics, not the parameters. */
+export const stentedMetrics = (m: Readonly<Record<string, unknown>> | null | undefined): boolean => !!m && (m.tips != null || m.dips != null);
+/** The marker in a pane's hidden set (ui/tests/hidden.ts) that says the true HVPG is hidden because a stent is in, so the pane shows the PSG where it would be. */
+export const HV_STENTED = 'hvStented';
+/** The gradient read across a stent, and the target it is read against. */
+export const PSG = Object.freeze({
+  name: 'Portosystemic gradient',
+  short: 'PSG',
+  /** mmHg: the target after a TIPS is a gradient under this. */
+  target: 12,
+  ok: 'At target',
+  over: 'Above target',
+  /** What the HVPG's place says in a tile or a row of a patient with a stent: where to look instead. */
+  instead: 'Use the PSG',
+  /** Why a surface that would have shown an HVPG says this instead (a card with room for it). */
+  why: 'With a TIPS the HVPG is not read: the gradient across the stent is, and its target is under 12 mmHg.',
+});
+/** Whether a gradient across the stent is at target. A reading counts as its tile prints it (one decimal). */
+export const psgAtTarget = (v: number): boolean => Math.round(v * 10) / 10 < PSG.target;
+
+// ---- the two reasons together: a surface that hides the HVPG asks one question ------------------------------------------------------------------------------------------------
+/** Whether a state's HVPG is not shown, for either reason: the hepatic vein is blocked (not measurable) or a stent is in (the PSG is read instead). */
+export const hvpgGone = (fp: Readonly<Record<string, unknown>> | null | undefined): boolean => hvpgNotMeasurable(fp) || hvpgBesideStent(fp);
+/** The word that stands where the HVPG would (a tile, a row, a clause): "Not measurable" for a blocked vein, "Use the PSG" beside a stent, null when the HVPG shows. */
+export const hvpgGoneWord = (fp: Readonly<Record<string, unknown>> | null | undefined): string | null => (hvpgNotMeasurable(fp) ? NOT_MEASURABLE : hvpgBesideStent(fp) ? PSG.instead : null);
+/** The same for one reading: only the readings taken through the hepatic vein (HV_READINGS) leave. */
+export const readingGone = (key: string, fp: Readonly<Record<string, unknown>> | null | undefined): boolean => HV_READINGS.includes(key) && hvpgGone(fp);
+export const readingGoneWord = (key: string, fp: Readonly<Record<string, unknown>> | null | undefined): string | null => (HV_READINGS.includes(key) ? hvpgGoneWord(fp) : null);
+/** The keys a surface that rebuilds a small fingerprint from one reading (a tile of a ladder) carries over so the tile still knows why the HVPG is gone. */
+export const goneKeys = (fp: Readonly<Record<string, unknown>> | null | undefined): Record<string, number> | null => {
+  if (hvpgNotMeasurable(fp)) return { [HV_BLOCKED_KEY]: 1 };
+  if (!hvpgBesideStent(fp)) return null;
+  const f = fp!;
+  return { ...(f.tipsFlow != null ? { tipsFlow: Number(f.tipsFlow) } : null), ...(f.dipsFlow != null ? { dipsFlow: Number(f.dipsFlow) } : null) };
+};

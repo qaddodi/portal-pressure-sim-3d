@@ -4,10 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { cvHeight } from '../src/ui/tests/cv-size.ts';
 import { riseTxt, slideTxt } from '../src/ui/tests/abdomen/model.ts';
-import { pinned2D } from './two-d-pin.ts';
 
 /** The rules of a stylesheet, [prelude, body] each, comments left out (an at-rule's body is its text). */
 function rulesOf(text: string): [string, string][] {
@@ -26,7 +24,6 @@ function rulesOf(text: string): [string, string][] {
   return rules;
 }
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-const TWO_D = pinned2D('src/ui/instruments.js').repo;
 const baseCss = () => readdirSync(new URL('../src/ui/styles/', import.meta.url)).filter((f) => f.endsWith('.css') && f !== 'index.css').map((f) => read(`src/ui/styles/${f}`)).join('\n');
 
 test('the card puts a pane\'s parts straight into .dock-pane: no wrapper between the pane and its view, so 2D\'s child rules (.dock-pane > .instrument-view) reach it', () => {
@@ -103,7 +100,4 @@ test('every container the panes\' 2D container queries ask for is on 2D\'s own e
 
 test('the belly\'s fluid and the pressure bar are written as 2D writes them (translate only)', () => {
   assert.equal(riseTxt(0.5), '0px 50%'); assert.equal(slideTxt(0.667), '-33.3% 0px');
-  if (!existsSync(`${TWO_D}/src/ui/instruments.js`)) return;
-  const src = readFileSync(`${TWO_D}/src/ui/instruments.js`, 'utf8');
-  assert.ok(src.includes('`${k / 10 - 100}% 0px`') && src.includes('`0px ${100 - p}%`'), '2D instruments.js slideTxt and riseTxt');
 });

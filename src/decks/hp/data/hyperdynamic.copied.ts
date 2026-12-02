@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/*.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const DECK: CopiedDeck = {
+const DECK_DATA: CopiedDeck = {
  "id": "hyperdynamic",
  "level": "foundation",
  "title": "The circulation in cirrhosis",
@@ -129,7 +130,7 @@ export const DECK: CopiedDeck = {
    "site": "sin",
    "title": "A higher cardiac output, a lower systemic vascular resistance",
    "line": "The cardiac output rises to {co}, yet the blood pressure is {map}. A higher flow at a lower pressure means the systemic vascular resistance has fallen by even more.",
-   "notes": "Rearranged, SVR = MAP ÷ CO: about 93 ÷ 5 in health, and about 82 ÷ 6.6 in this case, roughly a third lower. The same pattern marks vasodilation in sepsis or pregnancy, and it is the opposite of heart failure, with its low output and vasoconstriction. Both values can still be within their normal ranges (4 to 8 L/min, and a MAP ≥65 mmHg): what counts is the change from baseline, not a cut-off.",
+   "notes": "Rearranged, SVR = MAP ÷ CO: about 93 ÷ 5 in health, and about 82 ÷ 6.6 in this case, roughly a third lower. The same pattern marks vasodilation in sepsis or pregnancy, and it is the opposite of heart failure, with its low output and vasoconstriction. Both values can still be within their normal ranges (4 to 8 L/min, and a MAP {fact:map.ge-65-mmhg}): what counts is the change from baseline, not a cut-off.",
    "ask": [
     "A patient with cirrhosis has a MAP of 75 mmHg and a cardiac output of 7 L/min. Is the heart failing?",
     "No. An output above that of health with a low MAP means a low systemic vascular resistance (SVR): the hyperdynamic circulation."
@@ -193,7 +194,7 @@ export const DECK: CopiedDeck = {
    "site": "sin",
    "title": "Splanchnic vasodilation keeps the portal pressure high",
    "line": "Dilated splanchnic arteries increase inflow into the [portal vein](pv) and keep its pressure at {pv}. Splanchnic vasoconstriction lowers it, as nonselective beta-blockers do.",
-   "notes": "The slider sets the splanchnic arteriolar tone. Portal pressure is portal inflow × the resistance it meets. Intrahepatic resistance rises first, in the fibrotic liver; once the gradient reaches about 10 mmHg, collaterals and splanchnic vasodilation follow, and the extra inflow raises the pressure further (AASLD 2024, Figure 2). On the chart, the lower panel shows the splanchnic arterial inflow and the portal pressure rising together from healthy, and dragging the slider moves a ring off the last state. That arterial inflow is not portal vein flow; in advanced cirrhosis much of it bypasses the liver through collaterals, so the portal vein can carry less while the inflow rises.",
+   "notes": "The slider sets the splanchnic arteriolar tone. Portal pressure is portal inflow × the resistance it meets. Intrahepatic resistance rises first, in the fibrotic liver; once the gradient reaches about {fact:gradient.reachesabout-10-mmhg}, collaterals and splanchnic vasodilation follow, and the extra inflow raises the pressure further (AASLD 2024, Figure 2). On the chart, the lower panel shows the splanchnic arterial inflow and the portal pressure rising together from healthy, and dragging the slider moves a ring off the last state. That arterial inflow is not portal vein flow; in advanced cirrhosis much of it bypasses the liver through collaterals, so the portal vein can carry less while the inflow rises.",
    "ask": [
     "Two factors determine the portal pressure. Name them.",
     "The resistance to portal flow (the liver and the collaterals) and the portal inflow from the splanchnic arteries."
@@ -256,7 +257,7 @@ export const DECK: CopiedDeck = {
    "site": "sin",
    "title": "A 1 L blood loss lowers the portal pressure",
    "line": "A 1 L blood loss lowers the blood pressure to {map} and raises the heart rate to {hr}. Less volume means less portal inflow: the portal pressure falls to {pv}.",
-   "notes": "Blood loss also lowers the cardiac output, and pressures fall along the whole portal system. The heart rate and the arterial pressure show the loss first; the hemoglobin lags for hours, until fluid shifts into the vessels (the Acute variceal bleeding talk shows this beat by beat, with the transfusion target of 7 to 8 g/dL). A healthy circulation tolerates the same 1 L better, because its arteries can still constrict.",
+   "notes": "Blood loss also lowers the cardiac output, and pressures fall along the whole portal system. The heart rate and the arterial pressure show the loss first; the hemoglobin lags for hours, until fluid shifts into the vessels (the Acute variceal bleeding talk shows this beat by beat, with the transfusion target of {fact:hb.transfuse.target}). A healthy circulation tolerates the same 1 L better, because its arteries can still constrict.",
    "ask": [
     "Why does the portal pressure fall during hemorrhage?",
     "A lower blood volume means a lower portal inflow."
@@ -318,8 +319,8 @@ export const DECK: CopiedDeck = {
    "kicker": "Hemorrhage",
    "site": "sin",
    "title": "Overtransfusion raises the portal pressure",
-   "line": "Eight units of red cells overshoot her starting volume and raise the portal pressure to {pv}, above the prebleed {pv@full}. The hemoglobin target is 7 to 8 g/dL.",
-   "notes": "This is why transfusion in variceal hemorrhage is restrictive, starting at a hemoglobin <7 g/dL. In cirrhosis the dilated splanchnic circulation takes up the extra volume, and in the trials a liberal target brought more rebleeding and more deaths. The rise above the prebleed level comes from work in portal hypertensive animals (Kravetz). Plasma given to correct coagulation tests adds volume of its own. Eight units is deliberately more than anyone would give, and the chart's blood volume ends above baseline. The heart rate settles below baseline, a sign of volume overload. Patients with cardiovascular disease or ongoing massive hemorrhage may need more. (Baveno VIII 5.4.)",
+   "line": "Eight units of red cells overshoot her starting volume and raise the portal pressure to {pv}, above the prebleed {pv@full}. The hemoglobin target is {fact:hb.transfuse.target}.",
+   "notes": "This is why transfusion in variceal hemorrhage is restrictive, starting at a hemoglobin {fact:hemoglobin.lt-7-gdl}. In cirrhosis the dilated splanchnic circulation takes up the extra volume, and in the trials a liberal target brought more rebleeding and more deaths. The rise above the prebleed level comes from work in portal hypertensive animals (Kravetz). Plasma given to correct coagulation tests adds volume of its own. Eight units is deliberately more than anyone would give, and the chart's blood volume ends above baseline. The heart rate settles below baseline, a sign of volume overload. Patients with cardiovascular disease or ongoing massive hemorrhage may need more. (Baveno VIII 5.4.)",
    "ask": [
     "Why not transfuse a patient with variceal hemorrhage to a hemoglobin of 10 g/dL?",
     "Extra volume raises the portal pressure above its prebleed level, and a liberal target brought more rebleeding and death."
@@ -424,3 +425,4 @@ export const DECK: CopiedDeck = {
   }
  ]
 };
+export const DECK: CopiedDeck = expandFactsIn(DECK_DATA);

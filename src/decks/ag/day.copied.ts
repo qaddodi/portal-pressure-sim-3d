@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/ of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The deck as the 2D app holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
+import { expandFactsIn } from '../../clinical/expand.ts';
 
-export const DAY: CopiedDeck = {
+const DAY_DATA: CopiedDeck = {
  "id": "day",
  "level": "core",
  "title": "A day in the portal vein",
@@ -269,3 +270,4 @@ export const DAY: CopiedDeck = {
   }
  ]
 };
+export const DAY: CopiedDeck = expandFactsIn(DAY_DATA);

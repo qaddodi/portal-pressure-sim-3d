@@ -5,6 +5,7 @@
 // drains it (saturation 0.45), lays the page's colour over it (0.42, then NEIGHBOUR_FLAT), fades it into the page from 1.1 R of the lobule in focus
 // (FADE_MID halfway, never more than EDGE_FADE at any screen corner) and softens it with distance (fieldDof's mip bias). One draw, no dither of its own: its alpha is scaled by the lobule's ground fade (one-fade.ts).
 // The page shows through where it fades (the clear colour is the page's), so on the dive in it never stands as an opaque square inside the liver.
+import { ORDER } from '../compositor.ts';
 import { CEL_TISSUE_GLSL, FIELD_EDGE_PER_MIP } from './cel.ts';
 import { CanvasTexture, Color, Mesh, PlaneGeometry, RepeatWrapping, LinearFilter, Texture, DataTexture, LinearMipmapLinearFilter, ShaderMaterial, Vector2 } from 'three';
 import { makeDrawTile } from './from2d/field-tile.generated.js';
@@ -207,7 +208,7 @@ export class NeighbourField {
     });
     const side = 2 * FIELD_HALF * LOBULE_R;
     this.mesh = new Mesh(new PlaneGeometry(side, side), this.mat);
-    this.mesh.position.z = FIELD_Z; this.mesh.renderOrder = -3; this.mesh.name = 'lobule/field';
+    this.mesh.position.z = FIELD_Z; this.mesh.renderOrder = ORDER.lobuleField; this.mesh.name = 'lobule/field';
   }
   get currentKey(): string { return this.key; }
   private triOn = false;

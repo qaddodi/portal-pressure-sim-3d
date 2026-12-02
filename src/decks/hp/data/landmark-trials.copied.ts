@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/*.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const DECK: CopiedDeck = {
+const DECK_DATA: CopiedDeck = {
  "id": "landmark-trials",
  "level": "advanced",
  "title": "Landmark trials, replayed on the model",
@@ -46,15 +47,15 @@ export const DECK: CopiedDeck = {
   ],
   [
    "Why did a beta-blocker help in PREDESCI but not in the 2005 timolol trial?",
-   "PREDESCI enrolled patients with CSPH (HVPG ≥10 mmHg); the timolol trial enrolled patients from an HVPG of 6 mmHg, before varices. Below CSPH there was nothing to prevent and more adverse events (Baveno VIII 3.16)."
+   "PREDESCI enrolled patients with CSPH (HVPG {fact:csph.hvpg}); the timolol trial enrolled patients from an HVPG of 6 mmHg, before varices. Below CSPH there was nothing to prevent and more adverse events (Baveno VIII 3.16)."
   ],
   [
    "After a variceal bleed, three more units take a man's portal vein pressure from 17 to 20 mmHg with no change in his liver. Which lever moved, and what did the trial find?",
-   "Intravascular volume. In the transfusion trial the HVPG rose in the first 5 days only in the liberal arm, and survival was better with a restrictive threshold of 7 g/dL."
+   "Intravascular volume. In the transfusion trial the HVPG rose in the first 5 days only in the liberal arm, and survival was better with a restrictive threshold of {fact:protein.thresholdof-7-gdl}."
   ],
   [
    "Name the three ways a patient qualifies for a preemptive TIPS.",
-   "Child–Pugh C 10–13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG ≥20 mmHg at the bleed (Baveno VIII 5.31)."
+   "Child–Pugh C 10–13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG {fact:tips.preemptive.hvpg} at the bleed (Baveno VIII 5.31)."
   ]
  ],
  "topic": "more",
@@ -72,7 +73,7 @@ export const DECK: CopiedDeck = {
     "lead": "Every one of these.",
     "rows": [
      [
-      "**HVPG** ≥10 mmHg",
+      "**HVPG** {fact:hvpg.ge-10-mmhg}",
       "hvpg",
       ">=",
       10
@@ -105,10 +106,10 @@ export const DECK: CopiedDeck = {
    "site": "sin",
    "title": "CSPH and small varices: the patient PREDESCI enrolled",
    "line": "His HVPG is {hvpg} and his varices are small. PREDESCI randomized patients like him to a beta-blocker or placebo and counted who decompensated or died.",
-   "notes": "PREDESCI (Villanueva, Lancet 2019) enrolled 201 patients with compensated cirrhosis and CSPH (HVPG ≥10 mmHg), without high-risk varices. The card ticks each entry rule the model can read from this man: his HVPG, his varix size and the absence of ascites; that he has never decompensated is his history, which the model cannot know. Throughout this talk the model shows the mechanism, the pressure and flow each treatment changes. A trial shows the outcome: who decompensates, bleeds, develops HE or dies. Each trial's own numbers are on its card.",
+   "notes": "PREDESCI (Villanueva, Lancet 2019) enrolled 201 patients with compensated cirrhosis and CSPH (HVPG {fact:csph.hvpg}), without high-risk varices. The card ticks each entry rule the model can read from this man: his HVPG, his varix size and the absence of ascites; that he has never decompensated is his history, which the model cannot know. Throughout this talk the model shows the mechanism, the pressure and flow each treatment changes. A trial shows the outcome: who decompensates, bleeds, develops HE or dies. Each trial's own numbers are on its card.",
    "ask": [
     "Which patients did PREDESCI enroll?",
-    "Compensated cirrhosis with CSPH (HVPG ≥10 mmHg) and no high-risk varices."
+    "Compensated cirrhosis with CSPH (HVPG {fact:csph.hvpg}) and no high-risk varices."
    ]
   },
   {
@@ -137,11 +138,11 @@ export const DECK: CopiedDeck = {
    "kicker": "Compensated, with CSPH",
    "site": "sin",
    "title": "In PREDESCI, the HVPG chose the beta-blocker",
-   "line": "Propranolol lowers his HVPG from {hvpg@predesci} to {hvpg}. A fall of ≥10% on IV propranolol meant propranolol in the trial; a smaller fall meant carvedilol.",
+   "line": "Propranolol lowers his HVPG from {hvpg@predesci} to {hvpg}. A fall of {fact:nsbb.response.primary} on IV propranolol meant propranolol in the trial; a smaller fall meant carvedilol.",
    "notes": "In PREDESCI the HVPG was measured at baseline, then again after IV propranolol. Carvedilol also lowers intrahepatic resistance. So PREDESCI was not a carvedilol-only trial. Baveno VIII (HVPG response table) accepts that same acute fall as identifying a responder. The model's propranolol is its steady effect, not the acute IV dose. The three buttons set how strongly this patient responds.",
    "ask": [
     "How did PREDESCI choose between propranolol and carvedilol?",
-    "By the acute HVPG response to IV propranolol: a fall of ≥10% meant propranolol, a smaller fall carvedilol."
+    "By the acute HVPG response to IV propranolol: a fall of {fact:nsbb.response.primary} meant propranolol, a smaller fall carvedilol."
    ]
   },
   {
@@ -211,10 +212,10 @@ export const DECK: CopiedDeck = {
    "vignette": "A 54-year-old woman has compensated cirrhosis from hepatitis C. Screening endoscopy showed no varices.",
    "kicker": "Compensated, with CSPH",
    "site": "sin",
-   "title": "With an HVPG <10 mmHg, a beta-blocker prevented neither varices nor bleeding",
+   "title": "With an HVPG {fact:hvpg.lt-10-mmhg}, a beta-blocker prevented neither varices nor bleeding",
    "cite": "Baveno VIII 3.16",
-   "line": "In another patient, the HVPG is {hvpg}: portal hypertension, but {<10 mmHg}. In this range timolol did not prevent varices or bleeding, and serious adverse events were more common.",
-   "notes": "The timolol trial (Groszmann, N Engl J Med 2005) randomized 213 patients with cirrhosis, an HVPG ≥6 mmHg and no varices to timolol or placebo. Varices formed less often when the baseline HVPG was <10 mmHg. Read beside PREDESCI, it is why the line is CSPH: below it there is little for a beta-blocker to prevent. The model lowers the HVPG by about the same share at any HVPG, so it does not show the drug working less here; what differs is how far she is from the pressure at which varices and ascites form. Baveno VIII 3.16: without CSPH, NSBBs should not be used to prevent decompensation or death.",
+   "line": "In another patient, the HVPG is {hvpg}: portal hypertension, but {fact:hvpg.lt-10-mmhg|pill}. In this range timolol did not prevent varices or bleeding, and serious adverse events were more common.",
+   "notes": "The timolol trial (Groszmann, N Engl J Med 2005) randomized 213 patients with cirrhosis, an HVPG {fact:hvpg.ge-6-mmhg} and no varices to timolol or placebo. Varices formed less often when the baseline HVPG was {fact:hvpg.lt-10-mmhg}. Read beside PREDESCI, it is why the line is CSPH: below it there is little for a beta-blocker to prevent. The model lowers the HVPG by about the same share at any HVPG, so it does not show the drug working less here; what differs is how far she is from the pressure at which varices and ascites form. Baveno VIII 3.16: without CSPH, NSBBs should not be used to prevent decompensation or death.",
    "ask": [
     "What did the 2005 timolol trial find in patients without varices?",
     "No fewer varices or variceal bleeds than placebo, and more serious adverse events; it is the basis of not treating below CSPH."
@@ -253,10 +254,10 @@ export const DECK: CopiedDeck = {
    "site": "sin",
    "title": "After a variceal bleed, how much blood to give is a trial question",
    "line": "One unit of packed red cells brings his blood pressure to {map}. His portal vein pressure is {pv}. The transfusion trial asked when to give the next unit.",
-   "notes": "The transfusion trial (Villanueva, N Engl J Med 2013) randomized 921 adults with severe acute upper GI bleeding of any cause, with or without cirrhosis. One arm was transfused when the hemoglobin fell below 7 g/dL (restrictive), the other below 9 g/dL (liberal). The model's hemoglobin does not fall at the moment of the bleed; it falls over hours as plasma refills the circulation (the variceal bleeding talk shows it), so this slide shows his blood pressure and heart rate instead.",
+   "notes": "The transfusion trial (Villanueva, N Engl J Med 2013) randomized 921 adults with severe acute upper GI bleeding of any cause, with or without cirrhosis. One arm was transfused when the hemoglobin fell below {fact:hemoglobin.below-7-gdl} (restrictive), the other below {fact:hemoglobin.below-9-gdl} (liberal). The model's hemoglobin does not fall at the moment of the bleed; it falls over hours as plasma refills the circulation (the variceal bleeding talk shows it), so this slide shows his blood pressure and heart rate instead.",
    "ask": [
     "Which two transfusion thresholds did the trial compare?",
-    "A hemoglobin <7 g/dL (restrictive) and <9 g/dL (liberal)."
+    "A hemoglobin {fact:hemoglobin.lt-7-gdl} (restrictive) and {fact:hemoglobin.lt-9-gdl} (liberal)."
    ]
   },
   {
@@ -305,7 +306,7 @@ export const DECK: CopiedDeck = {
    "title": "A liberal transfusion raised the portal pressure, and survival was lower",
    "cite": "Baveno VIII 5.4",
    "line": "Two more units raise his portal vein pressure from {pv@bleed} to {pv}. In the trial, the HVPG rose in the first 5 days only in the liberal arm.",
-   "notes": "Each unit expands the intravascular volume while intrahepatic resistance stays the same, so the portal pressure rises; colored by the change since one unit, the whole portal tree warms. Survival at 6 weeks was higher with the restrictive strategy (95% against 91%), and further bleeding was less common. In cirrhosis the benefit was in Child–Pugh A and B; in Child–Pugh C there was no difference (hazard ratio 1.04). Baveno VIII 5.4: transfuse restrictively, to a hemoglobin of 7 to 8 g/dL, individualized to the patient.",
+   "notes": "Each unit expands the intravascular volume while intrahepatic resistance stays the same, so the portal pressure rises; colored by the change since one unit, the whole portal tree warms. Survival at 6 weeks was higher with the restrictive strategy (95% against 91%), and further bleeding was less common. In cirrhosis the benefit was in Child–Pugh A and B; in Child–Pugh C there was no difference (hazard ratio 1.04). Baveno VIII 5.4: transfuse restrictively, to a hemoglobin of {fact:hb.transfuse.target}, individualized to the patient.",
    "ask": [
     "Why does a liberal transfusion raise the portal pressure?",
     "It expands the intravascular volume while intrahepatic resistance is unchanged; the trial saw the HVPG rise in the liberal arm."
@@ -348,13 +349,13 @@ export const DECK: CopiedDeck = {
       "note": "not B"
      },
      [
-      "**HVPG** at the bleed ≥20 mmHg",
+      "**HVPG** at the bleed {fact:tips.preemptive.hvpg}",
       "hvpg",
       ">",
       20
      ]
     ],
-    "verdict": "He qualifies on the first rule: a covered TIPS within 72 hours."
+    "verdict": "He qualifies on the first rule: a covered TIPS within {fact:tips.window.max}."
    },
    "data": "tiles",
    "tiles": [
@@ -368,10 +369,10 @@ export const DECK: CopiedDeck = {
    "site": "sin",
    "title": "Three ways into an early TIPS, and one of them is a pressure",
    "line": "Child–Pugh C qualifies him for an early TIPS. His HVPG of {hvpg} would not: that criterion needs {>=20 mmHg} at the bleed.",
-   "notes": "Baveno VIII 5.31: a preemptive covered TIPS within 72 hours, ideally within 24, for Child–Pugh C 10–13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG ≥20 mmHg at the time of the bleed. The first two come from the 2010 early TIPS trial, the third from an earlier trial in which the HVPG alone selected the patients. The model reads only the HVPG; Child–Pugh is his history.",
+   "notes": "Baveno VIII 5.31: a preemptive covered TIPS within {fact:tips.window.max}, ideally within 24, for Child–Pugh C 10–13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG {fact:tips.preemptive.hvpg} at the time of the bleed. The first two come from the 2010 early TIPS trial, the third from an earlier trial in which the HVPG alone selected the patients. The model reads only the HVPG; Child–Pugh is his history.",
    "ask": [
     "Name the three criteria for a preemptive TIPS.",
-    "Child–Pugh C 10–13; Child–Pugh B >7 with active bleeding at endoscopy; an HVPG ≥20 mmHg at the bleed."
+    "Child–Pugh C 10–13; Child–Pugh B >7 with active bleeding at endoscopy; an HVPG {fact:tips.preemptive.hvpg} at the bleed."
    ]
   },
   {
@@ -424,7 +425,7 @@ export const DECK: CopiedDeck = {
    "title": "After a high-risk bleed, an early TIPS improved one-year survival",
    "cite": "Baveno VIII 5.31",
    "line": "The stent drops his PPG from {ppg@who-tips} to {ppg}, under the {12 mmHg} reference after a TIPS for bleeding. Sinusoidal flow falls from {liver@who-tips} to {liver}.",
-   "notes": "The early TIPS trial (García-Pagán, N Engl J Med 2010) randomized 63 high-risk patients, Child–Pugh C or B with active bleeding, within 24 hours of admission, after vasoactive drugs and endoscopic therapy: a covered TIPS within 72 hours, or continued drugs with EVL. Rebleeding or failure to control bleeding fell from 14 of 31 to 1 of 32, and 1-year survival was 86% against 61%. AASLD 2024 needs no beta-blocker after a TIPS under that reference (stated for gastric varices); the lost portal perfusion of the sinusoids is the reason the stent is kept for high-risk patients.",
+   "notes": "The early TIPS trial (García-Pagán, N Engl J Med 2010) randomized 63 high-risk patients, Child–Pugh C or B with active bleeding, within {fact:interval.within-24-hours} of admission, after vasoactive drugs and endoscopic therapy: a covered TIPS within {fact:trial.early-tips.window}, or continued drugs with EVL. Rebleeding or failure to control bleeding fell from 14 of 31 to 1 of 32, and 1-year survival was 86% against 61%. AASLD 2024 needs no beta-blocker after a TIPS under that reference (stated for gastric varices); the lost portal perfusion of the sinusoids is the reason the stent is kept for high-risk patients.",
    "ask": [
     "What did the 2010 early TIPS trial find?",
     "In high-risk patients after a controlled variceal bleed, an early covered TIPS improved 1-year survival over drugs and EVL."
@@ -493,11 +494,11 @@ export const DECK: CopiedDeck = {
    "site": "sin",
    "title": "Where the HVPG criterion came from",
    "cite": "Baveno VIII 5.31",
-   "line": "In this earlier trial the HVPG alone picked who was randomized: {>=20 mmHg} within 24 hours of admission. An early TIPS lowered treatment failure.",
-   "notes": "Monescillo (Hepatology 2004) measured the HVPG in 116 patients with acute variceal bleeding treated with sclerotherapy. 52 of them qualified and were randomized, 26 to a TIPS within 24 hours. Failure rates were 50% in the control arm and 12% in the TIPS arm. The stents were uncovered and the control was sclerotherapy, so the trial is the origin of the HVPG criterion in Baveno VIII 5.31 rather than a model of today's care. This man's HVPG, read before his stent, was under the line.",
+   "line": "In this earlier trial the HVPG alone picked who was randomized: {>=20 mmHg} within {fact:interval.within-24-hours} of admission. An early TIPS lowered treatment failure.",
+   "notes": "Monescillo (Hepatology 2004) measured the HVPG in 116 patients with acute variceal bleeding treated with sclerotherapy. 52 of them qualified and were randomized, 26 to a TIPS within {fact:tips.within-24-hours}. Failure rates were 50% in the control arm and 12% in the TIPS arm. The stents were uncovered and the control was sclerotherapy, so the trial is the origin of the HVPG criterion in Baveno VIII 5.31 rather than a model of today's care. This man's HVPG, read before his stent, was under the line.",
    "ask": [
     "Which trial gave Baveno VIII its HVPG criterion for an early TIPS?",
-    "Monescillo 2004: an HVPG ≥20 mmHg within 24 hours of admission selected the patients, and an early TIPS lowered treatment failure."
+    "Monescillo 2004: an HVPG ≥20 mmHg within {fact:tips.within-24-hours} of admission selected the patients, and an early TIPS lowered treatment failure."
    ]
   },
   {
@@ -576,11 +577,11 @@ export const DECK: CopiedDeck = {
    "kicker": "Recurrent ascites",
    "site": "sin",
    "title": "Ascites that refills within a week of every LVP",
-   "line": "Her ascites is back within a week of each LVP. The covered TIPS trial enrolled patients who needed ≥2 LVPs over ≥3 weeks.",
+   "line": "Her ascites is back within a week of each LVP. The covered TIPS trial enrolled patients who needed ≥2 LVPs over {fact:interval.ge-3-weeks}.",
    "notes": "The chart is the model's: her ascites after an LVP, a week with nothing done, then the LVP cycle against a covered TIPS from that day. Paracentesis drains the ascites and leaves the portal hypertension that makes it. Bureau (Gastroenterology 2017) randomized 62 patients with recurrent ascites in France, 29 to a covered TIPS and 33 to repeated LVP with albumin, and followed them for a year. Its outcome was transplant-free survival.",
    "ask": [
     "Which patients did the covered TIPS trial enroll?",
-    "Cirrhosis with recurrent ascites: ≥2 large-volume paracenteses over ≥3 weeks."
+    "Cirrhosis with recurrent ascites: ≥2 large-volume paracenteses over {fact:interval.ge-3-weeks}."
    ],
    "mark": {
     "organ": "ascites",
@@ -694,7 +695,7 @@ export const DECK: CopiedDeck = {
    "title": "The stent sends portal blood past the liver; rifaximin beforehand cut overt HE",
    "cite": "Baveno VIII 6.16",
    "line": "Now {shunt} of her portal flow bypasses the sinusoids, and her HE risk rises to {he}. In the trial, rifaximin started 14 days before the TIPS lowered overt HE.",
-   "notes": "Colored by flow, the stent carries most of the portal blood straight to the hepatic vein, so ammonia and other gut-derived toxins that the liver would clear reach the brain. The model has no rifaximin, so the result is the trial's (Bureau, Ann Intern Med 2021): rifaximin 600 mg twice daily, continued to 168 days after the TIPS, against placebo; overt HE within 168 days in 34% against 53%. Baveno VIII 6.16: rifaximin should be considered to prevent HE in candidates for an elective TIPS.",
+   "notes": "Colored by flow, the stent carries most of the portal blood straight to the hepatic vein, so ammonia and other gut-derived toxins that the liver would clear reach the brain. The model has no rifaximin, so the result is the trial's (Bureau, Ann Intern Med 2021): rifaximin {fact:rifaximin.dose-600-mg} twice daily, continued to 168 days after the TIPS, against placebo; overt HE within {fact:tips.within-168-days} in 34% against 53%. Baveno VIII 6.16: rifaximin should be considered to prevent HE in candidates for an elective TIPS.",
    "ask": [
     "Why does a TIPS raise the risk of hepatic encephalopathy, and what is given first?",
     "It diverts portal blood around the liver, so gut-derived toxins reach the brain; rifaximin, started 14 days before an elective TIPS."
@@ -799,7 +800,7 @@ export const DECK: CopiedDeck = {
    "kicker": "Summary",
    "title": "What each treatment moved, and what each trial counted",
    "line": "The model shows the pressure and flow each treatment changes. Only the trials show who decompensated, bled, developed HE or died.",
-   "notes": "Each pair is a control and its treatment on the model. Propranolol, the arm his HVPG fall chose, lowers the HVPG; three units of red cells raise the portal vein pressure; a covered TIPS lowers the portal pressure and the sinusoidal flow and raises the risk of HE. The HE column is filled only for the two TIPS pairs, where the trials counted HE as an outcome of the stent; for the beta-blocker and transfusion pairs the model's HE estimate moves a little with liver flow, which is not a trial finding, so those cells are left blank. Baveno VIII accepts an HVPG response to an NSBB, a fall of ≥10% or to ≤12 mmHg, as a surrogate in primary prophylaxis; every other outcome here is a count of patients over weeks to years, and those numbers are on the trial cards.",
+   "notes": "Each pair is a control and its treatment on the model. Propranolol, the arm his HVPG fall chose, lowers the HVPG; three units of red cells raise the portal vein pressure; a covered TIPS lowers the portal pressure and the sinusoidal flow and raises the risk of HE. The HE column is filled only for the two TIPS pairs, where the trials counted HE as an outcome of the stent; for the beta-blocker and transfusion pairs the model's HE estimate moves a little with liver flow, which is not a trial finding, so those cells are left blank. Baveno VIII accepts an HVPG response to an NSBB, a fall of {fact:nsbb.response.primary} or to {fact:nsbb.response.hvpg}, as a surrogate in primary prophylaxis; every other outcome here is a count of patients over weeks to years, and those numbers are on the trial cards.",
    "ask": [
     "What can the model show about a trial, and what can it not?",
     "It shows the mechanism, such as the fall in pressure; it cannot show how many patients decompensate, bleed or die."
@@ -807,3 +808,4 @@ export const DECK: CopiedDeck = {
   }
  ]
 };
+export const DECK: CopiedDeck = expandFactsIn(DECK_DATA);

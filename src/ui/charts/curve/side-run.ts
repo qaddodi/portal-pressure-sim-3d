@@ -1,4 +1,4 @@
-// Where a curve's or a menu's steps run, slide card and gallery card alike: on engines of their own (engine/pool.ts enginePool.sweeps), never the live one, so the
+// Where a curve's or a menu's steps run, for a slide card: on engines of their own (engine/pool.ts enginePool.sweeps), never the live one, so the
 // figure's clock never pauses for a sweep (each step settles the model, about 0.4 s of work). A chain is cut in up to three runs, one per engine, all at once, but
 // only where a step starts again from the start state (`restart`) and so owes nothing to the step before: each run then gives the same numbers, to the last bit, as
 // the one chain the page ran before and the bake runs (charts/baked/make.ts; tests/side-run.test.ts). A chain with no such step (a course's days, a sweep whose points

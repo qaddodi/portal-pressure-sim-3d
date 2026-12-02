@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/ of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The deck as the 2D app holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
+import { expandFactsIn } from '../../clinical/expand.ts';
 
-export const CIRCULATION: CopiedDeck = {
+const CIRCULATION_DATA: CopiedDeck = {
  "id": "circulation",
  "level": "foundation",
  "title": "The portal circulation",
@@ -24,7 +25,7 @@ export const CIRCULATION: CopiedDeck = {
   ],
   [
    "What HVPG defines clinically significant portal hypertension (CSPH)?",
-   "≥10 mmHg. Normal is 1 to 5 mmHg, and >5 to <10 mmHg is subclinical."
+   "{fact:hvpg.ge-10-mmhg}. Normal is {fact:pressure.range-1-to-5-mmhg}, and >5 to {fact:pressure.lt-10-mmhg} is subclinical."
   ]
  ],
  "topic": "foundations",
@@ -165,10 +166,10 @@ export const CIRCULATION: CopiedDeck = {
    "kicker": "The portal circulation",
    "title": "Normal pressures from the portal vein to the right atrium",
    "line": "The [portal vein](pv) pressure is {pv}, the [IVC](ivc) {ivc} and the [right atrium](ra) {ra}. Healthy [sinusoids](sin) offer little resistance, so the PPG, portal vein minus IVC, is only {ppg}.",
-   "notes": "The ladder runs from the splanchnic veins to the right atrium, through the three intrahepatic stations and the hepatic vein. The dashed line is the healthy reference, used on every slide. In health the whole pressure drop from the portal vein to the IVC, the portal pressure gradient (PPG), is ≤5 mmHg, and the hepatic venous pressure gradient (HVPG), the drop across the sinusoids, is 1 to 5 mmHg. The wedged pressure is a balloon-occlusion measurement of sinusoidal pressure; the Measuring HVPG and PPG talk explains it.",
+   "notes": "The ladder runs from the splanchnic veins to the right atrium, through the three intrahepatic stations and the hepatic vein. The dashed line is the healthy reference, used on every slide. In health the whole pressure drop from the portal vein to the IVC, the portal pressure gradient (PPG), is {fact:ppg.le-5-mmhg}, and the hepatic venous pressure gradient (HVPG), the drop across the sinusoids, is {fact:hvpg.range-1-to-5-mmhg}. The wedged pressure is a balloon-occlusion measurement of sinusoidal pressure; the Measuring HVPG and PPG talk explains it.",
    "ask": [
     "What is the normal portal pressure gradient?",
-    "≤5 mmHg, because healthy sinusoids offer little resistance to flow."
+    "{fact:gradient.le-5-mmhg}, because healthy sinusoids offer little resistance to flow."
    ]
   },
   {
@@ -241,13 +242,13 @@ export const CIRCULATION: CopiedDeck = {
    ],
    "kicker": "Definition",
    "site": "sin",
-   "title": "In sinusoidal portal hypertension, the HVPG is above 5 mmHg",
+   "title": "In sinusoidal portal hypertension, the HVPG is above {fact:hvpg.above-5-mmhg}",
    "vignette": "A 52-year-old man with hepatitis C cirrhosis comes to his first hepatology visit. He has never bled or had ascites, and his platelets are 90,000/µL.",
-   "line": "In this case of compensated cirrhosis, the HVPG is {hvpg}. An HVPG >5 to <10 mmHg is subclinical; from 10 mmHg varices and ascites become possible and risk rises.",
-   "notes": "Portal hypertension is a portal pressure gradient >5 mmHg; in cirrhosis it is measured as the HVPG. An HVPG ≥10 mmHg is clinically significant portal hypertension (CSPH); the decompensation it makes possible includes variceal bleeding and encephalopathy as well as ascites. From about 12 mmHg the risk of variceal bleeding rises. In this cirrhotic liver the largest pressure drop is across the sinusoids. The HVPG measures that drop, so it defines portal hypertension only where the resistance is sinusoidal. In presinusoidal portal hypertension (portal vein thrombosis, schistosomiasis, portosinusoidal vascular disorder) the resistance lies upstream of the wedged pressure and the HVPG can be normal while the portal pressure is high.",
+   "line": "In this case of compensated cirrhosis, the HVPG is {hvpg}. An HVPG >5 to {fact:hvpg.lt-10-mmhg} is subclinical; from 10 mmHg varices and ascites become possible and risk rises.",
+   "notes": "Portal hypertension is a portal pressure gradient {fact:gradient.gt-5-mmhg}; in cirrhosis it is measured as the HVPG. An HVPG {fact:csph.hvpg} is clinically significant portal hypertension (CSPH); the decompensation it makes possible includes variceal bleeding and encephalopathy as well as ascites. From about 12 mmHg the risk of variceal bleeding rises. In this cirrhotic liver the largest pressure drop is across the sinusoids. The HVPG measures that drop, so it defines portal hypertension only where the resistance is sinusoidal. In presinusoidal portal hypertension (portal vein thrombosis, schistosomiasis, portosinusoidal vascular disorder) the resistance lies upstream of the wedged pressure and the HVPG can be normal while the portal pressure is high.",
    "ask": [
     "What HVPG defines clinically significant portal hypertension?",
-    "≥10 mmHg: from there varices and decompensation become possible, and the risk rises with the gradient."
+    "{fact:hvpg.ge-10-mmhg}: from there varices and decompensation become possible, and the risk rises with the gradient."
    ]
   },
   {
@@ -275,8 +276,8 @@ export const CIRCULATION: CopiedDeck = {
    "kicker": "Definition",
    "site": "sin",
    "title": "CSPH is the second stage of compensated cirrhosis",
-   "line": "Compensated cirrhosis has two stages, defined by the HVPG. At {hvpg}, which is {>=10 mmHg}, this patient has CSPH. Ascites, variceal bleeding or overt hepatic encephalopathy would mark decompensation.",
-   "notes": "Source: Baveno VIII Fig. 2, 3.1 to 3.3. Cirrhosis is compensated while there is no current or past decompensation. The two stages are without and with clinically significant portal hypertension (CSPH). Besides the HVPG, CSPH is shown by a liver stiffness ≥25 kPa (only in viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; the stiffness pathway covers other cases), varices or collaterals. The ascites must be clinically evident; events after the first decompensation are further decompensation, with a higher mortality. He has never bled or had ascites, so he is compensated, at the second stage. The decompensation and recompensation talk follows the stages in order.",
+   "line": "Compensated cirrhosis has two stages, defined by the HVPG. At {hvpg}, which is {fact:csph.hvpg|pill}, this patient has CSPH. Ascites, variceal bleeding or overt hepatic encephalopathy would mark decompensation.",
+   "notes": "Source: Baveno VIII Fig. 2, 3.1 to 3.3. Cirrhosis is compensated while there is no current or past decompensation. The two stages are without and with clinically significant portal hypertension (CSPH). Besides the HVPG, CSPH is shown by a liver stiffness {fact:lsm.rulein} (only in viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; the stiffness pathway covers other cases), varices or collaterals. The ascites must be clinically evident; events after the first decompensation are further decompensation, with a higher mortality. He has never bled or had ascites, so he is compensated, at the second stage. The decompensation and recompensation talk follows the stages in order.",
    "ask": [
     "Which three events mark the end of compensated cirrhosis?",
     "Clinically evident ascites, variceal bleeding and overt hepatic encephalopathy (Baveno VIII 3.3)."
@@ -350,11 +351,12 @@ export const CIRCULATION: CopiedDeck = {
    "site": "sin",
    "title": "The HVPG crosses 5, then 10 mmHg, as fibrosis progresses",
    "line": "As fibrosis progresses, the HVPG climbs through 5 mmHg, where portal hypertension begins, and 10 mmHg, where it becomes clinically significant. Here it is {hvpg}.",
-   "notes": "Each point is a liver with a different degree of fibrosis, at steady state after a year, with the HVPG and the PPG on one scale. In health the gradient is 1 to 5 mmHg. Once portal hypertension is clinically significant (CSPH), varices and decompensation become possible, and the risk rises with the gradient. The fibrosis axis is the model's own scale, from none to severe. The ring is the CSPH liver of the slide before. (AASLD 2024 p. 1181 and statement 4.) One model patient per point; real patients vary far more.",
+   "notes": "Each point is a liver with a different degree of fibrosis, at steady state after a year, with the HVPG and the PPG on one scale. In health the gradient is {fact:gradient.range-1-to-5-mmhg}. Once portal hypertension is clinically significant (CSPH), varices and decompensation become possible, and the risk rises with the gradient. The fibrosis axis is the model's own scale, from none to severe. The ring is the CSPH liver of the slide before. (AASLD 2024 p. 1181 and statement 4.) One model patient per point; real patients vary far more.",
    "ask": [
     "A liver has an HVPG of 7 mmHg. Does it have portal hypertension, and is it clinically significant?",
-    "It has portal hypertension (>5 mmHg), but not yet a clinically significant one (<10 mmHg)."
+    "It has portal hypertension ({fact:pressure.gt-5-mmhg}), but not yet a clinically significant one ({fact:pressure.lt-10-mmhg})."
    ]
   }
  ]
 };
+export const CIRCULATION: CopiedDeck = expandFactsIn(CIRCULATION_DATA);

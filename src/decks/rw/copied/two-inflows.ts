@@ -1,8 +1,9 @@
 // Copied from src/ui/decks.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck "two-inflows" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const TWO_INFLOWS: CopiedDeck = {
+const TWO_INFLOWS_DATA: CopiedDeck = {
  "id": "two-inflows",
  "level": "foundation",
  "title": "Dual blood supply of the liver",
@@ -158,7 +159,7 @@ export const TWO_INFLOWS: CopiedDeck = {
    "site": "pre",
    "title": "The arterial buffer maintains perfusion; anticoagulation treats the thrombus",
    "line": "The arterial buffer maintains hepatic perfusion but does not treat the thrombus. His myeloproliferative neoplasm is a permanent major risk factor, so the grid calls for long-term, therapeutic-dose anticoagulation.",
-   "notes": "For portal vein thrombosis (PVT) without cirrhosis, Baveno VIII recommends therapeutic anticoagulation started at once (9.6) and given for at least 6 months (9.8). Whether to go on depends on the risk factors (9.10, Fig. 5). Two questions place the patient: was the thrombosis provoked by a reversible factor in the last 3 months, and is there a permanent factor, and is it major? A myeloproliferative neoplasm and thrombophilia are the examples of major permanent factors the guideline gives (9.5). This man has no reversible factor, so he falls in the red cell of the grid (9.10a, strong). Without a permanent major factor, long-term lower-dose DOACs can be considered (9.10b, weak); stopping can be considered after a reversible factor resolves and with no permanent one (9.10c, weak).",
+   "notes": "For portal vein thrombosis (PVT) without cirrhosis, Baveno VIII recommends therapeutic anticoagulation started at once (9.6) and given for at least {fact:anticoagulation.atleast-6-months} (9.8). Whether to go on depends on the risk factors (9.10, Fig. 5). Two questions place the patient: was the thrombosis provoked by a reversible factor in the last 3 months, and is there a permanent factor, and is it major? A myeloproliferative neoplasm and thrombophilia are the examples of major permanent factors the guideline gives (9.5). This man has no reversible factor, so he falls in the red cell of the grid (9.10a, strong). Without a permanent major factor, long-term lower-dose DOACs can be considered (9.10b, weak); stopping can be considered after a reversible factor resolves and with no permanent one (9.10c, weak).",
    "ask": [
     "A man with a JAK2-positive myeloproliferative neoplasm has PVT. Is 6 months of anticoagulation enough?",
     "No. A permanent major risk factor calls for long-term anticoagulation at a therapeutic dose (Baveno VIII 9.10a)."
@@ -438,3 +439,4 @@ export const TWO_INFLOWS: CopiedDeck = {
  "short": "Dual hepatic blood supply",
  "head": "Dual supply"
 };
+export const TWO_INFLOWS: CopiedDeck = expandFactsIn(TWO_INFLOWS_DATA);

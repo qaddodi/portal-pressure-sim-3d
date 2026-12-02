@@ -4,7 +4,7 @@ import { lapTimer } from '../any-moving.ts';
 import { WebGLRenderer, type WebGLRenderTarget } from 'three';
 import { MICRO_DPR } from '../micro3d/cel3d.ts';
 import { splitRegions, confine, type Region } from '../twin/region.ts';
-import { VESSEL_LAYER } from '../layers.ts';
+import { PASSES } from '../compositor.ts';
 import { ORGAN_VEIL, vesselZoomK, seeZoomK, veilShare } from '../organ-veil/config.ts';
 import { ORGAN_VEIL_U, resetOrganVeil } from '../organ-veil/uniforms.ts';
 import { FOCUS_REVEAL_U, resetFocusReveal } from '../focus-reveal/uniforms.ts';
@@ -30,6 +30,10 @@ export const renderPart = scenePart<CelScene>()({
     // Two passes, as the 2D figure paints: the organs first, then the vessels (and what is in them) over the cleared depth, so no organ's relief ever hides a vessel and a joined
     // vessel never looks cut. (The vessels keep their own depth among themselves: their tiers.)
     const cam = this.rig.camera, mask = cam.layers.mask, ac = gl.autoClear;
+    // the scene's matrices once, here: the mask passes draw from the layer lists (compositor.ts), which never update them, and the bounds below read them
+    this.scene.updateMatrixWorld();
+    // every displaced mesh's bounding sphere for this frame, and culling off where the Circuit has the vertices on the map (bounds.ts)
+    this.shared.bounds.update(cam, this.shared.res.value.y, this.circuit.t);
     const inspectEnd = this.inspectBegin();   // (the inspector's hidden layers and wireframes: null, and nothing done, on every page without the panel)
     // the figure is drawn into a texture of the canvas's size and filtered onto the canvas once (post-aa.ts), unless the pass is off or the device refused it
     // depth of field in the dive (desktop only, post-dof.ts): zero cost unless its strength is above 0; the vessels' pass then keeps the depth the first pass drew (it draws nothing once the body is gone)
@@ -78,13 +82,13 @@ export const renderPart = scenePart<CelScene>()({
       sp.drawTwin(gl, into, r.twin, dpr); gl.setClearColor(this.clearColor());
       confine(into, r.main); gl.setRenderTarget(into);   // (a target's scissor is taken when it is set)
     }
-    cam.layers.set(0);
+    cam.layers.set(PASSES.organs.layer);
     lap('render: setup (dof, band, blur frame)');
     gl.render(this.scene, cam);
     lap('render: pass 1, layer 0 (organs; the lobule and the sinusoid are drawn here too)');
     gl.autoClear = false;
-    if (!dof) { gl.clearDepth(); gl.clearStencil(); }   // (the outlines' stencil goes with the depth: each pass inks a pixel once, vessel-object.ts hullMat)
-    cam.layers.set(VESSEL_LAYER);
+    if (!dof) { gl.clearDepth(); gl.clearStencil(); }   // (the stencil goes with the depth; every bit has one owner whichever way, scene/compositor.ts)
+    cam.layers.set(PASSES.vessels.layer);
     gl.render(this.scene, cam);
     lap('render: pass 2, vessel layer');
     if (sp && into) { confine(into, null); gl.setRenderTarget(into); }
@@ -106,12 +110,14 @@ export const renderPart = scenePart<CelScene>()({
     if (!this.rig.placed) return;
     this.shared.dpr.value = dpr; this.blood.shared.dpr.value = dpr; this.disease.organs.setDpr(dpr); MICRO_DPR.value = dpr;
     const cam = this.rig.camera, mask = cam.layers.mask, ac = gl.autoClear;
+    this.scene.updateMatrixWorld();
+    this.shared.bounds.update(cam, this.shared.res.value.y, this.circuit.t);
     gl.setClearColor(this.clearColor());
     confine(into, region); gl.setRenderTarget(into);
-    gl.autoClear = true; cam.layers.set(0);
+    gl.autoClear = true; cam.layers.set(PASSES.organs.layer);
     gl.render(this.scene, cam);
     gl.autoClear = false; gl.clearDepth(); gl.clearStencil();
-    cam.layers.set(VESSEL_LAYER);
+    cam.layers.set(PASSES.vessels.layer);
     gl.render(this.scene, cam);
     gl.autoClear = ac; cam.layers.mask = mask;
     confine(into, null); gl.setRenderTarget(into);

@@ -4,7 +4,7 @@
 import { liveShapeVersion } from '../vessels/live-shape.ts';
 import { Group, type Vector3 } from 'three';
 import type { VesselObject } from '../vessels/vessel-object.ts';
-import { inVesselPass } from '../layers.ts';
+import { inVesselPass } from '../compositor.ts';
 import type { CelShared } from '../materials/cel.ts';
 import type { Palette } from '../palette.ts';
 import { ProcCatheter, type CatheterState, type RingName } from '../devices/catheters/proc-catheter.ts';

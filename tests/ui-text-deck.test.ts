@@ -30,7 +30,7 @@ test('clinical wording: Baveno VIII only, never VII; cut-offs as the engine stat
   assert.ok(!/Baveno VII(?!I)/.test(all) && !/Baveno 7/.test(all), 'Baveno VII appears');
   assert.deepEqual([HVPG_CUTS.amber, HVPG_CUTS.red], [5, 10]);
   const hvpg = HVPG_DECK.slides.find((s) => s.id === 'hvpg')!;
-  assert.match(hvpg.line, /\{>=10 mmHg\}/);
+  assert.match(hvpg.line, /\{(?:>=|≥)10 mmHg\}/);   // (the fact prints the symbol; the 2D source spelled it ">=")
 });
 
 test('every line parses, a cut-off reads with its symbol, and values fill in as the 2D app prints them', () => {
@@ -106,9 +106,7 @@ test('no card or strip code reads the engine store, runs its own frame loop, or 
     const t = readFileSync(f, 'utf8');
     assert.ok(!/style\.fontSize|style\.setProperty\(\s*['"]font-size|\bfontSize\s*:/.test(t), `${f} sets a font size inline`);   // (reading one, getComputedStyle(el).fontSize, is how the ladder measures the card: not a write)
     // (the one engine import a card may make is the pressure cut-offs' table, the one place those live: pressure-vocabulary.test.ts; sends and live readings go through decks/hp/figure-engine.ts)
-    // (and the widget cards' rest gate, cards/CardBoundary.tsx, may read the engine's store for useEngineAwake, the frames-while-awake reader every live card part shares: Fable rec 21)
-    const allowed = f.endsWith('src/ui/cards/CardBoundary.tsx') ? t.replace("import { useEngine } from '../../engine/index.ts';", '') : t;
-    assert.ok(!/from '\.\.\/\.\.\/engine\/(?!hales\/portal\/pressure-cuts\.js')/.test(allowed), `${f} imports the engine (the readings come through the UI store)`);
+    assert.ok(!/from '\.\.\/\.\.\/engine\/(?!hales\/portal\/pressure-cuts\.js')/.test(t), `${f} imports the engine (the readings come through the UI store)`);
   }
 });
 

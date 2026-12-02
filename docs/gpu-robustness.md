@@ -15,8 +15,12 @@ no radius (NaN geometry: the black varix spindle). Three layers now stand betwee
 3. **Fail loud.** `src/debug/shader-guard.ts` answers `renderer.debug.onShaderError`: the meshes that wore the refused program are drawn flat in their own tone colour (a veil is not drawn),
    the `?perf` bar shows a red pill (`vessel shader failed: 1`), `?perf`'s Copy text leads with it, and the bug packet's first finding names it with the driver's log.
 
-**Pixel ratio and MSAA** (`src/scene/quality.ts`): the figure never draws above 2x (`MAX_FIGURE_DPR`); the canvas is multisampled below 2x only (`msaaFor`). A context's `antialias` is fixed
-when it is made, so `Stage` keys its `<Canvas>` on the answer and makes it again only when Settings > Figure detail crosses 2x. Sharp on a 2x or 3x screen therefore has no MSAA.
+**Pixel ratio and anti-aliasing** (`src/scene/quality.ts`, `src/scene/post-aa.ts`; GFX-02, owner's choice 2 Dec 2026): the figure draws only at a ratio the screen divides by a whole number (`ratioLadder`:
+the screen's ratio over 1, 2, 3 ..., from 1x to `MAX_FIGURE_DPR` 2x), so the browser never resamples an ink line: 2x on a 2x Mac or iPad, 1.5x on a 3x iPhone (a capture will decide whether it goes to 3x). The Figure
+detail steps aim at rungs of that ladder (Soft the 1x floor, Standard the rung nearest 1.5x, Sharp the top), and a governor notch is one rung down it. Edges are taken by a **4x multisampled render target**
+(`WebGLRenderTarget({ samples: 4 })`, resolved by three after each draw and copied to the canvas by one full-screen pass); the canvas itself is never multisampled. Fallbacks: no samples offered (fewer than 2) draws
+the same target with FXAA (`?aa=fxaa` shows it on purpose); a refused FXAA program resolves with the plain copy; a refused copy makes the canvas again with a depth buffer and a stencil (`PostAA.onDirect`) and the
+figure draws straight to it. `?perf` names the canvas ratio and what takes the edges. Tests: `tests/figure-detail.test.ts`, `tests/post-aa.test.ts`.
 
 ## Plan 41: the gate over every program (22 Nov 2026)
 

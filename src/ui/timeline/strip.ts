@@ -9,6 +9,7 @@ import { paceOf, type Pace } from '../bigtime/pace.ts';
 import { colourOf, inkOf } from '../bigtime/frame.ts';
 import type { MedBar } from '../bigtime/marks.ts';
 import type { Chapter, Tone } from './story.ts';
+import { PSG } from '../../engine/hv-flag.ts';
 
 /** the readings the strip can draw: id (the measure's), name, unit, colour token, scale to the unit, decimals, and the line a gradient is judged by */
 export const STRIP_METRICS = [
@@ -30,6 +31,8 @@ export interface StripIn {
   full: readonly [number, number];
   /** the day the figure is at when it is not the last (the days after it are the future, dimmed), else null */
   cut: number | null;
+  /** the day the first stent went in, or null: after it the gradient is the PSG, against its target (hv-flag.ts, F-17) */
+  stentDay?: number | null;
 }
 
 /** the strip's sides: the plot runs from L to w - R (the playhead layer stands over the same span) */
@@ -62,7 +65,9 @@ export function stripScene(inp: StripIn, c: ChartCtx): Frame {
   if (m.ref != null && m.ref < max) {
     const y = Y(m.ref / m.k), danger = c.pal.tok('danger');
     shapes.push({ k: 'line', x1: L, y1: y, x2: W - R, y2: y, pen: pen(c.pal.alpha(danger, 0.75), 1, { dash: [3, 4] }) });
-    shapes.push({ k: 'text', x: L + 2, y: y - 4, s: `${m.name} ${m.ref}`, size: FS, weight: 600, color: inkOf(c.pal, 'danger'), halo: { color: surface, w: 3 } });
+    // (after a stent the gradient is the PSG and this line is its target, hv-flag.ts, F-17)
+    const refWord = m.id === 'ppg' && inp.stentDay != null ? `${PSG.short} target ${m.ref}` : `${m.name} ${m.ref}`;
+    shapes.push({ k: 'text', x: L + 2, y: y - 4, s: refWord, size: FS, weight: 600, color: inkOf(c.pal, 'danger'), halo: { color: surface, w: 3 } });
   }
   // the key moments, behind the line
   const toneCol = (t: Tone) => (t === 'danger' ? c.pal.tok('danger') : t === 'ok' ? c.pal.tok('ok') : t === 'change' ? c.pal.tok('accent') : t === 'caution' ? c.pal.tok('caution') : t3);
@@ -106,7 +111,7 @@ export function stripScene(inp: StripIn, c: ChartCtx): Frame {
 }
 
 /** the strip's reading at a day, in its unit ("16.4 mmHg"), or null */
-export function stripReading(series: StripIn['series'], metric: StripMetric, day: number): string | null {
-  const m = STRIP_METRICS.find((x) => x.id === metric)!, v = valueAt(series[m.id], day);
+export function stripReading(series: StripIn['series'], metric: StripMetric, day: number, stentDay: number | null = null): string | null {
+  const m = STRIP_METRICS.find((x) => x.id === metric)!, v = m.id === 'hvpg' && stentDay != null && day >= stentDay ? null : valueAt(series[m.id], day);
   return v == null ? null : `${(v * m.k).toFixed(m.dp)} ${m.unit}`;
 }

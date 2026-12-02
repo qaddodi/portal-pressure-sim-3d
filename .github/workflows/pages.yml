@@ -247,6 +247,11 @@ jobs:
         if: steps.started.outputs.cache-hit != 'true' && steps.modules.outputs.cache-hit != 'true'
         working-directory: preview
         run: npm ci
+      # glslang is the first of the three layers between a shader and the owner's device (docs/gpu-robustness.md): without it the program compile tests skip, and a skip is a gate that did not run.
+      # tests/may-skip.json does not list them, so a run without glslang counts them as unexpected skips and the record is red (scripts/tests-status.mjs, F-06 of the 2 Dec review).
+      - name: Install glslang (the GLSL compile gate)
+        if: steps.started.outputs.cache-hit != 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq glslang-tools
       - name: Run the whole suite
         if: steps.started.outputs.cache-hit != 'true'
         working-directory: preview

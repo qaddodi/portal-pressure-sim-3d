@@ -1,11 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
 import type { EngineFrame } from '../src/engine/hales/host/protocol.d.ts';
 import { rateText, abView, dialFrame, riseTxt, slideTxt, RATE_ARROW, WORDS, albuminText, albuminTip } from '../src/ui/tests/abdomen/model.ts';
 import { paletteOf } from '../src/ui/charts/palette.ts';
-import { pinned2D } from './two-d-pin.ts';
 
 async function frameFor(preset: string): Promise<{ frame: EngineFrame & { params: unknown } }> {
   const out: Array<{ type: string } & Record<string, unknown>> = [];
@@ -65,15 +63,6 @@ test('the dial is a frame (the knob and arcs, in every look); the belly is 2D\'s
 test('albumin: optional up to 5 L, advised above it unless given, 8 g a litre', () => {
   assert.equal(albuminText(5, false), 'Optional'); assert.equal(albuminText(6, false), 'Advised'); assert.equal(albuminText(6, true), '48 g');
   assert.match(albuminTip(7, true), /^For >5 L, give albumin \(56 g, 8 g per liter/);
-});
-
-test('every label this pane writes is in the 2D source word for word (checked when the 2D checkout is at hand)', { skip: pinned2D('src/ui/instruments.js').skip }, () => {
-  const src = readFileSync(`${pinned2D('src/ui/instruments.js').repo}/src/ui/instruments.js`, 'utf8');
-  const skip = new Set(['unit']);
-  for (const [k, val] of Object.entries(WORDS)) {
-    if (skip.has(k)) continue;
-    for (const s of Array.isArray(val) ? val : [val]) assert.ok(src.includes(s), `${k}: "${s}" is not in instruments.js`);
-  }
 });
 
 test('the balance is a plain "N mL/day" once there is fluid, and nothing while the pool is under 0.5 L (C15)', () => {

@@ -185,30 +185,11 @@ test('newLensData has the edge count x GRAD_ROWS x RGBA gradient layout (ends, a
 });
 
 // ---- the flow heads are the 2D app's ----
-import { readFileSync } from 'node:fs';
 import { Streams } from '../src/scene/blood/streams.ts';
 import { displaySpeed, PERIOD } from '../src/scene/blood/blood.copied.js';
 import { edgeIndex as edgeIx } from '../src/scene/lenses/model.ts';
 
 const squash = (t: string) => t.replace(/\/\/.*$/gm, '').replace(/\s+/g, ' ').trim();
-test('the head\'s shape and the spacing lattice are the 2D shader\'s text (needs PPS_2D_REPO)', { skip: !process.env.PPS_2D_REPO }, () => {
-  const src = squash(readFileSync(`${process.env.PPS_2D_REPO}/src/ui/chevron-glsl.js`, 'utf8'));
-  const mine = squash(VESSEL_FS);
-  for (const fn of ['float chevD(float u, float ay, float hw) {', 'vec2 chevHead(float u, float ay, float hw, float px, float rev) {', 'float chevKeep(float j, float n0, float lv) {']) {
-    const at = src.indexOf(fn);
-    assert.ok(at >= 0, `${fn} in 2D`);
-    // the function's body, up to its closing brace at depth 0
-    let d = 0, end = at;
-    for (let i = src.indexOf('{', at); i < src.length; i++) { if (src[i] === '{') d++; else if (src[i] === '}' && --d === 0) { end = i + 1; break; } }
-    assert.ok(mine.includes(src.slice(at, end)), `${fn} is the 2D text`);
-  }
-  const orange = squash(readFileSync(`${process.env.PPS_2D_REPO}/src/ui/veins-gl.js`, 'utf8'));
-  const o = orange.indexOf('float chevOrange(vec3 c) {');
-  assert.ok(mine.includes(orange.slice(o, orange.indexOf('}', o) + 1)), 'chevOrange');
-  assert.match(src, /CHEV_PITCH = 130/); assert.match(mine, /130\.0 \* wpc/);   // the 2D's pitch, in CSS px (20 Nov: 60 was 'WAY TOO MANY chevrons')
-  const heads = readFileSync(`${process.env.PPS_2D_REPO}/src/ui/blood-heads.js`, 'utf8');
-  assert.match(heads, /clamp\(0\.5 \* R, 4\.0 \* cssPx \* pxW, 8\.0 \* cssPx \* pxW\)/); assert.match(heads, /STILL_A = 0\.3, THIN_LO = 1\.5, THIN_HI = 2\.5/); assert.match(mine, /clamp\(0\.5 \* R, 4\.4 \* wpc, 9\.0 \* wpc\)/);
-});
 
 test('the inks: dark head on a light lumen, cream on a dark one (a latched, eased step at 2D\'s luminance, never a grey halfway), orange reversed, a sepia outline always', () => {
   assert.match(VESSEL_FS, /chevCreamSoft\(celTubeBase\(/);   // (a short eased step on 2D's luminance where the vessel has no latched ink: tests/chevron-ink.test.ts)

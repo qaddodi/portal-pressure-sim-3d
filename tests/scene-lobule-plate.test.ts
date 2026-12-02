@@ -3,7 +3,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { pinned2D } from './two-d-pin.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { lobuleShot, LOBULE_R, LOBULE_CAMS } from '../src/scene/lobule/shots.ts';
 import { PLATE_PX, PLATE_S, paintPlate, plateKey, plateShape } from '../src/scene/lobule/plate.ts';

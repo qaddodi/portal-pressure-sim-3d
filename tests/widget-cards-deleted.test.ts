@@ -38,3 +38,19 @@ test('the C key is nobody\'s and Settings keeps no Cards switch', () => {
 test('the slide cards\' flip backs are kept, under cards/back', () => {
   for (const f of ['Flip.tsx', 'flip.css', 'controls.css', 'tunes.ts', 'VesselMenu.tsx']) assert.ok(existsSync(`src/ui/cards/back/${f}`), f);
 });
+
+test('the widget cards\' saved pins are taken off a device once, with every other retired key', async () => {
+  const kept = new Map([['pps3d.widgets.v1', '{"pinned":["a"]}'], ['pps3d.settings.v1', '{}']]);
+  (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); }, removeItem: (k: string) => { kept.delete(k); } };
+  const { RETIRED_KEYS } = await import('../src/state/settings.ts');
+  assert.ok(RETIRED_KEYS.includes('pps3d.widgets.v1'));
+  assert.equal(kept.has('pps3d.widgets.v1'), false, 'the old pins are gone after the first read');
+  assert.equal(kept.has('pps3d.settings.v1'), true, 'a live key is left alone');
+});
+
+test('nothing the widgets alone set is left: no rest gate, no Before-line fade, no widget sizing options', () => {
+  const GONE = /\buseRest\b|\buseEngineAwake\b|\buseBeforeFade\b|\bBeforeFade\b|\bstopsFade\b|\bbeforeFade\b|\btallestOf\b|\btrialFrameAtTallest\b|\bnoTrialFrame\b|\buseHoldEsc\b|\bchangeAhead\b|\bonBeforeChange\b|\bnoteAround\b/;
+  for (const f of SRC) assert.doesNotMatch(readFileSync(f, 'utf8'), GONE, `${f} reads a mechanism only the widget cards used`);
+  assert.equal(existsSync('src/ui/charts/before-fade.ts'), false);
+  assert.equal(existsSync('src/ui/charts/thennow'), false);
+});

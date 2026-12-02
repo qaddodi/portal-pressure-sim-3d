@@ -1,11 +1,11 @@
 // The inspector (the debug panel's window onto the figure): layers, vessel lists, marks, overlaps and wires.
 // Part of CelScene (scene.ts): these methods are mixed into the class, so `this` is the scene. Moved from scene.ts as they were.
+import { ORDER, VESSEL_LAYER } from '../compositor.ts';
 import { type Object3D, Mesh, MeshBasicMaterial, Group, SphereGeometry } from 'three';
 import { NETWORK } from '../vessels/network.ts';
 import { coursesOf, REST } from '../vessels/shape.ts';
 import { type JoinsReport, joinsReport, WHY_COLOUR } from '../vessels/skin/join-report.ts';
 import { type Overlap, findOverlaps } from '../vessels/overlaps.ts';
-import { VESSEL_LAYER } from '../layers.ts';
 import { clock } from '../../clock/frame.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
@@ -48,7 +48,7 @@ export const inspectPart = scenePart<CelScene>()({
       const g = new Group(); g.name = `inspect-marks:${kind}`;
       for (const u of spots) {
         const m = new Mesh(new SphereGeometry(u.r, 12, 8), new MeshBasicMaterial({ color: u.colour, transparent: true, opacity: 0.8, depthTest: false, depthWrite: false }));
-        m.position.set(u.at[0], u.at[1], u.at[2]); m.renderOrder = 999; m.name = u.name; g.add(m);
+        m.position.set(u.at[0], u.at[1], u.at[2]); m.renderOrder = ORDER.inspector; m.name = u.name; g.add(m);
       }
       g.traverse((c) => c.layers.set(VESSEL_LAYER));
       this.body.add(g); this.inspectMarks.set(kind, g);

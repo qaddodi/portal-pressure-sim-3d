@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/*.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const DECK: CopiedDeck = {
+const DECK_DATA: CopiedDeck = {
  "id": "masld",
  "level": "advanced",
  "title": "MASLD and portal hypertension",
@@ -28,23 +29,23 @@ export const DECK: CopiedDeck = {
   ]
  ],
  "objectives": [
-  "Explain why the HVPG can underestimate the PPG in MASLD with obesity, and why ≥10 mmHg still counts",
-  "Use ANTICIPATE-NASH instead of the 25 kPa rule at a BMI ≥30",
+  "Explain why the HVPG can underestimate the PPG in MASLD with obesity, and why {fact:ppg.ge-10-mmhg} still counts",
+  "Use ANTICIPATE-NASH instead of the {fact:stiffness.cutoff-25-kpa} rule at a BMI ≥30",
   "State which drugs are safe in MASLD cirrhosis, and what a falling LSM after weight loss means"
  ],
  "summary": "MASLD cirrhosis with obesity, where part of the resistance is presinusoidal and the HVPG underestimates the portal pressure gradient: what to measure, how a BMI ≥30 changes the liver stiffness rule, what weight loss may do, and which drugs and alcohol advice apply.",
  "checks": [
   [
    "A woman with MASLD cirrhosis and a BMI of 35 has an HVPG of 11 mmHg and a PPG of 14 mmHg. Which measurement better reflects the true gradient, and does the HVPG still count?",
-   "The PPG: in MASLD cirrhosis the HVPG can underestimate the gradient. An HVPG ≥10 mmHg still goes with a higher risk of decompensation."
+   "The PPG: in MASLD cirrhosis the HVPG can underestimate the gradient. An HVPG {fact:csph.hvpg} still goes with a higher risk of decompensation."
   ],
   [
    "Why is an LSM of 27 kPa not enough to rule CSPH in at a BMI of 34?",
-   "The 25 kPa rule is for viral, alcohol-associated and non-obese (BMI <30) MASLD cirrhosis. At a BMI ≥30, ANTICIPATE-NASH decides: a probability ≥75% means CSPH."
+   "The {fact:lsm.cutoff-25-kpa} rule is for viral, alcohol-associated and non-obese (BMI <30) MASLD cirrhosis. At a BMI ≥30, ANTICIPATE-NASH decides: a probability {fact:anticipate.ge-75-pct} means CSPH."
   ],
   [
    "A man with MASLD cirrhosis and no CSPH loses 12% of his weight, and two measurements show his LSM falling from 15 to 10 kPa. What may that mean?",
-   "A confirmed fall ≥30% may mean the fibrosis has regressed by ≥1 stage. The statement is for patients without CSPH."
+   "A confirmed fall {fact:lsmfall.ge-30-pct} may mean the fibrosis has regressed by ≥1 stage. The statement is for patients without CSPH."
   ],
   [
    "A man with MASLD cirrhosis and type 2 diabetes asks about a GLP-1-based therapy or an SGLT2 inhibitor. Can he take one, and does either treat the cirrhosis?",
@@ -163,13 +164,13 @@ export const DECK: CopiedDeck = {
    ],
    "kicker": "The two gradients",
    "site": "sin",
-   "title": "An HVPG ≥10 mmHg still carries the risk",
+   "title": "An HVPG {fact:csph.hvpg} still carries the risk",
    "cite": "Baveno VIII 2.5",
-   "line": "An HVPG of {hvpg} is {>=10 mmHg}, which carries a significantly higher risk of decompensation. A lower HVPG carries a lower risk, but not none.",
-   "notes": "Baveno VIII 2.5 states both risks. Because the HVPG can underestimate the gradient in MASLD, a value just <10 mmHg does not exclude CSPH: in milder cirrhosis the PPG can remain high. On the plane, a dot above the dashed line is a PPG higher than the HVPG, and a dot to the right of the HVPG 10 line is CSPH whatever the PPG.",
+   "line": "An HVPG of {hvpg} is {fact:csph.hvpg|pill}, which carries a significantly higher risk of decompensation. A lower HVPG carries a lower risk, but not none.",
+   "notes": "Baveno VIII 2.5 states both risks. Because the HVPG can underestimate the gradient in MASLD, a value just {fact:gradient.lt-10-mmhg} does not exclude CSPH: in milder cirrhosis the PPG can remain high. On the plane, a dot above the dashed line is a PPG higher than the HVPG, and a dot to the right of the HVPG 10 line is CSPH whatever the PPG.",
    "ask": [
     "In MASLD cirrhosis with obesity the HVPG is 8 mmHg. Does that exclude an elevated portal pressure gradient?",
-    "No. The HVPG can underestimate the gradient, and the risk at an HVPG <10 mmHg is lower but still present."
+    "No. The HVPG can underestimate the gradient, and the risk at an HVPG {fact:hvpg.lt-10-mmhg} is lower but still present."
    ]
   },
   {
@@ -189,13 +190,13 @@ export const DECK: CopiedDeck = {
    ],
    "kicker": "Liver stiffness and weight",
    "site": "sin",
-   "title": "At a BMI ≥30, a model that includes the BMI decides, not the 25 kPa rule",
+   "title": "At a BMI ≥30, a model that includes the BMI decides, not the {fact:stiffness.cutoff-25-kpa} rule",
    "cite": "Baveno VIII 1.14, 1.16",
-   "line": "Her liver stiffness (LSM) is {lsm} and her platelets {plt}. The 25 kPa rule needs a BMI <30; a model that includes the BMI estimates the probability: ≥75% means CSPH.",
-   "notes": "The rule-in also covers viral and alcohol-associated disease. The models Baveno VIII names for MASLD with obesity are ANTICIPATE-NASH, built on LSM, platelet count and BMI, and NICER. The model has no BMI, so it shows the LSM and platelets and leaves the probability to the calculator. An LSM of 15 to 25 kPa is the indeterminate zone, where a model or spleen stiffness measurement (SSM) decides: an SSM >55 kPa rules CSPH in (1.16). Hers is below that cut-off, so the SSM tile does not decide her case.",
+   "line": "Her liver stiffness (LSM) is {lsm} and her platelets {plt}. The {fact:stiffness.cutoff-25-kpa} rule needs a BMI <30; a model that includes the BMI estimates the probability: {fact:share.ge-75-pct} means CSPH.",
+   "notes": "The rule-in also covers viral and alcohol-associated disease. The models Baveno VIII names for MASLD with obesity are ANTICIPATE-NASH, built on LSM, platelet count and BMI, and NICER. The model has no BMI, so it shows the LSM and platelets and leaves the probability to the calculator. An LSM of {fact:lsm.range-15-to-25-kpa} is the indeterminate zone, where a model or spleen stiffness measurement (SSM) decides: an SSM {fact:ssm.rulein} rules CSPH in (1.16). Hers is below that cut-off, so the SSM tile does not decide her case.",
    "ask": [
     "A man with MASH, a BMI of 36 and an LSM of 27 kPa. Is CSPH ruled in?",
-    "Not by the 25 kPa rule, which is for a BMI <30. ANTICIPATE-NASH decides: ≥75% means CSPH."
+    "Not by the {fact:stiffness.cutoff-25-kpa} rule, which is for a BMI <30. ANTICIPATE-NASH decides: {fact:anticipate.ge-75-pct} means CSPH."
    ]
   },
   {
@@ -223,7 +224,7 @@ export const DECK: CopiedDeck = {
    "title": "Without CSPH, a falling LSM can be followed",
    "cite": "Baveno VIII 1.15, 2.6",
    "line": "An LSM of {lsm} with platelets of {plt} rules CSPH out. Without CSPH, Baveno VIII reads a large, confirmed fall in LSM as possible fibrosis regression.",
-   "notes": "The rule-out thresholds are an LSM ≤15 kPa and platelets ≥150,000/µL (Baveno VIII 1.15). LSM is measured fasting and confirmed on repeat measurement (1.4).",
+   "notes": "The rule-out thresholds are an LSM {fact:lsm.ruleout} and platelets {fact:lsm.ruleout.platelets} (Baveno VIII 1.15). LSM is measured fasting and confirmed on repeat measurement (1.4).",
    "ask": [
     "Which patients does the regression statement cover?",
     "Patients with MASLD-related cACLD without CSPH."
@@ -268,11 +269,11 @@ export const DECK: CopiedDeck = {
    "site": "sin",
    "title": "A 12% weight loss can lower the LSM by 30%",
    "cite": "Baveno VIII 2.13, 2.6",
-   "line": "After 1 year, his LSM has fallen from {lsm@start} to {lsm}. A confirmed fall of ≥30% may mean the fibrosis has regressed by ≥1 stage.",
-   "notes": "In MASLD-related cACLD, a weight loss of ≥10% is associated with a fall in LSM of ≥30% (Baveno VIII 2.13). That reading holds only without CSPH (2.6), and combining it with an improving second test such as the ELF score improves accuracy (2.7). Baveno VIII prefers to read these changes as a change in the risk of liver-related events, not as a fibrosis stage (2.8, 2.9). In the model fibrosis regresses evenly over the year; in patients the course is less regular. The 12% is the slide's own figure.",
+   "line": "After 1 year, his LSM has fallen from {lsm@start} to {lsm}. A confirmed fall of {fact:lsmfall.ge-30-pct} may mean the fibrosis has regressed by ≥1 stage.",
+   "notes": "In MASLD-related cACLD, a weight loss of {fact:weightloss.ge-10-pct} is associated with a fall in LSM of {fact:lsmfall.ge-30-pct} (Baveno VIII 2.13). That reading holds only without CSPH (2.6), and combining it with an improving second test such as the ELF score improves accuracy (2.7). Baveno VIII prefers to read these changes as a change in the risk of liver-related events, not as a fibrosis stage (2.8, 2.9). In the model fibrosis regresses evenly over the year; in patients the course is less regular. The 12% is the slide's own figure.",
    "ask": [
     "His LSM falls from 15 to 10 kPa on two measurements, and he has no CSPH. What may that mean?",
-    "A confirmed fall of ≥30% may mean the fibrosis has regressed by ≥1 stage."
+    "A confirmed fall of {fact:lsmfall.ge-30-pct} may mean the fibrosis has regressed by ≥1 stage."
    ]
   },
   {
@@ -290,10 +291,10 @@ export const DECK: CopiedDeck = {
    "site": "sin",
    "title": "A year on, the septa in the lobule are thinner",
    "line": "In the model, a year of weight loss thins the septa and his LSM is {lsm}. In patients the change is slower and less even.",
-   "notes": "The same patient, one year on, inside the lobule. A fall in LSM is not the same as regressed fibrosis: it also follows resolving steatosis and inflammation. In patients without CSPH, Baveno VIII reads a confirmed fall of ≥30% as possible fibrosis regression of ≥1 stage (2.6), and a second test such as the ELF score improves accuracy (2.7). It prefers to read these changes as a change in the risk of liver-related events, not as a fibrosis stage (2.8, 2.9).",
+   "notes": "The same patient, one year on, inside the lobule. A fall in LSM is not the same as regressed fibrosis: it also follows resolving steatosis and inflammation. In patients without CSPH, Baveno VIII reads a confirmed fall of {fact:lsmfall.ge-30-pct} as possible fibrosis regression of ≥1 stage (2.6), and a second test such as the ELF score improves accuracy (2.7). It prefers to read these changes as a change in the risk of liver-related events, not as a fibrosis stage (2.8, 2.9).",
    "ask": [
     "Does a fall in LSM prove the fibrosis has regressed?",
-    "No. LSM also falls as steatosis and inflammation settle, so a confirmed fall of ≥30% only suggests regression, best read with a second test such as the ELF score."
+    "No. LSM also falls as steatosis and inflammation settle, so a confirmed fall of {fact:lsmfall.ge-30-pct} only suggests regression, best read with a second test such as the ELF score."
    ]
   },
   {
@@ -322,7 +323,7 @@ export const DECK: CopiedDeck = {
    "title": "Bariatric surgery becomes riskier as portal pressure rises",
    "cite": "Baveno VIII 2.14, 2.15, 2.16",
    "line": "Bariatric surgery adds only a modest risk without CSPH, needs an expert center with CSPH, and is generally contraindicated in decompensated cirrhosis.",
-   "notes": "Baveno VIII 2.14: in MASLD-related cACLD without CSPH, metabolic and bariatric surgery may also improve histology and liver-related events. That makes MASLD cACLD an obesity-associated condition that justifies considering surgery at a lower BMI threshold. 2.15: complications are more frequent with CSPH, and the expert center works through a multidisciplinary team. 2.16: the exception in decompensated cirrhosis is a highly specialized setting, such as surgery together with a liver transplant, and again the team and the center matter. The three dots are the model's patients on the flow-and-pressure plane as they stand; the plane does not predict surgical risk. The dashed line is a PPG of 12 mmHg, where the bleeding risk rises; CSPH is an HVPG of 10 mmHg or more, and the patients are named for their HVPG.",
+   "notes": "Baveno VIII 2.14: in MASLD-related cACLD without CSPH, metabolic and bariatric surgery may also improve histology and liver-related events. That makes MASLD cACLD an obesity-associated condition that justifies considering surgery at a lower BMI threshold. 2.15: complications are more frequent with CSPH, and the expert center works through a multidisciplinary team. 2.16: the exception in decompensated cirrhosis is a highly specialized setting, such as surgery together with a liver transplant, and again the team and the center matter. The three dots are the model's patients on the flow-and-pressure plane as they stand; the plane does not predict surgical risk. The dashed line is a PPG of 12 mmHg, where the bleeding risk rises; CSPH is an HVPG of {fact:hvpg.ormore-10-mmhg} or more, and the patients are named for their HVPG.",
    "ask": [
     "A woman with MASLD cirrhosis and a BMI of 38 has varices and an HVPG of 12 mmHg. Can she have bariatric surgery?",
     "Only after a multidisciplinary team in an expert center weighs it. Complications are more frequent with CSPH (Baveno VIII 2.15)."
@@ -428,7 +429,7 @@ export const DECK: CopiedDeck = {
    "kicker": "Summary",
    "title": "In MASLD the gradients, the rules and the advice change",
    "line": "The HVPG can underestimate the PPG, a BMI ≥30 changes the LSM rule, and weight loss lowers the LSM. Abstinence matters more than reduction.",
-   "notes": "In the first patient part of the resistance lies before the sinusoids. The second patient has no CSPH, and his LSM falls by >30%. The BMI, the drugs and the alcohol are not in the model.",
+   "notes": "In the first patient part of the resistance lies before the sinusoids. The second patient has no CSPH, and his LSM falls by {fact:lsmfall.gt-30-pct}. The BMI, the drugs and the alcohol are not in the model.",
    "ask": [
     "Which gradient in MASLD cirrhosis with obesity can be higher than the HVPG?",
     "The PPG, measured in the portal vein."
@@ -436,3 +437,4 @@ export const DECK: CopiedDeck = {
   }
  ]
 };
+export const DECK: CopiedDeck = expandFactsIn(DECK_DATA);

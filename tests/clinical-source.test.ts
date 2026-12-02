@@ -8,6 +8,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { expandFactText } from '../src/clinical/expand.ts';
+
+// (a file's words are read with the facts table filled in, as a talk prints them: the source holds {fact:key} where a clinical number is)
+const readWords = (p: string): string => expandFactText(readFileSync(p, 'utf8'));
 import { join } from 'node:path';
 import { PTIPS_HVPG } from '../src/engine/hales/portal/pressure-cuts.js';
 import { PTIPS, BLEED, ANTIBIOTIC_LINE, DIURETICS, DIURETICS_PANE, diureticRung, ptipsByHvpg } from '../src/clinical/source.ts';
@@ -21,7 +25,7 @@ function wordFiles(): { path: string; text: string }[] {
   const walk = (dir: string) => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
       const p = join(dir, e.name);
-      if (e.isDirectory()) { if (e.name !== 'node_modules') walk(p); } else if (/\.(ts|tsx|js|json)$/.test(e.name)) out.push({ path: p, text: readFileSync(p, 'utf8') });
+      if (e.isDirectory()) { if (e.name !== 'node_modules') walk(p); } else if (/\.(ts|tsx|js|json)$/.test(e.name)) out.push({ path: p, text: readWords(p) });
     }
   };
   for (const d of ['src/decks', 'src/ui', 'tutorial']) walk(d);
@@ -87,7 +91,7 @@ test('F-15: every history that has a bleed gives octreotide (the engine\'s id), 
   // (and no course turns terlipressin on, at a step of any kind)
   for (const c of COURSES) for (const s of c.steps) assert.ok(!(s.set as { drugs?: Record<string, boolean> } | undefined)?.drugs?.terlipressin, `${c.id} ${s.id}`);
   // (the talks lead with the same drug: the bleed talk's own dose is the source's)
-  const talk = readFileSync('src/decks/rw/copied/variceal-bleed.ts', 'utf8');
+  const talk = readWords('src/decks/rw/copied/variceal-bleed.ts');
   assert.ok(talk.includes('a 50 µg IV bolus, then 25 to 50 µg/h'));
 });
 
@@ -114,10 +118,10 @@ test('F-16: the diuretic ladder is the talk\'s (100:40 mg, doubled to 400 and 16
   assert.equal(DIURETICS.refractoryWeeks, 4);
   assert.match(diureticRung(2), /spironolactone 400 mg \+ furosemide 160 mg/);
   assert.match(DIURETICS_PANE.sub, /100–400 mg.*40–160 mg/);
-  const talk = readFileSync('src/decks/ag/ascites.copied.ts', 'utf8');
+  const talk = readWords('src/decks/ag/ascites.copied.ts');
   assert.ok(talk.includes('both are increased in a 100:40 ratio to 400 and 160 mg/day'), 'the ascites talk says the same ladder');
   assert.ok(talk.includes('recurs within 4 weeks of LVP despite maximum diuretic doses'), 'and the same definition of refractory');
-  const pane = readFileSync('src/ui/tests/abdomen/model.ts', 'utf8');
+  const pane = readWords('src/ui/tests/abdomen/model.ts');
   assert.ok(!/furosemide 40 mg'/.test(pane), 'the pane no longer states the starting dose as the dose');
 });
 

@@ -1,8 +1,9 @@
 // Copied from src/ui/decks.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck "two-lesions" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const TWO_LESIONS: CopiedDeck = {
+const TWO_LESIONS_DATA: CopiedDeck = {
  "id": "two-lesions",
  "level": "advanced",
  "title": "Two lesions, one circulation",
@@ -230,10 +231,10 @@ export const TWO_LESIONS: CopiedDeck = {
    "site": "pre",
    "title": "Recanalizing the vein lowers the PPG and leaves the congestion",
    "line": "With the vein open, portal flow returns to {pvFlow} and the PPG falls to {ppg}. The right atrium is still high, {ra}, so the portal pressure falls only to {pv}.",
-   "notes": "The congestion is not touched: the FHVP and the WHVP remain high, and the ascites with them. Baveno VIII 9.20 keeps anticoagulation for ≥6 months and considers long-term use, whether or not the vein recanalizes (9.19 sets who is anticoagulated). Open on imaging does not mean stop.",
+   "notes": "The congestion is not touched: the FHVP and the WHVP remain high, and the ascites with them. Baveno VIII 9.20 keeps anticoagulation for {fact:interval.ge-6-months} and considers long-term use, whether or not the vein recanalizes (9.19 sets who is anticoagulated). Open on imaging does not mean stop.",
    "ask": [
     "The portal vein is open at 6 months. Is anticoagulation stopped on that basis?",
-    "No. Baveno VIII 9.20: ≥6 months, and consider long-term use whether or not the vein recanalizes."
+    "No. Baveno VIII 9.20: {fact:interval.ge-6-months}, and consider long-term use whether or not the vein recanalizes."
    ]
   },
   {
@@ -345,7 +346,7 @@ export const TWO_LESIONS: CopiedDeck = {
    ],
    "kicker": "Together",
    "site": "cardiac",
-   "title": "With both lesions, the HVPG falls to <10 mmHg and the PPG stays near its baseline",
+   "title": "With both lesions, the HVPG falls to {fact:hvpg.lt-10-mmhg} and the PPG stays near its baseline",
    "line": "The clot raises the PPG and congestion lowers it, so it is {ppg}, close to {ppg@base} before either. The HVPG is {hvpg}, with a portal vein pressure of {pv}.",
    "notes": "Put both lesions back and press the buttons. Of the four states, this one has the highest portal vein pressure and the most ascites. Neither gradient flags the problem. What does is the absolute pressures: the portal vein, the FHVP and the right atrium. The two lesions act at opposite ends of the liver, so they add on the pressures and partly cancel on the gradients.",
    "ask": [
@@ -386,7 +387,7 @@ export const TWO_LESIONS: CopiedDeck = {
     "Right atrial pressure",
     "Echocardiography, then a hemodynamic study if constriction is suspected"
    ],
-   "notes": "Baveno VIII 9.16 screens for PVT in cirrhosis at the same time as HCC surveillance. AASLD 2024 asks, in its HVPG technique list, for the IVC pressure at the hepatic vein outlet and the right atrial pressure beside the FHVP and WHVP: an FHVP more than 2 mmHg above the IVC calls for venography to rule out obstruction between the two. EASL 2025 asks for a hemodynamic study when constrictive pericarditis is suspected. None of the three is in the HVPG.",
+   "notes": "Baveno VIII 9.16 screens for PVT in cirrhosis at the same time as HCC surveillance. AASLD 2024 asks, in its HVPG technique list, for the IVC pressure at the hepatic vein outlet and the right atrial pressure beside the FHVP and WHVP: an FHVP more than {fact:fhvp.morethan-2-mmhg} above the IVC calls for venography to rule out obstruction between the two. EASL 2025 asks for a hemodynamic study when constrictive pericarditis is suspected. None of the three is in the HVPG.",
    "ask": [
     "Which two pressures are added to the FHVP and WHVP?",
     "The IVC pressure at the hepatic vein outlet and the right atrial pressure."
@@ -442,3 +443,4 @@ export const TWO_LESIONS: CopiedDeck = {
  "short": "Two lesions, one circulation",
  "head": "Two lesions"
 };
+export const TWO_LESIONS: CopiedDeck = expandFactsIn(TWO_LESIONS_DATA);

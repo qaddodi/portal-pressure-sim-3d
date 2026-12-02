@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { expandFactText } from '../src/clinical/expand.ts';
 
 // Mohammad, 21 Nov 2026 (review findings 6 and 17): wording the 3D app keeps on purpose where it departs from the 2D copies (Baveno VIII 1.14 to 1.16, 7.4).
 // The deck files are generated; a re-copy from 2D would undo these edits, and this test then fails.
 const DECKS = ['src/decks/hvpg.copied.ts', 'src/decks/hp/data/hvpg.copied.ts', 'src/decks/hp/data/outflow.copied.ts', 'src/decks/ag/circulation.copied.ts',
   'src/decks/rw/copied/recompensation.ts', 'src/decks/rw/copied/ten-years.ts'];
-const text = (f: string) => readFileSync(f, 'utf8');
+// (a deck's source holds {fact:key} where a clinical number is: the words are read with the table's text filled in, as a talk prints them)
+const text = (f: string) => expandFactText(readFileSync(f, 'utf8'));
 
 test('an LSM >=25 kPa is never taught as a general CSPH rule-in: each mention carries its scope or a pointer to the stiffness pathway', () => {
   for (const f of DECKS) {

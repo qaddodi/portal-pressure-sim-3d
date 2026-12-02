@@ -11,6 +11,7 @@ import * as P from './curve-pure.generated.js';
 import { minusFixed } from '../looks2d/num.js';
 import { heldToRoom } from '../profile/model.ts';
 import { tableH } from '../../layout/chart-box.ts';
+import { hvpgBesideStent } from '../../../engine/hv-flag.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -52,6 +53,8 @@ export const curveHeight = (w: number, f: number) => { const t = tableH(); retur
 function dotXY(t: CurveTool, d: Any, j: number, ls: Any[]): [number, number] | null {
   const xk = P.xKeyOf(t), xm = P.lineMeta(xk), l = ls[j];
   if (!d.fp || (P.againstOf(t) && j) || (Array.isArray(d.on) && !d.on.includes(j))) return null;
+  // (a visit with a stent in has no HVPG to put on an axis or a line: hv-flag.ts, F-17)
+  if ((xk === 'hvpg' || l.k === 'hvpg') && hvpgBesideStent(d.fp)) return null;
   const x = d.fp[xk], y = d.fp[l.k];
   return Number.isFinite(x) && Number.isFinite(y) ? [x * xm.x, y * l.x] : null;
 }

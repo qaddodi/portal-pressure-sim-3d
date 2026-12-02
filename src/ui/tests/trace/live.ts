@@ -1,7 +1,7 @@
 // The pure parts of the Over time pane that read the record and the clock: where the trace's right edge stands, the header's words and the lanes' gliding y ranges (2D pressure-time.js).
 import { fmt } from '../../charts/fmt.ts';
 import { feed, headOf } from '../feed.ts';
-import { NOT_MEASURABLE } from '../../../engine/hv-flag.ts';
+import { NOT_MEASURABLE, HV_STENTED, PSG, psgAtTarget } from '../../../engine/hv-flag.ts';
 import { hvpgWordOf, sevTok, type Range } from './model.ts';
 
 const NOT_SHOWN = '—';
@@ -12,11 +12,20 @@ export { headOf };
 export const plotWindow = (range: Range): string => (range === 'beats' ? 'Plotted: last 10 s' : range === 'minutes' ? 'Plotted: last 2 min' : 'Plotted: disease days');
 
 /** The header's readings as words: the HVPG, its band and its change over the range on screen (2D updateHero). */
-export function heroOf(hvpg: number, range: Range = 'beats', hidden: ReadonlySet<string> | null = null, measured: number | null = null) {
+export function heroOf(hvpg: number, range: Range = 'beats', hidden: ReadonlySet<string> | null = null, measured: number | null = null, ppg: number | null = null) {
+  // a stent is in: no HVPG (a measurement from before the stent is not shown either), the gradient across the stent and its target instead (hv-flag.ts PSG, F-17)
+  if (hidden?.has(HV_STENTED)) {
+    const g = ppg != null && Number.isFinite(ppg) ? +fmt(Math.max(0, ppg), 1) : null;
+    const at = g != null && psgAtTarget(g);
+    return { k: PSG.short as string, num: g == null ? NOT_SHOWN : fmt(g, 1), word: g == null ? '' : at ? PSG.ok : PSG.over, sev: g == null ? 'none' : at ? 'ok' : 'caution', delta: '', dir: '' };
+  }
   // an HVPG the case leaves unmeasured: the number of the measurement if there is one, else the dash (2D updateHero)
   // a blocked hepatic vein takes no catheter, so there is no measurement either: the word where the number would be (hidden.ts HV_BLOCKED)
-  if (hidden?.has('hvBlocked')) return { num: NOT_SHOWN, word: NOT_MEASURABLE, sev: 'none', delta: '', dir: '' };
-  if (hidden?.has('trueHVPG')) return { num: measured != null ? fmt(measured, 1) : NOT_SHOWN, word: measured != null ? 'Measured' : 'Not measured', sev: measured != null ? sevTok(measured) : 'none', delta: '', dir: '' };
+  if (hidden?.has('hvBlocked')) return { k: 'HVPG', num: NOT_SHOWN, word: NOT_MEASURABLE, sev: 'none', delta: '', dir: '' };
+  if (hidden?.has('trueHVPG')) {
+    const m = measured != null;
+    return { k: 'HVPG', num: m ? fmt(measured, 1) : NOT_SHOWN, word: m ? 'Measured' : 'Not measured', sev: m ? sevTok(measured) : 'none', delta: '', dir: '' };
+  }
   const v = Math.max(0, hvpg);
   const num = Number.isFinite(hvpg) ? fmt(v, 1) : NOT_SHOWN;
   const word = Number.isFinite(hvpg) ? hvpgWordOf(v) : '';
@@ -40,7 +49,7 @@ export function heroOf(hvpg: number, range: Range = 'beats', hidden: ReadonlySet
   }
   const flat = d == null || Math.abs(d) < 0.4;
   const delta = d == null ? '' : flat ? `Steady ${over}` : `${d > 0 ? '▲' : '▼'} ${fmt(Math.abs(d), 1)} ${over}`;
-  return { num, word, sev: Number.isFinite(hvpg) ? sevTok(v) : 'none', delta, dir: flat ? '' : d! > 0 ? 'up' : 'down' };
+  return { k: 'HVPG', num, word, sev: Number.isFinite(hvpg) ? sevTok(v) : 'none', delta, dir: flat ? '' : d! > 0 ? 'up' : 'down' };
 }
 
 /** Where the lanes' y ranges glide (2D ease(): a range is kept until the data leaves it or fills under 55% of it, then re-set with 8% room, and the drawn one glides there, τ 0.15 s). */

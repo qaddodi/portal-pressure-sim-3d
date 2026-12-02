@@ -13,7 +13,6 @@ import { camPlan } from '../src/decks/hp/cams.ts';
 import { tileKeys } from '../src/ui/deck/from2d/card-tiles.js';
 import { tileRows } from '../src/decks/hp/tiles-model.ts';
 import { useShell } from '../src/ui/shell/store.ts';
-import { pinned2D } from './two-d-pin.ts';
 import inventory from '../parity/inventory.json' with { type: 'json' };
 
 const byId = new Map(claims.map((c) => [c.id, c]));

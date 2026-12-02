@@ -175,7 +175,7 @@ function Strip({ v, metric, day, setMetric }: { v: View; metric: StripMetric; da
     p.to(to, { ms: 260, ease: easeArrive, done: () => { apply(); off(); } });
     return () => { off(); };
   }, [axis, day]);
-  const read = stripReading(v.series, metric, day);
+  const read = stripReading(v.series, metric, day, v.stentDay);
   const m = STRIP_METRICS.find((x) => x.id === metric)!;
   return (
     <div className="hs-strip">
@@ -187,7 +187,7 @@ function Strip({ v, metric, day, setMetric }: { v: View; metric: StripMetric; da
       </div>
       <div className="hs-plot">
         <Chart tag="history-strip" deps={[v, metric]} label={`${m.name} along the course`}
-          build={(c) => stripScene({ series: v.series, metric, chapters: v.chapters, marks: v.marks, meds: v.meds, full: v.full, cut: v.cut }, c)} />
+          build={(c) => stripScene({ series: v.series, metric, chapters: v.chapters, marks: v.marks, meds: v.meds, full: v.full, cut: v.cut, stentDay: v.stentDay }, c)} />
         <div className="hs-ph-span" aria-hidden="true"><div ref={head} className="hs-ph"><i /></div></div>
       </div>
       <p className="hs-read"><b ref={word}>{STORY.day(day)}</b>{read ? ` · ${m.name} ${read}` : ''}<span>{STORY.figureAt(v.hereDay, v.atToday)}</span></p>

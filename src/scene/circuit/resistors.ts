@@ -2,6 +2,7 @@
 // drawn as the 2D app's overlay painter does (stage-resistors.js resPaint): a veil over the vessel under the liver's, a solid black outline, and the line itself, which thickens
 // and warms (green, amber, red) as the resistance rises. The lines are screen-space ribbons (a width in px, a square cap), so a zigzag keeps its px sizes at every zoom; the
 // geometry is rebuilt only when the scale steps a quarter octave, the ratio changes its width or heat, or a lead moves. The reading beside each is a caption (captions.ts).
+import { ORDER } from '../compositor.ts';
 import { BufferAttribute, BufferGeometry, Group, Mesh, ShaderMaterial, Vector2, Vector3, type Color } from 'three';
 import { rawColor } from '../materials/cel.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
@@ -142,7 +143,7 @@ export class ResistorLayer {
   private alpha = 0;
   private lookId: LookId = 'light';
 
-  constructor(res?: { value: Vector2 }) { if (res) this.res = res; this.group.name = 'resistors'; this.group.renderOrder = 30; }
+  constructor(res?: { value: Vector2 }) { if (res) this.res = res; this.group.name = 'resistors'; this.group.renderOrder = ORDER.glow; }
 
   private material(): ShaderMaterial {
     return new ShaderMaterial({ name: 'circuit resistors',
@@ -152,7 +153,7 @@ export class ResistorLayer {
   }
   private mesh(g: BufferGeometry, order: number): Mesh {
     const m = new Mesh(g, this.material());
-    m.frustumCulled = false; m.renderOrder = 30 + order;
+    m.frustumCulled = false; m.renderOrder = ORDER.glow + order;
     return m;
   }
 

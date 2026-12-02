@@ -1,6 +1,7 @@
 // A device part (catheter shaft, balloon, needle, stent wire…): the scene's cel object in a device material from the 2D app's --dev-* tokens (the look's own, per look),
 // drawn in front of the anatomy it sits in (the 2D rule "devices over the vessels"): no depth test, drawn after everything else, so a catheter in a vein reads at the vein's own place
 // and keeps it as the figure turns. It can fade (alpha), for the catheter's leave and a balloon's latex.
+import { ORDER } from '../compositor.ts';
 import { Color, Vector4, type BufferGeometry, type Object3D } from 'three';
 import { CelObject, type CelShared, rawColor } from '../materials/cel.ts';
 import { INK_FS, TOON_FS } from '../materials/shaders.ts';
@@ -33,7 +34,7 @@ const FAT_TOON = `vec4 gp = projectionMatrix * mv;
   gp.xy += fatN * fatPx * 2.0 / res * gp.w;
   gl_Position = gp;`;
 /** Where devices draw: after the anatomy, in the order of their `order`. */
-export const DEVICE_RENDER_ORDER = 1000;
+export const DEVICE_RENDER_ORDER = ORDER.device;
 
 /** `tubeTones`: the vessels' own three screen-lit tones (shadow, base, lift; no rim, no glint) on a tube; by default on a tube built by `allocTube` / `mergeTubes` (a shaft, a wire, a balloon, a column), off on the spheres, cylinders and discs, which keep the world-lit bands. */
 /** A shader with its alpha swapped for the device's fade. A shader that changed under it fails here, loudly: a silent miss left a faded catheter's outline whole. */

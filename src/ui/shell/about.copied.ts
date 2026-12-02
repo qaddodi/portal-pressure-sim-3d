@@ -1,7 +1,8 @@
 // Copied from the 2D app's openAbout() and openPrivacy() (src/ui/main.js). Kept here since 28 Nov 2026: edit this file directly.
+import { expandFactsIn } from '../../clinical/expand.ts';
 export interface Node { t: string; p?: Record<string, string | boolean | number>; k?: (Node | string)[] }
 export interface Page { title: string; sub: string | null; wide: boolean; body: Node }
-export const ABOUT: Page = {
+const ABOUT_DATA: Page = {
  "title": "About the model",
  "sub": "Updated November 2026",
  "wide": true,
@@ -123,13 +124,13 @@ export const ABOUT: Page = {
      {
       "t": "li",
       "k": [
-       "TIPS 10 mm at HVPG ≈20 mmHg: PPG <12 mmHg, shunt fraction and hepatic perfusion change as expected"
+       "TIPS 10 mm at HVPG ≈20 mmHg: PPG {fact:ppg.lt-12-mmhg}, shunt fraction and hepatic perfusion change as expected"
       ]
      },
      {
       "t": "li",
       "k": [
-       "Model calibration: no variceal rupture at an HVPG <12 mmHg (a simplification: real varices can bleed <12)"
+       "Model calibration: no variceal rupture at an HVPG {fact:hvpg.lt-12-mmhg} (a simplification: real varices can bleed <12)"
       ]
      },
      {
@@ -141,7 +142,7 @@ export const ABOUT: Page = {
      {
       "t": "li",
       "k": [
-       "BRTO of a gastrorenal shunt raises portal pressure by ≥2 mmHg"
+       "BRTO of a gastrorenal shunt raises portal pressure by {fact:pressure.ge-2-mmhg}"
       ]
      },
      {
@@ -305,7 +306,7 @@ export const ABOUT: Page = {
              "class": ""
             },
             "k": [
-             "≤5 mmHg"
+             "{fact:pressure.le-5-mmhg}"
             ]
            },
            {
@@ -360,7 +361,7 @@ export const ABOUT: Page = {
              "class": ""
             },
             "k": [
-             "<6 mmHg"
+             "{fact:pressure.lt-6-mmhg}"
             ]
            },
            {
@@ -415,7 +416,7 @@ export const ABOUT: Page = {
              "class": ""
             },
             "k": [
-             "≤10 mmHg"
+             "{fact:pressure.le-10-mmhg}"
             ]
            },
            {
@@ -470,7 +471,7 @@ export const ABOUT: Page = {
              "class": ""
             },
             "k": [
-             "≥0.9 L/min and ≥15 cm/s"
+             "≥0.9 L/min and {fact:velocity.ge-15-cms}"
             ]
            },
            {
@@ -481,7 +482,7 @@ export const ABOUT: Page = {
              "class": ""
             },
             "k": [
-             "<0.9 L/min or <15 cm/s"
+             "<0.9 L/min or {fact:velocity.lt-15-cms}"
             ]
            },
            {
@@ -492,7 +493,7 @@ export const ABOUT: Page = {
              "class": ""
             },
             "k": [
-             "<9 cm/s (stasis)"
+             "{fact:velocity.lt-9-cms} (stasis)"
             ]
            },
            {
@@ -525,7 +526,7 @@ export const ABOUT: Page = {
              "class": ""
             },
             "k": [
-             ">75% of normal"
+             "{fact:share.gt-75-pct} of normal"
             ]
            },
            {
@@ -536,7 +537,7 @@ export const ABOUT: Page = {
              "class": ""
             },
             "k": [
-             "56 to 75%"
+             "{fact:share.range-56-to-75-pct}"
             ]
            },
            {
@@ -547,7 +548,7 @@ export const ABOUT: Page = {
              "class": ""
             },
             "k": [
-             "≤55%"
+             "{fact:share.le-55-pct}"
             ]
            },
            {
@@ -580,7 +581,7 @@ export const ABOUT: Page = {
              "class": ""
             },
             "k": [
-             "<10%"
+             "{fact:share.lt-10-pct}"
             ]
            },
            {
@@ -591,7 +592,7 @@ export const ABOUT: Page = {
              "class": ""
             },
             "k": [
-             "10 to 29%"
+             "{fact:share.range-10-to-29-pct}"
             ]
            },
            {
@@ -602,7 +603,7 @@ export const ABOUT: Page = {
              "class": ""
             },
             "k": [
-             "30 to 59%"
+             "{fact:share.range-30-to-59-pct}"
             ]
            },
            {
@@ -613,7 +614,7 @@ export const ABOUT: Page = {
              "class": ""
             },
             "k": [
-             "≥60%"
+             "{fact:share.ge-60-pct}"
             ]
            }
           ]
@@ -635,7 +636,7 @@ export const ABOUT: Page = {
              "class": ""
             },
             "k": [
-             "<40% of rupture threshold"
+             "{fact:share.lt-40-pct} of rupture threshold"
             ]
            },
            {
@@ -646,7 +647,7 @@ export const ABOUT: Page = {
              "class": ""
             },
             "k": [
-             "40 to 69%, or diameter ≥5 mm"
+             "{fact:share.range-40-to-69-pct}, or diameter ≥5 mm"
             ]
            },
            {
@@ -657,7 +658,7 @@ export const ABOUT: Page = {
              "class": ""
             },
             "k": [
-             "70 to 89%"
+             "{fact:share.range-70-to-89-pct}"
             ]
            },
            {
@@ -668,7 +669,7 @@ export const ABOUT: Page = {
              "class": ""
             },
             "k": [
-             "≥90%"
+             "{fact:share.ge-90-pct}"
             ]
            }
           ]
@@ -795,7 +796,7 @@ export const ABOUT: Page = {
      "class": "sub"
     },
     "k": [
-     "The guidelines grade the HVPG, not the pressure at a single vessel; the portal vein pressure rows above are the model’s own reference. HVPG ≥10 mmHg is clinically significant portal hypertension (CSPH) in cirrhosis. HVPG ≥20 mmHg is prognostic when measured during acute variceal bleeding. An HVPG of 12 mmHg is not a bleeding threshold: varices can bleed below it. After a TIPS for variceal bleeding, 12 mmHg is the reference for the directly measured portosystemic gradient."
+     "The guidelines grade the HVPG, not the pressure at a single vessel; the portal vein pressure rows above are the model’s own reference. HVPG {fact:csph.hvpg} is clinically significant portal hypertension (CSPH) in cirrhosis. HVPG ≥20 mmHg is prognostic when measured during acute variceal bleeding. An HVPG of 12 mmHg is not a bleeding threshold: varices can bleed below it. After a TIPS for variceal bleeding, 12 mmHg is the reference for the directly measured portosystemic gradient."
     ]
    },
    {
@@ -807,7 +808,7 @@ export const ABOUT: Page = {
    {
     "t": "p",
     "k": [
-     "The presentations follow Baveno VIII (J Hepatol, 2026). Where it is silent, for example on doses, the speaker notes name the source. Baveno VIII changed the recompensation criteria (>6 months, Child–Pugh A), the criteria that establish CSPH without a measured gradient (LSM ≥25 kPa in selected causes, ANTICIPATE probability ≥75%, or spleen stiffness ≥55 kPa), the window for preemptive TIPS and anticoagulation for portal vein thrombosis. A statement number in a talk (for example Baveno VIII 8.18) refers to the full text of the guideline."
+     "The presentations follow Baveno VIII (J Hepatol, 2026). Where it is silent, for example on doses, the speaker notes name the source. Baveno VIII changed the recompensation criteria ({fact:interval.gt-6-months}, Child–Pugh A), the criteria that establish CSPH without a measured gradient (LSM {fact:lsm.rulein} in selected causes, ANTICIPATE probability {fact:anticipate.rulein}, or spleen stiffness {fact:stiffness.ge-55-kpa}), the window for preemptive TIPS and anticoagulation for portal vein thrombosis. A statement number in a talk (for example Baveno VIII 8.18) refers to the full text of the guideline."
     ]
    },
    {
@@ -900,7 +901,7 @@ export const ABOUT: Page = {
      {
       "t": "li",
       "k": [
-       "Directly measured portal pressure gradient and variceal hemorrhage in patients undergoing TIPS: bleeding occurred at <12 mmHg. ",
+       "Directly measured portal pressure gradient and variceal hemorrhage in patients undergoing TIPS: bleeding occurred at {fact:gradient.lt-12-mmhg}. ",
        {
         "t": "a",
         "p": {
@@ -968,7 +969,8 @@ export const ABOUT: Page = {
   ]
  }
 };
-export const PRIVACY: Page = {
+export const ABOUT: Page = expandFactsIn(ABOUT_DATA);
+const PRIVACY_DATA: Page = {
  "title": "Privacy",
  "sub": null,
  "wide": false,
@@ -1017,3 +1019,4 @@ export const PRIVACY: Page = {
   ]
  }
 };
+export const PRIVACY: Page = expandFactsIn(PRIVACY_DATA);

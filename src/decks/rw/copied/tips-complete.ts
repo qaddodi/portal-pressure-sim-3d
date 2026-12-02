@@ -1,8 +1,9 @@
 // Copied from src/ui/decks.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck "tips-complete" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
+import { expandFactsIn } from '../../../clinical/expand.ts';
 
-export const TIPS_COMPLETE: CopiedDeck = {
+const TIPS_COMPLETE_DATA: CopiedDeck = {
  "id": "tips-complete",
  "level": "advanced",
  "title": "TIPS: indication to follow-up",
@@ -15,7 +16,7 @@ export const TIPS_COMPLETE: CopiedDeck = {
  "checks": [
   [
    "A man bleeds from varices and banding controls it. He is Child–Pugh C 11 with a bilirubin of 6 mg/dL. Does the bilirubin rule out a preemptive TIPS?",
-   "No. Once he meets the criteria, a high bilirubin and the MELD score are not absolute contraindications (Baveno VIII 5.33). Place the stent within 72 hours, ideally within 24."
+   "No. Once he meets the criteria, a high bilirubin and the MELD score are not absolute contraindications (Baveno VIII 5.33). Place the stent within {fact:tips.window.max}, ideally within 24."
   ],
   [
    "A TIPS is placed for recurrent ascites. How is the result judged?",
@@ -209,11 +210,11 @@ export const TIPS_COMPLETE: CopiedDeck = {
      },
      {
       "text": "HVPG, where measured",
-      "cut": "≥20 mmHg",
+      "cut": "{fact:tips.preemptive.hvpg}",
       "note": "not given"
      },
      {
-      "text": "Also creatinine <3 mg/dL and no heart failure",
+      "text": "Also creatinine {fact:creatinine.lt-3-mgdl} and no heart failure",
       "note": "1.1, none"
      }
     ],
@@ -222,8 +223,8 @@ export const TIPS_COMPLETE: CopiedDeck = {
    "kicker": "Choosing the patient",
    "site": "sin",
    "title": "A high bilirubin and MELD do not rule out a preemptive TIPS",
-   "line": "Place a covered TIPS within 72 hours, ideally within 24, to lower the PPG of {ppg}. Once he meets the criteria, bilirubin, MELD and age alone do not exclude it.",
-   "notes": "Baveno VIII 5.31 sets the criteria for a preemptive TIPS after esophageal or GOV1 bleeding: Child–Pugh C 10 to 13, or Child–Pugh B above 7 with active bleeding at the first endoscopy, or an HVPG of 20 mmHg or more at the time of the bleed, with a PTFE-covered stent. Figure 3 adds three conditions: age under 75, creatinine under 3 mg/dL and no heart failure, so a woman of 79 with the same Child–Pugh score is past the age limit and receives carvedilol with banding instead. Acute-on-chronic liver failure, overt encephalopathy and severe alcohol-associated hepatitis are not absolute contraindications either (5.33). If the window is missed, a TIPS within 2 weeks for Child–Pugh C or within 1 week for Child–Pugh B may still help (5.32). AASLD 2024 statement 32 gives the same Child–Pugh criteria; its text adds that mortality after an early TIPS is high when the MELD score is above 19, but still lower than with standard therapy. Statement 32 adds that if TIPS is not available locally, transfer to a center that can place one should be considered. The HVPG is a criterion here because it is measured before the stent; after the stent the reading is the PPG.",
+   "line": "Place a covered TIPS within {fact:tips.window.max}, ideally within 24, to lower the PPG of {ppg}. Once he meets the criteria, bilirubin, MELD and age alone do not exclude it.",
+   "notes": "Baveno VIII 5.31 sets the criteria for a preemptive TIPS after esophageal or GOV1 bleeding: Child–Pugh C 10 to 13, or Child–Pugh B above 7 with active bleeding at the first endoscopy, or an HVPG of {fact:hvpg.ormore-20-mmhg} or more at the time of the bleed, with a PTFE-covered stent. Figure 3 adds three conditions: age under 75, creatinine under {fact:creatinine.under-3-mgdl} and no heart failure, so a woman of 79 with the same Child–Pugh score is past the age limit and receives carvedilol with banding instead. Acute-on-chronic liver failure, overt encephalopathy and severe alcohol-associated hepatitis are not absolute contraindications either (5.33). If the window is missed, a TIPS within {fact:tips.within-2-weeks} for Child–Pugh C or within {fact:tips.within-1-week} for Child–Pugh B may still help (5.32). AASLD 2024 statement 32 gives the same Child–Pugh criteria; its text adds that mortality after an early TIPS is high when the MELD score is above 19, but still lower than with standard therapy. Statement 32 adds that if TIPS is not available locally, transfer to a center that can place one should be considered. The HVPG is a criterion here because it is measured before the stent; after the stent the reading is the PPG.",
    "ask": [
     "Which findings do not exclude a preemptive TIPS in a patient who meets the criteria?",
     "Acute-on-chronic liver failure, overt encephalopathy, a high bilirubin, the MELD score and severe alcohol-associated hepatitis (Baveno VIII 5.33)."
@@ -321,7 +322,7 @@ export const TIPS_COMPLETE: CopiedDeck = {
    "title": "Ascites that returns after every paracentesis is an indication for TIPS",
    "cite": "Baveno VIII 6.3, 6.4",
    "line": "Her ascites is {asc} with a PPG of {ppg}. Her liver, heart and kidneys pass the checks, so TIPS is considered, and discussed together with liver transplant.",
-   "notes": "Baveno VIII 6.3 grades the TIPS recommendation level 1, strong, and the joint discussion with liver transplant is 6.4. Renal function is staged first (6.9). Recurrent ascites returns on three or more occasions within 12 months despite sodium restriction and diuretics; refractory ascites cannot be mobilized, recurs early, or cannot be treated with diuretics because of their complications, as with her hyponatremia (AASLD 2021). The covered TIPS trial enrolled patients who needed repeated large-volume paracentesis; the card gives its numbers. AASLD 2021 says careful selection is the key to success: the benefit is largest in younger patients with a low MELD score, with a smaller covered stent and a complete response.",
+   "notes": "Baveno VIII 6.3 grades the TIPS recommendation level 1, strong, and the joint discussion with liver transplant is 6.4. Renal function is staged first (6.9). Recurrent ascites returns on three or more occasions within {fact:interval.within-12-months} despite sodium restriction and diuretics; refractory ascites cannot be mobilized, recurs early, or cannot be treated with diuretics because of their complications, as with her hyponatremia (AASLD 2021). The covered TIPS trial enrolled patients who needed repeated large-volume paracentesis; the card gives its numbers. AASLD 2021 says careful selection is the key to success: the benefit is largest in younger patients with a low MELD score, with a smaller covered stent and a complete response.",
    "ask": [
     "What does Baveno VIII advise for recurrent ascites, and what is discussed with it?",
     "Consider TIPS, and discuss TIPS and liver transplant together (6.3, 6.4)."
@@ -374,7 +375,7 @@ export const TIPS_COMPLETE: CopiedDeck = {
    "site": "sin",
    "title": "The stent reduces the ascites, but most portal blood now bypasses the sinusoids",
    "line": "Two months on, the ascites is {asc} and the PPG {ppg}; {shunt} of portal blood bypasses the liver, and sinusoidal flow has fallen to {liver} of normal.",
-   "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes 4 to 6 months, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A patient who has not cleared the ascites at 12 months despite a widely patent TIPS is referred for transplant evaluation. A covered stent of 8 to 10 mm gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of portal blood that bypasses the liver is called the shunt fraction.",
+   "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes {fact:interval.range-4-to-6-months}, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A patient who has not cleared the ascites at 12 months despite a widely patent TIPS is referred for transplant evaluation. A covered stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of portal blood that bypasses the liver is called the shunt fraction.",
    "ask": [
     "What does a TIPS give up to clear ascites?",
     "Sinusoidal flow: part of the portal blood bypasses the liver."
@@ -586,7 +587,7 @@ export const TIPS_COMPLETE: CopiedDeck = {
    "site": "cardiac",
    "title": "Markedly elevated right atrial pressure supports a cardiac contribution to the ascites",
    "line": "His right atrial pressure is {ra} and cardiac output {co}, with distended jugular veins and a thickened pericardium. Congestion is adding to the ascites, and a TIPS would raise venous return to a heart that is already full.",
-   "notes": "A raised right atrial pressure lifts the free and wedged hepatic vein pressures together, so the HVPG reports only the liver's share and misses the pressure the heart adds; the right atrium shows it. A high ascitic fluid protein (>2.5 g/dL) also points to a cardiac source (AASLD 2021). The same constriction is the Constrictive pericarditis patient of the model. With the stent the model shows the first day, when portal blood reaches the right atrium without passing the liver. In the weeks after, the ascites drains and the right atrium falls, but it stays high. A congested heart is treated first, and for constrictive pericarditis that is pericardiectomy (EASL 2025 asks for a hemodynamic study when constriction is suspected). Baveno VIII 6.5 names cardiac failure with encephalopathy as the risk of overshunting, Figure 3 lists no heart failure among the conditions for a preemptive TIPS, and AASLD 2021 lists cardiopulmonary insufficiency among the risks of complications. In a normal heart the first days with the stent also raise the right atrial pressure and the cardiac output, and both settle as the ascites clears. None of the guidelines gives a right atrial pressure above which a TIPS is refused; the tile's rating is the app's own. The right atrial pressure alone does not show that the ascites is only cardiac: his cirrhosis adds a sinusoidal part, which is why the hemodynamic study and the echocardiogram decide, not one number.",
+   "notes": "A raised right atrial pressure lifts the free and wedged hepatic vein pressures together, so the HVPG reports only the liver's share and misses the pressure the heart adds; the right atrium shows it. A high ascitic fluid protein ({fact:protein.gt-2p5-gdl}) also points to a cardiac source (AASLD 2021). The same constriction is the Constrictive pericarditis patient of the model. With the stent the model shows the first day, when portal blood reaches the right atrium without passing the liver. In the weeks after, the ascites drains and the right atrium falls, but it stays high. A congested heart is treated first, and for constrictive pericarditis that is pericardiectomy (EASL 2025 asks for a hemodynamic study when constriction is suspected). Baveno VIII 6.5 names cardiac failure with encephalopathy as the risk of overshunting, Figure 3 lists no heart failure among the conditions for a preemptive TIPS, and AASLD 2021 lists cardiopulmonary insufficiency among the risks of complications. In a normal heart the first days with the stent also raise the right atrial pressure and the cardiac output, and both settle as the ascites clears. None of the guidelines gives a right atrial pressure above which a TIPS is refused; the tile's rating is the app's own. The right atrial pressure alone does not show that the ascites is only cardiac: his cirrhosis adds a sinusoidal part, which is why the hemodynamic study and the echocardiogram decide, not one number.",
    "ask": [
     "Why does a TIPS add load to a failing heart?",
     "It returns portal blood straight to the right atrium, so venous return and preload rise."
@@ -694,11 +695,11 @@ export const TIPS_COMPLETE: CopiedDeck = {
    "kicker": "Placing the stent",
    "site": "sin",
    "title": "After a TIPS, the gradient read is the PPG: portal vein minus IVC",
-   "line": "The catheter reads the portal pressure through the 8 mm stent, then the IVC pressure. For a variceal bleed the reference is {<12 mmHg}.",
+   "line": "The catheter reads the portal pressure through the 8 mm stent, then the IVC pressure. For a variceal bleed the reference is {fact:pressure.lt-12-mmhg|pill}.",
    "notes": "Press Next to take the measurement. The HVPG is not used after a TIPS. AASLD 2024 does not require a nonselective beta-blocker after a TIPS once the portosystemic gradient is below the variceal reference (stated for gastric varices). For ascites no gradient target is set: Baveno VIII judges the response, with the smallest diameter that works (6.5, 6.6). Baveno VIII Table 3 adds that the immediate reading can be changed by anesthesia, vasoactive drugs or hemodynamic instability, so a measurement in a stable, nonsedated patient better reflects the long-term value. After a preemptive TIPS no further measures to prevent rebleeding are needed (AASLD 2024).",
    "ask": [
     "After a TIPS placed for variceal bleeding, which gradient is read, and what is the reference?",
-    "The PPG, the portal vein pressure minus the IVC pressure: <12 mmHg. It is not the HVPG, and not the pressure drop across the stent."
+    "The PPG, the portal vein pressure minus the IVC pressure: {fact:pressure.lt-12-mmhg}. It is not the HVPG, and not the pressure drop across the stent."
    ]
   },
   {
@@ -749,9 +750,9 @@ export const TIPS_COMPLETE: CopiedDeck = {
    "site": "sin",
    "title": "Dilate the stent only as far as the ascites requires",
    "line": "At 12 mm the PPG is {ppg} and sinusoidal flow is {liver} of normal, with diminishing returns per millimeter. Baveno VIII advises stepwise dilation only if ascites persists.",
-   "notes": "Post-TIPS hepatic encephalopathy is more common with larger stents, older age and prior encephalopathy; liver failure is the feared complication when hepatic reserve is poor, as is heart failure. Baveno VIII aims for the smallest diameter that gives an adequate response (6.5); the stepwise dilation is 6.6. AASLD 2021 prefers a small-diameter covered stent, under 10 mm, because stents of 8 to 10 mm gave less encephalopathy without losing control of the ascites. Persistent hepatic encephalopathy can be treated by TIPS reduction. On the figure, colored by flow, the stent carries far more blood than the sinusoids. (Baveno VIII 6.5, 6.6.)",
+   "notes": "Post-TIPS hepatic encephalopathy is more common with larger stents, older age and prior encephalopathy; liver failure is the feared complication when hepatic reserve is poor, as is heart failure. Baveno VIII aims for the smallest diameter that gives an adequate response (6.5); the stepwise dilation is 6.6. AASLD 2021 prefers a small-diameter covered stent, under 10 mm, because stents of {fact:tips.stent.range} gave less encephalopathy without losing control of the ascites. Persistent hepatic encephalopathy can be treated by TIPS reduction. On the figure, colored by flow, the stent carries far more blood than the sinusoids. (Baveno VIII 6.5, 6.6.)",
    "ask": [
-    "Why are TIPS stents often left at 8 to 10 mm?",
+    "Why are TIPS stents often left at {fact:tips.stent.range}?",
     "To lower the gradient enough while preserving hepatic portal perfusion and limiting the risk of hepatic encephalopathy and heart failure."
    ]
   },
@@ -774,7 +775,7 @@ export const TIPS_COMPLETE: CopiedDeck = {
    "site": "sin",
    "title": "Every shunt trades a lower PPG for less sinusoidal flow",
    "line": "From {ppg}, a drug lowers the PPG slightly and preserves sinusoidal flow. Each shunt lowers the PPG further and diverts more of that flow.",
-   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current position. The drugs move him a little, down and slightly to the left. With a TIPS, a mesocaval shunt or a portocaval shunt, he lands well below the 12 mmHg line with sinusoidal flow <55% of normal and almost all portal flow bypassing the liver. A larger stent lies further down and to the left than a smaller one. Dot size reflects the share of portal flow that bypasses the liver. These are the model's numbers for one patient, not trial results. The surgical shunts are in the TIPS and shunts talk.",
+   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current position. The drugs move him a little, down and slightly to the left. With a TIPS, a mesocaval shunt or a portocaval shunt, he lands well below the {fact:pressure.cutoff-12-mmhg} line with sinusoidal flow {fact:flow.lt-55-pct} of normal and almost all portal flow bypassing the liver. A larger stent lies further down and to the left than a smaller one. Dot size reflects the share of portal flow that bypasses the liver. These are the model's numbers for one patient, not trial results. The surgical shunts are in the TIPS and shunts talk.",
    "ask": [
     "Which treatment on the chart lowers the PPG the most, and what does it cost?",
     "The portocaval shunt: it lowers the PPG the most, and all portal flow bypasses the liver."
@@ -1193,8 +1194,8 @@ export const TIPS_COMPLETE: CopiedDeck = {
    "kicker": "After the stent",
    "title": "Doppler samples the stent at three points, and a baseline study anchors the follow-up",
    "cite": "Conventional Doppler criteria, not in Baveno VIII",
-   "line": "Sample the portal end, the middle and the hepatic vein end. A velocity {<90 cm/s} or {>190 cm/s}, or a change of 50 cm/s from baseline, suggests stenosis.",
-   "notes": "The baseline study is done in the first weeks after placement. The portal end is called proximal and the hepatic vein end distal. In shunts confirmed patent at venography, mean peak velocities were about 140 cm/s proximally, 150 to 185 cm/s mid stent and 140 to 170 cm/s distally (Mitchell et al., 2025). These cut-offs were derived from bare stents; covered stents develop stenosis far less often, so the change from the baseline study carries more weight. Neither Baveno VIII nor AASLD 2024 gives Doppler cut-offs. AASLD 2021: the follow-up Doppler of an asymptomatic patient with a covered stent probably has little therapeutic impact, and surveillance is suggested after a revision or in a prothrombotic state. Tap Proximal, Mid or Distal to move the Doppler gate. The aliasing, the main portal vein and the branch directions are in the Doppler after TIPS talk.",
+   "line": "Sample the portal end, the middle and the hepatic vein end. A velocity {fact:velocity.lt-90-cms|pill} or {fact:velocity.gt-190-cms|pill}, or a change of 50 cm/s from baseline, suggests stenosis.",
+   "notes": "The baseline study is done in the first weeks after placement. The portal end is called proximal and the hepatic vein end distal. In shunts confirmed patent at venography, mean peak velocities were about 140 cm/s proximally, {fact:velocity.range-150-to-185-cms} mid stent and {fact:stent.range-140-to-170-cms} distally (Mitchell et al., 2025). These cut-offs were derived from bare stents; covered stents develop stenosis far less often, so the change from the baseline study carries more weight. Neither Baveno VIII nor AASLD 2024 gives Doppler cut-offs. AASLD 2021: the follow-up Doppler of an asymptomatic patient with a covered stent probably has little therapeutic impact, and surveillance is suggested after a revision or in a prothrombotic state. Tap Proximal, Mid or Distal to move the Doppler gate. The aliasing, the main portal vein and the branch directions are in the Doppler after TIPS talk.",
    "ask": [
     "Where along the stent is the velocity measured?",
     "At the portal end (proximal), in the middle (mid) and at the hepatic vein end (distal)."
@@ -1296,7 +1297,7 @@ export const TIPS_COMPLETE: CopiedDeck = {
    ],
    "kicker": "After the stent",
    "title": "A stenosed stent shows low velocity with a focal jet, and venography with a gradient decides",
-   "line": "At 6 months, {asc} of ascites has reaccumulated. In this case the jet at the stenosis is {>190 cm/s} and the rest of the stent {<90 cm/s}; Doppler criteria vary, and venography with pressure measurements evaluates a suspected dysfunction (PPG {ppg}).",
+   "line": "At 6 months, {asc} of ascites has reaccumulated. In this case the jet at the stenosis is {fact:velocity.gt-190-cms|pill} and the rest of the stent {fact:stent.lt-90-cms|pill}; Doppler criteria vary, and venography with pressure measurements evaluates a suspected dysfunction (PPG {ppg}).",
    "notes": "Stenosis usually develops at the hepatic vein end of the stent, or in the hepatic vein beyond it, often from intimal hyperplasia at the junction of the stent and the hepatic vein. Doppler localizes the stenosis by its jet: the highest of the three velocities, with low velocity on either side, which is why all three points are sampled. The gradient rises again and the indication for the TIPS recurs: ascites, or varices that can bleed. Doppler raises the suspicion; it does not settle it. AASLD 2021: if ascites recurs after initial clearance, a TIPS venogram should be considered and the stent revised if a stenosis is found, with periodic Doppler surveillance in those patients; because Doppler can miss a stenosis, venography is considered in persistent or recurrent ascites even when the Doppler is unremarkable. A stenosed stent is treated with balloon angioplasty or a new stent, and the gradient is measured again. The model draws the stenosis as one short segment, about 1 cm long; in patients it can be longer or lie in the hepatic vein beyond the stent. Tap Proximal, Mid or Distal to move the stenosis along the stent; Dilated shows the stent after angioplasty. The velocities on this slide are this case's findings, not thresholds that every center uses.",
    "ask": [
     "TIPS velocities are 60 cm/s proximally, 240 cm/s mid stent and 65 cm/s distally. Where is the stenosis?",
@@ -1335,7 +1336,7 @@ export const TIPS_COMPLETE: CopiedDeck = {
    "kicker": "After the stent",
    "title": "As the stent narrows, the PPG climbs back and the original indication returns",
    "line": "As the stent narrows the PPG climbs back past the {12 mmHg} variceal reference, and the indication returns. At 65% stenosis it is {ppg}. Doppler screens; venography confirms.",
-   "notes": "Each point is the same patient with slightly more stenosis, the PPG and mean main portal vein velocity plotted against the degree of stenosis. The ring is the 65% stenosis of the slide before. The returning indication is ascites or variceal bleeding, and on Doppler there is a change from the baseline study. Covered stents have lessened the incidence of TIPS dysfunction significantly (AASLD 2021); dysfunction is treated at TIPS venography, with angioplasty or a new stent. After a TIPS for gastric varices, AASLD 2024 does not require a beta-blocker once the gradient is under 12 mmHg; Baveno VIII sets no gradient for ascites. On Doppler, a slower main portal vein (conventionally under 30 cm/s, or a clear fall from the baseline study) and intrahepatic portal branches that flow toward the liver again instead of toward the stent also suggest dysfunction; these are conventional criteria, in neither Baveno VIII nor AASLD 2024. The velocities are the model's means. (AASLD 2024; AASLD 2021; McNaughton and Abu-Yousef 2011.)",
+   "notes": "Each point is the same patient with slightly more stenosis, the PPG and mean main portal vein velocity plotted against the degree of stenosis. The ring is the 65% stenosis of the slide before. The returning indication is ascites or variceal bleeding, and on Doppler there is a change from the baseline study. Covered stents have lessened the incidence of TIPS dysfunction significantly (AASLD 2021); dysfunction is treated at TIPS venography, with angioplasty or a new stent. After a TIPS for gastric varices, AASLD 2024 does not require a beta-blocker once the gradient is under {fact:gradient.under-12-mmhg}; Baveno VIII sets no gradient for ascites. On Doppler, a slower main portal vein (conventionally under {fact:velocity.under-30-cms}, or a clear fall from the baseline study) and intrahepatic portal branches that flow toward the liver again instead of toward the stent also suggest dysfunction; these are conventional criteria, in neither Baveno VIII nor AASLD 2024. The velocities are the model's means. (AASLD 2024; AASLD 2021; McNaughton and Abu-Yousef 2011.)",
    "ask": [
     "In a patient with a TIPS, ascites recurs. What returns to the stent, and what confirms the cause?",
     "The PPG climbs as the stent narrows; TIPS venography with the gradient confirms it, and Doppler only screens."
@@ -1500,7 +1501,7 @@ export const TIPS_COMPLETE: CopiedDeck = {
    "kicker": "Summary",
    "title": "A stent trades PPG for sinusoidal flow, and every later decision moves one against the other",
    "line": "Every shunt lowers the gradient by diverting portal flow from the liver. A wider stent diverts more; a reduced or narrowed one gives flow back and the PPG returns.",
-   "notes": "Five states of decompensated cirrhosis, each from its slide; the stenosis row is the Doppler patient, whose circulation is more hyperdynamic. In the table an 8 mm stent takes the PPG below 12 mmHg and a 12 mm stent only a little lower, while a short 6 mm waist in a 10 mm stent leaves it about as open as an 8 mm one; a narrowed stent lets the PPG climb toward where it started. The last column is the model's index of encephalopathy risk, not a clinical score. The DIPS patient has Budd–Chiari syndrome and a table of her own in that talk.",
+   "notes": "Five states of decompensated cirrhosis, each from its slide; the stenosis row is the Doppler patient, whose circulation is more hyperdynamic. In the table an 8 mm stent takes the PPG below {fact:ppg.below-12-mmhg} and a 12 mm stent only a little lower, while a short 6 mm waist in a 10 mm stent leaves it about as open as an 8 mm one; a narrowed stent lets the PPG climb toward where it started. The last column is the model's index of encephalopathy risk, not a clinical score. The DIPS patient has Budd–Chiari syndrome and a table of her own in that talk.",
    "ask": [
     "What does every portosystemic shunt trade?",
     "A lower portal pressure gradient against less hepatic portal perfusion and more hepatic encephalopathy."
@@ -1511,3 +1512,4 @@ export const TIPS_COMPLETE: CopiedDeck = {
  "short": "TIPS: indication to follow-up",
  "head": "TIPS course"
 };
+export const TIPS_COMPLETE: CopiedDeck = expandFactsIn(TIPS_COMPLETE_DATA);

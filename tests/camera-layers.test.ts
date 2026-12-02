@@ -1,12 +1,12 @@
 // "When I click on the tips, the whole figure is glowing" (owner, 26 Nov). ROOT CAUSE: the vessels' glow mask pass and the organ veil's map both used camera layer 3 (and the organs' glow mask and the veil's
-// "behind" mask both used 4), so every organ's fill, which lives on the veil's layers, was drawn into the glow's mask as soon as any vessel was lit: a halo round every organ. One registry (layers.ts), all different.
+// "behind" mask both used 4), so every organ's fill, which lives on the veil's layers, was drawn into the glow's mask as soon as any vessel was lit: a halo round every organ. One registry (compositor.ts), all different.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import type { Object3D } from 'three';
 import { organsReady, setOrganData } from '../src/scene/organs/meshes.ts';
 import { CelScene } from '../src/scene/scene.ts';
-import { CAMERA_LAYERS, GLOW_LAYER, ORGAN_GLOW_LAYER, ORGAN_MAP_LAYER, ORGAN_BACK_LAYER } from '../src/scene/layers.ts';
+import { CAMERA_LAYERS, GLOW_LAYER, ORGAN_GLOW_LAYER, ORGAN_MAP_LAYER, ORGAN_BACK_LAYER } from '../src/scene/compositor.ts';
 import { GLOW_LAYER as GLOW_LAYER_RE, ORGAN_GLOW_LAYER as ORGAN_GLOW_LAYER_RE } from '../src/scene/glow.ts';
 import { FAINT_ONLY_LAYER } from '../src/scene/vessels/vessel-object.ts';
 

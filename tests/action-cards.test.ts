@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 import { partOf } from '../src/engine/hales/portal/topology.js';
 import { cardFor, normalizeSel, type Card, type Verb } from '../src/ui/action/cards.ts';
 import type { Env } from '../src/ui/action/read.ts';
-import { EI } from '../src/ui/action/read.ts';
+import { EI, SPAN_HVPG } from '../src/ui/action/read.ts';
+import { stentedBy, PSG } from '../src/engine/hv-flag.ts';
 import type { Sel } from '../src/ui/action/selection.ts';
 import { frameByIds } from './frame-by-id.ts';
 
@@ -114,7 +115,9 @@ for (const id of fx.presets as string[]) {
       else assert.equal(card.noValue, true, `${w} has no value`);
       assert.deepEqual(card.status ? card.status(env) : null, r.status ? r.status : null, `${w} status`);
       // (2D's span never swaps its ends for a vessel that runs backward: the `else` of that line sits inside its comment, so it keeps the last card's. 3D does what the comment says.)
-      if (r.span && !DEPARTED[keyOf(c.sel)]?.['*'] && ((env.f.Qf ?? env.f.Q)[(card as Card).edge ? EI[card.edge!]! : 0]! >= -0.01 || !card.edge)) { const s = card.span!.at(env); near(s.a, r.span.a, `${w} span a`); near(s.b, r.span.b, `${w} span b`); near(s.d, r.span.d, `${w} span d`); assert.equal(s.ok, r.span.ok, `${w} span ok`); }
+      if (r.span && !DEPARTED[keyOf(c.sel)]?.['*'] && ((env.f.Qf ?? env.f.Q)[(card as Card).edge ? EI[card.edge!]! : 0]! >= -0.01 || !card.edge)) { const s = card.span!.at(env); near(s.a, r.span.a, `${w} span a`); near(s.b, r.span.b, `${w} span b`); near(s.d, r.span.d, `${w} span d`); // (the one departure of the F-17 ruling, 2 Dec 2026: 2D shows the liver's HVPG span beside a TIPS, this app hides it and says where to look)
+        const stent = !!env.p && stentedBy(env.p) && card.span === SPAN_HVPG;
+        if (stent) { assert.equal(s.ok, false, `${w} span ok (a stent is in: no HVPG)`); assert.equal(s.gone, PSG.instead); } else assert.equal(s.ok, r.span.ok, `${w} span ok`); }
       r.verbs.filter((fv: J) => fv.type !== 'dye').forEach((fv: J, i: number) => {
         const v = card.verbs[i] as Verb & J, x = `${w} verb ${i} (${fv.type} ${fv.id ?? ''})`;
         if (v.type === 'read' || v.type === 'stat') assert.equal(v.value(env), fv.value, x);

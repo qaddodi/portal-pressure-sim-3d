@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { pinned2D } from './two-d-pin.ts';
 import * as P0 from '../src/ui/charts/curve/curve-pure.generated.js';
 import * as C0 from '../src/ui/charts/curve/course-pure.generated.js';
 import { curveFrame, curveGeo, withAtX } from '../src/ui/charts/curve/frame.ts';

@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
-import { pinned2D } from './two-d-pin.ts';
 import { CORNERS, freeSpots as free2D, hit } from '../src/ui/shell/credit-spots.copied.js';
 type Spot = { x: number; y: number } | null;
 const freeSpots = free2D as (fig: unknown, obs: unknown[], w: number, h: number, o: unknown) => Record<string, Spot>;

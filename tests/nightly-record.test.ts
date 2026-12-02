@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { CORE_CHECKS, KEEP_ROWS, addRow, easternOf, renderRecord, rowOf } from '../scripts/nightly-record.mjs';
 
 const allOk = Object.fromEntries(CORE_CHECKS.map((c) => [c.file, { ok: true, seconds: 3 }]));
-const status = (failing: number, commit = 'abc12345', date = '2026-11-29T04:10:00Z') => ({ commit, date, total: 1200, failing, minutes: 41, failures: failing ? [{ file: 'tests/x.test.ts', line: 7, name: 'a > b' }] : [] });
+const status = (failing: number, commit = 'abc12345', date = '2026-11-29T04:10:00Z') => ({ commit, date, total: 1200, failing, minutes: 41, skipped: 1, unexpectedSkipsTotal: 0, unexpectedSkips: [], failures: failing ? [{ file: 'tests/x.test.ts', line: 7, name: 'a > b' }] : [] });
 
 test('a night is green only when every core check passed and the full suite had 0 failing', () => {
   assert.equal(rowOf(allOk, status(0)).result, 'green');
@@ -13,6 +13,20 @@ test('a night is green only when every core check passed and the full suite had 
   assert.equal(rowOf({ ...allOk, [CORE_CHECKS[2]!.file]: { ok: false, seconds: 1 } }, status(0)).result, 'red', 'a core check that failed makes the night red');
   assert.equal(rowOf({}, status(0)).result, 'red', 'no core result is no pass');
   assert.equal(rowOf(allOk, null as never).result, 'red', 'no full-suite result is no pass');
+});
+
+test('a night with a skip the allow-list does not name is red, and so is one that cannot say (a gate that skipped did not run)', () => {
+  const skipped = { ...status(0), skipped: 2, unexpectedSkipsTotal: 1, unexpectedSkips: [{ file: 'tests/glsl-compile.test.ts', name: 'vessel compiles', reason: 'glslang is not installed' }] };
+  const row = rowOf(allOk, skipped);
+  assert.equal(row.result, 'red');
+  assert.equal(row.unexpectedSkips, 1);
+  const { skipped: _s, unexpectedSkipsTotal: _u, unexpectedSkips: _l, ...old } = status(0);
+  assert.equal(rowOf(allOk, old).result, 'red', 'a status that records no skips vouches for nothing');
+  const md = renderRecord([row]);
+  assert.ok(md.includes('1 UNEXPECTED'), md);
+  const at = md.indexOf('Skipped in the latest night, and not allowed to (1)');
+  assert.ok(at >= 0 && md.indexOf('tests/glsl-compile.test.ts', at) > at && md.indexOf('glslang is not installed', at) > at, md);
+  assert.ok(renderRecord([rowOf(allOk, status(0))]).includes('| 1 |\n'), 'an allowed skip is counted and not a failure');
 });
 
 test('the record keeps the newest first, one row for a night and a commit, and at most KEEP_ROWS', () => {

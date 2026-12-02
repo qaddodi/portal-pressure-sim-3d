@@ -1,27 +1,21 @@
 {
-  "commit": "ded4d3a1",
-  "date": "2026-12-01T08:21:16.005Z",
-  "total": 6842,
-  "failing": 12,
+  "commit": "552adb28",
+  "date": "2026-12-02T08:21:35.581Z",
+  "total": 7306,
+  "failing": 8,
   "minutes": 33,
-  "failuresTotal": 12,
+  "failuresTotal": 8,
   "failures": [
     {
-      "file": "tests/b11-endo.test.ts",
-      "line": 102,
-      "name": "Wall mechanics is built: the stub is gone and its layout, words and rules are the 2D copies",
+      "file": "tests/card-occ.test.ts",
+      "line": 15,
+      "name": "the note rides above the card by `translate` (it glides with the card), its transition names translate and never bottom, and its rect for the figure's names includes the lift",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/b11-panes-2d.test.ts",
-      "line": 40,
-      "name": "every pane's view is 2D's .instrument-view with its data-pane, and its switch is 2D's .pressure-switch of .ps-btn, before the view",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/controls-effect-c.test.ts",
-      "line": 6,
-      "name": "share 3: every button and slider changes what the slide shows (tips-complete, lobule)",
+      "file": "tests/card-occ.test.ts",
+      "line": 24,
+      "name": "the zoom pill rides above the card as it does above a Tests sheet",
       "kind": "testCodeFailure"
     },
     {
@@ -31,9 +25,15 @@
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/labels-everywhere.test.ts",
-      "line": 83,
-      "name": "organ names on a vessel line: the count of the approved placement may only go down (a question for Mohammad whether they give way)",
+      "file": "tests/no-pop.test.ts",
+      "line": 17,
+      "name": "(a) hidden, style.display, style.visibility and .remove() only in fade.tsx or the listed files, and the counts only go down",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/no-pop.test.ts",
+      "line": 47,
+      "name": "(b) a 3D-owned `display: none` under a state selector has an opacity ease on that class, or is listed",
       "kind": "testCodeFailure"
     },
     {
@@ -43,39 +43,15 @@
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/organ-veil.test.ts",
-      "line": 54,
-      "name": "every program that draws a vessel's body takes the veil through the one chunk, the same way; no program of the figure blends the veil",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/smooth-calibre.test.ts",
-      "line": 40,
-      "name": "a vein into the cava takes the cava's opacity at its wall and is cut along it; every hepatic and renal vein is wired the same way",
-      "kind": "testCodeFailure"
-    },
-    {
       "file": "tests/source-grep-ratchet.test.ts",
       "line": 15,
       "name": "the repo stays inside the allowance (tests/source-grep-allow.json only goes down; a listed-nowhere test file has none)",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/state-wiring.test.ts",
-      "line": 105,
-      "name": "G4: the shell Figure has no write-only key, and none of its keys is a twin of a Blood switch (W2)",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/tiles-2d.test.ts",
-      "line": 87,
-      "name": "landmark-trials: every tile of every slide is the 2D app's (name, number, unit, rating word and colour, scale bar, \"from\" line), on the 2D engine's numbers",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/vessels-opaque.test.ts",
-      "line": 36,
-      "name": "a fade zone is an opacity ramp 1 to 0 at the end, the outline fading with it, and the tube keeps its full width (no taper)",
+      "file": "tests/webgl-budget.test.ts",
+      "line": 20,
+      "name": "only the charts' drawer asks a canvas for a WebGL context, or makes an OffscreenCanvas",
       "kind": "testCodeFailure"
     }
   ]

@@ -28,7 +28,7 @@ import { SinusoidView } from '../sinusoid/index.ts';
 import { ProcedureLayer } from '../procedures/layer.ts';
 import { DiseaseLayer } from '../disease/index.ts';
 import { ProbeLayer } from '../devices/probes/layer.ts';
-import { VESSEL_LAYER, inVesselPass } from '../layers.ts';
+import { VESSEL_LAYER, inVesselPass } from '../compositor.ts';
 import type { EusDrive } from '../devices/probes/scope.ts';
 import { probeCards } from '../devices/probes/cards.ts';
 import { probeAvoid } from '../labels/probe-boxes.ts';

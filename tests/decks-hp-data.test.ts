@@ -14,7 +14,6 @@ import { camPlan, sceneX, sceneY, PLATE } from '../src/decks/hp/cams.ts';
 import { REGIONS } from '../src/decks/hp/regions.copied.ts';
 import { tokensOf } from '../src/decks/hp/numbers.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
-import { pinned2D } from './two-d-pin.ts';
 import { playOrder } from '../scripts/play-order.mjs';
 import { OWN_3D_SLIDES } from '../src/parity/own-slides.ts';
 

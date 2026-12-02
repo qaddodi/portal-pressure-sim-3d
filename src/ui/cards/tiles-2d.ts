@@ -9,7 +9,7 @@ import { bpText } from '../tests/copied/vital-read.copied.js';
 import { fmt, NOT_SHOWN } from '../charts/fmt.ts';
 import type { CopiedSlide } from '../../decks/hp/types.ts';
 import { changes } from '../../decks/hp/numbers.ts';
-import { NOT_MEASURABLE, hvpgNotMeasurable, readingNotMeasurable, varixFloorWord } from '../cuts.ts';
+import { NOT_MEASURABLE, PSG, hvpgBesideStent, hvpgNotMeasurable, readingNotMeasurable, varixFloorWord } from '../cuts.ts';
 
 export type Fp = Record<string, number | null | undefined>;
 
@@ -94,12 +94,14 @@ export function tileView(k: string, f: Fp, o: { ref?: Fp | null; key?: boolean; 
   const none = cls == null && (k === 'saag' || k === 'tp');
   // (the HVPG of a blocked hepatic vein is a word, in no band: no number, no needle on the bar, no rating, no change; ui/cuts.ts)
   const nm = readingNotMeasurable(k, f);
-  const on = !none && !nm && f[k] != null;
+  // (a stent is in: the HVPG is hidden and the gradient across the stent, this patient's PPG, is the PSG: hv-flag.ts PSG, F-17)
+  const st = k === 'hvpg' && hvpgBesideStent(f), psg = k === 'ppg' && hvpgBesideStent(f);
+  const on = !none && !nm && !st && f[k] != null;
   const x = T.x ?? 1, dg = T.d ?? 1;
   const r0 = k === 'hvpgFall' ? null : ref?.[k];
   const ok = on && r0 != null;
   // (the number's place keeps its dash and the rating's place says why, as the Tests readouts do: no word the size of a number to fit in a tile)
-  const text = nm || none ? NOT_SHOWN : tileVal(k, f[k], f);
+  const text = nm || st || none ? NOT_SHOWN : tileVal(k, f[k], f);
   let delta = '';
   if (k === 'hvpgFall') delta = f.respFrom == null ? '' : `from ${fmt(f.respFrom, 1)} mmHg`;
   else if (ok && f[k] != null) {
@@ -116,9 +118,10 @@ export function tileView(k: string, f: Fp, o: { ref?: Fp | null; key?: boolean; 
     was: ok ? at(k, r0!, f) : null,
   } : null;
   return {
-    k, name: T.t, short: T.n ?? null, unit: none || nm || varixFloorWord(k, f[k]) ? '' : T.u, pct: T.u === '%', text, none: none || nm, rate: nm ? 'none' : cls || (none ? 'none' : 'plain'),
-    word: nm ? NOT_MEASURABLE : word, key: !!o.key, bar, delta,
-    head: { name: T.n || T.t, text: nm ? NOT_MEASURABLE : text, unit: none || nm || varixFloorWord(k, f[k]) ? '' : T.u },
+    k, name: psg ? PSG.name : T.t, short: psg ? PSG.short : T.n ?? null, unit: none || nm || st || varixFloorWord(k, f[k]) ? '' : T.u, pct: T.u === '%', text, none: none || nm || st,
+    rate: nm || st ? 'none' : cls || (none ? 'none' : 'plain'),
+    word: nm ? NOT_MEASURABLE : st ? PSG.instead : word, key: !!o.key, bar: st ? null : bar, delta: st ? '' : delta,
+    head: { name: psg ? PSG.short : T.n || T.t, text: nm ? NOT_MEASURABLE : text, unit: none || nm || st || varixFloorWord(k, f[k]) ? '' : T.u },
   };
 }
 

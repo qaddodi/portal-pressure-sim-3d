@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/ of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The deck as the 2D app holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
+import { expandFactsIn } from '../../clinical/expand.ts';
 
-export const CIRCUIT: CopiedDeck = {
+const CIRCUIT_DATA: CopiedDeck = {
  "id": "circuit",
  "level": "foundation",
  "title": "Portal pressure as a circuit",
@@ -127,7 +128,7 @@ export const CIRCUIT: CopiedDeck = {
    "kicker": "The circuit",
    "title": "Most of the pressure drop is across the splanchnic arterioles",
    "line": "Most of the arterial pressure is dissipated across the splanchnic arterioles; a healthy liver adds a drop of only a few mmHg.",
-   "notes": "Mean arterial pressure (MAP) is about 90 mmHg; portal vein pressure is <10 mmHg. The splanchnic arterioles also regulate portal inflow. Normal sinusoids are wide and numerous, so the HVPG is 1 to 5 mmHg.",
+   "notes": "Mean arterial pressure (MAP) is about 90 mmHg; portal vein pressure is {fact:pressure.lt-10-mmhg}. The splanchnic arterioles also regulate portal inflow. Normal sinusoids are wide and numerous, so the HVPG is {fact:hvpg.range-1-to-5-mmhg}.",
    "ask": [
     "Which resistance regulates portal inflow?",
     "The splanchnic arterioles: they are the largest resistance upstream of the portal vein."
@@ -184,7 +185,7 @@ export const CIRCUIT: CopiedDeck = {
    "kicker": "The circuit",
    "title": "A meal raises portal flow but barely changes the gradient",
    "line": "A healthy liver offers very little resistance, so even a large rise in flow adds little pressure (gradient = flow × resistance).",
-   "notes": "In humans portal flow rises by 40 to 80% after a meal; the model shows a rise of about 50%. This is the Q term. The same meal in cirrhosis follows two slides later. The meal plays over a few seconds, for the 30 minutes it takes in a patient, without advancing the disease.",
+   "notes": "In humans portal flow rises by {fact:flow.range-40-to-80-pct} after a meal; the model shows a rise of about 50%. This is the Q term. The same meal in cirrhosis follows two slides later. The meal plays over a few seconds, for the 30 minutes it takes in a patient, without advancing the disease.",
    "ask": [
     "Why does a meal barely change portal pressure in a healthy liver?",
     "The extra flow crosses a very low resistance."
@@ -417,7 +418,7 @@ export const CIRCUIT: CopiedDeck = {
    "site": "sin",
    "title": "TIPS lowers the gradient by bypassing the liver",
    "line": "A covered stent in parallel with the sinusoids has far lower resistance than they or any collateral, so it carries most portal flow: the PPG falls from {ppg@parallel} without a stent to {ppg}.",
-   "notes": "Covered stents are 8 to 10 mm wide. The gradient falls to <12 mmHg; the cost is reduced hepatic portal perfusion and a risk of hepatic encephalopathy. An 8 mm stent balances the two. The chart draws the PPG and the sinusoidal flow at each stent width, and the ring is this stent: the wider the stent, the lower the PPG and the less blood the liver receives. Drag Stent width and the ring follows.",
+   "notes": "Covered stents are {fact:tips.stent.range} wide. The gradient falls to {fact:gradient.lt-12-mmhg}; the cost is reduced hepatic portal perfusion and a risk of hepatic encephalopathy. An 8 mm stent balances the two. The chart draws the PPG and the sinusoidal flow at each stent width, and the ring is this stent: the wider the stent, the lower the PPG and the less blood the liver receives. Drag Stent width and the ring follows.",
    "ask": [
     "What is the cost of TIPS to the liver?",
     "Most of its portal perfusion; splanchnic blood and its ammonia now bypass hepatic clearance and reach the systemic circulation."
@@ -625,3 +626,4 @@ export const CIRCUIT: CopiedDeck = {
   }
  ]
 };
+export const CIRCUIT: CopiedDeck = expandFactsIn(CIRCUIT_DATA);

@@ -1,0 +1,4 @@
+{
+ "_note": "Test files that may skip in the full run, with the reason. Any other skip is an UNEXPECTED SKIP and turns the night red (scripts/tests-status.mjs, scripts/release-gate.mjs): a gate that skips is not a gate (review 2 Dec, F-06). FROZEN (scripts/frozen.mjs): this list may only shrink. glslang is installed by the daily job (pages.yml) and by `brew install glslang`; the baked files are made by scripts/ensure-baked.mjs before the run.",
+ "tests/csp.test.ts": "the built page is checked only when dist/ exists; the full run does not build"
+}

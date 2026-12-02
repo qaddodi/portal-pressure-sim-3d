@@ -4,7 +4,7 @@ import { registerFeature } from '../shell/features.ts';
 import { useShell, SHELL_PANEL_IDS } from '../shell/store.ts';
 import { useTreat } from '../treat/store.ts';
 import { useTests } from '../tests/store.ts';
-import { useEngine, latest } from '../../engine/index.ts';
+import { useEngine } from '../../engine/index.ts';
 import { patient } from '../../engine/store.ts';
 import { usePick, sceneApi } from '../../scene/api.ts';
 import { bindScene, scenePicked, selectStructure, useSelection } from './selection.ts';
@@ -18,7 +18,6 @@ import { startShunting } from './shunt.ts';
 import { goToView } from '../shell/view-actions.ts';
 import { logInput } from '../../scene/intent-log.ts';
 import { closeMenu, startSlots } from '../surface/wire.ts';
-import { engineFrames } from '../../decks/hp/figure-engine.ts';
 
 /** The model's frames for the run around a procedure: the model is set going only when it stands still (a paused model gives the graph no seconds).
  *  One already running, on either clock, is left as the learner has it. */

@@ -9,7 +9,6 @@ import { READS } from '../src/scene/procedures/copied/proc-anim.js';
 import { scriptOf } from '../src/ui/tests/ir/copied/reading-scripts.copied.js';
 import { EUS_AR, monitorHeight, captionOf } from '../src/ui/tests/endo/eus-words.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
-import { pinned2D } from './two-d-pin.ts';
 
 const words = (f: { shapes: readonly { k: string }[] }) => (f.shapes.filter((s) => s.k === 'text') as TextShape[]).map((s) => s.s);
 function timer() {

@@ -1,8 +1,9 @@
 // Copied from src/ui/decks/ of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The deck as the 2D app holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
+import { expandFactsIn } from '../../clinical/expand.ts';
 
-export const ENCEPHALOPATHY: CopiedDeck = {
+const ENCEPHALOPATHY_DATA: CopiedDeck = {
  "id": "encephalopathy",
  "level": "core",
  "title": "Encephalopathy and shunting",
@@ -224,7 +225,7 @@ export const ENCEPHALOPATHY: CopiedDeck = {
    "title": "A large splenorenal shunt causes recurrent HE",
    "vignette": "A 58-year-old man with hepatitis B cirrhosis on entecavir has been admitted four times in 8 months with overt hepatic encephalopathy despite lactulose and rifaximin. He has no ascites or varices.",
    "line": "Splenic venous flow is now hepatofugal, into the shunt, so hepatic sinusoidal flow falls to {liver} and portal venous flow is near stasis.",
-   "notes": "Overt HE is treated in order: identify and treat the precipitant, titrate lactulose to two or three soft bowel movements a day, and add rifaximin after a recurrence. When HE recurs despite both drugs, look for a large spontaneous portosystemic shunt on contrast-enhanced CT or MRI. L-ornithine-L-aspartate (LOLA) can also be considered for recurrent or persistent HE (Baveno VIII 6.13, weak). A large shunt lowers the portal pressure but diverts splanchnic venous blood directly into the systemic circulation. The model calls any velocity <9 cm/s stasis, and the stagnant-flow warning appears. Slow portal flow is a known risk factor for portal vein thrombosis: Zocco 2009 (J Hepatol 51:682) found that a portal velocity <15 cm/s predicted it. That link, and the idea that a large spontaneous shunt diverts the flow that keeps the portal vein patent, are not stated in the Baveno VIII or AASLD guidance, so the slide shows only the velocity and leaves the thrombosis risk to this note.",
+   "notes": "Overt HE is treated in order: identify and treat the precipitant, titrate lactulose to two or three soft bowel movements a day, and add rifaximin after a recurrence. When HE recurs despite both drugs, look for a large spontaneous portosystemic shunt on contrast-enhanced CT or MRI. L-ornithine-L-aspartate (LOLA) can also be considered for recurrent or persistent HE (Baveno VIII 6.13, weak). A large shunt lowers the portal pressure but diverts splanchnic venous blood directly into the systemic circulation. The model calls any velocity {fact:velocity.lt-9-cms} stasis, and the stagnant-flow warning appears. Slow portal flow is a known risk factor for portal vein thrombosis: Zocco 2009 (J Hepatol 51:682) found that a portal velocity {fact:velocity.lt-15-cms} predicted it. That link, and the idea that a large spontaneous shunt diverts the flow that keeps the portal vein patent, are not stated in the Baveno VIII or AASLD guidance, so the slide shows only the velocity and leaves the thrombosis risk to this note.",
    "ask": [
     "Four admissions despite lactulose and rifaximin. What do you look for?",
     "Missed precipitants first, then a large spontaneous portosystemic shunt on contrast-enhanced CT or MRI."
@@ -428,7 +429,7 @@ export const ENCEPHALOPATHY: CopiedDeck = {
    "title": "The 8 mm stent lowers the PPG, and sinusoidal flow falls",
    "vignette": "A 70-year-old man with alcohol-associated cirrhosis, abstinent for 2 years, has recurrent variceal bleeding despite EVL and carvedilol and is scheduled for TIPS. He has no history of hepatic encephalopathy.",
    "line": "The 8 mm stent lowers the PPG to {ppg}, under the {12 mmHg} variceal reference, and sinusoidal flow falls to {liver} of normal, now mostly arterial.",
-   "notes": "The model's encephalopathy risk tile is High at both diameters and rises with the stent diameter; the wider stent also leaves the liver less sinusoidal flow. Overt HE follows a TIPS in about a third of patients; older age, prior HE, a wider stent and poorer liver function raise the risk. In a randomized trial, 8 mm stents caused less HE than 10 mm stents without more rebleeding, so the narrowest stent that controls the bleeding or the ascites is preferred (Baveno VIII 6.5). In another trial (Bureau, Ann Intern Med 2021, 197 patients), rifaximin started 14 days before a TIPS lowered the incidence of overt HE within 168 days from 53% to 34%, and Baveno VIII advises considering it before an elective TIPS (6.16). Before the TIPS, the history of overt HE and its treatment are carefully assessed (6.14); a prior episode is not an absolute contraindication, and the decision is individualized (6.15). In the US rifaximin is available as 550 mg, and this use is off-label.",
+   "notes": "The model's encephalopathy risk tile is High at both diameters and rises with the stent diameter; the wider stent also leaves the liver less sinusoidal flow. Overt HE follows a TIPS in about a third of patients; older age, prior HE, a wider stent and poorer liver function raise the risk. In a randomized trial, 8 mm stents caused less HE than 10 mm stents without more rebleeding, so the narrowest stent that controls the bleeding or the ascites is preferred (Baveno VIII 6.5). In another trial (Bureau, Ann Intern Med 2021, 197 patients), rifaximin started 14 days before a TIPS lowered the incidence of overt HE within {fact:tips.within-168-days} from 53% to 34%, and Baveno VIII advises considering it before an elective TIPS (6.16). Before the TIPS, the history of overt HE and its treatment are carefully assessed (6.14); a prior episode is not an absolute contraindication, and the decision is individualized (6.15). In the US rifaximin is available as {fact:rifaximin.dose-550-mg}, and this use is off-label.",
    "ask": [
     "He has no history of HE. What lowers his risk of HE after the TIPS?",
     "The narrowest stent that controls the indication, and rifaximin started about 2 weeks before."
@@ -540,8 +541,8 @@ export const ENCEPHALOPATHY: CopiedDeck = {
    "line": "At 8 mm the PPG is {ppg}, under the {12 mmHg} variceal reference, and sinusoidal flow is {liver} of normal.",
    "notes": "Each point is the same patient with a stent of that diameter: the PPG and the hepatic sinusoidal flow fall as the diameter increases. Baveno VIII advises the smallest diameter that works, to limit overshunting (HE, heart failure). The model's encephalopathy index rises with the diameter too, though it is High at every diameter here, so this chart shows the sinusoidal flow, which shows the change more clearly. The ring is the 8 mm stent. (Baveno VIII 6.5.)",
    "ask": [
-    "An 8 mm stent brings the PPG <12 mmHg. Why not dilate it to 12 mm?",
-    "The PPG is already under the 12 mmHg reference. A wider stent lowers it slightly more and diverts more hepatic flow, with more HE."
+    "An 8 mm stent brings the PPG {fact:ppg.lt-12-mmhg}. Why not dilate it to 12 mm?",
+    "The PPG is already under the {fact:ppg.cutoff-12-mmhg} reference. A wider stent lowers it slightly more and diverts more hepatic flow, with more HE."
    ]
   },
   {
@@ -609,3 +610,4 @@ export const ENCEPHALOPATHY: CopiedDeck = {
   }
  ]
 };
+export const ENCEPHALOPATHY: CopiedDeck = expandFactsIn(ENCEPHALOPATHY_DATA);

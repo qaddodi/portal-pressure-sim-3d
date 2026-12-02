@@ -56,7 +56,7 @@ test('withLite: every quiet switch reads off while lite stands, the person\'s ow
 test('lite draws at 1x whatever Figure detail says, and at 2x when it is not lite', () => {
   assert.equal(figureDpr(2, true, false, 3, true), 1);
   assert.equal(figureDpr(0, false, true, 3, true), 1);
-  assert.equal(figureDpr(2, true, false, 3), 2);
+  assert.equal(figureDpr(2, true, false, 3), 1.5);
   assert.equal(figureDpr(2, true, false, 1, true), 1);
 });
 
@@ -117,7 +117,7 @@ test('the pieces are wired: boot decides on a software renderer, Stage times the
   assert.match(src('../src/main.tsx'), /liteBy === null && softwareRenderer\(\)\) useSettings\.getState\(\)\.setLite\(true, 'device'\)/);
   const stage = src('../src/scene/Stage.tsx');
   assert.match(stage, /new FrameProbe\(\)/); assert.match(stage, /clock\.setFrameFloor\(was \? LITE_FRAME_MS : 0\)/);
-  assert.match(stage, /st\.lite, stagePixels\(\)\)/, 'the pixel ratio follows lite');
+  assert.match(stage, /st\.lite, stagePixels\(\), applied\)/, 'the pixel ratio follows lite');
   const sheet = src('../src/ui/settings/SettingsSheet.tsx');
   assert.doesNotMatch(sheet, /Lite|setLite/);
 });

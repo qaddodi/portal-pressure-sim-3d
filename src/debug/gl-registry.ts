@@ -22,7 +22,7 @@ import { endoShaderSource } from '../ui/tests/endo/endo-under.ts';
 import { LOBULE_PLATE_FS, LOBULE_PLATE_VS } from '../scene/lobule/plate.ts';
 import { CELLS_FS, CELLS_VS } from '../scene/lobule/hepatocytes.ts';
 import { LOBULE_FIELD_FS, LOBULE_FIELD_VS } from '../scene/lobule/field.ts';
-import { AA_FS, AA_VS } from '../scene/post-aa.ts';
+import { AA_FS, AA_VS, COPY_FS } from '../scene/post-aa.ts';
 import { DOF_COPY_FS, DOF_GATHER_FS, DOF_MIX_FS, DOF_VS } from '../scene/post-dof.ts';
 import { highpSamplers } from '../ui/tests/highp-samplers.js';
 import { createShared } from '../scene/materials/cel.ts';
@@ -48,7 +48,7 @@ export const GL_FILES: Record<string, string> = {
   'scene/lobule/one-fade.ts': 'the one-line GLSL patch that scales a stock material\'s alpha by the lobule\'s fade (the tap halo\'s MeshBasicMaterial): the halo\'s program is found on the scene graph',
   'scene/micro3d/cel3d.ts': 'the true-3D lobule and sinusoid (Settings > Figure depth): the cel toon and its ink hull, plain and instanced: found on the scene graph',
   'scene/organs/organ-art.ts': 'the organ wash wrapped for the organs\' art and the esophagus\'s fade (made when the art file is in): registered by name',
-  'scene/post-aa.ts': 'the anti-aliasing pass over the whole figure (FXAA on a full-screen quad, outside the scene graph): registered by name',
+  'scene/post-aa.ts': 'the anti-aliasing pass over the whole figure (the multisample copy and the FXAA fallback, on a full-screen quad, outside the scene graph): registered by name',
   'scene/post-dof.ts': 'the depth of field of the dive (desktop only: a half-size gather and a full-size blend on a full-screen quad, outside the scene graph): registered by name',
   'ui/charts/gl.ts': 'the charts\' shared drawer: registered by name',
   'ui/tests/copied/doppler-synth.copied.js': 'the Doppler spectrum: registered by name',
@@ -104,6 +104,7 @@ export function rawPrograms(fibroText: string): Program[] {
     lateMaterialProgram('organ wash', ORGAN_VS, ORGAN_FS),
     ...organArtPrograms(),
     lateMaterialProgram('post aa', AA_VS, AA_FS),
+    lateMaterialProgram('post copy', AA_VS, COPY_FS),
     lateMaterialProgram('post dof', DOF_VS, DOF_GATHER_FS),
     lateMaterialProgram('post dof copy', DOF_VS, DOF_COPY_FS),
     lateMaterialProgram('post dof mix', DOF_VS, DOF_MIX_FS),

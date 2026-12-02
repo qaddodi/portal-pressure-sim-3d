@@ -5,7 +5,8 @@
 // (the sheet names the commit that switched it on). Everything else of the effect is in this folder; the only other files that mention it are the places that read its uniforms
 // (vessels/shaders.ts, vessels/skin/shaders.ts, blood/cells/shader.ts, organs/organ-shader.ts), each through the chunks in glsl.ts.
 //
-// Pure numbers here, no GPU: tests/organ-veil.test.ts holds them.
+// Pure numbers here, no GPU: tests/organ-veil.test.ts holds them. Which organs lie behind which is the occlusion table's (scene/compositor.ts OCCLUSION), not a list kept here.
+import { organsBehind, organsInFront } from '../compositor.ts';
 
 export interface OrganVeilConfig {
   on: boolean; vesselMax: number; gapFrom: number; gapTo: number; vesselFull: number; vesselGone: number; seeMax: number; seeFrom: number; seeTo: number;
@@ -28,9 +29,9 @@ export const ORGAN_VEIL: OrganVeilConfig = {
   seeFrom: 1.5,
   seeTo: 3.0,
   /** The organs the others let show through: the organs behind (drawn before the ones in front: layer.ts ORGAN_ORDER). The first pass of the effect (Mohammad: kidney, spleen and caudate first). */
-  behind: ['kidney-l', 'spleen', 'caudate'],
+  behind: organsBehind(),
   /** The organs that let those show through: every organ drawn after them (the heart and its atrium are drawn before, and nothing lies behind them in the front view). */
-  inFront: ['liver', 'stomach', 'duodenum', 'bowel', 'colon'],
+  inFront: organsInFront(),
 };
 
 const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x);

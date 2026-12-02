@@ -29,6 +29,8 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
     'const A = () => <section role="dialog" aria-modal="true"><i className="sh-grabbar" /></section>; el.setAttribute(\'role\', \'alertdialog\'); const b = { role: \'menu\' };',
     'const A = () => <Dialog id="reset" size="s" role="alertdialog" label="x"><GrabBar /></Dialog>; const own = t.closest(\'[role="dialog"], [aria-modal="true"]\'); const C = <div role="group" />;'],
   ['piece-id-literal', 'src/scene/x.ts', "const ids = ['IVC_IS_1', 'PVH_L_2~F:b']; const last = edges.get('ILI_IVC_2');", "const ids = [...piecesOf('IVC_IS'), 'IVC_IS', 'C6']; // (IVC_IS_1 in a comment)\nconst last = lastPieceOf('PVH_L');"],
+  ['render-order-literal', 'src/scene/x.ts', 'mesh.renderOrder = 30; m.renderOrder = -1.5;', 'mesh.renderOrder = ORDER.glow; m.renderOrder = organOrder(i) + 1; const o = { renderOrder: 3 };'],
+  ['stencil-bit-literal', 'src/scene/x.ts', 'm.stencilRef = 4; m.stencilWriteMask = 2; m.stencilFuncMask = 8;', 'm.stencilRef = STENCIL.VESSEL; m.stencilWriteMask = 0; m.stencilFuncMask = bit;'],
   ['one-sheet-rule', 'src/ui/x/Sheet.tsx',
     "import { Menu } from '../surface/Menu.tsx';\nimport { usesBottomBar } from '../shell/room.ts';\nimport { useThumb } from '../shell/thumb.ts';",
     "import { Menu } from '../surface/Menu.tsx';\nimport { useSurfaceMode } from '../surface/mode.ts';\nimport { figureRowsOwner } from '../shell/room.ts';"],
@@ -100,6 +102,14 @@ test('long-line: a new line over the limit is caught, existing ones are tolerate
   assert.equal(judgeLongLines({ 'src/scene/new.ts': 1 }, {}).over.length, 1, 'a file that is not listed has an allowance of 0');
   assert.deepEqual(judgeLongLines({ 'src/scene/a.ts': 1 }, { 'src/scene/a.ts': 2, 'src/scene/gone.ts': 4 }).under.map((u: { path: string }) => u.path), ['src/scene/a.ts']);
   assert.deepEqual(judgeLongLines({}, { 'src/scene/gone.ts': 4 }).gone, ['src/scene/gone.ts'], 'an allowance whose file is clean (or gone) is a prompt to drop it');
+});
+
+test('long-line: a clinical fact token counts as the words it prints, so moving a number into the table never makes a line long', () => {
+  // (a fact token is longer than its text: the line is judged as the reader sees it)
+  const body = (n: number) => `"line": "${'w'.repeat(n)} {fact:nsbb.response.primary} and {fact:csph.hvpg|pill}.",`;
+  const fits = LONG_LINE - '"line": "'.length - ' ≥10% and {≥10 mmHg}.",'.length;
+  assert.deepEqual(longLines([{ path: 'src/decks/say/x.ts', text: body(fits) }]), {}, 'printed, the line is exactly at the limit');
+  assert.deepEqual(longLines([{ path: 'src/decks/say/x.ts', text: body(fits + 1) }]), { 'src/decks/say/x.ts': 1 }, 'one more printed character is a long line');
 });
 
 test('long-line: the repo has no more long lines than scripts/lint-long-lines.json allows', () => {
