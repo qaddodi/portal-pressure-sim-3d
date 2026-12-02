@@ -1,0 +1,101 @@
+// The curve cards' dot names, owner's pick B carried over from the treatment card (2 Dec 2026): each place on a curve named once, in a column one gap off
+// its dot, slid up or down only to clear the lines and other words, with a straight leader to the dot; never a number and a key below while the names can
+// stand clear. Every curve slide of every talk that names its dots, at every card width, in every look (dot-labels.ts sideLabels, curve/frame.ts).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { allCopiedDecks } from '../src/ui/charts/baked/make.ts';
+import { bakedById, trustBaked } from '../src/ui/charts/baked/store.ts';
+import { curveKey, goalOf } from '../src/ui/charts/curve/data.ts';
+import { curveFrame } from '../src/ui/charts/curve/frame.ts';
+import { LOOK_IDS } from '../src/looks/looks.ts';
+import { ctxOf, judge } from './charts-helpers.ts';
+import { ensureChartsBaked } from './baked-decks.ts';
+ensureChartsBaked();
+
+type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+const SIZES = [[300, 'phone-portrait'], [350, 'phone-portrait'], [370, 'desktop'], [532, 'desktop'], [790, 'tablet-portrait']] as const;
+// The cards whose dots still carry numbers and a key at a width: four dots in a strip one line tall (outflow), or the narrowest phone cards, too small for
+// long names beside a crossing. Only goes down: a card that names its dots at a width must leave this list (the last test checks).
+const KEY_STILL: Record<string, number[]> = {
+  'outflow/relation': [300, 350, 370],
+  'cause-treated/relation': [300],
+  'next-bleed/relation': [300, 350],
+  'recompensation/relation': [300],
+  'ten-years/relation': [300],
+};
+const hit = (a: readonly number[], b: readonly number[]) => a[0]! < b[2]! && a[2]! > b[0]! && a[1]! < b[3]! && a[3]! > b[1]!;
+
+const decks = await allCopiedDecks();
+const slides: { id: string; spec: Any }[] = [];
+for (const d of decks) {
+  if (!trustBaked(d)) continue;
+  const b = bakedById(d.id)!;
+  (d.slides as Any[]).forEach((s, i) => {
+    const t = s.tool, id = `${d.id}/${s.id}`;
+    if (t?.kind !== 'curve') return;
+    const work = b.curves[curveKey(t, id)] as Any;
+    if (!(work?.dd ?? []).some((x: Any) => x?.name)) return;
+    const st = b.states[i] as Any, goal = st ? goalOf(t, work?.s ?? null, { fp: st.fp, params: st.params } as Any, null as Any) : null;
+    slides.push({ id, spec: { tool: t, ser: work?.s ?? null, dots: work?.dd, goal, atX: goal?.x ?? null } });
+  });
+}
+
+test('the talks have curve cards that name their dots (the walk below is not empty)', () => {
+  assert.ok(slides.length >= 10, `${slides.length} curve slides name their dots`);
+});
+
+test('every curve card names each place once, in its column, clear of every other name and dot, inside the plot, at every width and look', () => {
+  for (const look of LOOK_IDS) for (const [w, dev] of SIZES) for (const { id, spec } of slides) {
+    const c = ctxOf(look, w, dev), at = `${id} ${look} ${w}`, f = c.type.sm, out = curveFrame(spec, c), n = out.names!;
+    judge(out.frame, look);
+    if (out.G.stepKey) { assert.ok(KEY_STILL[id]?.includes(w), `${at}: the dots carry numbers and a key, though no card at this width is allowed to`); continue; }
+    assert.equal(n.placed.length, n.groups.length, `${at}: one name for each place`);
+    const dots = n.groups.flatMap((g) => g.ms.map((m) => [m.x - m.r, m.y - m.r, m.x + m.r, m.y + m.r]));
+    n.placed.forEach((p, i) => {
+      const word = p.lines.map((l) => l.s).join(' ');
+      for (const q of n.placed.slice(i + 1)) assert.ok(!hit(p.box, q.box), `${at}: "${word}" covers "${q.lines[0]!.s}"`);
+      for (const d of dots) assert.ok(!hit(p.box, d), `${at}: "${word}" covers a dot`);
+      assert.ok(p.box[0] >= out.G.L && p.box[2] <= out.G.R && p.box[1] >= out.G.T - 1.3 * f - 0.5 && p.box[3] <= out.G.B + 0.5, `${at}: "${word}" leaves the plot`);
+      const g = n.groups[p.i]!;
+      if (p.side === 'left' || p.side === 'right') {
+        // (the name's edge is its column's: one gap or more off its dot, on the side it reads from)
+        assert.ok(p.side === 'left' ? p.x <= g.x - g.r : p.x >= g.x + g.r, `${at}: "${word}" stands over its own dot`);
+      }
+      if (p.lead) {
+        assert.ok(Math.abs(Math.hypot(p.lead[2] - g.x, p.lead[3] - g.y) - (g.r + 2)) < 0.5, `${at}: "${word}"'s leader does not end at its dot's rim`);
+        assert.ok(Math.hypot(p.lead[2] - p.lead[0], p.lead[3] - p.lead[1]) <= 10 * f + 0.5, `${at}: "${word}"'s leader is longer than ten lines of type`);
+        for (const q of n.placed) if (q !== p) assert.ok(!segCrossesBox(p.lead, q.box), `${at}: "${word}"'s leader runs through "${q.lines[0]!.s}"`);
+      }
+    });
+  }
+});
+
+test('dots on one spot are named once, together, and a name is never written twice on one card', () => {
+  for (const [w, dev] of SIZES) for (const { id, spec } of slides) {
+    const out = curveFrame(spec, ctxOf('dark', w, dev)), n = out.names!;
+    if (out.G.stepKey) continue;
+    const words = n.placed.flatMap((p) => p.lines.map((l) => l.s).join(' ').split(' · '));
+    assert.equal(new Set(words).size, words.length, `${id} ${w}: a name written twice (${words.join(' | ')})`);
+    n.groups.forEach((g, i) => { if (g.ms.length > 1) assert.ok(n.placed[i]!.lines.map((l) => l.s).join(' ').includes(' · ') || n.placed[i]!.lines.length >= g.ms.length, `${id} ${w}: ${g.ms.map((m) => m.txt).join(', ')} share one spot but not one name`); });
+  }
+});
+
+test('the cards still on numbers and a key need them (the list only goes down)', () => {
+  for (const [id, ws] of Object.entries(KEY_STILL)) for (const w of ws) {
+    const s = slides.find((x) => x.id === id);
+    assert.ok(s, `${id} is no longer a curve card that names its dots: take it off KEY_STILL`);
+    const dev = SIZES.find(([x]) => x === w)![1];
+    assert.ok(curveFrame(s.spec, ctxOf('dark', w, dev)).G.stepKey, `${id} at ${w} now names its dots on the chart: take ${w} off KEY_STILL`);
+  }
+});
+
+function segCrossesBox([x1, y1, x2, y2]: readonly number[], b: readonly number[]): boolean {
+  const inside = (x: number, y: number) => x > b[0]! && x < b[2]! && y > b[1]! && y < b[3]!;
+  if (inside(x1!, y1!) || inside(x2!, y2!)) return true;
+  const cross = (a: number[], c: number[]) => {
+    const o = (p: number[], q: number[], r: number[]) => Math.sign((q[0]! - p[0]!) * (r[1]! - p[1]!) - (q[1]! - p[1]!) * (r[0]! - p[0]!));
+    return o(a.slice(0, 2), a.slice(2), c.slice(0, 2)) * o(a.slice(0, 2), a.slice(2), c.slice(2)) < 0 && o(c.slice(0, 2), c.slice(2), a.slice(0, 2)) * o(c.slice(0, 2), c.slice(2), a.slice(2)) < 0;
+  };
+  const s = [x1!, y1!, x2!, y2!];
+  return [[b[0]!, b[1]!, b[2]!, b[1]!], [b[2]!, b[1]!, b[2]!, b[3]!], [b[2]!, b[3]!, b[0]!, b[3]!], [b[0]!, b[3]!, b[0]!, b[1]!]].some((e) => cross(s, e));
+}

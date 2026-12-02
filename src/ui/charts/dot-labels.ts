@@ -30,7 +30,17 @@ export function groupMarks<M extends Mark>(marks: readonly M[], k = 0.9): MarkGr
 export interface LabelLine { s: string; weight: number }
 export interface LabelIn { x: number; y: number; r: number; lines: (room: number) => LabelLine[] }
 export type Box = [number, number, number, number];
-export interface Placed { i: number; side: 'left' | 'right'; x: number; anchor: 'start' | 'end'; top: number; lh: number; lines: LabelLine[]; box: Box; lead: [number, number, number, number] | null }
+export interface Placed {
+  i: number;
+  side: 'left' | 'right' | 'above' | 'below';
+  x: number;
+  anchor: 'start' | 'end' | 'middle';
+  top: number;
+  lh: number;
+  lines: LabelLine[];
+  box: Box;
+  lead: [number, number, number, number] | null;
+}
 export interface PlotBox { L: number; R: number; T: number; B: number }
 
 /** Baseline that centres a line of type `size` on `cy` (one rule for every word and glyph on a line). */
@@ -118,4 +128,110 @@ export function wrapWords(s: string, size: number, weight: number, room: number)
   }
   if (cur) out.push(cur);
   return out;
+}
+
+/** Whether the segments a–b and c–d cross (each runs across the other, not just touching). */
+export function segsCross([ax, ay, bx, by]: readonly number[], [cx, cy, dx, dy]: readonly number[]): boolean {
+  const o = (px: number, py: number, qx: number, qy: number, rx: number, ry: number) => Math.sign((qx - px) * (ry - py) - (qy - py) * (rx - px));
+  return o(ax!, ay!, bx!, by!, cx!, cy!) * o(ax!, ay!, bx!, by!, dx!, dy!) < 0 && o(cx!, cy!, dx!, dy!, ax!, ay!) * o(cx!, cy!, dx!, dy!, bx!, by!) < 0;
+}
+const boxesMeet = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+export function leadHitsBox([x1, y1, x2, y2]: readonly number[], b: Box): boolean {
+  const inside = (x: number, y: number) => x > b[0] && x < b[2] && y > b[1] && y < b[3];
+  if (inside(x1!, y1!) || inside(x2!, y2!)) return true;
+  const edges: number[][] = [[b[0], b[1], b[2], b[1]], [b[2], b[1], b[2], b[3]], [b[2], b[3], b[0], b[3]], [b[0], b[3], b[0], b[1]]];
+  return edges.some((e) => segsCross([x1!, y1!, x2!, y2!], e));
+}
+
+/** The same column rule on a chart whose marks sit on drawn lines (the curve cards, owner's pick B carried over, 2 Dec 2026): each name stands in a column
+ *  one gap off its own mark's edge, on the side away from the plot's middle (a mark right of the middle names to its left), its edge aligned to that column,
+ *  and slides up or down only as far as it must to clear the lines, the other words and marks (`score`, the chart's own obstacles: 0 is clear) and the
+ *  names already placed; a straight leader runs from the name to its mark's rim and may not run through another name. A name that finds no clear place on its
+ *  own side tries the other. `ok` is false when any name found none. Placed nearest first: the name that can stand closest to its mark takes its place, then the next. */
+type Score = (box: Box, lead: [number, number, number, number] | null, i: number) => number;
+export function sideLabels(items: readonly LabelIn[], plot: PlotBox, f: number, size: number, score: Score): { placed: Placed[]; ok: boolean } {
+  // (leaders of up to six lines of type first; only a chart with no such way through takes leaders of up to ten)
+  const near = sideLabelsOnce(items, plot, f, size, score, 6);
+  return near.ok ? near : sideLabelsOnce(items, plot, f, size, score, 10);
+}
+function sideLabelsOnce(items: readonly LabelIn[], plot: PlotBox, f: number, size: number, score: Score, most: number): { placed: Placed[]; ok: boolean } {
+  const lh = 1.25 * size, gap = 1.4 * f, midX = (plot.L + plot.R) / 2, step = 0.25 * f, span = plot.B - plot.T;
+  // (two names stand at least a third of a line apart, so two one-line names never read as one name of two lines)
+  const apart = (a: Box, b: Box) => boxesMeet([a[0] - 0.2 * f, a[1] - 0.25 * f, a[2] + 0.2 * f, a[3] + 0.25 * f], b);
+  const marks: Box[] = items.map((it) => [it.x - it.r - 1, it.y - it.r - 1, it.x + it.r + 1, it.y + it.r + 1]);
+  type Try = Placed & { cost: number };
+  // (how far past the first gap a column may stand, in lines of type, when the lines leave no room nearer)
+  const OUT = [0, 1, 2, 3, 4.5, 6];
+  // (a name stands nearer its own mark than any other, give or take a line: the eye gives a word to the nearest dot, whatever its leader says)
+  const gapTo = (b: Box, x: number, y: number) => Math.hypot(Math.max(0, b[0] - x, x - b[2]), Math.max(0, b[1] - y, y - b[3]));
+  const nearestTo = (b: Box, i: number) => { const d = gapTo(b, items[i]!.x, items[i]!.y); return items.every((o, j) => j === i || gapTo(b, o.x, o.y) + f > d); };
+  const MOST = most * f, reach = (l: number[] | null) => (l ? Math.hypot(l[2]! - l[0]!, l[3]! - l[1]!) : 0);
+  // (and the columns of the marks just past it on that side, so the names of a close cluster share one column, aligned, their leaders fanning out without crossing)
+  const outs = (i: number, side: 'left' | 'right') => {
+    const it = items[i]!, sg = side === 'left' ? -1 : 1, own = it.x + sg * (it.r + gap);
+    const shared = items.filter((o, j) => j !== i && sg * (o.x - it.x) > 0 && Math.abs(o.x - it.x) < 8 * f).map((o) => sg * (o.x + sg * (o.r + gap) - own) / f);
+    return [...new Set([...OUT, ...shared.map((v) => Math.round(v * 100) / 100)])].sort((a, b) => a - b);
+  };
+  // every clear place for mark i on either side, nearest its mark first
+  const tries = (i: number): Try[] => {
+    const it = items[i]!, pref: 'left' | 'right' = it.x >= midX ? 'left' : 'right', out: Try[] = [];
+    for (const side of [pref, pref === 'left' ? 'right' : 'left'] as const) for (const out1 of outs(i, side)) {
+      const x = side === 'left' ? it.x - it.r - gap - out1 * f : it.x + it.r + gap + out1 * f, room = side === 'left' ? x - plot.L - 2 : plot.R - x - 2;
+      if (room < 2 * f) continue;
+      const lines = it.lines(room), lw = Math.max(0, ...lines.map((l) => measure(l.s, size, l.weight))), h = lines.length * lh;
+      if (lw > room + 0.5) continue;
+      const x0 = side === 'left' ? x - lw : x, x1 = side === 'left' ? x : x + lw;
+      for (let k = 0; k * step <= span; k++) for (const sgn of k ? [1, -1] : [1]) {
+        const c = it.y + sgn * k * step, top = c - h / 2;
+        if (top < plot.T || top + h > plot.B) continue;
+        const box: Box = [x0 - 2, top, x1 + 2, top + h];
+        if (marks.some((m, j) => j !== i && boxesMeet(m, box))) continue;
+        const lx = x + (side === 'left' ? 4 : -4), dx = it.x - lx, dy = it.y - c, dd = Math.hypot(dx, dy);
+        const lead: [number, number, number, number] | null = dd > it.r + 3 ? [lx, c, it.x - (dx / dd) * (it.r + 2), it.y - (dy / dd) * (it.r + 2)] : null;
+        if (reach(lead) > MOST || !nearestTo(box, i) || score(box, lead, i) > 0) continue;
+        out.push({ i, side, x, anchor: side === 'left' ? 'end' : 'start', top, lh, lines, box, lead, cost: reach(lead) + (side === pref ? 0 : f) + 2 * f * (lines.length - 1) });
+      }
+    }
+    // (then over or under the mark, centred on it, for a mark the lines hem in at both sides: a crossing, or a dot under a falling line)
+    for (const side of ['above', 'below'] as const) {
+      const room = plot.R - plot.L - 4, lines = it.lines(room), lw = Math.max(0, ...lines.map((l) => measure(l.s, size, l.weight))), h = lines.length * lh;
+      const x = Math.max(plot.L + 2 + lw / 2, Math.min(plot.R - 2 - lw / 2, it.x));
+      for (let k = 0; k * step <= span; k++) {
+        const c = it.y + (side === 'above' ? -1 : 1) * (it.r + 0.5 * f + h / 2 + k * step), top = c - h / 2;
+        if (top < plot.T || top + h > plot.B) break;
+        const box: Box = [x - lw / 2 - 2, top, x + lw / 2 + 2, top + h];
+        if (marks.some((m, j) => j !== i && boxesMeet(m, box))) continue;
+        const ly = side === 'above' ? top + h - 0.1 * size : top + 0.1 * size, lx = Math.max(box[0] + 4, Math.min(box[2] - 4, it.x)), dx = it.x - lx, dy = it.y - ly, dd = Math.hypot(dx, dy);
+        const lead: [number, number, number, number] | null = dd > it.r + 0.6 * f ? [lx, ly, it.x - (dx / dd) * (it.r + 2), it.y - (dy / dd) * (it.r + 2)] : null;
+        if (reach(lead) > MOST || !nearestTo(box, i) || score(box, lead, i) > 0) continue;
+        out.push({ i, side, x, anchor: 'middle', top, lh, lines, box, lead, cost: reach(lead) + f });
+        break;
+      }
+    }
+    return out.sort((a, b) => a.cost - b.cost);
+  };
+  // (two places can stand together when neither name, nor its leader, lands on the other's, and the leaders do not cross)
+  const fit = (p: Try, q: Try) => !apart(p.box, q.box) && !(p.lead && leadHitsBox(p.lead, q.box)) && !(q.lead && leadHitsBox(q.lead, p.box)) && !(p.lead && q.lead && segsCross(p.lead, q.lead));
+  // (each mark's places, nearest first, thinned so two kept places of one column stand at least half a line apart: forty real choices, not forty nudges)
+  const thin = (ts: Try[]) => ts.filter((t, k) => !ts.slice(0, k).some((u) => u.side === t.side && u.x === t.x && Math.abs(u.top - t.top) < 0.3 * f)).slice(0, 60);
+  const opts = items.map((_, i) => thin(tries(i)));
+  // the most hemmed-in mark chooses first; each takes its nearest place that leaves the rest a way through, trying the next when it does not (a bounded search)
+  const order = items.map((_, i) => i).sort((a, b) => opts[a]!.length - opts[b]!.length || items[a]!.y - items[b]!.y);
+  const pick: (Try | null)[] = items.map(() => null);
+  let budget = 20000;
+  const go = (n: number): boolean => {
+    if (n === order.length) return true;
+    const i = order[n]!;
+    for (const p of opts[i]!) {
+      if (--budget < 0) return false;
+      if (order.slice(0, n).some((j) => !fit(pick[j]!, p))) continue;
+      pick[i] = p;
+      if (go(n + 1)) return true;
+    }
+    pick[i] = null;
+    return false;
+  };
+  const ok = order.length > 0 && opts.every((o) => o.length) && go(0);
+  const placed: Placed[] = ok ? pick.map((p) => { const { cost: _c, ...q } = p!; return q; }) : [];
+  return { placed, ok: ok || !items.length };
 }
