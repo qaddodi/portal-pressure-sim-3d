@@ -10,7 +10,8 @@ const bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
 const SURFACES = [
   '.topbar .tb-face', '.topbar .float-pill', '.zoom-pill', '.vdock > .vd-face', '.nb-views > .vp-face',
   '.sh-sheet', '.sh-dialog', '.dk-jump', '.toast', '.sh-toast', '.modal', '.pal', '.why-pop',
-  '.tr-card', '.ac-card', '.t-card', '.cmp-banner', '.dk-card', '.dk-strip', '.pz-shade', '.pz-data', '.pz-case', '.pz-scales', '.pz-fk', '.lb-key',
+  '.tr-card', '.ac-card', '.t-card', '.cmp-banner', '.dk-card', '.dk-strip', '.pz-shade', '.pz-data', '.pz-case', '.pz-scales', '.pz-fk',
+  // (.lb-key, the lens key, is no glass of its own since 2 Dec: it stands in the slide pill, whose one face grows to take it in, deck-ui.css --dk-face)
   '.case-bar', '.cs-card', '.cs-pass', '.cs-own', '.sh-waitcue', '.pz-jump',
 ];
 test('the one glass lists every panel, menu, pill and card', () => {

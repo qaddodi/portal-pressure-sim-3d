@@ -4,8 +4,9 @@ Study: the lens key placement page (artifact, project files `mocks/lens-key-plac
 
 ## Where it stands
 
-- **Mac, iPad on its side, iPad upright, iPhone upright:** the key's right edge is the slide pill's left edge; it is the pill's height (or taller) and shares its bottom. The two are one glass island: the key's right corners and the pill's left corners are square, and the pill's own edge is the hairline between them (`labels.css` `.lb-key-wrap[data-at="beside-pill"]`, `deck-ui.css` `.dk-bar[data-keyed="side"]`).
-- **iPhone on its side:** the room left of the pill is the card column's, so the key stands on top of the pill, right-aligned, joined to its top edge (`data-keyed="top"`).
+- **Mac, iPad on its side, iPad upright, iPhone upright:** the key stands in the slide pill, left of Back, at the pill's height (or taller on a narrow phone) and on its bottom line.
+- **iPhone on its side:** the room left of the pill is the card column's, so the key stands above the pill's buttons, right-aligned with them.
+- **One control (Mohammad, 2 Dec, the same evening: "not connected", "the pill should expand to include the lens legend"):** the key draws no surface of its own. The pill's one glass face (`.dk-bar::before`) grows to the left by the key's width (up, on a sideways phone) and eases there on the small step (`--d-small`) while the key's words fade in, and back as they fade out; with reduced motion it takes the key in at once. One fill, one border, one shadow, no seam (`pillReach`, `--dk-face`). The key speaks at the pill's own type size on one line (clamp 14 to 17 px, the slide count's), with the pill's end rhythm on its left and a button's border on its right.
 - A stream lens (Origin, First pass) is still the first row of its data card when that card stands (`keyHomes`, 22 Nov ruling); anywhere else it stands beside the pill like every other key.
 - A recording's Stop widens the pill to the left: the key moves with it.
 

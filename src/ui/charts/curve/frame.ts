@@ -6,6 +6,7 @@ import type { ChartCtx } from '../Chart.tsx';
 import type { Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
 import { measure } from '../measure.ts';
+import { keyGrid } from '../key-grid.ts';
 import { fitHeight, type Frame, type Shape, type TextShape } from '../scene.ts';
 import * as P from './curve-pure.generated.js';
 import { minusFixed } from '../looks2d/num.js';
@@ -37,7 +38,8 @@ export interface CurveOut { frame: Frame; G: Any; fits: boolean; /** the dots' n
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const tokOf = (v: string) => v.replace(/^--/, '');
 /** A text's width as the layout reckons it before it is drawn (2D: near enough). */
-const cw = (t: unknown, f: number, b?: unknown) => String(t).length * f * (b ? 0.6 : 0.56);
+// (a word's width as Inter draws it: measure(), never a guess from its letter count; lint rule guessed-text-width)
+const cw = (t: unknown, f: number, b?: unknown) => measure(String(t), f, b ? 700 : 500);
 /** A word's real width in Inter, for running one word on from another. */
 const mw = (t: string, f: number, bold = false) => measure(t, f, bold ? 700 : 500);
 const dec = (sc: { ticks: number[] }) => (sc.ticks.some((v) => Math.abs(v * 10 - Math.round(v * 10)) > 1e-6) ? 2 : sc.ticks.some((v) => v % 1) ? 1 : 0);
@@ -60,12 +62,8 @@ function dotXY(t: CurveTool, d: Any, j: number, ls: Any[]): [number, number] | n
 }
 const namedDots = (t: CurveTool, dots: Any[]) => { const ls = P.drawnLines(t); return dots.filter((d) => d.name && ls.some((_: unknown, j: number) => dotXY(t, d, j, ls))); };
 function stepKeyOf(t: CurveTool, dots: Any[], w: number, f: number) {
-  let x = 0, row = 0;
-  const items = namedDots(t, dots).map((d, k) => ({ n: k + 1, name: d.name as string, w: cw(String(k + 1), f, 1) + 0.45 * f + cw(d.name, f, 1) })).map((it) => {
-    if (x > 0 && x + it.w > w) { row++; x = 0; }
-    const at = { ...it, x, row }; x += it.w + 1.4 * f; return at;
-  });
-  return { items, rows: items.length ? row + 1 : 0 };
+  const g = keyGrid(namedDots(t, dots).map((d, k) => ({ n: String(k + 1), name: d.name as string })), w, f);
+  return { items: g.items.map((a) => ({ n: a.it.n, name: a.it.name, x: a.x, row: a.row, numW: a.numW, nameX: a.nameX })), rows: g.rows };
 }
 
 /** The geometry for a chart w × h px in type f px: its scales from the series (or, until it is ready, from the case's own values and the axis's ends). */
@@ -260,8 +258,8 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   // (steps' key: the dots carry their numbers, and a key under the chart names them)
   if (G.stepKey?.rows) G.stepKey.items.forEach((it: Any) => {
     const l = lk('cv.sk'), y = B + G.foot + 1.3 * f + it.row * 1.5 * f, nl = { ...l, weight: lk('cv.sn').weight };
-    say(stepShapes, it.x, y, String(it.n), nl);
-    say(stepShapes, it.x + mw(String(it.n), f, true), y, ` ${it.name}`, l);
+    say(stepShapes, it.x + it.numW, y, String(it.n), nl, { anchor: 'end' });
+    say(stepShapes, it.x + it.nameX, y, it.name, l);
   });
   const walkSets = P.walksOf(t), arrowDraw: { pts: number[]; c: string }[] = [];
   ls.forEach((l: Any, j: number) => walkSets.forEach((g: number[]) => {

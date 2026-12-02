@@ -129,20 +129,20 @@ body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0
 .cl-leads [data-tone="pv"].lead { stroke: var(--cl-pv); } .cl-leads [data-tone="pv"].lead-dot { fill: var(--cl-pv); }
 .cl-leads [data-tone="ivc"].lead { stroke: var(--cl-ivc); } .cl-leads [data-tone="ivc"].lead-dot { fill: var(--cl-ivc); }
 
-/* ── the figure key: the 2D app's pill (`.pz-fk`) with the nav pill's glass, the lens named, then its scale with its end numbers, or its swatches. It stands beside the slide
-   pill, joined to it as one island (Mohammad, 2 Dec, option B; key-dock.ts): one line on a wide screen, two short lines beside a phone's or an upright iPad's pill and on a
-   sideways phone's pill (data-form, key-dock.ts keyFormOf: the screen decides, never what fits). It never gives up its unit or its name. ── */
+/* ── the figure key: the lens named, then its scale with its end numbers, or its swatches. It stands IN the slide pill (Mohammad, 2 Dec, option B, then "the pill should
+   expand to include the lens legend"; key-dock.ts): the pill's one glass grows to take it in (deck-ui.css --dk-face), so the key draws no surface, border or shadow of its
+   own, and it takes the pill's height, type size and rhythm (key-dock.ts keyFontPx, keyVars). One line on a wide screen, two short lines beside a phone's or an upright
+   iPad's pill and above a sideways phone's (data-form, keyFormOf: the screen decides, never what fits). It never gives up its unit or its name. ── */
 .lb-key-wrap { display: block; }
 .lb-key { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: var(--lb-key-gap, .55em); box-sizing: border-box; padding: var(--lb-key-pad, .22em 14px .26em);
   border-radius: var(--r-sheet, 16px); white-space: nowrap; min-height: var(--lb-key-minh, 0);
-  background: var(--glass); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
-  box-shadow: 0 14px 34px -10px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 1.6)), 0 2px 6px -1px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 1.2));
+  background: none; border: 1px solid transparent; box-shadow: none;
   font: var(--lb-key-weight, 400) var(--lb-key-fs, 12px) / var(--lb-key-line, 1.25) var(--font-ui, Inter, system-ui, sans-serif); color: var(--text-2); }
 .lb-key-in { animation: lb-key-in var(--d-small) var(--ease-arrive) both; }
 .lb-key-out { position: absolute; left: 0; top: 0; pointer-events: none; animation: lb-key-out var(--d-small) var(--ease-arrive) both; }
 @keyframes lb-key-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes lb-key-out { from { opacity: 1; } to { opacity: 0; } }
-.lb-key[data-form="line"] { flex-direction: row; }
+.lb-key[data-form="line"] { flex-direction: row; justify-content: flex-start; }
 .lb-key[data-form="stack"] { flex-direction: column; align-items: flex-start; gap: .2em; max-width: var(--lb-key-room, none); }
 /* where a phone's row is narrower than a row of the key, the row wraps (the unit under the name, the swatches in two rows, the bar shorter) and the key grows taller: it never
    gives up a word (key-dock.ts keyLines counts the lines, and the words card keeps room for them, keyRise) */
@@ -151,9 +151,6 @@ body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0
 .lb-key[data-form="stack"] .lb-ends { max-width: 100%; }
 .lb-key[data-form="stack"] .lb-bar { flex: 0 1 auto; min-width: 2em; }
 .lb-key[data-form="stack"] .lb-bar.lb-half { min-width: 1em; }
-/* joined to the pill: the inner corners are square and the pill's own edge is the hairline between them (deck-ui.css squares the pill's side) */
-.lb-key-wrap[data-at="beside-pill"] .lb-key { border-top-right-radius: 0; border-bottom-right-radius: 0; border-right-color: transparent; }
-.lb-key-wrap[data-at="on-pill"] .lb-key { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: transparent; }
 .lb-key b { font-weight: 600; color: var(--text); margin-right: .1em; }
 .lb-key b .lb-unit { font-weight: 400; color: var(--text-2); margin-left: .12em; white-space: nowrap; }   /* (a space, then .12 em: the .4 em between name and unit, and nothing at a wrapped line's start) */
 .lb-key b .lb-unit[data-alone] { margin-left: 0; }   /* (the unit the lens counts in, said once here: the figure's reading labels stand bare, unit-rule.ts) */
