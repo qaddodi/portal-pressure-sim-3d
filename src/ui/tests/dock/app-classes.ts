@@ -8,8 +8,8 @@ import { useTestsRoom } from '../room.ts';
 import type { PaneId } from '../panes.ts';
 import { useTalkOn } from '../../../state/deck.ts';
 
-/** The Tests panes that show the HVPG and the PPG themselves (the Over time chart's readings, the HVPG procedure's, the Readouts tiles): 2D dock.js GRADIENT_PANES. */
-export const GRADIENT_PANES: ReadonlySet<PaneId> = new Set<PaneId>(['scope', 'hvpg', 'readouts']);
+/** The Tests panes that show the HVPG and the PPG themselves (the HVPG procedure's and the Readouts tiles): 2D dock.js GRADIENT_PANES. */
+export const GRADIENT_PANES: ReadonlySet<PaneId> = new Set<PaneId>(['hvpg', 'readouts']);
 
 /** The classes `.app` wears for the card, as one string with a leading space ('' when the card is down). */
 export function appClasses(s: { open: boolean; pane: PaneId; second: PaneId | null; focus: boolean; side: boolean }): string {

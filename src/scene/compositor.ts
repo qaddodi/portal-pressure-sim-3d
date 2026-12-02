@@ -248,8 +248,9 @@ export type OcclusionView = 'body' | 'circuit' | 'lobule' | 'sinusoid';
 export interface OcclusionRow {
   /** A short id (the tests and the words name it). */
   id: string;
-  /** What is behind: `vessel` rows name vessel hosts (engine edge ids: every piece of a split vein comes with its host); `organ` rows name organ ids (organs/layer.ts ORGAN_ORDER). */
-  kind: 'vessel' | 'organ';
+  /** What is behind: `vessel` rows name vessel hosts (engine edge ids: every piece of a split vein comes with its host); `organ` rows name organ ids (organs/layer.ts ORGAN_ORDER); `device` rows
+   *  name a device (`endoscope`) and `behind` the organs it lies INSIDE (the device is drawn over their walls, and `opens` says what that opens up). */
+  kind: 'vessel' | 'organ' | 'device';
   ids: readonly string[];
   /** The organs it passes behind. */
   behind: readonly string[];
@@ -258,6 +259,8 @@ export interface OcclusionRow {
   sink?: boolean;
   /** An organ row that is also a focus: while the camera frames the focus, the organs it is behind fade round it (focus-reveal/config.ts FOCI). */
   focus?: string;
+  /** A device row only: the focus (focus-reveal/config.ts FOCI id) that is framed while the device is on that organ, so the organ hiding it fades round it. */
+  opens?: string;
   /** In words: why. */
   why: string;
 }
@@ -279,6 +282,9 @@ export const OCCLUSION: readonly OcclusionRow[] = [
     why: 'the organs in front let these show through them, elegantly, as the zoom nears (organ veil)' },
   { id: 'gej-behind-liver', kind: 'organ', ids: ['stomach'], behind: ['liver'], views: ['body'], focus: 'gej',
     why: 'the GE junction and the stomach\'s cardia lie behind the liver\'s left lobe: the lobe fades where the camera frames them (focus reveal)' },
+  { id: 'scope-in-stomach', kind: 'device', ids: ['endoscope'], behind: ['stomach'], views: ['body'], opens: 'gej',
+    why: 'on the Stomach site the scope lies inside the stomach, its shaft passing the cardia behind the liver\'s left lobe: '
+      + 'it is drawn over the stomach\'s wall, and the lobe fades round the junction so the scope\'s way in reads' },
 ];
 
 /** The one switch (see the header). */
@@ -297,6 +303,8 @@ export const organsInFront = (): string[] => IN_FRONT.filter((id) => rowsOf('org
 /** The organs that hide a focus, and the organs shown under them while it is looked at. */
 export const occludersOf = (focus: string): string[] => uniq(OCCLUSION.filter((r) => r.focus === focus).flatMap((r) => r.behind));
 export const shownBy = (focus: string): string[] => uniq(OCCLUSION.filter((r) => r.focus === focus).flatMap((r) => r.ids));
+/** The foci a device being on its organ frames (a device row's `opens`): the endoscope on the Stomach site opens the GE junction. */
+export const opensOf = (device: string): string[] => uniq(OCCLUSION.filter((r) => r.kind === 'device' && r.ids.includes(device) && r.opens).map((r) => r.opens!));
 
 /** Whether `vesselId` (a host or a piece, `IVC_IS_1`) is a vessel the veil sinks. A piece belongs to its host: the engine's junction table names them `<host>_<n>`. */
 export function sinks(vesselId: string, hosts: readonly string[] = sinksBehind()): boolean {
@@ -312,6 +320,8 @@ export function occlusionWords(): string[] {
     const what = r.kind === 'vessel' ? `${r.id} (${plain(r.ids)})` : `${plain(r.ids)}`;
     const sunk = ' The veil treats it as behind wherever an organ covers it, whatever the depth says.';
     const framed = ` While the camera frames the ${r.focus}, ${plain(r.behind)} fades round it.`;
+    const inside = ` While it is on that organ the camera frames the ${r.opens}, and the organs hiding it fade round it.`;
+    if (r.kind === 'device') return `${what}: inside ${orgs} in the ${views}.${inside} Why: ${r.why}.`;
     const how = r.sink && SINK_BEHIND ? sunk : r.focus ? framed : '';
     return `${what}: behind ${orgs} in the ${views}.${how} Why: ${r.why}.`;
   });

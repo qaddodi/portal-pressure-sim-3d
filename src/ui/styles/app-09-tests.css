@@ -291,7 +291,6 @@
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="beats"] .pt-head { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; gap: 0 .5em; }
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="beats"] .pt-k { color: var(--text-2); }
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="beats"] .pt-sev { justify-self: end; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="beats"] .pt-delta { display: none; }
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="beats"] .pt-box { flex: 1 0 auto; height: calc(56cqi * var(--pz-fit, 1)); min-height: 0; aspect-ratio: auto; }
 /* Scope: the grade over the picture; the picture as large as the column. */
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"]) .pz-inst { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr); align-items: baseline; gap: 6px 12px; }
@@ -321,8 +320,7 @@
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="abdomen"] .ab-belly { flex: none; height: min(46cqi, calc(22 * var(--pzh))); width: auto; max-height: min(46cqi, calc(22 * var(--pzh))); aspect-ratio: 1; }   /* (one size from the card width, set once per layout: never from the flex room left, so a refit or a tile's text changing never resizes the number) */
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="abdomen"] :is(.ab-trend, .ab-iap, .ab-tiles) { display: none; }
 /* (The beat-by-beat trace's Smooth switch is the Explore pane's, not a slide's.) */
-.pz-tool .pt-smooth { display: none; }
-.pz-tool .pt-ctl { display: none; } .pz-tool .pt-st { display: contents; }   /* (a slide's trace: the status and trend sit in its header as before) */
+.pz-tool .pt-st { display: contents; }   /* (a slide's trace: the status sits in its header as before) */
 /* (Beside an instrument the tile column is a little wider, so every tile's name stays on one line.) */
 /* (Four tiles beside an instrument stand two by two, the column half the card: four stacked would not fit a laptop's card.
    Their names may take two balanced lines there, the one place a tile's name wraps.) */

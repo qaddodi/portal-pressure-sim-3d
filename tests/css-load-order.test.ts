@@ -45,12 +45,12 @@ test('the built page links the base sheets first, then the app\'s, the page-wide
   const chunk = (fileName: string, imports: string[], css: string[], modules: string[], facadeModuleId: string | null = null) =>
     ({ type: 'chunk', fileName, imports, facadeModuleId, modules: Object.fromEntries(modules.map((m) => [m, {}])), viteMetadata: { importedCss: new Set(css) } });
   const bundle = {
-    'main.js': chunk('main.js', ['CardBoundary.js', 'react.js', 'OverTimePane.js'], ['main.css', 'global.css'], ['/r/src/main.tsx', '/r/src/ui/css3d-over-2d.css', '/r/src/ui/glass.css'], '/r/src/main.tsx'),
+    'main.js': chunk('main.js', ['CardBoundary.js', 'react.js', 'ShellChunk.js'], ['main.css', 'global.css'], ['/r/src/main.tsx', '/r/src/ui/css3d-over-2d.css', '/r/src/ui/glass.css'], '/r/src/main.tsx'),
     'CardBoundary.js': chunk('CardBoundary.js', ['react.js'], ['CardBoundary.css'], ['/r/src/ui/cards/CardBoundary.tsx', '/r/src/ui/styles/index.css']),
     'react.js': chunk('react.js', [], [], ['/r/node_modules/react/index.js']),
-    'OverTimePane.js': chunk('OverTimePane.js', ['react.js'], ['OverTimePane.css'], ['/r/src/ui/shell/shell.css']),
+    'ShellChunk.js': chunk('ShellChunk.js', ['react.js'], ['ShellChunk.css'], ['/r/src/ui/shell/shell.css']),
   };
   const html = plugin.transformIndexHtml.handler('<head></head>', { bundle });
   const sheets = [...html.matchAll(/<link rel="stylesheet"[^>]*href="\.\/([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(sheets, ['CardBoundary.css', 'main.css', 'global.css', 'OverTimePane.css']);
+  assert.deepEqual(sheets, ['CardBoundary.css', 'main.css', 'global.css', 'ShellChunk.css']);
 });

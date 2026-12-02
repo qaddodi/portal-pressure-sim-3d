@@ -82,6 +82,7 @@ const lookKit: SettleKit = { cardUp: () => !!document.querySelector('.case-bar[d
 const isView = (t: string): boolean => VIEWS.some((v) => v.id === t);
 /** The card or view a Look closer button names is up now. */
 function lookOpen(tool: string): boolean {
+  if (tool === 'chart') return useShell.getState().sheet === 'timeline';
   if (isView(tool)) return useShell.getState().view === tool;
   const t = useTests.getState();
   return t.open && (t.pane === tool || t.second === tool);

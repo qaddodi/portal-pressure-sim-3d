@@ -273,13 +273,13 @@ test('the microvilli keep the palette\'s cell colour with its near-black line ro
   assert.ok(Math.max(...u(ink!, 'color')) < 0.45, 'the cell\'s colour darkened');
 });
 
-test('the blur starts at the middle of the first hepatocyte row and is whole by the middle of the next sinusoid, rising fast (Mohammad 20 Nov: "start earlier and be more intense quickly")', async () => {
+test('the blur starts at the middle of the first hepatocyte row and is whole by the middle of the next sinusoid, rising gradually (Mohammad 20 Nov: "start earlier"; 2 Dec: "the change is abrupt, can we make it more gradual", which replaced "intense quickly": it eases in and out)', async () => {
   const { BLUR_RUN } = await import('../src/scene/micro3d/sinusoid3d.ts');
-  const { DOF_BAND_FRAC } = await import('../src/scene/post-dof.ts');
+  const { DOF_BAND_FRAC, bandEase } = await import('../src/scene/post-dof.ts');
   assert.ok(Math.abs(BLUR_RUN - (UM.hep * 0.5 + UM.disse + UM.endo + UM.lum * 0.5)) < 1e-9);
   assert.ok(DOF_BAND_FRAC >= 0.02);
-  const src = (await import('node:fs')).readFileSync(new URL('../src/scene/post-dof.ts', import.meta.url), 'utf8');
-  assert.match(src, /k = t \* \(2\.0 - t\)/, 'eases out: most of the blur in the first half of the run');
+  // (the ramp's shape is pinned with the shader in tests/post-dof.test.ts: no slope at the sharp band's edge, no steep stretch)
+  assert.ok(bandEase(0.1) < 0.03 && bandEase(0.5) === 0.5 && bandEase(1) === 1, 'eases in and out: little blur at first, whole at the run\'s end');
 });
 
 test('each microvillus roots inside its cell, just under the cell\'s top face, so cell and villi read as one outlined shape (no line across a villus\'s root)', async () => {

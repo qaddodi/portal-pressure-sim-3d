@@ -22,6 +22,8 @@ export const BT = {
   /** the window in words: whole days read "Days 12 to 40"; a shorter one says which day it is on and how long it is ("Day 12 · 2 min") */
   range: (a: number, b: number) => (b - a >= 1.5 ? `Days ${Math.round(a)} to ${Math.round(b)}` : `Day ${Math.floor(a + 1e-9)} · ${spanWord(b - a)}`),
   now: 'Now',
+  live: 'Live',
+  backToNow: 'Back to now',
   presets: 'How much time',
   /** the preset words come from presets.ts (PRESETS): 10 s, 2 min, 1 h, Days, All */
   beats: 'Beats',

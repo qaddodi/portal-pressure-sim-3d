@@ -474,15 +474,11 @@
   .workspace-divider span { transition: none; }
 }
 
-/* ── Pressure over time ─────────────────────────── */
-.instrument-view.pt { display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-height: 100%; }
-/* The header is one row on every screen: HVPG, its number, and the status over its trend. Smooth and the range switch
-   sit with the trace pills under the chart, together at the right end of the pills' last line (they wrap, never scroll). */
+/* ── The beat card's header (a slide's HVPG, its word and its band) ── */
+/* The header is one row on every screen: HVPG, its number, and its word. */
 .pt-head { display: flex; align-items: center; gap: 8px; }
 .pt-hero { display: flex; align-items: baseline; gap: 6px 8px; flex-wrap: wrap; min-width: 0; }
 .pt-st { display: flex; flex-direction: column; align-self: center; gap: 2px; }
-.pt-win { margin-left: auto; flex: none; font-size: var(--fs-12); line-height: 1.2; color: var(--text-3); font-variant-numeric: tabular-nums; text-align: right; }
-.pt-ctl { display: flex; align-items: center; gap: 6px; flex: none; margin-left: auto; }
 .pt-k { font-size: var(--fs-12); font-weight: 600; color: var(--text-3); letter-spacing: .02em; }
 .pt-v { display: inline-flex; align-items: baseline; gap: 4px; }
 .pt-num { font-size: var(--fs-28); font-weight: 600; letter-spacing: -.02em; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
@@ -490,26 +486,11 @@
 .pt-sev { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-12); font-weight: 600; color: var(--text-2); }
 .pt-sev[data-sev="caution"] { color: var(--caution-ink); }
 .pt-sev[data-sev="danger"] { color: var(--danger-ink); }
-.pt-delta { font-size: var(--fs-12); line-height: 1.2; color: var(--text-3); font-variant-numeric: tabular-nums; min-width: min-content; min-height: 1.2em; }   /* (never cut with an ellipsis; its line is kept while it is empty, so the header never jumps) */
-.pt-delta[data-dir="up"] { color: var(--danger-ink); }
-.pt-delta[data-dir="down"] { color: var(--ok-ink); }
-.pt-range { flex: none; height: 28px; padding-block: 2px; }
-.pt-smooth { flex: none; }
-.pt-range button { min-height: 0; padding-block: 0; padding-inline: 10px; font-size: var(--fs-12); }   /* (the pill fills the track at the pills' height; a touch screen's 36 px button floor would push it below them) */
-.instrument-workspace .instrument-view.pt .pt-box { flex: 1 1 0; height: auto; min-height: 180px; }
 .pt-box canvas { touch-action: pan-y; cursor: crosshair; }
-.pt-chips { display: flex; gap: 6px; flex-wrap: wrap; flex: none; }
-.pt-chips::-webkit-scrollbar { display: none; }
-.pt-chip { --chip: var(--text-3); display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 11px 0 9px; border-radius: var(--r-pill); border: 1px solid var(--border); background: transparent; color: var(--text-3); font: 500 var(--fs-12) var(--font-ui); cursor: pointer; white-space: nowrap; transition: scale var(--d-flip) var(--ease); }
-.pt-chip i { width: 12px; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--chip) 35%, transparent); }
-.pt-chip[aria-pressed="true"] { color: var(--text); background: var(--surface-2); border-color: transparent; }
-.pt-chip[aria-pressed="true"] i { background: var(--chip); }
-.pt-chip:disabled { opacity: 0.4; cursor: default; }   /* (the EKG pill outside the last-beats range) */
-@media (hover: hover) { .pt-chip:hover { border-color: var(--border-strong); } }
 /* (Pills and small buttons: a finger's tap area reaches 4 px past their top and bottom and 2 px past their sides, over no neighbour: they are 28 to 36 px high.) */
 @media (pointer: coarse) {
-  .pt-chip, .ab-drain, .dop-tint, .ac-btn, .ac-toggle { position: relative; }
-  .pt-chip::before, .ab-drain::before, .dop-tint::before, .ac-btn::before, .ac-toggle::before { content: ''; position: absolute; inset: -4px -2px; }   /* (::before: a verb's number key is its ::after) */
+  .ab-drain, .dop-tint, .ac-btn, .ac-toggle { position: relative; }
+  .ab-drain::before, .dop-tint::before, .ac-btn::before, .ac-toggle::before { content: ''; position: absolute; inset: -4px -2px; }   /* (::before: a verb's number key is its ::after) */
 }
 @media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
   .pt-num { font-size: var(--fs-28); }

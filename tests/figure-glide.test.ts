@@ -35,16 +35,16 @@ test('every box a Tests pane draws its picture in is one the glide eases', () =>
     }
     return out;
   };
-  const named = /\.(?:chart-box|pt-box|ab-dial-box)/g;
+  const named = /\.(?:chart-box|ab-dial-box)/g;
   const inSel = new Set(FIGURES.match(named));
-  assert.ok(inSel.size >= 3);
+  assert.ok(inSel.size >= 2);
   const boxes = new Set<string>();
-  for (const f of walk('src/ui/tests')) for (const m of read(f).matchAll(/className="([^"]*-box[^"]*)"/g)) for (const c of m[1]!.split(/\s+/)) if (/^(chart|pt|ab-dial)-box$/.test(c)) boxes.add(`.${c}`);
-  assert.ok(boxes.size >= 3, 'the panes draw in these boxes');
+  for (const f of walk('src/ui/tests')) for (const m of read(f).matchAll(/className="([^"]*-box[^"]*)"/g)) for (const c of m[1]!.split(/\s+/)) if (/^(chart|ab-dial)-box$/.test(c)) boxes.add(`.${c}`);
+  assert.ok(boxes.size >= 2, 'the panes draw in these boxes');
   for (const b of boxes) assert.ok(inSel.has(b), `${b} is a figure box of a pane and is in FIGURES`);
   // (any other `*-box` a pane draws a picture in must be added here and to FIGURES: a new figure box that is not eased snaps again)
   const others = new Set<string>();
-  for (const f of walk('src/ui/tests')) for (const m of read(f).matchAll(/className="([^"]*)"/g)) for (const c of m[1]!.split(/\s+/)) if (/-box$/.test(c) && !/^(chart|pt|ab-dial)-box$/.test(c) && !/^(fibroscan|hvpg|dop|wall|svg-gl)/.test(c)) others.add(c);
+  for (const f of walk('src/ui/tests')) for (const m of read(f).matchAll(/className="([^"]*)"/g)) for (const c of m[1]!.split(/\s+/)) if (/-box$/.test(c) && !/^(chart|ab-dial)-box$/.test(c) && !/^(fibroscan|hvpg|dop|wall|svg-gl)/.test(c)) others.add(c);
   assert.deepEqual([...others], [], 'no other picture box in a pane');
 });
 

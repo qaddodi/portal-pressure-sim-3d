@@ -15,9 +15,15 @@ import { probeLabel } from '../../labels/probe-labels.ts';
 import { ringsClaims } from './cover.ts';
 import { basisAt, newBasis, type Box } from './screen.ts';
 import { probeClaims } from '../../labels/probe-claims.ts';
+import { opensOf } from '../../compositor.ts';
 
 /** What the layer asks of the scene: an organ's box in the figure (null while it is not built), and the stiffness the FibroScan reads (kPa). */
 export interface ProbeEnv { organBox(organ: FibroOrgan): Box3 | null; /** where an organ's silhouette is on a line (organ-edge.ts): the FibroScan tip rests there; tests leave it out */ organEdge?: OrganEdge; kpa(organ: FibroOrgan): number | null; /** the screen the devices keep clear of the cards on (the scene's; tests leave it out) */ screen?: ScreenEnv; /** the EUS-PPG's procedure frame while it plays (null otherwise): the echoendoscope follows it */ eus?(): EusDrive | null }
+
+const NONE: readonly string[] = [];
+const OPENS_BY_SCOPE: readonly string[] = opensOf('endoscope');
+/** True while the Tests card asks the scope to the Stomach site (its own, not a slide's placed scope): the figure frames the J and the junction behind the liver opens. */
+function stomachAsked(): boolean { const e = useProbes.getState().endoscope; return e.on && e.site === 'gas' && e.mode === 'scope' && !e.place; }
 
 export class ProbeLayer {
   readonly group = new Group();
@@ -103,9 +109,11 @@ export class ProbeLayer {
     const p = this.doppler.placed;
     if (p && this.doppler.shown > 0.3) return out.copy(p.gate);
     // (the scope turned back in the stomach: the figure pans to where it reaches, from the moment the Stomach site is asked, not as the scope goes: the camera settles once)
-    const e = useProbes.getState().endoscope;
-    return e.on && e.site === 'gas' && e.mode === 'scope' && !e.place ? this.scope.retroFocus(out) : null;
+    return stomachAsked() ? this.scope.retroFocus(out) : null;
   }
+  /** The foci the devices on the figure open now (compositor.ts OCCLUSION device rows): the GE junction while the scope is asked to the Stomach site,
+   *  so the liver's tip fades round where its shaft passes. */
+  get opens(): readonly string[] { return stomachAsked() ? OPENS_BY_SCOPE : NONE; }
   /** The scope's tip while an EUS run drives it (the camera follows it, 2D playProcedure's follow); null otherwise. */
   eusFocus(out: Vector3): Vector3 | null { return this.scope.driven && this.scope.d > 0.5 ? out.copy(this.scope.pose.tip) : null; }
   /** True when a device is on the figure or asked for (the clock keeps drawing while the FibroScan's waves run). */
