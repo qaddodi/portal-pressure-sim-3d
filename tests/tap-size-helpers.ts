@@ -109,6 +109,17 @@ function lastCompound(sel: string): { anc: string; c: Compound } | null {
 const TAP_TAGS = new Set(['button', 'a', 'summary', 'select', 'input', 'textarea']);
 const TAP_ROLES = /^(button|tab|switch|menuitem|menuitemradio|menuitemcheckbox|checkbox|radio|option|slider|link)$/;
 /** Class names put on a control in the source: a button, link, role=button/tab/switch… or anything with a click or press handler. */
+/** The brace depth at a place in a tag's text, quotes skipped. */
+function depthAt(body: string, at: number): number {
+  let d = 0, q = '';
+  for (let i = 0; i < at; i++) {
+    const ch = body[i]!;
+    if (q) { if (ch === q && body[i - 1] !== '\\') q = ''; continue; }
+    if (ch === '"' || ch === "'" || ch === '`') q = ch; else if (ch === '{') d++; else if (ch === '}') d--;
+  }
+  return d;
+}
+
 export function tappableClasses(): Set<string> {
   const out = new Set<string>();
   const root = new URL('../src/', import.meta.url);
@@ -133,7 +144,8 @@ export function tappableClasses(): Set<string> {
       const role = /\brole=["']([\w-]+)["']/.exec(body)?.[1];
       const tappable = TAP_TAGS.has(tag) || (role != null && TAP_ROLES.test(role)) || /\bon(Click|PointerDown|PointerUp|MouseDown|TouchStart)=/.test(body);
       if (!tappable) continue;
-      const cm = /\b(?:className|class)=(?:"([^"]*)"|'([^']*)'|\{)/.exec(body);
+      // (the tag's own className, at brace depth 0: a className inside a prop's JSX, `lead={<span className="n">}`, is a child's, not the control's)
+      const cm = [...body.matchAll(/\b(?:className|class)=(?:"([^"]*)"|'([^']*)'|\{)/g)].find((x) => depthAt(body, x.index!) === 0);
       if (!cm) continue;
       if (cm[1] != null) addList(cm[1]); else if (cm[2] != null) addList(cm[2]);
       else { let d = 1, j = cm.index + cm[0].length; const s0 = j; for (; j < body.length && d > 0; j++) { if (body[j] === '{') d++; else if (body[j] === '}') d--; } lits(body.slice(s0, j - 1)); }

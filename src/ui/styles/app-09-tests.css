@@ -173,7 +173,6 @@
    Why?, Details and right-hand controls (the card was the full width, half of it under Tests). `right` eases both ways. */
 
 :where(:root[data-layout="phone-side"]) .app.dock-open:not(.instrument-focus):has(#dock.side) .action-card.docked { right: calc(var(--safe-r) + var(--instr-occ, 0px) + 6px); }
-:where(:root[data-layout="phone-side"]) .instrument-workspace.side .dop-vessel { min-width: 84px; }
 :where(:root[data-layout="phone-side"]) .instrument-workspace.side .dop-tint { gap: 5px; padding: 0 8px; }
 :where(:root[data-layout="phone-side"]) .instrument-workspace.side .dock-pane { padding-left: 12px; padding-right: 12px; }
 :where(:root[data-layout="phone-side"]) .instrument-workspace.side .dop-sweep { width: 60px; flex-basis: 60px; padding-inline: 8px; gap: 6px; }

@@ -11,18 +11,18 @@ import { clock, DOM } from '../../../clock/frame.ts';
 import { onFrame, latest } from '../../../engine/index.ts';
 import { dopplerRows } from '../readings-rows.ts';
 import { Chart, type ChartCtx } from '../../charts/Chart.tsx';
-import { measure } from '../../charts/measure.ts';
 import { onZoomK } from '../../cards/zoom-k.ts';
 import type { ChartPainter } from '../../charts/painter.ts';
 import { feed } from '../feed.ts';
 import type { PaneProps } from '../TestsLayer.tsx';
 import { DopplerModel, WINDOWS, dopplerChartName, usualSpeed, type DopMode, type Gauge, type Report } from './model.ts';
-import { PROBES, EI, PAD_L, PAD_R, probeName } from './copied/doppler-tables.copied.js';
+import { EI, PAD_L, PAD_R } from './copied/doppler-tables.copied.js';
 import { DOPPLER_MODES } from './copied/doppler-colours.copied.js';
 import { setDopplerProbe, useDopplerProbe, type Gate } from './probe-state.ts';
 import { spectrumUnder } from './spectrum-gl.ts';
 import type { BankSpec } from './shape-bank.ts';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
+import { VesselMenu } from '../../cards/back/VesselMenu.tsx';
 import { useSlidePin } from '../slide/pin.ts';
 import { observeThenFit } from '../../layout/fit-later.ts';
 import { fadeAttrs } from '../../fade.tsx';
@@ -145,10 +145,6 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
   }, [p.slide, stripKey, h]);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { dirty.current = true; clock.invalidate('doppler', DOM); }, [ovTop]);
 
-  // the vessel is its name and a chevron with no box (doppler-card.css): the select is as wide as the chosen name as the page sets it (Inter 16 px, 600) and the chevron's room, so the chevron stands right after the name on every browser
-  // (never `field-sizing`: iOS Safari may not have it). The name's own list is the native one.
-  const vesselName = probeName((PROBES as { id: string }[]).find((x) => x.id === probe) ?? (PROBES as never[])[0]);
-  const vesselW = Math.ceil(measure(vesselName, 16, 600)) + 24;
   const modes = DOPPLER_MODES as { id: DopMode; label: string; short: string }[];
   const kind = rep?.kind ?? 'portal';
   const g = rep?.gauge ?? null;
@@ -191,9 +187,8 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
         <div className="dop-head wg-dop-head"><span className="dop-vname">{EDGES[EI[probe]!].label}</span></div>
       ) : (
         <div className="dop-head">
-          <select className="select dop-vessel" aria-label="Vessel" value={probe} style={{ width: vesselW }} onChange={(e) => setDopplerProbe(e.target.value)}>
-            {(PROBES as { id: string }[]).map((x) => <option key={x.id} value={x.id} title={EDGES[EI[x.id]!].label}>{probeName(x)}</option>)}
-          </select>
+          {/* the vessel is its full name and a chevron with no box, and its list is the card backs' (cards/back/VesselMenu.tsx: grouped, the chosen one told by weight): one menu on every screen, never the browser's native one (tests/vessel-menu-everywhere.test.ts) */}
+          <VesselMenu className="dop-vessel" side="start" value={probe} onPick={setDopplerProbe} />
           <div className="dop-btns">
             <div className="dop-modes" role="group" aria-label="Doppler display">
               {modes.map((x) => <button key={x.id} type="button" className="dop-mode-opt" data-mode={x.id} aria-pressed={mode === x.id} title={`Doppler display: ${x.label}`} onClick={() => { m.mode = x.id; setMode(x.id); tuned(); }}>{x.short}</button>)}

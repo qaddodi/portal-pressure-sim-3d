@@ -492,7 +492,6 @@
 .instrument-view.dop { display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-height: 100%; }
 .dop-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: none; min-width: 0; }
 .dop-tint:disabled { opacity: .4; cursor: default; }
-.dop-vessel { min-width: 0; max-width: 220px; flex: 0 1 220px; height: 34px; font-weight: 600; }
 /* A stent segment's tile is a button: its name is the button, stretched (::after) over the whole tile. */
 .dop-stats > div:has(> dt > .dop-seg) { position: relative; cursor: pointer; }
 .dop-seg { all: unset; box-sizing: border-box; touch-action: manipulation; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; }
@@ -533,7 +532,6 @@
   .dop-main { flex: none; gap: 12px; }
   .instrument-workspace .instrument-view.dop .dop-box { height: clamp(180px, 30vh, 260px); flex: none; }
   .dop-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .dop-vessel { flex: 0 1 180px; max-width: 180px; }
 }
 @container (max-width: 480px) {
   .dop-head { gap: 6px; }
