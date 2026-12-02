@@ -6,7 +6,7 @@
   transition: background-color var(--d-small) var(--ease-arrive), color var(--d-small) var(--ease-arrive), border-color var(--d-small) var(--ease-arrive), box-shadow var(--d-small) var(--ease-arrive), opacity var(--d-small) var(--ease-arrive);
 }
 /* (keep the press scale their base rule gave them) */
-.transport .play, .timeline .play, .btn.hvpg-proc-btn, .ib.chg-x {
+.transport .play, .timeline .play, .btn.hvpg-proc-btn {
   transition: scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease-arrive), color var(--d-small) var(--ease-arrive), border-color var(--d-small) var(--ease-arrive), box-shadow var(--d-small) var(--ease-arrive), opacity var(--d-small) var(--ease-arrive);
 }
 

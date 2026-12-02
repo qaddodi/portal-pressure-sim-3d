@@ -1,7 +1,7 @@
 // Compare on screen (2D main.js renderBanner, compare.js section): the switch under the top bar (Then, Now, Change and the Differences button), the "Showing <then>" badge, and the
 // Differences table. They are always in the page and fade (opacity), never pop. The table is rebuilt only when a shown number changes.
 import { useEffect, useState } from 'react';
-import { Icon } from '../shell/icons.tsx';
+import { Button } from '../surface/Button.tsx';
 import { useShell } from '../shell/store.ts';
 import { useEngine, latest, patient } from '../../engine/index.ts';
 import { useCompare, type CompareView } from './store.ts';
@@ -59,7 +59,7 @@ export function Differences() {
   return (
     <>
       <div className="cmp-top"><span className="cmp-over">{comparing(A.when)}</span>
-        <button type="button" className="sh-btn cmp-stop" onClick={() => useCompare.getState().stop()}><Icon n="close" />{CMP.stop}</button></div>
+        <Button kind="secondary" className="cmp-stop" onClick={() => useCompare.getState().stop()}>{CMP.stop}</Button></div>
       <div className="cmp-states">
         <Card cls="a" letter="T" kicker={A.names ? nA : thenKicker(A.when)} name={A.label} detail={describe(A.changes)} />
         <Card cls="b" letter="N" kicker={A.names ? nB : CMP.nowLive} name={patientLabel()} detail={describe(activeLabels(f?.params ?? patient.params))} />

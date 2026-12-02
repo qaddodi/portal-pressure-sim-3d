@@ -17,7 +17,8 @@
 .cmp-section { padding: 4px 12px 14px; display: flex; flex-direction: column; gap: 12px; }
 .cmp-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cmp-over { font: 600 var(--t-cap) / 1 var(--ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
-.cmp-stop { min-height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; } .cmp-stop .sh-ic { width: 16px; height: 16px; }
+/* (Stop comparing is a secondary Button, surface/Button.tsx, in words: the X only closes a surface) */
+.cmp-stop { flex: none; }
 .cmp-states { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .cmp-card { border: 1px solid var(--edge); border-radius: var(--r-sheet); padding: 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; background: var(--surface); }
 .cmp-card .ck { display: flex; align-items: center; gap: 8px; font: 600 var(--t-cap) / 1.2 var(--ui); color: var(--text-3); }

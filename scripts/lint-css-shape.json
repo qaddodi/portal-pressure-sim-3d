@@ -67,7 +67,7 @@
   "border-radius": 2
  },
  "src/ui/shell/shell.css": {
-  "border-radius": 6,
+  "border-radius": 5,
   "box-shadow": 9
  },
  "src/ui/styles/app-01-chrome.css": {

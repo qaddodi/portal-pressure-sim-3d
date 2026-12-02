@@ -12,6 +12,7 @@ import { flushSync } from 'react-dom';
 import { attachTabSwipe } from '../surface/tab-swipe.ts';
 import { readMetric } from '../layout-snap.ts';
 import { I } from '../shell/icons.tsx';
+import { Button } from '../surface/Button.tsx';
 import { useUi } from '../ui-store.ts';
 import { useSurfaceMode } from '../surface/mode.ts';
 import { usePanelSheet } from '../surface/use-sheet.ts';
@@ -45,6 +46,9 @@ const L = TREAT_WORDS.lines.labels;
 const closeTreat = () => useTreat.getState().setOpen(false);
 const TAB_IDS: readonly TabId[] = TABS.map((t) => t[0]);
 
+/** a change row's undo: a word, never the X, which only closes a surface (the UI audit's W5) */
+const UNDO = 'Undo';
+
 type Active = ReturnType<typeof activeInterventions>[number];
 
 /** What the patient came with is a fact about them, not a change to undo; the rest is the learner's own. */
@@ -76,7 +80,10 @@ function Row({ a, undo }: { a: Active; undo: boolean }) {
   return (
     <div className={`chg${undo ? '' : ' about'}`} role="listitem">
       <span className="chg-n">{name}</span>{value && <span className="chg-v">{value}</span>}
-      {undo && <button type="button" className="ib chg-x" aria-label={`Undo ${a.label}`} title={L.undoThis} onClick={() => updateParams((q) => { a.remove(q); return q; }, { label: `Remove ${a.label}` })}><I n="close" /></button>}
+      {undo && (
+        <Button kind="text" quiet className="chg-x" aria-label={`Undo ${a.label}`} title={L.undoThis}
+          onClick={() => updateParams((q) => { a.remove(q); return q; }, { label: `Remove ${a.label}` })}>{UNDO}</Button>
+      )}
     </div>
   );
 }
