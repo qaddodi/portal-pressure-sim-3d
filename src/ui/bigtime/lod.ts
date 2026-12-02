@@ -6,19 +6,13 @@ import type { Visit } from './reader-types.ts';
 export const DAY_S = 86400;
 /** a bin is drawn when it is under this many px */
 export const BIN_PX = 0.5;
-/** a pulsatile line over a window wider than this (seconds) is drawn as a band (trough to peak) with its mean through it; narrower, as the line itself */
-export const BAND_ABOVE_S = 180;
 /** Beats or Mean is a choice only for windows up to this (seconds): Over time's two minutes */
 export const MEAN_CHOICE_S = 120;
-/** the trailing mean of Mean, seconds (Over time's Smooth) */
-export const SMOOTH_S = 6;
 /** the EKG lane shows for windows up to this many seconds */
 export const EKG_MAX_S = 30;
 
 /** the widest bin (stay days) a window of `span` days draws from when it is `px` wide: the record picks the coarsest tier at or under it */
 export const maxBinFor = (span: number, px: number): number => (span / Math.max(1, px)) * BIN_PX;
-/** a window of `span` days draws a pulsatile line as a band */
-export const asBand = (span: number): boolean => span * DAY_S > BAND_ABOVE_S;
 /** the Beats / Mean choice is offered, and the EKG lane shown */
 export const meanChoice = (span: number): boolean => span * DAY_S <= MEAN_CHOICE_S + 1e-6;
 export const showsEkg = (span: number): boolean => span * DAY_S <= EKG_MAX_S + 1e-6;
@@ -42,18 +36,6 @@ export function capPoints(pts: readonly number[], px: number): number[] {
     if (pts[i * 2 + 1]! > pts[hi * 2 + 1]!) hi = i;
   }
   flush();
-  return out;
-}
-
-/** the trailing mean of y over the last `w` (same unit as x) at each x (Mean, "Smooth"): the mean of the samples in (x - w, x] */
-export function trailingMean(x: ArrayLike<number>, y: ArrayLike<number>, w: number, n = x.length): number[] {
-  const out: number[] = new Array(n);
-  let j = 0, sum = 0;
-  for (let i = 0; i < n; i++) {
-    sum += y[i]!;
-    while (x[j]! <= x[i]! - w) { sum -= y[j]!; j++; }
-    out[i] = sum / (i - j + 1);
-  }
   return out;
 }
 
@@ -119,46 +101,5 @@ export function placeWords(ws: readonly AxisWord[], gap = 8): AxisWord[] {
     const a = w.x - w.w / 2, b = w.x + w.w / 2;
     if (out.every((o) => b + gap <= o.x - o.w / 2 || a >= o.x + o.w / 2 + gap)) out.push(w);
   }
-  return out;
-}
-
-/** A heartbeat, seconds. A pixel that holds more than about half of one cannot show the beat, so the line is smoothed there (owner, 2 Dec: smooth when very zoomed out). */
-export const BEAT_S = 0.8;
-/** seconds of time a pixel holds above which a pulsatile line is drawn as its mean (a faint trough-to-peak band behind it), not as the beats */
-export const SMOOTH_ABOVE_S_PER_PX = BEAT_S / 2;
-export const smoothFor = (secPerPx: number): boolean => secPerPx > SMOOTH_ABOVE_S_PER_PX;
-/** the seconds of time a window of `span` stay days holds in each of `px` pixels */
-export const secPerPx = (span: number, px: number): number => (span * DAY_S) / Math.max(1, px);
-
-/** The least time a smoothed point averages, seconds: about three breaths (and fifteen beats), so neither the beat nor the breath's swing shows in the mean */
-export const SMOOTH_FLOOR_S = 12;
-/** The least width of a smoothed point, px: the wiggle a line can show has a period of two points, so nothing shorter than a dozen pixels of time wobbles it */
-export const SMOOTH_PX = 6;
-/** the seconds one smoothed point averages: the larger of `SMOOTH_PX` pixels of time and `SMOOTH_FLOOR_S`, but never more than a third of the stretch (a short visit still gets three points) */
-export const smoothWidthS = (secPerPixel: number, stretchS: number): number => Math.max(1e-3, Math.min(Math.max(secPerPixel * SMOOTH_PX, SMOOTH_FLOOR_S), stretchS / 3));
-
-/**
- * A band regrouped into buckets of `smoothWidthS` (six pixels of time, and no less than about three breaths): every wiggle shorter than a bucket is averaged out of the line,
- * so the line's wiggle falls as the time a pixel spans grows. Each bucket's mean is the mean of its bins' means, its trough the lowest trough and its peak the highest peak,
- * so no peak is lost. x is each bucket's centre (the first and last sit on the stretch's ends).
- */
-export function bucketBand(
-  x: ArrayLike<number>, lo: ArrayLike<number>, hi: ArrayLike<number>, mean: ArrayLike<number>, n: number, secPerPixel: number,
-): { x: number[]; lo: number[]; hi: number[]; mean: number[] } {
-  const out = { x: [] as number[], lo: [] as number[], hi: [] as number[], mean: [] as number[] };
-  if (n <= 0) return out;
-  // the stretch is cut into whole buckets of about that width, the last sample falling in the last bucket (never a bucket of one sample)
-  const x0 = x[0]!, spanD = x[n - 1]! - x0, want = smoothWidthS(secPerPixel, spanD * DAY_S + 1e-3) / DAY_S;
-  const nb = Math.max(1, Math.round(spanD / want)), w = spanD > 0 ? spanD / nb : want;
-  let k = -1, sum = 0, cnt = 0, l = 0, h = 0;
-  const flush = () => { if (k >= 0 && cnt) { out.x.push(x0 + (k + 0.5) * w); out.mean.push(sum / cnt); out.lo.push(l); out.hi.push(h); } };
-  for (let i = 0; i < n; i++) {
-    const kk = Math.min(nb - 1, Math.floor((x[i]! - x0) / w));
-    if (kk !== k) { flush(); k = kk; sum = 0; cnt = 0; l = Infinity; h = -Infinity; }
-    sum += mean[i]!; cnt++; if (lo[i]! < l) l = lo[i]!; if (hi[i]! > h) h = hi[i]!;
-  }
-  flush();
-  // the line runs the whole stretch: its first and last points sit on the stretch's own ends
-  if (out.x.length > 1) { out.x[0] = x0; out.x[out.x.length - 1] = x[n - 1]!; }
   return out;
 }

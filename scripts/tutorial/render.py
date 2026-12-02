@@ -5,6 +5,8 @@
 import html, json, os, re, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import display_font  # noqa: E402
 import draw  # noqa: E402
 from draw import INK, INK2, INK3, RULE, PANEL, DANGER  # noqa: E402
 
@@ -23,7 +25,7 @@ def fonts(tmp):
     from fontTools.varLib import instancer
     src = os.path.join(ROOT, 'public', 'fonts')
     faces = [('AppInter', 'inter-latin.woff2', (400, 500, 600)), ('AppSym', 'inter-symbols.woff2', (400, 500, 600)),
-             ('AppSerif', 'fraunces-latin.woff2', (400, 600)), ('AppSerifSym', 'inter-symbols.woff2', (600,))]
+             ('AppSerif', display_font.latin_file(), (400, 600)), ('AppSerifSym', 'inter-symbols.woff2', (600,))]
     css = []
     for fam, file, weights in faces:
         for w in weights:
@@ -32,6 +34,9 @@ def fonts(tmp):
                 axes = {a.axisTag: a.defaultValue for a in f['fvar'].axes}
                 axes['wght'] = w
                 f = instancer.instantiateVariableFont(f, axes)
+            if fam.startswith('AppSerif'):
+                # the display face is drawn at its size-adjust, as the app draws it (fonts.css; WeasyPrint does not read size-adjust): more units to the em makes it that much smaller
+                f['head'].unitsPerEm = round(f['head'].unitsPerEm / display_font.size_adjust())
             unique = f'Tut{fam}{w}'
             for rec in f['name'].names:
                 if rec.nameID in (1, 3, 4, 6, 16, 17, 21, 22):
@@ -377,6 +382,7 @@ def main():
             pdf = weasyprint.HTML(string=doc, base_url=ROOT).render()
             pdf.write_pdf(os.path.join(OUT, f'{name}.pdf'))
             print(f'{name}.pdf: {len(pdf.pages)} pages')
+            display_font.stamp(f'public/guides/{name}.pdf')
 
 
 if __name__ == '__main__':
