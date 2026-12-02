@@ -3,6 +3,11 @@
 import { create } from 'zustand';
 
 import { clock, type TimerId } from '../../clock/frame.ts';
+import { lazyPart } from '../../boot/lazy-part.ts';
+
+/** The session a switch would lose, kept and put back (keep.ts): a chunk of its own, read in the first time a patient is switched (the boot entry is at its file ceiling, tests/boot-entry.test.ts).
+ *  A read that fails leaves the switch as it was, with no Undo: a patient is never held back for it. */
+export const keepPart = lazyPart<typeof import('./keep.ts')>(() => import('./keep.ts'));
 export const SWITCH_WINDOW_MS = 900;
 export const useSwitching = create<{ on: boolean }>(() => ({ on: false }));
 let timer: TimerId | undefined;

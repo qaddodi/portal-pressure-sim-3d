@@ -11,12 +11,11 @@ import { PATIENT_FAILED } from '../shell/words.ts';
 import { timeline, patientLabel } from '../timeline/index.ts';
 import { useCompare } from '../compare/store.ts';
 import { feed } from '../tests/feed.ts';
-import { switchBegins, switchLands, switchEnds } from '../patients/switching.ts';
+import { switchBegins, switchLands, switchEnds, keepPart } from '../patients/switching.ts';
 import { LOAD } from './index.generated.ts';
 import { historyOf } from './meta.ts';
 import { entriesOf } from './entries.ts';
 import { caseAsk } from '../case/guard.ts';
-import { switchKeep, keepWords } from '../patients/keep.ts';
 import type { LoadOpts } from '../patients/index.ts';
 import { useCase } from '../case/store.ts';
 
@@ -33,16 +32,17 @@ export async function openHistory(id: string, opt: LoadOpts = {}): Promise<boole
   const q = caseAsk(id === useCase.getState().id ? 'restart' : 'patient', id === useCase.getState().id ? '' : patientLabel(id));
   if (q && !(await q)) return false;
   const keeping = as !== 'quiet';
-  const kept = keeping ? await switchKeep.begin() : null;   // (the session this opening would lose, kept before anything changes: patients/keep.ts)
+  const keep = keeping && (await keepPart.load()) ? keepPart.get() : null;
+  const kept = keep ? await keep.switchKeep.begin() : null;   // (the session this opening would lose, kept before anything changes: patients/keep.ts)
   const mine = ++gen;
   switchBegins();
   let baked;
   try { baked = await load(); } catch (e) {
-    if (mine === gen) { switchEnds(); useShell.getState().say(PATIENT_FAILED, 'bad'); if (keeping) switchKeep.ended(); } else if (keeping) switchKeep.replaced();
+    if (mine === gen) { switchEnds(); useShell.getState().say(PATIENT_FAILED, 'bad'); keep?.switchKeep.ended(); } else keep?.switchKeep.replaced();
     console.error(e);
     return false;
   }
-  if (mine !== gen) { if (keeping) switchKeep.replaced(); return false; }
+  if (mine !== gen) { keep?.switchKeep.replaced(); return false; }
   useCompare.getState().stop();
   const params = sanitizeParams(baked.snap.params);
   const landed = feed.seedDays(baked.days);   // (laid in when the frame that replaced the model's state arrives)
@@ -53,9 +53,9 @@ export async function openHistory(id: string, opt: LoadOpts = {}): Promise<boole
   timeline.adopt(entriesOf(baked, patientLabel(id)), baked.snap.params);
   // (the card or the chart that opens next draws the days: it waits for them, a second at most, so it never shows the last patient's)
   await Promise.race([landed, new Promise<void>((done) => { clock.afterReal(done, DAYS_WAIT_MS, 'histories-open'); })]);
-  if (mine !== gen) { if (keeping) switchKeep.replaced(); return false; }
+  if (mine !== gen) { keep?.switchKeep.replaced(); return false; }
   switchLands();
-  if (keeping) switchKeep.landed(kept, keepWords(as, patientLabel(id)));
+  keep?.switchKeep.landed(kept, keep.keepWords(as, patientLabel(id)));
   return true;
 }
 

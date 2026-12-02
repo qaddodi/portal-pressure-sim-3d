@@ -67,7 +67,7 @@ export const switchKeep = new SwitchKeep<KeptSession>({
 }, KEEP_WORDS.undo, (k) => KEEP_WORDS.back(k.label || 'your last patient'));
 
 /** The words for a switch to `id` (a patient) or a Restart. */
-export const keepWords = (as: 'switch' | 'restart', to: string) => (as === 'restart'
+export const keepWords = (as: 'switch' | 'restart' | 'quiet', to: string) => (as === 'restart'
   ? { kept: KEEP_WORDS.restarted(to), plain: KEEP_WORDS.restartedPlain(to) }
   : { kept: KEEP_WORDS.switched(to), plain: null });
 // The Undo key and the play bar's Undo reach it when History has nothing older to undo (timeline/index.ts): Undo walks back through everything that happened, the switch last.
