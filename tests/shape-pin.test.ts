@@ -8,6 +8,7 @@ import { setSmoothJoins, smoothJoinsOn } from '../src/scene/vessels/join-mode.ts
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { REST, seamState, type ShapeState } from '../src/scene/vessels/shape.ts';
 import { pinCourse, PIN_MARGIN, type P2 } from '../src/scene/vessels/coil.ts';
+import { driveClockTime } from '../src/clock/frame.ts';
 import { SHAPE_BUDGET_MS, ShapeTracks } from '../src/scene/vessels/shape-track.ts';
 import { armTube } from '../src/scene/vessels/skin/braid-arm.ts';
 import { TUBE_RADIAL, buildTubes } from '../src/scene/vessels/tubes.ts';
@@ -126,14 +127,19 @@ test('tubes are rebuilt within a frame budget: every collateral opening at once 
   const r = rig();
   try {
     for (const it of r.items) { it.shown = 1; it.spread = 1; it.strandsOn = true; }
-    let worst = 0;
-    for (let f = 0; f < 400; f++) {
-      const t = performance.now();
-      const moving = r.inside.shapes.step(16);
-      worst = Math.max(worst, performance.now() - t);
-      if (!moving && f > 5) break;
-    }
-    assert.ok(worst < SHAPE_BUDGET_MS + 80, `the worst shape step took ${worst.toFixed(1)} ms (the budget is checked after each rebuild)`);
+    // (the budget is the shapes' own clock's, so the test drives that clock by hand: every read of page time costs one ms. The wall clock made this a flake on a loaded machine (pre-push runs four test files at once, "the worst step took
+    //  96 ms" with nothing wrong): a step is judged by the work it did, the slices it ran, which the budget bounds the same way on every machine)
+    let t = 1000, most = 0;
+    driveClockTime(() => (t += 1));
+    try {
+      for (let f = 0; f < 400; f++) {
+        const s0 = r.inside.shapes.stats.slices;
+        const moving = r.inside.shapes.step(16);
+        most = Math.max(most, r.inside.shapes.stats.slices - s0);
+        if (!moving && f > 5) break;
+      }
+    } finally { driveClockTime(null); }
+    assert.ok(most >= 1 && most <= SHAPE_BUDGET_MS, `the most slices one shape step ran was ${most} (the budget is ${SHAPE_BUDGET_MS} ms of reads at 1 ms each, checked after each rebuild)`);
     assert.equal(r.inside.shapes.step(16), false, 'settled: nothing waits');
     const c7 = r.items.find((it) => it.v.id === 'C7')!;
     assert.ok(c7.state.wig > 1);

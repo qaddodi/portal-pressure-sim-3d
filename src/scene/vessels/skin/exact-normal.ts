@@ -1,3 +1,4 @@
+import { CEL_LIGHT_UNIT, tubeLightFor } from '../../cel-glsl.ts';
 // THE SKIN'S SHADING NORMAL, EXACT PER PIXEL (Mohammad, 20 Nov: "ragged torn edge" where the hepatic veins meet the cava, a dark polygon with straight sides in the cel shade, the pale pinch at the PV fork). The cel shade is a HARD
 // threshold of n.L and the lens lanes and the chevrons read the normal's across: all of them are contours of the normal. The skin handed the fragment stage its vertices' normals, INTERPOLATED over a triangle. A triangle spans
 // the fillet where two arms meet, where the true normal turns 30 to 60 degrees in a few pixels, so the interpolated one is wrong by up to 56 degrees (p99 18 to 35 on every skin; tests/skin-exact-normal.test.ts measures it)
@@ -20,6 +21,14 @@ export const skinShadeK = (k: number, scenePerCssPx: number): number => Math.max
 /** A seam ring's normal is the TUBE's (the cut tube and the skin meet on one shade), which on the side of a crotch differs from the union's gradient by up to 13 degrees. A vertex of the ring belongs wholly to its own arm (weight 1, mesh.ts weightsAt), so the
  *  pixel keeps the lerped vertex normal where its arm's weight is within this of 1 and takes the gradient below it: a ring pixel is the tube's pixel exactly, and the hand-over is a smoothstep over the first triangle. */
 export const SKIN_RING_W_FROM = 0.97;
+/** THE SHADE'S NORMAL IS CONTINUOUS ACROSS AN AXIS JOINT (Mohammad, 2 Dec: a faint lengthwise dotted line on the right portal vein). The cel shade is a hard threshold of n.L, so the line where it flips runs along the vessel and every jump of the normal
+ *  is a step in it: dotted. ROOT CAUSE (measured on every skin, tests/skin-normal-continuity.test.ts): an arm's capsule is three straight segments, and the gradient was the NEAREST segment's alone, so on the bisector plane at an axis joint the normal
+ *  jumped by the bend (16 to 21 degrees on the right portal vein's arms, 93 at CONF, 77 at IVCS), by the slope term that exists only strictly inside a segment (it cut in and out at each end), and by the axis the light is built from (celTubeLight(axis)
+ *  followed the nearest segment too). The two halves of a run through a node had the same step where one overtakes the other. The shade now reads the segments that are within `SKIN_AXIS_BLEND` radii of the nearest one, weighted 1 to 0 by smoothstep over
+ *  that distance (equal at a tie, so nothing steps), the slope term fades over the last `SKIN_SLOPE_FADE` of a segment instead of stopping, and the run's halves hand over by the same smoothstep around their tie. Only the SHADE's normal and light:
+ *  the outline, the mesh and its normals (sdf.ts) are untouched. The GLSL and the twin below are one rule. */
+export const SKIN_AXIS_BLEND = 0.5;
+export const SKIN_SLOPE_FADE = 0.15;
 
 /** The polynomial smooth-min's gradient and the arm distances, as GLSL. `kept(arm)` is the GLSL of 1.0 for an arm that is there and 0.0 for one that is not (a collapsed growing arm): it leaves the union as an arm of no width does (the shade must follow the outline's union, shaders.ts skinSdPx, or the pixels of its stub are shaded as a stub). Needs: armAxisP, armData, armCopy and swAt() declared above it; `absent(sw)` is the GLSL of SKIN_ARM_ABSENT's smoothstep (the outline's own rule). Returns the unit gradient of the union at the point `p`. */
 export const skinNormalGlsl = (arms: number, SKIN_AXIS_PTS: number, absent: (sw: string) => string, kept: (arm: string) => string = () => '1.0'): string => /* glsl */ `
@@ -27,25 +36,43 @@ export const skinNormalGlsl = (arms: number, SKIN_AXIS_PTS: number, absent: (sw:
 // (the arms' celTubeLight blended with the union's own weights; skinNormalExact sets it)
 vec3 gArmAxis = vec3(0.0);
 vec3 gSkinLight = vec3(0.0);
-// one arm's signed distance to its live capsule (the radius at the closest point of its four-point axis, times the arm's live width) and the distance's gradient: sdf.ts sdArmGrad
+float gArmRadBlend = 0.0;
+// one arm's signed distance to its live capsule (the radius at the closest point of its four-point axis, times the arm's live width) and the distance's gradient: sdf.ts sdArmGrad. The gradient and the axis (for the light) are the weighted
+// mean over the segments within SKIN_AXIS_BLEND radii of the nearest, the slope term faded at a segment's ends, so neither steps at a joint of the axis (SKIN_AXIS_BLEND)
 float skinArmSd3(vec3 p, int arm, float sw, out vec3 g, out float rad) {
-  float best = 1.0e20, bt = 0.0;
+  float best = 1.0e20, bt = 0.0, rMin = 1.0e20;
   int bi = 0;
   for (int s = 0; s < ${SKIN_AXIS_PTS - 1}; s++) {
     vec3 a = armAxisP[arm * ${SKIN_AXIS_PTS} + s].xyz, b = armAxisP[arm * ${SKIN_AXIS_PTS} + s + 1].xyz - a, q = p - a;
     float bb = dot(b, b), t = bb > 0.0 ? clamp(dot(q, b) / bb, 0.0, 1.0) : 0.0;
     vec3 dv = q - t * b;
     float d2 = dot(dv, dv);
+    rMin = min(rMin, mix(armAxisP[arm * ${SKIN_AXIS_PTS} + s].w, armAxisP[arm * ${SKIN_AXIS_PTS} + s + 1].w, t));
     if (d2 < best) { best = d2; bt = t; bi = s; }
   }
-  vec3 a0 = armAxisP[arm * ${SKIN_AXIS_PTS} + bi].xyz, bv = armAxisP[arm * ${SKIN_AXIS_PTS} + bi + 1].xyz - a0;
-  float r0 = armAxisP[arm * ${SKIN_AXIS_PTS} + bi].w, r1 = armAxisP[arm * ${SKIN_AXIS_PTS} + bi + 1].w;
-  float d = sqrt(best), inv = d > 1.0e-12 ? 1.0 / d : 0.0;
-  g = (p - (a0 + bv * bt)) * inv;
-  float bb = dot(bv, bv);
-  gArmAxis = bb > 0.0 ? normalize(mat3(modelViewMatrix) * bv) : vec3(0.0);
-  if (bt > 0.0 && bt < 1.0 && bb > 0.0) g -= (r1 - r0) * sw / bb * bv;
-  rad = mix(r0, r1, bt) * sw;
+  float d = sqrt(best);
+  float rn = mix(armAxisP[arm * ${SKIN_AXIS_PTS} + bi].w, armAxisP[arm * ${SKIN_AXIS_PTS} + bi + 1].w, bt) * sw;
+  // (the band is the narrowest radius among the segments' nearest points: a function of the pixel with no step of its own, where the nearest segment's would step with it)
+  float band = max(${Fg(SKIN_AXIS_BLEND)} * rMin * sw, 1.0e-6);
+  vec3 gAcc = vec3(0.0), xAcc = vec3(0.0);
+  float wAcc = 0.0, rAcc = 0.0;
+  for (int s = 0; s < ${SKIN_AXIS_PTS - 1}; s++) {
+    vec3 a = armAxisP[arm * ${SKIN_AXIS_PTS} + s].xyz, b = armAxisP[arm * ${SKIN_AXIS_PTS} + s + 1].xyz - a, q = p - a;
+    float r0 = armAxisP[arm * ${SKIN_AXIS_PTS} + s].w, r1 = armAxisP[arm * ${SKIN_AXIS_PTS} + s + 1].w;
+    float bb = dot(b, b), tu = bb > 0.0 ? dot(q, b) / bb : 0.0, t = clamp(tu, 0.0, 1.0);
+    vec3 dv = q - t * b;
+    float ds = length(dv), inv = ds > 1.0e-12 ? 1.0 / ds : 0.0;
+    float w = 1.0 - smoothstep(0.0, band, ds - d);
+    if (w <= 0.0) continue;
+    vec3 gs = dv * inv;
+    if (bb > 0.0) gs -= (r1 - r0) * sw / bb * b * (smoothstep(0.0, ${Fg(SKIN_SLOPE_FADE)}, tu) * (1.0 - smoothstep(${Fg(1 - SKIN_SLOPE_FADE)}, 1.0, tu)));
+    gAcc += w * gs; wAcc += w; rAcc += w * mix(r0, r1, t) * sw;
+    if (bb > 0.0) xAcc += w * normalize(mat3(modelViewMatrix) * b);
+  }
+  g = gAcc / max(wAcc, 1.0e-6);
+  gArmAxis = length(xAcc) > 1.0e-6 ? normalize(xAcc) : vec3(0.0);
+  rad = rn;   // (the distance and radius it hands back are the nearest segment's, as they always were: the outline's hold-out reads them)
+  gArmRadBlend = wAcc > 0.0 ? rAcc / wAcc : rn;   // (the SHADE reads the radius blended with the same weights, so the distance the union's blend reads does not step either)
   return d - rad;
 }
 // the unit gradient of the smooth union of the live arms at p (sdf.ts sdUnionGrad), arm order, the two halves of a run through the node taken as the plain minimum first; fallback if there is none
@@ -60,17 +87,20 @@ vec3 skinNormalExact(vec3 p, float k, vec3 fallback) {
     if (m > -0.5 && m < float(i) - 0.5) continue;
     vec3 ug;
     float swi = swAt(i), rdi;
-    float b = skinArmSd3(p, i, swi, ug, rdi) + 2.0 * k * (1.0 - ${absent('swi')} * ${kept('i')});
+    float b = skinArmSd3(p, i, swi, ug, rdi);
+    b += (rdi - gArmRadBlend) + 2.0 * k * (1.0 - ${absent('swi')} * ${kept('i')});
     vec3 ux = gArmAxis;
+    float rbi = gArmRadBlend;
     if (m > float(i) + 0.5) {
       int mi = int(m + 0.5);
       vec3 mg;
       float swm = swAt(mi), rdm;
-      float o = skinArmSd3(p, mi, swm, mg, rdm) + 2.0 * k * (1.0 - ${absent('swm')} * ${kept('mi')});
-      bool mateWins = o < b;
+      float o = skinArmSd3(p, mi, swm, mg, rdm);
+      o += (rdm - gArmRadBlend) + 2.0 * k * (1.0 - ${absent('swm')} * ${kept('mi')});
       vec3 mx = gArmAxis;
-      if (o < b) { b = o; ug = mg; }
-      if (mateWins) ux = mx;
+      // (the run's two halves hand over by a smoothstep around their tie, never a step: SKIN_AXIS_BLEND)
+      float wm = smoothstep(-1.0, 1.0, (b - o) / max(${Fg(SKIN_AXIS_BLEND)} * max(rbi, gArmRadBlend), 1.0e-6));
+      ug = mix(ug, mg, wm); ux = mix(ux, mx, wm); b = min(b, o);
     }
     vec3 ul = celTubeLight(ux);   // (this arm's own light: the world light, its part square to the arm's axis never under CEL_STYLE.TUBE_LIGHT_MIN)
     if (first) { acc = b; g = ug; lt = ul; first = false; continue; }
@@ -89,47 +119,92 @@ vec3 skinNormalExact(vec3 p, float k, vec3 fallback) {
 // ---- the JS twin (tests/skin-exact-normal.test.ts reads it against sdf.ts) ---------------------------------------------------------------------------------------------------------------------------------------
 export interface TwinArm { pts: ArrayLike<number>; r: ArrayLike<number>; mate?: number; /** the arm's live width (1 at rest) */ sw?: number; /** absent from the skin */ off?: boolean }
 const absentOf = (sw: number, from: number): number => { const t = Math.min(1, Math.max(0, sw / from)); return t * t * (3 - 2 * t); };
-/** The twin of skinArmSd3: the distance and its gradient (into g). */
-function armSd3(a: TwinArm, x: number, y: number, z: number, sw: number, g: number[]): number {
+const ssTwin = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/** The twin of skinArmSd3: the distance and its gradient (into g), and the axis the light is built from (into axis, unit or zero). `blend` false is the nearest segment alone (sdf.ts sdArmGrad), the rule before 2 Dec, which the tests hold against the CPU's gradient. */
+function armSd3(a: TwinArm, x: number, y: number, z: number, sw: number, g: number[], axis: number[] = [0, 0, 0], blend = true, radOut?: number[]): number {
   const P = a.pts, R = a.r, n = 4;
-  let best = Infinity, bt = 0, bi = 0;
+  let best = Infinity, bt = 0, bi = 0, rMin = Infinity;
   for (let s = 0; s < n - 1; s++) {
     const ax = P[3 * s]!, ay = P[3 * s + 1]!, az = P[3 * s + 2]!, bx = P[3 * s + 3]! - ax, by = P[3 * s + 4]! - ay, bz = P[3 * s + 5]! - az;
     const qx = x - ax, qy = y - ay, qz = z - az, bb = bx * bx + by * by + bz * bz;
     const t = bb > 0 ? Math.min(1, Math.max(0, (qx * bx + qy * by + qz * bz) / bb)) : 0;
     const dx = qx - t * bx, dy = qy - t * by, dz = qz - t * bz, d2 = dx * dx + dy * dy + dz * dz;
+    rMin = Math.min(rMin, R[s]! + (R[s + 1]! - R[s]!) * t);
     if (d2 < best) { best = d2; bt = t; bi = s; }
   }
-  const ax = P[3 * bi]!, ay = P[3 * bi + 1]!, az = P[3 * bi + 2]!, bx = P[3 * bi + 3]! - ax, by = P[3 * bi + 4]! - ay, bz = P[3 * bi + 5]! - az;
-  const d = Math.sqrt(best), inv = d > 1e-12 ? 1 / d : 0;
-  g[0] = (x - (ax + bx * bt)) * inv; g[1] = (y - (ay + by * bt)) * inv; g[2] = (z - (az + bz * bt)) * inv;
-  const bb = bx * bx + by * by + bz * bz;
-  if (bt > 0 && bt < 1 && bb > 0) { const dr = ((R[bi + 1]! - R[bi]!) * sw) / bb; g[0] = g[0]! - dr * bx; g[1] = g[1]! - dr * by; g[2] = g[2]! - dr * bz; }
-  return d - (R[bi]! + (R[bi + 1]! - R[bi]!) * bt) * sw;
+  const d = Math.sqrt(best), rn = (R[bi]! + (R[bi + 1]! - R[bi]!) * bt) * sw;
+  const band = Math.max(SKIN_AXIS_BLEND * rMin * sw, 1e-6);
+  let gx = 0, gy = 0, gz = 0, xx = 0, xy = 0, xz = 0, wAcc = 0, rAcc = 0;
+  for (let s = 0; s < n - 1; s++) {
+    if (!blend && s !== bi) continue;
+    const ax = P[3 * s]!, ay = P[3 * s + 1]!, az = P[3 * s + 2]!, bx = P[3 * s + 3]! - ax, by = P[3 * s + 4]! - ay, bz = P[3 * s + 5]! - az;
+    const qx = x - ax, qy = y - ay, qz = z - az, bb = bx * bx + by * by + bz * bz;
+    const tu = bb > 0 ? (qx * bx + qy * by + qz * bz) / bb : 0, t = Math.min(1, Math.max(0, tu));
+    const dx = qx - t * bx, dy = qy - t * by, dz = qz - t * bz, ds = Math.hypot(dx, dy, dz), inv = ds > 1e-12 ? 1 / ds : 0;
+    const w = blend ? 1 - ssTwin(0, band, ds - d) : 1;
+    if (w <= 0) continue;
+    let sx = dx * inv, sy = dy * inv, sz = dz * inv;
+    if (blend ? bb > 0 : t > 0 && t < 1 && bb > 0) {
+      const slope = ((R[s + 1]! - R[s]!) * sw) / bb * (blend ? ssTwin(0, SKIN_SLOPE_FADE, tu) * (1 - ssTwin(1 - SKIN_SLOPE_FADE, 1, tu)) : 1);
+      sx -= slope * bx; sy -= slope * by; sz -= slope * bz;
+    }
+    gx += w * sx; gy += w * sy; gz += w * sz; wAcc += w; rAcc += w * (R[s]! + (R[s + 1]! - R[s]!) * t) * sw;
+    const bl = Math.sqrt(bb);
+    if (bl > 0) { xx += w * bx / bl; xy += w * by / bl; xz += w * bz / bl; }
+  }
+  const wd = Math.max(wAcc, 1e-6);
+  g[0] = gx / wd; g[1] = gy / wd; g[2] = gz / wd;
+  const xl = Math.hypot(xx, xy, xz);
+  if (xl > 1e-6) { axis[0] = xx / xl; axis[1] = xy / xl; axis[2] = xz / xl; } else { axis[0] = 0; axis[1] = 0; axis[2] = 0; }
+  const rb = wAcc > 0 ? rAcc / wAcc : rn;
+  if (radOut) { radOut[0] = rb; radOut[1] = rn; }
+  return d - rn;
+}
+/** One arm's signed distance at a point as the shade's twin reads it (the nearest segment's, the radius at its nearest point): for the tests that look for where two arms, or two of one arm's segments, tie. */
+export const skinArmTwinSd = (a: TwinArm, x: number, y: number, z: number, sw = 1): number => armSd3(a, x, y, z, sw, [0, 0, 0], [0, 0, 0], false);
+/** The segment of the arm's axis a point is nearest, and where on it (0 at its start, 1 at its end; clamped). */
+export function skinArmNearestSeg(a: TwinArm, x: number, y: number, z: number): number {
+  const P = a.pts;
+  let best = Infinity, bi = 0;
+  for (let s = 0; s < 3; s++) {
+    const ax = P[3 * s]!, ay = P[3 * s + 1]!, az = P[3 * s + 2]!, bx = P[3 * s + 3]! - ax, by = P[3 * s + 4]! - ay, bz = P[3 * s + 5]! - az, qx = x - ax, qy = y - ay, qz = z - az, bb = bx * bx + by * by + bz * bz;
+    const t = bb > 0 ? Math.min(1, Math.max(0, (qx * bx + qy * by + qz * bz) / bb)) : 0, d2 = (qx - t * bx) ** 2 + (qy - t * by) ** 2 + (qz - t * bz) ** 2;
+    if (d2 < best) { best = d2; bi = s; }
+  }
+  return bi;
 }
 /** The twin of skinNormalExact: the UNIT gradient of the live union at (x, y, z), or `fallback` when there is none. `absentFrom` is SKIN_ARM_ABSENT. */
-export function skinNormalTwin(arms: readonly TwinArm[], k: number, x: number, y: number, z: number, absentFrom: number, fallback: [number, number, number] = [0, 0, 1], distOut?: number[]): [number, number, number] {
+export function skinNormalTwin(arms: readonly TwinArm[], k: number, x: number, y: number, z: number, absentFrom: number, fallback: [number, number, number] = [0, 0, 1], distOut?: number[], blend = true, lightOut?: number[]): [number, number, number] {
   let acc = 0, first = true;
-  const g = [0, 0, 0], ug = [0, 0, 0], mg = [0, 0, 0];
+  const g = [0, 0, 0], ug = [0, 0, 0], mg = [0, 0, 0], ux = [0, 0, 0], mx = [0, 0, 0], ri = [0, 0], rm = [0, 0];
+  let lt: number[] = [...CEL_LIGHT_UNIT];
   for (let i = 0; i < arms.length; i++) {
     const A = arms[i]!;
     if (A.off) continue;
     const m = A.mate ?? -1;
     if (m >= 0 && m < i) continue;
     const swi = A.sw ?? 1;
-    let b = armSd3(A, x, y, z, swi, ug) + 2 * k * (1 - absentOf(swi, absentFrom));
+    let b = armSd3(A, x, y, z, swi, ug, ux, blend, ri) + (blend ? ri[1]! - ri[0]! : 0) + 2 * k * (1 - absentOf(swi, absentFrom));
     if (m > i) {
-      const M = arms[m]!, swm = M.sw ?? 1, o = armSd3(M, x, y, z, swm, mg) + 2 * k * (1 - absentOf(swm, absentFrom));
-      if (o < b) { b = o; ug[0] = mg[0]!; ug[1] = mg[1]!; ug[2] = mg[2]!; }
+      const M = arms[m]!, swm = M.sw ?? 1, o = armSd3(M, x, y, z, swm, mg, mx, blend, rm) + (blend ? rm[1]! - rm[0]! : 0) + 2 * k * (1 - absentOf(swm, absentFrom));
+      if (blend) {
+        // (the run's halves hand over by a smoothstep around their tie, as the shader's wm)
+        const wm = ssTwin(-1, 1, (b - o) / Math.max(SKIN_AXIS_BLEND * Math.max(ri[0]!, rm[0]!), 1e-6));
+        for (let q = 0; q < 3; q++) { ug[q] = ug[q]! + (mg[q]! - ug[q]!) * wm; ux[q] = ux[q]! + (mx[q]! - ux[q]!) * wm; }
+        b = Math.min(b, o);
+      } else if (o < b) { b = o; ug[0] = mg[0]!; ug[1] = mg[1]!; ug[2] = mg[2]!; }
     }
-    if (first) { acc = b; g[0] = ug[0]!; g[1] = ug[1]!; g[2] = ug[2]!; first = false; continue; }
+    const ul = tubeLightFor(ux as [number, number, number]);
+    if (first) { acc = b; g[0] = ug[0]!; g[1] = ug[1]!; g[2] = ug[2]!; lt = ul; first = false; continue; }
     const a = acc, raw = 0.5 + (0.5 * (b - a)) / Math.max(k, 1e-6), h = Math.min(1, Math.max(0, raw)), inside = raw > 0 && raw < 1;
     const dfdh = a - b - k + 2 * k * h, dha = inside ? -0.5 / Math.max(k, 1e-6) : 0, dhb = inside ? 0.5 / Math.max(k, 1e-6) : 0;
     const fa = h + dfdh * dha, fb = 1 - h + dfdh * dhb;
     g[0] = fa * g[0]! + fb * ug[0]!; g[1] = fa * g[1]! + fb * ug[1]!; g[2] = fa * g[2]! + fb * ug[2]!;
+    lt = [0, 1, 2].map((q) => ul[q]! + (lt[q]! - ul[q]!) * h);
     acc = b + (a - b) * h - k * h * (1 - h);
   }
   if (distOut) distOut[0] = acc;
+  if (lightOut) { lightOut[0] = lt[0]!; lightOut[1] = lt[1]!; lightOut[2] = lt[2]!; }
   const gl = Math.hypot(g[0]!, g[1]!, g[2]!);
   return gl > 1e-4 ? [g[0]! / gl, g[1]! / gl, g[2]! / gl] : fallback;
 }

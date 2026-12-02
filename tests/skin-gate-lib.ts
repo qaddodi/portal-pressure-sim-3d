@@ -10,6 +10,8 @@ import { SkinSet } from '../src/scene/vessels/skin/skin-set.ts';
 import { skinKOf } from '../src/scene/vessels/skin/sdf.ts';
 import { SKIN_HOLD_FROM_K, SKIN_HOLD_TO_K } from '../src/scene/vessels/skin/shaders.ts';
 import type { ArmAxis } from '../src/scene/vessels/skin/skin-object.ts';
+import { skinArmNearestSeg, skinArmTwinSd, skinNormalTwin, type TwinArm } from '../src/scene/vessels/skin/exact-normal.ts';
+import { SKIN_ARM_ABSENT } from '../src/scene/vessels/skin/shaders.ts';
 import type { SkinMesh } from '../src/scene/vessels/skin/types.ts';
 
 export interface GateSkin { node: string; mesh: SkinMesh; axes: readonly ArmAxis[] }
@@ -135,6 +137,69 @@ export function rasterSkins(scene: CelScene, skins: readonly GateSkin[], w: numb
         if (sd > inkDev + 0.5) st.dropped++; else if (sd > -0.5) st.line++; else st.lumen++;
       }
     }
+    out.push(st);
+  }
+  return out;
+}
+
+export interface JumpStat { node: string; /** the worst jump of the shade normal, degrees, across the surface where one segment of an arm's axis hands over to the next */ nDeg: number; /** the worst jump of n.L (the light the shade is built from: the world light, shaped by the arms' axes) across the same */ ndl: number; seg: number; /** the same across the tie of the two halves of a run through the node */ mateDeg: number; mateNdl: number; mates: number }
+const dot3 = (a: readonly number[], b: readonly number[]): number => a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!;
+const unit3 = (v: number[]): number[] => { const l = Math.hypot(v[0]!, v[1]!, v[2]!) || 1; return [v[0]! / l, v[1]! / l, v[2]! / l]; };
+const cross3 = (a: readonly number[], b: readonly number[]): number[] => [a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!];
+/** THE SHADE'S CONTINUITY (Mohammad, 2 Dec: the faint lengthwise dotted line on the right portal vein; the cel shade is a hard threshold of n.L, so every step of the normal or of the light steps its terminator). Every skin, the shade's own normal
+ *  (skinNormalTwin: the union of ALL its arms, the shipped smoothing or, with `blend` false, the nearest segment alone as it was) is compared across the two surfaces where it could step without the geometry doing so: (1) the plane where one segment of an
+ *  arm's axis becomes the nearest, at each of the arm's two inner joints, round the wall (32 angles, two radii); (2) the surface where the two halves of a run through the node tie. Each is found by bisection to machine precision, so the jump is the
+ *  function's own, not a sample's slope. `nDeg` and `ndl` are the worst over (1), `mateDeg` and `mateNdl` over (2). */
+export function shadeJumps(skins: readonly GateSkin[], blend: boolean): JumpStat[] {
+  const out: JumpStat[] = [];
+  for (const { node, mesh, axes } of skins) {
+    const k = skinKOf(mesh.junction.arms), T: TwinArm[] = axes.map((a) => ({ pts: a.pts.flat(), r: a.radii, mate: a.mate }));
+    const at = (P: number[]): { n: number[]; L: number[] } => { const L = [0, 0, 0], n = skinNormalTwin(T, k, P[0]!, P[1]!, P[2]!, SKIN_ARM_ABSENT, [0, 0, 1], undefined, blend, L); return { n, L }; };
+    const jump = (A: number[], B: number[]): { deg: number; ndl: number } => {
+      const a = at(A), b = at(B);
+      return { deg: Math.acos(Math.max(-1, Math.min(1, dot3(a.n, b.n)))) * 180 / Math.PI, ndl: Math.abs(dot3(a.n, a.L) - dot3(b.n, b.L)) };
+    };
+    const st: JumpStat = { node, nDeg: 0, ndl: 0, seg: 0, mateDeg: 0, mateNdl: 0, mates: 0 };
+    axes.forEach((ax, ai) => {
+      const pts = ax.pts.flat(), arm = T[ai]!;
+      for (const j of [1, 2]) {
+        const J = [pts[3 * j]!, pts[3 * j + 1]!, pts[3 * j + 2]!];
+        const ta = unit3([J[0]! - pts[3 * j - 3]!, J[1]! - pts[3 * j - 2]!, J[2]! - pts[3 * j - 1]!]), tb = unit3([pts[3 * j + 3]! - J[0]!, pts[3 * j + 4]! - J[1]!, pts[3 * j + 5]! - J[2]!]);
+        const m = unit3([ta[0]! + tb[0]!, ta[1]! + tb[1]!, ta[2]! + tb[2]!]), u = unit3(cross3(m, Math.abs(m[0]!) < 0.9 ? [1, 0, 0] : [0, 1, 0])), v = cross3(m, u), r = ax.radii[j]!;
+        for (const rr of [0.9, 1]) for (let q = 0; q < 32; q++) {
+          const ph = (q / 32) * 2 * Math.PI, dir = [0, 1, 2].map((d) => Math.cos(ph) * u[d]! + Math.sin(ph) * v[d]!);
+          const P = (s: number): number[] => [0, 1, 2].map((d) => J[d]! + dir[d]! * r * rr + m[d]! * s);
+          let lo = -0.5 * r, hi = 0.5 * r;
+          const seg = (s: number): number => { const p = P(s); return skinArmNearestSeg(arm, p[0]!, p[1]!, p[2]!); };
+          if (seg(lo) === seg(hi)) continue;
+          const sLo = seg(lo);
+          for (let it = 0; it < 60; it++) { const mid = (lo + hi) / 2; if (seg(mid) === sLo) lo = mid; else hi = mid; }
+          const jp = jump(P(lo), P(hi));
+          st.seg++; st.nDeg = Math.max(st.nDeg, jp.deg); st.ndl = Math.max(st.ndl, jp.ndl);
+        }
+      }
+      const mt = ax.mate ?? -1;
+      if (mt > ai) {
+        // the run's halves: along lines from one arm's axis points to the other's (and a little off them), where the signed distances cross
+        const B = T[mt]!, pb = B.pts as ArrayLike<number>;
+        for (const j of [0, 1, 2, 3]) for (const off of [0, 0.5, 1]) {
+          const A0 = [pts[3 * j]!, pts[3 * j + 1]!, pts[3 * j + 2]!], B0 = [pb[3 * j]!, pb[3 * j + 1]!, pb[3 * j + 2]!];
+          const P = (s: number): number[] => [0, 1, 2].map((d) => A0[d]! + (B0[d]! - A0[d]!) * s + off * ax.radii[j]! * (d === 1 ? 1 : 0));
+          const f = (s: number): number => { const p = P(s); return skinArmTwinSd(arm, p[0]!, p[1]!, p[2]!) - skinArmTwinSd(B, p[0]!, p[1]!, p[2]!); };
+          let prev = f(0), ps = 0;
+          for (let i = 1; i <= 64; i++) {
+            const s = i / 64, cur = f(s);
+            if (prev !== 0 && cur !== 0 && (prev < 0) !== (cur < 0)) {
+              let lo = ps, hi = s; const sl = prev < 0;
+              for (let it = 0; it < 60; it++) { const mid = (lo + hi) / 2; if ((f(mid) < 0) === sl) lo = mid; else hi = mid; }
+              const jp = jump(P(lo), P(hi));
+              st.mates++; st.mateDeg = Math.max(st.mateDeg, jp.deg); st.mateNdl = Math.max(st.mateNdl, jp.ndl);
+            }
+            prev = cur; ps = s;
+          }
+        }
+      }
+    });
     out.push(st);
   }
   return out;

@@ -12,6 +12,8 @@ import { sdUnionGrad, skinKOf, type Capsule } from '../src/scene/vessels/skin/sd
 import { skinNormalTwin, skinNormalGlsl, skinShadeK, SKIN_SHADE_FLOOR_PX, SKIN_SHADE_K, SKIN_RING_W_FROM, type TwinArm } from '../src/scene/vessels/skin/exact-normal.ts';
 import { SKIN_ARM_ABSENT, SKIN_FS } from '../src/scene/vessels/skin/shaders.ts';
 
+/** The twin as the nearest segment alone, which is the CPU's gradient (sdf.ts): what the chain rule through the union is pinned against. The shipped twin blends neighbouring segments (SKIN_AXIS_BLEND), pinned by tests/skin-normal-continuity.test.ts. */
+const exactTwin = (arms: readonly TwinArm[], k: number, x: number, y: number, z: number, absentFrom: number): [number, number, number] => skinNormalTwin(arms, k, x, y, z, absentFrom, [0, 0, 1], undefined, false);
 /** The far view the continuity check samples at: scene units to one CSS pixel (the whole figure on a phone) and the bound on how far a drawn normal may stray from its neighbours' chord at one sample per pixel. */
 const REF_SCENE_PER_PX = 0.006, CONT_MAX_DEG = 12;
 const deg = (a: readonly number[], b: readonly number[]): number => Math.acos(Math.max(-1, Math.min(1, a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!))) * 180 / Math.PI;
@@ -58,13 +60,13 @@ test('every skin: the pixel normal is the smooth union\'s own gradient (rest, a 
           const interp = [0, 1, 2].map((d) => v.reduce((s, vi, q) => s + w[q]! * mesh.normal[3 * vi + d]!, 0)), il = Math.hypot(interp[0]!, interp[1]!, interp[2]!);
           sdUnionGrad(caps(one), k, P[0], P[1], P[2], g);
           const gl = Math.hypot(g[0]!, g[1]!, g[2]!), ref = [g[0]! / gl, g[1]! / gl, g[2]! / gl];
-          assert.ok(deg(skinNormalTwin(twin(one, []), k, P[0], P[1], P[2], SKIN_ARM_ABSENT), ref) < 0.01, `${mesh.junction.node}: the twin is sdUnionGrad at rest`);
+          assert.ok(deg(exactTwin(twin(one, []), k, P[0], P[1], P[2], SKIN_ARM_ABSENT), ref) < 0.01, `${mesh.junction.node}: the twin is sdUnionGrad at rest`);
           worstInterp = Math.max(worstInterp, deg(interp.map((x) => x / il), ref));
           if ((t / 3 + Math.round(a * 10)) % 7 === 0) {   // (a sample of the triangles for the changed-width cases: the CPU gradient is the same function with the radii scaled)
             sdUnionGrad(caps(narrowed), k, P[0], P[1], P[2], g);
             const l2 = Math.hypot(g[0]!, g[1]!, g[2]!);
             // (the shader also holds an arm of nearly no width out of reach, which the CPU union does not: only widths of 0.7 and 1.2, well past SKIN_ARM_ABSENT)
-            assert.ok(deg(skinNormalTwin(twin(narrowed, []), k, P[0], P[1], P[2], SKIN_ARM_ABSENT), [g[0]! / l2, g[1]! / l2, g[2]! / l2]) < 0.01, `${mesh.junction.node}: the twin follows an arm's live width`);
+            assert.ok(deg(exactTwin(twin(narrowed, []), k, P[0], P[1], P[2], SKIN_ARM_ABSENT), [g[0]! / l2, g[1]! / l2, g[2]! / l2]) < 0.01, `${mesh.junction.node}: the twin follows an arm's live width`);
           }
         }
       }
@@ -78,7 +80,7 @@ test('every skin: the pixel normal is the smooth union\'s own gradient (rest, a 
           const keepArms = keep.map((i) => off[i]!);
           sdUnionGrad(c2 as Capsule[], k, P[0]!, P[1]!, P[2]!, g);
           const gl = Math.hypot(g[0]!, g[1]!, g[2]!);
-          if (axes.every((a) => (a.mate ?? -1) < 0) && gl > 1e-6) assert.ok(deg(skinNormalTwin(keepArms, k, P[0]!, P[1]!, P[2]!, SKIN_ARM_ABSENT), [g[0]! / gl, g[1]! / gl, g[2]! / gl]) < 0.01, `${mesh.junction.node}: an absent arm is not in the union`);
+          if (axes.every((a) => (a.mate ?? -1) < 0) && gl > 1e-6) assert.ok(deg(exactTwin(keepArms, k, P[0]!, P[1]!, P[2]!, SKIN_ARM_ABSENT), [g[0]! / gl, g[1]! / gl, g[2]! / gl]) < 0.01, `${mesh.junction.node}: an absent arm is not in the union`);
         }
       }
       // a seam ring: its vertices belong wholly to their own arm (weight 1), so the pixel there keeps the lerped TUBE normal (SKIN_RING_W_FROM); every other vertex's normal is the union's gradient eased in creases by how the triangles lie, which is
@@ -156,7 +158,7 @@ test('the shader takes the normal from the union\'s gradient at the pixel, befor
   // the same rules as the CPU: arm order, the run's halves as a minimum first, the absent arm held out of reach by the outline's own smoothstep
   const g = skinNormalGlsl(6, 4, (sw) => `ABS(${sw})`);
   assert.match(g, /if \(m > -0\.5 && m < float\(i\) - 0\.5\) continue;/);
-  assert.match(g, /if \(o < b\) \{ b = o; ug = mg; \}/);
+  assert.match(g, /ug = mix\(ug, mg, wm\); ux = mix\(ux, mx, wm\); b = min\(b, o\);/);
   assert.match(g, /2\.0 \* k \* \(1\.0 - ABS\(swi\) \* 1\.0\)/);
   // the arms that are not there (keepOf, the outline's own rule) leave the union the shade reads: their stub is not shaded as a stub
   assert.match(skinNormalGlsl(6, 4, (sw) => `ABS(${sw})`, (arm) => `KEPT(${arm})`), /2\.0 \* k \* \(1\.0 - ABS\(swi\) \* KEPT\(i\)\)/);
