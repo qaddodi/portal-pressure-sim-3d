@@ -30,7 +30,7 @@ import { type InkContext, type Seg, inkAcross, inkAt, inkSignature, laneShares, 
 import { lookColours } from '../lobule/lz-colours.ts';
 import { TRI_EASE_MS, triEase, triPalette } from '../lobule/trichrome.ts';
 import { RET_LINE_CSS, retPalette } from '../lobule/trichrome.ts';
-import { stainGoal, stainSuffix, stepStainState, stainWeights, mixByStain, hnePalette, type StainKind, type StainWeights } from '../lobule/trichrome.ts';
+import { stainGoal, stainSuffix, stepStainState, stainWeights, mixByStain, hnePalette, wallInkRgb, type StainKind, type StainWeights } from '../lobule/trichrome.ts';
 import { LOBULE_PALETTES } from '../lobule/tones.ts';
 import { cordToneInto } from '../lobule/from2d/lobule-look.generated.js';
 import { useTokens } from '../lobule/from2d/lobule-paint.generated.js';
@@ -830,7 +830,8 @@ export class Lobule3D {
     u.uTri!.value = e; u.uStainRet!.value = w.reticulin; u.uStainTri!.value = w.trichrome;
     // (the neighbouring lobules' tile is painted for the stain asked for at once, and crosses by the amount or the weights: the lobule and its neighbours move together)
     this.hep?.setStain(e, w); this.flat.field.setStain(e, w); this.flat.setStainShown(goal);
-    this.retU.uRet.value = e * w.reticulin;
+    // (every stain draws its lumens pale: the amount is the stain's own; only the reticulin's black line is the Reticulin's share)
+    this.retU.uRet.value = e; this.retU.uRetLine.value = w.reticulin;
     // (the reticulin line thickens as the sinusoids capillarise: eased on the same clock, never a snap)
     const wGoal = RET_LINE_CSS[0] + (RET_LINE_CSS[1] - RET_LINE_CSS[0]) * clamp(this.flat.goalState.fibSin ?? 0, 0, 1), w0 = this.retU.uRetW.value;
     const wStep = (RET_LINE_CSS[1] - RET_LINE_CSS[0]) * dt / TRI_EASE_MS;
@@ -845,11 +846,13 @@ export class Lobule3D {
       if (first) {
         (u.uTriLoose!.value as Vector3).set(...T.loose); (u.uTriBase!.value as Vector3).set(...T.collagen); (u.uTriDense!.value as Vector3).set(...T.dense);
         (u.uTriRef!.value as Vector2).set(T.refS, T.refT);
-        const mid = R.cyto1.map((v, i) => (v + R.cyto3[i]!) / 2) as [number, number, number];
-        this.retU.uRetLumen.value.setRGB(...R.lumen, LinearSRGBColorSpace); this.retU.uRetCyto.value.setRGB(...mid, LinearSRGBColorSpace);
-        this.retU.uRetFibre.value.setRGB(...R.fibre, LinearSRGBColorSpace);
-        this.retU.hullCyto.setRGB(...mid, LinearSRGBColorSpace); this.retU.hullWall.setRGB(...R.fibre, LinearSRGBColorSpace);
+        this.retU.uRetLumen.value.setRGB(...R.lumen, LinearSRGBColorSpace); this.retU.uRetFibre.value.setRGB(...R.fibre, LinearSRGBColorSpace);
       }
+      // (the channel's outer share and the canals melt into the plate: the cords' mid colour of each stain, mixed by the stains' shares; a wall's dark line is each stain's own)
+      const midOf = (a: readonly number[], b: readonly number[]): [number, number, number] => [0, 1, 2].map((i) => (a[i]! + b[i]!) / 2) as [number, number, number];
+      const mid = mixByStain(w, { hne: midOf(H.cyto1, H.cyto3), trichrome: midOf(T.cyto1, T.cyto3), reticulin: midOf(R.cyto1, R.cyto3) });
+      const ink = mixByStain(w, { hne: wallInkRgb('hne'), trichrome: wallInkRgb('trichrome'), reticulin: wallInkRgb('reticulin') });
+      this.retU.uRetCyto.value.setRGB(...mid, LinearSRGBColorSpace); this.retU.hullCyto.setRGB(...mid, LinearSRGBColorSpace); this.retU.hullWall.setRGB(...ink, LinearSRGBColorSpace);
     }
     return this.stainShown !== goal || this.triK !== (goal ? 1 : 0) || this.retU.uRetW.value !== wGoal || (goal !== null && this.strandStain !== goal);
   }

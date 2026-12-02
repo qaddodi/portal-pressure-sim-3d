@@ -149,7 +149,8 @@ varying vec2 vRimUV;
 #endif
 uniform float uMicroDpr;
 uniform vec3 uRimCol;
-// the Reticulin stain (reticulin.ts, docs/approved/reticulin.md; Lobule only): uRet its amount (the stain's ONE eased value, stain.ts). A channel (uRetCh 1: the sinusoids, inlets,
+// the stains' white vessels (docs/approved/white-vessels.md, reticulin.md; Lobule only): uRet its amount (the stain's ONE eased value, stain.ts:
+// every stain, H&E, the Trichrome and the Reticulin, draws its lumens pale and empty). A channel (uRetCh 1: the sinusoids, inlets,
 // twigs, lymph) is a pale empty lumen
 // whose outer share (where the facing |n.v| is under RET_NV) is the cords' pale pink, with the black reticulin line where the lumen begins, uRetW CSS px each side of it; a wall
 // (uRetCh 0: the mouths of the portal
@@ -157,6 +158,7 @@ uniform vec3 uRimCol;
 // colour, its shade step, flow marks and rim line go under the stain as it comes in.
 uniform float uRet;
 uniform float uRetCh;
+uniform float uRetLine;   // the share of the black reticulin line (the Reticulin's alone: 0 under H&E and the Trichrome, whose lumens are pale and empty without it)
 uniform vec3 uRetLumen;
 uniform vec3 uRetCyto;
 uniform vec3 uRetFibre;
@@ -318,7 +320,7 @@ void main() {
       // (device px from where the lumen begins, positive inside it: the facing over its screen rate, as the rim line measures its distance)
       float dl = (nvR - ${F(RET_LUMEN_NV)}) / max(nvG, 1e-5), w = uRetW * uMicroDpr;
       r = mix(uRetCyto, uRetLumen, smoothstep(-0.6, 0.6, dl));
-      r = mix(r, uRetFibre, 1.0 - smoothstep(w - 0.6, w + 0.6, abs(dl)));
+      r = mix(r, uRetFibre, (1.0 - smoothstep(w - 0.6, w + 0.6, abs(dl))) * uRetLine);
     }
     c = mix(c, r, uRet);
   }
@@ -498,10 +500,10 @@ export interface MicroOptions {
   ret?: { u: RetUniforms; mode: 'channel' | 'wall' | 'cord' };
 }
 /** The Reticulin stain's uniforms, shared by every part of the Lobule (MICRO_FS uRet). */
-export interface RetUniforms { uRet: { value: number }; uRetLumen: { value: Color }; uRetCyto: { value: Color }; uRetFibre: { value: Color }; uRetW: { value: number }; hullCyto: Color;
-  hullWall: Color }
+export interface RetUniforms { uRet: { value: number }; uRetLumen: { value: Color }; uRetCyto: { value: Color }; uRetFibre: { value: Color }; uRetW: { value: number };
+  uRetLine: { value: number }; hullCyto: Color; hullWall: Color }
 export const retUniforms = (): RetUniforms => ({ uRet: { value: 0 }, uRetLumen: { value: new Color() }, uRetCyto: { value: new Color() }, uRetFibre: { value: new Color() },
-  uRetW: { value: 1 }, hullCyto: new Color(), hullWall: new Color() });
+  uRetW: { value: 1 }, uRetLine: { value: 0 }, hullCyto: new Color(), hullWall: new Color() });
 
 /** The gap table of a part without gaps: one closed texel. */
 const NO_GAPS = new DataTexture(new Uint8Array(4), 1, 1);
@@ -535,6 +537,7 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
       uRet: o.ret?.u.uRet ?? { value: 0 }, uRetCh: { value: o.ret ? { wall: 0, channel: 1, cord: 2 }[o.ret.mode] : 0 }, uRetLumen: o.ret?.u.uRetLumen ?? { value: new Color() },
         uRetCyto: o.ret?.u.uRetCyto ?? { value: new Color() },
       uRetFibre: o.ret?.u.uRetFibre ?? { value: new Color() }, uRetW: o.ret?.u.uRetW ?? { value: 1 },
+      uRetLine: o.ret?.u.uRetLine ?? { value: 0 },
     },
     side: o.doubleSide ? 2 : FrontSide, transparent: !!o.transparent, depthWrite: !o.transparent, ...PREMULT_OVER,   // (the fragment writes c * opacity, opacity: materials/premult.ts)
   });

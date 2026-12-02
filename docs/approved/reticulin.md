@@ -37,7 +37,7 @@ The app draws it in `src/scene/lobule/trichrome.ts` (its Reticulin section: the 
 ## H&E (built 1 Dec, his 4:11 PM ask; no mock, the builder's colours: say if wrong)
 - Cytoplasm eosin pink, zone 1 #EFA3C0 to zone 3 #E58DB1; nuclei haematoxylin #4A2C7A (8% toward the cytoplasm); space of Disse #F7DCE6; cell borders kept.
 - Collagen paler eosin pink (pale #F8D3E0, mid #F0B8CC, deep #DE95B2, floor #F4CAD8); fibroblast nuclei blue-purple; neighbours' sinusoid strokes #F9E6EE.
-- Vessels keep their live colours, as under the Trichrome (trichrome.ts stainVessels). Picture: project files mocks/2026-12-01-reticulin/v5-hne/.
+- Vessels are the pale white lumens with a dark wall line, as under every stain (docs/approved/white-vessels.md; trichrome.ts stainVessels). Picture: project files mocks/2026-12-01-reticulin/v5-hne/.
 
 ## Builder's calls (small, say if wrong)
 - Bile canaliculi take the cords' pink (they sit inside the cords).

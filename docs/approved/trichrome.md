@@ -17,7 +17,7 @@ rendered by `trichrome-lens-mocks-v3/source/render.mts` (option D, over 0). The 
 - Collagen: stain blue #4F7DB8; the painter's fibre streaks kept as lightness ((luma / layer mean luma - 1) x 0.42); density: loose #A8C8EA, dense #28508F by the relief height (smoothstep 0.04 to 0.45).
   Relief, soft passes, growth, tract and vein fronts unchanged (fibrosis.md).
 - Under collagen the cells' nuclei and membranes fade out with its coverage (smoothstep 0.03 to 0.3).
-- Collagen stays UNDER every vessel. Vessels keep their live lens colours, ink and shape unchanged.
+- Collagen stays UNDER every vessel. Vessels keep their shape and lens ink in Gross; under the stain they are pale white lumens (superseded 2 Dec 2026, docs/approved/white-vessels.md).
 
 ## Added 30 Nov, 9:33 PM ET
 - "for trichrome i want the background blurred ones to also be trichromed": the neighbouring lobules behind the one in focus wear the stain too, the same D1 palette. Built: the field's tile is painted with the stain
