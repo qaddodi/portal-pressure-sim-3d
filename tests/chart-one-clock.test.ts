@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { visitWindow } from '../src/ui/bigtime/presets.ts';
-import { bigFrame, leadOf, stripFrame, STRIP_MIN_PX, type BigIn } from '../src/ui/bigtime/frame.ts';
+import { bigFrame, leadOf, stripFrame, STRIP_MIN_PX, GRIP_W, GRIP_H, type BigIn } from '../src/ui/bigtime/frame.ts';
 import { beadRoom, BEAD_HIT_PX, bedsideWord, dayWord, liveReading, viewVisit, viewWord } from '../src/ui/bigtime/view.ts';
 import type { Series } from '../src/ui/bigtime/record.ts';
 import type { Band, RecordSource, TraceKey, Visit } from '../src/ui/bigtime/reader-types.ts';
@@ -126,7 +126,7 @@ test('the stay strip is the navigator: a bead for each day at the bedside where 
     const st = stripFrame(inp({ win: [0, 10 * S] }), c, leadOf(w));
     const beads = st.frame.shapes.filter((s) => s.k === 'circle' && s.fill && [0, 1, 2].every((i) => Math.abs((s.fill as readonly number[])[i]! - acc[i]!) < 1e-6));
     assert.equal(beads.length, 2, `${w}: Day 0 and Day 4 at the bedside`);
-    const handles = st.frame.shapes.filter((s) => s.k === 'rect' && s.h === 22).map((s) => (s as { x: number }).x + 2.5);
+    const handles = st.frame.shapes.filter((s) => s.k === 'rect' && s.h === GRIP_H).map((s) => (s as { x: number }).x + GRIP_W / 2);
     assert.equal(handles.length, 2);
     assert.ok(handles[1]! - handles[0]! >= STRIP_MIN_PX - 1e-6, `${w}: a 10 s window over six days still shows its frame`);
   }
