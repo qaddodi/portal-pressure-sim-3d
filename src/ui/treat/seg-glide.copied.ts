@@ -248,3 +248,7 @@ let live = null;
 export function glideNow(ctl) { if (ctl) live?.now(ctl); }
 /** Starts the glide on `root` (2D starts it on the whole body when the module loads; the 3D card starts it on its own box). Returns the stopper. */
 export function startSegGlideOn(root) { live?.stop(); live = startSegGlide(root); return () => { live?.stop(); live = null; }; }
+// The page's one glide, over the whole body (the shell's dock pills, the Tests layer's tabs): a handle of its own, so a card starting its own (startSegGlideOn) does not stop it.
+// It used to live in a second copy of this file (tests/copied/seg-glide.copied.js), which a fix to this one never reached: the stain pill's first glide started 8 px low, 2 Dec 2026.
+let page = null;
+export function runSegGlide(root = document.body) { page?.stop(); page = startSegGlide(root); return () => { page?.stop(); page = null; }; }

@@ -87,7 +87,10 @@ export function paintFieldTile(
   });
   const t: { R: number; tw?: number; th?: number } = { R };
   const cell = T ? hexOf(T.cyto1) : Rt ? hexOf(Rt.cyto1) : Hn ? hexOf(Hn.cyto1) : L.text('--og-field-1') || L.text('--og-liver-1');
-  const gap = T ? hexOf(T.loose) : Rt ? hexOf(Rt.fieldGap) : Hn ? hexOf(Hn.fieldGap) : L.text('--og-field-2') || L.text('--og-liver-2');
+  // (the gap is the tile's ground: the plates' centre gradient, the sinusoid strokes and the soft border bands. It is never collagen:
+  // the Trichrome's loose-collagen blue belongs to the fibrous bands, tracts and cuffs (COLa), drawn only with scar; as the gap it lit
+  // every central vein and border of a healthy liver blue. Disse's pale pink, as the plate's own gap, triPlateRgb)
+  const gap = T ? hexOf(T.disse) : Rt ? hexOf(Rt.fieldGap) : Hn ? hexOf(Hn.fieldGap) : L.text('--og-field-2') || L.text('--og-liver-2');
   // (the vessels wear what the lobule in focus wears under the stain: their live colours, or under silver the pale empty lumen, stainVessels; Mohammad, 1 Dec: the blue central vein)
   const V = stainVessels(kind, { cv: L.text('--vein-systemic'), pv: L.text('--vein-portal'), art: L.text('--artery'), duct: L.text('--bile-duct') });
   drawTile(t, { cell, gap, cvc: V.cv, pvc: V.pv, art: V.art, duct: V.duct, dark: L.dark, fs });
