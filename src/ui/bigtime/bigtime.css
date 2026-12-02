@@ -1,3 +1,4 @@
+@layer components {
 /* The timeline chart's card (docs/approved/timeline-chart.md). The card is the shell's own sheet: its glass is the standard card glass (glass.css lists `.sh-sheet`), nothing blurs the figure
    behind it. Moves are opacity and transform only; nothing scrolls inside it. */
 .sh-sheet[data-kind="timeline"] { --bt-gap: clamp(14px, 1.6vw, 24px); z-index: 3; left: calc(var(--safe-l, 0px) + var(--bt-gap)); right: calc(var(--safe-r, 0px) + var(--bt-gap)); top: calc(var(--sh-pad-top) + var(--m-pill-h) + var(--bt-gap)); bottom: calc(var(--bot-occ, 0px) + var(--bt-gap)); width: auto; max-width: 1340px; max-height: min(800px, 100%); margin: auto; }
@@ -82,4 +83,4 @@
 .bt-undo { display: inline-flex; align-items: center; gap: 2px; }
 /* Play the case: the one primary, across the foot of the side column or of a phone's card; its room eases away while the case plays (fade.tsx) */
 .bt-play { flex: none; padding-top: 12px; }
-
+}

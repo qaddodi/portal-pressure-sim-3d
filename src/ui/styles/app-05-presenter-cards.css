@@ -1,3 +1,4 @@
+@layer components {
 /* The visuals: a scale with thresholds, SAAG × protein, the two capillary walls. */
 .pz-visual { min-height: 0; display: flex; justify-content: center; }
 .pz-quad { display: block; width: 100%; height: auto; max-height: calc(58 * var(--pzh)); }
@@ -81,7 +82,6 @@
    so they never show past the card's edge (presenter.js turnRoom). */
 .pz { --pz-turn-d: clamp(20px, calc(1.6 * var(--pz-b, 15px)), 36px); }
 .pz.stack { --pz-turn-d: 20px; }
-@property --pz-turn-d { syntax: '<length>'; inherits: true; initial-value: 20px; }
 /* The words' box moves, never its lines: one composited layer that keeps going through a long frame, and lines that stay where they rest,
    so the fit (run unseen while the box is out) measures them as they will stand. (Lines offset sideways read as overflow: the words were
    fitted small and grew back in view, Mohammad, 1 Nov, iPhone.) The box comes back in by presenter.js wordsTurnIn (transform and
@@ -625,3 +625,4 @@
 .pz.stack .pz-panel[data-visual="check"] .pz-h { font-size: 21px; }
 .pz.stack .pz-panel[data-visual="check"] .pz-line { font-size: 13.5px; }
 .pz.stack .pz-panel[data-visual="check"] .pz-check { font-size: 16px; }
+}

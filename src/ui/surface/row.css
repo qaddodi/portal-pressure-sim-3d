@@ -1,3 +1,4 @@
+@layer components {
 /* The one list row (surface/Row.tsx). The Show menu's approved row (docs/approved/show-menu.md: icon, name, line, switch, 44 px) made the row of every menu and list.
    This sheet and surface/choice.css are the only stylesheets that paint a chosen state (tests/chosen-paint.test.ts). */
 .rw { width: 100%; display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; min-height: 44px; padding: 8px 10px; border: 0;
@@ -35,3 +36,4 @@
 
 /* A key hint at a row's end (Help, Settings): the key's own small caps, quiet. */
 .rw .rw-kb { font: 500 var(--t-lab) / 1 var(--ui); color: var(--text-3); }
+}

@@ -1,3 +1,4 @@
+@layer components {
 /* ── Explore start card, compare panel ─ */
 
 .cmp-states { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -604,7 +605,6 @@ button.finding { cursor: pointer; }
    Battery saver, a card's first frames) writes the same value beside its hairline, so the frame the GPU takes over changes nothing. The callouts keep none
    (below). It replaced "no drop" (his 2 Nov "no shadow bleeds", 13 Nov "same glass"). The GPU draws every glass with these three (glass-gl.js, whatever an element declares) and the page's own border and shadow are taken off
    while it does ([data-gl="edge"], below). Only the system's Reduce transparency keeps its solid fills (an accessibility setting, kept). */
-@property --gl-tint { syntax: '<color>'; inherits: false; initial-value: transparent; }
 /* A lobule label or zone name fades in where it comes and out where it goes (lobule-zoom.js fadeIn, fadeOut), never pops (P15). */
 .lz-zone { transition: opacity var(--d-surface) var(--ease); animation: lz-in var(--d-small) var(--ease); }
 @keyframes lz-in { from { opacity: 0; } }   /* (going, it fades on the quicker clock; opacity is first in every list) */
@@ -628,5 +628,4 @@ button.finding { cursor: pointer; }
 @media (max-width: 720px) {
   .stage-view.in-lobule .stage-clock { display: none; }
 }
-
-
+}

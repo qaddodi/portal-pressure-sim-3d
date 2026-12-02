@@ -1,3 +1,4 @@
+@layer components {
 /* The figure's right-click menu (docs/approved/context-menu.md; mock menu-mocks.png A, T, D). A ruled list on the card's own glass (glass.css): the name in the display face, its readings
    under it, plain rows on hairlines under small headings. Words only: no icons, pills, dots or underlines. The chosen row is told by the accent wash, as in the mock. It fades in over
    --d-small and out over --d-flip; a sheet rises as every phone sheet does (menu-motion.css). The only shadow is the card's soft lift. */
@@ -57,3 +58,4 @@ html.thumb-ui .fcm[data-mode="sheet"] { --thumb-bot: max(var(--thumb-occ, 0px), 
 /* a finger on a wide screen (an iPad on its side): no dock to rest on, so the sheet stands at the foot as a card, centred */
 :where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .fcm[data-mode="sheet"] { left: 50%; right: auto; width: min(440px, calc(100vw - 16px)); translate: -50% 0; bottom: 8px; border-radius: var(--r-sheet); animation: fcm-in var(--d-small) var(--ease-arrive); }
 :where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .fcm[data-mode="sheet"].leaving { animation: none; opacity: 0; transition: opacity var(--d-flip) var(--ease-in); }
+}

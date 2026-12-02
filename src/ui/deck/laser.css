@@ -1,3 +1,4 @@
+@layer components {
 /* The laser's spotlight (src/ui/deck/laser.ts; 2D ink-gl.js): clear inside the window, the stage's own colour at 62% outside it, a faint ring in the pen's colour at the window's edge.
    Five plates: the window's square (its soft edge painted once: 2D's smoothstep from 0.8 R to 1.55 R) and four plain 1 px plates stretched round it. Moved by transform, shown by opacity. */
 .laser { position: fixed; inset: 0; z-index: 7;   /* above the figure and its tags (5), under the cards (10) */
@@ -14,4 +15,5 @@
       color-mix(in srgb, var(--lv) 19.6%, transparent) calc(var(--a) + var(--b) * .375), color-mix(in srgb, var(--lv) 31%, transparent) calc(var(--a) + var(--b) * .5),
       color-mix(in srgb, var(--lv) 42.4%, transparent) calc(var(--a) + var(--b) * .625), color-mix(in srgb, var(--lv) 52.3%, transparent) calc(var(--a) + var(--b) * .75),
       color-mix(in srgb, var(--lv) 59.3%, transparent) calc(var(--a) + var(--b) * .875), var(--veil) calc(var(--a) + var(--b)), var(--veil) 100%);
+}
 }

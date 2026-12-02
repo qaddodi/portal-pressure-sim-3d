@@ -1,3 +1,4 @@
+@layer components {
 /* The states that used to change in one frame (G5 net widened to every stylesheet, 30 Nov 2026): a hover, a pressed or a chosen look that these controls change now eases its fill, ink, edge and ring the same
    small ease as ease.css gives the shell. Real rules, loaded last, because each of these either said `transition: none` or carried a transition of its own (a press scale) that left the colour out. */
 .info-i, .select, .tl-speed, .endo-corner-r, .ir-mi, .ir-mi-ic, .ir-more, .measure-launch, .workspace-live, .um-info, .chg-go, .chg-ch, .fr-rc, .fr-rv, .fr-try, .fr-ch,
@@ -15,3 +16,4 @@
 .menu-item.upd-ready, .menu-item.menu-static.upd-ready { color: var(--accent); }
 .menu-item.upd-ready .kb { color: var(--accent); }   /* (a row's action at its end) */
 .ib.upd-ready, .nb-tab.upd-ready { color: var(--accent); transition: color var(--d-small) var(--ease-arrive); }
+}

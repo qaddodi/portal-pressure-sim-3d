@@ -1,3 +1,4 @@
+@layer components {
 /* Layout & components (blueprint §4, §5). Reads only the roles defined in tokens.css.
    Hierarchy: the figure dominates; tools, time and legend frame it in bands that never
    cover the anatomy; one contextual panel; instruments in a drawer that opens on demand. */
@@ -313,14 +314,7 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
    scale-settle: a card or popover settles by its opacity alone (since 2 Nov 2026; placed by util.js placeAt).
    crossfade: a swap of text, a lens, the figure's dim. Every other @keyframes below is a loop, an attention cue or a
    scene that teaches, or it moves a registered variable some other code also reads (motion-scale.test.js keeps the list). ── */
-@property --rise-x { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
-@property --rise-y { syntax: '<length-percentage>'; inherits: false; initial-value: 6px; }
-@property --edge-x { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
-@property --edge-y { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
-@property --edge-o { syntax: '<number>'; inherits: false; initial-value: 1; }
 /* (scroll-edges.js: 1 while a list has more beyond its top / bottom; they inherit so a menu's veils, its ::before and ::after, read them) */
-@property --sedge-t { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --sedge-b { syntax: '<number>'; inherits: true; initial-value: 0; }
 @keyframes fade-rise { from { opacity: 0; transform: translate(var(--rise-x, 0px), var(--rise-y, 6px)); } }
 @keyframes fade-rise-b { from { opacity: 0; transform: translate(var(--rise-x, 0px), var(--rise-y, 6px)); } }   /* (the same under a second name: swapping names restarts it with no reflow, menu.js setTab) */
 @keyframes fade-rise-out { to { opacity: 0; transform: translate(var(--rise-x, 0px), var(--rise-y, 6px)); } }
@@ -474,4 +468,4 @@ div.vital { cursor: default; }
 .kv.wrap dd { white-space: normal; }   /* long readouts wrap instead of running out of a narrow pane */
 .kv.compact dt, .kv.compact dd { padding: 4px 0; }
 .formula { font: var(--fs-12)/1.6 var(--font-mono); background: var(--surface-2); border-radius: var(--r-control); padding: 8px 12px; overflow-x: auto; color: var(--text-2); }
-
+}

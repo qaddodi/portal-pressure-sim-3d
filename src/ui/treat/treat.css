@@ -1,3 +1,4 @@
+@layer components {
 /* The Treat card is the 2D app's own markup (.treat-card.has-plate, .sheet-plate, .tc-head.card-head, .instr-tabs.treat-tabs, .treat-pane, .tc-body, .order-chip, .order-btn, .section.chart-sec,
    .chg, .tcp-row, .tc-page): the 2D stylesheets (src/ui/styles) style all of it. This file is only what the 3D page adds, in four places:
    1. the card stays in the page and fades in and out (nothing pops): its paper (the sheet plate, which wears the one glass, glass.css) and its words fade, never the card itself, so the glass blurs
@@ -54,4 +55,5 @@ html .treat-card.tr-card.has-plate { clip-path: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .treat-card.tr-card, .treat-card.tr-card > .tr-in, .treat-card.tr-card > .sheet-plate { transition-duration: var(--d-small) !important; }   /* Reduce Motion: the card still cross-fades (the guide, section 2), never a one-frame swap */
+}
 }

@@ -1,3 +1,4 @@
+@layer components {
 /* ── Buttons & basic controls ───────────────────── */
 .ib {
   display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: var(--r-control);
@@ -443,4 +444,4 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .toast { background: var(--text); color: var(--stage-bg); padding: 8px 16px; border-radius: var(--r-card); box-shadow: var(--shadow-3); font-size: var(--fs-14); line-height: 1.45; max-width: min(520px, 92vw); --rise-y: -6px; animation: fade-rise var(--d-small) var(--ease); pointer-events: none; }
 .toast.bad { background: var(--danger); color: var(--on-status); }
 .toast.leaving { animation: fade-rise-out var(--d-flip) var(--ease-in) forwards; }
-
+}

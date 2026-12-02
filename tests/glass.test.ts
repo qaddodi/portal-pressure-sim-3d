@@ -30,7 +30,7 @@ test('reduced transparency is an override of the glass, never a gate on it (Safa
 });
 test('glass is not nested: a glass holding a popover or another glass carries its frost on a face', () => {
   // the presenter pill holds the Settings sheet; the dock holds the view pill's face
-  assert.match(bare, /\.dk-bar::before/); assert.match(bare, /\.dk-bar \{ isolation: isolate; background: transparent !important[^}]*border-color: transparent !important; box-shadow: none !important; \}/, 'the pill\'s own border and shadow ride on its face (Plan 44)');
+  assert.match(bare, /\.dk-bar::before/); assert.match(bare, /\.dk-bar \{ isolation: isolate; background: transparent[^}]*border-color: transparent; box-shadow: none; \}/, 'the pill\'s own border and shadow ride on its face (Plan 44)');
   const list = /html:not\(\[data-noglass\]\) :where\(([\s\S]*?)\n  \) \{/.exec(bare)![1];
   assert.ok(!list.includes('.dk-bar') && !list.includes('.vdock,') && !/\.vdock\s*$/.test(list), 'the dock and the presenter pill are not in the self-glass list');
   const dock = readFileSync('src/ui/shell/Dock.tsx', 'utf8');
@@ -53,7 +53,9 @@ test('main imports the glass after the lifted 2D sheets', () => {
 test('the phone dock is one glass: 2D\'s opaque layers (::before, tab row face and top) come off unless blur is off', () => {
   for (const r of [
     /html:not\(\[data-noglass\]\) \.app\.thumb \.vdock:not\(\.mini\)::before \{ background: none; box-shadow: none; \}/,
-    /html:not\(\[data-noglass\]\) \.app\.thumb \.vdock:not\(\.mini\) \.thumb-bar \{ background: none; box-shadow: none; \}/,
+    // (a case's bar keeps the glass the list gives it, so only the other bars lose their fill)
+    /html:not\(\[data-noglass\]\) \.app\.thumb \.vdock:not\(\.mini\) \.thumb-bar \{ box-shadow: none; \}/,
+    /html:not\(\[data-noglass\]\) \.app\.thumb:not\(\.case-on\) \.vdock:not\(\.mini\) \.thumb-bar \{ background: none; \}/,
     /html:not\(\[data-noglass\]\) \.app\.thumb \.vdock:not\(\.mini\) \.thumb-bar::before \{ background: none; box-shadow: inset 0 1px 0 var\(--hairline\); \}/,
   ]) assert.match(bare, r);
 });
@@ -129,18 +131,18 @@ test('playing a case: on a phone the tab row keeps the glass while the dock\'s f
 
 test('blur off keeps the tint, never an opaque slab: every surface in the glass list wears the 66 % tint with no blur (reduced transparency keeps the solid)', () => {
   const main = /html:not\(\[data-noglass\]\) :where\(([\s\S]*?)\n  \) \{/.exec(bare)![1]!.replace(/\s+/g, '');
-  const off = /\nhtml\[data-noglass\] :where\(([\s\S]*?)\n\) \{ background: var\(--glass-tint\) !important; \}/.exec(bare);
+  const off = /\nhtml\[data-noglass\] :where\(([\s\S]*?)\n\) \{ background: var\(--glass-tint\); \}/.exec(bare);
   assert.ok(off, 'a blur-off rule restores the tint');
   assert.equal(off![1]!.replace(/\s+/g, ''), main, 'the blur-off list is the glass list');
   assert.ok(!/html\[data-noglass\] :where\([\s\S]*?\) \{[^}]*backdrop-filter: blur/.test(bare), 'blur off draws no blur');
-  assert.match(bare, /@media \(prefers-reduced-transparency: reduce\) \{\s*html\[data-noglass\] :where\([\s\S]*?background: var\(--surface\) !important/);
+  assert.match(bare, /@media \(prefers-reduced-transparency: reduce\) \{\s*html\[data-noglass\] :where\([\s\S]*?background: var\(--surface\)/);
 });
 
 // Fable rec 22: a card back's Vessel list is in BOTH lists (glass and its reduced-transparency twin), and a browser with no backdrop blur gives it the solid surface.
 test('the card back\'s Vessel list is in the reduced-transparency lists and has a no-blur fill', () => {
   const cards = ['.wg-vmenu'];
-  const lists = bare.split('@media (prefers-reduced-transparency: reduce) {').slice(1).map((x) => x.slice(0, x.indexOf('background: var(--surface) !important'))).filter((x) => x.includes('.pz-jump'));
+  const lists = bare.split('@media (prefers-reduced-transparency: reduce) {').slice(1).map((x) => x.slice(0, x.indexOf('background: var(--surface);'))).filter((x) => x.includes('.pz-jump'));
   assert.ok(lists.length >= 2, 'both reduced-transparency lists found');
   for (const l of lists) for (const c of cards) assert.ok(l.includes(c), `${c} missing from a reduced-transparency list`);
-  assert.match(bare, /@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{\s*html:not\(\[data-noglass\]\) :where\(\.wg-vmenu\)[^}]*background: var\(--surface\) !important/);
+  assert.match(bare, /@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{\s*html:not\(\[data-noglass\]\) :where\(\.wg-vmenu\)[^}]*background: var\(--surface\)/);
 });

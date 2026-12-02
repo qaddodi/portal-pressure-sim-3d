@@ -1,3 +1,4 @@
+@layer components {
 /* Tap size (owner's pick, 30 Nov, docs/HUMANIZED-DESIGN.md "Tap size"): on a touch screen the controls below are 44 px visible on their shorter side.
    The floor is min-height, so a rule that sets a smaller height cannot win; :root lifts it over the plain per-view rules. A mouse screen is unchanged.
    The Reset and Info marks grow their glyph (24 px in a 44 px box) as well: an invisible tap area alone is not "bigger". tests/tap-size.test.ts reports what is still under. */
@@ -19,4 +20,5 @@
      the Vessel list) read 44. The head keeps its 20 px line: the flip button and the head's action take their extra height out of their negative margins, so no card gets taller. */
   :root .wg-flip { margin-block: -12px; }
   :root .wg-words button, :root .wg-vbtn { min-width: 44px; }
+}
 }

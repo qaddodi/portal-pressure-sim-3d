@@ -1,3 +1,4 @@
+@layer components {
 /* The one panel head (PanelHead.tsx): what is the shell's own. The title's font, the X's box and the head's padding are the lifted 2D card head's
    (styles/app-08-cards.css .card-head, .card-title, .card-meta, .card-close), which now reaches every panel, Treat, Tests, History, Compare and Why alike. */
 
@@ -22,3 +23,4 @@
 
 /* The X shows on every device (owner, 27 Nov): a phone's is a 44 px target, by the box a centred head gives it (app-08-cards.css) or by the invisible
    44 px hit area every small control takes on a phone (app-10-thumb-dock.css html.thumb-ui .card-close::after), so the title never moves for it. */
+}

@@ -15,7 +15,7 @@ const baseCss = readdirSync(join(root, 'src/ui/styles')).filter((f) => f.endsWit
 
 test('0. the 2D stylesheets are imported once, right after global.css, and the shell lays them over the canvas with one small overlay', () => {
   const main = src('src/main.tsx');
-  assert.ok(main.indexOf("./ui/shell/global.css") < main.indexOf("./ui/styles/index.css"));
+  assert.ok(main.indexOf("./ui/styles/index.css") < main.indexOf("./ui/shell/global.css"), "index.css first: its first sheet names the cascade layers");
   assert.equal(main.split("styles/index.css").length, 2);
   assert.match(src('src/ui/shell/Shell.tsx'), /import '\.\/chrome-3d\.css'/);
   const shellCss = src('src/ui/shell/shell.css');

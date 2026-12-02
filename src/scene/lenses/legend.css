@@ -1,3 +1,4 @@
+@layer components {
 /* The colour key. Colours are the lens's own (inline); text and surface use the look's tokens. Type sizes are custom properties the shell sets. Only opacity moves. */
 .lg { margin: 0; display: grid; gap: 6px; color: var(--text); font-family: var(--ui, system-ui, sans-serif); font-variant-numeric: tabular-nums lining-nums; animation: lg-in var(--d-card-in) var(--ease-arrive) both; }
 .lg-title { font-size: var(--lg-title, var(--t-lab)); color: var(--text-2); white-space: nowrap; }
@@ -14,3 +15,4 @@
 .lg-dots i { width: 14px; height: 4px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgb(var(--shadow-rgb, 0 0 0) / 0.18); }
 .lg-note { margin: 0; font-size: var(--lg-num, var(--t-cap)); color: var(--text-3, var(--text-2)); }
 @keyframes lg-in { from { opacity: 0; } to { opacity: 1; } }
+}

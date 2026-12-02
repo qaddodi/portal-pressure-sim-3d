@@ -1,3 +1,4 @@
+@layer components {
 /* From readings (Work backward), the patient menu's top row: src/ui/from-readings.js. A sheet on a phone (the shared .menu.as-sheet, so it rests over
    the thumb dock's top line, never over it) and a popover under the menu's button elsewhere; the same glass as every menu. Colours are tokens, so
    all five looks follow. The only things that move are opacity and transform (the pills' fill and strike, the swap's fade): nothing is laid out in
@@ -194,3 +195,4 @@
 .fr-pick { display: flex; flex-wrap: wrap; gap: 6px; }
 .fr-rc[aria-pressed="true"] { background: var(--fr-fill); border-color: var(--accent-line); }
 .fr-rc-static { cursor: default; }
+}

@@ -1,3 +1,4 @@
+@layer components {
 /* The menus' and sheets' own motion (split from chrome-3d.css, which keeps only what the lifted 2D chrome needs over the canvas): the bottom-sheet ride, the folding preview rows, the page push's note, the colour key's cross-fade. */
 /* ONE phone-sheet motion (owner, 23 Nov: "unify menu"; he picked the Layers / History / Why? motion): every phone sheet fades and rises --sheet-rise in --d-small on --ease-arrive, and leaves the same way back
    (a tap, a second tap on its tab and the scrim all close it by this; a swipe down carries the finger's own motion on, sheet-swipe.ts). The shell panels' sheets (shell.css .sh-sheet) use the same two tokens in
@@ -48,3 +49,4 @@ html.thumb-ui .sh-clip:is([data-clip="tests"], [data-clip="cards"]) { z-index: v
 @keyframes lk-in { from { opacity: 0; } }
 @keyframes lk-out { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .lens-key > .legend { animation: none; } }
+}

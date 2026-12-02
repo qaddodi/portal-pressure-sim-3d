@@ -1,3 +1,4 @@
+@layer components {
 /* (src/ui/action/stent/stent-editor.css: the 3D app's own stylesheet for the stent editor's rows, so the 2D tile rules (styles/app-06-plate.css .se-row, .se-panel, which stay as they are) do not apply to it.) */
 /* The stent editor, layout M1 (owner, 22 Nov 2026: /mnt/project-files/visual-mocks/tips-card/M1-dark-min.png, M1-light-min.png). Plain ruled rows, no tiles: the name at the left, the value and its one small
    line at the right, a chevron; a hairline over each row. The open row's name takes the accent and its chevron turns up, and its controls stand indented right under it, no band, no margin line, no
@@ -48,3 +49,4 @@
 
 .stent-editor[data-static] .sr-row { cursor: default; }   /* (the T3 row as a card reads it: not pressable, StentTiles) */
 .stent-editor[data-static] .sr-row:active { opacity: 1; }
+}

@@ -1,3 +1,4 @@
+@layer components {
 /* The one slider row (docs/approved/sliders.md, Mohammad's pick U1, 1 Dec 2026): name | a track of one fixed length | value, on one line, 44 px tall.
    Every slider in the app is this row (src/ui/controls/SliderRow.tsx). The track, fill, dot and ring are the shared .range-wrap. */
 .sl-row { --len: 140px; display: grid; grid-template-columns: minmax(0, 1fr) var(--len) minmax(76px, max-content); column-gap: 10px; align-items: center; min-width: 0; min-height: 44px; transition: opacity var(--d-small) var(--ease); }
@@ -10,3 +11,4 @@
 .sl-after { grid-column: 1 / -1; min-width: 0; }
 /* inside the action card's list the rows touch (the list's 10 px gap would double the hairline's space) and inside the stent editor's grid too */
 .ac-cs > .sl-row + .sl-row { margin-top: -10px; }
+}

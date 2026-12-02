@@ -1,3 +1,4 @@
+@layer components {
 /* Presenter (presenter.js): projector-first slides on the live model. Sizes follow the screen's height,
    so a 720-line and a 1080-line projector show the same slide. The words sit at the left, the data at the
    right; the figure frames itself in the space between (data-safe, --pz-l/--pz-r for the lobule). */
@@ -562,3 +563,4 @@ html.thumb-ui :is(.pz-act, .pz-int-go) { align-self: stretch; }
 .pz-table tbody tr.pz-cont { border-top-color: color-mix(in srgb, var(--border) 42%, transparent); }
 .pz-table tbody tr.pz-cont th .pz-kick { font-size: 0; }
 .pz-table tbody tr.pz-cont .tn { margin-top: 0; }
+}

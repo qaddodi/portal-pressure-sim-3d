@@ -1,3 +1,4 @@
+@layer components {
 /* The Story's cards (docs/approved/timeline-story.md, option A; placed in the Chart, docs/approved/chart-home.md). Tokens only; moves are opacity and transform only. The list scrolls inside its room (approved, 26 Nov). */
 .hs-story { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 
@@ -56,3 +57,4 @@
 
 /* ── the empty story ── */
 .hist-empty { margin: 6px 14px 14px; font: 400 var(--t-body) / 1.45 var(--ui); color: var(--text-2); } .hist-empty b { color: var(--text); font-weight: 600; }
+}

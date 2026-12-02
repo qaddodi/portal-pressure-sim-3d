@@ -1,3 +1,4 @@
+@layer components {
 /* Why? (2D app-02-controls.css .why-pop, .waterfall, .wf-*), in the 3D shell's tokens. */
 .why-body { padding: 4px 12px 14px; }
 .why-sub { margin: 0 0 10px; font: 400 var(--t-body) / 1.5 var(--ui); color: var(--text-2); }
@@ -15,3 +16,4 @@
 .why-note { margin: 2px 0 0; font: 400 var(--t-lab) / 1.4 var(--ui); color: var(--text-2); }
 .why-formula { margin-top: 12px; font: 400 var(--t-cap) / 1.6 ui-monospace, Menlo, monospace; background: color-mix(in srgb, var(--text) 6%, transparent); border-radius: var(--r-card); padding: 8px 12px; color: var(--text-2); overflow-wrap: anywhere; }
 @media (max-width: 520px) { .why-row { grid-template-columns: minmax(0, 1fr) 64px 48px; gap: 2px 10px; } }
+}

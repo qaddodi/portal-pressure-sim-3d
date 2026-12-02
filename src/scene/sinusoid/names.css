@@ -1,3 +1,4 @@
+@layer components {
 /* The sinusoid's names (SinusoidCaptions.tsx) are 2D's own captions: `.sv-region .sv-region-<key>` with a name and a `.v` reading (<b> figure, unit), which the copied 2D stylesheet
    (ui/styles/app-03-layouts.css) sets: the cells' and bands' names in small capitals, the readings' names in sentence case, the figure large and bold, the unit small. Here only what a
    3D layer needs of them: where they stand (a transform), when they show (opacity and visibility, written by the layer), and no CSS entrance or glide of their own (the layer fades them). */
@@ -28,3 +29,4 @@
 .sv-layer .sv-region-alb { color: color-mix(in srgb, var(--albumin-line, var(--albumin)) 80%, var(--text)); font-weight: 600; }
 .sv-layer .sv-mark { display: inline-block; flex: none; width: var(--mark-px, 8px); height: var(--mark-px, 8px); margin-right: 5px; vertical-align: 0.04em; border-radius: 50%;
   background: var(--key-fill, var(--albumin)); box-shadow: inset 0 0 0 1px var(--key-edge, var(--sv-gl-albumin-edge)); -webkit-text-stroke: 0; }
+}

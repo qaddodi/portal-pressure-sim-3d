@@ -72,7 +72,7 @@
  "src/entry.ts": 8,
  "src/looks/follow-device.ts": 2,
  "src/looks/looks.ts": 7,
- "src/main.tsx": 7,
+ "src/main.tsx": 6,
  "src/parity/b1.ts": 3,
  "src/parity/b10.ts": 4,
  "src/parity/b11.ts": 5,

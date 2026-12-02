@@ -1,3 +1,4 @@
+@layer components {
 /* ── Floating layout ───────────────────────────────
    The figure fills the window; everything else floats over it. Each floating piece is a small
    surface with a soft shadow ("pill" for a row of controls, "card" for content), and declares
@@ -680,4 +681,4 @@ input[type="range"] { touch-action: none; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts:not(.all) .metric .v { font-size: var(--fs-16); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts:not(.all) .metric .v .unit { margin-left: 2px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock .timeline { gap: 6px; }
-
+}

@@ -1,3 +1,4 @@
+@layer components {
 [data-site="post"] { --site: color-mix(in srgb, var(--tour-portal) 20%, var(--tour-sys)); }
 [data-site="cardiac"] { --site: var(--tour-sys); }
 
@@ -551,3 +552,4 @@
 
 /* A stent's vessel card holds the same editor as the TIPS view (actions.js STENT_PANEL, card.js panel): one row, its own container so the chips take their narrow form. */
 .ac-panel { container-type: inline-size; min-width: 0; max-width: 100%; overflow-x: clip; margin-top: 6px; }
+}

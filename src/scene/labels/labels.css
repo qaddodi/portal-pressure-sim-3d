@@ -1,3 +1,4 @@
+@layer components {
 /* The figure's labels, callouts and key (src/scene/labels). Colours are the look's tokens (--glass --surface --edge --text --text-2 --text-3 --sys
    --caution --danger --ok --vein-portal --vein-systemic --shadow-rgb --sa). Per-frame writes are transform and opacity only; sizes are set when a
    label takes a new spot (while it is invisible), never in a frame. Opacity is written by the layer from alpha.ts (the one place that knows the
@@ -239,3 +240,4 @@ body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0
 .cl-lead[data-tone] .cl-lead-line { --lead-c: var(--lc); }
 .cl-lead[data-tone] .cl-lead-dot { background: var(--lc); }
 .cl-lead[data-tone] .cl-lead-dot { filter: drop-shadow(0 0 1.5px var(--lb-halo, var(--cl-surface, #000))); }
+}

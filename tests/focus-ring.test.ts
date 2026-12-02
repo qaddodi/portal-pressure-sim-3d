@@ -46,9 +46,11 @@ const ring = readFileSync(css, 'utf8');
 const rules = parseCss('focus-ring.css', ring);
 const gated = (sel: string) => rules.some((r) => splitSel(r.sel).some((s) => s === `html:not([data-kbd]) ${sel}`));
 
-test('no keyboard, no ring: one !important gate covers every outline, the pseudo-element ones too', () => {
-  const gate = rules.find((r) => r.decls.some((d) => d.prop === 'outline' && d.value === 'none' && d.important));
-  assert.ok(gate, 'the gate declares outline: none !important');
+test('no keyboard, no ring: one gate in the a11y layer covers every outline, the pseudo-element ones too', () => {
+  const gate = rules.find((r) => r.decls.some((d) => d.prop === 'outline' && d.value === 'none'));
+  assert.ok(gate, 'the gate declares outline: none');
+  assert.equal(gate!.layer, 'a11y', 'the last layer decides, so no rule\'s specificity or load order can bring a ring back');
+  assert.doesNotMatch(ring.replace(/\/\*[\s\S]*?\*\//g, ''), /!important/, 'the layer wins, not !important');
   const sels = splitSel(gate!.sel);
   for (const s of ['html:not([data-kbd]) :focus', 'html:not([data-kbd]) :focus-visible', 'html:not([data-kbd]) :focus-visible::before', 'html:not([data-kbd]) :focus-visible::after']) assert.ok(sels.includes(s), s);
 });
@@ -89,4 +91,9 @@ test('a ring that is not an outline (a wrapper\'s :focus-within, a switch) is pu
 test('one ring per control: the menu\'s Search box keeps its wrapper\'s ring and the bare field inside it draws none', () => {
   assert.ok(rules.some((r) => r.sel === '.um-search .um-q:focus-visible' && r.decls.some((d) => d.prop === 'outline' && d.value === 'none')));
   assert.ok(gated('.um-search:focus-within'));
+});
+
+test('no sheet declares an outline !important: the a11y layer beats every ordinary outline, and an important one would beat the gate', () => {
+  const bad = stylesheets().flatMap(([file, text]) => parseCss(file, text).filter((r) => r.decls.some((d) => d.prop === 'outline' && d.important)).map((r) => `${file}: ${r.sel}`));
+  assert.deepEqual(bad, []);
 });

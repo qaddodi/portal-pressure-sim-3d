@@ -1,3 +1,4 @@
+@layer components {
 /* The shell: top bar, view pills, play bar, zoom group, bottom bar, sheets, popovers, toast. Colours are the look's tokens (--surface --text --text-2 --text-3
    --accent --accent-soft --edge --shadow-rgb --sa --ok --caution --danger); fonts are --ui and --display. Moves are opacity and transform only: a popover, a
    sheet or a pill that comes or goes is always in the page and fades, so nothing pops. No backdrop blur ("Soft lift", look-and-feel section 6). */
@@ -223,3 +224,4 @@ html.thumb-ui:has(.sh-toast[data-on="true"]) .stage-credit { opacity: 0; pointer
 @media (max-width: 419px) { .nb-views.nb-stain #stainSeg button { gap: 4px; padding: 0 6px 0 4px; } .ns-drop { --tile: 16px; } }
 @media (max-width: 359px) { .nb-views.nb-stain #stainSeg button { gap: 4px; padding: 0 6px 0 3px; font-size: var(--fs-12); } .ns-drop { --tile: 14px; } }
 @media (max-width: 319px) { .nb-views.nb-stain #stainSeg button { gap: 0; padding: 0 4px; } .ns-drop { display: none; } }
+}

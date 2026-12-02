@@ -1,9 +1,12 @@
 // Boot order: the saved look (before anything paints) → fonts and the engine's first patient, in parallel → React → the first card.
 // Nothing is shown before it is ready: the screen is the look's ground until then, never white, never half-styled.
-// The first two imports, before any module that could pull in a component's own sheet: the bundler orders stylesheets by first import, so the lifted 2D sheets are always below the app's own and equal-specificity
-// rules cannot flip with the load order of a chunk (24 Nov: a lone slider filled half the action card). tests/css-same-selector.test.ts holds this.
+// The first two imports, before any module that could pull in a component's own sheet: the bundler orders stylesheets by first import, so the lifted 2D sheets are always below the app's own and
+// equal-specificity rules cannot flip with the load order of a chunk (24 Nov: a lone slider filled half the action card). tests/css-same-selector.test.ts holds this.
+// The first names the cascade's layers once, in order (first line of styles/tokens.css): a layer is placed where first named, so no sheet is read before it (tests/css-layers.test.ts).
+// (the app's base stylesheets, src/ui/styles, begun as the 2D app's: the lifted chrome is styled by them)
+import './ui/styles/index.css';
+// (in the `base` layer, so its place among the sheets decides nothing)
 import './ui/shell/global.css';
-import './ui/styles/index.css';   // the app's base stylesheets (src/ui/styles, begun as the 2D app's); the lifted chrome is styled by them
 import './boot/started.ts';
 import { engineBooted } from './boot/engine-start.ts';   // (second, before any other module is evaluated: the engine's worker computes the first patient while the main thread builds the scene; boot/engine-start.ts)
 import { StrictMode } from 'react';

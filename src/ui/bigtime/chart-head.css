@@ -1,3 +1,4 @@
+@layer components {
 /* The Chart's header (WS3b): title and window, the recessed presets control, Now, and the reading. Tokens only; moves are colour and opacity. */
 .ch-head { container: ch-head / inline-size; display: flex; flex-direction: column; gap: 6px; padding-bottom: 6px; }
 .ch-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-width: 0; }
@@ -43,3 +44,4 @@
 .ch-hero .ch-state + .ch-beats { margin-left: 12px; }
 .ch-beats button { min-height: 26px; padding: 0 10px; border: 0; border-radius: 7px; background: none; font: 600 var(--t-lab) / 1.2 var(--ui); color: var(--text-3); transition: color var(--d-small) var(--ease), background-color var(--d-small) var(--ease); }
 .ch-beats button[aria-pressed="true"] { background: color-mix(in srgb, var(--text) 16%, transparent); color: var(--text); }
+}

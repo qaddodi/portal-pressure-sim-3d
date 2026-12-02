@@ -47,7 +47,7 @@ test('the whole bar fades only where it holds no glass: blur off, or a browser w
   }
   assert.match(deck, new RegExp(`html\\[data-noglass\\] ${UP} \\.deck-ui \\.dk-bar \\{ opacity: 0; transition-duration: var\\(--d-zoom-in\\); \\}`));
   // (a browser with no backdrop blur at all: glass.css, the one place blur is named)
-  assert.match(glass, /@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{[^}]*\.deck-ui \.dk-bar \{ transition: opacity var\(--d-zoom-out\) var\(--ease-arrive\) !important; \}\s*body\[data-card-zoom\]:not\(\[data-card-zoom="back"\]\) \.deck-ui \.dk-bar \{ opacity: 0; transition-duration: var\(--d-zoom-in\); \}/);
+  assert.match(glass, /@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{[^}]*\.deck-ui \.dk-bar \{ transition: opacity var\(--d-zoom-out\) var\(--ease-arrive\); \}\s*body\[data-card-zoom\]:not\(\[data-card-zoom="back"\]\) \.deck-ui \.dk-bar \{ opacity: 0; transition-duration: var\(--d-zoom-in\); \}/);
   assert.doesNotMatch(deck, /backdrop-filter/, 'blur is named in glass.css only');
 });
 
@@ -58,7 +58,7 @@ test('the pill\'s own border and shadow ride on its face, the same numbers as 2D
   const hi = rule(pres2d, /^\.app\.pz-hi \.pz-bar \{[^}]*border-color: (color-mix\([^;]*\));/m);
   // (the face is the pill's one surface with Blur effect off too, since 2 Dec: it grows to take the lens key in, deck-ui.css --dk-face)
   const bar = rule(glass, /html \.dk-bar \{([^}]*)\}/);
-  assert.match(bar, /border-color: transparent !important/); assert.match(bar, /box-shadow: none !important/);
+  assert.match(bar, /border-color: transparent/); assert.match(bar, /box-shadow: none/); assert.ok(!bar.includes('!important'), 'the glass sheet is in the humanized layer: it needs no !important');
   const before = rule(glass, /html \.dk-bar::before \{([^}]*)\}/);
   // (--dk-face: -1px all round, the pill's border box, and past it to the left (or up) by the key's reach, key-dock.ts pillReach)
   assert.match(before, /inset: var\(--dk-face, -1px\)/, 'the pill\'s border box, and the key in it');

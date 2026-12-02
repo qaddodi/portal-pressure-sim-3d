@@ -1,3 +1,4 @@
+@layer a11y {
 /* Reduce Motion (docs/accessibility.md; policy in a11y/motion.ts): nothing travels, but nothing pops either (owner, 15 Nov 2026). Whatever appears, goes or changes
    look cross-fades in 240 ms (D_SMALL), never in one frame: a card comes in and goes by opacity alone, a number swaps by opacity, the sheets and menus fade. */
 @media (prefers-reduced-motion: reduce) {
@@ -12,4 +13,5 @@
   @keyframes dk-fade-out-only { from { opacity: 1; } to { opacity: 0; } }
   /* the shell: sheets, menus and toasts fade, they do not slide */
   .sh-root, .sh-root * { transition-property: opacity, visibility, background-color, border-color, color, box-shadow !important; transition-duration: var(--d-small) !important; }
+}
 }

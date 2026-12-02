@@ -1,3 +1,4 @@
+@layer components {
 /* The Histories tab of the menu (look B): the third list beside Present and Patients, a row with the patient's state under its name, and the card with its small course.
    The 2D app's menu stylesheet (styles/app-07-floating.css) knows two lists; these are the rules for the third. */
 .umenu[data-tab="histories"] .um-col[data-col="present"], .umenu[data-tab="histories"] .um-col[data-col="patients"],
@@ -11,3 +12,4 @@
 .hh-title > h3 { min-width: 0; margin: 0; }
 .hh-title > .ui-b { flex: none; }
 .hh-acts { padding: 2px 14px 0; }
+}

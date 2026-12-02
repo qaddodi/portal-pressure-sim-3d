@@ -1,3 +1,4 @@
+@layer components {
 /* The 3D app's changes to the base rules (src/ui/styles, begun as the 2D app's), as overrides: written here, loaded right after them, with the same selectors so the
    same specificity wins by order. A rule that is new in 3D lives here too. Folding these into src/ui/styles is a later, visual-checked step. */
 
@@ -295,3 +296,4 @@ html:root :where(.pz-lapse, .tl-speed, .stage-clock, .fps-counter, .tr-pips, .pz
 /* A pane whose least content does not fit the Tests sheet (a 375 x 667 phone with a case's bar up) keeps that least and scrolls in the card, instead of squeezing its picture and clipping its last rows (pane-need.ts
    fitPlace publishes --pane-min only then): the view stops flexing under its least, the card's pane scrolls (2D: `.dock-pane { overflow: hidden auto }`). */
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) .dock-pane > .instrument-view { min-height: var(--pane-min, 0px); }
+}

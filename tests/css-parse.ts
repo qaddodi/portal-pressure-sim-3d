@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 
 export interface Decl { prop: string; value: string; important: boolean }
-export interface Rule { file: string; sel: string; decls: Decl[]; ctx: string; order: number; /** the screen classes the rule is for, read off its `:where(:root[data-layout=...])` prefix (W2); the prefix is not in `sel` */ layouts?: string[] }
+export interface Rule { file: string; sel: string; decls: Decl[]; ctx: string; order: number; /** the cascade layer the rule is in (W3: `@layer components { … }` round a whole sheet; it is not part of `ctx`, which is the media and feature context) */ layer?: string; /** the screen classes the rule is for, read off its `:where(:root[data-layout=...])` prefix (W2); the prefix is not in `sel` */ layouts?: string[] }
 
 export { layoutsOf } from '../scripts/layout-prefix.mjs';
 import { layoutsOf } from '../scripts/layout-prefix.mjs';
@@ -23,7 +23,7 @@ export function parseDecls(body: string): Decl[] {
 export function parseCss(file: string, css: string, startOrder = 0): Rule[] {
   const s = strip(css), rules: Rule[] = [];
   let order = startOrder;
-  const walk = (from: number, to: number, ctx: string): void => {
+  const walk = (from: number, to: number, ctx: string, layer?: string): void => {
     let i = from;
     while (i < to) {
       while (i < to && /\s/.test(s[i]!)) i++;
@@ -36,10 +36,12 @@ export function parseCss(file: string, css: string, startOrder = 0): Rule[] {
       while (k < to && d > 0) { if (s[k] === '{') d++; else if (s[k] === '}') d--; k++; }
       const inner = [j + 1, k - 1] as const;
       if (prelude.startsWith('@')) {
-        if (/^@(media|supports|layer|container)/i.test(prelude)) walk(inner[0], inner[1], `${ctx}${ctx ? ' && ' : ''}${prelude}`);
+        const lay = /^@layer\s+([\w.-]+)$/i.exec(prelude);
+        if (lay) walk(inner[0], inner[1], ctx, lay[1]);
+        else if (/^@(media|supports|layer|container)/i.test(prelude)) walk(inner[0], inner[1], `${ctx}${ctx ? ' && ' : ''}${prelude}`, layer);
       } else {
         const l = layoutsOf(prelude.replace(/\s+/g, ' '));
-        rules.push({ file, sel: l.sel, decls: parseDecls(s.slice(inner[0], inner[1])), ctx: l.layouts ? `${ctx}${ctx ? ' && ' : ''}@layout(${l.layouts.join(', ')})` : ctx, order: order++, ...(l.layouts ? { layouts: l.layouts } : {}) });
+        rules.push({ file, sel: l.sel, decls: parseDecls(s.slice(inner[0], inner[1])), ctx: l.layouts ? `${ctx}${ctx ? ' && ' : ''}@layout(${l.layouts.join(', ')})` : ctx, order: order++, ...(layer ? { layer } : {}), ...(l.layouts ? { layouts: l.layouts } : {}) });
       }
       i = k;
     }

@@ -1,3 +1,4 @@
+@layer components {
 /* The Scope card on a laptop or tablet (the Tests card at the side), redesigned 11 Nov 2026 (Mohammad, iPad photo: "the scope view
    maximized and the tiles smaller but organized, and the button in a better place").
    One column, top to bottom: the scope's picture takes every pixel the rest leaves; the five readings in one slim row (three and two
@@ -147,4 +148,4 @@
 .pz-tool[data-kind="scope"] .eus-panel { display: none; }
 .pz-tool[data-kind="scope"] .pz-inst[data-eus-slide] .eus-panel { display: contents; }
 .pz-tool[data-kind="scope"] .pz-inst[data-eus-slide] .eus-ppg .hvpg-procs { display: none; }
-
+}

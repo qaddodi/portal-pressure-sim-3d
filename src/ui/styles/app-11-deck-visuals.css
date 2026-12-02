@@ -1,3 +1,4 @@
+@layer components {
 /* ── Deck visuals packages (review/deck-visuals-recs.md §9): one block each, at the end. A package writes its rules only
    between its own two lines, so packages built side by side never change the same lines. ── */
 
@@ -537,4 +538,5 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
 :where(:root[data-layout="phone-side"]) #app:not(.thumb) .top-right .tb-sep { display: block; width: 22px; height: 1px; margin: 2px 0; }
 @media (max-width: 1023px) and (max-height: 400px) and (orientation: landscape) {
   #app:not(.thumb) .top-right :is(.tb-act, .ib, .pal-btn) { height: 34px; min-height: 34px; }   /* (a short phone's rail stays clear of the zoom group above the play bar) */
+}
 }

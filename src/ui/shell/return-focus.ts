@@ -10,7 +10,7 @@
 // before, came back wearing a blue ring, and the menu's Search field with it. Nothing the person did asked for it.
 // The rule: a ring belongs to the keyboard. This file remembers what last reached the page (a pointer or a key) and, when the window is left or comes back with a pointer
 // as the last thing, the control that held focus gives it up (a button, a switch, a row, a slider: no ring can come back). A text field keeps its caret, so typing carries on,
-// but `html[data-returned]` hides its ring (global.css) until the next press or key. If the keyboard was last (a real Tab walk), nothing changes: the ring stays where it was.
+// but `html[data-returned]` hides its ring (focus-ring.css) until the next press or key. If the keyboard was last (a real Tab walk), nothing changes: the ring stays where it was.
 export type Modality = 'pointer' | 'keyboard';
 
 type El = { localName?: string; type?: string; isContentEditable?: boolean; tabIndex?: number; getAttribute?(n: string): string | null; blur?(): void };

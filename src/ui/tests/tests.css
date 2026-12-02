@@ -1,3 +1,4 @@
+@layer components {
 /* The Tests card. Colours are the look's tokens (--surface --text --text-2 --text-3 --accent --accent-soft --ok --caution --danger --edge --shadow-rgb --sa); fonts --ui and --display.
    Always in the page and moving: the card never pops. It comes in and goes out the way 2D's does (app-08-cards.css .instrument-workspace.float-ui, app-10-thumb-dock.css):
      - a side card slides in 16 px from the edge while it fades (slide-from-edge, 240 ms on --ease-arrive) and goes out the same way in 120 ms on --ease-in (slide-to-edge);
@@ -58,3 +59,4 @@
 .hvpg-bar .btn.primary:disabled { opacity: 1; background: color-mix(in srgb, var(--accent) 78%, var(--surface, transparent)); color: var(--on-accent); }
 .tests-owner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0 0; }
 .t-pos[data-away="true"] { visibility: hidden; pointer-events: none; }   /* (a talk is on: the layer stays mounted so leaving it mounts nothing, tests/leave-talk-cost.test.ts) */
+}

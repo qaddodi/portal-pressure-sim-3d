@@ -1,3 +1,4 @@
+@layer components {
 /* The Tests card's Doppler pane, as Mohammad picked it (25 Nov 2026, mock Q: docs/approved/doppler-card.md). Two parts change and nothing else:
    the selection row (the vessel is its name, the display is the one raised control, the two small controls are quiet) and the figures (ruled rows, name left and number right,
    the usual speed said in words; the bar under Speed is gone). The 2D rules it overrides are copied and never edited, so each rule here is stronger than the 2D rule it replaces
@@ -12,8 +13,6 @@ html:root #app .t-card .instrument-view.dop .dop-modes .dop-mode-opt { color: va
 html:root #app .t-card .instrument-view.dop .dop-modes .dop-mode-opt[aria-pressed="true"] { color: var(--text); }
 @media (hover: hover) { html:root #app .t-card .instrument-view.dop .dop-modes .dop-mode-opt:not([aria-pressed="true"]):hover { color: var(--text-2); } }
 /* ⇅ and the sweep window: quiet words in the third ink (the chosen state of ⇅ is full ink); the clock is one ink, not the leftover toward/away gradient of 2D's colour chip */
-html:root #app .t-card .instrument-view.dop .dop-tint { color: var(--text-3); }
-html:root #app .t-card .instrument-view.dop .dop-tint[aria-pressed="true"] { color: var(--text); }
 html:root #app .t-card .instrument-view.dop .dop-tint i.ic { background-image: none; opacity: 1; }
 
 /* ── the figures: ruled rows, two columns, three rows (Speed, Max, Trough | Pulsatility, CI or RI, the usual speed); the stent's three places take the same rows ── */
@@ -31,4 +30,5 @@ html:root #app .t-card .instrument-view.dop .dop-stats > div.on dt { color: var(
   html:root #app .t-card .instrument-view.dop .dop-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, 24px); column-gap: 14px; }
   html:root #app .t-card .instrument-view.dop .dop-stats dd small { display: none; }
   html:root #app .t-card .instrument-view.dop .dop-stats > div.dop-usual { display: none; }
+}
 }

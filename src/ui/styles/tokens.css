@@ -1,3 +1,31 @@
+/* THE cascade's one declaration of order (W3, UI production audit, 2 Dec 2026). The LAST layer listed wins a tie of two ordinary declarations, whatever the rules' specificity or the order the
+   files load in; for an `!important` declaration the order reverses (the first layer wins). Every stylesheet of the app puts ALL its rules in one of these, as its first and last line
+   (`@layer components { … }`). This is the only line that names the order, and a layer is placed where it is first named, so this file is imported before every other sheet (main.tsx
+   first, styles/index.css first) and nothing may name a layer before it. tests/css-layers.test.ts holds all of this.
+     tokens      the design tokens: custom properties only (this file).
+     base        what is true of every page before any component: the reset, the page, the zero-weight easing (shell/global.css, shell/ease.css).
+     shell       the app's frame: the bars, the dock, the sheets, the menus. Empty today: the shell's sheets and the lifted 2D sheets restate each other by specificity in both directions
+                 (a shell rule beats a card's, a card's beats the shell's), so a boundary between them would change the look of about a hundred rules. They share `components` until they are reconciled.
+     components  every card, chart, surface, bar and deck: the lifted 2D sheets (styles/app-*.css and the rest) and the 3D sheets of each part.
+     humanized   the retired pills, chips and badges taken off, and the one glass (humanized.css, glass.css): wins over every component by its layer, never by `!important`.
+     a11y        what a person asked of the system: reduced motion, no ring without a keyboard (a11y/*.css, shell/focus-ring.css): wins over everything. */
+@layer tokens, base, shell, components, humanized, a11y;
+
+/* The registered custom properties (`@property`), lifted out of the 2D sheets they were in. They sit in no layer on purpose: a registration is global, not a rule that competes in the cascade,
+   and a browser that does not take `@property` inside `@layer` would lose the animated variables below. (The one place outside a layer: tests/css-layers.test.ts.) */
+@property --rise-x { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
+@property --rise-y { syntax: '<length-percentage>'; inherits: false; initial-value: 6px; }
+@property --edge-x { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
+@property --edge-y { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
+@property --edge-o { syntax: '<number>'; inherits: false; initial-value: 1; }
+/* (scroll-edges.js: 1 while a list has more beyond its top / bottom; they inherit so a menu's veils, its ::before and ::after, read them) */
+@property --sedge-t { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --sedge-b { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --gl-tint { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --pz-turn-d { syntax: '<length>'; inherits: true; initial-value: 20px; }
+@property --sink { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
+
+@layer tokens {
 /* Design tokens (blueprint §5). Light = "Atlas" (warm paper), dark = "Reading room" (a warm near-neutral dark; it was a navy
    "Monitor" until the looks review of 31 Oct: navy with a cool accent is the dashboard tell, and the organs went brown on it).
    Settings > Appearance also offers that navy again, as "Navy", and a true "Black": palettes of the dark theme (the blocks at the end
@@ -1362,3 +1390,4 @@
 :root { --tr-smv-term: color-mix(in srgb, var(--origin-smv) 61%, var(--text)); --tr-imv-term: color-mix(in srgb, var(--origin-imv) 76%, var(--text)); }
 :root[data-theme="dark"], :root:not([data-theme="light"]):not([data-theme="soft"]) { --tr-smv-term: var(--origin-smv); --tr-imv-term: var(--origin-imv); }
 :root[data-theme="soft"] { --tr-wedge-term: color-mix(in srgb, var(--tr-wedge) 80%, var(--text)); }
+}

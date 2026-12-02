@@ -1,3 +1,4 @@
+@layer components {
 /* The menu shell's own rules (surface/Menu.tsx). Everything else a menu looks like is its 2D stylesheet's (src/ui/styles: `.menu`, `.umenu`, `.pz-jump`), which the shell keeps reaching. */
 /* The width tiers (surface/menu-head.ts MENU_WIDTH_PX): popover rows; Settings, Help and Layers; the main menu and the slide list. A sheet is as wide as the dock, so only a floating menu takes one. */
 :root { --menu-s: 280px; --menu-m: 360px; --menu-l: 460px; }
@@ -10,3 +11,4 @@
 /* The slide list comes in as every menu does (2D slide-from-edge, a short rise), and leaves on the menus' one leave time (surface/motion.ts leaveCss: --d-flip floating, --d-small as a sheet). */
 .pz-jump.sf-menu:not(.pz-leave) { --edge-o: 0; --edge-x: 0px; --edge-y: 8px; animation: slide-from-edge var(--d-small) var(--ease-arrive); }
 .pz-jump.sf-menu[data-mode="float"].pz-leave { transition-duration: var(--d-flip); }
+}

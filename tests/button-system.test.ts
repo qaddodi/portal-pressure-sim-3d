@@ -13,9 +13,10 @@ const walk = (dir: string, out: string[] = []): string[] => {
   for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) walk(p, out); else if (/\.tsx?$/.test(n)) out.push(p); }
   return out;
 };
+// (top level: a sheet's rules sit in its one @layer)
 const rules = (css: string): Map<string, Map<string, string>> => {
   const out = new Map<string, Map<string, string>>();
-  postcss.parse(css).walkRules((r) => { if (r.parent?.type !== 'root') return; const m = out.get(r.selector) ?? new Map<string, string>(); r.walkDecls((d) => { m.set(d.prop, d.value); }); out.set(r.selector, m); });
+  postcss.parse(css).walkRules((r) => { const p = r.parent as { type?: string; name?: string; parent?: { type?: string } } | undefined; if (!(p?.type === 'root' || (p?.type === 'atrule' && p.name === 'layer' && p.parent?.type === 'root'))) return; const m = out.get(r.selector) ?? new Map<string, string>(); r.walkDecls((d) => { m.set(d.prop, d.value); }); out.set(r.selector, m); });
   return out;
 };
 
@@ -25,7 +26,7 @@ test('five kinds, one height per device, one radius, one type: a kind sets colou
   // (the height is the shared tap token, styles/tokens.css: 36 px with a mouse, 44 px on touch)
   const tokens = read('src/ui/styles/tokens.css');
   let mouse = '', touch = '';
-  postcss.parse(tokens).walkDecls('--hit', (d) => { if (d.parent?.parent?.type === 'atrule') touch = d.value; else if (!mouse) mouse = d.value; });
+  postcss.parse(tokens).walkDecls('--hit', (d) => { if (d.parent?.parent?.type === 'atrule' && (d.parent.parent as { name?: string }).name !== 'layer') touch = d.value; else if (!mouse) mouse = d.value; });
   assert.equal(mouse, '36px', 'a mouse: 36 px');
   assert.equal(touch, '44px', 'touch: 44 px, visible');
   assert.ok(!css.includes('--ui-b-h') && !/--hit\s*:/.test(css), 'the button sets no height token of its own');

@@ -1,3 +1,4 @@
+@layer components {
 /* The Tests card, 13 Nov 2026 (Mohammad: "the main render of the card should be the centre of attention; all actions without expanding the card").
    One fixed size per tab (560 px on a laptop or tablet at the side, 520 px on a phone's sheet). The render takes what the rest leaves; the
    readings are plain figures under it, a name over a number, a hairline between, a word only when the number is not normal. No boxes, no
@@ -198,3 +199,4 @@
 .tr-src { font: 500 12px/1.4 var(--font-ui); color: var(--text-3); font-variant-numeric: tabular-nums; }
 .tf-hit { position: absolute; left: 0; right: 0; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
 #app.thumb .tr-hd .tr-t { font-size: 16px; }
+}

@@ -10,10 +10,10 @@ const files = ['humanized.css', 'deck-ui.css', 'css3d-over-2d.css', ...readdirSy
 const rules = files.flatMap((f) => [...readFileSync(new URL(f, ui), 'utf8').matchAll(/([^{}\n][^{}]*)\{([^{}]*)\}/g)].map((m) => ({ f, sel: m[1]!.trim(), body: m[2]! })));
 const onReading = (sel: string) => sel.split(',').some((s) => /\.pz-hi\b(?!\w)[^,]*>\s*b\b/.test(s) && !/\.app\.pz-hi|\.app:not/.test(s.trim().split('>')[0]!) || /\.pz-hr\b.*\b(b|\.dk-roll)\b/.test(s));
 
-test('a header reading is stroked by nothing: the humanized rule clears the outline with !important', () => {
+test('a header reading is stroked by nothing: the humanized rule clears the outline (its layer, not !important, makes it win)', () => {
   const r = rules.find((x) => x.f === 'humanized.css' && /\.pz-hi > b,/.test(x.sel));
   assert.ok(r, 'no clearing rule');
-  assert.match(r.body, /-webkit-text-stroke:\s*0\s*!important/);
+  assert.match(r.body, /-webkit-text-stroke:\s*0\s*;/); assert.doesNotMatch(r.body, /!important/);
 });
 
 test('no rule gives a header reading a background, a box shadow or an outline', () => {

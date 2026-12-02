@@ -60,9 +60,6 @@
  "src/ui/shell/focus-ring.css": {
   "box-shadow": 1
  },
- "src/ui/shell/global.css": {
-  "box-shadow": 1
- },
  "src/ui/shell/sheet-swipe.css": {
   "border-radius": 2
  },

@@ -1,3 +1,4 @@
+@layer components {
 /* The tap-anything card (2D: app-03-layouts.css .action-card .ac-*). The look's tokens only; always in the page and faded in and out; per-frame moves are transform and opacity.
    Text never shrinks to fit, nothing scrolls inside it, and a number's room is kept so the card does not move as it changes. */
 .ac-card { position: absolute; z-index: 3; pointer-events: auto; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;
@@ -153,3 +154,4 @@
 
 .ac-x::after { content: ''; position: absolute; inset: -6px; }   /* (the close button is 32 px: a thumb gets 44) */
 .ac-toggle .ac-sw { margin-left: auto; }   /* (the one switch, surface/Switch.tsx, at the row's end) */
+}

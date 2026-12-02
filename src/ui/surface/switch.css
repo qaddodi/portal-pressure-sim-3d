@@ -1,3 +1,4 @@
+@layer components {
 /* The one switch (surface/Switch.tsx): the track's on colour is a layer faded on the compositor (no background repaint), the thumb slides by the track's own spare width. */
 .sw { --sw-w: 38px; --sw-h: 22px; position: relative; isolation: isolate; display: inline-block; flex: none; width: var(--sw-w); height: var(--sw-h);
   border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 22%, transparent); vertical-align: middle; }
@@ -21,3 +22,4 @@
 .sw-host > input:disabled { cursor: not-allowed; }
 .sw-host > input:disabled + .sw { opacity: .45; }
 html[data-kbd] .sw-host > input:focus-visible + .sw { outline: 2px solid var(--focus); outline-offset: 2px; }
+}

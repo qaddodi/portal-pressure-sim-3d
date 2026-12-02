@@ -14,7 +14,7 @@ test('the table\'s one-line grid is not behind a media query (a laptop took 2D\'
   assert.ok(at > 0, 'the grid rule is there');
   let depth = 0;
   for (const ch of css.slice(0, at)) { if (ch === '{') depth++; else if (ch === '}') depth--; }
-  assert.equal(depth, 0, 'at the top level of the stylesheet, not inside an @media block');
+  assert.equal(depth, 1, 'at the top level of the stylesheet (inside its one `@layer` block), not inside an @media block');
   assert.match(css, /\.deck-ui \.pz-table\.dk-pztable tbody tr th\[scope="row"\] \.pz-kick \{ display: none; \}/, 'the group heading is hidden at every width');
 });
 

@@ -1,3 +1,4 @@
+@layer components {
 /* A slide's terms inside the liver (presenter.js TARGETS, .app[data-lit~=<target>]):
    the label takes the term's colour (--term-c) and a pill and ring in it (below), eased in and out. */
 [data-target="lobule:triad"] { --term-c: var(--tr-pv); }
@@ -173,7 +174,6 @@
    Why?, Details and right-hand controls (the card was the full width, half of it under Tests). `right` eases both ways. */
 
 :where(:root[data-layout="phone-side"]) .app.dock-open:not(.instrument-focus):has(#dock.side) .action-card.docked { right: calc(var(--safe-r) + var(--instr-occ, 0px) + 6px); }
-:where(:root[data-layout="phone-side"]) .instrument-workspace.side .dop-tint { gap: 5px; padding: 0 8px; }
 :where(:root[data-layout="phone-side"]) .instrument-workspace.side .dock-pane { padding-left: 12px; padding-right: 12px; }
 :where(:root[data-layout="phone-side"]) .instrument-workspace.side .dop-sweep { width: 60px; flex-basis: 60px; padding-inline: 8px; gap: 6px; }
 :where(:root[data-layout="phone-side"]) .app.dock-open:has(#dock.side) .vdock { grid-template-columns: minmax(0, 1fr); grid-template-areas: "st" "tl"; }
@@ -761,4 +761,4 @@
 }
 .instrument-workspace .dock-head .ws-tabs.tight.bare .instr-tab[aria-selected="true"] .it-t { max-width: 0; margin-left: 0; opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .instrument-workspace .dock-head .ws-tabs.tight .it-t { transition-property: opacity; } }
-
+}

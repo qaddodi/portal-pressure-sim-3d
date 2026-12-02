@@ -1,3 +1,4 @@
+@layer components {
 /* A choice between words, told by weight (surface/Choice.tsx). One of the two stylesheets that paint a chosen state (tests/chosen-paint.test.ts).
    Each word is a full-height target (--hit) with no visible box, at the size of the words around it (the group's own font-size); the chosen word is 600 in --text, the others 500 in --text-2; weight and colour ease. */
 .chc { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
@@ -10,3 +11,4 @@
 .chc-w[aria-pressed="true"] { color: var(--text); font-weight: 600; }
 @media (hover: hover) { .chc-w:not([aria-pressed="true"]):hover { color: var(--text); } }
 @media (forced-colors: active) { .chc-w[aria-pressed="true"] { color: Highlight; } }
+}

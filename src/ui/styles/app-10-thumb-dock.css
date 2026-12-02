@@ -1,3 +1,4 @@
+@layer components {
 /* ── The thumb dock (15 Oct) ───────────────────────────────────────
    A phone, or a tablet held upright, in Patients (class .thumb, main.js): the top bar keeps two corner chips,
    the patient on the left and the Colored-by key on the right. Treat, Tests, History, Layers and Settings sit in a tab
@@ -72,7 +73,6 @@ html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop
    falls whole into the gap and beside the tab row, with no seam.) */
 /* The slide and the cut are one value, --sink, so they always move together: iOS runs an animated transform on its own
    layer, ahead of a clip-path animated beside it, and the card showed over the tab row while it closed (15 Oct). */
-@property --sink { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
 /* (1 Nov 2026, move everything to GPU) A card with a plate (sheet-move.js: Details, Treat, Tests) slides its whole height under its still
    cut, below. One without (a vessel's card, the Doppler and the other floating tools before their plate) rises a short way from behind
    the opaque tab row as it fades in, by translate and opacity alone: the eased --sink moved its clip-path with it, a repaint every
@@ -538,3 +538,4 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
 
 html.thumb-ui :where(.tl-split .ib.play, .tl-ff, .lens-btn, .card-close, .pal-x, .sheet-head .ib, .um-x, .um-link) { position: relative; }   /* (play-test C6, 16 Nov 2026: a phone's controls are 44 px to touch: the ones painted smaller keep their look and take an invisible 44 px box centred on them, by the layout and not the pointer; the speed chip and the pin keep their own, their ::after and border being taken) */
 html.thumb-ui :is(.tl-split .ib.play, .tl-ff, .lens-btn, .card-close, .pal-x, .sheet-head .ib, .um-x, .um-link)::after { content: ''; position: absolute; inset: auto; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; background: none; border: 0; }   /* (a label the GPU draws: a transparent stroke on its pointer rect reaches 12 px past it all round; the rect's size, which the label solver and the credit read, is the same) */
+}

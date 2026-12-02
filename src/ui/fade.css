@@ -1,3 +1,4 @@
+@layer components {
 /* The one fade (src/ui/fade.tsx): an element that comes and goes keeps its node and eases its opacity over the small duration; it is `inert` from the first frame it is asked off,
    and at the end of the fade it is `visibility: hidden` and, where the browser can step `display` at the end of a transition (allow-discrete), gives its room back then
    (an older browser gives it back at once: the old behaviour, never worse). `data-fade="on|off"`. A block whose room should leave with it (a list row, a group, a note)
@@ -15,3 +16,4 @@ html [data-fade-axis="x"] { display: inline-grid; grid-template-columns: 1fr; }
 html [data-fade-axis="x"][data-fade="off"] { display: inline-grid; grid-template-columns: 0fr; margin-inline: 0; padding-inline: 0; }
 [data-fade-axis] > .fade-in { min-width: 0; min-height: 0; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { html [data-fade], html [data-fade][data-fade-axis] { transition-duration: 0s; } html [data-fade="off"]:not([data-fade-axis]) { transition-duration: 0s !important; } }
+}

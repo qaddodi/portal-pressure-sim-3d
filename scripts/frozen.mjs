@@ -18,6 +18,7 @@ export const FROZEN = [
   'tests/raw-media-baseline.json',  // raw width, height and orientation media queries per file: the screen's class is data-layout (scripts/raw-media.mjs, tests/layout-class.test.ts)
   'tests/tap-size-baseline.json',   // controls under 44 touch / 36 mouse, and by how much (tests/tap-size.test.ts)
   'scripts/lint-css-shape.json',    // raw px corners and hand-typed shadows per stylesheet (rules raw-radius, raw-shadow: scripts/lint-rules.mjs)
+  'tests/important-baseline.json',  // `!important` declarations per stylesheet: a layer decides which rule wins (scripts/css-layers.mjs, tests/css-layers.test.ts; W3, UI audit 2 Dec)
   'tests/chosen-paint-allow.json',  // rules that paint a chosen state outside src/ui/surface/ (tests/chosen-paint.test.ts; UI audit 2 Dec)
 ];
 

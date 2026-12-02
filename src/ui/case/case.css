@@ -1,3 +1,4 @@
+@layer components {
 /* Playing a case (docs/approved/play-the-case.md; the mock's screens mac-stop, mac-travel, mac-explore, pad-stop, phone-stop, phone-travel). Tokens only; every part comes and goes by
    opacity and transform (data-on), never by display, so nothing pops. The foot's sums include the bar's lift (case/room.ts, shell/room.ts dockHeight): what rests on the dock clears it. */
 .case-layer { display: contents; }
@@ -156,4 +157,5 @@
   .case-bar, .cs-card, .cs-card.cs-sheet, .cs-card.cs-phone { transform: none; }
   .cs-card.cs-phone, .cs-card.cs-phone[data-on="true"] { transform: translateY(var(--cs-hide, 0px)); }
   .cs-pass { animation-duration: var(--d-small); }
+}
 }
