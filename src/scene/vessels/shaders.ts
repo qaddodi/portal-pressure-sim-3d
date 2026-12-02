@@ -460,7 +460,10 @@ float skinStartCut() { return stump.x > 0.0 ? -1.0 : skinCut.x; }
 // centre), where the skin, the same surface there, draws with it (tests/seam-overlap.test.ts). Reads: res, projY, dpr, vCen, vArcLen, vU.
 float seamPadU() {
   float wpcA = ${wpcGlsl('vCen.z', 'projY', 'vU')};
-  return ${F(SEAM_OVERLAP_PX)} / max(dpr * vArcLen * vU / max(wpcA, 1e-6), 1e-3);
+  // (only where the tube is opaque, as the end run-on is: a translucent tube (the cava, a fading vein,
+  // a hepatic vein's ramp into the cava) drawn twice over the overlap is a darker line across it at every seam)
+  float opaque = smoothstep(0.97, 1.0, vFade) * (cavaCut > 0.5 ? 0.0 : 1.0);
+  return opaque * ${F(SEAM_OVERLAP_PX)} / max(dpr * vArcLen * vU / max(wpcA, 1e-6), 1e-3);
 }
 float cutEps() { return ${F(SKIN_CUT_EPS)} + seamPadU(); }
 bool inSkinHole(vec2 h) { return h.y > h.x && vUv.x > h.x + cutEps() && vUv.x < h.y - cutEps(); }

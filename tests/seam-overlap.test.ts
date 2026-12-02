@@ -50,3 +50,15 @@ test('every predicate that cuts the tube for a junction skin reads the padded ep
   assert.ok(pad.includes(String(SEAM_OVERLAP_PX)) || /1\.5/.test(pad), 'seamPadU must be built from SEAM_OVERLAP_PX');
   assert.ok(pad.includes('dpr'), 'the overlap is in device px: seamPadU must divide by the pixel ratio');
 });
+
+/** A translucent tube blends over what is behind it: where the overlap draws the tube AND the skin on the same sample, the sample gets the tube's alpha twice (1 - (1-a)^2), a darker line of `overlapWidth` px across it. */
+function doubleBlend(alpha: number): number {
+  return 1 - (1 - alpha) * (1 - alpha) - alpha;
+}
+
+test('a translucent tube (the cava, a fading vein) gets no overlap: drawn twice it would show a darker line across it at every seam', () => {
+  assert.ok(doubleBlend(0.45) > 0.1, 'the twin: a 0.45 alpha tube drawn twice differs visibly from drawn once');
+  const pad = block(shaderText(VESSEL_FS), 'float seamPadU(');
+  assert.ok(pad.includes('vFade'), 'seamPadU must switch off with the tube fading (vFade)');
+  assert.ok(pad.includes('cavaCut'), 'seamPadU must switch off for the translucent cava (cavaCut)');
+});
