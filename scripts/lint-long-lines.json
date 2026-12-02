@@ -408,7 +408,6 @@
  "src/ui/bigtime/frame.ts": 21,
  "src/ui/bigtime/measures.ts": 10,
  "src/ui/bigtime/record.ts": 1,
- "src/ui/bigtime/use-data.ts": 1,
  "src/ui/capture/capture-deck.ts": 2,
  "src/ui/capture/capture-dom.ts": 32,
  "src/ui/capture/capture-model.ts": 21,
