@@ -3,8 +3,6 @@
 // whenever the slide's state changes; the panes read it only while `slide` (a data card) is on. Pure state: nothing here draws.
 import { create } from 'zustand';
 import { NODES } from '../../../engine/hales/portal/topology.js';
-
-import { clock } from '../../../clock/frame.ts';
 const VAR = (NODES as { id: string }[]).findIndex((n) => n.id === 'VAR');
 
 export type Fp = Record<string, unknown> | null | undefined;
@@ -13,18 +11,12 @@ const num = (x: unknown): number => (typeof x === 'number' && Number.isFinite(x)
 interface SlidePin { fp: Fp; n: number }
 export const useSlidePin = create<SlidePin>(() => ({ fp: null, n: 0 }));
 
-let wallPin = NaN, wallAt = 0;
-/** The slide's state (a fingerprint), or null when the card leaves. The wall's stress share eases into the last one when a what-if or a time-lapse pins a new state every few frames (2D createVarixWall pin). */
-export function setSlidePin(fp: Fp, now = clock.now()): void {
-  const x = num((fp as { wall?: unknown } | null | undefined)?.wall);
-  wallPin = !Number.isFinite(x) ? NaN : Number.isFinite(wallPin) && now - wallAt < 1000 ? wallPin + (x - wallPin) * 0.35 : x;
-  wallAt = now;
+/** The slide's state (a fingerprint), or null when the card leaves. */
+export function setSlidePin(fp: Fp): void {
   useSlidePin.setState((s) => ({ fp: fp ?? null, n: s.n + 1 }));
 }
 export const slideFp = (): Fp => useSlidePin.getState().fp;
 
-/** The wall's stress as a share of its tear point on the slide (NaN: live). */
-export const pinnedWall = (): number => wallPin;
 /** The slide's varix: its size at rest and the pressure in it (2D createEndoscopy pin: fp.varix and the varix node's pressure of the slide's own state), or null off a slide. */
 export function pinnedVarix(): { d: number; ptm: number } | null {
   const fp = slideFp() as { varix?: unknown; at?: { P?: ArrayLike<number> } } | null | undefined;

@@ -83,11 +83,10 @@ test('a Doppler slide names a vessel the pane samples, and its plan puts the pro
   assert.deepEqual(planOf('doppler', {}).doppler, { vessel: 'PV_TRUNK', gate: null, figure: true, points: false }, 'no vessel named: the main portal vein, as 2D');
 });
 
-test('FibroScan stands over the organ the slide names, the scope is drawn down the esophagus, the wall is the scope pane\'s second view', () => {
+test('FibroScan stands over the organ the slide names, the scope is drawn down the esophagus', () => {
   assert.equal(planOf('fibroscan', { organ: 'spleen' }).organ, 'spleen');
   assert.equal(planOf('fibroscan', {}).organ, 'liver');
   assert.equal(planOf('scope', {}).scope, true);
-  assert.equal(planOf('wall', {}).view, 'wall');
   assert.equal(planOf('abdomen', {}).doppler, undefined);
 });
 
@@ -162,8 +161,6 @@ test('a tool kind is landed only with evidence: a chart the registry calls done,
     const inst = instrumentOf(k)?.status === 'plays';
     assert.equal(toolLanded(k), chart || inst, `${k}: landed ${toolLanded(k)}, chart ${chart}, instrument ${inst}`);
   }
-  assert.equal(toolLanded('wall'), true, 'Wall mechanics is drawn: the scope pane\'s second view, opened by the slide');
-  assert.equal(toolEvidence('wall'), 'src/ui/tests/endo/WallView.tsx');
   assert.equal(toolLanded('menu'), true);
   assert.equal(toolLanded('course'), true);
 });

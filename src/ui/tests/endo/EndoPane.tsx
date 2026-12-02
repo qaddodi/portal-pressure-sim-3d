@@ -1,5 +1,6 @@
 // Tests > Endoscopy (2D instruments.js createEndoscopy, dock.js): the endoscopic view of the distal esophagus: the varices as the model has them (size, red wale and cherry-red marks, the bleed),
-// the bands placed and the Band (EVL) button, five readings (bands placed, grade, diameter, wall thickness, stigmata), EUS-PPG (EusPpg.tsx), and Wall mechanics as the second view (WallView.tsx).
+// the bands placed and the Band (EVL) button, five readings (bands placed, grade, diameter, wall thickness, stigmata), EUS-PPG (EusPpg.tsx), and the stomach retroflexed as the second view (GastricView.tsx).
+// The tab holds the scope's views only (owner, 2 Dec: Wall mechanics is gone; tests/no-wall-mechanics.test.ts).
 // The picture is a frame on the charts' shared GPU drawer (frame.ts, built from the 2D shader's own columns); it eases as the 2D scope does (motion.ts) on the one clock.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { D_SMALL } from '../../motion.ts';
@@ -21,7 +22,6 @@ import { scopeFrame, type OverlayState } from './frame.ts';
 import { endoUnder } from './endo-under.ts';
 import { EusPpg, useEusReset } from './EusPpg.tsx';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
-import { WallView } from './WallView.tsx';
 import { GastricView } from './GastricView.tsx';
 import { useScope } from './scope-state.ts';
 import { GASTRIC_WORDS as G, siteKey, siteShown, type ScopeSite } from './gastric.ts';
@@ -156,10 +156,9 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false }: S
 }
 void scopeTear;
 
-export function EndoPane({ square, options, view: viewAs }: PaneProps & {
-  /** the view a slide's back chose */
-  view?: 'scope' | 'wall'; /** a slide's own options (2D tool: air, red, readings); given, the pane is a slide's data card and reads the slide's own numbers (slide/pin.ts) */ options?: Record<string, unknown> | null }) {
-  const scopeView = useScope((s) => s.view), view = viewAs ?? scopeView;
+export function EndoPane({ square, options }: PaneProps & {
+  /** a slide's own options (2D tool: air, red, readings); given, the pane is a slide's data card and reads the slide's own numbers (slide/pin.ts) */
+  options?: Record<string, unknown> | null }) {
   const air = scopeOptions(options).air, red = scopeOptions(options).red, readings = scopeOptions(options).readings;
   const opt = useMemo(() => ({ air, red, readings }), [air, red, readings]);
   useEffect(() => { useScope.getState().setActive(true); return () => useScope.getState().setActive(false); }, []);
@@ -171,41 +170,28 @@ export function EndoPane({ square, options, view: viewAs }: PaneProps & {
   const site: ScopeSite = useEngine((s) => { void s.frames; return slide ? 'eso' : siteShown(latest.frame, s.presetId, tap); });
   useEffect(() => { if (tap && tap.key === null) useScope.getState().askSite(tap.site, siteKey(latest.frame, preset)); }, [tap, preset]);
   useEffect(() => { useScope.getState().setSite(site); }, [site]);
-  const shown: 'scope' | 'wall' | 'gas' = view === 'wall' ? 'wall' : site === 'gas' ? 'gas' : 'scope';
-  const [out, setOut] = useState<'scope' | 'wall' | 'gas' | null>(null), was = useRef<'scope' | 'wall' | 'gas'>(shown);
+  const [out, setOut] = useState<ScopeSite | null>(null), was = useRef<ScopeSite>(site);
   useLayoutEffect(() => {
-    if (was.current === shown) return;
-    setOut(was.current); was.current = shown;
+    if (was.current === site) return;
+    setOut(was.current); was.current = site;
     const t = clock.after(() => setOut(null), still() ? 0 : D_SMALL + 40);
     return () => clock.cancel(t);
-  }, [shown]);
-  // 2D's own markup (instruments.js createEndoscopy, createVarixWall; dock.js puts the view switch, the pane's own row, above the views and writes the open view on the pane as data-sub, which the 2D
-  // stylesheet shows one view by). The pane is the Tests card's own element, so its data-sub is written on it here, before the paint, and taken off when the tab is left.
-  useLayoutEffect(() => {
-    const pane = slide ? null : document.getElementById('pane-endoscopy');   // (the tab's panel: the id is 2D's own, dock.js `'pane-' + id`)
-    if (!pane) return;
-    pane.dataset.sub = view;
-    return () => { delete pane.dataset.sub; };
-  }, [view, slide]);
-  // (choosing a site shows the endoscopic view: the wall's mechanics are the esophageal varix's)
-  const pick = (id: ScopeSite) => { useScope.getState().askSite(id, siteKey(latest.frame, preset)); useScope.getState().setView('scope'); };
+  }, [site]);
+  const pick = (id: ScopeSite) => useScope.getState().askSite(id, siteKey(latest.frame, preset));
   return (
     <>
       {!host.slide && (
-        // one switch for the three things the tab shows: the esophagus, the stomach retroflexed, the varix wall's mechanics (one row, so the card is no taller than it was: tests/sheet-content-fits)
+        // one switch for the two places the scope looks: the esophagus and the stomach retroflexed
         <div className="pressure-switch" role="group" aria-label={W.switchAria}>
           {G.choices.map(([id, label]) => (
-            <button key={id} type="button" className="ps-btn" data-view={id === 'wall' ? 'wall' : 'scope'} data-site={id === 'wall' ? undefined : id}
-              aria-pressed={id === 'wall' ? view === 'wall' : view === 'scope' && site === id} onClick={() => (id === 'wall' ? useScope.getState().setView('wall') : pick(id))}>{label}</button>
+            <button key={id} type="button" className="ps-btn" data-site={id} aria-pressed={site === id} onClick={() => pick(id)}>{label}</button>
           ))}
         </div>
       )}
       {/* (the view that was open stays for one fade over the new one, then goes: the swap never pops) */}
-      {out === 'scope' && <ScopeView key="scope-out" ghost square={sq} opt={opt} slide={!!options} fill={!!options} />}
+      {out === 'eso' && <ScopeView key="scope-out" ghost square={sq} opt={opt} slide={!!options} fill={!!options} />}
       {out === 'gas' && <GastricView key="gas-out" ghost square={sq} />}
-      {out === 'wall' && <WallView key="wall-out" ghost square={sq} slide={!!options} />}
-      {shown === 'scope' ? <ScopeView key="scope" square={sq} opt={opt} slide={!!options} fill={!!options} />
-        : shown === 'gas' ? <GastricView key="gas" square={sq} /> : <WallView key="wall" square={sq} slide={!!options} />}
+      {site === 'eso' ? <ScopeView key="scope" square={sq} opt={opt} slide={!!options} fill={!!options} /> : <GastricView key="gas" square={sq} />}
     </>
   );
 }

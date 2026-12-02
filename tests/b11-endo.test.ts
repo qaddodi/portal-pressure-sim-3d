@@ -9,10 +9,8 @@ import { useScope } from '../src/ui/tests/endo/scope-state.ts';
 import { ENDO_WORDS } from '../src/ui/tests/copied/endo-words.copied.js';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { BUILT_PANES } from '../src/ui/tests/panes.ts';
-import { wallFrame, wallReadings, wallState, wallLabels, WALL_NAMES } from '../src/ui/tests/endo/wall.ts';
 import { mottlePatches, netLines, netFade } from '../src/ui/tests/endo/mucosa.ts';
 import { readingsOf, scopeOptions } from '../src/ui/tests/endo/readings.ts';
-import { createWallGeometry, WALL_LEAST } from '../src/ui/tests/copied/wall-geometry.copied.js';
 import { inkRows } from '../src/ui/charts/ink.ts';
 import { SCOPE_TOKENS } from '../src/ui/tests/copied/scope-tokens.copied.js';
 import { parseColour } from '../src/ui/charts/colour.ts';
@@ -23,7 +21,7 @@ function run(m: FieldMotion, inp: ScopeIn, ms: number) { let t = 1000, busy = tr
 test('the Endoscopy tab is built and its words are the 2D copy', () => {
   assert.ok(BUILT_PANES.includes('endoscopy'));
   assert.equal(ENDO_WORDS.tiles.grade, 'Grade');
-  assert.ok(ENDO_WORDS.views.length === 2);
+  assert.equal('views' in ENDO_WORDS || 'wall' in ENDO_WORDS, false, 'the tab is the scope\'s views only: no Wall mechanics words');
 });
 
 test('banding deflates the banded columns and cinches their knuckles, then holds the size it had', () => {
@@ -95,23 +93,7 @@ test('the scope store tells the scene devices what the tab is doing', () => {
   assert.equal(useScope.getState().step, -1);
 });
 
-// ── Wall mechanics (the second view) ──
-const VARIX = { r: 3.2, w: 0.45, ptm: 17, ratio: 0.8, ratioMean: 0.8, ratioShown: 0.8 };
-const wallAt = (size: number, v = VARIX, share = 0.8, look: 'light' | 'dark' = 'light') => wallFrame({ v, pVar: 18, share }, size, 13, paletteOf(look), look, createWallGeometry());
-
-test('Wall mechanics is built: the stub is gone and its layout, words and rules are the 2D copies', () => {
-  const view = readFileSync(new URL('../src/ui/tests/endo/WallView.tsx', import.meta.url), 'utf8');
-  assert.doesNotMatch(view, /not in the 3D app yet/);
-  assert.equal(readFileSync(new URL('../src/ui/tests/copied/wall-geometry.copied.js', import.meta.url), 'utf8').includes("from './num.copied.js'"), true);
-  assert.deepEqual([...WALL_NAMES], ['r', 'σ', 'w', 'lumen', 'muscle']);
-  // the tiles' rules are the 2D stylesheet's own, reached by 2D's own markup: no re-scoped copy, no class of ours
-  assert.ok(!existsSync(new URL('../src/ui/tests/endo/wall.copied.css', import.meta.url)), 'the re-scoped copy of the tiles\' rules is gone');
-  // the outgoing view of the Scope/Wall crossfade also wears endo-ghost (4b08ad9a)
-  assert.match(view, /className=\{`\$\{host\.view\} wall-view\$\{ghost \? ' endo-ghost' : ''\}`\} data-pane="varixwall"/);
-  assert.match(view, /chart-box square wall-box/);
-  assert.doesNotMatch(view, /en-wall|en-view|en-stage|en-pic|en-side/);
-});
-
+// ── the glyph atlas ──
 test('the names are set by their ink: the glyph atlas gives a word its own box', () => {
   const lumen = inkRows('lumen', 13, 500), r = inkRows('r', 13, 600);
   const span = (rows: ReturnType<typeof inkRows>, k: 2 | 3) => rows.map((x) => x[k]);
@@ -122,55 +104,6 @@ test('the names are set by their ink: the glyph atlas gives a word its own box',
   assert.ok(Math.abs((Math.max(...span(lumen, 3)) + Math.min(...span(lumen, 2))) / 2) < 1.5);
   assert.ok(Math.min(...lumen.map((x) => x[0])) < Math.min(...r.map((x) => x[0])) - 1);
   assert.equal(inkRows('lumen', 13, 500), lumen, 'kept: a layout asks again and again');
-});
-
-test('the cross-section lays out whole at every card size: each name clear of its neighbours, as 2D keeps them', () => {
-  for (const size of [150, 200, 300, 420]) {
-    const f = wallAt(size);
-    const words = f.frame.shapes.filter((x) => x.k === 'text').map((x) => (x.k === 'text' ? x.s : ''));
-    const named = wallLabels(f.drawn).split(',');
-    assert.deepEqual(words, ['r', 'σ', 'w', 'lumen', 'muscle'].filter((n) => named.includes(n)).map((n) => n), 'one word for each name drawn, in the picture\'s own order');
-    assert.ok(f.drawn & 2 && f.drawn & 4 && f.drawn & 8 && f.drawn & 16, `σ, w, lumen and muscle are drawn at ${size}`);
-    const gaps = f.gaps as Record<string, Record<string, number> | undefined>;
-    for (const [n, least] of Object.entries(WALL_LEAST as Record<string, Record<string, number>>)) {
-      if (!gaps[n]) continue;
-      for (const [k, v] of Object.entries(least)) assert.ok(gaps[n]![k]! >= v, `${n} keeps ${k} ${v} px at ${size}: ${gaps[n]![k]}`);
-    }
-    const clip = f.frame.shapes.filter((x) => x.k === 'clip').length;
-    assert.equal(clip, 0);
-    // eight ΔP arrows, two stress arcs and the radius' dashes
-    assert.equal(f.frame.shapes.filter((x) => x.k === 'line' && !x.pen.dash && x.pen.w === Math.max(1.25, (gaps.picture as unknown as { R: number }).R / 140)).length, 8);
-    assert.ok(f.frame.shapes.some((x) => x.k === 'line' && x.pen.dash));
-  }
-});
-
-test('the rim and arcs take the stress meter colour, the varix the pressure colour, and the arcs thicken with the stress', () => {
-  assert.deepEqual([0.2, 0.5, 0.8, 1.2].map(wallState), ['ok', 'caution', 'danger', 'critical']);
-  const rimOf = (share: number) => { const f = wallAt(300, VARIX, share), c = f.frame.shapes.find((x) => x.k === 'circle' && x.fill && x.pen && x.pen.w > 1.5 && x.r < 100); assert.ok(c && c.k === 'circle'); return c.pen!.color; };
-  const pal = paletteOf('light');
-  assert.deepEqual(rimOf(0.2), pal.tok('ok'));
-  assert.deepEqual(rimOf(0.8), pal.tok('danger'));
-  assert.deepEqual(rimOf(1.3), pal.tok('critical'));
-  const arcW = (ratio: number) => { const f = wallAt(300, { ...VARIX, ratio }); return Math.max(...f.frame.shapes.filter((x) => x.k === 'path' && !x.closed && x.pen).map((x) => (x.k === 'path' ? x.pen!.w : 0))); };
-  assert.ok(arcW(1.2) > arcW(0.1));
-  assert.ok(arcW(5) <= 4 && arcW(0) >= 1.25);
-  // a longer ΔP arrow for a higher ΔP
-  const reach = (ptm: number) => { const g = createWallGeometry(); return (g.place(300, 300, 13, { T: inkRows('σ', 13, 600), R: inkRows('r', 13, 600), W: inkRows('w', 13, 600), L: inkRows('lumen', 13, 500), M: inkRows('muscle', 13, 500) }, { ...VARIX, ptm }) as { len: number }).len; };
-  assert.ok(reach(25) > reach(5));
-});
-
-test('the tiles multiply out and the stress says what it is, as 2D prints them', () => {
-  const r = wallReadings(VARIX);
-  assert.equal(r.index, String(Math.round(+r.ptm * +r.r / +r.w)));
-  assert.deepEqual([r.ptm, r.r, r.w], ['17.0', '3.20', '0.450']);
-  assert.equal(r.stress, '80% of the rupture threshold');
-  assert.equal(r.state, 'danger');
-  assert.equal(r.fill, '-20% 0px');
-  const hi = wallReadings({ ...VARIX, ratioMean: 1.4 });
-  assert.equal(hi.stress, 'above the rupture threshold');
-  assert.equal(hi.state, 'critical');
-  assert.equal(hi.fill, '0% 0px');
-  assert.equal(wallReadings(VARIX, 0.3).state, 'ok', 'a slide pins the figure it shows');
 });
 
 // ── the mucosa's own texture ──

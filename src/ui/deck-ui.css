@@ -226,7 +226,6 @@
 .pz-rail-blk { box-sizing: border-box; border: 1.2px solid color-mix(in srgb, var(--danger) 70%, transparent); border-radius: var(--r-control);
   background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--danger) 55%, transparent) 0 3.5px, color-mix(in srgb, var(--danger) 10%, transparent) 3.5px 7px); }
 
-
 /* ── card zoom (2D card-zoom.js, app.css .pz-zscrim): the tapped card grows to the middle, the page dims a little, the figure's labels sit out ── */
 .deck-ui .pz-zveil { position: absolute; inset: 0; z-index: 1; background: color-mix(in srgb, var(--stage-bg) 20%, transparent); opacity: 0; pointer-events: none; cursor: zoom-out; transition: opacity var(--d-zoom-out) var(--ease-arrive); }
 .deck-ui .pz-zveil.on { opacity: 1; pointer-events: auto; transition-duration: var(--d-zoom-in); }
@@ -307,16 +306,8 @@ body[data-card-zoom] .pz-zbtn :is(svg, .ic):last-child { display: block; }
 /* Three choices in two rows would leave one alone on row 2: it takes the whole row, so nothing stands alone and off to one side (fitChoiceRow sets data-lone; loneOnLastRow). */
 .pz.pz .pz-ab[data-two][data-lone] > .pz-abb:last-of-type { grid-column: 1 / -1; justify-self: stretch; }
 
-/* The wall-stress readout never overlaps itself (21 Nov). 2D lays "140 % of rupture threshold" (no-wrap) in a one-fraction column beside its state word ("Past rupture threshold"),
-   so the long number ran under the word on a roomy card. A wrapping row keeps both whole: side by side when they fit, the word on its own line when not. */
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="wall"] .endo-read > .endo-stress.endo-stress { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="wall"] .endo-read > .endo-stress.endo-stress > .endo-bar { flex: 1 1 100%; }
 /* (A pressure's name stands in one of three equal columns: it wraps inside its column, in the word only when the word is wider than the column, never on past it into the next name: "Intravariceal" lay over "Intraluminal" on a phone, 21 Nov. The 2D sheet's rule is nowrap; this file is the 3D app's own.) */
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="scope"] .endo-read > .endo-pr > dt { white-space: normal; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
-/* The stress figure wraps too (iPhone audit, Cirrhosis in pregnancy stop 5: "79" and "% of rupture threshold" cut at the card's right edge). 2D draws the number and its unit nowrap; in the narrow column beside the cross-section on a phone
-   that ran 289 px past what clipped it. The number and its % stay together, "of rupture threshold" wraps under them. */
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="wall"] .endo-read > .endo-stress.endo-stress > .wall-big.wall-big { white-space: normal; min-width: 0; flex: 1 1 0; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="wall"] .endo-read > .endo-stress.endo-stress > .wall-big.wall-big > span { white-space: nowrap; }
 
 /* A value's pill gives up its own padding beside punctuation (21 Nov): the pill's .45em side room read as a space, "2.2 g/dL ." and "( 59.4 kPa )". The stop (or bracket) sits at the pill's edge. */
 .pz-stop > :is(.pz-val, .pz-term) { padding-inline-end: 0; margin-inline-end: 0; }
@@ -376,7 +367,6 @@ body[data-card-zoom] .pz-zbtn :is(svg, .ic):last-child { display: block; }
 /* The summary table's legend arrows wear the colour their cells do (TableCard withArrows `rated`): one arrow past normal amber, two past the red cut-off red; below and level stay quiet. */
 .pz-table .pz-foot .pz-lg[data-rate="mid"] { color: var(--caution-ink); }
 .pz-table .pz-foot .pz-lg[data-rate="hi"] { color: var(--danger-ink); }
-
 
 /* ═══ A phone held sideways (Mohammad, 23 Nov 2026: "yes, good. let's do it", docs/approved/landscape-phone.md) ═══
    One card column at the left: the words centred, the instrument under it bleeding off the foot; a swipe up slides both up, a swipe down brings them back. The figure has the rest of the screen and

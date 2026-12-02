@@ -36,7 +36,7 @@ export const CHART_MIN = 130;
 /** The rows that stand round a picture, in px, from 2D's own rules (font size x line height, button and chip heights) and checked
  *  against the rows of the iPhone capture 0bc14020 (390 x 844, Half 439): a row that wraps is counted at the lines it has at 375 px. */
 const ROW = {
-  /** the switch under the head (Along the circuit / Over time, Liver / Spleen, Measure / TIPS, Endoscopic view / Wall mechanics):
+  /** the switch under the head (Along the circuit / Over time, Liver / Spleen, Measure / TIPS, Esophagus / Stomach):
    *  .pressure-switch 26 + 2 x 2 padding, and the dock pane's 10 px gap under it */
   switch: 30 + 10,
   /** the view's gap between its parts (.instrument-view { gap: 8px }) */

@@ -38,8 +38,7 @@ test('every pane\'s view is 2D\'s .instrument-view with its data-pane, and its s
   const views: [string, RegExp[]][] = [
     ['src/ui/tests/ir/IrPane.tsx', [/className="pressure-switch ir-switch" role="group" aria-label="IR view"/, /className=\{host\.view\} data-pane="hvpg" data-view=\{view\}/, /className="hvpg-ir" data-state=\{R\.ppg\.take\}/, /className="chart-side"/]],
     ['src/ui/tests/fibro/FibroPane.tsx', [/className="pressure-switch fs-organ" role="group" aria-label="Organ" style=\{\{ position: 'relative', zIndex: 2, flex: 'none', minHeight: 30 \}\}/, /className=\{host\.view\} data-pane="fibroscan"/, /className="chart-box fibroscan-box"/, /className="kv compact fs-key" style=\{\{ flex: 'none' \}\} aria-label="Cut-offs, kPa"/]],
-    ['src/ui/tests/endo/EndoPane.tsx', [/className="pressure-switch" role="group" aria-label=\{W\.switchAria\}/, /className=\{host\.view( \+ \(ghost \? ' endo-ghost' : ''\))?\} data-pane="endoscopy"/, /className="endo-stage"/, /className="chart-box square"/, /className="btn primary"/, /pane\.dataset\.sub = view/]],
-    ['src/ui/tests/endo/WallView.tsx', [/wall-view(\$\{ghost \? ' endo-ghost' : ''\})?`\} data-pane="varixwall"/, /className="chart-box square wall-box"/]],
+    ['src/ui/tests/endo/EndoPane.tsx', [/className="pressure-switch" role="group" aria-label=\{W\.switchAria\}/, /className=\{host\.view( \+ \(ghost \? ' endo-ghost' : ''\))?\} data-pane="endoscopy"/, /className="endo-stage"/, /className="chart-box square"/, /className="btn primary"/]],
     ['src/ui/tests/abdomen/AbdomenPane.tsx', [/className=\{`ab \$\{host\.view\}`\} data-pane="abdomen" data-belly="84"/, /className="ab-vol-l"><div className="ab-trend"/, /className="ab-belly"/, /className="ab-belly-fill" style=\{\{ translate: riseTxt\(v\.fill\) \}\}/, /className="ab-big"/, /className="ab-rate" data-dir=\{v\.rateDir\}/, /className="ab-dial-box svg-gl-box"/, /className="ab-iap-fill" data-sev=\{v\.iapSev\} style=\{\{ translate: slideTxt\(v\.iapFill\) \}\}/, /<I n="drop" \/>/, /<I n="pill" \/>/, /ab-dp-alb\$\{warn \? ' ab-warn' : ''\}/]],
     ['src/ui/tests/trace/OverTimePane.tsx', [/className=\{`pt \$\{host\.view\}`\} data-pane="scope"/, /className="chart-box pt-box"/, /className="seg pt-range"/]],
     ['src/ui/tests/trace/PressureTab.tsx', [/className="pressure-switch" role="group" aria-label="Pressure view"/]],
@@ -55,7 +54,7 @@ test('every pane\'s view is 2D\'s .instrument-view with its data-pane, and its s
 
 test('no pane carries a class or a stylesheet of ours for its layout: the invented rules are gone', () => {
   for (const gone of ['src/ui/tests/abdomen/abdomen.css', 'src/ui/tests/fibro/fibro.css', 'src/ui/tests/endo/endo.css', 'src/ui/tests/endo/wall.copied.css', 'src/ui/tests/doppler/doppler.css']) assert.ok(!existsSync(new URL(`../${gone}`, import.meta.url)), `${gone} is gone`);
-  const tsx = ['ir/IrPane.tsx', 'ir/TipsView.tsx', 'ir/CurvesView.tsx', 'ir/CompareView.tsx', 'ir/Monitor.tsx', 'ir/HandOver.tsx', 'fibro/FibroPane.tsx', 'endo/EndoPane.tsx', 'endo/WallView.tsx', 'endo/EusPpg.tsx', 'abdomen/AbdomenPane.tsx', 'trace/OverTimePane.tsx', 'trace/PressureTab.tsx', 'profile/ProfilePane.tsx', 'doppler/DopplerPane.tsx']
+  const tsx = ['ir/IrPane.tsx', 'ir/TipsView.tsx', 'ir/CurvesView.tsx', 'ir/CompareView.tsx', 'ir/Monitor.tsx', 'ir/HandOver.tsx', 'fibro/FibroPane.tsx', 'endo/EndoPane.tsx', 'endo/GastricView.tsx', 'endo/EusPpg.tsx', 'abdomen/AbdomenPane.tsx', 'trace/OverTimePane.tsx', 'trace/PressureTab.tsx', 'profile/ProfilePane.tsx', 'doppler/DopplerPane.tsx']
     .map((f) => [f, read(`src/ui/tests/${f}`)] as const);
   const OURS = /\b(t-seg|fs-pane|fs-box|fs-bar|ir-pane|ir-side|pt-tab|pt-stack|en-view|en-wall|en-stage|en-pic|en-side|en-band|ir-stent-line)\b|className="en"/;
   for (const [f, src] of tsx) assert.doesNotMatch(src, OURS, `${f} has a class of ours`);
@@ -75,7 +74,7 @@ test('the chart\'s place in its box is 2D\'s canvas rules with `canvas` rewritte
   assert.match(css, /\.instrument-workspace :is\(\.dop-box, \.hvpg-box, \.fibroscan-box\) > \.cv \{ inset: auto; left: var\(--cv-l\); top: var\(--cv-t\); margin: 0; width: var\(--cv-w\); height: var\(--cv-h\);/);
   assert.doesNotMatch(css.split('\n').slice(1).join('\n'), /\bcanvas\b|\.pz\b|\.pz-/);
   // each instrument's box holds a .cv, and the chart is drawn at the height the stylesheet gave it (the handed height only until the box has one)
-  for (const f of ['ir/Monitor.tsx', 'fibro/FibroPane.tsx', 'endo/EndoPane.tsx', 'endo/WallView.tsx', 'trace/OverTimePane.tsx', 'profile/ProfilePane.tsx', 'doppler/DopplerPane.tsx']) assert.match(read(`src/ui/tests/${f}`), /<Cv at=\{cv\.ref\}>/, `${f} draws into a .cv`);
+  for (const f of ['ir/Monitor.tsx', 'fibro/FibroPane.tsx', 'endo/EndoPane.tsx', 'endo/GastricView.tsx', 'trace/OverTimePane.tsx', 'profile/ProfilePane.tsx', 'doppler/DopplerPane.tsx']) assert.match(read(`src/ui/tests/${f}`), /<Cv at=\{cv\.ref\}>/, `${f} draws into a .cv`);
   assert.equal(cvHeight(0, 212.4), 212); assert.equal(cvHeight(263, 212), 263);
   // in the Tests card no box is handed a height inline (2D sizes it: a share of the card, a shape); only a slide's card, which has no 2D wrapper yet, keeps the handed one
   for (const f of ['ir/Monitor.tsx', 'fibro/FibroPane.tsx', 'trace/OverTimePane.tsx', 'profile/ProfilePane.tsx', 'doppler/DopplerPane.tsx']) assert.doesNotMatch(read(`src/ui/tests/${f}`), /style=\{\{ height: h \}\}/, `${f} sets its box's height inline`);

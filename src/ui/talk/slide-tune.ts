@@ -4,12 +4,12 @@ import type { BackId, Tunes } from '../cards/back/tunes.ts';
 import type { DopMode } from '../tests/doppler/model.ts';
 
 /** The slide tool kinds that have a back, and the back each one wears. */
-export const SLIDE_BACK: Readonly<Record<string, BackId>> = { doppler: 'doppler', lumen: 'lumen', fibroscan: 'fibroscan', scope: 'endoscopy', wall: 'endoscopy' };
+export const SLIDE_BACK: Readonly<Record<string, BackId>> = { doppler: 'doppler', lumen: 'lumen', fibroscan: 'fibroscan' };
 
 // Whether this slide's own tool offers the choice its kind's back holds (card-edit.md, Fable rec 26/57: the button only where the slide already offered the choice). A back must never let
 // a slide's card stop showing that slide's values, so: the Doppler's display, window and flow only change how the same reading is drawn (every Doppler slide but the EUS one, whose scope is the
 // probe); the cross-section's vessel is offered unless the slide names its own place (`name`, `site`) or a before-and-after (`was`); FibroScan's organ only on a slide whose tiles name both the
-// liver's and the spleen's stiffness; the scope's view never (no slide shows both the scope and the wall; each has its own slide).
+// liver's and the spleen's stiffness. The scope's card has no back: its one view on a slide is the esophagus.
 export function slideOffers(kind: string | null | undefined, tool: Record<string, unknown> | undefined, tiles: unknown): boolean {
   const t = tool ?? {};
   switch (kind) {
@@ -28,7 +28,6 @@ export function slideDefaults(tool: Record<string, unknown> | undefined): Partia
     doppler: { mode, invert: false, sweep: 3 },
     lumen: { vessel: typeof t.vessel === 'string' && t.vessel ? t.vessel : 'PV_TRUNK' },
     fibroscan: { organ: t.organ === 'spleen' ? 'spleen' : 'liver' },
-    endoscopy: { view: t.kind === 'wall' ? 'wall' : 'scope' },
   };
 }
 

@@ -65,7 +65,6 @@ import { eventGraphOf, EvRun } from '../charts/evgraph/model.ts';
 import { evBounds } from '../charts/evgraph/data.ts';
 import { fitTrial, metricsOfFp, trialOf } from '../charts/trial/model.ts';
 import { useLapse } from '../../decks/hp/lapse.ts';
-import { useScope } from '../tests/endo/scope-state.ts';
 import { lazyRetry } from '../../boot/lazy-retry.ts';
 import { LazyBoundary } from '../shell/LazyBoundary.tsx';
 import { useUi } from '../ui-store.ts';
@@ -214,7 +213,7 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
     case 'visual:ladders': return <LaddersCard slide={cs as never} deck={copied as never} />;
     case 'visual:allpatients': return <AllPatientsCard slide={cs as never} deck={copied as never} />;
     case 'visual:walls': return <WallsCard />;
-    case 'doppler': case 'fibroscan': case 'abdomen': case 'hvpg': case 'scope': case 'wall': {
+    case 'doppler': case 'fibroscan': case 'abdomen': case 'hvpg': case 'scope': {
       const ghost = ghostOf(cs as never, i, copied.slides as never, fpOf as never, stateOf);
       return <>{ghost ? <p className="pz-ghost"><span>{ghost.label}</span><b>{ghost.value}</b></p> : null}
         {kind === 'hvpg' ? <HvpgTool fp={fp as Rec | null} cath={cs.cath} catheter={!!tool.catheter} forward={forward} /> : <Instrument
@@ -227,7 +226,7 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
   }
 }
 
-/** A Tests-card instrument as a slide's data card: the pane of the Tests card, sized to the card's width. It reads the live model; the slide's vessel, gate, organ and view are set when it comes up
+/** A Tests-card instrument as a slide's data card: the pane of the Tests card, sized to the card's width. It reads the live model; the slide's vessel, gate and organ are set when it comes up
  *  (ui/talk/instruments.ts says what each kind reads of the slide's tool), and a compare button or slider that moves one option of it is laid over the slide's own (tool-options.ts). */
 /** The state the slide's change started from: its delta (true: the slide before's state; a slide's id: that one's), 2D presenter-question.js refOf. */
 function refOf(cs: CopiedSlide, i: number, slides: CopiedSlide[], fpOf: (id: string) => Fp | null, stateOf: readonly number[]): Fp | null {
@@ -239,7 +238,7 @@ function refOf(cs: CopiedSlide, i: number, slides: CopiedSlide[], fpOf: (id: str
 
 function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: InstrumentKind; tool: Rec; slideKey: string; fp: Fp | null; cs: CopiedSlide; whatIf?: WhatIf; own?: { base?: unknown; params?: unknown } }) {
   const w = useUi((s) => s.vp.w), vh = useUi((s) => s.vp.h), paper = !!useContext(ChartEnv)?.print;
-  // (what a back on this slide's card has set: Doppler's display, window and flow, FibroScan's organ, the scope's view)
+  // (what a back on this slide's card has set: Doppler's display, window and flow, FibroScan's organ)
   const tuned = useSlideTunes(), setTuned = useSlideTuneSet();
   const patched = useToolPatch((s) => s.patch), patchKey = useToolPatch((s) => s.key);
   const opts = useMemo(() => withPatch(tool, slideKey, { key: patchKey, patch: patched }), [tool, slideKey, patchKey, patched]);
@@ -253,10 +252,9 @@ function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: Instr
     return { key: slideKey, vessel, base: own.base, paths: whatIf.paths, stops: sliderStops(whatIf), start: valueAt(own.params, whatIf.paths[0]!) ?? whatIf.min };
   }, [kind, whatIf, own?.base, own?.params, plan, slideKey]);
   // the slide's own options are set whenever it is shown, and a button's patch is gone with it (2D: "set to the slide's options again whenever the slide is shown")
-  // (a layout effect: the pane re-renders with the slide's own options before the first paint and before the card is measured again, never a frame of the store's defaults first: a wall slide as the scope, liver as spleen)
+  // (a layout effect: the pane re-renders with the slide's own options before the first paint and before the card is measured again, never a frame of the store's defaults first: liver as spleen)
   useLayoutEffect(() => {
     if (plan.doppler) { setDopplerProbe(plan.doppler.vessel); useDopplerProbe.getState().setGate((plan.doppler.gate as Gate | null) ?? null); }
-    if (plan.view) useScope.getState().setView(plan.view);
     if (plan.organ) useTests.getState().setFibro(plan.organ);
     return claimSlide('options', () => useToolPatch.getState().set('', null));   // (a leaving card never clears the arriving card's options: slide-claim.ts)
   }, [plan, slideKey]);
@@ -287,7 +285,7 @@ function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: Instr
   return (
     <div className="dock-pane-host" data-instrument={kind} ref={host}>
       <LazyBoundary height={p.plot}>
-        {kind === 'doppler' ? <DopplerPane {...p} options={opts} bank={bank} slide tune={tuned.doppler} onTune={setTuned ? (t) => setTuned('doppler', t) : undefined} /> : kind === 'fibroscan' ? <FibroPane {...p} slide organ={tuned.fibroscan?.organ} bar={tool.bar !== false} platelets={((cs.tiles as string[] | undefined) ?? []).includes('plt')} /> : kind === 'scope' || kind === 'wall' ? <EndoPane {...p} options={opts} view={tuned.endoscopy?.view} /> : kind === 'abdomen' ? <AbdomenPane square={p.square} /> : null}
+        {kind === 'doppler' ? <DopplerPane {...p} options={opts} bank={bank} slide tune={tuned.doppler} onTune={setTuned ? (t) => setTuned('doppler', t) : undefined} /> : kind === 'fibroscan' ? <FibroPane {...p} slide organ={tuned.fibroscan?.organ} bar={tool.bar !== false} platelets={((cs.tiles as string[] | undefined) ?? []).includes('plt')} /> : kind === 'scope' ? <EndoPane {...p} options={opts} /> : kind === 'abdomen' ? <AbdomenPane square={p.square} /> : null}
       </LazyBoundary>
     </div>
   );
