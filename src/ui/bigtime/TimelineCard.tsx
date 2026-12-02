@@ -69,7 +69,8 @@ export function TimelineCard() {
   const goNow = () => { const h = chartRecord.head(); if (win && h != null) eased(slid(toHead(win, h), full), useBig.getState().preset); };
 
   const geo = useRef<Geo | null>(null);
-  const lead = leadOf(plot.w || 800);
+  // the plot's own left room as the last frame laid it (it follows the words' size); before the first frame, by width
+  const leadNow = () => (geo.current ? { L: geo.current.L, R: geo.current.R } : leadOf(plot.w || 800));
   const shown = cursor ?? pin;
   const ids = MEASURES.filter((m) => on[m.id] && data.series[m.id]).map((m) => m.id);
   const lines = useMemo(() => data.lines.filter((l) => !(l.kind === 'change' && hidden.has(baseName(l.label)))), [data.lines, hidden]);
@@ -183,8 +184,8 @@ export function TimelineCard() {
 
   // ── the strip: the window's grips ──
   const grab = useRef<Grab | null>(null), stripRect = useRef(0);
-  const sd = (x: number) => full[0] + (x - lead.L) / Math.max(1, stripBox.w - lead.L - lead.R) * (full[1] - full[0]);
-  const sx = (d: number) => lead.L + (d - full[0]) / Math.max(1e-9, full[1] - full[0]) * (stripBox.w - lead.L - lead.R);
+  const sd = (x: number) => { const l = leadNow(); return full[0] + (x - l.L) / Math.max(1, stripBox.w - l.L - l.R) * (full[1] - full[0]); };
+  const sx = (d: number) => { const l = leadNow(); return l.L + (d - full[0]) / Math.max(1e-9, full[1] - full[0]) * (stripBox.w - l.L - l.R); };
   const stripDown = (e: RPointerEvent<HTMLDivElement>) => {
     const b = readBox(e.currentTarget); stripRect.current = b.left;
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -211,7 +212,7 @@ export function TimelineCard() {
   }, [full[0], full[1]]);
 
   const build = (c: ChartCtx) => { const r = bigFrame(inp(plot.h), c); geo.current = r.geo; return r.frame; };
-  const stripBuild = (c: ChartCtx) => stripFrame(inp(plot.h), c, leadOf(c.w)).frame;
+  const stripBuild = (c: ChartCtx) => stripFrame(inp(plot.h), c, leadOf(c.w, Math.max(12, c.type.sm))).frame;
   const deps = [data, ids.join(), lines, meds, w0, w1, shown, plot.h, open, chartRecord.version, mean];
   // Done closes the sheet
   const close = () => useShell.getState().close();

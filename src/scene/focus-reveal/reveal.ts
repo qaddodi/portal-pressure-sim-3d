@@ -34,6 +34,10 @@ export class FocusReveal {
   private about: ReadonlySet<string> = new Set();
   /** The foci the slide on show is about (none off a talk). */
   setAbout(ids: readonly string[]): void { this.about = new Set(ids); }
+  private opened: ReadonlySet<string> = new Set();
+  /** The foci a device on the figure has opened (compositor.ts opensOf: the scope on the Stomach site opens the GE junction). The device frames it itself (its own pan), so it counts as looked at
+   *  whatever the zoom and wherever it stands in the room. */
+  setOpened(ids: readonly string[]): void { if (ids.length !== this.opened.size || ids.some((i) => !this.opened.has(i))) this.opened = new Set(ids); }
 
   /** Each rule's strength now, by id (tests, ?perf). */
   shownOf(id: string): number { return this.shown.get(id) ?? 0; }
@@ -42,7 +46,7 @@ export class FocusReveal {
   step(dt: number, look: (r: FocusRule) => { u: number; zoom: number } | null, instant = false): boolean {
     let moving = false, best: FocusRule | null = null, bs = 0;
     for (const r of FOCI) {
-      const l = look(r), goal = l ? lookShare(r, l.u, l.zoom, this.about.has(r.id)) : 0;
+      const l = look(r), goal = this.opened.has(r.id) ? 1 : l ? lookShare(r, l.u, l.zoom, this.about.has(r.id)) : 0;
       const v = instant ? goal : easeReveal(this.shown.get(r.id) ?? 0, goal, dt);
       this.shown.set(r.id, v);
       if (v !== goal) moving = true;
