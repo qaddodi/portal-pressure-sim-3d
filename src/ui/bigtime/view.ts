@@ -128,8 +128,12 @@ export function liveReading(rec: Pick<RecordReader, 'band' | 'slow'> | null | un
 /** A live Chart redraws when its newest moment has moved a pixel (owner, 2 Dec: "how fast is the chart updating? it seems slow"; it was a fixed 4 a second, so a 10 s window's
  *  line end jumped 25 px): never faster than a 30 Hz frame, never slower than the readings need (4 a second). `span` in stay days, `px` the plot's width. */
 export const LIVE_FAST_MS = 33, LIVE_SLOW_MS = 250;
-export function liveEvery(span: number, px: number): number {
-  return Math.max(LIVE_FAST_MS, Math.min(LIVE_SLOW_MS, (span * DAY_S * 1000) / Math.max(1, px)));
+/** a phone's fastest live redraw: 15 a second, so the sheet does not keep its GPU at full work (2 Dec: "gets hot") */
+export const LIVE_PHONE_MS = 66;
+/** how long the figure under a phone's Chart waits between its own draws (clock.setFigureBehind): it is a blurred strip at the top, five times a second is plenty */
+export const FIGURE_BEHIND_PHONE_MS = 200;
+export function liveEvery(span: number, px: number, fastest = LIVE_FAST_MS): number {
+  return Math.max(fastest, Math.min(LIVE_SLOW_MS, (span * DAY_S * 1000) / Math.max(1, px)));
 }
 /** What a live redraw draws between the page's own updates: the window slid to the record's head (the whole run, when no window is set, grows to it), and the run reaching it. */
 export function liveWin(win: readonly [number, number], full: readonly [number, number], head: number | null, whole: boolean): { win: [number, number]; full: [number, number] } {

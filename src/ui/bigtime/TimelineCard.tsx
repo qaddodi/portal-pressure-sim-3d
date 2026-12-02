@@ -18,7 +18,7 @@ import { Story, UndoRedo } from './Story.tsx';
 import { chartCompact } from './compact.ts';
 import { baseName } from './data.ts';
 import { bigFrame, leadOf, stripFrame, type BigIn, type Geo } from './frame.ts';
-import { liveEvery, liveWin } from './view.ts';
+import { FIGURE_BEHIND_PHONE_MS, LIVE_FAST_MS, LIVE_PHONE_MS, liveEvery, liveWin } from './view.ts';
 import { MEASURES } from './measures.ts';
 import { slid, useBig, zoomed } from './store.ts';
 import { useBigData } from './use-data.ts';
@@ -239,7 +239,9 @@ export function TimelineCard() {
   // While the model runs and the window is at now, the plot and the strip redraw on the clock whenever the newest moment has moved a pixel (view.ts liveEvery), each time with the window
   // slid to the record's head (liveWin); the page's own renders (4 a second, use-data.ts) catch up to the same window, so nothing jumps back
   const runsLive = running && atNow && !drag && plot.w > 0;
-  const every = runsLive ? liveEvery(w1 - w0, plot.w) : 0;
+  const every = runsLive ? liveEvery(w1 - w0, plot.w, compact ? LIVE_PHONE_MS : LIVE_FAST_MS) : 0;
+  // a phone's Chart covers the figure: the figure under it draws five times a second while the sheet is up (the engine and the chart keep their rate)
+  useEffect(() => (compact ? clock.setFigureBehind('bigtime', FIGURE_BEHIND_PHONE_MS) : undefined), [compact]);
   const liveIn = (i: BigIn): BigIn => (runsLive ? { ...i, ...liveWin(i.win, i.full, chartRecord.head(), win == null) } : i);
   const build = (c: ChartCtx) => { const r = bigFrame(liveIn(inp(plot.h)), c); geo.current = r.geo; return r.frame; };
   // (the strip lines up with the plot above it: the plot's own left and right room, which follow its readings at the line ends)
