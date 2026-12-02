@@ -537,7 +537,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "56 to 75%"
+             "{fact:share.range-56-to-75-pct}"
             ]
            },
            {
@@ -592,7 +592,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "10 to 29%"
+             "{fact:share.range-10-to-29-pct}"
             ]
            },
            {
@@ -603,7 +603,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "30 to 59%"
+             "{fact:share.range-30-to-59-pct}"
             ]
            },
            {
@@ -647,7 +647,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "40 to 69%, or diameter ≥5 mm"
+             "{fact:share.range-40-to-69-pct}, or diameter ≥5 mm"
             ]
            },
            {
@@ -658,7 +658,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "70 to 89%"
+             "{fact:share.range-70-to-89-pct}"
             ]
            },
            {

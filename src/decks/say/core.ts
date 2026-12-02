@@ -103,8 +103,8 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     after: 'The bleed is controlled; the portal hypertension is not. Without secondary prophylaxis up to 60% rebleed within a year, most in the first 6 weeks.',
     gastric: 'Had the varix been fundal, it would be glue for hemostasis, then TIPS or'
       + ' balloon-occluded retrograde transvenous obliteration (BRTO) to prevent the next bleed.',
-    bands: 'Banding every {fact:banding.every-1-to-4-weeks} to eradication shrinks the varices. The HVPG on the card does not fall.',
-    slough: 'Ask the room: will they come back on banding alone? Yes; the pressure behind them never fell. Endoscopy 3 to 6 months after eradication, then every 6 to 12.',
+    bands: 'Banding {fact:bleed.evl.interval} to eradication shrinks the varices. The HVPG on the card does not fall.',
+    slough: 'Ask the room: will they come back on banding alone? Yes; the pressure behind them never fell. Endoscopy {fact:endoscopy.range-3-to-6-months} after eradication, then every 6 to 12.',
     nsbb: 'Carvedilol lowers the pressure behind the varices. After a bleed, a response is a fall of {fact:nsbb.response.secondary} or an HVPG {fact:nsbb.response.hvpg}.',
     secprop: 'Carvedilol with banding comes first. His ascites makes this a second decompensating event, so TIPS and transplant may be considered too.',
     both: 'Both together: banding shrinks the varices, carvedilol keeps the pressure down. Point out that closing a collateral nudges the HVPG back up.',

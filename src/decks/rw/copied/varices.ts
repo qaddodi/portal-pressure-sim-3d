@@ -337,7 +337,7 @@ const VARICES_DATA: CopiedDeck = {
     "Laplace: σ wall stress · P transmural pressure · r radius · w wall thickness"
    ],
    "line": "Wall stress rises with transmural pressure and radius and falls with wall thickness: large, thin-walled varices rupture, rarely at an HVPG {fact:hvpg.lt-12-mmhg}.",
-   "notes": "The relation is Laplace's law. Large size, red wale marks and poor hepatic function (Child–Pugh B or C) predict bleeding: about 5% of small varices and 15% of large ones bleed each year, and an acute variceal bleed carries a 6-week mortality of about 10 to 15% (AASLD 2024). Large varices are treated with an NSBB or endoscopic variceal ligation (EVL).",
+   "notes": "The relation is Laplace's law. Large size, red wale marks and poor hepatic function (Child–Pugh B or C) predict bleeding: about 5% of small varices and 15% of large ones bleed each year, and an acute variceal bleed carries a 6-week mortality of about {fact:share.range-10-to-15-pct} (AASLD 2024). Large varices are treated with an NSBB or endoscopic variceal ligation (EVL).",
    "ask": [
     "Two patients have 6 mm varices: one is Child–Pugh A without red wale marks, the other Child–Pugh C with red wale marks. Who is more likely to bleed, and why?",
     "The Child–Pugh C patient: red wale marks indicate a thinner wall, and Child–Pugh C goes with a higher portal pressure and impaired hemostasis."

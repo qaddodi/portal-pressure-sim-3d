@@ -93,10 +93,10 @@ const DOPPLER_DATA: CopiedDeck = {
     "Q flow · v̄ mean velocity · A cross-sectional area of the vein"
    ],
    "line": "The spectral display plots velocity over time. Portal vein flow is toward the transducer and the liver, so the waveform is above the baseline, at {>=15 cm/s}.",
-   "notes": "The transducer insonates the vein and measures the Doppler frequency shift of echoes from moving red cells. Flow toward the transducer is displayed in orange-red. Normal portal flow is continuous (monophasic) with mild respiratory phasicity, usually 20 to 40 cm/s, as this monitor reads it. In health the portal flow is about {pvFlow}. The angle of insonation should be <60°, or the velocity is inaccurate.",
+   "notes": "The transducer insonates the vein and measures the Doppler frequency shift of echoes from moving red cells. Flow toward the transducer is displayed in orange-red. Normal portal flow is continuous (monophasic) with mild respiratory phasicity, usually {fact:flow.range-20-to-40-cms}, as this monitor reads it. In health the portal flow is about {pvFlow}. The angle of insonation should be <60°, or the velocity is inaccurate.",
    "ask": [
     "What are the normal direction and velocity of portal flow?",
-    "Toward the liver (hepatopetal), at {fact:flow.ge-15-cms}, usually 20 to 40 cm/s."
+    "Toward the liver (hepatopetal), at {fact:flow.ge-15-cms}, usually {fact:flow.range-20-to-40-cms}."
    ]
   },
   {
@@ -162,7 +162,7 @@ const DOPPLER_DATA: CopiedDeck = {
    "delta": true,
    "kicker": "Doppler",
    "title": "Portal flow rises after a meal",
-   "line": "Within 30 minutes of a meal, the splanchnic arterioles dilate and portal flow rises by 40 to 80%. Scan fasting, or velocity is overestimated and slow flow missed.",
+   "line": "Within 30 minutes of a meal, the splanchnic arterioles dilate and portal flow rises by {fact:flow.range-40-to-80-pct}. Scan fasting, or velocity is overestimated and slow flow missed.",
    "notes": "The response is called postprandial hyperemia. Portal velocity rises by up to 100%, and the rise is still present at 1 hour; it is blunted in cirrhosis. A normal liver accommodates the extra flow with little rise in pressure. The slow flow a meal can mask is that of early cirrhosis. Liver stiffness also rises after a meal, which is why VCTE (FibroScan) is also done fasting.",
    "ask": [
     "Why is portal Doppler done fasting?",
@@ -229,7 +229,7 @@ const DOPPLER_DATA: CopiedDeck = {
    "kicker": "The method",
    "title": "Read every waveform in the same order",
    "line": "Read direction first, then velocity, then shape. Normally the portal vein is hepatopetal, above the baseline, at {pvVel}, continuous with mild respiratory variation.",
-   "notes": "Above the baseline means toward the transducer. Normal portal vein velocity is {fact:velocity.ge-15-cms}, usually 20 to 40 cm/s. Every case that follows is read the same way.",
+   "notes": "Above the baseline means toward the transducer. Normal portal vein velocity is {fact:velocity.ge-15-cms}, usually {fact:velocity.range-20-to-40-cms}. Every case that follows is read the same way.",
    "ask": [
     "Describe the normal main portal vein waveform.",
     "Above the baseline (hepatopetal), {fact:velocity.ge-15-cms}, continuous with mild respiratory variation."

@@ -294,7 +294,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "Hemodynamics return to baseline after delivery",
    "cite": "Baveno VIII 8.20",
    "line": "On propranolol the HVPG falls to {hvpg}, and blood volume falls back to {bv}.",
-   "notes": "Propranolol is continued, and Baveno VIII 8.20 says nonselective beta-blockers are safe during breastfeeding. Hepatic decompensation can still occur in the months after delivery, so she is followed closely and EGD is repeated. Postpartum flares of autoimmune hepatitis are common as the immune tolerance of pregnancy ends, so her liver tests are checked every few weeks and immunosuppression is maintained. The model returns to baseline at once; in patients it takes about 6 to 12 weeks; no Baveno VIII statement gives that figure (8.20 is about breastfeeding).",
+   "notes": "Propranolol is continued, and Baveno VIII 8.20 says nonselective beta-blockers are safe during breastfeeding. Hepatic decompensation can still occur in the months after delivery, so she is followed closely and EGD is repeated. Postpartum flares of autoimmune hepatitis are common as the immune tolerance of pregnancy ends, so her liver tests are checked every few weeks and immunosuppression is maintained. The model returns to baseline at once; in patients it takes about {fact:interval.range-6-to-12-weeks}; no Baveno VIII statement gives that figure (8.20 is about breastfeeding).",
    "ask": [
     "Can a mother on propranolol breastfeed?",
     "Yes. Baveno VIII 8.20 says nonselective beta-blockers are safe during breastfeeding."

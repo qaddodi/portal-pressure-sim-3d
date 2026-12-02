@@ -21,6 +21,9 @@
  "drug.dose-6p25-mg": {
   "src/ui/histories/courses.ts": 3
  },
+ "endoscopy.range-3-to-6-months": {
+  "src/ui/histories/courses.ts": 1
+ },
  "endoscopy.within-12-hours": {
   "src/ui/histories/courses.ts": 2
  },
@@ -79,6 +82,9 @@
  "lsm.ge-25-kpa": {
   "src/ui/deck/from2d/table-marks.js": 1,
   "src/ui/tests/copied/table-marks.copied.js": 1
+ },
+ "lsm.range-15-to-25-kpa": {
+  "src/ui/charts/stiff/model.ts": 1
  },
  "lsmfall.ge-30-pct": {
   "src/ui/deck/from2d/table-marks.js": 1,
@@ -139,6 +145,9 @@
  "pressure.lt-12-mmhg": {
   "src/scene/procedures/copied/proc-anim.js": 1
  },
+ "pressure.range-0-to-20-mmhg": {
+  "src/decks/ag/endoscopy.copied.ts": 1
+ },
  "share.ge-10-pct": {
   "src/ui/deck/from2d/table-marks.js": 2,
   "src/ui/tests/copied/table-marks.copied.js": 2
@@ -188,6 +197,9 @@
  "velocity.lt-15-cms": {
   "src/ui/deck/from2d/table-marks.js": 1,
   "src/ui/tests/copied/table-marks.copied.js": 1
+ },
+ "velocity.range-90-to-190-cms": {
+  "src/ui/tests/doppler/copied/doppler-tables.copied.js": 1
  },
  "weightloss.ge-10-pct": {
   "src/ui/deck/from2d/table-marks.js": 2,

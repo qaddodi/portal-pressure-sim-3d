@@ -401,7 +401,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Carvedilol with banding until variceal eradication",
    "line": "Carvedilol keeps the HVPG at {hvpg}, and three banding sessions reduce the varix to {varix}.",
-   "notes": "Banding obliterates the varices but leaves portal pressure unchanged; carvedilol lowers portal pressure but leaves the varices. Baveno VIII 4.8 combines them as first-line secondary prophylaxis, with carvedilol preferred, whether or not the patient was taking carvedilol before the bleed. Banding is repeated every {fact:banding.every-1-to-4-weeks} until eradication.",
+   "notes": "Banding obliterates the varices but leaves portal pressure unchanged; carvedilol lowers portal pressure but leaves the varices. Baveno VIII 4.8 combines them as first-line secondary prophylaxis, with carvedilol preferred, whether or not the patient was taking carvedilol before the bleed. Banding is repeated {fact:bleed.evl.interval} until eradication.",
    "ask": [
     "What is first-line prevention of variceal rebleeding?",
     "Carvedilol with banding, whether or not carvedilol was taken before the bleed."

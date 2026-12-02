@@ -128,7 +128,7 @@ const CIRCUIT_DATA: CopiedDeck = {
    "kicker": "The circuit",
    "title": "Most of the pressure drop is across the splanchnic arterioles",
    "line": "Most of the arterial pressure is dissipated across the splanchnic arterioles; a healthy liver adds a drop of only a few mmHg.",
-   "notes": "Mean arterial pressure (MAP) is about 90 mmHg; portal vein pressure is {fact:pressure.lt-10-mmhg}. The splanchnic arterioles also regulate portal inflow. Normal sinusoids are wide and numerous, so the HVPG is 1 to 5 mmHg.",
+   "notes": "Mean arterial pressure (MAP) is about 90 mmHg; portal vein pressure is {fact:pressure.lt-10-mmhg}. The splanchnic arterioles also regulate portal inflow. Normal sinusoids are wide and numerous, so the HVPG is {fact:hvpg.range-1-to-5-mmhg}.",
    "ask": [
     "Which resistance regulates portal inflow?",
     "The splanchnic arterioles: they are the largest resistance upstream of the portal vein."
@@ -185,7 +185,7 @@ const CIRCUIT_DATA: CopiedDeck = {
    "kicker": "The circuit",
    "title": "A meal raises portal flow but barely changes the gradient",
    "line": "A healthy liver offers very little resistance, so even a large rise in flow adds little pressure (gradient = flow × resistance).",
-   "notes": "In humans portal flow rises by 40 to 80% after a meal; the model shows a rise of about 50%. This is the Q term. The same meal in cirrhosis follows two slides later. The meal plays over a few seconds, for the 30 minutes it takes in a patient, without advancing the disease.",
+   "notes": "In humans portal flow rises by {fact:flow.range-40-to-80-pct} after a meal; the model shows a rise of about 50%. This is the Q term. The same meal in cirrhosis follows two slides later. The meal plays over a few seconds, for the 30 minutes it takes in a patient, without advancing the disease.",
    "ask": [
     "Why does a meal barely change portal pressure in a healthy liver?",
     "The extra flow crosses a very low resistance."

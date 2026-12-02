@@ -186,7 +186,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
    "kicker": "Insufflation",
    "title": "Insufflation lowers the transmural pressure of the varix",
    "line": "The pressure inside the varix does not change; insufflation raises the intraluminal pressure, so the transmural pressure falls.",
-   "notes": "AASLD 2024 relates variceal wall tension to the transmural (transluminal) pressure, the diameter and the wall thickness. In this teaching model, transmural pressure = intravariceal pressure − intraluminal pressure; the wall tension falls with it, and the varix looks narrower. An insufflation pressure of about 9 mmHg was reported in one diagnostic study (Ushimaru et al., Sci Rep 2020, PMID 33097772), with a wide spread. That is context, not a dose, and the slider range of 0 to 20 mmHg is a teaching range.",
+   "notes": "AASLD 2024 relates variceal wall tension to the transmural (transluminal) pressure, the diameter and the wall thickness. In this teaching model, transmural pressure = intravariceal pressure − intraluminal pressure; the wall tension falls with it, and the varix looks narrower. An insufflation pressure of about 9 mmHg was reported in one diagnostic study (Ushimaru et al., Sci Rep 2020, PMID 33097772), with a wide spread. That is context, not a dose, and the slider range of {fact:pressure.range-0-to-20-mmhg} is a teaching range.",
    "ask": [
     "The intravariceal pressure is 18 mmHg and the intraluminal pressure is 10 mmHg. What is the transmural pressure?",
     "8 mmHg: the intravariceal pressure minus the intraluminal pressure (18 − 10)."

@@ -16,7 +16,7 @@ const DECK_DATA: CopiedDeck = {
  "checks": [
   [
    "Four EVL sessions eradicated the varices, yet a year later they have recurred. Why?",
-   "EVL obliterates the varix but leaves the portal pressure behind it unchanged, so new varices form as the bands slough. Endoscopy 3 to 6 months after eradication, then every {fact:eradication.every-6-to-12-months}, finds them and bands them again."
+   "EVL obliterates the varix but leaves the portal pressure behind it unchanged, so new varices form as the bands slough. Endoscopy {fact:endoscopy.range-3-to-6-months} after eradication, then every {fact:eradication.every-6-to-12-months}, finds them and bands them again."
   ],
   [
    "What is first-line secondary prophylaxis after a first esophageal variceal bleed?",
@@ -145,11 +145,11 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "EVL alone",
    "site": "sin",
    "title": "EVL shrinks the varices, not the portal pressure",
-   "line": "EVL every {fact:evl.every-1-to-4-weeks} until eradication shrinks the varices to {varix}. The portal pressure behind them does not fall: the HVPG is {hvpg}.",
+   "line": "EVL {fact:bleed.evl.interval} until eradication shrinks the varices to {varix}. The portal pressure behind them does not fall: the HVPG is {hvpg}.",
    "notes": "Each band ligates a variceal column, which necroses and sloughs over the next days. AASLD favors the 4-week interval, to let post-banding ulcers heal. Obliterating the collateral removes a decompressing route for portal flow, so the portal pressure, if anything, rises slightly; the model shows such a rise, though the evidence for it in patients is weak. (AASLD 2024 statement 20.)",
    "ask": [
     "How often is EVL repeated after a variceal bleed, and until when?",
-    "Every 1 to 4 weeks until the varices are eradicated."
+    "Every {fact:bleed.range-1-to-4-weeks} until the varices are eradicated."
    ],
    "procedure": "evl",
    "lineAhead": "Repeated EVL will shrink the varices. The portal pressure behind them will not fall."
@@ -206,8 +206,8 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "EVL alone",
    "site": "sin",
    "title": "Bands slough and the varices recur",
-   "line": "Without surveillance for ten months, the varices regrow to {varix} while the HVPG barely moves, from {hvpg@after} to {hvpg}. Hence endoscopy 3 to 6 months after eradication, then every {fact:eradication.every-6-to-12-months}.",
-   "notes": "EVL is a local treatment. As long as the portal pressure stays high, portal flow keeps reopening the left gastric (coronary) vein and the esophageal collaterals, and new varices form where the old ones were. Surveillance endoscopy finds them and bands them again. This is why EVL alone is not enough after a bleed. Post-banding ulcers form where the bands slough, and they can bleed. Baveno VIII calls this rare but serious (5.47). Management is individualized: a vasoactive drug, endoscopic hemostasis, a temporary stent or balloon tamponade, and a rescue TIPS when needed. The risk is highest with a MELD score >18 or after emergency banding. There is not enough evidence to give a PPI routinely to prevent these ulcers (5.48). Ulcers are one reason the sessions are spaced 1 to 4 weeks apart. The model loses one banding session's effect about every {fact:banding.every-50-days}, a simplification of how varices return. (AASLD 2024 statement 20.)",
+   "line": "Without surveillance for ten months, the varices regrow to {varix} while the HVPG barely moves, from {hvpg@after} to {hvpg}. Hence endoscopy {fact:endoscopy.range-3-to-6-months} after eradication, then every {fact:eradication.every-6-to-12-months}.",
+   "notes": "EVL is a local treatment. As long as the portal pressure stays high, portal flow keeps reopening the left gastric (coronary) vein and the esophageal collaterals, and new varices form where the old ones were. Surveillance endoscopy finds them and bands them again. This is why EVL alone is not enough after a bleed. Post-banding ulcers form where the bands slough, and they can bleed. Baveno VIII calls this rare but serious (5.47). Management is individualized: a vasoactive drug, endoscopic hemostasis, a temporary stent or balloon tamponade, and a rescue TIPS when needed. The risk is highest with a MELD score >18 or after emergency banding. There is not enough evidence to give a PPI routinely to prevent these ulcers (5.48). Ulcers are one reason the sessions are spaced {fact:interval.range-1-to-4-weeks} apart. The model loses one banding session's effect about every {fact:banding.every-50-days}, a simplification of how varices return. (AASLD 2024 statement 20.)",
    "ask": [
     "Why do varices recur after eradication by EVL?",
     "The portal pressure that caused them has not changed, so portal flow reopens the same collaterals."
@@ -527,10 +527,10 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "EVL treats the varix, carvedilol treats the portal pressure",
    "line": "EVL obliterates the varices but leaves the portal pressure unchanged, so the varices recur. Carvedilol lowers the pressure and slows recurrence. Rebleeding despite both calls for a TIPS.",
-   "notes": "After a first esophageal variceal bleed: carvedilol (or propranolol) with EVL every {fact:evl.every-1-to-4-weeks} until the varices are eradicated, then surveillance endoscopy. A TIPS can come earlier when another indication exists. A covered TIPS lowers the PPG to {fact:ppg.lt-12-mmhg} and carvedilol can be stopped, since AASLD 2024 does not require a beta-blocker after it (stated for gastric varices); portal perfusion of the liver then falls sharply, so HE is the main risk, and rifaximin is considered beforehand. (Baveno VIII 4.13, 6.16; AASLD 2024 statement 39.) The bleed talk follows the TIPS itself. Fundal varices (GOV2, IGV1) follow another path: cyanoacrylate, BRTO or a TIPS (Gastric varices talk).",
+   "notes": "After a first esophageal variceal bleed: carvedilol (or propranolol) with EVL {fact:bleed.evl.interval} until the varices are eradicated, then surveillance endoscopy. A TIPS can come earlier when another indication exists. A covered TIPS lowers the PPG to {fact:ppg.lt-12-mmhg} and carvedilol can be stopped, since AASLD 2024 does not require a beta-blocker after it (stated for gastric varices); portal perfusion of the liver then falls sharply, so HE is the main risk, and rifaximin is considered beforehand. (Baveno VIII 4.13, 6.16; AASLD 2024 statement 39.) The bleed talk follows the TIPS itself. Fundal varices (GOV2, IGV1) follow another path: cyanoacrylate, BRTO or a TIPS (Gastric varices talk).",
    "ask": [
     "Which two treatments are first-line after a first variceal bleed?",
-    "Carvedilol or propranolol with EVL, repeated every {fact:evl.every-1-to-4-weeks} until the varices are eradicated."
+    "Carvedilol or propranolol with EVL, repeated {fact:bleed.evl.interval} until the varices are eradicated."
    ]
   }
  ]
