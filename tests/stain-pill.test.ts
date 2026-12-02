@@ -3,15 +3,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { UI } from '../src/ui/strings.generated.ts';
 import { VIEWS } from '../src/ui/shell/views.ts';
-import { STAIN_ID, stainOfFigure } from '../src/ui/shell/figure-switch.ts';
+import { STAIN_ID, stainOfFigure, TILE_HEX, TILES } from '../src/ui/shell/figure-switch.ts';
 import { stainPillOn, stainSlot, pillSpace, viewRoom, freeRoom, layoutClass, figureRoomInputs, lobuleRoom, sinusoidRoom, STAIN_PILL_MIN_H } from '../src/ui/shell/room.ts';
-import { TILE_HEX, TILES } from '../src/ui/shell/stain-tiles.ts';
 import { TRI_HEX, HNE_HEX, RET_HEX } from '../src/scene/lobule/trichrome.ts';
 
 // The stain pill (owner, 2 Dec 2026, mock A; docs/approved/stain-pill.md): four choices over the view pill, on the Lobule and the Sinusoid only, never clipped, the same pick as Show > Stain.
 
-const css = readFileSync('src/ui/shell/stain-pill.css', 'utf8');
-const pill = readFileSync('src/ui/shell/StainPill.tsx', 'utf8');
+const css = readFileSync('src/ui/shell/shell.css', 'utf8');
+const pill = readFileSync('src/ui/shell/TopBar.tsx', 'utf8');
 const menu = readFileSync('src/ui/shell/FigureMenu.tsx', 'utf8');
 const dock = readFileSync('src/ui/shell/Dock.tsx', 'utf8');
 

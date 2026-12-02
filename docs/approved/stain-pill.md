@@ -9,9 +9,9 @@ Pictures and the script that drew them: project files `mocks/stain-switcher/` (s
 
 ## What is built
 - A second pill 8 px above the view pill, inside `.nb-views` (so it takes every rule the view pill has: a sheet, the case bar, a talk). Same look: padding 6, radius 21, glass, hairline;
-  buttons 30 tall, radius 15, 14 px 600; the chosen one tinted with the text colour at 9% (it eases). `StainPill.tsx`, `stain-pill.css`.
+  buttons 30 tall, radius 15, 14 px 600; the chosen one tinted with the text colour at 9% (it eases). `TopBar.tsx` (StainPill), `shell.css`.
 - Four choices in Show > Stain's order and words (`UI.menus.stain`): Gross, H&E, Trichrome, Reticulin. The same pick as the Show menu (`setStainPick`), so the two always agree; a tap on the chosen one does nothing.
-- Each word has an 18 px rounded tile before it: a tiny micrograph (`stain-tiles.ts`): H&E pink with purple nuclei, Trichrome red with a blue collagen band, Reticulin pale pink with black fibres and a pale lumen,
+- Each word has an 18 px rounded tile before it: a tiny micrograph (`figure-switch.ts` (TILES)): H&E pink with purple nuclei, Trichrome red with a blue collagen band, Reticulin pale pink with black fibres and a pale lumen,
   Gross a tan (no stain; a placeholder, the figure has no Gross hex). Hexes are the figure's (`trichrome.ts` TRI_HEX, HNE_HEX, RET_HEX), pinned by `tests/stain-pill.test.ts`.
 - Shows on the Lobule and the Sinusoid only; elsewhere it is faded out and gives its room back (`fade.tsx`). It takes 50 px of the foot there: `stainSlot` (`room.ts`) is added to the Lobule's and
   the Sinusoid's room (`viewRoom`), and `--stain-lift` lifts the zoom pill and the note over it by a transform that glides (Shell.tsx, css3d-over-2d.css, shell.css, case/guard.css).
