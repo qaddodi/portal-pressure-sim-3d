@@ -11,8 +11,7 @@ import { useProbes, type FibroOrgan } from './state.ts';
 import type { ScreenEnv } from './screen.ts';
 import type { OrganEdge } from './fibro-place.ts';
 import { probeLabel } from '../../labels/probe-labels.ts';
-import { addCover, beginCover } from '../../labels/probe-cover.ts';
-import { ringsOutline, ringsClaims } from './cover.ts';
+import { ringsClaims } from './cover.ts';
 import { basisAt, newBasis, type Box } from './screen.ts';
 import { probeClaims } from '../../labels/probe-claims.ts';
 
@@ -27,7 +26,6 @@ export class ProbeLayer {
   private last = -1;
   /** the scope is the glue slide's (a drive was given, or it is fading out where it stood) */
   private gluing = false;
-  private readonly pts: number[] = [];
   private readonly cb = newBasis();
   private readonly claim: Box[] = [];
   private readonly env: ProbeEnv;
@@ -69,12 +67,9 @@ export class ProbeLayer {
     const sc = probeLabel.scan, fp = this.fibro, at = fp.screenAt;
     sc.on = at.placed; sc.alpha = fp.shown * at.headOp; sc.x = at.x + at.dx; sc.y = at.y + at.dy; sc.turn = at.turn; sc.k = fp.reading;
     const dp = probeLabel.dop, dd = this.doppler;
-    // the bodies the label layer leaves the text out of: the probes are drawn over the names, not under them
-    const env = this.env.screen!;
-    beginCover();
-    for (const c of [this.fibro.coverRuns(), this.doppler.coverRuns()]) if (c) addCover(ringsOutline(env, c.runs, c.sc, this.pts), c.alpha);
-    const sp = this.scope.coverRuns();
-    if (sp) addCover(ringsOutline(env, sp.runs, basisAt(env, sp.at, this.cb).sc, this.pts), sp.alpha);
+    // (the labels are over every device, always (owner, 2 Dec 2026): nothing cuts the label layer;
+    //  the labels and callouts keep CLEAR of the settled scope below)
+    const env = this.env.screen!, sp = this.scope.coverRuns();
     this.claim.length = 0; dd.footprint(this.claim); if (sp && sp.alpha >= 0.95) ringsClaims(env, sp.runs, basisAt(env, sp.at, this.cb).sc, this.claim); probeClaims.set(this.claim);   // (the labels and callouts keep clear of the settled probe)
     dp.on = dd.overlay && dd.shown > 0; dp.alpha = dd.shown; dp.shut = dd.sampleShut; dp.lines.set(dd.lines);
   }

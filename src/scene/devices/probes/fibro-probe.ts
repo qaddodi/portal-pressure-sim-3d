@@ -176,12 +176,6 @@ export class FibroProbe {
     pos.needsUpdate = col.needsUpdate = true; this.beamGeo.computeBoundingSphere();
   }
 
-  /** The body's outline on the screen for the label layer to leave the text out of (labels/probe-cover.ts); null while it is not shown. */
-  coverRuns(): { runs: RingRun[]; sc: number; alpha: number } | null {
-    const a = this.shown * this.headOp;
-    return a > 0.01 && this.screenAt.placed ? { runs: [{ rings: this.body.rings, from: 0, to: this.body.n - 1 }], sc: 1 / this.U, alpha: a } : null;
-  }
-
   /** The pad (2D .sp-tip) along the axis, `tipX` px along it: the tap moves only this. */
   private layPad(): void {
     const { tip } = this.place, [px0, , pw, ph] = SCAN.PAD as [number, number, number, number, number], [tx] = SCAN.TIP as [number, number], S = this.padS, X = this.tipX;

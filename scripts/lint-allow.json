@@ -7,6 +7,7 @@
   "unsafe-cast": 318,
   "render-order-literal": 0,
   "stencil-bit-literal": 0,
+  "label-layer-clip": 0,
   "raw-idle": 0,
   "card-wait-page-time": 0,
   "race-page-time": 0,

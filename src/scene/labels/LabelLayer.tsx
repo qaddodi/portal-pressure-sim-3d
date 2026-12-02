@@ -42,7 +42,6 @@ import { ClampMarks } from './clamp-marks.ts';
 import { WaistBrackets } from './waist-bracket.ts';
 import { buildProbeLabels } from './probe-labels-dom.ts';
 import { addLabelBox, beginLabelBoxes } from './probe-boxes.ts';
-import { coverClip } from './probe-cover.ts';
 import { cathVars, cathLook } from './cath.ts';
 import { KEY_LENSES, keyModel, keyNameShown, keyLeans } from './key.ts';
 import { linkLabelsToDeck } from './deck-link.ts';
@@ -302,7 +301,6 @@ export function LabelLayer() {
     let hold: { release(): void } | null = null;
     const hide = (r: Rec) => { if (r.shown) { r.shown = false; r.root.style.opacity = '0'; r.root.removeAttribute('data-on'); r.op = '0'; r.lead?.removeAttribute('data-on'); r.anchor?.removeAttribute('data-on'); if (r.lead) r.lead.style.opacity = '0'; if (r.anchor) r.anchor.style.opacity = '0'; } };
     const seen = new Set<string>();
-    let lastClip = '';
     const offTags = clock.on('tags', (fr) => {
       const cardFrames = figCards.tick();
       const wantFrames = ctl.tick() || cardFrames;
@@ -317,8 +315,6 @@ export function LabelLayer() {
       beginLabelBoxes();
       for (const d of ctl.out) if (d.kind === 'station' && !d.ghost && d.alpha > 0.05) addLabelBox(d.x, d.y, d.w, d.h);
       probeLabels.paint(!cel.diving, fr.dt);
-      const clip = coverClip();   // (the devices' bodies cut out of the labels' layer: a probe is over the text; the probes' own readings are in their own layer above)
-      if (clip !== lastClip) { lastClip = clip; root.style.clipPath = clip; }
       if (wantFrames && !hold) hold = clock.hold('labels');
       else if (!wantFrames && hold) { hold.release(); hold = null; }
     }, 0);
