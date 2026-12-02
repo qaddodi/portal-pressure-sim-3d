@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useRef } from 'react';
-import { clock } from '../../../clock/frame.ts';
+import { clock, DOM } from '../../../clock/frame.ts';
 import { Chart, type ChartCtx } from '../Chart.tsx';
 import { pendingFrame } from '../fit.ts';
 import type { ChartPainter } from '../painter.ts';
@@ -37,7 +37,7 @@ export function FlowTimeCard({ trail, k = 1, lines = MEAL_LINES, clock: ck = 'me
     const span = ser.ax.end - ser.ax.from, reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const draw = () => { if (ctx.current) painter.current?.show(flowTimeFrame(specRef.current, shown.current, ctx.current).frame, false); };
     if (reduce || Math.abs(goal - shown.current) < 0.001 * span) { shown.current = goal; draw(); return; }
-    const hold = clock.hold('chart:flowtime');
+    const hold = clock.hold('chart:flowtime', DOM);
     let first = true;
     const off = clock.on('tween', (fi) => {
       shown.current = headStep(shown.current, goal, first ? HEAD_DT0 : fi.dt / 1000); first = false;

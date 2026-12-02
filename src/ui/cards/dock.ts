@@ -3,7 +3,7 @@
 // letting go) decides by its direction, else how far it got (past half). `lvl` is how far it is docked: 0 open, 1 closed. The card stays up the whole time (it is only slid away by a CSS `translate`,
 // and its words fade as it goes: 2D's dockShows), so a drag brings it back from where it is; written per frame on the one clock, transform-class properties and opacity only.
 
-import { clock as theClock, type Clock, type FrameInfo, type Hold } from '../../clock/frame.ts';
+import { clock as theClock, type Clock, type FrameInfo, type Hold, DOM } from '../../clock/frame.ts';
 import { easeArrive } from '../../clock/tween.ts';
 import { GRIP } from '../layout/rules2d.ts';
 
@@ -46,7 +46,7 @@ export function createDock(clock: Clock = theClock) {
   function step(f: FrameInfo) {
     const r = run;
     if (!r) return;
-    r.elapsed += Math.min(f.dt > 0 ? f.dt : 16, clock.hitchCap(50));
+    r.elapsed += f.motionDt;
     const p = Math.min(1, r.elapsed / r.ms);
     lvl = r.from + (r.to - r.from) * easeArrive(p);
     paint();
@@ -72,7 +72,7 @@ export function createDock(clock: Clock = theClock) {
       run = { from: lvl, to, elapsed: 0, ms, done };
       onGlide?.(to, ms);
       if (!off) off = clock.on('tween', step, 25);
-      if (!hold) hold = clock.hold('card-dock');
+      if (!hold) hold = clock.hold('card-dock', DOM);
     },
     set onGlide(fn: ((to: 0 | 1, ms: number) => void) | null) { onGlide = fn; },
     /** Lets go of the card (its layout took over). */

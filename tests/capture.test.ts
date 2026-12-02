@@ -248,8 +248,9 @@ test('Capture: halos under every letter, polygon clips (the table arrows), the D
   assert.match(dom, /halos\.push/); assert.match(dom, /c\.out\.push\(\.\.\.halos, \.\.\.fills\)/, 'every halo first, then every letter: no letter\'s outline covers the one before');
   assert.match(dom, /function polygonClip/); assert.match(dom, /polygon\\\(/);
   assert.match(all, /the Doppler is acquiring/);
-  assert.match(frame, /hitchCap\(realMs: number\)/);
-  for (const f of ['src/ui/deck/scene-link.ts', 'src/ui/cards/dock.ts', 'src/ui/cards/card-zoom.ts', 'src/ui/cards/rail.ts']) assert.match(src(f), /hitchCap\(/, `${f} counts a stalled frame by the clock's hitchCap`);
+  assert.match(frame, /hitchCap = \(realMs: number\)/);
+  assert.match(src('src/ui/deck/scene-link.ts'), /hitchCap\(/, 'the catheter counts a stalled frame by the clock\'s hitchCap');
+  for (const f of ['src/ui/cards/dock.ts', 'src/ui/cards/card-zoom.ts', 'src/ui/cards/rail.ts']) assert.match(src(f), /f\.motionDt/, `${f} counts a stalled frame by the clock's one stall rule (FrameInfo.motionDt, which follows hitchCap)`);
   assert.ok(!/Math\.min\(dt, 64\)/.test(src('src/ui/deck/cath-clock.ts')), 'the catheter\'s frame cap is a parameter');
 });
 

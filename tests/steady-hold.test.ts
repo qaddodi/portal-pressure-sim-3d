@@ -32,16 +32,16 @@ test('the background slot waits on motion holds only', () => {
 
 // Every hold that lives for "while the model runs" is steady. A new one must choose: add it here (steady) or leave it out (motion).
 const STEADY: Record<string, string> = {
-  'src/ui/tests/doppler/DopplerPane.tsx': "clock.hold('doppler', { steady: true })",
-  'src/ui/charts/vitals/VitalsCard.tsx': "clock.hold('vitals', { steady: true })",
-  'src/ui/tests/trace/OverTimePane.tsx': "clock.hold('trace', { steady: true })",
-  'src/ui/tests/slide/BeatCard.tsx': "clock.hold('beat-card', { steady: true })",
-  'src/ui/tests/fibro/FibroPane.tsx': 'clock.hold(TAG, { steady: true })',
+  'src/ui/tests/doppler/DopplerPane.tsx': "clock.hold('doppler', { steady: true, draws: 'dom' })",
+  'src/ui/charts/vitals/VitalsCard.tsx': "clock.hold('vitals', { steady: true, draws: 'dom' })",
+  'src/ui/tests/trace/OverTimePane.tsx': "clock.hold('trace', { steady: true, draws: 'dom' })",
+  'src/ui/tests/slide/BeatCard.tsx': "clock.hold('beat-card', { steady: true, draws: 'dom' })",
+  'src/ui/tests/fibro/FibroPane.tsx': "clock.hold(TAG, { steady: true, draws: 'dom' })",
 };
 test('the instruments that run for minutes hold their frames as steady', () => {
   for (const [f, want] of Object.entries(STEADY)) {
     const src = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
     assert.ok(src.includes(want), `${f} holds frames while the model runs: it must be steady`);
-    assert.equal(src.split('clock.hold(').length, src.split('{ steady: true })').length, `${f}: every hold here is steady`);
+    assert.equal(src.split('clock.hold(').length, src.split('{ steady: true, draws: \'dom\' })').length, `${f}: every hold here is steady`);
   }
 });

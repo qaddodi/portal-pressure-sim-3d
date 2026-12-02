@@ -1,6 +1,6 @@
 // One chart on screen: a canvas (the shapes) and a text layer (the words) in a box, drawn by the one clock. `show(frame)` glides from the frame now
 // drawn to the new one (blend, 280 ms, the app's arrive curve) or sets it at once; a still chart costs nothing (no frame is asked for).
-import { clock } from '../../clock/frame.ts';
+import { clock, DOM } from '../../clock/frame.ts';
 import { easeArrive, MOTION } from '../../clock/tween.ts';
 import { ChartGL, type Under } from './gl.ts';
 import { onZoomK } from '../cards/zoom-k.ts';
@@ -55,9 +55,9 @@ export class ChartPainter {
   get ratio(): number { return this.gl.ratio; }
 
   /** A picture drawn under the shapes on every draw (the FibroScan's map); null takes it away. The pane asks for a frame itself when the picture moves. */
-  setUnder(fn: Under | null) { this.gl.under = fn; this.dirty = true; clock.invalidate(this.tag); }
+  setUnder(fn: Under | null) { this.gl.under = fn; this.dirty = true; clock.invalidate(this.tag, DOM); }
   /** Draw the frame now shown again (the picture under it moved). */
-  redraw() { this.dirty = true; clock.invalidate(this.tag); }
+  redraw() { this.dirty = true; clock.invalidate(this.tag, DOM); }
 
   get frame_(): Frame | null { return this.shown; }
   get words(): string[] { return this.text.words; }
@@ -72,12 +72,12 @@ export class ChartPainter {
     this.gl.size(next.w, next.h);
     if (glides(this.shown, next, glide, reduce)) {
       this.from = this.shown; this.to = next; this.t0 = clock.now(); this.ms = MOTION.cardInMs;
-      if (!this.hold) this.hold = clock.hold(this.tag);
+      if (!this.hold) this.hold = clock.hold(this.tag, DOM);
     } else {
       this.from = this.to = null; this.shown = next; this.stopHold();
     }
     this.dirty = true;
-    clock.invalidate(this.tag);
+    clock.invalidate(this.tag, DOM);
   }
 
   /** Every word reads at 4.5:1 on what it stands on in the look now showing (legible.ts); a chart with a picture under it is left as drawn (its backdrop is the picture's). */

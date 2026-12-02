@@ -13,7 +13,9 @@ card, with one narrow exception (owner, 26 Nov): a Tests pane whose declared min
 ## Rules that do not bend
 - **One clock.** `requestAnimationFrame` is called in `src/clock/frame.ts` and nowhere else (lint rule `raf-outside-clock`, `scripts/lint-rules.mjs`). Ask for frames
   with `clock.hold(tag)` / `clock.invalidate(tag)` / `Tweened`; draw through the R3F canvas with `frameloop="never"` and `<ClockBridge/>`.
-  Nothing is drawn when nothing moves.
+  Nothing is drawn when nothing moves. **The figure is redrawn only when it changes (2 Dec):** an ask is for the 3D by default; a card glide, menu, sheet, chart or instrument asks with `clock.hold(tag, DOM)` /
+  `clock.invalidate(tag, DOM)` and its frames leave the canvas's last picture up (`clock.figureFrame`, clock/r3f.tsx; `tests/figure-dirty.test.ts`: a file that asks with DOM may not touch the scene). A stalled frame counts at most
+  `MOTION_HITCH_MS` of motion, read as `f.motionDt`, never an animator's own clamp.
 - **One source of time (R3, 21 Nov).** Read time with `clock.now()`, wait with `clock.after(fn, ms, tag)` (page time, scaled, cancellable, counted in `clock.stats().timers`), poll with `clock.every`, cancel with `clock.cancel(id)`. `performance.now`, `setTimeout` and `setInterval` live only in `src/clock/` (`tests/one-time.test.ts`; the byte-copied 2D `.js` files are exempt). The audit's speed mode is `clock.setScale(n)`.
 - **No card pages (owner, 28 Nov).** A slide's words, a case and a summary table's rows that do not fit their card are never paged ("1 of 2") and never scroll: the slide is cut into more slides, each with its own card (`SPLIT_PAGES` in `src/decks/overlay.ts`, laid on when the deck loads; the new slides are `<id>-2`, `<id>-3`; `tests/no-card-pages.test.ts`). `node scripts/paging-probe.mjs <size>` (a no-GPU headless walk, needs the owner's OK) lists the slides that still page or scroll on a screen size; add each to the table.
 - **Per-frame DOM writes are `transform` and `opacity` only**, written by a clock system, never through React state.

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { clock } from '../../../clock/frame.ts';
+import { clock, DOM } from '../../../clock/frame.ts';
 import { Chart, type ChartCtx } from '../Chart.tsx';
 import type { ChartPainter } from '../painter.ts';
 import { headStep, HEAD_DT0 } from '../plot/follow.ts';
@@ -33,7 +33,7 @@ export function EvGraphCard({ spec, before, end = null, run = null, height }: { 
       if (!run.on) shown.current = 0;
       if (reduce || !run.on || Math.abs(goal - shown.current) < 0.002) { shown.current = goal; stop(); draw(); return; }
       if (off) return;
-      hold = clock.hold('chart:evgraph');
+      hold = clock.hold('chart:evgraph', DOM);
       let first = true;
       off = clock.on('tween', (fi) => {
         shown.current = headStep(shown.current, run.goal, first ? HEAD_DT0 : fi.dt / 1000); first = false;

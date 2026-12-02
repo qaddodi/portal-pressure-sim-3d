@@ -11,13 +11,11 @@
 // a finger drags the cards the whole way with a soft stop rather than a quarter of its travel, and a swipe commits on where the card
 // would come to rest from the finger's speed, so a short quick flick goes on and a slow drag let go short springs back.
 
-import { clock as theClock, type Clock, type FrameInfo, type Hold } from '../../clock/frame.ts';
+import { clock as theClock, type Clock, type FrameInfo, type Hold, DOM } from '../../clock/frame.ts';
 import { cubicBezier } from '../../clock/tween.ts';
 import { D_SMALL } from '../a11y/motion.ts';
 import { EASE_RAIL } from '../motion.ts';
 
-/** The most one frame may count toward a move: a stalled frame holds the cards where they were and the move goes on from there, never jumps to its end (2D card-throw.js easeNow). */
-export const MAX_DT = 50;
 /** A card whose height changes glides to it over 2D's glideCard time (card-glide.js: D_SURFACE, 420 ms) on the arrive curve (clock/tween.ts ARRIVE_CSS). */
 export const GLIDE_MS = 420;
 export const RAIL_MS = 560, OUT_MS = 340, IN_MS = 520, RAIL_GAP = 24, THROW_IN = 56, THROW_OUT = 56, FIRST_MS = 640, FIRST_RISE = 14, STAGGER = 40, BACK_MS = 280, FADE_MS = 300, FADE_DELAY = 120;
@@ -77,7 +75,7 @@ export function speedOf(pts: ReadonlyArray<readonly [number, number]>): number {
 /** What the rail writes to: the style of an element. */
 export interface Styled { style: { setProperty(n: string, v: string, p?: string): void; removeProperty(n: string): unknown; transform: string; opacity: string } }
 
-interface Run { kind: Kind; els: Styled[]; par: number; from: Pt; to: Pt; /** ms of the clock's own time the move has had (a long frame counts at most MAX_DT, so a stall never eats a move) */ elapsed: number; delay: number; ms: number; x: number; o: number; done?: () => void; /** a gentle rise (px) the card has while it is not yet whole: the first card of a talk */ rise?: number; /** a way in that waits for every card on its way out to be gone, then sets off after this many ms */ after?: number }
+interface Run { kind: Kind; els: Styled[]; par: number; from: Pt; to: Pt; /** ms of the clock's own time the move has had (a long frame counts at most the clock's MOTION_HITCH_MS, FrameInfo.motionDt, so a stall holds the cards where they were and never eats or jumps a move; 2D card-throw.js easeNow) */ elapsed: number; delay: number; ms: number; x: number; o: number; done?: () => void; /** a gentle rise (px) the card has while it is not yet whole: the first card of a talk */ rise?: number; /** a way in that waits for every card on its way out to be gone, then sets off after this many ms */ after?: number }
 
 export function createRail(clock: Clock = theClock) {
   const runs = new Map<Styled, Run>();   // keyed by the group's first element
@@ -108,7 +106,7 @@ export function createRail(clock: Clock = theClock) {
   function step(f: FrameInfo) {
     // the new cards go in only when the old are wholly out (2D waits for throwsOut()): no card ever lies over another
     if (!anyOut()) for (const r of runs.values()) if (r.after != null) { r.delay = r.after; r.elapsed = 0; r.after = undefined; }
-    const dt = Math.min(f.dt > 0 ? f.dt : 16, clock.hitchCap(MAX_DT));
+    const dt = f.motionDt;
     for (const r of [...runs.values()]) {
       if (r.after != null) continue;
       r.elapsed += dt;
@@ -121,7 +119,7 @@ export function createRail(clock: Clock = theClock) {
   }
   function wake() {
     if (!off) off = clock.on('tween', step, 20);
-    if (!hold) hold = clock.hold('card-rail');
+    if (!hold) hold = clock.hold('card-rail', DOM);
   }
   function sleep() { hold?.release(); hold = null; off?.(); off = null; }
   function start(els: Styled[], kind: Kind, from: Pt, to: Pt, ms: number, delay: number, par: number, done?: () => void, rise = 0) {

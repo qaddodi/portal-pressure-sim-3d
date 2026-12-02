@@ -2,7 +2,7 @@
 // drawn on the shared chart GL from the kept record (feed.ts). The numbers are the slide's own settled state (its pinned fingerprint `fp`), so they match its tiles to the digit; `before` is the
 // state the slide's event started from (its delta), drawn as two dotted lines and the old gap. The record keeps recording as the slide stays, the strip sweeping on while the model's own clock stands still.
 import { useEffect, useMemo, useRef } from 'react';
-import { clock } from '../../../clock/frame.ts';
+import { clock, DOM } from '../../../clock/frame.ts';
 import { latest, onFrame, useEngine } from '../../../engine/index.ts';
 import { Chart, type ChartCtx } from '../../charts/Chart.tsx';
 import type { ChartPainter } from '../../charts/painter.ts';
@@ -68,20 +68,20 @@ export function BeatCard({ fp, before = null, deltaLabel, ekg = true, bp = false
   const draw = () => { const c = ctx.current, p = painter.current; if (c && p) p.show(frame(c), false); };
   const sync = () => {
     const run = !!latest.frame?.running && !rest.resting;
-    if (run && !hold.current) hold.current = clock.hold('beat-card', { steady: true }); else if (!run && hold.current) { hold.current.release(); hold.current = null; }
+    if (run && !hold.current) hold.current = clock.hold('beat-card', { steady: true, draws: 'dom' }); else if (!run && hold.current) { hold.current.release(); hold.current = null; }
   };
   useEffect(() => {
-    if (!feed.n || feed.last - feed.t[0]! < BEAT_CARD_S + 1) void feed.backfill(BEAT_CARD_S + 2).then(() => { dirty.current = true; clock.invalidate('beat-card'); });
-    const want = feed.want('beat-card', BEAT_CARD_S + 2, () => { if (rest.resting) return; dirty.current = true; clock.invalidate('beat-card'); });
-    const off = onFrame(() => { wall.current = clock.now(); sync(); if (rest.resting) return; dirty.current = true; clock.invalidate('beat-card'); });
-    const wake = rest.listen(() => { wall.current = clock.now(); sync(); if (!rest.resting) { dirty.current = true; clock.invalidate('beat-card'); } });
+    if (!feed.n || feed.last - feed.t[0]! < BEAT_CARD_S + 1) void feed.backfill(BEAT_CARD_S + 2).then(() => { dirty.current = true; clock.invalidate('beat-card', DOM); });
+    const want = feed.want('beat-card', BEAT_CARD_S + 2, () => { if (rest.resting) return; dirty.current = true; clock.invalidate('beat-card', DOM); });
+    const off = onFrame(() => { wall.current = clock.now(); sync(); if (rest.resting) return; dirty.current = true; clock.invalidate('beat-card', DOM); });
+    const wake = rest.listen(() => { wall.current = clock.now(); sync(); if (!rest.resting) { dirty.current = true; clock.invalidate('beat-card', DOM); } });
     const tick = clock.on('tween', () => { if (dirty.current || hold.current) { dirty.current = false; draw(); } });
     wall.current = clock.now(); sync();
     const me = { pin: () => (inp.current.fp ? beatReadings(inp.current.fp) : null), noPv: () => !!hiddenNow()?.has('pv'), rec: record, span: BEAT_CARD_S };
     setBeatCard(me);   // (a capture waits until the strip agrees with the numbers: beat-agree.ts)
     return () => { off(); tick(); want(); wake(); hold.current?.release(); hold.current = null; setBeatCard(me, true); };
   }, [h]);  // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { dirty.current = true; clock.invalidate('beat-card'); }, [fp, before, deltaLabel, ekg, bp, h]);
+  useEffect(() => { dirty.current = true; clock.invalidate('beat-card', DOM); }, [fp, before, deltaLabel, ekg, bp, h]);
 
   // the header, as strings: a re-render only when a word changes
   const pinned = useMemo(() => (fp ? beatReadings(fp) : null), [fp]);
