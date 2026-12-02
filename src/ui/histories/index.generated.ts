@@ -191,7 +191,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "on diuretics"
    }
   ],
-  "story": "Diuretics from the start, and the fluid still came back: a large tap with albumin on Day 35, 65 and 95. A TIPS on Day 110.",
+  "story": "Diuretics from the start, raised to the maximum by Day 21, and the fluid still came back within four weeks of each large tap with albumin: Day 35, 65 and 95. A TIPS on Day 110.",
   "path": "Diuretics, paracentesis, TIPS",
   "pv": [
    25.3,
@@ -331,7 +331,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
    ]
   },
   "counts": {
-   "events": 4,
+   "events": 7,
    "medicines": 1
   }
  },
