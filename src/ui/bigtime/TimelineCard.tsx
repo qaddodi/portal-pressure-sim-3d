@@ -3,6 +3,7 @@
 // The chart is one frame (frame.ts) drawn by the chart GPU; this file is the card around it and the pointer: hover or drag moves the crosshair, the wheel or a pinch zooms, two fingers or a sideways
 // scroll pan, a double-tap or double-click zooms in 4x, a tap on a bedside visit opens it, the keys pan and zoom, the strip under the chart moves the window, and the header's presets and Now
 // jump (Header.tsx); the window follows the live edge only while it ends there (follow.ts).
+import { latest, useEngine } from '../../engine/index.ts';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { Chart, type ChartCtx } from '../charts/Chart.tsx';
@@ -17,6 +18,7 @@ import { Story, UndoRedo } from './Story.tsx';
 import { chartCompact } from './compact.ts';
 import { baseName } from './data.ts';
 import { bigFrame, leadOf, stripFrame, type BigIn, type Geo } from './frame.ts';
+import { liveEvery, liveWin } from './view.ts';
 import { MEASURES } from './measures.ts';
 import { slid, useBig, zoomed } from './store.ts';
 import { useBigData } from './use-data.ts';
@@ -58,6 +60,7 @@ export function TimelineCard() {
   const hand = (w: readonly [number, number]) => set({ win: w, preset: null });
 
   const view = (pinned: number | null = null): PresetView => ({ head: chartRecord.head(), span: chartRecord.span(), pin: pinned });
+  const running = useEngine((s) => { void s.frames; return !!latest.frame?.running; });
   const atNow = !win || atHead([w0, w1], chartRecord.head(), followTol(w1 - w0, plot.w || 800));
   const applyPreset = (p: Preset) => { const w = presetWindow(p, view(useBig.getState().pin)); eased(w ? slid(w, full) : null, p); };
   // a preset asked for from outside (openChart) is turned into its window as soon as the record can say it
@@ -233,9 +236,14 @@ export function TimelineCard() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [full[0], full[1]]);
 
-  const build = (c: ChartCtx) => { const r = bigFrame(inp(plot.h), c); geo.current = r.geo; return r.frame; };
+  // While the model runs and the window is at now, the plot and the strip redraw on the clock whenever the newest moment has moved a pixel (view.ts liveEvery), each time with the window
+  // slid to the record's head (liveWin); the page's own renders (4 a second, use-data.ts) catch up to the same window, so nothing jumps back
+  const runsLive = running && atNow && !drag && plot.w > 0;
+  const every = runsLive ? liveEvery(w1 - w0, plot.w) : 0;
+  const liveIn = (i: BigIn): BigIn => (runsLive ? { ...i, ...liveWin(i.win, i.full, chartRecord.head(), win == null) } : i);
+  const build = (c: ChartCtx) => { const r = bigFrame(liveIn(inp(plot.h)), c); geo.current = r.geo; return r.frame; };
   // (the strip lines up with the plot above it: the plot's own left and right room, which follow its readings at the line ends)
-  const stripBuild = (c: ChartCtx) => stripFrame(inp(plot.h), c, geo.current ? { L: geo.current.L, R: geo.current.R } : leadOf(c.w, Math.max(12, c.type.sm))).frame;
+  const stripBuild = (c: ChartCtx) => stripFrame(liveIn(inp(plot.h)), c, geo.current ? { L: geo.current.L, R: geo.current.R } : leadOf(c.w, Math.max(12, c.type.sm))).frame;
   const deps = [data, ids.join(), lines, meds, w0, w1, shown, plot.h, open, chartRecord.version, mean];
   // Done closes the sheet
   const close = () => useShell.getState().close();
@@ -276,11 +284,11 @@ export function TimelineCard() {
             {data.short && <p className="bt-hint">{BT.shortHint}</p>}
             <div ref={plotRef} className="bt-plot" role="slider" tabIndex={0} aria-label="Day" aria-valuemin={Math.round(full[0])} aria-valuemax={Math.round(full[1])} aria-valuenow={Math.round(at)} aria-valuetext={BT.day(at)}
               onPointerEnter={onEnter} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={onLeave} onDoubleClick={onDouble} onKeyDown={onKey}>
-              {plot.h > 0 && plot.w > 0 && <Chart tag="bigtime" glide={false} label={`Over time, ${BT.range(w0, w1).toLowerCase()}`} deps={deps} build={build} />}
+              {plot.h > 0 && plot.w > 0 && <Chart tag="bigtime" glide={false} label={`Over time, ${BT.range(w0, w1).toLowerCase()}`} deps={deps} build={build} every={every} />}
             </div>
             <div ref={stripBox.ref} className="bt-strip" role="slider" tabIndex={0} aria-label="Days shown" aria-valuemin={Math.round(full[0])} aria-valuemax={Math.round(full[1])} aria-valuenow={Math.round(w0)} aria-valuetext={BT.range(w0, w1)}
               onPointerDown={stripDown} onPointerMove={stripMove} onPointerUp={stripUp} onPointerCancel={stripUp}>
-              {plot.w > 0 && <Chart tag="bigtime-strip" glide={false} label="The whole run, with the days shown" deps={deps} build={stripBuild} />}
+              {plot.w > 0 && <Chart tag="bigtime-strip" glide={false} label="The whole run, with the days shown" deps={deps} build={stripBuild} every={every && Math.max(every, 100)} />}
             </div>
           </>
         )}

@@ -124,3 +124,16 @@ export function liveReading(rec: Pick<RecordReader, 'band' | 'slow'> | null | un
   const j = joinedSeries(rec, visits, id, s, cut);
   return j ? valueAt(j, end) : null;
 }
+
+/** A live Chart redraws when its newest moment has moved a pixel (owner, 2 Dec: "how fast is the chart updating? it seems slow"; it was a fixed 4 a second, so a 10 s window's
+ *  line end jumped 25 px): never faster than a 30 Hz frame, never slower than the readings need (4 a second). `span` in stay days, `px` the plot's width. */
+export const LIVE_FAST_MS = 33, LIVE_SLOW_MS = 250;
+export function liveEvery(span: number, px: number): number {
+  return Math.max(LIVE_FAST_MS, Math.min(LIVE_SLOW_MS, (span * DAY_S * 1000) / Math.max(1, px)));
+}
+/** What a live redraw draws between the page's own updates: the window slid to the record's head (the whole run, when no window is set, grows to it), and the run reaching it. */
+export function liveWin(win: readonly [number, number], full: readonly [number, number], head: number | null, whole: boolean): { win: [number, number]; full: [number, number] } {
+  if (head == null || head <= win[1]) return { win: [win[0], win[1]], full: [full[0], full[1]] };
+  const d = head - win[1];
+  return { win: whole ? [win[0], head] : [win[0] + d, head], full: [full[0], Math.max(full[1], head)] };
+}
