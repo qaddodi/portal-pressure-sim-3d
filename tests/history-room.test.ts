@@ -64,7 +64,7 @@ test('the shell, the camera\'s cut and the names all read the one channel', () =
   assert.ok(/liveFigureRoom\(room\)/.test(readFileSync('src/ui/tests/room.ts', 'utf8')));
   assert.ok(/panels: otherPanels\(\)/.test(readFileSync('src/ui/shell/chrome-claims-writer.ts', 'utf8')));
   assert.ok(/publishPanel\(id, rect && place \? \{ rect, side:/.test(readFileSync('src/ui/surface/wire.ts', 'utf8')), 'every panel of the shell publishes its box');
-  assert.ok(/<ShellPanel id="history"/.test(readFileSync('src/ui/history/HistorySheet.tsx', 'utf8')));
+  assert.ok(/<ShellPanel id="compare"/.test(readFileSync('src/ui/compare/DifferencesSheet.tsx', 'utf8')));
 });
 
 // the list: moments of any heights, any moment opened on, any size of list
@@ -90,6 +90,6 @@ test('the case that was cut: a list stopped part-way through a moment by its end
   assert.deepEqual(restOnRow(420, tops, max), r);
 });
 test('the list opens through it', () => {
-  const s = readFileSync('src/ui/history/HistoryList.tsx', 'utf8');
-  assert.ok(/restOpenHistory\(scroller, list\.current, el\)/.test(s));
+  const s = readFileSync('src/ui/bigtime/Story.tsx', 'utf8');
+  assert.ok(/restOpenHistory\(list\.current, list\.current, el\)/.test(s));
 });

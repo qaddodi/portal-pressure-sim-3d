@@ -79,10 +79,10 @@ const SHEETS: Record<string, () => Sheet> = {
     present: hasTopbar('btnTreat') && TREAT_TABS.length === 3 && drugChips().length > 0 && fluids().length > 0 && procedures().length > 0,
     wired: wiredRow('topbar:btnTreat') && allWired('treat:'),
   }),
-  // History: the button, the sheet's own words, and the feature the button runs.
+  // Chart (History's story lives in it): the button, the story's own words, and the feature the button runs.
   history: () => ({
-    present: hasTopbar('btnHistory') && HIST.title === 'History' && !!HIST.compare && !!HIST.goBack,
-    wired: wiredRow('topbar:btnHistory') && wiredRow('playbar:History') && registers('history', startHistory),
+    present: hasTopbar('btnChart') && HIST.title === 'History' && !!HIST.compare && !!HIST.goBack,
+    wired: wiredRow('topbar:btnChart') && wiredRow('playbar:Chart') && registers('chart', startHistory),
   }),
   // Compare: pinned from the play bar or a History row, the Then / Now / Change choice, the table of every value.
   compare: () => ({

@@ -31,9 +31,9 @@ for (const [w, h] of SCREENS) {
       for (const ch of CARD_HEIGHTS) {
         const place = panelPlace('action', vp, d);
         const card: PanelBox = { rect: placedBox(place, ch), side: 'left', still: !takesRoom('action') };
-        const right: PanelBox = { rect: placedBox(panelPlace('history', vp, d), 480), side: 'right' };
+        const right: PanelBox = { rect: placedBox(panelPlace('why', vp, d), 480), side: 'right' };
         assert.deepEqual(figureRoom(room, [card]), figureRoom(room, []), `card ${ch} px`);
-        assert.deepEqual(figureRoom(room, [right, card]), figureRoom(room, [right]), `beside History, card ${ch} px`);
+        assert.deepEqual(figureRoom(room, [right, card]), figureRoom(room, [right]), `beside Why, card ${ch} px`);
         for (const cut of [{ kind: 'left', x: 412 }, { kind: 'foot', y: Math.round(h * 0.7) }] as const) assert.deepEqual(figureRoom(room, [card], cut), figureRoom(room, [], cut), `under a case cut ${cut.kind}`);
       }
     }

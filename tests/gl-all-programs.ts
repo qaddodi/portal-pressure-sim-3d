@@ -18,6 +18,7 @@ import { createShared } from '../src/scene/materials/cel.ts';
 import { isStandIn } from '../src/scene/materials/program-key.ts';
 import { partUniformValues } from '../src/scene/vessels/debug-view.ts';
 import { AscitesLayer } from '../src/scene/disease/ascites.ts';
+import { lineMaterial } from '../src/scene/lobule/strand-lines.ts';
 import { GL_FILES, allPrograms } from '../src/debug/gl-registry.ts';
 import { type Program } from '../src/debug/gl-programs.ts';
 import { glslFiles } from '../scripts/gl-scan.mjs';
@@ -40,6 +41,8 @@ function lateMaterials(scene: CelScene): ShaderMaterial[] {
   const bleed = new BleedLayer(createShared());
   (bleed as unknown as { ensure(): void }).ensure();
   out.push((bleed as unknown as { inkMat: ShaderMaterial }).inkMat);
+  // the strands' thin lines (lobule/strand-lines.ts): the lobule makes its material when the worker's first plate brings the centre lines, with the plate's own uniform objects
+  out.push(lineMaterial({ fade: { value: 1 }, opacity: { value: 1 }, uTri: { value: 0 }, uSG: { value: 0 } }, 1, 2048));
   const organ = (scene as unknown as { disease: { organs: { objects: Parameters<typeof organMask>[1][] } } }).disease.organs.objects[0];
   if (organ) out.push((organMask('liver', organ).material as ShaderMaterial));
   return out;

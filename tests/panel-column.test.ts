@@ -13,7 +13,7 @@ import { freeRoom, layoutClass } from '../src/ui/shell/room.ts';
 
 const vpOf = (w: number, h: number): Viewport => ({ w, h, safe: { top: 0, right: 0, bottom: 0, left: 0 } });
 const SCREENS = [[1180, 820], [1366, 1024], [1440, 900], [1920, 1080]] as const;
-const RIGHT = ['tests', 'treat', 'history', 'compare', 'why'] as const satisfies readonly SlotPanel[];
+const RIGHT = ['tests', 'treat', 'compare', 'why'] as const satisfies readonly SlotPanel[];
 
 /** Opens the panels in turn as the wire does: each joins the order at the end and puts away what the table says. */
 function openInTurn(vp: Viewport, ids: readonly SlotPanel[]): SlotPanel[] {
@@ -63,12 +63,12 @@ for (const [w, h] of SCREENS) {
     }
   });
   test(`${w} x ${h}: a third puts away the one opened longest ago, and the rest glide right to fill`, () => {
-    const order = openInTurn(vp, ['treat', 'history', 'tests']);
+    const order = openInTurn(vp, ['treat', 'why', 'tests']);
     assert.ok(!order.includes('treat'), 'Treat, opened first, went');
     // (an iPad on its side holds one: each newer one replaced the one before)
     if (w < 1366) { assert.deepEqual(order, ['tests']); return; }
     const bx = boxes(vp, order);
-    assert.equal(bx.history!.x + bx.history!.w, w - panelBand(vp, d).gap, 'History, now the oldest, keeps the right edge');
+    assert.equal(bx.why!.x + bx.why!.w, w - panelBand(vp, d).gap, 'Why, now the oldest, keeps the right edge');
   });
 }
 

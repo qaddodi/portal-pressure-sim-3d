@@ -11,7 +11,7 @@ import { EUS_GLUE_STATION, EUS_GLUE_TARGET, EUS_RIGID, pointOn } from '../src/sc
 import { EndoScope, glueScopeWay, scopeWay, workD } from '../src/scene/devices/probes/scope.ts';
 import { ProbeLayer } from '../src/scene/devices/probes/layer.ts';
 import { GlueCast, geoNow, castRange, coilLine, glueTarget3, glueVarix, GLUE_SPREAD } from '../src/scene/devices/glue-cast.ts';
-import { ProcedureLayer } from '../src/scene/procedures/layer.ts';
+import { ProcedureLayer, EGD_FILL_MS, EGD_HOLD_MS, EGD_FADE_MS } from '../src/scene/procedures/layer.ts';
 import { specFor, legsOf, procPlanOf } from '../src/ui/deck/procs-plan.ts';
 import { loadAgDeck } from '../src/decks/ag/index.ts';
 import { PROCEDURE_PLAYS, PROCEDURE_OPEN } from '../src/scene/procedures/plays.ts';
@@ -189,4 +189,29 @@ test('the last step holds: the play stops at its last stop (not on the fade-out 
   const sp = specFor('eusglue')!, legs = legsOf('eusglue').slice(0, -1);
   assert.equal(legs.length, sp.steps.length, 'one move per step');
   assert.equal(legs[legs.length - 1]![1], (sp.T as unknown as { back: number }).back);
+});
+
+test('the scope\'s glue (Endoscopy › Stomach) lays the same cast with no coil, holds it, then eases it away; a range with no coil spreads from the needle\'s point', () => {
+  const g = glueVarix();
+  const bare = castRange(1, g, false)!, coiled = castRange(1, g)!;
+  assert.ok(bare.lo < g.f && bare.hi > g.f, 'it spreads both ways from the point');
+  assert.ok(Math.abs(bare.hi - bare.lo - 2 * GLUE_SPREAD) < 1e-9 || bare.hi - bare.lo >= 2 * GLUE_SPREAD - 1e-9);
+  assert.ok(Math.abs(coiled.hi - coiled.lo - (bare.hi - bare.lo)) < 0.2, 'at the end it is as long as the EUS glue\'s cast');
+  assert.equal(castRange(0, g, false), null);
+
+  const pr = new ProcedureLayer(createShared());
+  pr.playEgdGlue();
+  let now = 1000, clk = 0;
+  const run = (ms: number): void => { for (let t = 0; t < ms; t += 16) { pr.update((now += 16)); clk += 16; } };
+  run(EGD_FILL_MS);
+  assert.ok(pr.glue.cast.group.visible, 'the cast is in the varix');
+  assert.ok(!pr.glue.coil.group.visible, 'no coil with the scope\'s glue');
+  assert.equal(pr.glueDrive, null, 'the EUS scope is not driven');
+  // (nothing pops: it is still there at the end of the hold, and gone once the fade is done)
+  run(EGD_HOLD_MS - 200);
+  assert.ok(pr.glue.cast.group.visible && clk < EGD_FILL_MS + EGD_HOLD_MS);
+  run(200 + EGD_FADE_MS + 100);
+  fadeFrames();
+  assert.equal(isDrawn(pr.glue.group), false, 'and eases away when the hold is over');
+  assert.equal(pr.update(now + 16), false, 'then nothing asks for another frame');
 });

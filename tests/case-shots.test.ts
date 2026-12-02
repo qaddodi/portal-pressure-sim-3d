@@ -103,7 +103,7 @@ test('the shots a hepatologist would take: the clot, the hepatic veins, the cure
   assert.deepEqual(bleed.look.map((l) => l.tool), ['endoscopy']);
 });
 
-test('History\'s Show on the figure while a case plays: a stop\'s moment goes to that stop, another moment to the nearest; off the case, History moves the figure itself', async () => {
+test('The Story\'s Show on the figure while a case plays: a stop\'s moment goes to that stop, another moment to the nearest; off the case, the Story moves the figure itself', async () => {
   const { stops } = await played('hist-bleed');
   assert.equal(stopFor(stops, stops[5]!.entry, stops[5]!.day), 5);
   assert.equal(stopFor(stops, -7, 60), 5, 'not a stop: the nearest (Day 60 to the bleed, Day 70)');
@@ -112,16 +112,16 @@ test('History\'s Show on the figure while a case plays: a stop\'s moment goes to
   assert.equal(showInCase(stops[2]!.entry, stops[2]!.day), false, 'no case: History goes to the moment');
   useCase.setState({ phase: 'left' });
   assert.equal(casePlaying(), false, 'a case left is the learner\'s own course');
-  const src = readFileSync('src/ui/history/HistoryList.tsx', 'utf8');
+  const src = readFileSync('src/ui/bigtime/Story.tsx', 'utf8');
   assert.match(src, /if \(!showInCase\(go, m\.day\)\) timeline\.goTo\(go\)/, 'the button asks the case first');
 });
 
-test('Play the case is on a model patient\'s card in the menu and in its History panel, and the case\'s code is read only when it is played', () => {
-  const pv = readFileSync('src/ui/histories/HistoryPv.tsx', 'utf8'), list = readFileSync('src/ui/history/HistoryList.tsx', 'utf8');
+test('Play the case is on a model patient\'s card in the menu and in the Chart\'s Story, and the case\'s code is read only when it is played', () => {
+  const pv = readFileSync('src/ui/histories/HistoryPv.tsx', 'utf8'), list = readFileSync('src/ui/bigtime/Story.tsx', 'utf8');
   const doors = readFileSync('src/ui/case/doors.ts', 'utf8');
   assert.match(pv, /playFromMenu\(h\.id\)\}><I n="play" className="mi-ic" \/>\{STORY\.play\}/);
   assert.match(list, /<PlayCase \/>/);
   assert.match(list, /<Fade as="div" axis="y" className="hs-case" on=\{!!id && !playing\}>/, 'it eases away while the case plays');
-  for (const [name, s] of [['HistoryPv', pv], ['HistoryList', list], ['doors', doors]] as const) assert.doesNotMatch(s, /^import[^;]*case\/run\.ts|^import[^;]*'\.\/run\.ts'/m, `${name}: no static import of the case's code`);
+  for (const [name, s] of [['HistoryPv', pv], ['Story', list], ['doors', doors]] as const) assert.doesNotMatch(s, /^import[^;]*case\/run\.ts|^import[^;]*'\.\/run\.ts'/m, `${name}: no static import of the case's code`);
   assert.match(doors, /import\('\.\/run\.ts'\)/);
 });

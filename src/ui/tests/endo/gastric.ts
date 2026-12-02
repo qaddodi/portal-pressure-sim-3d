@@ -11,12 +11,14 @@ import { ENDO_WORDS as W } from '../copied/endo-words.copied.js';
 import { metricsOf } from '../frame.ts';
 import { ENDO } from '../../../scene/procedures/copied/proc-anim.js';
 import type { SarinType } from './gastric-layout.ts';
+import { varixGlued } from '../../../scene/procedures/copied/procedure-names.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-/** The two places the scope looks: down the esophagus, or turned back in the stomach. */
-export type ScopeSite = 'eso' | 'gas';
+/** The two places the scope looks: down the esophagus, or turned back in the stomach (the figure's scope stands there too: scene/devices/probes/state.ts). */
+export type { ScopeSite } from '../../../scene/devices/probes/state.ts';
+import type { ScopeSite } from '../../../scene/devices/probes/state.ts';
 
 /** The words of the gastric view (beside ENDO_WORDS, which are the esophagus's). */
 export const GASTRIC_WORDS = {
@@ -28,16 +30,20 @@ export const GASTRIC_WORDS = {
   typeTip: 'Sarin classification. GOV2: esophageal varices extending into the fundus. IGV1: isolated fundal varices, with no esophageal varices.',
   none: 'None',
   glued: 'Glued',
+  /** closed, with no glue in it (BRTO) */
+  obliterated: 'Obliterated',
   noGlue: 'No fundal varices to glue',
   glueLabel: 'Glue (cyanoacrylate)',
   types: { GOV2: 'GOV2', IGV1: 'IGV1' } as Record<SarinType, string>,
+  /** the card's round picture while the figure's scope is on its way (EndoWait.tsx) */
+  waiting: 'Positioning the scope',
   glueSaid: 'Cyanoacrylate injected into the fundal varix: it is obliterated.',
 } as const;
 
 /** A varix as the model reads it (metrics.varix, metrics.gastricVarix). */
 interface Vx { present?: boolean; closed?: boolean; d?: number; w?: number; redWale?: boolean; grade?: { label: string } }
 
-/** The fundal varix is there: open, or closed by glue or BRTO (a closed one is still on the wall, hard and white-capped). */
+/** The fundal varix is there: open, or closed by glue or BRTO (a glued one is still on the wall, hard and white-capped; one closed by BRTO has collapsed). */
 export const gastricShown = (gx: Vx | null | undefined): boolean => !!gx && (!!gx.present || !!gx.closed);
 
 /** The Sarin type of what the model has (null: no gastric varix to type). */
@@ -79,15 +85,15 @@ export function glueWhy(f: Any): string {
 export function gastricReadings(f: Any) {
   const m = metricsOf(f), gx = m?.gastricVarix as Vx | undefined;
   if (!gx) return null;
-  const type = gastricType(m as Any), shown = gastricShown(gx), closed = !!gx.closed;
-  const grade: string = closed ? GASTRIC_WORDS.glued : shown ? gx.grade?.label ?? '—' : 'None';
+  const type = gastricType(m as Any), shown = gastricShown(gx), closed = !!gx.closed, glued = closed && varixGlued(f?.params);
+  const grade: string = glued ? GASTRIC_WORDS.glued : closed ? GASTRIC_WORDS.obliterated : shown ? gx.grade?.label ?? '—' : 'None';
   const red = shown && !closed && gx.redWale;
   const sizeWords = `${grade.toLowerCase()}, ${fmt(gx.d ?? 0, 1)} mm${red ? ', red signs' : ''}`;
   return {
-    present: shown, closed, type: type ? GASTRIC_WORDS.types[type] : GASTRIC_WORDS.none, typeOn: !!type,
+    present: shown, closed, glued, type: type ? GASTRIC_WORDS.types[type] : GASTRIC_WORDS.none, typeOn: !!type,
     grade, sev: closed ? 'ok' : grade === 'Small' ? 'caution' : grade === 'None' ? 'ok' : 'danger',
     diam: shown && !closed ? `${fmt(gx.d ?? 0, 1)} mm` : '—', wall: shown && !closed ? `${fmt(gx.w ?? 0, 1)} mm` : '—',
     red: red ? W.red.word : W.red.none, redOn: !!red,
-    label: `${GASTRIC_WORDS.viewAria}: ${shown ? `${type ?? ''} fundal varix, ${closed ? 'glued' : sizeWords}` : 'no fundal varices'}.`,
+    label: `${GASTRIC_WORDS.viewAria}: ${shown ? `${type ?? ''} fundal varix, ${glued ? 'glued' : closed ? 'obliterated' : sizeWords}` : 'no fundal varices'}.`,
   };
 }

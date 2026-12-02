@@ -4,7 +4,7 @@ import { useShell } from './store.ts';
 import { parseDeepLink, queryFromId } from './deep-link.ts';
 import { W } from '../deck/words.ts';
 import { readScriptLink } from '../talk/library.ts';
-import { loadPatient } from '../menu/patients.ts';
+import { loadPatient } from '../patients/index.ts';
 import { startTalk } from './talk.ts';
 import { noPatientCalled } from './words.ts';
 import { UI } from '../strings.generated.ts';
