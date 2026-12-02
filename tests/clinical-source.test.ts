@@ -2,6 +2,7 @@
 // this test is what keeps every deck, history, chart, About line and tutorial page equal to it. Two owner rulings of 2 Dec 2026 are pinned here as general rules, over every file that
 // carries words, not over the lines found that day (review findings F-14 and F-15; root causes R2 and R3: "no single source for clinical facts", "clinical wording guarded by tests without sources").
 //   F-14  the pre-emptive TIPS HVPG criterion is "≥20 mmHg" (Baveno VIII 5.31), never ">20" or "more than 20"; the comparison is made in one function, ptipsByHvpg.
+//   F-16  a history that calls its ascites REFRACTORY climbs the diuretic ladder to the maximum before its first tap, and the fluid is back within 4 weeks of each tap (the ascites talk's definition).
 //   F-15  octreotide is the vasoactive drug the histories give (terlipressin named once, as the alternative outside the US); the antibiotic's duration and the banding interval are the talks' and the
 //         histories' one value.
 import { test } from 'node:test';
@@ -9,8 +10,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { PTIPS_HVPG } from '../src/engine/hales/portal/pressure-cuts.js';
-import { PTIPS, BLEED, ANTIBIOTIC_LINE, ptipsByHvpg } from '../src/clinical/source.ts';
+import { PTIPS, BLEED, ANTIBIOTIC_LINE, DIURETICS, DIURETICS_PANE, diureticRung, ptipsByHvpg } from '../src/clinical/source.ts';
 import { COURSES } from '../src/ui/histories/courses.ts';
+import { LOAD } from '../src/ui/histories/index.generated.ts';
+import type { Baked } from '../src/ui/histories/types.ts';
 
 /** Every file that carries words a learner reads or hears: the talks, the say lines, the app's own screens, the baked histories, the tutorial. */
 function wordFiles(): { path: string; text: string }[] {
@@ -103,4 +106,41 @@ test('F-15: one banding interval. Histories, talks and the flowchart say "every 
   // (the PSVD course states the interval; the BRTO course says "a month on", which is inside it)
   const band2 = COURSES.find((c) => c.id === 'hist-psvd')!.steps.find((s) => s.id === 'band2')!;
   assert.ok(band2.detail!.includes(BLEED.evl.interval));
+});
+
+test('F-16: the diuretic ladder is the talk\'s (100:40 mg, doubled to 400 and 160) and the Ascites pane names the range, not one starting dose', () => {
+  assert.deepEqual(DIURETICS.ladder.map((r) => [r.spironolactone, r.furosemide]), [[100, 40], [200, 80], [400, 160]]);
+  assert.ok(DIURETICS.ladder.every((r) => r.spironolactone / r.furosemide === 2.5), 'the 100:40 ratio holds on every rung');
+  assert.equal(DIURETICS.refractoryWeeks, 4);
+  assert.match(diureticRung(2), /spironolactone 400 mg \+ furosemide 160 mg/);
+  assert.match(DIURETICS_PANE.sub, /100–400 mg.*40–160 mg/);
+  const talk = readFileSync('src/decks/ag/ascites.copied.ts', 'utf8');
+  assert.ok(talk.includes('both are increased in a 100:40 ratio to 400 and 160 mg/day'), 'the ascites talk says the same ladder');
+  assert.ok(talk.includes('recurs within 4 weeks of LVP despite maximum diuretic doses'), 'and the same definition of refractory');
+  const pane = readFileSync('src/ui/tests/abdomen/model.ts', 'utf8');
+  assert.ok(!/furosemide 40 mg'/.test(pane), 'the pane no longer states the starting dose as the dose');
+});
+
+test('F-16: any history that says "refractory" has climbed to the maximum dose before its first tap, and the fluid is back within 4 weeks of every tap, on the model\'s own record', async () => {
+  const refractory = COURSES.filter((c) => /refractory/i.test([c.name, c.story, ...c.steps.map((s) => `${s.label ?? ''} ${s.detail ?? ''}`)].join(' ')));
+  assert.ok(refractory.length >= 1, 'the Refractory ascites history is still there');
+  const max = diureticRung(DIURETICS.ladder.length - 1);
+  for (const c of refractory) {
+    const taps = c.steps.filter((s) => s.act === 'paracentesis');
+    assert.ok(taps.length >= 1, `${c.id}: a refractory history taps`);
+    const top = c.steps.find((s) => s.note && s.note.detail.toLowerCase().includes(max));
+    assert.ok(top, `${c.id}: a step says the maximum dose (${max})`);
+    assert.ok(top!.day < taps[0]!.day, `${c.id}: the maximum dose is reached before the first tap`);
+    const rungs = DIURETICS.ladder.map((_, i) => c.steps.find((s) => s.note?.detail.toLowerCase().includes(diureticRung(i))));
+    assert.ok(rungs.every(Boolean) && rungs.every((r, i) => i === 0 || r!.day > rungs[i - 1]!.day), `${c.id}: every rung of the ladder is climbed in order`);
+    // (the model's belly, as the chart draws it: within 4 weeks of a tap, and before anything else is done to it (a TIPS), it is back to most of what it was before the tap)
+    const b: Baked = await LOAD[c.id]!();
+    const asc = (d: number) => b.days.filter((x) => x.day <= d).pop()!.v.asc as number;
+    const nextDo = (day: number) => Math.min(...c.steps.filter((s) => s.day > day && (s.set || s.act)).map((s) => s.day), Infinity);
+    for (const t of taps) {
+      const before = asc(t.day - 1), until = Math.min(t.day + DIURETICS.refractoryWeeks * 7, nextDo(t.day) - 1);
+      const back = Math.max(...Array.from({ length: until - t.day }, (_, i) => asc(t.day + 1 + i)));
+      assert.ok(before > 1 && back >= 0.8 * before, `${c.id}: Day ${t.day}, ${before} L before the tap and at most ${back} L after, to Day ${until}`);
+    }
+  }
 });

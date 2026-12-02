@@ -15,13 +15,16 @@
 //   Cardiac cirrhosis: congestion from a failing right heart; diuretics, then the valve and the heart treated; the HVPG stays normal throughout.
 import type { Course } from './types.ts';
 import type { CaseLook } from '../case/types.ts';
-import { ANTIBIOTIC_LINE, BLEED } from '../../clinical/source.ts';
+import { ANTIBIOTIC_LINE, BLEED, DIURETICS, diureticRung } from '../../clinical/source.ts';
 
 /** The bleed's regimen (the drug, its dose and days, the antibiotic, the banding interval) is said in src/clinical/source.ts and nowhere else: a history's words are built from it, and
  *  tests/clinical-source.test.ts keeps the talks' words equal to it. Antibiotic prophylaxis is part of every variceal bleed's first hour (Baveno VIII 5.10 and 5.11 give the class; the dose and
  *  the days are AASLD 2024, a source named in the talks' notes, never on a screen), whoever bleeds and wherever: each course's vasoactive step says it, and tests/bleed-stops.test.ts keeps that true of
  *  every course that has a bleed. */
 export const ANTIBIOTICS = ANTIBIOTIC_LINE;
+
+/** A rung's words start a sentence. */
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The vasoactive step of a bleed: octreotide (the US drug; the engine's own drug id), its dose, how long it runs, and terlipressin named once as the alternative outside the US. */
 const VASO = BLEED.vasoactive;
@@ -75,18 +78,23 @@ export const COURSES: readonly Course[] = [
     id: 'hist-ascites', name: 'Refractory ascites', group: 'Ascites', where: 'Fluid in the abdomen',
     chapters: [{ label: 'On diuretics' }, { at: 'tap1', label: 'Taps, and the fluid returns' }, { at: 'tips', label: 'After the TIPS' }],
     preset: 'cirr-decomp', days: 150,
-    // (the fluid is the problem, the liver still works: severity 90%, albumin 2.2, four litres of fluid on full diuretics, and a liver a TIPS can still be put in.
+    // (REFRACTORY, as the ascites talk defines it: the fluid recurs within 4 weeks of a large tap despite MAXIMUM diuretic doses. The ladder (clinical/source.ts DIURETICS) is climbed in words
+    // before the first tap, on the engine's steady belly (its diuretic switch is the titrated, full effect); the taps then follow at 30 days, and the model's belly is full again 20 days after each.
+    // The fluid is the problem, the liver still works: severity 90%, albumin 2.2, four litres of fluid on full diuretics, and a liver a TIPS can still be put in.
     // 2.2, not 2.7, since hales-engine 0b4a34b: without the beat's leak and the taps' lasting albumin the fluid at 2.7 was 1.7 L and each tap took less; Mohammad, 26 Nov 2026)
     start: { patch: { cirrhosis: 0.9, albumin: 2.2 } },
     quiet: ['albumin'],
     settle: 14,
     steps: [
+      { day: 3, id: 'diur1', note: { title: 'Diuretics at the starting dose', detail: `${cap(diureticRung(0))}, with a sodium-restricted diet. The belly does not shrink.`, sev: 'info' } },
+      { day: 12, id: 'diur2', note: { title: 'Diuretic doses doubled', detail: `${cap(diureticRung(1))}, the same ${DIURETICS.ratio} ratio. The weight does not fall.`, sev: 'info' } },
+      { day: 21, id: 'diur3', note: { title: 'Maximum diuretic doses', detail: `${cap(diureticRung(2))}, the most that can be given. The fluid still does not give way.`, sev: 'caution' } },
       { day: 35, id: 'tap1', act: 'paracentesis' },
-      { day: 65, id: 'tap2', act: 'paracentesis' },
-      { day: 95, id: 'tap3', act: 'paracentesis' },
-      { day: 110, id: 'tips', set: { tips: { on: true, d: 8 } }, detail: 'The fluid came back after every tap, on diuretics: refractory ascites.' },
+      { day: 65, id: 'tap2', act: 'paracentesis', detail: `The fluid was back within ${DIURETICS.refractoryWeeks} weeks of the first tap, on the maximum diuretic doses.` },
+      { day: 95, id: 'tap3', act: 'paracentesis', detail: `Back within ${DIURETICS.refractoryWeeks} weeks again, on the maximum diuretic doses.` },
+      { day: 110, id: 'tips', set: { tips: { on: true, d: 8 } }, detail: `The fluid came back within ${DIURETICS.refractoryWeeks} weeks of every tap, on ${diureticRung(2)}: refractory ascites. A TIPS is considered, with transplant.` },
     ],
-    story: 'Diuretics from the start, and the fluid still came back: a large tap with albumin on Day {tap1}, {tap2} and {tap3}. A TIPS on Day {tips}.',
+    story: 'Diuretics from the start, raised to the maximum by Day {diur3}, and the fluid still came back within four weeks of each large tap with albumin: Day {tap1}, {tap2} and {tap3}. A TIPS on Day {tips}.',
     path: 'Diuretics, paracentesis, TIPS',
     state: ['tips', 'ascites', 'meds'],
     // (a tap stays on the whole body, as its default does: the Ascites card says how much fluid there is and how fast it comes back)
