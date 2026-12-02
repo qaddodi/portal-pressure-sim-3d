@@ -8,14 +8,9 @@ import { CHART_SIZES, HIDDEN_RULES, chartIn, chartProblems, patients } from './c
 
 /** A finding as the list keeps it: the card size and the word, without the patient, the preset or how far it is out. */
 const kindOf = (size: string, why: string): string => `${size}: ${why.replace(/[\d.]+ px/g, 'N px')}`;
-// Found by this walk on its first night (WS6, 2 Dec 2026), not caused by it, and not fixed here (the Chart's lanes are WS3a's): on a phone the lane titles of the splenic and SMV traces run past the card,
-// and on an iPad at "All" the event labels at the stay's end run past it. The list only shrinks: a finding fixed comes off it (the second test fails until it does).
-const KNOWN = [
-  'phone: "SV " is N px outside the card', 'phone: "SMV " is N px outside the card',
-  ...['Clinically significant portal hypertension', 'Esophageal varix ruptured', 'Diuretics at the starting dose', 'Paracentesis 4.1 L + albumin', 'Portal vein stasis', 'Splenomegaly',
-    'Hyperdynamic circulation', 'TIPS 8 mm', 'Doppler shows a narrowed TIPS', 'Confusion after the TIPS', 'Antiviral treatment started', 'Abstinent from alcohol', 'Diuretics stopped', 'Recompensated',
-    'Gastric varix ruptured', 'Band (EVL)', 'Pregnant', 'Collateral recruited: Retroperitoneal collaterals', 'Ascites forming', 'Tricuspid repair and heart failure treatment'].map((w) => `ipad: "${w}" is N px outside the card`),
-];
+// Found by this walk on its first night (WS6, 2 Dec 2026) and fixed at the root by WS3a the same day: a lane's title is one line that keeps a "+N" for the parts that do not fit; an event row's height and
+// first baseline follow the words' size; the room left of the plot follows it too (`leadOf(w, fs)`). The list is empty and only a new finding may put an entry on it (a fixed one comes off).
+const KNOWN: string[] = [];
 
 async function walk(): Promise<Map<string, string>> {
   const ps = await patients(), found = new Map<string, string>();
