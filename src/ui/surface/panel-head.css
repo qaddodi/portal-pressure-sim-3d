@@ -10,7 +10,9 @@
 .card-head.tabbed[data-yield]:has(> .instr-tabs:not([hidden])) > :is(.card-title, .card-meta) { display: none; }
 .card-head.tabbed > .card-title { flex: 1 1 auto; }
 .card-head.tabbed > .instr-tabs { flex: 1 1 auto; min-width: 0; margin: 0; }
-.card-head.tabbed .card-close.card-close { position: relative; transform: none; flex: none; width: 36px; height: 36px; margin-left: auto; }
+/* The X in the row is a plain flex item, centred by the row's align-items. It takes back every offset the phone head gives its out-of-row X (app-08-cards.css:
+   position absolute, right 0, top 50%): without `inset: auto` the 50% still pushed it half a head's height down, under the tabs (owner's iPhone capture, 2 Dec). */
+.card-head.tabbed .card-close.card-close { position: relative; inset: auto; transform: none; translate: none; flex: none; align-self: center; width: 36px; height: 36px; margin: 0 0 0 auto; }
 @media (min-width: 1024px) and (pointer: fine) {
   .card-head.card-head.tabbed { padding: var(--card-head-pad) !important; }
 }
