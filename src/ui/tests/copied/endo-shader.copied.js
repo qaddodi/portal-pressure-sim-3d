@@ -109,7 +109,8 @@ void main() {
   col = mix(col, vec3(${G('--endo-zline')}), zline * 0.85);
   float mott = nz(th / TAU * 14.0, z * 0.9, 14.0) * 0.6 + nz(th / TAU * 40.0, z * 2.5, 40.0) * 0.4;
   float grain = nz(th / TAU * 160.0, z * 11.0, 160.0);
-  float mm = 0.93 + 0.12 * mott + 0.06 * (grain - 0.5) + 0.04 * (hsh(gl_FragCoord.xy) - 0.5);
+  // (no per-pixel hash grain: a hash of the pixel is a field of single-pixel dots, the same cause as the stomach's specks, 2 Dec)
+  float mm = 0.93 + 0.12 * mott + 0.06 * (grain - 0.5);
   col *= vec3(mm, mm * (0.97 + 0.05 * mott), mm);
   // Fine submucosal vessels: a branching red-violet net, long and thin along the wall (palisade
   // vessels near the junction), sharp close to the lens and lost with depth.
