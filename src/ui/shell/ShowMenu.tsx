@@ -1,12 +1,11 @@
 import { UI } from '../strings.generated.ts';
 import { useShell } from './store.ts';
 import { useBlood } from '../../scene/blood/options.ts';
-import { Menu, menuDomId } from '../surface/Menu.tsx';
-import { tb } from './TopBar.tsx';
-import { I } from './icons.tsx';
+import { Menu } from '../surface/Menu.tsx';
 import { refitFigure } from './view-actions.ts';
-import { runFeature } from './features.ts';
-import { figureRowsOwner } from './room.ts';
+import { runFeature, barControl } from './features.ts';
+import { zoomPillUp } from './room.ts';
+import { useLayout } from '../layout/layout-class.ts';
 import { Row } from '../surface/Row.tsx';
 import { useUi } from '../ui-store.ts';
 import { setFigureSwitch, setStainPick, stainOfFigure, STAIN_ID } from './figure-switch.ts';
@@ -62,7 +61,7 @@ function SettingsPointer() {
 }
 
 /** The rows of the Show menu for a view, from show-rows.ts: the switches, then the stain where the pill is not up, then the pointer to Settings. Nothing for a view with no rows. */
-export function FigureRows({ view }: { view: ViewId }) {
+export function ShowRows({ view }: { view: ViewId }) {
   const rows = showRows(view, useUi((s) => s.vp.h));
   if (!rows.length) return null;
   return (
@@ -73,42 +72,24 @@ export function FigureRows({ view }: { view: ViewId }) {
   );
 }
 
-/** The Show menu: a menu under its button on a laptop (the one menu shell). The button stays a child of its bar, where the 2D stylesheet addresses it (#btnBlood). */
-export function FigureMenu() {
-  const t = tb('btnBlood');
-  const view = useShell((s) => s.view);
-  const none = !showRows(view, useUi((s) => s.vp.h)).length;
-  // With the bottom bar (a phone, an upright iPad) the Figure tab opens the foot sheet (LayersSheet), which holds these same rows. This top-bar copy is hidden there (2D: `.app.thumb #btnBlood
-  // { display: none }`), and must not also open its own popover on `sheet === 'layers'`: both showed at once, two panels over each other (iPhone, 19 Nov 2026).
-  const bottom = figureRowsOwner(useUi((s) => s.device)) === 'sheet';
-  const open = useShell((s) => s.sheet === 'blood');
-  const label = t.label ?? t.text ?? 'Show';
-  if (bottom) return <button type="button" className="chip-btn" id="btnBlood" hidden data-opens="blood" aria-haspopup="menu" aria-expanded="false" tabIndex={-1} title={t.title ?? undefined}><I n="layers" /><span>{label}</span><I n="chev-down" className="chev" /></button>;
-  return (
-    <>
-      <button type="button" className="chip-btn" id="btnBlood" data-opens="blood" aria-haspopup="menu" aria-expanded={open} aria-controls={menuDomId('blood')}
-        title={t.title ?? undefined} onClick={() => useShell.getState().toggle('blood')}>
-        <I n="layers" /><span>{label}</span><I n="chev-down" className="chev" />
-      </button>
-      {/* (a view with no rows, the Sinusoid, has no menu: its button is hidden by the stylesheet, `#app.sin-focus #btnBlood`) */}
-      {none ? null : <Menu id="blood" label={t.title ?? label} title={label} width="m"><FigureRows view={view} /></Menu>}
-    </>
-  );
-}
-
-/** The thumb bar's Figure tab: a sheet from the foot (the one menu shell, its head titled Figure) with Fit to screen, Turn upright (circuit only), then the Show rows for the view.
- *  2D: openLayersMenu. */
-export function LayersSheet() {
+/** The Show menu: the one menu behind every Show button and tab (owner, 2 Dec 2026: "Show everywhere"). It stands under its button on a laptop and rises from the foot
+ *  on a phone, which the menu shell decides (surface/mode.ts), so there is one Menu, `show`, and the opener is whichever Show control is on the screen (the bar table,
+ *  features.ts). Where the zoom pill is not up (the thumb dock) it opens with Fit to screen and, in the Circuit, Turn upright (the zoom pill's own buttons); then the view's rows.
+ *  A view with nothing to hold (the Sinusoid on a screen with the zoom pill) has no menu. */
+export function ShowMenu() {
   const view = useShell((s) => s.view);
   const h = useUi((s) => s.vp.h);
+  const own = !zoomPillUp(useLayout());
+  const rows = showRows(view, h);
   const [fit, turn] = UI.menus.layersPhone;
-  const title = UI.menus.thumbTabs.find((x) => x.id === 'layers')?.label ?? 'Figure';
+  const word = barControl('show').word;
+  if (!rows.length && !own) return null;
   return (
-    <Menu id="layers" label={title} title={title} width="m">
-      <Row lead="fit" name={fit.label} onClick={() => { useShell.getState().close(); refitFigure(); }} />
-      {view === 'circuit' && <Row lead="rotate" name={turn.label} onClick={() => { useShell.getState().close(); runFeature('rotate', turn.label); }} />}
-      {showRows(view, h).length ? <div className="sh-sep" /> : null}
-      <FigureRows view={view} />
+    <Menu id="show" label={barControl('show').tip ?? word} title={word} width="m">
+      {own && <Row lead="fit" name={fit.label} onClick={() => { useShell.getState().close(); refitFigure(); }} />}
+      {own && view === 'circuit' && <Row lead="rotate" name={turn.label} onClick={() => { useShell.getState().close(); runFeature('rotate', turn.label); }} />}
+      {own && rows.length ? <div className="sh-sep" /> : null}
+      <ShowRows view={view} />
     </Menu>
   );
 }

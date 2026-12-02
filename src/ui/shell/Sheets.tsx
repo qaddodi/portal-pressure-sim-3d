@@ -6,10 +6,8 @@ import { SettingsSheet } from '../settings/SettingsSheet.tsx';
 import { UMenu } from '../menu/UMenu.tsx';
 import { SearchSheet } from '../search/SearchSheet.tsx';
 import { HelpMenu, Guide } from './HelpSheets.tsx';
-import { LayersSheet } from './FigureMenu.tsx';
+import { ShowMenu } from './ShowMenu.tsx';
 import { ContextMenu } from './context-menu/ContextMenu.tsx';
-import { figureRowsOwner } from './room.ts';
-import { useUi } from '../ui-store.ts';
 import { TimelineSheet } from '../bigtime/TimelineSheet.tsx';
 import { DifferencesSheet } from '../compare/DifferencesSheet.tsx';
 import { WhySheet } from '../why/WhySheet.tsx';
@@ -43,7 +41,6 @@ function ResetDialog() {
 
 export function Sheets() {
   const talk = useTalkOn();
-  const device = useUi((s) => s.device);
   return (
     <>
       {/* every panel stands inside #app, where the lifted 2D sheets reach it (InApp.tsx): the panel shell places it (surface/Panel.tsx), menus and dialogs stand over it */}
@@ -56,7 +53,7 @@ export function Sheets() {
       <SheetClip id="sheets">
         <UMenu />
         <ContextMenu />
-        {figureRowsOwner(device) === 'sheet' && !talk && <LayersSheet />}
+        {!talk && <ShowMenu />}
         {!talk && <SettingsSheet place="top" />}
         <TimelineSheet />
         <SearchSheet />

@@ -21,7 +21,8 @@ export interface SurfaceDef {
 export const SURFACES = {
   // menus (useShell.sheet's one slot: one menu at a time)
   menu: { kind: 'menu' }, settings: { kind: 'menu' }, help: { kind: 'menu' }, readings: { kind: 'menu' },
-  blood: { kind: 'menu' }, layers: { kind: 'menu' }, lens: { kind: 'menu' }, speed: { kind: 'menu' }, jump: { kind: 'menu' },
+  // (one Show on every device, 2 Dec: the top bar's popover and the phone's foot sheet are the one `show` menu; the shell makes it a sheet or a float)
+  show: { kind: 'menu' }, lens: { kind: 'menu' }, speed: { kind: 'menu' }, jump: { kind: 'menu' },
   slides: { kind: 'menu' }, 'tips-views': { kind: 'menu' },
   // panels
   tests: { kind: 'panel', column: 'right', wide: true }, treat: { kind: 'panel', column: 'right' },

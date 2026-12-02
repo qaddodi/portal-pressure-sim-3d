@@ -16,14 +16,14 @@ const walk = (d: string): string[] => readdirSync(new URL(`../${d}`, import.meta
   return statSync(new URL(`../${p}`, import.meta.url)).isDirectory() ? walk(p) : /\.(tsx?)$/.test(n) ? [p] : [];
 });
 /** The files that hold a menu (each one's rows and its <Menu>). */
-const MENU_FILES = ['src/ui/menu/UMenu.tsx', 'src/ui/settings/SettingsSheet.tsx', 'src/ui/shell/HelpSheets.tsx', 'src/ui/readings/FromReadings.tsx', 'src/ui/shell/FigureMenu.tsx',
+const MENU_FILES = ['src/ui/menu/UMenu.tsx', 'src/ui/settings/SettingsSheet.tsx', 'src/ui/shell/HelpSheets.tsx', 'src/ui/readings/FromReadings.tsx', 'src/ui/shell/ShowMenu.tsx',
   'src/ui/shell/TopBar.tsx', 'src/ui/shell/PlayBar.tsx', 'src/ui/deck/JumpList.tsx'];
 /** Menus the shell does not draw, each with where it stands and the rule it still shares. */
 const LEFT: Record<string, string> = { 'tips-views': 'inline in its Tests pane (tests/ir/TipsView.tsx), closed by the shared outside press (surface/outside.ts), Esc, a choice, a blur' };
 
 test('the menu ids are the surfaces table\'s menus', () => {
   assert.deepEqual([...MENU_IDS].sort(), Object.entries(SURFACES).filter(([, d]) => d.kind === 'menu').map(([k]) => k).sort());
-  assert.ok(MENU_IDS.length >= 11);
+  assert.ok(MENU_IDS.length >= 10);
 });
 
 test('every menu of the surfaces table is rendered through <Menu> (or useMenu and <Menu ctl>), once', () => {
@@ -37,7 +37,7 @@ test('every menu of the surfaces table is rendered through <Menu> (or useMenu an
     if (LEFT[id]) { assert.ok(!where.has(id), `${id} is listed as left but is a <Menu> now: take it off the list`); continue; }
     assert.ok(where.has(id), `${id} is not drawn by the menu shell`);
   }
-  // one owner per id (one Show menu since 1 Dec 2026: the top bar's is 'blood', the foot's 'layers'; shell/room.ts figureSheet, tests/layers-one-owner.test.ts)
+  // one owner per id (one Show menu on every device since 2 Dec 2026: `<Menu id="show">` in shell/ShowMenu.tsx, tests/show-one-menu.test.ts)
   for (const [id, files] of where) assert.equal(files.length, 1, `${id}: ${files.join(', ')}`);
   // the slide list's open state is the deck's, handed to the shell
   assert.match(code('src/ui/deck/JumpList.tsx'), /const state: MenuState = \{ open, close: \(\) => useUi\.getState\(\)\.setJump\(false\) \};/);
@@ -110,6 +110,6 @@ test('the menus close by the one rule: a press outside and off the opener, the s
   assert.match(code('src/ui/tests/ir/TipsView.tsx'), /useOutsidePress\(open, \[menu, more\], \(\) => setOpen\(false\)\)/);
   // a menu's opener names it, so a press on the opener toggles it instead of closing it under the finger
   for (const [f, id] of [['src/ui/shell/PlayBar.tsx', 'speed'], ['src/ui/shell/PlayBar.tsx', 'jump'], ['src/ui/shell/TopBar.tsx', 'lens'], ['src/ui/deck/PresenterBar.tsx', 'slides']] as const) {
-    assert.ok(code(f).includes(`data-opens="${id}"`), `${f}: the ${id} opener`);
+    assert.ok(code(f).includes(`opener('${id}'`), `${f}: the ${id} opener (opener(), surface/opener.ts, writes its data-opens)`);
   }
 });

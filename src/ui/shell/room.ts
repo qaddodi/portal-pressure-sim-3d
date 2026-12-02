@@ -5,16 +5,15 @@ import type { DeviceClass } from '../layout/device.ts';
 import { M, FIBRO_MAP_MIN, botOcc, viewPillHeight } from './metrics.ts';
 import { isSideways } from '../layout/rules2d.ts';
 import { caseLift } from '../case/room.ts';
+import { isSheetLayout, type LayoutClass } from '../layout/layout-class.ts';
 
 /** The class whose room the figure has: the 2D app's thumb layout (a screen up to 1100 px wide, held upright) has the bottom bar; everything else keeps the laptop's bars (a phone held sideways too, compacted by the stylesheet). */
 export const layoutClass = (thumb: boolean): DeviceClass => (thumb ? 'phone-portrait' : 'desktop');
 /** Phones and upright tablets carry the actions in a bottom bar; a laptop or an iPad held sideways keeps them at the top. */
 export const usesBottomBar = (d: DeviceClass): boolean => d === 'phone-portrait' || d === 'phone-landscape' || d === 'tablet-portrait';
-/** Who shows the Show rows: the top bar's Show popover (a laptop, an iPad on its side) or the Figure sheet from the foot (the bottom bar). Never both. */
-export const figureRowsOwner = (d: DeviceClass): 'topbar' | 'sheet' => (usesBottomBar(d) ? 'sheet' : 'topbar');
-/** The one sheet that holds the Show rows on this device, in every view (owner 1 Dec 2026: one Show menu): the top bar's 'blood' popover, or the foot's 'layers' sheet. A link or the
- *  right-click menu that names either opens this one. */
-export const figureSheet = (d: DeviceClass): 'blood' | 'layers' => (usesBottomBar(d) ? 'layers' : 'blood');
+/** Whether the zoom pill is up on this screen (a laptop, an iPad on its side, a phone held sideways). Where it is, Fit to screen and Turn upright are its buttons;
+ *  where it is not (a phone or an iPad held upright, the thumb dock) the one Show menu holds them (shell/ShowMenu.tsx), so each has one home on a screen. */
+export const zoomPillUp = (l: LayoutClass): boolean => !isSheetLayout(l);
 /** Whether Settings lists History and Help as rows: with the bottom bar they have no button of their own in the top bar. The bars' layout, not a surface's mode (that is surface/mode.ts). */
 export const barRowsInSettings = (d: DeviceClass): boolean => usesBottomBar(d);
 

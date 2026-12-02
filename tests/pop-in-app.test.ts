@@ -11,7 +11,7 @@ test('the menu shell mounts a menu in the sheets clip, outside every bar, never 
   assert.match(src, /const root = mount === 'sheets' \? sheetRoot\(\) : null;/);
   assert.match(src, /createPortal\(<>\{sheet && <div className=\{`um-scrim[^\n]*\{menu\}\{beside\}<\/>, root!\)/);
   // the one menu kept in its own layer is the slide list (the deck layer, fixed to the screen with no transform: DeckUi.tsx)
-  const inline = [...['src/ui/deck/JumpList.tsx', 'src/ui/shell/PlayBar.tsx', 'src/ui/shell/TopBar.tsx', 'src/ui/shell/FigureMenu.tsx', 'src/ui/menu/UMenu.tsx']
+  const inline = [...['src/ui/deck/JumpList.tsx', 'src/ui/shell/PlayBar.tsx', 'src/ui/shell/TopBar.tsx', 'src/ui/shell/ShowMenu.tsx', 'src/ui/menu/UMenu.tsx']
     .flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/<Menu id="(\w+)"[^>]*mount="inline"/g)].map((m) => m[1]))];
   assert.deepEqual(inline, ['slides']);
   // the buttons stay in their bars, where the 2D stylesheet addresses them (`.tl-split > .tl-speed`, `.tl-jumps > .tl-ff`, `.sb-right > .chip-btn`)

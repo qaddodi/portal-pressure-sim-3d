@@ -16,7 +16,7 @@ test('a tap that closes a sheet from its scrim does not reopen it with the opene
 });
 test('the tail of a closing tap never blocks another sheet', () => {
   s().close(); s().toggle('settings'); s().closeByPress();
-  s().toggle('layers'); assert.equal(s().sheet, 'layers');
+  s().toggle('show'); assert.equal(s().sheet, 'show');
   s().close();
 });
 test('every scrim and backdrop that can lie over an opener closes by press', () => {

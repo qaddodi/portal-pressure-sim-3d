@@ -1,5 +1,5 @@
 // The shell's own state: what is showing (free play or a talk), the view, which sheet or menu is open, the toast, and the figure's switches
-// (Blood menu, Layers, the colour lens). Nothing here is per-frame: a frame never writes to it. The engine's numbers reach it only when a displayed word changes.
+// (the Show menu, the colour lens). Nothing here is per-frame: a frame never writes to it. The engine's numbers reach it only when a displayed word changes.
 import { create } from 'zustand';
 import { UI } from '../strings.generated.ts';
 import { STORAGE_PREFIX } from '../../state/settings.ts';
@@ -8,7 +8,7 @@ import type { LensId } from '../../scene/lenses/model.ts';
 
 import { clock, type TimerId } from '../../clock/frame.ts';
 /** What stands in the menus' one slot: a menu (or the timeline chart, until it is a panel). Opening one closes the one before it. */
-export type Sheet = 'menu' | 'settings' | 'search' | 'help' | 'guide' | 'blood' | 'layers' | 'lens' | 'speed' | 'jump' | 'readings' | 'timeline' | null;
+export type Sheet = 'menu' | 'settings' | 'search' | 'help' | 'guide' | 'show' | 'lens' | 'speed' | 'jump' | 'readings' | 'timeline' | null;
 /** The panels of the shell that stood in the menus' slot until stage 2 of the menu unification: each has its own flag (`panels`), so a menu opens over them;
  *  the slot table (surface/wire.ts) says which panels a panel coming up puts away. (History is no panel: its story is the Chart's side, bigtime/Story.tsx, 2 Dec.) */
 export const SHELL_PANEL_IDS = ['compare', 'why'] as const;

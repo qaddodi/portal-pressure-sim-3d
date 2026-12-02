@@ -11,7 +11,7 @@ import { TRI_HEX, HNE_HEX, RET_HEX } from '../src/scene/lobule/trichrome.ts';
 // and built as a second view pill (its glass, its sliding choice and its rules are the view pill's own).
 
 const src = (f: string) => readFileSync(f, 'utf8');
-const css = src('src/ui/shell/shell.css'), pill = src('src/ui/shell/TopBar.tsx'), menu = src('src/ui/shell/FigureMenu.tsx'), dock = src('src/ui/shell/Dock.tsx');
+const css = src('src/ui/shell/shell.css'), pill = src('src/ui/shell/TopBar.tsx'), menu = src('src/ui/shell/ShowMenu.tsx'), dock = src('src/ui/shell/Dock.tsx');
 const app10 = src('src/ui/styles/app-10-thumb-dock.css'), cells = src('src/ui/shell/tap-cells.css'), glass = src('src/ui/glass.css'), glide = src('src/ui/treat/seg-glide.copied.ts');
 
 // Wiring checks over source text, by exact substring (the repo's ratchet keeps regexes over source out of new tests, tests/source-grep-allow.json).

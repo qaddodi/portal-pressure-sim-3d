@@ -5,6 +5,7 @@ import { UI } from '../ui/strings.generated.ts';
 import { SECTIONS, rowId as settingsId, isWired } from '../ui/settings/rows.ts';
 import { isWiredCommand } from '../ui/search/wired.ts';
 import { feedbackEmail } from '../ui/shell/feedback.ts';
+import { barControls } from '../ui/shell/features.ts';
 import type { Claim } from './claim.ts';
 
 const out: Claim[] = [];
@@ -61,11 +62,11 @@ for (const r of UI.menus.lobule) claim(`menu:Show/${r.label}`, r.label !== 'Bile
 for (const r of UI.menus.stain) claim(`menu:Show/Stain/${r.label}`, true);
 for (const r of UI.menus.labels) claim(`settings:Labels/${r.label}`, true);
 for (const r of UI.menus.flow) claim(`settings:Flow arrows/${r.label}`, true);
-for (const r of UI.menus.layersPhone) claim(`menu:Figure (phone)/${r.label}`, r.label === 'Fit to screen' || r.label === 'Turn upright');
+for (const r of UI.menus.layersPhone) claim(`menu:Show/${r.label}`, r.label === 'Fit to screen' || r.label === 'Turn upright');
 for (const l of UI.lenses) claim(`menu:Lens/${l.name}`, true);
 
 // ── phone bottom bar and the main menu's tabs ──
-for (const t of UI.menus.thumbTabs) claim(`bottombar:${t.label}`, true);   // (Treat and Tests run their registered features)
+for (const c of barControls('thumb', 'phone')) claim(`bottombar:${c.word}`, true);   // (Treat and Tests run their registered features)
 for (const t of UI.menus.mainMenu.tabs) claim(`mainmenu:tab/${t.label}`, true);
 
 // ── behaviours (the 2D shell's rules, ui/shell/views.ts and the components) ──

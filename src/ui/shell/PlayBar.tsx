@@ -2,7 +2,8 @@ import { useRef } from 'react';
 import { UI } from '../strings.generated.ts';
 import { useEngine } from '../../engine/index.ts';
 import { useShell } from './store.ts';
-import { Menu, menuDomId } from '../surface/Menu.tsx';
+import { Menu } from '../surface/Menu.tsx';
+import { opener, OPENER_POPUP } from '../surface/opener.ts';
 import { I } from './icons.tsx';
 import { runFeature } from './features.ts';
 import { jump, setSpeed, settle, togglePlay } from './transport.ts';
@@ -80,7 +81,7 @@ function Tile({ id, k, value, from, sev, word, ticks, scale = MMHG, unit = 'mmHg
 /** The timeline chart's button on a phone held upright (owner picked option 1 of timeline-bar-mocks-24nov, 24 Nov): the plain word with its icon, at the foot of the readout row where the second reading was. */
 function ChartWord() {
   const charting = useShell((s) => s.sheet === 'timeline');
-  return <button type="button" className="rd-chart" aria-pressed={charting} aria-haspopup="dialog" aria-label={BT.title} title={PLAY_TITLES.chart} onClick={() => runFeature('chart', BT.title)}><I n="chart" className="mi-ic" /><span>Chart</span></button>;
+  return <button type="button" className="rd-chart" aria-pressed={charting} aria-haspopup={OPENER_POPUP} aria-label={BT.title} title={PLAY_TITLES.chart} onClick={() => runFeature('chart', BT.title)}><I n="chart" className="mi-ic" /><span>Chart</span></button>;
 }
 
 /** The lobule's flows against the healthy patient's, in percent (2D lobuleFlows × 100): the sinusoids' and the portal venule's; null before the model has run. */
@@ -148,7 +149,7 @@ export function Timeline({ phone }: { phone: boolean }) {
     <div className="timeline" id="timeline" role="group" aria-label="Timeline">
       <div className="tl-left">
         <div className="tl-split">
-          <button type="button" className={`tl-speed${lapse ? ' lapse' : ''}`} data-opens="speed" aria-haspopup="menu" aria-expanded={sheet === 'speed'} aria-controls={menuDomId('speed')} title={PLAY_TITLES.speed}
+          <button type="button" className={`tl-speed${lapse ? ' lapse' : ''}`} {...opener('speed', sheet === 'speed')} title={PLAY_TITLES.speed}
             aria-label={`${pb.controls[2]}, ${speedText}`} onClick={() => useShell.getState().toggle('speed')}>{speedText}</button>
           <Menu id="speed" side="above" align="start" width="s" label={PLAY_TITLES.speed} title={pb.controls[2]}>
             <SpeedMenu />
@@ -164,13 +165,13 @@ export function Timeline({ phone }: { phone: boolean }) {
       </div>
       <span className="tl-time" aria-live="off"><span className="tl-t-long">{time}</span><span className="tl-t-short" aria-hidden="true">{time}</span></span>
       <div className="tl-jumps">
-        <button type="button" className="ib tl-ff" data-opens="jump" aria-haspopup="menu" aria-expanded={sheet === 'jump'} aria-controls={menuDomId('jump')} aria-label={pb.controls[4]} title={PLAY_TITLES.ffwd}
+        <button type="button" className="ib tl-ff" {...opener('jump', sheet === 'jump')} aria-label={pb.controls[4]} title={PLAY_TITLES.ffwd}
           onClick={() => useShell.getState().toggle('jump')}><I n="ffwd" /></button>
         <Menu id="jump" side="above" align="end" width="s" label={pb.controls[4]} title={pb.controls[4]}>
           <JumpMenu compare={phone} />
         </Menu>
       </div>
-      <button type="button" className="tl-pin tl-chart" aria-pressed={charting} aria-haspopup="dialog" aria-label={BT.title} title={PLAY_TITLES.chart} onClick={() => runFeature('chart', BT.title)}><I n="chart" className="mi-ic" /><span>Chart</span></button>
+      <button type="button" className="tl-pin tl-chart" aria-pressed={charting} aria-haspopup={OPENER_POPUP} aria-label={BT.title} title={PLAY_TITLES.chart} onClick={() => runFeature('chart', BT.title)}><I n="chart" className="mi-ic" /><span>Chart</span></button>
       <button type="button" className="tl-pin" aria-pressed={comparing} aria-label={comparing ? CMP.stop : pb.controls[5]} title={comparing ? PLAY_TITLES.stopCompare : PLAY_TITLES.compare} onClick={() => runFeature('compare', pb.controls[5])}><I n="compare" className="mi-ic" /><span>{comparing ? 'Stop' : 'Compare'}</span></button>
     </div>
   );

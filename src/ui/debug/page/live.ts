@@ -19,7 +19,7 @@ import { appSnapshot } from '../screen/app.ts';
 import { caughtCount } from '../caught.ts';
 import { talkOn } from '../../../state/deck.ts';
 
-const SHEETS: Place[] = ['settings', 'search', 'help', 'menu', 'timeline', 'guide', 'blood', 'layers', 'lens', 'speed', 'jump'];
+const SHEETS: Place[] = ['settings', 'search', 'help', 'menu', 'timeline', 'guide', 'show', 'lens', 'speed', 'jump'];
 
 /** Every built-in talk, loaded. Only the HVPG talk is in the registry at boot; the rest are lazy (their data is read when they open), so `builtinDecks()` lists just the one until these are in:
  *  the catalog, the Phone check, the Sweep and the audit all asked it and walked a single talk. Call (and wait for) this before reading the decks. A talk that will not load is returned in `failed`. */

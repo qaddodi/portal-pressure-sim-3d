@@ -78,7 +78,7 @@ test('every phone sheet draws the 36 x 4 grab bar (the action card has its own, 
   assert.match(read('src/ui/surface/parts.tsx'), /className=\{`sf-grab\$\{/);
   // every menu draws the one GrabBar through its shell, and none draws a bar of its own (UMenu drew two: .um-grab and .sh-grabbar)
   assert.match(read('src/ui/surface/Menu.tsx'), /\{h\.grab && <GrabBar \/>\}/);
-  for (const f of ['src/ui/menu/UMenu.tsx', 'src/ui/shell/Menu.tsx', 'src/ui/shell/FigureMenu.tsx', 'src/ui/deck/JumpList.tsx']) assert.ok(!/sh-grabbar|um-grab/.test(read(f)), f);
+  for (const f of ['src/ui/menu/UMenu.tsx', 'src/ui/shell/Menu.tsx', 'src/ui/shell/ShowMenu.tsx', 'src/ui/deck/JumpList.tsx']) assert.ok(!/sh-grabbar|um-grab/.test(read(f)), f);
   assert.match(read('src/ui/action/action.css'), /\.ac-grab i \{ width: 36px; height: 4px;/);
   assert.match(read('src/ui/shell/sheet-swipe.css'), /\.sh-grabbar \{[^}]*width: 36px; height: 4px;[^}]*pointer-events: none;/);
   assert.match(read('src/ui/surface/Menu.tsx'), /useSheetSwipe\(ref, /);

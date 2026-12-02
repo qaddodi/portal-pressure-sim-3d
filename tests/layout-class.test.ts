@@ -9,7 +9,7 @@ import { publishLayout, layoutNow, isSheetLayout, onLayoutChange } from '../src/
 import { deviceClass, deviceOfLayout, isPhone } from '../src/ui/layout/device.ts';
 import { surfaceModeOf, surfaceModeNow, sheetMode } from '../src/ui/surface/mode.ts';
 import { isThumb } from '../src/ui/shell/thumb.ts';
-import { layoutClass, usesBottomBar, figureRowsOwner } from '../src/ui/shell/room.ts';
+import { layoutClass, usesBottomBar, zoomPillUp } from '../src/ui/shell/room.ts';
 import { mediaOk } from './tap-size-helpers.ts';
 import { parseCss, stylesheets } from './css-parse.ts';
 import { cssRawQueries, tsRawQueries, rawMediaCounts, overBaseline, BASELINE } from '../scripts/raw-media.mjs';
@@ -95,7 +95,7 @@ test('the readers agree with the class, and with what each asked before, outside
     assert.equal(d === 'tablet-portrait', OLD.tablet(w, h), `${at}: the old tablet query`);
     // the top bar's bottom-bar rule and the figure's room (room.ts) follow the dock
     assert.equal(usesBottomBar(d), c !== 'wide', at);
-    assert.equal(figureRowsOwner(d), c === 'wide' ? 'topbar' : 'sheet', at);
+    assert.equal(zoomPillUp(c), c === 'wide' || c === 'phone-side', `${at}: the zoom pill is up exactly where the dock is not`);
     assert.equal(layoutClass(sheet), sheet ? 'phone-portrait' : 'desktop', at);
     // the bar's old PHONE_MQ is "not wide" (a narrow landscape window was a phone to it too)
     assert.equal(c !== 'wide', OLD.phoneMq(w, h), `${at}: the old phone query`);

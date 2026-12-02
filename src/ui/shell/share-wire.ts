@@ -11,15 +11,14 @@ import { selectStructure, useSelection } from '../action/selection.ts';
 import { loadPatient } from '../patients/index.ts';
 import { goToView } from './view-actions.ts';
 import { hasShare, loadShared, readShare, shareUrl, SHARE_WORDS, type ShareDeps, type ShareNow, type FigureExtras } from './share.ts';
-import { SHARE_SHEETS, type Cam } from '../debug/packet/state.ts';
+import { SHARE_SHEETS, sheetName, type Cam } from '../debug/packet/state.ts';
 import { applyExtras } from './share-apply.ts';
 import { figureSwitches } from './figure-switch.ts';
-import { figureSheet } from './room.ts';
 import { useLens } from '../../scene/lenses/store.ts';
 import { DEFAULT_LENS } from '../../scene/lenses/model.ts';
 
 import { clock } from '../../clock/frame.ts';
-/** The sheet or panel a share link names (Compare, Layers, Blood, the lens): the menu in the slot, else Compare's panel. */
+/** The sheet or panel a share link names (Compare, Show, the lens): the menu in the slot, else Compare's panel. */
 function sharedSheet(): { sheet?: string } {
   const sh = useShell.getState(), up = sh.sheet ?? (sh.panels.compare ? 'compare' : null);
   return up && SHARE_SHEETS.includes(up) ? { sheet: up } : {};
@@ -67,10 +66,11 @@ const deps: ShareDeps = {
   setCamera: cameraWhenLanded,
   say: (text, tone) => useShell.getState().say(text, tone),
   setFigure: (fig) => { applyExtras({ ...fig, sheet: undefined }); },
-  // (an old link that names Blood or Layers opens the one Show menu where this device keeps it)
+  // (an old link that names Blood or Layers opens the one Show menu: sheetName)
   openSheet: (sheet) => {
-    if (!SHARE_SHEETS.includes(sheet)) return;
-    useShell.getState().open(sheet === 'blood' || sheet === 'layers' ? figureSheet(useUi.getState().device) : sheet as 'compare' | 'lens');
+    const name = sheetName(sheet);
+    if (!SHARE_SHEETS.includes(name)) return;
+    useShell.getState().open(name as 'compare' | 'show' | 'lens');
   },
 };
 const presetIds = () => UI.presets.map((p) => p.id);

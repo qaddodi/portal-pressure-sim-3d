@@ -28,6 +28,7 @@ import { leaveMs } from './motion.ts';
 import { usePresence } from './presence.ts';
 import { useOutsidePress } from './outside.ts';
 import { CloseX, GrabBar } from './parts.tsx';
+import { menuDomId } from './opener.ts';
 import { MENU_SKINS, headOf, type MenuId, type MenuSkin, type MenuWidth } from './menu-head.ts';
 import './menu.css';
 
@@ -186,4 +187,4 @@ function MenuFrame(p: MenuProps & { ctl: MenuCtl }) {
 }
 
 /** The id a menu's opener names in `aria-controls`. */
-export const menuDomId = (id: MenuId): string => `menu-${id}`;
+export { menuDomId };
