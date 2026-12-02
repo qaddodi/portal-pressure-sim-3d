@@ -7,7 +7,7 @@ import { clamp } from '../copied/num.copied.js';
 import { sidewaysWidth } from '../place.ts';
 
 import { clock, type TimerId } from '../../../clock/frame.ts';
-import { scrub } from '../../surface/scrub.ts';
+import { scrub } from '../../surface/gesture.ts';
 export interface DividerEnv {
   /** the card now: its box and whether it is on the right; the stage's size; the least a sheet leaves above it */
   side(): boolean;

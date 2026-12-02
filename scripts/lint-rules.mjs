@@ -282,7 +282,7 @@ export const RULES = {
       return texts.some((t) => t.split(',').filter((part) => kind.test(part.trim())).length >= 2);
     },
   },
-  /** A track a finger or the arrows move (`role="slider"` or `role="separator"` on an element) takes its press and its keys from surface/scrub.ts (useScrub's ref) and nowhere else
+  /** A track a finger or the arrows move (`role="slider"` or `role="separator"` on an element) takes its press and its keys from surface/gesture.ts (useScrub's ref) and nowhere else
    *  (controls review M3 and C3, 2 Dec 2026): it carries a ref and no press or key handler of its own. Before it the Chart's strip took focus and no key moved it, the plot read a
    *  cancelled touch as a tap, and a second finger's let-go ended the first one's drag. */
   'track-through-scrub': {

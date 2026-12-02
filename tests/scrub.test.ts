@@ -1,10 +1,10 @@
-// Controls review C3 (2 Dec 2026): one press-and-drag for every track (surface/scrub.ts). Before it the Chart's plot read a cancelled touch (iOS taking the gesture
+// Controls review C3 (2 Dec 2026): one press-and-drag for every track (useScrub in surface/gesture.ts). Before it the Chart's plot read a cancelled touch (iOS taking the gesture
 // back) as a tap and pinned a day or zoomed; the plot and the strip followed any finger, so a second finger's let-go ended the first one's drag; and only the Tests
 // divider heard a lost capture. The rule held here: a track ends each pointer it took exactly once, a cancel or a lost capture is never a let-go, it holds no more
 // pointers than it says, and its keys are the gesture table's.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { scrub, type ScrubHands } from '../src/ui/surface/scrub.ts';
+import { scrub, type ScrubHands } from '../src/ui/surface/gesture.ts';
 
 type Ev = Record<string, unknown>;
 function track() {

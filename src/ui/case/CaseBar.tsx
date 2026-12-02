@@ -17,8 +17,7 @@ import { barWords, dragWords, CASE } from './words.ts';
 import { nearestStop } from './stops.ts';
 import { CASE_BAR_ROWS, CASE_BAR_THUMB_H, CASE_STRIP_H } from './room.ts';
 import type { CaseView } from './view.ts';
-import type { TrackKey } from '../surface/gesture.ts';
-import { useScrub } from '../surface/scrub.ts';
+import { useScrub, type TrackKey } from '../surface/gesture.ts';
 
 /** The strip with its playhead: drawn once per stop (the names' weights), the playhead and the played rail moved on the clock, a drag surface over it. */
 function CaseStrip({ cv, at, day, h, names, onDrag, onBuilt }: { cv: CaseView; at: number; day: number; h: number; names: boolean; onDrag(d: number | null): void; onBuilt(): void }) {

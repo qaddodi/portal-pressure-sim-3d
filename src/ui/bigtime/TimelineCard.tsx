@@ -31,8 +31,7 @@ import { useFollowLive } from './follow.ts';
 import { LINEAR, floorAt, followTol, panPaced, toHeadPaced, zoomPaced } from './moves.ts';
 import { MIN_WIN, SEC, atHead, keyMove, presetWindow, visitAt, visitWindow, type Preset, type PresetView, type Win } from './presets.ts';
 import { BT } from './words.ts';
-import { tapSlop, TAP_MAX_MS, DOUBLE_TAP_MS, DOUBLE_TAP_PX, gripReach, type TrackKey } from '../surface/gesture.ts';
-import { useScrub } from '../surface/scrub.ts';
+import { tapSlop, TAP_MAX_MS, DOUBLE_TAP_MS, DOUBLE_TAP_PX, gripReach, useScrub, type TrackKey } from '../surface/gesture.ts';
 const PANES: readonly SegOption<Panel>[] = [{ value: 'story', label: BT.story }, { value: 'graph', label: BT.graph }];
 type Grab = { mode: 'l' | 'r' | 'move'; off: number; w: number };
 
