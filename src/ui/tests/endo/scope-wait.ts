@@ -1,6 +1,7 @@
-// The card's round picture waits for the figure's scope (owner, 2 Dec 2026: "put some generic loading or something instead of the view until the scope is in position"). The picture is the scope's own view, so
-// while the scope on the figure is still on its way to the site the card shows (it advances and turns back in the stomach, or unwinds and comes back up to the esophagus's hold) a calm loader lies over it and
-// the readings stand as they are. Where the scope stands comes from the scene's devices (`useScope.placed`, probes/layer.ts); a slide's card, the Wall view and a scope that is not travelling never wait.
+// The card's round picture waits for the figure's scope (owner, 2 Dec 2026: "put some generic loading or something instead of the view until the scope is in position"). The
+// picture is the scope's own view, so while the scope on the figure is still on its way to the site the card shows (it advances and turns back in the stomach, or unwinds and comes
+// back up to the esophagus's hold) a calm loader lies over it and the readings stand as they are. Where the scope stands comes from the scene's devices (`useScope.placed`,
+// probes/layer.ts); a slide's card, the Wall view and a scope that is not travelling never wait.
 import { useEffect, useState } from 'react';
 import { clock } from '../../../clock/frame.ts';
 import { useScope } from './scope-state.ts';

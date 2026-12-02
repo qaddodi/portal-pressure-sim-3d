@@ -4,10 +4,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createShared } from '../src/scene/materials/cel.ts';
-import { EndoScope, retroScopeWay, scopeWay, workD, SCOPE_SPEED, RETRO_IN_S, RETRO_OUT_S } from '../src/scene/devices/probes/scope.ts';
+import { EndoScope, retroScopeWay, scopeWay, workD, SCOPE_SPEED, RETRO_IN_S, RETRO_OUT_S, SCOPE_FRONT_PUSH, SCOPE_BEHIND_PUSH } from '../src/scene/devices/probes/scope.ts';
 import { ProbeLayer } from '../src/scene/devices/probes/layer.ts';
 import { useProbes } from '../src/scene/devices/probes/state.ts';
-import { bindTests, scopeSiteOf } from '../src/scene/devices/probes/bind-tests.ts';
+import { bindTests } from '../src/scene/devices/probes/bind-tests.ts';
 import { useScope } from '../src/ui/tests/endo/scope-state.ts';
 import { useTests } from '../src/ui/tests/store.ts';
 import { Box3, Vector3 } from 'three';
@@ -112,20 +112,15 @@ test('an EUS run takes the scope and clears the turn; leaving the card straighte
   assert.ok(q.sc.d < 0.5, 'then the scope is gone');
 });
 
-test('the figure\'s scope follows the tab: Stomach in the endoscopic view is the stomach, the wall view and the esophagus are the esophagus', () => {
-  assert.equal(scopeSiteOf('scope', 'gas'), 'gas');
-  assert.equal(scopeSiteOf('scope', 'eso'), 'eso');
-  assert.equal(scopeSiteOf('wall', 'gas'), 'eso');
+test('the figure\'s scope follows the tab: the Stomach site is the stomach, the Esophagus site the esophagus', () => {
   const off = bindTests();
   try {
     useTests.setState({ open: true, pane: 'endoscopy' });
-    useScope.setState({ view: 'scope', site: 'gas' });
+    useScope.setState({ site: 'gas' });
     assert.equal(useProbes.getState().endoscope.site, 'gas');
-    useScope.setState({ view: 'wall' });
+    useScope.setState({ site: 'eso' });
     assert.equal(useProbes.getState().endoscope.site, 'eso');
-    useScope.setState({ view: 'scope', site: 'eso' });
-    assert.equal(useProbes.getState().endoscope.site, 'eso');
-  } finally { off(); useTests.setState({ open: false }); useScope.setState({ view: 'scope', site: 'eso' }); }
+  } finally { off(); useTests.setState({ open: false }); useScope.setState({ site: 'eso' }); }
 });
 
 test('the layer tells the card where the scope has got to, and never makes it wait for a scope that is not travelling', () => {
@@ -144,4 +139,19 @@ test('the layer tells the card where the scope has got to, and never makes it wa
   assert.equal(useScope.getState().placed, 'eso');
   layer.dispose();
   set({ on: false, site: 'eso' }); useScope.setState({ placed: 'eso' });
+});
+
+test('depth against the vessels: in front of every vessel at the hold and on the EUS ways, sinking behind them as the scope goes on into the stomach, and back as it withdraws', () => {
+  const r = rig(); r.settle('eso');
+  assert.equal(r.sc.behind(), 0);
+  assert.equal(r.sc.depthPush, SCOPE_FRONT_PUSH, 'at the hold nothing hides it: as it always was');
+  let prev = r.sc.depthPush, mono = true;
+  while (r.step('gas')) { if (r.sc.depthPush > prev + 1e-9) mono = false; prev = r.sc.depthPush; }
+  assert.ok(mono, 'it only sinks while it advances');
+  assert.equal(r.sc.behind(), 1);
+  assert.equal(r.sc.depthPush, SCOPE_BEHIND_PUSH, 'at the stomach it is behind every vessel tube');
+  assert.ok(SCOPE_BEHIND_PUSH < -0.2, 'far enough to lie behind the fundal varix (z about -0.10) from the scope at about +0.07');
+  prev = r.sc.depthPush;
+  while (r.step('eso')) { if (r.sc.depthPush < prev - 1e-9) mono = false; prev = r.sc.depthPush; }
+  assert.equal(r.sc.depthPush, SCOPE_FRONT_PUSH, 'back at the hold it is in front again');
 });

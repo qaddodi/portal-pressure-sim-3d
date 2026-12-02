@@ -1,16 +1,17 @@
-// THE RETROFLEXED SCOPE'S TURN (owner, 2 Dec 2026: with Tests > Endoscopy on Stomach, the scope on the figure advances through the cardia into the body and angulates back on itself until its lens looks up at the
-// cardia). Pure numbers and the walk of the bending section, no GPU: scope.ts lays the tubes from them, tests/retro-way.test.ts holds them against the placed stomach.
-//
-// The way ends with the scope straight (eus-scope.copied.js RETRO_STRAIGHT: the bending section and the rigid tip lie straight along it). `retro`, 0 to 1, is how far the bending section has turned toward its
-// full angulation RETRO_DEG; the shaft stays where it is, only the cover turns, as the up-angulation of a real gastroscope does (owner's ruling, 2 Dec: the real, tighter turn, a bending section about 17 units in radius
-// at its tightest: an exception to the kink bar of tests/scope-way-smooth.test.ts for this scope's own bending section only, which that test's way does not include).
+// THE RETROFLEXED SCOPE'S TURN (owner, 2 Dec 2026: with Tests > Endoscopy on Stomach, the scope on the figure advances through the cardia into the body and angulates back on
+// itself until its lens looks up at the cardia). Pure numbers and the walk of the bending section, no GPU: scope.ts lays the tubes from them, tests/retro-way.test.ts holds them
+// against the placed stomach.  The way ends with the scope straight (eus-scope.copied.js RETRO_STRAIGHT: the bending section and the rigid tip lie straight along it). `retro`, 0
+// to 1, is how far the bending section has turned toward its full angulation RETRO_DEG; the shaft stays where it is, only the cover turns, as the up-angulation of a real
+// gastroscope does (owner's ruling, 2 Dec: the real, tighter turn, a bending section about 17 units in radius at its tightest: an exception to the kink bar of tests/scope-way-
+// smooth.test.ts for this scope's own bending section only, which that test's way does not include).
 import type { ScopeWay } from './scope.ts';
 
 type P2 = [number, number];
 /** The bending section's full angulation, degrees: a gastroscope's up-angulation reaches 180 to 210. */
 export const RETRO_DEG = 180;
-/** The curvature of the bending section runs up over the first RAMP of its length, is steady between, and runs down over the last RAMP: a real cover bends on a steady curve, not the way a smoothstep of the heading would
- *  (which peaks at one and a half times the average curvature, and so a tighter radius than the cover has). The tightest radius is then length x (1 - RAMP) / turn: 63 x 0.85 / pi = 17.0 at 180 degrees. */
+/** The curvature of the bending section runs up over the first RAMP of its length, is steady between, and runs down over the last RAMP: a real cover bends on a steady curve, not
+ *  the way a smoothstep of the heading would (which peaks at one and a half times the average curvature, and so a tighter radius than the cover has). The tightest radius is then
+ *  length x (1 - RAMP) / turn: 63 x 0.85 / pi = 17.0 at 180 degrees. */
 export const RAMP = 0.15;
 const TABLE_N = 128;
 const TABLE: Float64Array = (() => {
@@ -30,8 +31,8 @@ export function plateauTurn(u: number): number {
 /** The tightest radius of a cover of length `len` turned `deg` degrees (world units). */
 export const tightestRadius = (len: number, deg: number): number => (len * (1 - RAMP)) / ((deg * Math.PI) / 180);
 
-/** Walks the bending section: `n + 1` points from the way's own position and direction at `shaftEnd`, its heading turned by `phi` radians across `len` by `turn` (the share done by each point of it: a smoothstep for the
- *  echoendoscope's aim, plateauTurn for the retroflexed gastroscope). Writes xs and ys; returns the heading at the far end. */
+/** Walks the bending section: `n + 1` points from the way's own position and direction at `shaftEnd`, its heading turned by `phi` radians across `len` by `turn` (the share done
+ *  by each point of it: a smoothstep for the echoendoscope's aim, plateauTurn for the retroflexed gastroscope). Writes xs and ys; returns the heading at the far end. */
 export function bendWalk(way: ScopeWay, shaftEnd: number, len: number, phi: number, turn: (u: number) => number, n: number, xs: number[], ys: number[]): number {
   const q0 = way.at(way, shaftEnd), ds = len / n;
   let x = q0.p[0], y = q0.p[1], h = Math.atan2(q0.t[1], q0.t[0]);

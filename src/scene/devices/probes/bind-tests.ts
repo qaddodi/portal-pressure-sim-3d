@@ -11,9 +11,6 @@ import { useUi } from '../../../ui/ui-store.ts';
 import { useTestsRoom } from '../../../ui/tests/room.ts';
 import { clock } from '../../../clock/frame.ts';
 
-/** Where the figure's scope stands for the tab's state: retroflexed in the stomach only on the Stomach site of the endoscopic view (the varix wall's mechanics are the esophagus's). */
-export const scopeSiteOf = (view: 'scope' | 'wall', site: ScopeSite): ScopeSite => (view === 'scope' && site === 'gas' ? 'gas' : 'eso');
-
 /** Starts following the Tests card; returns the remover. */
 export function bindTests(): () => void {
   const sync = (): void => {
@@ -39,7 +36,7 @@ export function bindTests(): () => void {
     const e = useScope.getState(), p = useProbes.getState().endoscope;
     const steps = (MEASURES as unknown as { eus: { steps: [string][] } }).eus.steps;
     const station: 'pv' | 'hv' = e.step >= 0 && steps[e.step]?.[0] === 'hv' ? 'hv' : 'pv';
-    const mode = e.eus === 'run' ? 'eus' : 'scope', site = scopeSiteOf(e.view, e.site);
+    const mode = e.eus === 'run' ? 'eus' : 'scope', site = e.site;
     if (p.mode !== mode || p.station !== station || p.site !== site) useProbes.getState().setEndoscope({ mode, station, site });
   };
   sync(); syncDop(); syncScope();

@@ -18,7 +18,9 @@ import { x2d, y2d } from '../../frame2d.ts';
 import { ORGAN_MESHES } from '../../organs/meshes.ts';
 import { ORGAN_Z } from '../../organs/z.ts';
 import { bakeGeometry, centreAt, type CentreGrid } from '../../organs/centre-z.ts';
-import { EUS_RETRO_ROUTE, EUS_GLUE_ROUTE, EUS_GLUE_STATION, EUS_GLUE_TARGET, EUS_ROUTE, EUS_SCOPE_R, EUS_STATIONS, EUS_TARGETS, EUS_BEND_MIN, EUS_RIGID, EUS_PORT_R, eusPose, newTip, pointOn } from './copied/eus-scope.copied.js';
+import {
+  EUS_RETRO_ROUTE, EUS_GLUE_ROUTE, EUS_GLUE_STATION, EUS_GLUE_TARGET, EUS_ROUTE, EUS_SCOPE_R, EUS_STATIONS, EUS_TARGETS, EUS_BEND_MIN, EUS_RIGID, EUS_PORT_R, eusPose, newTip, pointOn,
+} from './copied/eus-scope.copied.js';
 import { TAIL_UNITS } from '../device-object.ts';
 import type { Ring } from '../tube-rings.ts';
 import { ProbePart, TubeBuf, linePart, lookOf, type PartColour, type PartStyle } from './parts.ts';
@@ -52,7 +54,8 @@ let kept: ScopeWay | null = null, keptGlue: ScopeWay | null = null, keptRetro: S
 export function scopeWay(): ScopeWay { return (kept ||= makeWay(EUS_ROUTE)); }
 /** The way of the glue slide's scope (2D EUS_GLUE_ROUTE): the esophagus, one wide turn through the cardia and on under the fundus to the station over the varix. */
 export function glueScopeWay(): ScopeWay { return (keptGlue ||= makeWay(EUS_GLUE_ROUTE)); }
-/** The way of the retroflexed scope (Tests > Endoscopy > Stomach): the echoendoscope's esophagus and cardia, then the descent into the body and the straight tip. retro.ts turns the bending section from its end. */
+/** The way of the retroflexed scope (Tests > Endoscopy > Stomach): the echoendoscope's esophagus and cardia, then the descent into the body and the straight tip. retro.ts turns
+ *  the bending section from its end. */
 export function retroScopeWay(): ScopeWay { return (keptRetro ||= makeWay(EUS_RETRO_ROUTE)); }
 export function makeWay(route: { build(B: object): void }): ScopeWay {
   const lists: { name: string; pts: P2[] }[] = [];
@@ -130,10 +133,12 @@ const dir3 = (t: readonly number[], out: Vector3): Vector3 => out.set(t[0]!, -t[
 const smoothTurn = (u: number): number => u * u * (3 - 2 * u);
 /** Below this the retroflexed scope's bending section counts as straight. */
 const RETRO_EPS = 0.002;
-/** The retroflexed scope's pace: it slows over the last RETRO_EASE-th of a second of its way to a stop (down to RETRO_PACE_MIN units a second); the bending section turns in over RETRO_IN_S seconds and back over RETRO_OUT_S. */
-/** The scope's depth against the vessels (owner, 2 Dec 2026: on the Stomach site the scope is "hidden behind the varices"). Its parts are depth-tested and their depth moves by a push toward the camera (device-object.ts depthPush):
- *  in front of every vessel (the esophagus's hold, the echoendoscope's and the glue slide's ways: as they always were, no vessel hides them), and behind every one on the stomach's end of the retroflexed way, eased with how far the
- *  scope has gone (the fundal varix C2 and the shunt C5 lie behind the scope's own depth, so a plain depth test would hide nothing: the scope sinks behind the tubes). Scene units; the vessel tiers lie between -0.1 and +0.2. */
+/** The retroflexed scope's pace: it slows over the last RETRO_EASE-th of a second of its way to a stop (down to RETRO_PACE_MIN units a second); the bending section turns in over
+ *  RETRO_IN_S seconds and back over RETRO_OUT_S. */
+/** The scope's depth against the vessels (owner, 2 Dec 2026: on the Stomach site the scope is "hidden behind the varices"). Its parts are depth-tested and their depth moves by a
+ *  push toward the camera (device-object.ts depthPush): in front of every vessel (the esophagus's hold, the echoendoscope's and the glue slide's ways: as they always were, no
+ *  vessel hides them), and behind every one on the stomach's end of the retroflexed way, eased with how far the scope has gone (the fundal varix C2 and the shunt C5 lie behind
+ *  the scope's own depth, so a plain depth test would hide nothing: the scope sinks behind the tubes). Scene units; the vessel tiers lie between -0.1 and +0.2. */
 export const SCOPE_FRONT_PUSH = 0.12, SCOPE_BEHIND_PUSH = -0.3;
 export const RETRO_EASE = 4, RETRO_PACE_MIN = 24, RETRO_IN_S = 1.3, RETRO_OUT_S = 0.9;
 const ease01 = (x: number): number => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
@@ -522,7 +527,10 @@ export class EndoScope {
    * EusDrive, 2D proc-anim.js eusFrame): the scope then goes where the frame puts it, the way in, the aim and the station, the sector, the needle, the hit's rings and the ripples, and has no pace of its own;
    * for mode 'glue' the glue slide's frame (a ScopeDrive): how far in, the port, the sector and the needle. `now`: the clock's ms, for the ripples' cycle. `place`: the scope appears at its station (see ProbeState.endoscope.place).
    */
-  update(dtMs: number, on: boolean, mode: ScopeMode, station: 'pv' | 'hv', u?: number, needleSet?: number, drive: EusDrive | ScopeDrive | null = null, now = 0, place = false, site: ScopeSite = 'eso', snap = false): boolean {
+  update(
+    dtMs: number, on: boolean, mode: ScopeMode, station: 'pv' | 'hv', u?: number, needleSet?: number, drive: EusDrive | ScopeDrive | null = null,
+    now = 0, place = false, site: ScopeSite = 'eso', snap = false,
+  ): boolean {
     const dt = Math.max(0, dtMs) / 1000;
     let moving = false;
     const driven = !!drive && on && mode === 'eus', glued = !!drive && mode === 'glue';
@@ -547,8 +555,9 @@ export class EndoScope {
         if (w !== this.way) { this.way = w; this.d = 0; }
       }
       if (glued && this.gone > 0) this.restore();
-      // The retroflexed gastroscope (Tests > Endoscopy > Stomach): on the way with the descent in the stomach while the site is the stomach (or the bend is still turned, or the tip is still below the hold), the esophagus's own way otherwise;
-      // the two ways share their path to the cardia, so a switch of way at the hold moves nothing. The hold is always the echoendoscope's way's, so 'back up the esophagus' lands where it always did.
+      // The retroflexed gastroscope (Tests > Endoscopy > Stomach): on the way with the descent in the stomach while the site is the stomach (or the bend is still turned, or the
+      // tip is still below the hold), the esophagus's own way otherwise; the two ways share their path to the cardia, so a switch of way at the hold moves nothing. The hold is
+      // always the echoendoscope's way's, so 'back up the esophagus' lands where it always did.
       const plain = this.mode === 'scope' && u == null, hold = workD('scope', this.station, this.eusWay);
       const retroSite = plain && on && !place && site === 'gas';
       if (plain) {
@@ -629,18 +638,19 @@ export class EndoScope {
   private push = SCOPE_FRONT_PUSH;
   private applyDepth(): boolean {
     const v = SCOPE_FRONT_PUSH + (SCOPE_BEHIND_PUSH - SCOPE_FRONT_PUSH) * this.behind();
-    if (Math.abs(v - this.push) < 1e-5) return false;
+    if (Math.abs(v - this.push) < 1e-9) return false;
     this.push = v; for (const o of this.parts) o.setDepthPush(v);
     return true;
   }
-  /** The scene point the figure frames on the Stomach site: the middle of the turned scope's reach, between where its bending section starts and its tip at full angulation. It is fixed (the same whatever the scope is doing), so the
-   *  camera's pan settles once and never chases the motion; null until the stomach is placed. */
+  /** The scene point the figure frames on the Stomach site: the middle of the turned scope's reach, between where its bending section starts and its tip at full angulation. It is
+   *  fixed (the same whatever the scope is doing), so the camera's pan settles once and never chases the motion; null until the stomach is placed. */
   retroFocus(out: Vector3): Vector3 | null {
     if (!wayReady()) return null;
     const way = this.retroWay, rp = retroPose(way, way.total, 1, BEND_LEN, EUS_RIGID as number, this.bend.n - 1), a = way.at(way, rp.shaftEnd).p;
     return at3([(a[0] + rp.end[0]) / 2, (a[1] + rp.end[1]) / 2], out);
   }
-  /** Where the scope stands for the Tests card's site: 'gas' once its bend is fully turned at the end of the retroflexed way, 'eso' once it is back at the hold with the bend straight, null on the way between. */
+  /** Where the scope stands for the Tests card's site: 'gas' once its bend is fully turned at the end of the retroflexed way, 'eso' once it is back at the hold with the bend
+   *  straight, null on the way between. */
   placedSite(): ScopeSite | null {
     if (this.mode !== 'scope') return null;
     const hold = workD('scope', this.station, this.eusWay);

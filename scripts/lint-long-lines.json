@@ -143,7 +143,7 @@
  "src/scene/devices/probes/organ-edge.ts": 3,
  "src/scene/devices/probes/parts.ts": 7,
  "src/scene/devices/probes/probe-shape.ts": 3,
- "src/scene/devices/probes/scope.ts": 44,
+ "src/scene/devices/probes/scope.ts": 42,
  "src/scene/devices/probes/state.ts": 4,
  "src/scene/devices/stent/fit.ts": 1,
  "src/scene/devices/stent/stent-build.ts": 5,

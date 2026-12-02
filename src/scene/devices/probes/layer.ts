@@ -58,14 +58,18 @@ export class ProbeLayer {
     } else if (s.endoscope.place && !on(s.endoscope.on)) {
       // a scope a slide's procedure stood at its station fades out where it stands (2D parkMs), never walking back up the esophagus
       e = this.scope.leave(dt);
-    } else e = this.scope.update(dt, on(s.endoscope.on), s.endoscope.mode, s.endoscope.station, s.endoscope.u, s.endoscope.needle, this.env.eus?.() ?? null, now, !!s.endoscope.place, s.endoscope.site, this.env.screen?.reduceMotion?.() ?? false);
+    } else {
+      const sc = s.endoscope, still = this.env.screen?.reduceMotion?.() ?? false;
+      e = this.scope.update(dt, on(sc.on), sc.mode, sc.station, sc.u, sc.needle, this.env.eus?.() ?? null, now, !!sc.place, sc.site, still);
+    }
     this.publishPlace(on(s.endoscope.on) && !drive && !s.endoscope.place && s.endoscope.mode === 'scope', s.endoscope.site);
     if (this.env.screen) this.writeLabels(s.doppler.edge, s.doppler.seg);
     return a || f || e;
   }
 
-  /** Tells the Tests card where the scope has got to (useScope.placed), so its round picture waits for the scope: the site once the scope stands there, null on the way. A scope that is not travelling on the figure (the card's scope is off, the
-   *  figure is off the body, a slide's placed scope, the EUS run) never makes the card wait: the card's own site is what it shows. */
+  /** Tells the Tests card where the scope has got to (useScope.placed), so its round picture waits for the scope: the site once the scope stands there, null on the way. A scope
+   *  that is not travelling on the figure (the card's scope is off, the figure is off the body, a slide's placed scope, the EUS run) never makes the card wait: the card's own
+   *  site is what it shows. */
   private publishPlace(travelling: boolean, site: ScopeSite): void {
     const placed = travelling ? this.scope.placedSite() : site;
     if (useScope.getState().placed !== placed) useScope.getState().setPlaced(placed);
