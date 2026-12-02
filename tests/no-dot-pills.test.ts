@@ -82,7 +82,7 @@ test('no chart frame draws a capsule (a rectangle rounded to half its height) ro
 // Small round marks (a dot bullet, a hollow ring before words, a numbered circle, a row of pips): any rule that rounds a box of 26 px or less to a circle on a class the app makes.
 // Each is either listed here as a control or a figure mark with its reason, or it is retired (humanized.css must name it). A new one fails.
 const ROUND_ALLOWED: Record<string, string> = {
-  '.cl-lead-dot': 'the callout leader\'s anchor on the figure', '.sw': 'on/off switch knob (the one switch, surface/Switch.tsx)',
+  '.cl-lead-dot': 'the callout leader\'s anchor on the figure', '.sw': 'on/off switch knob (the one switch, Switch, surface/Row.tsx)',
   '.sl-start': 'slider thumb', '.info-i': 'the info button\'s "i"', '.look-spin': 'a spinner',
   '.sh-waitcue': 'a spinner', '.bt-tick': 'the Over time "What to graph" tick circle, owner-picked (graph-rows mock A, 24 Nov; docs/approved/timeline-chart.md)', '.pz-prail-dot': 'the owner-picked step rail (mock A)', '.pz-prail-at': 'the step rail\'s play button (mock A)', '.sh-toast': 'excluded: the notes redesign',
 };

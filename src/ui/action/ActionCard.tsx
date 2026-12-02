@@ -34,7 +34,7 @@ import { glideHeight } from '../surface/height-glide.ts';
 import { cardKeys } from './card-keys.ts';
 import { aboutLead, layoutOf, type Block, type Placed } from './card-order.ts';
 import { usePanelShell } from '../surface/wire.ts';
-import { Switch } from '../surface/Switch.tsx';
+import { Switch } from '../surface/Row.tsx';
 
 // ── the number keys: the card's first nine controls, in the order the card lists them (a slider takes the focus so the arrow keys move it), and its Remove: card-keys.ts ──
 export { triggerCardVerb, removeFromCard, cardIsOpen, focusCardVerb } from './card-keys.ts';
