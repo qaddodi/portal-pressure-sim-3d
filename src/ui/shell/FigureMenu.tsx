@@ -10,15 +10,16 @@ import { runFeature } from './features.ts';
 import { figureRowsOwner } from './room.ts';
 import { useUi } from '../ui-store.ts';
 import { setFigureSwitch, setStainPick, stainOfFigure, STAIN_ID } from './figure-switch.ts';
+import { showRows, ROW_LABEL, type ShowRowId } from './show-rows.ts';
+import type { ViewId } from './views.ts';
 
-// One Show menu in every view (owner, 1 Dec 2026, "1B 2a 3a 4a 5a"; docs/approved/show-menu.md): the collateral routes in Anatomy and Circuit,
-// the lobule's overlays in Lobule and Sinusoid. The flow arrows and the labels are set once in Settings (settings/LabelsGroup.tsx). The switches keep their owners (figure-switch.ts).
-// The lobule's stain is one pick under them, Gross, H&E, Trichrome or Reticulin (owner, 1 Dec 3:55 PM and 4:11 PM; docs/approved/reticulin.md).
-const ICON: Record<string, string> = { 'Collateral routes': 'route', 'Zones 1 to 3': 'zones', Lymph: 'lymph', Bile: 'bile' };
-const KEY: Record<string, string> = { 'Collateral routes': 'collaterals', 'Zones 1 to 3': 'zones', Lymph: 'lymph', Bile: 'bile' };
+// One Show menu in every view (owner, 1 Dec 2026, "1B 2a 3a 4a 5a"; docs/approved/show-menu.md). What it holds in a view is show-rows.ts's one table: the collateral routes in Anatomy and Circuit,
+// the lobule's overlays in the Lobule, nothing in the Sinusoid. The flow arrows and the labels are set once in Settings (settings/LabelsGroup.tsx), and a row at the foot says so (owner, 2 Dec 2026).
+// The lobule's stain is one pick under the switches, Gross, H&E, Trichrome or Reticulin, only where the stain pill is not up (show-rows.ts; owner, 2 Dec 2026: "yes").
+const ICON: Record<string, string> = { collaterals: 'route', zones: 'zones', lymph: 'lymph', bile: 'bile' };
 export const STAIN_TITLE = 'Stain';
 
-/** The lobule's stain: one pick of three, the hint of the one picked below it (as Settings > Flow arrows). */
+/** The lobule's stain: one pick of four, the hint of the one picked below it (as Settings > Flow arrows). */
 function StainRow() {
   const at = useShell((s) => stainOfFigure(s.figure));
   const rows = UI.menus.stain, hint = rows.find((r) => STAIN_ID[r.label] === at)?.hint;
@@ -33,34 +34,45 @@ function StainRow() {
   );
 }
 
-const BLOOD_KEYS = new Set(['chevrons', 'keyChevrons', 'chips', 'collaterals', 'labels']);
-type Row = { label: string; hint?: string };
+const BLOOD_KEYS = new Set(['collaterals']);
 const hintOf = (r: object): string | undefined => ('hint' in r ? (r as { hint: string }).hint : undefined);
 
-/** A switch row; a flow or label switch lives in the scene's own store (src/scene/blood), a lobule overlay in the shell. */
-function Switch({ label, hint }: Row) {
-  const k = KEY[label];
-  const blood = BLOOD_KEYS.has(k);
-  const on = useShell((s) => (blood ? false : (s.figure[k as 'zones'] as boolean)));
-  const bloodOn = useBlood((s) => (blood ? (s[k as 'chevrons'] as boolean) : false));
+/** A switch row; the collateral routes live in the scene's own store (src/scene/blood), a lobule overlay in the shell. The row's id is the stored switch's key. */
+function Switch({ id }: { id: Exclude<ShowRowId, 'stain'> }) {
+  const label = ROW_LABEL[id], hint = hintOf([...UI.menus.blood, ...UI.menus.lobule].find((r) => r.label === label) ?? {});
+  const blood = BLOOD_KEYS.has(id);
+  const on = useShell((s) => (blood ? false : (s.figure[id as 'zones'] as boolean)));
+  const bloodOn = useBlood((s) => (blood ? (s[id as 'collaterals'] as boolean) : false));
   const checked = blood ? bloodOn : on;
-  const flip = () => { setFigureSwitch(k, !checked); };
+  const flip = () => { setFigureSwitch(id, !checked); };
   return (
-    <button type="button" role="switch" className="sh-row" aria-checked={checked} onClick={flip}>
-      <Icon n={ICON[label] ?? 'info'} /><span className="sh-t">{label}</span><span className="sh-sw" aria-hidden="true" />{hint && <span className="sh-d">{hint}</span>}
+    <button type="button" role="switch" className="sh-row" aria-checked={checked} onClick={() => flip()}>
+      <Icon n={ICON[id] ?? 'info'} /><span className="sh-t">{label}</span><span className="sh-sw" aria-hidden="true" />{hint && <span className="sh-d">{hint}</span>}
     </button>
   );
 }
 
-/** The rows of the Show menu for a view: the collateral routes (Anatomy, Circuit) or the lobule's overlays (Lobule, Sinusoid). The flow arrows are set in Settings (owner, 1 Dec 3:28 PM). */
-export function FigureRows({ lobule }: { lobule: boolean }) {
-  const rows: readonly Row[] = lobule ? UI.menus.lobule : UI.menus.blood;
-  const title = lobule ? UI.menus.lobule[0].section : 'On the figure';
+/** The foot of the menu: what is set once lives in Settings, and this row goes there (owner, 2 Dec 2026, "3 sure"). */
+function SettingsPointer() {
+  const [row] = UI.menus.showMore;
+  return (
+    <>
+      <div className="sh-sep" />
+      <button type="button" className="sh-row" onClick={() => useShell.getState().open('settings')}>
+        <Icon n="gear" /><span className="sh-t">{row.label}</span><I n="chev-right" className="chev" /><span className="sh-d">{row.hint}</span>
+      </button>
+    </>
+  );
+}
+
+/** The rows of the Show menu for a view, from show-rows.ts: the switches, then the stain where the pill is not up, then the pointer to Settings. Nothing for a view with no rows. */
+export function FigureRows({ view }: { view: ViewId }) {
+  const rows = showRows(view, useUi((s) => s.vp.h));
+  if (!rows.length) return null;
   return (
     <div>
-      <div className="sh-title">{title}</div>
-      {rows.map((r) => <Switch key={r.label} label={r.label} hint={hintOf(r)} />)}
-      {lobule ? <StainRow /> : null}
+      {rows.map((r) => (r === 'stain' ? <StainRow key={r} /> : <Switch key={r} id={r} />))}
+      <SettingsPointer />
     </div>
   );
 }
@@ -69,7 +81,7 @@ export function FigureRows({ lobule }: { lobule: boolean }) {
 export function FigureMenu() {
   const t = tb('btnBlood');
   const view = useShell((s) => s.view);
-  const lobule = view === 'lobule' || view === 'sinusoid';
+  const none = !showRows(view, useUi((s) => s.vp.h)).length;
   // With the bottom bar (a phone, an upright iPad) the Figure tab opens the foot sheet (LayersSheet), which holds these same rows. This top-bar copy is hidden there (2D: `.app.thumb #btnBlood
   // { display: none }`), and must not also open its own popover on `sheet === 'layers'`: both showed at once, two panels over each other (iPhone, 19 Nov 2026).
   const bottom = figureRowsOwner(useUi((s) => s.device)) === 'sheet';
@@ -82,9 +94,8 @@ export function FigureMenu() {
         title={t.title ?? undefined} onClick={() => useShell.getState().toggle('blood')}>
         <I n="layers" /><span>{label}</span><I n="chev-down" className="chev" />
       </button>
-      <Menu id="blood" label={t.title ?? label} title={label} width="m">
-        <FigureRows lobule={lobule} />
-      </Menu>
+      {/* (a view with no rows, the Sinusoid, has no menu: its button is hidden by the stylesheet, `#app.sin-focus #btnBlood`) */}
+      {none ? null : <Menu id="blood" label={t.title ?? label} title={label} width="m"><FigureRows view={view} /></Menu>}
     </>
   );
 }
@@ -93,15 +104,15 @@ export function FigureMenu() {
  *  2D: openLayersMenu. */
 export function LayersSheet() {
   const view = useShell((s) => s.view);
-  const lobule = view === 'lobule' || view === 'sinusoid';
+  const h = useUi((s) => s.vp.h);
   const [fit, turn] = UI.menus.layersPhone;
   const title = UI.menus.thumbTabs.find((x) => x.id === 'layers')?.label ?? 'Figure';
   return (
     <Menu id="layers" label={title} title={title} width="m">
       <button type="button" className="sh-row" onClick={() => { useShell.getState().close(); refitFigure(); }}><Icon n="fit" /><span className="sh-t">{fit.label}</span></button>
       {view === 'circuit' && <button type="button" className="sh-row" onClick={() => { useShell.getState().close(); runFeature('rotate', turn.label); }}><Icon n="rotate" /><span className="sh-t">{turn.label}</span></button>}
-      <div className="sh-sep" />
-      <FigureRows lobule={lobule} />
+      {showRows(view, h).length ? <div className="sh-sep" /> : null}
+      <FigureRows view={view} />
     </Menu>
   );
 }

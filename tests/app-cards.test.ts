@@ -36,7 +36,7 @@ test('the Figure tab is never disabled: 2D dims no tab, and Anatomy and Circuit 
   const bar = read('src/ui/shell/ThumbBar.tsx');
   assert.ok(!/disabled=/.test(bar), 'no tab of the thumb bar is disabled');
   const sheet = read('src/ui/shell/FigureMenu.tsx');
-  assert.match(sheet, /<FigureRows lobule=\{lobule\} \/>/, 'the sheet holds the Show rows in every view');
+  assert.match(sheet, /<FigureRows view=\{view\} \/>/, 'the sheet holds the Show rows in every view');
   assert.match(sheet, /view === 'circuit' &&/, 'and Turn upright in Circuit');
   assert.match(bar, /view === 'sinusoid' && \(t\.id === 'treat' \|\| t\.id === 'tests' \|\| t\.id === 'layers'\)\) goToView\('lobule'\)/, 'from the sinusoid view the tab first goes out to the lobule (2D outOfSin)');
 });

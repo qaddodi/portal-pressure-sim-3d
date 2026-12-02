@@ -51,6 +51,6 @@ He approved all eight recommendations of `/mnt/project-files/reviews/2026-12-01-
 
 ## 1 Dec 2026, his "5a" (docs/approved/show-menu.md)
 The empty figure's LAYERS group is now titled **Figure**. Its row opens the one Show menu where the device keeps it (the top bar's Show on a Mac or an iPad on its side, the
-foot's Figure sheet on a phone), in every view. The row says what Show holds there: "Flow arrows, Collateral routes" (Anatomy, Circuit), "Flow arrows, Zones, Lymph, Bile, Stain" (Lobule, Sinusoid).
+foot's Figure sheet on a phone), in every view. The row says what Show holds there: "Flow arrows, Collateral routes" (Anatomy, Circuit), "Zones, Lymph, Bile, Stain" (Lobule; "Zones, Lymph, Bile" where the stain pill is up; none in the Sinusoid, 2 Dec).
 
 **1 Dec 2026, 5:52 PM (his ruling on card fonts, docs/approved/type.md: "You can't use AI fonts. Just use the unified font"):** a card's own menu (right-click on the clicked vessel or organ card) names the card in Inter 600, as the card does (`.fcm-name.fcm-card`). The figure's menu (vessels, organs, the lobule, the view) keeps the display face.

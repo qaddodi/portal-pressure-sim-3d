@@ -347,10 +347,13 @@ def menu_sheet(S, x, y, w, h, tab, data, sel=None):
 
 
 def popover(S, x, y, w, title, rows, on=None, name=None):
-    h = 54 + len(rows) * 46
-    S.add(rect(x, y, w, h, 16, PAPER, RULE, extra='fill-opacity=".98"'), text(x + 20, y + 32, title.upper(), 12, 600, INK3, extra='letter-spacing=".7"'))
+    # (a menu of one group has no header: the Show menu since 2 Dec 2026)
+    top = 66 if title else 40
+    h = top - 12 + len(rows) * 46
+    S.add(rect(x, y, w, h, 16, PAPER, RULE, extra='fill-opacity=".98"'))
+    if title: S.add(text(x + 20, y + 32, title.upper(), 12, 600, INK3, extra='letter-spacing=".7"'))
     for i, (lab, hint) in enumerate(rows):
-        ry = y + 66 + i * 46
+        ry = y + top + i * 46
         S.add(text(x + 20, ry, lab, 15.5, 600 if lab == on else 500, INK), text(x + 20, ry + 17, hint, 12.5, 500, INK3))
         if lab == on and name: S.box(name, x + 12, ry - 20, w - 24, 44, 'left')
     return h
@@ -435,7 +438,7 @@ def mac(kind, d):
         return S.svg([(1, 'lens'), (2, 'lens-row')])
     if kind == 'lobule':
         chrome(S, 'Compensated cirrhosis', 'Lobule', layers=True); lobule(S, 420, 470, 250, True)
-        popover(S, 820, 76, 300, 'On the lobule', [('Zones 1 to 3', 'Portal tract to central vein'), ('Lymph', 'Where lymph forms and drains'), ('Bile', 'Where bile forms and drains'), ('Stain', 'Gross, H&E, Trichrome or Reticulin')], 'Zones 1 to 3', 'zones')
+        popover(S, 820, 76, 300, '', [('Zones 1 to 3', 'Portal tract to central vein'), ('Lymph', 'Where lymph forms and drains'), ('Bile', 'Where bile forms and drains'), ('Labels and flow arrows', 'Set once, in Settings')], 'Zones 1 to 3', 'zones')
         return S.svg([(1, 'layers'), (2, 'zones'), (3, 'fig-triad')])
     if kind == 'tests':
         chrome(S, 'Clinically significant PH', 'Circuit'); circuit(S, 70, 250, 1.12, csph)
@@ -536,7 +539,7 @@ def phone(kind, d):
         return S.svg([(1, 'lens'), (2, 'lens-row')], 20)
     if kind == 'lobule':
         phone_chrome(S, 'Compensated cirrhosis', 'Lobule', 'Figure'); lobule(S, 195, 280, 140, True)
-        popover(S, 40, 460, 330, 'On the lobule', [('Zones 1 to 3', 'Portal tract to central vein'), ('Lymph', 'Where lymph forms and drains'), ('Stain', 'Gross, H&E, Trichrome or Reticulin')], 'Zones 1 to 3', 'zones')
+        popover(S, 40, 460, 330, '', [('Zones 1 to 3', 'Portal tract to central vein'), ('Lymph', 'Where lymph forms and drains'), ('Bile', 'Where bile forms and drains'), ('Labels and flow arrows', 'Set once, in Settings')], 'Zones 1 to 3', 'zones')
         return S.svg([(1, 'tab-figure'), (2, 'zones')], 20)
     if kind in ('tests', 'ir'):
         phone_chrome(S, 'Clinically significant PH', tab='Tests'); circuit(S, 6, 140, .45, csph)

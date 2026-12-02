@@ -17,9 +17,24 @@ His words: "For flow arrows, just keep main routes as default, and move the sele
 **Settings > Flow arrows**, above Settings > Labels. **Main routes is the default**; a choice saved before this moves to Main routes once (a `flowMain` mark in the saved
 blob), and a choice made in Settings since is kept. The right-click row now reads "Collateral routes" (Anatomy, Circuit) and "Zones, Lymph, Bile, Stain" (lobule).
 
-## What Show holds
-- Anatomy, Circuit: ON THE FIGURE, Collateral routes.
-- Lobule, Sinusoid: ON THE LOBULE, Zones 1 to 3, Lymph, Bile, then Stain: one pick Gross / H&E / Trichrome / Reticulin (his 1 Dec 3:55 PM and 4:11 PM, replacing the Collagen stain (trichrome) and Reticulin stain (silver) switch rows; docs/approved/reticulin.md).
+## 2 Dec 2026: "keep it, but fix three faults" (his answers: "1. It's already hidden I believe. 2. Yes, 3. Sure. 4. Yes"; the review is in project files `mocks/show-menu/show-menu-sheet.png`)
+He kept Show in Anatomy and Circuit with Collateral routes (decision card, 2 Dec 2:04 PM ET).
+1. **A view with no rows has no Show.** The Sinusoid draws none of the lobule's layers (the lobule is depth-hidden inside it, `docs/decisions.md` 23 Nov). The top bar's button was already hidden there
+   (`#app.sin-focus #btnBlood`), as he believed, and the phone's Figure tab already leaves the sinusoid for the lobule. The one leak was the right-click menu's Figure row, which offered
+   "Zones, Lymph, Bile, Stain" in the sinusoid and opened a Show that is not there. Root: no single statement of what a view can draw. `src/ui/shell/show-rows.ts` is that table (`VIEW_ROWS`),
+   read by the popover, the phone's Figure sheet and the right-click row (`showRows`, `showWords`), so no surface offers a row the figure cannot draw there.
+2. **The stain has one home on a screen.** Where the stain pill stands (`stainPillOn`: the Lobule, 500 px high or more) Show drops its Stain row and holds three switches. Where it does not (a phone
+   held sideways) Show keeps the Stain pick. The one predicate decides both, so the stain is never in two places and never in none.
+3. **A row at the foot goes to Settings**: "Labels and flow arrows, Set once, in Settings". The button's tooltip reads "Show: layers on the figure" (it no longer claims the labels and arrows).
+4. **No section header** ("On the figure", "On the lobule") over a menu of one group. The Stain pick keeps its own small title.
+Tests: `tests/show-rows.test.ts` (the table, no Show in a view with no rows, one home for the stain at every height, the foot row), `tests/context-menu.test.ts`.
+The tutorial's lobule chapter and its drawings say the same (stain pill above the view switch; Show without Stain).
+
+## What Show holds (as of 2 Dec 2026, items 2 and 4 above applied)
+- Anatomy, Circuit: Collateral routes.
+- Lobule: Zones 1 to 3, Lymph, Bile, then (only where the stain pill is not up) Stain: one pick Gross / H&E / Trichrome / Reticulin (his 1 Dec 3:55 PM and 4:11 PM, replacing the Collagen stain (trichrome) and Reticulin stain (silver) switch rows; docs/approved/reticulin.md).
+- Sinusoid: nothing, and no Show button.
+- Every Show ends with the row to Settings.
 
 ## Rejected
 - 1A: one menu for everything, the colour lens folded into Show.

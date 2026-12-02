@@ -37,7 +37,7 @@
           "do": [
             "Open the link in Safari, Chrome, Edge or Firefox. Nothing installs. On iPhone or iPad, tap Share, then Add to Home Screen, and open the app from its icon for the full screen.",
             "Top left is the patient’s name, **Healthy** at first. It opens the menu: **Present**, **Patients** and **Histories**.",
-            "Beside it, over the figure: **Show** (what the figure draws) and the lens name with its color bar, **Pressure** at first.",
+            "Beside it, over the figure: **Show** (layers on the figure) and the lens name with its color bar, **Pressure** at first.",
             "Top right: **Treat**, **Tests** and **History**, then the gear for **Settings** and **Search**.",
             "At the foot: the play bar on the left, and the view switch: **Circuit**, **Anatomy**, **Lobule** and **Sinusoid**."
           ],
@@ -139,7 +139,7 @@
           "draw": "lobule",
           "do": [
             "Press **Lobule**. The **Show** menu now holds the lobule’s own layers.",
-            "In **Show**, turn on **Zones 1 to 3**, from portal tract to central vein. Then **Lymph** and **Bile**. Under **Stain**, pick **H&E**, then **Trichrome**, then **Reticulin**, then **Gross** again.",
+            "In **Show**, turn on **Zones 1 to 3**, from portal tract to central vein. Then **Lymph** and **Bile**. Above the view switch, the stain pill picks **H&E**, then **Trichrome**, then **Reticulin**, then **Gross** again.",
             "Tap a portal triad, a sinusoid and the central vein. Each opens a card that says what it is and what the patient is doing to it."
           ],
           "seeText": "On **Compensated cirrhosis** with the trichrome on, collagen stains blue, young collagen pale and old deep; with the reticulin the plates’ fine framework turns black and the nodules gain a black rim; and the sinusoid’s card names capillarization: the fenestrae close and collagen fills the space of Disse.",
