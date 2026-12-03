@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
 import type { EngineFrame } from '../src/engine/hales/host/protocol.d.ts';
-import { rateText, abView, riseTxt, RATE_ARROW, albuminText, albuminTip, albuminLine } from '../src/ui/tests/abdomen/model.ts';
+import { rateText, abView, dialFrame, riseTxt, RATE_ARROW, albuminText, albuminTip, albuminLine } from '../src/ui/tests/abdomen/model.ts';
+import { paletteOf } from '../src/ui/charts/palette.ts';
 
 async function frameFor(preset: string): Promise<{ frame: EngineFrame & { params: unknown } }> {
   const out: Array<{ type: string } & Record<string, unknown>> = [];
@@ -15,6 +16,8 @@ async function frameFor(preset: string): Promise<{ frame: EngineFrame & { params
   const loaded = out.find((m) => m.type === 'presetLoaded') as unknown as { params: unknown };
   return { frame: { ...(frames[frames.length - 1] as unknown as EngineFrame), params: loaded.params } };
 }
+
+const words = (f: { shapes: readonly { k: string; s?: string }[] }) => f.shapes.filter((s) => s.k === 'text').map((s) => s.s);
 
 test('a decompensated patient has ascites to tap: the litres, its grade, SAAG as serum − fluid albumin, the pressure band', async () => {
   const { frame } = await frameFor('cirr-decomp');
@@ -64,6 +67,37 @@ test('the balance is a plain "N mL/day" once there is fluid, and nothing while t
   assert.equal(rateText(0, 1.2), 'Steady');
   assert.equal(rateText(2100, 0.2), '');
   assert.equal(rateText(null, 1.2), '');
+});
+
+test('the dial is a frame (the knob and arcs, in every look): back beside the belly on Mohammad\'s ruling of 3 Dec 2026', async () => {
+  const { frame } = await frameFor('cirr-decomp');
+  const v = abView(frame.metrics, frame.params, 300)!;
+  for (const look of ['light', 'soft', 'dark', 'navy', 'black'] as const) {
+    const pal = paletteOf(look);
+    const d = dialFrame(v.iap, v.iap, 95, 160, pal);
+    assert.ok(words(d).includes(String(Math.round(v.iap))) && words(d).includes('IAP') && words(d).includes('mmHg'));
+    assert.ok(d.shapes.some((s) => (s as { key?: string }).key === 'band-ok'));
+  }
+  const high = dialFrame(24, 24, 60, 128, paletteOf('light'));
+  assert.ok(high.shapes.some((s) => (s as { key?: string }).key === 'live-danger'), 'above 20 the red arc is lit');
+  assert.ok(!dialFrame(5, 5, 60, 128, paletteOf('light')).shapes.some((s) => (s as { key?: string }).key === 'live-caution'));
+});
+
+// The dial's readout never overlaps itself (iPhone, 21 Nov: "19 mmHg is overlapping"): the unit stood at a fixed place while its size grows when the dial is drawn small, so it rode up into the digits.
+test('the dial\'s number, unit, word, key and the 12 and 20 marks keep clear of each other at every size and reading', () => {
+  type T = { k: string; s: string; x: number; y: number; size: number; key?: string };
+  for (const w of [50, 56, 60, 66, 70, 76, 90, 110]) for (const iap of [3, 12, 19, 20, 24, 30]) {
+    const f = dialFrame(iap, iap, w, Math.round((w * 128) / 76), paletteOf('light'));
+    const ts = f.shapes.filter((s) => s.k === 'text') as unknown as T[];
+    const box = (t: T) => { const hw = 0.5 * t.s.length * 0.58 * t.size, hh = 0.36 * t.size; return { l: t.x - hw, r: t.x + hw, t: t.y - hh, b: t.y + hh, n: t.key! }; };
+    const bs = ts.map(box);
+    for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
+      const a = bs[i]!, b = bs[j]!;
+      assert.ok(a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t, `w ${w}, IAP ${iap}: ${a.n} overlaps ${b.n}`);
+    }
+    const n = bs.find((b) => b.n === 'n')!, u = bs.find((b) => b.n === 'unit')!;
+    assert.ok(u.t - n.b >= 1.5, `w ${w}: a clear gap under the digits (${(u.t - n.b).toFixed(1)} px)`);
+  }
 });
 
 test('a slide\'s paracentesis says the litres removed and the albumin: 6 to 8 g per liter over 5 L, optional under it', async () => {

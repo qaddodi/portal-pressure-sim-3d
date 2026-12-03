@@ -8,7 +8,7 @@
 // finger moves.
 // @ts-ignore plain JS copied from the 2D app
 import { ownsSideways, pageGo } from '../menu/swipe.copied.js';
-import { OWNS_DRAG } from './gesture.ts';
+import { OWNS_DRAG, axisFrom } from './gesture.ts';
 // @ts-ignore plain JS copied from the 2D app
 import { releaseSpeed, carryCurve, cssCurve, D_SMALL } from '../tests/copied/ease.copied.js';
 import { follow, glide, type Glide } from '../menu/motion.ts';
@@ -85,9 +85,10 @@ export function attachTabSwipe<T>(el: HTMLElement, api: TabSwipeApi<T>): () => v
     if (e.touches.length !== 1) { end(); return; }
     const t = e.touches[0]!, dx = t.clientX - s.x, dy = t.clientY - s.y;
     if (!s.on) {
-      if (Math.hypot(dx, dy) < 8) return;
-      // (vertical: the sheet's pull, or the pane's scroll)
-      if (Math.abs(dx) < Math.abs(dy) * 1.2) { sw = null; api.untouch?.(); return; }
+      const axis = axisFrom(dx, dy);
+      if (!axis) return;
+      // (vertical: the sheet's pull, or the pane's scroll; the one axis rule, so every angle is the tabs' or the pull's)
+      if (axis === 'y') { sw = null; api.untouch?.(); return; }
       // (Caught while the last swipe is still easing: it is finished at once and the drag takes the pane over from where it is drawn, so nothing jumps by what was left to go.)
       s.carry = resting && settle ? shiftX(resting) : 0;
       settle?.();

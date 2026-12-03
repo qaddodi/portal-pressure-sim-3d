@@ -1,14 +1,17 @@
 // Tests > Ascites and paracentesis (2D instruments.js createAbdomen), built as the one instrument layout (docs/approved/instrument-layout.md, 3 Dec 2026): no head; the belly is the screen (the
-// litres, the grade and the daily balance written in it); IAP, SAAG | Fluid protein, Fluid albumin as figure rows; Serum albumin, Diuretics, Volume to drain and Albumin as settings rows; Drain the
+// litres, the grade and the daily balance written in it) with the pressure dial hugging its left side, as before the layout (Mohammad, 3 Dec 2026: the gauge returns, the belly bigger);
+// SAAG | Fluid protein, Fluid albumin as figure rows; Serum albumin, Diuretics, Volume to drain and Albumin as settings rows; Drain the
 // one primary. Its look is its own sheet, abdomen.css beside this file (docs/approved/instruments-own-look.md): a host gives the root its box and nothing else. A slide's data card shows the
 // screen alone (the belly at the size the card hands it, and a paracentesis slide's two lines under it).
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Switch } from '../../surface/Row.tsx';
 import { Button, ActionRow } from '../../surface/Button.tsx';
 import { usePaneHost } from '../Cv.tsx';
 import { fadeAttrs } from '../../fade.tsx';
-import { clock } from '../../../clock/frame.ts';
+import { clock, DOM } from '../../../clock/frame.ts';
 import { latest, useEngine } from '../../../engine/index.ts';
+import { Chart, type ChartCtx, useLookId } from '../../charts/Chart.tsx';
+import type { ChartPainter } from '../../charts/painter.ts';
 import { fmt } from '../../charts/fmt.ts';
 import { updateParams } from '../../action/params.ts';
 import { appEnv } from '../../treat/env.ts';
@@ -18,7 +21,8 @@ import { copiedOf } from '../../../decks/hp/deck.ts';
 import { balanceHold } from '../copied/balance-hold.copied.js';
 import { caseBalance } from '../../case/rate.ts';
 import { metricsOf, paramsNow } from '../frame.ts';
-import { abView, riseTxt, RATE_ARROW, WORDS, albuminTip, albuminLine, tapWords, tapPeak, tapRemoved, tapDrainL, TAP_RESERVE, type AbView } from './model.ts';
+import { reduced } from '../../a11y/motion.ts';
+import { abView, dialFrame, IAP_MAX, riseTxt, RATE_ARROW, WORDS, albuminTip, albuminLine, tapWords, tapPeak, tapRemoved, tapDrainL, TAP_RESERVE, type AbView } from './model.ts';
 import './abdomen.css';
 
 /** The litres the model drains on the slide `key` ('deck/slide') names, from the deck's chain of states (decks/hp/calc.ts): 0 until both states are in. */
@@ -88,6 +92,10 @@ export function AbdomenPane({ square, noteAside = false, tight = false }: { squa
   const [alb, setAlb] = useState(true);
   const warn = L > 5 && !alb;
   const host = usePaneHost();
+  const dialPainter = useRef<ChartPainter | null>(null);
+  const dialCtx = useRef<ChartCtx | null>(null);
+  const knob = useRef<{ shown: number; goal: number }>({ shown: NaN, goal: 0 });
+  const pal = useLookId();
   // a slide's paracentesis (Ascites 13): the litres taken off so far (the most the belly held on this slide less what it holds now) and the albumin that goes with them
   const tapping = useProc((s) => s.name === WORDS.paracentesis);
   // (the model's own litres for the slide: the state before it less its own, the two its run morphs between; the count is held to them and is the whole of them once done)
@@ -102,6 +110,27 @@ export function AbdomenPane({ square, noteAside = false, tight = false }: { squa
   const removed = tapRemoved(Number.isFinite(litres) ? peak.current - litres : 0, drainL, tapDone);
   const tap = host.slide && tapping ? tapWords(removed) : null;
   const tapOn = !!tap && removed >= 0.05;   // (the two lines hold their room from the start of the slide, and come in as the first litre goes: nothing moves)
+  // the dial is one drawing in a 76 × 128 box (2D iapDial), as wide as the sheet makes its box (--ab-dw, the belly's height × 76 / 128)
+  const dial = (c: ChartCtx, iap: number, shown: number) => dialFrame(iap, shown, c.w, Math.round(c.w * 128 / 76), c.pal);
+
+  // the knob eases round the ring to the reading (2D knobStep: D_SURFACE on the arrive curve); a still dial costs nothing
+  const goal = v ? Math.min(Math.max(0, Math.round(v.iap) || 0), IAP_MAX) : 0;
+  useEffect(() => {
+    const k = knob.current;
+    k.goal = goal;
+    if (!Number.isFinite(k.shown)) k.shown = goal;
+    const reduce = reduced();
+    const draw = () => { const c = dialCtx.current; if (c && v) dialPainter.current?.show(dial(c, v.iap, k.shown), false); };
+    if (reduce || Math.abs(k.goal - k.shown) < 0.01) { k.shown = goal; draw(); return; }
+    const h = clock.hold('ab-dial', DOM);
+    const off = clock.on('tween', (f) => {
+      k.shown += (k.goal - k.shown) * (1 - Math.exp(-Math.min(0.1, f.dt / 1000) / 0.09));
+      if (Math.abs(k.goal - k.shown) < 0.02) k.shown = k.goal;
+      draw();
+      if (k.shown === k.goal) { off(); h.release(); }
+    }, 0, { name: 'ab-dial knob' });
+    return () => { off(); h.release(); };
+  }, [goal, pal]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!v) return <p className="ctl-sub">The model is not running yet.</p>;
   // A slide's data card: the screen alone, the belly as large as the card hands it (84 px high at least), the paracentesis lines under it.
@@ -120,14 +149,21 @@ export function AbdomenPane({ square, noteAside = false, tight = false }: { squa
   }
   const fluid = v.fluid;
   const setSerum = (x: number) => updateParams((p) => { p.albumin = x; return p; }, { label: WORDS.serumAlbumin });
-  const iapSays = `${WORDS.iapKey} ${v.iapNum}${v.iapRate ? `, ${v.iapRate}` : ''}`;
-  // The parts of the one layout, in its order (screen, figures, settings, action); Ascites has no head and no line.
+  // The parts of the one layout, in its order (screen, figures, settings, action); Ascites has no head and no line. The screen is the belly with the pressure dial hugging its left side (a chart
+  // frame, the knob easing round its ring), the belly centred; the abdominal pressure is the dial's, so the figures are the tap's three numbers.
   return (
     <div className="ab" data-pane="abdomen" data-fit={noteAside ? 'aside' : tight ? 'tight' : undefined}>
-      <div className="ab-screen" data-part="screen"><Belly v={v} /></div>
+      <div className="ab-screen" data-part="screen">
+        <div className="ab-gauge">
+          <Belly v={v} />
+          <div className="ab-dial-box svg-gl-box" data-figure="" title={WORDS.dialTip}>
+            <Chart tag="ab-dial" painter={dialPainter} deps={[json]} label={`${WORDS.iapKey} ${v.iapNum}, ${v.iapWord}`}
+              build={(c) => { dialCtx.current = c; return dial(c, v.iap, Number.isFinite(knob.current.shown) ? knob.current.shown : v.iap); }} />
+          </div>
+        </div>
+      </div>
       <div className="ab-figs" data-part="figures" title={v.tapped ? undefined : v.why}>
         <dl className="ab-col">
-          <Fig k={WORDS.iap} n={v.iapV} u="mmHg" word={v.iapRate} sev={v.iapSev} title={WORDS.iapTip} label={iapSays} />
           <Fig k={WORDS.tiles[0]} n={v.saag} u={WORDS.unit} title={v.tipSaag ?? undefined} />
         </dl>
         <dl className="ab-col">

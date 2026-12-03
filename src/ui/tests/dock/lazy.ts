@@ -13,6 +13,8 @@ export const LOADERS = {
   endoscopy: () => retryImport(() => import('../endo/EndoPane.tsx')),
   fibroscan: () => retryImport(() => import('../fibro/FibroPane.tsx')),
   trials: () => retryImport(() => import('../../trials/TrialsPane.tsx')),
+  // (Ascites draws its pressure dial as a chart again, Mohammad 3 Dec 2026: the charts' code is a chunk, so the pane is one too, as every pane that draws a chart)
+  abdomen: () => retryImport(() => import('../abdomen/AbdomenPane.tsx')),
 } as const;
 type Lazy = keyof typeof LOADERS;
 export const isLazy = (id: PaneId): id is Lazy => id in LOADERS;

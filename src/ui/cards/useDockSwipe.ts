@@ -9,7 +9,7 @@ export const justDocked = () => clock.now() - lastDockEnd < CLICK_SWALLOW_MS;
 import { ownsTouch, axisStart, axisOf, axisEnd } from './swipe-own.ts';
 
 import { clock } from '../../clock/frame.ts';
-import { CLICK_SWALLOW_MS } from '../surface/gesture.ts';
+import { CLICK_SWALLOW_MS, claimedBy } from '../surface/gesture.ts';
 /** What a touch that starts on it stays its own: the slide surface's real controls (swipe-own.ts), and the wallet strip, which has its own vertical swipe. */
 const own = (t: Element | null) => ownsTouch(t) || !!t?.closest?.('.dk-strip, [data-no-dock]');
 
@@ -54,6 +54,7 @@ export function useDockSwipe(o: Opts) {
       if (!g || g.id !== e.pointerId) return;
       const dx = e.clientX - g.x, dy = e.clientY - g.y;
       if (!g.on) {
+        if (claimedBy(g.id)) { g = null; return; }   // (the figure zooms with this finger: the double tap's hold-and-slide; the gesture table's claims)
         if (axisOf(g.id, dx, dy) !== 'y') return;   // (not decided yet, or sideways: the slide's own swipe, useCardDrag)
         if (opts.current.locked?.()) { g = null; return; }
         const els = dataEls(!!opts.current.column);

@@ -29,7 +29,7 @@ html, body { height: 100%; }
 html { overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* (iOS never re-sizes text on its own) */
 body {
   margin: 0; background: var(--bg); color: var(--text);
-  font: var(--fs-14)/1.45 var(--font-ui); font-feature-settings: 'cv11', 'ss01'; font-variant-numeric: tabular-nums;
+  font: var(--t-body)/1.45 var(--font-ui); font-feature-settings: 'cv11', 'ss01'; font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow: hidden;
 }
 button, input, select { font: inherit; color: inherit; }

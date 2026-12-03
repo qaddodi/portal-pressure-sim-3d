@@ -128,7 +128,7 @@ test('what waits for the end of a slide\'s move asks the one landing signal: the
 
 test('a new patient blends in over the slide\'s own time, nothing darkens, nothing cuts (owner, 24 Nov 2026)', () => {
   const hp = src('src/decks/hp/link.ts');
-  assert.match(hp, /engine\(\)\.send\(\{ type: 'morph', snap, ms: morphMsFor\(cs\) \}\)/);
+  assert.match(hp, /sendEngine\(\{ type: 'morph', snap, ms: morphMsFor\(cs\) \}\)/);
   assert.doesNotMatch(hp, /dipIn|dipOut|dipTo/, 'no wash on a slide change');
   const dm = src('src/ui/talk/deck-model.ts');
   assert.doesNotMatch(dm, /dipIn|dipOut/);

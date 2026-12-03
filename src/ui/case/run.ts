@@ -4,7 +4,7 @@
 //    copy of it, and the record's points along the way are the course's own (the feed's replay: tests/feed.ts).
 //  - Each stop lands on the model the course kept there (History's "Show on the figure", eased in as a slide's time-lapse lands): what the figure shows at a stop is the course's, exactly.
 //  - The camera sets off for the stop's shot in the last second of the days, so it lands with them.
-import { engine, latest, onFrame, type ToWorker } from '../../engine/index.ts';
+import { sendEngine, latest, onFrame, type ToWorker } from '../../engine/index.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { timeline, getInterventionLabels } from '../timeline/index.ts';
 import type { View } from '../timeline/story-view.ts';
@@ -31,7 +31,7 @@ interface Leg { to: number; from: number; days: number; pace: Pace; endAt: numbe
 let leg: Leg | null = null;
 let replayOff: (() => void) | null = null;
 
-const send = (m: ToWorker) => { try { engine().send(m); } catch { /* the engine is not up yet */ } };
+const send = (m: ToWorker) => sendEngine(m);
 
 /** The story and the stops of a model patient's course, made from the baked course and History's entries (the page's record of live days is never read: its newest point is rewritten by each
  *  frame the model draws, so a card's numbers would differ by device, case/story.ts). */

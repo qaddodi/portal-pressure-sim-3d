@@ -38,8 +38,7 @@ export function flipAt(f: Flip, k: number): { translate: string; scale: string }
 const put = (el: HTMLElement, t: { translate: string; scale: string }): void => { el.style.translate = t.translate; el.style.scale = t.scale; };
 
 /** What a Tests pane draws its pictures in: the charts' boxes (2D `.chart-box`: profile, over time, doppler, HVPG, FibroScan),
- * the Over-time beat card, and any box an instrument marks `data-figure` (the scope's disc, endo.css). (The belly's dial went with the
- * one instrument layout, 3 Dec 2026: the abdominal pressure is a figure row.) */
+ * the Over-time beat card, and any box an instrument marks `data-figure` (the scope's disc, endo.css; the belly's dial, back beside the belly on Mohammad's ruling of 3 Dec 2026). */
 export const FIGURES = '.dock-pane.active :is(.chart-box, [data-figure])';
 
 /** `data-figure-glide` on a figure while it eases: a box that reads its own height from its rect (Cv.tsx) waits for it to end. */

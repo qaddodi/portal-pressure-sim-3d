@@ -5,7 +5,7 @@ import type { Move } from '../deck/presenter-machine.ts';
 import { ownsTouch, axisStart, axisOf, axisEnd } from './swipe-own.ts';
 
 import { clock } from '../../clock/frame.ts';
-import { CLICK_SWALLOW_MS, isControl } from '../surface/gesture.ts';
+import { CLICK_SWALLOW_MS, claimedBy, isControl } from '../surface/gesture.ts';
 /** What the recogniser reads of a pointer event (a window's and a React card's both fit). */
 interface Pe { clientX: number; clientY: number; timeStamp: number; pointerId: number; pointerType: string; target: EventTarget | null; isPrimary?: boolean }
 
@@ -59,6 +59,7 @@ export function useCardDrag(o: Opts) {
       if (!g || g.id !== e.pointerId || !g.touch) return;
       const dx = e.clientX - g.x, dy = e.clientY - g.y;
       if (!g.on) {
+        if (claimedBy(g.id)) { st.current = null; return; }   // (the figure zooms with this finger: the gesture table's claims)
         if (axisOf(g.id, dx, dy) !== 'x' || !opts.current.can(dx)) return;
         g.on = true; if (opts.current.stays?.(dx)) g.cards = []; else { const keep = opts.current.keeps(dx); g.cards = opts.current.cards().filter((c) => !(c.data ? keep.data : keep.words)); }
         try { g.el?.setPointerCapture?.(e.pointerId); } catch { /* (the touch is gone) */ }

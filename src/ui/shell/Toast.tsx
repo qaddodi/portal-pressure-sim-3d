@@ -4,6 +4,7 @@ import { useShell, anyShellPanel } from './store.ts';
 import { setFootNote } from './foot-note.ts';
 import { useActionRoom } from '../action/action-room.ts';
 import { D_SMALL, EASE_ARRIVE } from '../motion.ts';
+import { TOAST_DOWN_PX, TOAST_SIDE_PX } from '../surface/gesture.ts';
 
 /** How long the old words take to fade before the new ones fade in; the box then eases to the new words' width (transform only: its width is read from the ResizeObserver, never from layout). */
 export const TOAST_SWAP_MS = 120;
@@ -82,7 +83,7 @@ export function Toast() {
     <div ref={el} className="sh-toast" data-glass role="status" aria-live="polite" data-on={!!t} data-tone={view.tone} data-action={label ? '' : undefined} data-swap={swap ? '' : undefined}
       onPointerEnter={() => useShell.getState().holdToast(true)} onPointerLeave={() => useShell.getState().holdToast(false)}
       onPointerDown={(e) => { down.current = { x: e.clientX, y: e.clientY }; }}
-      onPointerUp={(e) => { const d = down.current; down.current = null; if (d && (e.clientY - d.y > 18 || Math.abs(e.clientX - d.x) > 40)) useShell.getState().dismissToast(); }}
+      onPointerUp={(e) => { const d = down.current; down.current = null; if (d && (e.clientY - d.y > TOAST_DOWN_PX || Math.abs(e.clientX - d.x) > TOAST_SIDE_PX)) useShell.getState().dismissToast(); }}
       onClick={(e) => { if (!(e.target as Element).closest?.('.sh-toast-act')) useShell.getState().dismissToast(); }}>
       <span>{m ? <><b>{m[1]}</b> <span className="sh-toast-more">{m[2]}</span></> : <b>{view.text}</b>}</span>
       {label && <button type="button" className="sh-toast-act" tabIndex={t ? 0 : -1} onClick={() => { const a = useShell.getState().toast?.action; if (a) { a.run(); useShell.getState().dismissToast(); } }}>{label}</button>}
