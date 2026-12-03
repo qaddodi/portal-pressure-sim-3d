@@ -574,7 +574,6 @@
  "src/ui/debug/selfcheck/rules-figure.ts": 1,
  "src/ui/debug/selfcheck/rules-fit.ts": 8,
  "src/ui/debug/selfcheck/rules-motion.ts": 1,
- "src/ui/debug/selfcheck/rules-wording.ts": 1,
  "src/ui/debug/sr-only.ts": 4,
  "src/ui/debug/watch/motion-rules.ts": 12,
  "src/ui/debug/watch/mount.ts": 2,
