@@ -43,3 +43,11 @@ His words: "A looks good" (S1, 2 Dec, 9:41 PM Eastern), then "Do what you recomm
 - **Differences from the mocks:** with no crosshair the title row reads the window's right edge (the mocks showed a held crosshair); the pages crossfade and the head eases shut (a still picture cannot show it); the upright iPad gets A too, as it runs the same compact code.
 - **Not chosen (mocks only):** S1 B (the Chart with a Story sheet raised over it), S5 (a solid card instead of the approved glass), S6 (plain event names: his clinical call), S7 to S12.
 - Tests: `tests/chart-home.test.ts` (which sizes get the pages and which the side column), `tests/bigtime.test.ts`, `tests/chart-one-clock.test.ts`, `tests/chart-one-number.test.ts`.
+
+## Cut-off words in a short lane (approved by Mohammad, 3 Dec 2026)
+
+His pick on the card "When a chart lane is too short for 'CSPH 10' and 'Bleed risk 12', what should show?": **"Taller lane for its words"**.
+- A lane with cut-offs (HVPG and PPG: "CSPH 10", "Bleed risk 12"; shunt, platelets, MAP, varix, encephalopathy risk, stiffness) is at least as tall as its words need (`cutsNeed`, `bigtime/frame.ts`): every cut-off line keeps its full word, under its line where that fits in the lane, else over it, never with any dotted line through it and never in the lane's title row. The words are the approved ones, unchanged.
+- The cost he accepted: on a phone fewer lanes fit at once, and the ones left out are said under the axis ("N more chosen: no room, turn one off"). On the sideways iPhone 18 Pro the chart shows pressures and the HVPG lane (80 px); before, it showed pressures, a 34 px HVPG lane with no room for its words, and ascites.
+- Rejected: "Short numbers at line end" (10 and 12 alone at each line's end) and "Line alone where no room" (the build in `883e68c1`, where a short lane's dotted lines stood without their words).
+- Tests: `tests/bigtime.test.ts` (every cut-off line keeps its word and none runs through a word, every look, width and height, with and without a crosshair).

@@ -105,6 +105,36 @@ const toneInk = (pal: Palette, t: Tone): Rgba => (t === 'change' ? pal.tok('text
 
 interface LaneSpec { id: LaneId; ms: readonly Measure[]; max: number; ticks: readonly number[]; tickWords?: (v: number) => string; cuts: readonly { v: number; word: string; below?: boolean; ink: 'text-2' | 'text-3' | 'danger' }[]; fill?: boolean; zone?: boolean }
 
+type Cut = LaneSpec['cuts'][number];
+/** Where each cut-off's word stands in a lane of height h whose top is t (cuts lowest first; null where it has no clear place). A word under its line stays inside its lane
+ *  (in a short lane "CSPH 10" stood on the axis's own words, 2 Dec); where the room under its line is too short it stands over its line, never pressed up onto it (on a sideways
+ *  iPhone the dotted line ran through "CSPH 10", 3 Dec). A word over its line that meets another goes under it where that fits. No cut-off line of its lane, its own or
+ *  another's, runs through a word. A word that only grazes the one under it stands up to half a line higher (an iPhone's "Large varix 5 mm" over "Varix seen 2.5 mm"). */
+export const cutPlaces = (s: Pick<LaneSpec, 'cuts' | 'max'>, t: number, h: number, fs: number): { cut: Cut; at: [number, number, number] | null }[] => {
+  const Y = (v: number) => t + h - v / s.max * (h - TITLE_H), said: [number, number][] = [];
+  return [...s.cuts].sort((a, b) => a.v - b.v).map((cut) => {
+    // (the word's box stands 4.6 px clear of its line at any text size: 15 and 5 px at 12 px, the place the words had; a fixed 15 put an iPad's 18 px word on its own line)
+    const under = Y(cut.v) + 4.6 + fs * BASELINE_EM, over = Y(cut.v) - 3.4 - fs * (1 - BASELINE_EM), fitsUnder = under <= t + h - 3;
+    const sides = (cut.below ? [under, over] : [over, under]).filter((c) => c !== under || fitsUnder);
+    const place = (c: number): [number, number, number] | null => {
+      let cy = c, y0 = cy - fs * BASELINE_EM, y1 = y0 + fs;
+      const hits = () => said.find(([a, b]) => y0 < b + 1 && a < y1 + 1);
+      const hit = hits(), up = hit ? y1 + 1 - hit[0] : 0;
+      if (hit && up <= fs * 0.5) { cy -= up; y0 -= up; y1 -= up; }
+      return hits() || s.cuts.some((o) => Y(o.v) > y0 - 1 && Y(o.v) < y1 + 1) ? null : [cy, y0, y1];
+    };
+    const at = sides.map(place).find((q) => q != null) ?? null;
+    if (at) said.push([at[1], at[2]]);
+    return { cut, at };
+  });
+};
+/** The height a lane needs so every cut-off keeps its whole word, clear of every cut-off line and below the lane's title row (owner, 3 Dec: "Taller lane for its words"); 0 with no cut-offs */
+export const cutsNeed = (s: Pick<LaneSpec, 'cuts' | 'max'>, fs: number): number => {
+  if (!s.cuts.length) return 0;
+  for (let h = 34; h < 600; h += 2) if (cutPlaces(s, 0, h, fs).every((p) => p.at && p.at[1] >= TITLE_H - 2)) return h;
+  return 600;
+};
+
 const niceMax = (m: number, floor: number, step: number): number => Math.max(floor, Math.ceil((m * 1.12) / step) * step);
 /** the HVPG lane's ticks: every 5 mmHg, every 10 when the lane is tall (a decompensated patient reads above 20) */
 const hvpgTicks = (max: number): number[] => { const st = max > 30 ? 10 : 5; return Array.from({ length: Math.floor(max / st) + 1 }, (_, i) => i * st).filter((t) => t <= max - 2); };
@@ -349,27 +379,37 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const chosen = ORDER.map((id) => specOf(id, inp, (k) => peaks.get(k) ?? 0)).filter((s): s is LaneSpec => !!s);
   const medRows = meds.length, medsH = medRows ? medRows * MED_H + 6 : 0;
   // how many lanes the box holds: each 60 px or more, a title and a line at the very least (34 px, closer together); the lanes that would not fit are left out and said, never cut off at the foot
+  // (a lane with cut-offs is at least as tall as its words need, cutsNeed: owner, 3 Dec, "Taller lane for its words"; a lane that would not fit at that height is left out and said)
+  const need = new Map(chosen.map((c) => [c, cutsNeed(c, fs)]));
   const fit = (ax: number) => {
-    const avail = H - top - medsH - ax, roomy = 60 * chosen.length + GAP * (chosen.length - 1) <= avail, gap = roomy ? GAP : 10, floor = roomy ? 60 : 34;
-    const cap = Math.max(1, Math.floor((avail + gap) / (floor + gap)));
-    const kept = new Set([...chosen].sort((a, b) => KEEP.indexOf(a.id) - KEEP.indexOf(b.id)).slice(0, cap));
-    return { avail, gap, floor, specs: chosen.filter((c) => kept.has(c)), left: chosen.length - Math.min(cap, chosen.length) };
+    const avail = H - top - medsH - ax, roomy = chosen.reduce((a, c) => a + Math.max(60, need.get(c)!), 0) + GAP * (chosen.length - 1) <= avail;
+    const gap = roomy ? GAP : 10, floor = roomy ? 60 : 34;
+    const kept = new Set<LaneSpec>();
+    let used = -gap;
+    for (const c of [...chosen].sort((a, b) => KEEP.indexOf(a.id) - KEEP.indexOf(b.id))) {
+      const hc = Math.max(floor, need.get(c)!);
+      if (kept.size && used + gap + hc > avail) continue;
+      kept.add(c); used += gap + hc;
+    }
+    return { avail, gap, floor, specs: chosen.filter((c) => kept.has(c)), left: chosen.length - kept.size };
   };
   // the note that some chosen lanes were left out has a line of its own under the axis words (it used to print over the last lane)
   let axH = axH0, fitted = fit(axH);
   if (fitted.left > 0) { axH = axH0 + 18; fitted = fit(axH); }
   const { avail, gap, floor, specs, left } = fitted;
   const nL = Math.max(1, specs.length);
-  const free = Math.max(floor * nL, avail - gap * (nL - 1)), wsum = specs.reduce((a, s) => a + WEIGHT[s.id], 0) || 1;
+  // (a box shorter than one lane's need holds that one lane at the box's height: its words keep only the places that are clear)
+  const fl = specs.map((s) => Math.max(floor, Math.min(need.get(s)!, avail)));
+  const free = Math.max(fl.reduce((a, b) => a + b, 0), avail - gap * (nL - 1)), wsum = specs.reduce((a, s) => a + WEIGHT[s.id], 0) || 1;
   let y = top + medsH;
   // each lane takes its weighted share, but never under the floor: a lane that would be short is held at the floor and the rest share what is left
   // (root cause of a 20 px EKG lane when many lanes are chosen)
   const hs = specs.map((s) => (specs.length ? free * WEIGHT[s.id] / wsum : free)), held = new Set<number>();
   for (let it = 0; it < specs.length; it++) {
-    const low = hs.findIndex((h, i) => !held.has(i) && h < floor - 1e-9);
+    const low = hs.findIndex((h, i) => !held.has(i) && h < fl[i]! - 1e-9);
     if (low < 0) break;
-    held.add(low); hs[low] = floor;
-    const left = free - floor * held.size, w = specs.reduce((a, s, i) => (held.has(i) ? a : a + WEIGHT[s.id]), 0) || 1;
+    held.add(low); hs[low] = fl[low]!;
+    const left = free - [...held].reduce((a, i) => a + fl[i]!, 0), w = specs.reduce((a, s, i) => (held.has(i) ? a : a + WEIGHT[s.id]), 0) || 1;
     specs.forEach((s, i) => { if (!held.has(i)) hs[i] = left * WEIGHT[s.id] / w; });
   }
   const geoLanes = specs.map((s, i) => { const h = hs[i]!, g = { s, t: y, h }; y += h + gap; return g; });
@@ -410,27 +450,11 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     }
     // a cut-off's word stands only where it touches no other cut-off's word, and in the title row only right of the title's words (said once the titles are laid, below): in a
     // short lane the lower cut-off, the first one crossed, keeps its word and the other is its dashed line alone (3 Dec audit #11: "Bleed risk 12" was printed over "CSPH 10")
-    const said: [number, number][] = [];
-    for (const cut of [...g.s.cuts].sort((a, b) => a.v - b.v)) {
+    for (const { cut, at } of cutPlaces(g.s, g.t, g.h, fs)) {
       const ink = cut.ink === 'danger' ? inkOf(pal, 'danger') : cut.ink === 'text-2' ? t2 : t3;
       shapes.push({ k: 'line', x1: L, y1: Y(cut.v), x2: W - R, y2: Y(cut.v), pen: pen(pal.alpha(ink, 0.75), 1, { dash: [2, 4] }) });
-      // (a word under its line stays inside its lane: in a short lane "CSPH 10" stood on the axis's own words, 2 Dec; where the room under its line is too short it stands
-      // over its line, never pressed up onto it: on a sideways iPhone the dotted line ran through "CSPH 10", 3 Dec. A word over its line that meets another goes under it
-      // where that fits. No cut-off line of its lane, its own or another's, runs through a word: where neither side is clear, its dashed line stands alone)
-      const under = Y(cut.v) + 15, over = Y(cut.v) - 5, fitsUnder = under <= g.t + g.h - 3;
-      const sides = (cut.below ? [under, over] : [over, under]).filter((c) => c !== under || fitsUnder);
-      const place = (c: number): [number, number, number] | null => {
-        let cy = c, y0 = cy - fs * BASELINE_EM, y1 = y0 + fs;
-        const hits = () => said.find(([a, b]) => y0 < b + 1 && a < y1 + 1);
-        // (a word that only grazes the one under it stands up to half a line higher, still beside its own line: an iPhone's "Large varix 5 mm" over "Varix seen 2.5 mm")
-        const hit = hits(), up = hit ? y1 + 1 - hit[0] : 0;
-        if (hit && up <= fs * 0.5) { cy -= up; y0 -= up; y1 -= up; }
-        return hits() || g.s.cuts.some((o) => Y(o.v) > y0 - 1 && Y(o.v) < y1 + 1) ? null : [cy, y0, y1];
-      };
-      const at = sides.map(place).find((p) => p != null);
-      if (!at) continue;
-      said.push([at[1], at[2]]);
-      cutWords.push({ g, cy: at[0], y0: at[1], s: cut.word, ink });
+      // (where no place is clear, its dashed line stands alone: the lane's height, cutsNeed, is what keeps that from happening while the box holds the lane at all)
+      if (at) cutWords.push({ g, cy: at[0], y0: at[1], s: cut.word, ink });
     }
   }
   // the x axis
@@ -573,7 +597,11 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     blockText(W - R - 4, c.cy, w, 'end');
   }
   // the note for lanes left out: its own line under the axis words, centred under the plot
-  if (left > 0) say({ x: L + plotW / 2, y: bottom + axH0 + 11, s: `${left} more chosen: no room, turn one off`, color: t3, anchor: 'middle', halo: false });
+  // (where the whole note is wider than the card, an upright iPad's 18 px words in a narrow window, it keeps its first part: nothing runs off the card)
+  if (left > 0) {
+    const full = `${left} more chosen: no room, turn one off`, s = measure(full, fs, 400) <= W - 8 ? full : `${left} more chosen: no room`;
+    say({ x: Math.min(Math.max(L + plotW / 2, measure(s, fs, 400) / 2 + 4), W - measure(s, fs, 400) / 2 - 4), y: bottom + axH0 + 11, s, color: t3, anchor: 'middle', halo: false });
+  }
   // event words
   for (const p of placed) {
     const ink = toneInk(pal, p.e.tone), weight = p.e.tone === 'change' ? 600 : 500;

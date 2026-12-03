@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { marksOf, isMed, type EntryIn } from '../src/ui/bigtime/marks.ts';
 import { valueAt, tickStep, pointsIn, drawsLine, type Series } from '../src/ui/bigtime/record.ts';
 import { buildData, baseName } from '../src/ui/bigtime/data.ts';
-import { bigFrame, stripFrame, leadOf, TITLE_H, fitTicks, lineRuns, type BigIn } from '../src/ui/bigtime/frame.ts';
+import { bigFrame, stripFrame, leadOf, TITLE_H, fitTicks, lineRuns, cutsNeed, type BigIn } from '../src/ui/bigtime/frame.ts';
 import { measure } from '../src/ui/charts/measure.ts';
 import { before, isTips, tipsFacts, readingsAt } from '../src/ui/bigtime/facts.ts';
 import { paceOf, scaleFor, scaleWord } from '../src/ui/bigtime/pace.ts';
@@ -454,15 +454,10 @@ test('every measure draws in every look and width on its own lane, with its own 
       const { words } = judge(frame, look);
       assert.equal(geo.lanes.map((l) => l.id).join(), 'p,spl,plt,asc,shunt,co,bp,hr,vx,he,habr', `${look} ${w}`);
       // (every cut-off says its word where there is room; on a phone's width a word that would stand over its lane's title row (its name, the moment's reading), or over the cut-off
-      // word under it, is its dashed line alone: 3 Dec audit #11, "High 0.45" was printed across "HE risk (model) 0.31" and "Large varix 5 mm" across "Varix seen 2.5 mm";
-      // and so is a word the other cut-off's dotted line would run through: a phone's 53 px varix lane has its two lines 10 px apart, under a 12 px word, 3 Dec)
+      // word under it, would be its dashed line alone: 3 Dec audit #11, "High 0.45" was printed across "HE risk (model) 0.31" and "Large varix 5 mm" across "Varix seen 2.5 mm")
       const cutWords = ['Platelets 150', 'Low liver flow 75%', 'Large shunt 30%', 'MAP 65', 'Large varix 5 mm', 'Varix seen 2.5 mm', 'High 0.45', 'Moderate 0.2'];
-      const tight = ['High 0.45', 'Moderate 0.2', 'Large varix 5 mm', 'Varix seen 2.5 mm'];
-      for (const t of cutWords) if (!tight.includes(t)) assert.ok(words.some((x) => x.s === t), `${look} ${w}: ${t}`);
-      // (the HE lane's two lines are 14 px apart in a 53 px lane: one of its words stands, the other line's word would be run through; in a 53 px varix lane the two lines are 10 px apart, under a 12 px word, so
-      // "Varix seen 2.5 mm" is its dotted line alone, the 5 mm line would run through it)
-      assert.ok(words.some((x) => x.s === 'High 0.45' || x.s === 'Moderate 0.2'), `${look} ${w}: an HE cut-off word`);
-      if (w >= 760) assert.ok(words.some((x) => x.s === 'Large varix 5 mm'), `${look} ${w}: the large varix cut-off`);
+      // (owner, 3 Dec, "Taller lane for its words": a lane with cut-offs is tall enough for every one of its words, on every width)
+      for (const t of cutWords) assert.ok(words.some((x) => x.s === t), `${look} ${w}: ${t}`);
       const box = (x: (typeof words)[number]) => { const wd = measure(x.s, x.size, x.weight ?? 400), x0 = x.anchor === 'end' ? x.x - wd : x.anchor === 'middle' ? x.x - wd / 2 : x.x; const y0 = x.baseline === 'middle' ? x.y - x.size * 0.5 : x.baseline === 'top' ? x.y : x.y - x.size * 0.8; return { x0, x1: x0 + wd, y0, y1: y0 + x.size }; };
       for (const a of words.filter((x) => cutWords.includes(x.s))) for (const b of words) {
         // (the line-end readings right of the plot are S3's to settle, not this rule's)
@@ -641,22 +636,33 @@ test('the axis and the readings say what they are: the first day tick reads "Day
   }
 });
 
-test('root cause (a dotted cut-off line ran through "CSPH 10" on a sideways iPhone): no cut-off line passes through any word, in every look, width and height, with and without a crosshair', () => {
-  // (a cut-off word goes under its line while it fits in the lane, else over it; where neither fits clear of every cut-off line, its dashed line stands alone)
+test('root cause (a dotted cut-off line ran through "CSPH 10" on a sideways iPhone): every cut-off line keeps its word and no cut-off line passes through any word, in every look, width and height, with and without a crosshair', () => {
+  // (a cut-off word goes under its line while it fits in the lane, else over it; the lane is as tall as its words need: cutsNeed)
   const sizes: [number, number][] = [...CASES, [516, 234], [595, 272], [774, 707], [890, 506]];
   for (let h = 200; h <= 800; h += 23) for (const w of [358, 394, 516, 595, 774, 890, 1200]) sizes.push([w, h]);
   eachLook((look) => {
-    for (const [w, h] of sizes) for (const cursor of [null, 40]) {
-      const f = bigFrame(cin(h, { cursor, on: ['pv', 'wedge', 'hv', 'ivc', 'hvpg', 'ppg', 'asc', 'shunt'] }), ctxOf(look, w)).frame;
+    for (const [w, h] of sizes) for (const cursor of [null, 40]) for (const dev of ['desktop', 'phone-portrait', 'phone-landscape', 'tablet-portrait'] as const) {
+      // (each device's text size: an upright iPad's words are 18 px, and a fixed 15 px drop put "CSPH 10" on its own line there)
+      const r = bigFrame(cin(h, { cursor, on: ['pv', 'wedge', 'hv', 'ivc', 'hvpg', 'ppg', 'asc', 'shunt'] }), ctxOf(look, w, dev)), f = r.frame;
       const cuts = f.shapes.filter((s): s is Extract<typeof s, { k: 'line' }> => s.k === 'line' && s.y1 === s.y2 && !!s.pen.dash);
+      // (owner, 3 Dec, "Taller lane for its words": every cut-off line keeps its word, a lane too short for them is made taller or left out and said)
+      const said = f.shapes.filter((s): s is TextShape => s.k === 'text' && /^(CSPH|Bleed risk|Large shunt) \d/.test(s.s));
+      if (r.geo.lanes.length > 1 || h >= 300) assert.equal(said.length, cuts.length, `${look} ${dev} ${w}x${h} cursor ${cursor}: ${cuts.length} cut-off lines, words ${said.map((x) => x.s).join(', ')}`);
       for (const t of f.shapes.filter((s): s is TextShape => s.k === 'text' && !s.rot)) {
         const tw = measure(t.s.trimEnd(), t.size, t.weight ?? 400), xa = t.anchor === 'end' ? t.x - tw : t.anchor === 'middle' ? t.x - tw / 2 : t.x;
         const top = t.baseline === 'middle' ? t.y - t.size * 0.36 : t.baseline === 'top' ? t.y : t.y - t.size * 0.72;
         const foot = t.baseline === 'middle' ? t.y + t.size * 0.36 : t.baseline === 'top' ? t.y + t.size * 0.72 : t.y;
         for (const l of cuts) {
-          if (l.y1 > top + 0.5 && l.y1 < foot - 0.5 && Math.min(l.x1, l.x2) < xa + tw && Math.max(l.x1, l.x2) > xa) assert.fail(`${look} ${w}x${h} cursor ${cursor}: a cut-off line at y=${l.y1.toFixed(1)} runs through "${t.s}"`);
+          if (l.y1 > top + 0.5 && l.y1 < foot - 0.5 && Math.min(l.x1, l.x2) < xa + tw && Math.max(l.x1, l.x2) > xa) assert.fail(`${look} ${dev} ${w}x${h} cursor ${cursor}: a cut-off line at y=${l.y1.toFixed(1)} runs through "${t.s}"`);
         }
       }
     }
   });
+});
+
+test('a cut-off lane is only as tall as its words need at every text size (an upright iPad\'s 18 px words stood a fixed 15 px under their line, on it, and the HVPG lane grew to 256 px)', () => {
+  for (const max of [15, 16, 20, 24, 25]) for (const fs of [12, 14, 17.86]) {
+    const need = cutsNeed({ max, cuts: [{ v: 12, word: 'Bleed risk 12', ink: 'danger' }, { v: 10, word: 'CSPH 10', ink: 'danger', below: true }] }, fs);
+    assert.ok(need <= TITLE_H + 6 * fs, `HVPG lane to ${max} mmHg, ${fs} px words: ${need} px`);
+  }
 });
