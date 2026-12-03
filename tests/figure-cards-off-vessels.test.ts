@@ -67,7 +67,7 @@ function sweep(withVessels: boolean) {
 
 test('a mark\'s words and the split reading stand off the vessels on every slide, phone and Mac (the count only goes down)', () => {
   const now = sweep(true), before = sweep(false);
-  assert.ok(now.cards > 150, `${now.cards} cards judged (${now.splits} splits)`);
+  assert.ok(now.cards > 100, `${now.cards} cards judged (${now.splits} splits)`);
   assert.ok(now.on.length < before.on.length, `the vessels are read: ${now.on.length} cards on a vessel, ${before.on.length} without`);
   // (165 of 202 stood on a vessel before; the rest are the big split cards beside a node with no clear place within reach)
   assert.ok(now.on.length <= 25, `${now.on.length} of ${now.cards} cards still on a vessel (${before.on.length} before): ${now.on.slice(0, 10).join('; ')}`);

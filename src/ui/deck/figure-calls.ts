@@ -100,6 +100,11 @@ const pinsOf = (organs: readonly { id: string }[]): string[] => organs.map((o) =
  *  'wedge' is the slide's own colour for the wedged pressure and the sinusoids (the amber of its words and its equation). */
 const CALLOUT_TONES: Readonly<Record<string, string>> = { treat: 'treat', note: 'note', wedge: 'wedge' };
 
+/** A stent placed on the slide (the model's own flag, one source). */
+export const stentOn = (id: string, params: Reads['params']): boolean => (id === 'TIPS' ? !!params?.tips?.on : id === 'DIPS' ? !!params?.dips?.on : false);
+/** The words that only name the stent ("Covered stent", "Bare stent", "Stent"): the stent's own label ("TIPS 8 mm", labels/stent-labels.ts) says it, so no second callout is invented. */
+export const isStentWord = (t: string): boolean => /^\s*((covered|bare|bare-metal|ptfe-covered)\s+)?stent\s*$/i.test(t);
+
 export function figureCalls(plan: FigurePlan, r: Reads = {}): FigureCalls {
   const fp = r.fp ?? null, notDrawn: string[] = [];
   // named vessels: the glow's (each at its own moment), the note marks' pointers are in it already
@@ -113,6 +118,8 @@ export function figureCalls(plan: FigurePlan, r: Reads = {}): FigureCalls {
   plan.marks.forEach((m, i) => {
     const text = m.clot ? clotWords(r.params?.thrombus?.[m.edges[0] ?? '']) : liveLabel(m.label, fp);
     if (!text) return;   // (a clot of 0 %: no mark at all)
+    // (a TIPS or DIPS mark stands only while that stent is placed, and a bare stent word is never a callout: the real TIPS label names the stent, from the one stent flag, easing with it)
+    if (!m.organ && m.edges[0] && (m.edges[0] === 'TIPS' || m.edges[0] === 'DIPS') && (isStentWord(text) || (r.params && !stentOn(m.edges[0], r.params)))) return;
     // (one tag per vessel: a caliper across the same vessel already says its name and size, "TIPS 8 mm"; a second "TIPS" beside it was the same words twice, two-inflows 9, audit f9a5d2e0)
     if (!m.organ && m.edges[0] && text === m.edges[0] && plan.calipers.some((c) => c.edge === m.edges[0])) return;
     const tear = !m.organ && r.bleed && m.edges.some((e) => TEAR_EDGES[r.bleed!].has(e));   // (the words stand where the blood leaves the vein, not on the vessel's middle, which is up the esophagus under the scope ring)

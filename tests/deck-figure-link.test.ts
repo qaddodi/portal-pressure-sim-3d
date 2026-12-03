@@ -67,7 +67,7 @@ test('each field lands as scene calls: the ones that draw something draw it, the
     if (has(s, 'spot')) { bump('spot'); assert.ok(c.marked.length || c.pins.length, `${id}: spot stands nothing out`); }
     if (has(s, 'normalOutline')) { bump('normalOutline'); assert.ok(c.normalSpleen, `${id}`); }
     if (has(s, 'ripple')) { bump('ripple'); assert.ok(c.notDrawn.some((x) => x.startsWith('ripple')), `${id}: ripple is accounted for`); }
-    if (has(s, 'mark') || has(s, 'marks')) { bump('mark'); assert.ok(c.cards.some((k) => k.kind === 'mark') || p.marks.length === 0 || c.notDrawn.length, `${id}: marks draw nothing`); }
+    if (has(s, 'mark') || has(s, 'marks')) { bump('mark'); assert.ok(c.cards.some((k) => k.kind === 'mark') || p.marks.every((m) => (m.edges[0] === 'TIPS' || m.edges[0] === 'DIPS') && /stent/i.test(m.label)) || c.notDrawn.length, `${id}: marks draw nothing`); }
     if (has(s, 'callout')) { bump('callout'); assert.ok(c.cards.some((k) => k.id === 'callout'), `${id}: callout draws no card`); }
     if (has(s, 'sites')) {
       bump('sites');
