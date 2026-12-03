@@ -190,7 +190,7 @@ function edgeCard(e: Edge): Card {
     kicker = portalSide ? 'Vein · portal system' : 'Vein · systemic';
     if (HEP_VEIN[id]) kicker = 'Hepatic vein';
     verbs.push(narrow, clot, doppler, shunt);
-    if (id === 'SV_CONF' || id === 'SV_MID' || id === 'V_SPL') verbs.push({ type: 'link', label: 'Spleen', icon: 'vessel', run: (a) => a.select({ type: 'organ', id: 'spleen' }) });
+    if (id === 'SV_CONF' || id === 'SV_MID' || id === 'V_SPL') verbs.push({ type: 'link', label: 'Spleen', icon: 'spleen', run: (a) => a.select({ type: 'organ', id: 'spleen' }) });
   }
   // The TIPS and the DIPS open their own test, beside Doppler: Tests › IR › TIPS on this stent (a quiet word).
   if (id === 'TIPS' || id === 'DIPS') {
@@ -237,8 +237,8 @@ function liverVerbs(): Verb[] {
     read('L/min', (env) => flowNum(qOf(env, EI.PV_TRUNK!) * 0.06), 'Portal'),
     read('L/min', (env) => flowNum(qOf(env, EI.A_HEP!) * 0.06), 'Arterial'),
     CIRRHOSIS,
-    { type: 'button', id: 'lobule', label: 'Open the lobule', short: 'Lobule', icon: 'zones', opens: 'lobule', run: (a) => a.feature('view:lobule', 'Open the lobule') },
-    { type: 'button', id: 'fibroscan', label: 'FibroScan', short: 'FibroScan', icon: 'probe', run: (a) => { a.feature('fibroscan', 'FibroScan'); } },
+    { type: 'button', id: 'lobule', label: 'Open the lobule', short: 'Lobule', icon: 'lobule-hex', opens: 'lobule', run: (a) => a.feature('view:lobule', 'Open the lobule') },
+    { type: 'button', id: 'fibroscan', label: 'FibroScan', short: 'FibroScan', icon: 'fibroscan', run: (a) => { a.feature('fibroscan', 'FibroScan'); } },
   ];
 }
 function organCard(id: string): Card | null {
@@ -257,7 +257,7 @@ function organCard(id: string): Card | null {
         sl('tr', 'tr', 'Tricuspid regurgitation', 'TR', 0, 1, 0, 'Systolic backflow into the right atrium: large v-waves reach the liver.'),
         sl('pericardial', 'pericardial', 'Pericardial constraint', 'Constriction', 0, 1, 0, 'Constrictive pericarditis limits filling.'),
         // On every patient's heart card; it starts at Not pregnant (0 weeks), so no patient changes until it is moved.
-        { type: 'slider', id: 'gestation', key: 'gestation', label: 'Pregnancy', icon: 'clock', min: 0, max: 40, step: 1, def: 0, format: weeks, get: (p) => p.gestation || 0, set: (p, v) => { p.gestation = v; }, hist: 'Pregnancy', info: PREGNANCY_INFO },
+        { type: 'slider', id: 'gestation', key: 'gestation', label: 'Pregnancy', icon: 'calendar', min: 0, max: 40, step: 1, def: 0, format: weeks, get: (p) => p.gestation || 0, set: (p, v) => { p.gestation = v; }, hist: 'Pregnancy', info: PREGNANCY_INFO },
         read('L/min', ({ f }) => fmt(f.metrics.co as number, 1), 'CO'),
       ] };
   }

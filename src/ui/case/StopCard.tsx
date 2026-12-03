@@ -38,7 +38,7 @@ function Look({ items }: { items: readonly CaseLook[] }) {
         {items.map((l) => (
           <li key={`${l.tool}:${l.label}`}>
             <button type="button" onClick={() => openLook(l)}>
-              <Icon n={LOOK_ICON[l.tool] ?? 'gauge'} /><span className="cs-lt">{l.label}</span><span className="cs-lw">{lookSide(l.tool)}</span>
+              <Icon n={LOOK_ICON[l.tool] ?? 'view'} /><span className="cs-lt">{l.label}</span><span className="cs-lw">{lookSide(l.tool)}</span>
             </button>
           </li>
         ))}

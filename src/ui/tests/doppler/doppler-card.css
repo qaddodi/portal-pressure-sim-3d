@@ -13,7 +13,7 @@ html:root #app .t-card .instrument-view.dop .dop-modes .dop-mode-opt { color: va
 html:root #app .t-card .instrument-view.dop .dop-modes .dop-mode-opt[aria-pressed="true"] { color: var(--text); }
 @media (hover: hover) { html:root #app .t-card .instrument-view.dop .dop-modes .dop-mode-opt:not([aria-pressed="true"]):hover { color: var(--text-2); } }
 /* ⇅ and the sweep window: quiet words in the third ink (the chosen state of ⇅ is full ink); the clock is one ink, not the leftover toward/away gradient of 2D's colour chip */
-html:root #app .t-card .instrument-view.dop .dop-tint i.ic { background-image: none; opacity: 1; }
+html:root #app .t-card .instrument-view.dop .dop-tint .ic { background-image: none; opacity: 1; }
 
 /* ── the figures: ruled rows, two columns, three rows (Speed, Max, Trough | Pulsatility, CI or RI, the usual speed); the stent's three places take the same rows ── */
 html:root #app .t-card .instrument-view.dop .dop-stats { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, 24px); column-gap: 22px; row-gap: 0; padding: 0; border-top: 0; }

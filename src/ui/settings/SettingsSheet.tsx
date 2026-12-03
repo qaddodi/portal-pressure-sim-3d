@@ -33,7 +33,7 @@ import { FromReadings, FR_WORDS, openFromReadings, warmFromReadings } from '../r
 import { useTalkOn } from '../../state/deck.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 
-const ICON: Record<string, string> = { 'Send feedback': 'mail', Help: 'help', 'Enter full screen': 'fullscreen', 'Blur effect': 'layers', 'Sharp while moving': 'layers', 'Keyboard shortcuts': 'grid', 'Advanced physiology': 'sliders', 'Show frame rate': 'gauge', 'Show frame breakdown': 'gauge', 'Reset everything…': 'reset' };
+const ICON: Record<string, string> = { 'Send feedback': 'mail', Help: 'help', 'Enter full screen': 'fullscreen', 'Blur effect': 'glass', 'Sharp while moving': 'motion', 'Keyboard shortcuts': 'keyboard', 'Advanced physiology': 'sliders', 'Show frame rate': 'frames', 'Show frame breakdown': 'frames', 'Reset everything…': 'reset' };
 const SWITCH: Record<string, 'blur' | 'sharpMoving' | 'keys' | 'showFps' | 'showBreakdown'> = { 'Blur effect': 'blur', 'Sharp while moving': 'sharpMoving', 'Keyboard shortcuts': 'keys', 'Show frame rate': 'showFps', 'Show frame breakdown': 'showBreakdown' };
 
 function Switch({ row }: { row: Row }) {
@@ -116,7 +116,7 @@ function CaptureRow() {
   return (<>
     <MenuItem icon="camera" label={CAPTURE.row} kb={touch ? null : '⌥⇧S'} title={CAPTURE.hint} onClick={() => { void import('../capture/capture.ts').then((m) => m.captureScreen({ settle: true })); }} />
     <RecordRow touch={touch} />
-    {talk ? <MenuItem icon="grid" label={CAPTURE.deckRow} title={CAPTURE.deckHint} onClick={() => { void import('../capture/capture-deck.ts').then((m) => m.captureThisDeck()); }} /> : null}
+    {talk ? <MenuItem icon="deck" label={CAPTURE.deckRow} title={CAPTURE.deckHint} onClick={() => { void import('../capture/capture-deck.ts').then((m) => m.captureThisDeck()); }} /> : null}
   </>);
 }
 

@@ -7,7 +7,7 @@
 @media (hover: hover) { .ib { --hv-bg: var(--surface-3); } .ib:hover::before { opacity: 1 } .ib:hover { color: var(--text); } }
 .ib:disabled { opacity: .35; cursor: default; background: transparent; }
 .ib[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
-.ib :is(svg, .ic), .btn :is(svg, .ic), .modes :is(svg, .ic), .chev { width: var(--ic-m); height: var(--ic-m); stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .ib .ic, .btn .ic, .modes .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
+.ib :is(svg, .ic), .btn :is(svg, .ic), .modes :is(svg, .ic), .chev { width: var(--ic-m); height: var(--ic-m); stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 12px;
   border: 1px solid var(--border); background: var(--surface); border-radius: var(--r-control); cursor: pointer;
@@ -166,7 +166,7 @@
 .ctl.changed .ctl-val { color: var(--accent-ink); }
 .ctl-sub { font-size: var(--fs-12); color: var(--text-3); line-height: 1.45; }
 .info-i { width: 16px; height: 16px; border: 0; background: transparent; padding: 0; cursor: help; color: var(--text-3); display: grid; place-items: center; border-radius: 50%; }
-.info-i :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; } .info-i .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
+.info-i :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; }
 @media (hover: hover) { .info-i:hover { color: var(--text); } }
 /* The visible dot stays 16px; an invisible ring around it makes a 44px tap target. */
 .info-i { position: relative; flex: none; }
@@ -179,7 +179,7 @@
 .info-open > .ac-info { grid-template-rows: 1fr; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .ac-info { transition: none; } }
 .reset-btn { width: 18px; height: 18px; border: 0; background: transparent; padding: 0; cursor: pointer; color: var(--accent); display: grid; place-items: center; border-radius: 4px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
-.reset-btn :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .reset-btn .ic { -webkit-mask-image: url("../brand/icons/icons-s.png"); mask-image: url("../brand/icons/icons-s.png"); background-color: currentColor; }
+.reset-btn :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ctl.changed .reset-btn { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
 /* (The info button's invisible ring reaches 14 px, over the left 10 px of Reset, so a tap on Reset's left half opened the explanation: Reset starts clear of the ring and has a ring of its own.) */
 @media (pointer: coarse) {
@@ -234,7 +234,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .drug .dn { font-weight: 600; font-size: var(--fs-14); display: flex; justify-content: space-between; align-items: center; }
 .drug .dd { font-size: var(--fs-12); color: var(--text-3); line-height: 1.35; }
 .drug .dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--border-strong); display: grid; place-items: center; }
-.drug .dot :is(svg, .ic) { width: var(--ic-mark); height: var(--ic-mark); stroke: var(--light-ink); stroke-width: 2.6; fill: none; opacity: 0; } .drug .dot .ic { -webkit-mask-image: url("../brand/icons/icons-b.png"); mask-image: url("../brand/icons/icons-b.png"); background-color: var(--light-ink); }
+.drug .dot :is(svg, .ic) { width: var(--ic-mark); height: var(--ic-mark); stroke: var(--light-ink); stroke-width: 2.6; fill: none; opacity: 0; }
 .drug[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); }
 .drug[aria-pressed="true"] .dot { background: var(--accent); border-color: var(--accent); }
 .drug[aria-pressed="true"] .dot :is(svg, .ic) { opacity: 1; }
@@ -260,7 +260,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .card .d { font-size: var(--fs-14); color: var(--text-2); line-height: 1.5; }
 .card .meta { font-size: var(--fs-12); color: var(--text-3); font-weight: 500; display: flex; gap: 8px; align-items: center; }
 .card .meta .done { color: var(--ok-ink); display: inline-flex; align-items: center; gap: 4px; }
-.card .meta :is(svg, .ic) { width: var(--ic-mark); height: var(--ic-mark); stroke: currentColor; stroke-width: 2.4; fill: none; } .card .meta .ic { -webkit-mask-image: url("../brand/icons/icons-b.png"); mask-image: url("../brand/icons/icons-b.png"); background-color: currentColor; }
+.card .meta :is(svg, .ic) { width: var(--ic-mark); height: var(--ic-mark); stroke: currentColor; stroke-width: 2.4; fill: none; }
 .vitals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--hairline); border: 1px solid var(--hairline); border-radius: var(--r-card); overflow: hidden; }
 .vitals > div { background: var(--surface); padding: 8px 12px; }
 .vitals .lbl { color: var(--text-3); font-size: var(--fs-12); font-weight: 600; letter-spacing: .04em; }
@@ -299,7 +299,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .menu-group + .menu-group { margin-top: 4px; padding-top: 4px; box-shadow: 0 -1px 0 var(--hairline); }   /* (a hairline between groups, drawn by a shadow: no extra box to lay out) */
 .menu-group > .menu-title { padding-top: 6px; }
 @media (pointer: coarse) { .menu-item { min-height: 40px; } }   /* (a finger's 40 px: these rows were 36.3 px) */
-.menu-item :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--text-2); } .menu-item .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
+.menu-item :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--text-2); }
 .layers-pop { width: min(360px, calc(100vw - 16px)); }
 .layers-pop .menu-title { display: flex; align-items: baseline; justify-content: space-between; }
 .layers-pop .menu-title .kb { font-size: var(--fs-12); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-3); }
@@ -360,7 +360,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .why-pop.as-sheet.as-sheet { height: auto; overflow: hidden auto; overscroll-behavior: contain; }   /* (the card is in the page before its scrim, so the scrim is laid just under it) */
 .why-pop header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
 .why-pop h3 { margin: 0; font-size: var(--fs-14); font-weight: 600; display: flex; align-items: center; gap: 8px; }
-.why-pop h3 :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: var(--accent); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .why-pop h3 .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: var(--accent); }
+.why-pop h3 :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: var(--accent); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .why-pop .sentence { font-size: var(--fs-14); line-height: 1.6; color: var(--text); }
 .why-pop .formula { margin-top: 12px; }
 .why-pop .ib { width: 28px; height: 28px; margin: -4px -4px 0 0; }
@@ -406,7 +406,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 /* The Guide's three notes: they say something and do nothing, so they have no border, no pointer and no lift on hover (they were drawn as buttons). */
 .entry { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--r-sheet); background: var(--surface-2); text-align: left; }
 .entry .eic { width: 34px; height: 34px; border-radius: var(--r-card); display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
-.entry .eic :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .entry .eic .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
+.entry .eic :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .entry .t { font-weight: 600; font-size: var(--fs-14); }
 .entry .d { font-size: var(--fs-14); color: var(--text-2); line-height: 1.5; }
 /* Each group lists down its columns (a grid read zigzag across them: Space, [ ], then Step, Z). */

@@ -163,7 +163,7 @@ export function Timeline({ phone }: { phone: boolean }) {
             <I n={running ? 'pause' : lapse ? 'playlapse' : 'play'} />
           </button>
         </div>
-        <button type="button" className="ib tl-restart" aria-label={pb.controls[1]} title={PLAY_TITLES.restart} onClick={() => { void restartPatient(); }}><I n="reset" /></button>
+        <button type="button" className="ib tl-restart" aria-label={pb.controls[1]} title={PLAY_TITLES.restart} onClick={() => { void restartPatient(); }}><I n="restart" /></button>
       </div>
       <span className="tl-time" aria-live="off"><span className="tl-t-long">{time}</span><span className="tl-t-short" aria-hidden="true">{time}</span></span>
       <div className="tl-jumps">

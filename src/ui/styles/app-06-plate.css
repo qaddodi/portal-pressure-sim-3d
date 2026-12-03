@@ -102,7 +102,7 @@
    Instruments share the figure column, independent of the patient panel. No floating windows
    or mobile scrim; container queries adapt each instrument to its own available width. */
 .measure-launch { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 11px; border: 1px solid var(--hairline); border-radius: var(--r-control); background: var(--surface); color: var(--text-2); cursor: pointer; font: 600 var(--fs-14) var(--font-ui); position: relative; }
-.measure-launch :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); fill: none; stroke: currentColor; stroke-width: 1.6; } .measure-launch .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
+.measure-launch :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); fill: none; stroke: currentColor; stroke-width: 1.6; }
 .measure-launch[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; }
 /* A vessel tapped while the Tests card is shut: the button takes the accent colour until it is opened (no badge dot). */
 .measure-launch.ping { color: var(--accent-ink); }
@@ -473,7 +473,7 @@
 .dop-tint[aria-pressed="true"] i { opacity: 1; }
 .dop-inv i { width: auto; height: auto; background: none; font-style: normal; line-height: 1; }
 .dop-sweep { justify-content: flex-start; gap: 8px; width: 68px; flex: 0 0 68px; padding-inline: 10px; font-variant-numeric: tabular-nums; }
-.dop-sweep :is(svg, .ic) { width: 14px; height: 14px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .8; } .dop-sweep .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
+.dop-sweep :is(svg, .ic) { width: 14px; height: 14px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
 .dop-sweep-label { flex: 0 0 24px; text-align: left; }
 .dop-btns { display: flex; gap: 4px; flex: none; }
 .dop-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; flex: 1 1 0; min-height: 0; }

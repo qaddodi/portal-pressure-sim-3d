@@ -235,6 +235,6 @@ test('the Doppler\'s CSS: the dock card\'s own rules re-scoped to the Tests card
   assert.match(css, /\.t-card \.dop-speed \.dop-range \{ display: block/, 'the Speed tile carries its usual range');
   assert.ok(!/instrument-workspace|\.side\b|#app/.test(css.split('\n').slice(2).join('\n')), 'nothing of the dock\'s own layout');
   const pane = readFileSync(new URL('../src/ui/tests/doppler/DopplerPane.tsx', import.meta.url), 'utf8');
-  for (const w of ['dop-band dop-band-caps', 'dop-bm', 'dop-bc', 'dop-g-zero', 'dop-g-lo', 'dop-g-hi', 'chart-box dark dop-box', 'dop-lbl', 'I n="clock"']) assert.ok(pane.includes(w), `the pane has 2D's ${w}`);
+  for (const w of ['dop-band dop-band-caps', 'dop-bm', 'dop-bc', 'dop-g-zero', 'dop-g-lo', 'dop-g-hi', 'chart-box dark dop-box', 'dop-lbl', 'I n="timer"']) assert.ok(pane.includes(w), `the pane has 2D's ${w}`);
   assert.ok(!/t-seg/.test(pane), 'the display switch is 2D\'s text switch, not the Tests card\'s pill');
 });

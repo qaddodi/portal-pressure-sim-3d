@@ -288,7 +288,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .st-word.warn { color: var(--caution-ink); }
 .st-word.rev { color: color-mix(in srgb, var(--flow-reversed) 85%, var(--text)); }
 .st-word.bad { color: var(--danger-ink); }
-.mi-ic { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .mi-ic.ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
+.mi-ic { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* The figure's own buttons (Fit, turn) ride above the sheet instead of under it. */
 .stage-fit, .stage-rotate, .stage-clock { translate: 0 calc(-1 * var(--sheet-h, 0px)); transition: translate var(--d-small) var(--ease); }
 
@@ -342,7 +342,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .brand { cursor: pointer; }
 .pal-btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 12px; border: 1px solid var(--border); border-radius: var(--r-card); background: var(--surface-2); color: var(--text-3); font: 500 var(--fs-14) var(--font-ui); cursor: pointer; min-width: 0; }
 @media (hover: hover) { .pal-btn { --hv-bd: var(--border-strong); --hv-bw: 1px; } .pal-btn:hover::before { opacity: 1 } .pal-btn:hover { color: var(--text-2); } }
-.pal-btn :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 1.7; } .pal-btn .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
+.pal-btn :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 1.7; }
 .pal-btn kbd, .pal kbd { font: 500 var(--fs-12) var(--font-mono); color: var(--text-3); border: 1px solid var(--border); border-radius: var(--r-control); padding: 1px 4px; background: var(--surface); }
 @media (max-width: 1100px) { .pal-l, .pal-btn kbd { display: none; } .pal-btn { width: 34px; padding: 0; justify-content: center; } }
 
@@ -390,7 +390,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 @media (forced-colors) { .look-chip, .look-half, .look-card { forced-color-adjust: none; } .look-tile[aria-pressed="true"] .look-chip { outline: 2px solid Highlight; outline-offset: 2px; } }
 .fs-hint { display: block; padding: 4px 12px 8px; font-size: var(--fs-12); line-height: 1.4; color: var(--text-3); }   /* (the iPhone's full-screen hint: a <small> inside 14 px text came out at 11.7 px, flush with the menu's edge) */
 .menu-credit .mc-link { display: inline-flex; align-items: center; gap: 2px; color: var(--accent-ink); font-weight: 600; text-decoration: none; }
-.menu-credit :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 2; } .menu-credit .ic { -webkit-mask-image: url("../brand/icons/icons-s.png"); mask-image: url("../brand/icons/icons-s.png"); background-color: currentColor; }
+.menu-credit :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 2; }
 .menu-credit { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-radius: calc(var(--r-sheet) - 8px); font-size: var(--fs-12); color: var(--text-2); text-decoration: none; }
 .menu-credit b { font-weight: 600; color: var(--text); }
 .menu-credit:focus-visible { background: var(--surface-2); }
@@ -455,7 +455,7 @@ button.finding { cursor: pointer; }
 .order-chip .oc-t::before { content: attr(data-t); position: absolute; inset: 0; color: var(--text); opacity: 0; pointer-events: none; transition: opacity var(--d-small) var(--ease); }
 @media (hover: hover) { .order-chip:not(:disabled):hover .oc-t::before { opacity: 1; } }
 .order-chip .oc-dot { flex: none; width: 16px; height: 16px; display: grid; place-items: center; border-radius: 5px; box-shadow: inset 0 0 0 1.5px var(--border-strong); transition: none; }
-.order-chip .oc-dot :is(svg, .ic) { width: 12px; height: 12px; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-dasharray: 24; stroke-dashoffset: 24; opacity: 0; transition: opacity var(--d-small) var(--ease); } .order-chip .oc-dot .ic { -webkit-mask-image: url("../brand/icons/icons-b.png"); mask-image: url("../brand/icons/icons-b.png"); background-color: var(--accent); }
+.order-chip .oc-dot :is(svg, .ic) { width: 12px; height: 12px; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-dasharray: 24; stroke-dashoffset: 24; opacity: 0; transition: opacity var(--d-small) var(--ease); }
 .order-chip[aria-pressed="true"] { font-weight: 600; } .order-chip[aria-pressed="true"]:not(:disabled) .oc-t::before { opacity: 1; }   /* (a drug that is on reads heavier as well as ticked: the tick alone was a small thing to find) */
 /* (1 Nov: an off drug shows its empty box, so a row reads as something to tick; on, the box takes the accent and the
    tick draws itself in, stroke by stroke, rather than appearing whole.) */
@@ -485,7 +485,7 @@ button.finding { cursor: pointer; }
 .order-btn .ac-ic { transition: opacity var(--d-small) var(--ease); }
 .order-btn[data-on] .ac-ic { opacity: 0; }
 .order-btn .ob-on { position: absolute; left: 8px; top: 50%; translate: 0 -50%; width: var(--ic-s); height: var(--ic-s); display: grid; place-items: center; pointer-events: none; }
-.order-btn .ob-on :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-dasharray: 24; stroke-dashoffset: 24; opacity: 0; transition: opacity var(--d-small) var(--ease); } .order-btn .ob-on .ic { -webkit-mask-image: url("../brand/icons/icons-b.png"); mask-image: url("../brand/icons/icons-b.png"); background-color: var(--accent); }
+.order-btn .ob-on :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-dasharray: 24; stroke-dashoffset: 24; opacity: 0; transition: opacity var(--d-small) var(--ease); }
 .order-btn[data-on] .ob-on :is(svg, .ic) { opacity: 1; stroke-dashoffset: 0; }
 .order-btn .ac-ic { flex: none; }
 .ob-t { display: flex; flex-direction: column; gap: 1px; font-size: var(--fs-14); font-weight: 600; line-height: 1.3; }

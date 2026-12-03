@@ -279,7 +279,7 @@ body { font-optical-sizing: auto; font-kerning: normal; }
   .pal-list.glides .pal-item.on { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .pal-list.glides .pal-item.on :is(.pal-g, .pal-t b, .pal-h) { color: HighlightText; }
   :is(.ib[aria-pressed="true"], .seg button[aria-pressed="true"], .seg button[aria-selected="true"], .instr-tab[aria-selected="true"]) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-  :is(.ib[aria-pressed="true"], .instr-tab[aria-selected="true"]) :is(:is(svg, .ic), :is(svg, .ic) *) { stroke: HighlightText; } .instr-tab[aria-selected="true"] :is(.ic, .ic *) { background-color: HighlightText; }
+  :is(.ib[aria-pressed="true"], .instr-tab[aria-selected="true"]) :is(:is(svg, .ic), :is(svg, .ic) *) { stroke: HighlightText; }
   :is(.modes button[aria-selected="true"], .um-tab[aria-selected="true"])::after { background: Highlight; }
   :focus-visible { outline: 2px solid Highlight; }
 }
@@ -287,8 +287,8 @@ body { font-optical-sizing: auto; font-kerning: normal; }
 /* Bar icons share one line weight: every outline icon in the top bar, the bottom bar, the zoom pill and the phone's tab bar
    draws a 1.4 px line whatever its size (before: 1.07 to 1.5 px), and Search matches the Settings gear beside it
    (20 px with round ends, not a 16 px glyph with square ends). Filled glyphs (pause, fast forward) carry no stroke. */
-#topbar :is(svg, .ic):not(.brand-mark), #timeline :is(svg, .ic), #zoomPill .ib :is(svg, .ic), #thumbBar :is(svg, .ic) { stroke-width: var(--ic-w-m); stroke-linecap: round; stroke-linejoin: round; } #topbar .ic:not(.brand-mark), #timeline .ic, #zoomPill .ib .ic, #thumbBar .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); }
-#topbar #btnMenu .chev, #topbar #btnBlood :is(svg, .ic), #topbar #btnLobuleLayers :is(svg, .ic), #topbar #btnLayers .chev { stroke-width: var(--ic-w-s); } #topbar #btnMenu .chev.ic, #topbar #btnBlood .ic, #topbar #btnLobuleLayers .ic, #topbar #btnLayers .chev.ic { -webkit-mask-image: url("../brand/icons/icons-s.png"); mask-image: url("../brand/icons/icons-s.png"); }
+#topbar :is(svg, .ic):not(.brand-mark), #timeline :is(svg, .ic), #zoomPill .ib :is(svg, .ic), #thumbBar :is(svg, .ic) { stroke-width: var(--ic-w-m); stroke-linecap: round; stroke-linejoin: round; }
+#topbar #btnMenu .chev, #topbar #btnBlood :is(svg, .ic), #topbar #btnLobuleLayers :is(svg, .ic), #topbar #btnLayers .chev { stroke-width: var(--ic-w-s); }
 .top-right .pal-btn :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); }
 
 /* Empty states (History, the changes list, the patient and presentation search): one look with Search's. A short

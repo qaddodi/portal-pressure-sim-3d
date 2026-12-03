@@ -165,8 +165,7 @@ for (const id of Object.keys(fx.sets)) {
 }
 
 test('every verb names an icon the app draws', async () => {
-  const src = readFileSync('src/ui/action/icons.tsx', 'utf8');   // (a .tsx cannot load here: the drawing table is read as text)
-  const hasIcon = (n: string) => new RegExp(`(^|[\\s,{])(${n}|'${n}'): '`, 'm').test(src);
+  const { hasIcon } = await import('../src/ui/shell/icon-paths.ts');   // (the app's one icon family)
   const missing = new Set<string>();
   for (const c of fx.cards) { const card = cardFor(c.sel); for (const v of card?.verbs ?? []) if ((v as J).icon && !hasIcon((v as J).icon)) missing.add((v as J).icon); }
   assert.deepEqual([...missing], []);

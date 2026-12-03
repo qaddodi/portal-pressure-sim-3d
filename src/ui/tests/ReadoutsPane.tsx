@@ -10,6 +10,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { tileStatics, vitalStatics, SYSTEMIC_CAP, type Static } from './readouts-model.ts';
 import { useTests } from './store.ts';
 import { openWhy } from '../why/store.ts';
+import { I } from '../shell/icons.tsx';
 import { bindReadouts, liveReadouts } from './readouts/runtime.ts';
 import { openFromReadings, warmFromReadings } from '../readings/FromReadings.tsx';
 import type { Out } from './readouts/live.ts';
@@ -120,7 +121,7 @@ export function ReadoutsPane(_: { narrow?: boolean }) {
       {/* (A second door to From readings, where readings live: the patient menu's top row is the first. Review U13.) */}
       <section className="rp-group rp-fr" aria-label="From readings">
         <h3 className="rp-cap">Have a patient’s numbers?</h3>
-        <button type="button" className="btn sm rp-fr-btn" onClick={() => openFromReadings()}><i className="ic ic-rewind rp-fr-ic" aria-hidden="true" /><span>Work backward from readings</span></button>
+        <button type="button" className="btn sm rp-fr-btn" onClick={() => openFromReadings()}><I n="rewind" className="rp-fr-ic" /><span>Work backward from readings</span></button>
       </section>
     </div>
   );

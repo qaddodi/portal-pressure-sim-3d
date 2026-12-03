@@ -100,7 +100,7 @@ export function AbdomenPane({ square }: { square?: number }) {
   const ctl = (
     <div className="ab-ctl">
       <div className="ab-row">
-        <I n="drop" />
+        <I n="tube" />
         <span className="ab-txt"><b>{WORDS.serumAlbumin}</b></span>
         <span className="ab-end">{v.serum != null && <Stepper label={WORDS.serumAlbumin} less={`${WORDS.serumAlbumin}: less`} more={`${WORDS.serumAlbumin}: more`} unit="g/dL" value={v.serum} min={1.5} max={5} step={0.1} dp={1} cls="ab-sa" onSet={(x) => updateParams((p) => { p.albumin = x; return p; }, { label: WORDS.serumAlbumin })} />}</span>
       </div>

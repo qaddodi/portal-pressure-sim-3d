@@ -509,7 +509,7 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
 .ab-tiles[data-empty] .ab-tile { opacity: 0; }
 .ab-tiles[data-empty] .ab-why { opacity: 1; visibility: visible; }
 .ab-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: var(--ab-row); padding: 3px 0; }
-.ab-row > :is(svg, .ic) { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--text-2); } .ab-row > .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
+.ab-row > :is(svg, .ic) { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--text-2); }
 .ab-txt { display: grid; min-width: 0; line-height: 1.3; }
 .ab-txt b { font-size: var(--fs-14); font-weight: 500; color: var(--text); }
 .ab-txt small { font-size: var(--fs-12); color: var(--text-3); transition: none; }
