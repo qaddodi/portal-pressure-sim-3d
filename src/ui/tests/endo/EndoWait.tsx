@@ -22,8 +22,8 @@ export function useScopeWait(site: ScopeSite, off: boolean): boolean {
   return want && !gaveUp;
 }
 
-export function EndoWait({ site, off }: { site: ScopeSite; off: boolean }) {
-  const on = useScopeWait(site, off);
+/** The loader itself; `on` is useScopeWait's answer, which the view also writes on the picture's box (`data-wait`) so the picture fades out under it (endo.css). */
+export function EndoWait({ on }: { on: boolean }) {
   return (
     <div className="endo-wait" data-on={on || undefined} role="status" aria-hidden={on ? undefined : true}>
       <i />

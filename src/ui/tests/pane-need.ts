@@ -33,6 +33,8 @@ export type PaneFit = { kind: 'fixed'; body: (i: NeedIn) => number } | { kind: '
 
 /** The picture's floor in every pane that flexes one: 2D's phone-sheet rule `.chart-box { flex: 1 1 0; min-height: 130px }` (app-08-cards.css, the @container ws block). */
 export const CHART_MIN = 130;
+/** The scope's disc at its floor (endo.css: `max(100px, …)` on the disc, `--endo-chrome + 100px` on its room). */
+export const SCOPE_MIN = 100;
 /** The rows that stand round a picture, in px, from 2D's own rules (font size x line height, button and chip heights) and checked
  *  against the rows of the iPhone capture 0bc14020 (390 x 844, Half 439): a row that wraps is counted at the lines it has at 375 px. */
 const ROW = {
@@ -50,8 +52,9 @@ const ROW = {
   mode: 34, report: 88,
   /** HVPG: the Measure bar, its button 40 px high and a 2 px frame */
   bar: 44,
-  /** Scope: the caption under the picture, the four readings, the Band / EUS buttons row */
-  caption: 20, reads: 40, buttons: 44,
+  /** Scope (docs/approved/instrument-layout.md, endo.css --endo-chrome): its head (the Seg, 44 + 6 on touch, and the 12 px gap under it), the screen round the disc (8, the grade line 20,
+   *  8 | 8, the position line 16, 8), the 12 px part gap, the two 24 px figure rows, 12, the action row (44) */
+  scopeHead: 50 + 12, scopeScreen: 68, partGap: 12, figures: 48, buttons: 44,
   /** Ascites: what stands round the belly at its floor (the dial's 96 px belly): the tiles, the drain's rows, the serum albumin and
    *  diuretics rows, and the gaps, measured on the capture at its 140 px belly less 44 */
   belly: 96, abdomenRows: 223,
@@ -63,7 +66,8 @@ export const NEEDS: Record<PaneId, PaneFit> = {
   profile: { kind: 'fixed', body: () => AROUND.pad + CHART_MIN + ROW.gap + ROW.legend + ROW.gap + ROW.strip },
   hvpg: { kind: 'fixed', body: () => AROUND.pad + ROW.switch + ROW.bar + ROW.gap + CHART_MIN },
   doppler: { kind: 'fixed', body: () => AROUND.pad + ROW.mode + ROW.gap + CHART_MIN + ROW.gap + ROW.report },
-  endoscopy: { kind: 'fixed', body: () => AROUND.pad + ROW.switch + CHART_MIN + ROW.gap + ROW.caption + ROW.gap + ROW.reads + ROW.gap + ROW.buttons },
+  // the head, the screen with the disc at its floor, the figures, the action (the disc gives way, never the rows: endo.css)
+  endoscopy: { kind: 'fixed', body: () => AROUND.pad + ROW.scopeHead + ROW.scopeScreen + SCOPE_MIN + ROW.partGap + ROW.figures + ROW.partGap + ROW.buttons },
   abdomen: { kind: 'fixed', body: () => AROUND.pad + ROW.belly + ROW.abdomenRows },
   // the map at its floor over the stiffness bar's words
   fibroscan: { kind: 'fixed', body: (i) => sumAround + FIBRO_MAP_MIN + stiffWordsH(i.w, i.h, i.organ, i.note) },

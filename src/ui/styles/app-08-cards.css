@@ -405,9 +405,8 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
 @container (max-height: 520px) and (max-width: 649px) {
   .dock-pane[data-pane="profile"] .chart-side .sub,
   .instrument-view[data-pane="hvpg"] .hvpg-note,
-  .instrument-view[data-pane="fibroscan"] > .ctl-sub, .dock-pane[data-pane="endoscopy"] .chart-side > .ctl-sub { display: none; }
+  .instrument-view[data-pane="fibroscan"] > .ctl-sub { display: none; }
 }
-@container (max-height: 520px) { .dock-pane[data-pane="endoscopy"] .chart-side > .ctl-sub { display: none; } }
 /* HVPG and FibroScan on a tablet or laptop: a view the dock has set to its natural height (.nat, dock.js fitHeight) so the card can fit it. */
 .instrument-workspace.float-ui .dock-pane:has(> .instrument-view.nat) { container-type: inline-size; }
 .instrument-workspace.float-ui .dock-pane > .instrument-view.nat[data-pane] { flex: none; min-height: 0; }
@@ -615,145 +614,9 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
   #app:not(.thumb) .instrument-workspace.side .ab-ctl > .ab-tg > .sw { grid-area: v; }
 }
 
-/* Scope's readings: the grade leads with its status, size and
-   wall sit side by side, red signs and bands are chips. The position label sits on the view's dark rim. */
 .chart-box.square { position: relative; container-type: inline-size; }
-.endo-pos { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-3); font: 500 var(--fs-12)/1.3 var(--font-ui); letter-spacing: .01em; }
-.endo-read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; min-width: 0; }
-.endo-read dt { font-size: var(--fs-12); font-weight: 500; color: var(--text-3); line-height: 1.3; }
-.endo-read dd { margin: 0; font-variant-numeric: tabular-nums; }
-.endo-g { grid-column: 1 / -1; }
-.endo-grade { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: var(--fs-16); color: var(--text-2); }
-.endo-grade b { font-size: 26px; font-weight: 700; line-height: 1.05; letter-spacing: -.01em; color: var(--text); }
-.endo-grade span { font-weight: 600; color: var(--text); }
-/* The grade's and the stigmata's colour ease as the varix changes (the reduced-motion rule below turns them off). */
-.endo-grade :is(b, span), .endo-chip-v { transition: none; }
-.endo-grade b:empty { display: none; }
-/* The grade's state in its own words' colour (no dot): amber or red past normal, the theme's ink when normal. */
-.endo-grade[data-sev="caution"] { --sev-ink: color-mix(in srgb, var(--caution) 80%, var(--text)); }
-.endo-grade[data-sev="danger"] { --sev-ink: var(--danger-ink); }
-.endo-grade[data-sev] :is(b, b:empty + span) { color: var(--sev-ink, var(--text)) !important; }
-/* Stigmata seen: the word in red (no dot). */
-.endo-chip.endo-red[data-on="true"] .endo-chip-v { color: var(--danger-ink); }
-.endo-tile { padding: 6px 10px; border-radius: var(--r-control); background: var(--surface-2); min-width: 0; }
-.endo-num { font-size: var(--fs-16); font-weight: 600; color: var(--text); white-space: nowrap; }
-.endo-chip { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; min-width: 0; padding: 4px 10px; border-radius: var(--r-control); border: 1px solid var(--hairline); transition: none; }
-.endo-chip dt { white-space: nowrap; }
-.endo-chip-v { margin-left: auto !important; font-size: var(--fs-14); font-weight: 600; color: var(--text); text-align: right; min-width: 0; }
-/* A chip that is on keeps its fill and gains a 3px edge drawn inside it (856bf8e), so the tile never changes size. */
-.endo-chip[data-on="true"] { border-color: transparent; box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent); }
-.endo-chip.endo-red[data-on="true"] { box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--danger) 55%, transparent); }
-@media (prefers-reduced-motion: reduce) { .endo-chip, .endo-grade :is(b, span), .endo-chip-v { transition-property: opacity; } }
-/* In a narrow card the chips each take a line, so a long red-sign reading still fits. */
-@container (max-width: 449px) {
-  .endo-chip { grid-column: 1 / -1; }
-  .endo-read { gap: 6px; }
-  .endo-tile { padding: 5px 8px; }
-  .endo-read dt { font-size: 12px; }
-}
-
-/* The scope's views (the esophagus and the stomach) share one layout that fills the card: the picture takes all the height the
-   readings leave, with its caption under it (never over it). Wider than tall: picture beside the readings;
-   taller: picture above them. */
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view { flex: 1 1 auto; min-height: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(360px, 50%)); grid-template-rows: minmax(auto, 1fr) auto auto; gap: 10px 18px; animation: crossfade var(--d-small) var(--ease); }
-/* (the view on its way out: it lies over the pane at its own padding edge, fades out, takes no room and no touch; the card never changes size) */
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view.endo-ghost { position: absolute; inset: 0; z-index: 1; padding: inherit; pointer-events: none; animation: crossfade-out var(--d-small) var(--ease) forwards; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] .chart-side { display: contents; }
-/* (the round picture waits for the figure's scope: scope-state.ts. The loader lies inside the picture's box, so the card keeps its size; the picture and the loader cross-fade, nothing pops.) */
-.endo-stage > .chart-box > .cv { transition: opacity var(--d-small) var(--ease); }
-.endo-stage > .chart-box:has(> .endo-wait[data-on]) > .cv { opacity: 0; }
-.endo-wait { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; pointer-events: none; opacity: 0; transition: opacity var(--d-small) var(--ease); }
-.endo-wait[data-on] { opacity: 1; }
-.endo-wait i { width: 30px; height: 30px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--text) 12%, transparent); border-top-color: color-mix(in srgb, var(--text) 52%, transparent); animation: pz-spin 1.1s linear infinite; }
-.endo-wait span { font: 500 var(--fs-14)/1.35 var(--font-ui); color: var(--text-2); text-align: center; min-height: 1.35em; }
-@media (prefers-reduced-motion: reduce) { .endo-wait i { animation: pz-breathe 1.6s var(--ease-move) infinite; } }
-.endo-stage { --stage-min: 150px; grid-column: 1; grid-row: 1; align-self: stretch; justify-self: stretch; min-width: 0; min-height: var(--stage-min); container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
-/* A stage held at its min-height (a short card, the comparison row showing) can report 0 for cqh, so its min stands in. */
-.instrument-workspace .endo-stage > .chart-box.square { flex: none; width: min(100cqw, max(100cqh, var(--stage-min)) - 24px); max-width: none; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read { grid-column: 2; grid-row: 1; align-self: center; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] .chart-side > :not(.endo-read) { grid-column: 1 / -1; margin: 0; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] .chart-side > .ui-b { grid-row: 2; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] .chart-side > .ctl-sub { grid-row: 3; }
-@container (max-aspect-ratio: 4 / 5) or style(--one-col: 1) {
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(auto, 1fr) auto auto auto; gap: 14px; }
-  .endo-stage { --stage-min: 180px; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read { grid-column: 1; grid-row: 2; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] .chart-side > .ui-b { grid-row: 3; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] .chart-side > .ctl-sub { grid-row: 4; }
-}
-/* A tall card spaces the readings out instead of packing them. */
-.instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read { gap: clamp(6px, 2.4cqh, 18px) 8px; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-chip { grid-column: 1 / -1; }
-/* Scope readings in the Tests card: five equal tiles with everything centred. Each tile keeps one size for
-   its name, value and small word, and its type size follows the tile's own width (never its text), so no value
-   can change a tile or overflow it. Name on top, value in the middle, one short word under it (grade size,
-   "cherry spots"). A reading past normal shows in its colour, never as a dot. */
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-self: center; width: 100%; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { position: relative; container-type: inline-size; grid-column: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 80px; padding: 9px 6px; border: 0; border-radius: 14px; background: var(--surface-2); text-align: center; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div::after { content: ''; flex: none; height: 14px; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > .endo-red { grid-column: 1 / -1; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read dt { margin: 0; font: 600 min(12px, 15cqi)/1.2 var(--font-ui); letter-spacing: .05em; text-transform: uppercase; color: var(--text-2); white-space: nowrap; text-align: center; overflow-wrap: normal; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-dt-x { display: none; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read dd { margin: 0; max-width: 100%; text-align: center; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] :is(.endo-num, .endo-chip-v, .endo-grade b, .endo-grade b:empty + span) { font: 600 min(16px, 22cqi)/1.1 var(--font-ui); letter-spacing: -.02em; white-space: nowrap; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-num { display: block; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-num small { font-size: inherit; font-weight: inherit; color: inherit; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-chip-v { margin: 0 !important; text-align: center; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-grade { display: block; text-align: center; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-grade b { display: inline; color: var(--text); }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-grade b:empty { display: none; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-grade span { position: absolute; left: 4px; right: 4px; bottom: 8px; display: block; font-size: 0; line-height: 1.2; color: var(--text-2); }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-grade span::after { content: attr(data-short); font: 500 min(12px, 15cqi)/1.2 var(--font-ui); letter-spacing: 0; white-space: nowrap; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-grade b:empty + span { position: static; font-size: min(16px, 22cqi); color: var(--text); }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-grade b:empty + span::after { content: none; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-more { position: absolute; left: 4px; right: 4px; bottom: 8px; font-size: 0; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-more:not(:empty)::after { content: 'Cherry spots'; font: 500 min(12px, 15cqi)/1.2 var(--font-ui); color: var(--text-2); white-space: nowrap; }
-/* One column (the Tests card on a laptop, a portrait card): the tiles span the card, five in a row when it is wide
-   enough, otherwise three and two (the last two each take half the row, never a lone narrow tile). */
-@container ((max-aspect-ratio: 4 / 5) or style(--one-col: 1)) {
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { grid-column: span 2; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > :nth-child(n + 4) { grid-column: span 3; }
-}
-@container (((max-aspect-ratio: 4 / 5) or style(--one-col: 1)) and (min-width: 450px)) {
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div, .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > :nth-child(n + 4) { grid-column: span 1; }
-}
-/* The button is as wide as its words need, centred; the note under it is centred too. */
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .ui-b { justify-self: center; width: auto; min-width: min(100%, 220px); max-width: 100%; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .ctl-sub { justify-self: center; text-align: center; max-width: 46ch; }
-/* The picture's square must never collapse in a short card (it did: 0 wide on a phone held sideways). */
-.instrument-workspace .endo-stage > .chart-box.square { max-width: none !important; max-height: none !important; }
-/* A short card (a phone held sideways): picture on the left, the five tiles two across on the right, the button under them. */
-@container tpane (max-height: 300px) and (min-width: 300px) {
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] { grid-template-columns: minmax(0, 1fr) minmax(0, 56%); grid-template-rows: minmax(auto, 1fr) auto; gap: 8px 14px; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read { grid-column: 2; grid-row: 1; gap: 6px; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { min-height: 38px; padding: 4px 6px; gap: 1px; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div::after, .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-grade b:not(:empty) + span, .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-more { display: none; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-pos { display: none; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] { margin-bottom: -10px; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > .endo-red { grid-column: 1 / -1; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > :nth-child(n + 4) { grid-column: auto; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > .endo-red { grid-column: 1 / -1; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .ui-b { grid-column: 2; grid-row: 2; min-width: 0; width: 100%; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .ctl-sub { display: none; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-stage { grid-column: 1; grid-row: 1 / span 2; }
-}
-/* (A phone held sideways at its shortest, 568x320: the pane is about 180 px high, so the readings and the button take a little less room, all words at 12 px or more.) */
-@container tpane (max-height: 200px) and (min-width: 300px) {
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] { gap: 4px 14px; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read { gap: 4px; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { padding: 2px 6px; }
-}
-.endo-num small { font-size: var(--fs-12); font-weight: 500; color: var(--text-2); }
-
-/* (Reduce Motion keeps the endoscopy view's crossfade: a fade is not motion, 15 Nov 2026.) */
 /* A short phone sheet (Safari's toolbar showing): the traces give up some height. */
 @container (max-height: 300px) and (max-width: 649px) {
-  .endo-stage { --stage-min: 110px; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view { row-gap: 8px; }
-  .endo-grade b { font-size: 20px; }
-  .endo-tile, .endo-chip { padding-top: 3px; padding-bottom: 3px; }
   .instrument-workspace.float-ui .dock-pane .instrument-view > .chart-box:not(.square) { min-height: 100px; }
 }
 /* Tests card: each picture keeps its own shape (Doppler and HVPG wide, FibroScan square). Its box takes the

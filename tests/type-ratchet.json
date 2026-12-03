@@ -53,10 +53,10 @@
   "s-token": 57
  },
  "src/ui/styles/app-05-presenter-cards.css": {
-  "px-size": 7,
+  "px-size": 5,
   "fs-token": 2,
-  "s-token": 60,
-  "tracking": 8
+  "s-token": 49,
+  "tracking": 1
  },
  "src/ui/styles/app-06-plate.css": {
   "px-size": 17,
@@ -69,21 +69,18 @@
   "fs-token": 3
  },
  "src/ui/styles/app-08-cards.css": {
-  "px-size": 26,
-  "fs-token": 16,
-  "weight": 1,
-  "tracking": 6
+  "px-size": 22,
+  "fs-token": 9,
+  "tracking": 2
  },
  "src/ui/styles/app-09-tests.css": {
-  "px-size": 15,
-  "fs-token": 7,
+  "px-size": 7,
+  "fs-token": 6,
   "s-token": 14,
-  "tracking": 17
+  "tracking": 11
  },
  "src/ui/styles/app-10-thumb-dock.css": {
-  "fs-token": 3,
-  "s-token": 1,
-  "tracking": 1
+  "s-token": 1
  },
  "src/ui/styles/app-11-deck-visuals.css": {
   "fs-token": 2,
@@ -95,9 +92,6 @@
  "src/ui/styles/guideline-sides.css": {
   "s-token": 6,
   "tracking": 1
- },
- "src/ui/styles/scope-card.css": {
-  "px-size": 8
  },
  "src/ui/styles/slider-row.css": {
   "px-size": 2,

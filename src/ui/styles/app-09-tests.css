@@ -70,24 +70,8 @@
 
 /* Tests card: the scope and Doppler readings as compact tiles, in the presenter data card's style (small
    uppercase name, big number with a muted unit, the state in the word's colour). Two across on a phone, more on a wider card. */
-.instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; container-type: inline-size; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read > div { flex: 1 1 76px; }
 /* Wrap by the width on offer, the last tile of a row stretching to fill it: 3 + 2 on a mid card, one row on a wide one, never a hole. */
-@container (min-width: 300px) { .instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read > div { flex-basis: 120px; } }
-@container (min-width: 500px) { .instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read > div { flex-basis: 94px; } }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read > div { grid-column: auto; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; gap: 4px; min-width: 0; min-height: 0; padding: 8px 7px; border-radius: 12px; background: var(--surface-2); border: 2px solid transparent; transition: none; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read dt { font: 600 12px/1.2 var(--font-ui); letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); overflow-wrap: anywhere; }
-.instrument-workspace .endo-num { font: 600 20px/1.05 var(--font-ui); font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: var(--text); white-space: nowrap; }
-.instrument-workspace .endo-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .3em; white-space: normal; }
-.instrument-workspace .endo-chip dt { white-space: normal; }
-.instrument-workspace .endo-num small { white-space: nowrap; font: 500 12px var(--font-ui); letter-spacing: 0; color: var(--text-3); }
-.instrument-workspace .endo-grade { gap: 2px 8px; font-size: var(--fs-14); }
-.instrument-workspace .endo-grade b:empty + span { font: 600 20px/1.05 var(--font-ui); letter-spacing: -.02em; }
-.instrument-workspace .endo-grade b { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-chip-v { margin-left: 0 !important; display: inline-flex; align-items: center; gap: .45em; text-align: left; font: 600 20px/1.05 var(--font-ui); letter-spacing: -.02em; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-chip-v[data-long] { font-size: 14px; letter-spacing: 0; line-height: 1.2; }
 /* Two narrow tiles (the readings beside the view on a phone): the numbers step down rather than leave the box. */
-@container (max-width: 260px) { .instrument-workspace .endo-num, .instrument-workspace .endo-grade b, .instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-chip-v:not([data-long]) { font-size: 18px; } .instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read > div { padding: 6px 7px; } }
 
 /* Doppler report: direction and mean are the hero; the usual range is drawn as a band with a marker. */
 /* A presenter's data card (iPad, desktop): the report is two narrow columns, so the hero direction and mean scale with the
@@ -209,7 +193,7 @@
 .pz:not(.stack):not(.low) .pz-data.has-tool .pz-tool .pz-mon .hvpg-box { height: max(132px, calc(clamp(150px, calc(24 * var(--pzh)), 280px) * var(--pz-dk, 1) * var(--pz-fit, 1))); }
 /* The header's two sizes, shared by every instrument: the reading's number, everything else small. */
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool :is(.ab-big > b, .pt-num) { font: 600 var(--pz-num)/1 var(--font-ui); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool :is(.ab-big > b small, .pt-v small, .pt-k, .pt-sev, .ab-grade, .endo-grade, .endo-grade *, .endo-chip-v, .endo-read dt) { font: 600 var(--bs)/1.25 var(--font-ui); letter-spacing: 0; white-space: nowrap; }
+:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool :is(.ab-big > b small, .pt-v small, .pt-k, .pt-sev, .ab-grade) { font: 600 var(--bs)/1.25 var(--font-ui); letter-spacing: 0; white-space: nowrap; }
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool :is(.ab-big > b small, .pt-v small) { margin-left: .3em; font-weight: 500; color: var(--text-3); }
 /* Doppler: "−12 cm/s mean" and "● Hepatofugal" over the trace. */
 /* (The waveform's name, "Phasic", "Reversed S", is the trace's caption, under it at the small size.) */
@@ -222,23 +206,6 @@
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="beats"] .pt-k { color: var(--text-2); }
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="beats"] .pt-sev { justify-self: end; }
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="beats"] .pt-box { flex: 1 0 auto; height: calc(56cqi * var(--pz-fit, 1)); min-height: 0; aspect-ratio: auto; }
-/* Scope: the grade over the picture; the picture as large as the column. */
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"]) .pz-inst { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr); align-items: baseline; gap: 6px 12px; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"]) :is(.chart-side, .endo-read) { display: contents; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"]) .endo-read > div { display: none; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"]) .endo-stage { grid-area: 3 / 1 / 4 / -1; align-self: center; width: calc(min(100cqi, calc(30 * var(--pzh))) * var(--pz-fit, 1)); margin: 0 auto; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"]) .endo-pos { display: none; }
-
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool:is([data-kind="scope"]) .endo-read dt { color: var(--text-2); letter-spacing: .04em; text-transform: uppercase; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="scope"] .endo-read > .endo-g { grid-area: 1 / 1; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="scope"] .endo-read > .endo-red { grid-area: 1 / 2; justify-self: end; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="scope"] .endo-read > .endo-red > dt { display: none; }
-/* A lesson slide's pressures (the scope's readings option): one row under the grade, the name over its number in three columns, the picture below as before. */
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="scope"] .pz-inst[data-readings] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="scope"] .pz-inst[data-readings] .endo-read > .endo-g { grid-area: 1 / 1 / 2 / 3; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="scope"] .pz-inst[data-readings] .endo-read > .endo-red { grid-area: 1 / 3; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="scope"] .endo-read > .endo-pr { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; grid-row: 2; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="scope"] .endo-more { display: none; }
 
 /* Abdomen: "7.5 L" and "● Grade 3" over the belly, drawn large. */
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="abdomen"] :is(.ab, .ab-main) { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
@@ -278,15 +245,11 @@
 .pz.low .pz-data.has-tool > .pz-tool > .pz-ghost { display: none; }
 .pz.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="fibroscan"] .fibroscan-box { height: 96px; aspect-ratio: auto; }
 .pz.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="beats"] .pt-box { height: 96px; min-height: 0; }
-.pz.low.low .pz-data.has-tool.has-tool .pz-tool:is([data-kind="scope"]) .endo-stage { width: min(30cqi, 84px); }
-.pz.low.low .pz-data.has-tool.has-tool .pz-tool:is([data-kind="scope"]) .endo-stage .chart-box.square { width: 100%; height: auto; min-height: 0; aspect-ratio: 1; max-width: none; overflow: hidden; }
-.pz.low.low .pz-data.has-tool.has-tool .pz-tool:is([data-kind="scope"]) .endo-stage .chart-box.square > canvas { width: 100%; height: 100%; }
 .pz.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="trace"] .chart-box { height: 104px; }
 .pz.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="abdomen"] .ab-belly { max-height: 104px; }
 /* (A phone's Doppler and FibroScan give way when the card is short, but by their pictures: the instrument is not zoomed, so its words
    are drawn at 12 px or more, and the fit shortens the picture's height.) */
 .pz.stack:not(.low) .pz-data.has-tool.has-tool > .pz-tool:is([data-kind="doppler"], [data-kind="fibroscan"]) { --tz: 1; zoom: 1; }
-.pz.stack:not(.low) .pz-data.has-tool.has-tool .pz-tool:is([data-kind="scope"]) .endo-stage { width: min(56cqi, 150px); }
 .pz.stack:not(.low) .pz-data.has-tool.has-tool .pz-tool[data-kind="abdomen"] .ab-belly { max-height: min(52cqi, 200px); }
 /* (An instrument card keeps its title centred like every other card: two spacers share the row's room equally, so a title too
    wide to stay centred gives way at both ends.) */
@@ -521,7 +484,6 @@
 .pz .pz-data .pz-tiles .pz-tile .pzt-vu.pct.pct.pct { column-gap: .06em; }   /* (three .pct: the rule beside an instrument, .pz-beside .pzt-vu, outranks two) */
 /* (The beat-by-beat lanes never get too flat to tell the lines apart.) */
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="beats"] .pt-box { min-height: 170px; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="scope"] .endo-read > .endo-red > dt { display: inline; }   /* (named, "Stigmata ● None", so it never reads as a second grade) */
 .pz.stack .pz-dh > span:first-child { min-width: 0; hyphens: manual; text-wrap: balance; }   /* (a phone's title: one short line where it fits, else two balanced lines, never cut with an ellipsis (a 320 px phone had shown "DOPPLER, THE ...")) */
 /* The over-time chart is drawn at its own size in pixels, in the card's small type: its box sets the size (shorter as the card fits). */
 .pz-flowtime { font-size: var(--pz-sm, var(--pz-psm, 12px)); height: var(--ft-h, max(60cqi, 15em)); min-height: 9em; }

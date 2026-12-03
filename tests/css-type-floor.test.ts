@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseCss } from './css-parse.ts';
 
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? (n === 'debug' ? [] : walk(p)) : p.endsWith('.css') ? [p] : []; });
 
@@ -31,9 +32,12 @@ test('no card style sheet sets a literal font size under 12 px outside max()/cla
 });
 
 test('the insufflation ladder lettering is 12 px and the foot row stays a fixed 36 px, so the card does not change size', () => {
-  const css = readFileSync('src/ui/styles/app-05-presenter-cards.css', 'utf8');
-  assert.match(css, /\.endo-fill-read dt \{ font: 500 12px\/1\.1/);
-  assert.match(css, /\.endo-ffoot \{[^}]*height: 36px/);
+  // (the instrument's own sheet since 3 Dec: the names are its label step, 12 px on a slide's card)
+  const rules = parseCss('endo.css', readFileSync('src/ui/tests/endo/endo.css', 'utf8'));
+  const decl = (sel: string, prop: string) => rules.find((r) => r.sel === sel && !r.ctx)?.decls.find((d) => d.prop === prop)?.value;
+  assert.equal(decl('.endo[data-fill] > *', '--endo-label'), '12px');
+  assert.ok(decl('.endo-pr > dt', 'font')?.startsWith('500 var(--endo-label)/1.1'));
+  assert.equal(decl('.endo-ffoot', 'height'), '36px');
 });
 
 import { fontPx } from '../src/scene/labels/type.ts';

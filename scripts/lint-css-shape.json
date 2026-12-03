@@ -83,7 +83,7 @@
   "box-shadow": 17
  },
  "src/ui/styles/app-05-presenter-cards.css": {
-  "border-radius": 6,
+  "border-radius": 5,
   "box-shadow": 4
  },
  "src/ui/styles/app-06-plate.css": {
@@ -95,11 +95,11 @@
   "box-shadow": 10
  },
  "src/ui/styles/app-08-cards.css": {
-  "border-radius": 8,
-  "box-shadow": 8
+  "border-radius": 7,
+  "box-shadow": 6
  },
  "src/ui/styles/app-09-tests.css": {
-  "border-radius": 4,
+  "border-radius": 3,
   "box-shadow": 2
  },
  "src/ui/styles/app-10-thumb-dock.css": {
@@ -116,9 +116,6 @@
  },
  "src/ui/styles/guideline-sides.css": {
   "border-radius": 1
- },
- "src/ui/styles/scope-card.css": {
-  "box-shadow": 2
  },
  "src/ui/styles/tests-card.css": {
   "border-radius": 3

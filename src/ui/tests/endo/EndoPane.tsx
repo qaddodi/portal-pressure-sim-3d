@@ -1,5 +1,7 @@
 // Tests > Endoscopy (2D instruments.js createEndoscopy, dock.js): the endoscopic view of the distal esophagus: the varices as the model has them (size, red wale and cherry-red marks, the bleed),
-// the bands placed and the Band (EVL) button, five readings (bands placed, grade, diameter, wall thickness, stigmata), EUS-PPG (EusPpg.tsx), and the stomach retroflexed as the second view (GastricView.tsx).
+// the bands placed and the Band (EVL) button, EUS-PPG (EusPpg.tsx), and the stomach retroflexed as the second view (GastricView.tsx). The Tests pane is the approved instrument layout
+// (docs/approved/instrument-layout.md, 3 Dec 2026): head (Esophagus | Stomach), screen (the grade and red signs over the disc, the position under it), figures (Diameter, Wall thickness |
+// Bands placed, Cherry spots), action (Band the primary, Measure EUS-PPG a text button beside it). A slide's card is docs/approved/scope-card.md. Its one stylesheet is endo.css.
 // The tab holds the scope's views only (owner, 2 Dec: Wall mechanics is gone; tests/no-wall-mechanics.test.ts).
 // The picture is a frame on the charts' shared GPU drawer (frame.ts, built from the 2D shader's own columns); it eases as the 2D scope does (motion.ts) on the one clock.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -20,10 +22,12 @@ import type { PaneProps } from '../TestsLayer.tsx';
 import { FieldMotion, OverlayMotion, scopeRatio, type ScopeIn } from './motion.ts';
 import { scopeFrame, type OverlayState } from './frame.ts';
 import { endoUnder } from './endo-under.ts';
-import { EusPpg, useEusReset } from './EusPpg.tsx';
+import { EusPpg, EusButton, useEusReset } from './EusPpg.tsx';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
 import { GastricView } from './GastricView.tsx';
-import { EndoWait } from './EndoWait.tsx';
+import { EndoWait, useScopeWait } from './EndoWait.tsx';
+import { Figures } from './parts.tsx';
+import './endo.css';
 import { useScope } from './scope-state.ts';
 import { GASTRIC_WORDS as G, siteKey, siteShown, type ScopeSite } from './gastric.ts';
 import { useSlidePin, pinnedVarix } from '../slide/pin.ts';
@@ -32,17 +36,19 @@ import { cornerWords, readingsOf, scopeOptions, type EndoOpt } from './readings.
 import { useUi } from '../../ui-store.ts';
 import { scopeFit } from '../../layout/card-size.ts';
 import { reduced } from '../../a11y/motion.ts';
-import { Button } from '../../surface/Button.tsx';
+import { ActionRow, Button } from '../../surface/Button.tsx';
 import { Seg } from '../../surface/Seg.tsx';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 const still = reduced;
 
-// fill: a slide's card (owner, 28 Nov): the picture fills the card, with the grade and the red wale marks as two words in its top corners and nothing else
+// fill: a slide's card (owner, 28 Nov): the picture fills the card, with the grade and the red wale marks as two words in its top corners and nothing else.
+// bare: the lens on the figure (ui/scope/ScopeLens.tsx): the round picture alone. Otherwise the Tests pane's screen, figures and action (EndoPane lays the head over them).
 interface ScopeViewProps {
-  square: number; opt: EndoOpt; slide: boolean; fill?: boolean; /** the view on its way out of the Tests card's view switch: it fades over the new one */ ghost?: boolean }
-export function ScopeView({ square, opt, slide, fill = false, ghost = false }: ScopeViewProps) {
+  square: number; opt: EndoOpt; slide: boolean; fill?: boolean; /** the view on its way out of the Tests card's view switch: it fades over the new one */ ghost?: boolean;
+  /** the picture alone (the lens); by default a slide's view that is not its card */ bare?: boolean }
+export function ScopeView({ square, opt, slide, fill = false, ghost = false, bare = slide && !fill }: ScopeViewProps) {
   // (the words beside the disc by the slide card's width on this screen; layout/card-size.ts scopeFit)
   const beside = useUi((s) => scopeFit(s.vp.w, s.vp.h).beside);
   useSlidePin((s) => s.n);   // (a slide's own numbers: the readings follow the state it pins)
@@ -59,6 +65,7 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false }: S
   const dirty = useRef(true), hold = useRef<{ release(): void } | null>(null), key = useRef('');
   const preset = useEngine((s) => s.presetId);
   const cv = useCv(square), host = usePaneHost();
+  const wait = useScopeWait('eso', ghost || host.slide || fill || bare);
   useEusReset(preset);
 
   const build = (c: ChartCtx) => {
@@ -102,60 +109,62 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false }: S
   const present = r?.present ?? false;
   const pal = paletteOf(look);
   void pal;
+  const [gradeWord, redWord] = cornerWords(rd);
+  const chart = <Chart tag="endo-scope" painter={painter} deps={[square, look]} label={r?.label ?? W.viewAria} readings={readingRows} build={(c) => { ctx.current = c; return build(c); }} />;
   if (fill) {
     // a slide's card (owner, 28 Nov): a head line of two words, the whole round picture, a foot line.
     // The same three rows on every scope slide, so the card is one size, and no word lies on the picture.
     // Where the card is wide enough (layout/card-size.ts scopeBeside, a function of the screen), the two words stand beside the disc instead and the head line goes (owner, 1 Dec: "Words beside
-    // the picture"); the slide's card is this markup.
-    const [gradeWord, redWord] = cornerWords(rd);
+    // the picture"); the slide's card is this markup. The host's box is .pz-inst; everything inside is endo.css.
     const left = <span className="endo-corner endo-corner-l" data-sev={rd.sev}>{gradeWord}</span>, right = <span className="endo-corner endo-corner-r" data-on={rd.redOn}>{redWord}</span>;
     return (
-      <div className={host.view + (ghost ? ' endo-ghost' : '')} data-pane="endoscopy" data-fill="" data-beside={beside || undefined}>
-        {beside ? null : <div className="endo-fhead">{left}{right}</div>}
-        <div className="endo-stage" data-fill="">
-          {beside ? left : null}
-          <div className="chart-box square" style={{ width: square, height: square }}>
-            <Cv at={cv.ref}>
-              <Chart tag="endo-scope" painter={painter} deps={[square, look]} label={r?.label ?? W.viewAria} readings={readingRows} build={(c) => { ctx.current = c; return build(c); }} />
-            </Cv>
+      <div className={host.view} data-pane="endoscopy" data-fill="">
+        <div className={'endo' + (ghost ? ' endo-ghost' : '')} data-fill="" data-beside={beside || undefined}>
+          {beside ? null : <div className="endo-fhead">{left}{right}</div>}
+          <div className="endo-stage">
+            {beside ? left : null}
+            <div className="endo-disc" style={{ width: square, height: square }}><Cv at={cv.ref}>{chart}</Cv></div>
+            {beside ? right : null}
           </div>
-          {beside ? right : null}
-        </div>
-        <div className="endo-ffoot">
-          {opt.readings
-            ? <dl className="endo-fill-read">{W.pressures.map((p, i) => <div key={p.name} className="endo-pr" title={p.title}><dt>{p.name}</dt><dd>{rd.pressures[i]}</dd></div>)}</dl>
-            : <span className="endo-pos">{W.position}</span>}
+          <div className="endo-ffoot">
+            {opt.readings
+              ? <dl className="endo-fill-read">{W.pressures.map((p, i) => <div key={p.name} className="endo-pr" title={p.title}><dt>{p.name}</dt><dd>{rd.pressures[i]}</dd></div>)}</dl>
+              : <span className="endo-pos">{W.position}</span>}
+          </div>
         </div>
       </div>
     );
   }
+  if (bare) {
+    // the lens on the figure: the round picture alone, filling it
+    return (
+      <div className={host.view} data-pane="endoscopy">
+        <div className="endo" data-bare=""><div className="endo-disc" style={{ width: square, height: square }}><Cv at={cv.ref}>{chart}</Cv></div></div>
+      </div>
+    );
+  }
+  // the Tests pane under its head (EndoPane): 2 screen, 3 figures, 6 action (docs/approved/instrument-layout.md)
   return (
-    <div className={host.view + (ghost ? ' endo-ghost' : '')} data-pane="endoscopy">
-      <div className="endo-stage">
-        <div className="chart-box square" style={host.slide ? { width: square, height: square } : undefined}>
-          <Cv at={cv.ref}>
-            <Chart tag="endo-scope" painter={painter} deps={[square, look]} label={r?.label ?? W.viewAria} readings={readingRows} build={(c) => { ctx.current = c; return build(c); }} />
-          </Cv>
-          <EndoWait site="eso" off={ghost || host.slide} />
+    <div className={'endo-body' + (ghost ? ' endo-ghost' : '')} aria-hidden={ghost || undefined}>
+      <div className="endo-screen">
+        <div className="endo-top"><span className="endo-grade" data-sev={rd.sev} title={W.gradeTip}>{gradeWord}</span><span className="endo-red" data-on={rd.redOn} title={W.redTip}>{redWord}</span></div>
+        <div className="endo-disc" data-figure="" data-wait={wait || undefined}>
+          <Cv at={cv.ref}>{chart}</Cv>
+          <EndoWait on={wait} />
         </div>
         <span className="endo-pos">{W.position}</span>
+        {ghost ? null : <EusPpg width={cv.w || square} />}
       </div>
-      <div className="chart-side">
-        {(
-          <dl className="endo-read">
-            <div className="endo-chip" data-on={rd.bands !== 0}><dt>{W.tiles.bands}<span className="endo-dt-x">{W.tiles.bandsX}</span></dt><dd className="endo-chip-v">{rd.bands}</dd></div>
-            <div className="endo-g" title={W.gradeTip}><dt>{W.tiles.grade}</dt><dd className="endo-grade" data-sev={rd.sev}><b /><span>{rd.grade}</span></dd></div>
-            <div className="endo-tile"><dt>{W.tiles.diameter}</dt><dd className="endo-num">{rd.diam}</dd></div>
-            <div className="endo-tile"><dt>{W.tiles.wall}<span className="endo-dt-x">{W.tiles.wallX}</span></dt><dd className="endo-num">{rd.wall}</dd></div>
-            {opt.readings && W.pressures.map((p, i) => <div key={p.name} className="endo-tile endo-pr" title={p.title}><dt>{p.name}</dt><dd className="endo-num">{rd.pressures[i]}</dd></div>)}
-            <div className="endo-chip endo-red" data-on={rd.redOn} title={W.redTip}><dt>{W.tiles.stigmata}</dt><dd className="endo-chip-v" data-long={rd.redOn ? '' : undefined}><span>{rd.redOn ? W.red.word : W.red.none}</span><span className="endo-more">{rd.redOn ? W.red.more : ''}</span></dd></div>
-          </dl>
-        )}
+      <Figures cols={[
+        [{ k: W.tiles.diameter, v: rd.diam }, { k: W.tiles.wall + W.tiles.wallX, v: rd.wall }],
+        [{ k: W.tiles.bands + W.tiles.bandsX, v: r ? String(rd.bands) : '—' }, { k: W.figs.cherry, v: r ? (rd.redOn ? W.figs.yes : W.figs.no) : '—' }],
+      ]} />
+      <ActionRow className="endo-act">
+        <EusButton />
         <Button kind="primary" disabled={!present} title={present ? '' : W.noBand} onClick={() => { appEnv.action({ kind: 'band' }); }}>
           <OrderIcon n="band" className="ac-ic" />{procLabel('band')}
         </Button>
-        <EusPpg width={square} />
-      </div>
+      </ActionRow>
     </div>
   );
 }
@@ -183,16 +192,22 @@ export function EndoPane({ square, options }: PaneProps & {
     return () => clock.cancel(t);
   }, [site]);
   const pick = (id: ScopeSite) => useScope.getState().askSite(id, siteKey(latest.frame, preset));
+  // a slide's data card: the esophagus alone, no head (docs/approved/scope-card.md)
+  if (slide) return <ScopeView key="scope" square={sq} opt={opt} slide={!!options} fill />;
   return (
-    <>
-      {!host.slide && (
-        // one switch for the two places the scope looks: the esophagus and the stomach retroflexed
-        <Seg className="inst-seg" label={W.switchAria} value={site} onChange={pick} options={G.choices.map(([id, label]) => ({ value: id, label }))} />
-      )}
-      {/* (the view that was open stays for one fade over the new one, then goes: the swap never pops) */}
-      {out === 'eso' && <ScopeView key="scope-out" ghost square={sq} opt={opt} slide={!!options} fill={!!options} />}
-      {out === 'gas' && <GastricView key="gas-out" ghost square={sq} />}
-      {site === 'eso' ? <ScopeView key="scope" square={sq} opt={opt} slide={!!options} fill={!!options} /> : <GastricView key="gas" square={sq} />}
-    </>
+    <div className={host.view} data-pane="endoscopy">
+      <div className="endo" data-site={site}>
+        {/* 1 Head: one switch for the two places the scope looks, the esophagus and the stomach retroflexed */}
+        <div className="endo-head">
+          <Seg className="inst-seg" label={W.switchAria} value={site} onChange={pick} options={G.choices.map(([id, label]) => ({ value: id, label }))} />
+        </div>
+        <div className="endo-views">
+          {/* (the view that was open stays for one fade over the new one, then goes: the swap never pops) */}
+          {out === 'eso' && <ScopeView key="scope-out" ghost square={sq} opt={opt} slide={false} />}
+          {out === 'gas' && <GastricView key="gas-out" ghost square={sq} />}
+          {site === 'eso' ? <ScopeView key="scope" square={sq} opt={opt} slide={false} /> : <GastricView key="gas" square={sq} />}
+        </div>
+      </div>
+    </div>
   );
 }

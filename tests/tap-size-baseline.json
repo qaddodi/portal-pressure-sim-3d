@@ -13,14 +13,6 @@
   "ipad": 26.5,
   "mouse": 18.5
  },
- "#app.thumb .instrument-workspace .dock-pane[data-pane=\"endoscopy\"] > .instrument-view[data-pane=\"endoscopy\"] .eus-panel": {
-  "phone": 2.5,
-  "ipad": 2.5
- },
- "#app.thumb .instrument-workspace .dock-pane[data-pane=\"endoscopy\"] > .instrument-view[data-pane=\"endoscopy\"] .eus-ppg .hvpg-proc-btn": {
-  "phone": 4,
-  "ipad": 4
- },
  "#app.thumb .instrument-workspace .dop-inv": {
   "phone": 26.5,
   "ipad": 26.5,
@@ -30,14 +22,6 @@
   "phone": 26.5,
   "ipad": 26.5,
   "mouse": 18.5
- },
- "#app:not(.thumb) .instrument-workspace.float-ui.side .dock-pane[data-pane=\"endoscopy\"] > .instrument-view[data-pane=\"endoscopy\"] .eus-panel": {
-  "phone": 2.5,
-  "ipad": 2.5
- },
- "#app:not(.thumb) .instrument-workspace.float-ui.side .dock-pane[data-pane=\"endoscopy\"] > .instrument-view[data-pane=\"endoscopy\"] .eus-ppg .hvpg-proc-btn": {
-  "phone": 4,
-  "ipad": 4
  },
  "#app:not(.thumb) .instrument-workspace.side .ab-dp .ab-dp-sb": {
   "mouse": 17
@@ -563,11 +547,6 @@
   "phone": 20.2,
   "ipad": 20.2,
   "mouse": 12.2
- },
- ".pz-tool[data-kind=\"scope\"] .eus-ppg .hvpg-proc-btn": {
-  "phone": 10,
-  "ipad": 10,
-  "mouse": 2
  },
  ".pz.low .pz-abb": {
   "phone": 10,

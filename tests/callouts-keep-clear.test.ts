@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { placeCards, type CardIn } from '../src/scene/labels/figure-cards.ts';
 import { calloutClaims } from '../src/scene/labels/callout-claims.ts';
 import { hits, type Box } from '../src/scene/labels/geometry.ts';
+import { parseCss } from './css-parse.ts';
 
 // iPhone audit, 21 Nov: a callout stood under the teach card (Sites stop 8, Gradients stop 11) and over the Circuit's names (Portal vein, Left hepatic vein, L kidney).
 // Root causes: (1) the sweep of places stopped a card-width or two from its point, then took "the one that covers least", under a card; (2) the Circuit's captions never read the callouts' room.
@@ -54,8 +55,11 @@ test('the Circuit\'s captions keep off the callouts as they keep off cards and b
 });
 
 test('a pressure\'s name on the scope card wraps inside its column rather than lying over its neighbour (nowrap in three equal columns did)', () => {
-  const css = readFileSync(new URL('../src/ui/deck-ui.css', import.meta.url), 'utf8');
-  assert.match(css, /\.endo-read > \.endo-pr > dt \{ white-space: normal; overflow-wrap: anywhere;/);
+  const rules = parseCss('endo.css', readFileSync(new URL('../src/ui/tests/endo/endo.css', import.meta.url), 'utf8'));
+  const decls = (sel: string) => Object.fromEntries(rules.find((r) => r.sel === sel && !r.ctx)!.decls.map((d) => [d.prop, d.value]));
+  const dt = decls('.endo-pr > dt'), col = decls('.endo-pr');
+  assert.deepEqual([dt['max-width'], dt['white-space'], dt['overflow-wrap']], ['100%', 'normal', 'anywhere']);
+  assert.deepEqual([col.flex, col['min-width']], ['1 1 0', '0'], 'three equal columns that may be narrower than a word');
 });
 
 // Hyperdynamic 4 and Kidney 9 (iPhone audit, 21 Nov): "SPLEEN" lay over "STOMACH". The solver keeps names apart where it placed them; a dot that moves afterwards (the spleen's growth) carried one over the other.

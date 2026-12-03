@@ -33,10 +33,10 @@ test('the EUS-PPG and the PPG by IR use the 2D takeover, not a clock of their ow
   const eus = readFileSync(new URL('../src/ui/tests/endo/eus-run.ts', import.meta.url), 'utf8'), ir = readFileSync(new URL('../src/ui/tests/ir/run.ts', import.meta.url), 'utf8');
   for (const src of [eus, ir]) { assert.match(src, /createTakeover/); assert.doesNotMatch(src, /\bHOLD_MS\s*=|setTimeout/); }
   const pane = readFileSync(new URL('../src/ui/tests/endo/EndoPane.tsx', import.meta.url), 'utf8');
-  // the panel is inside 2D's own .eus-ppg, whose data-state (the takeover's phase) the 2D stylesheet lays the panel over the picture by (scope-card.css)
+  // the panel is inside .eus-ppg, whose data-state (the takeover's phase) lays the panel over the scope's screen (endo.css)
   assert.match(pane, /<EusPpg /);
   const eusView = readFileSync(new URL('../src/ui/tests/endo/EusPpg.tsx', import.meta.url), 'utf8');
-  assert.match(eusView, /className="eus-ppg" data-eus="" data-state=\{phase\}/); assert.match(eusView, /className="eus-panel"/);
+  assert.match(eusView, /className="eus-ppg" data-eus="" data-state=\{phase\}[\s\S]*className="eus-panel"/);
   assert.match(readFileSync(new URL('../src/ui/tests/ir/IrPane.tsx', import.meta.url), 'utf8'), /<HandOver/);
 });
 
@@ -70,8 +70,12 @@ test('the panel keeps the 2D ratio and the words follow the phase', () => {
   assert.ok(captionOf('run', 1, rd).length > 0);
 });
 
-test('the EUS-PPG button is gone from the Scope card (the panel stays for the slides that play the run)', () => {
+test('EUS-PPG is a text button beside the primary in the Tests pane (instrument layout, 3 Dec), never its own row; a slide\'s card has none', () => {
   const eusView = readFileSync(new URL('../src/ui/tests/endo/EusPpg.tsx', import.meta.url), 'utf8');
-  assert.doesNotMatch(eusView, /<button|hvpg-proc-btn|playEus|hvpg-procs/);
-  assert.match(eusView, /className="eus-panel"/);
+  // the surface's text Button, so no row of its own and no 2D button
+  assert.match(eusView, /<Button kind="text"[^>]*onClick=\{playEus\}/);
+  const pane = readFileSync(new URL('../src/ui/tests/endo/EndoPane.tsx', import.meta.url), 'utf8');
+  assert.match(pane, /<ActionRow className="endo-act">\s*<EusButton \/>\s*<Button kind="primary"/, 'beside Band, before it');
+  const fill = pane.slice(pane.indexOf('if (fill) {'), pane.indexOf('if (bare) {'));
+  assert.doesNotMatch(fill, /EusButton|EusPpg/, 'the slide\'s card has no EUS-PPG (docs/approved/scope-card.md)');
 });

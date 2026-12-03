@@ -217,23 +217,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
 /* ── Tests card on a phone (15 Oct, Mohammad) ─────────────────────
    The scope fills the card's width (its height the room left), the band button sits right under it, and the five
    readings stand compact under the button, three and two. (The X stays on every card, as on every panel: owner, 27 Nov; a pull down closes it too.) */
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(110px, 1fr) auto auto; gap: 10px; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-stage { grid-column: 1; grid-row: 1; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-stage > .chart-box.square { width: min(100cqw, max(100cqh - 24px, var(--stage-min))); }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .ui-b { grid-row: 2; grid-column: 1; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .ctl-sub { display: none; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read { grid-column: 1; grid-row: 3; display: flex; flex-wrap: nowrap; gap: 5px; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { flex: 1 1 0; min-width: 0; min-height: 52px; padding: 6px 7px; gap: 2px; border-radius: var(--r-control); }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] :is(.endo-grade span, .endo-more) { left: 7px; right: 7px; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div::after { height: 10px; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] :is(.endo-grade span, .endo-more) { bottom: 5px; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .endo-stage { --stage-min: 110px; justify-content: flex-end; }
 /* (A phone's five readings: three and two where the pane is under 450 px, the card's own grid, so each is wide enough for its 12 px words and a number a person can read; five in a row left the values 8 to 12 px and the captions 6 to 9.) */
-@container tpane (max-width: 449px) {
-  :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
-  :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { grid-column: span 2; }
-  :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > :nth-child(n + 4) { grid-column: span 3; }
-}
 
 /* HVPG: the monitor the card's full width, the readings over it with Measure HVPG at their right (15 Oct, always in view); the steps and words under
    the monitor only at Full. */
@@ -255,27 +239,11 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
    sets .nat on the view while it measures). The pictures then take their own size: the spectrum its 1.6 shape, the
    scope's circle the card's width (at most 560 px); a window too short for that keeps the full card as before. */
 /* (the scope view fitted is always one column: picture, tiles, button; its pane is no longer tall enough for the aspect test that picks it) */
-.instrument-workspace.float-ui .dock-pane[data-pane="endoscopy"] > .instrument-view.nat[data-pane="endoscopy"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 14px; }
-.instrument-workspace.float-ui .dock-pane[data-pane="endoscopy"] > .instrument-view.nat[data-pane="endoscopy"] .endo-stage { grid-column: 1; grid-row: 1; }
-.instrument-workspace.float-ui .dock-pane[data-pane="endoscopy"] > .instrument-view.nat[data-pane="endoscopy"] .endo-read { grid-column: 1; grid-row: 2; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.instrument-workspace.float-ui .dock-pane[data-pane="endoscopy"] > .instrument-view.nat[data-pane="endoscopy"] .endo-read > div { grid-column: span 2; }
-.instrument-workspace.float-ui .dock-pane[data-pane="endoscopy"] > .instrument-view.nat[data-pane="endoscopy"] .endo-read > :nth-child(n + 4) { grid-column: span 3; }
-.instrument-workspace.float-ui .dock-pane[data-pane="endoscopy"] > .instrument-view.nat[data-pane="endoscopy"] .chart-side > .ui-b { grid-row: 3; }
 @container tpane (min-width: 450px) {
-  .instrument-workspace.float-ui .dock-pane[data-pane="endoscopy"] > .instrument-view.nat[data-pane="endoscopy"] .endo-read { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .instrument-workspace.float-ui .dock-pane[data-pane="endoscopy"] > .instrument-view.nat[data-pane="endoscopy"] .endo-read > :is(div, :nth-child(n + 4)) { grid-column: span 1; }
 }
-.instrument-workspace.float-ui .dock-pane > .instrument-view.nat .endo-stage { container-type: inline-size; min-height: 0; }
-.instrument-workspace.float-ui .dock-pane > .instrument-view.nat .endo-stage > .chart-box.square { width: min(100cqw, 560px); }
 
 /* ── Tests card tiles: one style on every tab, the Readouts tiles': the name in sentence case over the value, both left
    aligned, on the same flat tile. (A highlighted tile keeps its own edge: Doppler's chosen stent third, the stigmata.) */
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read dt { font: 500 var(--fs-12)/1.4 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text-2); text-align: left; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { align-items: flex-start; justify-content: flex-start; text-align: left; gap: 1px; padding: 8px 10px 7px; border-radius: var(--r-control); }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] :is(.endo-read dd, .endo-chip-v, .endo-grade) { text-align: left; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] :is(.endo-num, .endo-chip-v, .endo-grade b, .endo-grade b:empty + span) { font: 600 min(var(--fs-20), 21cqi)/1.25 var(--font-ui); letter-spacing: -.015em; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] :is(.endo-grade span, .endo-more) { left: 10px; right: 10px; bottom: 7px; text-align: left; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-grade b:empty + span { font-size: min(var(--fs-20), 21cqi); }
 .instrument-workspace .ab-tile dt { color: var(--text-2); }
 
 /* Readouts: three tiles to a row (each group is three, so the groups line up), with the short names (MAP, RA pressure)
@@ -441,11 +409,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
   @keyframes dock-sheet-in { from { opacity: 0; } } @keyframes dock-sheet-out { to { opacity: 0; } }
   @keyframes spin { 50% { opacity: .35; } }
   @keyframes pz-spin { 50% { opacity: .35; } }
-  @keyframes pzw-drift { }
   @keyframes pzw-rise { 0%, 100% { opacity: 0; } 25%, 75% { opacity: 1; } }
-  @keyframes sp-tap { }
-  @keyframes sp-tap2 { }
-  @keyframes shimmer { }
 }
 
 html.thumb-ui :where(.tl-split .ib.play, .tl-ff, .lens-btn, .card-close, .pal-x, .sheet-head .ib, .um-x, .um-link) { position: relative; }   /* (play-test C6, 16 Nov 2026: a phone's controls are 44 px to touch: the ones painted smaller keep their look and take an invisible 44 px box centred on them, by the layout and not the pointer; the speed chip and the pin keep their own, their ::after and border being taken) */
