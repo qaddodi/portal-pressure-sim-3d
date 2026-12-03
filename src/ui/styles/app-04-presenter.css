@@ -30,9 +30,9 @@
 /* The words' card (presenter.js TEXT_CARD): on a laptop or tablet the glass is a floating card like the data card, the same
    margin from the screen's edge as the data card, and the words sit inside it. */
 :root { --pz-b: calc(clamp(17px, calc(2.311 * var(--pzh)), 28px) * var(--ts, 1));   /* (B: the teaching card's body text on a wide screen; the cards' geometry follows it) */
-  --pz-cm: clamp(16px, min(2.6vw, calc(1.8 * var(--pz-b))), 60px);   /* (one margin: sides, top, bottom and the nav pill) */
+  --pz-cm: clamp(16px, min(calc(2.6 * var(--u-vw)), calc(1.8 * var(--pz-b))), 60px);   /* (one margin: sides, top, bottom and the nav pill) */
   --pz-cp: clamp(18px, calc(1.4 * var(--pz-b)), 40px);   /* (one padding, both cards) */
-  --pz-cw: min(calc(clamp(340px, min(38vw, calc(23.5 * var(--pz-b))), 640px) * var(--pz-wk, 1)), 42vw);   /* (one card width, about 40 characters of body text) */
+  --pz-cw: min(calc(clamp(340px, min(calc(38 * var(--u-vw)), calc(23.5 * var(--pz-b))), 640px) * var(--pz-wk, 1)), calc(42 * var(--u-vw)));   /* (one card width, about 40 characters of body text) */
   --pz-rw-outline: min(calc(50 * var(--pz-b)), 82%); --pz-rw-table: min(calc(54 * var(--pz-b)), 82%); --pz-rw-check: min(calc(42 * var(--pz-b)), 82%); --pz-rw-chart: min(calc(54 * var(--pz-b)), 82%); --pz-rw-plane: min(calc(48 * var(--pz-b)), 74%); }   /* (the reading cards' widths on a wide screen, below) */
 .pz-shade.pz-card:not(.stack) { --pz-r: clamp(16px, calc(2.2 * var(--pzh)), 28px); left: calc(var(--pz-cm) + var(--pz-sx, 0px)); top: var(--pz-cm); bottom: var(--pz-cm); --gl-tint: var(--glass-tint); background: var(--gl-tint); border: 1px solid color-mix(in srgb, var(--text) 22%, transparent); border-radius: var(--pz-r); box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .pz-shade.pz-card:not(.stack) { --gl-glass: 0; background: var(--glass-tint); } }
@@ -51,7 +51,7 @@
    clear of it (presenter.js layout, padT). The data card stays a card of its own at the top right: there is no height to
    stack it under the words. */
 .pz.low { --pz-cp: 14px; }
-.pz.low .pz-text, .pz-shade.low { --pz-cm: 10px; --pz-cp: 14px; --pz-cw: min(340px, calc(42vw + 28px)); }
+.pz.low .pz-text, .pz-shade.low { --pz-cm: 10px; --pz-cp: 14px; --pz-cw: min(340px, calc(calc(42 * var(--u-vw)) + 28px)); }
 .pz-shade.pz-card.low { left: max(10px, var(--safe-l)); }
 .pz.pz-card.low .pz-text { left: calc(max(10px, var(--safe-l)) + var(--pz-cp)); }
 .pz-shade.low { --pz-tabh: calc(var(--pz-tabf) * 1.6); }
@@ -71,7 +71,7 @@
    restyles or re-lays the figure or the other cards. Not paint: a card's tab, its glass and its text-shadow reach past its box, and a
    clip there once painted solid strips (see model-contain above). A card moves by its one inline transform, written in card-throw.js.) */
 .pz-text, .pz-data, .pz-panel, .pz-case, .pz-shade, .menu, .umenu { contain: layout style; }
-.pz-text { position: absolute; left: clamp(20px, 3.4vw, 76px); top: clamp(20px, calc(8 * var(--pzh)), 110px); bottom: clamp(20px, calc(8 * var(--pzh)), 110px); height: fit-content; margin-block: auto; width: min(calc(clamp(300px, 29vw, 600px) * var(--pz-wk, 1)), 42vw); max-height: calc(100% - 2 * clamp(20px, calc(8 * var(--pzh)), 110px)); display: flex; flex-direction: column; gap: clamp(10px, calc(2.3 * var(--pzh)), 30px); transition: opacity var(--d-small) var(--ease), transform var(--d-small) var(--ease); }
+.pz-text { position: absolute; left: clamp(20px, calc(3.4 * var(--u-vw)), 76px); top: clamp(20px, calc(8 * var(--pzh)), 110px); bottom: clamp(20px, calc(8 * var(--pzh)), 110px); height: fit-content; margin-block: auto; width: min(calc(clamp(300px, calc(29 * var(--u-vw)), 600px) * var(--pz-wk, 1)), calc(42 * var(--u-vw))); max-height: calc(100% - 2 * clamp(20px, calc(8 * var(--pzh)), 110px)); display: flex; flex-direction: column; gap: clamp(10px, calc(2.3 * var(--pzh)), 30px); transition: opacity var(--d-small) var(--ease), transform var(--d-small) var(--ease); }
 .pz-panel.pz-leave { opacity: 0; transform: translateY(-6px); }
 /* The teaching card leaves and arrives like the data card: a fade with a short slide toward its own edge, same timing. */
 .pz-text.pz-leave { opacity: 0; transform: translateX(-18px); }
@@ -113,11 +113,11 @@
 /* A phone held sideways, fitted to its 390 px of height (Mohammad, 3 Nov 2026, "size the cards so they fit iPhone landscape"): the Mac and iPad
    landscape cards stacked at the left, but with the margins and padding the old sideways card had: 10 px from the top and bottom, 14 px of
    padding, about 340 px wide, and the left edge clear of the Dynamic Island (presenter.js keeps the top and bottom margin without the inset). */
-:root:where([data-layout="phone-side"]) { --pz-cm: 10px; --pz-cp: 14px; --pz-cw: min(340px, calc(42vw + 28px)); }
+:root:where([data-layout="phone-side"]) { --pz-cm: 10px; --pz-cp: 14px; --pz-cw: min(340px, calc(calc(42 * var(--u-vw)) + 28px)); }
 :where(:root[data-layout="phone-side"]) .pz-shade.pz-card:not(.stack) { left: max(10px, var(--safe-l)); }
 :where(:root[data-layout="phone-side"]) .pz.pz-card:not(.stack) .pz-text,
 :where(:root[data-layout="phone-side"]) .pz.pz-card:not(.stack) .pz-data.under { left: calc(max(10px, var(--safe-l)) + var(--pz-cp)); }
-:where(:root[data-layout="phone-side"]) .pz.low .pz-data { top: 8px; max-height: calc(100% - 8px - max(var(--pz-cm), calc(var(--safe-b) + 8px)) - 44px - 4px); max-width: calc(58vw - 50px); }   /* (partly open: its sheet's edge below it, .pz-lip) */
+:where(:root[data-layout="phone-side"]) .pz.low .pz-data { top: 8px; max-height: calc(100% - 8px - max(var(--pz-cm), calc(var(--safe-b) + 8px)) - 44px - 4px); max-width: calc(calc(58 * var(--u-vw)) - 50px); }   /* (partly open: its sheet's edge below it, .pz-lip) */
 /* (Except the summary table: its five to seven columns only fit a phone at the roles' own size.) */
 .pz.stack .pz-table { --s-cap: calc(var(--t-cap) * var(--ts, 1)); --s-lab: calc(var(--t-lab) * var(--ts, 1)); --s-body: calc(var(--t-body) * var(--ts, 1)); --s-val: calc(var(--t-val) * var(--ts, 1)); }
 :where(:root[data-layout="phone-side"]) .pz .pz-table { --s-cap: calc(clamp(12px, calc(1.733 * var(--pzh)), 21px) * var(--ts, 1)); --s-lab: calc(clamp(14px, calc(2.022 * var(--pzh)), 24.5px) * var(--ts, 1));
@@ -136,7 +136,7 @@
 :is(.pz-shade.pz-card:not(.stack):not(.low), .pz:not(.stack):not(.low) .pz-panel) { --pz-tabh: calc(var(--pz-cp) * .72); --pz-tabf: max(12px, calc(var(--pz-tabh) * .56)); }
 /* (A phone's deck tab is never wider than its card: 24 capitals at most (presenter.js deckTab) with the tab's padding are 18.5 times its size upright and 18.2 on its side.
    At a large text size it grows as far as that and stops, never under 12 px; at the standard size it is 12 px on every phone, as it was.) */
-.pz-shade.stack, .pz.stack .pz-panel { --pz-tabf: min(calc(12px * var(--ts, 1)), max(12px, calc((100vw - 32px) / 18.5))); }
+.pz-shade.stack, .pz.stack .pz-panel { --pz-tabf: min(calc(12px * var(--ts, 1)), max(12px, calc((calc(100 * var(--u-vw)) - 32px) / 18.5))); }
 .pz-shade.low { --pz-tabf: min(calc(12px * var(--ts, 1)), max(12px, calc((var(--pz-cw) - 16px) / 18.2))); }
 :root[data-theme="dark"] :is(.pz-shade, .pz-panel) { --pz-tab-bg: rgb(var(--black-rgb) / .26); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="soft"]) :is(.pz-shade, .pz-panel) { --pz-tab-bg: rgb(var(--black-rgb) / .26); } }
@@ -281,7 +281,7 @@
 .pz.low .pz-rail.one li.on:first-child .n { left: 0; translate: none; }
 .pz.low .pz-rail.one li.on:last-child .n { left: auto; right: 0; translate: none; }
 /* The data card: the pressure ladder and its tiles. */
-.pz-data { position: absolute; right: var(--pz-cm); top: var(--pz-cm); width: min(calc(clamp(300px, 29vw, 600px) * var(--pz-wk, 1)), 42vw); max-height: calc(100% - 2 * var(--pz-cm)); --pz-gap: clamp(8px, calc(1.6 * var(--pzh)), 20px); display: flex; flex-direction: column; gap: var(--pz-gap); padding: clamp(14px, calc(2.1 * var(--pzh)), 28px); background: color-mix(in srgb, var(--surface) 96%, transparent); border: 1px solid var(--border); border-radius: clamp(16px, calc(2.2 * var(--pzh)), 28px); box-shadow: var(--shadow-3); transition: opacity var(--d-small) var(--ease), transform var(--d-small) var(--ease); }
+.pz-data { position: absolute; right: var(--pz-cm); top: var(--pz-cm); width: min(calc(clamp(300px, calc(29 * var(--u-vw)), 600px) * var(--pz-wk, 1)), calc(42 * var(--u-vw))); max-height: calc(100% - 2 * var(--pz-cm)); --pz-gap: clamp(8px, calc(1.6 * var(--pzh)), 20px); display: flex; flex-direction: column; gap: var(--pz-gap); padding: clamp(14px, calc(2.1 * var(--pzh)), 28px); background: color-mix(in srgb, var(--surface) 96%, transparent); border: 1px solid var(--border); border-radius: clamp(16px, calc(2.2 * var(--pzh)), 28px); box-shadow: var(--shadow-3); transition: opacity var(--d-small) var(--ease), transform var(--d-small) var(--ease); }
 .pz.low .pz-data { right: max(var(--pz-cm), var(--safe-r)); }   /* (a phone on its side: the numbers card keeps clear of the island or notch, as the teaching card does at the left; 0 on an SE, an iPad and a Mac) */
 .pz.pz-card:not(.stack) .pz-data { padding: var(--pz-cp); }   /* (the same padding as the teaching card, so the two cards' text edges line up) */
 .pz-dh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; text-align: center; gap: 4px 12px; font: var(--caps-w) var(--s-cap)/1.25 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
@@ -310,7 +310,7 @@
 .pz-data.tiles-only .pz-tiles[data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pz-data.tiles-only .pzt-v { font-size: var(--s-title); }
 /* Under the words (beside a sinusoid): the left column, the tiles two by two. */
-.pz-data.under { left: clamp(20px, 3.4vw, 76px); right: auto; width: clamp(300px, 29vw, 600px); }
+.pz-data.under { left: clamp(20px, calc(3.4 * var(--u-vw)), 76px); right: auto; width: clamp(300px, calc(29 * var(--u-vw)), 600px); }
 .pz-data.under.tiles-only .pz-tiles, .pz-data.col.tiles-only .pz-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* On a laptop or tablet the data card can stack under the words' card (presenter.js layout sets its left, top and width):
    it follows the words' card as that grows or shrinks, at the same pace. */
@@ -321,13 +321,13 @@
 /* Tiles alone, beside the words: the card is as wide as its tiles need (never wider than its old width). The tiles
    drop their size container, which would make them measure as zero wide; the number keeps a width for four characters
    so a changing number does not nudge the card. Two tiles go side by side when the screen is wide. */
-.pz:not(.stack) .pz-data.tiles-only:not(.under):not(.col):not(.has-tool) { width: fit-content; max-width: clamp(300px, 25vw, 500px); }
+.pz:not(.stack) .pz-data.tiles-only:not(.under):not(.col):not(.has-tool) { width: fit-content; max-width: clamp(300px, calc(25 * var(--u-vw)), 500px); }
 .pz:not(.stack) .pz-data.tiles-only:not(.under):not(.col):not(.has-tool) .pz-tile { container-type: normal; }
 .pz:not(.stack) .pz-data.tiles-only:not(.under):not(.col):not(.has-tool) .pzt-v { font-size: var(--s-big); }
 .pz:not(.stack) .pz-data.tiles-only:not(.under):not(.col):not(.has-tool) .pzt-v { font-size: var(--s-title); min-width: 3.6ch; text-align: right; }   /* (its room held for the counting number, which sits at the right of it so the unit follows it straight on: "75%", never "75 … %", I5 17 Oct) */
-@media (orientation: portrait) { .pz:not(.stack) .pz-data.tiles-only:not(.under):not(.col):not(.has-tool) { max-width: min(62vw, 520px); } }
+@media (orientation: portrait) { .pz:not(.stack) .pz-data.tiles-only:not(.under):not(.col):not(.has-tool) { max-width: min(calc(62 * var(--u-vw)), 520px); } }
 @media (min-width: 1100px) {
-  .pz:not(.stack) .pz-data.tiles-only:not(.under):not(.col):not(.has-tool):has(.pz-tiles[data-n="2"]) { max-width: min(46vw, 640px); }
+  .pz:not(.stack) .pz-data.tiles-only:not(.under):not(.col):not(.has-tool):has(.pz-tiles[data-n="2"]) { max-width: min(calc(46 * var(--u-vw)), 640px); }
   .pz:not(.stack) .pz-data.tiles-only:not(.under):not(.col):not(.has-tool) .pz-tiles[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .pzt-d { font: 600 var(--s-cap)/1.25 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-3); }
@@ -375,7 +375,7 @@
 }
 /* The case card: a new patient's case, centred on the slide in the cards' glass, just big enough for its words (the figure shows above and below).
    It enters and leaves whole (a fade and a short rise), never changing size. */
-.pz-case { position: absolute; inset: 0; margin: auto; width: min(calc(100% - 32px - 2 * max(var(--safe-l), var(--safe-r))), 920px); height: fit-content; max-height: calc(100% - 2 * max(84px, 11vh)); box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(10px, calc(1.6 * var(--pzh)), 20px); padding: clamp(20px, 4vw, 44px); overflow: hidden; --gl-glass: 1; --gl-tint: var(--glass-tint); background: var(--gl-tint); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); border-radius: clamp(16px, calc(2.2 * var(--pzh)), 28px); box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow); pointer-events: auto; cursor: pointer; opacity: 0; translate: 0 14px; }   /* (in and out are written by the frames, presenter.js caseFade: no transition) */
+.pz-case { position: absolute; inset: 0; margin: auto; width: min(calc(100% - 32px - 2 * max(var(--safe-l), var(--safe-r))), 920px); height: fit-content; max-height: calc(100% - 2 * max(84px, calc(11 * var(--u-vh)))); box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(10px, calc(1.6 * var(--pzh)), 20px); padding: clamp(20px, calc(4 * var(--u-vw)), 44px); overflow: hidden; --gl-glass: 1; --gl-tint: var(--glass-tint); background: var(--gl-tint); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); border-radius: clamp(16px, calc(2.2 * var(--pzh)), 28px); box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow); pointer-events: auto; cursor: pointer; opacity: 0; translate: 0 14px; }   /* (in and out are written by the frames, presenter.js caseFade: no transition) */
 .pz-case.on { opacity: 1; translate: none; }
 .pz-case:not(.on) { pointer-events: none; }   /* (lifted and fading while the patient still loads behind it: touches and clicks pass through) */
 .pz.stack .pz-case { border-radius: 18px; }
@@ -394,7 +394,7 @@
 html.thumb-ui :is(.pz-act, .pz-int-go) { align-self: stretch; }
 .pz-veil { position: absolute; inset: 0; background: color-mix(in srgb, var(--stage-bg) 92%, transparent); opacity: 0; transition: opacity var(--d-surface) var(--ease); }
 .pz-veil.on { opacity: 1; }
-.pz-panel { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(1560px, calc(100% - 2 * max(clamp(16px, 3vw, 64px), var(--safe-l), var(--safe-r)))); max-height: calc(100% - 2 * clamp(16px, calc(4 * var(--pzh)), 56px)); overflow: clip; display: flex; flex-direction: column; gap: clamp(12px, calc(2.4 * var(--pzh)), 32px); padding: clamp(18px, calc(3.4 * var(--pzh)), 44px) clamp(20px, 3vw, 52px); background: var(--surface); border: 1px solid var(--border); border-radius: clamp(18px, calc(2.6 * var(--pzh)), 32px); box-shadow: var(--shadow-3); pointer-events: auto; animation: fade-rise var(--d-surface) var(--ease) both; transition: opacity var(--d-small) var(--ease), transform var(--d-small) var(--ease); }   /* (a centred card that grows (the quick check's answers) hangs its top where its open height centres: it lengthens downward, nothing above moves: 7d) */
+.pz-panel { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(1560px, calc(100% - 2 * max(clamp(16px, calc(3 * var(--u-vw)), 64px), var(--safe-l), var(--safe-r)))); max-height: calc(100% - 2 * clamp(16px, calc(4 * var(--pzh)), 56px)); overflow: clip; display: flex; flex-direction: column; gap: clamp(12px, calc(2.4 * var(--pzh)), 32px); padding: clamp(18px, calc(3.4 * var(--pzh)), 44px) clamp(20px, calc(3 * var(--u-vw)), 52px); background: var(--surface); border: 1px solid var(--border); border-radius: clamp(18px, calc(2.6 * var(--pzh)), 32px); box-shadow: var(--shadow-3); pointer-events: auto; animation: fade-rise var(--d-surface) var(--ease) both; transition: opacity var(--d-small) var(--ease), transform var(--d-small) var(--ease); }   /* (a centred card that grows (the quick check's answers) hangs its top where its open height centres: it lengthens downward, nothing above moves: 7d) */
 .pz-panel .pz-ph { display: flex; flex-direction: column; gap: clamp(6px, calc(1.2 * var(--pzh)), 14px); }
 .pz-panel .pz-h { font-size: var(--s-big); }
 .pz-panel .pz-line { max-width: 70ch; }

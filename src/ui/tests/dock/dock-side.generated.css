@@ -7,6 +7,6 @@
 :where(:root[data-layout="phone-side"]) .app.dock-open.dock-side .vdock { grid-template-columns: minmax(0, 1fr); grid-template-areas: "st" "tl"; }
 @media (max-width: 720px) and (max-height: 500px) and (orientation: landscape) {
   .app.dock-open.dock-side .vdock:not(.mini) > .nb-views { max-width: 100%; }
-  .app.dock-open.dock-side .vdock:not(.mini) > .nb-views #viewSeg button { padding: 0 clamp(10px, calc(10px + (100vw - 568px) * .1), 14px); font-size: min(var(--fs-14), max(var(--fs-12), calc(var(--fs-12) + (100vw - 568px) * .1))); }
+  .app.dock-open.dock-side .vdock:not(.mini) > .nb-views #viewSeg button { padding: 0 clamp(10px, calc(10px + (calc(100 * var(--u-vw)) - 568px) * .1), 14px); font-size: min(var(--fs-14), max(var(--fs-12), calc(var(--fs-12) + (calc(100 * var(--u-vw)) - 568px) * .1))); }
 }
 }

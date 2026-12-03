@@ -11,7 +11,7 @@
 .pz-quads .qn { grid-row: span 2; font: 700 var(--s-val)/1 var(--font-display); color: var(--text-3); }
 .pz-quads .qt { font: 600 var(--s-lab)/1.2 var(--font-ui); color: var(--text); }
 .pz-quads .qc { font: 400 var(--s-cap)/1.3 var(--font-ui); color: var(--text-2); }
-.pz-walls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 3vw, 52px); align-items: start; }
+.pz-walls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, calc(3 * var(--u-vw)), 52px); align-items: start; }
 .pz.stack .pz-walls { grid-template-columns: minmax(0, 1fr); gap: 0; }
 .pz.stack .pzw-panel.sin { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--border); }
 .pz.stack .pzw-art { margin: .15em 0; }
@@ -131,7 +131,7 @@
 /* A phone, upright or on its side, always shows the instrument first; its tiles, or its pressure strip, go on the sheet under the
    card (.pz-sheet, below), never behind Show (Mohammad, 17 Oct: "I thought the Doppler will show first with an indication for a
    card under it?"). The scope sits as a compact row there, the view beside its grade and size, so the figure keeps most of the screen. */
-.pz.stack .pz-data:is(.tool-lead, .pz-sheet) > .pz-tiles { max-height: 40svh; overflow: hidden; transition: opacity var(--d-small) var(--ease); }
+.pz.stack .pz-data:is(.tool-lead, .pz-sheet) > .pz-tiles { max-height: calc(40 * var(--u-svh)); overflow: hidden; transition: opacity var(--d-small) var(--ease); }
 .pz.stack .pz-data:is(.tool-lead, .pz-sheet):not(.tool-open) > .pz-tiles { max-height: 0; opacity: 0; margin-top: -6px; overflow: hidden; }
 .pz.stack .pz-data:is(.tool-lead, .pz-sheet) .pz-tool[data-kind="scope"] .pz-inst { flex-direction: row; align-items: center; gap: 12px; }
 .pz.stack .pz-data:is(.tool-lead, .pz-sheet) .pz-tool[data-kind="scope"] .endo-stage { flex: none; width: 42%; min-height: 0; }
@@ -304,9 +304,9 @@
 .pz.pz-card:not(.stack) .pz-text .pz-h.long { font-size: calc(var(--s-big) * var(--pz-tk, 1)); }   /* (a long title gives way too when the cards stack) */
 .pz.pz-card.low .pz-text .pz-h.long { font-size: var(--s-val); }   /* (a phone on its side: a long title is never set larger; Regular or Compact with its words, presenter.js fitCards) */
 /* A slide's instrument (tool) in the data card: the instrument as the app draws it, without its controls. */
-.pz-data.has-tool { width: clamp(340px, 32vw, 620px); }
+.pz-data.has-tool { width: clamp(340px, calc(32 * var(--u-vw)), 620px); }
 /* An instrument with tiles under it (desktop): a narrower card with the tiles side by side, so the figure keeps more of the middle. */
-.pz:not(.stack):not(.port) .pz-data.has-tool:not(.tool-only) { width: clamp(320px, 27vw, 540px); }
+.pz:not(.stack):not(.port) .pz-data.has-tool:not(.tool-only) { width: clamp(320px, calc(27 * var(--u-vw)), 540px); }
 /* Tiles under a chart (desktop and iPad): the reading is the small value size, and the change says only "▲ 7.9 from 16.9"
    (as on a phone), so it takes one or two lines. The grid itself is the data card's one tile grid (below). */
 .pz:not(.stack) .pz-data.has-tool:not(.tool-only) .pz-tile { gap: .15em; padding: clamp(8px, calc(1.1 * var(--pzh)), 14px) clamp(9px, calc(1.1 * var(--pzh)), 14px); }
@@ -430,7 +430,7 @@
 .pz-tool[data-kind="reading"] .pz-mon { margin-top: 0; }   /* (a measuring procedure's monitor: the same monitor, monitor.js) */
 /* The scope's view sits in .endo-stage, a size container in the Tests card; here the stage takes the view's own height. */
 .pz-tool:is([data-kind="scope"]) .endo-stage { container-type: normal; min-height: 0; }
-.pz-tool[data-kind="scope"] .endo-stage { width: min(100%, calc(40 * var(--pzh)), 30vw); margin: 0 auto; }
+.pz-tool[data-kind="scope"] .endo-stage { width: min(100%, calc(40 * var(--pzh)), calc(30 * var(--u-vw))); margin: 0 auto; }
 .pz-tool[data-kind="scope"] .chart-box.square { width: 100%; height: auto; aspect-ratio: 1; max-width: none; margin: 0; }
 .pz-tool[data-kind="scope"] .chart-side { width: 100%; max-width: none; }
 .pz-tool[data-kind="beats"] .pt-box { width: 100%; height: clamp(180px, calc(26 * var(--pzh)), 300px); }   /* (compact, Mohammad 29 Oct: the pressures' scale squeezed, beat-card.js) */
@@ -459,7 +459,7 @@
 .pz-talk svg.in { opacity: 0; }
 /* Portal pressure and flow over a time-lapse (flow-time.js): two scales, the lines drawing as it plays. */
 .pz-flowtime { display: grid; }
-.pz:not(.stack) .pz-data.has-tool:has(.pz-tool[data-kind="flowtime"] .pz-flowtime:not(.days)) { width: clamp(340px, 44vw, 480px); }   /* (wide enough for its words on an iPad held upright; a disease time-lapse's short names keep the card's own width) */
+.pz:not(.stack) .pz-data.has-tool:has(.pz-tool[data-kind="flowtime"] .pz-flowtime:not(.days)) { width: clamp(340px, calc(44 * var(--u-vw)), 480px); }   /* (wide enough for its words on an iPad held upright; a disease time-lapse's short names keep the card's own width) */
 .pz-flowtime svg { grid-area: 1 / 1; width: 100%; height: auto; overflow: visible; transition: opacity var(--d-surface) var(--ease); }
 @media (max-height: 960px) { .pz.stack .pz-flowtime svg { max-height: var(--pz-chart-hh, 160px); } }/* (A phone's after-meal chart keeps one size: .pz.stack.stack .pz-flowtime.) */
 .pz-flowtime svg.in { opacity: 0; }
@@ -473,7 +473,7 @@
 .pz.stack .pz-tool[data-kind="beats"] .pt-box { height: 172px; }   /* (tall enough for the pressures and the HVPG lane, trace-lanes.js; the EKG strip needs a taller card) */
 /* Phone: the scope sits beside its grade and size, and the Doppler drops its sentence, so a tile still fits under the instrument. */
 .pz.stack .pz-tool[data-kind="scope"] .pz-inst { flex-direction: row; align-items: center; gap: 12px; }
-.pz.stack .pz-tool[data-kind="scope"] .endo-stage { width: min(40%, 24vh); flex: none; margin: 0; }
+.pz.stack .pz-tool[data-kind="scope"] .endo-stage { width: min(40%, calc(24 * var(--u-vh))); flex: none; margin: 0; }
 .pz.stack .pz-tool[data-kind="scope"] .endo-pos { display: none; }
 .pz.stack .pz-tool[data-kind="scope"] .chart-side { flex: 1; min-width: 0; }
 /* Beside the view the tiles are compact, so all five fit: the grade across, then size and wall, then bands and red signs. */
@@ -504,7 +504,7 @@
 .pz-bar button.pzb-n[aria-expanded="true"] { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
 @media (hover: hover) { .pz-bar button.pzb-n { --hv-bg: color-mix(in srgb, var(--text) 8%, transparent); } .pz-bar button.pzb-n:hover::before { opacity: 1 } .pz-bar button.pzb-n:hover { color: var(--text); } }
 .pz-bar .pzb-next.skipping:not(:disabled) { background: var(--accent-soft); }
-.pz-jump { position: absolute; left: 50%; bottom: max(88px, calc(max(var(--pz-cm, 0px), calc(var(--safe-b) + 8px)) + 52px)); translate: -50% 0; width: min(560px, calc(100% - 24px)); max-height: min(70svh, calc(100% - 120px)); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sheet); box-shadow: var(--shadow-3); pointer-events: auto; overflow: hidden; transition: opacity var(--d-small) var(--ease), transform var(--d-small) var(--ease); }
+.pz-jump { position: absolute; left: 50%; bottom: max(88px, calc(max(var(--pz-cm, 0px), calc(var(--safe-b) + 8px)) + 52px)); translate: -50% 0; width: min(560px, calc(100% - 24px)); max-height: min(calc(70 * var(--u-svh)), calc(100% - 120px)); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sheet); box-shadow: var(--shadow-3); pointer-events: auto; overflow: hidden; transition: opacity var(--d-small) var(--ease), transform var(--d-small) var(--ease); }
 .pz-jump.pz-leave { opacity: 0; transform: translateY(8px); }
 .pzj-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 8px 18px; border-bottom: 1px solid var(--border); font: 600 var(--fs-14) var(--font-ui); color: var(--text-2); }
 .pzj-list { overflow-y: auto; overscroll-behavior: contain; padding: 6px 8px 12px; }
@@ -552,7 +552,7 @@
 .app.pz-hi .pz-text { filter: contrast(1.3); }
 /* The opening slide: the talk's plan as a numbered run of sections, its objectives on a tinted card beside it
    (under it on a narrow screen). One type size for both lists; the numbers and ticks in the accent colour. */
-.pz-outline { --pzo-fs: var(--s-body); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; gap: clamp(18px, calc(3.2 * var(--pzh)), 44px) clamp(24px, 3.6vw, 60px); }
+.pz-outline { --pzo-fs: var(--s-body); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; gap: clamp(18px, calc(3.2 * var(--pzh)), 44px) clamp(24px, calc(3.6 * var(--u-vw)), 60px); }
 .pz-outline section { min-width: 0; display: flex; flex-direction: column; }
 .pz-outline h2.pz-sub { display: flex; align-items: center; gap: .8em; margin: 0 0 .7em; }
 .pz-outline h2.pz-sub::after { content: ""; flex: 1; height: 1px; background: var(--border); }

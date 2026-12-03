@@ -24,8 +24,8 @@ html, body { height: 100%; }
      the card drops to 8 px above the screen's edge instead, its bottom corners concentric with the screen's (iOS gives pages no corner radius: 55 px is the iPhone 14 Pro to 16 size). */
   --pz-sb: var(--safe-b); --pz-card-br: 18px; --screen-r: 55px; }
 /* The presenter sizes its type by the screen height; an upright tablet is tall and narrow, so there it follows the width (as tall as a landscape screen of that width), or the words outgrow their column. A phone (< 700 px) keeps its own stack layout. */
-:root { --pzh: 1vh; }
-@media (orientation: portrait) and (min-width: 700px) { :root { --pzh: min(1vh, .75vw); } }
+:root { --pzh: calc(1 * var(--u-vh)); }
+@media (orientation: portrait) and (min-width: 700px) { :root { --pzh: min(calc(1 * var(--u-vh)), calc(.75 * var(--u-vw))); } }
 html { overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* (iOS never re-sizes text on its own) */
 body {
   margin: 0; background: var(--bg); color: var(--text);
@@ -68,7 +68,7 @@ html.fr :is(.lens-btn, .ps-btn, .tl-pop-ic, .pz-zbtn, .ask-field, .pz-abb, .pzc-
   /* Fixed to the viewport, like the start screen: iOS 26 keeps a fixed header sharp under the
      status bar but blurs ordinary page content that sits there. */
   position: fixed; inset: 0;
-  display: grid; height: 100dvh; width: 100%;
+  display: grid; height: calc(100 * var(--u-dvh)); width: 100%;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   grid-template-areas: "stage";
@@ -447,7 +447,7 @@ div.vital { cursor: default; }
 .dock-body { flex: 1; min-height: 0; position: relative; overflow: hidden; border-top: 1px solid var(--hairline); }
 .dock-pane { position: absolute; inset: 0; display: none; padding: 12px 16px 20px; overflow: auto; }
 .dock-pane.active { display: flex; flex-direction: column; gap: 16px; }
-.dock-pane .chart-box { flex: none; height: clamp(240px, 42vh, 420px); }
+.dock-pane .chart-box { flex: none; height: clamp(240px, calc(42 * var(--u-vh)), 420px); }
 .chart-box.square { max-width: 420px; }
 .dock-pane .chart-box.square { max-width: none; }
 .dock-pane .chart-side { width: auto; overflow: visible; }

@@ -29,7 +29,7 @@
 .ac-card[data-bottom][data-sheet="peek"] { max-height: var(--sf-peek); }
 .ac-card[data-bottom][data-sheet="peek"] > :not(.ac-plate, .ac-grab, .ac-x, .sf-grab) {
   pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--sf-peek) - 36px), transparent calc(var(--sf-peek) - 10px)); mask-image: linear-gradient(to bottom, #000 calc(var(--sf-peek) - 36px), transparent calc(var(--sf-peek) - 10px)); }
-.ac-card[data-bottom][data-device="phone-landscape"] { left: 50%; right: auto; width: min(480px, calc(100% - 24px)); margin-left: calc(min(480px, 100vw - 24px) / -2); }
+.ac-card[data-bottom][data-device="phone-landscape"] { left: 50%; right: auto; width: min(480px, calc(100% - 24px)); margin-left: calc(min(480px, calc(100 * var(--u-vw)) - 24px) / -2); }
 .ac-grab { display: none; justify-content: center; padding: 6px 0 0; touch-action: none; }
 .ac-grab i { width: var(--grab-w); height: var(--grab-h); border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); }
 .ac-card[data-bottom] .ac-grab { display: flex; }

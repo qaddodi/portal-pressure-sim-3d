@@ -98,7 +98,7 @@ export function createCardZoom(clock: Clock = theClock) {
   /** The glide in has landed: body[data-card-zoom] is "up" (it is "" while the zoom glides in, "back" while it glides home, absent at rest: the Doppler's own layer goes only while it stands still, css3d-over-2d.css). */
   const landed = () => {
     if (st?.mark && !st.closing) st.mark.dataset.cardZoom = 'up';
-    if (LAID_ZOOM && st && !st.closing) layOut(st);
+    if ((LAID_ZOOM || (globalThis as { __laidZoom?: boolean }).__laidZoom === true) && st && !st.closing) layOut(st);
   };
   // The glide in has landed: the cards are laid out at their zoomed size and carry no scale (card-zoom-settle.ts). A cell of a grid stays a scale.
   function layOut(z: NonNullable<typeof st>) {

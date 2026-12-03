@@ -423,7 +423,7 @@
   .instrument-workspace.side .instrument-view[data-pane="hvpg"] .hvpg-note { display: none; }   /* (its room goes to the procedure buttons) */
 }
 @media (max-width: 600px) {
-  .instrument-view[data-pane="hvpg"] .chart-box { height: clamp(170px, 26vh, 220px); }
+  .instrument-view[data-pane="hvpg"] .chart-box { height: clamp(170px, calc(26 * var(--u-vh)), 220px); }
   .hvpg-bar { gap: 8px 12px; }
   .hvpg-bar .btn { padding-inline: 12px; }
   .hvpg-kv { gap: 12px; }
@@ -531,7 +531,7 @@
 }
 @container (max-width: 619px) or style(--one-col: 1) {
   .dop-main { flex: none; gap: 12px; }
-  .instrument-workspace .instrument-view.dop .dop-box { height: clamp(180px, 30vh, 260px); flex: none; }
+  .instrument-workspace .instrument-view.dop .dop-box { height: clamp(180px, calc(30 * var(--u-vh)), 260px); flex: none; }
   .dop-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @container (max-width: 480px) {

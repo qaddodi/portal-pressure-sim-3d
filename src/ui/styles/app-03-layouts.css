@@ -77,9 +77,9 @@
 
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts { border-top: 1px solid var(--hairline); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app .panel,
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.dock-open .panel { width: min(440px, 100vw - 44px); padding-bottom: var(--safe-b); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.dock-open .panel { width: min(440px, calc(100 * var(--u-vw)) - 44px); padding-bottom: var(--safe-b); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .dock-head .ib { display: none; }   /* no floating windows on a phone */
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .dock-pane .chart-box { height: clamp(220px, 38vh, 340px); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .dock-pane .chart-box { height: clamp(220px, calc(38 * var(--u-vh)), 340px); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .modal > header { padding: 16px 20px 12px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .modal > .body { padding: 4px 20px 20px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .keys { column-count: 1; }
@@ -107,8 +107,8 @@
 :where(:root[data-layout="phone-side"]) .toolbar { justify-self: end; }
 :where(:root[data-layout="phone-side"]) .readouts { display: none; }
 :where(:root[data-layout="phone-side"]) .app .panel,
-:where(:root[data-layout="phone-side"]) .app.dock-open .panel { width: min(420px, 62vw); }
-:where(:root[data-layout="phone-side"]) .dock-pane .chart-box { height: clamp(200px, 60vh, 300px); }
+:where(:root[data-layout="phone-side"]) .app.dock-open .panel { width: min(420px, calc(62 * var(--u-vw))); }
+:where(:root[data-layout="phone-side"]) .dock-pane .chart-box { height: clamp(200px, calc(60 * var(--u-vh)), 300px); }
 
 /* Reduce Motion takes the movement out and keeps the fades (MOTION_HEAT_REVIEW P3): nothing glides, slides, grows or turns,
    but what appears or leaves still fades over its own short time rather than popping (a change of colour is a crossfade of two
@@ -400,18 +400,18 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 @media (hover: hover) { .menu-credit { --hv-bg: var(--surface-2); } .menu-credit:hover::before { opacity: 1 } }
 
 /* Command palette */
-.pal-back { position: fixed; inset: 0; z-index: var(--z-dialog); display: flex; justify-content: center; align-items: flex-start; padding: calc(12vh + var(--safe-top)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l)); }
+.pal-back { position: fixed; inset: 0; z-index: var(--z-dialog); display: flex; justify-content: center; align-items: flex-start; padding: calc(calc(12 * var(--u-vh)) + var(--safe-top)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l)); }
 .pal-back[hidden] { display: none; }
 .pal-back { animation: crossfade var(--d-small) var(--ease); }
 .pal-back.leaving { pointer-events: none; animation: crossfade-out var(--d-flip) var(--ease-in) forwards; }
 .pal-back.leaving .pal { animation: scale-settle-out var(--d-flip) var(--ease-in) forwards; }
 /* (The veil over the figure is the palette's own outer shadow, not a background of .pal-back: the palette's frost is drawn in the figure's canvas, which lies UNDER this layer, so a full-page veil dimmed the palette's glass with the scene
    (Mohammad, 7 Nov 2026: "when I hit / the menu is dim"). A shadow is never painted under its own box, so the glass is lit and the veil is on everything around it, following the box's rounded corners, size and fade with no script.) */
-.pal { --pal-veil: 0 0 0 100vmax var(--scrim); width: min(620px, 100%); background: var(--surface); border-radius: var(--r-sheet); box-shadow: var(--shadow-3), 0 0 0 1px var(--hairline), var(--pal-veil); overflow: hidden; animation: scale-settle var(--d-small) var(--ease); }
+.pal { --pal-veil: 0 0 0 calc(100 * var(--u-vmax)) var(--scrim); width: min(620px, 100%); background: var(--surface); border-radius: var(--r-sheet); box-shadow: var(--shadow-3), 0 0 0 1px var(--hairline), var(--pal-veil); overflow: hidden; animation: scale-settle var(--d-small) var(--ease); }
 .pal-top { display: flex; align-items: center; gap: 12px; padding: calc(12px - (var(--hit) - 21px) / 2) 16px;   /* (the field is --hit tall, so the head keeps its 45 px) */ border-bottom: 1px solid var(--hairline); }
 .pal-ic { width: var(--ic-m); height: var(--ic-m); stroke: var(--text-3); fill: none; stroke-width: 1.7; }
 .pal-input { flex: 1; }   /* (the field fills the palette's head; its look is surface/parts.tsx Field) */
-.pal-list { max-height: min(56svh, 440px, var(--pal-room, 100svh)); overflow: auto; padding: 8px; }   /* (--pal-room: the room above the on-screen keyboard, set by palette.js while it is up) */
+.pal-list { max-height: min(calc(56 * var(--u-svh)), 440px, var(--pal-room, calc(100 * var(--u-svh)))); overflow: auto; padding: 8px; }   /* (--pal-room: the room above the on-screen keyboard, set by palette.js while it is up) */
 .pal-item { display: grid; grid-template-columns: 72px 1fr; gap: 2px 12px; width: 100%; padding: 8px 12px; border: 0; border-radius: var(--r-card); background: transparent; text-align: left; cursor: pointer; color: var(--text); }
 .pal-list.glides { position: relative; }   /* (one highlight under the rows glides to the active one; palette.js) */
 .pal-glide { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; border-radius: var(--r-card); background: var(--accent-soft); pointer-events: none; transform-origin: 0 0; transition: translate var(--d-flip) var(--ease-move), scale var(--d-flip) var(--ease-move), opacity var(--d-flip) var(--ease-move); }
@@ -442,7 +442,7 @@ html.thumb-ui .pal { --pal-veil: 0 0 0 0 transparent; width: 100%; animation: no
 html.thumb-ui .pal-back.leaving { animation: none; }
 html.thumb-ui .pal-top { padding: 4px 4px 4px 14px; }
 html.thumb-ui .pal-x { display: inline-flex; width: 44px; height: 44px; flex: none; }
-html.thumb-ui .pal-list { height: max(120px, min(46svh, calc(var(--pal-vh, 100svh) - var(--safe-top) - 96px))); max-height: none; }
+html.thumb-ui .pal-list { height: max(120px, min(calc(46 * var(--u-svh)), calc(var(--pal-vh, calc(100 * var(--u-svh))) - var(--safe-top) - 96px))); max-height: none; }
 
 /* Patient chart */
 

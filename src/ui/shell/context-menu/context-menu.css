@@ -2,7 +2,7 @@
 /* The figure's right-click menu (docs/approved/context-menu.md; mock menu-mocks.png A, T, D). A ruled list on the card's own glass (glass.css): the name in the display face, its readings
    under it, plain rows on hairlines under small headings. Words only: no icons, pills, dots or underlines. The chosen row is told by the accent wash, as in the mock. It fades in over
    --d-small and out over --d-flip; a sheet rises as every phone sheet does (menu-motion.css). The only shadow is the card's soft lift. */
-.fcm { position: absolute; left: 0; top: 0; z-index: var(--z-popover); width: 236px; max-width: calc(100vw - 16px); max-height: calc(100dvh - var(--top-safe, 64px) - 16px); overflow: hidden; display: flex; flex-direction: column;
+.fcm { position: absolute; left: 0; top: 0; z-index: var(--z-popover); width: 236px; max-width: calc(calc(100 * var(--u-vw)) - 16px); max-height: calc(calc(100 * var(--u-dvh)) - var(--top-safe, 64px) - 16px); overflow: hidden; display: flex; flex-direction: column;
   border-radius: var(--r-card); background: var(--glass); box-shadow: 0 8px 24px var(--glass-drop), inset 0 0 0 1px var(--hairline); font: 400 14px/1.2 var(--font-ui); color: var(--text);
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; animation: fcm-in var(--d-small) var(--ease-arrive); transition: opacity var(--d-flip) var(--ease-in); }
 .fcm.leaving { opacity: 0; pointer-events: none; }
@@ -42,12 +42,12 @@
 
 /* made by a finger: a sheet at the foot, rows 44 px (the touch floor), the name and readings a size up; it rises as every phone sheet does and leaves the same way back */
 .fcm[data-mode="sheet"] { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-width: none; border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: 0 -6px 24px var(--glass-drop), inset 0 0 0 1px var(--hairline);
-  max-height: calc(100dvh - var(--top-safe, 64px) - 12px); padding-bottom: var(--safe-b, 0px); font-size: 16px; animation: mn-sheet-in var(--d-small) var(--sheet-ease) both; transition: none; }
+  max-height: calc(calc(100 * var(--u-dvh)) - var(--top-safe, 64px) - 12px); padding-bottom: var(--safe-b, 0px); font-size: 16px; animation: mn-sheet-in var(--d-small) var(--sheet-ease) both; transition: none; }
 html.thumb-ui .sh-clip-in > .fcm[data-mode="sheet"] { z-index: var(--z-sheet-phone); }
 /* Over the thumb dock the sheet rests where every menu sheet rests (app-10-thumb-dock.css `.menu.as-sheet`): one gap above the dock and its view switch (--thumb-occ), 6 px in from the sides, and held to the room
    between that and the top bar, scrolling past it. Resting at the screen's foot put its last rows under the view switch and the timeline bar (owner's iPhone, 1 Dec: "Open the lobule" cut off by the switcher). */
 html.thumb-ui .fcm[data-mode="sheet"] { --thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); left: calc(var(--safe-l) + 6px); right: calc(var(--safe-r) + 6px); bottom: var(--thumb-bot); padding-bottom: 0;
-  max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); border-radius: var(--r-sheet); box-shadow: 0 8px 24px var(--glass-drop), inset 0 0 0 1px var(--hairline); }
+  max-height: calc(calc(100 * var(--u-dvh)) - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); border-radius: var(--r-sheet); box-shadow: 0 8px 24px var(--glass-drop), inset 0 0 0 1px var(--hairline); }
 .fcm[data-mode="sheet"].leaving { opacity: 1; animation: mn-sheet-out var(--d-small) var(--sheet-ease) forwards; }
 .fcm[data-mode="sheet"] .fcm-head { padding: 6px 14px 10px; }
 .fcm[data-mode="sheet"] .fcm-name { font-size: 20px; }
@@ -56,6 +56,6 @@ html.thumb-ui .fcm[data-mode="sheet"] { --thumb-bot: max(var(--thumb-occ, 0px), 
 .fcm[data-mode="sheet"] .fcm-row { height: 44px; font-size: 16px; }
 .fcm-grab { display: block; width: var(--grab-w); height: var(--grab-h); border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); margin: 8px auto 0; }
 /* a finger on a wide screen (an iPad on its side): no dock to rest on, so the sheet stands at the foot as a card, centred */
-:where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .fcm[data-mode="sheet"] { left: 50%; right: auto; width: min(440px, calc(100vw - 16px)); translate: -50% 0; bottom: 8px; border-radius: var(--r-sheet); animation: fcm-in var(--d-small) var(--ease-arrive); }
+:where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .fcm[data-mode="sheet"] { left: 50%; right: auto; width: min(440px, calc(calc(100 * var(--u-vw)) - 16px)); translate: -50% 0; bottom: 8px; border-radius: var(--r-sheet); animation: fcm-in var(--d-small) var(--ease-arrive); }
 :where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .fcm[data-mode="sheet"].leaving { animation: none; opacity: 0; transition: opacity var(--d-flip) var(--ease-in); }
 }

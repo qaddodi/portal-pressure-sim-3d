@@ -25,7 +25,7 @@
    covers the play row, and it comes back with them. The sinusoid view keeps the bar and the pill. While presenting the switch
    stays in the top bar. */
 .nb-views { display: none; }
-.app:not(.presenting) .vdock:not(.mini) > .nb-views { display: flex; position: absolute; left: 0; right: 0; width: max-content; max-width: calc(100vw - 16px); margin: 0 auto; padding: 6px; border-radius: 21px; isolation: isolate; }
+.app:not(.presenting) .vdock:not(.mini) > .nb-views { display: flex; position: absolute; left: 0; right: 0; width: max-content; max-width: calc(calc(100 * var(--u-vw)) - 16px); margin: 0 auto; padding: 6px; border-radius: 21px; isolation: isolate; }
 /* The pill's face: its glass, on a box of its own behind the buttons, so it can grow and shrink about its centre as buttons come
    and go (pill-motion.js) while the buttons keep their places. (A full pill, 42 px tall; only a 1 px contact shade, so the 8 px
    gap and the bar's edge keep the canvas's colour.) */
@@ -51,12 +51,12 @@
    card moves it, up to Full and down to Half or closed. The button stays for the keyboard (Half/Full), seen only on focus,
    and never takes a touch, so the head under it gets the tap or the drag. */
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb :is(.panel-grab, .sheet-grab) { pointer-events: none; }
-html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .menu.as-sheet { box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); left: calc(var(--safe-l) + 6px) !important; right: calc(var(--safe-r) + 6px); --thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); bottom: var(--thumb-bot); max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); padding-bottom: 10px; border-radius: var(--r-sheet); }
+html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .menu.as-sheet { box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); left: calc(var(--safe-l) + 6px) !important; right: calc(var(--safe-r) + 6px); --thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); bottom: var(--thumb-bot); max-height: calc(calc(100 * var(--u-dvh)) - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); padding-bottom: 10px; border-radius: var(--r-sheet); }
 /* (16 Nov 2026) The Layers sheet and the Colored-by sheet change the figure, so they stop at under half the screen: the camera frames the figure in the strip above
    them (util.js popover `safe`), each toggle shows, and the rows scroll. The rule is tied to --thumb-top and --thumb-bot as the sheet's own cap is. */
 /* (Layers stops under half the screen on purpose: its rows change the figure, which stays in view in the strip above it as each is toggled; tests/layers-sheet*.test.js. A tester asked for it to take the room on 18 Nov 2026; the figure strip is the rule.) */
-html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .menu.as-sheet.layers-pop { max-height: min(48dvh, calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px))); }
-html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop.as-sheet { box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); left: calc(var(--safe-l) + 6px); right: calc(var(--safe-r) + 6px); --thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); bottom: var(--thumb-bot); max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); padding-bottom: 14px; border-radius: var(--r-sheet); }
+html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .menu.as-sheet.layers-pop { max-height: min(calc(48 * var(--u-dvh)), calc(calc(100 * var(--u-dvh)) - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px))); }
+html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop.as-sheet { box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); left: calc(var(--safe-l) + 6px); right: calc(var(--safe-r) + 6px); --thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); bottom: var(--thumb-bot); max-height: calc(calc(100 * var(--u-dvh)) - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); padding-bottom: 14px; border-radius: var(--r-sheet); }
 /* Fit and the circuit's turn upright live in the Layers tab's menu (15 Oct, option 2), so nothing floats over the figure
    above the dock, the sinusoid view included, which keeps the dock (2 Nov): its view pill goes back out to the lobule. */
 .app.thumb .zoom-pill { display: none !important; }
@@ -108,8 +108,8 @@ html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop
   #app.thumb .has-plate.sw-in { z-index: calc(var(--z-panel) + 2); }
   html.thumb-ui .menu.as-sheet.sw-in { z-index: calc(var(--z-popover) + 1); }
 }
-@keyframes sheet-rise { from { translate: 0px calc(var(--sheet-size, 60vh) + 8px); } }
-@keyframes sheet-sink { to { translate: 0px calc(var(--sheet-size, 60vh) + 8px); } }
+@keyframes sheet-rise { from { translate: 0px calc(var(--sheet-size, calc(60 * var(--u-vh))) + 8px); } }
+@keyframes sheet-sink { to { translate: 0px calc(var(--sheet-size, calc(60 * var(--u-vh))) + 8px); } }
 @keyframes sheet-hold { to { opacity: 1; } }
 /* (15 Oct, Mohammad) No card may ever be drawn over the tab row, at any moment (open, close, drag, switch). So the
    whole thumb dock is stacked above every card, and its play-bar half steps out of the way instead: the dock's glass
@@ -169,10 +169,10 @@ html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop
 :where(:root[data-layout="tablet-tall"]) .app.thumb :is(.panel, .treat-card, .instrument-workspace.float-ui:not(.side)) { left: 15% !important; right: 15% !important; max-height: min(62%, calc(100% - var(--top-safe) - var(--nb-occ, var(--vdock-h)) - 22px)); }
 :where(:root[data-layout="tablet-tall"]) .app.thumb:not(.dock-open) .action-card.docked { left: 15% !important; right: 15%; }
 :where(:root[data-layout="tablet-tall"]) .app.thumb.dock-open:not(.instrument-focus) .action-card.docked { left: 15% !important; right: 15%; }   /* (over the Tests card: the same 70 %, not the whole width) */
-html:where([data-layout="tablet-tall"]).thumb-ui .umenu.sheet { left: 15% !important; right: 15%; height: min(62dvh, var(--menu-h, 62dvh)); }   /* (the library menu: the tablet's 70 % and its 62 % Full, as the other menus) */
-html:where([data-layout="tablet-tall"]).thumb-ui .menu.as-sheet { left: 15% !important; right: 15%; max-height: min(62dvh, calc(100dvh - var(--thumb-bot, var(--thumb-occ, 0px)) - max(72px, var(--thumb-top, 0px) + 8px))); }   /* (History's list scrolls under its head, as on the phone) */
-html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15% !important; right: 15%; max-height: 62dvh; }   /* (a talk has no thumb dock, and Settings there is the same 70 % and 62 % as every other sheet on the iPad) */
-:where(:root[data-layout="tablet-tall"]) .why-pop.as-sheet { left: 15%; right: 15%; max-height: min(62dvh, calc(100dvh - var(--thumb-bot, var(--thumb-occ, 0px)) - max(72px, var(--thumb-top, 0px) + 8px))); }   /* (Why?: the same 70 % and 62 % as the other sheets) */
+html:where([data-layout="tablet-tall"]).thumb-ui .umenu.sheet { left: 15% !important; right: 15%; height: min(calc(62 * var(--u-dvh)), var(--menu-h, calc(62 * var(--u-dvh)))); }   /* (the library menu: the tablet's 70 % and its 62 % Full, as the other menus) */
+html:where([data-layout="tablet-tall"]).thumb-ui .menu.as-sheet { left: 15% !important; right: 15%; max-height: min(calc(62 * var(--u-dvh)), calc(calc(100 * var(--u-dvh)) - var(--thumb-bot, var(--thumb-occ, 0px)) - max(72px, var(--thumb-top, 0px) + 8px))); }   /* (History's list scrolls under its head, as on the phone) */
+html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15% !important; right: 15%; max-height: calc(62 * var(--u-dvh)); }   /* (a talk has no thumb dock, and Settings there is the same 70 % and 62 % as every other sheet on the iPad) */
+:where(:root[data-layout="tablet-tall"]) .why-pop.as-sheet { left: 15%; right: 15%; max-height: min(calc(62 * var(--u-dvh)), calc(calc(100 * var(--u-dvh)) - var(--thumb-bot, var(--thumb-occ, 0px)) - max(72px, var(--thumb-top, 0px) + 8px))); }   /* (Why?: the same 70 % and 62 % as the other sheets) */
 
 /* ── History beside Treat and Tests (15 Oct) ───────────────────────
    History left the play bar: on a Mac, an iPad held sideways and a phone held sideways it is a top-bar button
@@ -487,12 +487,12 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .topbar .stage-bar.top { container-type: normal; }
 /* (Both give way, down to what they need: the name its longest word, the key its caption and a 48 px scale with its end numbers.) */
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .topbar :is(.stage-bar.top, .sb-right, .lens-btn, .legend) { flex: 0 1 auto; min-width: min-content; overflow: visible; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .topbar .lg-scale { flex: none; width: clamp(48px, calc(100vw - 302px), 88px); }   /* (88 px from a 390 px phone up, 48 at 320: an empty box adds only its width to the bar's size, so it is set by the screen) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .topbar .lg-scale { flex: none; width: clamp(48px, calc(calc(100 * var(--u-vw)) - 302px), 88px); }   /* (88 px from a 390 px phone up, 48 at 320: an empty box adds only its width to the bar's size, so it is set by the screen) */
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .topbar .legend { gap: 13px; }   /* (9 px between the caption and the first number, which hangs past the scale's end by half its width) */
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .topbar .tb-id { flex: 0 1 auto; min-width: min-content; margin-right: auto; }
 /* The name's room is the most the widest key (Velocity, 216 px at 390) leaves it, whichever key shows, so a long name wraps the same
    on every lens ("Decomp. cirrhosis" jumped between one line and two as the key changed width). The key's scale is the clamp above. */
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .topbar .tb-id { max-width: calc(100% - 136px - clamp(48px, calc(100vw - 302px), 88px)); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .topbar .tb-id { max-width: calc(100% - 136px - clamp(48px, calc(calc(100 * var(--u-vw)) - 302px), 88px)); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .topbar .lg-cats:not(.lg-dots) { display: grid; gap: 1px 0; line-height: 1.25; }   /* (Physiological over Reversed) */
 /* A phone held sideways: the key keeps its whole width too, so the bar's fit (main.js) sees what it needs and compacts or takes two rows. */
 :where(:root[data-layout="phone-side"]) #app:not(.thumb) .topbar :is(.sb-right, .lens-btn, .legend) { min-width: min-content; }

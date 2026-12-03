@@ -28,7 +28,7 @@
 .wg-vbtn { display: inline-flex; align-items: center; gap: 4px; min-height: var(--hit, 36px); padding: 0; border: 0; background: none; font: 600 var(--t-lab) var(--ui); color: var(--text); cursor: pointer; text-align: right; }
 .wg-vbtn svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--text-3); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .wg-vmenu {
-  position: fixed; z-index: var(--z-popover); box-sizing: border-box; width: min(260px, calc(100vw - 16px)); overflow-y: auto; overscroll-behavior: contain; padding: 4px 0;
+  position: fixed; z-index: var(--z-popover); box-sizing: border-box; width: min(260px, calc(calc(100 * var(--u-vw)) - 16px)); overflow-y: auto; overscroll-behavior: contain; padding: 4px 0;
   border-radius: var(--r-sheet);
   box-shadow: var(--shadow-3), 0 0 0 .5px var(--hairline);
   animation: wg-in var(--d-small) var(--ease-arrive) both; -webkit-user-select: none; user-select: none;

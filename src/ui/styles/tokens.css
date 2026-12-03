@@ -16,6 +16,18 @@
 
 /* The registered custom properties (`@property`), lifted out of the 2D sheets they were in. They sit in no layer on purpose: a registration is global, not a rule that competes in the cascade,
    and a browser that does not take `@property` inside `@layer` would lose the animated variables below. (The one place outside a layer: tests/css-layers.test.ts.) */
+/* The viewport units, as lengths (3 Dec 2026, Mohammad: a zoomed card changed layout). Every `Nvh`, `Nvw`, `Nvmin`, `Ndvh` in a stylesheet reads `calc(N * var(--u-vh))` (the same for the others): `--u-vh` is `1vh`, registered as a <length>, so it is
+   resolved to px once, on the page, and inherited as px. A viewport unit is not scaled by CSS `zoom` in WebKit (a card laid out inside a zoomed carrier came out smaller than the resting one), a px length is: the zoomed card is the resting card, line for line. */
+@property --u-vmin { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --u-vmax { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --u-vw { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --u-vh { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --u-svh { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --u-lvh { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --u-dvh { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --u-svw { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --u-lvw { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --u-dvw { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --rise-x { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
 @property --rise-y { syntax: '<length-percentage>'; inherits: false; initial-value: 6px; }
 @property --edge-x { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
@@ -29,6 +41,7 @@
 @property --sink { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
 
 @layer tokens {
+:root { --u-vmin: 1vmin; --u-vmax: 1vmax; --u-vw: 1vw; --u-vh: 1vh; --u-svh: 1svh; --u-lvh: 1lvh; --u-dvh: 1dvh; --u-svw: 1svw; --u-lvw: 1lvw; --u-dvw: 1dvw; }
 /* Design tokens (blueprint §5). Light = "Atlas" (warm paper), dark = "Reading room" (a warm near-neutral dark; it was a navy
    "Monitor" until the looks review of 31 Oct: navy with a cool accent is the dashboard tell, and the organs went brown on it).
    Settings > Appearance also offers that navy again, as "Navy", and a true "Black": palettes of the dark theme (the blocks at the end
@@ -96,12 +109,12 @@
      adds its projector size), slide cards by --sk. src/ui/type-scale.js mirrors these for the SVG labels;
      tests/e2e/type-scale.mjs fails on any figure or slide text off this scale, figure text under 12 px or slide text under 11 px. */
   --t-cap: 12px;   /* units, ticks, organ and zone captions: 12 px on every screen, the floor for any figure text (it was 11 px on a phone) */
-  --t-lab: clamp(12px, calc(12px + (100vmin - 390px) * .00392), 14px);   /* names, chips, kickers */
-  --t-body: clamp(14px, calc(14px + (100vmin - 390px) * .00392), 16px);  /* slide lines, card text */
-  --t-val: clamp(16px, calc(16px + (100vmin - 390px) * .01176), 22px);   /* readings in pills, tiles' small values */
-  --t-read: clamp(20px, calc(16px + (100vmin - 390px) * .01176), 22px);   /* the large readings on the lobule's and the sinusoid's figures */
-  --t-big: clamp(20px, calc(20px + (100vmin - 390px) * .02353), 32px);   /* tile values, headline numbers */
-  --t-title: clamp(28px, calc(28px + (100vmin - 390px) * .03137), 44px); /* slide headings */
+  --t-lab: clamp(12px, calc(12px + (calc(100 * var(--u-vmin)) - 390px) * .00392), 14px);   /* names, chips, kickers */
+  --t-body: clamp(14px, calc(14px + (calc(100 * var(--u-vmin)) - 390px) * .00392), 16px);  /* slide lines, card text */
+  --t-val: clamp(16px, calc(16px + (calc(100 * var(--u-vmin)) - 390px) * .01176), 22px);   /* readings in pills, tiles' small values */
+  --t-read: clamp(20px, calc(16px + (calc(100 * var(--u-vmin)) - 390px) * .01176), 22px);   /* the large readings on the lobule's and the sinusoid's figures */
+  --t-big: clamp(20px, calc(20px + (calc(100 * var(--u-vmin)) - 390px) * .02353), 32px);   /* tile values, headline numbers */
+  --t-title: clamp(28px, calc(28px + (calc(100 * var(--u-vmin)) - 390px) * .03137), 44px); /* slide headings */
   /* icons: three sizes (16 in lists and chips, 20 on buttons and the top bar, 24 on tiles and tabs),
      and 12 for a check mark inside a dot or badge. */
   --ic-s: 16px; --ic-m: 20px; --ic-l: 24px; --ic-mark: 12px;

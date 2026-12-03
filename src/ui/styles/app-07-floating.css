@@ -51,7 +51,7 @@
 }
 .vdock .stage-bar.bottom { grid-area: tl; height: 60px; background: transparent; padding: 0 8px 0 12px; display: flex; min-width: 0; z-index: auto; }
 .vdock .timeline { flex: 1; }
-.vdock .readouts { grid-area: ro; width: clamp(360px, 33vw, 470px); border-left: 1px solid var(--hairline); }
+.vdock .readouts { grid-area: ro; width: clamp(360px, calc(33 * var(--u-vw)), 470px); border-left: 1px solid var(--hairline); }
 .vdock:has(.readouts.all) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ro" "tl"; }
 .vdock .readouts.all { width: auto; border-left: 0; border-bottom: 1px solid var(--hairline); }
 /* Four key readouts until the chevron opens the rest. */
@@ -87,13 +87,13 @@
    vessel's Details). On a phone it is a bottom sheet. */
 .panel {
   position: absolute; top: calc(var(--top-safe) + 4px + var(--cmp-occ, 0px)); right: calc(var(--safe-r) + var(--gap)); bottom: calc(var(--vdock-h) + var(--gap) + 8px);
-  width: min(380px, calc(100vw - 2 * var(--gap))); border-radius: var(--r-sheet); box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline);
+  width: min(380px, calc(calc(100 * var(--u-vw)) - 2 * var(--gap))); border-radius: var(--r-sheet); box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline);
   transform: translateX(calc(100% + 24px)); visibility: hidden; transition: transform var(--d-small) var(--ease), visibility var(--d-small), opacity var(--d-small) var(--ease);
 }
 
 /* Treat: one card with the drugs, fluids and procedures, under its button. */
 /* (its width in one place, on .app: the card reads it, and the zoom pill steps aside by it while the card is open, shell.css) */
-.app { --card-treat: min(400px, calc(100vw - 2 * var(--gap))); }
+.app { --card-treat: min(400px, calc(calc(100 * var(--u-vw)) - 2 * var(--gap))); }
 .treat-card {
   position: absolute; z-index: var(--z-panel); top: calc(var(--top-safe) + 4px + var(--cmp-occ, 0px)); right: calc(var(--safe-r) + var(--gap));
   width: var(--card-treat); max-height: calc(100% - var(--top-safe) - 4px - var(--cmp-occ, 0px) - var(--vdock-edge, var(--vdock-h)) - var(--gap));
@@ -173,7 +173,7 @@
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) .dock-pane[data-pane="fibroscan"] { padding-top: 10px; padding-bottom: 12px; }
 /* The map fills the sheet's height; the note flows below it and is only seen when the sheet is opened fully (the map stops at 58vh). */
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) .instrument-view[data-pane="fibroscan"] { display: block; flex: 1 1 0; min-height: 0; }
-:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) .instrument-view[data-pane="fibroscan"] .chart-box { height: min(100%, 58vh); min-height: 200px; }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) .instrument-view[data-pane="fibroscan"] .chart-box { height: min(100%, calc(58 * var(--u-vh))); min-height: 200px; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) .instrument-view[data-pane="fibroscan"] > .ctl-sub { margin: 10px 0 0; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace:not(.side) .workspace-divider { display: none !important; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.side .sheet-grab { display: none; }
@@ -200,8 +200,8 @@
 /* The one menu (menu.js): search, Present and Patients side by side, footer. A popover under the menu
    button from 768 px; a bottom sheet on a phone. */
 .umenu {
-  position: fixed; left: 0; top: 0; /* (placed by translate: menu.js place) */ z-index: var(--z-popover); display: flex; flex-direction: column; width: min(460px, calc(100vw - 24px));
-  height: min(640px, calc(100dvh - 76px), calc(100dvh - var(--fs-b, 0px) - var(--fs-t, 56px) - 8px)); background: var(--surface); border-radius: var(--r-card);   /* (the last term: the free stage's foot (free-stage.js), so the menu ends above the bottom bar and the view switch: it ran over the view switch at 1024 x 768) */ box-shadow: var(--shadow-menu), 0 0 0 1px var(--hairline);
+  position: fixed; left: 0; top: 0; /* (placed by translate: menu.js place) */ z-index: var(--z-popover); display: flex; flex-direction: column; width: min(460px, calc(calc(100 * var(--u-vw)) - 24px));
+  height: min(640px, calc(calc(100 * var(--u-dvh)) - 76px), calc(calc(100 * var(--u-dvh)) - var(--fs-b, 0px) - var(--fs-t, 56px) - 8px)); background: var(--surface); border-radius: var(--r-card);   /* (the last term: the free stage's foot (free-stage.js), so the menu ends above the bottom bar and the view switch: it ran over the view switch at 1024 x 768) */ box-shadow: var(--shadow-menu), 0 0 0 1px var(--hairline);
   overflow: hidden; animation: slide-from-edge var(--d-small) var(--ease); transform-origin: top left;   /* (menu recs C11: the menus' arrival) */
 }
 .umenu.still { animation: none; }
@@ -292,7 +292,7 @@
 .um-foot { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-top: 1px solid var(--hairline); }
 .um-esc { margin-left: auto; padding-right: 8px; font-size: var(--fs-12); color: var(--text-3); }
 /* The preview beside the panel (mouse) and under a row (touch). */
-.um-pv { position: fixed; left: 0; top: 0; z-index: var(--z-popover); width: 360px; max-width: calc(100vw - 16px); background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-menu), 0 0 0 1px var(--hairline); overflow: hidden; opacity: 0; transition: opacity var(--d-flip) var(--ease), translate var(--d-flip) var(--ease); }
+.um-pv { position: fixed; left: 0; top: 0; z-index: var(--z-popover); width: 360px; max-width: calc(calc(100 * var(--u-vw)) - 16px); background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-menu), 0 0 0 1px var(--hairline); overflow: hidden; opacity: 0; transition: opacity var(--d-flip) var(--ease), translate var(--d-flip) var(--ease); }
 .um-pv.on { opacity: 1; translate: none; }
 /* (The preview's change of size and place runs on transforms, menu.js pvResize: no height or top transition.) */
 .um-pv.pv-resizing { background: transparent; box-shadow: none; overflow: visible; isolation: isolate; }
@@ -352,7 +352,7 @@ html.thumb-ui .sheet-layer { clip-path: inset(0 0 max(0px, calc(var(--sheet-foot
    under this layer, so a veil here darkened the sheet's own glass too and Layers and Settings no longer matched the Treat and Tests cards. */
 .um-scrim { position: fixed; inset: 0; z-index: var(--z-popover); background: none; animation: crossfade var(--d-small) var(--ease); }
 .um-scrim.out { animation: crossfade-out var(--d-small) var(--ease-in) forwards; }
-.umenu.sheet { left: 0 !important; right: 0; top: auto !important; bottom: var(--menu-kb, 0px); width: auto; height: var(--menu-h, 88dvh); max-height: none; border-radius: var(--r-sheet) var(--r-sheet) 0 0; --edge-y: 100%; animation: none; padding-bottom: var(--safe-b); padding-left: var(--safe-l); padding-right: var(--safe-r); }   /* (the sheet's glass runs edge to edge, its rows keep clear of the notch or island when the phone is held sideways) */
+.umenu.sheet { left: 0 !important; right: 0; top: auto !important; bottom: var(--menu-kb, 0px); width: auto; height: var(--menu-h, calc(88 * var(--u-dvh))); max-height: none; border-radius: var(--r-sheet) var(--r-sheet) 0 0; --edge-y: 100%; animation: none; padding-bottom: var(--safe-b); padding-left: var(--safe-l); padding-right: var(--safe-r); }   /* (the sheet's glass runs edge to edge, its rows keep clear of the notch or island when the phone is held sideways) */
 .umenu.sheet.still { animation: none; }
 .umenu.sheet.pulling { animation: none; }   /* (a finger has the sheet: its entrance gives way, util.js swipeSheet) */
 .umenu.sheet.out { animation: none; }   /* (the sheet's entrance and exit are written in the page's frames, sheet-ride.js, so its glass and its words move as one) */
@@ -360,7 +360,7 @@ html.thumb-ui .sheet-layer { clip-path: inset(0 0 max(0px, calc(var(--sheet-foot
 /* (4 Nov, Mohammad: "when I slide the menu down it still goes on top of everything".) Over the thumb dock the main menu rests on the dock's top,
    8 px clear, inset and round like every other sheet there (--thumb-occ), and stops under the top bar; the keyboard, when up, lifts it higher.
    It used to rest on the screen's foot, over the play bar, the timeline and the tabs, and slid down over them with no cut. */
-html.thumb-ui .umenu.sheet { left: calc(var(--safe-l) + 6px) !important; right: calc(var(--safe-r) + 6px); bottom: max(var(--menu-kb, 0px), var(--thumb-occ, 0px)); height: min(var(--menu-h, 88dvh), calc(100dvh - var(--thumb-occ, 0px) - max(72px, var(--thumb-top, 0px) + 8px))); border-radius: var(--r-sheet); padding-bottom: 6px; }
+html.thumb-ui .umenu.sheet { left: calc(var(--safe-l) + 6px) !important; right: calc(var(--safe-r) + 6px); bottom: max(var(--menu-kb, 0px), var(--thumb-occ, 0px)); height: min(var(--menu-h, calc(88 * var(--u-dvh))), calc(calc(100 * var(--u-dvh)) - var(--thumb-occ, 0px) - max(72px, var(--thumb-top, 0px) + 8px))); border-radius: var(--r-sheet); padding-bottom: 6px; }
 /* (The sheet is also held to the box it stands in: .sheet-layer, the same fixed frame the dock stands in. 100dvh is the screen's own height, which on iOS Safari can differ from that frame while the toolbar moves, so the foot rests on the dock and the top stays under the top bar by the frame's own height, never by a second unit.) */
 html.thumb-ui .umenu.sheet { max-height: calc(100% - max(var(--menu-kb, 0px), var(--thumb-occ, 0px)) - max(72px, var(--thumb-top, 0px) + 8px)); }
 .umenu.sheet .um-grab { display: block; flex: none; height: 16px; position: relative; touch-action: none; }
@@ -380,14 +380,14 @@ html.thumb-ui .umenu.sheet { --edge-y: calc(100% + 8px); }   /* (no grabber on a
 .umenu.sheet.kb-tight :is(.um-grab, .um-foot) { display: none; }
 .umenu.sheet.kb-tight { padding-bottom: 0; }
 /* (A phone held sideways has 320 to 390 px of height: no handle, and the sheet one margin from the top, a row more of the list.) */
-:where(:root[data-layout="phone-side"]) .umenu.sheet { height: var(--menu-h, calc(100dvh - 8px)); }
+:where(:root[data-layout="phone-side"]) .umenu.sheet { height: var(--menu-h, calc(calc(100 * var(--u-dvh)) - 8px)); }
 :where(:root[data-layout="phone-side"]) .umenu.sheet .um-grab { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .um-inline { transition-property: opacity; } .menu-btn .chev { transition: none; }
 }
 /* While the phone's menu sheet is up there is no figure left for the corner credit. */
 .app.menu-sheet-open .stage-credit { opacity: 0; }
-.app-menu { max-height: calc(100svh - 80px); overflow-y: auto; }
+.app-menu { max-height: calc(calc(100 * var(--u-svh)) - 80px); overflow-y: auto; }
 
 /* The top row: menu + patient · view · blood and legend · Findings, Treat, Measure, Search. */
 .topbar { gap: 8px; }

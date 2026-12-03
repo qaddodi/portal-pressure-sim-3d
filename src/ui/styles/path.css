@@ -4,6 +4,6 @@
 .pz-path { box-sizing: border-box; width: 100%; min-width: 0; align-self: stretch; }
 
 /* the card as wide as its leaves need (Mac, iPad sideways); a narrower card, a phone and an iPad held upright draw the small map */
-.pz.pz:not(.stack):not(.low) .pz-data:has(.pz-path[data-n="5"]) { width: min(716px, calc(100vw - 32.4vw - 60px)); }
-.pz.pz:not(.stack):not(.low) .pz-data:has(.pz-path[data-n="6"]) { width: min(804px, calc(100vw - 32.4vw - 60px)); }
+.pz.pz:not(.stack):not(.low) .pz-data:has(.pz-path[data-n="5"]) { width: min(716px, calc(calc(100 * var(--u-vw)) - calc(32.4 * var(--u-vw)) - 60px)); }
+.pz.pz:not(.stack):not(.low) .pz-data:has(.pz-path[data-n="6"]) { width: min(804px, calc(calc(100 * var(--u-vw)) - calc(32.4 * var(--u-vw)) - 60px)); }
 }

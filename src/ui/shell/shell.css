@@ -9,7 +9,7 @@
   --sh-max-h: calc(100% - var(--sh-pad-top) - var(--bot-occ, 84px) - 20px);
   /* the right column's one standard width (surface/panel-place.ts stdWidth: 420 px, 38 % of a narrow screen, never under 290; owner, 27 Nov, section 6 question 3): Treat, History,
      Compare and Why read it; Tests keeps its own wider rule (tests/place.ts) */
-  --panel-std: clamp(290px, 38vw, 420px); }
+  --panel-std: clamp(290px, calc(38 * var(--u-vw)), 420px); }
 /* Every panel that stands at the right beside the figure moves the floating controls there (the zoom pill) aside while it is open. One rule for every panel: each open panel
    publishes its box to the one room channel (surface/room.ts), and the shell writes the farthest right-hand panel's reach from the screen's right edge as --panel-reach on .app
    (Shell.tsx, surface/room.ts panelReach); the pill glides to 8 px left of it (`--fs-zoom-r`, app-07-floating.css: a transform, so it glides). A phone's sheet from the foot
@@ -90,7 +90,7 @@
 
 /* the note (owner, 22 Nov: rounded corners, words centred, the same glass as every panel; no dot): a glass box right above the dock and the view pill (--bot-occ), the words centred, the action as words
    in the accent, and a hairline along its foot is the note's clock (it shortens as the read time runs out; Toast.tsx). Swipe, a click or Esc lets it go. */
-.sh-toast { position: absolute; left: 50%; bottom: calc(var(--safe-b, 0px) + var(--bot-occ, 0px) + var(--sheet-gap)); transform: translate(-50%, 10px); width: min(440px, calc(100vw - 24px));
+.sh-toast { position: absolute; left: 50%; bottom: calc(var(--safe-b, 0px) + var(--bot-occ, 0px) + var(--sheet-gap)); transform: translate(-50%, 10px); width: min(440px, calc(calc(100 * var(--u-vw)) - 24px));
   box-sizing: border-box; padding: 10px 16px; border: 1px solid var(--edge); border-radius: var(--r-sheet); box-shadow: var(--glass-shadow); overflow: hidden; background: var(--glass-tint); color: var(--text); font: 600 var(--t-body) / 1.3 var(--ui); text-align: center; text-wrap: pretty;
   touch-action: none; cursor: default; display: flex; align-items: center; justify-content: center; gap: 14px;
   translate: 0 calc(-1 * (var(--card-occ, 0px) + var(--stain-lift, 0px)));   /* (the stain pill's slot too, Lobule and Sinusoid; a docked action card is up over the dock: the note stands above it, gliding there as the card comes and goes; the card's height is --card-occ, Shell.tsx) */
@@ -128,7 +128,7 @@
 .sh-gl { display: flex; align-items: center; justify-content: space-between; }
 
 /* ── the slide list (G) and the black screen (B . W) ── */
-.dk-jump { position: absolute; left: 50%; bottom: var(--sheet-foot, 0px); transform: translate(-50%, 0); width: min(560px, calc(100% - 24px)); max-height: min(70svh, calc(100% - 120px)); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-sheet); box-shadow: 0 12px 40px rgb(0 0 0 / 0.22); overflow: hidden; pointer-events: auto; opacity: 0; visibility: hidden; transition: opacity var(--d-small) var(--ease-arrive), transform var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small); }
+.dk-jump { position: absolute; left: 50%; bottom: var(--sheet-foot, 0px); transform: translate(-50%, 0); width: min(560px, calc(100% - 24px)); max-height: min(calc(70 * var(--u-svh)), calc(100% - 120px)); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-sheet); box-shadow: 0 12px 40px rgb(0 0 0 / 0.22); overflow: hidden; pointer-events: auto; opacity: 0; visibility: hidden; transition: opacity var(--d-small) var(--ease-arrive), transform var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small); }
 .dk-jump[data-open="true"] { opacity: 1; visibility: visible; transition-delay: 0s; }
 .dk-jump:not([data-open="true"]) { transform: translate(-50%, 8px); }
 .dk-jump-list { overflow-y: auto; padding: 0 8px 10px; }
@@ -164,7 +164,7 @@
 /* diagnostics: bottom-left, never over the controls it measures */
 .sh-diag { position: absolute; left: calc(var(--safe-l, 0px) + var(--m-fps-inset)); bottom: calc(var(--safe-b, 0px) + var(--m-fps-inset) + var(--sh-h) + var(--sheet-gap)); display: flex; flex-direction: column; gap: 4px; pointer-events: none; z-index: 6; }
 /* the breakdown is a panel of its own: it stands no taller than 38% of the screen, scrolls inside, and its Copy button stays at the top while the text moves under it */
-.sh-diag-box { display: flex; flex-direction: column; margin: 0; padding: 4px 8px 6px; border-radius: var(--r-card); background: rgb(0 0 0 / 0.72); color: #fff; font: var(--t-cap) / 1.35 ui-monospace, Menlo, monospace; max-width: min(520px, 92vw); max-height: 38vh; overflow: hidden;
+.sh-diag-box { display: flex; flex-direction: column; margin: 0; padding: 4px 8px 6px; border-radius: var(--r-card); background: rgb(0 0 0 / 0.72); color: #fff; font: var(--t-cap) / 1.35 ui-monospace, Menlo, monospace; max-width: min(520px, calc(92 * var(--u-vw))); max-height: calc(38 * var(--u-vh)); overflow: hidden;
   opacity: 0; visibility: hidden; transition: opacity var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small); }
 .sh-diag-text { margin: 4px 0 0; white-space: pre-wrap; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; min-height: 0; }
 .sh-diag-copy { flex: none; align-self: flex-start; }
@@ -189,7 +189,7 @@ html.thumb-ui:has(.sh-toast[data-on="true"]) .stage-credit { opacity: 0; pointer
 .sh-lazyfail { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px 16px; color: var(--text-2); font: var(--t-body) / 1.4 var(--ui); }
 .sh-lazyfail button { min-height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--edge); background: var(--surface); color: var(--text); font: 600 var(--t-body) / 1 var(--ui); cursor: pointer; }
 /* The one wait cue (wait-cue.ts, splash plan A7): 2D's spinner and words in a quiet pill over the figure, which stays faintly visible under it. */
-.sh-waitcue { position: fixed; left: 50%; top: 50%; translate: -50% -50%; width: max-content; max-width: min(calc(100vw - 32px), 420px); box-sizing: border-box; z-index: var(--z-chrome, 20); display: flex; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 10px 16px; border-radius: var(--r-sheet); background: var(--glass-tint); box-shadow: var(--glass-shadow); border: 1px solid var(--edge); color: var(--text-2); font: 500 var(--t-body) / 1.2 var(--ui); opacity: 0; pointer-events: none; transition: opacity var(--d-small) var(--ease-arrive); }
+.sh-waitcue { position: fixed; left: 50%; top: 50%; translate: -50% -50%; width: max-content; max-width: min(calc(calc(100 * var(--u-vw)) - 32px), 420px); box-sizing: border-box; z-index: var(--z-chrome, 20); display: flex; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 10px 16px; border-radius: var(--r-sheet); background: var(--glass-tint); box-shadow: var(--glass-shadow); border: 1px solid var(--edge); color: var(--text-2); font: 500 var(--t-body) / 1.2 var(--ui); opacity: 0; pointer-events: none; transition: opacity var(--d-small) var(--ease-arrive); }
 .sh-waitcue.in-host { position: absolute; }
 .sh-waitcue.on { opacity: 1; }
 /* (own pace: the spinner's turn, 2D's 1.1 s) */
@@ -198,7 +198,7 @@ html.thumb-ui:has(.sh-toast[data-on="true"]) .stage-credit { opacity: 0; pointer
 .sh-lazyhold { position: relative; border-radius: var(--r-card); background: color-mix(in srgb, var(--text) 3%, transparent); border: 1px solid color-mix(in srgb, var(--text) 8%, transparent); animation: sh-fade-in var(--d-small) var(--ease-arrive) both; }
 .sh-lazymark { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .sh-waitcue i { animation: none; } .sh-lazyhold { animation: none; } }
-.sh-glnote { position: fixed; left: 50%; bottom: calc(var(--bot-occ, 0px) + var(--sheet-gap) + var(--safe-b)); translate: -50% 0; width: max-content; max-width: min(calc(100vw - 32px), 420px); box-sizing: border-box; z-index: var(--z-chrome, 20); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 10px 16px; border-radius: var(--r-sheet); background: var(--glass-tint); box-shadow: var(--glass-shadow); border: 1px solid var(--edge); color: var(--text); font: 600 var(--t-body) / 1.2 var(--ui); transition: opacity var(--d-small) var(--ease-arrive); }
+.sh-glnote { position: fixed; left: 50%; bottom: calc(var(--bot-occ, 0px) + var(--sheet-gap) + var(--safe-b)); translate: -50% 0; width: max-content; max-width: min(calc(calc(100 * var(--u-vw)) - 32px), 420px); box-sizing: border-box; z-index: var(--z-chrome, 20); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 10px 16px; border-radius: var(--r-sheet); background: var(--glass-tint); box-shadow: var(--glass-shadow); border: 1px solid var(--edge); color: var(--text); font: 600 var(--t-body) / 1.2 var(--ui); transition: opacity var(--d-small) var(--ease-arrive); }
 .sh-glnote button { min-height: 32px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); font: 600 var(--t-body) / 1 var(--ui); cursor: pointer; }
 /* (above the figure's note, so the two never overlap) */
 .sh-errnote { bottom: calc(var(--bot-occ, 0px) + var(--sheet-gap) + var(--sh-h) + var(--sheet-gap) + var(--safe-b)); }

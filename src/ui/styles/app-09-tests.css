@@ -94,9 +94,9 @@
 @container (max-width: 260px) { .instrument-workspace .endo-num, .instrument-workspace .endo-grade b, .instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-chip-v:not([data-long]) { font-size: 18px; } .instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read > div { padding: 6px 7px; } }
 
 /* Doppler report: direction and mean are the hero; the usual range is drawn as a band with a marker. */
-.dop .dop-dir { font-size: clamp(24px, 4.2vh, 32px); line-height: 1.1; gap: 10px; }
+.dop .dop-dir { font-size: clamp(24px, calc(4.2 * var(--u-vh)), 32px); line-height: 1.1; gap: 10px; }
 .dop .dop-velrow { flex-wrap: nowrap; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 4px; }
-.dop .dop-vel b, .pz-tool .dop-vel b { font-size: clamp(40px, 7vh, 60px); }
+.dop .dop-vel b, .pz-tool .dop-vel b { font-size: clamp(40px, calc(7 * var(--u-vh)), 60px); }
 .dop .dop-vel small { font-size: var(--fs-14); }
 .dop .dop-pattern { margin: 0; font-size: var(--fs-14); color: var(--text-2); white-space: nowrap; }
 /* A presenter's data card (iPad, desktop): the report is two narrow columns, so the hero direction and mean scale with the
@@ -183,7 +183,7 @@
   /* A 568 px phone with the Tests card open: the bar has 208 px beside the card and the view pill (251 px) ran 37 px under it, the Lobule button half
      covered. The pill keeps inside the bar: its padding and words step from the phone's 10 px and 12 px at 568 up to the full 14 px and 14 px by 610 px, so 667 is unchanged. */
   .app.dock-open:has(#dock.side) .vdock:not(.mini) > .nb-views { max-width: 100%; }
-  .app.dock-open:has(#dock.side) .vdock:not(.mini) > .nb-views #viewSeg button { padding: 0 clamp(10px, calc(10px + (100vw - 568px) * .1), 14px); font-size: min(var(--fs-14), max(var(--fs-12), calc(var(--fs-12) + (100vw - 568px) * .1))); }
+  .app.dock-open:has(#dock.side) .vdock:not(.mini) > .nb-views #viewSeg button { padding: 0 clamp(10px, calc(10px + (calc(100 * var(--u-vw)) - 568px) * .1), 14px); font-size: min(var(--fs-14), max(var(--fs-12), calc(var(--fs-12) + (calc(100 * var(--u-vw)) - 568px) * .1))); }
 }
 /* Every Tests picture fits its pane: the pane (absolutely placed, so its size is known) is a size container and no
    chart box grows taller than the room inside it, at any card height (an iPad sheet dragged low, a short side card). */
@@ -231,7 +231,7 @@
 .vdock .timeline { gap: 8px; }
 .vdock .tl-time { flex: none; min-width: 3.4em; font-size: var(--fs-14); font-weight: 600; color: var(--text-2); text-align: right; }
 /* Readouts: wide enough that a unit never clips. */
-@media (min-width: 1100px) { .vdock .readouts:not(.all) { width: clamp(440px, 38vw, 580px); } }
+@media (min-width: 1100px) { .vdock .readouts:not(.all) { width: clamp(440px, calc(38 * var(--u-vw)), 580px); } }
 .metric .v .unit { flex: none; overflow: visible; }
 /* A percent hugs its number, as in the figure and the cards ("75%"), whatever width the tile is in (three .pct: it must outrank the phone's .readouts:not(.all) rule). */
 .metric .v .unit.pct.pct.pct { margin-left: 1px; }
