@@ -19,6 +19,8 @@ test('the organ layer builds the 2D figure\'s organs once the organs file is in,
   for (const id of ['heart', 'heart-ra', 'liver', 'spleen', 'stomach', 'duodenum', 'kidney-l', 'bowel', 'colon']) assert.ok(ids.includes(id), id);
   s.disease.organs.update(1000);
   assert.ok(s.disease.organs.byId.get('spleen')!.group.scale.x > 1.5, 'the spleen is built big at once, not eased in');
+  // (the scarred liver waits, in its healthy size, for its texture to be laid a few ms a frame, then takes the patient's state)
+  for (let i = 1; i < 1500 && s.disease.organs.byId.get('liver')!.group.scale.x >= 1; i++) s.disease.organs.update(1000 + i * 33);
   assert.ok(s.disease.organs.byId.get('liver')!.group.scale.x < 1, 'and the liver small');
   s.disease.organs.build(); assert.equal(s.disease.organs.ids.length, ids.length, 'a second build adds nothing');
   s.dispose?.();

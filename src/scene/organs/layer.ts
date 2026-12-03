@@ -396,17 +396,14 @@ export class OrganLayer {
     this.uDepth.value = this.depthE.value;
     const t = this.body;
     if (!t) { if (this.dirtyColours) { this.paint(); this.dirtyColours = false; } return eased; }
-    const inst = this.instant;
+    const inst = this.instant; this.instant = false;
     let moving = false;
     // (a scarred liver whose texture the idle slots have not finished: the texture is laid a few ms a frame and the liver's own
     //  ease starts when it is whole, so the scars arrive by the morph they always had and no frame pays for the texture)
     const lv = this.byId.get('liver');
-    if (lv && liverSurface(t.cirrhosis).nod > 0.004 && lv.toon.uniforms.nodTex!.value === NO_TEX && !this.layNodTexture(lv, NOD_STEP_MS)) {
-      this.dirtyColours = true;
-      return true;
-    }
-    this.instant = false;
-    moving = this.liverFollow.follow(t, dt, inst) || moving;
+    const holdLiver = !!lv && liverSurface(t.cirrhosis).nod > 0.004 && lv.toon.uniforms.nodTex!.value === NO_TEX && !this.layNodTexture(lv, NOD_STEP_MS);
+    if (inst) this.liverSnap = true;
+    if (holdLiver) { moving = true; this.dirtyColours = true; } else { moving = this.liverFollow.follow(t, dt, this.liverSnap) || moving; this.liverSnap = false; }
     const ls = this.liverFollow.shown;
     const liver = this.byId.get('liver');
     if (liver) {
@@ -462,6 +459,7 @@ export class OrganLayer {
   }
 
   private liverBake: LiverBake | null = null;
+  private liverSnap = false;
   private shrinkWas = NaN;
   /** The scarred liver's texture, made a few ms at a time (the idle slots have been laying it since the liver was built):
   *  the texture goes to the shader once it is whole, and until then the nodules stay out (nodIn). */
