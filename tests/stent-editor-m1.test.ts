@@ -77,7 +77,8 @@ test('one editor serves every stent card: the vessel card (TIPS, DIPS, custom sh
   assert.match(read('src/ui/tests/ir/TipsView.tsx'), /<StentEditor id=\{at\} lead \/>/);
   const cards = read('src/ui/action/cards.ts');
   assert.equal([...cards.matchAll(/type: 'panel', id: '([a-z]+)'/g)].map((m) => m[1]).filter((x, i, a) => a.indexOf(x) === i).join(), 'stent', 'the stent panel is the only pop-out editor a card has');
-  assert.match(editorCss, /\.ir-zone \.stent-editor \.sr-rows \{ border-bottom/);
+  // (the Tests view's closing hairline is IR's own: src/ui/tests/ir/ir.css, the one sheet that names .ir-zone)
+  assert.match(read('src/ui/tests/ir/ir.css'), /\.ir-zone \.sr-rows \{ border-bottom/);
 });
 
 test('every card\'s two-way choice has the same look: the action card\'s .ac-seg and the stent chart\'s switch are plain words told by weight, no pill', () => {
