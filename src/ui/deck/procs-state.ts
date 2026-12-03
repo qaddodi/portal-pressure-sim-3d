@@ -20,3 +20,9 @@ export const NO_PROC: ProcState = { key: '', steps: [], at: -1, ring: -1, phase:
 export const useProc = create<ProcState>(() => NO_PROC);
 export const setProc = (p: Partial<ProcState>): void => useProc.setState(p);
 export const clearProc = (): void => useProc.setState(NO_PROC, true);
+
+/** The state the slide's procedure leaves the patient in (procs-link.ts, proc-after.ts), once worked out:
+ *  the procedure graph's own end, so the tiles above it read the same numbers once the procedure is done. */
+export interface AfterState { key: string; fp: Record<string, number | null | undefined> | null }
+export const useAfter = create<AfterState>(() => ({ key: '', fp: null }));
+export const setAfter = (key: string, fp: AfterState['fp']): void => useAfter.setState({ key, fp }, true);

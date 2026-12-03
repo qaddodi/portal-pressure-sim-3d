@@ -33,7 +33,7 @@ import { slideLanded, onLanded } from './landing.ts';
 import { askOf, eusStationOf, layersWant, procKey, specFor, stepsOfPlan, stopOf, tipShot, type ProcCursor, type ProcPhase, type ProcPlan } from './procs-plan.ts';
 import { setProcStep } from './proc-step.ts';
 import { runCards, type CardRun } from '../../scene/labels/proc-cards.ts';
-import { clearProc, setProc, useProc } from './procs-state.ts';
+import { clearProc, setAfter, setProc, useProc } from './procs-state.ts';
 import { setSlidePin } from '../tests/slide/pin.ts';
 import type { CopiedSlide } from '../../decks/hp/types.ts';
 
@@ -158,9 +158,9 @@ export function linkProcs(): () => void {
     const { deck } = useUi.getState(), sp = specFor(kind), s = slideNow();
     const i = deck && s ? copiedOf(deck.id)?.slides.indexOf(s) ?? -1 : -1, own = i >= 0 ? useStates.getState().results[deck!.id]?.[i] : undefined;
     if (!sp || !key || after.key === key) return;
-    after.key = key; after.fp = null;
+    after.key = key; after.fp = null; setAfter('', null);
     const k = key;
-    void afterProcedureFp(sp, own, (steps, base) => snapsOf(steps as Step[], base)).then((fp) => { if (after.key === k) after.fp = fp; }, () => undefined);
+    void afterProcedureFp(sp, own, (steps, base) => snapsOf(steps as Step[], base)).then((fp) => { if (after.key === k) { after.fp = fp; setAfter(k, fp); } }, () => undefined);
   }
 
   /** Start one kind of the slide's procedure standing before its first step, then send it to a stop. `base` is the card's index of the kind's first step. */
@@ -382,7 +382,7 @@ export function linkProcs(): () => void {
     if (washKey) { sceneApi.setWash(false); washKey = ''; }
     if (ringKey) { sceneApi.setCatheterRing(null); ringKey = ''; }
     if (layersOn && !keepLayers) restoreLayers();
-    plan = null; key = ''; auto = null; after.key = ''; after.fp = null;
+    plan = null; key = ''; auto = null; after.key = ''; after.fp = null; setAfter('', null);
   }
 
   const sync = (): void => {

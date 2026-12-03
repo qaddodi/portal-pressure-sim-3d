@@ -10,6 +10,9 @@ import { copiedOf } from '../../decks/hp/deck.ts';
 import { useStates } from '../../decks/hp/calc.ts';
 import { useShown } from '../talk/shown-state.ts';
 import { useLapse } from '../../decks/hp/lapse.ts';
+import type { Slide } from '../../decks/schema.ts';
+import { useAfter, useProc } from '../deck/procs-state.ts';
+import { gatedSlide } from './proc-gate.ts';
 import { liveFp } from '../../decks/hp/figure-engine.ts';
 import { mergeStates } from '../charts/baked/view.ts';
 import type { CopiedSlide } from '../../decks/hp/types.ts';
@@ -24,6 +27,7 @@ import { Fade, fadeAttrs } from '../fade.tsx';
 import { readMetric, readStyle } from '../treat/sheet-shim.ts';
 import { seriesAttrs } from '../text/series-tone.ts';
 
+const slideOf = (copied: { slides: readonly object[] } | null | undefined, id: string): object | null => copied?.slides.find((x) => (x as { id?: string }).id === id) ?? null;
 /** A slide's tiles from its state: the slide's own (the last one before it that changed the patient, as 2D has it), the state its change counts from, and the page's phone-ness. */
 export function useSlideTiles(deckId: string, slideId: string): (SlideTiles & { live?: boolean }) | null {
   // (the baked states count as in: the words card has always read them, and a tile that waited for the live chain showed "—" under words that already had the number, audit f9a5d2e0, tips-complete 10 and two-lesions 9)
@@ -36,14 +40,18 @@ export function useSlideTiles(deckId: string, slideId: string): (SlideTiles & { 
   // while the slide's days run the tiles stand where they begin and then climb with them (2D presenter-case.js playLapse: every poll `dataTo(liveFp(fr))`, but "only once a day has run: before that the live
   // figure is at the bedside, its numbers swinging with each beat, while the card already shows the settled start"); when the days are done they ease to the slide's own end (the counter's `done`)
   const lap = useLapse((s) => (s.key === `${deckId}/${slideId}` && !s.done ? (s.d >= 1 ? s.d : 0) : -1));
+  // a procedure graph's slide, once its procedure is done: the tiles read the state the procedure leaves, the graph's own end (proc-after.ts),
+  // not the state the slide opened on (Tips-complete 13: PPG 18.5 and liver flow 61% over a graph ending at 10.2 and 32%)
+  const afterFp = useAfter((a) => (a.key === `${deckId}/${slideId}` ? a.fp : null)), procDone = useProc((p) => p.key === `${deckId}/${slideId}` && p.phase === 'done');
+  const after = procDone && afterFp && gatedSlide(slideOf(copied, slideId) as Slide | null, slideOf(copied, slideId)) ? afterFp : null;
   return useMemo(() => {
     if (!copied) return null;
     const lay = layoutOf(vp.w, vp.h), slides = copied.slides as CopiedSlide[], i = slides.findIndex((x) => x.id === slideId);
-    const fp = lap > 0 ? liveFp() : lap === 0 ? startOf(results, i) : null;
+    const fp = after ? after : lap > 0 ? liveFp() : lap === 0 ? startOf(results, i) : null;
     const live = fp ? liveResults(results, i, fp) : null;
     const t = tilesAt(slides, (live ?? results) as never, i, lay === 'stack' || lay === 'tab');
     return t && live ? { ...t, live: true } : t;
-  }, [copied, results, slideId, vp.w, vp.h, lap]);
+  }, [copied, results, slideId, vp.w, vp.h, lap, after]);
 }
 
 /** Where a slide's days begin: the state the engine made them from (its `start`), else the slide before's. */
