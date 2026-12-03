@@ -30,6 +30,8 @@ export const shownBy = (s) => {
   }
   // The varix and wall-stress chart calls out the HVPG on its axis and the varix on its own line at the case's marker (charts/curve/frame.ts, caseCallouts); the wall stress has no tile.
   if (t.kind === 'curve' && caseCallouts(t).length) return ['hvpg', ...(t.lines.includes('varix') ? ['varix'] : [])];
+  // A landmark-trial card with the HVPG scale (`pressure`) prints the fall as "−23%" beside its bar (charts/trial pressureLayout), so its header never says "HVPG fall 23 %" as well.
+  if (t.kind === 'trial' && t.pressure) return ['hvpgFall'];
   // The HVPG tracing prints its HVPG when its script reaches the sum (a finished tracing at once), and the talk-long trace prints the HVPG of every state in its readings row
   // (the beat-by-beat record, range 'beats', prints no such number).
   if (t.kind === 'hvpg') return ['hvpg'];
@@ -37,7 +39,7 @@ export const shownBy = (s) => {
   return [];
 };
 export const ownKeys = (s, onPhone) => (s.tiles || []).filter((k) => !(s.tool?.kind === 'flowtime' && s.tool.lines?.includes(k) && !onPhone && !s.tool.keepTiles) && !shownBy(s).includes(k));
-export const tileKeys = (s, onPhone) => [...ownKeys(s, onPhone), ...(s.scopeTile ? ['scope'] : []), ...(s.hvpgResp && !s.tiles?.includes('hvpgFall') ? ['hvpgFall'] : [])];
+export const tileKeys = (s, onPhone) => [...ownKeys(s, onPhone), ...(s.scopeTile ? ['scope'] : []), ...(s.hvpgResp && !s.tiles?.includes('hvpgFall') && !shownBy(s).includes('hvpgFall') ? ['hvpgFall'] : [])];
 
 // An instrument card is one card, one fixed size, whatever readings go with it (Mohammad, 7 Nov 2026: "get rid of tucking untucking card").
 // Its readings are numbers only in the card's header row, beside its name (headKeys, bigTiles' head); no readings card stands behind it,

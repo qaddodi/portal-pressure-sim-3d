@@ -134,3 +134,12 @@ test('every varix / wall-stress chart calls out the case\'s HVPG, varix and wall
   }
   assert.ok(charts >= 5 && said >= 100, `${charts} charts, ${said} callouts`);
 });
+
+test('a trial card with the HVPG scale prints the fall on its bar, so no header says "HVPG fall"', async () => {
+  const hit = (await every()).filter((x) => x.s.tool?.kind === 'trial' && (x.s.tool as { pressure?: boolean }).pressure);
+  assert.ok(hit.length >= 6, `${hit.length} slides`);
+  for (const { key, s } of hit) for (const phone of [false, true]) {
+    assert.ok(!(headKeys(s, phone) as string[]).includes('hvpgFall'), `${key}: the fall is on the bar, not in the header`);
+    assert.ok(!(tileKeys(s, phone) as string[]).includes('hvpgFall'), `${key}: nor a tile`);
+  }
+});
