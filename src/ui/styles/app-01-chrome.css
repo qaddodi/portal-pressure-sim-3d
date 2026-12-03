@@ -44,15 +44,15 @@ html { -webkit-tap-highlight-color: transparent; }   /* (inherited: no new butto
 button { -webkit-tap-highlight-color: transparent; }
 svg { flex: none; }
 .num { font-variant-numeric: tabular-nums; }
-.unit { color: var(--text-3); font-weight: 500; font-size: var(--fs-12); margin-left: 4px; letter-spacing: 0; }
+.unit { color: var(--text-3); font-weight: 500; font-size: var(--t-cap); margin-left: 4px; letter-spacing: 0; }
 .sr-only { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-control); }
 /* Rings alike (src/ui/focus-ring.js puts html.fr on the page): the controls whose ring was the accent colour, or 1 px off, wear the focus colour and the 2 px of the rest. The inset ones (rows, tabs) keep their place. */
 html.fr :is(.tl-pop-ic, .pz-zbtn, .ask-field):focus-visible { outline-offset: 2px; }
 html.fr :is(.lens-btn, .tl-pop-ic, .pz-zbtn, .ask-field, .pz-abb, .pzc-q, .chg-go, .nb-tab, .pz-table tbody tr):focus-visible { outline-color: var(--focus); }
 .muted { color: var(--text-3); }
-.sub { font-size: var(--fs-14); color: var(--text-2); line-height: 1.5; }
-.disclaimer { font-size: var(--fs-12); color: var(--text-3); line-height: 1.5; }
+.sub { font-size: var(--t-lab); color: var(--text-2); line-height: 1.5; }
+.disclaimer { font-size: var(--t-cap); color: var(--text-3); line-height: 1.5; }
 [hidden] { display: none !important; }
 ::selection { background: var(--accent-soft); }
 * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
@@ -91,19 +91,19 @@ html.fr :is(.lens-btn, .tl-pop-ic, .pz-zbtn, .ask-field, .pz-abb, .pzc-q, .chg-g
 .brand-mark { background-color: var(--brand-bg); }
 .modes button {
   display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 0 12px; height: 100%; cursor: pointer;
-  color: var(--text-2); font-weight: 500; font-size: var(--fs-14); position: relative; transition: none;
+  color: var(--text-2); font-weight: 500; font-size: var(--t-body); position: relative; transition: none;
 }
 .modes button :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); opacity: .8; }
 @media (hover: hover) { .modes button:hover { color: var(--text); } }
 .modes button[aria-selected="true"] { color: var(--text); }
 .modes button[aria-selected="true"]::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--text); }
 .top-right { margin-left: auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
-.scenario-v { font-size: var(--fs-14); font-weight: 600; white-space: nowrap; overflow: hidden; }
+.scenario-v { font-size: var(--t-body); font-weight: 600; white-space: nowrap; overflow: hidden; }
 /* The name's form, picked by main.js (fitScenarioName) as the first that fits whole: never cut with "…". */
 .scenario-v .sn-s, .scenario-v .sn-c { display: none; }
 .scenario-v:is([data-form="s"], [data-form="s2"], [data-form="c2"]) .sn-l { display: none; }
 .scenario-v:is([data-form="s"], [data-form="s2"]) .sn-s, .scenario-v[data-form="c2"] .sn-c { display: inline; }
-.topbar .scenario-v:is([data-form="s2"], [data-form="c2"]) { white-space: normal; font-size: 12px; line-height: 1.15; max-height: 2.3em; }
+.topbar .scenario-v:is([data-form="s2"], [data-form="c2"]) { white-space: normal; font-size: var(--t-cap); line-height: 1.15; max-height: 2.3em; }
 /* (No transition, not even the 1 ms one reduced motion gives every property: main.js reads each form's own size at once.) */
 .scenario-v, .scenario-v * { transition: none !important; }
 
@@ -175,7 +175,7 @@ html.fr :is(.lens-btn, .tl-pop-ic, .pz-zbtn, .ask-field, .pz-abb, .pzc-q, .chg-g
 
 .chip-btn {
   display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--r-inner);
-  background: var(--surface); color: var(--text); font-size: var(--fs-14); font-weight: 500; cursor: pointer; white-space: nowrap;
+  background: var(--surface); color: var(--text); font-size: var(--t-body); font-weight: 500; cursor: pointer; white-space: nowrap;
   transition: scale var(--d-flip) var(--ease);
 }
 @media (hover: hover) { .chip-btn { --hv-bg: var(--surface-2); --hv-bd: var(--border-strong); --hv-bw: 1px; } .chip-btn:hover::before { opacity: 1 } }
@@ -197,18 +197,18 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
 .lens-name { display: none; }
 .chip-btn.icon-only { width: 32px; padding: 0; justify-content: center; }
 .legend { display: flex; align-items: center; gap: 12px; padding: 0 4px; border-radius: var(--r-control); pointer-events: none; }
-.lg-title { display: flex; flex-direction: column; line-height: 1.15; font-size: var(--fs-12); color: var(--text-2); font-weight: 600; text-align: right; white-space: nowrap; margin-right: 4px; }
-.lg-title small { font-size: var(--fs-12); color: var(--text-3); font-weight: 500; }
-.lg-cap { display: none; flex-direction: column; line-height: 1.1; font-size: var(--fs-12); color: var(--text-2); font-weight: 600; text-align: right; white-space: nowrap; margin-right: -4px; }
-.lg-cap small { font-size: var(--fs-12); color: var(--text-3); font-weight: 500; }
+.lg-title { display: flex; flex-direction: column; line-height: 1.15; font-size: var(--t-cap); color: var(--text-2); font-weight: 600; text-align: right; white-space: nowrap; margin-right: 4px; }
+.lg-title small { font-size: var(--t-cap); color: var(--text-3); font-weight: 500; }
+.lg-cap { display: none; flex-direction: column; line-height: 1.1; font-size: var(--t-cap); color: var(--text-2); font-weight: 600; text-align: right; white-space: nowrap; margin-right: -4px; }
+.lg-cap small { font-size: var(--t-cap); color: var(--text-3); font-weight: 500; }
 @container figbar (max-width: 1000px) { .legend .lg-cap { display: flex; } }
 @media (max-width: 1599px) { .legend .lg-cap { display: flex; } }
 .lg-scale { position: relative; width: 168px; height: 30px; }
 .lg-bar { position: absolute; left: 0; right: 0; top: 4px; height: 8px; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--key-edge); }
 /* (the old ramp, painted once, fading out over the new by opacity as a new lens lands: legend-morph.js) */
 .lg-tick { position: absolute; top: 12px; width: 1px; height: 3px; margin-left: -.5px; background: var(--text-2); opacity: .7; }   /* (a notch under the bar at each number between its ends, never across the colours) */
-.lg-num { position: absolute; top: 15px; transform: translateX(-50%); font-size: var(--fs-12); font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.lg-cats { display: flex; gap: 12px; font-size: var(--fs-12); color: var(--text-2); }
+.lg-num { position: absolute; top: 15px; transform: translateX(-50%); font-size: var(--t-cap); font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.lg-cats { display: flex; gap: 12px; font-size: var(--t-cap); color: var(--text-2); }
 .lg-cats span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .lg-cats i { flex: none; width: 18px; height: 4px; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--key-edge); }
 .lg-dots { gap: 10px; }
@@ -269,11 +269,11 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
    hover would land where the label was, so the labels' pointer events wait. Keyboard and focus are untouched.) */   /* (.lb-pick: the pointer's target of a label label-gl draws, which holds only its name, L3 P10; ui-hover and ui-fv: its look's sample hovered or focused as it, label-gl.js mirror) */
 
 /* Figure header: the compare switch */
-.cmp-label { font-size: var(--fs-12); font-weight: 600; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cmp-label { font-size: var(--t-cap); font-weight: 600; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cmp-seg button { min-width: 44px; font-variant-numeric: tabular-nums; }
 .cmp-seg button b { font-weight: 600; }
 .cmp-badge.leaving { animation: crossfade-out var(--d-flip) var(--ease-in) forwards; }
-.cmp-badge { animation: crossfade var(--d-small) var(--ease); position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: var(--z-hud); padding: 4px 12px; border-radius: var(--r-pill); font-size: var(--fs-12); font-weight: 600; background: var(--text); color: var(--stage-bg); pointer-events: none; box-shadow: var(--shadow-2); }
+.cmp-badge { animation: crossfade var(--d-small) var(--ease); position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: var(--z-hud); padding: 4px 12px; border-radius: var(--r-pill); font-size: var(--t-cap); font-weight: 600; background: var(--text); color: var(--stage-bg); pointer-events: none; box-shadow: var(--shadow-2); }
 /* On a desktop the top bar floats over the figure: the badge stands under it and under the Compare switch, not hidden behind
    the bar's centre pill (round 2 review, NP9). */
 @media (min-width: 1024px) { .cmp-badge { top: calc(var(--top-safe, 0px) + 6px + var(--cmp-h, 0px)); } }
@@ -297,10 +297,10 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
 .tool-card {
   position: absolute; left: 12px; bottom: calc(var(--vdock-top, 0px) + 12px);   /* (above the transport bar and the vitals dock, not under them: the shunt help ran over the play buttons, V10) */ z-index: var(--z-hud); width: min(300px, calc(100% - 24px)); padding: 12px 12px 12px 16px;
   background: var(--surface); border-radius: var(--r-inner); box-shadow: var(--shadow-2), inset 0 0 0 1px var(--hairline);
-  font-size: var(--fs-14); color: var(--text-2); line-height: 1.5; animation: fade-rise var(--d-small) var(--ease);
+  font-size: var(--t-body); color: var(--text-2); line-height: 1.5; animation: fade-rise var(--d-small) var(--ease);
 }
 .tool-card.leaving { pointer-events: none; animation: fade-rise-out var(--d-flip) var(--ease-in) forwards; }
-.tool-card kbd { font: 500 var(--fs-12) var(--font-mono); color: var(--text-3); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; background: var(--surface); }
+.tool-card kbd { font: 500 var(--t-cap) var(--font-mono); color: var(--text-3); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; background: var(--surface); }
 .tool-card .seg { margin-top: 8px; }
 
 /* ── Motion primitives (premium-feel R11): everything that enters or leaves is one of four, each with its exit. An exit is
@@ -331,7 +331,7 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
    (the lobule included) and is never covered by it or by a card: it rides above the dock, a docked card or sheet
    (--sheet-h), a phone's chart sheet (--panel-h) and a stacked presenter card. Only a full-screen menu, popover or dialog
    passes over it while open. Decorative and non-interactive. */
-.stage-credit { position: absolute; left: 0; top: 0; translate: var(--cx, 24px) var(--cy, 24px); z-index: var(--z-figure); font-size: var(--fs-12); font-weight: 500; line-height: 1.4; letter-spacing: .01em; white-space: nowrap; color: color-mix(in srgb, var(--text) 45%, transparent); pointer-events: none; user-select: none; }
+.stage-credit { position: absolute; left: 0; top: 0; translate: var(--cx, 24px) var(--cy, 24px); z-index: var(--z-figure); font-size: var(--t-cap); font-weight: 500; line-height: 1.4; letter-spacing: 0; white-space: nowrap; color: color-mix(in srgb, var(--text) 45%, transparent); pointer-events: none; user-select: none; }
 /* (13 Nov 2026) Over the thumb dock a menu sheet or the Search sheet has no fill of its own (its frost is drawn in the figure's canvas, under the page),
    so the credit, which is page text over the figure, showed through the Search list. It steps out while any of them is up. */
 
@@ -343,7 +343,7 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
 .ro-row { display: flex; align-items: stretch; padding: 0 4px; }
 .ro-group { flex: var(--n, 3) 1 0; min-width: 0; display: flex; flex-direction: column; padding: 6px 4px 8px; position: relative; }
 .ro-group + .ro-group::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 1px; background: var(--hairline); }
-.ro-cap { font-size: var(--fs-12); font-weight: 500; color: var(--text-3); padding: 0 8px; line-height: 16px; white-space: nowrap; }
+.ro-cap { font-size: var(--t-cap); font-weight: 500; color: var(--text-3); padding: 0 8px; line-height: 16px; white-space: nowrap; }
 .ro-tiles { display: flex; flex: 1; min-width: 0; }
 .ro-group[data-group="effects"] { --n: 3.4; }
 .metric[data-id="varix"] { flex-grow: 1.4; }
@@ -354,10 +354,10 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
 @media (hover: hover) { .metric { --hv-bg: var(--surface-2); } .metric:hover::before { opacity: 1 } }
 .metric.inert { cursor: default; }
 @media (hover: hover) { .metric.inert { --hv-bg: transparent; } .metric.inert:hover::before { opacity: 1 } }
-.metric .k { font-size: var(--fs-12); font-weight: 500; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
-.metric .v { font-size: var(--fs-20); font-weight: 600; letter-spacing: -.015em; white-space: nowrap; display: flex; align-items: baseline; line-height: 1.25; min-width: 0; overflow: hidden; }
-.metric .v .unit { font-size: var(--fs-12); font-weight: 500; color: var(--text-3); margin-left: 3px; letter-spacing: 0; }
-.metric .tr { font-size: var(--fs-12); margin-left: 4px; color: var(--text-3); flex: none; }
+.metric .k { font-size: var(--t-cap); font-weight: 500; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
+.metric .v { font-size: var(--t-val); font-weight: 600; letter-spacing: var(--ls-tight); white-space: nowrap; display: flex; align-items: baseline; line-height: 1.25; min-width: 0; overflow: hidden; }
+.metric .v .unit { font-size: var(--t-cap); font-weight: 500; color: var(--text-3); margin-left: 3px; letter-spacing: 0; }
+.metric .tr { font-size: var(--t-cap); margin-left: 4px; color: var(--text-3); flex: none; }
 /* A tile's colours ease into a new band with its number rolling to the new value (dock.js countTo, P17). */
 .metric .val, .metric .status { transition: none; }
 .rb { position: relative; display: block; height: 4px; margin: 4px 0 5px; border-radius: 2px; background: var(--surface-3); }
@@ -365,7 +365,7 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
 .rb-tick { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--surface); }
 .metric.hidden-val .rb-fill { scale: 0 1; }
 .table-wrap { overflow-x: auto; margin: 4px 0 8px; }
-.cut-table { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
+.cut-table { width: 100%; border-collapse: collapse; font-size: var(--t-body); }
 .cut-table th, .cut-table td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
 .cut-table th { font-weight: 600; color: var(--text-2); white-space: nowrap; }
 .cut-table td:first-child { font-weight: 600; color: var(--text); white-space: nowrap; }
@@ -378,13 +378,13 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
   .cut-table td { padding: 2px 0; border: 0; }
   .cut-table td:first-child { min-width: 0; padding-bottom: 4px; }
   .cut-table td[data-label] { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); column-gap: 12px; }
-  .cut-table td[data-label]::before { content: attr(data-label); font-size: var(--fs-12); font-weight: 600; line-height: 1.7; }
+  .cut-table td[data-label]::before { content: attr(data-label); font-size: var(--t-cap); font-weight: 600; line-height: 1.7; }
   .cut-table td.none { display: none; }
   .cut-table td[data-sev="ok"]::before { color: var(--ok-ink); } .cut-table td[data-sev="caution"]::before { color: var(--caution-ink); }
   .cut-table td[data-sev="danger"]::before { color: var(--danger-ink); } .cut-table td[data-sev="critical"]::before { color: var(--critical-ink); }
 }
 .cut-h[data-sev="ok"] { color: var(--ok-ink); } .cut-h[data-sev="caution"] { color: var(--caution-ink); } .cut-h[data-sev="danger"] { color: var(--danger-ink); } .cut-h[data-sev="critical"] { color: var(--critical-ink); }
-.metric .s { display: flex; align-items: center; gap: 4px; font-size: var(--fs-12); color: var(--text-3); white-space: nowrap; overflow: hidden; line-height: 1.35; }
+.metric .s { display: flex; align-items: center; gap: 4px; font-size: var(--t-cap); color: var(--text-3); white-space: nowrap; overflow: hidden; line-height: 1.35; }
 .metric .status { overflow: hidden; text-overflow: ellipsis; }
 .status { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; }
 .metric[data-sev="ok"] { --sev: var(--ok); } .metric[data-sev="caution"] { --sev: var(--caution); }
@@ -397,18 +397,18 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
 .metric .v:has(> .val:empty) > .unit { visibility: hidden; }
 .vital b:empty, .metric .val:empty { min-width: var(--vr, 0px); }
 .metric .val.recompute, .vital b.recompute { opacity: .5; }
-.metric .cmp { font-size: var(--fs-12); font-weight: 600; font-variant-numeric: tabular-nums; transition: none; }   /* (up, down and same trade colours as the change crosses zero) */
+.metric .cmp { font-size: var(--t-cap); font-weight: 600; font-variant-numeric: tabular-nums; transition: none; }   /* (up, down and same trade colours as the change crosses zero) */
 .metric .cmp.up { color: var(--danger-ink); } .metric .cmp.down { color: var(--accent-ink); } .metric .cmp.same { color: var(--text-3); font-weight: 500; }
-.vital { display: flex; align-items: baseline; gap: 4px; border: 0; background: none; padding: 1px 0; font-size: var(--fs-12); color: var(--text-3); cursor: pointer; text-align: left; white-space: nowrap; }
+.vital { display: flex; align-items: baseline; gap: 4px; border: 0; background: none; padding: 1px 0; font-size: var(--t-cap); color: var(--text-3); cursor: pointer; text-align: left; white-space: nowrap; }
 div.vital { cursor: default; }
 .vital span { min-width: 22px; }
-.vital b { font-weight: 600; color: var(--text); font-size: var(--fs-14); font-variant-numeric: tabular-nums; }
+.vital b { font-weight: 600; color: var(--text); font-size: var(--t-lab); font-variant-numeric: tabular-nums; }
 .vital b { transition: none; }
 .vital.bad b { color: var(--danger-ink); }
 /* The blood pressure, BP 120/80 (93): its systolic/diastolic and the bracket sit against the mean, with no gap (vital-read.js bpText). */
 .vital .v-bp { margin: 0 -4px 0 0; } .vital b + .v-bp { margin: 0 0 0 -4px; } .vital .v-bp:empty { display: none; }
 /* Where the hemoglobin is heading once the plasma refills (vital-read.js `to`): amber after a bleed, green after a unit. */
-.vital .v-to { display: none; font-style: normal; font-size: var(--fs-12); color: var(--caution-ink); } .vital .v-to em { font-style: normal; font-weight: 600; margin-left: 2px; } .vital.heading .v-to { display: inline; }
+.vital .v-to { display: none; font-style: normal; font-size: var(--t-cap); color: var(--caution-ink); } .vital .v-to em { font-style: normal; font-weight: 600; margin-left: 2px; } .vital.heading .v-to { display: inline; }
 @media (hover: hover) { button.vital:hover b { text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; } }
 /* Narrower: the systemic block folds behind the chevron. */
 @container (max-width: 1000px) {
@@ -425,8 +425,8 @@ div.vital { cursor: default; }
   .readouts.all .ro-group + .ro-group { border-top: 1px solid var(--hairline); }
   .ro-group + .ro-group::before { display: none; }   /* hidden groups still count as siblings: no stray divider at the left */   /* the five vitals share one row */
   .metric { padding: 2px 6px; }
-  .metric .v { font-size: var(--fs-16); }
-  .metric .k, .metric .s { font-size: var(--fs-12); }
+  .metric .v { font-size: var(--t-name); }
+  .metric .k, .metric .s { font-size: var(--t-cap); }
   .readouts:not(.all) .u-x { display: none; }
 }
 
@@ -435,7 +435,7 @@ div.vital { cursor: default; }
 .app.dock-open .dock { display: flex; }
 
 .dock-head { display: flex; align-items: center; gap: 12px; flex: none; height: 43px; padding: 0 8px 0 12px; min-width: 0; }
-.dock-title { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-12); font-weight: 600; color: var(--text); white-space: nowrap; border: 0; background: none; cursor: pointer; padding: 8px 4px; border-radius: var(--r-control); }
+.dock-title { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-cap); font-weight: 600; color: var(--text); white-space: nowrap; border: 0; background: none; cursor: pointer; padding: 8px 4px; border-radius: var(--r-control); }
 .dock-title { position: relative; }
 .dock-body { flex: 1; min-height: 0; position: relative; overflow: hidden; border-top: 1px solid var(--hairline); }
 .dock-pane { position: absolute; inset: 0; display: none; padding: 12px 16px 20px; overflow: auto; }
@@ -448,17 +448,17 @@ div.vital { cursor: default; }
 .chart-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .chart-box[hidden] { display: none; }
 .chart-box.dark { background: var(--scope-bg); border-radius: var(--r-inner); }
-.chart-side { width: 256px; flex: none; display: flex; flex-direction: column; gap: 12px; font-size: var(--fs-14); overflow-y: auto; padding-right: 2px; }
+.chart-side { width: 256px; flex: none; display: flex; flex-direction: column; gap: 12px; font-size: var(--t-lab); overflow-y: auto; padding-right: 2px; }
 .chart-side > * { flex-shrink: 0; }
-.legend-inline { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: var(--fs-12); color: var(--text-2); }
+.legend-inline { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: var(--t-cap); color: var(--text-2); }
 .legend-inline i { display: inline-block; width: 16px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 8px; }
-.empty { color: var(--text-3); font-size: var(--fs-14); padding: 20px 2px; }
-.kv { display: grid; grid-template-columns: 1fr auto; font-size: var(--fs-14); margin: 0; }
+.empty { color: var(--text-3); font-size: var(--t-lab); padding: 20px 2px; }
+.kv { display: grid; grid-template-columns: 1fr auto; font-size: var(--t-lab); margin: 0; }
 .kv dt { color: var(--text-2); padding: 4px 0; border-bottom: 1px solid var(--hairline); }
 .kv dd { margin: 0; font-weight: 600; text-align: right; padding: 4px 0 4px 12px; border-bottom: 1px solid var(--hairline); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kv > :nth-last-child(-n+2) { border-bottom: 0; }
 .kv.wrap { grid-template-columns: minmax(0, 1fr) auto; }
 .kv.wrap dd { white-space: normal; }   /* long readouts wrap instead of running out of a narrow pane */
 .kv.compact dt, .kv.compact dd { padding: 4px 0; }
-.formula { font: var(--fs-12)/1.6 var(--font-mono); background: var(--surface-2); border-radius: var(--r-control); padding: 8px 12px; overflow-x: auto; color: var(--text-2); }
+.formula { font: var(--t-cap)/1.6 var(--font-mono); background: var(--surface-2); border-radius: var(--r-control); padding: 8px 12px; overflow-x: auto; color: var(--text-2); }
 }

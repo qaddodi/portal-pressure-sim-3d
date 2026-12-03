@@ -3,13 +3,13 @@
 
 .cmp-states { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .cmp-card { border: 1px solid var(--border); border-radius: var(--r-inner); padding: 12px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; background: var(--surface); }
-.cmp-card .ck { display: flex; align-items: center; gap: 8px; font-size: var(--fs-12); font-weight: 600; color: var(--text-3); }
-.cmp-card .ck i { width: 18px; height: 18px; border-radius: var(--r-control); display: grid; place-items: center; font-style: normal; font-size: var(--fs-12); font-weight: 600; letter-spacing: 0; background: var(--text); color: var(--stage-bg); }
+.cmp-card .ck { display: flex; align-items: center; gap: 8px; font-size: var(--t-cap); font-weight: 600; color: var(--text-3); }
+.cmp-card .ck i { width: 18px; height: 18px; border-radius: var(--r-control); display: grid; place-items: center; font-style: normal; font-size: var(--t-cap); font-weight: 600; letter-spacing: 0; background: var(--text); color: var(--stage-bg); }
 .cmp-card.a .ck i { background: var(--surface-3); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--text-2); }
-.cmp-card .cn { font-size: var(--fs-14); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
-.cmp-card .cd { font-size: var(--fs-12); color: var(--text-2); line-height: 1.45; overflow-wrap: anywhere; }
-.cmp-table { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
-.cmp-table th { font-size: var(--fs-12); font-weight: 600; color: var(--text-3); text-align: right; padding: 0 0 8px 14px; }
+.cmp-card .cn { font-size: var(--t-body); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.cmp-card .cd { font-size: var(--t-cap); color: var(--text-2); line-height: 1.45; overflow-wrap: anywhere; }
+.cmp-table { width: 100%; border-collapse: collapse; font-size: var(--t-body); }
+.cmp-table th { font-size: var(--t-cap); font-weight: 600; color: var(--text-3); text-align: right; padding: 0 0 8px 14px; }
 .cmp-table th:first-child { text-align: left; padding-left: 0; }
 .cmp-table td { padding: 8px 0 8px 14px; border-top: 1px solid var(--hairline); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cmp-table td:first-child { text-align: left; padding-left: 0; color: var(--text-2); white-space: normal; }
@@ -19,17 +19,17 @@
 .cmp-table td.d.up { color: var(--danger-ink); } .cmp-table td.d.down { color: var(--accent-ink); } .cmp-table td.d.same { color: var(--text-3); font-weight: 500; }
 .cmp-table thead th { vertical-align: bottom; white-space: nowrap; border-bottom: 1px solid var(--border); }
 /* A group's name opens its rows, as in the readouts: the table reads as four short ones. */
-.cmp-table tr.cmp-g th { text-align: left; padding: 14px 0 4px; font-size: var(--fs-12); font-weight: 600; color: var(--text-2); }
+.cmp-table tr.cmp-g th { text-align: left; padding: 14px 0 4px; font-size: var(--t-cap); font-weight: 600; color: var(--text-2); }
 .cmp-table tbody:first-of-type tr.cmp-g th { padding-top: 10px; }
 .cmp-table tr.cmp-g + tr td { border-top: 0; }
 /* Weight follows importance: names and then in regular ink, now heavier, the change in its color. */
 .cmp-table.cmp-table td:first-child, .cmp-table.cmp-table td.a { font-weight: 500; }
 /* The name above its unit: two even lines a row, no name broken around its unit. */
 .cmp-table td .cmp-n { display: block; line-height: 1.3; text-wrap: balance; }
-.cmp-table td .unit { display: block; margin: 1px 0 0; font-size: var(--fs-12); font-weight: 400; color: var(--text-3); line-height: 1.3; }
+.cmp-table td .unit { display: block; margin: 1px 0 0; font-size: var(--t-cap); font-weight: 400; color: var(--text-3); line-height: 1.3; }
 .cmp-table td { vertical-align: middle; }
 /* The change: a small triangle ahead of the signed number, so the number reads first. */
-.cmp-table td.d .tri { display: inline-block; margin-right: 4px; font-size: var(--fs-12); vertical-align: 1px; }
+.cmp-table td.d .tri { display: inline-block; margin-right: 4px; font-size: var(--t-cap); vertical-align: 1px; }
 .cmp-table td.d { transition: none; }   /* (the change column's colour eases from red to quiet to green as a number moves; the cells are written in place, compare.js) */
 
 /* ── Tablet (768–1279) ──────────────────────────── */
@@ -50,7 +50,7 @@
    (chart | instruments) slides over from the right when the Chart button opens it ─ */
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app { --top-h: 52px; --gap: 8px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .topbar { padding: calc(var(--safe-top) + 8px) calc(var(--safe-r) + 8px) 0 calc(var(--safe-l) + 8px); gap: 6px; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .scenario-v { font-size: var(--fs-14); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .scenario-v { font-size: var(--t-body); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .top-right { gap: 0; flex: none; margin-left: 0; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .top-right .ib,
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .top-right .pal-btn { width: 38px; min-width: 38px; }
@@ -59,16 +59,16 @@
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-bar.bottom { height: 56px; padding: 0 8px; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .seg button { padding: 8px 12px; }
 /* Three views (Anatomy · Circuit · Lobule) share the row with the Blood and lens buttons. */
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #viewSeg button { padding: 8px 8px; font-size: var(--fs-14); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #viewSeg button { padding: 8px 8px; font-size: var(--t-body); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .chip-btn { height: 34px; padding: 0 8px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #btnLayers #colorModeLabel { display: none; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .legend .lg-title { display: none; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .lg-scale { width: 88px; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .lg-num { font-size: var(--fs-12); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .lg-num { font-size: var(--t-cap); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .zoom { display: none; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .transport { gap: 4px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .transport .play { width: 40px; height: 40px; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-clock { display: block; position: absolute; left: 10px; bottom: calc(var(--vdock-top, 0px) + 8px); z-index: var(--z-hud); font-size: var(--fs-12); font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; pointer-events: none; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-clock { display: block; position: absolute; left: 10px; bottom: calc(var(--vdock-top, 0px) + 8px); z-index: var(--z-hud); font-size: var(--t-cap); font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; pointer-events: none; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .toolbar { justify-self: end; padding: 4px; gap: 2px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tb-sep { display: none; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tool-card { left: 8px; bottom: calc(var(--vdock-top, 0px) + 8px); width: calc(100% - 16px); }
@@ -138,7 +138,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
   position: absolute; z-index: var(--z-hud); box-sizing: border-box; overflow: hidden;
   left: calc(var(--safe-l) + 14px); top: calc(var(--top-safe, 56px) + 8px); width: 276px; height: auto; max-height: 500px;
   background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline);
-  color: var(--text); font-size: 13px; line-height: 1.35;
+  color: var(--text); font-size: var(--t-lab); line-height: 1.35;
 }
 /* (16 Nov 2026: the shelf's card is as tall as what it holds. It was one fixed height for each kind, 320, 352 or 500 px, with the controls pinned to its foot, so a card with one reading
    and one switch (the varices, the Grade line and BRTO) stood 130 px taller than its words and the room showed between them. The size class stays, with the card's shape (card.js
@@ -166,10 +166,10 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .ad-scroll > :first-child { margin-top: 0; }
 .action-card [data-key]::after { display: none; }   /* (the number keys still work; the card shows no key marks) */
 .ac-nr { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
-.ac-name { display: block; flex: 0 1 auto; min-width: 0; margin: -4px 0; padding: 4px 0; border: 0; background: none; color: var(--text); font: 600 17px/1.25 var(--font-ui); letter-spacing: -.005em; text-align: left; cursor: pointer; }   /* (a long name, a shunt between two named veins, wraps: it is never cut) */
+.ac-name { display: block; flex: 0 1 auto; min-width: 0; margin: -4px 0; padding: 4px 0; border: 0; background: none; color: var(--text); font: 600 var(--t-name)/1.25 var(--font-ui); letter-spacing: var(--ls-tight); text-align: left; cursor: pointer; }   /* (a long name, a shunt between two named veins, wraps: it is never cut) */
 .ac-name.plain { cursor: default; }
 .ac-name .ac-chev { display: inline-block; width: 14px; height: 14px; margin-left: 4px; vertical-align: -1px; color: var(--text-3); }
-.ac-nr .ac-state { flex: none; font-size: 13px; font-weight: 500; color: var(--text-2); white-space: nowrap; }
+.ac-nr .ac-state { flex: none; font-size: var(--t-lab); font-weight: 500; color: var(--text-2); white-space: nowrap; }
 .ac-nr .st-word.ok { color: var(--text-2); }
 .ac-nr :is(.st-word.rev, .st-word.bad) { color: var(--danger-ink); }
 .ac-nr .st-word.warn { color: var(--caution-ink); }
@@ -177,36 +177,36 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
    HVPG in its cut colour) and the end labels where they are clinical terms. The track's colour is one strip of the pressure ramp that a
    transform slides and stretches (card.js spanEl): nothing is painted again as the pressures change. */
 .ac-sp { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; row-gap: 4px; }
-.ac-el { font-size: var(--fs-12); color: var(--text-3); height: 15px; line-height: 15px; letter-spacing: .02em; }
+.ac-el { font-size: var(--t-cap); color: var(--text-3); height: 15px; line-height: 15px; letter-spacing: 0; }
 .ac-el.r { text-align: right; }
-.ac-dv { font-size: 12.5px; line-height: 15px; color: var(--text-2); font-weight: 500; text-align: center; white-space: nowrap; }
+.ac-dv { font-size: var(--t-lab); line-height: 15px; color: var(--text-2); font-weight: 500; text-align: center; white-space: nowrap; }
 .ac-dv b { font-weight: 600; color: var(--text); }
 .ac-dv .ac-cut.ok { color: var(--ok-ink); }
 .ac-dv .ac-cut.caution { color: var(--caution-ink); }
 .ac-dv .ac-cut.danger { color: var(--danger-ink); }
-.ac-pa, .ac-pb { display: block; font-size: 22px; font-weight: 500; line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
+.ac-pa, .ac-pb { display: block; font-size: 22px; font-weight: 500; line-height: 1; letter-spacing: var(--ls-tight); white-space: nowrap; }
 .ac-pb { text-align: right; }
-.ac-pb u, .ac-u { text-decoration: none; font-size: var(--fs-12); color: var(--text-3); font-weight: 500; margin-left: 3px; letter-spacing: 0; }
+.ac-pb u, .ac-u { text-decoration: none; font-size: var(--t-cap); color: var(--text-3); font-weight: 500; margin-left: 3px; letter-spacing: 0; }
 .ac-track { position: relative; height: 8px; min-width: 18px; overflow: hidden; border-radius: 3px 0 0 3px; clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 0 100%); }
 .ac-ramp { position: absolute; inset: 0; transform-origin: 0 50%; }
 /* A structure with no inflow and outflow (the heart, the spleen, the varices, a lobule part): its one reading. */
 .ac-value { display: flex; align-items: baseline; min-height: 24px; }
 .ac-num { display: inline-flex; align-items: baseline; gap: 0; white-space: nowrap; }   /* (the number's gap to its unit is the unit's own 3 px, as the Readouts tiles' numbers) */
-.ac-value b { font-size: 22px; font-weight: 500; letter-spacing: -.01em; line-height: 1; }
-.ac-value .unit { font-size: var(--fs-12); margin-left: 3px; }
+.ac-value b { font-size: 22px; font-weight: 500; letter-spacing: var(--ls-tight); line-height: 1; }
+.ac-value .unit { font-size: var(--t-cap); margin-left: 3px; }
 .ac-value .unit { color: var(--text-3); }
-.ac-delta { margin-left: 10px; font-size: var(--fs-12); font-weight: 600; }
+.ac-delta { margin-left: 10px; font-size: var(--t-cap); font-weight: 600; }
 .ac-delta.up, .ac-delta.down { color: var(--text); }   /* (a change is in its reading's colour, as the figure's callouts) */
 .ac-state:empty { display: none; }
 .ac-state { transition: none; }
 /* The readings, named by their units (a name only where the unit would not say it: Portal, Arterial, Grade). */
-.ac-rs { display: flex; flex-wrap: wrap; row-gap: 4px; gap: 4px 20px; font-size: 15px; font-weight: 500; white-space: nowrap; min-width: 0; }   /* (a reading is whole or on the next row, never cut at the card's edge: the Sinusoids card's four on a phone, play-test 17 Nov 2026) */
-.action-card:not(.docked) .ac-rs { font-size: 16px; justify-content: space-between; gap: 4px 8px; }
-.action-card[data-size=x] .ac-rs { flex-wrap: wrap; row-gap: 4px; justify-content: flex-start; column-gap: 16px; font-size: 14px; }
+.ac-rs { display: flex; flex-wrap: wrap; row-gap: 4px; gap: 4px 20px; font-size: var(--t-body); font-weight: 500; white-space: nowrap; min-width: 0; }   /* (a reading is whole or on the next row, never cut at the card's edge: the Sinusoids card's four on a phone, play-test 17 Nov 2026) */
+.action-card:not(.docked) .ac-rs { font-size: var(--t-name); justify-content: space-between; gap: 4px 8px; }
+.action-card[data-size=x] .ac-rs { flex-wrap: wrap; row-gap: 4px; justify-content: flex-start; column-gap: 16px; font-size: var(--t-lab); }
 .ac-r { display: inline-flex; align-items: baseline; min-width: 0; }
-.ac-em { font-style: normal; font-size: 12px; color: var(--text-3); font-weight: 500; margin-right: 5px; }
+.ac-em { font-style: normal; font-size: var(--t-cap); color: var(--text-3); font-weight: 500; margin-right: 5px; }
 /* A lobule part's words (the one card that keeps them), whole at its size. */
-.ac-about { flex: 1 1 auto; min-height: 0; font-size: var(--fs-12); line-height: 1.45; color: var(--text-2); }
+.ac-about { flex: 1 1 auto; min-height: 0; font-size: var(--t-cap); line-height: 1.45; color: var(--text-2); }
 .ac-about p { margin: 0 0 4px; } .ac-about p:last-child { margin-bottom: 0; }
 .ac-about p + p { color: var(--text); }
 /* The controls: two to a row on a phone, one on the shelf; each its icon, its word and its value, over the app's own slider, meter or switch. */
@@ -216,7 +216,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .ac-segrow { grid-column: 1 / -1; }
 /* A control that does nothing now (a stent's waist length and ends with no waist): dimmed where it stands, never hidden, so nothing on the card moves. */
 .ac-c { transition: opacity var(--d-small) var(--ease); }
-.ac-c .ctl-top { display: flex; align-items: center; gap: 6px; height: 16px; min-width: 0; font-size: 12.5px; color: var(--text-2); white-space: nowrap; }
+.ac-c .ctl-top { display: flex; align-items: center; gap: 6px; height: 16px; min-width: 0; font-size: var(--t-lab); color: var(--text-2); white-space: nowrap; }
 .ac-c .ctl-val { margin-left: auto; color: var(--text); font-variant-numeric: tabular-nums; }
 .ac-ic { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; color: var(--text-2); flex: none; }
 .ac-c .ac-ic { width: 16px; height: 16px; }
@@ -224,15 +224,15 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .ac-meter-fill { position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--accent) 60%, transparent); transform-origin: 0 50%; transform: scaleX(0); }
 .ac-toggle { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ac-toggle .ctl-top { height: 18px; }
-.ac-seg button { padding: 4px 8px; font-size: var(--fs-12); }
-.ac-seg.small button { padding: 4px 8px; font-size: var(--fs-12); }
+.ac-seg button { padding: 4px 8px; font-size: var(--t-cap); }
+.ac-seg.small button { padding: 4px 8px; font-size: var(--t-cap); }
 /* The actions: the app's icon and one word, in the accent; taking a device out (Remove) in red at the right. */
 .ac-as { display: flex; align-items: center; gap: 20px; min-width: 0; }
 /* What the card reads sits at the top and what it does at the foot; the room a short card has left goes between the two, never between rows. */
 :is(.ac-body, .ac-ghost) > .ac-cs, :is(.ac-body, .ac-ghost) > .ac-as:not(.ac-cs + .ac-as) { margin-top: auto; }
 :is(.ac-body, .ac-ghost) > .ac-cs + .ac-as { margin-top: 6px; }
 .action-card:not(.docked) .ac-as { gap: 6px 16px; flex-wrap: wrap; }
-.ac-btn { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; color: var(--accent-ink); font: 500 13px/1.2 var(--font-ui); white-space: nowrap; cursor: pointer; transition: scale var(--d-flip) var(--ease); }
+.ac-btn { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; color: var(--accent-ink); font: 500 var(--t-lab)/1.2 var(--font-ui); white-space: nowrap; cursor: pointer; transition: scale var(--d-flip) var(--ease); }
 .ac-btn .ac-ic { width: 18px; height: 18px; color: currentColor; }
 .ac-btn.danger { color: var(--danger-ink); margin-left: auto; }
 .ac-btn.quiet { color: var(--text-2); }   /* (an action beside Doppler and Dye that is a way through, not the card's own work: the stent's IR) */
@@ -258,7 +258,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .action-card.docked > .ac-body { position: relative; inset: auto; flex: 0 1 auto; min-height: 0; min-width: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .action-card.docked > .ac-body::-webkit-scrollbar { display: none; }   /* (set by card.js only while the words are taller than the room: a pull down still puts a card that fits away) */
 .action-card.docked :is(.ac-body, .ac-ghost, .ac-details) { padding: 14px 16px 12px; gap: 6px; touch-action: none; }
-.action-card.docked .ac-name { font-size: 16px; }   /* (the same rule for the details face: card.js sets ac-scroll while whichever face shows is taller than its room, so tall details scroll up and down by touch, never sideways) */
+.action-card.docked .ac-name { font-size: var(--t-body); }   /* (the same rule for the details face: card.js sets ac-scroll while whichever face shows is taller than its room, so tall details scroll up and down by touch, never sideways) */
 /* With Measure / Instruments open on a phone the card rises above the sheet. */
 .app.dock-open:not(.instrument-focus) .action-card.docked { bottom: var(--bot-occ, 0px); --ac-max: calc(100% - var(--bot-occ, 0px) - var(--top-safe, 56px) - 56px); }
 /* The sheet may grow as far as the screen allows with the card above it: its tallest size leaves room for a full card. */
@@ -278,10 +278,10 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 /* (Built and not yet shown: its widgets are being drawn, card.js prepBegin) */
 .action-card.ac-prep { visibility: hidden; pointer-events: none; }
 .action-card.ac-in > :is(.sheet-plate, .ac-body) { animation: slide-from-edge var(--d-small) var(--ease-arrive) backwards; }
-[data-key]::after { content: attr(data-key); font: 500 var(--fs-12) var(--font-mono); color: var(--text-3); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; line-height: 15px; }
+[data-key]::after { content: attr(data-key); font: 500 var(--t-cap) var(--font-mono); color: var(--text-3); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; line-height: 15px; }
 /* A status is a coloured word, as the data card tiles' status words (17 Oct, V5): the card's after its reading,
    Details' under the name. */
-.st-word { font-size: var(--fs-14); font-weight: 600; color: var(--text-2); }
+.st-word { font-size: var(--t-body); font-weight: 600; color: var(--text-2); }
 .st-word.ok { color: var(--ok-ink); }
 .st-word.warn { color: var(--caution-ink); }
 .st-word.rev { color: color-mix(in srgb, var(--flow-reversed) 85%, var(--text)); }
@@ -306,14 +306,14 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 :root[data-theme="dark"] :is(.timeline, .transport) .play { background: color-mix(in srgb, var(--text) 84%, var(--stage-bg)); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="soft"]) :is(.timeline, .transport) .play { background: color-mix(in srgb, var(--text) 84%, var(--stage-bg)); } }
 .timeline .play :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); }
-.tl-speed { display: inline-flex; align-items: center; gap: 2px; height: 28px; min-width: 36px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface); color: var(--text); font: 600 var(--fs-12) var(--font-ui); cursor: pointer; font-variant-numeric: tabular-nums; }
+.tl-speed { display: inline-flex; align-items: center; gap: 2px; height: 28px; min-width: 36px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface); color: var(--text); font: 600 var(--t-cap) var(--font-ui); cursor: pointer; font-variant-numeric: tabular-nums; }
 @media (hover: hover) { .tl-speed:hover { color: var(--text); } }
 .timeline .tl-restart { width: 32px; height: 32px; color: var(--text-2); flex: none; }
 .timeline .tl-restart :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); }
 /* "Now": a small passive dot on the progress line (it is not a scrubber; the markers are the way back). */   /* (a jump's day count drawn on the GPU over them, timeline.js) */
-.tl-time { flex: none; min-width: 64px; font-size: var(--fs-12); font-weight: 600; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+.tl-time { flex: none; min-width: 64px; font-size: var(--t-cap); font-weight: 600; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
 .tl-jumps { display: flex; align-items: center; gap: 2px; flex: none; }
-.tl-pin { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-inner); background: transparent; color: var(--text); font: 600 var(--fs-12) var(--font-ui); cursor: pointer; white-space: nowrap; }
+.tl-pin { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-inner); background: transparent; color: var(--text); font: 600 var(--t-cap) var(--font-ui); cursor: pointer; white-space: nowrap; }
 @media (hover: hover) { .tl-pin { --hv-bg: var(--surface-2); --hv-bd: var(--border-strong); --hv-bw: 1px; } .tl-pin:hover::before { opacity: 1 } }
 .tl-pin[aria-pressed="true"] { background: var(--text); color: var(--stage-bg); border-color: transparent; --hv-bg: var(--text); --hv-bd: transparent; }
 /* On a phone the sheet is the scroller and the full width: the list fills it. */
@@ -338,10 +338,10 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 
 /* ── Shell (Phase D): top bar, Home, palette, chart, instruments ─── */
 .brand { cursor: pointer; }
-.pal-btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 12px; border: 1px solid var(--border); border-radius: var(--r-inner); background: var(--surface-2); color: var(--text-3); font: 500 var(--fs-14) var(--font-ui); cursor: pointer; min-width: 0; }
+.pal-btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 12px; border: 1px solid var(--border); border-radius: var(--r-inner); background: var(--surface-2); color: var(--text-3); font: 500 var(--t-body) var(--font-ui); cursor: pointer; min-width: 0; }
 @media (hover: hover) { .pal-btn { --hv-bd: var(--border-strong); --hv-bw: 1px; } .pal-btn:hover::before { opacity: 1 } .pal-btn:hover { color: var(--text-2); } }
 .pal-btn :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); }
-.pal-btn kbd, .pal kbd { font: 500 var(--fs-12) var(--font-mono); color: var(--text-3); border: 1px solid var(--border); border-radius: var(--r-control); padding: 1px 4px; background: var(--surface); }
+.pal-btn kbd, .pal kbd { font: 500 var(--t-cap) var(--font-mono); color: var(--text-3); border: 1px solid var(--border); border-radius: var(--r-control); padding: 1px 4px; background: var(--surface); }
 @media (max-width: 1100px) { .pal-l, .pal-btn kbd { display: none; } .pal-btn { width: 34px; padding: 0; justify-content: center; } }
 
 /* Home */
@@ -353,7 +353,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .look-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 2px 8px 8px; }
 .look-tile { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--text-2); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: none; }
 .look-chip { display: flex; height: 34px; overflow: hidden; border-radius: 10px; box-shadow: 0 0 0 1px var(--border), 0 0 0 1px transparent; transition: opacity var(--d-flip) var(--ease); }
-.look-name { font-size: var(--fs-12); font-weight: 500; line-height: 16px; text-align: center; white-space: nowrap; }
+.look-name { font-size: var(--t-cap); font-weight: 500; line-height: 16px; text-align: center; white-space: nowrap; }
 .look-tile[aria-pressed="true"] { color: var(--text); }
 .look-tile[aria-pressed="true"] .look-chip { box-shadow: 0 0 0 1px var(--border), 0 0 0 3px var(--accent); }
 @media (hover: hover) { .look-tile:hover { color: var(--text); } .look-tile:not([aria-pressed="true"]):hover .look-chip { box-shadow: 0 0 0 1px var(--border-strong), 0 0 0 1px transparent; } }
@@ -386,10 +386,10 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .look-tile[data-look="system"] .look-card { left: 5px; right: 5px; padding: 6px 4px 0; }   /* (the halves are half as wide: the accent bar sits under the lines, not across them) */
 .look-tile[data-look="system"] .look-card u { top: 17px; right: auto; left: 4px; width: 9px; height: 3px; }
 @media (forced-colors) { .look-chip, .look-half, .look-card { forced-color-adjust: none; } .look-tile[aria-pressed="true"] .look-chip { outline: 2px solid Highlight; outline-offset: 2px; } }
-.fs-hint { display: block; padding: 4px 12px 8px; font-size: var(--fs-12); line-height: 1.4; color: var(--text-3); }   /* (the iPhone's full-screen hint: a <small> inside 14 px text came out at 11.7 px, flush with the menu's edge) */
+.fs-hint { display: block; padding: 4px 12px 8px; font-size: var(--t-cap); line-height: 1.4; color: var(--text-3); }   /* (the iPhone's full-screen hint: a <small> inside 14 px text came out at 11.7 px, flush with the menu's edge) */
 .menu-credit .mc-link { display: inline-flex; align-items: center; gap: 2px; color: var(--accent-ink); font-weight: 600; text-decoration: none; }
 .menu-credit :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); }
-.menu-credit { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-radius: calc(var(--r-card) - 8px); font-size: var(--fs-12); color: var(--text-2); text-decoration: none; }
+.menu-credit { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-radius: calc(var(--r-card) - 8px); font-size: var(--t-cap); color: var(--text-2); text-decoration: none; }
 .menu-credit b { font-weight: 600; color: var(--text); }
 .menu-credit:focus-visible { background: var(--surface-2); }
 @media (hover: hover) { .menu-credit { --hv-bg: var(--surface-2); } .menu-credit:hover::before { opacity: 1 } }
@@ -410,15 +410,15 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .pal-list.glides .pal-item.on { background: transparent; }
 @media (prefers-reduced-motion: reduce) { .pal-glide { transition: translate 0s, scale 0s, opacity var(--d-flip) var(--ease-move); } }
 @media (pointer: coarse) { .pal-item { min-height: 40px; align-content: center; } .pal-top kbd { display: none; } }   /* (a finger's 40 px; no Esc key on a touch screen) */
-.pal-g { font-size: var(--fs-12); font-weight: 600; color: var(--text-3); padding-top: 2px; }
-.pal-t { font-size: var(--fs-14); font-weight: 500; }
+.pal-g { font-size: var(--t-cap); font-weight: 600; color: var(--text-3); padding-top: 2px; }
+.pal-t { font-size: var(--t-body); font-weight: 500; }
 .pal-t b { color: var(--accent-ink); font-weight: 600; }
-.pal-h { grid-column: 2; font-size: var(--fs-12); color: var(--text-3); }
-.pal-empty { display: flex; flex-direction: column; gap: 4px; padding: 20px 12px; color: var(--text-3); font-size: var(--fs-14); line-height: 1.45; }
+.pal-h { grid-column: 2; font-size: var(--t-cap); color: var(--text-3); }
+.pal-empty { display: flex; flex-direction: column; gap: 4px; padding: 20px 12px; color: var(--text-3); font-size: var(--t-lab); line-height: 1.45; }
 .pal-empty b { color: var(--text-2); font-weight: 600; overflow-wrap: anywhere; }
 /* The list fades into the card at its foot while it scrolls on, and the key hints sit under it (a touch screen has no keys: hidden there). */
 .pal-list.more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
-.pal-foot { display: flex; align-items: center; gap: 16px; padding: 8px 16px; border-top: 1px solid var(--hairline); font-size: var(--fs-12); color: var(--text-3); }
+.pal-foot { display: flex; align-items: center; gap: 16px; padding: 8px 16px; border-top: 1px solid var(--hairline); font-size: var(--t-cap); color: var(--text-3); }
 .pal-foot span { display: inline-flex; align-items: center; gap: 4px; }
 @media (hover: none) { .pal-foot { display: none; } }
 .pal-x { display: none; }
@@ -439,14 +439,14 @@ button.finding { cursor: pointer; }
 .finding + .finding { border-top: 1px solid var(--hairline); border-radius: 0; }
 @media (hover: hover) { .finding + .finding:hover { border-radius: var(--r-inner); } }
 .finding[data-sev="caution"] { --sev: var(--caution); } .finding[data-sev="danger"] { --sev: var(--danger); } .finding[data-sev="critical"] { --sev: var(--critical); }
-.fd-empty { margin: 0; font-size: var(--fs-14); color: var(--text-3); line-height: 1.45; }
+.fd-empty { margin: 0; font-size: var(--t-lab); color: var(--text-3); line-height: 1.45; }
 .fd-empty[hidden] { display: none; }
 .section > summary .fd-count { color: var(--text-2); background: var(--surface-3); }
 .section > summary .fd-count[hidden] { display: none; }
 /* Drugs: a plain two-column list, name on the left and a check on the right when it runs; no chips with a radio circle
    (design giveaway DG5, 17 Oct). Three rows, as the chips were, so the Treat card keeps its height. */
 .order-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
-.order-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 38px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--hairline); border-radius: 0; background: none; cursor: pointer; text-align: left; font: 500 var(--fs-14) var(--font-ui); color: var(--text-2); }   /* (the weight is set at once: a weight ease re-laid the chip's words every frame, Holding 120 Hz §3.11) */
+.order-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 38px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--hairline); border-radius: 0; background: none; cursor: pointer; text-align: left; font: 500 var(--t-body) var(--font-ui); color: var(--text-2); }   /* (the weight is set at once: a weight ease re-laid the chip's words every frame, Holding 120 Hz §3.11) */
 /* (The brighter colour is a copy of the words in var(--text) laid over them (.oc-t::before, from data-t) and faded in by its opacity, which
    the compositor eases; an eased text colour repainted the chip every frame, Holding 120 Hz.) */
 .order-chip .oc-t { min-width: 0; position: relative; }
@@ -486,8 +486,8 @@ button.finding { cursor: pointer; }
 .order-btn .ob-on :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: var(--accent); stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-dasharray: 24; stroke-dashoffset: 24; opacity: 0; transition: opacity var(--d-small) var(--ease); }
 .order-btn[data-on] .ob-on :is(svg, .ic) { opacity: 1; stroke-dashoffset: 0; }
 .order-btn .ac-ic { flex: none; }
-.ob-t { display: flex; flex-direction: column; gap: 1px; font-size: var(--fs-14); font-weight: 600; line-height: 1.3; }
-.ob-t small { font-size: var(--fs-12); font-weight: 500; color: var(--text-3); }
+.ob-t { display: flex; flex-direction: column; gap: 1px; font-size: var(--t-body); font-weight: 600; line-height: 1.3; }
+.ob-t small { font-size: var(--t-cap); font-weight: 500; color: var(--text-3); }
 
 /* Instruments: one level */
 .dock-head { gap: 8px; }
@@ -499,7 +499,7 @@ button.finding { cursor: pointer; }
 .app-menu { width: 280px; }
 
 /* Display type (Phase E): a serif for the few places that read as prose or a title. */
-.modal h2 { font-family: var(--font-display); letter-spacing: -.01em; }
+.modal h2 { font-family: var(--font-display); letter-spacing: var(--ls-tight); }
 /* Δ halos: where pressure moved most after a change */   /* (its size on screen at any zoom: stage.js applyClampFs) */
 .halo circle { fill: none; stroke-width: 2.5; vector-effect: non-scaling-stroke; transform-box: view-box; transform-origin: 0 0; animation: haloRing 1.5s var(--ease) forwards /*own pace*/; }
 /* The halos as shapes for the GPU painter (stage.js haloShapes, ?halogl=0 off): eased by stage.js haloStep, no CSS animation. */
@@ -525,7 +525,7 @@ button.finding { cursor: pointer; }
   --hw: max(1.25px, calc(2px * var(--label-k, 1)));   /* (the Anatomy bare label's 4 px pen: the names read over the cells and the moving blood) */
   -webkit-text-stroke: calc(var(--hw) * 2) var(--cap-outline); paint-order: stroke fill; stroke-linejoin: round; text-shadow: none; }
 .sv-region .v { letter-spacing: 0; text-transform: none; font-weight: 500; font-size: calc(var(--t-cap) * var(--label-scale, 1)); color: var(--text-2); }
-.sv-region .v b { font-weight: 700; font-size: calc(var(--t-lab) * var(--label-scale, 1)); color: var(--text); margin-right: 1px; }
+.sv-region .v b { font-weight: 600; font-size: calc(var(--t-lab) * var(--label-scale, 1)); color: var(--text); margin-right: 1px; }
 /* The fenestrae named as the cells are (small tinted capitals, the lining's slate), their state a quiet value beneath. */
 .sv-region-fen { font-size: calc(var(--t-cap) * var(--label-scale, 1)); color: var(--sv-fenestra); gap: 2px; }
 .sv-region-fen > span:first-child { opacity: .9; }
@@ -545,9 +545,9 @@ button.finding { cursor: pointer; }
 .sv-region:is(.sv-region-sin, .sv-region-fen, .sv-region-lymph) { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: calc(var(--t-lab) * var(--label-scale, 1)); gap: 0; }
 .sv-region-sin { color: var(--text-2); }
 .sv-region:is(.sv-region-sin, .sv-region-fen, .sv-region-lymph) > span:first-child { opacity: 1; }
-.sv-region.sv-region-sin .v b { font-size: calc(var(--t-read) * var(--label-scale, 1)); font-weight: 700; line-height: 1.1; margin-right: 0; }
+.sv-region.sv-region-sin .v b { font-size: calc(var(--t-read) * var(--label-scale, 1)); font-weight: 600; line-height: 1.1; margin-right: 0; }
 .sv-region:is(.sv-region-fen, .sv-region-lymph) .v { font-size: calc(var(--t-cap) * var(--label-scale, 1)); font-weight: 500; color: var(--text-3); opacity: 1; }
-.sv-region:is(.sv-region-fen, .sv-region-lymph) .v b { font-size: calc(16px * var(--label-scale, 1)); font-weight: 700; color: var(--text); margin-right: 2px; }
+.sv-region:is(.sv-region-fen, .sv-region-lymph) .v b { font-size: calc(var(--t-name) * var(--label-scale, 1)); font-weight: 600; color: var(--text); margin-right: 2px; }
 .sv-region-lymph .v + .v b { font-size: calc(var(--t-cap) * var(--label-scale, 1)); font-weight: 500; color: var(--text-3); margin-right: 0; }   /* (its protein, the second line on a phone: quiet, as the unit) */
 .sv-region-hsc, .sv-region-hep { font-size: calc(var(--t-cap) * var(--label-scale, 1)); } .sv-region-hsc > *, .sv-region-hep > * { opacity: .9; }
 .sv-region-hsc { color: var(--sv-hsc); }
@@ -595,9 +595,9 @@ button.finding { cursor: pointer; }
   font: var(--caps-w) calc(var(--t-cap) * var(--label-scale, 1) * var(--zk, 1)) var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: color-mix(in srgb, var(--zc) 55%, var(--text));   /* (the zone's colour, deepened: the pure purple read 2.4:1 on its own pill over the central vein) */
   --hw: max(1.25px, calc(2px * var(--label-k, 1)));
   -webkit-text-stroke: calc(var(--hw) * 2) var(--cap-outline); paint-order: stroke fill; stroke-linejoin: round; text-shadow: none; }
-:root[data-theme="dark"] .lz-zone b { font-weight: 700; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="soft"]) .lz-zone b { font-weight: 700; } }   /* (the System-dark twin: LOOK-11) */
-.lz-zone span { font-size: calc(var(--t-cap) * var(--label-scale, 1) * var(--zk, 1)); font-weight: 600; letter-spacing: .08em; opacity: .9; }
+:root[data-theme="dark"] .lz-zone b { font-weight: 600; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="soft"]) .lz-zone b { font-weight: 600; } }   /* (the System-dark twin: LOOK-11) */
+.lz-zone span { font-size: calc(var(--t-cap) * var(--label-scale, 1) * var(--zk, 1)); font-weight: 600; letter-spacing: var(--caps-ls); opacity: .9; }
 .lz-zone.z1 { --zc: var(--zone-1); } .lz-zone.z2 { --zc: var(--zone-2); } .lz-zone.z3 { --zc: var(--zone-3); }
 .stage-view.in-lobule #labels, .stage-view.in-lobule:not(.lz-shared) #veins, .stage-view.in-lobule #overlay { visibility: hidden; }
 /* Phone: snugger cards (labels keep the one size every screen uses) */

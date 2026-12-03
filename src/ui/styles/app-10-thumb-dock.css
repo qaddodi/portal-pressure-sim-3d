@@ -7,7 +7,7 @@
 .thumb-bar { display: none; }
 .app.thumb .thumb-bar { grid-area: nb; display: flex; align-items: stretch; gap: 2px; padding: 3px 6px 4px; border-top: 1px solid var(--hairline); }
 .app.thumb .vdock:not(.mini) { grid-template-areas: "st st" "tl ro" "nb nb"; }
-.nb-tab { position: relative; flex: 1 1 0; min-width: 0; height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; border: 0; border-radius: calc(var(--r-card) - 6px); background: none; color: var(--text-2); font: 600 var(--fs-12)/1 var(--font-ui); cursor: pointer; transition: scale var(--d-flip) var(--ease); -webkit-tap-highlight-color: transparent; }
+.nb-tab { position: relative; flex: 1 1 0; min-width: 0; height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; border: 0; border-radius: calc(var(--r-card) - 6px); background: none; color: var(--text-2); font: 600 var(--t-cap)/1 var(--font-ui); cursor: pointer; transition: scale var(--d-flip) var(--ease); -webkit-tap-highlight-color: transparent; }
 .nb-tab > :is(svg, .ic) { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .nb-l { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }   /* (a line as tall as the letters: line-height 1 clipped the descenders of y and g) */
 @media (hover: hover) { .nb-tab:hover { color: var(--text); } }
@@ -32,14 +32,14 @@
 .nb-views > .vp-face { position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100%; translate: -50% 0; border-radius: inherit; background: var(--glass); box-shadow: 0 0 1px rgb(var(--night-rgb) / .04), inset 0 0 0 1px var(--hairline); pointer-events: none; }
 .app:not(.presenting) .vdock:not(.mini) > .nb-views { bottom: calc(100% + 8px); }   /* (8 px above the play bar) */
 .nb-views :is(#viewSeg, #stainSeg) { position: relative; display: flex; gap: 2px; min-width: 0; height: auto; padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.nb-views :is(#viewSeg, #stainSeg) button { position: relative; flex: 0 0 auto; min-width: 0; min-height: 0; height: 30px; padding: 0 14px; border-radius: 15px; font-size: var(--fs-14); font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+.nb-views :is(#viewSeg, #stainSeg) button { position: relative; flex: 0 0 auto; min-width: 0; min-height: 0; height: 30px; padding: 0 14px; border-radius: 15px; font-size: var(--t-body); font-weight: 600; letter-spacing: 0; white-space: nowrap; }
 /* (The painted pill is 30 px; the touch reaches 7 px past it above and below, 44 px in all, unseen.) */
 .nb-views :is(#viewSeg, #stainSeg) button::after { content: ""; position: absolute; inset: -7px 0; }
 .nb-views :is(#viewSeg, #stainSeg) button[aria-pressed="true"] { background: color-mix(in srgb, var(--text) 9%, transparent); box-shadow: none; color: var(--text); }
 /* (The gliding piece, seg-glide.js, wears this look: a 30 px pill tinted with the text colour. While the pill folds it travels on the fold's clock, below.) */
 .nb-views :is(#viewSeg, #stainSeg).seg-glide::before { background: color-mix(in srgb, var(--text) 9%, transparent); box-shadow: none; border-radius: 15px; }
 @media (forced-colors: none) { .nb-views :is(#viewSeg, #stainSeg).seg-glide button[aria-pressed="true"] { background: transparent; } }
-@media (max-width: 359px) { .nb-views :is(#viewSeg, #stainSeg) button { padding: 0 10px; font-size: var(--fs-12); } }   /* (the full 14 px pill is 340 px wide with four buttons, so it fits from 360 up) */
+@media (max-width: 359px) { .nb-views :is(#viewSeg, #stainSeg) button { padding: 0 10px; font-size: var(--t-cap); } }   /* (the full 14 px pill is 340 px wide with four buttons, so it fits from 360 up) */
 @media (max-width: 299px) { .nb-views :is(#viewSeg, #stainSeg) button { padding: 0 6px; } }   /* (Safari's page zoom lays a 390 phone out 260 wide: the pill is 245 px, not 278) */
 /* A phone: the cards (Tests, Treat, Details) and the menus sit above the dock, inset like it, round on every corner. */
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb :is(.panel, .treat-card, .instrument-workspace.float-ui:not(.side)) {
@@ -195,7 +195,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
    and every glass has the same edge (13 Nov 2026, "No types"). The dialog's and the palette's veils round them stay the page's. */
 :root:root [data-gl="edge"]:not(.pal, .modal) { box-shadow: none !important; border-color: transparent !important; }
 /* The figure key: a small pill, its name with the colour scale under it (no "None" or "Large" words; a key of named swatches keeps its names). */
-.pz-fk.grad, .pz-fk.grad.col { flex-direction: column; align-items: center; gap: .2em; padding: .28em 14px .34em; font-size: max(12px, calc(var(--s-cap) * .78)); }   /* (the 12 px floor: a key's words had read 11 px, and 10 here) */
+.pz-fk.grad, .pz-fk.grad.col { flex-direction: column; align-items: center; gap: .2em; padding: .28em 14px .34em; font-size: max(var(--t-cap), calc(var(--s-cap) * .78)); }   /* (the 12 px floor: a key's words had read 11 px, and 10 here) */
 /* A wider screen's colour key (Mac, iPad, a phone held sideways) sits right on top of the nav pill at the lower right: right-aligned with it,
    a small gap above it, the pill's own glass and corners (Mohammad, 15 Oct). Its own width; it moves with the pill. */
 .pz:not(.stack) .pz-fk { left: auto; top: auto; right: var(--pz-cm); bottom: calc(max(var(--pz-cm), calc(var(--safe-b) + 8px)) + 44px + 8px); translate: none; border-radius: var(--r-card); }   /* (its glass, edge and shadow: the base rule's, the nav pill's own) */
@@ -379,7 +379,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
 .app.thumb .vdock .readouts:not(.all) .metric { flex-direction: row; flex-wrap: nowrap; align-items: baseline; justify-content: flex-end; gap: 0 5px; padding: 0 6px; }
 .app.thumb .vdock .readouts:not(.all) .metric :is(.rb, .s, .tr) { display: none; }
 .app.thumb .vdock .readouts:not(.all) .metric .k { flex: 0 1 auto; min-width: 0; }
-.app.thumb .vdock .readouts:not(.all) .metric .v { flex: none; font-size: var(--fs-20); }
+.app.thumb .vdock .readouts:not(.all) .metric .v { flex: none; font-size: var(--t-val); }
 .app.thumb .vdock .readouts:not(.all) .metric .v .unit { display: none; }
 .app.thumb .vdock .readouts:not(.all) .ro-group + .ro-group::before { display: none; }
 .app.thumb .vdock .readouts { border-left: 0; }
@@ -397,7 +397,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
   .app.thumb .vdock .timeline { gap: 4px; }
   .app.thumb .vdock .readouts:not(.all) .metric { padding: 0 3px; gap: 0 4px; }
   .app.thumb .vdock .readouts:not(.all) .ro-tiles { column-gap: 5px; }
-  .app.thumb .vdock .readouts:not(.all) .metric .v { font-size: 18px; }
+  .app.thumb .vdock .readouts:not(.all) .metric .v { font-size: var(--t-val); }
 }
 /* The smallest phones (320 px): the play row a step tighter. */
 @media (max-width: 359px) {
@@ -406,19 +406,19 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
   .app.thumb .vdock .readouts:not(.all) .ro-group { padding: 0; }
   .app.thumb .vdock .timeline .tl-ff { width: 30px; }
   .app.thumb .vdock .readouts:not(.all) .metric { padding: 0 1px; gap: 0 2px; }
-  .app.thumb .vdock .readouts:not(.all) .metric .v { font-size: 16px; }
+  .app.thumb .vdock .readouts:not(.all) .metric .v { font-size: var(--t-name); }
 }
 /* The compact form, each name over its number, only where name and number cannot sit side by side at 12 px: Explore below
    360 px, and the lobule up to 400 px, whose flows reach three digits ("Portal in 106"). (16 Oct: beside them the lobule's
    "Portal in 105" ran past a 360 px bar, and a 320 px phone's names were 10 px.) It keeps the bar's one slim row. */
 @media (max-width: 359px) {
   .app.thumb .vdock .readouts:not(.all) .metric { flex-direction: column; align-items: flex-start; justify-content: center; padding: 0 3px; gap: 0; }
-  .app.thumb .vdock .readouts:not(.all) .metric .k { font-size: var(--fs-12); line-height: 14px; letter-spacing: 0; }
+  .app.thumb .vdock .readouts:not(.all) .metric .k { font-size: var(--t-cap); line-height: 14px; letter-spacing: 0; }
   .app.thumb .vdock .readouts:not(.all) .metric .v { line-height: 18px; }
 }
 @media (min-width: 360px) and (max-width: 400px) {
   .app.thumb .vdock .readouts.lob:not(.all) .metric { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
-  .app.thumb .vdock .readouts.lob:not(.all) .metric .k { font-size: var(--fs-12); line-height: 14px; letter-spacing: 0; }
+  .app.thumb .vdock .readouts.lob:not(.all) .metric .k { font-size: var(--t-cap); line-height: 14px; letter-spacing: 0; }
   .app.thumb .vdock .readouts.lob:not(.all) .metric .v { line-height: 20px; }
   .app.thumb .vdock .readouts.lob:not(.all) .metric { position: relative; top: 1px; }   /* (centred on play by the letters' ink) */
 }
@@ -461,7 +461,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric :is(.rb, .s, .tr) { display: none; }
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .ro-tiles { gap: 6px; }
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric .k { font-weight: 600; }
-  .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric .v { font-size: var(--fs-20); }
+  .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric .v { font-size: var(--t-val); }
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .ro-group + .ro-group::before { display: none; }
 }
 /* A figure label under the open menu is hidden while it is open (main.js labelsUnderMenu): no sliver beside the menu's edge.

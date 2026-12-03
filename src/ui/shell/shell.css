@@ -183,7 +183,7 @@ html.thumb-ui:has(.sh-toast[data-on="true"]) .stage-credit { opacity: 0; pointer
    from 350), under 360 the words step to 12 px as the view pill's do, and a 319 or less (a page-zoomed phone: Safari lays a 390 phone out 260 wide) drops the tiles and keeps all four words.
    tests/stain-pill.test.ts holds every width to the screen's less 16 px. */
 @media (max-width: 419px) { .nb-views.nb-stain #stainSeg button { gap: 4px; padding: 0 6px 0 4px; } .ns-drop { --tile: 16px; } }
-@media (max-width: 359px) { .nb-views.nb-stain #stainSeg button { gap: 4px; padding: 0 6px 0 3px; font-size: var(--fs-12); } .ns-drop { --tile: 14px; } }
+@media (max-width: 359px) { .nb-views.nb-stain #stainSeg button { gap: 4px; padding: 0 6px 0 3px; font-size: var(--t-cap); } .ns-drop { --tile: 14px; } }
 @media (max-width: 319px) { .nb-views.nb-stain #stainSeg button { gap: 0; padding: 0 4px; } .ns-drop { display: none; } }
 /* Help > Touch: the gesture in words above what it does (a gesture's words are longer than a key, so they wrap instead of sitting in a key's box) */
 .sh-touch > div { display: grid; justify-content: stretch; gap: 2px; }

@@ -15,7 +15,7 @@
 /* A slide's term (a pill in the words): the station's label in the same colour, eased in. */
 #labels .lb .lb-name, #labels .lb .lb-val, #labels .lb .lb-delta { transition: none; }
 #labels .lb.term .lb-name, #labels .lb.term .lb-val, #labels .lb.term .lb-unit, #labels .lb.term .lb-delta { fill: var(--term); }
-#labels .lb.term .lb-name { font-weight: 700; }
+#labels .lb.term .lb-name { font-weight: 600; }
 /* A slide that lights terms: the stations it does not light, and their leaders, dim to 35 % and keep their places (V-LIT-3). */
 .app.presenting #labels .lb { animation: crossfade var(--d-surface) var(--ease) backwards; }
 .app.presenting #stageView { touch-action: none; }   /* no browser pan or pinch on the figure; the slide swipe reads touch events */
@@ -123,7 +123,7 @@
   --s-body: calc(clamp(17px, calc(2.311 * var(--pzh)), 28px) * var(--ts, 1)); --s-val: calc(clamp(20px, calc(3.178 * var(--pzh)), 38.5px) * var(--ts, 1)); }
 .pz-kick { display: flex; align-items: center; gap: .55em; font: var(--caps-w) var(--s-cap)/1.2 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--site, var(--text-3)); }
 /* The site tag above a slide's title: which level the block sits at, a quiet pill in the level's colour, smaller than any text on the card. */
-.pz-site { align-self: flex-start; display: inline-flex; align-items: center; gap: .45em; margin-bottom: -.15em; padding: .2em .6em; border-radius: var(--r-pill); font: 600 max(12px, calc(var(--s-cap) * .75))/1.1 var(--font-ui); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; color: color-mix(in srgb, var(--site) 80%, var(--text)); background: color-mix(in srgb, var(--site) 13%, transparent); }
+.pz-site { align-self: flex-start; display: inline-flex; align-items: center; gap: .45em; margin-bottom: -.15em; padding: .2em .6em; border-radius: var(--r-pill); font: 600 max(var(--t-cap), calc(var(--s-cap) * .75))/1.1 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; white-space: nowrap; color: color-mix(in srgb, var(--site) 80%, var(--text)); background: color-mix(in srgb, var(--site) 13%, transparent); }
 .pz:not(.stack) .pz-site { font-size: var(--s-cap); }   /* (a wide screen: the caption's size, the smallest on the card, never under 12 px) */
 /* The deck's short name (presenter.js deckTab): a tab in the top right corner of the teaching card's glass and of a visual
    slide's card, a darker patch of the card itself, flush with its top and right edges (the card's corner rounds its top right),
@@ -164,7 +164,7 @@
    tab and the outline and the edge reads the same all the way round.) */
 .pz-shade:is(.stack, .pz-card) { --pz-tab-ro: calc(var(--pz-r) - 1px); }
 .pz-kick[data-site="none"] { color: var(--text-3); }
-.pz-h { margin: 0; font: 540 var(--s-title)/1.06 var(--font-display); letter-spacing: -.015em; text-wrap: wrap; color: var(--text); }   /* (`wrap`, not `pretty`: Safari and Chrome's `pretty` evens out the rag over a short title's lines, so a 4-line title stood at 76 % of the card with the right side empty, 3 Dec; a title fills the card's text width, as the lines under it do; balanced, a three-line title had kept to the left 60 % of a wide card (Mohammad, 19 Oct); pretty still keeps a lone word off its last line) */
+.pz-h { margin: 0; font: 540 var(--s-title)/1.06 var(--font-display); letter-spacing: var(--ls-tight); text-wrap: wrap; color: var(--text); }   /* (`wrap`, not `pretty`: Safari and Chrome's `pretty` evens out the rag over a short title's lines, so a 4-line title stood at 76 % of the card with the right side empty, 3 Dec; a title fills the card's text width, as the lines under it do; balanced, a three-line title had kept to the left 60 % of a wide card (Mohammad, 19 Oct); pretty still keeps a lone word off its last line) */
 /* No rule under the title (17 Oct): its old room stays as space before the body. */
 .pz-text .pz-h, .pz-ph .pz-h { padding-bottom: calc(.3em + 2px); }
 .pz.stack .pz-h { padding-bottom: calc(.22em + 2px); }
@@ -177,7 +177,7 @@
    sits on one line, or stacked in a short column where the line will not fit. It fades in and out, and never takes a tap.
    Its shell is the nav pill's, in every theme and on every screen: the same glass, outline, edge highlight, shadow, 16 px corners
    and 14 px sides (Mohammad, 17 Oct: "Unify the style of those pills"). */
-.pz-fk { position: absolute; left: 0; top: 0; translate: var(--fx, 0px) var(--fy, 0px); display: flex; flex-wrap: nowrap; align-items: center; gap: .55em; box-sizing: border-box; padding: .22em 14px .26em; border-radius: var(--r-card); white-space: nowrap; font: 400 max(12px, calc(var(--s-cap) * .9))/1.25 var(--font-ui); color: var(--text-2); --gl-glass: 1; --gl-tint: var(--glass-tint); background: var(--gl-tint); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow); pointer-events: none; opacity: 0; transition: opacity var(--d-small) var(--ease); }
+.pz-fk { position: absolute; left: 0; top: 0; translate: var(--fx, 0px) var(--fy, 0px); display: flex; flex-wrap: nowrap; align-items: center; gap: .55em; box-sizing: border-box; padding: .22em 14px .26em; border-radius: var(--r-card); white-space: nowrap; font: 400 max(var(--t-cap), calc(var(--s-cap) * .9))/1.25 var(--font-ui); color: var(--text-2); --gl-glass: 1; --gl-tint: var(--glass-tint); background: var(--gl-tint); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow); pointer-events: none; opacity: 0; transition: opacity var(--d-small) var(--ease); }
 .pz-fk.on { opacity: 1; transition: opacity var(--d-surface) var(--ease) .12s; }   /* (in with the teaching card: its pace and start, presenter.js cardsIn; out at the card's own .32 s) */
 .pz-fk[hidden] { display: none; }
 .pz-fk b { font-weight: 600; color: var(--text); margin-right: .1em; }
@@ -252,7 +252,7 @@
 .pz-rail { container-type: inline-size; }
 /* (the names read straight, centred under their bars, at 12 px at the least: never shrunk to fit (owner, 27 Nov, L11, review 3531bdfa D-D5). A name that does not fit its column breaks at its own hyphen, or at the soft one
    in "Presinusoidal" and "Postsinusoidal" (card-fields.ts railName), so the longest piece, "sinusoidal", is all a column must hold: 59 px at 12 px, so every card at least 396 px wide reads straight. Narrower, under the query below, they tilt.) */
-.pz-rail .n { display: block; max-width: none; font-size: max(12px, min(1em, calc((100cqw - 25px) / 6 / 7.9))); font-weight: 600; line-height: 1.15; white-space: normal; hyphens: manual; overflow-wrap: normal; text-wrap: balance; color: var(--text-3); }
+.pz-rail .n { display: block; max-width: none; font-size: max(var(--t-cap), min(1em, calc((100cqw - 25px) / 6 / 7.9))); font-weight: 600; line-height: 1.15; white-space: normal; hyphens: manual; overflow-wrap: normal; text-wrap: balance; color: var(--text-3); }
 .pz-rail.all .n, .pz-rail li.on .n { color: var(--text); font-weight: 600; }
 /* (a card under 396 px cannot hold the longest piece of a straight name: tilt them 60° up from under the bar's centre, at the roles' own caption size, 12 px: the slide's own caption would not fit under six bars.) */
 @container (max-width: 395px) {
@@ -295,7 +295,7 @@
 .pzt-k { font: var(--caps-w) var(--s-cap)/1.2 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-2); overflow-wrap: break-word; }
 /* The number shrinks with its tile (30cqi) and the unit drops under it rather than leave the box. */
 .pzt-vu { display: flex; flex-wrap: nowrap; align-items: baseline; justify-content: center; gap: 0 .3em; min-width: 0; }
-.pzt-v { font: 600 min(var(--s-big), 24cqi)/1.05 var(--font-ui); font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: var(--text); transition: none; }
+.pzt-v { font: 600 min(var(--s-big), 24cqi)/1.05 var(--font-ui); font-variant-numeric: tabular-nums; letter-spacing: var(--ls-tight); color: var(--text); transition: none; }
 /* (A tile is built before its number is written: empty, it lost this line and the card was fitted 17 px short, then grew and its glass with it, Mohammad 6 Nov 2026.) */
 .pzt-v:empty::before { content: '\200b'; }
 .pzt-vu small { font: 500 var(--s-cap) var(--font-ui); color: var(--text-3); white-space: nowrap; }
@@ -385,7 +385,7 @@
 .pz.stack .pz-case { --case-max: 2; }   /* (a phone: the case words a fifth smaller, so the card no longer fills the screen) */
 /* An upright tablet: the case card is the teaching card's width (70%, centred as it is), as tall as its words need, centred both ways (Mohammad, 17 Oct). */
 .pz.stack.tab .pz-case { width: 70%; }
-.pz-case-p { align-self: stretch; margin: 0; text-align: center; font: 500 calc(var(--s-body) * var(--case-k, var(--case-max)))/1.25 var(--font-display); letter-spacing: -.01em; color: var(--text); text-wrap: pretty; }
+.pz-case-p { align-self: stretch; margin: 0; text-align: center; font: 500 calc(var(--s-body) * var(--case-k, var(--case-max)))/1.25 var(--font-display); letter-spacing: var(--ls-tight); color: var(--text); text-wrap: pretty; }
 /* A card's action (CardAction.tsx: Show answer; InteractControls.tsx: Show answer, Lock in): the one primary Button (surface/button.css draws it), placed here: centred under the words
    at its natural width, across the card on a phone (docs/approved/buttons.md, a slide card). Never the compare chip. */
 .pz-act, .pz-int-go { align-self: center; margin-top: clamp(4px, calc(.8 * var(--pzh)), 12px); }
@@ -398,7 +398,7 @@ html.thumb-ui :is(.pz-act, .pz-int-go) { align-self: stretch; }
 .pz-panel .pz-line { max-width: 70ch; }
 /* The opening slide: the deck's own title, centred and large, a short hairline under it; the slide's running head and heading are quieter below. It fades in with the slide. */
 .pz-panel[data-visual="outline"] .pz-ph { align-items: center; text-align: center; gap: clamp(8px, calc(1.4 * var(--pzh)), 16px); padding-top: clamp(4px, calc(1.6 * var(--pzh)), 22px); }
-.pz-panel .pz-dtitle { margin: 0; max-width: 20ch; font: 540 var(--s-title)/1.05 var(--font-display); letter-spacing: -.022em; text-wrap: balance; color: var(--text); animation: fade-rise var(--d-surface) var(--ease) both; }
+.pz-panel .pz-dtitle { margin: 0; max-width: 20ch; font: 540 var(--s-title)/1.05 var(--font-display); letter-spacing: var(--ls-tight); text-wrap: balance; color: var(--text); animation: fade-rise var(--d-surface) var(--ease) both; }
 .pz-panel .pz-dtitle::after { content: ""; display: block; width: 3rem; height: 2px; margin: .42em auto 0; border-radius: 1px; background: var(--accent); opacity: .55; }
 .pz-panel[data-visual="outline"] .pz-kick { justify-content: center; margin-top: clamp(6px, calc(1.6 * var(--pzh)), 22px); }
 .pz-panel[data-visual="outline"] .pz-ph .pz-h { padding-bottom: 0; font-size: var(--s-body); font-weight: 500; color: var(--text-2); }
@@ -411,12 +411,12 @@ html.thumb-ui :is(.pz-act, .pz-int-go) { align-self: stretch; }
 /* (A long site name, POSTSINUSOIDAL, in a narrow cell steps its size down to fit the cell rather than run out of it.) */
 .pz-cell { container-type: inline-size; }
 .pz-cell .pz-kick { font-size: min(var(--s-cap), 8.4cqi); }
-.pz.stack .pz-cell .pz-kick { font-size: min(var(--s-lab), 8.4cqi); letter-spacing: .06em; white-space: nowrap; }
+.pz.stack .pz-cell .pz-kick { font-size: min(var(--s-lab), 8.4cqi); letter-spacing: var(--caps-ls); white-space: nowrap; }
 .pz-cell-k { display: flex; align-items: baseline; gap: 0 .6em; flex-wrap: nowrap; }   /* (the site and the cause on one row, the cause stepping down to fit: presenter.js fitRow) */
 .pz-cell-k .pz-kick { flex: none; white-space: nowrap; font-size: max(min(var(--s-cap), 6.4cqi), calc(12.02px / var(--pz-fit, 1))); }   /* (never under 12 px on the screen: a short Mac window zooms the six ladders down by --pz-fit, and the site tag went to 9 px there) */
 .pz-cell-k .pz-cell-t { flex: none; white-space: nowrap; }
 .pz-cell-k.under { flex-wrap: wrap; }   /* (a cause too wide for the room beside its site even at 12 px goes under it, whole, rather than out of the card: presenter.js fitRow) */
-.pz.stack .pz-cell-k .pz-kick { font-size: min(var(--s-lab), 6.4cqi); letter-spacing: .05em; }
+.pz.stack .pz-cell-k .pz-kick { font-size: min(var(--s-lab), 6.4cqi); letter-spacing: var(--caps-ls); }
 /* (The HVPG is a pill, top right of every tile: it never wraps under the site tag; both shrink with the tile.) */
 .pz-cell-t { font: 600 var(--s-body)/1.15 var(--font-display); color: var(--text); }
 /* The six ladders: each chart has the instrument's own proportions (below), so the card is as tall as its two rows of them and no taller; only on a
@@ -484,7 +484,7 @@ html.thumb-ui :is(.pz-act, .pz-int-go) { align-self: stretch; }
 .pz-table td.note { font-size: .8em; color: var(--text-2); }
 .pz-table td.blank { color: var(--text-3); }
 .pz-nm { display: inline-block; width: .6em; height: .6em; border: 1.6px solid currentColor; border-radius: 50%; vertical-align: -.02em; box-sizing: border-box; }
-.pz-table .vs { display: block; margin-top: .1em; font: 500 max(12px, .7em)/1.2 var(--font-ui); color: var(--text-3); }   /* (never under 12 px: it was 11 on a 1440 Mac, sweep 16 Oct) */
+.pz-table .vs { display: block; margin-top: .1em; font: 500 max(var(--t-cap), .7em)/1.2 var(--font-ui); color: var(--text-3); }   /* (never under 12 px: it was 11 on a 1440 Mac, sweep 16 Oct) */
 .pz-table td.none { color: var(--text-3); font-size: .85em; }
 .pz-table thead abbr { text-decoration: none; cursor: help; }
 .pz-table tbody tr:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; background: var(--accent-soft); }
@@ -515,7 +515,7 @@ html.thumb-ui :is(.pz-act, .pz-int-go) { align-self: stretch; }
 .pz-cutl:not(:empty) { display: block; margin-top: .3em; color: var(--text-2); }
 .pz-cutl b { font-weight: 600; }
 .pz-table td.rel[data-rate] { color: var(--text); }
-@media (max-width: 520px) { .pz-table th, .pz-table td { padding: .5em .35em; } .pz-table tbody th { padding-left: .7em; } .pz-table thead th { letter-spacing: .02em; } .pz-table tbody th .pz-kick { letter-spacing: .02em; } }
+@media (max-width: 520px) { .pz-table th, .pz-table td { padding: .5em .35em; } .pz-table tbody th { padding-left: .7em; } .pz-table thead th { letter-spacing: 0; } .pz-table tbody th .pz-kick { letter-spacing: 0; } }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table th,
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td { padding: .5em .5em; }
 /* A phone (and an upright tablet) fits the table to its width, one compact line per row: the name (under its heading, in the site's colour, where the row starts one), the value columns,
@@ -528,7 +528,7 @@ html.thumb-ui :is(.pz-act, .pz-int-go) { align-self: stretch; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table table { font-size: var(--s-body); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table tr { display: grid; grid-template-columns: minmax(7.5rem, 1.8fr) repeat(var(--nc, 7), minmax(0, 1fr)) var(--asc-w, 0px); align-items: center; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td[colspan="2"] { grid-column: span 2; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead th.num { padding-inline: 2px; font-size: 12px; letter-spacing: -.01em; }   /* (12 px: where a column is too narrow for the word the heads wrap, slant or stagger, css3d-over-2d.css) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead th.num { padding-inline: 2px; font-size: var(--t-cap); letter-spacing: var(--ls-tight); }   /* (12 px: where a column is too narrow for the word the heads wrap, slant or stagger, css3d-over-2d.css) */
 
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table tbody th[scope="row"] { padding-right: 8px !important; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead { position: sticky; top: -16px; z-index: 2; }   /* (the card's padding: the heads stick to its top edge) */
@@ -547,7 +547,7 @@ html.thumb-ui :is(.pz-act, .pz-int-go) { align-self: stretch; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table .pz-arr .pz-ag { height: .85em; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.asc { padding: .3em 6px .3em 2px; font-size: var(--s-cap); line-height: 1.3; white-space: normal; text-align: left; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.asc .ap { display: block; white-space: nowrap; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.asc small { font-size: .85em; text-transform: uppercase; letter-spacing: .03em; color: var(--text-3); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.asc small { font-size: .85em; text-transform: uppercase; letter-spacing: 0; color: var(--text-3); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.asc .sep { display: none; }   /* (no separator between the two stacked lines) */
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.note { grid-column: 1 / -1; padding: 0 10px .6em 10px; font-size: var(--s-cap); text-align: left; }   /* (under the name) */
 .pz-table tbody tr.static { cursor: default; }

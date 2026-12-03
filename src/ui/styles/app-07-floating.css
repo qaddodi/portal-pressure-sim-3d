@@ -35,7 +35,7 @@
   .top-right .pal-btn { width: 38px; padding: 0; justify-content: center; }
 }
 
-.tb-act { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; min-height: 38px; padding: 0 11px; border: 0; border-radius: var(--r-inner); background: transparent; color: var(--text-2); cursor: pointer; font: 600 var(--fs-14) var(--font-ui); position: relative; white-space: nowrap; }
+.tb-act { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; min-height: 38px; padding: 0 11px; border: 0; border-radius: var(--r-inner); background: transparent; color: var(--text-2); cursor: pointer; font: 600 var(--t-body) var(--font-ui); position: relative; white-space: nowrap; }
 @media (hover: hover) { .tb-act { --hv-bg: var(--surface-2); } .tb-act:hover::before { opacity: 1 } .tb-act:hover { color: var(--text); } }
 .tb-act :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .tb-act[aria-pressed="true"], .tb-act[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent-ink); }
@@ -61,8 +61,8 @@
 .readouts:not(.all) .ro-group:not(:has(.metric.primary)) { display: none; }
 .readouts:not(.all) .ro-row { padding-right: 2px; }
 .readouts:not(.all) .u-x { display: none; }
-.readouts:not(.all) .metric .v { font-size: var(--fs-20); }
-@container (max-width: 720px) { .readouts:not(.all) .metric .v { font-size: var(--fs-16); } }
+.readouts:not(.all) .metric .v { font-size: var(--t-val); }
+@container (max-width: 720px) { .readouts:not(.all) .metric .v { font-size: var(--t-name); } }
 .metric[data-sev="caution"] .val { color: var(--caution-ink); }
 .metric[data-sev="danger"] .val { color: var(--danger-ink); } .metric[data-sev="critical"] .val { color: var(--critical-ink); }
 .metric:is(.flash, .flash2) { position: relative; isolation: isolate; }
@@ -103,7 +103,7 @@
 }
 @media (max-width: 1100px) { .treat-card { max-height: calc(100% - var(--top-safe) - var(--cmp-occ, 0px) - var(--vdock-h) - 2 * var(--gap) - 12px); } }
 .tc-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 8px 6px 16px; }
-.tc-head h2 { margin: 0; font-size: var(--fs-16); font-weight: 600; flex: 1; display: flex; align-items: center; gap: 8px; }
+.tc-head h2 { margin: 0; font-size: var(--t-name); font-weight: 600; flex: 1; display: flex; align-items: center; gap: 8px; }
 .tc-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 16px; }
 /* Changes: under the orders, closed until opened, so the card does not grow with every order. */
 .tc-body > .section { margin-top: 12px; border-top: 1px solid var(--hairline); }
@@ -210,12 +210,12 @@
 .um-search:focus-within { box-shadow: inset 0 0 0 1.5px var(--accent); }
 .um-search > :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); flex: none; stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; }
 .um-q { height: 100%; }   /* (the field itself is surface/Field.tsx) */
-.um-kb { font: 500 var(--fs-12) var(--font-mono); padding: 0 6px; border-radius: var(--r-control); box-shadow: inset 0 0 0 1px var(--border); color: var(--text-3); }
+.um-kb { font: 500 var(--t-cap) var(--font-mono); padding: 0 6px; border-radius: var(--r-control); box-shadow: inset 0 0 0 1px var(--border); color: var(--text-3); }
 .um-x { display: none; }
 .um-cols { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
 /* Two tabs, Present and Patients: one list at a time, eased in on a switch; the panel keeps its size. */
 .um-tabs { display: flex; gap: 4px; padding: 6px 10px 0; border-bottom: 1px solid var(--hairline); }
-.um-tab { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: var(--fs-14); font-weight: 500; cursor: pointer; border-radius: var(--r-control) var(--r-control) 0 0; transition: none; }
+.um-tab { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: var(--t-body); font-weight: 500; cursor: pointer; border-radius: var(--r-control) var(--r-control) 0 0; transition: none; }
 @media (hover: hover) { .um-tab:hover { color: var(--text); } }
 .um-tab[aria-selected="true"] { color: var(--text); font-weight: 600; }
 /* (Review ST-14, owner 15 Nov 2026: the selected tab is shown by weight and full ink, not by an accent underline. Forced colours have no ink to go by, so they keep a bar.) */
@@ -260,12 +260,12 @@
    every frame of the ease. A menu's veils still ease, by their own opacity, the compositor's.) */
 .um-hi { width: var(--ic-s); height: var(--ic-s); color: var(--text-2); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .um-g { margin-top: 4px; }
-.um-gl { display: flex; align-items: baseline; gap: 6px; padding: 6px 8px 2px; font-size: var(--fs-12); color: var(--text-3); }
+.um-gl { display: flex; align-items: baseline; gap: 6px; padding: 6px 8px 2px; font-size: var(--t-cap); color: var(--text-3); }
 .um-gl b { font-weight: 600; color: var(--text-2); }
 .um-gacts { margin-left: auto; display: flex; gap: 4px; }
 .um-g ul { list-style: none; margin: 0; padding: 0; }
 .um-g li { position: relative; display: flex; flex-wrap: wrap; align-items: center; scroll-margin: 28px 0 36px; }   /* (scrollIntoView on an opened preview clears the sticking heading above and the fade and footer below) */
-.um-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 28px; padding: 4px 8px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text); font: inherit; font-size: var(--fs-14); text-align: left; cursor: pointer; transition: none; }
+.um-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 28px; padding: 4px 8px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text); font: inherit; font-size: var(--t-body); text-align: left; cursor: pointer; transition: none; }
 .um-row.pv-on { background: var(--surface-2); }
 @media (hover: hover) { .um-row { --hv-bg: var(--surface-2); } .um-row:hover::before { opacity: 1 } }
 .um-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
@@ -274,21 +274,21 @@
 .um-row.pv-on .um-play { color: var(--accent); }
 @media (hover: hover) { .um-row:hover .um-play { color: var(--accent); } }
 .um-row .um-lv { min-width: 0; text-align: right; }
-.um-m { flex: none; min-width: 44px; text-align: right; font-size: var(--fs-12); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.um-m { flex: none; min-width: 44px; text-align: right; font-size: var(--t-cap); color: var(--text-3); font-variant-numeric: tabular-nums; }
 .um-m.um-res { color: var(--accent); }   /* (a deck left part way: its row resumes there) */
 .um-check { width: var(--ic-s); height: var(--ic-s); flex: none; stroke: var(--accent); stroke-width: var(--ic-stroke); fill: none; }
 .um-info { display: none; flex: none; width: 36px; height: 36px; align-items: center; justify-content: center; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-3); cursor: pointer; }
 .um-info :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); }
 .um-info[aria-expanded="true"] { color: var(--accent); }
-.um-link { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-2); font: inherit; font-size: var(--fs-14); cursor: pointer; }
-.um-gl .um-link { height: 24px; padding: 0 6px; font-size: var(--fs-12); color: var(--accent-ink); }
+.um-link { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-2); font: inherit; font-size: var(--t-body); cursor: pointer; }
+.um-gl .um-link { height: 24px; padding: 0 6px; font-size: var(--t-cap); color: var(--accent-ink); }
 @media (hover: hover) { .um-link { --hv-bg: var(--surface-2); } .um-link:hover::before { opacity: 1 } .um-link:hover { color: var(--text); } }
 .um-link :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
-.um-note { margin: 4px 8px; font-size: var(--fs-12); color: var(--text-3); line-height: 1.45; }   /* (the menu's wait note comes up only if the presentations are slow to arrive: premium-feel R15) */
+.um-note { margin: 4px 8px; font-size: var(--t-cap); color: var(--text-3); line-height: 1.45; }   /* (the menu's wait note comes up only if the presentations are slow to arrive: premium-feel R15) */
 .um-empty[hidden] { display: none; }
-.um-empty { display: flex; flex-direction: column; align-items: center; margin: 0; padding: 24px 16px; text-align: center; font-size: var(--fs-14); color: var(--text-3); }
+.um-empty { display: flex; flex-direction: column; align-items: center; margin: 0; padding: 24px 16px; text-align: center; font-size: var(--t-lab); color: var(--text-3); }
 .um-foot { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-top: 1px solid var(--hairline); }
-.um-esc { margin-left: auto; padding-right: 8px; font-size: var(--fs-12); color: var(--text-3); }
+.um-esc { margin-left: auto; padding-right: 8px; font-size: var(--t-cap); color: var(--text-3); }
 /* The preview beside the panel (mouse) and under a row (touch). */
 .um-pv { position: fixed; left: 0; top: 0; z-index: var(--z-popover); width: 360px; max-width: calc(100vw - 16px); background: var(--surface); border-radius: var(--r-inner); box-shadow: var(--shadow-menu), 0 0 0 1px var(--hairline); overflow: hidden; opacity: 0; transition: opacity var(--d-flip) var(--ease), translate var(--d-flip) var(--ease); }
 .um-pv.on { opacity: 1; translate: none; }
@@ -311,12 +311,12 @@
 .um-pv-in { padding: 0 0 12px; animation: crossfade var(--d-flip) var(--ease); }
 .um-pv-old { position: absolute; left: 0; right: 0; top: 0; animation: crossfade-out var(--d-flip) var(--ease-in) forwards; }
 .um-pv-in.pt { padding-top: 12px; }
-.um-pv-meta { display: flex; align-items: center; gap: 6px; padding: 0 14px; font-size: var(--fs-12); color: var(--text-3); }
-.um-pv-in h3 { margin: 4px 14px 6px; font-size: var(--fs-16); font-weight: 600; line-height: 1.3; }
-.um-pv-in p { margin: 0 14px 8px; font-size: var(--fs-14); line-height: 1.45; color: var(--text-2); }
+.um-pv-meta { display: flex; align-items: center; gap: 6px; padding: 0 14px; font-size: var(--t-cap); color: var(--text-3); }
+.um-pv-in h3 { margin: 4px 14px 6px; font-size: var(--t-name); font-weight: 600; line-height: 1.3; }
+.um-pv-in p { margin: 0 14px 8px; font-size: var(--t-body); line-height: 1.45; color: var(--text-2); }
 .um-pv-in li { display: list-item; }
-.um-pv-in ul { list-style: disc; margin: 0 14px 10px; padding-left: 18px; font-size: var(--fs-12); line-height: 1.45; color: var(--text-2); }
-.um-pv-in .hp-cap { display: block; margin: 2px 14px 0; font-size: var(--fs-12); line-height: 1.4; color: var(--text-3); }
+.um-pv-in ul { list-style: disc; margin: 0 14px 10px; padding-left: 18px; font-size: var(--t-cap); line-height: 1.45; color: var(--text-2); }
+.um-pv-in .hp-cap { display: block; margin: 2px 14px 0; font-size: var(--t-cap); line-height: 1.4; color: var(--text-3); }
 .um-pv-in .hp-prof { width: calc(100% - 28px); margin: 4px 14px 8px; }
 .um-pv-in .hp-facts { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 14px 8px; }
 .um-acts { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 14px 0; }
@@ -475,10 +475,10 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 @media (pointer: coarse) { .instrument-workspace.side .workspace-divider { left: calc(var(--hit) / -2); width: var(--hit); } .instrument-workspace.side .workspace-divider span { opacity: 1; } }
 .app.instrument-focus .instrument-workspace.float-ui { left: calc(var(--safe-l) + var(--gap)) !important; right: calc(var(--safe-r) + var(--gap)) !important; width: auto; top: calc(var(--top-safe) + 4px); bottom: calc(var(--vdock-h) + var(--gap) + 8px); height: auto; }
 .instrument-workspace .dock-head { flex-direction: column; align-items: stretch; height: auto !important; padding: var(--card-head-pad) !important; gap: 0; flex-wrap: nowrap !important; }
-.instrument-workspace .dock-title { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; min-width: 0; font: 600 var(--fs-16)/1.2 var(--font-ui); color: var(--text); cursor: default; flex: 0 1 auto; }
+.instrument-workspace .dock-title { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; min-width: 0; font: 600 var(--t-name)/1.2 var(--font-ui); color: var(--text); cursor: default; flex: 0 1 auto; }
 .instrument-workspace .dock-title .dt-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: none; }
 .instrument-workspace .dock-head .ib { width: 32px; height: 32px; }
-.instr-hint { margin: -4px 12px 10px; padding: 6px 10px; border-radius: var(--r-inner); background: var(--accent-soft); color: var(--accent-ink); font-size: var(--fs-12); }
+.instr-hint { margin: -4px 12px 10px; padding: 6px 10px; border-radius: var(--r-inner); background: var(--accent-soft); color: var(--accent-ink); font-size: var(--t-cap); }
 .instrument-workspace .dock-body { border-top: 1px solid var(--hairline); }
 .instrument-workspace .dock-body.stack { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
 .instrument-workspace .dock-body.stack .dock-pane + .dock-pane { border-left: 0; border-top: 1px solid var(--hairline); }
@@ -513,13 +513,13 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 :where(:root[data-layout="phone-side"]) .vdock .readouts { width: 330px; border-left: 1px solid var(--hairline); border-bottom: 0; }
 :where(:root[data-layout="phone-side"]) .vdock .readouts:not(.all) .metric .s,
 :where(:root[data-layout="phone-side"]) .vdock .readouts:not(.all) .rb { display: none; }
-:where(:root[data-layout="phone-side"]) .vdock .readouts:not(.all) .metric .v { font-size: var(--fs-16); }
+:where(:root[data-layout="phone-side"]) .vdock .readouts:not(.all) .metric .v { font-size: var(--t-name); }
 
 /* A phone: the second row shortens the legend; the zoom pill steps aside for a sheet of instruments. */
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .lg-scale { width: 88px; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar .sb-right { min-width: 0; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .app.dock-open .zoom-pill { display: none; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .topbar .lg-cats { gap: 8px; font-size: var(--fs-12); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .topbar .lg-cats { gap: 8px; font-size: var(--t-cap); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .topbar .lg-cats span { gap: 4px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .topbar .lg-cats i { width: 12px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .topbar .lg-note { display: none; }
@@ -598,7 +598,7 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 /* Instrument tabs: one slim segmented bar; the chosen instrument is a raised chip. */
 .instr-tabs { display: flex; gap: 2px; margin: 2px 12px 10px; padding: 3px; flex: none; border-radius: 10px; background: var(--surface-2); overflow: hidden; }
 .instr-tabs[hidden] { display: none; }
-.instr-tab { position: relative; flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; height: 30px; padding: 0 8px; border: 0; border-radius: 7px; background: none; color: var(--text-2); cursor: pointer; font: 600 var(--fs-12) var(--font-ui); white-space: nowrap; transition: none; }
+.instr-tab { position: relative; flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; height: 30px; padding: 0 8px; border: 0; border-radius: 7px; background: none; color: var(--text-2); cursor: pointer; font: 600 var(--t-cap) var(--font-ui); white-space: nowrap; transition: none; }
 @media (hover: hover) { .instr-tab:hover { color: var(--text); } }
 .instr-tab > :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); flex: none; fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .it-t { display: flex; min-width: 0; }
@@ -607,12 +607,12 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 .instr-tab[aria-selected="true"] > :is(svg, .ic) { stroke: var(--accent); }
 .instr-tabs.seg-glide::before { border-radius: 7px; box-shadow: var(--shadow-raised); }
 @media (forced-colors: none) { .instr-tabs.seg-glide .instr-tab[aria-selected="true"] { background: none; box-shadow: none; } }
-.instr-tab[data-slot="1"]::after, .instr-tab[data-slot="2"]::after { content: attr(data-slot); position: absolute; top: -4px; right: -2px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 600 12px/16px var(--font-ui); text-align: center; }
+.instr-tab[data-slot="1"]::after, .instr-tab[data-slot="2"]::after { content: attr(data-slot); position: absolute; top: -4px; right: -2px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 600 var(--t-cap)/16px var(--font-ui); text-align: center; }
 .picking .instr-tab:not([aria-selected="true"]) { box-shadow: inset 0 0 0 1px var(--accent); }
 /* Narrow: the name under a small icon, so all five fit in one row. */
 @container ws (max-width: 560px) {
   .instr-tab { flex-direction: column; gap: 1px; height: 40px; padding: 0 2px; }
-  .instr-tab { flex: 1 0 auto; min-width: 48px; padding: 0 4px; font-size: 12px; }
+  .instr-tab { flex: 1 0 auto; min-width: 48px; padding: 0 4px; font-size: var(--t-cap); }
   .it-t b { overflow: visible; }
 }
 
@@ -630,7 +630,7 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 @media (hover: hover) { .tl-speed:hover { border-color: var(--accent-line); color: var(--accent-ink); background: var(--accent-soft); } }
 
 /* Legend: every number centred on its tick, the end ones too (main.js gives the scale room for them beside it, in its numbers' font). */
-.lg-scale { font: 600 var(--fs-12) var(--font-ui); font-variant-numeric: tabular-nums; }
+.lg-scale { font: 600 var(--t-cap) var(--font-ui); font-variant-numeric: tabular-nums; }
 /* Tick labels never overlap, whatever width a rule gives the scale: the labels between the two ends go first (below 80 px,
    where four numbers no longer clear each other), then all of them (below 48 px); the ticks stay. */
 .lg-scale { container-type: inline-size; }
@@ -648,7 +648,7 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
   /* (An unmeasured HVPG is not a call to action: the bar's tile is not a button, so it never says "Measure". A phone's bar tile has about 73 px of room, which "Not measured"
      at 12 px overran into an ellipsis, so there it says "Unmeasured": the same fact in one word, in the tile's own size.) */
   .vdock .readouts .metric .status.unmeas { font-size: 0; }
-  .vdock .readouts .metric .status.unmeas::after { content: 'Unmeasured'; font-size: var(--fs-12); }
+  .vdock .readouts .metric .status.unmeas::after { content: 'Unmeasured'; font-size: var(--t-cap); }
 }
 
 /* A phone: the clock is in the play bar (short form), not floating over the figure. */
@@ -656,14 +656,14 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock .tl-time { display: inline; min-width: 0; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock .tl-time .tl-t-long { display: none; }
 /* The menu keeps its icon; the patient's name gets the room (the menu names the mode). */
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tb-id .scenario-v { font-size: var(--fs-14); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tb-id .scenario-v { font-size: var(--t-body); }
 /* Keep zoom and Fit just above the phone inspector, clear of the vitals dock. */
 
 
 /* Sliders follow a finger anywhere on the track (util.js enhanceRanges), so the page must not scroll from them. */
 input[type="range"] { touch-action: none; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tl-speed { display: none; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts:not(.all) .metric .v { font-size: var(--fs-16); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts:not(.all) .metric .v { font-size: var(--t-body); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts:not(.all) .metric .v .unit { margin-left: 2px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock .timeline { gap: 6px; }
 }

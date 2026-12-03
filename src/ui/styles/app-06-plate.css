@@ -20,7 +20,7 @@
 .hp-prof { position: relative; width: 100%; height: 56px; display: block; margin: 2px 0 0; }
 .hp-prof > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }   /* (the box the GPU's picture is laid in, and the GPU's canvas over it, trace-gl.js) */
 .hp-facts { display: flex; flex-wrap: wrap; gap: 4px; }
-.hp-chip { display: inline-flex; align-items: baseline; gap: 4px; padding: 1px 8px; border-radius: var(--r-pill); font-size: var(--fs-12); font-weight: 500; color: var(--text-2); background: var(--surface-2); font-variant-numeric: tabular-nums; }
+.hp-chip { display: inline-flex; align-items: baseline; gap: 4px; padding: 1px 8px; border-radius: var(--r-pill); font-size: var(--t-cap); font-weight: 500; color: var(--text-2); background: var(--surface-2); font-variant-numeric: tabular-nums; }
 .hp-chip b { font-weight: 600; color: var(--text); }
 .hp-chip.ok b { color: var(--ok-ink); }
 .hp-chip.low b { color: var(--caution-ink); }
@@ -101,7 +101,7 @@
 /* ── Live instrument workspace ─────────────────────
    Instruments share the figure column, independent of the patient panel. No floating windows
    or mobile scrim; container queries adapt each instrument to its own available width. */
-.measure-launch { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 11px; border: 1px solid var(--hairline); border-radius: var(--r-control); background: var(--surface); color: var(--text-2); cursor: pointer; font: 600 var(--fs-14) var(--font-ui); position: relative; }
+.measure-launch { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 11px; border: 1px solid var(--hairline); border-radius: var(--r-control); background: var(--surface); color: var(--text-2); cursor: pointer; font: 600 var(--t-body) var(--font-ui); position: relative; }
 .measure-launch :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); }
 .measure-launch[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; }
 /* A vessel tapped while the Tests card is shut: the button takes the accent colour until it is opened (no badge dot). */
@@ -113,9 +113,9 @@
 .workspace-divider:focus-visible span { scale: 1.5238 1; background: var(--accent); }
 @media (hover: hover) { .workspace-divider:hover span { scale: 1.5238 1; background: var(--accent); } }
 .instrument-workspace .dock-head { height: 48px; flex: none; padding: 0 12px; gap: 8px; }
-.instrument-workspace .dock-title { min-width: 0; font-size: var(--fs-14); flex: none; }
+.instrument-workspace .dock-title { min-width: 0; font-size: var(--t-body); flex: none; }
 .instrument-workspace .dock-title .dt-l { max-width: 210px; overflow: hidden; text-overflow: ellipsis; }
-.workspace-live { flex: 1; min-width: 0; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; font: 500 var(--fs-12) var(--font-ui); color: var(--text-3); display: inline-flex; align-items: center; gap: 6px; }
+.workspace-live { flex: 1; min-width: 0; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; font: 500 var(--t-cap) var(--font-ui); color: var(--text-3); display: inline-flex; align-items: center; gap: 6px; }
 .workspace-live[data-state="summary"] { color: var(--text-2); }
 /* Run and Compare repeat the play bar right above; they are only needed when the instrument
    has the whole screen. */
@@ -325,7 +325,7 @@
 /* (A narrow card, the shelf's 240 px: the tiles' padding and the number a size down, and the small line may take two lines, so nothing is ever cut.) */
 /* The tray: in the card's flow under the tiles (never over the stent or its chart), shown while a tile is open; it clips its paper as it unrolls. */   /* (what a closing tile showed, fading where it stood while the next tile's fade in: stent-editor.js leave) */   /* (centred as the foot centres its line, and no display of its own: its choice keeps the width it had) */   /* (the app's 32 px thumb fits inside it, clear of the caption above) */   /* (two choices, equal widths: the thumb slides by a transform, never a width) */   /* (28 px to see, 44 px to tap, F33) */
 /* The folded line (F39): the Tests view's editor is on screen, so a vessel card shows the stent's narrowings where its rows were, a button into that view. */
-.stent-editor .se-summary { display: none; width: 100%; align-items: center; gap: 4px; min-height: 44px; padding: 4px 2px; border: 0; border-top: 1px solid var(--hairline); background: none; text-align: left; cursor: pointer; font: 500 var(--fs-12)/1.4 var(--font-ui); color: var(--text-2); font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
+.stent-editor .se-summary { display: none; width: 100%; align-items: center; gap: 4px; min-height: 44px; padding: 4px 2px; border: 0; border-top: 1px solid var(--hairline); background: none; text-align: left; cursor: pointer; font: 500 var(--t-cap)/1.4 var(--font-ui); color: var(--text-2); font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
 .stent-editor .se-sum-t { flex: 1 1 auto; min-width: 0; }
 .stent-editor .se-sum-ic { flex: none; width: 14px; height: 14px; color: var(--text-3); }   /* (a child rule: the rows going out are in the leaving view's ghost, leave-fade.js, which stays) */
 .stent-editor[data-fold="true"] > .se-summary { display: flex; animation: crossfade var(--d-small) var(--ease); }   /* (the line going out fades in the ghost where it stood, leave-fade.js) */   /* (a leaving view's ghost: it stands where the view stood and takes no room, leave-fade.js) */
@@ -395,7 +395,7 @@
   .hvpg-kv dt::after { content: none; }
   .hvpg-caption { min-height: 0; }
 }
-.workspace-comparison { display: flex; gap: 20px; flex: none; padding: 8px 20px; background: var(--accent-soft); font-size: var(--fs-12); color: var(--text-2); overflow-x: auto; white-space: nowrap; }
+.workspace-comparison { display: flex; gap: 20px; flex: none; padding: 8px 20px; background: var(--accent-soft); font-size: var(--t-cap); color: var(--text-2); overflow-x: auto; white-space: nowrap; }
 .workspace-comparison > span { display: inline-flex; gap: 8px; }
 .workspace-comparison b { color: var(--text); font-variant-numeric: tabular-nums; }
 .workspace-comparison .comparison-label { color: var(--accent-ink); font-weight: 600; }
@@ -419,7 +419,7 @@
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .measure-launch { width: 36px; min-height: 36px; padding: 0; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .measure-launch > span { display: none; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-head { height: 48px; gap: 4px; flex-wrap: wrap; padding-inline: 8px; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-title { flex: 1; font-size: var(--fs-14); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-title { flex: 1; font-size: var(--t-body); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-title .dt-l { max-width: 175px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-title { flex: 0 1 auto; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-head .ib { width: 30px; height: 34px; }
@@ -438,11 +438,11 @@
 .pt-head { display: flex; align-items: center; gap: 8px; }
 .pt-hero { display: flex; align-items: baseline; gap: 6px 8px; flex-wrap: wrap; min-width: 0; }
 .pt-st { display: flex; flex-direction: column; align-self: center; gap: 2px; }
-.pt-k { font-size: var(--fs-12); font-weight: 600; color: var(--text-3); letter-spacing: .02em; }
+.pt-k { font-size: var(--t-cap); font-weight: 600; color: var(--text-3); letter-spacing: 0; }
 .pt-v { display: inline-flex; align-items: baseline; gap: 4px; }
-.pt-num { font-size: var(--fs-28); font-weight: 600; letter-spacing: -.02em; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
-.pt-v small { font-size: var(--fs-12); color: var(--text-3); font-weight: 500; }
-.pt-sev { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-12); font-weight: 600; color: var(--text-2); }
+.pt-num { font-size: var(--fs-28); font-weight: 600; letter-spacing: var(--ls-tight); line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.pt-v small { font-size: var(--t-cap); color: var(--text-3); font-weight: 500; }
+.pt-sev { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-cap); font-weight: 600; color: var(--text-2); }
 .pt-sev[data-sev="caution"] { color: var(--caution-ink); }
 .pt-sev[data-sev="danger"] { color: var(--danger-ink); }
 .pt-box canvas { touch-action: pan-y; cursor: crosshair; }
