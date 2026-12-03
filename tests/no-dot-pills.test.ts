@@ -90,7 +90,8 @@ const ROUND_ALLOWED: Record<string, string> = {
   '.sl-start': 'slider thumb', '.info-i': 'the info button\'s "i"', '.look-spin': 'a spinner',
   '.sh-waitcue': 'a spinner', '.bt-tick': 'the Over time "What to graph" tick circle, owner-picked (graph-rows mock A, 24 Nov; docs/approved/timeline-chart.md)', '.pz-prail-dot': 'the owner-picked step rail (mock A)', '.pz-prail-at': 'the step rail\'s play button (mock A)', '.sh-toast': 'excluded: the notes redesign',
 };
-const ROUND_RETIRED = ['.pzc-c', '.pz-nm', '.ms-dot', '.hvpg-steps', '.instr-tab', '.tr-pips', '.dk-obj'];
+const ROUND_RETIRED = ['.pzc-c', '.pz-nm', '.ms-dot', '.instr-tab', '.tr-pips', '.dk-obj'];
+// (.hvpg-steps left the list on 3 Dec 2026: its circles' rule went with EUS-PPG's move to endo.css's .eus-steps, which draws a bare numeral)
 const px = (v: string): number | null => { const m = /^([\d.]+)(px|em)$/.exec(v.trim()); return m ? (m[2] === 'px' ? +m[1]! : +m[1]! * 14) : null; };
 
 test('no small round mark (dot bullet, ring, numbered circle, pip) the app makes is drawn, except the listed controls and figure marks', () => {

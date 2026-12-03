@@ -21,51 +21,11 @@
 .pp-strip [data-sev="caution"] .note { color: var(--caution-ink); }
 .pp-strip [data-sev="danger"] .note { color: var(--danger-ink); }
 
-/* ---- Readouts ---- */
-/* Every reading on one card with no scrolling: a group is one row of figures, a name over a number, a hairline between, no boxes and no bars.
-   The word under a number is there only when the number is not normal (its row is kept, so a reading's change never moves the rows). The groups
-   take 4, 3, 3 and 5 columns. */
-.instrument-workspace.float-ui .instrument-view[data-pane="readouts"] { gap: 0; justify-content: space-between; }
-.instrument-workspace.float-ui .rp-group { gap: 8px; padding: 8px 0; border-top: 1px solid var(--hairline); }
-.instrument-workspace.float-ui .rp-group:first-child { border-top: 0; padding-top: 0; }
-.instrument-workspace.float-ui .rp-group:last-child { padding-bottom: 0; }
-.instrument-workspace.float-ui .rp-cap { font-weight: 600; letter-spacing: 0; }
-.instrument-workspace.float-ui .rp-tiles { gap: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.instrument-workspace.float-ui .rp-group[data-group="pressure"] .rp-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.instrument-workspace.float-ui .rp-group[data-group="systemic"] .rp-tiles { grid-template-columns: 1.6fr 1.1fr 1.5fr 1.4fr .9fr; }
-.instrument-workspace.float-ui .rp-tiles .metric { padding: 0 8px; background: none; border-radius: 0; border-left: 1px solid var(--hairline); gap: 2px; }
-.instrument-workspace.float-ui .rp-tiles .metric:first-child { padding-left: 0; border-left: 0; }
-.instrument-workspace.float-ui .rp-tiles .metric::before { content: none; }
-.instrument-workspace.float-ui .rp-tiles .metric .rb { display: none; }
-.instrument-workspace.float-ui .rp-tiles .metric .k { color: var(--text-3); }
-.instrument-workspace.float-ui .rp-tiles .metric .v { flex-wrap: wrap; overflow: visible; }
-.instrument-workspace.float-ui .rp-tiles .metric .v .unit { margin-left: 3px; }
-.instrument-workspace.float-ui .rp-tiles .metric[data-sev="ok"] .s, .instrument-workspace.float-ui .rp-tiles .metric[data-sev="none"] .s { visibility: hidden; }
-.instrument-workspace.float-ui .rp-tiles .metric[data-sev="caution"] .val { color: var(--caution-ink); }
-.instrument-workspace.float-ui .rp-tiles .metric .v { font-size: 22px; }
-.instrument-workspace.float-ui .rp-group[data-group="systemic"] .metric .v { font-size: 17px; }
-.instrument-workspace.float-ui .rp-group[data-group="systemic"] .rp-vital .k .k-l { display: none; }
-.instrument-workspace.float-ui .rp-group[data-group="systemic"] .rp-vital .k .k-s { display: inline; }
-@container (max-width: 519px) { .instrument-workspace.float-ui .rp-group:not([data-group="systemic"]) .metric .k .k-l { display: inline; } .instrument-workspace.float-ui .rp-group:not([data-group="systemic"]) .metric .k .k-s { display: none; } }
 
 
 /* ---- The phone's sheet (520 px at rest): the same cards, the same plain figures ---- */
 
 
-/* Readouts: one row for each group, at the phone's width. */
-.instrument-workspace.float-ui .rp-tiles .metric:last-child:nth-child(odd) { grid-column: auto; }
-#app.thumb .rp-group[data-group="pressure"] .rp-tiles { grid-template-columns: 72px 80px minmax(0, 1fr) minmax(0, 1fr); }   /* (80: the PPG tile's "Very high" whole) */
-#app.thumb .instrument-workspace.float-ui .rp-group { padding-block: 6px; }   /* (the four groups fit the 520 px sheet, Hb's word in view) */
-#app.thumb .instrument-workspace.float-ui .rp-group:first-child { padding-top: 0; }
-#app.thumb .instrument-workspace.float-ui .rp-group:last-child { padding-bottom: 0; }
-#app.thumb .rp-group[data-group="systemic"] .rp-tiles { grid-template-columns: 1.5fr 1.05fr 1.45fr 1.4fr .8fr; }
-#app.thumb .rp-tiles .metric { padding: 0 6px; }
-#app.thumb .rp-tiles .metric:first-child { padding-left: 0; }
-#app.thumb .rp-tiles .metric .v { font-size: 20px; }
-#app.thumb .rp-group[data-group="systemic"] .metric .v { font-size: 16px; }
-#app.thumb .rp-tiles .metric .v .unit { margin-left: 2px; }
-#app.thumb .rp-tiles .metric { justify-content: space-between; }
-#app.thumb .rp-tiles .metric .k { white-space: normal; text-overflow: clip; line-height: 1.25; }
 
 
 

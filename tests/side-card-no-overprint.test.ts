@@ -17,7 +17,8 @@ test('the side card\'s width is one token, wider than the old 276 px, and the ca
 test('the header wraps instead of overprinting: the stent readings keep their own width, the state rides right', () => {
   assert.match(css, /\.ac-nr \{ display: flex; flex-wrap: wrap;/);
   assert.match(css, /\.ac-card \.ac-nr > \.tv-keys \{ flex: 1 1 auto; min-width: max-content; max-width: 100%; flex-wrap: wrap;/);
-  assert.match(css, /\.ac-card \.ac-nr > \.tv-keys > \.ir-kv \{ flex: none; white-space: nowrap; \}/);
+  // (each reading keeps its own width: IR's one sheet holds the line's rule, tests/ir/ir.css)
+  assert.match(readFileSync('src/ui/tests/ir/ir.css', 'utf8'), /\.tv-keys > \.ir-kv \{ flex: none;/);
   assert.match(css, /\.ac-card \.ac-nr > \.ac-state \{ margin-left: auto; \}/);
 });
 

@@ -16,6 +16,7 @@ import { currentParams, updateParams, useParamsTick } from '../params.ts';
 import { OrderIcon } from '../icons.tsx';
 import { runFeature } from '../../shell/features.ts';
 import './stent-editor.css';
+import '../../tests/ir/ir.css';
 import { registerPanel, registerHead } from '../panels.ts';
 import { Chart } from '../../charts/Chart.tsx';
 import { stentState } from '../../charts/stent/model.ts';

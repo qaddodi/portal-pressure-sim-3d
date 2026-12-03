@@ -31,7 +31,7 @@ test('#4: the HVPG words stand on a phase published at each boundary, not read o
     const body = run.slice(run.indexOf(`function ${at}`)); assert.ok(body.slice(0, body.indexOf('\n}\n')).includes('syncPhase()'), `${at} publishes the phase`);
   }
   assert.ok(src('tests/ir/sources.ts').includes('phaseAt()'), 'the tracing keeps the exact clock');
-  assert.ok(src('tests/ir/ir.css') !== '' && src('tests/ir/IrPane.tsx').includes('<Button kind="primary" icon="catheter" disabled={isBusy}'), 'the busy label is the Button\'s own disabled treatment');
+  assert.ok(src('tests/ir/ir.css') !== '' && src('tests/ir/IrPane.tsx').includes('<Button kind="primary" disabled={isBusy}'), 'the busy label is the Button\'s own disabled treatment');
 });
 
 test('#10: the IR starter is disabled by the owner before activation, and says why; the no-op cleanup is gone (the EUS-PPG has no starter: Mohammad took its button off, 1 Dec 2026)', () => {

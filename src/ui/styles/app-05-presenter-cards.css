@@ -352,7 +352,7 @@
 /* A slide drives its 2D tool, so the tool's own controls are hidden in its box. A card's settings back is the card's, never the tool's: the rule never reaches it
    (external card review #1, 1 Dec 2026; :where adds no weight, so every rule that showed a control before still does). */
 .pz-tool select:not(:where(.wg-back *)),
-.pz-tool :is(.hvpg-bar > .ui-b, .hvpg-procs .ui-b, .chart-side > .ui-b, .tests-owner .ui-b):not(:where(.wg-back *)),
+.pz-tool :is(.chart-side > .ui-b, .tests-owner .ui-b):not(:where(.wg-back *)),
 .pz-tool .ctl-sub:not(:where(.wg-back *)) { display: none; }
 /* The Doppler monitor fills its card's width with rounded corners; a tight card shortens it (--pz-dk), never narrows it. */
 /* (On a slide the monitor sits in a frosted-glass card: its box is kept on a layer of its own, so a frame of the trace repaints the
@@ -365,8 +365,8 @@
 /* The talk so far: pressures at each slide, HVPG in its own lane. */
 .pz-talk { display: grid; }
 .pz-mon { flex: none; margin-top: 14px; }
-.pz-mon .hvpg-box { height: clamp(150px, calc(24 * var(--pzh)), 280px); }
-.pz.pz-card:not(.stack) .pz-text .pz-mon .hvpg-box { height: max(var(--mon-min, 132px), calc(clamp(150px, calc(24 * var(--pzh)), 280px) * var(--pz-bk, 1) * var(--pz-bk, 1))); }   /* (never below what the tracing needs to draw its grid and trace) */   /* (when the cards stack the words' monitor gives way with their text, and faster: a chart reads at a smaller size than words; presenter.js layout) */
+.pz-mon > .chart-box { height: clamp(150px, calc(24 * var(--pzh)), 280px); }
+.pz.pz-card:not(.stack) .pz-text .pz-mon > .chart-box { height: max(var(--mon-min, 132px), calc(clamp(150px, calc(24 * var(--pzh)), 280px) * var(--pz-bk, 1) * var(--pz-bk, 1))); }   /* (never below what the tracing needs to draw its grid and trace) */   /* (when the cards stack the words' monitor gives way with their text, and faster: a chart reads at a smaller size than words; presenter.js layout) */
 /* The readings a card takes one Next at a time (tool-hvpg.js): numbered steps under the tracing, the ones taken filled and the next one named. Opacity only. */
 .mon-steps { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13px; line-height: 1.2; color: var(--text-2); }
 .mon-steps[hidden] { display: none; }
@@ -379,8 +379,8 @@
 .mon-steps li:is([data-state="now"], [data-state="done"]) .ms-fill { opacity: 1; }
 .pz.stack .pz-mon { margin-top: 8px; }
 .pz.stack .pz-text:has(.pz-mon) { max-height: 50%; }
-.pz.stack .pz-mon .hvpg-box { height: 136px; }
-.pz.stack .pz-data .pz-mon .hvpg-box { height: min(calc(clamp(180px, 50cqi, 230px) * var(--pz-fit, 1)), max(120px, var(--pz-ph, 9999px))); }   /* (the catheter tracing on the data card: a real height at the card's full width; 136 px zoomed by the fit was a strip) */
+.pz.stack .pz-mon > .chart-box { height: 136px; }
+.pz.stack .pz-data .pz-mon > .chart-box { height: min(calc(clamp(180px, 50cqi, 230px) * var(--pz-fit, 1)), max(120px, var(--pz-ph, 9999px))); }   /* (the catheter tracing on the data card: a real height at the card's full width; 136 px zoomed by the fit was a strip) */
 .pz-talk svg { grid-area: 1 / 1; width: 100%; height: 100%; overflow: visible; transition: opacity var(--d-surface) var(--ease); }
 .pz-talk svg.in { opacity: 0; }
 /* Portal pressure and flow over a time-lapse (flow-time.js): two scales, the lines drawing as it plays. */

@@ -90,13 +90,15 @@ test('every Tests pane declares how it meets the sheet\'s height: a minimum, or 
   }
 });
 
-// (the one place the least cannot be given in the sheet: a 375x667 phone while a case plays, whose Full is 402 px with the bar up; Half may not stand within 24 px of it. Those panes keep their least and scroll:
+// (the places the least cannot be given in the sheet: a 375x667 phone while a case plays, whose Full is 402 px with the bar up; Half may not stand within 24 px of it. Those panes keep their least and scroll:
 //  the scope's head, screen, figures and action at its 100 px disc since the one instrument layout, 3 Dec.)
 // (Ascites since the one instrument layout, 3 Dec 2026: four settings rows and Drain under the belly, 525 px with its head at the belly's floor. It keeps that least and scrolls on the 375x667 at every
 //  phase, and at Half while a case's bar is up on the 390 and 393 px phones whose cap is under it; every phone holds it at Full with no case, tests/abdomen-own-look.test.ts)
+// (IR, in the one instrument layout (docs/approved/instrument-layout.md), needs 507 px with its head: it scrolls on a 375x667 phone, and on the older 390 and 393 px phones while a case
+//  plays (Full 518 and 514); the iPhone 18 Pro and Pro Max, the phones it is built for, hold it in every phase.)
 const SCROLLS: Record<string, string[]> = {
-  'off 375x667/20': ['abdomen'], 'left 375x667/20': ['abdomen'], 'stop 375x667/20': ['endoscopy', 'abdomen'], 'travel 375x667/20': ['endoscopy', 'abdomen'],
-  'stop 390x844/47': ['abdomen'], 'travel 390x844/47': ['abdomen'], 'stop 393x852/59': ['abdomen'], 'travel 393x852/59': ['abdomen'],
+  'off 375x667/20': ['hvpg', 'abdomen'], 'left 375x667/20': ['hvpg', 'abdomen'], 'stop 375x667/20': ['hvpg', 'endoscopy', 'abdomen'], 'travel 375x667/20': ['hvpg', 'endoscopy', 'abdomen'],
+  'stop 390x844/47': ['hvpg', 'abdomen'], 'travel 390x844/47': ['hvpg', 'abdomen'], 'stop 393x852/59': ['hvpg', 'abdomen'], 'travel 393x852/59': ['hvpg', 'abdomen'],
 };
 
 test('no pane clips at the Half stop: it fits, or it keeps its least and scrolls in the card; Half is grown to the minimum within the cap', () => {

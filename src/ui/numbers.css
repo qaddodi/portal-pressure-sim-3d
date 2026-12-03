@@ -23,12 +23,15 @@
 html *, html *::before, html *::after { font-variant-numeric: lining-nums proportional-nums; font-feature-settings: 'cv11', 'ss01'; }
 html:root :where(.pz-lapse, .tl-speed, .stage-clock, .fps-counter, .tr-pips, .pzb-n, .tnum, .lg-num, .lg-scale, .um-m,
   [data-tabular], .pt-num, .ac-num, .ac-stats, .ctl-val, .metric .val, .metric .v, .vital b, .dk-jump-list .n, .pzj-list .n,
-  .pz-prail-n, .boot-pct, .text-size button, .cmp-table td, .kv dd, .hvpg-kv dd, .why-row .val, .pzv, .tr-rs,
+  .pz-prail-n, .boot-pct, .text-size button, .cmp-table td, .kv dd, .why-row .val, .pzv, .tr-rs,
   .pzc-q::before, .pz-outline ol li::before),
 html:root :where(.pz-lapse, .tl-speed, .stage-clock, .fps-counter, .tr-pips, .pzb-n, .tnum, .lg-num, .lg-scale, .um-m,
   [data-tabular], .pt-num, .ac-num, .ac-stats, .ctl-val, .metric .val, .metric .v, .vital b, .dk-jump-list .n, .pzj-list .n,
-  .pz-prail-n, .boot-pct, .text-size button, .cmp-table td, .kv dd, .hvpg-kv dd, .why-row .val, .pzv, .tr-rs,
+  .pz-prail-n, .boot-pct, .text-size button, .cmp-table td, .kv dd, .why-row .val, .pzv, .tr-rs,
   .pzc-q::before, .pz-outline ol li::before) * { font-variant-numeric: lining-nums tabular-nums; }
+
+/* An instrument's own figures ask for tabular figures by an attribute, so no instrument's class is named here (docs/approved/instruments-own-look.md). */
+html:root :where([data-tnum], [data-tnum] *) { font-variant-numeric: lining-nums tabular-nums; }
 
 /* The criteria card's "This case" readings are proportional ("82 ×1 0³/µL", capture 2c00c0ce, Pregnancy 7): named and stacked so no tabular rule on the row outranks the universal one. */
 .deck-ui.deck-ui .pz-crit .pzc-end.pzc-end, .deck-ui.deck-ui .pz-crit .pzc-end.pzc-end * { font-variant-numeric: lining-nums proportional-nums; }

@@ -244,67 +244,19 @@
 /* Going: everything fades at once and quickly, no staggered delays. */
 /* A reading fades in when it appears and out when it goes (opacity and a few pixels of rise only). */
 /* The summary after the readings travel in: the bracket and leaders follow, then the HVPG fades and rises in. */
-.hvpg-kv dd.in { animation: fade-rise var(--d-surface) var(--ease); }
-@media (prefers-reduced-motion: reduce) { .hvpg-kv dd.in { animation-name: crossfade; } }
 /* A small rise from just below, never a scale: scale composes with the positioning transform and would slide the box in from the corner. */
 /* The HVPG readings (cath-js) come in with no rise: their place is their transform's alone, so the glass and the shadow drawn on the GPU and the body in the page never differ by an eased translate (a percentage the glass cannot follow). */
 @media (prefers-reduced-motion: reduce) { .cath-label, .cath-label.site { transition-property: opacity; } }
-/* HVPG procedure (Measure › HVPG): the monitor canvas, the readings and the four steps. */
-.instrument-view[data-pane="hvpg"] { gap: 10px; }
-.instrument-view[data-pane="hvpg"] > .hvpg-bar { grid-column: 1 / -1; }
-/* Tests › IR (ir-tips.js): one view at a time. The Measure view's parts and the TIPS view are children of the one pane; the switch in its head row sets data-view. */
-.instrument-view[data-pane="hvpg"][data-view="tips"] > :not(.ir-tips, .lf-ghost) { display: none; }
-.instrument-view[data-pane="hvpg"]:not([data-view="tips"]) > .ir-tips { display: none; }
-.ir-switch { margin: 0 0 8px; flex: none; align-self: flex-start; }
-.ir-switch .ui-seg > button:nth-child(2) { transition: background-color var(--d-small) var(--ease), color var(--d-small) var(--ease), box-shadow var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
-.ir-switch[data-stent="0"] .ui-seg > button:nth-child(2) { opacity: .42; }   /* (no stent: dimmed, never hidden, so nothing pops in when one is placed; a tap says why) */
-.ir-tips { display: flex; flex-direction: column; gap: 8px; min-width: 0; container-type: inline-size; overflow: hidden auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; }   /* (scrolls only as a last resort: the pictures never shrink below a readable size to avoid it) */
-/* The TIPS view fills the card as it stands and never scrolls (Mohammad, 17 Nov 2026: "fit the TIPS card, no need to scroll, compact but beautiful"): the card's pane is a flex column, the
-   view takes what the switch rows leave, and the figures take what the rows above them leave (the tiles in one row, the chips and the sub-switch slim). */
-.instrument-view[data-pane="hvpg"][data-view="tips"] { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: stretch; gap: 0; }
-.instrument-view[data-pane="hvpg"][data-view="tips"] > .ir-tips { flex: 1 1 0; min-height: 0; }
-/* The TIPS view (ir-tips.js; 17 Nov 2026, the approved mock tips-cards-elegant.html): a title row, one line of numbers, the stent and its chart, three rows. */
-.ir-top { position: relative; display: flex; align-items: center; gap: 4px 10px; min-height: 36px; flex: none; }
-.ir-chips { display: flex; gap: 2px; font-size: var(--fs-16); }   /* (the stents: a Choice by weight, surface/Choice.tsx; one stent is the title) */
-.ir-one { display: inline-flex; align-items: center; min-height: 32px; color: var(--text); font: 600 var(--fs-16) var(--font-ui); }
-.ir-more:focus-visible, .ir-mi:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-.ir-status { display: inline-flex; align-items: center; gap: 6px; font: 500 var(--fs-12) var(--font-ui); color: var(--text-2); white-space: nowrap; }
-.ir-status[data-sev="caution"] { color: var(--caution-ink); }   /* (no status dot, 15 Oct: the state shows in the colour of its own words) */
-.ir-lens { margin: 0 0 0 auto; flex: none; transition: opacity var(--d-small) var(--ease); }
-.ir-tips:not([data-sub="inside"]) .ir-lens { opacity: 0; pointer-events: none; }   /* (it colours the stent: no stent drawn, no switch; faded, never popped) */
-.ir-more { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin-right: -8px; border: 0; border-radius: 8px; background: none; color: var(--text-2); cursor: pointer; }
-.ir-more[aria-expanded="true"] { color: var(--text); background: color-mix(in srgb, var(--text) 7%, transparent); }
-.ir-menu { position: absolute; top: 40px; right: 0; z-index: 6; display: grid; min-width: 200px; padding: 4px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-menu), inset 0 0 0 1px var(--hairline);
-  opacity: 0; transform: translateY(-4px) scale(.98); transform-origin: 100% 0; pointer-events: none; transition: opacity var(--d-small) var(--ease), transform var(--d-small) var(--ease); }
-.ir-menu[data-open="true"] { opacity: 1; transform: none; pointer-events: auto; }
-.ir-mi { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 8px; border: 0; border-radius: 8px; background: none; color: var(--text); cursor: pointer; text-align: left; font: 500 var(--fs-14) var(--font-ui); }
-@media (hover: hover) { .ir-mi:hover { background: color-mix(in srgb, var(--text) 7%, transparent); } }
-.ir-mi .ir-mi-ic { width: 16px; height: 16px; color: var(--accent-ink); opacity: 0; }
-.ir-mi[aria-checked="true"] .ir-mi-ic { opacity: 1; }
-/* The one line of numbers never wraps, at any value or width (play-test 17 Nov 2026: "PPG 18.3 mmHg  1.0 L/min  580 cm/s" broke in a 240 px card and pushed the tiles down).
-   Each number has a width of its own (so a changing digit moves nothing) and the type scales with the line's width (cqi), up to its usual size. */
-.ir-keys { display: flex; flex-wrap: nowrap; align-items: baseline; column-gap: clamp(6px, 3cqi, 16px); row-gap: 0; flex: none; container-type: inline-size; min-width: 0; }
-.ir-kv { white-space: nowrap; min-width: 0; font: 500 min(var(--fs-12), 3.2cqi) var(--font-ui); color: var(--text-3); }
-.ir-kv em { font-style: normal; color: var(--text-2); }
-.ir-kv b { display: inline-block; margin: 0 3px; font-size: 1.33em; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text); text-align: right; }
-.ir-kv[data-k="ppg"] b { min-width: 4.2ch; }   /* (18.3, up to 100.0) */
-.ir-kv[data-k="dp"] b { min-width: 3.4ch; }
-.ir-kv[data-k="flow"] b { min-width: 3.2ch; }   /* (1.0 to 9.9) */
-.ir-kv[data-k="peak"] b { min-width: 3.4ch; }   /* (580, up to 1241) */
-.ir-kv u { text-decoration: none; }
-.ir-zone { flex: none; }
+/* (Tests > IR's own rules, the TIPS view's and the monitor's box included, are in its one sheet, src/ui/tests/ir/ir.css. The readings and steps below are Endoscopy's EUS-PPG's, which still draws them.) */
 .tf { min-width: 0; }
 /* The TIPS and DIPS vessel card (tips-vessel.js): the stent to scale, one line of numbers, the three tiles. An open tile's tray unrolls under them and the
    card's Doppler, Dye and Remove fold away while it is open (option A, 17 Nov); nothing covers the stent. */
 .tv { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .tv > .tf { margin-top: 4px; }   /* (the mock: 10 px under the name, 8 px over the numbers, 10 px over the rows) */
 .tv-keys { padding: 0 2px; column-gap: 4px; }   /* (the vessel card's three readings: 12 px, the standing floor, on one line in a 240 px card: 243 px of content with the line's own 7 px gap, 237 with this) */
-.tv-keys .ir-kv { font-size: var(--fs-12); }   /* (the line's own type scaled with its width, min(12px, 3.2cqi): 7.6 px words and 8.8 px numbers in a 240 px card, on Mac, iPad and iPhone; the layout sweep, 18 Nov) */
-.tv-keys .ir-kv b { font-size: 1.17em; }   /* (the three on one line in a 240 px card) */
 .ac-panel:has(> .tv) { position: relative; z-index: 4; }
 .ac-panel:has(> .tv) + .ac-as { transition: opacity var(--d-small) var(--ease); flex-wrap: wrap; gap: 0 12px; align-content: center; min-height: 48px; border-top: 1px solid var(--hairline); }
 :is(.ac-body, .ac-ghost) > .ac-panel:has(> .tv) + .ac-as { margin-top: 6px; animation: crossfade var(--d-small) var(--ease); }   /* (right under the tiles; back in by a fade when a tray closes) */
-.tv .ir-keys { margin-bottom: 2px; }   /* (the open tray's room: the actions leave the flow at once and fade where they stood, under the tray as it unrolls, never popping off, 17 Nov 2026; stent-editor.js holdActions writes where; back in by the fade above when the tray has gone) */   /* (its height is the figure's own, written when its width changes: tips-figure.js fit) */
 /* The stent editor (stent-editor.js; option A, the tab tray, 17 Nov 2026: /mnt/project-files/stent-tile-mocks/stent-tiles-three-ways.html). Three tiles side by
    side, 64 px: the name and a chevron, the value, one small line. The open tile fills in (its own fill, faded, square at the foot) and the tray unrolls from
    under it (stent-editor.js roll: transforms only); a patch the tile's width squares the tray's corner under it and glides to the next tile. */
@@ -318,72 +270,6 @@
 .stent-editor .se-sum-t { flex: 1 1 auto; min-width: 0; }
 .stent-editor .se-sum-ic { flex: none; width: 14px; height: 14px; color: var(--text-3); }   /* (a child rule: the rows going out are in the leaving view's ghost, leave-fade.js, which stays) */
 .stent-editor[data-fold="true"] > .se-summary { display: flex; animation: crossfade var(--d-small) var(--ease); }   /* (the line going out fades in the ghost where it stood, leave-fade.js) */   /* (a leaving view's ghost: it stands where the view stood and takes no room, leave-fade.js) */
-.ir-inside { flex: none; display: flex; flex-direction: column; gap: 8px; }
-/* (one sub-view at a time: TipsView mounts only the live one and, for a moment, the one going out, which cross-fades with it (ir.css .ir-out); no display swap) */
-.ir-compare, .ir-curves { display: flex; flex-direction: column; gap: 8px; }
-.ir-curves { flex: 1 1 0; min-height: 0; }
-/* The curves (ir-curves.js): the deck's own chart, given a height here (its deck sizes come from the slide card); the note about a stent with no narrowing fades, never pops. */
-.ir-chart { flex: 1 1 0; min-height: 150px; display: grid; }
-.ir-chart .pz-curve { height: 100%; min-height: 0; --pz-fit: 1; }
-.ir-sweep { align-self: flex-start; flex-wrap: wrap; }
-.ir-work { margin: 0; opacity: 0; transition: opacity var(--d-small) var(--ease); }
-.ir-curves[data-state="working"] .ir-work { opacity: 1; }
-.ir-chart { transition: opacity var(--d-surface, .42s) var(--ease); }
-.ir-curves[data-state="working"] .ir-chart { opacity: .25; }   /* (the lines are worked out for 10 s or more: the chart rests faded, says so beneath, and fades up when they are drawn) */
-.ir-warn { margin: 0; opacity: 0; transition: opacity var(--d-small) var(--ease); }
-.ir-curves[data-flat="1"] .ir-warn { opacity: 1; }
-.ir-note { margin: 0; }
-.hvpg-bar { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
-.hvpg-kv { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(56px, auto)); justify-content: start; gap: 18px; margin: 0; }
-/* (The unit on the name's own line, never wrapped: "FHVP ·" over "mmHg" read as a break, sweep batch 03, shot 30; a line of its
-   own instead cost the monitor 19 px on an iPad and cut the words under it sideways, sweep 2 review items 6 and 7.) */
-.hvpg-kv dt { font-size: 12px; font-weight: 600; letter-spacing: .05em; color: var(--text-3); white-space: nowrap; }
-.hvpg-kv dd { margin: 0; font-size: 17px; line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; transition: none; }
-.hvpg-kv dt::after { content: '\00a0· mmHg'; font-weight: 500; letter-spacing: 0; }
-.hvpg-box { border-radius: var(--r-inner); background: var(--mon-bg); }
-.hvpg-kv dd[data-sev="ok"] { color: var(--ok-ink); }
-.hvpg-kv dd[data-sev="caution"] { color: var(--caution-ink); }
-.hvpg-kv dd[data-sev="danger"] { color: var(--danger-ink); }
-/* (A vein that cannot be catheterized, Budd–Chiari: each reading says "Not measurable" in the small grey word, on two lines in its column, never a dash.) */
-.hvpg-kv dd[data-nm="1"] { font-size: 12px; font-weight: 600; color: var(--text-3); white-space: normal; max-width: 9ch; line-height: 1.2; }
-/* The four steps, in one row: a numbered dot and a word each. */
-.hvpg-steps { margin: 0; padding: 0; list-style: none; counter-reset: hs; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--text-3); }
-.hvpg-steps li { counter-increment: hs; display: flex; align-items: center; gap: 6px; }
-.hvpg-steps li::before { content: counter(hs); flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; border: 1px solid var(--border); }
-.hvpg-steps li[data-state="now"] { color: var(--text); font-weight: 600; }
-.hvpg-steps li[data-state="now"]::before { border-color: var(--accent); color: var(--accent-ink); }
-.hvpg-steps li[data-state="done"] { color: var(--text-2); }
-.hvpg-steps li[data-state="done"]::before { content: '✓'; background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); }
-.hvpg-caption { min-height: 3em; margin: 0; }
-.hvpg-note { margin: 0; font-size: 12px; }
-/* The treatments played on the same anatomy (proc-anim.js): a row of small buttons under the caption; one the patient cannot
-   have is dimmed (a tap says why), the one playing is pressed. */
-.hvpg-procs { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
-.hvpg-procs-k { font-size: 12px; font-weight: 600; letter-spacing: .05em; color: var(--text-3); }
-.hvpg-proc-btn[hidden] { display: none; }   /* (BRTO and BATO: only with gastric varices) */
-.hvpg-proc-btn:not([hidden]) { animation: crossfade var(--d-small) var(--ease); }   /* (BRTO and BATO come in with gastric varices: they fade up, they do not pop) */
-.hvpg-proc-btn.off:not(:disabled) { opacity: .55; }
-/* The PPG by IR (ir-ppg.js): the one monitor takes the HVPG tracing's place, its box a direct item of the pane, so every rule for the tracing's box holds for it. */
-.hvpg-ir, .hvpg-ir .pz-reading { display: contents; }
-.hvpg-ir[hidden], .hvpg-steps[hidden] { display: none; }
-.hvpg-proc-btn[aria-pressed="true"]:disabled { opacity: 1; cursor: default; }
-/* A phone held sideways (a short side card): the rows sit a little closer, so the monitor keeps its least height and the
-   description under it ends at least 8 px above the card's foot (sweep 2 review item 6: cut after its second line). */
-@container (max-height: 300px) {
-  .instrument-workspace.side .dock-pane > .instrument-view[data-pane="hvpg"] { gap: 4px; }
-  .instrument-workspace.side .instrument-view[data-pane="hvpg"] > .hvpg-bar { row-gap: 6px; }
-  .instrument-workspace.side .instrument-view[data-pane="hvpg"] > .chart-side { gap: 4px; }
-  .instrument-workspace.side .instrument-view[data-pane="hvpg"] .hvpg-caption { min-height: 0; line-height: 16px; }
-  .instrument-workspace.side .instrument-view[data-pane="hvpg"] .hvpg-note { display: none; }   /* (its room goes to the procedure buttons) */
-}
-@media (max-width: 600px) {
-  .instrument-view[data-pane="hvpg"] .chart-box { height: clamp(170px, 26vh, 220px); }
-  .hvpg-bar { gap: 8px 12px; }
-  .hvpg-kv { gap: 12px; }
-  .hvpg-kv dd { font-size: 15px; }
-  .hvpg-kv dt::after { content: none; }
-  .hvpg-caption { min-height: 0; }
-}
 .workspace-comparison { display: flex; gap: 20px; flex: none; padding: 8px 20px; background: var(--accent-soft); font-size: var(--t-cap); color: var(--text-2); overflow-x: auto; white-space: nowrap; }
 .workspace-comparison > span { display: inline-flex; gap: 8px; }
 .workspace-comparison b { color: var(--text); font-variant-numeric: tabular-nums; }

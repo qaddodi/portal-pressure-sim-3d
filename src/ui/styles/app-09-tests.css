@@ -190,7 +190,7 @@
    so a card the fit had squeezed to its smallest zoom ran the FibroScan's map, its organ name and its time row out past the card's bottom edge
    (Mohammad, 11 Nov 2026, iPad, Spleen stiffness follows the portal pressure). Never under what the map needs to draw its words (the canvas paints from 80 px). */
 .pz:not(.stack):not(.low) .pz-data.has-tool:not(.pz-beside) .pz-tool[data-kind="fibroscan"] .fibroscan-box { height: max(110px, calc(clamp(250px, calc(42 * var(--pzh)), 480px) * var(--pz-dk, 1) * var(--pz-fit, 1))); }
-.pz:not(.stack):not(.low) .pz-data.has-tool .pz-tool .pz-mon .hvpg-box { height: max(132px, calc(clamp(150px, calc(24 * var(--pzh)), 280px) * var(--pz-dk, 1) * var(--pz-fit, 1))); }
+.pz:not(.stack):not(.low) .pz-data.has-tool .pz-tool .pz-mon > .chart-box { height: max(132px, calc(clamp(150px, calc(24 * var(--pzh)), 280px) * var(--pz-dk, 1) * var(--pz-fit, 1))); }
 /* The header's two sizes, shared by every instrument: the reading's number, everything else small. */
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool .pt-num { font: 600 var(--pz-num)/1 var(--font-ui); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool :is(.pt-v small, .pt-k, .pt-sev) { font: 600 var(--bs)/1.25 var(--font-ui); letter-spacing: 0; white-space: nowrap; }
@@ -519,29 +519,6 @@
 /* (Its line stays, unseen, since 2 Nov 2026: every tile keeps one height on every slide, with a change counted or not.) */
 .pz .pz-data .pz-tiles .pz-tile:has(.pzb-was:not([hidden])) .pzt-d { visibility: hidden; }
 
-/* Readouts tab (Tests): every readout the bottom bar used to carry, in its groups. The tiles are the bar's own (.metric),
-   set on a soft panel with the full names and "Not measured" spelled out, since the pane has the room. */
-.instrument-view[data-pane="readouts"] { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
-.rp-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.rp-cap { margin: 0; font-size: var(--fs-12); font-weight: 600; color: var(--text-3); letter-spacing: .02em; line-height: 16px; }
-.rp-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-.rp-tiles .metric { padding: 8px 10px 7px; background: var(--surface-2); border-radius: var(--r-control); }
-@media (hover: hover) { .rp-tiles .metric { --hv-bg: var(--surface-3); } .rp-tiles .metric:hover::before { opacity: 1 } }
-.rp-tiles .metric .k .k-l { display: inline; }
-/* A tile's name is never cut with an ellipsis (the bar's one line stays one line; the Readouts tile has the room): "Abdominal perfusion pressure" wraps to a second line, balanced. */
-.rp-tiles .metric .k { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: normal; word-break: normal; hyphens: none; text-wrap: balance; }   /* (a name wraps between words, never inside one: 'Acr oss ste nt', 17 Nov 2026, F37) */
-.rp-tiles .metric .k .k-s { display: none; }
-.rp-tiles .metric .tr { display: inline; }
-/* The blood pressure's mean and its brackets are one piece, so a narrow tile breaks before "(93)", never inside it. */
-.rp-tiles .v-map { display: inline-flex; align-items: baseline; white-space: nowrap; }
-.rp-tiles .v-bp:not(:empty) + .v-map { margin-left: .25em; }
-/* A narrow card (a phone's sheet) fits three tiles across, as the bar did, with the short names where a long one would be cut. */
-@container (max-width: 440px) {
-  .rp-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .rp-tiles .metric { padding: 7px 8px 6px; }
-  .rp-tiles .rp-vital .k .k-l { display: none; }
-  .rp-tiles .rp-vital .k .k-s { display: inline; }
-}
 
 /* ── The slim bottom bar ──────────────────────────────────────────
    Collapsed, the dock is one row on every device: play, the clock, jump, History and Compare packed

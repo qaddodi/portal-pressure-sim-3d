@@ -1,55 +1,23 @@
 {
- "src/ui/action/action.css": {
-  "ir": 1
- },
- "src/ui/action/stent/stent-editor.css": {
-  "ir": 1
- },
  "src/ui/css3d-over-2d.css": {
-  "ir": 3,
   "fibro": 1
  },
  "src/ui/deck-ui.css": {
   "abdomen": 3
  },
- "src/ui/humanized.css": {
-  "ir": 2
- },
- "src/ui/numbers.css": {
-  "ir": 2
- },
  "src/ui/styles/app-05-presenter-cards.css": {
-  "ir": 6,
   "fibro": 4
  },
- "src/ui/styles/app-06-plate.css": {
-  "ir": 97
- },
  "src/ui/styles/app-08-cards.css": {
-  "ir": 6,
   "fibro": 7
  },
  "src/ui/styles/app-09-tests.css": {
-  "ir": 1,
-  "readouts": 18,
   "fibro": 2
  },
- "src/ui/styles/app-10-thumb-dock.css": {
-  "ir": 6,
-  "readouts": 7
- },
  "src/ui/styles/app-11-deck-visuals.css": {
-  "ir": 1,
   "fibro": 1
  },
- "src/ui/styles/ease-states.css": {
-  "ir": 4
- },
- "src/ui/styles/tests-card.css": {
-  "readouts": 42
- },
  "src/ui/tests/copied/cv-2d.copied.css": {
-  "ir": 2,
   "fibro": 2
  }
 }

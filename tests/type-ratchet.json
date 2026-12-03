@@ -58,10 +58,10 @@
   "tracking": 1
  },
  "src/ui/styles/app-06-plate.css": {
-  "px-size": 17,
+  "px-size": 9,
   "weight": 4,
-  "fs-token": 8,
-  "tracking": 7
+  "fs-token": 2,
+  "tracking": 5
  },
  "src/ui/styles/app-07-floating.css": {
   "px-size": 1,
@@ -73,9 +73,9 @@
  },
  "src/ui/styles/app-09-tests.css": {
   "px-size": 3,
-  "fs-token": 6,
+  "fs-token": 5,
   "s-token": 14,
-  "tracking": 11
+  "tracking": 10
  },
  "src/ui/styles/app-10-thumb-dock.css": {
   "s-token": 1
@@ -96,7 +96,7 @@
   "fs-token": 2
  },
  "src/ui/styles/tests-card.css": {
-  "px-size": 29,
+  "px-size": 25,
   "weight": 1,
   "tracking": 5
  },

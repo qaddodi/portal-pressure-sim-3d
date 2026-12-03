@@ -50,8 +50,6 @@ const ROW = {
    *  monitor), 8 px more than these in all: the spectrum under it takes the difference (its floor is 100 px in a short pane, app-09-tests.css), so the sheet's stops do not move
    *  (instrument-layout.md: the Doppler is unchanged; tests/sheet-detents.test.ts). */
   mode: 34, report: 88,
-  /** HVPG: the Measure bar, its button 40 px high and a 2 px frame */
-  bar: 44,
   /** Scope (docs/approved/instrument-layout.md, endo.css --endo-chrome): its head (the Seg, 44 + 6 on touch, and the 12 px gap under it), the screen round the disc (8, the grade line 20,
    *  8 | 8, the position line 16, 8), the 12 px part gap, the two 24 px figure rows, 12, the action row (44) */
   scopeHead: 50 + 12, scopeScreen: 68, partGap: 12, figures: 48, buttons: 44,
@@ -59,12 +57,19 @@ const ROW = {
    *  figure rows, the four settings rows at --hit + 6 (the Diuretics row 57 with its doses on two lines), Drain at --hit and the three 12 px gaps between the parts (16 + 48 + 207 + 44 + 36) */
   belly: 96, abdomenRows: 351,
 } as const;
+/** IR, in the one instrument layout (docs/approved/instrument-layout.md; tests/ir/ir.css): the head (the Seg, --hit + 6), the figures (four ruled rows of 29 px in one
+ *  column on a phone, where the HVPG carries its rating word; two rows of two columns on a wider card), the Watch row (--hit + 8 and its hairline), the line (up to four
+ *  lines of 12/1.45: the wedge step's sentence on a phone), the action (--hit), and the 12 px between the parts. On a phone --hit is 44. The screen is the part that
+ *  gives way, down to 120 px (the monitor's grid, trace and words still read; under the common 130 so the pane fits an iPhone 18 Pro's Half while a case plays). */
+const IR = { head: 44 + 6, screen: 120, fig: 29, row: 44 + 8 + 1, line: 4 * 17.5, foot: 44, gap: 12 } as const;
+const irFigs = (w: number) => (w < 460 ? 4 : 2) * IR.fig;
 
 /** The least each pane's content needs, one entry per Tests pane (tests/sheet-content-fits.test.ts fails for a pane with none). */
 export const NEEDS: Record<PaneId, PaneFit> = {
   // the pane's padding, the picture at its floor, the legend, the strip of readings (Along the circuit has no switch)
   profile: { kind: 'fixed', body: () => AROUND.pad + CHART_MIN + ROW.gap + ROW.legend + ROW.gap + ROW.strip },
-  hvpg: { kind: 'fixed', body: () => AROUND.pad + ROW.switch + ROW.bar + ROW.gap + CHART_MIN },
+  // the head, the screen at its floor, the figures, the Watch row and the action, and the line where there is room for it
+  hvpg: { kind: 'fixed', body: (i) => AROUND.pad + IR.head + IR.screen + irFigs(i.w) + IR.row + IR.foot + 4 * IR.gap + (i.note ? IR.gap + IR.line : 0) },
   doppler: { kind: 'fixed', body: () => AROUND.pad + ROW.mode + ROW.gap + CHART_MIN + ROW.gap + ROW.report },
   // the head, the screen with the disc at its floor, the figures, the action (the disc gives way, never the rows: endo.css)
   endoscopy: { kind: 'fixed', body: () => AROUND.pad + ROW.scopeHead + ROW.scopeScreen + SCOPE_MIN + ROW.partGap + ROW.figures + ROW.partGap + ROW.buttons },

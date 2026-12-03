@@ -82,6 +82,6 @@ test('a formula printed outside the card\'s MathML wears the same colours: the E
   const css = readFileSync('src/ui/styles/app-04-presenter.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const d of Object.values(EQ_TONES)) assert.match(css, new RegExp(`\\.eq-line \\.${d.cls} \\{ color: var\\(${d.token}-ink\\); \\}`), `.eq-line .${d.cls}`);
   assert.match(readFileSync('src/ui/cards/LadderCard.tsx', 'utf8'), /HVPG = <span className="eq-wedge">\{gap\.whvp\}<\/span> − <span className="eq-hv">\{gap\.fhvp\}<\/span>/);
-  assert.match(readFileSync('src/ui/tests/ir/IrPane.tsx', 'utf8'), /hvpg-caption eq-line[^\n]*<Toned segs=\{ppgSegs\}/);
-  assert.match(readFileSync('src/ui/tests/endo/EusPpg.tsx', 'utf8'), /hvpg-caption eq-line[^\n]*<Toned segs=\{captionSegs/);
+  assert.match(readFileSync('src/ui/tests/ir/IrPane.tsx', 'utf8'), /ir-line eq-line[^\n]*<Toned segs=\{ppgSegs\}/);
+  assert.match(readFileSync('src/ui/tests/endo/EusPpg.tsx', 'utf8'), /eus-cap eq-line[^\n]*<Toned segs=\{captionSegs/);
 });

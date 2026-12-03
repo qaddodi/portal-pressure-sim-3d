@@ -36,7 +36,8 @@ test('the card puts a pane\'s parts straight into .dock-pane: no wrapper between
 
 test('every pane\'s view is 2D\'s .instrument-view with its data-pane, and its switch is the one Seg, before the view', () => {
   const views: [string, RegExp[]][] = [
-    ['src/ui/tests/ir/IrPane.tsx', [/className="ir-switch"/, /<Seg label="IR view"/, /className=\{host\.view\} data-pane="hvpg" data-view=\{view\}/, /className="hvpg-ir" data-state=\{R\.ppg\.take\}/, /className="chart-side"/]],
+    // (IR is built in the one instrument layout, its own root in the host's view: docs/approved/instrument-layout.md, tests/instrument-own-sheet.test.ts)
+    ['src/ui/tests/ir/IrPane.tsx', [/className=\{host\.view\} data-pane="hvpg"/, /className="ir-pane" data-view=\{view\}/, /className="ir-head"/, /<Seg label="IR view"/]],
     ['src/ui/tests/fibro/FibroPane.tsx', [/<Seg className="inst-seg fs-organ" label="Organ"/, /className=\{host\.view\} data-pane="fibroscan"/, /className="chart-box fibroscan-box"/, /className="kv compact fs-key" style=\{\{ flex: 'none' \}\} aria-label="Cut-offs, kPa"/]],
     ['src/ui/tests/endo/EndoPane.tsx', [/<Seg className="inst-seg" label=\{W\.switchAria\}/, /className=\{host\.view( \+ \(ghost \? ' endo-ghost' : ''\))?\} data-pane="endoscopy"/, /className="endo-stage"/, /className="endo-disc"/, /<Button kind="primary"/]],
     ['src/ui/tests/abdomen/AbdomenPane.tsx', [/className="ab" data-pane="abdomen"/, /className="ab ab-slide" data-pane="abdomen"/, /className="ab-belly"/, /className="ab-belly-fill" style=\{\{ translate: riseTxt\(v\.fill\) \}\}/, /className="ab-big"/, /className="ab-rate" data-dir=\{v\.rateDir\}/, /role="switch" aria-checked=\{v\.diuretics\}/, /role="switch" aria-checked=\{alb\}/, /<Button kind="primary"/]],
@@ -55,14 +56,11 @@ test('no pane carries a class or a stylesheet of ours for its layout: the invent
   for (const gone of ['src/ui/tests/fibro/fibro.css', 'src/ui/tests/endo/wall.copied.css', 'src/ui/tests/doppler/doppler.css']) assert.ok(!existsSync(new URL(`../${gone}`, import.meta.url)), `${gone} is gone`);
   const tsx = ['ir/IrPane.tsx', 'ir/TipsView.tsx', 'ir/CurvesView.tsx', 'ir/CompareView.tsx', 'ir/Monitor.tsx', 'ir/HandOver.tsx', 'fibro/FibroPane.tsx', 'endo/EndoPane.tsx', 'endo/GastricView.tsx', 'endo/EusPpg.tsx', 'abdomen/AbdomenPane.tsx', 'profile/ProfilePane.tsx', 'doppler/DopplerPane.tsx']
     .map((f) => [f, read(`src/ui/tests/${f}`)] as const);
-  const OURS = /\b(t-seg|fs-pane|fs-box|fs-bar|ir-pane|ir-side|pt-tab|pt-stack|en-view|en-wall|en-stage|en-pic|en-side|en-band|ir-stent-line)\b|className="en"/;
+  const OURS = /\b(t-seg|fs-pane|fs-box|fs-bar|ir-side|pt-tab|pt-stack|en-view|en-wall|en-stage|en-pic|en-side|en-band|ir-stent-line)\b|className="en"/;
   for (const [f, src] of tsx) assert.doesNotMatch(src, OURS, `${f} has a class of ours`);
   // a pane never nests a second .dock-pane (a size container: it collapsed), and never sets the card's padding itself
   for (const [f, src] of tsx) { assert.doesNotMatch(src, /className="dock-pane"/, `${f} nests a .dock-pane`); assert.doesNotMatch(src, /padding/i, `${f} sets a padding`); }
-  // what is left of the panes' own stylesheets lays nothing out
-  for (const f of ['src/ui/tests/ir/ir.css']) {
-    for (const [sel, body] of rulesOf(read(f))) { if (sel.startsWith('@')) continue; assert.doesNotMatch(body, /\b(display|padding|margin|gap|flex|grid|width|height)\s*:/, `${f}: ${sel} lays out`); }
-  }
+  // (an instrument that owns its look, docs/approved/instruments-own-look.md, lays itself out in its one sheet: IR's is src/ui/tests/ir/ir.css, judged by tests/instrument-own-sheet.test.ts)
   assert.doesNotMatch(read('src/ui/tests/tests.css'), /\.t-seg/);
   assert.doesNotMatch(read('src/ui/trials/trials.css'), /\.tr-pane|\.tr-sw/, 'the Trials pane has no .tr-pane (the Treat card has one of its own: the two rules met)');
 });
@@ -70,8 +68,8 @@ test('no pane carries a class or a stylesheet of ours for its layout: the invent
 test('the chart\'s place in its box is 2D\'s canvas rules with `canvas` rewritten to `.cv`, copied by script', () => {
   const css = read('src/ui/tests/copied/cv-2d.copied.css');
   assert.match(css, /\.chart-box \.cv \{ position: absolute; inset: 0; width: 100%; height: 100%; \}/);
-  // (the Doppler places its own: doppler-card.css `.dop-box > .cv`, review R4)
-  assert.match(css, /\.instrument-workspace :is\(\.hvpg-box, \.fibroscan-box\) > \.cv \{ inset: auto; left: var\(--cv-l\); top: var\(--cv-t\); margin: 0; width: var\(--cv-w\); height: var\(--cv-h\);/);
+  // (the Doppler places its own: doppler-card.css `.dop-box > .cv`, review R4; IR its monitor's: ir.css)
+  assert.match(css, /\.instrument-workspace \.fibroscan-box > \.cv \{ inset: auto; left: var\(--cv-l\); top: var\(--cv-t\); margin: 0; width: var\(--cv-w\); height: var\(--cv-h\);/);
   assert.doesNotMatch(css.split('\n').slice(2).join('\n'), /\bcanvas\b|\.pz\b|\.pz-/);   // (line 1 is the @layer, line 2 the header)
   // each instrument's box holds a .cv, and the chart is drawn at the height the stylesheet gave it (the handed height only until the box has one)
   for (const f of ['ir/Monitor.tsx', 'fibro/FibroPane.tsx', 'endo/EndoPane.tsx', 'endo/GastricView.tsx', 'profile/ProfilePane.tsx', 'doppler/DopplerPane.tsx']) assert.match(read(`src/ui/tests/${f}`), /<Cv at=\{cv\.ref\}>/, `${f} draws into a .cv`);
@@ -93,7 +91,8 @@ test('every container the panes\' 2D container queries ask for is on 2D\'s own e
   // the side card says one column the way 2D does (.instrument-workspace.side { --one-col: 1 }), and the card hands 2D's two sizes to its panes
   assert.match(layer, /side \? ' side' : ''/); assert.match(layer, /--plot-h/); assert.match(layer, /--square-size/);
   // nothing of ours overrides a container on the card or the pane
-  for (const f of ['src/ui/tests/tests.css', 'src/ui/tests/ir/ir.css']) assert.doesNotMatch(read(f), /container(-type|-name)?\s*:/, `${f} sets a container`);
+  // (an instrument that owns its look is a container of its own, its root: ir.css, readouts.css)
+  for (const f of ['src/ui/tests/tests.css']) assert.doesNotMatch(read(f), /container(-type|-name)?\s*:/, `${f} sets a container`);
 });
 
 test('the belly\'s fluid and the pressure bar are written as 2D writes them (translate only)', () => {

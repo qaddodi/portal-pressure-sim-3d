@@ -343,7 +343,7 @@
   "tests/shell-lift.test.ts": 11,
   "tests/shell-metric-vars.test.ts": 2,
   "tests/shell-resets.test.ts": 2,
-  "tests/side-card-no-overprint.test.ts": 7,
+  "tests/side-card-no-overprint.test.ts": 6,
   "tests/side-panels-clear.test.ts": 13,
   "tests/side-run.test.ts": 2,
   "tests/sites-tidy-36b7deac.test.ts": 15,

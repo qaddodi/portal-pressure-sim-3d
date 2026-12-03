@@ -389,7 +389,6 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
   /* Pressure */
   .instrument-workspace.float-ui .dock-pane[data-pane="profile"] .chart-side .sub { margin: 0; font-size: var(--fs-12); line-height: 1.45; color: var(--text-3); }
   /* HVPG */
-  .instrument-workspace.float-ui .instrument-view[data-pane="hvpg"] > .hvpg-bar { flex: none; }
   /* Doppler: direction and pattern on one line, the four numbers in one row */
   /* The spectrum is the point of the sheet: it runs nearly edge to edge, and the readings under it stay small. */
   /* FibroScan: the live map always gets its box (an older sheet rule made this view a block, collapsing it) */
@@ -404,13 +403,12 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
 /* In a short narrow card (a phone sheet at its middle height) the explanatory lines step aside so the picture keeps its room. */
 @container (max-height: 520px) and (max-width: 649px) {
   .dock-pane[data-pane="profile"] .chart-side .sub,
-  .instrument-view[data-pane="hvpg"] .hvpg-note,
   .instrument-view[data-pane="fibroscan"] > .ctl-sub { display: none; }
 }
 /* HVPG and FibroScan on a tablet or laptop: a view the dock has set to its natural height (.nat, dock.js fitHeight) so the card can fit it. */
 .instrument-workspace.float-ui .dock-pane:has(> .instrument-view.nat) { container-type: inline-size; }
 .instrument-workspace.float-ui .dock-pane > .instrument-view.nat[data-pane] { flex: none; min-height: 0; }
-.instrument-workspace.float-ui .dock-pane > .instrument-view.nat :is(.hvpg-box, .fibroscan-box) { max-height: none; }
+.instrument-workspace.float-ui .dock-pane > .instrument-view.nat :is(.fibroscan-box) { max-height: none; }
 /* the note under FibroScan's map keeps stepping aside in a short window, as the container rule does when the pane is sized by the card */
 @media (max-height: 850px) { .instrument-view.nat[data-pane="fibroscan"] > .ctl-sub { display: none; } }
 /* An upright iPad's sheet: FibroScan's map takes the height of the sheet instead of the width of its column. */
@@ -425,17 +423,16 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
 @container (max-height: 300px) and (max-width: 649px) {
   .instrument-workspace.float-ui .dock-pane .instrument-view > .chart-box:not(.square) { min-height: 100px; }
 }
-/* Tests card: each picture keeps its own shape (Doppler and HVPG wide, FibroScan square). Its box takes the
+/* Tests card: each picture keeps its own shape (Doppler wide, FibroScan square; the HVPG monitor's is in tests/ir/ir.css). Its box takes the
    shape's height and gives some back if the card is short; the picture fits inside, centred, never stretched. */
-.instrument-workspace :is(.hvpg-box, .fibroscan-box) { --ar: 1.6; --cv-w: min(100cqw, 100cqh * var(--ar)); --cv-h: min(100cqh, 100cqw / var(--ar)); --cv-l: calc((100cqw - var(--cv-w)) / 2); --cv-t: calc((100cqh - var(--cv-h)) / 2); container-type: size; aspect-ratio: var(--ar); height: auto !important; flex: 0 1 auto !important; min-height: 0 !important; max-height: 100%; background: none; }
+.instrument-workspace .fibroscan-box { --ar: 1.6; --cv-w: min(100cqw, 100cqh * var(--ar)); --cv-h: min(100cqh, 100cqw / var(--ar)); --cv-l: calc((100cqw - var(--cv-w)) / 2); --cv-t: calc((100cqh - var(--cv-h)) / 2); container-type: size; aspect-ratio: var(--ar); height: auto !important; flex: 0 1 auto !important; min-height: 0 !important; max-height: 100%; background: none; }
 .instrument-workspace .fibroscan-box { --ar: 1.25; }   /* the Tests panel's FibroScan map: a fifth shorter than square (the reading and tick spacing are unchanged) */
-.instrument-workspace :is(.hvpg-box, .fibroscan-box) > canvas { inset: auto; left: var(--cv-l); top: var(--cv-t); margin: 0; width: var(--cv-w); height: var(--cv-h); border-radius: var(--r-inner); }
+.instrument-workspace .fibroscan-box > canvas { inset: auto; left: var(--cv-l); top: var(--cv-t); margin: 0; width: var(--cv-w); height: var(--cv-h); border-radius: var(--r-inner); }
 /* (One place for both canvases of a monitor: the words' canvas and the GPU's picture canvas beside it (trace-gl.js place, given the shared
    buffer's whole size inline, larger than the box, cut by clip-path with a translate that assume its corner is the words' canvas's corner) take
    their corner from the same --cv-l / --cv-t, and a layout that fills the box or pins the picture to a corner sets those on the box, never a
    size or a margin on one canvas. Set apart, the phone's HVPG picture sat 23 px (Half) to 85 px (Full) under its box, its dark monitor over the
    steps and words below and off the grid's numbers, and a centring margin put the FibroScan map off its card.) */
-.instrument-workspace .hvpg-box > canvas { background: var(--mon-bg); }
 /* Phone sheet: Doppler and FibroScan fill the card's width and the height left under their header, so the
    picture uses the whole card at every sheet height (both draw to any shape); the shapes above stay for wider cards. */
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) :is(.fibroscan-box) { --cv-w: 100cqw; --cv-h: 100cqh; aspect-ratio: auto; flex: 1 1 0 !important; min-height: 100px !important; max-height: none; }

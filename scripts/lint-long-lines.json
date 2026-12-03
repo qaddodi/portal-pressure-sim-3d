@@ -711,7 +711,7 @@
  "src/ui/tests/ir/CompareView.tsx": 2,
  "src/ui/tests/ir/CurvesView.tsx": 5,
  "src/ui/tests/ir/HandOver.tsx": 1,
- "src/ui/tests/ir/IrPane.tsx": 3,
+ "src/ui/tests/ir/IrPane.tsx": 1,
  "src/ui/tests/ir/Monitor.tsx": 1,
  "src/ui/tests/ir/TipsView.tsx": 4,
  "src/ui/tests/ir/compare-model.ts": 1,
