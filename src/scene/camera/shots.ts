@@ -26,7 +26,7 @@ export interface Shot {
   keep?: readonly (readonly [number, number])[];
   /** The share of the free room the half extents may fill (room.ts FILL when left out). The whole-figure frames carry WHOLE_FILL: their ends fade, so they stand nearer the room's edge (Mohammad, 25 Nov: "decrease the upper and lower margin ... so it's more zoomed"). */
   fill?: number;
-  /** The placed box a deck's whole-figure 'fit' frames (decks/hp/cams.ts). A shot that carries it is grown to hold the ascites' water while the belly has some, as the free-play Fit is (camera/whole.ts `fitWith`). */
+  /** The placed box a deck's whole-figure 'fit' frames (decks/hp/cams.ts); grown to hold the ascites' water (camera/whole.ts `fitWith`). */
   fitBox?: Box3;
 }
 

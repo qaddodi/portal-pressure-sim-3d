@@ -131,7 +131,8 @@ export function cardOf(s: CopiedSlide, phone: boolean) {
   return { keys, head: headKeys(s, phone) as string[], toolOnly: toolOnly(s) as boolean, key: (s.key ?? []) as string[] };
 }
 
-/** A reading in a card's header stands beside other readings, so its unit has to say what the percent is a percent of: the liver's blood flow is a share of the HEALTHY liver's, which the portal-flow bar under it (a share of the portal blood) could be mistaken for (Gastric varices 3: "LIVER FLOW 52 %" over a bar whose Liver segment says 39%). */
+/** A reading in a card's header stands beside other readings, so its unit has to say what the percent is a percent of: the liver's blood flow is a share of the HEALTHY liver's,
+ *  which the portal-flow bar under it (a share of the portal blood) could be mistaken for (Gastric varices 3: "LIVER FLOW 52 %" over a bar whose Liver segment says 39%). */
 const headUnit = (k: string, u: string): string => (k === 'liver' && u === '%' ? '% of healthy' : u);
 
 export interface SlideTiles { keys: string[]; head: string[]; toolOnly: boolean; tiles: TileView[] }
