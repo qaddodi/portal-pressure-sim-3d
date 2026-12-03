@@ -394,7 +394,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "kicker": "HRS-AKI",
    "site": "sin",
    "title": "CONFIRM measured whether terlipressin reverses HRS-AKI",
-   "line": "The model shows the pressures. CONFIRM counted verified reversal of type 1 HRS (now HRS-AKI) in adults given terlipressin or placebo, albumin in both arms.",
+   "line": "The model shows the pressures. CONFIRM counted verified reversal of type 1 HRS (now HRS-AKI) in adults given terlipressin or placebo.",
    "notes": "CONFIRM (Wong, N Engl J Med 2021) randomized 300 patients 2 to 1 for up to {fact:interval.upto-14-days}, and 32% (63 of 199) reversed with terlipressin against 17% (17 of 101) with placebo (P = 0.006). Deaths from respiratory disorders by day 90 were 11% (22 of 199) against 2% (2 of 101), so oxygenation and volume status are watched. More reversal did not establish a survival benefit. Baveno VIII 6.18: terlipressin and albumin should be considered in HRS-AKI. The model has no kidneys, so it cannot show reversal.",
    "ask": [
     "What did CONFIRM show for terlipressin plus albumin, and what was its main risk?",
