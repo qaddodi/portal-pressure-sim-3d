@@ -39,6 +39,8 @@ export interface RideIn {
   c?: Pt; d?: Pt;
   /** The words' own signature: everything that changes what they say or where they may stand but the picture's place (cards, level, zoom, data). Read only at rest. */
   layout(): string;
+  /** The names are being placed in steps (CaptionRide `resume`): the layer does not fade in until they are, so a first placement never shows its names part way in with nothing placed yet. */
+  waiting?: boolean;
   /** Called on a placement that keeps the words shown (`cross`), just before the references are moved to the picture as it stands: the last moment `ride` still maps the old placement's dots. */
   carry?(ride: (x: number, y: number, out?: Pt) => Pt): void;
 }
@@ -169,7 +171,7 @@ export class Ride {
 
     // what the words wear: in while they stand (carried or placed), out while a cut's new place is waited for or the view is not this one
     const to = on && this.solved && !this.cut && !(need && !solve) ? 1 : 0;
-    if (this.alpha !== to) {
+    if (this.alpha !== to && !(i.waiting && to > this.alpha)) {
       const ms = to > this.alpha ? FADE.inMs : FADE.outMs, step = dt / ms;
       this.alpha = Math.abs(to - this.alpha) <= step ? to : this.alpha + Math.sign(to - this.alpha) * step;
     }
@@ -257,7 +259,10 @@ export interface CaptionDraw {
 }
 export interface CaptionRideIn extends Omit<RideIn, 'carry'> {
   /** Place the names on the picture as it stands. `was` is where each name that shows stands now (its placement: the solver's STAY keeps it there unless a better spot is worth more). */
-  place(was: ReadonlyMap<string, Placement>): Placed;
+  place(was: ReadonlyMap<string, Placement>): Placed | null;
+  /** A placement that came back null goes on with its next share of work (labels/solve-job.ts): the placement when it is done, null while it is not.
+   *  The words keep their old places till then. */
+  resume?(): Placed | null;
   /** A name that shows is about to cross over to a new place or form: keep its picture as it stands (its words, its size) for the ghost that fades out there. */
   snap?(id: string): void;
   /** The room the names stand in, and the boxes they never stand under (a name carried there fades out whole, RoomFade). Read only while something is drawn. */
@@ -302,23 +307,34 @@ export class CaptionRide {
   /** Where a name stands now (the placement being drawn), or undefined. */
   placementOf(id: string): Placement | undefined { return this.wants.get(id)?.p; }
 
+  /** A placement begun in steps and not yet done: whether it keeps the words shown (it crosses them over), as the gate asked it. */
+  private pending: { cross: boolean } | null = null;
+
   step(i: CaptionRideIn): CaptionRideOut {
     const anchors = this.anchors;
     const ghostAt = this.ghostAt;
-    const g = this.gate.step({ ...i, carry: (ride) => { for (const a of anchors.values()) ride(a.x, a.y, a); for (const a of ghostAt.values()) ride(a.x, a.y, a); } });
-    this.out.solved = g.solve;
+    if (this.pending && !i.on) this.pending = null;   // (the view went away: a placement begun for it is not finished)
+    const g = this.gate.step({ ...i, waiting: !!this.pending, carry: (ride) => { for (const a of anchors.values()) ride(a.x, a.y, a); for (const a of ghostAt.values()) ride(a.x, a.y, a); } });
+    let placed: Placed | null = null, cross = g.cross;
     if (g.solve) {
       const was = new Map<string, Placement>();
       if (g.cross) for (const [id, s] of this.fader.frame) if (s.alpha > 0 && this.wants.has(id)) was.set(id, s.p);
-      const placed = i.place(g.cross ? was : NONE);
+      placed = i.place(g.cross ? was : NONE);
+      this.pending = placed ? null : { cross: g.cross };
+    } else if (this.pending) {
+      placed = i.resume?.() ?? null;
+      if (placed) { cross = this.pending.cross; this.pending = null; }
+    }
+    this.out.solved = !!placed;
+    if (placed) {
       const wants = new Map<string, Want>();
       for (const [id, sp] of placed.spots) {
         // (a name whose dot is now another point (the tract it names is another one, nearer the middle) is a new picture: it crosses over from the old dot, never jumps with it)
         const old = anchors.get(id);
-        if (g.cross && old && Math.hypot(old.x - sp.ax, old.y - sp.ay) > FADE.movePx) this.epoch.set(id, (this.epoch.get(id) ?? 0) + 1);
+        if (cross && old && Math.hypot(old.x - sp.ax, old.y - sp.ay) > FADE.movePx) this.epoch.set(id, (this.epoch.get(id) ?? 0) + 1);
         wants.set(id, { p: sp.p, dim: false, key: String(this.epoch.get(id) ?? 0) });
       }
-      if (g.cross) {
+      if (cross) {
         for (const [id, s] of this.fader.frame) {
           const w = wants.get(id);
           if (!w || s.alpha <= 0.001 || (samePlace(s.p, w.p) && s.key === w.key)) continue;
@@ -356,7 +372,7 @@ export class CaptionRide {
         }
       }
     } else this.room.clear();
-    this.out.busy = g.busy || busy;
+    this.out.busy = g.busy || busy || !!this.pending;
     return this.out;
   }
 

@@ -16,7 +16,8 @@ import { useFigure, useLabels } from '../labels/store.ts';
 import { cel } from '../api.ts';
 import { type Box, leaderGeom, rectToBox } from '../labels/geometry.ts';
 import { makeMeasure } from '../labels/LabelLayer.tsx';
-import { type Placement, STAY, solve } from '../labels/solver.ts';
+import { type Placement, STAY, solveSteps } from '../labels/solver.ts';
+import { SolveJob } from '../labels/solve-job.ts';
 import { restyle, writeTone } from '../labels/roll.ts';
 import { toneCss } from '../../ui/deck/figure-plan.ts';
 import { LS, baselineAt, fontPx, lookVars, typeVars } from '../labels/type.ts';
@@ -106,7 +107,8 @@ export function LobuleCaptions() {
     /** a pressure says mmHg unless the key in force already says it; lymph says mL/day (no key counts in it) */
     const pUnit = () => pressureSays(unitEnv());
     const lUnit = () => lymphSays(unitEnv(), LYMPH_UNIT);
-    const solveNow = (was: ReadonlyMap<string, Placement> = NO_WAS): Placed => {
+    /** The placement of the names on the picture as it stands, in steps (labels/solve-job.ts: a frame takes its share of them; the answer is the one the whole solve gives, only later). */
+    const placeSteps = function* (was: ReadonlyMap<string, Placement>): Generator<void, Placed, void> {
       const { vp } = useUi.getState();
       const level = levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting);
       const m = readModel(cel.lobule.inkContext()?.model) ?? null;
@@ -118,6 +120,7 @@ export function LobuleCaptions() {
         proj, vp, measure, net: cel.lobule.net, layers: { zones: L.zones, lymph: L.lymph, stain: stainGoal(L) !== null }, oxygen: cel.lobule.currentLens === 'oxygen', hide: !m, inView,
         unit: lUnit(), pUnit: pUnit(), must: new Set(useFigure.getState().reads),
       });
+      yield;
       const items = level === 'none' ? built.items.filter((it) => it.id.startsWith('z:')) : built.items;
       // (the pair of readings, labels/pair.ts: the Sinusoids name stands straight above its ring, over the vessel,
       //  as the slide's callout stands below its own ring on the same sinusoid; the rest of the names keep off it.
@@ -130,7 +133,7 @@ export function LobuleCaptions() {
         ? { id: 'sin', form: 0, dx: above.box.x0 - sinIt.ax, dy: above.box.y0 - sinIt.ay, w: sinForm.w, h: sinForm.h, leader: true, au: sinIt.au } : null;
       // (each name that shows weighs where it stands: it moves only for a spot better by STAY, as the Anatomy's names do)
       const withWas = (it: (typeof items)[number]) => { const w = was.get(it.id); return w ? { ...it, was: { form: w.form, dx: w.dx, dy: w.dy, au: w.au } } : it; };
-      const out = solve({
+      const out = yield* solveSteps({
         items: (pinned ? items.filter((it) => it.id !== 'sin') : items).map(withWas), view: vw, lines: built.lines, keep: built.keep,
         blockers: above ? [...bl, above.claim] : bl, encircled: rings(), stay: was.size ? STAY : 0,
       });
@@ -174,6 +177,9 @@ export function LobuleCaptions() {
       };
       return { spots, write };
     };
+    let job: SolveJob<Placed> | null = null;
+    const resume = (): Placed | null => { const r = job ? job.run() : null; if (r) job = null; return r; };
+    const solveNow = (was: ReadonlyMap<string, Placement> = NO_WAS): Placed | null => { job = new SolveJob(placeSteps(was)); return resume(); };
     let itemsNow = new Map<string, import('../labels/solver.ts').Item>();
 
     /** The readings as the model has them now, written in place into the names that stand (no solve, no fade): the numbers move with the pulse and the treatments, the places do not. */
@@ -211,7 +217,7 @@ export function LobuleCaptions() {
       if (on) { const a = proj(0, 0), b = proj(1, 0), c = proj(1, 1), d = proj(0, 1); pa.x = a[0]; pa.y = a[1]; pb.x = b[0]; pb.y = b[1]; pc.x = c[0]; pc.y = c[1]; pd.x = d[0]; pd.y = d[1]; }
       const g = gate.step({
         now, dt, on, moving: cel.rig.isMoving, byHand: hand.step(cel.rig.handView, cel.rig.isMoving), a: pa, b: pb, c: pc, d: pd, layout: layoutSig,
-        place: solveNow, snap: (id) => { const e = els.get(id); if (e) ghosts.snap(id, e); }, view, walls: () => [...blockers(), ...rings()],
+        place: solveNow, resume, snap: (id) => { const e = els.get(id); if (e) ghosts.snap(id, e); }, view, walls: () => [...blockers(), ...rings()],
       });
       if (g.solved) { if (typeof location !== 'undefined' && /[?&]capwhy\b/.test(location.search)) console.info('[lobule-captions] re-placed:', gate.gate.why, gate.gate.whySig); } else if (g.alpha > 0) refreshReadings();
       alpha = g.alpha;

@@ -313,9 +313,12 @@ function withStanding(it: Anchored, fi: number, cands: Cand[], stay: number): Ca
   return near && d > 0 ? [{ dx: w.dx, dy: w.dy, cost: near.cost }, ...cands] : cands;
 }
 
-export function solve(input: SolveInput): Solved {
+/** The solve in steps: each `yield` is a place a frame's share of work may end (after the line grid, and after each label's try in every pass).
+ *  It makes the answer `solve` makes, so a caller with a busy frame (the Lobule's names on a phone: 17 to 24 ms in one frame, 3 Dec) can spread one solve over a few frames. */
+export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
   const { view, lines = [], keep = [], leaderLineCost = 0, stay = 0 } = input;
   const grid = new LineGrid(lines);
+  yield;
   const encircled = input.encircled ?? [];
   const blockersAir = input.blockers.map((b) => grow(b, AIR_BLOCKER));
   const ringsAir = encircled.map((b) => grow(b, AIR_BLOCKER));
@@ -451,9 +454,10 @@ export function solve(input: SolveInput): Solved {
     if (tryItem(it, 0, false, false, false, true)) return true;
     return !!it.must && (tryItem(it, 1, false, false, false, true) || tryItem(it, 2, false, false, false, true));
   };
-  const pass = (order: readonly Anchored[]) => {
+  const pass = function* (order: readonly Anchored[]): Generator<void, void, void> {
     placedBoxes = []; leaders = []; placed = []; dropped = []; skipped = []; held = new Set();
     for (const it of order) {
+      yield;
       if (keeps(it)) { held.add(it.id); continue; }
       if (it.optional) { if (!tryItem(it, 0, false, true, true)) skipped.push(it.id); continue; }
       if (it.region && it.onOther) { if (tryItem(it, 0, true) || tryItem(it, 0, false)) continue; dropped.push(it.id); continue; }
@@ -465,7 +469,7 @@ export function solve(input: SolveInput): Solved {
     }
   };
   const byRank = [...items].sort(rank);
-  pass(byRank);
+  yield* pass(byRank);
   // A name the greedy order left out for want of room that a higher ranked name took (the sinusoids' name standing across the arteriole's place) is tried first, as 2D tries its orders (lobule-zoom-records.js
   // nextPerm), and the order kept when it leaves out less (by rank). Deterministic, at most DROP_ROUNDS more passes.
   const lost = (d: readonly string[]) => d.reduce((n, id) => { const it = items.find((o) => o.id === id)!; return n + (it.must ? 1e4 : 0) + it.pri; }, 0);
@@ -477,7 +481,7 @@ export function solve(input: SolveInput): Solved {
   for (let round = 0; round < DROP_ROUNDS && bestSol.dropped.length; round++) {
     const first = new Set(bestSol.dropped);
     order = [...order.filter((o) => standing.has(o.id)), ...items.filter((o) => first.has(o.id)).sort(rank), ...order.filter((o) => !first.has(o.id) && !standing.has(o.id))];
-    pass(order);
+    yield* pass(order);
     if (lost(dropped) < lost(bestSol.dropped)) bestSol = { placed, dropped, boxes: placedBoxes, skipped }; else break;
   }
   // A name left out because a lower ranked one holds the only clear spot near it: the lower one gives way instead (owner, 25 Nov: "a name never stands on vessels"; on a small figure the names with
@@ -499,14 +503,14 @@ export function solve(input: SolveInput): Solved {
         // (first, once, with every one of them given way: when even that leaves it out, no one of them can let it in, and the tries one by one are skipped)
         tries++;
         gone = new Set(under.map((p) => p.id));
-        pass(byRank.filter((o) => o === d || rank(o, d) < 0));
+        yield* pass(byRank.filter((o) => o === d || rank(o, d) < 0));
         gone = new Set();
         if (!placed.some((q) => q.id === d.id)) continue;
         for (const p of [...under].reverse()) {
           if (tries >= YIELD_TRIES) break;
           tries++;
           gone = new Set([p.id]);
-          pass(byRank.filter((o) => o !== p));
+          yield* pass(byRank.filter((o) => o !== p));
           gone = new Set();
           dropped.push(p.id);
           if (lost(dropped) < lost(bestSol.dropped)) { bestSol = { placed, dropped, boxes: placedBoxes, skipped }; again = true; break; }
@@ -517,6 +521,11 @@ export function solve(input: SolveInput): Solved {
   }
   const at = new Map(byRank.map((o, i) => [o.id, i]));
   return { placed: [...bestSol.placed].sort((a, b) => at.get(a.id)! - at.get(b.id)!), dropped: bestSol.dropped, hidden, skipped: bestSol.skipped };
+}
+
+export function solve(input: SolveInput): Solved {
+  const job = solveSteps(input);
+  for (;;) { const r = job.next(); if (r.done) return r.value; }
 }
 
 /** The box a placement occupies, given the dot's position now. */

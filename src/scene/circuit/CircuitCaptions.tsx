@@ -21,7 +21,8 @@ import { makeMeasure } from '../labels/LabelLayer.tsx';
 import { useLabels } from '../labels/store.ts';
 import { calloutClaims } from '../labels/callout-claims.ts';
 import { creditClaim } from '../labels/credit-claim.ts';
-import { type Placement, STAY, solve } from '../labels/solver.ts';
+import { type Placement, STAY, solveSteps } from '../labels/solver.ts';
+import { SolveJob } from '../labels/solve-job.ts';
 import { restyle } from '../labels/roll.ts';
 import { LS, baselineAt, fontPx, lookVars, typeVars } from '../labels/type.ts';
 import { COURSES } from './course.ts';
@@ -105,7 +106,8 @@ export function CircuitCaptions() {
     const offClaims = calloutClaims.subscribe(() => { clock.invalidate('circuit-captions'); });
     const offCredit = creditClaim.subscribe(() => { clock.invalidate('circuit-captions'); });
 
-    const solveNow = (was: ReadonlyMap<string, Placement> = NO_WAS): Placed => {
+    /** The placement of the names on the picture as it stands, in steps (labels/solve-job.ts: a frame takes its share; the answer is the one the whole solve gives, only later). */
+    const placeSteps = function* (was: ReadonlyMap<string, Placement>): Generator<void, Placed, void> {
       const { vp, boxes } = useUi.getState();
       const level = levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting);
       const picked = usePick.getState().picked;
@@ -166,7 +168,8 @@ export function CircuitCaptions() {
       const shown = level === 'none' ? built.items.filter((it) => !it.id.startsWith('lane:') && (it.id.startsWith('res:') || it.id.startsWith('z:') || must.has(it.id))) : built.items;
       // (each name that shows weighs where it stands: it moves only for a spot better by STAY, as the Anatomy's names do)
       const withWas = (it: (typeof shown)[number]) => { const w = was.get(it.id); return w ? { ...it, was: { form: w.form, dx: w.dx, dy: w.dy, au: w.au } } : it; };
-      const out = solve({ items: shown.map(withWas), view: view(), blockers: blockers(), lines, leaderLineCost: LEADER_LINE_COST, stay: was.size ? STAY : 0 });
+      yield;
+      const out = yield* solveSteps({ items: shown.map(withWas), view: view(), blockers: blockers(), lines, leaderLineCost: LEADER_LINE_COST, stay: was.size ? STAY : 0 });
       const next = new Map(out.placed.map((p) => [p.id, p]));
       const byId = new Map(built.items.map((it) => [it.id, it]));
       const spots = new Map<string, Spot>();
@@ -208,6 +211,9 @@ export function CircuitCaptions() {
       };
       return { spots, write };
     };
+    let job: SolveJob<Placed> | null = null;
+    const resume = (): Placed | null => { const r = job ? job.run() : null; if (r) job = null; return r; };
+    const solveNow = (was: ReadonlyMap<string, Placement> = NO_WAS): Placed | null => { job = new SolveJob(placeSteps(was)); return resume(); };
     let itemsNow = new Map<string, import('../labels/solver.ts').Item>();
 
     /** The stations' readings, from the engine's newest frame (written when a number changes, at most four times a second). */
@@ -252,7 +258,7 @@ export function CircuitCaptions() {
       cel.mapPoint(700, 500, tmp); pd.x = tmp.x; pd.y = tmp.y;
       const g = gate.step({
         now, dt, on: onMap, moving: cel.rig.isMoving, byHand: hand.step(cel.rig.handView, cel.rig.isMoving), a: pa, b: pb, c: pc, d: pd, layout: layoutSig,
-        place: solveNow, snap: (id) => { const e = els.get(id); if (e) ghosts.snap(id, e); }, view, walls: blockers,
+        place: solveNow, resume, snap: (id) => { const e = els.get(id); if (e) ghosts.snap(id, e); }, view, walls: blockers,
       });
       alpha = g.alpha;
       if (alpha > 0) writeValues(false, now);
