@@ -170,14 +170,6 @@ const HAND = {
     note: 'Re-cited 3 Dec 2026 from "Baveno VIII Table 3" (Baveno VIII has no numbered Table 3; external review 01-clinical C1, C2).',
     guard: [`(?<!weight loss of )(?<![\\w{])≥${NSBB_FALL}%(?! of body weight)`],
   },
-  'nsbb.response.secondary': {
-    text: '≥20%', value: 20, unit: '%',
-    means: 'After a bleed (secondary prophylaxis) a fall of the HVPG of 20% or more from baseline is a response.',
-    source: { doc: 'Baveno VI', ref: 'the HVPG response to an NSBB after a bleed', quote: null },
-    check: 'unchecked',
-    note: 'Owner ruling Q12, 3 Dec 2026: the talks teach one rule ({fact:nsbb.response}) after a bleed too. Delete this fact when no talk reads it.',
-    guard: ['(?<![\\w{])≥20%'],
-  },
   'nsbb.response.hvpg': {
     text: `≤${NSBB_HVPG} mmHg`, value: NSBB_HVPG, unit: 'mmHg',
     means: `An HVPG at or under ${NSBB_HVPG} mmHg is a response to a non-selective beta-blocker, whatever the fall (the second half of nsbb.response).`,

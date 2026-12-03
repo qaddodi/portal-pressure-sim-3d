@@ -24,7 +24,7 @@ const DECK_DATA: CopiedDeck = {
   ],
   [
    "After a bleed, on carvedilol the HVPG falls from 18 to 17 mmHg. Is that a response?",
-   "No: a 6% fall is under {fact:fall.under-20-pct}, and 17 mmHg is still above 12, so it fails both rules ({fact:nsbb.response.secondary} or {fact:nsbb.response.hvpg} after a bleed; {fact:nsbb.response.primary} in primary prophylaxis)."
+   "No: a 6% fall is under {fact:nsbb.response.primary}, and 17 mmHg is still above 12, so it fails the one response rule: {fact:nsbb.response}, before or after a bleed."
   ],
   [
    "He rebleeds despite carvedilol and EVL. What comes next?",
@@ -250,11 +250,11 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Carvedilol",
    "site": "sin",
    "title": "Carvedilol lowers the pressure behind the varices",
-   "line": "Once titrated, carvedilol lowers the HVPG from {hvpg@after} to {hvpg} and the heart rate to {hr}. After a bleed (secondary prophylaxis) a response is a fall of {fact:nsbb.response.secondary} or an HVPG {fact:nsbb.response.hvpg|pill}; the fall of {fact:nsbb.response.primary} is the primary-prophylaxis rule.",
+   "line": "Once titrated, carvedilol lowers the HVPG from {hvpg@after} to {hvpg} and the heart rate to {hr}. A response, after a bleed as before one, is {fact:nsbb.response}.",
    "notes": "Carvedilol is started at {fact:carvedilol.dose-6p25-mgday} and increased to {fact:carvedilol.dose-12p5-mgday} if blood pressure allows. It reduces portal inflow, as propranolol does, and also lowers intrahepatic resistance, so it lowers the HVPG more; Baveno VIII prefers it after a bleed. This man is a clear responder, as the fall on the response tile shows; many patients respond less. HVPG is rarely measured in practice, so the response is usually assumed. Reduce or stop carvedilol if the systolic blood pressure stays {fact:carvedilol.hold.sbp}, the MAP {fact:carvedilol.hold.map}, or HRS-AKI develops. (Baveno VIII 4.6, 4.8; the response rule is an earlier Baveno statement that Baveno VIII leaves standing.) The response tile is the third tile on this slide because the fall is the point of it. A beta-blocker does not shrink the varices within days, so the varix is not shown here; in the model it follows the pressure over weeks.",
    "ask": [
     "What fall in HVPG marks a response to a beta-blocker after a bleed?",
-    "A fall of {fact:nsbb.response.secondary} from baseline, or to {fact:nsbb.response.hvpg}. The fall of {fact:nsbb.response.primary} is the rule for primary prophylaxis."
+    "{fact:nsbb.response}: the same rule as in primary prophylaxis."
    ]
   },
   {
