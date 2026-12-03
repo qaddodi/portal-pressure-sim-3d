@@ -21,7 +21,7 @@ test('gl.info: read per whole frame (autoReset off, reset by hand), never the la
   const i = info(); frameBegin(i);
   assert.equal(i.autoReset, false); assert.equal(i.resets, 1);
   i.render.calls = 77; frameEnd(i);
-  assert.deepEqual(renderStats(), { calls: 77, triangles: 90000, lines: 4, points: 0, programs: 3, geometries: 55, textures: 9 });
+  assert.deepEqual(renderStats(), { calls: 77, triangles: 90000, lines: 4, points: 0, programs: 3, geometries: 55, textures: 9, newTextures: 0 });
   assert.equal(readStats({ ...i, programs: null }).programs, 0);
 });
 

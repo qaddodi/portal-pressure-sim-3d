@@ -13,7 +13,12 @@ const sceneLine = (sc: { moving: readonly string[]; ambientOnly: boolean }, awak
   return `scene still moving: nothing${awake ? ' (the frames now are a hold or a one-off ask)' : ''}`;
 };
 const f1 = (n: number) => n.toFixed(1);
-const glLine = (g: unknown): string => { const r = g as RenderStats | null | undefined; return r && typeof r.calls === 'number' ? ` · ${r.calls} calls, ${r.triangles} tris` : ''; };
+// (a slow frame that sent textures to the GPU for the first time says how many: the upload is inside the render phase, and nothing else in the line would name it)
+const glLine = (g: unknown): string => {
+  const r = g as RenderStats | null | undefined;
+  if (!r || typeof r.calls !== 'number') return '';
+  return ` · ${r.calls} calls, ${r.triangles} tris${r.newTextures ? ` · ${r.newTextures} new texture${r.newTextures === 1 ? '' : 's'} uploaded` : ''}`;
+};
 
 export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: string; look: string; hash: string; shaders?: string; gl?: RenderStats | null; skin?: { rebuilds: number; worstMs: number } | null; scene?: { moving: readonly string[]; ambientOnly: boolean };
   figure?: string; organMap?: { drawn: number; kept: number; unkeyed: number }; spans?: readonly Span[]; boot?: BootDigest }): string {

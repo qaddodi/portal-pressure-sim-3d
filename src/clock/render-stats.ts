@@ -1,7 +1,11 @@
 // Renderer instruments (code review 21 Nov, #4 #5 #6): what the frame cost the GPU side (draw calls, triangles, programs, geometries, textures from three's `gl.info`), the live
 // geometry and texture counts the audit watches for a leak, and "bound by": was a slow frame waiting on the scripts or on the GPU / compositor. Measures only; nothing here changes a pixel.
 // Pure apart from the one `latest` snapshot Stage.tsx fills once a frame, so a Node test drives it with a stand-in `info`.
-export interface RenderStats { calls: number; triangles: number; lines: number; points: number; programs: number; geometries: number; textures: number }
+export interface RenderStats {
+  calls: number; triangles: number; lines: number; points: number; programs: number; geometries: number; textures: number;
+  /** textures sent to the GPU for the first time during this frame (a 2048 px picture and its mipmaps can hold a phone's frame for 100 ms or more); absent outside a frame */
+  newTextures?: number;
+}
 /** The part of three's `WebGLRenderer.info` this reads (a test hands in a stand-in). */
 export interface InfoLike {
   render: { calls: number; triangles: number; lines: number; points: number };
@@ -18,9 +22,10 @@ export const readStats = (info: InfoLike): RenderStats => ({
 
 let latest: RenderStats | null = null;
 /** Start of the frame: three resets `info.render` on every `render()` call by default, and the scene draws several times a frame (the figure, the glow, the resolve), so the count is taken by hand over the whole frame instead. */
-export function frameBegin(info: InfoLike): void { info.autoReset = false; info.reset(); }
-/** End of the frame: keep what the whole frame drew. */
-export function frameEnd(info: InfoLike): void { latest = readStats(info); }
+let texAt = 0;
+export function frameBegin(info: InfoLike): void { info.autoReset = false; info.reset(); texAt = info.memory.textures; }
+/** End of the frame: keep what the whole frame drew, and how many textures it uploaded for the first time (?perf names them on a slow frame). */
+export function frameEnd(info: InfoLike): void { latest = { ...readStats(info), newTextures: Math.max(0, info.memory.textures - texAt) }; }
 /** The last frame's numbers (null before the first frame). */
 export const renderStats = (): RenderStats | null => latest;
 
