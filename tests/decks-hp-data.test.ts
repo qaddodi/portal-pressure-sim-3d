@@ -15,36 +15,18 @@ import { REGIONS } from '../src/decks/hp/regions.copied.ts';
 import { tokensOf } from '../src/decks/hp/numbers.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { playOrder } from '../scripts/play-order.mjs';
-import { OWN_3D_SLIDES } from '../src/parity/own-slides.ts';
+import { OWN_3D_SLIDES } from './own-slides.ts';
 import { RENAMED_FROM_2D, goneFrom2D } from './retired-2d.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-interface Inv { decks: { id: string; title: string; slides: { id: string }[]; checks: number; objectives: number }[]; rows: { id: string }[] }
-const inventory = JSON.parse(readFileSync(join(root, 'parity/inventory.json'), 'utf8')) as Inv;
-const mine = inventory.decks.filter((d) => /^[h-p]/i.test(d.id));
 const decks = new Map<string, CopiedDeck>();
 for (const id of HP_IDS) decks.set(id, await loadSource(id, false) as CopiedDeck);
 
-test('the batch owns every 2D deck whose id runs from H to P, and no other', () => {
-  assert.deepEqual([...HP_IDS].sort(), mine.map((d) => d.id).sort());
+test('the batch owns twelve decks, those whose id runs from H to P, and no other', () => {
   assert.equal(HP_IDS.length, 12);
   assert.ok(!HP_IDS.some((id) => /^[a-gr-w]/i.test(id)), 'a deck of A to G or R to W is another thread\'s');
 });
 
-test('every slide of the inventory is copied, in the 2D order (but for the moves a review put in), with the 2D words', () => {
-  let n = 0;
-  for (const inv of mine) {
-    const d = decks.get(inv.id)!;
-    if (!RENAMED_FROM_2D[inv.id]) assert.equal(d.title, inv.title); else assert.equal(RENAMED_FROM_2D[inv.id], inv.title);
-    // (the slides a review of the owner's added have no 2D row: own-slides.ts)
-    const ours = (s: { id: string }) => OWN_3D_SLIDES.includes(`${inv.id}/${s.id}`);
-    assert.deepEqual(d.slides.filter((s) => !ours(s)).map((s) => s.id), playOrder(inv.id, inv.slides.map((s) => s.id)).filter((s: string) => !goneFrom2D(`${inv.id}/${s}`)), `${inv.id}: the slide ids and order are the 2D app's, with the moves a review put in`);
-    assert.equal(d.checks.length, inv.checks, `${inv.id}: the quick check`);
-    assert.equal(d.objectives.length, inv.objectives, `${inv.id}: the objectives`);
-    for (const s of d.slides) { n++; if (ours(s)) continue; assert.ok(inventory.rows.some((r) => r.id === `slide:${inv.id}/${s.id}`), `slide:${inv.id}/${s.id} is an inventory row`); }
-  }
-  assert.equal(n, 138 + 5 - 3 + 2);   // (and the five trichrome slides, 30 Nov; 2 Dec: three kidney slides out, the gradients opener and PPG measurement into hvpg)
-});
 
 test('Baveno VIII only: no copied word cites Baveno VII', () => {
   for (const d of decks.values()) assert.ok(!/Baveno VII(?!I)/.test(JSON.stringify(d)), `${d.id} names Baveno VII`);

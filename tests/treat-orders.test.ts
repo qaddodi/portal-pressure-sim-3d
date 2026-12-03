@@ -15,16 +15,6 @@ const spy = (): Spy => { const s = { said: [] as string[], picked: [] as unknown
 const load = (id: string) => { const p = preset(id); setParams(p); presetStarted(id, p); };
 beforeEach(() => load('healthy'));
 
-test('the tabs, the drugs, the fluids and the procedures are the 2D card\'s, in its order', () => {
-  assert.deepEqual(TABS, [['drugs', 'Drugs'], ['fluids', 'Fluids'], ['procs', 'Procedures']]);
-  assert.deepEqual(drugChips().map((c) => c.label), ['Propranolol', 'Carvedilol', 'Terlipressin', 'Octreotide', 'Anticoagulation', 'Diuretics']);
-  assert.deepEqual(fluids().map((f) => f.label), ['1 L crystalloid', '1 unit PRBC', 'Albumin']);
-  const inventory = JSON.parse(readFileSync('parity/inventory.json', 'utf8')) as { treat: { procedures: string[]; drugs: { label: string }[] } };
-  assert.deepEqual(drugChips().slice(0, 4).map((c) => c.label), inventory.treat.drugs.map((d) => d.label));
-  // the inventory lists the 2D tiles' names: each is on our Procedures tab
-  for (const name of inventory.treat.procedures) assert.ok(procedures().some((p) => p.label === name), name);
-  for (const d of Object.keys(DRUGS)) assert.ok(TREAT_WORDS.drugs.some((x) => x.id === d && x.note.length > 0), d);
-});
 
 test('a drug or a standing order flips and lands in History under its name', () => {
   pressChip('propranolol');

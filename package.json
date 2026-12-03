@@ -22,7 +22,6 @@
     "sync:engine": "node scripts/sync-engine.mjs",
     "gen:departures": "node scripts/gen-engine-departures.mjs",
     "gen:engine-fixture": "node scripts/gen-engine-fixture.mjs",
-    "sync:inventory": "node scripts/sync-inventory.mjs",
     "debug": "node scripts/debug.mjs",
     "audit": "node scripts/audit.mjs",
     "export:lectures": "node scripts/export-lectures.mjs",

@@ -14,7 +14,7 @@ import { VISUALS } from '../src/decks/author.ts';
 import { PROCEDURE_PLAYS } from '../src/scene/procedures/plays.ts';
 import { SLIDE_OWNED_LAYERS } from '../src/ui/deck/procs-plan.ts';
 import { OCCLUSIONS } from '../src/scene/procedures/copied/procedure-names.js';
-import { OWN_3D_SLIDES } from '../src/parity/own-slides.ts';
+import { OWN_3D_SLIDES } from './own-slides.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { UI } from '../src/ui/strings.generated.ts';
 

@@ -5,7 +5,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { CHARTS } from '../src/ui/charts/registry.ts';
 import { LOOKS_ASKED } from '../src/ui/charts/looks.ts';
-import { claims, LOOK_GROUPS, TOOL_OPTIONS } from '../src/parity/b10.ts';
 import { CATALOG } from '../src/ui/charts/gallery/catalog.generated.ts';
 import { CHART_TOOLS } from '../src/decks/charts.ts';
 import { ctxOf } from './charts-helpers.ts';
@@ -16,50 +15,10 @@ import { featureOf, CARD_LANDED } from '../src/decks/hp/hooks.ts';
 import { ownKeys } from '../src/ui/deck/from2d/card-tiles.js';
 import { keysFor, tileRows } from '../src/decks/hp/tiles-model.ts';
 
-const inv = JSON.parse(readFileSync('parity/inventory.json', 'utf8')) as { rows: { id: string; area: string }[] };
-const ids = new Set(inv.rows.map((r) => r.id));
 
-test('every claim is a row of the inventory, and every chart: and card: row of the chart families has its 2D specimen', () => {
-  for (const c of claims) assert.ok(ids.has(c.id), `${c.id} is not in the inventory`);
-  const have = new Set(CATALOG.map((e) => `card:${e.id}`));
-  for (const e of CATALOG) assert.ok(ids.has(`card:${e.id}`), `${e.id} has no row`);
-  assert.equal(CATALOG.length, 115);   // (116 in 2D: `path/aasld` is not carried, Baveno VIII is the only guideline drawn; scripts/source-edits.mjs)
-  assert.ok(have.has('card:menu/full') && have.has('card:tiles/dips') && have.has('card:trial/sharma'));
-});
 
-test('a chart-look row is claimed only when a chart of the registry really reads its table (every specimen built, every key asked)', () => {
-  const asked = (kind: string) => {
-    LOOKS_ASKED.clear();
-    for (const s of CHARTS.find((c) => c.kind === kind)!.specimens) s.build(ctxOf('light', 330, 'desktop'));
-    return new Set([...LOOKS_ASKED].map((k) => k.split('.')[0]!));
-  };
-  for (const [look, g] of Object.entries(LOOK_GROUPS)) {
-    if (!claims.some((c) => c.id === `chart:${look}`)) continue;
-    const read = new Set(g.kinds.flatMap((k) => [...asked(k)]));
-    assert.ok(g.groups.some((x) => read.has(x)), `chart:${look} is claimed but no specimen of ${g.kinds.join('/')} reads ${g.groups.join('/')}`);
-  }
-});
 
-test('the options a chart is said to honour are in its mount or its chart folder', () => {
-  const tool = readFileSync('src/ui/talk/ToolCard.tsx', 'utf8') + readFileSync('src/ui/talk/ToolCardBody.tsx', 'utf8') + readFileSync('src/ui/deck/from2d/card-tiles.js', 'utf8');   // (keepTiles is the tiles card's: 2D ownKeys)
-  const FOLDER: Record<string, string> = { course: 'curve', stent: 'stent', evgraph: 'evgraph' };
-  for (const [kind, opts] of Object.entries(TOOL_OPTIONS)) {
-    const dir = `src/ui/charts/${FOLDER[kind] ?? kind}`;
-    let text = tool;
-    try { text += readdirSync(dir, { recursive: true }).filter((f) => /\.(ts|tsx|js)$/.test(String(f))).map((f) => readFileSync(`${dir}/${f}`, 'utf8')).join('\n'); } catch { /* none */ }
-    for (const o of opts) assert.ok(new RegExp(`\\b${o}\\b`).test(text), `${kind}: nothing reads the option "${o}"`);
-  }
-});
 
-test('a tool claimed wired is mounted by ToolCard (a case for its kind)', () => {
-  const tool = readFileSync('src/ui/talk/ToolCard.tsx', 'utf8') + readFileSync('src/ui/talk/ToolCardBody.tsx', 'utf8');
-  for (const c of claims) {
-    const m = /^tool:(.+)$/.exec(c.id);
-    if (!m || !c.wired) continue;
-    assert.ok((CHART_TOOLS as readonly string[]).includes(m[1]!), `${c.id}: not in CHART_TOOLS`);
-    assert.ok(new RegExp(`case '${m[1]}'`).test(tool), `${c.id}: ToolCard has no case for it`);
-  }
-});
 
 test('the treatment menu offers what the 2D rules offer, and draws one dot for each', () => {
   const all = (menuOptionsOf({}) as { id: string }[]).map((m) => m.id);

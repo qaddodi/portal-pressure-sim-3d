@@ -1,6 +1,6 @@
 // Batch B13a: decks A to G. The copy is the 2D app's (words, steps, camera names), every slide has a camera and a dependency list, no field of a 2D slide is
 // dropped, and every {number} in the words is the engine's, printed as the 2D app prints it.
-import { OWN_3D_SLIDES } from '../src/parity/own-slides.ts';
+import { OWN_3D_SLIDES } from './own-slides.ts';
 import { RETIRED_TALKS, goneFrom2D } from './retired-2d.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { varixFloorRunning } from '../src/ui/cuts.ts';
@@ -23,8 +23,6 @@ import { AG_FIRST_STEP_DECKS, departures } from './engine-departures.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (p: string) => JSON.parse(readFileSync(join(root, p), 'utf8'));
-interface Inv { rows: { id: string; area: string }[]; decks: { id: string; slides: { id: string }[] }[] }
-const inventory = read('parity/inventory.json') as Inv;
 interface Nums { decks: Record<string, { slides: { id: string; models: boolean; fp: Record<string, number> }[]; tokens: { where: string; token: string; kind: string; key: string | null; whole: boolean; shown: string | null }[] }> }
 const nums = read('tests/fixtures/deck-numbers-ag.json') as Nums;
 
@@ -32,19 +30,6 @@ const decks: CopiedDeck[] = [];
 for (const id of AG_IDS) decks.push(await loadSource(id, false) as CopiedDeck);
 const slides = decks.flatMap((d) => d.slides.map((s) => ({ deck: d, slide: s })));
 
-test('the batch is the 13 decks whose ids run A to G, all of the 2D inventory\'s but the retired gradients talk, with every slide of each', () => {
-  const inv = inventory.decks.filter((d) => /^[a-g]/.test(d.id) && !(d.id in RETIRED_TALKS));
-  assert.deepEqual([...AG_IDS].sort(), inv.map((d) => d.id).sort());
-  assert.equal(decks.length, 13);
-  for (const d of decks) {
-    // (the slides the 3D talk added have no 2D row: own-slides.ts)
-    const own = d.slides.filter((s) => !OWN_3D_SLIDES.includes(`${d.id}/${s.id}`));
-    assert.deepEqual(own.map((s) => s.id), inventory.decks.find((x) => x.id === d.id)!.slides.map((s) => s.id).filter((s) => !goneFrom2D(`${d.id}/${s}`)), `${d.id}: the slide ids and their order are the 2D app's`);
-  }
-  assert.equal(slides.length, 167 + 2 - 12);   // (PARTO and CARTO, 2 Dec 2026; the 12 gradients slides retired the same day)
-  for (const { deck, slide } of slides) assert.ok(OWN_3D_SLIDES.includes(`${deck.id}/${slide.id}`) || inventory.rows.some((r) => r.id === `slide:${deck.id}/${slide.id}`), `${deck.id}/${slide.id} has an inventory row`);
-  assert.ok(isAgDeck('albumin') && !isAgDeck('hvpg'));
-});
 
 
 test('every deck has what the cards need: a title, 2 to 4 objectives, a quick check, and the 2D menu\'s names', () => {

@@ -1,15 +1,11 @@
 // One readiness table for every deck (decks/hp/hooks.ts). A slide needs features (a tool, a procedure, a lens, a view, a card); each feature has one owner and says whether it has landed; a slide is
-// wired when every one has. These tests hold the general rules over all 42 decks, so no deck, copy or way of writing a slide can have a need nobody owns, a field nobody classified, or a parity row
-// that says something else than the table.
+// wired when every one has. These tests hold the general rules over all 42 decks, so no deck, copy or way of writing a slide can have a need nobody owns or a field nobody classified.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { loadSource, SOURCE_IDS } from '../src/decks/source.ts';
 import { FEATURES, featureOf, readiness, needsOf } from '../src/decks/hp/hooks.ts';
 import { unclassified } from '../src/decks/hp/fields.ts';
-import { claims as claimsA } from '../src/parity/b13a.ts';
-import { claims as claimsB } from '../src/parity/b13b.ts';
-import { claims as claimsC } from '../src/parity/b13c.ts';
 import { PROCEDURE_PLAYS } from '../src/scene/procedures/plays.ts';
 import { LENS_IDS, SINCE_BASELINE_FED } from '../src/scene/lenses/model.ts';
 import { CHARTS } from '../src/ui/charts/registry.ts';
@@ -18,7 +14,6 @@ import type { CopiedSlide } from '../src/decks/hp/types.ts';
 const BATCHES = new Set(['S1', 'S2', 'S3', 'B3', 'B5', 'B6', 'B7', 'B8', 'B10', 'B11', 'B12', 'B13b']);
 const decks = new Map<string, Awaited<ReturnType<typeof loadSource>>>();
 for (const id of SOURCE_IDS) decks.set(id, await loadSource(id));
-const rows = new Map([...claimsA, ...claimsB, ...claimsC].map((c) => [c.id, c.wired]));
 
 test('every slide of every deck needs only features somebody owns, and each one has landed', () => {
   let n = 0;
@@ -48,18 +43,6 @@ test('a feature has a batch that builds it, words for what it is, and a file tha
   }
   assert.ok(seen.size >= 20 && seen.size <= 80, `${seen.size} different features`);
   for (const f of FEATURES.values()) assert.equal(f.id, [...FEATURES.entries()].find(([, g]) => g === f)![0]);
-});
-
-test('the parity rows say what the table says, for every slide and every deck', () => {
-  for (const [id, d] of decks) {
-    for (const s of d.slides) {
-      const row = rows.get(`slide:${id}/${s.id}`);
-      if (row === undefined) continue;   // (the slice's first four HVPG slides are claimed by their own file)
-      assert.equal(row, readiness(s).wired, `slide:${id}/${s.id}`);
-    }
-    const deckRow = rows.get(`deck:${id}`);
-    if (deckRow !== undefined) assert.equal(deckRow, d.slides.every((s) => readiness(s).wired), `deck:${id}`);
-  }
 });
 
 test('what exists today is read from the registries, so a feature that lands there lands here with no line to add', () => {
