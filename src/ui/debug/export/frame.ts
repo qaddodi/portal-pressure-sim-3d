@@ -3,7 +3,7 @@
 // wireframe and for the words about zoom. It is a plan of where things should stand, not a measurement of a rendered frame (the cards' heights are estimated, see estimateNeeds).
 import { FOV, type Shot } from '../../../scene/camera/shots.ts';
 import { effectiveDistance } from '../../../scene/camera/room.ts';
-import { planLayout, widthOf, type Need, type Plan } from '../../layout/plan.ts';
+import { figureAspect, planLayout, widthOf, type Need, type Plan } from '../../layout/plan.ts';
 import { typeFor } from '../../layout/device.ts';
 import type { Rect, Viewport } from '../../layout/device.ts';
 
@@ -47,8 +47,9 @@ function basis(yaw: number, pitch: number, roll = 0): { eye: V3; right: V3; up: 
 }
 
 /** The plan of the cards on this screen and the figure's framing in the room they leave. `needs` are the cards' heights (estimateNeeds). */
-export function framingOf(shot: Shot, vp: Viewport, needs: Need[]): Framing {
-  const plan = planLayout(vp, needs);
+export function framingOf(shot: Shot, vp: Viewport, needs: Need[], view?: string): Framing {
+  // (the room the app chooses: for the figure's view and, on the body, the shot's own shape (CardLayer, camera audit D2))
+  const plan = planLayout(vp, needs, 'words', 0, false, figureAspect(view, vp, shot));
   const free = plan.free;
   const distance = effectiveDistance(shot, { w: free.w, h: free.h }, vp.h, vp.w);
   const f = vp.h / (2 * Math.tan((FOV * Math.PI) / 360));

@@ -13,7 +13,9 @@ import { loadSource } from '../src/decks/source.ts';
 export const DEVICES = [
   { name: 'Mac', w: 1440, h: 900, room: { w: 1020, h: 900 } },
   { name: 'iPad', w: 1024, h: 768, room: { w: 1024, h: 768 } },
-  { name: 'iPhone', w: 390, h: 844, room: { w: 390, h: 520 } },
+  // (iPhone 18 Pro and Pro Max, the phones the talks are designed for (owner, 2 Dec); the room is what a card leaves above itself)
+  { name: 'iPhone', w: 402, h: 874, room: { w: 402, h: 538 } },
+  { name: 'iPhone Max', w: 440, h: 956, room: { w: 440, h: 589 } },
 ] as const;
 const TAN = Math.tan((FOV * Math.PI) / 360);
 export const MIN_STATION_PX = KEEP_PX;
@@ -154,7 +156,7 @@ test('F6: any frame that is not the whole-figure overview draws a vein 8 px wide
   for (const [, deck] of decks) for (const v of bodyViews(deck)) {
     const isWhole = Math.abs(v.shot.half[0] - whole[0]) < 1e-9 && Math.abs(v.shot.half[1] - whole[1]) < 1e-9;
     if (isWhole) continue;
-    for (const dv of DEVICES) { const px = VEIN_UNITS * scaleOn(v.shot, dv).pxu; if (px < (dv.name === 'iPhone' ? 8 : 10)) bad.push(`${v.at} ${dv.name} ${px.toFixed(1)} px`); }
+    for (const dv of DEVICES) { const px = VEIN_UNITS * scaleOn(v.shot, dv).pxu; if (px < (dv.name.startsWith('iPhone') ? 8 : 10)) bad.push(`${v.at} ${dv.name} ${px.toFixed(1)} px`); }
   }
   assert.deepEqual(bad, []);
 });
@@ -172,13 +174,15 @@ const isWholeFigure = (shot: Shot): boolean => { const w = (camPlan('fit') as { 
 // ---- F3 again, in each slide's own card room (an estimate: the cards' real height is only measured in a browser) ----
 import { parseLine, plainLine } from '../src/ui/text/line.ts';
 import { typeFor } from '../src/ui/layout/device.ts';
-import { planLayout, widthOf, credRow, type CardId } from '../src/ui/layout/plan.ts';
+import { planLayout, widthOf, credRow, figureAspect, type CardId } from '../src/ui/layout/plan.ts';
 import { cardPad } from '../src/ui/layout/rules2d.ts';
 import { sentences, pageOf } from '../src/ui/cards/pages.ts';
 
 const ROOM_SCREENS = [
-  { name: 'iPhone upright', w: 390, h: 844, safe: { top: 47, right: 0, bottom: 34, left: 0 } },
-  { name: 'iPhone sideways', w: 844, h: 390, safe: { top: 0, right: 47, bottom: 21, left: 47 } },
+  { name: 'iPhone upright', w: 402, h: 874, safe: { top: 62, right: 0, bottom: 34, left: 0 } },
+  { name: 'iPhone sideways', w: 874, h: 402, safe: { top: 0, right: 62, bottom: 21, left: 62 } },
+  { name: 'iPhone Max upright', w: 440, h: 956, safe: { top: 62, right: 0, bottom: 34, left: 0 } },
+  { name: 'iPhone Max sideways', w: 956, h: 440, safe: { top: 0, right: 62, bottom: 21, left: 62 } },
   { name: 'iPad upright', w: 820, h: 1180, safe: { top: 24, right: 0, bottom: 20, left: 0 } },
   { name: 'iPad sideways', w: 1180, h: 820, safe: { top: 24, right: 0, bottom: 20, left: 0 } },
   { name: 'Mac', w: 1440, h: 900, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
@@ -194,11 +198,12 @@ function wordsH(s: Teach, vp: (typeof ROOM_SCREENS)[number], pair: boolean, page
   return Math.ceil(2 * pad.y + 2 + (pages > 1 ? t.kicker + 10 : 0) + estLines(s.title, t.slideTitle, inner, 0.5) * t.slideTitle * t.slideTitleLead + 2 + (s.eq ? 10 + t.body * 1.2 + 12 : 10) + estLines('x'.repeat(chars), t.body, inner, 0.54) * t.body * t.bodyLead + 50 + credRow(vp));
 }
 /** The room the cards leave the figure for one teaching slide on a screen, or null when no estimate fits (the card pages itself further than the estimate counts). */
-export function roomOfSlide(s: Teach, hasData: boolean, vp: (typeof ROOM_SCREENS)[number], dock: boolean): { w: number; h: number } | null {
+export function roomOfSlide(s: Teach, hasData: boolean, vp: (typeof ROOM_SCREENS)[number], dock: boolean, shot?: Shot): { w: number; h: number } | null {
   const maxPages = Math.max(1, sentences(s.line).length);
   for (let pages = 1; pages <= maxPages; pages++) {
     const needs = [{ id: 'teach' as CardId, slot: 'words' as const, h: wordsH(s, vp, hasData, pages) }, ...(hasData ? [{ id: 'ladder' as CardId, slot: 'data' as const, h: DATA_H }] : [])];
-    const plan = planLayout(vp, needs, 'words', 0, dock && hasData);
+    // (the room is chosen for the shot's own shape, as CardLayer does: camera audit D2)
+    const plan = planLayout(vp, needs, 'words', 0, dock && hasData, figureAspect('body', vp, shot));
     if (!plan.overflow.length) return { w: plan.free.w, h: plan.free.h };
   }
   return null;
@@ -219,7 +224,7 @@ test('F3 in each slide\'s own card room: every labelled station stands 40 px or 
         const shot = typeof v.shot === 'string' ? SHOTS[v.shot as keyof typeof SHOTS] : v.shot;
         for (const vp of ROOM_SCREENS) for (const dock of [false, true]) {
           if (dock && !v.data) continue;
-          const room = roomOfSlide(v.slide as unknown as Teach, !!v.data, vp, dock);
+          const room = roomOfSlide(v.slide as unknown as Teach, !!v.data, vp, dock, shot);
           if (!room) { noRoom++; continue; }
           smallest = Math.min(smallest, room.w, room.h);
           { const vein = VEIN_UNITS * scaleOn(shot, { w: vp.w, h: vp.h, room }).pxu; if (vein < minVein.px && !isWholeFigure(shot)) { minVein.px = vein; minVein.at = `${deck.id}/${v.slide.id} ${vp.name}`; } if (vein < 8 && vp.name.startsWith('iPhone') && !isWholeFigure(shot)) thin.add(`${deck.id}/${v.slide.id}${b ? '#' + b : ''}`); }
@@ -300,7 +305,7 @@ test('F3 at full tilt in each slide\'s own card room: the same, upright and side
         const shot = typeof v.shot === 'string' ? SHOTS[v.shot as keyof typeof SHOTS] : v.shot;
         for (const vp of ROOM_SCREENS) for (const dock of [false, true]) {
           if (dock && !v.data) continue;
-          const room = roomOfSlide(v.slide as unknown as Teach, !!v.data, vp, dock);
+          const room = roomOfSlide(v.slide as unknown as Teach, !!v.data, vp, dock, shot);
           if (!room) continue;
           for (const id of v.scene.labels) {
             const p = stationDot(id); if (!p) continue;

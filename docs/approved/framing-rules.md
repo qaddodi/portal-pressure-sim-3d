@@ -43,3 +43,8 @@ Rule from the review: a slide with a procedure or catheter keeps its wide frame 
 
 ## 1 Dec: the stent frame on the other talks (freeze lifted; root-cause rule: apply everywhere)
 The 30 Nov rule (a slide on the stent is framed on the stent, `on TIPS`, floor 0.55) now also frames tips-doppler/narrow, /fix and /relation, encephalopathy/narrow and shunts/wide. Slides with a procedure or catheter keep their wide frame. tips-complete/jet-2 is a part of jet and already follows it. Teaching changes: none.
+
+## 3 Dec: camera audit (Mohammad: "Do all except projector. For 2. mock yes, 3. fit yes, 4. sure whole figure")
+Report: /mnt/project-files/reviews/2026-12-03-camera/RECS.md (numbering below is the report's).
+- D2 (root cause): the body's room is chosen for the slide's own shot (its half extents: `figureAspect(view, vp, shot)`), not the whole plate's 0.62. Measured on a Mac 1440 x 900: 318 of 471 body views draw their subject over 10 % larger, median 1.39x, most 1.57x; none smaller; none smaller than the overview. iPhone 18 Pro and Pro Max, iPad: 1.00x (one free rectangle). The lecture export plans the same room. Pinned by tests/camera-subject-room.test.ts. Item 19 (EUS-PPG pan) checked after it: the pan is a share of the shot's width, so it keeps its place in the wider room; unchanged.
+- D6: the camera sweeps judge iPhone 18 Pro (402 x 874) and Pro Max (440 x 956), upright and sideways, and each slide's own planner room. Projector sizes left out (his word).
