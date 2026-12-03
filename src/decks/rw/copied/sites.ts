@@ -165,6 +165,11 @@ const SITES_DATA: CopiedDeck = {
    "tool": {
     "kind": "profile"
    },
+   "data": "tiles",
+   "tiles": [
+    "ppg",
+    "hvpg"
+   ],
    "key": [
     "hvpg",
     "ppg"
@@ -192,6 +197,11 @@ const SITES_DATA: CopiedDeck = {
    "tool": {
     "kind": "profile"
    },
+   "data": "tiles",
+   "tiles": [
+    "ppg",
+    "hvpg"
+   ],
    "key": [
     "pv",
     "hvpg",
@@ -249,6 +259,11 @@ const SITES_DATA: CopiedDeck = {
    "tool": {
     "kind": "profile"
    },
+   "data": "tiles",
+   "tiles": [
+    "ppg",
+    "hvpg"
+   ],
    "key": [
     "whvp",
     "hvpg"
@@ -299,6 +314,11 @@ const SITES_DATA: CopiedDeck = {
    "tool": {
     "kind": "profile"
    },
+   "data": "tiles",
+   "tiles": [
+    "ppg",
+    "hvpg"
+   ],
    "key": [
     "whvp",
     "hvpg"
@@ -356,6 +376,11 @@ const SITES_DATA: CopiedDeck = {
    "tool": {
     "kind": "profile"
    },
+   "data": "tiles",
+   "tiles": [
+    "ppg",
+    "hvpg"
+   ],
    "key": [
     "fhvp",
     "ra",
@@ -394,6 +419,11 @@ const SITES_DATA: CopiedDeck = {
    "tool": {
     "kind": "profile"
    },
+   "data": "tiles",
+   "tiles": [
+    "ppg",
+    "hvpg"
+   ],
    "key": [
     "fhvp",
     "hvpg",

@@ -40,9 +40,9 @@
 
 /* ── criteria rows: no hollow or filled circle before a rule (2D app-11 .pzc-c::before); the row that fits the case is bold, and an ordered list keeps its numerals ── */
 .pz-crit:not(.has-cut):not(.ordered) .pzc-row:not(.pzc-hrow) .pzc-c::before { content: none; }
-/* a "none" in a table cell (.pz-nm was a hollow ring): a quiet dash */
-.pz-nm { width: auto; height: auto; border: 0; border-radius: 0; vertical-align: baseline; color: var(--text-3); }
-.pz-nm::before { content: "–"; }
+/* a "none" in a table cell (.pz-nm was a hollow ring): "n/a", never the dash, which is the level dash of a reading within normal (owner, 3 Dec: the legend's two dashes read alike) */
+.pz-nm { width: auto; height: auto; border: 0; border-radius: 0; vertical-align: baseline; color: var(--text-3); font-size: .85em; font-weight: 600; }
+.pz-nm::before { content: "n/a"; }
 /* the key's numbered ring (.pzk-n): the numeral alone */
 .pzk-n { width: auto; height: auto; border: 0; border-radius: 0; }
 

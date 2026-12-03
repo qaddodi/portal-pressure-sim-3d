@@ -199,7 +199,9 @@ test('heads: columns group by what they are (pressures, ascites); the band shows
   assert.match(css, /thead tr\.th-st th\.num:nth-child\(even\) > \.hd \{ bottom: 22px; \}/, 'every other staggered head a line higher');
   assert.match(tsx, /chooseHeads\(true, true, cells\(\)\.every\(\(t\) => t\.clientWidth >= slantPitch\(px\)\)\)/);
   assert.match(css, /th\.num:last-child > \.hd \{ left: auto; right: 2px/, 'the last staggered head keeps to the table\'s edge');
-  assert.match(css, /thead tr\.th-grp th\.num\.g \{[^}]*font-size: 12px/, 'the group names keep the 12 px floor');
+  const gpx = Number(/thead tr\.th-grp th\.num\.g \{[^}]*font-size: (\d+)px/.exec(css)?.[1]);
+  assert.ok(gpx >= 14, 'the group names stand out: 14 px or more, over the 12 px floor (owner, 3 Dec)');
+  assert.doesNotMatch(css, /th-grp th\.g:last-child/, 'the last group is centred over its columns like the others (it was pushed to the edge)');
   assert.match(css, /th-sl th\.num > \.hd \{[^}]*font-weight: 600/, 'a slanted head has the heaviest weight the type vocabulary allows (600, tests/type-vocabulary.test.ts; a head read slowly is not a quiet label)');
   assert.match(readFileSync('src/ui/deck-ui.css', 'utf8'), /--dk-name-fit: max\(var\(--dk-hl, 0px\)/, 'the name column keeps the room the first slanted head leans into');
 });
