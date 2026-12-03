@@ -31,8 +31,10 @@ export interface Dock {
 }
 
 const K = LABEL_NAMES.LABEL_STYLE.KEY;
-/** An iPhone's pill is five even cells and its 1 px border each side (deck-ui.css), narrower on the narrower phones so the key stands beside it with the room its words need (Mohammad, 3 Dec: "on iPhone the key stays beside
- *  the pill ... just make icons and spacing smaller to fit"; his word over the 44 px cell width, the 44 px tap height stays): 40 px on a large phone down to 30 px at 320 pt, with the icons 14 px under 36 px (the least width at
+/** An iPhone's pill is five even cells and its 1 px border each side (deck-ui.css), narrower on the narrower
+ * phones so the key stands beside it with the room its words need (Mohammad, 3 Dec: "on iPhone the key stays beside
+ *  the pill ... just make icons and spacing smaller to fit"; his word over the 44 px cell width, the 44 px
+ * tap height stays): 40 px on a large phone down to 30 px at 320 pt, with the icons 14 px under 36 px (the least width at
  *  which Velocity's key stands in two lines beside the pill, tests/pill-key-fit.test.ts). */
 export const PHONE_CELL = 40;
 export const phoneCell = (vp: Pick<Viewport, 'w' | 'h'>): number => {
