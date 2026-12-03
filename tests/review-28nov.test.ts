@@ -118,9 +118,11 @@ test('the owner\'s rulings of 28 Nov are in the words', async () => {
   // (since his Q12 ruling, 3 Dec: one response rule for primary and secondary prophylaxis, the shared token nsbb.response)
   assert.equal(factText('nsbb.response'), 'a fall of 10% or more or an HVPG of 12 mmHg or less');
   assert.ok(tr.includes(factText('nsbb.response')), 'the treatment talk says the one response rule');
-  // 4 and 5: PSVD is diagnosed by VALDIG criteria, and the stiffness rule that spares an endoscopy is gone
+  // 4 and 5: PSVD is diagnosed by the Baveno VIII criteria, and the spleen stiffness rule that spares an endoscopy is cited to its source
+  // (28 Nov: "replace with the VALDIG / Baveno VIII criteria", "confirm the source or remove it"; the 12-prong review of 3 Dec found both in
+  // Baveno VIII: the diagnostic score of Fig. 4, 8.42 to 8.44, and the PSVD sparing rule 8.47; no VALDIG on screen)
   const nc = await text('ncph');
-  assert.ok(!/score of 5|scoring 3|<40 kPa\}/.test(nc.replace(/\{ssm\}/g, '')) && /VALDIG/.test(nc));
+  assert.match(nc, /Fig\. 4, 8\.42 to 8\.44/); assert.match(nc, /8\.47/);
   // 6: not both a beta-blocker and banding in primary prophylaxis
   assert.match(await text('pregnancy'), /not both/);
   // 7: the rule that rules CSPH out after cure. The 28 Nov wording (LSM <12 kPa with platelets >150,000/µL) is Baveno VII 3.7; the 3 Dec 12-prong review

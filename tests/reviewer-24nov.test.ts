@@ -243,7 +243,7 @@ test('round 6 (fourth review): the tables compare each row with the state before
   const { ALBUMIN } = await import('../src/decks/ag/albumin.copied.ts');
   const { COLS } = await import('../src/ui/deck/from2d/table-marks.js');
   const k = at(KIDNEY, 'summary') as Slide & { cols: string[]; of: { id: string; vs?: string }[] };
-  assert.deepEqual(k.cols, ['map', 'iap', 'rpp']); assert.ok(COLS.iap && COLS.rpp);   // MAP, IAP and APP, the three numbers that make the APP
+  assert.deepEqual(k.cols, ['map', 'iap']); assert.ok(COLS.iap);   // MAP and IAP: the APP is one slide's lesson, not a column (his Q9, 3 Dec 2026)
   assert.deepEqual(k.of.map((r) => r.vs ?? null), [null, 'arteries', 'tense', 'arteries', 'carv']);   // (the hemorrhage row left with its slide, 2 Dec 2026)
   const a = at(ALBUMIN, 'summary') as Slide & { of: { id: string; vs?: string; ref?: boolean }[] };
   assert.deepEqual(a.of.map((r) => r.vs ?? (r.ref ? 'ref' : null)), ['ref', 'ind', 'ind', 'ref', 'terli', 'terli-alb']);   // each scenario against its own start
