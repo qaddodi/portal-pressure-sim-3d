@@ -338,8 +338,8 @@
    The bar keeps 2.5 em; the words take what is left.) */
 .pz-lapse .pzl-t { min-width: 0; }
 .pz-lapse .pzl-t > :is(.pzv-s, .pzv-t) { white-space: normal; overflow-wrap: break-word; }
-.pzl-bar { position: relative; flex: 1 0 2.5em; max-width: 12em; height: .5em; border-radius: .25em; background: var(--hairline); overflow: hidden; }
-.pzl-bar i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--k, 0)); background: linear-gradient(90deg, var(--tour-portal), var(--tour-sys)); border-radius: inherit; transition: transform var(--d-small) linear /*own pace*/; }
+.pzl-bar { position: relative; flex: 1 0 2.5em; max-width: 12em; height: .5em; border-radius: .25em; background: var(--border-strong); overflow: hidden; }
+.pzl-bar i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--k, 0)); background: var(--text); border-radius: inherit; transition: transform var(--d-small) linear /*own pace*/; }
 .pz-lapse.done { color: var(--text); }
 /* A compare slide's treatments: a segmented switch on the live model (the pressed one eases to the accent). */
 .pz-ab { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px; width: fit-content; max-width: 100%; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow-2); pointer-events: auto; }

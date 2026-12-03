@@ -10,3 +10,20 @@ Traits:
 
 Rejected: B (track ink, play disc stays accent); keeping the rail blue.
 Not touched: `.fr-bar` (a fit measure, not progress), sliders and switches (values you set, stay accent).
+
+## Round 2 (Mohammad, 3 Dec 2026, 6:09 PM: "A: ink everywhere")
+
+Mock: `/mnt/project-files/mocks/2026-12-03-colour-roles-r9/` (`mac-light.png`, `mac-dark.png`, `phone-light.png`, `phone-dark.png`; option A on every item). Review item Q13 of the 12-prong UI review.
+
+Traits:
+1. **Compare, Differences:** the Change column is `--text` for a rise and a fall; the arrow (▲ ▼) tells the way; unchanged stays the third ink. No red, no accent (both `compare.css` and the lifted `app-03-layouts.css`).
+2. **Over time:** a bedside stay is a tint of the second ink (11 % Light, 18 % Dark) with a second-ink bead on the axis (and on the stay strip), its length in `--text`; a medicine's bar, ticks and fade are the second ink and its name is `--text` (`bigtime/frame.ts`).
+3. **Time-lapse bar on slides:** fill `--text` on a `--border-strong` track, as the step rail (`.pzl-bar`).
+4. **Action card meter** (a reading, not a setting): fill `--text` on its 10 % ink track (`.ac-meter-fill`).
+5. **Chart series:** the stent trace's pressure line, area and dots wear the PPG's gold `--tr-ppg` (READING_COLOUR `tipsDp`); its gate band is `--text` at 7 %; Where the pressure goes' friction part and its key dot wear the wall's `--tr-cav`; the SAAG plane's other patients are `--text-3` (the slide's own stays `--text`).
+6. **Soft look:** `--text-3` is `#585043` (was `#514838`): a 1.33 step from `--text-2`; 6.6 : 1 on the card. The mock's `#5A5346` (a 1.38 step) was a hair too light for a figure label on its halo over black (4.41 : 1, under AA, `tests/no-bubble-callouts.test.ts`), so the build takes the lightest value that passes (4.61 : 1). Written in all five copies of the Soft palette (`looks/looks.ts`, `styles/tokens.css`, `charts/looks2d/theme-tokens.js`, `scene/labels/names.copied.ts`, the boot script in `index.html`).
+
+Rejected: B on Compare (each change in its reading's series colour), B on the time-lapse bar (the time-lapse's gold), B on Soft (`#5E5649`), leaving them as they were.
+Not in the mock, so not changed: the TIPS figure's stent bracket and its label (`tf.brk.stent`, `tf.lab.stent`) are still the accent.
+Supersedes: `chart-timescale.md` item 1 (the stay "in the accent") and `timeline-chart.md` (the medicine "name in blue").
+Code before round 2 (the old colours): 1b17580b7. Test: `tests/colour-roles.test.ts`.

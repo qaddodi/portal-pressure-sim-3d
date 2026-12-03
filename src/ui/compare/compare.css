@@ -34,7 +34,8 @@
 .cmp-table td { padding: 8px 0 8px 14px; border-top: 1px solid var(--edge); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; vertical-align: middle; }
 .cmp-table td:first-child { text-align: left; padding-left: 0; color: var(--text-2); white-space: normal; font-weight: 500; }
 .cmp-table td.a { color: var(--text-2); font-weight: 500; } .cmp-table td.b { font-weight: 600; } .cmp-table td.d { font-weight: 600; }
-.cmp-table td.d.up { color: var(--danger); } .cmp-table td.d.down { color: var(--accent); } .cmp-table td.d.same { color: var(--text-3); font-weight: 500; }
+/* (a change is ink, its arrow tells the way: colour roles round 2, 3 Dec) */
+.cmp-table td.d.up, .cmp-table td.d.down { color: var(--text); } .cmp-table td.d.same { color: var(--text-3); font-weight: 500; }
 .cmp-table tr.cmp-g th { text-align: left; padding: 14px 0 4px; font-size: var(--t-cap); color: var(--text-2); }
 .cmp-table tbody:first-of-type tr.cmp-g th { padding-top: 10px; }
 .cmp-table tr.cmp-g + tr td { border-top: 0; }

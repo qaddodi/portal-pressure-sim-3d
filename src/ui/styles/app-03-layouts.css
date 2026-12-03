@@ -16,7 +16,7 @@
 .cmp-table td.a { color: var(--text-2); }
 .cmp-table td.b { font-weight: 600; }
 .cmp-table td.d { font-weight: 600; }
-.cmp-table td.d.up { color: var(--danger-ink); } .cmp-table td.d.down { color: var(--accent-ink); } .cmp-table td.d.same { color: var(--text-3); font-weight: 500; }
+.cmp-table td.d.up, .cmp-table td.d.down { color: var(--text); } .cmp-table td.d.same { color: var(--text-3); font-weight: 500; }
 .cmp-table thead th { vertical-align: bottom; white-space: nowrap; border-bottom: 1px solid var(--border); }
 /* A group's name opens its rows, as in the readouts: the table reads as four short ones. */
 .cmp-table tr.cmp-g th { text-align: left; padding: 14px 0 4px; font-size: var(--t-cap); font-weight: 600; color: var(--text-2); }
@@ -221,7 +221,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .ac-ic { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; color: var(--text-2); flex: none; }
 .ac-c .ac-ic { width: 16px; height: 16px; }
 .ac-meter { position: relative; height: 6px; margin: 5px 0; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--text) 10%, transparent); }
-.ac-meter-fill { position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--accent) 60%, transparent); transform-origin: 0 50%; transform: scaleX(0); }
+.ac-meter-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--text); transform-origin: 0 50%; transform: scaleX(0); }
 .ac-toggle { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ac-toggle .ctl-top { height: 18px; }
 .ac-seg button { padding: 4px 8px; font-size: var(--t-cap); }

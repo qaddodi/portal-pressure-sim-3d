@@ -2,7 +2,7 @@
 // @ts-nocheck
 // The SAAG plane's looks (tool-saag.js, host 'saag'; review F7, 15 Nov 2026): the ascitic fluid's SAAG against its protein, the two cut-off lines and the
 // patients as points. One type size (the host's, em(1)), a step under it for the axes and the quieter words, told apart by weight and colour. The
-// patient the slide is about is filled in full ink, the others in the accent; a cause the model does not simulate is an open ring. No glow, no box round a name.
+// patient the slide is about is filled in full ink, the others in the third ink (colour roles, 3 Dec); a cause the model does not simulate is an open ring. No glow, no box round a name.
 import { tok, mix, em } from './dsl.js';
 
 /** look → [weight, size in em of the host's size]: the plane's words, the one table the layout measures with (tool-saag.js). */
@@ -23,8 +23,8 @@ export const SAAG = {
   'saag.ql': word('saag.ql', tok('text-3')),
   'saag.ax': word('saag.ax', tok('text-3')),
   'saag.axl': word('saag.axl', tok('text-2')),
-  // A patient: the accent, the one the slide is about in full ink, a cause not modelled as an open ring; each one's name, and what is under it
-  'saag.pt': { base: { fill: tok('accent') } },
+  // A patient: the third ink, the one the slide is about in full ink, a cause not modelled as an open ring; each one's name, and what is under it
+  'saag.pt': { base: { fill: tok('text-3') } },
   'saag.pt.cur': { base: { fill: tok('text') } },
   'saag.ptx': { base: { fill: 'none', stroke: tok('text-3'), width: 1.5 } },
   'saag.pl': word('saag.pl', tok('text'), { halo }),
