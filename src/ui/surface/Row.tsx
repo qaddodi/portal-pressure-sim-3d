@@ -31,6 +31,9 @@ export interface RowProps {
   /** a class a feature's own code or a test finds the row by; it never paints the chosen state */
   className?: string;
   disabled?: boolean;
+  /** a row that opens or folds something in place below it: whether it is open, and the id of what it opens (aria-expanded, aria-controls) */
+  expanded?: boolean;
+  controls?: string;
 }
 
 /** The check at a chosen row's end, for a list that keeps its own row (UMenu): it shows under [aria-current="true"] as under a checked Row. */
@@ -51,12 +54,12 @@ function End({ end }: { end?: RowEnd }) {
   }
 }
 
-export function Row({ name, line, lead, end, onClick, id, title, className, disabled }: RowProps) {
+export function Row({ name, line, lead, end, onClick, id, title, className, disabled, expanded, controls }: RowProps) {
   const { role, checked } = rowRole(end);
   const leadNode = lead == null ? null : typeof lead === 'string' ? <Icon n={lead} className="rw-lead" /> : <span className="rw-lead">{lead}</span>;
   return (
     <button
-      type="button" id={id} title={title} disabled={disabled} role={role} aria-checked={checked}
+      type="button" id={id} title={title} disabled={disabled} role={role} aria-checked={checked} aria-expanded={expanded} aria-controls={controls}
       className={`rw${leadNode ? ' rw-has-lead' : ''}${line ? ' rw-has-line' : ''}${className ? ` ${className}` : ''}`} data-end={end?.kind}
       onClick={onClick}
     >

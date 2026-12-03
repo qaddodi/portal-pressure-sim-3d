@@ -655,36 +655,6 @@
   "ipad": 14.5,
   "mouse": 18.5
  },
- ".tr-fh": {
-  "mouse": 4
- },
- ".tr-items > .tr-exp + .tr-row": {
-  "phone": 8.5,
-  "ipad": 8.5,
-  "mouse": 0.5
- },
- ".tr-items > .tr-exp + .tr-row.hero": {
-  "phone": 4.5,
-  "ipad": 4.5
- },
- ".tr-items > .tr-row + .tr-row": {
-  "phone": 8.5,
-  "ipad": 8.5,
-  "mouse": 0.5
- },
- ".tr-items > .tr-row.hero + .tr-row.hero": {
-  "phone": 4.5,
-  "ipad": 4.5
- },
- ".tr-row": {
-  "phone": 8.5,
-  "ipad": 8.5,
-  "mouse": 0.5
- },
- ".tr-row.hero": {
-  "phone": 4.5,
-  "ipad": 4.5
- },
  ".transport .play": {
   "phone": 4,
   "ipad": 4

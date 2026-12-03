@@ -147,6 +147,7 @@ const NOT_GLASS: readonly [RegExp, string][] = [
   [/^\.action-card$/, 'the action card: its plate (.ac-card > .ac-plate) is the glass'],
   [/^\.um-pv$/, 'the menu row preview: glass when it is on (data-glass while .um-pv.on)'],
   [/^\.tool-card$/, "2D's tool card: no 3D component renders it"],
+  [/^\.ir-menu$/, "IR's TIPS views menu: it opens inside the Tests card, which is the glass, so it is not nested in a glass (its corner became --r-inner when ir.css took it, 3 Dec 2026, which is how this test first saw it)"],
 ];
 /** the classes of every box that says data-glass: the sites above, the shells' boxes (Panel's .sh-sheet, Dialog's .sh-dialog, .modal and .pal, Menu's three skins) and the one card frame's faces */
 const GLASS_CLASSES = new Set([...SITES.map(([c]) => c), ...DEAD, 'sh-sheet', 'sh-dialog', 'modal', 'pal', 'menu', 'umenu', 'pz-jump', 'sf-dialog', 'sf-panel', 'sf-menu', 'pz-shade', 'pz-data', 'pz-case', 'pz-panel', 'tr-card']);

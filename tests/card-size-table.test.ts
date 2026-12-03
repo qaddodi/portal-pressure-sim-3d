@@ -26,7 +26,8 @@ test('no 3D rule sizes an instrument\'s box by the card\'s width or adds the Dop
   assert.ok(plan.length > 200);
   assert.doesNotMatch(plan.replace(/\/\*[\s\S]*?\*\//g, ''), /cqi|dop-free/, 'the table rules use neither');
   // (the vitals card has no .vitals-box: nothing sets that class, and its dead rule left with the dead-code sweep, 3 Dec 2026)
-  for (const box of ['fibroscan-box', 'pt-box']) assert.match(plan, new RegExp(`\\.${box}[ ,]`), box);
+  // (FibroScan's box is named by its hook, never its own class: fibro.css is the one sheet that names .fibroscan-*, docs/approved/instruments-own-look.md)
+  for (const box of ['\\[data-box="fibroscan"\\]', '\\.pt-box']) assert.match(plan, new RegExp(`${box}[ ,]`), box);
   // (the Doppler and IR size their own monitors in their own sheets (review R4): tests/doppler-no-title.test.ts reads the Doppler's rule)
   assert.match(plan, /--pz-chart-h: var\(--pz-chart-px\)/, 'the stacked talk, shift and flow-time pictures');
   // (the plane's .pze-plot.pze-incard rules left with the dead-code sweep, 3 Dec 2026: no element carries those classes; the plane's plot is sized in charts/plane/model.ts)

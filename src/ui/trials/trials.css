@@ -1,9 +1,80 @@
 @layer components {
-/* The Trials pane is laid out by 2D's own stylesheet (styles/tests-card.css: .trials-view .tr-hd .tr-sec .tr-fold .tr-fh .tr-chips .tr-chip .tr-row .tr-l1 .tr-nm .tr-rs .tr-l2 .tr-why .tr-pips .tr-exp .tr-rules
-   .tr-rule .tr-model .tr-bav .tr-src) on 2D's own markup (TrialsPane.tsx builds the nodes 2D's trials-pane.js builds). This file once held a second, different stylesheet for the same rows (upper-case fold
-   heads, 44 px chips, round-cornered rows, a rules list), which won over 2D's: the folds read as small caps with a right chevron and no chips, and the rows looked nothing like 2D's, 20 Nov 2026. It holds
-   only what 2D does with script: the Model line's words come in with a fade (2D swapFade). */
-@keyframes tr-in { from { opacity: 0; } to { opacity: 1; } }
-.tr-model .v { animation: tr-in var(--d-small) var(--ease-arrive) both; }
-@media (prefers-reduced-motion: reduce) { .tr-model .v { animation: none; } }
+/* The Trials pane's own look (docs/approved/instruments-own-look.md, R4): the one sheet that names .trials-*. Its layout is docs/approved/instrument-layout.md (R6, Trials): the head (List | Forest,
+   the surface's Seg), the patient's facts as figures (Doppler's mock Q rows), "Closest to this patient" and each trial as a ruled row (the surface's Row), the folded sections as rows with their
+   counts. A declared scrolling list (pane-need.ts NEEDS). Its type is on the ladder (docs/approved/type.md, R5): three steps set on the root from its own width, never by its host. */
+
+/* ── the root and its three steps: reading (a figure's number), label (names, small lines), caption (units, rating words, kickers). A wide box (the Mac and iPad side card, an iPad sheet) reads the
+   sheet ladder's Words, Small and Caption; a narrow one (an iPhone's sheet, 400 px or less) the next role up, so the instrument reads the same size on every host ── */
+.trials-view { container-type: inline-size; display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.trials-view > * { --trials-reading: var(--t-body); --trials-label: var(--t-lab); --trials-caption: var(--t-cap); }
+@container (max-width: 400px) {
+  .trials-view > * { --trials-reading: var(--t-val); --trials-label: var(--t-body); }
+  /* (a block that carries rating words is one column on a phone) */
+  .trials-figs[data-worded] { grid-template-columns: minmax(0, 1fr); }
+}
+.trials-body { min-width: 0; }
+
+/* ── 3 figures: ruled rows, name left (label, 500, third ink), number right (reading, 600) with its unit (caption) and its rating word in its colour (caption, 600); 24 px rows, two columns ── */
+.trials-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-6); }
+.trials-col { margin: 0; min-width: 0; }
+.trials-fig { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); min-height: 24px; border-top: 1px solid var(--hairline); }
+.trials-fig > dt { min-width: 0; overflow: hidden; white-space: nowrap; font: 500 var(--trials-label)/1.25 var(--ui); line-height: 24px; color: var(--text-3); }
+.trials-fig > dd { margin: 0; white-space: nowrap; text-align: right; font: 600 var(--trials-reading)/1.25 var(--ui); line-height: 24px; color: var(--text); }
+.trials-fig > dd[data-quiet] { font-size: var(--trials-label); font-weight: 500; color: var(--text-3); }
+.trials-fig small { margin-left: var(--sp-1); font: 500 var(--trials-caption)/1 var(--ui); color: var(--text-3); }
+.trials-fig em { margin-left: var(--sp-2); font: 600 var(--trials-caption)/1 var(--ui); font-style: normal; }
+.trials-fig em[data-sev="ok"] { color: var(--ok-ink); }
+.trials-fig em[data-sev="caution"] { color: var(--caution-ink); }
+.trials-fig em[data-sev="danger"] { color: var(--danger-ink); }
+.trials-fig em[data-sev="critical"] { color: var(--critical-ink); }
+
+/* ── the list: a caption, then ruled rows (surface Row, flush with the figures); the folded sections are rows with their counts ── */
+.trials-list { display: flex; flex-direction: column; }
+.trials-sec { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.trials-items { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.trials-cap { padding: var(--sp-1) 0 var(--sp-2); font: 600 var(--trials-label)/1.3 var(--ui); color: var(--text-2); }
+.trials-none { padding-bottom: var(--sp-2); font: 400 var(--trials-label)/1.4 var(--ui); color: var(--text-2); }
+.rw.trials-row, .rw.trials-fold { padding: var(--sp-2) 0; border-top: 1px solid var(--hairline); border-radius: 0; }
+.rw.trials-row > .rw-line { grid-column: 1; display: flex; flex-direction: column; font-size: var(--trials-label); }
+.rw.trials-row > .rw-chev { grid-row: 1 / span 2; grid-column: 2; transition: rotate var(--d-small) var(--ease); }
+.rw.trials-row[aria-expanded="true"] > .rw-chev { rotate: 90deg; }
+.trials-vs { color: var(--text-3); }
+.trials-why { color: var(--text-2); }
+.rw.trials-fold > .rw-name { font-weight: 500; }
+.rw.trials-fold > .rw-value { font-size: var(--trials-label); color: var(--text-3); }
+.rw.trials-fold .rw-chev { rotate: 90deg; transition: rotate var(--d-small) var(--ease); }
+.rw.trials-fold[aria-expanded="true"] .rw-chev { rotate: -90deg; }
+.trials-fb { padding-top: var(--sp-1); }
+.trials-chips { position: relative; display: flex; flex-wrap: wrap; font-size: var(--trials-caption); }   /* (what keeps the trials out: a Choice by weight, surface/Choice.tsx) */
+
+/* ── a trial opened in place: its lesson, the drawing, the other results, the entry rules as a checklist, the Model line, Baveno VIII in short and the source ── */
+.trials-open { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-3) 0 var(--sp-4); font: 500 var(--trials-label)/1.35 var(--ui); color: var(--text); }
+.trials-lesson { font: 600 var(--trials-label)/1.4 var(--ui); color: var(--text); text-wrap: pretty; }
+.trials-also { font: 500 var(--trials-caption)/1.4 var(--ui); color: var(--text-2); }
+.trials-kicker { font: 600 var(--trials-caption)/1.3 var(--ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
+.trials-rules { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: var(--sp-1) var(--sp-2); align-items: baseline; font: 400 var(--trials-caption)/1.35 var(--ui); }
+.trials-rule { display: contents; }
+.trials-mark { font-weight: 600; text-align: center; color: var(--text); transition: color var(--d-small) var(--ease-arrive); }
+.trials-rule-r { min-width: 0; color: var(--text); }
+.trials-rule-v { max-width: 52%; text-align: right; color: var(--text-2); transition: color var(--d-small) var(--ease-arrive); }
+.trials-rule[data-minor] > .trials-rule-r { color: var(--text-2); }
+.trials-rule[data-state="na"] > .trials-mark, .trials-rule[data-state="na"] > .trials-rule-v { color: var(--text-3); }
+.trials-rule[data-state="no"] > .trials-rule-v { color: var(--text); font-weight: 600; }
+.trials-rsep { grid-column: 1 / -1; height: 1px; background: var(--hairline); }
+.trials-model { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-3); border-radius: var(--r-inner); background: var(--surface-2); }
+.trials-model-k { font: 600 var(--trials-caption)/1.3 var(--ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
+.trials-model-v { font: 600 var(--trials-reading)/1.35 var(--ui); color: var(--text); }
+.trials-model-v > s { text-decoration: none; color: var(--text-3); }
+.trials-model-v > b[data-sev="caution"] { color: var(--caution-ink); }
+.trials-model-v > b[data-sev="danger"] { color: var(--danger-ink); }
+.trials-model-s { font: 400 var(--trials-caption)/1.4 var(--ui); color: var(--text-2); }
+.trials-bav { display: flex; flex-direction: column; gap: var(--sp-1); font: 400 var(--trials-caption)/1.45 var(--ui); color: var(--text-2); }
+.trials-bav b { font-weight: 600; color: var(--text); }
+.trials-today { color: var(--text); }
+.trials-src { font: 500 var(--trials-caption)/1.4 var(--ui); color: var(--text-3); }
+
+/* the Model line's words come in with a fade (2D swapFade) */
+@keyframes trials-in { from { opacity: 0; } to { opacity: 1; } }
+.trials-model-v { animation: trials-in var(--d-small) var(--ease-arrive) both; }
+@media (prefers-reduced-motion: reduce) { .trials-model-v { animation: none; } }
 }

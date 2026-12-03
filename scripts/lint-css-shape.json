@@ -118,7 +118,7 @@
   "border-radius": 1
  },
  "src/ui/styles/tests-card.css": {
-  "border-radius": 3
+  "border-radius": 1
  },
  "src/ui/why/why.css": {
   "border-radius": 1

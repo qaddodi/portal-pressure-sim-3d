@@ -38,12 +38,12 @@ test('every pane\'s view is 2D\'s .instrument-view with its data-pane, and its s
   const views: [string, RegExp[]][] = [
     // (IR is built in the one instrument layout, its own root in the host's view: docs/approved/instrument-layout.md, tests/instrument-own-sheet.test.ts)
     ['src/ui/tests/ir/IrPane.tsx', [/className=\{host\.view\} data-pane="hvpg"/, /className="ir-pane" data-view=\{view\}/, /className="ir-head"/, /<Seg label="IR view"/]],
-    ['src/ui/tests/fibro/FibroPane.tsx', [/<Seg className="inst-seg fs-organ" label="Organ"/, /className=\{host\.view\} data-pane="fibroscan"/, /className="chart-box fibroscan-box"/, /className="kv compact fs-key" style=\{\{ flex: 'none' \}\} aria-label="Cut-offs, kPa"/]],
+    ['src/ui/tests/fibro/FibroPane.tsx', [/<Seg className="inst-seg fibroscan-organ" label="Organ"/, /className=\{`\$\{host\.view\} fibroscan-view`\} data-pane="fibroscan"/, /className="chart-box fibroscan-box" data-box="fibroscan"/]],
     ['src/ui/tests/endo/EndoPane.tsx', [/<Seg className="inst-seg" label=\{W\.switchAria\}/, /className=\{host\.view( \+ \(ghost \? ' endo-ghost' : ''\))?\} data-pane="endoscopy"/, /className="endo-stage"/, /className="endo-disc"/, /<Button kind="primary"/]],
     ['src/ui/tests/abdomen/AbdomenPane.tsx', [/className="ab" data-pane="abdomen"/, /className="ab ab-slide" data-pane="abdomen"/, /className="ab-belly"/, /className="ab-belly-fill" style=\{\{ translate: riseTxt\(v\.fill\) \}\}/, /className="ab-big"/, /className="ab-rate" data-dir=\{v\.rateDir\}/, /role="switch" aria-checked=\{v\.diuretics\}/, /role="switch" aria-checked=\{alb\}/, /<Button kind="primary"/]],
     ['src/ui/tests/profile/ProfilePane.tsx', [/className=\{host\.view\} data-pane="profile"/]],
     ['src/ui/tests/doppler/DopplerPane.tsx', [/className=\{`dop instrument-view \$\{p\.slide \? 'dop-slide' : 'dop-tests'\}`\} data-pane="doppler"/, /className="chart-box dark dop-box"/]],
-    ['src/ui/trials/TrialsPane.tsx', [/className="instrument-view trials-view" data-pane="trials" data-mode=\{mode\}/, /<Seg<'list' \| 'forest'> className="inst-seg" label="Trials view"/, /className="tr-body"/]],
+    ['src/ui/trials/TrialsPane.tsx', [/className="instrument-view trials-view" data-pane="trials" data-mode=\{mode\}/, /<Seg<'list' \| 'forest'> className="inst-seg" label="Trials view"/, /className="trials-body"/]],
   ];
   for (const [file, res] of views) { const src = read(file); for (const re of res) assert.match(src, re, `${file}: ${re}`); }
   // the view's class on a slide's card is 2D's .pz-inst (presenter-tools.js), in the Tests card .instrument-view
@@ -52,8 +52,8 @@ test('every pane\'s view is 2D\'s .instrument-view with its data-pane, and its s
 });
 
 test('no pane carries a class or a stylesheet of ours for its layout: the invented rules are gone', () => {
-  // (an instrument that owns its look has its one sheet in its folder, docs/approved/instruments-own-look.md: Endoscopy's endo.css and Ascites' abdomen.css since 3 Dec, tests/endo-own-look.test.ts, tests/abdomen-own-look.test.ts)
-  for (const gone of ['src/ui/tests/fibro/fibro.css', 'src/ui/tests/endo/wall.copied.css', 'src/ui/tests/doppler/doppler.css']) assert.ok(!existsSync(new URL(`../${gone}`, import.meta.url)), `${gone} is gone`);
+  // (an instrument that owns its look has its one sheet in its folder, docs/approved/instruments-own-look.md: Endoscopy's endo.css, Ascites' abdomen.css and FibroScan's fibro.css since 3 Dec, tests/endo-own-look.test.ts, tests/abdomen-own-look.test.ts, tests/fibro-trials-layout.test.ts)
+  for (const gone of ['src/ui/tests/endo/wall.copied.css', 'src/ui/tests/doppler/doppler.css']) assert.ok(!existsSync(new URL(`../${gone}`, import.meta.url)), `${gone} is gone`);
   const tsx = ['ir/IrPane.tsx', 'ir/TipsView.tsx', 'ir/CurvesView.tsx', 'ir/CompareView.tsx', 'ir/Monitor.tsx', 'ir/HandOver.tsx', 'fibro/FibroPane.tsx', 'endo/EndoPane.tsx', 'endo/GastricView.tsx', 'endo/EusPpg.tsx', 'abdomen/AbdomenPane.tsx', 'profile/ProfilePane.tsx', 'doppler/DopplerPane.tsx']
     .map((f) => [f, read(`src/ui/tests/${f}`)] as const);
   const OURS = /\b(t-seg|fs-pane|fs-box|fs-bar|ir-side|pt-tab|pt-stack|en-view|en-wall|en-stage|en-pic|en-side|en-band|ir-stent-line)\b|className="en"/;
@@ -68,8 +68,8 @@ test('no pane carries a class or a stylesheet of ours for its layout: the invent
 test('the chart\'s place in its box is 2D\'s canvas rules with `canvas` rewritten to `.cv`, copied by script', () => {
   const css = read('src/ui/tests/copied/cv-2d.copied.css');
   assert.match(css, /\.chart-box \.cv \{ position: absolute; inset: 0; width: 100%; height: 100%; \}/);
-  // (the Doppler places its own: doppler-card.css `.dop-box > .cv`, review R4; IR its monitor's: ir.css)
-  assert.match(css, /\.instrument-workspace \.fibroscan-box > \.cv \{ inset: auto; left: var\(--cv-l\); top: var\(--cv-t\); margin: 0; width: var\(--cv-w\); height: var\(--cv-h\);/);
+  // (the Doppler places its own: doppler-card.css `.dop-box > .cv`, review R4; IR its monitor's: ir.css; FibroScan's box is named by its hook)
+  assert.match(css, /\.instrument-workspace \[data-box="fibroscan"\] > \.cv \{ inset: auto; left: var\(--cv-l\); top: var\(--cv-t\); margin: 0; width: var\(--cv-w\); height: var\(--cv-h\);/);
   assert.doesNotMatch(css.split('\n').slice(2).join('\n'), /\bcanvas\b|\.pz\b|\.pz-/);   // (line 1 is the @layer, line 2 the header)
   // each instrument's box holds a .cv, and the chart is drawn at the height the stylesheet gave it (the handed height only until the box has one)
   for (const f of ['ir/Monitor.tsx', 'fibro/FibroPane.tsx', 'endo/EndoPane.tsx', 'endo/GastricView.tsx', 'profile/ProfilePane.tsx', 'doppler/DopplerPane.tsx']) assert.match(read(`src/ui/tests/${f}`), /<Cv at=\{cv\.ref\}>/, `${f} draws into a .cv`);

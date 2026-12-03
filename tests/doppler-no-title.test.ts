@@ -23,7 +23,7 @@ test('the monitor takes the freed height in every layout: laptop, tablet and pho
   assert.equal(rules.length, 1);
   assert.match(rules[0]!, /^\.dop-slide \.dop-box\.chart-box \{[^}]*height: calc\(var\(--pz-chart-px\) \* var\(--pz-fit, 1\) \+ var\(--dh-freed, 0px\)\)/, 'the table height, still fitted, plus the row');
   // the shared rule of the other instruments' boxes does not list the Doppler (they keep their own height), and no shared sheet sizes its box
-  const shared = css.split('\n').filter((l) => /fibroscan-box/.test(l) && /deck-ui/.test(l));
+  const shared = css.split('\n').filter((l) => /data-box="fibroscan"/.test(l) && /deck-ui/.test(l));
   assert.ok(shared.length && shared.every((l) => !/doppler|dop-box/.test(l)));
 });
 

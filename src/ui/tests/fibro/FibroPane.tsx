@@ -1,6 +1,6 @@
 // Tests > FibroScan (2D fibroscan.js): one simulated transient-elastography panel. The median stiffness E in kPa (the model's liver stiffness, or on the spleen's 100 Hz probe its spleen stiffness),
 // the shear-wave elastogram (a moving map drawn by the GPU under the words, in the chart pool's own WebGL2 context: no context of the pane's own), the fitted line, the exam's name, and under it the
-// stiffness bar with Baveno VIII's cut-offs (the B10 stiff card). The Liver / Spleen switch sits above the map. The map runs only while the Tests card is on this pane; paused or under Reduce Motion
+// stiffness bar with Baveno VIII's cut-offs (the B10 stiff card). Liver | Spleen (the head) sits above the map. The map runs only while the Tests card is on this pane; paused or under Reduce Motion
 // it is drawn once and held. The number it shows is also what the figure's FibroScan probe shows (probe-state.ts).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { clock, DOM } from '../../../clock/frame.ts';
@@ -24,9 +24,9 @@ import { createFollow } from '../readouts/copied/display-state.copied.js';
 import { fibroFrame, layoutOf, driftOf, MAP_RADIUS, type OrganId, type Layout } from './model.ts';
 import { setFibroProbe } from './probe-state.ts';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
-import { fadeAttrs } from '../../fade.tsx';
 import { reduced } from '../../a11y/motion.ts';
 import { Seg } from '../../surface/Seg.tsx';
+import './fibro.css';
 
 const TAG = 'fibro';
 const { F: FIELDS, NB, t0: WAVE_T0 } = elastogramInputs();
@@ -54,7 +54,7 @@ function readingNow(slide = false): Reading {
   };
 }
 
-export function FibroPane({ plot, noteAside = false, slide = false, bar = true, platelets = false, organ: organAs }: PaneProps & { /** a slide card's own organ (its back's choice, docs/approved/card-edit.md); unset: the Tests card's */ organ?: OrganId; /** a slide's data card: the slide's own numbers (slide/pin.ts), no Liver/Spleen switch (2D createFibroScan switcher: false) */ slide?: boolean; /** a slide's tool.bar === false leaves the stiffness bar out; platelets: the slide's tiles name `plt` (the bar then says the platelets too) */ bar?: boolean; platelets?: boolean }) {
+export function FibroPane({ plot, slide = false, bar = true, platelets = false, organ: organAs }: PaneProps & { /** a slide card's own organ (its back's choice, docs/approved/card-edit.md); unset: the Tests card's */ organ?: OrganId; /** a slide's data card: the slide's own numbers (slide/pin.ts), no Liver/Spleen switch (2D createFibroScan switcher: false) */ slide?: boolean; /** a slide's tool.bar === false leaves the stiffness bar out; platelets: the slide's tiles name `plt` (the bar then says the platelets too) */ bar?: boolean; platelets?: boolean }) {
   useSlidePin((s) => s.n);
   const testsOrgan = useTests((s) => s.fibro), setFibro = useTests((s) => s.setFibro), organ = organAs ?? testsOrgan;
   // the reading, as text: the pane re-renders only when a number or a word changes
@@ -132,28 +132,29 @@ export function FibroPane({ plot, noteAside = false, slide = false, bar = true, 
 
   const none = model == null;
   const label = fibroscanLabel(organ, none ? null : model, none ? '' : r.word[organ]);
-  // 2D's own markup (fibroscan.js; dock.js puts the switch, the pane's own row, above the view): the switch, then the view with the map's box, the cut-offs' key (no row in it for either organ: the
-  // cut-offs are the bar's) and the stiffness bar, each with the inline style the 2D file gives it. A slide's card has neither the switch nor the key (2D createFibroScan switcher: false).
+  // The approved layout (docs/approved/instrument-layout.md, FibroScan): the head (Liver | Spleen, the one raised control), the screen (the elastogram, its kPa in its own top line) and the
+  // approved stiffness bar under it; no line (the bar says it: its rule-of-five note, the line that stepped aside on a short sheet, is not drawn; a slide's card never drew it). A slide's card
+  // has no head (2D createFibroScan switcher: false). Its look is fibro.css, the one sheet that names .fibroscan-*; a host sizes the box by [data-box="fibroscan"] and nothing inside it.
   const rows = ((ORGAN as Record<string, { rows?: [string, string][] }>)[organ]?.rows ?? []);
   const readingRows = fibroRows(organ === 'liver' ? 'Liver' : 'Spleen', none ? null : fix1(model), isSlide ? [] : rows);
   return (
     <>
       {!isSlide && (
-        <Seg className="inst-seg fs-organ" label="Organ" value={organ} onChange={(id) => { if (id !== organ) setFibro(id); }} options={(ORGAN_WORDS as [OrganId, string][]).map(([id, name]) => ({ value: id, label: name }))} />
+        <Seg className="inst-seg fibroscan-organ" label="Organ" value={organ} onChange={(id) => { if (id !== organ) setFibro(id); }}
+          options={(ORGAN_WORDS as [OrganId, string][]).map(([id, name]) => ({ value: id, label: name }))} />
       )}
-      <div className={host.view} data-pane="fibroscan">
-        <div className="chart-box fibroscan-box" data-organ={organ} style={host.box(h0)}>
+      <div className={`${host.view} fibroscan-view`} data-pane="fibroscan">
+        <div className="chart-box fibroscan-box" data-box="fibroscan" data-organ={organ} style={host.box(h0)}>
           <Cv at={cv.ref}>
             <Chart tag={TAG} deps={[organ, h]} label={label} readings={readingRows} painter={painter}
               build={(c) => { ctxRef.current = c; painter.current?.setUnder(under); return paint(c, clock.now(), !!latest.frame?.running).frame; }} />
           </Cv>
         </div>
-        {!isSlide && (
-          <dl className="kv compact fs-key" style={{ flex: 'none' }} aria-label="Cut-offs, kPa" {...fadeAttrs(rows.length > 0)}>
-            {rows.flatMap(([t, v]) => [<dt key={`t${t}`}>{t}</dt>, <dd key={`v${t}`}>{v}</dd>])}
-          </dl>
-        )}
-        {bar ? <div style={{ flex: 'none', width: '100%', minWidth: 0, marginTop: 10 }}><StiffCard lsm={none ? null : Math.round(parseFloat(shownTxt) * 10) / 10} plt={organ === 'liver' && (!isSlide || platelets) ? r.plt : null} organ={organ} ctx={r.ctx} note={!isSlide && !noteAside} /></div> : null}
+        {bar ? (
+          <div className="fibroscan-bar">
+            <StiffCard lsm={none ? null : Math.round(parseFloat(shownTxt) * 10) / 10} plt={organ === 'liver' && (!isSlide || platelets) ? r.plt : null} organ={organ} ctx={r.ctx} />
+          </div>
+        ) : null}
       </div>
     </>
   );

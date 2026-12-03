@@ -11,9 +11,9 @@ import type { Viewport, DeviceClass } from '../layout/device.ts';
 import type { PaneId } from './panes.ts';
 
 /** What stands round a pane's picture in the sheet's body (2D's stylesheets, as measured on the iPhone capture 0bc14020): the dock pane's
- *  10 px over and 12 px under, its 10 px gap under the Liver / Spleen switch (30 px high), the view's 8 px gap over the bar, and the bar's
- *  own 10 px margin. */
-export const AROUND = { pad: 10 + 12, switch: 30, paneGap: 10, viewGap: 8, barMargin: 10 } as const;
+ *  10 px over and 12 px under, its 10 px gap under the Liver / Spleen switch (30 px high) and the view's 8 px gap over the bar. The bar has no margin of its own since the
+ *  one instrument layout (docs/approved/instrument-layout.md, 3 Dec 2026: the bar straight under the screen). */
+export const AROUND = { pad: 10 + 12, switch: 30, paneGap: 10, viewGap: 8, barMargin: 0 } as const;
 export interface NeedIn { w: number; h: number; organ: 'liver' | 'spleen'; /** the optional note under the pane's chart is shown */ note: boolean }
 const sumAround = AROUND.pad + AROUND.switch + AROUND.paneGap + AROUND.viewGap + AROUND.barMargin;
 
@@ -74,8 +74,8 @@ export const NEEDS: Record<PaneId, PaneFit> = {
   // the head, the screen with the disc at its floor, the figures, the action (the disc gives way, never the rows: endo.css)
   endoscopy: { kind: 'fixed', body: () => AROUND.pad + ROW.scopeHead + ROW.scopeScreen + SCOPE_MIN + ROW.partGap + ROW.figures + ROW.partGap + ROW.buttons },
   abdomen: { kind: 'fixed', body: () => AROUND.pad + ROW.belly + ROW.abdomenRows },
-  // the map at its floor over the stiffness bar's words
-  fibroscan: { kind: 'fixed', body: (i) => sumAround + FIBRO_MAP_MIN + stiffWordsH(i.w, i.h, i.organ, i.note) },
+  // the map at its floor over the stiffness bar's words (no line: the bar's note is not drawn, docs/approved/instrument-layout.md, so there is nothing to step aside)
+  fibroscan: { kind: 'fixed', body: (i) => sumAround + FIBRO_MAP_MIN + stiffWordsH(i.w, i.h, i.organ, false) },
   readouts: { kind: 'scrolls', why: 'the tiles are a list of groups that scrolls in the card' },
   trials: { kind: 'scrolls', why: 'the trials are a list that scrolls in the card' },
 };

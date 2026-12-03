@@ -1,7 +1,6 @@
 @layer components {
 /* Copied from the 2D app at b3058ef3 (styles/*.css: every rule for an instrument's canvas in its box, `canvas` rewritten to `.cv`, the div a 3D chart is drawn into). Kept here since 28 Nov 2026: edit this file directly. */
 .chart-box .cv { position: absolute; inset: 0; width: 100%; height: 100%; }   /* app-01-chrome.css */
-.fibroscan-box > .cv { font-size: 12px; }   /* app-05-presenter-cards.css */
 .pt-box .cv { touch-action: pan-y; cursor: crosshair; }   /* app-06-plate.css */
-.instrument-workspace .fibroscan-box > .cv { inset: auto; left: var(--cv-l); top: var(--cv-t); margin: 0; width: var(--cv-w); height: var(--cv-h); border-radius: var(--r-inner); }   /* app-08-cards.css */
+.instrument-workspace [data-box="fibroscan"] > .cv { inset: auto; left: var(--cv-l); top: var(--cv-t); margin: 0; width: var(--cv-w); height: var(--cv-h); border-radius: var(--r-inner); }   /* app-08-cards.css */
 }

@@ -151,3 +151,5 @@ Deltas are new minus old at an iPhone 402, iPhone 440, iPad 768 and Mac 900 (sho
 
 ## The presenter scale (owner, 3 Dec 2026)
 `--s-*` is the presenter's own named scale (slide cards and the presenter chrome). It is not converted to the `--t-*` ladder: the owner chose "Leave them, name it a scale". The type ratchet keeps counting `--s-*` uses so it only falls.
+
+- 3 Dec 2026: the Trials pane is on the ladder (its rules moved out of `styles/tests-card.css` into `src/ui/trials/trials.css`: 12 and 12.5 px are the caption step, 13 to 14 px the label, 15 to 17 px the reading; the steps are role tokens, `docs/approved/instruments-own-look.md`).

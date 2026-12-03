@@ -27,7 +27,7 @@ test('instrument-prefix: an instrument class in a sheet outside its folder is co
   assert.deepEqual(instrumentPrefixOf(css, 'src/ui/styles/app-09-tests.css'), { doppler: 3, endo: 1, abdomen: 1, ir: 2, readouts: 1, fibro: 1 });
   assert.deepEqual(instrumentPrefixOf(css, 'src/ui/tests/doppler/doppler-card.css'), { endo: 1, abdomen: 1, ir: 2, readouts: 1, fibro: 1 }, "the owner's own folder is not counted");
   assert.equal((instrumentPrefixOf(css, 'src/ui/tests/ir/copied/x.css') as Record<string, number>).ir, undefined, 'a copied sheet inside the folder belongs to it');
-  assert.deepEqual(Object.keys(INSTRUMENTS), ['doppler', 'endo', 'abdomen', 'ir', 'readouts', 'fibro']);
+  assert.deepEqual(Object.keys(INSTRUMENTS), ['doppler', 'endo', 'abdomen', 'ir', 'readouts', 'fibro', 'trials']);
 });
 
 test('the ratchets only go down: a sheet may not gain a hit, a new sheet may have none, fewer is a prompt to lower, lowering never raises', () => {

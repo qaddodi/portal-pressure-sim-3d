@@ -141,8 +141,6 @@
   "ui/styles/app-11-deck-visuals.css | .pz.stack .pz-hr:is([data-n=\"3\"], [data-n=\"4\"]) .pz-hi > small",
   "ui/styles/scope-card.css | .pz-tool[data-kind=\"scope\"] .eus-ppg .hvpg-procs-k",
   "ui/styles/scope-card.css | .pz-tool[data-kind=\"scope\"] .pz-inst[data-eus-slide] .eus-ppg .hvpg-procs",
-  "ui/styles/tests-card.css | .trials-view[data-mode=\"forest\"] .tr-list",
-  "ui/styles/tests-card.css | .trials-view[data-mode=\"list\"] .tr-forest",
   "ui/surface/panel-head.css | .card-head.tabbed[data-yield]:has(> .instr-tabs:not([hidden])) > :is(.card-title, .card-meta)",
   "ui/talk/slide-flip.css | .pz-tool[data-flip][data-face=\"back\"] > :not(.wg-back):not(.wg-flip)",
   "ui/tests/tests.css | .t-card [hidden]",

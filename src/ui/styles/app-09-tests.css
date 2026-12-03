@@ -189,7 +189,7 @@
    as the stacked card's does (the rules above and below). It had a fixed 250-480 px, never shortened by the card's fit (--pz-fit) or its block step (--pz-dk),
    so a card the fit had squeezed to its smallest zoom ran the FibroScan's map, its organ name and its time row out past the card's bottom edge
    (Mohammad, 11 Nov 2026, iPad, Spleen stiffness follows the portal pressure). Never under what the map needs to draw its words (the canvas paints from 80 px). */
-.pz:not(.stack):not(.low) .pz-data.has-tool:not(.pz-beside) .pz-tool[data-kind="fibroscan"] .fibroscan-box { height: max(110px, calc(clamp(250px, calc(42 * var(--pzh)), 480px) * var(--pz-dk, 1) * var(--pz-fit, 1))); }
+.pz:not(.stack):not(.low) .pz-data.has-tool:not(.pz-beside) .pz-tool[data-kind="fibroscan"] [data-box="fibroscan"] { height: max(110px, calc(clamp(250px, calc(42 * var(--pzh)), 480px) * var(--pz-dk, 1) * var(--pz-fit, 1))); }
 .pz:not(.stack):not(.low) .pz-data.has-tool .pz-tool .pz-mon > .chart-box { height: max(132px, calc(clamp(150px, calc(24 * var(--pzh)), 280px) * var(--pz-dk, 1) * var(--pz-fit, 1))); }
 /* The header's two sizes, shared by every instrument: the reading's number, everything else small. */
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool .pt-num { font: 600 var(--pz-num)/1 var(--font-ui); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
@@ -232,7 +232,7 @@
 .pz.low .pz-data.has-tool { --pz-num: var(--pz-pnum); }
 .pz.low .pz-data.has-tool > .pz-tool { --bs: var(--pz-psm); container-type: inline-size; font-size: var(--bs); }
 .pz.low .pz-data.has-tool > .pz-tool > .pz-ghost { display: none; }
-.pz.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="fibroscan"] .fibroscan-box { height: 96px; aspect-ratio: auto; }
+.pz.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="fibroscan"] [data-box="fibroscan"] { height: 96px; aspect-ratio: auto; }
 .pz.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="beats"] .pt-box { height: 96px; min-height: 0; }
 .pz.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="trace"] .chart-box { height: 104px; }
 /* (A phone's Doppler and FibroScan give way when the card is short, but by their pictures: the instrument is not zoomed, so its words

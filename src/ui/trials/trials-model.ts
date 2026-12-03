@@ -2,9 +2,9 @@
 // the rules that keep trials out, a row's two lines, and the pips. The 2D words are kept as they are; nothing here touches the page. A trial's numbers are its own, never the model's.
 import { TRIALS, BAVENO_VIII, type Trial } from '../charts/trial/trials.generated.ts';
 import { fitTrial, failedRows, openDefining, groupOf, countWords, whyNot, lcFirst, stillNeeded, FITS_HEAD, FITS_WORDS, NOT_IN_MODEL } from '../charts/trial/trial-fit.generated.js';
-import { hvpgSev, ppgSev } from '../../engine/hales/portal/pressure-cuts.js';
+import { hvpgSev, ppgSev, hvpgWord, ppgWord } from '../../engine/hales/portal/pressure-cuts.js';
 import { ptipsByHvpg } from '../../clinical/source.ts';
-import { hvpgBlockedBy, stentedBy, HV_STENTED, PSG } from '../../engine/hv-flag.ts';
+import { hvpgBlockedBy, stentedBy, HV_STENTED, PSG, psgAtTarget } from '../../engine/hv-flag.ts';
 import { fmt } from '../charts/fmt.ts';
 export { lcFirst };
 
@@ -32,6 +32,31 @@ export function patientFacts(m: Record<string, any> | null | undefined, p: unkno
   const varix = !vx ? '' : !vx.present || g === 'None' ? 'No varices' : `${g} varices`;
   const a = m?.ascites, asc = !a ? '' : a.grade ? `Ascites ${fmt((a.volume || 0) / 1000, 1)} L` : 'No ascites';
   return { hvpg, ppg: Number.isFinite(m?.ppg) ? (m!.ppg as number) : null, blocked, stented, varix, ascites: asc };
+}
+
+/** One figure row (docs/approved/instrument-layout.md, part 3: Doppler's mock Q rows): a name, a number and its unit, and a rating word in its colour;
+ *  a quiet row says a word in the place of a number. */
+export interface Figure { name: string; value: string; unit: string; word: string; sev: 'ok' | 'caution' | 'danger' | 'critical' | ''; quiet?: boolean }
+/** The patient's four facts as figures, two columns: HVPG and PPG (a stent: the gradient across it with its target), then the varices and the ascites. */
+export function figuresOf(f: ReturnType<typeof patientFacts>, m: Record<string, any> | null | undefined): [Figure[], Figure[]] {
+  const quiet = (name: string, word: string): Figure => ({ name, value: word, unit: '', word: '', sev: '', quiet: true });
+  const press: Figure[] = [];
+  if (f.stented && !f.blocked) {
+    press.push(f.ppg == null ? quiet(PSG.short, 'Not measured')
+      : { name: PSG.short, value: fmt(f.ppg, 1), unit: 'mmHg', word: `target under ${PSG.target}`, sev: psgAtTarget(f.ppg) ? 'ok' : 'caution' });
+  } else {
+    press.push(f.blocked ? quiet('HVPG', 'Not measurable') : f.hvpg == null ? quiet('HVPG', 'Not measured')
+      : { name: 'HVPG', value: fmt(f.hvpg, 1), unit: 'mmHg', word: hvpgWord(f.hvpg), sev: hvpgSev(f.hvpg) });
+    if (f.ppg != null) press.push({ name: 'PPG', value: fmt(f.ppg, 1), unit: 'mmHg', word: ppgWord(f.ppg), sev: ppgSev(f.ppg) });
+  }
+  const vx = m?.varix, a = m?.ascites;
+  const grade = !vx ? '' : !vx.present || vx.grade?.label === 'None' ? 'None' : String(vx.grade?.label ?? '');
+  const body: Figure[] = [
+    grade ? { name: 'Varices', value: grade, unit: '', word: '', sev: '' } : quiet('Varices', 'Not known'),
+    !a ? quiet('Ascites', 'Not known')
+      : a.grade ? { name: 'Ascites', value: fmt((a.volume || 0) / 1000, 1), unit: 'L', word: '', sev: '' } : { name: 'Ascites', value: 'None', unit: '', word: '', sev: '' },
+  ];
+  return [press, body];
 }
 
 /** Each trial's fit for this patient, in the order of the trials, then grouped. `history`: the case history fitTrial reads ({ decompensated }). */

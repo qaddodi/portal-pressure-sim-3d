@@ -49,11 +49,11 @@ test('the menus moved onto Row draw no row of their own (lens, Show, Figure, spe
 });
 
 test('Trials and the TIPS stent picker choose by weight, never by underline or an ink chip', () => {
-  assert.match(read('src/ui/trials/TrialsPane.tsx'), /<Choice className="tr-chips"/);
+  assert.match(read('src/ui/trials/TrialsPane.tsx'), /<Choice className="trials-chips"/);
   assert.match(read('src/ui/tests/ir/TipsView.tsx'), /<Choice className="ir-chips"/);
-  const css = read('src/ui/humanized.css') + read('src/ui/styles/tests-card.css') + read('src/ui/styles/app-06-plate.css');
-  assert.doesNotMatch(css, /\.(tr-chip|ir-chip)\b/, 'the chip rules are gone');
-  assert.doesNotMatch(css, /\.(tr-need|ir-stent)[^{]*\{[^}]*(text-decoration|background|box-shadow)/, 'no chosen word is underlined or filled');
+  const css = read('src/ui/humanized.css') + read('src/ui/styles/tests-card.css') + read('src/ui/styles/app-06-plate.css') + read('src/ui/trials/trials.css');
+  assert.doesNotMatch(css, /\.(tr-chip|trials-chip|ir-chip)\b/, 'the chip rules are gone');
+  assert.doesNotMatch(css, /\.(tr-need|trials-need|ir-stent)[^{]*\{[^}]*(text-decoration|background|box-shadow)/, 'no chosen word is underlined or filled');
 });
 
 test('Settings and Help rows are the one Row: a toggle is the one switch, a key hint is the row\'s value', () => {
