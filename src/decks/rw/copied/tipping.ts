@@ -6,7 +6,7 @@ import { expandFactsIn } from '../../../clinical/expand.ts';
 const TIPPING_DATA: CopiedDeck = {
  "id": "tipping",
  "level": "advanced",
- "title": "What precipitates decompensation in compensated cirrhosis",
+ "title": "What tips compensated cirrhosis over",
  "minutes": 8,
  "sections": [
   [

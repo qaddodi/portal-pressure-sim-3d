@@ -1883,7 +1883,7 @@ export const UI = {
     },
     {
      "id": "endoscopy",
-     "short": "The varix and insufflation",
+     "short": "Reading varices",
      "head": "Insufflation"
     },
     {
@@ -1988,8 +1988,8 @@ export const UI = {
     },
     {
      "id": "two-lesions",
-     "short": "Two lesions, one circulation",
-     "head": "Two lesions"
+     "short": "When the HVPG misleads",
+     "head": "HVPG misleads"
     },
     {
      "id": "tips-candidacy",
@@ -2055,7 +2055,7 @@ export const UI = {
    "short": "Ascites and its treatment",
    "summary": "How ascites forms in the sinusoids, what diagnostic paracentesis shows, and what each treatment does: large-volume paracentesis with albumin, diuretics and TIPS.",
    "topic": "complications",
-   "level": "advanced",
+   "level": "core",
    "minutes": 18,
    "slides": 22
   },
@@ -2075,7 +2075,7 @@ export const UI = {
    "short": "Carvedilol, start to stopping",
    "summary": "Carvedilol through every stage: why not before CSPH, when to start it, who can forgo screening endoscopy, when to reduce or hold it and when to restart it, EVL after a bleed, a TIPS, and the HVPG that lets it stop.",
    "topic": "more",
-   "level": "advanced",
+   "level": "core",
    "minutes": 12,
    "slides": 14
   },
@@ -2085,7 +2085,7 @@ export const UI = {
    "short": "Treating the cause",
    "summary": "Four patients whose cause is treated: hepatitis C cured early, hepatitis C cured with CSPH that persists, MASH cirrhosis with weight loss, and alcohol-associated cirrhosis after abstinence. LSM shows whether CSPH has resolved.",
    "topic": "more",
-   "level": "core",
+   "level": "advanced",
    "minutes": 10,
    "slides": 14
   },
@@ -2115,7 +2115,7 @@ export const UI = {
    "short": "The portal circulation",
    "summary": "The normal portal circulation, from the splanchnic bed to the right atrium. Ends with the definition of portal hypertension.",
    "topic": "foundations",
-   "level": "foundation",
+   "level": "core",
    "minutes": 8,
    "slides": 9
   },
@@ -2125,7 +2125,7 @@ export const UI = {
    "short": "A day in the portal vein",
    "summary": "What changes the portal pressure within hours: a meal, a 1 L saline bolus and deep breathing, in one man with CSPH, and why liver stiffness is measured fasting.",
    "topic": "more",
-   "level": "core",
+   "level": "foundation",
    "minutes": 6,
    "slides": 6
   },
@@ -2135,7 +2135,7 @@ export const UI = {
    "short": "Doppler of the portal system",
    "summary": "What Doppler measures in the portal and hepatic veins, and how to read a waveform in order: direction, velocity, shape. Five cases to interpret before the answer, from hepatofugal portal flow to TIPS stenosis, then a table that compares them.",
    "topic": "measuring",
-   "level": "core",
+   "level": "advanced",
    "minutes": 14,
    "slides": 12
   },
@@ -2151,11 +2151,11 @@ export const UI = {
   },
   {
    "id": "endoscopy",
-   "title": "The varix changes when you insufflate",
-   "short": "The varix and insufflation",
+   "title": "Reading varices at endoscopy",
+   "short": "Reading varices",
    "summary": "Small and large varices, red wale marks as a separate finding, and what insufflation does to the varix seen at endoscopy and to its transmural pressure.",
    "topic": "more",
-   "level": "core",
+   "level": "advanced",
    "minutes": 8,
    "slides": 7
   },
@@ -2165,7 +2165,7 @@ export const UI = {
    "short": "Gastric varices",
    "summary": "The Sarin classes, carvedilol before a first bleed, cyanoacrylate and TIPS after one, what balloon-occluded retrograde transvenous obliteration (BRTO) does to the portal pressure, and splenic vein thrombosis: EUS-guided coils and cyanoacrylate for the varix, then splenectomy cures it.",
    "topic": "more",
-   "level": "core",
+   "level": "advanced",
    "minutes": 9,
    "slides": 14
   },
@@ -2225,7 +2225,7 @@ export const UI = {
    "short": "Inside the lobule",
    "summary": "The lobule from portal tract to central vein, and the point in it where each disease adds resistance. Ends with what the wedged pressure reflects at each site.",
    "topic": "more",
-   "level": "advanced",
+   "level": "foundation",
    "minutes": 7,
    "slides": 10
   },
@@ -2255,7 +2255,7 @@ export const UI = {
    "short": "Presinusoidal PH",
    "summary": "Schistosomiasis and porto-sinusoidal vascular disorder (PSVD): varices and splenomegaly with normal liver stiffness and a normal HVPG, because the resistance is in the portal tracts.",
    "topic": "more",
-   "level": "core",
+   "level": "advanced",
    "minutes": 8,
    "slides": 12
   },
@@ -2271,7 +2271,7 @@ export const UI = {
   },
   {
    "id": "outflow",
-   "title": "After the sinusoids: central veins and the heart",
+   "title": "Congestion: SOS, the heart and the IVC",
    "short": "Postsinusoidal and posthepatic",
    "summary": "Sinusoidal obstruction syndrome, heart failure, constrictive pericarditis and an IVC web: hepatic venous outflow obstruction, and what hepatic venous catheterization and Doppler show in each.",
    "topic": "more",
@@ -2295,7 +2295,7 @@ export const UI = {
    "short": "Portal vein thrombosis",
    "summary": "Prehepatic resistance from PVT: acute thrombosis on Doppler, the normal HVPG and high PPG, cavernous transformation months later, and partial PVT in cirrhosis from diagnosis to 6 months of anticoagulation.",
    "topic": "more",
-   "level": "core",
+   "level": "advanced",
    "minutes": 10,
    "slides": 18
   },
@@ -2305,7 +2305,7 @@ export const UI = {
    "short": "Decompensation and recovery",
    "summary": "One patient over two years: CSPH, the first ascites, diuretics, then removal of the cause and recompensation. The portal pressure falls, but recompensation is not a cure.",
    "topic": "more",
-   "level": "advanced",
+   "level": "core",
    "minutes": 11,
    "slides": 13
   },
@@ -2361,7 +2361,7 @@ export const UI = {
   },
   {
    "id": "tipping",
-   "title": "What precipitates decompensation in compensated cirrhosis",
+   "title": "What tips compensated cirrhosis over",
    "short": "Precipitants of decompensation",
    "summary": "A man with CSPH can stay compensated for years, until a second hit precipitates decompensation: a liver injury, an infection or surgery. What each does, what dental care may prevent, and why no long-term antibiotic is started after the first decompensation only to prevent the next.",
    "topic": "more",
@@ -2385,7 +2385,7 @@ export const UI = {
    "short": "TIPS: indication to follow-up",
    "summary": "TIPS from the indication to the follow-up: preemptive, rescue, salvage and elective stents, who should be prepared or turned away, the placement and the PPG after it, the width, encephalopathy and its reduction, the follow-up Doppler, a stent that narrows, the DIPS and TIPS against balloon-occluded retrograde transvenous obliteration (BRTO). Ends on a table of what each state does to the PPG and the liver.",
    "topic": "more",
-   "level": "advanced",
+   "level": "core",
    "minutes": 24,
    "slides": 25
   },
@@ -2421,8 +2421,8 @@ export const UI = {
   },
   {
    "id": "two-lesions",
-   "title": "Two lesions, one circulation",
-   "short": "Two lesions, one circulation",
+   "title": "When the HVPG misleads",
+   "short": "When the HVPG misleads",
    "summary": "One man with cirrhosis and CSPH gets an occlusive portal vein clot, then constrictive pericarditis, then loses each lesion in turn. The clot raises the PPG and lowers the HVPG, congestion lowers both gradients, and together they pull the HVPG well under the CSPH line and leave the PPG where it began.",
    "topic": "more",
    "level": "advanced",

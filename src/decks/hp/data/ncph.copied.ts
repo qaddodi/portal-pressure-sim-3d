@@ -5,7 +5,7 @@ import { expandFactsIn } from '../../../clinical/expand.ts';
 
 const DECK_DATA: CopiedDeck = {
  "id": "ncph",
- "level": "core",
+ "level": "advanced",
  "title": "Presinusoidal portal hypertension",
  "minutes": 8,
  "objectives": [

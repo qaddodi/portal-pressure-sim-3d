@@ -5,7 +5,7 @@ import { expandFactsIn } from '../../clinical/expand.ts';
 
 const CAUSE_TREATED_DATA: CopiedDeck = {
  "id": "cause-treated",
- "level": "core",
+ "level": "advanced",
  "title": "Treating the cause",
  "minutes": 10,
  "summary": "Four patients whose cause is treated: hepatitis C cured early, hepatitis C cured with CSPH that persists, MASH cirrhosis with weight loss, and alcohol-associated cirrhosis after abstinence. LSM shows whether CSPH has resolved.",

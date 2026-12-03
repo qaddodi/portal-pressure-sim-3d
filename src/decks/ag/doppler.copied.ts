@@ -5,7 +5,7 @@ import { expandFactsIn } from '../../clinical/expand.ts';
 
 const DOPPLER_DATA: CopiedDeck = {
  "id": "doppler",
- "level": "core",
+ "level": "advanced",
  "title": "Doppler of the portal system",
  "minutes": 14,
  "summary": "What Doppler measures in the portal and hepatic veins, and how to read a waveform in order: direction, velocity, shape. Five cases to interpret before the answer, from hepatofugal portal flow to TIPS stenosis, then a table that compares them.",

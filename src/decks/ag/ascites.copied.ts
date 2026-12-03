@@ -5,7 +5,7 @@ import { expandFactsIn } from '../../clinical/expand.ts';
 
 const ASCITES_DATA: CopiedDeck = {
  "id": "ascites",
- "level": "advanced",
+ "level": "core",
  "title": "Ascites: why it forms and how it is treated",
  "minutes": 18,
  "summary": "How ascites forms in the sinusoids, what diagnostic paracentesis shows, and what each treatment does: large-volume paracentesis with albumin, diuretics and TIPS.",

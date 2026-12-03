@@ -5,7 +5,7 @@ import { expandFactsIn } from '../../clinical/expand.ts';
 
 const GASTRIC_VARICES_DATA: CopiedDeck = {
  "id": "gastric-varices",
- "level": "core",
+ "level": "advanced",
  "title": "Gastric varices",
  "minutes": 9,
  "summary": "The Sarin classes, carvedilol before a first bleed, cyanoacrylate and TIPS after one, what balloon-occluded retrograde transvenous obliteration (BRTO) does to the portal pressure, and splenic vein thrombosis: EUS-guided coils and cyanoacrylate for the varix, then splenectomy cures it.",

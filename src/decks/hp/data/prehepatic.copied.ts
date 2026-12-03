@@ -5,7 +5,7 @@ import { expandFactsIn } from '../../../clinical/expand.ts';
 
 const DECK_DATA: CopiedDeck = {
  "id": "prehepatic",
- "level": "core",
+ "level": "advanced",
  "title": "Portal vein thrombosis",
  "minutes": 10,
  "sections": [

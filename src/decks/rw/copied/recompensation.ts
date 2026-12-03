@@ -5,7 +5,7 @@ import { expandFactsIn } from '../../../clinical/expand.ts';
 
 const RECOMPENSATION_DATA: CopiedDeck = {
  "id": "recompensation",
- "level": "advanced",
+ "level": "core",
  "title": "Decompensation and recompensation",
  "minutes": 11,
  "objectives": [

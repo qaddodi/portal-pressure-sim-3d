@@ -5,7 +5,7 @@ import { expandFactsIn } from '../../clinical/expand.ts';
 
 const DAY_DATA: CopiedDeck = {
  "id": "day",
- "level": "core",
+ "level": "foundation",
  "title": "A day in the portal vein",
  "minutes": 6,
  "summary": "What changes the portal pressure within hours: a meal, a 1 L saline bolus and deep breathing, in one man with CSPH, and why liver stiffness is measured fasting.",

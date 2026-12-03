@@ -5,7 +5,7 @@ import { expandFactsIn } from '../../clinical/expand.ts';
 
 const CIRCULATION_DATA: CopiedDeck = {
  "id": "circulation",
- "level": "foundation",
+ "level": "core",
  "title": "The portal circulation",
  "minutes": 8,
  "summary": "The normal portal circulation, from the splanchnic bed to the right atrium. Ends with the definition of portal hypertension.",

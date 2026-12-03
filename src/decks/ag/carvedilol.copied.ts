@@ -5,7 +5,7 @@ import { expandFactsIn } from '../../clinical/expand.ts';
 
 const CARVEDILOL_DATA: CopiedDeck = {
  "id": "carvedilol",
- "level": "advanced",
+ "level": "core",
  "title": "Carvedilol, from the first visit to stopping",
  "minutes": 12,
  "summary": "Carvedilol through every stage: why not before CSPH, when to start it, who can forgo screening endoscopy, when to reduce or hold it and when to restart it, EVL after a bleed, a TIPS, and the HVPG that lets it stop.",

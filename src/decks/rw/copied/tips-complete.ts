@@ -5,7 +5,7 @@ import { expandFactsIn } from '../../../clinical/expand.ts';
 
 const TIPS_COMPLETE_DATA: CopiedDeck = {
  "id": "tips-complete",
- "level": "advanced",
+ "level": "core",
  "title": "TIPS: indication to follow-up",
  "minutes": 24,
  "objectives": [

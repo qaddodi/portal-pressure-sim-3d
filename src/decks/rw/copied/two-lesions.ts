@@ -6,7 +6,7 @@ import { expandFactsIn } from '../../../clinical/expand.ts';
 const TWO_LESIONS_DATA: CopiedDeck = {
  "id": "two-lesions",
  "level": "advanced",
- "title": "Two lesions, one circulation",
+ "title": "When the HVPG misleads",
  "minutes": 10,
  "objectives": [
   "Predict how an occlusive portal vein clot changes the HVPG and the PPG in cirrhosis",
@@ -440,7 +440,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
   }
  ],
  "topic": "more",
- "short": "Two lesions, one circulation",
- "head": "Two lesions"
+ "short": "When the HVPG misleads",
+ "head": "HVPG misleads"
 };
 export const TWO_LESIONS: CopiedDeck = expandFactsIn(TWO_LESIONS_DATA);

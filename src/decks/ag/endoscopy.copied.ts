@@ -5,8 +5,8 @@ import { expandFactsIn } from '../../clinical/expand.ts';
 
 const ENDOSCOPY_DATA: CopiedDeck = {
  "id": "endoscopy",
- "level": "core",
- "title": "The varix changes when you insufflate",
+ "level": "advanced",
+ "title": "Reading varices at endoscopy",
  "minutes": 8,
  "summary": "Small and large varices, red wale marks as a separate finding, and what insufflation does to the varix seen at endoscopy and to its transmural pressure.",
  "objectives": [
@@ -29,7 +29,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
   ]
  ],
  "topic": "more",
- "short": "The varix and insufflation",
+ "short": "Reading varices",
  "head": "Insufflation",
  "slides": [
   {

@@ -5,7 +5,7 @@ import { expandFactsIn } from '../../../clinical/expand.ts';
 
 const DECK_DATA: CopiedDeck = {
  "id": "lobule",
- "level": "advanced",
+ "level": "foundation",
  "title": "Inside the lobule: the site of each disease",
  "minutes": 9,
  "sections": [

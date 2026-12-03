@@ -6,7 +6,7 @@ import { expandFactsIn } from '../../../clinical/expand.ts';
 const DECK_DATA: CopiedDeck = {
  "id": "outflow",
  "level": "advanced",
- "title": "After the sinusoids: central veins and the heart",
+ "title": "Congestion: SOS, the heart and the IVC",
  "minutes": 14,
  "sections": [
   [
