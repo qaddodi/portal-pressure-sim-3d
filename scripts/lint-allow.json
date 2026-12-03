@@ -4,6 +4,7 @@
   "chained-step": 0,
   "raw-time": 20,
   "layout-read": 180,
+  "reduced-motion-read": 0,
   "unsafe-cast": 313,
   "render-order-literal": 0,
   "stencil-bit-literal": 0,
@@ -29,6 +30,5 @@
   "track-through-scrub": 0,
   "close-icon": 0,
   "over-time-pane": 0,
-  "guessed-text-width": 0,
-  "reduced-motion-read": 0
+  "guessed-text-width": 0
 }
