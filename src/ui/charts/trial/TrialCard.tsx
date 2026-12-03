@@ -1,20 +1,17 @@
 import { Chart } from '../Chart.tsx';
 import { trialOf, fitWords, type Fit, type TrialPressure } from './model.ts';
 import { trialFrame, pressureFrame } from './frame.ts';
-import { useUi } from '../../ui-store.ts';
 import '../charts.css';
 
-/** One landmark trial (tool kind 'trial', id): arms and their shares, the trial's own effect, and (on a slide) whether the slide's patient fits it. */
-export function TrialCard({ id, fit = null, head = true, pressure = null }: { id: string; fit?: Fit | null; head?: boolean; pressure?: TrialPressure | null }) {
+/** One landmark trial (tool kind 'trial', id), D1 (docs/approved/trial-card.md): Patients, Treatment, Outcome, each arm's share giant over its bar, the result,
+ *  and (on a slide) whether the slide's patient would have qualified. The same drawing on every size; the trial's name is the card's own header (talk/tool-title.ts). */
+export function TrialCard({ id, fit = null, head = true }: { id: string; fit?: Fit | null; head?: boolean }) {
   const t = trialOf(id);
-  const phoneNow = useUi((s) => s.device === 'phone-portrait' || s.device === 'phone-landscape');
-  // (the trial's name is the card's own header on every size, talk/tool-title.ts, so the drawing never repeats it; the phone's short layout also drops the bars)
-  const phone = head && phoneNow;
-  const deps = [id, fitWords(fit), head, phone, pressure?.from ?? null, pressure?.to ?? null];
+  const deps = [id, fitWords(fit), head];
   if (!t) return null;
   return (
     <div className="pz-trial">
-      <Chart tag="chart:trial" deps={deps} label={t.name} build={(c) => trialFrame(t, fit, c, { head, compact: phone, pressure, name: false })} />
+      <Chart tag="chart:trial" deps={deps} label={t.name} build={(c) => trialFrame(t, fit, c, { head })} />
     </div>
   );
 }

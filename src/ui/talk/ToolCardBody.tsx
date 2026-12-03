@@ -186,10 +186,10 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
     case 'flows': return <FlowsCard of={tool.of === 'inflow' ? 'inflow' : 'portal'} input={flowsInputOf(fp as never)} healthy={flowsInputOf(healthy as never)} />;
     case 'plane': return <PlaneCard plane={tool.plane as never} ring={fp as never} stops={trailStops(tool.trail as never, fpOf as never) ?? undefined} />;
     case 'trial': {
-      // (the HVPG scale of a beta-blocker slide: the slide's own HVPG, and the one its change started from; with no trial id it stands alone)
-      const pressure = tool.pressure ? { from: num(refOf(cs, i, copied.slides as CopiedSlide[], fpOf, stateOf)?.hvpg), to: num(fp?.hvpg) } : null;
-      if (typeof tool.id !== 'string') return pressure ? <PressureCard pressure={pressure} /> : null;
-      return <TrialCard id={tool.id} pressure={pressure} fit={fitFor(tool, fp, params, fpOf, results, copied.slides as CopiedSlide[])} head />;
+      // A trial card never carries the HVPG scale (Mohammad, 3 Dec 2026, Varices 9: "wtf is that HVPG bar"; the slide's HVPG is in the header row). The scale stands
+      // alone on a beta-blocker slide with no trial (the Treatment talk): the slide's own HVPG, and the one its change started from.
+      if (typeof tool.id === 'string') return <TrialCard id={tool.id} fit={fitFor(tool, fp, params, fpOf, results, copied.slides as CopiedSlide[])} head />;
+      return tool.pressure ? <PressureCard pressure={{ from: num(refOf(cs, i, copied.slides as CopiedSlide[], fpOf, stateOf)?.hvpg), to: num(fp?.hvpg) }} /> : null;
     }
     case 'flowtime': return <FlowTime fpOf={fpOf} deck={deck} slide={slide} i={i} tool={tool} trail={(results?.[i]?.trail as never) ?? null} before={(tool.delta ?? (cs as Rec).delta) != null ? flowStartOf(tool.clock === 'days' && !cs.preset, i > 0 ? fpOf((copied.slides as CopiedSlide[])[stateOf[i - 1]!]!.id) : null, refOf(cs, i, copied.slides as CopiedSlide[], fpOf, stateOf)) : null} />;
     case 'saag': return <SaagCard rows={(((tool.of ?? cs.of) as unknown[] | undefined) ?? []).map((o) => { const x = (typeof o === 'string' ? { id: o } : o) as { id?: string; name?: string; title?: string; short?: string }; return { id: x.id, name: x.name ?? x.title ?? deck.slides.find((s) => s.id === x.id)?.title ?? x.id ?? '', short: x.short, f: x.id ? (fpOf(x.id) as never) : null }; })} extra={(tool.extra as never) ?? []} own={(tool.own as string | undefined) ?? null} room={room} />;

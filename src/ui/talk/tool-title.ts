@@ -29,7 +29,8 @@ const EXT: Record<string, { title: (t: T, s?: S) => string; short: (t: T) => str
   fluid: { title: (t) => (t?.window ? 'Fluid balance' : 'Fluid balance: lymph formation and drainage'), short: () => 'Fluid balance' },
   stent: { title: (t) => stentTitle(t), short: (t) => (Array.isArray(t?.show) && !t.show.includes('lumen') ? 'Pressure loss' : 'Stent') },              // ext-stent.js
   path: { title: (t) => t?.title || (PATHS as any)[knownOf(t?.of)].label, short: (t) => t?.short || (PATHS as any)[knownOf(t?.of)].short },             // ext-teaching.js
-  trial: { title: (t) => trialOf(t?.id)?.name || 'Trial', short: (t) => trialOf(t?.id)?.name || 'Trial' },
+  // (the trial's short name, so the header stays one row: "Early TIPS 2010", not "Early TIPS after variceal bleeding"; Mohammad, 3 Dec 2026)
+  trial: { title: (t) => trialOf(t?.id)?.short || 'Trial', short: (t) => trialOf(t?.id)?.short || 'Trial' },
   saag: { title: (t) => t?.title || 'SAAG and ascitic protein', short: (t) => t?.short || 'SAAG' },
   forest: { title: (t) => t?.title || 'The trials on one scale', short: (t) => t?.short || 'Trials' },
   reading: { title: (t, s) => t?.title || readingTitle(s?.procedure ?? t?.of), short: (t) => t?.short || 'Tracing' },

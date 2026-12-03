@@ -8,7 +8,7 @@ import { tok, mix, param, em, own } from './dsl.js';
 
 /** look → [weight, size in em of the host's size]: the trial card's words. */
 export const TYPE = {
-  'trial.name': [600, 1.25], 'trial.src': [500, 1], 'trial.v': [500, 1], 'trial.lab': [500, 1], 'trial.pct': [600, 2.5], 'trial.n': [500, 1],
+  'trial.name': [600, 1.25], 'trial.src': [500, 1], 'trial.v': [500, 1], 'trial.lab': [500, 1], 'trial.pct': [600, 2.5], 'trial.big': [600, 4.75], 'trial.n': [500, 1],
   'trial.eff': [600, 1.08], 'trial.note': [500, 1], 'trial.warn': [600, 1], 'trialfit.t': [500, 1.08],
 };
 const word = (look, fill) => ({ base: { weight: TYPE[look][0], size: em(TYPE[look][1]), fill } });
@@ -23,6 +23,8 @@ export const TRIAL = {
   'trial.lab': word('trial.lab', tok('text')),
   'trial.key': { base: { fill: mix('srgb', param('tone'), 72, 'transparent') } },
   'trial.pct': { base: { weight: TYPE['trial.pct'][0], size: em(TYPE['trial.pct'][1]), fill: tok('text'), letterSpacing: own(-0.03) } },
+  // (D1, Mohammad, 3 Dec 2026: "numbers more dramatic") each arm's share, giant, over its heavy bar
+  'trial.big': { base: { weight: TYPE['trial.big'][0], size: em(TYPE['trial.big'][1]), fill: tok('text'), letterSpacing: own(-0.03) } },
   'trial.n': word('trial.n', tok('text-3')),
   // The 0 to 100% track behind an arm's bar, and the bar itself in the arm's colour
   'trial.track': { base: { fill: mix('srgb', tok('text'), 10, 'transparent') } },

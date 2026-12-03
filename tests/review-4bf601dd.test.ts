@@ -6,7 +6,8 @@ import { readingsOf } from '../src/decks/hp/readings-of.ts';
 
 test('the fit line says "this patient: albumin 3.6 g/dL", not "Albumin"', () => {
   const w = fitWords({ verdict: 'no', rows: [{ state: 'no', rule: 'Serum albumin <3.0 g/dL', value: 'Albumin 3.6 g/dL' }] } as never);
-  assert.equal(w, 'Does not fit: serum albumin <3.0 g/dL (this patient: albumin 3.6 g/dL)');
+  // (D1, 3 Dec 2026: "This patient would not qualify", the value still in lower case)
+  assert.equal(w, 'This patient would not qualify: albumin 3.6 g/dL');
 });
 
 test('a slide whose state is in (live or baked) prints its own numbers, never the live figure\'s headline ones (Ten years 12 "recurred to …", Cause treated 8 "HVPG of 11.1" against 14.3)', () => {

@@ -1,7 +1,7 @@
 // The trial card as data (ported from the 2D app's tool-trial.js): one landmark trial, laid out at a width and a base type size. Pure: the same trial,
 // width, size and fit always give the same drawing. The trial records and the fit rules are copied from the 2D app by the retired copy script.
 import { TRIALS, type Trial, type TrialArm } from './trials.generated.ts';
-import { fitsWords, groupOf, lcFirst, possiblyWords } from './trial-fit.generated.js';
+import { lcFirst } from './trial-fit.generated.js';
 import type { Measure } from '../flows/layout.ts';
 
 export { fitTrial, metricsOfFp } from './trial-fit.generated.js';
@@ -17,7 +17,7 @@ export interface Fit { verdict: 'fits' | 'no' | 'unknown'; rows?: { rule?: strin
 
 /** look → [weight, size in em of the base size] (the 2D chart-looks/trial.js TYPE table: one table the layout measures with, so what is measured is what is drawn). */
 export const TYPE: Record<string, readonly [number, number]> = {
-  'trial.name': [600, 1.25], 'trial.src': [500, 1], 'trial.v': [500, 1], 'trial.lab': [500, 1], 'trial.pct': [600, 2.5], 'trial.n': [500, 1],
+  'trial.name': [600, 1.25], 'trial.src': [500, 1], 'trial.v': [500, 1], 'trial.lab': [500, 1], 'trial.pct': [600, 2.5], 'trial.big': [600, 4.75], 'trial.n': [500, 1],
   'trial.eff': [600, 1.08], 'trial.note': [500, 1], 'trial.warn': [600, 1], 'trialfit.t': [500, 1.08],
 };
 export const TONE: Record<string, string> = { treat: 's1', control: 'text-3' };
@@ -65,17 +65,19 @@ export function sameTime(endpoint: string, followUp: string): boolean {
 /** What was counted, and for how long: "Decompensation or death, median 37 months". */
 export const endpointOf = (t: Trial) => (t.followUp && !sameTime(t.endpoint, t.followUp) ? `${t.endpoint}, ${lcFirst(t.followUp)}` : t.endpoint);
 
-/** The fit line's words for fitTrial's answer, or null when there is none. */
+/** The line about the slide's patient, in clinical words and never about the model (Mohammad, 3 Dec 2026: "I don't like mentioning the model in those cards"):
+ *  "This patient would qualify", or "This patient would not qualify: HVPG 16.0" (the patient's own value for the first rule that keeps them out). null when it
+ *  cannot be answered (a rule the slide cannot check is open): the card then says nothing about the patient. */
 export function fitWords(fit: Fit | null | undefined): string | null {
   if (!fit) return null;
-  if (fit.verdict === 'fits') return fitsWords(fit);
-  if (fit.verdict === 'no') {
-    const r = (fit.rows ?? []).find((x) => x?.state === 'no');
-    if (!r?.rule) return 'Does not fit';
-    const v = typeof r.value === 'string' || Number.isFinite(r.value as number) ? ` (this patient: ${typeof r.value === 'string' ? lcFirst(r.value) : r.value})` : '';
-    return `Does not fit: ${lcFirst(String(r.rule))}${v}`;
-  }
-  return groupOf(fit) === 'possible' ? possiblyWords(fit) : 'Cannot tell from the model';
+  if (fit.verdict === 'fits') return 'This patient would qualify';
+  if (fit.verdict !== 'no') return null;
+  const r = (fit.rows ?? []).find((x) => x?.state === 'no');
+  const v = typeof r?.value === 'string' ? r.value : Number.isFinite(r?.value as number) ? String(r!.value) : '';
+  // (the value as the patient's reading: "HVPG 16.0" (its unit left to the Patients line), "Large varices, 6.0 mm"; a bare value ("A") names its rule too)
+  const said = v.replace(/ mmHg$/, '').replace(/^(Small|Medium|Large)\b/, '$1 varices');
+  if (!said) return 'This patient would not qualify';
+  return /[a-z]{2}/i.test(said) ? `This patient would not qualify: ${lcFirst(said)}` : `This patient would not qualify: ${lcFirst(String(r?.rule ?? ''))} (this patient: ${said})`;
 }
 export interface TText { x: number; y: number; t: string; look: string; anchor: 'start' | 'middle' | 'end' }
 export interface TRect { x: number; y: number; w: number; h: number; r: number; look: string; tone?: string }
@@ -84,12 +86,7 @@ export interface TrialLayout { texts: TText[]; rects: TRect[]; paths: TPath[]; H
 /** The HVPG scale over a trial's arms (owner, 29 Nov: the carvedilol slide): the slide's own HVPG before and now, against the CSPH line. null: no reading yet. */
 export interface TrialPressure { from: number | null; to: number | null }
 export const PRESSURE_MAX = 16, CSPH_MMHG = 10;
-export interface TrialOpts {
-  head?: boolean; zero?: boolean; compact?: boolean; pressure?: TrialPressure | null;
-  /** false: no trial name over the source line. A slide's data card names the trial in its own header (talk/tool-title.ts),
-   *  so its body never says it again (Mohammad, 3 Dec 2026: "PREDESCI" twice). */
-  name?: boolean;
-}
+export interface TrialOpts { head?: boolean; zero?: boolean }
 
 /** The HVPG scale alone (owner, 29 Nov): a scale from 0 to 16 mmHg with the CSPH line at 10, the fall from the earlier HVPG to this one as a band, the two numbers and the percent fall.
  *  rule: a hairline under it, where a trial's arms follow. Drawn from the slide's own readings, so it moves with the slide's controls. */
@@ -124,10 +121,11 @@ export function pressureLayout(pressure: TrialPressure, W: number, f: number, me
   return { texts, rects, paths, H: Math.ceil(y) };
 }
 
-/** The card's drawing for trial t at width W and base type size f. head false: no name or source line (the Tests card's open trial). zero: every bar at no width (the
- *  drawing a grow starts from). compact: the phone's card, the two large numbers carry the arms without their bars or their people. */
-export function trialLayout(t: Trial, W: number, f: number, meas: Measure, fit: Fit | null = null,
-  { head = true, zero = false, compact = false, pressure = null, name = true }: TrialOpts = {}): TrialLayout {
+/** The card's drawing for trial t at width W and base type size f (D1, Mohammad, 3 Dec 2026, docs/approved/trial-card.md): three labelled lines (Patients, Treatment,
+ *  Outcome), each arm's share giant over a heavy bar (side by side where they fit, else one under the other, never smaller), the result in plain words, the line about
+ *  the slide's patient, and the journal and year. head false: no journal line (the Tests pane's open trial, which names its source itself). zero: every bar at no
+ *  width (the drawing a grow starts from). The slide's data card names the trial in its own header (talk/tool-title.ts), so the drawing never names it. */
+export function trialLayout(t: Trial, W: number, f: number, meas: Measure, fit: Fit | null = null, { head = true, zero = false }: TrialOpts = {}): TrialLayout {
   const texts: TText[] = [], rects: TRect[] = [], paths: TPath[] = [];
   const px = (look: string) => TYPE[look]![1] * f, wt = (look: string) => TYPE[look]![0], lh = (look: string) => px(look) * 1.32;
   const mt = (s: string, look: string) => meas(s, px(look), wt(look));
@@ -139,78 +137,75 @@ export function trialLayout(t: Trial, W: number, f: number, meas: Measure, fit: 
     y += L.length * lh(look);
     return L;
   };
-  if (pressure && pressure.to != null) {
-    const pb = pressureLayout(pressure, W, f, meas, true);
-    texts.push(...pb.texts); rects.push(...pb.rects); paths.push(...pb.paths); y = pb.H;
+  const words = t.card;
+  // Patients, Treatment, Outcome: the label in its own column where the words keep room beside it, else over its words
+  const LABELS = [['Patients', words.patients], ['Treatment', words.treatment], ['Outcome', words.outcome]] as const;
+  const lw = Math.max(...LABELS.map(([l]) => mt(l, 'trial.src'))) + f * 0.9, beside = W - lw >= f * 12;
+  for (const [l, v] of LABELS) {
+    const top = y;
+    if (beside) { lines(v, 'trial.v', ALL_LINES, lw); say(0, top + px('trial.src'), l, 'trial.src'); }
+    else { lines(l, 'trial.src', ALL_LINES); lines(v, 'trial.v', ALL_LINES); }
+    y += f * 0.3;
   }
-  if (head) {
-    if (!compact && name) { lines(t.name, 'trial.name', ALL_LINES); y += f * 0.15; }
-    lines(`${trialSource(t)} · ${t.n} randomized`, 'trial.src', ALL_LINES);
-    y += f * 0.35;
-  }
-  lines(compact && t.km ? `${endpointOf(t)} (Kaplan–Meier)` : endpointOf(t), 'trial.v', ALL_LINES);
-  y += f * 0.9;
-  const arms = t.arms, n = arms.length, cg = f * 1.2, cw = (W - cg * (n - 1)) / n, N = px('trial.pct'), L = px('trial.lab');
-  const ks = Math.round(L * 0.62), kx = ks + f * 0.45, bh = Math.max(6, Math.round(f * 0.55)), pct = (a: TrialArm) => `${a.rate}%`;
-  const bar = (a: TrialArm, by: number) => {
-    rects.push({ x: 0, y: by, w: W, h: bh, r: bh / 2, look: 'trial.track' });
-    const w = zero ? 0 : (W * a.rate) / 100;
-    if (w > 0 || (zero && a.rate > 0)) rects.push({ x: 0, y: by, w, h: bh, r: Math.min(bh, w) / 2, look: 'trial.bar', tone: TONE[a.side] || 'text-3' });
+  y += f * 0.4;
+  const arms = t.arms, N = px('trial.big'), thick = Math.round(f), br = Math.min(thick / 2, f * 0.25), pct = (a: TrialArm) => `${a.rate}%`;
+  const bar = (a: TrialArm, x: number, by: number, w: number) => {
+    rects.push({ x, y: by, w, h: thick, r: br, look: 'trial.track' });
+    const bw = zero ? 0 : Math.max(thick, (w * a.rate) / 100);
+    rects.push({ x, y: by, w: bw, h: thick, r: Math.min(br, bw / 2), look: 'trial.bar', tone: TONE[a.side] || 'text-3' });
   };
-  const people = (a: TrialArm) => !compact && !!a.n;
-  // an arm's name as drawn: in full where its column holds it, else the arm's own short name ("LVP"); null: neither fits, the arms stack
-  const nameOf = (a: TrialArm) => [a.label, a.short].find((s) => s && mt(s, 'trial.lab') + kx <= cw) ?? null;
-  const side = n <= 3 && arms.every((a) => nameOf(a) != null && mt(pct(a), 'trial.pct') <= cw && (!people(a) || mt(`n = ${a.n}`, 'trial.n') <= cw));
-  if (side) {
-    let foot = y;
-    arms.forEach((a, i) => {
-      const x = i * (cw + cg), tone = TONE[a.side] || 'text-3';
-      rects.push({ x, y: y + L * 0.32, w: ks, h: ks, r: ks * 0.25, look: 'trial.key', tone });
-      say(x + kx, y + L, nameOf(a)!, 'trial.lab');
-      const nb = y + lh('trial.lab') + f * 0.2 + N * 0.76;
-      say(x, nb, pct(a), 'trial.pct');
-      let b = nb;
-      if (people(a)) { b = nb + f * 0.45 + px('trial.n'); say(x, b, `n = ${a.n}`, 'trial.n'); }
-      foot = Math.max(foot, b + f * 0.3);
-    });
-    y = foot + f * 0.6;
-    if (compact) y -= f * 0.4;
-    else for (const a of arms) { bar(a, y); y += bh + f * 0.4; }
+  if (!arms.length) {
+    // (no result per arm: the result is the card, "No difference" large, then what it is about)
+    y += f * 0.3;
+    const P = px('trial.pct');
+    for (const l of wrapWords(words.big ?? 'No difference', W, P, wt('trial.pct'), meas, ALL_LINES)) { say(0, y + P * 0.8, l, 'trial.pct'); y += P * 1.05; }
+    y += f * 0.1;
   } else {
-    for (const a of arms) {
-      lines(a.label, 'trial.lab', ALL_LINES);
-      const nb = y + f * 0.2 + N * 0.76;
-      say(0, nb, pct(a), 'trial.pct');
-      if (people(a)) say(mt(pct(a), 'trial.pct') + f * 0.6, nb, `n = ${a.n}`, 'trial.n');
-      y = nb + f * 0.55;
-      if (!compact) { bar(a, y); y += bh; }
-      y += f * 0.8;
+    const n = arms.length, cg = f * 1.6, cw = (W - cg * (n - 1)) / n;
+    // an arm's name as drawn: in full where its column holds it, else its own short name ("LVP"); null: neither fits, the arms go one under the other
+    const nameIn = (a: TrialArm, w: number) => [a.label, a.short].find((s) => s && mt(s, 'trial.lab') <= w) ?? null;
+    const side = n > 1 && arms.every((a) => nameIn(a, cw) != null && meas(pct(a), N, wt('trial.big')) <= cw);
+    if (side) {
+      arms.forEach((a, i) => {
+        const x = i * (cw + cg);
+        say(x, y + px('trial.lab'), nameIn(a, cw)!, 'trial.lab');
+        say(x, y + lh('trial.lab') + N * 0.82, pct(a), 'trial.big');
+        bar(a, x, y + lh('trial.lab') + N * 0.82 + f * 0.8, cw);
+      });
+      y += lh('trial.lab') + N * 0.82 + f * 0.8 + thick;
+    } else {
+      arms.forEach((a, i) => {
+        if (i) y += f * 1.1;
+        lines(a.label, 'trial.lab', ALL_LINES);
+        say(0, y + N * 0.82, pct(a), 'trial.big');
+        bar(a, 0, y + N * 0.82 + f * 0.8, W);
+        y += N * 0.82 + f * 0.8 + thick;
+      });
     }
-    y -= f * 0.4;
+    y += f * 0.6;
   }
-  if (t.km && !compact) { y += f * 0.1; lines('Rates are Kaplan–Meier estimates', 'trial.src', 1); }
-  const eff = effectOf(t);
-  if (eff) { y += f * 0.5; lines(eff, 'trial.eff', ALL_LINES); }
-  if (t.note) { y += f * 0.3; lines(t.note, 'trial.note', ALL_LINES); }
+  lines(words.result, 'trial.name', ALL_LINES);
   if (t.status !== 'checked') { y += f * 0.3; lines(UNCHECKED, 'trial.warn', 1); }
   const fw = fitWords(fit);
   if (fw) {
-    y += f * 0.9;
+    y += f * 0.8;
     const d = Math.round(px('trialfit.t') * 1.15), tx = d + f * 0.55, top = y;
     const L0 = lines(fw, 'trialfit.t', ALL_LINES, tx);
     const cy = top + (L0.length > 1 ? lh('trialfit.t') / 2 : (y - top) / 2) + px('trialfit.t') * 0.04, r = d / 2, cx = r;
     rects.push({ x: 0.75, y: cy - r + 0.75, w: d - 1.5, h: d - 1.5, r: r - 0.75, look: 'trialfit.ring' });
     const q = r * 0.36;
-    // a cross (does not fit), a tick (fits) or a dash (cannot tell), each one stroke or two
-    if (fit!.verdict === 'no') { paths.push({ pts: [cx - q, cy - q, cx + q, cy + q], look: 'trialfit.x' }, { pts: [cx + q, cy - q, cx - q, cy + q], look: 'trialfit.x' }); }
-    else paths.push({ pts: fit!.verdict === 'fits' ? [cx - r * 0.34, cy + r * 0.02, cx - r * 0.08, cy + r * 0.28, cx + r * 0.36, cy - r * 0.24] : [cx - q, cy, cx + q, cy], look: 'trialfit.x' });
+    // a cross (would not qualify) or a tick (would qualify)
+    if (fit!.verdict === 'no') paths.push({ pts: [cx - q, cy - q, cx + q, cy + q], look: 'trialfit.x' }, { pts: [cx + q, cy - q, cx - q, cy + q], look: 'trialfit.x' });
+    else paths.push({ pts: [cx - r * 0.34, cy + r * 0.02, cx - r * 0.08, cy + r * 0.28, cx + r * 0.36, cy - r * 0.24], look: 'trialfit.x' });
     y = Math.max(y, cy + r);
   }
+  if (head) { y += f * 0.6; lines(`${t.journal} ${t.year}`, 'trial.src', ALL_LINES); }
   return { texts, rects, paths, H: Math.ceil(y + f * 0.35) };
 }
 
-/** The card's spoken summary (and whether the patient fits). */
+/** The card's spoken summary: the four lines, each arm's share, the line about the patient, the source. */
 export function trialWords(t: Trial, fit: Fit | null = null): string {
-  const eff = effectOf(t), fw = fitWords(fit);
-  return `${t.name}, ${trialSource(t)}. ${t.setting}. ${t.endpoint}: ${t.arms.map((a) => `${a.label} ${a.rate}%`).join(', ')}${t.km ? ' (Kaplan–Meier)' : ''}.${eff ? ` ${eff}.` : ''}${fw ? ` ${fw}.` : ''}${t.status === 'checked' ? '' : ` ${UNCHECKED}.`}`;
+  const c = t.card, fw = fitWords(fit), arms = t.arms.map((a) => `${a.label} ${a.rate}%`).join(', ');
+  return `${t.short}. Patients: ${c.patients}. Treatment: ${c.treatment}. Outcome: ${c.outcome}.${arms ? ` ${arms}.` : ''} ${c.big ? `${c.big}: ${lcFirst(c.result)}` : c.result}.`
+    + `${fw ? ` ${fw}.` : ''} ${trialSource(t)}.${t.status === 'checked' ? '' : ` ${UNCHECKED}.`}`;
 }

@@ -451,8 +451,8 @@ const VARICES_DATA: CopiedDeck = {
    },
    "data": "tiles",
    "tiles": [
-    "map",
-    "hr"
+    "hvpg",
+    "map"
    ],
    "key": [
     "hvpgFall"

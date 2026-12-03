@@ -2,12 +2,21 @@
 export interface TrialArm { label: string; short?: string; rate: number; n?: number; events?: number; side: 'treat' | 'control' }
 export interface TrialRatio { kind: 'HR' | 'OR' | 'RR'; est: number; lo: number; hi: number; of: string; vs?: string }
 export interface TrialEntry { rule: string; test: string | null; value?: number; minor?: boolean; context?: boolean }
-export interface Trial { id: string; name: string; short: string; group: 'decomp' | 'bleed' | 'ascites' | 'kidney' | 'infection' | 'he'; journal: string; year: number; firstAuthor: string; pmid: string | null; doi: string | null; n: number; setting: string; followUp: string | null; endpoint: string; better: 'lower' | 'higher'; arms: TrialArm[]; km?: boolean; effect: string | null; ratios: TrialRatio[]; bav: string[]; entry: TrialEntry[]; note: string | null; verified: string; status: 'checked' | 'unchecked'; [extra: string]: unknown }
+/** What a trial's card says (D1, Mohammad, 3 Dec 2026): who was enrolled, what was given against what, what was counted and for how long,
+ *  the result in plain words; `big`: the large words of a trial with no per-arm result (MACHT: "No difference"). */
+export interface TrialCardWords { patients: string; treatment: string; outcome: string; result: string; big?: string }
+export interface Trial { id: string; name: string; short: string; card: TrialCardWords; group: 'decomp' | 'bleed' | 'ascites' | 'kidney' | 'infection' | 'he'; journal: string; year: number; firstAuthor: string; pmid: string | null; doi: string | null; n: number; setting: string; followUp: string | null; endpoint: string; better: 'lower' | 'higher'; arms: TrialArm[]; km?: boolean; effect: string | null; ratios: TrialRatio[]; bav: string[]; entry: TrialEntry[]; note: string | null; verified: string; status: 'checked' | 'unchecked'; [extra: string]: unknown }
 export const TRIALS: Record<string, Trial> = {
  "predesci": {
   "id": "predesci",
   "name": "PREDESCI",
   "short": "PREDESCI",
+  "card": {
+   "patients": "Compensated cirrhosis with CSPH and no high-risk varices",
+   "treatment": "Beta-blocker (propranolol or carvedilol) vs placebo",
+   "outcome": "Decompensation or death, median 3 years",
+   "result": "Fewer decompensated, mostly less ascites (hazard ratio 0.51)"
+  },
   "group": "decomp",
   "journal": "Lancet",
   "year": 2019,
@@ -87,6 +96,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "groszmann",
   "name": "Timolol to prevent varices",
   "short": "Timolol 2005",
+  "card": {
+   "patients": "Cirrhosis with HVPG ≥6 mmHg, no varices yet",
+   "treatment": "Timolol vs placebo",
+   "outcome": "New varices or variceal bleeding, median 4.6 years",
+   "result": "No difference; more side effects on timolol"
+  },
   "group": "bleed",
   "journal": "N Engl J Med",
   "year": 2005,
@@ -144,6 +159,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "tripathi",
   "name": "Carvedilol or band ligation for a first bleed",
   "short": "Carvedilol vs EVL 2009",
+  "card": {
+   "patients": "Grade II or larger varices, never bled",
+   "treatment": "Carvedilol vs band ligation",
+   "outcome": "First variceal bleed, median 20 months",
+   "result": "Fewer first bleeds on carvedilol (relative hazard 0.41)"
+  },
   "group": "bleed",
   "journal": "Hepatology",
   "year": 2009,
@@ -209,6 +230,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "shah",
   "name": "Carvedilol or band ligation, primary prophylaxis",
   "short": "Carvedilol vs EVL 2014",
+  "card": {
+   "patients": "Varices needing primary prophylaxis",
+   "treatment": "Carvedilol vs band ligation",
+   "outcome": "First variceal bleed, about 13 months",
+   "result": "No difference (too small to tell)"
+  },
   "group": "bleed",
   "journal": "J Hepatol",
   "year": 2014,
@@ -266,6 +293,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "calibre",
   "name": "CALIBRE",
   "short": "CALIBRE",
+  "card": {
+   "patients": "Medium or large varices, never bled",
+   "treatment": "Carvedilol vs band ligation",
+   "outcome": "First variceal bleed, 1 year",
+   "result": "No difference (stopped early, too small to tell)"
+  },
   "group": "bleed",
   "journal": "Aliment Pharmacol Ther",
   "year": 2025,
@@ -359,6 +392,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "cavarly",
   "name": "CAVARLY",
   "short": "CAVARLY",
+  "card": {
+   "patients": "Child–Pugh B or C, high-risk varices, never bled",
+   "treatment": "Carvedilol plus band ligation vs band ligation vs carvedilol",
+   "outcome": "First variceal bleed, 1 year",
+   "result": "Fewest bleeds with both (hazard ratio 0.37 against band ligation)"
+  },
   "group": "bleed",
   "journal": "Gut",
   "year": 2024,
@@ -462,6 +501,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "earlytips",
   "name": "Early TIPS after variceal bleeding",
   "short": "Early TIPS 2010",
+  "card": {
+   "patients": "Variceal bleed at high risk: Child–Pugh C, or B still bleeding at endoscopy",
+   "treatment": "TIPS within 72 hours vs drugs plus band ligation",
+   "outcome": "Alive at 1 year",
+   "result": "More alive at 1 year with early TIPS"
+  },
   "group": "bleed",
   "journal": "N Engl J Med",
   "year": 2010,
@@ -528,6 +573,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "lvtips",
   "name": "Early TIPS, covered stents",
   "short": "Early TIPS 2019",
+  "card": {
+   "patients": "Child–Pugh B or C with a variceal bleed",
+   "treatment": "Early covered TIPS vs drugs plus band ligation",
+   "outcome": "Alive without transplant, 1 year",
+   "result": "More alive with early TIPS (hazard ratio 0.50)"
+  },
   "group": "bleed",
   "journal": "Lancet Gastroenterol Hepatol",
   "year": 2019,
@@ -602,6 +653,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "monescillo",
   "name": "Early TIPS when the HVPG is 20 or more",
   "short": "HVPG-guided TIPS 2004",
+  "card": {
+   "patients": "Variceal bleed with an HVPG ≥20 mmHg",
+   "treatment": "TIPS within 24 hours vs standard care",
+   "outcome": "Treatment failure",
+   "result": "Fewer failures with early TIPS"
+  },
   "group": "bleed",
   "journal": "Hepatology",
   "year": 2004,
@@ -667,6 +724,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "transfusion",
   "name": "Restrictive transfusion",
   "short": "Transfusion 2013",
+  "card": {
+   "patients": "Severe upper GI bleeding of any cause",
+   "treatment": "Transfuse below Hb 7 vs below Hb 9 g/dL",
+   "outcome": "Alive at 6 weeks",
+   "result": "More alive with the lower threshold (hazard ratio for death 0.55)"
+  },
   "group": "bleed",
   "journal": "N Engl J Med",
   "year": 2013,
@@ -737,6 +800,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "gavaprosec",
   "name": "GAVAPROSEC",
   "short": "GAVAPROSEC",
+  "card": {
+   "patients": "Fundal variceal bleed controlled with glue",
+   "treatment": "Preemptive TIPS vs glue plus beta-blocker",
+   "outcome": "Alive without significant rebleeding, 1 year",
+   "result": "Better with preemptive TIPS (hazard ratio 0.25)"
+  },
   "group": "bleed",
   "journal": "Lancet Gastroenterol Hepatol",
   "year": 2025,
@@ -811,6 +880,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "covered",
   "name": "Covered TIPS for recurrent ascites",
   "short": "Covered TIPS 2017",
+  "card": {
+   "patients": "Recurrent ascites (≥2 large paracenteses in 3 weeks)",
+   "treatment": "Covered TIPS vs repeated paracentesis with albumin",
+   "outcome": "Alive without transplant, 1 year",
+   "result": "More alive with TIPS"
+  },
   "group": "ascites",
   "journal": "Gastroenterology",
   "year": 2017,
@@ -872,6 +947,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "answer",
   "name": "ANSWER",
   "short": "ANSWER",
+  "card": {
+   "patients": "Uncomplicated ascites on full-dose diuretics",
+   "treatment": "Weekly albumin plus standard care vs standard care",
+   "outcome": "Alive at 18 months",
+   "result": "More alive with long-term albumin (hazard ratio for death 0.62)"
+  },
   "group": "ascites",
   "journal": "Lancet",
   "year": 2018,
@@ -940,6 +1021,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "attire",
   "name": "ATTIRE",
   "short": "ATTIRE",
+  "card": {
+   "patients": "In hospital with decompensated cirrhosis, albumin <3.0 g/dL",
+   "treatment": "Albumin infusions to ≥3.0 g/dL vs standard care",
+   "outcome": "New infection, kidney dysfunction or death, days 3 to 15",
+   "result": "No difference; more fluid overload with albumin"
+  },
   "group": "ascites",
   "journal": "N Engl J Med",
   "year": 2021,
@@ -1012,6 +1099,13 @@ export const TRIALS: Record<string, Trial> = {
   "id": "macht",
   "name": "MACHT",
   "short": "MACHT",
+  "card": {
+   "patients": "Cirrhosis with ascites, waiting for a liver transplant",
+   "treatment": "Midodrine plus albumin every 15 days vs placebo",
+   "outcome": "Kidney failure, low sodium, infection, HE or GI bleeding, and death, over 1 year",
+   "result": "In complications or in death",
+   "big": "No difference"
+  },
   "group": "ascites",
   "journal": "J Hepatol",
   "year": 2018,
@@ -1055,6 +1149,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "confirm",
   "name": "CONFIRM",
   "short": "CONFIRM",
+  "card": {
+   "patients": "Type 1 HRS (now HRS-AKI)",
+   "treatment": "Terlipressin vs placebo, albumin in both",
+   "outcome": "HRS reversal",
+   "result": "More reversal with terlipressin; more respiratory deaths"
+  },
   "group": "kidney",
   "journal": "N Engl J Med",
   "year": 2021,
@@ -1105,6 +1205,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "fernandez2007",
   "name": "Norfloxacin as primary SBP prophylaxis",
   "short": "SBP prophylaxis 2007",
+  "card": {
+   "patients": "Advanced cirrhosis, ascitic protein <1.5 g/dL",
+   "treatment": "Norfloxacin vs placebo",
+   "outcome": "Alive at 3 months",
+   "result": "More alive with norfloxacin"
+  },
   "group": "infection",
   "journal": "Gastroenterology",
   "year": 2007,
@@ -1166,6 +1272,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "gines",
   "name": "Norfloxacin after SBP",
   "short": "SBP recurrence 1990",
+  "card": {
+   "patients": "After a first SBP",
+   "treatment": "Norfloxacin vs placebo",
+   "outcome": "SBP again, about 6 months",
+   "result": "Less recurrence with norfloxacin"
+  },
   "group": "infection",
   "journal": "Hepatology",
   "year": 1990,
@@ -1224,6 +1336,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "fernandez2006",
   "name": "Ceftriaxone or norfloxacin in GI bleeding",
   "short": "Ceftriaxone 2006",
+  "card": {
+   "patients": "Advanced cirrhosis with GI bleeding",
+   "treatment": "IV ceftriaxone vs oral norfloxacin",
+   "outcome": "Infection by day 10",
+   "result": "Fewer infections with ceftriaxone"
+  },
   "group": "infection",
   "journal": "Gastroenterology",
   "year": 2006,
@@ -1281,6 +1399,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "sort",
   "name": "Albumin with antibiotics for SBP",
   "short": "Albumin in SBP 1999",
+  "card": {
+   "patients": "SBP, all on cefotaxime",
+   "treatment": "Albumin plus cefotaxime vs cefotaxime alone",
+   "outcome": "Kidney injury that did not reverse",
+   "result": "Less kidney injury and fewer deaths with albumin"
+  },
   "group": "infection",
   "journal": "N Engl J Med",
   "year": 1999,
@@ -1337,6 +1461,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "rifaximin",
   "name": "Rifaximin before TIPS",
   "short": "Rifaximin before TIPS",
+  "card": {
+   "patients": "Elective TIPS planned",
+   "treatment": "Rifaximin vs placebo, from 2 weeks before",
+   "outcome": "Overt HE, 6 months after the TIPS",
+   "result": "Less overt HE with rifaximin (odds ratio 0.48)"
+  },
   "group": "he",
   "journal": "Ann Intern Med",
   "year": 2021,
@@ -1401,6 +1531,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "bass",
   "name": "Rifaximin to prevent recurrent HE",
   "short": "Rifaximin for HE 2010",
+  "card": {
+   "patients": "After recurrent overt HE, now in remission",
+   "treatment": "Rifaximin vs placebo (most also on lactulose)",
+   "outcome": "Overt HE again, 6 months",
+   "result": "Less HE with rifaximin (hazard ratio 0.42)"
+  },
   "group": "he",
   "journal": "N Engl J Med",
   "year": 2010,
@@ -1466,6 +1602,12 @@ export const TRIALS: Record<string, Trial> = {
   "id": "sharma",
   "name": "Lactulose to prevent recurrent HE",
   "short": "Lactulose for HE 2009",
+  "card": {
+   "patients": "After a first overt HE",
+   "treatment": "Lactulose vs placebo",
+   "outcome": "Overt HE again, about 14 months",
+   "result": "Less HE with lactulose"
+  },
   "group": "he",
   "journal": "Gastroenterology",
   "year": 2009,

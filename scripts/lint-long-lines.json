@@ -533,7 +533,6 @@
  "src/ui/charts/trace/data.ts": 1,
  "src/ui/charts/trace/frame.ts": 9,
  "src/ui/charts/trace/model.ts": 4,
- "src/ui/charts/trial/model.ts": 1,
  "src/ui/charts/type.ts": 2,
  "src/ui/charts/vitals/VitalsCard.tsx": 1,
  "src/ui/charts/vitals/entry.ts": 4,
