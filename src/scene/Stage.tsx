@@ -60,7 +60,7 @@ import { labelHit } from '../ui/action/label-tap.ts';
 import { labelAt } from './labels/hit.ts';
 import { bindSplit, splitLook, splitPhone, splitResize } from './twin/split.ts';
 import { SplitLabels } from './twin/SplitLabels.tsx';
-import { GeometryUploader, TextureUploader, passMaterials, passWarmScene, warmPrograms, type UploadRenderer, type WarmRenderer } from './materials/warm.ts';
+import { GeometryUploader, TextureUploader, bindAheadRenderer, passMaterials, passWarmScene, warmPrograms, type UploadRenderer, type WarmRenderer } from './materials/warm.ts';
 
 const vesselData = new VesselData();
 /** Wires the scene to the clock and the vessel data: once, after the scene is built (main.tsx start(), or the Stage's first render). Not at import: the first use of `cel` builds the scene, and at import that was ONE task of about a second
@@ -192,6 +192,8 @@ function SceneBridge() {
       warmed.current = true;
       // (the micro views' meshes are built in the idle slices after the first picture, one small step at a time, L4; once built and primed, every geometry no frame has drawn is sent to the GPU,
       // one per idle slice, so a view's first frame uploads nothing: materials/warm.ts GeometryUploader)
+      // (a picture made for a view on screen, a new Lobule plate, is sent a band a frame before it is shown: materials/warm.ts sendAhead)
+      bindAheadRenderer(gl);
       cel.onMicroPrimed = () => {
         stamp('micro');
         const up = new GeometryUploader(gl as unknown as UploadRenderer, cel.rig.camera, new WebGLRenderTarget(1, 1));

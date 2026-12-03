@@ -265,9 +265,13 @@ export class TextureUploader {
   private readonly gl: TextureRenderer;
   private readonly crop: Crop | null;
   private band: Banded | null = null;
-  constructor(gl: TextureRenderer, crop: Crop | null = pageCrop) { this.gl = gl; this.crop = crop; }
+  private readonly bandTexels: number;
+  /** `bandTexels`: the most texels a step sends of a large bitmap (BAND_TEXELS in the idle slot; a frame's share is smaller, AHEAD_BAND_TEXELS). */
+  constructor(gl: TextureRenderer, crop: Crop | null = pageCrop, bandTexels = BAND_TEXELS) { this.gl = gl; this.crop = crop; this.bandTexels = bandTexels; }
   /** Adds the textures under `root` not yet queued: their materials are read by the job's first steps, MATERIALS_A_STEP a step. */
   add(root: Object3D): void { this.mats.push(...materialsUnder(root, this.matsSeen)); }
+  /** Adds one texture (a picture made for a view on screen: sendAhead). */
+  addTexture(t: Texture): void { if (!this.done.has(t) && t.image != null) { this.done.add(t); this.queue.push(t); } }
   get pending(): number { return this.mats.length + this.queue.length + (this.band ? 1 : 0); }
   /** Uploads one texture, or one band of a large one (the largest first: they are the ones a first frame would wait for); true while more are queued. */
   step(): boolean {
@@ -290,9 +294,9 @@ export class TextureUploader {
   private startBands(t: Texture): boolean {
     const g = this.gl, cx = g.getContext?.(), img = t.image as ImageBitmap;
     if (!this.crop || !g.properties || !g.state || !cx || typeof cx.texStorage2D !== 'function') return false;
-    if (typeof ImageBitmap === 'undefined' || !(img instanceof ImageBitmap) || texels(t) <= BANDED_ABOVE || t.mipmaps.length > 0) return false;
+    if (typeof ImageBitmap === 'undefined' || !(img instanceof ImageBitmap) || texels(t) <= 2 * this.bandTexels || t.mipmaps.length > 0) return false;
     if (t.format !== RGBAFormat || t.type !== UnsignedByteType || t.version === 0) return false;
-    const rows = Math.max(1, Math.floor(BAND_TEXELS / img.width)), bands: Banded['bands'] = [];
+    const rows = Math.max(1, Math.floor(this.bandTexels / img.width)), bands: Banded['bands'] = [];
     for (let y = 0; y < img.height; y += rows) { const h = Math.min(rows, img.height - y); bands.push({ y, h, bmp: this.crop(img, y, h) }); }
     const onUpdate = t.onUpdate, src = t.source as { dataReady: boolean };
     // (three's own allocation: the room and the sampling, nothing sent, no levels made; onUpdate, which lets the bitmap go, waits for the last band)
@@ -337,3 +341,23 @@ export class TextureUploader {
   }
 }
 const texels = (t: Texture): number => { const i = t.image as { width?: number; height?: number } | null; return (i?.width ?? 1) * (i?.height ?? 1); };
+
+// ---- a picture for a view on screen -------------------------------------------------------------------------------------------------------------------------------------------------
+// A new plate for the Lobule on screen (a stain, a fibrosis step, a look: the worker paints it and hands over a 2048 px plate and 4096 x 2048 strands) was sent whole by the first frame
+// that drew it, the same stall as the first dive's. The view holds the picture back and sends it a band a frame (sendAhead, one step a frame), then crosses over to it. The idle slot
+// cannot carry it: the view on screen keeps the clock moving (its flow), and a quiet slot never comes.
+/** The most texels a frame sends of a picture for a view on screen: 512 x 1024 (2 MB). */
+export const AHEAD_BAND_TEXELS = 1 << 19;
+let aheadGl: TextureRenderer | null = null;
+/** The page's renderer for sendAhead (Stage, once). */
+export function bindAheadRenderer(gl: TextureRenderer | null): void { aheadGl = gl; }
+/**
+ * Sends these textures to the GPU a step at a time (a band of a large bitmap, or one small picture, a step); the caller takes one step a frame and shows them once `step` says false.
+ * Null where no renderer is bound (node): the first draw sends them, as it always did.
+ */
+export function sendAhead(ts: readonly Texture[]): { step(): boolean; dispose(): void } | null {
+  if (!aheadGl) return null;
+  const up = new TextureUploader(aheadGl, pageCrop, AHEAD_BAND_TEXELS);
+  for (const t of ts) up.addTexture(t);
+  return up;
+}

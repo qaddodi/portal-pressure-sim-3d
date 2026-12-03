@@ -57,6 +57,7 @@ import { buildBile } from '../lobule/bile.ts';
 import { endTaper, lymphCover, type Cover } from '../lobule/lymph.ts';
 import { MICRO_DPR, MeshBuilder, MicroPart, Pacer, meshWork, type P2, type RGB, type RetUniforms, ellipsoid, microMaterials, pillow, retUniforms, tube } from './cel3d.ts';
 import { joinsMode } from '../vessels/skin/joins-mode.ts';
+import { sendAhead } from '../materials/warm.ts';
 import { bileWeldCourses, bloodWeldCourses, trimmedInside } from '../lobule/weld-courses.ts';
 import { planWeldsInWorker, requestBakedWelds, watchWelds, type WeldRequest } from '../lobule/weld-client.ts';
 import { HA_K, BD_K } from '../lobule/weld-bend.ts';
@@ -227,7 +228,11 @@ export class Lobule3D {
   private texSpare: Texture | null = null;
   private askedKey = '';
   private readonly plateQ = plateQuantizer();
-  private plateReady: { key: string; bmp: ImageBitmap; look: string; strands: ImageBitmap | null; strandStain: StainKind; tissue: DetailTissue } | null = null;
+  private plateReady: {
+    key: string; bmp: ImageBitmap; look: string; strands: ImageBitmap | null; strandStain: StainKind; tissue: DetailTissue;
+    /** its textures, made once, and their sending to the GPU a band a frame while the Lobule is on screen (materials/warm.ts sendAhead); null once sent, or when nothing sends ahead */
+    tex?: { plate: Texture; strands: Texture | null; up: { step(): boolean; dispose(): void } | null };
+  } | null = null;
   /** What the tissue plate on screen was painted for (the worker's own ask), so the detail window can paint it again; null for a plate painted on the page (no window then). */
   private plateParams: DetailTissue | null = null;
   /** The strands (strands.ts): the look's colour layer on screen, the next look's while it crossfades in, and the arrival times. */
@@ -955,11 +960,19 @@ export class Lobule3D {
     const rd = this.plateReady;
     if (rd) {
       if (this.crossT === 0 && !this.crossing) {
-        const t = this.texSpare = this.newPlateTexture();
-        t.image = rd.bmp; t.needsUpdate = true;
+        if (!rd.tex) {
+          const plate = this.newPlateTexture(); plate.image = rd.bmp; plate.needsUpdate = true;
+          const strands = rd.strands ? this.newPlateTexture() : null;
+          if (strands) { strands.image = rd.strands; strands.needsUpdate = true; }
+          // (on screen, the new pictures go to the GPU a band a frame before the plate crosses over: sent whole by the first frame that drew them, a 2048 px plate and 4096 x 2048
+          //  strands held that frame for 80 ms and more on a phone. Unseen (the priming), the idle slot's uploader sends them, and the plate is laid at once as before)
+          rd.tex = { plate, strands, up: unseen || !this.group.visible ? null : sendAhead(strands ? [plate, strands] : [plate]) };
+        }
+        if (rd.tex.up) { if (rd.tex.up.step()) return true; rd.tex.up = null; }
+        const t = this.texSpare = rd.tex.plate;
         this.marksMat.uniforms.mapB!.value = t; this.crossing = true;
-        if (rd.strands) {
-          const st = this.newPlateTexture(); st.image = rd.strands; st.needsUpdate = true;
+        if (rd.tex.strands) {
+          const st = rd.tex.strands;
           // (only the stain's half changed, the look the same, and no stain on screen: laid at once, nothing on screen moves; with a stain on screen they cross with the plate, stepStain)
           if (this.strNow && rd.look === this.strLook && rd.strandStain !== this.strandStain && this.triK === 0) { this.letGo(this.strNow); this.strNow = st; this.strandStain = rd.strandStain; }
           else { this.letGo(this.strNext); this.strNext = st; }
@@ -1005,7 +1018,9 @@ export class Lobule3D {
     if (!this.plates.available || this.group.visible) return;
     const u = this.marksMat.uniforms;
     this.askedKey = '';
-    const rd = this.plateReady; if (rd) { rd.bmp.close(); rd.strands?.close(); this.plateReady = null; }
+    const rd = this.plateReady;
+    // (a plate still being sent ahead: its textures, never shown, go with it)
+    if (rd) { if (rd.tex && !this.crossing) { rd.tex.up?.dispose(); rd.tex.plate.dispose(); rd.tex.strands?.dispose(); } rd.bmp.close(); rd.strands?.close(); this.plateReady = null; }
     this.letGo(this.texFront); this.letGo(this.texSpare); this.texFront = this.tex; this.texSpare = null;
     this.letGo(this.strNow); this.letGo(this.strNext); this.letGo(this.strTimes);
     this.strNow = this.strNext = this.strTimes = null; this.strLook = ''; this.strandStain = 'trichrome';
