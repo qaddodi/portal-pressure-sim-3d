@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
 import { keyModel, KEY_LENSES } from '../src/scene/labels/key.ts';
-import { PHONE_COUNT_EM, PHONE_PILL_FIXED, keyFontPx, keyPadX, keyRoom, keyWidthLimit, keySizeOf, phonePillW, pillBox, pillWidth, scaleMinW, scaleRows, tLab } from '../src/scene/labels/key-dock.ts';
+import { PHONE_COUNT_EM, PHONE_PILL_FIXED, keyFontPx, keyPadX, keyRoom, keyWidthLimit, keyTransform, dockKey, pillReach, keySizeOf, phonePillW, pillBox, pillWidth, scaleMinW, scaleRows, tLab } from '../src/scene/labels/key-dock.ts';
 import { interWidth } from '../src/scene/labels/inter-width.ts';
 import { barOf, cardColumn } from '../src/ui/layout/plan.ts';
 import { isSideways, layoutOf, pzh, clamp } from '../src/ui/layout/rules2d.ts';
@@ -118,4 +118,27 @@ test('every talk, every slide, every lens it shows, on every iPhone upright and 
   }
   assert.ok(keys > 8000, `keys walked: ${keys}`);
   assert.deepEqual(bad.slice(0, 12), [], `${bad.length} of ${keys} keys out of place`);
+});
+
+test('a lens change on every screen: from any lens to any other the key keeps its corner on the pill, the new key fits its room, and the pill\'s glass reaches exactly its new edge (Mohammad, 2 Dec, an iPhone: "Pressure drop mmHg" ran over Back after a lens change)', () => {
+  const bad: string[] = [];
+  for (const name of NAMES) {
+    const vp = ALL_SCREENS[name], pill = pillBox(vp), room = keyWidthLimit(vp);
+    for (const look of ['dark', 'light'] as const) for (const from of KEY_LENSES) for (const to of KEY_LENSES) {
+      const a = keyModel(from, look)!, b = keyModel(to, look)!;
+      const da = dockKey({ vp, size: keySizeOf(a, vp, true) }), db = dockKey({ vp, size: keySizeOf(b, vp, true) });
+      const tag = `${name} ${from}>${to}`;
+      // (the corner is the pill's, whichever key stood before: the old and the new are drawn from the same point)
+      if (keyTransform(da.box) !== keyTransform(db.box)) bad.push(`${tag}: the corner moves with the key's size`);
+      const sideways = isSideways(vp.w, vp.h), want = sideways ? [pill.x1, pill.y0] : [pill.x0, pill.y1];
+      if (Math.abs(db.box.x1 - want[0]!) > 0.01 || Math.abs(db.box.y1 - want[1]!) > 0.01) bad.push(`${tag}: the corner is not the pill's`);
+      const sz = keySizeOf(b, vp, true);
+      if (room != null && sz.w > room + 0.5) bad.push(`${tag}: ${sz.w} px in a room of ${room}`);
+      // (the key grows left and up from its corner, so it never reaches over the pill's buttons)
+      if (!sideways && db.box.x1 > pill.x0 + 0.01) bad.push(`${tag}: over Back`);
+      const reach = pillReach(vp, { w: sz.w, h: sz.h });
+      if (sideways ? Math.abs(reach.t - sz.h) > 0.01 : Math.abs(reach.l - sz.w) > 0.01) bad.push(`${tag}: the glass does not reach the key's edge`);
+    }
+  }
+  assert.deepEqual(bad.slice(0, 10), [], `${bad.length} faults`);
 });

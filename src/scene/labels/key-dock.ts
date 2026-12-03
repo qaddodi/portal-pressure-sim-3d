@@ -90,6 +90,19 @@ export function pillWidth(vp: Viewport, more = 0): number {
   return b.x1 - b.x0;
 }
 
+/** Where the key is fixed: its right edge on the pill's left edge (above the pill's right edge on a sideways phone) and its bottom on the pill's foot (the pill's top, on a sideways phone). The key is
+ *  drawn from this corner and grows left and up from it (labels.css, LabelLayer paint), so whatever it measures at, and whichever lens it changes to, its edge is the pill's and it never hangs
+ *  over a button (Mohammad, 2 Dec, an iPhone's lens change: "Pressure drop mmHg" ran over Back; the key's left edge was a glide from the last lens's
+ *  box). Independent of the key's size by construction. */
+export function keyCorner(box: Box): { x: number; y: number } {
+  return { x: box.x1, y: box.y1 };
+}
+/** The key's transform: its bottom right corner on the corner above, whatever size it is. */
+export function keyTransform(box: Box): string {
+  const c = keyCorner(box), px = (n: number) => Math.round(n * 100) / 100;
+  return `translate3d(${px(c.x)}px,${px(c.y)}px,0) translate(-100%,-100%)`;
+}
+
 export interface DockIn {
   vp: Viewport;
   /** The key's size as drawn (its element reports it; its form is the screen's, so this never depends on the place). */

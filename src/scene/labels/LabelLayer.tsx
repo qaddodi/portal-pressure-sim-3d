@@ -29,7 +29,7 @@ import { labelsProgress, labelsShown } from '../../boot/ready.ts';
 import { LabelController, type Draw, type LabelDeps, GHOST } from './controller.ts';
 import { lobuleLines } from './lobule-lines.ts';
 import { baselineAt, linesOf, lookVars, nameAbove, typeVars } from './type.ts';
-import { keyVars, keyFormOf, keyWidthLimit, scaleRows } from './key-dock.ts';
+import { keyVars, keyFormOf, keyWidthLimit, scaleRows, keyTransform } from './key-dock.ts';
 import { useRecording } from '../../ui/capture/record-model.ts';
 import { RECORD_STOP_W } from '../../ui/capture/RecordIndicator.tsx';
 import { STATIONS } from './stations.ts';
@@ -337,7 +337,8 @@ const px = (n: number) => Math.round(n * 100) / 100;
 function paint(r: Rec, d: Draw, ctl: LabelController): void {
   const el = r.root;
   if (!r.shown) { r.shown = true; el.setAttribute('data-on', ''); }
-  const tx = d.kind === 'key' ? `translate3d(${px(d.x)}px,${px(d.y)}px,0)` : `translate3d(${px(d.x)}px,${px(d.y)}px,0)`;
+  // (the key is drawn from its corner on the pill, growing left and up, so it is never placed by a size or by an earlier lens's box: key-dock.ts keyCorner)
+  const tx = d.kind === 'key' && d.dock ? keyTransform(d.dock.box) : `translate3d(${px(d.x)}px,${px(d.y)}px,0)`;
   if (tx !== r.tx) { el.style.transform = tx; r.tx = tx; }
   // (a label crossing to a new spot or new words: this picture's share of the label's opacity; the ring is the label's own)
   const op = String(Math.round(d.alpha * d.mix * 1000) / 1000);
