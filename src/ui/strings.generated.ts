@@ -278,12 +278,12 @@ export const UI = {
   },
   {
    "section": "Display",
-   "label": "Figure detail: Less detail",
+   "label": "Figure detail: Less",
    "kind": "step"
   },
   {
    "section": "Display",
-   "label": "Figure detail: More detail",
+   "label": "Figure detail: More",
    "kind": "step"
   }
  ],
@@ -333,7 +333,7 @@ export const UI = {
   {
    "group": "Run the model",
    "keys": "Ctrl/⌘ Z",
-   "what": "Back one change on the timeline (Shift: forward)"
+   "what": "Undo the last change (Shift: redo)"
   },
   {
    "group": "Run the model",
@@ -953,7 +953,7 @@ export const UI = {
    },
    {
     "group": "Time",
-    "title": "Undo (back one change)",
+    "title": "Undo the last change",
     "kw": "revert back",
     "num": null,
     "hint": ""
@@ -1044,21 +1044,21 @@ export const UI = {
    },
    {
     "group": "View",
-    "title": "Anatomy view",
+    "title": "Open the anatomy",
     "kw": "anatomic",
     "num": null,
     "hint": ""
    },
    {
     "group": "View",
-    "title": "Circuit view",
+    "title": "Open the circuit",
     "kw": "schematic map",
     "num": null,
     "hint": ""
    },
    {
     "group": "View",
-    "title": "Lobule view",
+    "title": "Open the lobule",
     "kw": "microcirculation sinusoid lobule zoom",
     "num": null,
     "hint": ""
@@ -1086,7 +1086,7 @@ export const UI = {
    },
    {
     "group": "App",
-    "title": "Light / dark theme",
+    "title": "Appearance: light or dark",
     "kw": "appearance",
     "num": null,
     "hint": ""
@@ -1128,14 +1128,14 @@ export const UI = {
    },
    {
     "group": "App",
-    "title": "Guide & shortcuts",
+    "title": "Guide and shortcuts",
     "kw": "help keyboard",
     "num": null,
     "hint": ""
    },
    {
     "group": "App",
-    "title": "Copy share link",
+    "title": "Copy link to this view",
     "kw": "url",
     "num": null,
     "hint": ""

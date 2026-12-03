@@ -210,6 +210,11 @@ const stentTiles = (k, name) => ({
   [`${k}LocalPct`]: { t: 'Local losses', n: 'Local', s: 'Share of the drop that is local', u: '%', d: 0, long: `The share of the pressure across the ${name} lost where blood enters and leaves it and where the jet leaves a narrowing, against friction along its length and tract.` },
 });
 Object.assign(TILE, stentTiles('tips', 'TIPS'), stentTiles('dips', 'DIPS'));
+// (the two readings the charts and the abdomen tab name that the 2D table had no tile for; added 3 Dec 2026 so the one table is the only table)
+Object.assign(TILE, {
+  iap: { t: 'Intra-abdominal pressure', n: 'IAP', s: 'Abdominal pressure', u: 'mmHg', d: 0 },
+  aalb: { t: 'Ascitic albumin', n: 'Ascitic albumin', s: 'Ascitic fluid', u: 'g/dL', better: 1 },
+});
 // Tiles worked out by the presenter rather than read from the live fingerprint: the HVPG response (slide field hvpgResp), the fall
 // from a named slide's HVPG.
 export const DERIVED_TILE = { scope: { t: 'Endoscopic view', s: '', u: '' }, hvpgFall: { t: 'HVPG fall', s: 'From the slide named', u: '%', d: 0, better: 1 } };

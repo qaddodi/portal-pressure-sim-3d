@@ -597,7 +597,7 @@
   {
    "group": "Run the model",
    "keys": "Ctrl/⌘ Z",
-   "what": "Back one change on the timeline (Shift: forward)"
+   "what": "Undo the last change (Shift: redo)"
   },
   {
    "group": "Run the model",

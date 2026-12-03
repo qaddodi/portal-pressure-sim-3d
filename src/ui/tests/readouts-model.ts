@@ -111,7 +111,16 @@ export function tileRows(m: M, params: unknown, hidden: ReadonlySet<string> | nu
   }));
 }
 
-/** The systemic rows: each with its tile's own scale, cut-offs, word and colour (table-marks SCALE and RATE). `state` keeps the vitals' 1.5 s hold between calls (vitalReading). */
+/** What the blood pressure's rating reads besides the number: the systolic, and the mean it is compared with
+ *  (the pinned moment's), so a falling pressure rates Falling here as on a slide (owner, 3 Dec 2026, "Falling everywhere"). */
+export function vitalRateOpts(def: { id: string; s?: unknown; d: number; v(m: M): number }, sbp: number | undefined, then: M | null): object {
+  const o: { sbp?: number; mapFrom?: number } = def.s ? { sbp } : {};
+  if (def.id === 'map' && then) { const f = def.v(then); if (Number.isFinite(f)) o.mapFrom = shown(f, def.d); }
+  return o;
+}
+
+/** The systemic rows: each with its tile's own scale, cut-offs, word and colour (table-marks SCALE and RATE).
+ *  `state` keeps the vitals' 1.5 s hold between calls (vitalReading). */
 export function vitalRows(m: M, running: boolean, now: number, state: Record<string, object>, then: M | null = null): Row[] {
   return SYSTEMIC.map(([id, name, short]) => {
     const def = VITALS.find((x: { id: string }) => x.id === id)!;
@@ -119,7 +128,8 @@ export function vitalRows(m: M, running: boolean, now: number, state: Record<str
     const r = vitalReading(x as never, m, running, now) as { v: number; s: number; d: number };
     const S = (SCALE as unknown as Record<string, [number, number, number[]]>)[id]!;
     const none = !Number.isFinite(r.v);
-    const [cls, word] = none ? [null, 'Not measured'] : (RATE as unknown as Record<string, (v: number, o: object) => readonly [string, string]>)[id]!(shown(r.v, def.d), def.s ? { sbp: r.s } : {});
+    const rateIt = (RATE as unknown as Record<string, (v: number, o: object) => readonly [string, string]>)[id]!;
+    const [cls, word] = none ? [null, 'Not measured'] : rateIt(shown(r.v, def.d), vitalRateOpts(def as never, r.s, then));
     const band = (SEV_OF_RATE as Record<string, Band>)[cls ?? ''] ?? 'none';
     const text = def.s ? bpText(r.s, r.d, r.v) : fmt(r.v, def.d);
     const bp = def.s && !none && Number.isFinite((r as { s: number }).s) && Number.isFinite((r as { d: number }).d) ? { pre: `${Math.round((r as { s: number }).s)}/${Math.round((r as { d: number }).d)}`, mean: fmt(r.v, def.d) } : undefined;

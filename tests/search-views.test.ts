@@ -18,7 +18,7 @@ test('every view of the app is a wired command, whatever the 2D inventory lists,
   const missing = VIEWS.filter((v) => !cmds.some((c) => c.group === 'View' && c.title === viewCommandTitle(v.id) && c.wired)).map((v) => v.id);
   assert.deepEqual(missing, [], 'a view missing from the search');
   for (const v of VIEWS) { assert.ok(isWiredCommand('View', viewCommandTitle(v.id))); assert.ok(work('View', viewCommandTitle(v.id))); }
-  assert.equal(cmds.filter((c) => c.group === 'View' && c.title === 'Sinusoid view').length, 1);
+  assert.equal(cmds.filter((c) => c.group === 'View' && c.title === 'Open the sinusoid').length, 1);
 });
 
 test('typing a view name finds it first, and choosing it goes there (the sinusoid from anywhere)', async () => {

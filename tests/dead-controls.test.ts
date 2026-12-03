@@ -1,5 +1,5 @@
 // Controls that looked real and did nothing (21 Nov review, next-steps step 7), each wired at its root and pinned here: the arrows step through the
-// figure's stations and Shift + arrow follows the flow; Search's "Guide & shortcuts" opens the Guide; Blood > Pressure values takes the number off every label (the anatomy's and the circuit's).
+// figure's stations and Shift + arrow follows the flow; Search's "Guide and shortcuts" opens the Guide; Blood > Pressure values takes the number off every label (the anatomy's and the circuit's).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -35,8 +35,8 @@ test('the walk: Left and Right are the stations (announced), Shift keeps the old
   assert.match(walk, /announce\(`Station \$\{st\.n\} of \$\{st\.of\}, \$\{st\.name\}\.`\)/);
 });
 
-test('Search > Guide & shortcuts opens the Guide (2D ctx.help), not the Help menu', () => {
-  assert.match(src('src/ui/search/commands.ts'), /title === 'Guide & shortcuts'\) return \(\) => sh\(\)\.set\(\{ sheet: 'guide', helpSection: null \}\)/);
+test('Search > Guide and shortcuts opens the Guide (2D ctx.help), not the Help menu', () => {
+  assert.match(src('src/ui/search/commands.ts'), /title === 'Guide and shortcuts'\) return \(\) => sh\(\)\.set\(\{ sheet: 'guide', helpSection: null \}\)/);
 });
 
 test('Pressure values off: a label is its name only, in the anatomy and in the circuit', () => {

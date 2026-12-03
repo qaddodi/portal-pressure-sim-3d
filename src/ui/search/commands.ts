@@ -26,7 +26,7 @@ import { shareView } from '../talk/library.ts';
 export interface Extra extends Command { wired: boolean }
 
 const DAYS: Record<string, number> = { '+1 week': 7, '+1 month': 30, '+6 months': 180, '+1 year': 365 };
-const FEATURE_OF: Record<string, FeatureId> = { 'Undo (back one change)': 'undo', 'Compare from here': 'compare', Tests: 'tests', 'Doppler of the portal vein': 'tests', Endoscopy: 'tests' };
+const FEATURE_OF: Record<string, FeatureId> = { 'Undo the last change': 'undo', 'Compare from here': 'compare', Tests: 'tests', 'Doppler of the portal vein': 'tests', Endoscopy: 'tests' };
 
 /** The work behind a 2D command, or null where it is not in the 3D app yet. */
 export function work(group: string, title: string): ((n: number | null) => void) | null {
@@ -53,11 +53,11 @@ export function work(group: string, title: string): ((n: number | null) => void)
   if (group === 'App') {
     if (title === 'Home') return () => sh().set({ sheet: null });
     if (title === 'Reset everything') return () => sh().set({ dialog: 'reset' });
-    if (title === 'Guide & shortcuts') return () => sh().set({ sheet: 'guide', helpSection: null });
-    if (title === 'Light / dark theme') return () => { const s = useSettings.getState(); s.setLook(document.documentElement.dataset.look === 'light' || document.documentElement.dataset.look === 'soft' ? 'dark' : 'light'); };
+    if (title === 'Guide and shortcuts') return () => sh().set({ sheet: 'guide', helpSection: null });
+    if (title === 'Appearance: light or dark') return () => { const s = useSettings.getState(); s.setLook(document.documentElement.dataset.look === 'light' || document.documentElement.dataset.look === 'soft' ? 'dark' : 'light'); };
     const look = LOOK_IDS.find((id) => title === `Appearance: ${UI.looks.find((l) => l.id === id)!.name}`);
     if (look) return () => useSettings.getState().setLook(look as LookId);
-    if (title === 'Copy share link') return () => shareView();   // (the 2D share link: patient, settings, view, selection, camera; the menu's Copy link is the same one)
+    if (title === 'Copy link to this view') return () => shareView();   // (the 2D share link: patient, settings, view, selection, camera; the menu's Copy link is the same one)
   }
   return null;
 }

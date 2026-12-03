@@ -29,8 +29,8 @@ export const FIGURE_IMAGE = { section: 'Image', copy: 'Copy figure', copyHint: '
 export const CAPTURE = {
   row: 'Capture screen', hint: 'One picture of everything on screen, with the build, the time and the settings behind it',
   title: 'Portal pressure simulator capture',
-  saved: 'Capture saved. Copy the link to reopen this exact view.', shared: 'Capture shared. Copy the link to reopen this exact view.',
-  notShared: 'Nothing was sent. Copy the link to reopen this exact view.', ready: 'Capture ready. Tap Share to send it.',
+  saved: 'Capture saved. Copy link to this view reopens it exactly.', shared: 'Capture shared. Copy link to this view reopens it exactly.',
+  notShared: 'Nothing was sent. Copy link to this view reopens it exactly.', ready: 'Capture ready. Tap Share to send it.',
   share: 'Share', copyLink: 'Copy details', linkCopied: 'Copied: what this is and the link that reopens this exact view.', linkFailed: 'Couldn’t copy the link from here.',
   failed: 'Couldn’t capture the screen. Try again in a moment.',
   deckRow: 'Capture this deck', deckHint: 'Every slide of this talk as pictures, with a contact sheet',

@@ -104,7 +104,7 @@ function varixVerbs(site: 'eso' | 'gas'): Verb[] {
   const eso = site === 'eso', out: Verb[] = [];
   if (eso) out.push({ type: 'button', id: 'band', label: PROC.band.label, short: 'Band', icon: 'band', run: (a) => { a.action({ kind: 'band' }); }, note: ({ f }) => ((f as unknown as { bands?: number }).bands ? PRESS_NOTE((f as unknown as { bands: number }).bands) : null) });
   // (the scope opens on the lesion whose card asked for it: the fundal varices' card opens it retroflexed in the stomach, scope-state.ts askSite)
-  out.push({ type: 'button', id: 'endoscope', label: 'Endoscope', short: 'Scope', icon: 'endoscope', run: (a) => { useScope.getState().askSite(site); a.feature('endoscopy', 'Endoscope'); } });
+  out.push({ type: 'button', id: 'endoscope', label: 'Endoscopy', short: 'Scope', icon: 'endoscope', run: (a) => { useScope.getState().askSite(site); a.feature('endoscopy', 'Endoscopy'); } });
   // The tamponade tube. Its gastric balloon is the first step; the esophageal balloon is the second, only on a tube whose gastric balloon is up: switching it on brings
   // the gastric one with it, and letting the gastric one down lets the esophageal one down first.
   out.push({ type: 'toggle', id: 'balloon-gas', key: 'balloonGas', label: 'Gastric balloon', short: 'Gastric balloon', icon: 'balloon', get: (p) => !!p.balloonGas, set: (p, v) => { p.balloonGas = v; if (!v) p.balloonEso = false; }, hist: 'Gastric balloon' });
@@ -170,14 +170,14 @@ function edgeCard(e: Edge): Card {
       verbs.push({ type: 'button', id: 'remove', key, label: `Remove ${id}`, short: 'Remove', icon: 'remove', danger: true, run: (a) => { a.update({ [key]: { on: false } }, { label: `Remove ${id}` }); a.select(null); } });
     } else if (e.shunt === 'custom') {
       verbs.push({ type: 'panel', id: 'stent', label: 'Edit stent', stent: id });
-      verbs.push({ type: 'button', id: 'remove', key: 'customShunts', label: 'Take down shunt', short: 'Remove', icon: 'remove', danger: true, run: (a) => { a.update((p) => { const c = { ...(p.customShunts || {}) }; delete c[id]; p.customShunts = c; return p; }, { label: `Remove ${e.label}` }); a.select(null); } });
+      verbs.push({ type: 'button', id: 'remove', key: 'customShunts', label: 'Remove shunt', short: 'Remove', icon: 'remove', danger: true, run: (a) => { a.update((p) => { const c = { ...(p.customShunts || {}) }; delete c[id]; p.customShunts = c; return p; }, { label: `Remove ${e.label}` }); a.select(null); } });
     }
     if (['S_PC', 'S_DSR', 'S_MC', 'REX'].includes(id)) {
       const key = { S_PC: 'portocaval', S_DSR: 'dsrs', S_MC: 'mesocaval', REX: 'rex' }[id]!;
       // A portocaval shunt is made end-to-side (the trunk divided at the liver) or side-to-side (the trunk kept): one model edge, the ligation under it set by portocavalSide.
       if (id === 'S_PC') verbs.push({ type: 'seg', id: 'pcKind', label: 'Made', small: true, options: [['end', 'End-to-side'], ['side', 'Side-to-side']], get: (p) => (p.portocavalSide ? 'side' : 'end'),
         set: (a, val) => a.update((p) => { p.portocavalSide = val === 'side'; return p; }, { label: `Portocaval shunt: ${val === 'side' ? 'side-to-side' : 'end-to-side'}` }) });
-      verbs.push({ type: 'button', id: 'remove', key, label: 'Take down shunt', short: 'Remove', icon: 'remove', danger: true, run: (a) => { a.update(id === 'S_PC' ? { portocaval: false, portocavalSide: false } : { [key]: false }, { label: `Remove ${e.label}` }); a.select(null); } });
+      verbs.push({ type: 'button', id: 'remove', key, label: 'Remove shunt', short: 'Remove', icon: 'remove', danger: true, run: (a) => { a.update(id === 'S_PC' ? { portocaval: false, portocavalSide: false } : { [key]: false }, { label: `Remove ${e.label}` }); a.select(null); } });
     }
     verbs.push(doppler);
   } else if (SIN_EDGES.has(id)) {
@@ -237,7 +237,7 @@ function liverVerbs(): Verb[] {
     read('L/min', (env) => flowNum(qOf(env, EI.PV_TRUNK!) * 0.06), 'Portal'),
     read('L/min', (env) => flowNum(qOf(env, EI.A_HEP!) * 0.06), 'Arterial'),
     CIRRHOSIS,
-    { type: 'button', id: 'lobule', label: 'Open the lobule view', short: 'Lobule', icon: 'zones', opens: 'lobule', run: (a) => a.feature('view:lobule', 'Lobule view') },
+    { type: 'button', id: 'lobule', label: 'Open the lobule', short: 'Lobule', icon: 'zones', opens: 'lobule', run: (a) => a.feature('view:lobule', 'Open the lobule') },
     { type: 'button', id: 'fibroscan', label: 'FibroScan', short: 'FibroScan', icon: 'probe', run: (a) => { a.feature('fibroscan', 'FibroScan'); } },
   ];
 }
@@ -321,7 +321,7 @@ function lobuleCards(): Map<string, Card> {
   for (const part of ['sin', 'an']) {
     const first = part === 'an' ? W.AN_A : W.SIN_A;
     add(part, part === 'an' ? 'Sinusoidal anastomosis' : 'Sinusoid', { value: lpressure(`l:${part}`, (m) => m.P2), verbs: [about((m, o) => { o.push(first); if (m.fibSin > 0.1) o.push(W.SIN_FIB); if (m.congU > 0.1) o.push(W.SIN_CONG); }),
-      { type: 'button', id: 'sinusoid', label: 'Zoom into the sinusoid', short: 'Sinusoid', icon: 'explore', opens: 'sinusoid', run: (a) => a.feature('view:sinusoid', 'Sinusoid view') },
+      { type: 'button', id: 'sinusoid', label: 'Open the sinusoid', short: 'Sinusoid', icon: 'explore', opens: 'sinusoid', run: (a) => a.feature('view:sinusoid', 'Open the sinusoid') },
       FIB.sin, CIRRHOSIS, stat('Into the central vein', (m) => fixed(m.P3, 'mmHg')), stat('Sinusoidal flow', (m) => pct(m.flow))] });
   }
   add('cv', 'Central vein', { value: lpressure('l:cv', (m) => m.P3), status: (env) => (L(env).congU > 0.1 ? ST.CONGESTED : null),
