@@ -146,6 +146,8 @@ export class CelScene {
   onMicroBuilt: (() => void) | null = null;
   /** Called once the micro views are built AND primed: the page then sends every geometry no frame has drawn yet (the two views, the Circuit's tubes, skins and map) to the GPU, one per idle slice (materials/warm.ts GeometryUploader). */
   onMicroPrimed: (() => void) | null = null;
+  /** A mesh whose program the boot warm-up could not know was added to the scene (the Lobule's strand lines): the page compiles it in the background. */
+  onLateProgram: (() => void) | null = null;
   /** The sinusoid's constructor, a step of its own in the idle slices (the lobule's is the next one: L4, 21 Nov). */
   microSinus: Sinusoid3D | null = null;
   /** The weld plan is wanted: by a dive straight away, by the quiet ladder when the page is usable (boot/warm.ts). Asks the Lobule once it is built (a later build asks as it is made). */

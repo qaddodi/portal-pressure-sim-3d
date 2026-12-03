@@ -129,6 +129,8 @@ function SceneBridge() {
       warmPrograms(wgl, warmPass, cel.rig.camera, cel.post.target(gl), bootBeat),
       warmPrograms(wgl, warmAa, cel.rig.camera, null, bootBeat),
     ])).catch(() => undefined).finally(() => stamp('compile'));
+    // (a program built after the lift is a frame that waits for the link: 212 ms for the Lobule's strand lines on an iPhone; the parallel compile builds it off the frame)
+    cel.onLateProgram = () => { void warmPrograms(wgl, cel.scene, cel.rig.camera, cel.post.target(gl)).catch(() => undefined); };
     rewarm.current = () => {
       cel.contextRestored();
       rebaseLateWatch(); void warmP().then(rebaseLateWatch); cel.onMicroPrimed?.();

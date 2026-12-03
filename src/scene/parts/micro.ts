@@ -30,6 +30,7 @@ export const microPart = scenePart<CelScene>()({
     // preparation goes on when it is in)
     lobule.onWeldProgress = (k) => { if (lobule.weldsWait) this.holdCue?.progress?.(k); };
     lobule.onWeldsSettled = () => { this.holdCue?.progress?.(null); this.resumeMicro(); };
+    lobule.onLines = () => this.onLateProgram?.();
     lobule.onPlateIn = () => this.resumeMicro();   // (the worker's first plate came back: the priming that stood down for it goes on)
     if (this.weldsWanted) lobule.wantWelds();
     if (this.microDpr) lobule.setDpr(this.microDpr);
@@ -44,6 +45,9 @@ export const microPart = scenePart<CelScene>()({
   },
   /** The 3D parts are built AND their shapes prepared (the sinusoid's passes, micro3d/sinusoid-shape.ts): only then are they updated, drawn or shown. */
   get microReady(): boolean { return this.micro !== null && this.micro.sinus.shapeReady; },
+  /** The micro parts may be stepped in a drawn frame: they are built and primed by the idle slices (nothing is built inside a frame),
+   *  or a view of them is already shown (then the frame builds what is left, as it always did). */
+  get microLive(): boolean { return this.microReady && (this.microPrimedNow || this.dive.visible); },
   /** Ready and primed: the first shown frame builds nothing. */
   get microPrimedNow(): boolean { return this.microReady && this.microPrimed && this.microPrimed2 && this.micro!.lobule.plateIn; },
   /** Builds the two 3D parts and prepares the sinusoid's shapes in slices of their own, each a task of its own in an idle slot (a timer where the browser has no idle callback: Safari), so no slice lands inside a

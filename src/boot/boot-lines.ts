@@ -29,7 +29,14 @@ export function bootLines(d: BootDigest): string[] {
   for (const s of slow.slice(0, 8)) L.push(`  slot:${s.tag} · worst step ${f1(s.worstStepMs)} ms${s.worstLabel ? ` (${s.worstLabel})` : ''} over ${s.steps} steps`);
   if (d.slots.length) {
     L.push('background slots (clock/idle.ts; a step over 16 ms is a stall risk):');
-    for (const s of d.slots) L.push(`  slot:${s.tag} · ${s.slices} slices, ${s.steps} steps, ${f1(s.totalMs)} ms in all, worst step ${f1(s.worstStepMs)} ms${s.worstLabel ? ` (${s.worstLabel})` : ''}${s.done ? '' : ' · not finished'}`);
+    // (a tag that ran as many small jobs (the instruments' ladder: one a rung) is one row: the jobs, their slices and steps and time added, the worst step the worst of them)
+    const by = new Map<string, SlotStat[]>();
+    for (const s of d.slots) by.set(s.tag, [...(by.get(s.tag) ?? []), s]);
+    for (const [tag, list] of by) {
+      const sum = (f: (s: SlotStat) => number): number => list.reduce((n, s) => n + f(s), 0), worst = list.reduce((w, s) => (s.worstStepMs > w.worstStepMs ? s : w));
+      const jobs = list.length > 1 ? `${list.length} jobs, ` : '';
+      L.push(`  slot:${tag} · ${jobs}${sum((s) => s.slices)} slices, ${sum((s) => s.steps)} steps, ${f1(sum((s) => s.totalMs))} ms in all, worst step ${f1(worst.worstStepMs)} ms${worst.worstLabel ? ` (${worst.worstLabel})` : ''}${list.every((s) => s.done) ? '' : ' · not finished'}`);
+    }
   }
   return L;
 }

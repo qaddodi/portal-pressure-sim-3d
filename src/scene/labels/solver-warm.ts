@@ -16,7 +16,8 @@ function problem(n: number): Parameters<typeof solve>[0] {
 }
 
 /** One warm-up step: a small solve. Returns true after `rounds` of them. */
-export function solverWarmer(rounds = 14): () => boolean {
+// (smaller problems, more of them: one solve of 10 to 18 names was a 33 ms step on an iPhone, a dropped frame in the slot's own report; the hot loops are compiled all the same)
+export function solverWarmer(rounds = 30): () => boolean {
   let n = 0;
-  return () => { solve(problem(10 + (n % 3) * 4)); return ++n >= rounds; };
+  return () => { solve(problem(4 + (n % 3) * 2)); return ++n >= rounds; };
 }
