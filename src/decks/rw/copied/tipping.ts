@@ -199,7 +199,7 @@ const TIPPING_DATA: CopiedDeck = {
    "delta": "stable",
    "kicker": "Infection",
    "site": "sin",
-   "title": "Infection causes vasodilation and raises portal pressure",
+   "title": "Bacterial infection causes vasodilation, raising portal pressure",
    "cite": "Baveno VIII 3.10",
    "line": "In the same man, before the flare, a bacterial infection causes vasodilation. His heart rate rises to {hr}, his blood pressure falls to {map} and the HVPG rises to {hvpg}.",
    "notes": "Baveno VIII 3.10: a bacterial infection in compensated cirrhosis with CSPH can precipitate decompensation or ACLF, and so worsen the natural history. Infection dilates the splanchnic and systemic arteries. Splanchnic inflow into the portal vein increases, and the faster heart rate maintains the blood pressure. The model has no infection and no inflammation: it shows only the vasodilation, as a lower arterial tone, and the model's reflexes keep the MAP {fact:map.gt-65-mmhg}. A real infection can take the MAP lower and cause AKI, which the model does not show.",
@@ -330,7 +330,7 @@ const TIPPING_DATA: CopiedDeck = {
    },
    "kicker": "Oral health",
    "site": "sin",
-   "title": "Periodontal disease is linked to decompensation",
+   "title": "Periodontal disease is linked to decompensation; dental care may help",
    "line": "Periodontal disease is associated with a higher risk of decompensation in compensated cirrhosis. Regular dental and periodontal care may lower the risk, but the recommendation is weak.",
    "notes": "The association is Baveno VIII 3.12 (LoE 4, new); the advice on dental care is 3.23 (LoE 3, weak recommendation, 81% agreement). The panel lists whether preventing infections, including oral and dental health, changes the rate of decompensation as a question for research. The model has no oral cavity, so the values are unchanged.",
    "ask": [

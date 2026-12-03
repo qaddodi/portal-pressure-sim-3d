@@ -148,7 +148,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    },
    "kicker": "Choosing the patient",
    "site": "sin",
-   "title": "TIPS is weighed at four points in the course of the disease",
+   "title": "TIPS: high-risk bleed, rebleed, uncontrolled bleed, returning ascites",
    "line": "Preemptive after a high-risk bleed, rescue after a rebleed on carvedilol and banding, salvage when bleeding will not stop, and elective for recurrent or refractory ascites.",
    "notes": "The words rescue and salvage follow AASLD 2024, which defines a rescue TIPS by a rebleed despite vasoactive therapy and band ligation. Baveno VIII 5.31 sets the criteria for a preemptive TIPS, 4.13 and 5.36 to 5.37 the rescue and the salvage, and 6.3 recurrent or refractory ascites. TIPS as the first treatment to prevent rebleeding is kept for patients who have another indication, such as refractory ascites (AASLD 2024 statement 39). Each of the next slides takes one.",
    "ask": [
@@ -409,7 +409,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    },
    "kicker": "Choosing the patient",
    "site": "sin",
-   "title": "TIPS also treats hydrothorax, Budd–Chiari and PVT",
+   "title": "TIPS also treats refractory hydrothorax, Budd–Chiari syndrome, selected portal vein thrombosis and fundal bleeding",
    "line": "Baveno VIII considers TIPS for refractory hydrothorax, Budd–Chiari syndrome when recanalization fails, main portal vein thrombosis that does not improve on anticoagulation, and a fundal bleed.",
    "notes": "Baveno VIII 6.7: hepatic hydrothorax refractory to standard medical treatment (the model draws no chest). 8.34: in Budd–Chiari syndrome, when medical management is not enough and recanalization is not an option or has failed, TIPS is the recommended next step; the Budd–Chiari talk shows the DIPS used when no hepatic vein can be reached. 9.26: in cirrhosis with main portal vein thrombosis that does not improve on anticoagulation and who have complications of portal hypertension or are potential transplant candidates; 9.27: TIPS may be first-line in main portal vein thrombosis with complications and a contraindication to anticoagulation (weak). 5.41: TIPS with or without variceal embolization as soon as possible after a GOV2 or IGV1 bleed; the last slides compare it with balloon-occluded retrograde transvenous obliteration (BRTO). 5.44 adds severe or refractory bleeding from portal hypertensive gastropathy, where TIPS is the most effective rescue therapy.",
    "ask": [
@@ -523,7 +523,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ],
    "kicker": "Before the stent",
    "site": "sin",
-   "title": "The sinusoidal flow a stent leaves depends on fibrosis",
+   "title": "Fibrosis decides how much sinusoidal flow a stent leaves",
    "line": "In this liver the stent leaves {liver} of normal sinusoidal flow and an encephalopathy index of {he}. A less fibrotic liver keeps more flow, a more fibrotic one keeps less.",
    "notes": "The model has no MELD score or bilirubin, only the fibrosis. The encephalopathy index is the model's own, built from the share of portal blood that bypasses the liver and the flow that still reaches it; it is not a clinical score. AASLD 2021: patients with a MELD score of 18 or more are in general poor candidates for TIPS for ascites, advanced age, cardiopulmonary insufficiency and sarcopenia predispose to complications and encephalopathy, and the survival benefit is largest in patients with a low MELD score; those with liver dysfunction that precludes TIPS are considered for transplant. Baveno VIII 5.33 points the other way for a bleed that meets the preemptive criteria, because there the stent is lifesaving and the alternative is worse: the stakes, not the MELD, differ.",
    "ask": [
@@ -1015,7 +1015,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "caseQ": "Do you narrow the stent?",
    "kicker": "After the stent",
    "site": "sin",
-   "title": "Treat the precipitant and lactulose together; reduce only if HE persists",
+   "title": "Treat the precipitant and give lactulose together; reduce the stent only if HE recurs or persists",
    "line": "Look for infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia and treat them while giving lactulose. Add rifaximin after a recurrence. If HE recurs or persists despite this, a large spontaneous shunt can be embolized or the stent reduced or occluded.",
    "notes": "Overt hepatic encephalopathy is a recognized complication of TIPS: more portal blood reaches the systemic circulation without first-pass hepatic clearance. Baveno VIII 6.17 makes shunt embolization and narrowing or closing the TIPS a weak recommendation; 6.12 recommends embolizing large spontaneous shunts in any recurrent or persistent encephalopathy, with a transplant discussion, and 5.34 says refractory encephalopathy after a TIPS may raise a patient's transplant priority. TIPS reduction is last because it reverses part of the portal decompression. The model has no ammonia or brain; the fraction of portal blood that bypasses the liver stands in for the risk.",
    "ask": [
@@ -1123,7 +1123,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ],
    "kicker": "After the stent",
    "site": "sin",
-   "title": "Reducing the stent returns some portal blood to the liver",
+   "title": "When HE persists, reducing the stent returns some portal blood to the liver",
    "line": "A 6 mm waist inside the 10 mm stent lifts sinusoidal flow to {liver} of normal, and the PPG rises to {ppg}. Baveno VIII makes reduction a weak recommendation.",
    "notes": "The reduction places a smaller stent coaxially inside the original, and occlusion is the alternative, for encephalopathy that persists despite lactulose and rifaximin (Baveno VIII 6.17). The waist drawn here is focal, the experiment of the previous section, not a uniform 6 mm stent: the two are different shapes with different resistance, and a coaxial device is a longer narrowing than this short one. Either way, part of the portal hypertension that the TIPS was placed to treat returns, so the ascites or the variceal bleeding can recur. The buttons compare the same patient with the stent open and with the waist. The model sets no end point for the reduction: no guideline gives a gradient or a flow that a reduction should reach.",
    "ask": [

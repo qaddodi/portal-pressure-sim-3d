@@ -562,7 +562,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    },
    "kicker": "Year 9",
    "site": "sin",
-   "title": "Treat the precipitant and lactulose together; reduce only if HE persists",
+   "title": "Treat the precipitant and give lactulose together; reduce the stent only if HE recurs or persists",
    "line": "Look for infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia and treat them while giving lactulose. Add rifaximin after a recurrence. If HE recurs or persists despite this, a large spontaneous shunt can be embolized or the stent reduced or occluded.",
    "notes": "The shunt and stent step is Baveno VIII 6.17. Before an elective TIPS, rifaximin should be considered (6.16). TIPS reduction is last because it reverses part of the portal decompression.",
    "ask": [

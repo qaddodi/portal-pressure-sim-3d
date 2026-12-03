@@ -355,7 +355,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    ],
    "kicker": "The liver",
    "site": "sin",
-   "title": "The sinusoidal flow a stent leaves depends on fibrosis",
+   "title": "Fibrosis decides how much sinusoidal flow a stent leaves",
    "line": "In this liver the stent leaves {liver} of normal sinusoidal flow and an encephalopathy index of {he}. A less fibrotic liver keeps more flow, a more fibrotic one keeps less.",
    "notes": "The model has no MELD score or bilirubin, only the fibrosis. The encephalopathy index is the model's own, built from the share of portal blood that bypasses the liver and the flow that still reaches it; it is not a clinical score. AASLD 2021: the survival benefit of TIPS in refractory ascites is largest in patients with a low MELD score, and a high MELD makes a poor candidate (next slide).",
    "ask": [
