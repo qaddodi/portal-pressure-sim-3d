@@ -6,7 +6,7 @@
 // The picture is a frame on the charts' shared GPU drawer (frame.ts, built from the 2D shader's own columns); it eases as the 2D scope does (motion.ts) on the one clock.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { D_SMALL } from '../../motion.ts';
-import { clock } from '../../../clock/frame.ts';
+import { clock, DOM } from '../../../clock/frame.ts';
 import { latest, onFrame, useEngine } from '../../../engine/index.ts';
 import { Chart, useLookId, type ChartCtx } from '../../charts/Chart.tsx';
 import type { ChartPainter } from '../../charts/painter.ts';
@@ -85,17 +85,17 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, bar
     const k = [Math.round(c.w), c.look, s.bands, Math.round(s.grow * 64), Math.round(s.vis * 64), Math.round(s.red * 64), ...s.def.map((x) => Math.round(x * 64)), ...s.kn.map((x) => Math.round(x * 64)), Math.round(o.bal * 64), Math.round(o.jet * 64), Math.round(o.pool * 64), bleeding ? Math.round(now / 33) : 0].join('|');
     if (k !== key.current || dirty.current) { key.current = k; dirty.current = false; p.show(build(c), false); }
     const want = busy || moving || bleeding;
-    if (want && !hold.current) hold.current = clock.hold('endo-scope'); else if (!want && hold.current) { hold.current.release(); hold.current = null; }
+    if (want && !hold.current) hold.current = clock.hold('endo-scope', DOM); else if (!want && hold.current) { hold.current.release(); hold.current = null; }
   };
   useEffect(() => {
-    const off = onFrame(() => { dirty.current = false; clock.invalidate('endo-scope'); });
+    const off = onFrame(() => { dirty.current = false; clock.invalidate('endo-scope', DOM); });
     const t = clock.on('tween', (fr) => tick(fr.time), 0, { name: 'EndoPane' });
-    clock.invalidate('endo-scope');
+    clock.invalidate('endo-scope', DOM);
     return () => { off(); t(); hold.current?.release(); hold.current = null; };
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   // a new patient lands where the model is (nothing eases across a jump)
-  useEffect(() => { field.current.reset(); dirty.current = true; key.current = ''; clock.invalidate('endo-scope'); }, [preset]);
-  useEffect(() => { dirty.current = true; clock.invalidate('endo-scope'); }, [look, square, opt.air, opt.red]);   // a slide's air or red: the field eases to it as it does to any change
+  useEffect(() => { field.current.reset(); dirty.current = true; key.current = ''; clock.invalidate('endo-scope', DOM); }, [preset]);
+  useEffect(() => { dirty.current = true; clock.invalidate('endo-scope', DOM); }, [look, square, opt.air, opt.red]);   // a slide's air or red: the field eases to it as it does to any change
   useEffect(() => { useScope.getState().setBands(r?.bands ?? 0); }, [r?.bands]);
   // the field itself is the 2D shader's, shaded under the frame's shapes on the shared drawer's context (endo-under.ts): it reads the state of the frame it is drawn with
   useEffect(() => {

@@ -7,6 +7,7 @@ import { SEWN_IDS, seamsFor } from '../vessels/seams.ts';
 import { coursesOf, REST, bodyTubularOf } from '../vessels/shape.ts';
 import { buildTubes } from '../vessels/tubes.ts';
 import { smoothJoinsOn, setSmoothJoins } from '../vessels/join-mode.ts';
+import { skinAside } from '../vessels/skin/skin-aside.ts';
 import { SkinSet } from '../vessels/skin/skin-set.ts';
 import { SutureSet } from '../vessels/suture.ts';
 import { SkinObject } from '../vessels/skin/skin-object.ts';
@@ -67,6 +68,7 @@ export const skinsPart = scenePart<CelScene>()({
       baked: bakedSkins,
       divided: (shunt) => this.dividedNow(shunt),
       endsChanged: () => { this.applyMates(); },   // (a rebuild that failed or came back: the mates and burial of its ends follow)
+      aside: skinAside(),   // (a rebuild is planned and meshed in a worker and swapped in when it comes: skin-aside.ts)
     });
     yield* this.skins.buildSteps(phase);
     for (const id of SEWN_IDS) { seamsFor(id, true); yield; }   // (the sutures' seam curves, memoised: each is a step of its own, not 40 ms inside `sync`)

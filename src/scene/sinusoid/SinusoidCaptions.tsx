@@ -67,6 +67,7 @@ export function SinusoidCaptions() {
       for (const [k, v] of Object.entries({ ...typeVars(vp), ...lookVars(lookRef.current, vp) })) root.style.setProperty(k, v);
       { const d = dotCss(); root.style.setProperty('--sv-dot', `${d.size}px`); root.style.setProperty('--sv-dot-w', `${d.ring}px`); root.style.setProperty('--sv-dot-halo', `${d.halo}px`); }
       root.style.setProperty('--cc-ink', (LS.LOOKS as Record<string, Record<string, string>>)[lookRef.current]!['text-3']!);
+      sizes.clear();   // (the type changed: every size is read again)
       gate.invalidate();
     };
     putVars();
@@ -136,11 +137,44 @@ export function SinusoidCaptions() {
       }
       return e;
     };
-    /** a caption's size as the page sets it (2D: the stylesheet's type, read once when its words change; never in a frame) */
+    // A caption's size as the page sets it (2D: the stylesheet's type, read once when its words change). 12-prong review P10-10, 3 Dec: the size was read from the live caption right after its
+    // words were
+    // written, one caption at a time inside the tags phase, so every caption forced a layout of its own. Now each size is kept by what the caption says (its words, its arrow, one line or two)
+    // until the
+    // type changes, and the ones a solve has not seen are written into measuring copies all at once and read all at once: one layout for the lot (`solveNow`), none when every size is known.
+    const sizes = new Map<string, readonly [number, number]>();
+    const wanted = new Map<string, { key: NameKey; name: string; value: string; note: string | null; inline: boolean }>();
+    const sizeKey = (key: NameKey, name: string, value: string, note: string | null, inline: boolean): string => {
+      const co = calloutOf(key), arrow = key === 'in' || key === 'out' ? endArrow(key) : '';
+      const tree = regionTree(name, value, note ? SV_NOTE[key] ?? null : null, co ? { fill: co.mark.fill, edge: co.mark.edge, px: MARK_PX } : null);
+      return `${key}\u0001${treeKey(tree)}${arrow}\u0001${inline ? 1 : 0}`;
+    };
+    /** the size of a caption, known or asked for (an unknown one is measured with the rest after the solve, and the solve runs again) */
     const size = (key: NameKey, name: string, value: string, note: string | null, inline = false): readonly [number, number] => {
-      const e = fill(els.get(key) ?? make(key), name, value, key, note ? key : null);
-      e.root.toggleAttribute('data-inline', inline);   // (names.css: the name and its readings on one line; measured so)
-      return [e.root.offsetWidth, e.root.offsetHeight];
+      const k = sizeKey(key, name, value, note, inline), got = sizes.get(k);
+      if (got) return got;
+      wanted.set(k, { key, name, value, note, inline });
+      return [1, 1];
+    };
+    /** the copies the sizes are read from: the caption's own class in the caption layer, hidden, never a target */
+    const rulers: El[] = [];
+    const measureWanted = (): void => {
+      const asks = [...wanted];
+      wanted.clear();
+      while (rulers.length < asks.length) {
+        const r = document.createElement('div');
+        // (hidden as every caption is until the layer turns it on, names.css: a ruler never is)
+        root.appendChild(r);
+        rulers.push({ root: r, lead: null, ring: null, ringTx: '', tx: '', words: '' });
+      }
+      // (all written, then all read: one layout)
+      asks.forEach(([, a], i) => {
+        const e = rulers[i]!;
+        e.root.className = regionClass(a.key);
+        fill(e, a.name, a.value, a.key, a.note ? a.key : null);
+        e.root.toggleAttribute('data-inline', a.inline);   // (names.css: the name and its readings on one line; measured so)
+      });
+      asks.forEach(([k], i) => { const r = rulers[i]!.root; sizes.set(k, [r.offsetWidth, r.offsetHeight]); });
     };
 
     const solveNow = () => {
@@ -149,10 +183,13 @@ export function SinusoidCaptions() {
       const m = readModel(cel.lobule.inkContext()?.model) ?? null;
       const st = useSinusoidNames.getState();
       const free = namesFree(cel.rig.targetRoom, { w: vp.w, h: vp.h }, useFootNote.getState().rect);
-      const built = buildSinusoidNames({
+      const solve = () => buildSinusoidNames({
         view: cel.sinus, proj, vp, measure, size, stage: { w: vp.w, h: vp.h }, free, insTop: vp.safe.top + BAR, edge: edgeOf(vp), walls: wallsOf(useUi.getState().boxes),
         model: m ? { P1: m.P1, P2: m.P2, P3: m.P3, lymph: m.lymph, lyProt: m.lyProt } : null, pUnit: pUnit(), explain: st.explain, lit: st.lit,
       });
+      // (a solve that met a size it did not know is solved again once they are all read: the layout is the one the true sizes give, as before)
+      let built = solve();
+      for (let n = 0; wanted.size && n < 4; n++) { measureWanted(); built = solve(); }
       const next = level === 'none' ? [] : built;
       // (2D's layout is the place; the ride carries each name by its dot, the box standing where the layout put it against that dot)
       const spots = new Map<string, Spot>();
@@ -233,7 +270,7 @@ export function SinusoidCaptions() {
     const off = clock.on('tags', tick, 1, { name: 'SinusoidCaptions' });
     // (a store change only asks for a frame: the signature holds everything the names depend on; forcing a new solve on any shell change made them jump, 20 Nov. A font forces one.)
     const wake = () => { clock.invalidate('sinusoid-captions'); };
-    const refont = () => { gate.invalidate(); clock.invalidate('sinusoid-captions'); };
+    const refont = () => { sizes.clear(); gate.invalidate(); clock.invalidate('sinusoid-captions'); };
     const offShell = useShell.subscribe(wake);
     const offLab = useLabels.subscribe((s, p) => { if (s.presenting !== p.presenting) wake(); });
     const offFoot = useFootNote.subscribe(wake);
@@ -245,6 +282,7 @@ export function SinusoidCaptions() {
     return () => {
       off(); offShell(); offLab(); offFoot(); offUi(); offUi2(); offEx(); hold?.release(); ghosts.clear();
       for (const e of els.values()) { e.root.remove(); e.lead?.remove(); e.ring?.remove(); }
+      // (the rulers go with the layer itself)
     };
   }, []);
 

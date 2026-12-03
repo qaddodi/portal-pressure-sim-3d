@@ -4,7 +4,7 @@
 //   3. then the card swaps in one task: the new pane is `.landed` (no entrance of its own) and the old one stays over it as `.pane-out`, fading out over D_FLIP, then goes.
 // A swipe keeps its own way (swipe.ts: the neighbour was built beside the finger; its pane lands without staging or fade). The latest ask wins; a swipe, a close or STAGE_MAX ends the wait.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { clock, type TimerId } from '../../../clock/frame.ts';
+import { clock, DOM, type TimerId } from '../../../clock/frame.ts';
 import type { PaneId } from '../panes.ts';
 import { afterLoad } from './lazy.ts';
 // @ts-ignore plain JS copied from the 2D app
@@ -51,7 +51,7 @@ export function usePaneSwap(open: boolean, pane: PaneId, second: PaneId | null, 
     if (fresh) {
       // (a cold open: the pane is built in place under a hidden card, and the card shows once its code is in and two frames have drawn it: the one sequence a warm swap makes)
       cancel(); setShown(pane); setLeaving([]); setLanded(null); setCold(true);
-      const mine = seq.current, h = clock.hold('tests-stage');
+      const mine = seq.current, h = clock.hold('tests-stage', DOM);
       let n = 0, ended = false, timer: TimerId | null = null, off = () => undefined as void;
       const end = () => { if (ended) return; ended = true; clock.cancel(timer); off(); h.release(); if (seq.current === mine) setCold(false); };
       stop.current = end;
@@ -79,7 +79,7 @@ export function usePaneSwap(open: boolean, pane: PaneId, second: PaneId | null, 
       if (seq.current !== mine) return;
       if (!canStage()) { setLanded(null); commit(); return; }
       setStaged(pane);
-      const h = clock.hold('tests-stage');
+      const h = clock.hold('tests-stage', DOM);
       let n = 0, ended = false, timer: TimerId | null = null, off = () => undefined as void;
       const end = (swap: boolean) => {
         if (ended) return;

@@ -37,13 +37,14 @@ export class OrganMap {
     ORGAN_VEIL_U.tOrgCol.value = this.map.texture; ORGAN_VEIL_U.tOrgDep.value = dep; ORGAN_VEIL_U.tSeeMask.value = this.back.texture;
   }
 
-  /** Draws what `want` asks for from `cam`, for a figure target of `fullW` x `fullH` device px: `veil` the colour and depth map, `see` the mask of the organs behind. The caller's render target, layers and clear state are put back. */
+  /** Draws what `want` asks for from `cam`, for a figure target of `fullW` x `fullH` device px: `veil` the colour and depth map, `see` the mask of the organs behind. The caller's render target, layers and clear state are put back;
+   *  the caller has updated the scene's matrices this frame. */
   render(gl: WebGLRenderer, cam: Camera, scene: Scene, fullW: number, fullH: number, want: { veil: boolean; see: boolean }): void {
     if (!want.veil && !want.see) { this.key = NaN; return; }
     this.ensure(Math.max(2, Math.ceil(fullW / 2)), Math.max(2, Math.ceil(fullH / 2)));
     // (the clear colour is part of the picture: the page's background under the organs' colour)
     const cc = gl.getClearColor(tmp);
-    scene.updateMatrixWorld();
+    // (the scene's matrices are the frame's: the figure's render updated them once before this, 12-prong review P10-04)
     // (the maps draw a few meshes on layers of their own: the layer lists find them without walking the whole scene, compositor.ts)
     const lists = layerListsOf(scene), mapMask = (1 << ORGAN_MAP_LAYER) | (1 << ORGAN_BACK_LAYER);
     const key = sceneKey(scene, cam, mapMask, fullW, fullH, [+want.veil, +want.see, cc.r, cc.g, cc.b, gl.getClearAlpha()], lists.index.forMask(mapMask));

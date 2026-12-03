@@ -2,7 +2,8 @@
 // it reads each element's box and computed style here, so the page's own files keep their read allowance falling.
 
 /** An element's box on the page, in CSS px (transforms included). */
-export const readBox = (el: Element): DOMRect => el.getBoundingClientRect();
+// (the one readBox: the 2D sheet's and the Tests dock's helpers re-export it, 12-prong review P10-11; a missing element throws, as it always did)
+export const readBox = (el: Element | null | undefined): DOMRect => el!.getBoundingClientRect();
 /** The box of anything that has one (an element, or the stand-in a test gives the card zoom): the read, written once here. */
 export const readRect = <R>(el: { getBoundingClientRect(): R }): R => el.getBoundingClientRect();
 /** An element's computed style. */

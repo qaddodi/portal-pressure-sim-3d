@@ -7,7 +7,7 @@ import { tessellate } from '../src/ui/charts/geometry.ts';
 import type { Frame } from '../src/ui/charts/scene.ts';
 
 const CONTEXT_CAP = 16;
-interface World { webgl: number; drawn: Map<unknown, number>; lostDedicated: number; offscreen: FakeOffscreen | null }
+interface World { webgl: number; drawn: Map<unknown, number>; lostDedicated: number; offscreen: FakeOffscreen | null; calls: Map<string, number> }
 let world: World;
 
 /** A WebGL2 context that records what is drawn: every method is a no-op, drawArrays is counted. */
@@ -18,7 +18,7 @@ function fakeGL(owner: object, w: World) {
       if (k === 'getShaderParameter' || k === 'getProgramParameter') return () => true;
       if (k === 'getAttribLocation') return () => 0;
       if (k === 'getExtension') return () => ({ loseContext() { /* */ } });
-      return () => ({});
+      return () => { w.calls.set(k, (w.calls.get(k) ?? 0) + 1); return {}; };
     },
   });
 }
@@ -47,7 +47,7 @@ const frame: Frame = { w: 200, h: 80, label: '', shapes: [{ k: 'rect', x: 0, y: 
 const mesh = tessellate(frame);
 
 beforeEach(() => {
-  world = { webgl: 0, drawn: new Map(), lostDedicated: 0, offscreen: null };
+  world = { webgl: 0, drawn: new Map(), lostDedicated: 0, offscreen: null, calls: new Map() };
   FakeCanvas.live = [];
   resetSharedGL();
   (globalThis as Record<string, unknown>).OffscreenCanvas = FakeOffscreen;
@@ -100,4 +100,15 @@ test('a chart\'s canvas is exactly its box in CSS px and its picture\'s size in 
     assert.equal(c.style.width, '447px'); assert.equal(c.style.height, '447px');
     assert.deepEqual(c.shown, { w: 447 * r, h: 447 * r });
   }
+});
+
+test('the shared vertex buffer is made once and written into on each paint, never made again for a mesh that fits (12-prong review P10-07)', () => {
+  const charts = Array.from({ length: 6 }, () => { const c = new FakeCanvas(); const g = new ChartGL(c as unknown as HTMLCanvasElement); g.size(200, 80, 1); return g; });
+  for (let f = 0; f < 30; f++) for (const g of charts) g.draw(mesh);
+  assert.equal(world.calls.get('bufferData') ?? 0, 1, 'made once');
+  assert.equal(world.calls.get('bufferSubData'), 180, 'written on every paint');
+  const big = tessellate({ ...frame, shapes: Array.from({ length: 4000 }, (_, i) => ({ k: 'rect' as const, x: i % 200, y: 0, w: 1, h: 80, r: 0, fill: [0, 0, 0, 1] as [number, number, number, number] })) });
+  assert.ok(big.verts.byteLength > 64 * 1024, `a mesh past the first size (${big.verts.byteLength} bytes)`);
+  charts[0]!.draw(big); charts[1]!.draw(big);
+  assert.equal(world.calls.get('bufferData'), 2, 'grown once for the bigger mesh');
 });

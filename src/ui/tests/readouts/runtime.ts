@@ -1,6 +1,6 @@
 // The one live state of the Readouts tiles, kept for the page's life (2D builds the pane once and keeps it): the shown state (display-state.js, copied) stepped on the one clock, and the ReadoutsLive that
 // works the tiles' numbers, bands and bars out from it. The pane binds to it while it is on screen: a model frame feeds it (engine `onFrame`, every frame), a glide steps it on the clock's tween phase.
-import { clock, type TimerId } from '../../../clock/frame.ts';
+import { clock, DOM, type TimerId } from '../../../clock/frame.ts';
 import { latest, onFrame, shownParams, useEngine } from '../../../engine/index.ts';
 import { createShownState, noteJump } from './copied/display-state.copied.js';
 import { ReadoutsLive } from './live.ts';
@@ -19,7 +19,7 @@ const ask = (cb: (t: number) => void): number => {
   const id = ++askId;
   const off = clock.on('tween', (f) => { off(); waiting.delete(id); cb(f.time); }, 0, { name: 'runtime' });
   waiting.set(id, off);
-  clock.invalidate(TAG);
+  clock.invalidate(TAG, DOM);
   return id;
 };
 const cancel = (id: number): void => { waiting.get(id)?.(); waiting.delete(id); };

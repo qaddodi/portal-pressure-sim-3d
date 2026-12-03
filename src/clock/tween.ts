@@ -1,6 +1,6 @@
 // Eased values on the one clock. A Tweened value holds a number; to() glides it to a new target from wherever it is now (a move that
 // is interrupted retargets without a jump). While any value moves, the clock is held awake; when all have landed it is released.
-import { clock, type Clock, type Hold } from './frame.ts';
+import { clock, type Clock, type Draws, type Hold } from './frame.ts';
 import { EASE_ARRIVE, EASE_MOVE } from '../ui/motion.ts';
 
 export type Ease = (t: number) => number;
@@ -64,19 +64,22 @@ export class Tweened {
   private off: (() => void) | null = null;
   private tag: string;
   private c: Clock;
-  constructor(initial = 0, tag = 'tween', c: Clock = clock) { this.value = initial; this.tag = tag; this.c = c; }
+  /** what its frames are for: 'dom' for a value that moves only the page around the figure (a playhead, a chart's glide), so its frames
+   *  leave the 3D's last picture up (P10-02); the default asks for the figure */
+  private draws: Draws;
+  constructor(initial = 0, tag = 'tween', c: Clock = clock, o: { draws?: Draws } = {}) { this.value = initial; this.tag = tag; this.c = c; this.draws = o.draws ?? 'figure'; }
   get target() { return this.move ? this.move.to : this.value; }
   get moving() { return this.move !== null; }
   /** Glide to `to` over `ms`. ms 0 jumps. `onDone` runs on landing (not when interrupted by another to()). */
   to(to: number, opts: { ms?: number; ease?: Ease; done?: () => void } = {}) {
     const { ms = MOTION.cardInMs, ease = easeInOutCubic, done } = opts;
     if (!(ms > 0) || to === this.value) {
-      this.value = to; this.move = null; this.stop(); this.c.invalidate(this.tag); done?.();
+      this.value = to; this.move = null; this.stop(); this.c.invalidate(this.tag, { draws: this.draws }); done?.();
       return this;
     }
     this.move = { from: this.value, to, t0: this.c.now(), ms, ease, done };
     if (!this.hold) {
-      this.hold = this.c.hold(this.tag);
+      this.hold = this.c.hold(this.tag, { draws: this.draws });
       this.off = this.c.on('tween', (f) => this.step(f.time), -10);
     }
     return this;

@@ -52,7 +52,7 @@ test('a moved camera, a changed organ colour, a moved organ, a new size or the c
   };
   again('camera moved', () => { cam.position.x += 0.1; cam.updateMatrixWorld(); });
   again('organ colour changed', () => { (m.uniforms.tone!.value as Color).setRGB(0, 1, 0); });
-  again('organ moved', () => { organ.position.add(new Vector3(0.1, 0, 0)); });
+  again('organ moved', () => { organ.position.add(new Vector3(0.1, 0, 0)); scene.updateMatrixWorld(); });   // (the caller updates the matrices once a frame: render.ts)
   again('size changed', () => undefined, 500);
   again('clear colour changed', () => f.setClear(0x654321));
   map.dispose();

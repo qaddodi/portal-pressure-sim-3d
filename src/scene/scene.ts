@@ -244,6 +244,8 @@ export class CelScene {
   markBuilt: () => void = () => {};
   readonly whenBuilt: Promise<void> = new Promise<void>((r) => { this.markBuilt = r; });
   constructor(opts: SceneOptions = {}) {
+    // (the matrices are updated once a frame, by render and drawShared themselves: each gl.render of the two passes walked the whole scene again to update them, 12-prong review P10-04)
+    this.scene.matrixWorldAutoUpdate = false;
     this.building = this.build(opts);
     if (!opts.sliced) this.finishNow();
   }

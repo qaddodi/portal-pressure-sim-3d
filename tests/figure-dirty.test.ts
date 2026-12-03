@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { createClock, DOM, MOTION_HITCH_MS, type Env } from '../src/clock/frame.ts';
+import { Tweened } from '../src/clock/tween.ts';
+import { lintFiles } from '../scripts/lint-rules.mjs';
 
 function fake() {
   let t = 1000, id = 0;
@@ -110,6 +112,8 @@ test('the R3F bridge draws only on a figure frame; the rail, dock and card zoom 
 });
 
 // The rule that keeps "dom" honest: a file that asks for page-only frames must not touch the scene. If it moved the figure, its frames would not be drawn and the picture would go stale.
+/** Modules under src/scene that move nothing: a table of names with no imports (the procedures' button labels). */
+const PURE_SCENE = ['scene/procedures/copied/procedure-names.js'];
 const walk = (dir: string): string[] => readdirSync(dir).flatMap((n) => { const p = `${dir}/${n}`; return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(n) ? [p] : []; });
 test('no file that asks for page-only frames (DOM, draws: \'dom\') reaches the scene', () => {
   const root = new URL('../src/', import.meta.url).pathname.replace(/\/$/, '');
@@ -117,7 +121,7 @@ test('no file that asks for page-only frames (DOM, draws: \'dom\') reaches the s
   assert.ok(askers.length >= 15, `the page-only askers are found (${askers.length})`);
   for (const p of askers) {
     const s = readFileSync(p, 'utf8');
-    const bad = [...s.matchAll(/from '([^']+)'/g)].map((m) => m[1]!).filter((m) => /(^|\/)scene\/|scene\/api|sceneApi/.test(m));
+    const bad = [...s.matchAll(/from '([^']+)'/g)].map((m) => m[1]!).filter((m) => /(^|\/)scene\/|scene\/api|sceneApi/.test(m) && !PURE_SCENE.some((x) => m.endsWith(x)));
     assert.deepEqual(bad, [], `${p.slice(root.length)} asks for page-only frames but imports the scene: ${bad.join(', ')}`);
     assert.ok(!/\b(cel|sceneApi)\./.test(s), `${p.slice(root.length)} asks for page-only frames but calls the scene`);
   }
@@ -218,4 +222,27 @@ test('a gap the clock chose itself (24 ambient frames a second) is not counted a
   f.tick(90); f.tick(90);
   assert.ok(c.stats().boundGpu >= 1, 'a late tick past the cadence still counts');
   on = false; for (let i = 0; i < 10; i++) f.tick();
+});
+
+// The inverse (12-prong review P10-02, 3 Dec): page-only motion asks for page frames only. A Tweened made for the page glides without drawing the 3D; and no file under src/ui that does not reach
+// the scene
+// asks for the figure (lint rule page-ask-without-dom: the scope view during a bleed, the Tests swap, the HVPG tool, the readouts' rolls, the case playhead and the chart's glides each redrew the 3D).
+test('a Tweened for the page (a playhead, a chart glide) glides and lands without drawing the figure; one left at the default draws it', () => {
+  const { f, c, draws, frames } = rig();
+  const v = new Tweened(0, 'case-playhead', c, DOM);
+  v.to(1, { ms: 100 });
+  for (let i = 0; i < 10; i++) f.tick();
+  assert.equal(v.value, 1); assert.equal(v.moving, false);
+  assert.ok(frames() >= 6, `it ran (${frames()} frames)`); assert.equal(draws(), 0, 'no figure frame');
+  v.to(2, { ms: 0 }); f.tick();
+  assert.equal(draws(), 0, 'a jump asks for the page too');
+  const w = new Tweened(0, 'camera-ease', c); w.to(1, { ms: 50 });
+  for (let i = 0; i < 6; i++) f.tick();
+  assert.ok(draws() >= 3, 'the default is the figure');
+});
+test('no page-only file under src/ui asks for figure frames (lint rule page-ask-without-dom finds none in the tree)', () => {
+  const root = new URL('../src/ui/', import.meta.url).pathname.replace(/\/$/, '');
+  const files = walk(root).map((p) => ({ path: `src/ui${p.slice(root.length)}`, text: readFileSync(p, 'utf8') }));
+  const hits = (lintFiles(files) as { rule: string; path: string; line: number }[]).filter((h) => h.rule === 'page-ask-without-dom');
+  assert.deepEqual(hits.map((h) => `${h.path}:${h.line}`), []);
 });

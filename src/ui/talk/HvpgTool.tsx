@@ -5,7 +5,7 @@
 //     takes them back. Jumped to, or gone back to, it shows the finished tracing at once. `hvpgSteps` (ui/talk/tool-step.ts) is the Next and Back the presenter hands it.
 // The trace is recorded as the clock passes (trace-tape, in the copied monitor): a jump writes the finished tape at once, a step writes it as time runs. Pure parts: stepsOf, targetOf.
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { clock } from '../../clock/frame.ts';
+import { clock, DOM } from '../../clock/frame.ts';
 import { latest } from '../../engine/index.ts';
 import { Monitor, type MonSource } from '../tests/ir/Monitor.tsx';
 import { ChartEnv } from '../charts/Chart.tsx';
@@ -43,7 +43,7 @@ export function HvpgTool({ fp, cath, catheter, forward }: { fp: Rec | null; cath
   useEffect(() => {
     const c = L.current, from = c.lv;
     if (!lv || !from || REDUCED() || (from.fhvp === lv.fhvp && from.whvp === lv.whvp)) { c.lv = lv; c.easing = false; setLvN((x) => x + 1); return; }
-    const t0 = clock.now(), hold = clock.hold('hvpg-tool-levels');
+    const t0 = clock.now(), hold = clock.hold('hvpg-tool-levels', DOM);
     c.easing = true;
     const off = clock.on('tween', () => {
       const k = Math.min(1, (clock.now() - t0) / LEVEL_EASE_MS), e = k * k * (3 - 2 * k);
@@ -53,7 +53,7 @@ export function HvpgTool({ fp, cath, catheter, forward }: { fp: Rec | null; cath
     }, 0, { name: 'HvpgTool 1' });
     let done = false;
     const end = () => { if (done) return; done = true; off(); hold.release(); };
-    clock.invalidate('hvpg-tool-levels');
+    clock.invalidate('hvpg-tool-levels', DOM);
     return () => { end(); c.easing = false; };
   }, [lv]);
   const stepped = useRef(false);
@@ -84,7 +84,7 @@ export function HvpgTool({ fp, cath, catheter, forward }: { fp: Rec | null; cath
     if (!c.lv || from >= to) { c.t = to; c.running = false; setN((x) => x + 1); return; }
     c.running = true; setN((x) => x + 1);
     let last = clock.now();
-    const hold = clock.hold('hvpg-tool');
+    const hold = clock.hold('hvpg-tool', DOM);
     const off = clock.on('tween', () => {
       const now = clock.now(), dt = Math.min(100, now - last); last = now;
       // (with the catheter on the figure the card reads the figure's own time (scene-link.ts, the one hvpg-clock script), so the trace steps in the frame the balloon fills; with none, its own)

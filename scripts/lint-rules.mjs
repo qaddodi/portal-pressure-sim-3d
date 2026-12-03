@@ -28,6 +28,22 @@ const callName = (n) => { n = unwrap(n); if (n?.type !== 'CallExpression') retur
  *  changes whenever a row is added to the table). */
 export const NON_HOST_PIECES = new Set(Object.entries(JUNCTION_PIECES).flatMap(([host, ids]) => ids.filter((id) => id !== host)));
 
+/** the source reaches the scene: an import from a scene/ module (the procedures' name table moves nothing), or a call on sceneApi or cel */
+const PURE_SCENE = /scene\/procedures\/copied\/procedure-names\.js$/;
+const sceneMemo = new Map();
+export const reachesScene = (text) => {
+  let v = sceneMemo.get(text);
+  if (v === undefined) {
+    v = [...text.matchAll(/from '([^']+)'/g)].some((m) => /(^|\/)scene\//.test(m[1]) && !PURE_SCENE.test(m[1])) || /\b(sceneApi|cel)\./.test(text);
+    if (sceneMemo.size > 64) sceneMemo.clear();
+    sceneMemo.set(text, v);
+  }
+  return v;
+};
+
+/** an element's laid-out size or place (reading one forces a layout after a write) */
+const LAYOUT_PROP = /^(offset|client|scroll)(Width|Height|Left|Top)$/;
+
 export const RULES = {
   /** No piece id written by hand (27 Nov: "the flow lens, pressure, flow direction and everything else must know where vessel junctions really are"). The engine cuts a vein into
    *  pieces wherever its junction table puts a take-off, so a
@@ -67,11 +83,49 @@ export const RULES = {
     visit: (n) => (n.type === 'CallExpression' && dotted(unwrap(n.callee)) === 'sceneApi.goTo' && n.arguments.length >= 3 && numeric(n.arguments[2]))
       || (n.type === 'VariableDeclarator' && n.id?.type === 'Identifier' && /^(DIVE|SHOT|CAM|CAMERA)_MS$/.test(n.id.name) && numeric(n.init)),
   },
-  /** Layout reads go through src/ui/layout-snap.ts (the allowance falls as reads move there). */
+  /**
+   * A page-only file asks for page-only frames (12-prong review P10-02, 3 Dec): a file under src/ui that does not reach the scene cannot move the figure, so every frame it asks for is for the page
+   * (`clock.hold(tag, DOM)`, `clock.invalidate(tag, DOM)`, `clock.frameFor(tag, ms, DOM)`, `new Tweened(v, tag, clock, DOM)`). The default ask redraws the 3D: the scope view during a bleed redrew it
+   * at the display's rate. A file that reaches the scene (imports from scene/ or calls sceneApi or cel) keeps the figure ask where the figure moves (the HVPG card's ride); the name table is not the scene.
+   */
+  'page-ask-without-dom': {
+    applies: (p) => under(p, 'src/ui') && !/\.copied\.|\/copied\//.test(p),
+    visit: (n, text) => {
+      const ask = n.type === 'CallExpression' && ['clock.hold', 'clock.invalidate', 'clock.frameFor'].includes(dotted(unwrap(n.callee)));
+      const tween = n.type === 'NewExpression' && n.callee.type === 'Identifier' && n.callee.name === 'Tweened';
+      if (!ask && !tween) return false;
+      if (reachesScene(text)) return false;
+      const k = tween ? 3 : dotted(unwrap(n.callee)) === 'clock.frameFor' ? 2 : 1, o = n.arguments[k];
+      if (!o) return true;
+      if (o.type === 'Identifier') return o.name !== 'DOM';
+      if (o.type === 'ObjectExpression') return !o.properties.some((q) => q.key?.name === 'draws' || q.type === 'SpreadElement' && q.argument?.type === 'Identifier' && q.argument.name === 'DOM');
+      return false;   // (an options value passed through: its caller chose)
+    },
+  },
+  /** Layout reads go through src/ui/layout-snap.ts (the allowance falls as reads move there). A read is a box (getBoundingClientRect), a computed style, or an offset, client or scroll
+   *  size or place (12-prong review P10-11: client* and scroll* were not counted, nor the readBox copies in two other files, which now re-export the one in layout-snap.ts). */
   'layout-read': {
     applies: (p) => !vendored(p) && p !== 'src/ui/layout-snap.ts',
     visit: (n) => (n.type === 'CallExpression' && (callName(n) === 'getBoundingClientRect' || callName(n) === 'getComputedStyle'))
-      || (n.type === 'MemberExpression' && !n.computed && /^offset(Width|Height|Left|Top)$/.test(n.property.name)),
+      || (n.type === 'MemberExpression' && !n.computed && LAYOUT_PROP.test(n.property.name)),
+  },
+  /** No layout read inside a frame system (12-prong review P10-10/11, 3 Dec): a read in a `clock.on(phase, fn)` callback, after the frame's own writes, forces a layout in the frame (the sinusoid's
+   *  captions forced one a caption). Read outside the frame, or write all then read all once. The reads through layout-snap.ts (readBox, readRect, readStyle, readMetric) count too. */
+  'layout-read-in-frame': {
+    applies: (p) => !vendored(p) && under(p, 'src'),
+    visit: (n) => {
+      if (n.type !== 'CallExpression' || dotted(unwrap(n.callee)) !== 'clock.on' || n.arguments.length < 2) return [];
+      const out = [];
+      const walk = (x) => {
+        if (!x || typeof x !== 'object') return;
+        if (Array.isArray(x)) { for (const y of x) walk(y); return; }
+        if (x.type === 'CallExpression' && ['getBoundingClientRect', 'getComputedStyle', 'readBox', 'readRect', 'readStyle', 'readMetric'].includes(callName(x))) out.push(x);
+        else if (x.type === 'MemberExpression' && !x.computed && LAYOUT_PROP.test(x.property?.name ?? '')) out.push(x);
+        for (const k of Object.keys(x)) if (k !== 'type' && k !== 'start' && k !== 'end') walk(x[k]);
+      };
+      walk(n.arguments[1]);
+      return out;
+    },
   },
   /** Reduce Motion is read in one place (3 Dec review MOT-02): the media query only in src/ui/a11y/motion.ts (`reduced()`, `reducedOn(win)`, `reducedMql()`). A second read drifts (28 files had their own,
    *  each with its own idea of what to skip). The query string, as a literal or a template, outside src/ui/a11y/ is the hit. */

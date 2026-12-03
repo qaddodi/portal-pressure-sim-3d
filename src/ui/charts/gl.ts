@@ -74,6 +74,8 @@ class Drawer {
   private gl: WebGL2RenderingContext | null = null;
   private prog: WebGLProgram | null = null;
   private buf: WebGLBuffer | null = null;
+  /** the vertex buffer's size in bytes: it only grows, and a paint writes its mesh into it (12-prong review P10-07: it was made again on every paint) */
+  private bufBytes = 0;
   private vao: WebGLVertexArrayObject | null = null;
   private uSize: WebGLUniformLocation | null = null;
   lost = false;
@@ -105,7 +107,7 @@ class Drawer {
     this.prog = p;
     this.uSize = gl.getUniformLocation(p, 'u_size');
     this.vao = gl.createVertexArray();
-    this.buf = gl.createBuffer();
+    this.buf = gl.createBuffer(); this.bufBytes = 0;
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
     const a = gl.getAttribLocation(p, 'a_pos'), c = gl.getAttribLocation(p, 'a_col');
@@ -134,7 +136,12 @@ class Drawer {
     gl.uniform2f(this.uSize, w, h);
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
-    gl.bufferData(gl.ARRAY_BUFFER, mesh.verts, gl.DYNAMIC_DRAW);
+    if (mesh.verts.byteLength > this.bufBytes) {
+      // (grown by half again, so a chart whose mesh creeps up a few vertices a frame does not grow it every frame)
+      this.bufBytes = Math.max(mesh.verts.byteLength, Math.ceil(this.bufBytes * 1.5 / 4) * 4, 64 * 1024);
+      gl.bufferData(gl.ARRAY_BUFFER, this.bufBytes, gl.DYNAMIC_DRAW);
+    }
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, mesh.verts);
     for (const o of mesh.ops) {
       if (o.op === 'draw') gl.drawArrays(gl.TRIANGLES, o.first, o.count);
       else if (o.op === 'clip') {

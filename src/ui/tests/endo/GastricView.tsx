@@ -4,15 +4,11 @@
 // the esophagus's Band (EVL) in this place, with Measure EUS-PPG beside it. The same chart, frame and bezel as the
 // esophagus's view (EndoPane.tsx ScopeView): only the picture under the shapes (gastric-under.ts) and its motion (gastric-motion.ts) are the stomach's.
 import { useEffect, useMemo, useRef } from 'react';
-import { clock } from '../../../clock/frame.ts';
-import { latest, onFrame, useEngine } from '../../../engine/index.ts';
+import { clock, DOM } from '../../../clock/frame.ts';
+import { latest, onFrame, perShownFrame, useEngine } from '../../../engine/index.ts';
 import { Chart, useLookId, type ChartCtx } from '../../charts/Chart.tsx';
 import type { ChartPainter } from '../../charts/painter.ts';
 import { OrderIcon } from '../../action/icons.tsx';
-import { updateParams } from '../../action/params.ts';
-import { appEnv } from '../../treat/env.ts';
-import { sceneApi } from '../../../scene/api.ts';
-import { procLabel } from '../../../scene/procedures/copied/procedure-names.js';
 import { gastricUp } from '../../../engine/hales/portal/scenario.js';
 import { ENDO_WORDS as W } from '../copied/endo-words.copied.js';
 import { metricsOf } from '../frame.ts';
@@ -24,6 +20,8 @@ import { OverlayMotion } from './motion.ts';
 import { scopeFrame, type OverlayState } from './frame.ts';
 import { GastricMotion } from './gastric-motion.ts';
 import { gastricUnder } from './gastric-under.ts';
+import { glueNow } from './glue.ts';
+import { procLabel } from '../../../scene/procedures/copied/procedure-names.js';
 import { GASTRIC_WORDS as G, gastricReadings, gastricType, glueWhy } from './gastric.ts';
 import { varixGlued } from '../../../scene/procedures/copied/procedure-names.js';
 import { reduced } from '../../a11y/motion.ts';
@@ -34,13 +32,13 @@ type Any = any;
 const still = reduced;
 const EMPTY = { present: false, closed: false, glued: false, type: '—', typeOn: false, grade: '—', sev: 'ok', diam: '—', wall: '—', red: W.red.none, redOn: false, label: G.viewAria };
 
-/** The glue goes in: the model closes the fundal varix (occluded.C2, the same change the EUS coils-and-glue play makes: proc-anim.js ENDO.eusglue.apply). */
-export function glueNow(): void {
-  if (updateParams({ occluded: { C2: true } }, { label: procLabel('glue') })) { appEnv.say(G.glueSaid); sceneApi.procedure.castGlue(); }
-}
+// (the Glue press, glue.ts: the one place this pane reaches the figure, kept out of the file that asks for page-only frames)
+export { glueNow } from './glue.ts';
 
 export function GastricView({ square, ghost = false }: { square: number; /** on its way out of the card's switch: it fades over the new view */ ghost?: boolean }) {
-  const json = useEngine((s) => { void s.frames; return JSON.stringify(gastricReadings(latest.frame)); });
+  // (the readings are of the shown frame alone: their JSON is made once a frame, engine/store.ts perShownFrame)
+  const memo = useRef(perShownFrame<string>()).current;
+  const json = useEngine((s) => { void s.frames; return memo(() => JSON.stringify(gastricReadings(latest.frame))); });
   const r = useMemo(() => (json && json !== 'null' ? JSON.parse(json) as NonNullable<ReturnType<typeof gastricReadings>> : null), [json]);
   const rd = r ?? EMPTY;
   const why = useEngine((s) => { void s.frames; return glueWhy(latest.frame); });
@@ -71,17 +69,17 @@ export function GastricView({ square, ghost = false }: { square: number; /** on 
     const k = [Math.round(c.w), c.look, q(s.grow), q(s.lay.GOV2), q(s.lay.IGV1), q(s.red), q(s.glue), q(s.blood), q(o.jet), q(o.pool), bleeding ? Math.round(now / 33) : 0].join('|');
     if (k !== key.current || dirty.current) { key.current = k; dirty.current = false; p.show(build(c), false); }
     const want = busy || moving || bleeding;
-    if (want && !hold.current) hold.current = clock.hold('endo-scope'); else if (!want && hold.current) { hold.current.release(); hold.current = null; }
+    if (want && !hold.current) hold.current = clock.hold('endo-scope', DOM); else if (!want && hold.current) { hold.current.release(); hold.current = null; }
   };
   useEffect(() => {
-    const off = onFrame(() => { dirty.current = false; clock.invalidate('endo-scope'); });
+    const off = onFrame(() => { dirty.current = false; clock.invalidate('endo-scope', DOM); });
     const t = clock.on('tween', (fr) => tick(fr.time), 0, { name: 'GastricView' });
-    clock.invalidate('endo-scope');
+    clock.invalidate('endo-scope', DOM);
     return () => { off(); t(); hold.current?.release(); hold.current = null; };
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   // a new patient lands where the model is (nothing eases across a jump)
-  useEffect(() => { field.current.reset(); dirty.current = true; key.current = ''; clock.invalidate('endo-scope'); }, [preset]);
-  useEffect(() => { dirty.current = true; clock.invalidate('endo-scope'); }, [look, square]);
+  useEffect(() => { field.current.reset(); dirty.current = true; key.current = ''; clock.invalidate('endo-scope', DOM); }, [preset]);
+  useEffect(() => { dirty.current = true; clock.invalidate('endo-scope', DOM); }, [look, square]);
   useEffect(() => {
     const p = painter.current;
     p?.setUnder(gastricUnder(() => (ctx.current ? { st: field.current.state, size: Math.round(ctx.current.w) } : null)));

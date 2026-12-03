@@ -4,7 +4,7 @@
 // step the catheter is at, the figure's balloon sets the pressure's rise (balloon), and the slide's readings are the ones the catheter's callouts print. The model changing on the slide eases the levels.
 // One card at a time (a slide shows one instrument), so the controller is a module: the deck's Next/Back, the figure's catheter (reach, balloon, watch) and the pane (HvpgCard.tsx) all talk to it.
 import { create } from 'zustand';
-import { clock } from '../../../clock/frame.ts';
+import { clock, DOM } from '../../../clock/frame.ts';
 import { latest } from '../../../engine/index.ts';
 import { newWave, syncWave, T, timeOfBalloon } from '../copied/hvpg-clock.copied.js';
 import { reduceMotionMQ } from '../copied/motion.copied.js';
@@ -73,9 +73,9 @@ class Tracing implements MonSource {
   }
   private wake(): void {
     this.running = true;
-    if (!this.hold) this.hold = clock.hold('hvpg-card');
+    if (!this.hold) this.hold = clock.hold('hvpg-card', DOM);
     this.last = clock.now();
-    clock.invalidate('hvpg-card');
+    clock.invalidate('hvpg-card', DOM);
     bump();
   }
   private release(): void { this.hold?.release(); this.hold = null; this.off?.(); this.off = null; bump(); }
@@ -145,7 +145,7 @@ function tween(): void {
 function follow(): void {
   if (followOff || !cur || !target) return;
   lastF = clock.now();
-  followHold = clock.hold('hvpg-card-levels');
+  followHold = clock.hold('hvpg-card-levels', DOM);
   followOff = clock.on('tween', tween, 0, { name: 'hvpg-card 1' });
 }
 function stopFollow(): void { followOff?.(); followOff = null; followHold?.release(); followHold = null; }
@@ -159,7 +159,8 @@ function ride(my: number, a: number, b: number): void {
     tracing.balloon(v); tell(v);
     if (k >= 1) { off(); h.release(); }
   }, 0, { name: 'hvpg-card 2' });
-  const h = clock.hold('hvpg-card-ride');
+  // (the figure's balloon moves with it: a figure ask, the one in this file)
+  const h = clock.hold('hvpg-card-ride', { draws: 'figure' });
 }
 function start(how: 'steps' | 'result'): void {
   token++;

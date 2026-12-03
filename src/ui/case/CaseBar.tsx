@@ -5,7 +5,7 @@
 // one clock, from one fraction (case/played.ts) (History's strip does the same), so the days running never rebuild the chart.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Chart } from '../charts/Chart.tsx';
-import { clock } from '../../clock/frame.ts';
+import { clock, DOM } from '../../clock/frame.ts';
 import { Tweened, easeArrive, linear } from '../../clock/tween.ts';
 import { I, Icon } from '../shell/icons.tsx';
 import { Button } from '../surface/Button.tsx';
@@ -31,7 +31,7 @@ function CaseStrip({ cv, at, day, h, names, onDrag, onBuilt }: { cv: CaseView; a
   const glide = (f: number, ms: number, ease = easeArrive) => {
     const el = head.current;
     if (!el) return;
-    const p = (pos.current ??= new Tweened(f, 'case-playhead'));
+    const p = (pos.current ??= new Tweened(f, 'case-playhead', clock, DOM));
     const apply = () => { el.style.transform = headTransform(p.value); if (fill.current) fill.current.style.transform = fillTransform(p.value); };
     if (!p.moving && Math.abs(p.value - f) < 1e-4) { apply(); return; }
     const off = clock.on('tween', apply, 5, { name: 'CaseBar' });

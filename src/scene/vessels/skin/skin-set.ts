@@ -12,6 +12,8 @@
 // rebuilds at most ONE flagged skin per frame, on the tubes as they are drawn now. The new skin and the arms' new cuts replace the old ones in that one call, so no frame shows a gap, a double or a seam on the old ring. Marks that arrive while the skin waits
 // (a drag makes 60 a second) cost nothing: they set the same flag, and the rebuild reads the shape of the moment it runs. A skin whose rebuild took more than SKIN_BUILD_SLOW_MS is rebuilt on every other frame while marks keep coming, and once more after the last one.
 // `skin-build` is the name the scene gives the clock for the frames this asks for (?perf lists it among the askers), and `stats` keeps the cost of the last and the worst rebuild.
+// On the page (12-prong review P10-01, 3 Dec) the planning and meshing of a rebuild are made in a worker (skin-aside.ts): the step asks, and swaps the answer in when it comes, in one call as above;
+// the old skin stays drawn meanwhile. A rebuild in the step cost 30 ms to 6.5 s of one frame in node. Without a worker (node tests) every rebuild is still made in the step.
 import type { BufferGeometry, Color, Object3D } from 'three';
 import { NETWORK, NETWORK_BY_ID } from '../network.ts';
 import { REST, seamState, type ShapeState } from '../shape.ts';
@@ -34,6 +36,7 @@ import { weldThrough } from './through.ts';
 import { armTube, strandCutU } from './braid-arm.ts';
 
 import { clock } from '../../../clock/frame.ts';
+import { smoothJoinsOn } from '../join-mode.ts';
 import { samePrint } from '../../fingerprint.ts';
 /** What the skin's drawing object offers the set (skin-object.ts is the real one; a test hands in a plain recorder). */
 export interface SkinDraw {
@@ -82,7 +85,34 @@ export interface SkinSetDeps {
   divided?(shunt: string): boolean;
   /** the skins baked at build time (baked.ts), if the page has them: `build` lays them in when they were made for exactly these junctions and tubes, and plans and meshes nothing */
   baked?(): BakedSkins | null;
+  /**
+   * Lays a rebuild's planning and meshing off the page's thread (skin-aside.ts, a worker: 30 ms to 6.5 s a skin in node, P10-01): `done` is called later with the worker's answer, or null when it
+   * could not
+   * (the set then rebuilds in the step, as before). Absent (node tests, a page with no workers): every rebuild is made in the step.
+   */
+  aside?(ask: SkinAsk, done: (a: SkinAnswer | null) => void): void;
+  /** an answer from the worker has come in: ask for a frame so the next `step` swaps it in (absent: the clock is asked under SKIN_BUILD_TAG) */
+  wake?(): void;
 }
+
+/** A rebuild handed to the worker (skin-aside.ts): the skin's junctions, every arm's seam shape (seamState) as it was when asked, and the paces so far. Plain data: it crosses by structured clone. */
+export interface SkinAsk { id: number; node: string; js: SkinJunction[]; states: Record<string, ShapeState>; paces: [string, number][]; mode: boolean }
+/**
+ * The worker's answer: the node's skin as a bake (laid in by `makeBuilt` as a baked skin is: nothing planned or meshed on the page), or the reason it could not be built, with what
+ * the planning named on the way.
+ */
+export interface SkinAnswer {
+  id: number; bake: BakedSkin | null; message: string; paces: [string, number][];
+  /** each arm's seam ring (the tube's ring at its cut, xyz a vertex), in the bake's arm order */
+  seamPos: Float32Array[];
+  dropped: string[]; why: Record<string, string>; unsettled: string[]; bulgeOver: { node: string; bulge: number }[]; partFailed: string[];
+  /** what the planning and meshing cost in the worker (ms) */
+  ms: number;
+}
+/** A rebuild in the worker: its skin, the arms' shapes it was asked with (the cuts are written for them at the swap), and the answer once it is in. */
+interface AsideJob { id: number; b: Built; states: Record<string, ShapeState>; answer: SkinAnswer | null | undefined }
+/** The drawing object of a skin made in the worker: nothing is drawn there, only the bake is sent back. */
+const NO_DRAW: SkinDraw = { object: {} as Object3D, setArm() {}, setArc() {}, setPres() {}, setArmCopy() {}, setTransparent() {}, dispose() {} };
 
 /** A rebuild that takes longer than this (ms) is done on every other frame while its arms keep changing (spec 10.3), and once more when they stop. */
 export const SKIN_BUILD_SLOW_MS = 8;
@@ -91,7 +121,11 @@ export const SKIN_SLOW_GAP = 2;
 /** The tag the scene gives the clock for the frames a pending rebuild asks for (?perf lists the askers of a slow frame). */
 export const SKIN_BUILD_TAG = 'skin-build';
 /** What ?perf and the tests read about the rebuilds. */
-export interface SkinBuildStats { rebuilds: number; lastMs: number; worstMs: number; lastNode: string }
+export interface SkinBuildStats {
+  rebuilds: number; lastMs: number; worstMs: number; lastNode: string;
+  /** what the last rebuild cost in the worker (ms), off the frame; 0 when none was made there */
+  asideMs?: number;
+}
 
 /** An arm's seam ring where its tube hands over to the skin (the axis's third point and radius, `axisOf`): the ring's centre, the unit heading from it away from the node into the tube, and its mean rest radius (scene units). */
 export interface SeamRing { c: Vec3; h: Vec3; r: number }
@@ -343,6 +377,9 @@ export class SkinSet {
   /** the junctions of the phase built, as the inventory found them (a rebuild plans from these again) */
   private sources: SkinJunction[] = [];
   private step_ = 0;
+  /** the rebuild out in the worker (one at a time), and the number the next one is asked under (an answer for an older ask is dropped) */
+  private job: AsideJob | null = null;
+  private jobId = 0;
   private readonly cost: SkinBuildStats = { rebuilds: 0, lastMs: 0, worstMs: 0, lastNode: '' };
 
   private readonly deps: SkinSetDeps;
@@ -422,21 +459,25 @@ export class SkinSet {
   /** How many rebuilds ran, what the last and the worst cost (ms), and which node was the last. */
   get stats(): Readonly<SkinBuildStats> { return this.cost; }
   /** Whether a skin waits for its rebuild (the scene asks the clock for another frame while true). */
-  get pending(): boolean { return this.built.some((b) => b.dirty); }
+  get pending(): boolean { return this.built.some((b) => b.dirty && this.job?.b !== b) || this.job?.answer !== undefined && !!this.job; }
+  /** A rebuild is out in the worker (no frame is asked for it: its answer asks for one when it comes, `deps.wake`). */
+  get busy(): boolean { return !!this.job && this.job.answer === undefined; }
   private get drawn(): (Built & { draw: SkinDraw; mesh: SkinMesh })[] { return this.built.filter((b): b is Built & { draw: SkinDraw; mesh: SkinMesh } => !!b.draw && !!b.mesh); }
 
   /** The tubes of the junctions' arms exactly as the scene draws them now: the vessel's own course first, `buildTubes`' vertex layout. */
-  private tubesOf(js: readonly SkinJunction[]): Map<string, ArmTube> {
+  /** (`states`: the arms' seam shapes to make them in, a worker's rebuild's; absent: as the scene has them now) */
+  private tubesOf(js: readonly SkinJunction[], states?: Readonly<Record<string, ShapeState>>): Map<string, ArmTube> {
     const m = new Map<string, ArmTube>();
-    for (const _ of this.tubesSteps(js, m)) { /* every tube */ }
+    for (const _ of this.tubesSteps(js, m, states)) { /* every tube */ }
     return m;
   }
   /** The same, a step (one arm's tube) per `yield`, into `m` (the boot builds the skins a step per task: scene.ts). */
-  private *tubesSteps(js: readonly SkinJunction[], m: Map<string, ArmTube>): Generator<void, void, unknown> {
+  private *tubesSteps(js: readonly SkinJunction[], m: Map<string, ArmTube>, states?: Readonly<Record<string, ShapeState>>): Generator<void, void, unknown> {
     for (const j of js) for (const a of j.arms) {
       if (m.has(a.vesselId)) continue;
       const def = NETWORK_BY_ID.get(a.vesselId)!;
-      const at = armTube(def, seamState(this.deps.stateOf(a.vesselId))), b = buildTubes(at.courses, at.tubular, def.radius);   // (a braid's arm tube is its widest strand: braid-arm.ts)
+      const at = armTube(def, seamState(states ? states[a.vesselId] : this.deps.stateOf(a.vesselId)));
+      const b = buildTubes(at.courses, at.tubular, def.radius);   // (a braid's arm tube is its widest strand: braid-arm.ts)
       m.set(a.vesselId, { geometry: b.geometry, tubular: b.runs[0]!.tubular, input: at.courses });
       yield;
     }
@@ -547,14 +588,16 @@ export class SkinSet {
   }
 
   /** The skin of one plan, made but not yet in the scene: its mesh, its drawing object and the handover links. Throws a SkinBuildError (or any error) the caller turns into a fallback. Null: an arm's vessel is not in this scene. */
-  private makeBuilt(plan: ReturnType<typeof planSkins>['plans'][number], tubes: ReadonlyMap<string, ArmTube>, ready?: BakedSkin): Built | null {
+  /** (`seamPos`: the seam rings of a skin made in the worker, which come with it; `tubes` is then null, and only a baked skin can be laid in) */
+  private makeBuilt(plan: ReturnType<typeof planSkins>['plans'][number], tubes: ReadonlyMap<string, ArmTube> | null, ready?: BakedSkin, seamPos?: Float32Array[]): Built | null {
     // a wall skin's FILLET is sized from the radius its arms really have where they meet the host: the BUILT tube's ring there (a collateral narrows into the host: C9's neck is 0.0099 against its nominal 0.0227, and a fillet sized from the nominal width
     // bulged 0.51 radii around it, wall:IVC_IS_1:S_PC1,C90; the centreline's radius, inventory.ts withJointR, does not see the taper the tube is built with). Only the blend width changes: the cuts were chosen on the nominal one, which is the wider, so
     // every seam keeps its clearance, and the plan carries the narrower `blendR` (the layout rules keep reading `armR`), so the shader's blend (skinKOf of the mesh's junction) and a baked file agree with the mesh.
     const j = plan.junction;
     const objs = j.arms.map((a) => this.deps.vessel(a.vesselId));
     if (objs.some((o) => !o)) return null;   // (a vessel not in this scene: no skin; the tubes are untouched)
-    const { pos, nor, rest } = this.ringsFor(tubes, plan.cuts);
+    if (!tubes && !(ready && seamPos)) throw new Error(`skin ${j.node}: no tubes to build on`);
+    const { pos, nor, rest } = tubes ? this.ringsFor(tubes, plan.cuts) : { pos: seamPos!, nor: [] as Float32Array[], rest: [] as Float32Array[] };
     // the arms' axes: the tubes' own ring centres and radii, the SAME three-point polylines the skin's fragment stage draws its ink from, so the mesh's fillet and its outline are one shape
     // (a baked skin brings its axes and its mesh: the page plans nothing and remeshes nothing)
     const sided = j.arms.some((a) => !!a.side);   // (a skin with a side-wall arm: its arms' headings are the seam rings' own plane normals; every other skin keeps the neighbouring-ring heading it always had)
@@ -562,7 +605,7 @@ export class SkinSet {
     // from the whole arm, and a vertex of the fillet stands out of the union (wall:IVC_IS_1:S_PC1,C90 0.51, SVD 0.45+ radii; BULGE_MAX). How far to widen the neck is not one number for every skin (the fillets are chaotic in it: 0.7 and the wall skin
     // fails to build, 0.55 makes IMV bulge): each skin with growing arms is built at the least widening in NECK_FRACTIONS whose mesh builds and stays inside BULGE_MAX; one that none satisfies keeps the least bulging that built. A skin that is within the limit
     // at no widening (every one but those two today) is built once, as before.
-    const rawAt = (f: number): ArmAxis[] => drawnAxes(j, tubes, plan.cuts, f);
+    const rawAt = (f: number): ArmAxis[] => { if (!tubes) throw new Error(`skin ${j.node}: a part the bake does not carry`); return drawnAxes(j, tubes, plan.cuts, f); };
     const axesAt = (f: number): ArmAxis[] => weldThrough(rawAt(f), j.arms.map((a) => !!a.grow), declaredRuns(j.arms));   // (a trunk that runs through the node is one vessel to the union: through.ts)
     // A part without a divided vein's start (plain.ts `leave`): the shunt that stands for the rest of the vein IS the run's other half, so it is no branch here and the run goes through it (through.ts `skip` false for it), one straight capsule from the vein's seam to the shunt's.
     const leaveAxesAt = (keep: readonly number[], f: number): ArmAxis[] => { const raw = rawAt(f); return weldThrough(keep.map((i) => raw[i]!), keep.map((i) => !!j.arms[i]!.grow && !j.arms.some((x) => x.leaves === j.arms[i]!.vesselId)), declaredRuns(keep.map((i) => j.arms[i]!))); };
@@ -674,7 +717,7 @@ export class SkinSet {
   }
 
   /** Records a skin's cuts and skinned ends (its arms' ends, and every vessel it replaces whole), without touching the tubes. */
-  private takeCuts(b: Built): string[] {
+  private takeCuts(b: Built, states?: Readonly<Record<string, ShapeState>>): string[] {
     const touched: string[] = [];
     for (const h of b.holes) {
       const hs = this.holes.get(h.id) ?? [];
@@ -684,7 +727,8 @@ export class SkinSet {
     for (const a of b.arms) {
       if (b.holes.some((h) => h.id === a.id)) continue;   // (both sides of this host are arms of the skin: a hole, the host's own ends stay as they are)
       const c = this.cuts.get(a.id) ?? [SKIN_CUT_NONE[0], SKIN_CUT_NONE[1]];
-      const def = NETWORK_BY_ID.get(a.id), cu = def ? strandCutU(def, seamState(this.deps.stateOf(a.id)), a.end, a.u) : a.u;   // (a braid's strands are cut at the seam's distance on the longest of them)
+      // (a braid's strands are cut at the seam's distance on the longest of them)
+      const def = NETWORK_BY_ID.get(a.id), st = seamState(states?.[a.id] ?? this.deps.stateOf(a.id)), cu = def ? strandCutU(def, st, a.end, a.u) : a.u;
       if (a.end === 0) c[0] = cu; else c[1] = cu;
       this.cuts.set(a.id, c);
       const e = this.ends.get(a.id) ?? [false, false]; e[a.end] = true; this.ends.set(a.id, e);
@@ -821,15 +865,67 @@ export class SkinSet {
 
   /** The rebuilds, ONCE a frame in the scene's render phase, before `sync` (spec 10.3): at most one skin is rebuilt, the oldest one flagged and not waiting out its slow gap. Its mesh and its arms' cuts are swapped in the same call, so the tubes and the skin are never drawn
    *  apart. A skin whose last rebuild took over SKIN_BUILD_SLOW_MS waits SKIN_SLOW_GAP steps before the next, and is rebuilt once more after its arms stop changing (it stays flagged until then). True while any skin is still waiting (the scene asks for another frame, tagged `skin-build`). */
+  //
+  // With a worker (`deps.aside`, the page), the planning and meshing are made there and the step only asks and swaps (P10-01: a rebuild in the step was 30 ms to 6.5 s of a frame in node). A skin's
+  // rebuild is asked in one step with its arms' shapes as they are then; while it is out the step does nothing for it (marks still flag it); the step after its answer comes in makes the tubes
+  // again from those same shapes,
+  // lays the answer in as a baked skin is laid in (nothing meshed) and swaps it, all in that one call, as before. The old skin stays drawn until then. A skin flagged again while out is asked
+  // again after the swap.
   step(): boolean {
     this.step_++;
+    const job = this.job;
+    if (job) {
+      if (job.answer === undefined) return this.pending;   // (still out: nothing else is asked until it is in, one rebuild at a time)
+      this.job = null;
+      if (job.answer && this.built.includes(job.b)) { this.swapAnswer(job.b, job.answer, job.states); return this.pending; }
+      // (no worker answer, a dead worker: that skin is rebuilt here, as before)
+      if (!job.answer && this.built.includes(job.b)) job.b.dirty = true;
+      if (!job.answer) this.asideOff = true;
+    }
     for (const b of this.built) {
       if (!b.dirty) continue;
+      if (this.deps.aside && !this.asideOff) { this.ask(b); break; }
       if (b.slow && this.step_ - b.at < SKIN_SLOW_GAP) continue;
       this.rebuild(b);
       break;
     }
     return this.pending;
+  }
+  /** a worker failed: every later rebuild is made in the step */
+  private asideOff = false;
+
+  /** Hands a skin's rebuild to the worker with its arms' seam shapes as they are now. */
+  private ask(b: Built): void {
+    b.dirty = false; b.at = this.step_;
+    const js = this.sources.filter((s) => b.sources.includes(s.node)), states: Record<string, ShapeState> = {};
+    for (const j of js) for (const a of j.arms) states[a.vesselId] ??= seamState(this.deps.stateOf(a.vesselId));
+    const id = ++this.jobId, job: AsideJob = { id, b, states, answer: undefined };
+    this.job = job;
+    const ask: SkinAsk = { id, node: b.node, js, states, paces: [...this.paces], mode: smoothJoinsOn() };
+    this.deps.aside!(ask, (a) => {
+      if (this.job !== job) return;   // (the set was cleared or rebuilt whole meanwhile)
+      job.answer = a && a.id === id ? a : null;
+      (this.deps.wake ?? (() => clock.invalidate(SKIN_BUILD_TAG)))();
+    });
+  }
+
+  /** The worker's skin laid in and swapped for the old one, in one call: its seam rings are those of the tubes made from the shapes it was asked with (the worker reads them). */
+  private swapAnswer(b: Built, a: SkinAnswer, states: Readonly<Record<string, ShapeState>>): void {
+    const t0 = this.now();
+    for (const [k, v] of a.paces) this.paces.set(k, v);
+    for (const u of a.unsettled) if (!this.unsettled.includes(u)) this.unsettled.push(u);
+    this.dropped.push(...a.dropped); Object.assign(this.why, a.why); this.bulgeOver.push(...a.bulgeOver); this.partFailed.push(...a.partFailed);
+    const warn = this.deps.warn ?? ((m: string) => console.warn(m));
+    let nb: Built | null = null;
+    try {
+      if (!a.bake) throw new Error(a.message);
+      // (the seam rings come with the answer: the arm tubes are not made again here, 7 to 9 ms in node)
+      nb = this.makeBuilt(a.bake.plan, null, a.bake, a.seamPos);
+      if (!nb) throw new Error(`skin ${b.node}: an arm's vessel is not in this scene`);
+    } catch (e) { this.fail(b.node, (e as Error).message, warn); }
+    this.swap(b, nb, states);
+    this.cost.asideMs = a.ms;
+    this.record(b, nb, t0);
   }
 
   /** One skin again on the tubes as they are now. A failure takes the node back to today's joins until one of its arms changes again. */
@@ -848,6 +944,50 @@ export class SkinSet {
       if (!nb) throw new Error(`skin ${b.node}: the rebuild made ${made.map((m) => m.node).join(', ') || 'nothing'}`);
     } catch (e) { this.fail(b.node, (e as Error).message, warn); }
     for (const t of tubes.values()) t.geometry.dispose();
+    this.swap(b, nb);
+    this.record(b, nb, t0);
+  }
+
+  /**
+   * The worker's side of a rebuild (skin-aside-worker.ts): the same planning and meshing as `rebuild`, on a set of its own with no scene (every vessel is there, nothing is drawn), from the
+   * junctions and shapes the page sent.
+   * The page lays the bake in as it lays in a baked skin, so the skin is the one `rebuild` makes on those shapes (tests/skin-aside.test.ts).
+   */
+  static answer(ask: SkinAsk, now: () => number): SkinAnswer {
+    const t0 = now();
+    const stub = {} as VesselObject;
+    const set = new SkinSet({ vessel: () => stub, stateOf: (id) => ask.states[id], make: () => NO_DRAW, add() {}, remove() {}, warn() {}, now });
+    set.sources = ask.js;
+    for (const [k, v] of ask.paces) set.paces.set(k, v);
+    const tubes = set.tubesOf(ask.js, ask.states);
+    let bake: BakedSkin | null = null, message = '', seamPos: Float32Array[] = [];
+    try {
+      const { made, lost } = set.produce(ask.js, tubes);
+      if (lost.length) throw new Error(lost[0]!.message);
+      const nb = made.find((m) => m.node === ask.node);
+      if (!nb?.bake) throw new Error(`skin ${ask.node}: the rebuild made ${made.map((m) => m.node).join(', ') || 'nothing'}`);
+      bake = nb.bake; seamPos = set.ringsFor(tubes, bake.plan.cuts).pos;
+    } catch (e) { message = (e as Error).message; }
+    for (const t of tubes.values()) t.geometry.dispose();
+    return {
+      id: ask.id, bake, seamPos, message, paces: [...set.paces],
+      dropped: set.dropped, why: set.why, unsettled: set.unsettled, bulgeOver: set.bulgeOver, partFailed: set.partFailed, ms: now() - t0,
+    };
+  }
+
+  /** The cost of a rebuild in the frame, and its slow flag (spec 10.3). */
+  private record(b: Built, nb: Built | null, t0: number): void {
+    const ms = this.now() - t0;
+    this.cost.rebuilds++; this.cost.lastMs = ms; this.cost.lastNode = b.node; this.cost.worstMs = Math.max(this.cost.worstMs, ms);
+    (nb ?? b).slow = ms > SKIN_BUILD_SLOW_MS; (nb ?? b).at = this.step_;
+    if (nb) nb.dirty = b.dirty;   // (a mark that came while a worker had it: it is rebuilt again)
+  }
+
+  /**
+   * The new skin in, the old one out, the arms' new cuts on the tubes, all in this one call; or, with no new skin, the node back to today's joins.
+   * (`states`: the arms' shapes the new skin was made on)
+   */
+  private swap(b: Built, nb: Built | null, states?: Readonly<Record<string, ShapeState>>): void {
     const was = !!b.draw;
     if (nb) {
       // the swap: the new skin in, the old one out, the arms' new cuts on the tubes, all in this one call
@@ -857,7 +997,7 @@ export class SkinSet {
       for (const h of b.holes) gone.add(h.id);
       this.place(nb);
       this.built[i] = nb;
-      for (const id of this.takeCuts(nb)) gone.add(id);
+      for (const id of this.takeCuts(nb, states)) gone.add(id);
       for (const id of gone) { const c = this.cuts.get(id) ?? SKIN_CUT_NONE; this.deps.vessel(id)?.setSkinCut(c[0], c[1]); this.putHoles(id); }
       if (old) { this.release(b, true); }
       const fi = this.fellBack.indexOf(b.node); if (fi >= 0) this.fellBack.splice(fi, 1);
@@ -869,10 +1009,6 @@ export class SkinSet {
       b.draw = null; b.plain = null; b.parts = new Map(); b.mesh = null; b.arms = [];
       this.deps.endsChanged?.();
     }
-    const ms = this.now() - t0;
-    this.cost.rebuilds++; this.cost.lastMs = ms; this.cost.lastNode = b.node; this.cost.worstMs = Math.max(this.cost.worstMs, ms);
-    (nb ?? b).slow = ms > SKIN_BUILD_SLOW_MS; (nb ?? b).at = this.step_;
-    if (nb) nb.dirty = false;
   }
 
   /** Forgets a skin's recorded cuts and ends before another skin takes them (the caller sets the tubes' cuts right after, so nothing is drawn between). */
@@ -886,6 +1022,7 @@ export class SkinSet {
 
   /** Every cut, skin and flag back to today's joins (the caller runs applyMates afterwards, which reads `endsOf` again). */
   clear(): void {
+    this.job = null;   // (a rebuild still out in the worker is dropped when its answer comes)
     for (const id of this.ends.keys()) this.deps.vessel(id)?.setSkinCut(SKIN_CUT_NONE[0], SKIN_CUT_NONE[1]);
     const held = [...this.holes.keys()];
     this.holes.clear();

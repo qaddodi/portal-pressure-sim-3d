@@ -81,7 +81,8 @@ export function onLeaveHeld(fn: (() => void) | null): void { leaveHeld = fn; }
 /** An edit is about to be made to the live patient: a held moment goes back to Now first, so a card never shows a patient who does not exist. */
 export function endHeldView(): void { if (heldParams === null) return; if (leaveHeld) leaveHeld(); else holdFrame(null); }
 
-/** `old`: the frame was built for the patient the page is leaving (a patient switch is asked and not yet answered; EngineClient.switching): its numbers are adopted as the live model's, but its parameters never
+/** `old`: the frame was built for the patient the page is leaving (a patient switch is asked and not yet answered; EngineClient.switching): its numbers are adopted as the live model's, but
+* its parameters never
  *  land, so patient A's parameters cannot replace patient B's after the switch to B (review 3 Dec, item 8). */
 export function adoptFrame(f: EngineFrame, old = false) {
   live.frame = f;
@@ -91,14 +92,27 @@ export function adoptFrame(f: EngineFrame, old = false) {
   const m: Metrics = f.metrics;
   const s = useEngine.getState();
   const r = m as { pv?: number; ivc?: number; ra?: number } & typeof m;
+  // ONE change to the store a frame (12-prong review P10-09, 3 Dec): every subscriber's selector runs on each setState, so the four that were made here (headline, blocked, stented, status) and
+  // the frame count ran
+  // every selector of every card and pane up to five times a frame. The patch carries what moved and the count.
+  const patch: Partial<EngineState> = { frames: s.frames + 1 };
   if (s.hvpg !== m.hvpg || s.whvp !== m.whvp || s.fhvp !== m.fhvp || s.pv !== r.pv || s.ivc !== r.ivc || s.ra !== r.ra) {
-    useEngine.setState({ hvpg: m.hvpg, whvp: m.whvp, fhvp: m.fhvp, pv: r.pv ?? null, ivc: r.ivc ?? null, ra: r.ra ?? null });
+    Object.assign(patch, { hvpg: m.hvpg, whvp: m.whvp, fhvp: m.fhvp, pv: r.pv ?? null, ivc: r.ivc ?? null, ra: r.ra ?? null });
   }
   // (the vein the HVPG is read in, blocked or open, as the shown parameters have it: the readouts, the dock and the cards say "Not measurable" where the number would be)
   const blocked = hvpgBlockedBy(shownParams());
-  if (s.hvBlocked !== blocked) useEngine.setState({ hvBlocked: blocked });
+  if (s.hvBlocked !== blocked) patch.hvBlocked = blocked;
   const stented = stentedBy(shownParams());
-  if (s.stented !== stented) useEngine.setState({ stented });
-  if (s.status === 'booting' && s.presetId) useEngine.setState({ status: 'ready' });
-  useEngine.setState((st) => ({ frames: st.frames + 1 }));
+  if (s.stented !== stented) patch.stented = stented;
+  if (s.status === 'booting' && s.presetId) patch.status = 'ready';
+  useEngine.setState(patch);
+}
+
+/**
+ * A selector's value worked out once per shown frame (`latest.version`): a selector runs again on any change to the store, and its work (a JSON of the readings) is then done once a frame.
+ * Make one per component; the value must depend on the shown frame alone.
+ */
+export function perShownFrame<T>(): (fn: () => T) => T {
+  let at = -1, v: T;
+  return (fn) => { if (at !== latest.version) { at = latest.version; v = fn(); } return v; };
 }
