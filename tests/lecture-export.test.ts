@@ -71,3 +71,42 @@ test('the zip holds INDEX.md, the talks and the wireframes under the paths the M
   assert.ok(names.includes('INDEX.md') && names.includes('lectures/day.md'));
   for (const m of out.markdown.matchAll(/\]\((wire\/[^)]+)\)/g)) assert.ok(names.includes(`lectures/${m[1]}`), `${m[1]} is in the zip`);
 });
+
+test('honest export (review 3 Dec, 01-clinical F5, 04-slides X9): each button prints its own readings, a split table only its own rows, a response slide its HVPG fall', async () => {
+  const { trustBaked, bakedById } = await import('../src/ui/charts/baked/store.ts');
+  const { mergeStates } = await import('../src/ui/charts/baked/view.ts');
+  const { buttonStates, deckResults } = await import('../src/ui/debug/export/buttons.ts');
+  const { nodeEngine } = await import('../src/ui/charts/baked/make.ts');
+  const eng = nodeEngine();
+  const full = async (id: string) => {
+    const copied = await loadSource(id), deck = toDeck(copied);
+    trustBaked(copied);
+    const results = deckResults(copied);
+    assert.ok(results, `${id}: baked chain (node scripts/bake-charts.mjs --only ${id})`);
+    const buttons = await buttonStates(deck, copied, results!, eng.sequence);
+    return { deck, buttons, md: lectureOf({ deck, copied, states: mergeStates(id, undefined), baked: bakedById(id), vp: viewportOf(mac.w, mac.h), screen: mac.name, wire: false, buttons }, () => performance.now()).markdown };
+  };
+  try {
+    // every button that moves the model prints the readings of its own state: two buttons of one slide that give different states never print the same tiles
+    const pre = await full('prehepatic');
+    const after = [...pre.md.matchAll(/- after "([^"]+)"[^\n]*\n {4}- tiles: ([^\n]+)/g)].map((m) => [m[1], m[2]]);
+    assert.ok(after.length >= 2, 'buttons print their tiles');
+    const clot = pre.buttons[pre.deck.slides.find((s) => s.controls?.compare?.opts.some((o) => o.label === 'No anticoagulation'))!.id]!;
+    const [on, off] = [clot.find((b) => b.label === 'Anticoagulation')!, clot.find((b) => b.label === 'No anticoagulation')!];
+    assert.notEqual(on.fp!.ppg, off.fp!.ppg, 'the two buttons give two patients');
+    assert.match(pre.md, new RegExp(`after "No anticoagulation"[^\\n]*${String((off.fp!.ppg as number).toFixed(1)).replace('.', '\\.')} mmHg`));
+    // a response slide whose trial card prints the fall: the export prints it too
+    const tr = await full('treatment');
+    assert.match(tr.md, /HVPG fall \(printed on the instrument\):\*\* −\d+% from \d+\.\d mmHg/);
+    // a summary table shared out over slides (table.window) prints only that slide's rows, as the card shows them
+    for (const id of SOURCE_IDS) {
+      const d = toDeck(await loadSource(id));
+      const split = d.slides.find((s) => s.table?.window);
+      if (!split) continue;
+      const md = (await make(id)).markdown, w = split.table!.window!;
+      const block = md.slice(md.indexOf(`id \`${split.id}\``)).split('### Figure')[0]!;
+      const rows = block.split('\n').filter((l) => /^ {2}\| /.test(l) && !/\| --- /.test(l)).length - 1;
+      assert.equal(rows, Math.min(w[1], split.table!.of.length) - w[0], `${id}/${split.id}: rows ${w[0] + 1} to ${w[1]} only`);
+    }
+  } finally { eng.dispose(); }
+});

@@ -117,7 +117,7 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Controlled variceal bleed in Child–Pugh B cirrhosis",
    "line": "Child–Pugh B 8 without active bleeding at endoscopy does not meet the criteria. She starts carvedilol, which lowers the PPG to {ppg}, with banding {fact:bleed.evl.interval} until eradication.",
-   "notes": "A preemptive TIPS, placed within {fact:tips.window.max} and ideally within 24, lowers rebleeding and death only in the highest-risk patients. All other patients receive secondary prophylaxis, in which carvedilol is the preferred nonselective beta-blocker. TIPS follows if she rebleeds despite both. The Preventing the next bleed talk follows this plan step by step. Both options lower portal pressure, TIPS much more, at the cost of hepatic portal perfusion. (Baveno VIII 4.8, 5.31.)",
+   "notes": "A preemptive TIPS, placed within {fact:tips.window.max} and ideally within 24, lowers rebleeding and death only in the highest-risk patients. All other patients receive secondary prophylaxis, in which carvedilol is the preferred nonselective beta-blocker. TIPS follows if she rebleeds despite both. The {talk:next-bleed} talk follows this plan step by step. Both options lower portal pressure, TIPS much more, at the cost of hepatic portal perfusion. (Baveno VIII 4.8, 5.31.)",
    "ask": [
     "Name the three criteria for a preemptive TIPS.",
     "Child–Pugh C 10 to 13; Child–Pugh B >7 with active bleeding at endoscopy; an HVPG {fact:tips.preemptive.hvpg}."

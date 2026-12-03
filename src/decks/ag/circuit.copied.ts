@@ -618,7 +618,7 @@ const CIRCUIT_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "Each change, read as ΔP = Q × R",
    "line": "Each row shows how one change altered flow (Q), resistance (R) and the gradient (PPG), compared with its reference row.",
-   "notes": "A meal raises Q; cirrhosis raises R; collaterals and TIPS add resistors in parallel. Drugs that lower Q or R are covered in the Lowering portal pressure talk.",
+   "notes": "A meal raises Q; cirrhosis raises R; collaterals and TIPS add resistors in parallel. Drugs that lower Q or R are covered in the {talk:treatment} talk.",
    "ask": [
     "Classify TIPS, a meal and cirrhosis by the term they change.",
     "TIPS lowers R, as a resistor in parallel; a meal raises Q through splanchnic vasodilation; cirrhosis raises R."

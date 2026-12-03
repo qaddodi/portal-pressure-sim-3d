@@ -254,7 +254,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "After a variceal bleed, how much blood to give is a trial question",
    "line": "One unit of packed red cells brings his blood pressure to {map}. His portal vein pressure is {pv}. The transfusion trial asked when to give the next unit.",
-   "notes": "The transfusion trial (Villanueva, N Engl J Med 2013) randomized 921 adults with severe acute upper GI bleeding of any cause, with or without cirrhosis. One arm was transfused when the hemoglobin fell below {fact:hemoglobin.below-7-gdl} (restrictive), the other below {fact:hemoglobin.below-9-gdl} (liberal). The model's hemoglobin does not fall at the moment of the bleed; it falls over hours as plasma refills the circulation (the variceal bleeding talk shows it), so this slide shows his blood pressure and heart rate instead.",
+   "notes": "The transfusion trial (Villanueva, N Engl J Med 2013) randomized 921 adults with severe acute upper GI bleeding of any cause, with or without cirrhosis. One arm was transfused when the hemoglobin fell below {fact:hemoglobin.below-7-gdl} (restrictive), the other below {fact:hemoglobin.below-9-gdl} (liberal). The model's hemoglobin does not fall at the moment of the bleed; it falls over hours as plasma refills the circulation (the {talk:variceal-bleed} talk shows it), so this slide shows his blood pressure and heart rate instead.",
    "ask": [
     "Which two transfusion thresholds did the trial compare?",
     "A hemoglobin {fact:hemoglobin.lt-7-gdl} (restrictive) and {fact:hemoglobin.lt-9-gdl} (liberal)."

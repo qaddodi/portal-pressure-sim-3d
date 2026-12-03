@@ -132,7 +132,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Tense ascites raises the IAP and lowers the APP",
    "line": "He stops his diuretics. Four months later, {asc} of ascites has accumulated. The IAP rises from {iap@pressure} to {iap}, so the APP falls from {rpp@pressure} to {rpp}.",
-   "notes": "The IAP rises with the volume of ascites, and more steeply once the ascites is tense. The MAP falls only slightly, so most of the fall in APP comes from the rise in IAP. In patients, tense ascites also compresses the renal veins and reduces urine output; the model has the pressure only: it does not estimate GFR, show urine output or diagnose HRS-AKI. The serum albumin falls over the four months, as in the Ascites talk.",
+   "notes": "The IAP rises with the volume of ascites, and more steeply once the ascites is tense. The MAP falls only slightly, so most of the fall in APP comes from the rise in IAP. In patients, tense ascites also compresses the renal veins and reduces urine output; the model has the pressure only: it does not estimate GFR, show urine output or diagnose HRS-AKI. The serum albumin falls over the four months, as in the {talk:ascites} talk.",
    "ask": [
     "The MAP is unchanged and the ascites has increased to 5 L. What happened to the APP, and why?",
     "It fell, because the IAP rose and the APP is the MAP minus the IAP."
@@ -214,7 +214,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "Carvedilol lowers the MAP, and the APP with it",
    "cite": "Baveno VIII 4.4, 4.6",
    "line": "Through α1 blockade, carvedilol lowers the arterial as well as the portal pressure. His blood pressure falls to {map} and the APP to {rpp}, with the MAP still {>=65 mmHg}.",
-   "notes": "In this case the fall is small; the MAP threshold it stays above is from Baveno VIII 4.6. In a patient with a lower baseline MAP, or with hemorrhage or infection, the same fall can take the MAP below that line. AASLD 2024 adds that a systolic pressure {fact:carvedilol.hold.sbp} may attenuate the survival benefit of a nonselective beta-blocker (NSBB), possibly by lowering renal perfusion and raising the risk of HRS-AKI, and suggests a switch to propranolol or nadolol for a patient whose blood pressure is low on low-dose carvedilol. Carvedilol is the preferred NSBB (Baveno VIII 4.4), so the question is how to use it safely; the Carvedilol talk walks through when to dose-reduce, stop and restart it (Baveno VIII 4.6, 4.7).",
+   "notes": "In this case the fall is small; the MAP threshold it stays above is from Baveno VIII 4.6. In a patient with a lower baseline MAP, or with hemorrhage or infection, the same fall can take the MAP below that line. AASLD 2024 adds that a systolic pressure {fact:carvedilol.hold.sbp} may attenuate the survival benefit of a nonselective beta-blocker (NSBB), possibly by lowering renal perfusion and raising the risk of HRS-AKI, and suggests a switch to propranolol or nadolol for a patient whose blood pressure is low on low-dose carvedilol. Carvedilol is the preferred NSBB (Baveno VIII 4.4), so the question is how to use it safely; the {talk:carvedilol} talk walks through when to dose-reduce, stop and restart it (Baveno VIII 4.6, 4.7).",
    "ask": [
     "What does carvedilol do to the MAP, and why does that matter for the beta-blocker rule?",
     "It lowers the MAP through α1 blockade. A MAP {fact:carvedilol.hold.map} is one reason to dose-reduce or stop it (Baveno VIII 4.6), and the APP falls with the MAP."

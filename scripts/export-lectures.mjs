@@ -11,6 +11,7 @@
 //   --size <id>             the screen the cards are planned for: mac (default), mac-short, ipad, ipad-portrait, iphone, iphone-landscape
 //   --no-wire               Markdown only, no wireframes
 //   --notes                 also print each slide's speaker notes and question for the room
+//   --no-buttons            list each compare button without working out the readings it brings (faster: by default each button's state is worked out in node)
 //   --out <dir>             where the zip goes (default /mnt/project-files/lecture-export/ when it exists, else ./exports/)
 //   --name <file>           the zip's file name (default lectures-<commit>-<talks>.zip)
 //   --dir                   also write the files unzipped, next to the zip
@@ -74,6 +75,9 @@ const { trustBaked, bakedById } = await import('../src/ui/charts/baked/store.ts'
 const { mergeStates } = await import('../src/ui/charts/baked/view.ts');
 const { lectureOf } = await import('../src/ui/debug/export/lecture.ts');
 const { viewportOf } = await import('../src/ui/debug/export/frame.ts');
+const { buttonStates, deckResults } = await import('../src/ui/debug/export/buttons.ts');
+const { nodeEngine } = await import('../src/ui/charts/baked/make.ts');
+const eng = flag('--no-buttons') ? null : nodeEngine();
 
 const vp = viewportOf(size.w, size.h);
 const build = readBuild();
@@ -83,12 +87,19 @@ for (const [id, only] of pick) {
   const copied = await loadSource(id);
   const deck = toDeck(copied);
   trustBaked(copied);
-  const out = lectureOf({ deck, copied, states: mergeStates(id, undefined), baked: bakedById(id), vp, screen: size.name, wire: !flag('--no-wire'), notes: flag('--notes'), only: only ?? undefined }, ms);
+  // (each compare button's own readings, worked out with the function the page presses with: before, every button printed the slide's numbers, review 3 Dec 01-clinical F5)
+  const results = deckResults(copied);
+  const buttons = eng && results ? await buttonStates(deck, copied, results, eng.sequence) : undefined;
+  if (eng && !results) log(`${id}: no baked chain for these words, so the buttons are listed without their readings (run node scripts/bake-charts.mjs --only ${id})`);
+  const out = lectureOf({
+    deck, copied, states: mergeStates(id, undefined), baked: bakedById(id), vp, screen: size.name, wire: !flag('--no-wire'), notes: flag('--notes'), only: only ?? undefined, buttons,
+  }, ms);
   files.push({ name: `lectures/${out.file}`, text: out.markdown }, ...out.wires.map((w) => ({ name: `lectures/${w.name}`, text: w.svg })));
   rows.push({ id, title: deck.title, level: deck.level, minutes: deck.minutes, slides: out.slides, whole: !only, missing: out.missing, seconds: out.seconds });
   log(`${id}: ${out.slides.length} slide(s), ${out.wires.length} wireframe(s), ${(out.seconds * 1000).toFixed(0)} ms`);
 }
 const total = (ms() - t0) / 1000;
+eng?.dispose();
 
 // the index: every talk, its slides in order
 const idx = [`# Lecture export`, '', `Built from commit \`${build.commit.slice(0, 8)}\` (${build.branch}), engine \`${String(build.engine).slice(0, 8)}\`. Request: \`${scope.line}\`. Screen planned: ${size.name}. ${rows.length} talk(s), ${rows.reduce((a, r) => a + r.slides.length, 0)} slide(s).`, '',

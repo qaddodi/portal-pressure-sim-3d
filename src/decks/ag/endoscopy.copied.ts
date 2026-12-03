@@ -260,7 +260,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
    },
    "kicker": "Pressure",
    "title": "Endoscopy shows the varix, not the portal pressure behind it",
-   "line": "Endoscopy grades the varix; how to lower the portal pressure behind it is taught in Preventing the next bleed.",
+   "line": "Endoscopy grades the varix; how to lower the portal pressure behind it is taught in {talk:next-bleed}.",
    "notes": "Endoscopy also treats the varix, and the HVPG, not endoscopy, measures the portal pressure. Nonselective beta-blockers (NSBBs), endoscopic variceal ligation (EVL) and TIPS are also taught in Lowering portal pressure.",
    "ask": [
     "What does the HVPG tell you that endoscopy does not?",

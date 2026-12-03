@@ -33,3 +33,9 @@ A flat SVG: the placed organs' outlines and the vessels the figure draws (`scene
 It shows framing, zoom and where things stand. It does **not** show shading, the look, real text wrapping or a card's true height (card heights are estimated from the characters; only the page measures them), and the vessels are the network's, not the patient's: a collateral or a shunt is dashed and faint because node does not know whether this patient has opened it. The Lobule, Sinusoid and Circuit views are not drawn (the slide says so). It is a plan of intent, not a measurement of a frame: it cannot see an overlap or a clip that only the page makes.
 
 `tests/lecture-export.test.ts` runs every talk through it (every slide has a heading and a whole SVG, no unfilled braces, under 250 ms a slide on average).
+
+## Buttons, tables and tiles are the card's own (3 Dec review, 01-clinical F5, 04-slides X9)
+- Each compare button on the words card is worked out in node with the function the page presses with (`src/ui/debug/export/buttons.ts`, `variantStateOf` on the node engine), and the export prints, under the button, the words it brings with ITS readings and the tiles after the press. Before, every button printed the slide's own numbers. `--no-buttons` lists them without readings (faster).
+- Tiles come from the card's own `tilesAt` (the PSG beside a stent, "None" under the varix floor, the key tiles). A response slide whose instrument prints the HVPG fall itself (a trial card) prints it as "HVPG fall (printed on the instrument)".
+- A summary table is the card's own `tableModel`: a blank or post-TIPS cell is the ring ○ the legend names, a compared cell is its arrow with the number, the SAAG and protein pair are columns, and a table shared over slides (`window`) prints only that slide's rows.
+- Readings inside a sentence print as prose (`tokens.ts` place 'prose'): never a tile's word such as "Use the PSG" (tests/prose-tokens.test.ts).

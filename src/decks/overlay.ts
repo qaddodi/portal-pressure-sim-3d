@@ -18,6 +18,7 @@ import { amendControls } from './overlay/controls.ts';
 import { amendLadder } from './overlay/ladder.ts';
 import { amendInstruments } from './overlay/instruments.ts';
 import { amendLobule } from './overlay/lobule.ts';
+import { expandTalksIn } from './talk-links.ts';
 
 /** The 3D fields a slide may carry beyond the 2D deck's own. */
 export interface SlideOverlay {
@@ -64,7 +65,9 @@ const AMEND: Readonly<Record<string, (c: CopiedDeck) => CopiedDeck>> = { ascites
 
 /** The deck with the 3D additions merged onto its slides (a copy; the loaded module is never changed). A key that names a slide the deck does not have is an error, so a re-copy that drops
  *  or renames a slide cannot leave an addition pointing at nothing. */
-export function withOverlay(c0: CopiedDeck, cut = true): CopiedDeck {
+export function withOverlay(cIn: CopiedDeck, cut = true): CopiedDeck {
+  // (another talk named in the words, {talk:id}, is that talk's title from the menu: decks/talk-links.ts)
+  const c0 = expandTalksIn(cIn);
   const c1 = AMEND[c0.id] ? AMEND[c0.id]!(c0) : c0;
   // (the controls' changes, for every deck: decks/overlay/controls.ts)
   // (and the pressure ladder in place of side-by-side station tiles: decks/overlay/ladder.ts; then a tiles-only card's instrument, by slide: decks/overlay/instruments.ts;

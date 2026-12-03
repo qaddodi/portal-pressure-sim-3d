@@ -495,7 +495,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "kicker": "The heart",
    "site": "cardiac",
    "title": "A stent sends more blood to a right atrium that is already full",
-   "line": "With the stent, the right atrium rises from {ra@heart} to {ra} and cardiac output from {co@heart} to {co}. The HVPG falls to {hvpg}, and the heart is no better.",
+   "line": "With the stent, the right atrium rises from {ra@heart} to {ra} and cardiac output from {co@heart} to {co}. The portosystemic gradient falls to {ppg}, and the heart is no better.",
    "notes": "The model shows the first day after the stent. Portal blood now reaches the right atrium without passing the liver. In the weeks after, the ascites drains and the right atrium falls, but it stays high. A congested heart is treated first, and for constrictive pericarditis that is pericardiectomy (EASL 2025 asks for a hemodynamic study when constriction is suspected). Baveno VIII lists no heart failure among the conditions for a preemptive TIPS (Figure 3).",
    "ask": [
     "Why does a TIPS add load to a failing heart?",
