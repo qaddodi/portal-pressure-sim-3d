@@ -325,6 +325,7 @@ export class OrganLayer {
     // (after every organ's art: the reveal passes copy the finished programs)
     for (const r of FOCI) { const p = buildFocusReveal(r, this.byId); if (p) this.reveals.set(r.id, p); }
     this.dirtyColours = true; this.instant = true; this.shrinkWas = NaN;
+    if (this.body) this.prebakeLiver(this.body);
     this.applyLobe();
   }
 
@@ -385,7 +386,24 @@ export class OrganLayer {
   /** The turn's quiet depth (0..1 in steps): the organs' wash eases toward the page; repaints only when the step changes. */
   setQuiet(q: number): void { if (q !== this.quiet) { this.quiet = q; this.dirtyColours = true; } }
   /** The patient's disease for the next frames. `instant` takes it at once (a new patient, the first frame: nothing eases across a jump). */
-  setBody(t: BodyTargets, instant = false): void { this.body = t; if (instant) this.instant = true; }
+  setBody(t: BodyTargets, instant = false): void {
+    this.body = t; if (instant) this.instant = true;
+    this.prebakeLiver(t);
+  }
+  /** A slide that lands on a scarred liver: its texture is laid in the idle slots from the moment the slide asks (the landing and its fades), not when the figure first shows it. */
+  private prebakeLiver(t: BodyTargets): void {
+    const lv = this.byId.get('liver'), shape = this.liverShape;
+    if (!lv || !shape || this.prebaking || liverSurface(t.cirrhosis).nod <= 0.004 || lv.toon.uniforms.nodTex!.value !== NO_TEX) return;
+    this.prebaking = true;
+    const bk = this.liverBake ??= new LiverBake();
+    whenQuiet(() => {
+      if (this.liverShape !== shape) { this.prebaking = false; return true; }
+      const done = shape.warm(6) && bk.step(6);
+      if (done) this.prebaking = false;
+      return done;
+    }, { tag: 'liver-prebake', delayMs: 0 });
+  }
+  private prebaking = false;
 
   /** Steps everything; true while something moves (draw another frame). */
   update(now: number): boolean {
