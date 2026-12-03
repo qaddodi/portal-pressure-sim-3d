@@ -6,7 +6,9 @@ import { ORGAN_VEIL_U, resetOrganVeil } from './uniforms.ts';
 import { sceneKey } from './scene-key.ts';
 import { ORGAN_BACK_LAYER, ORGAN_MAP_LAYER, layerListsOf } from '../compositor.ts';
 
-const WHITE = new MeshBasicMaterial({ color: 0xffffff, side: DoubleSide, fog: false });
+/** The plain white every organ is drawn with into the back mask. Exported so the warm-up compiles its program under the splash
+ *  (materials/warm.ts passMaterials): it linked at the first organ-map draw, 11 to 14 ms on a phone. */
+export const organMapMaterial = new MeshBasicMaterial({ color: 0xffffff, side: DoubleSide, fog: false });
 const tmp = new Color();
 
 export class OrganMap {
@@ -59,7 +61,7 @@ export class OrganMap {
     if (want.see && this.back) {
       gl.setRenderTarget(this.back); gl.setClearColor(0x000000, 0);
       cam.layers.set(ORGAN_BACK_LAYER);
-      lists.pass.render(gl, cam, 1 << ORGAN_BACK_LAYER, WHITE);
+      lists.pass.render(gl, cam, 1 << ORGAN_BACK_LAYER, organMapMaterial);
     }
     cam.layers.mask = mask; gl.autoClear = ac; gl.setClearColor(c0, a0); gl.setRenderTarget(rt0);
   }

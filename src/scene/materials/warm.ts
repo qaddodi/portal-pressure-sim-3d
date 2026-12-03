@@ -7,6 +7,7 @@
 import { clock } from '../../clock/frame.ts';
 import { AddEquation, CustomBlending, Mesh, MeshBasicMaterial, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, Scene, SrcAlphaFactor, ZeroFactor } from 'three';
 import type { BufferGeometry, Camera, Material, Object3D } from 'three';
+import { organMapMaterial } from '../organ-veil/organ-map.ts';
 
 /** Puts a material in one blend state: `transparent` (draw order) and the factors that go with it. The program does not change. */
 export function setBlendState<T extends Material>(m: T, on: boolean): T {
@@ -101,7 +102,7 @@ export function passWarmScene(materials: readonly Material[]): Scene {
 
 /** Every material a pass draws, by the colour space it is drawn into: `target` (a render target: the DoF's three, the glow's two and the uploader's) and `canvas` (the anti-aliasing pass's two programs (the copy and FXAA), drawn to the canvas). The one list Stage.tsx compiles. */
 export function passMaterials(post: { materials: readonly Material[]; dof: { materials: readonly Material[] } }, glow: { materials: readonly Material[] }): { target: Material[]; canvas: Material[] } {
-  return { target: [...post.dof.materials, ...glow.materials, uploaderMaterial], canvas: [...post.materials] };
+  return { target: [...post.dof.materials, ...glow.materials, uploaderMaterial, organMapMaterial], canvas: [...post.materials] };
 }
 
 // ---- the geometries' first upload ---------------------------------------------------------------------------------------------------------------------------------------------------

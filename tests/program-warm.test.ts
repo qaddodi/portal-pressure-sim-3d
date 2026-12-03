@@ -155,7 +155,7 @@ test('every pass material is on the warm-up list (nothing is a gap), named, and 
   const post = new PostAA('fxaa'), glow = new GlowFx();
   const pm = passMaterials(post, glow);
   const passSites = Object.entries(SITES).filter(([, s]) => s.how === 'pass').reduce((n, [, s]) => n + s.n, 0);
-  assert.equal(pm.target.length - 1 + pm.canvas.length, passSites, 'every ShaderMaterial a pass makes is on the list (the one more in target is the uploader\'s plain material)');
+  assert.equal(pm.target.length - 2 + pm.canvas.length, passSites, 'every ShaderMaterial a pass makes is on the list (the two more in target are the uploader\'s and the organ map\'s plain materials)');
   assert.ok(pm.target.includes(uploaderMaterial));
   for (const m of [...pm.target, ...pm.canvas]) assert.ok(m.name || m.type === 'MeshBasicMaterial', 'a pass material without a name');
   const warm = passWarmScene(pm.target);
