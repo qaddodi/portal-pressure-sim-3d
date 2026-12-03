@@ -56,6 +56,9 @@ export type PaneFit = {
 export const CHART_MIN = 130;
 /** The scope's disc at its floor (endo.css: `max(100px, …)` on the disc, `--endo-chrome + 100px` on its room). */
 export const SCOPE_MIN = 100;
+/** The disc a phone's Half grows toward (Mohammad, 3 Dec 2026: "the scope card should be really big scope"): the screen's full width, the screen less the sheet's insets (2 x 8), the
+ *  pane's padding (2 x 14) and the screen's own (2 x 12). An upright iPad's sheet (wider than 600) keeps its Half: its disc is large there already. */
+export const scopeWant = (w: number): number => (w > 600 ? 0 : Math.max(SCOPE_MIN, w - 2 * 8 - 2 * 14 - 2 * 12));
 /** The rows that stand round a picture, in px, from 2D's own rules (font size x line height, button and chip heights) and checked
  *  against the rows of the iPhone capture 0bc14020 (390 x 844, Half 439): a row that wraps is counted at the lines it has at 375 px. */
 const ROW = {
@@ -103,6 +106,8 @@ function abdomenBody(i: NeedIn, belly: number = AB.belly): number {
   return AROUND.pad + belly + 2 * (wide ? 16 : 8) + AB.figs + 4 * row + two + hit + 3 * (tight ? AB.tightGap : AB.gap);
 }
 
+const scopeBody = (disc: number): number => AROUND.pad + ROW.scopeHead + ROW.scopeScreen + disc + ROW.partGap + ROW.figures + ROW.partGap + ROW.buttons;
+
 /** The least each pane's content needs, one entry per Tests pane (tests/sheet-content-fits.test.ts fails for a pane with none). */
 export const NEEDS: Record<PaneId, PaneFit> = {
   // the pane's padding, the picture at its floor, the legend, the strip of readings (Along the circuit has no switch)
@@ -111,7 +116,8 @@ export const NEEDS: Record<PaneId, PaneFit> = {
   hvpg: { kind: 'fixed', body: (i) => AROUND.pad + IR.head + IR.screen + irFigs(i.w) + IR.row + IR.foot + 4 * IR.gap + (i.note ? IR.gap + IR.line : 0) },
   doppler: { kind: 'fixed', body: () => AROUND.pad + ROW.mode + ROW.gap + CHART_MIN + ROW.gap + ROW.report },
   // the head, the screen with the disc at its floor, the figures, the action (the disc gives way, never the rows: endo.css)
-  endoscopy: { kind: 'fixed', body: () => AROUND.pad + ROW.scopeHead + ROW.scopeScreen + SCOPE_MIN + ROW.partGap + ROW.figures + ROW.partGap + ROW.buttons },
+  // on a phone Half grows toward the disc at the sheet's full width (scopeWant), up to Half's cap; the least, and so any scroll, stays the disc's floor
+  endoscopy: { kind: 'fixed', body: () => scopeBody(SCOPE_MIN), want: (i) => (scopeWant(i.w) ? scopeBody(scopeWant(i.w)) : 0) },
   // the belly at its floor, the figures, the four settings rows and Drain; the rows tighten, then their small lines step aside, where the sheet has no room
   abdomen: { kind: 'fixed', body: (i) => abdomenBody(i), want: (i) => abdomenBody(i, abBellyWant(i.w)) },
   // the map at its floor over the stiffness bar's words (the bar draws no note), and the line under the bar where there is room for it (docs/approved/instrument-layout.md, FibroScan)

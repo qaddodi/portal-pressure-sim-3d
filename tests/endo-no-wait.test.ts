@@ -26,3 +26,26 @@ test('the round picture never waits for the figure\'s scope, in either view', ()
   assert.ok(!/endo-wait|data-wait/.test(css), 'no loader rule, and the picture is never faded under one');
   assert.ok(!/\bplaced\b/.test(read('src/ui/tests/endo/scope-state.ts')), 'the card keeps no record of where the figure\'s scope stands');
 });
+
+// (3) Half on a phone grows toward the disc at the sheet's full width, up to Half's cap (the coordinator's word on his ask, 3 Dec 2026): the iPhone 18 Pro's Half disc is about 233 px (130 before), the
+//     Pro Max's about 315 (173), with and without a case's bar; the least, and so any scroll, is unchanged; an upright iPad keeps its Half.
+test('a phone\'s Half gives the scope its room; nothing scrolls for it and an iPad keeps its Half', async () => {
+  const { fitPlace, resolveNeed, scopeWant } = await import('../src/ui/tests/pane-need.ts');
+  const { testsPlace, HEAD_H, FULL_CLEAR } = await import('../src/ui/tests/place.ts');
+  const { useCase, CASE_OFF } = await import('../src/ui/case/store.ts');
+  const PHONES = [{ w: 402, h: 874 }, { w: 440, h: 956 }].map((s) => ({ vp: { ...s, safe: { top: 62, right: 0, bottom: 34, left: 0 } }, d: 'phone-portrait' as const }));
+  for (const phase of ['off', 'stop'] as const) {
+    useCase.setState({ ...CASE_OFF, phase });
+    for (const { vp, d } of PHONES) {
+      const base = testsPlace(vp, d, { sheetSize: 0 }), got = fitPlace(vp, d, { sheetSize: 0 }, 'endoscopy', 'liver');
+      const [half, full] = got.place.stops!;
+      assert.equal(half, Math.min(full - FULL_CLEAR, Math.max(base.stops![0], HEAD_H + 22 + 62 + 68 + scopeWant(vp.w) + 116)), `${phase} ${vp.w}: Half grows toward the full-width disc, to its cap`);
+      assert.ok(half > base.stops![0], `${phase} ${vp.w}: Half is taller than the share it had`);
+      assert.equal(got.scrollMin, 0, 'nothing scrolls');
+      const { leastH } = resolveNeed('endoscopy', { w: vp.w, h: vp.h, organ: 'liver' }, base.stops![0], base.stops![1], HEAD_H);
+      assert.equal(leastH, HEAD_H + 22 + 62 + 68 + 100 + 116, 'the least is the disc at its floor');
+    }
+  }
+  useCase.setState({ ...CASE_OFF });
+  assert.equal(scopeWant(820), 0, 'an upright iPad keeps its Half');
+});
