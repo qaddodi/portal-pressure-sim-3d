@@ -9,7 +9,7 @@ import { clock, type TimerId } from '../../clock/frame.ts';
 import { latest } from '../../engine/index.ts';
 import { NODES } from '../../engine/hales/portal/topology.js';
 import { useLookId } from '../../looks/use-look.ts';
-import { BAR } from '../../ui/layout/plan.ts';
+import { figureTopNow } from '../../ui/layout/figure-top.ts';
 import { useUi, talkRects } from '../../ui/ui-store.ts';
 import { levelFor } from '../labels/free-set.ts';
 import { useShell } from '../../ui/shell/store.ts';
@@ -97,7 +97,7 @@ export function CircuitCaptions() {
       return e;
     };
 
-    const view = (): Box => { const { vp } = useUi.getState(); return { x0: vp.safe.left, y0: vp.safe.top + BAR, x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom }; };
+    const view = (): Box => { const { vp } = useUi.getState(); return { x0: vp.safe.left, y0: figureTopNow(), x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom }; };
     // the app's own chrome (the floating bars and chips, the Tests card, a playing case's cards and bar) is one list for every writer of words on the figure: labels/chrome-claims.ts
     const offChrome = chromeClaims.subscribe(() => { clock.invalidate('circuit-captions'); });
     // (the figure's callouts stand first, at the points a slide names: the captions keep off them as they keep off the cards and bars)

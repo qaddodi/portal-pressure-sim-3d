@@ -8,7 +8,7 @@ import { lobuleLabelView } from '../src/scene/lobule/captions.ts';
 import { footBlocker } from '../src/ui/shell/foot-note.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
 import { layoutVars, viewRoom } from '../src/ui/shell/room.ts';
-import { BAR } from '../src/ui/layout/plan.ts';
+import { figureTop } from '../src/ui/layout/figure-top.ts';
 
 export const SIZES: readonly { w: number; h: number; safe: number; name: string }[] = [
   { w: 390, h: 844, safe: 34, name: 'iPhone 390x844' }, { w: 393, h: 852, safe: 34, name: 'iPhone 393x852' }, { w: 430, h: 932, safe: 34, name: 'iPhone 430x932' },
@@ -18,7 +18,7 @@ const HINT = 'Click a vessel or the liver to change it.';
 
 export function frame(v: { w: number; h: number; safe: number }) {
   const full = { w: v.w, h: v.h, safe: { top: v.safe && v.w < 500 ? 47 : 0, right: 0, bottom: v.safe, left: 0 } }, d = deviceClass(v.w, v.h);
-  const room = viewRoom('lobule', full, d), view = lobuleLabelView(full, BAR, room);
+  const room = viewRoom('lobule', full, d), view = lobuleLabelView(full, figureTop(full, false), room);
   const D = effectiveDistance(lobuleShot('lobule'), room, v.h, v.w);
   const pxR = (v.h / (2 * Math.tan((FOV * Math.PI) / 360)) / D) * LOBULE_R * LOBULE_SCALE;
   const cx = room.x + room.w / 2, cy = room.y + room.h / 2;

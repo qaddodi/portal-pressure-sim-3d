@@ -27,7 +27,7 @@ import { TeachingCard } from './TeachingCard.tsx';
 import { LadderCard } from './LadderCard.tsx';
 import { TilesCard, TilesHead } from './TilesCard.tsx';
 import { CardKey } from './CardKey.tsx';
-import { cardKeyAt, copiedSlideOf, keyRiseAt } from '../../scene/labels/deck-link.ts';
+import { cardKeyAt, copiedSlideOf, keyRiseAt, keyReachAt } from '../../scene/labels/deck-link.ts';
 import { useLabels } from '../../scene/labels/store.ts';
 import { CheckCard } from './CheckCard.tsx';
 import { nameTabOf } from './NameTab.tsx';
@@ -136,9 +136,9 @@ export function CardLayer({ deck }: { deck: Deck }) {
     if (replaced) { rekeysNow.current = next; setRekeys(next); }
     return replaced;
   }, []);
-  const wordsBase = view ? keyOfWords(view) : '';
-  const wordsKey = rekeys[wordsBase] ? `${wordsBase}~${rekeys[wordsBase]}` : wordsBase;
-  const pagesKey = `${wordsBase}@${vp.w}x${vp.h}`;
+  // (the words card's own key; the title card and the quick check that do not fit are cut into parts below, each part a card of its own)
+  const partsBase = view ? keyOfWords(view) : '';
+  const pagesKey = `${partsBase}@${vp.w}x${vp.h}`;
   const pair = !!view?.data;
   // 2D's steps for a stacked pair too tall for the screen (pair-ladder.ts): the title, then the data card's blocks; one index per slide and size, taken before the words page
   const [ladMap, setLadMap] = useState<Record<string, number>>({});
@@ -164,9 +164,15 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const surveyKey = `${pagesKey}#${pages}`;
   const got = surveyMap[surveyKey];
   const nextPage = nextToMeasure(got, pages);
-  const surveying = nextPage !== undefined && liveWords.current !== wordsBase && late !== pagesKey;
+  const surveying = nextPage !== undefined && liveWords.current !== partsBase && late !== pagesKey;
   const pageMax = tallestPage(got, pages);
   const at = surveying ? nextPage! : clampPage(page, pages);
+  // The title card and the quick check that do not fit their room (a phone on its side) are cut into parts, each its own card with its own heading and no "1 of 2" counter: Next brings the
+  // next part in as a new card, as it brings a split slide's next part (no card pages, owner 28 Nov; review 3 Dec Q8 (a)). The parts are measured first, out of sight, under the one key, and
+  // every part stands at the tallest one's height.
+  const parted = !!view && (view.words === 'title' || view.words === 'check') && pages > 1 && !surveying;
+  const wordsBase = parted ? `${partsBase}#${at}` : partsBase;
+  const wordsKey = rekeys[wordsBase] ? `${wordsBase}~${rekeys[wordsBase]}` : wordsBase;
   const ladOn = pair && !!view && !centredKind(view.words);
   const cands = useMemo(() => (ladBase[pagesKey] ? pairSteps(ladBase[pagesKey]) : []), [ladBase, pagesKey]);
   const lad = ladOn ? Math.min(ladMap[pagesKey] ?? 0, Math.max(0, cands.length - 1)) : 0;
@@ -194,19 +200,21 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const baseKey = cardKey(deck.id, here?.key ?? 'ladder');
   const dataKey = rekeys[baseKey] ? `${baseKey}~${rekeys[baseKey]}` : baseKey;
   // (a words card replaced by a fresh one at its final size stands at the height of the one it replaces until the fresh one has measured: the pair does not rearrange meanwhile)
-  const wordsH = h(wordsKey) || h(wordsBase);
+  const wordsH = h(wordsKey) || h(wordsBase) || (parted ? h(partsBase) : 0);
   const needs: Need[] = view ? [{ id: view.words, slot: 'words', visual: view.slide?.visual, h: wordsH > 0 ? Math.max(wordsH, pageMax) : 0 }, ...(view.data ? [{ id: view.data, slot: 'data' as const, h: h(dataKey), want: hit(dataKey)?.want ?? 0, hold: !!holdMap[pagesKey] }] : [])] : [];
   // (a body slide's room fits the shape of the shot the camera is really asked for, camera audit D2: camera-ask.ts, the one place, so a catheter slide's room fits the tip's close-up, not the
   // slide's own, C-21)
   const asked = view ? cameraAsk(view, cathPlace(stops, pos)).shot : undefined;
   const subject = asked === undefined ? undefined : typeof asked === 'string' ? SHOTS[asked] : asked;
   const aspect = figureAspect(view?.scene?.view, vp, subject);
-  const plan: Plan = useMemo(() => planLayout(vp, needs, wallet.active, step, docked, aspect), [vp, aspect, wallet.active, step, docked, needs.map((n) => `${n.id}:${n.slot}:${n.h}:${n.want ?? ''}:${n.hold ? 'h' : ''}`).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+  // (the lens key's reach beside a wide screen's pill: the camera's room keeps off it from the slide's first frame, review 3 Dec P-04)
+  const keyReach = keyReachAt(stops, pos.stop, vp, here?.kind === 'ladder' && !gated);
+  const plan: Plan = useMemo(() => planLayout(vp, needs, wallet.active, step, docked, aspect, keyReach), [vp, aspect, keyReach, wallet.active, step, docked, needs.map((n) => `${n.id}:${n.slot}:${n.h}:${n.want ?? ''}:${n.hold ? 'h' : ''}`).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The dock glide sets off: the figure's room for where the card is going is told at once, with the glide's length, so the camera reframes with the card, not after it lands (2D presenter-zoom.js dockTo:
   // layout() then reframe(ms)). `plan` above is for the settled state only, and publishes when the card has come to rest.
   const planFor = useRef<(docked: boolean) => Plan>(() => plan);
-  planFor.current = (d) => planLayout(vp, needs, wallet.active, step, d, aspect);
+  planFor.current = (d) => planLayout(vp, needs, wallet.active, step, d, aspect, keyReach);
   useEffect(() => { dock.onGlide = (to, ms) => { const p = planFor.current(to === 1); useUi.getState().hintRoom(p.free, ms); }; return () => { dock.onGlide = null; }; }, []);
 
   const wordsShown = plan.cards.find((c) => c.slot === 'words');
@@ -325,7 +333,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // came in later, and the pair was laid out again around it: the words card showed at 314 px, then 290 px, with the instrument still waiting (iPhone, Presinusoidal portal hypertension 9, 30 Nov).
   const placed = [[wordsWanted, wordsShown], [dataWanted, dataShown]].every(([w, c]) => !w || ((c as { rect: Rect } | undefined)?.rect.h ?? 0) > 0);
   const go = fonts && !growing && (numbers || gaveUp === numbersKey) && (measured || (late === pagesKey && !paneWaits)) && (panesIn || paneLate === pagesKey) && (placed || late === pagesKey);
-  useEffect(() => { if (go && view) liveWords.current = wordsBase; });
+  useEffect(() => { if (go && view) liveWords.current = partsBase; });
   // the first cards of a talk fade in where they stand; every later one slides in from the side the talk comes from (2D's first card has no way to come from)
   const seen = useRef(false);
   const fresh = !seen.current;

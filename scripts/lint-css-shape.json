@@ -41,7 +41,7 @@
  },
  "src/ui/deck-ui.css": {
   "border-radius": 1,
-  "box-shadow": 5
+  "box-shadow": 4
  },
  "src/ui/glass.css": {
   "box-shadow": 2

@@ -257,7 +257,9 @@ test('no toast and no outline while recording; the stop button stands beside Set
   assert.match(src('src/ui/shell/TopBar.tsx'), /c\.id === 'settings' \? <><span className="tb-sep" aria-hidden="true" \/><RecordStop \/><\/> : null/);
   assert.match(src('src/ui/shell/ThumbBar.tsx'), /c\.id === 'settings' \? <RecordStop tab \/>/);
   assert.match(src('src/ui/settings/SettingsMenu.tsx'), /<RecordStop \/>/);
-  assert.match(src('src/ui/deck/PresenterBar.tsx'), /RECORD_STOP_W/);
+  // (in the presenter pill Stop is one more even cell before the gear, and the pill grows by plan.ts pillExtra, the number the key dock and the labels read too)
+  assert.match(src('src/ui/deck/PresenterBar.tsx'), /<RecordStop key="stop" \/>, <SettingsMenu key=\{c\.id\} stop=\{false\} \/>/);
+  assert.match(src('src/ui/deck/PresenterBar.tsx'), /pillExtra\(vp, useRecordingNow\(\)\)/);
   const ind = src('src/ui/capture/RecordIndicator.tsx'), css = src('src/ui/capture/record.css');
   for (const t of [rec, ind, css, src('src/App.tsx')]) assert.ok(!/RecordFrame|rec-frame|RestrictionTarget|restrictTo|showRecordFrame/.test(t), 'no red outline round the app, in any browser (Mohammad, 27 Nov)');
   assert.match(css, /prefers-reduced-motion/); assert.match(css, /@keyframes rec-breathe \{ 0%, 100% \{ opacity: 1; \} 50% \{ opacity: \.4; \} \}/, 'the pulse is opacity only');

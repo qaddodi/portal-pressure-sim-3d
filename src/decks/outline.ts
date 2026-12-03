@@ -7,6 +7,8 @@ import type { Deck } from './schema.ts';
 export const OUTLINE_TITLE = 'Outline and objectives';
 export const OUTLINE_HEAD = 'Outline';
 export const OBJECTIVES_HEAD = 'By the end you can';
+/** The title of the opening card's second part, where it is cut in two (a phone on its side): its own heading, as a split slide's part has. */
+export const OBJECTIVES_TITLE = 'Objectives';
 /** The longest a deck's own title may be and still stand as its tab (24 capitals fit a phone card, presenter-question.js deckTab). */
 export const TAB_MAX = 24;
 

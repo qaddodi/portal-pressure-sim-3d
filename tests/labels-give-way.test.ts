@@ -23,8 +23,9 @@ const SCREENS = [
 // (the test's type, and a wider one: the names a figure gives way grow with the words' width)
 const TYPES = [['type', 0.56], ['wide type', 0.66]] as const;
 // The names each screen may leave out at most, in each type (25 Nov: the 375 px phone leaves out "IVC" in the test's type; both phones leave out "Right sinusoids" in the wide type, which is
-// 173 px wide with no short form and has no clear spot anywhere along its vessel there)
-const MOST_LEFT_OUT: Record<string, readonly [number, number]> = { 'phone 375': [1, 1], 'phone 393': [0, 1], ipad: [0, 0], mac: [0, 0] };
+// 173 px wide with no short form and has no clear spot anywhere along its vessel there. 3 Dec, review C-13: two names' leaders never cross at any relax, so in the wide type the 393 phone's
+// "Right hepatic vein", whose only clear spots crossed another name's leader, gives way too)
+const MOST_LEFT_OUT: Record<string, readonly [number, number]> = { 'phone 375': [1, 1], 'phone 393': [0, 2], ipad: [0, 0], mac: [0, 0] };
 
 function anatomy(vp: (typeof SCREENS)[number][1], thumb: boolean, k: number) {
   const measure: LabelDeps['measure'] = (t, size, _w, track = 0) => t.length * size * k + track * t.length;

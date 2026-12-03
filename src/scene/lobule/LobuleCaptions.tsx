@@ -8,7 +8,7 @@ import '../circuit/captions.css';
 import { clock } from '../../clock/frame.ts';
 import { readModel } from './read-model.ts';
 import { useLookId } from '../../looks/use-look.ts';
-import { BAR } from '../../ui/layout/plan.ts';
+import { figureTopNow } from '../../ui/layout/figure-top.ts';
 import { useUi, talkRects } from '../../ui/ui-store.ts';
 import { levelFor } from '../labels/free-set.ts';
 import { useShell } from '../../ui/shell/store.ts';
@@ -24,7 +24,7 @@ import { lymphSays, pressureSays } from '../labels/unit-rule.ts';
 import { LYMPH_UNIT } from '../../ui/charts/fluid/lymph-day.generated.js';
 import { stainGoal } from './trichrome.ts';
 import { type CapMeta, buildLobuleCaptions, lobuleLabelView, readingSig, readingText } from './captions.ts';
-import { footBlocker, useFootNote } from '../../ui/shell/foot-note.ts';
+import { useFootNote } from '../../ui/shell/foot-note.ts';
 import { creditClaim } from '../labels/credit-claim.ts';
 import { chromeClaims } from '../labels/chrome-claims.ts';
 import { calloutClaims } from '../labels/callout-claims.ts';
@@ -70,13 +70,13 @@ export function LobuleCaptions() {
       cel.rig.project(v3.set(w3[0], w3[1], w3[2]), pt);
       return [pt.x, pt.y];
     };
-    const view = (): Box => lobuleLabelView(useUi.getState().vp, BAR, cel.rig.targetRoom);
+    const view = (): Box => lobuleLabelView(useUi.getState().vp, figureTopNow(), cel.rig.targetRoom);
     const blockers = (): Box[] => {
-      const out = talkRects(useUi.getState().boxes).map(rectToBox), note = footBlocker(useFootNote.getState().rect);
-      // (the foot note, while it shows: no name, reading or leader stands under it. The slide's callout ("Resistance") stands first, at the point the slide names, and the names keep off its words, as the Circuit's captions do: the words
+      const out = talkRects(useUi.getState().boxes).map(rectToBox);
+      // (The slide's callout ("Resistance") stands first, at the point the slide names, and the names keep off its words, as the Circuit's captions do: the words
       //  of "Resistance" lay over "Hepatic arteriole" and its leader on slide 4.2, 23 Nov)
-      // (the app's own chrome too: the Tests card, a playing case's cards and bar, the pills, labels/chrome-claims.ts)
-      return note ? [...out, note, ...calloutClaims.boxes, ...creditClaim.boxes, ...chromeClaims.boxes] : [...out, ...calloutClaims.boxes, ...creditClaim.boxes, ...chromeClaims.boxes];
+      // (the app's own chrome too: the Tests card, a playing case's cards and bar, the pills, the foot note while it shows, labels/chrome-claims.ts)
+      return [...out, ...calloutClaims.boxes, ...creditClaim.boxes, ...chromeClaims.boxes];
     };
 
     // (a ring callout's room: the names' boxes keep off it, the dots it rings stand inside it and keep their names. callout-claims.ts `rings`)

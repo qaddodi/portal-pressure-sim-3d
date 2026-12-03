@@ -9,7 +9,7 @@ import { labelView, placeBlockers } from '../src/scene/labels/room.ts';
 import { rectToBox } from '../src/scene/labels/geometry.ts';
 import { PLATE_BOUNDS, FIGURE_Z } from '../src/scene/anatomy/placeholder.ts';
 import { roomWith, testsPlace, type TestsPlace } from '../src/ui/tests/place.ts';
-import { BAR } from '../src/ui/layout/plan.ts';
+import { figureTop } from '../src/ui/layout/figure-top.ts';
 import { freeRoom, layoutClass } from '../src/ui/shell/room.ts';
 import { FILL } from '../src/scene/camera/room.ts';
 
@@ -23,7 +23,7 @@ function world(place: TestsPlace | null, state = NO_STATE) {
   const rig = new CameraRig('play', room); rig.resize(phone.w, phone.h); rig.goTo('play', room, 0, 0); rig.update(0);
   const mid = (PLATE_BOUNDS.x0 + PLATE_BOUNDS.x1) / 2, a = { x: 0, y: 0 }, b = { x: 0, y: 0 };
   const figureH = () => Math.abs(rig.project(new Vector3(mid, PLATE_BOUNDS.y0, FIGURE_Z), b).y - rig.project(new Vector3(mid, PLATE_BOUNDS.y1, FIGURE_Z), a).y);
-  const view = labelView(phone, BAR, place), blockers = placeBlockers(place);
+  const view = labelView(phone, figureTop(phone, false), place), blockers = placeBlockers(place);
   let t = 1000;
   const deps = { now: () => t, project: (p: Vector3, o: { x: number; y: number }) => rig.project(p, o), cameraMoving: () => rig.isMoving, free: () => rectToBox(room), view: () => view, vp: () => phone, reversed: () => false, words: () => null, blockers: () => blockers, measure, pressure: () => 5, reading: () => null, cathere: () => 0, level: () => 'all', figureH } as unknown as LabelDeps;
   const ctl = new LabelController(deps); ctl.setState({ ...state, organNames: true });

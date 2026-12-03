@@ -7,6 +7,7 @@
 import { boxOfNames, VISIBLE_FIGURE_NAMES, type Box3 } from '../anatomy/source.ts';
 import { SHOTS, WHOLE_MARGIN, FOV, NARROW_STAGE, viewAxes, type Shot, type ShotName } from '../camera/shots.ts';
 import { effectiveDistance, type Room } from '../camera/room.ts';
+import { interWidth } from '../labels/inter-width.ts';
 
 let drawnBox: Box3 | null = null;
 /** What the figure draws across (the organs' silhouette, the box Fit frames): measured once. */
@@ -68,6 +69,14 @@ export function frameTop(shot: Shot, room: Room, viewportW: number, viewportH: n
   const d = effectiveDistance(shot, room, viewportH, viewportW);
   const half = shot.halfNarrow && viewportW < NARROW_STAGE ? shot.halfNarrow : shot.half;
   return room.y + room.h / 2 - (half[1] * perPx(viewportH)) / d;
+}
+
+/** The two names' boxes on screen (CSS px), while the split shows: what every writer of words on the figure keeps off (labels/chrome-claims.ts; review 3 Dec C-11: they were in no
+ *  claim list, so a station's name could stand over "Months later"). Each is centred on its x and stands NAME_LINE tall from its y; its width is Inter's at 13 px, weight 600. */
+export function splitNameBoxes(s: { on: boolean; left: string; right: string; lx: number; ly: number; rx: number; ry: number }): { x0: number; y0: number; x1: number; y1: number }[] {
+  if (!s.on) return [];
+  const box = (t: string, x: number, y: number) => { const w = interWidth(t, 13, 600); return { x0: x - w / 2, y0: y, x1: x + w / 2, y1: y + NAME_LINE }; };
+  return [box(s.left, s.lx, s.ly), box(s.right, s.rx, s.ry)].filter((b) => b.x1 > b.x0);
 }
 
 /** Where a half's name stands (CSS px: its middle across, its top): over its own figure, just above the top of the frame, never above the room. */

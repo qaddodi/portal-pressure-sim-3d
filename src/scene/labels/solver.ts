@@ -427,7 +427,8 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
             if (bad) continue;
             for (const k of keep) if (k.id !== it.id && segDist(seg, k.x, k.y) < k.r) { bad = true; if (tally) no(c, 'leaderDisc:' + k.id); break; }
             if (bad) continue;
-            if (relax < 1) for (const l of leaders) if (segsCross(seg, l.seg)) { bad = true; if (tally) no(c, 'leaderCross:' + l.id); break; }
+            // (two names' leaders never cross, at any relax: HUMANIZED-DESIGN section 6; review 3 Dec C-13: from relax 1 on they could)
+            for (const l of leaders) if (segsCross(seg, l.seg)) { bad = true; if (tally) no(c, 'leaderCross:' + l.id); break; }
             if (bad) continue;
             if (relax < 2) for (const l of leads) if (segsCross(seg, l)) { bad = true; if (tally) no(c, 'leaderCross:figure'); break; }
             if (bad) continue;

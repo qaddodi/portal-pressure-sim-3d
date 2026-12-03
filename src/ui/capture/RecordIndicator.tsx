@@ -3,9 +3,6 @@ import { RECORD } from '../shell/words.ts';
 import { useRecording, toggleRecording } from './record-model.ts';
 import './record.css';
 
-/** The width one more 44 px button gives the presenter pill while Stop stands in it. */
-export const RECORD_STOP_W = 44;
-
 /** A ring with a square in it (the recorder's stop). */
 const StopMark = () => (
   <svg className="sh-ic rec-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">

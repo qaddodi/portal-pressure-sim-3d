@@ -2,7 +2,8 @@
 // the orbit dragged as a hand does it. Records every crossing, every A→B→A within moveMs and the frames that show both pictures strongly.
 import { SHOTS } from '../src/scene/camera/shots.ts';
 import { CameraRig } from '../src/scene/camera/rig.ts';
-import { planLayout, BAR } from '../src/ui/layout/plan.ts';
+import { planLayout, talkTop } from '../src/ui/layout/plan.ts';
+import type { Viewport } from '../src/ui/layout/device.ts';
 import { LabelController, NO_STATE, GHOST, type LabelDeps } from '../src/scene/labels/controller.ts';
 import { figureCourses } from '../src/scene/labels/stations.ts';
 import { onLine } from '../src/scene/labels/solver.ts';
@@ -34,8 +35,8 @@ export interface Report {
 }
 
 /** Why the box a label stood in (the ghost's) is not a legal spot now: off the view, or within the solver's air of another label's new box. */
-function illegal(g: { x: number; y: number; w: number; h: number }, lines: readonly (readonly [number, number, number, number])[], others: readonly { id: string; x: number; y: number; w: number; h: number }[], vp: { w: number; h: number }): string {
-  if (g.x < 8 || g.y < 8 + BAR || g.x + g.w > vp.w - 8 || g.y + g.h > vp.h - 8) return 'off the view';
+function illegal(g: { x: number; y: number; w: number; h: number }, lines: readonly (readonly [number, number, number, number])[], others: readonly { id: string; x: number; y: number; w: number; h: number }[], vp: Viewport): string {
+  if (g.x < 8 || g.y < 8 + talkTop(vp) || g.x + g.w > vp.w - 8 || g.y + g.h > vp.h - 8) return 'off the view';
   for (const o of others) if (g.x < o.x + o.w + 4 && g.x + g.w + 4 > o.x && g.y < o.y + o.h + 4 && g.y + g.h + 4 > o.y) return `overlaps ${o.id}`;
   const box = { x0: g.x, y0: g.y, x1: g.x + g.w, y1: g.y + g.h };
   for (const l of lines) if (onLine(l, box, 0)) return 'a vessel line under it';
@@ -49,7 +50,7 @@ export function replay(screen: keyof typeof SCREENS, hand: Hand, ms: number): Re
   let t = 1000, n = 0, turning = false;
   const deps: LabelDeps = {
     now: () => t, project: (p, o) => rig.project(p, o), cameraMoving: () => rig.isMoving,
-    free: () => rectToBox(plan.free), view: () => ({ x0: vp.safe.left, y0: vp.safe.top + BAR, x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom }),
+    free: () => rectToBox(plan.free), view: () => ({ x0: vp.safe.left, y0: talkTop(vp), x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom }),
     vp: () => vp, reversed: () => false, words: () => null, blockers: () => [], measure,
     pressure: (id) => 12 + Math.sin(n / 3 + id.length * 1.7) * 2, reading: () => null,
     cathere: () => 0, drawn: () => true, level: () => 'all', zoom: () => 1, hand: () => rig.handView,

@@ -9,7 +9,7 @@ import { figurePlan } from '../../ui/deck/figure-plan.ts';
 import { stationsOfTerms } from './stations.ts';
 import { useLabels } from './store.ts';
 import { KEY_LENSES, keyPlace, keyModel, keyNameShown } from './key.ts';
-import { keyRise } from './key-dock.ts';
+import { keyRise, keySizeOf, keyFormOf } from './key-dock.ts';
 import type { Viewport } from '../../ui/layout/device.ts';
 import { DEFAULT_LENS, type LensId } from '../lenses/model.ts';
 import { shownLens } from '../lenses/in-view.ts';
@@ -100,6 +100,15 @@ export function keyRiseAt(stops: Stop[], i: number, vp: Viewport, cardStands: bo
   if (!s || s.kind !== 'slide') return 0;
   const controls = controlNamesOf(s.slide);
   return Math.max(0, ...dockLensesAt(stops, i, cardStands).map((l) => { const m = keyModel(l, 'light')!; return keyRise(m, vp, keyNameShown(m.name, controls)); }));
+}
+/** How far left of the slide pill the lens key reaches at a stop on a wide screen (Mac, iPad on its side), px: the widest key the slide can show, at any beat or by any of its buttons
+ *  (key-dock.ts keySizeOf, the one-line form). The planner blocks the pill and this reach as one box, so the camera frames the figure clear of the key from the slide's first frame
+ *  (review 3 Dec P-04: the key stood inside the Mac's free room, over the figure's foot). 0 where the key stands in the words card (a phone, an upright iPad) or on the pill (a sideways phone). */
+export function keyReachAt(stops: Stop[], i: number, vp: Viewport, cardStands: boolean): number {
+  const s = stops[i];
+  if (!s || s.kind !== 'slide' || keyFormOf(vp) !== 'line') return 0;
+  const controls = controlNamesOf(s.slide);
+  return Math.max(0, ...dockLensesAt(stops, i, cardStands).map((l) => { const m = keyModel(l, 'light')!; return keySizeOf(m, vp, keyNameShown(m.name, controls)).w; }));
 }
 /** A lens button was pressed: the lens goes to the one place its key stands (the labels' `pressed`, and the dock's key where the dock is its place). */
 export function pressLens(lens: string): void {

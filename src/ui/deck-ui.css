@@ -17,8 +17,8 @@
 .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-card[data-card="ladder"] .dk-in { padding: 10px 12px; }
 /* a stacked words card keeps its foot clear for the pill that stands in it, and for a lens key beside the pill that stands taller than it (key-dock.ts keyRise: --key-rise, set before the card shows) */
 .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-card:not([data-card="ladder"]) .dk-in { padding-bottom: calc(var(--pad-y) + 50px + var(--key-rise, 0px)); }
-/* an iPhone's credit row (plan.ts CRED_ROW: 20 px) stands under the pill in the same foot; 2D shows it from 601 px tall, and the floating credit (shell/Credit.tsx) yields to it (chrome-3d.css) */
-@media (min-height: 601px) { .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-card:not([data-card="ladder"]) .dk-in { padding-bottom: calc(var(--pad-y) + 50px + 20px + var(--key-rise, 0px)); } }
+/* an iPhone's credit row (plan.ts CRED_ROW, written on the card as --cred-row) stands under the pill in the same foot; 2D shows it from 601 px tall (plan.ts credRow), and the floating credit (shell/Credit.tsx) yields to it (chrome-3d.css) */
+@media (min-height: 601px) { .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-card:not([data-card="ladder"]) .dk-in { padding-bottom: calc(var(--pad-y) + 50px + var(--cred-row) + var(--key-rise, 0px)); } }
 .deck-ui [hidden] { display: none !important; }
 
 /* ── a card's place (transform only) and its surface ── */
@@ -230,8 +230,6 @@ html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, 
 .dk-settings svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; }
 .dk-settings > button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-.dk-pageno { letter-spacing: var(--caps-ls); }
-.dk-page { animation: dk-fade var(--d-card-in) var(--ease-arrive) both; }
 
 /* (The glass is one style in glass.css, for every panel, menu, pill and card.) */
 
@@ -387,7 +385,10 @@ body[data-card-zoom] .pz-zbtn :is(svg, .ic):last-child { display: block; }
    One card column at the left: the words centred, the instrument under it bleeding off the foot; a swipe up slides both up, a swipe down brings them back. The figure has the rest of the screen and
    the pill stands at the foot of its column. The planner (plan.ts sideBox, columnOf) places everything; these are the type, the pill and the credit. */
 /* the words card's foot keeps a row for the credit line (the iPhone's rule, 20 px) */
-.deck-ui[data-layout="phone-side"] .dk-card:has(.pz-cred) .dk-in { padding-bottom: calc(var(--pad-y) + 20px / var(--pz-fit, 1)); }   /* (the card's fit zooms `.dk-in`, padding with it, but the © line stays 12 px at the card's foot: the room kept for it is 20 px on the screen at any fit; at a fit of 0.5 it was 10 and the line stood on the buttons, iPhone on its side, 23 Nov 2026) */
+.deck-ui[data-layout="phone-side"] .dk-card:has(.pz-cred) .dk-in { padding-bottom: calc(var(--pad-y) + var(--cred-row)); }
+/* (a centred panel's fit zooms its `.dk-in` (`.pz-panel > *`), padding with it, but the © line stays 12 px at the card's foot: the room kept for it is the row on the screen at any fit (at a fit of 0.5 it was
+   10 and the line stood on the buttons, iPhone on its side, 23 Nov 2026). A words card's fit zooms what is inside `.dk-in`, not its padding, so its row is not divided: review 3 Dec P-18) */
+.deck-ui[data-layout="phone-side"] .dk-card.pz-panel:has(.pz-cred) > .dk-in { padding-bottom: calc(var(--pad-y) + var(--cred-row) / var(--pz-fit, 1)); }
 /* the sideways pill's cells: the phone pill's rules for an iPhone on its side (the originals above stay the stack's and the tab's, tests/tap-cells.test.ts) */
 .deck-ui[data-layout="phone-side"] .dk-bar.phone { display: inline-flex; border-radius: var(--r-card); }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone { --tap-ox: calc((44px - var(--cell, 40px)) / 2); }   /* (how far each button's box reaches over its slot, each side: the one number the margins and the tap cells below share) */
@@ -407,12 +408,9 @@ body[data-card-zoom] .pz-zbtn :is(svg, .ic):last-child { display: block; }
 .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-layout="phone-side"] .pz-data { --s-cap: 12px; --s-lab: 12px; --s-body: 12.5px; --s-val: 15px; --s-big: 28px; }
 .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-layout="phone-side"] .pz-text .pz-h { line-height: 1.17; }
 .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-layout="phone-side"] .pz-text :is(.pz-line, p) { line-height: 1.42; }
-/* the pill: the phone's own (32 px tall, its icons 16 px, every button keeps its 44 px tap box), glass like the iPhone's */
-.pz[data-sideways] .pz-bar.phone { left: auto; top: auto; translate: none; max-width: none; height: 32px; gap: 0; padding: 0; overflow: visible; --gl-glass: 1; --gl-tint: var(--glass-tint); background: var(--gl-tint); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); border-radius: var(--r-card); box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow); transition: translate var(--d-surface) var(--ease-arrive), opacity var(--d-small) var(--ease); }
-.pz[data-sideways] .pz-bar.phone.idle { opacity: 1; pointer-events: auto; transform: none; }
-.pz[data-sideways] .pz-bar.phone .ib { width: 44px; min-width: 0; height: 44px; margin: -6px -6px; }
-.pz[data-sideways] .pz-bar.phone .ib :is(svg, .ic) { width: 16px; height: 16px; }
-.pz[data-sideways] .pz-bar.phone button.pzb-n { min-width: 3.8em; min-height: 44px; margin-block: -6px; padding: 0 4px; font-size: var(--t-lab); font-variant-numeric: tabular-nums; }
-/* the credit, in the foot of the words' card (as the iPhone's, upright), one 12 px line centred; the floating one fades while a card stands on its row (Credit.tsx: footClear against the cards) */
-.deck-ui:is([data-layout="phone-side"], [data-layout="tablet-tall"]) .dk-card .pz-cred { display: block; position: absolute; left: 11px; right: 11px; bottom: calc(var(--sh-gap) * 0.75); text-align: center; font: 500 var(--t-cap)/1.42 var(--ui); letter-spacing: 0; white-space: nowrap; color: var(--text-3); pointer-events: none; user-select: none; }
+/* (the pill on a sideways phone is the phone's own five-cell pill, 44 px tall, docs/approved/slide-pill.md: the rules above. The old 32 px `.pz[data-sideways]` rules matched nothing and are gone, review 3 Dec P-21) */
+/* The credit in the foot of the words card: ONE rule for every screen that carries it (an iPhone upright and on its side, an upright iPad; review 3 Dec P-18: three rules, three numbers). One 12 px line
+   centred (clear of the card's rounded foot corners, which follow the screen's on an iPhone), 6 px over the card's foot, in its row (--cred-row, plan.ts CRED_ROW, written on the card); --text-3: quieter
+   than the words, over 4.5:1 in both themes. CardFrame draws it only where the row is kept (plan.ts credRow; a sideways phone always); the floating one yields to it (Credit.tsx). */
+.deck-ui:is([data-layout="phone"], [data-layout="phone-side"], [data-layout="tablet-tall"]) .dk-card .pz-cred { display: block; position: absolute; left: 11px; right: 11px; bottom: calc(var(--sh-gap) * 0.75); text-align: center; font: 500 var(--t-cap)/1.42 var(--font-ui); letter-spacing: 0; white-space: nowrap; color: var(--text-3); pointer-events: none; user-select: none; }
 }

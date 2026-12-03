@@ -47,7 +47,7 @@ export interface LabelDeps {
   cameraMoving(): boolean;
   /** The figure's free room (the camera frames the subject there); the key docks at its lower right. */
   free(): Box;
-  /** The area labels may use (the canvas inside the safe areas and below the presenter bar). */
+  /** The area labels may use: the canvas inside the safe areas, from the figure's top (ui/layout/figure-top.ts: the talk's top, or the top bar's foot in free play). */
   view(): Box;
   /** Cards, the strip, the key: boxes a label never stands under. */
   blockers(): Box[];

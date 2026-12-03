@@ -213,7 +213,7 @@ import { probeCards, CARD_PAD } from '../src/scene/devices/probes/cards.ts';
 import { scanText, scanTransform, scanFlips } from '../src/scene/labels/probe-labels.ts';
 import { beginLabelBoxes, addLabelBox, probeAvoid } from '../src/scene/labels/probe-boxes.ts';
 import { useUi } from '../src/ui/ui-store.ts';
-import { BAR } from '../src/ui/layout/plan.ts';
+import { figureTop } from '../src/ui/layout/figure-top.ts';
 
 /** A stand-in camera: the figure's plane drawn at `k` px per 2D px, centred in a stage of 1000 by 700, the cards given. */
 const stageEnv = (cards: Box[] = [], k = 1.5, presenting = false): ScreenEnv => ({
@@ -252,7 +252,7 @@ test('the cards the devices keep off: the slide\'s boxes, the Tests card and the
   const out = probeCards({ x: 100, y: 120, w: 300, h: 200 });
   const t = out.find((b) => b.x0 === 100 - CARD_PAD)!;
   assert.deepEqual(t, { x0: 94, y0: 114, x1: 406, y1: 326 });
-  assert.ok(out.some((b) => b.y1 === vp.safe.top + BAR && b.x0 < 0 && b.x1 > vp.w), 'the top bar is one');
+  assert.ok(out.some((b) => b.y1 === figureTop(vp, false) && b.x0 < 0 && b.x1 > vp.w), 'the top bar is one');
   assert.equal(probeCards(null).some((b) => b.x0 === 94), false);
 });
 

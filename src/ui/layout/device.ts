@@ -26,7 +26,7 @@ export interface TypeScale {
  *  (styles/app-05-presenter-cards.css .pz.stack); every floating card sets the line in body and the heading in title. */
 export function typeFor(w: number, h: number): TypeScale {
   if (isSideways(w, h)) {
-    // a phone held sideways: the side columns are 27 % of the screen wide (docs/approved/landscape-phone.md), so the type is the approved mock's: a 20 px title, 13.5 px words, 12 px small words, 26 px numbers
+    // a phone held sideways: the one card column is 38 % of the screen wide, 290 to 360 px (rules2d.ts sideColW; docs/approved/landscape-phone.md), so the type is the approved mock's: a 20 px title, 13.5 px words, 12 px small words, 26 px numbers
     const body = 13.5, slideTitle = 20;
     return { deckTitle: 22, slideTitle, slideTitleTrim: Math.min(slideTitle, Math.max(slideTitle * WIDE.tight, 1.4 * body)), body, kicker: 12, data: 12, bigNumber: 26, deckTitleLead: 1.06, slideTitleLead: 1.17, bodyLead: 1.42 };
   }

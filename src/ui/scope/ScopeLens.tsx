@@ -17,6 +17,7 @@ import { scopeClaims, circleBox, unionBox } from '../../scene/labels/scope-claim
 import { newGate, stepGate, type Gate } from './scope-gate.ts';
 import { scopeOptions } from '../tests/endo/readings.ts';
 import { captionOf } from './scope-caption.ts';
+import { fieldOf } from './scope-field.ts';
 import { D_SMALL } from '../motion.ts';
 import { CloseX } from '../surface/parts.tsx';
 
@@ -250,12 +251,4 @@ export function ScopeLens() {
   );
 }
 
-/** The stage's room for the lens, and the rectangles it keeps clear of (the bleed, the cards, the bar), in CSS px. */
-function fieldOf(ring: ScopeRingScreen, ui: ReturnType<typeof useUi.getState>) {
-  const { vp, boxes } = ui;
-  const rects: { l: number; t: number; r: number; b: number }[] = [ring.bleed];
-  const add = (q: { x: number; y: number; w: number; h: number } | null) => { if (q && q.w > 2 && q.h > 2) rects.push({ l: q.x, t: q.y, r: q.x + q.w, b: q.y + q.h }); };
-  add(boxes.words); add(boxes.data); add(boxes.strip); for (const b of boxes.bars) add(b);
-  return { bounds: { l: vp.safe.left, t: 0, r: vp.w - vp.safe.right, b: vp.h }, rects };
-}
 void LENS_GAP;

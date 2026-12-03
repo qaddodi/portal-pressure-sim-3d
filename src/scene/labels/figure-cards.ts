@@ -9,7 +9,7 @@ import { Vector3 } from 'three';
 import { FADE } from './alpha.ts';
 import { HandWatch, isCut, type HandView } from './hand-watch.ts';
 import { FOLLOW_JUMP } from './ride.ts';
-import { type Box, hits, within, grow } from './geometry.ts';
+import { type Box, hits, within, grow, crosses, segsCross } from './geometry.ts';
 import { PILL_GAP, tagType, tagSize, type TagType, type Measure } from './cath.ts';
 import { calloutClaims } from './callout-claims.ts';
 import { lobuleLines, type CourseLine } from './lobule-lines.ts';
@@ -145,12 +145,39 @@ export interface CardOut { id: string; /** the words' corner */ x0: number; y0: 
 
 const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
 
+type Seg = [number, number, number, number];
+/** What a callout's leader costs where its words would stand (HUMANIZED-DESIGN section 6: leaders never cross, 8 px of air; review 3 Dec P-07: only the words' box was priced, so a far spot's
+ *  long diagonal leader could run under a card, through another callout's words or across another leader). `seg` runs from the words' edge to the point. A crossing of a card, of an earlier
+ *  callout's words or of an earlier leader costs as much as standing on a card; each vessel it crosses on the way costs a little (the vessel it names is not counted: the last LEAD_END px). */
+export const LEAD_CROSS = 1e4, LEAD_VESSEL = 6, LEAD_END = 8;
+export function leadCost(seg: Seg | null, hold: readonly Box[], placed: readonly Box[], leads: readonly Seg[], vessel?: (seg: Seg) => number): number {
+  if (!seg) return 0;
+  let cost = 0;
+  // (a box the point itself stands in is not counted: every leader to that point would cross it, and the point's own seen-ness is decided before, seenU)
+  const at = (b: Box) => seg[2] >= b.x0 && seg[2] <= b.x1 && seg[3] >= b.y0 && seg[3] <= b.y1;
+  for (const b of hold) if (!at(b) && crosses(seg[0], seg[1], seg[2], seg[3], b)) cost += LEAD_CROSS;
+  for (const b of placed) if (!at(b) && crosses(seg[0], seg[1], seg[2], seg[3], b)) cost += LEAD_CROSS;
+  for (const l of leads) if (segsCross(seg, l)) cost += LEAD_CROSS;
+  if (vessel) {
+    const len = Math.hypot(seg[2] - seg[0], seg[3] - seg[1]);
+    if (len > LEAD_END + 1) {
+      const k = (len - LEAD_END) / len, cut: Seg = [seg[0], seg[1], seg[0] + (seg[2] - seg[0]) * k, seg[1] + (seg[3] - seg[1]) * k];
+      cost += LEAD_VESSEL * Math.min(vessel(cut), 6);
+    }
+  }
+  return cost;
+}
+/** A words box's leader to its point: from the nearest point of the box (tag-lead.ts boxLeader); null when the words stand on it. */
+const leadOf = (b: Box, x: number, y: number): Seg | null => boxLeader({ x: b.x0, y: b.y0, w: b.x1 - b.x0, h: b.y1 - b.y0 }, { x, y });
+/** A step's leader: from its circle's edge to the point. */
+const stepLeadOf = (b: Box, x: number, y: number): Seg | null => stepLeader({ cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, r: (b.x1 - b.x0) / 2 }, { x, y });
+
 /** The directions a step's number tries, in 2D's order (stage-label-solve.js placeMulti: NE, NW, SE, SW, N, S, E, W): the first that is clear wins. */
 export const STEP_DIRS: readonly (readonly [number, number])[] = [[1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [1, 0], [-1, 0]].map(([x, y]) => { const n = Math.hypot(x!, y!); return [x! / n, y! / n] as const; });
 
 /** A step's number (a circle) by the point it names: its edge `near` px from the point, off the vessel, in the first of eight directions that is in view and clear of the cards; where none is, the
  *  one that covers least. The point stands on a leader from the circle (stepLeader). Before, the circle stood straight above or below the point at the callout gap, on the vessel it numbered or far from it. */
-export function placeStep(it: CardIn, view: Box, blockers: readonly Box[], placed: readonly Box[]): CardOut {
+export function placeStep(it: CardIn, view: Box, blockers: readonly Box[], placed: readonly Box[], leads: readonly Seg[] = []): CardOut {
   const r = it.w / 2, d = r + (it.near ?? 10);
   let best: { cost: number; o: CardOut } | null = null;
   STEP_DIRS.forEach(([ux, uy], i) => {
@@ -159,12 +186,14 @@ export function placeStep(it: CardIn, view: Box, blockers: readonly Box[], place
     if (!within(box, view)) cost += 1e6;
     for (const b of blockers) if (hits(box, b)) cost += 1e4 + overlap(box, b);
     for (const b of placed) if (hits(box, b)) cost += 1e4 + overlap(box, b);
+    cost += leadCost(stepLeadOf(box, it.x, it.y), blockers, placed, leads);
     const o: CardOut = { id: it.id, x0: box.x0, y0: box.y0, box, ok: cost < 1e4 };
     if (!best || cost < best.cost) best = { cost, o };
   });
   // Every direction is out of view or under a card: the nearest clear place within a leader's reach, never one under a card (Mohammad, 3 Dec, Sites 2 on an iPhone Pro Max: the splanchnic veins'
   // "1" took "the one that covers least", which was under the words card, so the words named a number the figure did not show and its leader came out from under the card to the splenic vein).
-  if (!best!.o.ok) { const f = stepSpot(it, view, blockers, placed); if (f) return f; }
+  // None within that reach: the nearest clear place in the whole view, on a leader that crosses nothing (review 3 Dec P-17: the number was hidden while the words still named it).
+  if (!best!.o.ok) { const f = stepSpot(it, view, blockers, placed, leads) ?? stepSpot(it, view, blockers, placed, leads, Infinity); if (f) return f; }
   return best!.o;
 }
 
@@ -175,15 +204,20 @@ export const STEP_REACH = 140;
 const STEP_GRID = 4;
 /** The clear place nearest a step's point for its number (the circle's box): in view, clear of every card and the cards placed before it,
  *  its edge at least `near` from the point. null when none within STEP_REACH. */
-export function stepSpot(it: CardIn, view: Box, blockers: readonly Box[], placed: readonly Box[]): CardOut | null {
+export function stepSpot(it: CardIn, view: Box, blockers: readonly Box[], placed: readonly Box[], leads: readonly Seg[] = [], reach = STEP_REACH): CardOut | null {
   const r = it.w / 2, least = r + (it.near ?? 10);
   let best: { d: number; box: Box } | null = null;
-  for (let cy = it.y - STEP_REACH; cy <= it.y + STEP_REACH; cy += STEP_GRID) {
-    for (let cx = it.x - STEP_REACH; cx <= it.x + STEP_REACH; cx += STEP_GRID) {
+  // (past STEP_REACH the search runs over the view itself, on a coarser grid)
+  const grid = Number.isFinite(reach) ? STEP_GRID : 8;
+  const ys0 = Number.isFinite(reach) ? it.y - reach : view.y0 + r, ys1 = Number.isFinite(reach) ? it.y + reach : view.y1 - r;
+  const xs0 = Number.isFinite(reach) ? it.x - reach : view.x0 + r, xs1 = Number.isFinite(reach) ? it.x + reach : view.x1 - r;
+  for (let cy = ys0; cy <= ys1; cy += grid) {
+    for (let cx = xs0; cx <= xs1; cx += grid) {
       const d = Math.hypot(cx - it.x, cy - it.y);
-      if (d < least || d > STEP_REACH || (best && d >= best.d)) continue;
+      if (d < least || d > reach || (best && d >= best.d)) continue;
       const box: Box = { x0: cx - r, y0: cy - r, x1: cx + r, y1: cy + r };
       if (!within(box, view) || blockers.some((b) => hits(box, b)) || placed.some((b) => hits(box, b))) continue;
+      if (leadCost(stepLeadOf(box, it.x, it.y), blockers, placed, leads) > 0) continue;
       best = { d, box };
     }
   }
@@ -209,13 +243,27 @@ export function placeCards(
   // (the body figure's vessels on the screen: a mark's or the split's words keep off them where a place near the point allows, C-D14: "70% bypasses the liver" stood across the paraumbilical vein)
   const vgrid = vessels.length ? new LineGrid(vessels.map((l) => [l[0], l[1], l[2], l[3]] as const)) : null;
   const onVessel = (b: Box): number => { let n = 0; vgrid?.some(b.x0, b.y0, b.x1, b.y1, 0, (l) => { if (onLine(l, b, 0)) n++; return false; }); return n; };
+  // (the vessels a leader crosses on its way: a vessel line whose segment it properly crosses)
+  const segVessels = vgrid ? (g: Seg): number => {
+    let n = 0;
+    vgrid.some(Math.min(g[0], g[2]), Math.min(g[1], g[3]), Math.max(g[0], g[2]), Math.max(g[1], g[3]), 0, (l) => { if (segsCross(g, [l[0], l[1], l[2], l[3]])) n++; return false; });
+    return n;
+  } : undefined;
+  // (the leaders of the callouts placed so far: a later one never crosses them)
+  const leads: Seg[] = [];
+  const keepLead = (o: CardOut, it: CardIn) => {
+    if (!o.ok || it.pair || it.ring) return;
+    const own: Box = it.near != null ? o.box : { x0: o.x0, y0: o.y0, x1: o.x0 + it.w, y1: o.y0 + it.h };
+    const g = it.near != null ? stepLeadOf(own, it.x, it.y) : leadOf(own, it.x, it.y);
+    if (g) leads.push(g);
+  };
   // The biggest card first (a stable sort: equal areas keep the slide's order). A small mark stood first in the middle of a short view left bands too thin for the portal blood's split, which then stood on
   // the mark ("94% bypasses the liver" over "Covered stent", Encephalopathy 10 on an iPhone: a 440 x 138 view, a 204 x 73 split and a 93 x 19 mark; 120 of 4480 anchor pairs had no clear place before).
   const order = items.map((it, i) => ({ it, i })).sort((a, b) => b.it.w * b.it.h - a.it.w * a.it.h || a.i - b.i);
   const out: CardOut[] = [];
   for (const { it } of order) {
     if (it.w >= view.x1 - view.x0) { const x0 = Math.max(it.x - it.w / 2, view.x0 + 4); out.push({ id: it.id, x0, y0: it.y, box: { x0, y0: it.y, x1: x0 + it.w, y1: it.y + it.h }, ok: false }); continue; }
-    if (it.near != null) { const o = placeStep(it, view, blockers, placed); placed.push(o.box); out.push(o); continue; }
+    if (it.near != null) { const o = placeStep(it, view, blockers, placed, leads); placed.push(o.box); out.push(o); keepLead(o, it); continue; }
     // a slide's ring callout stands its words in the clear between the vessels (the lobule's courses), as near its ring as such a place is: words over the net are hard to read
     if (it.ring && courses.length && !it.pair) { const o = placeClear(it, view, blockers, placed, courses); if (o) { placed.push(o.box); out.push(o); continue; } }
     const sides: boolean[] = it.below ? [false, true] : [true, false];
@@ -234,6 +282,8 @@ export function placeCards(
       for (const b of hold) if (hits(box, b)) cost += 1e4 + overlap(box, b);
       for (const b of placed) if (hits(reach, b)) cost += 1e4 + overlap(reach, b);
       if (vgrid && !it.ring && !it.pair && cost < 1e4) cost += VESSEL_HIT * Math.min(onVessel(box), 6);
+      // (the leader from the words to the point is priced too: it crosses no card, no earlier callout and no earlier leader, and as few vessels as it can)
+      if (!it.ring && !it.pair) cost += leadCost(leadOf(box, it.x, it.y), hold, placed, leads, segVessels);
       const o: CardOut = { id: it.id, x0, y0, box: reach, ok: cost < 1e6 };
       if (!best || cost < best.cost) best = { cost, o };
       if (cost < 1) break;
@@ -245,11 +295,12 @@ export function placeCards(
     }
     // No clear spot in the sweep above (a talk's cards and the key leave only a pocket far from the point): the nearest clear place anywhere in the view, rather than the one under a card.
     if (best!.cost >= 1e4) {
-      const f = freeSpot(it, view, hold, placed);
+      const f = freeSpot(it, view, hold, placed, it.ring || it.pair ? [] : leads);
       if (f) best = { cost: 0, o: f };
     }
     placed.push(best!.o.box);
     out.push(best!.o);
+    keepLead(best!.o, it);
   }
   const at = new Map(out.map((o) => [o.id, o] as const));
   return items.map((it) => at.get(it.id)!);   // (the slide's order back: the callers read the result by position)
@@ -344,18 +395,27 @@ export function spanSpot(id: string, line: readonly [number, number, number, num
   return clearOf(box, view, hold, placed) ? { id, x0: box.x0, y0: box.y0, box, ok: true, direct: true } : null;
 }
 
-/** The clear place nearest a card's point: its box on a grid over the view, clear of every blocker and of the cards placed before it (the leader runs to the point). null when the view holds none. */
-export function freeSpot(it: CardIn, view: Box, blockers: readonly Box[], placed: readonly Box[]): CardOut | null {
+/** The farthest a callout's words stand from their point on the free search (px, centre to point) while a nearer clear place exists: past it the leader is a long diagonal across the figure
+ *  (review 3 Dec P-07: the search had no reach). Only when the reach holds no clear place does the search take the rest of the view. */
+export const FREE_REACH = 240;
+/** The clear place nearest a card's point: its box on a grid over the view, clear of every blocker and of the cards placed before it, whose leader to the point crosses no blocker, no earlier
+ *  callout and no earlier leader (`leads`); within FREE_REACH where one is. null when the view holds none. */
+export function freeSpot(it: CardIn, view: Box, blockers: readonly Box[], placed: readonly Box[], leads: readonly Seg[] = []): CardOut | null {
   const STEP = 8, AIR = 2;
   let best: { d: number; x0: number; y0: number } | null = null;
-  for (let y0 = view.y0 + 4; y0 + it.h <= view.y1 - 4; y0 += STEP) {
-    for (let x0 = view.x0 + 4; x0 + it.w <= view.x1 - 4; x0 += STEP) {
-      const box: Box = { x0: x0 - AIR, y0: y0 - AIR, x1: x0 + it.w + AIR, y1: y0 + it.h + AIR };
-      const d = Math.hypot(x0 + it.w / 2 - it.x, y0 + it.h / 2 - it.y);
-      if (best && d >= best.d) continue;
-      if (blockers.some((b) => hits(box, b)) || placed.some((b) => hits(box, b))) continue;
-      best = { d, x0, y0 };
+  for (const reach of [FREE_REACH, Infinity]) {
+    for (let y0 = view.y0 + 4; y0 + it.h <= view.y1 - 4; y0 += STEP) {
+      for (let x0 = view.x0 + 4; x0 + it.w <= view.x1 - 4; x0 += STEP) {
+        const box: Box = { x0: x0 - AIR, y0: y0 - AIR, x1: x0 + it.w + AIR, y1: y0 + it.h + AIR };
+        const d = Math.hypot(x0 + it.w / 2 - it.x, y0 + it.h / 2 - it.y);
+        if (d > reach || (best && d >= best.d)) continue;
+        if (blockers.some((b) => hits(box, b)) || placed.some((b) => hits(box, b))) continue;
+        const own: Box = { x0, y0, x1: x0 + it.w, y1: y0 + it.h };
+        if (leadCost(leadOf(own, it.x, it.y), blockers, placed, leads) > 0) continue;
+        best = { d, x0, y0 };
+      }
     }
+    if (best) break;
   }
   if (!best) return null;
   const { x0, y0 } = best, x1 = x0 + it.w, y1 = y0 + it.h, above = y0 + it.h / 2 < it.y;

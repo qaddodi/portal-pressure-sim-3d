@@ -13,7 +13,7 @@ import './names.css';
 import { clock } from '../../clock/frame.ts';
 import { readModel } from '../lobule/read-model.ts';
 import { useLookId } from '../../looks/use-look.ts';
-import { BAR } from '../../ui/layout/plan.ts';
+import { figureTopNow } from '../../ui/layout/figure-top.ts';
 import type { Rect } from '../../ui/layout/device.ts';
 import { useUi } from '../../ui/ui-store.ts';
 import { levelFor } from '../labels/free-set.ts';
@@ -184,7 +184,7 @@ export function SinusoidCaptions() {
       const st = useSinusoidNames.getState();
       const free = namesFree(cel.rig.targetRoom, { w: vp.w, h: vp.h }, useFootNote.getState().rect);
       const solve = () => buildSinusoidNames({
-        view: cel.sinus, proj, vp, measure, size, stage: { w: vp.w, h: vp.h }, free, insTop: vp.safe.top + BAR, edge: edgeOf(vp), walls: wallsOf(useUi.getState().boxes),
+        view: cel.sinus, proj, vp, measure, size, stage: { w: vp.w, h: vp.h }, free, insTop: figureTopNow(), edge: edgeOf(vp), walls: wallsOf(useUi.getState().boxes),
         model: m ? { P1: m.P1, P2: m.P2, P3: m.P3, lymph: m.lymph, lyProt: m.lyProt } : null, pUnit: pUnit(), explain: st.explain, lit: st.lit,
       });
       // (a solve that met a size it did not know is solved again once they are all read: the layout is the one the true sizes give, as before)
@@ -233,7 +233,7 @@ export function SinusoidCaptions() {
         levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), [fr.l, fr.t, fr.r, fr.b].join(','), lookRef.current, st.explain, [...st.lit].join(' '),
         Math.round(cel.sinus.porosity * 100), readingsSig(m ? { P1: m.P1, P2: m.P2, P3: m.P3, lymph: m.lymph, lyProt: m.lyProt } : null, pUnit())].join('|');
     };
-    const view = () => { const { vp } = useUi.getState(); return { x0: 0, y0: vp.safe.top + BAR, x1: vp.w, y1: vp.h }; };
+    const view = () => { const { vp } = useUi.getState(); return { x0: 0, y0: figureTopNow(), x1: vp.w, y1: vp.h }; };
     const walls = () => wallsOf(useUi.getState().boxes).map((r) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h }));
 
     const tick = () => {

@@ -16,7 +16,7 @@ import { latest, patient, shownParams, indexOf } from '../../engine/index.ts';
 import { flowReversed } from '../lenses/vel-normal.copied.js';
 import { NODES } from '../../engine/hales/portal/topology.js';
 import { useLookId } from '../../looks/use-look.ts';
-import { BAR } from '../../ui/layout/plan.ts';
+import { figureTopNow } from '../../ui/layout/figure-top.ts';
 import { useUi, talkRects } from '../../ui/ui-store.ts';
 import { useTestsRoom } from '../../ui/tests/room.ts';
 import { labelView, placeBlockers } from './room.ts';
@@ -33,7 +33,7 @@ import { lobuleLines } from './lobule-lines.ts';
 import { baselineAt, linesOf, lookVars, nameAbove, typeVars } from './type.ts';
 import { keyVars, keyFormOf, keyWidthLimit, scaleRows, swatchGrid, unitOwnLine, keyTransform } from './key-dock.ts';
 import { useRecording } from '../../ui/capture/record-model.ts';
-import { RECORD_STOP_W } from '../../ui/capture/RecordIndicator.tsx';
+import { pillExtra } from '../../ui/layout/plan.ts';
 import { STATIONS } from './stations.ts';
 import { STENT_STATIONS, decodeGeo, geoPx, geoGapPx, geoLineSize } from './stent-labels.ts';
 import { stentReads } from './stent-reads.ts';
@@ -147,7 +147,7 @@ export function LabelLayer() {
       project: (p, out) => sceneApi.project(p, out),
       cameraMoving: () => sceneApi.cameraMoving,
       free: () => rectToBox(ui.getState().boxes.free),
-      view: () => labelView(ui.getState().vp, BAR, useTestsRoom.getState().place),
+      view: () => labelView(ui.getState().vp, figureTopNow(), useTestsRoom.getState().place),
       blockers: () => [
         ...talkRects(ui.getState().boxes).map(rectToBox), ...placeBlockers(useTestsRoom.getState().place), ...figCards.boxes,
         ...scopeClaims.boxes, ...creditClaim.boxes, ...chromeClaims.boxes,
@@ -159,7 +159,7 @@ export function LabelLayer() {
       figureH: () => { const a = sceneApi.project(plateTop, plateA), b = sceneApi.project(plateBottom, plateB); return Math.abs(b.y - a.y); },
       vp: () => ui.getState().vp,
       words: () => ui.getState().boxes.words,
-      barMore: () => (useRecording.getState().phase === 'recording' ? RECORD_STOP_W : 0),
+      barMore: () => pillExtra(ui.getState().vp, useRecording.getState().phase === 'recording'),
       reversed: (edge) => { const f = latest.frame, ref = patient.reference; if (!f) return false; const k = indexOf(edge); return flowReversed(f.Qf[k] ?? 0, ref ? (ref.Q[k] ?? 0) : 0); },
       pressure: (node) => { const f = settledFrame(latest.frame), i = NODE_AT.get(node); return f && i !== undefined ? (stationP(f, node, f.Pf) ?? null) : null; },   // (the bottom bar's number where it has one, else the shown node pressure: a label, a card and the bar never disagree)
       reading: (k) => ui.getState().readings[k] ?? null,
@@ -207,7 +207,8 @@ export function LabelLayer() {
     const figCards: FigureCards = new FigureCards(root, {
       project: deps.project, cameraMoving: deps.cameraMoving, hand: () => cel.rig.handView,
       view: () => deps.view(),
-      blockers: () => talkRects(ui.getState().boxes).map(rectToBox).concat(placeBlockers(useTestsRoom.getState().place), scopeClaims.boxes, probeClaims.boxes, chromeClaims.boxes),
+      // (the © is a keep-out for the slide's callouts too, HUMANIZED-DESIGN section 6; review 3 Dec P-06: only the station names kept off it)
+      blockers: () => talkRects(ui.getState().boxes).map(rectToBox).concat(placeBlockers(useTestsRoom.getState().place), scopeClaims.boxes, probeClaims.boxes, chromeClaims.boxes, creditClaim.boxes),
       vp: () => ui.getState().vp, measure: deps.measure, now: deps.now, organEnds: (id, a, b) => cel.disease.organs.axisEnds(id, a, b),
       circuit: () => (cel.view === 'circuit' && cel.circuit.t >= 1 ? { k: cel.mapScale(), project: (x, y, out) => cel.mapPoint(x, y, out) } : null),
       drawn: (edge) => { const v = NETWORK_BY_ID.get(edge); return !!v && deps.drawn!(v); },
@@ -292,7 +293,9 @@ export function LabelLayer() {
     applyType();
     const offTests = useTestsRoom.subscribe(() => { ctl.markDirty(); clock.invalidate('labels-tests'); });
     // (the case's cards and bar, the view pill, the zoom pill and the dock: the names place again when any of them moves)
-    const offChrome = chromeClaims.subscribe(() => { ctl.markDirty(); clock.invalidate('labels-tests'); });
+    const offChrome = chromeClaims.subscribe(() => { ctl.markDirty(); figCards.markDirty(); clock.invalidate('labels-tests'); });
+    // (the © settles after the cards: the names and the callouts place again off it)
+    const offCredit = creditClaim.subscribe(() => { ctl.markDirty(); figCards.markDirty(); clock.invalidate('labels-tests'); });
     const offUi = ui.subscribe((s, p) => { if (s.vp !== p.vp) applyType(); if (s.boxes !== p.boxes || s.vp !== p.vp) { ctl.markDirty(); clock.invalidate('labels-boxes'); } });
     applyTypeRef.current = applyType;
     const offLink = linkLabelsToDeck();
@@ -333,7 +336,7 @@ export function LabelLayer() {
       else if (!wantFrames && hold) { hold.release(); hold = null; }
     }, 0, { name: 'LabelLayer' });
 
-    return () => { warm.cancel(); figCards.destroy(); offLines(); offFigure(); cath.destroy(); clampMarks.destroy(); waistBrackets.destroy(); probeLabels.destroy(); offHits(); offTags(); offLabels(); offPick(); offUi(); offTests(); offChrome(); offLink(); offRec(); ro.disconnect(); keyMo.disconnect(); document.fonts?.removeEventListener?.('loadingdone', refonts); hold?.release(); root.querySelectorAll('.lb, .lb-lead, .lb-anchor').forEach((e) => e.remove()); };
+    return () => { warm.cancel(); figCards.destroy(); offLines(); offFigure(); cath.destroy(); clampMarks.destroy(); waistBrackets.destroy(); probeLabels.destroy(); offHits(); offTags(); offLabels(); offPick(); offUi(); offTests(); offChrome(); offCredit(); offLink(); offRec(); ro.disconnect(); keyMo.disconnect(); document.fonts?.removeEventListener?.('loadingdone', refonts); hold?.release(); root.querySelectorAll('.lb, .lb-lead, .lb-anchor').forEach((e) => e.remove()); };
   }, []);
 
   return (
@@ -490,7 +493,7 @@ function KeyBody({ model, vp, leaving }: { model: KeyM; vp: ReturnType<typeof us
   }, [drawn]);
   const grad = !!model.scale, named = keyNameShown(model.name, useLabels((s) => s.controls));
   // (the form is the screen's, key-dock.ts keyFormOf: one line on a wide screen, the name over the scale or swatches in two short lines beside a phone's pill; short swatch names in the two-line form)
-  const form = keyFormOf(vp), more = useRecording((s) => (s.phase === 'recording' ? RECORD_STOP_W : 0));
+  const form = keyFormOf(vp), more = pillExtra(vp, useRecording((s) => s.phase === 'recording'));
   const room = keyWidthLimit(vp, more), rows = scaleRows(model, vp, room), under = rows > 1 ? String(rows) : undefined;
   // (the swatches' grid and the unit's own line in the two-line form, worked out from Inter's widths so the key is as wide as what it shows: key-dock.ts swatchGrid, unitOwnLine)
   const grid = swatchGrid(model, vp, named, room), unitLine = unitOwnLine(model, vp, named, room);

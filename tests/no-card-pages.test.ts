@@ -46,6 +46,15 @@ test('the slide cards carry no page counter, and the layer asks for no page of t
   assert.doesNotMatch(table, /pz-pageno/);
 });
 
+test('the title card and the quick check are cut into cards of their own, never paged: no counter, each part its own heading and its own key (review 3 Dec Q8 (a))', () => {
+  const title = src('src/ui/cards/TitleCard.tsx'), check = src('src/ui/cards/CheckCard.tsx'), layer = src('src/ui/cards/CardLayer.tsx');
+  assert.doesNotMatch(title, /pageno| of \{pages\}/);
+  assert.doesNotMatch(check, /pageno| of \{pages\}/);
+  assert.match(title, /whole \? OUTLINE_TITLE : head \? OUTLINE_HEAD : OBJECTIVES_TITLE/, 'each part of the title card has its own heading');
+  assert.match(layer, /const parted = !!view && \(view\.words === 'title' \|\| view\.words === 'check'\) && pages > 1 && !surveying;/);
+  assert.match(layer, /const wordsBase = parted \? `\$\{partsBase\}#\$\{at\}` : partsBase;/, 'each part is a card of its own (its own key)');
+});
+
 test('no card of a slide scrolls: no card rule of the slides makes a box scroll (the quick check\'s list and the Tests pane\'s own exception excepted)', () => {
   const allowed = [/^\.pz-check\b/, /^\.tcp?-body\b/, /^\.pzj-list\b/];   // (the quick check's list, the Tests pane, the slide jump list: none is a slide's instrument card)
   for (const f of ['src/ui/styles/app-05-presenter-cards.css', 'src/ui/styles/app-08-cards.css', 'src/ui/deck-ui.css']) {

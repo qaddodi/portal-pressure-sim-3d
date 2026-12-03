@@ -18,7 +18,7 @@ import { LOBULE_SCALE } from '../src/scene/lobule/frames.ts';
 import { LOBULE_R, lobuleShot } from '../src/scene/lobule/shots.ts';
 import { lobuleLabelView } from '../src/scene/lobule/captions.ts';
 import { DISC_R } from '../src/scene/lobule/widths.ts';
-import { BAR } from '../src/ui/layout/plan.ts';
+import { figureTop } from '../src/ui/layout/figure-top.ts';
 
 const net = buildLobule();
 const measure = (t: string) => t.length * 6.8;
@@ -39,7 +39,7 @@ function frame(f: (typeof FRAMES)[number]) {
   const cx = room.x + room.w / 2, cy = room.y + room.h / 2;
   // (the shot looks at the portal corner, x = -1 R)
   const proj = (x: number, y: number): [number, number] => [cx + (x + 1) * pxR, cy + y * pxR];
-  return { cards, view: lobuleLabelView(full, BAR, room), proj, pxR, vp: { w: f.w, h: f.h } };
+  return { cards, view: lobuleLabelView(full, figureTop(full, false), room), proj, pxR, vp: { w: f.w, h: f.h } };
 }
 
 for (const f of FRAMES) for (const lymph of [false, true]) {

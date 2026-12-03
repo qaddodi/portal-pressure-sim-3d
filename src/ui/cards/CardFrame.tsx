@@ -11,7 +11,7 @@ import { useUi } from '../ui-store.ts';
 import { closedPx } from './dock.ts';
 import { CREDIT } from '../shell/words.ts';
 import { layoutOf, CARD_R, isSideways } from '../layout/rules2d.ts';
-import { centredKind, centredBox, panelVisual, footRadius } from '../layout/plan.ts';
+import { centredKind, centredBox, panelVisual, footRadius, credRow, CRED_ROW } from '../layout/plan.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { carrierZoomOf, scaleOf } from '../charts/fit.ts';
 import { heldBy, openCharts } from './card-want.ts';
@@ -211,10 +211,10 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
         const room = Math.min(screenRoom, landed);
         const cur = parseFloat(card.style.getPropertyValue('--pz-fit')) || 1;
         if (full) card.style.removeProperty('--pz-fit');
-        const probe = card.querySelector('.pz-line, .pz-outline li, p');
-        // (a table's floor is its own smallest lettering, never the teaching line's: its 12 px heads and findings would otherwise be zoomed to nine; and a table that pages never zooms, text-floor.ts)
-        const smallest = visual === 'table' && card.querySelector('.pz-table') ? smallestPx(card) : NaN;
-        const floor = visual === 'table' && paged ? 1 : floorOf(Number.isFinite(smallest) ? smallest : probe ? parseFloat(getComputedStyle(probe).getPropertyValue('font-size')) : 0);
+        // (every panel's floor is its own smallest lettering, never a teaching line's: a table's 12 px heads, a chart's ticks or an outline's kicker would otherwise be zoomed under 12 px,
+        //  review 3 Dec P-11; a table that pages never zooms, text-floor.ts)
+        const smallest = smallestPx(card);
+        const floor = visual === 'table' && paged ? 1 : floorOf(Number.isFinite(smallest) ? smallest : 0);
         let k = full ? 1 : cur, hgt = size();
         for (let n = 0; n < 8 && hgt > room && k > floor; n++) { k = Math.max(floor, k * Math.min(0.97, (room / hgt) ** 0.9)); card.style.setProperty('--pz-fit', k.toFixed(3)); hgt = size(); }
       }
@@ -347,11 +347,12 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
     <div className="dk-pos" data-anchor={anchor !== 'top' ? anchor : undefined} data-live={live && !out} data-centred={alone || undefined} data-slot={data ? 'data' : 'words'} data-rect-h={Math.round(rect.h)} data-tucked={tuck || undefined} style={{ ...vars, width: rect.w, transform: `translate3d(${snapPx(rect.x)}px, ${snapPx(anchor === 'foot' ? rect.y + rect.h : anchor === 'mid' ? rect.y + rect.h / 2 : rect.y)}px, 0)`, ...(tuck ? { translate: `0 ${snapPx(-closedPx(rect.h))}px` } : lift ? { translate: `0 ${snapPx(-lift)}px` } : null), ...(swap && !reduced() ? { transition: `transform ${IN_MS}ms ${RAIL_CSS} ${OUT_DONE}ms` } : null) }}>
       <div ref={plateRef} className="dk-plate" data-phase={phase} style={{ height: ready ? (animH ?? hOn) : undefined, ...(bottomR != null ? { borderRadius: round(r) } : null) }} aria-hidden="true" />
       <div ref={cardRef} data-glass className={`dk-card ${surface}`} data-card={entry.id} data-phase={phase} data-overflow={overflow || undefined}
-        role="group" aria-label={label} onClick={onTap} data-zoomable={zoomable || undefined} data-visual={entry.id === 'title' ? 'outline' : entry.id === 'check' ? 'check' : entry.id === 'visual' ? visual || 'table' : undefined} style={{ height: ready ? (animH ?? hOn) : undefined, ...(anchor === 'mid' && ready ? { top: -(animH ?? hOn) / 2 } : null), ...(bottomR != null ? { borderRadius: round(r) } : null) }} {...pointer}>
+        role="group" aria-label={label} onClick={onTap} data-zoomable={zoomable || undefined} data-visual={entry.id === 'title' ? 'outline' : entry.id === 'check' ? 'check' : entry.id === 'visual' ? visual || 'table' : undefined} style={{ ...({ '--cred-row': `${CRED_ROW}px` } as CSSProperties), height: ready ? (animH ?? hOn) : undefined, ...(anchor === 'mid' && ready ? { top: -(animH ?? hOn) / 2 } : null), ...(bottomR != null ? { borderRadius: round(r) } : null) }} {...pointer}>
         <div ref={innerRef} className={entry.id === 'ladder' || alone ? 'dk-in' : 'dk-in pz-text'} style={tuck ? { opacity: 0 } : undefined}>{children}</div>
         {/* 2D's handle in the data card's foot (a touch screen, both cards up): a push up on the card puts it away. Every data card has it (the summary table's too: it docks the same way) */}
         {/* An iPhone's credit: one line in the foot of the words card, in the same place on every slide, never over its words (2D `.pz-cred`; the foot's padding and the pill's place leave its row, plan.ts CRED_ROW) */}
-        {!data && (lay === 'stack' || lay === 'tab' ? surface.startsWith('pz-shade') : isSideways(vp.w, vp.h) && (surface.startsWith('pz-shade') || surface.startsWith('pz-panel'))) && <span className="pz-cred" aria-hidden="true">{CREDIT}</span>}
+        {/* (drawn only where its row is kept: plan.ts credRow on a phone and an upright iPad, every card with words on a sideways phone) */}
+        {!data && (lay === 'stack' || lay === 'tab' ? surface.startsWith('pz-shade') && credRow(vp) > 0 : isSideways(vp.w, vp.h) && (surface.startsWith('pz-shade') || surface.startsWith('pz-panel'))) && <span className="pz-cred" aria-hidden="true">{CREDIT}</span>}
         {(entry.id === 'ladder' || entry.id === 'table') && lay !== 'wide' && lay !== 'short' && <span className="pz-grip" aria-hidden="true" />}
       </div>
     </div>

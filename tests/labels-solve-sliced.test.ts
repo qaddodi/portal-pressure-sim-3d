@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SHOTS } from '../src/scene/camera/shots.ts';
 import { CameraRig } from '../src/scene/camera/rig.ts';
-import { planLayout, BAR } from '../src/ui/layout/plan.ts';
+import { planLayout } from '../src/ui/layout/plan.ts';
 import { LabelController, NO_STATE, GHOST, type LabelDeps } from '../src/scene/labels/controller.ts';
 import { rectToBox } from '../src/scene/labels/geometry.ts';
 import { SOLVE_BUDGET_MS } from '../src/scene/labels/ride.ts';
@@ -20,7 +20,7 @@ function run(budget: number | undefined) {
   let t = 1000, n = 0;
   const deps: LabelDeps = {
     now: () => t, project: (p, o) => rig.project(p, o), cameraMoving: () => false, free: () => rectToBox(plan.free),
-    view: () => ({ x0: 0, y0: 59 + BAR, x1: vp.w, y1: vp.h - 34 }), vp: () => vp, reversed: () => false, words: () => null, blockers: () => [], measure,
+    view: () => ({ x0: 0, y0: 59 + 56, x1: vp.w, y1: vp.h - 34 }), vp: () => vp, reversed: () => false, words: () => null, blockers: () => [], measure,
     pressure: (id) => 12 + n + id.length, reading: () => null, cathere: () => 0, drawn: () => true, level: () => 'all', zoom: () => 1, hand: () => rig.handView,
     ...(budget != null ? { solveBudgetMs: budget } : {}),
   };
@@ -58,7 +58,7 @@ function walk(budget: number | undefined) {
   let t = 1000, n = 0;
   const deps: LabelDeps = {
     now: () => t, project: (p, o) => rig.project(p, o), cameraMoving: () => rig.isMoving, free: () => rectToBox(plan.free),
-    view: () => ({ x0: 0, y0: 59 + BAR, x1: vp.w, y1: vp.h - 34 }), vp: () => vp, reversed: () => false, words: () => null, blockers: () => [], measure,
+    view: () => ({ x0: 0, y0: 59 + 56, x1: vp.w, y1: vp.h - 34 }), vp: () => vp, reversed: () => false, words: () => null, blockers: () => [], measure,
     pressure: (id) => 12 + Math.sin(n / 3 + id.length) * 2, reading: () => null, cathere: () => 0, drawn: () => true, level: () => 'all', zoom: () => 1, hand: () => rig.handView,
     ...(budget != null ? { solveBudgetMs: budget } : {}),
   };

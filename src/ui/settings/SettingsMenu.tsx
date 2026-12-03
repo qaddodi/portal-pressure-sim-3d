@@ -7,12 +7,13 @@ import { RecordStop } from '../capture/RecordIndicator.tsx';
 
 const gear = barControl('settings');
 
-/** The presenter pill's gear. It opens the same Settings sheet as the rest of the app (SettingsSheet), standing above the pill. */
-export function SettingsMenu() {
+/** The presenter pill's gear. It opens the same Settings sheet as the rest of the app (SettingsSheet), standing above the pill. `stop`: the recorder's Stop stands in this cell
+ *  (the pill draws it as its own cell instead: review 3 Dec P-14). */
+export function SettingsMenu({ stop = true }: { stop?: boolean } = {}) {
   const open = useShell((s) => s.sheet === 'settings');
   return (
     <div className="dk-settings">
-      <RecordStop />
+      {stop ? <RecordStop /> : null}
       <button type="button" className="ib" {...opener('settings', open)} aria-label={gear.word} title={gear.tip ?? undefined} onClick={() => useShell.getState().toggle('settings')}><Icon n={gear.icon!} /></button>
       <SettingsSheet place="bar" />
     </div>

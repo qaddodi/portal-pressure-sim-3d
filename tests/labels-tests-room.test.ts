@@ -9,7 +9,7 @@ import { hits, rectToBox, type Box } from '../src/scene/labels/geometry.ts';
 import { labelView, placeBlockers } from '../src/scene/labels/room.ts';
 import { PLATE_BOUNDS, FIGURE_Z } from '../src/scene/anatomy/placeholder.ts';
 import { roomWith, type TestsPlace } from '../src/ui/tests/place.ts';
-import { BAR } from '../src/ui/layout/plan.ts';
+import { figureTop } from '../src/ui/layout/figure-top.ts';
 import { freeRoom, layoutClass } from '../src/ui/shell/room.ts';
 import { Vector3 as V3 } from 'three';
 
@@ -32,7 +32,7 @@ for (const sc of SCREENS) {
       const q = rig.project(new V3(x, y, FIGURE_Z), { x: 0, y: 0 });
       assert.ok(q.x >= room.x - 1 && q.x <= room.x + room.w + 1 && q.y >= room.y - 1 && q.y <= room.y + room.h + 1, `the plate's corner (${x.toFixed(1)}, ${y.toFixed(1)}) is at ${q.x.toFixed(0)},${q.y.toFixed(0)}, outside the room ${JSON.stringify(room)}`);
     }
-    const view = labelView(vp, BAR, sc.place);
+    const view = labelView(vp, figureTop(vp, false), sc.place);
     const blockers = placeBlockers(sc.place);
     let t = 1000;
     const deps = { now: () => t, project: (pt: Vector3, o: { x: number; y: number }) => rig.project(pt, o), cameraMoving: () => rig.isMoving, free: () => rectToBox(room), view: () => view, vp: () => vp, reversed: () => false, words: () => null, blockers: () => blockers, measure, pressure: () => 5, reading: () => null, cathere: () => 0, level: () => 'all' } as unknown as LabelDeps;
@@ -49,15 +49,15 @@ for (const sc of SCREENS) {
 
 test('the view is the room left of a side card, or above a sheet, 8 px clear of it; no card leaves it whole', () => {
   const vp = { w: 1440, h: 900, safe: { top: 0, right: 0, bottom: 0, left: 0 } };
-  assert.equal(labelView(vp, BAR, null).x1, 1440);
-  assert.equal(labelView(vp, BAR, place('side', { x: 840, y: 64, w: 580, h: 740 })).x1, 832);
-  assert.equal(labelView(vp, BAR, place('sheet', { x: 0, y: 470, w: 1440, h: 400 })).y1, 462);
+  assert.equal(labelView(vp, figureTop(vp, false), null).x1, 1440);
+  assert.equal(labelView(vp, figureTop(vp, false), place('side', { x: 840, y: 64, w: 580, h: 740 })).x1, 832);
+  assert.equal(labelView(vp, figureTop(vp, false), place('sheet', { x: 0, y: 470, w: 1440, h: 400 })).y1, 462);
 });
 
 test('the label layer uses them: its view and its blockers (and the slide cards\' own) know the Tests card, and it places the names again when the card comes or goes', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync('src/scene/labels/LabelLayer.tsx', 'utf8');
-  assert.ok(/view: \(\) => labelView\(ui\.getState\(\)\.vp, BAR, useTestsRoom\.getState\(\)\.place\)/.test(src));
+  assert.ok(/view: \(\) => labelView\(ui\.getState\(\)\.vp, figureTopNow\(\), useTestsRoom\.getState\(\)\.place\)/.test(src));
   assert.ok((src.match(/placeBlockers\(useTestsRoom\.getState\(\)\.place\)/g) ?? []).length >= 2, 'both the names\' and the figure cards\' blockers');
   assert.ok(/useTestsRoom\.subscribe\(\(\) => \{ ctl\.markDirty\(\)/.test(src));
 });

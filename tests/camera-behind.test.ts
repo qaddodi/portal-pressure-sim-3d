@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SHOTS } from '../src/scene/camera/shots.ts';
 import { CameraRig } from '../src/scene/camera/rig.ts';
-import { planLayout, BAR } from '../src/ui/layout/plan.ts';
+import { planLayout, talkTop } from '../src/ui/layout/plan.ts';
 import { LabelController, NO_STATE, type LabelDeps } from '../src/scene/labels/controller.ts';
 import { figureCourses } from '../src/scene/labels/stations.ts';
 import { rectToBox } from '../src/scene/labels/geometry.ts';
@@ -47,7 +47,7 @@ test('the labels place and never overlap, at every turn including from behind', 
     let t = 1000;
     const deps: LabelDeps = {
       now: () => t, project: (p, o) => rig.project(p, o), cameraMoving: () => rig.isMoving,
-      free: () => rectToBox(plan.free), view: () => ({ x0: 0, y0: BAR, x1: vp.w, y1: vp.h }),
+      free: () => rectToBox(plan.free), view: () => ({ x0: 0, y0: talkTop(vp), x1: vp.w, y1: vp.h }),
       vp: () => vp, reversed: () => false, words: () => null, blockers: () => [], measure,
       pressure: () => 12, reading: () => null, cathere: () => 0, drawn: () => true, level: () => 'all', zoom: () => 1, hand: () => rig.handView,
     };
@@ -58,7 +58,7 @@ test('the labels place and never overlap, at every turn including from behind', 
     assert.ok(shown.length >= 6, `turn ${yaw}: ${shown.length} labels`);
     for (const o of shown) {
       assert.ok([o.x, o.y, o.w, o.h].every(Number.isFinite), `${o.id} finite`);
-      assert.ok(o.x >= 0 && o.y >= BAR && o.x + o.w <= vp.w && o.y + o.h <= vp.h, `${o.id} inside the view (turn ${yaw})`);
+      assert.ok(o.x >= 0 && o.y >= talkTop(vp) && o.x + o.w <= vp.w && o.y + o.h <= vp.h, `${o.id} inside the view (turn ${yaw})`);
     }
     for (let i = 0; i < shown.length; i++) for (let j = i + 1; j < shown.length; j++) {
       const a = shown[i]!, b = shown[j]!;

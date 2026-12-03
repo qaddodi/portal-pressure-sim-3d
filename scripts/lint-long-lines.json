@@ -192,7 +192,7 @@
  "src/scene/lenses/model.ts": 7,
  "src/scene/lenses/pressure-ramp.ts": 6,
  "src/scene/lenses/velocity-ramp.ts": 5,
- "src/scene/lobule/LobuleCaptions.tsx": 9,
+ "src/scene/lobule/LobuleCaptions.tsx": 8,
  "src/scene/lobule/bile.ts": 10,
  "src/scene/lobule/callout-spot.ts": 2,
  "src/scene/lobule/captions.ts": 12,

@@ -41,7 +41,7 @@ test('a card that grows or shrinks (a page, a chart arriving) recentres the pair
 test('a pair too tall to centre keeps 2D\'s rule: at the top margin (rising into it a few px), never lower than the foot allows', () => {
   const vp = WIDE.mac, m = margin(vp.w, vp.h, layoutOf(vp.w, vp.h));
   const p = planLayout(vp, pair(420, 400)), g = group(p.cards);
-  assert.equal(g.top, 4, 'rises into the top margin as far as 4 px (2D pairRise), the words page');
+  assert.equal(g.top, 34, 'a pair too tall to centre keeps its top margin (P-16: no pin 4 px from the top); the planner caps it instead');
   assert.equal(pairTop(800, 790, 40, 760), 40);
   assert.equal(pairTop(800, 400, 40, 760), 200, 'the plain centre');
   assert.equal(pairTop(800, 400, 40, 500), 100, 'not past the pill\'s top (foot - total)');
@@ -54,12 +54,12 @@ test('the pair stays centred when the figure room is derived from it (the free r
   }
 });
 
-test('an iPhone on its side: a single card is centred top to bottom, never taller than the column cap (the pair cap, so the card that stands beside it never changes size)', () => {
+test('an iPhone on its side: a single card is centred top to bottom, as tall as the safe band allows (P-12 loneCap: landscape-phone.md "as tall as the screen allows")', () => {
   const vp = S(852, 393, [0, 59, 21, 59]);
   for (const h of [120, 200, 300]) {
     const r = planLayout(vp, [{ id: 'teach', slot: 'words', h }]).cards[0].rect;
     assert.ok(Math.abs(r.y - (vp.h - r.y - r.h)) <= 1, `${h}: ${r.y} above, ${vp.h - r.y - r.h} below`);
   }
   const r = planLayout(vp, [{ id: 'teach', slot: 'words', h: 390 }]).cards[0].rect;
-  assert.equal(r.h, 393 - 2 * (36 + 12), 'one too tall for the screen stops at the column cap'); assert.equal(r.y, 48);
+  assert.equal(r.h, 333, 'one too tall for the screen stops at the safe band (loneCap)'); assert.equal(r.y, 30);
 });

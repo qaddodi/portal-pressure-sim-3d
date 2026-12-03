@@ -39,7 +39,11 @@ test('the fit: never under the 12 px floor, never over 1, never a card that grow
   assert.equal(floorOf(16), Math.ceil((12 / 16) * 1000) / 1000);
   assert.equal(floorOf(12), 1, 'lettering already at the floor cannot be zoomed down');
   assert.equal(floorOf(11), 1);
-  assert.equal(floorOf(0), 0.5, 'no body lettering to judge by (a table): 2D\'s half');
+  assert.equal(floorOf(0), 1, 'no lettering to judge by: no zoom at all (review 3 Dec P-11: 0.5 drew a chart\'s 12 px ticks at 6)');
+  assert.equal(floorOf(NaN), 1);
+  // every panel's floor is its own smallest lettering, so floor x smallest is never under 12 px
+  for (const px of [12, 13, 14, 16, 18, 22, 28]) assert.ok(floorOf(px) * px >= FLOOR_PX - 1e-9, `${px} px lettering zooms no further than 12 px`);
+  assert.match(src('src/ui/cards/CardFrame.tsx'), /const smallest = smallestPx\(card\);/, 'the panel fit reads the smallest lettering of every panel, not only a table\'s');
   let fits = 0, floored = 0;
   for (const body of [12, 13, 14, 15, 16, 17, 18, 20, 24]) for (let h = 100; h <= 1400; h += 37) for (let room = 80; room <= 1100; room += 41) {
     const k = fitToRoom(h, room, body), at = `body ${body} h ${h} room ${room}`;

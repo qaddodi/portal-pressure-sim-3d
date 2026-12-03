@@ -14,7 +14,7 @@ import { labelView } from '../src/scene/labels/room.ts';
 import { caseRoom, type CaseCut } from '../src/ui/case/room.ts';
 import { useCase } from '../src/ui/case/store.ts';
 import type { Rect } from '../src/ui/layout/device.ts';
-import { BAR } from '../src/ui/layout/plan.ts';
+import { figureTop } from '../src/ui/layout/figure-top.ts';
 import { freeRoom, layoutClass, sheetFoot, topBarH } from '../src/ui/shell/room.ts';
 import { panRoom, type TestsPlace } from '../src/ui/tests/place.ts';
 
@@ -75,7 +75,7 @@ for (const sc of SCREENS) {
       // the room the camera frames the figure in, as the shell sums it (case card first, then the Tests card)
       const room = panRoom(caseRoom(freeRoom(vp, d), cut), sc.tests);
       const rig = new CameraRig('play', room); rig.resize(vp.w, vp.h); rig.goTo('play', room, 0, 0); rig.update(0);
-      const view = labelView(vp, BAR, sc.tests);
+      const view = labelView(vp, figureTop(vp, false), sc.tests);
       let t = 1000;
       const deps = { now: () => t, project: (pt: Vector3, o: { x: number; y: number }) => rig.project(pt, o), cameraMoving: () => rig.isMoving, free: () => rectToBox(room), view: () => view, vp: () => vp, reversed: () => false, words: () => null, blockers: () => list, measure, pressure: () => 5, reading: () => null, cathere: () => 0, level: () => 'all' } as unknown as LabelDeps;
       const ctl = new LabelController(deps); ctl.setState({ ...NO_STATE, organNames: true });

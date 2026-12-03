@@ -2,7 +2,7 @@
 // screen lines, so a test can judge the general rules (no two labels touch, none stands on a vessel, the unit is said alike across the figure). The words card and the data card stand at estimated heights
 // (the plan needs real heights only in a browser), as tests/labels-slice.test.ts has them.
 import { CameraRig } from '../src/scene/camera/rig.ts';
-import { centredKind, planLayout, BAR, type Plan } from '../src/ui/layout/plan.ts';
+import { centredKind, planLayout, talkTop, type Plan } from '../src/ui/layout/plan.ts';
 import { stopsOf, viewAt, lastSlideShot } from '../src/ui/deck/presenter-machine.ts';
 import { LabelController, NO_STATE, type LabelDeps } from '../src/scene/labels/controller.ts';
 import { NO_EXTRAS } from '../src/scene/labels/readings.ts';
@@ -52,7 +52,7 @@ export function slideFigure(deckId: string, stops: DeckStops, stop: number, scre
   const lab = labelsAt(stops, pos, deckId);
   let t = 1000;
   const blockers = plan.cards.map((c) => rectToBox(c.rect)).concat(plan.strip ? [rectToBox(plan.strip.rect)] : []);
-  const view: Box = { x0: vp.safe.left, y0: vp.safe.top + BAR, x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom };
+  const view: Box = { x0: vp.safe.left, y0: talkTop(vp), x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom };
   // the unit of the reading the lens gives (the figure's labels are pressures but on the velocity, flow and oxygen lenses), said as the readings say it: not where the slide's key already says it (unit-rule.ts)
   const unit = opts.unit ?? lensUnit(lab.key);
   const deps: LabelDeps = {

@@ -66,7 +66,8 @@ export const columnWidth = (id: PanelId, vp: Viewport, device: DeviceClass, test
 export function fitsTogether(vp: Viewport, device: DeviceClass, widths: readonly number[], leftOpen = false): boolean {
   if (widths.length <= 1) return true;
   const b = panelBand(vp, device), used = widths.reduce((s, w) => s + w, 0) + b.gap * (widths.length - 1);
-  const leftEdge = leftOpen ? b.left + M.sideCardW : vp.safe.left;
+  // (the left card's right edge and the gap after it: the figure's room starts there, review 3 Dec P-23)
+  const leftEdge = leftOpen ? b.left + M.sideCardW + b.gap : vp.safe.left;
   return b.right - used - leftEdge >= FIGURE_MIN;
 }
 

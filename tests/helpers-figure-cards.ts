@@ -2,7 +2,7 @@
 // what the figure writes on itself, the cards first and the names round them, as LabelLayer wires the two (the names keep off the cards' boxes and their leaders). A small DOM stands in for the page.
 import { Vector3 } from 'three';
 import { CameraRig } from '../src/scene/camera/rig.ts';
-import { centredKind, planLayout, BAR } from '../src/ui/layout/plan.ts';
+import { centredKind, planLayout, talkTop } from '../src/ui/layout/plan.ts';
 import { viewAt, lastSlideShot, stopsOf } from '../src/ui/deck/presenter-machine.ts';
 import { SHOTS } from '../src/scene/camera/shots.ts';
 import { copiedSlideOf, labelsAt } from '../src/scene/labels/deck-link.ts';
@@ -58,7 +58,7 @@ export function cardsFigure(deckId: string, stops: ReturnType<typeof stopsOf>, s
   const shot = typeof v.shot === 'string' ? SHOTS[v.shot as keyof typeof SHOTS] : v.shot;
   const rig = new CameraRig(shot as never, plan.free); rig.resize(vp.w, vp.h); rig.update(0);
   const project = (p: Vector3, o: { x: number; y: number }) => { rig.project(p, o); if (drift) { o.x += drift.dx; o.y += drift.dy; } return o; };
-  const view: Box = { x0: vp.safe.left, y0: vp.safe.top + BAR, x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom };
+  const view: Box = { x0: vp.safe.left, y0: talkTop(vp), x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom };
   const blockers = plan.cards.map((c) => rectToBox(c.rect)).concat(plan.strip ? [rectToBox(plan.strip.rect)] : []);
   const calls = figureCalls(figurePlan(copied), { fp: { shunt: 0.7 } });
   let t = 1000;

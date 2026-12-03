@@ -5,9 +5,10 @@
 //  2. A card points only at what is seen: a point under a card or past the view's edge slides along its vessel into view (seenU, the station dots' rule 6); a group member with nothing in view has no leader.
 //  3. A leader to a vessel the figure does not draw (the sinusoid beds, which the liver's tissue stands for) ends in a dot on the place, as an organ's does, never at an edge that is not there.
 //  4. The names keep off the cards' leaders, not only their boxes (solver `leads`, callout-claims.ts): no name is ever struck through by a leader.
+//  5. (review 3 Dec P-07, P-17) No callout's leader crosses another's, a card or another callout's words; a step with no clear spot near it stands farther off on a clean leader, never hidden.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { crosses, hits, type Box } from '../src/scene/labels/geometry.ts';
+import { crosses, hits, segsCross, type Box } from '../src/scene/labels/geometry.ts';
 import { loadDecks } from './helpers-slide-labels.ts';
 import { cardsFigure, DEVICES, drawnEdge } from './helpers-figure-cards.ts';
 
@@ -63,6 +64,11 @@ test('every numbered step the words name stands on the figure, in view and on no
             if (!l.dotted && !drawnEdge(e)) bad.push(at(`${id}'s leader ends on the edge of ${e}, which the figure does not draw`));
             if (l.dotted && drawnEdge(e)) bad.push(at(`${id}'s leader to the drawn ${e} ends in a dot`));
           });
+        }
+        // (no callout's leader crosses another callout's leader: review 3 Dec P-07, HUMANIZED-DESIGN section 6)
+        const segs = [...own.keys()].flatMap((id) => f.fc.placedOf(id)!.leads.flatMap((l) => (l.seg ? [{ id, seg: l.seg }] : [])));
+        for (let a = 0; a < segs.length; a++) for (let c = a + 1; c < segs.length; c++) {
+          if (segs[a]!.id !== segs[c]!.id && segsCross(segs[a]!.seg, segs[c]!.seg)) bad.push(at(`${segs[a]!.id}'s leader crosses ${segs[c]!.id}'s`));
         }
         for (const d of f.ctl.out) {
           if (d.kind !== 'station' || d.ghost || d.alpha < 0.5) continue;

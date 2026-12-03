@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { CameraRig } from '../src/scene/camera/rig.ts';
-import { planLayout, BAR, centredKind } from '../src/ui/layout/plan.ts';
+import { planLayout, talkTop, centredKind } from '../src/ui/layout/plan.ts';
 import { viewAt, lastSlideShot } from '../src/ui/deck/presenter-machine.ts';
 import { SHOTS } from '../src/scene/camera/shots.ts';
 import { copiedSlideOf } from '../src/scene/labels/deck-link.ts';
@@ -49,7 +49,7 @@ function sweep(withVessels: boolean) {
           ins.push({ id: c.id, x: a.x, y: a.y, w: z.w, h: z.h, below: c.below }); keep.push(c.kind);
         }
         if (!ins.length) continue;
-        const view: Box = { x0: vp.safe.left, y0: vp.safe.top + BAR, x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom };
+        const view: Box = { x0: vp.safe.left, y0: talkTop(vp), x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom };
         const blockers = plan.cards.map((c) => rectToBox(c.rect)).concat(plan.strip ? [rectToBox(plan.strip.rect)] : []);
         const lines = vesselLines(project);
         const outs = placeCards(ins, view, blockers, [], [], withVessels ? lines : []);

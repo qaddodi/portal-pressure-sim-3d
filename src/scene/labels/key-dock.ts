@@ -8,7 +8,7 @@
 // measured four hidden twins of the key and let it shed its unit and name to fit, so the key moved and changed shape from slide to slide and screen to screen,
 // and the labels lost their unit when it did. Pure: node judges it on every screen.
 import type { Viewport } from '../../ui/layout/device.ts';
-import { barOf, cardColumn, sideBox, PILL_CORNER } from '../../ui/layout/plan.ts';
+import { barOf, cardColumn, sideBox, PILL_CORNER, PHONE_CELL, phoneCell, phonePillW } from '../../ui/layout/plan.ts';
 import { clamp, isSideways, layoutOf, pzh } from '../../ui/layout/rules2d.ts';
 import { LABEL_NAMES } from './names.copied.ts';
 import type { Box } from './geometry.ts';
@@ -31,23 +31,12 @@ export interface Dock {
 }
 
 const K = LABEL_NAMES.LABEL_STYLE.KEY;
-/** An iPhone's pill is five even cells and its 1 px border each side (deck-ui.css), narrower on the narrower
- * phones so the key stands beside it with the room its words need (Mohammad, 3 Dec: "on iPhone the key stays beside
- *  the pill ... just make icons and spacing smaller to fit"; his word over the 44 px cell width, the 44 px
- * tap height stays): 40 px on a large phone down to 30 px at 320 pt, with the icons 14 px under 36 px (the least width at
- *  which Velocity's key stands in two lines beside the pill, tests/pill-key-fit.test.ts). */
-export const PHONE_CELL = 40;
-export const phoneCell = (vp: Pick<Viewport, 'w' | 'h'>): number => {
-  if (isSideways(vp.w, vp.h)) return PHONE_CELL;
-  const m = Math.min(vp.w, vp.h);
-  return m < 340 ? 30 : m < 380 ? 32 : m < 392 ? 35 : m < 396 ? 36 : m < 420 ? 38 : PHONE_CELL;
-};
+// (the phone pill's cells and width live with the planner, one source: plan.ts phoneCell, phonePillW)
+export { PHONE_CELL, phoneCell, phonePillW };
 /** The pill's icons, px: 16, or 14 where the cells are under 36 px. */
 export const phoneIcon = (vp: Pick<Viewport, 'w' | 'h'>): number => (phoneCell(vp) < 36 ? 14 : 16);
 /** --t-lab (tokens.css): clamp(12px, 12px + (100vmin - 390px) * .00392, 14px). */
 export const tLab = (vp: Pick<Viewport, 'w' | 'h'>): number => clamp(12 + (Math.min(vp.w, vp.h) - 390) * 0.00392, 12, 14);
-/** The width an iPhone's pill is drawn at, px (one source: PresenterBar draws it, the key dock stands against it). */
-export const phonePillW = (vp: Pick<Viewport, 'w' | 'h'>): number => 5 * phoneCell(vp) + 2;
 
 /** The key's form on a screen: two short lines where it shares a phone's or an upright iPad's row, or stands on a sideways phone's pill; one line elsewhere. */
 export function keyFormOf(vp: Pick<Viewport, 'w' | 'h'>): KeyForm {

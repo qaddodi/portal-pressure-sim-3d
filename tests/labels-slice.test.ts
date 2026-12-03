@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CameraRig } from '../src/scene/camera/rig.ts';
-import { centredKind, planLayout, BAR, type Plan } from '../src/ui/layout/plan.ts';
+import { centredKind, planLayout, talkTop, type Plan } from '../src/ui/layout/plan.ts';
 import { stopsOf, viewAt, lastSlideShot } from '../src/ui/deck/presenter-machine.ts';
 import { HVPG_DECK } from '../src/decks/hvpg.ts';
 import { LabelController, NO_STATE, type LabelDeps } from '../src/scene/labels/controller.ts';
@@ -42,7 +42,7 @@ function harness(screen: keyof typeof SCREENS, stop: number, beat = 0) {
   const blockers = plan.cards.map((c) => rectToBox(c.rect)).concat(plan.strip ? [rectToBox(plan.strip.rect)] : []);
   const deps: LabelDeps = {
     now: () => t, project: (p, o) => rig.project(p, o), cameraMoving: () => moving,
-    free: () => rectToBox(plan.free), view: () => ({ x0: vp.safe.left, y0: vp.safe.top + BAR, x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom }),
+    free: () => rectToBox(plan.free), view: () => ({ x0: vp.safe.left, y0: talkTop(vp), x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom }),
     vp: () => vp, reversed: () => false, words: () => plan.cards.find((c) => c.slot === 'words')?.rect ?? null,
     blockers: () => blockers, measure, pressure: (n) => (n.length * 1.7) % 20, reading: (k) => ({ whvp: 16.2, fhvp: 5.1, hvpg: 11.1 } as Record<string, number>)[k] ?? null,
     cathere: (tip: Vector3, ahead: Vector3) => { if (!adv) return 0; curve.end(tip, ahead); return balloon ? 2 : 1; },
@@ -71,7 +71,7 @@ for (const [name, vp] of Object.entries(SCREENS) as [keyof typeof SCREENS, (type
       // the outline, the quick check and a summary or chart slide are one centred panel with the page veiled behind it (2D `.pz-panel`, `.pz-veil`): the figure's names lie under the veil, so there is nothing to judge
       if (h.plan.cards.length === 1 && !h.plan.strip && centredKind(h.plan.cards[0]!.id) === 'panel') return;
       h.settle();
-      const view: Box = { x0: vp.safe.left, y0: vp.safe.top + BAR, x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom };
+      const view: Box = { x0: vp.safe.left, y0: talkTop(vp), x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom };
       // a small screen may drop the least important stations (the 2D app does too); never one the slide names, and never the portal vein
       // (On the sideways iPhone the wallet's card stays centred as in 2D, leaving two strips beside it; a name that would fall under the card
       // drops or fades there and is never kept by moving the card: so there, only what is shown is judged, and the strips still carry labels.)
@@ -184,7 +184,7 @@ test('the key belongs to its slide: a slide with no key withdraws it at once, wh
 test('the organs\' names (Figure > Labels) stand in the view, clear of the cards and of one another, on every screen and every slide', () => {
   let most = 0;
   for (const screen of Object.keys(SCREENS) as (keyof typeof SCREENS)[]) {
-    const vp = SCREENS[screen], view: Box = { x0: vp.safe.left, y0: vp.safe.top + BAR, x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom };
+    const vp = SCREENS[screen], view: Box = { x0: vp.safe.left, y0: talkTop(vp), x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom };
     stops.forEach((s, i) => {
       if (s.kind === 'slide' && s.slide.scene && s.slide.scene.view !== 'body') return;
       const h = harness(screen, i);

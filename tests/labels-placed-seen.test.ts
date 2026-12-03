@@ -13,7 +13,7 @@ const { REST, coursesOf } = await import('../src/scene/vessels/shape.ts');
 const { anchorPoint } = await import('../src/scene/labels/figure-cards.ts');
 const { SHOTS } = await import('../src/scene/camera/shots.ts');
 const { CameraRig } = await import('../src/scene/camera/rig.ts');
-const { planLayout, BAR } = await import('../src/ui/layout/plan.ts');
+const { planLayout, talkTop } = await import('../src/ui/layout/plan.ts');
 const { LabelController, NO_STATE, GHOST } = await import('../src/scene/labels/controller.ts');
 const { rectToBox } = await import('../src/scene/labels/geometry.ts');
 const { Vector3 } = await import('three');
@@ -106,7 +106,7 @@ function run(screen: keyof typeof SCREENS, shot: keyof typeof SHOTS, state: Part
   let t = 1000;
   const deps: LabelDeps = {
     now: () => t, project: (p, o) => rig.project(p, o), cameraMoving: () => rig.isMoving,
-    free: () => rectToBox(plan.free), view: () => ({ x0: vp.safe.left, y0: vp.safe.top + BAR, x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom }),
+    free: () => rectToBox(plan.free), view: () => ({ x0: vp.safe.left, y0: talkTop(vp), x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom }),
     vp: () => vp, reversed: () => false, words: () => null, blockers: () => [], measure,
     pressure: () => 5, reading: () => null, cathere: () => 0, drawn: (v) => drawn(v as NetVessel), level: () => 'all', zoom: () => 1,
   };

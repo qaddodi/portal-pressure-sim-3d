@@ -4,7 +4,7 @@ import { reduced } from '../a11y/motion.ts';
 import { useUi, atEnd } from '../ui-store.ts';
 import { isFirst, isLast } from './presenter-machine.ts';
 import { SettingsMenu } from '../settings/SettingsMenu.tsx';
-import { barOf } from '../layout/plan.ts';
+import { barOf, pillExtra } from '../layout/plan.ts';
 import { layoutOf, isSideways } from '../layout/rules2d.ts';
 import { Icon } from '../shell/icons.tsx';
 import { barControls } from '../shell/features.ts';
@@ -12,7 +12,7 @@ import { layoutNow } from '../layout/layout-class.ts';
 import { opener } from '../surface/kinds.ts';
 import { stopTalk } from '../shell/talk.ts';
 import { finishTalk } from '../cards/finish.ts';
-import { RECORD_STOP_W, useRecordingNow } from '../capture/RecordIndicator.tsx';
+import { RecordStop, useRecordingNow } from '../capture/RecordIndicator.tsx';
 import { useLabels } from '../../scene/labels/store.ts';
 import { pillReach, pillWidth, glassBehindKey, glassCloses, phoneCell, phoneIcon, ARM_MS, CLOSE_MS, GLASS_MS, type Reach } from '../../scene/labels/key-dock.ts';
 
@@ -35,8 +35,9 @@ export function PresenterBar() {
   const sideways = isSideways(vp.w, vp.h);
   const stacked = layoutOf(vp.w, vp.h) === 'stack' || layoutOf(vp.w, vp.h) === 'tab';
   const phone = layoutOf(vp.w, vp.h) === 'stack';
-  // (while a recording runs the Stop button stands beside the gear: a pill with a fixed width grows leftwards by one button, a phone's grows by itself)
-  const more = useRecordingNow() && !phone ? RECORD_STOP_W : 0;
+  // (while a recording runs the Stop button stands in the pill as one more even cell, before the gear: the pill grows leftwards by that cell on every screen, the same number the key dock
+  //  and the labels read, plan.ts pillExtra; review 3 Dec P-14: a phone's pill kept its five-cell width while the key moved 44 px, and a wide pill's gear cell held two buttons)
+  const more = pillExtra(vp, useRecordingNow());
   // (the lens key stands in the pill (scene/labels/key-dock.ts): the pill's one glass grows to the left to take it in, or upward on a sideways phone, easing as the key
   //  fades in and back as it leaves (Mohammad, 2 Dec: "the pill should expand to include the lens legend"). --key-l and --key-t are how far the glass reaches past the buttons.)
   const keyed = useLabels((s) => s.key !== null), box = useLabels((s) => s.keyBox);
@@ -73,7 +74,7 @@ export function PresenterBar() {
       <div className={`dk-bar pz-bar ${stacked || sideways ? 'phone' : 'pzb-pill'}`} data-edge={place.edge} role="toolbar" aria-label="Presenter"
         data-keyed={keyed ? (sideways ? 'top' : 'side') : undefined} style={phone
         // an iPhone's pill is anchored by its lower right corner (its width is its buttons', never a guessed one), inside the words card
-        ? { ...face, right: vp.w - (place.rect.x + place.rect.w), top: place.rect.y, left: 'auto', bottom: 'auto', height: place.rect.h, width: pillWidth(vp) }
+        ? { ...face, right: vp.w - (place.rect.x + place.rect.w), top: place.rect.y, left: 'auto', bottom: 'auto', height: place.rect.h, width: pillWidth(vp, more) }
         : { ...face, left: place.rect.x - more, top: place.rect.y, width: pillWidth(vp, more), height: place.rect.h, right: 'auto', bottom: 'auto' }}>
         {barControls('pill', layoutNow()).map((c) => {
           // (the table says what stands in the pill and in which order: Back, the count, Next, the gear, End talk. A wide screen adds the key to a tooltip, a phone has none to press)
@@ -93,7 +94,7 @@ export function PresenterBar() {
                   <Chevron icon={c.icon!} />
                 </button>
               );
-            case 'settings': return <SettingsMenu key={c.id} />;
+            case 'settings': return [<RecordStop key="stop" />, <SettingsMenu key={c.id} stop={false} />];
             // the pill ends with End talk, Esc too: the way-out arrow, never the X, which only closes a surface (the UI audit's W5), nor the recorder's stop beside it.
             // An icon in its 44 px box on every screen: words would widen the pill, which the figure's free room and a phone's corner (tap-cells.test.ts) are measured around.
             // Its name is the one word everywhere; a screen with Esc says so in the tooltip

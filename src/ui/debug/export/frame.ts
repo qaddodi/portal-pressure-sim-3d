@@ -47,9 +47,10 @@ function basis(yaw: number, pitch: number, roll = 0): { eye: V3; right: V3; up: 
 }
 
 /** The plan of the cards on this screen and the figure's framing in the room they leave. `needs` are the cards' heights (estimateNeeds). */
-export function framingOf(shot: Shot, vp: Viewport, needs: Need[], view?: string): Framing {
-  // (the room the app chooses: for the figure's view and, on the body, the shot's own shape (CardLayer, camera audit D2))
-  const plan = planLayout(vp, needs, 'words', 0, false, figureAspect(view, vp, shot));
+export function framingOf(shot: Shot, vp: Viewport, needs: Need[], view?: string, keyReach = 0): Framing {
+  // (the room the app chooses: for the figure's view and, on the body, the shot's own shape (CardLayer, camera audit D2);
+  //  `keyReach`, the lens key beside a wide screen's pill (deck-link.ts keyReachAt))
+  const plan = planLayout(vp, needs, 'words', 0, false, figureAspect(view, vp, shot), keyReach);
   const free = plan.free;
   const distance = effectiveDistance(shot, { w: free.w, h: free.h }, vp.h, vp.w);
   const f = vp.h / (2 * Math.tan((FOV * Math.PI) / 360));

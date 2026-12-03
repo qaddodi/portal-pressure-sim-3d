@@ -3,6 +3,7 @@
 // The CSS is the truth: these tests read its numbers and lay the cells out as a phone would (no browser).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { PILL_W_PHONE } from '../src/ui/layout/plan.ts';
 import { readFileSync } from 'node:fs';
 
 const deck = readFileSync('src/ui/deck-ui.css', 'utf8');
@@ -47,8 +48,7 @@ test('the phone talk pill (stack): five even cells of 40 px, none over another, 
     assert.equal(pillW, 5 * cell);
   }
   // the layout constant is the real width (the pill's 1 px border each side too), within 1 px at the widest cell
-  const plan = readFileSync('src/ui/layout/plan.ts', 'utf8');
-  const w = Number(val(plan, /PILL_W_PHONE = (\d+)/)[1]);
+  const w = PILL_W_PHONE;
   assert.ok(Math.abs(w - (phoneCells(40).pillW + 2)) <= 1, `PILL_W_PHONE ${w} is the CSS sum ${phoneCells(40).pillW + 2}`);
 });
 test('the ends\' icons clear the pill\'s rounded end: a 14 px icon in a 30 px cell (the narrowest, 320 pt), the 16 px half circle is 1.6 px in at the icon\'s top row', () => {

@@ -21,7 +21,7 @@ import { LOBULE_R, lobuleShot } from '../src/scene/lobule/shots.ts';
 import { pairSpots } from '../src/scene/lobule/callout-spot.ts';
 import { PAIR_AIR, PAIR_AT, PAIR_LABEL_GAP, PAIR_LEAD, PAIR_RING_R, pinAbove, ringDisc } from '../src/scene/labels/pair.ts';
 import { cardClaims, cardKeepOut, placeCards } from '../src/scene/labels/figure-cards.ts';
-import { BAR } from '../src/ui/layout/plan.ts';
+import { figureTop } from '../src/ui/layout/figure-top.ts';
 import { SIZES, frame } from './lobule-frame.ts';
 
 const gold = JSON.parse(readFileSync(new URL('./fixtures/decks-hp-numbers.json', import.meta.url), 'utf8')) as { decks: Record<string, { id: string; fp: Fp }[]> };
@@ -71,7 +71,7 @@ function slideFrame(f: (typeof FRAMES)[number]) {
   const cx = room.x + room.w / 2, cy = room.y + room.h / 2;
   // (the shot looks at the point half way from the portal corner to the centre: x = -0.5 R)
   const proj = (x: number, y: number): [number, number] => [cx + (x + 0.5) * pxR, cy + y * pxR];
-  return { cards, room, view: lobuleLabelView(full, BAR, room), proj, pxR, vp: { w: f.w, h: f.h } };
+  return { cards, room, view: lobuleLabelView(full, figureTop(full, false), room), proj, pxR, vp: { w: f.w, h: f.h } };
 }
 const touches = (b: Box, lines: readonly (readonly number[])[]) => lines.some((l) => crosses(l[0]!, l[1]!, l[2]!, l[3]!, b));
 

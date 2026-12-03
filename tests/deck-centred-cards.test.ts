@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import { sideColW } from '../src/ui/layout/rules2d.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { planLayout, centredBox, centredKind, pzhOf, type Need } from '../src/ui/layout/plan.ts';
+import { planLayout, barOf, centredBox, centredKind, pzhOf, type Need } from '../src/ui/layout/plan.ts';
 import { viewAt } from '../src/ui/deck/presenter-machine.ts';
 import { maxPages } from '../src/ui/cards/pages.ts';
 
@@ -27,7 +27,8 @@ test('the outline is 2D\'s panel: on a Mac its reading width (50 body sizes, 82%
   assert.equal(centredBox(mac, 'panel', 'table').w, Math.round(Math.min(54 * B, 0.82 * 1440)));
   assert.equal(centredBox(mac, 'panel', 'plane').w, Math.round(Math.min(48 * B, 0.74 * 1440)));
   assert.equal(centredBox(mac, 'panel', 'walls').w, Math.round(Math.min(54 * B, 0.82 * 1440)), 'any other chart takes the table\'s width');
-  assert.equal(centredBox(mac, 'panel').maxH, Math.round(900 - 2 * Math.min(56, Math.max(16, 4 * 9))));
+  // (the outline's column meets the pill's at the lower right: its foot stays 8 px above the pill, review 3 Dec P-01)
+  assert.equal(centredBox(mac, 'panel').maxH, Math.round(Math.min(900 - 2 * Math.min(56, Math.max(16, 4 * 9)), barOf(mac).rect.y - 8 - 36)));
   const p = planLayout(mac, need('title', 600));
   assert.equal(p.cards.length, 1); assert.equal(p.strip, null);
   assert.ok(centred(p.cards[0]!.rect, mac) && Math.abs(p.cards[0]!.rect.y + p.cards[0]!.rect.h / 2 - 450) <= 1, 'centred both ways');
