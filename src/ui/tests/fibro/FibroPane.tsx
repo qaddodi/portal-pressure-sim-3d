@@ -25,11 +25,12 @@ import { fibroFrame, layoutOf, driftOf, MAP_RADIUS, type OrganId, type Layout } 
 import { setFibroProbe } from './probe-state.ts';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
 import { fadeAttrs } from '../../fade.tsx';
+import { reduced } from '../../a11y/motion.ts';
 
 const TAG = 'fibro';
 const { F: FIELDS, NB, t0: WAVE_T0 } = elastogramInputs();
 const clamp = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b);
-const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion = reduced;
 
 // the simulation's clock for the picture (2D clock.js simTime): it stops while the model is paused and carries on from the same value on resume
 let acc = 0, lastReal: number | null = null;

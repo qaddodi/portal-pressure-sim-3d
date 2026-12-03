@@ -203,7 +203,7 @@ html.thumb-ui:has(.sh-toast[data-on="true"]) .stage-credit { opacity: 0; pointer
 /* (above the figure's note, so the two never overlap) */
 .sh-errnote { bottom: calc(var(--bot-occ, 0px) + var(--sheet-gap) + var(--sh-h) + var(--sheet-gap) + var(--safe-b)); }
 .sh-glnote .sh-glnote-alt { background: transparent; color: var(--accent); border: 1px solid var(--edge); }
-@media (prefers-reduced-motion: reduce) { .sh-crash, .sh-lazyfail { animation: none; } .sh-glnote { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .sh-crash, .sh-lazyfail { animation: none; } }
 
 /* The stain pill (docs/approved/stain-pill.md, mock A) is a second view pill: `.nb-views.nb-stain` with a face and a `.seg` (#stainSeg), so its glass (glass.css), its gliding choice (seg-glide),
    its sheet-stepping and case rules and its button look (app-10-thumb-dock.css names both ids) are the view pill's own. Only what is the stain's own is here: where it stands, a tile before

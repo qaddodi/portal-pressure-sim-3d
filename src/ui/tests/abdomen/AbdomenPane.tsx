@@ -18,6 +18,7 @@ import { balanceHold } from '../copied/balance-hold.copied.js';
 import { caseBalance } from '../../case/rate.ts';
 import { metricsOf, paramsNow } from '../frame.ts';
 import { abView, dialFrame, riseTxt, slideTxt, RATE_ARROW, WORDS, albuminTip, albuminText, tapWords, tapPeak, tapRemoved, tapDrainL, TAP_RESERVE, IAP_MAX, type AbView } from './model.ts';
+import { reduced } from '../../a11y/motion.ts';
 
 /** The litres the model drains on the slide `key` ('deck/slide') names, from the deck's chain of states (decks/hp/calc.ts): 0 until both states are in. */
 function drainedOnSlide(key: string, results: ReturnType<typeof useStates.getState>['results']): number {
@@ -82,7 +83,7 @@ export function AbdomenPane({ square }: { square?: number }) {
     const k = knob.current;
     k.goal = goal;
     if (!Number.isFinite(k.shown)) k.shown = goal;
-    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reduced();
     const draw = () => { const c = dialCtx.current; if (c && v) dialPainter.current?.show(dial(c, v.iap, k.shown), false); };
     if (reduce || Math.abs(k.goal - k.shown) < 0.01) { k.shown = goal; draw(); return; }
     const h = clock.hold('ab-dial');

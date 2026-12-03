@@ -5,6 +5,7 @@
 // ease (`html.look-glide`, global.css) and the figure changes at once. Reduce Motion, a hidden page and the first paint apply at once.
 import type { LookId } from './looks.ts';
 import { clock, type TimerId } from '../clock/frame.ts';
+import { reduced } from '../ui/a11y/motion.ts';
 
 export const GLIDE_MS = 320;
 type Applier = (look: LookId) => void;
@@ -50,7 +51,7 @@ const browserEnv = (): GlideEnv => {
   let timer: TimerId | null = null;
   return {
     transition: doc?.startViewTransition ? (apply) => { doc.startViewTransition!(apply); } : undefined,
-    still: () => !doc || doc.visibilityState !== 'visible' || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches),
+    still: () => !doc || doc.visibilityState !== 'visible' || (reduced()),
     drawn: () => new Promise<void>((res) => {
       const off = clock.on('tags', () => { off(); res(); }, 1e6);
       clock.invalidate('look');

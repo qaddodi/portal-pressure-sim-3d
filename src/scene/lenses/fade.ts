@@ -3,13 +3,14 @@
 // (micro3d/lobule3d.ts stepInk) and the Sinusoid's lumen and red cells (sinusoid/view.ts) all step a LensFade; none keeps a timer or a curve of its own.
 // A new patient arriving under a lens fades the same way (field.ts onFrame jump). Reduced motion: the change lands at once.
 import { easeInOutCubic } from '../../clock/tween.ts';
+import { reduced } from '../../ui/a11y/motion.ts';
 
 /** How long a lens change takes (ms). */
 export const LENS_MS = 420;
 /** The share of the new lens's colours at `t` (0..1 of LENS_MS): the one curve. */
 export const lensMix = (t: number): number => easeInOutCubic(Math.min(1, Math.max(0, t)));
 /** Whether the person asked for reduced motion (a lens change then lands at once). */
-export const lensMotionReduced = (): boolean => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const lensMotionReduced = (): boolean => reduced();
 
 /** One view's lens fade: `start` at a change, `step` each frame for the share of the new colours (0 the old, 1 the new). A change during a fade starts again from what shows (the caller
  *  snapshots its colours as `from` before it calls `start`). */

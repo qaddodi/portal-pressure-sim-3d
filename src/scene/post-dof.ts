@@ -20,6 +20,7 @@ import { DepthTexture, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, No
 import { LOBULE_SCALE, SIN_SCALE } from './lobule/frames.ts';
 import { LOBULE_T } from './lobule/shots.ts';
 import { useSettings } from '../state/settings.ts';
+import { reduced, reducedMql } from '../ui/a11y/motion.ts';
 
 // ---- who gets it ---------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -36,7 +37,7 @@ export function dofEnv(): DofEnv | null {
   if (typeof window === 'undefined' || typeof matchMedia !== 'function') return null;
   const q = (s: string) => { try { return matchMedia(s).matches; } catch { return false; } };
   const nav = typeof navigator === 'undefined' ? null : navigator;
-  return { coarsePointer: q('(pointer: coarse)'), hover: q('(hover: hover)'), width: window.innerWidth, reducedMotion: q('(prefers-reduced-motion: reduce)'), touchMac: !!nav && (nav.maxTouchPoints ?? 0) > 1 && /Mac/i.test(nav.platform ?? '') };
+  return { coarsePointer: q('(pointer: coarse)'), hover: q('(hover: hover)'), width: window.innerWidth, reducedMotion: reduced(), touchMac: !!nav && (nav.maxTouchPoints ?? 0) > 1 && /Mac/i.test(nav.platform ?? '') };
 }
 
 // ---- how much, and how far out of focus ---------------------------------------------------------------------------------------------------------------------
@@ -267,7 +268,7 @@ export class PostDof {
   private watch(): void {
     if (this.env === null || typeof window === 'undefined') return;
     const again = () => { this.env = dofEnv(); };
-    const mqs = ['(pointer: coarse)', '(hover: hover)', '(prefers-reduced-motion: reduce)'].map((s) => { try { return matchMedia(s); } catch { return null; } });
+    const mqs = [...['(pointer: coarse)', '(hover: hover)'].map((s) => { try { return matchMedia(s); } catch { return null; } }), reducedMql()];
     window.addEventListener('resize', again);
     for (const m of mqs) m?.addEventListener?.('change', again);
     this.off = () => { window.removeEventListener('resize', again); for (const m of mqs) m?.removeEventListener?.('change', again); };

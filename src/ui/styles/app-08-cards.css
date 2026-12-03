@@ -607,7 +607,7 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
   .ab-dp-sb:hover:not(:disabled) { background: var(--surface-2); }
   .ab-dp-alb:hover { background: var(--surface-3); }
 }
-@media (prefers-reduced-motion: reduce) { .ab :is(*, *::before) { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ab :is(*, *::before) { transition-property: opacity, visibility, color, background-color, border-color; } }
 /* In a sheet the Ascites view grows with the sheet's height, as the charts in the other panes do: a taller sheet (swiped up on a
    phone, or a larger panel on a computer) gives bigger readings, belly, lab tiles and rows; the folded sheet keeps the sizes above. */
 .instrument-workspace.float-ui .dock-pane:has(> .instrument-view.ab) { container-type: size; }

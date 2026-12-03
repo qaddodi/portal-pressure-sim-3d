@@ -9,6 +9,7 @@ import { curveFrame, withAtX, type CurveOut, type CurveTool } from './frame.ts';
 import { courseFrame, type CourseTool } from './course-frame.ts';
 import { engineRun } from './run.ts';
 import { bakedCurve } from '../baked/store.ts';
+import { reduced } from '../../a11y/motion.ts';
 import '../charts.css';
 
 // What was worked out, kept for the session by slide and tool (2D keeps it per deck): a slide that comes up again draws its lines in the first drawing.
@@ -87,7 +88,7 @@ function ParamCurveCard({ tool, slide = null, live = null, fpOf, run, id, height
   useEffect(() => {
     if (goalX == null) { shown.current = null; return; }
     if (shown.current == null) { shown.current = goalX; return; }
-    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reduced();
     const G = out.current?.G, span = G ? Math.abs(G.x1 - G.x0) || 1 : 1;
     const draw = () => { if (out.current && shown.current != null) painter.current?.show(withAtX(out.current, shown.current), false); };
     if (reduce || Math.abs(goalX - shown.current) < 0.001 * span) { shown.current = goalX; draw(); return; }

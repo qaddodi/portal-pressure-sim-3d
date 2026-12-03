@@ -13,6 +13,7 @@ import { useUi } from '../../ui-store.ts';
 import { layoutOf, isSideways } from '../../layout/rules2d.ts';
 import { pzhOf } from '../../layout/plan.ts';
 import { profileInputs } from './data.ts';
+import { reduced } from '../../a11y/motion.ts';
 import '../charts.css';
 
 export interface ProfileCardProps {
@@ -39,7 +40,6 @@ export interface ProfileCardProps {
   room?: number;
 }
 
-const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** The pressure from gut to heart through the circuit's eight stations, the healthy line dashed beneath it, the liver's stations on a tint, the HVPG and PPG (and the EUS-PPG) as brackets. */
 export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Before', spans: want, hold = false, blocked = false, height, cell, room }: ProfileCardProps) {

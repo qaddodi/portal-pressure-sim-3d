@@ -35,6 +35,7 @@ import { cardKeys } from './card-keys.ts';
 import { aboutLead, layoutOf, type Block, type Placed } from './card-order.ts';
 import { usePanelShell } from '../surface/wire.ts';
 import { Switch } from '../surface/Row.tsx';
+import { reduced } from '../a11y/motion.ts';
 
 // ── the number keys: the card's first nine controls, in the order the card lists them (a slider takes the focus so the arrow keys move it), and its Remove: card-keys.ts ──
 export { triggerCardVerb, removeFromCard, cardIsOpen, focusCardVerb } from './card-keys.ts';
@@ -179,7 +180,7 @@ function Face({ card, onKeys, onDetails, bottom }: { card: Card; onKeys: (list: 
 }
 
 const closeCard = () => { void import('./selection.ts').then((m) => m.selectStructure(null)); };
-const reducedMotion = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion = reduced;
 
 export function ActionCard() {
   const sel = useSelection((s) => s.sel);

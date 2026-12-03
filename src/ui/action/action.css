@@ -120,7 +120,8 @@
 .ac-card > .ac-body > .ac-as.ac-acts { display: flex; flex-wrap: wrap; gap: 0 4px; justify-content: center; align-content: center; }
 .ac-card > .ac-body > .ac-as.ac-acts > .ac-btn { flex: 1 1 0; min-width: max-content; justify-content: center; margin: 0; padding: 10px 2px; min-height: 44px; gap: 5px; }
 .ac-panel { min-width: 0; }
-@media (prefers-reduced-motion: reduce) { .ac-card, .ac-body, .ac-notes p { transition: none; animation: none; } }
+/* Reduce Motion: the card does not slide, it fades (its parts' opacity keeps its time; the box stays visible for the fade out) */
+@media (prefers-reduced-motion: reduce) { .ac-card { transform: none; transition: visibility var(--d-small) linear; } @keyframes ac-in { from { opacity: 0; } } @keyframes ac-in-up { from { opacity: 0; } } }
 
 /* the Details face (2D: the inspector's selection panel): a head with Back, the direction word, the readings in a grid, the actions, the vessel's line, About */
 .ac-name-btn { display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: transparent; text-align: left; font: inherit; }

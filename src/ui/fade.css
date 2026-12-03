@@ -15,5 +15,5 @@ html [data-fade-axis="y"][data-fade="off"] { display: grid; grid-template-rows: 
 html [data-fade-axis="x"] { display: inline-grid; grid-template-columns: 1fr; }
 html [data-fade-axis="x"][data-fade="off"] { display: inline-grid; grid-template-columns: 0fr; margin-inline: 0; padding-inline: 0; }
 [data-fade-axis] > .fade-in { min-width: 0; min-height: 0; overflow: hidden; }
-@media (prefers-reduced-motion: reduce) { html [data-fade], html [data-fade][data-fade-axis] { transition-duration: 0s; } html [data-fade="off"]:not([data-fade-axis]) { transition-duration: 0s !important; } }
+/* (Reduce Motion: no block here, a fade is not motion and keeps its time: a11y/motion.ts fadeMs, tests/a11y-motion.test.ts) */
 }

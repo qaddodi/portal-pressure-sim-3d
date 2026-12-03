@@ -4,11 +4,12 @@
 // Nothing here asks for a frame: a swap is two opacity animations on the compositor (Web Animations).
 import { announce as say } from '../a11y/announce.ts';
 import { STORAGE_PREFIX } from '../../state/settings.ts';
+import { reduced } from '../a11y/motion.ts';
 
 // ── ease.js, motion.js ──
 import { D_FLIP, D_SMALL, EASE_ARRIVE, EASE_IN } from '../motion.ts';
 export { D_FLIP, D_SMALL, EASE_ARRIVE, EASE_IN };   // (the one TS copy of tokens.css)
-export const reduceMotionMQ: { matches: boolean } = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+export const reduceMotionMQ: { matches: boolean } = { get matches(): boolean { return reduced(); } };
 
 // ── util.js h, svgIcon ──
 type Kid = Node | string | number | null | undefined | false | Kid[];

@@ -9,9 +9,20 @@ export { D_FLIP, D_SMALL, D_SURFACE };
 /** Under Reduce Motion, how long the moves that keep a short form take (the camera's glide), ms. */
 export const REDUCED_MOVE_MS = 300;
 
-const mq = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-/** Whether Reduce Motion is on right now (the page's one read of the media query: tests/a11y-motion.test.ts keeps a second one out of new code). */
-export const reduced = (): boolean => !!mq?.matches;
+const QUERY = '(prefers-reduced-motion: reduce)';
+type HasMatchMedia = { matchMedia?: (query: string) => MediaQueryList };
+/** The media query's list on `w` (default: this page), or null off the browser. Take it for a `change` listener; ask the answer with reducedOn. */
+export const reducedMql = (w: HasMatchMedia = globalThis): MediaQueryList | null => { try { return typeof w.matchMedia === 'function' ? w.matchMedia(QUERY) : null; } catch { return null; } };
+/** Whether Reduce Motion is on in window `w`. */
+export const reducedOn = (w: HasMatchMedia): boolean => !!reducedMql(w)?.matches;
+let cached: { fn: unknown; mql: MediaQueryList | null } | null = null;
+/** Whether Reduce Motion is on right now: the code's one read of the media query (lint rule reduced-motion-read, tests/a11y-motion.test.ts). Live. */
+export const reduced = (): boolean => {
+  const fn = typeof globalThis.matchMedia === 'function' ? globalThis.matchMedia : null;
+  if (!fn) return false;
+  if (!cached || cached.fn !== fn) cached = { fn, mql: reducedMql() };
+  return !!cached.mql?.matches;
+};
 
 /** `ms` as Reduce Motion has it for a move: the same, or at most REDUCED_MOVE_MS. (`on`: the answer to use, default reduced().) */
 export const reducedMs = (ms: number, on: boolean = reduced()): number => (on ? Math.min(ms, REDUCED_MOVE_MS) : ms);

@@ -32,6 +32,7 @@ import { stainPillOn } from './room.ts';
 import { isCustomCase } from '../action/case-name.ts';
 import { currentParams, useParamsTick } from '../action/params.ts';
 import { RecordStop } from '../capture/RecordIndicator.tsx';
+import { reduced } from '../a11y/motion.ts';
 
 interface Tb { id: string; label: string | null; title: string | null; text: string | null }
 export const tb = (id: string): Tb => UI.topbar.find((t) => t.id === id) as unknown as Tb;
@@ -48,7 +49,7 @@ export function ViewPills() {
     const el = seg.current, box = el?.parentElement;
     if (!el || !box || !box.offsetWidth) return;
     const was = last.current;
-    if (was && was.view !== view && !matchMedia('(prefers-reduced-motion: reduce)').matches) playFold(el, box, was.snap, VIEWS.map((v) => v.id));
+    if (was && was.view !== view && !reduced()) playFold(el, box, was.snap, VIEWS.map((v) => v.id));
     last.current = { view, snap: snapOf(el, box) };
   }, [view]);
   useLayoutEffect(() => {

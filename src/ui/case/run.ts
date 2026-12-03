@@ -19,6 +19,7 @@ import { CASE_OFF, useCase } from './store.ts';
 import { showShot } from './shot.ts';
 import { asCase, setLeaving } from './guard.ts';
 import type { Stop } from './types.ts';
+import { reduced } from '../a11y/motion.ts';
 
 /** a little past the days' own end before the landing, so the last day's frame is in (decks/hp/lapse.ts TAIL_MS) */
 const TAIL_MS = 150, TICK_MS = 150;
@@ -31,7 +32,6 @@ let leg: Leg | null = null;
 let replayOff: (() => void) | null = null;
 
 const send = (m: ToWorker) => { try { engine().send(m); } catch { /* the engine is not up yet */ } };
-const reduced = (): boolean => { try { return !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 
 /** The story and the stops of a model patient's course, made from the baked course and History's entries (the page's record of live days is never read: its newest point is rewritten by each
  *  frame the model draws, so a card's numbers would differ by device, case/story.ts). */

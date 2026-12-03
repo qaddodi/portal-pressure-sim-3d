@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, lowerCssShape } from '../scripts/lint-rules.mjs';
+import { reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, lowerCssShape } from '../scripts/lint-rules.mjs';
 
 type Hit = { rule: string; path: string; line: number; text: string };
 const lint = (path: string, text: string): string[] => (lintFiles([{ path, text }]) as Hit[]).map((h) => h.rule);
@@ -59,6 +59,9 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['guessed-text-width', 'src/ui/charts/x/frame.ts',
     'const cw = (t: unknown, f: number, b?: unknown) => String(t).length * f * (b ? 0.6 : 0.56);',
     "import { measure } from '../measure.ts'; const cw = (t: unknown, f: number, b?: unknown) => measure(String(t), f, b ? 700 : 500); const n = rows.length * f;"],
+  ['reduced-motion-read', 'src/ui/cards/Roll.tsx',
+    "const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; const t = `(prefers-reduced-motion: reduce)`;",
+    "import { reduced } from '../a11y/motion.ts'; const reduce = reduced(); const css = '@media (prefers-reduced-motion: no-preference) { }'; // (prefers-reduced-motion: reduce)"],
 ];
 
 for (const [rule, path, bad, good] of CASES) {
@@ -182,4 +185,39 @@ test('every stylesheet in the repo is well-formed (the build stops at the first 
   walk('src');
   assert.ok(css.length > 20, 'the walk found the stylesheets');
   for (const f of css) assert.deepEqual(cssProblems(readFileSync(f, 'utf8')), [], f);
+});
+
+test('reduced-motion-read: the one read lives in src/ui/a11y/, and nothing else in src reads the query', () => {
+  assert.deepEqual(lint('src/ui/a11y/motion.ts', "matchMedia('(prefers-reduced-motion: reduce)')"), []);
+  assert.ok(lint('src/scene/x.ts', "window.matchMedia('(prefers-reduced-motion: reduce)')").includes('reduced-motion-read'));
+});
+
+const RM = (body: string) => `.a { transition: opacity .24s; }\n@media (prefers-reduced-motion: reduce) { ${body} }`;
+test('reduced-motion-jump: a fade keeps its time under Reduce Motion; only travel may be set to none or 0s', () => {
+  // failing: a transition of anything that is not travel switched off or given no time
+  for (const bad of ['.a { transition: none; }', '.a { transition: none !important; }', '.a { transition-property: none; }', '.a { transition-duration: 0s; }', '.a { transition-duration: 0ms !important; }',
+    '.a { transition: opacity 0s; }', '.a { transition: transform 0s, opacity 0s linear; }', '.a { transition-property: opacity, transform; transition-duration: 0s; }', '.a { transition: background-color 0s var(--ease); }']) {
+    assert.equal(reducedMotionJumps(RM(bad)).length >= 1, true, `should fail: ${bad}`);
+  }
+  // passing: travel named alone, a fade kept or narrowed, a delay removed, the same text outside the block, keyframes, comments
+  for (const good of ['.a { transition: transform 0s; }', '.a { transition: translate 0s, scale 0s, rotate 0s; }', '.a { transition-property: translate; transition-duration: 0s; }',
+    '.a { transition-property: opacity; }', '.a { transition: opacity var(--d-small) var(--ease); }', '.a { transition-delay: 0s; }', '.a { transform: none; }', '.a { animation: none; }',
+    '@keyframes k { from { opacity: 0; } }', '/* transition: none; */ .a { transform: none; }']) {
+    assert.deepEqual(reducedMotionJumps(RM(good)), [], `should pass: ${good}`);
+  }
+  assert.deepEqual(reducedMotionJumps('.a { transition: none; }'), [], 'outside a reduced-motion block it is not this rule');
+  assert.deepEqual(reducedMotionJumps('@media (prefers-reduced-motion: no-preference) { .a { transition: none; } }'), []);
+  assert.equal(reducedMotionJumps(`.x{}\n\n${RM('.a { transition: none; }')}`)[0]!.line, 4, 'the line of the declaration');
+});
+
+test('reduced-motion-jump: the ratchet only goes down, and every stylesheet in src stays inside it', () => {
+  const j = judgeReducedMotion({ 'a.css': 2, 'b.css': 1 }, { 'a.css': 1, 'c.css': 1 });
+  assert.deepEqual(j.over.map((o: { path: string }) => o.path).sort(), ['a.css', 'b.css']);
+  assert.deepEqual(j.under.map((o: { path: string }) => o.path), ['c.css']);
+  const files: Array<{ path: string; text: string }> = [];
+  const walk = (dir: string): void => { for (const e of readdirSync(dir, { withFileTypes: true })) { const p = `${dir}/${e.name}`; if (e.isDirectory()) walk(p); else if (e.name.endsWith('.css')) files.push({ path: p, text: readFileSync(p, 'utf8') }); } };
+  walk('src');
+  const allow = JSON.parse(readFileSync('scripts/lint-reduced-motion.json', 'utf8'));
+  const { over } = judgeReducedMotion(reducedMotionCounts(files), allow) as { over: Array<{ path: string; count: number; allowed: number }> };
+  assert.deepEqual(over, [], `a reduced-motion block switches a fade off: ${over.map((o) => `${o.path} ${o.count} > ${o.allowed}`).join(', ')}`);
 });

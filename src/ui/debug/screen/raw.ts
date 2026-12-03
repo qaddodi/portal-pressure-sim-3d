@@ -3,6 +3,7 @@
 // Debug only: a read of layout per call, never per frame (the recorder's sampler reads the same way, only while it is on).
 
 import { srOnlyStyle } from '../sr-only.ts';
+import { reducedOn } from '../../a11y/motion.ts';
 
 export interface RawText { role: 'kicker' | 'title' | 'body' | 'data' | 'other'; px: number; text: string; left: number; top: number; right: number; bottom: number }
 export interface RawCard {
@@ -137,7 +138,7 @@ export function collectA11y(doc: Document, win: Window): RawA11y {
   });
   return {
     lang: doc.documentElement.lang || '', live: !!doc.getElementById('live'), figureName: canvas?.getAttribute('aria-label') ?? '', figureDescription: canvas?.getAttribute('aria-description') ?? '',
-    reduced: typeof win.matchMedia === 'function' && win.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    reduced: reducedOn(win),
     focusable: doc.querySelectorAll('button, [role="button"], a[href], input, select, textarea, [tabindex]').length, unnamed,
   };
 }

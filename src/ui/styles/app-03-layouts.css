@@ -418,7 +418,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .pal-glide.still { transition: none; }
 .pal-list.glides .pal-item { position: relative; }
 .pal-list.glides .pal-item.on { background: transparent; }
-@media (prefers-reduced-motion: reduce) { .pal-glide { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pal-glide { transition: translate 0s, scale 0s, opacity var(--d-flip) var(--ease-move); } }
 @media (pointer: coarse) { .pal-item { min-height: 40px; align-content: center; } .pal-top kbd { display: none; } }   /* (a finger's 40 px; no Esc key on a touch screen) */
 .pal-g { font-size: var(--fs-12); font-weight: 600; color: var(--text-3); padding-top: 2px; }
 .pal-t { font-size: var(--fs-14); font-weight: 500; }

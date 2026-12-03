@@ -22,5 +22,4 @@ html.thumb-ui .sf-grab:not(.sheet-grab) { visibility: visible; pointer-events: a
 /* Peek: what is under the head fades out and in with the sheet's settle, and is not reachable while hidden (the Tests card's own rule, tests.css data-peek) */
 .sf-body { transition: opacity var(--d-small) var(--ease-arrive); }
 [data-sheet="peek"] .sf-body { opacity: 0; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .sf-body { transition: none; } }
 }
