@@ -1,5 +1,6 @@
 import type { Shot } from './shots.ts';
 import { FOV } from './shots.ts';
+import { CARD_IN_MS } from '../../ui/motion.ts';
 import { type Room, effectiveDistance } from './room.ts';
 import type { View } from '../gesture/ease.ts';
 
@@ -18,8 +19,11 @@ export const STEP_MAX = 50;
  * - `guided`: a move the talk makes for the viewer (a slide, a procedure's step, a procedure's end, a time-lapse reached by Back): `slideSpanOf` its reach, 800 to 1400 ms.
  * - `hand`: a move the viewer asked for (a view button, a fit, a double tap): 480 to 900 ms (`reachMs`).
  * - a dive (the distance changes by more than DIVE_RATIO) takes the one dive speed's time whatever its kind (dive.ts DIVE_SPEED).
+ * - a room change from rest (a card or a sheet opened beside the figure) takes ROOM_MS, the card's own arrival, so the two land together (review A8-14).
  * The rig answers `moveMs(kind, shot)`; no caller types a camera time of its own (lint rule `camera-time-copy`).
  */
+/** A room change from rest: the card's arrival time (ui/motion.ts CARD_IN_MS, the owner's 340/520). */
+export const ROOM_MS = CARD_IN_MS;
 export type MoveKind = 'guided' | 'hand';
 /** The hand's glide for a reach of `d` screens (2D ease.js camMs): 480 ms up to half a screen, then in proportion, at most 900. */
 export const handMsOf = (d: number): number => Math.round(Math.min(CAM_MS_MAX, CAM_MS_MIN * Math.max(1, d / 0.5)));

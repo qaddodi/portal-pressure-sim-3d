@@ -487,7 +487,7 @@ function KeyBody({ model, vp, leaving }: { model: KeyM; vp: ReturnType<typeof us
   const [armed, arm] = useState(false);
   useEffect(() => {
     if (!drawn) { arm(false); return; }
-    if (reduced()) { arm(true); return; }
+    // (Reduce Motion too: the fade needs its start frame, never armed in the same frame it is drawn; a11y/motion.ts)
     const t = clock.after(() => arm(true), 16);
     return () => clock.cancel(t);
   }, [drawn]);

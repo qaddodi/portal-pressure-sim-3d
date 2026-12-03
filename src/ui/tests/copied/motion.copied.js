@@ -59,19 +59,11 @@ export const afterMs = (ms) => ms + SLACK_MS;
 /** The smoothstep 3t² − 2t³ of t clamped to 0..1: the ease of a FADE or a mix against a clock (a thing that travels takes easeMove). num.js. */
 export { smooth01 } from './num.copied.js';
 
-/** The page's one prefers-reduced-motion list (a stand-in with matches:false where there is no matchMedia, as in a unit test). */
-export const reduceMotionMQ = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false, addEventListener() {}, removeEventListener() {} };
-/** Whether Reduce Motion is on right now. */
-export const reduced = () => reduceMotionMQ.matches;
-
-/** Under Reduce Motion, how long the moves that keep a short form take (the camera's glide, the change between the views), in ms. */
-export const REDUCED_MOVE_MS = 300;
-/** `ms` as Reduce Motion has it: the same, or at most REDUCED_MOVE_MS. (`on`: the answer to use, default reduced().) */
-export const reducedMs = (ms, on = reduced()) => (on ? Math.min(ms, REDUCED_MOVE_MS) : ms);
-
-/** A fade's length (ms) as Reduce Motion has it: a fade is not motion, so it stays, between D_SMALL and D_SURFACE; never 0 (owner, 15 Nov
- *  2026: nothing pops in or out). Without Reduce Motion, `ms` itself. (`on`: the answer to use, default reduced().) */
-export const fadeMs = (ms, on = reduced()) => (on ? Math.max(D_SMALL, Math.min(ms, D_SURFACE)) : ms);
+/** The page's one Reduce Motion read and its short forms are a11y/motion.ts's (review CH-08): this file re-exports them, so the copied panes and the
+ *  app answer Reduce Motion from one place, by one rule. `reduceMotionMQ` reads that answer for the copied code that asks the list. */
+import { reduced, REDUCED_MOVE_MS, reducedMs, fadeMs } from '../../a11y/motion.ts';
+export { reduced, REDUCED_MOVE_MS, reducedMs, fadeMs };
+export const reduceMotionMQ = { get matches() { return reduced(); }, addEventListener() {}, removeEventListener() {} };
 /** One frame's step (0..1 of the way) of a fade that takes `ms`, `dt` ms after the last: under Reduce Motion the fadeMs length, never a jump
  *  to the end. */
 export const fadeStep = (dt, ms, on = reduced()) => Math.max(0, dt) / Math.max(1, fadeMs(ms, on));

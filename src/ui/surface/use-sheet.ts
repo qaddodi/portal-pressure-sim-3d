@@ -12,7 +12,6 @@ import { useUi } from '../ui-store.ts';
 import { useCaseBarUp } from '../case/room.ts';
 import { useShell, isShellPanel } from '../shell/store.ts';
 import { readMetric } from '../layout-snap.ts';
-import { reduced } from '../a11y/motion.ts';
 // (what a pulled sheet, its grab bar and its Peek look like; kept out of node tests, which import sheet-pull.ts alone)
 import '../shell/sheet-swipe.css';
 
@@ -69,7 +68,8 @@ export function usePanelSheet(o: SheetOpts): SheetCtl {
     if (!g.on || !pos) return;
     const h0 = height();
     flushSync(() => setAt(grabStep(g.at)));
-    if (!g.ownEase && !reduced()) easeBack(pos, height() - h0, g.tag);
+    // (Reduce Motion too: a settle in its short form, menu/motion.ts glide)
+    if (!g.ownEase) easeBack(pos, height() - h0, g.tag);
   };
   return { at, set: setAt, grab };
 }

@@ -12,7 +12,7 @@ import { Vector3 } from 'three';
 import { FADE, labelOpacity } from './alpha.ts';
 import { COMPACT_W, ZOOM_IN, ZOOM_OUT, extraRoom, flaggedStations, freeSet, keepExtras, type LabelLevel } from './free-set.ts';
 import { NO_EXTRAS, WIDEST, reservedDelta, readingLensOf, type Extras } from './readings.ts';
-import { LabelFader, easeMove, lookKey, type Want } from './fade.ts';
+import { LabelFader, smootherstep, lookKey, type Want } from './fade.ts';
 import { type Box, leaderGeom } from './geometry.ts';
 import { type Form, type Item, type Placement, type SolveInput, type Solved, STAY, boxOf, solveSteps } from './solver.ts';
 import { mixedUnits, bareItems, unitItems, unitCounts, keyUnit } from './unit-rule.ts';
@@ -169,7 +169,7 @@ export interface Draw {
   unit: string; delta: string; up: boolean; alert: string; note: string;
   /** A stent point's number colour (the velocity lens's, toward the text) and whether the Doppler samples it (named in bold); the stent's own label (a few lines: its `word` is encodeGeo's). */
   tint?: string; gate?: boolean; geo?: boolean;
-  /** This picture's share of the label's opacity (1 standing still; while the label crosses to a new spot or new words, the new picture's easeMove share and the old picture's rest). */
+  /** This picture's share of the label's opacity (1 standing still; while the label crosses to a new spot or new words, the new picture's smootherstep share and the old picture's rest). */
   mix: number;
   /** The old picture a label is leaving (drawn as its own element, fading out where it stood): its dot is not drawn, the ring is the label's. */
   ghost?: boolean;
@@ -633,7 +633,7 @@ export class LabelController {
       this.ringK.set(id, rk);
       if (rk !== (wantRing ? 1 : 0)) roomBusy = true;
       const ringed = !organ && rk > 0;
-      const alpha = labelOpacity(easeMove(s.alpha * ra), dim);   // (the fade runs linear in time on the clock; it is drawn on the one in-out curve, so a label leaves and arrives softly at both ends: a dive's exit included)
+      const alpha = labelOpacity(smootherstep(s.alpha * ra), dim);   // (the fade runs linear in time on the clock; it is drawn on the one in-out curve, so a label leaves and arrives softly at both ends: a dive's exit included)
       const snap = s.snap as Snap | undefined;
       const form = m.forms[s.p.form];
       const say = this.live(m, snap);

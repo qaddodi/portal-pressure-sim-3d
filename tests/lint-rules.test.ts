@@ -3,15 +3,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, lowerCssShape, focusRingHits } from '../scripts/lint-rules.mjs';
+import { legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, lowerCssShape, focusRingHits, textCloud } from '../scripts/lint-rules.mjs';
 
 type Hit = { rule: string; path: string; line: number; text: string };
 const lint = (path: string, text: string): string[] => (lintFiles([{ path, text }]) as Hit[]).map((h) => h.rule);
 
 const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['unnamed-system', 'src/ui/x.ts', "clock.on('tween', step, 5);", "clock.on('tween', step, 5, { name: 'x' });"],
-  ['page-ask-without-dom', 'src/ui/x/Pane.tsx', "clock.hold('scope'); clock.invalidate('scope', { steady: true }); const v = new Tweened(0, 'head');",
-    "clock.hold('scope', DOM); clock.invalidate('scope', { ...DOM, steady: true }); clock.frameFor('t', 90, DOM); const v = new Tweened(0, 'head', clock, DOM);\n"
+  ['page-ask-without-dom', 'src/ui/x/Pane.tsx', "clock.hold('scope'); clock.invalidate('scope', { steady: true }); const v = new Ease(0, 'head');",
+    "clock.hold('scope', DOM); clock.invalidate('scope', { ...DOM, steady: true }); clock.frameFor('t', 90, DOM); const v = new Ease(0, 'head', undefined, clock, DOM);\n"
       + "clock.hold('ride', { draws: 'figure' });"],
   ['raf-outside-clock', 'src/scene/x.ts', 'requestAnimationFrame(tick);', '// requestAnimationFrame is the clock\'s\nconst s = "requestAnimationFrame"; frameFor("x");'],
   ['chained-step', 'src/scene/x.ts', 'const m = a.moving() || this.stepCava(dt);', 'const m = anyMoving(a.moving(), this.stepCava(dt)); const g = ready && this.update(dt);'],
@@ -74,6 +74,9 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['reduced-motion-read', 'src/ui/cards/Roll.tsx',
     "const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; const t = `(prefers-reduced-motion: reduce)`;",
     "import { reduced } from '../a11y/motion.ts'; const reduce = reduced(); const css = '@media (prefers-reduced-motion: no-preference) { }'; // (prefers-reduced-motion: reduce)"],
+  ['reduced-motion-skip', 'src/ui/cards/X.tsx',
+    "function f(card) { if (typeof card.animate !== 'function' || reduced()) return; glide(card); }",
+    "function f(card) { const m = motionFor('resize', 420); if (typeof card.animate !== 'function') return; glide(card, m.ms); if (reduced()) { const g = () => { return 1; }; g(); } }"],
 ];
 
 for (const [rule, path, bad, good] of CASES) {
@@ -211,12 +214,13 @@ const RM = (body: string) => `.a { transition: opacity .24s; }\n@media (prefers-
 test('reduced-motion-jump: a fade keeps its time under Reduce Motion; only travel may be set to none or 0s', () => {
   // failing: a transition of anything that is not travel switched off or given no time
   for (const bad of ['.a { transition: none; }', '.a { transition: none !important; }', '.a { transition-property: none; }', '.a { transition-duration: 0s; }', '.a { transition-duration: 0ms !important; }',
-    '.a { transition: opacity 0s; }', '.a { transition: transform 0s, opacity 0s linear; }', '.a { transition-property: opacity, transform; transition-duration: 0s; }', '.a { transition: background-color 0s var(--ease); }']) {
+    '.a { transition: opacity 0s; }', '.a { transition: transform 0s, opacity 0s linear; }', '.a { transition-property: opacity, transform; transition-duration: 0s; }', '.a { transition: background-color 0s var(--ease); }',
+    '.a { animation: none; }', '.a { animation-name: none; }', '.a { animation: crossfade .01s 1.2s backwards; }', '.a { animation-duration: 50ms; }']) {
     assert.equal(reducedMotionJumps(RM(bad)).length >= 1, true, `should fail: ${bad}`);
   }
   // passing: travel named alone, a fade kept or narrowed, a delay removed, the same text outside the block, keyframes, comments
   for (const good of ['.a { transition: transform 0s; }', '.a { transition: translate 0s, scale 0s, rotate 0s; }', '.a { transition-property: translate; transition-duration: 0s; }',
-    '.a { transition-property: opacity; }', '.a { transition: opacity var(--d-small) var(--ease); }', '.a { transition-delay: 0s; }', '.a { transform: none; }', '.a { animation: none; }',
+    '.a { transition-property: opacity; }', '.a { transition: opacity var(--d-small) var(--ease); }', '.a { transition-delay: 0s; }', '.a { transform: none; }', '.a { animation-play-state: paused; }', '.a { animation: crossfade var(--d-small) var(--ease) 1.2s backwards; }',
     '@keyframes k { from { opacity: 0; } }', '/* transition: none; */ .a { transform: none; }']) {
     assert.deepEqual(reducedMotionJumps(RM(good)), [], `should pass: ${good}`);
   }
@@ -241,4 +245,10 @@ test('focus-ring: an outline that draws a ring is var(--focus), never --accent o
   assert.deepEqual(focusRingHits('.a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .b { outline: none; } .c { outline: 0; } @media (forced-colors: active) { .d { outline: 2px solid Highlight; } } /* outline: 2px solid red; */'), []);
   assert.equal(focusRingHits('.a { outline: 2px solid var(--accent); }').length, 1);
   assert.equal(focusRingHits('.a { outline: 2px solid #3155D1; } .b { outline-color: var(--accent, currentColor); }').length, 2);
+});
+
+test('text-cloud: a text-shadow on the teaching card\'s words fails; elsewhere, or none, passes (owner ruling Q13, 3 Dec)', () => {
+  assert.equal(textCloud('.pz-text, .pz-data { text-shadow: 0 0 10px red; }').length, 1);
+  assert.equal(textCloud('.a {}\n.pz-data { color: red; text-shadow: 0 0 4px red }').length, 1);
+  assert.equal(textCloud('.pz-text { color: red; }\n.pz-step { text-shadow: 0 0 4px red; } /* .pz-text { text-shadow: x } */').length, 0);
 });

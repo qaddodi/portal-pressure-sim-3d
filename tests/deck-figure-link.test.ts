@@ -64,7 +64,7 @@ test('each field lands as scene calls: the ones that draw something draw it, the
     if (has(s, 'glowSeq')) { bump('glowSeq'); assert.ok(c.named.some((g) => g.at > 0) || (s.glow as unknown[]).length < 2 || !c.named.length, `${id}: glowSeq steps are not spaced`); }
     if (has(s, 'steps')) { bump('steps'); assert.ok(c.cards.some((k) => k.kind === 'step'), `${id}: steps draws no numbers`); }
     if (has(s, 'lapseGlow')) { bump('lapseGlow'); assert.ok(c.pins.length, `${id}: lapseGlow outlines nothing`); }
-    if (has(s, 'spot')) { bump('spot'); assert.ok(c.marked.length || c.pins.length, `${id}: spot stands nothing out`); }
+    if (has(s, 'spot')) { bump('spot'); assert.ok(c.named.length || c.pins.length, `${id}: spot stands nothing out`); }   // (its vessels are named, never lit: owner ruling Q14, 3 Dec)
     if (has(s, 'normalOutline')) { bump('normalOutline'); assert.ok(c.normalSpleen, `${id}`); }
     if (has(s, 'ripple')) { bump('ripple'); assert.ok(c.notDrawn.some((x) => x.startsWith('ripple')), `${id}: ripple is accounted for`); }
     if (has(s, 'mark') || has(s, 'marks')) { bump('mark'); assert.ok(c.cards.some((k) => k.kind === 'mark') || p.marks.every((m) => (m.edges[0] === 'TIPS' || m.edges[0] === 'DIPS') && /stent/i.test(m.label)) || c.notDrawn.length, `${id}: marks draw nothing`); }

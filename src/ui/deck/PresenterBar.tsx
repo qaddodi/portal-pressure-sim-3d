@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { clock } from '../../clock/frame.ts';
-import { reduced } from '../a11y/motion.ts';
 import { useUi, atEnd } from '../ui-store.ts';
 import { isFirst, isLast } from './presenter-machine.ts';
 import { SettingsMenu } from '../settings/SettingsMenu.tsx';
@@ -52,7 +51,6 @@ export function PresenterBar() {
   useEffect(() => {
     if (shown.current.l === want.l && shown.current.t === want.t) return;
     const put = () => { const closing = glassCloses(vp, shown.current, want); shown.current = want; setGlide({ reach: want, closing }); };
-    if (reduced()) { put(); return; }
     const id = clock.after(put, ARM_MS, 'key-glass');
     return () => clock.cancel(id);
   }, [want.l, want.t]);

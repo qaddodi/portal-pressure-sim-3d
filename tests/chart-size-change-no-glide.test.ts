@@ -21,8 +21,8 @@ test('a frame for another box size is never blended in, at every height the card
     for (let h = 152; h <= 420; h += 2) {
       const o = profileFrame(input, { w, h, pal }, newLock());
       forms.add(o.form);
-      assert.equal(glides(prev.frame, o.frame, true, false), false, `${w}x${h}: set at once`);
-      assert.equal(glides(o.frame, o.frame, true, false), true, `${w}x${h}: same box still eases new numbers`);
+      assert.equal(glides(prev.frame, o.frame, true), false, `${w}x${h}: set at once`);
+      assert.equal(glides(o.frame, o.frame, true), true, `${w}x${h}: same box still eases new numbers`);
       prev = o; checked++;
     }
   }

@@ -5,7 +5,6 @@
 // ease (`html.look-glide`, global.css) and the figure changes at once. Reduce Motion, a hidden page and the first paint apply at once.
 import type { LookId } from './looks.ts';
 import { clock, type TimerId } from '../clock/frame.ts';
-import { reduced } from '../ui/a11y/motion.ts';
 
 export const GLIDE_MS = 320;
 type Applier = (look: LookId) => void;
@@ -33,7 +32,7 @@ export function createLookGlide(env: GlideEnv) {
     watch(fn: () => void): () => void { watchers.add(fn); return () => { watchers.delete(fn); }; },
     /** Registers an applier; it is run at once with the look in force. Returns its remover. */
     onLook(fn: Applier): () => void { appliers.add(fn); if (current) fn(current); return () => { appliers.delete(fn); }; },
-    /** The look is now `next`: at once the first time or with Reduce Motion, otherwise eased. A change to the look already in force does nothing. */
+    /** The look is now `next`: at once the first time (or a hidden page), otherwise eased: Reduce Motion too, a palette change being a fade. A change to the look already in force does nothing. */
     change(next: LookId, opts?: { instant?: boolean }): void {
       if (next === current) return;
       const first = current === null;
@@ -51,11 +50,17 @@ const browserEnv = (): GlideEnv => {
   let timer: TimerId | null = null;
   return {
     transition: doc?.startViewTransition ? (apply) => { doc.startViewTransition!(apply); } : undefined,
-    still: () => !doc || doc.visibilityState !== 'visible' || (reduced()),
+    // (Reduce Motion keeps the cross-fade: a palette change is a fade, not travel, a11y/motion.ts motionFor('fade'); review A8-01)
+    still: () => !doc || doc.visibilityState !== 'visible',
+    // the new picture is taken once the figure has drawn the new look (a frame that drew only the page does not count: review A8-19); the net lets go only when no figure frame is pending
     drawn: () => new Promise<void>((res) => {
-      const off = clock.on('tags', () => { off(); res(); }, 1e6, { name: 'glide' });
+      let t: TimerId | null = null;
+      const done = () => { off(); clock.cancel(t); res(); };
+      const off = clock.on('tags', () => { if (clock.figureFrame) done(); }, 1e6, { name: 'glide' });
       clock.invalidate('look');
-      clock.after(() => { off(); res(); }, 200);   // (no frame comes where nothing is drawn yet)
+      const net = () => { if (clock.stats().awake && waited < 3) { waited++; t = clock.after(net, 200); } else done(); };
+      let waited = 0;
+      t = clock.after(net, 200);
     }),
     ease: () => { if (!doc) return; const r = doc.documentElement; r.classList.add('look-glide'); clock.cancel(timer); timer = clock.after(() => r.classList.remove('look-glide'), GLIDE_MS + 60); },
   };

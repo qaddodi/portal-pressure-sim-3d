@@ -1,7 +1,8 @@
 // One chart on screen: a canvas (the shapes) and a text layer (the words) in a box, drawn by the one clock. `show(frame)` glides from the frame now
-// drawn to the new one (blend, 280 ms, the app's arrive curve) or sets it at once; a still chart costs nothing (no frame is asked for).
+// drawn to the new one (blend, CHART_BLEND_MS, the app's arrive curve) or sets it at once; a still chart costs nothing (no frame is asked for).
 import { clock, DOM } from '../../clock/frame.ts';
-import { easeArrive, MOTION } from '../../clock/tween.ts';
+import { easeArrive } from '../../clock/tween.ts';
+import { D_SMALL } from '../motion.ts';
 import { ChartGL, type Under } from './gl.ts';
 import { onZoomK } from '../cards/zoom-k.ts';
 import { tessellate } from './geometry.ts';
@@ -11,13 +12,17 @@ import { TextLayer } from './text-layer.ts';
 import { legible } from './legible.ts';
 import { paletteOf } from './palette.ts';
 import type { LookId } from '../../looks/looks.ts';
-import { reduced } from '../a11y/motion.ts';
+import { motionFor } from '../a11y/motion.ts';
 
-/** Whether a frame is blended in from the one shown: asked to, motion not reduced, something shown, the new frame is not one laid out on time (scene.ts `scrolls`), and it is laid out in the
+/** How long a chart's new numbers take to blend in (a token, review A8-12; it read the old 280 ms card time). A blend is a change of value, so Reduce Motion keeps it (motionFor('fade')). */
+export const CHART_BLEND_MS = D_SMALL;
+
+/** Whether a frame is blended in from the one shown: asked to, something shown (Reduce Motion too: review A8-01),
+ * the new frame is not one laid out on time (scene.ts `scrolls`), and it is laid out in the
  *  SAME box. A frame for a box of another size is set at once (owner, 1 Dec: the profile chart flickered as a Tests card opened full size): the box's own size change is eased by the card
  *  (figure-glide.ts), and blending shapes laid out for the old size (or for another form of the chart) into the new one moved them a second time, once per size the card passed through. */
-export const glides = (shown: Frame | null, next: Frame, glide: boolean, reduce: boolean): boolean =>
-  glide && !reduce && !!shown && !next.scrolls && Math.abs(shown.w - next.w) < 0.5 && Math.abs(shown.h - next.h) < 0.5;
+export const glides = (shown: Frame | null, next: Frame, glide: boolean): boolean =>
+  glide && !!shown && !next.scrolls && Math.abs(shown.w - next.w) < 0.5 && Math.abs(shown.h - next.h) < 0.5;
 
 export class ChartPainter {
   readonly box: HTMLDivElement;
@@ -68,11 +73,11 @@ export class ChartPainter {
     next = this.legible(next);
     // (the height the chart wants, written where the card reads it with the box's real height: card-want.ts)
     if (next.want != null && next.want > next.h + 0.5) this.box.dataset.wantGap = String(Math.round(next.want - next.h)); else delete this.box.dataset.wantGap;
-    const reduce = reduced();
     this.box.style.height = `${Math.round(next.h)}px`;
     this.gl.size(next.w, next.h);
-    if (glides(this.shown, next, glide, reduce)) {
-      this.from = this.shown; this.to = next; this.t0 = clock.now(); this.ms = MOTION.cardInMs;
+    if (glides(this.shown, next, glide)) {
+      // (on the one stall rule's time line, clock.motionAt: a stalled frame pauses the blend with the rail, never jumps it; review A8-02)
+      this.from = this.shown; this.to = next; this.t0 = clock.motionAt(); this.ms = motionFor('fade', CHART_BLEND_MS).ms;
       if (!this.hold) this.hold = clock.hold(this.tag, DOM);
     } else {
       this.from = this.to = null; this.shown = next; this.stopHold();
@@ -96,7 +101,7 @@ export class ChartPainter {
 
   private frame(now: number) {
     if (this.from && this.to) {
-      const k = Math.min(1, (now - this.t0) / this.ms);
+      const k = Math.min(1, (clock.motionAt(now) - this.t0) / this.ms);
       const f = blend(this.from, this.to, easeArrive(k));
       if (k >= 1) { this.shown = this.to; this.from = this.to = null; this.stopHold(); }
       else this.shown = f;

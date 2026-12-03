@@ -5,8 +5,10 @@
 export interface View { k: number; x: number; y: number }
 export interface Vel { t: number; dlogk: number; x: number; y: number }
 
-/** The camera's own curve: smootherstep. */
-export const easeMove = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (6 * t - 15) + 10));
+import { smootherstep } from '../../clock/tween.ts';
+/** The camera's own curve: the quintic smootherstep (clock/tween.ts, the one copy; review CH-08). */
+export const easeCamera = smootherstep;
+export { smootherstep };
 
 export const CAM_MS_MIN = 480, CAM_MS_MAX = 900;
 const LN2_2 = 2 * Math.LN2; // a doubling of the zoom counts as half a screen, as camMs counts it

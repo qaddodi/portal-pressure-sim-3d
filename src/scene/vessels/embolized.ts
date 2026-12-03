@@ -5,7 +5,7 @@
 // the flow marks, the fade (views.ts composeFade), the width (engine/vessel-data.ts) and the ring (disease/embol-marks.ts) all read it here.
 import { EDGES, edgePresent } from '../../engine/hales/portal/topology.js';
 import { setEmbolWidth } from '../../engine/vessel-data.ts';
-import { easeMove } from '../gesture/ease.ts';
+import { easeCamera } from '../gesture/ease.ts';
 
 /** What stays of an embolized vessel's opacity (his pick H1, 29 Nov: "fade the vessel"). */
 export const EMBOL_FADE = 0.55;
@@ -77,11 +77,11 @@ export class EmbolTracks {
     return moving;
   }
   /** How far `id` has come, eased (0 not at all, 1 whole). */
-  k(id: string): number { const t = this.p.get(id); return t ? easeMove(t.p) : 0; }
+  k(id: string): number { const t = this.p.get(id); return t ? easeCamera(t.p) : 0; }
   /** The ids with anything to show now (coming, whole or going back). */
   ids(): IterableIterator<string> { return this.p.keys(); }
   private push(): void {
-    for (const [id, t] of this.p) { setEmbolWidth(id, easeMove(t.p), t.goal); factors.set(id, embolFadeAt(easeMove(t.p))); }
+    for (const [id, t] of this.p) { setEmbolWidth(id, easeCamera(t.p), t.goal); factors.set(id, embolFadeAt(easeCamera(t.p))); }
     // (a vessel that has gone back to nothing is let go of: its width is the model's again)
     for (const id of this.gone) if (!this.p.has(id)) { setEmbolWidth(id, 0, false); factors.delete(id); }
     this.gone = new Set(this.p.keys());

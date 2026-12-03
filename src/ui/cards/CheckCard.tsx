@@ -8,7 +8,7 @@ import { pageOf } from './pages.ts';
 import { GLIDE_MS } from './rail.ts';
 import { ARRIVE_CSS } from '../../clock/tween.ts';
 import { tellCardResized, flipOffsets, ANSWER_IN_AT, ANSWER_OUT_BY } from './content-resized.ts';
-import { reduced } from '../a11y/motion.ts';
+import { motionFor } from '../a11y/motion.ts';
 
 /** The closing quick check, as the 2D app's: numbered questions; a tap opens the answer under its question, a second tap shuts it. One answer is open at a time.
  *  The card is sized ONCE, for its questions and its tallest answer (owner: a card never grows after it appears): a hidden copy of the questions with every answer stacked in one place (`.pzc-ghost`) stands in the list's own grid,
@@ -48,17 +48,18 @@ export function CheckCard({ deck, page = 0, pages = 1 }: { deck: Deck; page?: nu
     if (!from || !root || !li) return;
     // the card first: it measures and takes its new height and place here, before the frame is painted (so the answer is never outside it, and the rows' final places are already read true below)
     tellCardResized(root);
-    if (reduced()) { setLeaving(new Set()); return; }
+    // (Reduce Motion: the same glide over the card's short reveal time, a11y/motion.ts motionFor('resize'); never cut away in one frame)
+    const GLIDE = motionFor('resize', GLIDE_MS).ms;
     // the answer that has just opened is in its place at once, but the card is still growing down to it: its words wait for the card's edge to reach them, then come in
     const a = fresh == null ? null : root.querySelector<HTMLElement>(`#pzc-a${fresh}`);
     if (a && typeof a.animate === 'function') {
       a.getAnimations?.().forEach((x) => x.cancel());
-      a.animate([{ opacity: 0 }, { opacity: 0, offset: ANSWER_IN_AT }, { opacity: 1 }], { duration: GLIDE_MS, easing: ARRIVE_CSS });
+      a.animate([{ opacity: 0 }, { opacity: 0, offset: ANSWER_IN_AT }, { opacity: 1 }], { duration: GLIDE, easing: ARRIVE_CSS });
     }
     // the answers that have shut fade out in the first part of the glide, while the rows below ease up over the room they leave
     root.querySelectorAll<HTMLElement>('.pzc-a.leaving').forEach((g) => {
       if (g.getAnimations?.().length) return;   // (one already going keeps its fade)
-      const f = g.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: GLIDE_MS * ANSWER_OUT_BY, easing: 'linear', fill: 'forwards' });
+      const f = g.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: GLIDE * ANSWER_OUT_BY, easing: 'linear', fill: 'forwards' });
       const k = Number(g.id.slice('pzc-a'.length));
       if (f) f.onfinish = () => setLeaving((cur) => { if (!cur.has(k)) return cur; const n = new Set(cur); n.delete(k); return n; });
       else setLeaving((cur) => { const n = new Set(cur); n.delete(k); return n; });
@@ -67,7 +68,7 @@ export function CheckCard({ deck, page = 0, pages = 1 }: { deck: Deck; page?: nu
     const dys = flipOffsets(from, Array.from(li, (e) => e.getBoundingClientRect().top));
     Array.from(li).forEach((e, i) => {
       const dy = dys[i] ?? 0;
-      if (dy && typeof e.animate === 'function') e.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: GLIDE_MS, easing: ARRIVE_CSS });
+      if (dy && typeof e.animate === 'function') e.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: GLIDE, easing: ARRIVE_CSS });
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);

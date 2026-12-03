@@ -70,8 +70,9 @@
 .metric:is(.flash, .flash2)::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: color-mix(in srgb, var(--sev) 22%, transparent); opacity: 0; pointer-events: none; }
 .metric.flash::after { animation: roFlash 1.4s var(--ease) /*own pace*/; }
 .metric.flash2::after { animation: roFlash2 1.4s var(--ease) /*own pace*/; }
-@keyframes roFlash { 0%, 60% { opacity: 1; } }
-@keyframes roFlash2 { 0%, 60% { opacity: 1; } }   /* (the same flash under a second name: swapping names restarts it with no reflow, dock.js flashTile) */
+/* (it eases in from nothing, holds, and fades: its first frame is never the full tint, review A8-06; the owner keeps the flash for now) */
+@keyframes roFlash { 0% { opacity: 0; } 15%, 60% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes roFlash2 { 0% { opacity: 0; } 15%, 60% { opacity: 1; } 100% { opacity: 0; } }   /* (the same flash under a second name: swapping names restarts it with no reflow, dock.js flashTile) */
 /* Stack the play bar under the readouts where the two do not fit side by side. */
 @media (max-width: 1099px) {
   .vdock { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ro" "tl"; }

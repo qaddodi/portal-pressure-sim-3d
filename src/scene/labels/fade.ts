@@ -1,11 +1,12 @@
 // Labels fade, never slide (look-and-feel section 7; the 2D rule of 16 Nov). A label that is wanted somewhere else, or with other words, does not blink out and in: the old picture stays where
-// it stood and fades out while the new one fades in where it stands now, over FADE.moveMs, the weights easeMove(u) and 1 - easeMove(u) (2D label-gl.js moveFade; Mohammad, 20 Nov audit 4.5:
+// it stood and fades out while the new one fades in where it stands now, over FADE.moveMs, the weights smootherstep(u) and 1 - smootherstep(u) (2D label-gl.js moveFade; Mohammad, 20 Nov audit 4.5:
 // "a moved label blinks out and in": 120 ms out then 180 ms in, one after the other, with nothing shown between).
 // A move that leaves the old and the new box overlapping, with the same words and the same spot on its vessel, is taken at once only while it stays within FADE.smallPx of where the picture last stood
 // (2D: a number whose width changes by a pixel must not be drawn twice). Further than that, or by many small steps adding up to it, it crosses over: a stream of re-solves (a card gliding, a vessel growing)
 // must never walk a label across the screen at full opacity, nor jump it along its vessel (audit, 21 Nov: "SMALL BOWEL" slid 38 px, "Portal vein" 28 px).
 // A label that must go (no longer wanted) or a picture that was cut (`hold`) fades out at once and nothing new starts until the hold is over. Linear fades, on the one clock.
 // Pure: no DOM; the layer reads `frame` and writes transform and opacity.
+import { smootherstep } from '../../clock/tween.ts';
 import { FADE } from './alpha.ts';
 import type { Placement } from './solver.ts';
 
@@ -51,13 +52,13 @@ export interface Shown {
   u: number;
 }
 
-/** The 2D camera's quintic smoothstep 6t^5 - 15t^4 + 10t^3 (ui/ease.js easeMove): the weights a crossing runs on. */
-export const easeMove = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (6 * t - 15) + 10));
+/** The weights a crossing runs on: the quintic smootherstep 6t^5 - 15t^4 + 10t^3 (clock/tween.ts, the one copy; review CH-08). */
+export { smootherstep };
 
 /** The share of the crossing the old picture has gone by (Mohammad, 22 Nov: "Hepatic artery" twice, both half pale): the new one comes in as the old one is nearly out, never two equal copies. Mirror images:
  *  outWeight(u) = inWeight(1 - u), so a crossing turned round at u carries on from where each picture is, with no jump. At the middle each is 0.27 and together 0.55: nothing blinks, and no frame has two copies above 0.3. */
 export const CROSS_SPAN = 0.8;
-export const inWeight = (u: number): number => easeMove((u - (1 - CROSS_SPAN)) / CROSS_SPAN);
+export const inWeight = (u: number): number => smootherstep((u - (1 - CROSS_SPAN)) / CROSS_SPAN);
 export const outWeight = (u: number): number => inWeight(1 - u);
 
 /** Whether two placements are one spot (the same form and leader, the box within FADE.movePx of where it stood against its dot). */

@@ -3,7 +3,7 @@
 // The same ease serves both directions and every screen (rig.goTo judges the move's two ends only); dive-speeds.test.ts flies it on the real scene on a Mac and an iPhone.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { easeInside, easeMove } from '../src/scene/camera/rig.ts';
+import { easeInside, easeCamera } from '../src/scene/camera/rig.ts';
 
 test('the inside ease starts and ends at rest, never goes back, and is symmetric', () => {
   assert.equal(easeInside(0), 0); assert.equal(easeInside(1), 1);
@@ -15,6 +15,6 @@ test('it is bent more than the cubic and less than the quintic: a peak speed of 
   let peak = 0;
   for (let i = 0; i < 1000; i++) peak = Math.max(peak, (easeInside((i + 1) / 1000) - easeInside(i / 1000)) * 1000);
   assert.ok(peak > 1.6 && peak < 1.8, `peak ${peak}`);
-  assert.ok(easeInside(0.1) < 0.025 && easeInside(0.1) > easeMove(0.1), `first tenth ${easeInside(0.1)}`);
+  assert.ok(easeInside(0.1) < 0.025 && easeInside(0.1) > easeCamera(0.1), `first tenth ${easeInside(0.1)}`);
   assert.ok(easeInside(0.43) - easeInside(0.2) > 0.2, 'the middle is not squeezed');
 });

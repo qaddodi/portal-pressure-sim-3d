@@ -3,7 +3,6 @@
 // own motion (glide.ts): each new state is aimed at, and the shown numbers, the vessel's colours and the brackets ease to it frame by frame.
 // A box too short for the slide card's chart (a paired pane) keeps the 2D copy's compact chart (model.ts), which also writes the words a screen reader gets.
 import { useEffect, useRef, useState } from 'react';
-import { reduced } from '../../a11y/motion.ts';
 import { clock, DOM } from '../../../clock/frame.ts';
 import { latest, onFrame, patient, useEngine } from '../../../engine/index.ts';
 import { Chart, type ChartCtx } from '../../charts/Chart.tsx';
@@ -91,7 +90,7 @@ export function ProfilePane({ plot }: PaneProps) {
     if (old) last.current = keyOf(old);
     if (!inp) { plan.current = null; planKey.current = ''; return { frame: { w: c.w, h, shapes: [], label: 'Pressure profile' }, still: true }; }
     const spans = spansNow(hidden), f0 = Math.max(12, c.type.sm), m = motion.current!, now = clock.now();
-    m.reduce = reduced() || !!c.still;
+    m.reduce = !!c.still;
     let band = bandHeight(c.w, h), f = fitType(c.w, h - band, f0);
     const key = [c.w, h, spans.map(([k, n]) => k + n).join(), inp.goal.v.join(), inp.goal.hvpg, inp.goal.ppg, inp.goal.top, inp.hl?.v.join() ?? '', inp.bf?.v.join() ?? ''].join('|');
     if (key !== planKey.current) {

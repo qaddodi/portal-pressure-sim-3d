@@ -7,6 +7,7 @@
 // Written on the change, never in a frame: the browser's compositor plays the animations, so the one clock is not asked for frames.
 import { glideFrames, cutFrames, rideFrames } from '../treat/card-glide.copied.ts';
 import { D_SURFACE, EASE_ARRIVE } from '../motion.ts';
+import { motionFor } from '../a11y/motion.ts';
 
 type Part = Element | null | undefined;
 export interface GlideOpts {
@@ -24,14 +25,15 @@ export interface GlideOpts {
 const OWNER = new WeakMap<Element, object>();   // (which glide last wrote an element's marks: an older one finishing never takes the newer one's off)
 const animatable = (c: Part): c is HTMLElement => !!c && typeof (c as HTMLElement).animate === 'function';
 
-/** The card `el`, just laid out at `h1` px after `h0`, seen to glide there. Returns its animations (none for a change under 1 px). The caller asks only when motion is on. */
+/** The card `el`, just laid out at `h1` px after `h0`, seen to glide there. Returns its animations (none for a change under 1 px).
+ *  Always asked, Reduce Motion too: there it is the same reveal over D_SMALL (a11y/motion.ts motionFor('resize')), never a step. */
 export function glideHeight(el: Element, h0: number, h1: number, o: GlideOpts = {}): Animation[] {
   const { foot = false, prior = [], ride = [], cut = [], free = [], inline = false, mark = false } = o;
   for (const a of prior) a.cancel?.();
   if (!(h0 > 0) || !(h1 > 0) || Math.abs(h1 - h0) < 1) return [];
   const plate = o.plate !== undefined ? o.plate : el.querySelector(':scope > .sheet-plate');
   const f = glideFrames(h0, h1, foot) as { origin: string; plate: Keyframe[]; words: Keyframe[] | null };
-  const time = { duration: D_SURFACE, easing: EASE_ARRIVE }, out: Animation[] = [], held: HTMLElement[] = [], mine = {};
+  const time = { duration: motionFor('resize', D_SURFACE).ms, easing: EASE_ARRIVE }, out: Animation[] = [], held: HTMLElement[] = [], mine = {};
   const play = (c: HTMLElement, frames: Keyframe[]) => {
     if (inline && typeof frames[0]!.transform === 'string') { c.style.transform = frames[0]!.transform; held.push(c); OWNER.set(c, mine); }
     out.push(c.animate(frames, time));

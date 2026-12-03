@@ -148,7 +148,7 @@ function Item({ k, row, filtered, current, info, open, onInfo, onHover, onPress,
 export function enterCol(col: HTMLElement | null, still: boolean): void {
   if (!col) return;
   if (still) { col.classList.remove('um-in', 'um-in2'); return; }
-  if (reduced()) return;
+  // (Reduce Motion plays it too: its rise is a distance token, 0 there, so it is the fade alone; review A8-01)
   const was = col.classList.contains('um-in');
   col.classList.remove('um-in', 'um-in2'); col.classList.add(was ? 'um-in2' : 'um-in');
 }
@@ -520,12 +520,12 @@ function Beside({ hover, on, panel, make, onEnter, onLeave }: { hover: { k: stri
     const was = g.ready ? g.y : null;
     g.move?.stop(); g.move = null;
     const put = (yy: number) => { el.style.transform = `translate(${x}px, ${yy}px)`; };
-    if (was != null && Math.abs(g.from - y) >= 1 && !reduced()) {
+    if (was != null && Math.abs(g.from - y) >= 1) {
       const a = g.from;
       g.move = glide({ ms: D_FLIP, curve: easeArrive, tag: 'menu-preview', apply: (kk) => { g.from = a + (y - a) * kk; put(g.from); } });
     } else { g.from = y; put(y); }
     g.x = x; g.y = y; g.ready = true;
-    if (h0 && h1 && Math.abs(h0 - h1) >= 1 && !reduced() && cut && cutin) g.size = pvResize(el, cut, cutin, h0, h1, () => { g.size = null; });
+    if (h0 && h1 && Math.abs(h0 - h1) >= 1 && cut && cutin) g.size = pvResize(el, cut, cutin, h0, h1, () => { g.size = null; });
     g.h = h1;
   }, [k, row, panel]);
   useEffect(() => () => { const g = geo.current; g.move?.stop(); g.size?.(); }, []);

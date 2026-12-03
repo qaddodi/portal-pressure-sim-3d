@@ -28,3 +28,33 @@ export const reduced = (): boolean => {
 export const reducedMs = (ms: number, on: boolean = reduced()): number => (on ? Math.min(ms, REDUCED_MOVE_MS) : ms);
 /** A fade's length as Reduce Motion has it: a fade is not motion, so it stays, between D_SMALL and D_SURFACE; never 0. Without Reduce Motion, `ms` itself. */
 export const fadeMs = (ms: number, on: boolean = reduced()): number => (on ? Math.max(D_SMALL, Math.min(ms, D_SURFACE)) : ms);
+
+/**
+ * The Reduce Motion POLICY (review A8-01, 3 Dec): a caller never asks "is it reduced?" to skip a change; it asks how its kind of change runs, and always runs it.
+ *   'fade'    a fade or a colour change (a lens, a theme, a chart blend): it stays a fade, between D_SMALL and D_SURFACE.
+ *   'travel'  something that moves to show a change (a page push, a roll, a card's place): under Reduce Motion it does not travel (`travel` false) and
+ *             cross-fades in place over the fade time instead.
+ *   'resize'  a card or a row that changes height: under Reduce Motion the same reveal over D_SMALL (reduced.css: "a card's glide to a new height is a reveal, kept");
+ *             `travel` false asks a caller that can reveal by a clip alone (a deck card and its plate) to clip rather than scale.
+ *   'settle'  what the hand moved, let go (a sheet, a menu page, the figure's fit): it settles in its short form (REDUCED_MOVE_MS at most); following the hand is not animation.
+ *   'camera'  the camera's glide: its short form, REDUCED_MOVE_MS at most.
+ * `ms` is the time the caller runs with Reduce Motion off. Never 0 for a shown change: nothing pops (owner, 15 Nov 2026).
+ */
+export type MotionKind = 'fade' | 'travel' | 'resize' | 'settle' | 'camera';
+export interface Motion { ms: number; travel: boolean }
+export const motionFor = (kind: MotionKind, ms: number, on: boolean = reduced()): Motion => {
+  if (!on) return { ms, travel: true };
+  switch (kind) {
+    case 'fade': case 'travel': return { ms: fadeMs(ms, true), travel: false };
+    case 'resize': return { ms: D_SMALL, travel: false };
+    default: return { ms: reducedMs(ms, true), travel: true };
+  }
+};
+
+const TRAVEL_KEYS = ['transform', 'translate', 'scale', 'rotate', 'offsetDistance'] as const;
+/** Web Animations keyframes as Reduce Motion has them: every travel property dropped (opacity, colour and time kept), so a WAAPI roll or glide becomes a fade in place.
+ *  The CSS distance tokens never reach WAAPI keyframes, so every WAAPI travel passes through here (review A8-09). Without Reduce Motion the frames are returned as they are. */
+export const stillFrames = (frames: Keyframe[], on: boolean = reduced()): Keyframe[] => {
+  if (!on) return frames;
+  return frames.map((f) => { const c: Keyframe = { ...f }; for (const k of TRAVEL_KEYS) delete (c as Record<string, unknown>)[k]; return c; });
+};

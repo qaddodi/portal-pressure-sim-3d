@@ -6,7 +6,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Chart } from '../charts/Chart.tsx';
 import { clock, DOM } from '../../clock/frame.ts';
-import { Tweened, easeArrive, linear } from '../../clock/tween.ts';
+import { easeArrive, linear } from '../../clock/tween.ts';
+import { Ease } from '../../clock/ease.ts';
 import { I, Icon } from '../shell/icons.tsx';
 import { Button } from '../surface/Button.tsx';
 import { useCase } from './store.ts';
@@ -24,18 +25,21 @@ function CaseStrip({ cv, at, day, h, names, onDrag, onBuilt }: { cv: CaseView; a
   const { v } = cv, stops = useCase((s) => s.stops);
   const axis = useMemo(() => caseAxis(v.marks.map((k) => k.day), v.full), [v]);
   const head = useRef<HTMLDivElement>(null), fill = useRef<HTMLElement>(null), surf = useRef<HTMLDivElement>(null), host = useRef<HTMLDivElement>(null);
-  const pos = useRef<Tweened | null>(null), width = useRef(0), drag = useRef<{ id: number; f: number } | null>(null);
+  const pos = useRef<Ease | null>(null), writer = useRef<(() => void) | null>(null), width = useRef(0), drag = useRef<{ id: number; f: number } | null>(null);
   const travel = useCase((s) => s.phase === 'travel' && !s.paused);
-  useEffect(() => () => { pos.current?.dispose(); }, []);
+  useEffect(() => () => { pos.current?.dispose(); writer.current?.(); }, []);
   // the playhead and the played rail: one fraction, two transforms (case/played.ts), eased to the day (the days running: a short linear step each tick, so it runs on smoothly)
   const glide = (f: number, ms: number, ease = easeArrive) => {
     const el = head.current;
     if (!el) return;
-    const p = (pos.current ??= new Tweened(f, 'case-playhead', clock, DOM));
+    const p = (pos.current ??= new Ease(f, 'case-playhead', undefined, undefined, DOM));
     const apply = () => { el.style.transform = headTransform(p.value); if (fill.current) fill.current.style.transform = fillTransform(p.value); };
     if (!p.moving && Math.abs(p.value - f) < 1e-4) { apply(); return; }
+    // (one writer at a time: a new day while the playhead still glides takes over the writer, so none is left on the clock)
+    writer.current?.();
     const off = clock.on('tween', apply, 5, { name: 'CaseBar' });
-    p.to(f, { ms, ease, done: () => { apply(); off(); } });
+    writer.current = off;
+    p.to(f, { ms, curve: ease, done: () => { apply(); off(); if (writer.current === off) writer.current = null; } });
   };
   useLayoutEffect(() => { if (!drag.current) glide(axis.frac(day), travel ? 170 : 420, travel ? linear : easeArrive); }, [axis, day, travel]);
   useEffect(() => {

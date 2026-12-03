@@ -25,7 +25,7 @@ import { stentControls } from './stent-controls.copied.ts';
 import { EDITOR_ROWS, CAPTION, LUMEN, lumLo, mm1, rowValue, tileWords } from './stent-rows.copied.ts';
 import { VESSEL_KEYS } from './vessel-keys.copied.ts';
 import { SliderRow } from '../../controls/SliderRow.tsx';
-import { reduced } from '../../a11y/motion.ts';
+import { motionFor, stillFrames } from '../../a11y/motion.ts';
 import { Icon } from '../../shell/icons.tsx';
 
 
@@ -125,12 +125,13 @@ export function StentEditor({ id, lead = false }: StentEditorProps) {
     for (const a of anims.current) a.cancel();
     anims.current = [];
     const old = tops.current, panelOf = (rid: string) => (rid ? root.current?.querySelector(`.sr-item[data-row="${rid}"] > .sr-panel`) ?? null : null), out = panelOf(leaving);
-    if (reduced() || typeof Element.prototype.animate !== 'function') { old.clear(); setLeaving(''); return; }
-    const move = { duration: D_SURFACE, easing: EASE_ARRIVE };
+    if (typeof Element.prototype.animate !== 'function') { old.clear(); setLeaving(''); return; }
+    // (Reduce Motion: the same reveal, shorter, and the editor fades without its rise: a11y/motion.ts, never a step)
+    const move = { duration: motionFor('resize', D_SURFACE).ms, easing: EASE_ARRIVE };
     for (const [el, y0] of old) { const dy = y0 - topOf(el); if (Math.abs(dy) > 0.5) anims.current.push(el.animate([{ transform: `translateY(${dy.toFixed(1)}px)` }, { transform: 'none' }], move)); }
     old.clear();
     const inn = panelOf(open);
-    if (inn) anims.current.push(inn.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: D_SMALL, easing: EASE_ARRIVE, delay: D_SMALL * 0.4, fill: 'backwards' }));
+    if (inn) anims.current.push(inn.animate(stillFrames([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }]), { duration: D_SMALL, easing: EASE_ARRIVE, delay: D_SMALL * 0.4, fill: 'backwards' }));
     if (out) {
       const a = out.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D_SMALL * 0.7, easing: EASE_ARRIVE, fill: 'forwards' });
       anims.current.push(a);

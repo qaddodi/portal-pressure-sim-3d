@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { createClock, DOM, MOTION_HITCH_MS, type Env } from '../src/clock/frame.ts';
-import { Tweened } from '../src/clock/tween.ts';
+import { Ease } from '../src/clock/ease.ts';
 import { lintFiles } from '../scripts/lint-rules.mjs';
 
 function fake() {
@@ -224,19 +224,19 @@ test('a gap the clock chose itself (24 ambient frames a second) is not counted a
   on = false; for (let i = 0; i < 10; i++) f.tick();
 });
 
-// The inverse (12-prong review P10-02, 3 Dec): page-only motion asks for page frames only. A Tweened made for the page glides without drawing the 3D; and no file under src/ui that does not reach
+// The inverse (12-prong review P10-02, 3 Dec): page-only motion asks for page frames only. An Ease made for the page glides without drawing the 3D; and no file under src/ui that does not reach
 // the scene
 // asks for the figure (lint rule page-ask-without-dom: the scope view during a bleed, the Tests swap, the HVPG tool, the readouts' rolls, the case playhead and the chart's glides each redrew the 3D).
-test('a Tweened for the page (a playhead, a chart glide) glides and lands without drawing the figure; one left at the default draws it', () => {
+test('an Ease for the page (a playhead, a chart glide) glides and lands without drawing the figure; one left at the default draws it', () => {
   const { f, c, draws, frames } = rig();
-  const v = new Tweened(0, 'case-playhead', c, DOM);
+  const v = new Ease(0, 'case-playhead', undefined, c, DOM);
   v.to(1, { ms: 100 });
   for (let i = 0; i < 10; i++) f.tick();
   assert.equal(v.value, 1); assert.equal(v.moving, false);
   assert.ok(frames() >= 6, `it ran (${frames()} frames)`); assert.equal(draws(), 0, 'no figure frame');
   v.to(2, { ms: 0 }); f.tick();
   assert.equal(draws(), 0, 'a jump asks for the page too');
-  const w = new Tweened(0, 'camera-ease', c); w.to(1, { ms: 50 });
+  const w = new Ease(0, 'camera-ease', undefined, c); w.to(1, { ms: 50 });
   for (let i = 0; i < 6; i++) f.tick();
   assert.ok(draws() >= 3, 'the default is the figure');
 });

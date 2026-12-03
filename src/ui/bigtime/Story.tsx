@@ -24,7 +24,7 @@ import { PANEL_TICK_MS } from '../surface/motion.ts';
 import { useCase } from '../case/store.ts';
 import { playCase, showInCase } from '../case/doors.ts';
 import { ActionRow, Button } from '../surface/Button.tsx';
-import { Fade } from '../fade.tsx';
+import { Fade, useLast } from '../fade.tsx';
 import { useBig } from './store.ts';
 import { leaveChart, momentFor } from './story-pins.ts';
 import { BT } from './words.ts';
@@ -75,13 +75,15 @@ const frameOf = (es: readonly Entry[], ids: readonly number[]): Entry | null => 
 
 function Acts({ m, here }: { m: Moment; here: boolean }) {
   const es = timeline.entries(), go = goOf(es, m.ids), pin = frameOf(es, m.ids);
+  const pinShown = useLast(pin);   // (the comparison fading out keeps its words)
   if (here) return <div className="hs-acts"><span className="hs-here">{STORY.onFigure}</span>{pin && <Compare e={pin} />}</div>;
   if (go < 0 && !pin) return null;
   return (
     <div className="hs-acts">
       {/* (while a case plays, the figure goes to that moment's stop and the case waits there: case/doors.ts) */}
-      {go >= 0 && <button type="button" className="hs-go" onClick={() => { leaveChart(); if (!showInCase(go, m.day)) timeline.goTo(go); }}>{STORY.show}</button>}
-      {pin && <Compare e={pin} />}
+      {/* (both come and go by the one fade, never mounted in one frame: review A8-05) */}
+      <Fade on={go >= 0} axis="x"><button type="button" className="hs-go" onClick={() => { leaveChart(); if (go >= 0 && !showInCase(go, m.day)) timeline.goTo(go); }}>{STORY.show}</button></Fade>
+      <Fade on={!!pin} as="div" axis="y">{pinShown && <Compare e={pinShown} />}</Fade>
     </div>
   );
 }
@@ -160,7 +162,7 @@ function ChapterBlock({ c, v, first, n0, aheadAt }: { c: Chapter; v: View; first
         const key = momentKey(m);
         return (
           <div key={key} className="hs-slot" data-first={first && k === 0 || undefined}>
-            {aheadAt === key && <div className="hs-ahead">{STORY.ahead}</div>}
+            <Fade on={aheadAt === key} as="div" axis="y" className="hs-ahead">{STORY.ahead}</Fade>
             <MomentCard m={m} v={v} n={n0 + k} here={key === v.here} />
           </div>
         );

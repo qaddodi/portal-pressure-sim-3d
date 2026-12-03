@@ -21,7 +21,7 @@ export interface Shunting { src: string; only: string | null; targets: ReadonlyM
 export const useShunting = create<{ now: Shunting | null }>(() => ({ now: null }));
 
 let release: (() => void)[] = [];
-function end(): void { for (const f of release) f(); release = []; useShunting.setState({ now: null }); clearLayer('tool'); sceneApi.shunt.guide(null, 0, 0, ''); sceneApi.shunt.hover(null); }
+function end(): void { for (const f of release) f(); release = []; useShunting.setState({ now: null }); clearLayer('tool'); sceneApi.shunt.guide(null, 0, 0, ''); }
 
 /** Call the shunt off (Esc, Cancel, a tap on nothing): the vessel it started from is selected again, as 2D leaves it. */
 export function cancelShunt(silent = false): void {
@@ -44,7 +44,7 @@ function drop(id: string): void {
 }
 
 /** While a shunt waits (2D stage-hover.js shuntMove): a dashed line from the vessel it starts at follows the pointer, in the accent colour and in the danger colour over a vessel it cannot join; the target under the pointer
- *  stands out and its name for the shunt it would make ("Distal splenorenal shunt") follows the pointer. Written once a frame by the clock, in transforms and opacity only (the line is drawn by the scene). */
+ *  is named: its name for the shunt it would make ("Distal splenorenal shunt") follows the pointer. Written once a frame by the clock, in transforms and opacity only (the line is drawn by the scene). */
 function aim(src: string, targets: ReadonlyMap<string, ShuntRule>): () => void {
   if (typeof document === 'undefined') return () => undefined;
   const tip = document.createElement('div');
@@ -54,7 +54,7 @@ function aim(src: string, targets: ReadonlyMap<string, ShuntRule>): () => void {
   document.body.append(tip);
   const cs = getComputedStyle(document.documentElement), look = LOOKS[(document.documentElement.dataset.look as LookId) in LOOKS ? (document.documentElement.dataset.look as LookId) : 'light'],   // (a token the page has not set yet falls back to the look's own, never a fixed blue or red)
     accent = cs.getPropertyValue('--accent').trim() || look.accent, danger = cs.getPropertyValue('--danger').trim() || look.danger;
-  let at: { x: number; y: number } | null = null, hover: string | null = null, word = '', done = '';
+  let at: { x: number; y: number } | null = null, word = '', done = '';
   const move = (e: PointerEvent) => { if (isFinger(e.pointerType)) return; at = { x: e.clientX, y: e.clientY }; clock.invalidate('shunt-aim'); };
   const leave = () => { at = null; clock.invalidate('shunt-aim'); };
   window.addEventListener('pointermove', move, true);
@@ -63,9 +63,8 @@ function aim(src: string, targets: ReadonlyMap<string, ShuntRule>): () => void {
     const key = at ? `${Math.round(at.x)}|${Math.round(at.y)}` : '';
     if (key === done) return;   // (nothing moved: nothing is asked for, so the figure rests)
     done = key;
-    if (!at) { sceneApi.shunt.guide(null, 0, 0, ''); if (hover) { hover = null; sceneApi.shunt.hover(null); } tip.style.opacity = '0'; return; }
+    if (!at) { sceneApi.shunt.guide(null, 0, 0, ''); tip.style.opacity = '0'; return; }
     const over = sceneApi.shunt.vesselAt(at.x, at.y), ok = over != null && targets.has(over), bad = over != null && !ok && over !== src;
-    if ((ok ? over : null) !== hover) { hover = ok ? over : null; sceneApi.shunt.hover(hover); }
     sceneApi.shunt.guide(src, at.x, at.y, bad ? danger : accent);
     if (ok) { const l = targets.get(over!)!.label; if (l !== word) { word = l; tip.textContent = l; } tip.style.opacity = '1'; } else tip.style.opacity = '0';
     tip.style.transform = `translate3d(${Math.round(at.x + 14)}px, ${Math.round(at.y - 30)}px, 0)`;

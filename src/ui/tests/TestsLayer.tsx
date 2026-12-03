@@ -43,7 +43,6 @@ import { runSegGlide } from '../treat/seg-glide.copied.ts';
 // @ts-ignore plain JS copied from the 2D app
 import { handOver } from './copied/hand-over.copied.js';
 import { D_FLIP, EASE_IN } from '../motion.ts';
-import { reduced } from '../a11y/motion.ts';
 import { M } from '../shell/metrics.ts';
 import { topBarH } from '../shell/room.ts';
 import { useCaseBarUp } from '../case/room.ts';
@@ -252,7 +251,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
     // (Half to Full and back; from Peek the grab bar brings it up to Half: surface/sheet-stops.ts grabStep)
     const n = SIZE_OF[grabStep(DETENT_OF[g.sheetSize])] as 0 | 1, h0 = g.h;
     glideFigures(cardRef.current, () => flushSync(() => useTests.getState().setSheetSize(n)));
-    if (!reduced()) easeBack(pos, g.stops[n] - h0, 'tests-pull');
+    easeBack(pos, g.stops[n] - h0, 'tests-pull');
   };
   // the divider: the card's width on a sideways phone, its height on a sheet that is not over the thumb dock
   useEffect(() => {

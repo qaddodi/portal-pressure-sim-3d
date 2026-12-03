@@ -1,6 +1,9 @@
+import { REDUCED_MOVE_MS, reducedMs } from '../../ui/a11y/motion.ts';
+/** About how long Fit's turn home takes to settle at its own pace (camera/rig.ts orbitHome: under a thousandth of a radian in about 1.3 s). */
+const ORBIT_HOME_SETTLE_MS = 1300;
 import { ORBIT_PER_PX, dragToOrbit, wrapTurn, dragToPitch, orbitHome } from '../camera/rig.ts';
 import { ORBIT_LIMIT } from '../camera/shots.ts';
-import { CAM_MS_MAX, type View, carried, camMs, createGlideTracker, easeMove, lerpView, springSlope } from './ease.ts';
+import { CAM_MS_MAX, type View, carried, camMs, createGlideTracker, easeCamera, lerpView, springSlope } from './ease.ts';
 import { FLICK, runFlick } from './flick.ts';
 import {
   FIT_K, IDENTITY, K_MAX, K_MIN, type Pt, type Rect, anchorAt, clamp, hardPan, homePan, limitK, panFor, restingView, sameView, softK, softPan, unsoftPan, zoomAbout,
@@ -170,14 +173,16 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     const from = { ...host.hand() };
     animGoal = { ...to };
     if (sameView(from, to)) { host.setHand({ ...to }); return; }
-    const dur = ms ?? camMs(from, to, env.viewport().w, CAM_MS_MAX);
-    if (env.reduceMotion() || dur <= 0) { host.setHand({ ...to }); return; }
-    const c0 = springSlope(v0, from, to, env.viewport().w, dur);
+    const full = ms ?? camMs(from, to, env.viewport().w, CAM_MS_MAX);
+    if (full <= 0) { host.setHand({ ...to }); return; }
+    // (Reduce Motion: the camera's short form, as the rig's glide has it (a11y/motion.ts motionFor('camera'), REDUCED_MOVE_MS), never a jump: one answer for one kind of move, review A8-01)
+    const reduce = env.reduceMotion(), dur = reduce ? reducedMs(full, true) : full;
+    const c0 = reduce ? 0 : springSlope(v0, from, to, env.viewport().w, dur);
     const t0 = env.now(), cur: View = { k: 1, x: 0, y: 0 };
     const step = (now: number) => {
       animId = 0;
       const raw = clamp((now - t0) / dur, 0, 1);
-      host.setHand(lerpView(from, to, carried(easeMove(raw), raw, c0), cur));
+      host.setHand(lerpView(from, to, carried(easeCamera(raw), raw, c0), cur));
       if (raw < 1) animId = env.ask(step);
       else { host.setHand({ ...to }); fit = null; }
     };
@@ -251,13 +256,14 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     if (host.holdTurn?.()) return;   // (the inspector holds the turn: only its own Reset brings it home)
     const o0 = wrapTurn(host.orbit()), p0 = host.orbitPitch?.() ?? 0;
     if (o0 === 0 && p0 === 0) return;
-    if (env.reduceMotion()) { host.setOrbit(0); host.setOrbitPitch?.(0); return; }
+    // (Reduce Motion: the same critically damped return in the camera's short form (it settles in REDUCED_MOVE_MS, not about 1.3 s), never a jump: review A8-01)
+    const pace = env.reduceMotion() ? ORBIT_HOME_SETTLE_MS / REDUCED_MOVE_MS : 1;
     const t0 = env.now();
     let last = o0, lastP = p0;
     const step = (now: number) => {
       homeId = 0;
       if (host.orbit() !== last || (host.orbitPitch?.() ?? 0) !== lastP) return;   // something else moved the turn (a new shot eases it home itself): not ours to carry on
-      const o = orbitHome(o0, now - t0), p = orbitHome(p0, now - t0);
+      const o = orbitHome(o0, (now - t0) * pace), p = orbitHome(p0, (now - t0) * pace);
       if (Math.abs(o) < 1e-4 && Math.abs(p) < 1e-4) { host.setOrbit(0); host.setOrbitPitch?.(0); return; }
       host.setOrbit(o); host.setOrbitPitch?.(p); last = host.orbit(); lastP = host.orbitPitch?.() ?? 0;
       homeId = env.ask(step);

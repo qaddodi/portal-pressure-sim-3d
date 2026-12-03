@@ -75,7 +75,8 @@ function walk(i: number, fromDay: number, ms?: number): void {
   clearLeg();
   const s = useCase.getState(), stop = s.stops[i]!;
   const days = Math.max(0, Math.round(stop.day - fromDay));
-  if (!days || reduced()) { showShot(stop.shot); land(i, !reduced()); return; }
+  // (Reduce Motion leaves out the time-lapse's travel but still eases the patient to the stop's numbers: never put in place in one frame, review A8-01)
+  if (!days || reduced()) { showShot(stop.shot); land(i, true); return; }
   const len = ms ?? legMs(days), now = clock.now();
   follow(true);
   // (at least a day a second: the worker runs whole days only at that speed or more; a one-day leg is then done early, and the landing still waits for the leg's time)

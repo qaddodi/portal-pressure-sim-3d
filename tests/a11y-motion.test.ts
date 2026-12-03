@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { lintFiles, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion } from '../scripts/lint-rules.mjs';
-import { reduced, reducedOn, reducedMql, fadeMs, D_SMALL, D_SURFACE } from '../src/ui/a11y/motion.ts';
+import { reduced, reducedOn, reducedMql, fadeMs, motionFor, stillFrames, REDUCED_MOVE_MS, D_SMALL, D_SURFACE, type MotionKind } from '../src/ui/a11y/motion.ts';
 
 const walk = (dir: string, ext: RegExp, out: Array<{ path: string; text: string }> = []): Array<{ path: string; text: string }> => {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -72,4 +72,21 @@ test('the one fade (fade.css) has no reduced-motion override, and the policy for
   const fade = readFileSync('src/ui/fade.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(!fade.includes("prefers-reduced-motion"));
   for (const ms of [0, 1, 120, 240, 420, 5000]) { const f = fadeMs(ms, true); assert.ok(f >= D_SMALL && f <= D_SURFACE && f > 0, `${ms} -> ${f}`); }
+});
+
+// The one policy (review A8-01): under Reduce Motion every kind still takes time (never 0, nothing lands at once), only travel is taken away, and no WAAPI frame
+// keeps a transform. Off, every kind is untouched.
+test('motionFor: under Reduce Motion nothing lands at once and only travel goes', () => {
+  const kinds: MotionKind[] = ['fade', 'travel', 'resize', 'settle', 'camera'];
+  for (const k of kinds) for (const ms of [120, 240, 420, 900, 2400]) {
+    assert.deepEqual(motionFor(k, ms, false), { ms, travel: true }, `${k} ${ms} off`);
+    const m = motionFor(k, ms, true);
+    assert.ok(m.ms >= Math.min(ms, D_SMALL) && m.ms > 0, `${k} ${ms}: ${m.ms} ms under Reduce Motion`);
+    assert.ok(m.ms <= Math.max(D_SURFACE, REDUCED_MOVE_MS), `${k} ${ms}: short form`);
+    if (k === 'fade' || k === 'travel' || k === 'resize') assert.equal(m.travel, false, `${k} travels under Reduce Motion`);
+  }
+  const frames: Keyframe[] = [{ opacity: 0, transform: 'translateY(8px)', scale: '0.9' }, { opacity: 1, transform: 'none', translate: '0' }];
+  const still = stillFrames(frames, true);
+  assert.deepEqual(still, [{ opacity: 0 }, { opacity: 1 }]);
+  assert.deepEqual(stillFrames(frames, false), frames);
 });

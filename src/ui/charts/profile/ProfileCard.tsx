@@ -13,7 +13,6 @@ import { useUi } from '../../ui-store.ts';
 import { layoutOf, isSideways } from '../../layout/rules2d.ts';
 import { pzhOf } from '../../layout/plan.ts';
 import { profileInputs } from './data.ts';
-import { reduced } from '../../a11y/motion.ts';
 import '../charts.css';
 
 export interface ProfileCardProps {
@@ -92,7 +91,7 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
     if (!inp) { plan.current = null; planKey.current = ''; return pendingFrame(`profile|${cellKey}`, c.w, waitH, '', c); }
     const m = motion.current!, now = clock.now();
     // (on paper the chart stands at rest: its red blocks in, its numbers at their goal, nothing mid-fade)
-    m.reduce = reduced() || !!c.still;
+    m.reduce = !!c.still;
     const key = [c.w, f, own ?? '', cellKey, spans.map(([k]) => k).join(), fromLabel, inp.goal.v.join(), inp.goal.hvpg, inp.goal.ppg, inp.goal.eus, inp.goal.top, inp.hl?.v.join() ?? '', inp.bf?.v.join() ?? ''].join('|');
     if (key !== planKey.current) {
       planKey.current = key;

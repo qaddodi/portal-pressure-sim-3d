@@ -105,15 +105,27 @@ and no card is taller than the screen.
 
 One clock drives everything, in this order: engine frame, tweens, camera, render, tag positions.
 
+The times and curves live in one place, `src/ui/motion.ts` (D_FLIP 120, D_SMALL 240, D_SURFACE 420; CARD_OUT_MS 340, CARD_IN_MS 520; EASE_ARRIVE, EASE_MOVE, EASE_IN, EASE_RAIL),
+with `tokens.css` and `shell/global.css` as their CSS face; the camera's times are its one timing table, `src/scene/camera/slide-time.ts`. This table names them; it types no number of its own.
+
 | Move | Time | Curve | Notes |
 |---|---|---|---|
-| Camera shot to shot | 950 ms | ease in-out cubic | Straight from any view to any view; may overlap card moves (18 Nov rule) |
-| Card enters | 280 ms | ease out (0.2, 0.7, 0.2, 1) | Rises 12 to 28 px and fades in; only transform and opacity |
-| Wallet swap | 280 ms | same | The leaving card drops and fades; the strip text swaps |
-| Tags during a camera move | Fade out, back in 180 ms after landing | linear fade | Labels fade between spots, never slide |
-| Number change | 0.4 s roll | as today | One roll time app-wide |
+| Camera, a slide or a step | `slide-time.ts` guided, 800 to 1400 ms by reach | `easeCamera` (the quintic smootherstep) | A dive takes the one dive speed; a hand's move 480 to 900 ms |
+| Camera, a room change from rest | ROOM_MS = CARD_IN_MS (520 ms) | `easeCamera` | Lands with the card that opened (review A8-14) |
+| Card leaves / arrives or moves place | CARD_OUT_MS 340 / CARD_IN_MS 520 (`--d-card-in`) | EASE_RAIL | The owner's 340/520 (HUMANIZED-DESIGN §2): transform and opacity only |
+| Card height glide | D_SURFACE 420 | EASE_ARRIVE | A reveal: clip on the card, the plate scaled |
+| Lens change | LENS_MS 420 | in-out cubic | One fade for every view (`scene/lenses/fade.ts`) |
+| Chart's new numbers | D_SMALL 240 | EASE_ARRIVE | `charts/painter.ts` CHART_BLEND_MS |
+| Tags during a camera move | `scene/labels/alpha.ts` | the crossing weights (smootherstep) | Labels fade between spots, never slide |
+| Number change | 0.4 s roll (`--d-roll`) | EASE_ARRIVE | One roll time app-wide |
 | Flow marks | Engine speed | constant | Never backward unless flow reverses |
 | Idle | Nothing drawn | | Rendering stops when nothing moves |
+
+**One stall rule.** A stalled frame counts at most MOTION_HITCH_MS of motion (`f.motionDt`, or `clock.motionAt()` for a move that reads its progress from a start time): every timed
+ease (`Ease`, the lens fade, the menu glide, the chart blend, the card rail) pauses where it stood and never jumps.
+
+**Reduce Motion** (`src/ui/a11y/motion.ts` `motionFor`): nothing is skipped. A fade stays a fade (240 to 420 ms); a move that travels becomes a fade in place; a height change keeps a short
+clip-only reveal (D_SMALL); what the hand moved settles, and the camera glides, in the short form (REDUCED_MOVE_MS, 300 ms). WAAPI travel goes through `stillFrames`.
 
 ## 8. Layout and the camera
 

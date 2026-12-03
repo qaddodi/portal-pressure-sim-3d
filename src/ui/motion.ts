@@ -19,6 +19,10 @@ export const EASE_ARRIVE = 'cubic-bezier(.2, .8, .2, 1)';
 export const EASE_MOVE = 'cubic-bezier(.5, 0, .5, 1)';
 /** = tokens.css --ease-in. */
 export const EASE_IN = 'cubic-bezier(.4, 0, 1, 1)';
+/** The card's two times (HUMANIZED-DESIGN §2, the owner's 340/520; review A8-11): every card leaves in CARD_OUT_MS and arrives or moves to a new place in CARD_IN_MS,
+ *  on the rail and in CSS (--d-card-in, shell/global.css). cards/rail.ts OUT_MS and IN_MS are these. */
+export const CARD_OUT_MS = 340;
+export const CARD_IN_MS = 520;
 /** own pace: the card rail's curve (2D's rail: old cards ride out, new ones come in; cards/rail.ts easeRail is the same curve as a function). */
 export const EASE_RAIL = 'cubic-bezier(.32, .72, 0, 1)';
 /** own pace: a frame or two on top of a leave's CSS time before its element is unmounted, so the leave is never cut short by the unmount. */

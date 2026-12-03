@@ -43,8 +43,6 @@ export const DEFAULT_RANGE: HighlightRange = { ahead: 0, behind: 0 };
 export const END_FADE = 0.25;
 /** The picked outline's extra width over the vessel's own line, CSS px: none (it was 1.6, then 0.8: "instead of an outline, make it a glow", 20 Nov; the glow is glow.ts). */
 export const HI_PX = 0;
-/** How much stronger the glow of a shunt's target is while the pointer is over it (2D shuntGlow: stronger and wider). It is the glow only: a picked vessel's tube is never grown (the old 0.012 `inflate` lift widened the mesh but not the lumen, so the ink filled the difference: the thick dark bands along a picked vein's walls, ending square at each piece, 20 Nov). */
-export const HOVER_GLOW = 0.7;
 /** Fade in and out of the outline, ms. */
 export const HIGHLIGHT_FADE_MS = 180;
 /** The share of the glow still shown at `t` of the Circuit's change (eased, circuit.t): whole at rest, gone by the change's first 15 %, a smoothstep between (the glow lies along the body's course, which the change leaves). */
@@ -112,7 +110,7 @@ export function outlineStrength(spec: HighlightSpec, arc: number, length: number
 /** Moves `v` toward `goal` by at most `step`, landing on it exactly. */
 const approach = (v: number, goal: number, step: number): number => (Math.abs(goal - v) <= step ? goal : v + Math.sign(goal - v) * step);
 
-interface Track { obj: CelObject; on: number; target: number; boost: number; boostTarget: number; spec: HighlightSpec | null }
+interface Track { obj: CelObject; on: number; target: number; spec: HighlightSpec | null }
 
 /** Applies a pick to the vessel objects and fades it in and out. `step` returns true while anything is still moving, so the clock keeps
  *  asking for frames and goes quiet afterwards (nothing is drawn when nothing moves). */
@@ -148,7 +146,7 @@ export class Highlight {
     const id = o.edge.id;
     this.edges = this.edges.filter((e) => e.id !== id);
     this.edges.push({ id, from: o.edge.from, to: o.edge.to, length: o.edge.length });
-    this.tracks.set(id, { obj: o, on: 0, target: 0, boost: 0, boostTarget: 0, spec: null });
+    this.tracks.set(id, { obj: o, on: 0, target: 0, spec: null });
     const u = o.ink.uniforms;
     u.hiAhead.value = this.range.ahead;
     u.hiBehind.value = this.range.behind;
@@ -196,7 +194,6 @@ export class Highlight {
     const spec = this.picked && this.tracks.has(this.picked) ? computeHighlight(this.group(this.picked), this.edges, this.range) : new Map<string, HighlightSpec>();
     for (const s of spec.values()) if (s.fade === undefined) s.fade = 1;   // (the pick's uniforms as they always were: a spec with no fade wrote 1)
     this.baseSpec = spec;
-    for (const t of this.tracks.values()) t.boostTarget = 0;
     this.apply();
     this.tellPicked(was);
   }
@@ -211,7 +208,6 @@ export class Highlight {
     const spec = new Map<string, HighlightSpec>();
     for (const eid of this.tracks.keys()) if (hosts.has(this.hostOf.get(eid) ?? eid)) spec.set(eid, { dir: 0, offset: 0, start: HI_NONE, end: HI_NONE });
     this.baseSpec = spec;
-    for (const t of this.tracks.values()) t.boostTarget = 0;
     this.apply();
   }
 
@@ -230,12 +226,6 @@ export class Highlight {
     this.apply();
   }
 
-  /** The shunt's target under the pointer (the lit ones stay lit): its glow is stronger (2D shuntGlow); null lets it go. */
-  setHover(id: string | null): void {
-    const host = id ? (this.hostOf.get(id) ?? id) : null;
-    for (const [eid, t] of this.tracks) if (t.target === 1) t.boostTarget = host != null && (this.hostOf.get(eid) ?? eid) === host ? 1 : 0;
-  }
-
   /** All the pieces of the vein a picked piece belongs to. */
   private group(id: string): string[] {
     const host = this.hostOf.get(id) ?? id;
@@ -246,13 +236,11 @@ export class Highlight {
     const k = Math.min(1, dtMs / HIGHLIGHT_FADE_MS); // linear: the full fade takes HIGHLIGHT_FADE_MS
     let moving = false, glowing = false;
     for (const t of this.tracks.values()) {
-      if (t.on !== t.target || t.boost !== t.boostTarget) {
+      if (t.on !== t.target) {
         t.on = approach(t.on, t.target, k);
-        t.boost = approach(t.boost, t.boostTarget, k);
         moving = true;
       }
       t.obj.ink.uniforms.hiOn.value = t.on;
-      if (t.obj.toon.uniforms.glowK) t.obj.toon.uniforms.glowK.value = 1 + HOVER_GLOW * t.boost * t.boost * (3 - 2 * t.boost);   // (the shunt target under the pointer: a stronger glow, eased)
       this.glow(t);
       if (t.obj.glowMesh?.visible) glowing = true;
     }

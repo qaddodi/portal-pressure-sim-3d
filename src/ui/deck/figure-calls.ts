@@ -38,7 +38,7 @@ export interface FigureCalls {
   /** The organ layer's ids to outline. */
   pins: string[];
   normalSpleen: boolean;
-  /** Vessels that stand out whole (a spotlight). */
+  /** Vessels lit with the pick's glow: none on a slide (owner ruling Q14, 3 Dec: a slide's vessel glows became callouts). The field stays for the intent's lit set. */
   marked: string[];
   res: ResKey[];
   caudate: boolean;
@@ -108,10 +108,13 @@ export const isStentWord = (t: string): boolean => /^\s*((covered|bare|bare-meta
 export function figureCalls(plan: FigurePlan, r: Reads = {}): FigureCalls {
   const fp = r.fp ?? null, notDrawn: string[] = [];
   // named vessels: the glow's (each at its own moment), the note marks' pointers are in it already
-  const named = plan.glow.map((g) => ({ id: g.id, at: g.at })).filter((g) => NETWORK_BY_ID.has(g.id));
+  // (a slide never lights a vessel with a halo: owner ruling Q14, 3 Dec, docs/approved/organ-glow.md. A vessel its `glow` or its spotlight names is NAMED: its flow marks,
+  //  its label and the step numbers call it out; the organ glow is the one glow a slide keeps)
+  const named = [...plan.glow.map((g) => ({ id: g.id, at: g.at })), ...(plan.spot?.edges ?? []).map((id) => ({ id, at: 0 }))]
+    .filter((g, i, all) => NETWORK_BY_ID.has(g.id) && all.findIndex((x) => x.id === g.id) === i);
   // outlined organs: the glow's and the terms', the spotlight's, the lapse's glow
   const pins = [...new Set([...pinsOf(plan.organs), ...pinsOf(plan.spot?.organs ?? []), ...pinsOf(plan.lapseGlow)])];
-  const marked = plan.spot?.edges ?? [];
+  const marked: string[] = [];
   const cards: FigCard[] = [];
 
   // marks: a vessel's, or an organ's

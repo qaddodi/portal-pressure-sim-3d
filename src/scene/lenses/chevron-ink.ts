@@ -32,7 +32,7 @@ export class ChevronInk {
   /** What the shader is shown, 0 dark ink .. 1 cream. */
   private readonly shown = new Float32Array(NE);
   private readonly seeded = new Uint8Array(NE);
-  /** True when motion is reduced: a change lands at once. */
+  /** True: a change lands at once (a test's own switch; Reduce Motion keeps the ease: a colour change is a fade, a11y/motion.ts). */
   instant = false;
 
   /** Runs the latch for every vessel the lens colours. Returns true when a latch changed (the shown values now move). */

@@ -7,7 +7,7 @@
   --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px);
   /* The motion scale is 2D's (styles/tokens.css: --d-flip, --d-small, --d-surface, --ease-arrive, --ease-move, --ease-in; src/ui/motion.ts is its TS copy), never retyped here. These are the 3D-only times that are
      deliberately their own pace (tokens.css: a scene that teaches has its own pace and says so), each used by more than one rule and named once. tests/ui-vocabulary.test.ts holds this. */
-  --d-card-in: 280ms;   /* own pace: a card, the wallet and a pushed page arriving (tween.ts MOTION.cardInMs) */
+  --d-card-in: 520ms;   /* a card arriving or moving to its new place: the owner's 340/520 card time (HUMANIZED-DESIGN §2; ui/motion.ts CARD_IN_MS) */
   --d-roll: 400ms;      /* own pace: a number rolling to its new value (tween.ts MOTION.rollMs) */
   --d-look: 320ms;      /* own pace: a change of look cross-fading the whole page */
   --d-spin: 1.1s;       /* own pace: a waiting spinner's one turn (2D's 1.1 s: the dock's, the card cover's, the look tiles', Endoscopy's) */
@@ -47,11 +47,12 @@ input, textarea, [contenteditable=""], [contenteditable="true"], .selectable { -
 .stage-root canvas { touch-action: none; -webkit-user-select: none; user-select: none; }
 button { font: inherit; color: inherit; }
 
-/* A change of look cross-fades the whole page and the figure (looks/glide.ts): the View Transition's one group, eased. Reduce Motion never starts it.
+/* A change of look cross-fades the whole page and the figure (looks/glide.ts): the View Transition's one group, eased (Reduce Motion too: a fade is not travel, a11y/motion.ts).
    --d-look is the ONE time of the fade (the group, both pictures, the fallback below, GLIDE_MS). The copied 2D stylesheet (styles/app-02-controls.css, never edited) also times these pictures at --d-surface;
    `html::` outranks its bare rule, so it can no longer finish at another moment than the group. */
 html::view-transition-group(root) { animation-duration: var(--d-look); animation-timing-function: var(--ease-move); }
-html::view-transition-old(root), html::view-transition-new(root) { animation-duration: var(--d-look); animation-timing-function: var(--ease-move); mix-blend-mode: normal; }
+/* (the root pair keeps the browser's plus-lighter blend, so two half-faded pictures add to one whole: no dip mid-fade, A8-19) */
+html::view-transition-old(root), html::view-transition-new(root) { animation-duration: var(--d-look); animation-timing-function: var(--ease-move); }
 /* (where there is no View Transition the page's own colours ease) */
 :where(html.look-glide *, html.look-glide *::before, html.look-glide *::after) { transition: background-color var(--d-look) var(--ease-move), color var(--d-look) var(--ease-move), border-color var(--d-look) var(--ease-move), fill var(--d-look) var(--ease-move), stroke var(--d-look) var(--ease-move), box-shadow var(--d-look) var(--ease-move); }   /* (zero weight and no !important: an element that has its own transition list keeps it, so a slide or a fade in flight is not turned into a snap when the look changes) */
 

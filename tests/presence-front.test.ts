@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 
 const { SEGMENT_OF, NETWORK_BY_ID } = await import('../src/scene/vessels/network.ts');
 const { PresenceTracks, frontsOf, PRESENCE_TIMES } = await import('../src/scene/vessels/presence-track.ts');
-const { easeMove } = await import('../src/scene/gesture/ease.ts');
+const { easeCamera } = await import('../src/scene/gesture/ease.ts');
 
 type Obj = { edge: { id: string }; group: { visible: boolean }; reveal: number; setDotted(d: boolean): void; setReveal(r: number): void };
 const fake = (id: string): Obj => ({ edge: { id }, group: { visible: true }, reveal: 1, setDotted() {}, setReveal(r: number) { this.reveal = r; } });
@@ -73,7 +73,7 @@ for (const ids of routes) {
     for (let i = 1; i <= 40; i++) {
       t.step(16);
       const drawn = ids.reduce((s, id, k) => s + by(id).reveal * f.share[k]!, 0);
-      assert.ok(Math.abs(drawn - easeMove(Math.min(1, (i * 16) / MS))) < 1e-9, `step ${i}: ${drawn}`);
+      assert.ok(Math.abs(drawn - easeCamera(Math.min(1, (i * 16) / MS))) < 1e-9, `step ${i}: ${drawn}`);
     }
   });
 }
@@ -82,5 +82,5 @@ test('a collateral that is one edge draws on as before: its own whole length ove
   const { t, by } = rig([]);
   t.set('C3', 'hidden', true); t.set('C3', 'shown');
   t.step(16);
-  for (let i = 1; i <= 20; i++) { t.step(16); assert.ok(Math.abs(by('C3').reveal - easeMove((i * 16) / MS)) < 1e-9); }
+  for (let i = 1; i <= 20; i++) { t.step(16); assert.ok(Math.abs(by('C3').reveal - easeCamera((i * 16) / MS)) < 1e-9); }
 });

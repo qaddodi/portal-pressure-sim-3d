@@ -47,5 +47,5 @@ html.thumb-ui .sh-clip:is([data-clip="tests"], [data-clip="cards"]) { z-index: v
 .lens-key > .lk-out { animation: lk-out var(--d-small) var(--ease-arrive) forwards; pointer-events: none; }
 @keyframes lk-in { from { opacity: 0; } }
 @keyframes lk-out { to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .lens-key > .legend { animation: none; } }
+/* (Reduce Motion keeps the key's cross-fade: a fade is not travel, a11y/motion.ts; review A8-07) */
 }

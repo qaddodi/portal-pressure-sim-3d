@@ -5,7 +5,7 @@
 //   timed   { ms, curve }   from where it stands to the goal in `ms` on a curve (a card's move, a shot's blend); an interrupted move retargets from where it is
 //   rate    { perMs }       a straight line at a fixed speed in units per ms (a 0..1 fade in 180 ms is perMs = 1 / 180): never faster, never overshoots
 //   follow  { tauMs }       exponential approach with time constant tauMs (a size that follows a number that changes every model frame)
-import { clock, type Clock, type Hold } from './frame.ts';
+import { clock, type Clock, type Draws, type Hold } from './frame.ts';
 import { easeInOutCubic, MOTION, type Ease as Curve } from './tween.ts';
 
 export type EaseSpec =
@@ -30,14 +30,19 @@ export class Ease implements EaseBase {
   private spec: EaseSpec | null = null;
   private from = 0;
   private t0 = 0;
+  /** motion time run since the move began, by the one stall rule (a stalled frame adds at most its motionDt): a timed move reads this, never `now - t0` (review A8-02) */
+  private run = 0;
   private tLast = 0;
   private hold: Hold | null = null;
   private off: (() => void) | null = null;
   private readonly c: Clock;
   private readonly onChange?: (value: number) => void;
+  /** what its frames are for: 'dom' for a value that moves only the page around the figure (a playhead, a chart's glide), so its frames leave the 3D's last
+   *  picture up (P10-02, `clock.figureFrame`); the default asks for the figure */
+  private readonly draws: Draws;
   /** `onChange` runs whenever the value changes (in the clock's tween phase for a step, at once for a snap): the place to push the value to a uniform or an object. */
-  constructor(initial: number, tag: string, onChange?: (value: number) => void, c: Clock = clock) {
-    this.value = this.goal = initial; this.tag = tag; this.onChange = onChange; this.c = c;
+  constructor(initial: number, tag: string, onChange?: (value: number) => void, c: Clock = clock, o: { draws?: Draws } = {}) {
+    this.value = this.goal = initial; this.tag = tag; this.onChange = onChange; this.c = c; this.draws = o.draws ?? 'figure';
     live.add(this);
   }
   get target(): number { return this.goal; }
@@ -52,29 +57,34 @@ export class Ease implements EaseBase {
       if (!(spec.ms > 0)) { this.jump(goal); spec.done?.(); return this; }
       this.from = this.value; this.t0 = spec.at ?? this.c.now();
     }
-    this.tLast = this.c.now();   // (the first step counts from here, not from the frame before: the clock's first frame after waking has dt 0)
+    this.tLast = this.c.now();
+    this.run = 'ms' in spec ? this.tLast - this.t0 : 0;   // (the first step counts from here, not from the frame before: the clock's first frame after waking has dt 0)
     if (!this.hold) {
-      this.hold = this.c.hold(this.tag);
-      this.off = this.c.on('tween', (f) => this.step(f.time), -10);
+      this.hold = this.c.hold(this.tag, { draws: this.draws });
+      this.off = this.c.on('tween', (f) => this.step(f.time, f.motionDt), -10);
     }
     return this;
   }
   /** The only way to jump: the value and the goal are `v` at once (and the pop detector counts it, as it should). `quiet`: the value's STARTING state (a part that has never been shown, a mix that begins at its goal), not a pop: the detector does not count it. */
   snap(v: number, quiet = false): this { this.spec = null; this.finish(); if (v !== this.value) { if (!quiet) this.span = Math.abs(v - this.value); this.jump(v, quiet); } this.goal = v; return this; }
 
-  private jump(v: number, quiet = false): void { const was = this.value; this.value = v; this.goal = v; if (!quiet) this.lastStep = Math.max(this.lastStep, Math.abs(v - was)); this.onChange?.(v); this.c.invalidate(this.tag); }
+  private jump(v: number, quiet = false): void { const was = this.value; this.value = v; this.goal = v; if (!quiet) this.lastStep = Math.max(this.lastStep, Math.abs(v - was)); this.onChange?.(v); this.c.invalidate(this.tag, { draws: this.draws }); }
   private finish(): void { this.off?.(); this.off = null; this.hold?.release(); this.hold = null; }
 
-  /** One step to page time `now`. The clock calls it every frame while the ease moves; an owner that is driven by hand (a node test turning the scene's `update(now)`) may call it too: stepping twice to the same `now` changes nothing. */
-  step(now: number): void {
+  /** One step to page time `now`. The clock calls it every frame while the ease moves, with the frame's `motionDt` (the one stall rule: a stalled frame moves a timed ease by at
+   *  most MOTION_HITCH_MS, so it pauses where it stood with the rail and the camera, never jumps). An owner that is driven by hand (a node test turning the scene's `update(now)`)
+   *  may call it with `now` alone, and then page time counts whole: stepping twice to the same `now` changes nothing. */
+  step(now: number, motionDt?: number): void {
     const s = this.spec, was = this.value;
     if (!this.hold) return;
     if (!s) { this.finish(); return; }
-    const dt = Math.min(Math.max(0, now - this.tLast), MAX_STEP_MS);
+    const raw = Math.max(0, now - this.tLast);
+    const dt = Math.min(raw, MAX_STEP_MS);
+    this.run += motionDt === undefined ? raw : Math.min(raw, motionDt);
     this.tLast = now;
     let v: number, landed = false;
     if ('ms' in s) {
-      const k = Math.min(1, (now - this.t0) / s.ms);
+      const k = Math.min(1, this.run / s.ms);
       v = k >= 1 ? this.goal : this.from + (this.goal - this.from) * (s.curve ?? easeInOutCubic)(k); landed = k >= 1;
     } else if ('perMs' in s) {
       const d = this.goal - this.value, k = dt * s.perMs;

@@ -5,7 +5,6 @@ import type { ChartPainter } from '../painter.ts';
 import { headStep, HEAD_DT0 } from '../plot/follow.ts';
 import { evGraphFrame, evPendingFrame, type EvInput } from './frame.ts';
 import { evLabel, type EvRun, type EvSpec } from './model.ts';
-import { reduced } from '../../a11y/motion.ts';
 import '../charts.css';
 
 /**
@@ -27,12 +26,11 @@ export function EvGraphCard({ spec, before, end = null, run = null, height }: { 
   useEffect(() => {
     if (!run || !before) { shown.current = 0; draw(); return; }
     let hold: { release(): void } | null = null, off: (() => void) | null = null;
-    const reduce = reduced();
     const stop = () => { off?.(); off = null; hold?.release(); hold = null; };
     const chase = () => {
       const goal = run.goal;
       if (!run.on) shown.current = 0;
-      if (reduce || !run.on || Math.abs(goal - shown.current) < 0.002) { shown.current = goal; stop(); draw(); return; }
+      if (!run.on || Math.abs(goal - shown.current) < 0.002) { shown.current = goal; stop(); draw(); return; }
       if (off) return;
       hold = clock.hold('chart:evgraph', DOM);
       let first = true;

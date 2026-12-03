@@ -4,6 +4,7 @@
 // trial in place with its drawing, the entry rules as a checklist and its source. Forest: every trial's primary ratio on one scale, the closest in full ink. It is a declared scrolling list
 // (pane-need.ts NEEDS). The decisions are trials-model.ts (the 2D app's, kept); the drawings are the B10 cards. Its look is trials.css, the one sheet that names .trials-*.
 // The Tests card (B11) mounts this pane; it renders on its own too (?trials, src/ui/trials/mount.tsx).
+import { ViewSwap } from '../surface/ViewSwap.tsx';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Choice } from '../surface/Choice.tsx';
 import { Row } from '../surface/Row.tsx';
@@ -185,7 +186,8 @@ export function TrialsPane() {
       <Seg<'list' | 'forest'> className="inst-seg" label="Trials view" value={mode} onChange={setMode} options={[{ value: 'list', label: 'List' }, { value: 'forest', label: 'Forest' }]} />
       <Figures cols={figuresOf(facts, m)} />
       <div className="trials-body">
-      {mode === 'forest' ? (
+      {/* (List and Forest cross by a fade: surface/ViewSwap.tsx, review A8-04) */}
+      <ViewSwap view={mode}>{mode === 'forest' ? (
         <div className="trials-forest"><ForestCard ids={TRIAL_IDS} highlight={nearIds} selected={openId} onSelect={(id) => { setOpenId(id); setMode('list'); }} /></div>
       ) : (
         <div className="trials-list">
@@ -223,7 +225,7 @@ export function TrialsPane() {
           })}
           {Object.keys(TRIALS).length === 0 && <p className="trials-none">No trials.</p>}
         </div>
-      )}
+      )}</ViewSwap>
       </div>
     </div>
   );

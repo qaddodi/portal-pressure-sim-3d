@@ -44,6 +44,17 @@ export const reachesScene = (text) => {
 /** an element's laid-out size or place (reading one forces a layout after a write) */
 const LAYOUT_PROP = /^(offset|client|scroll)(Width|Height|Left|Top)$/;
 
+/** the calls that answer "is Reduce Motion on" */
+const REDUCED_ASKS = new Set(['reduced', 'reduceMotion', 'reducedMotion', 'lensMotionReduced']);
+/** whether `node` or a node under it passes `pred` (not looking inside a node `stop` passes: a function defined in the branch is not the branch) */
+const has = (node, pred, stop = () => false) => {
+  if (!node || typeof node !== 'object') return false;
+  if (Array.isArray(node)) return node.some((c) => has(c, pred, stop));
+  if (typeof node.type === 'string') { if (pred(node)) return true; if (stop(node)) return false; }
+  for (const k of Object.keys(node)) if (k !== 'parent' && node[k] && typeof node[k] === 'object') if (has(node[k], pred, stop)) return true;
+  return false;
+};
+
 export const RULES = {
   /** No piece id written by hand (27 Nov: "the flow lens, pressure, flow direction and everything else must know where vessel junctions really are"). The engine cuts a vein into
    *  pieces wherever its junction table puts a take-off, so a
@@ -54,7 +65,7 @@ export const RULES = {
     applies: (p) => !vendored(p),
     visit: (n) => n.type === 'Literal' && typeof n.value === 'string' && NON_HOST_PIECES.has(n.value.split('~')[0]),
   },
-  /** One clock: requestAnimationFrame / cancelAnimationFrame only in src/clock/frame.ts (draw through clock.hold / clock.invalidate / Tweened). */
+  /** One clock: requestAnimationFrame / cancelAnimationFrame only in src/clock/frame.ts (draw through clock.hold / clock.invalidate / Ease). */
   'raf-outside-clock': {
     applies: (p) => !vendored(p) && p !== 'src/clock/frame.ts',
     visit: (n) => n.type === 'Identifier' && (n.name === 'requestAnimationFrame' || n.name === 'cancelAnimationFrame'),
@@ -85,17 +96,17 @@ export const RULES = {
   },
   /**
    * A page-only file asks for page-only frames (12-prong review P10-02, 3 Dec): a file under src/ui that does not reach the scene cannot move the figure, so every frame it asks for is for the page
-   * (`clock.hold(tag, DOM)`, `clock.invalidate(tag, DOM)`, `clock.frameFor(tag, ms, DOM)`, `new Tweened(v, tag, clock, DOM)`). The default ask redraws the 3D: the scope view during a bleed redrew it
+   * (`clock.hold(tag, DOM)`, `clock.invalidate(tag, DOM)`, `clock.frameFor(tag, ms, DOM)`, `new Ease(v, tag, onChange, clock, DOM)`). The default ask redraws the 3D: the scope view during a bleed redrew it
    * at the display's rate. A file that reaches the scene (imports from scene/ or calls sceneApi or cel) keeps the figure ask where the figure moves (the HVPG card's ride); the name table is not the scene.
    */
   'page-ask-without-dom': {
     applies: (p) => under(p, 'src/ui') && !/\.copied\.|\/copied\//.test(p),
     visit: (n, text) => {
       const ask = n.type === 'CallExpression' && ['clock.hold', 'clock.invalidate', 'clock.frameFor'].includes(dotted(unwrap(n.callee)));
-      const tween = n.type === 'NewExpression' && n.callee.type === 'Identifier' && n.callee.name === 'Tweened';
+      const tween = n.type === 'NewExpression' && n.callee.type === 'Identifier' && n.callee.name === 'Ease';
       if (!ask && !tween) return false;
       if (reachesScene(text)) return false;
-      const k = tween ? 3 : dotted(unwrap(n.callee)) === 'clock.frameFor' ? 2 : 1, o = n.arguments[k];
+      const k = tween ? 4 : dotted(unwrap(n.callee)) === 'clock.frameFor' ? 2 : 1, o = n.arguments[k];
       if (!o) return true;
       if (o.type === 'Identifier') return o.name !== 'DOM';
       if (o.type === 'ObjectExpression') return !o.properties.some((q) => q.key?.name === 'draws' || q.type === 'SpreadElement' && q.argument?.type === 'Identifier' && q.argument.name === 'DOM');
@@ -133,6 +144,13 @@ export const RULES = {
     applies: (p) => !vendored(p) && !under(p, 'src/ui/a11y'),
     visit: (n) => (n.type === 'Literal' && typeof n.value === 'string' && /^\s*\(\s*prefers-reduced-motion/i.test(n.value))
       || (n.type === 'TemplateElement' && /^\s*\(\s*prefers-reduced-motion/i.test(n.value?.cooked ?? '')),
+  },
+  /** Reduce Motion is a policy, never a skip (review A8-01, 3 Dec): an `if` whose test asks `reduced()` (or a `reduceMotion()` of the same answer) and whose branch returns, `snap(`s, `apply(1)`s
+   *  or `setHand(`s puts a change in place in one frame. Ask src/ui/a11y/motion.ts `motionFor(kind, ms)` and run the change in its Reduce Motion form instead. A ratchet: the allowance only goes down. */
+  'reduced-motion-skip': {
+    applies: (p) => !vendored(p) && !under(p, 'src/ui/a11y') && !/\.(copied|generated)\./.test(p) && !/\/copied\//.test(p),
+    visit: (n) => n.type === 'IfStatement' && has(n.test, (x) => REDUCED_ASKS.has(callName(x))) && has(n.consequent, (x) => x.type === 'ReturnStatement'
+      || ['snap', 'setHand'].includes(callName(x)) || callName(x) === 'apply' && numeric(x.arguments?.[0]) && x.arguments[0].value === 1, (x) => /Function|ArrowFunction/.test(x.type)),
   },
   /** No new `as never` / `as unknown as`: a cast that hides a type error hides the next one too. */
   'unsafe-cast': {
@@ -538,6 +556,19 @@ export function cssProblems(text) {
   return out;
 }
 
+/** Rule `text-cloud` (owner ruling Q13, 3 Dec 2026, docs/approved/unasked-glows.md): no soft cloud behind the teaching words. A stylesheet rule whose selector list names the teaching
+ *  card's words (`.pz-text`, `.pz-data`) may not carry a `text-shadow`. Returns [{ line, message }]. */
+export const TEXT_CLOUD_SEL = ['.pz-text', '.pz-data'];
+export function textCloud(text) {
+  const out = [], bare = text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
+  for (const m of bare.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const sel = m[1].split(',').map((x) => x.trim());
+    if (!sel.some((x) => TEXT_CLOUD_SEL.includes(x)) || !/(^|[;\s])text-shadow\s*:/.test(m[2])) continue;
+    out.push({ line: bare.slice(0, m.index + m[1].length).split('\n').length, message: `text-cloud: ${m[1].trim()} carries a text-shadow behind the teaching words (owner ruling Q13, 3 Dec)` });
+  }
+  return out;
+}
+
 /** Rule `long-line` (ratchet, scripts/lint-long-lines.json): no new source line over LONG_LINE characters. The review (F16) counted 1,169 lines over 300, mostly code with a long comment after it, which makes diffs and reviews hard to read.
  *  The existing long lines are not failed: each file's count today is its allowance, so a file may not gain a long line, and a file with none may not get one. A comment goes on its own line, above the code.
  *  The copied engine, the 2D copies (`.copied.`) and generated data (`.generated.`) are not hand-written here and are not counted. `files` is [{ path, text }]; returns { [path]: number of lines over the limit } for the files with any. */
@@ -621,6 +652,8 @@ export function lowerCssShape(counts, allow) {
  *  is not travel-only), or a comma part of `transition` with a 0s time and a property that is not travel-only. A delay of 0s is not a jump. Returns [{ line, text }]. */
 const TRAVEL = new Set(['transform', 'translate', 'scale', 'rotate']);
 const travelOnly = (props) => props.length > 0 && props.every((p) => TRAVEL.has(p));
+/** a time token under 0.1 s (`.01s`, `0s`, `50ms`): a blink, not a fade */
+const blink = (t) => { const m = /^(\d*\.?\d+)(m?s)$/.exec(t); return !!m && (m[2] === 'ms' ? +m[1] : +m[1] * 1000) < 100; };
 const zeroTime = (t) => /^(?:0|0?\.0+|0+(?:\.0+)?)(?:m?s)?$/.test(t);
 const EASES = /^(ease|linear|ease-in|ease-out|ease-in-out|step-start|step-end|allow-discrete|normal)$/i;
 const topLevel = (v) => { const out = []; let d = 0, cur = ''; for (const c of v) { if (c === '(') d++; if (c === ')') d--; if (c === ',' && d === 0) { out.push(cur.trim()); cur = ''; } else cur += c; } if (cur.trim()) out.push(cur.trim()); return out; };
@@ -649,7 +682,13 @@ export function reducedMotionJumps(text) {
             const name = toks.find((t) => /^[a-z-]+$/i.test(t) && !EASES.test(t));
             if (toks.some(zeroTime) && !(name && TRAVEL.has(name.toLowerCase()))) bad = true;
           }
-        } else if (x.prop === 'transition-property') bad = /^none$/i.test(x.value);
+        } else if (x.prop === 'animation') {
+          // (review A8-07: an animation switched off, or run in a blink, is a jump too: `animation: none` or a time under a tenth of a second)
+          if (/^none$/i.test(x.value)) bad = true;
+          else for (const part of topLevel(x.value)) if (part.split(/\s+(?![^(]*\))/).some(blink)) bad = true;
+        } else if (x.prop === 'animation-name') bad = /^none$/i.test(x.value);
+        else if (x.prop === 'animation-duration') bad = topLevel(x.value).some(blink);
+        else if (x.prop === 'transition-property') bad = /^none$/i.test(x.value);
         else if (x.prop === 'transition-duration') bad = topLevel(x.value).some(zeroTime) && !travelOnly(props);
         if (bad) hits.push({ line: lineOf(x), text: `${x.prop}: ${x.value}` });
       }

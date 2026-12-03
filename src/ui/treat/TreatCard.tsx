@@ -34,7 +34,6 @@ import { glideHeight } from '../surface/height-glide.ts';
 import { startSegGlideOn } from './seg-glide.copied.ts';
 import { pushPage, type Push } from '../surface/page-push.ts';
 import { openSet, remember, startsOpen } from './keep.ts';
-import { reduced } from '../a11y/motion.ts';
 import { D_SMALL, EASE_ARRIVE } from '../motion.ts';
 import { DONE_MARK_MS } from '../surface/motion.ts';
 
@@ -142,7 +141,7 @@ export function TreatCard() {
 
   type GlideParts = { ride?: (Element | null)[]; cut?: (Element | null)[]; free?: (Element | null)[] };
   /** Asks for the card's height change that the next render makes to glide, from the height it has now (2D chart.js show(): h0 read in the tap, the glide started once the change is laid out). */
-  const ask = useCallback((parts: () => GlideParts = () => ({})) => { const c = ref.current; if (c && !reduced() && useTreat.getState().open) pending.current = { h0: c.offsetHeight, parts }; }, []);
+  const ask = useCallback((parts: () => GlideParts = () => ({})) => { const c = ref.current; if (c && useTreat.getState().open) pending.current = { h0: c.offsetHeight, parts }; }, []);
   /** The pane is as tall as the tab shown (2D chart.js spare(): a taller tab fading out is cut at it, not scrolled into the card's body). */
   const spare = useCallback(() => {
     const pane = paneRef.current; if (!pane) return;
@@ -250,7 +249,7 @@ export function TreatCard() {
   // Changes opens and shuts by the card's glide (2D chart.js section(): done in the tap itself so no frame is drawn at the new height first; closing fades the words first, then folds and glides)
   const onSummary = (e: React.MouseEvent) => {
     const d = secRef.current, card = ref.current;
-    if (!d || !card || reduced() || closing.current) { if (closing.current) e.preventDefault(); else if (d) remember('changes', !d.open); return; }
+    if (!d || !card || closing.current) { if (closing.current) e.preventDefault(); else if (d) remember('changes', !d.open); return; }
     e.preventDefault();
     const h0 = card.offsetHeight, tc = bodyRef.current;
     if (!d.open) {
@@ -298,7 +297,7 @@ export function TreatCard() {
               return (
                 <button key={x.id} type="button" className="order-btn" data-audit-select="" data-on={on ? '' : undefined} title={`${x.long}: ${x.sub}`} aria-label={on ? `${x.long}, in place` : x.long} onClick={() => x.run(appEnv)}>
                   <I n={x.icon} className="ac-ic" /><span className="ob-t">{x.label}</span>
-                  {x.placed && <span className="ob-on" aria-hidden="true"><I n="check" /></span>}
+                  <Fade on={!!x.placed} className="ob-on" aria-hidden="true"><I n="check" /></Fade>
                 </button>
               );
             }))}

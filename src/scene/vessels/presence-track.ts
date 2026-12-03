@@ -3,9 +3,9 @@
 // potential collaterals are on) retracts the one and draws on the other. All of it is the shader's `reveal`, so nothing is rebuilt.
 import { NETWORK_BY_ID, SEGMENT_OF, type Presence } from './network.ts';
 import type { VesselObject } from './vessel-object.ts';
-import { easeMove } from '../gesture/ease.ts';
+import { easeCamera } from '../gesture/ease.ts';
 
-/** How long each kind of vessel takes to draw on and to retract, ms, and the one curve they share: 2D's `easeInOut` (the quintic `easeMove`), never a straight line. Copied from 2D, which keeps them in
+/** How long each kind of vessel takes to draw on and to retract, ms, and the one curve they share: 2D's `easeInOut` (the quintic `easeCamera`), never a straight line. Copied from 2D, which keeps them in
  *  stage-transitions.js (trackChanges, startExit: the Meso-Rex graft REX_GROW_MS 2600 in and 1200 out, a shunt 900 and 700, a caput vein or the caudate's own lane 1500 and 1100) and collateral-front.js (FRONT_MS 1150
  *  both ways: a collateral opens from its high-pressure end in "about a second"). */
 export const PRESENCE_TIMES = { rex: { in: 2600, out: 1200 }, shunt: { in: 900, out: 700 }, collateral: { in: 1150, out: 1150 }, other: { in: 1500, out: 1100 } } as const;
@@ -21,7 +21,7 @@ interface Track { obj: VesselObject; ms: { in: number; out: number }; /** the li
 
 /** THE SEGMENTS' OWN FRONT (Mohammad, 25 Nov: "the varices open from the coronary vein up the oesophagus and simultaneously the mid-oesophagus vein starts opening out of nothing and grows toward the azygos ... I want the opening to be realistic: coronary vein into
  *  varices then into azygous"). ROOT CAUSE: the engine cuts one collateral route in edges (network.ts SEGMENT_OF: C1a coronary vein to varices, C1b varices to azygos), each edge is a vessel, and each vessel drew on over its own 1150 ms from its OWN start, so
- *  the second began at the middle of the route, joined to nothing yet, as the first grew. A segment now has ONE front, along the whole run: the members' own progress is the front's (one `p`, one easeMove), and member i draws over its share of the run's length
+ *  the second began at the middle of the route, joined to nothing yet, as the first grew. A segment now has ONE front, along the whole run: the members' own progress is the front's (one `p`, one easeCamera), and member i draws over its share of the run's length
  *  only after every member before it is whole, in flow order (the coronary vein, then the varices, then the azygos); it retracts the other way, the end of the run first. No piece ever draws from its end back toward the one that feeds it. A route that is
  *  one edge has no segment and is unchanged. Pure of any id: every route the engine splits gets it. */
 interface Front { ids: readonly string[]; /** each member's share of the run's length, in flow order, and where it starts on the run (0 to 1) */ share: readonly number[]; from: readonly number[] }
@@ -97,7 +97,7 @@ export class PresenceTracks {
         t.p = Math.max(0, t.p - dtMs / t.ms.out);
         if (t.p === 0) { t.shown = t.goal; }
       } else { t.shown = t.goal; }
-      t.amount = easeMove(t.p);
+      t.amount = easeCamera(t.p);
       stepped.push(t);
       moving = true;
     }
@@ -111,7 +111,7 @@ export class PresenceTracks {
     for (const f of this.fronts) {
       const ts = f.ids.map((id) => this.tracks.get(id));
       if (ts.some((t) => !t || t.driven) || !ts.some((t) => stepped.includes(t!))) continue;
-      const front = easeMove(ts[0]!.p);
+      const front = easeCamera(ts[0]!.p);
       ts.forEach((t, i) => { t!.amount = Math.min(1, Math.max(0, (front - f.from[i]!) / f.share[i]!)); });
     }
   }

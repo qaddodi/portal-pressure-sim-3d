@@ -4,7 +4,7 @@ import { criteriaCaseHead, criteriaGauge, criteriaHasCase, criteriaMet, criteria
 import { ZONES, zonesFrame } from './zones.ts';
 import type { Fingerprint } from '../fmt.ts';
 import { ctxLine, ctxOfFp } from '../stiff/context.ts';
-import { fadeAttrs } from '../../fade.tsx';
+import { fadeAttrs, useLast } from '../../fade.tsx';
 import '../charts.css';
 
 interface CriteriaTool {
@@ -55,7 +55,7 @@ export function CriteriaCard({ tool, fp }: { tool: CriteriaTool; fp?: Fingerprin
   const hasCase = criteriaHasCase(tool), hasCut = rows.some((r) => r.cut), hasLit = rows.some((r) => r.lit);
   const fig = tool.zones ? ZONES[tool.zones] ?? null : null;
   const keys = (Array.isArray(tool.key) ? tool.key : []).map(keyLine).filter((x): x is NonNullable<typeof x> => !!x);
-  const v = verdictParts(tool.verdict);
+  const v = verdictParts(tool.verdict), vShown = useLast(v);
   // (the zones read the case against Baveno VIII's stiffness rules: where they do not apply to it, a congested or a vascular liver, the figure says so, charts/stiff/context.ts)
   const ctx = fig ? ctxOfFp(fp) : null;
   const lead = tool.lead?.trim(), rule = tool.rule?.trim();
@@ -84,7 +84,8 @@ export function CriteriaCard({ tool, fp }: { tool: CriteriaTool; fp?: Fingerprin
       )}
       {fig && <div className="pzc-zones"><Chart tag="chart:criteria" label={tool.title ?? 'Stiffness and platelets zones'} deps={[fig, tool.title, fp?.lsm, fp?.plt, ctx]} build={(c) => zonesFrame(fig, c, `${tool.title ?? 'Stiffness and platelets zones'}${ctx ? `. ${ctxLine(ctx)}` : ''}`, { lsm: fp?.lsm, plt: fp?.plt }, ctx)} /></div>}
       {keys.length > 0 && <div className="pzc-key">{keys.map((k, i) => <p key={i} className="pzc-kl">{k.swatch ? <span className="pzc-sw" aria-hidden="true" /> : null}<span>{bold(k.parts)}</span></p>)}</div>}
-      {v && <p className="pzc-verdict">{v.bold ? <b>{v.bold}</b> : null}{v.bold ? ' ' : null}{v.rest}</p>}
+      {/* (the verdict comes in by the one fade and gives its room back as it goes: review A8-05) */}
+      <p className="pzc-verdict" {...fadeAttrs(!!v, 'y')}><span className="fade-in">{vShown?.bold ? <b>{vShown.bold}</b> : null}{vShown?.bold ? ' ' : null}{vShown?.rest}</span></p>
     </div>
   );
 }

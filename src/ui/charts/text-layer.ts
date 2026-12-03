@@ -1,5 +1,6 @@
 // A chart's words: real text over the picture (crisp at any zoom, selectable by a screen reader's virtual cursor via the chart's own label, in the app's
 // fonts), placed with transform and opacity only. Spans are made when the number of words changes, never per frame; a frame only moves them.
+import { motionFor, stillFrames } from '../a11y/motion.ts';
 import { toCss } from './colour.ts';
 import { snapPx } from '../snap-px.ts';
 import { ARRIVE_CSS, ROLL_GLIDE } from '../../clock/tween.ts';
@@ -151,8 +152,9 @@ export class TextLayer {
   private change(sl: Slot, c: Change, w: TextShape) {
     const turn = ++sl.turn, doc = this.root.ownerDocument;
     const ms = c.roll ? ROLL_GLIDE.duration : D_SMALL;
-    const out = c.roll ? [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-0.55em)' }] : [{ opacity: 1 }, { opacity: 0 }];
-    const inn = c.roll ? [{ opacity: 0, transform: 'translateY(0.55em)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 0 }, { opacity: 1 }];
+    // (Reduce Motion: the roll is the same two fades in place and the words beside it do not glide: stillFrames drops every transform, review A8-09)
+    const out = stillFrames(c.roll ? [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-0.55em)' }] : [{ opacity: 1 }, { opacity: 0 }]);
+    const inn = stillFrames(c.roll ? [{ opacity: 0, transform: 'translateY(0.55em)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 0 }, { opacity: 1 }]);
     const opts = { duration: ms, easing: c.roll ? ROLL_GLIDE.easing : 'linear', fill: 'both' } as const;
     // (the words beside the number glide on the roll's own time and curve, the time a card's Roll box eases its width on: Roll.tsx easeWidth, one glide for a number in a card or a chart)
     const glide = { ...ROLL_GLIDE, duration: ms, fill: 'both' } as const;
@@ -170,7 +172,7 @@ export class TextLayer {
       const side = (s: string, dx: number) => {
         const e = part(s, 'display:inline-block;white-space:pre;');
         host.append(e);
-        if (Math.abs(dx) > 0.05) e.animate([{ transform: `translateX(${Math.round(dx * 100) / 100}px)` }, { transform: 'none' }], glide);
+        if (Math.abs(dx) > 0.05 && motionFor('travel', ms).travel) e.animate([{ transform: `translateX(${Math.round(dx * 100) / 100}px)` }, { transform: 'none' }], glide);
       };
       if (c.pre) side(c.pre, pre);
       host.append(cell);

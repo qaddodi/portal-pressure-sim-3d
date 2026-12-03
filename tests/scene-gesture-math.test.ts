@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createFrameQueue } from '../src/scene/gesture/frame-queue.ts';
 import { FLICK, runFlick } from '../src/scene/gesture/flick.ts';
 import { createWheelGlide, isPadWheel } from '../src/scene/gesture/wheel-glide.ts';
-import { CAM_MS_MAX, CAM_MS_MIN, camMs, carried, easeMove, lerpView } from '../src/scene/gesture/ease.ts';
+import { CAM_MS_MAX, CAM_MS_MIN, camMs, carried, easeCamera, lerpView } from '../src/scene/gesture/ease.ts';
 import {
   FIT_K, K_MAX, K_MIN, anchorAt, bandPan, hardPan, limitK, panFor, rectUnder, restingView, softK, unsoftPan, zoomAbout,
 } from '../src/scene/gesture/view.ts';
@@ -81,7 +81,7 @@ test('the glide takes 480 ms for a short move and at most 900 ms, on the 2D app\
   const a = { k: 1, x: 0, y: 0 };
   assert.equal(camMs(a, { k: 1.05, x: 5, y: 0 }, 800), CAM_MS_MIN);
   assert.equal(camMs(a, { k: 6, x: 900, y: 0 }, 800), CAM_MS_MAX);
-  assert.equal(easeMove(0), 0); assert.equal(easeMove(1), 1); assert.equal(easeMove(0.5), 0.5);
+  assert.equal(easeCamera(0), 0); assert.equal(easeCamera(1), 1); assert.equal(easeCamera(0.5), 0.5);
   assert.equal(carried(0.3, 0.5, 0), 0.3);
   assert.ok(carried(0.3, 0.5, 0.4) > 0.3);
   const mid = lerpView({ k: 1, x: 0, y: 0 }, { k: 4, x: 100, y: 0 }, 0.5);

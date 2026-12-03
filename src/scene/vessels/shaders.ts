@@ -371,7 +371,7 @@ uniform float shadowPx;   // the crossing shadow (cel-ink.ts SHADOW): the band's
 uniform float shadowA;   // its strength in this look
 uniform vec3 shadowCol;   // its tone
 uniform vec2 shadowEnd;   // the radii over which it fades out at each end that joins another vessel (0: a free end)
-uniform float glowK;   // the glow's strength (1; a shunt's target under the pointer more: highlight.ts HOVER_GLOW)
+uniform float glowK;   // the glow's strength (1: no hover boost, owner ruling Q13, 3 Dec)
 uniform float inkOn;
 uniform vec3 stump;   // (the vertex stage's: a divided vein's stump and its tie)
 uniform vec4 seamA[2];   // a surgical shunt's stitches, its start's then its end's (seams.ts): the seam's distance in from the end as a quartic in the place across (c0..c3 here, c0 = 0: none)

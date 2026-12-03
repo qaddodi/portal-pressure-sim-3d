@@ -184,6 +184,7 @@ export function createClock(env: Env) {
 
   // (a stalled-frame cap in page ms: `realMs` at 1x times the speed, so the audit's 20x does not make every glide take twenty times the frames)
   const hitchCap = (realMs: number) => realMs * Math.max(1, scale);
+  let lost = 0;   // (page ms that stalled frames did not count as motion: motionAt)
   const wanted = () => holds.size > 0 || asked.size > 0 || nextAsked.size > 0;
 
   function schedule() {
@@ -229,6 +230,8 @@ export function createClock(env: Env) {
       pace: Math.max(floorMs, hold0 && !lastAmbient ? 0 : ambientMs),
     };
     last = start;
+    // (the one stall rule as a time line: what each stalled frame did not count as motion, summed, so motionAt() is page time with the stalls cut out)
+    if (!(skipOn && info.dt > SKIP_CHUNK * 1.5)) lost += Math.max(0, dtRaw - info.motionDt);
     // (a frame run for a hold or an ordinary ask restarts the count; an ambient one keeps to whole intervals, and never bursts after a stall)
     ambientDue = hold0 ? start + ambientMs : Math.max(ambientDue + ambientMs, start + ambientMs * 0.5);
     asked.clear();
@@ -240,6 +243,7 @@ export function createClock(env: Env) {
         const sub: FrameInfo = { time: t0 + i * step, dt: step, motionDt: Math.min(step, hitchCap(MOTION_HITCH_MS)), frame: info.frame, prevMs: 0, prevFig: false, pace: 0 };
         for (const p of SKIP_PHASES) for (const s of listOf(p)) { try { s.fn(sub); } catch (err) { console.error(`[clock] ${p} system threw`, err); } }
       }
+      lost += n * Math.max(0, step - Math.min(step, hitchCap(MOTION_HITCH_MS)));
       info.dt = step; info.motionDt = Math.min(step, hitchCap(MOTION_HITCH_MS));
     }
     const phases = { engine: 0, tween: 0, camera: 0, render: 0, tags: 0 } as Record<Phase, number>;
@@ -315,6 +319,10 @@ export function createClock(env: Env) {
     get scale() { return scale; },
     /** A stalled-frame cap in page ms: `realMs` (what a stall may count for at 1x) times the speed, so the audit's 20x does not make every glide take twenty times the frames (a frame of 100 ms real is 2000 ms of page time, which the 50 ms and 64 ms caps cut to 1/40 of it). */
     hitchCap,
+    /** Motion time at page time `t` (default now): page time with every stall cut to the one stall rule's MOTION_HITCH_MS, so a timed move that reads its progress as
+     *  `motionAt(now) - motionAt(start)` pauses where it stood across a stall, as `f.motionDt` does, instead of jumping (review A8-02). Off the clock's frames (a node test
+     *  turning time by hand) it is page time itself. */
+    motionAt: (t: number = now()) => t - lost,
     /** Skip mode: one drawn frame runs the motion systems in steps of SKIP_CHUNK ms, so every glide lands in a frame (the audit's Animations: Skipped, with a big scale). */
     setSkip(on: boolean) { skipOn = on; },
     get skipping() { return skipOn; },

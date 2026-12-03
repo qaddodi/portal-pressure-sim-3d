@@ -8,6 +8,8 @@ Reference: capture 52ef8e63, `31-stiffness/07-01-lsm-and-platelets-classify-most
 
 Traits (his words): "Keep glow."
 
-Rejected: none yet. The standing rule still holds everywhere else: no glow is added unless he asks for one.
+Rejected (Mohammad, 3 Dec 2026, ruling Q14, option A): **vessel glows on a slide.** A slide's `glow` or `glowSeq` naming a vessel (circulation `inflow` and `series`, sites `overview` and `cardiac`, outflow `pulse`) and a spotlight's vessels (varices `eso`) never light a vessel with a halo. Such a vessel is named instead: its flow marks, its label and the step numbers call it out (src/ui/deck/figure-calls.ts; `tests/slide-no-vessel-glow.test.ts` walks every slide of every talk). The organ glow stays: an organ in `glow`, and the Doppler meal slide's `lapseGlow`, which names the bowel (an organ), keep this approved look. The last commit that lit the spotlight's vessels on a slide is the parent of the commit that carries this line.
+
+The standing rule still holds everywhere else: no glow is added unless he asks for one (docs/approved/unasked-glows.md).
 
 Code: scene/highlight.ts and scene/glow*.ts (`glow` list in figure-plan.ts: pins). Last commit before any change to this look: the commit that carries this sheet.

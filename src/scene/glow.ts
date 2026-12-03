@@ -16,7 +16,7 @@ export const GLOW_SIGMA = 9;
 export const GLOW_GAIN = 1.25;
 /** The halo's alpha at the edge of a wide vessel: a bright rim and a soft tail, as a blur falls. */
 export const GLOW_A = 0.62;
-/** The most the halo's alpha can be (only a shunt target under the pointer, whose mask is stronger by `glowK`, gets near it). */
+/** The most the halo's alpha can be (`glowK` is 1 everywhere: the shunt target's hover boost is gone, owner ruling Q13, 3 Dec). */
 export const GLOW_A_MAX = 0.93;
 /** On the dark looks the halo is the vessel's tone lifted this far toward white, so it glows on the ground; on the light ones it is the tone itself. */
 export const GLOW_LIFT = 0.25;

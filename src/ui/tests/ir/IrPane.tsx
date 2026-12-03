@@ -3,6 +3,7 @@
 // Usual HVPG; measure-view.ts), the settings row (Watch on the figure: the treatments played on the anatomy and the PPG by IR, as text buttons), the line (the step as one quiet sentence) and the
 // action (Measure HVPG, Measure again: the ink primary). TIPS: the stent's own test ("Test TIPS in IR" on a stent card opens it): TipsView.tsx. The measurements run on `run.ts`; the moment's
 // words are `side.ts`. Its look is ir.css alone.
+import { ViewSwap } from '../../surface/ViewSwap.tsx';
 import { useEffect } from 'react';
 import './ir.css';
 import { latest, shownParams, useEngine } from '../../../engine/index.ts';
@@ -131,7 +132,8 @@ export function IrPane(p: PaneProps) {
             options={[{ value: 'measure', label: 'Measure' }, { value: 'tips', label: ids.includes('TIPS') || !ids.length ? 'TIPS' : ids[0]!, disabled: !has }]}
             onChange={(v) => { if (v === 'tips' && !has) { useShell.getState().say(NO_STENT_WHY); return; } setView(v); }} />
         </div>
-        {view === 'tips' ? <TipsView h={h} /> : <Measure h={h} noteAside={!!p.noteAside} />}
+        {/* (the two views cross by a fade, never swapped in one frame: surface/ViewSwap.tsx, review A8-04) */}
+        <ViewSwap view={view}>{view === 'tips' ? <TipsView h={h} /> : <Measure h={h} noteAside={!!p.noteAside} />}</ViewSwap>
       </div>
     </div>
   );

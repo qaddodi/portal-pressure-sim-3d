@@ -7,6 +7,7 @@
 // the retired copy script); the places of the readings are the 2D app's own code, copied whole (cath2d/*.copied.js). What is written here is the sums that
 // join them to a screen of the 3D figure: how big a tag is (worked out from the text's width, so node can judge it), where the stack's rows stand, and the leaders'
 // paths. Pure: no DOM, no three.js.
+import { easeMove, easeArrive } from '../../clock/tween.ts';
 import { LS, fontPx, rolePx, type Vp } from './type.ts';
 import { DEVICE_TOKENS } from '../procedures/copied/device-tokens.copied.ts';
 import type { Box } from './geometry.ts';
@@ -312,7 +313,8 @@ export function bezier([x1, y1, x2, y2]: readonly number[]): (t: number) => numb
     return Y(t);
   };
 }
-export const easeMove = bezier(C.EASE_MOVE), easeArrive = bezier(C.EASE_ARRIVE);
+// (the same two curves as tokens.css --ease-move and --ease-arrive, taken from the one TS copy, clock/tween.ts: review CH-08, no third bezier solve of them)
+export { easeMove, easeArrive };
 
 /** How the summary comes, `u` ms after the result arrives (app.css `.cath-sum`, cath-flip.js): the readings travel from where their cards stood into their rows over a
  *  surface step (a result with no cards before it rises 6 px and fades in instead); the bracket and the leaders follow after 650 ms and the HVPG, with a small rise, after 750. */

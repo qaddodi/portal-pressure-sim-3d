@@ -25,7 +25,7 @@ import { createPalette } from './palette.copied.js';
 import { ALBUMIN_TOKENS } from './legend.ts';
 import { type CellColours, coloursCells, sinusoidCellSources, sinusoidLumen } from './lens.ts';
 import { shownLens } from '../lenses/in-view.ts';
-import { LensFade, lensMotionReduced } from '../lenses/fade.ts';
+import { LensFade } from '../lenses/fade.ts';
 import type { LensId } from '../lenses/model.ts';
 import type { Rgb } from '../lenses/oklab.ts';
 
@@ -187,7 +187,7 @@ export class SinusoidView {
       const first = L.lens == null;
       L.from[0] = L.now[0]; L.from[1] = L.now[1]; L.from[2] = L.now[2];
       this.cellFrom = first ? null : this.cellTo;
-      this.fade.start(now, first || this.reduce || lensMotionReduced());
+      this.fade.start(now, first);   // (Reduce Motion keeps the fade: a lens change is a fade, not travel, a11y/motion.ts)
       L.lens = shown;
     }
     sinusoidLumen(c, shown, L.goal);

@@ -14,7 +14,7 @@ import { FeederLives, LIVE_FLOOR, liveWidth } from '../src/scene/vessels/feeder-
 import { glowGate } from '../src/scene/highlight.ts';
 import { GLOW_GATE_T } from '../src/scene/glow.ts';
 import { glowWeightGlsl } from '../src/scene/vessels/glsl-shared.ts';
-import { easeMove } from '../src/scene/gesture/ease.ts';
+import { easeCamera } from '../src/scene/gesture/ease.ts';
 import { withRk } from '../src/scene/vessels/vessel-object.ts';
 import { BufferAttribute, BufferGeometry } from 'three';
 import { sceneSource } from './helpers/scene-source.ts';
@@ -113,7 +113,7 @@ test('draw-on and retract take 2D\'s time for the kind (rex 2600 / 1200, shunt 9
   t.set('TIPS', 'shown');
   t.step(0);   // (the frame the goal is taken)
   t.step(225);   // a quarter of its 900 ms
-  assert.ok(Math.abs(o.reveal - easeMove(0.25)) < 1e-9 && o.reveal < 0.25, `eased, not straight: ${o.reveal}`);
+  assert.ok(Math.abs(o.reveal - easeCamera(0.25)) < 1e-9 && o.reveal < 0.25, `eased, not straight: ${o.reveal}`);
   t.step(225);
   assert.ok(Math.abs(o.reveal - 0.5) < 1e-9, 'half way at half the time');
   while (t.step(16));

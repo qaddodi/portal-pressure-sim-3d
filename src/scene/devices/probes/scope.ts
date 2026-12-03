@@ -38,6 +38,10 @@ const RAD = Math.PI / 180;
 const STEP = 1.2;
 /** The tip's light: its radius in figure units, its centre's alpha, the disc's segments, and the time it takes to come up (ms). */
 export const GLOW_R = 16, GLOW_ALPHA = 0.55, GLOW_SEGS = 24, GLOW_MS = 900;
+/** The tip light goes out over this as the scope draws back (it fades with the scope's parts, never off in one frame: review A8-16). */
+export const GLOW_OUT_MS = 240;
+/** From rest the scope gathers its pace over this (s): it never sets off at full speed (review A8-16). */
+export const SCOPE_START_S = 0.25;
 /** The plain scope (the distal oesophagus view) stops this far above the cardia, figure units, so the tip is in the oesophagus a little above the gastro-oesophageal junction. */
 export const SCOPE_UP = 86;   // (was 40: 20 Nov, "a bit higher looking down at the esophagus, maybe 10% higher": 10 % of the way's length from the top of the figure to the cardia, about 46 units, more)
 
@@ -322,6 +326,8 @@ export class EndoScope {
   private readonly glowMat = new MeshBasicMaterial({ transparent: true, vertexColors: true, depthTest: false, depthWrite: false, side: DoubleSide });
   private readonly glowMesh: Mesh;
   private glow = 0;
+  /** the pace the insertion has now (units a second): it gathers from rest and eases to every stop */
+  private spd = 0;
   private readonly g = newTip() as { c1: P2; c2: P2; a1: P2; side: P2; exit: P2; nd: P2; p2: P2; end: P2; p0: P2; len: number; phi: number; d0: number; bend: number };
   private readonly v = new Vector3(); private readonly w = new Vector3(); private readonly dv = new Vector3();
   private mode: ScopeMode = 'scope';
@@ -605,11 +611,13 @@ export class EndoScope {
     const dt = Math.max(0, dtMs) / 1000;
     let moving = false;
     const driven = !!drive && on && mode === 'eus', glued = !!drive && mode === 'glue';
-    if (!driven && this.drove) { this.drove = false; this.flash = 0; this.read = 0; this.dirty = true; this.aim = 0; this.fan = 0; this.needle = 0; }
-    if (!driven && !glued && this.flash) { this.flash = 0; this.dirty = true; }
+    // (the drive let go: the port, the sector and the needle ease home from where the drive left them (the steps below), and the flashback fades: nothing is set to 0 in one frame, review A8-16)
+    if (!driven && this.drove) { this.drove = false; this.read = 0; this.dirty = true; }
+    if (!driven && !glued && this.flash) { this.flash = Math.max(0, this.flash - dt / 0.3); this.dirty = true; }
     if (driven) {
       const D = drive as EusDrive;
-      if (this.way !== this.eusWay) { this.way = this.eusWay; this.d = 0; }
+      // (the ways share their path from the mouth: the tip stays where it is, never back at the mouth)
+      if (this.way !== this.eusWay) { this.way = this.eusWay; this.d = Math.min(this.d, this.way.total); }
       this.retro = 0;
       if (this.gone > 0) this.restore();
       const goal = D.u * (this.way.total + (this.way.hvD - this.way.total) * D.tgt);
@@ -620,10 +628,16 @@ export class EndoScope {
     } else {
       if (mode !== this.mode || station !== this.station) {
         // another job or station: the needle goes in, and the tip travels to the new place
+        // (then the sector fades and the port closes, before the tip moves on: none of them goes in one frame, review A8-16)
         if (this.needle > 0.002) { this.needle = Math.max(0, this.needle - dt / 0.5); this.lay(); return true; }
+        if (this.fan > 0.002 || this.aim > 0.002) {
+          this.fan = Math.max(0, this.fan - dt / 0.3); this.aim = Math.max(0, this.aim - dt / 0.5);
+          this.fanMat.opacity = this.fan; this.sector(this.fan > 0.002); this.parts_.port.setAlpha(0.9 * this.aim);
+          this.lay(); return true;
+        }
         this.mode = mode; this.station = station; this.tgt = station === 'hv' ? 1 : 0; if (mode === 'glue') this.setGlueTarget(); this.aim = 0; this.fan = 0; this.retro = 0; this.dirty = true;
         const w = mode === 'glue' ? this.glueWay : this.eusWay;
-        if (w !== this.way) { this.way = w; this.d = 0; }
+        if (w !== this.way) { this.way = w; this.d = Math.min(this.d, w.total); }
       }
       if (glued && this.gone > 0) this.restore();
       // The retroflexed gastroscope (Tests > Endoscopy > Stomach): on the way with the descent in the stomach while the site is the stomach (or the bend is still turned, or the
@@ -642,9 +656,13 @@ export class EndoScope {
       // (`place`: a slide's procedure stands the scope at its station; it is not yet drawn, so it is laid there at once and its parts fade in (never travelling in along the esophagus: owner, 22 Nov, the scope never moves))
       if (place && on) { if (this.gone > 0) this.restore(); if (this.d < goal - 1e-3) { this.d = goal; this.dirty = true; } }
       const was = this.d;
-      // (on the retroflexed way it eases to its stops, never halts: its pace falls over the last stretch)
-      const pace = this.way === this.retroWay ? Math.min(SCOPE_SPEED, Math.max(RETRO_PACE_MIN, Math.abs(goal - this.d) * RETRO_EASE)) : SCOPE_SPEED;
-      if (Math.abs(goal - this.d) > 1e-3) { this.d += Math.sign(goal - this.d) * Math.min(Math.abs(goal - this.d), snap && plain ? Infinity : pace * dt); }
+      // (on every way it gathers its pace from rest and eases to its stops, never halts: its pace falls over the last stretch, as the retroflexed way's always did; review A8-16)
+      // (the retroflexed way keeps its own approved pace, eased only at its stops: owner's 3.2 s trip, tests/retro-motion.test.ts)
+      const pace = Math.min(SCOPE_SPEED, Math.max(RETRO_PACE_MIN, Math.abs(goal - this.d) * RETRO_EASE)), retroWay = this.way === this.retroWay;
+      if (Math.abs(goal - this.d) > 1e-3) {
+        this.spd = retroWay ? pace : Math.min(pace, this.spd + (SCOPE_SPEED / SCOPE_START_S) * dt);
+        this.d += Math.sign(goal - this.d) * Math.min(Math.abs(goal - this.d), snap && plain ? Infinity : this.spd * dt);
+      } else this.spd = 0;
       const there = Math.abs(goal - this.d) < 1e-3 && on;
       const eus = this.mode === 'eus' || this.mode === 'glue', aimGoal = eus && there ? 1 : 0, fanGoal = eus && this.aim > 0.98 ? 1 : 0;
       const needleGoal = needleSet != null ? needleSet : eus && this.fan > 0.98 ? 1 : 0;
@@ -682,9 +700,9 @@ export class EndoScope {
     }
     // the light at the tip fades in once the scope is on the figure and goes with it
     const glow0 = this.glow;
-    this.glow = vis ? Math.min(1, this.glow + Math.max(0, dtMs) / GLOW_MS) : 0;
+    this.glow = vis ? Math.min(1, this.glow + Math.max(0, dtMs) / GLOW_MS) : Math.max(0, this.glow - Math.max(0, dtMs) / GLOW_OUT_MS);
     if (this.glow !== glow0) moving = true;
-    const glowOn = vis && this.glow > 0.002;
+    const glowOn = this.glow > 0.002;
     this.sector(this.fanMesh.visible, glowOn);
     if (glowOn) {
       const pos = this.glowGeo.getAttribute('position') as BufferAttribute, t = this.pose.tip, r = len3(GLOW_R), z = t.z + 0.01;

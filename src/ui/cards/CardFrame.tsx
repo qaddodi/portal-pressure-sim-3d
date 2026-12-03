@@ -4,7 +4,7 @@ import { titleSecondPx, titleRatioFor } from '../layout/device.ts';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type PointerEventHandler, type MouseEvent } from 'react';
 import type { Rect } from '../layout/device.ts';
 import type { Entry } from './stack.ts';
-import { reduced } from '../a11y/motion.ts';
+import { reduced, motionFor } from '../a11y/motion.ts';
 import { ARRIVE_CSS } from '../../clock/tween.ts';
 import { rail, GLIDE_MS, STAGGER, PARALLAX, RAIL_MS, IN_MS, OUT_DONE, RAIL_CSS, type Dir } from './rail.ts';
 import { useUi } from '../ui-store.ts';
@@ -141,9 +141,11 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   // A card whose own words grow (an answer opens under its question) is that tall at once and revealed down to it by the same glide the rows under the question ease down by,
   // started in the measuring callback itself, before the frame is painted: the height the plan gives it comes a React round trip later, and until then the words stood below the
   // card's edge (Mohammad, 20 Nov: "the card is not expanding as fast as the text"). The plan's later height is the same, and finds the card already there.
+  // the height glide's time and form: GLIDE_MS on the arrive curve, or under Reduce Motion a clip-only reveal over D_SMALL (a11y/motion.ts motionFor('resize'))
+  const glideMotion = () => { const m = motionFor('resize', GLIDE_MS); return { travel: m.travel, o: { duration: m.ms, easing: ARRIVE_CSS, fill: 'forwards' } as KeyframeAnimationOptions }; };
   const growNow = (h: number) => {
     const card = cardRef.current, plate = plateRef.current, n = now.current, prev = shownH.current;
-    if (!card || !plate || prev == null || !n.landed || n.out || n.overflow || h <= prev + 1 || typeof card.animate !== 'function' || reduced()) return;
+    if (!card || !plate || prev == null || !n.landed || n.out || n.overflow || h <= prev + 1 || typeof card.animate !== 'function') return;
     shownH.current = h;
     card.style.height = `${h}px`; plate.style.height = `${h}px`;
     if (n.anchor === 'mid') card.style.top = `${-h / 2}px`;
@@ -153,7 +155,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   // and its frame sinks to it by the glide: clipped from the top (a card on the foot) or from the foot, its shadow plate scaled to match
   const shrinkNow = (h: number) => {
     const card = cardRef.current, n = now.current, prev = shownH.current;
-    if (!card || prev == null || !n.landed || n.out || n.overflow || h >= prev - 1 || typeof card.animate !== 'function' || reduced()) return;
+    if (!card || prev == null || !n.landed || n.out || n.overflow || h >= prev - 1 || typeof card.animate !== 'function') return;
     shownH.current = h;
     sink(prev, h);
   };
@@ -166,24 +168,27 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   const sink = (prev: number, next: number, opts?: KeyframeAnimationOptions) => {
     const card = cardRef.current, plate = plateRef.current;
     if (!card || !plate) return;
-    const o = opts ?? { duration: GLIDE_MS, easing: ARRIVE_CSS, fill: 'forwards' }, d = prev - next, a = now.current.anchor, rr = now.current.rr, org = ORIGIN[a];
+    const m = glideMotion(), o = opts ?? m.o, d = prev - next, a = now.current.anchor, rr = now.current.rr, org = ORIGIN[a];
     // (the frame is still its old height, so the words are moved down by what the frame's top has still to lose: onto each child, never a transform on the inner, which would carry the name tab onto the title)
     beginSink(host, prev, next, a);
+    const clip: Keyframe[] = [{ clipPath: `inset(0 0 0 0 round ${rr})` }, { clipPath: a === 'foot' ? `inset(${d}px 0 0 0 round ${rr})` : a === 'mid' ? `inset(${d / 2}px 0 ${d / 2}px 0 round ${rr})` : `inset(0 0 ${d}px 0 round ${rr})` }];
+    // (Reduce Motion: a clip-only reveal, the plate clipped with the card rather than scaled: a11y/motion.ts motionFor('resize'))
     anims.current = [
-      card.animate([{ clipPath: `inset(0 0 0 0 round ${rr})` }, { clipPath: a === 'foot' ? `inset(${d}px 0 0 0 round ${rr})` : a === 'mid' ? `inset(${d / 2}px 0 ${d / 2}px 0 round ${rr})` : `inset(0 0 ${d}px 0 round ${rr})` }], o),
-      plate.animate([{ transform: 'scaleY(1)', transformOrigin: org }, { transform: `scaleY(${next / prev})`, transformOrigin: org }], o),
+      card.animate(clip, o),
+      plate.animate(m.travel ? [{ transform: 'scaleY(1)', transformOrigin: org }, { transform: `scaleY(${next / prev})`, transformOrigin: org }] : clip, o),
     ];
     anims.current[0].onfinish = () => finishSink(host);
   };
   const reveal = (prev: number, next: number, opts?: KeyframeAnimationOptions) => {
     const card = cardRef.current, plate = plateRef.current;
     if (!card || !plate) return;
-    const o = opts ?? { duration: GLIDE_MS, easing: ARRIVE_CSS, fill: 'forwards' };
+    const m = glideMotion(), o = opts ?? m.o;
     beginReveal(host, next);
     const a = now.current.anchor, rr = now.current.rr, org = ORIGIN[a], g = next - prev;
+    const clip: Keyframe[] = [{ clipPath: a === 'foot' ? `inset(${g}px 0 0 0 round ${rr})` : a === 'mid' ? `inset(${g / 2}px 0 ${g / 2}px 0 round ${rr})` : `inset(0 0 ${g}px 0 round ${rr})` }, { clipPath: `inset(0 0 0 0 round ${rr})` }];
     anims.current = [
-      card.animate([{ clipPath: a === 'foot' ? `inset(${g}px 0 0 0 round ${rr})` : a === 'mid' ? `inset(${g / 2}px 0 ${g / 2}px 0 round ${rr})` : `inset(0 0 ${g}px 0 round ${rr})` }, { clipPath: `inset(0 0 0 0 round ${rr})` }], o),
-      plate.animate([{ transform: `scaleY(${prev / next})`, transformOrigin: org }, { transform: 'scaleY(1)', transformOrigin: org }], o),
+      card.animate(clip, o),
+      plate.animate(m.travel ? [{ transform: `scaleY(${prev / next})`, transformOrigin: org }, { transform: 'scaleY(1)', transformOrigin: org }] : clip, o),
     ];
     anims.current[0].onfinish = () => finishReveal(host);
   };
@@ -298,8 +303,9 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
     if (out) { settle(host); return; }   // (a card on its way out is never clipped by a height glide)
     // (only a card that has landed glides to a new height: one that is still arriving takes its height at once, so no arrival ever shows a card growing from below)
     if (prev == null || prev === hOn || !live) return;
-    if (typeof card.animate !== 'function' || reduced()) return;
-    const opts: KeyframeAnimationOptions = swap ? { duration: IN_MS, delay: OUT_DONE, easing: RAIL_CSS, fill: 'both' } : { duration: GLIDE_MS, easing: ARRIVE_CSS, fill: 'forwards' };
+    if (typeof card.animate !== 'function') return;
+    // (Reduce Motion: the glide is kept, short and clip-only, never skipped: a card never changes height in one frame)
+    const opts: KeyframeAnimationOptions = swap && !reduced() ? { duration: IN_MS, delay: OUT_DONE, easing: RAIL_CSS, fill: 'both' } : glideMotion().o;
     if (hOn > prev) {
       reveal(prev, hOn, opts);
     } else {

@@ -150,7 +150,8 @@ test('a new vessel eases the probe out and in at its new place; a new organ does
 test('the EUS scope bends to aim, fans its sector and puts the needle out, in that order, and the station changes pull it back first', () => {
   const sc = new EndoScope(createShared());
   const step = (ms: number, mode: 'scope' | 'eus' = 'eus', station: 'pv' | 'hv' = 'pv') => { for (let t = 0; t < ms; t += 16) sc.update(16, true, mode, station); };
-  step(Math.ceil((scopeWay().total / SCOPE_SPEED) * 1000) + 400);
+  // (it gathers its pace from rest and eases to its stop, review A8-16: about a second longer than the way at full speed)
+  step(Math.ceil((scopeWay().total / SCOPE_SPEED) * 1000) + 1200);
   assert.ok(Math.abs(sc.d - scopeWay().total) < 1e-6);
   assert.ok(sc.aim > 0, 'the bend has begun');
   step(2000);
@@ -335,9 +336,13 @@ test('the echoendoscope follows the EUS-PPG\'s procedure frame: the way in, the 
   // the hepatic vein's station: the scope is pulled back to the cardia's, as the frame's tgt says
   drive.tgt = 1; drive.read = 2; run();
   assert.ok(Math.abs(sc.d - w.hvD) < 1e-9);
-  // the frame gone: the needle, rings and ripples go with it
+  // the frame gone: the needle, rings and ripples go with it, eased home, none of them set to 0 in one frame (review A8-16)
+  const was = { needle: sc.needle, aim: sc.aim, fan: sc.fan };
   now += 16; sc.update(16, true, 'eus', 'pv', undefined, undefined, null, now);
-  assert.equal(sc.needle, 0); assert.equal(sc.flash, 0); assert.equal(sc.read, 0);
+  for (const k of ['needle', 'aim', 'fan'] as const) assert.ok(Math.abs(sc[k] - was[k]) <= 16 / 500 + 1e-9, `${k} eases from where the frame left it (${was[k]} to ${sc[k]})`);
+  assert.equal(sc.read, 0, 'the ripples stop with the reading');
+  for (let i = 0; i < 400; i++) { now += 16; sc.update(16, true, 'eus', 'pv', undefined, undefined, null, now); }
+  assert.equal(sc.flash, 0);
   sc.dispose();
 });
 

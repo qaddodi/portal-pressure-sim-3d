@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createClock, PHASES, scaledDelay, type Env } from '../src/clock/frame.ts';
-import { Tweened, cubicBezier, easeArrive, easeInOutCubic } from '../src/clock/tween.ts';
+import { cubicBezier, easeArrive, easeInOutCubic } from '../src/clock/tween.ts';
+import { Ease } from '../src/clock/ease.ts';
 
 // A clock on a hand-turned frame callback, so "frames drawn" can be counted exactly.
 function fake() {
@@ -86,12 +87,12 @@ test('a slow frame names the systems its time went to, and the parts a system re
   assert.deepEqual(top.map(([, v]) => v), [30, 12, 9, 1]);
 });
 
-test('a Tweened value glides, lands exactly, and lets the clock sleep', () => {
+test('an eased value glides, lands exactly, and lets the clock sleep', () => {
   const f = fake(), c = createClock(f.env);
   let now = 0; f.env.now = () => now;   // (the clock is the one reader of time: the test turns it)
   {
-    const v = new Tweened(0, 'v', c); let done = false;
-    v.to(10, { ms: 100, ease: (t) => t, done: () => { done = true; } });
+    const v = new Ease(0, 'v', undefined, c); let done = false;
+    v.to(10, { ms: 100, curve: (t) => t, done: () => { done = true; } });
     const seen: number[] = [];
     for (let i = 0; i < 12; i++) { now += 16; f.tick(0); seen.push(v.value); }
     assert.equal(v.value, 10); assert.ok(done);
@@ -105,14 +106,31 @@ test('retargeting a moving value starts from where it is', () => {
   const f = fake(), c = createClock(f.env);
   let now = 0; f.env.now = () => now;
   {
-    const v = new Tweened(0, 'v', c);
-    v.to(100, { ms: 100, ease: (t) => t });
-    now += 50; f.tick(0);
+    const v = new Ease(0, 'v', undefined, c);
+    v.to(100, { ms: 100, curve: (t) => t });
+    now += 16; f.tick(0); now += 34; f.tick(0);
     const mid = v.value; assert.ok(mid > 0 && mid < 100);
-    v.to(0, { ms: 100, ease: (t) => t });
+    v.to(0, { ms: 100, curve: (t) => t });
     now += 16; f.tick(0);
     assert.ok(Math.abs(v.value - mid) < 30, 'no jump');
   }
+});
+
+test('one stall rule (review A8-02): a 400 ms stall inside a 420 ms timed ease moves it by at most MOTION_HITCH_MS of its time, and it lands later, not at once', () => {
+  const f = fake(), c = createClock(f.env);
+  let now = 0; f.env.now = () => now;
+  const v = new Ease(0, 'stall', undefined, c);
+  v.to(1, { ms: 420, curve: (t) => t });
+  for (let i = 0; i < 5; i++) { now += 16; f.tick(0); }
+  const before = v.value;
+  now += 400; f.tick(0);
+  assert.ok(v.value - before <= 50 / 420 + 1e-9, `the stall moved it ${(v.value - before).toFixed(3)} of its span`);
+  assert.ok(v.value < 1, 'still moving after the stall');
+  for (let i = 0; i < 40 && v.moving; i++) { now += 16; f.tick(0); }
+  assert.equal(v.value, 1); assert.equal(v.moving, false);
+  // (stepped by hand with no motionDt, page time counts whole: a node test turning update(now) still lands)
+  const h = new Ease(0, 'hand', undefined, c); h.to(1, { ms: 100, curve: (t) => t, at: now });
+  h.step(now + 100); assert.equal(h.value, 1);
 });
 
 test('easing curves start at 0, end at 1, and are monotone', () => {
@@ -196,10 +214,10 @@ test('every runs in real time, not scaled, until cancelled', () => {
   c.cancel(id); f.advance(500); assert.equal(n, 3);
 });
 
-test('Tweened follows the clock scale: a 280 ms ease lands in 28 ms of wall time at 10x', () => {
+test('an Ease follows the clock scale: a 280 ms ease lands in 28 ms of wall time at 10x', () => {
   const f = fakeTime(), c = createClock(f.env);
   c.setScale(10);
-  const t = new Tweened(0, 'x', c); t.to(1, { ms: 280 });
+  const t = new Ease(0, 'x', undefined, c); t.to(1, { ms: 280 });
   f.advance(16); assert.ok(t.value > 0 && t.value < 1 && t.moving);
   f.advance(16); f.advance(16);
   assert.equal(t.value, 1); assert.equal(t.moving, false);

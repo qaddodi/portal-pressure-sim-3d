@@ -42,10 +42,6 @@
  "src/ui/styles/app-02-controls.css": {
   "tracking": 1
  },
- "src/ui/styles/app-03-layouts.css": {
-  "weight": 1,
-  "fs-token": 1
- },
  "src/ui/styles/app-04-presenter.css": {
   "px-size": 2,
   "weight": 3,

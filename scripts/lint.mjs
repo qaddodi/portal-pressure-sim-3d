@@ -10,7 +10,7 @@ import { checkDup, BASELINE as DUP_BASELINE } from './dup-blocks.mjs';
 import { reachability, judge as judgeReach, readAllowed } from './reachability.mjs';
 import { countAll, judgeGreps, readAllowance } from './source-grep-ratchet.mjs';
 import { ratchetCounts, judgeRatchet, lowerRatchet, sortedCounts, RATCHET_FILES, RATCHET_RULE, RATCHET_HINT } from './css-ratchets.mjs';
-import { legacyFile, legacyCounts, judgeLegacy, lowerLegacy, LEGACY_BASELINE, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, judgeCssShape, lowerCssShape, reducedMotionCounts, judgeReducedMotion, focusRingHits } from './lint-rules.mjs';
+import { legacyFile, legacyCounts, judgeLegacy, lowerLegacy, LEGACY_BASELINE, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, judgeCssShape, lowerCssShape, reducedMotionCounts, judgeReducedMotion, focusRingHits, textCloud } from './lint-rules.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const problems = [];
@@ -53,6 +53,7 @@ try {
 
 // Every tracked stylesheet must be well-formed: one cut off mid-rule fails the production build ("Unclosed block") although nothing else notices.
 for (const f of tracked) if (f.endsWith('.css')) for (const p of cssProblems(readFileSync(join(root, f), 'utf8'))) problems.push(`${f}:${p.line}: ${p.message} (the build's CSS parser would stop here)`);
+for (const f of tracked) if (f.endsWith('.css')) for (const p of textCloud(readFileSync(join(root, f), 'utf8'))) problems.push(`${f}:${p.line}: ${p.message}`);
 
 // The tree-wide rules that need no test run (review 2 Dec, F-04): the source-grep ratchet (a test file may not add a regex over raw source text) and the frozen allowances (they may only go down, against
 // the branch this one forks from). They read the tests directory and git, about half a second, so the pre-push and the build see them on every push; they were tests the pre-push never picked.

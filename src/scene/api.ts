@@ -69,7 +69,8 @@ export const cel: CelScene = new Proxy({} as CelScene, {
 });
 /** The Tests card drives the Doppler, FibroScan and endoscope devices on the figure (src/scene/devices/probes/). */
 export const stopProbeBinding = bindTests();
-/** A dive between the body, the lobule and the sinusoid: a little longer than a move between two body shots (950 ms), because it covers a few hundred times the distance. */
+/** A dive between the body, the lobule and the sinusoid: longer than a move between two body shots (camera/slide-time.ts),
+ *  because it covers a few hundred times the distance. */
 export const DIVE_MS = DIVE_BODY_MS;
 
 /** The gestures' asks for "the next frame", run by the clock's tween phase (Stage.tsx). */
@@ -226,10 +227,10 @@ export const sceneApi = {
   },
   /** Edge IDs the slide talks about; in flow-mark option A these (and the picked vessel) carry chevrons. */
   setNamedVessels(ids: readonly string[]): void { cel.setNamedVessels(ids); clock.invalidate('named-vessels'); },
-  /** The shunt waiting for its target (ui/action/shunt.ts): the vessel under a canvas point, the target under the pointer standing out, and the dashed guide from the vessel it starts at. */
+  /** The shunt waiting for its target (ui/action/shunt.ts): the vessel under a canvas point and the dashed guide from the vessel it starts at.
+   *  No hover glow on the target (owner ruling Q13, 3 Dec). */
   shunt: {
     vesselAt(x: number, y: number): string | null { return cel.vesselAtPoint(x, y); },
-    hover(id: string | null): void { cel.hoverVessel(id); clock.invalidate('shunt-guide'); },
     guide(src: string | null, x: number, y: number, color: string): void { cel.setShuntGuide(src, x, y, color); clock.invalidate('shunt-guide'); },
   },
   /** Outline organs by the organ layer's ids (a slide's glow, spot or term naming an organ); `normalSpleen` also draws the normal-sized spleen's line. [] clears. */

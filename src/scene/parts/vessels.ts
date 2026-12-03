@@ -119,8 +119,6 @@ export const vesselsPart = scenePart<CelScene>()({
   },
   /** Light a set of vessels at once (the shunt's valid targets); an empty list puts them out. */
   markVessels(ids: readonly string[]): void { this.highlight.setOnly(ids); this.moving = true; },
-  /** The shunt's target under the pointer stands out a little more than the lit others (2D shuntGlow); null lets it go. */
-  hoverVessel(id: string | null): void { this.highlight.setHover(id); this.moving = true; },
   /** The shunt's dashed guide, from the middle of vessel `src` to the canvas point (x, y); null (or no src) takes it away. */
   setShuntGuide(src: string | null, x: number, y: number, color: string): void {
     const v = src ? NETWORK_BY_ID.get(src) : null;

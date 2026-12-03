@@ -5,7 +5,7 @@
 import { useLayoutEffect, useRef, type KeyboardEvent, type Ref } from 'react';
 import { I } from '../shell/icons.tsx';
 import { readPlace } from '../layout-snap.ts';
-import { reduced } from '../a11y/motion.ts';
+import { motionFor } from '../a11y/motion.ts';
 import { D_SMALL, EASE_MOVE } from '../motion.ts';
 import { FIT_WHOLE, type TabFit, type TabVariant } from './tab-fit.ts';
 
@@ -65,10 +65,14 @@ export function Tabs({ variant, items, value, onPick, label, className, fit = FI
     for (const b of row.querySelectorAll<HTMLElement>(':scope > .instr-tab')) { const id = b.dataset.tab!; bs.set(id, b); now[id] = readPlace(b).left; }
     const before = was.current;
     was.current = now;
-    if (!before || !fit.tight || reduced()) return;
+    if (!before || !fit.tight) return;
+    // (Reduce Motion: a tab that moved does not travel; it fades in at its new place over the same time (a11y/motion.ts motionFor('travel')), never a jump; review A8-01)
+    const m = motionFor('travel', D_SMALL);
     for (const [id, b] of bs) {
       const dx = (before[id] ?? now[id]!) - now[id]!;
-      if (Math.abs(dx) > 0.5 && typeof b.animate === 'function') b.animate([{ translate: `${dx}px 0` }, { translate: '0 0' }], { duration: D_SMALL, easing: EASE_MOVE, composite: 'add' });
+      if (Math.abs(dx) <= 0.5 || typeof b.animate !== 'function') continue;
+      if (m.travel) b.animate([{ translate: `${dx}px 0` }, { translate: '0 0' }], { duration: m.ms, easing: EASE_MOVE, composite: 'add' });
+      else b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: m.ms, easing: EASE_MOVE });
     }
   }, [value, chosenKey, fit.tight, fit.bare]);
 

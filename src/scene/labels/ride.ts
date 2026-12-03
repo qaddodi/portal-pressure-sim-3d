@@ -13,7 +13,7 @@
 //     only whether the carried boxes still stood in the view and off the cards, and a zoom in keeps them there.
 import { clock } from '../../clock/frame.ts';
 import { FADE } from './alpha.ts';
-import { LabelFader, easeMove, samePlace, type Want } from './fade.ts';
+import { LabelFader, smootherstep, samePlace, type Want } from './fade.ts';
 import type { Placement } from './solver.ts';
 import { isCut } from './hand-watch.ts';
 import { leaderGeom, type Box } from './geometry.ts';
@@ -364,7 +364,7 @@ export class CaptionRide {
         const an = anchors.get(id);
         if (!an || s.alpha <= 0) continue;
         this.gate.ride(an.x, an.y, this.rp);
-        const ax = this.rp.x, ay = this.rp.y, base = g.alpha * easeMove(s.alpha);
+        const ax = this.rp.x, ay = this.rp.y, base = g.alpha * smootherstep(s.alpha);
         busy = this.add(id, false, ax, ay, s.p, base * s.mix, view, walls, i.dt) || busy;
         if (s.from) {
           const ga = this.ghostAt.get(id);

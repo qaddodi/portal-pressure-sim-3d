@@ -10,7 +10,6 @@ import { flowTimeFit } from './model.ts';
 import { ToolRoom } from '../../talk/tool-room.ts';
 import { useUi } from '../../ui-store.ts';
 import { layoutOf } from '../../layout/rules2d.ts';
-import { reduced } from '../../a11y/motion.ts';
 import '../charts.css';
 
 /** Two readings over a time-lapse (or around a meal). k (0 to 1) is how far along the time-lapse it is: the heads glide after it, never jump. A new trail dissolves in over the old chart. */
@@ -35,9 +34,9 @@ export function FlowTimeCard({ trail, k = 1, lines = MEAL_LINES, clock: ck = 'me
 
   useEffect(() => {
     if (!ser) return;
-    const span = ser.ax.end - ser.ax.from, reduce = reduced();
+    const span = ser.ax.end - ser.ax.from;
     const draw = () => { if (ctx.current) painter.current?.show(flowTimeFrame(specRef.current, shown.current, ctx.current).frame, false); };
-    if (reduce || Math.abs(goal - shown.current) < 0.001 * span) { shown.current = goal; draw(); return; }
+    if (Math.abs(goal - shown.current) < 0.001 * span) { shown.current = goal; draw(); return; }
     const hold = clock.hold('chart:flowtime', DOM);
     let first = true;
     const off = clock.on('tween', (fi) => {

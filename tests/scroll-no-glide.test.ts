@@ -38,14 +38,13 @@ test('every frame laid out on time says so, and a frame that says so is never gl
   };
   for (const [name, fr] of Object.entries(frames)) {
     assert.equal(fr.scrolls, true, `${name} frame carries scrolls`);
-    assert.equal(glides(fr, fr, true, false), false, `${name}: no glide`);
+    assert.equal(glides(fr, fr, true), false, `${name}: no glide`);
   }
   // a frame that does not scroll glides as before, unless motion is reduced or nothing is shown yet
   const still: Frame = { w: 10, h: 10, shapes: [], label: '' };
-  assert.equal(glides(still, still, true, false), true);
-  assert.equal(glides(still, still, true, true), false);
-  assert.equal(glides(null, still, true, false), false);
-  assert.equal(glides(still, still, false, false), false);
+  assert.equal(glides(still, still, true), true);
+  assert.equal(glides(null, still, true), false);
+  assert.equal(glides(still, still, false), false);
 });
 
 test('the fault: blended by list position, the paper glides to the right when a line leaves at the left', () => {

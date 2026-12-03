@@ -4,6 +4,7 @@
 // Mac: a card at the left. An upright iPad and an iPhone: a sheet over the foot of the figure; on the iPhone it shows the title, the numbers and Continue (Half), pulled up for the rest
 // (Full) and down to its title (Peek).
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fade } from '../fade.tsx';
 import { MomentWords } from '../bigtime/Story.tsx';
 import { Icon } from '../shell/icons.tsx';
 import { Button } from '../surface/Button.tsx';
@@ -74,8 +75,9 @@ function ShotLine({ s, moved, back }: { s: StopShown; moved: boolean; back(): vo
   return (
     <p className="cs-shot">
       <Icon n="view" />
-      <span>{moved ? CASE.moved : shotWords(shotNow(s.stop, ready))}</span>
-      {moved && <Button kind="text" className="cs-link" onClick={back}>{CASE.back}</Button>}
+      {/* (the words cross in by a fade, the Back link fades in and out: no swap in one frame, review A8-05) */}
+      <span key={moved ? 'moved' : 'shot'} data-fade="on">{moved ? CASE.moved : shotWords(shotNow(s.stop, ready))}</span>
+      <Fade on={moved} axis="x"><Button kind="text" className="cs-link" onClick={back}>{CASE.back}</Button></Fade>
     </p>
   );
 }
@@ -116,7 +118,7 @@ export function StopCards({ cv, s, on, fold, moved, back, sheet, onHeight }: Car
           {s && <>
             <span className="cs-kick">{s.kicker}</span>
             <h2 className="cs-title">{s.stop.title}</h2>
-            <Go s={s} short>{moved && <Button kind="text" icon="chev-left" onClick={back}>{CASE.back}</Button>}</Go>
+            <Go s={s} short><Fade on={moved} axis="x"><Button kind="text" icon="chev-left" onClick={back}>{CASE.back}</Button></Fade></Go>
           </>}
         </section>
       )}

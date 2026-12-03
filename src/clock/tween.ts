@@ -1,7 +1,6 @@
-// Eased values on the one clock. A Tweened value holds a number; to() glides it to a new target from wherever it is now (a move that
-// is interrupted retargets without a jump). While any value moves, the clock is held awake; when all have landed it is released.
-import { clock, type Clock, type Draws, type Hold } from './frame.ts';
-import { EASE_ARRIVE, EASE_MOVE } from '../ui/motion.ts';
+// The curves and the motion scale in TS. The one eased value is clock/ease.ts `Ease` (review A8-24: the second primitive, Tweened, is gone, so the audit's pop
+// detector sees every eased value). Every curve here is a token's string made a function (cubicBezierOf) or named for what it is (smootherstep).
+import { CARD_IN_MS, EASE_ARRIVE, EASE_MOVE } from '../ui/motion.ts';
 
 export type Ease = (t: number) => number;
 
@@ -38,59 +37,20 @@ export function cubicBezierOf(css: string): Ease {
 /** Motion scale (docs/look-and-feel.md section 7): one curve family, one set of times. */
 export const MOTION = {
   /** camera shot to shot */ shotMs: 950,
-  /** card enters */ cardInMs: 280,
-  /** wallet swap */ walletMs: 280,
+  /** card enters (= ui/motion.ts CARD_IN_MS, the owner's 340/520) */ cardInMs: CARD_IN_MS,
   /** tags fade back in after the camera lands */ tagBackMs: 180,
   /** number roll */ rollMs: 400,
 } as const;
 export const easeInOutCubic: Ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 /** 2D's --ease-arrive (tokens.css, ease.js EASE_ARRIVE), the one curve for what comes in: the CSS string and the function are the same curve. */
 export const ARRIVE_CSS = EASE_ARRIVE;
-export const easeArrive: Ease = cubicBezier(0.2, 0.8, 0.2, 1);
-/** --ease-move, the curve of a selection sliding along a pill (seg-glide) and of the stain's crossing. */
+export const easeArrive: Ease = cubicBezierOf(EASE_ARRIVE);
+/** --ease-move, the curve of a selection sliding along a pill (seg-glide) and of the stain's crossing. The ONE `easeMove` in the TS (review CH-08 / A8-13): the quintic is `smootherstep`. */
 export const easeMove: Ease = cubicBezierOf(EASE_MOVE);
+/** The quintic smoothstep 6t⁵ − 15t⁴ + 10t³ (2D ui/ease.js's camera curve): speed and acceleration both start and end at zero. Named for what it is, so no second `easeMove`
+ *  means a different curve (the camera's `easeCamera`, the labels' crossing weights, the gesture glide and the vessels' draw-on all take it from here). */
+export const smootherstep: Ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (6 * t - 15) + 10));
 /** The roll's glide: one time and one curve for everything that moves because a number rolled (a card's Roll box easing to its new width, Roll.tsx easeWidth; a chart's words beside
  *  a rolling number, charts/text-layer.ts ends; rec 74). */
 export const ROLL_GLIDE = { duration: MOTION.rollMs, easing: ARRIVE_CSS } as const;
 export const linear: Ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t);
-
-interface Move { from: number; to: number; t0: number; ms: number; ease: Ease; done?: () => void }
-
-/** A number that glides. Read `.value` anywhere (in a clock system, never from React render). */
-export class Tweened {
-  value: number;
-  private move: Move | null = null;
-  private hold: Hold | null = null;
-  private off: (() => void) | null = null;
-  private tag: string;
-  private c: Clock;
-  /** what its frames are for: 'dom' for a value that moves only the page around the figure (a playhead, a chart's glide), so its frames
-   *  leave the 3D's last picture up (P10-02); the default asks for the figure */
-  private draws: Draws;
-  constructor(initial = 0, tag = 'tween', c: Clock = clock, o: { draws?: Draws } = {}) { this.value = initial; this.tag = tag; this.c = c; this.draws = o.draws ?? 'figure'; }
-  get target() { return this.move ? this.move.to : this.value; }
-  get moving() { return this.move !== null; }
-  /** Glide to `to` over `ms`. ms 0 jumps. `onDone` runs on landing (not when interrupted by another to()). */
-  to(to: number, opts: { ms?: number; ease?: Ease; done?: () => void } = {}) {
-    const { ms = MOTION.cardInMs, ease = easeInOutCubic, done } = opts;
-    if (!(ms > 0) || to === this.value) {
-      this.value = to; this.move = null; this.stop(); this.c.invalidate(this.tag, { draws: this.draws }); done?.();
-      return this;
-    }
-    this.move = { from: this.value, to, t0: this.c.now(), ms, ease, done };
-    if (!this.hold) {
-      this.hold = this.c.hold(this.tag, { draws: this.draws });
-      this.off = this.c.on('tween', (f) => this.step(f.time), -10);
-    }
-    return this;
-  }
-  private step(now: number) {
-    const m = this.move;
-    if (!m) { this.stop(); return; }
-    const k = Math.min(1, (now - m.t0) / m.ms);
-    this.value = k >= 1 ? m.to : m.from + (m.to - m.from) * m.ease(k);
-    if (k >= 1) { this.move = null; this.stop(); m.done?.(); }
-  }
-  private stop() { this.off?.(); this.off = null; this.hold?.release(); this.hold = null; }
-  dispose() { this.move = null; this.stop(); }
-}

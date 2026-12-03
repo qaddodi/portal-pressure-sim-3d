@@ -4,6 +4,7 @@
 // The chart is one frame (frame.ts) drawn by the chart GPU; this file is the card around it and the pointer: hover or drag moves the crosshair, the wheel or a pinch zooms, two fingers or a sideways
 // scroll pan, a double-tap or double-click zooms in 4x, a tap on a bedside visit opens it, the keys pan and zoom, the strip under the chart moves the window, and the header's presets and Now
 // jump (Header.tsx); the window follows the live edge only while it ends there (follow.ts).
+import { Fade } from '../fade.tsx';
 import { latest, useEngine } from '../../engine/index.ts';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { clock, type TimerId } from '../../clock/frame.ts';
@@ -342,7 +343,7 @@ export function TimelineCard() {
           <p className="bt-empty"><b>{BT.empty}</b>{BT.emptyHint}</p>
         ) : (
           <>
-            {data.short && <p className="bt-hint">{BT.shortHint}</p>}
+            <Fade on={!!data.short} as="p" axis="y" className="bt-hint">{BT.shortHint}</Fade>
             <div ref={plotTrack} className="bt-plot" role="slider" tabIndex={0} aria-label="Day" aria-valuemin={Math.round(full[0])} aria-valuemax={Math.round(full[1])}
               aria-valuenow={Math.round(at)} aria-valuetext={BT.day(at)}
               onPointerEnter={onEnter} onPointerLeave={onLeave} onDoubleClick={onDouble}>

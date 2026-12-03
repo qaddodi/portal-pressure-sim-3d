@@ -35,7 +35,6 @@ import { cardKeys } from './card-keys.ts';
 import { aboutLead, layoutOf, type Block, type Placed } from './card-order.ts';
 import { usePanelShell } from '../surface/wire.ts';
 import { Switch } from '../surface/Row.tsx';
-import { reduced } from '../a11y/motion.ts';
 
 const SEV = { ok: 'ac-cut ok', caution: 'ac-cut caution', danger: 'ac-cut danger' } as const;
 const STATE_CLS: Record<string, string> = { ok: 'ok', rev: 'rev', bad: 'bad', warn: 'warn' };
@@ -183,7 +182,6 @@ function Face({ card, onKeys, onDetails, bottom }: { card: Card; onKeys: (list: 
 }
 
 const closeCard = () => { void import('./selection.ts').then((m) => m.selectStructure(null)); };
-const reducedMotion = reduced;
 
 export function ActionCard() {
   const sel = useSelection((s) => s.sel);
@@ -231,7 +229,7 @@ export function ActionCard() {
     const ro = new ResizeObserver((es) => {
       const b = es[0]?.borderBoxSize?.[0], h1 = b ? b.blockSize : es[0]?.contentRect.height ?? 0, h0 = lastH.current;
       lastH.current = h1;
-      if (!(h0 > 0) || !(h1 > 0) || Math.abs(h1 - h0) < 1 || !plate.current || reducedMotion() || typeof el.animate !== 'function') return;
+      if (!(h0 > 0) || !(h1 > 0) || Math.abs(h1 - h0) < 1 || !plate.current || typeof el.animate !== 'function') return;
       // (the one height glide, surface/height-glide.ts: the plate scales, the words ride on a sheet, the first frame is inline and data-glide marks it while it runs)
       run = glideHeight(el, h0, h1, { foot: bottom, plate: plate.current, prior: run, inline: true, mark: true });
     });

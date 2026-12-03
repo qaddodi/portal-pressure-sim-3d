@@ -6,7 +6,7 @@ import { DataTexture, FloatType, NearestFilter, RGBAFormat } from 'three';
 import { type FrameLike, type LensContext, type LensData, type LensId, DEFAULT_LENS, LENS_EDGE_COUNT, computeLens, firstPassColours, newLensData, originColours } from './model.ts';
 import { type LensShared, createLensShared } from '../vessels/vessel-object.ts';
 import type { LookId } from '../palette.ts';
-import { LensFade, lensMotionReduced } from './fade.ts';
+import { LensFade } from './fade.ts';
 import { ChevronInk } from './chevron-ink.ts';
 import { isRawLens } from './pressure-ramp.ts';
 import { writeStentProfiles } from './stent-lens.ts';
@@ -91,13 +91,13 @@ export class LensField {
     this._lens = lens;
     if (lens === 'since') void this.sinceReference;   // (takes the state the figure shows as the lens comes in, before any newer frame moves it)
     this.compute(now);
-    this.fade.start(now, instant || lensMotionReduced()); this.shared.lensMix.value = this.fade.mix;
+    this.fade.start(now, instant); this.shared.lensMix.value = this.fade.mix;
   }
 
   /** The engine has a newer frame. A `jump` frame (a new patient) is not blended in the model; what is drawn is: the colours showing become the leaving state and cross-fade to the new patient's. */
   onFrame(frame: FrameLike | null, jump = false, now = -1): void {
     this.frame = frame; this.dirty = true;
-    if (!jump || !frame || now < 0 || lensMotionReduced()) return;
+    if (!jump || !frame || now < 0) return;
     this.from.lens = this.to.lens; this.from.mode = this.to.mode; this.from.grad.set(this.to.grad); this.from.lanes.set(this.to.lanes);
     this.shared.lensModeA.value = this.shared.lensModeB.value; this.shared.lensRawA.value = this.shared.lensRawB.value;
     for (let i = 0; i < 5; i++) this.shared.laneColA.value[i]!.copy(this.shared.laneColB.value[i]!);
@@ -130,7 +130,6 @@ export class LensField {
     else if (this.dirty && !NEEDS_FRAME.has(this._lens)) this.compute(now);
     const dt = !inkWas || this.lastStep < 0 ? 0 : Math.min(250, Math.max(0, now - this.lastStep));
     this.lastStep = now;
-    this.ink.instant = lensMotionReduced();
     let inkMoving = false;
     if (this.ink.moving) { inkMoving = this.ink.step(dt); this.ink.write(this.to.grad); this.texTo.grad.needsUpdate = true; }
     if (!this.fade.moving) return this.dirty || inkMoving;

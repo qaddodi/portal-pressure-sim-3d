@@ -5,14 +5,14 @@
   .deck-ui { --d-card-in: var(--d-small); }
   /* the distances a later layer sets on its own element (tokens.css zeroes the rest): the deck's rise and drop, the phone sheet's rise */
   :root, .deck-ui { --rise: 0px; --drop: 0px; --rise-y: 0px; --sheet-rise: 0px; }
-  /* a card's glide to a new height is a reveal, kept (a fade of the plate under it); the place a card glides to is a move, which becomes a fade by the card's own in and out */
+  /* a card's glide to a new height is a reveal, kept short and clip-only (cards/CardFrame.tsx, a11y/motion.ts motionFor('resize')); the place a card glides to is a move, which becomes a fade by the card's own in and out */
   .dk-pos[data-live="true"] { transition-property: opacity; transition-duration: var(--d-small); }
   /* a rolling number swaps by opacity only */
   .dk-roll-in, .dk-roll-out { animation-name: dk-fade-in-only; animation-duration: var(--d-small); }
   .dk-roll-out { animation-name: dk-fade-out-only; }
   @keyframes dk-fade-in-only { from { opacity: 0; } to { opacity: 1; } }
   @keyframes dk-fade-out-only { from { opacity: 1; } to { opacity: 0; } }
-  /* the shell: sheets, menus and toasts fade, they do not slide */
-  .sh-root, .sh-root * { transition-property: opacity, visibility, background-color, border-color, color, box-shadow !important; transition-duration: var(--d-small) !important; }
+  /* (the shell's sheets, menus and toasts lose their travel by the distance tokens in tokens.css; no blanket transition is laid over them, which lagged every opacity the clock writes
+     per frame and every JS cross-fade by a CSS fade of its own: review A8-08) */
 }
 }

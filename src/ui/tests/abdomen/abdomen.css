@@ -104,6 +104,8 @@
    .pz-tool). Words only, no box. The words showing and the longest and shortest they can take stand in one grid cell (the unseen ones hold the room),
    so the box is the largest of them from the first frame and never changes: no card grows on screen (Mohammad, 24 Nov). */
 .ab-tap { display: grid; justify-items: center; text-align: center; font: 400 var(--pz-tool-cap)/1.25 var(--ui); color: var(--text-2); transition: opacity var(--d-small) var(--ease); }
+/* (mounted already on, it still fades in: a transition does not run on mount, review A8-05) */
+@starting-style { .ab-tap[data-on] { opacity: 0; } }
 .ab-tap > * { grid-area: 1 / 1; display: grid; justify-items: center; gap: calc(var(--sp-1) / 2); font-style: normal; }
 .ab-tap b { font-size: var(--pz-tool-lab); font-weight: 600; }
 .ab-tap-now > b { color: var(--text); }

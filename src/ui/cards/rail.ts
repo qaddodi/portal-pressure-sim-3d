@@ -12,17 +12,18 @@
 // would come to rest from the finger's speed, so a short quick flick goes on and a slow drag let go short springs back.
 
 import { clock as theClock, type Clock, type FrameInfo, type Hold, DOM } from '../../clock/frame.ts';
-import { cubicBezier } from '../../clock/tween.ts';
+import { cubicBezierOf } from '../../clock/tween.ts';
 import { D_SMALL } from '../a11y/motion.ts';
-import { EASE_RAIL } from '../motion.ts';
+import { CARD_IN_MS, CARD_OUT_MS, EASE_RAIL } from '../motion.ts';
 import { COMMIT_AXIS_RATIO, COMMIT_BACK_PX_PER_MS, COMMIT_LOOKAHEAD_MS, COMMIT_MIN_PX, COMMIT_REST_PX } from '../surface/gesture.ts';
 
 /** A card whose height changes glides to it over 2D's glideCard time (card-glide.js: D_SURFACE, 420 ms) on the arrive curve (clock/tween.ts ARRIVE_CSS). */
 export const GLIDE_MS = 420;
-export const RAIL_MS = 560, OUT_MS = 340, IN_MS = 520, RAIL_GAP = 24, THROW_IN = 56, THROW_OUT = 56, FIRST_MS = 640, FIRST_RISE = 14, STAGGER = 40, BACK_MS = 280, FADE_MS = 300, FADE_DELAY = 120;
+export const OUT_MS = CARD_OUT_MS, IN_MS = CARD_IN_MS;
+export const RAIL_MS = 560, RAIL_GAP = 24, THROW_IN = 56, THROW_OUT = 56, FIRST_MS = 640, FIRST_RISE = 14, STAGGER = 40, BACK_MS = 280, FADE_MS = 300, FADE_DELAY = 120;
 /** How far a card travels, as a share of the words' distance, on the rail (and under a finger). */
 export const PARALLAX = { words: 1, data: 0.82 } as const;
-export const easeRail = cubicBezier(0.32, 0.72, 0, 1);
+export const easeRail = cubicBezierOf(EASE_RAIL);
 /** The curve as CSS, and when the old cards are wholly gone (their fade ends at 80 % of their move): a card the talk keeps glides to its new place then, with the new cards. */
 export const RAIL_CSS = EASE_RAIL;
 export const OUT_DONE = Math.round(0.8 * OUT_MS);

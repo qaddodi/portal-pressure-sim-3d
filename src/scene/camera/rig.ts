@@ -1,6 +1,7 @@
 import { reduced, reducedMs } from '../../ui/a11y/motion.ts';
 import { splashHeld } from '../../boot/ready.ts';
 import { PerspectiveCamera, Vector3 } from 'three';
+import { easeInOutCubic, smootherstep } from '../../clock/tween.ts';
 import { FIGURE_Z, PLATE_BOUNDS } from '../anatomy/placeholder.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
 import { type View, lerpView } from '../gesture/ease.ts';
@@ -9,7 +10,7 @@ import { type Room, effectiveDistance, viewOffset } from './room.ts';
 import { DIVE_FOV, PLUNGE_RATIO, diveMsOfZoom, dollyDistance, fovAt, fovBump } from './dive.ts';
 import { Tilt } from './tilt.ts';
 import { LongPath } from './arc.ts';
-import { frameReach, moveMsOf, stepOf, wholeViewOf, zoomShare, type MoveKind } from './slide-time.ts';
+import { ROOM_MS, frameReach, moveMsOf, stepOf, wholeViewOf, zoomShare, type MoveKind } from './slide-time.ts';
 import type { ChasePose } from './chase.ts';
 import { BODY_TILT_LIMIT, FOV, ORBIT_HOME_OMEGA, ORBIT_LIMIT, TILT_LIMIT, TURN_LIMIT_DEG, SHOTS, VEIL_WHOLE, type Shot, type ShotName } from './shots.ts';
 
@@ -50,27 +51,27 @@ export const orbitHome = (x0: number, t: number, omega = ORBIT_HOME_OMEGA): numb
   return x0 * (1 + omega * s) * Math.exp(-omega * s);
 };
 
-export const easeInOutCubic =(t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-/** 2D's camera ease (src/ui/ease.js easeMove): the quintic smoothstep 6t⁵ − 15t⁴ + 10t³. Its speed and its acceleration both start and end at zero, so a long glide has no catch half way. */
-export const easeMove = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (6 * t - 15) + 10));
+/** The camera's curve: the quintic smootherstep (clock/tween.ts; 2D's camera ease). Its speed and its acceleration both start and end at zero, so a long glide has no catch half way. */
+export const easeCamera = smootherstep;
+export { easeInOutCubic };
 /** The carry of a glide begun while another is moving (2D's idea, ease.js carried: start at the speed the view has, not from rest). 2D adds c·t(1−t)² to the ease and caps c at 0.8 so the progress never passes 1; that cap cannot hold a
  *  fast move's speed across a retarget (the camera following a catheter tip, a slide changed mid-move), so the speed dipped at every retarget and the picture pulsed. Here the progress is the cubic Hermite from 0 to 1 that starts with slope c and ends at
- *  rest (never reverses for c up to 3), blended into easeMove so a carry of 0 is exactly 2D's curve and a small one is 2D's too. */
+ *  rest (never reverses for c up to 3), blended into easeCamera so a carry of 0 is exactly 2D's curve and a small one is 2D's too. */
 export const CARRY_MAX = 3;
 export const easeCarry = (t: number, c: number): number => {
   if (t <= 0) return 0;
   if (t >= 1) return 1;
-  if (!(c > 0)) return easeMove(t);
+  if (!(c > 0)) return easeCamera(t);
   const m = Math.min(c, CARRY_MAX), t2 = t * t, t3 = t2 * t;
   const hermite = (t3 - 2 * t2 + t) * m + (3 * t2 - 2 * t3);
   const w = Math.min(1, m / 0.8);   // (a carry of 0.8 or more is all Hermite; a smaller one eases in from the quintic)
-  return Math.min(1, Math.max(0, easeMove(t) * (1 - w) + hermite * w));
+  return Math.min(1, Math.max(0, easeCamera(t) * (1 - w) + hermite * w));
 };
 /** The ease of a dive inside the liver, lobule <-> sinusoid (30 Nov 2026, Mohammad: "zooming from lobule to sinusoid it seems is a linear motion;
  *  it shouldn't be"). The zoom is already on a log scale; the plain cubic it ran on left the first and last tenth of the move at 3 % and 2 % of the zoom
- *  and a top speed of 1.5 times the average, which reads as an even glide. Halfway between the cubic and 2D's quintic (easeMove): both ends at rest,
+ *  and a top speed of 1.5 times the average, which reads as an even glide. Halfway between the cubic and 2D's quintic (easeCamera): both ends at rest,
  *  top speed about 1.7 times the average, and the crossfade (share 0.42 to 0.86) still gets about 0.5 s, not the quintic's 0.4 s. tests/dive-ease.test.ts. */
-export const easeInside = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : 0.5 * (k * k * (3 - 2 * k)) + 0.5 * easeMove(k));
+export const easeInside = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : 0.5 * (k * k * (3 - 2 * k)) + 0.5 * easeCamera(k));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /** Shortest way round between two angles, so a turn never spins the long way. */
@@ -267,7 +268,7 @@ export class CameraRig {
   private zoomNow(e: number): ZoomEnds | null {
     const z = this.zoomEnds, L = this.zoomLate;
     if (!z || !L || !(L.from > 0) || !(z.db > 0)) return z;
-    const u = easeMove(Math.min(1, Math.max(0, (e - L.e0) / Math.max(1e-6, 1 - L.e0))));
+    const u = easeCamera(Math.min(1, Math.max(0, (e - L.e0) / Math.max(1e-6, 1 - L.e0))));
     return { ...z, db: geo(L.from, z.db, u) };
   }
   /** The speed the move began with (easeCarry's slope): zero from a standstill. */
@@ -390,7 +391,7 @@ export class CameraRig {
   private absorbChase(): void {
     const cc = this.chaseCur;
     if (!cc) return;
-    const ck = easeMove(this.chaseK);
+    const ck = easeCamera(this.chaseK);
     if (ck > 0) {
       const shot = this.cur.shot, fov0 = fovAt(this.bump), r0 = dollyDistance(this.distHere(), fov0);
       const fov = lerp(fov0, cc.fov, ck), r = geo(r0, cc.dist, ck);
@@ -735,7 +736,8 @@ export class CameraRig {
     this.keepScale = !homeTurn && !refit;
     // (a guided step onto the same shot is timed as a guided move; a card or a turn of the phone as the hand's: rig.defaultMs)
     this.roomKind = homeTurn ? 'guided' : 'hand';
-    this.goTo(this.to.shot, room, now, ms ?? (left != null ? Math.max(left, 200) : undefined), true, ease);
+    // (from rest a room change takes the card's own arrival time, ROOM_MS, so the figure and the card that opened land together: never the 950 ms shot default, review A8-14)
+    this.goTo(this.to.shot, room, now, ms ?? (left != null ? Math.max(left, 200) : ROOM_MS), true, ease);
     this.keepScale = false; this.roomKind = 'hand';
     // a guided step (a slide, a catheter step) that asks for the shot the camera is already on still brings the turn home: the viewer's angle is theirs only between guided poses.
     // The hand's zoom and pan come home with it in the same move (camera audit F3: a talk's look closer ends on Next or Back, whether or not the next slide changes the shot)
@@ -926,11 +928,11 @@ export class CameraRig {
       this.roomP = isDive(this.from, this.to) ? roomShareOf(this.from, this.to, this.cur) : zoomShare(z?.da ?? this.from.shot.r, z?.db ?? this.to.shot.r, e);
       this.scaleNow = { w: lerp(this.scaleFrom.w, this.scaleTo.w, this.roomP), h: lerp(this.scaleFrom.h, this.scaleTo.h, this.roomP) };
       if (this.lateScale) {
-        const L = this.lateScale, u = L.clock ? easeMove(Math.min(1, Math.max(0, (e - L.e0) / Math.max(1e-6, 1 - L.e0)))) : Math.min(1, Math.max(0, (this.roomP - L.p0) / Math.max(1e-6, 1 - L.p0)));
+        const L = this.lateScale, u = L.clock ? easeCamera(Math.min(1, Math.max(0, (e - L.e0) / Math.max(1e-6, 1 - L.e0)))) : Math.min(1, Math.max(0, (this.roomP - L.p0) / Math.max(1e-6, 1 - L.p0)));
         this.scaleNow = { w: lerp(L.from.w, this.scaleTo.w, u), h: lerp(L.from.h, this.scaleTo.h, u) };
       }
       if (this.lateRoom) {   // a card that came after the room had all but arrived (see setRoom): the room goes the rest of the way on the clock, from where it was
-        const L = this.lateRoom, u = easeMove(Math.min(1, Math.max(0, (e - L.e0) / Math.max(1e-6, 1 - L.e0)))), c = this.cur.room = copyRoom(this.cur.room), b = this.to.room;
+        const L = this.lateRoom, u = easeCamera(Math.min(1, Math.max(0, (e - L.e0) / Math.max(1e-6, 1 - L.e0)))), c = this.cur.room = copyRoom(this.cur.room), b = this.to.room;
         c.x = lerp(L.from.x, b.x, u); c.y = lerp(L.from.y, b.y, u); c.w = lerp(L.from.w, b.w, u); c.h = lerp(L.from.h, b.h, u);
       }
       // ONE zoom for every move, a dive too: the camera's distance glides geometrically from where it stood to where it lands (the two ends as their rooms fit them). A dive read the distance
@@ -1011,7 +1013,7 @@ export class CameraRig {
     const sc = this.scaleNow.w > 1 ? { x: 0, y: 0, w: this.scaleNow.w, h: this.scaleNow.h } : room.w > 1 ? room : { x: 0, y: 0, w, h };
     let r = dollyDistance(this.distNow > 0 ? this.distNow : effectiveDistance(shot, sc, h, w), fov);
     // the chase camera (chase.ts): the pose of the shot the camera is on, mixed toward the catheter's chase by its eased share
-    const cc = this.chaseCur, ck = cc ? easeMove(this.chaseK) : 0;
+    const cc = this.chaseCur, ck = cc ? easeCamera(this.chaseK) : 0;
     let shotYaw = shot.yaw, shotPitch = shot.pitch, aim = shot.target;
     if (cc && ck > 0) {
       shotYaw = lerp(shotYaw, cc.yaw, ck); shotPitch = lerp(shotPitch, cc.pitch, ck); fov = lerp(fov, cc.fov, ck); r = geo(r, cc.dist, ck);

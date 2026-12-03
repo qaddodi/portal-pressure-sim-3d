@@ -153,13 +153,13 @@ html.thumb-ui:has(.sh-toast[data-on="true"]) .stage-credit { opacity: 0; pointer
 /* A lazy part's place while its code comes (LazyBoundary): a quiet frame at the pane's height, so the pane does not open empty and then pop; the part itself fades in when it lands (the fade is run by LazyBoundary's Arrive). */
 .sh-lazyhold { position: relative; border-radius: var(--r-inner); background: color-mix(in srgb, var(--text) 3%, transparent); border: 1px solid color-mix(in srgb, var(--text) 8%, transparent); animation: sh-fade-in var(--d-small) var(--ease-arrive) both; }
 .sh-lazymark { display: none !important; }
-@media (prefers-reduced-motion: reduce) { .sh-waitcue i { animation: none; } .sh-lazyhold { animation: none; } }
+/* (Reduce Motion: the ring stands still; the place's fade stays, a fade is not travel: review A8-07) */
+@media (prefers-reduced-motion: reduce) { .sh-waitcue i { animation-play-state: paused; } }
 .sh-glnote { position: fixed; left: 50%; bottom: calc(var(--bot-occ, 0px) + var(--sheet-gap) + var(--safe-b)); translate: -50% 0; width: max-content; max-width: min(calc(100vw - 32px), 420px); box-sizing: border-box; z-index: var(--z-chrome, 20); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 10px 16px; border-radius: var(--r-card); background: var(--glass-tint); box-shadow: var(--glass-shadow); border: 1px solid var(--edge); color: var(--text); font: 600 var(--t-body) / 1.2 var(--ui); transition: opacity var(--d-small) var(--ease-arrive); }
 .sh-glnote button { min-height: 32px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); font: 600 var(--t-body) / 1 var(--ui); cursor: pointer; }
 /* (above the figure's note, so the two never overlap) */
 .sh-errnote { bottom: calc(var(--bot-occ, 0px) + var(--sheet-gap) + var(--sh-h) + var(--sheet-gap) + var(--safe-b)); }
 .sh-glnote .sh-glnote-alt { background: transparent; color: var(--accent); border: 1px solid var(--edge); }
-@media (prefers-reduced-motion: reduce) { .sh-crash, .sh-lazyfail { animation: none; } }
 
 /* The stain pill (docs/approved/stain-pill.md, mock A) is a second view pill: `.nb-views.nb-stain` with a face and a `.seg` (#stainSeg), so its glass (glass.css), its gliding choice (seg-glide),
    its sheet-stepping and case rules and its button look (app-10-thumb-dock.css names both ids) are the view pill's own. Only what is the stain's own is here: where it stands, a tile before
