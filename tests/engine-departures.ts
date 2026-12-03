@@ -8,7 +8,7 @@ import { inPlayOrder } from '../scripts/play-order.mjs';
 const read = (f: string) => JSON.parse(readFileSync(new URL(`./fixtures/${f}`, import.meta.url), 'utf8')) as { decks: Record<string, unknown> };
 
 /** The A-to-G decks whose first model step is replayed live against the 2D numbers (tests/decks-ag.test.ts). */
-export const AG_FIRST_STEP_DECKS = ['circulation', 'circuit', 'day', 'endoscopy', 'gradients'] as const;
+export const AG_FIRST_STEP_DECKS = ['circulation', 'circuit', 'day', 'endoscopy'] as const;   // (gradients folded into hvpg, 2 Dec 2026)
 
 /** The 2D fixture overlaid by this engine's recorded departures, deck by deck, whole (a departed deck is recorded in full). */
 export function withDepartures<T>(twoD: string, threeD: string): Record<string, T> {

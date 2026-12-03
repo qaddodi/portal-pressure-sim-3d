@@ -30,7 +30,7 @@ export const FRAME_FIXES: Record<string, FrameFix> = {
 };
 /** FRAMING RULE F5: the declared close-ups, the only slides allowed a frame under the context floor (its longer half under CONTEXT_FLOOR) or a vein wider than a sixth of the room's short side. Mohammad, 25 Nov: "do it" to keeping all four, and to say if the baseline should pull back.
  *  A slide not listed that falls under either limit fails tests/camera-framing-rules.test.ts; a slide listed that no longer needs it fails the same test. (The nearest distance, NEAR 2.8, already stops the very smallest boxes at a vein 105 px wide on a Mac, 98 px on a phone.) */
-export const CLOSE_UPS: readonly string[] = ['tips-complete/baseline', 'tips-doppler/jet', 'varices/burst'];
+export const CLOSE_UPS: readonly string[] = ['tips-doppler/jet', 'varices/burst'];
 // Whole-figure overviews are for orientation (framing rule S12; Mohammad, 25 Nov): a slide that names parts of the body is framed on them.
 const VARICES_SPLEEN: [number, number, number, number] = [540, -20, 1120, 580];   // the `varices` and `spleen` regions together
 const FUNDUS_LIVER: [number, number, number, number] = [344, 166, 1110, 690];     // the `fundus` and `liver` regions together (the varices and the stent that treats them)
@@ -43,7 +43,7 @@ Object.assign(FRAME_FIXES, {
   // Sites 2 names four stations (the confluence, the sinusoids, the hepatic vein, the atrium) and now carries the ladder: framed whole they stand in a 243 px band on a phone and their names cross
   'sites/overview': { was: 'fit', cam: ROUTE_TO_STATIONS, floor: CONTEXT_FLOOR },
 } satisfies Record<string, FrameFix>);
-const ROUTE_SLIDES = ['circulation/ladder', 'circulation/define', 'circulation/path-ladder', 'circulation/relation', 'doppler/a4', 'gradients/where', 'masld/under', 'masld/parts', 'prehepatic/gradients', 'same-gradient/ref', 'same-gradient/up', 'same-gradient/cost', 'sites/healthy', 'tips-candidacy/heart-stent', 'tips-complete/heart', 'two-lesions/together', 'two-lesions/measure'];
+const ROUTE_SLIDES = ['circulation/ladder', 'circulation/define', 'circulation/path-ladder', 'circulation/relation', 'doppler/a4', 'hvpg/where', 'masld/under', 'masld/parts', 'prehepatic/gradients', 'same-gradient/ref', 'same-gradient/up', 'same-gradient/cost', 'sites/healthy', 'tips-candidacy/heart-stent', 'tips-complete/heart', 'two-lesions/together', 'two-lesions/measure'];
 for (const k of ROUTE_SLIDES) FRAME_FIXES[k] = { was: 'route', cam: ROUTE_TO_STATIONS, floor: CONTEXT_FLOOR };
 FRAME_FIXES['doppler/meal'] = { was: 'gut', cam: [360, 360, 1070, 900], floor: CONTEXT_FLOOR };
 /** FRAMING RULE S6 (a whole route): the views that name a route from the gut to the heart and cannot draw its veins 8 px wide in the room a phone's cards leave, because the named route is longer than that room (circulation/series: gut veins to the right atrium, 2.9 units, 5.8 px).
@@ -54,8 +54,6 @@ export const WIDE_ROUTES: readonly string[] = ['circulation/series'];
 // Camera pass on the core talks (Mohammad, 30 Nov, "Top picks and good picks"; docs/approved/framing-rules.md): each frame was rendered beside today's before it was chosen.
 const TIPS_ONLY: CopiedSlide['cam'] = { on: ['TIPS'] };
 Object.assign(FRAME_FIXES, {
-  'tips-complete/jet': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
-  'tips-complete/dysfunction': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
   'carvedilol/tips': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
   'varices/collat': { was: 'gej', cam: 'fit', floor: 0 },
   'varices/nograd': { was: 'varices', cam: ROUTE_TO_STATIONS, floor: CONTEXT_FLOOR },
@@ -68,5 +66,4 @@ Object.assign(FRAME_FIXES, {
   'tips-doppler/fix': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
   'tips-doppler/relation': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
   'encephalopathy/narrow': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
-  'shunts/wide': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
 } satisfies Record<string, FrameFix>);

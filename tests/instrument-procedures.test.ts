@@ -18,7 +18,6 @@ const PROCEDURE_SLIDES: Record<string, string> = {
   'variceal-bleed/band': 'evl', 'next-bleed/bands': 'evl', 'ten-years/bands': 'evl',
   'variceal-bleed/bridge': 'tamponade',
   'tips-complete/dips': 'dips',
-  'shunts/dsrs': 'dsrs',
   'ascites/lvp': 'paracentesis', 'kidney/tap': 'paracentesis', 'albumin/tap': 'paracentesis',
 };
 

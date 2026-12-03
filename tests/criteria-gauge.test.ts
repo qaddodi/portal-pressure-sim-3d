@@ -62,11 +62,11 @@ test('every criteria row with a reading and a numeric cut-off draws its gauge: t
     const none = criteriaGauge(r, {});
     assert.ok(none && none.now == null && none.met == null, `${where}: with no reading the line stays and the dot leaves`);
   }
-  // the slides the rule reaches today (Tipping 6, 7 and 10, Kidney 8, Landmark trials 2 and 8, Pregnancy 7, Recompensation 7): every one of them draws its gauges
-  for (const w of ['tipping/surgery', 'tipping/nocsph', 'tipping/antibiotic-card', 'kidney/hold', 'landmark-trials/predesci', 'landmark-trials/who-tips', 'pregnancy/delivery', 'recompensation/recomp']) {
+  // the slides the rule reaches today (Tipping 6, 7 and 10, Landmark trials 2 and 8, Pregnancy 7, Recompensation 7; Kidney 8 left with the 2 Dec review): every one of them draws its gauges
+  for (const w of ['tipping/surgery', 'tipping/nocsph', 'tipping/antibiotic-card', 'landmark-trials/predesci', 'landmark-trials/who-tips', 'pregnancy/delivery', 'recompensation/recomp']) {
     assert.ok([...gauged].some((g) => g.startsWith(`${w} `)), `${w} draws a gauge`);
   }
-  assert.ok(rows >= 11, `the rule reached ${rows} rows`);
+  assert.ok(rows >= 9, `the rule reached ${rows} rows`);
 });
 
 // (the card rendered for real, no browser: Vite's own transform loads it, react-dom/server renders it, as tests/deck-interact.test.ts does)

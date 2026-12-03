@@ -18,7 +18,8 @@ const DECK_DATA: CopiedDeck = {
   [
    "Recording the pressures",
    [
-    "Measuring portal pressure"
+    "Measuring portal pressure",
+    "where"
    ]
   ],
   [
@@ -27,6 +28,7 @@ const DECK_DATA: CopiedDeck = {
     "presin",
     "eus",
     "eus-ladder",
+    "how-ppg",
     "ppg"
    ]
   ],
@@ -184,6 +186,31 @@ const DECK_DATA: CopiedDeck = {
    ]
   },
   {
+   "id": "where",
+   "preset": "csph",
+   "lens": "drop",
+   "cam": "route",
+   "labels": [
+    "CONF",
+    "LPV",
+    "RHV",
+    "LHV",
+    "IVCS"
+   ],
+   "tool": {
+    "kind": "profile",
+    "spans": []
+   },
+   "kicker": "Three readings",
+   "title": "Each gradient is the difference between two pressures measured at different sites",
+   "line": "HVPG spans the sinusoids. EUS-PPG spans the liver, from the left portal vein to the left hepatic vein. PPG spans the portal vein to the IVC.",
+   "notes": "HVPG is the wedged minus the free hepatic venous pressure, WHVP minus FHVP (AASLD 2024 Box 2). EUS-PPG is measured with one EUS-guided needle through the gastric wall; it spans the portal tracts, the sinusoids and the central veins of the left lobe, but not the extrahepatic portal vein. The PPG includes all resistance between the portal vein and the heart. A resistance outside a gradient's two measurement points does not change that gradient. The card shows the five measurement sites, and each gradient as a bracket between its two; the drops along the way appear once the pressures are measured. The patient is the one just measured: cirrhosis with clinically significant portal hypertension (CSPH). The cut-offs are the HVPG's 5 and 10 mmHg for HVPG and EUS-PPG, and 6 and 12 mmHg for the PPG.",
+   "ask": [
+    "A resistance lies in the extrahepatic portal vein. Which gradient does it raise?",
+    "The PPG only. The HVPG spans the sinusoids and the EUS-PPG starts at the intrahepatic left portal vein, so both lie downstream of it."
+   ]
+  },
+  {
    "id": "presin",
    "lens": "drop",
    "terms": [
@@ -272,6 +299,29 @@ const DECK_DATA: CopiedDeck = {
    "ask": [
     "The HVPG is 3 mmHg and the EUS-PPG 15 mmHg in the same patient. Where does the resistance lie?",
     "Between the left portal vein and the wedge, in the portal tracts. The EUS-PPG spans it and the HVPG does not."
+   ]
+  },
+  {
+   "id": "how-ppg",
+   "procedure": {
+    "kind": "irivc",
+    "then": "irpv"
+   },
+   "cam": "liver",
+   "tool": {
+    "kind": "reading"
+   },
+   "kicker": "How PPG is read",
+   "site": "sin",
+   "title": "PPG: the portal vein minus the IVC pressure",
+   "eq": [
+    "<mi>PPG</mi><mo>=</mo><msub class=\"eq-pv\"><mi>P</mi><mtext>portal vein</mtext></msub><mo>−</mo><msub class=\"eq-ivc\"><mi>P</mi><mtext>IVC</mtext></msub>"
+   ],
+   "line": "A transjugular catheter measures the IVC pressure. A percutaneous transhepatic needle then measures the portal pressure directly. The difference is the PPG.",
+   "notes": "Press Next to step through it: catheter placement and the IVC measurement, then the puncture, the portal vein measurement and the gradient. From the right internal jugular vein the catheter is advanced through the SVC and the right atrium into the IVC, to the level of the hepatic vein ostia, and the tip records once the pressure is stable. Baveno VIII Table 3 advises measuring the right atrial pressure to rule out a post-hepatic component, and the same catheter can measure it a little higher up. The second access is separate: under ultrasound guidance the needle enters a branch of the right portal vein, and a wire and a catheter follow it into the main portal vein, where the tip records the pressure. AASLD 2024 says direct portal pressure measurements can be done by endoscopic ultrasound or by percutaneous access, while the portal pressure is more commonly estimated indirectly by the WHVP. The PPG does not depend on the sinusoids being the site of the resistance. A PPG {fact:ppg.ge-6-mmhg} is portal hypertension and {fact:ppg.ge-12-mmhg} marks the risk of variceal bleeding. The measurement is best taken in a stable, nonsedated patient (Baveno VIII Table 3).",
+   "ask": [
+    "Which two pressures make up the PPG, and how is each vessel accessed?",
+    "The portal vein pressure, by percutaneous transhepatic puncture, minus the IVC pressure, by a transjugular catheter."
    ]
   },
   {

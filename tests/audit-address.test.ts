@@ -77,11 +77,11 @@ test('a request that names slides narrows the plan; the progress units and the p
 test('too many slides are refused with what to do, and a size stress does not take is said, not guessed', () => {
   const big = planFromSearch(`?stress&${requestFlag('deck:ten-years+deck:ascites+deck:tips-complete')}`, world);
   assert.ok(big && !big.ok && new RegExp(`at most ${MAX_REQUEST_SLIDES}`).test(big.error) && /random:40@<seed>\/deck/.test(big.error));
-  const some = planFromSearch(`?stress&${requestFlag('slide:shunts:2+layout:iphone+layout:iphone-landscape')}`, world);
+  const some = planFromSearch(`?stress&${requestFlag('slide:tips-doppler:2+layout:iphone+layout:iphone-landscape')}`, world);
   assert.ok(some && some.ok);
   assert.deepEqual((some as { dropped: string[] }).dropped, ['iphone-landscape']);
   assert.deepEqual((some as { layouts: { id: string }[] }).layouts.map((x) => x.id), ['iphone']);
-  const none = planFromSearch(`?stress&${requestFlag('slide:shunts:2+layout:mac-short')}`, world);
+  const none = planFromSearch(`?stress&${requestFlag('slide:tips-doppler:2+layout:mac-short')}`, world);
   assert.ok(none && !none.ok && /none of its sizes/.test(none.error));
 });
 
@@ -106,7 +106,7 @@ test('the capture takes its slides from the request: the same draw as the node r
   assert.equal(sel.sizes, null, 'no layout part: the bar\'s ticks stand');
   const scope = scopeFromSearch(`?req=random:10@4471`, world);
   assert.deepEqual(sel.pick, (scope as { scope: { slides: string[] } }).scope.slides, 'one draw in every runner');
-  const sized = pickFromSearch(`?req=${encodeURIComponent('slide:shunts:2+layout:mac+layout:iphone')}`, world);
+  const sized = pickFromSearch(`?req=${encodeURIComponent('slide:tips-doppler:2+layout:mac+layout:iphone')}`, world);
   assert.deepEqual((sized as { sel: { sizes: string[] } }).sel.sizes, ['mac', 'iphone']);
   const all = pickFromSearch('?req=app', world);
   assert.equal((all as { sel: { pick: null } }).sel.pick, null, 'a request that names no slides is every slide');

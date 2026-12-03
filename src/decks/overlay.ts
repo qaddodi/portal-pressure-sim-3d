@@ -94,7 +94,7 @@ export const SPLIT_PAGES: Readonly<Record<string, number>> = {
   'albumin/path': 2, 'ascites/path-asc': 2, 'carvedilol/ascites': 2, 'choose-treatment/a4-grid': 2, 'day/breath': 2, 'gastric-varices/brto': 2, 'gastric-varices/summary': 3,
   'hyperdynamic/forward': 2, 'kidney/pressure': 2, 'kidney/carv': 2, 'kidney/terli': 2, 'landmark-trials/predesci-arms': 2, 'landmark-trials/transfusion-arms': 2,
   'masld/bmi': 2, 'ncph/path-psvdscore': 2, 'prehepatic/path-pvtdur': 2, 'prehepatic/path-pvtgrid': 2, 'prehepatic/carv': 2, 'stiffness/ssm': 2, 'ten-years/he-answer': 2,
-  'ten-years/path-ladder-end': 2, 'tips-complete/waist': 2, 'tips-complete/reduce': 2, 'tips-complete/jet': 2, 'treatment/prop': 2, 'treatment/carv': 2, 'treatment/terli': 2,
+  'ten-years/path-ladder-end': 2, 'tips-complete/waist': 2, 'tips-complete/reduce': 2, 'treatment/prop': 2, 'treatment/carv': 2, 'treatment/terli': 2,
   'two-inflows/path-pvtgrid': 2, 'variceal-bleed/path': 2, 'variceal-bleed/path2': 2, 'variceal-bleed/bridge': 2,
 };
 

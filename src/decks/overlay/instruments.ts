@@ -29,8 +29,8 @@ const VARIX_CURVE: Tool = {
 
 /** The instrument each tiles-only slide takes, by "deck/slide". */
 export const INSTRUMENT_CARDS: Readonly<Record<string, Tool>> = {
-  // Kidney 6, "Carvedilol lowers the MAP, and the APP with it": the monitor with the Baveno VIII 4.6 hold rail (carvedilol/mapbleed), so the MAP is seen against the 65 line that
-  // slides 7 and 8 are about; the None and Carvedilol buttons drive it as they drive the terlipressin monitor (kidney/terli). The APP stays a header tile.
+  // Kidney 6, "Carvedilol lowers the MAP, and the APP with it": the monitor with the Baveno VIII 4.6 hold rail (carvedilol/mapbleed), so the MAP is seen against the 65 line
+  // (the hold rule itself is taught in the Carvedilol talk); the None and Carvedilol buttons drive it as they drive the terlipressin monitor (kidney/terli). The APP stays a header tile.
   'kidney/carv': { kind: 'vitals', show: ['map', 'hr'], hold: true },
   // Ascites 5, "When the lymphatics are overrun": the fluid balance its slides 2, 3 and 6 show (ascites/start, lymph, balance); this is the slide where filtration beats the lymph.
   'ascites/overrun': FLUID,

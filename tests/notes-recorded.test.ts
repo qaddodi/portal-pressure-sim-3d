@@ -38,7 +38,7 @@ test('every Doppler and beat-by-beat slide prints from its recording, and leaves
     }
     assert.deepEqual(miss, [], 'a recorded card with no picture');
     assert.deepEqual(bad, []);
-    assert.ok(dop >= 40 && beats >= 12 && ev >= 9, `the walk is not vacuous (${dop} Doppler, ${beats} beat, ${ev} procedure graph slides)`);
+    assert.ok(dop >= 36 && beats >= 12 && ev >= 9, `the walk is not vacuous (${dop} Doppler, ${beats} beat, ${ev} procedure graph slides)`);
     assert.equal(JSON.stringify([probe.useDopplerProbe.getState().probe, probe.useDopplerProbe.getState().gate, fd.feed.t.length]), before, 'printing changed the live probe, gate or record');
   } finally { await server.close(); }
 });

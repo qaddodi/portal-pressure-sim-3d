@@ -14,8 +14,8 @@ import { PLAYABLE } from '../src/ui/menu/library.ts';
 const ids: string[] = UI.decks.map((d) => d.id);
 const decks = new Map(await Promise.all(ids.map(async (id) => [id, (await loadBuiltin(id))!] as const)));
 
-test('every talk of the 2D menu is registered, with the slide count the menu shows, and is in PLAYABLE', () => {
-  assert.equal(ids.length, 42);
+test('every talk of the menu is registered, with the slide count the menu shows, and is in PLAYABLE (40 since merges 9 and 10, 2 Dec 2026)', () => {
+  assert.equal(ids.length, 40);
   for (const id of ids) { assert.ok(isBuiltin(id), id); assert.ok(id in PLAYABLE, `${id} is offered by the menu`); }
   for (const l of lazyDecks()) assert.equal(decks.get(l.id)!.slides.length, l.slides, `${l.id} slide count`);
 });

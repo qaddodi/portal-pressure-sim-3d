@@ -21,7 +21,7 @@ const isOrgan = (id: string) => id.startsWith('organ:');
 /** Budgets (the count today; they only go down). */
 const ASKED_ON_VESSEL_MAX = 60;
 /** Organ names on a vessel line, per slide figure judged (28 Nov: 626 over 898; the budget is a rate because a deck that splits a paged slide into two adds figures, not worse placement). It only goes down. */
-const ORGAN_ON_VESSEL_PER_SLIDE = 630 / 898;   // 626 until the camera pass a24ec7f7 (1 Dec: ten core slides framed on their subject) moved varices#1 and stiffness#15 phone figures so 5 organ names meet a line and carvedilol#5 stopped meeting one: net +4
+const ORGAN_ON_VESSEL_PER_SLIDE = 602 / 846;   // 630 / 898 until the 2 Dec review retired two talks and six slides (src/decks/retired.ts): the count fell 632 to 602, the figures 902 to 846, and the slides that left had fewer names on a line than most. 626 until the camera pass a24ec7f7 (1 Dec: ten core slides framed on their subject) moved varices#1 and stiffness#15 phone figures so 5 organ names meet a line and carvedilol#5 stopped meeting one: net +4
 
 interface Sweep { slides: number; labels: number; twice: string[]; nowhere: string[]; problems: string[]; askedOn: string[]; organOn: number; unasked: string[]; mixed: string[]; noLeader: string[] }
 

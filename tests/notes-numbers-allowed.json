@@ -32,7 +32,6 @@
  "ten-years/bleed | 20 mmHg": "guideline",
  "ten-years/relation | 2 mm": "curve",
  "tipping/surgery | 16 mmHg": "curve",
- "tips-complete/baseline | 140 cm/s": "trial",
  "tips-complete/summary | 8 mm": "setting",
  "tips-doppler/jet | 140 cm/s": "trial",
  "treatment/carv-sin | 2 mmHg": "derived",

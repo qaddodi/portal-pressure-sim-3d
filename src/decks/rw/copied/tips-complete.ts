@@ -11,7 +11,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
  "objectives": [
   "Name who is offered a preemptive, a rescue, a salvage and an elective TIPS",
   "Explain why a failing liver, a congested heart and past encephalopathy change the decision",
-  "Read the PPG and the Doppler after a TIPS, and say what a narrowing stent costs and confirms"
+  "Read the PPG after a TIPS, and say what a wider or a reduced stent costs"
  ],
  "checks": [
   [
@@ -31,7 +31,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "TIPS venography with the portosystemic gradient. Doppler can miss a stenosis."
   ]
  ],
- "summary": "TIPS from the indication to the follow-up: preemptive, rescue, salvage and elective stents, who should be prepared or turned away, the placement and the PPG after it, the width, encephalopathy and its reduction, the follow-up Doppler, a stent that narrows, the DIPS and TIPS against balloon-occluded retrograde transvenous obliteration (BRTO). Ends on a table of what each state does to the PPG and the liver.",
+ "summary": "TIPS from the indication to the follow-up: preemptive, rescue, salvage and elective stents, who should be prepared or turned away, the placement and the PPG after it, the width, encephalopathy and its reduction, the DIPS and TIPS against balloon-occluded retrograde transvenous obliteration (BRTO). Ends on a table of what each state does to the PPG and the liver.",
  "sections": [
   [
    "Choosing the patient",
@@ -1132,217 +1132,6 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ]
   },
   {
-   "id": "baseline",
-   "lens": "velocity",
-   "preset": "cirr-decomp",
-   "params": {
-    "cirrhosis": 0.92,
-    "tips": {
-     "on": true,
-     "d": 10
-    },
-    "splanchnicTone": 0.7,
-    "habrStrength": 1.5,
-    "apShunt": 0.5
-   },
-   "days": 30,
-   "cam": {
-    "on": [
-     "PVH_R"
-    ]
-   },
-   "beats": [
-    {
-     "cam": {
-      "on": [
-       "RHV_IVC",
-       "TIPS"
-      ]
-     }
-    },
-    {
-     "cam": "liver"
-    }
-   ],
-   "tool": {
-    "kind": "doppler",
-    "vessel": "TIPS",
-    "gate": "mid",
-    "points": true
-   },
-   "data": "tiles",
-   "tiles": [
-    "ppg",
-    "asc"
-   ],
-   "compare": [
-    {
-     "label": "Proximal",
-     "gate": "proximal"
-    },
-    {
-     "label": "Mid",
-     "gate": "mid",
-     "own": true
-    },
-    {
-     "label": "Distal",
-     "gate": "distal"
-    }
-   ],
-   "vignette": "A 52-year-old woman had a 10 mm TIPS for refractory ascites six weeks ago. This first Doppler study is the baseline for every study that follows.",
-   "kicker": "After the stent",
-   "title": "Doppler samples the stent at three points, and a baseline study anchors the follow-up",
-   "cite": "Conventional Doppler criteria, not in Baveno VIII",
-   "line": "Sample the portal end, the middle and the hepatic vein end. A velocity {fact:velocity.lt-90-cms|pill} or {fact:velocity.gt-190-cms|pill}, or a change of 50 cm/s from baseline, suggests stenosis.",
-   "notes": "The baseline study is done in the first weeks after placement. The portal end is called proximal and the hepatic vein end distal. In shunts confirmed patent at venography, mean peak velocities were about 140 cm/s proximally, {fact:velocity.range-150-to-185-cms} mid stent and {fact:stent.range-140-to-170-cms} distally (Mitchell et al., 2025). These cut-offs were derived from bare stents; covered stents develop stenosis far less often, so the change from the baseline study carries more weight. Neither Baveno VIII nor AASLD 2024 gives Doppler cut-offs. AASLD 2021: the follow-up Doppler of an asymptomatic patient with a covered stent probably has little therapeutic impact, and surveillance is suggested after a revision or in a prothrombotic state. Tap Proximal, Mid or Distal to move the Doppler gate. The aliasing, the main portal vein and the branch directions are in the Doppler after TIPS talk.",
-   "ask": [
-    "Where along the stent is the velocity measured?",
-    "At the portal end (proximal), in the middle (mid) and at the hepatic vein end (distal)."
-   ]
-  },
-  {
-   "id": "jet",
-   "question": "Ascites returns after a TIPS. Where would you look?",
-   "params": {
-    "stenosis": {
-     "TIPS": 0.65
-    }
-   },
-   "days": 180,
-   "cam": "liver",
-   "lens": "velocity",
-   "mark": {
-    "edges": [
-     "TIPS"
-    ],
-    "label": "Stenosis",
-    "seg": "site"
-   },
-   "tool": {
-    "kind": "doppler",
-    "vessel": "TIPS",
-    "gate": "site",
-    "points": true
-   },
-   "data": "tiles",
-   "tiles": [
-    "ppg",
-    "asc"
-   ],
-   "key": [
-    "ppg"
-   ],
-   "delta": "baseline",
-   "compare": [
-    {
-     "label": "Proximal",
-     "params": {
-      "stenosis": {
-       "TIPS": 0.65
-      },
-      "stenosisSite": {
-       "TIPS": "proximal"
-      },
-      "stentGeom": {
-       "TIPS": {
-        "red": 0
-       }
-      }
-     }
-    },
-    {
-     "label": "Mid",
-     "params": {
-      "stenosis": {
-       "TIPS": 0
-      },
-      "stentGeom": {
-       "TIPS": {
-        "red": 0.65
-       }
-      }
-     }
-    },
-    {
-     "label": "Distal",
-     "own": true,
-     "params": {
-      "stenosis": {
-       "TIPS": 0.65
-      },
-      "stenosisSite": {
-       "TIPS": "distal"
-      },
-      "stentGeom": {
-       "TIPS": {
-        "red": 0
-       }
-      }
-     }
-    },
-    {
-     "label": "Dilated",
-     "params": {
-      "stenosis": {
-       "TIPS": 0
-      },
-      "stentGeom": {
-       "TIPS": {
-        "red": 0
-       }
-      }
-     }
-    }
-   ],
-   "kicker": "After the stent",
-   "title": "A stenosed stent shows low velocity with a focal jet, and venography with a gradient decides",
-   "line": "At 6 months, {asc} of ascites has reaccumulated. In this case the jet at the stenosis is {fact:velocity.gt-190-cms|pill} and the rest of the stent {fact:stent.lt-90-cms|pill}; Doppler criteria vary, and venography with pressure measurements evaluates a suspected dysfunction (PPG {ppg}).",
-   "notes": "Stenosis usually develops at the hepatic vein end of the stent, or in the hepatic vein beyond it, often from intimal hyperplasia at the junction of the stent and the hepatic vein. Doppler localizes the stenosis by its jet: the highest of the three velocities, with low velocity on either side, which is why all three points are sampled. The gradient rises again and the indication for the TIPS recurs: ascites, or varices that can bleed. Doppler raises the suspicion; it does not settle it. AASLD 2021: if ascites recurs after initial clearance, a TIPS venogram should be considered and the stent revised if a stenosis is found, with periodic Doppler surveillance in those patients; because Doppler can miss a stenosis, venography is considered in persistent or recurrent ascites even when the Doppler is unremarkable. A stenosed stent is treated with balloon angioplasty or a new stent, and the gradient is measured again. The model draws the stenosis as one short segment, about 1 cm long; in patients it can be longer or lie in the hepatic vein beyond the stent. Tap Proximal, Mid or Distal to move the stenosis along the stent; Dilated shows the stent after angioplasty. The velocities on this slide are this case's findings, not thresholds that every center uses.",
-   "ask": [
-    "TIPS velocities are 60 cm/s proximally, 240 cm/s mid stent and 65 cm/s distally. Where is the stenosis?",
-    "Mid stent, where the jet is."
-   ]
-  },
-  {
-   "id": "dysfunction",
-   "lens": "velocity",
-   "cam": "liver",
-   "mark": {
-    "edges": [
-     "TIPS"
-    ],
-    "label": "Stent",
-    "kind": "treat"
-   },
-   "tool": {
-    "kind": "curve",
-    "param": "stenosis.TIPS",
-    "from": 0,
-    "to": 0.8,
-    "step": 0.05,
-    "lines": [
-     "ppg",
-     "pvVel"
-    ],
-    "cuts": [
-     12
-    ]
-   },
-   "data": "tiles",
-   "tiles": [
-    "ppg"
-   ],
-   "kicker": "After the stent",
-   "title": "As the stent narrows, the PPG climbs back and the original indication returns",
-   "line": "As the stent narrows the PPG climbs back past the {12 mmHg} variceal reference, and the indication returns. At 65% stenosis it is {ppg}. Doppler screens; venography confirms.",
-   "notes": "Each point is the same patient with slightly more stenosis, the PPG and mean main portal vein velocity plotted against the degree of stenosis. The ring is the 65% stenosis of the slide before. The returning indication is ascites or variceal bleeding, and on Doppler there is a change from the baseline study. Covered stents have lessened the incidence of TIPS dysfunction significantly (AASLD 2021); dysfunction is treated at TIPS venography, with angioplasty or a new stent. After a TIPS for gastric varices, AASLD 2024 does not require a beta-blocker once the gradient is under {fact:gradient.under-12-mmhg}; Baveno VIII sets no gradient for ascites. On Doppler, a slower main portal vein (conventionally under {fact:velocity.under-30-cms}, or a clear fall from the baseline study) and intrahepatic portal branches that flow toward the liver again instead of toward the stent also suggest dysfunction; these are conventional criteria, in neither Baveno VIII nor AASLD 2024. The velocities are the model's means. (AASLD 2024; AASLD 2021; McNaughton and Abu-Yousef 2011.)",
-   "ask": [
-    "In a patient with a TIPS, ascites recurs. What returns to the stent, and what confirms the cause?",
-    "The PPG climbs as the stent narrows; TIPS venography with the gradient confirms it, and Doppler only screens."
-   ]
-  },
-  {
    "id": "dips",
    "lens": "flow",
    "preset": "budd-chiari",
@@ -1492,16 +1281,12 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
     {
      "id": "reduce",
      "title": "TIPS 10 mm, 6 mm waist"
-    },
-    {
-     "id": "jet",
-     "title": "TIPS, 65% stenosis"
     }
    ],
    "kicker": "Summary",
    "title": "A stent trades PPG for sinusoidal flow, and every later decision moves one against the other",
-   "line": "Every shunt lowers the gradient by diverting portal flow from the liver. A wider stent diverts more; a reduced or narrowed one gives flow back and the PPG returns.",
-   "notes": "Five states of decompensated cirrhosis, each from its slide; the stenosis row is the Doppler patient, whose circulation is more hyperdynamic. In the table an 8 mm stent takes the PPG below {fact:ppg.below-12-mmhg} and a 12 mm stent only a little lower, while a short 6 mm waist in a 10 mm stent leaves it about as open as an 8 mm one; a narrowed stent lets the PPG climb toward where it started. The last column is the model's index of encephalopathy risk, not a clinical score. The DIPS patient has Budd–Chiari syndrome and a table of her own in that talk.",
+   "line": "Every shunt lowers the gradient by diverting portal flow from the liver. A wider stent diverts more; a reduced one gives flow back and the PPG rises.",
+   "notes": "Four states of decompensated cirrhosis, each from its slide. In the table an 8 mm stent takes the PPG below {fact:ppg.below-12-mmhg} and a 12 mm stent only a little lower, while a short 6 mm waist in a 10 mm stent leaves it about as open as an 8 mm one. The last column is the model's index of encephalopathy risk, not a clinical score. The DIPS patient has Budd–Chiari syndrome and a table of her own in that talk.",
    "ask": [
     "What does every portosystemic shunt trade?",
     "A lower portal pressure gradient against less hepatic portal perfusion and more hepatic encephalopathy."

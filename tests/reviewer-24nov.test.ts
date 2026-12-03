@@ -97,7 +97,6 @@ import { VARICEAL_BLEED } from '../src/decks/rw/copied/variceal-bleed.ts';
 import { toolPlane, planeReading } from '../src/ui/charts/plane/model.ts';
 import { overLeaf } from '../src/ui/charts/path/frame.ts';
 import { STIFFNESS } from '../src/decks/rw/copied/stiffness.ts';
-import { SHUNTS } from '../src/decks/rw/copied/shunts.ts';
 
 test('Dual blood supply: the chart is the clot slide\'s own patient, so its end points are the 79% and 44% the line and notes give', async () => {
   const s = at(TWO_INFLOWS, 'relation'); assert.equal(s.tool.patient.preset, 'pvt-acute');
@@ -124,7 +123,6 @@ test('Stiffness 14: a presinusoidal case prints no zone, and the reading says th
   const t = at(STIFFNESS, 'a5').tool, pl = toolPlane(t)!;
   assert.ok(pl.noWords); assert.match(planeReading(pl, { lsm: 8, plt: 90 } as never), /Criteria don't apply in this case$/); assert.ok(!/Indeterminate/.test(planeReading(pl, { lsm: 20, plt: 120 } as never)));
 });
-test('TIPS and shunts: the 12 mmHg is the variceal-bleed reference, and this ascites patient\'s stent is small (W6c, 27 Nov)', () => { assert.match(at(SHUNTS, 'tips').line, /under the 12 mmHg reference for a variceal bleed\. For her ascites the stent is small/); });
 test('A tree\'s root over the middle of an odd row of leaves draws no dot (PVT 3: the white marker sat over Partial)', () => {
   const leaf = { id: 'x' }; const tree = { id: 'root', kids: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] };
   assert.equal(overLeaf(tree, tree), true); assert.equal(overLeaf(tree, { id: 'a' }), false);
@@ -159,9 +157,6 @@ test('TIPS follow-up 11: a raised right atrial pressure supports a cardiac contr
   const s = at(TIPS_COMPLETE, 'heart');
   assert.match(s.title, /supports a cardiac contribution to the ascites/); assert.match(s.line, /raise venous return/);
   assert.ok(!/not the liver/.test(s.title)); assert.equal(s.mark, undefined, 'the cardiac output is the instrument\'s, not a second note'); assert.ok(s.labels.includes('RA') && s.sites.includes('ra'));
-});
-test('TIPS follow-up 22: the Doppler velocities are this case\'s findings, and venography with pressures evaluates a suspected dysfunction', () => {
-  const s = at(TIPS_COMPLETE, 'jet'); assert.match(s.line, /In this case/); assert.match(s.line, /Doppler criteria vary/); assert.match(s.line, /venography with pressure measurements/);
 });
 test('Ascites 22: the course has no grade bands on its volume axis, and the line gives the model\'s own end value', () => {
   const s = at(ASCITES, 'relation'); assert.equal(s.tool.zones, false);
@@ -247,7 +242,7 @@ test('round 6 (fourth review): the tables compare each row with the state before
   const { COLS } = await import('../src/ui/deck/from2d/table-marks.js');
   const k = at(KIDNEY, 'summary') as Slide & { cols: string[]; of: { id: string; vs?: string }[] };
   assert.deepEqual(k.cols, ['map', 'iap', 'rpp']); assert.ok(COLS.iap && COLS.rpp);   // MAP, IAP and APP, the three numbers that make the APP
-  assert.deepEqual(k.of.map((r) => r.vs ?? null), [null, 'arteries', 'tense', 'arteries', 'carv', 'hold']);
+  assert.deepEqual(k.of.map((r) => r.vs ?? null), [null, 'arteries', 'tense', 'arteries', 'carv']);   // (the hemorrhage row left with its slide, 2 Dec 2026)
   const a = at(ALBUMIN, 'summary') as Slide & { of: { id: string; vs?: string; ref?: boolean }[] };
   assert.deepEqual(a.of.map((r) => r.vs ?? (r.ref ? 'ref' : null)), ['ref', 'ind', 'ind', 'ref', 'terli', 'terli-alb']);   // each scenario against its own start
   assert.match(at(HVPG, 'wedge').line as string, /triplicate.*time-compressed/);

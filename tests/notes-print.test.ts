@@ -121,7 +121,7 @@ test('every equation of every talk prints each subscript the card sets under its
       for (const sub of subs(s.eq)) { n++; assert.ok(eq.includes(`<sub>${sub}</sub>`), `${d.id}/${s.id}: "${sub}" prints under its term: ${eq}`); }
     }
   }
-  assert.ok(n >= 16, `the subscripts the talks carry today are all checked (${n})`);
+  assert.ok(n >= 13, `the subscripts the talks carry today are all checked (${n})`);   // (16 until the gradients talk's equations folded into HVPG, 2 Dec)
   assert.equal(eqHTML([{ tag: 'mi', text: 'P', sub: 'portal vein' }, { tag: 'mo', text: '−' }, { tag: 'mi', text: 'P', sub: 'IVC' }]), 'P<sub>portal vein</sub> − P<sub>IVC</sub>');
   assert.equal(eqHTML([{ tag: 'mfrac', text: 'P ⋅ r / w', num: [{ tag: 'mi', text: 'P' }], den: [{ tag: 'mi', text: 'w' }] }]), 'P ⋅ r / w', 'a fraction with no subscript keeps its own reading');
 });

@@ -1947,11 +1947,6 @@ export const UI = {
      "head": "Treating the cause"
     },
     {
-     "id": "shunts",
-     "short": "TIPS and shunts",
-     "head": "TIPS and shunts"
-    },
-    {
      "id": "tips-doppler",
      "short": "Doppler after TIPS",
      "head": "TIPS Doppler"
@@ -1975,11 +1970,6 @@ export const UI = {
      "id": "landmark-trials",
      "short": "Landmark trials replayed",
      "head": "Landmark trials"
-    },
-    {
-     "id": "gradients",
-     "short": "HVPG, PPG and EUS-PPG compared",
-     "head": "Compare gradients"
     },
     {
      "id": "same-gradient",
@@ -2170,16 +2160,6 @@ export const UI = {
    "slides": 14
   },
   {
-   "id": "gradients",
-   "title": "HVPG, PPG and EUS-PPG compared",
-   "short": "HVPG, PPG and EUS-PPG compared",
-   "summary": "How the HVPG, the EUS-PPG and the PPG are measured, and what each detects in cirrhosis, MASLD, porto-sinusoidal vascular disorder, Budd–Chiari syndrome, right heart failure and after a TIPS.",
-   "topic": "more",
-   "level": "advanced",
-   "minutes": 15,
-   "slides": 12
-  },
-  {
    "id": "hvpg",
    "title": "Measuring HVPG and PPG",
    "short": "Measuring HVPG and PPG",
@@ -2187,7 +2167,7 @@ export const UI = {
    "topic": "measuring",
    "level": "core",
    "minutes": 15,
-   "slides": 13
+   "slides": 15
   },
   {
    "id": "hyperdynamic",
@@ -2207,7 +2187,7 @@ export const UI = {
    "topic": "more",
    "level": "advanced",
    "minutes": 10,
-   "slides": 11
+   "slides": 8
   },
   {
    "id": "landmark-trials",
@@ -2320,16 +2300,6 @@ export const UI = {
    "slides": 7
   },
   {
-   "id": "shunts",
-   "title": "TIPS and shunts",
-   "short": "TIPS and shunts",
-   "summary": "Spontaneous portosystemic shunts, TIPS indications and the pre-TIPS evaluation, the effects of the stent on portal pressure, hepatic perfusion and the heart, stent diameter, and the distal splenorenal shunt (DSRS). Ends with a comparison of gradient, sinusoidal flow and hepatic encephalopathy risk.",
-   "topic": "more",
-   "level": "advanced",
-   "minutes": 12,
-   "slides": 14
-  },
-  {
    "id": "sites",
    "title": "Sites and causes of portal hypertension",
    "short": "Sites and causes",
@@ -2387,7 +2357,7 @@ export const UI = {
    "topic": "more",
    "level": "core",
    "minutes": 24,
-   "slides": 25
+   "slides": 22
   },
   {
    "id": "tips-doppler",

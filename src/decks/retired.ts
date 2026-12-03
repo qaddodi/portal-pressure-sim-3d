@@ -1,0 +1,20 @@
+// What Mohammad's talks review of 2 Dec 2026 took out (merges 9, 10, 14, 15; docs/approved/talks-menu.md), in ONE place: the old links (ui/deck/deck-of.ts DECK_ALIAS) and the tests that
+// hold a talk to the 2D app's inventory read these, so a slide the review removed on purpose is never reported missing.
+/** A talk folded into another: its id opens the successor. */
+export const RETIRED_TALKS: Readonly<Record<string, string>> = { shunts: 'tips-complete', gradients: 'hvpg' };
+/** Slides taken out of a talk that stays ("deck/slide"): each is taught in the talk named. */
+export const REMOVED_SLIDES: Readonly<Record<string, string>> = {
+  'kidney/path-carv': 'carvedilol', 'kidney/hold': 'carvedilol', 'kidney/confirm': 'albumin',
+  'tips-complete/baseline': 'tips-doppler', 'tips-complete/jet': 'tips-doppler', 'tips-complete/dysfunction': 'tips-doppler',
+};
+/** Slides moved from a retired talk into its successor: old "deck/slide" → new "deck/slide". */
+export const MOVED_SLIDES: Readonly<Record<string, string>> = { 'gradients/where': 'hvpg/where', 'gradients/how-ppg': 'hvpg/how-ppg' };
+/** Whether a 2D inventory slide ("deck/slide") is no longer played where the 2D app had it. */
+export const goneFrom2D = (key: string): boolean => key.split('/')[0]! in RETIRED_TALKS || key in REMOVED_SLIDES;
+/** The 3D slides that come from another 2D talk (they have no 2D row under their new talk). */
+export const movedIn = (key: string): boolean => Object.values(MOVED_SLIDES).includes(key);
+/** Talks Mohammad renamed on 2 Dec 2026 (Q4, "Rename all four"): id → the 2D app's old title (the deck now carries its new one). */
+export const RENAMED_FROM_2D: Readonly<Record<string, string>> = {
+  endoscopy: 'The varix changes when you insufflate', 'two-lesions': 'Two lesions, one circulation',
+  tipping: 'What precipitates decompensation in compensated cirrhosis', outflow: 'After the sinusoids: central veins and the heart',
+};

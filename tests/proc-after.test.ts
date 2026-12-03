@@ -23,7 +23,7 @@ const nodeSeq: Seq = async (steps, base) => {
 };
 
 // (the decks that play a TIPS on a graph; the rest of the graphs' procedures have their result in the slide's own parameters, and the sequence for them is the slow part)
-const DECKS = ['shunts', 'tips-complete'];
+const DECKS = ['tips-complete'];   // (and the TIPS and shunts talk until it was folded into this one, 2 Dec 2026)
 test('every procedure graph ends in the state with the procedure done: a TIPS ends below where it began', { timeout: 300_000 }, async () => {
   const seen: string[] = [];
   for (const id of DECKS) {
@@ -50,5 +50,5 @@ test('every procedure graph ends in the state with the procedure done: a TIPS en
       }
     }
   }
-  assert.ok(seen.some((x) => x.startsWith('shunts/play')), `Shunts 7 is judged: ${seen.join('; ')}`);
+  assert.ok(seen.some((x) => x.startsWith('tips-complete/play')), `TIPS 12 is judged: ${seen.join('; ')}`);
 });

@@ -198,19 +198,6 @@
    "teaching | LSM of | 5 kPa",
    "case | settled for | 120 days"
   ],
-  "src/decks/ag/gradients.copied.ts": [
-   "case | HVPG of | 3 mmHg",
-   "case | PPG of | 16 mmHg",
-   "case | HVPG of | 3 mmHg",
-   "teaching | pressure is | 20 mmHg",
-   "teaching | falls from | 17 to 9 mmHg",
-   "teaching | 5 and | 10 mmHg",
-   "teaching | 6 and | 12 mmHg",
-   "teaching | within about | 2 mmHg",
-   "case | HVPG of | 9 mmHg",
-   "case | has had | 2 months",
-   "teaching | pressure is | 20 mmHg"
-  ],
   "src/decks/hp/data/hvpg.copied.ts": [
    "teaching | 5 and | 10 mmHg",
    "teaching | atrial pressure | 19 mmHg",
@@ -222,6 +209,8 @@
    "teaching | bleeding risk | 12 mmHg",
    "teaching | falls from | 18 to 13 mmHg",
    "teaching | fell by | 28%",
+   "teaching | 5 and | 10 mmHg",
+   "teaching | 6 and | 12 mmHg",
    "case | HVPG is | 3 mmHg",
    "case | the EUS-PPG | 15 mmHg",
    "teaching | atrial pressure | 19 mmHg",
@@ -257,18 +246,7 @@
    "model | IAP is | 15 mmHg",
    "teaching | the APP | 65 mmHg",
    "teaching | increased to | 5 L",
-   "case | MAP still | 65 mmHg",
-   "case | of 115 | 64 mmHg",
-   "case | mmHg MAP | 79 mmHg",
-   "model | MAP of | 62 mmHg",
-   "trial | … and | 32%",
-   "trial | terlipressin against | 17%",
-   "trial | 90 were | 11%",
-   "trial | 199 against | 2%",
-   "trial | HRS reversal | 32%",
-   "trial | 32% against | 17%",
-   "trial | respiratory disorders | 11%",
-   "trial | 11% against | 2%"
+   "case | MAP still | 65 mmHg"
   ],
   "src/decks/hp/data/landmark-trials.copied.ts": [
    "trial | HVPG of | 6 mmHg",
@@ -488,20 +466,6 @@
    "case | HVPG of | 12 mmHg",
    "teaching | HVPG of | 12 mmHg"
   ],
-  "src/decks/rw/copied/shunts.ts": [
-   "teaching | Preemptive within | 72 hours",
-   "case | abstinent for | 3 years",
-   "case | … for | 3 months",
-   "teaching | diuretics. Bilirubin | 1.6 mg/dL",
-   "case | bilirubin is | 1.6 mg/dL",
-   "teaching | over about | 6 months",
-   "teaching | size across | 4 months",
-   "teaching | by about | 3 months",
-   "teaching | patients by | 1 year",
-   "teaching | decreased in | 83%",
-   "trial | is uncommon | 5.5%",
-   "model | to about | 3 mmHg"
-  ],
   "src/decks/rw/copied/sites.ts": [
    "teaching | hypertension from | 10 mmHg",
    "teaching | is about | 20 mmHg",
@@ -585,17 +549,7 @@
    "case | needs a | 5 L",
    "model | … about | 80%",
    "case | ascites at | 12 months",
-   "teaching | change of | 50 cm/s",
-   "teaching | were about | 140 cm/s",
-   "case | line At | 6 months",
-   "case | velocities are | 60 cm/s",
-   "case | s proximally | 240 cm/s",
-   "teaching | stent and | 65 cm/s",
-   "teaching | past the | 12 mmHg",
-   "teaching | returns. At | 65%",
-   "teaching | is the | 65%",
-   "teaching | more than | 40%",
-   "teaching | title TIPS | 65%"
+   "teaching | more than | 40%"
   ],
   "src/decks/rw/copied/tips-doppler.ts": [
    "teaching | study measured | 140 cm/s",
@@ -720,8 +674,6 @@
    "teaching | peaks around | 32 weeks",
    "case | more than | 30%",
    "teaching | is about | 5 mmHg",
-   "trial | reversal was | 32%",
-   "trial | terlipressin against | 17%",
    "trial | was randomized | ≥20 mmHg",
    "trial | survival was | 93%",
    "trial | Rifaximin started | 14 days",

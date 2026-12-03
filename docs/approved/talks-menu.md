@@ -8,9 +8,9 @@ Core talks (12, in teaching order): The portal circulation, **Sites and causes o
 
 Then six headings:
 - **How it works**: Dual blood supply, Portal pressure as a circuit, The circulation in cirrhosis, Inside the lobule, A day in the portal vein
-- **Measuring**: Doppler of the portal system, HVPG/PPG/EUS-PPG compared, Reading varices at endoscopy
+- **Measuring**: Doppler of the portal system, Reading varices at endoscopy
 - **Vascular liver disease**: Portal vein thrombosis, Children with PVT, Presinusoidal portal hypertension, Budd–Chiari, Congestion: SOS, the heart and the IVC
-- **Treatment**: Lowering portal pressure, Gastric varices, Albumin, The kidney in cirrhosis, TIPS and shunts, Doppler of TIPS
+- **Treatment**: Lowering portal pressure, Gastric varices, Albumin, The kidney in cirrhosis, Doppler of TIPS
 - **Special patients**: Treating the cause, What tips compensated cirrhosis over, MASLD, Pregnancy
 - **Cases and trials**: Where is the resistance?, Choose the treatment, Who should get a TIPS, Same gradient different patient, When the HVPG misleads (was Two lesions, one circulation), One patient ten years, Landmark trials
 
@@ -22,6 +22,11 @@ Traits in his words: "Sites is a core important one"; core first (28 Nov ruling 
 
 ## Rulings of 2 Dec 2026, 9:31 PM ET (cards Q2 to Q5)
 - **Levels (Q2, "Relabel to match the menu")**: every core path talk reads Core, every How it works talk reads Foundation, every other talk reads Advanced, in the menu and in the deck (the printed notes). Test: tests/menu-core-first.test.ts.
-- **Merges (Q3, "9, 10, 14, 15")**: TIPS and shunts folded into TIPS: indication to follow-up; HVPG/PPG/EUS-PPG compared folded into Measuring HVPG and PPG; TIPS talk's Doppler slides moved to Doppler of TIPS; kidney talk's repeated CONFIRM and carvedilol slides removed. Not chosen: 11, 12, 13 (the merged rename for 11 applies to Two lesions alone).
+- **Merges (Q3, "9, 10, 14, 15")**, 40 talks since:
+  - 9: TIPS and shunts retired; its old id (and tips-journey) opens TIPS: indication to follow-up. Every slide it had is already taught elsewhere: TIPS slides in TIPS: indication to follow-up and Who should get a TIPS, spontaneous and splenorenal shunts in Encephalopathy (s2, s5), DSRS in Children with PVT (s9). So nothing was moved (RECS said move s1–2 and s12; they would have repeated those slides).
+  - 10: HVPG/PPG/EUS-PPG compared retired; its old id opens Measuring HVPG and PPG. Its opening slide ("Each gradient is the difference between two pressures measured at different sites") is now HVPG slide 6, after the HVPG is defined, and its stepped PPG measurement ("PPG: the portal vein minus the IVC pressure", the only slide that walks the transhepatic needle) is HVPG slide 10, before the PVT slide. Its closing rule is HVPG's own summary ("When the HVPG is reliable"), so it was not copied.
+  - 14: TIPS: indication to follow-up loses its three Doppler slides (baseline, stenosed stent with jet, PPG climbs back), taught in Doppler of TIPS; summary table loses its stenosis row.
+  - 15: Kidney loses "At this MAP, continue carvedilol", "Dose-reduce or stop carvedilol" (taught in Carvedilol) and the CONFIRM slide (in Albumin). Terlipressin now follows the carvedilol state, not a hemorrhage.
+  - Not chosen: 11, 12, 13. The rename for 11 applies to Two lesions alone.
 - **Renames (Q4, "Rename all four")**: Endoscopy → Reading varices at endoscopy; Two lesions, one circulation → When the HVPG misleads; What precipitates decompensation in compensated cirrhosis → What tips compensated cirrhosis over; After the sinusoids: central veins and the heart → Congestion: SOS, the heart and the IVC.
 - **New talks (Q5)**: "None for now". None of 20–25 is built.

@@ -115,7 +115,7 @@ for (const [name, vp] of Object.entries(SCREENS) as [keyof typeof SCREENS, (type
 }
 
 test('labels ride the camera while it moves (they stay, carried by their dots) and are placed again once it has landed', () => {
-  const h = harness('mac', 10);
+  const h = harness('mac', 12);
   h.settle();
   const before = h.ctl.out.filter((d) => d.kind === 'station').map((d) => d.id).sort();
   assert.ok(before.length > 0);
@@ -130,14 +130,14 @@ test('labels ride the camera while it moves (they stay, carried by their dots) a
 });
 
 test('on the first frame nothing pops in: every label starts invisible and fades up', () => {
-  const h = harness('mac', 10);
+  const h = harness('mac', 12);
   let first = -1;
   for (let i = 0; i < 100; i++) { h.advance(16); h.ctl.tick(); if (h.ctl.out.length && first < 0) { first = i; assert.ok(h.ctl.out.every((d) => d.alpha < 0.2), 'the first drawn frame is nearly transparent'); } }
   assert.ok(first > 0);
 });
 
 test('a slide that names parts of the figure dims the others to 65 %; with nothing named nothing is dim', () => {
-  const free = harness('mac', 10);      // heart: names RA, IVC, hepatic vein (no catheter: the catheter hides the names)
+  const free = harness('mac', 12);      // heart (stop 12 since the gradients talk's two slides joined, 2 Dec): names RA, IVC, hepatic vein (no catheter: the catheter hides the names)
   free.settle();
   const dimmed = free.ctl.out.filter((d) => d.kind === 'station' && Math.abs(d.alpha - 0.65) < 1e-9).map((d) => d.id);
   const bright = free.ctl.out.filter((d) => d.kind === 'station' && d.alpha === 1).map((d) => d.id);

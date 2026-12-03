@@ -24,7 +24,7 @@ export const PROMO_SLIDES: readonly PromoSlide[] = Object.freeze([
   { deck: 'endoscopy', slide: 3, why: 'Insufflation flattens the varix: the endoscope view, a different kind of picture.' },
   { deck: 'gastric-varices', slide: 6, why: 'BRTO occludes the gastrorenal shunt retrograde: a procedure with the catheter and the shunt in view.' },
   { deck: 'ascites', slide: 6, why: 'SAAG with the abdomen filling to 5.5 L: a live gauge on the figure.' },
-  { deck: 'shunts', slide: 11, why: 'TIPS occlusion returns the gradient: the stent, the catheter and a live Doppler strip.' },
+  { deck: 'tips-doppler', slide: 10, why: 'Progressive TIPS stenosis raises the PPG: the stent and a live Doppler strip.' },
   { deck: 'tips-complete', slide: 12, why: 'The TIPS placed through transjugular access: the procedure itself.' },
   { deck: 'tips-doppler', slide: 6, why: 'A stenosed stent shows low velocity with a focal jet: the Doppler instrument at work.' },
   { deck: 'doppler', slide: 12, why: 'Five waveforms localize five lesions: one table that teaches a whole exam.' },

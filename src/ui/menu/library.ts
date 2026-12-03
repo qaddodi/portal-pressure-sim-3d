@@ -25,9 +25,9 @@ export const CORE_TALKS: readonly string[] = [
 /** Every other talk under its heading, in this order (docs/approved/talks-menu.md). A talk that plays here but is in no heading lands in the last one, so none is ever lost. */
 export const SECTIONS: readonly { topic: string; label: string; ids: readonly string[] }[] = [
   { topic: 'works', label: 'How it works', ids: ['two-inflows', 'circuit', 'hyperdynamic', 'lobule', 'day'] },
-  { topic: 'measuring', label: 'Measuring', ids: ['doppler', 'gradients', 'endoscopy'] },
+  { topic: 'measuring', label: 'Measuring', ids: ['doppler', 'endoscopy'] },
   { topic: 'vascular', label: 'Vascular liver disease', ids: ['prehepatic', 'meso-rex', 'ncph', 'budd-chiari', 'outflow'] },
-  { topic: 'treatment', label: 'Treatment', ids: ['treatment', 'gastric-varices', 'albumin', 'kidney', 'shunts', 'tips-doppler'] },
+  { topic: 'treatment', label: 'Treatment', ids: ['treatment', 'gastric-varices', 'albumin', 'kidney', 'tips-doppler'] },
   { topic: 'special', label: 'Special patients', ids: ['cause-treated', 'tipping', 'masld', 'pregnancy'] },
   { topic: 'cases', label: 'Cases and trials', ids: ['where-resistance', 'choose-treatment', 'tips-candidacy', 'same-gradient', 'two-lesions', 'ten-years', 'landmark-trials'] },
 ];

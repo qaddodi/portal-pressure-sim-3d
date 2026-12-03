@@ -2,7 +2,7 @@
 // lays the 3D overlay on (decks/overlay.ts); a deck read from here is the 2D deck and nothing else.
 import type { CopiedDeck } from './types.ts';
 
-export const AG_IDS = ['albumin', 'ascites', 'budd-chiari', 'carvedilol', 'cause-treated', 'choose-treatment', 'circuit', 'circulation', 'day', 'doppler', 'encephalopathy', 'endoscopy', 'gastric-varices', 'gradients'] as const;
+export const AG_IDS = ['albumin', 'ascites', 'budd-chiari', 'carvedilol', 'cause-treated', 'choose-treatment', 'circuit', 'circulation', 'day', 'doppler', 'encephalopathy', 'endoscopy', 'gastric-varices'] as const;
 export type AgId = (typeof AG_IDS)[number];
 
 export const AG_LOADERS: Record<AgId, () => Promise<CopiedDeck>> = {
@@ -19,6 +19,5 @@ export const AG_LOADERS: Record<AgId, () => Promise<CopiedDeck>> = {
   encephalopathy: async () => (await import('./encephalopathy.copied.ts')).ENCEPHALOPATHY,
   endoscopy: async () => (await import('./endoscopy.copied.ts')).ENDOSCOPY,
   'gastric-varices': async () => (await import('./gastric-varices.copied.ts')).GASTRIC_VARICES,
-  gradients: async () => (await import('./gradients.copied.ts')).GRADIENTS,
 };
 

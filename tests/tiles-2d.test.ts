@@ -66,8 +66,8 @@ function same(a: unknown, b: unknown, at: string): void {
 
 // A slide whose numbers this app's engine has moved on from the 2D app's (tests/engine-departures.ts: the recorded departures, npm run gen:departures) keeps the 2D tiles' shape (which tiles, which readings
 // in the header, instrument card or not, each tile's name and unit), and its values are the tile code's own on the recorded numbers of that slide. Every other slide is the 2D tile to the digit.
-const departed = (id: string, i: number): Record<string, number> | null => {
-  const rec = hpNumbers()[id]?.[i]?.fp, two = nums.decks[id]?.[i]?.fp;
+const departed = (id: string, sid: string): Record<string, number> | null => {   // (joined by slide id: a talk can hold slides the 2D deck had elsewhere, src/decks/retired.ts)
+  const rec = hpNumbers()[id]?.find((r) => r.id === sid)?.fp, two = nums.decks[id]?.find((r) => r.id === sid)?.fp;
   return rec && two && Object.entries(two).some(([k, v]) => Math.abs((rec[k] ?? NaN) - (v as number)) > 1e-9 + 2e-5 * Math.abs(v as number)) ? rec : null;
 };
 
@@ -90,7 +90,7 @@ async function check(d: CopiedDeck, results: { fp: Fp }[], where: string, live =
     assert.equal(got.toolOnly, row.toolOnly, `${at}: instrument card`);
     assert.equal(got.tiles.length, row.tiles.length, `${at}: tiles`);
     // (only the engine's own replay can differ from 2D: the 2D-numbers run above feeds the tile code the 2D numbers themselves)
-    const rec = live ? departed(d.id, i) : null;
+    const rec = live ? departed(d.id, row.id) : null;
     const want = rec ? tilesAt(d.slides, [...results.slice(0, i), { fp: rec, params: (results[i] as { params?: unknown }).params }] as never, i, row.phone)! : null;
     if (want) assert.deepEqual(got.tiles.map((t) => [t.k, t.name, t.unit]), row.tiles.map((t) => [t.k, t.name, t.unit]), `${at}: which tiles, named as in 2D`);
     got.tiles.forEach((t, n) => {
@@ -138,7 +138,9 @@ test('hvpg: the tiles on the numbers of this app\'s own engine replaying the tal
 
 test('the HVPG slides: the 2D tiles by name (HVPG slides 4, 9 and 11), so a change to the model or a tile table shows here by slide', async () => {
   const d = await loadHpDeck('hvpg');
-  const g = nums.decks.hvpg!.map((x) => ({ fp: x.fp }));
+  // (the 2D numbers joined by slide id; a slide the 2D deck had elsewhere, the gradients talk's two, reads the one before it)
+  let prev: Fp = {} as Fp;
+  const g = d.slides.map((s) => ({ fp: (prev = nums.decks.hvpg!.find((x) => x.id === s.id)?.fp ?? prev) }));
   const slide = (id: string) => tilesAt(d.slides, g as never, d.slides.findIndex((s) => s.id === id), false)!;
   const sinus = slide('wedge-sinusoid');
   assert.deepEqual(sinus.tiles.map((t) => [t.name, t.text, t.unit, t.rate, t.word, t.key]), [['WHVP', '16.3', 'mmHg', 'hi', 'Very high', true], ['Sinusoidal pressure', '16.7', 'mmHg', 'hi', 'Very high', false]]);

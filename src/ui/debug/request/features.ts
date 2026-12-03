@@ -23,7 +23,8 @@ export const FEATURES: readonly Feature[] = Object.freeze([
     id: 'junctions', checks: ['junctions', 'layout'], words: 'Where veins join: the engine\'s junction table, the pieces and skins drawn from it, the outline at each seam',
     // (the slides the review of 27 Nov found a shown value crossing 10 or 12 mmHg on, and the others that show a join; the review counted from the deck's own list, a slide here counts from 1)
     slides: [
-      'shunts:2', 'shunts:7', 'shunts:8', 'tips-complete:17', 'tips-complete:21', 'tips-complete:22', 'tips-complete:23',
+      // (2 Dec: the TIPS and shunts talk's three, and the TIPS talk's stenosis pair, retired; the same joins on these)
+      'encephalopathy:5', 'tips-complete:13', 'tips-candidacy:9', 'tips-complete:17', 'tips-complete:20',
       'tips-doppler:2', 'tips-doppler:3', 'tips-doppler:4', 'tips-doppler:5', 'tips-doppler:6', 'tips-doppler:11',
       'same-gradient:4', 'same-gradient:7', 'variceal-bleed:4', 'circuit:4',
     ],
@@ -37,7 +38,7 @@ export const FEATURES: readonly Feature[] = Object.freeze([
   },
   {
     id: 'tips', checks: ['numbers', 'junctions'], words: 'TIPS and the shunts: the stent, its numbers, its drawing, the procedure cards',
-    slides: ['tips-complete:12', 'tips-complete:17', 'tips-doppler:6', 'shunts:11', 'tips-candidacy:3'],
+    slides: ['tips-complete:12', 'tips-complete:17', 'tips-doppler:6', 'tips-doppler:10', 'tips-candidacy:3'],
     lenses: ['pressure', 'flow', 'direction'],
     sources: ['src/scene/devices', 'src/engine/hales/portal/stent-geom.js'],
     tests: ['tests/b5-stent.test.ts', 'tests/b9-stent.test.ts', 'tests/stent-*.test.ts', 'tests/tips-*.test.ts', 'tests/shunt-*.test.ts', 'tests/doppler-*.test.ts'],

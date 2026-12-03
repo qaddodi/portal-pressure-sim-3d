@@ -79,7 +79,7 @@ test('a Doppler slide names a vessel the pane samples, and its plan puts the pro
     if (plan.points) { points++; assert.equal(plan.vessel, 'TIPS', `${t.at}: points belong to a stent`); }
     if (plan.gate) { gated++; assert.ok(['proximal', 'mid', 'distal', 'site'].includes(plan.gate), `${t.at}: gate ${plan.gate}`); }
   }
-  assert.ok(scope >= 1 && points >= 4 && gated >= 4, `scope ${scope}, points ${points}, gated ${gated}`);
+  assert.ok(scope >= 1 && points >= 3 && gated >= 3, `scope ${scope}, points ${points}, gated ${gated}`);   // (4 each until the TIPS talk's two stent Doppler slides left for Doppler of TIPS, 2 Dec 2026)
   assert.deepEqual(planOf('doppler', {}).doppler, { vessel: 'PV_TRUNK', gate: null, figure: true, points: false }, 'no vessel named: the main portal vein, as 2D');
 });
 
@@ -124,7 +124,7 @@ test('a button\'s patch lies over its own slide\'s options only, and the slide\'
 
 test('a measurement card follows a script for every procedure a reading slide names, and the HVPG card follows the catheter\'s step', () => {
   const readings = TOOLS.filter((t) => t.kind === 'reading');
-  assert.ok(readings.length >= 10);
+  assert.ok(readings.length >= 4);   // (10 until the gradients talk, which stepped through all three measurements, was folded into HVPG on 2 Dec: its PPG measurement went with it; the HVPG is the slice's own catheter card)
   const ids = new Set<string>();
   for (const t of readings) {
     const { script, title } = readingPlan(t.s.procedure, t.tool.of);
@@ -132,7 +132,7 @@ test('a measurement card follows a script for every procedure a reading slide na
     assert.ok(script!.kinds.length >= 1 && typeof title === 'string');
     ids.add(script!.id);
   }
-  assert.deepEqual([...ids].sort(), ['eus', 'hvpg', 'ppg', 'tips'], 'every measuring procedure of 2D has a card');
+  assert.deepEqual([...ids].sort(), ['eus', 'ppg', 'tips'], 'every measuring procedure has a card (the HVPG one is the HVPG talk\'s catheter card)');
   for (const t of TOOLS.filter((x) => x.kind === 'hvpg')) {
     const step = stepsOf(t.tool, t.s.cath);
     if (t.tool.catheter) assert.ok(step, `${t.at}: a catheter card sits on a slide whose catheter is free, wedge or result (${String(t.s.cath)})`);

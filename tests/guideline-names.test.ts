@@ -29,7 +29,7 @@ function walk(v: unknown, at: string, out: { at: string; text: string }[], notes
 }
 
 test('no talk names a guideline other than Baveno VIII on screen (speaker notes may)', () => {
-  assert.ok(DECKS.length >= 42, `talks (${DECKS.length})`);
+  assert.ok(DECKS.length >= 41, `talks (${DECKS.length})`);   // (the 40 talks and the HVPG slice's own copy, since 2 Dec)
   const bad: string[] = [];
   for (const { id, deck } of DECKS) {
     const on: { at: string; text: string }[] = []; walk(deck, id, on, []);

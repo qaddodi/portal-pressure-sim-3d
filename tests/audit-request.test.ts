@@ -13,7 +13,7 @@ const world = (await readWorld()) as World;
 const all = readdirSync(new URL('./', import.meta.url)).filter((f) => f.endsWith('.test.ts')).sort();
 const req = (line: string) => { const p = parseRequest(line); assert.ok(p.ok, line); return (p as { request: Parameters<typeof resolveRequest>[0] }).request; };
 const scope = (line: string): Scope => { const r = resolveRequest(req(line), world); assert.ok(r.ok, line); return (r as { scope: Scope }).scope; };
-const FAMILIES = { hp: ['variceal-bleed', 'shunts'], rw: ['tips-complete'] };
+const FAMILIES = { hp: ['variceal-bleed', 'tips-doppler'], rw: ['tips-complete'] };
 const deckSlides = (id: string) => world.decks.find((d) => d.id === id)!.slides;
 const pd = () => world.decks.map((d) => ({ id: d.id, title: d.id, slides: Array.from({ length: d.slides }, () => ({ title: '' })) }));
 
@@ -73,8 +73,8 @@ test('every deck, lens, source folder and test glob a feature names exists, and 
 test('a feature means the same set of things every time: its slides, lenses and tests', () => {
   const s = scope('feature:junctions');
   assert.deepEqual(s.features, ['junctions']);
-  for (const d of ['shunts', 'tips-complete', 'tips-doppler', 'same-gradient', 'variceal-bleed', 'circuit']) assert.ok(s.decks.includes(d), d);
-  assert.ok(s.slides.includes('tips-complete:17') && s.slides.includes('shunts:8') && !s.slides.includes('shunts:3'), 'the slides that show it, from the review\'s list of slides whose numbers moved, not whole talks');
+  for (const d of ['encephalopathy', 'tips-candidacy', 'tips-complete', 'tips-doppler', 'same-gradient', 'variceal-bleed', 'circuit']) assert.ok(s.decks.includes(d), d);
+  assert.ok(s.slides.includes('tips-complete:17') && s.slides.includes('tips-candidacy:9') && !s.slides.includes('tips-candidacy:3'), 'the slides that show it, from the review\'s list of slides whose numbers moved, not whole talks');
   assert.deepEqual(s.lenses, ['pressure', 'flow']);
   assert.equal(JSON.stringify(scope('feature:junctions')), JSON.stringify(s));
   assert.deepEqual(scope('feature:junctions+layout:iphone+layout:mac').sizes, ['mac', 'iphone'], 'the device table\'s order, whatever order they were typed in');
@@ -82,13 +82,13 @@ test('a feature means the same set of things every time: its slides, lenses and 
 });
 
 test('parts add up: decks, slides, looks and cases, and a name that does not exist is refused with the names that do', () => {
-  const s = scope('deck:shunts+slide:lobule:4+look:dark+case:hist-bleed');
+  const s = scope('deck:tips-doppler+slide:lobule:4+look:dark+case:hist-bleed');
   assert.ok(s.slides.includes('lobule:4') && !s.slides.includes('lobule:3'));
-  assert.equal(s.slides.filter((k) => k.startsWith('shunts:')).length, deckSlides('shunts'));
+  assert.equal(s.slides.filter((k) => k.startsWith('tips-doppler:')).length, deckSlides('tips-doppler'));
   assert.deepEqual(s.looks, ['dark']);
   assert.deepEqual(s.cases, ['hist-bleed']);
   assert.equal(scope('look:dark').slides.length, world.decks.reduce((a, d) => a + d.slides, 0), 'a look alone is every slide in it');
-  const refused: [string, RegExp][] = [['deck:nope', /no talk "nope"/], ['slide:shunts:999', /slides 1 to/], ['lens:x', /the lenses are/], ['look:x', /the looks are/], ['layout:tv', /the sizes are/], ['feature:x', /the features are/], ['case:x', /the cases are/]];
+  const refused: [string, RegExp][] = [['deck:nope', /no talk "nope"/], ['slide:tips-doppler:999', /slides 1 to/], ['lens:x', /the lenses are/], ['look:x', /the looks are/], ['layout:tv', /the sizes are/], ['feature:x', /the features are/], ['case:x', /the cases are/]];
   for (const [line, re] of refused) {
     const r = resolveRequest(req(line), world);
     assert.ok(!r.ok && re.test(r.error), line);

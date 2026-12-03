@@ -35,12 +35,12 @@ test('every term of every deck\'s formulas that names a station wears that stati
       named++;
     }
   }
-  assert.ok(named >= 14, `${named} station terms checked`);
+  assert.ok(named >= 12, `${named} station terms checked`);   // (14 until the gradients talk's two formulas left with it, 2 Dec)
 });
 
-test('the EUS-PPG slide: the left portal vein term is pink, the left hepatic vein term blue (the screenshot)', () => {
-  const s = decks.flatMap((d) => d.slides).find((x: Slide) => x.eq?.some((p) => p.sub === 'left portal vein'))!;
-  const [pv, hv] = s.eq!.filter((p) => p.sub);
+test('the EUS-PPG formula: the left portal vein term is pink, the left hepatic vein term blue (the screenshot; its slide left with the gradients talk on 2 Dec, the rule stays)', () => {
+  const eq = eqParts('<mi>EUS-PPG</mi><mo>=</mo><msub class="eq-pv"><mi>P</mi><mtext>left portal vein</mtext></msub><mo>−</mo><msub class="eq-hv"><mi>P</mi><mtext>left hepatic vein</mtext></msub>');
+  const [pv, hv] = eq.filter((p) => p.sub);
   assert.deepEqual([pv!.sub, pv!.tone, eqClassOf(pv!.tone)], ['left portal vein', 'pv', 'eq-pv']);
   assert.deepEqual([hv!.sub, hv!.tone, eqClassOf(hv!.tone)], ['left hepatic vein', 'free', 'eq-hv']);
 });

@@ -1,4 +1,4 @@
-// B13a (deck port, decks A to G): the 14 decks the 2D app names albumin to gradients and their 167 slides.
+// B13a (deck port, decks A to G): the 13 decks the 2D app names albumin to gastric varices (gradients folded into hvpg, 2 Dec 2026) and their 167 slides.
 //   present  the deck's or slide's words, model steps, camera and dependency list are in the 3D app, copied from the 2D deck
 //   wired    it also plays: every feature the slide needs has landed (decks/hp/hooks.ts, the one readiness table, says which has not, and whose batch owns it)
 // Derived from the copied decks, never typed apart from them. The Circuit-view slides wait on batch B7, the data card on B12, the charts on B10 and so on; each hook
@@ -18,9 +18,8 @@ import { DOPPLER } from '../decks/ag/doppler.copied.ts';
 import { ENCEPHALOPATHY } from '../decks/ag/encephalopathy.copied.ts';
 import { ENDOSCOPY } from '../decks/ag/endoscopy.copied.ts';
 import { GASTRIC_VARICES } from '../decks/ag/gastric-varices.copied.ts';
-import { GRADIENTS } from '../decks/ag/gradients.copied.ts';
 
-const DECKS = [ALBUMIN, ASCITES, BUDD_CHIARI, CARVEDILOL, CAUSE_TREATED, CHOOSE_TREATMENT, CIRCUIT, CIRCULATION, DAY, DOPPLER, ENCEPHALOPATHY, ENDOSCOPY, GASTRIC_VARICES, GRADIENTS];
+const DECKS = [ALBUMIN, ASCITES, BUDD_CHIARI, CARVEDILOL, CAUSE_TREATED, CHOOSE_TREATMENT, CIRCUIT, CIRCULATION, DAY, DOPPLER, ENCEPHALOPATHY, ENDOSCOPY, GASTRIC_VARICES];
 
 export const claims: Claim[] = DECKS.flatMap((deck) => {
   const slides = deck.slides.map((s) => ({ id: rowId('slide', `${deck.id}/${s.id}`), wired: readiness(s).wired }));

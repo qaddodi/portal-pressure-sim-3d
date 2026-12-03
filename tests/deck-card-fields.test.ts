@@ -247,7 +247,7 @@ test('beats: a slide with several camera beats is one stop of several views, the
   const withCase = everySlide().filter(({ s }) => s.beats?.length && s.vignette);
   for (const { deck, s } of withCase) { const ss = stopsOf(deck), a = ss.findIndex((x) => x.kind === 'slide' && x.slide === s); assert.equal((ss[a] as { beats: number }).beats, 1 + 1 + s.beats!.length); }
   const all = everySlide().filter(({ c }) => Array.isArray(c.beats) && c.beats.length);
-  assert.ok(all.length >= 5);
+  assert.ok(all.length >= 4);   // (5 until the 2 Dec review retired a talk with one)
   for (const { s, c } of all) assert.equal(s.beats!.length, (c.beats as unknown[]).length);
 });
 

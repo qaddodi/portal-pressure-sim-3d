@@ -1,6 +1,7 @@
 // Batch B13a: decks A to G. The copy is the 2D app's (words, steps, camera names), every slide has a camera and a dependency list, no field of a 2D slide is
 // dropped, and every {number} in the words is the engine's, printed as the 2D app prints it.
 import { OWN_3D_SLIDES } from '../src/parity/own-slides.ts';
+import { RETIRED_TALKS, goneFrom2D } from '../src/decks/retired.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { varixFloorWord } from '../src/ui/cuts.ts';
 import { test } from 'node:test';
@@ -31,16 +32,16 @@ const decks: CopiedDeck[] = [];
 for (const id of AG_IDS) decks.push(await loadSource(id, false) as CopiedDeck);
 const slides = decks.flatMap((d) => d.slides.map((s) => ({ deck: d, slide: s })));
 
-test('the batch is the 14 decks whose ids run A to G, all of the 2D inventory\'s, with every slide of each', () => {
-  const inv = inventory.decks.filter((d) => /^[a-g]/.test(d.id));
+test('the batch is the 13 decks whose ids run A to G, all of the 2D inventory\'s but the retired gradients talk, with every slide of each', () => {
+  const inv = inventory.decks.filter((d) => /^[a-g]/.test(d.id) && !(d.id in RETIRED_TALKS));
   assert.deepEqual([...AG_IDS].sort(), inv.map((d) => d.id).sort());
-  assert.equal(decks.length, 14);
+  assert.equal(decks.length, 13);
   for (const d of decks) {
     // (the slides the 3D talk added have no 2D row: own-slides.ts)
     const own = d.slides.filter((s) => !OWN_3D_SLIDES.includes(`${d.id}/${s.id}`));
-    assert.deepEqual(own.map((s) => s.id), inventory.decks.find((x) => x.id === d.id)!.slides.map((s) => s.id), `${d.id}: the slide ids and their order are the 2D app's`);
+    assert.deepEqual(own.map((s) => s.id), inventory.decks.find((x) => x.id === d.id)!.slides.map((s) => s.id).filter((s) => !goneFrom2D(`${d.id}/${s}`)), `${d.id}: the slide ids and their order are the 2D app's`);
   }
-  assert.equal(slides.length, 167 + 2);   // (PARTO and CARTO, 2 Dec 2026)
+  assert.equal(slides.length, 167 + 2 - 12);   // (PARTO and CARTO, 2 Dec 2026; the 12 gradients slides retired the same day)
   for (const { deck, slide } of slides) assert.ok(OWN_3D_SLIDES.includes(`${deck.id}/${slide.id}`) || inventory.rows.some((r) => r.id === `slide:${deck.id}/${slide.id}`), `${deck.id}/${slide.id} has an inventory row`);
   assert.ok(isAgDeck('albumin') && !isAgDeck('hvpg'));
 });
@@ -130,7 +131,7 @@ test('every {number} in a slide\'s words is a reading the engine gives, printed 
   assert.ok(n > 100, `${n} readings checked`);
 });
 
-test('replaying the first model step of five decks in the engine gives the fixture\'s numbers (within float tolerance)', async () => {
+test('replaying the first model step of four decks in the engine gives the fixture\'s numbers (within float tolerance)', async () => {
   // (the 2D app's numbers, except where this engine has moved on: deck-numbers-ag-3d.json, scripts/gen-ag-numbers-3d.mjs, npm run gen:departures)
   const moved = departures('deck-numbers-ag-3d.json') as Record<string, { fp: Record<string, number> }>;
   for (const id of AG_FIRST_STEP_DECKS) {

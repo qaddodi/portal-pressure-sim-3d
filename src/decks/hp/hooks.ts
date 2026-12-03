@@ -66,6 +66,7 @@ const TABLE: Feature[] = [
   { id: 'visual:plane', batch: 'B10', what: 'A plane over the dimmed figure', landed: chartDone('plane'), evidence: chartDone('plane') ? 'src/ui/charts/plane/PlaneCard.tsx' : undefined },
   // the figure
   done('procedure:eus', 'B11', 'EUS-PPG: the echoendoscope and needle on the figure', 'src/ui/deck/procs-link.ts'),
+  done('procedure:irivc', 'B11', 'Direct PPG: the IVC catheter, then the transhepatic portal needle (the gradients talk\'s slide, in HVPG since 2 Dec 2026)', 'src/scene/procedures/plays.ts'),
   done('procedure:rex', 'B5', 'The Meso-Rex graft growing along its path', 'src/ui/deck/procs-link.ts'),
   done('procedure:evl', 'B5', 'EVL: the scope down the esophagus and the bands settling', 'src/ui/deck/procs-link.ts'),
   done('procedure:tamponade', 'B5', 'Balloon tamponade: the tube in and the gastric balloon up', 'src/ui/deck/procs-link.ts'),

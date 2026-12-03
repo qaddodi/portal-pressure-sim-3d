@@ -41,7 +41,7 @@ async function deckKinds(): Promise<string[]> {
 }
 
 /** The steps that are only a callout on the part they work on: a surgical exposure has no device to draw and no result yet. */
-const CALLOUT_ONLY = new Set(['dsrs:0', 'rex:0']);
+const CALLOUT_ONLY = new Set(['rex:0']);   // ('dsrs:0' too while the TIPS and shunts talk played a DSRS, until 2 Dec 2026)
 
 test('every step of every procedure the decks play has a device on the figure or the model\'s change made, bar the named surgical callouts', async () => {
   const kinds = await deckKinds();

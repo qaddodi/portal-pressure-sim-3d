@@ -4,7 +4,6 @@ import { SITES } from './sites.ts';
 import { STIFFNESS } from './stiffness.ts';
 import { VARICES } from './varices.ts';
 import { TREATMENT } from './treatment.ts';
-import { SHUNTS } from './shunts.ts';
 import { TIPS_DOPPLER } from './tips-doppler.ts';
 import { VARICEAL_BLEED } from './variceal-bleed.ts';
 import { TWO_INFLOWS } from './two-inflows.ts';
@@ -22,7 +21,6 @@ export const DECKS: Readonly<Record<string, CopiedDeck>> = {
   'stiffness': STIFFNESS,
   'varices': VARICES,
   'treatment': TREATMENT,
-  'shunts': SHUNTS,
   'tips-doppler': TIPS_DOPPLER,
   'variceal-bleed': VARICEAL_BLEED,
   'two-inflows': TWO_INFLOWS,

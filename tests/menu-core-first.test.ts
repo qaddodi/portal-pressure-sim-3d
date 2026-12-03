@@ -1,4 +1,4 @@
-// The talks menu (Mohammad, 2 Dec 2026, option A): the 12 core talks first in teaching order with Sites second, then every other talk once under six headings.
+// The talks menu (Mohammad, 2 Dec 2026, option A): the 12 core talks first in teaching order with Sites second, then every other talk once under six headings; 40 talks since merges 9 and 10.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { presentTopics, CORE_TALKS, PLAYABLE } from '../src/ui/menu/library.ts';
@@ -15,7 +15,7 @@ test('every talk that plays here is listed exactly once, none lost', () => {
   assert.equal(new Set(all).size, all.length);
   const want = UI.topics.flatMap((x) => x.decks.map((d) => d.id)).filter((id) => id in PLAYABLE);
   assert.deepEqual([...all].sort(), [...want].sort());
-  assert.equal(all.length, 42);
+  assert.equal(all.length, 40);   // (TIPS and shunts, and HVPG/PPG/EUS-PPG compared, folded into their talks, 2 Dec 2026)
 });
 test('Who should get a TIPS sits under Cases and trials', () => {
   const cases = presentTopics().find((x) => x.label === 'Cases and trials')!;
@@ -34,4 +34,10 @@ test('the four renamed talks (2 Dec 2026) carry their new titles in the menu and
   const want: Record<string, string> = { endoscopy: 'Reading varices at endoscopy', 'two-lesions': 'When the HVPG misleads', tipping: 'What tips compensated cirrhosis over', outflow: 'Congestion: SOS, the heart and the IVC' };
   const all = presentTopics().flatMap((g) => g.decks);
   for (const [id, t] of Object.entries(want)) { assert.equal(all.find((d) => d.id === id)!.title, t); assert.equal((await loadBuiltin(id))!.title, t); }
+});
+test('the two folded talks still open by their old ids, on their successors (merges 9 and 10, 2 Dec 2026)', async () => {
+  const { talkId } = await import('../src/ui/deck/deck-of.ts');
+  assert.equal(talkId('shunts'), 'tips-complete');
+  assert.equal(talkId('gradients'), 'hvpg');
+  assert.equal(talkId('tips-journey'), 'tips-complete');
 });

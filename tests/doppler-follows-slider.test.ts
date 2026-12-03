@@ -84,12 +84,12 @@ const sliders = async () => {
   return out;
 };
 
-test('every what-if slider on a Doppler slide is found (the six of today, none lost)', async () => {
+test('every what-if slider on a Doppler slide is found (the five of today, none lost; the sixth, shunts/tips, left with that talk on 2 Dec)', async () => {
   const got = (await sliders()).map((x) => `${x.deck}/${x.slide}`).sort();
-  assert.ok(['outflow/tr', 'outflow/constrict', 'outflow/web', 'prehepatic/clot', 'shunts/tips', 'tips-doppler/warn'].every((k) => got.includes(k)), got.join());
+  assert.ok(['outflow/tr', 'outflow/constrict', 'outflow/web', 'prehepatic/clot', 'tips-doppler/warn'].every((k) => got.includes(k)), got.join());
 });
 
-for (const sl of ['outflow/tr', 'outflow/constrict', 'outflow/web', 'prehepatic/clot', 'shunts/tips', 'tips-doppler/warn']) test(`what-if slider, ${sl}: the replayed trace takes the shape of the value the slider is moved to, with no step`, async () => {
+for (const sl of ['outflow/tr', 'outflow/constrict', 'outflow/web', 'prehepatic/clot', 'tips-doppler/warn']) test(`what-if slider, ${sl}: the replayed trace takes the shape of the value the slider is moved to, with no step`, async () => {
   const me = (await sliders()).find((x) => `${x.deck}/${x.slide}` === sl)!;
   const { at } = await states(me.deck, me.slide, me.param, [me.lo, me.hi]);
   // (the slide's own state is the card's first: the slider's high end, then moved to the low end and back)
@@ -161,7 +161,7 @@ const nodeAsk = (): BankAsk => ({
 
 // The slider DRAGGED: the pin has not landed and the live record has not settled (the first moments of a drag), and the trace already reshapes with the slider's value, from the engine's own beats at the
 // values either side, with no step; and the value dragged back, the shape comes back.
-for (const sl of ['outflow/tr', 'outflow/constrict', 'outflow/web', 'prehepatic/clot', 'shunts/tips', 'tips-doppler/warn']) test(`what-if slider, ${sl}: while it is dragged the trace reshapes with its value at once`, async () => {
+for (const sl of ['outflow/tr', 'outflow/constrict', 'outflow/web', 'prehepatic/clot', 'tips-doppler/warn']) test(`what-if slider, ${sl}: while it is dragged the trace reshapes with its value at once`, async () => {
   const me = (await sliders()).find((x) => `${x.deck}/${x.slide}` === sl)!;
   const w = (await copiedDecks()).find((d) => d.id === me.deck)!.slides.find((x) => x.id === me.slide) as unknown as { whatIf: { min: number; max: number; step: number } };
   const { own, at } = await states(me.deck, me.slide, me.param, [me.lo, me.hi]);

@@ -6,7 +6,7 @@ export const HP_DECKS: readonly { id: string; short: string; head: string; topic
   "short": "Measuring HVPG and PPG",
   "head": "HVPG and PPG",
   "topic": "measuring",
-  "slides": 13
+  "slides": 15
  },
  {
   "id": "lobule",
@@ -76,7 +76,7 @@ export const HP_DECKS: readonly { id: string; short: string; head: string; topic
   "short": "The kidney in cirrhosis",
   "head": "Kidney",
   "topic": "more",
-  "slides": 11
+  "slides": 8
  },
  {
   "id": "landmark-trials",

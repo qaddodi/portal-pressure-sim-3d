@@ -38,7 +38,7 @@ test('a blocked hepatic vein: the wedged, free, HVPG and EUS readings are all "N
     assert.equal(valueText(k, { [k]: 21.5, hvBlocked: 1 } as Fp), 'Not measurable', `${k} in the words`);
   }
   assert.equal(readingNotMeasurable('ppg', { hvBlocked: 1 }), false, 'the PPG is read in the portal vein and stays a number');
-  for (const id of ['hvpg', 'gradients', 'sites']) {
+  for (const id of ['hvpg', 'sites']) {
     const md = await lecture(id);
     if (!md) continue;
     for (const row of md.split('\n').filter((l) => /^\s*\| Budd–Chiari syndrome \|/.test(l))) {

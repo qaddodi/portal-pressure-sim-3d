@@ -28,7 +28,7 @@ const FP = { pv: 12.3, ivc: 6.1, ra: 4.2, shunt: 0.3, spleen: 14.8, varix: 5.2, 
 const reads = { fp: FP as never, params: { thrombus: new Proxy({}, { get: () => 1 }) as Record<string, number>, tips: { on: true, d: 8 }, dips: { on: true, d: 10 } }, pressure: () => 9.1, indexOf: () => 1 };
 const lobule = (_n: string, out: Vector3) => out.set(0, 0, 0);
 
-test('there are the 42 decks and their slides', () => { assert.equal(decks.length, 42); assert.ok(slides.length >= 508); });
+test('there are the 40 decks and their slides (42 until TIPS and shunts and the gradients talk were folded in, 2 Dec 2026)', () => { assert.equal(decks.length, 40); assert.ok(slides.length >= 508); });
 
 test('every slide of every deck: each figure field it uses resolves, nothing it names is left unplaced', () => {
   for (const { id, s } of slides) {

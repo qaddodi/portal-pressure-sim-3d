@@ -2,6 +2,7 @@
 // every camera region, every named shot and every slide camera of every talk frames its subject where the placement puts it:
 // the subject's placed bounds lie inside the shot's half extents round its target, the target is at the subject's depth, and the shot is not empty space (most of it shows anatomy).
 // The organ names stand inside (or beside) their placed organs. Node only: the bounds are the placement's own data (art/anatomy-placement, placement.generated.ts).
+import { goneFrom2D } from '../src/decks/retired.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -138,7 +139,7 @@ test('every slide camera of every talk frames its named subject where the placem
     framesSubject(`${d.id}/${s.id} ${JSON.stringify(c)}`, (spec as { shot: Shot }).shot, subjectOf(c ?? hp.DEFAULT_CAM));
     n++;
   }
-  assert.ok(n > 470, `only ${n} slide cameras read`);
+  assert.ok(n > 440, `only ${n} slide cameras read`);   // (470+ until the 2 Dec review retired two talks and six slides: src/decks/retired.ts)
 });
 
 test('a slide plan still carries its box, in the 2D figure\'s units, round the placed subject', () => {
@@ -220,7 +221,7 @@ test('every region names only what today\'s region box shows at least half of (a
 test('every body slide of every talk draws its named subject inside the free room between the cards, at today\'s zoom or as close as the subject allows (iPhone, iPad, Mac)', () => {
   // every slide the 2D figure framed is still a body slide (a slide that stopped being one is a decision, so the frozen frame is dropped on purpose); a slide added since has no frame of
   // today's, so it is held to the room alone (and a card split off a long slide, `<id>-2`, has none either)
-  assert.deepEqual(Object.keys(todayFrames).filter((k) => !(k in placedFrames)), []);
+  assert.deepEqual(Object.keys(todayFrames).filter((k) => !(k in placedFrames) && !goneFrom2D(k)), []);   // (but the slides the 2 Dec review took out)
   const circ = SCREENS[0]!.room;
   assert.ok(circ.y > 240 && circ.y + circ.h < 490, `the iPhone's room is the one the owner saw (${JSON.stringify(circ)})`);
   let n = 0;

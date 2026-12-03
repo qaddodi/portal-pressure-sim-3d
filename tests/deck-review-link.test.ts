@@ -20,10 +20,10 @@ const open = (id: string, at: number) => new Promise<{ ok: boolean; deck?: Deck;
   if (!ok) done({ ok: false });
 });
 
-test('the registry has the 42 talks of the 2D menu, and all but the first are read when opened', () => {
-  assert.equal(IDS.length, 42);
+test('the registry has the 40 talks of the menu (42 before merges 9 and 10, 2 Dec 2026), and all but the first are read when opened', () => {
+  assert.equal(IDS.length, 40);
   assert.deepEqual([...IDS].sort(), UI.decks.map((d) => d.id).sort());
-  assert.ok(lazyDecks().length >= 41);
+  assert.ok(lazyDecks().length >= 39);
 });
 
 test('a talk still being read does not open over a newer ask, nor after the person left (2D startGen)', async () => {

@@ -74,8 +74,8 @@ test('the Do line names every press a slide takes beyond one Next: its case or q
   }
   assert.ok(n >= 250, `the walk is not vacuous (${n} presses)`);
   // (a procedure slide names its steps, one Next a step)
-  const shunts = (await loadBuiltin('shunts'))!, play = shunts.slides.find((s) => s.id === 'play')!;
-  assert.match(doOf(shunts, play).join(' '), /procedure/i);
+  const tips = (await loadBuiltin('tips-complete'))!, play = tips.slides.find((s) => s.id === 'play')!;
+  assert.match(doOf(tips, play).join(' '), /procedure/i);
 });
 
 test('the Presenter view reads the same notes model as the paper, with the paper\'s labels', async () => {

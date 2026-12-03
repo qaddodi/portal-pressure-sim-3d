@@ -446,14 +446,6 @@ export const FIGURES = {
     scope: 'words',
     guard: ["\\babove\\s+(?:about\\s+)?6 mmHg(?![\\w/])"],
   },
-  "fhvp.gt-2-mmhg": {
-    text: ">2 mmHg", value: 2, unit: "mmHg",
-    means: "Read in the talks as: “expects the free hepatic vein and IVC pressures to be almost identical; an FHVP >2 mmHg above the IVC pressure calls for a venogram. Inte”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])>2 mmHg(?![\\w/])"],
-  },
   "fhvp.morethan-2-mmhg": {
     text: "2 mmHg", value: 2, unit: "mmHg",
     means: "Read in the talks as: “utlet and the right atrial pressure beside the FHVP and WHVP: an FHVP more than 2 mmHg above the IVC calls for venography to rule out ob”.",
@@ -565,14 +557,6 @@ export const FIGURES = {
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])400 mg(?![\\w/])"],
-  },
-  "gradient.cutoff-12-mmhg": {
-    text: "12 mmHg", value: 12, unit: "mmHg",
-    means: "Read in the talks as: “: [ After a TIPS for variceal bleeding, which gradient is read against the 12 mmHg reference?, The PPG, the portal vein pressu”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])12 mmHg (?:cut-off|line|reference|rule|threshold|criterion|target)\\b"],
   },
   "gradient.fromabout-12-mmhg": {
     text: "12 mmHg", value: 12, unit: "mmHg",
@@ -1030,14 +1014,6 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])6 to 12 weeks(?![\\w/])"],
   },
-  "interval.upto-10-years": {
-    text: "10 years", value: 10, unit: "years",
-    means: "Read in the talks as: “ents by 1 year (in one series the varices disappeared or decreased in 83% up to 10 years after surgery). Variceal rebleeding after a dista”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["\\bup to\\s+(?:about\\s+)?10 years(?![\\w/])"],
-  },
   "interval.upto-14-days": {
     text: "14 days", value: 14, unit: "days",
     means: "Read in the talks as: “s: CONFIRM (Wong, N Engl J Med 2021) randomized 300 patients 2 to 1 for up to 14 days, and 32% (63 of 199) reversed with terlipressin a”.",
@@ -1278,14 +1254,6 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>30%(?![\\w/])"],
   },
-  "lvp.every-10-days": {
-    text: "10 days", value: 10, unit: "days",
-    means: "Read in the talks as: “{ text: Recurrent or refractory ascites, note: LVP every 10 days, met: true, lit: true },”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.3, 6.11", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["\\bevery\\s+(?:about\\s+)?10 days(?![\\w/])"],
-  },
   "map.above-65-mmhg": {
     text: "65 mmHg", value: 65, unit: "mmHg",
     means: "Read in the talks as: “how the 7 g/dL threshold; the units are a volume that brings the MAP back above 65 mmHg. The model keeps carvedilol on throughout, so the”.",
@@ -1293,14 +1261,6 @@ export const FIGURES = {
     check: 'unchecked',
     scope: 'words',
     guard: ["\\babove\\s+(?:about\\s+)?65 mmHg(?![\\w/])"],
-  },
-  "map.below-65-mmhg": {
-    text: "65 mmHg", value: 65, unit: "mmHg",
-    means: "Read in the talks as: “m says continue carvedilol.', hold: 'A large hemorrhage drops the MAP below 65 mmHg. Dose-reduce or stop carvedilol, and restart once”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["\\bbelow\\s+(?:about\\s+)?65 mmHg(?![\\w/])"],
   },
   "map.ge-65-mmhg": {
     text: "≥65 mmHg", value: 65, unit: "mmHg",
@@ -1437,22 +1397,6 @@ export const FIGURES = {
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<12 mmHg(?![\\w/])"],
-  },
-  "ppg.lt-2-mmhg": {
-    text: "<2 mmHg", value: 2, unit: "mmHg",
-    means: "Read in the talks as: “al vein, before the resistance. ], [ The HVPG, EUS-PPG and PPG are all <2 mmHg, yet the portal vein pressure is 20 mmHg. What do”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])<2 mmHg(?![\\w/])"],
-  },
-  "ppg.past-12-mmhg": {
-    text: "12 mmHg", value: 12, unit: "mmHg",
-    means: "Read in the talks as: “ent decides.', dysfunction: 'As the stent narrows, the PPG climbs back past 12 mmHg and the original indication returns. Doppler scre”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["\\bpast\\s+(?:about\\s+)?12 mmHg(?![\\w/])"],
   },
   "ppg.under-12-mmhg": {
     text: "12 mmHg", value: 12, unit: "mmHg",
@@ -2373,14 +2317,6 @@ export const FIGURES = {
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])90 to 190 cm/s(?![\\w/])"],
-  },
-  "velocity.under-30-cms": {
-    text: "30 cm/s", value: 30, unit: "cm/s",
-    means: "Read in the talks as: “adient for ascites. On Doppler, a slower main portal vein (conventionally under 30 cm/s, or a clear fall from the baseline study) and int”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["\\bunder\\s+(?:about\\s+)?30 cm/s(?![\\w/])"],
   },
   "volume.gt-5-l": {
     text: ">5 L", value: 5, unit: "L",

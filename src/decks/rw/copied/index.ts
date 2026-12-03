@@ -7,7 +7,6 @@ export const RW_LOADERS: Readonly<Record<string, () => Promise<CopiedDeck>>> = {
   'stiffness': () => import('./stiffness.ts').then((m) => m.STIFFNESS),
   'varices': () => import('./varices.ts').then((m) => m.VARICES),
   'treatment': () => import('./treatment.ts').then((m) => m.TREATMENT),
-  'shunts': () => import('./shunts.ts').then((m) => m.SHUNTS),
   'tips-doppler': () => import('./tips-doppler.ts').then((m) => m.TIPS_DOPPLER),
   'variceal-bleed': () => import('./variceal-bleed.ts').then((m) => m.VARICEAL_BLEED),
   'two-inflows': () => import('./two-inflows.ts').then((m) => m.TWO_INFLOWS),
@@ -21,4 +20,4 @@ export const RW_LOADERS: Readonly<Record<string, () => Promise<CopiedDeck>>> = {
   'tips-complete': () => import('./tips-complete.ts').then((m) => m.TIPS_COMPLETE),
 };
 
-export const RW_IDS: readonly string[] = ["sites","stiffness","varices","treatment","shunts","tips-doppler","variceal-bleed","two-inflows","recompensation","where-resistance","ten-years","tipping","same-gradient","two-lesions","tips-candidacy","tips-complete"];
+export const RW_IDS: readonly string[] = ["sites","stiffness","varices","treatment","tips-doppler","variceal-bleed","two-inflows","recompensation","where-resistance","ten-years","tipping","same-gradient","two-lesions","tips-candidacy","tips-complete"];

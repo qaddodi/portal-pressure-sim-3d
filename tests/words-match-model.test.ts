@@ -133,16 +133,6 @@ test('Cause treated 10 names the zone the trail ends in, and the HVPG that stays
   assert.ok((fps[slides.findIndex((x) => x.id === 'high2-plane')]!.hvpg as number) >= 10, 'and it is 10 mmHg or more, as the words say');
 });
 
-test('Shunts 12 says the occluded gradient as the model has it: close to the pre-TIPS gradient, not "no lower"', async () => {
-  const d = (await decks()).find((x) => x.id === 'shunts')!, slides = d.slides as CopiedSlide[], fps = await statesOf(d, slides.findIndex((x) => x.id === 'occl'));
-  const at = (id: string) => fps[slides.findIndex((x) => x.id === id)]!.ppg as number;
-  const occl = slides.find((x) => x.id === 'occl')!;
-  assert.doesNotMatch((occl.line ?? ''), /no lower than before/);
-  assert.match((occl.line ?? ''), /\{ppg@own\}/, 'the pre-TIPS number is the first slide\'s own reading');
-  assert.ok(Math.abs(at('occl') - at('own')) <= 1.5, `occluded ${at('occl')} against ${at('own')} before the TIPS: close`);
-  assert.ok(at('occl') > at('tips') + 5, 'and far above the open stent\'s');
-});
-
 test('a title never breaks inside a two-word abbreviation, and a mixed-case acronym keeps its case', async () => {
   assert.equal(tieAbbreviations('Right heart failure (Rt HF): every pressure rises'), 'Right heart failure (Rt HF): every pressure rises');
   assert.equal(tieAbbreviations('No abbreviation here'), 'No abbreviation here');
