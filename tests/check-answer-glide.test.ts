@@ -43,9 +43,9 @@ test('the quick check tells its frame before it reads where its parts stand (the
 });
 
 test('the frame, the rows and the words ease together on the one glide', () => {
-  assert.match(check, /GLIDE_MS \* ANSWER_OUT_BY/);
-  assert.equal([...check.matchAll(/duration: GLIDE_MS\b/g)].length, 3, "the answer coming in, its going (a share of it) and each row");
-  assert.doesNotMatch(check, /duration: (?!GLIDE_MS)\d/, 'no other duration');
+  assert.match(check, /glide\.ms \* ANSWER_OUT_BY/);
+  assert.equal([...check.matchAll(/duration: glide\.ms\b/g)].length, 3, "the answer coming in, its going (a share of it) and each row");
+  assert.doesNotMatch(check, /duration: (?!glide\.ms)\d/, 'no other duration');
 });
 
 test('an answer is never removed while it can still be read: a shut one stays, out of the layout, until its words have faded', () => {

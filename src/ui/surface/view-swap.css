@@ -1,6 +1,8 @@
+@layer components {
 /* The one swap of an instrument's views (surface/ViewSwap.tsx, review A8-04). The wrappers take no box of their own, so the pane lays its view out as before;
    a new view fades in on D_SMALL and the arrive curve, and the ghost of the old one (.vs-ghost, written by ViewSwap) fades out where it stood. Reduce Motion keeps it: a fade is not travel. */
 .vs, .vs-face { display: contents; }
 .vs-face[data-in] > * { animation: vs-in var(--d-small) var(--ease-arrive) both; }
 @keyframes vs-in { from { opacity: 0; } }
 .vs-ghost { z-index: 1; }
+}

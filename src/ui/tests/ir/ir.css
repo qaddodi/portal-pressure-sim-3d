@@ -6,7 +6,8 @@
 
 /* ── the root and its three steps ── */
 .ir-pane { container: ir-pane / inline-size; display: flex; flex-direction: column; gap: var(--sp-3); flex: 1 1 auto; min-width: 0; min-height: 0; }
-.ir-pane > *, .ir-pane > .vs > .vs-face > * { --ir-read: 16px; --ir-label: 14px; --ir-cap: 12px; flex: none; min-width: 0; }   /* (.vs: the view swap's wrappers, display: contents) */
+/* (.ir-face: the view swap's face, display: contents, surface/ViewSwap.tsx) */
+.ir-pane > *, .ir-face > * { --ir-read: 16px; --ir-label: 14px; --ir-cap: 12px; flex: none; min-width: 0; }
 @container ir-pane (max-width: 300px) { .ir-pane > * { --ir-read: 14px; --ir-label: 12px; } }
 
 /* ── 1 head: the views as the one raised control (Measure | TIPS), left-aligned ── */
@@ -61,7 +62,7 @@
 
 /* ── the TIPS view (TipsView.tsx; 17 Nov 2026, the approved mock tips-cards-elegant.html): a title row, one line of numbers, the stent and its chart. It fills the card as it stands. ── */
 .ir-pane[data-view="tips"] { gap: 0; }
-.ir-pane > .ir-tips, .ir-pane > .vs > .vs-face > .ir-tips { flex: 1 1 0; min-height: 0; }
+.ir-pane > .ir-tips, .ir-face > .ir-tips { flex: 1 1 0; min-height: 0; }
 .ir-tips { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; container-type: inline-size; overflow: hidden auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; }   /* (scrolls only as a last resort) */
 .ir-tips[data-swap] { overflow-y: hidden; }
 .ir-top { position: relative; display: flex; align-items: center; gap: var(--sp-1) calc(var(--sp-2) + var(--sp-1) / 2); min-height: 36px; flex: none; }

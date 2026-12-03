@@ -82,7 +82,7 @@ function Acts({ m, here }: { m: Moment; here: boolean }) {
     <div className="hs-acts">
       {/* (while a case plays, the figure goes to that moment's stop and the case waits there: case/doors.ts) */}
       {/* (both come and go by the one fade, never mounted in one frame: review A8-05) */}
-      <Fade on={go >= 0} axis="x"><button type="button" className="hs-go" onClick={() => { leaveChart(); if (go >= 0 && !showInCase(go, m.day)) timeline.goTo(go); }}>{STORY.show}</button></Fade>
+      <Fade on={go >= 0} axis="x"><button type="button" className="hs-go" onClick={() => { leaveChart(); if (!showInCase(go, m.day)) timeline.goTo(go); }}>{STORY.show}</button></Fade>
       <Fade on={!!pin} as="div" axis="y">{pinShown && <Compare e={pinShown} />}</Fade>
     </div>
   );

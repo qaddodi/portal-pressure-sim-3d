@@ -75,7 +75,8 @@ test('wiring: App wraps only the Stage in the figure layer (the shell stays outs
 test('the fallbacks fade in (never pop) and respect reduced motion', () => {
   const css = readFileSync('src/ui/shell/shell.css', 'utf8');
   assert.match(css, /\.sh-crash, \.sh-lazyfail \{ animation: sh-fade-in/);
-  assert.match(css, /prefers-reduced-motion: reduce\) \{ \.sh-crash, \.sh-lazyfail \{ animation: none/);
+  // (Reduce Motion keeps the fade: a fade is not travel, review A8-01, 3 Dec; the lint fails an `animation: none` under it)
+  assert.doesNotMatch(css, /prefers-reduced-motion: reduce\) \{ \.sh-crash, \.sh-lazyfail \{ animation: none/);
 });
 
 test('the engine stopping AFTER the app is up shows the same card with Reload, not a frozen figure (R12)', () => {

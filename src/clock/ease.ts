@@ -30,8 +30,8 @@ export class Ease implements EaseBase {
   private spec: EaseSpec | null = null;
   private from = 0;
   private t0 = 0;
-  /** motion time run since the move began, by the one stall rule (a stalled frame adds at most its motionDt): a timed move reads this, never `now - t0` (review A8-02) */
-  private run = 0;
+  /** page time the move has lost to stalls, by the one stall rule (a stalled frame adds at most its motionDt): a timed move reads `now - t0 - lost`, never `now - t0` (review A8-02) */
+  private lost = 0;
   private tLast = 0;
   private hold: Hold | null = null;
   private off: (() => void) | null = null;
@@ -57,8 +57,8 @@ export class Ease implements EaseBase {
       if (!(spec.ms > 0)) { this.jump(goal); spec.done?.(); return this; }
       this.from = this.value; this.t0 = spec.at ?? this.c.now();
     }
-    this.tLast = this.c.now();
-    this.run = 'ms' in spec ? this.tLast - this.t0 : 0;   // (the first step counts from here, not from the frame before: the clock's first frame after waking has dt 0)
+    this.tLast = this.c.now();   // (the first step counts from here, not from the frame before: the clock's first frame after waking has dt 0)
+    this.lost = 0;
     if (!this.hold) {
       this.hold = this.c.hold(this.tag, { draws: this.draws });
       this.off = this.c.on('tween', (f) => this.step(f.time, f.motionDt), -10);
@@ -80,11 +80,11 @@ export class Ease implements EaseBase {
     if (!s) { this.finish(); return; }
     const raw = Math.max(0, now - this.tLast);
     const dt = Math.min(raw, MAX_STEP_MS);
-    this.run += motionDt === undefined ? raw : Math.min(raw, motionDt);
+    if (motionDt !== undefined) this.lost += raw - Math.min(raw, motionDt);
     this.tLast = now;
     let v: number, landed = false;
     if ('ms' in s) {
-      const k = Math.min(1, this.run / s.ms);
+      const k = Math.min(1, (now - this.t0 - this.lost) / s.ms);
       v = k >= 1 ? this.goal : this.from + (this.goal - this.from) * (s.curve ?? easeInOutCubic)(k); landed = k >= 1;
     } else if ('perMs' in s) {
       const d = this.goal - this.value, k = dt * s.perMs;

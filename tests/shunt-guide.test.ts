@@ -21,9 +21,9 @@ test('the guide is one dashed quad from the vessel to the pointer, on the vessel
   assert.equal(g.shown, false, 'a line of no length is not drawn');
 });
 
-test('the Add shunt interaction aims: a guide from the vessel, the target under the pointer stands out, its shunt\'s name follows, and a frame is asked for only when the pointer moved', () => {
+test('the Add shunt interaction aims: a guide from the vessel, the target under the pointer is named (no hover glow: ruling Q13, 3 Dec), its shunt\'s name follows, and a frame is asked for only when the pointer moved', () => {
   const src = readFileSync(new URL('../src/ui/action/shunt.ts', import.meta.url), 'utf8');
-  assert.ok(src.includes('sceneApi.shunt.guide(src') && src.includes('sceneApi.shunt.hover(hover)') && src.includes('targets.get(over!)!.label'));
+  assert.ok(src.includes('sceneApi.shunt.guide(src') && !src.includes('sceneApi.shunt.hover') && src.includes('targets.get(over!)!.label'));
   assert.ok(src.includes("if (key === done) return;"), 'no frame is asked for while the pointer rests');
   assert.ok(src.includes('release.push(aim(from, targets))'), 'it is put away with the shunt (Esc, a drop, Cancel)');
   assert.ok(src.includes("sceneApi.shunt.guide(null, 0, 0, '')"), 'the guide goes with the shunt');

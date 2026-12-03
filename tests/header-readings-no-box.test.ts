@@ -25,8 +25,8 @@ test('a rolled number on a data card has no text shadow: the card\'s halo, cut f
   const r = rules.find((q) => q.f === 'humanized.css' && /\.pz-data \.dk-roll,/.test(q.sel));
   assert.ok(r, 'no clearing rule');
   assert.match(r.body, /text-shadow:\s*none\s*;/); assert.doesNotMatch(r.body, /!important/);
-  // the halo that rule answers is the card's own, and the Roll box is the one that clips it
-  assert.ok(rules.some((q) => q.f === 'styles/app-04-presenter.css' && /\.pz-data\b/.test(q.sel) && /text-shadow:\s*0 0 10px/.test(q.body)), 'the card halo moved: re-check the root cause');
+  // the halo that rule answered was the card's own 10 px cloud, now gone (owner ruling Q13, 3 Dec, docs/approved/unasked-glows.md); the clearing rule stays as the guard. The Roll box is the one that clipped it
+  assert.ok(!rules.some((q) => /\.pz-(data|text)\b/.test(q.sel) && /text-shadow:\s*0 0 10px/.test(q.body)), 'the card\'s soft cloud is back');
   assert.ok(rules.some((q) => q.f === 'deck-ui.css' && /\.dk-roll\s*$/.test(q.sel) && /overflow:\s*visible clip/.test(q.body)));
   // nothing in any sheet puts a shadow or a stroke back on the reading, in a layer that would win over the clearing one
   const back = rules.filter((q) => /\.pz-(hr|hi)\b|\.dk-roll\b/.test(q.sel) && /(text-shadow|-webkit-text-stroke)\s*:\s*(?!none|0\s*;|0\s*$)/.test(q.body) && !/^\.app /.test(q.sel.trim()) && q.f !== 'humanized.css');

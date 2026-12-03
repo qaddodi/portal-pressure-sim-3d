@@ -10,7 +10,8 @@ import { fadeAway } from '../fade.tsx';
 import { readPlace } from '../layout-snap.ts';
 import { clock } from '../../clock/frame.ts';
 
-interface Props { view: string; className?: string; children: ReactNode }
+/** `faceClass`: a class of the pane's own on the face wrapper, so the pane's sheet can style its view through it one level down (`.ir-face > *`). */
+interface Props { view: string; className?: string; faceClass?: string; children: ReactNode }
 
 /** A copy of `face` to fade out where it stood: its canvases are drawn into the copy's (a node clone carries none of their pixels). Null where there is no DOM. */
 export function ghostOf(face: HTMLElement): HTMLElement | null {
@@ -52,10 +53,10 @@ export class ViewSwap extends Component<Props> {
   }
   componentWillUnmount(): void { this.last?.(); this.last = null; }
   render(): ReactNode {
-    const { view, className, children } = this.props;
+    const { view, className, faceClass, children } = this.props;
     // (the first view comes in with its pane; a swap's new view fades in: data-in)
     if (this.root && this.root.querySelector(':scope > .vs-face')?.getAttribute('data-view') !== view) this.swapped = true;
     return createElement('div', { ref: (e: HTMLDivElement | null) => { this.root = e; }, className: `vs${className ? ` ${className}` : ''}` },
-      createElement('div', { key: view, className: 'vs-face', 'data-view': view, 'data-in': this.swapped ? '' : undefined }, children));
+      createElement('div', { key: view, className: `vs-face${faceClass ? ` ${faceClass}` : ''}`, 'data-view': view, 'data-in': this.swapped ? '' : undefined }, children));
   }
 }

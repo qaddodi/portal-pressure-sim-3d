@@ -57,7 +57,7 @@ test('what stands below the open row rides to its place and the editor fades up:
   assert.match(panel, /translateY\(\$\{dy\.toFixed\(1\)\}px\)/);
   assert.match(panel, /opacity: 0, transform: 'translateY\(-6px\)'/);
   assert.match(panel, /\[\{ opacity: 1 \}, \{ opacity: 0 \}\]/);
-  assert.match(panel, /import \{ reduced \} from '\.\.\/\.\.\/a11y\/motion\.ts';[\s\S]*if \(reduced\(\) \|\|/, 'Reduce Motion is read through the one reduced() (a11y/motion.ts)');
+  assert.match(panel, /import \{ motionFor, stillFrames \} from '\.\.\/\.\.\/a11y\/motion\.ts';[\s\S]*stillFrames\(/, 'Reduce Motion is the one policy (a11y/motion.ts): the travel goes, the fade stays');
   assert.doesNotMatch(panel, /\.animate\(\[\{ ?(height|width|top|left)/);
 });
 
@@ -104,7 +104,8 @@ test('the action card\'s height glides when its content changes height: the pape
   assert.match(glide, /c\.style\.transform = frames\[0\]!\.transform;/, 'the frame that finds the new height never shows it');
   assert.match(card, /new ResizeObserver\(\(es\) => \{[\s\S]*?glideHeight\(el, h0, h1, \{ foot: bottom, plate: plate\.current, prior: run, inline: true, mark: true \}\)/);
   assert.doesNotMatch(card, /function glideHeight/, 'no glide of its own');
-  assert.match(card, /reducedMotion\(\)/);
+  // (Reduce Motion is the one glide's, over the short reveal: a11y/motion.ts motionFor('resize'), review A8-01)
+  assert.match(glide, /motionFor\('resize'/);
   assert.doesNotMatch(card, /\.animate\(\[\{ ?(height|width|top|left)/);
   const plateRule = bodyOf(actionCss, '.ac-card > .ac-plate');
   assert.match(plateRule, /background: var\(--surface\)/);

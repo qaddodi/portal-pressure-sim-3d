@@ -1,6 +1,5 @@
 {
  "_note": "`!important` declarations per stylesheet (scripts/css-layers.mjs). Frozen: only goes down. A layer decides which rule wins (styles/tokens.css), not `!important`.",
- "src/ui/a11y/reduced.css": 2,
  "src/ui/bigtime/bigtime.css": 1,
  "src/ui/charts/charts.css": 3,
  "src/ui/css3d-over-2d.css": 1,

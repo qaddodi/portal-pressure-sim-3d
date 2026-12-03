@@ -274,13 +274,18 @@ test('touching the figure while Fit is bringing the turn home stops it where it 
   assert.equal(r.orbit, mid);
 });
 
-test('Fit with Reduce Motion puts the turn back in one step', () => {
+// (review A8-01, 3 Dec: Reduce Motion never lands a move at once; the turn goes back over the short form, REDUCED_MOVE_MS, and is home by its end)
+test('Fit with Reduce Motion puts the turn back over the short form, never in one step', () => {
   const r = rig({});
   (r.env as { reduceMotion(): boolean }).reduceMotion = () => true;
   turn(r); r.advance(200); r.ptr('pointerup', 1, 540, 300);
-  assert.ok(r.orbit !== 0);
+  const o0 = r.orbit;
+  assert.ok(o0 !== 0);
   r.g.refit();
-  assert.equal(r.orbit, 0);
+  r.run(32);
+  assert.ok(Math.abs(r.orbit) < Math.abs(o0) && r.orbit !== 0, `eases: ${r.orbit}`);
+  r.run(400);
+  assert.ok(Math.abs(r.orbit) < 1e-3, `home: ${r.orbit}`);
 });
 
 test('orbitHome is a critically damped spring: x0 at the start, never past zero, under a thousandth of a radian by 1.5 s', () => {
