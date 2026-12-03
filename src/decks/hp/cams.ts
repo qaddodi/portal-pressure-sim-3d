@@ -103,9 +103,13 @@ function routeBox(stations: readonly string[]): CopiedSlide['cam'] {
   return [ROUTE_X[0], Math.round(y2d(Math.max(...ys) + STATION_AIR)), ROUTE_X[1], Math.round(y2d(Math.min(...ys) - STATION_AIR))];
 }
 /** The camera a slide asks for and the floor it keeps: the slide's own `frame` (the 3D overlay, src/decks/overlay.ts), when it has one and the copied camera is still the one it replaces. */
-export function slideCam(s: Pick<CopiedSlide, 'cam' | 'frame'>): { cam: CopiedSlide['cam']; floor: number } {
+export function slideCam(s: Pick<CopiedSlide, 'cam' | 'frame'> & { visual?: unknown }): { cam: CopiedSlide['cam']; floor: number } {
   const f = s.frame;
-  return f && s.cam === f.was ? { cam: f.cam, floor: f.floor } : { cam: s.cam, floor: 0 };
+  if (f && s.cam === f.was) return { cam: f.cam, floor: f.floor };
+  // a talk's summary table with no camera of its own shows the whole figure (S12: an overview is for orientation; Mohammad, 3 Dec, "sure whole figure"): the 2D default `route` cut the colon,
+  // the small bowel and the spleen at the room's edge under a card that is the slide's subject. Every talk now ends on the same picture.
+  if (s.cam == null && s.visual === 'table') return { cam: 'fit', floor: 0 };
+  return { cam: s.cam, floor: 0 };
 }
 
 function camPlanOf(cam: CopiedSlide['cam'], view?: string | null): CamPlan {

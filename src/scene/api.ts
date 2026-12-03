@@ -79,15 +79,16 @@ export const gesturesRef: { current: Gestures | null } = { current: null };
 
 
 export const sceneApi = {
-  /** A slide's move to a shot (2D planSlide's 800 to 1400 ms, not a hand's 480 to 900), fitted into the room: for a deck framing that is not a view change. */
-  goToSlide(shot: ShotName | Shot, room: Room): void { this.goTo(shot, room, cel.rig.slideMs(shot)); },
+  /** A guided move to a shot (the one timing table's `guided`: 800 to 1400 ms by its reach, a dive at the dive speed), fitted into the room: a slide's framing that is not a view change, a procedure's
+   *  step and its end, a time-lapse reached by Back. Returns the move's time, so what waits for it (a procedure's next step) waits that long. */
+  goToSlide(shot: ShotName | Shot, room: Room): number { const ms = cel.rig.moveMs('guided', shot); this.goTo(shot, room, ms); return ms; },
   /**
    * Fly the camera to a named shot, fitted into the room the cards leave free. One straight move from wherever it is (950 ms). `ease`: a curve of its own for a long,
    * even glide (a time-lapse's slow push, hp/lapse-push.ts); the default is the glide's quintic with the speed carried on.
    */
   goTo(shot: ShotName | Shot, room: Room, ms?: number, ease?: (k: number) => number): void {
     gesturesRef.current?.handsOff();   // a new shot ends what the hand started: its zoom and pan come home with the move
-    const ms2 = ms ?? cel.rig.reachMs(shot);
+    const ms2 = ms ?? cel.rig.moveMs('hand', shot);
     cel.goTo(shot, splitGoTo(shot, room, ms2), clock.now(), ms2, ease);   // (the split orbit: the right half of the room while a twin stands beside it)
     clock.invalidate('shot');
   },
@@ -175,6 +176,8 @@ export const sceneApi = {
   /** `refit`: the screen itself changed (a resize, the phone turned): the zoom is fitted again. Otherwise a room change only pans. */
   setRoom(roomIn: Room, ms?: number, homeTurn = false, refit = false, ease?: (k: number) => number): void {
     const room = splitSetRoom(roomIn, ms, ease);   // (the split orbit: the right half while a twin stands beside it)
+    // (a guided step brings the turn and the hand's zoom and pan home with its move: whatever the hand still has running stops first)
+    if (homeTurn) gesturesRef.current?.handsOff();
     if (homeTurn) gesturesRef.current?.turnOff();
     // the phone turned while the sinusoid is up: its shot is a different one on the other screen shape (top to bottom, 2D's framing), so the move is to that
     if (cel.view === 'sinusoid' && stagePortrait() !== cel.isPortrait) { this.goTo(sinusoidShot(stagePortrait(), shortSide(stagePortrait(), room)), room, ms); return; }
@@ -262,6 +265,8 @@ export const sceneApi = {
   procPoints: (kind: string, tip: Vector3, ahead: Vector3): boolean => cel.procPoints(kind, tip, ahead),
   /** True while the camera is in flight; tags fade out meanwhile and back in 180 ms after it lands. */
   get cameraMoving(): boolean { return cel.rig.isMoving; },
+  /** The ms the camera's move (a glide or a dive) still has to run; 0 when it is still. */
+  get cameraMsLeft(): number { return cel.rig.msLeft; },
   /** `fn(true)` the frame a camera flight starts and `fn(false)` the frame it lands: the camera's own start and end. Returns the stopper. */
   onCameraMoving: (fn: (on: boolean) => void): (() => void) => cel.rig.onMoving(fn),
   /** True once the camera has its first real shot (nothing is drawn before). */

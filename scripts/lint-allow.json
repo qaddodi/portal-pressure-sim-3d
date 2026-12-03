@@ -3,6 +3,7 @@
   "raf-outside-clock": 0,
   "chained-step": 0,
   "raw-time": 19,
+  "camera-time-copy": 0,
   "layout-read": 179,
   "reduced-motion-read": 0,
   "unsafe-cast": 311,

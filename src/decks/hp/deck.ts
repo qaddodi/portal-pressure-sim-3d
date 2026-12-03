@@ -6,6 +6,7 @@ import { TERM_STATIONS } from '../../scene/labels/stations.ts';
 import { eqToneOf, eqToneOfClass } from '../eq-tone.ts';
 import { CATHS, type CathState, type Deck, type EqPart, type Slide, type SlideScene, type SlideTiles, type TableSpec } from '../schema.ts';
 import { planSlide } from './plan.ts';
+import { frameReach, HOLD_REACH } from '../../scene/camera/slide-time.ts';
 import { controlsOf } from '../controls.ts';
 import { playsLapse } from './lapse.ts';
 import { instrumentOf } from '../../ui/talk/slide-instrument.generated.js';
@@ -159,11 +160,38 @@ export const copiedOf = (id: string): CopiedDeck | undefined => COPIED.get(id);
 /** Every slide through 2D's own slide-instrument.js, as the presenter does once a deck is loaded: a time-lapse slide that names no instrument gets the flow-time chart of its two tiles, a procedure slide its event graph. */
 const withInstruments = (c: CopiedDeck): CopiedDeck => ({ ...c, slides: c.slides.map((s) => (instrumentOf(s) ?? s) as CopiedSlide) });
 
+/**
+ * A body view whose frame is within a tenth of a screen of the view before it (HOLD_REACH) keeps that view's frame, and adds its own stations to the ones held in it (camera audit D5, 3 Dec):
+ * 17 slide changes moved the camera under 0.1 screen in a full 800 ms (Doppler 4 to 5, MASLD 6 to 7 ...), a twitch where the subject had not changed. Done on the deck, in order, so Next,
+ * Back and a jump land on the same picture. A view in the lobule, the sinusoid or the Circuit breaks the run.
+ */
+export function holdNearFrames(slides: Slide[]): Slide[] {
+  let prev: SlideScene | null = null;
+  const near = (sc: SlideScene): SlideScene => {
+    if (sc.view !== 'body') { prev = null; return sc; }
+    if (prev && sc.shot !== prev.shot && frameReach(prev.shot, sc.shot) < HOLD_REACH) {
+      const keep = [...(prev.shot.keep ?? [])];
+      for (const k of sc.shot.keep ?? []) if (!keep.some((q) => q[0] === k[0] && q[1] === k[1])) keep.push(k);
+      const held: SlideScene = { ...sc, shot: { ...prev.shot, ...(keep.length ? { keep } : {}) } };
+      prev = held;
+      return held;
+    }
+    prev = sc;
+    return sc;
+  };
+  return slides.map((s) => {
+    if (!s.scene) { prev = null; return s; }
+    const scene = near(s.scene);
+    const beats = s.beats?.map(near);
+    return scene === s.scene && (!beats || beats.every((b, i) => b === s.beats![i])) ? s : { ...s, scene, ...(beats ? { beats } : {}) };
+  });
+}
+
 export function toDeck(c0: CopiedDeck): Deck {
   const c = withInstruments(c0);
   COPIED.set(c.id, c);
   let cath: CathState | undefined;
-  const slides = c.slides.map((s, i) => { const x = slideOf(c.id, s, i, cath); if (x.cath) cath = x.cath; else if (!s.cathKeep) cath = undefined; return x; });
+  const slides = holdNearFrames(c.slides.map((s, i) => { const x = slideOf(c.id, s, i, cath); if (x.cath) cath = x.cath; else if (!s.cathKeep) cath = undefined; return x; }));
   return {
     id: c.id, title: c.title, level: c.level, minutes: c.minutes, summary: c.summary, objectives: c.objectives, head: c.head,
     ...(c.sections ? { sections: c.sections } : {}),

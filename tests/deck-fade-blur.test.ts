@@ -32,7 +32,8 @@ test('the phone view pill and the focus row keep their wholes opaque; their part
   const twoD = readFileSync('src/ui/styles/app-10-thumb-dock.css', 'utf8'), cards = readFileSync('src/ui/styles/app-08-cards.css', 'utf8');
   assert.match(twoD, /\.nb-views \{ opacity: 0; pointer-events: none; translate: 0 var\(--bar-sink, 0px\); transition: none; \}/, '2D still fades the whole pill; this holds the override to it');
   assert.match(cards, /\.app\.figure-focus \.topbar\.two-rows \.stage-bar\.top \{ opacity: 0; visibility: hidden;/);
-  assert.match(css, /\.sheet-layer > \.menu, [^{]*\.vdock:not\(\.mini\) > \.nb-views \{ opacity: 1; \}/);
+  // (3 Dec 2026: the dead-class sweep took the unused .menu out of this rule; the pill still comes back opaque while a sheet or the Treat card is open)
+  assert.match(css, /\.app\.thumb:is\(\.dock-open, \.menu-sheet-open\) \.vdock:not\(\.mini\) > \.nb-views, [^{]*\.vdock:not\(\.mini\) > \.nb-views \{ opacity: 1; \}/);
   assert.match(css, /\.app\.thumb \.vdock:not\(\.mini\) > \.nb-views > \* \{ transition: opacity var\(--d-small\) var\(--ease-arrive\) \.3s/);
   assert.match(css, /\.nb-views > \*, [^{]*\.nb-views > \* \{ opacity: 0; transition: none; \}/);
   assert.match(css, /:root \.app\.figure-focus \.topbar\.two-rows \.stage-bar\.top \{ opacity: 1; \}/);

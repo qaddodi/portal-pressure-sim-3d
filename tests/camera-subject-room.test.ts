@@ -1,0 +1,66 @@
+// Camera audit D2 (3 Dec): a body slide's room was chosen for the whole plate's shape (0.62 wide to 1 tall), so a wide subject took the tall column beside the card and was drawn up to
+// 1.57 times smaller than the screen could hold it on a Mac (Gastric varices 5 smaller than the overview). The room is now chosen for the slide's own shot (figureAspect with the shot,
+// CardLayer.tsx). Swept over every body view of every talk, on every screen the talks are given on (but projectors): the subject is never drawn smaller than before, never smaller than the
+// whole-figure overview in the same room unless the slide is the overview, and the room is the one of the planner's that holds the shot largest.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { UI } from '../src/ui/strings.generated.ts';
+import { loadBuiltin } from '../src/decks/registry.ts';
+import { stopsOf, viewAt } from '../src/ui/deck/presenter-machine.ts';
+import { FOV, SHOTS, type Shot } from '../src/scene/camera/shots.ts';
+import { effectiveDistance } from '../src/scene/camera/room.ts';
+import { planLayout, figureAspect, FIGURE_ASPECT, type Need } from '../src/ui/layout/plan.ts';
+import { camPlan } from '../src/decks/hp/cams.ts';
+
+const TAN = Math.tan((FOV * Math.PI) / 360);
+const SCREENS = [
+  { name: 'Mac', w: 1440, h: 900, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
+  { name: 'Mac full screen', w: 1913, h: 1188, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
+  { name: 'Mac short', w: 1440, h: 780, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
+  { name: 'iPad sideways', w: 1180, h: 820, safe: { top: 24, right: 0, bottom: 20, left: 0 } },
+  { name: 'iPad upright', w: 820, h: 1180, safe: { top: 24, right: 0, bottom: 20, left: 0 } },
+  { name: 'iPhone upright', w: 402, h: 874, safe: { top: 62, right: 0, bottom: 34, left: 0 } },
+  { name: 'iPhone Max upright', w: 440, h: 956, safe: { top: 62, right: 0, bottom: 34, left: 0 } },
+  { name: 'iPhone sideways', w: 874, h: 402, safe: { top: 0, right: 62, bottom: 21, left: 62 } },
+] as const;
+const whole = (camPlan('fit') as { shot: Shot }).shot;
+const isWhole = (s: Shot) => Math.abs(s.half[0] - whole.half[0]) < 1e-9 && Math.abs(s.half[1] - whole.half[1]) < 1e-9;
+const pxPerUnit = (shot: Shot, room: { w: number; h: number }, vp: { w: number; h: number }) => vp.h / (2 * TAN) / effectiveDistance(shot, room, vp.h, vp.w);
+
+const views: { at: string; shot: Shot; data: boolean }[] = [];
+for (const d of UI.decks as readonly { id: string }[]) {
+  const deck = await loadBuiltin(d.id); if (!deck) continue;
+  const stops = stopsOf(deck);
+  stops.forEach((s, i) => {
+    if (s.kind !== 'slide') return;
+    const v = viewAt(stops, { stop: i, beat: 0 });
+    if (!v.scene || v.scene.view !== 'body') return;
+    views.push({ at: `${deck.id}/${s.slide.id}`, shot: typeof v.shot === 'string' ? SHOTS[v.shot] : v.shot, data: !!v.data });
+  });
+}
+
+test('a body slide\'s room is chosen for its own subject: never smaller than the plate\'s room drew it, never smaller than the overview but on the overview', () => {
+  assert.ok(views.length > 400, `every body slide (${views.length})`);
+  let larger = 0;
+  const smaller: string[] = [], underWhole: string[] = [];
+  for (const vp of SCREENS) for (const v of views) {
+    const needs: Need[] = [{ id: 'teach', slot: 'words', h: 300 }, ...(v.data ? [{ id: 'ladder' as const, slot: 'data' as const, h: 260 }] : [])];
+    const before = planLayout(vp, needs, 'words', 0, false, FIGURE_ASPECT).free;
+    const now = planLayout(vp, needs, 'words', 0, false, figureAspect('body', vp, v.shot)).free;
+    const k = pxPerUnit(v.shot, now, vp) / pxPerUnit(v.shot, before, vp);
+    if (k < 0.999) smaller.push(`${v.at} ${vp.name} ${k.toFixed(2)}x`);
+    if (k > 1.1) larger++;
+    if (!isWhole(v.shot) && pxPerUnit(v.shot, now, vp) < pxPerUnit(whole, planLayout(vp, needs, 'words', 0, false, figureAspect('body', vp, whole)).free, vp) * 0.999) underWhole.push(`${v.at} ${vp.name}`);
+  }
+  assert.deepEqual(smaller, [], 'no subject is drawn smaller than the plate\'s room drew it');
+  assert.deepEqual(underWhole, [], 'no slide draws its subject smaller than the overview');
+  assert.ok(larger > 300, `wide subjects gain on the Mac (${larger} views over 1.1x)`);
+});
+
+test('the lobule, the sinusoid and a slide with no shot keep their own shapes', () => {
+  const vp = { w: 1440, h: 900 };
+  assert.equal(figureAspect('lobule', vp, SHOTS.route), figureAspect('lobule', vp));
+  assert.equal(figureAspect('sinusoid', vp, SHOTS.route), figureAspect('sinusoid', vp));
+  assert.equal(figureAspect('body', vp), FIGURE_ASPECT);
+  assert.equal(figureAspect('circuit', vp, SHOTS.route), FIGURE_ASPECT);
+});

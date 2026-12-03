@@ -8,7 +8,7 @@
 // Rules held by tests/deck-overlay.test.ts: every key names a slide that exists; every field is one of OVERLAY_FIELDS; applying the overlay twice changes nothing; a deck that is loaded
 // any other way has no overlay fields at all unless its author wrote them.
 import type { CopiedDeck, CopiedSlide } from './hp/types.ts';
-import { FRAME_FIXES, type FrameFix } from './overlay/frames.ts';
+import { FRAME_FIXES, HOLD, type FrameFix } from './overlay/frames.ts';
 import { SCORES, type SlideScores } from './overlay/scores.ts';
 import type { SplitSlide } from './split-slides.ts';
 import type { Interact } from './interact.ts';
@@ -72,8 +72,23 @@ export function withOverlay(c0: CopiedDeck, cut = true): CopiedDeck {
   for (const [k] of mine) if (!ids.has(k.slice(c.id.length + 1))) throw new Error(`the 3D overlay has an entry for "${k}", and deck "${c.id}" has no such slide`);
   const by = new Map(mine.map(([k, v]) => [k.slice(c.id.length + 1), v] as const));
   // (and last, a slide whose words do not fit its card becomes more slides: overlay.ts)
-  const laid = { ...c, slides: c.slides.map((s): CopiedSlide => (by.has(s.id) ? { ...s, ...by.get(s.id) } : s)) };
+  const laid = { ...c, slides: holdFrames(c.id, c.slides.map((s): CopiedSlide => (by.has(s.id) ? { ...s, ...by.get(s.id) } : s))) };
   return cut ? amendSplitPages(laid) : laid;
+}
+
+/** A slide whose frame is HOLD takes the camera the slide before it shows (its own frame when it has one), in order, so a run of held slides keeps one picture (camera audit item 17). */
+function holdFrames(deck: string, slides: CopiedSlide[]): CopiedSlide[] {
+  const out: CopiedSlide[] = [];
+  for (const s of slides) {
+    const f = s.frame;
+    if (f?.cam === HOLD && s.cam === f.was) {
+      const p = out[out.length - 1];
+      if (!p) throw new Error(`the 3D overlay holds "${deck}/${s.id}" on the slide before it, and it is the first slide`);
+      const own = p.frame && p.cam === p.frame.was ? p.frame : null;
+      out.push({ ...s, frame: { was: f.was, cam: own ? own.cam : p.cam, floor: own ? own.floor : 0 } });
+    } else out.push(s);
+  }
+  return out;
 }
 
 // ---- a slide cut into several (was overlay.ts; kept in this file so the boot entry gains no file, tests/boot-entry.test.ts) -----------------------------------------
@@ -91,11 +106,11 @@ export function withOverlay(c0: CopiedDeck, cut = true): CopiedDeck {
 
 /** How many slides a slide becomes, by "deck/slide" (the number of pages it paged into on the screens the walk measured, 28 Nov: iPhone 390x844, iPad 1180x820, Mac 1440x900). */
 export const SPLIT_PAGES: Readonly<Record<string, number>> = {
-  'albumin/path': 2, 'ascites/path-asc': 2, 'carvedilol/ascites': 2, 'choose-treatment/a4-grid': 2, 'day/breath': 2, 'gastric-varices/brto': 2, 'gastric-varices/summary': 3,
-  'hyperdynamic/forward': 2, 'kidney/pressure': 2, 'kidney/carv': 2, 'landmark-trials/predesci-arms': 2, 'landmark-trials/transfusion-arms': 2,
-  'masld/bmi': 2, 'ncph/path-psvdscore': 2, 'prehepatic/path-pvtdur': 2, 'prehepatic/path-pvtgrid': 2, 'prehepatic/carv': 2, 'stiffness/ssm': 2, 'ten-years/he-answer': 2,
-  'ten-years/path-ladder-end': 2, 'tips-complete/waist': 2, 'tips-complete/reduce': 2, 'treatment/prop': 2, 'treatment/carv': 2, 'treatment/terli': 2,
-  'two-inflows/path-pvtgrid': 2, 'variceal-bleed/path': 2, 'variceal-bleed/path2': 2, 'variceal-bleed/bridge': 2,
+  'albumin/path': 2, 'ascites/path-asc': 2, 'carvedilol/ascites': 2, 'day/breath': 2, 'gastric-varices/brto': 2, 'gastric-varices/summary': 3,
+  'kidney/pressure': 2, 'kidney/carv': 2, 'landmark-trials/predesci-arms': 2, 'landmark-trials/transfusion-arms': 2,
+  'masld/bmi': 2, 'prehepatic/path-pvtdur': 2, 'prehepatic/carv': 2, 'stiffness/ssm': 2, 'ten-years/he-answer': 2,
+  'ten-years/path-ladder-end': 2, 'tips-complete/waist': 2, 'treatment/prop': 2, 'treatment/carv': 2, 'treatment/terli': 2,
+  'two-inflows/path-pvtgrid': 2, 'variceal-bleed/path': 2, 'variceal-bleed/path2': 2,
 };
 
 /** The title of a later part where it differs from the slide it was cut from, by "deck/part id" (owner, 3 Dec 2026, C6: a part that says something else says it under its own title).

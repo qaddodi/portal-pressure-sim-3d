@@ -9,7 +9,7 @@ import { type Room, effectiveDistance, viewOffset } from './room.ts';
 import { DIVE_FOV, PLUNGE_RATIO, diveMsOfZoom, dollyDistance, fovAt, fovBump } from './dive.ts';
 import { Tilt } from './tilt.ts';
 import { LongPath } from './arc.ts';
-import { slideSpanOf, stepOf, wholeViewOf, zoomShare } from './slide-time.ts';
+import { frameReach, moveMsOf, stepOf, wholeViewOf, zoomShare, type MoveKind } from './slide-time.ts';
 import type { ChasePose } from './chase.ts';
 import { BODY_TILT_LIMIT, FOV, ORBIT_HOME_OMEGA, ORBIT_LIMIT, TILT_LIMIT, TURN_LIMIT_DEG, SHOTS, VEIL_WHOLE, SHOT_MS, type Shot, type ShotName } from './shots.ts';
 
@@ -253,7 +253,7 @@ export class CameraRig {
   private distNow = 0;
   /** A refit that came while the camera flew (a card settled, the dock glided): the landing distance goes from the one the move was heading for (`from`) to the new room's
    *  on the rest of the move's own share (from `e0`), so the zoom never steps in one frame; null otherwise. */
-  private zoomLate: { from: number; e0: number } | null = null;
+  private zoomLate: { from: number; e0: number; d0?: number } | null = null;
   /** The move's zoom ends as they stand this frame: the landing distance with a late refit carried in (zoomLate). */
   private zoomNow(e: number): ZoomEnds | null {
     const z = this.zoomEnds, L = this.zoomLate;
@@ -354,6 +354,8 @@ export class CameraRig {
   private chaseMoving = false;
   /** The chase is easing out (it was asked to go and its share is not yet nothing): the picture is still partly the chase's. */
   get chaseLeaving(): boolean { return this.chaseCur !== null && this.chaseGoal === null; }
+  /** Any of the chase is in the picture (engaged, or easing in or out): the camera follows the catheter's tip and the hand does not move it (Stage's gesture lock). */
+  get chasing(): boolean { return this.chaseCur !== null; }
   /** A dive waits for its parts (scene.hold): the chase stands where it is, as the rest of the camera does, and the move that comes takes the picture on from there. */
   holdChase = false;
   /** The move in flight lands on the chase (it was asked for with the chase on): its end is the chase's pose and lens, and on landing the chase
@@ -496,19 +498,20 @@ export class CameraRig {
   }
 
   get isMoving(): boolean { return this.active || this.chaseMoving; }
+  /** The ms the camera's move still has to run (0 when still): what waits for a landing reads this, never a typed copy of a glide or dive time. */
+  get msLeft(): number { return this.active ? Math.max(0, this.dur - this.at) : 0; }
   /** The canvas's width in CSS px (what the strands' detail window sizes itself by, lobule/strand-detail.ts). */
   get viewWidth(): number { return this.width; }
   /** 2D's glide time (ease.js camMs): 480 ms up to half a screen of reach (the pan in screens wide and the zoom, a doubling counting half a screen), then in proportion, at most 900 ms; a dive (the distance changes by more than DIVE_RATIO) takes the one dive speed's time (diveMsTo). */
-  reachMs(shot: ShotName | Shot): number {
+  reachMs(shot: ShotName | Shot): number { return this.moveMs('hand', shot); }
+  /** A move's time by kind (slide-time.ts, the one timing table): a dive takes the one dive speed's time, any other move its kind's time for its reach. */
+  moveMs(kind: MoveKind, shot: ShotName | Shot): number {
     const { d, dive } = this.reach(shot);
-    return dive ? this.diveMsTo(shot) : Math.round(Math.min(900, 480 * Math.max(1, d / 0.5)));
+    return dive ? this.diveMsTo(shot) : moveMsOf(kind, d);
   }
   /** A deck slide's glide time (2D planSlide: slideMs clamped to 800 to 1400 ms, where `reachMs` is a hand's glide at 480 to 900): the move is longer, "a third of a screen in 480 ms read as a swoop". A dive takes
    *  the one dive speed's time (diveMsTo). */
-  slideMs(shot: ShotName | Shot): number {
-    const { d, dive } = this.reach(shot);
-    return dive ? this.diveMsTo(shot) : slideSpanOf(d);
-  }
+  slideMs(shot: ShotName | Shot): number { return this.moveMs('guided', shot); }
   /** The zoom of a move to `shot` in the room: the camera's distance now to the distance the shot fits there, in doublings. */
   diveZoomTo(shot: ShotName | Shot, room?: Pick<Room, 'w' | 'h'>): number {
     const t = typeof shot === 'string' ? SHOTS[shot] : shot;
@@ -520,9 +523,7 @@ export class CameraRig {
   /** How far a move to `shot` goes on screen, in 2D's units (the pan in screens wide, the zoom with a doubling counting half a screen, combined), and whether it is a dive. */
   private reach(shot: ShotName | Shot): { d: number; dive: boolean } {
     const t = typeof shot === 'string' ? SHOTS[shot] : shot, a = this.cur.shot;
-    const pan = Math.hypot(t.target[0] - a.target[0], t.target[1] - a.target[1]) / Math.max(1e-6, a.half[0] + t.half[0]);
-    const zoom = Math.abs(Math.log(Math.max(1e-6, t.half[0]) / Math.max(1e-6, a.half[0]))) / (2 * Math.LN2);
-    return { d: Math.hypot(pan, zoom), dive: Math.max(a.r, t.r) / Math.max(1e-9, Math.min(a.r, t.r)) > DIVE_RATIO };
+    return { d: frameReach(a, t), dive: Math.max(a.r, t.r) / Math.max(1e-9, Math.min(a.r, t.r)) > DIVE_RATIO };
   }
   /** The move's zoom ends: the camera's distance at its start and end as the room fits them, and the lens's pixels per unit (blendPose's even glide). */
   private measureZoom(live = false): ZoomEnds {
@@ -659,7 +660,7 @@ export class CameraRig {
       // (in flight, only the landing distance changes, and it changes over the rest of the move: re-measuring both ends at once moved the start (a retarget's live distance) and the
       //  end in one frame, a step in the zoom. At rest the next move measures its own ends)
       const z = this.zoomNow(this.eNow), db = effectiveDistance(this.to.shot, this.scaleTo, this.height, this.width);
-      if (this.active && z && z.da > 0 && z.db > 0) { this.zoomLate = { from: z.db, e0: this.eNow }; this.zoomEnds = { ...z, db }; }
+      if (this.active && z && z.da > 0 && z.db > 0) { this.zoomLate = { from: z.db, e0: this.eNow, ...(this.distNow > 0 ? { d0: this.distNow } : {}) }; this.zoomEnds = { ...z, db }; }
       else { this.zoomLate = null; this.zoomEnds = this.measureZoom(); }
     }
     // (a DIVE in flight keeps its own clock and curve whatever a caller says (a dock glide's 300 ms and its curve): a new move to the same
@@ -692,8 +693,13 @@ export class CameraRig {
     this.keepScale = !homeTurn && !refit;
     this.goTo(this.to.shot, room, now, ms ?? (left != null ? Math.max(left, 200) : undefined), true, ease);
     this.keepScale = false;
-    // a guided step (a slide, a catheter step) that asks for the shot the camera is already on still brings the turn home: the viewer's angle is theirs only between guided poses
-    if (homeTurn) this.orbitTo = 0;
+    // a guided step (a slide, a catheter step) that asks for the shot the camera is already on still brings the turn home: the viewer's angle is theirs only between guided poses.
+    // The hand's zoom and pan come home with it in the same move (camera audit F3: a talk's look closer ends on Next or Back, whether or not the next slide changes the shot)
+    if (homeTurn) {
+      this.orbitTo = 0;
+      this.handFrom = { ...this.hand }; this.handEnd = { k: 1, x: 0, y: 0 }; this.diveHand = null;
+      this.handTween = this.hand.k !== 1 || this.hand.x !== 0 || this.hand.y !== 0;
+    }
   }
 
   /** Orbit by drag: ±25° clamped, or all the way round in free exploration. Returns true when it changed (a frame is needed). */
@@ -886,6 +892,12 @@ export class CameraRig {
       this.distNow = 0;
       if (z && z.da > 0 && z.db > 0 && e < 1) {
         if (this.hv) { this.hermiteAim(k, z); this.distNow = this.hermD; } else this.distNow = geo(z.da, z.db, e);
+        // (a late refit: from the distance the camera stood at, the rest of the zoom is ONE geometric line to the new landing over the rest of the move's share, so it goes one way and
+        //  turns at most once, where the card settled. Scaling only the landing (zoomNow's eased ramp) on top of the move's own remaining zoom rose past the new landing and came back,
+        //  or bulged out and back in, two turns in a dozen frames (a card settling as a dive lands: Circulation 4 to 5, camera audit 3 Dec). The share is linear, so the zoom's speed
+        //  changes by only the landing's own share at the card, never a step)
+        const L = this.zoomLate, zb = this.zoomEnds?.db;
+        if (L?.d0 && zb && !this.hv) this.distNow = geo(L.d0, zb, Math.min(1, Math.max(0, (e - L.e0) / Math.max(1e-6, 1 - L.e0))));
       }
       this.sampleVel(now, this.step);
       if (this.long && e < 1) this.long.at(e, this.cur.shot);

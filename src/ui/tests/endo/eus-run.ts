@@ -49,14 +49,14 @@ function camera(shot: string): void {
   const tip = sceneApi.procedure.tip(V);
   if (!tip) return;
   if (shot === 'way') {
-    if (camAt !== 'way') { camAt = 'way'; const sh = eusPan(tipShot('way', tip)); if (sh) sceneApi.goTo(sh, room(), 1100); }
+    if (camAt !== 'way') { camAt = 'way'; const sh = eusPan(tipShot('way', tip)); if (sh) sceneApi.goToSlide(sh, room()); }
     sceneApi.follow([tip.x, tip.y, tip.z]);
     return;
   }
   if (shot === camAt) return;
   const sh = eusPan(tipShot(shot, tip));
   if (!sh) return;
-  camAt = shot; sceneApi.follow(null); sceneApi.goTo(sh, room(), 900);
+  camAt = shot; sceneApi.follow(null); sceneApi.goToSlide(sh, room());   // (guided moves timed by their reach: the one timing table, camera audit D4)
 }
 const camHome = () => { camAt = ''; releaseCamera(); };
 const wake = () => { hold ||= clock.hold('eus-ppg'); };

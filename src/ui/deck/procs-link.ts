@@ -37,10 +37,12 @@ import { clearProc, setAfter, setProc, useProc } from './procs-state.ts';
 import { setSlidePin } from '../tests/slide/pin.ts';
 import type { CopiedSlide } from '../../decks/hp/types.ts';
 
-/** The camera's glide to a step's shot, and the beat after it lands before the step moves (2D LAND_MS): no step starts with the camera on its way. */
-export const GLIDE_MS = 1100, LAND_MS = 160;
-/** The dive between the body and the lobule takes this long (scene/api.ts DIVE_MS): layers and the wash wait for it where they must. */
-const DIVE_MS = 1250;
+/**
+ * The beat after a step's glide lands before the step moves (2D LAND_MS): no step starts with the camera on its way.
+ * The glide itself is a guided move, timed by its reach (sceneApi.goToSlide, the one timing table):
+ * a fixed 1100 ms gave a nudge of a few millimetres and a long move the same time (camera audit D4, 3 Dec).
+ */
+export const LAND_MS = 160;
 /** The three short pushes the catheter makes against a blocked vein (stage-cath.js probe): how long they take, how hard (in catheter widths of the vein) and how far (of the route). */
 export const PROBE_MS = 3600;
 
@@ -67,7 +69,7 @@ export function linkProcs(): () => void {
   let timers: TimerId[] = [];
   let playing = false;               // a procedure of this link is on the figure
   let held = false;                  // a procedure that holds its last frame (HOLD_KINDS) is standing on the figure
-  let washLand = 0, washKey = '', ringKey = '', layersOn = false, layerTimer: TimerId | undefined, lastView = 'body';
+  let dove = false, washKey = '', ringKey = '', layersOn = false, layerTimer: TimerId | undefined, lastView = 'body';
   let probeOff: (() => void) | null = null, probeHold: { release(): void } | null = null;
   let plan: ProcPlan | null = null;
   let curStop = -1, prevStop = -1;   // the stop the talk is on, and the one it came from (Back from the slide after lands a procedure slide done)
@@ -119,8 +121,7 @@ export function linkProcs(): () => void {
         const sh = tipShot(shot, tip, kind);
         if (!sh) return;
         last.name = shot; last.at = clock.now();
-        sceneApi.goTo(sh, room(), 1100);
-        sceneApi.procedure.pause(GLIDE_MS + LAND_MS);
+        sceneApi.procedure.pause(sceneApi.goToSlide(sh, room()) + LAND_MS);
       }
       sceneApi.follow([tip.x, tip.y, tip.z]);
       return;
@@ -130,8 +131,7 @@ export function linkProcs(): () => void {
     if (!sh) return;
     sceneApi.follow(null);
     last.name = shot; last.at = clock.now();
-    sceneApi.goTo(sh, room(), 1100);
-    sceneApi.procedure.pause(GLIDE_MS + LAND_MS);
+    sceneApi.procedure.pause(sceneApi.goToSlide(sh, room()) + LAND_MS);
   }
 
   /** The card: the step the figure is on (the fill), the step Next navigated to (the ring) and the phase. */
@@ -216,7 +216,8 @@ export function linkProcs(): () => void {
           if ((scope || eus) && !c.hold) useProbes.getState().setEndoscope({ on: false });
         }
         const v = viewNow();
-        if (v && !stays) sceneApi.goTo(v.shot, room());
+        // (home to the slide's own frame is a guided move, like the slide's: the hand's glide made it quicker than the move that brought the slide in, D4)
+        if (v && !stays) sceneApi.goToSlide(v.shot, room());
         onOver(!rewound);
       },
       // (replaced on the figure by another run, a Tests card's for one: this slide's run is over, so its state goes with it; the stopPlay path has already moved `gen` on)
@@ -399,7 +400,7 @@ export function linkProcs(): () => void {
       key = k;
       if (!s || !k) { lastView = 'body'; return; }
       const ask = askOf(s), view = v!.scene?.view ?? 'body';
-      lastView = view; washLand = view !== wasView ? DIVE_MS : 0;
+      lastView = view; dove = view !== wasView;
       sceneApi.setStented(ask.stented);
       sceneApi.setStentGhost(ask.ghostStent);
       // the lobule's layers: the viewer's own, zones off, and the slide's on; where the slide leaves the lobule they wait for the way out (2D slideLayers)
@@ -407,7 +408,8 @@ export function linkProcs(): () => void {
       layersOn = true;
       clock.cancel(layerTimer);
       const apply = () => sceneApi.setLobuleLayers(want);
-      if (view === 'body' && wasView !== 'body') layerTimer = clock.after(apply, DIVE_MS); else apply();
+      // (the dive's own time, read from the camera a tick after the slide's move is sent: a typed 1250 ms put the layers on 250 ms before the 1.5 s dive landed, audit D1, 3 Dec)
+      if (view === 'body' && wasView !== 'body') layerTimer = clock.after(() => { layerTimer = clock.after(apply, sceneApi.cameraMsLeft); }, 0); else apply();
       plan = ask.procedure;
       if (plan) {
         const sp = specFor(plan.kind), steps = stepsOfPlan(plan);
@@ -435,7 +437,11 @@ export function linkProcs(): () => void {
       if (cath === 'blocked') { later(probe, ARRIVE_MS + 300); }
     }
     // the wedge's wash, counted from when the view has landed
-    if (askOf(s).wash && washKey !== key && (sceneApi.figureView === 'lobule' || sceneApi.figureView === 'sinusoid')) { washKey = key; sceneApi.setWash(true, clock.now() + washLand); }
+    if (askOf(s).wash && washKey !== key && (sceneApi.figureView === 'lobule' || sceneApi.figureView === 'sinusoid')) {
+      washKey = key;
+      const k = key, dived = dove;
+      clock.after(() => { if (key === k) sceneApi.setWash(true, clock.now() + (dived ? sceneApi.cameraMsLeft : 0)); }, 0);
+    }
   };
 
   sync();

@@ -10,7 +10,7 @@ import { DOCK_MS } from '../cards/dock.ts';
 import { viewAt, cathPlace, microAhead } from './presenter-machine.ts';
 import { makeCathClock, aimCath, stepCath, poseAt, cathScript, rankOf, ARRIVE_MS, readTaken, type CathPose } from './cath-clock.ts';
 import { cameraAsk } from './camera-ask.ts';
-import { hvpgChase, type ChasePose } from '../../scene/camera/chase.ts';
+import { chaseRoomScale, hvpgChase, type ChasePose } from '../../scene/camera/chase.ts';
 import type { Shot, ShotName } from '../../scene/camera/shots.ts';
 import { DEFAULT_LENS, type LensId } from '../../scene/lenses/model.ts';
 import type { CathState } from '../../decks/schema.ts';
@@ -39,6 +39,8 @@ export function linkScene(): () => void {
   const chase: ChasePose = { yaw: 0, pitch: 0, dist: 1, fov: 14, target: [0, 0, 0] };
   const driveChase = () => {
     const p = chasing ? hvpgChase(pose.advance, chase) : null;
+    // (fitted to the room the cards leave, as the approved phone picture is: Q3, 3 Dec)
+    if (p) { const st = useUi.getState(); p.dist *= chaseRoomScale(st.boxes.free, st.vp.h); }
     if (p) { sceneApi.setChase(p); chaseWas = true; } else if (chaseWas) { sceneApi.setChase(null); chaseWas = false; }
   };
   // the lens (2D start() sets pressure; each slide sets its own with slideLens; a stop returns to pressure): a slide that says none, and the title, stand on pressure, never on the last slide's

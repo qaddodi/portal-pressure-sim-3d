@@ -13,6 +13,7 @@ import { DataCap } from '../talk/tool-room.ts';
 import { usePaneIn, paneOf } from '../talk/pane-load.ts';
 import { pairSteps, stepVars, dataFitOf, type PairBase } from './pair-ladder.ts';
 import { planLayout, figureAspect, widthOf, centredKind, centredBox, panelVisual, type CardId, type Need, type Plan } from '../layout/plan.ts';
+import { SHOTS } from '../../scene/camera/shots.ts';
 import { phoneView } from './phone-panel.ts';
 import { layoutOf, isSideways } from '../layout/rules2d.ts';
 import type { Rect } from '../layout/device.ts';
@@ -194,7 +195,9 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // (a words card replaced by a fresh one at its final size stands at the height of the one it replaces until the fresh one has measured: the pair does not rearrange meanwhile)
   const wordsH = h(wordsKey) || h(wordsBase);
   const needs: Need[] = view ? [{ id: view.words, slot: 'words', visual: view.slide?.visual, h: wordsH > 0 ? Math.max(wordsH, pageMax) : 0 }, ...(view.data ? [{ id: view.data, slot: 'data' as const, h: h(dataKey), want: hit(dataKey)?.want ?? 0, hold: !!holdMap[pagesKey] }] : [])] : [];
-  const aspect = figureAspect(view?.scene?.view, vp);
+  // (a body slide's room fits its shot's own shape: camera audit D2)
+  const subject = view ? (typeof view.shot === 'string' ? SHOTS[view.shot] : view.shot) : undefined;
+  const aspect = figureAspect(view?.scene?.view, vp, subject);
   const plan: Plan = useMemo(() => planLayout(vp, needs, wallet.active, step, docked, aspect), [vp, aspect, wallet.active, step, docked, needs.map((n) => `${n.id}:${n.slot}:${n.h}:${n.want ?? ''}:${n.hold ? 'h' : ''}`).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The dock glide sets off: the figure's room for where the card is going is told at once, with the glide's length, so the camera reframes with the card, not after it lands (2D presenter-zoom.js dockTo:

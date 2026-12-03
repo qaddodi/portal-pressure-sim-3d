@@ -13,9 +13,6 @@ test('every title override names a part that exists', () => {
   for (const k of Object.keys(SPLIT_TITLES)) assert.ok(have.has(k), `${k} is not a slide`);
 });
 
-// (3 Dec 2026: six more short last parts the review's three examples did not name. Each was split for room on a phone, so folding it back needs a layout run; they stay listed until a slide is rewritten to fit.)
-const OPEN = new Set(['prehepatic/path-pvtgrid-2', 'ncph/path-psvdscore-2', 'hyperdynamic/forward-2', 'choose-treatment/a4-grid-2', 'variceal-bleed/bridge-2', 'tips-complete/reduce-2']);
-
 test('a part with the same title as the slide before it has a line of its own of 10 words or more, or its rows', () => {
   const bad: string[] = [];
   for (const d of DECKS) d.slides.forEach((s, i) => {
@@ -23,7 +20,7 @@ test('a part with the same title as the slide before it has a line of its own of
     if (!prev || prev.title !== s.title || SPLIT_TITLES[`${d.id}/${s.id}`]) return;
     const base = s.id.replace(/-\d+$/, '');
     if (SPLIT_PAGES[`${d.id}/${base}`] == null) return;
-    if (typeof s.line === 'string' && words(s.line) < 10 && !OPEN.has(`${d.id}/${s.id}`)) bad.push(`${d.id}/${s.id}: "${s.line}"`);
+    if (typeof s.line === 'string' && words(s.line) < 10) bad.push(`${d.id}/${s.id}: "${s.line}"`);
   });
   assert.deepEqual(bad, []);
 });

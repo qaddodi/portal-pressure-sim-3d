@@ -1,5 +1,6 @@
 // The clicker's keys, one pure decision (the 2D presenter's onKey): a clicker sends arrows, Page Up and Down, Enter, Space, B or . and F5. A number then Enter jumps to that slide; G opens the
-// slide list; B, . or W blacks the screen; F is full screen; P the presenter view; L the laser; Esc puts the black screen away, then the list, then ends the talk.
+// slide list; 0 (no number begun) brings a zoomed figure home to the slide's frame;
+// B, . or W blacks the screen; F is full screen; P the presenter view; L the laser; Esc puts the black screen away, then the list, then ends the talk.
 // A control the keyboard reached with Tab keeps its own Enter and Space (a clicker's Space after a mouse click is still the talk's).
 
 import { letterOf } from '../keys/keymap.ts';
@@ -14,6 +15,8 @@ export type ClickAct =
   | { type: 'swap' }
   | { type: 'black' } | { type: 'full' } | { type: 'jump' } | { type: 'laser' } | { type: 'presenter' }
   | { type: 'escape' }
+  /** the 0 key with no slide number begun: the hand's look closer comes home to the slide's own frame (free play's 0, camera audit F3) */
+  | { type: 'fit' }
   /** the key is the talk's and does nothing (a held key, the app's own N and S, F5); `clear`: a slide number that names no slide is dropped, as 2D drops it */
   | { type: 'swallow'; clear?: true };
 
@@ -46,6 +49,8 @@ export function clickerKey(e: ClickEv, c: ClickCtx): ClickAct | null {
   }
   if (c.inField) return null;
   if (c.controlOwnsEnter && (k === 'Enter' || k === ' ') && !(k === 'Enter' && c.digits)) return null;
+  // (a slide number never starts with 0, so a 0 that begins none is free play's 0: the figure comes home to the slide's frame; after a digit it is a digit)
+  if (k === '0' && !c.digits) return { type: 'fit' };
   if (/^[0-9]$/.test(k)) return { type: 'digit', digit: k };
   if (k === 'Enter' && c.digits) { const n = Number(c.digits); return n >= 1 ? { type: 'go', stop: n - 1 } : { type: 'swallow', clear: true }; }
   if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') return e.repeat ? { type: 'swallow' } : { type: 'move', to: 'next' };

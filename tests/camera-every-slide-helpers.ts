@@ -29,7 +29,8 @@ after(() => s.dispose());
 export const DEVICES = [
   // (the room the slide's cards leave, another slide's (its cards are other sizes), and the first once its data card's height has landed a beat late)
   { name: 'Mac', w: 1440, h: 900, rooms: [{ x: 420, y: 60, w: 1000, h: 780 }, { x: 480, y: 60, w: 940, h: 780 }], late: 120 },
-  { name: 'iPhone', w: 390, h: 844, rooms: [{ x: 0, y: 60, w: 390, h: 520 }, { x: 0, y: 60, w: 390, h: 470 }], late: 60 },
+  // (iPhone 18 Pro, the phone the talks are designed for: owner, 2 Dec)
+  { name: 'iPhone', w: 402, h: 874, rooms: [{ x: 0, y: 62, w: 402, h: 538 }, { x: 0, y: 62, w: 402, h: 487 }], late: 60 },
 ] as const;
 /** What scene-link.ts sync() asks of the scene for a step: the one camera ask (camera-ask.ts), the chase camera on with its pose where the catheter stands, then the framing. */
 export function show(v: View, room: Room, cath: CathState | null = null): void {

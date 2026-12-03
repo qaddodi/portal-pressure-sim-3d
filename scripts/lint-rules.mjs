@@ -53,6 +53,14 @@ export const RULES = {
     applies: (p) => !vendored(p) && !under(p, 'src/clock'),
     visit: (n) => n.type === 'CallExpression' && ['performance.now', 'Date.now', 'setTimeout', 'setInterval', 'window.setTimeout', 'window.setInterval', 'globalThis.setTimeout', 'globalThis.setInterval'].includes(dotted(unwrap(n.callee))),
   },
+  /** One timing table for the camera (camera audit D1 and D4, 3 Dec): a move's time is asked of the rig by kind (sceneApi.goToSlide, goTo's default, rig.moveMs, cameraMsLeft), never typed.
+   *  A typed copy went stale twice: the procedure link waited 1250 ms for a 1.5 s dive, and every procedure step glided a fixed 1100 ms whatever its reach. Hits: a number given to
+   *  `sceneApi.goTo` as its time, and a `DIVE_MS`, `SHOT_MS`, `CAM_MS` or `CAMERA_MS` written out as a number outside src/scene/camera. */
+  'camera-time-copy': {
+    applies: (p) => !vendored(p) && !under(p, 'src/scene/camera'),
+    visit: (n) => (n.type === 'CallExpression' && dotted(unwrap(n.callee)) === 'sceneApi.goTo' && n.arguments.length >= 3 && numeric(n.arguments[2]))
+      || (n.type === 'VariableDeclarator' && n.id?.type === 'Identifier' && /^(DIVE|SHOT|CAM|CAMERA)_MS$/.test(n.id.name) && numeric(n.init)),
+  },
   /** Layout reads go through src/ui/layout-snap.ts (the allowance falls as reads move there). */
   'layout-read': {
     applies: (p) => !vendored(p) && p !== 'src/ui/layout-snap.ts',

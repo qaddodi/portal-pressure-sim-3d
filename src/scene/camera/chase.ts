@@ -66,3 +66,16 @@ export function hvpgChase(u: number, out?: ChasePose): ChasePose | null {
   const r3 = route3d('hvpg');
   return r3 ? chaseAt(r3, u, out) : null;
 }
+
+/**
+ * The chase fitted to the room the cards leave (Mohammad, 3 Dec, camera audit Q3: "fit yes"). The approved look is the iPhone's (24 Nov): on an iPhone 18 Pro (874 pt tall) the cards
+ * leave a room about 402 by 280, and the wedge, the balloon and the vein ahead fill the share of it that he approved. The chase's distances are those of that phone; on any other screen
+ * they are scaled so the same stretch fills the same share of ITS room, on the side that limits: the room's height or its width, against the phone's. On the Mac the room is about
+ * three times the phone's share of the screen, so the wedge no longer reads three times smaller there. The phone itself is unchanged (a factor of 1).
+ */
+export const CHASE_ROOM_REF = { vpH: 874, w: 402, h: 280 } as const;
+export function chaseRoomScale(room: { w: number; h: number }, vpH: number): number {
+  if (!(room.w > 1) || !(room.h > 1) || !(vpH > 1)) return 1;
+  const ref = CHASE_ROOM_REF;
+  return Math.max((vpH / room.h) / (ref.vpH / ref.h), (vpH / room.w) / (ref.vpH / ref.w));
+}

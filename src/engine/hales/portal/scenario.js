@@ -30,6 +30,7 @@ export function defaultParams() {
     pulsatile: true,
     spontaneous: { C5: false, C6: false },   // C5: gastrorenal shunt, an anatomical variant: absent by default (a preset or the user adds it); fundal varices need it   // alloc-rare: builds the parameter record the engine is handed (callers edit their copy); asked when a parameter changes, in the simulation worker, never by a drawn frame
     isolatedGV: false,            // isolated fundal varices (IGV1): the coronary vein never forms esophageal varices
+    occludedBy: {},               // closed vessel id → how it was closed: 'brto' (balloon, then sclerosant), 'parto' (a vascular plug, then gelatin sponge) or 'carto' (coils, then sclerosant). A record only: the physics reads `occluded`, and an entry with no closed vessel under it goes (CLOSED_HOW)
     occluded: {},                 // collateral id → true (BRTO / plug)   // alloc-rare: builds the parameter record the engine is handed (callers edit their copy); asked when a parameter changes, in the simulation worker, never by a drawn frame
     tips: { on: false, d: 8 },   // alloc-rare: builds the parameter record the engine is handed (callers edit their copy); asked when a parameter changes, in the simulation worker, never by a drawn frame
     dips: { on: false, d: 8 },   // alloc-rare: builds the parameter record the engine is handed (callers edit their copy); asked when a parameter changes, in the simulation worker, never by a drawn frame
@@ -209,6 +210,43 @@ const bool = (v, def) => (typeof v === 'boolean' ? v : def);
  *  treatment, a drug or a procedure on; a key the model has no parameter for is dropped, at every depth the model's own records have. */
 export function sanitizeParams(p) { return sanitize(p, null); }
 
+/** THE gate for a patient's parameters: every message of the host that takes them (init, setParams, preset, sequence, whatIf, whatIfOf, restore, morph, a time-lapse's ramp)
+ *  runs what it was given through here, so the same patch gives the same patient whichever way it came in. `patch` is merged over `base` when there is one (the sequence's
+ *  slide patches, a what-if's change); a whole parameter record has no base. Returns the accepted params; acceptParamsReport also says what was repaired. */
+export function acceptParams(patch, base) { return sanitize(base ? deepMerge(base, patch) : patch, null); }
+export function acceptParamsReport(patch, base) { const repairs = []; return { params: sanitize(base ? deepMerge(base, patch) : patch, repairs), repairs }; }
+/** A time-lapse's params on day d of n: each ramped key eased linearly from its first value to its last (a dotted key names a nested param: 'fibrosis.R.post').
+ *  A ramp over a switch (a deck's `tips.on: [0, 1]`) is the switch coming on the first day its value is above 0: the numbers it has always read, now a real boolean. */
+export function rampAt(ramp, d, n) {
+  const dflt = rampDefaults ||= defaultParams();
+  return ramp.reduce((o, [k, [a, b]]) => {   // alloc-rare: runs in the simulation worker (its own thread and heap), not on the page's render thread; only while a time-lapse ramp is under way
+    const path = k.split('.'), last = path.pop();   // alloc-rare: only while a time-lapse ramp is under way
+    let at = o, d0 = dflt;
+    for (const p of path) { at = at[p] ||= {}; d0 = isObj(d0) ? d0[p] : undefined; }   // alloc-rare: only while a time-lapse ramp is under way
+    const v = a + (b - a) * Math.min(1, d / n);
+    at[last] = isObj(d0) && typeof d0[last] === 'boolean' ? v > 0 : v;
+    return o;
+  }, {});   // alloc-rare: only while a time-lapse ramp is under way
+}
+let rampDefaults = null;
+/** A ramp (entries of [key, [from, to]]) with its two ends accepted as any other parameters are: a key the model has no parameter for is left out, a value out of range is
+ *  clamped. The days between are a mix of the two ends, so they are in range too and need no check of their own. `base`: what the ramp is merged over. Returns the ramp and what it repaired. */
+export function acceptRampReport(ramp, base) {
+  const repairs = [], ends = [0, 1].map((k) => acceptParamsReport(rampAt(ramp, k, 1), base)), dflt = rampDefaults ||= defaultParams();
+  const at = (o, path) => path.reduce((x, n) => (isObj(x) ? x[n] : undefined), o);
+  for (const r of [...ends[0].repairs, ...ends[1].repairs]) if (!repairs.some((q) => q.path === r.path)) repairs.push(r);
+  const out = ramp.flatMap(([key, ft]) => {
+    const path = key.split('.');
+    if (typeof at(dflt, path) === 'boolean') return typeof ft[0] === 'number' && typeof ft[1] === 'number' ? [[key, ft]] : [];   // (a switch: kept as the numbers it was given, rampAt turns each day into on or off)
+    const a = at(ends[0].params, path), b = at(ends[1].params, path);
+    return typeof a === 'number' && typeof b === 'number' ? [[key, [a, b]]] : [];
+  });
+  for (const [key] of ramp) if (!out.some(([k]) => k === key) && !repairs.some((r) => r.path === key)) repairs.push({ path: key, was: 'ramp', now: 'dropped' });
+  return { ramp: out, repairs };
+}
+/** A snapshot (a restore, a morph's target, a what-if's patient) with its params accepted; the rest of it is the engine's own and goes as it is. */
+export function acceptSnapshot(snap) { return snap && typeof snap === 'object' && 'params' in snap ? { ...snap, params: acceptParams(snap.params) } : snap; }
+
 /** Like sanitizeParams, and the list of what it repaired: { params, repairs: [{ path, was, now }] }, each path a readable field ("tips.on", "drugs.carvedilol")
  *  so a caller can say what an imported scenario lost. `was` is the value as it came (an object or array is named by its type, not copied). */
 export function sanitizeParamsReport(p) { const repairs = []; return { params: sanitize(p, repairs), repairs }; }
@@ -274,12 +312,19 @@ function sanitize(p, rep) {
     fixed(`${k}.${id}`, out[k][id], Object.hasOwn(d[k], id) ? d[k][id] : 'dropped');
     if (Object.hasOwn(d[k], id)) out[k][id] = d[k][id]; else delete out[k][id];
   }
+  // How a vessel was closed is a record for the words (which procedure), not a switch: a known vessel closed one of the ways named, and only while it is shut in `occluded` (a reopened vessel does not keep the name of the plug that was in it; that is not a repair). Anything else is not carried.
+  for (const id of Object.keys(out.occludedBy)) {   // alloc-rare: checked when parameters are set, in the simulation worker (a few tiny key lists)
+    const how = out.occludedBy[id];
+    if (ANY_EDGE.has(id) && CLOSED_HOW.has(how)) { if (out.occluded[id] !== true) delete out.occludedBy[id]; continue; }   // (a vessel opened again, a procedure's "before": its record goes with it, with nothing to report)
+    fixed(`occludedBy.${id}`, how, 'dropped'); delete out.occludedBy[id];
+  }
   out.seed = num(out.seed, 0, 2 ** 31, 1);
   return out;
 }
 // A record the model owns keeps only the keys it defines: an extra one is not a parameter, and must not ride along to be read as a switch.
 function pruneTo(o, tpl, path, fixed) { for (const k of Object.keys(o)) if (!Object.hasOwn(tpl, k)) { fixed(`${path}.${k}`, o[k], 'dropped'); delete o[k]; } }   // alloc-rare: checked when parameters are set, in the simulation worker, never by a drawn frame
 
+const CLOSED_HOW = new Set(['brto', 'parto', 'carto']);
 // B7: the ids under stenosis, thrombus, stenosisSite, occluded, customShunts and spontaneous are vessels of the model; a link's other ids are dropped.
 const ANY_EDGE = new Set(EDGES.map((e) => e.id));
 const STENT_EDGE = new Map(EDGES.filter((e) => kindOf(e)).map((e) => [e.id, e]));

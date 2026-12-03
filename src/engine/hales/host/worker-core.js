@@ -9,7 +9,8 @@ import { fingerprintOf } from '../portal/fingerprint.js';
 import { detectEvents } from '../portal/events.js';
 import { explain } from '../portal/explain.js';
 import { healthyAtBedside, restingEngine } from '../portal/bedside-rest.js';
-import { deepMerge, sanitizeParams, PRESETS } from '../portal/scenario.js';
+import { deepMerge, acceptParams, acceptSnapshot, acceptRampReport, rampAt, PRESETS } from '../portal/scenario.js';
+const acceptRamp = (ramp, base) => (ramp ? acceptRampReport(ramp, base).ramp : ramp);
 import { EDGES } from '../portal/topology.js';
 import { setYours } from '../portal/yours.js';
 import { calmTrail } from '../portal/trail-calm.js';
@@ -20,15 +21,6 @@ const SAMPLE_NODES = ['RA', 'IVCS', 'RHV', 'CONF', 'SIN_R', 'VAR', 'AO', 'SV', '
 const fingerprint = (m, e) => fingerprintOf(m, {
   P: e.Pf || e.P, Q: e.Qf || e.Q, D: Float32Array.from(e.edges, (/** @type {{ id: string }} */ ed) => e.diameterShown(ed.id)), copy: true,
   params: e.params, fluid: e.starling(true) });   // (the shown means, as the metrics read them: the card's made, drained and net are one set of numbers)
-// A time-lapse's params on day d of n: each ramped key eased linearly from its first value to its last.
-// (A dotted key names a nested param: 'fibrosis.R.post'.)
-const rampAt = (ramp, d, n) => ramp.reduce((o, [k, [a, b]]) => {   // alloc-rare: runs in the simulation worker (its own thread and heap), not on the page's render thread; only while a time-lapse ramp is under way
-  const path = k.split('.'), last = path.pop();   // alloc-rare: runs in the simulation worker (its own thread and heap), not on the page's render thread; only while a time-lapse ramp is under way
-  let at = o;
-  for (const p of path) at = at[p] ||= {};   // alloc-rare: runs in the simulation worker (its own thread and heap), not on the page's render thread; only while a time-lapse ramp is under way
-  at[last] = a + (b - a) * Math.min(1, d / n);
-  return o;
-}, {});   // alloc-rare: runs in the simulation worker (its own thread and heap), not on the page's render thread; only while a time-lapse ramp is under way
 // The presenter's eased change of patient ('morph'): the live state blended from where it is to a slide's state. Numbers ease
 // (a number only one side has, such as a new thrombus or stenosis, grows from 0); a switch flips halfway; everything else
 // (events, bands, the random state) is the slide's from the start.
@@ -108,9 +100,10 @@ export function* bedsideRun(e, every = 250) {
 export function atBedside(e) { const g = bedsideRun(e); while (!g.next().done); }
 const REFS = ['refP', 'refQ', 'Vbase'];
 /** The patient in snap settled as it is (base) and settled with one change (rx), each on a copy; its hemodynamics only: the copies run no disease days. */
-function whatIfFrom(snap, patch) {
+function whatIfFrom(snapIn, patch) {
+  const snap = acceptSnapshot(snapIn);
   const read = (e) => { const m = computeMetrics(e); return { hvpg: m.hvpg, ppg: m.ppg, pv: m.pv, hr: m.hr, map: m.map, varix: m.varix.d }; };
-  const copy = (p) => { const e = new Engine({ params: snap.params }); e.restore(snap); if (p) e.setParams(sanitizeParams(deepMerge(e.paramsTarget(), p))); e.settle(); return read(e); };
+  const copy = (p) => { const e = new Engine({ params: snap.params }); e.restore(snap); if (p) e.setParams(acceptParams(p, e.paramsTarget())); e.settle(); return read(e); };
   return { base: copy(null), rx: copy(patch || {}) };
 }
 function* loadPresetKept(e, kept, id, opts) {
@@ -529,7 +522,7 @@ export function createCore(post) {
   const keptPresets = new Map();   // (loadPresetKept: the states 'sequence' and 'presetMetrics' got from loading a preset)
   const handlers = {
     init({ params }) {
-      if (params) { eng.setParams(sanitizeParams(params)); eng.settle(); }
+      if (params) { eng.setParams(acceptParams(params)); eng.settle(); }
       paramsDirty = true; jumpDirty = true;
       start();
     },
@@ -539,7 +532,7 @@ export function createCore(post) {
       morph = null;
       // UI-originated: not echoed back (avoids overwriting in-flight edits).
       // (Its numbers eased in over a fraction of a second, so a slider moves the model, and the Doppler, without steps.)
-      if (settle) { eng.setParams(sanitizeParams(params)); eng.settle(); } else eng.easeParams(sanitizeParams(params));
+      if (settle) { eng.setParams(acceptParams(params)); eng.settle(); } else eng.easeParams(acceptParams(params));
       // ease (ms): the presenter's live buttons and sliders, eased to the new steady state over that long (see tick).
       relaxUntil = ease > 0 ? performance.now() + ease : 0;
     },
@@ -575,7 +568,7 @@ export function createCore(post) {
     lapse({ days, speed: s, ramp, bedside }) {
       endHistory(false);   // (a history under way is of the state the days leave)
       morph = null; stoppedAt = null;
-      lapse = days > 0 ? { left: days, total: days, ramp: ramp ? Object.entries(ramp) : null, bedside: bedside ? { t0: performance.now(), ms: (days / s) * 1000 } : null } : null;
+      lapse = days > 0 ? { left: days, total: days, ramp: ramp ? acceptRamp(Object.entries(ramp), eng.paramsTarget()) : null, bedside: bedside ? { t0: performance.now(), ms: (days / s) * 1000 } : null } : null;
       running = true; clock = lapse && !bedside ? 'disease' : 'hemo'; speed = lapse && !bedside ? s : 1; diseaseAcc = 0;
       // (Begun while the model stands still, the page hidden: it has not begun to play, so the time until it starts again is not its own.)
       stoppedAt = lapse?.bedside && !timer ? lapse.bedside.t0 : null;
@@ -632,7 +625,8 @@ export function createCore(post) {
     history({ secs, reqId }) { startHistory(secs, reqId); },
     // keepBeat: the presenter's restore as an easing lands (applyState): the heart goes on from the beat it is at, as the morph carried it,
     // not from the phase the slide's snapshot was taken at (that put a beat in the wrong place, or twice, on every slide that changes the patient).
-    restore({ snap, keepBeat }) {
+    restore({ snap: given, keepBeat }) {
+      const snap = acceptSnapshot(given);
       stateChanged(); morph = null; relaxUntil = 0;
       const cyc = eng.cyc, COf = eng.COf;
       eng.restore(snap);
@@ -640,7 +634,8 @@ export function createCore(post) {
       lapse = null; paramsDirty = true;
     },
     // The presenter's change of patient, eased over ms from the live state (wherever it is, a change under way included) to snap.
-    morph({ snap, ms }) {
+    morph({ snap: given, ms }) {
+      const snap = acceptSnapshot(given);
       stateChanged();
       lapse = null; clock = 'hemo'; speed = 1; diseaseAcc = 0; relaxUntil = 0;
       if (!(ms > 0)) { morph = null; const cyc = eng.cyc, COf = eng.COf; eng.restore(snap); if (Number.isFinite(cyc)) { eng.cyc = cyc; if (COf !== undefined) eng.COf = COf; } paramsDirty = true; return; }   // (a change with no easing keeps the beat too)
@@ -684,7 +679,8 @@ export function createCore(post) {
     // as a time-lapse (fine, or a ramp) steps its days one at a time, as the live 'lapse' does.
     // A step with restart: true starts again from base (a fresh model without one): a chart's points, each its own change
     // from the slide's state (tool-curve.js).
-    *sequence({ steps, base, reqId }) {
+    *sequence({ steps, base: given, reqId }) {
+      const base = given && acceptSnapshot(given);
       let e = new Engine(), w = null;
       if (base) e.restore(base);
       const kept = [];   // (each step's settled model, for a step that stands on an earlier one's: restoreStep)
@@ -697,7 +693,7 @@ export function createCore(post) {
         // state in the numbers, enough to change a rounded reading between a chain and the same slides alone, 8 Nov: the ascites chart's dot and the slide.)
         if (st.preset && i) e = new Engine();
         if (st.preset) yield* loadPresetKept(e, keptPresets, st.preset, st.presetDays != null ? { days: st.presetDays + (PRESETS.find((p) => p.id === st.preset)?.days || 0) } : {});
-        if (st.params) { e.setParams(deepMerge(e.params, st.params)); e.settle(); }
+        if (st.params) { e.setParams(acceptParams(st.params, e.params)); e.settle(); }
         // Retained salt and water builds up over the first RETAIN_RAMP_DAYS of a time-lapse (a constricted heart keeps fluid day by day); put in as one bolus on day 0 it threw the portal pressure to 74 mmHg
         // on day 12 before the trail settled (Two lesions 5, capture 15c31759). Any other action, and a retention with no days to spread it over, is done at once as before.
         const rampVol = [];
@@ -706,7 +702,7 @@ export function createCore(post) {
         // A preset's years of disease settle it at the preset's own cirrhosis; params set after that (a worse or better scar) leave the spleen and the
         // platelets at the old one, and the first months of a ramp then ran them to the new one, a dip that is no part of the story.
         if (st.relax > 0) yield* e.advanceDaySteps(st.relax, { noRupture: true, silent: true });
-        const ramp = st.ramp ? Object.entries(st.ramp) : null, fine = !!(ramp || st.fine);
+        const ramp = st.ramp ? acceptRamp(Object.entries(st.ramp), e.params) : null, fine = !!(ramp || st.fine);
         // trail: two readings on each day of the time-lapse, [day, a, b] (the presenter's flow-time chart): the fingerprint
         // keys st.trail names, or (true) the portal pressure and flow.
         const tk = Array.isArray(st.trail) ? st.trail : ['pv', 'pvFlow'];
@@ -740,7 +736,7 @@ export function createCore(post) {
         // copy, so the chain goes on from the slide's own state).
         let before = null;
         if (st.before) {
-          const b = new Engine(); b.restore(e.snapshot()); b.setParams(deepMerge(b.params, st.before)); b.settle(); atBedside(b);
+          const b = new Engine(); b.restore(e.snapshot()); b.setParams(acceptParams(st.before, b.params)); b.settle(); atBedside(b);
           before = { snap: b.snapshot({ rest: true }), params: structuredClone(b.params), fp: fingerprint(computeMetrics(b), b) };
         }
         kept[i] = e.snapshot();

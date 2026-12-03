@@ -262,7 +262,7 @@ export function lectureOf(inp: LectureInput, clockMs: () => number): LectureOut 
     const body = [s.line, s.caveat ?? '', s.cite ?? ''].join(' ');
     const dataKind = s.table ? 'table' as const : s.tiles && !s.tool ? 'tiles' as const : s.tool || s.visual || s.scores ? 'tool' as const : s.tiles ? 'tiles' as const : 'none' as const;
     const needs = estimateNeeds(vp, { title: s.title, body, extra: (s.eq ? 60 : 0) + (s.sides ? 90 : 0) }, dataKind === 'none' ? null : { kind: dataKind, rows: s.table?.of.length });
-    const fr = framingOf(shot, vp, needs);
+    const fr = framingOf(shot, vp, needs, plan.scene.view);
     const body3d = plan.scene.view === 'body';
     const sv = body3d ? surveyOf(fr, plan.scene.labels, whole) : surveyOf({ ...fr, free: { x: 0, y: 0, w: 0, h: 0 } }, [], whole);
     const wireName = `wire/${String(n).padStart(2, '0')}-${slug(s.id)}.svg`;

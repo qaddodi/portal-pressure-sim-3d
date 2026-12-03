@@ -307,7 +307,8 @@ test('turnOff (a guided step is bringing the turn home) stops the turn\'s moment
   assert.equal(r.g.active, false);
 });
 
-test('in a talk the camera is the slide\'s: a drag, a pinch and a wheel move nothing, a tap still lands (Mohammad, 20 Nov: "why am I able to move camera in slides")', () => {
+// (a talk itself now looks closer by pinch, wheel and double tap, camera audit F3: tests/camera-look-closer.test.ts; `locked` is the held camera's)
+test('a held camera (a dive waiting; in a talk, the chase or the split orbit): a drag, a pinch and a wheel move nothing, a tap still lands', () => {
   const r = rig({}, true);
   r.ptr('pointerdown', 1, 400, 300); r.ptr('pointermove', 1, 440, 300); r.advance(16); r.ptr('pointermove', 1, 600, 320); r.ptr('pointerup', 1, 600, 320);
   assert.equal(r.orbit, 0, 'no turn');
@@ -320,7 +321,7 @@ test('in a talk the camera is the slide\'s: a drag, a pinch and a wheel move not
   assert.deepEqual(r.taps, [[301, 200]], 'a tap still lands (the sinusoid\'s explain)');
 });
 
-test('in a talk a right click or long press asks for the figure\'s menu (Copy and Save figure) and a zoom key or button does not zoom the figure', () => {
+test('a held camera: a right click or long press asks for the figure\'s menu (Copy and Save figure) and a zoom key or button does not zoom the figure', () => {
   let ctx = 0;
   const r = rig({ context: () => { ctx++; } }, true);
   r.el.emit('contextmenu', { clientX: 300, clientY: 200 });

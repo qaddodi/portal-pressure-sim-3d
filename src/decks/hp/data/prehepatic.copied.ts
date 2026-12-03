@@ -94,7 +94,7 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "Acute thrombosis",
    "site": "pre",
-   "title": "Acute occlusive portal vein thrombosis abolishes portal flow",
+   "title": "Acute occlusive portal vein thrombosis (PVT) abolishes portal flow",
    "vignette": "A 39-year-old woman with homozygous factor V Leiden who takes an OCP has had 4 days of constant periumbilical pain. Her liver tests and platelet count are normal.",
    "caseQ": "Will her HVPG be elevated?",
    "line": "Portal pressure rises steeply upstream of the thrombus; contrast CT confirms the thrombus and shows any extension into the superior mesenteric vein, which risks mesenteric ischemia.",

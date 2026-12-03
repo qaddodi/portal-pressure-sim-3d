@@ -25,3 +25,6 @@ Mohammad: "I don't like the 3D camera tilt while the catheter is measuring. Remo
 
 
 **Anatomy cut-over (25 Nov 2026):** approved on the 2D figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+
+## 3 Dec: fitted to the room (camera audit Q3, Mohammad: "fit yes")
+The approved look is the iPhone's: on an iPhone 18 Pro the cards leave a room about 402 x 280 pt, and the wedge, balloon and vein ahead fill his approved share of it. Before, the chase stood at the same distance on every screen, so on a Mac (room 892 pt tall) the wedge read about three times smaller against its room. Now the distances (4.2 to 2.4) are the phone's, scaled on every other screen so the same stretch fills the same share of that screen's room on its limiting side (`chaseRoomScale`, chase.ts; scene-link.ts). iPhone 18 Pro and Pro Max: unchanged. Mac and iPad: closer. Swing and tilt stay shelved. Pinned by tests/camera-chase.test.ts. Not yet seen.

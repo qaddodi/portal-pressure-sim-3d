@@ -3,7 +3,7 @@
 // A patch is merged into the copy first (deep merge, as updateParams does), then the whole set goes to the worker: the worker fills a partial set from the model's
 // defaults, so a bare patch would also reset everything else it did not name. `replace` puts a whole set in place of the copy (undo, a restored patient).
 // tests/lint-rules.test.ts (rule raw-setparams) fails any other place that builds a `type: 'setParams'` message.
-import { deepMerge, sanitizeParams } from './hales/portal/scenario.js';
+import { deepMerge, acceptParams } from './hales/portal/scenario.js';
 import { engine } from './boot.ts';
 import { endHeldView, nextParamsRev, patient, setParams } from './store.ts';
 
@@ -20,7 +20,7 @@ export function sendParams(change: unknown, opts: SendOpts = {}): unknown {
   endHeldView();   // (Then is for viewing only: an edit goes back to Now first, then applies to the live patient)
   const raw = opts.replace ? change : mergedParams(change);
   if (raw == null) return null;
-  const next = sanitizeParams(raw);   // the worker sanitizes what it is sent; the figure reads this copy, so it must hold the same clamped set (audit W4)
+  const next = acceptParams(raw);   // the worker takes what it is sent through the same gate (acceptParams, one for every message); the figure reads this copy, so it must hold the same clamped set (audit W4)
   setParams(next);
   nextParamsRev();   // (counted whether or not the host is up: a frame stamped with fewer is older than this copy)
   const msg: { type: 'setParams'; params: unknown; settle: boolean; ease?: number } = { type: 'setParams', params: next, settle: opts.settle ?? false };

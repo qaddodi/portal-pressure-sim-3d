@@ -26,7 +26,7 @@ function camera(shot: string, kind: string): void {
   const sh = tipShot(shot, tip, kind);
   if (!sh) return;
   sceneApi.follow(null);
-  sceneApi.goTo(sh, room, 1100);
+  sceneApi.goToSlide(sh, room);   // (a guided move timed by its reach, as a slide's procedure step: the one timing table, camera audit D4)
 }
 
 /** Stop what is playing (a stop is left, the case ends, or the same look is pressed again). */
