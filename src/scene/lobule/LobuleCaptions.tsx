@@ -17,7 +17,6 @@ import { cel } from '../api.ts';
 import { type Box, leaderGeom, rectToBox } from '../labels/geometry.ts';
 import { makeMeasure } from '../labels/LabelLayer.tsx';
 import { type Placement, STAY, solveSteps } from '../labels/solver.ts';
-import { SolveJob } from '../labels/solve-job.ts';
 import { restyle, writeTone } from '../labels/roll.ts';
 import { toneCss } from '../../ui/deck/figure-plan.ts';
 import { LS, baselineAt, fontPx, lookVars, typeVars } from '../labels/type.ts';
@@ -31,7 +30,7 @@ import { chromeClaims } from '../labels/chrome-claims.ts';
 import { calloutClaims } from '../labels/callout-claims.ts';
 import { lobuleLines } from '../labels/lobule-lines.ts';
 import { PAIR_AT, pinAbove } from '../labels/pair.ts';
-import { CaptionGhosts, CaptionRide, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
+import { CaptionGhosts, CaptionRide, SolveJob, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
 import { HandWatch } from '../labels/hand-watch.ts';
 
 interface El {
@@ -107,7 +106,7 @@ export function LobuleCaptions() {
     /** a pressure says mmHg unless the key in force already says it; lymph says mL/day (no key counts in it) */
     const pUnit = () => pressureSays(unitEnv());
     const lUnit = () => lymphSays(unitEnv(), LYMPH_UNIT);
-    /** The placement of the names on the picture as it stands, in steps (labels/solve-job.ts: a frame takes its share of them; the answer is the one the whole solve gives, only later). */
+    /** The placement of the names on the picture as it stands, in steps (ride.ts SolveJob: a frame takes its share of them; the answer is the one the whole solve gives, only later). */
     const placeSteps = function* (was: ReadonlyMap<string, Placement>): Generator<void, Placed, void> {
       const { vp } = useUi.getState();
       const level = levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting);

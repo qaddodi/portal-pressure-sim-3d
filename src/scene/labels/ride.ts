@@ -11,6 +11,7 @@
 //     A zoom spreads the dots and the vessels apart while the words keep their size, so the places a zoom carried were never judged again: the Lobule's names kept leaders sized for the old zoom,
 //     stood over the sinusoids the zoom had spread under them, and the tracts that came into view had no names (Mohammad 30 Nov: "especially when i zoom in they don't adjust"). The old rule judged
 //     only whether the carried boxes still stood in the view and off the cards, and a zoom in keeps them there.
+import { clock } from '../../clock/frame.ts';
 import { FADE } from './alpha.ts';
 import { LabelFader, easeMove, samePlace, type Want } from './fade.ts';
 import type { Placement } from './solver.ts';
@@ -260,7 +261,7 @@ export interface CaptionDraw {
 export interface CaptionRideIn extends Omit<RideIn, 'carry'> {
   /** Place the names on the picture as it stands. `was` is where each name that shows stands now (its placement: the solver's STAY keeps it there unless a better spot is worth more). */
   place(was: ReadonlyMap<string, Placement>): Placed | null;
-  /** A placement that came back null goes on with its next share of work (labels/solve-job.ts): the placement when it is done, null while it is not.
+  /** A placement that came back null goes on with its next share of work (ride.ts SolveJob): the placement when it is done, null while it is not.
    *  The words keep their old places till then. */
   resume?(): Placed | null;
   /** A name that shows is about to cross over to a new place or form: keep its picture as it stands (its words, its size) for the ghost that fades out there. */
@@ -458,4 +459,33 @@ export function paintFrame(draws: readonly CaptionDraw[], els: ReadonlyMap<strin
   }
   for (const [id, e] of els) if (!on.has(id)) hideCaption(e);
   ghosts.sweep(ghostOn);
+}
+
+// ── SolveJob ──
+// A label solve spread over frames. The solver (solver.ts solveSteps) ends a step after each label's try;
+// this takes steps until a frame's share of time is spent and gives the answer when the last is done.
+// The answer is the one `solve` gives (the same steps, run in pieces): only when it arrives changes. A frame always takes at least one step.
+
+/** What one frame spends on a label solve before it leaves the rest to the next (the shape tracks' too, vessels/shape-track.ts: the render needs most of a frame on a phone). */
+export const SOLVE_BUDGET_MS = 3;
+
+export class SolveJob<T> {
+  private readonly steps: Generator<void, T, void>;
+  /** How many steps it took in all (the tests count them). */
+  count = 0;
+  /** How many frames' shares it took. */
+  frames = 0;
+  constructor(steps: Generator<void, T, void>) { this.steps = steps; }
+
+  /** This frame's share: the answer when the job is done, null while it is not. `now` is the clock's (a test gives its own). */
+  run(budgetMs: number = SOLVE_BUDGET_MS, now: () => number = () => clock.now()): T | null {
+    const end = now() + budgetMs;
+    this.frames++;
+    do {
+      const r = this.steps.next();
+      this.count++;
+      if (r.done) return r.value;
+    } while (now() < end);
+    return null;
+  }
 }

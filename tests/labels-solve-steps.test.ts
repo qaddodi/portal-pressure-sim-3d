@@ -1,5 +1,5 @@
 // Mohammad's ?perf, 3 Dec (iPhone, Lobule view): the `tags` phase spiked to 17 to 24 ms, the label solve of the Lobule's names (9 names, 5,300 lines of vessels) made whole in one frame. The solver now ends a step after
-// each name's try (solver.ts solveSteps), a job takes steps till a frame's share is spent (labels/solve-job.ts), and the Lobule's and Circuit's captions (ride.ts CaptionRide `resume`) place their names when it is done.
+// each name's try (solver.ts solveSteps), a job takes steps till a frame's share is spent (ride.ts), and the Lobule's and Circuit's captions (ride.ts CaptionRide `resume`) place their names when it is done.
 // These pin: the stepped answer is the whole solve's answer; a frame takes its share and no more; a placement in steps keeps the old names shown until the new ones arrive and never fades in half placed; the views use it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,8 +7,7 @@ import { readFileSync } from 'node:fs';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { buildLobuleCaptions } from '../src/scene/lobule/captions.ts';
 import { solve, solveSteps, STAY } from '../src/scene/labels/solver.ts';
-import { SolveJob, SOLVE_BUDGET_MS } from '../src/scene/labels/solve-job.ts';
-import { CaptionRide, type Placed, type Spot } from '../src/scene/labels/ride.ts';
+import { CaptionRide, SolveJob, SOLVE_BUDGET_MS, type Placed, type Spot } from '../src/scene/labels/ride.ts';
 
 const net = buildLobule();
 const proj = (x: number, y: number): [number, number] => [400 + x * 300, 300 + y * 300];

@@ -22,7 +22,6 @@ import { useLabels } from '../labels/store.ts';
 import { calloutClaims } from '../labels/callout-claims.ts';
 import { creditClaim } from '../labels/credit-claim.ts';
 import { type Placement, STAY, solveSteps } from '../labels/solver.ts';
-import { SolveJob } from '../labels/solve-job.ts';
 import { restyle } from '../labels/roll.ts';
 import { LS, baselineAt, fontPx, lookVars, typeVars } from '../labels/type.ts';
 import { COURSES } from './course.ts';
@@ -34,7 +33,7 @@ import { halfWidthOfVessel, halfWidthPx } from './cap-width.ts';
 import { chromeClaims } from '../labels/chrome-claims.ts';
 import { resSig, resText } from './res-model.ts';
 import { selectStructure } from '../../ui/action/selection.ts';
-import { CaptionGhosts, CaptionRide, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
+import { CaptionGhosts, CaptionRide, SolveJob, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
 import { HandWatch } from '../labels/hand-watch.ts';
 
 const NODE_AT = new Map<string, number>((NODES as unknown as { id: string }[]).map((n, i) => [n.id, i]));
@@ -106,7 +105,7 @@ export function CircuitCaptions() {
     const offClaims = calloutClaims.subscribe(() => { clock.invalidate('circuit-captions'); });
     const offCredit = creditClaim.subscribe(() => { clock.invalidate('circuit-captions'); });
 
-    /** The placement of the names on the picture as it stands, in steps (labels/solve-job.ts: a frame takes its share; the answer is the one the whole solve gives, only later). */
+    /** The placement of the names on the picture as it stands, in steps (ride.ts SolveJob: a frame takes its share; the answer is the one the whole solve gives, only later). */
     const placeSteps = function* (was: ReadonlyMap<string, Placement>): Generator<void, Placed, void> {
       const { vp, boxes } = useUi.getState();
       const level = levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting);
