@@ -585,16 +585,16 @@ const CIRCUIT_DATA: CopiedDeck = {
      "preset": "cirr-decomp",
      "params": {
       "occluded": {
-       "C1a": 1,
-       "C1b": 1,
-       "C2": 1,
-       "C3": 1,
-       "C4": 1,
-       "C5": 1,
-       "C6": 1,
-       "C7": 1,
-       "C8": 1,
-       "C9": 1
+       "C1a": true,
+       "C1b": true,
+       "C2": true,
+       "C3": true,
+       "C4": true,
+       "C5": true,
+       "C6": true,
+       "C7": true,
+       "C8": true,
+       "C9": true
       }
      },
      "key": "nocoll",

@@ -2,7 +2,7 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "a6531ec27ca4f71a6b3e2ceb827f886b5b98bdd5"
+    "commit": "005efc457910cbeed4ff73d46057459ca38953a4"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
@@ -11,7 +11,7 @@
     "hales/core/physiology.js": "6b0ff3aa7550ade04f13177babfebee7ca81acc2da1406c84e556ba9b7a5286f",
     "hales/host/protocol.d.ts": "adea2700fe60da21a023d1ee3c79c7e2934f2f7955e269c3eab8f4d23cddeada",
     "hales/host/worker-core.d.ts": "e4be08c47a7708663807a3a3dae456856275c2fff3a314452089e5a762e35c8f",
-    "hales/host/worker-core.js": "75bfc3e6eb1de58af0ef424163c60e9251ab2f51bbeb532626b04e731f7854ab",
+    "hales/host/worker-core.js": "61d449d1396b22a640f0040d6c62e24c6d4b4cbba352fe88a1b0a1d5473721bb",
     "hales/portal/ascites-cuts.js": "2c6d4c43ba48e1ccfdb98891bab2bbeff647b9e4cf8ff01996b82f458e0f9d4e",
     "hales/portal/bedside-mean.js": "cb58c2dca1688dc952e885df98d3b6347e44e401c4dbf31a3e804e90b6a3163e",
     "hales/portal/bedside-rest.js": "45b9506665e806cfca8bab3cbb73b6832c724337219ec06de490e7a39b8113df",
@@ -37,7 +37,7 @@
     "hales/portal/metrics.js": "3619d4cb0b2eb2fdc9bb63711d9826b7eccb1d21c2d67313299e74d4da661694",
     "hales/portal/pressure-cuts.js": "7f96e7d40a3584ba0aa0dad13da019b22b00bcc9164a76d657501347d656e990",
     "hales/portal/risk-scores.js": "623e2f926b510e0f32d2cc80bd00ca16aac41a10314af4d4b58e6a9307c87bf3",
-    "hales/portal/scenario.js": "0e515d070695f438ddd561fb15098481908b9876ef8398a7a041bba18d1064bf",
+    "hales/portal/scenario.js": "2de715fd997c5f5a2a44ef274cc68572c5e3fbbdad94d6cc23f17e1a59b0ac2b",
     "hales/portal/ssm-cuts.js": "86a2a77662721a8b2c0c8150f97492716fa80a8ff69fba9d0f390c08646f52a2",
     "hales/portal/stent-ease.js": "371c7231827ac20ebe9a94bd9ebe061ca3e4477e0740f70e6e33298911ac715e",
     "hales/portal/stent-geom.js": "7aff6ccdc1b13d113615c03de8c3cb5cf9497351084f5d39877dce0d95ae353f",
