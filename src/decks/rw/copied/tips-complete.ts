@@ -409,7 +409,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    },
    "kicker": "Choosing the patient",
    "site": "sin",
-   "title": "TIPS also treats refractory hydrothorax, Budd–Chiari syndrome, selected portal vein thrombosis and fundal bleeding",
+   "title": "TIPS also treats refractory hydrothorax and Budd–Chiari",
    "line": "Baveno VIII considers TIPS for refractory hydrothorax, Budd–Chiari syndrome when recanalization fails, main portal vein thrombosis that does not improve on anticoagulation, and a fundal bleed.",
    "notes": "Baveno VIII 6.7: hepatic hydrothorax refractory to standard medical treatment (the model draws no chest). 8.34: in Budd–Chiari syndrome, when medical management is not enough and recanalization is not an option or has failed, TIPS is the recommended next step; the Budd–Chiari talk shows the DIPS used when no hepatic vein can be reached. 9.26: in cirrhosis with main portal vein thrombosis that does not improve on anticoagulation and who have complications of portal hypertension or are potential transplant candidates; 9.27: TIPS may be first-line in main portal vein thrombosis with complications and a contraindication to anticoagulation (weak). 5.41: TIPS with or without variceal embolization as soon as possible after a GOV2 or IGV1 bleed; the last slides compare it with balloon-occluded retrograde transvenous obliteration (BRTO). 5.44 adds severe or refractory bleeding from portal hypertensive gastropathy, where TIPS is the most effective rescue therapy.",
    "ask": [
@@ -1015,7 +1015,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "caseQ": "Do you narrow the stent?",
    "kicker": "After the stent",
    "site": "sin",
-   "title": "Treat the precipitant and give lactulose together; reduce the stent only if HE recurs or persists",
+   "title": "Treat the precipitant and lactulose together; reduce the stent last",
    "line": "Look for infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia and treat them while giving lactulose. Add rifaximin after a recurrence. If HE recurs or persists despite this, a large spontaneous shunt can be embolized or the stent reduced or occluded.",
    "notes": "Overt hepatic encephalopathy is a recognized complication of TIPS: more portal blood reaches the systemic circulation without first-pass hepatic clearance. Baveno VIII 6.17 makes shunt embolization and narrowing or closing the TIPS a weak recommendation; 6.12 recommends embolizing large spontaneous shunts in any recurrent or persistent encephalopathy, with a transplant discussion, and 5.34 says refractory encephalopathy after a TIPS may raise a patient's transplant priority. TIPS reduction is last because it reverses part of the portal decompression. The model has no ammonia or brain; the fraction of portal blood that bypasses the liver stands in for the risk.",
    "ask": [

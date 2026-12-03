@@ -330,7 +330,7 @@ const TIPPING_DATA: CopiedDeck = {
    },
    "kicker": "Oral health",
    "site": "sin",
-   "title": "Periodontal disease is linked to decompensation; dental care may help",
+   "title": "Periodontal disease is linked to decompensation",
    "line": "Periodontal disease is associated with a higher risk of decompensation in compensated cirrhosis. Regular dental and periodontal care may lower the risk, but the recommendation is weak.",
    "notes": "The association is Baveno VIII 3.12 (LoE 4, new); the advice on dental care is 3.23 (LoE 3, weak recommendation, 81% agreement). The panel lists whether preventing infections, including oral and dental health, changes the rate of decompensation as a question for research. The model has no oral cavity, so the values are unchanged.",
    "ask": [

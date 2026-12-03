@@ -656,8 +656,8 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "delta": "controlled",
    "kicker": "The bridge",
    "site": "sin",
-   "title": "A covered esophageal stent is the preferred bridge to a TIPS; balloon tamponade is the fallback",
-   "line": "A covered esophageal stent is the preferred bridge (Baveno VIII 5.35); balloon tamponade is the fallback when the stent is unavailable or unsuitable. Here the gastric balloon is inflated first, against the cardia, and the bleeding stops. Blood pressure recovers to {map}.",
+   "title": "Covered stent: preferred bridge; balloon tamponade is the fallback",
+   "line": "A covered esophageal stent is the preferred bridge to a TIPS (Baveno VIII 5.35); balloon tamponade is the fallback when the stent is unavailable or unsuitable. Here the gastric balloon is inflated first, against the cardia, and the bleeding stops. Blood pressure recovers to {map}.",
    "notes": "The stent bridges to a transplant as well as to a TIPS. AASLD 2024 notes that a stent can stay in place for up to a week and a balloon for 24 hours at most, and that specialized esophageal stents were not FDA approved in the United States, so many US centers have only balloon tamponade. Intubate before the tube or the stent is placed. The tube has a gastric and an esophageal balloon. The tube is put under traction so the gastric balloon compresses the cardia; the esophageal balloon is inflated only if bleeding continues. The model draws the tube, with the esophageal balloon as a second step on the varices card; it has no stent. (Baveno VIII 5.35; AASLD 2024 34.)",
    "ask": [
     "Why is balloon tamponade or a stent a bridge and not a definitive treatment?",

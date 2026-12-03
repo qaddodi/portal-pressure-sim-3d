@@ -19,15 +19,6 @@ const SCREENS: [string, number, number, number, number][] = [
 ];
 const runs = (t: string) => t.trim().split(/ +/).filter(Boolean).flatMap((w, i) => (w.match(/[^\-–—]+[\-–—]*|[\-–—]+/g) ?? [w]).map((p, j) => ({ s: p, sp: i > 0 && j === 0 })));
 
-// Titles that carry more than two lines of clinical qualifiers at the floor: they stay at three lines for now rather than lose a fact the title states (rule 13). The list only goes down.
-// A title is listed with the screens it runs over on ('all', or the names of SCREENS).
-const THREE_LINES: Record<string, string[] | 'all'> = {
-  'Treat the precipitant and give lactulose together; reduce the stent only if HE recurs or persists': 'all',
-  'A covered esophageal stent is the preferred bridge to a TIPS; balloon tamponade is the fallback': 'all',
-  'TIPS also treats refractory hydrothorax, Budd–Chiari syndrome, selected portal vein thrombosis and fundal bleeding': 'all',
-  'Periodontal disease is linked to decompensation; dental care may help': ['iphone'],
-};
-
 test('the floor is the one shared ratio of the body text, and a step down never goes under it', () => {
   assert.equal(TITLE_FLOOR_RATIO, FLOORS.titleFit);
   assert.ok(TITLE_FLOOR_RATIO > 1.2, 'a title must read clearly above the body');
@@ -53,7 +44,7 @@ test('every title of the 40 talks sets in two lines or fewer at its floor size o
       const [id, title] = key.split('\u0000') as [string, string];
       let n = 1, line = '';
       for (const r of runs(title)) { const next = line + (r.sp && line ? ' ' : '') + r.s; if (line && measure(next) > inner) { n++; line = r.s; } else line = next; }
-      if (n > 2 && !(THREE_LINES[title] === 'all' || (THREE_LINES[title] as string[] | undefined)?.includes(name))) over.push(`${name} ${id}: ${n} lines: ${title}`);
+      if (n > 2) over.push(`${name} ${id}: ${n} lines: ${title}`);
     }
   }
   assert.deepEqual(over, [], `${over.length} titles still set in 3 or more lines at the floor:\n${over.slice(0, 12).join('\n')}`);
