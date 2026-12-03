@@ -419,8 +419,7 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
   transition: transform var(--d-surface) var(--ease-arrive); }
 .pz-lens.on .pz-lens-disc { transform: none; }
 .pz-lens .pz-lens-inst { position: absolute; inset: 0; display: block; margin: 0; padding: 0; border: 0; background: none; }
-.pz-lens-x { position: absolute; width: 28px; height: 28px; border-radius: 50%; padding: 0; pointer-events: auto; cursor: pointer; font: 600 var(--t-name)/1 var(--font-ui, system-ui); color: var(--text); background: var(--surface); border: 1px solid var(--border, currentColor); }
-.pz-lens-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pz-lens-x.pz-lens-x { position: absolute; translate: -50% -50%; border-radius: 50%; pointer-events: auto; color: var(--text); background: var(--surface); border: 1px solid var(--border, currentColor); }   /* (the one close, CloseX, --hit: 36 with a mouse, 44 on touch; it stays a round disc on the paper, as the lens it closes, and is placed by its centre: 3 Dec review 06 B-03, it was a 28 px text ×) */
 .pz-lens-cap { position: absolute; transform: translateX(-50%); white-space: nowrap; font-weight: 600; font-size: var(--t-cap); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text); text-shadow: 0 0 3px var(--label-halo), 0 0 2px var(--label-halo); pointer-events: none; }
 /* (The pointer over the scope view's ring, in a talk: a hand, scope-lens.js hover.) */
 

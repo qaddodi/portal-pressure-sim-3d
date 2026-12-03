@@ -1,13 +1,14 @@
-// A teaching card's title sets in at most two lines at a size no smaller than its floor, on every talk and every screen (owner, 3 Dec 2026: "titles at most 2 lines", "minimum font size").
-// The card steps a title down from the size it was given (fitTitles in ui/cards/CardFrame.tsx) until it sets in two lines or reaches TITLE_FLOOR_RATIO x the body text. This test judges the same
-// thing in node, from the display face's advance widths (tests/fixtures/display-widths.json) at each screen's card text width: a title that still needs three lines AT the floor is a
-// title to word shorter. No browser.
+// A teaching card's title sets in at most two lines, on every talk and every screen (owner, 3 Dec 2026: "titles at most 2 lines", "minimum font size"), at one of two sizes (owner, 3 Dec 2026,
+// card "One second size, reword the rest"): the size the card gives it, or, when that runs past two lines, ONE second size, his floor (the body text x FLOORS.titleRatio; fitTitles in
+// ui/cards/CardFrame.tsx), never a step in between. This test judges the same thing in node, from the display face's advance widths (tests/fixtures/display-widths.json) at each screen's card
+// text width: a title that still needs three lines AT the second size is a title to word shorter. No browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { ALL_TALKS } from './core-walk.ts';
-import { typeFor, FLOORS, TITLE_FLOOR_RATIO, titleFloorPx, titleStepDown, type Viewport } from '../src/ui/layout/device.ts';
+import { typeFor, FLOORS, titleRatioFor, titleSecondPx, type Viewport } from '../src/ui/layout/device.ts';
+import { readFileSync as read } from 'node:fs';
 import { widthOf } from '../src/ui/layout/plan.ts';
 import { cardPad } from '../src/ui/layout/rules2d.ts';
 import { DISPLAY_SIZE_ADJUST } from '../src/ui/type-faces.ts';
@@ -19,16 +20,18 @@ const SCREENS: [string, number, number, number, number][] = [
 ];
 const runs = (t: string) => t.trim().split(/ +/).filter(Boolean).flatMap((w, i) => (w.match(/[^\-–—]+[\-–—]*|[\-–—]+/g) ?? [w]).map((p, j) => ({ s: p, sp: i > 0 && j === 0 })));
 
-test('the floor is the one shared ratio of the body text, and a step down never goes under it', () => {
-  assert.equal(TITLE_FLOOR_RATIO, FLOORS.titleFit);
-  assert.ok(TITLE_FLOOR_RATIO > 1.2, 'a title must read clearly above the body');
-  assert.equal(titleFloorPx(20), 20 * TITLE_FLOOR_RATIO);
-  let px = 60;
-  for (let i = 0; i < 100; i++) px = titleStepDown(px, 25);
-  assert.equal(px, 25);
+test('the second size is the owner\'s title floor for the screen, and there is no stepped shrink', () => {
+  assert.equal(titleRatioFor(1440, 900), FLOORS.titleRatio.floating);
+  assert.equal(titleRatioFor(402, 874), FLOORS.titleRatio.stacked);
+  assert.equal(titleRatioFor(874, 402), FLOORS.titleRatio.sideways);
+  assert.equal(titleSecondPx(20, 1.4), 28);
+  assert.ok(Math.min(...Object.values(FLOORS.titleRatio)) >= 1.33, 'never under his floor');
+  const cf = read('src/ui/cards/CardFrame.tsx', 'utf8');
+  const fit = cf.slice(cf.indexOf('export function fitTitles'), cf.indexOf('/** Which edge of a card'));
+  assert.doesNotMatch(fit, /for \(|while \(|0\.97/, 'one second size, set once: no loop of steps');
 });
 
-test('every title of the 40 talks sets in two lines or fewer at its floor size on every screen', async () => {
+test('every title of the 40 talks sets in two lines or fewer at the second size on every screen', async () => {
   const titles: string[] = [];
   for (const id of ALL_TALKS) for (const s of (await loadBuiltin(id))?.slides ?? []) if (s.title) titles.push(`${id}\u0000${s.title}`);
   assert.ok(titles.length > 500);
@@ -37,7 +40,7 @@ test('every title of the 40 talks sets in two lines or fewer at its floor size o
     const vp: Viewport = { w, h, safe: { top, right: 0, bottom, left: 0 } };
     const t = typeFor(w, h), pad = cardPad(w, h);
     const inner = widthOf(vp, false, 0) - 2 * pad.x - 2;
-    const floor = Math.min(t.slideTitle, titleFloorPx(t.body));
+    const floor = Math.min(t.slideTitle, titleSecondPx(t.body, titleRatioFor(w, h)));
     const tbl = WIDTHS.opsz[String(floor < 30 ? 24 : floor < 43 ? 36 : 50)]!;
     const measure = (s: string): number => { let a = 0; for (const c of s) a += ((tbl[c] ?? 0.5) * DISPLAY_SIZE_ADJUST - 0.015) * floor; return a; };
     for (const key of titles) {
@@ -47,5 +50,5 @@ test('every title of the 40 talks sets in two lines or fewer at its floor size o
       if (n > 2) over.push(`${name} ${id}: ${n} lines: ${title}`);
     }
   }
-  assert.deepEqual(over, [], `${over.length} titles still set in 3 or more lines at the floor:\n${over.slice(0, 12).join('\n')}`);
+  assert.deepEqual(over, [], `${over.length} titles still set in 3 or more lines at the second size:\n${over.slice(0, 12).join('\n')}`);
 });

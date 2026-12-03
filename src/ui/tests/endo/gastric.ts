@@ -35,8 +35,6 @@ export const GASTRIC_WORDS = {
   noGlue: 'No fundal varices to glue',
   glueLabel: 'Glue (cyanoacrylate)',
   types: { GOV2: 'GOV2', IGV1: 'IGV1' } as Record<SarinType, string>,
-  /** the card's round picture while the figure's scope is on its way (EndoWait.tsx) */
-  waiting: 'Positioning the scope',
   glueSaid: 'Cyanoacrylate injected into the fundal varix: it is obliterated.',
 } as const;
 

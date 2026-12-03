@@ -13,7 +13,7 @@
 .card-head.tabbed > .instr-tabs { flex: 1 1 auto; min-width: 0; margin: 0; }
 /* The X in the row is a plain flex item, centred by the row's align-items. It takes back every offset the phone head gives its out-of-row X (app-08-cards.css:
    position absolute, right 0, top 50%): without `inset: auto` the 50% still pushed it half a head's height down, under the tabs (owner's iPhone capture, 2 Dec). */
-.card-head.tabbed .card-close.card-close { position: relative; inset: auto; transform: none; translate: none; flex: none; align-self: center; width: 36px; height: 36px; margin: 0 0 0 auto; }
+.card-head.tabbed .card-close.card-close { position: relative; inset: auto; transform: none; translate: none; flex: none; align-self: center; margin: 0 0 0 auto; }
 @media (min-width: 1024px) and (pointer: fine) {
   .card-head.card-head.tabbed { padding: var(--card-head-pad) !important; }
 }
@@ -21,6 +21,5 @@
 /* A title is never cut: a long one (Why's "Superior mesenteric vein flow") takes a second line. */
 .card-head > .card-title > span:first-child { white-space: normal; min-width: 0; }
 
-/* The X shows on every device (owner, 27 Nov): a phone's is a 44 px target, by the box a centred head gives it (app-08-cards.css) or by the invisible
-   44 px hit area every small control takes on a phone (app-10-thumb-dock.css html.thumb-ui .card-close::after), so the title never moves for it. */
+/* The X shows on every device (owner, 27 Nov) and is the one close (surface/parts.tsx CloseX): --hit visible, 44 px on touch, never an invisible ring (3 Dec review 06 F1). */
 }

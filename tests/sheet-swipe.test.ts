@@ -56,15 +56,15 @@ test('a phone\'s shell sheet is laid like 2D\'s thumb sheets (inset 6 px, rounde
   const rule = /\.sh-root\[data-bottom="true"\]\[data-mode="free"\] \.sh-sheet \{([^}]*)\}/.exec(css)![1]!;
   assert.match(rule, /left: calc\(var\(--safe-l, 0px\) \+ 6px\) !important; right: calc\(var\(--safe-r, 0px\) \+ 6px\) !important/);
   assert.match(rule, /border-radius: var\(--r-card\)/);
-  // (its X is the one panel head's CloseX, .card-close, whose 44 px target is the thumb layout's one rule for every small control: tests/panel-head.test.ts)
+  // (its X is the one panel head's CloseX, the icon Button, 44 px visible on touch by --hit: tests/one-close-tap.test.ts)
   assert.match(read('src/ui/surface/Panel.tsx'), /export function ShellPanel[\s\S]*?<PanelHead /);
-  assert.match(read('src/ui/styles/app-10-thumb-dock.css'), /html\.thumb-ui :is\([^)]*\.card-close[^)]*\)::after \{ content: ''; position: absolute;/);
+  assert.match(read('src/ui/surface/parts.tsx'), /<Button kind="icon" icon="close"/);
   assert.doesNotMatch(css, /\.sh-x\b/, 'the old shell X is gone');
 });
 
-test('the shell\'s own small controls reach 44 px for a thumb (a taller box or a hit area)', () => {
-  assert.match(read('src/ui/action/action.css'), /\.ac-x::after \{ content: ''; position: absolute; inset: -6px; \}/);
-  assert.match(read('src/ui/compare/compare.css'), /\.cmp-seg button::after, \.cmp-table-btn::after \{ content: ''; position: absolute; inset: -6px 0; \}/);
+test('the shell\'s own small controls reach 44 px for a thumb by a visibly taller box, never a hit area (3 Dec review 06 F1, F2)', () => {
+  assert.match(read('src/ui/action/ActionCard.tsx'), /<CloseX className="ac-x"/);
+  assert.match(read('src/ui/compare/compare.css'), /\.cmp-seg button \{[^}]*height: var\(--hit\)/);
 });
 
 test('every phone sheet draws the 36 x 4 grab bar (the action card has its own, the same size), and the menu and the popover-sheets are wired to the swipe', () => {

@@ -51,6 +51,10 @@ test('one meaning per glyph: the uses that borrowed another glyph have their own
   assert.deepEqual(gauges, ['src/ui/shell/features.ts'], 'the gauge is Tests and nothing else');
   const settings = read('src/ui/settings/SettingsSheet.tsx'), help = read('src/ui/shell/HelpSheets.tsx'), dock = read('src/ui/tests/copied/dock-words.copied.js');
   assert.match(settings, /'Keyboard shortcuts': 'keyboard'/); assert.match(help, /'Keyboard shortcuts': 'keyboard', Touch: 'touch'/);
+  // (the row that draws Touch reads the map's glyph, not Info: the map said touch and the row drew info, 3 Dec review 06 I-02)
+  const touchRow = /<MenuItem key="Touch" icon=(?:"([^"]+)"|\{HELP_ICON\.Touch\})/.exec(help);
+  assert.ok(touchRow, 'the Touch row is where it was');
+  assert.ok(!touchRow[1] || touchRow[1] === 'touch', `the Touch row draws ${touchRow[1]}`);
   assert.match(help, /References: 'refs'/); assert.match(help, /key="Tutorial" icon="learn"/);
   assert.match(dock, /fibroscan: 'fibroscan'/); assert.match(dock, /trials: 'trials'/);
   assert.match(read('src/ui/action/cards.ts'), /short: 'FibroScan', icon: 'fibroscan'/);

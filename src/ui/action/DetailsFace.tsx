@@ -4,6 +4,7 @@
 import { setDopplerProbe } from '../tests/doppler/probe-state.ts';
 import { useEffect, useState } from 'react';
 import { Icon } from '../shell/icons.tsx';
+import { Button } from '../surface/Button.tsx';
 import { useEngine } from '../../engine/store.ts';
 import { useParamsTick } from './params.ts';
 import { useLens } from '../../scene/lenses/store.ts';
@@ -41,7 +42,7 @@ function Panel({ d, onBack }: { d: Details; onBack(): void }) {
   return (
     <div className="ac-body ac-details" data-key={d.key}>
       <div className="ac-dhead">
-        <button type="button" className="ac-back" aria-label={WORDS.back} title={WORDS.back} onClick={onBack}><Icon n="arrow-left" /></button>
+        <Button kind="icon" icon="arrow-left" className="ac-back" aria-label={WORDS.back} title={WORDS.back} onClick={onBack} />
         <div className="ac-dtitle"><span className="ac-kicker">{d.kicker}</span><h2 className="ac-name" title={d.title}>{d.title}</h2></div>
       </div>
       <div className="ad-scroll">

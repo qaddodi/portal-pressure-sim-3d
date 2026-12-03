@@ -486,7 +486,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "delta": "shunt",
    "kicker": "Response and risks",
    "site": "post",
-   "title": "In acute liver failure, consider urgent transplant and perform salvage TIPS",
+   "title": "In acute liver failure: consider transplant, salvage TIPS",
    "line": "A patient presenting with acute liver failure is considered for urgent liver transplant, and salvage TIPS is performed if possible, regardless of listing.",
    "notes": "Source: Baveno VIII 8.37 (strong). This is the last of the four steps, reached at once. The model does not simulate liver failure, so the tiles show the previous state.",
    "ask": [

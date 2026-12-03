@@ -23,7 +23,7 @@ function Body({ d }: { d: DeckDialog }) {
     </>);
     case 'confirm': return (<>
       <h2>{d.title}</h2><p>{d.body}</p>
-      <ActionRow><Button kind="secondary" onClick={() => d.done(false)}>{W.cancel}</Button><Button kind={d.danger ? 'danger' : 'secondary'} onClick={() => d.done(true)}>{d.yes}</Button></ActionRow>
+      <ActionRow><Button kind="secondary" onClick={() => d.done(false)}>{W.cancel}</Button><Button kind={d.danger ? 'danger' : 'primary'} onClick={() => d.done(true)}>{d.yes}</Button></ActionRow>
     </>);
     case 'link': return (<>
       <h2>{W.copyDialogTitle}</h2><p>{W.copyDialogBody}</p>

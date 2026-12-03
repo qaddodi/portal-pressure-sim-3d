@@ -1,16 +1,14 @@
 // The retroflexed scope's motion (owner, 2 Dec 2026): tapping Stomach sends the scope on through the cardia and turns its bending section back on itself; tapping Esophagus reverses it, and the scope lands where the plain scope
 // always stood. Stepped on a fixed 16 ms clock, no GPU. The round trip is continuous (no pop, no restart), a tap midway reverses from where the scope is, Reduce Motion lands at once, an EUS run takes the scope and clears the turn,
-// a slide's placed scope ignores the site, and the figure and the card agree on where the scope is (useScope.placed, the card's round picture waits for it).
+// a slide's placed scope ignores the site. (The card's round picture no longer waits for the scope: Mohammad, 3 Dec 2026.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { EndoScope, retroScopeWay, scopeWay, workD, SCOPE_SPEED, RETRO_IN_S, RETRO_OUT_S, SCOPE_FRONT_PUSH, SCOPE_BEHIND_PUSH } from '../src/scene/devices/probes/scope.ts';
-import { ProbeLayer } from '../src/scene/devices/probes/layer.ts';
 import { useProbes } from '../src/scene/devices/probes/state.ts';
 import { bindTests } from '../src/scene/devices/probes/bind-tests.ts';
 import { useScope } from '../src/ui/tests/endo/scope-state.ts';
 import { useTests } from '../src/ui/tests/store.ts';
-import { Box3, Vector3 } from 'three';
 
 const DT = 16;
 type Site = 'eso' | 'gas';
@@ -22,7 +20,7 @@ function rig() {
   return { sc, hold, total, step, settle, time: () => now };
 }
 
-test('the scope opens at the hold in the esophagus, as it always did, and the card hears it is placed there', () => {
+test('the scope opens at the hold in the esophagus, as it always did, and it is placed there', () => {
   const r = rig(); r.settle('eso');
   assert.ok(Math.abs(r.sc.d - r.hold) < 1e-6);
   assert.equal(r.sc.retro, 0);
@@ -43,7 +41,7 @@ test('Stomach: it advances on through the cardia, the bend turns only once it is
   assert.ok(!sawBendBefore, 'the bending section is still straight until the shaft has arrived');
   assert.ok(Math.abs(r.sc.d - r.total) < 1e-6 && r.sc.retro === 1);
   assert.equal(r.sc.placedSite(), 'gas');
-  assert.ok(travelling > 20, 'on the way it is placed nowhere: the card waits');
+  assert.ok(travelling > 20, 'on the way it is placed nowhere');
   assert.ok(t < 3200, `the trip takes under 3.2 s (${t} ms)`);
   assert.ok(t > RETRO_IN_S * 1000, 'and longer than the turn alone');
 });
@@ -121,24 +119,6 @@ test('the figure\'s scope follows the tab: the Stomach site is the stomach, the 
     useScope.setState({ site: 'eso' });
     assert.equal(useProbes.getState().endoscope.site, 'eso');
   } finally { off(); useTests.setState({ open: false }); useScope.setState({ site: 'eso' }); }
-});
-
-test('the layer tells the card where the scope has got to, and never makes it wait for a scope that is not travelling', () => {
-  const layer = new ProbeLayer(createShared(), { organBox: () => new Box3(new Vector3(-1, -0.5, -0.2), new Vector3(1, 0.5, 0.2)), kpa: () => 8 });
-  const set = (p: Partial<ReturnType<typeof useProbes.getState>['endoscope']>) => useProbes.getState().setEndoscope(p);
-  let now = 0; const run = (n: number) => { for (let i = 0; i < n; i++) layer.update((now += DT)); };
-  set({ on: true, mode: 'scope', site: 'eso', place: false }); run(600);
-  assert.equal(useScope.getState().placed, 'eso');
-  set({ site: 'gas' }); run(8);
-  assert.equal(useScope.getState().placed, null, 'on the way the card is told it is nowhere yet');
-  run(400);
-  assert.equal(useScope.getState().placed, 'gas');
-  set({ on: false }); run(2);
-  assert.equal(useScope.getState().placed, 'gas', 'a scope that is off the figure never keeps the card waiting: the card\'s own site is what it shows');
-  set({ site: 'eso' }); run(2);
-  assert.equal(useScope.getState().placed, 'eso');
-  layer.dispose();
-  set({ on: false, site: 'eso' }); useScope.setState({ placed: 'eso' });
 });
 
 test('depth against the vessels: in front of every vessel at the hold and on the EUS ways, sinking behind them as the scope goes on into the stomach, and back as it withdraws', () => {

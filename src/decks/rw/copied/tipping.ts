@@ -199,7 +199,7 @@ const TIPPING_DATA: CopiedDeck = {
    "delta": "stable",
    "kicker": "Infection",
    "site": "sin",
-   "title": "Bacterial infection causes vasodilation, raising portal pressure",
+   "title": "Infection dilates vessels and raises portal pressure",
    "cite": "Baveno VIII 3.10",
    "line": "In the same man, before the flare, a bacterial infection causes vasodilation. His heart rate rises to {hr}, his blood pressure falls to {map} and the HVPG rises to {hvpg}.",
    "notes": "Baveno VIII 3.10: a bacterial infection in compensated cirrhosis with CSPH can precipitate decompensation or ACLF, and so worsen the natural history. Infection dilates the splanchnic and systemic arteries. Splanchnic inflow into the portal vein increases, and the faster heart rate maintains the blood pressure. The model has no infection and no inflammation: it shows only the vasodilation, as a lower arterial tone, and the model's reflexes keep the MAP {fact:map.gt-65-mmhg}. A real infection can take the MAP lower and cause AKI, which the model does not show.",

@@ -94,7 +94,7 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "Acute thrombosis",
    "site": "pre",
-   "title": "Acute occlusive portal vein thrombosis (PVT) stops portal flow",
+   "title": "Acute occlusive portal vein thrombosis (PVT) stops flow",
    "vignette": "A 39-year-old woman with homozygous factor V Leiden who takes an OCP has had 4 days of constant periumbilical pain. Her liver tests and platelet count are normal.",
    "caseQ": "Will her HVPG be elevated?",
    "line": "Portal pressure rises steeply upstream of the thrombus; contrast CT confirms the thrombus and shows any extension into the superior mesenteric vein, which risks mesenteric ischemia.",
@@ -267,7 +267,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Acute thrombosis",
    "site": "pre",
    "title": "At 6 months, her risk factors set the duration",
-   "line": "Anticoagulation was started at once and given for {fact:interval.ge-6-months}. With the vein recanalized, whether to continue it depends on her risk factors, not on imaging. Finding them is the work-up of a first PVT: a myeloproliferative neoplasm (test for JAK2), an inherited thrombophilia, local inflammation or surgery, and cirrhosis (9.4, 9.5).",
+   "line": "The work-up of a first PVT looks for her risk factors: a myeloproliferative neoplasm (test for JAK2), an inherited thrombophilia, local inflammation or surgery, and cirrhosis (9.4, 9.5). Anticoagulation was started at once and given for {fact:interval.ge-6-months}. With the vein recanalized, whether to continue it depends on her risk factors, not on imaging.",
    "notes": "For recent PVT without cirrhosis Baveno VIII advises a therapeutic dose (9.6) and a search for intestinal ischemia when the thrombus extends into the superior mesenteric vein (9.7). The minimum duration is a strong recommendation (9.8, strong). Stopping may be considered, as a weak recommendation, only when the vein is fully recanalized at 3 months, the reversible risk factor has resolved and there is no permanent one. She has homozygous factor V Leiden, a permanent factor, so early discontinuation is not an option. If the thrombus had extended into the superior mesenteric or splenic vein and the vein were still occluded at 6 months, full-dose treatment may continue for 6 more months, because late recanalization can still happen (9.9, weak). The long-term plan follows the type of factor (9.10), on the grid of the next slide. Recanalization and both risk factors are case facts; the model shows only the recanalized vein.",
    "ask": [
     "At 3 months the vein is fully recanalized and the OCP has been stopped, but she is homozygous for factor V Leiden. Can anticoagulation be stopped?",
@@ -329,7 +329,7 @@ const DECK_DATA: CopiedDeck = {
    "delta": "clot",
    "kicker": "Months later",
    "site": "pre",
-   "title": "Without recanalization, cavernous transformation develops",
+   "title": "Without recanalization, a cavernoma develops",
    "line": "A cavernoma, a network of porto-portal collaterals, forms around the occluded vein and carries the flow the trunk cannot. Varices develop: look for them with endoscopy and treat them as in cirrhosis, with a nonselective beta-blocker or band ligation.",
    "notes": "Cavernous transformation develops within weeks to months. The cavernoma does not carry enough flow to decompress the portal system, so splenomegaly and thrombocytopenia follow along with the varices. Long-term anticoagulation is advised when a thrombophilia persists. Large pericholedochal collaterals can compress the bile duct (portal cholangiopathy). In children, PVT often follows umbilical vein catheterization or sepsis in infancy.",
    "ask": [
@@ -483,7 +483,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Before anticoagulation",
    "site": "sin",
    "title": "Carvedilol, then anticoagulation without delay",
-   "line": "Carvedilol lowers portal pressure to {pv} and prevents first variceal bleeding, so anticoagulation can be started without waiting for a course of band ligation. Then choose the anticoagulant by liver function: low-molecular-weight heparin or a vitamin K antagonist, or a DOAC in Child-Pugh A and with caution in B, not in C.",
+   "line": "Carvedilol lowers portal pressure to {pv} and prevents first variceal bleeding, so anticoagulation can be started without waiting for a course of band ligation. Choose the anticoagulant by liver function: low-molecular-weight heparin or a vitamin K antagonist, or a DOAC in Child-Pugh A and with caution in B, not in C.",
    "notes": "Source: Baveno VIII 8.10. In vascular liver disease, recanalization follows early anticoagulation (9.6). In cirrhosis with clinically significant portal hypertension (CSPH), Baveno VIII recommends an NSBB, preferably carvedilol, regardless of varices, and a patient on one needs no screening EGD. EVL, for a patient who cannot take an NSBB, takes several sessions and leaves post-banding ulcers that can bleed on anticoagulation.",
    "ask": [
     "Which variceal prophylaxis suits a patient about to start anticoagulation?",
@@ -521,7 +521,7 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "Before anticoagulation",
    "site": "pre",
-   "title": "Recent thrombus over half the lumen: anticoagulate; smaller: monitor",
+   "title": "Recent clot over half the lumen: anticoagulate; less: monitor",
    "line": "This thrombus fills more than half the trunk, so anticoagulate at once. A smaller one may be left untreated: repeat imaging within {fact:imaging.within-6-weeks}, then every {fact:imaging.every-3-months}, and anticoagulate if it progresses. Main portal vein thrombosis that does not improve may need TIPS.",
    "notes": "Baveno VIII 9.22: that surveillance of an untreated PVT in cirrhosis applies especially to patients listed for transplant, and anticoagulation on progression is a weak recommendation. 9.26: TIPS can be considered there in patients with complications of portal hypertension and in transplant candidates. 9.27: with a contraindication to anticoagulation, TIPS may be considered first for those complications (weak). 9.28: after TIPS, routine anticoagulation is not recommended. If an anticoagulant is chosen, 9.25 names no preferred DOAC, and 9.23 says to weigh age, frailty, renal function, decompensation and platelets <50,000/µL case by case. If variceal bleeding occurs with PVT, manage it as in patients without PVT; TIPS with portal vein recanalization is for selected patients with ascites, documented progression or transplant candidacy (5.45).",
    "ask": [
@@ -620,7 +620,7 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "Anticoagulation",
    "site": "sin",
-   "title": "Portal pressure tracked the thrombus; the HVPG did not follow it",
+   "title": "Portal pressure tracked the thrombus; the HVPG did not",
    "line": "The gap between the portal pressure and WHVP lines is the pressure drop across the thrombus; imaging, not the HVPG, shows whether the vein has recanalized.",
    "notes": "The chart plots portal pressure, WHVP, FHVP and the HVPG at each step. The imaging is Doppler or CT, and after anticoagulation is stopped, Baveno VIII 9.21 sets it at 1 month and then every {fact:anticoagulation.every-3-months}.",
    "ask": [

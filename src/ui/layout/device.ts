@@ -44,15 +44,17 @@ export function typeFor(w: number, h: number): TypeScale {
 
 /** The floors the owner set (rule list of 19 Nov): body 17 on a floating card, 16 on a stacked one, 13 on a phone's side column (approved 23 Nov, the mock's 13.5); a slide title at least 1.4× the body (1.33× on a stacked screen where
  *  the text needs the room); data text and tags at least 12 px.
- *  titleFit (3 Dec 2026): the least a title is stepped down to so that it sets in two lines, a multiple of the body text beside it. */
-export const FLOORS = { body: { floating: 17, stacked: 16, sideways: 13 }, titleRatio: { floating: 1.4, stacked: 1.33, sideways: 1.4 }, titleFit: 1.25, data: 12 } as const;
+ *  The title floor is also a long title's one second size (owner, 3 Dec 2026: "One second size, reword the rest"; titleSecondPx). */
+export const FLOORS = { body: { floating: 17, stacked: 16, sideways: 13 }, titleRatio: { floating: 1.4, stacked: 1.33, sideways: 1.4 }, data: 12 } as const;
 
-/** The smallest a slide title is set, as a multiple of the body text beside it. */
-export const TITLE_FLOOR_RATIO = FLOORS.titleFit;
-/** The floor in px for a body of `bodyPx`. */
-export const titleFloorPx = (bodyPx: number): number => bodyPx * TITLE_FLOOR_RATIO;
-/** The next size down from `px` for a title that still sets in too many lines, never under `floor`. */
-export const titleStepDown = (px: number, floor: number): number => Math.max(floor, px * 0.97);
+/** The title floor's multiple of the body text on this screen (FLOORS.titleRatio). */
+export const titleRatioFor = (w: number, h: number): number => {
+  if (isSideways(w, h)) return FLOORS.titleRatio.sideways;
+  const l = layoutOf(w, h);
+  return l === 'stack' || l === 'tab' ? FLOORS.titleRatio.stacked : FLOORS.titleRatio.floating;
+};
+/** A long title's one second size in px, for a body of `bodyPx`: the floor, never a step above or below it (the card caps it at the title's own size). */
+export const titleSecondPx = (bodyPx: number, ratio: number): number => bodyPx * ratio;
 
 export function checkTypeScale(w: number, h: number, t: TypeScale = typeFor(w, h)): string[] {
   const bad: string[] = [];

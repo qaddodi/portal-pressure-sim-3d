@@ -91,7 +91,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "delta": "firstpass",
    "kicker": "Collaterals",
    "site": "sin",
-   "title": "Portosystemic collaterals divert portal blood around the cirrhotic liver",
+   "title": "Collaterals divert portal blood around the cirrhotic liver",
    "vignette": "A 69-year-old taxi driver with cirrhosis from hepatitis C, cured 2 years ago, has had two minor car crashes this year. His wife notices that he is slower, and EGD shows large varices.",
    "line": "Collaterals now carry {shunt} of the portal blood around the liver, and the cirrhotic liver clears less of what still reaches it.",
    "notes": "Covert HE is detectable only on testing, as psychomotor slowing and longer reaction times. It does not count as decompensation, but it predicts overt HE and motor vehicle crashes. A single test, such as animal naming, is enough to detect it, and lactulose treats it. Ask about driving, and look for a precipitant.",
@@ -600,7 +600,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
     }
    ],
    "kicker": "Summary",
-   "title": "In this patient every shunt trades a lower gradient for less sinusoidal flow",
+   "title": "In this patient each shunt trades gradient for sinusoidal flow",
    "line": "The more portal blood bypasses the liver, the lower the gradient and the higher the model's HE risk. The healthy row is the reference; the rows below it are cirrhosis, so their differences are the shunt and the disease together.",
    "notes": "Spontaneous and placed shunts make the same trade. Closing or narrowing a shunt reverses the trade. Treat the precipitant and give lactulose and rifaximin first; turn to the shunt only when HE recurs.",
    "ask": [

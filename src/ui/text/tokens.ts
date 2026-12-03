@@ -6,7 +6,7 @@ import { fmt, NOT_SHOWN } from '../charts/fmt.ts';
 import { bedsideMean } from '../../engine/hales/portal/bedside-mean.js';
 import { varixFloorRunning } from '../cuts.ts';
 import { VALUE_PENDING } from '../../engine/hales/portal/pressure-cuts.js';
-import { readingGoneWord } from '../../engine/hv-flag.ts';
+import { readingGoneWord, readingGone, hvpgNotMeasurable, NOT_MEASURABLE } from '../../engine/hv-flag.ts';
 
 export type Fp = Readonly<Record<string, number | boolean | null | undefined | number[]>>;
 export { VALUE_PENDING };
@@ -17,11 +17,20 @@ const bp = (sbp: number, dbp: number, map: number) => {
   if (!Number.isFinite(map)) return NOT_SHOWN;
   return Number.isFinite(sbp) && Number.isFinite(dbp) ? `${r(sbp)}/${r(dbp)} (${r(bedsideMean(Math.round(sbp), Math.round(dbp)))})` : `MAP ${r(map)}`;
 };
-export function valueText(key: string, fp: Fp | null | undefined, whole = false): string {
+/** Where a reading is printed: in a tile or a table cell ('tile'), where a word may stand in for the number ("Use the PSG", "Not measurable"), or inside a sentence ('prose': a slide's line,
+ *  its notes, the Presenter view, the handout, the lecture export), where a tile's word breaks the sentence ("The HVPG falls to Use the PSG", review 3 Dec L-01). */
+export type Place = 'tile' | 'prose';
+/** What a reading that is not taken says inside a sentence: lower case, no instruction, so "the HVPG is not measurable" reads as words. A slide's own words never put such a reading in a sentence
+ *  (tests/prose-tokens.test.ts expands every line in every state its slide and its buttons give); this is only what a live state no slide planned prints. */
+export const PROSE_NOT_MEASURABLE = NOT_MEASURABLE.toLowerCase();
+export const PROSE_BESIDE_STENT = 'not read with a stent in';
+export const proseGoneWord = (key: string, fp: Fp | null | undefined): string | null =>
+  (readingGone(key, fp) ? (hvpgNotMeasurable(fp) ? PROSE_NOT_MEASURABLE : PROSE_BESIDE_STENT) : null);
+export function valueText(key: string, fp: Fp | null | undefined, whole = false, place: Place = 'tile'): string {
   const T = TILE[key], v = fp?.[key];
   // (the HVPG of a patient whose hepatic vein is blocked is no number: ui/cuts.ts, "Not measurable")
   // (or beside a stent: no HVPG is read, the PSG is, F-17: hv-flag.ts)
-  const gone = readingGoneWord(key, fp);
+  const gone = place === 'prose' ? proseGoneWord(key, fp) : readingGoneWord(key, fp);
   if (gone) return gone;
   if (!T || typeof v !== 'number' || !Number.isFinite(v)) return VALUE_PENDING;
   const floor = varixFloorRunning(key, v);
@@ -62,7 +71,7 @@ export function plainText(text: string, fp: Fp | null, fpAt: (id: string) => Fp 
   return text.replace(/\{([^}]+)\}/g, (_, body: string) => {
     const t = parseToken(body);
     switch (t.kind) {
-      case 'value': return valueText(t.key, t.at ? fpAt(t.at) : fp, t.whole);
+      case 'value': return valueText(t.key, t.at ? fpAt(t.at) : fp, t.whole, 'prose');
       case 'cut': return t.text;
       case 'literal': return t.text;
       case 'step': return String(t.n);

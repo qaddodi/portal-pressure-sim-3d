@@ -602,7 +602,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "The largest pressure drop on the ladder identifies the level",
    "line": "The HVPG detects only sinusoidal and postsinusoidal resistance. A high portal pressure with a normal PPG points to the IVC or the heart.",
-   "notes": "The PPG also spans the portal vein and the portal venules but ends at the IVC. When the HVPG and the PPG are both normal and the portal pressure is high, compare the IVC pressure with the right atrial pressure. The SAAG and Prot. columns add one more clue: protein-rich ascites comes from sinusoidal congestion caused by downstream resistance. A row with no ascites shows None. The Sites and causes talk teaches the same six sites in order, one per slide; this talk is its case-based counterpart.",
+   "notes": "The PPG also spans the portal vein and the portal venules but ends at the IVC. When the HVPG and the PPG are both normal and the portal pressure is high, compare the IVC pressure with the right atrial pressure. The SAAG and Prot. columns add one more clue: protein-rich ascites comes from sinusoidal congestion caused by downstream resistance. A row with no ascites shows None. The {talk:sites} talk teaches the same six sites in order, one per slide; this talk is its case-based counterpart.",
    "ask": [
     "A patient has varices, a normal HVPG and a high PPG. What test comes next?",
     "Portal vein Doppler: thrombosis means prehepatic, a patent vein means presinusoidal."

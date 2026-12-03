@@ -330,8 +330,8 @@ export const MEASURES = {
     },
     can: (p) => (hvBlocked(p) ? 'The hepatic veins are thrombosed, so they cannot be catheterized and no HVPG can be measured.' : ''), apply: (p) => p, had: () => false, undo: (p) => p, before: {},
   },
-  // The PPG by interventional radiology, part 1 (AASLD 2024: the portal pressure gradient is the portal vein pressure less the IVC pressure; Baveno VIII Table 3 adds the right
-  // atrial pressure): the transjugular catheter reads the IVC. In through the neck, down the SVC and through the right atrium to the IVC at the hepatic veins, and the tip reads
+  // The PPG by interventional radiology, part 1 (AASLD 2024: the portal pressure gradient is the portal vein pressure less the IVC pressure; the right atrial pressure is
+  // read too, to rule out a posthepatic component): the transjugular catheter reads the IVC. In through the neck, down the SVC and through the right atrium to the IVC at the hepatic veins, and the tip reads
   // there. It changes nothing in the model.
   irivc: {
     name: 'IVC pressure', label: 'IVC pressure', measure: true, route: 'ivcread', readAs: 2, ring2: 'var(--tr-ivc)', T: IR_IVC_T,

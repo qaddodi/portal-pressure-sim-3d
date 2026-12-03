@@ -106,7 +106,7 @@ test('a day\'s visits are one clock (owner, 2 Dec: "why is there a blue backgrou
   assert.deepEqual(viewVisit([0, B.b], [A, B]), { a: 0, b: B.b, day: 0 });
   assert.equal(bedsideWord(100 * S, [A, B]), 'Day 0 · 1:40', 'the second visit\'s moment on the day\'s clock, not from its own start');
   for (const w of [320, 390, 760, 1340]) {
-    const c = ctxOf('dark', w), f = bigFrame(two(), c), acc = c.pal.tok('accent');
+    const c = ctxOf('dark', w), f = bigFrame(two(), c), acc = c.pal.tok('text-2');   // (a stay is the second ink: colour roles round 2, 3 Dec)
     const tint = f.frame.shapes.filter((s) => s.k === 'rect' && Array.isArray(s.fill) && [0, 1, 2].every((i) => Math.abs((s.fill as readonly number[])[i]! - acc[i]!) < 1e-6) && s.h > 40);
     assert.equal(tint.length, 0, `${w}: no visit tint inside the day's own minutes`);
     const old = bigFrame(two({ win: [0, 0.01], full: [0, 6] }), c).frame.shapes.filter((s) => s.k === 'rect' && Array.isArray(s.fill) && [0, 1, 2].every((i) => Math.abs((s.fill as readonly number[])[i]! - acc[i]!) < 1e-6) && s.h > 40);
@@ -126,7 +126,7 @@ test('a day\'s visits are one clock (owner, 2 Dec: "why is there a blue backgrou
 
 test('the stay strip is the navigator: a bead for each day at the bedside where it truly is, the same one record as the plot, and a window\'s frame never thinner than STRIP_MIN_PX', () => {
   for (const w of [320, 390, 760, 1340]) {
-    const c = ctxOf('light', w), acc = c.pal.tok('accent');
+    const c = ctxOf('light', w), acc = c.pal.tok('text-2');
     const st = stripFrame(inp({ win: [0, 10 * S] }), c, leadOf(w));
     const beads = st.frame.shapes.filter((s) => s.k === 'circle' && s.fill && [0, 1, 2].every((i) => Math.abs((s.fill as readonly number[])[i]! - acc[i]!) < 1e-6));
     assert.equal(beads.length, 2, `${w}: Day 0 and Day 4 at the bedside`);

@@ -3,7 +3,7 @@
 // A rule is { applies(path), visit(node) }; a hit is { rule, path, line, text }. scripts/lint-allow.json holds each rule's allowance (hits tolerated today); it may only go down.
 import { parseAst } from 'rolldown/parseAst';
 import { JUNCTION_PIECES } from '../src/engine/hales/portal/topology.js';
-import { FACTS } from '../src/clinical/facts.ts';
+import { FACTS, factKeyOf } from '../src/clinical/facts.ts';
 
 const under = (p, ...dirs) => dirs.some((d) => p === d || p.startsWith(`${d}/`));
 // the copied engine and its worker host are not this app's code (and the host has no animation frames)
@@ -364,13 +364,16 @@ export const RULES = {
     },
   },
   /** The X only closes (the UI audit's W5, owner 2 Dec 2026; docs/approved/buttons.md). The close icon is drawn by a surface's close and nothing else: CloseX (surface/parts.tsx)
-   *  the action card's own X (action/ActionCard.tsx, a surface close) and the presenter pill's End talk (the bar table, shell/features.ts: Mohammad 2 Dec, "I liked the X"). Undoing a change, ending a talk, leaving a case, stopping a comparison, removing a stent or stopping a
-   *  recording say so in words or with their own icon. A hit is `n="close"` or `icon="close"` in JSX, `icon: 'close'` in an object, or 'close' as a branch of an icon prop. */
+   *  and the presenter pill's End talk (the bar table, shell/features.ts: Mohammad 2 Dec, "I liked the X"). Undoing a change, ending a talk, leaving a case, stopping a comparison, removing a stent or stopping a
+   *  recording say so in words or with their own icon. A hit is `n="close"` or `icon="close"` in JSX, `icon: 'close'` in an object, 'close' as a branch of an icon prop, or a text
+   *  close (a JSX text or string child that is only "×" or "✕"): the scope lens drew one at 28 px (3 Dec review 06 B-03, T-02). */
   'close-icon': {
-    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/debug') && p !== 'src/ui/surface/parts.tsx' && p !== 'src/ui/action/ActionCard.tsx' && p !== 'src/ui/shell/features.ts' && !/\.copied\.|\/copied\//.test(p),
+    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/debug') && p !== 'src/ui/surface/parts.tsx' && p !== 'src/ui/shell/features.ts' && !/\.copied\.|\/copied\//.test(p),
     visit: (n) => {
       const isClose = (e) => { e = unwrap(e?.type === 'JSXExpressionContainer' ? e.expression : e); return e?.type === 'Literal' && e.value === 'close'
         || e?.type === 'ConditionalExpression' && (isClose(e.consequent) || isClose(e.alternate)); };
+      if (n.type === 'JSXText') return /^\s*[×✕✖]\s*$/.test(n.value);
+      if (n.type === 'JSXExpressionContainer' && n.parent?.type === 'JSXElement') { const e = unwrap(n.expression); return e?.type === 'Literal' && typeof e.value === 'string' && /^\s*[×✕✖]\s*$/.test(e.value); }
       if (n.type === 'JSXAttribute') return (n.name?.name === 'n' || n.name?.name === 'icon') && isClose(n.value);
       return n.type === 'Property' && !n.computed && (n.key?.name === 'icon' || n.key?.value === 'icon') && isClose(n.value);
     },
@@ -460,7 +463,7 @@ export function cssProblems(text) {
  *  The copied engine, the 2D copies (`.copied.`) and generated data (`.generated.`) are not hand-written here and are not counted. `files` is [{ path, text }]; returns { [path]: number of lines over the limit } for the files with any. */
 export const LONG_LINE = 200;
 /** A line as the reader will see it: a clinical fact's token ({fact:key}, src/clinical/facts.ts) counts as the words it prints, so moving a number into the table never lengthens a line. */
-export const printedLine = (l) => l.replace(/\{fact:([\w.-]+)(\|pill)?\}/g, (m, k, pill) => (FACTS[k] ? FACTS[k].text + (pill ? '{}' : '') : m));
+export const printedLine = (l) => l.replace(/\{fact:([\w.-]+)(\|pill)?\}/g, (m, k, pill) => { const f = FACTS[factKeyOf(k)]; return f ? f.text + (pill ? '{}' : '') : m; });
 export const longLineExempt = (p) => vendored(p) || /\.(copied|generated)\./.test(p);
 export function longLines(files) {
   const out = {};

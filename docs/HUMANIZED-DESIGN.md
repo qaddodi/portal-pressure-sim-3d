@@ -10,7 +10,7 @@ change is added here in the same push.
 | Never | Instead |
 |---|---|
 | A pill with a dot (`● Patent`), a status chip, a badge, a coloured dot before words | The state as plain words in its colour: "Patent" in `--ok`. A bar, a rule or the number itself carries the signal |
-| Rows of rounded tiles, segmented pill toggles, icon-per-item grids, three cards in a row | Ruled rows and typography; a choice between words is told by weight or sits in one raised control of two to four parts, never underlined (section 3); an action is plain text or a real button. **The one exception (owner, 1 Dec 3:14 PM, "1. yes"): the Readings section's tiles** (docs/approved/widget-cards.md): the slide's own reading tile, three to one card's width on a Mac and two on a phone, 12 px apart as the cards are, on the gallery's glass; pinned readings stand three to a row at the top of the left column. It is a grid of the slide's tiles, not new rounded boxes: no other screen takes this exception |
+| Rows of rounded tiles, segmented pill toggles, icon-per-item grids, three cards in a row | Ruled rows and typography; a choice between words is told by weight or sits in one raised control of two to four parts, never underlined (section 3); an action is plain text or a real button. **The one exception (owner, 1 Dec 3:14 PM, "1. yes"; reworded 3 Dec, review 09 Q12 a, when the Readings gallery it named was shelved): the slide data card's reading tiles** (`.pz-tile`, `cards/TilesCard.tsx`): the tiles under a slide's chart, one reading each, in a row inside the card, at the card's inner corner (`--r-inner`). It is the slide's own grid of readings, not new rounded boxes: no other screen takes this exception |
 | Hint popups, coach marks, "Tip:" bubbles (owner: "don't half-ass it with popups") | Make the control say what it does. Hover hints stay as they are; nothing new pops up to explain |
 | Anything that snaps, pops in, or steps colour | It glides or fades; colours blend as gradients (section 2) |
 | Selectable text, pinch zoom | Text is not selectable (inputs are); page zoom stays disabled |
@@ -149,7 +149,8 @@ Every slider is the one row of `src/ui/controls/SliderRow.tsx`: name, a 140 px t
 ## Colour roles (Mohammad, 3 Dec 2026, R9 mock A)
 
 - **Accent** (blue): text actions, values you set (a slider, a switch), links and focus.
-- **Ink** (`--text`): the primary button, time and progress (the case bar's rail, the Chart's crosshair, a procedure's step rail, From readings' progress, `.progress`).
+- **Ink** (`--text`): the primary button, time and progress (the case bar's rail, the Chart's crosshair, a procedure's step rail, From readings' progress, `.progress`, the time-lapse bar, the action card's meter, Over time's stays and medicines, Compare's change column; round 2, 3 Dec).
+- **A chart series** wears its reading's colour (READING_COLOUR), never the accent.
 - **Red**: failure only.
 
 Reference and rejected options: `docs/approved/colour-roles.md`.

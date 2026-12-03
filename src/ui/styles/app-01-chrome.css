@@ -182,7 +182,10 @@ html.fr :is(.lens-btn, .tl-pop-ic, .pz-zbtn, .ask-field, .pz-abb, .pzc-q, .chg-g
 .chip-btn :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; color: var(--text-2); }
 .chip-btn .chev { width: var(--ic-s); height: var(--ic-s); color: var(--text-3); }
 /* A chip whose menu is open answers it: the chevron turns over (as the patient pill's does) and the chip holds the pressed tint, both easing back as the menu goes. (Read from aria-expanded alone: a class on the root for it, `chip-open`, stayed there after the menu closed. `html:root` keeps the weight the root class gave the rules.) */
-html:root :is(.chip-btn, .lens-btn) .chev { transition: rotate var(--d-small) var(--ease-move); }
+/* (no other lens to pick in this view: the lens button dims as a disabled control does and a press says why; 3 Dec review 06 B-21) */
+.lens-btn > * { transition: opacity var(--d-small) var(--ease); }
+.lens-btn[aria-disabled="true"] > * { opacity: .45; }
+html:root :is(.chip-btn, .lens-btn) .chev { transition: rotate var(--d-small) var(--ease-move), opacity var(--d-small) var(--ease); }
 html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] .chev { rotate: 180deg; }
 html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--surface-2); }
 @media (prefers-reduced-motion: reduce) { html:root :is(.chip-btn, .lens-btn) .chev { transition: rotate 0s; rotate: none; } }

@@ -50,12 +50,14 @@ test('the patient decides: the engine\'s own rule, for params and for every pres
   assert.ok(hvpgNotMeasurable(step.fp as Fp) && !hvpgNotMeasurable((step.start as { fp: Fp }).fp) && hvpgNotMeasurable((step.before as { fp: Fp }).fp));
 });
 
-test('the words: {hvpg}, {hvpg:0} and {hvpg@slide} read "Not measurable" for a blocked state, and the same text still reads the number for an open one', () => {
+test('the words: {hvpg}, {hvpg:0} and {hvpg@slide} read "Not measurable" in a tile and "not measurable" in a sentence for a blocked state, and the same text still reads the number for an open one', () => {
+  // (inside a sentence the tile's capitalised word read as a heading: review 3 Dec L-01, tokens.ts 'prose')
+  const NM = NOT_MEASURABLE.toLowerCase();
   const text = 'the HVPG is {hvpg}, whole {hvpg:0}, then {hvpg@before}, and the PPG {ppg}';
   assert.equal(valueText('hvpg', BCS), NOT_MEASURABLE);
   assert.equal(valueText('hvpg', BCS, true), NOT_MEASURABLE);
-  assert.equal(plainText(text, BCS, () => OPEN), `the HVPG is ${NOT_MEASURABLE}, whole ${NOT_MEASURABLE}, then 12.4 mmHg, and the PPG 21.7 mmHg`);
-  assert.equal(plainText(text, OPEN, () => BCS), `the HVPG is 12.4 mmHg, whole 12.4 mmHg, then ${NOT_MEASURABLE}, and the PPG 14.0 mmHg`);
+  assert.equal(plainText(text, BCS, () => OPEN), `the HVPG is ${NM}, whole ${NM}, then 12.4 mmHg, and the PPG 21.7 mmHg`);
+  assert.equal(plainText(text, OPEN, () => BCS), `the HVPG is 12.4 mmHg, whole 12.4 mmHg, then ${NM}, and the PPG 14.0 mmHg`);
   assert.equal(valueText('ppg', BCS), '21.7 mmHg', 'every other reading of the patient stands');
 });
 

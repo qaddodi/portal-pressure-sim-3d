@@ -145,7 +145,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Measuring portal pressure",
    "site": "sin",
-   "title": "In cirrhosis, the wedged pressure approximates the sinusoidal pressure",
+   "title": "In cirrhosis, the wedge reads the sinusoidal pressure",
    "line": "The occluded hepatic vein holds a static column that ends in the sinusoids. In cirrhosis the sinusoids no longer intercommunicate, so the WHVP, {whvp}, approximates the sinusoidal pressure, {sin}.",
    "notes": "The blood upstream of the balloon tip equilibrates with the pressure where it next meets flowing blood. The sinusoidal pressure is close to the portal pressure, which is why the WHVP, and so the HVPG, estimates the portal pressure in cirrhosis. Where the resistance lies before the sinusoids, the WHVP does not follow the portal pressure.",
    "ask": [
@@ -202,7 +202,7 @@ const DECK_DATA: CopiedDeck = {
     "spans": []
    },
    "kicker": "Three readings",
-   "title": "A gradient is the difference between two pressures at two sites",
+   "title": "A gradient is the difference between two pressures",
    "line": "HVPG spans the sinusoids. EUS-PPG spans the liver, from the left portal vein to the left hepatic vein. PPG spans the portal vein to the IVC.",
    "notes": "HVPG is the wedged minus the free hepatic venous pressure, WHVP minus FHVP (AASLD 2024 Box 2). EUS-PPG is measured with one EUS-guided needle through the gastric wall; it spans the portal tracts, the sinusoids and the central veins of the left lobe, but not the extrahepatic portal vein. The PPG includes all resistance between the portal vein and the heart. A resistance outside a gradient's two measurement points does not change that gradient. The card shows the five measurement sites, and each gradient as a bracket between its two; the drops along the way appear once the pressures are measured. The patient is the one just measured: cirrhosis with clinically significant portal hypertension (CSPH). The cut-offs are the HVPG's 5 and 10 mmHg for HVPG and EUS-PPG, and 6 and 12 mmHg for the PPG.",
    "ask": [

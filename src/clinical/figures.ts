@@ -57,7 +57,7 @@ export const FIGURES = {
   "anticipate.ge-75-pct": {
     text: "≥75%", value: 75, unit: "%",
     means: "Read in the talks as: “(BMI <30) MASLD cirrhosis. At a BMI ≥30, ANTICIPATE-NASH decides: a probability ≥75% means CSPH. ], [ A man with MASLD cirrho”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.42", quote: null },
+    source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥75%(?![\\w/])"],
@@ -190,14 +190,6 @@ export const FIGURES = {
     scope: 'words',
     guard: ["\\bup to\\s+(?:about\\s+)?5 days(?![\\w/])"],
   },
-  "ceftriaxone.within-12-hours": {
-    text: "12 hours", value: 12, unit: "hours",
-    means: "Read in the talks as: “Octreotide and ceftriaxone at once, transfusion as needed, band ligation within 12 hours. ] } ], topic: complications, short”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["\\bwithin\\s+(?:about\\s+)?12 hours(?![\\w/])"],
-  },
   "creatinine.ge-1p2-mgdl": {
     text: "≥1.2 mg/dL", value: 1.2, unit: "mg/dL",
     means: "Read in the talks as: “9** and **bilirubin ≥3 mg/dL**, or **sodium ≤130 mEq/L** or **creatinine ≥1.2 mg/dL** ], verdict: Two questions: decompen”.",
@@ -214,7 +206,7 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>1\\.2 mg/dL(?![\\w/])"],
   },
-  "creatinine.gt-25-mgdl": {
+  "bun.gt-25-mgdl": {
     text: ">25 mg/dL", value: 25, unit: "mg/dL",
     means: "Read in the talks as: “with bilirubin >3 mg/dL) or impaired renal function (creatinine >1.2 mg/dL, BUN >25 mg/dL or sodium <130 mEq/L); in the trial behind this,”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
@@ -305,7 +297,7 @@ export const FIGURES = {
   "drug.dose-200-mgday": {
     text: "200 mg/day", value: 200, unit: "mg/day",
     means: "Read in the talks as: “r 2 weeks and then 40 g weekly. The diuretics were an aldosterone antagonist at 200 mg/day or more and furosemide at 25 mg/day or more. Surv”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.62", quote: null },
+    source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])200 mg/day(?![\\w/])"],
@@ -337,7 +329,7 @@ export const FIGURES = {
   "drug.dose-400-mgday": {
     text: "400 mg/day", value: 400, unit: "mg/day",
     means: "Read in the talks as: “egimen treats grade 2 ascites; the doses are increased stepwise to a maximum of 400 mg/day of spironolactone and 160 mg/day of furosemide. W”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.5", quote: null },
+    source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])400 mg/day(?![\\w/])"],
@@ -401,7 +393,7 @@ export const FIGURES = {
   "erythromycin.dose-250-mg": {
     text: "250 mg", value: 250, unit: "mg",
     means: "Read in the talks as: “ecause it speeds clearance of blood from the bowel (5.22, strong). Erythromycin 250 mg IV, 30 to 120 minutes before endoscopy, clears bl”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.22, 5.20", quote: null },
+    source: { doc: "Baveno VIII", ref: "5.20", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])250 mg(?![\\w/])"],
@@ -417,24 +409,27 @@ export const FIGURES = {
   "fall.ge-10-pct": {
     text: "≥10%", value: 10, unit: "%",
     means: "Read in the talks as: “o an HVPG just under the threshold does not exclude CSPH. On an NSBB, a fall of ≥10% from baseline, or to ≤12 mmHg, is clinically rele”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
+    source: { doc: "Baveno VI", ref: "the HVPG response to an NSBB (an earlier Baveno statement that Baveno VIII leaves standing)", quote: null },
     check: 'unchecked',
+    note: 'Owner ruling Q12, 3 Dec 2026: the response rule is one shared token, {fact:nsbb.response}. Delete this fact when no talk reads it.',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥10%(?![\\w/])"],
   },
   "fall.ormore-20-pct": {
     text: "20%", value: 20, unit: "%",
     means: "Read in the talks as: “Baveno VIII Table 3); after a bleed, in secondary prophylaxis, the fall must be 20% or more. Carvedilol lies below propranolol all th”.",
-    source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
+    source: { doc: "Baveno VI", ref: "the HVPG response to an NSBB after a bleed", quote: null },
     check: 'unchecked',
+    note: 'Owner ruling Q12, 3 Dec 2026: one rule after a bleed too, {fact:nsbb.response}; the 20% rule is no longer taught. Delete this fact when no talk reads it.',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])20% or more\\b"],
   },
   "fall.under-20-pct": {
     text: "20%", value: 20, unit: "%",
     means: "Read in the talks as: “HVPG falls from 18 to 17 mmHg. Is that a response?, No: a 6% fall is under 20%, and 17 mmHg is still above 12, so it fails both”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 4.8", quote: null },
+    source: { doc: "Baveno VI", ref: "the HVPG response to an NSBB after a bleed", quote: null },
     check: 'unchecked',
+    note: 'Owner ruling Q12, 3 Dec 2026: one rule after a bleed too, {fact:nsbb.response}; the 20% rule is no longer taught. Delete this fact when no talk reads it.',
     scope: 'words',
     guard: ["\\bunder\\s+(?:about\\s+)?20%(?![\\w/])"],
   },
@@ -526,7 +521,7 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])2 g(?![\\w/])"],
   },
-  "furosemide.dose-2-gday": {
+  "sodium.restrict-2-gday": {
     text: "2 g/day", value: 2, unit: "g/day",
     means: "Read in the talks as: “unter renal sodium retention, line: Spironolactone with furosemide and a 2 g/day sodium restriction produce a natriuresis, so less”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
@@ -537,7 +532,7 @@ export const FIGURES = {
   "furosemide.dose-25-mgday": {
     text: "25 mg/day", value: 25, unit: "mg/day",
     means: "Read in the talks as: “iuretics were an aldosterone antagonist at 200 mg/day or more and furosemide at 25 mg/day or more. Survival at 18 months was 77% with album”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.62", quote: null },
+    source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])25 mg/day(?![\\w/])"],
@@ -550,7 +545,7 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])40 mg/day(?![\\w/])"],
   },
-  "furosemide.dose-400-mg": {
+  "spironolactone.max-400-mg": {
     text: "400 mg", value: 400, unit: "mg",
     means: "Read in the talks as: “What are the maximum daily doses of spironolactone and furosemide?, 400 mg of spironolactone and 160 mg of furosemide. ]”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
@@ -657,8 +652,9 @@ export const FIGURES = {
   "hemoglobin.lt-7-gdl": {
     text: "<7 g/dL", value: 7, unit: "g/dL",
     means: "Read in the talks as: “te. The transfusion is restrictive: Baveno VIII 5.4 gives blood at a hemoglobin <7 g/dL, aiming for …, never to”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.3, 5.4", quote: null },
+    source: { doc: "AASLD 2024", ref: "the restrictive transfusion threshold", quote: null },
     check: 'unchecked',
+    note: 'External review 01-clinical C18, L8 (3 Dec 2026): Baveno VIII 5.4 gives the 7 to 8 g/dL target (hb.transfuse.target), not a trigger; the words may not cite 5.4 for "<7".',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<7 g/dL(?![\\w/])"],
   },
@@ -737,8 +733,10 @@ export const FIGURES = {
   "hvpg.ge-16-mmhg": {
     text: "≥16 mmHg", value: 16, unit: "mmHg",
     means: "Read in the talks as: “dominal surgery, and what may be considered before major surgery?, An HVPG ≥16 mmHg in a candidate for non-hepatic abdominal surgery”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 3.13, 3.20, 3.7, 3.10", quote: null },
+    source: { doc: "Baveno VII", ref: "1.19", quote: null },
     check: 'unchecked',
+    note: 'Re-cited 3 Dec 2026 from "Baveno VIII Table 3" (external review 01-clinical C3): the number is Baveno VII 1.19, an earlier Baveno statement; Baveno '
+      + 'VIII 3.13 says only that the risk rises with the severity of portal hypertension, and 3.20 that a preoperative TIPS may be considered.',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥16 mmHg(?![\\w/])"],
   },
@@ -857,7 +855,7 @@ export const FIGURES = {
   "hvpgfall.ge-10-pct": {
     text: "≥10%", value: 10, unit: "%",
     means: "Read in the talks as: “onder, carvedilol lowers her HVPG only from {hvpg@rise} to {hvpg}, short of the ≥10% fall Baveno VIII counts as a response. It is star”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.3, 0.82, 1.3", quote: null },
+    source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.3", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥10%(?![\\w/])"],
@@ -961,7 +959,7 @@ export const FIGURES = {
   "interval.in-12-months": {
     text: "12 months", value: 12, unit: "months",
     means: "Read in the talks as: “beta-blocker (NSBB) to prevent decompensation without CSPH. LSM is repeated in 12 months. ], [ A man with CSPH takes carvedilol.”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.4, 0.68, 1.15, 1.16b, 1.14, 1.16, 0.55, 1.9, 1.19, 1.17", quote: null },
+    source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.15, 1.16b, 1.14, 1.16, 1.9, 1.19, 1.17", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["\\bin\\s+(?:about\\s+)?12 months(?![\\w/])"],
@@ -1017,7 +1015,7 @@ export const FIGURES = {
   "interval.upto-14-days": {
     text: "14 days", value: 14, unit: "days",
     means: "Read in the talks as: “s: CONFIRM (Wong, N Engl J Med 2021) randomized 300 patients 2 to 1 for up to 14 days, and 32% (63 of 199) reversed with terlipressin a”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.006", quote: null },
+    source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["\\bup to\\s+(?:about\\s+)?14 days(?![\\w/])"],
@@ -1025,8 +1023,9 @@ export const FIGURES = {
   "interval.within-12-months": {
     text: "12 months", value: 12, unit: "months",
     means: "Read in the talks as: “staged first (6.9). Recurrent ascites returns on three or more occasions within 12 months despite sodium restriction and diuretics; refract”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.4, 6.9", quote: null },
+    source: { doc: "Baveno VIII", ref: "4.1", quote: null },
     check: 'unchecked',
+    note: 'External review 01-clinical C26, L6: three or more large-volume paracenteses within a year is further decompensation in Baveno VIII 4.1; 6.4 and 6.9 define nothing.',
     scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?12 months(?![\\w/])"],
   },
@@ -1177,8 +1176,11 @@ export const FIGURES = {
   "lsm.lt-12-kpa": {
     text: "<12 kPa", value: 12, unit: "kPa",
     means: "Read in the talks as: “hepatitis C is cured, which LSM and platelet count rule out CSPH?, An LSM <12 kPa with platelets >150,000/µL (Baveno VIII). An HVPG”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 7.19", quote: null },
+    source: { doc: "Baveno VII", ref: "3.7", quote: null },
     check: 'unchecked',
+    note: 'External review 01-clinical C21, L7 (3 Dec 2026): LSM <12 kPa with platelets >150 after cure is Baveno VII 3.7, not Baveno VIII. Baveno VIII 7.19 '
+      + 'replaces it: LSM <10 kPa, or LSM <15 kPa with SSM <25 kPa, rules out CSPH (lsm.lt-10-kpa, lsm.lt-15-kpa, ssm.lt-25-kpa). Delete this fact when no '
+      + 'talk reads it.',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<12 kPa(?![\\w/])"],
   },
@@ -1241,7 +1243,7 @@ export const FIGURES = {
   "lsmfall.ge-30-pct": {
     text: "≥30%", value: 30, unit: "%",
     means: "Read in the talks as: “ted cACLD, Baveno VIII (2.13) links a weight loss of ≥10% with a fall in LSM of ≥30%. A confirmed change of ≥30% goes with a meaningfu”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 2.13, 0.7, 2.6", quote: null },
+    source: { doc: "Baveno VIII", ref: "as the talks cite it: 2.13, 2.6", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥30%(?![\\w/])"],
@@ -1363,6 +1365,7 @@ export const FIGURES = {
     means: "Read in the talks as: “oids being the site of the resistance. A PPG ≥6 mmHg is portal hypertension and ≥12 mmHg marks the risk of variceal bleeding. The measurem”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
+    note: 'Owner ruling Q11, 3 Dec 2026: 12 mmHg is the post-TIPS target (<12, Baveno VII 1.23; psg.target), never a bleeding cut-off. Delete this fact when no talk reads it.',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥12 mmHg(?![\\w/])"],
   },
@@ -1465,7 +1468,7 @@ export const FIGURES = {
   "pressure.gt-12-mmhg": {
     text: ">12 mmHg", value: 12, unit: "mmHg",
     means: "Read in the talks as: “mmHg on propranolol. Has she responded?, No. That is a 6% fall and still >12 mmHg; in primary prophylaxis a response needs a fall o”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 16.5", quote: null },
+    source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>12 mmHg(?![\\w/])"],
@@ -1505,8 +1508,9 @@ export const FIGURES = {
   "pressure.le-12-mmhg": {
     text: "≤12 mmHg", value: 12, unit: "mmHg",
     means: "Read in the talks as: “hreshold does not exclude CSPH. On an NSBB, a fall of ≥10% from baseline, or to ≤12 mmHg, is clinically relevant (Baveno VIII Table 3, sta”.",
-    source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
+    source: { doc: "Baveno VI", ref: "the HVPG response to an NSBB (an earlier Baveno statement that Baveno VIII leaves standing)", quote: null },
     check: 'unchecked',
+    note: 'Owner ruling Q12, 3 Dec 2026: the response rule is one shared token, {fact:nsbb.response}. Delete this fact when no talk reads it.',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≤12 mmHg(?![\\w/])"],
   },
@@ -1561,7 +1565,7 @@ export const FIGURES = {
   "pressure.range-17-to-24-mmhg": {
     text: "17 to 24 mmHg", value: [17, 24], unit: "mmHg",
     means: "Read in the talks as: “2.8 g/dL over 60 days, without diuretics. Sinusoidal pressure rises from about 17 to 24 mmHg. The lymphatics dilate and carry more, yet the as”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 4.0", quote: null },
+    source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])17 to 24 mmHg(?![\\w/])"],
@@ -1581,22 +1585,6 @@ export const FIGURES = {
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])20 mg(?![\\w/])"],
-  },
-  "protein.below-9-gdl": {
-    text: "9 g/dL", value: 9, unit: "g/dL",
-    means: "Read in the talks as: “ce) lowered rebleeding and death compared with a liberal one (transfusing below 9 g/dL, to a target of 9 to 11). That was Villanueva's t”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["\\bbelow\\s+(?:about\\s+)?9 g/dL(?![\\w/])"],
-  },
-  "protein.cutoff-7-gdl": {
-    text: "7 g/dL", value: 7, unit: "g/dL",
-    means: "Read in the talks as: “ion raises the portal pressure more than the blood pressure, the reason for the 7 g/dL rule.', summary: 'Vital signs track the volum”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])7 g/dL (?:cut-off|line|reference|rule|threshold|criterion|target)\\b"],
   },
   "protein.ge-2p5-gdl": {
     text: "≥2.5 g/dL", value: 2.5, unit: "g/dL",
@@ -1630,7 +1618,7 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<2\\.5 g/dL(?![\\w/])"],
   },
-  "protein.range-7-to-9-gdl": {
+  "hemoglobin.range-7-to-9-gdl": {
     text: "7 to 9 g/dL", value: [7, 9], unit: "g/dL",
     means: "Read in the talks as: “7-gdl}, aiming for 7 to 8., notes: The restrictive strategy (a target of 7 to 9 g/dL in the trial, about 7 in AASLD guidance) lowered”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
@@ -1638,15 +1626,7 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])7 to 9 g/dL(?![\\w/])"],
   },
-  "protein.thresholdof-7-gdl": {
-    text: "7 g/dL", value: 7, unit: "g/dL",
-    means: "Read in the talks as: “nly in the liberal arm, and survival was better with a restrictive threshold of 7 g/dL. ], [ Name the three ways a patient qual”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["\\bthreshold of\\s+(?:about\\s+)?7 g/dL(?![\\w/])"],
-  },
-  "protein.transfusionat-7-gdl": {
+  "hemoglobin.transfusionat-7-gdl": {
     text: "7 g/dL", value: 7, unit: "g/dL",
     means: "Read in the talks as: “ask: [ Put these in order: band ligation, octreotide, transfusion at 7 g/dL, ceftriaxone., Octreotide and ceftriaxone a”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.37", quote: null },
@@ -1665,7 +1645,7 @@ export const FIGURES = {
   "rebleeding.within-5-days": {
     text: "5 days", value: 5, unit: "days",
     means: "Read in the talks as: “no VIII defines treatment failure as uncontrolled bleeding or rebleeding within 5 days of the index bleed. ] }, { id: rebl”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.6, 5.16", quote: null },
+    source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.16", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["\\bwithin\\s+(?:about\\s+)?5 days(?![\\w/])"],
@@ -1921,7 +1901,7 @@ export const FIGURES = {
   "sodium.dose-5-g": {
     text: "5 g", value: 5, unit: "g",
     means: "Read in the talks as: “eased in a 100:40 ratio to 400 and 160 mg/day. That sodium restriction is about 5 g of salt; there is no fluid restriction unless the”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.5", quote: null },
+    source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])5 g(?![\\w/])"],
@@ -1942,10 +1922,10 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])160 mg(?![\\w/])"],
   },
-  "spironolactone.dose-160-mgday": {
+  "furosemide.max-160-mgday": {
     text: "160 mg/day", value: 160, unit: "mg/day",
     means: "Read in the talks as: “e doses are increased stepwise to a maximum of 400 mg/day of spironolactone and 160 mg/day of furosemide. Weight loss should not exceed abou”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.5", quote: null },
+    source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])160 mg/day(?![\\w/])"],
@@ -2217,7 +2197,7 @@ export const FIGURES = {
   "velocity.ge-15-cms": {
     text: "≥15 cm/s", value: 15, unit: "cm/s",
     means: "Read in the talks as: “Above the baseline means toward the transducer. Normal portal vein velocity is ≥15 cm/s, usually 20 to 40 cm/s. Every case that follows i”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.9", quote: null },
+    source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥15 cm/s(?![\\w/])"],
@@ -2249,7 +2229,7 @@ export const FIGURES = {
   "velocity.lt-15-cms": {
     text: "<15 cm/s", value: 15, unit: "cm/s",
     means: "Read in the talks as: “inusoidal resistance slows portal flow to {pvVel}. A main portal vein velocity {<15 cm/s}, measured with the angle corrected, supports por”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 0.9", quote: null },
+    source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<15 cm/s(?![\\w/])"],

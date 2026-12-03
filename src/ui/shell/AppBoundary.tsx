@@ -1,6 +1,7 @@
 import { Component, useState, type ReactNode } from 'react';
 import './shell.css';
 import { APP_CRASH } from './words.ts';
+import { ActionRow, Button } from '../surface/Button.tsx';
 import { reloadKeepingState } from '../../boot/reload.ts';
 import { crashDetails, detailsNow, noteFault } from '../../boot/crash-net.ts';
 
@@ -8,7 +9,7 @@ export { crashDetails };
 
 function CopyDetails({ text }: { text: string }) {
   const [done, setDone] = useState(false);
-  return <button type="button" className="sh-crash-alt" onClick={() => { void navigator.clipboard?.writeText(text).then(() => setDone(true), () => undefined); }}>{done ? APP_CRASH.copied : APP_CRASH.copy}</button>;
+  return <Button kind="text" className="sh-crash-alt" onClick={() => { void navigator.clipboard?.writeText(text).then(() => setDone(true), () => undefined); }}>{done ? APP_CRASH.copied : APP_CRASH.copy}</Button>;
 }
 
 /** The fallback card of either layer, and of the engine stopping after the app is up (App.tsx: the same card, words and Reload as the others, never a frozen figure). It fades in (shell.css `.sh-crash`), never pops. */
@@ -20,8 +21,7 @@ export function CrashCard({ layer, message, onReload = () => { void reloadKeepin
         <h1>{figure ? APP_CRASH.figureTitle : engine ? APP_CRASH.engineTitle : APP_CRASH.title}</h1>
         <p>{figure ? APP_CRASH.figureBody : engine ? APP_CRASH.engineBody : APP_CRASH.body}</p>
         <p className="sh-nogl-why selectable">{message}</p>
-        <button type="button" onClick={onReload}>{APP_CRASH.reload}</button>{' '}
-        <CopyDetails text={detailsNow(message)} />
+        <ActionRow className="sh-crash-acts"><CopyDetails text={detailsNow(message)} /><Button kind="primary" onClick={onReload}>{APP_CRASH.reload}</Button></ActionRow>
       </div>
     </main>
   );

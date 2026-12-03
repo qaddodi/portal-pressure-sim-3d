@@ -250,7 +250,9 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const axH0 = AXIS_H;
   const text = pal.tok('text'), t2 = pal.tok('text-2'), t3 = pal.tok('text-3'), hair = pal.alpha(pal.tok('text'), 0.1), hair2 = pal.alpha(pal.tok('text'), 0.2);
   const halo = { color: pal.alpha(pal.tok('surface'), 0.92), w: 3.5 };
-  const accent = pal.tok('accent');
+  // (colour roles round 2, his pick A, 3 Dec 2026: stays and medicines are time, so ink; their marks in the second ink,
+  // their words in the text's ink; never the accent, which is what a tap looks like: docs/approved/colour-roles.md)
+  const ink2 = pal.tok('text-2');
   const shapes: Shape[] = [];
   const say = (s: Omit<Extract<Shape, { k: 'text' }>, 'k' | 'size' | 'halo'> & { size?: number; halo?: boolean }): void => { const { halo: h, size, ...rest } = s; shapes.push({ k: 'text', size: size ?? fs, ...(h === false ? {} : { halo }), ...rest }); };
 
@@ -463,7 +465,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   // One clock per view (direction A, owner 2 Dec 2026): the axis has one scale. A window inside one day's time at the bedside counts that day's clock (view.ts bedsideDays);
   // any other window is days (or the hours of a day), and each visit in it stands where it truly is: tinted when it is wide enough to see, and always a bead on the axis.
   // (root cause of "0, 3 min, 3 min, 2:30, Day 0, 1 ... 14, 1/3 scale": minutes were carved into a day axis, so one window mixed two clocks and the words repeated.)
-  const visitTint = pal.alpha(pal.tok('accent'), pal.dark ? 0.18 : 0.11), visitInk = inkOf(pal, 'accent');
+  const visitTint = pal.alpha(ink2, pal.dark ? 0.18 : 0.11), visitInk = pal.tok('text');
   const axWords: AxisWord[] = [];
   const addWord = (s: string, x: number, kind: AxisWord['kind'], prio: number, weight = 400): void => {
     const w = wordW(s, fs, weight);
@@ -476,7 +478,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       if (v.b < x0 || v.a > x1) continue;
       const xa = Math.max(L, X(v.a)), xb = Math.min(W - R, X(v.b)), xm = X((Math.max(x0, v.a) + Math.min(x1, v.b)) / 2);
       if (xb - xa >= 3) shapes.push({ k: 'rect', x: xa, y: y0p, w: xb - xa, h: hh, fill: visitTint });
-      shapes.push({ k: 'circle', cx: xm, cy: bottom + 0.5, r: 4, fill: accent, pen: pen(pal.tok('surface'), 1.5) });
+      shapes.push({ k: 'circle', cx: xm, cy: bottom + 0.5, r: 4, fill: ink2, pen: pen(pal.tok('surface'), 1.5) });
       addWord(lengthWord(v.b - v.a), xm, 'visit', 1, 600);
     }
   }
@@ -503,12 +505,12 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       if ((s.to ?? Infinity) < x0 || s.from > x1) continue;
       const xa = Math.max(L, X(s.from)), xb = s.to == null ? W - R : Math.min(W - R, X(s.to)), open = s.to == null;
       const fadeW = open ? Math.min(220, (xb - xa) * 0.22) : 0;
-      shapes.push({ k: 'rect', x: xa, y: y0 + 15, w: Math.max(2, xb - xa - fadeW), h: 4, r: 2, fill: pal.alpha(accent, 0.8) });
-      for (let k = 0; k < (fadeW > 0 ? 24 : 0); k++) { const fx = xb - fadeW + k * fadeW / 24; shapes.push({ k: 'rect', x: fx, y: y0 + 15, w: fadeW / 24, h: 4, fill: pal.alpha(accent, 0.8 * (1 - (k + 0.5) / 24)) }); }
-      if (X(s.from) >= L) shapes.push({ k: 'line', x1: X(s.from), y1: y0 + 10, x2: X(s.from), y2: y0 + 24, pen: pen(accent, 1.5) });
-      if (s.to != null && X(s.to) <= W - R) shapes.push({ k: 'line', x1: X(s.to), y1: y0 + 10, x2: X(s.to), y2: y0 + 24, pen: pen(accent, 1.5) });
+      shapes.push({ k: 'rect', x: xa, y: y0 + 15, w: Math.max(2, xb - xa - fadeW), h: 4, r: 2, fill: pal.alpha(ink2, 0.8) });
+      for (let k = 0; k < (fadeW > 0 ? 24 : 0); k++) { const fx = xb - fadeW + k * fadeW / 24; shapes.push({ k: 'rect', x: fx, y: y0 + 15, w: fadeW / 24, h: 4, fill: pal.alpha(ink2, 0.8 * (1 - (k + 0.5) / 24)) }); }
+      if (X(s.from) >= L) shapes.push({ k: 'line', x1: X(s.from), y1: y0 + 10, x2: X(s.from), y2: y0 + 24, pen: pen(ink2, 1.5) });
+      if (s.to != null && X(s.to) <= W - R) shapes.push({ k: 'line', x1: X(s.to), y1: y0 + 10, x2: X(s.to), y2: y0 + 24, pen: pen(ink2, 1.5) });
       const tx = Math.max(L + 2, X(s.from) + 5);
-      if (tx >= last) { say({ x: tx, y: y0 + 11, s: m.name, color: inkOf(pal, 'accent'), weight: 600 }); blockText(tx, y0 + 11, measure(m.name, fs, 600)); last = tx + measure(m.name, fs, 600) + 8; }
+      if (tx >= last) { say({ x: tx, y: y0 + 11, s: m.name, color: pal.tok('text'), weight: 600 }); blockText(tx, y0 + 11, measure(m.name, fs, 600)); last = tx + measure(m.name, fs, 600) + 8; }
       if (s.to != null && X(s.to) < W - R - 60 && X(s.to) + 6 > last) { say({ x: X(s.to) + 6, y: y0 + 11, s: 'stopped', color: t3 }); blockText(X(s.to) + 6, y0 + 11, measure('stopped', fs, 400)); }
     }
   });
@@ -757,7 +759,7 @@ export function stripFrame(inp: BigIn, c: ChartCtx, lead: { L: number; R: number
   // each day's time at the bedside is a bead on the strip, where it truly is (the stay strip as the navigator, direction A step 5): the minutes the plot opens into are seen across the stay
   for (const v of bedsideDays(visits)) {
     if (v.b < f0 || v.a > f1) continue;
-    shapes.push({ k: 'circle', cx: X((Math.max(f0, v.a) + Math.min(f1, v.b)) / 2), cy: H - 4, r: 3, fill: pal.tok('accent'), pen: pen(pal.tok('surface'), 1) });
+    shapes.push({ k: 'circle', cx: X((Math.max(f0, v.a) + Math.min(f1, v.b)) / 2), cy: H - 4, r: 3, fill: pal.tok('text-2'), pen: pen(pal.tok('surface'), 1) });
   }
   // the window's frame is never thinner than a finger's sliver: a 10 s window over 120 days is a few thousandths of a pixel, and the frame was lost (STRIP_MIN_PX, about its middle)
   let a = X(inp.win[0]), b = X(inp.win[1]);

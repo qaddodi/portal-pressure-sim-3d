@@ -221,7 +221,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    "delta": "classes",
    "kicker": "After a bleed",
    "site": "sin",
-   "title": "Cyanoacrylate controls the bleeding, a TIPS prevents rebleeding",
+   "title": "Cyanoacrylate stops the bleed, a TIPS prevents the next",
    "line": "EUS-guided coils with cyanoacrylate, or cyanoacrylate alone, control the bleeding. An early TIPS prevents rebleeding: the PPG falls to {ppg} and the fundal varix to {gv}.",
    "notes": "Source: Baveno VIII 5.40, 5.41. Baveno VIII: conventional cyanoacrylate injection and EUS-guided therapy achieve hemostasis about equally well; EUS-guided coils with cyanoacrylate may obliterate more varices and reduce late rebleeding in experienced centers. Embolizing the varix at the same time lowers rebleeding and encephalopathy (AASLD). The model shows why: the fundal varix shrinks only a little, because it drains through its own gastrorenal shunt and fills at a lower pressure than esophageal varices; the shunt competes with the stent for portal flow. Once the PPG is {fact:ppg.lt-12-mmhg} the beta-blocker is not needed. The cost is portal perfusion of the liver, which is why HE follows some shunts.",
    "ask": [
@@ -265,7 +265,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    "delta": "classes",
    "kicker": "After a bleed",
    "site": "sin",
-   "title": "BRTO occludes the shunt retrograde, from the left renal vein",
+   "title": "BRTO occludes the shunt from the left renal vein",
    "line": "When a TIPS is not suitable and the varix drains through a suitable gastrorenal shunt, balloon-occluded retrograde transvenous obliteration (BRTO) closes it from the left renal vein: the varix is obliterated ({gv}), but the PPG rises to {ppg}. Esophageal varices can grow as the PPG rises; repeat endoscopy follows.",
    "notes": "Source: Baveno VIII 5.41; AASLD 45. A balloon occludes the shunt, and sclerosant fills the fundal varix, so the shunt and the varices behind it thrombose. Baveno VIII keeps transvenous obliteration for patients in whom a TIPS is contraindicated, after a team discussion; AASLD 45 lists it with cyanoacrylate and TIPS as a first-line option, prefers retrograde obliteration when a TIPS is contraindicated, and favors it with HE, a MELD-Na >20 or a FIPS >0.92. A TIPS is favored instead with ascites, large esophageal varices or portal vein thrombosis, so for her, with ascites, BRTO is the second choice. The variants occlude the shunt differently: in classic BRTO the balloon stays inflated for hours while the sclerosant sets; plug-assisted retrograde transvenous obliteration (PARTO) leaves a vascular plug and coil-assisted retrograde transvenous obliteration (CARTO) leaves coils in the shunt, so no indwelling balloon is needed. Occluding the shunt can also worsen ascites. In case series esophageal varices worsen in about a third, over months to years; the model shows the end state at once. The buttons compare the shunt open and closed.",
    "ask": [
@@ -366,7 +366,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    "delta": "classes",
    "kicker": "After a bleed",
    "site": "sin",
-   "title": "CARTO packs the shunt with coils, then fills the varix with sclerosant",
+   "title": "CARTO coils the shunt, then fills the varix with sclerosant",
    "line": "Coil-assisted retrograde transvenous obliteration (CARTO) closes the gastrorenal shunt with coils in place of a balloon, and sclerosant fills the varix behind them. The varix is obliterated ({gv}), and the PPG rises to {ppg} as after BRTO.",
    "notes": "Source: AASLD 2024 names CARTO and PARTO as variants of BRTO; the technique is from Yamamoto et al., Cardiovasc Intervent Radiol 2020 (CARTO-II, a retrospective single-centre series), which describes the original CARTO of Lee et al. 2014. Coils are packed into the shunt near the renal vein and stay there; sclerosant is injected into the varix. In the original technique the coils go in first, in place of the balloon, and the sclerosant is injected behind them; in CARTO-II a balloon catheter is still used, and the coils are placed after the sclerosant to keep it from escaping, so the balloon comes out sooner than in classic BRTO, where it can stay up for hours. The figure shows the original order. Coils cost more than a balloon, and the series had no head-to-head comparison with BRTO or PARTO. The model closes the same shunt as BRTO, so the fundal varix and the PPG follow it identically. As with BRTO, ascites can worsen and esophageal varices can grow, so a surveillance endoscopy follows.",
    "ask": [

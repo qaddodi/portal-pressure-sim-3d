@@ -128,7 +128,7 @@ export function IrPane(p: PaneProps) {
       <div className="ir-pane" data-view={view}>
         <div className="ir-head" data-stent={has ? '1' : '0'}>
           <Seg label="IR view" value={view} className="ir-views"
-            options={[{ value: 'measure', label: 'Measure' }, { value: 'tips', label: ids.includes('TIPS') || !ids.length ? 'TIPS' : ids[0]! }]}
+            options={[{ value: 'measure', label: 'Measure' }, { value: 'tips', label: ids.includes('TIPS') || !ids.length ? 'TIPS' : ids[0]!, disabled: !has }]}
             onChange={(v) => { if (v === 'tips' && !has) { useShell.getState().say(NO_STENT_WHY); return; } setView(v); }} />
         </div>
         {view === 'tips' ? <TipsView h={h} /> : <Measure h={h} noteAside={!!p.noteAside} />}

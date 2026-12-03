@@ -11,7 +11,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { FACTS, FACT_KEYS, fact, factPill, factText, factValue, isFactKey } from '../src/clinical/facts.ts';
+import { FACTS, FACT_KEYS, fact, factKeyOf, factPill, factText, factValue, isFactKey } from '../src/clinical/facts.ts';
 import { expandFactText, expandFactsIn } from '../src/clinical/expand.ts';
 import { AG_LOADERS } from '../src/decks/ag/raw.ts';
 import { HP_LOADERS } from '../src/decks/hp/raw.ts';
@@ -85,8 +85,8 @@ test('every {fact:key} in the source names a key, and every key is read somewher
   const used = new Set<string>(), bad: string[] = [];
   for (const f of srcFiles()) {
     const text = readFileSync(new URL(f, root), 'utf8');
-    for (const m of text.matchAll(/\{fact:([\w.-]+)(?:\|pill)?\}/g)) { used.add(m[1]!); if (!isFactKey(m[1]!)) bad.push(`${f}: ${m[1]}`); }
-    for (const m of text.matchAll(/\bfact(?:Text|Value|Pill)?\(\s*'([\w.-]+)'/g)) { used.add(m[1]!); if (!isFactKey(m[1]!)) bad.push(`${f}: ${m[1]}`); }
+    for (const m of text.matchAll(/\{fact:([\w.-]+)(?:\|pill)?\}/g)) { used.add(factKeyOf(m[1]!)); if (!isFactKey(m[1]!)) bad.push(`${f}: ${m[1]}`); }
+    for (const m of text.matchAll(/\bfact(?:Text|Value|Pill)?\(\s*'([\w.-]+)'/g)) { used.add(factKeyOf(m[1]!)); if (!isFactKey(m[1]!)) bad.push(`${f}: ${m[1]}`); }
   }
   assert.deepEqual(bad, [], 'these tokens name no fact');
   assert.deepEqual(FACT_KEYS.filter((k) => !used.has(k) && !FACTS[k].guardedBy), [], 'these facts are read nowhere: a fact in the table is a fact some words print (delete it or use it)');

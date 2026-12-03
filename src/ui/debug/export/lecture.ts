@@ -9,9 +9,14 @@ import { planSlide } from '../../../decks/hp/plan.ts';
 import { camPlan } from '../../../decks/hp/cams.ts';
 import { parseLine } from '../../text/line.ts';
 import { valueText, plainText, type Fp } from '../../text/tokens.ts';
-import { valueText as tableValue } from '../../talk/table-model.ts';
-import { COLS } from '../../deck/from2d/table-marks.js';
+import { tableModel, type Cell, type ResolvedRow, type Fp as TableFp } from '../../talk/table-model.ts';
+import { tilesAt, liveResults, respFp, type TileView, type Fp as TileFp } from '../../cards/tiles-2d.ts';
+import { variantWords, type CompareOpt } from '../../../decks/controls.ts';
+import { chainOf, stepOf, type StepResult } from '../../../decks/hp/numbers.ts';
+import { variantStateOf, replayOf, type Seq, type Picked, type Replay } from '../../talk/variant-state.ts';
+import { bakedById, decodeResults } from '../../charts/baked/store.ts';
 import { TILE } from '../../charts/tiles.generated.ts';
+import { fmt } from '../../charts/fmt.ts';
 import { SITE_TAGS } from '../../cards/card-fields.ts';
 import { UI } from '../../strings.generated.ts';
 import type { BakedDeck } from '../../charts/baked/store.ts';
@@ -35,8 +40,55 @@ export interface LectureInput {
   notes?: boolean;
   /** only these slides (1-based); absent: all */
   only?: readonly number[];
+  /** each slide's compare buttons and the readings each gives (buttonStates below), by slide id; absent: the buttons are listed without their readings */
+  buttons?: Readonly<Record<string, readonly ButtonState[]>>;
 }
 export interface LectureOut { id: string; file: string; markdown: string; wires: { name: string; svg: string }[]; slides: { n: number; id: string; title: string }[]; missing: number; seconds: number }
+
+// ---- each compare button's own state -------------------------------------------------------------------------------------------------------------------------------------------
+// The state each compare button on a slide's words card puts the patient in, worked out in node with the very function the page presses with (talk/variant-state.ts variantStateOf) and the
+// engine core on this thread (charts/baked/make.ts nodeEngine). The lecture export prints every button's words with its own readings and tiles from it, and the prose-token test
+// (tests/prose-tokens.test.ts) expands every button's words in it: before, every button printed the slide's own numbers (review 3 Dec, 01-clinical F5 / H4, 04-slides X9).
+/** One button: its label, the words it brings to the card (the slide's own when it brings none), and the readings after it is pressed (null: it does not move the model). */
+export interface ButtonState { label: string; title: string; line: string; fp: Fp | null; own: boolean }
+
+/** Whether a button moves the model (not a lens, a Doppler gate or an instrument option): controls-run.ts movesModel. */
+export const movesModel = (o: CompareOpt): boolean => o.how !== 'lens' && !o.gate && !o.tool;
+
+/** The deck's chain results whole (snapshots and bases), from its baked file; null when the file is missing or made from other words. */
+export function deckResults(copied: CopiedDeck): StepResult[] | null {
+  return decodeResults(bakedById(copied.id)?.results, chainOf(copied.slides), copied.slides.length);
+}
+
+/** Every slide's buttons and the state each gives, by slide id. `seq` is the engine's sequence (nodeEngine().sequence in node). `want` picks the buttons worth working out
+ *  (a test that reads only some words); the others come back with no state. */
+export async function buttonStates(
+  deck: Deck, copied: CopiedDeck, results: readonly (StepResult | undefined)[], seq: Seq, want: (line: string) => boolean = () => true,
+): Promise<Record<string, ButtonState[]>> {
+  const out: Record<string, ButtonState[]> = {};
+  const cache = new Map<string, Promise<Picked>>();
+  for (let i = 0; i < deck.slides.length; i++) {
+    const slide = deck.slides[i]!, opts = slide.controls?.compare?.opts ?? [];
+    if (!opts.length) continue;
+    const own = results[i];
+    const cs = copied.slides[i];
+    // (a parameter button on a slide that lives days lives them again with its change: controls-run.ts replayAt; every other press is worked out from the slide's own state)
+    const replay: Replay | undefined = i > 0 && cs ? replayOf(stepOf(cs) as Replay['step'], results[i - 1]) : undefined;
+    const rows: ButtonState[] = [];
+    for (const o of opts) {
+      const at = o.slide ? deck.slides.find((s) => s.id === o.slide) ?? null : null;
+      const w = variantWords(slide, o, at);
+      if (!movesModel(o) || !want(w.line)) { rows.push({ label: o.label, title: w.title, line: w.line, fp: null, own: !!o.own }); continue; }
+      const j = o.slide ? deck.slides.findIndex((s) => s.id === o.slide) : i;
+      const ctx = { slideKey: `${deck.id}/${slide.id}`, ...(o.how === 'params' && replay ? { replay } : {}) };
+      const got = await variantStateOf(seq, cache, ctx, o, own, results[j]).catch(() => null);
+      const fp = (got?.state?.fp ?? (o.own || got?.state === null ? own?.fp : null) ?? null) as Fp | null;
+      rows.push({ label: o.label, title: w.title, line: w.line, fp, own: !!o.own });
+    }
+    out[slide.id] = rows;
+  }
+  return out;
+}
 
 const slug = (s: string) => s.replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
 const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\n+/g, ' ');
@@ -54,7 +106,7 @@ export function cardWords(text: string, fp: Fp | null, fpAt: (slideId: string) =
       case 'text': return p.text;
       case 'bold': return `**${p.text}**`;
       case 'term': return `${p.label}`;
-      case 'value': return `**${valueText(p.key, p.at ? fpAt(p.at) : fp, p.decimals === 0)}**`;
+      case 'value': return `**${valueText(p.key, p.at ? fpAt(p.at) : fp, p.decimals === 0, 'prose')}**`;
       case 'cutoff': return p.text.replace(/ /g, ' ');
       case 'literal': return p.text;
       case 'step': return `(${p.n})`;
@@ -91,15 +143,35 @@ const scalarsOf = (o: Record<string, unknown>): string[] => Object.entries(o).fl
   return [];
 });
 
-/** The live controls on the words card, in words: what each does. */
-function controlWords(ctl: Record<string, unknown>, fp: Fp | null, slideFp: (id: string) => Fp | null): string[] {
+/** The tiles as the card prints them (tiles-2d.ts tilesAt: the slide's own tiles, the HVPG-fall tile of a response slide, the PSG beside a stent, "None" for a varix under the floor). */
+function tilesLine(t: readonly TileView[]): string {
+  const unit = (x: TileView) => (x.unit ? (x.pct ? x.unit : ` ${x.unit}`) : '');
+  const value = (x: TileView) => (x.none ? x.word || x.text : `${x.text}${unit(x)}${x.word ? ` (${x.word})` : ''}`);
+  return t.map((x) => `${x.short ?? x.name} ${value(x)}${x.key ? ' (key)' : ''}`).join(' · ');
+}
+
+/** The live controls on the words card, in words: what each does, and for each compare button the words and the readings it brings (its own state, worked out in node: buttonStates). */
+function controlWords(ctl: Record<string, unknown>, results: TileResults, i: number, copiedSlides: readonly CopiedSlide[], buttons: readonly ButtonState[] | undefined,
+  slideFp: (id: string) => Fp | null): string[] {
   const out: string[] = [];
   const cmp = ctl.compare as { opts?: { label?: string; title?: string; line?: string }[]; name?: string } | undefined;
   if (cmp?.opts?.length) {
     const named = cmp.name ? ` (${cmp.name})` : '';
     const labels = cmp.opts.map((o) => `"${o.label ?? '?'}"`).join(', ');
     out.push(`- **Buttons on the words card${named}:** ${labels}; each puts that patient or treatment on the live model and the readings and words change`);
-    for (const o of cmp.opts) if (o.line) out.push(`  - after "${o.label}": ${cardWords(o.line, fp, slideFp).slice(0, 240)}`);
+    if (!buttons) out.push('  - (the readings after each button were not worked out for this export)');
+    for (const b of buttons ?? []) {
+      if (!b.fp) {
+        const o = cmp.opts.find((x) => x.label === b.label), says = !!o && !!(o.line || o.title);
+        const why = o && movesModel(o as CompareOpt) ? 'its readings were not worked out' : 'the model does not move';
+        out.push(`  - after "${b.label}" (${why})${says ? `: ${cardWords(b.line, null, slideFp).slice(0, 240)}` : ''}`);
+        continue;
+      }
+      const t = tilesAt(copiedSlides, liveResults(results, i, b.fp as TileFp), i, false);
+      const speaks = cmp.opts.some((o) => o.title || o.line);
+      out.push(`  - after "${b.label}"${b.own ? ' (the slide\'s own)' : ''}: ${speaks ? cardWords(b.line, b.fp, slideFp).slice(0, 240) : '(the words stay the slide\'s)'}`);
+      if (t?.tiles.length) out.push(`    - tiles: ${tilesLine(t.tiles)}`);
+    }
   }
   const sc = ctl.scales as { own?: string; list?: string[] } | undefined;
   if (sc?.list) out.push(`- **View buttons:** ${sc.list.join(', ')} (opens on ${sc.own ?? sc.list[0]})`);
@@ -109,8 +181,23 @@ function controlWords(ctl: Record<string, unknown>, fp: Fp | null, slideFp: (id:
   return out;
 }
 
+type TileResults = readonly ({ fp: TileFp; params?: unknown } | undefined)[];
+const ARROW: Readonly<Record<number, string>> = { 2: '↑↑', 1: '↑', 0: '•', [-1]: '↓', [-2]: '↓↓' };
+/** A table cell as the card shows it: a blank is the ring (not measurable, or the HVPG after a stent), a compared cell its arrow with the number the hover gives. */
+function cellText(c: Cell): string {
+  switch (c.kind) {
+    case 'blank': return '○';
+    case 'pend': return '…';
+    case 'wave': return '(waveform)';
+    case 'removed': case 'none': return c.text;
+    case 'ref': return c.text;
+    default: return `${ARROW[c.arrow] ?? ''} ${c.text}`.trim();
+  }
+}
+
 /** The data card of a slide, as lines: the instrument, the tiles with their readings, the table. */
-function dataCard(s: Slide, c: CopiedSlide, fps: (Fp | null)[], i: number, deck: Deck, baked: BakedDeck | null, slideFp: (id: string) => Fp | null): string[] {
+function dataCard(s: Slide, c: CopiedSlide, fps: (Fp | null)[], i: number, deck: Deck, copied: CopiedDeck, results: TileResults, baked: BakedDeck | null, slideFp: (id: string) => Fp | null,
+  buttons: readonly ButtonState[] | undefined): string[] {
   const out: string[] = [];
   const fp = fps[i] ?? null;
   const tool = c.tool as Record<string, unknown> | null | undefined;
@@ -129,32 +216,45 @@ function dataCard(s: Slide, c: CopiedSlide, fps: (Fp | null)[], i: number, deck:
     if (sc.length) out.push(`  - settings: ${sc.slice(0, 10).join('; ')}`);
   }
   if (s.visual === 'table' && s.table) {
-    const t = s.table, cols = t.cols ?? ['pv', 'whvp', 'fhvp', 'ivc', 'ra', 'hvpg', 'ppg'];
-    out.push(`- **Summary table** (${t.of.length} patients${t.asc ? ', with the ascites pair' : ''}; one row per patient, one column per reading):`, '');
-    out.push(`  | ${[t.rowHead ?? 'Patient', ...cols.map((k) => (COLS as Record<string, string>)[k] ?? TILE[k]?.n ?? TILE[k]?.t ?? k)].join(' | ')} |`, `  |${' --- |'.repeat(cols.length + 1)}`);
-    t.of.forEach((row, ri) => {
+    // (the card's own model (talk/table-model.ts): the same blanks, rings, arrows, SAAG and protein pair and legend; and only this slide's share of the rows, `window`, as TableCard shows it)
+    const t = s.table;
+    const rows: ResolvedRow[] = t.of.map((row, ri) => {
       const spec = typeof row === 'string' ? { id: row } : row;
-      const own = spec.id ? slideFp(spec.id) : (baked?.tables?.[s.id]?.[ri] ?? null);
-      const named = spec.id ? deck.slides.find((x) => x.id === spec.id) : null;
-      const label = spec.title ?? spec.key ?? named?.title ?? spec.id ?? spec.preset ?? `row ${ri + 1}`;
-      const show = (k: string): string => {
-        if (k === 'wave') return '(waveform)';
-        if (!own) return '…';
-        return k === 'res' ? tableValue(k, own as Parameters<typeof tableValue>[1]) : valueText(k, own as Fp);
-      };
-      out.push(`  | ${[cell(label), ...cols.map(show)].join(' | ')} |`);
+      const at = spec.id ? deck.slides.findIndex((x) => x.id === spec.id) : -1, named = at >= 0 ? deck.slides[at] : null;
+      const f = (spec.id ? slideFp(spec.id) : (baked?.tables?.[s.id]?.[ri] ?? null)) as TableFp | null;
+      return { spec, i: at >= 0 ? at + 1 : -1, f, title: spec.title ?? named?.title ?? '', kicker: spec.kicker ?? named?.kicker ?? '' };
     });
-    if (t.note) out.push('', `  note: ${cardWords(([] as string[]).concat(t.note).join(' '), fp, slideFp)}`);
+    const m = tableModel(t, rows, (id) => slideFp(id) as TableFp | null);
+    const win = t.window, shown = win ? m.rows.slice(win[0], win[1]) : m.rows;
+    const share = win ? `; this slide shows rows ${win[0] + 1} to ${Math.min(win[1], m.rows.length)} of ${m.rows.length}` : '';
+    out.push(`- **Summary table** (${shown.length} patient${shown.length === 1 ? '' : 's'}${m.ascCols ? ', with the SAAG and protein pair' : ''}${share}):`, '');
+    const heads = [m.rowHead, ...m.cols.map((col) => col.label)];
+    out.push(`  | ${heads.map(cell).join(' | ')} |`, `  |${' --- |'.repeat(heads.length)}`);
+    for (const r of shown) {
+      const cells: string[] = [];
+      // ("No ascites" stands across the SAAG and protein columns it stands for)
+      for (const c of r.cells) { cells.push(cellText(c)); if (c.kind === 'none') cells.push(''); }
+      out.push(`  | ${[cell(`${r.title || r.key}${r.vs ? ` (${r.vs})` : ''}`), ...cells.map(cell)].join(' | ')} |`);
+    }
+    out.push('', `  legend: ${m.legend}`);
+    if (t.note) out.push(`  note: ${cardWords(([] as string[]).concat(t.note).join(' '), fp, slideFp)}`);
   }
-  if (s.tiles) {
-    const keys = s.tiles.keys, hot = new Set(s.tiles.key);
-    const arrows = s.tiles.delta ? ` (change arrows on: ${String(s.tiles.delta)})` : '';
-    const tiles = keys.map((k) => `${TILE[k]?.n ?? TILE[k]?.t ?? k} ${valueText(k, fp)}${hot.has(k) ? ' (key)' : ''}`);
-    out.push(`- **Tiles${arrows}:** ${tiles.join(' · ')}`);
+  if (s.tiles || c.hvpgResp) {
+    // (the tiles as the card prints them: tiles-2d.ts, with the HVPG-fall tile a response slide adds and the PSG beside a stent)
+    const tv = tilesAt(copied.slides, results, i, false);
+    const arrows = s.tiles?.delta ? ` (change arrows on: ${String(s.tiles.delta)})` : '';
+    if (tv?.tiles.length) out.push(`- **Tiles${arrows}:** ${tilesLine(tv.tiles)}`);
+  }
+  if (c.hvpgResp && !tilesAt(copied.slides, results, i, false)?.keys.includes('hvpgFall')) {
+    // (a response slide whose instrument prints the HVPG fall itself, a trial card's "−23%" beside its bar (card-tiles.js shownBy): the export said nothing of it, and a review read "no %-fall")
+    const j = c.hvpgResp === true ? i - 1 : deck.slides.findIndex((x) => x.id === c.hvpgResp);
+    const g = respFp(c, (fp ?? null) as TileFp | null, (j >= 0 ? (fps[j]?.hvpg as number | undefined) : null) ?? null);
+    const fall = g?.hvpgFall != null ? `${fmt(-(g.hvpgFall as number), 0)}% from ${fmt(g.respFrom as number, 1)} mmHg` : null;
+    if (fall) out.push(`- **HVPG fall (printed on the instrument):** ${fall} (a response is a fall of ≥${g!.respCut}%)`);
   }
   if (s.visual && s.visual !== 'table') out.push(`- **Visual:** \`${s.visual}\`, the data card carries this slide`);
   if (s.scores) out.push(`- **Liver-function card:** ${Object.entries(s.scores).map(([k, v]) => `${k} ${v}`).join(', ')}`);
-  if (s.controls) out.push(...controlWords(s.controls as Record<string, unknown>, fp, slideFp));
+  if (s.controls) out.push(...controlWords(s.controls as Record<string, unknown>, results, i, copied.slides, buttons, slideFp));
   if (!out.length) out.push('- (no data card: the figure has the room)');
   return out;
 }
@@ -240,6 +340,7 @@ export function lectureOf(inp: LectureInput, clockMs: () => number): LectureOut 
   const byId = new Map(deck.slides.map((s, i) => [s.id, i]));
   const slideFp = (id: string): Fp | null => { const j = byId.get(id); return j == null ? null : fps[j] ?? null; };
   const missing = fps.filter((f) => !f).length;
+  const results: TileResults = deck.slides.map((_, i) => { const st = inp.states?.[i]; return st?.fp ? { fp: st.fp as TileFp, params: st.params } : undefined; });
   const whole = (camPlan('fit') as { shot: { half: [number, number] } }).shot;
   const md: string[] = [];
   const wires: { name: string; svg: string }[] = [];
@@ -295,7 +396,7 @@ export function lectureOf(inp: LectureInput, clockMs: () => number): LectureOut 
     if (s.causes) md.push(`${s.causesHead ?? 'Causes'}: ${s.causes.join('; ')}`, '');
     if (s.caveat) md.push(`Caveat: ${s.caveat}`, '');
     if (s.cite) md.push(`Source line: ${s.cite}`, '');
-    md.push('### Card 2: the data', '', ...dataCard(s, c, fps, i, deck, inp.baked, slideFp), '');
+    md.push('### Card 2: the data', '', ...dataCard(s, c, fps, i, deck, copied, results, inp.baked, slideFp, inp.buttons?.[s.id]), '');
     md.push('### Figure', '');
     if (!body3d) {
       const cam = plan.scene.lobuleCam ? `, camera \`${plan.scene.lobuleCam}\`` : '';

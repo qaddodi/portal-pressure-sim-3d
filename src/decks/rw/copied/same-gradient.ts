@@ -192,7 +192,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
    "caseQ": "His HVPG is the same. What will his PPG be?",
    "kicker": "Collaterals",
    "site": "sin",
-   "title": "A large splenorenal shunt puts the PPG at the HVPG and reverses flow",
+   "title": "A splenorenal shunt brings the PPG down to the HVPG",
    "line": "The shunt carries the portal blood away from the liver. The PPG is {ppg}, level with the HVPG, and the portal flow is {pvFlow}: hepatofugal.",
    "notes": "A large spontaneous splenorenal shunt, as in end-stage cirrhosis, decompresses the portal vein: the blood leaves through the shunt, the portal vein drains the sinusoids, and the portal pressure is set by them. The catheter cannot see any of this. Imaging does: AASLD 2024 statement 6 counts portosystemic collaterals or hepatofugal flow on imaging as enough to diagnose CSPH, with or without an HVPG. The colors on the figure show the direction of flow: the usual direction in teal, reversed flow in orange.",
    "ask": [
@@ -221,7 +221,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
    "delta": "ref",
    "kicker": "Collaterals",
    "site": "sin",
-   "title": "The shunt decompresses varices, spares platelets, cuts portal perfusion",
+   "title": "The shunt decompresses varices but cuts liver perfusion",
    "line": "The varices are {varix} and the platelets {plt}, better than in the first man. The liver gets {liver} of its normal flow, and the model's HE risk (0 to 1) is in its high range.",
    "notes": "In the model the shunt lowers the portal vein pressure, so the spleen is smaller. Those are the markers a clinic watches, and here they flatter him. The model's encephalopathy index, built from the shunt fraction and the hepatic blood flow, is the highest of the four: it is the model's index, not a clinical score. The overt encephalopathy in the case is the clue that a catheter reading would not give.",
    "ask": [
@@ -252,7 +252,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
     }
    ],
    "kicker": "Side by side",
-   "title": "Four patients share one HVPG but differ in pressure from gut to heart",
+   "title": "Four patients, one HVPG, four pressure profiles",
    "notes": "Read each ladder from the gut at the left to the right atrium at the right. The HVPG bracket, the drop between the wedged and the free hepatic vein positions, is the same size in all four. What differs is the pressure upstream of it: highest in the man with resistance in the portal tracts, a little above the reference in the man with a high inflow, and lowest in the man whose portal blood leaves through the shunt.",
    "ask": [
     "Which part of the ladder does the HVPG read?",
