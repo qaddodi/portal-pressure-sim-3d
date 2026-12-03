@@ -111,5 +111,7 @@ export const headOf = (r: { kicker?: string }) => (r.kicker || '').replace('Intr
  *  four stood under it, so the rows had two heights). Each cell measures whether its own cause fits beside its site (2D's causeFit);
  *  the grid has one answer for all of them: when any cell must stack, every cell stacks. natural: each cell's own verdict, true for "under". */
 export const headsStack = (natural: readonly boolean[]): boolean => natural.some(Boolean);
+/** The six causes are one size: the least any cell's own fit needs (a cell that has not measured yet says nothing). */
+export const causeSizeOf = (own: number, others: readonly number[]): number => Math.min(own, ...others.filter((n) => n > 0));
 /** What a cell's head tells its grid when the grid's verdict changes, so the cells that measured before it measure once more. */
 export const HEADS_EVENT = 'pz-heads';

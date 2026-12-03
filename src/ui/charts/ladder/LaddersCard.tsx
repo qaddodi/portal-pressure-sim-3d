@@ -8,8 +8,9 @@ import { chartScale } from '../profile/model.ts';
 import { ensureStates } from '../../../decks/hp/calc.ts';
 import { bakedLadders, ladderData, type LadderData } from './data.ts';
 import { namesFrame, stripFrame } from './frame.ts';
-import { causeFit, headOf, headsStack, HEADS_EVENT, pillReadings, stripLabel, type Fp, type LadderRow, type OfRow } from './model.ts';
+import { causeFit, headOf, causeSizeOf, headsStack, HEADS_EVENT, pillReadings, stripLabel, type Fp, type LadderRow, type OfRow } from './model.ts';
 import { observeThenFit } from '../../layout/fit-later.ts';
+import { NOT_MEASURABLE } from '../../../engine/hv-flag.ts';
 import { readMetric } from '../../layout-snap.ts';
 import { carrierZoomOf, scaleOf } from '../fit.ts';
 import '../charts.css';
@@ -47,12 +48,17 @@ function CellHead({ r }: { r: LadderRow }) {
       const all = grid ? Array.from(grid.querySelectorAll<HTMLElement>('.pz-cell-k')).map((h) => h.dataset.fit === 'under') : [f.under];
       const stack = headsStack(all);
       if (stack) f = { ...causeFit(fs, tt.offsetWidth, row.clientWidth - 1, 12 / z), under: true };
+      // (The six causes are one size: the smallest any of them needs, so "Sinusoidal obstruction syndrome" is not set smaller than the other five. Each writes its own size; the grid takes the least.)
+      row.dataset.size = f.size.toFixed(2);
+      const sizes = grid ? Array.from(grid.querySelectorAll<HTMLElement>('.pz-cell-k')).map((h) => parseFloat(h.dataset.size ?? '')).filter((n) => n > 0) : [f.size];
+      const one = causeSizeOf(f.size, sizes);
       // (Applied to the DOM here, as 2D does, never through React state: this pass strips the size and the class first, and a state that came out the same would leave them stripped.)
-      if (f.size !== fs) tt.style.fontSize = `${f.size.toFixed(2)}px`;
+      if (one !== fs) tt.style.fontSize = `${one.toFixed(2)}px`;
       row.classList.toggle('under', f.under);
       // (A neighbour that has already measured is told when the grid's rule changes under it: it measures again, once.)
-      if (grid && grid.dataset.heads !== (stack ? 'under' : 'beside')) {
-        grid.dataset.heads = stack ? 'under' : 'beside';
+      const cause = `${stack ? 'under' : 'beside'}|${one.toFixed(2)}`;
+      if (grid && grid.dataset.heads !== cause) {
+        grid.dataset.heads = cause;
         grid.dispatchEvent(new Event(HEADS_EVENT));
       }
     };
@@ -66,7 +72,10 @@ function CellHead({ r }: { r: LadderRow }) {
     <div ref={k} className="pz-cell-k">
       <div ref={tag} className="pz-kick" data-site={r.site || 'none'}>{headOf(r)}</div>
       <div ref={t} className="pz-cell-t">{r.name}</div>
-      <div ref={pills} className="pz-gpills">{pl.map((q) => <span key={q.k} className="pz-gpill" data-k={q.k} data-rate={q.rate}><span className="k">{q.name} </span>{q.v}</span>)}</div>
+      <div ref={pills} className="pz-gpills">{pl.map((q) => {
+        const gone = q.v === NOT_MEASURABLE;   // (one short word on every size: the long one wrapped the Budd–Chiari case's head onto a line of its own on a phone)
+        return <span key={q.k} className="pz-gpill" data-k={q.k} data-rate={q.rate} title={gone ? q.v : undefined}><span className="k">{q.name} </span>{gone ? 'n/a' : q.v}</span>;
+      })}</div>
     </div>
   );
 }
