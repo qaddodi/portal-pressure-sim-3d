@@ -43,16 +43,19 @@ test('a frame runs only the steps its budget allows: with every clock read costi
     for (let f = 0; f < 2000 && shapes.step(16); f++);   // (everything settles at rest first)
     const item = items.find((it) => it.v.id === 'C4')!;
     item.shown = 1; item.strandsOn = true;
-    let most = 0, frames = 0;
+    let most = 0, mostUnits = 0, frames = 0;
     for (let f = 0; f < 3000; f++) {
-      const s0 = shapes.stats.slices;
+      const s0 = shapes.stats.slices, b0 = shapes.stats.blends;
       const moving = shapes.step(16);
       most = Math.max(most, shapes.stats.slices - s0);
+      mostUnits = Math.max(mostUnits, shapes.stats.slices - s0 + shapes.stats.blends - b0);
       frames++;
       if (!moving && f > 5) break;
     }
     assert.ok(reads > 0);
     assert.equal(most, 1, 'one step (one strand, the merge, or a plan step) in a frame, however many vessels wait');
+    // (the blend of the key frames, the lerp, is a unit of work too: a frame that ran a plan step and then the lerp of a coil of four strands was 25 to 33 ms in node, 81 to 187 ms in an iPhone's ?perf)
+    assert.equal(mostUnits, 1, 'one unit of work in a frame: a step or a lerp, never a step and the lerp');
     assert.ok(frames > 10, `the growth took ${frames} frames of one step each`);
     assert.equal(shapes.step(16), false, 'settled: nothing waits');
     const live = (scene.vesselObject('C4') as unknown as { toonMesh: { geometry: { getAttribute(n: string): { array: Float32Array } } } }).toonMesh.geometry.getAttribute('position').array;

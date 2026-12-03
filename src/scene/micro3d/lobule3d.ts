@@ -245,7 +245,7 @@ export class Lobule3D {
   private linesAsked = false;
   /** The thin lines' mesh stands (its program is not in the boot warm-up: the module loads when the plate is first painted):
    *  the scene compiles it then, in the background, so the Lobule's first frame links nothing (iPhone ?perf: 212 ms). */
-  onLines: (() => void) | null = null;
+  onLines: ((mesh: Mesh) => void) | null = null;
   private readonly lineCols = new Map<string, ReturnType<typeof lineColours>>();
   /** The timer that lets the rasters go once the lobule has been out of sight for LOBULE_RELEASE_MS (cancelled when it is seen again). */
   private awayTimer: ReturnType<typeof clock.after> | null = null;
@@ -1103,7 +1103,7 @@ export class Lobule3D {
       const mesh = new Mesh(g, mat);
       mesh.position.z = LZ.marks + 0.0003; mesh.name = 'lobule3d/strand-lines'; mesh.renderOrder = ORDER.lobuleLines;
       this.lineMat = mat; this.lines = mesh; this.syncLines();
-      clock.invalidate('strand-lines'); this.onLines?.();
+      clock.invalidate('strand-lines'); this.onLines?.(mesh);
     });
   }
   /** The thin lines' least width, once a frame: MIN_HALF_PX device px each side, in the plate's local units at the camera's distance (one projected step along the plate's x). */

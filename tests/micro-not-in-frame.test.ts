@@ -22,3 +22,15 @@ test('a frame in Anatomy never builds the lobule vessels while the idle slices a
   assert.equal(scene.microLive, true, 'once primed the frame steps them as before');
   scene.dispose();
 });
+
+test('the Lobule\'s strand lines program is handed to the scene to compile in the background the moment its mesh exists (it is not in the boot warm-up and not yet in the scene graph, 192 ms on its first draw in an iPhone\'s ?perf)', async () => {
+  const scene = new CelScene();
+  const got: { name: string; mat: string }[] = [];
+  scene.onLateProgram = (o) => { const m = o as unknown as { name: string; material: { name: string } }; got.push({ name: m.name, mat: m.material.name }); };
+  let guard = 0; while (!scene.microPrimedNow && guard++ < 5000) scene.microStep();
+  // (no worker or canvas in node, so the lines are handed in as the worker hands them: two empty arrays)
+  (scene.micro!.lobule as unknown as { installLines(b: { data: Float32Array; index: Uint32Array }): void }).installLines({ data: new Float32Array(0), index: new Uint32Array(0) });
+  for (let i = 0; i < 50 && !got.length; i++) await new Promise((r) => setImmediate(r));
+  assert.deepEqual(got, [{ name: 'lobule3d/strand-lines', mat: 'lobule strand lines' }]);
+  scene.dispose();
+});

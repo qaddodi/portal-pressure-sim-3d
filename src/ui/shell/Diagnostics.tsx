@@ -3,12 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { clock } from '../../clock/frame.ts';
 import { useSettings } from '../../state/settings.ts';
-import { resolveLook } from '../../looks/looks.ts';
-import { perfReport } from '../perf/report.ts';
+import { perfText } from '../perf/text.ts';
 import { Button } from '../surface/Button.tsx';
-import { bootDigest } from '../../boot/digest.ts';
 
-const report = () => perfReport(clock.stats(), { ua: navigator.userAgent, dpr: devicePixelRatio, size: `${innerWidth}×${innerHeight}`, look: resolveLook(useSettings.getState().look, matchMedia('(prefers-color-scheme: dark)').matches), hash: String(import.meta.env.VITE_BUILD ?? 'dev'), boot: bootDigest() });
+const report = perfText;
 
 /** Puts the text on the clipboard (the app's text is not selectable, so a Copy button is the only way out). Called straight from the tap, so Safari allows it. */
 export async function copyText(t: string): Promise<boolean> {

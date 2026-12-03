@@ -30,7 +30,7 @@ export const microPart = scenePart<CelScene>()({
     // preparation goes on when it is in)
     lobule.onWeldProgress = (k) => { if (lobule.weldsWait) this.holdCue?.progress?.(k); };
     lobule.onWeldsSettled = () => { this.holdCue?.progress?.(null); this.resumeMicro(); };
-    lobule.onLines = () => this.onLateProgram?.();
+    lobule.onLines = (mesh) => this.onLateProgram?.(mesh);
     lobule.onPlateIn = () => this.resumeMicro();   // (the worker's first plate came back: the priming that stood down for it goes on)
     if (this.weldsWanted) lobule.wantWelds();
     if (this.microDpr) lobule.setDpr(this.microDpr);

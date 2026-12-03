@@ -203,13 +203,20 @@ export class ShapeTracks {
     // (at a key itself only that frame is needed: the other is the same one)
     const a = kf.a ?? kf.b!, b = kf.b ?? kf.a!;
     // the pair's first blend scans every vertex of both frames (20 ms for a vessel of four strands): worked out within the budget too, the vessel holds its shape the frame it waits
+    // (each unit of work is one step of the frame's budget: once the frame has spent it, the plan and the lerp wait for the next frame,
+    //  so a frame is never a key frame's strand AND the plan AND the lerp: 25 to 33 ms in node for a collateral of four strands,
+    //  the 81 to 187 ms "camera" frames in an iPhone's ?perf as the collaterals grew by the day. `sliced` is set by the first unit, which always runs)
+    const spent = (): boolean => this.sliced && clock.now() >= deadline;
     if (!it.obj.hasLerpPlan(a, b)) {
+      if (spent()) return false;
       kf.plan ??= { steps: it.obj.lerpPlanSteps(a, b) };
       const plan = this.pump(kf.plan, deadline);
       if (!plan) return false;
       kf.plan = null; it.obj.holdLerpPlan(plan);
     }
+    if (spent()) return false;
     it.obj.reshapeLerp(a, b, kf.a && kf.b ? t : 0);
+    this.sliced = true;
     this.stats.blends++;
     return true;
   }
