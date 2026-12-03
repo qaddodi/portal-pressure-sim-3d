@@ -113,7 +113,8 @@ test('every Tests pane declares how it meets the sheet\'s height: a minimum, or 
 //  the scope's head, screen, figures and action at its 100 px disc since the one instrument layout, 3 Dec.)
 // (Ascites since the one instrument layout, 3 Dec 2026: four settings rows and Drain under the belly, 525 px with its head at the belly's floor; where Half's cap is under it the rows tighten (495)
 //  and then their small lines step aside (482), so the 390 and 393 px phones hold it at Half and Full while a case's bar is up. Only the 375x667 keeps that least and scrolls, at every phase,
-//  tests/abdomen-own-look.test.ts)
+//  tests/abdomen-own-look.test.ts. Since Mohammad's ruling of 3 Dec 2026 (the gauge returns, the belly bigger) the steps are taken to keep the belly at its size beside the dial first, and Half
+//  grows to hold it as far as its cap allows: the belly gives way only after them.)
 // (IR, in the one instrument layout (docs/approved/instrument-layout.md), needs 507 px with its head: it scrolls on a 375x667 phone, and on the older 390 and 393 px phones while a case
 //  plays (Full 518 and 514); the iPhone 18 Pro and Pro Max, the phones it is built for, hold it in every phase.)
 const SCROLLS: Record<string, string[]> = {
@@ -130,7 +131,10 @@ test('no pane clips at the Half stop: it fits, or it keeps its least and scrolls
         const { place, noteAside, tight, scrollMin } = fitPlace(vp, d, { sheetSize: 0 }, pane, 'liver');
         const base = testsPlace(vp, d, { sheetSize: 0 }), cap = Math.max(base.stops![0], base.stops![1] - FULL_CLEAR);
         const need = HEAD_H + paneNeed(pane, { w: vp.w, h: vp.h, organ: 'liver', note: !noteAside, tight }), tag = `${pane} ${phase} ${vp.w}x${vp.h}`;
-        assert.equal(place.rect.h, Math.min(Math.max(base.stops![0], need), cap), `${tag}: Half is the share, grown to the minimum, within the cap`);
+        // (grown to the minimum, or for a pane that wants its picture larger than its floor (Ascites' belly, pane-need.ts `want`), to that, as far as the cap allows)
+        const want = resolveNeed(pane, { w: vp.w, h: vp.h, organ: 'liver' }, base.stops![0], base.stops![1], HEAD_H).needH;
+        assert.ok(want === 0 || want >= need, `${tag}: the want is never under the least`);
+        assert.equal(place.rect.h, Math.min(Math.max(base.stops![0], need, want), cap), `${tag}: Half is the share, grown to the minimum (or the want), within the cap`);
         assert.ok(place.rect.h <= place.stops![1] - FULL_CLEAR || place.rect.h === base.stops![0], `${tag}: Half stays under Full`);
         // the rule: a pane either fits (nothing to scroll) or says how tall it keeps (--pane-min, the pane scrolls in the card); never neither
         const fits = place.rect.h >= need;

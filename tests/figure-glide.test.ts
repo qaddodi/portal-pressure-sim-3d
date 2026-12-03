@@ -44,7 +44,9 @@ test('every box a Tests pane draws its picture in is one the glide eases', () =>
   for (const b of boxes) assert.ok(inSel.has(b), `${b} is a figure box of a pane and is in FIGURES`);
   // (any other `*-box` a pane draws a picture in must be added here and to FIGURES: a new figure box that is not eased snaps again)
   const others = new Set<string>();
-  for (const f of walk('src/ui/tests')) for (const m of read(f).matchAll(/className="([^"]*)"/g)) for (const c of m[1]!.split(/\s+/)) if (/-box$/.test(c) && !/^chart-box$/.test(c) && !/^(fibroscan|hvpg|dop|wall|svg-gl)/.test(c)) others.add(c);
+  // (a box the pane marks data-figure, the belly's dial, is in FIGURES by that mark)
+  for (const f of walk('src/ui/tests')) for (const m of read(f).matchAll(/className="([^"]*)"( data-figure="")?/g)) for (const c of m[1]!.split(/\s+/)) if (!m[2] && /-box$/.test(c) && !/^chart-box$/.test(c) && !/^(fibroscan|hvpg|dop|wall|svg-gl)/.test(c)) others.add(c);
+  assert.match(read('src/ui/tests/abdomen/AbdomenPane.tsx'), /className="ab-dial-box svg-gl-box" data-figure=""/, 'the belly\'s dial is eased with the card');
   assert.deepEqual([...others], [], 'no other picture box in a pane');
 });
 

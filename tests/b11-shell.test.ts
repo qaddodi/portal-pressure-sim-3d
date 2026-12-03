@@ -119,8 +119,9 @@ test('the layer builds the card the 2D dock does: the divider, the grab handle, 
 });
 
 test('lazy instruments: a tab for one still on its way waits for it; the ones built in are never waited for', () => {
-  assert.equal(need('readouts'), null); assert.equal(need('abdomen'), null);
-  assert.deepEqual(TABS.filter((id) => !['readouts', 'abdomen'].includes(id)), ['profile', 'hvpg', 'doppler', 'endoscopy', 'fibroscan', 'trials']);
+  // (Ascites is lazy since its pressure dial is a chart again, Mohammad 3 Dec 2026: the charts' code is not in the boot entry)
+  assert.equal(need('readouts'), null);
+  assert.deepEqual(TABS.filter((id) => !['readouts'].includes(id)), ['profile', 'hvpg', 'doppler', 'endoscopy', 'abdomen', 'fibroscan', 'trials']);
 });
 
 // ── stand-in elements and touches ──

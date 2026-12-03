@@ -1,0 +1,14 @@
+# Ascites test card (Tests > Ascites, 3 Dec 2026)
+
+Ruling by Mohammad, 3 Dec 2026, in his words: "the size of the belly in the ascites test card ... need it bigger, it looked better earlier with the gauge for IAP".
+
+Traits (keep every one):
+- The IAP gauge (the pressure dial) stands beside the belly, hugging its left side, as tall as the belly, the belly centred on the screen. It is the dial as it was before the one instrument layout: the same drawing (`dialFrame`), the same data (the intra-abdominal pressure, its 12 and 20 mmHg marks and bands), the knob easing round the ring, the same tip.
+- The belly is at least as large as it stood beside the dial before the layout: 45.5 % of the instrument's width less 14 px (149 px on an iPhone 18 Pro, 166 on a Pro Max, 199 on a Mac's card), as far as the card's height allows. Where the sheet is short, the rows tighten and their small lines step aside first; the belly gives way last.
+- The figures are SAAG | Fluid protein, Fluid albumin; the IAP is the gauge's, not a figure row. The slim IAP bar does not return.
+- Every other part of the one layout stays: the settings rows (Serum albumin, Diuretics, Volume to drain, Albumin), Drain the one primary, the pane's one sheet `src/ui/tests/abdomen/abdomen.css`.
+
+Rejected: the pane as first built in the one layout (3 Dec 2026), with the dial and the slim bar gone, the IAP as a figure row and the belly at 124 px on a phone (170 on a Mac). The line "The Ascites pressure dial and its slim IAP bar go" in `instrument-layout.md` is superseded.
+
+Built: `src/ui/tests/abdomen/` (AbdomenPane.tsx, model.ts, abdomen.css), `src/ui/tests/pane-need.ts` (`abBellyWant`, `NEEDS.abdomen.want`, `resolveNeed`). Details and sizes: `instrument-layout.md`, "Mohammad's ruling (3 Dec 2026)".
+Tests: `tests/abdomen-own-look.test.ts`, `tests/b11-abdomen.test.ts`, `tests/sheet-content-fits.test.ts`, `tests/sheet-detents.test.ts` with `tests/fixtures/tests-sheet-stops.json`.

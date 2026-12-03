@@ -45,7 +45,12 @@ export function fibroLineH(w: number, organ: 'liver' | 'spleen'): number {
 
 /** How a pane meets the sheet's height. 'fixed': its content has a least height (a picture at its floor and the rows that stand round it) and Half grows to hold it. 'scrolls': the pane is a list that
  *  scrolls inside the card by 2D's own rule (`.dock-pane { overflow: hidden auto }`), so it never clips: it needs no more than its head. */
-export type PaneFit = { kind: 'fixed'; body: (i: NeedIn) => number } | { kind: 'scrolls'; why: string };
+export type PaneFit = {
+  kind: 'fixed'; body: (i: NeedIn) => number;
+  /** the body with its picture at the size the pane wants (Ascites: the belly as large as it stood beside the dial), where that is more than its floor: resolveNeed takes the pane's steps to keep it
+   *  before the picture gives way, and grows Half to hold it as far as Half may */
+  want?: (i: NeedIn) => number;
+} | { kind: 'scrolls'; why: string };
 
 /** The picture's floor in every pane that flexes one: 2D's phone-sheet rule `.chart-box { flex: 1 1 0; min-height: 130px }` (app-08-cards.css, the @container ws block). */
 export const CHART_MIN = 130;
@@ -82,12 +87,20 @@ const irFigs = (w: number) => (w < 460 ? 4 : 2) * IR.fig;
  *  the tap size and the gaps to 8 px (`tight`), and then the rows' small lines step aside (`note`), the doses with them: never the belly's floor, a figure, a row or the type.
  *  On touch --hit is 44. */
 const AB = { belly: 96, figs: 48, hit: 44, gap: 12, tightGap: 8 } as const;
-function abdomenBody(i: NeedIn): number {
+/** The belly's size beside the dial (abdomen.css --ab-want: 45.5 % of the instrument's width less 14 px, the share that leaves the pressure dial its room at the belly's left, as
+ *  before the one layout;
+ *  Mohammad, 3 Dec 2026: "need it bigger, it looked better earlier with the gauge for IAP"), capped at 250 px on an iPad's sheet (640 px or wider) and 340 below. The instrument is the sheet's width
+ *  (the screen less its 8 px margins on a phone, 70 % of an upright iPad) less the dock pane's 14 px sides. */
+export function abBellyWant(w: number): number {
+  const sheet = w > 600 ? Math.round(w * 0.7) : w - 16, inst = sheet - 2 * 14;
+  return Math.max(AB.belly, Math.min(inst >= 640 ? 250 : 340, Math.floor(0.455 * inst - 14)));
+}
+function abdomenBody(i: NeedIn, belly: number = AB.belly): number {
   const wide = i.w > 600, tight = !!i.tight, hit = AB.hit;
   const row = tight ? hit : hit + (wide ? 10 : 6);
   // (the Diuretics row's doses on two lines: 57 px on a phone; one line on an iPad's sheet, inside the row)
   const two = wide || !i.note ? 0 : 57 - row;
-  return AROUND.pad + AB.belly + 2 * (wide ? 16 : 8) + AB.figs + 4 * row + two + hit + 3 * (tight ? AB.tightGap : AB.gap);
+  return AROUND.pad + belly + 2 * (wide ? 16 : 8) + AB.figs + 4 * row + two + hit + 3 * (tight ? AB.tightGap : AB.gap);
 }
 
 /** The least each pane's content needs, one entry per Tests pane (tests/sheet-content-fits.test.ts fails for a pane with none). */
@@ -100,7 +113,7 @@ export const NEEDS: Record<PaneId, PaneFit> = {
   // the head, the screen with the disc at its floor, the figures, the action (the disc gives way, never the rows: endo.css)
   endoscopy: { kind: 'fixed', body: () => AROUND.pad + ROW.scopeHead + ROW.scopeScreen + SCOPE_MIN + ROW.partGap + ROW.figures + ROW.partGap + ROW.buttons },
   // the belly at its floor, the figures, the four settings rows and Drain; the rows tighten, then their small lines step aside, where the sheet has no room
-  abdomen: { kind: 'fixed', body: abdomenBody },
+  abdomen: { kind: 'fixed', body: (i) => abdomenBody(i), want: (i) => abdomenBody(i, abBellyWant(i.w)) },
   // the map at its floor over the stiffness bar's words (the bar draws no note), and the line under the bar where there is room for it (docs/approved/instrument-layout.md, FibroScan)
   fibroscan: { kind: 'fixed', body: (i) => sumAround + FIBRO_MAP_MIN + stiffWordsH(i.w, i.h, i.organ, false) + (i.note ? fibroLineH(i.w, i.organ) : 0) },
   readouts: { kind: 'scrolls', why: 'the tiles are a list of groups that scrolls in the card' },
@@ -112,18 +125,24 @@ export const paneNeed = (pane: PaneId, i: NeedIn): number => { const f = NEEDS[p
 
 /** The need to give the sheet, and the steps the pane takes to meet it, in order, each only while Half, grown as far as it may, cannot hold the pane as it is: its rows tighten to the tap size
  *  (`tight`, a pane with settings rows), then its optional note or small lines step aside (`noteAside`). The pane is held at the first that fits, or at the last. `headH` is the card's head row.
- *  Judged against Half's cap, never the stop the sheet is at, so nothing comes or goes as the sheet is dragged between Half and Full. */
-export function resolveNeed(pane: PaneId, i: Omit<NeedIn, 'note' | 'tight'>, half: number, R: number, headH: number): { needH: number; noteAside: boolean; tight: boolean } {
-  const at = (note: boolean, tight: boolean): number => paneNeed(pane, { ...i, note, tight });
-  const full = at(true, false);
-  if (!full) return { needH: 0, noteAside: false, tight: false };
+ *  A pane that wants its picture larger than its floor (`want`, Ascites' belly) is judged by that: the steps are taken to keep the picture at its size before it gives way, and Half grows to hold
+ *  it as far as its cap allows (never under the pane's least at the step it is held at). Judged against Half's cap, never the stop the sheet is at, so nothing comes or goes as the sheet is dragged
+ *  between Half and Full. */
+export function resolveNeed(pane: PaneId, i: Omit<NeedIn, 'note' | 'tight'>, half: number, R: number, headH: number): { needH: number; leastH: number; noteAside: boolean; tight: boolean } {
+  const f = NEEDS[pane];
+  if (f.kind !== 'fixed') return { needH: 0, leastH: 0, noteAside: false, tight: false };
+  const at = (note: boolean, tight: boolean): number => f.body({ ...i, note, tight });
+  const wants = (note: boolean, tight: boolean): number => Math.max(at(note, tight), f.want?.({ ...i, note, tight }) ?? 0);
   const cap = halfCap(half, R);
-  if (headH + full <= cap) return { needH: headH + full, noteAside: false, tight: false };
-  // (a pane with no rows to tighten, or no note, has that step to skip)
-  const tight = at(true, true) < full, kept = tight ? at(true, true) : full;
-  if (tight && headH + kept <= cap) return { needH: headH + kept, noteAside: false, tight };
-  const without = at(false, tight);
-  return { needH: headH + without, noteAside: without < kept, tight };
+  // (the steps in order; a pane with no rows to tighten, or no note, has that step to skip)
+  const full = at(true, false), tight = at(true, true) < full, kept = tight ? at(true, true) : full;
+  const steps: { note: boolean; tight: boolean }[] = [{ note: true, tight: false }];
+  if (tight) steps.push({ note: true, tight: true });
+  if (at(false, tight) < kept) steps.push({ note: false, tight });
+  for (const s of steps) if (headH + wants(s.note, s.tight) <= cap) return { needH: headH + wants(s.note, s.tight), leastH: headH + at(s.note, s.tight), noteAside: !s.note, tight: s.tight };
+  const last = steps[steps.length - 1]!;
+  const leastH = headH + at(last.note, last.tight);
+  return { needH: Math.max(leastH, Math.min(cap, headH + wants(last.note, last.tight))), leastH, noteAside: !last.note, tight: last.tight };
 }
 
 /** The Tests card's place with the open pane's least content held: the one composition TestsLayer and the tests read. A side card (no Half) is placed as it is.
@@ -134,8 +153,9 @@ export function fitPlace(
 ): { place: TestsPlace; noteAside: boolean; tight: boolean; scrollMin: number } {
   const base = testsPlace(vp, device, o);
   if (base.kind !== 'sheet' || !base.stops) return { place: base, noteAside: false, tight: false, scrollMin: 0 };
-  const { needH, noteAside, tight } = resolveNeed(pane, { w: vp.w, h: vp.h, organ }, base.stops[0], base.stops[1], HEAD_H);
+  const { needH, leastH, noteAside, tight } = resolveNeed(pane, { w: vp.w, h: vp.h, organ }, base.stops[0], base.stops[1], HEAD_H);
   const place = needH ? testsPlace(vp, device, { ...o, needH }) : base;
-  const short = needH > place.rect.h && o.sheetSize !== 2;
-  return { place, noteAside, tight, scrollMin: short ? needH - HEAD_H - AROUND.pad : 0 };
+  // (the pane scrolls only where its least, not the size its picture wants, does not fit: a picture larger than its floor gives way first)
+  const short = leastH > place.rect.h && o.sheetSize !== 2;
+  return { place, noteAside, tight, scrollMin: short ? leastH - HEAD_H - AROUND.pad : 0 };
 }

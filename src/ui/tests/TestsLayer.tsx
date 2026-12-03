@@ -23,7 +23,6 @@ import { steppedPlace } from '../surface/panel-place.ts';
 import { TAB_ICONS } from './copied/dock-words.copied.js';
 import { CompareLine } from './CompareLine.tsx';
 import { ReadoutsPane } from './ReadoutsPane.tsx';
-import { AbdomenPane } from './abdomen/AbdomenPane.tsx';
 import { startFeed } from './feed.ts';
 import { notYet } from '../shell/words.ts';
 import { probeSelected, handOverStent } from './from-orders.ts';
@@ -61,6 +60,7 @@ const IrPane = lazyRetry(() => LOADERS.hvpg().then((m) => ({ default: m.IrPane }
 const DopplerPane = lazyRetry(() => LOADERS.doppler().then((m) => ({ default: m.DopplerPane })));
 const EndoPane = lazyRetry(() => LOADERS.endoscopy().then((m) => ({ default: m.EndoPane })));
 const FibroPane = lazyRetry(() => LOADERS.fibroscan().then((m) => ({ default: m.FibroPane })));
+const AbdomenPane = lazyRetry(() => LOADERS.abdomen().then((m) => ({ default: m.AbdomenPane })));
 const TrialsPane = lazyRetry(() => LOADERS.trials().then((m) => ({ default: m.TrialsPane })));
 
 /** The store's sheet sizes (0 Half, 1 Full, 2 Peek) and the one detent model's names. */
@@ -73,7 +73,7 @@ export interface PaneProps { narrow: boolean; noteAside?: boolean; tight?: boole
 const BUILT: Partial<Record<PaneId, (p: PaneProps) => ReactNode>> = {
   trials: () => <LazyBoundary><TrialsPane /></LazyBoundary>,
   readouts: (p) => <ReadoutsPane narrow={p.narrow} />,
-  abdomen: (p) => <AbdomenPane square={p.square} noteAside={p.noteAside} tight={p.tight} />,
+  abdomen: (p) => <LazyBoundary height={p.plot}><AbdomenPane square={p.square} noteAside={p.noteAside} tight={p.tight} /></LazyBoundary>,
   profile: (p) => <LazyBoundary height={p.plot}><ProfilePane {...p} /></LazyBoundary>,
   hvpg: (p) => <LazyBoundary height={p.plot}><IrPane {...p} /></LazyBoundary>,
   doppler: (p) => <LazyBoundary height={p.plot}><DopplerPane {...p} /></LazyBoundary>,
