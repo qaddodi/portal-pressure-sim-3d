@@ -37,8 +37,12 @@ import { clearProc, setAfter, setProc, useProc } from './procs-state.ts';
 import { setSlidePin } from '../tests/slide/pin.ts';
 import type { CopiedSlide } from '../../decks/hp/types.ts';
 
-/** The camera's glide to a step's shot, and the beat after it lands before the step moves (2D LAND_MS): no step starts with the camera on its way. */
-export const GLIDE_MS = 1100, LAND_MS = 160;
+/**
+ * The beat after a step's glide lands before the step moves (2D LAND_MS): no step starts with the camera on its way.
+ * The glide itself is a guided move, timed by its reach (sceneApi.goToSlide, the one timing table):
+ * a fixed 1100 ms gave a nudge of a few millimetres and a long move the same time (camera audit D4, 3 Dec).
+ */
+export const LAND_MS = 160;
 /** The three short pushes the catheter makes against a blocked vein (stage-cath.js probe): how long they take, how hard (in catheter widths of the vein) and how far (of the route). */
 export const PROBE_MS = 3600;
 
@@ -117,8 +121,7 @@ export function linkProcs(): () => void {
         const sh = tipShot(shot, tip, kind);
         if (!sh) return;
         last.name = shot; last.at = clock.now();
-        sceneApi.goTo(sh, room(), 1100);
-        sceneApi.procedure.pause(GLIDE_MS + LAND_MS);
+        sceneApi.procedure.pause(sceneApi.goToSlide(sh, room()) + LAND_MS);
       }
       sceneApi.follow([tip.x, tip.y, tip.z]);
       return;
@@ -128,8 +131,7 @@ export function linkProcs(): () => void {
     if (!sh) return;
     sceneApi.follow(null);
     last.name = shot; last.at = clock.now();
-    sceneApi.goTo(sh, room(), 1100);
-    sceneApi.procedure.pause(GLIDE_MS + LAND_MS);
+    sceneApi.procedure.pause(sceneApi.goToSlide(sh, room()) + LAND_MS);
   }
 
   /** The card: the step the figure is on (the fill), the step Next navigated to (the ring) and the phase. */
@@ -214,7 +216,8 @@ export function linkProcs(): () => void {
           if ((scope || eus) && !c.hold) useProbes.getState().setEndoscope({ on: false });
         }
         const v = viewNow();
-        if (v && !stays) sceneApi.goTo(v.shot, room());
+        // (home to the slide's own frame is a guided move, like the slide's: the hand's glide made it quicker than the move that brought the slide in, D4)
+        if (v && !stays) sceneApi.goToSlide(v.shot, room());
         onOver(!rewound);
       },
       // (replaced on the figure by another run, a Tests card's for one: this slide's run is over, so its state goes with it; the stopPlay path has already moved `gen` on)

@@ -8,7 +8,7 @@
 // Rules held by tests/deck-overlay.test.ts: every key names a slide that exists; every field is one of OVERLAY_FIELDS; applying the overlay twice changes nothing; a deck that is loaded
 // any other way has no overlay fields at all unless its author wrote them.
 import type { CopiedDeck, CopiedSlide } from './hp/types.ts';
-import { FRAME_FIXES, type FrameFix } from './overlay/frames.ts';
+import { FRAME_FIXES, HOLD, type FrameFix } from './overlay/frames.ts';
 import { SCORES, type SlideScores } from './overlay/scores.ts';
 import type { SplitSlide } from './split-slides.ts';
 import type { Interact } from './interact.ts';
@@ -72,8 +72,23 @@ export function withOverlay(c0: CopiedDeck, cut = true): CopiedDeck {
   for (const [k] of mine) if (!ids.has(k.slice(c.id.length + 1))) throw new Error(`the 3D overlay has an entry for "${k}", and deck "${c.id}" has no such slide`);
   const by = new Map(mine.map(([k, v]) => [k.slice(c.id.length + 1), v] as const));
   // (and last, a slide whose words do not fit its card becomes more slides: overlay.ts)
-  const laid = { ...c, slides: c.slides.map((s): CopiedSlide => (by.has(s.id) ? { ...s, ...by.get(s.id) } : s)) };
+  const laid = { ...c, slides: holdFrames(c.id, c.slides.map((s): CopiedSlide => (by.has(s.id) ? { ...s, ...by.get(s.id) } : s))) };
   return cut ? amendSplitPages(laid) : laid;
+}
+
+/** A slide whose frame is HOLD takes the camera the slide before it shows (its own frame when it has one), in order, so a run of held slides keeps one picture (camera audit item 17). */
+function holdFrames(deck: string, slides: CopiedSlide[]): CopiedSlide[] {
+  const out: CopiedSlide[] = [];
+  for (const s of slides) {
+    const f = s.frame;
+    if (f?.cam === HOLD && s.cam === f.was) {
+      const p = out[out.length - 1];
+      if (!p) throw new Error(`the 3D overlay holds "${deck}/${s.id}" on the slide before it, and it is the first slide`);
+      const own = p.frame && p.cam === p.frame.was ? p.frame : null;
+      out.push({ ...s, frame: { was: f.was, cam: own ? own.cam : p.cam, floor: own ? own.floor : 0 } });
+    } else out.push(s);
+  }
+  return out;
 }
 
 // ---- a slide cut into several (was overlay.ts; kept in this file so the boot entry gains no file, tests/boot-entry.test.ts) -----------------------------------------

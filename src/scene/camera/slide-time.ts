@@ -13,6 +13,28 @@ export const SLIDE_MIN_MS = 800, SLIDE_MAX_MS = 1400;
 /** The most one frame moves a slide's move on, ms (slide-cam.js STEP_MAX, a 20 fps frame): a longer frame pauses the move where it stood instead of landing the next part of it in one jump. */
 export const STEP_MAX = 50;
 
+/**
+ * THE ONE TIMING TABLE (camera audit item 16, 3 Dec): every camera move is one of three kinds, and its time comes from here by kind.
+ * - `guided`: a move the talk makes for the viewer (a slide, a procedure's step, a procedure's end, a time-lapse reached by Back): `slideSpanOf` its reach, 800 to 1400 ms.
+ * - `hand`: a move the viewer asked for (a view button, a fit, a double tap): 480 to 900 ms (`reachMs`).
+ * - a dive (the distance changes by more than DIVE_RATIO) takes the one dive speed's time whatever its kind (dive.ts DIVE_SPEED).
+ * The rig answers `moveMs(kind, shot)`; no caller types a camera time of its own (lint rule `camera-time-copy`).
+ */
+export type MoveKind = 'guided' | 'hand';
+/** The hand's glide for a reach of `d` screens (2D ease.js camMs): 480 ms up to half a screen, then in proportion, at most 900. */
+export const handMsOf = (d: number): number => Math.round(Math.min(CAM_MS_MAX, CAM_MS_MIN * Math.max(1, d / 0.5)));
+/** A move's time by kind for a reach of `d` screens (not a dive). */
+export const moveMsOf = (kind: MoveKind, d: number): number => (kind === 'guided' ? slideSpanOf(d) : handMsOf(d));
+
+/** How far the camera goes on screen from shot `a` to shot `b` (the rig's reach: the pan in screens wide, the zoom with a doubling counting half a screen, combined). */
+export function frameReach(a: Pick<Shot, 'target' | 'half'>, b: Pick<Shot, 'target' | 'half'>): number {
+  const pan = Math.hypot(b.target[0] - a.target[0], b.target[1] - a.target[1]) / Math.max(1e-6, a.half[0] + b.half[0]);
+  const zoom = Math.abs(Math.log(Math.max(1e-6, b.half[0]) / Math.max(1e-6, a.half[0]))) / (2 * Math.LN2);
+  return Math.hypot(pan, zoom);
+}
+/** Two frames nearer than this (a tenth of a screen) are one picture (camera audit D5, 3 Dec): a move that small reads as a twitch, not a change of subject, and took a slide's full 800 ms. */
+export const HOLD_REACH = 0.1;
+
 /** 2D's `slideMs`: a slide's glide for a reach of `d` screens (the pan in screens wide, the zoom with a doubling counting half a screen). */
 export function slideMsOf(d: number): number {
   const knee = (CAM_MS_MAX / CAM_MS_MIN) * 0.5;

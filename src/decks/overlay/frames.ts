@@ -5,6 +5,9 @@ import type { CopiedSlide } from '../hp/types.ts';
 
 /** The camera name that means "the route, framed to the stations the slide labels" (hp/cams.ts routeBox). */
 export const ROUTE_TO_STATIONS = 'route-stations';
+/** The camera name that means "keep the slide before's frame" (camera audit item 17, 3 Dec): a card-subject slide between two on the same subject holds the figure still instead of
+ *  zooming out and back. Resolved when the deck loads (overlay.ts withOverlay), so Next, Back and a jump all land on the same picture. */
+export const HOLD = 'hold';
 
 /** FRAMING RULE F1 (Mohammad, 25 Nov, docs/approved/framing-rules.md): a slide whose copied 2D camera is a whole region but whose subject is a small part of it is framed on that part. Each entry names the slide, the 2D camera it
  *  replaces (so a re-copy that moves the camera is noticed: tests/camera-framing-rules.test.ts), the frame that replaces it, and the context floor (half extent, scene units: no tighter than this, F5). The 2D deck is never edited. */
@@ -66,4 +69,33 @@ Object.assign(FRAME_FIXES, {
   'tips-doppler/fix': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
   'tips-doppler/relation': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
   'encephalopathy/narrow': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
+} satisfies Record<string, FrameFix>);
+// Camera audit (3 Dec 2026, Mohammad: "Do all except projector ... 4. sure whole figure"; /mnt/project-files/reviews/2026-12-03-camera/RECS.md, items by number). Teaching changes: none.
+Object.assign(FRAME_FIXES, {
+  // 1: Budd-Chiari 1, 6 and 7 on the same hepatic-veins-and-caudate frame as 2 to 5 and 9 to 11 (F10: same subject, same frame; the drift of 0.17 down and back is gone)
+  'budd-chiari/bcs': { was: 'hepatic', cam: HV_CAUDATE, floor: CONTEXT_FLOOR },
+  'budd-chiari/stent': { was: 'hepatic', cam: HV_CAUDATE, floor: CONTEXT_FLOOR },
+  'budd-chiari/stent-lumen': { was: 'hepatic', cam: HV_CAUDATE, floor: CONTEXT_FLOOR },
+  // 2 and 8: the words name the spleen; the portal frame held 29 % of it (Encephalopathy 5's frame, the splenic and portal regions together)
+  'circulation/inflow': { was: 'portal', cam: ['splenic', 'portal'], floor: 0 },
+  'meso-rex/months': { was: 'portal', cam: ['splenic', 'portal'], floor: 0 },
+  // 3: Doppler 8, absent hepatic vein flow (Budd-Chiari), on the Budd-Chiari talk's frame of the same lesion (F10)
+  'doppler/a3': { was: 'liver', cam: HV_CAUDATE, floor: CONTEXT_FLOOR },
+  // 7: Landmark trials 10, 11, 12 and 15: the trial card is the subject; the figure holds the whole figure of the slide before instead of zooming in and out under each card
+  'landmark-trials/earlytips': { was: 'liver', cam: HOLD, floor: 0 },
+  'landmark-trials/lvtips': { was: 'liver', cam: HOLD, floor: 0 },
+  'landmark-trials/monescillo': { was: 'liver', cam: HOLD, floor: 0 },
+  'landmark-trials/rifaximin': { was: 'liver', cam: HOLD, floor: 0 },
+  // 9: NCPH 9 names the spleen stiffness and the varices: slide 1's frame (varices and spleen)
+  'ncph/path-psvdscope': { was: 'liver', cam: VARICES_SPLEEN, floor: 0 },
+  // 10: Ten years 11, rebleeding despite carvedilol and banding, stays on the varices of slides 8 to 10; the TIPS slide after it makes the move to the liver
+  'ten-years/rebleed': { was: 'liver', cam: HOLD, floor: 0 },
+  // 11: TIPS complete 19 (reduce the stent) holds the stent close-up of 16 to 18 and 20 to 21
+  'tips-complete/he': { was: 'liver', cam: HOLD, floor: 0 },
+  // 12 and 14 (D3): the stent rule (30 Nov, 1 Dec) on the two stent slides it missed
+  'tips-complete/diameter': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
+  'tips-doppler/alias': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
+  // 13: TIPS complete 6 and 8, card-subject slides, hold the whole figure of 5 and 7
+  'tips-complete/price': { was: 'liver', cam: HOLD, floor: 0 },
+  'tips-complete/workup': { was: 'liver', cam: HOLD, floor: 0 },
 } satisfies Record<string, FrameFix>);

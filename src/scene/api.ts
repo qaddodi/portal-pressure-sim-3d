@@ -79,15 +79,16 @@ export const gesturesRef: { current: Gestures | null } = { current: null };
 
 
 export const sceneApi = {
-  /** A slide's move to a shot (2D planSlide's 800 to 1400 ms, not a hand's 480 to 900), fitted into the room: for a deck framing that is not a view change. */
-  goToSlide(shot: ShotName | Shot, room: Room): void { this.goTo(shot, room, cel.rig.slideMs(shot)); },
+  /** A guided move to a shot (the one timing table's `guided`: 800 to 1400 ms by its reach, a dive at the dive speed), fitted into the room: a slide's framing that is not a view change, a procedure's
+   *  step and its end, a time-lapse reached by Back. Returns the move's time, so what waits for it (a procedure's next step) waits that long. */
+  goToSlide(shot: ShotName | Shot, room: Room): number { const ms = cel.rig.moveMs('guided', shot); this.goTo(shot, room, ms); return ms; },
   /**
    * Fly the camera to a named shot, fitted into the room the cards leave free. One straight move from wherever it is (950 ms). `ease`: a curve of its own for a long,
    * even glide (a time-lapse's slow push, hp/lapse-push.ts); the default is the glide's quintic with the speed carried on.
    */
   goTo(shot: ShotName | Shot, room: Room, ms?: number, ease?: (k: number) => number): void {
     gesturesRef.current?.handsOff();   // a new shot ends what the hand started: its zoom and pan come home with the move
-    const ms2 = ms ?? cel.rig.reachMs(shot);
+    const ms2 = ms ?? cel.rig.moveMs('hand', shot);
     cel.goTo(shot, splitGoTo(shot, room, ms2), clock.now(), ms2, ease);   // (the split orbit: the right half of the room while a twin stands beside it)
     clock.invalidate('shot');
   },

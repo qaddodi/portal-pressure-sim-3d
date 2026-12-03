@@ -9,7 +9,7 @@ import { type Room, effectiveDistance, viewOffset } from './room.ts';
 import { DIVE_FOV, PLUNGE_RATIO, diveMsOfZoom, dollyDistance, fovAt, fovBump } from './dive.ts';
 import { Tilt } from './tilt.ts';
 import { LongPath } from './arc.ts';
-import { slideSpanOf, stepOf, wholeViewOf, zoomShare } from './slide-time.ts';
+import { frameReach, moveMsOf, stepOf, wholeViewOf, zoomShare, type MoveKind } from './slide-time.ts';
 import type { ChasePose } from './chase.ts';
 import { BODY_TILT_LIMIT, FOV, ORBIT_HOME_OMEGA, ORBIT_LIMIT, TILT_LIMIT, TURN_LIMIT_DEG, SHOTS, VEIL_WHOLE, SHOT_MS, type Shot, type ShotName } from './shots.ts';
 
@@ -501,16 +501,15 @@ export class CameraRig {
   /** The canvas's width in CSS px (what the strands' detail window sizes itself by, lobule/strand-detail.ts). */
   get viewWidth(): number { return this.width; }
   /** 2D's glide time (ease.js camMs): 480 ms up to half a screen of reach (the pan in screens wide and the zoom, a doubling counting half a screen), then in proportion, at most 900 ms; a dive (the distance changes by more than DIVE_RATIO) takes the one dive speed's time (diveMsTo). */
-  reachMs(shot: ShotName | Shot): number {
+  reachMs(shot: ShotName | Shot): number { return this.moveMs('hand', shot); }
+  /** A move's time by kind (slide-time.ts, the one timing table): a dive takes the one dive speed's time, any other move its kind's time for its reach. */
+  moveMs(kind: MoveKind, shot: ShotName | Shot): number {
     const { d, dive } = this.reach(shot);
-    return dive ? this.diveMsTo(shot) : Math.round(Math.min(900, 480 * Math.max(1, d / 0.5)));
+    return dive ? this.diveMsTo(shot) : moveMsOf(kind, d);
   }
   /** A deck slide's glide time (2D planSlide: slideMs clamped to 800 to 1400 ms, where `reachMs` is a hand's glide at 480 to 900): the move is longer, "a third of a screen in 480 ms read as a swoop". A dive takes
    *  the one dive speed's time (diveMsTo). */
-  slideMs(shot: ShotName | Shot): number {
-    const { d, dive } = this.reach(shot);
-    return dive ? this.diveMsTo(shot) : slideSpanOf(d);
-  }
+  slideMs(shot: ShotName | Shot): number { return this.moveMs('guided', shot); }
   /** The zoom of a move to `shot` in the room: the camera's distance now to the distance the shot fits there, in doublings. */
   diveZoomTo(shot: ShotName | Shot, room?: Pick<Room, 'w' | 'h'>): number {
     const t = typeof shot === 'string' ? SHOTS[shot] : shot;
@@ -522,9 +521,7 @@ export class CameraRig {
   /** How far a move to `shot` goes on screen, in 2D's units (the pan in screens wide, the zoom with a doubling counting half a screen, combined), and whether it is a dive. */
   private reach(shot: ShotName | Shot): { d: number; dive: boolean } {
     const t = typeof shot === 'string' ? SHOTS[shot] : shot, a = this.cur.shot;
-    const pan = Math.hypot(t.target[0] - a.target[0], t.target[1] - a.target[1]) / Math.max(1e-6, a.half[0] + t.half[0]);
-    const zoom = Math.abs(Math.log(Math.max(1e-6, t.half[0]) / Math.max(1e-6, a.half[0]))) / (2 * Math.LN2);
-    return { d: Math.hypot(pan, zoom), dive: Math.max(a.r, t.r) / Math.max(1e-9, Math.min(a.r, t.r)) > DIVE_RATIO };
+    return { d: frameReach(a, t), dive: Math.max(a.r, t.r) / Math.max(1e-9, Math.min(a.r, t.r)) > DIVE_RATIO };
   }
   /** The move's zoom ends: the camera's distance at its start and end as the room fits them, and the lens's pixels per unit (blendPose's even glide). */
   private measureZoom(live = false): ZoomEnds {

@@ -35,7 +35,8 @@ export function startPush(shot: Shot, endAt: number): void {
 export function endPush(shot: Shot, ms?: number): void {
   cancelPush();
   const r = room();
-  if (r) sceneApi.goTo(shot, r, ms);
+  // (with no push begun, a guided move like a slide's: the one timing table, camera audit D4)
+  if (r) { if (ms == null) sceneApi.goToSlide(shot, r); else sceneApi.goTo(shot, r, ms); }
 }
 
 /** A slide whose days are not played (Back, a jump back): the figure shows the framing the days end on, in the one eased move. */
