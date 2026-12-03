@@ -444,12 +444,14 @@ const SITES_DATA: CopiedDeck = {
      "label": "Portal vein thrombosis",
      "short": "PVT",
      "preset": "pvt-chronic",
+     "line": "The pressure falls where the resistance lies: in portal vein thrombosis, across the clot, so the PPG is high and the HVPG normal.",
      "same": true
     },
     {
      "label": "Schistosomiasis",
      "short": "Schisto",
      "preset": "schisto",
+     "line": "The pressure falls where the resistance lies: in schistosomiasis, in the portal venules, so the PPG is high and the HVPG near normal.",
      "same": true
     },
     {
@@ -460,24 +462,27 @@ const SITES_DATA: CopiedDeck = {
      "label": "Sinusoidal obstruction syndrome",
      "short": "SOS",
      "preset": "sos",
+     "line": "The pressure falls where the resistance lies: in sinusoidal obstruction syndrome, just after the sinusoids, so the PPG and the HVPG both rise.",
      "same": true
     },
     {
      "label": "Budd–Chiari syndrome",
      "short": "Budd–Chiari",
      "preset": "budd-chiari",
+     "line": "The pressure falls where the resistance lies: in Budd–Chiari syndrome, in the hepatic veins, so the PPG is high and the HVPG cannot be measured.",
      "same": true
     },
     {
      "label": "Right heart failure",
      "short": "Rt HF",
      "preset": "rhf",
+     "line": "The pressure falls where the resistance lies: in right heart failure there is no focal drop, and the raised IVC pressure is subtracted, so the PPG is normal.",
      "same": true
     }
    ],
    "kicker": "How to tell them apart",
    "title": "The pressure drop lies at the site of resistance",
-   "line": "The pressure falls where the resistance lies. In right heart failure the raised IVC pressure is subtracted, so the PPG is normal.",
+   "line": "The pressure falls where the resistance lies: in cirrhosis, in the sinusoids, so the PPG and the HVPG both rise.",
    "notes": "Tap a patient to see the pressure from gut to heart. The line falls steeply across the thrombus in portal vein thrombosis, in the portal venules in schistosomiasis, in the sinusoids in cirrhosis, just after them in sinusoidal obstruction, and in the hepatic veins in Budd–Chiari. AASLD 2024 Table 1 sorts portal hypertension by where the resistance lies.",
    "ask": [
     "Where does the pressure fall in cirrhosis, and which patient will the PPG miss?",
