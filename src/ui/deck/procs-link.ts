@@ -354,7 +354,7 @@ export function linkProcs(): () => void {
       const k = Math.min(1, (clock.now() - t0) / PROBE_MS), u = OSTIUM_U + Math.sin(k * 3 * Math.PI) ** 2 * push;
       sceneApi.setCatheter({ advance: u, balloon: 0 });
       if (k >= 1) stopProbe();
-    });
+    }, 0, { name: 'procs-link' });
   }
 
   /** The slide's own procedure starts when its slide has landed (the camera still, the cards in), like a time-lapse: a Next before that moves on to the next slide. */

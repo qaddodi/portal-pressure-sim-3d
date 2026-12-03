@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { reduced } from '../../a11y/motion.ts';
 import { clock, DOM } from '../../../clock/frame.ts';
+import { reduced } from '../../a11y/motion.ts';
 import { latest, onFrame, patient, useEngine } from '../../../engine/index.ts';
 import { Chart, type ChartCtx } from '../../charts/Chart.tsx';
 import type { ChartPainter } from '../../charts/painter.ts';
@@ -82,7 +83,7 @@ export function ProfilePane({ plot }: PaneProps) {
       const c = ctx.current, fr = c ? frameNow(c, fi.time) : null;
       if (fr) painter.current?.show(fr, false);
       if (!busy) stop();
-    });
+    }, 0, { name: 'ProfilePane' });
     loop.current = { off, hold };
   };
   /** Aim the chart at the model as it stands now: the slide card's chart with the band where the box holds both, the chart alone where it holds that, else the 2D copy's compact chart. */

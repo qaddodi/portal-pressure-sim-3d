@@ -230,8 +230,10 @@ export class Lobule3D {
   private readonly plateQ = plateQuantizer();
   private plateReady: {
     key: string; bmp: ImageBitmap; look: string; strands: ImageBitmap | null; strandStain: StainKind; tissue: DetailTissue;
+    /** the strands' arrival times when the worker painted them with this plate (the first plate, and the first after the rasters were let go): sent ahead with it, then laid */
+    times: ImageBitmap | null;
     /** its textures, made once, and their sending to the GPU a band a frame while the Lobule is on screen (materials/warm.ts sendAhead); null once sent, or when nothing sends ahead */
-    tex?: { plate: Texture; strands: Texture | null; up: { step(): boolean; dispose(): void } | null };
+    tex?: { plate: Texture; strands: Texture | null; times: Texture | null; up: { step(): boolean; dispose(): void } | null };
   } | null = null;
   /** What the tissue plate on screen was painted for (the worker's own ask), so the detail window can paint it again; null for a plate painted on the page (no window then). */
   private plateParams: DetailTissue | null = null;
@@ -356,6 +358,7 @@ export class Lobule3D {
     this.canvas = defaultCanvas(PLATE_PX);   // (the plate's one canvas maker, plate.ts: a 2D canvas sent as a texture, no GL context of its own)
     this.tex = this.canvas ? new CanvasTexture(this.canvas) : null;
     const never = new DataTexture(new Uint8Array([255, 128, 0, 0]), 1, 1); never.needsUpdate = true;
+    if (this.tex) this.tex.name = 'lobule page plate';
     if (this.tex) { this.tex.flipY = true; this.tex.premultiplyAlpha = true; this.tex.generateMipmaps = true; this.tex.minFilter = LinearMipmapLinearFilter; this.tex.magFilter = LinearFilter; this.tex.anisotropy = 4; }
     const blank = new DataTexture(new Uint8Array(4), 1, 1); blank.needsUpdate = true; this.blankColl = blank;
     // (the strands' uniforms are the stain's: the vessels read the same objects, so what lies behind a channel is what the plate lays: cel3d.ts (RET_BEHIND_GLSL))
@@ -703,15 +706,20 @@ export class Lobule3D {
 
   /** The first cell build in steps (`primeCells`), so the idle priming of the lobule never lays every tile inside one slice: false while there is more, true once the tiles for the model's state stand (update() then finds
    *  them built and builds nothing). */
+  private primeAt = 0;
   primeCells(): boolean {
     if (this.hep && !this.hep.step(6, () => clock.now())) return false;
     const look = this.flat.look, goal = this.flat.goalState;
     if (look === this.cellLook) return true;
     this.cellPrime ??= this.cellSteps(look, goal.congU, goal.septU);
-    if (!this.cellPrime.next().done) return false;
-    this.cellPrime = null;
-    const { cb, nb } = this.cellNext!; this.cellNext = null;
-    cb.build(this.cells.geometry); nb.build(this.nuclei.geometry);
+    // (the last of the layout, the cells' geometry and the nuclei's are a step each: together with the first frame they were one 30 to 35 ms step on an iPhone, ?perf 3 Dec, "lobule first frame")
+    if (this.primeAt === 0) { if (!this.cellPrime.next().done) return false; this.primeAt = 1; return false; }
+    // (a frame that built the cells meanwhile took the layout: the priming starts again, or is over if the cells stand for this look)
+    if (!this.cellNext) { this.cellPrime = null; this.primeAt = 0; return look === this.cellLook; }
+    if (this.primeAt === 1) { this.cellNext!.cb.build(this.cells.geometry); this.primeAt = 2; return false; }
+    this.cellPrime = null; this.primeAt = 0;
+    const { nb } = this.cellNext!; this.cellNext = null;
+    nb.build(this.nuclei.geometry);
     this.cells.setTint([1, 1, 1]); this.nuclei.setTint([1, 1, 1]);
     this.cellLook = look; this.cellKey = cellKeyOf(goal); this.cellGen = null; this.cellTween = null;
     return true;
@@ -943,13 +951,13 @@ export class Lobule3D {
         // (the strands are painted for a look, and again when the stain's half changes; their times once)
         const strands = !this.strNow || this.strLook !== look || strandWant !== this.strandStain, times = !this.strTimes;
         this.plates.ask({ look, s: quant(s), zones, stain, strands, strandStain: strandWant, skip: 2, cvR: DISC_R.cv, times, lines: !this.lines }, (bmp, extra?: PlateExtra) => {
-          if (extra?.strandTimes) this.installStrandTimes(extra.strandTimes);
           if (extra?.lines) this.installLines(extra.lines);
           const first = !this.plateWas;
           // (no worker after all: the next step paints here)
-          if (!bmp) { this.askedKey = ''; if (first) this.onPlateIn?.(); return; }
-          if (this.askedKey !== key) { bmp.close(); extra?.strands?.close(); extra?.strandTimes?.close(); return; }
-          this.plateReady = { key, bmp, look, strands: extra?.strands ?? null, strandStain: strandWant, tissue: { s: quant(s), zones, stain } }; this.crossT = 0;
+          if (!bmp) { if (extra?.strandTimes) this.installStrandTimes(extra.strandTimes); this.askedKey = ''; if (first) this.onPlateIn?.(); return; }
+          // (the times are painted once: a plate no longer wanted still lays them, as before)
+          if (this.askedKey !== key) { if (extra?.strandTimes) this.installStrandTimes(extra.strandTimes); bmp.close(); extra?.strands?.close(); return; }
+          this.plateReady = { key, bmp, look, strands: extra?.strands ?? null, strandStain: strandWant, tissue: { s: quant(s), zones, stain }, times: extra?.strandTimes ?? null }; this.crossT = 0;
           if (first) this.onPlateIn?.();
         });
       }
@@ -961,14 +969,21 @@ export class Lobule3D {
     if (rd) {
       if (this.crossT === 0 && !this.crossing) {
         if (!rd.tex) {
-          const plate = this.newPlateTexture(); plate.image = rd.bmp; plate.needsUpdate = true;
-          const strands = rd.strands ? this.newPlateTexture() : null;
+          const plate = this.newPlateTexture('lobule plate'); plate.image = rd.bmp; plate.needsUpdate = true;
+          const strands = rd.strands ? this.newPlateTexture('lobule strands') : null;
           if (strands) { strands.image = rd.strands; strands.needsUpdate = true; }
           // (on screen, the new pictures go to the GPU a band a frame before the plate crosses over: sent whole by the first frame that drew them, a 2048 px plate and 4096 x 2048
           //  strands held that frame for 80 ms and more on a phone. Unseen (the priming), the idle slot's uploader sends them, and the plate is laid at once as before)
-          rd.tex = { plate, strands, up: unseen || !this.group.visible ? null : sendAhead(strands ? [plate, strands] : [plate]) };
+          // (the strands' arrival times too: a 2048 px picture laid straight into the shader was sent whole by the next frame that drew the Lobule, iPhone ?perf at c54bbe78, a 186 ms
+          //  frame with 7 new textures, on coming back to the Lobule after its rasters were let go)
+          const times = rd.times && !this.strTimes ? this.strandTimesTexture(rd.times) : null;
+          if (rd.times && !times) rd.times.close();
+          rd.times = null;
+          const ahead = [plate, ...(strands ? [strands] : []), ...(times ? [times] : [])];
+          rd.tex = { plate, strands, times, up: unseen || !this.group.visible ? null : sendAhead(ahead) };
         }
         if (rd.tex.up) { if (rd.tex.up.step()) return true; rd.tex.up = null; }
+        if (rd.tex.times) { this.strTimes = rd.tex.times; rd.tex.times = null; this.syncColl(); }
         const t = this.texSpare = rd.tex.plate;
         this.marksMat.uniforms.mapB!.value = t; this.crossing = true;
         if (rd.tex.strands) {
@@ -1021,6 +1036,7 @@ export class Lobule3D {
     const rd = this.plateReady;
     // (a plate still being sent ahead: its textures, never shown, go with it)
     if (rd) { if (rd.tex && !this.crossing) { rd.tex.up?.dispose(); rd.tex.plate.dispose(); rd.tex.strands?.dispose(); } rd.bmp.close(); rd.strands?.close(); this.plateReady = null; }
+    if (rd) { this.letGo(rd.tex?.times ?? null); rd.times?.close(); }
     this.letGo(this.texFront); this.letGo(this.texSpare); this.texFront = this.tex; this.texSpare = null;
     this.letGo(this.strNow); this.letGo(this.strNext); this.letGo(this.strTimes);
     this.strNow = this.strNext = this.strTimes = null; this.strLook = ''; this.strandStain = 'trichrome';
@@ -1042,13 +1058,16 @@ export class Lobule3D {
   /** The strands' arrival times (strands.ts), once: no mips, a linear filter (as the collagen's own times). */
   private installStrandTimes(img: ImageBitmap | HTMLCanvasElement): void {
     if (this.strTimes) { if ('close' in img) img.close(); return; }
+    this.strTimes = this.strandTimesTexture(img); this.syncColl();
+  }
+  private strandTimesTexture(img: ImageBitmap | HTMLCanvasElement): Texture {
     const isCanvas = typeof HTMLCanvasElement !== 'undefined' && img instanceof HTMLCanvasElement;
     const t = isCanvas ? new CanvasTexture(img) : new Texture(img);
-    t.flipY = isCanvas; t.generateMipmaps = false; t.minFilter = LinearFilter; t.magFilter = LinearFilter; t.needsUpdate = true;
-    this.strTimes = t; this.syncColl();
+    t.name = 'lobule strand times'; t.flipY = isCanvas; t.generateMipmaps = false; t.minFilter = LinearFilter; t.magFilter = LinearFilter; t.needsUpdate = true;
+    return t;
   }
-  private newPlateTexture(): Texture {
-    const t = new Texture();
+  private newPlateTexture(name: string): Texture {
+    const t = new Texture(); t.name = name;
     t.flipY = false; t.premultiplyAlpha = false; t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.anisotropy = 4;
     return t;
   }
@@ -1080,7 +1099,8 @@ export class Lobule3D {
     const sv = defaultCanvas(PLATE_PX), sctx = sv ? (sv.width = PLATE_PX * 2, sv.getContext('2d')) : null;
     if (!sv || !sctx) return;
     paintStrands(sctx, PLATE_PX, sc, B, this.shape, DISC_R.cv * PLATE_S, L.dark, kind);
-    const st = new CanvasTexture(sv); st.flipY = true; st.premultiplyAlpha = true; st.generateMipmaps = true; st.minFilter = LinearMipmapLinearFilter; st.magFilter = LinearFilter;
+    const st = new CanvasTexture(sv); st.name = 'lobule strands';
+    st.flipY = true; st.premultiplyAlpha = true; st.generateMipmaps = true; st.minFilter = LinearMipmapLinearFilter; st.magFilter = LinearFilter;
     this.letGo(this.strNow); this.strNow = st; this.letGo(this.strNext); this.strNext = null; this.strandStain = kind; this.strLook = this.flat.look; this.syncColl();
   }
   /** The plate shader's strand samplers: the look on screen, the one crossfading in (the same when none is), and the arrival times. */

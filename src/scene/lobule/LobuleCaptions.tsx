@@ -226,7 +226,7 @@ export function LobuleCaptions() {
       if (busy && !hold) hold = clock.hold('lobule-captions');
       else if (!busy && hold) { hold.release(); hold = null; }
     };
-    const off = clock.on('tags', tick, 1);
+    const off = clock.on('tags', tick, 1, { name: 'LobuleCaptions' });
     // (a store change only asks for a frame: everything the words depend on is in the layout signature, compared at rest. They used to force a new placement on ANY change of the shell store, which
     //  changes all the time, so the names faded out and in again and again: the flashing, 20 Nov. Only what the signature cannot see, a font or the type variables, forces one.)
     const wake = () => { clock.invalidate('lobule-captions'); };

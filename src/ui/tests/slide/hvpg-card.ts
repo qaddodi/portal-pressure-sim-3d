@@ -146,7 +146,7 @@ function follow(): void {
   if (followOff || !cur || !target) return;
   lastF = clock.now();
   followHold = clock.hold('hvpg-card-levels');
-  followOff = clock.on('tween', tween);
+  followOff = clock.on('tween', tween, 0, { name: 'hvpg-card 1' });
 }
 function stopFollow(): void { followOff?.(); followOff = null; followHold?.release(); followHold = null; }
 
@@ -158,7 +158,7 @@ function ride(my: number, a: number, b: number): void {
     const k = REDUCED() ? 1 : Math.min(1, Math.max(0, (clock.now() - t0) / len)), e = k * k * (3 - 2 * k), v = a + (b - a) * e;
     tracing.balloon(v); tell(v);
     if (k >= 1) { off(); h.release(); }
-  });
+  }, 0, { name: 'hvpg-card 2' });
   const h = clock.hold('hvpg-card-ride');
 }
 function start(how: 'steps' | 'result'): void {

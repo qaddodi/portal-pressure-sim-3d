@@ -230,7 +230,7 @@ export function SinusoidCaptions() {
       if (busy && !hold) hold = clock.hold('sinusoid-captions');
       else if (!busy && hold) { hold.release(); hold = null; }
     };
-    const off = clock.on('tags', tick, 1);
+    const off = clock.on('tags', tick, 1, { name: 'SinusoidCaptions' });
     // (a store change only asks for a frame: the signature holds everything the names depend on; forcing a new solve on any shell change made them jump, 20 Nov. A font forces one.)
     const wake = () => { clock.invalidate('sinusoid-captions'); };
     const refont = () => { gate.invalidate(); clock.invalidate('sinusoid-captions'); };

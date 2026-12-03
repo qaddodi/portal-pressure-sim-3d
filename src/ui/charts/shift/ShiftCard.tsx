@@ -54,7 +54,7 @@ export function ShiftCard({ stages, vals, trails, at, lit, whatIf, live, waitDay
       if (Math.abs(goal - shown.current) < 0.002) shown.current = goal;
       draw();
       if (shown.current === goal) { off(); hold.release(); }
-    });
+    }, 0, { name: 'ShiftCard' });
     return () => { off(); hold.release(); };
   }, [goal, on, li]);  // eslint-disable-line react-hooks/exhaustive-deps
 

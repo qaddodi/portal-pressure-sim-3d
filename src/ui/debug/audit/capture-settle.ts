@@ -92,7 +92,7 @@ export async function stillPage(real: (ms: number) => number, needWords = false,
   const q = 1;   // (the first wait and the still hold stay whole in skip mode: the press needs a few frames, and a React commit, to reach the cards, and a shorter wait judged the slide before as settled)
   await sleep(real(60 * q));   // (the press has reached the cards: they mount and begin on the next frames)
   let frames = 0;
-  const off = clock.on('tween', () => { frames++; });   // (frames drawn since this wait began: a strip fills by frames, not by the clock)
+  const off = clock.on('tween', () => { frames++; }, 0, { name: 'capture-settle 1' });   // (frames drawn since this wait began: a strip fills by frames, not by the clock)
   const t0 = clock.now(), base = needWords ? 14000 : 12000;
   // (a reading on a card that is still changing holds the picture, for the first 6 s of the wait: a live instrument's numbers that never stop are a perpetual motion, said in
   // the README, not waited on for ever)
@@ -153,7 +153,7 @@ export function startCaptureClock(speed: number, skip: boolean): () => void {
 export async function showLanded(skip: boolean, real: (ms: number) => number): Promise<void> {
   if (!skip) return;
   let drawn = 0;
-  const offR = clock.on('render', () => { drawn++; });
+  const offR = clock.on('render', () => { drawn++; }, 0, { name: 'capture-settle 2' });
   clock.setDrawing(true);
   await until(() => drawn >= 1, real(2000));
   offR();

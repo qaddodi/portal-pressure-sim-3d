@@ -31,7 +31,7 @@ import { aaMode, canvasBuffers } from './post-aa.ts';
 import { INSPECT } from './vessels/debug-view.ts';
 import { installShaderGuard } from '../debug/shader-guard.ts';
 import { setRenderer } from '../debug/gl-ref.ts';
-import { frameBegin, frameEnd, renderStats } from '../clock/render-stats.ts';
+import { frameBegin, frameEnd, renderStats, watchUploads } from '../clock/render-stats.ts';
 import { sinusoidTap } from './sinusoid/explain-store.ts';
 import { lookCapture } from '../debug/look-hook.ts';
 import { figureShot, copyOfCanvas } from './figure-shot.ts';
@@ -41,6 +41,8 @@ import { lobulePicked } from './lobule/pick-store.ts';
 import { lobuleSel } from './lobule/pick.ts';
 import { bindOrganSettings } from './organs/organ-settings.ts';
 import { cel, frames, gesturesRef, sceneApi } from './api.ts';
+import { partsSince } from './frame-systems.ts';
+import { layRoutesAside } from './procedures/route-client.ts';
 import { useLens } from './lenses/store.ts';
 import { dragToOrbit } from './camera/rig.ts';
 import { installTilt } from './camera/tilt-input.ts';
@@ -67,6 +69,8 @@ const vesselData = new VesselData();
  *  on a laptop (the boot builds it a step per task now: scene/api.ts buildSceneSliced). */
 let wired = false;
 const unwire: (() => void)[] = [];   // (the page lives as long as the scene: kept for a test that wires twice)
+/** The scene's per-system totals as last read: each frame's share is the difference (frame-systems.ts partsSince). */
+const sceneLaps = new Map<string, number>();
 export function wireScene(): void {
   if (wired) return;
   wired = true;
@@ -74,9 +78,14 @@ export function wireScene(): void {
   unwire.push(clock.on('engine', (f) => {
     if (vesselData.update(latest.frame, latest.version, f.time)) { if (vesselData.fresh) cel.dataChanged(); clock.invalidate('vessel-data'); }
     if (vesselData.easing) clock.invalidate('patient-glide');
-  }, 0));
-  unwire.push(clock.on('tween', (f) => frames.run(f.time), 0));
-  unwire.push(clock.on('camera', (f) => { if (cel.update(f.time)) clock.invalidate(cel.ambientOnly ? 'scene-ambient' : 'scene', { ambient: cel.ambientOnly }); }, 0));
+  }, 0, { name: 'vessel data' }));
+  unwire.push(clock.on('tween', (f) => frames.run(f.time), 0, { name: 'gestures' }));
+  unwire.push(clock.on('camera', (f) => {
+    const moved = cel.update(f.time);
+    // (what the scene's update went to, by system: a slow frame in ?perf names it, "camera: scene lens")
+    clock.noteParts('camera', 'scene', partsSince(cel.systemMs, sceneLaps));
+    if (moved) clock.invalidate(cel.ambientOnly ? 'scene-ambient' : 'scene', { ambient: cel.ambientOnly });
+  }, 0, { name: 'scene' }));
 }
 let gestureTimerN = 0;
 const gestureTimers = new Map<number, TimerId>();
@@ -173,6 +182,7 @@ function SceneBridge() {
     frameBegin(gl.info);
     const drawAt = clock.now();
     firstDraw(cel.view, () => cel.render(gl));   // (the first drawn frame of each view is timed: boot/spans.ts, ?perf)
+    clock.noteParts('render', 'scene', partsSince(cel.systemMs, sceneLaps));
     frameEnd(gl.info);
     lateProgramCheck(gl.info.programs, cel.view, clock.now() - drawAt, drawAt);   // (a program built after the splash lifted is named here: boot/late-programs.ts)
     lookCapture.run(gl.domElement);   // (the look board reads the canvas in this task, when it asked)
@@ -211,9 +221,10 @@ function SceneBridge() {
           try { more = tex.step(); } catch { /* a texture the driver refuses is left to its own first draw */ }
           if (!more) tex.dispose();
           return !more;
-        }, { tag: 'upload-textures', budgetMs: 0 });
+        }, { tag: 'upload-textures', budgetMs: 0, label: () => tex.what });
       };
       cel.startCircuitSkins();   // (the Circuit's baked skins are fetched in the background slot, after the first picture: they are not on the boot path)
+      layRoutesAside();   // (every catheter route's rounded corners, laid in a worker: a slide that first shows a catheter no longer lays it on the page, procedures/route-client.ts)
       clock.after(() => cel.buildMicroIdle(), 400);   // (the programs are all compiled already: nothing to wait for but the reveal's first moments)
     }
   }, 1);
@@ -233,6 +244,7 @@ function SceneBridge() {
     if (gl.domElement.style.opacity !== '1') gl.domElement.style.opacity = '0';   // (comes in with the first drawn frame, below)
     setRenderer(gl);
     clock.setProbe(renderStats);
+    watchUploads(gl.getContext());   // (a slow frame names the large pictures it sent: render-stats.ts)
     const off = installShaderGuard(gl, cel.scene, () => clock.invalidate('shader-failed'),
       () => [...cel.post.materials, ...cel.post.dof.materials, ...cel.glowFx.materials, ...cel.organGlowFx.materials]);
     return () => { off(); clock.setProbe(null); setRenderer(null); };
@@ -276,13 +288,13 @@ function SceneBridge() {
       if (moving && (!st.sharpMoving || (st.autoDetail ? gov.drop : 0) !== applied)) settle = clock.after(apply, 200);
     };
     apply();
-    const off = clock.on('camera', apply, 1);
+    const off = clock.on('camera', apply, 1, { name: 'figure detail' });
     // (only a frame that followed a frame that drew the figure: a card glide's frames cost the figure nothing, and would read as calm)
     const offGov = clock.on('tags', (f) => {
       if (!useSettings.getState().autoDetail || !f.prevFig) return;
       const was = gov.drop;
       if (govern(gov, f.time, f.dt, f.prevMs, f.pace) !== was) { clock.cancel(settle); settle = clock.after(apply, 200); }
-    }, 90);
+    }, 90, { name: 'detail governor' });
     const un = useSettings.subscribe(apply);
     // (a window that grows past the pixel budget, or shrinks back under it, changes the ratio at once)
     window.addEventListener('resize', apply);
@@ -441,7 +453,7 @@ function LayoutBridge() {
   }, []);
   useEffect(() => {
     compileDone(); clock.invalidate('layout-bridge');
-    return clock.on('render', () => { if (cel.rig.placed) figureDrawn(); }, 0, { gated: true });
+    return clock.on('render', () => { if (cel.rig.placed) figureDrawn(); }, 0, { name: 'figure drawn', gated: true });
   }, []);
   return null;
 }

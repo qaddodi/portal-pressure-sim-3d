@@ -102,7 +102,7 @@ export function startLinks(): () => void {
     done = key;
     const h = at ? hostOf(sceneApi.shunt.vesselAt(at.x, at.y)) : null;
     if (useLink.getState().figure !== h) useLink.setState({ figure: h });
-  }, 6));
+  }, 6, { name: 'link-wire' }));
   off.push(() => { let_go(); clock.cancel(watch); useLink.setState({ card: null, figure: null }); });
   stop = () => { for (const f of off) f(); stop = null; };
   return stop;

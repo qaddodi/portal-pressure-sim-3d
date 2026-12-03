@@ -5,6 +5,8 @@ export interface RenderStats {
   calls: number; triangles: number; lines: number; points: number; programs: number; geometries: number; textures: number;
   /** textures sent to the GPU for the first time during this frame (a 2048 px picture and its mipmaps can hold a phone's frame for 100 ms or more); absent outside a frame */
   newTextures?: number;
+  /** the large pictures sent to the GPU during this frame, in words ("2048 x 2048 bitmap, levels"), largest first: what a slow frame's upload was */
+  uploads?: string[];
 }
 /** The part of three's `WebGLRenderer.info` this reads (a test hands in a stand-in). */
 export interface InfoLike {
@@ -25,7 +27,50 @@ let latest: RenderStats | null = null;
 let texAt = 0;
 export function frameBegin(info: InfoLike): void { info.autoReset = false; info.reset(); texAt = info.memory.textures; }
 /** End of the frame: keep what the whole frame drew, and how many textures it uploaded for the first time (?perf names them on a slow frame). */
-export function frameEnd(info: InfoLike): void { latest = { ...readStats(info), newTextures: Math.max(0, info.memory.textures - texAt) }; }
+export function frameEnd(info: InfoLike): void {
+  latest = { ...readStats(info), newTextures: Math.max(0, info.memory.textures - texAt), ...(sentNow.length ? { uploads: sentNow.sort((a, b) => b[0] - a[0]).slice(0, 8).map(([, w]) => w) } : {}) };
+  sentNow = [];
+}
+
+// ---- what a frame sent to the GPU --------------------------------------------------------------------------------------------------------------------------------------------------------
+// iPhone ?perf at c54bbe78: "186 ms, most in render, 7 new textures uploaded" said how many and not which. The context's own upload calls are watched (a call is rare: a picture
+// sent once), and each one of at least UPLOAD_NAMED_TEXELS is kept for the frame in words: its size, its kind (bitmap, canvas, image, data, room only), and whether it is a band.
+/** The smallest upload named (texels): 512 x 512. */
+export const UPLOAD_NAMED_TEXELS = 512 * 512;
+let sentNow: [number, string][] = [];
+type Src = { width?: number; height?: number; constructor?: { name?: string } } | ArrayBufferView | null | number | undefined;
+const kindOf = (src: Src): string => {
+  if (src == null) return 'room only';
+  if (typeof src === 'number' || ArrayBuffer.isView(src)) return 'data';
+  const n = (src as { constructor?: { name?: string } }).constructor?.name ?? '';
+  return n === 'ImageBitmap' ? 'bitmap' : /Canvas/.test(n) ? 'canvas' : /Image/.test(n) ? 'image' : /Video/.test(n) ? 'video' : n || 'picture';
+};
+const note = (w: number, h: number, what: string): void => { if (w * h >= UPLOAD_NAMED_TEXELS) sentNow.push([w * h, `${w} x ${h} ${what}`]); };
+const watched = new WeakSet<object>();
+/** Watches a context's uploads (Stage, once): each large one is named in the frame it was made in. Changes nothing the context does. */
+export function watchUploads(cx: object): void {
+  if (watched.has(cx)) return;
+  watched.add(cx);
+  const c = cx as Record<string, (...a: unknown[]) => unknown>;
+  const wrap = (name: string, read: (a: unknown[]) => void): void => {
+    const f = c[name];
+    if (typeof f !== 'function') return;
+    c[name] = function (this: unknown, ...a: unknown[]) { try { read(a); } catch { /* (a reading never stops an upload) */ } return f.apply(this, a); };
+  };
+  // texImage2D(target, level, internalformat, width, height, border, format, type, source) or (target, level, internalformat, format, type, source)
+  wrap('texImage2D', (a) => {
+    if (a[1] !== 0) return;
+    if (a.length >= 9) note(a[3] as number, a[4] as number, kindOf(a[8] as Src));
+    else { const s = a[5] as { width?: number; height?: number } | null; note(s?.width ?? 0, s?.height ?? 0, kindOf(s as Src)); }
+  });
+  // texSubImage2D(target, level, x, y, width, height, format, type, source) or (target, level, x, y, format, type, source)
+  wrap('texSubImage2D', (a) => {
+    if (a[1] !== 0) return;
+    if (a.length >= 9) note(a[4] as number, a[5] as number, `${kindOf(a[8] as Src)} band`);
+    else { const s = a[6] as { width?: number; height?: number } | null; note(s?.width ?? 0, s?.height ?? 0, `${kindOf(s as Src)} band`); }
+  });
+  wrap('texStorage2D', (a) => { note(a[3] as number, a[4] as number, `room (${a[1] as number} levels)`); });
+}
 /** The last frame's numbers (null before the first frame). */
 export const renderStats = (): RenderStats | null => latest;
 

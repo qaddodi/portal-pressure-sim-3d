@@ -118,7 +118,7 @@ export function createRail(clock: Clock = theClock) {
     }
   }
   function wake() {
-    if (!off) off = clock.on('tween', step, 20);
+    if (!off) off = clock.on('tween', step, 20, { name: 'rail' });
     if (!hold) hold = clock.hold('card-rail', DOM);
   }
   function sleep() { hold?.release(); hold = null; off?.(); off = null; }

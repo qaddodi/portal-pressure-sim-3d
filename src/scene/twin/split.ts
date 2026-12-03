@@ -82,7 +82,7 @@ function enter(frame: EngineFrame, params: unknown): void {
   const draw = (gl: WebGLRenderer, into: WebGLRenderTarget, region: Region, dpr: number) => t.draw(gl, into, region, dpr);
   wipeAt = clock.now();
   host.scene.split = { get at() { return currentAt(); }, drawTwin: draw };
-  offClock = clock.on('camera', (f) => { if (twin && twin.step(f.time)) clock.invalidate('twin'); if (wipeAt >= 0) { if (f.time - wipeAt < WIPE_MS) clock.invalidate('twin-wipe'); else wipeAt = -2; } }, 1);
+  offClock = clock.on('camera', (f) => { if (twin && twin.step(f.time)) clock.invalidate('twin'); if (wipeAt >= 0) { if (f.time - wipeAt < WIPE_MS) clock.invalidate('twin-wipe'); else wipeAt = -2; } }, 1, { name: 'split' });
   if (last) applyCamera(last.shot, last.room, last.ms);
   else if (lastRoom) applyRoom(lastRoom);
   // (the page's figure glides into the right half as the cut sweeps in, in the same time, framed as a half frames it: fit.ts splitShot)

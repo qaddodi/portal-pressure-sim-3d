@@ -62,7 +62,7 @@ export function linkScene(): () => void {
       driveChase();
     }
     if (!moving && hold) { hold.release(); hold = null; }
-  }, -10);
+  }, -10, { name: 'scene-link' });
 
   // the data card's dock as the last sync saw it: a change of it is a room change that refits, whether or not a glide announced it (a drag that lands fully shut or open has no glide, so no hint)
   let dockWas = useUi.getState().dockShown;

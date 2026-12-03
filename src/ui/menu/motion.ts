@@ -7,7 +7,7 @@ import { reduced } from '../a11y/motion.ts';
 /** A number a finger holds: `set` it as the finger moves, and the clock's tween phase writes it (once per frame, and only when it changed). */
 export function follow(apply: (v: number) => void, tag = 'menu-drag') {
   let v = NaN, w = NaN;
-  const off = clock.on('tween', () => { if (v !== w) { w = v; apply(v); } }, -5);
+  const off = clock.on('tween', () => { if (v !== w) { w = v; apply(v); } }, -5, { name: 'motion 1' });
   return {
     set(x: number) { v = x; clock.invalidate(tag, DOM); },
     /** Write the held number now (a let-go takes over in the same task, so no frame shows anything else). */
@@ -30,7 +30,7 @@ export function glide(o: { ms: number; curve: (u: number) => number; apply(k: nu
     const u = Math.min(1, (f.time - t0) / o.ms);
     o.apply(u >= 1 ? 1 : o.curve(u));
     if (u >= 1) { stop(); o.done?.(); }
-  }, -4);
+  }, -4, { name: 'motion 2' });
   function stop() { if (!live) return; live = false; off(); h.release(); }
   return { stop };
 }

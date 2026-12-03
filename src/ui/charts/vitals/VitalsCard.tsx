@@ -102,7 +102,7 @@ export function VitalsCard({ tool, fp = null }: { tool: Rec; fp?: Rec | null }) 
       if (run && !hd) hd = clock.hold('vitals', { steady: true, draws: 'dom' }); else if (!run && hd) { hd.release(); hd = null; }
     };
     const off = onFrame(() => { wall.current = clock.now(); sync(); clock.invalidate('vitals', DOM); });
-    const tick = clock.on('tween', () => { if (hd || moving.current || dirty.current) { dirty.current = false; draw(); } });
+    const tick = clock.on('tween', () => { if (hd || moving.current || dirty.current) { dirty.current = false; draw(); } }, 0, { name: 'VitalsCard' });
     wall.current = clock.now();
     sync();
     return () => { off(); tick(); hd?.release(); release(); };

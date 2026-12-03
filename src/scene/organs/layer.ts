@@ -485,7 +485,7 @@ export class OrganLayer {
     const bk = this.liverBake ??= new LiverBake();
     if (!bk.step(ms)) return false;
     const tex = new DataTexture(bk.out, TEX_PW, TEX_PH);
-    tex.magFilter = LinearFilter; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 4; tex.needsUpdate = true;
+    tex.name = 'liver nodules'; tex.magFilter = LinearFilter; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 4; tex.needsUpdate = true;
     o.toon.uniforms.nodTex!.value = tex;
     return true;
   }

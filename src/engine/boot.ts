@@ -33,7 +33,7 @@ export async function bootEngine(worker?: WorkerLike, preset = START_PRESET, wai
   const mine = client;
   // (the page tells the engine when it is hidden and when it has painted: page-link.ts)
   const link = typeof document !== 'undefined' && typeof window !== 'undefined'
-    ? linkPage((m) => mine.send(m), document, window, (fn) => { const off = clock.on('tags', () => { off(); fn(); }, 1e6); })
+    ? linkPage((m) => mine.send(m), document, window, (fn) => { const off = clock.on('tags', () => { off(); fn(); }, 1e6, { name: 'boot' }); })
     : null;
   const late = clock.afterReal(() => mine.crash('The simulation did not answer. Check the connection, then reload.'), waitMs);
   resetParamsRev();   // (a new host counts its setParams from 0)

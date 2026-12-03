@@ -86,6 +86,8 @@ export interface SlowFrame {
   bound: Bound | null;
   /** the renderer's numbers for the frame (draw calls, triangles, programs, geometries, textures), when a probe is set */
   gl?: unknown;
+  /** the costliest systems of the frame by name, ms, most first (a system's own parts, `clock.noteParts`, as "scene: camera"): names what a phase's time went to */
+  top?: [string, number][];
 }
 
 export interface Env {
@@ -108,6 +110,8 @@ export const AMBIENT_FPS = 30, AMBIENT_FPS_PHONE = 24;
 const RING = 240;      // frames of history kept for ?perf
 const FLOOR_SLACK_MS = 8;   // (the frame floor lets a frame through this much early: half a 60 Hz vsync)
 const SLOW_KEEP = 40;  // slowest frames listed
+const TOP_KEEP = 4;    // systems named per slow frame
+const TOP_MIN_MS = 1;  // (a system under this is not named)
 export const SLOW_MS = 20;   // done bar: no frame over 20 ms in a 10 s run of the deck
 
 let faultSink: ((phase: string, err: unknown) => void) | null = null;
@@ -131,7 +135,10 @@ export function createClock(env: Env) {
     timers.set(id, { tag, cancel: () => unsched(h) });
     return new TimerId(id);
   };   // waits made by after()/every() and not yet fired or cancelled
-  const systems = Object.fromEntries(PHASES.map((p) => [p, [] as { order: number; fn: System; gated: boolean }[]])) as Record<Phase, { order: number; fn: System; gated: boolean }[]>;
+  type Sys = { order: number; fn: System; gated: boolean; name: string };
+  const systems = Object.fromEntries(PHASES.map((p) => [p, [] as Sys[]])) as Record<Phase, Sys[]>;
+  // (this frame's cost by system name, and the parts a system reported of itself (noteParts): a slow frame keeps the costliest few, ?perf names them)
+  const cost = new Map<string, number>();
   const holds = new Map<symbol, string>();
   const domHolds = new Set<symbol>();     // holds that move only the page around the figure (draws: 'dom'): they ask for frames, not for a redraw of the 3D
   const steady = new Set<symbol>();       // holds that last as long as something RUNS (a live Doppler, a running trace), not a motion the eye follows: they ask for frames, but `moving` does not count them
@@ -226,12 +233,16 @@ export function createClock(env: Env) {
       info.dt = step; info.motionDt = Math.min(step, hitchCap(MOTION_HITCH_MS));
     }
     const phases = { engine: 0, tween: 0, camera: 0, render: 0, tags: 0 } as Record<Phase, number>;
+    cost.clear();
     for (const p of PHASES) {
       const t0 = now();
+      let at = t0;
       // (copy: a system may add or remove systems while it runs)
       for (const s of systems[p].slice()) {
         if (s.gated && !drawing) continue;   // (skip mode: the figure is not drawn while a slide is on its way, so the first picture on screen is the landed one; the charts' own painters are not gated, their glides must finish)
         try { s.fn(info); } catch (err) { console.error(`[clock] ${p} system threw`, err); try { faultSink?.(p, err); } catch { /* (the net must never stop a frame) */ } }
+        const t1 = now(), k = `${p}: ${s.name}`;
+        cost.set(k, (cost.get(k) ?? 0) + t1 - at); at = t1;
       }
       phases[p] = now() - t0;
     }
@@ -248,7 +259,8 @@ export function createClock(env: Env) {
     const bound = boundBy(ms, Math.max(0, gap - info.pace));
     if (bound === 'cpu') boundCpu++; else if (bound === 'gpu/compositor') boundGpu++;
     if (ms > SLOW_MS || gap > 50) {
-      slow.push({ frame: info.frame, at: start, ms, gap, phases, tags: [...new Set(tags)], bound, gl: probe ? probe() : undefined });
+      const top = [...cost].filter(([, v]) => v >= TOP_MIN_MS).sort((a, b) => b[1] - a[1]).slice(0, TOP_KEEP);
+      slow.push({ frame: info.frame, at: start, ms, gap, phases, tags: [...new Set(tags)], bound, gl: probe ? probe() : undefined, top });
       slow.sort((a, b) => Math.max(b.ms, b.gap) - Math.max(a.ms, a.gap));
       if (slow.length > SLOW_KEEP) slow.length = SLOW_KEEP;
     }
@@ -257,13 +269,18 @@ export function createClock(env: Env) {
   }
 
   return {
-    /** Add a system to a phase (lower `order` first inside the phase). Returns its remover. */
-    on(phase: Phase, fn: System, order = 0, o: { gated?: boolean } = {}): () => void {
-      const s = { order, fn, gated: !!o.gated };
+    /** Add a system to a phase (lower `order` first inside the phase). `name` says who it is in ?perf's slow frames. Returns its remover. */
+    on(phase: Phase, fn: System, order = 0, o: { gated?: boolean; name?: string } = {}): () => void {
+      const s = { order, fn, gated: !!o.gated, name: o.name ?? 'unnamed' };
       const list = systems[phase];
       list.push(s);
       list.sort((a, b) => a.order - b.order);
       return () => { const i = list.indexOf(s); if (i >= 0) list.splice(i, 1); };
+    },
+    /** A system tells the frame running now what its own time went to (the scene's systems, by id), ms each: a slow frame names the costliest with the rest, as "camera: scene camera". */
+    noteParts(phase: Phase, owner: string, parts: Iterable<readonly [string, number]>): void {
+      if (!inFrame) return;
+      for (const [k, v] of parts) if (v > 0) { const key = `${phase}: ${owner} ${k}`; cost.set(key, (cost.get(key) ?? 0) + v); }
     },
     /** Ask for frames for as long as the hold lives. `tag` names the asker in ?perf. */
     hold(tag: string, o: { steady?: boolean; draws?: Draws } = {}): Hold {

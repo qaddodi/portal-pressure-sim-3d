@@ -68,7 +68,7 @@ export function BeatCard({ fp, before = null, deltaLabel, ekg = true, bp = false
     if (!feed.n || feed.last - feed.t[0]! < BEAT_CARD_S + 1) void feed.backfill(BEAT_CARD_S + 2).then(() => { dirty.current = true; clock.invalidate('beat-card', DOM); });
     const want = feed.want('beat-card', BEAT_CARD_S + 2, () => { dirty.current = true; clock.invalidate('beat-card', DOM); });
     const off = onFrame(() => { wall.current = clock.now(); sync(); dirty.current = true; clock.invalidate('beat-card', DOM); });
-    const tick = clock.on('tween', () => { if (dirty.current || hold.current) { dirty.current = false; draw(); } });
+    const tick = clock.on('tween', () => { if (dirty.current || hold.current) { dirty.current = false; draw(); } }, 0, { name: 'BeatCard' });
     wall.current = clock.now(); sync();
     const me = { pin: () => (inp.current.fp ? beatReadings(inp.current.fp) : null), noPv: () => !!hiddenNow()?.has('pv'), rec: record, span: BEAT_CARD_S };
     setBeatCard(me);   // (a capture waits until the strip agrees with the numbers: beat-agree.ts)

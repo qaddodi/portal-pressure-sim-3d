@@ -84,7 +84,7 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false }: S
   };
   useEffect(() => {
     const off = onFrame(() => { dirty.current = false; clock.invalidate('endo-scope'); });
-    const t = clock.on('tween', (fr) => tick(fr.time));
+    const t = clock.on('tween', (fr) => tick(fr.time), 0, { name: 'EndoPane' });
     clock.invalidate('endo-scope');
     return () => { off(); t(); hold.current?.release(); hold.current = null; };
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps

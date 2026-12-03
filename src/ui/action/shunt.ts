@@ -68,7 +68,7 @@ function aim(src: string, targets: ReadonlyMap<string, ShuntRule>): () => void {
     sceneApi.shunt.guide(src, at.x, at.y, bad ? danger : accent);
     if (ok) { const l = targets.get(over!)!.label; if (l !== word) { word = l; tip.textContent = l; } tip.style.opacity = '1'; } else tip.style.opacity = '0';
     tip.style.transform = `translate3d(${Math.round(at.x + 14)}px, ${Math.round(at.y - 30)}px, 0)`;
-  }, 6);
+  }, 6, { name: 'shunt' });
   return () => { window.removeEventListener('pointermove', move, true); document.documentElement.removeEventListener('pointerleave', leave); off(); tip.remove(); };
 }
 

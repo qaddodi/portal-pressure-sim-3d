@@ -13,34 +13,29 @@ import { drawnWidthD } from '../../engine/tract-override.ts';
 import { indexOf } from '../../engine/vessel-data.ts';
 import { liveWidest, liveShapeVersion } from '../vessels/live-shape.ts';
 import { DEVICE_BEND_RADII, limitBend, type V3 } from '../devices/bend-path.ts';
+import { nearestSeg, segRuns, type SegRuns } from './segment-near.ts';
 
-const lines = new Map<string, readonly (readonly [number, number, number])[]>();
+const lines = new Map<string, SegRuns>();
 /** The centreline the vessel's tube is built on (shape.ts coursesOf at rest: depth eased to its nodes, ends fitted to their trunks with smooth joins); a fan of tributaries has none, so its own points. */
-function centreline(id: string): readonly (readonly [number, number, number])[] | null {
+function centreline(id: string): SegRuns | null {
   const key = `${id}|${smoothJoinsOn()}`, hit = lines.get(key);
   if (hit) return hit;
   const v: NetVessel | undefined = NETWORK_BY_ID.get(id);
   if (!v) return null;
-  const c = v.plan ? coursesOf(v, REST)[0]?.pts ?? v.pts : v.pts;
+  const c = segRuns(v.plan ? coursesOf(v, REST)[0]?.pts ?? v.pts : v.pts);
   lines.set(key, c);
   return c;
 }
 /** The nearest point of vessel `id`'s own 3D centreline (the course its tube is built on, z included, read now so a changed course is followed) to (x, y, z), and the distance. */
 export function nearestOnCourse(id: string, x: number, y: number, z: number): { x: number; y: number; z: number; dist: number } | null {
-  const pts = centreline(id);
-  if (!pts || pts.length < 2) return null;
-  let best: { x: number; y: number; z: number; dist: number } | null = null;
-  for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1]!, b = pts[i]!, dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l2 = dx * dx + dy * dy + dz * dz;
-    const u = l2 > 0 ? Math.min(1, Math.max(0, ((x - a[0]) * dx + (y - a[1]) * dy + (z - a[2]) * dz) / l2)) : 0;
-    const cx = a[0] + dx * u, cy = a[1] + dy * u, cz = a[2] + dz * u, d = Math.hypot(x - cx, y - cy, z - cz);
-    if (!best || d < best.dist) best = { x: cx, y: cy, z: cz, dist: d };
-  }
-  return best;
+  const c = centreline(id);
+  // (the first segment in order at the least distance, as a scan of every segment finds it: segment-near.ts)
+  const h = c ? nearestSeg(c, x, y, z) : null;
+  return h ? { x: h.x, y: h.y, z: h.z, dist: h.dist } : null;
 }
 /** A vessel as it is DRAWN: the course its tube is built on and the tube's radius along it (its own, end tapers and buried ends included: tubes.ts radiusAtU), so a device can be held inside what is on the screen and not inside the
  *  vessel's nominal width (a branch's first stretch is drawn narrower where it meets its trunk). */
-interface Drawn { pts: readonly (readonly [number, number, number])[]; cum: number[]; len: number; course: Course }
+interface Drawn { pts: readonly (readonly [number, number, number])[]; cum: number[]; len: number; course: Course; runs: SegRuns }
 const drawnKept = new Map<string, Drawn | null>();
 function drawnOf(id: string): Drawn | null {
   const key = `${id}|${smoothJoinsOn()}`;
@@ -54,7 +49,7 @@ function drawnOf(id: string): Drawn | null {
     if (c.pts.length >= 2 && c.radius > 0) {
       const cum = [0];
       for (let i = 1; i < c.pts.length; i++) cum.push(cum[i - 1]! + Math.hypot(c.pts[i]![0] - c.pts[i - 1]![0], c.pts[i]![1] - c.pts[i - 1]![1], c.pts[i]![2] - c.pts[i - 1]![2]));
-      out = { pts: c.pts, cum, len: cum[cum.length - 1]!, course: c };
+      out = { pts: c.pts, cum, len: cum[cum.length - 1]!, course: c, runs: segRuns(c.pts) };
     }
   }
   drawnKept.set(key, out);
@@ -64,13 +59,9 @@ function drawnOf(id: string): Drawn | null {
 export function drawnShare(id: string, x: number, y: number, z: number): { share: number; radius: number; dist: number } | null {
   const d = drawnOf(id);
   if (!d) return null;
-  let best = Infinity, bu = 0;
-  for (let i = 1; i < d.pts.length; i++) {
-    const a = d.pts[i - 1]!, b = d.pts[i]!, dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l2 = dx * dx + dy * dy + dz * dz;
-    const u = l2 > 0 ? Math.min(1, Math.max(0, ((x - a[0]) * dx + (y - a[1]) * dy + (z - a[2]) * dz) / l2)) : 0;
-    const dd = Math.hypot(x - (a[0] + dx * u), y - (a[1] + dy * u), z - (a[2] + dz * u));
-    if (dd < best) { best = dd; bu = (d.cum[i - 1]! + Math.sqrt(l2) * u) / (d.len || 1); }
-  }
+  // (the first segment in order at the least distance, as a scan of every segment finds it: segment-near.ts)
+  const h = nearestSeg(d.runs, x, y, z)!, best = h.dist, a = d.pts[h.i - 1]!, b = d.pts[h.i]!;
+  const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], bu = (d.cum[h.i - 1]! + Math.sqrt(dx * dx + dy * dy + dz * dz) * h.u) / (d.len || 1);
   const radius = Math.max(radiusAtU(d.course, Math.min(1, Math.max(0, bu)), d.len), 1e-6);
   return { share: best / radius, radius, dist: best };
 }
@@ -190,6 +181,36 @@ export const CATHETER_SLIM = 0.62;
 /** Half the width (route samples) the live width is blurred over, and the most the lumen is taken to swell (a balloon fills a dilated vein, but never a vein of any size). */
 const SWELL_BLUR = 4, SWELL_CAP = 2.5;
 const kept = new Map<string, Route3D>();
+
+/** A route's rounded corners (the samples' depth and offsets after `smoothBends` and `limitBend`), with the digest of what they were laid from. */
+export interface RouteBent { kind: string; mode: boolean; digest: string; z: Float32Array; offX: Float32Array; offY: Float32Array }
+const bentKept = new Map<string, RouteBent>();
+/** How many routes were rounded here and how many were taken ready from the route worker (?perf, the tests). */
+export const bentStats = { laid: 0, taken: 0 };
+/** Takes a route's rounding laid elsewhere (the route worker): used by `route3d` only when its digest is that of the route's own inputs here. */
+export function takeBent(b: RouteBent): void { const key = `${b.kind}|${b.mode}`; if (!kept.has(key)) bentKept.set(key, b); }
+/** The rounding `route3d` laid for a kind (the worker posts it back to the page). */
+export function bentOf(kind: string): RouteBent | null { return bentKept.get(`${kind}|${smoothJoinsOn()}`) ?? null; }
+/** Everything the rounding reads, as one string: the samples before it, the shaft's radius, and the drawn course of every vessel the route runs in (points, radius, tapers, ends). */
+function bendDigest(n: number, rcS: number, z: Float32Array, offX: Float32Array, offY: Float32Array, vessels: readonly string[]): string {
+  let h1 = 0x811c9dc5, h2 = 0x01000193;
+  const f = new Float64Array(1), u = new Uint32Array(f.buffer);
+  const num = (x: number): void => { f[0] = x; h1 = Math.imul(h1 ^ u[0]!, 16777619); h2 = Math.imul(h2 ^ u[1]!, 2246822519); h1 ^= h2 >>> 13; };
+  const str = (t: string): void => { for (let i = 0; i < t.length; i++) { h1 = Math.imul(h1 ^ t.charCodeAt(i), 16777619); h2 = Math.imul(h2 + t.charCodeAt(i), 2654435761); } };
+  num(n); num(rcS);
+  for (const a of [z, offX, offY]) for (let i = 0; i < a.length; i++) num(a[i]!);
+  for (const id of vessels) {
+    str(id);
+    const d = drawnOf(id);
+    if (!d) { str('-'); continue; }
+    const { pts, ...rest } = d.course;
+    for (const p of pts) { num(p[0]); num(p[1]); num(p[2]); }
+    str(JSON.stringify(rest));
+    const c = centreline(id);
+    if (c) for (const p of c.pts) { num(p[0]); num(p[1]); num(p[2]); }
+  }
+  return `${(h1 >>> 0).toString(36)}.${(h2 >>> 0).toString(36)}`;
+}
 export function route3d(kind: string): Route3D | null {
   const key = `${kind}|${smoothJoinsOn()}`, hit = kept.get(key);
   if (hit) return hit;
@@ -235,6 +256,12 @@ export function route3d(kind: string): Route3D | null {
   const z0 = Float32Array.from(z), offX0 = Float32Array.from(offX), offY0 = Float32Array.from(offY);   // (the vessels' own centreline, before the bends are rounded: what a device that fills the lumen sits on)
   // the shaft's axis stays in the middle LUMEN_COMFORT of the drawn lumen of any vessel of the route (at a corner, of either): the nominal width the 2D route knows is wider than a branch's drawn first stretch
   const vessels = routeVessels(r);
+  // (the rounding below is the costly part, 16 to 660 ms in node a route: it is laid in the route worker after the first picture, route-client.ts, and taken from there when its inputs are
+  //  these exactly; a route asked for before the worker has it is rounded here, as it always was)
+  const dig = bendDigest(n, rcS, z, offX, offY, vessels), pre = bentKept.get(key);
+  if (pre && pre.digest === dig && pre.z.length === n) { z.set(pre.z); offX.set(pre.offX); offY.set(pre.offY); bentStats.taken++; }
+  else {
+  bentStats.laid++;
   smoothBends(r, rcS, z, offX, offY, { share: (x, y, zz) => lumenShare(vessels, x, y, zz), cap: LUMEN_COMFORT });
   // THE ONE RULE FOR EVERY DEVICE PATH (devices/bend-path.ts): the catheter has a minimum bend radius, and wherever the Gaussian above left a stretch tighter
   // (a hairpin into a shunt, a corner into a narrow branch) the
@@ -248,6 +275,8 @@ export function route3d(kind: string): Route3D | null {
     });
     for (let i = 0; i < n; i++) { offX[i] = P[i]![0] - x3(r.pts[i]![0]); offY[i] = P[i]![1] - y3(r.pts[i]![1]); z[i] = P[i]![2]; }
   }
+  }
+  bentKept.set(key, { kind, mode: smoothJoinsOn(), digest: dig, z: Float32Array.from(z), offX: Float32Array.from(offX), offY: Float32Array.from(offY) });
   // FOLLOWING THE DRAWN VESSEL: a collateral that coils (the gastrorenal shunt) is drawn curved as it fills, and the route is laid on its straight rest course; each sample of such a vessel remembers where it lies along the rest course
   // (segment, share) and is carried by how far the drawn course has moved off the rest one there (follow()), so the shaft, the balloon and the sclerosant's column stay inside what is on the screen.
   const fol: ({ id: string; j: number; t: number } | null)[] = new Array(n).fill(null), rest = new Map<string, readonly (readonly [number, number, number])[]>();

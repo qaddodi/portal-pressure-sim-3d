@@ -273,9 +273,12 @@ export class TextureUploader {
   /** Adds one texture (a picture made for a view on screen: sendAhead). */
   addTexture(t: Texture): void { if (!this.done.has(t) && t.image != null) { this.done.add(t); this.queue.push(t); } }
   get pending(): number { return this.mats.length + this.queue.length + (this.band ? 1 : 0); }
+  /** What the last step did, in words (the slot names its slowest step with it in ?perf: a picture sent whole, its kind, size and levels, or a band of one). */
+  what = '';
   /** Uploads one texture, or one band of a large one (the largest first: they are the ones a first frame would wait for); true while more are queued. */
   step(): boolean {
     if (this.mats.length) {
+      this.what = 'materials read';
       for (const m of this.mats.splice(0, MATERIALS_A_STEP)) texturesOf(m, this.done, this.queue);
       return this.pending > 0;
     }
@@ -284,12 +287,20 @@ export class TextureUploader {
     let k = 0;
     for (let i = 1; i < this.queue.length; i++) if (texels(this.queue[i]!) > texels(this.queue[k]!)) k = i;
     const [t] = this.queue.splice(k, 1);
-    // (a texture disposed meanwhile, or one whose picture went, is left alone)
-    if (t && t.image != null && !this.startBands(t)) this.gl.initTexture(t);
+    // (a texture disposed meanwhile, or one whose picture went, is left alone; one a draw has already sent is too: taken as new, a large bitmap was sent a second time
+    //  and marked for update, so a draw of it before the last band sent it whole inside that frame, iPhone ?perf at 7ea7faee)
+    if (!t || t.image == null || this.sent(t)) { this.what = 'nothing to send'; return this.pending > 0; }
+    if (this.startBands(t)) this.what = `room for ${pictureWords(t)}`;
+    else { this.what = `${pictureWords(t)} whole`; this.gl.initTexture(t); }
     return this.pending > 0;
   }
   dispose(): void { this.queue = []; this.mats = []; if (this.band) this.endBands(false); }
 
+  /** Whether three already holds this version of the picture on the GPU (its own books, WebGLTextures.js setTexture2D). */
+  private sent(t: Texture): boolean {
+    const p = this.gl.properties?.get(t) as Props | undefined;
+    return !!p?.__webglTexture && p.__version === t.version;
+  }
   /** Makes the picture's room on the GPU, empty, and starts cutting its bands; false: it goes whole. */
   private startBands(t: Texture): boolean {
     const g = this.gl, cx = g.getContext?.(), img = t.image as ImageBitmap;
@@ -320,6 +331,7 @@ export class TextureUploader {
     const band = b.bands[b.next]!;
     if (!b.got) { void band.bmp.then((x) => { if (this.band === b && b.bands[b.next] === band) b.got = x; else x.close?.(); }, () => undefined); return; }
     const bmp = b.got; b.got = null;
+    this.what = `band ${b.next + 1} of ${b.bands.length}, ${pictureWords(b.t)}${b.next + 1 === b.bands.length && b.t.generateMipmaps ? ' and its levels' : ''}`;
     g.state!.bindTexture(cx.TEXTURE_2D, b.tex);
     g.state!.texSubImage2D(cx.TEXTURE_2D, 0, 0, band.y, cx.RGBA, cx.UNSIGNED_BYTE, bmp);
     bmp.close?.();
@@ -339,6 +351,14 @@ export class TextureUploader {
     (this.gl.properties!.get(b.t) as Props).__version = b.ver;
     b.onUpdate?.(b.t);
   }
+}
+/** A picture in words for ?perf: its name, its source's kind, its size, and whether its levels are made with it ("lobule plate, bitmap 2048 x 2048, levels"). */
+export function pictureWords(t: Texture): string {
+  const i = t.image as { width?: number; height?: number; constructor?: { name?: string } } | null;
+  const kind = (t as { isDataTexture?: boolean }).isDataTexture ? 'data' : typeof ImageBitmap !== 'undefined' && i instanceof ImageBitmap ? 'bitmap'
+    : typeof HTMLCanvasElement !== 'undefined' && i instanceof HTMLCanvasElement ? 'canvas' : typeof OffscreenCanvas !== 'undefined' && i instanceof OffscreenCanvas ? 'offscreen canvas' : 'image';
+  const levels = t.generateMipmaps && t.minFilter !== NearestFilter && t.minFilter !== LinearFilter ? ', levels' : '';
+  return `${t.name || 'unnamed'}, ${kind} ${i?.width ?? '?'} x ${i?.height ?? '?'}${levels}`;
 }
 const texels = (t: Texture): number => { const i = t.image as { width?: number; height?: number } | null; return (i?.width ?? 1) * (i?.height ?? 1); };
 

@@ -43,6 +43,12 @@ export const RULES = {
     applies: (p) => !vendored(p) && p !== 'src/clock/frame.ts',
     visit: (n) => n.type === 'Identifier' && (n.name === 'requestAnimationFrame' || n.name === 'cancelAnimationFrame'),
   },
+  /** Every frame system says who it is: `clock.on(phase, fn, order, { name })`, so a slow frame in ?perf names the system its time went to (iPhone ?perf, 3 Dec: "most in tween (45 ms)" named none of thirty). */
+  'unnamed-system': {
+    applies: (p) => !vendored(p) && under(p, 'src'),
+    visit: (n) => n.type === 'CallExpression' && dotted(unwrap(n.callee)) === 'clock.on' && n.arguments.length >= 2
+      && !(n.arguments[3]?.type === 'ObjectExpression' && n.arguments[3].properties.some((q) => q.key?.name === 'name')),
+  },
   /** No `a() || step()`: a step on the right of `||` is skipped when the left is already true, so a system silently stops running (scene/any-moving.ts). (`ready && update()` is a guard, not this bug.) */
   'chained-step': {
     applies: (p) => !vendored(p),

@@ -41,7 +41,7 @@ export function EvGraphCard({ spec, before, end = null, run = null, height }: { 
         if (Math.abs(run.goal - shown.current) < 0.002) shown.current = run.goal;
         draw();
         if (shown.current === run.goal) stop();
-      });
+      }, 0, { name: 'EvGraphCard' });
     };
     shown.current = run.on ? run.goal : 0;
     draw();

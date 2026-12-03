@@ -24,7 +24,7 @@ export function useFollowLive(plotW: number, paused: boolean, run: Win): boolean
     };
     const release = () => { if (!hold) return; off?.(); hold.release(); hold = null; off = null; setFollowing(false); };
     const step = () => { const r = read(); if (!r.hold) { release(); return; } if (r.win) useBig.getState().set({ win: r.win }); };
-    const grab = () => { hold = clock.hold('chart', { ...DOM, steady: true }); off = clock.on('tween', step, 5); setFollowing(true); };
+    const grab = () => { hold = clock.hold('chart', { ...DOM, steady: true }); off = clock.on('tween', step, 5, { name: 'follow' }); setFollowing(true); };
     const check = () => { const r = read(); if (r.hold && !hold) grab(); else if (!r.hold) release(); };
     const id = clock.every(check, CHECK_MS, 'chart-follow');
     check();

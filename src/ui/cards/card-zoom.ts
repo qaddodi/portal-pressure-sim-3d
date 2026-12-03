@@ -93,7 +93,7 @@ export function createCardZoom(clock: Clock = theClock) {
     paint();
     if (p >= 1) { st.run = null; if (m.into) landed(); sleep(); m.done(); }
   }
-  const wake = () => { if (!off) off = clock.on('tween', step, 30); if (!hold) hold = clock.hold('card-zoom', DOM); };
+  const wake = () => { if (!off) off = clock.on('tween', step, 30, { name: 'card-zoom' }); if (!hold) hold = clock.hold('card-zoom', DOM); };
   const sleep = () => { hold?.release(); hold = null; off?.(); off = null; };
   /** The glide in has landed: body[data-card-zoom] is "up" (it is "" while the zoom glides in, "back" while it glides home, absent at rest: the Doppler's own layer goes only while it stands still, css3d-over-2d.css). */
   const landed = () => {

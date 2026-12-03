@@ -37,3 +37,31 @@ test('a plate that comes while the Lobule is on screen crosses over only once it
     assert.ok(sent.includes(l3.marksMat.uniforms.mapB!.value as Texture), 'the plate crossing in is the one sent');
   } finally { bindAheadRenderer(null); }
 });
+
+// iPhone ?perf at c54bbe78: a 186 ms frame, "7 new textures uploaded", on coming back to the Lobule after its rasters were let go: the strands' arrival times (2048 px) came with the
+// plate and were laid straight into the shader, so the next frame that drew the Lobule sent them whole.
+test('the strands\' arrival times that come with a plate are sent ahead with it, and laid only once sent', () => {
+  const sc = new CelScene();
+  const lob = new Lobule3D(sc.lobule, sc.shared);
+  const l3 = lob as unknown as { plates: unknown; marksMat: { uniforms: Record<string, { value: unknown }> } };
+  const got: { cb: ((bmp: unknown, extra?: unknown) => void) | null } = { cb: null };
+  const bmp = (w: number, h: number) => ({ width: w, height: h, close() { /* */ } });
+  l3.plates = { available: true, ask: (_r: unknown, cb: (bmp: unknown, extra?: unknown) => void) => { got.cb = cb; }, dispose() { /* */ } };
+  const sent: Texture[] = [];
+  bindAheadRenderer({ initTexture: (t) => { sent.push(t); } });
+  try {
+    sc.lobule.setVisible(true);
+    let now = 0;
+    const frame = () => { now += 16.7; lob.update(true, 0, now, 1, false, 1); };
+    frame(); assert.ok(got.cb, 'a plate was asked');
+    const blank = l3.marksMat.uniforms.uStrT!.value, times = bmp(2048, 2048);
+    got.cb(bmp(2048, 2048), { strands: bmp(4096, 2048), strandTimes: times });
+    frame();
+    assert.equal(l3.marksMat.uniforms.uStrT!.value, blank, 'not laid before it is sent');
+    for (let i = 0; i < 20; i++) frame();
+    const laid = l3.marksMat.uniforms.uStrT!.value as Texture;
+    assert.equal(laid.image, times, 'laid once sent');
+    assert.ok(sent.includes(laid), 'the times were sent ahead');
+    assert.equal(sent.length, 3, 'the plate, the strands and the times, each once');
+  } finally { bindAheadRenderer(null); }
+});

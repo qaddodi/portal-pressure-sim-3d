@@ -71,7 +71,7 @@ export function createDock(clock: Clock = theClock) {
       if (reduce || ms <= 0 || lvl === to) { land(to); done(); return; }
       run = { from: lvl, to, elapsed: 0, ms, done };
       onGlide?.(to, ms);
-      if (!off) off = clock.on('tween', step, 25);
+      if (!off) off = clock.on('tween', step, 25, { name: 'dock' });
       if (!hold) hold = clock.hold('card-dock', DOM);
     },
     set onGlide(fn: ((to: 0 | 1, ms: number) => void) | null) { onGlide = fn; },

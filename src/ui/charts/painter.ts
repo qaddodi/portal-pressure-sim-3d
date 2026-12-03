@@ -47,7 +47,7 @@ export class ChartPainter {
     this.text = new TextLayer(doc);
     this.box.append(canvas, this.text.root);
     // drawing happens in the clock's render phase, once per frame that asked
-    this.offRender = clock.on('render', (f) => this.frame(f.time), 5);
+    this.offRender = clock.on('render', (f) => this.frame(f.time), 5, { name: 'painter' });
     // a card zoom opening or gone home (Plan 43): the canvas takes the pixels of the size it is shown at, and the picture is drawn again in the next render phase (the size changes inside that draw, so no blank frame)
     this.offZoom = onZoomK(() => { if (this.gl.rescale()) this.redraw(); });
   }

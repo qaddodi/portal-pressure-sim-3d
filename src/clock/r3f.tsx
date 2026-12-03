@@ -11,7 +11,7 @@ export function ClockBridge() {
   const advance = useThree((s) => s.advance);
   const size = useThree((s) => s.size);
   const gl = useThree((s) => s.gl);
-  useEffect(() => clock.on('render', (f) => { if (clock.figureFrame && !glLost()) advance(f.time / 1000); }, 0, { gated: true }), [advance]);
+  useEffect(() => clock.on('render', (f) => { if (clock.figureFrame && !glLost()) advance(f.time / 1000); }, 0, { name: 'r3f', gated: true }), [advance]);
   useEffect(() => { clock.invalidate('resize'); }, [size.width, size.height]);
   useEffect(() => {
     const el = gl.domElement;

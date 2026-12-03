@@ -56,7 +56,7 @@ export function ReadingTool({ procedure, fp, of }: { procedure: unknown; fp: Rec
       if (was !== mine) { was = mine; setN((x) => x + 1); }   // (the drawn frame once more where the clock stops, and once at the start)
       const key = JSON.stringify(run.tk);
       if (!mine && key !== last) { last = key; setN((x) => x + 1); }
-    });
+    }, 0, { name: 'ReadingTool' });
     return () => { off(); hold?.release(); };
   }, [script, run]);
   if (!script) return null;

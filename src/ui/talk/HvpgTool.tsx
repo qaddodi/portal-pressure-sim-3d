@@ -50,7 +50,7 @@ export function HvpgTool({ fp, cath, catheter, forward }: { fp: Rec | null; cath
       const fhvp = from.fhvp + (lv.fhvp - from.fhvp) * e, whvp = from.whvp + (lv.whvp - from.whvp) * e;
       c.lv = k >= 1 ? lv : { fhvp, whvp, hvpg: tenthGap(whvp, fhvp) as number };
       if (k >= 1) { c.easing = false; end(); setLvN((x) => x + 1); }
-    });
+    }, 0, { name: 'HvpgTool 1' });
     let done = false;
     const end = () => { if (done) return; done = true; off(); hold.release(); };
     clock.invalidate('hvpg-tool-levels');
@@ -90,7 +90,7 @@ export function HvpgTool({ fp, cath, catheter, forward }: { fp: Rec | null; cath
       // (with the catheter on the figure the card reads the figure's own time (scene-link.ts, the one hvpg-clock script), so the trace steps in the frame the balloon fills; with none, its own)
       c.t = Math.min(c.to, c.follow && cathScript.on ? Math.max(c.t, cathScript.t) : c.t + dt);
       if (c.t >= c.to) { c.running = false; setN((x) => x + 1); c.off?.(); c.off = null; }
-    });
+    }, 0, { name: 'HvpgTool 2' });
     let done = false;
     c.off = () => { if (done) return; done = true; off(); hold.release(); };
     return c.off;

@@ -85,7 +85,7 @@ export function figureDrawn(): void {
   if (!waiting || done || !compiled) return;
   if (frames < 0) {
     frames = 0; firstAt = clock.now(); stamp('first-draw'); if (labels) stamp('labels');
-    off = clock.on('tags', () => { if (++frames > FRAMES_AFTER_FIRST && (labels || clock.now() - Math.max(firstAt, labelsAt) > LABELS_GRACE_MS)) release(); else clock.invalidate('boot-ready'); }, 1e6);
+    off = clock.on('tags', () => { if (++frames > FRAMES_AFTER_FIRST && (labels || clock.now() - Math.max(firstAt, labelsAt) > LABELS_GRACE_MS)) release(); else clock.invalidate('boot-ready'); }, 1e6, { name: 'ready' });
     clock.invalidate('boot-ready');
   }
 }

@@ -144,3 +144,18 @@ test('the materials are read a few dozen a step, never all in the step the job i
   while (up.step());
   assert.equal(sent.length, 300);
 });
+
+// 3 Dec, iPhone ?perf at 7ea7faee (upload-textures worst step 142 ms): a large bitmap a draw had already sent (the view on screen drew it first) was taken by the job as new: its room was made
+// again and the texture marked for update, so the picture went to the GPU a second time, and a draw of it before the last band sent it whole inside that frame.
+test('a large bitmap already on the GPU is not sent again: no room, no band, no mark for the next draw', async () => {
+  crops.length = 0;
+  const f = fakeRenderer(), t = big('already');
+  f.r.initTexture(t);   // (a draw sent it whole)
+  f.log.length = 0; f.rows.length = 0;
+  const v = t.version;
+  const root = new Group(); root.add(new Mesh(new PlaneGeometry(), new ShaderMaterial({ uniforms: { u: { value: t } } })));
+  const up = new TextureUploader(f.r, crop); up.add(root);
+  while (up.step()) await tick();
+  assert.deepEqual(f.log, [], 'nothing sent'); assert.equal(crops.length, 0, 'no band cut');
+  assert.equal(t.version, v, 'not marked for update'); assert.equal(f.drawWouldUpload(t), false, 'the next draw sends nothing');
+});

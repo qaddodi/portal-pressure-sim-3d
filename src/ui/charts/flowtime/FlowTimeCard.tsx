@@ -45,7 +45,7 @@ export function FlowTimeCard({ trail, k = 1, lines = MEAL_LINES, clock: ck = 'me
       if (Math.abs(goal - shown.current) < 0.001 * span) shown.current = goal;
       draw();
       if (shown.current === goal) { off(); hold.release(); }
-    });
+    }, 0, { name: 'FlowTimeCard' });
     return () => { off(); hold.release(); };
   }, [goal, ser]);  // eslint-disable-line react-hooks/exhaustive-deps
 

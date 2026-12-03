@@ -30,3 +30,10 @@ export function runSystems<C>(systems: readonly FrameSystem<C>[], ctx: C, totals
   }
   return moving;
 }
+
+/** What each system cost since the last read of `totals` (ms, only those that cost anything), and `was` moves on to now: one frame's share of the running totals, for ?perf. */
+export function partsSince(totals: Readonly<Record<string, number>>, was: Map<string, number>): [string, number][] {
+  const out: [string, number][] = [];
+  for (const k in totals) { const v = totals[k]!, d = v - (was.get(k) ?? 0); if (d > 0) out.push([k, d]); was.set(k, v); }
+  return out;
+}

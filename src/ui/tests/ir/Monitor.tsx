@@ -30,7 +30,7 @@ export function Monitor({ src, h: h0, deps, onClick, className = 'chart-box hvpg
   useEffect(() => clock.on('tween', () => {
     const c = ctx.current, p = painter.current;
     if (c && p && src.active()) p.show(onTime(src.frame(c.w, h, true)), false);
-  }), [src, h]);
+  }, 0, { name: 'Monitor' }), [src, h]);
   return (
     <div ref={boxRef} className={className} style={host.box(h0)} onClick={onClick}>
       <Cv at={cv.ref}>

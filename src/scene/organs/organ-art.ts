@@ -261,7 +261,7 @@ export class OrganArt {
     paintArt(env, surf.ctx, s.art, t, base);
     s.tex?.dispose();
     const tex = new CanvasTexture(surf.canvas as HTMLCanvasElement);
-    tex.flipY = false; tex.premultiplyAlpha = true; tex.generateMipmaps = true; tex.minFilter = LinearMipmapLinearFilter; tex.anisotropy = 4;
+    tex.name = `organ art ${s.id}`; tex.flipY = false; tex.premultiplyAlpha = true; tex.generateMipmaps = true; tex.minFilter = LinearMipmapLinearFilter; tex.anisotropy = 4;
     tex.needsUpdate = true;
     s.tex = tex;
     s.mat.uniforms.art!.value = tex;

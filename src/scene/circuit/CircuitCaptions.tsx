@@ -268,7 +268,7 @@ export function CircuitCaptions() {
       if (busy && !hold) hold = clock.hold('circuit-captions');
       else if (!busy && hold) { hold.release(); hold = null; }
     };
-    const off = clock.on('tags', tick, 1);
+    const off = clock.on('tags', tick, 1, { name: 'CircuitCaptions' });
     // (a store change only asks for a frame: everything these captions depend on is in the layout signature, which is compared at rest. They used to force a new placement on ANY change of the shell
     //  store, and the shell store changes all the time, so the words faded out and in again and again: the flashing. Only what the signature cannot see, a font or a measure, forces one.)
     const offLabels = useLabels.subscribe(() => { clock.invalidate('circuit-captions'); });

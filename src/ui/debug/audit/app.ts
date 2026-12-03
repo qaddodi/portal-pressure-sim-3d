@@ -260,7 +260,7 @@ export function startTaps(win: Window = window, speed = 1): Tap {
   const timer = clock.every(() => { speedAnimations(win.document, speed); rec.sample(clock.now()); readLife(); }, sampleRealMs(SAMPLE_MS, speed));
   let gaps: number[] = [], stalls: { t: number; ms: number }[] = [], skin0 = 0, markAt = 0, sys0: Record<string, number> = {};
   // (`f.dt` is page time: at speed N the real gap is dt / N, which is what the frame rate is judged on)
-  const off = clock.on('tags', (f) => { if (f.dt > 0) { gaps.push(f.dt / speed); if (f.dt > 50) stalls.push({ t: f.time - markAt, ms: f.dt }); } }, 2000);
+  const off = clock.on('tags', (f) => { if (f.dt > 0) { gaps.push(f.dt / speed); if (f.dt > 50) stalls.push({ t: f.time - markAt, ms: f.dt }); } }, 2000, { name: 'app' });
   const lines: ConsoleLine[] = [];
   const stamp = () => `at ${Math.round(clock.now() / 1000)} s`;
   const cons = console, orig = { error: cons.error, warn: cons.warn };

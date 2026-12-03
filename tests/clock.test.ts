@@ -73,6 +73,19 @@ test('slow frames are listed with who asked for them', () => {
   assert.ok(s.slow[0]!.tags.includes('wallet-swap'));
 });
 
+// iPhone ?perf at 7ea7faee: "84 ms, most in tween (45 ms)" named a phase of thirty systems and none of them. A slow frame now names its costliest systems, and a system's own parts.
+test('a slow frame names the systems its time went to, and the parts a system reports of itself', () => {
+  const f = fake(), c = createClock(f.env);
+  let now = 0; f.env.now = () => now;
+  c.on('tween', () => { now += 1; }, 0, { name: 'cheap' });
+  c.on('tween', () => { now += 30; }, 1, { name: 'cards' });
+  c.on('camera', () => { now += 12; c.noteParts('camera', 'scene', [['lens', 9], ['flow', 0.2]]); }, 0, { name: 'scene' });
+  const h = c.hold('step'); f.tick(); h.release();
+  const top = c.stats().slow[0]!.top!;
+  assert.deepEqual(top.map(([k]) => k), ['tween: cards', 'camera: scene', 'camera: scene lens', 'tween: cheap']);
+  assert.deepEqual(top.map(([, v]) => v), [30, 12, 9, 1]);
+});
+
 test('a Tweened value glides, lands exactly, and lets the clock sleep', () => {
   const f = fake(), c = createClock(f.env);
   let now = 0; f.env.now = () => now;   // (the clock is the one reader of time: the test turns it)

@@ -29,7 +29,7 @@ export function LumenCard({ params, vessel = 'PV_TRUNK', stented = null, site = 
       const moving = f.at(fi.time);
       if (ctx.current) painter.current?.show(frameNow(), false);
       if (!moving) { off(); hold.release(); }
-    });
+    }, 0, { name: 'LumenCard' });
     return () => { off(); hold.release(); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view.target.stenosis, view.target.thrombus, vessel]);

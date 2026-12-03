@@ -34,7 +34,7 @@ function CaseStrip({ cv, at, day, h, names, onDrag, onBuilt }: { cv: CaseView; a
     const p = (pos.current ??= new Tweened(f, 'case-playhead'));
     const apply = () => { el.style.transform = headTransform(p.value); if (fill.current) fill.current.style.transform = fillTransform(p.value); };
     if (!p.moving && Math.abs(p.value - f) < 1e-4) { apply(); return; }
-    const off = clock.on('tween', apply, 5);
+    const off = clock.on('tween', apply, 5, { name: 'CaseBar' });
     p.to(f, { ms, ease, done: () => { apply(); off(); } });
   };
   useLayoutEffect(() => { if (!drag.current) glide(axis.frac(day), travel ? 170 : 420, travel ? linear : easeArrive); }, [axis, day, travel]);

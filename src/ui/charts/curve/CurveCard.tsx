@@ -99,7 +99,7 @@ function ParamCurveCard({ tool, slide = null, live = null, fpOf, run, id, height
       if (Math.abs(goalX - shown.current) < 0.001 * span) shown.current = goalX;
       draw();
       if (shown.current === goalX) { off(); hold.release(); }
-    });
+    }, 0, { name: 'CurveCard' });
     return () => { off(); hold.release(); };
   }, [goalX]);
 

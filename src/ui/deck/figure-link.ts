@@ -57,7 +57,7 @@ export function linkFigure(): () => void {
     const el = clock.now() - t0, n = seq.named.filter((g) => g.at <= el).length;
     if (n !== seq.shown) { seq.shown = n; setLayer('talk', { named: seq.named.filter((g) => g.at <= el).map((g) => g.id) }); }
     if (n === seq.named.length && seq.hold) { seq.hold.release(); seq.hold = null; }
-  }, 0);
+  }, 0, { name: 'figure-link' });
 
   const apply = (c: FigureCalls) => {
     stopSeq();

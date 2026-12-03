@@ -110,7 +110,7 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
       sync();
       clock.invalidate('doppler', DOM);
     });
-    const tick = clock.on('tween', () => { if (dirty.current || hold) { dirty.current = false; draw(); } });
+    const tick = clock.on('tween', () => { if (dirty.current || hold) { dirty.current = false; draw(); } }, 0, { name: 'DopplerPane' });
     sync();
     return () => { off(); tick(); hold?.release(); };
   }, []);  // eslint-disable-line react-hooks/exhaustive-deps

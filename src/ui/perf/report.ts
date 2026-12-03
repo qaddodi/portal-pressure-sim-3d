@@ -17,7 +17,8 @@ const f1 = (n: number) => n.toFixed(1);
 const glLine = (g: unknown): string => {
   const r = g as RenderStats | null | undefined;
   if (!r || typeof r.calls !== 'number') return '';
-  return ` · ${r.calls} calls, ${r.triangles} tris${r.newTextures ? ` · ${r.newTextures} new texture${r.newTextures === 1 ? '' : 's'} uploaded` : ''}`;
+  const sent = r.uploads?.length ? ` (sent: ${r.uploads.join('; ')})` : '';
+  return ` · ${r.calls} calls, ${r.triangles} tris${r.newTextures ? ` · ${r.newTextures} new texture${r.newTextures === 1 ? '' : 's'} uploaded` : ''}${sent}`;
 };
 
 export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: string; look: string; hash: string; shaders?: string; gl?: RenderStats | null; skin?: { rebuilds: number; worstMs: number } | null; scene?: { moving: readonly string[]; ambientOnly: boolean };
@@ -41,7 +42,9 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
   ];
   for (const f of s.slow.slice(0, 12)) {
     const worst = (Object.entries(f.phases) as [string, number][]).sort((a, b) => b[1] - a[1])[0]!;
-    lines.push(`  #${f.frame}  work ${f1(f.ms)} ms · gap ${f1(f.gap)} ms · most in ${worst[0]} (${f1(worst[1])} ms) · asked by ${f.tags.join(', ') || '–'}${f.bound ? ` · waited on ${f.bound}` : ''}${glLine(f.gl)}`);
+    // (the costliest systems by name, the scene's own parts with them: "camera: scene 24.0, camera: scene lens 18.0")
+    const top = f.top?.length ? ` · spent on ${f.top.map(([k, v]) => `${k} ${f1(v)}`).join(', ')}` : '';
+    lines.push(`  #${f.frame}  work ${f1(f.ms)} ms · gap ${f1(f.gap)} ms · most in ${worst[0]} (${f1(worst[1])} ms)${top} · asked by ${f.tags.join(', ') || '–'}${f.bound ? ` · waited on ${f.bound}` : ''}${glLine(f.gl)}`);
   }
   if (ctx.boot) lines.push(...bootLines(ctx.boot));
   if (ctx.spans?.length) { lines.push('startup spans (ms, at ms since the page began):'); for (const p of ctx.spans.slice(0, 40)) lines.push(`  ${p.name} ${f1(p.ms)} @${p.at}`); }

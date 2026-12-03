@@ -53,7 +53,7 @@ const browserEnv = (): GlideEnv => {
     transition: doc?.startViewTransition ? (apply) => { doc.startViewTransition!(apply); } : undefined,
     still: () => !doc || doc.visibilityState !== 'visible' || (reduced()),
     drawn: () => new Promise<void>((res) => {
-      const off = clock.on('tags', () => { off(); res(); }, 1e6);
+      const off = clock.on('tags', () => { off(); res(); }, 1e6, { name: 'glide' });
       clock.invalidate('look');
       clock.after(() => { off(); res(); }, 200);   // (no frame comes where nothing is drawn yet)
     }),

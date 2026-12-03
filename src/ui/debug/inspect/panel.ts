@@ -276,7 +276,7 @@ export function mountInspect(): void {
   clock.on('tags', () => {
     if (!labelsOn) return;
     for (const l of labelPts) { const inView = cel.inspectScreen(l.at, pt); l.tag.style.opacity = inView ? '1' : '0'; if (inView) l.tag.style.transform = `translate(${pt.x.toFixed(1)}px,${pt.y.toFixed(1)}px) translate(-50%,-50%)`; }
-  }); // (lives for the page)
+  }, 0, { name: 'panel' }); // (lives for the page)
   check(ov, 'Vessel id on every drawn vessel (follows the list filter)', () => labelsOn, (v) => { labelsOn = v; if (v) buildLabels(); else { labelLayer.textContent = ''; labelPts = []; } });
   ov.append(el('div', { className: 'hint', textContent: 'The tags sit at the middle of each vessel\'s course. Type in the Vessel list filter to label only some. A tag turns to a new vessel when the drawn set changes.' }));
   const labelsAgain = () => { if (labelsOn) buildLabels(); };

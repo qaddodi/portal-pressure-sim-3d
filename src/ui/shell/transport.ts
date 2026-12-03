@@ -52,7 +52,7 @@ export const step = (): void => {
 /** Start mirroring the engine into the store (call once, after the engine has booted). The clock's engine phase reads the newest frame; the store changes only
  *  when the running state, the speed or the clock's words do. Returns the remover. */
 export function syncTransport(): () => void {
-  return clock.on('engine', () => { if (live.frame) mirrorTransport(live.frame); });   // (the model's own frame, whatever the figure shows)
+  return clock.on('engine', () => { if (live.frame) mirrorTransport(live.frame); }, 0, { name: 'transport' });   // (the model's own frame, whatever the figure shows)
 }
 /** The play bar's words from one engine frame. The worker owns the speed and the clock: it puts both back on a rupture, when a lapse ends, on every morph and on a `lapse` message,
  *  so the pill follows the frame (audit W6); a speed just asked for stands until a frame agrees or ASK_MS runs out. */

@@ -119,7 +119,7 @@ export function FibroPane({ plot, noteAside = false, slide = false, bar = true, 
       if (run && !hold) hold = clock.hold(TAG, { steady: true, draws: 'dom' }); else if (!run && hold) { hold.release(); hold = null; }
     };
     sync();
-    const tick = clock.on('tween', (f) => { sync(); if (dirty.current || hold) { dirty.current = false; draw(f.time); } });
+    const tick = clock.on('tween', (f) => { sync(); if (dirty.current || hold) { dirty.current = false; draw(f.time); } }, 0, { name: 'FibroPane' });
     return () => { tick(); hold?.release(); };
   }, [draw]);
   // a change of exam shows its own number at once, never eased across from the other organ's; any change of what is shown draws again

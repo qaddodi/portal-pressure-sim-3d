@@ -68,7 +68,7 @@ let hold: { release(): void } | null = null, off: (() => void) | null = null;
 function wake(): void {
   if (off) return;
   hold = clock.hold('ir');
-  off = clock.on('tween', () => tick());
+  off = clock.on('tween', () => tick(), 0, { name: 'run' });
 }
 function sleep(): void { off?.(); off = null; hold?.release(); hold = null; }
 

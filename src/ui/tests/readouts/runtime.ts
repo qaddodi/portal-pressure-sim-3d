@@ -17,7 +17,7 @@ let askId = 0;
 const waiting = new Map<number, () => void>();
 const ask = (cb: (t: number) => void): number => {
   const id = ++askId;
-  const off = clock.on('tween', (f) => { off(); waiting.delete(id); cb(f.time); });
+  const off = clock.on('tween', (f) => { off(); waiting.delete(id); cb(f.time); }, 0, { name: 'runtime' });
   waiting.set(id, off);
   clock.invalidate(TAG);
   return id;

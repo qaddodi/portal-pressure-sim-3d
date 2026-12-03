@@ -92,7 +92,7 @@ export function AbdomenPane({ square }: { square?: number }) {
       if (Math.abs(k.goal - k.shown) < 0.02) k.shown = k.goal;
       draw();
       if (k.shown === k.goal) { off(); h.release(); }
-    });
+    }, 0, { name: 'AbdomenPane' });
     return () => { off(); h.release(); };
   }, [goal, pal]);   // eslint-disable-line react-hooks/exhaustive-deps
 

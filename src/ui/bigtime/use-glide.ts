@@ -10,7 +10,7 @@ export function useGlide(target: readonly [number, number], snap: boolean, ms = 
     const A = a.current, B = b.current;
     if (snap) { A.to(target[0], { ms: 0 }); B.to(target[1], { ms: 0 }); setV([target[0], target[1]]); return; }
     A.to(target[0], { ms, ease: easeArrive }); B.to(target[1], { ms, ease: easeArrive });
-    const off = clock.on('tween', () => { setV([A.value, B.value]); if (!A.moving && !B.moving) off(); }, 5);
+    const off = clock.on('tween', () => { setV([A.value, B.value]); if (!A.moving && !B.moving) off(); }, 5, { name: 'use-glide' });
     return off;
   }, [target[0], target[1], snap, ms]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { a.current.dispose(); b.current.dispose(); }, []);

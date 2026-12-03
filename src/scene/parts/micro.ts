@@ -85,7 +85,11 @@ export const microPart = scenePart<CelScene>()({
       else if (!this.microPrimed) {   // (what the lobule's first shown frame would build: built now, hidden; the tiles in steps of their own, then the rest of the frame)
         this.microWhat = 'lobule tiles';
         if (!this.primeSnapped) { this.primeSnapped = true; this.microWhat = 'snap to the model'; this.snapMicroToModel(); this.microWhat = 'lobule tiles'; }
-        if (this.micro.lobule.primeCells()) { this.microPrimed = true; this.microWhat = 'lobule first frame'; this.micro.lobule.update(true, 0, 0, 1, true); }
+        // (the first frame is a step of its own: with the last tiles it was one 30 to 35 ms step on an iPhone, ?perf 3 Dec)
+        if (this.micro.lobule.primeCells()) { this.microPrimed = true; return false; }
+      }
+      else if (!this.lobuleFramed) {
+        this.lobuleFramed = true; this.microWhat = 'lobule first frame'; this.micro.lobule.update(true, 0, 0, 1, true);
       }
       else if (!this.microPrimed2) {   // (the same for the sinusoid's tail, Kupffer cell, pores and colours: one keyed piece a step)
         const up = ++this.primeSinusAt;

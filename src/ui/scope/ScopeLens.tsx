@@ -200,7 +200,7 @@ export function ScopeLens() {
       L.lastMove = clock.now();
       if (!L.still) L.still = clock.after(() => { const w = L.lastMove + STILL_MS - clock.now(); if (w > 8) { L.still = clock.after(() => { L.still = null; settle(); }, w, 'scope-lens'); } else settle(); }, STILL_MS, 'scope-lens');
     }
-  }, 5), []);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, 5, { name: 'ScopeLens' }), []);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── the caption follows the model while the lens is up ──
   useEffect(() => (placed ? onFrame((f) => setCap((o) => { const c = captionOf(f); return c === o ? o : c; })) : undefined), [placed]);

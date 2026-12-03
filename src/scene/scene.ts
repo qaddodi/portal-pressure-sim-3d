@@ -141,6 +141,8 @@ export class CelScene {
   microJob: QuietJob | null = null;
   microPrimed = false;
   microPrimed2 = false;
+  /** the lobule's first frame was primed (parts/micro.ts: a step of its own, after the tiles) */
+  lobuleFramed = false;
   primeSnapped = false;
   primeSinusAt = 0;
   onMicroBuilt: (() => void) | null = null;

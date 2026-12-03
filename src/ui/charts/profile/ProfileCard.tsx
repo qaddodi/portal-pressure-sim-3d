@@ -73,7 +73,7 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
       const busy = m.tick(fi.time);
       draw(fi.time);
       if (!busy) stop();
-    });
+    }, 0, { name: 'ProfileCard' });
     loop.current = { off, hold: h };
   };
 

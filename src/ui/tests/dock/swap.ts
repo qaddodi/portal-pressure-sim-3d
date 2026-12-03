@@ -57,7 +57,7 @@ export function usePaneSwap(open: boolean, pane: PaneId, second: PaneId | null, 
       stop.current = end;
       const go = () => {
         if (ended || seq.current !== mine) return;
-        off = clock.on('tags', () => { if (++n >= 2) end(); });
+        off = clock.on('tags', () => { if (++n >= 2) end(); }, 0, { name: 'swap 1' });
       };
       timer = clock.after(end, afterMs(COLD_MAX));   // (the net, from the ask: a pane that never loads still shows)
       if (!afterLoad(pane, go)) go();
@@ -86,7 +86,7 @@ export function usePaneSwap(open: boolean, pane: PaneId, second: PaneId | null, 
         ended = true; clock.cancel(timer); off(); h.release();
         if (swap) clock.after(() => { if (seq.current === mine) { setLanded(pane); commit(); } }, 0);   // (the swap is written in a task of its own, never inside a frame)
       };
-      off = clock.on('tags', () => { if (++n >= 2) end(true); });
+      off = clock.on('tags', () => { if (++n >= 2) end(true); }, 0, { name: 'swap 2' });
       timer = clock.after(() => end(true), afterMs(STAGE_MAX));
       stop.current = () => end(false);
     };
