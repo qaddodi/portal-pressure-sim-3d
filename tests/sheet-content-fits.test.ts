@@ -51,7 +51,8 @@ test('no pane\'s content clips at the Half stop: the map keeps its floor over th
     inPhase(phase);
     for (const { vp, d } of SCREENS) for (const organ of ORGANS) {
       const { place, noteAside } = fitPlace(vp, d, { sheetSize: 0 }, 'fibroscan', organ);
-      const words = stiffWordsH(vp.w, vp.h, organ, !noteAside);
+      assert.equal(noteAside, false, 'FibroScan has no line to step aside (docs/approved/instrument-layout.md)');
+      const words = stiffWordsH(vp.w, vp.h, organ, false);
       const left = place.rect.h - HEAD_H - around - words;
       const tag = `${phase} ${vp.w}x${vp.h} ${organ} (Half ${place.rect.h}, note ${noteAside ? 'aside' : 'shown'})`;
       assert.ok(left >= FIBRO_MAP_MIN, `${tag}: the map would have ${Math.round(left)} px, under ${FIBRO_MAP_MIN}: the words would run out of the card`);
@@ -62,15 +63,13 @@ test('no pane\'s content clips at the Half stop: the map keeps its floor over th
   inPhase('off');
 });
 
-test('the note steps aside only where Half, grown as far as it may, still cannot hold the pane with it; a tall phone keeps it', () => {
+test('FibroScan has no line (docs/approved/instrument-layout.md, 3 Dec 2026): its least is the same with or without a note, so nothing steps aside, and a short phone still grows Half to hold it', () => {
   inPhase('off');
-  const tall = SCREENS.find((s) => s.vp.h === 844 && s.vp.safe.top === 47)!, short = SCREENS[0]!;
-  assert.equal(fitPlace(tall.vp, tall.d, { sheetSize: 0 }, 'fibroscan', 'liver').noteAside, false, 'the 390x844 holds the pane with its note');
+  const short = SCREENS[0]!;
   for (const { vp, d } of SCREENS) {
-    const base = testsPlace(vp, d, { sheetSize: 0 });
-    const r = resolveNeed('fibroscan', { w: vp.w, h: vp.h, organ: 'liver' }, base.stops![0], base.stops![1], HEAD_H);
-    const cap = Math.max(base.stops![0], base.stops![1] - FULL_CLEAR);
-    assert.equal(r.noteAside, HEAD_H + paneNeed('fibroscan', { w: vp.w, h: vp.h, organ: 'liver', note: true }) > cap, `${vp.w}x${vp.h}: aside exactly when the note does not fit under the cap`);
+    const i = { w: vp.w, h: vp.h, organ: 'liver' as const };
+    assert.equal(paneNeed('fibroscan', { ...i, note: true }), paneNeed('fibroscan', { ...i, note: false }), `${vp.w}x${vp.h}: the note adds nothing`);
+    for (const pane of PANE_ORDER) assert.equal(fitPlace(vp, d, { sheetSize: 0 }, pane, 'liver').noteAside, false, `${pane} ${vp.w}x${vp.h}: no line steps aside`);
   }
   const s = fitPlace(short.vp, short.d, { sheetSize: 0 }, 'fibroscan', 'liver');
   assert.ok(s.place.rect.h > testsPlace(short.vp, short.d, { sheetSize: 0 }).rect.h, 'the 375x667 Half grew to hold the pane');

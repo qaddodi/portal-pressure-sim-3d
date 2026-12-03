@@ -11,8 +11,7 @@
  "src/ui/css3d-over-2d.css": {
   "doppler": 5,
   "abdomen": 9,
-  "ir": 3,
-  "fibro": 1
+  "ir": 3
  },
  "src/ui/deck-ui.css": {
   "endo": 2,
@@ -35,8 +34,7 @@
   "doppler": 36,
   "endo": 76,
   "abdomen": 14,
-  "ir": 6,
-  "fibro": 4
+  "ir": 6
  },
  "src/ui/styles/app-06-plate.css": {
   "doppler": 57,
@@ -47,16 +45,14 @@
   "doppler": 25,
   "endo": 96,
   "abdomen": 198,
-  "ir": 6,
-  "fibro": 7
+  "ir": 6
  },
  "src/ui/styles/app-09-tests.css": {
   "doppler": 111,
   "endo": 47,
   "abdomen": 70,
   "ir": 1,
-  "readouts": 18,
-  "fibro": 2
+  "readouts": 18
  },
  "src/ui/styles/app-10-thumb-dock.css": {
   "doppler": 71,
@@ -68,8 +64,7 @@
  "src/ui/styles/app-11-deck-visuals.css": {
   "doppler": 10,
   "endo": 2,
-  "ir": 1,
-  "fibro": 1
+  "ir": 1
  },
  "src/ui/styles/ease-states.css": {
   "endo": 3,
@@ -88,7 +83,6 @@
  },
  "src/ui/tests/copied/cv-2d.copied.css": {
   "doppler": 2,
-  "ir": 2,
-  "fibro": 2
+  "ir": 2
  }
 }

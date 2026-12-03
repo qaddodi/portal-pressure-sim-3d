@@ -86,7 +86,7 @@ const ROUND_ALLOWED: Record<string, string> = {
   '.sl-start': 'slider thumb', '.info-i': 'the info button\'s "i"', '.look-spin': 'a spinner',
   '.sh-waitcue': 'a spinner', '.bt-tick': 'the Over time "What to graph" tick circle, owner-picked (graph-rows mock A, 24 Nov; docs/approved/timeline-chart.md)', '.pz-prail-dot': 'the owner-picked step rail (mock A)', '.pz-prail-at': 'the step rail\'s play button (mock A)', '.sh-toast': 'excluded: the notes redesign',
 };
-const ROUND_RETIRED = ['.pzc-c', '.pz-nm', '.ms-dot', '.hvpg-steps', '.instr-tab', '.tr-pips', '.dk-obj'];
+const ROUND_RETIRED = ['.pzc-c', '.pz-nm', '.ms-dot', '.hvpg-steps', '.instr-tab', '.dk-obj'];   // (.tr-pips is gone: the trial rows say "2 of 3 key rules met", trials.css)
 const px = (v: string): number | null => { const m = /^([\d.]+)(px|em)$/.exec(v.trim()); return m ? (m[2] === 'px' ? +m[1]! : +m[1]! * 14) : null; };
 
 test('no small round mark (dot bullet, ring, numbered circle, pip) the app makes is drawn, except the listed controls and figure marks', () => {

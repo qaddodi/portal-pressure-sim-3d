@@ -1,9 +1,12 @@
-// The Trials pane (the Trials tab of the 2D Tests card): the landmark trials against the patient on screen. List: "Trials for this patient", the patient's own HVPG, varices and ascites, then Closest to this
-// patient (a pip per key rule), Also possible, Not this patient (chips for the rules that keep trials out; a chip shows its trials), Needs history the model lacks; a tap opens a trial in place with its drawing,
-// the entry rules as a checklist and its source. Forest: every trial's primary ratio on one scale, the closest in full ink. The decisions are trials-model.ts (the 2D app's, kept); the drawings are the B10 cards.
+// The Trials pane (the Trials tab of the Tests card): the landmark trials against the patient on screen, built as the one instrument layout (docs/approved/instrument-layout.md, Trials): the head
+// (List | Forest, the one raised control), the patient's HVPG and PPG, varices and ascites as figures, then "Closest to this patient" and each trial as a ruled row (its name, the comparison, how many
+// key rules it meets, a chevron), and the folded sections (Also possible, Not this patient with the rules that keep trials out, Needs history the model lacks) as rows with their counts. A tap opens a
+// trial in place with its drawing, the entry rules as a checklist and its source. Forest: every trial's primary ratio on one scale, the closest in full ink. It is a declared scrolling list
+// (pane-need.ts NEEDS). The decisions are trials-model.ts (the 2D app's, kept); the drawings are the B10 cards. Its look is trials.css, the one sheet that names .trials-*.
 // The Tests card (B11) mounts this pane; it renders on its own too (?trials, src/ui/trials/mount.tsx).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Choice } from '../surface/Choice.tsx';
+import { Row } from '../surface/Row.tsx';
 import { Seg } from '../surface/Seg.tsx';
 import { useEngine, latest, patient } from '../../engine/index.ts';
 import { PRESETS } from '../../engine/hales/portal/scenario.js';
@@ -13,12 +16,10 @@ import { ratiosOf, ratioWords } from '../charts/forest/model.ts';
 import { fmt } from '../charts/fmt.ts';
 import { TRIALS } from '../charts/trial/trials.generated.ts';
 import {
-  TRIAL_IDS, SECTIONS, MARK, MARK_WORD, NOT_IN_MODEL, patientFacts, sortTrials, closestOf, chipsOf, rowReason, ratesOf, comparisonOf, sourceLine, pipsOf, ruleRows, historyOf,
-  modelRx, modelLineOf, bavenoLines, lcFirst, type Placed, type Sections, type WhatIf,
+  TRIAL_IDS, SECTIONS, MARK, MARK_WORD, NOT_IN_MODEL, patientFacts, figuresOf, sortTrials, closestOf, chipsOf, rowReason, comparisonOf, sourceLine, pipsOf, ruleRows, historyOf,
+  modelRx, modelLineOf, bavenoLines, lcFirst, type Placed, type Sections, type WhatIf, type Figure,
 } from './trials-model.ts';
 import { whatIf, settledFor } from './what-if.ts';
-import { hvpgSev } from '../../engine/hales/portal/pressure-cuts.js';
-import { PSG, psgAtTarget } from '../../engine/hv-flag.ts';
 import { D_FLIP, D_SMALL, EASE_ARRIVE, EASE_IN } from '../tests/copied/motion.copied.js';
 import { reduced } from '../a11y/motion.ts';
 import './trials.css';
@@ -44,12 +45,12 @@ function ModelLine({ t, c }: { t: Parameters<typeof modelLineOf>[0]; c: Ctx }) {
   }, [line.state, key, rx]);
   const n = line.nums;
   return (
-    <div className="tr-model" data-state={line.state}>
-      <span className="k">{line.head}</span>
-      <span className="v" key={line.state}>
+    <div className="trials-model" data-state={line.state}>
+      <span className="trials-model-k">{line.head}</span>
+      <span className="trials-model-v" key={line.state}>
         {n ? <>{n.lead}<b data-sev={n.sevFrom}>{fmt(n.from, 1)}</b><s> → </s><b data-sev={n.sevTo}>{fmt(n.to, 1)}</b> mmHg{n.more}</> : line.text}
       </span>
-      {line.sub ? <span className="s">{line.sub}</span> : null}
+      {line.sub ? <span className="trials-model-s">{line.sub}</span> : null}
     </div>
   );
 }
@@ -94,16 +95,14 @@ function Fold({ open, className, children }: { open: boolean; className?: string
   return <div ref={ref} className={className}>{children}</div>;
 }
 
-/** A row, as 2D's rowOf builds it: line 1 the name and the two rates, line 2 the pips (the closest only) and why it is here. */
-function Row({ p, hero, open, onOpen }: { p: Placed; hero: boolean; open: boolean; onOpen(): void }) {
+/** A trial as a ruled row (surface Row): its name, then the comparison and why it is here (the closest: how many of its key rules this patient meets), and a chevron that turns as it opens. */
+function TrialRow({ p, hero, open, onOpen }: { p: Placed; hero: boolean; open: boolean; onOpen(): void }) {
   const { t, fit } = p;
-  const [a, b] = ratesOf(t);
   const pips = hero ? pipsOf(fit) : '';
+  const why = hero ? `${[...pips].filter((c) => c === 'y').length} of ${pips.length} key rules met` : rowReason(t, fit);
   return (
-    <button type="button" className={`tr-row${hero ? ' hero' : ''}`} data-id={t.id} aria-expanded={open} aria-controls={`tr-x-${t.id}`} onClick={onOpen}>
-      <span className="tr-l1"><span className="tr-nm">{t.short ?? t.name}</span><span className="tr-rs">{a}<span className="tr-vs">{b}</span></span></span>
-      <span className="tr-l2">{hero ? <span className="tr-pips" aria-hidden="true">{[...pips].filter((c) => c === 'y').length} of {pips.length} rules</span> : null}<span className="tr-why">{rowReason(t, fit)}</span></span>
-    </button>
+    <Row className="trials-row" name={t.short ?? t.name} end={{ kind: 'chevron' }} expanded={open} controls={`trials-x-${t.id}`} onClick={onOpen}
+      line={<><span className="trials-vs">{comparisonOf(t)}</span><span className="trials-why">{why}</span></>} />
   );
 }
 
@@ -114,47 +113,51 @@ function Open({ p, c }: { p: Placed; c: Ctx }) {
   const kids: ReactNode[] = [];
   let minor = false;
   rules.forEach((r, i) => {
-    if (!r.defining && !minor) { minor = true; kids.push(<div key={`sep${i}`} className="tr-rsep" aria-hidden="true" />); }
+    if (!r.defining && !minor) { minor = true; kids.push(<div key={`sep${i}`} className="trials-rsep" aria-hidden="true" />); }
     const v = r.state === 'na' ? (r.value && r.value !== NOT_IN_MODEL ? r.value : NOT_IN_MODEL) : r.value;
     kids.push(
-      <div key={i} className={`tr-rule${r.defining ? '' : ' minor'}`} role="listitem" data-state={r.state} aria-label={`${r.rule}: ${MARK_WORD[r.state]}, ${v}`}>
-        <span className="g" aria-hidden="true">{MARK[r.state]}</span><span className="r">{r.rule}</span><span className="v">{v}</span>
+      <div key={i} className="trials-rule" role="listitem" data-state={r.state} data-minor={r.defining ? undefined : ''} aria-label={`${r.rule}: ${MARK_WORD[r.state]}, ${v}`}>
+        <span className="trials-mark" aria-hidden="true">{MARK[r.state]}</span><span className="trials-rule-r">{r.rule}</span><span className="trials-rule-v">{v}</span>
       </div>,
     );
   });
-  if (!kids.length) kids.push(<div key="none" className="tr-rule"><span className="g" /><span className="r">Its entry rules are not listed yet</span><span className="v" /></div>);
+  if (!kids.length) kids.push(<div key="none" className="trials-rule"><span className="trials-mark" /><span className="trials-rule-r">Its entry rules are not listed yet</span><span className="trials-rule-v" /></div>);
   const more = ratiosOf(t).slice(1);
   return (
-    <div className="tr-exp" id={`tr-x-${t.id}`} role="region" aria-label={t.name}>
-      {typeof t.lesson === 'string' && t.lesson ? <div className="tr-lesson">{t.lesson}</div> : null}
+    <div className="trials-open" id={`trials-x-${t.id}`} role="region" aria-label={t.name}>
+      {typeof t.lesson === 'string' && t.lesson ? <div className="trials-lesson">{t.lesson}</div> : null}
       <TrialCard id={t.id} fit={fit as never} head={false} />
-      {more.length ? <div className="tr-also">Also: {more.map((r) => `${ratioWords(r)}${r.of ? ` for ${lcFirst(r.of)}` : ''}`).join(' · ')}</div> : null}
-      <div className="tr-lab">This patient against its entry rules</div>
-      <div className="tr-rules" role="list" aria-label="Entry rules against this patient">{kids}</div>
+      {more.length ? <div className="trials-also">Also: {more.map((r) => `${ratioWords(r)}${r.of ? ` for ${lcFirst(r.of)}` : ''}`).join(' · ')}</div> : null}
+      <div className="trials-kicker">This patient against its entry rules</div>
+      <div className="trials-rules" role="list" aria-label="Entry rules against this patient">{kids}</div>
       <ModelLine t={t} c={c} />
       {t.bav?.length ? (
-        <div className="tr-bav">
-          {bavenoLines(t, c.facts, c.bleeding).map((b) => <div key={b.k}><b>Baveno VIII {b.k}. </b>{b.text}{b.today ? <span className="tr-today"> {b.today}</span> : null}</div>)}
+        <div className="trials-bav">
+          {bavenoLines(t, c.facts, c.bleeding).map((b) => <div key={b.k}><b>Baveno VIII {b.k}. </b>{b.text}{b.today ? <span className="trials-today"> {b.today}</span> : null}</div>)}
         </div>
       ) : null}
-      <div className="tr-src">{sourceLine(t)}</div>
+      <div className="trials-src">{sourceLine(t)}</div>
     </div>
   );
 }
 
-/** The head's second line (2D paintLine): the HVPG in its band's colour, then the varix and ascites words. */
-function headLine(f: ReturnType<typeof patientFacts>): ReactNode {
-  const parts: ReactNode[] = [];
-  // (a stent is in: no HVPG, the gradient across it with its target: hv-flag.ts PSG, F-17)
-  if (f.stented && !f.blocked) {
-    const sev = f.ppg != null && psgAtTarget(f.ppg) ? 'ok' : 'caution';
-    parts.push(f.ppg == null ? <span key="h">{PSG.short} not measured</span> : <span key="h">{PSG.short} <b data-sev={sev}>{fmt(f.ppg, 1)}</b> mmHg · target under {PSG.target}</span>);
-  }
-  else if (f.blocked) parts.push(<span key="h">HVPG not measurable</span>);
-  else if (f.hvpg == null) parts.push(<span key="h">HVPG not measured</span>);
-  else parts.push(<span key="h">HVPG <b data-sev={hvpgSev(f.hvpg)}>{fmt(f.hvpg, 1)}</b> mmHg</span>);
-  for (const w of [f.varix, f.ascites]) if (w) parts.push(<span key={`d${w}`} className="tr-dot"> · </span>, <span key={w}>{w}</span>);
-  return parts;
+/** The patient's facts as figures (part 3 of the layout): ruled rows, name left, number right with its unit and its rating word in its colour; two columns, one in a narrow box when a word is said. */
+function Figures({ cols }: { cols: [Figure[], Figure[]] }) {
+  const worded = cols.some((c) => c.some((r) => r.word));
+  return (
+    <div className="trials-figs" data-worded={worded ? '' : undefined} aria-label="This patient">
+      {cols.map((c, i) => (
+        <dl key={i} className="trials-col">
+          {c.map((r) => (
+            <div key={r.name} className="trials-fig">
+              <dt>{r.name}</dt>
+              <dd data-quiet={r.quiet ? '' : undefined}><b>{r.value}</b>{r.unit ? <small>{r.unit}</small> : null}{r.word ? <em data-sev={r.sev}>{r.word}</em> : null}</dd>
+            </div>
+          ))}
+        </dl>
+      ))}
+    </div>
+  );
 }
 
 export function TrialsPane() {
@@ -178,50 +181,47 @@ export function TrialsPane() {
   const nearIds = sections.closest.map((p) => p.t.id);
   return (
     <div className="instrument-view trials-view" data-pane="trials" data-mode={mode}>
-      {/* 2D's own mount (trials-pane.js createTrialsPane): the view, its List | Forest switch (the control Pressure and Scope use), the head, and the body that holds the one shown */}
+      {/* the head: the pane's two views as the one raised control */}
       <Seg<'list' | 'forest'> className="inst-seg" label="Trials view" value={mode} onChange={setMode} options={[{ value: 'list', label: 'List' }, { value: 'forest', label: 'Forest' }]} />
-      <div className="tr-hd">
-        <div className="tr-t">Trials for this patient</div>
-        <div className="tr-s">{headLine(facts)}</div>
-      </div>
-      <div className="tr-body">
+      <Figures cols={figuresOf(facts, m)} />
+      <div className="trials-body">
       {mode === 'forest' ? (
-        <div className="tr-forest"><ForestCard ids={TRIAL_IDS} highlight={nearIds} selected={openId} onSelect={(id) => { setOpenId(id); setMode('list'); }} /></div>
+        <div className="trials-forest"><ForestCard ids={TRIAL_IDS} highlight={nearIds} selected={openId} onSelect={(id) => { setOpenId(id); setMode('list'); }} /></div>
       ) : (
-        <div className="tr-list">
+        <div className="trials-list">
           {SECTIONS.map(([k, label]) => {
             const items = sections[k as keyof Sections];
             const shown = k === 'no' && chip ? items.filter((p) => chips.find((c) => c.key === chip)?.ids.includes(p.t.id)) : items;
             const rowsOf = (hero: boolean) => shown.flatMap((p) => [
-              <Row key={p.t.id} p={p} hero={hero} open={openId === p.t.id} onOpen={() => setOpenId(openId === p.t.id ? null : p.t.id)} />,
+              <TrialRow key={p.t.id} p={p} hero={hero} open={openId === p.t.id} onOpen={() => setOpenId(openId === p.t.id ? null : p.t.id)} />,
               ...(openId === p.t.id ? [<Open key={`x:${p.t.id}`} p={p} c={ctx} />] : []),
             ]);
             if (k === 'closest') {
               return (
-                <section key={k} className="tr-sec" data-sec={k}>
-                  <div className="tr-grp" role="heading" aria-level={3}>{label}</div>
-                  {!items.length ? <div className="tr-none">No trial&rsquo;s key rules are met by this patient yet.</div> : null}
-                  <div className="tr-items" id={`tr-items-${k}`}>{rowsOf(true)}</div>
+                <section key={k} className="trials-sec" data-sec={k}>
+                  <div className="trials-cap" role="heading" aria-level={3}>{label}</div>
+                  {!items.length ? <div className="trials-none">No trial&rsquo;s key rules are met by this patient yet.</div> : null}
+                  <div className="trials-items" id={`trials-items-${k}`}>{rowsOf(true)}</div>
                 </section>
               );
             }
             if (!items.length) return null;
             const fold = folds[k as FoldKey];
             return (
-              <section key={k} className="tr-sec tr-fold" data-sec={k}>
-                <button type="button" className="tr-fh" data-fold={k} aria-expanded={fold} aria-controls={`tr-items-${k}`} onClick={() => toggle(k as FoldKey)}>
-                  <span className="tr-ft">{label}</span><span className="tr-fc"><span className="tr-fn">{items.length}</span><span className="tr-chev" aria-hidden="true" /></span>
-                </button>
-                {k === 'no' ? (
-                  <Choice className="tr-chips" itemClass="tr-need" label="What these trials need" value={chip}
-                    items={chips.map((c) => ({ id: c.key, words: `${c.label} ${c.ids.length}`, more: null }))}
-                    onPick={(k) => { setChip(chip === k ? null : k); setFolds((f) => ({ ...f, no: true })); }} />
-                ) : null}
-                <Fold className="tr-fb" open={fold}><div className="tr-items" id={`tr-items-${k}`}>{rowsOf(false)}</div></Fold>
+              <section key={k} className="trials-sec" data-sec={k}>
+                <Row className="trials-fold" name={label} end={{ kind: 'value', text: items.length, chevron: true }} expanded={fold} controls={`trials-items-${k}`} onClick={() => toggle(k as FoldKey)} />
+                <Fold className="trials-fb" open={fold}>
+                  {k === 'no' ? (
+                    <Choice className="trials-chips" itemClass="trials-need" label="What these trials need" value={chip}
+                      items={chips.map((c) => ({ id: c.key, words: `${c.label} ${c.ids.length}`, more: null }))}
+                      onPick={(k) => setChip(chip === k ? null : k)} />
+                  ) : null}
+                  <div className="trials-items" id={`trials-items-${k}`}>{rowsOf(false)}</div>
+                </Fold>
               </section>
             );
           })}
-          {Object.keys(TRIALS).length === 0 && <p className="tr-none">No trials.</p>}
+          {Object.keys(TRIALS).length === 0 && <p className="trials-none">No trials.</p>}
         </div>
       )}
       </div>

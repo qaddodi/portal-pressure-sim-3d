@@ -329,8 +329,6 @@
    column on the right, the column as tall as the instrument and its tiles sharing that height evenly (taller tiles make the row
    taller, the instrument centred in it). The card's fit (presenter.js overflowOf) counts the row once, at its taller side. */
 /* (The instrument's own words at the tiles' small size: the FibroScan reads its canvas's font size.) */
-.fibroscan-box > canvas { font-size: 12px; }
-.pz-tool .fibroscan-box > canvas { font-size: var(--pz-sm, 14px); }
 @container pzd (min-width: 420px) {
   .pz:not(.stack) .pz-data:is(.col, .under, .has-tool) .pz-tiles[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pz:not(.stack) .pz-data:is(.col, .under, .has-tool) .pz-tiles[data-n="3"] > .pz-tile:last-child { grid-column: auto; }
@@ -413,7 +411,7 @@
 /* (On a slide the monitor sits in a frosted-glass card: its box is kept on a layer of its own, so a frame of the trace repaints the
    box alone and not the card, its words and its glass round it. Nothing moves; the same pixels.) */
 .pz-data .pz-tool[data-kind="doppler"] .dop-box { will-change: transform; contain: paint; }
-.pz-tool[data-kind="fibroscan"] .fibroscan-box { width: 100%; height: clamp(250px, calc(42 * var(--pzh)), 480px); }   /* (the shear-wave map needs height to read) */   /* (the strip, then three numbers) */
+.pz-tool[data-kind="fibroscan"] [data-box="fibroscan"] { width: 100%; height: clamp(250px, calc(42 * var(--pzh)), 480px); }   /* (the shear-wave map needs height to read) */   /* (the strip, then three numbers) */
 .pz-tool[data-kind="hvpg"] .pz-mon { margin-top: 0; }
 .pz-tool[data-kind="reading"] .pz-mon { margin-top: 0; }   /* (a measuring procedure's monitor: the same monitor, monitor.js) */
 /* The scope's view sits in .endo-stage, a size container in the Tests card; here the stage takes the view's own height. */
@@ -457,7 +455,7 @@
    whether open or semi open"). The words' room still caps it, presenter.js layout.) */
 .pz.stack .pz-data > * { flex-shrink: 0; }   /* (parts keep their height, so a card too full reads as overflow and is fitted, not squeezed until a reading is cut) */
 .pz.stack .pz-tool[data-kind="doppler"] .dop-box { height: 140px; }
-.pz.stack .pz-tool[data-kind="fibroscan"] .fibroscan-box { height: 140px; }   /* (8 Nov 2026: the card ends at the numbers: 214 = the strip at its full 110 px and the numbers at 46, with their margins; vitals-monitor.js layout) */   /* (the monitor draws from 120 x 90 px: a tucked card squeezed its box to 70 px and it drew nothing, the blank Vital signs card) */
+.pz.stack .pz-tool[data-kind="fibroscan"] [data-box="fibroscan"] { height: 140px; }   /* (8 Nov 2026: the card ends at the numbers: 214 = the strip at its full 110 px and the numbers at 46, with their margins; vitals-monitor.js layout) */   /* (the monitor draws from 120 x 90 px: a tucked card squeezed its box to 70 px and it drew nothing, the blank Vital signs card) */
 .pz.stack .pz-tool[data-kind="beats"] .pt-box { height: 172px; }   /* (tall enough for the pressures and the HVPG lane, trace-lanes.js; the EKG strip needs a taller card) */
 /* Phone: the scope sits beside its grade and size, and the Doppler drops its sentence, so a tile still fits under the instrument. */
 .pz.stack .pz-tool[data-kind="scope"] .pz-inst { flex-direction: row; align-items: center; gap: 12px; }

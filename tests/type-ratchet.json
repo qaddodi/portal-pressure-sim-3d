@@ -62,7 +62,7 @@
   "tracking": 11
  },
  "src/ui/styles/app-05-presenter-cards.css": {
-  "px-size": 13,
+  "px-size": 12,
   "weight": 1,
   "fs-token": 10,
   "s-token": 66,
@@ -119,16 +119,12 @@
   "fs-token": 2
  },
  "src/ui/styles/tests-card.css": {
-  "px-size": 35,
+  "px-size": 14,
   "fs-token": 1,
-  "weight": 1,
-  "tracking": 6
+  "tracking": 2
  },
  "src/ui/surface/button.css": {
   "fs-token": 1
- },
- "src/ui/tests/copied/cv-2d.copied.css": {
-  "px-size": 1
  },
  "src/ui/tests/doppler/copied/doppler-2d.copied.css": {
   "px-size": 8,

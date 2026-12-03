@@ -40,3 +40,8 @@ Every pane fits its card with no scrolling on a Mac (760 px), an iPhone 18 Pro (
 ## Rejected
 
 - Option 2 (head and foot only, the middle of each pane kept) and option 3 (keep today), 3 Dec 2026.
+
+## Built: FibroScan and Trials (3 Dec 2026, with R4 and R5)
+- **FibroScan** (`src/ui/tests/fibro/`, `fibro.css`): Liver | Spleen (`Seg`), the elastogram, the stiffness bar straight under it (the view's 8 px gap; its own 10 px margin went, as the mock). No line: the bar's rule-of-five / indeterminate note, the words that stepped aside on a short sheet, is not drawn, so `pane-need.ts` counts the bar without it and nothing steps aside. The empty cut-offs key (`.fs-key`, no rows for either organ) is gone.
+- **Trials** (`src/ui/trials/`, `trials.css`): List | Forest (`Seg`); HVPG, PPG | Varices, Ascites as figure rows (`figuresOf` in `trials-model.ts`; a stent reads PSG against its target; one column at 400 px or narrower when a rating word is said); "Closest to this patient", each trial a ruled `Row` (name, the comparison, "N of M key rules met" or why it is here, a chevron that turns as it opens); Also possible, Not this patient, Needs history the model lacks as `Row`s with their counts and a chevron. "Trials for this patient", its head line, the rates on a row and the lifted closest rows are gone. The chips that filter Not this patient are inside its fold (they showed under the shut fold). Still a declared scrolling list.
+- Test: `tests/fibro-trials-layout.test.ts` (parts in order, one sheet per instrument naming its prefix, steps from a container query, selectors two levels at most).

@@ -1,0 +1,21 @@
+@layer components {
+/* FibroScan's own look (docs/approved/instruments-own-look.md, R4; the layout is docs/approved/instrument-layout.md, R6): the one sheet that names .fibroscan-*.
+   Its parts, in order: the head (Liver | Spleen, the surface's Seg), the screen (the elastogram, its kPa in its own top line, drawn by the chart) and the approved stiffness bar; no line.
+   A host sets the box only, by [data-box="fibroscan"] (its width, height and shape); it never reaches inside. */
+
+/* the root sizes its three steps from its own width, whatever the host: reading, label, caption */
+.fibroscan-view { container-type: inline-size; }
+.fibroscan-view > * { --fibroscan-reading: var(--t-body); --fibroscan-label: var(--t-lab); --fibroscan-caption: var(--t-cap); }
+@container (max-width: 400px) {
+  .fibroscan-view > * { --fibroscan-reading: var(--t-val); --fibroscan-label: var(--t-body); }
+}
+
+/* the head: over the map's own layers, as the switch was */
+.fibroscan-organ { position: relative; z-index: 2; }
+
+/* the screen: the chart draws its own words; its box carries the caption step */
+.fibroscan-box > .cv { font-size: var(--fibroscan-caption); }
+
+/* the stiffness bar, the screen's width, straight under it (the view's gap) */
+.fibroscan-bar { flex: none; width: 100%; min-width: 0; }
+}

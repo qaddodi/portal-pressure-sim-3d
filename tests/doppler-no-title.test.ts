@@ -22,7 +22,7 @@ test('the monitor takes the freed height in every layout: laptop, tablet and pho
   assert.ok(rules.some((l) => /:not\(\.low\)/.test(l) && /--pz-chart-px\) \* var\(--pz-fit, 1\) \+ var\(--dh-freed, 0px\)/.test(l)), 'the table height, still fitted, plus the row');
   assert.ok(rules.some((l) => /\.pz\.low\.low\.low/.test(l) && /120px \+ var\(--dh-freed/.test(l)), 'a phone on its side: its 120 px plus the row');
   // the shared rule of the other instruments' boxes no longer lists the Doppler (they keep their own height)
-  const shared = css.split('\n').filter((l) => /fibroscan-box/.test(l) && /deck-ui/.test(l));
+  const shared = css.split('\n').filter((l) => /data-box="fibroscan"/.test(l) && /deck-ui/.test(l));
   assert.ok(shared.length && shared.every((l) => !/doppler/.test(l)));
 });
 

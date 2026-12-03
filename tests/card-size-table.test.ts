@@ -25,7 +25,8 @@ test('no 3D rule sizes an instrument\'s box by the card\'s width or adds the Dop
   const plan = css.slice(css.lastIndexOf('/*', css.indexOf('Plan 45: one height for every instrument')));
   assert.ok(plan.length > 200);
   assert.doesNotMatch(plan.replace(/\/\*[\s\S]*?\*\//g, ''), /cqi|dop-free/, 'the table rules use neither');
-  for (const box of ['dop-box', 'fibroscan-box', 'vitals-box', 'hvpg-box', 'pt-box']) assert.match(plan, new RegExp(`\\.${box}[ ,]`), box);
+  // (FibroScan's box is named by its hook, never its own class: fibro.css is the one sheet that names .fibroscan-*, docs/approved/instruments-own-look.md)
+  for (const box of ['\\.dop-box', '\\[data-box="fibroscan"\\]', '\\.vitals-box', '\\.hvpg-box', '\\.pt-box']) assert.match(plan, new RegExp(`${box}[ ,]`), box);
   assert.match(plan, /--pz-chart-h: var\(--pz-chart-px\)/, 'the stacked talk, shift and flow-time pictures');
   assert.match(plan, /\.pze-plot\.pze-incard/, 'the plane');
   // (the card layer's variables are layout/slide-scale.ts's, the one place DeckUi and the widget cards read them)

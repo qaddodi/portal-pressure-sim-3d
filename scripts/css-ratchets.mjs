@@ -58,6 +58,7 @@ export const INSTRUMENTS = {
   ir: { prefixes: ['ir', 'hvpg'], folder: 'src/ui/tests/ir/' },
   readouts: { prefixes: ['rp'], folder: 'src/ui/tests/readouts/' },
   fibro: { prefixes: ['fibroscan'], folder: 'src/ui/tests/fibro/' },
+  trials: { prefixes: ['trials'], folder: 'src/ui/trials/' },
 };
 export const INSTRUMENT_KINDS = Object.keys(INSTRUMENTS);
 export function instrumentPrefixOf(text, path) {

@@ -121,7 +121,7 @@
   "box-shadow": 2
  },
  "src/ui/styles/tests-card.css": {
-  "border-radius": 6
+  "border-radius": 4
  },
  "src/ui/why/why.css": {
   "border-radius": 1
