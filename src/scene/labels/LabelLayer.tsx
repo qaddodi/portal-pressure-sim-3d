@@ -488,7 +488,9 @@ function KeyBody({ model, vp, leaving }: { model: KeyM; vp: ReturnType<typeof us
     <div className={`lb-key${leaving ? ' lb-key-out' : ''}`} data-st={leaving ? 'out' : armed ? 'on' : 'in'} role="img" aria-label={model.aria}
       data-lens={model.lens} data-grad={grad ? '' : undefined} data-form={form} data-under={under} data-grid={grid?.at}
       style={vars as React.CSSProperties}>
-      {(named || model.unit) && <b>{named && model.name}{named && model.unit && ' '}{model.unit && <span className="lb-unit" data-alone={named ? undefined : ''} data-line={unitLine ? '' : undefined}>{model.unit}</span>}</b>}
+      {(named || model.unit) && <b>{named && model.name}{named && model.unit && ' '}
+        {model.unit && <span className="lb-unit" data-alone={named ? undefined : ''} data-line={unitLine ? '' : undefined}>{model.unit}</span>}
+      </b>}
       {model.scale && (
         <span className="lb-ends" data-under={under}>
           <span className="lb-lo">{model.scale.lo}</span>
