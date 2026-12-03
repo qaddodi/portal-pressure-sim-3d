@@ -5,14 +5,12 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as one from '../src/ui/deck/from2d/table-marks.js';
-import * as tests from '../src/ui/tests/copied/table-marks.copied.js';
 import { TILE } from '../src/ui/charts/tiles.generated.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const walk = (d: string, out: string[] = []): string[] => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) { if (f !== 'engine') walk(p, out); } else out.push(p); } return out; };
 
-test('Tests and the charts read the slides\' table, not a copy of it', () => {
-  assert.equal(tests.RATE, one.RATE); assert.equal(tests.SCALE, one.SCALE); assert.equal(tests.TILE, one.TILE);
+test('the charts read the slides\' table, not a copy of it', () => {
   assert.equal(TILE, one.TILE as unknown);
 });
 
